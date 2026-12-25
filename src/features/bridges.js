@@ -1012,7 +1012,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     }
     // The pale concrete under a deck of a river bridge ends where a lower one beside it begins: it would lie on that one's asphalt.
     const upTo = (p, side, gap, w) => { // m from the middle, on this side
-      if (!major || gap === null) return w;
+      if (gap === null) return w;
       const over = (o) => { const y = p.y + side * o * (p.tilt || 0), n = deckAt(p.x + p.nx * side * o, p.z + p.nz * side * o, y, d); return !!n && covers(n) && y - n.y < 1 && n.y < y + top; };
       for (let o = hw, last = hw; ; last = o, o = Math.min(w, o + 0.2)) {
         if (over(o)) { for (let k = 0, to = o; k < 4; k++) { const m = (last + to) / 2; if (over(m)) to = m; else last = m; } return last; }
@@ -1024,12 +1024,18 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (l0 > r0 || l1 > r1) structure.slant(p, e, l0, r0, l1, r1, top, colour);
     } else {
       const l = kerbL || footL || stepL ? hw : q.l, r = kerbR || footR || stepR ? hw : q.r, c = rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour;
-      const [la, lb, ra, rb] = [upTo(a, 1, q.gapL, l), upTo(b, 1, q.gapL, l), upTo(a, -1, q.gapR, r), upTo(b, -1, q.gapR, r)];
-      if (la === lb && ra === rb) structure.strip(a, b, la, -ra, top, c);
+      if (!major || (q.gapL === null && q.gapR === null)) structure.strip(a, b, l, -r, top, c);
       else {
         structure.strip(a, b, hw, -hw, top, c);
-        structure.slant(a, b, la, hw, lb, hw, top, c);
-        structure.slant(a, b, -hw, -ra, -hw, -rb, top, c);
+        const n = Math.max(1, Math.ceil((b.s - a.s) / 0.5)), at = (k) => (k === 0 ? a : k === n ? b : { ...mix(a, b, k / n), tilt: a.tilt + (b.tilt - a.tilt) * k / n });
+        for (const [side, gap, w] of [[1, q.gapL, l], [-1, q.gapR, r]]) if (w > hw) {
+          const to = Array.from({ length: n + 1 }, (_, k) => upTo(at(k), side, gap, w));
+          for (let k = 1, from = 0; k <= n; k++) if (k === n || to[k] !== to[from] || to[k + 1] !== to[from]) {
+            const [p, e, u, v] = [at(from), at(k), side * to[from], side * to[k]], edge = side * hw;
+            structure.slant(p, e, Math.max(u, edge), Math.min(u, edge), Math.max(v, edge), Math.min(v, edge), top, c);
+            from = k;
+          }
+        }
       }
     }
     // Seen from below. Not below the filler beside another ramp: where that one is lower, it would lie on its asphalt.

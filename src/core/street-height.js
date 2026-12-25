@@ -4,8 +4,9 @@ export function streetY(ctx, x, z) {
   const y = ctx.heightAt(x, z), ground = ctx.groundAt?.(x, z) ?? y;
   return y - ground > OVERHEAD ? ground : y;
 }
-/** The same for what people set down, a bin or a sign: over water only the bridge can carry it. */
+const BESIDE = 8; // m
+/** The same for what people set down, a bin or a sign: it is on the bridge where water lies below, or no street that it could belong to. */
 export function thingY(ctx, x, z) {
   const y = ctx.heightAt(x, z), low = streetY(ctx, x, z);
-  return low !== y && ctx.bridges?.deckUnder(x, z)?.piece.a.wet ? y : low;
+  return low !== y && (ctx.bridges?.deckUnder(x, z)?.piece.a.wet || !ctx.nearestRoad(x, z, BESIDE, (s) => !s.bridge)) ? y : low;
 }

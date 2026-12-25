@@ -97,10 +97,11 @@ for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
   }
 }
 { // Trees, bins and signs below a bridge stand on the ground there; bins that are on a bridge over the river stay on it.
-  const ctx = { groundAt: heightAt, heightAt: (x, z) => surfaceAt(x, z)?.y ?? heightAt(x, z), bridges: { deckUnder: surfaceAt } };
-  const tree = streetY(ctx, -3804.5, 2071.5) - heightAt(-3804.5, 2071.5), [bin, sign, river] = [[-3732.1, 2196.2], [-3774.2, 2070.1], [77.5, -803.5]].map(([x, z]) => thingY(ctx, x, z) - heightAt(x, z));
+  const ctx = { groundAt: heightAt, heightAt: (x, z) => surfaceAt(x, z)?.y ?? heightAt(x, z), bridges: { deckUnder: surfaceAt },
+    nearestRoad: (x, z, r) => segments.find((s) => s.t === 'road' && !s.br && Math.sqrt(distSqToLine(x, z, s.p)) < r) ?? null };
+  const tree = streetY(ctx, -3804.5, 2071.5) - heightAt(-3804.5, 2071.5), [bin, sign, river, bank] = [[-3732.1, 2196.2], [-3774.2, 2070.1], [77.5, -803.5], [-20.6, -949.2]].map(([x, z]) => thingY(ctx, x, z) - heightAt(x, z));
   check('a tree, a bin and a sign below Älvsborgsbron stand on the ground', !tree && !bin && !sign, `${[tree, bin, sign].map((v) => v.toFixed(1)).join(', ')} m above it`);
-  check('a bin on Hisingsbron stays on the bridge', river > 5, `${river.toFixed(1)} m`);
+  check('bins on Hisingsbron stay on the bridge, over the river and over its bank', river > 5 && bank > 5, `${river.toFixed(1)} and ${bank.toFixed(1)} m`);
 }
 /** How high the paths of class c are above the ground within 8 m of (x, z). */
 const lifted = (c, x, z) => Math.max(0, ...decks.filter((d) => d.s.c === c).flatMap((d) => d.pts).filter((p) => Math.hypot(p.x - x, p.z - z) < 8).map((p) => p.h));
