@@ -1,5 +1,6 @@
 """Strömmensberg, 1944 to 1958: a tower of flats whose shop on the ground floor was all the map had, and a slab behind a low front with the height of
-that front. The roof edges are those of the city's base map, with their heights above the sea; the tower and the slab stand 21.5 and 11.9 m over the ground."""
+that front. The roof edges are those of the city's base map, with their heights above the sea; the tower and the slab stand 21.5 and 10.4 m over the foot of their walls,
+counting the 1.9 m by which the game's ground lies below that map's."""
 
 BLOCKS = [
     ((30332, 15358), 12, [
@@ -8,6 +9,6 @@ BLOCKS = [
     ]),
     ((29188, 11993), 10, [
         (3, [29188,11988,29008,11795,28994,11796,28967,11662,28914,11664,28778,12018,28816,12028]),  # front: 2898,-1184 780 m2
-        (11.9, [28816,12028,28828,12146,29213,12106,29201,11987]),  # slab: 2901,-1207 460 m2
+        (10.4, [28816,12028,28828,12146,29213,12106,29201,11987]),  # slab: 2901,-1207 460 m2
     ]),
 ]
