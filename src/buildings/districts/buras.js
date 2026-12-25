@@ -12,6 +12,8 @@ const block = (wall, felt, more) => ({ style: LAMELLA, felt, walls: [wall], roof
 export const LOOKS = {
   // Buråsskolan, 1925 to 1927: yellow brick laid by hand, slate, and in the middle of the bend an entrance like a tower under a gable.
   burasSchool: block('#a89a7c', SLATE, { brick: 1, hall: 4, pitch: 0.45, foot: [1.1, '#8d8a86'], bays: [[1597, -2563, 11, 1.7, 0, 1.8]] }),
+  burasSchoolWing: block('#a89a7c', SLATE, { brick: 1, hall: 3, pitch: 0.45, foot: [1.1, '#8d8a86'] }),
+  burasSchoolLink: { style: LAMELLA, walls: ['#a89a7c'], brick: 1, roof: 'flat', felt: '#8fa79c', cap: '#8fa79c', plain: 1 },
   // Terraces of yellow-brown brick under black roofs, white balconies towards the slope; flat garages between them.
   burasTerrace: block('#a3956f', '#4a4d56', { brick: 1, plain: undefined, balcony: { cols: ['#e3e2dc'], every: 2, min: 5 } }),
   burasGarage: { style: LAMELLA, walls: ['#d5d4cd'], roof: 'flat', felt: '#85868a', cap: '#d5d4cd', plain: 1 },
@@ -35,6 +37,7 @@ export const LOOKS = {
   burasRedBrick: block('#83594b', '#a05c4c', { brick: 1 }),
   // Örgryte's hospital for epidemics, 1902: boards on two floors under a broken roof, now with red tiles.
   burasHospital: villa('#dcd3b4', RED, 'gambrel'),
+  burasHospitalTower: villa('#dcd3b4', RED, 'hipped'),
   // 2013 a brown roof, 2025 a black one.
   burasBrick: block('#80574b', DARK, { brick: 1 }),
   burasRoseBrown: block('#a5857a', BROWN),
@@ -77,7 +80,7 @@ const HOUSES = [
   [1674, 2555, 'burasLong'],
   [1624, 2438, 'burasBrick'],
   [1835, 2797, 'burasRusken'], [1818, 2811, 'burasRusken'], [1801, 2824, 'burasRusken'], [1785, 2837, 'burasRusken'], [1768, 2850, 'burasRusken'], [1759, 2879, 'burasRusken'], [1865, 2844, 'burasRusken'], [1734, 2940, 'burasRusken'], [1787, 2940, 'burasRusken'], [1832, 2928, 'burasRusken'], [1878, 2915, 'burasRusken'],
-  [1674, 2622, 'burasHospital'],
+  [1674, 2621, 'burasHospital'], [1668, 2611, 'burasHospitalTower'], [1675, 2633, 'burasHospitalTower'],
   [1310, 2659, 'burasWeathered'], [1281, 2683, 'burasWeathered'], [1400, 2668, 'burasWeathered'],
   [1329, 2729, 'burasDormers'], [1400, 2738, 'burasDormers'], [1369, 2758, 'burasDormers'],
   [1541, 2686, 'burasSlabOrange'], [1595, 2683, 'burasSlabOrange'], [1624, 2706, 'burasSlabOrange'], [1650, 2740, 'burasSlabOrange'], [1611, 2772, 'burasSlabOrange'], [1415, 2796, 'burasSlabOrange'], [1186, 2771, 'burasSlabOrange'], [1217, 2774, 'burasSlabOrange'], [1222, 2800, 'burasSlabOrange'], [1177, 2810, 'burasSlabOrange'],
@@ -88,7 +91,7 @@ const HOUSES = [
   [1479, 2969, 'burasPaleGabled'], [1321, 2974, 'burasPaleGabled'], [1383, 3010, 'burasPaleGabled'], [1425, 3001, 'burasPaleGabled'], [1667, 3048, 'burasPaleGabled'],
   [1525, 2993, 'burasPaleHipped'], [1561, 3017, 'burasPaleHipped'], [1599, 3037, 'burasPaleHipped'], [1804, 2986, 'burasPaleHipped'],
   [1405, 2614, 'burasModern'],
-  [1570, 2567, 'burasSchool'],
+  [1569, 2509, 'burasSchoolWing'], [1582, 2566, 'burasSchool'], [1569, 2613, 'burasSchoolLink'], [1557, 2626, 'burasSchoolWing'],
   [1559, 2437, 'burasTerrace'], [1590, 2402, 'burasTerrace', 120], [1538, 2404, 'burasTerrace'],
   [1461, 2462, 'burasStepsLow'],
   [1542, 2425, 'burasGarage'], [1577, 2422, 'burasGarage'],
