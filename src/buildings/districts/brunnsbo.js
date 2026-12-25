@@ -3,6 +3,7 @@
 // Wikimedia Commons. Where the balconies are: the same photos and the city's aerial photo of 2025. docs/reference/brunnsbo.md says what is measured and what is a guess.
 import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { houseAt, nameLooks, settleHouses } from './settle.js';
+import { doorOf } from './toltorp-terraces.js';
 
 const WHITE = '#e6e4de', SHADE = '#cfd2d1', SHEET = '#4a5157', SOUTH = [0, -1];
 const NOWHERE = 99; // `balcony` only keeps the doors off the side `to`: the balconies themselves are in `dress`
@@ -116,8 +117,7 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
 export const LOOKS = {
   ...NAMED,
   // One floor and an attic: upright dark brown boards, a steep roof that ends at the gables, for every home two box dormers to the south-west, a wide one to the north-east and a chimney in black sheet.
-  brunnsboRow: { balcony: { cols: ['#46322a'], from: NOWHERE, to: [-0.7, -0.7], min: 3 }, // doors to the street
-    stacks: { every: 6.4, rows: [1.1], to: [1, 1], size: [0.35, 0.35], high: 1.1, col: '#2c2b2b' }, style: WOOD, walls: ['#46322a'], soffit: '#38281f', brick: 1, roof: 'gabled', pitch: 0.85, steep: 1, eaves: 0.3, boxes: [{ col: '#3b3634', every: 6.5, sill: 0.9, to: [-1, -1] }, { col: '#3b3634', bay: 6.5, wide: 2, sill: 0.9, to: [1, 1] }] },
+  brunnsboRow: { stacks: { every: 6.4, rows: [1.1], to: [1, 1], size: [0.35, 0.35], high: 1.1, col: '#2c2b2b' }, style: WOOD, walls: ['#46322a'], soffit: '#38281f', brick: 1, roof: 'gabled', pitch: 0.85, steep: 1, eaves: 0.3, boxes: [{ col: '#3b3634', every: 6.5, sill: 0.9, to: [-1, -1] }, { col: '#3b3634', bay: 6.5, wide: 2, sill: 0.9, to: [1, 1] }] },
 };
 
 /** The homes of the six rows on Romangatan: the narrow houses with their ridge along the row (`rx`) between these lines. */
@@ -135,7 +135,11 @@ export function settle(buildings) {
     const cells = b.look?.startsWith('brunnsbo') && houseAt(PANELS, b.r[0]);
     if (cells) b.solar = cells[2];
     if (rowHouse(b) || houseAt(CRAMPED, b.r[0])) b.room = FREE;
-    if (!b.look && rowHouse(b)) { b.look = 'brunnsboRow'; n++; }
+    if (!b.look && rowHouse(b)) {
+      b.look = 'brunnsboRow'; n++;
+      b.doors = doorOf(b.r[0], [1, 1]); // to the street in the north-east, also at the ends of a row
+      b.h = b.e = Math.max(b.h, 30); // dm: a lower house gets its floor under the ground at the door
+    }
   }
   return n;
 }

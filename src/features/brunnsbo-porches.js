@@ -1,9 +1,9 @@
 // The porches of the row houses on Romangatan (T72): two white screens and a flat roof with a white edge before the door of every home, after photos on
-// Wikimedia Commons. How wide and deep they are is a guess. Where the doors are comes from the extruder.
+// Wikimedia Commons. How wide and deep they are is a guess. The doors: `districts/brunnsbo.js`.
 import { BoxGeometry, Color, Float32BufferAttribute, InstancedMesh, MeshLambertMaterial, Object3D } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { signedArea } from '../buildings/shapes.js';
 
+const OUT = [0.653, -0.757]; // the way the street lies, east and south: the same to 1.5 degrees at every home
 const WIDE = 2, DEEP = 1.15, HIGH = 2.55, SEEN = 350; // m; SEEN: from how far away they are drawn
 
 /** One porch: the wall at z 0, the way out along +z, its foot at y 0. */
@@ -20,39 +20,27 @@ export default {
   name: 'brunnsbo-porches',
   order: 42,
   init(ctx) {
-    if (!ctx.buildings) return;
-    ctx.background('brunnsbo-porches', ctx.buildings.ready.then(() => {
-      const homes = ctx.buildings.data.filter((b) => b.look === 'brunnsboRow').flatMap(({ r: [ring] }) => ring.flatMap((_, i) => {
-        if (i % 2) return [];
-        const way = signedArea(ring) > 0 ? 1 : -1; // the outlines run either way round
-        const k = (i + 2) % ring.length, ax = ring[i] / 10, az = -ring[i + 1] / 10, dx = ring[k] / 10 - ax, dz = -ring[k + 1] / 10 - az, long = Math.hypot(dx, dz);
-        return [{ ax, az, ux: dx / long, uz: dz / long, long, way }];
-      }));
-      const at = new Object3D(), places = [], e = ctx.buildings.entrances;
-      for (let i = 0; i < e.length; i += 2) {
-        const x = e[i], z = e[i + 1];
-        if (x < 285 || x > 490 || z < -2375 || z > -2165) continue;
-        const wall = homes.find(({ ax, az, ux, uz, long }) => { const s = (x - ax) * ux + (z - az) * uz; return s > 0 && s < long && Math.abs((x - ax) * uz - (z - az) * ux) < 0.05; });
-        if (!wall) continue;
-        const ox = -wall.uz * wall.way, oz = wall.ux * wall.way; // outwards
-        if (ox - oz < 1) continue; // only to the street in the north-east
-        at.position.set(x, ctx.heightAt(x + ox, z + oz), z); at.rotation.y = Math.atan2(ox, oz); at.updateMatrix();
-        places.push(at.matrix.clone());
-        for (const s of [-1, 1]) { // the screens
-          const px = x + s * wall.ux * (WIDE / 2 - 0.05), pz = z + s * wall.uz * (WIDE / 2 - 0.05), w = 0.05;
-          ctx.addCollider(Float64Array.of(px - wall.ux * w, pz - wall.uz * w, px + wall.ux * w, pz + wall.uz * w, px + wall.ux * w + ox * DEEP, pz + wall.uz * w + oz * DEEP, px - wall.ux * w + ox * DEEP, pz - wall.uz * w + oz * DEEP), 'landmark');
-        }
+    const at = new Object3D(), places = [], [ox, oz] = OUT;
+    at.rotation.y = Math.atan2(ox, oz);
+    for (const { look, doors } of ctx.buildings?.data ?? []) {
+      if (look !== 'brunnsboRow') continue;
+      const [x, z] = doors, w = 0.05;
+      at.position.set(x, ctx.heightAt(x + ox, z + oz), z); at.updateMatrix();
+      places.push(at.matrix.clone());
+      for (const s of [-WIDE / 2 + w, WIDE / 2 - w]) { // the screens
+        const corner = (along, out) => [x - oz * along + ox * out, z + ox * along + oz * out];
+        ctx.addCollider(Float64Array.of(...corner(s - w, 0), ...corner(s + w, 0), ...corner(s + w, DEEP), ...corner(s - w, DEEP)), 'landmark');
       }
-      if (!places.length) return;
-      const mesh = new InstancedMesh(porch(), new MeshLambertMaterial({ vertexColors: true }), places.length);
-      places.forEach((m, i) => mesh.setMatrixAt(i, m));
-      mesh.name = mesh.material.name = 'brunnsbo-porches';
-      mesh.castShadow = mesh.receiveShadow = true;
-      mesh.computeBoundingSphere();
-      ctx.scene.add(mesh);
-      const { center, radius } = mesh.boundingSphere;
-      ctx.onUpdate(() => { mesh.visible = ctx.camera.position.distanceTo(center) < SEEN + radius; });
-      ctx.stats.brunnsboPorches = places.length;
-    }));
+    }
+    if (!places.length) return;
+    const mesh = new InstancedMesh(porch(), new MeshLambertMaterial({ vertexColors: true }), places.length);
+    places.forEach((m, i) => mesh.setMatrixAt(i, m));
+    mesh.name = mesh.material.name = 'brunnsbo-porches';
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.computeBoundingSphere();
+    ctx.scene.add(mesh);
+    const { center, radius } = mesh.boundingSphere;
+    ctx.onUpdate(() => { mesh.visible = ctx.camera.position.distanceTo(center) < SEEN + radius; });
+    ctx.stats.brunnsboPorches = places.length;
   },
 };
