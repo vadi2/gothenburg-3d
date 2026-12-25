@@ -14,6 +14,7 @@ import { STEP_GROUND } from '../yards/kalleback-steps.js';
 import { SITE, SITE_GROUND } from '../yards/kalleback-site.js';
 import { HOGSBO_GROUND, HOGSBO_YARD } from '../yards/hogsbo-play.js';
 import { SKAR_GROUND } from '../yards/skar-play.js';
+import { KALLTORP_GROUND } from '../yards/kalltorp-play.js';
 import { PRISON_GROUND } from '../yards/harlanda-prison-yard.js';
 import { HEDEN_GROUND } from '../yards/heden-play.js';
 import { TERRACE_GROUND } from '../yards/skar-terraces.js';
@@ -21,7 +22,7 @@ import { TOLTORP_GROUND } from '../yards/toltorp-school-yard.js';
 import { GARDEN_GROUND } from '../yards/karralund-gardens.js';
 import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
 
-const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that
+const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that. What lies on a yard of asphalt says its own height, in dm, after its outline: that ground is higher (car-park-ground.js)
 const ROOM = 0.6;               // m between a goal and the middle of a trunk
 const TILE = 1200;              // m; one mesh for each square of this size
 const PHOTOS = ['lawn', 'gravel', 'asphalt-worn', 'soil'], LAWN = 0, GRAVEL = 1, ASPHALT = 2, SOIL = 3;
@@ -34,7 +35,7 @@ const SURFACES = {
   painted: ['#cfcec6', ASPHALT, '#ffffff', 0], // the lines of a game, there too
   tartan: ['#8a4a3b', ASPHALT, '#e6e2da', 0.9], clay: ['#94674f', SOIL, '#ece6dc', 0.9], sand: ['#c0aa82', SOIL, '#3f62a0', 0.95], gravel: ['#a8998d', GRAVEL, '#d6d2c8', 0.35], redgravel: ['#958177', GRAVEL, '#ffffff', 0],
   ballcourt: ['#5088a6', ASPHALT, '#ffffff', 0], pink: ['#ae7b71', ASPHALT, '#ffffff', 0], teal: ['#3f9a82', ASPHALT, '#ffffff', 0], blue: ['#2b78ab', ASPHALT, '#ffffff', 0], sea: ['#4f8a80', ASPHALT, '#ffffff', 0], sky: ['#86a9b5', ASPHALT, '#ffffff', 0], lime: ['#95ad4d', ASPHALT, '#ffffff', 0], orange: ['#c98b50', ASPHALT, '#ffffff', 0], rubber: ['#50664f', ASPHALT, '#ffffff', 0], court: ['#968a79', ASPHALT, '#ffffff', 0], slab: ['#77766f', ASPHALT, '#ffffff', 0], rubble: ['#6e6b62', GRAVEL, '#ffffff', 0], mud: ['#6b6153', GRAVEL, '#ffffff', 0], grit: ['#5f6061', GRAVEL, '#ffffff', 0], straw: ['#85754c', LAWN, '#ffffff', 0],
-  red: ['#8e4735', ASPHALT, '#ecdfd4', 0.8], faded: ['#785652', ASPHALT, '#d9cfca', 0.6],
+  pale: ['#b5a98f', GRAVEL, '#ffffff', 0], red: ['#8e4735', ASPHALT, '#ecdfd4', 0.8], faded: ['#785652', ASPHALT, '#d9cfca', 0.6],
 };
 // What the map does not say.
 const USUAL = { football: 'grass', basketball: 'asphalt', tennis: 'clay', beach: 'sand', hockey: 'turf', multi: 'asphalt', boules: 'gravel', skate: 'concrete', athletics: 'gravel', padel: 'turf' };
@@ -52,7 +53,7 @@ const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 5
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
   ...GARDEN_GROUND,
-  ...TRACKS, ...SKAR_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND,
+  ...TRACKS, ...SKAR_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND,
 ];
 const UNDER = ['turf', 'grass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines, but not over a running track
 
@@ -127,8 +128,8 @@ function finder(pitches) {
 function* lay(ctx, pitches, material, group, bare) {
   const { THREE } = ctx, tiles = new Map(), things = { goal: [], goal5: [], goal3: [], basket: [], tennis: [], beach: [] }, c = new THREE.Color(), l = new THREE.Color();
   const kinds = {};
-  const beside = BESIDE.map(([surface, ring, oval]) => [(oval?.x ?? ring[0][0]) * 10, -(oval?.z ?? ring[0][1]) * 10, 1, 1, -(oval?.turn ?? 0), '', surface, ring.flatMap(([x, z]) => [x * 10, -z * 10]), oval]);
-  for (const [x10, y10, hl10, hw10, deg, sport, given, outline, oval] of [...beside, ...pitches]) {
+  const beside = BESIDE.map(([surface, ring, oval]) => [(oval?.x ?? ring[0][0]) * 10, -(oval?.z ?? ring[0][1]) * 10, 1, 1, -(oval?.turn ?? 0), '', surface, ring.flatMap(([x, z]) => [x * 10, -z * 10]), LIFT * 10, oval]);
+  for (const [x10, y10, hl10, hw10, deg, sport, given, outline, above = LIFT * 10, oval] of [...beside, ...pitches]) {
     const surface = given || USUAL[sport] || 'grass', [hex, photo, line, left] = SURFACES[surface];
     const x = x10 / 10, z = -y10 / 10, hl = hl10 / 10, hw = hw10 / 10, a = (deg * Math.PI) / 180, ux = Math.cos(a), uz = -Math.sin(a); // u along, v = (-uz, ux) across
     const courts = oval ? [{ x: 0, z: 0, hl: oval.straight, hw: oval.radius, sport: TRACK + oval.lanes }] : outline ? [{ x: 0, z: 0, hl, hw, sport: NONE }] : courtsOf(sport, hl, hw, surface);
@@ -139,7 +140,7 @@ function* lay(ctx, pitches, material, group, bare) {
       const p = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const s = i * (hl + more), t = j * (hw + more); return [x + ux * s - uz * t, z + uz * s + ux * t]; });
       for (const i of [0, 2, 1, 0, 3, 2]) flat.push(p[i][0], 0, p[i][1]);
     }
-    const made = drape({ position: flat, color: null, lift: LIFT, tol: TOL }, ctx.terrain), n = made.position.length / 3;
+    const made = drape({ position: flat, color: null, lift: above / 10, tol: TOL }, ctx.terrain), n = made.position.length / 3;
     const spot = new Float32Array(2 * n), court = new Float32Array(4 * n), color = new Float32Array(3 * n), paint = new Float32Array(4 * n);
     c.set(hex); l.set(line);
     // Only one court per triangle: the nearest to its middle.
@@ -187,6 +188,7 @@ function* lay(ctx, pitches, material, group, bare) {
     yield;
   }
   bare.geometry = mergeGeometries(all);
+  ctx.groundLaid = (ctx.groundLaid ?? 0) + 1; // terrain-grass.js looks again
   yield;
   while (ctx.treesComing) yield true;
   yield* clear(ctx, things);

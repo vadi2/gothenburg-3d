@@ -8,12 +8,23 @@ Looks: `src/buildings/districts/anggarden.js`.
 - **North part, 1915 to 1922** (written). Änggårdsplatsen, -809,2494: eleven homes of 1915 in one rendered row under a very steep tiled roof, white windows with small panes. Two rows in
   wood on Carl Skottsbergs gata, 1921. Villas of 1915 to 1920; those along Apotekaregatan are tarred, no. 6 is grey-blue.
 - **South part** (written). 1920s: rows and pairs of two floors in painted upright boards, hipped tiles, single small dormers in red sheet. 1930s: boards with battens, ridged tiles, sparse
-  decoration. The two rows of 1939 have wooden fronts of 1989. Three white villas of 1938. Eight rendered slabs of 1944 to 1945.
+  decoration. The two houses of 1939 by the main road have wooden fronts of 1989. Three white villas of 1938. Eight rendered slabs of 1944 to 1945.
 - **Photo:** the walls that show are white or pale, none is barn red. New orange tiles on most of the slabs.
 - **The rows and pairs home by home** are in `anggarden-rows.md`. **Guess:** the colours of the few rows further north and east that it leaves out, and of garages.
 - **Änggårdsplatsen** was one low block. Now three houses (`pipeline/blocks/anggarden.py`): the end houses under hips that stand across the row, and nine homes of 8.75 m under one ridge with a chimney on
   each wall between two and two red dormers a home towards the gardens (photo). Eaves 6.2 m (map). **Guess:** which windows and doors a home has, the pale yellow of the walls, the slope of the roof ("very steep").
 - **Missing:** the gabled door surrounds, the porches and verandas of Änggårdsplatsen, front gardens.
+
+## The south-western edge and the hospital's yards
+- **The long house of 1939 by the main road**, -1156,2917, `src/features/landmarks/motorway-flats.js`; the map draws it as twenty narrow houses. **Map:** one outline of 85 x 11.7 m, eaves 24.9 m above the sea, twenty stairs on
+  the garden side, four canopies towards the road. **Photo:** one low roof of dark grey sheet, its ridge nearer to the garden, with a pale strip, vents, balconies and board fences between terraces. **Guess:** pale boards, windows and
+  doors, what is below the canopies, how steep the roof is, so also that each floor has its own flats.
+- **The garden on the hospital's roof**, -189,2973, and **the coolers**, -80,3029: `goods-yard.js` in the same folder. **Map:** the outline of the garden and that its edge lies 46.3 m above the sea; the coolers' outlines and height. **Photo:** the bare
+  strip in the north, paving, three round beds, a white tent, a pergola, two roof lights; ten pairs of fans in each of two rows, a blue cover. **Guess:** plants, rail, the walls and windows below, all heights of tent and pergola.
+- **The low wing by the goods yard**, -123,3010 (`shGoods` in `sahlgrenska.js`). **Photo:** three felted roofs with pale rims, the middle one higher, plant at the eastern end. **Guess:** how much higher (1.4 m), the walls.
+- **The old range**, -1403,3966, `shooting-range.js`. **Map:** where the beams and two walls stand, the beams 2.2 m above the ground. **Photo:** gravel west of the long house and north of its wing, grass between the walls. **Guess:** that it was a
+  shooting range, the walls of boards and their height.
+- **The works yard behind the sports halls**, -1725,3460, `works-yard.js`. **Photo:** grey crushed stone, containers, skips, stacks of steel. The game shows the stone as asphalt, which is nearer to it in colour than its beige gravel.
 
 ## The Botanical Garden
 Office of 1925 and 1935, -968,2659 (written: brick; photo: tiles on the eastern part, green copper round the corner, grey sheet at the south-west end). Gatehouses of 1928 and marine botany of

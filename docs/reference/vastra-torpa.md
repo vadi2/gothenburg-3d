@@ -61,6 +61,8 @@ All from [A] of 2025, read off to about a metre, unless it says something else.
 - **The hotel's pool, 3985,-2003:** 15.3 by 7.9 m, slabs round it and a lawn in the east.
 - **The ball court behind the school, 3910,-899:** 34.4 by 18.4 m of artificial grass. Its wire fence is where the city's survey has one; that it is 3 m high is the game's rule for ball courts.
 - **Walls, fences and hedges from x 3901 to 4499, z -1740 to -270:** the city's survey (532 walls, 185 fences, 315 hedges). It gives the walls' heights; what the fences look like is the game's.
+- **The school's yard, 3925,-940.** Beside the ball court five running lanes, three squares in four for a ball game, a court for basketball at 3926,-924 and a half round of grass, all on asphalt [A]. Left out:
+  the long steps of timber on the straight side of the grass, and the frame with a net beside them, because their height is not known.
 
 ## Doors, and dormers on three blocks of flats
 - **Doors under canopies.** The base map has the canopies ("Skärmtak") with their height above the ground. Those 1.8 to 4.4 m up and 1 to 6 m wide are over entrances, the higher ones over balconies. On this
@@ -74,6 +76,10 @@ All from [A] of 2025, read off to about a metre, unless it says something else.
 - **The terraces at Sågmästaregatan, 4350 to 4470, -680 to -560.** Brown tiles, darker on the north-western slope, one red stack for two homes; the southern two fifths of the last one are orange [A]. The doors
   of the last one are under the canopies of the base map. The others have none there, so theirs are guesses.
 - **3907,-582 and 3948,-615.** Hipped roofs, pink-brown and orange [A]. The first has two hipped cross wings, of which the game shows the slight bend in its walls only.
+- **Two groups by Torpagatan, 4299,-986 and 4385,-868.** The map has one outline each. The base map has nine parts with their eaves above the ground: in the first the northern block 7.4 m, the low middle 3.8 to 4 m, the long house in the south 10.4 m; in the second
+  two wings of 2.9 and 3.1 m and a flat link of 3.4 m. [A]: roofs and their colours, balconies on the southern front and the eastern side. How many balconies there are, and the colour of the walls, is a guess. The real ridges of the two wings lie north of the middle; the game's are in the middle.
+- **4488,-669 and the low house behind it.** Base map: eaves 7.1 and 3.9 m above the ground. [A]: orange tiles from gable to gable, pale grey-green hips on the low one. White walls: the gables look white in [A].
+
 
 ## Guessed
 - Which windows of a row have bays: the drawings in [B] give one to each living room, the game puts them at two of every four windows on the southern long side (the western one of a row that runs due north and south). None on the gables yet.
