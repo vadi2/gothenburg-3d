@@ -28,6 +28,9 @@ export const LOOKS = {
   newGrey: { ...southNew, walls: ['#d3d0c6'], felt: '#626f7a', fresh: 1, balcony: { cols: ['#c9cccb'], every: 2 } },
   newTiled: { ...southNew, walls: ['#e0dacb'], roof: 'gabled', pitch: 0.2, felt: '#b2583c', tiles: 1, fresh: 1, balcony: { cols: ['#c9cccb'], every: 2, to: [-1, 0] } },
   newTeal: { ...southNew, walls: ['#d9d6cc'], roof: 'gabled', pitch: 0.15, sheet: '#7d99a3', fresh: 1 },
+  // Among the villas in the west: pale boxes with solar cells in two fields; and the club house of the football pitches, pale boards under dark sheet
+  sunBox: flat('#dfddd6', '#a0b0b0', { solar: { at: [[-3899.3, 4504, -3895.8, 4512, 4.4], [-3889.3, 4507.5, -3885.8, 4515, 5]] }, noPlant: 1 }),
+  clubHouse: { style: LAMELLA, walls: ['#cdb98f'], plain: 1, roof: 'gabled', pitch: 0.12, sheet: '#4d5a63', eaves: 0.2 },
   tower: { ...southTower, felt: '#54626d' },
   lantmilSchool: flat('#a9694f', '#74797c', { brick: 1, cap: '#a35a44' }),
   lantmilSchoolRed: flat('#a9694f', '#a8605c', { brick: 1, cap: '#a35a44' }),
@@ -57,6 +60,7 @@ const HOUSES = [
   [-2792.1, 4711.8, 'southDeckPale'], [-2834.5, 4726.9, 'southDeckPale'], [-2543.8, 4715, 'southDeck'],
   [-2876.8, 4501.4, 'southGarage'], [-2726.8, 4625.6, 'southGarage'], [-2629.6, 4631.4, 'southGarage'], [-2797.3, 4640.3, 'southGarage'],
   [-3405.7, 4832.4, 'arena'], [-3312.5, 4801.5, 'worksDark'], [-3002.4, 4604.2, 'waterTank'], [-2964, 4616.4, 'waterTank'],
+  [-3889.8, 4509.4, 'sunBox'], [-3422.4, 4593.4, 'clubHouse'],
   // East of the motorway
   [-1669.5, 4484.4, 'worksPlum'], [-1580.7, 4509.6, 'worksDark'], [-1652.3, 4533.4, 'office'], [-1641.3, 4595.9, 'office'], [-1671.1, 4548.2, 'worksDark'], [-1549.5, 4593.9, 'worksPale'], [-1627.4, 4667.4, 'worksDark'],
   [-1516.4, 4678.8, 'worksTiled'], [-1669.2, 4738.4, 'worksPale'], [-1508.2, 4800.2, 'worksDark'], [-1616.2, 4817.6, 'worksPale'], [-1702.2, 4841.7, 'worksDark'], [-1555.8, 4799, 'worksPale'], [-1499.4, 4858.6, 'worksDark'],
