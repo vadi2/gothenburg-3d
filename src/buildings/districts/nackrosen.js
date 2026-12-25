@@ -54,7 +54,7 @@ export const LOOKS = {
   // The library's court under a glass roof.
   nackGlass: { style: MODERN, walls: ['#9aa3a4'], plain: 1, shut: 1, blind: 1, hall: 1, roof: 'flat', felt: '#a9b8bb', noPlant: 1 },
   nackAnnex: { style: MODERN, walls: [BROWN], brick: 1, plain: 1, shut: 1, hall: 3, roof: 'flat', cap: '#6f6a64', felt: '#6d6a6a', noPlant: 1, art: [
-    ...wide(FRONT, every(6, 2.9, 5.85), [NT - 6.45], { min: 30 }), ...wide(EAST, every(6, 3.1, 5.9), [NT - 6.45, NT - 9.9], { min: 30 }), ...wide(SOUTH, every(4, 5, 6), [NT - 6.45], { min: 20 }), ...wide(SOUTH, [4.7], [NT - 6.45, NT - 9.9], { min: 8, near: [1130.6, -1340.3] }),
+    ...wide(FRONT, every(6, 2.78, 5.85), [NT - 6.45], { min: 30 }), ...wide(EAST, every(6, 3.1, 5.9), [NT - 6.45, NT - 9.9], { min: 30 }), ...wide(SOUTH, every(4, 5, 6), [NT - 6.45], { min: 20 }), ...wide(SOUTH, [4.7], [NT - 6.45, NT - 9.9], { min: 8, near: [1130.6, -1340.3] }),
     { kind: 'ridge', to: FRONT, min: 30, hex: '#8db3a3', m: 15.9, w: 10, back: 15, deep: 10, rise: 2, y: 0.5, tip: 1 }, { kind: 'ridge', to: FRONT, min: 30, hex: '#8db3a3', m: 3.6, w: 7, back: 11, deep: 20, rise: 1, y: 0.8 }, { kind: 'ridge', to: FRONT, min: 30, hex: BLACK, m: 1, w: 4, back: 0.4, deep: 6, rise: 0.05, y: 1 }] },
 };
 
