@@ -1,0 +1,134 @@
+// The railways and tramways beyond the edge of the map (T24): they go on over the hills of outskirts.js instead of ending in the grass at the line.
+// pipeline/beyond_rails.py says where. One bed of ballast per track, in the look of track-beds.js, and rails on it as far as one can tell them apart.
+import { Grid } from '../core/spatial.js';
+import { distSqToSegment, flatToXZArray } from '../core/geo.js';
+import { railStrips, RAIL_COLOURS } from '../core/rail-look.js';
+import { bedMaterial, BED_PHOTOS } from './track-beds.js';
+
+const STEP = 12;           // m between two cross-sections
+const HALF = { tram: 1.5, standard_gauge: 2.25 }; // m; tracks of a railway lie 4.5 m apart, so that the beds of two touch
+const SHOULDER = 0.35, LIFT = 0.19, FOOT = 0.4; // m of sloping edge; its top above the ground, as in track-beds.js; how far its foot reaches into the ground
+const EVEN = 5;            // cross-sections before and after over which the height is evened out: the model of the land out there is rough
+const RAILS = 500, SEEN = 350; // m beyond the map up to which there are rails, and from the camera
+const CELL = 1500;         // m, what is hidden or shown as a whole
+const CLEAR = 5;           // m beside a track without a tree
+
+export default {
+  name: 'beyond-rails',
+  order: 7, // after outskirts.js, whose job waits for these lines before it plants its trees
+  init(ctx) {
+    if (!ctx.outskirtsBuilding) return; // no ground there
+    /** Resolves to a function: is there a track within a few metres of x, z? */
+    ctx.farTracks = ctx.load('beyond-rails').then(({ tracks }) => beside(tracks));
+    ctx.farTracks.catch(() => {}); // the job below says so
+    ctx.later('beyond-rails', async ({ add, pause, until }) => {
+      const { tracks } = await ctx.load('beyond-rails'), { extent_m: [west, south, east, north] } = await ctx.load('meta');
+      await until(() => !ctx.outskirtsBuilding);
+      if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
+      const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
+      await add(await draw(ctx, tracks, out, pause));
+      ctx.stats.beyondRails = tracks.length;
+    }, { standard: true });
+  },
+};
+
+function beside(tracks) {
+  const grid = new Grid(40);
+  for (const { p } of tracks) {
+    const xz = flatToXZArray(p);
+    for (let i = 0; i + 3 < xz.length; i += 2) {
+      const [ax, az, bx, bz] = xz.slice(i, i + 4);
+      grid.insert([ax, az, bx, bz], Math.min(ax, bx) - CLEAR, Math.min(az, bz) - CLEAR, Math.max(ax, bx) + CLEAR, Math.max(az, bz) + CLEAR);
+    }
+  }
+  return (x, z) => grid.at(x, z).some((s) => distSqToSegment(x, z, ...s) < CLEAR * CLEAR);
+}
+
+async function draw(ctx, tracks, out, pause) {
+  const { THREE } = ctx, group = new THREE.Group(), beds = new Map(), rails = new Map(), iron = Object.fromEntries(Object.entries(RAIL_COLOURS).map(([k, v]) => [k, new THREE.Color(v)]));
+  group.name = 'beyond-rails';
+  const cell = (cells, { x, z }) => {
+    const key = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
+    if (!cells.has(key)) cells.set(key, { position: [], normal: [], bed: [], color: [], index: [] });
+    return cells.get(key);
+  };
+  for (const [n, track] of tracks.entries()) {
+    const line = sections(track), half = HALF[track.c], H = ctx.terrain.drawnAt, lift = LIFT - (n % 4) * 0.006; // where two meet at a switch
+    level(line, H);
+    const across = (q, u) => [q.x + q.nx * u, q.z + q.nz * u];
+    line.forEach((a, i) => {
+      const b = line[i + 1];
+      if (!b) return;
+      const t = cell(beds, a), v = t.position.length / 3;
+      for (const q of [a, b]) for (const u of [-half, SHOULDER - half, half - SHOULDER, half]) {
+        const [x, z] = across(q, u), foot = Math.abs(u) === half, side = Math.sign(u) * (foot ? 0.35 : 0);
+        t.position.push(x, foot ? (q.deck ? q.y : Math.min(q.y, H(x, z))) - FOOT : q.deck ? q.y + lift : Math.max(q.y, H(x, z)) + lift, z);
+        t.normal.push(q.nx * side, 0.94, q.nz * side);
+        t.bed.push(u, q.d, 0, foot ? 0 : SHOULDER);
+      }
+      for (let k = 0; k < 3; k++) t.index.push(v + k, v + k + 1, v + k + 4, v + k + 1, v + k + 5, v + k + 4);
+      if (out(a.x, a.z) > RAILS) return;
+      const r = cell(rails, a);
+      railStrips((off, w, up, colour) => {
+        const v = r.position.length / 3;
+        for (const q of [a, b]) for (const u of [off - w, off + w]) {
+          const [x, z] = across(q, u), [mx, mz] = across(q, off);
+          r.position.push(x, (q.deck ? q.y : Math.max(q.y, H(mx, mz))) + lift + 0.05 + up, z);
+          r.normal.push(0, 1, 0);
+          r.color.push(iron[colour].r, iron[colour].g, iron[colour].b);
+        }
+        r.index.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
+      });
+    });
+    if (n % 20 === 19) await pause();
+  }
+  const make = (cells, material, name) => {
+    for (const { index, ...rest } of cells.values()) {
+      const g = new THREE.BufferGeometry();
+      for (const [k, a] of Object.entries(rest)) if (a.length) g.setAttribute(k, new THREE.Float32BufferAttribute(a, k === 'bed' ? 4 : 3));
+      g.setIndex(index);
+      g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, material);
+      m.name = `beyond-rails-${name}`;
+      m.matrixAutoUpdate = false;
+      if (name === 'rails') m.userData.maxDist = SEEN;
+      group.add(m);
+    }
+  };
+  make(beds, bedMaterial(ctx, ctx.materials.use(BED_PHOTOS)), 'beds');
+  make(rails, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'rails');
+  return group;
+}
+
+/** Points along a track, at most STEP apart: place, sideways direction, metres along it, and whether it is on a bridge there. */
+function sections({ p, br = [] }) {
+  const xz = flatToXZArray(p), out = [], last = xz.length / 2 - 1;
+  const deck = (i) => br.some(([a, b]) => i > a && i < b);
+  let d = 0;
+  for (let i = 0; i <= last; i++) {
+    const x = xz[2 * i], z = xz[2 * i + 1], to = i < last ? [xz[2 * i + 2] - x, xz[2 * i + 3] - z] : null, l = to ? Math.hypot(...to) : 0, n = Math.max(1, Math.ceil(l / STEP));
+    for (let k = 0; k < (to ? n : 1); k++) out.push({ x: to ? x + to[0] * k / n : x, z: to ? z + to[1] * k / n : z, d: d + l * k / n, deck: deck(i + k / n) });
+    d += l;
+  }
+  out.forEach((q, i) => {
+    const a = out[Math.max(i - 1, 0)], b = out[Math.min(i + 1, out.length - 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    q.nx = -(b.z - a.z) / l; q.nz = (b.x - a.x) / l;
+  });
+  return out;
+}
+
+/** Gives every section its height: that of the ground, evened out along the track but not at its ends; a bridge goes straight from one bank to the other. */
+function level(line, H) {
+  const ground = line.map((q) => H(q.x, q.z));
+  for (let i = 0; i < line.length; i++) if (line[i].deck) {
+    let j = i;
+    while (line[j]?.deck) j++;
+    const a = Math.max(i - 1, 0), b = Math.min(j, line.length - 1);
+    for (let k = i; k < j; k++) ground[k] = ground[a] + (ground[b] - ground[a]) * (line[k].d - line[a].d) / (line[b].d - line[a].d || 1);
+    i = j;
+  }
+  line.forEach((q, i) => {
+    const r = Math.min(EVEN, i, line.length - 1 - i), near = ground.slice(i - r, i + r + 1);
+    q.y = near.reduce((a, b) => a + b, 0) / near.length;
+  });
+}

@@ -35,6 +35,7 @@ const PAVED = [
 const SAME_STOP = 45; // m between the two sides of one stop
 // Grass tracks in the same photo that the map has no grass for: x, z, radius.
 const GREEN = [[3412, -1203, 40], [3452, -1176, 57], [-908, -1497, 24], [-864, -1494, 24]];
+export const BED_PHOTOS = ['gravel', 'setts', 'asphalt-worn', 'lawn', 'soil', 'concrete']; // the shader below knows them by their places
 const HALF = { tram: 1.5, standard_gauge: 2.1, unknown: 1.9, narrow_gauge: 1 };
 
 export default {
@@ -42,7 +43,7 @@ export default {
   order: 45,
   init(ctx) {
     let work = null, done = false;
-    const photo = ctx.materials.use(['gravel', 'setts', 'asphalt-worn', 'lawn', 'soil', 'concrete']);
+    const photo = ctx.materials.use(BED_PHOTOS);
     ctx.onUpdate(() => {
       if (done) return;
       try {
@@ -390,8 +391,8 @@ function pavedQuad(tiles, laid, a, b, lift, kind, H) {
   }
 }
 
-/** The material for all these surfaces, near or far; the pattern fades to its average colour where it gets finer than a pixel. */
-function bedMaterial(ctx, photo, far = false) {
+/** The material for all these surfaces, near or far, and those of beyond-rails.js; the pattern fades to its average colour where it gets finer than a pixel. */
+export function bedMaterial(ctx, photo, far = false) {
   const { THREE } = ctx, m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, photo.uniforms);
