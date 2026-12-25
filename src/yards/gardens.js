@@ -1,12 +1,14 @@
 // What lies and stands in the gardens of villas: a path from the street to the door, a letterbox at the street, shrubs along the
 // walls, a table with chairs, now and then a trampoline, a flagpole, a tool shed, a greenhouse, beds of vegetables or a clothes dryer;
 // flowers along walls, fences and paths, a barrel for the rain. The map knows none of it; it is invented, always the same.
+import { Grid } from '../core/spatial.js';
 import { STREETS, BEHIND } from './plots.js';
 
 const LONGEST = 24, SLAB = 0.8; // m, of a path; of one piece of it
 const SQUARE = [['shed', 0.26, 1.9, 0.22, true], ['greenhouse', 0.12, 1.9, 0.16, true], ['collars', 0.2, 1.9, 0.2, true], ['dryer', 0.17, 1.6, 0.6, true], ['compost', 0.18, 0.8, 0.3, true]];
 const ROUND = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; // the middle of a spot, six points on its rim and six halfway
 const BESIDE = 0.98;            // m from the middle of a path to the letterbox
+const GATE = 0.8;               // m from the middle of a gate to the outside of its posts, and a hand's breadth
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -151,5 +153,12 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, hed
     const dx = Math.sin(r.rot), dz = Math.cos(r.rot), side = (v.x - r.x) * dz - (v.z - r.z) * dx > 0 ? 1 : -1, nx = dz * side, nz = -dx * side;
     plant(r.x + nx * 0.72, r.z + nz * 0.72, dx, dz, -r.len / 2, r.len / 2, nx, nz, hash(v.x, v.z, 123));
   }
+  // No gate where a letterbox stands, be it that of the house next door.
+  const boxes = new Grid(8);
+  for (const b of things.letterbox) boxes.insert(b, b.x, b.z, b.x, b.z);
+  things.gate = things.gate.filter((g) => {
+    const s = Math.sin(g.rot), c = Math.cos(g.rot);
+    return !boxes.near(g.x, g.z, 1).some(({ x, z }) => Math.abs((x - g.x) * c - (z - g.z) * s) < GATE && Math.abs((x - g.x) * s + (z - g.z) * c) < 0.3);
+  });
   return things;
 }
