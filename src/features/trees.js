@@ -96,11 +96,11 @@ export default {
     // milliseconds per frame, starting once every feature is up (updaters don't run before that).
     const photo = ctx.materials.use(['bark']);
     let data = null, asked = false;
-    const load = () => Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture', 'trees', 'canopy'].map((n) => ctx.load(n))).then((d) => { data = d; }, (e) => { ctx.treesComing = false; throw e; });
+    const load = () => Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture', 'trees', 'canopy'].map((n) => ctx.load(n)).concat(ctx.load('beyond-rails').catch(() => ({ tracks: [] })))).then((d) => { data = d; }, (e) => { ctx.treesComing = false; throw e; });
     ctx.treesComing = true; // until they stand, or it is certain that they won't: shops.js sets its tables out round them
     const job = (function* () {
-      const [meta, { landuse }, { buildings }, { water }, { segments }, { points }, mapped, canopy] = data;
-      const mask = yield* paintMask(withStrips(meta.extent_m), { landuse, woods: [...mapped.woods, ...mapped.groves], buildings: [...buildings, ...(ctx.modelled ?? [])], water, segments, points });
+      const [meta, { landuse }, { buildings }, { water }, { segments }, { points }, mapped, canopy, { tracks }] = data;
+      const mask = yield* paintMask(withStrips(meta.extent_m), { landuse, woods: [...mapped.woods, ...mapped.groves], buildings: [...buildings, ...(ctx.modelled ?? [])], water, segments, points, tracks });
       const planted = yield* plant(mask, mapped.trees, ctx, segments, heights(canopy), meta.extent_m);
       // Lamps, benches, tram masts and hire bikes stand where they are drawn by now, not quite where the raster has them: no trunk inside one.
       // Nor inside a house just beyond the map: those come while the trees are being planted.
@@ -134,7 +134,7 @@ export default {
 // ---------- Raster ----------
 
 /** Raster over the play area in world x,z. Values: 0 = open ground, WOOD, FIRM, BLOCKED. */
-function* paintMask([minx, miny, maxx, maxy], { landuse, woods, buildings, water, segments, points }) {
+function* paintMask([minx, miny, maxx, maxy], { landuse, woods, buildings, water, segments, points, tracks }) {
   const x0 = minx, z0 = -maxy;
   const w = Math.ceil((maxx - minx) / CELL), h = Math.ceil((maxy - miny) / CELL);
   const data = new Uint8Array(w * h);
@@ -207,6 +207,7 @@ function* paintMask([minx, miny, maxx, maxy], { landuse, woods, buildings, water
   for (const b of buildings) { fill([b.r[0]], BLOCKED, 3.4); stroke(b.r[0].slice(0, 2), 3.4, BLOCKED, true); yield; }
   for (const s of segments) if (s.t === 'road' && !s.tu) { stroke(s.p, roadWidth(s) / 2 + (/^(motorway|trunk)/.test(s.c) ? 2.8 : 1.8), BLOCKED); yield; } // highways have a guard rail
   for (const s of segments) if (s.t === 'rail' && !s.tu) { stroke(s.p, 3, FIRM); yield; }
+  for (const t of tracks) { stroke(t.p, 3, FIRM); yield; }
   for (const o of water) {
     if (o.r) { fill(o.r, FIRM); for (const r of o.r) stroke(r, 2.4, FIRM, true); } else if (o.l) stroke(o.l, 3.4, FIRM);
     yield;
