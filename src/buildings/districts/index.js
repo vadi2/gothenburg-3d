@@ -69,6 +69,7 @@ import * as molndal from './molndal.js';
 import * as majorna from './majorna.js';
 import * as majornaParts from './majorna-parts.js';
 import * as lunden from './lunden.js';
+import * as lundenHill from './lundenHill.js';
 import * as lundenPark from './lundenPark.js';
 import * as newTown from './new-town.js';
 import * as fiskhamnen from './fiskhamnen.js';
@@ -86,6 +87,7 @@ import * as karralund from './karralund.js';
 import * as parkgatan from './parkgatan.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
+import * as rosendal from './rosendal.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
@@ -121,6 +123,7 @@ const DISTRICTS = [
   eklandagatan,
   eriksberg,
   eriksbergDocks,
+  torpa, // before Gamlestaden, which also has a look for two of its houses
   danaplatsen,
   kubhusen,
   oddHouses,
@@ -166,6 +169,7 @@ const DISTRICTS = [
   majornaParts,
   linnegatan,
   lunden,
+  lundenHill,
   lundenPark,
   olivedal,
   fiskhamnen,
@@ -185,6 +189,7 @@ const DISTRICTS = [
   parkgatan,
   molndal,
   ringon,
+  rosendal,
   sandarna,
   skarPairs, // only turns ridges
   skarSouth,
@@ -195,7 +200,6 @@ const DISTRICTS = [
   skeppsbron,
   stigberget,
   toltorp,
-  torpa,
   valhalla,
   parks,
   wieselgren,

@@ -30,7 +30,7 @@ const LIMITS = {
   'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
-  'track without rails': 0, 'rails on the hill above a tunnel': 0, 'street under the ground': 0, 'street too steep': 19, // 9 hills on 24 December, after the laser-scanned ground came
+  'track without rails': 0, 'rails on the hill above a tunnel': 0, 'street under the ground': 0, 'street too steep': 13, // 3 on 24 December
   'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0,
   'people walk in the carriageway': 10, // lengthways, not where they cross; 237 before 24 December, then 0
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
@@ -517,7 +517,7 @@ try {
     }
     ctx.placing = false;
     // Things that stand on grass or bare ground, against the ground as it is drawn: some of it lies lower than ctx.heightAt.
-    const stands = /^(yard-(hedge|shrubs)|plot-fence|plot-wall|garden-(table|trampoline|barrel|letterbox|compost|shed|gate|border|roses)|grave-(low|hedge|arch|slab|rough|far)|doorstep$|trees-near|furniture)/;
+    const stands = /^(yard-(hedge|shrubs)|plot-fence|plot-wall|garden-(table|trampoline|barrel|letterbox|compost|shed|gate|border|roses)|grave-(low|hedge|arch|slab|rough|far|frame)|doorstep$|trees-near|furniture)/;
     const down = new ctx.THREE.Raycaster(), top = new ctx.THREE.Vector3(), south = new ctx.THREE.Vector3(0, -1, 0), place = new ctx.THREE.Matrix4(), measured = new Set();
     down.far = 3;
     for (const [px, pz] of [[604, 3950], [-2129, 2639], [-3048, 2751], [1435, 1141], [300, 2450], [2700, -700]]) {

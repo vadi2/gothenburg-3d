@@ -1,7 +1,7 @@
 # Stora Nygatan along the moat, and Östra Hamngatan
 
-The row of old houses along the moat and the trade street behind it. **In the game nearly every house in both is the same pale grey plaster house with white
-window frames** (Östra Hamngatan's east side is built after photos since #1157). Real: each house has its own colour and roof, and brick is the most common material by the moat. Looked at in Standard on 96117bb4; not compared in Cinematic.
+The row of old houses along the moat and the trade street behind it. **In the game the row along the moat is nearly all the same pale grey plaster house with white
+window frames.** Östra Hamngatan is built after photos: its east side since #1157, its west side at Kyrkogatan since #1235, its limes since #1278. Real: each house has its own colour and roof, and brick is the most common material by the moat. Looked at in Standard on 96117bb4; not compared in Cinematic.
 
 Source: [sydostra-city-report] in [photos.md](photos.md), photo walks with numbered positions on a map, taken in winter about 2015 under an overcast sky; shops may have
 changed since. (w) = written there, the rest is seen in the photos, (a) = assumed, also **which outline is which house**: worked out from the order of the houses along the street.
@@ -35,7 +35,7 @@ From across the moat, camera about 455,92 facing yaw 325. *Game*: cream and whit
 
 ## Östra Hamngatan, 32 m wide (w)
 **Two rows of pollarded limes** (w), one on each side: thick knotted trunks, a crown cut back to **fists at the ends of a few thick branches**, about 8 m (a); some gaps in the rows (w). In winter bare
-black candelabra, in spring small dense balls. *Game*: ordinary round trees with wide crowns. (T02)
+black candelabra, in spring small dense balls. *Game*: right in kind since #1278, looked at on 8a518dc1 from 112,230 facing yaw 335 and 116,256 facing yaw 150: two rows, a few thick forked branches with the leaves in clumps at their ends; no thick knots to be seen under the leaves.
 
 Pavement: **alternating lengthwise bands of slabs and small setts**, curving with the street at Kungsportsplatsen. (T16)
 
@@ -58,5 +58,5 @@ From 60,68 facing yaw 125. Real, 1964 to 1974 (w): **yellow-brown ceramic tiles 
 stick out between the tiled parts; in the side towards the park a **slim dark clock tower**, a landmark (w). *Game*: right since #1157, but for the clock tower and the floor bands.
 
 ## Kungsportsplatsen from the south side of the moat
-The house in the middle (190,332; row 8 in [Worst first](worst-first.md)) from its short side: **grey-beige plaster** `#918578`, three floors of small windows, a hipped roof in black with a row of round-topped
+The house in the middle (190,332) from its short side: **grey-beige plaster** `#918578`, three floors of small windows, a hipped roof in black with a row of round-topped
 dormers with **green frames**, and two chimneys. By the water a kiosk with a **red tent-like roof**. The quay wall carries a **balustrade between pink granite posts**. Not compared from here.
