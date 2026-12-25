@@ -11,7 +11,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... kalltorp-sheds.json, kalltorp-canopies.json   (docs/reference/kalltorp.md)
        ... anggarden-canopies.json   (open roofs in Änggården, docs/reference/anggarden.md)
        ... toltorp-west.json, toltorp-east.json   (the halves of Toltorp, docs/reference/toltorp.md)
-       ... toltorp-edge.json, toltorp-south-edge.json   (Toltorp beyond the southern edge, west and east of x 1000, the same document)
+       ... toltorp-edge.json, toltorp-south-edge.json, toltorp-far-villas.json   (Toltorp beyond the southern edge, the same document)
        ... slatta-damm-sheds.json   (docs/reference/slatta-damm.md)
        ... molndal-edge-sheds.json   (between Krokslätt and the motorway's far side, docs/reference/molndal-edge.md)
        ... lackareback.json   (beyond the map's corner in Mölndal, docs/reference/lackareback.md)
