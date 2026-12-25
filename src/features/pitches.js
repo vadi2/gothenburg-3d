@@ -10,6 +10,7 @@ import { model, box, cyl } from './street-models.js';
 import { GRAVEL_TRACK, LANE, OVALS, TRACKS } from './pitches/tracks.js';
 import { COURT_GROUND } from '../yards/kalleback-court.js';
 import { LUNDEN_GROUND } from '../yards/lunden-play.js';
+import { LUNDEN_COURTS } from '../yards/lunden-courts.js';
 import { RING_GROUND } from '../yards/kalleback-ring.js';
 import { STEP_GROUND } from '../yards/kalleback-steps.js';
 import { SITE, SITE_GROUND } from '../yards/kalleback-site.js';
@@ -61,7 +62,7 @@ const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 5
   ['blue', [[2636.3, 2559.1], [2641.8, 2564.4], [2646.2, 2566.2], [2644.0, 2573.3], [2642.5, 2581.8], [2633.3, 2577.3]]],
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
-  ...LUNDEN_GROUND,
+  ...LUNDEN_GROUND, ...LUNDEN_COURTS,
   ['mint', TORPA_COURT],
   ...GARDEN_GROUND,
   ...ROW_GROUND,

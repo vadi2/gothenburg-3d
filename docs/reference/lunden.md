@@ -30,21 +30,31 @@ The map has one outline for a whole block, and so one eaves line. The real house
 2213,-286 and 2238,-444 are cut too. The pieces have the look of their block: which house has which colour is not checked.
 
 ## Round the park and on Pauli backe
-In `src/buildings/districts/lundenPark.js` and `src/features/landmarks/lunden-water-tower.js`; the areas of the atrium houses and the terraces are in `PLACES` in `src/buildings/suburbs.js`.
+In `src/buildings/districts/lundenPark.js` and `src/features/landmarks/lunden-water-tower.js`; the areas of the garages and the terraces are in `PLACES` in `src/buildings/suburbs.js`. The atrium houses are in `src/buildings/districts/lundenPatio.js`, their courts in `src/yards/lunden-courts.js`.
 
 | Source | What it says |
 |---|---|
 | City museum, *Moderna Göteborg*, vol. 3 part 3, pp. 144–151, colour photos | **Prästgårdsängen**, 1965 (the conservation programme says 1967–68), architect Johan Tuvert: three slabs of eight to nine floors, copper-clad walls, balcony fronts of dark pebble-faced concrete, a ground floor of concrete panels; upright piers and gables of the same concrete, a green storey set back on the roof (photo). **Atrium houses** (Ragndal & Tuvert): walls of red brick, closed to the street but for a few small windows, black boards above, roofs of felt sloping one way. **Pauli backe**, 1978, White: dark brown brick, white joinery, flat roofs of gravel |
 | City museum, conservation programme part II, pp. 64–69, black and white photos | **Old Lundenskolan**, 1914, Eugen Thorburn: a cellar floor of granite, dark red-brown brick, small panes; its gymnasium, 1926, two floors of the same. **New Lundenskolan**, 1946: three joined wings of two to three floors in yellow brick. **Skillnadsgatan**, 1949–53, Erik Friberger: 13 test houses, nearly all of one floor with upright boards and roofs of felt, one of two floors in plates of asbestos cement. **Water tower**, 1930, Thorburn: about 45 m, plastered, eight sides, piers on the corners, a heavy cornice |
 | Wikimedia Commons, "Lundens vattentorn-1-2026.jpg" and "-2-2026.jpg" | The tower from below, in colour: grey plaster, walls set back between the piers, a closed tank above them, a dark crown with level ribs, a stepped ledge near the ground, one wall with a column of windows |
-| City of Gothenburg, aerial photo 2025 (CC0) | Dark flat roofs on the slabs, atrium houses and garages; grey gravel on Pauli backe; orange tiles on the schools; grey felt on Skillnadsgatan; one atrium house (2508,345) under green copper. **Lundenhallen**: a dark flat roof over pale yellow walls without windows, wings with orange tiles north and west of it. South of it three light pavilions with ribbed roofs, on no map we have |
+| City of Gothenburg, aerial photo 2025 (CC0) | Dark flat roofs on the slabs, atrium houses and garages; grey gravel on Pauli backe; orange tiles on the schools; grey felt on Skillnadsgatan; one atrium house (2508,345) under green copper. The other 43 have felt in many greys, some greenish. On all of them the northern 4 to 4.5 m stand a step higher; 16 have a row of small pale roof lights south of that step, many have hoods of vents, and small green copper roofs reach out over the lanes. Most courts are paved or decked with timber, two are filled by a pool under a blue cover, one (2630,282) has a glass roof, and two houses carry solar cells. **Lundenhallen**: a dark flat roof over pale yellow walls without windows, wings with orange tiles north and west of it. South of it three light pavilions with ribbed roofs, on no map we have |
 | City of Gothenburg, base map | Roof edges of the sports hall 45.7–46.7 m above the sea, of its wings 43.5–44.4, ground 34.6–38: one house on our map, two in `pipeline/blocks/lundenhallen.py` |
 
 **Guesses:** the colours of the test houses (the photos have none); which wall of the tower has the column of windows, and its heights between foot and top (read off a photo from below, to about a metre);
-boards on the garages; the pavilions (`pipeline/school_pavilions.py`): two floors and a link of one, from their shadows and how far the walls lean in the photo, to about a metre, and the colour and windows of their walls; the plaster of the hall's wings; brown concrete on the shop at 2406,282 (its neighbour in the photo) and on the low house beside it at 2455,281.
-**Still different:** the slabs' windows stand in long rows with copper between them, ours are single; on the longer side of the eight-floor slab the piers run over some windows, because it has 34 bays and the other side 32; the atrium houses' roofs slope and have two levels; the yard on its parking deck is a lawn; the test houses had plain
+boards on the garages; how much higher the atrium houses' northern wings are (1 m); their vents and the green roofs over the lanes stand in the same places on every house, the photo shows them moved about by a few metres; the pavilions (`pipeline/school_pavilions.py`): two floors and a link of one, from their shadows and how far the walls lean in the photo, to about a metre, and the colour and windows of their walls; the plaster of the hall's wings; brown concrete on the shop at 2406,282 (its neighbour in the photo) and on the low house beside it at 2455,281.
+**Still different:** the slabs' windows stand in long rows with copper between them, ours are single; on the longer side of the eight-floor slab the piers run over some windows, because it has 34 bays and the other side 32; the atrium houses' roofs slope a little, ours are level; the solar cells on their northern wings (2610,330 and 2625,243) are missing; the yard on its parking deck is a lawn; the test houses had plain
 windows and one has an open ground floor;
 two of them (2834,94 and 2802,129) get slopes on all sides instead of a gable.
+
+## Round Kärralundsgatan's northern end
+Dormers, chimneys and roof windows of twelve blocks of flats between 3195,-521 and 3346,-453, in `src/buildings/districts/lunden-tops.js`.
+
+| Source | What it says |
+|---|---|
+| City of Gothenburg, aerial photo 2025 (CC0) | Where each dormer, chimney and roof window is, and the colour of the dormers' sheet: pale green on 3255,-509, 3286,-516, 3316,-485, 3289,-449 and 3309,-416, cream on 3225,-492 and 3274,-478, red on 3346,-453, 3231,-460 and 3241,-543. 3289,-449 is hipped at both ends |
+
+**Guesses:** all heights; what the dark northern slope of 3195,-521 carries: read as five wide dormers between low walls, it lies in shadow; that the eastern part of 3289,-449 has one terrace cut into its northern slope.
+**Still different:** the colours of the walls are not checked here; the eastern part of 3289,-449 is a house of its own with a higher roof; the low walls across the roofs of 3241,-543 are missing.
 
 ## On the hill round Ulfsparregatan
 In `src/buildings/districts/lundenHill.js`; the block at Nobelplatsen and the long house on Sankt Pauligatan are cut in `pipeline/blocks/danska_vagen.py`.
