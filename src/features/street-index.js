@@ -2,7 +2,7 @@
 // use it to keep things off the carriageway and turn them towards it. Built once, in slices.
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { dividedPath, highwayLanes, isHighway, isRamp, linesOf, noPavement, roadWidth, wornLanes } from '../core/road-width.js';
+import { dividedPath, highwayLanes, isHighway, isRamp, KERBED, linesOf, noPavement, roadWidth, wornLanes } from '../core/road-width.js';
 import { roadTapers, tapered } from '../core/road-taper.js';
 import { dashFrom, dashStarts } from '../core/dash-run.js';
 import { BIKE_LANE, bikeLanesOn, withBikeLanes } from '../core/bike-lanes.js';
@@ -15,7 +15,7 @@ export const MAJOR = 0, SERVICE = 1, CYCLE = 2, RAIL = 3;
 export const CARS = (1 << MAJOR) | (1 << SERVICE), M_MAJOR = 1 << MAJOR, M_RAIL = 1 << RAIL;
 export const M_CUT = M_MAJOR | M_RAIL, M_MINOR = (1 << SERVICE) | (1 << CYCLE), M_ALL = 15;
 export const MERGE = 2;
-export const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
+export { KERBED };
 const NOT_MAJOR = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']);
 
 /** Generator returning the index. Features that ask at the same time share one build. */
@@ -32,7 +32,7 @@ export function* streetIndex(ctx, segments) {
 /** One entry per straight piece of street/cycleway/track at ground level. */
 function* indexStreets(segments, bridges) {
   const grid = new Grid(20), walkGrid = new Grid(20);
-  const kerbed = [], marked = [], worn = [], tracks = [], paths = [];
+  const kerbed = [], bays = [], marked = [], worn = [], tracks = [], paths = [];
   const onWalk = walkingArea(segments), tapers = roadTapers(segments, bridges?.owns), starts = dashStarts(segments);
   let count = 0;
   for (const s of segments) {
@@ -45,18 +45,18 @@ function* indexStreets(segments, bridges) {
     if (s.t === 'rail') kind = RAIL;
     else if (s.t !== 'road') continue;
     else if (s.c === 'service') kind = SERVICE;
-    else if (s.c === 'cycleway') kind = CYCLE;
+    else if (s.c === 'cycleway' || (s.c === 'path' && s.w)) kind = CYCLE; // a path with a width is one for bikes, of slabs or gravel
     else if (NOT_MAJOR.has(s.c) || (setts && walkingOnly(s))) { if (!setts) continue; }
     else kind = MAJOR;
     const hw = kind === RAIL ? 1.4 : roadWidth(s) / 2;
     const hasKerb = kind === MAJOR && (KERBED.has(s.c) || setts);
-    const lines = linesOf(s), ramp = isRamp(s), lanes = isHighway(s) ? highwayLanes(s) : null, driven = kind === MAJOR && !lanes && !ramp ? wornLanes(s) : null;
+    const lines = linesOf(s), ramp = isRamp(s), lanes = isHighway(s) ? highwayLanes(s) : null, driven = kind === MAJOR && !lanes && !ramp && s.c !== 'layby' ? wornLanes(s) : null;
     // A road in a cutting (tunnel-mouths.js) only keeps other things away.
     const runs = deck && !s.sunk ? bridges.onGround(s) : [flatToXZArray(s.p)], ground = runs.length;
     if (deck && !s.sunk && kind === RAIL) runs.push(...bridges.lowRuns(s)); // on a bank: it too only keeps other things away
     for (let k = 0; k < runs.length; k++) {
       const taper = tapers.has(s) ? tapered(s, runs[k], tapers.get(s)) : null, xz = taper?.xz ?? runs[k];
-      const path = kind === CYCLE ? { parts: dividedPath(s), shared: s.f === 1, oneWay: !!s.ow, run: { len: 0 } } : undefined;
+      const path = s.c === 'cycleway' ? { parts: dividedPath(s), shared: s.f === 1, oneWay: !!s.ow, run: { len: 0 } } : undefined;
       let from = dashFrom(starts.get(s), s, xz); // distance along the whole street, so that dashes run on across bends
       for (let i = 0; i + 3 < xz.length; i += 2) {
         const ax = xz[i], az = xz[i + 1], bx = xz[i + 2], bz = xz[i + 3];
@@ -77,6 +77,7 @@ function* indexStreets(segments, bridges) {
           continue;
         }
         grid.insert(p, Math.min(ax, bx) - half, Math.min(az, bz) - half, Math.max(ax, bx) + half, Math.max(az, bz) + half);
+        if (s.c === 'layby') bays.push(p);
         if (s.sunk || k >= ground) continue;
         if (hasKerb) { kerbed.push(p); p.kerb = true; }
         if (kind === MAJOR) worn.push(p);
@@ -86,9 +87,18 @@ function* indexStreets(segments, bridges) {
       }
     }
   }
+  for (const p of bays) { // the street it belongs to: that says how wide the road is and what kind
+    const x = (p.ax + p.bx) / 2, z = (p.az + p.bz) / 2;
+    let best = 3;
+    for (const o of grid.near(x, z, 10)) {
+      if (o.kind !== MAJOR || o.cls === 'layby' || Math.abs(o.ux * p.ux + o.uz * p.uz) < 0.6) continue;
+      const d = Math.sqrt(distSq(o, x, z)) - o.hw;
+      if (d < best) { best = d; p.street = o; }
+    }
+  }
   return {
     kerbed, marked, worn, tracks,
-    /** Pieces of cycle paths on the ground. Their `path`: { parts: see dividedPath, shared: by everybody, without a line, oneWay, run: { len } of the whole line }. */
+    /** Pieces of cycle paths of asphalt on the ground. Their `path`: { parts: see dividedPath, shared: by everybody, without a line, oneWay, run: { len } of the whole line }. */
     paths,
     /** Pieces near x,z, streets for walking too: those whose bounds reach the same 20 m cell. */
     around: (x, z) => { const walk = walkGrid.at(x, z); return walk.length ? [...grid.at(x, z), ...walk] : grid.at(x, z); },

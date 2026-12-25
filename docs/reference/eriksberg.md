@@ -9,7 +9,7 @@ Compared in Standard on 0ec170b from -2912,150, 62 m up, yaw 183, pitch -17 and 
 | Place x,z | Real | In the game |
 |---|---|---|
 | **-2856,416** office | Long slab of four to five floors in **dark red brick** `#47454e` (against the light), flat pale roof `#9fa098`, rows of white windows | Pale plaster grid |
-| **-2924,440 and behind** Eriksbergsgården | The shipyard's old head office: brown brick wings of four floors in a **half circle round a drive**, with a stone middle part, green copper edges, round lawn in front, big old trees | A low red house and dark glass and sheet blocks |
+| **-2924,440 and behind** Eriksbergsgården | The shipyard's old head office: brown brick wings of four floors in a **half circle round a drive**, with a stone middle part, green copper edges, round lawn in front, big old trees. (Read from the north, against the light. [From the south in sun](#the-slope-above-sannegårdshamnen-from-the-air) the curve is pale beige and the west wing white, only the cube brick: that photo counts for the south sides) | A low red house and dark glass and sheet blocks |
 | **-3006,385; -3017,414; -2990,358; -2963,497** and neighbours | Four to six alike houses one behind the other: **white plaster, five floors on a foot of red brick**, a **set-back top floor in grey sheet** `#626f80` with a slightly curved roof, black balconies at the short ends, thick grey pipes on the roof | White with small windows; no brick foot, no grey top, no balconies |
 | -2785,392 and north | **Curved block along the road**: white glazed balconies in six rows between slim white uprights, brick at the ends | White houses, no curve of balconies |
 | -2776,471 | Long house in **dark red brick**, seven floors, white balconies stacked in many columns, glass top floor | White |
@@ -35,7 +35,7 @@ Source: the city's aerial photos of 2015, 2017, 2021 and 2023 (open data); 2017 
 - **Four white point houses** (-2707,452 and neighbours): low grey hipped roofs. **Five north of them** (-2739,416 and on): white, flat white roofs, brick on the lowest floor, the top floor set back to the south (all round in the game).
 - **-3032,475 and -3012,463**: brown brick to the north. **-3020,511**, 38 m: white, striped with balconies to the west.
 - **-3098,537**: a house of the old yard, brick, 7.4 m to the eaves, a steep dark roof with three white dormers and a cross gable to the north. The game had an office of 17 m.
-- Heights of all these are the measured ones since this round (Eriksbergsgården, -2930,443, keeps 14 m from the photos: the measured 9 m is its low hall, the office half stands higher); -3059,523 is 28 m, not 17, which its shadow of 2017 bears out.
+- Heights of all these are the measured ones since this round (Eriksbergsgården, -2930,443, has two parts since: [uneven-west.md](uneven-west.md)); -3059,523 is 28 m, not 17, which its shadow of 2017 bears out.
 
 Assumed: brick on all sides where only the north and east sides are seen; the hue under haze; where balconies hang, except to the west of -3000,645; the shaft's height (23 m).
 Missing: dark recesses between the brick fields on the street fronts, the brick strip up the north side of the five point houses, solar panels, pyramids at the south ends, the orange parts of the roofs, the cross gable of -3098,537, the second shaft and the roof plant of Sjöporten.
@@ -75,7 +75,7 @@ Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m 
 
 # The old flour mill and Kronjuvelen, close up
 For T48. Sources: [valskvarn-plan], real photos in a plan of the city, taken by early 2016; [kronjuvelen-renderings], **the architect's drawings, not photos**, one of them drawn into a real drone photo. (r) = only in a drawing.
-Compared in Standard on 88cd7bfe; not in Cinematic. From the hill -3085,350, 95 m up, yaw 195; -3248,596 yaw 62; -3122,572 yaw 52; -3085,430, 14 m up, yaw 122. **In the game place, height and brick are right; the mill has lost its landmark, a green copper tower.**
+Compared in Standard on 88cd7bfe; not in Cinematic. From the hill -3085,350, 95 m up, yaw 195; -3248,596 yaw 62; -3122,572 yaw 52; -3085,430, 14 m up, yaw 122. **In the game place, height and brick are right.** The mill itself is built since (T48, [below](#the-mill-the-slope-and-the-school-as-built-t48)).
 
 - **The mill of 1914 (w), now homes**: long house at -3063,533 (28 m) with wings behind it (-3041,545; -3026,474; -3012,463; whether -3020,511, 38 m, belongs to it is not known). Red-brown brick, about eight floors.
   - **A tower clad in bright green copper**, in two steps, stands by the southern half (about -3045,530, ±15 m, a) and rises 10 to 12 m (a) above the brick. It shows in the photo of the plan, in the drone photo and in the drawings. In the game: nothing.
@@ -87,4 +87,36 @@ Compared in Standard on 88cd7bfe; not in Cinematic. From the hill -3085,350, 95 
 - **Bratteråsberget, west of the mill**: a steep face of dark rock with trees and scrub in every crack, on top one closed wood with a little bare rock (photo of the plan and the drone photo). In the game an open grass hill with single trees and pale rock (T02, T46).
 - The hall by the roundabout north of it is dull salmon red with green gates and a roof in two steps; in the game bright orange-red.
 
-**Order by effect:** the green tower; the wood on Bratteråsberget; dark single balconies; Kronjuvelen's crown; the office's roof.
+**Order by effect:** the wood on Bratteråsberget; Kronjuvelen's crown; the office's roof.
+
+## The slope above Sannegårdshamnen, from the air
+For T48. Source: [sateri-plan], an aerial photo from the south in a plan of November 2016, summer, before the tower at -2956,415 and Kronjuvelen were built. The print is **very pale**: colours are a direction, white walls may be light grey.
+Compared in Standard on 2b625d4b from -3043,1002, 432 m up, yaw 1, pitch -35, field of view 28 (the photo's own camera stood twice as far off); not in Cinematic.
+
+| Place x,z | Real | In the game |
+|---|---|---|
+| **-2970,518; -2945,505; -2940,481**, three white houses in a row | To the south **a white frame round balconies from end to end**, on each floor, behind them walls in warm wood or ochre tones (a), a closed white strip near the east end. Roof one flat plane of grey sheet out to the edges; the set-back top floor known from the north does not show from here | Plain white wall, single windows, a blue-grey top floor all round, no balcony to the south |
+| **-2912,520**, tower, 31 m | **Two parts**: in front a pale grey-green block `#c5cec9` with a field of balconies in the middle, their fronts **red, pink and yellow-green**, and a planted terrace with a pergola on its roof; behind it a white slab some two floors higher and wider, with few small windows | One cream block, even windows |
+| **-2882,494**, one outline on the map, **two buildings**: cut it at about x -2869 | West part, the curve (x -2906 to -2872): **pale beige** `#e4ddd5`, four rows of small square windows, dark grey roof. East part, the arm (x -2867 to -2849, z 439 to 502): it belongs to the long office north of it, **red** west wall, **black** roof, a glazed top at its south end; a drive runs between the two | One building in brown brick, brown roof, green edge |
+| -2856,416, long office, north half | West side **clearly red** in the sun; flat pale grey-green roof with rows of small lights | Dull red-brown |
+| -2930,443, wing and cube west of the curve | The west wing white under a dark roof; the cube in the middle (about -2915,440, a) red brick | Brown brick |
+| -2987,547, the house at the road | An open white frame with thin floors, a closed **orange field** at the west end, a glazed stair tower at the south corner | White with even windows, the orange field in the middle |
+| The flour mill, -3060,523 and -3041,545 | Both south ends full of balconies, one or more on every floor; the yard behind them (about -3030,500, a) **under a roof of blue glass** | Bare brick ends; an open, dark yard |
+
+The green copper tower of the mill (above) can't be made out: a stepped blue-white shape on the north part of -3041,545 may be it, bleached (a). T48 read -3020,511 (38 m) as white with balconies to the west from the city's aerial photos of 2015 to 2023 (above). In this photo nothing white stands out over the mill there, only a slab of about the mill's height with white balconies on both long sides (a; the photo leans). Not settled.
+(Settled since: the tower stands on the long house, and there is no glass roof, see below.)
+The workshop hall, the towers by the park and the quay's blocks are right.
+
+Rows 1 to 4 and the mill's south ends are built: next section.
+
+## The mill, the slope and the school as built (T48)
+Sources: the two plans above, and the city's aerial photos of 2015, 2017, 2021 and 2025 (open data), in which each part was placed. Not seen from the street.
+- **The mill's copper tower** stands on the long house at -3059,535, flush with the wall to the yard: 6.5 x 6.5 m, on it a step of 4.4 x 5 m. In the photos of 2021 and 2025 it is bright green. Its height, 7 and 11 m over the brick, is from the plan's one photo (a).
+- **The rest of the mill**: a set-back floor of grey sheet and glass on the northern part of both roofs, flat roof behind the south ends; a closed brick shaft on the west wall at -3072,533, 3.9 m over the roof (base map); upright windows; single balconies of dark steel, and a wide one on every floor at the south ends. Which windows have a balcony is assumed.
+- **There is no glass roof over the yard** (row above): it lies open in all four aerial photos. What looks like one in the pale print of 2016 may be a reflection.
+- **The three white houses**: one flat grey roof out to the edges, no set-back floor; the stairs in a box on the north side, as high as the roof; solar cells in two fields to the south and a row to the north (2025; in 2021 only the rails). The colour of the wall behind the balconies is assumed, and which stretch of the frame is shut.
+- **The tower**: the slab 31.3 m as measured; the front part 26.5 m, as its roof lies 5.7 m lower in the city's base map. The colours of the balconies follow the photo, but not floor by floor. The roof garden's beds are simplified, its pergola is left out.
+- **The school is three parts since about 2021**: a grey link joins the curve and the arm where the drive ran in 2016. The roofs are brown sedum edged in green copper in 2025; the dark ones of 2016 are gone. The curve's and the arm's lie level (base map). Three boxes of one floor on them, 3 m high (a). The link's height is assumed. Colour and windows of the link are assumed. The curve has three floors above ground and a high foot in the game, the photo shows four rows of windows.
+- **The long office** is redder, under a pale grey-green roof.
+
+Missing: the glazed top at the arm's south end, the gutters and stairs on the school's roofs, the glass lifts west of the white houses, the open frame of -2987,547.

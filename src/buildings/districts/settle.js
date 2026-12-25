@@ -23,6 +23,9 @@ export function nameLooks(prefix, houses) {
   };
 }
 
+/** One look for all these places. */
+export const all = (look, places) => places.map((p) => [...p, look]);
+
 /** Sets look, height and colour of the roof of the listed `houses`. `looks`: the district's table. Returns how many were found. */
 export function settleHouses(buildings, houses, looks) {
   const xs = houses.map((h) => h[0]), zs = houses.map((h) => h[1]), near = 300; // no house is longer than that
@@ -42,4 +45,9 @@ export function settleHouses(buildings, houses, looks) {
     if (house[6]) b.f = house[6];
   }
   return found;
+}
+
+/** Flat roofs with a `deck` keep that colour: the layer 'roofs' took a shadow or a lift house for some. `only`: for the looks whose names match. */
+export function keepDecks(buildings, looks, only = /./) {
+  for (const b of buildings) if (only.test(b.look) && looks[b.look]?.deck) b.rc = undefined;
 }

@@ -1,17 +1,17 @@
-"""Walls, fences and hedges round the plots, from the City of Gothenburg's survey (T42, T51, T55, T57). src/yards/surveyed-edges.js sets them out.
+"""Walls, fences and hedges round the plots, from the City of Gothenburg's survey (T42, T51, T52, T55, T57). src/yards/surveyed-edges.js sets them out.
 
 To add a district: set its line in DISTRICTS to VILLAS, CLEARED, ALL, RAILED or INNER, then python3 -I pipeline/plot_edges.py data-raw public/data "Its Name".
 Two pull requests that each add one merge by themselves: every district has its own part of the file, worked out from nothing but its own ground.
 
 Usage: python3 -I pipeline/plot_edges.py [RAW_DIR] [DATA_DIR] [DISTRICT ...]    (defaults: data-raw public/data and every district below: a minute, and six more the first time for the ground; needs numpy, pyproj, pyshp, shapely, tifffile)
 Source: Baskarta SHP by Göteborgs Stad, CC0, no account needed: lines of the types "Mur", "Staket" and "Häck"; for the height of walls the laser-scanned ground, Höjdmodell 2022, CC0 as well.
-In these districts of src/ui/map/districts.js the edges of villa plots are not invented any more (src/yards/plots.js).
+In these districts of src/ui/map/districts.js, and on the ground in BEYOND of outlines.py, the edges of villa plots are not invented any more (src/yards/plots.js).
 
 Writes plot-edges.json: {district: {area: [x, y, x, y, ...], wall, blocks, fence, steel, railing, hedge: [[x, y, x, y, ...], ...]}}, all in decimetres. blocks: walls of smooth
 blocks; steel: fences of steel mesh, a guess for those far from any villa; railing: of iron. Before the points of a wall, and of one of blocks, comes how high it stands over the
 ground, as the mean of both sides, because the game's hill runs smoothly from the one to the other.
 """
-import io, json, pathlib, re, sys, urllib.request
+import io, json, pathlib, sys, urllib.request
 
 import numpy as np
 import shapely, tifffile
@@ -20,19 +20,20 @@ ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
 from cemetery_hedges import surveyed
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE, TO_CITY
+from outlines import outlines as all_outlines
 
-VILLAS, CLEARED, ALL, RAILED, INNER = "villas", "cleared", "all", "railed", "inner"  # which fences: only those near villas (the long ones stand along motorways and railways); the same, and no walls beside motorways, railways, bridges and the river, where the survey calls the edges of ramps, bridges, platforms and quays walls too; all, also those on a wall, and of steel far from villas; or there iron railings; all, but only near homes, and nothing that the game draws from another source (drawn_inner)
+VILLAS, CLEARED, ALL, RAILED, INNER = "villas", "cleared", "all", "railed", "inner"  # which fences: only those near villas (the long ones stand along motorways and railways); the same, and no walls beside motorways, railways, bridges and the river, where the survey calls the edges of ramps, bridges, platforms and quays walls too; all, also those on a wall, and of steel far from villas; or there iron railings; all, but only near homes, of steel beside works, offices and schools, and nothing that the game draws from another source (drawn_inner)
 DISTRICTS = {  # None: not from the survey yet. The names of different sessions have a line between them, so that two pull requests never change lines that touch
     # T51
     "Johanneberg": RAILED,
     "Landala": RAILED,
     "Landala Egnahem": RAILED,
     # T52
-    "Norra Guldheden": None,
-    "Guldheden": None,
-    "Änggården": None,
+    "Norra Guldheden": ALL,
+    "Guldheden": ALL,
+    "Änggården": ALL,
     # T53
-    "Krokslätt": None,
+    "Krokslätt": ALL,
     # T54
     "Skår": VILLAS,
     "Kallebäck": VILLAS,
@@ -43,6 +44,8 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Kålltorp": ALL,
     "Torpa": VILLAS,
     "Björkekärr": None,
+    # T67
+    "Torpa and Björkekärr, east of the outlines": VILLAS,
     # T57
     "Högsbotorp": ALL,
     "Högsbohöjd": ALL,
@@ -75,7 +78,12 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Lindholmen": CLEARED,
     "Svartedalen": CLEARED,
     "Hagen": CLEARED,
+    "Tuve": CLEARED,
+    "Arendal": CLEARED,
+    # T70
+    "West of Grimmered": CLEARED,
 }
+TRACED = {"Toltorp west"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
 PART = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (2290, 9999)}
 CLEAR = {"motorway": 14, "trunk": 14, "standard_gauge": 9}  # m from the middle of the lanes or the track: no walls (CLEARED)
@@ -85,11 +93,21 @@ ON_FOOT = {"footway", "cycleway", "path", "steps", "pedestrian"}
 SMOOTH = [(-259, 1440, 300, 1840), (420, 1500, 760, 2360)]  # m east and south: Landala of the 1970s and the campus have walls of smooth blocks, but not Landala Egnahem
 OFF_RAILS = 7  # m: in the districts with railings, fences between tracks belong to the tram
 # No garden walls, though the survey calls them walls, in m east and north: the pit of the turntable at Torpa's roundhouse, under the tracks, and an underpass at Gamlestadsvägen.
-NOT_HERE = shapely.union_all([shapely.Point(3086, 2022).buffer(14), shapely.Point(2496, 1867).buffer(11)])
-# Outlines in metres east and north, corner by corner, of what draws its own fences: the atrium houses of Högsbohöjd (src/features/landmarks/hogsbohojd-atrium.js)
-OWN_FENCES = [[-3271, -4013, -3020, -4057, -3034, -4135, -3285, -4091]]
-# The same for walls, along their middle: round the old prison of Härlanda (src/features/landmarks/harlanda-prison.js)
-OWN_WALLS = shapely.MultiLineString([[(2898, 1106), (2930, 1024)], [(2947, 1009), (2949, 1005), (2952, 1003), (2957, 1000), (2963, 998), (2969, 999), (2975, 1003), (2980, 1009), (2981, 1013), (2980, 1023), (2987, 1026)]]).buffer(2)
+NOT_HERE = shapely.union_all([shapely.Point(3086, 2022).buffer(14), shapely.Point(2496, 1867).buffer(11), shapely.box(3772, 1221, 3796, 1224)])  # the last: the way out of the fire station
+# Outlines in metres east and north, corner by corner, of what draws its own fences: the atrium houses of Högsbohöjd (src/features/landmarks/hogsbohojd-atrium.js);
+# the terrace of the corset factory on Kastellgatan (src/features/landmarks/kastellgatan.js);
+# the ball court behind the school in Björkekärr, whose 3 m of wire are in park-fences.json;
+# and the gate of the pitch north of Slottsskogen's zoo, a corner that park_fences.py leaves open
+# in Änggården the beams over the old shooting range and the two walls beside its grass (src/features/landmarks/shooting-range.js), and round the hospital's coolers (goods-yard.js)
+OWN_FENCES = [[-3271, -4013, -3020, -4057, -3034, -4135, -3285, -4091], [-603, -1303, -589, -1305, -619, -1346, -622, -1344], [3888, 890, 3892, 884, 3908, 874, 3930, 907, 3912, 920],
+              [-1767, -1990.5, -1764, -1990.5, -1764, -1994, -1767, -1994],
+              [-1394, -3924.5, -1388.5, -3924.5, -1379.5, -3956.5, -1385.5, -3957.5], [-1403, -3982, -1378.8, -3974.5, -1378.2, -3976.2, -1402, -3984], [-1399, -3993, -1368.6, -3983.8, -1368.2, -3985.6, -1398.5, -3994.8],
+              [-87.5, -3019.5, -70, -3026, -74.5, -3039, -94.5, -3031.5]]
+IRON = shapely.box(-1700, -3440, -1555, -3178)  # m east and north: Slottsskogsvallen, whose fences are railings of iron
+WHITE = shapely.box(-1636, -3378, -1618, -3366)  # the way in through its rows, whose walls src/features/landmarks/slottsskogsvallen.js draws
+# The same for walls, along their middle: round the old prison of Härlanda (src/features/landmarks/harlanda-prison.js), and that same terrace of the factory
+OWN_WALLS = shapely.MultiLineString([[(2898, 1106), (2930, 1024)], [(2947, 1009), (2949, 1005), (2952, 1003), (2957, 1000), (2963, 998), (2969, 999), (2975, 1003), (2980, 1009), (2981, 1013), (2980, 1023), (2987, 1026)],
+                                   [(-601, -1304.5), (-591, -1306.6), (-592, -1308), (-621, -1346)]]).buffer(2)
 BESIDE = 0.8  # m from the middle of a wall to where the ground is read
 LOW, HIGH = 0.3, 1.6  # m, of a wall
 CELL = 0.5  # m, of the scanned ground
@@ -111,6 +129,7 @@ LEFT_OUT = shapely.union_all([
 # Works, tracks and Gullbergsmotet between the homes of Olskroken and Gamlestaden, with the edges of Brunnsbo and Torpa: no walls there, hedges only
 WORKS = shapely.Polygon([(1500, 1700), (1500, 2520), (2262, 2520), (2262, 2225), (2420, 2232), (2800, 2225), (2800, 1885), (2680, 1860), (2480, 1820), (2300, 1800)])
 SMALL = 250  # m2: a house without a kind on the map that is smaller is taken for a villa
+LIVED_IN = {"residential", "garden", "kindergarten", "allotments", "park"}
 PLOT = 25  # m from a villa: further off a fence is one of steel along a track or a sports ground, not one of a garden
 
 
@@ -220,6 +239,13 @@ def traffic(out, land):
     return shapely.union_all([g for g in strips + [g.buffer(QUAY) for g in water] if g.intersects(land)])
 
 
+def lived_in(out, land):
+    """Ground where a fence of wood fits though the map does not call the houses there homes."""
+    use = json.loads((out / "landuse.json").read_text())["landuse"]
+    grounds = [shapely.make_valid(shapely.Polygon(np.reshape(a["r"][0], (-1, 2)) / 10)) for a in use if a["c"] in LIVED_IN]
+    return [g for g in grounds if g.intersects(land)]
+
+
 def drawn_inner(out, land):
     """(for walls, for fences): what else the game draws in the inner city: bridges, what runs along highways and quays, single landmarks, the ground round pitches."""
     read = lambda f: json.loads((out / f"{f}.json").read_text())
@@ -266,13 +292,19 @@ def district(raw, out, name, land, houses, survey):
         homes = shapely.union_all([gardens, *(g.buffer(PLOT) for c, g in near if c in (None, "residential") and g.area < SMALL)])
         data["steel"] = [g for g in data["fence"] if g.disjoint(homes)]
         data["fence"] = [g for g in data["fence"] if not g.disjoint(homes)]
+        data["railing"] = [g for kind in ("fence", "steel") for g in data[kind] if IRON.contains(g.centroid)]
+        for kind in ("fence", "steel"):
+            data[kind] = [g for g in data[kind] if not IRON.contains(g.centroid)]
     if setting == INNER:
-        data["steel"] = [g for g in data["fence"] if TERMINAL.contains(g)]
-        data["fence"] = [g for g in data["fence"] if not TERMINAL.contains(g)]
+        homes = shapely.union_all([g.buffer(PLOT) for c, g in near if c in HOME_KINDS] + lived_in(out, land))
+        works = lambda g: TERMINAL.contains(g) or g.disjoint(homes)
+        data["steel"] = [g for g in data["fence"] if works(g)]
+        data["fence"] = [g for g in data["fence"] if not works(g)]
     if setting == RAILED:
         tracks = [shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10) for s in json.loads((out / "roads.json").read_text())["segments"] if s["t"] == "rail"]
         data["railing"] = cut(cut(data["fence"], gardens, False), shapely.union_all([g for g in tracks if g.dwithin(land, OFF_RAILS)]).buffer(OFF_RAILS), False)
         data["fence"] = cut(data["fence"], gardens, True)
+    data["wall"] = [g for g in data["wall"] if not WHITE.contains(g.centroid)]
     if setting == RAILED and name != "Landala Egnahem":
         smooth = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in SMOOTH])
         data["blocks"] = [g for g in data["wall"] if smooth.contains(g.centroid)]
@@ -296,13 +328,15 @@ def main(raw="data-raw", out="public/data", *names):
     if wrong := [n for n in names if not DISTRICTS.get(n)]:
         raise SystemExit(f"Not set to CLEARED, CLEARED, ALL, RAILED or INNER in DISTRICTS: {', '.join(wrong)}")
     file = out / "plot-edges.json"
-    blocks = json.loads(file.read_text()) if names else {}
+    blocks = json.loads(file.read_text())
+    traced = {n: blocks.pop(n) for n in TRACED if n in blocks}
+    if not names:
+        blocks = {}
     if names and (gone := [n for n, setting in DISTRICTS.items() if setting and n not in names and not blocks.get(n)]):
         raise SystemExit(f"{file} has nothing for {', '.join(gone)}: take the file of main first, or name them too")
     if unknown := blocks.keys() - DISTRICTS.keys():
         raise SystemExit(f"{file} has {', '.join(sorted(unknown))}, which DISTRICTS does not: take this script of main too, and set your line again")
-    outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT.parent / "src/ui/map/districts.js").read_text()))
-    outlines = {n: shapely.make_valid(shapely.Polygon(np.reshape([int(v) for v in outlines[n].split(",")], (-1, 2)) * [1, -1])) for n, setting in DISTRICTS.items() if setting}
+    outlines = {n: g for n, g in all_outlines().items() if DISTRICTS.get(n)}
     outlines = {n: g & shapely.box(PART[n][0], -9999, PART[n][1], 9999) if n in PART else g for n, g in outlines.items()}
     houses = [(b.get("c"), shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10))) for b in json.loads((out / "buildings.json").read_text())["buildings"]]
     survey = {kind: list(surveyed(raw, word, True)) for kind, word in KINDS.items()}
@@ -312,7 +346,7 @@ def main(raw="data-raw", out="public/data", *names):
         land = whole - NOT_HERE - shapely.union_all([g for m, g in outlines.items() if rank(m) < rank(n)])
         blocks[n] = {"area": flat(whole.exterior), **district(raw, out, n, land, houses, survey)}
         print(n + ": " + ", ".join(f"{len(rows)} {kind}" for kind, rows in blocks[n].items() if kind != "area"), flush=True)
-    file.write_text("{\n" + "\n,\n".join(f'"{n}":\n' + text(blocks.get(n, {})) for n in DISTRICTS) + "\n}\n")
+    file.write_text("{\n" + "\n,\n".join(f'"{n}":\n' + text(b) for n, b in [*((n, blocks.get(n, {})) for n in DISTRICTS), *traced.items()]) + "\n}\n")
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@
 
 import { gardenPath, seminaryPath } from './garden.js';
 import { labyrinthPath } from './labyrinth.js';
+import { passagePath } from '../landmarks/flood-wall.js';
 
 /** Usual width per class, m. Most streets, highways and ramps have their own in the data (`w`, see pipeline/street_widths.py and road_widths.py). */
 export const ROAD_WIDTH = {
@@ -12,10 +13,12 @@ export const ROAD_WIDTH = {
 };
 /** Bridges known to be wider than their class, m (docs/reference/water-and-quays.md). */
 const WIDE_BRIDGE = { 'Tyska Bron': 9 };
+/** Streets that street-details.js gives kerbs and pavements; a lay-by (pipeline/lay_bys.py) has those of the street it belongs to. */
+export const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'layby']);
 const HIGHWAY = new Set(['motorway', 'trunk']), MAIN = new Set(['primary', 'secondary', 'tertiary']);
 
 /** Width in m of street s, a segment of the roads layer. */
-export const roadWidth = (s) => ((s.br ? null : gardenPath(s) ?? seminaryPath(s) ?? labyrinthPath(s)) ?? (s.w ? s.w / 10 : (s.br && WIDE_BRIDGE[s.n]) || (ROAD_WIDTH[s.c] ?? 4)));
+export const roadWidth = (s) => ((s.br ? null : gardenPath(s) ?? seminaryPath(s) ?? labyrinthPath(s) ?? passagePath(s)) ?? (s.w ? s.w / 10 : (s.br && WIDE_BRIDGE[s.n]) || (ROAD_WIDTH[s.c] ?? 4)));
 /** Is there room to walk on this cycle path? See pipeline/cycle_paths.py: most of them are for both. */
 export const alsoWalked = (s) => s.c === 'cycleway' && !!s.f;
 /**
@@ -34,7 +37,7 @@ export const isHighway = (s) => HIGHWAY.has(s.c) && !isRamp(s);
 const INNER = 0.5; // m of asphalt outside the left edge line, where there is more to share
 /** Lanes of a highway carriageway: how many, how wide each is, and how far their middle lies right of the drawn line. The rest is asphalt outside the edge lines: on the right a shoulder. */
 export function highwayLanes(s) {
-  const w = roadWidth(s), lanes = w >= 11.5 ? 3 : 2, lane = Math.min(3.5, (w - 1) / lanes);
+  const w = roadWidth(s), lanes = w >= 11 ? 3 : 2, lane = Math.min(3.5, (w - 1) / lanes);
   return { lanes, lane, off: Math.min(0, INNER - (w - lanes * lane) / 2) };
 }
 
@@ -73,7 +76,7 @@ export function wornLanes(s) {
   if (!s.ow && lanes < 3) return { at: [-driveAt(s), driveAt(s)], w: w / 2 };
   return { at: Array.from({ length: lanes }, (_, i) => (i + 0.5) * each - w / 2), w: each };
 }
-/** The dashes between the lanes of a main street: none where it has a single lane. */
+/** The dashes between the lanes of a street: none where it has a single lane. */
 function laneLines(s) {
   const w = roadWidth(s), lanes = laneCount(s);
   return Array.from({ length: lanes - 1 }, (_, i) => ({ ...DASH, off: ((i + 1) / lanes - 0.5) * w }));
@@ -87,7 +90,7 @@ export function linesOf(s) {
     const { lanes, lane, off } = highwayLanes(s);
     return [...Array.from({ length: lanes - 1 }, (_, i) => ({ ...DASH, w: LANE, off: off + (i + 1 - lanes / 2) * lane })), ...edges((lanes * lane) / 2, EDGE[s.c], off)];
   }
-  return MAIN.has(s.c) ? laneLines(s) : [];
+  return MAIN.has(s.c) || (s.c === 'unclassified' && s.ow && s.ln > 1) ? laneLines(s) : [];
 }
 
 /** The sides of a street without a pavement, m metres along it: 1 left, 2 right, 3 both, 7 both and no kerb either. np: of roads.json, from pipeline/no_pavements.py. */

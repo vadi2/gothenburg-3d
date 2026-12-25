@@ -2,11 +2,14 @@
 // edge of the roof, upright slats before a set-back ground floor, round awnings over a restaurant (`domes`), upright
 // piers of brick (`piers`, `from` a height), slits of light in a closed wall of `boards` (`slits`), boards `between` two windows,
 // a sloping ledge of sheet along the first floor (`ledge`) and upright strips where two walls meet (`joints`), both only on walls that face `to`, long bands of windows instead of single ones
-// (`ribbon`: { wall: its colour round them, or none for the wall's own look, frame, from, to: metres up, every: bays to a band, rows: 1 for one in every storey, `from` and `to` above its floor, pier: metres of wall at each end }) and two columns under a small gable at the door (`columns`: their colour). A look asks for them with `dress`. All of it is a few flat
+// (`ribbon`: { wall: its colour round them, or none for the wall's own look, frame, from, to: metres up, every: bays to a band, rows: 1 for one in every storey, `from` and `to` above its floor, pier: metres of wall at each end }) two columns under a small gable at the door (`columns`: their colour)
+// balconies placed one by one (`stacks`, see balcony-stacks.js), and galleries, loggias and bands side by side (`fronts`, see gallery-fronts.js). A look asks for them with `dress`. All of it is a few flat
 // pieces in the mesh of the walls, so it costs no draw calls. Windows follow the shader's grid for offices of brick.
 import { ENTRANCES, LAMELLA, MODERN, PLAIN, WOOD, F_BRICK, F_RAISED, DOOR_SHIFT, HOME } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 import { dressKiosk } from './kiosks.js';
+import { dressStacks } from './balcony-stacks.js';
+import { dressFronts } from './gallery-fronts.js';
 import { dressTorpa } from './torpa-bays.js';
 import { tools } from './wall-art.js';
 
@@ -15,11 +18,13 @@ const HIGH_ROW = 0.95, CLOSED = LAMELLA | (15 << 4); // m, height of the thin ro
 const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT); // a window of a home
 
 /**
- * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `door` counts from 1, 0 for none; `col` is the wall's colour,
+ * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `door` counts from 1, 0 for none; `doors`: the middles of all its entrances, as parts of the wall; `col` is the wall's colour,
  * `cap` a colour to work with, `closed()` sets the wall's own look without its windows.
  */
-export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap, closed }) {
+export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, doors, seed, col, cap, ground, closed }) {
   if (d.kiosk) { dressKiosk(t, d.kiosk, { ax, ay, ux, uy, L, base, eaves, cap }); t.setNormal(uy, 0, ux); t.setColor(col); return; }
+  if (d.stacks) { dressStacks(t, d.stacks, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap }); return; }
+  if (d.fronts) { dressFronts(t, d.fronts, { ax, ay, ux, uy, L, base, eaves, floors, bays, doors, seed, col, cap, ground }); return; }
   if (d.torpa) { dressTorpa(t, d.torpa, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, col, cap }); t.setNormal(uy, 0, ux); t.setColor(col); return; }
   if (d.ribbon ? bays < 1 : L < (d.min ?? 6) || bays < 3) return;
   const bw = L / bays, cell = eaves / floors, mid = Math.min(1.75, cell * 0.56), nx = uy, nz = ux;

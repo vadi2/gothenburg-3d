@@ -91,15 +91,16 @@ export default {
       if (place.soft && place.ground) { ground.remove(place.ground); place.ground.geometry.dispose(); place.ground = null; }
     }
 
-    let places = null, job = null, listed = 0, waited = 0, making = null, next = [], last = { x: Infinity, z: 0 };
+    let places = null, job = null, listed = 0, waited = 0, late = 0, making = null, next = [], last = { x: Infinity, z: 0 };
     ctx.onUpdate(() => {
-      if (!places) { // after what the map puts there itself: trees, lamps, benches, bins, bike racks and parked cars (not for ever: ?only=... may leave those out)
-        const there = ctx.trees && ctx.lampHeads && (ctx.stats.parked || ++waited > 900);
+      if (!places) { // after what the map puts there itself: trees, lamps, benches, bins, bike racks, parked cars, then boulders and stumps (not for ever: ?only=... may leave those out)
+        const there = ctx.trees && ctx.lampHeads && (ctx.stats.parked || ++waited > 900) && (!ctx.deadwoodComing || ++late > 900);
         if (!job && (!there || !ctx.postsIndexed || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees the trees one frame later
         job ??= placePlay(ctx, landuse);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
         places = step.value;
+        job = null;
         const items = places.flatMap((p) => p.things);
         ctx.posts.push({ kind: 'play', items, parts: ({ sort }) => SORTS[sort].bars });
         ctx.posts.push({ kind: 'fence', items: places.flatMap((p) => p.posts ?? []), shade: [], parts: ({ len }) => [[0, -len / 2, 0, len / 2, 0.04]] });

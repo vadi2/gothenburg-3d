@@ -4,7 +4,7 @@
 //   - every building step done with ctx.spare(), and every job given to ctx.later()
 //   - work handed to ctx.background(name, promise), at any time: use it for a worker or a promise of your own
 //   - ctx.waitFor(name, () => boolean): true as long as something is still to come
-// While loading, the game is run without drawing it. The same is done, shorter, after a jump to a far place (settle).
+// While loading, the game is run without showing it (first-draws.js draws a little, unseen). The same is done, shorter, after a jump to a far place (settle).
 //
 // Nothing here may stop the game for good: a download that has been silent for SILENT is given up, and when nothing at all
 // has moved for STILL the game starts with what there is and says in the console what it stopped waiting for.
@@ -13,8 +13,10 @@ const STILL = 60_000;    // ms in which nothing at all moved; a worker may be bu
 const MOST = 400_000;    // ms for one settling, however busy it is: only against something that never gets done
 const SLICE = 50;        // ms of work between two breaths, so that the bar can move
 const CALM = 20;         // rounds in a row in which nothing happened
-const TIDY = 1500;       // ms for the browser to clear up what loading left behind
-const SCRAP = 16 * 2 ** 20; // bytes: thrown away a few dozen times, these make it do so
+const TIDY = 3000;       // ms at most for the browser to clear up what loading left behind: 600 as a rule, 2500 if it takes three rounds (below)
+const SLOW = 0.04;       // or this share of the time loading took, if that is more
+const SCRAP = 16 * 2 ** 20, SCRAPS = 64; // bytes, and how many: these make it do so (16 did not, 32 did)
+const AGAIN = 300;       // ms without effect until they are made anew, or as long as it took to make them
 const STEP = 0.1;        // s of the game per round: what looks around "twice a second" gets its turn
 
 function createLoading() {
@@ -127,17 +129,25 @@ function createLoading() {
   /**
    * Building the city leaves 150 MB of rubbish. The browser clears it up when it likes, and in the first second of play that made five
    * frames of 0.2 s in a row. So have it done now. `old` tells when: having been here from the start, it goes only with the large clearing up,
-   * not with the small ones that happen all the time. Where one has just been, none comes, and TIDY ends the wait.
+   * not with the small ones that happen all the time. One that was under way already lets it be, as it was still in use when that
+   * looked; the next comes only if more is thrown away. So if the scraps have no effect, all are dropped and made again. TIDY or SLOW ends the wait.
    */
   async function tidy() {
-    const from = performance.now();
-    clearing.register(old);
+    const from = performance.now(), most = Math.max(TIDY, SLOW * from);
+    clearing.register(old, null);
     old = null;
-    while (!cleared && performance.now() - from < TIDY) {
-      try { state.scrap = new ArrayBuffer(SCRAP); } catch { break; } // never written to, so it takes hardly any real memory. No room even so: go on without
+    const scraps = []; // never written to, so they take hardly any real memory. All kept: one thrown away at once goes with a small clearing up, and the large one never comes
+    const how = state.tidying = { ms: 0, rounds: 1, scraps: 0, noRoom: 0 }; // for the test to tell
+    let begun = from, full = 0; // when this round began, and when it had all its scraps
+    while (!cleared && performance.now() - from < most) {
+      const now = performance.now();
+      if (!full) {
+        try { scraps.push(new ArrayBuffer(SCRAP)); how.scraps++; } catch { how.noRoom++; full = now; }
+        if (scraps.length === SCRAPS) full = now;
+      } else if (now - full > Math.max(AGAIN, full - begun)) { scraps.length = full = 0; begun = now; how.rounds++; }
       await new Promise((r) => { setTimeout(r, 5); });
     }
-    state.scrap = null;
+    how.ms = Math.round(performance.now() - from);
     return cleared;
   }
 

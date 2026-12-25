@@ -7,6 +7,7 @@ import { Grid } from '../core/spatial.js';
 import { isHighway } from '../core/road-width.js';
 import { TRUNK } from './posts.js';
 import { streetIndex, along, MAJOR, RAIL, M_ALL } from './street-index.js';
+import { groundY } from '../core/street-height.js';
 
 const STEP = 4;          // m between posts, the usual spacing on Swedish roads
 export const OUT = 0.6;         // m from the asphalt to the beam
@@ -47,6 +48,7 @@ export default {
         let step;
         ctx.spare(() => { step = work.next(); return step.done || step.value; }, 2); // true: it waits for others
         done = step?.done ?? false;
+        if (done) work = null; // and with it all the corners as plain numbers, 100 MB
       } catch (err) {
         console.error('[feature highway-rails]', err);
         done = true; // the roads work without rails
@@ -317,7 +319,7 @@ function* draw(ctx, runs, photo) {
   }
   ctx.scene.add(group);
   const parts = ({ bx, bz }) => [[0, 0, bx, bz, 0.1]];
-  ctx.posts.push({ kind: 'rail', items: solid, shade: [], parts }, { kind: 'barrier', items: above, shade: [], parts, onDeck: true });
+  ctx.posts.push({ kind: 'rail', foot: groundY, items: solid, shade: [], parts }, { kind: 'barrier', items: above, shade: [], parts, onDeck: true });
   ctx.stats.guardRailMetres = Math.round(metres);
 }
 

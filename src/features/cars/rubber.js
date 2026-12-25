@@ -3,7 +3,8 @@
 // Paint gets the film that a wet road leaves: low on the sides, thick behind the wheels.
 // vBare: on a tyre where from the hub, in radii (y, z), and 2 + metres across the tread; on plastic z = 1; in a headlamp z = 4;
 // on the metal of a wheel 6, on its brake disc 8, both plus the metres it lies behind the face of the tyre (of a car's, 21 cm wide; about right for others);
-// on paint z = -1 and x, y where the axles are.
+// on chrome z = 12, on the net in an air intake z = 14;
+// on paint z = -1 and x, y where the axles are; round a gap between two doors -3 + the metres from its middle.
 
 export const RUBBER_VERTEX_PARS = 'varying vec3 vBare; flat varying float vWorn;';
 export const RUBBER_VERTEX = `
@@ -12,10 +13,13 @@ export const RUBBER_VERTEX = `
   else if ((P == P_WHEEL || P == P_STEERED_WHEEL) && color.r > 0.05 && hub.y > 0.0) {
     bool disc = color.r > 0.088 && color.r < 0.1035; // DISC and RUST in traffic/models.js
     if (disc || abs(color.r - color.b) < 0.06) vBare = vec3((position.yz - hub.yz) / hub.y, (disc ? 8.0 : 6.0) + clamp(0.105 + abs(hub.x) - abs(position.x), -0.1, 0.3)); // spokes of wood stay as they are
-  } else if (P == P_FIXED && color.r > 0.0098 && color.r < 0.016) vBare.z = 1.0;
+    if (color.r > 0.575 && color.r < 0.59 || color.r > 0.48 && color.r < 0.49 && color.b > 0.528 && color.b < 0.538) { vBare.z = 12.0; vGloss = 1.3; } // CAP in body.js, the hubcap of a classic, or CHROME
+  } else if (P == P_FIXED && color.r > 0.004 && color.r < 0.0048) vBare.z = 14.0; // NET in body.js
+  else if (P == P_FIXED && color.r > 0.0098 && color.r < 0.016) vBare.z = 1.0;
   else if (P == P_GLOSSY && color.r > 0.022 && color.r < 0.0245 && color.b > 0.032 && color.b < 0.034) vBare.z = 4.0;
+  else if (P == P_GLOSSY && color.r > 0.48 && color.r < 0.49 && color.b > 0.528 && color.b < 0.538) vBare.z = 12.0; // CHROME in body.js
   if (P == P_PAINTED) {
-    vBare = vec3(hub.x, hub.z, -1.0); // where its axles are; 0, 0 = not on the sides
+    vBare = vec3(hub.x, hub.z, hub.y > 4.0 ? hub.y - 8.0 : -1.0); // where its axles are; 0, 0 = not on the sides
     vColor.rgb *= 1.0 - 0.42 * smoothstep(0.4, 0.9, vColor.g); // white paint is no white sheet of paper
   }`;
 
@@ -27,12 +31,30 @@ float bareNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f);
   return mix(mix(bareHash(i), bareHash(i + vec2(1.0, 0.0)), f.x), mix(bareHash(i + vec2(0.0, 1.0)), bareHash(i + 1.0), f.x), f.y);
 }
+/** Six-sided cells 1 wide: how far p is from the nearest wall, 0 to 0.5. */
+float bareCell(vec2 p) {
+  const vec2 r = vec2(1.0, 1.732); vec2 a = mod(p, r) - 0.5 * r, b = mod(p - 0.5 * r, r) - 0.5 * r, g = abs(dot(a, a) < dot(b, b) ? a : b);
+  return 0.5 - max(g.x, dot(g, vec2(0.5, 0.866)));
+}
 float bareLine(float at, float half_, float px) { return 1.0 - smoothstep(half_ - 0.5 * px, half_ + px, abs(at)); }`;
 
 /** Changes diffuseColor; sheen: how much of the sky a dull surface sends back when seen along it. */
 export const RUBBER_COLOUR = `
-float sheen = 0.0, film = 0.0, alloy = 0.0, combed = 0.0; // film: how much of the lacquer lies under dirt; alloy: of bare metal is clean; combed: turned on a lathe
-if (vBare.z > 5.0) {
+float sheen = 0.0, film = 0.0, alloy = 0.0, combed = 0.0, chrome = 0.0; // film: how much of the lacquer lies under dirt; alloy: of bare metal is clean; combed: turned on a lathe
+if (vBare.z > 13.0) { // a net of black plastic, 12 mm deep; behind it nearly nothing
+  vec3 into = normalize(vInto), flat_ = normalize(cross(dFdx(vInside), dFdy(vInside))); float ahead = dot(into, flat_);
+  into = (into - flat_ * ahead) / max(abs(ahead), 0.25); // how far to the side the look gets on its way in
+  vec2 front = vec2(abs(vInside.x) - vInside.z, vInside.y) / 0.019, slide = vec2(sign(vInside.x) * into.x - into.z, into.y) / 0.019 * 0.012;
+  float px = length(fwidth(front)), near = 1.0 - smoothstep(0.25, 0.7, px), e = max(px, 0.03), wall = 0.0;
+  for (int k = 1; k < 4; k++) wall = max(wall, (1.0 - 0.25 * float(k)) * (1.0 - smoothstep(0.05, 0.05 + e, bareCell(front + slide * float(k) / 3.0)))); // the inside of the cells
+  float rib = 1.0 - smoothstep(0.08, 0.08 + e, bareCell(front));
+  diffuseColor.rgb = mix(vec3(0.0125), vec3(0.004) + vec3(0.012) * wall + vec3(0.034, 0.034, 0.035) * rib, near);
+  sheen = 0.05 * mix(0.3, rib, near);
+} else if (vBare.z > 11.0) { // chrome has no colour of its own: all of it is what it mirrors, but for dust and small pits of rust
+  float pit = smoothstep(0.72, 0.9, bareNoise(vec2(vInside.x + vInside.z, vInside.y) * 260.0)) * (1.0 - smoothstep(0.001, 0.005, length(fwidth(vInside))));
+  chrome = 1.0 - (0.05 + 0.2 * vWorn) * (0.4 + 0.6 * bareNoise(vec2(vInside.x + vInside.z, vInside.y) * 9.0)) - 0.5 * vWorn * pit;
+  diffuseColor.rgb = mix(vec3(0.1, 0.085, 0.07), vec3(0.58, 0.59, 0.6), chrome);
+} else if (vBare.z > 5.0) {
   float r = length(vBare.xy), px = fwidth(r), fine = 1.0 - smoothstep(0.002, 0.012, px);
   float dust = 0.55 * bareNoise(vBare.xy * 7.0 + vWorn * 60.0) + 0.45 * mix(0.5, bareNoise(vBare.xy * 42.0), fine);
   if (vBare.z > 7.5) { // the brake: a bright worn ring, scored all round, with rust where no pad reaches
@@ -48,7 +70,8 @@ if (vBare.z > 5.0) {
 } else if (vBare.z > 3.5) { // the bottom of the lamp, 5 cm behind the glass: dark steps that shift as one walks past
   vec3 p = vInside + normalize(vInto) * 0.05;
   float at = p.y / 0.021, px = fwidth(at), step_ = fract(at);
-  float rib = mix((1.0 - smoothstep(0.0, 0.3, step_)) * smoothstep(0.0, 0.08, step_), 0.15, smoothstep(0.3, 0.8, px));
+  // No step is thinner than a pixel: wider and paler then, else they are broken white lines from 4 m on.
+  float broad = 0.3 + 1.2 * px, rib = mix((1.0 - smoothstep(0.0, broad, step_)) * smoothstep(0.0, 0.08 + 0.6 * px, step_) * 0.3 / broad, 0.13, smoothstep(0.12, 0.4, px));
   diffuseColor.rgb = vec3(0.012, 0.013, 0.015) + vec3(0.1, 0.103, 0.108) * rib;
 } else if (vBare.z > 1.5) {
   float r = length(vBare.xy), px = fwidth(r), seen = 1.0 - smoothstep(0.004, 0.02, px), a = seen > 0.0 ? atan(vBare.y, vBare.x) / 6.28318 : 0.0, wide = vBare.z - 2.0;
@@ -86,6 +109,10 @@ if (vBare.z > 5.0) {
   film = min(0.8, (0.35 + 0.65 * vWorn) * (0.7 * low * low + 0.85 * wheel) * (0.45 + 0.5 * cloud + 0.35 * run) * (0.7 + 0.6 * fine));
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.115, 0.104, 0.09), film);
   diffuseColor.rgb *= 1.0 - 0.35 * (1.0 - smoothstep(0.1, 0.45, at.y)); // little light comes in under a car
+}
+if (vBare.z < -2.0) { // a slit of 5 mm, thinner than a pixel from 5 m on: as dark as the part of the pixel it takes
+  float off = vBare.z + 3.0, px = max(fwidth(off), 1e-5), slit = clamp((min(off + 0.5 * px, 0.0026) - max(off - 0.5 * px, -0.0026)) / px, 0.0, 1.0);
+  diffuseColor.rgb *= 1.0 - 0.97 * slit; film = max(film, slit);
 }`;
 
 /** Metal turned on a lathe spreads what it mirrors across its rings: two bright fans that stand still while the wheel turns. */

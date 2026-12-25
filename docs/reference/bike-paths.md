@@ -45,6 +45,26 @@ the squares for bikes and the signal there. `tests/bike-routes.mjs` holds the pa
 - For example, the path of Kungsladugårdsgatan (-2129, 3039) runs behind a strip of grass, and that of Örgrytevägen (1407, 1100) begins at the kerb.
 - A cycle path of slabs (5 km, among them Linnégatan's) or gravel (7 km) is a "path" with a width in `roads.json`. By a kerb it rises like one of asphalt (`src/core/path-rise.js`).
 
+### On a hillside
+A path is cut level into the hill. In the game it lay on the hill as it was: until 25 December 18.8 of 233 km tilted more than 12% from edge to edge, 8 km more than 20%, and at Klippan (-2656, 1163) one edge was 4 m above the other.
+`pipeline/level_streets.py`, which does this for streets, now gives cycle paths a bed too, with rock or grass running up and down beside it; 1.6 km are left. The bed is as high as the ground down the path's middle, or as the
+city's scan where the 16 m grid is about a metre off: paths lie 0.22 m from the scan on average, 0.26 m before. Streets and tracks come first and stay as high as they are, though the edge of the lanes or a rail
+moves by more than 0.3 m on about 1 km of 1029 where a path runs against it. A path up to 1 m beside a street lies at its height, one further off may
+lie higher or lower. `tests/street-tilt.mjs` counts it. Run the script again when paths move.
+
+### Under a street
+Until 25 December a cycle path ended at every underpass and began again behind it. `pipeline/underpasses.py` reads the floor off the city's laser scan (Höjdmodell 2022, CC0): the scan has the road on top, and the path in front of either
+mouth. 20 of the city's short tunnels for bikes and walkers are measured that way: `fl` in `roads.json`, the height of the floor at both ends in dm. `level_streets.py` digs the paths in front down to it, and `src/core/underpasses.js` cuts the
+tunnel out, 2.4 m high inside, with ways up of at most 15%; `src/features/tunnel-mouths.js` builds it as it builds the highways' tunnels. Its roof covers every lane, track and path above it; where the drawn tunnel is too short for that it
+gets up to 14 m longer. 10 of them can be ridden through: Klippan (-2573, 1144), Oscarsleden (-3303, 1922), Högsboleden (-2805, 3585), Per Dubbsgatan (-790, 2125), Ullevigatan (1407, -16), Boråsleden (2526, 2234), Lundbyleden (-707, -1349)
+and (-512, -1538), and two for walkers, (-3690, 2937) and (-2743, 1546). `tests/underpasses.mjs` holds them to it.
+- Ten are measured but not built: a street or another path lies across the ramp before it has come up, or the path ends down there. (-3460, 2066), (2246, 2458), (1864, 1582), (-3690, -1530), (-3414, -1080), (-3373, -1008), (-3956, -2342),
+  (2235, -2484), (3429, -1626) and (3469, -1910). At Sofierogatan (1854, 1583) the cause is the E6: in the game it lies about 1.5 m lower there than it has to for a path to fit under it.
+- The scan is not clear, or older than the underpass, at (-3672, -57), (-1961, 3664), (548, 3061), (-813, 2355), (1689, 2278), (-842, -1460), (-548, -1503), (2197, -2068), (1993, -2029), (3474, -1859) and (4204, -877), and for the
+  footways at (-1241, 1245), (2397, 843), (-3846, -709), (-1887, -1526) and (2231, -2312). There the path still ends.
+- (-548, -1503) under Hamnbanan and its slip road: the photo of 2025 has ramps from about x -583 to -563 and from -531 to -505. The scan has level ground there on both sides of the bank, so the floor is not known.
+- No photo was compared: walls and portals are plain concrete everywhere, though some are tiled or painted.
+
 ### Beside a house
 OpenStreetMap draws a divided path as one line, often 1 to 2 m from the wall, and the city has measured only a part of the widths. Until 24 December the edge of a path lay
 inside a house for 2.8 km in the whole city. `pipeline/path_room.py` moves such a path between the wall and the kerb or track. 1.0 km is left, mostly
@@ -118,11 +138,14 @@ once paths were as wide as they are, met kerbs and decks without a step, and sto
 
 | | Before | Now | Worst |
 |---|---|---|---|
-| No path within 5 m of the real one | 856 m | 666 m | north bank at -1133, -702 and -1013, -939; Dag Hammarskjöldsleden at -1200, 2940 to -1337, 3131 |
-| Narrower than 2 m | 27.3 km | 330 m | Skånegatan, 320 m |
-| Steps of over 6 cm | 260 places | 42 places | 16 on Dag Hammarskjöldsleden (low ramps at -1231, 2982), 6 on Linnégatan |
-| Wall or water in the way | 2 or 3 places | none | |
-| Something standing on it | 33 places | 8 places | rails at both ends of Älvsborgsbron, -3711, 2247; lamps and signs on Södra Vägen and Skånegatan |
+| No path or lane within 5 m of the real one | 856 m | 234 m | north bank at -1013, -939, 212 m; the underpass at -536, -1503 |
+| Narrower than 2 m, or than 1.5 m if one-way | 27.3 km | 36 m | Skånegatan at 1051, 301, 18 m |
+| Steps of over 6 cm | 260 places | 27 places | 8 on Dag Hammarskjöldsleden, 6 on the south bank; the highest, 43 cm, at -378, -1502 |
+| Wall or water in the way | 2 or 3 places | 3 places | 235, -606; 1253, 1143 |
+| Something standing on it | 33 places | 5 places | rails at both ends of Älvsborgsbron, -3711, 2247; masts at 1187, 1107, -863, 2343 and 2085, 2832 |
+
+"Now" is 25 December. The 212 m on the north bank are not a gap in the game: the map has a temporary path there, across a building site, and the game keeps the whole path beside it.
+A lane painted on the street for bikes only counts as a path since that day.
 
 **Where a bridge ends** the path used to jump 11 to 45 cm, for three reasons. All three are repaired, the first two in `src/bridges/plan.js`, the third in `ctx.heightAt` of `src/features/bridges.js`:
 the deck kept its full thickness of 14 to 19 cm above the ground up to its last metre, while a path on the ground lies 8 cm up; a river

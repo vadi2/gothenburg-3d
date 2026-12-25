@@ -45,6 +45,7 @@ const GLIDE = 1.2;                         // m/s to the side at most while chan
 const SIGNAL_CYCLE = 24, SIGNAL_GREEN = 9; // seconds, as the lamps in street-details.js
 const NEAR = { standard: 42, cinematic: 110 }, MAX_NEAR = 48; // metres within which vehicles get their detailed model, and how many of a type
 const EYES = 420, ALERT = 100;           // metres from the focus within which drivers look out for vehicles from other lanes; further than ALERT every third frame
+const SHORT = 25;                        // m: the last piece of a street before a crossing, so short that drivers on the piece before it look at that crossing already
 const ZEBRA_STOP = 2.6;                  // metres from the middle of a zebra crossing to where drivers stop for it
 const PEOPLE = 190, PATIENCE = 3;         // metres from the focus within which there are people (people.js); seconds a driver waits for someone who doesn't cross
 const PLAIN = { standard: 90, cinematic: 220 }; // metres from the camera to where the plainest shape is enough
@@ -121,10 +122,12 @@ export default {
       if (Math.hypot(p.x - pl.x, p.z - pl.z) < 18) return;
       for (const o of lane.vehicles) if (Math.abs(o.s - s) < (o.type.length + type.length) / 2 + LANE_CAPACITY_GAP) return;
       // Room to stop at the next crossing, or it would drive across without having looked.
-      const line = lane.to.crossing ? lane.length - s - (lane.stopBack ??= stopLine(lane, net.laneGrid)) - type.length / 2 : Infinity;
+      let last = lane, end = lane.length - s;      // the crossing may also be a short piece or two further on
+      for (let on; !last.to.crossing && (on = last.to.out.filter((l) => l !== last.reverse)).length === 1 && on[0].length < SHORT; end += last.length) last = on[0];
+      const line = last.to.crossing ? end - (last.stopBack ??= stopLine(last, net.laneGrid)) - type.length / 2 : Infinity;
       if (line < 1) return;
       const looks = random(), v = {
-        type, lane, s, prev: null, route: [], tour: [], came: 0, // tour: the nodes of the crossing at the end of the route, came: the direction into it
+        type, lane, s, prev: null, route: [], tour: [], came: 0, entry: null, // tour: the nodes of the crossing at the end of the route, came: the direction into it, entry: the last lane before a roundabout
         speed: Math.min(lane.speed * 0.7, Math.sqrt(2 * 2 * line)), cruise: 0.85 + random() * 0.25,
         side: lane.lanes === 3 ? Math.floor(random() * 3) - 1 : lane.mid !== null && likesMiddle(type, looks) ? 0 : random() < 0.5 ? -1 : 1, // which lane of a wide one-way road: -1 left, 0 middle of three, 1 right
         sideBefore: 0,                             // its lane on the street it came from
@@ -133,7 +136,7 @@ export default {
         off: 0,                                    // metres to the right of the middle of a highway's lanes; eases towards its lane
         paint: new ctx.THREE.Color(pickPaint(type, random)),
         x: p.x, y: 0, z: p.z, heading: null, pitch: 0, tilt: 0, braking: 0,
-        held: [], wait: 0, paused: false, stopDone: null, stuck: 0, gone: false,
+        held: [], wait: 0, askAgain: 0, paused: false, stopDone: null, stuck: 0, gone: false,
         roll: random() * 6, blink: 0, steer: 0, looks, grow: anywhere ? 1 : 0,
         bikeWait: 0, squeeze: 0, dodge: 0,               // dodge: metres to the right of the normal path
         push: 0, courtesy: 0, since: 0, room: Infinity, onFoot: Infinity, creep: 0, waits: null, blocker: null, eyes: Infinity, aside: 0, turn: vehicles.length % 3, // see 'looking out'
@@ -180,9 +183,10 @@ export default {
       let ahead = v.lane.length - v.s;
       for (const l of v.route) ahead += l.length;
       const far = v.lane.highway ? EXIT + 20 : 70; // see the exit in time to get into the right lane
-      while (ahead < far && v.route.length < 8) {
+      while (v.route.length < (v.route.at(-1)?.internal ? 20 : ahead < far ? 8 : 0)) { // never only halfway over a crossing: whoever reserves the way has to know where it ends
         const last = v.route.length ? v.route[v.route.length - 1] : v.lane;
         if (!last.internal) { v.tour.length = 0; v.tour.push(last.to); v.came = last.endDir; }
+        if (!last.ring) v.entry = last;
         const next = chooseNext(last, v.type === BUS ? 'bus' : v.type === LORRY ? 'lorries' : null, random, v);
         if (!next) break;
         if (next.internal) v.tour.push(next.to);
@@ -220,9 +224,7 @@ export default {
       });
     }
     function moveTo(v, side) {
-      const q = v.lane.vehicles;
       v.side = side; v.changing = true;
-      q.splice(q.indexOf(v), 1); insertVehicle(v.lane, v); // it may have overtaken some: line up again
     }
 
     /** City streets with three lanes: some move to the middle one, and leave it again for a turn or where it ends. Returns how far to the right v still has to move. */
@@ -332,8 +334,16 @@ export default {
       }
     }
 
-    /** The next gap is for whoever has waited longest. */
-    function refuse(x, v, path) { if (!x.queued || v.stuck > x.queued.stuck) { x.queued = v; x.wants = path; } return false; }
+    /** Not now: v waits at crossing x for a gap to go along `path`. */
+    function refuse(x, v, path) { x.waiting.set(v, { path, asked: time }); return false; }
+    /** The next gap is for whoever has waited longest. Returns somebody who has waited longer than v, still asks to go, and whose way meets `path`. */
+    function firstInLine(x, v, path) {
+      for (const [o, w] of x.waiting) {
+        if (o.gone || time - w.asked > 0.5) x.waiting.delete(o);
+        else if (o !== v && o.stuck > 3 && o.stuck > v.stuck && !(o.lane === v.lane && o.s < v.s) && meet(path, w.path, v.type.width > 2.3 || o.type.width > 2.3)) return o;
+      }
+      return null;
+    }
     /** May v drive into the crossing at the end of its lane (or the next one), line metres ahead? Reserves its way across if so. */
     function mayEnter(v, line, lane = v.lane) {
       const x = lane.to.crossing;
@@ -348,19 +358,22 @@ export default {
         x.holders.delete(v); v.held.splice(i, 1);
         return false;
       }
-      const first = x.queued; // someone who has been waiting for a gap: nobody else may slip in
-      if (first && (first.gone || first.lane.to.crossing !== x || first === v)) x.queued = null;
+      x.waiting.delete(v);
       if (red) return false;
-      if (v.wait > 0) return false;
-      const q = lane.vehicles, ahead = lane === v.lane ? q[q.indexOf(v) - 1] : q[q.length - 1];
+      if (v.wait > 0 || time < v.askAgain) return false;
+      const q = lane.vehicles, side = lane === v.lane ? v.side : sideOn(v, lane);
+      let i = (lane === v.lane ? q.indexOf(v) : q.length) - 1;
+      while (i >= 0 && lane.wide && !sameLane(v, q[i], side)) i--; // those in the lane beside us have their own queue
+      const ahead = q[i];
       if (ahead && !x.holders.has(ahead)) return false; // first come, first served
       let exit = null;
-      for (const l of v.route) if (l !== lane) { exit = l; if (!l.internal) break; }
+      for (let k = v.route.indexOf(lane) + 1; k < v.route.length; k++) { exit = v.route[k]; if (!exit.internal) break; }
       if (!exit) return true;
       const path = wayAcross(lane, exit, v), big = v.type.width > 2.3;
-      if (x.queued && x.queued.stuck > 3 && meet(path, x.wants, big || x.queued.type.width > 2.3)) { v.waits = x.queued; return refuse(x, v, path); }
+      const first = firstInLine(x, v, path);
+      if (first) { v.waits = first; return refuse(x, v, path); }
       let room = v.type.length + MIN_GAP;
-      for (const at of exit.zebras) if (at - ZEBRA_STOP < room) room = at + ZEBRA_STOP + v.type.length; // nor stand on a zebra behind it
+      for (const at of exit.zebras) { const [from, to] = stretch(exit, at); if (at - from < room) room = at + to + v.type.length; } // nor stand on a zebra behind it
       for (const [o, h] of x.holders) {
         if (h.to === exit && o.lane !== exit) room += o.type.length + MIN_GAP;
         if (h.from === lane && (h.to === exit || o.side === v.side)) continue; // following each other, or side by side
@@ -368,14 +381,7 @@ export default {
       }
       // Don't block the box: there must be room to leave it again.
       const last = exit.vehicles[exit.vehicles.length - 1];
-      const next = exit.waiting; // who has waited longest for room in that street: the first space is theirs, or the stream from another side takes them all
-      const theirs = next && next.v !== v && !next.v.gone && time - next.at < 0.5 && next.v.stuck > Math.max(5, v.stuck);
-      if (last && last.s - last.type.length / 2 + last.speed ** 2 / (2 * BRAKE) < room) {
-        if (!theirs) exit.waiting = { v, at: time };
-        v.waits = last;
-        return false;
-      }
-      if (theirs) { v.waits = next.v; return false; }
+      if (last && last.s - last.type.length / 2 + last.speed ** 2 / (2 * BRAKE) < room) { v.waits = last; return last.speed > 0.5 ? refuse(x, v, path) : false; } // it soon will be, unless they stand there
       x.holders.set(v, { from: lane, to: exit, path });
       v.held.push({ crossing: x, entered: false, cleared: 0 });
       return true;
@@ -434,14 +440,20 @@ export default {
           if (!lane.internal && lane.to.crossing && !lane.to.crossing.signal && lane.cls.rank < 6 && random() < (lane.cls.rank <= 2 ? 0.5 : 0.18)) v.wait = 0.8 + random() * 2.2;
         }
         if (v.wait > 0 && v.speed < 1.2) v.wait -= dt;
-        if (!mayEnter(v, line) && line > -v.type.length / 2 - 2) { a = Math.min(a, follow(v, line + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, line)); }
+        if (!mayEnter(v, line) && line > -v.type.length / 2 - 2 - Math.max(0, lane.stopBack - lane.length * 0.6)) { a = Math.min(a, follow(v, line + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, line)); }
       }
 
       if (line > 0 && lane.to.crossing?.signal && !lane.internal && !isGreen(lane, lampTime)) room = Math.min(room, line);
-      // A junction just beyond the end of this lane: a zebra may lie in between, so be sure to get through before driving on.
-      else if (next && next.length < 25 && !next.internal && !lane.to.crossing && next.to.crossing) {
-        const beyond = toEnd + next.length - (next.stopBack ??= stopLine(next, net.laneGrid)) - v.type.length / 2;
-        if (beyond < (v.speed * v.speed) / (2 * 2.2) + 16 && !mayEnter(v, beyond, next)) room = Math.min(room, beyond);
+      // A junction just beyond the end of this lane, a short piece or two further on: a zebra may lie in between, so be sure to get through before driving on.
+      let inside = line <= -1 ? lane.to.crossing : null; // the crossing whose line v has passed
+      if (next && !lane.to.crossing) {
+        let l = next, end = toEnd + l.length;
+        for (let k = 1; !l.to.crossing && l.length < SHORT && v.route[k]; k++) { l = v.route[k]; end += l.length; }
+        if (l.to.crossing && l.length < SHORT && !l.internal) {
+          const beyond = end - (l.stopBack ??= stopLine(l, net.laneGrid)) - v.type.length / 2;
+          if (beyond <= -1) inside = l.to.crossing;
+          if (beyond < (v.speed * v.speed) / (2 * 2.2) + 16 && !mayEnter(v, beyond, l) && beyond > -v.type.length / 2 - 2) { a = Math.min(a, follow(v, beyond + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, beyond)); }
+        }
       }
 
       // People: never drive into anyone.
@@ -519,6 +531,8 @@ export default {
       v.speed = Math.max(0, v.speed + a * dt);
       v.braking += ((a < -0.6 || v.speed < 0.2 ? 1 : 0) - v.braking) * Math.min(1, dt * 10);
       v.s += v.speed * dt;
+      const q = v.lane.vehicles;
+      for (let i = q.indexOf(v); i > 0 && q[i - 1].s < v.s; i--) { q[i] = q[i - 1]; q[i - 1] = v; } // past somebody in the lane beside: the list stays in order, first in front
       v.roll = (v.roll + (v.speed * dt) / v.type.wheel) % (Math.PI * 2);
       v.grow = Math.min(1, v.grow + dt * 2);
       const slide = v.lane.highway ? changeLane(v, dt) : changeStreetLane(v, dt);
@@ -529,8 +543,13 @@ export default {
 
       for (let i = v.held.length - 1; i >= 0; i--) {
         const h = v.held[i];
-        // Queued up after all: let others go first. The crossing may also be the one after the end of this lane.
-        if (!h.entered && v.speed < 0.2 && (line > -1 || h.crossing !== v.lane.to.crossing)) { h.crossing.holders.delete(v); v.held.splice(i, 1); continue; }
+        // It cannot go after all (a queue, a tram, people): let others go first, and do not ask again at once, or it would keep the crossing from them all the
+        // time it stands. Beyond the line it stands in their way and keeps the place. The crossing may also be the one after the end of this lane.
+        if (!h.entered && v.speed < 0.2 && a < 0.1 && h.crossing !== inside) {
+          h.crossing.holders.delete(v); v.held.splice(i, 1);
+          v.askAgain = time + 1;
+          continue;
+        }
         if (h.entered && !(v.lane.internal && v.lane.to.crossing === h.crossing)) h.cleared += v.speed * dt;
         if (h.cleared > v.type.length / 2 + 0.3) { h.crossing.holders.delete(v); v.held.splice(i, 1); }
       }
@@ -708,19 +727,48 @@ export default {
         for (let j = Math.floor((z - r) / FOOT); j <= Math.floor((z + r) / FOOT); j++) { const c = footCells.get(i * 65537 + j); if (c) yield* c; }
     }
 
+    /**
+     * Metres before and behind the middle of a zebra crossing that belong to those on foot. A path that crosses at a slant takes more of the lane: whoever
+     * stopped as close as at a straight one would stand in their way, they in front of the car, and nobody could go on.
+     */
+    const STRAIGHT = [ZEBRA_STOP, ZEBRA_STOP], SLANT = 8, here = {};
+    function stretch(lane, at) {
+      if (!ctx.crowd?.groups.length) return STRAIGHT; // the footpaths may not be known yet
+      const known = (lane.stretches ??= new Map()).get(at);
+      if (known) return known;
+      pointOnLane(lane, at, 0, here);
+      let from = ZEBRA_STOP, to = ZEBRA_STOP;
+      for (const { e } of ctx.crowd.pathsNear(here.x, here.z, 4)) {
+        let first = 0, last = 0;                   // metres along the lane, from the middle of the crossing
+        for (let i = 0; i < e.xz.length - 2; i += 2) {
+          const ux = e.xz[i + 2] - e.xz[i], uz = e.xz[i + 3] - e.xz[i + 1], l = Math.hypot(ux, uz) || 1;
+          for (let d = 0; d <= l; d += 0.5) for (const w of [-e.hw, 0, e.hw]) {
+            const x = e.xz[i] + (ux * d - uz * w) / l - here.x, z = e.xz[i + 1] + (uz * d + ux * w) / l - here.z, along = x * here.dx + z * here.dz;
+            if (Math.abs(x * here.dz - z * here.dx) < 1.9) { first = Math.min(first, along); last = Math.max(last, along); } // in front of a car, or closer beside it than bikes go
+          }
+        }
+        if (Math.max(-first, last) > SLANT) continue; // it runs along the street, not across
+        from = Math.max(from, 0.7 - first); to = Math.max(to, 0.7 + last);
+      }
+      const found = [from, to];
+      lane.stretches.set(at, found);
+      return found;
+    }
+
     /** Who is at the zebra crossing at `at` on this lane? 2 = someone in our way or about to be, 1 = someone waiting at the kerb. */
     const middle = {};
     function atZebra(lane, at, y) {
       const offset = offsetAt(lane, at), half = lane.half, mine = 1.5 + lane.laneGap;
       pointOnLane(lane, at, 0, middle);
       const { dx, dz } = middle, cx = middle.x + dz * offset, cz = middle.z - dx * offset; // the middle of the street
+      const [from, to] = stretch(lane, at);
       let found = 0;
-      for (const p of onFootNear(cx, cz, half + 2.5)) {
+      for (const p of onFootNear(cx, cz, Math.max(half + 2.5, from, to))) {
         const rx = p.x - cx, rz = p.z - cz, along = rx * dx + rz * dz, right = rz * dx - rx * dz;
-        if (Math.abs(along) > 2.4 || Math.abs(right) > half + 2.2 || Math.abs(p.y - y) > 2.5) continue;
+        if (along < 0.2 - from || along > to - 0.2 || Math.abs(right) > half + 2.2 || Math.abs(p.y - y) > 2.5) continue;
         if (Math.abs(right) > half) { found = Math.max(found, 1); continue; }
-        const to = offset - right, walks = p.hz * dx - p.hx * dz;      // towards our lane?
-        if (Math.abs(to) < mine || to * walks > 0) return 2;
+        const away = offset - right, walks = p.hz * dx - p.hx * dz;    // towards our lane?
+        if (Math.abs(away) < mine || away * walks > 0) return 2;
       }
       return found;
     }
@@ -739,8 +787,9 @@ export default {
       for (let i = -1; i < Math.min(3, v.route.length) && base < reach + length + 6; i++) {
         const l = i < 0 ? v.lane : v.route[i];
         for (const at of l.zebras) {
-          if (base + at - ZEBRA_STOP > -1) zones.push([base + at - ZEBRA_STOP, base + at + ZEBRA_STOP, l, at]);
-          else if (base + at + ZEBRA_STOP > -length) on = true;
+          const [from, to] = stretch(l, at);
+          if (base + at - from > -1) zones.push([base + at - from, base + at + to, l, at]);
+          else if (base + at + to > -length) on = true;
         }
         if (tracks) for (const [at, half] of l.trackCrossings ??= tracks.crossings(l)) {
           if (base + at - half > 0) zones.push([base + at - half - 1.5, base + at + half + 0.5, null, 0]);
@@ -749,21 +798,21 @@ export default {
       }
       if (!zones.length) return Infinity;
       zones.sort((p, q) => p[0] - q[0]);
-      let stop = Infinity, waiting = 0;
+      let stop = Infinity, waiting = 0, slanted = false;
       for (let i = zones.length - 1; i >= 0; i--) {
         const [start, end, l, at] = zones[i];
         if (l && (v.speed * v.speed) / (2 * Math.max(start, 0.1)) > 5) continue;           // too late to stop
         let hold = Math.min(room, stop) < end + length;
         if (l && v.amongPeople && crowd.length && v.courtesy <= PATIENCE && start < reach + length) {
           const who = atZebra(l, at, v.y);
-          if (who === 2 || (who === 1 && !on && !(l.to.crossing?.signal && l.length - at < 30))) { hold = true; waiting = Math.max(waiting, who); }
+          if (who === 2 || (who === 1 && !on && !(l.to.crossing?.signal && l.length - at < 30))) { hold = true; waiting = Math.max(waiting, who); slanted ||= start > -0.5 && stretch(l, at)[0] > ZEBRA_STOP + 1; }
         }
         if (hold) stop = start;
       }
       v.room = Math.min(room, stop);
       if (stop > reach) return Infinity;
       if (waiting) {
-        if (v.speed < 0.5) { v.courtesy += dt * (waiting === 1 ? 1 : 0.3); v.since = 0; }
+        if (v.speed < 0.5) { v.courtesy += dt * (waiting === 1 ? 1 : slanted ? 0.05 : 0.3); v.since = 0; } // pushing in between those who come at a slant only blocks them
         v.stuck = Math.min(v.stuck, 2);
       }
       return follow(v, stop + MIN_GAP, 0, desired);
@@ -984,7 +1033,7 @@ function* buildNetwork(segments, points, free, cyclePathAlong) {
 
   // Crossings: junction nodes, merged when only a short link apart (e.g. two divided streets
   // meeting in four nodes). A vehicle reserves its way over the whole crossing, so nobody gets stuck inside one.
-  for (const n of nodes.values()) if (n.degree > 2) n.crossing = { nodes: [n], signal: null, queued: null, holders: new Map() };
+  for (const n of nodes.values()) if (n.degree > 2) n.crossing = { nodes: [n], signal: null, waiting: new Map(), holders: new Map() };
   for (const l of [...lanes].sort((p, q) => p.length - q.length)) {
     if (l.length > 24) break;
     const a = l.from.crossing, b = l.to.crossing;
@@ -1069,7 +1118,7 @@ function makeLane(g, xz, from, to) {
     offset: highway ? highway.off : g.oneway ? 0 : driveAt(g.seg), shift: 0, // shift: see offsetAt
     laneGap: highway ? highway.lane * (highway.lanes - 1) / 2 : wide ? width * (abreast - 1) / (2 * abreast) : 0,
     mid: highway ? (highway.lanes === 3 ? 0 : null) : wide && abreast > 2 ? (abreast % 2 ? 0 : width / (2 * abreast)) : null, // the lane between the outer two, m to the right of the middle (of four, the right one of the inner two); null = there is none
-    ramp: isRamp(g.seg), half: width / 2,
+    ramp: isRamp(g.seg), ring: !!g.roundabout, half: width / 2,
     lanes: highway ? highway.lanes : 0, highway: g.c === 'motorway' || g.c === 'trunk', // including their ramps
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
     room: undefined, free: null,             // between the walls, see walls.js
@@ -1112,13 +1161,35 @@ function* markRoundabouts(segs) {
   }
 }
 
-function chooseNext(lane, only, random, { tour, came }) {
+/** Two lanes of one street, there and back: 25 m away from the roundabout they lie side by side. */
+function sameArm(into, out) {
+  const a = pointOnLane(into, Math.max(0, into.length - 25), 0, P0), b = pointOnLane(out, Math.min(out.length, 25), 0, P1);
+  return Math.hypot(a.x - b.x, a.z - b.z) < 20;
+}
+/** How much draws a driver on a roundabout to exit o. Not how sharp the turn is: that is the same at every arm. Hardly anybody turns back. */
+function pullOf(o, only, entry) {
+  if (only === 'bus' ? o.busClosed : o.closed) return 0;
+  return (1 + o.cls.rank * o.cls.rank) * (o.deadEnd || (only && o.narrowEnd) ? 0.03 : 1) * (entry && sameArm(entry, o) ? 0.02 : 1) * (only && !o.cls[only] ? 0.001 : 1) * (only && o.narrow ? 1e-6 : 1);
+}
+/** The same for all exits still ahead on the ring, from its piece o on, until the driver would be where they came in. */
+function pullAhead(o, only, entry) {
+  let sum = 0;
+  for (let l = o, n = 0; l && n < 40; n++) {
+    if (l.to === entry?.to || (n && l === o)) break;
+    for (const e of l.to.out) if (!e.ring) sum += pullOf(e, only, entry);
+    l = l.to.out.find((e) => e.ring);
+  }
+  return sum;
+}
+
+function chooseNext(lane, only, random, { tour, came, entry }) {
   if (only && lane.narrowEnd && lane.reverse && !lane.reverse.narrow) return lane.reverse; // closeTraps counted on that
   let total = 0;
   const w = [];
   for (const o of lane.to.out) {
     let k = 0;
-    if (o !== lane.reverse && !(only === 'bus' ? o.busClosed : o.closed)) {
+    if (lane.ring) k = o.ring ? pullAhead(o, only, entry) + 1e-9 : pullOf(o, only, entry);
+    else if (o !== lane.reverse && !(only === 'bus' ? o.busClosed : o.closed)) {
       const turn = Math.abs(wrap(o.startDir - lane.endDir));
       k = (1 + o.cls.rank * o.cls.rank) * (turn < 0.5 ? 3 : turn < 2 ? 1 : turn < 2.5 ? 0.05 : 0.002); // back the way it came only where there is no other way
       if (o.deadEnd || (only && o.narrowEnd)) k *= 0.03;
@@ -1224,10 +1295,13 @@ function isGreen(lane, lampTime) {
 /**
  * How far before the end of its lane a vehicle waits: normally a car length or so, but further back where
  * streets meet at a slant and the others would drive through the corner of whoever is waiting there.
+ * The last piece of a street may be shorter than a car: then the line may lie on the piece before it, and be further back than the lane is long.
  */
 function stopLine(lane, laneGrid) {
-  const usual = Math.min(5.5, lane.length * 0.3), x = lane.to.crossing;
-  if (!x || lane.internal) return usual;
+  const x = lane.to.crossing;
+  if (!x || lane.internal) return Math.min(5.5, lane.length * 0.3);
+  const from = lane.from.in.filter((l) => l !== lane.reverse), before = !lane.from.crossing && from.length === 1 && lane.length < SHORT ? from[0] : null;
+  const whole = lane.length + (before ? before.length : 0), usual = Math.min(5.5, whole * 0.3);
   const others = [], p = {}; // points on the paths of the others through this crossing
   for (const o of laneGrid.near(lane.to.x, lane.to.z, 40)) {
     const comes = o.to.crossing === x, goes = o.from.crossing === x;
@@ -1239,13 +1313,14 @@ function stopLine(lane, laneGrid) {
   }
   const free = (d) => {
     for (const right of placesOn(lane)) for (const back of [0, 2.3, 4.6]) {
-      pointOnLane(lane, lane.length - d - back, right, p);
+      const s = lane.length - d - back;
+      if (s < 0 && before) pointOnLane(before, before.length + s, right, p); else pointOnLane(lane, s, right, p);
       for (let i = 0; i < others.length; i += 2) if (Math.hypot(others[i] - p.x, others[i + 1] - p.z) < 2.4) return false;
     }
     return true;
   };
   let at = usual;
-  for (let d = usual; d <= Math.min(25, lane.length * 0.6); d += 1.5) if (free(d)) { at = d; break; }
+  for (let d = usual; d <= Math.min(25, whole * 0.6); d += 1.5) if (free(d)) { at = d; break; }
   // Behind the zebra crossing, not on it.
   for (let i = lane.zebras.length - 1; i >= 0; i--) {
     const d = lane.length - lane.zebras[i];
@@ -1795,10 +1870,10 @@ export function vehicleShader(material, night, glass) {
 #include <color_fragment>
 ${glass ? PANE_EDGE : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) { metalnessFactor = 1.0; roughnessFactor = 0.12; diffuseColor.rgb *= bowl; }' + WHEEL_NORMAL + 'if (vBare.z > 5.0) { metalnessFactor = 0.9 * alloy; roughnessFactor = mix(0.8, 0.34, alloy); }'}`)
+${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) { metalnessFactor = 1.0; roughnessFactor = 0.12; diffuseColor.rgb *= bowl; }' + WHEEL_NORMAL + 'if (chrome > 0.0) { metalnessFactor = chrome; roughnessFactor = 0.07; } else if (vBare.z > 5.0) { metalnessFactor = 0.9 * alloy; roughnessFactor = mix(0.8, 0.34, alloy); }'}`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurface.y;')
-        .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= vSurface.z${glass ? '' : ' * (1.0 - film)'};
+        .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= vSurface.z${glass ? '' : ' * (1.0 - film) * step(chrome, 0.0)'};
 // Under the lacquer the paint has no surface of its own that mirrors: only its metal flakes do. Without this black turns milky.
 material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlended -= 0.04 * (1.0 - metalnessFactor) * material.clearcoat; material.specularF90 = mix(1.0, metalnessFactor, material.clearcoat);
 #endif`)
@@ -1813,13 +1888,15 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
               clearcoatRadiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a);
             }
           #endif${glass ? `
-          { vec4 seen = houseRow(fromCar(inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix)), 0.0); radiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a); }` : ''}`)
+          { vec4 seen = houseRow(fromCar(inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix)), 0.0); radiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a); }` : `
+          if (chrome > 0.0) { vec4 seen = houseRow(inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix), 0.0); radiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a); }`}`)
         // Glass: what it mirrors hides what is behind it.
         .replace('#include <opaque_fragment>', `if (uLit.x > 0.0) {
             vec3 eye = normalize(vViewPosition);
             vec3 lampLit, lampBroad, atNight = streetAtNight(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix), inverseTransformDirection(reflect(-eye, normal), viewMatrix), lampLit, lampBroad);
-            atNight *= vSurface.z${glass ? '' : ' * (1.0 - film)'} * (0.05 + 0.9 * pow(1.0 - saturate(dot(normal, eye)), 5.0));
-            totalSpecular += atNight; outgoingLight += atNight + diffuseColor.rgb * 0.8 * lampLit;
+            float seenIn = vSurface.z${glass ? '' : ' * (1.0 - film)'} * (0.05 + 0.9 * pow(1.0 - saturate(dot(normal, eye)), 5.0));
+            ${glass ? '' : 'seenIn = mix(seenIn, 0.62, chrome); lampLit *= 1.0 - chrome;'}
+            atNight *= seenIn; totalSpecular += atNight; outgoingLight += atNight + diffuseColor.rgb * 0.8 * lampLit;
           }
           outgoingLight += vLamp${glass ? '' : ' * glow'};
           ${glass ? `float clear = diffuseColor.a, mirror = saturate(max(totalSpecular.r, max(totalSpecular.g, totalSpecular.b)));
@@ -1852,7 +1929,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;' +
           vec3 mirrored = MIRRORED(seen);
           bool isPane = ${glass ? 'true' : 'vCabin.y > 0.5'}; // glass sends back less of the sky than lacquer
           if (isPane) mirrored = mix(mirrored, sky * (0.35 + 1.5 * seen.g * seen.g), seen.a);
-          float fresnel = (isPane ? 0.05 : 0.07) + 0.8 * pow(1.0 - saturate(dot(normal, eye)), 5.0);${glass ? '' : '\n          if (bowl > 0.0) fresnel = 0.65 * bowl;'}
+          float fresnel = (isPane ? 0.05 : 0.07) + 0.8 * pow(1.0 - saturate(dot(normal, eye)), 5.0);${glass ? '' : '\n          if (bowl > 0.0) fresnel = 0.65 * bowl;\n          if (chrome > 0.0) { fresnel = 0.62 * chrome; outgoingLight *= 1.0 - chrome; }'}
           float gloss = vGloss${glass ? '' : ' * (1.0 - film)'}, flakes = ${glass ? 'vFlakes' : 'max(vFlakes * (1.0 - film), alloy)'}; // none through dirt
           vec3 shine = gloss * fresnel * RECIPROCAL_PI * mirrored;
           ${glass ? '' : 'if (sheen > 0.0) shine += (sheen + 0.35 * pow(1.0 - saturate(dot(normal, eye)), 4.0)) * RECIPROCAL_PI * mix(road, sky, smoothstep(-0.5, 0.8, up)) * 0.6;'}
@@ -1863,7 +1940,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;' +
           }`}
           if (uLit.x > 0.0) {
             vec3 lampLit, lampBroad, atNight = streetAtNight(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix), to, lampLit, lampBroad);
-            outgoingLight += diffuseColor.rgb * 0.8 * lampLit;
+            outgoingLight += diffuseColor.rgb * 0.8 * lampLit${glass ? '' : ' * (1.0 - chrome)'};
             shine += gloss * fresnel * atNight + flakes * diffuseColor.rgb * lampBroad;
           }
           #ifdef SUN_DIRECTION

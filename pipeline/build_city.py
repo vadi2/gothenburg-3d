@@ -20,7 +20,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, car_parks, clear_doorsteps, cycle_paths, future_roads, new_cycle_paths, no_pavements, pack, path_edges, path_room, path_surfaces, planned_tracks, road_ends, road_widths, round_bends, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, yard_ways
+import around_houses, car_parks, clear_doorsteps, cycle_paths, future_roads, lay_bys, new_cycle_paths, no_pavements, pack, path_edges, path_room, path_surfaces, planned_tracks, road_ends, road_widths, round_bends, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, yard_ways
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -324,6 +324,8 @@ def main(raw, out):
                 water.append({"r": rg, "c": r.get("class"), "n": (r.get("names") or {}).get("primary")})
         for ln in lines(g):
             water.append({"l": dm(ln.coords), "c": r.get("class")})
+    COVERED = [24081, -34221, 22931, -32841]  # under Grafiska vägen in Mölndal the river runs in a culvert (aerial photo of 2021)
+    water = [w for w in water if w.get("l") != COVERED]
     for w in water:  # the basin at the north end of Lindholmen's dock holds the dock's water (aerial photo of 2025), it is no pond
         if w["c"] == "water" and w.get("r") and any(abs(x + 14600) < 150 and abs(y - 730) < 150 for x, y in zip(w["r"][0][::2], w["r"][0][1::2])):
             w["c"] = "canal"
@@ -336,8 +338,10 @@ def main(raw, out):
         street_widths.fix(segs, *layout, solid, rows)
         slid = {}
         path_edges.fix(segs, layout[1], blds, slid)  # once the streets lie where they are
+        road_widths.beside_ramps(segs)  # needs the measured widths
         path_room.fix(segs, blds)
         no_pavements.fix(segs, layout[0])  # needs the widths, and counts along the streets as they are drawn
+        lay_bys.fix(segs, layout[1], solid, rows)  # last: takes the setts and the missing pavements of its street along
     write(out / "roads.json", {"segments": segs + FISHING_PIER})
 
     landuse = []
