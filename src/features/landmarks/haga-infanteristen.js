@@ -91,7 +91,7 @@ function wooden(p, f, drop, h) {
   });
   if (h.school) for (const i of [1, 2, 3, 5, 7, 9]) { const t = (ts[i - 1] + ts[i]) / 2; F.block(t, 0.24, p.ground(...P(t, 0)) + 0.6, h.lower[0] + h.lower[1] + 0.7, 0.16, SHADE); } // boxes round pipes
   if (!h.pediment) F.drain(L - 0.3, -drop, y - 0.2, PIPE, 0.14);
-  const foot_ = h.school ? 0.75 : 0.4; F.strips(0.3, 0.06, 0.3, y - 0.3, SHADE); foot(p, F, RUBBLE, foot_); ledge(f, E[0], y - 0.32, y - 0.15, 0.1, h.school ? SHADE : WHITE);
+  const base = h.school ? 0.75 : 0.4; F.strips(0.3, 0.06, 0.3, y - 0.3, SHADE); foot(p, F, RUBBLE, base); ledge(f, E[0], y - 0.32, y - 0.15, 0.1, h.school ? SHADE : WHITE);
   // Roof: a slope to the street, one to the yard for each part, and what shows between two parts.
   const [[e0, e1]] = eaves(f, E, [0], y, OUT, h.school ? SHADE : WHITE, 0), eave = (s) => (s === 0 ? e0 : s === L ? e1 : P(s, -OUT));
   parts.forEach((q, i) => {
@@ -108,6 +108,13 @@ function wooden(p, f, drop, h) {
     upright(f, WALL, street.n, V(P(c - w - 0.35, 0), y), V(P(c + w + 0.35, 0), y), V(P(c, 0), top)); for (const s of [c - w - 0.35, c + w + 0.35]) f.quad(WHITE, V(P(s, -OUT), y - 0.02), tip, V(P(c, 0), top), V(P(s, 0), y - 0.02), [0, -1, 0]);
     for (const s of [c - 1.1, c + 1.1]) f.window(...P(s, 0), ...street.n, y + 0.45, 0.85, Math.min(1.35, rise(s) - y - 0.9), { frame: WHITE, bar: WHITE, bars: [1, 1], fw: 0.12, out: 0.05, depth: 0.1, lit: 0.42 });
     F.drain(0.3, -drop, y - 0.2, PIPE, 0.14);
+  }
+  // The ends: battens up to the roof; the school's south end, open to the schoolyard, has windows as well.
+  for (const [e, q, deep] of [[E[1], parts.at(-1), (t) => t], [E.at(-1), parts[0], (t) => parts[0].deep - t]]) {
+    const G = front(f, e), top = H(q.r), roof = (t) => { const d = deep(t); return Math.min(y + k * (d + OUT), y + ((top - y) * (q.deep + 0.4 - d)) / (q.deep + 0.4 - q.r)); }, open = h.school && e === E[1];
+    if (open) { for (const t of spread(0.4, e.len - 0.4, 3)) for (const [sill, high] of [h.lower, h.upper]) G.window(t, sill, 1, high, { frame: WHITE, bar: WHITE, bars: [1, 2], fw: 0.13, out: 0.05, depth: 0.1, lit: 0.42 }); G.window(e.len / 2, y + 0.7, 0.9, 1.1, { frame: WHITE, bar: WHITE, bars: [1, 1], fw: 0.12, out: 0.05, depth: 0.1, lit: 0.3 }); }
+    G.strips(0.3, 0.06, 0.3, y - 0.1, SHADE); foot(p, G, RUBBLE, base);
+    for (let i = 1, n = Math.round(e.len / 0.3); i < n; i++) { const t = (i * e.len) / n; if (!open || Math.abs(t - e.len / 2) > 0.65) G.block(t, 0.06, y - 0.1, roof(t) - 0.06, 0.02, SHADE); }
   }
   back(f, E, E.map((_, i) => i).filter((i) => i > 1 && i < E.length - 1 && E[i].len > 3.4), [h.lower[0], h.upper[0]], { frame: WHITE, bar: WHITE });
   for (const s of h.chimneys) { const q = parts.find((r) => s < r.s1), [x, z] = P(s, q.r); f.chimney(x, z, H(q.r) - 0.6, H(q.r) + 1.1, 0.9, 0.7, CHIM); }
