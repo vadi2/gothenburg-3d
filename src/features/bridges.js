@@ -32,6 +32,7 @@ import { buildShore } from '../bridges/shore.js';
 import { drawEdges, onPierDeck, PARAPET, planEdges } from '../bridges/edges.js';
 import { drawBikeDeck, widenBikeDeck } from '../bridges/bike-deck.js';
 import { bandDepth, liftTowers, LIFT_HALF, nightLines, suspension, wedgePier } from '../bridges/great.js';
+import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
 import { footEdge, footLegs, isFootbridge } from '../bridges/footbridge.js';
 import { floorAt, inPool, poolStreet, shutAt } from '../bridges/own-floors.js';
 import { drawPiers, planPiers } from '../bridges/piers.js';
@@ -40,6 +41,8 @@ import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
 import { freeParts, joinJetties, mix } from '../bridges/jetties.js';
 import { addLamps, balusterGeometry, clearLamps, drawStone, isStone } from '../bridges/stone.js';
 import { drawIron, isIron, railGeometries } from '../bridges/iron.js';
+import { drawLattice } from '../bridges/lattice.js';
+import { isLattice } from '../bridges/lattice-place.js';
 import { addKampe, drawKampe, isKampe, kampeBaluster } from '../bridges/kampe.js';
 import { addVasa, drawVasa, isVasa, stoneTop, vasaGeometries } from '../bridges/vasa.js';
 import { byShed } from '../landmarks/moat-boat.js';
@@ -70,6 +73,7 @@ export default {
     tiltDecks(decks, ground, (d) => d.land && !d.rail && !PATHS.has(d.s.c) && d.s.c !== 'cycleway');
     const poolStreets = new Set(segments.filter(poolStreet)); // the harbour pool has floors of its own
     for (const s of poolStreets) owned.add(s);
+    for (const s of segments) if (isLisebergBridge(s)) owned.add(s); // landmarks/liseberg-bridge.js
     const majors = decks.filter((d) => d.major), piers = planPiers(outlines, shore, deckAt, ground), platforms = planPlatforms(buildings, shore, deckAt, ground, piers);
 
     ctx.stats.bridgeLampsMoved = lampsOutOfWater(points.street_lamp, decks.filter((d) => !d.land), shore, deckAt);
@@ -122,8 +126,8 @@ export default {
     let lit = null;
     for (const g of list) { g.lift = /Hisingsbron/.test(g.name); for (const d of g.decks) d.group = g; }
     const inStreet = streetsBeside(segments, owned, decks);
-    const sides = [], ironSides = [], vasaSides = [], kampeSides = []; // the outer edges of Kungsportsbron, Tyska bron, Vasabron and Kämpebron
-    for (const d of decks) if (isStone(d)) d.sides = sides; else if (isIron(d)) d.sides = ironSides; else if (isVasa(d)) d.sides = vasaSides; else if (isKampe(d)) d.sides = kampeSides;
+    const sides = [], ironSides = [], vasaSides = [], kampeSides = [], latticeSides = []; // the outer edges of Kungsportsbron, Tyska bron, Vasabron, Kämpebron and the lattice bridge by Liseberg
+    for (const d of decks) if (isStone(d)) d.sides = sides; else if (isIron(d)) d.sides = ironSides; else if (isVasa(d)) d.sides = vasaSides; else if (isKampe(d)) d.sides = kampeSides; else if (isLattice(d)) d.sides = latticeSides;
     taperDecks(segments, decks);
     for (const g of list) if (g.lift) for (const d of g.decks) widenBikeDeck(d);
     const cuts = besideRoads(decks.filter((d) => d.land && !d.rail && !PATHS.has(d.s.c) && d.s.c !== 'cycleway'));
@@ -141,6 +145,7 @@ export default {
       clearLamps(points.street_lamp, ironSides.flatMap((e) => e.pts));
       points.street_lamp.push(...iron.lamps.map((v) => Math.round(v * 10)));
     }
+    drawLattice(latticeSides, structure, bars);
     const kampe = drawKampe(kampeSides, structure);
     const vasa = drawVasa(vasaSides, structure), masts = vasa.places.filter((p) => p.mast);
     for (const ring of vasa.walls) ctx.addCollider(ring, 'landmark');

@@ -21,15 +21,15 @@ else if (b.fc === '#FF9E6B') { col.set('#a8967a').offsetHSL(0, 0, (j - 0.5) * 0.
 
 | House | Line | Also needed |
 |---|---|---|
-| Malmgården | **wrong until 25 December, the wall was too pale**: `wall: '#8a6c60'` (a), `roof: '#8a4f44'` (a), tiles | one square tower and low end bays, no pointed hoods, see below |
 | Bäckebron | `{ at: [-906, -1756], style: 2, wall: '#a89f8a', brick: 1, roof: '#956264' }` | cut corner, dormers |
-| House of 1985, west part | `{ at: [-843, -1825], style: 3, wall: '#a08f74', brick: 1, roof: '#7a4038' }` | rounded, glazed bays |
-| House of 1985, east part | `{ at: [-798, -1791], style: 3, wall: '#a08f74', brick: 1, roof: '#7a4038' }` | 28.9 m high, so a glass office today: `style` prevents that |
 | Natural history museum | `{ at: [-1035, -1921], style: 2, wall: '#9a6248', brick: 1, roof: '#b5633a', tiles: 1 }` | tower |
 | Psychology institute | `{ at: [-758, -1924], style: 3, wall: '#8a5340', brick: 1 }` | four to five floors, now six |
 
 **Tried together in a private copy of e3dbc7c** (build passes, seen from -845,1885 and -895,1895): every point lies inside its house. (Malmgården's colour and towers in that try were wrong, see the table and below.)
 What they do not solve: the house of 1985 keeps a flat top, so its roof colour does not show; the psychology institute stands on a bare grey foot two floors high, because the ground slopes there.
+
+**Built as models since 25 December** (T47): Malmgården and the kiosk in `src/features/landmarks/linneplatsen.js`, the house of 1985 in `linneplatsen-1985.js`; their lines are gone from `SEEN`.
+Guesses in them: the exact distances between windows, both houses' yards, Malmgården's side up the hill, the lower floors along Övre Husargatan. The *Game* lines below for these three describe the time before.
 
 ## House by house
 **Malmgården**, 1913, from -845,1885 facing yaw 304. Six floors and an attic, on a gently curved front. **Corrected on 25 December** after the larger photos in [linne-tram-report], pages 31, 32, 37 and 42:
