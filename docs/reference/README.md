@@ -98,6 +98,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon; night sky brown, not navy with stars |
 | [lunden.md](lunden.md) | Yellow three-storey blocks under orange tiles, and which of them stand in the hill |
+| [harlanda.md](harlanda.md) | The old prison in apricot plaster under dark sheet, ochre warders' houses with green roofs, yellow villas and wooden flats |
 | [kalltorp.md](kalltorp.md) | Villas that are nearly all white, eight courtyard blocks of five or six houses, each with its own wall and roof, yellow brick and pale render in Västra Torpa |
 | [vastra-torpa.md](vastra-torpa.md) | Yellow-brown brick in the west, pale yellow render in the east, stacks of three-sided bay windows, red tiles without roof windows |
 | [torpa.md](torpa.md) | The ball-bearing works, the roundhouse and Sävenäs farm from above; walls of the works not known |
