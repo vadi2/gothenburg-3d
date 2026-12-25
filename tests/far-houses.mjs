@@ -96,7 +96,7 @@ const tight = [...ROWS, ...farSouth.ROWS].filter(([x0, z0, x1, z1, n, turn]) => 
 check(!tight.length, `room for a car in every bay${tight.map((r) => ` ${r[0]},${r[1]}`)}`);
 check(onDeck.length > 100 && onDeck.every(({ x, z }) => [-2.7, 2.7].every((d) => pointInRing(x + d, z, deck))) && DECK.ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))), `${onDeck.length} bays on the hospital's deck from end to end, which has the outline of its house`);
 // Those at Högsbo hospital and south of it, far-yards-south.js, among the houses of buildings.json and the streets of outskirts.bin
-const southern = read('buildings').map((b) => b.r[0]).filter((r) => r[1] < -44000).map(flatToXZArray), bays = baysOf(farSouth.ROWS), lanes = [];
+const southern = [...read('buildings'), ...houses].map((b) => b.r[0]).filter((r) => r[1] < -44000).map(flatToXZArray), bays = baysOf(farSouth.ROWS), lanes = [];
 const { way, widths, unit } = outskirts;
 for (let s = 0, first = 0; s < outskirts.streets; first += way.count[s++]) {
   const kind = way.kind[s] & 15, at = (i) => [outskirts.x0 + way.x[first + i] * unit, outskirts.z0 + way.z[first + i] * unit];

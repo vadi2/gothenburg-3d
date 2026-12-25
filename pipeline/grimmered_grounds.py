@@ -161,6 +161,7 @@ CAR_PARKS = [
     [(-4175, 5115.8), (-4151.7, 5110), (-4143.3, 5113.3), (-4130, 5146.7), (-4125, 5155.8), (-4081.7, 5136.7), (-4082.5, 5125.8), (-4073.3, 5123.3), (-4066.7, 5143.3), (-4065.8, 5153.3), (-4056.7, 5166.7), (-4054.2, 5213.3), (-4052.5, 5216.7), (-4049.2, 5265), (-4047.5, 5275), (-4045.8, 5315), (-4045, 5335), (-4049.2, 5366.7), (-4053.3, 5386.7), (-4058.3, 5398.3), (-4066.7, 5406.7), (-4073.3, 5391.7), (-4082.5, 5366.7), (-4091.7, 5350.8), (-4106.7, 5331.7), (-4111.7, 5315), (-4123.3, 5291.7), (-4133.3, 5273.3), (-4138.3, 5260), (-4141.7, 5245), (-4143.3, 5240), (-4160, 5196.7), (-4173.3, 5166.7), (-4177.5, 5158.3), (-4185, 5126.7)],
     [(-4131, 5038.1), (-4107.8, 5033.4), (-4101.7, 5037.5), (-4090.6, 5064.7), (-4092.7, 5067.8), (-4117.9, 5075.9), (-4124, 5058.7)],
     [(-4038, 5235.8), (-4027.5, 5235.8), (-4025.8, 5260), (-4025, 5286.7), (-4021.7, 5334.2), (-4030, 5336.7), (-4034.2, 5335), (-4035.8, 5286.7)],
+    [(-4160, 5380), (-4125, 5367), (-4088, 5352), (-4092, 5335), (-4110, 5330), (-4125, 5345), (-4160, 5366)],
     [(-4041.7, 5207.5), (-4030.8, 5207.5), (-4029.2, 5230), (-4039.2, 5235)],
     [(-4009.2, 5278.3), (-3999.2, 5280), (-3981.7, 5308.3), (-3984.2, 5317.5), (-3992.5, 5318.3), (-3993.3, 5336.7), (-4003.3, 5340.8), (-4030, 5342.5), (-4030, 5339.2), (-4006.7, 5337.5), (-4003.3, 5330), (-4003.3, 5316.7), (-4007.5, 5296.7)],
     [(-4032.5, 5123.3), (-4023.3, 5123.3), (-4022.5, 5141.7), (-4032.5, 5141.7)],
@@ -221,7 +222,13 @@ TURN = -4.3  # degrees: so far the houses stand from north to south
 LEAST = 2    # m2
 HEDGE = 0.35 # m: half the width of a hedge
 THIN, EDGE = 0.4, 1.2  # m: half the width of a strip too thin to leave, and of one beside a lane
-HERE = shapely.union_all([shapely.box(-4560, -4870, -3450, -3640), shapely.box(-4480, -3140, -4176, -2850), shapely.box(-4492, -5500, -3985, -4690)])  # m east and north
+HERE = shapely.union_all([shapely.box(-4560, -4870, -3450, -3640), shapely.box(-4480, -3140, -4176, -2850), shapely.box(-4492, -5168, -3985, -4690)])  # m east and north
+
+VERGES = [  # strips of grass and hedge in that asphalt, width and middle line: along the street of the works, round the brown house, along the big street in the east
+    (2.6, [(-4160.5, 5160), (-4149, 5196)]), (1.6, [(-4137, 5257), (-4122.5, 5291), (-4115, 5312)]), (5, [(-4124.5, 5249), (-4111, 5284)]), (2, [(-4055.5, 5172), (-4052.5, 5212), (-4050, 5262)]), (2, [(-4046.8, 5270), (-4046.5, 5316)]),
+    (1.4, [(-4156, 5374), (-4120, 5360.5), (-4099, 5353.5)]), (1.4, [(-4157.5, 5380), (-4148, 5407), (-4134, 5440), (-4125, 5470)]), (1.6, [(-4090, 5355), (-4076, 5393), (-4070, 5410)]),
+]
+SOUTH = -5168  # m north: there the height grid of the city ends, and with it what garden-paving.js can lay. Asphalt that reaches farther goes, all of it, to src/yards/far-yards-grimmered.js, for far-yards.js
 
 
 def north(points):
@@ -247,7 +254,10 @@ def main(data):
     slabs = [north(COURT)] + [rotate(shapely.box(w, -s, e, -n), TURN) for w, n, e, s in PATIOS] + [north(r) for r in SQUARES + TERRACES]
     lanes = [shapely.LineString([(x, -z) for x, z in points]).buffer(width / 2, join_style="mitre", cap_style="flat") for width, points in LANES]
     hedges = shapely.union_all([line({"p": h}) for h in read("plot-edges")["West of Grimmered"]["hedge"]]).buffer(HEDGE)
-    asphalt = without_strips(shapely.union_all(lanes + [north(r) for r in CAR_PARKS]) - hedges, THIN)
+    verges = shapely.union_all([shapely.LineString([(x, -z) for x, z in points]).buffer(width / 2, cap_style="flat") for width, points in VERGES])
+    asphalt = without_strips(shapely.union_all(lanes + [north(r) for r in CAR_PARKS]) - hedges - verges, THIN)
+    beyond = shapely.union_all([p for p in polygons(asphalt) if p.bounds[1] < SOUTH])
+    asphalt -= beyond
     ours = shapely.union_all([*slabs, asphalt]).buffer(0.1)
     cut = [shape(b["r"]) for b in read("buildings")["buildings"]]
     added = [json.loads((pathlib.Path(__file__).parent / f"grimmered-{name}.json").read_text(encoding="utf-8")) for name in ("north-west", "works", "south-works")]
@@ -263,7 +273,7 @@ def main(data):
     new += rows(0, shapely.set_precision(without_strips(asphalt.difference(laid | streets.buffer(-0.5)), THIN), 0.1))  # valid in decimetres as well
     # What the program saw in the playground is its sand; there, here and under the asphalt of asphalt_yards.py what it saw gives way, and so does paving from before the houses there were added.
     parks = [shape(a) for a in read("car-parks")["areas"]]
-    clear = shapely.union_all([ours, *grounds, *homes, *map(north, ROCK), *(a for a in parks if a.intersects(HERE))])
+    clear = shapely.union_all([ours, beyond.buffer(0.1), *grounds, *homes, *map(north, ROCK), *(a for a in parks if a.intersects(HERE))])
     inner = clear.buffer(-0.15)  # what was cut along it before, to the decimetre, stays as it is
     kept = []
     for a in paving["paved"]:
@@ -275,7 +285,16 @@ def main(data):
             kept += rows(a[0], without_strips(left, EDGE if old.intersects(asphalt) else THIN) & left)  # a sharp corner would grow past its point
     paving["paved"] = kept + [a for a in new if a not in kept]
     (data / "garden-paving.json").write_text(in_lines(paving))
+    write_beyond(shapely.set_precision(beyond, 0.1))
     print(f"{len(new)} places paved")
+
+
+def write_beyond(asphalt):
+    """The asphalt where the height grid has ended, as far-yards.js wants it: outlines in metres, x east and z south, with their holes."""
+    rows = [[[[round(x, 1), round(-z, 1)] for x, z in r.coords[:-1]] for r in (p.exterior, *p.interiors)] for p in polygons(asphalt) if p.area >= LEAST]
+    file = pathlib.Path(__file__).parent.parent / "src/yards/far-yards-grimmered.js"
+    file.write_text("// Asphalt by the works south-west of Grimmered, beyond the height grid of the city. Written by pipeline/grimmered_grounds.py: change it there.\nexport const WORKS_YARDS = [\n"
+                    + "".join(f"  {json.dumps(r)},\n" for r in rows) + "];\n", encoding="utf-8")
 
 
 main(pathlib.Path(sys.argv[1] if sys.argv[1:] else "public/data"))
