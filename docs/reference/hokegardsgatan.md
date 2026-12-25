@@ -49,3 +49,6 @@ Sources: street photos of September 2024 and April 2025 along both streets on Ka
 - The dark red foot of 1331 and the shop fronts' red-brown ones are not there; every slab stands on the game's grey plinth.
 - No shops: at the north ends of 1331, 1416, 1471, 1497 and 1531, the last in a low building in front of the gable, and where the white boards of 1560 begin.
 - The ground between the slabs is partly car parks of asphalt; the game has lawn.
+
+## Chimneys
+Where the chimneys and vents stand on each of the 50 houses is read by eye off the city's aerial photo of 2021 (CC0), roof by roof, to about half a metre (`src/buildings/districts/hokegardsgatan-stacks.js`). Pale plaster or sheet on most of them, red brick on the others. Their height (0.9 to 1 m) and exact size are guesses.

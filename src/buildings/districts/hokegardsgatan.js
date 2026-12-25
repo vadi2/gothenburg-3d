@@ -2,6 +2,7 @@
 // and the city's aerial photos. Cut into their houses by pipeline/blocks/hokegardsgatan.py; what is seen and what is a guess: docs/reference/hokegardsgatan.md.
 import { LAMELLA, WOOD } from '../styles.js';
 import { nameLooks, settleHouses } from './settle.js';
+import { stacksAt } from './hokegardsgatan-stacks.js';
 
 const EAST = [0.92, -0.39], WEST = [-0.92, 0.39], SOUTH = [-0.34, -0.94]; // the way balconies and dormers face
 const RED = '#8f4538', BROWN = '#5d3f33', CLAY = '#a08370', NEW = '#d8ac8f';
@@ -58,7 +59,7 @@ const { LOOKS, named } = nameLooks('hokegardsgatan', [
   [1562, 3607, south('#a8322b'), CLAY],
   [1628, 3584, downhill(south('#b5705f', [0, -1])), '#b08c79', 113, 4], [1653, 3582, downhill(middle(south('#b5705f', [0, -1]))), '#b08c79', 112, 4], [1677, 3598, downhill(brick('#b99c62', plain)), '#b08c79', 113, 4],
   [1625, 3625, south('#5f8a55', [-0.18, -0.98]), NEW], [1663, 3635, south('#5f8a55', [-0.18, -0.98]), NEW],
-].map(([x, z, look, roof, h = 0, floors]) => [x, z, look, h, 1, roof, floors]));
+].map(([x, z, look, roof, h = 0, floors]) => [x, z, { ...look, ...stacksAt(x, z) }, h, 1, roof, floors]));
 
 export { LOOKS };
 export function settle(buildings) {
