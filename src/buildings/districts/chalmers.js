@@ -25,15 +25,13 @@ export const LOOKS = {
   tankOffice: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'hipped', sheet: '#7c9c8d' },
   tankBrown: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'hipped', pitch: 0.3, sheet: '#7d7464' },
   tankVaults: { style: INDUSTRY, walls: ['#a9a69e'], roof: 'flat', cap: '#a9a69e', deck: ['#a3a099'] },
-  workSlab: { style: MODERN, walls: ['#80564a'], brick: 1, seed: 140, roof: 'flat', cap: '#d3d1ca', board: 0.5, deck: ['#4a4e53'] },
+  workSlab: { style: MODERN, walls: ['#80564a'], brick: 1, seed: 140, roof: 'flat', cap: '#d3d1ca', board: 0.5, deck: ['#4a4e53'], gable: '#80564a', ends: 0.4, strip: { from: 0.12, to: 0.26, col: '#80564a' } },
   workWing: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'gabled', pitch: 0.35, sheet: '#50525a' },
   workWingCorner: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'gabled', bend: 1, pitch: 0.35, sheet: '#50525a' },
   workRed: { style: INDUSTRY, walls: ['#7b5243'], brick: 1, roof: 'flat', cap: '#664842', deck: ['#664842'] },
   workCopper: { style: INDUSTRY, walls: ['#7b5243'], brick: 1, roof: 'gabled', pitch: 0.55, sheet: '#7c9c8d' },
   courtSquare: { style: MODERN, walls: ['#8a6253'], brick: 1, seed: 140, roof: 'flat', cap: '#6c7274', board: 0.6, deck: ['#54595d'] },
   courtShip: { style: MODERN, walls: ['#7f8a8c'], seed: 80, roof: 'flat', cap: '#5a6468', board: 0.5, deck: ['#5a6468'], bands: { col: '#6c777a', from: 0, to: 0.25 } },
-  // The lecture halls by Hörsalsvägen: yellow brick under a broad pale edge, dark felt.
-  halls: { style: MODERN, walls: ['#b39a68'], brick: 1, seed: 60, roof: 'flat', cap: '#d3d4cf', board: 0.6, deck: ['#4c5154'] },
   // Long and low beside Rännvägen: dark roofs with a pale edge. The walls are a guess.
   channelRow: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: '#c4c8c6', board: 0.4, deck: ['#565d61'] },
   // The front of chemistry towards the park: white sheet and glass, seen from above only. The walls are a guess.
@@ -72,7 +70,6 @@ const PARTS = [
   [636, 2340, 'schoolTower'], [624, 2299, 'schoolTower'], [646, 2358, 'schoolTower'], [613, 2281, 'schoolTower'], [629, 2320, 'schoolTower'], [662, 2274, 'schoolLow'], [642, 2314, 'schoolLow'], [600, 2275, 'schoolLow'], [606, 2221, 'schoolRow'], [646, 2281, 'schoolNorth'], [671, 2327, 'schoolSouth'], [596, 2198, 'schoolCopper'], [578, 2155, 'schoolGlass'],
   [556, 2080, 'tankHall'], [537, 2030, 'tankOffice'], [549, 2003, 'tankOffice'], [582, 2027, 'tankBrown'], [601, 2038, 'schoolCopper'], [598, 2088, 'tankVaults'], [645, 2169, 'tank'],
   [709, 2038, 'workSlab'], [678, 1978, 'workWing'], [696, 2037, 'schoolCopper'], [624, 1999, 'steamPlant', 150, 1, '#50565a'], [606.5, 1980.5, 'steamPlantWing', 0, 0, '#50565a'], [630, 2052, 'workWing'], [656, 2033, 'workRed'], [660, 2106, 'schoolLow'], [664, 2090, 'workCopper'], [674, 2084, 'workCopper'], [682, 2080, 'workCopper'], [691, 2076, 'workCopper'], [690, 2047, 'workRed'],
-  [710, 1973, 'halls'], [743, 2051, 'halls'], [778, 2127, 'halls'],
   [624, 2091, 'channelRow'], [637, 2121, 'channelRow'], [658, 2168, 'channelRow'], [678, 2217, 'channelRow'], [691, 2248, 'channelRow'],
   [469, 1858, 'workWingCorner'], [713, 2149, 'lens'],
   // Chemistry and mathematics, cut by pipeline/blocks/johanneberg.py, then physics and its neighbours: roofs as in the photo.
