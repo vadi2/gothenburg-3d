@@ -6,7 +6,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... krokslatt-north-canopies.json   (open roofs on posts there, same page)
        python3 -I pipeline/krokslatt_sheds.py public/data south-edge.json   (beyond the map's edge in Mölndal, docs/reference/south-edge.md)
        ... grimmered-west-sheds.json   (Grimmered south of z 3650 and west of it, docs/reference/grimmered.md)
-       ... grimmered-estates.json, grimmered-north-west.json, grimmered-works.json   (west and south of that, same page)
+       ... grimmered-estates.json, grimmered-north-west.json, grimmered-works.json, grimmered-villas.json   (west and south of that, same page)
        ... kalltorp-sheds.json, kalltorp-canopies.json   (docs/reference/kalltorp.md)
        ... toltorp-west.json, toltorp-east.json   (the halves of Toltorp, docs/reference/toltorp.md)
         ... toltorp-edge.json   (Toltorp beyond the southern edge, the same document)
