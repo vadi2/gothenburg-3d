@@ -81,7 +81,7 @@ async function build(ctx, { add, pause: rest }) {
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   await ctx.farHouses?.catch(() => {}); // without them their boxes stay
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
-  ctx.farLineAt = farLines(data, out);
+  ctx.farLineAt = await farLines(data, out, pause);
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
   const streets = await streetGeometries(ctx, data, cityEnds(segments, out), (x, z) => (inGrid(x, z) ? inner : ring), out, pause);
@@ -241,13 +241,14 @@ function* mappedLines({ way, streets, unit, x0, z0 }) {
 
 const ROUND = 160; // m beyond the map: as far as the allotments of the city reach
 /** Gives a function: does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them. */
-function farLines(data, out) {
+async function farLines(data, out, pause) {
   const spots = new Grid(8), near = ([x, z]) => { const d = out(x, z); return d > 0 && d < ROUND && !inReal(x, z); };
-  for (const [, kind, mapped] of mappedLines(data)) {
+  for (const [s, kind, mapped] of mappedLines(data)) {
+    if (s % 200 === 199) await pause();
     if (!mapped.some(([x, z]) => out(x, z) < 3 * ROUND)) continue; // points of a straight road can be far apart
     for (const p of dense(mapped, 1)) if (near(p)) spots.insert([...p, data.widths[kind] / 2 + 0.8], ...p, ...p);
   }
-  return (x, z) => near([x, z]) && spots.near(x, z, 12).some(([a, b, r]) => Math.hypot(a - x, b - z) < r);
+  return (x, z) => near([x, z]) && spots.near(x, z, 7).some(([a, b, r]) => Math.hypot(a - x, b - z) < r);
 }
 
 /** Is there one of the real streets of REAL here, its pavement included, or a path? */

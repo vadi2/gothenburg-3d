@@ -23,8 +23,8 @@ const FERN_STEP = 1.25; // m between places for a fern
 const STEP = 5;       // m the camera may move before the nearest are chosen again
 const MAX_ABOVE = 45; // m above the ground at which they are too small to matter
 const CLEAR = 2.6;    // m from the middle of a path or street that stays free
-const WIDE = [4, 6, 8, 10, 12, 14]; // m, widths of streets: from the edge of each about a metre stays free as well
-const PATIENCE = 900; // frames to wait for parked cars, which ?only=... may leave out
+const WIDE = [3, 5, 7, 9, 11, 13]; // m, widths of streets: from the edge of each at least a metre stays free as well
+const PATIENCE = 900; // frames to wait for the parked cars: with ?only=... they may never come
 // share: of all squares; size: smallest and largest; parts: footprint for the bike, for size 1
 const KINDS = {
   boulder: { share: 0.1, size: [0.35, 1.25], parts: ({ s }) => [[-0.25 * s, 0, 0.25 * s, 0, 0.62 * s]] },
@@ -58,7 +58,7 @@ export default {
     const ferns = make('fern', fern(THREE, level), leafy, level.ferns, false);
     ctx.sky?.onChange?.((sky) => wet.forEach((m) => m.color.setScalar(sky.rain ? 0.72 : 1)));
 
-    const inStreet = (x, z, gap) => WIDE.some((w) => ctx.nearestRoad(x, z, w / 2 + 1.5 + gap, (s) => s.width >= w));
+    const inStreet = (x, z, gap) => WIDE.some((w) => ctx.nearestRoad(x, z, w / 2 + 2 + gap, (s) => s.width >= w));
     const free = (x, z, gap) => terrain.woodAt(x, z) > 0.9 && !terrain.rockAt(x, z) && !ctx.nearestRoad(x, z, CLEAR + gap) && !inStreet(x, z, gap) && !ctx.blockedAt(x, z);
     const post = (x, z) => ctx.postAt?.(x, z, 0.5); // lamps, benches, the trees beside the wood
     const garden = (x, z) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => ctx.blockedAt(x + 9 * Math.cos(k * 0.785), z + 9 * Math.sin(k * 0.785)));
