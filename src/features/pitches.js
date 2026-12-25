@@ -12,6 +12,7 @@ import { COURT_GROUND } from '../yards/kalleback-court.js';
 import { RING_GROUND } from '../yards/kalleback-ring.js';
 import { STEP_GROUND } from '../yards/kalleback-steps.js';
 import { SITE, SITE_GROUND } from '../yards/kalleback-site.js';
+import { HOGSBO_GROUND, HOGSBO_YARD } from '../yards/hogsbo-play.js';
 import { SKAR_GROUND } from '../yards/skar-play.js';
 import { PRISON_GROUND } from '../yards/harlanda-prison-yard.js';
 import { HEDEN_GROUND } from '../yards/heden-play.js';
@@ -29,13 +30,13 @@ const NONE = 0, FOOTBALL = 1, SMALL_FOOTBALL = 2, BASKETBALL = 3, TENNIS = 4, BE
 const SURFACES = {
   turf: ['#5c7040', LAWN, '#e4e6de', 0.9], grass: ['#667a3c', LAWN, '#dfe2d8', 0.75], asphalt: ['#6a6a68', ASPHALT, '#d6d5cd', 0.75], concrete: ['#8f8d86', ASPHALT, '#e0dfd8', 0.7],
   tartan: ['#8a4a3b', ASPHALT, '#e6e2da', 0.9], clay: ['#94674f', SOIL, '#ece6dc', 0.9], sand: ['#c0aa82', SOIL, '#3f62a0', 0.95], gravel: ['#a8998d', GRAVEL, '#d6d2c8', 0.35], redgravel: ['#958177', GRAVEL, '#ffffff', 0],
-  ballcourt: ['#5088a6', ASPHALT, '#ffffff', 0], pink: ['#ae7b71', ASPHALT, '#ffffff', 0], teal: ['#3f9a82', ASPHALT, '#ffffff', 0], blue: ['#2b78ab', ASPHALT, '#ffffff', 0], lime: ['#95ad4d', ASPHALT, '#ffffff', 0], orange: ['#c98b50', ASPHALT, '#ffffff', 0], rubber: ['#50664f', ASPHALT, '#ffffff', 0], court: ['#968a79', ASPHALT, '#ffffff', 0], slab: ['#77766f', ASPHALT, '#ffffff', 0], rubble: ['#6e6b62', GRAVEL, '#ffffff', 0], mud: ['#6b6153', GRAVEL, '#ffffff', 0], grit: ['#5f6061', GRAVEL, '#ffffff', 0], straw: ['#85754c', LAWN, '#ffffff', 0],
+  ballcourt: ['#5088a6', ASPHALT, '#ffffff', 0], pink: ['#ae7b71', ASPHALT, '#ffffff', 0], teal: ['#3f9a82', ASPHALT, '#ffffff', 0], blue: ['#2b78ab', ASPHALT, '#ffffff', 0], sea: ['#4f8a80', ASPHALT, '#ffffff', 0], sky: ['#86a9b5', ASPHALT, '#ffffff', 0], lime: ['#95ad4d', ASPHALT, '#ffffff', 0], orange: ['#c98b50', ASPHALT, '#ffffff', 0], rubber: ['#50664f', ASPHALT, '#ffffff', 0], court: ['#968a79', ASPHALT, '#ffffff', 0], slab: ['#77766f', ASPHALT, '#ffffff', 0], rubble: ['#6e6b62', GRAVEL, '#ffffff', 0], mud: ['#6b6153', GRAVEL, '#ffffff', 0], grit: ['#5f6061', GRAVEL, '#ffffff', 0], straw: ['#85754c', LAWN, '#ffffff', 0],
   red: ['#8e4735', ASPHALT, '#ecdfd4', 0.8], faded: ['#785652', ASPHALT, '#d9cfca', 0.6],
 };
 // What the map does not say.
 const USUAL = { football: 'grass', basketball: 'asphalt', tennis: 'clay', beach: 'sand', hockey: 'turf', multi: 'asphalt', boules: 'gravel', skate: 'concrete', athletics: 'gravel', padel: 'turf' };
 // Ground that the map does not have as what it is, seen on photos. World metres. First the gravel between Valhalla IP and Ullevi (docs/reference/valhalla.md).
-const BESIDE = [['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], [1360, 583], [1352, 540]]],
+const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], [1360, 583], [1352, 540]]],
   // The painted ball court south of Björkekärr's slabs, after the aerial photo of 2025 (pipeline/painted_court.py), without its butterflies.
   ['teal', [[2636.9, 2545.3], [2638.2, 2544.9], [2636.6, 2554.7], [2634.3, 2554.8]]],
   ['lime', [[2634.3, 2554.8], [2636.6, 2554.7], [2635.9, 2559.1], [2633.7, 2559.1]]],
@@ -99,8 +100,8 @@ export default {
   },
 };
 
-const KEPT = [SITE, ...GARDEN_GROUND.map(([, ring]) => ring)].map((ring) => ring.flat());
-/** (x, z) => whether that is on a pitch, on Kallebäck's building site or in a bed or on the paving of Kärralund's new gardens: for what is planted or set out by chance. */
+const KEPT = [SITE, HOGSBO_YARD, ...GARDEN_GROUND.map(([, ring]) => ring)].map((ring) => ring.flat());
+/** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard or in a bed or on the paving of Kärralund's new gardens: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);
   for (const [x10, y10, hl10, hw10, deg, , , outline] of pitches) {

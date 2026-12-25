@@ -5,7 +5,8 @@
 //  2. Tiles that are lost in the fog, or whose instances would only be a few pixels big, are skipped.
 //  3. Sun shadows are drawn in two cascades that move in whole texels (sun-shadow.js).
 //  4. Moving InstancedMeshes are drawn through copies that hold only the visible instances (perf-instances.js).
-//  5. three.js does not even look at what is hidden by 2 (skip-hidden.js).
+//  5. In large groups three.js does not even look at meshes that are hidden, by 2 or by a feature, and a group that has not moved does
+//     not make its children work out their matrices again (skip-hidden.js).
 //  6. Large and high-DPI screens get fewer pixels while the frame rate is poor (sharpness.js).
 //  7. Walls close by are drawn as bare depth first, so that no colour is worked out for what they hide (depth-first.js).
 //  8. Finely modelled houses far away are drawn in a coarse version (far-models.js).
@@ -30,6 +31,7 @@ const TILE = 250;            // m, instances (merged geometry: tile-split.js)
 const MIN_VERTS = 15000, MIN_INSTANCES = 400;
 const MIN_TRIS = 10000;      // fewer instances are worth tiling too when they add up to this many triangles
 const MIN_SPREAD = 400;      // m; smaller meshes are culled well enough as a whole
+const MANY = 16;             // children that make a group worth watching, also if none of them is ever culled here
 const MIN_PIXELS = { standard: 3, cinematic: 1 };        // skip instances smaller than this (measured at 720 px height, 60° fov)
 const PX = 720 / (2 * Math.tan(Math.PI / 6));
 
@@ -57,7 +59,13 @@ export function optimiseScene(ctx, warm) {
   const hidden = skipHidden(scene);
   const walls = depthFirst();
   const seen = new WeakSet();
-  if (shadow) shadow.onCascade = (i, frustum) => { for (const c of compacted) c.cascade(i, frustum); };
+  if (shadow) shadow.onCascade = (i, frustum) => {
+    if (!i) hidden.shadows();
+    for (const c of compacted) c.cascade(i, frustum);
+  };
+  const { shadowMap } = renderer, cast = shadowMap.render;
+  shadowMap.render = (...args) => { cast.apply(shadowMap, args); hidden.picture(); };
+  ctx._drawn = () => hidden.end();
 
   function adopt(mesh) {
     if (mesh.userData.farVersion) fine.push(mesh);
@@ -161,6 +169,7 @@ export function optimiseScene(ctx, warm) {
     for (const o of found) { o.updateWorldMatrix(true, false); adopt(o); }
     if (!found.length) return false;
     for (const c of culled) hidden.watch(c.object.parent);
+    for (const root of [scene, ...roots]) if (root.children.length >= MANY) hidden.watch(root);
     hidden.refresh();
     return true;
   }
@@ -172,10 +181,10 @@ export function optimiseScene(ctx, warm) {
   let lastFog = -1;
   const cull = () => {
     const fog = fogLimit(scene.fog);
-    if (fog === lastFog && camera.position.distanceToSquared(last) < 25) return;
+    let changed = camera.position.distanceToSquared(last) >= 25; // features hide and show by distance as well
+    if (fog === lastFog && !changed) return;
     last.copy(camera.position); lastFog = fog;
     const soon = fog * HANDOVER;
-    let changed = false;
     for (let i = culled.length; i-- > 0;) {
       const { object, sphere: { center, radius }, maxDist, mask, minDist = -Infinity, tall, early } = culled[i];
       if (!isIn(scene, object)) { // let go of it, or the memory fills up as one rides. As it was, in case it comes back
@@ -205,12 +214,12 @@ export function optimiseScene(ctx, warm) {
     for (let k = culled.length - 1; k >= 0; k--) if (own.has(culled[k].object)) culled.splice(k, 1);
     tiled.splice(i, 1);
     stats.untiled++;
+    hidden.refresh(); // its group may have left it out, with all of its tiles hidden
   };
 
   const adapt = ctx.quality === 'cinematic' ? null : adaptivePixelRatio(ctx); // Cinematic asks the player instead: quality-control.js
   let turn = 0; // the scene is looked through a little per frame, all of it about once a second
   ctx.onUpdate(() => {
-    hidden.end(); // only if drawing the last frame failed
     for (let i = tiled.length - 1; i >= 0; i--) {
       const { mesh, tiles, same } = tiled[i], gone = !isIn(scene, mesh);
       if (same() && !gone) continue;

@@ -26,4 +26,7 @@ Sources, for reference only, none of the pictures is in the repository:
 `src/bridges/moat.js`: the slope, the grass above it, the wall and the slabs; the photo `rubble` (Poly Haven, CC0). A shore that borders a park and has no street beside it is a
 slope, which gives about 1,180 m; by the bridges and towards the town it is the wall. The quays are paved (`STONE` in `src/core/terrain-mesh.js`).
 West of the bridge at Vasagatan the canal keeps its granite blocks ([Rosenlund](rosenlund-canal.md)), and so does Stora Hamnkanalen.
-**Still open:** the steps at the points of the star, setts and parked cars at Kungstorget, the path by the water in Trädgårdsföreningen, willows.
+**Kungstorget's sunk corner** (`src/bridges/moat-steps.js`): the triangle of setts, one high step below the square, slabs round it, and a recess by its eastern side
+with a landing at the water. Its three corners are read off the aerial photo of 2025 (Göteborgs Stad, CC0), its form off the photo above; the height of the step and the size
+of the recess are guesses. The bike stays above, on the square.
+**Still open:** the steps at the other two points of the star (Stora Nygatan: a flight in the wall beside the corner; the third was not found), setts and parked cars at Kungstorget, the path by the water in Trädgårdsföreningen, willows.
