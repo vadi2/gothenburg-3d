@@ -31,7 +31,7 @@ export const LOOKS = {
   workRed: { style: INDUSTRY, walls: ['#7b5243'], brick: 1, roof: 'flat', cap: '#664842', deck: ['#664842'] },
   workCopper: { style: INDUSTRY, walls: ['#7b5243'], brick: 1, roof: 'gabled', pitch: 0.55, sheet: '#7c9c8d' },
   courtSquare: { style: MODERN, walls: ['#8a6253'], brick: 1, seed: 140, roof: 'flat', cap: '#6c7274', board: 0.6, deck: ['#54595d'],
-    works: [{ at: [762.2, 2141.9, 767.4, 2139.6, 772, 2149.4, 767, 2150.8], skin: 'copper', walls: 0.3 }, { at: [752.1, 2152.5, 761.5, 2147.1, 764.2, 2152.7, 754.8, 2157.7], skin: 'copper', walls: 0.3 }] },
+    works: [{ at: [763.4, 2142.9, 767, 2141.3, 771.5, 2150.6, 767.2, 2152.8], skin: 'copper', walls: 0.3 }, { at: [754.2, 2154.3, 762.6, 2150.2, 765.2, 2154.6, 756.2, 2159.1], skin: 'copper', walls: 0.3 }] },
   // Long and low beside Rännvägen: dark roofs with a pale edge. The walls are a guess.
   channelRow: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: '#c4c8c6', board: 0.4, deck: ['#565d61'] },
   // The oldest part in the north: pale yellow render under hipped copper roofs.

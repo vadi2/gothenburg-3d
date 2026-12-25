@@ -32,7 +32,7 @@ export const LOOKS = {
   volratSlab: { style: LAMELLA, walls: ['#303437'], tight: 1, plain: 1, roof: 'gabled', pitch: 0.12, sheet: '#7fa396', trim: 1, gable: '#b8b2a7' },
   volratSlabGrey: { style: LAMELLA, walls: ['#303437'], tight: 1, plain: 1, roof: 'gabled', pitch: 0.12, sheet: '#8f919a', trim: 1, gable: '#b8b2a7' },
   // The tower, a hotel now: white rows of windows between dark bands, white ends with a column of green panels.
-  volratTower: { style: LAMELLA, walls: ['#dcdcd5'], tight: 1, plain: 1, roof: 'flat', cap: '#4f463f', board: 0.9, bands: { col: '#373f48', from: 0, to: 0.36, fronts: 1 }, gable: '#ecece6', ends: 0.4, strip: { from: 0.4, to: 0.6, col: '#5d8a72' } },
+  volratTower: { style: LAMELLA, walls: ['#dcdcd5'], tight: 1, plain: 1, roof: 'flat', cap: '#4f463f', board: 0.9, bands: { col: '#373f48', from: 0, to: 0.36, fronts: 1 }, gable: '#ecece6', ends: 0.4, strip: { from: 0.4, to: 0.6, col: '#5d8a72' }, stairs: { from: 0, to: 0.02, under: 7, col: '#ecece6' } },
   volratLow: { style: MODERN, walls: ['#c9cbc6'], seed: 60, roof: 'flat', cap: '#d3d5d0', board: 0.4 }, // the low parts at its foot: a guess
   // Olof Rudbecksgatan, 1942 to 1944: pale render under saddle roofs.
   rudbeck: { style: LAMELLA, felt: RED, walls: ['#d9d0b8'], roof: 'gabled', balcony: { cols: ['#d8d1be'], every: 3, min: 9 } },

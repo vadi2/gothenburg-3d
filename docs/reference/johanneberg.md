@@ -61,6 +61,7 @@ doors in the third and the last one, a grey eave, six wedge-shaped lanterns of g
 
 Behind Kårhuset the map has a house at 476,1998. It is an open white frame, 25 m by 7 m in five bays. **Read off its shadow:** 6 m high. **Assumed:** where its posts stand.
 What looks like more of the frame to the north of it in the aerial photo is its shadow on the paving: dark lines there, white ones on the frame.
+The dark field in the copper roof of the link beside it (425,1990) is no open pit either: it is the shadow of the raised part of that roof, 5 m due north, as the 11.5 m hall beside it throws one of 19 m.
 Fribergsgatan's middle house (1164,1964) has two broad dormers under pale sheet towards the west; the corner of the EDIT block (764,2148) two fields of pale green copper. **Seen** in the aerial photo of 2025, with the lean of each roof taken out.
 The tall houses at 730,2740 have rows of solar panels, the two northern wings plants.
 
@@ -172,7 +173,7 @@ Soliden beside it: brown brick, two rows of large square panes, a band of concre
 stand, Soliden's shallow roof. **Guessed:** the walls away from the court, the ridge (4.7 m above the eaves, by the photograph's perspective), the door over the steps in the southern wing. The map's low roof at 495,1868 is the canopy.
 
 **The power plant** (624,2000; `src/features/landmarks/campus-power-plant.js`). **Read off two photographs of the owners:** a tower of red brick between columns and beams of grey concrete, a band of panes in every storey, the northern end bare with a red box for a hoist
-at its top; a part in plates of silver-grey sheet, a stair behind glass between them; rails and chimneys on the roof; a steel silo on legs. **Measured:** the outline, the tower's eaves 82.1 m above the sea (25 m over the ground; the game had 15 m), the plated part 78.3 m.
+at its top; a part in plates of silver-grey sheet, a stair behind glass between them; rails and chimneys on the roof; a steel silo on legs. **Measured:** the outline, the tower's eaves 82.1 m above the sea (25 m over the ground; the game had 15 m), the plated part 78.3 m. The roof of the part in plates is pale sand, not dark felt (aerial photo of 2025); that part is 21.3 m high in the survey, lower only than the tower.
 **Seen from above:** what stands on the roofs; the height of the north-eastern part by how far its walls lean. **Guessed:** the walls in the east and south, the silo's height. The map's outline lay up to 4 m too far west. The wing the map has at 606,1980 measures under 2 m: gone.
 
 **Linsen** (718,2143; `src/features/landmarks/linsen.js`), 1998 to 2001. **Written** by the block's owner: a house made entirely of glass, set across the court of the EDIT block, on purpose unlike the brick round it. **Seen** in the other owner's photograph:
