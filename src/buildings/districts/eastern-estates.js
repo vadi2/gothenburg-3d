@@ -1,5 +1,7 @@
 // Stabbegatan, the estate south of it, Robertshöjd, Spåntorget and the hospital, x 4640 to 5560, and Björkekärr's northern end, z -1900 to -2120, beyond the edge of the map: the houses of public/data/far-houses.json that have a look of their own (T56). src/features/eastern-estates.js builds them.
 // Shapes, roofs and their colours, balconies and the sides they are on are read off the city's aerial photo of 2025 (CC0); brick and render where a wall shows in it, else a guess. docs/reference/kalltorp.md, "Stabbegatan, Robertshöjd".
+import { signedArea } from '../shapes.js';
+import { PALETTE } from '../colours.js';
 import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
 import { nameLooks, settleHouses } from './settle.js';
 import { DECK } from '../../yards/far-yards-plan.js';
@@ -7,7 +9,7 @@ import { box, LOOKS as ROSENDAL } from './rosendal.js';
 
 const YELLOW = ['#d9c58e', '#d6c087'], RED = ['#9c5a44'];
 /** A long house under tiles, straight or bent. `to`: [east, north], the way its balconies face. */
-const tiled = (walls, felt, rail, to, more) => ({ style: LAMELLA, walls, brick: 1, roof: 'hipped', tiles: 1, pitch: 0.42, felt, balcony: { cols: [rail], every: 4, from: 1, min: 12, to }, ...more });
+const tiled = (walls, felt, rail, to, more) => ({ style: LAMELLA, walls, brick: 1, roof: 'hipped', tiles: 1, pitch: 0.42, felt, clay: [0.92, 1], balcony: { cols: [rail], every: 4, from: 1, min: 12, to }, ...more });
 const flat = (walls, felt, more) => ({ style: LAMELLA, walls, roof: 'flat', felt, plain: 1, ...more });
 /** The new houses at the top of Stabbegatan: white roofs with a box on them, then the dark ones across the street. */
 const white = (x, z) => flat(['#7b5a4b', '#84604f'], '#e6e9ea', { fresh: 1, noPlant: 1, works: [box(x, z, 4, 3, 1.4)], balcony: { cols: ['#d8dadb'], every: 3, from: 0, min: 12, to: [-0.4, -0.92] } });
@@ -76,6 +78,12 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [4656, -1242.7, { style: INDUSTRY, walls: ['#8d8c86'], roof: 'flat', felt: '#7d8268', noPlant: 1, blind: 1 }, 12, 1],
   [4645.9, -1259, dark()], [4645.3, -1186.5, dark()], [4671.6, -1157.7, flat(['#d9d6cc'], '#dfe3e4', { fresh: 1 })],
   [4671, -1247.6, dark({ solar: { at: [[4668.5, -1258.5, 4679.5, -1262.5, 9], [4662.5, -1239.5, 4671, -1242.5, 7]] } })],
+  // ... and the northern half of that quarter; the nursery across the main road, white felt under solar cells
+  ...[[4821.2, -1380.3], [4797, -1359.5], [4776.2, -1338.1], [4754, -1311.6]].map(([x, z]) => [x, z, white(x, z)]),
+  ...[[4770.8, -1419], [4788.9, -1404.6], [4739.3, -1393.3], [4712.9, -1360.4], [4686.4, -1329.6]].map(([x, z]) => [x, z, dark()]),
+  [4758.2, -1375, dark({ solar: { at: [[4745, -1364.5, 4755, -1374.5, 8], [4759.5, -1379.5, 4768.5, -1389.5, 8]] } })],
+  [4713.3, -1321.2, dark({ solar: { at: [[4701, -1309, 4709, -1319.5, 8], [4714, -1326.5, 4721.5, -1336.5, 8]] } })],
+  [4690.9, -1461, flat(['#d9d6cc'], '#dfe3e4', { style: MODERN, fresh: 1, solar: { at: [[4681, -1472, 4691, -1465.5, 6], [4693.5, -1463, 4702, -1473.5, 7], [4684, -1454.5, 4689, -1461.5, 4]] } })],
   // The estate farther south, round Härlandavägen: all yellow brick, white balconies; brown tiles on some, orange ones that are new on the others
   [5114.6, -1087.5, estate(BROWN, [0.3, -0.95])], [5133, -1049, estate(ORANGE, [0, -1], { solar: { to: [0, -1] } })], [5067, -989, estate(ORANGE, [0.6, 0.8])], [5078, -1006, estate(ORANGE, [0.93, -0.36])],
   [5185, -993, estate('#c98a62', [-1, 0])], [5198, -993, estate(BROWN, [0, -1])], [5048, -856, estate(ORANGE, [0.7, -0.7])], [5057, -829, estate(ORANGE, [-1, 0])], [5100, -848, estate(ORANGE, [-1, 0])],
@@ -126,4 +134,17 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [5316.6, -960.3, { style: MODERN, walls: ['#9a4f3c'], brick: 1, roof: 'flat', felt: '#59656d' }],
 ]);
 
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+/** The cottages of the allotments beside the hospital that are smaller than 28 m2: without a look classify.js takes them for sheds without windows. */
+LOOKS.eastEstateCottage = { style: WOOD, walls: PALETTE[WOOD] };
+const COLONY = [4500, -1810, 4790, -1490], SMALL = [18, 28]; // x0, z0, x1, z1, m; m2
+
+export function settle(buildings) {
+  let n = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) {
+    const r = b.r[0], x = r[0] / 10, z = -r[1] / 10;
+    if (b.c !== 'allotment_house' || b.look || !b.e || x < COLONY[0] || x > COLONY[2] || z < COLONY[1] || z > COLONY[3]) continue;
+    const area = Math.abs(signedArea(r)) / 100;
+    if (area >= SMALL[0] && area < SMALL[1]) { b.look = 'eastEstateCottage'; n++; }
+  }
+  return n;
+}
