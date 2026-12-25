@@ -136,7 +136,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
 
 /** The cottages of the allotments beside the hospital that are smaller than 28 m2: without a look classify.js takes them for sheds without windows. */
 LOOKS.eastEstateCottage = { style: WOOD, walls: PALETTE[WOOD] };
-const COLONY = [4500, -1790, 4790, -1510], SMALL = [18, 28]; // x0, z0, x1, z1, m; m2
+const COLONY = [4500, -1810, 4790, -1490], SMALL = [18, 28]; // x0, z0, x1, z1, m; m2
 
 export function settle(buildings) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
