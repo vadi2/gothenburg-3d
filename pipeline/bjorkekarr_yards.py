@@ -31,6 +31,8 @@ PLACES = [
     # the hospital's old garden: plots and rows of beds in one piece round the glasshouses, reddish slabs between those (allotments.js leaves out what is under 300 m2)
     ("allotments", [(4043.7, -563.8), (4048.5, -557.5), (4059.8, -555.4), (4080.2, -540.5), (4076.3, -535.2), (4057, -550.2), (4053.8, -549.3), (4049, -555), (4050.5, -545.3), (4048.2, -539.7), (4057.8, -534.1), (4062.5, -536), (4073.8, -522), (4070.5, -517), (4067, -512.5), (4044.1, -530.9), (4032.9, -539)]),
     ("court", [(4049, -555), (4053.8, -549.3), (4057, -550.2), (4076.3, -535.2), (4077.8, -526.9), (4077, -518.9), (4073.8, -518.9), (4073.8, -522), (4062.5, -536), (4057.8, -534.1), (4048.2, -539.7), (4050.5, -545.3)]),
+    # sand in the court of the students' houses
+    ("playground", [(4209.2, -698.8), (4224.8, -700.4), (4225.1, -686.4), (4212.3, -685.8)]),
     # play yards of the two nurseries north of the main street
     ("playground", [(4061.8, -1240.6), (4069.4, -1240.6), (4069.4, -1227.7), (4061.8, -1227.7)]),
     # behind the nursery at 4188,-1271: paving beside its small house, and the sand
