@@ -59,14 +59,14 @@ export const LOOKS = {
   ltSwanTiled: swan('#7f7062', '#bd7a58'), // moss on the flat part
   ltHovdingPale: { ...hovding, walls: ['#cfcdc6'], seed: 219, roof: 'gabled', pitch: 0.9, sheet: '#45474b' }, // Kapellplatsen 1, of the 1880s
   // The great block at Kapellplatsen: steep tiles towards the streets, sheet in the middle.
-  ltYellow: toStreet({ ...town, walls: ['#a08d6b'], foot: [4, '#5b5d60', 0, 0, 1], skirt: [3.4, 3, '#a9b5ae', 1], dormers: 1 }), // Kapellplatsen 2, 1923
+  ltYellow: toStreet({ ...town, walls: ['#a08d6b'], foot: [4, '#5b5d60', 0, 0, 1], skirt: [3.4, 3, '#8e9a93', 1], dormers: 1 }), // Kapellplatsen 2, 1923
   ltYellowStrips: toStreet({ ...town, walls: ['#a08d6b'], foot: [4, '#c9c4b8', 0, 0, 1], skirt: [3.4, 3, '#6d6769', 1], felt: '#bd7a55', fields: { col: '#d6d1c4', at: [0.2, 0.4, 0.6, 0.8].map((s) => [s - 0.02, s + 0.02]) } }),
   // Aschebergsgatan, 1915 to 1925: dark tiles towards the street, and behind them sheet in another colour on each house.
-  ltStreetMauve: street('#71676c', '#5a4540'), ltStreetRed: street('#a65a54', '#4d3b36'), ltStreetOrange: street('#a9604a', '#664539'),
-  ltErikBlue: erik('#8f9aa0'), ltErikMauve: erik('#6c636a'), ltErikGrey: erik('#8a7e78'), ltErikPlum: erik('#79696c'),
+  ltStreetMauve: street('#71676c', '#5a4540'), ltStreetRed: street('#7a4d46', '#4d3b36'), ltStreetOrange: street('#874a38', '#664539'),
+  ltErikBlue: erik('#727c82'), ltErikMauve: erik('#6c636a'), ltErikGrey: erik('#6e645f'), ltErikPlum: erik('#79696c'),
   // The block north of it, Aschebergsgatan 23 to 31 and Erik Dahlbergsgatan 40 to 48: the sheet behind the tiles changes colour from house to house.
-  ltSheetRed: redBrick('#9c4440'), ltSheetPink: redBrick('#96595a'), ltSheetGrey: redBrick('#77827f'), ltSheetBrown: redBrick('#5f5155'),
-  ltErikRed: toStreet({ ...tiled, walls: ['#5f4335', '#5a3d31'], foot: [3.6, '#7a4d3e', 1], skirt: [4, 3.2, '#8f4340', 1], felt: '#b9693f' }),
+  ltSheetRed: redBrick('#70433c'), ltSheetPink: redBrick('#7a524d'), ltSheetGrey: redBrick('#77827f'), ltSheetBrown: redBrick('#5f5155'),
+  ltErikRed: toStreet({ ...tiled, walls: ['#5f4335', '#5a3d31'], foot: [3.6, '#7a4d3e', 1], skirt: [4, 3.2, '#6c3f39', 1], felt: '#b9693f' }),
   ltHospital: { style: STONE, walls: ['#d8bd7c'], seed: 40, roof: 'hipped', sheet: '#c9cdcb', pitch: 0.7 }, // Holtermanska sjukhuset, 1894: yellow render with red brick
   ltPassage: { style: LAMELLA, walls: ['#d8bd7c'], roof: 'gabled', sheet: '#b9bfc0', pitch: 0.35, plain: 1 },
   ltSchool: { style: STONE, walls: ['#84503f'], brick: 1, seed: 40, roof: 'hipped', sheet: '#a8563f', pitch: 0.5 }, // Landalaskolan

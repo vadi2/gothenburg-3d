@@ -46,7 +46,7 @@ export const LOOKS = {
   careOctagon: { style: LAMELLA, walls: ['#93705f'], roof: 'flat', cap: '#78858d', deck: ['#78858d'], plain: 1,
     tower: { ring: [566.2, -2518.3, 566.2, -2521.7, 568.6, -2524.1, 572, -2524.1, 574.4, -2521.7, 574.4, -2518.3, 572, -2515.9, 568.6, -2515.9], h: 9.6, wall: '#93705f', cap: '#8996a0', top: '#8996a0' } },
   careSheet: { style: LAMELLA, walls: ['#93705f'], roof: 'flat', cap: '#78858d', deck: ['#78858d'], plain: 1 },
-  wedge: { style: LAMELLA, walls: ['#969f9a'], roof: 'flat', cap: '#cfd1cd', board: 0.45, deck: ['#d6d7d3'], plain: 1,
+  wedge: { style: LAMELLA, walls: ['#969f9a'], roof: 'flat', cap: '#cfd1cd', board: 0.45, deck: ['#d6d7d3'], plain: 1, noPlant: 1,
     solar: { at: [[555, 2575.8, 551.2, 2581.2, 3], [558.7, 2577.9, 553.7, 2585.4, 3], [562, 2580.4, 556.2, 2588.3, 3], [565.4, 2582, 558.6, 2591.7, 3]] } },
   wedgeEnd: { style: LAMELLA, walls: ['#d9d8dc'], roof: 'flat', cap: '#cfd1cd', board: 0.45, deck: ['#d6d7d3'], plain: 1 },
   teknikpark: { style: MODERN, walls: ['#cdd1cb'], seed: 60, roof: 'flat', cap: '#87a094', board: 0.7, deck: ['#7f978b'] },

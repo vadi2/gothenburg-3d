@@ -14,7 +14,7 @@ export const LOOKS = {
   jrBridge: flat('#8f9a9e', '#a7afb4'),
   jrNursery: { style: LAMELLA, plain: 1, tiles: 1, walls: ['#c9b48a'], roof: 'gabled', pitch: 0.4, wings: 1 },
   // The day nursery on Landalabergen: three fields towards its yard, on both sides of the bend.
-  jrNurserySolar: { style: LAMELLA, plain: 1, tiles: 1, walls: ['#c9b48a'], roof: 'gabled', pitch: 0.4, cells: [
+  jrNurserySolar: { style: LAMELLA, stack: 0, plain: 1, tiles: 1, walls: ['#c9b48a'], roof: 'gabled', pitch: 0.4, cells: [
     [[37.2, 1600.5], [49.6, 1600.4], [49.5, 1596.2], [37.1, 1596.3], 12], [[51.6, 1601.1], [57.6, 1610.4], [61.2, 1608.1], [54.1, 1597], 12],
     [[58.2, 1611.3], [63.9, 1620.1], [67.5, 1617.7], [61.8, 1608.9], 10],
   ].map((at) => ({ at: at.slice(0, 4), rows: 4, cols: at[4], fill: [0.94, 0.95] })) },
