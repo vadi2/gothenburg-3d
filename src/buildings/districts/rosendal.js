@@ -24,7 +24,7 @@ export const LOOKS = {
   rosDark: { style: MODERN, walls: ['#8b8f90'], roof: 'flat', hall: 1 }, rosNursery: { style: LAMELLA, plain: 1, walls: ['#8f5a48'], brick: 1, roof: 'flat', cap: '#4d5458' },
   rosWestern: flats(['#c9ad74', '#c4a66b'], { brick: 1, balcony: { cols: ['#e2e1db'], every: 3, from: 1, min: 12, to: [0, -1] } }),
   rosRender: flats(['#e5dcc2', '#e3d8bd', '#e7e5dd', '#dccfae'], { balcony: { cols: ['#e2e1db'], every: 3, from: 1, min: 12, to: [0, -1] } }),
-  // The slope west of the students: what was built there from 2021 on has only been seen from the air
+  // The slope west of the students: two houses unfinished in the photo of 2025, and an older bent one. The rest is in eastern-edge.js
   rosUnfinished: { style: LAMELLA, walls: ['#cdc5b6'], brick: 1, roof: 'flat', balcony: { cols: ['#c9cdcf'], every: 3, from: 1, min: 14 } },
   rosBend: { style: LAMELLA, walls: ['#e4d3a3'], roof: 'gabled', tiles: 1, wings: 1, pitch: 0.3, felt: '#454d55', balcony: { cols: ['#d8d6cd'], every: 3, from: 1, min: 14, to: [1, -1] } },
   rosTerrace: flats(['#e6e3da', '#e2d9c2'], { plain: 1 }),
@@ -42,7 +42,7 @@ const HOUSES = [
   [4083, -1696, 'rosWestern'], [4116, -1667, 'rosWestern'],
   [4388, -1890, 'rosRender'], [4434, -1880, 'rosRender'], [4373, -1859, 'rosRender'], [4356, -1828, 'rosRender'], [4408, -1826, 'rosRender'], [4338, -1796, 'rosRender'], [4378, -1778, 'rosRender'], [4310, -1763, 'rosRender'],
   [4339, -1733, 'rosRender'], [4269, -1730, 'rosRender'], [4272, -1697, 'rosRender'], [4217, -1678, 'rosRender'], [4254, -1628, 'rosRender'],
-  // The students' houses, from the north: narrow and wide halves (pipeline/blocks/rosendal.py), and the single ones. Then the shops, the hall and the nursery beside them.
+  // The students' houses, from the north: narrow and wide halves (pipeline/blocks/rosendal.py), and the single ones. Then the shops and the nursery beside them; the two halls are in eastern-edge.js.
   [4220, -769, 'rosStreet1'], [4250, -774, 'rosPipes1'], [4236, -714, 'rosStreet2'], [4213, -713, 'rosPipes2'], [4191, -702, 'rosStudent'], [4248, -658, 'rosStreet3'], [4277, -663, 'rosPipes3'],
   [4197, -642, 'rosStudent'], [4265, -603, 'rosStreet4'], [4235, -598, 'rosStudent'], [4228, -543, 'rosStudent'], [4276, -547, 'rosStreet5'], [4302, -552, 'rosStudent'],
   [4246, -489, 'rosStudent'], [4292, -492, 'rosStreet6'], [4272, -487, 'rosStudent'],

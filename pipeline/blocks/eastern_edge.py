@@ -1,6 +1,6 @@
 # Houses at the eastern edge of the map and beyond it, x 3740 to 4670, that the map draws as one though they are many, or in the wrong place; docs/reference/kalltorp.md, "Farther east".
 # Outlines and eaves of the parts come from the roof outlines on the city's base map. Read off the photo of 2025: the seams of the works by the tram depot, of the
-# curved row and of the row with brick at its end, to about a metre. They come from beyond_edge.py.
+# curved row, of the row with brick at its end and of the fire station, to about a metre. All but the fire station come from beyond_edge.py.
 BLOCKS = [
     # The linked villas west of the middle street (T58: 56-11): gabled houses with low links and garages between them
     ((44755, 7100), 51, [
@@ -56,7 +56,7 @@ BLOCKS = [
     ((40545, 16220), 30, [
         (12.4, [40612,16242,40629,16184,40627,16183,40637,16148,40671,16159,40670,16162,40740,16183,40697,16325,40720,16332,40690,16431,40461,16361,40391,16592,40314,16569,40321,16546,40159,16497,40180,16428,40176,16427,40187,16393,40222,16403,40220,16407,40278,16424,40327,16263,40282,16074,40224,16088,40224,16090,40190,16098,40182,16065,40185,16064,40169,15994,40333,15955,40327,15931,40407,15912,40474,16200], {"e":1,"rs":"flat"}),  # 4045,-1625 1678 m2: the building
         (4.8, [40327,15931,40333,15955,40309,15961,40283,15843,40246,15801,40384,15670,40466,15756,40398,15819,40474,16142,40461,16145,40407,15912], {"e":1,"rs":"flat"}),  # 4036,-1591 344 m2: the southern end
-        (13.9, [40553,16197,40619,16217,40612,16242,40546,16222], {"e":1,"rs":"flat"}),  # 4058,-1622 18 m2: a low part in the corner
+        (13.9, [40553,16197,40619,16217,40612,16242,40546,16222], {"e":1,"rs":"flat"}),  # 4058,-1622 18 m2: a small part in the corner, a little higher
     ]),
     # The works beyond the tram depot (56-15): sheds of red sheet at several heights, the north-eastern half dark with plant on it
     ((38778, 16200), 12, [
@@ -65,7 +65,7 @@ BLOCKS = [
         (5.1, [39104,16204,39216,16107,39403,16317,39305,16406], {"e":1,"rs":"flat"}),  # 3925,-1626 397 m2: dark hall, higher
         (5.8, [39148,16168,39004,15995,39070,15937,39216,16107], {"e":1,"rs":"flat"}),  # 3911,-1605 201 m2: red hall, as high
         (7.8, [38880,16348,38887,16343,38773,16204,38795,16177,38723,16095,38898,15938,38971,16023,39004,15995,39148,16168,38907,16377], {"e":1,"rs":"flat"}),  # 3894,-1616 963 m2: red halls in the south
-        (8.2, [38795,16177,38779,16198,38707,16117,38723,16095], {"e":1,"rs":"flat"}),  # 3875,-1615 29 m2: low part at the corner
+        (8.2, [38795,16177,38779,16198,38707,16117,38723,16095], {"e":1,"rs":"flat"}),  # 3875,-1615 29 m2: small part at the corner
     ]),
     # The school (56-13): the western house under tiles, a red and a grey roof in the middle, a dark one in the east
     ((38653, 4270), 28, [

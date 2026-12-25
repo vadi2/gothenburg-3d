@@ -134,7 +134,7 @@ const HOUSES = [
   // An angle of flats in white render, four floors.
   [3761, -1484, 'kallFlats'], [3768, -1457, 'kallFlats'], [3780, -1476, 'kallFlats'],
   [3842, -1417, 'kallTorpaCream'], [3813, -1445, 'kallTorpaCream'],
-  // Two blocks under copper by the stream; four new houses and the long ones with flat roofs in the south.
+  // Two blocks under copper by the stream; four new houses in the south, and two wings of flats with a low part between them.
   [3843, -1536, 'kallCopper'], [3799, -1534, 'kallCopper'],
   [3818, -525, 'kallSheet'], [3793, -517, 'kallSheet'], [3833, -500, 'kallSheet'], [3808, -486, 'kallSheet'],
   [3772, -451, 'kallSheet'], [3784, -466, 'kallSheet'], [3763, -458, 'kallLong'],

@@ -35,8 +35,9 @@ const HOUSES = [
   [3229, -2336, 'torpaFarm'], [3208, -2349, 'torpaWing'], [3218, -2315, 'torpaWing'], [3444, -2421, 'torpaStore'],
   [2847, -2111, 'torpaWorks'], [2868, -2207, 'torpaHead'], [3173, -2163, 'torpaWhiteHall'], [3625, -2343, 'torpaEast'], [3779, -2393, 'torpaEdge'],
   [3522, -2061, 'torpaDepot'], [3088, -2005, 'torpaRoundhouse'], [2979, -2088, 'torpaCrescent'], [3270, -2292, 'torpaDark'], [3274, -2260, 'torpaTank'],
-  // The parts of pipeline/blocks/uneven_houses.py: offices and works at the main street, three houses with white roofs, the works by the railway.
+  // Two sheds under dark sheet
   [2549.6, -1942.8, 'torpaShed'], [2992.3, -2165.4, 'torpaLowShed'],
+  // The parts of pipeline/blocks/uneven_houses.py: offices and works at the main street, three houses with white roofs, the works by the railway.
   [2464, -2097, 'torpaRange'], [2474, -2020, 'torpaOffices'], [2527, -2123, 'torpaOffices'], [2508, -2100, 'torpaOffices'], [2532, -1998, 'torpaSouthHalls'], [2504, -2072, 'torpaHalls'],
   [2669, -2043, 'torpaTall'], [2685, -2045, 'torpaLowWing'], [2715, -2040, 'torpaWhiteStore'], [2616, -1962, 'torpaOffices'], [2662, -1948, 'torpaOffices'], [2655, -1976, 'torpaRailHalls'], [2697, -1960, 'torpaOffices'],
 ];

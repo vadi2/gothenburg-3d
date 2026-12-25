@@ -4,7 +4,7 @@ import { fillBays } from '../traffic/car-park.js';
 
 const FLOOR = -0.08; // m: the deck itself, not the asphalt that parked.js lays elsewhere
 // The middle of a row (x at z -1860 and how far it moves to the east for a metre south), which way one drives in, and the cars (z).
-const ROWS = [[4549.3, -0.08, -1, -1868.4, -1865.7, -1857, -1851.6, -1848.9], [4560.9, -0.08, 1, -1871.4, -1868.7, -1866, -1863.3, -1860.2, -1857.5]];
+const ROWS = [[4549.8, -0.08, -1, -1868.4, -1865.7, -1857, -1851.6, -1848.9], [4560.9, -0.08, 1, -1871.4, -1868.7, -1866, -1863.3, -1860.2, -1857.5]];
 
 export default {
   name: 'torpa-deck-cars',

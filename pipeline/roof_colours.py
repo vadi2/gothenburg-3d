@@ -172,10 +172,7 @@ def strips(buildings, photo):
     for s in np.unique(seam):
         here, use = seam == s, (seam == s) & (votes != 0)
         out[here] = off[here] >= np.interp(mid[here, 0], XS, seam_line(mid[use, 0], off[use], votes[use]))
-    for i, b in enumerate(buildings):
-        if middle_m(b) in OTHER_STRIP:
-            out[i] = 1 - out[i]
-    return out
+    return np.where([middle_m(b) in OTHER_STRIP for b in buildings], 1 - out, out)
 
 
 def main(raw, data):
