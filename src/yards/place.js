@@ -38,6 +38,7 @@ const SQUARES = [[235, 2550, 350, 2670], [355, 1925, 450, 2000], [-2822, 2378, -
 const FAR_STREETS = [[4614, -722, 4677, -763, 3.5], [4677, -763, 4711, -780, 3.5], [4711, -780, 4779, -807, 3.5]]; // along the home for the old, Björkekärr
 const FROM_WALL = 1;      // m from the wall to the middle of a row
 const DOOR = 2;           // m to each side of an entrance that stay free
+const FRONT = 3.2;       // m before a shop window that stay free
 const ROOM = 0.9;         // m from the middle of a row to a path, a lamp, a trunk
 const YARD = 38;          // m from a house: its yard
 const WALKS = new Set(['footway', 'path', 'cycleway', 'pedestrian']);
@@ -64,6 +65,15 @@ export function* placeRows(ctx) {
     doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR);
     if (i % 4000 === 0) yield;
   }
+  // Shops: nothing grows before the window, and hedges and walls stay open where one walks in.
+  const fronts = new Grid(8);
+  for (const s of ctx.shops ?? []) {
+    if (s.indoor) continue;
+    const r = s.w / 2 + FRONT;
+    fronts.insert(s, s.x - r, s.z - r, s.x + r, s.z + r);
+    for (const out of [0, 2.2]) { const x = s.x + s.nz * s.door + s.nx * out, z = s.z - s.nx * s.door + s.nz * out; doors.insert([x, z], x - DOOR, z - DOOR, x + DOOR, z + DOOR); }
+  }
+  const byShop = (x, z) => fronts.at(x, z).some((s) => { const dx = x - s.x, dz = z - s.z, out = dx * s.nx + dz * s.nz; return out > -0.5 && out < FRONT && Math.abs(dx * s.nz - dz * s.nx) < s.w / 2 + 0.3; });
   let n = 0;
   for (const t of ctx.trees.list) { trees.insert(t, t.x - ROOM, t.z - ROOM, t.x + ROOM, t.z + ROOM); if (!(++n % 1000)) yield; }
   for (const s of data.roads.segments) {
@@ -100,6 +110,7 @@ export function* placeRows(ctx) {
     if (ctx.farLineAt?.(x, z)) return false; // the streets, hedges and beds of outskirts.js, but for those in its strips with real houses
     if (ctx.baysAt?.(x, z)) return false; // parking bays, and the asphalt round them
     for (const d of doors.at(x, z)) if (Math.hypot(d[0] - x, d[1] - z) < DOOR) return false;
+    if (byShop(x, z)) return false;
     for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < ROOM) return false;
     for (const r of rails.at(x, z)) if (distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 16) return false;
     for (const [ax, az, bx, bz, half] of FAR_STREETS) if (distSqToSegment(x, z, ax, az, bx, bz) < (half + room) ** 2) return false;
@@ -136,7 +147,7 @@ export function* placeRows(ctx) {
   };
 
   const onTrack = (x, z) => rails.at(x, z).some((r) => distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 4);
-  const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { add, doors, post, onTrack });
+  const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { add, doors, post, onTrack, byShop });
   const occupy = (x, z) => taken.insert([x, z], x, z, x, z);
   const steps = yield* placeSteps(ctx, data['garden-steps'], { doors, onTrack, post, edges: rows, occupy });
   count.stairs = steps.count;
