@@ -1,7 +1,7 @@
 // Roofs over a T, an L or a cross: every wing has a ridge of its own, and the lower ones run in under the highest. For looks with `wings`, and for `b.gables` (gables.js).
 // Plain geometry, metres, x east and y north. Heights are above the eaves.
 import { inside, orientedBox } from './shapes.js';
-import { edgeCuts, roofAt, roofPlanes } from './roofs.js';
+import { edgeCuts, hipEnd, roofAt, roofPlanes } from './roofs.js';
 
 const JOG = 1.4, THIN = 3.5, LEFT = 0.04, MOST = 4, MISFIT = 0.13; // m: smaller steps in the outline count as straight, and no wing is narrower; stop looking for wings when so small a part of the plan is left; how much of the plan may be without a roof or the roof without a plan
 
@@ -76,9 +76,9 @@ export function wingsOf(outer, pitch, shape) {
 
 /**
  * Wings that meet at corners of any angle: the free end of the first ridge, the points where one ridge meets the next, the free end of the last, [x, y] each; and half their width.
- * Each runs on past the corner and ends there under the outer slope of the other: a hip on the outside, a valley in the yard, plain gables at the free ends.
+ * Each runs on past the corner and ends there under the outer slope of the other: a hip on the outside, a valley in the yard, plain gables at the free ends, or with `hips` hips there too.
  */
-export function turnedWings(turn, pitch) {
+export function turnedWings(turn, pitch, hips) {
   const points = turn.slice(0, -1), hw = turn.at(-1), rise = hw * pitch, last = points.length - 2;
   const ways = points.slice(1).map((q, i) => { // the last one runs from its free end to its corner, the others on along the line
     const [from, to] = i === last ? [q, points[i]] : [points[i], q], d = Math.hypot(to[0] - from[0], to[1] - from[1]);
@@ -93,6 +93,7 @@ export function turnedWings(turn, pitch) {
   const end = (w, way, next) => { const [x, y, up] = next.planes.find((p) => (p[0] * w.ax + p[1] * w.ay) * way < 0); return [x, y, up - 0.02]; };
   const ends = wings.map((w, i) => [i < last && end(w, 1, wings[i + 1]), i && end(w, i === last ? 1 : -1, wings[i - 1])].filter(Boolean));
   wings.forEach((w, i) => w.planes.push(...ends[i]));
+  if (hips) for (const [w, end] of [[wings[0], points[0]], [wings[last], points[last + 1]]]) w.planes.push(hipEnd(w, rise, end));
   return wings;
 }
 
