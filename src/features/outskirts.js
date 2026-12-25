@@ -9,12 +9,14 @@ import { rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
+import { LEAF } from './trees/close-up.js';
 
 const CELL = 600;                      // m, what is hidden or shown as a whole
 const STINT = 8;                       // ms of work at a time
 const CITY = 2100;                     // m beyond the map up to which a house may already stand in buildings.json, or in far-houses.json (eastern-estates.js)
 const GONE = [[4059, -1739, 6], [4020, -1238, 6], [3884, -848, 26], [3789, -494, 6], [3868, -487, 6], [4513, -1781, 6], [4516, -1767, 6], [4515, -1696, 6], [4345, -453, 6],
   [4535, -677, 6], [4308, -627, 6], [4309, -613, 6], [4306, -887, 6], [4339, -1132, 6], [4594, -1311, 6], [4552, -1255, 6], [4184, -1368, 6], [4126, -1283, 4], [4874, -960, 12], [4945, -1502, 30], [4683, -987, 6], [4930, -1533, 6], [4769, -765, 4],
+  [1241, -2665, 6], [1252, -2658, 6], [1362, -2659, 6], [-406, -2594, 6], [1056, -2562, 6], [1497, -2553, 6], [1489, -2540, 6], [1015, -2550, 6], [1103, -2555, 6],
   [-1040, -2605, 3], [-1041, -2583, 3], [-1044, -2621, 3], [-4009, 3088, 5], [-4062, 3126, 4], [-1823, 4268, 4], [-1822, 4272, 4], [-1634, 4312, 4], [-2076, 4370, 5], [-2516, 4144, 4], [3990, 3139, 9],
   [2987, 4175, 8], [2644, 4192, 8], [3137, 4378, 8], [2585, 4381, 8], [3000, 4396, 8], [3053, 4401, 8], [2981, 4523, 12], [2997.5, 4520.5, 5], [2902, 4257, 4], [-4052, 3668, 4], [936, 4200, 5]]; // x, z, m around: no house there any more, or a second box for one; see pipeline/beyond_edge.py, skar-late.js and docs/reference/south-edge.md
 const BUILT = [-4500, -3200, -2600, 700];    // x0, z0, x1, z1, m: here every house is in buildings.json, see STRIPS in pipeline/beyond_edge.py ...
@@ -469,7 +471,7 @@ function place(mesh, i, [x, z, wide, tall, kind, luck, turn, deep], heightAt) {
   m[k + 12] = x; m[k + 13] = y; m[k + 14] = z; m[k + 15] = 1;
   spare ??= new mesh.material.color.constructor();
   if (deep) { const list = WALLS[kind]; spare.set(list[Math.floor(luck * list.length)]); } else {
-    spare.set(kind ? '#384e37' : luck < 0.6 ? '#4f6b38' : '#6b8149').multiplyScalar(0.8 + 0.4 * (luck * 7 % 1));
+    spare.set(LEAF[kind ? 2 : luck < 0.6 ? 0 : 1]).multiplyScalar(0.8 + 0.4 * (luck * 7 % 1));
   }
   mesh.setColorAt(i, spare);
 }

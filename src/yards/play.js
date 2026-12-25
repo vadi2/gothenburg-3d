@@ -8,6 +8,7 @@ import { isPlikta, plikta } from './plikta.js';
 import { hogsboPlay, yardThings } from './hogsbo-play.js';
 import { nurseryThings, skarPlay } from './skar-play.js';
 import { slattaPlay } from './slatta-damm-play.js';
+import { kalltorpNursery, kalltorpPlay } from './kalltorp-play.js';
 import { hedenPlay, hedenYard, isHeden } from './heden-play.js';
 import { toltorpYard } from './toltorp-school-yard.js';
 import { fenceRound, fenceBars } from './preschool.js';
@@ -46,7 +47,7 @@ export function* placePlay(ctx, landuse) {
     if (a.c === 'playground' && isPlikta(inside)) { places.push(plikta(ctx)); continue; }
     if (a.c === 'playground' && isHeden(inside)) { places.push(hedenPlay(ctx)); continue; }
     const seed = [Math.round(minx), Math.round(maxz)], kit = KITS.find(([most]) => (a.c === 'playground' ? m2 : m2 / 5) < most)[1];
-    const paint = Math.floor(hash(...seed, 1) * 0.999 * PAINTS.length), turn = longestSide(rings[0]), given = nurseryThings(ctx, inside) ?? hedenYard(ctx, inside) ?? yardThings(ctx, inside), things = given ?? [];
+    const paint = Math.floor(hash(...seed, 1) * 0.999 * PAINTS.length), turn = longestSide(rings[0]), given = nurseryThings(ctx, inside) ?? kalltorpNursery(ctx, inside) ?? hedenYard(ctx, inside) ?? yardThings(ctx, inside), things = given ?? [];
     const fence = fences.get(a), posts = fence ? fenceBars(fence) : [], soft = (x, z) => !sandy(x, z);
     for (const [i, sort] of given ? [] : kit.entries()) {
       yield;
@@ -75,7 +76,7 @@ export function* placePlay(ctx, landuse) {
     const all = [...things, ...posts], x = all.reduce((s, t) => s + t.x, 0) / all.length, z = all.reduce((s, t) => s + t.z, 0) / all.length;
     places.push({ x, z, r: Math.max(...all.map((t) => Math.hypot(t.x - x, t.z - z))) + 4, things, edge, soft: bed, fence, posts });
   }
-  places.push(...skarPlay(ctx), ...hogsboPlay(ctx), ...slattaPlay(ctx), ...toltorpYard(ctx));
+  places.push(...skarPlay(ctx), ...hogsboPlay(ctx), ...slattaPlay(ctx), ...kalltorpPlay(ctx), ...toltorpYard(ctx));
   return places;
 }
 

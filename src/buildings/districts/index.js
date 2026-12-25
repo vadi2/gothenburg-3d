@@ -22,6 +22,7 @@ import * as easternEdge from './eastern-edge.js';
 import * as easternEstates from './eastern-estates.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as entrances from './entrances.js';
+import * as entrancesSouthEast from './entrances-south-east.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
 import * as danaplatsen from './danaplatsen.js';
@@ -82,6 +83,7 @@ import * as storaNygatan from './stora-nygatan.js';
 import * as opalen from './opalen.js';
 import * as engelbrektsgatan from './engelbrektsgatan.js';
 import * as hokegardsgatan from './hokegardsgatan.js';
+import * as toltorpSouth from './toltorp-south.js';
 import * as toltorpTerraces from './toltorp-terraces.js';
 import * as poolRing from './pool-ring.js';
 import * as toltorpSlope from './toltorp-slope.js';
@@ -89,6 +91,9 @@ import * as hotelHeden from './hotel-heden.js';
 import * as skanegatan from './skanegatan.js';
 import * as lorensbergsgatan from './lorensbergsgatan.js';
 import * as stureplatsen from './stureplatsen.js';
+import * as storaHamnkanalen from './stora-hamnkanalen.js';
+import * as kronhusparken from './kronhusparken.js';
+import * as nackrosen from './nackrosen.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -252,7 +257,7 @@ const DISTRICTS = [
   kiosks,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, tuve, // with Lundby and Bjurslätt
   nansensgatan,
@@ -313,6 +318,7 @@ const DISTRICTS = [
   skeppsbron,
   stigberget,
   hokegardsgatan,
+  toltorpSouth,
   toltorpTerraces,
   poolRing,
   toltorpSlope,
@@ -324,6 +330,7 @@ const DISTRICTS = [
   parks,
   wieselgren,
   entrances, // only doors, for houses of any table
+  entrancesSouthEast, // the same
   works,
   annedalSlabs,
   konstepidemin,

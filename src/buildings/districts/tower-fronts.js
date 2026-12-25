@@ -5,7 +5,7 @@ const CLOSED = LAMELLA | (15 << 4), CLEAR = 0.6, DOOR = 1, BAY = 2.6; // CLEAR: 
 
 /**
  * The whole wall anew, in its own colour and `brick` if it has that. All places are parts of its length; with `inner` they are counted from the corner where it meets another
- * part of the house. `panes`: [[from, to], …], a row of windows up each; `stacks`: the same for balconies, `out` metres deep behind a closed front in `rail`, between side walls in `side`.
+ * part of the house. `panes`: [[from, to], …], a row of windows up each; `stacks`: the same for balconies, `out` metres deep behind a closed front in `rail` (a list: another colour on every floor), between side walls in `side`.
  * `only`: the wall keeps the windows and the entrance it has, and gets the balconies alone, each from the edge of one of its bays to another.
  */
 export function front({ t, at, paint, flat, pane, box, nx, ny }, { panes = [], stacks = [], out, rail, side, brick, inner, only }, { L, eaves, floors, bays, gates, base, col, cap, seed, ground, deep, turns, hidden }) {
@@ -39,7 +39,7 @@ export function front({ t, at, paint, flat, pane, box, nx, ny }, { panes = [], s
     t.setColor(cap.set(shade)); strip(a, a + DOOR, false, 0, from); strip(a + DOOR, b, true, n + 1, from); t.setColor(col);
   }
   if (!only) strip(u, L, false);
-  for (const [a, b, balconies] of parts) {
+  for (const [n, [a, b, balconies]] of parts.entries()) {
     if (!balconies) continue;
     const low = lowest(a, b);
     if (low >= floors) continue;
@@ -47,7 +47,7 @@ export function front({ t, at, paint, flat, pane, box, nx, ny }, { panes = [], s
     for (let k = low; k < floors; k++) {
       const y = k * fh;
       paint('#d9d6cd'); flat(a + 0.18, a + DOOR - 0.02, y, y + 2.12, 0.03); pane(a + 0.26, a + DOOR - 0.1, y + 0.1, y + 2.04, 0.04);
-      paint(rail); box(a, b, y - 0.16, y + 1.02, out);
+      paint(Array.isArray(rail) ? rail[(n + k * 2 + (k >> 2)) % rail.length] : rail); box(a, b, y - 0.16, y + 1.02, out);
       paint(shade); t.setNormal(0, 1, 0); at(a, y, out - 0.08); at(b, y, out - 0.08); at(b, y, 0.02); at(a, y, 0.02); t.quad();
     }
     if (side) { paint(side); for (const s of [a, b - 0.08]) box(s, s + 0.08, low * fh, eaves - 0.1, out - 0.02); }
