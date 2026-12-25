@@ -1,5 +1,6 @@
 // Districts with a table of their own: each file exports LOOKS (see ../suburbs.js) and settle(buildings, chance), which sets `b.look` and heights.
 import { POSTWAR } from '../postwar.js';
+import * as anggardenNew from './anggarden-new.js';
 import * as anggardenRows from './anggarden-rows.js';
 import * as anggarden from './anggarden.js';
 import * as anggardenVillas from './anggarden-villas.js';
@@ -155,6 +156,7 @@ import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
 import * as toltorp from './toltorp.js';
 import * as toltorpWest from './toltorp-west.js';
+import * as toltorpWestSlopes from './toltorp-west-slopes.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as vastraTorpa from './vastra-torpa.js';
@@ -164,6 +166,7 @@ import * as works from './works.js';
 
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
+  anggardenNew, // before the two lists for all of its ground
   anggardenRows, // before a list for all of Änggården
   anggardenVillas, // and this one
   anggarden,
@@ -300,6 +303,7 @@ const DISTRICTS = [
   poolRing,
   toltorp,
   toltorpWest,
+  toltorpWestSlopes, // only heights, for villas on slopes
   valhalla,
   parks,
   wieselgren,
