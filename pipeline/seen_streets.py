@@ -65,8 +65,8 @@ SEEN = [
     {"ends": [(4496.8, -1770.2), (4523.6, -1724.4)], "c": "path"},
     {"ends": [(4441.8, -1680.0), (4500.5, -1637.5)], "drop": True},
     # Björcksgatan between the two blocks: wide, with cars on both sides (the row in the west is in traced_bays.py)
-    {"ends": [(3571.6, -1168.5), (3570.1, -1118.3)], "line": [(3572.6, -1168.5), (3572.2, -1150.0), (3570.8, -1138.0), (3570.1, -1118.3)], "w": 88},
-    {"ends": [(3572.6, -1168.5), (3572.9, -1177.7)], "w": 60},
+    {"ends": [(3571.6, -1168.5), (3570.1, -1118.3)], "line": [(3572.7, -1168.5), (3572.7, -1147.0), (3570.8, -1136.0), (3570.1, -1118.3)], "w": 84},
+    {"ends": [(3572.7, -1168.5), (3572.9, -1177.7)], "w": 60},
     # a lane under the eaves of a shed by Sankt Sigfridsgatan, into a hut
     {"ends": [(2180.9, 1781.7), (2220.8, 1770.5)], "drop": True},
     # a path round a house near (9,1358), under its walls: only the piece to its door is there
