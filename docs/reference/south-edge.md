@@ -12,7 +12,7 @@ boxes (`src/features/outskirts.js`). They are 108 houses of their own now: `pipe
 - The long office by the street (K21): green roof, white plant rooms, solar panels along the eastern edge.
 - What the ground is: asphalt everywhere between the halls (`YARDS` in `pipeline/asphalt_yards.py`), except the garden round the villa at (2938, 4264).
 
-**No house there** on the photo, so the boxes are gone (`GONE` in `outskirts.js`): (2987, 4175), (2644, 4192), (3137, 4378), (2585, 4381), (3000, 4396), (3053, 4401), (2675, 4453). At (2981, 4523) there is a
+**No house there** on the photo, so the boxes are gone (`GONE` in `outskirts.js`): (2987, 4175), (2644, 4192), (3137, 4378), (2585, 4381), (3000, 4396), (3053, 4401). From (2965, 4522) to (3008, 4520) there is a
 footbridge over the street, not a house.
 
 **Guessed**

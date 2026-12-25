@@ -71,7 +71,8 @@ export const LOOKS = {
   parkGlassOffice: { style: MODERN, walls: ['#41484e'], roof: 'flat', felt: '#66696e', cap: BLACK },
   parkSheet: { style: INDUSTRY, hall: 1, walls: ['#a5adb8'], roof: 'gabled', sheet: '#c3ae84' },
   parkForest: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, roof: 'hipped', felt: '#8b7c6e', balcony: { cols: ['#5f4438'], every: 2, min: 9 } },
-  parkForestSlate: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, roof: 'hipped', felt: '#5f645e', balcony: { cols: ['#5f4438'], every: 2, min: 9 } },
+  parkPassage: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, blind: 1, gable: '#ae8f59', roof: 'flat', felt: '#5f645e', cap: '#5f645e', noPlant: 1 },
+  parkForestSlate: { style: LAMELLA, walls: ['#ae8f59'], brick: 1, roof: 'hipped', felt: '#5f645e', lights: 0, balcony: { cols: ['#5f4438'], every: 2, min: 9 } },
   // Villas: boards or render, the photo does not tell; boards here.
   parkVillaWhiteBrown: villa('#e4e4df', BROWN),
   parkVillaWhiteOrange: villa('#e4e4df', ORANGE),
@@ -137,7 +138,7 @@ const HOUSES = [
   ...POINTS.map(point), [2432, 3809, 'parkBand', 135], [2362, 3830, 'parkBand', 135], [2292, 3851, 'parkBand', 135],
   [2431, 3925, 'parkHipped', 135], [2381, 3941, 'parkHipped', 135], [2432, 3974, 'parkGarage70', 32], [2336, 3952, 'parkNursery'], [2341, 3968, 'parkNursery'], [2345, 3984, 'parkNursery'],
   // South of Berghemsgatan: the office of brick and glass, a sheet hall, and five houses at the edge of the wood.
-  [2430, 4012, 'parkBrickGlass', 165], [2461, 4017, 'parkGlassOffice', 130], [2377, 4067, 'parkSheet', 95], [2321, 4035, 'parkForestSlate', 143], [2335, 4098, 'parkForestSlate', 143], [2282, 4096, 'parkForest', 143],
+  [2430, 4012, 'parkBrickGlass', 165], [2461, 4017, 'parkGlassOffice', 130], [2377, 4067, 'parkSheet', 95], [2326, 4037.4, 'parkForestSlate'], [2315.3, 4011.7, 'parkPassage'], [2335, 4098, 'parkForestSlate', 143], [2282, 4096, 'parkForest', 143],
   [2277, 4060, 'parkForest', 143], [2283, 4023, 'parkForest', 143],
   // The villas up the slope, those that show in the photo.
   [2216, 3628, 'parkVillaWhiteOrange'], [2198, 3637, 'parkVillaWhiteBrown'], [2094, 3664, 'parkVillaWhiteBrown'], [2145, 3583, 'parkVillaWhiteDark'], [2250, 3508, 'parkVillaWhiteBrown'],

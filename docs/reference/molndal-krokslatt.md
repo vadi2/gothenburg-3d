@@ -48,6 +48,8 @@ Outlines cut in `pipeline/blocks/molndal_edge.py`, lines good to about 1 m; the 
 - Light render on the villas that no photo shows: nearly all whose wall shows beside the roof are white or pale. Backs of all halls. Which wall has doors.
 - That villas the map gives no kind are villas; they get hedges, fences and drives like the others.
 - 2346, 4137 is like the five houses north of it.
+- The house at 2326, 4037 (grey-green hipped roof) and the low passage from its northern end to its neighbour: outlines and roofs seen on the photo of 2021, the passage's height (3.4 m) guessed.
+- The court east of the school in the wood (2175, 4010) has an edge along its eastern side that throws a shadow, wider to the north. That is a step in the ground or a wall; how high is not known, so it is left out.
 
 ## Not done
 - Heights: Mölndal has no open measured ones, and floors are being worked on elsewhere.

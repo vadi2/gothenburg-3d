@@ -3,7 +3,7 @@
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const PALE = ['#cfcfca', '#c4c5c1', '#d8d6cd'], WHITE = '#dfe0dc', GREY = '#62666a', DARK = '#565b5a', SEDUM = '#6d4337';
+const PALE = ['#cfcfca', '#c4c5c1', '#d8d6cd'], GREY = '#62666a', DARK = '#565b5a', SEDUM = '#6d4337';
 const hall = (walls, more) => ({ style: INDUSTRY, walls, roof: 'flat', ...more });
 const office = (walls, more) => ({ style: MODERN, walls, roof: 'flat', fresh: 1, plain: 1, felt: GREY, cap: '#b9bbb9', ...more });
 const tiled = (more) => ({ style: LAMELLA, walls: ['#d9d2c0'], roof: 'gabled', tiles: 1, plain: 1, pitch: 0.4, ...more });
@@ -14,14 +14,10 @@ const K21 = [
   { at: [2591.5, 4271.6, 2601, 4271, 2601.7, 4288.3, 2592.2, 4288.8], skin: 'white', walls: 4 },
   { at: [2586.6, 4242, 2596.5, 4241.7, 2599.2, 4270.5, 2589.5, 4271], skin: 'light', walls: 1.2 },
 ];
-const RIDGES = [
-  { at: [2891, 4355.8, 2896, 4385.5, 2900, 4384.8, 2894.9, 4355.1], skin: ['tarred', 'panel'], rise: 1.7, ridge: 0.3 },
-  { at: [2901.4, 4354.2, 2906.4, 4383.9, 2910.4, 4383.1, 2905.4, 4353.4], skin: ['tarred', 'panel'], rise: 1.7, ridge: 0.3 },
-  { at: [2911.3, 4352.6, 2916.3, 4382.3, 2920.3, 4381.6, 2915.3, 4351.9], skin: ['tarred', 'panel'], rise: 1.7, ridge: 0.3 },
-  { at: [2921.2, 4351.1, 2926.2, 4380.8, 2930.2, 4380, 2925.2, 4350.3], skin: ['tarred', 'panel'], rise: 1.7, ridge: 0.3 },
-  { at: [2931.1, 4349.5, 2936.1, 4379.2, 2940.1, 4378.5, 2935.1, 4348.8], skin: ['tarred', 'panel'], rise: 1.7, ridge: 0.3 },
-  { at: [2941, 4347.9, 2946, 4377.6, 2950, 4376.9, 2945, 4347.2], skin: ['tarred', 'panel'], rise: 1.7, ridge: 0.3 },
-];
+const RIDGES = [0, 1, 2, 3, 4, 5].map((k) => {
+  const x = 2891 + k * 10, z = 4355.8 - k * 1.57;
+  return { at: [x, z, x + 5, z + 29.7, x + 9, z + 29, x + 4, z - 0.7], skin: ['tarred', 'panel'], rise: 1.7, ridge: 0.3 };
+});
 const TOP = [{ at: [3006.5, 4440.6, 3032.6, 4435.7, 3037.5, 4464.5, 3009.2, 4469.4], skin: 'tarred', walls: 3.2 }];
 const ATRIUM = [{ at: [2944.6, 4425.8, 2955.8, 4424, 2960.8, 4468.1, 2948.2, 4456.4], skin: 'light', walls: 1.5, rise: 1.5 }];
 const PLANT = [
@@ -31,15 +27,15 @@ const PLANT = [
 ];
 const TOWER_TOP = [{ at: [2594.7, 4372.9, 2614, 4371.6, 2614.7, 4388.2, 2595.6, 4389.6], skin: 'dark', walls: 0.6 }];
 const SKYLIGHTS = [{ at: [3016.8, 4332.4, 3020.9, 4331.7, 3025.4, 4362.1, 3021.3, 4362.8], skin: 'glass', rise: 1, walls: 0.4 }, { at: [3026.8, 4330.2, 3030.8, 4329.5, 3035.1, 4360.1, 3031.2, 4360.8], skin: 'glass', rise: 1, walls: 0.4 }, { at: [3036.6, 4328.3, 3040.2, 4327.5, 3044.7, 4358, 3041.1, 4358.7], skin: 'glass', rise: 1, walls: 0.4 }];
-const SHOP_LIGHTS = [{ at: [2582.1, 4502.8, 2611.8, 4500.7, 2612.2, 4504.1, 2582.5, 4506.3], skin: 'glass', rise: 0.6, walls: 0.3 }, { at: [2583, 4513.1, 2611.8, 4510.9, 2612.2, 4514, 2583.4, 4516.2], skin: 'glass', rise: 0.6, walls: 0.3 }];
+const SHOP_LIGHTS = [{ at: [2582.1, 4502.8, 2610, 4500.9, 2610.4, 4504.3, 2582.5, 4506.3], skin: 'glass', rise: 0.6, walls: 0.3 }, { at: [2583, 4513.1, 2610, 4511.1, 2610.4, 4514.2, 2583.4, 4516.2], skin: 'glass', rise: 0.6, walls: 0.3 }];
 
 export const LOOKS = {
-  // On the slope: square houses of six or seven floors under green roofs, turned to the corner, and the long house at its foot with balconies to the west.
+  // On the slope: square houses of five or six floors under green roofs, turned to the corner, and the long house at its foot with balconies to the west.
   sePoint: { style: LAMELLA, walls: ['#d9d8d2'], roof: 'flat', fresh: 1, felt: SEDUM, cap: '#4a4744', noPlant: 1 },
   seLong: { style: LAMELLA, walls: ['#5b5a57'], roof: 'flat', fresh: 1, felt: GREY, cap: '#8d908f', rail: '#a8835c' },
-  seK21: office(['#8d4f3f'], { felt: SEDUM, cap: '#d8d8d4', noPlant: 1, works: K21, solar: { at: [[2604.2, 4208.9, 2609.5, 4303.6, 3.6]] } }),
+  seK21: office(['#8d4f3f'], { felt: SEDUM, cap: '#d8d8d4', noPlant: 1, works: K21, solar: { at: [[2598.5, 4209, 2605, 4298.7, 3.6]] } }),
   // The hotel of 2021: tall, narrow strips of glass and of sheet from dark copper to bare metal.
-  seTower: office(['#54402f'], { brick: 1, seed: 60, cap: '#8f8a84', felt: '#4d5052', fields: { col: '#8f8a84', at: [[0.08, 0.2], [0.34, 0.42], [0.55, 0.67], [0.8, 0.88]] }, noPlant: 1, works: TOWER_TOP }),
+  seTower: office(['#54402f'], { hall: 21, brick: 1, seed: 60, cap: '#8f8a84', felt: '#4d5052', fields: { col: '#8f8a84', at: [[0.08, 0.2], [0.34, 0.42], [0.55, 0.67], [0.8, 0.88]] }, noPlant: 1, works: TOWER_TOP }),
   seHotelMid: office(['#6b3a33'], { felt: SEDUM, cap: '#6b3a33' }),
   seHotelLow: office(['#6b3a33'], { felt: '#8d8f8e', cap: '#6b3a33' }),
 
@@ -57,15 +53,14 @@ export const LOOKS = {
   seHallDark: hall(['#b4b5b2', '#c4c3bd'], { felt: DARK }),
   seHallBlue: hall(['#c9cbca'], { roof: 'gabled', pitch: 0.06, sheet: '#84909a', span: 20 }),
   seBlueLow: hall(['#7d95a3'], { felt: '#8fa0aa' }),
-  seWhite: hall(['#dfe0dc'], { felt: '#c5c6c1', cap: WHITE }),
+  seWhite: hall(['#dfe0dc'], { felt: '#c5c6c1', cap: '#dfe0dc' }),
   sePale: hall(['#cdd0d0'], { felt: '#b5bcc1', cap: '#cdd0d0' }),
   seWhiteLit: hall(['#d5d8d8'], { felt: '#b5bcc1', cap: '#cdd0d0', noPlant: 1, works: SKYLIGHTS }),
-  seGlassStrip: hall(['#c4c8c9'], { felt: '#8f989b' }),
+  seGreyPale: hall(['#c4c8c9'], { felt: '#8f989b' }),
   seSheds: hall(['#b4b5b2'], { felt: DARK, noPlant: 1, works: RIDGES }),
   seGabled: hall(['#c4c3bd'], { roof: 'gabled', pitch: 0.2, sheet: '#9a9d98' }),
   seGabledDark: hall(['#c4c3bd'], { roof: 'gabled', pitch: 0.1, sheet: '#6a6e6d', span: 18 }),
-  seGreen: office(['#d5d8cd'], { felt: '#a9bba6', cap: '#c6d2c2' }),
-  seGreenTall: office(['#d5d8cd'], { felt: '#a9bba6', cap: '#c6d2c2', noPlant: 1 }),
+  seGreen: office(['#d5d8cd'], { felt: '#a9bba6', cap: '#c6d2c2', noPlant: 1 }),
   seCanopy: { style: INDUSTRY, walls: ['#d5d1c0'], blind: 1, gable: '#d5d1c0', roof: 'flat', felt: '#c9c4b2', cap: '#d5d1c0', noPlant: 1 },
   seDeck: hall(['#a9aaa6'], { felt: '#a3a19d', cap: '#b9bab6', noPlant: 1 }),
 
@@ -108,8 +103,7 @@ const HOUSES = {
   seBlueLow: [[2737.6, 4321.4]],
   seWhite: [[2743, 4399.2]],
   seGabled: [[2732.6, 4449.4]],
-  seGreenTall: [[2741.2, 4491.3]],
-  seGreen: [[2769.8, 4497.8]],
+  seGreen: [[2741.2, 4491.3], [2769.8, 4497.8]],
   seGabledDark: [[2754.8, 4539.6]],
   seCanopy: [[2901.8, 4258.1]],
   seVilla: [[2938.6, 4265.4]],
@@ -119,7 +113,7 @@ const HOUSES = {
   seTiledHip: [[2992.6, 4355.6], [3141.5, 4597.1]],
   seWhiteLit: [[3031.9, 4345.9]],
   seBrownHip: [[3152.7, 4378.7]],
-  seGlassStrip: [[3177.5, 4469.9]],
+  seGreyPale: [[3177.5, 4469.9]],
   seOfficeYard: [[2929.7, 4442.5]],
   sePlant: [[2947.1, 4521.8]],
   seBlockTop: [[3022.3, 4448.1]],
