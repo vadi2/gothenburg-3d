@@ -18,7 +18,11 @@ export const LOOKS = {
   dalaSchool: { style: STONE, walls: ['#e6d9b0'], foot: [1.4, '#9b978d'], sheet: '#5d666c', roof: 'gambrel' },
   dalaAnnexe: { style: STONE, walls: ['#e9e5d8'], foot: [0.9, '#9b978d'], sheet: '#666d72', roof: 'gabled', pitch: 0.75, dormers: 1 },
   dalaHall: { style: LAMELLA, walls: ['#e4e2da'], plain: 1, sheet: '#9a5f5b', roof: 'gabled', pitch: 0.3 },
-  dalaGym: { style: LAMELLA, walls: ['#ddd9cd'], plain: 1, roof: 'flat', deck: ['#6c683f'], cap: '#8a4b3d' },
+  dalaGym: { style: LAMELLA, walls: ['#ddd9cd'], plain: 1, roof: 'gabled', pitch: 0.16, planted: 1, deck: ['#6c683f'], cap: '#8a4b3d' },
+  dalaGymSide: { style: LAMELLA, walls: ['#ddd9cd'], plain: 1, roof: 'flat', planted: 1, deck: ['#6c683f'], cap: '#8a4b3d' },
+  // Workshops between the villas and the motorway: low roofs of sheet. Their walls are a guess.
+  worksGrey: { style: LAMELLA, walls: ['#cfc9bb'], plain: 1, sheet: '#66727a', roof: 'gabled', pitch: 0.22 },
+  worksPurple: { style: LAMELLA, walls: ['#b9b2a6'], plain: 1, sheet: '#82757a', roof: 'gabled', pitch: 0.22 },
   // Four dormers of sheet on each slope.
   grimmeredRowGreen: row('#e6e2d6', { col: '#bccdbd' }),
   grimmeredRowRed: row('#e6e2d6', { col: '#ad5140' }),
@@ -54,7 +58,8 @@ export const LOOKS = {
 
 const NAMED = [
   [-3987.8, 3453.3, 'grimmeredSolar'], [-3984.8, 3203.8, 'grimmeredBarrel'],
-  [-3797, 3318, 'grimmeredGreen'], [-3893, 3167, 'dalaSchool'], [-3886, 3242, 'dalaAnnexe'], [-3886, 3212, 'dalaHall'], [-3855, 3262, 'dalaGym'],
+  [-3797, 3318, 'grimmeredGreen'], [-3893, 3167, 'dalaSchool'], [-3886, 3242, 'dalaAnnexe'], [-3886, 3212, 'dalaHall'], [-3851, 3265, 'dalaGym'], [-3864, 3259, 'dalaGymSide'],
+  [-4066, 3203, 'worksGrey'], [-4052, 3189, 'worksGrey'], [-4098, 3240, 'worksPurple'],
   [-3398, 3185, 'grimmeredRowGreen'], [-3388, 3206, 'grimmeredRowGreen'],
   [-3378, 3228, 'grimmeredRowRed'], [-3391, 3250, 'grimmeredRowRed'], [-3369, 3262, 'grimmeredRowRed'],
   [-3433, 3567, 'grimmeredBrickRow4'], [-3453, 3596, 'grimmeredBrickRow5'], [-3468, 3637, 'grimmeredBrickRow5'], [-3493, 3677, 'grimmeredBrickRow'],
