@@ -5,17 +5,24 @@ Usage: python3 -I pipeline/pavement_widths.py data-raw public/data    sets "pv" 
 
 "pv" is [left, right], dm from the edge of the asphalt to the back of the pavement, kerb included; 0: not measured, then it is as wide as everywhere.
 Measured at every STEP: from the kerb line (3066) to the far edge of the footpath (3071) or cycle path (3072), or to a garden wall, fence or hedge if that comes
-first. A path of its own, behind a strip of grass, has two edges and is left out: then the first line is the back of the grass and not of a pavement.
+first. It ends before a cycle path or lane that is drawn alongside: on top of that no pavement is laid, see sideState() in src/features/street-details.js. A path of its own, behind a strip of grass, has two edges and is left out: then the first line is the back of the grass and not of a pavement.
 """
 import collections, json, math, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import shapely
+from shapely import STRtree
+from shapely.geometry import LineString
+
 import pack
 from cycle_paths import line_of
 from no_pavements import BEYOND, LEFT, PAVED, RIGHT, Survey, plots, said_before
 from street_setts import heading
 
 INNER = 1500.0       # m round Gustaf Adolfs torg: there a pavement runs on to the houses, and the lines in between are of cafés and cycle paths
+BESIDE = {"cycleway": 2.6, "service": 4.0}  # m wide without a width of their own, as in road-width.js; a path with a width counts too
+ALONGSIDE = 0.8      # cosine of the angle between such a one and the street
+GAP = 0.1            # m between it and the pavement
 STEP = 3.0           # m between the places looked at
 LEAST, MOST = 1.0, 4.2  # m: anything else is no pavement, or not the back of one
 OWN = 5.0            # m behind the first line: a second one there belongs to the same path
@@ -27,6 +34,9 @@ STEADY = 0.5         # m: half of the places lie at most this far from the middl
 def fix(segs, kerbs, walls):
     """Returns the metres of street side measured, by width in half metres."""
     survey, found = Survey(kerbs, walls), {}
+    drawn = [(line_of(s["p"], 0.1), s["w"] / 20 if s.get("w") else BESIDE[s["c"]] / 2) for s in segs
+             if s["t"] == "road" and not s.get("tu") and not s.get("br") and (s["c"] in BESIDE or s["c"] == "path" and s.get("w"))]
+    tree = STRtree([line for line, _ in drawn])
     for s in segs:
         s.pop("pv", None)
         if s["t"] != "road" or s["c"] not in PAVED or s.get("tu") or s.get("br"):
@@ -41,10 +51,34 @@ def fix(segs, kerbs, walls):
             s["pv"] = [round(w * 10) for w in both]
     fill(segs)
     for s in segs:
+        if "pv" in s:
+            line, half = line_of(s["p"], 0.1), s.get("w", 65) / 20
+            s["pv"] = [w and before_path(drawn, tree, line, side, half, w) for w, side in zip(s["pv"], (1, -1))]
+            if not any(s["pv"]):
+                del s["pv"]
+    for s in segs:
         for w in s.get("pv", ()):
             if w:
                 found[round(w / 5) / 2] = found.get(round(w / 5) / 2, 0) + line_of(s["p"], 0.1).length
     return found
+
+
+def before_path(drawn, tree, line, side, half, w):
+    """dm: w, or less where a path lies nearer; 0 if that leaves too little."""
+    reach = half + w / 10 + GAP
+    near = [drawn[j] for j in tree.query(line.buffer(reach + max(BESIDE.values())))]
+    n = max(1, round(line.length))
+    for i in range(n if near else 0):
+        at = (i + 0.5) * line.length / n
+        p, (ux, uy) = line.interpolate(at), heading(line, at)
+        ray = LineString([(p.x, p.y), (p.x - uy * side * (reach + 3), p.y + ux * side * (reach + 3))])
+        for other, wide in near:
+            for q in shapely.get_parts(other.intersection(ray)):
+                (vx, vy), off = heading(other, other.project(q)), p.distance(q) - wide
+                if abs(ux * vx + uy * vy) > ALONGSIDE and off < reach and p.distance(q) > half:
+                    reach = off
+    left = int((reach - half - GAP) * 10 + 0.001)
+    return left if left >= LEAST * 10 else 0
 
 
 def fill(segs):

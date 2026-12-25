@@ -16,7 +16,7 @@ Lengths are for the whole city.
 | Single streets and paths that lie elsewhere on the aerial photo of 2025, or are not there | 23 places so far | `pipeline/seen_streets.py`, a list to add to |
 | Meeting places of the on-demand minibus were drawn as bus stops with a shelter | 27 | Done: `pipeline/flex_stops.py` |
 | Every street that OpenStreetMap says nothing about had pavements, also where garden walls and hedges stand at the kerb | 52 km of street side on 269 streets | Done: `pipeline/no_pavements.py` asks the survey. Where it finds no pavement and the map says yes or no, the map agrees over 93% of the length |
-| Pavements were 2.1 m wide everywhere outside the inner city, whatever was built | 271 km of street side measured, most of it about 1.5 m | Done: `pipeline/pavement_widths.py`, one width for each side from junction to junction. The rest has no far edge in the survey, or one that jumps about, and keeps the 2.1 m |
+| Pavements were 2.1 m wide everywhere outside the inner city, whatever was built | 239 km of street side measured, most of it about 1.5 m | Done: `pipeline/pavement_widths.py`, one width for each side from junction to junction. The pavement ends where a cycle path is drawn beside it. The rest has no far edge in the survey, or one that jumps about, and keeps the 2.1 m |
 | Extra lanes before junctions and signals are missing | not measured | Open |
 
 How complete OpenStreetMap is here, by length: `lanes` on 82% of secondary, 67% of tertiary, 28% of unclassified and 7% of residential
