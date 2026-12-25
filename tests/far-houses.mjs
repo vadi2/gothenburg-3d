@@ -29,7 +29,7 @@ const houses = read('far-houses'), near = ([x, z], [u, v]) => Math.hypot(x - u, 
 const middles = houses.map((b) => boxMiddle(b.r[0]));
 const lost = HOUSES.filter((h) => !middles.some((m) => near(m, h)));
 check(!lost.length, `each of the ${HOUSES.length} houses with a look of its own is there${lost.map((h) => ` ${h[0]},${h[1]}`)}`);
-const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x]) => x > 3600);
+const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800);
 const twice = middles.filter((m) => city.some((c) => near(m, c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
 const odd = houses.filter((b) => !(b.h >= 18 && b.h < 420));
@@ -102,8 +102,8 @@ check(middle.length > 600 && !off.length, `${middle.length} bays on their car pa
 const tight = [...ROWS, ...farSouth.ROWS].filter(([x0, z0, x1, z1, n, turn]) => { const a = (turn * Math.PI) / 180, px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * Math.sin(a) + pz * Math.cos(a)); return wide < 1 ? Math.hypot(px, pz) < 5.4 : wide < 2; });
 check(!tight.length, `room for a car in every bay${tight.map((r) => ` ${r[0]},${r[1]}`)}`);
 check(onDeck.length > 100 && onDeck.every(({ x, z }) => [-2.7, 2.7].every((d) => pointInRing(x + d, z, deck))) && DECK.ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))), `${onDeck.length} bays on the hospital's deck from end to end, which has the outline of its house`);
-// Those at Högsbo hospital and south of it, far-yards-south.js, among the houses of buildings.json and the streets of outskirts.bin
-const southern = read('buildings').map((b) => b.r[0]).filter((r) => r[1] < -44000).map(flatToXZArray), bays = baysOf(farSouth.ROWS), lanes = [];
+// Those at Högsbo hospital and south of it, far-yards-south.js, among the houses of buildings.json and far-houses.json and the streets of outskirts.bin
+const southern = [...read('buildings'), ...houses].map((b) => b.r[0]).filter((r) => r[1] < -44000).map(flatToXZArray), bays = baysOf(farSouth.ROWS), lanes = [];
 const { way, widths, unit } = outskirts;
 for (let s = 0, first = 0; s < outskirts.streets; first += way.count[s++]) {
   const kind = way.kind[s] & 15, at = (i) => [outskirts.x0 + way.x[first + i] * unit, outskirts.z0 + way.z[first + i] * unit];
