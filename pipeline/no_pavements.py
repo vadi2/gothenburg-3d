@@ -28,7 +28,7 @@ PAVED = {"primary", "secondary", "tertiary", "residential", "unclassified"}  # K
 LEFT, RIGHT, BARE = 1, 2, 4
 LANE = 5.5       # m: in a wider street the asphalt ends at a kerb, with or without a pavement
 LANES = {"residential", "unclassified"}
-NARROW = 4.0     # m: along a lane for both directions that is no wider, the map has no pavement on 96 of 100 m of side that it says anything about
+NARROW = 4.0     # m: along a lane for both directions that is no wider, the map has none on more than 90 of 100 m of side that it says anything about
 STEP = 2.0       # m between the places looked at
 TIGHT = 0.8      # m from the kerb to a wall, fence or hedge: no pavement
 ON = 0.4         # m: a hedge may be measured this much before the kerb
@@ -97,8 +97,6 @@ class Survey:
         open_ = near < 3 or near < len(places) * 0.2 or near < 3 * far
         if open_ and not narrow or sum(walks) > len(places) * 0.3:
             return []
-        if narrow:
-            return places
         return [at for walk, run in itertools.groupby(zip(walks, places), lambda q: q[0]) for run in [[at for _, at in run]]
                 if not walk or len(run) * STEP < SHORT for at in run]
 

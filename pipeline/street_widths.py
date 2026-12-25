@@ -79,7 +79,7 @@ def fix(segs, ways, kerbs, solid=(), bays=()):
             continue
         found.sort()
         w = found[int(len(found) * 0.4)]
-        if s["c"] == "residential" and not s.get("ow") and found[int(len(found) * 0.6)] < VILLA:
+        if s["c"] == "residential" and not s.get("ow") and not s.get("no") and found[int(len(found) * 0.6)] < VILLA:
             low, w = VILLA_LANE, found[len(found) // 2]
         if not low * 0.9 <= w <= high * 1.15 or s.get("ow") and w < s.get("ln", 0) * LEAST:
             continue
