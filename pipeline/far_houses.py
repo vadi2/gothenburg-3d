@@ -52,6 +52,7 @@ PORCH = 12, 2.5  # m2 and m: a smaller one that near to a home in a row is its p
 GARAGE, DRIVE, LOW = (11, 70), 9, 45  # m2, m from the middle line of a street to its nearest wall, and dm: those are garages, the others sheds; none is higher
 DRIVEN = {"residential", "living_street", "service", "unclassified", "tertiary", "unknown"}
 ARCADES = {(5316.6, -960.2): (0.44, -0.9, 4.6), (5331.5, -927.7): (-0.43, 0.9, 4)}  # x, z: (east, north) and m, how far the wall of the shops at Spåntorget stands behind the edge of their roofs, on that side
+KINDS = {(4827.4, -877.9): {"c": "garages", "g": 1}}  # x, z: what a house is, where the map has no word for it: the row behind the shops at Stabbetorget
 JUMP = 2  # m between two corners on the same spot: there an outline of the base map goes from one roof to the next
 
 
@@ -230,7 +231,7 @@ def read(raw, survey, name, area):
         b["k"] = "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)
         if "rs" not in b:
             b["ro"] = "pitched" if b["c"] in ("detached", "allotment_house") or col[0] > col[2] * edge.TILED else "flat"
-    return [arcade(b) for b in found]
+    return [arcade({**b, **KINDS.get(named(b, KINDS), {})}) for b in found]
 
 
 def main(raw, data):

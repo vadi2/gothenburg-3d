@@ -27,7 +27,7 @@ const pale = (side) => flat(['#e9e7e0'], '#56616b', { fresh: 1, balcony: { cols:
 const cube = (to, ridge, pitch) => flat(['#eceae4'], '#626f75', { noPlant: 1, fresh: 1, ...(to && { roof: 'skillion', sheet: '#626f75', falls: [5500 + to[0] * 9000, 1000 + to[1] * 9000], ridge, pitch, eaves: 0 }) });
 const [WEST, EAST, NORTH, SOUTH] = [[-0.86, 0.51], [0.86, -0.51], [0.51, 0.86], [-0.51, -0.86]], [ALONG, ACROSS] = [NORTH, EAST];
 /** The low shops at Spåntorget: white walls, glass towards the square behind the posts that far-yards-plan.js puts there. */
-const arcade = (to, felt) => ({ style: MODERN, walls: ['#dddbd3'], blind: 1, gable: '#dddbd3', roof: 'flat', felt, cap: '#3a4045', noPlant: 1, shop: { to: [to], h: 2.4, canopy: '#3a4045', portal: null } });
+const arcade = (to, felt) => ({ style: MODERN, walls: ['#dddbd3'], blind: 1, gable: '#dddbd3', roof: 'flat', felt, cap: '#3a4045', noPlant: 1, shop: { to: [to], h: 2.4, canopy: '#dddbd3', portal: null } });
 const nursery = { style: LAMELLA, walls: ['#d9cdb4'], roof: 'hipped', tiles: 1, pitch: 0.5, felt: '#cc7440', plain: 1 };
 const garages = (felt) => ({ style: INDUSTRY, walls: ['#a9a69d'], roof: 'flat', felt, noPlant: 1 });
 /** A round slab on a roof in `n` strips, and a ring of `n` pieces on it; metres. */
@@ -85,7 +85,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [4755.8, -996, tiled(YELLOW, '#b06a44', '#efeeea', [-0.6, -0.8])], [4705.7, -947.7, tiled(YELLOW, '#a5685a', '#efeeea', [-0.6, -0.8])],
   [4836.7, -911, tiled(RED, '#cf7a45', '#e4e0d4', null, { balcony: [[-0.57, -0.82], [0.98, 0.18], [0.18, -0.98]].map((to) => ({ cols: ['#e4e0d4'], every: 4, from: 1, min: 12, to })) })], [4703.6, -838.4, tiled(YELLOW, '#c08a62', '#efeeea', [0, -1])],
   [4760.9, -950.4, { ...garages('#b57a5c'), roof: 'gabled' }],
-  ...STABBETORGET,
+  ...STABBETORGET, [4827.4, -877.9, { style: PLAIN, walls: ['#8f5140'], brick: 1, roof: 'flat', felt: '#7f7a62', gates: [-1, 0.18] }],
   // The school: a low pale corner, the long wing under tiles, the hall with solar panels (walls white where one shows), and the house south of the yard
   [4795.65, -792.4, { style: MODERN, walls: ['#dcdcd4'], roof: 'flat', felt: '#c6d0d6', noPlant: 1 }],
   [4834.6, -802.9, { ...tiled(['#e3dcc8'], '#e08a55'), brick: 0, balcony: null, roof: 'gabled', pitch: 0.5, plain: 1, stack: 0,

@@ -135,6 +135,8 @@ const frame = (x, z, w, d, wide) => [0, wide].map((s) => [[-1, -1], [1, -1], [1,
 /** Ball courts, rubber and sand of playgrounds, the slabs of squares and terraces, gravel: colour, outline, holes in it. They lie on the ground, or on the yard. */
 export const COURTS = [
   ...bands,
+  // The floor of the arcades on either side of them
+  ['#75716a', [[5309.6, -948.4], [5332.4, -959.2], [5330.3, -963.5], [5307.5, -952.7]]], ['#75716a', [[5317.3, -932.3], [5340.2, -943.2], [5342, -939.4], [5319.1, -928.5]]],
   // Stabbetorget: paving round three lawns and a bed of shrubs, from the slab to the hedge
   ['#7b7067', [[4772, -886.5], [4799, -884.7], [4800.5, -872], [4803.5, -849], [4804, -830.5], [4777.5, -830.5], [4775.8, -852], [4772.8, -876]],
     [[4777, -880.5], [4780, -881.5], [4786, -880.5], [4789.5, -878.7], [4787.5, -874.5], [4785.5, -872.3], [4783, -874]], [[4774.3, -878.5], [4776.5, -878.8], [4782, -872.5], [4782.8, -868], [4783.3, -861], [4777.5, -850.2], [4776.8, -851]],
