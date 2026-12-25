@@ -26,6 +26,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `clay`: [lightness, saturation] to keep of the measured colour of a tiled roof, for one that is paler than the city's usual.
  * `corners`: colour of an upright board at each end of every wall.
  * `deck`: colours of a flat roof, or of a pitched one with `planted`.
+ * `paved`: a flat roof of asphalt, for cars to stand on.
  * `doors`: the way the doors of a row of garages face, [east, north].
  * `dormerBay`: metres from one dormer to the next, to match the windows of a `grid`.
  * `dormers`, on a ridged roof: small ones in the colour of the walls along both sides (with `single` one in the middle of each), and two windows up in each gable; 'gables': only those windows.
