@@ -1,6 +1,7 @@
 """Reads the colour of every roof off the City of Gothenburg's aerial photo of 2025 (CC0) and writes it to roofs.json: [{p: middle of the house in m, k: colour}].
 
-Usage: python3 -I pipeline/roof_colours.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data; needs pillow and numpy)
+Usage: python3 -I pipeline/roof_colours.py [RAW_DIR] [DATA_DIR] [new]   (defaults: data-raw public/data; needs pillow and numpy)
+With `new`, for after houses have changed: every row there is stays as it is, also what was put right by hand, and only houses without one get theirs.
 Run after split_blocks.py and set_heights.py: tall houses lean in the photo, so their heights matter. The photo goes to RAW_DIR/orto, 64 tiles of 1 km, about 600 MB, and is fetched once; nothing of it ships.
 src/buildings/roof-colours.js gives the colours to the houses. It changes nothing in buildings.json, so it can run again whenever houses have changed.
 A roof too small or too shaded to read is left out and keeps the colour the map gives it, if any. Running it twice changes nothing.
@@ -20,7 +21,9 @@ M_PER_DEG = 111_320.0  # as in build_city.py
 # the 4,262 houses with measured eaves over 8.5 m to the edges in the photo: the first line's northing, the distance between lines, and the height that gives the lean.
 LINE, LINES, FLIGHT = 520, 1060, 1450  # m
 # Houses, by middle_m(), that stand on the far side of a seam that suits their neighbours, or whose outline takes in a white wall or misses the roof there. Looked at in the photo.
-OTHER_STRIP = {(950, -1049), (-219, -1101), (2095, -1008), (2101, -1025), (2460, -1036), (175, -1063), (1072, -2899)}
+OTHER_STRIP = {(950, -1049), (-219, -1101), (2095, -1008), (2101, -1025), (2460, -1036), (175, -1063), (1072, -2899),
+               (4544, 1099), (4012, 1133), (4525, 1255), (4027, 1157), (4488, 1124), (3837, 1141),  # Kålltorp's east
+               (4040, 1270), (4048, 1271), (4032, 1269), (4055, 1272), (4015, 1276), (3992, 1272), (4007, 1274), (4000, 1273)}
 XS, OFFS = np.arange(-4000, 4001, 25), np.arange(-300, 301, 10)  # m: where the seams between the strips are looked for, see strips()
 
 
@@ -170,32 +173,33 @@ def strips(buildings, photo):
     for s in np.unique(seam):
         here, use = seam == s, (seam == s) & (votes != 0)
         out[here] = off[here] >= np.interp(mid[here, 0], XS, seam_line(mid[use, 0], off[use], votes[use]))
-    return out
+    return np.where([middle_m(b) in OTHER_STRIP for b in buildings], 1 - out, out)
 
 
-def main(raw, data):
+def main(raw, data, new=False):
     obj = json.loads((data / "buildings.json").read_text())
     photo = Photo(fetch(raw / "orto", json.loads((data / "meta.json").read_text())))
     strip = strips(obj["buildings"], photo)
     roofs = {}
     for i, b in enumerate(obj["buildings"]):
-        if middle_m(b) in OTHER_STRIP:
-            strip[i] = 1 - strip[i]
         col = dominant(roof_pixels(b, photo, strip[i]))
         if col is None:
             continue
         # Steps of 8: fewer different colours pack smaller, and the photo is no more exact than that.
         x, y = middle_m(b)
-        roofs[x // 256, y, x] = "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)
-    layer = {"roofs": [{"p": [x, y], "k": k} for (_, y, x), k in sorted(roofs.items())]}  # in strips 256 m wide: neighbours pack smaller
+        roofs[x // 256, y, x] = {"p": [x, y], "k": "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)}
     path = data / "roofs.json"
-    pack.write_layer(path, layer)
+    there = json.loads(path.read_text())["roofs"] if new else []
+    rows = {**roofs, **{(r["p"][0] // 256, r["p"][1], r["p"][0]): r for r in there}}
+    pack.write_layer(path, {"roofs": [rows[k] for k in sorted(rows)]})  # in strips 256 m wide: neighbours pack smaller
     print(f"{len(roofs)} of {len(obj['buildings'])} roofs read")
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
     data = pathlib.Path(a[1] if len(a) > 1 else "public/data")
-    main(pathlib.Path(a[0] if a else "data-raw"), data)
-    import toltorp_roofs  # south of the city's border, where this one's photo is blank
-    toltorp_roofs.main(data)
+    new = "new" in a[2:]
+    main(pathlib.Path(a[0] if a else "data-raw"), data, new)
+    if not new:
+        import toltorp_roofs  # south of the city's border, where this one's photo is blank
+        toltorp_roofs.main(data)
