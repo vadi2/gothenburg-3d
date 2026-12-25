@@ -1,6 +1,8 @@
 """The ground under the roofs at the tram stops, and from there to the platform: asphalt, added to public/data/car-parks.json (T10).
 
-Usage: python3 -I pipeline/stop_ground.py public/data          after car_park_ground.py and asphalt_yards.py, and as often as you like: it first takes out its own areas
+Usage: python3 -I pipeline/stop_ground.py public/data          after car_park_ground.py and asphalt_yards.py, as often as you like
+It first takes out its own areas, which it knows by their place. Has a roof or a track moved? Then run those two first, or the old ground stays.
+Does car-parks.json conflict? Take the one from main and run this.
 Without it people wait in the grass there: the map has the roofs, but not what they stand on. Houses, squares, streets and rails are cut out.
 """
 import json, pathlib, sys
