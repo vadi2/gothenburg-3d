@@ -8,6 +8,7 @@ In the game: `src/features/landmarks/bird-house.js`.
 
 - **Measured:** the outline, the eaves of the ring 2.4 m up, its roof up to 4 m on the wall of the hall.
 - **Seen from above:** a six-sided hall under orange tiles that end in a small lantern with a green hood; round it five long glass roofs with pale bars, green sheet at the corners; a forecourt in the north.
+- **Paved** (2025): west of it as far as the lane in the south, and between it and the ponds (`pipeline/asphalt_yards.py`).
 - **Guessed:** every wall, the doors, the top of the tiles (7.4 m) and of the lantern.
 
 ## The restaurant by the big pond, -1178,2660
@@ -22,7 +23,7 @@ In the game: `src/features/landmarks/pond-restaurant.js`. Its north front, terra
 
 In the game: paving `pipeline/pond_terraces.py`, tables `src/yards/pond-terraces.js`, canopy `src/features/landmarks/pond-canopy.js`.
 
-- **Seen from above, 2025:** reddish slabs round the house as far as the trees on the shore, and a second piece by the path in the north, 2300 m2 together. On the large terrace in the south rows of tables for four, white and wood with dark chairs, and long tables of wood by the canopy; white tables in the north. The grey hall of the map at (-1180,2697) is a pale roof with a strip of glass along its east side.
+- **Seen from above, 2025:** reddish slabs round the house as far as the trees on the shore, and a second piece by the path in the north, 2300 m2 together. On the large terrace in the south rows of tables for four, white and wood with dark chairs, and long tables of wood by the canopy; white tables in the north. The grey hall of the map at (-1180,2697) is a pale roof with a strip of glass along its east side; a small round house of the map is gone.
 - **Guessed:** that this roof stands on posts and has a bar under it, its height, the railing, how the chairs look, and the exact place of each table.
 
 ## The park's work yard by Vedbacken, -1915,2715
@@ -30,8 +31,10 @@ In the game: paving `pipeline/pond_terraces.py`, tables `src/yards/pond-terraces
 In the game: `src/features/landmarks/park-yard.js`, `src/features/park-yard-vans.js`; the asphalt in `pipeline/asphalt_yards.py`, one store cut in `pipeline/blocks/park_yard.py`.
 
 - **Measured:** the outlines and heights of the houses.
-- **Seen from above, 2025:** asphalt between all the houses and in the turning place before them; pale, grey and blue-grey roofs; five containers, one of them blue and one rust red; a skip, a row of red machines, about nine vans. Four sheds and a hexagon of the map are gone.
+- **Seen from above, 2025:** asphalt between all the houses and in the turning place before them; pale, grey and blue-grey roofs; five containers, one of them blue and one rust red; a skip, a row of red machines, about nine vans. Four sheds of the map are gone.
 - **Guessed:** every wall, what the machines are, and what stands in the open store.
+
+**The farm's yard north of it, -1862,2660** (also in `park-yard.js`): two rows of goods in the middle, orange and green skips, more goods along the wood where the map has a shed, trailers by the long blue shed, all from the photo of 2025. What the goods are is a guess.
 
 ## Three more roofs
 

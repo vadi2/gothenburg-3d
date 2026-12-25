@@ -3,7 +3,8 @@
 // canvas on posts along its whole curve. With its terrace, the low pavilion and the white chairs on the shore. Outlines, eaves and the canvas from
 // the city's base map, the roofs from its aerial photo (docs/reference/slottsskogen-houses.md); the north front, the block, the terrace and the shore are read off four
 // photos (looked at only), heights scaled from the widths of the outline. The house's name is left out, the plain words on the wall are real.
-// The ground of the terraces: pipeline/pond_terraces.py, their other tables: src/yards/pond-terraces.js. Guesses: the whole east side, how steep the roofs are, the windows of the rounded end, how the pavilion looks close up, where each table stands.
+// The ground of the terraces: pipeline/pond_terraces.py, their other tables: src/yards/pond-terraces.js.
+// Guesses: the whole east side, how steep the roofs are, the windows of the rounded end, how the pavilion looks close up, where each table stands.
 // Local frame: x along the north front to the east, the front at -z, y = 0 on the terrace in front of the door.
 import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';

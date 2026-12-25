@@ -10,9 +10,8 @@ export default {
   order: 61, // after the traffic
   init(ctx) {
     ctx.parking?.push(function* (cars, pick, found) {
-      const van = (random) => { let car = pick(random); for (let i = 0; i < 60 && car.type.name !== 'van'; i++) car = pick(random); return car; };
       const bays = VANS.map(([x, z, [ax, az]]) => ({ x, z, ax, az, long: 5.3, wide: 2.4, painted: true }));
-      ctx.stats.parkYardVans = fillBays(ctx, { bays, full: 1, on: () => false }, cars, van, found, rng(604)).cars;
+      ctx.stats.parkYardVans = fillBays(ctx, { bays, full: 1, on: () => false }, cars, (random) => pick(random, 'van'), found, rng(604)).cars;
       yield;
     });
   },
