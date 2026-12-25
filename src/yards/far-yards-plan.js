@@ -15,6 +15,9 @@ const way = (wide, line) => {
   return [...side(wide / 2), ...side(-wide / 2).reverse()];
 };
 
+/** The walks between the houses round Spåntorget, and the lanes and walks at Robertshöjd's half rings: outlines and holes. */
+export const WAYS = [...[...WALKS, ...RING_LANES].map(([wide, line]) => [way(wide, line)]), [APRON], ...PLACES];
+
 /** The lanes of Robertshöjd, each by a row whose front looks onto it (a row across the lane shares it): the middle of the row, the way its front looks, and how far the lane runs to the right and to the left for one who faces the front; metres. */
 const [EAST, NORTH] = [[0.859, 0.513], [0.513, -0.859]];
 const LANES = [
@@ -33,10 +36,7 @@ const drives = ([, , , , [x0, z0], [x1, z1], porches], i) => {
 /** Outlines, the first ring; the others are holes. */
 export const YARDS = [
   ...KVIBERG,
-  // The walks between the houses round Spåntorget
-  ...WALKS.map(([wide, line]) => [way(wide, line)]), [APRON],
-  // The lanes and walks at Robertshöjd's half rings
-  ...RING_LANES.map(([wide, line]) => [way(wide, line)]), ...PLACES,
+  ...WAYS,
   // The way between the white houses on the hill east of Spåntorget, out in the west and back in the east, with two drives
   [way(5, [[5472.5, -998.7], [5481, -1005], [5488, -1013.7], [5496, -1030], [5506, -1045], [5514, -1056], [5525, -1062], [5540, -1064.2], [5550.5, -1062], [5555, -1056], [5553.2, -1045], [5546.6, -1035.5], [5536.7, -1018.3], [5528.6, -1003], [5520.4, -986.5], [5515.3, -975], [5513.9, -965], [5517.8, -956], [5523.7, -947.5]])],
   [[[5517.4, -1067], [5520.5, -1067.8], [5526, -1064.8], [5519, -1062]]], [[[5536.5, -1077.5], [5541.5, -1078.5], [5543.5, -1066.6], [5538.5, -1066.8]]],
