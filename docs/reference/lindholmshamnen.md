@@ -42,6 +42,6 @@ Positions are the game's own. Which house is which I read from the city's two ai
 - **Park** round -1345,-150 (the lawn is there): an **oval lawn** inside a light concrete ring about 2 m wide, a smaller round bed or sand pit in its southern half, slim **red posts** in the ring, young trees and tall plants outside it, a climbing net on masts to the east.
   In the game plain lawn with a path. Götaverksgatan has **two rows of limes** close together: right in the game.
 - **Dock** (north end, about -1470,-35): **steps and slanted decks of new yellow planks** `#c2b69f`, about 12 cm wide, down to the water, with a triangle of pale concrete in the middle, red lifebuoy posts, wooden loungers.
-  In the game cracked asphalt with a container and a flat strip of green.
+  In the game: `src/bridges/plank-shore.js`, outlines from the aerial photo of 2025, still without posts and loungers. In 2023 there were stones, grass and trees here.
 
 **Order by effect:** the rule in `classify()`, the red and green houses, the white pair at the dock, M1, planks round the dock, the oval park.
