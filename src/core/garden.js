@@ -49,5 +49,5 @@ export function seminaryPath({ c, p, br, s }) {
 }
 
 const WALKS = [[-14170, -25170, -13750, -24740], [-12620, -19970, -11970, -19140]]; // dm: round the ponies' ring, and Plikta
-/** Is street s a walk of pale gravel in Slottsskogen, most of it in more of the same (yards/slottsskogen-ground.js), with no grass at its sides? */
+/** Is street s a walk of pale gravel at one of these places in Slottsskogen (yards/slottsskogen-ground.js), with sharp sides? By its points: the one past Plikta is pale as far as the park's entrance in the north. */
 export const openWalk = ({ c, p, s }) => c === 'footway' && !s && WALKS.some(([w, so, e, n]) => p.filter((x, i) => i % 2 === 0 && x > w && x < e && p[i + 1] > so && p[i + 1] < n).length > p.length / 4);

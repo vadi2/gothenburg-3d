@@ -68,6 +68,7 @@ PATHS = {
     (-15598, -30601, -15470, -30750): [(-1559.8, 3060.1), (-1554.8, 3052.3)],
 }
 CUT, LANES_END = (-15783, -30979, -16946, -32186), (-1560.4, 3137)
+PLOTS = (-1158, 3468)  # the kitchen gardens in Änggården: the shade of the wood on them had been taken for evergreens
 PAVED = [[(-1571.9, 3046.1), (-1577, 3052.5)], [(-1624.3, 3176.9), (-1624.2, 3189.3)]]  # both ends of the walk, across the pavement and the lane: asphalt
 BIRCHES = [(-1655, 3090), (-1640, 3070), (-1613, 3066), (-1600, 3086), (-1613, 3114), (-1636, 3118)]  # weeping birches round the basin, older than the park
 MORE = [(-1649.8, 3090.2)]
@@ -108,6 +109,7 @@ def main(raw="data-raw", data="public/data"):
     items = [o for o in layer["landuse"] if o not in ours]
     old = 1 + items.index(first("park", -1560, 3080))  # not at the end, where every pull request meets
     layer["landuse"] = items[:old] + ours + items[old:]
+    plots = outline(first("allotments", *PLOTS)["r"])
     pack.write_layer(data / "landuse.json", layer)
 
     layer = load("roads")
@@ -130,6 +132,7 @@ def main(raw="data-raw", data="public/data"):
     stands = {kind: [q for q in zip(p[::2], p[1::2]) if q not in gone] for kind, p in layer["trees"].items()}
     birches = [q for kind, here in stands.items() if kind != "birch" for q in here if round_basin.contains(shapely.Point(q[0] / 10, q[1] / 10))]
     stands = {kind: here if kind == "birch" else [q for q in here if q not in birches] for kind, here in stands.items()}
+    stands["scotspine"] = [q for q in stands["scotspine"] if not plots.contains(shapely.Point(q[0] / 10, q[1] / 10))]
     known = set(stands["birch"])
     stands["birch"] += [q for q in birches + more if q not in known]
     layer["trees"] = {kind: [v for q in here for v in q] for kind, here in stands.items()}

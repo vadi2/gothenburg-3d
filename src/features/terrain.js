@@ -173,7 +173,7 @@ function mapWoods(ctx) {
       g.fillStyle = '#f00';
       for (const w of [...trees.woods, ...trees.groves]) fill(w.r);
       g.fillStyle = '#000';
-      for (const [, ring] of [...SLOTTSSKOGEN_GROUND, ...KARRALUND_GROUND]) fill([ring.flatMap(([x, z]) => [10 * x, -10 * z])]); // squares and riding grounds that the map has as wood: no ferns on them
+      for (const [, ring] of [...SLOTTSSKOGEN_GROUND, ...KARRALUND_GROUND]) fill([ring.flatMap(([x, z]) => [10 * x, -10 * z])]); // laid by pitches.js, but wood on the map: no ferns there
       g.globalCompositeOperation = 'lighter'; // some rocks lie in a wood
       g.fillStyle = '#0f0';
       for (const r of rocks) fill(r.r);
