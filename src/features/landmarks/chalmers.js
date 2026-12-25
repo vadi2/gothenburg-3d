@@ -1,5 +1,5 @@
 // Chalmers, after photographs in the city museum's book on the modern city: the entrance of 1961 with its assembly hall (a frame of
-// pale concrete round a wall of glass), the students' union behind it with the brick front of 2001 towards the inner court, and
+// pale concrete round a wall of glass), the students' union behind it with the brick front of 2001 towards the square with the white frame, and
 // Kopparbunken, the high-voltage hall of 1954, a hexagon wrapped in copper with a rib up the middle of every side.
 // Plans follow the map; floor heights and everything on the backs are guesses. Names and emblems are left out.
 import { ShapeUtils, Vector2 } from 'three';
@@ -7,9 +7,9 @@ import { paint } from '../../core/landmark-kit.js';
 import { LIT, edges, wall } from './facade.js';
 import { hash01 } from '../../core/geo.js';
 
-const BRICK = paint('#87604f', 'brick'), OLD_BRICK = paint('#7c4832', 'brick'), FRAME = paint('#aaaba8', 'step'), EDGE = paint('#8aa595', 'copper'), FELT = paint('#5c5f61', 'roofing'), SLATE = paint('#33363a', 'slate');
+const BRICK = paint('#87604f', 'brick'), OLD_BRICK = paint('#7c4832', 'brick'), FRAME = paint('#aaaba8', 'step'), EDGE = paint('#8aa595', 'copper'), FELT = paint('#5c5f61', 'roofing'), SLATE = paint('#33363a', 'slate'), GLAZED = paint('#4b4e54', 'slate');
 const IRON = paint('#24282b', 0), SASH = paint('#d9d9d3', 0), STONE = paint('#cbc7bb', 'step'), CURTAIN = paint('#7e2320', 0), DARK = paint('#1d1f21', 0), SHEET = paint('#8f9698', 0), GREEN_GLASS = paint('#7f9d98', 0), CUBE = paint('#efede6', 'step'), POLE = paint('#e4e3dd', 0), ROUGH = paint('#8c8780', 'step'), PLANK = paint('#8d7252', 'wood');
-const STRIPS = ['#67806f', '#60796a', '#6d8778', '#5a6e61', '#647d71', '#66705f'].map((c) => paint(c, 0)), RIB = paint('#5c7567', 0), DOME = paint('#6d5650', 'copper'), DOME_RIB = paint('#83605a', 'copper'), MOSS = paint('#6b6143', 'step'), PALE = paint('#b9b7ae', 'copper'), TERRACE = paint('#c9c5b8', 'paving'), SKYLIGHT = paint('#5f7f88', 'glass'), BLACK = paint('#34363a', 'copper'), TIMBER = paint('#e8e6df', 0), PORCH = paint('#30241f', 'wood');
+const STRIPS = ['#67806f', '#60796a', '#6d8778', '#5a6e61', '#647d71', '#66705f'].map((c) => paint(c, 0)), RIB = paint('#5c7567', 0), DOME = paint('#6d5650', 'copper'), DOME_RIB = paint('#83605a', 'copper'), MOSS = paint('#6b6143', 'step'), PALE = paint('#b9b7ae', 'copper'), TERRACE = paint('#c9c5b8', 'paving'), SKYLIGHT = paint('#5f7f88', 'glass'), TIMBER = paint('#e8e6df', 0), PORCH = paint('#30241f', 'wood');
 
 const O = [408.4, 1990.5], L = (list) => list.map(([x, z]) => [x - O[0], z - O[1]]);
 const HALL = L([[400.3, 1995.5], [416.6, 1985.6], [430, 2007.7], [413.7, 2017.6]]);
@@ -140,10 +140,10 @@ function entrance(p, f, drop) {
     edges(P.map(([x, , z]) => [x, z])).forEach((e, i) => { const q = P[(i + 1) % 4]; if (sides.includes(i)) f.quad(clad, [e.a[0], -drop, e.a[1]], [e.b[0], -drop, e.b[1]], q, P[i], [e.n[0], 0, e.n[1]]); });
   };
   // The first house, of 1952: a lopsided roof of dark tiles, short and steep to the yard, long to the east, lower eaves in its northern half.
-  slope([[469, 2027.1, 7.1], [473.9, 2024.1, 12.5], [482.2, 2037.6, 12.5], [477, 2040.5, 7.1]], SLATE, [0, 2, 3], OLD_BRICK);
-  slope([[473.9, 2024.1, 12.5], [482.3, 2019, 4.3], [490.2, 2032, 4.3], [482.2, 2037.6, 12.5]], SLATE, [0, 1, 2], OLD_BRICK);
-  slope([[478.2, 2040, 9.4], [482.2, 2037.6, 12.5], [493, 2055.2, 12.5], [489, 2057.7, 9.4]], SLATE, [0, 2, 3], OLD_BRICK);
-  slope([[482.2, 2037.6, 12.5], [490.9, 2031.3, 6.5], [502, 2049.5, 6.5], [493, 2055.2, 12.5]], SLATE, [0, 1, 2], OLD_BRICK);
+  slope([[469, 2027.1, 7.1], [473.9, 2024.1, 12.5], [482.2, 2037.6, 12.5], [477, 2040.5, 7.1]], GLAZED, [0, 2, 3], OLD_BRICK);
+  slope([[473.9, 2024.1, 12.5], [482.3, 2019, 4.3], [490.2, 2032, 4.3], [482.2, 2037.6, 12.5]], GLAZED, [0, 1, 2], OLD_BRICK);
+  slope([[478.2, 2040, 9.4], [482.2, 2037.6, 12.5], [493, 2055.2, 12.5], [489, 2057.7, 9.4]], GLAZED, [0, 2, 3], OLD_BRICK);
+  slope([[482.2, 2037.6, 12.5], [490.9, 2031.3, 6.5], [502, 2049.5, 6.5], [493, 2055.2, 12.5]], GLAZED, [0, 1, 2], OLD_BRICK);
   rows(edges(L([[469, 2027.1], [482.3, 2019], [490.2, 2032]]))[1], 0, 4); rows(edges(L([[490.9, 2031.3], [502, 2049.5], [489, 2057.7]]))[0], 0, 4); rows(edges(L([[469, 2027.1], [482.3, 2019], [490.2, 2032]]))[0], 0, 4);
   // The hall in the south: one slope, high and glazed to the yard, low over the terrace in front, where rooflights stand in darker felt.
   slope([[462.3, 2087.6, 10.7], [498.8, 2065.3, 10.7], [500.8, 2068.7, 9.3], [464.6, 2091, 9.3]], EDGE, [0, 1, 3]);
@@ -154,7 +154,7 @@ function entrance(p, f, drop) {
   { // its glass to the yard, and doors to the terrace
     const [yard, , front] = edges(L([[462.3, 2087.6], [498.8, 2065.3], [511.8, 2086.5], [475.5, 2108.9]]));
     f.row(yard, 14, 5.4, 2.3, 4.4, { frame: IRON, fw: 0.08, out: 0.04, bars: [1, 1], bar: IRON, lit: 0.6 });
-    const open = part(front, 1, 31.5), y = p.ground(...middle(open));
+    const open = part(front, 9.8, 41.8), y = p.ground(...middle(open));
     f.row(open, 11, y + 0.1, 2.4, 2.9, { frame: IRON, fw: 0.08, out: 0.04, bars: [1, 0], bar: IRON, lit: 0.6 });
   }
 
