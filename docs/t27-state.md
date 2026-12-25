@@ -3,6 +3,12 @@ Kept on branch `t27-state` only; not meant for `main`.
 
 What the user asked for: Avenyn flickered and was blurry, on the film page and in the video. On 24 December the user got a new film (70.5 s) with new 2-avenue and 3-headlights; tram, fog and café were still the old ones, because the new ones had lights shining through people. They asked to render those again the same night.
 
+## 25 December, 15:15 UTC: the film is out
+Cut run 51802878636, 71.25 s, in the release `renderer-latest`; watched from start to end and sent to the owner. What "Next" says about the film below is done.
+Left: the PR of `t27-cafe` (live lights, `--guests`, cut.json, notes). Reviewed, nothing open. It waits for main's `city-sense` (play in play, T22: branch `claude/t22-playground-once`).
+Then: merge origin/main once, `node tests/run-all.mjs`, paste its line, PR, auto-merge, subscribe. Before/after: live umbrella pair, `--at=640,953`; not the old café (real brand).
+After that: next renderer round, the plant boxes' leaves (too shiny, angular), see `renderer/NOTES.md`.
+
 ## Done
 - #910, #939 merged. Film page has the new version (package of 24 December, 19:20 UTC).
 - Repair of the lights' memory: branch `t27-avenyn-cut` (code, note, and cut.json of the film the user has). Checked on frames of tram, headlights and fog. Pull request: see GitHub, branch `t27-avenyn-cut`.
