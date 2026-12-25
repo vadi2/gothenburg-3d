@@ -176,6 +176,7 @@ export default {
       for (const s of doorsAlong(front.L, end)) {
         const x = front.x + front.tx * s, z = front.z + front.tz * s, key = `${Math.floor(x / PART)},${Math.floor(z / PART)}`, luck = luckOf(Math.round(x * 7 + z * 13));
         if (ctx.heightAt(x + front.nx, z + front.nz) > y + 0.5) continue; // the ground lies higher than the floor
+        if (kind === 'garden' && [0.6, 1, 1.5].some((o) => ctx.blockedAt(x + front.nx * o, z + front.nz * o))) continue; // a shed stands there
         if (!parts.has(key)) parts.set(key, { position: [], normal: [], color: [], grain: [], index: [] });
         part = parts.get(key);
         at = { ...front, x, z, y };
