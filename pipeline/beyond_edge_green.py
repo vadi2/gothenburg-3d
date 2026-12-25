@@ -37,6 +37,9 @@ TILES = {"east": (3000, -1000, 5000, 2000), "southwest": (-5000, -5000, -1000, -
 SAND = [[(3855.6, 405.4), (3861.5, 403.9), (3876.5, 411.3), (3880.4, 407.0), (3888.3, 403.1), (3890.6, 401.5), (3890.2, 394.4), (3883.5, 388.9), (3883.5, 375.5), (3863.9, 375.5), (3859.1, 380.2), (3856.0, 390.5), (3852.8, 403.1)],
         [(3876.9, 459.8), (3885.9, 459.0), (3889.8, 462.1), (3885.5, 474.7), (3896.1, 475.5), (3896.9, 466.9), (3906.4, 463.7), (3904.8, 447.2), (3900.9, 451.9), (3893.0, 455.0), (3887.5, 453.5), (3882.0, 445.6)],
         [(3848.9, 418.0), (3859.1, 422.0), (3867.0, 426.7), (3876.5, 419.6), (3876.5, 412.5), (3862.3, 403.9), (3852.8, 407.8)]]
+# The plots at Sanna, on both sides of the lane, from the same photo, m. The map has one area there, with the cottages and much of the wood in it
+DUG = [[(-4070.7, -2509.5), (-4055.0, -2483.0), (-4026.0, -2455.0), (-4026.0, -2410.0), (-4012.0, -2412.0), (-4007.0, -2439.0), (-3982.0, -2458.0), (-3965.0, -2475.0), (-3990.0, -2505.0), (-3998.0, -2531.0), (-4012.0, -2535.0), (-4055.0, -2526.0)],
+       [(-4063.3, -2604.8), (-4004.7, -2573.6), (-3971.7, -2561.7), (-3960.7, -2577.3), (-3947.9, -2586.5), (-3949.7, -2603.0), (-3964.4, -2621.3), (-3991.9, -2630.5), (-4008.3, -2654.3), (-4036.8, -2658.0), (-4047.8, -2636.0)]]
 FULL = {"pitch", "sand", "plaza", "pedestrian", "playground", "construction"}       # no tree by a guess from space there
 
 
@@ -52,9 +55,12 @@ def shape(ring_list):
 
 
 def lawns(raw):
+    dug = shapely.union_all([shapely.Polygon(p) for p in DUG])
     out, asphalt = [], shapely.union_all([asphalt_yards.outline(yard) for yard in asphalt_yards.YARDS.values()])
     for r in fetch(raw, "land_use"):
         ground = shapely.make_valid(proj_geom(shapely.from_wkb(r["geometry"]))).intersection(NEAR)
+        if r["class"] == "allotments" and ground.intersects(dug):
+            ground = ground.intersection(dug)
         # The yards were traced from the photo, so they know better than the map where a lawn ends; asphalt_yards.py would cut the lawn out of them
         for p in polys(ground if r["class"] in ("pitch", "playground") else ground.difference(asphalt)):
             if p.area >= SMALL and (rg := rings(p)):

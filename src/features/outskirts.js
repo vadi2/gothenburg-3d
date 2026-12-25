@@ -7,6 +7,7 @@ import { inReal } from '../core/beyond-edge.js';
 import { inflate } from '../core/unpack.js';
 import { heightField } from '../core/height-field.js';
 import { rng } from '../core/geo.js';
+import { Grid } from '../core/spatial.js';
 import { roadWidth } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
@@ -80,6 +81,7 @@ async function build(ctx, { add, pause: rest }) {
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   await ctx.farHouses?.catch(() => {}); // without them their boxes stay
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
+  ctx.farLineAt = farLines(data, out);
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
   const streets = await streetGeometries(ctx, data, cityEnds(segments, out), (x, z) => (inGrid(x, z) ? inner : ring), out, pause);
@@ -232,6 +234,22 @@ function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
     fu > fv ? a + (b - a) * fu + (e - b) * fv : a + (e - d) * fu + (d - a) * fv);
 }
 
+/** Every street, path, hedge and bed: [its number, its kind, its points]. */
+function* mappedLines({ way, streets, unit, x0, z0 }) {
+  for (let s = 0, first = 0; s < streets; first += way.count[s++]) yield [s, way.kind[s] & 15, Array.from({ length: way.count[s] }, (_, i) => [x0 + way.x[first + i] * unit, z0 + way.z[first + i] * unit])];
+}
+
+const ROUND = 160; // m beyond the map: as far as the allotments of the city reach
+/** Gives a function: does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them. */
+function farLines(data, out) {
+  const spots = new Grid(8), near = ([x, z]) => { const d = out(x, z); return d > 0 && d < ROUND && !inReal(x, z); };
+  for (const [, kind, mapped] of mappedLines(data)) {
+    if (!mapped.some(([x, z]) => out(x, z) < 3 * ROUND)) continue; // points of a straight road can be far apart
+    for (const p of dense(mapped, 1)) if (near(p)) spots.insert([...p, data.widths[kind] / 2 + 0.8], ...p, ...p);
+  }
+  return (x, z) => near([x, z]) && spots.near(x, z, 12).some(([a, b, r]) => Math.hypot(a - x, b - z) < r);
+}
+
 /** Is there one of the real streets of REAL here, its pavement included, or a path? */
 function onStreet(ctx, x, z) {
   if (!inReal(x, z)) return false;
@@ -291,10 +309,9 @@ function cityEnds(segments, out) {
 
 /** Streets as ribbons on the ground and hedges as strips with two sides and a top, one geometry of each per eighth of the land around.
  * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed). */
-async function streetGeometries(ctx, { way, streets, widths, unit, x0, z0 }, cityEnd, gridAt, out, pause) {
-  const { THREE } = ctx, parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [];
-  for (let s = 0, first = 0; s < streets; first += way.count[s++]) {
-    const kind = way.kind[s] & 15, mapped = Array.from({ length: way.count[s] }, (_, i) => [x0 + way.x[first + i] * unit, z0 + way.z[first + i] * unit]);
+async function streetGeometries(ctx, data, cityEnd, gridAt, out, pause) {
+  const { THREE } = ctx, { way, widths } = data, parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [];
+  for (const [s, kind, mapped] of mappedLines(data)) {
     const line = dense(mapped, STREET_STEP), highway = kind < HIGHWAYS || (kind === RAMP && line[0][0] < WEST);
     let kept = [line];
     if (kind === HEDGE) {
