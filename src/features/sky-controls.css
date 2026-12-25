@@ -6,6 +6,7 @@
 #sky-ui .sun::before { content: ''; position: absolute; left: -26px; top: -26px; width: 126px; height: 52px; } /* the part one can take hold of */
 #sky-ui .sun i { position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; box-sizing: border-box; border-radius: 50%; background: #fff6d8; box-shadow: 0 0 18px 2px #ffe9b080; }
 #sky-ui .sun b { position: absolute; left: 27px; top: 0; transform: translateY(-50%); font-size: 30px; line-height: 1; font-weight: 800; font-feature-settings: 'tnum'; }
+html.flying #sky-ui .sun b { top: 21px; } /* below the hours of the day */
 #sky-ui .sun:hover i { background: #fff; }
 #sky-ui .sun:focus-visible { outline: none; }
 #sky-ui .sun:focus-visible i { outline: 3px solid var(--hud-accent); outline-offset: 3px; }

@@ -328,7 +328,7 @@ async function pins() {
   await two.keyboard.press('Escape');
   await two.locator('#change-pins .pin[title^="2 changes"]').focus();
   await height(600);
-  same('and a pin with the focus of the keyboard keeps it', await two.evaluate(() => document.activeElement.className), 'pin');
+  check('and a pin with the focus of the keyboard keeps it', await two.evaluate(() => document.activeElement.classList.contains('pin')));
   await two.context().close();
   // Together with the card: one list, asked for once. And a dozen pins at most, the newest of those in sight.
   const many = Array.from({ length: 16 }, (_, i) => placed(i + 40, `Place ${i}`, 70 + i, 150 * (i % 4) - 225, 120 * Math.floor(i / 4) - 180));

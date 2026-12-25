@@ -6,10 +6,13 @@ import { startUndrawn } from './lib/frames.mjs';
 import { check, finish, open, page, ready, state } from './lib/quality-page.mjs';
 
 const SWITCH = '#sky-ui label:has-text("Cinematic") input';
-const flip = async () => {
+const flip = async () => { // in a narrow window the switch is in the panel, in a wide one among the words at the bottom
+  const wide = page.viewportSize();
+  await page.setViewportSize({ width: 480, height: 800 });
   await page.keyboard.press('t');
   await Promise.all([page.waitForNavigation(), page.click(SWITCH)]);
   await ready();
+  await page.setViewportSize(wide);
 };
 
 // The scene's directional light is swapped for one with cascaded shadows, so shader code that asks for it is skipped silently.
@@ -30,7 +33,7 @@ await page.evaluate(() => {
 const a = await state();
 await flip();
 const b = await state();
-check('the switch at the top shows the level', await page.getAttribute('#quality-switch button:has-text("Cinematic")', 'aria-pressed') === 'true');
+check('the switch at the bottom shows the level', await page.getAttribute('#quality-switch button:has-text("Cinematic")', 'aria-pressed') === 'true');
 check('switches to Cinematic', b.quality === 'cinematic' && await page.isChecked(SWITCH));
 check('comes back to the same place', b.mode === 'ride' && Math.hypot(a.x - b.x, a.z - b.z) < 1 && Math.abs(a.heading - b.heading) < 0.05, JSON.stringify([a, b]));
 check('keeps time and weather', Math.abs(b.time - 21.5) < 0.1 && !!b.rain);

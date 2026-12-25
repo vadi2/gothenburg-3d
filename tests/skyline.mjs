@@ -78,7 +78,7 @@ check('from the air the clock stands on the day along the top', Math.abs(c.x - 1
 await page.mouse.click(1280 * 18 / 24, 8);
 check('a click on the day goes to that hour', Math.abs((await clock()).time - 18) < 0.05, (await clock()).time);
 const above = await names();
-check('names over the city, none on another', above.length > 3 && !overlapping(above).length, above.map((n) => n.name).join(', '));
+check('names over the city, none on another', above.length > 3 && !overlapping(above).length, `${above.map((n) => n.name).join(', ')}; ${overlapping(above).join(', ')}`);
 await drawOnce(page);
 await page.screenshot({ path: `${out}/skyline-air.png` });
 await finish();

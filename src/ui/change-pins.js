@@ -8,6 +8,7 @@ import './change-pins.css';
 
 const HOUR = 3600_000, HOURS = 6, MOST = 12; // how far back; pins at once
 const LINE = 58, LETTER = 8.6, WIDEST = 250; // px: the line up to the words of a pin; about the width of a letter; of the words
+const WORDS = '#change-pins .note, #live-card, #hud-menu, #hud-prompt, #hud-help.shown'; // what no words of a pin may lie on
 const CLICKED_THROUGH = '#hud-card, #hud-help, #hud-pad, #touch .hint'; // panels that elementFromPoint does not see
 const STEER = /^(Key[WASDQE]|Arrow.*)$/;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -109,17 +110,20 @@ export function createPins(ctx) {
 
   /** Which pins have room for their words, the newest first; the others are only a line. ctx.pinWords: where they are, for the names on the skyline. */
   function name() {
-    const taken = [];
-    for (const p of pins) {
-      if (!p.node || p.node.hidden) continue;
+    const clock = document.querySelector('#sky-ui .sun')?.getBoundingClientRect(), top = 34; // under the light of the day
+    const taken = clock ? [[clock.left - 100, top, clock.left + 110, 66]] : [], drawn = pins.filter((p) => p.node && !p.node.hidden);
+    for (const e of document.querySelectorAll(WORDS)) { const r = e.getBoundingClientRect(); if (r.width) taken.push([r.left, r.top, r.right, r.bottom]); }
+    const others = taken.length;
+    for (const p of drawn) taken.push([p.left - 12, p.top - LINE - 4, p.left + 12, p.top + 12, p]); // the lines come first: no words across one
+    for (const p of drawn) {
       const wide = Math.min(WIDEST, 14 + LETTER * Math.max(...p.node.dataset.words.split('\n').map((l) => l.length)));
       const turned = p.left + wide > innerWidth - 12, l = turned ? p.left - wide : p.left, t = p.top - LINE - 4, box = [l, t, l + wide, t + 44];
-      const free = t > 30 && l > 0 && !taken.some(([a, b, c, d]) => box[0] < c && box[2] > a && box[1] < d && box[3] > b);
+      const free = t > top && l > 0 && !taken.some(([a, b, c, d, own]) => own !== p && box[0] < c && box[2] > a && box[1] < d && box[3] > b);
       p.node.classList.toggle('named', free);
       p.node.classList.toggle('turned', turned);
-      taken.push(free ? box : [p.left - 12, p.top - 12, p.left + 12, p.top + 12]);
+      if (free) taken.push(box);
     }
-    ctx.pinWords = taken;
+    ctx.pinWords = taken.slice(others);
   }
 
   /** "4 places here changed in the last hour": what can be seen now. If nothing can, how many there are elsewhere, and a button that goes there. */

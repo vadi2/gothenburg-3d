@@ -1,4 +1,4 @@
-// The Standard / Cinematic switch: among the words at the bottom right, and in the time-and-weather panel (key T) for small screens.
+// The Standard / Cinematic switch: among the words at the bottom right, and on small screens in the time-and-weather panel (key T).
 // What it switches: src/core/quality.js. Someone with a strong graphics card is told about Cinematic once.
 // Cinematic is drawn at a higher resolution, which never drops by itself. When it stays choppy the player is asked.
 import { cinematicPixelRatio, switchQuality } from '../core/quality.js';
@@ -10,8 +10,10 @@ const ABOUT = 'Finer picture. Needs a strong graphics card. Loads the city again
 const STRONG = /\bRTX\b|GTX 980.*similar|\bRX [679]\d{3}\b|\bArc\b.*\b[AB][57]\d0\b|Apple M\d+ (Pro|Max|Ultra)/i;
 const CSS = `
 #quality-switch { order: 1; display: flex; margin-left: 14px; }
+#sky-ui .quality { display: none; }
 html.touch #quality-switch { display: none; }
-@media (max-width: 520px) { #quality-switch { display: none; } }
+html.touch #sky-ui .quality { display: flex; }
+@media (max-width: 520px) { #quality-switch { display: none; } #sky-ui .quality { display: flex; } }
 #slow-ui { position: fixed; left: 50%; top: 25%; transform: translateX(-50%); z-index: 6; box-sizing: border-box; width: max-content;
   max-width: calc(100vw - 32px); padding: 14px 18px; background: var(--hud-bg); color: var(--hud-ink);
   font-size: 16px; text-align: center; }
@@ -32,6 +34,7 @@ export default {
       const label = document.createElement('label'), box = document.createElement('input');
       box.type = 'checkbox';
       box.checked = cinematic;
+      label.className = 'quality';
       label.title = ABOUT;
       label.append(box, ' Cinematic');
       box.addEventListener('change', () => { box.disabled = true; switchQuality(ctx, box.checked ? 'cinematic' : 'standard'); });

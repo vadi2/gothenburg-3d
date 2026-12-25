@@ -23,7 +23,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9db8cf; fon
 #hud { position: fixed; left: var(--hud-gap); bottom: 18px; z-index: 4; color: var(--hud-ink); text-shadow: var(--sky-shade); pointer-events: none;
   display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 #hud[hidden] { display: none; }
-#hud-card { display: flex; align-items: baseline; gap: 22px; max-width: calc(100vw - 440px); }
+#hud-card { display: flex; align-items: last baseline; gap: 22px; max-width: calc(100vw - 440px); }
 #hud-speed { flex: none; line-height: .8; white-space: nowrap; }
 #hud-speed b { font-size: 76px; font-weight: 800; letter-spacing: -.02em; font-feature-settings: 'tnum'; }
 #hud-speed span { font-size: 20px; font-weight: 500; }
@@ -38,6 +38,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9db8cf; fon
 #hud-help { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: auto auto; gap: 7px 14px; align-items: center; font-size: 16px; font-weight: 600; line-height: 1.4;
   opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .3s, transform .3s, visibility .3s; }
 #hud-help.shown { opacity: 1; visibility: visible; transform: none; }
+#hud-help { justify-self: start; box-sizing: border-box; width: max-content; max-width: 100%; margin: 0 0 14px -12px; padding: 12px 18px 12px 12px; background: var(--hud-bg); }
 #hud-help[hidden] { display: none; }
 #hud-pad { order: -1; margin: 0 !important; opacity: 1 !important; }
 #hud-pad[hidden] { display: none; }
@@ -65,10 +66,12 @@ html.touch #hud[data-pad] ~ #touch { display: none; }
   #hud-street { font-size: 32px; }
   #hud-prompt { font-size: 24px; }
 }
-@media (max-width: 1000px) { html.flying #hud-menu { top: 32px; } } /* below the light of the day */
+html.flying #hud-menu { left: auto; right: calc(var(--hud-gap) - 9px); top: auto; bottom: 12px; } /* from the air the top belongs to the day */
+html.flying #hud-card { max-width: calc(100vw - 460px); }
 html.touch #hud-menu { left: 3px; right: auto; top: 6px; bottom: auto; font-size: 16px; }
 html.touch #hud-menu button { min-height: 40px; }
-html.touch.flying #hud-menu { top: 32px; }
+html.touch.flying #hud-menu { left: 3px; right: auto; top: auto; bottom: 0; }
+html.touch.flying #hud-district { display: none; }
 html.touch #hud { left: 14px; }
 html.touch #hud-card { max-width: calc(100vw - 144px); gap: 10px; } /* clear of the sprint button */
 html.touch #hud-speed b { font-size: 40px; }
@@ -96,6 +99,6 @@ html.touch #hud-district { font-size: 13px; }
 #credits-link, #updates-link { position: fixed; bottom: 48px; z-index: 3; color: #fff; font-size: 14px; font-weight: 500; text-shadow: var(--sky-shade); text-underline-offset: 3px; }
 #credits-link { right: var(--hud-gap); }
 #updates-link { right: calc(var(--hud-gap) + 116px); }
-@media (max-width: 1000px) { #credits-link, #updates-link { bottom: 14px; } }
+@media (max-width: 1000px) { html:not(.flying) :is(#credits-link, #updates-link) { bottom: 14px; } }
 html.touch :is(#credits-link, #updates-link) { right: 14px; bottom: 10px; font-size: 12px; }
 html.touch #updates-link { bottom: 30px; } /* clear of the street */
