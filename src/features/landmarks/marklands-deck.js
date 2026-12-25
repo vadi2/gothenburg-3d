@@ -1,5 +1,5 @@
 // The parking deck by the western rows of Marklandsgatan in Högsbotorp: one open floor of pale concrete, level with the street at its south-west corner, where one drives in between
-// two white walls, and 1.5 to 3 m over the ground elsewhere. Outline, floor (28.1 m above the sea) and the stair in the south-east are the city's survey (Baskarta); the stairs in the
+// two white walls, and higher over the ground to the north and east, up to 3 m. Outline, floor (28.1 m above the sea; here 0.15 m over the ground at the way in) and the stair in the south-east are the city's survey (Baskarta); the stairs in the
 // north-west, the walls, the railing and the bays are off its aerial photo of 2025. The faces towards the slope are a guess. The cars: ../deck-cars.js.
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, wall } from './facade.js';
@@ -14,7 +14,7 @@ const cut = (e, t0, t1) => ({ ...e, a: at(e, t0), b: at(e, t1), len: t1 - t0 }),
 const thick = ({ a, b, n: [nx, nz] }) => [a, b, [b[0] - nx * 0.3, b[1] - nz * 0.3], [a[0] - nx * 0.3, a[1] - nz * 0.3]];
 const square = (x0, z0, x1, z1) => from([[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
 const STAIRS = [[square(-2169.1, 4171.5, -2164.2, 4175.9), 2.9], [square(-2169.1, 4175.9, -2164, 4180.4), 2.5], [square(-2157.2, 4227.5, -2151.9, 4234.2), 2.7]]; // each: its outline and height over the deck
-const WINGS = from([[-2172.6, 4227], [-2169, 4227], [-2164.2, 4227], [-2172.6, 4234.1], [-2169, 4234.1]]), WINGED = [[WINGS[0], WINGS[2]], [WINGS[3], WINGS[4]]];
+const WINGED = [[[-2172.6, 4227], [-2164.2, 4227]], [[-2172.6, 4234.1], [-2169, 4234.1]]].map(from); // the two white walls, from end to end
 
 export default [{
   name: 'Marklandsgatan, parking deck', at: [-2154, 4231], origin: AT, heading: 0, door: from([[-2174, 4230.5]])[0], open: true, deck: { ring: RING, y: Y },
@@ -22,7 +22,7 @@ export default [{
 }];
 
 function build(p, f, drop) {
-  const foot = -drop - 0.5, inward = (e) => ({ ...e, n: e.n.map((v) => -v) });
+  const foot = -drop - 0.5;
   p.bare(...RING);
   lid(f, RING, [0, 0], Y, FLOOR);
   for (const e of [north, east, south, west]) {
@@ -36,7 +36,7 @@ function build(p, f, drop) {
     const spot = (t, y) => { const [x, z] = at(e, t, -0.15); return [x, Y + y, z]; }, many = Math.round(e.len / 2.5);
     for (const y of [0.6, HIGH]) p.limb(spot(0, y), spot(e.len, y), 0.03, 0.03, IRON, 4);
     for (let i = 0; i <= many; i++) p.box(0.06, HIGH - KERB, 0.06, IRON, ...spot((e.len * i) / many, (HIGH + KERB) / 2));
-    for (let t = 11; t < e.len - 10; t += 2.5) f.block(...at(e, t, -2.9), e.n[1], -e.n[0], 5, Y - 0.02, Y + 0.012, 0.09, LINE);
+    for (let t = 1; t < e.len - (e === east ? 6.5 : 9); t += 2.5) f.block(...at(e, t, -2.9), e.n[1], -e.n[0], 5, Y - 0.02, Y + 0.012, 0.09, LINE);
   }
   // The way in, and the white walls beside it.
   const out = (t) => { const [x, z] = at(gate, t, OUT); return [x, p.ground(x, z) + 0.03, z]; };
@@ -44,10 +44,9 @@ function build(p, f, drop) {
   f.quad(FLOOR, [gate.a[0], Y, gate.a[1]], [gate.b[0], Y, gate.b[1]], out(gate.len), out(0), [0, 1, 0]);
   for (const [[x0, z], [x1]] of WINGED) p.block(x0, x1, foot, Y + HIGH, z - 0.12, z + 0.12, WHITE);
   for (const [ring, high] of STAIRS) {
-    const [[x0, z0], , [x1, z1]] = ring;
-    for (const e of edges(ring)) wall(f, e, foot, Y + high, HOUSE);
+    const [[x0, z0], , [x1, z1]] = ring, sides = edges(ring), deckward = sides[z0 > 0 ? 0 : 1]; // its door opens on to the deck
+    for (const e of sides) wall(f, e, foot, Y + high, HOUSE);
     lid(f, ring, [(x0 + x1) / 2, (z0 + z1) / 2], Y + high, FELT);
-    const deckward = edges(ring)[z0 > 0 ? 0 : 1]; // its door opens on to the deck
     f.block(...at(deckward, deckward.len / 2, 0), ...deckward.n, 1, Y, Y + 2.1, 0.05, DOOR);
   }
 }

@@ -1,4 +1,4 @@
-// The ramps up to the parking decks of Högsbohöjd and on Riksdalersgatan: src/features/landmarks/ draws the decks, here the ground rises at the way in, so that bikes and people get up too.
+// The ramps up to the parking decks of Högsbohöjd, on Riksdalersgatan and on Marklandsgatan: src/features/landmarks/ draws the decks, here the ground rises at the way in, so that bikes and people get up too.
 import { OUT, WAY_IN } from './landmarks/marklands-deck.js';
 import { LONG, RAMP } from './landmarks/riksdaler-deck.js';
 

@@ -1,5 +1,5 @@
-# South of Högsbotorp, just beyond the edge of the map: long houses that go down the hill in steps. All but the first come from beyond_edge.py.
-# Cut where the map's outlines step; the eaves are measured on the city's survey as in measure_heights.py.
+# South of Högsbotorp, at and beyond the old edge of the map: long houses in steps, and point houses, garages, an office and a hall whose roofs the map has wrong.
+# All but the first and the garages at -1802,4114 come from beyond_edge.py. Cut where the map's outlines step or the aerial photo of 2025 shows a seam; the eaves are measured on the city's survey as in measure_heights.py.
 BLOCKS = [
     # A long curved house, and beside it three that go down the hill in steps; one outline on the map
     ((-23269, -41231), 24, [

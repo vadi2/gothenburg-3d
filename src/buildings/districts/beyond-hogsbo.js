@@ -15,7 +15,7 @@ const marklands = (x, z, bays) => slab('#ab9875', {
   frontons: z.map((at) => ({ at: [x, -at], bays, storey: 1, gable: [[1, 0], [0, 0.1]], sheet: '#74858f', deep: 7 })),
 });
 
-// One of three in steps, each floor set back over the next one down the hill: a dark box on its roof.
+// One of three in a row, each a floor higher than the next one down the hill, with a dark box on its roof.
 const step = (h, x, z) => slab('#ddd5c2', {
   roof: 'flat', tiles: undefined, felt: '#3a4042', cap: '#4a5052', board: 0.3, balcony: { cols: ['#c9b9a0'], every: 2 }, noPlant: 1,
   tower: { ring: [[-3.6, -3.4], [3.6, -3.4], [3.6, 3.4], [-3.6, 3.4]].flatMap(([a, b]) => [x + a * 0.88 + b * 0.47, -(z + a * -0.47 + b * 0.88)]), h: h + 2.4, blind: 1, gable: '#4a5052', wall: '#4a5052', cap: '#59636c' },
@@ -46,8 +46,8 @@ export const LOOKS = {
   southOffice: slab('#c9b79a', { roof: 'flat', tiles: undefined, sheet: TILES, skirt: [1.7, 0.7, '#5f6d77'], plain: 1, balcony: undefined }),
   southOfficeWest: slab('#c9b79a', { roof: 'skillion', pitch: 0.15, falls: [-2000, -4445], tiles: undefined, sheet: '#a8615a', eaves: 0.2, plain: 1, shut: 1, balcony: undefined }),
   southTiled: { ...HOGSBO.hogsboShed, walls: ['#7c5d53'], brick: 1, cap: undefined, roof: 'gabled', pitch: 0.4, felt: TILES },
-  // Two wings under tiles and a broad roof between them, all with ridges of one height.
   southCare: slab('#e2ddd0', { hall: 4, roof: 'hipped', pitch: CARE_PITCH, tiles: 2, sheet: '#a4afb0', plain: 1, balcony: undefined, works: CARE_PANELS }),
+  // Two wings under tiles and a broad roof between them, all with ridges of one height.
   southHall: slab('#b98f78', { brick: 1, pitch: 0.37, ridge: [0, 1], tiles: undefined, felt: TILES, plain: 1, balcony: undefined }),
   southHallMiddle: slab('#b98f78', { brick: 1, pitch: 0.19, ridge: [1, 0], tiles: undefined, felt: TILES, plain: 1, balcony: undefined }),
   southShop: slab('#b7b3a8', { roof: 'flat', tiles: undefined, felt: '#66757f', cap: '#c9ced1', board: 0.3, plain: 1, balcony: undefined,

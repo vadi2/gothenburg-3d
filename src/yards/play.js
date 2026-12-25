@@ -4,7 +4,7 @@ import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { doorways } from '../features/elbow-room.js';
 import { SORTS, PAINTS } from './play-models.js';
 import { isPlikta, plikta } from './plikta.js';
-import { hogsboPlay } from './hogsbo-play.js';
+import { hogsboPlay, yardThings } from './hogsbo-play.js';
 import { nurseryThings, skarPlay } from './skar-play.js';
 import { fenceRound, fenceBars } from './preschool.js';
 import { softGround, SOFT } from './soft-ground.js';
@@ -41,7 +41,7 @@ export function* placePlay(ctx, landuse) {
     const inside = (x, z) => rings.reduce((on, r) => on !== pointInRing(x, z, r), false);
     if (a.c === 'playground' && isPlikta(inside)) { places.push(plikta(ctx)); continue; }
     const seed = [Math.round(minx), Math.round(maxz)], kit = KITS.find(([most]) => (a.c === 'playground' ? m2 : m2 / 5) < most)[1];
-    const paint = Math.floor(hash(...seed, 1) * 0.999 * PAINTS.length), turn = longestSide(rings[0]), given = nurseryThings(ctx, inside), things = given ?? [];
+    const paint = Math.floor(hash(...seed, 1) * 0.999 * PAINTS.length), turn = longestSide(rings[0]), given = nurseryThings(ctx, inside) ?? yardThings(ctx, inside), things = given ?? [];
     const fence = fences.get(a), posts = fence ? fenceBars(fence) : [], soft = (x, z) => !sandy(x, z);
     for (const [i, sort] of given ? [] : kit.entries()) {
       yield;

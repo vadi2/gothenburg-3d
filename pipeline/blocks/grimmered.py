@@ -1,5 +1,6 @@
 """Two villas in Grimmered with a lower part under the same outline: a garage and two small wings, and a low back. docs/reference/grimmered.md.
-Outlines are the map's, cut where the city's aerial photos of 2015 to 2025 show the seams; the heights are guessed from the shadows. The form is that of BLOCKS in split_blocks.py."""
+Outlines are the map's, cut where the city's aerial photos of 2015 to 2025 show the seams; the heights are guessed from the shadows.
+And three houses in steps on the western edge, their eaves measured on the city's survey (Baskarta). The form is that of BLOCKS in split_blocks.py."""
 FLAT = {"rs": "flat"}
 WING = {**FLAT, "fc": "#e3c98f"}  # as the house: `yellow` in src/buildings/districts/grimmered.js
 BLOCKS = [

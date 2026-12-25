@@ -12,7 +12,7 @@ import { COURT_GROUND } from '../yards/kalleback-court.js';
 import { RING_GROUND } from '../yards/kalleback-ring.js';
 import { STEP_GROUND } from '../yards/kalleback-steps.js';
 import { SITE, SITE_GROUND } from '../yards/kalleback-site.js';
-import { HOGSBO_GROUND } from '../yards/hogsbo-play.js';
+import { HOGSBO_GROUND, HOGSBO_YARD } from '../yards/hogsbo-play.js';
 import { SKAR_GROUND } from '../yards/skar-play.js';
 import { TERRACE_GROUND } from '../yards/skar-terraces.js';
 
@@ -94,7 +94,7 @@ export default {
   },
 };
 
-const BUILDING_SITE = SITE.flat();
+const BUILDING_SITE = SITE.flat(), HOGSBO_YARD_FLAT = HOGSBO_YARD.flat();
 /** (x, z) => whether that is on a pitch, or on Kallebäck's building site: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);
@@ -107,7 +107,7 @@ function finder(pitches) {
     const a = (-turn * Math.PI) / 180, wide = radius + (lanes ? lanes * LANE : GRAVEL_TRACK), r = straight + wide;
     grid.insert({ x, z, hl: straight, hw: 0, wide, c: Math.cos(a), s: Math.sin(a) }, x - r, z - r, x + r, z + r);
   }
-  return (px, pz) => pointInRing(px, pz, BUILDING_SITE) || grid.at(px, pz).some(({ x, z, hl, hw, wide, c, s }) => {
+  return (px, pz) => pointInRing(px, pz, BUILDING_SITE) || pointInRing(px, pz, HOGSBO_YARD_FLAT) || grid.at(px, pz).some(({ x, z, hl, hw, wide, c, s }) => {
     const dx = px - x, dz = pz - z, u = Math.abs(dx * c - dz * s) - hl, v = Math.abs(dx * s + dz * c) - hw;
     return wide ? Math.hypot(Math.max(u, 0), v) < wide : u < 0 && v < 0;
   });
