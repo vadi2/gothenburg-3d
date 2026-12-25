@@ -71,8 +71,7 @@ const place = (ctx, things, edge = []) => {
   return { x, z, r: Math.max(...at.map((t) => Math.hypot(t.x - x, t.z - z))) + 4, edge, things: at };
 };
 
-/** Is that the playground at Spelmansplatsen? inside(x, z): is that in it? */
-export const isSpelmansplatsen = (inside) => inside(3220, -941.2);
+/** The play yard and the wall, as play.js wants them. */
 export const harlandaPlay = (ctx) => [
   // Boards where the sand meets grass, none where it meets a path.
   place(ctx, YARD, [[3216.2, -926.7, 3218.4, -923], [3218.4, -923, 3222.5, -916.1], [3222.5, -916.1, 3225.9, -917.7], [3225.9, -917.7, 3228.6, -919]]),
