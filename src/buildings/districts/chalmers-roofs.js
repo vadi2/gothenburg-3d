@@ -1,4 +1,4 @@
-// What stands on the roofs of the student housing round the lawn north of chemistry, on the copper-roofed house beside it and on chemistry's western wing:
+// What stands on the roofs of mathematics, physics, the student housing round the lawn north of chemistry, on the copper-roofed house beside it and on chemistry's western wing:
 // `works` for ../roof-works.js. Traced in the city's aerial photo of 2025 (CC0), with the lean of each roof taken out. Metres east and south.
 // How high the upper floors are is judged by their shadows: a guess to within a metre. What the pieces on the terrace are is a guess too. docs/reference/johanneberg.md
 
@@ -28,4 +28,18 @@ export const CHEMISTRY = [
   box([552.6, 1784.2, 563.6, 1779, 584.6, 1822, 573.4, 1827.4], 'johannebergRose', 3.4),
   box([575.4, 1826.2, 584.8, 1821.8, 592.2, 1836.6, 583.6, 1841.3], 'johannebergRose', 3.4),
   ...[[573.6, 1793.4], [577.4, 1800.8], [581.2, 1808.2]].map(([x, z]) => box([x - 2.9, z - 2.3, x + 0.7, z - 4, x + 3.6, z + 2.1, x, z + 3.8], 'pale', 2.4)),
+];
+/** Mathematics: a strip of roof lights along its middle, two chimneys, vents and a few solar panels. */
+export const MATHEMATICS = [
+  { at: [636.7, 1876.6, 649.2, 1901.1, 647.8, 1901.9, 635.3, 1877.4], skin: 'glass', walls: 0.8, rise: 0.5 },
+  ...[[640.5, 1880], [646.5, 1887]].map(([x, z]) => box([x - 0.9, z - 0.5, x + 0.5, z - 1.2, x + 1, z + 0.4, x - 0.4, z + 1.1], 'rose', 2.4)),
+  ...[[642.5, 1897.5], [645, 1902]].map(([x, z]) => box([x - 1.4, z - 0.5, x + 0.5, z - 1.4, x + 1.4, z + 0.5, x - 0.5, z + 1.4], 'pale', 1.5)),
+  box([651.6, 1896.4, 655.2, 1894.6, 656.5, 1897.2, 652.9, 1899], 'panel', 0.9),
+];
+/** The pale room on the low house beside it. */
+export const LECTURE_ROOM = [box([628.6, 1901.4, 633.6, 1899.4, 635.2, 1907.4, 632, 1908.8], 'pale', 2.6)];
+/** Physics by the lane: a pale roof with a higher part along its middle that widens to the south, and two hatches. */
+export const PHYSICS = [
+  box([541, 1834, 545.5, 1832.5, 571, 1908, 560.5, 1912], 'light', 1.9),
+  ...[[564, 1914.6], [568.6, 1919]].map(([x, z]) => box([x - 2, z - 0.5, x + 1.2, z - 1.9, x + 2, z + 0.5, x - 1.2, z + 1.9], 'dark', 1.6)),
 ];
