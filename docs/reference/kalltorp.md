@@ -98,7 +98,7 @@ Mostly beyond the ground of the game, which ends at x 4784, so these 525 houses 
 ## The ground
 61% of the ground is green in the photo of 2025. The game had paved most of it round the blocks and much of it between the villas, 10 ha in all, because `build_terrain.py` paves wherever houses stand close. With grass there, the game's own hedges, fences and beds came as well: they are only set where the ground is not paved. Which plot has a hedge and which a fence is a guess; OpenStreetMap knows 101 hedges and 18 fences here that are not used yet.
 
-**Yards of asphalt** (`pipeline/asphalt_yards.py`, "Kålltorp (T68)"): 30 yards, car parks and drives, traced by eye on the photo of 2025, to about a metre. Those too small for the grid of the ground, three garage drives, are left out.
+**Yards of asphalt** (`pipeline/asphalt_yards.py`, "Kålltorp (T68)"): 32 yards, car parks and drives, traced by eye on the photo of 2025, to about a metre. Those too small for the grid of the ground, three garage drives, are left out.
 
 **Roof windows** (`PANES` in `districts/kalltorp.js`): which slopes of the courtyard blocks and of Munkebäckstorget have a row of them was read off the photo of 2025; how many there are and
 where in the row is a guess. North slopes lie in shadow, so some may be missed.
@@ -122,8 +122,17 @@ Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of
 - **Villas with low annexes** (seven, x 3532 to 3886) and a garage with a room above its end (3508,-660): each part at its measured height.
 - **Measured**: outlines and eaves (base map); colours of the roofs of the annexes and of the station (photo of 2025). **Guesses**: walls, doors and windows of the annexes.
 
+## Doors
+777 doors at house numbers and 7 more entrances, both from OpenStreetMap (`pipeline/entrances.py`). In Kålltorp a number at a wall is a door: of 118 entrances on the map 84 carry the number themselves, and where the photo of 2025 shows footpaths they lead there.
+- **By hand** (`BY_HAND` in `districts/entrances.js`): five villas whose door opened onto a shed, one at its steps and the gap in its fence (3463,-473), the long flats behind the school (3873,-534), where the paving meets the wall. Number 14B of Munkebäcksgatan is moved to the side of its bay, because a shed stands in front.
+- **Guesses**: the look of every door. Rendered villas without a number at the wall get a front door and one to the garden, on their longest walls.
+
+## Play yards and courts
+`src/yards/kalltorp-play.js`: the school yard (3860,-430), the playground (3805,-1100), the yard of the nursery (3572,-1412) and the ground behind the northern school (3890,-855); two courts of artificial grass (3890,-855; 3884,-487) in `pipeline/pitches.py`.
+- **Read by eye** from the photo of 2025, to about half a metre: where sand, pale ground, rubber and grass lie, and where play things stand. **Guesses**: which thing it is, its colour and height, and the size of the goals.
+
 ## Still missing
 - What stands on the roofs of the new estate's neighbours by the tram line and of about 20 other houses.
-- Heights and floors: they wait for the count of floors of the whole city.
+- Floors: they wait for the count of floors of the whole city. The eaves of 35 houses were measured again on the base map on 25 December (`pipeline/heights.json`).
 - The front gardens with low walls along Björcksgatan.
 - The glass on the balconies of Nya Munkebäck, the two paintings (T09).
