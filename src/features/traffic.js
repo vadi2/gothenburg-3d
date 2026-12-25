@@ -789,21 +789,21 @@ export default {
       }
       if (!zones.length) return Infinity;
       zones.sort((p, q) => p[0] - q[0]);
-      let stop = Infinity, waiting = 0;
+      let stop = Infinity, waiting = 0, slanted = false;
       for (let i = zones.length - 1; i >= 0; i--) {
         const [start, end, l, at] = zones[i];
         if (l && (v.speed * v.speed) / (2 * Math.max(start, 0.1)) > 5) continue;           // too late to stop
         let hold = Math.min(room, stop) < end + length;
         if (l && v.amongPeople && crowd.length && v.courtesy <= PATIENCE && start < reach + length) {
           const who = atZebra(l, at, v.y);
-          if (who === 2 || (who === 1 && !on && !(l.to.crossing?.signal && l.length - at < 30))) { hold = true; waiting = Math.max(waiting, who); }
+          if (who === 2 || (who === 1 && !on && !(l.to.crossing?.signal && l.length - at < 30))) { hold = true; waiting = Math.max(waiting, who); slanted ||= stretch(l, at)[0] > ZEBRA_STOP + 1; }
         }
         if (hold) stop = start;
       }
       v.room = Math.min(room, stop);
       if (stop > reach) return Infinity;
       if (waiting) {
-        if (v.speed < 0.5) { v.courtesy += dt * (waiting === 1 ? 1 : 0.3); v.since = 0; }
+        if (v.speed < 0.5) { v.courtesy += dt * (waiting === 1 ? 1 : slanted ? 0 : 0.3); v.since = 0; } // pushing in between those who come at a slant only blocks them
         v.stuck = Math.min(v.stuck, 2);
       }
       return follow(v, stop + MIN_GAP, 0, desired);
