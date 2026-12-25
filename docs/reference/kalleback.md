@@ -27,6 +27,9 @@ Roofs of Kallebäcks Terrasser and of the office are nearly black in the photo o
 **What stands on the roofs** (`districts/kalleback-tops.js`), towers and slabs from Smörgatan to Terrasser: *seen* on the photo of 2025: which roof has a set back storey, lift houses, a raised strip or a rim, and where on the roof.
 *Measured*: the height of the walls (survey; it gives one height a house, 2.1 m lower than the game's base throughout, so the walls here agree with it). *Guess*: how high each thing on a roof stands (from its shadow, to about a metre), its walls and windows, and the
 place of the lift house on the northern cream tower, half hidden by the lean of the photo. The four pale slabs have three lift houses each. The raised parts have the tone of the roof below them; the grey tops over the white roof of the brown-ribbed tower are not told apart.
+The three slabs under green sheet (2602, 2780; 2620, 2827; 2639, 2875) have two broad lift houses and a narrow one between them in the same sheet, the northernmost also three grey boxes on its north side (T55): place and size *seen*, 2.2 m high a *guess*.
+
+**The long house 2459, 2268** (T55): *seen* white balconies on the south front, four on the middle part and two on each wing, and the paved ways that end between them; that there is a door at the end of each way, and none to the north, is a *guess*.
 
 **The round house** at (3034, 2755): 15 m across (survey) under a low cone of pale grey sheet with a pipe in the middle (photo of 2025). *Guess*: its walls and windows, and how steep the cone is. The pipe is not there.
 
@@ -44,7 +47,7 @@ One height each on the map; the survey has several. Metres above the sea; in the
 - **Asphalt that the map does not know** (photo of 2025; `YARDS` in `pipeline/asphalt_yards.py`): the court between the four towers (2725, 2680), in front of the garages (2800, 2705), the car park by the pitch
   (2857, 2665), round the northern point house (2590, 2505), beside the street at (2545, 2450), and between the third slab and the pavilion (2550, 2680).
 - **Asphalt round both** (photo of 2025, T55): between the wings of the office of 2002, along its west side and before the hall in the east; the forecourt with the turning circle and the strip of bays before the other. *Guess*: the two doors by that circle.
-- **Not done:** the third round stair (3166, 3345), the glass pyramid between the wings.
+- The three round stairs (one at 3166.9, 3341.6 since 25 December) stand on the ground, not on the roof. **Not done:** the glass pyramid between the wings.
 
 ## Däckshuset, Smörgatan 23 to 27 (3023, 3048), Erik Friberger 1960
 

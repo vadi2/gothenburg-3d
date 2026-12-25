@@ -120,6 +120,16 @@ export function insetRing(r, d) {
   return flips(r, out) ? null : out;
 }
 
+/** `fixed` without the walls that go straight on into a free one: a lower wing that covers only a part of a front. */
+export function wholeWalls(r, fixed) {
+  const n = r.length, out = { ...fixed };
+  for (let turns = 0; turns < n; turns += 2) for (let i = 0; i < n; i += 2) {
+    const h = (i + n - 2) % n, k = (i + 2) % n, ax = r[i] - r[h], ay = r[i + 1] - r[h + 1], bx = r[k] - r[i], by = r[k + 1] - r[i + 1];
+    if (!out[h] !== !out[i] && ax * bx + ay * by > 0 && Math.abs(ax * by - ay * bx) < 0.2 * Math.hypot(ax, ay) * Math.hypot(bx, by)) out[h] = out[i] = 0;
+  }
+  return out;
+}
+
 /** insetRing() where the walls with `fixed[i]` stay where they are. Null if an edge would flip, or a corner between a fixed wall and a free one is nearly straight. */
 export function insetFree(r, d, fixed) {
   const n = r.length, out = new Array(n);
