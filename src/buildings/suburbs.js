@@ -47,7 +47,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `gable`: end walls without windows, in this colour.
  * `gates`: a shed or a row of garages has its doors on the wall that faces this way, [east, north], instead of on one by lot.
  * `glazed`: balconies with glass fronts.
- * `grounded`: 1 for doors on the real ground of a long wall that crosses a hollow or a slope, not only on the line between its corners, see districts/ground-doors.js.
+ * `grounded`: 1 for doors on the real ground of a long wall that crosses a hollow or a slope, not only on the line between its corners, see districts/ground-doors.js. 2: also where the ground lies a storey or more above or below the ground floor, and in end walls over 12 m if it is `plain`; the wide entrances of MODERN go to the most level bay.
  * `h`: height in decimetres and how much it varies.
  * `hall`: so many rows of windows, however high the walls.
  * `hearth`: 1 for a chimney on a home under 60 m2 too.
@@ -71,7 +71,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `set`: a top floor set back, [height, metres in from the edge, wall], or with a fourth number so many steps, edged with `cap`.
  * `sheet`: a pitched roof of metal in this colour, or one of these.
  * `crossSheet`: colour of the sheet on the gables across the ridge (`b.gables`), where the main roof has tiles.
- * `sheetBy`: { col, at: [[x, z], …] }, the slopes that fall towards the nearest of these points, in the yards, are sheet in this colour.
+ * `sheetBy`: { col, at: [[x, z], …] }, the slopes that fall towards the nearest of these points, in the yards, are sheet in this colour; with a `skirt` the flat middle is sheet as well.
  * `shop`: a front of glass with canopy and entrances on a bare wall, see districts/shopfront.js.
  * `shut`: no doors, for a part of a house that is entered through another.
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle, 1 to run on level where another house stands against it] (on an outline too crooked for it: the ordinary roof).

@@ -17,6 +17,9 @@ const GONE = [[4059, -1739, 6], [4020, -1238, 6], [3884, -848, 26], [3789, -494,
   [4535, -677, 6], [4308, -627, 6], [4309, -613, 6], [4306, -887, 6], [4339, -1132, 6], [4594, -1311, 6], [4552, -1255, 6], [4184, -1368, 6], [4126, -1283, 4], [4874, -960, 12], [4945, -1502, 30], [4683, -987, 6], [4930, -1533, 6], [4769, -765, 4],
   [-1040, -2605, 3], [-1041, -2583, 3], [-1044, -2621, 3], [-4009, 3088, 5], [-4062, 3126, 4], [-1823, 4268, 4], [-1822, 4272, 4], [-1634, 4312, 4], [-2076, 4370, 5], [-2516, 4144, 4], [3990, 3139, 9],
   [2987, 4175, 8], [2644, 4192, 8], [3137, 4378, 8], [2585, 4381, 8], [3000, 4396, 8], [3053, 4401, 8], [2981, 4523, 12], [2997.5, 4520.5, 5], [2902, 4257, 4], [-4052, 3668, 4]]; // x, z, m around: no house there any more, or a second box for one; see pipeline/beyond_edge.py, skar-late.js and docs/reference/south-edge.md
+const BUILT = [-4500, -3200, -2600, 700];    // x0, z0, x1, z1, m: here every house is in buildings.json, see STRIPS in pipeline/beyond_edge.py ...
+const ACROSS = [[-4497, -2369, 2], [-4464.5, -2334, 2]]; // ... but one that stands across the western side: x, z, m around, of its two boxes in there
+const inside = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
 const TOUCH = [-0.3, 0, 0.3].flatMap((along) => [0, -0.3, 0.3].map((across) => [along, across])); // where such a house may meet a box, in parts of its length and depth
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
 const TREES = {                        // spacing of trees in the woods, m, up to so far beyond the map (then the last); beyond `simple` m
@@ -238,7 +241,7 @@ function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
     fu > fv ? a + (b - a) * fu + (e - b) * fv : a + (e - d) * fu + (d - a) * fv);
 }
 
-const inReal = (x, z) => REAL.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
+const inReal = (x, z) => REAL.some((area) => inside(area, x, z));
 
 /** Is there one of the real streets of REAL here, its pavement included, or a path? `more`: m beside a path that count too. */
 function onStreet(ctx, x, z, more) {
@@ -437,8 +440,10 @@ export async function placeHouses(ctx, { houses, unit, x0, z0, x, z, w, d, angle
       const u = long * along, v = short * across, x = px + Math.cos(turn) * u + Math.sin(turn) * v, z = pz - Math.sin(turn) * u + Math.cos(turn) * v, c = ctx.blockedAt(x, z);
       return ctx.terraceAt?.(x, z) || c?.kind === 'building' && out((c.minx + c.maxx) / 2, (c.minz + c.maxz) / 2) > 0;
     };
+    const within = ([x, z, r]) => Math.hypot(px - x, pz - z) < r;
+    if (inside(BUILT, px, pz) && !ACROSS.some(within)) continue;
     if (out(px, pz) < CITY && TOUCH.some(taken)) continue;
-    if (GONE.some(([gx, gz, r]) => Math.hypot(px - gx, pz - gz) < r)) continue;
+    if (GONE.some(within)) continue;
     const pitched = kind[i] !== 2 && short < 15 && high < 16, eaves = pitched ? Math.max(2.3, high - short * 0.2) : high;
     cellAt(px, pz)[kind[i] === TANK ? 'tanks' : pitched ? 'pitched' : 'flat'].push([px, pz, long, eaves, kind[i], (i * 0.61803) % 1, kind[i] === TANK ? i * 2.4 : turn, short]);
     if (out(px, pz) < SOLID) {
