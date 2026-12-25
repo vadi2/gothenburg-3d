@@ -1,6 +1,7 @@
 // The river, the canals and the moat lie lower than the streets beside them. The ground and the parks are cut open along
 // their shores, so that quay walls and banks (features/bridges.js) have something to stand in.
 // No three.js or ctx here: the workers for the ground run this too.
+import { HOLE } from '../bridges/moat-steps.js';
 import { moorings } from '../landmarks/afloat.js';
 import { pointInRing } from './geo.js';
 
@@ -14,11 +15,11 @@ export const lowWater = (h) => Math.max(0, h - 1.1) * 1.5 + 0.05 - DROP;
 /** Where a pile ends: 0.4 m under the surface of the water. Ponds are not lowered: theirs is the ground of the map, and on a hill `lowWater` lies far above it. */
 export const pileFoot = (h) => Math.min(h, lowWater(h)) - 0.4;
 
-/** Outlines [x, z, ...] of the low water, one list of rings per area. Islands that are really moored ships are left out. */
+/** Outlines [x, z, ...] of the low water and of what is sunk beside it, one list of rings per area. Islands that are really moored ships are left out. */
 export function lowRings(water, buildings) {
   const at = moorings(buildings);
-  return water.filter(isLow).map((w) => w.r.filter((r, k) => !k || !at.some(([x, y]) => pointInRing(x, y, r)))
-    .map((r) => Float64Array.from(r, (v, i) => (i % 2 ? -v : v) / 10)));
+  return [...water.filter(isLow).map((w) => w.r.filter((r, k) => !k || !at.some(([x, y]) => pointInRing(x, y, r)))
+    .map((r) => Float64Array.from(r, (v, i) => (i % 2 ? -v : v) / 10))), [Float64Array.from(HOLE)]];
 }
 
 /** Cuts the areas out of other shapes. */

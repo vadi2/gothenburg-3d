@@ -8,9 +8,10 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
 - Lawn, gravel or paved: the city's aerial photo of 2025, taken before the leaves came out. Green is lawn. Grey in the sun stays paved. The rest is gravel, but where the game already draws grass that grass stays unless the photo clearly shows gravel.
 
 - Outside the yards the game knows paved ground only every 32 m. Where the photo shows grass on ground that would be drawn as paving, a strip of grass
-  lies there (about 430 strips, 6.3 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
-  drawn as grass, asphalt does (49 pieces, 9.4 ha: the field and the car parks on Heden, Ullevi's forecourt, the oval by Burgården, the bus yard at
-  Drottningtorget, the ground round Karlatornet). Not in Team B's districts. The strips add no trees of their own: those stand
+  lies there (about 430 strips, 6.2 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
+  drawn as grass, or as gravel with weeds (what the game invents on paved land far from houses), asphalt does (160 pieces, 58 ha: Frihamnen's piers, the bus yard at Gullbergsvass,
+  the field and the car parks on Heden, Ullevi's forecourt). It closes over the rows of cars and up to the kerb, the wall and the water, but not over
+  anything green of more than 120 m², nor over deep shade. Not over the cuttings where highways and railways go underground, and not in Team B's districts. The strips add no trees of their own: those stand
   where the photo shows crowns. The hedges, shrubs and sheds the game invents round houses everywhere may stand on them (60 rows of plants do).
 
 - Walls, fences and hedges stand where the city has surveyed them (`INNER` in `pipeline/plot_edges.py`; Baskarta), walls as high as the scanned ground says.
@@ -19,8 +20,8 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
   Left out: lines more than 25 m from a home, and what the game already draws from another source (bridges, highways, quays, cemeteries, preschools, pitches).
   Where the survey shows a yard closed all round, it can't be entered by bike: a dozen small ones, the largest 460 m² at (-943, 1533).
 
-- Building sites and cleared land (`pipeline/building_sites.py`): the map knows where they are, and the game laid them with slabs. 76 areas, 64 ha, in the whole city
-  but Team B's districts, have what the photo shows: grey crushed stone (31 ha: Packhusplatsen, Skeppsbron, Frihamnen), reddish stone (27 ha: Gullbergsvass) or grass (6 ha). Steep ground keeps its rock and turf.
+- Building sites and cleared land (`pipeline/building_sites.py`): the map knows where they are, and the game laid them with slabs. 76 areas, 62 ha, in the whole city
+  but Team B's districts, have what the photo shows: grey crushed stone (30 ha: Packhusplatsen, Skeppsbron, Frihamnen), reddish stone (27 ha: Gullbergsvass) or grass (5 ha), and new asphalt at (-2227, -539). Steep ground keeps its rock and turf.
   Scrub looks straw-coloured in the photo, before the leaves came out, and is grass here. The containers, huts and heaps on them are invented, as before.
 
 - Hisingen, Olskroken, Redbergslid and Gamlestaden (`NORTH`): 86 yards, 9.4 ha, whose rim is walls of blocks of flats or offices for at least three quarters
@@ -32,6 +33,7 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
   Its surveyed fences are of steel (`TERMINAL` in `pipeline/plot_edges.py`), which is a guess from their thin line in the photo.
 
 **Assumed**
+- On the quay west of Masthugget (-2868, 1154) the photo shows some fifty containers and trailers in rows. The game puts rows of containers there: how many and where is invented. The surveyed fences there are left out, as the game would make garden fences of them.
 - Asphalt that is left on a building site looks like grey stone in the photo and is drawn as that. A patch of one stone under 2000 m² takes the colour of the stone round it.
 - Grey gravel and asphalt look the same in the photo. The field on Heden may be gravel in part.
 - About a tenth of the yards' ground is too dark in the photo to tell: gravel there, unless the game already draws grass, which stays, or it lies on a hillside, which keeps its grass and rock.
