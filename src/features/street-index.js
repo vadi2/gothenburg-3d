@@ -2,7 +2,7 @@
 // use it to keep things off the carriageway and turn them towards it. Built once, in slices.
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { dividedPath, highwayLanes, isHighway, isRamp, linesOf, roadWidth, wornLanes } from '../core/road-width.js';
+import { dividedPath, highwayLanes, isHighway, isRamp, linesOf, noPavement, roadWidth, wornLanes } from '../core/road-width.js';
 import { roadTapers, tapered } from '../core/road-taper.js';
 import { BIKE_LANE, bikeLanesOn, withBikeLanes } from '../core/bike-lanes.js';
 import { carriagewayRed, settStreet, sharedStreet, walkingArea, walkingOnly, WIDE } from '../core/street-stone.js';
@@ -160,9 +160,7 @@ function insideOf(o, x, z) {
 /** Has the street p no pavement beside x,z, on the side of the offset ex,ez? 0: it has, 1: only a kerb, 2: no kerb either. From pipeline/no_pavements.py. */
 export function bareSide(p, x, z, ex, ez) {
   if (!p.np) return 0;
-  const at = (p.from + along(p, x, z)) * 10;
-  let sides = 0;
-  for (let i = 0; i < p.np.length && p.np[i] <= at; i += 2) sides = p.np[i + 1];
+  const sides = noPavement(p.np, p.from + along(p, x, z));
   return sides & (ez * p.ux - ex * p.uz > 0 ? 2 : 1) ? (sides & 4 ? 2 : 1) : 0;
 }
 export function along(p, x, z) {

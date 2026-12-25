@@ -48,6 +48,11 @@ def steady(sides, step):
     return out
 
 
+def said_before(np, metres):
+    """The sides that "np" has at this distance along the street."""
+    return next((np[i + 1] & (LEFT | RIGHT) for i in range(len(np) - 2, -1, -2) if np[i] <= metres * 10), 0)
+
+
 def fix(segs, ways):
     """Marks the streets. Returns the metres of street side without a pavement by class, and those of lanes without a kerb."""
     from shapely import STRtree
@@ -59,14 +64,13 @@ def fix(segs, ways):
             continue
         line = line_of(s["p"], 0.1)
         n = max(1, round(line.length / STEP))
-        sides, known = [], False
+        sides, old = [], s.pop("np", [])
         for i in range(n):
             share = (i + 0.5) / n
             k = nearest_way(line, share, shapes, tree)
             if k is None:
-                sides.append(0)
+                sides.append(said_before(old, line.length * share))  # beyond the edge of these ways: as beyond_edge_streets.py has it
                 continue
-            known = True
             bits = without(ways[k]["t"])
             if bits in (LEFT, RIGHT):
                 at = line.interpolate(line.length * share)
@@ -74,9 +78,6 @@ def fix(segs, ways):
                 if ux * vx + uz * vz < 0:  # drawn the other way round
                     bits ^= LEFT | RIGHT
             sides.append(bits)
-        if not known:
-            continue  # beyond the edge of the ways, where beyond_edge_streets.py has said it
-        s.pop("np", None)
         lane, stretches = s["c"] in LANES and 0 < s.get("w", 99) / 10 <= LANE, []
         for bits, first, places in steady(sides, line.length / n):
             if bits:

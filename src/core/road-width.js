@@ -89,3 +89,10 @@ export function linesOf(s) {
   }
   return MAIN.has(s.c) ? laneLines(s) : [];
 }
+
+/** The sides of a street without a pavement, m metres along it: 1 left, 2 right, 3 both, 7 both and no kerb either. np: of roads.json, from pipeline/no_pavements.py. */
+export function noPavement(np, m) {
+  let sides = 0;
+  for (let i = 0; np && i < np.length && np[i] <= m * 10; i += 2) sides = np[i + 1];
+  return sides;
+}
