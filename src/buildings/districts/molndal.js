@@ -84,6 +84,7 @@ export const LOOKS = {
   edgeVillaSheet: villa(LIGHT, { roof: 'hipped', tiles: undefined, sheet: '#98a39e' }),
   edgeVillaFlat: flat(LIGHT, { cap: '#e4e3dd' }),
 };
+for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.grounded = 1; // doors on the real ground, see ground-doors.js
 
 // Middle of each house on the map (x east, z south, metres), by look; a third number keeps the height in decimetres that works.js gives such a house.
 const HOUSES = {
@@ -157,7 +158,7 @@ const HOUSES = {
     [2644.5, 3934.6],
   ],
   edgeGlassy: [
-    [2801, 4018, 69], [2857, 4005, 77], [2867, 4106, 94], [2922, 4003, 84],
+    [2867, 4106, 94], [2922, 4003, 84],
   ],
   edgeRedShed: [
     [2960, 4138, 60],

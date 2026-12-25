@@ -24,7 +24,7 @@ seventeen houses in the photo, which all fall within 11 pixels of 2,300, so whic
 | 1550 to 1650, 3570 to 3630 | Long rows of three floors, olive-beige, brown-red tiles |
 
 **Assumed.** Where one house ends in a block (cut where the colour changes in the photo, square through the wing); all walls that face west or into a yard;
-the parking deck (2432, 3974) and the nursery (2340, 3968), which are hidden: only that they are lower than what stands in front;
+the nursery (2340, 3968), which is hidden: only that it is lower than what stands in front (the parking deck beside it: molndal-works.md);
 that a villa is boarded. There are no measured heights here,
 this is Mölndal: they follow from the floors counted, for offices and halls from the size in the photo.
 

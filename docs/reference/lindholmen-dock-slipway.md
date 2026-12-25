@@ -20,6 +20,10 @@ Seen from its south-eastern corner, about -1898,428 (a) facing yaw 291, wet.
 
 **The shore from here to the quay houses** (z 440 to 480): a slope of **loose grey boulders**, curved, without a wall, a walk along the top. In the water before it stand **fourteen short concrete piles, three rows of four and two nearer the shore** (m, about -1945,465), what is left of a pier. *Game*: an upright stone quay wall with two tugs.
 
+**Built** (T08, `src/bridges/slipway.js`): the strips and rails, the beam (0.7 m high after the city's survey, not 1.2), low edges on the other sides, loose stones on 210 m of shore as on the aerial
+photo of 2025, also below the car park to the east, short walls between them, the fourteen stumps; the tugs are gone. Not built: the fenced yard with cabins north of the strips, the walk's lamps with
+bells, the wooden platform at -1890,428, the round beds east of the field, and the shed (T43).
+
 ## Around it
 | House | Real | In the game |
 |---|---|---|
