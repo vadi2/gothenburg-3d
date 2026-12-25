@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T43, T51, T54, T55, T56, T57, T66, T67, T68, T70, T74);
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T43, T51, T54, T55, T56, T57, T66, T67, T68, T70, T73, T74);
 those of gravel go to public/data/landuse.json (T53, T67).
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
@@ -425,6 +425,10 @@ YARDS = {
     # Toltorp, off the photo of 2021 (T62)
     "yard of Toltorpsskolan": [[(917, 4094), (921.5, 4092), (929, 4100.5), (932.5, 4098), (937, 4099), (943.5, 4092), (944, 4093), (937.5, 4100.5), (941.5, 4103.7), (960, 4094), (972, 4084), (990, 4103), (992, 4120), (999.5, 4123.5), (994, 4128), (986, 4131), (983, 4138), (976, 4142),
         (970, 4144), (959, 4144.8), (950, 4143), (945, 4140), (936, 4133), (931, 4128), (926, 4129.5), (923, 4130.5), (922.5, 4126), (916, 4120), (901.5, 4137), (899.5, 4135), (921, 4112), (922.5, 4110.5), (926.5, 4106), (925, 4103)]],
+    # Slätta Damm (T73), off the photo of 2025
+    "filling station on Björlandavägen": [[(-2467, -2438), (-2459, -2447), (-2451, -2444), (-2454, -2437), (-2452, -2432), (-2430, -2429), (-2421, -2431), (-2421, -2418), (-2416, -2411), (-2414, -2405), (-2419, -2396), (-2421, -2386.5),
+        (-2427, -2387), (-2443, -2391), (-2456, -2395), (-2477, -2401), (-2476, -2412), (-2468, -2430)]],
+    "pre-school on Scholandersgatan": [[(-1996, -2516), (-1994, -2519), (-1990, -2526), (-1978, -2524.5), (-1976.5, -2513), (-1970.5, -2512), (-1971, -2507), (-1977, -2505.5), (-1996.5, -2505.5)]],
 }
 # The same, for yards of gravel: they go to public/data/landuse.json
 GRAVEL = {
