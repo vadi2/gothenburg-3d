@@ -1,9 +1,10 @@
-// Asphalt, bays and parked cars round the estates where the city's own streets have ended (REAL in ../core/beyond-edge.js) and lawn or wood was: src/yards/far-yards-plan.js in the east, far-yards-south.js in the south. Laid on the hills of outskirts.js once these are there.
+// Asphalt, bays and parked cars round the estates where the city's own streets have ended (REAL in ../core/beyond-edge.js) and lawn or wood was: src/yards/far-yards-plan.js in the east, far-yards-south.js in the south, far-yards-kaveros.js in the far south. Laid on the hills of outskirts.js once these are there.
 import { flatToXZArray, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
 import { BEDS, BLOCKS, COURTS as EAST_COURTS, DECK, PLAY, RINGS, ROWS, YARDS as EAST_YARDS } from '../yards/far-yards-plan.js';
 import { COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
+import { COURTS as KAVEROS_COURTS, ROWS as KAVEROS_ROWS, YARDS as KAVEROS_YARDS } from '../yards/far-yards-kaveros.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { boardLook, grain } from '../core/board-look.js';
@@ -19,7 +20,7 @@ const STEP = 0.5;                // m: what a bike does not get over
 const THIN = 0.3;                // m: a post, which does not stop the camera
 const PIECES = 3, FLAT = 0.02;   // of a line of 5 m, where the ground bends by more than FLAT m: in one piece its middle sinks into the asphalt on a crest
 const CLEAR = 2.5;               // m beside a yard without a tree
-const YARDS = [...EAST_YARDS, ...SOUTH_YARDS], COURTS = [...EAST_COURTS, ...SOUTH_COURTS];
+const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...KAVEROS_YARDS], COURTS = [...EAST_COURTS, ...SOUTH_COURTS, ...KAVEROS_COURTS];
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
 
 export default {
@@ -54,7 +55,7 @@ export default {
         const roof = Object.create(ctx, { groundAt: { value: () => level - LIFT + 0.02 }, blockedAt: { value: () => false }, postAt: { value: null }, trees: { value: null } }); // the house under it is no obstacle
         for (const row of DECK.rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, deck)]);
       }
-      for (const row of SOUTH_ROWS) jobs.push([ground, row, on]); // last: so all others keep their cars
+      for (const row of [...SOUTH_ROWS, ...KAVEROS_ROWS]) jobs.push([ground, row, on]); // last: so all others keep their cars
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
         const before = cars.length;
         const a = (turn * Math.PI) / 180, ax = Math.cos(a), az = -Math.sin(a), along = Math.hypot(x1 - x0, z1 - z0) / (n - 1), px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * az - pz * ax);

@@ -1,6 +1,6 @@
 # Kaverös and Flatås, beyond the southern edge (z 4660 to 5200)
 
-Read on 25 December 2025 for T60. Sources: the city's survey of the district's heritage, *Kulturmiljöunderlag Frölunda* (goteborg.se, pages 18 to 20 of the part on Kaverös), the city's aerial photos of 2021 and 2025 (CC0),
+Read on 25 December for T60. Sources: the city's survey of the district's heritage, *Kulturmiljöunderlag Frölunda* (goteborg.se, pages 18 to 20 of the part on Kaverös), the city's aerial photos of 2021 and 2025 (CC0),
 the parish's page on Kaverös kyrka, and photos in advertisements for flats in Flatås (looked at only, none is in the repository). Places are x, z in metres.
 
 | Where | What | Walls | Roof |
