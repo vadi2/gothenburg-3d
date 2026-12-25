@@ -32,7 +32,7 @@ ALL = (-9999, 9999)
 # Districts with their outline in src/ui/map/districts.js, and how far west and east in them (m): the rest of Kvillebäcken and of Gamlestaden is industry and docks (T28)
 WHOLE = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (1650, 9999), **dict.fromkeys((
     "Rambergsstaden", "Brunnsbo", "Slätta Damm", "Kärrdalen", "Jättesten", "Kyrkbyn", "Sanna", "Kungsladugård",
-    "Lunden", "Härlanda", "Bagaregården", "Redbergslid", "Olskroken", "Överås"), ALL)}
+    "Lunden", "Härlanda", "Bagaregården", "Redbergslid", "Olskroken", "Överås", "Kärralund"), ALL)}
 WORKS = {"industrial", "commercial", "retail", "railway", "construction", "brownfield"}  # stay as they are, as in build_terrain.py: pale concrete looks like dry grass
 PX = 2000                    # pixels of a tile of 1 km
 WIDE = {"primary": 12, "secondary": 11, "tertiary": 9, "footway": 2, "path": 2, "cycleway": 3, "service": 4}  # m, others 7
