@@ -7,12 +7,27 @@ const LEAST = 2.6; // m of wall that a door needs above its threshold
 const SILL = 0.6; // m over the floor: where the ground is higher, the windows of that floor would stand in it
 const LAST = 61; // the last bay that the shader can give a door
 
+/** Where along the wall from (ax, ay), a part of (dx, dy), the door at x, z stands; null if it is not on this wall. */
+function onWall(x, z, ax, ay, dx, dy, L) {
+  const px = x - ax, py = -z - ay, m = (px * dx + py * dy) / (L * L);
+  return m < 0 || m > 1 || Math.abs(px * dy - py * dx) / L > NEAR ? null : m;
+}
+
+/** Does one of the doors at the ends of footpaths stand on this wall, and not in one of its gateways, through which the path goes on? `bay`: the part of the wall that a door takes. */
+export function pathEndsAt(points, ax, ay, dx, dy, L, gates, bay) {
+  for (let i = 0; i < points.length; i += 2) {
+    const m = onWall(points[i], points[i + 1], ax, ay, dx, dy, L);
+    if (m !== null && !gates.some((q) => m > q[0] - bay && m < q[1] + bay)) return true;
+  }
+  return false;
+}
+
 /** The doors of the wall from (ax, ay) along (dx, dy), `L` metres in `bays`: [{ s0, s1: the stretch as parts of L, bay, m: its middle, rise: how far its threshold lies over `base`, floors: those above it, storey: the height of one }]. Of two closer than a door is wide only the first counts. `reach`: bays that a door takes on each side of its own; `clear(bay)`: nothing stands before it. */
 export function doorsOnWall(points, { ax, ay, dx, dy, L, bays, reach, base, eaves, floors, heightAt, clear }) {
   const at = new Set();
   for (let i = 0; i < points.length; i += 2) {
-    const px = points[i] - ax, py = -points[i + 1] - ay, m = (px * dx + py * dy) / (L * L);
-    if (m < 0 || m > 1 || Math.abs(px * dy - py * dx) / L > NEAR) continue;
+    const m = onWall(points[i], points[i + 1], ax, ay, dx, dy, L);
+    if (m === null) continue;
     const fit = (b) => Math.min(Math.max(b, reach), bays - 1 - reach, LAST), own = Math.floor(m * bays);
     if (own > LAST) continue; // or it would stand far from its place
     const bay = [own, own - 1, own + 1].map(fit).find((b) => b >= reach && clear(b)) ?? fit(own);
