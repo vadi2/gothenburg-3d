@@ -27,7 +27,7 @@ export const LOOKS = {
   sbStripes: slab('#e6e3da', ORANGE, { hues: { cols: ['#e6e3da', '#e6e3da', '#e2d3ab', '#a8604a'], every: 14 }, balcony: { cols: [WHITE], every: 2, to: SOUTH, min: 17 } }),
   sbPaleSlab: slab('#d9dad4', ORANGE), sbWhiteSlab: slab('#e4e2da', BROWN), sbWhiteGrey: slab('#e6e5e0', RED, { balcony: { cols: ['#a9aeb0'], every: 2, min: 17 } }),
   sbCreamGrey: slab('#e6d9ae', BROWN, { gable: '#a9aaa6' }), sbOrange: slab('#b95d42', ORANGE), sbSun: slab('#d6b25c', RED),
-  sbBrick: brick('#a5685a', '#45494b', { balcony: { cols: ['#d8d5cc'], every: 2, min: 20 } }), sbLowBrick: brick('#7d5a48', '#4a4d4e', { plain: 1, hall: 1 }),
+  sbBrick: brick('#a5685a', '#45494b', { balcony: { cols: ['#d8d5cc'], every: 2, min: 20 } }), sbBrickRidge: brick('#a5685a', undefined, { roof: 'gabled', pitch: 0.13, span: 16, sheet: '#66737f', deck: undefined, stack: 0, lights: 0, balcony: { cols: ['#d8d5cc'], every: 2, min: 20 } }), sbLowBrick: brick('#7d5a48', '#4a4d4e', { plain: 1, hall: 1 }),
   sbNew: { style: LAMELLA, fresh: 1, walls: ['#cdbd9f'], brick: 1, roof: 'gabled', tiles: 1, sheet: '#c3c9cc', balcony: { cols: ['#2d2f31'], every: 2, min: 12 } }, // 2017
 };
 
@@ -40,7 +40,7 @@ const HOUSES = [
   [2833, -1735, 'sbBeige', 157], [2805, -1715, 'sbCreamSlab'], [2821, -1676, 'sbCreamSlab'], [2893, -1653, 'sbCreamLong'], [2894, -1582, 'sbBeige'], [2944, -1528, 'sbBeigeHip', 153],
   [2839, -1464, 'sbPeach', 138], [2949, -1444, 'sbStripes', 130], [3022, -1382, 'sbPaleSlab'], [3033, -1344, 'sbWhiteSlab'], [3117, -1403, 'sbCreamWarm'],
   [3213, -1516, 'sbWhiteGrey'], [3211, -1524, 'sbCreamWarm'], [3183, -1505, 'sbCreamWarm'], [3155, -1486, 'sbBeigeRow'], [3125, -1468, 'sbBeigeRow'], [3114, -1611, 'sbOchreLong'],
-  [2982, -1614, 'sbBrick'], [3030, -1659, 'sbBrick'], [2984, -1657, 'sbBrick'], [3079, -1492, 'sbLowBrick'], [3090, -1443, 'sbNew', 114],
+  [2982, -1614, 'sbBrickRidge'], [3030, -1659, 'sbBrickRidge'], [2984, -1657, 'sbBrick'], [3079, -1492, 'sbLowBrick'], [3090, -1443, 'sbNew', 114],
   [2899, -1242, 'sbCreamGrey', 112], [2896, -1275, 'sbOrange'], [2964, -1275, 'sbSun'], // Storhöjdsgatan; the last one's place is likely, not sure
 ];
 
