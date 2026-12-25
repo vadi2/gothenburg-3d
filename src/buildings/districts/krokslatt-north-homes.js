@@ -1,6 +1,7 @@
 // Krokslätt north of z 2300: houses by Utlandagatan and Mölndalsvägen and in Olofshöjd whose roofs are more than a colour. After the city's aerial photo of 2025;
 // the rise of the roofs is a guess from it. docs/reference/krokslatt-north.md
 import { LAMELLA } from '../styles.js';
+import { LOOKS as EKLANDAGATAN } from './eklandagatan.js';
 import { settleHouses } from './settle.js';
 
 /** Corners of a field on a roof: u metres along its first edge, v across; a, b, c are three corners of the roof, going round. */
@@ -104,13 +105,15 @@ export const LOOKS = {
     { at: field([1461.5, 1907.5], [1464, 1917], [1475.5, 1914]).quad(0, 0, 9.8, 11.9), skin: 'dark', walls: 0.2 },
     { at: field([1471, 1881], [1481.5, 1921], [1485.5, 1920]).quad(0, 0, 41, 4.1), skin: 'brown', walls: 0.4 },
   ] },
+  // Where Eklandagatan's block ends in a point: steep tiles with dormers to the three streets, a flat top of mauve felt that goes on to the walls of the court.
+  northTip: { ...EKLANDAGATAN.eklaRender, roof: 'flat', skirt: [4.4, 3.2, '#a58f92', 1], felt: '#c98452', clay: [0.76, 0.85], sheetBy: { col: '#a58f92', at: [[1249, 1362]] } },
   northPatio: { style: LAMELLA, walls: ['#ab7f55'], brick: 1, shut: 1, plain: 1, roof: 'flat', felt: '#b0aca4', cap: '#8a6a55', board: 0.9, noPlant: 1 },
 };
 
 // [x, z of the middle of the house, look], as in settle.js
 const HOUSES = [
   [1515, 1809, 'northSolarStreet'], [1481, 1805, 'northSolarSlope'], [1487, 1763, 'northPatio'], [1399, 1964, 'northTwin'], [1408, 1995, 'northTwinSouth'],
-  [1468, 1904, 'northPodium'], [1597, 1978, 'northLong'], [1635, 2044, 'northLongSouth'], [1468, 2190, 'northCommon'],
+  [1468, 1904, 'northPodium'], [1597, 1978, 'northLong'], [1635, 2044, 'northLongSouth'], [1468, 2190, 'northCommon'], [1243, 1349, 'northTip'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

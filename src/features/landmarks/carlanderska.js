@@ -7,7 +7,7 @@ import { piece, slopes } from './lyckholms.js';
 import { at } from './school-jarntorget.js';
 
 const OLD = paint('#9a7a6d', 'brick'), NEW = paint('#a98071', 'brick'), RUBBLE = paint('#8d867c', 'granite'), STONE = paint('#cbbfa6', 'granite'), CREAM = paint('#ddd5c0', 0);
-const TILE = paint('#bd7552', 'tile'), GREEN = paint('#86b3a0', 'copper'), BROWN = paint('#5f5450', 'copper'), DARK = paint('#4f4b4a', 0), IRON = paint('#2f3133', 0), LOUVRE = paint('#4d5f55', 0), PANE = paint('#7f979c', 0), RHOMB = paint('#6b7a7c', 0);
+const TILE = paint('#bd7552', 'tile'), GREEN = paint('#86b3a0', 'copper'), BROWN = paint('#5f5450', 'copper'), DARK = paint('#4f4b4a', 0), SLATE = paint('#4a545d', 0), IRON = paint('#2f3133', 0), LOUVRE = paint('#4d5f55', 0), PANE = paint('#7f979c', 0), RHOMB = paint('#6b7a7c', 0);
 const GRAVEL = paint('#a3968b', 0), BARK = paint('#4a3a32', 0), KERB = paint('#a9a69e', 'granite'), PAVED = paint('#aeaaa1', 'step'), LEAVES = paint('#66803c', 0);
 
 export default [
@@ -28,10 +28,10 @@ function build(p, f, drop, ground) {
   court(p, f, ground);
 }
 
-/** Tall boxes with louvres that stand flush with the wall and cut the eaves. */
+/** Tall boxes with louvres that stand flush with the wall and cut the eaves. Behind each a flat roof runs back until the slope reaches it. */
 function louvres(p, e, us, eave) {
   for (const u of us) {
-    piece(p, e, u - 1.15, u + 1.15, eave - 0.9, eave + 1.9, 3.6, 0.04, BROWN);
+    piece(p, e, u - 1.15, u + 1.15, eave - 0.9, eave + 1.8, 0.3, 0.04, BROWN); piece(p, e, u - 1.15, u + 1.15, eave - 0.1, eave + 1.86, 5.6, 0.06, SLATE);
     piece(p, e, u - 0.98, u + 0.98, eave - 1.05, eave + 1.72, 0, 0.09, LOUVRE);
     for (let y = eave - 0.95; y < eave + 1.7; y += 0.24) piece(p, e, u - 0.98, u + 0.98, y, y + 0.07, 0, 0.14, DARK);
   }
@@ -41,7 +41,8 @@ function louvres(p, e, us, eave) {
 function modern(p, f, drop) {
   const EAVE = 14, TOP = 17, ring = [[-3.6, -17.4], [29.4, -17.4], [29.4, 0], [18.2, 0], [18.2, 43], [-0.1, 43], [-0.1, 0], [-3.6, 0]], [nn, ee, , court, south, west, , ww] = edges(ring);
   f.walls(ring, -drop, EAVE, NEW); f.band(ring, EAVE - 0.05, EAVE + 0.12, 0.08, BROWN);
-  slopes(f, p, -3.6, 29.4, -17.4, 0, EAVE + 0.1, TOP, 'x', DARK, 0.05); slopes(f, p, -0.1, 18.2, -8.7, 43, EAVE + 0.1, TOP, 'z', DARK, 0.05);
+  slopes(f, p, -3.6, 29.4, -17.4, 0, EAVE + 0.1, TOP, 'x', SLATE, 0.05); slopes(f, p, -0.1, 18.2, -8.7, 43, EAVE + 0.1, TOP, 'z', SLATE, 0.05);
+  p.box(0.8, 0.14, 50, BROWN, 9.05, TOP + 0.04, 18); // the ridge
   for (const [x, s] of [[-3.6, -1], [29.4, 1]]) f.tri(NEW, [x, EAVE, -17.4], [x, EAVE, 0], [x, TOP, -8.7], [s, 0, 0]);
   f.tri(NEW, [-0.1, EAVE, 43], [18.2, EAVE, 43], [9.05, TOP, 43], [0, 0, 1]);
   // Windows stand in rows, but not one above the other: every floor skips some of its own.
@@ -58,7 +59,8 @@ function modern(p, f, drop) {
   f.row(ww, 4, 4.1, 2.1, 2.5, { ...dark, skip: (i) => i === 0 }); f.window(...at(ww, 8.7), ...ww.n, 7.8, 1.8, 2, dark); f.window(...at(ww, 8.7), ...ww.n, 11.4, 1.5, 1.7, dark);
   piece(p, ww, 3.4, 14, 3.7, 3.95, 0, 1.5, BROWN); piece(p, ww, 3.4, 14, 4.9, 4.97, -1.42, 1.5, IRON); for (let u = 3.4; u <= 14; u += 0.35) piece(p, ww, u - 0.015, u + 0.015, 3.95, 4.9, -1.44, 1.48, IRON);
   f.row(south, 4, 0.9, 1.6, 1.9, { ...dark, skip: (i) => i > 0 }); f.row(south, 4, 4.2, 1.7, 1.9, dark); f.row(south, 4, 7.6, 1.6, 1.8, { ...dark, skip: (i) => i === 2 });
-  louvres(p, court, [6, 13.8, 21.6, 29.4, 37.2], EAVE); louvres(p, west, [4, 11, 18, 25, 32, 39], EAVE); louvres(p, nn, [3, 7.2, 11.4, 15.6, 19.8, 24, 28.2], EAVE); louvres(p, edges(rect(18.2, 29.4, -17.4, 0))[2], [2.4, 6], EAVE);
+  const boxes = [9.3, 14.7, 20.1, 25.5, 31, 36.4, 41.8]; // off the aerial photo, as all of them are
+  louvres(p, court, boxes, EAVE); louvres(p, west, boxes.map((z) => 43 - z), EAVE); louvres(p, nn, [2.3, 6.5, 10.6, 14.5, 18.5, 22.6, 26.8], EAVE); louvres(p, edges(rect(18.2, 29.4, -17.4, 0))[2], [2.1, 6.1], EAVE);
 }
 
 /** 1927: four floors of brick under orange tiles, a row of small copper dormers on each side and copper along the ridge. */
