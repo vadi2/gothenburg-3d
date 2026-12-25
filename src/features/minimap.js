@@ -1,6 +1,6 @@
 // Corner minimap (canvas 2D), compass ring and the current district (ctx.minimap.district, shown by src/ui/hud.js).
 // Starts after the player can already ride; the map itself is drawn by a worker (src/ui/map/).
-// Click it or press K for the full map (src/ui/map/full-map.js), + and - to zoom, N for north-up.
+// Click it or press M for the full map (src/ui/map/full-map.js), + and - to zoom, N for north-up.
 import { pointInRing, ringBounds } from '../core/geo.js';
 import { isGameKey } from '../core/keys.js';
 import { DISTRICTS } from '../ui/map/districts.js';
@@ -83,7 +83,7 @@ export default {
 function buildUi() {
   const canvas = document.createElement('canvas');
   canvas.id = 'minimap';
-  canvas.title = 'Open the map (K)';
+  canvas.title = 'Open the map (M)';
   canvas.setAttribute('role', 'button');
   canvas.setAttribute('aria-label', 'Open the map');
   canvas.style.cssText = `position:fixed;top:12px;right:12px;width:min(max(${SIZE}px,17vh),32vw,40vh);aspect-ratio:1;`
