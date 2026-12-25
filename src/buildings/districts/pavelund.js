@@ -2,7 +2,7 @@
 // Outlines and eaves are the city's survey; roofs, flues and solar panels were read by eye off its aerial photo of 2025, roof by roof. What the walls are made of, and where the doors are, is a guess. docs/reference/pavelund.md
 import { settleHouses, houseAt } from './settle.js';
 import { settleVillas } from './hagen-west.js';
-import { LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
+import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
 
 const WHITE = '#e6e3da', BOARD = '#5b5a57', EDGE = '#3f4447';
 const ALONG = [0.49, 0.872], GARDEN = [-0.872, 0.49]; // x east and z south: the way every home of the estate runs, and the side of its garden
@@ -24,17 +24,19 @@ const HOMES = [
   [-4812.8, 4815.6, -1, '', -4809.4, 4815.6], [-4836.4, 4831.0, -1],
 ];
 
+/** x and z of the point `u` along the home and `v` away from the garden. */
+const spot = (x, z, u, v) => [x + ALONG[0] * u - GARDEN[0] * v, z + ALONG[1] * u - GARDEN[1] * v];
 /** The corners of a piece on a flat roof between `u0` and `u1` along the home and `v0` and `v1` away from the garden. */
-const piece = (x, z, u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].flatMap(([u, v]) => [x + ALONG[0] * u - GARDEN[0] * v, z + ALONG[1] * u - GARDEN[1] * v]);
+const piece = (x, z, u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].flatMap(([u, v]) => spot(x, z, u, v));
 const home = ([bx, bz, lane, panels, x = bx, z = bz]) => ({
   style: LAMELLA, walls: [WHITE], brick: 1, plain: 1, roof: 'flat', cap: EDGE, board: 0.35, noPlant: 1,
   works: [
     ...FLUES.map(([u, v, half]) => ({ at: piece(x, z, u * lane - half, u * lane + half, v - half, v + half), skin: 'sheet', walls: 0.6 })),
-    ...(panels ? panels.split(' ').map((field) => ({ at: piece(x, z, ...field.split(/[:,]/).map(Number)), skin: 'panel', walls: 0.12 })) : []),
   ],
+  solar: panels ? { at: panels.split(' ').map((field) => { const [u0, u1, v0, v1] = field.split(/[:,]/).map(Number); return [...spot(x, z, u0, (v0 + v1) / 2), ...spot(x, z, u1, (v0 + v1) / 2), v1 - v0]; }) } : undefined,
 });
 const homeName = ([x, z]) => `pvHome${x},${z}`; // each has a look of its own, as `works` stand where they stand
-const flat = (wall, more) => ({ style: MODERN, walls: [wall], roof: 'flat', noPlant: 1, ...more });
+const flat = (wall, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', noPlant: 1, ...more });
 
 export const LOOKS = {
   ...Object.fromEntries(HOMES.map((h) => [homeName(h), home(h)])),
@@ -62,13 +64,13 @@ const VILLAS = [
   [-4903, 4892, 'V'],
 ];
 // In the form of grimmered-panels.js.
-const PANELS = [
+export const PANELS = [
   [-4930, 5128, '-5.7:-0.6,-3.9:-1.1'], [-4867, 4728, '-4.4:-0.9,-3.6:-0.3 1:5.4,-3.6:-0.3'], [-4895, 5145, '-6.5:-2,0.6:2.9 -6.5:-2,-3.4:-1'], [-4917, 4982, '-4.2:0.7,-2.5:0.9'], [-4897, 4760, '-3.1:3,-3.5:-0.7'],
   [-4800, 5109, '-6.3:0,0.5:3.8 -6.3:0,-3.6:-0.2'], [-4887, 5084, '-5.5:6,-3.7:-1.7'], [-4818, 5075, '-5.2:-2.3,-4.6:-2.1 -1.4:1.5,-4.6:-2.1 2.6:5.4,-4.6:-2.1'], [-4912, 4889, '-5:-1.6,-3.9:-0.6 2.3:5.6,-3.9:-0.6'],
 ];
 
 const within = (x, z) => x > -5010 && x < -4500 && z > 4180 && z < 5170;
-const estate = (x, z) => HOMES.some((h) => Math.hypot(h[0] - x, h[1] - z) < 16);
+const estate = (x, z) => HOMES.some((h) => Math.hypot(h[0] - x, h[1] - z) < 24);
 
 /** Sets looks, roofs, walls, doors and panels. Comes before hagen-west.js. Returns how many houses it found. */
 export function settle(buildings, chance) {
@@ -78,8 +80,8 @@ export function settle(buildings, chance) {
     if (b.look || !within(x, z)) continue;
     const h = houseAt(HOMES, b.r[0]);
     if (h) {
-      const [bx, bz, lane, , mx = bx, mz = bz] = h, at = (u, v) => [mx + ALONG[0] * u + GARDEN[0] * v, mz + ALONG[1] * u + GARDEN[1] * v];
-      b.look = homeName(h); b.rs = 'flat'; b.doors = [...at(9.9 * lane, 1.5), ...at(-3 * lane, 3.8)]; found++;
+      const [bx, bz, lane, , x = bx, z = bz] = h;
+      b.look = homeName(h); b.rs = 'flat'; b.doors = [...spot(x, z, 9.9 * lane, -1.5), ...spot(x, z, -3 * lane, -3.8)]; found++;
     } else if (b.c === 'annexe' && estate(x, z)) { b.look = 'pvWing'; b.rs = 'flat'; found++; }
   }
   return found + settleVillas(buildings, chance, { villas: VILLAS, panels: PANELS, within });
