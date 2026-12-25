@@ -27,7 +27,7 @@ const ACROSS = [
   [1669.2, 4485.6], [1014.1, 4488.1], [1237.5, 4593.4], [1328.4, 4615.7], [1518.3, 4616.4], [1534.6, 4631],
 ];
 
-// Where the ground falls most under a house, the guessed height left less than 2.4 m of its wall above the lawn at the highest corner. These, in decimetres, leave 2.5 m or a little more
+// Where the ground falls most under a house, the guessed height left less than 2.37 m of its wall above the lawn at the highest corner. These, in decimetres, leave 2.5 m or a little more
 // (measured in the built model: the roof takes up to 0.9 m off a guessed height, see planRoof in extrude.js).
 const HIGHER = [
   [1716.9, 4603.7, 59], [1546.1, 4424.3, 54], [1505.4, 4444.2, 51], [1700, 4675.6, 47], [1486.4, 4435.6, 49], [1677.6, 4635.6, 44], [1090.8, 4511.8, 44],

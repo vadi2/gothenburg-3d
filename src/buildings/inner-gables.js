@@ -7,7 +7,7 @@ import { coversAt } from './wings.js';
 const BACK = 0.06; // m: this far inside the end of the wing
 const REACH = 0.75; // m past the end: is the house still there? An outer wall up to here goes up to the roof by itself (wingsAt in wings.js), one further out ends at the eaves
 const STEP = 1.6; // m: how far from the end an outer wall may stand that takes over beside this one
-const NO_BAND = 9; // m: the shader paints a white band and windows below the eaves it is told of; these are out of reach
+const NO_PLINTH = 0.5, NO_BAND = 9; // m: the shader paints a plinth on the lowest 0.42 m of a wall, and a white band and windows below the eaves it is told of; the wall starts above the one, and the others are out of reach
 
 /** `outer`: the outline; `yE`: height of the eaves; `col`: the colour of the walls. */
 export function closeGables(t, wings, outer, yE, style, seed, col) {
@@ -22,7 +22,7 @@ export function closeGables(t, wings, outer, yE, style, seed, col) {
       if (Math.abs(v) < w.hw) { cuts.push(v); if (Math.abs(u - w.hl) < STEP) corners.push([v, u]); }
     }
     cuts.sort((p, q) => p - q);
-    const corner = (v, top, u = w.hl - BACK) => { const [x, y] = at(v, u), h = top ? Math.max(0, roofAt(w.planes, x, y) - 0.03) : 0; t.vert(x, yE + h, -y, v + w.hw, h, 2 * w.hw, h + NO_BAND); };
+    const corner = (v, top, u = w.hl - BACK) => { const [x, y] = at(v, u), h = top ? Math.max(0, roofAt(w.planes, x, y) - 0.03) : 0; t.vert(x, yE + h, -y, v + w.hw, h + NO_PLINTH, 2 * w.hw, h + NO_BAND); };
     const open = cuts.map((v, i) => i + 1 < cuts.length && cuts[i + 1] - v > 0.02 && inside(outer, ...at((v + cuts[i + 1]) / 2, w.hl + REACH)));
     for (let i = 0; i + 1 < cuts.length; i++) {
       if (!open[i]) continue;
