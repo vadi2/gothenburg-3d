@@ -16,14 +16,14 @@ const sum = { poses: 0, off: 0, left: 0, wall: 0, car: 0, each: 0, foot: 0, post
 
 const others = (row, r) => row.filter((o) => o !== r).map((o) => ({ x: o.x, z: o.z, vx: Math.sin(o.h) * o.v, vz: Math.cos(o.h) * o.v, room: 0.36, who: o }));
 const z60 = (r) => r.z > 60 && r.z < 72; // on the crossing of that test
-/** Metres that r is beside the path it rides, less than 0 on it, and whether it is on the left half of one where there is a right one: of the piece that r is beside, not of one that ended behind r. */
+/** Metres that r is beside the path it rides, less than 0 on it, and whether it is on the left half of one where there is a right one: of the piece that r is on, not of one that ended behind r. */
 function beside(r) {
   let best = Infinity, left = false, past = Infinity, near = Infinity;
   for (const { xz, mid, half, base } of r.route.slice(0, 4)) for (let k = 0; k + 3 < xz.length; k += 2) {
     const [ax, az, bx, bz] = xz.subarray(k, k + 4), l = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / l, uz = (bz - az) / l;
     const on = (r.x - ax) * ux + (r.z - az) * uz, t = Math.max(0, Math.min(l, on)), d = Math.hypot(r.x - ax - ux * t, r.z - az - uz * t) - Math.abs(mid) - half, beyond = Math.abs(on - t);
     best = Math.min(best, d);
-    if (beyond < past || (beyond === past && d < near)) { past = beyond; near = d; left = base > mid && (r.z - az) * ux - (r.x - ax) * uz < mid - 0.2; }
+    if (d <= 0.5 && (beyond < past || (beyond === past && d < near))) { past = beyond; near = d; left = base > mid && (r.z - az) * ux - (r.x - ax) * uz < mid - 0.2; }
   }
   return [best, left];
 }
