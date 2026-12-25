@@ -84,6 +84,7 @@ import * as engelbrektsgatan from './engelbrektsgatan.js';
 import * as hokegardsgatan from './hokegardsgatan.js';
 import * as toltorpTerraces from './toltorp-terraces.js';
 import * as poolRing from './pool-ring.js';
+import * as toltorpSlope from './toltorp-slope.js';
 import * as hotelHeden from './hotel-heden.js';
 import * as skanegatan from './skanegatan.js';
 import * as lorensbergsgatan from './lorensbergsgatan.js';
@@ -92,6 +93,7 @@ import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
+import * as biskopsgarden from './biskopsgarden.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
@@ -140,6 +142,8 @@ import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
 import * as skarLate from './skar-late.js';
+import * as skarShallow from './skar-shallow.js';
+import * as worksRoofs from './works-roofs.js';
 import * as southEdge from './south-edge.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
@@ -218,6 +222,7 @@ const DISTRICTS = [
   hogsbo,
   hogsbotorp,
   beyondHogsbo,
+  biskopsgarden,
   hogsbohojd,
   torpaHospital,
   vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
@@ -280,6 +285,7 @@ const DISTRICTS = [
   overas,
   karralund,
   parkgatan,
+  worksRoofs,
   parkingWest,
   molndal,
   porslinsfabriken,
@@ -290,6 +296,7 @@ const DISTRICTS = [
   krokslattNorthRoofs, // only roofs, after the tables with the walls
   skarPairs, // only ridges and sloping ends
   skarLate,
+  skarShallow,
   southEdge,
   skarSouth,
   skar,
@@ -305,6 +312,7 @@ const DISTRICTS = [
   hokegardsgatan,
   toltorpTerraces,
   poolRing,
+  toltorpSlope,
   toltorp,
   toltorpWest,
   toltorpWestSlopes, // only heights, for villas on slopes

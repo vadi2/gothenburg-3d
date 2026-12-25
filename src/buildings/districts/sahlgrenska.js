@@ -60,7 +60,7 @@ export const LOOKS = {
   // Pale houses with low grey roofs, and those of sheet and concrete.
   shPale: { style: LAMELLA, walls: ['#d3cfc4'], ...ridged({ pitch: 0.3, sheet: '#5d696f' }), plain: 1, sober: 2 },
   shPaleTurned: { style: LAMELLA, walls: ['#d3cfc4'], roof: 'hipped', bend: 1, pitch: 0.3, sheet: '#8a9399', plain: 1, sober: 2 },
-  shPaleFlat: { style: LAMELLA, walls: ['#cfc9bb'], ...flat('#c5c7c4'), plain: 1, sober: 2 },
+  shPaleFlat: { style: LAMELLA, walls: ['#cfc9bb'], ...flat('#c5c7c4'), plain: 1, sober: 2, grounded: 2 },
   shYellow: brick(flat(DARK, '#8a8d8c'), '#bfa77c'),
   shYellowCopper: brick(ridged({ pitch: 0.25, sheet: GREENS }), '#bfa77c'),
   // The dental school: bands of windows in brownish walls, pale roofs round low dark ones.
