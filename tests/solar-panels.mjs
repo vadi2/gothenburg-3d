@@ -10,9 +10,10 @@ import { TileBuffer } from '../src/buildings/tile-buffer.js';
 import { boxMiddle } from '../src/buildings/districts/settle.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as GRIMMERED } from '../src/buildings/districts/grimmered-panels.js';
+import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
-const PANELS = [...WEST, ...GRIMMERED, ...SLATTA_DAMM];
+const PANELS = [...WEST, ...GRIMMERED, ...SLATTA_DAMM, ...GULMAREVAGEN];
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js');
