@@ -19,6 +19,7 @@ import { estates } from '../yards/estates.js';
 import { behindKerb, elbowRoom, doorways, MAST } from './elbow-room.js';
 import { quayBench } from '../landmarks/museum-quay.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
+import { isWirePole } from './street-poles.js';
 import { onBikeWay } from '../core/bike-ways.js';
 
 const TILE = 250;                          // m
@@ -53,6 +54,7 @@ export default {
       const lamps = yield* placeLamps(ctx, points.street_lamp || [], streets, room);
       /** For the glow at night: x, y, z of every light, y being the height above sea level. */
       ctx.lampsNoPool = new Set([...(ctx.lampsNoPool ?? []), ...lamps.noPool]);
+      state.onPoles = lamps.onPoles;
       ctx.lampHeads = lamps.heads; ctx.lampDirs = lamps.dirs;
       ctx.lampsRound = lamps.round; // the numbers of those that shine to all sides
       state.lamps = { items: lamps.items, parts: POLE }; // highway-rails.js goes round them
@@ -87,11 +89,12 @@ function beside(p, x, z) {
 function* placeLamps(ctx, flat, streets, room) {
   const n = flat.length / 2, heads = new Float32Array(n * 6 + 60), dirs = new Float32Array(n * 2 + 20), items = [];
   const among = yield* estates(ctx);
-  const round = new Set(), noPool = new Set();
+  const round = new Set(), noPool = new Set(), onPoles = [];
   let k = 0;
   for (let i = 0; i < n; i++) {
     if (i % 25 === 24) yield;
     let x = flat[2 * i] / 10, z = -flat[2 * i + 1] / 10, rot = 0, kind = LANTERN;
+    if (isWirePole(x, z)) { onPoles.push([x, z]); continue; } // street-poles.js hangs it on the wooden pole
     if (ctx.indoors?.(x, z)) continue; // the map has Nordstan's ceiling lamps too: nordstan-inside.js
     const p = streets.nearest(x, z, 14, CARS);
     if (p) {
@@ -153,7 +156,7 @@ function* placeLamps(ctx, flat, streets, room) {
     items.push({ kind, x, y, z, rot });
   }
   ctx.stats.globeLamps = round.size;
-  return { round, noPool, heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
+  return { round, noPool, onPoles, heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
 }
 
 /**

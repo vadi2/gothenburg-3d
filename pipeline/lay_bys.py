@@ -4,7 +4,7 @@ Usage: python3 pipeline/lay_bys.py RAW_DIR [DATA_DIR]   (default: public/data; a
 
 street_widths.py gives a street one width from junction to junction. Here every kerb of the city's base map (CC0) is measured against that:
 where it lies further out by an even depth, a piece of road of class "layby" swings out of the edge of the street and back, "w" wide
-and with the name and the setts of the street. It overlaps the street, so that no kerb is left between them (sideState in
+and with the name, the setts and the missing pavement ("np") of the street. It overlaps the street, so that no kerb is left between them (sideState in
 src/features/street-details.js). build_city.py calls fix().
 """
 import json, math, pathlib, sys
@@ -13,6 +13,7 @@ from shapely import STRtree
 from shapely.geometry import LineString, Polygon
 
 from cycle_paths import Lines, line_of, read
+from no_pavements import BARE, LEFT, RIGHT
 from street_widths import USUAL, Edges, kerb, rings
 
 STEP = 2.0                  # m between two measurements
@@ -59,9 +60,18 @@ def fix(segs, kerbs, solid=(), bays=()):
                 beyond = room.difference(line.buffer(half + 0.2, cap_style="flat"))
                 if any(others[j][0] != k and others[j][1].intersection(beyond).area > 1.5 for j in near.query(beyond)):
                     continue
-                out.append({"t": "road", "c": "layby", "p": [round(v * 10) for q in piece for v in q], "w": round((deep + UNDER) * 10), **{f: s[f] for f in ("n", "s") if s.get(f)}})
+                bay = {"t": "road", "c": "layby", "p": [round(v * 10) for q in piece for v in q], "w": round((deep + UNDER) * 10), **{f: s[f] for f in ("n", "s") if s.get(f)}}
+                bare = without_pavement(s.get("np", []), (at[a] + at[b]) / 2) & ((LEFT if side == 1 else RIGHT) | BARE)
+                if bare:
+                    bay["np"] = [0, bare]
+                out.append(bay)
     segs += out
     return out
+
+
+def without_pavement(np, m):
+    """What "np" of no_pavements.py says m metres along the street."""
+    return next((np[i + 1] for i in range(len(np) - 2, -1, -2) if np[i] <= m * 10), 0)
 
 
 def mark(line, m):
