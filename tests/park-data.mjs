@@ -76,4 +76,19 @@ for (const o of OVALS) {
   });
   check(`The track at ${Math.round(o.x)}, ${Math.round(o.z)} lies where the map has it`, Math.min(...off) < (o.lanes ? 1 : 3.5), `${Math.min(...off).toFixed(1)} m off at most`);
 }
+// Beyond the old edge of the map (pipeline/beyond_edge_green.py): dm, y north. The edge cut through the second.
+const { REAL } = await import('../src/core/beyond-edge.js'), { pitches } = JSON.parse(readFileSync('public/data/pitches.json')), forest = readLayer('trees');
+for (const [x, y, c] of [[38890, 8550, 'pitch'], [38000, -15000, 'allotments'], [38700, 3900, 'sand']]) check(`There is ${c} at ${x / 10}, ${-y / 10}`, landuse.some((l) => l.c === c && on(x, y, l)), 'landuse.json');
+for (const [x, z] of [[2464, 1837], [3911, -898], [3889, -855]]) check(`The court at ${x}, ${z} is for football, on artificial turf`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 3 && p[5] === 'football' && p[6] === 'turf'), 'pitches.json');
+const everyTree = Object.values(forest.trees);
+for (const [i, [x0, z0, x1, z1]] of REAL.entries()) {
+  const n = everyTree.reduce((sum, l) => sum + l.reduce((k, v, j) => k + (j % 2 === 0 && v > 10 * x0 && v < 10 * x1 && -l[j + 1] > 10 * z0 && -l[j + 1] < 10 * z1 && (i === 0 || -l[j + 1] > 41500)), 0), 0);
+  check(`The strip ${i ? 'south-west' : 'east'} of the edge has its own trees`, n > (i ? 1000 : 6000), `${n} of them mapped, surveyed or seen in a photo`);
+}
+for (const [x, z] of [[-3420, 4240], [-3275, 4356], [4150, -350]]) check(`There is a wood at ${x}, ${z}`, forest.woods.some((w) => on(10 * x, -10 * z, w)), 'trees.json');
+// The golf course: sand where it lies now, and an open yard for the greenkeepers.
+const sands = landuse.filter((l) => l.c === 'bunker').length;
+check('The golf course has its bunkers', sands >= 40, `${sands}`);
+const parkedTrees = everyTree.reduce((n, l) => n + l.reduce((k, v, j) => k + (j % 2 === 0 && Math.hypot(v - 32990, l[j + 1] + 22120) < 110), 0), 0);
+check('No tree in the yard of the golf course', !parkedTrees && !forest.woods.some((w) => on(32950, -22150, w)), `${parkedTrees} trees`);
 process.exit(failed ? 1 : 0);
