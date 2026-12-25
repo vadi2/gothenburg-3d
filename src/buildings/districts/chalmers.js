@@ -7,6 +7,12 @@ import { ROOF_LIGHTS, withPanels } from './campus-panels.js';
 
 const COPPER = '#8ea896', BRICKS = ['#7b5243', '#73493c', '#805847'];
 
+/** A piece on the roof of Maskin's houses, for roof-works.js: its middle, how far it goes along the long house and across it, m. */
+const onMaskin = (x, z, along, across, more) => {
+  const at = (u, v) => [x + 0.39 * u + 0.921 * v, z + 0.921 * u - 0.39 * v].map((q) => +q.toFixed(1)), a = along / 2, b = across / 2;
+  return { at: [...at(-a, -b), ...at(-a, b), ...at(a, b), ...at(a, -b)], ...more };
+};
+
 // Brick with MODERN: `seed` under 115 gives upright windows close together, to 190 square ones about every three metres.
 export const LOOKS = {
   campusRows: { style: MODERN, walls: BRICKS, brick: 1, seed: 60, roof: 'flat', cap: COPPER, board: 0.9 },
@@ -25,10 +31,14 @@ export const LOOKS = {
   tankVaults: { style: INDUSTRY, walls: ['#a9a69e'], roof: 'flat', cap: '#a9a69e', deck: ['#a3a099'] },
   // Upright windows close together, taller ones on the ground floor; up one end a strip of glass and white panels in turn.
   workSlab: { style: MODERN, walls: ['#80564a'], brick: 1, seed: 60, roof: 'flat', cap: '#d3d1ca', board: 0.5, deck: ['#4a4e53'], gable: '#80564a', ends: 0.4, strip: { from: 0.17, to: 0.26, col: '#cfcdc6' },
-    dress: { ribbon: { frame: '#d9d7d0', from: 0.4, to: 3.05, every: 1, pier: 0.33, ways: 1 } }, stairs: { from: 0, to: 0.02, under: 15, col: '#80564a' } },
+    dress: { ribbon: { frame: '#d9d7d0', from: 0.4, to: 3.05, every: 1, pier: 0.33, ways: 1 } }, stairs: { from: 0, to: 0.02, under: 15, col: '#80564a' },
+    works: [onMaskin(698.5, 2016.5, 15, 8.5, { skin: 'light', walls: 2.5 }), onMaskin(707, 2037.5, 26, 11, { skin: 'panel', walls: 0.3, rows: 12, fill: 0.8 }), onMaskin(720, 2060.5, 21, 10, { skin: 'brown', walls: 2.5 })] },
   workWing: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'gabled', pitch: 0.35, sheet: '#50525a' },
   workWingCorner: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'gabled', bend: 1, pitch: 0.35, sheet: '#50525a' },
   workRed: { style: INDUSTRY, walls: ['#7b5243'], brick: 1, roof: 'flat', cap: '#664842', deck: ['#664842'] },
+  workHall: { style: INDUSTRY, walls: ['#7b5243'], brick: 1, roof: 'flat', cap: '#664842', deck: ['#664842'],
+    works: [...[[642.5, 2036.5], [645.5, 2042.5], [649.5, 2051], [652.5, 2057], [656, 2027.5], [660, 2035], [664, 2043.5]].map(([x, z]) => onMaskin(x, z, 3, 4.2, { skin: 'glass', walls: 0.4, rise: 0.5 })),
+      onMaskin(637.5, 2022.5, 3.5, 9, { skin: 'glass', walls: 0.4, rise: 0.6 }), onMaskin(638.5, 2027.5, 3.5, 9, { skin: 'glass', walls: 0.4, rise: 0.6 })] },
   workCopper: { style: INDUSTRY, walls: ['#7b5243'], brick: 1, roof: 'gabled', pitch: 0.55, sheet: '#7c9c8d' },
   courtSquare: { style: MODERN, walls: ['#8a6253'], brick: 1, seed: 140, roof: 'flat', cap: '#6c7274', board: 0.6, deck: ['#54595d'],
     works: [{ at: [763.4, 2142.9, 767, 2141.3, 771.5, 2150.6, 767.2, 2152.8], skin: 'copper', walls: 0.3 }, { at: [754.2, 2154.3, 762.6, 2150.2, 765.2, 2154.6, 756.2, 2159.1], skin: 'copper', walls: 0.3 }] },
@@ -55,7 +65,7 @@ const NAMED = {
 const PARTS = [
   [662, 2274, 'schoolLow'], [642, 2314, 'schoolLow'], [595, 2257, 'schoolLow'], [606, 2221, 'schoolRow'], [646, 2281, 'schoolNorth'], [671, 2327, 'schoolSouth'], [578, 2155, 'schoolGlass'],
   [556, 2080, 'tankHall'], [537, 2030, 'tankOffice'], [549, 2003, 'tankOffice'], [582, 2027, 'tankBrown'], [601, 2038, 'schoolCopper'], [598, 2088, 'tankVaults'], [645, 2169, 'tank'],
-  [709, 2038, 'workSlab'], [678, 1978, 'workWing'], [696, 2037, 'schoolCopper'], [630, 2052, 'workWing'], [656, 2033, 'workRed'], [660, 2106, 'schoolLow'], [664, 2090, 'workCopper'], [674, 2084, 'workCopper'], [682, 2080, 'workCopper'], [691, 2076, 'workCopper'], [690, 2047, 'workRed'],
+  [709, 2038, 'workSlab'], [678, 1978, 'workWing'], [696, 2037, 'schoolCopper'], [630, 2052, 'workWing'], [656, 2033, 'workHall'], [660, 2106, 'schoolLow'], [664, 2090, 'workCopper'], [674, 2084, 'workCopper'], [682, 2080, 'workCopper'], [691, 2076, 'workCopper'], [690, 2047, 'workRed'],
   [624, 2091, 'channelRow'], [637, 2121, 'channelRow'], [658, 2168, 'channelRow'], [678, 2217, 'channelRow'], [691, 2248, 'channelRow'],
   [469, 1858, 'workWingCorner'],
   // Chemistry and mathematics, cut by pipeline/blocks/johanneberg.py, then physics and its neighbours: roofs as in the photo.

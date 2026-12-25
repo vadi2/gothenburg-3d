@@ -47,7 +47,7 @@ export const LOOKS = {
   njDormerWest: slab('#d8cdb2', '#d8d1be', { roof: 'gabled', tiles: 1, tower: { ring: [871.9, -2253.8, 877.8, -2267.5, 882.6, -2265.4, 876.7, -2251.8], h: 13.4, wall: '#d8cdb2', cap: '#b5655a', top: '#b5655a' } }),
   njDormerEast: slab('#dbd6c8', '#d8d3c5', { roof: 'gabled', tiles: 1, tower: { ring: [906.8, -2239.3, 913.5, -2253.1, 918.1, -2250.8, 911.5, -2237.0], h: 15.4, wall: '#dbd6c8', cap: '#b5655a', top: '#b5655a' } }),
   // The three by Eklandagatan have a low roof of dark felt.
-  njLow: slab('#d6d2c7', '#cfcbc0', { roof: 'gabled', pitch: 0.12, sheet: '#6a6e6d' }),
+  njLow: slab('#d6d2c7', '#cfcbc0', { roof: 'gabled', pitch: 0.12, sheet: '#45494a' }),
   njPlate: { style: LAMELLA, walls: ['#cfcfca'], roof: 'flat', cap: '#8d9192', plain: 1 },
   // The workhouse of 1888, later Vasa hospital: smooth pale render under green copper, and the yard between two of its houses under glass.
   njWard: { style: STONE, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.45, sheet: COPPER, plain: 1 }, njWardLink: { style: STONE, walls: ['#d9d3c2'], roof: 'gabled', pitch: 0.45, sheet: COPPER, plain: 1 },
@@ -90,7 +90,7 @@ const HOUSES = [
   [803, 1530, 'njCream', 0, 0, '#b97d78'], [832, 1557, 'njWhite', 0, 0, '#ba6458'], [862, 1584, 'njCream', 0, 0, '#cab3a8'], [830, 1604, 'njWhite', 0, 0, '#ac625b'],
   [770, 1551, 'njWhite', 0, 0, '#d2c0af'], [800, 1578, 'njSand', 0, 0, '#b78370'], [768, 1599, 'njCream', 0, 0, '#968980'], [796, 1625, 'njWhite', 0, 0, '#6e8488'],
   [781, 2304, 'njSaddle', 0, 0, '#ba937b'], [813, 2291, 'njSaddleWarm', 0, 0, '#ca9673'], [849, 2277, 'njSaddle', 0, 0, '#c18a68'], [801, 2367, 'njSaddleWarm', 0, 0, '#c19b85'], [838, 2358, 'njSaddle', 0, 0, '#bd8c70'],
-  [883, 2263, 'njDormerWest', 0, 0, '#99816a'], [918, 2249, 'njDormerEast', 0, 0, '#95806b'], [878, 2348, 'njLow'], [917, 2339, 'njLow'], [957, 2329, 'njLow'],
+  [883, 2263, 'njDormerWest', 0, 0, '#b98f74'], [918, 2249, 'njDormerEast', 0, 0, '#b78f76'], [878, 2348, 'njLow'], [917, 2339, 'njLow'], [957, 2329, 'njLow'],
   [1186, 1920, 'njPlate', 0, 0, '#c2c5c6'], [961, 1874, 'njStudents', 0, 0, '#b78262'], [963, 1843, 'njStudents', 0, 0, '#bd7d62'], [955, 1819, 'njStudents', 0, 0, '#b87a60'],
 ];
 
