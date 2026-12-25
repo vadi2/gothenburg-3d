@@ -28,3 +28,20 @@ x -4990 to -4640, z 3560 to 3930, 127 wings of theirs, and 90 villas: x -4775 to
 - **A guess:** where doors and windows are. The way into a home in a row is on its north-west side.
 - **Two boxes of the outskirts had no house:** a gravel yard at -4965,3597 and a playground at -4921,3918.
 - **Not there yet:** the school at -4950,3950, fences, hedges, drives and the paving between the rows.
+
+## The hill, the church and the school (T69)
+
+187 houses, garages and sheds in place of the boxes at x -5005 to -4766, z 2930 to 3560 (`pipeline/hagen-church.json`, `src/buildings/districts/hagen-church.js`): four rows with 41 homes, five blocks of flats on the hill,
+Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish hall (`src/features/landmarks/alvsborgs-kyrka.js`), and 66 villas.
+
+- **Measured in the city's base map and height model:** outlines and eaves. The church has its eaves at 35.8 m above the sea, the parish hall at 34.4 m, the old school at 40.3 m.
+- **The church, written on the parish's page** (svenskakyrkan.se/vastra-frolunda-pastorat/alvsborgs-kyrka): burnt on 20 January 1918 down to the chimney and the outer walls of granite, built again in 1919 after Yngve Rasmussen's
+  own drawings; long white plastered walls, a choir that stands out, large roofs of tiles with dormers, a slender tower with a spire, tower and gables of brown impregnated wood. Swedish Wikipedia has 1917 for the first building.
+- **Seen in the city's photos of 2019, 2021, 2023 and 2025:** two broad dormers on each side of the nave, a lower west end and a lower choir, a chimney at the east end of the ridge, a gabled porch on the north side, a roofed passage
+  from there to the parish hall, a spire of green copper that starts broad and goes on as a thin needle. That of 2021 looks at it from the south, from a slant.
+- **From shadows in the photo of 2025:** the corner of the school's eaves, 10.7 m above the ground there, throws 14 m. By that the church's ridge is 12 to 13 m above the ground, the tower's walls end at 20 m and the spire at 31 m, all within a metre or two.
+- **The parish hall,** seen in a photo on the parish's page: white plaster over red boards, white barge boards, pointed windows that stand up into the roof, awnings, a red box for the air on the roof. Permit 1954, more built in 1984 and 1985, with the passage.
+  The same photo shows the school in the background: yellow plaster with a foot of granite under an orange hipped roof.
+- **Seen in the photo of 2025:** the roofs of the villas, one by one; a dormer on both sides of every home in the rows and half-hipped ends, on orange tiles in one of the four; the brown shallow roofs of the flats, cream walls and white balconies on two of them.
+- **A guess:** the windows and doors of the church, its walls inside the tower's foot, on which side three of the blocks have their balconies, the walls of the rows, the preschool, the new school wings and the villas.
+- **Not there yet:** the houses with dark flat roofs at x -5110 to -4980, z 3300 to 3400, and the grey blocks west of the flats; the school yard, paths, walls and fences.
