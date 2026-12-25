@@ -23,7 +23,8 @@ GROUND = {"WEST": 151600, "EAST": 154400}  # EPSG:3007
 LEAST = 60  # m2: smaller ones are sheds, and nobody comes that near
 WIDE, PART, STEP = 1500, 200, 3  # m2: houses that may be cut, and the smallest part; m between the roofs of two parts
 SHED = 400  # m2: a smaller house that nobody measured and the map has no word for is taken for a shed or a row of garages
-GONE = [(4945, -1502), (4874.5, -959.7)]  # x, z: an old wing of the hospital and a patch of ground by the school, not there in the photo
+GONE = [(4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (4860.4, -1519), (5538.4, -1453.9), (5350.8, -876.5),  # x, z: not there in the photo: an old wing of the hospital, a patch of ground by the school, sheds that made way for lawn, bays and a building site
+        (5066.2, -542.9)]  # the water tower: src/features/bjorkekarr-tower.js
 
 
 def there(b):
