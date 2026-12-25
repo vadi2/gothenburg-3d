@@ -12,9 +12,10 @@ const RIB = flat('#5f666b'), GATE = flat('#d6d9d8'), SLAT = flat('#aeb3b3'), FRA
 const WINDOW = { frame: FRAME, fw: 0.06, out: 0.03, bars: [1, 0], glass: UNLIT, depth: 0 };
 
 // Local frame: x along the halls (north-east), z across them towards Oscarsleden, y = 0 on the ground, 2 m above the sea.
-const at0 = { origin: [-2413, 1010.4], heading: 29.25, door: [0, 1], sea: 2, fine: true };
-const WEST = [rect(-91.8, -87.3, -12.7, -7.6), rect(-87.3, -7.6, -29.4, 0), rect(-87.3, -50.4, 0, 6.2), rect(-49.6, -38.6, 0, 6.5), rect(-36.6, -7.5, 0, 6.6)];
-const EAST = [rect(-3.5, 0, -29.7, -22.4), rect(0, 54.4, -27.7, 0), rect(54.4, 69.2, -27.6, 5), rect(69.2, 91.1, -26.1, -1.5)];
+// Only the walls drawn here stop the bike (`open`): the map's outlines reach over the lane between the rows and the loading bays.
+const at0 = { origin: [-2413, 1010.4], heading: 29.25, door: [0, 1], sea: 2, fine: true, open: true };
+const WEST = [rect(-91.8, -87.3, -12.7, -7.6), rect(-87.3, -7.6, -29.4, 0), rect(-87.3, -50.4, 0, 6.2), rect(-49.6, -38.6, 0, 6.5), rect(-36.6, -26.4, 0, 6.6), rect(-26.4, -18.3, 0, 3.4), rect(-18.3, -7.5, 0, 6.7), rect(-80.1, -50.4, -32.4, -29.4)];
+const EAST = [rect(-3.5, 0, -29.7, -22.4), rect(0, 54.4, -27.7, 0), rect(54.4, 69.2, -27.6, 5), rect(69.2, 91.1, -26.1, -1.5), rect(6.3, 17.1, -29.7, -27.7), rect(93.5, 104.3, -18.4, -5.8)];
 export default [
   { ...at0, name: 'Fiskhamnen, the blue hall', at: [-2462, 1023], solids: WEST, tall: 11, build: west },
   { ...at0, name: 'Fiskhamnen, the green halls', at: [-2381, 978], solids: EAST, tall: 9, build: east },
@@ -35,6 +36,7 @@ function hall(f, folds, z0, z1, foot, roof, side, fall = 0) {
       const e = { a: [a, z], b: [b, z], len: b - a, n: [0, n] };
       wall(f, e, foot, y, side);
       f.quad(RIB, [a, y(a, z) - 0.2, z + n * 0.27], [b, y(b, z) - 0.2, z + n * 0.27], [b, y(b, z) + 0.06, z + n * 0.27], [a, y(a, z) + 0.06, z + n * 0.27], [0, 0, n]); // the edge of the roof
+      f.quad(RIB, [a, y(a, z) - 0.2, z], [b, y(b, z) - 0.2, z], [b, y(b, z) - 0.2, z + n * 0.27], [a, y(a, z) - 0.2, z + n * 0.27], [0, -1, 0]); // and what one sees of it from below
     }
   }
   for (const e of edges(rect(x0, x1, z0, z1))) {
@@ -44,7 +46,7 @@ function hall(f, folds, z0, z1, foot, roof, side, fall = 0) {
 }
 /** A low part with a flat roof. */
 function low(f, [[x0, z0], , [x1, z1]], foot, top, side) {
-  for (const e of edges(rect(x0, x1, z0, z1))) { wall(f, e, foot, top, side); f.block(...at(e, e.len / 2), ...e.n, e.len + 0.1, top - 0.25, top + 0.08, 0.05, RIB); joints(f.fine, e, foot, top - 0.25, RIB, f.holes(e), 1.2); }
+  for (const e of edges(rect(x0, x1, z0, z1))) { wall(f, e, foot, top, side); f.block(...at(e, e.len / 2), ...e.n, e.len + 0.1, top - 0.25, top + 0.08, 0.05, RIB); wall(f, { ...e, n: [-e.n[0], -e.n[1]] }, top, top + 0.08, RIB); joints(f.fine, e, foot, top - 0.25, RIB, f.holes(e), 1.2); }
   f.quad(FELT, [x0, top, z0], [x1, top, z0], [x1, top, z1], [x0, top, z1], [0, 1, 0]);
 }
 /** Gates of white slats for lorries, on the side towards the harbour. */
@@ -90,12 +92,12 @@ function west(p, f, drop) {
   low(f, WEST[3], foot, 2.6, WALLS.dark);
   low(f, rect(-36.6, -26.4, 0, 6.6), foot, 3.7, WALLS.dark);
   low(f, rect(-18.3, -7.5, 0, 6.7), foot, 3.6, WALLS.dark);
-  // Over the loading bays: one long canopy, blue along its edge. Its posts stand at the wall's end and in between.
+  // Over the loading bays: one long canopy, blue along its edge. Its posts stand between the gates.
   p.block(-50.4, -7.7, 5.05, 5.3, -33, -27.8, BLUE);
   p.block(-50.5, -7.6, 4.8, 5.35, -33.1, -33, BAND);
-  for (const x of [-50.2, -39.6, -29, -18.4, -7.9]) p.block(x - 0.1, x + 0.1, foot, 5.05, -32.9, -32.7, RIB);
+  for (const x of [-50.2, -43, -29, -15, -7.9]) p.block(x - 0.1, x + 0.1, foot, 5.05, -32.9, -32.7, RIB);
   for (const z of [-14.5, -10.5, -6.5]) p.box(1.7, 1.3, 2.2, PLANT, -48.9, 8.35, z);
-  p.box(4.5, 1.2, 1.4, PLANT, -69.7, 8.6, -10.5);
+  p.box(4.5, 1.8, 1.4, PLANT, -69.2, 8.2, -10.5);
   p.box(1.8, 1.4, 3.2, PLANT, -55.3, 7.4, -13);
   gates(f, p, -27.8, [-46, -40, -34, -24, -18, -12]);
   gates(f, p, -29.4, [-84], 3.1);
@@ -114,6 +116,8 @@ function east(p, f, drop) {
   f.quad(FELT, [73.6, slope(73.6, 0) + 0.08, -23.5], [74.7, slope(74.7, 0) + 0.08, -23.5], [74.7, slope(74.7, 0) + 0.08, -3.5], [73.6, slope(73.6, 0) + 0.08, -3.5], [0, 1, 0]);
   low(f, EAST[0], foot, 3.3, WALLS.cream);
   low(f, rect(6.3, 17.1, -29.7, -27.7), foot, 3.1, WALLS.green);
+  low(f, EAST[5], foot, 3.3, WALLS.dark); // a low house beside the cream hall, and the canopy between them
+  p.block(91.1, 93.5, 3, 3.15, -18, -5.8, DARK);
   p.block(-0.8, 0, 2.2, 2.35, -22.4, 0, GREEN); // a narrow canopy along the lane
   gates(f, p, -27.7, [3, 21, 28, 36, 45, 51]);
   gates(f, p, -29.7, [11.7], 2.5);

@@ -15,14 +15,14 @@ function onWall(x, z, ax, ay, dx, dy, L, near = NEAR) {
   return m < 0 || m > 1 || Math.abs(px * dy - py * dx) / L > near ? null : m;
 }
 
-/** Does this wall have the doors at the ends of footpaths? Not where the path goes on through one of its `gates`, and not if so long a wall has so few that some must be missing on the map. `bay`: the part of the wall that a door takes. */
-export function pathEndsAt(points, ax, ay, dx, dy, L, gates, bay) {
+/** Does this wall have the doors at the ends of footpaths? Not where the path goes on through one of its `gates`, and not if so long a wall has so few that some must be missing on the map, unless it is `bare`: the game gives it no door either. `bay`: the part of the wall that a door takes. */
+export function pathEndsAt(points, ax, ay, dx, dy, L, gates, bay, bare) {
   let n = 0;
   for (let i = 0; i < points.length; i += 2) {
     const m = onWall(points[i], points[i + 1], ax, ay, dx, dy, L, PATH_NEAR);
     if (m !== null && !gates.some((q) => m > q[0] - bay && m < q[1] + bay)) n++;
   }
-  return n > 0 && L / n < PATH_EVERY;
+  return n > 0 && (bare || L / n < PATH_EVERY);
 }
 
 /** The doors of the wall from (ax, ay) along (dx, dy), `L` metres in `bays`: [{ s0, s1: the stretch as parts of L, bay, m: its middle, rise: how far its threshold lies over `base`, floors: those above it, storey: the height of one }]. Of two closer than a door is wide only the first counts. `reach`: bays that a door takes on each side of its own; `clear(bay)`: nothing stands before it; `near`: how far from the wall a point may lie. */
