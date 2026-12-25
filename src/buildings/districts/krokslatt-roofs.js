@@ -19,7 +19,7 @@ export const LOOKS = {
   krokRoofSchool: { ...BURAS.burasSchool, sheet: GREY },
   krokRoofSchoolWing: { ...BURAS.burasSchoolWing, sheet: GREY },
   // The preschool: mint green walls, the photo shows them because it leans; two storeys. The windows are a guess, posts of pale wood along its yard are left out.
-  krokRoofPreschool: { style: LAMELLA, walls: ['#a4c6b8'], hall: 2, roof: 'flat', felt: BLUE, fresh: 1, noPlant: 1, plain: 1 },
+  krokRoofPreschool: { style: LAMELLA, walls: ['#b1c6bc'], hall: 2, roof: 'flat', felt: BLUE, fresh: 1, noPlant: 1, plain: 1 },
 };
 
 const box = (w, d, col, at) => ({ kind: 'box', w, d, col, at });
