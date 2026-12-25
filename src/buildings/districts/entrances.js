@@ -19,8 +19,10 @@ const BY_HAND = [
 ];
 
 export const LOOKS = {};
-export function settle(buildings) {
-  const doors = [...Object.values(MAPPED).flat().map((v) => v / 10), ...BY_HAND.flat()];
+export const settle = (buildings) => giveDoors(buildings, [...Object.values(MAPPED).flat().map((v) => v / 10), ...BY_HAND.flat()]);
+
+/** `doors`: [x, z, x, z, ...] in metres, each on a wall. Every house that gets one has these doors and no others. */
+export function giveDoors(buildings, doors) {
   let west = Infinity, east = -Infinity, north = Infinity, south = -Infinity;
   for (let i = 0; i < doors.length; i += 2) { west = Math.min(west, doors[i]); east = Math.max(east, doors[i]); north = Math.min(north, doors[i + 1]); south = Math.max(south, doors[i + 1]); }
   const reach = 200; // no house is longer than that
