@@ -103,7 +103,7 @@ function* build(ctx, photo) {
   }
   const onDeck = (x, z) => decks.at(x, z).some(({ a, b, half }) => {
     const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz), t = ((x - a.x) * dx + (z - a.z) * dz) / l;
-    return t > 0.1 && t < l && Math.abs((x - a.x) * dz - (z - a.z) * dx) < half * l; // not where the track itself comes off its bridge
+    return t > 0.1 && t < l - 0.1 && Math.abs((x - a.x) * dz - (z - a.z) * dx) < half * l; // not where the track itself comes off its bridge
   });
   /** How far from the middle the paving at q stays level on one side: past the rails, or half way to the next track. */
   const level = (own, q, side) => { const next = beside(own, q, side, ...BESIDE); return next === Infinity ? HALF.tram - EDGE : next / 2 + LAP; };
@@ -211,7 +211,7 @@ function* build(ctx, photo) {
       const next = kinds[i] === BALLAST ? beside(s, q, side, 0.05, reach) : Infinity;
       if (next > reach || next < 2 * from) return 0; // closer than that (a switch) the beds touch already
       const y = H(q.x, q.z), n = Math.ceil((next - 2 * from) / COLUMN);
-      for (let k = 0, last = NaN; k <= n; k++) { // all the way, so that both tracks decide the same: no stones on a road, on a bank or over a track in its cutting
+      for (let k = 0, last = NaN; k <= n; k++) { // all the way to the other track: no stones on a road, on a bank or over a track in its cutting
         const u = side * (from + (next - 2 * from) * k / n), x = q.x + q.nx * u, z = q.z + q.nz * u, h = H(x, z);
         if (Math.abs(h - y) > BANK || Math.abs(h - last) > STEEP * COLUMN || kindAt({ ...q, x, z }) === NONE || onDeck(x, z)) return 0;
         last = h;
