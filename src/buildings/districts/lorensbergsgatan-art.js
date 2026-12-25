@@ -1,5 +1,6 @@
 // Pieces of front for the blocks at Lorensbergsgatan, drawn with the pens of wall-art.js: ceramic slabs with cased windows, ribs before a car park, bands of windows, and what the palaces on Avenyn carry.
 const GLASS = '#3a4144';
+const closed = ({ t, at, nx, ny, box }) => (u0, u1, y0, y1, o, from) => { box(u0, u1, y0, y1, o, from); t.setNormal(-nx, 0, ny); at(u1, y0, from); at(u0, y0, from); at(u0, y1, from); at(u1, y1, from); t.quad(); }; // a box with a back, for what stands free
 
 export const LORENS = {
   /** Square slabs `d` metres wide with thin dark joints over the wall from `foot` up; `rows`: windows of { y middle, w, h, at }, each in a thick frame of `casing` that stands `out` metres before the wall. */
@@ -13,7 +14,7 @@ export const LORENS = {
   },
   /** Thin upright ribs over `floors` open floors, from `a` to `b` along the wall and from `y0` to `y1` metres up: dark between them, with the edges of the decks in `deck`. */
   ribs({ paint, flat, box }, { hex, dark, deck, a, b, y0, y1, floors, every, w = 0.16, out = 0.42 }) {
-    paint(dark); flat(a, b, y0, y1, 0.03);
+    paint(dark); flat(a, b, y0, y1, 0.04);
     const n = Math.round((b - a) / every), fh = (y1 - y0) / floors;
     paint(deck); for (let k = 0; k <= floors; k++) flat(a, b, Math.max(y0, y0 + k * fh - 0.45), Math.min(y1, y0 + k * fh + 0.45), 0.05);
     paint(hex); for (let i = 0; i <= n; i++) { const u = a + w / 2 + ((b - a - w) * i) / n; box(u - w / 2, u + w / 2, y0, y1, out, 0.1); }
@@ -34,9 +35,9 @@ export const LORENS = {
       for (const s of [1, -1]) { t.setNormal(nx * 0.7 * s, 0.7 * s, -ny * 0.7 * s); const p = [[u0, y - 0.8, 0.75], [u1, y - 0.8, 0.75], [u1, y, 0.16], [u0, y, 0.16]]; for (const [u, v, o] of s > 0 ? p : p.reverse()) put(u, v, o - (s < 0 ? 0.01 : 0)); t.quad(); }
     }
   },
-  /** Plain fields and boxes, each [from, to, low, high, colour, metres before the wall, 1 for glass]; more than 0.1 before it they have sides. */
-  patch({ paint, flat, pane, box }, { at }) {
-    for (const [a, b, y0, y1, hex, out = 0.05, glass] of at) { if (glass) { pane(a, b, y0, y1, out, hex ?? GLASS); continue; } paint(hex); if (out > 0.1) box(a, b, y0, y1, out); else flat(a, b, y0, y1, out); }
+  /** Plain fields and boxes, each [from, to (null: the end of the wall), low, high, colour, metres before the wall, 1 for glass]; more than 0.1 before it they have sides. */
+  patch({ paint, flat, pane, box }, { at }, { L }) {
+    for (const [a, to, y0, y1, hex, out = 0.05, glass] of at) { const b = to ?? L; if (glass) { pane(a, b, y0, y1, out, hex ?? GLASS); continue; } paint(hex); if (out > 0.1) box(a, b, y0, y1, out); else flat(a, b, y0, y1, out); }
   },
   /** Round medallions with their middles at `at`, in square fields between two floors. */
   medals({ paint, quad, flat }, { hex, field, at, y, r }) {
@@ -60,14 +61,15 @@ export const LORENS = {
     }
   },
   /** The steep roof of its own that a middle bay has, over the whole wall: `up` metres of wall above the eaves, then `rise` metres of sheet up to a flat top with a railing; before it a pale dormer with two round-topped windows. */
-  crown({ t, at: put, ux, uy, nx, ny, paint, flat, pane, box, quad }, { hex, sheet, frame, up, rise, deep, lean = 1.7 }, { L, eaves }) {
+  crown(pens, { hex, sheet, frame, up, rise, deep, lean = 1.7 }, { L, eaves }) {
+    const { t, at: put, ux, uy, nx, ny, paint, flat, pane, box, quad } = pens, bar = closed(pens);
     const y0 = eaves + up, y1 = y0 + rise, o = 0.3, back = -deep;
     paint(hex); box(0, L, eaves - 0.2, y0, 0.05, back); box(-0.2, L + 0.2, y0 - 0.15, y0 + 0.1, 0.4, back - 0.1);
     const low = [[-o, o], [L + o, o], [L + o, back - o], [-o, back - o]], top = [[lean, -lean], [L - lean, -lean], [L - lean, back + lean], [lean, back + lean]], s = rise / Math.hypot(rise, lean + o), c = (lean + o) / Math.hypot(rise, lean + o);
     paint(sheet);
     [[0, 1], [1, 0], [0, -1], [-1, 0]].forEach(([u, v], i) => { const j = (i + 1) % 4; t.setNormal((ux * u + nx * v) * s, c, -(uy * u + ny * v) * s); for (const [p, y] of [[low[i], y0 + 0.1], [low[j], y0 + 0.1], [top[j], y1], [top[i], y1]]) put(p[0], y, p[1]); t.quad(); });
     t.setNormal(0, 1, 0); for (const p of top) put(p[0], y1, p[1]); t.quad();
-    box(lean, L - lean, y1 + 0.5, y1 + 0.58, -lean, -lean - 0.06); for (let i = 0; i <= 8; i++) { const u = lean + ((L - 2 * lean - 0.06) * i) / 8; box(u, u + 0.06, y1, y1 + 0.5, -lean, -lean - 0.06); }
+    bar(lean, L - lean, y1 + 0.5, y1 + 0.58, -lean, -lean - 0.06); for (let i = 0; i <= 8; i++) { const u = lean + ((L - 2 * lean - 0.06) * i) / 8; bar(u, u + 0.06, y1, y1 + 0.5, -lean, -lean - 0.06); }
     // its dormer
     const m = L / 2, r = 1.25, z = y0 + 0.1, H = 1.7, N = 8, P = (q, i) => [m - Math.cos((i / N) * Math.PI) * q, z + H + Math.sin((i / N) * Math.PI) * q * 0.7], D = 0.12;
     paint(hex); box(m - r, m + r, z, z + H, D, -lean); for (let i = 0; i < N / 2; i++) quad([P(r, i), P(r, N - i), P(r, N - i - 1), P(r, i + 1)], D);
@@ -86,8 +88,8 @@ export const LORENS = {
     paint('#6a4d3c'); for (const s of [-1, 1]) flat(m + s * r * 0.5 - r * 0.36, m + s * r * 0.5 + r * 0.36, 0.3, y - 0.1, 0.13);
   },
   /** A long balcony of stone on brackets, from `a` to `b` along the wall with its floor at `y`: balusters, and an urn of `urn` on every post, one at each place in `at`. */
-  balustrade({ t, at: put, nx, ny, paint, box }, { hex, urn, a, b, y, at, out = 1.1, h = 0.95 }) {
-    const bar = (u0, u1, y0, y1, o, from) => { box(u0, u1, y0, y1, o, from); t.setNormal(-nx, 0, ny); put(u1, y0, from); put(u0, y0, from); put(u0, y1, from); put(u1, y1, from); t.quad(); };
+  balustrade(pens, { hex, urn, a, b, y, at, out = 1.1, h = 0.95 }) {
+    const { paint, box } = pens, bar = closed(pens);
     paint(hex); box(a, b, y - 0.28, y, out); bar(a, b, y + h - 0.16, y + h, out + 0.05, out - 0.25); bar(a, b, y, y + 0.12, out, out - 0.2);
     for (const m of at) { bar(m - 0.2, m + 0.2, y, y + h, out + 0.02, out - 0.22); box(m - 0.17, m + 0.17, y - 0.95, y - 0.28, 0.35); box(m - 0.17, m + 0.17, y - 0.6, y - 0.28, 0.8); }
     for (let u = a + 0.15; u < b - 0.1; u += 0.32) if (!at.some((m) => Math.abs(m - u) < 0.28)) bar(u - 0.06, u + 0.06, y + 0.12, y + h - 0.16, out - 0.04, out - 0.16);
