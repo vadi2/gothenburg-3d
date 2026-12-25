@@ -169,6 +169,12 @@ the ground, in the city's survey; the steps, 4.6, 3.5 and 4.5 m to the street an
 terraces, solar panels and roof lights in the photo. **Assumed:** the back, which rises five floors before the first step in the section; which panes are lit.
 The game's ground lies 2.4 m too low before the front and rises 3.7 m to the north-east corner, where the survey has it level at 47.0 m: the ground floor sinks into it there.
 
+### Chalmers from the air: panels, roof lights and yards
+
+**Seen** in the city's aerial photo of 2025: the solar panels on nine roofs and the two rows of roof lights over the hall between the old wings of Vasa hospital
+(`src/buildings/districts/campus-panels.js`, with how far each house leans in the photo, read off its roof edge against the survey), and the yards of asphalt and slabs
+(`YARDS` in `pipeline/asphalt_yards.py`, traced to about 2 m). **Not yet right:** the square south of chemistry has reddish slabs, the game's yards are all asphalt; the walks by the hospital wings lie half in shadow in the photo, their edges are guesses.
+
 ## Avenyn, two houses from 1960
 Not placed on the map: the book gives numbers 21 to 23 and 34, the data has none.
 - *21 to 23*: a concrete grid `#7e8489` filled with brown panels, tall narrow windows and deep balconies, six and seven floors, thin green copper line at the top.
