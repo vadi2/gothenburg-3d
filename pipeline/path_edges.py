@@ -1,11 +1,11 @@
 """Cycle paths between the edges that the city has measured (T49).
 
-Usage: python3 -I pipeline/path_edges.py data-raw public/data/roads.json     moves them in place
+Usage: python3 -I pipeline/path_edges.py data-raw public/data     moves them in place
 Then path_room.py, for the houses beside them. data-raw holds kerbs.json of extract_layout.py.
 
 OpenStreetMap's line of a path is up to 2.5 m beside its middle. On a street that puts half of the path on the carriageway. Göteborgs Stad has the edges
 of its paths and carriageways, from aerial photos, to 0.3 m. Where there is an edge on both sides, about as far apart as the path is wide, the line goes to the middle between them; where only the kerb of
-the street is known, the path goes behind it. Everywhere else, and at points that a path shares with a street, it stays. build_city.py calls fix().
+the street is known, the path goes behind it. Everywhere else it stays. A point that it shares with a street slides along that street. build_city.py calls fix().
 """
 import json, pathlib, statistics, sys
 
@@ -18,11 +18,14 @@ ALIKE = 0.8      # m: the edges are as far apart as the path is wide, give or ta
 LEAST = 0.25     # m: a path that is off by less than this everywhere stays
 SAME = 0.3       # m: two lines this close are one kerb, drawn for the street and for the path
 WIDE = 9.0       # m from the middle of a path to that of the street beside it
+GAP = 15         # places without an edge, a side street say, over which the path goes straight on
+SLANT = 0.5      # m that a kerb may come nearer over 2 m of a path that it runs along
+ON_STREETS = "crossing", "bike_crossing", "red_crossing", "plain_crossing", "traffic_signals"   # points of furniture.json
 STEADY = 5       # places in a row, of which the middle value counts: an edge is broken by driveways and stairs
 
 
-def fix(segs, kerbs):
-    """Returns how many paths it moved."""
+def fix(segs, kerbs, slid=None):
+    """Returns how many paths it moved. slid gets the crossings that moved along their street with the path, old -> new: see take_along()."""
     edges = Lines([line_of(g) for code, _, g in kerbs if not str(code).startswith(EDGE)])
     lanes = Lines([line_of(g) for code, _, g in kerbs if str(code).startswith(EDGE)])
     stones = Lines([line_of(g) for code, stone, g in kerbs if str(code).startswith(EDGE) and stone])
@@ -36,10 +39,36 @@ def fix(segs, kerbs):
             continue
         at, rows = path_room.along_it(line)
         want = [middle(edges, lanes, stones, streets, (p.x, p.y, *left), half) for p, left in rows]
-        want = [statistics.median_low([o for o in want[max(0, i - STEADY // 2):i + STEADY // 2 + 1] if o is not None] or [0.0]) for i in range(len(want))]
+        want = bridged([median(want[max(0, i - STEADY // 2):i + STEADY // 2 + 1]) for i in range(len(want))])
         if max(map(abs, want)) >= LEAST:
             plans[k] = line, at, rows, path_room.steps(want, [None] * len(want))
-    return path_room.move(segs, plans)
+    return path_room.move(segs, plans, {} if slid is None else slid)
+
+
+def median(near):
+    """Of the known among them, if those are most."""
+    known = [o for o in near if o is not None]
+    return statistics.median_low(known) if 2 * len(known) > len(near) else None
+
+
+def bridged(want):
+    """Stretches that are too short to trust left out, and between the others straight on; far from any the path stays."""
+    runs, i = [], 0
+    while i < len(want):
+        j = i
+        while j < len(want) and want[j] is not None:
+            j += 1
+        if j - i >= STEADY - 1 or 0 < j - i == len(want):
+            runs.append((i, j))
+        i = j + 1
+    out = [0.0] * len(want)
+    for i, j in runs:
+        out[i:j] = want[i:j]
+    for (_, a), (b, _) in zip(runs, runs[1:]):
+        if b - a <= GAP:
+            for i in range(a, b):
+                out[i] = out[a - 1] + (out[b] - out[a - 1]) * (i - a + 1) / (b - a + 1)
+    return out
 
 
 def middle(edges, lanes, stones, streets, mark, half):
@@ -53,14 +82,27 @@ def middle(edges, lanes, stones, streets, mark, half):
     if l == r:
         return None
     to = 1 if l < r else -1   # the side of the street
-    d = stones.beside(mark, to, half)
-    return to * (d - half) if d else None
+    x, y, nx, ny = mark
+    a, d, b = (stones.beside((x + ny * m, y - nx * m, nx, ny), to, half + SLANT) for m in (-1, 0, 1))
+    return to * (d - half) if d and d < half and a and b and abs(a - b) < SLANT else None   # one that rounds a corner here says nothing
 
 
-def main(raw, path):
-    data = json.loads(path.read_text(encoding="utf-8"))
-    print("%d cycle paths moved to the middle between their edges" % fix(data["segments"], json.loads((raw / "kerbs.json").read_text(encoding="utf-8"))))
-    pack.write_layer(path, data)
+def take_along(pts, slid):
+    """Moves the crossings and signals of furniture.json with the points of the streets on which they lie."""
+    for name in ON_STREETS:
+        p = pts.get(name, [])
+        for i in range(0, len(p), 2):
+            p[i], p[i + 1] = slid.get((p[i], p[i + 1]), (p[i], p[i + 1]))
+
+
+def main(raw, folder):
+    roads, furniture = (json.loads((folder / f"{name}.json").read_text(encoding="utf-8")) for name in ("roads", "furniture"))
+    slid = {}
+    moved = fix(roads["segments"], json.loads((raw / "kerbs.json").read_text(encoding="utf-8")), slid)
+    take_along(furniture["points"], slid)
+    print(f"{moved} cycle paths moved to the middle between their edges, and {len(slid)} places where they cross a street")
+    pack.write_layer(folder / "roads.json", roads)
+    pack.write_layer(folder / "furniture.json", furniture)
 
 
 if __name__ == "__main__":

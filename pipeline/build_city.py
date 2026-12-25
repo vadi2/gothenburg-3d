@@ -302,14 +302,14 @@ def main(raw, out):
 
     # ---------------- roads, paths, rail
     segs = roads(raw, blds)
-    layout = cycle_paths.read(raw)
+    layout, slid = cycle_paths.read(raw), {}
     if layout:
         cycle_paths.fix(segs, *layout)
     else:
         print("no osm_ways.json and kerbs.json: cycle paths stay footpaths and streets have one width per class. Run extract_layout.py first")
     new_cycle_paths.add(segs)
     if layout:
-        path_edges.fix(segs, layout[1])
+        path_edges.fix(segs, layout[1], slid)
     path_room.fix(segs, blds)
 
     # ---------------- water + land use (parks, grass, plazas...)
@@ -355,6 +355,7 @@ def main(raw, out):
             for ln in lines(g) + [p.exterior for p in polys(g)]:
                 lin.append({"c": cls, "p": dm(ln.coords)})
     street_room.take_along(pts.get("crossing", []))
+    path_edges.take_along(pts, slid)
     write(out / "furniture.json", {"points": pts, "lines": lin})
 
     # ---------------- places (for shop signs, labels). Names kept for reference; the

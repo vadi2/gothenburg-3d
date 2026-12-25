@@ -35,6 +35,16 @@ Drottningtorget). `pipeline/bike_lanes.py` takes them from OpenStreetMap, `src/c
 - At Viktor Rydbergsgatan cars park in bays outside the lane. The game has no room for both yet: no cars park beside a lane.
 - Not in the game yet: the lanes across bridges (Vasabron, Viktoriabron, Residensbron), which draw their own lines.
 
+### Beside a street
+OpenStreetMap's line of a path is up to 2.5 m beside its middle, and then half of the path lies on the carriageway: 25.5 of 221 km did on 24 December, by more than 0.3 m. Göteborgs Stad has the edges of its paths
+and the kerbs of its streets in the base map (Baskarta, CC0, the same lines that the widths come from), to 0.3 m. `pipeline/path_edges.py` puts a path in the middle between its two edges where they are as far apart as the path is wide
+(96 km), and behind the kerb where only that is known. 50% of those 96 km were within 0.3 m of the middle before, 93% are now. The place where a path crosses a street slides along the street with it, and so do the zebra,
+the squares for bikes and the signal there. `tests/bike-routes.mjs` holds the paths to 100 of these places.
+- Not used: two edges of carriageways as a pair (there is a lane between them), kerbs that only round a corner, and stretches under 8 m. A path drawn on the carriageway side of the kerb stays: two of three such places looked at in the photo are lanes on the street.
+- 22 km still overlap. In the places that were looked at the path is right and the street is not: its line is not in the middle between its kerbs, or it has one width for all of its length (T45).
+- For example, the path of Kungsladugårdsgatan (-2129, 3039) runs behind a strip of grass, and that of Örgrytevägen (1407, 1100) begins at the kerb.
+- A cycle path paved with slabs (13 km, among them Linnégatan's) is a "path" with a width in `roads.json`. It rises to the height of the pavement like one of asphalt.
+
 ### Beside a house
 OpenStreetMap draws a divided path as one line, often 1 to 2 m from the wall, and the city has measured only a part of the widths. Until 24 December the edge of a path lay
 inside a house for 2.8 km in the whole city. `pipeline/path_room.py` moves such a path between the wall and the kerb or track. 1.0 km is left, mostly

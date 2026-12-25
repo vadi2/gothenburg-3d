@@ -33,6 +33,7 @@ SMALL = 15       # m2: a bus shelter or shed of this size on the middle of a pat
 MIDDLE = 1.0     # m
 SPIKE = 100      # degrees: no path turns back like this within SHORT m, but the inside of a sharp corner may when it moves
 SHORT = 2.0      # m
+STRAIGHT = 0.26  # sine of how much a street may bend where a path crosses it, for that place to slide along it
 
 # Ends of a path in dm -> (its width in dm, [(m along it, m to the left)]), from the aerial photos of 2021 (Toltorpsgatan) and 2025.
 WIDTHS = {
@@ -181,8 +182,23 @@ def fix(segs, buildings):
     return move(segs, plans), narrowed
 
 
-def move(segs, plans):
-    """Moves the paths in plans, segment -> (its line, m along it, [(place, to its left, ...)], m to move to the left there), and what meets them. Returns how many."""
+def slide(pt, m, streets):
+    """The part of m (in m) by which a point of these streets can move along them, so that they stay as they are; they have to run straight on there."""
+    ways = []
+    for s in streets:
+        at = points(s)
+        ways += [at[j] for i, p in enumerate(at) if p == pt for j in (i - 1, i + 1) if 0 <= j < len(at)]
+    ways = [((x - pt[0]) / l, (y - pt[1]) / l, l / 10) for x, y in ways if (l := math.dist((x, y), pt))]
+    if not ways or any(abs(ways[0][0] * y - ways[0][1] * x) > STRAIGHT for x, y, _ in ways):
+        return 0, 0
+    x, y, l = max(ways, key=lambda w: w[0] * m[0] + w[1] * m[1])
+    d = max(0, min(m[0] * x + m[1] * y, min(w[2] for w in ways) / 2 - 0.5))  # not past the next one, which may come nearer too
+    return x * d, y * d
+
+
+def move(segs, plans, slid=None):
+    """Moves the paths in plans, segment -> (its line, m along it, [(place, to its left, ...)], m to move to the left there), and what meets them. Returns how many.
+    slid: gets the points that a path shares with a street, old -> new (dm): they slide along the street. Without it they stay."""
     users, moves, moved = collections.defaultdict(set), {}, 0
     for k, s in enumerate(segs):
         for pt in points(s):
@@ -194,12 +210,18 @@ def move(segs, plans):
             if len(users[pt]) < 2:
                 continue
             j = min(range(len(at)), key=lambda j: rows[j][0].distance(Point(pt[0] / 10, pt[1] / 10)))
-            stays = any(segs[u]["t"] != "road" or segs[u]["c"] in KERB or not ground(segs[u]) for u in users[pt])
-            m = (0, 0) if stays else (rows[j][1][0] * off[j], rows[j][1][1] * off[j])
+            m, met = (rows[j][1][0] * off[j], rows[j][1][1] * off[j]), [segs[u] for u in users[pt]]
+            streets = [s for s in met if s["c"] in KERB]
+            if any(s["t"] != "road" or not ground(s) for s in met) or streets and slid is None:
+                m = 0, 0
+            elif streets:
+                m = slide(pt, m, streets)
             if pt not in moves or math.hypot(*m) > math.hypot(*moves[pt]):
                 moves[pt] = m
     to = {pt: (round(pt[0] + m[0] * 10), round(pt[1] + m[1] * 10)) for pt, m in moves.items()}
     shared = set(to.values())
+    if slid is not None:
+        slid.update((pt, new) for pt, new in to.items() if pt != new and any(segs[u]["c"] in KERB for u in users[pt]))
     for k, (line, at, rows, off) in plans.items():
         p, pins = segs[k]["p"], {}
         for i in range(0, len(p), 2):
