@@ -12,8 +12,9 @@ export const F_BRICK = 1, F_RAISED = 2, DOOR_SHIFT = 2; // the six bits above th
 export const HOME = 63;
 // Width of a window bay in metres (offices choose their own in the shader and have no drawn doors).
 export const BAY = { [LANDSHOVDING]: 2.5, [STONE]: 2.6, [LAMELLA]: 3.3, [WOOD]: 2.9, [INDUSTRY]: 5 };
+export const BAY_BIAS = 0.2505; // a hair over a quarter: at exactly that, 32-bit floats would round some walls of 1.6 m bays another way than here
 /** Bays in a wall of L metres, as the shader counts them: it gets L in steps of 2 cm (tile-buffer.js). */
-export const baysOf = (L, bay) => Math.floor(Math.round(L * 50) / 50 / bay + 0.25);
+export const baysOf = (L, bay) => Math.floor(Math.round(L * 50) / 50 / bay + BAY_BIAS);
 export const WALL = 5; // numbers for each house in the list `walls` of extrude.js
 export const TIGHT = 128, TIGHT_BAY = 1.7; // added to the floors of a post-war wall: narrow windows with only a pier between them. On MODERN: people live there, so rooms and lamps of homes, not of offices
 export const SOBER = 64; // added to the floors of a wall without a moulding under the eaves

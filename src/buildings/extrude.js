@@ -86,7 +86,7 @@ export const extruder = {
     const entrances = []; // x, z of the middle of every door at ground level
     const gateTops = new Map(); // how high the gateways of a house may reach, by its index
     const edges = []; // the edge of the roof round Haga Nygata, for its strings of lights: x, y, z, x, y, z, house, how far it stands out from the wall
-    const walls = new Float32Array(buildings.length * WALL); // what the shader is told of each house: base, eaves (the shader takes a few looks for higher), style, seed, floors; 0 where none is built
+    const walls = new Float32Array(buildings.length * WALL); // what the shader is told of each house: base, eaves, style, seed, floors; 0 where none is built
 
     const meshes = [];
     for (const list of tiles.values()) {

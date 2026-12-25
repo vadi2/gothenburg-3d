@@ -2,7 +2,7 @@
 // Usage: node tests/doors.mjs
 import { readFileSync } from 'node:fs';
 import { settleHeights } from '../src/buildings/classify.js';
-import { BAY, DOOR_SHIFT, F_RAISED, LAMELLA, LANDSHOVDING, STONE, TIGHT, TIGHT_BAY, WOOD } from '../src/buildings/styles.js';
+import { BAY, BAY_BIAS, baysOf, DOOR_SHIFT, F_RAISED, LAMELLA, LANDSHOVDING, STONE, TIGHT, TIGHT_BAY, WOOD } from '../src/buildings/styles.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
@@ -41,7 +41,11 @@ for (const { position: P, aWall: W, aFac: F } of tiles) {
 }
 const hanging = [...doors.values()].filter((d) => d.rise > HIGH).sort((a, b) => b.rise - a.rise);
 const deep = [...doors.values()].filter((d) => d.rise < -DEEP).sort((a, b) => a.rise - b.rise);
+// The shader counts the bays of a wall with 32-bit floats: for no length and width may it come to another number than the builder.
+const f = Math.fround, inShader = (n, bay) => Math.floor(f(f(f(n * f(0.02)) / f(bay)) + f(BAY_BIAS)));
+const differ = [1.35, 1.6, TIGHT_BAY, 2.7, ...Object.values(BAY)].flatMap((bay) => Array.from({ length: 20000 }, (_, n) => n + 1).filter((n) => inShader(n, bay) !== baysOf(n / 50, bay)).map((n) => `${n / 50}/${bay}`));
 const checks = [
+  [!differ.length, `walls of every length up to 400 m have as many bays for the shader as for the builder ${differ.slice(0, 5).join(' ')}`],
   [tiles.every((T) => T.position.every(Number.isFinite)), 'every corner of a building has a place'],
   [doors.size >= DOORS, `${doors.size} street doors (at least ${DOORS})`],
   [hanging.length <= HANGING, `${hanging.length} of them more than ${HIGH} m above the ground (at most ${HANGING})`],
