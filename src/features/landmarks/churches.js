@@ -5,9 +5,8 @@
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
-const brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step');
 const SLATE = paint('#50555a', 'slate'), DOOR = paint('#46301f', 'wood'), LOUVRE = paint('#2b2d2c', 'wood');
-const SAND = stone('#cfc3a8'), PALE = brick('#b9ab8b');
+const SAND = paint('#cfc3a8', 'step'), PALE = paint('#b9ab8b', 'brick');
 
 export default [
   { name: 'Hagakyrkan', at: [-275, 908], origin: [-275, 907.7], heading: -4, door: [-25, 1.4], hall: true, build: haga },
