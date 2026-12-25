@@ -7,6 +7,10 @@ The map was laid over the outlines in the game's data and fits to about 5 m. **S
 **The three largest findings: Slottsberget's lane has no pavement and no kerb, the picket fences stand right at the asphalt; the workers' houses have a third row of small windows close under the eaves, which is missing from all of them in the game;
 and there are picket fences before many of the houses, while the game has none.**
 
+**Built since** (T43; what is called *Game* below is from before): Slottsberget's houses in their own colours, roofs and window frames, the glazed porch of the pink house (set back 1.4 m: the game's lane is wider), the fences along the lane; on Förmansgatan and round it
+windows in pairs with the low row under the eaves, porches to the yard, the small gable, red sheds, the pale green fence; Aftonstjärnan with its tower, the red fences on Gjutaregatan, the house with the mansard gable on Bonnabacken.
+Still open: the strip of garden behind the pale green fence, the dark red shed and the wall of big stones on the lane down to the river, Lindholmstorget as a playground, the triangle of grass on Bonnabacken, everything at Plejadgatan.
+
 ## Slottsberget, the lane on top (z about 312, x -2230 to -2155)
 Two views along it: from -2154,312 facing yaw 271 and from -2232,311 facing yaw 90 (each within some metres).
 - **The lane**: one strip of old black asphalt, 3.5 to 4 m wide (a), patched, wet and dark `#1a1c25`, dry `#7c828a`. **No pavement, no kerb, no markings, no parked car.** It climbs, so that one sees sky at its end. Beside it a hand's breadth of gravel and grass, low walls of rough stone, bushes.
