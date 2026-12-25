@@ -8,7 +8,7 @@ import { cityPage } from './lib/city-page.mjs';
 import { near } from './lib/near.mjs';
 
 // Over all routes together: metres for what goes on for a while, places for the rest. The limits are what is left today and some room; a fix lowers them.
-const LIMITS = { missing: 800, narrow: 500, step: 47, wall: 12, post: 16 };
+const LIMITS = { missing: 290, narrow: 50, step: 37, wall: 12, post: 16 };
 const IN_WALLS = 850; // m, see edges
 const IN_METRES = new Set(['missing', 'narrow']);
 const SAYS = {
@@ -55,7 +55,7 @@ const results = await city.page.evaluate(({ routes, ground }) => {
         const x = ax + (bx - ax) * d / len, z = az + (bz - az) * d / len, s = at + d;
         const hit = ctx.nearestRoad(x, z, REACH, (r) => OWN.has(r.cls));
         if (!hit) {
-          if (ctx.nearestRoad(x, z, REACH) && ctx.streetDetails.paintAt(x, z)?.bikes.some((b) => b.own)) continue; // a lane of its own, painted on the street
+          if (ctx.nearestRoad(x, z, REACH, (r) => !WAYS.has(r.cls)) && ctx.streetDetails.paintAt(x, z)?.bikes.some((b) => b.own)) continue; // a lane of its own, painted on the street
           const other = ctx.nearestRoad(x, z, REACH, (r) => WAYS.has(r.cls));
           found.missing.push({ x, z, at: s, what: other ? other.seg.cls : 'nothing' });
           continue;

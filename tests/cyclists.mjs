@@ -201,6 +201,18 @@ function beside(r) {
     if (hit) walls++;
     if (r.z < 70) late++;
   }
+  for (const next of [5, 6, 8]) for (const pace of [4.2, 5, 6]) { // one wall on the right and soon another on the left: no line is free all the way
+    const solid = (x, z) => (x < -0.6 && z > 60 && z < 61) || (x > -0.9 && z > 60 + next && z < 61 + next), r = Object.assign(newRider({ ...path, half: 2, base: 1 }, 20, () => 0.5), { v: pace, seed: 0 });
+    let inside = 0;
+    for (let f = 0; f < 5400 && r.z < 75; f++) {
+      if (f % 6 === 0) think(r, [], [], solid);
+      move(r, 1 / 60, pace, () => 0.5);
+      if (solid(r.x, r.z)) inside++;
+    }
+    houses++;
+    if (inside > 3) walls++; // frames: more than touching it
+    if (r.z < 75) late++;
+  }
   check('nobody rides through the corner of a house to get past somebody', !walls && !late, `${walls} of ${houses} did, ${late} never got past`);
   check('nobody goes on riding inside somebody on foot', !trapped, `${trapped} of ${tried} for more than 3 s`);
   check('nobody rides through somebody on foot before the light', !through, `${through} of ${met}`);

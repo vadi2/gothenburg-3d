@@ -12,6 +12,7 @@ const SOON = 1;                   // s: so far ahead whoever rides beside somebo
 const LEVEL = 0.5;                // m ahead or behind: two on bikes are side by side
 const DRIFT = 1.1;                // m/s to the side, to pass somebody
 const SIDES = [0, 0.35, 0.7, 1.05, 1.4, 1.8, 2.3, -0.3, -0.6]; // m to the left of the usual line, the best first
+const CLOSE = 3;                  // m ahead that have to be clear for whoever walks the bike round something
 const YIELD = 2.4;                // s: a car that will be here sooner is waited for
 const at = [0, 0, 0, 0];
 
@@ -149,8 +150,8 @@ export function think(r, movers, cars, post, light = () => null) {
   const free = (shift) => !met.some(hits(shift)) && !met.some(over(shift)) && !(Math.abs(shift - r.shift) > 0.05 && passed.some(hits(shift)));
   let past = 5; // m on, where whoever is passed has been left behind: until there the way has to be clear
   for (const m of met) if (m.on > -1 && m.on < r.v) past = Math.max(past, m.a + 9);
-  const clear = (shift, from = r.shift) => { // on the slanting way over there too
-    for (let a = 0.25; a < past; a += a < 2 ? 0.25 : 0.5) {
+  const clear = (shift, from = r.shift, far = past) => { // on the slanting way over there too
+    for (let a = 0.25; a < far; a += a < 2 ? 0.25 : 0.5) {
       const over = (DRIFT * a) / Math.max(1.5, r.v);
       if (stands(a, from + Math.max(-over, Math.min(over, shift - from)))) return false;
     }
@@ -178,9 +179,9 @@ export function think(r, movers, cars, post, light = () => null) {
       if (r.wait > 20) { r.wait = 0; r.past = 25; }
       const on = Math.max(0, first.on), gap = first.a - 1.9; // m to spare: less than none, and r falls back
       if (!r.past) r.limit = Math.min(r.limit, Math.max(0, on + gap * 0.8), Math.sqrt(on * on + 4 * Math.max(0, gap))); // the second: can still stop if the one in front does. r.past: nobody waits for ever
-      if (r.past && !clear(r.shift)) { // but never through a wall: the bike is walked aside to where nothing stands. There is no such place only where the path itself is blocked
-        const round = [r.to, ...SIDES].find((w) => (!w || inside(w)) && clear(w, w));
-        if (round !== undefined) { r.to = round; r.limit = Math.min(r.limit, clear(round) ? 0.8 : 0); }
+      if (r.past && !clear(r.shift)) { // but never through a wall: the bike is walked aside to where nothing stands, or at least not in the next few metres. No such place: the path itself is blocked
+        const spots = [r.to, ...SIDES].filter((w) => !w || inside(w)), round = spots.find((w) => clear(w, w)) ?? spots.find((w) => clear(w, w, CLOSE));
+        if (round !== undefined) { r.to = round; r.limit = Math.min(r.limit, clear(round, r.shift, CLOSE) ? 0.8 : 0); }
       }
       // Somebody on foot walked into r from behind, and neither gets on: r falls back, or they would go on inside each other.
       // Not behind somebody very slow after a long wait (r.past): r would hardly get away from them.
