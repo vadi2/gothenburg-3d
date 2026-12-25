@@ -123,12 +123,16 @@ function withoutEaves(ring, gables) {
 /** The plan of the roof of every wing; `edge`: the outline with its eaves, which hang out `ov` metres and past which none of them reaches. */
 export function wingPlans(wings, edge, ov) {
   const [main, ...others] = wings;
+  const hidden = (w, e) => [-0.95, -0.5, 0, 0.5, 0.95].every((s) => { // the main roof lies over the whole width of an end
+    const u = e * (w.hl - INSIDE), v = s * w.hw, x = w.cx + w.ax * u - w.ay * v, y = w.cy + w.ay * u + w.ax * v;
+    return coversAt([main], x, y, -0.25) && roofAt(main.planes, x, y) > roofAt(w.planes, x, y);
+  });
   return wings.map((w, i) => {
     let plan = i || !main.fronts ? edge : withoutEaves(edge, main.fronts); // first: a cut along the eaves can split the edge there in two
     if (!w.whole) for (const e of [-1, 1]) {
-      // An end that lies under the main roof has no eaves: they would come out through its slope or its gable. It stops short of the wall there, or its edge would draw a line on it.
+      // An end that lies under the main roof has no eaves: they would come out through its slope or its gable. Under it all the way across, it stops short of the wall, or its edge would draw a line on it.
       const x = w.cx + w.ax * e * (w.hl + 0.2), y = w.cy + w.ay * e * (w.hl + 0.2), under = i && coversAt([main], x, y, 0.15) && roofAt(main.planes, x, y) > roofAt(w.planes, x, y) - 0.05;
-      plan = cutOff(cutOff(plan, w.cx, w.cy, w.ax * e, w.ay * e, w.hl + (under ? -INSIDE : ov)), w.cx, w.cy, -w.ay * e, w.ax * e, w.hw + ov);
+      plan = cutOff(cutOff(plan, w.cx, w.cy, w.ax * e, w.ay * e, w.hl + (!under ? ov : hidden(w, e) ? -INSIDE : 0)), w.cx, w.cy, -w.ay * e, w.ax * e, w.hw + ov);
     }
     return i || !ov ? plan : withoutEaves(plan, others);
   });
