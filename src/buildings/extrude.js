@@ -22,7 +22,7 @@ import { nested, chance, classify, isLow, isMeasured, storeys, HAGA, ARENAS, ROW
 import { TileBuffer } from './tile-buffer.js';
 import { atticWindows, drawAttic, eaveCuts, gabledRoof, noSlivers, upperWindows, wingPlans } from './gables.js';
 import { raisedGables, risesFrom } from './cross-gables.js';
-import { wingsOf, wingsAt, coversAt, wingCuts, wingRing } from './wings.js';
+import { wingsOf, turnedWings, wingsAt, coversAt, wingCuts, wingRing } from './wings.js';
 import {
   STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight, pyramid, tent,
   sideOf, rowOfLights, dormer, stackTop, cornerTower, pointedRoof, gabledBay,
@@ -43,6 +43,7 @@ import { dressTerrace } from './districts/terrace.js';
 import { addStackRows } from './districts/stacks.js';
 import { dressShop } from './districts/shopfront.js';
 import { dressAttic } from './districts/attic.js';
+import { dressCasements } from './districts/casements.js';
 import { dressRoof } from './districts/dressed-roof.js';
 import { ramp } from './districts/ramps.js';
 import { dressStair } from './districts/stair-corner.js';
@@ -247,6 +248,7 @@ export const extruder = {
       const kind = // for the shader
         look?.fresh && style === LAMELLA ? FRESH
         : look?.penny || look?.pairs ? LAMELLA | (15 << 4)
+        : look?.casements ? style | (15 << 4)
         : look?.slab ? SLAB
         : look?.row ? CLOSED
         : style;
@@ -342,11 +344,12 @@ export const extruder = {
           const levelDoor = (m, rise) => !!look?.level && !ri && !mh && ramp(t, ctx, ax + dx * m, -ay - dy * m, base + 0.02, rise, dx / L, -dy / L, m * L, (1 - m) * L, ramps);
           if (door && style !== INDUSTRY) {
             const m = (door - 0.5) / bays, rise = under ? under(m) : base - (b.dips || look?.footing ? ctx.heightAt(ax + dx * m, -ay - dy * m) : g[i / 2] + (g[k / 2] - g[i / 2]) * m); // `dips`, `footing`: the ground between two corners is lower than at both
-            if (!levelDoor(m, rise) && rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
+            if (!levelDoor(m, rise) && rise > 0.12 && !look?.casements?.canopy) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
           }
           const count = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors + (look?.tight ? TIGHT : 0) + (look?.sober === 2 ? HIDDEN : 0), inward = ri ? !!look?.well : court?.includes(i),
             bits = (
               look?.pairs
+              || look?.casements
               || look?.penny
               || look?.row
               ? flags : flags | (door << DOOR_SHIFT)
@@ -419,7 +422,7 @@ export const extruder = {
             const e0 = upAt(px, py, 0), e1 = upAt(qx, qy, 0);
             const gate = gateAt(s0, s1), y0 = gate ? gate[3] : bottom, v0 = y0 - base;
             if (hues) t.setColor(col.set(look.hues.cols[(hue + hues.findLastIndex((b) => b / bays <= s0 + 1e-9)) % look.hues.cols.length]));
-            const way = !look?.pairs && mapped.find((o) => s0 >= o.s0 - 1e-9 && s1 <= o.s1 + 1e-9);
+            const way = !look?.pairs && !look?.casements && mapped.find((o) => s0 >= o.s0 - 1e-9 && s1 <= o.s1 + 1e-9);
             if (way) {
               const foot = ri || plainYard ? null : look?.foot ?? footed, low = bottom - base, pale = look?.wells?.col;
               const pieces = bands ? bands.map(([from, to, on]) => [from ?? low, to, on ? look.bands.col : pale, on && look.bands.smooth ? 0 : undefined])
@@ -547,6 +550,10 @@ export const extruder = {
           if (look?.pairs && !ri) {
             const up = (x, y) => (roof.planes ? roofAt(roof.planes, x, y) : 0);
             dressPairs(t, look.pairs, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, mapped, seed, col, cap, up0: up(ax, ay), up1: up(r[k], r[k + 1]), ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
+          }
+          if (look?.casements && !ri && !fire && !blind && !gates.length) {
+            const up = (s) => upAt(ax + dx * s, ay + dy * s, 0);
+            dressCasements(t, look.casements, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, mapped, seed, col, cap, up0: up(0), up1: up(1), upm: up(0.5), ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base, deep: b.porch, solid: ramps });
           }
           if (look?.row && !ri) dressRow(t, look.row, { gates, bays, door, ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, eaves, floors, seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (look?.slab && !ri) {
@@ -681,7 +688,7 @@ export const extruder = {
         t.faces(start, tris);
         return tris;
       };
-      const plans = roof.wings && (b.gables ? wingPlans(roof.wings, over[0] || outer, ov) : roof.wings.map((w) => wingRing(w, ov, look?.cross ? 0 : ov))); // of two that cross, neither has eaves in front of the other's gable
+      const plans = roof.wings && (b.gables || look?.turn ? wingPlans(roof.wings, over[0] || outer, ov) : roof.wings.map((w) => wingRing(w, ov, look?.cross ? 0 : ov))); // of two that cross, neither has eaves in front of the other's gable
       const slopes = roof.planes ? [[over[0] || outer, roof.planes]] : roof.wings?.map((w, i) => [plans[i], w.planes, w.whole]);
       if ((roof.wings || roof.planes) && (!isConvex(outer) || b.dressed?.bent)) winged++;
       if (roof.wings && !roof.wings[0].whole) { // the lid under them, seen on bays that stand out from the roof
@@ -1226,6 +1233,10 @@ export const extruder = {
         const { ax, ay, hl, hw } = square, rise = Math.min(hl, hw) * (own ?? 0.6);
         const wings = [square, { ...square, ax: -ay, ay: ax, hl: hw, hw: hl }].map((w) => ({ ...w, rise, planes: roofPlanes('gabled', w, rise) }));
         return { kind: 'wings', wings, eaves: eavesFor(rise) };
+      }
+      if (look?.turn) {
+        const wings = turnedWings(look.turn, own ?? 0.42);
+        return { kind: 'wings', wings, box: wings[0], eaves: eavesFor(wings[0].rise) };
       }
       if (look?.wings && rings.length === 1) {
         const wings = wingsOf(outer, own ?? 0.6, rs || 'gabled');
