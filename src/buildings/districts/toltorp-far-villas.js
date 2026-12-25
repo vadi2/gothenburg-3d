@@ -9,7 +9,7 @@ export const LOOKS = {
   tfHall: { style: LAMELLA, plain: 1, walls: ['#cfc6b4'] },
   tfShed: { style: PLAIN, walls: ['#cfccc2', '#8c4a3a', '#6b5a4c'] },
 };
-const AREA = [1000, 4316, 1760, 4702]; // x0, z0, x1, z1, m: here every house without a look is one of these
+const AREA = [1000, 4316, 1760, 4700]; // x0, z0, x1, z1, m: here every house without a look is one of these
 const HALL = [[1377.55, 4619.25]];
 
 // Roofs that are more than a ridge along the house, off the photo of 2021: wings where the outline has them, and a ridge across the longer side.
