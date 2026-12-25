@@ -17,7 +17,7 @@ export const LOOKS = {
   // Plain yellow brick, as on the photos of the same house over the shops: a screen of dark boards by every stack of balconies.
   asRed: screened({ roof: 'gabled', sheet: '#94564a' }),
   asTerraces: screened({ roof: 'flat', set: [2.8, 2, '#c8b684'], cap: '#4a3a35', felt: '#7d504a' }),
-  asLow: { style: LAMELLA, plain: 1, walls: [PLAIN], brick: 1, hall: 1, foot: [3.4, PLAIN, 1], roof: 'flat', cap: '#4a3a35' },
+  asLow: { style: LAMELLA, plain: 1, walls: [PLAIN], brick: 1, hall: 1, roof: 'flat', cap: '#4a3a35' },
   asSteel: banded({ sheet: STEEL }),
   asSlate: banded({ sheet: SLATE }),
   asBlack: banded({ sheet: BLACK }),
