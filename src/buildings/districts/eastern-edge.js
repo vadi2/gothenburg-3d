@@ -5,9 +5,10 @@ import { nameLooks, settleHouses } from './settle.js';
 import { atRoad, inYard } from './torpa-school.js';
 
 const PLASTER = { style: LAMELLA, fresh: 1 }, HALL = { style: INDUSTRY, roof: 'flat' };
-/** A part of the curved school, or half a house of the one with brick at its end: its gable faces the street, so the ridge runs across the row. `ridge`: [east, north]. */
+/** A part of the curved school: its gable faces the street, so the ridge runs across the row. `ridge`: [east, north]. */
 const curved = (ridge, ...art) => ({ ...PLASTER, walls: ['#dcd9d0'], roof: 'gabled', sheet: '#4d555d', ridge, plain: 1, art });
-const across = (wall, brick) => ({ ...PLASTER, walls: [wall], brick, roof: 'gabled', sheet: '#46515b', ridge: [0.973, -0.232], balcony: { cols: ['#4d5358'], every: 3, from: 1, min: 9, to: [0.973, -0.232] } });
+/** One of the six parts of the row with brick at its southern end: the ridge runs along the row, wide boxes of sheet to the street in the west, gables to the lane in the east. The parts longer from east to west have two boxes and a small gable over the half that juts out, the others one box and a gable as wide as they are. */
+const across = (two, wall, brick) => ({ ...PLASTER, walls: [wall], brick, roof: 'gabled', sheet: '#46515b', pitch: 0.7, gables: two ? 'V R@3:6' : 'D@0:13', boxes: { sill: 0.5, at: two ? [0.18, 0.82] : [0.5], wide: 4, to: [-0.973, 0.232] }, balcony: { cols: ['#4d5358'], every: 3, from: 1, min: 9, to: [0.973, -0.232] } });
 /** Pale sheet from gable to gable, box dormers on both slopes. */
 const pale = { ...PLASTER, walls: ['#b28f7c'], brick: 1, roof: 'gabled', sheet: '#98b0c0', pitch: 0.75, boxes: { col: '#98b0c0', every: 6, sill: 0.6 }, balcony: { cols: ['#c9cdcf'], every: 3, from: 1, min: 14 } };
 const slope = (...to) => ({ ...PLASTER, walls: ['#d5d6d3', '#cfd0cd'], roof: 'gabled', sheet: '#879ba6', pitch: 0.36, solar: { to }, fields: { col: '#9aa1a4', at: [0.05, 0.21, 0.37, 0.53, 0.69, 0.85].map((u) => [u, u + 0.09]) }, balcony: { cols: ['#e2e1db'], every: 3, from: 1, min: 12 } });
@@ -43,8 +44,8 @@ const { LOOKS, named } = nameLooks('eastEdge', [
   [4155.7, -1019.1, curved([0.85, -0.54])], [4163.2, -1029.6, curved([0.82, -0.57], atRoad(4157.6, 1032.3), inYard(4170.5, 1027))],
   [4167.3, -1036.9, curved([0.82, -0.57], atRoad(4163.3, 1040.8))], [4176.7, -1047.4, curved([0.78, -0.62], atRoad(4173.9, 1052.9), inYard(4185.2, 1044.5))],
   [4185.9, -1054.8, curved([0.69, -0.72], atRoad(4181.3, 1059.8))],
-  [4103.8, -923.4, across('#a4583f', 1)], [4106.4, -935.9, across('#d6cfc0')],
-  [4110.5, -948.7, across('#d6cfc0')], [4113.9, -961.3, across('#d6cfc0')], [4118, -974, across('#cbc6bb')], [4120.9, -986.7, across('#cbc6bb')],
+  [4103.8, -923.4, across(1, '#a4583f', 1)], [4106.4, -935.9, across(0, '#d6cfc0')],
+  [4110.5, -948.7, across(1, '#d6cfc0')], [4113.9, -961.3, across(0, '#d6cfc0')], [4118, -974, across(1, '#cbc6bb')], [4120.9, -986.7, across(0, '#cbc6bb')],
   // Pale sheet, box dormers; the narrow one across the street, the low hall
   [4099.6, -881.2, pale], [4096.5, -857.7, pale], [4096.7, -824.1, pale], [4099.4, -799.8, pale], [4071.4, -800.1, pale],
   [4064, -848.5, { style: MODERN, walls: ['#b28f7c'], brick: 1, roof: 'flat', felt: '#7e8885' }],
@@ -68,4 +69,8 @@ const { LOOKS, named } = nameLooks('eastEdge', [
 ]);
 
 export { LOOKS };
-export const settle = (buildings) => settleHouses(buildings, named, LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, named, LOOKS);
+  for (const b of buildings) if (LOOKS[b.look]?.gables) b.gables = LOOKS[b.look].gables;
+  return found;
+}

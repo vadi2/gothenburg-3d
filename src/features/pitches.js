@@ -1,6 +1,8 @@
 // Sports pitches: turf, asphalt, clay or sand with the lines of the game that is played there, and goals, baskets and nets.
 // Where, which sport and what surface comes from the map (pipeline/pitches.py); the sizes from the rules of each game.
 // Everything is laid once, a little per frame. The lines are worked out in the shader, so they stay sharp close up and thin out far off.
+import { HOGSBO_PLACES } from '../yards/hogsbo-play.js';
+import { SPORTS_GROUND } from '../yards/sports-ground.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { drape } from '../core/drape.js';
 import { flatToXZArray, pointInRing, triangulateRings } from '../core/geo.js';
@@ -32,6 +34,7 @@ import { FLATS_GROUND } from '../yards/motorway-flats-gardens.js';
 import { YARD_GROUND } from '../yards/anggarden-yards.js';
 import { PAVILION_GROUND } from '../yards/pavilion-garden.js';
 import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
+import { JOHANNEBERG_GROUND } from '../yards/johannebergsskolan-yard.js';
 
 const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that. What lies on a yard of asphalt says its own height, in dm, after its outline: that ground is higher (car-park-ground.js)
 const ROOM = 0.6;               // m between a goal and the middle of a trunk
@@ -41,6 +44,7 @@ const NONE = 0, FOOTBALL = 1, SMALL_FOOTBALL = 2, BASKETBALL = 3, TENNIS = 4, BE
 // Colour, photo, colour of the lines and how much is left of them.
 // The ball court on Heden (ballcourt) shows none from the air.
 const SURFACES = {
+  hogsbogravel: ['#75736f', GRAVEL, '#d6d2c8', 0],
   turf: ['#5c7040', LAWN, '#e4e6de', 0.9], grass: ['#667a3c', LAWN, '#dfe2d8', 0.75], asphalt: ['#6a6a68', ASPHALT, '#d6d5cd', 0.75], concrete: ['#8f8d86', ASPHALT, '#e0dfd8', 0.7],
   mint: ['#577a56', ASPHALT, '#ffffff', 0],
   green: ['#3f7252', ASPHALT, '#ffffff', 0], white: ['#d2d1ca', ASPHALT, '#ffffff', 0], // rubber and paint: yards/brunnsbo-play.js
@@ -55,7 +59,7 @@ const SURFACES = {
 const USUAL = { football: 'grass', basketball: 'asphalt', tennis: 'clay', beach: 'sand', hockey: 'turf', multi: 'asphalt', boules: 'gravel', skate: 'concrete', athletics: 'gravel', padel: 'turf' };
 const TORPA_COURT = [[4435.3, -1750.6], [4442.8, -1746.9], [4433.4, -1732.8], [4427.4, -1736.9]]; // the ball court between the long houses of Östra Torpa (pipeline/torpa_play.py)
 // Ground that the map does not have as what it is, seen on photos. World metres. First the gravel between Valhalla IP and Ullevi (docs/reference/valhalla.md).
-const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], [1360, 583], [1352, 540]]],
+const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], [1360, 583], [1352, 540]]],
   ...KARRALUND_GROUND,
   ...BRUNNSBO_GROUND,
   // The painted ball court south of Björkekärr's slabs, after the aerial photo of 2025 (pipeline/painted_court.py), without its butterflies.
@@ -70,6 +74,7 @@ const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 5
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
   ...LUNDEN_GROUND,
+  ...JOHANNEBERG_GROUND,
   ['mint', TORPA_COURT],
   ...TOLTORP_WEST_GROUND,
   ...GARDEN_GROUND,
@@ -138,7 +143,7 @@ function finder(pitches) {
     const a = (-turn * Math.PI) / 180, wide = radius + (lanes ? lanes * LANE : GRAVEL_TRACK), r = straight + wide;
     grid.insert({ x, z, hl: straight, hw: 0, wide, c: Math.cos(a), s: Math.sin(a) }, x - r, z - r, x + r, z + r);
   }
-  for (const ring of KEPT) { const xs = ring.filter((_, i) => i % 2 === 0), zs = ring.filter((_, i) => i % 2); grid.insert({ ring }, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); }
+  for (const ring of [...KEPT, ...HOGSBO_PLACES.map((place) => place.flat())]) { const xs = ring.filter((_, i) => i % 2 === 0), zs = ring.filter((_, i) => i % 2); grid.insert({ ring }, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); }
   return (px, pz) => grid.at(px, pz).some(({ ring, x, z, hl, hw, wide, c, s }) => {
     if (ring) return pointInRing(px, pz, ring);
     const dx = px - x, dz = pz - z, u = Math.abs(dx * c - dz * s) - hl, v = Math.abs(dx * s + dz * c) - hw;
@@ -187,7 +192,7 @@ function* lay(ctx, pitches, material, group, bare) {
     // rot: which way the front of a thing (+z) looks.
     const put = (kind, s, t, dx, dz) => {
       const px = x + ux * s - uz * t, pz = z + uz * s + ux * t, rot = Math.atan2(ux * dx - uz * dz, uz * dx + ux * dz);
-      if (!ctx.blockedAt(px, pz)) things[kind].push({ x: px, z: pz, y: ctx.heightAt(px, pz), rot });
+      if (!ctx.blockedAt(px, pz)) things[kind].push({ x: px, z: pz, y: ctx.heightAt(px, pz) + above / 10 - LIFT, rot });
     };
     for (const k of courts) {
       if (k.sport === TENNIS || k.sport === PADEL) put('tennis', k.x, k.z, 1, 0);
