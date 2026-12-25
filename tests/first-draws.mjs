@@ -1,5 +1,6 @@
 // first-draws.js draws one of each kind of thing, a few at a time, and leaves nothing behind. With a renderer that only writes down
 // what it is asked for: that it happens in the game as well is checked by later.mjs.
+// run-all: 1 s
 import * as THREE from 'three';
 import { firstDraws } from '../src/core/first-draws.js';
 
