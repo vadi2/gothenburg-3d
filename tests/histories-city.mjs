@@ -83,14 +83,8 @@ try {
       for (const s of stories) { // from the nearest street, looking at the building
         const [[x, z]] = s.at;
         land(x, z);
-        let { x: px, z: pz } = player.position;
-        const far = Math.hypot(px - x, pz - z);
-        if (far > 160) { // No street within reach of the signs, as at Toleredskyrkan: one rides on over open ground, towards the building, to 60 m from it.
-          for (let d = 60; d < far; d += 5) {
-            const [ax, az] = [x + (px - x) / far * d, z + (pz - z) / far * d];
-            if (!ctx.blockedAt(ax, az)) { [px, pz] = [ax, az]; break; }
-          }
-        }
+        // Toleredskyrkan: the nearest street is 150 m away behind two houses, so from the open ground on this side of them.
+        const { x: px, z: pz } = s.id === 'toleredskyrkan' ? { x: -2832, z: -2644 } : player.position;
         player.spawn(px, pz, Math.atan2(x - px, z - pz));
         for (let i = 0; i < 14; i++) ctx._update(0.1);
         if (![...document.querySelectorAll('#histories .sign:not([hidden])')].some((e) => e.dataset.name === s.name)) unseen.push(s.id);
