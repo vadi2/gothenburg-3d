@@ -3,7 +3,7 @@
 // Paint gets the film that a wet road leaves: low on the sides, thick behind the wheels.
 // vBare: on a tyre where from the hub, in radii (y, z), and 2 + metres across the tread; on plastic z = 1; in a headlamp z = 4;
 // on the metal of a wheel 6, on its brake disc 8, both plus the metres it lies behind the face of the tyre (of a car's, 21 cm wide; about right for others);
-// on chrome z = 12, on the net in an air intake z = 14;
+// on chrome z = 12, on the glass of a door mirror 12.5, on the net in an air intake z = 14;
 // on paint z = -1 and x, y where the axles are; round a gap between two doors -3 + the metres from its middle.
 
 export const RUBBER_VERTEX_PARS = 'varying vec3 vBare; flat varying float vWorn;';
@@ -17,7 +17,7 @@ export const RUBBER_VERTEX = `
   } else if (P == P_FIXED && color.r > 0.004 && color.r < 0.0048) vBare.z = 14.0; // NET in body.js
   else if (P == P_FIXED && color.r > 0.0098 && color.r < 0.016) vBare.z = 1.0;
   else if (P == P_GLOSSY && color.r > 0.022 && color.r < 0.0245 && color.b > 0.032 && color.b < 0.034) vBare.z = 4.0;
-  else if (P == P_GLOSSY && color.r > 0.48 && color.r < 0.49 && color.b > 0.528 && color.b < 0.538) vBare.z = 12.0; // CHROME in body.js
+  else if (P == P_GLOSSY && color.r > 0.48 && color.r < 0.49 && color.b > 0.528 && color.b < 0.55) vBare.z = color.b < 0.538 ? 12.0 : 12.5; // CHROME and MIRROR in body.js
   if (P == P_PAINTED) {
     vBare = vec3(hub.x, hub.z, hub.y > 4.0 ? hub.y - 8.0 : -1.0); // where its axles are; 0, 0 = not on the sides
   }
@@ -53,6 +53,7 @@ if (vBare.z > 13.0) { // a net of black plastic, 12 mm deep; behind it nearly no
 } else if (vBare.z > 11.0) { // chrome has no colour of its own: all of it is what it mirrors, but for dust and small pits of rust
   float pit = smoothstep(0.72, 0.9, bareNoise(vec2(vInside.x + vInside.z, vInside.y) * 260.0)) * (1.0 - smoothstep(0.001, 0.005, length(fwidth(vInside))));
   chrome = 1.0 - (0.05 + 0.2 * vWorn) * (0.4 + 0.6 * bareNoise(vec2(vInside.x + vInside.z, vInside.y) * 9.0)) - 0.5 * vWorn * pit;
+  if (vBare.z > 12.4) chrome = 0.97; // glass does not rust
   diffuseColor.rgb = mix(vec3(0.1, 0.085, 0.07), vec3(0.58, 0.59, 0.6), chrome);
 } else if (vBare.z > 5.0) {
   float r = length(vBare.xy), px = fwidth(r), fine = 1.0 - smoothstep(0.002, 0.012, px);
