@@ -673,7 +673,7 @@ function facadeSlots(ctx, { b }, runs) {
         if (n > 1) {
           const s = (k + n / 2) * bw, own = door >= k && door < k + n ? door - k : hash01(ax + k) < 0.5 ? 0 : n - 1;
           out.push({ x: ax + tx * s, z: az + tz * s, nx, nz, w: n * bw - 0.3, y: 0, drop: 0, head: 0, taken: false, street: null,
-            house: { n, bw, door: side > 0 ? own : n - 1 - own, base: house.base, stone: house.stone }, clad });
+            house: { n, bw, door: side > 0 ? own : n - 1 - own, base: house.base, stone: house.stone, arched: house.arched }, clad });
         }
         k += n || 1;
       }
@@ -759,7 +759,9 @@ function streetSide(ctx, s, e) {
   s.head = (e.top ??= eavesOf(ctx, e.b)) - s.y;
   if (s.house) { // its ground floor may lie a few steps up, never below the street
     const rise = s.house.base - s.y;
-    if (rise > -0.35 && rise < 0.8 && s.head > (s.house.stone ? 3.7 : 3.2) + rise) s.house.rise = Math.max(0, rise); else s.house = null;
+    if (rise > (s.house.arched ? -0.1 : -0.35) && rise < 0.8 && s.head > (s.house.stone ? 3.7 : 3.2) + rise) s.house.rise = Math.max(0, rise);
+    else if (s.house.arched) return { ok: false }; // no wide front in a wall of arches
+    else s.house = null;
   }
   const mid = s.y - ctx.heightAt(s.x + s.nx * 0.6, s.z + s.nz * 0.6); // the ground may dip or rise between the two corners
   if (s.drop > 1.2 || mid > 0.95 || mid < -0.55 || s.head < 3.7) return { ok: false }; // too steep, or the sign would stick up past the eaves
@@ -781,7 +783,7 @@ function streetSide(ctx, s, e) {
 class Builder {
   constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = []; this.nor = []; this.uv = []; this.col = []; this.glow = []; this.room = []; this.door = [0, 0]; this.doorway = []; this.kind = []; this.at = []; this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
   frame(s) { this.s = s; this.t = 0; this.rx = s.nz; this.rz = -s.nx; }
-  /** Four [u, y, d] corners, counter-clockwise from the visible side. */
+  /** Four [u, y, d] corners, counter-clockwise from the visible side. `uv`: a rectangle of the atlas, or the four corners one by one. */
   quad(p, color = '#ffffff', uv = this.white, glow = 0, room = 0) {
     const { s, rx, rz, c } = this, first = this.pos.length / 3;
     const [a, b, , e] = p;
@@ -794,7 +796,7 @@ class Builder {
       const [u, y, d] = p[i];
       this.pos.push(s.x + rx * u + s.nx * d, s.y + y, s.z + rz * u + s.nz * d);
       this.nor.push(rx * nu + s.nx * nd, ny, rz * nu + s.nz * nd);
-      this.uv.push(i === 1 || i === 2 ? uv[2] : uv[0], i > 1 ? uv[3] : uv[1]);
+      if (uv.length > 4) this.uv.push(uv[2 * i], uv[2 * i + 1]); else this.uv.push(i === 1 || i === 2 ? uv[2] : uv[0], i > 1 ? uv[3] : uv[1]);
       this.col.push(c.r, c.g, c.b);
       this.glow.push(glow || this.lit); this.room.push(room); if (room) this.doorway.push(...this.door); this.kind.push(this.k); this.at.push(u + s.seed % 97, y - this.off[0], d - this.off[1]); this.away.push(s.nx * 127, s.nz * 127, this.t * 127, hoursOf(s.type));
     }
