@@ -941,7 +941,7 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
         if (gloss > 0.5 && vGlow < 0.9) {
           bool pane = vGlow > 0.005;
           vec3 N = inverseTransformDirection(normal, viewMatrix), V = normalize(vPlace - cameraPosition);
-          vec4 street = streetMirror(vPlace, vAxis, vAt.y, N, reflect(V, N), pane ? 0.3 : 0.9, haze, airMirrored(reflect(V, N), haze));
+          vec4 street = streetMirror(vPlace, vAxis, vAt.y, N, reflect(V, N), pane ? 0.3 : 0.9, haze, haze);
           float f = 0.05 + 0.95 * pow(1.0 - abs(dot(V, N)), 5.0);
           reflectedLight.indirectSpecular = mix(street.rgb * f * (pane ? 2.6 : 0.8 * (1.0 - dirt)), reflectedLight.indirectSpecular, street.a);
         }`)

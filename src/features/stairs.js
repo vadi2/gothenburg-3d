@@ -55,6 +55,7 @@ export default {
       return best;
     };
 
+    const onTerrace = (line) => ctx.terraceAt?.((line[0] + line.at(-2)) / 2, (line[1] + line.at(-1)) / 2); // a landmark brings its own steps
     let list = [], x0 = Infinity, z0 = Infinity;
     ctx.onUpdate(() => {
       const { x, y, z } = camera.position;
@@ -65,7 +66,7 @@ export default {
         const reach = REACH[ctx.quality] ?? REACH.standard, near = new Set();
         list = [];
         ctx.nearestRoad(x, z, reach, (s) => { // the filter hook visits every road around
-          if (s.cls === 'steps' && !s.bridge && !(s.level < 0)) for (const line of s.drawn) { near.add(line); if (!built.has(line)) list.push([line, s.width]); }
+          if (s.cls === 'steps' && !s.bridge && !(s.level < 0)) for (const line of s.drawn) { if (onTerrace(line)) continue; near.add(line); if (!built.has(line)) list.push([line, s.width]); }
           return false;
         });
         for (const [line, mesh] of built) if (mesh) mesh.visible = near.has(line);
