@@ -359,7 +359,7 @@ const SIDE_STREETS = new Set(['residential', 'unclassified']), FLATS = new Set([
  */
 function hasGarden(streets, { ring, data }, p, k, x, z) {
   if (Math.hypot(ring[0], ring[1]) <= SUBURBS) return false;
-  return GARDENS.has(data?.c) || (SIDE_STREETS.has(p.cls) && k > 1 && FLATS.has(data?.c) && !streets.shops.near(x, z, SHOP).some((s) => Math.hypot(s[0] - x, s[1] - z) < SHOP));
+  return GARDENS.has(data?.c) || (SIDE_STREETS.has((p.street ?? p).cls) && k > 1 && FLATS.has(data?.c) && !streets.shops.near(x, z, SHOP).some((s) => Math.hypot(s[0] - x, s[1] - z) < SHOP));
 }
 
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */

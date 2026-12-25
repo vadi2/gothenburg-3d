@@ -45,6 +45,9 @@ const BY_HAND = [
 
 // Mapped doors in walls too low for one on the ground (mapped-doors.js): those two houses in Krokslätt keep the door the game gives them.
 const TOO_LOW = [[1212.7, 2180.1], [1012.1, 2755], [1028, 2750.3]];
+// Mapped doors on a wall that a model stands before: landmarks/linsen.js has this one, 2 m further out.
+const MODELLED = [[705.2, 2114.7]];
+const DROPPED = [...TOO_LOW, ...MODELLED];
 
 export const LOOKS = {};
 export function settle(buildings) {
@@ -70,7 +73,7 @@ export function giveDoors(buildings, doors) {
   });
   const own = new Map(), room = new Map(); // for each house: its doors, and the longest wall that has one
   for (let i = 0; i < doors.length; i += 2) {
-    if (TOO_LOW.some(([x, z]) => Math.hypot(x - doors[i], z - doors[i + 1]) < 0.5)) continue;
+    if (DROPPED.some(([x, z]) => Math.hypot(x - doors[i], z - doors[i + 1]) < 0.5)) continue;
     const x = doors[i] * 10, y = -doors[i + 1] * 10;
     const beside = near.filter((_, k) => x > boxes[k][0] && x < boxes[k][1] && y > boxes[k][2] && y < boxes[k][3]);
     let best = null, house = null;
