@@ -40,7 +40,10 @@ function balcony(w, f, a, b, y, d0, d1, k, glazed) {
   const hex = glazed ? AMBER : COPPERS[k % 3], P = w.P;
   w.box(SLAB, a, b, y - 0.2, y, d0, d1); w.quad(hex, a, b, y - 0.05, y + 1.05, d1 + 0.03);
   f.quad(DARK, P(a, y, d1 - 0.04), P(b, y, d1 - 0.04), P(b, y + 1.05, d1 - 0.04), P(a, y + 1.05, d1 - 0.04), w.N.map((v) => -v));
-  for (const [t, s] of [[a, -1], [b, 1]]) f.quad(hex, P(t, y - 0.05, d0), P(t, y - 0.05, d1), P(t, y + 1.05, d1), P(t, y + 1.05, d0), w.A.map((v) => v * s));
+  for (const [t, s] of [[a, -1], [b, 1]]) {
+    f.quad(hex, P(t, y, d0), P(t, y, d1), P(t, y + 1.05, d1), P(t, y + 1.05, d0), w.A.map((v) => v * s));
+    f.fine.quad(DARK, P(t - s * 0.04, y, d0), P(t - s * 0.04, y, d1), P(t - s * 0.04, y + 1.05, d1), P(t - s * 0.04, y + 1.05, d0), w.A.map((v) => -v * s));
+  }
   w.ledge(DARK, a, b, y + 1.05, d1 - 0.05, d1 + 0.05);
   if (!glazed) return;
   const n = Math.max(2, Math.round((b - a) / 1.1)), top = y + F - 0.2;
@@ -54,8 +57,7 @@ function loggias(w, f, hex, a, b, parts, floors, top, deep) {
   const l = (b - a) / parts, P = w.P, y0 = floors[0], cols = Array.from({ length: parts }, (_, i) => [[a + i * l + 0.4, a + i * l + 1.4, 'door'], [a + i * l + 1.8, a + (i + 1) * l - 0.4, 'door']]).flat().filter(([u, v]) => v - u > 0.5);
   windows(w, hex, y0, top, floors, cols, a, b, -deep);
   for (const [t, s] of [[a, 1], [b, -1]]) f.quad(hex, P(t, y0, -deep), P(t, y0, 0), P(t, top, 0), P(t, top, -deep), w.A.map((v) => v * s));
-  w.ledge(SOFFIT, a, b, y0 - 0.2, -deep, 0, DOWN);
-  floors.forEach((y, i) => { for (let j = 0; j < parts; j++) balcony(w, f, a + j * l + 0.03, a + (j + 1) * l - 0.03, y, -deep, -0.03, i + j); });
+  floors.forEach((y, i) => { for (let j = 0; j < parts; j++) balcony(w, f, a + j * l, a + (j + 1) * l, y, -deep, -0.05, i + j); });
   w.ledge(SOFFIT, a, b, top - 0.2, -deep, 0, DOWN); w.quad(hex, a, b, top - 0.2, top);
 }
 
@@ -75,30 +77,33 @@ function slope(f, hex, a, b, c, d, n, lights = []) {
 const row = (from, to, step, up, l = 1.5, w = 0.8) => { const out = []; for (let s = from; s < to; s += step) out.push([s, up, w, l]); return out; };
 const upto = (n, from = 1) => Array.from({ length: n - from + 1 }, (_, i) => level(from + i));
 
-/** The ground floor of a street front: stone, shop windows and now and then a door of oak. */
-function ground(w, from, to, top, n, doors = []) {
-  const l = (to - from) / n;
+/** The ground floor of a street front: stone, shop windows that follow the pavement, doors of oak in the parts `doors`, and glass doors in the parts `glass`. */
+function ground(w, from, to, top, n, doors = [], glass = []) {
+  const l = (to - from) / n, f = w.f, high = (t) => { const [x, , z] = w.P(t, 0, 0.4); return w.p.ground(x, z); };
   for (let i = 0; i < n; i++) {
-    const a = from + i * l, b = a + l, p = 0.45;
+    const a = from + i * l, b = a + l, p = 0.45, m = (a + b) / 2, sill = Math.max(high(a), high(b)) + 0.25, step = high(m) + 0.05, o = { shop: true, frame: DARK, reveal: STONE, depth: 0.3 };
     if (doors.includes(i)) {
-      const m = (a + b) / 2;
-      w.quad(STONE, a, m - 1.3, FOOT, top); w.quad(STONE, m + 1.3, b, FOOT, top); w.quad(STONE, m - 1.3, m + 1.3, 3.1, top); w.quad(OAK, m - 1.3, m + 1.3, FOOT, 3.1, -0.9);
-      for (const [t, s] of [[m - 1.3, 1], [m + 1.3, -1]]) w.f.quad(OAK, w.P(t, FOOT, -0.9), w.P(t, FOOT, 0), w.P(t, 3.1, 0), w.P(t, 3.1, -0.9), w.A.map((v) => v * s));
-      w.ledge(OAK, m - 1.3, m + 1.3, 3.1, -0.9, 0, DOWN); w.ledge(STONE, m - 1.3, m + 1.3, 0.05, -0.9, 0); w.quad(GLASS, m - 1, m + 0.1, 0.1, 2.9, -0.86); w.quad(GLASS, m + 0.45, m + 1.05, 0.9, 2.9, -0.86);
+      const h = Math.min(step + 3, top - 0.4), c = m - 1.3, d = m + 1.3;
+      w.quad(STONE, a, c, FOOT, top); w.quad(STONE, d, b, FOOT, top); w.quad(STONE, c, d, h, top); w.quad(STONE, c, d, FOOT, step); w.quad(OAK, c, d, step, h, -0.9);
+      for (const [t, s] of [[c, 1], [d, -1]]) f.quad(OAK, w.P(t, step, -0.9), w.P(t, step, 0), w.P(t, h, 0), w.P(t, h, -0.9), w.A.map((v) => v * s));
+      w.ledge(OAK, c, d, h, -0.9, 0, DOWN); w.ledge(STONE, c, d, step, -0.9, 0); w.quad(GLASS, m - 1, m + 0.1, step + 0.05, h - 0.2, -0.86); w.quad(GLASS, m + 0.45, m + 1.05, step + 0.85, h - 0.2, -0.86);
       continue;
     }
-    w.quad(STONE, a, a + p, FOOT, top); w.quad(STONE, b - p, b, FOOT, top); w.quad(STONE, a + p, b - p, FOOT, 0.25); w.quad(STONE, a + p, b - p, top - 0.6, top);
-    w.pane(a + p, b - p, 0.25, top - 0.6, { shop: true, n: Math.max(1, Math.round((l - 2 * p) / 1.5)), rails: [2.6], frame: DARK, reveal: STONE, depth: 0.3 });
+    w.quad(STONE, a, a + p, FOOT, top); w.quad(STONE, b - p, b, FOOT, top); w.quad(STONE, a + p, b - p, top - 0.6, top);
+    const parts = glass.includes(i) ? [[a + p, m - 0.6, sill], [m - 0.6, m + 0.6, step], [m + 0.6, b - p, sill]] : [[a + p, b - p, sill]];
+    for (const [c, d, y] of parts) { w.quad(STONE, c, d, FOOT, y); w.pane(c, d, y, top - 0.6, { ...o, n: Math.max(1, Math.round((d - c) / 1.5)), rails: [step + 2.35], bar: y === step ? 0.09 : 0.05 }); }
   }
 }
-const street = (f, a, b, n) => Object.assign(wallOn(f, a, b, n), { f });
+let kit = null; // the kit of the model being built, for the height of the pavement
+const street = (f, a, b, n) => Object.assign(wallOn(f, a, b, n), { f, p: kit });
 
 /** The long house along Bohusgatan and its wing to the tower. */
+const SHOPS = [[1, 2], [3, 4], [6, 7], [8, 9]]; // parts of the ground floor: a window, and the one with the door
 const BAYS = [[18.4, 24.1], [27.5, 33.1], [45.2, 50.7], [54.2, 59.9]], LONG = 65.6, CORNER = 5.9;
 function long(f) {
   const w = street(f, [0, 0], [-LONG, 0], NW), floors = upto(7), top = R.terrace;
   // Bohusgatan: loggias, and four bays in pairs
-  ground(w, CORNER, LONG, G, 13, [0, 5, 10]);
+  ground(w, CORNER, LONG, G, 13, [0, 5, 10], SHOPS.map(([, b]) => b));
   windows(w, SLATE, G, top, floors, [[CORNER + 1.1, CORNER + 2.2]], CORNER, 9);
   loggias(w, f, SLATE, 9, 18.4, 2, floors, top, 1.6); loggias(w, f, SLATE, 24.1, 27.5, 1, floors, top, 1.6); loggias(w, f, SLATE, 33.1, 45.2, 3, floors, top, 1.6);
   loggias(w, f, SLATE, 50.7, 54.2, 1, floors, top, 1.6); loggias(w, f, SLATE, 59.9, LONG, 1, floors, top, 1.6);
@@ -150,7 +155,7 @@ const OPEN = { t: 82.2, z: 4.4 };
 function west(p, f) {
   const { x0, x1, z1, eave, low } = W, terrace = level(12), w = street(f, [0, 0], [x0, 0], NW), end = -x0, col = 80.1, z0 = R.z0, floors = upto(11);
   ground(w, -x1, col, G, 3, [0]); ground(w, col, OPEN.t, G, 1);
-  windows(w, SLATE, G, terrace, floors, [[69.6, 70.8], [75.6, 76.6], [78.3, 79.2]], 69, col);
+  windows(w, SLATE, G, terrace, floors, [[69.6, 70.8], [72.4, 73.4, 'door'], [73.7, 74.9, 'door'], [75.6, 76.6], [78.3, 79.2]], 69, col);
   loggias(w, f, SLATE, -x1, 69, 1, floors, terrace, 1.6); hung(w, f, 72, 75.2, floors, 1.2); windows(w, SLATE, G, low, upto(6), [[81.4, 82.4], [83.9, 85.2]], col, end);
   // the terrace and the corner's roof
   w.ledge(SLAB, -x1, col, terrace, -z0, 0); w.ledge(SLAB, col, end, low, -z0, 0);
@@ -177,7 +182,7 @@ function west(p, f) {
   slope(f, ROOF, [x1, eave, z1], [x0, eave, z1], [x1, g, m], [x0, g, m], [0, 1, 1], row(2, 19, 2.9, 1.8));
   // The open corner: a post, a soffit of wood, and the shop's glass behind
   const X = -OPEN.t, Z = OPEN.z;
-  f.quad(OAK, [x0, G, 0], [X, G, 0], [X, G, Z], [x0, G, Z], DOWN); p.box(0.55, G - FOOT, 0.55, STONE, x0 + 0.3, (G + FOOT) / 2, 0.3); f.quad(STONE, [x0, 0.03, 0], [X, 0.03, 0], [X, 0.03, Z], [x0, 0.03, Z], UP);
+  f.quad(OAK, [x0, G, 0], [X, G, 0], [X, G, Z], [x0, G, Z], DOWN); p.box(0.55, G - FOOT, 0.55, STONE, x0 + 0.3, (G + FOOT) / 2, 0.3); 
   ground(street(f, [X, Z], [x0, Z], NW), 0, X - x0, G, 1); ground(street(f, [X, 0], [X, Z], SW), 0, Z, G, 1);
 }
 
@@ -249,6 +254,6 @@ export default [{
   name: 'Block of flats, Bohusgatan', at: [896, 418], also: [[931, 388], [961, 405], [916, 448], [946, 421]], origin: [948, 369], heading: 36.3, door: [-40, -1], fine: true, open: true, unplanted: true,
   solids: [rect(-OPEN.t, W.x1, 0, OPEN.z), rect(W.x0, W.x1, OPEN.z, W.z1), rect(W.x0, W.x0 + 0.6, 0, 0.6)],
   roofs: [{ ring: rect(W.x0, -OPEN.t, 0, OPEN.z), under: G, top: W.low + 1 }],
-  shops: [[1, 2], [3, 4], [6, 7], [8, 9]].map(([a, b]) => counter(FRONT, [middle(a)], middle(b), G - 0.6, G, true)),
-  build(p, f) { seed = 5700; long(f); west(p, f); tower(f); bent(f); shed(p, f); },
+  shops: SHOPS.map(([a, b]) => counter(FRONT, [middle(a)], middle(b), G - 0.6, G, true)),
+  build(p, f) { seed = 5700; kit = p; long(f); west(p, f); tower(f); bent(f); shed(p, f); },
 }];

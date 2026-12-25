@@ -11,6 +11,7 @@ import pack
 
 GONE = [[8880, -4218, 8977, -4244], [9187, -3808, 9376, -4049], [9376, -4049, 9494, -3953], [9044, -3921, 9146, -4059]]  # dm east and north: how each lane starts
 WEST = [8870, -4320, 8880, -4218], [(-92, 54.4), (-92, -6.2)]  # two points of the street, and where they lie now, in metres in the frame of src/features/landmarks/bohusgatan-block.js
+MOUTH = [8505, -4342, 8780, -4122]  # the length of Bohusgatan that the street now meets
 GROUND = {  # an area by its first corner: its new class and ring
     (9445, -3776): ("pedestrian", (-88.6, 1.6, -2.4, 49.8)),
     (9359, -3817): ("grass", (-38.8, -19.6, 15.2, 20.4)),
@@ -38,11 +39,20 @@ def main(data):
     roads = json.loads((data / "roads.json").read_text(encoding="utf-8"))
     kept, moved = [s for s in roads["segments"] if s["p"][:4] not in GONE], 0
     gone, (old, new) = len(roads["segments"]) - len(kept), WEST
-    for s in kept:
+    for s in list(kept):
         for i in range(0, len(s["p"]) - 3, 2):
-            if s["p"][i:i + 4] == old:
-                s["p"][i:i + 4] = [v for q in new for v in dm(*q)]
+            if s["p"][i:i + 4] == old:  # it ends in the new mouth; what crosses Bohusgatan further on becomes a street of its own
+                rest = s["p"][i + 4:]
+                s["p"][i:] = [v for q in new for v in dm(*q)]
+                kept.insert(next(k for k, o in enumerate(kept) if o is s) + 1, {**s, "p": rest})
                 moved += 1
+                break
+    if moved:
+        for s in kept:
+            for i in range(0, len(s["p"]) - 3, 2):
+                if s["p"][i:i + 4] == MOUTH:
+                    s["p"][i + 2:i + 2] = dm(*new[1])
+                    break
     if gone or moved:
         roads["segments"] = kept
         pack.write_layer(data / "roads.json", roads)

@@ -155,7 +155,7 @@ function below(p, f, foot) {
   wall(x0, FRONT, x1, FRONT, [0, 0, 1], CONCRETE); wall(x0, FRONT, x0, z1, [1, 0, 0]); wall(x0, z1 - i, x1, z1 - i, [0, 0, -1]); wall(x1 - i, FRONT, x1 - i, GATE[0], [-1, 0, 0]);
   for (const z of GATE) f.quad(CONCRETE, [x1 - i, 0.22, z], [x1, 0.22, z], [x1, c, z], [x1 - i, c, z], [0, 0, z === GATE[0] ? 1 : -1]);
   for (const ring of SHAFTS) f.walls(ring, foot, c, CONCRETE);
-  p.box(x1 - x0 - 6, 0.6, STOP - i, FOOT, (x0 + x1) / 2, -0.12, z1 - (STOP + i) / 2); // the raised strip the cars stop at
+  p.box(x1 - 3 - x0, 0.6, STOP - i, FOOT, (x0 + x1 - 3) / 2, -0.12, z1 - (STOP + i) / 2); // the raised strip the cars stop at
   for (const [x, z] of POSTS) p.box(0.4, c - foot, 0.4, CONCRETE, x, (c + foot) / 2, z);
   lamps(f, c, [-12, -28.5, -43, -58.5, -73.5], 14, 86);
 }
@@ -165,7 +165,7 @@ const [NW, NE, SE] = WALLS;
 
 export default [{
   name: 'Parking house, Heden', at: [790, 530], gone: [[758.5, 563.5]], ...PLACE, fine: true, open: true, unplanted: true,
-  solids: [rect(-88, IN.x1, IN.z0, FRONT), rect(-88, IN.x0, FRONT, IN.z1), rect(RAMP.x0, -87.9, RAMP.z0 + 3, RAMP.z1), ...FEET.map(([x, z]) => rect(x - 0.2, x + 0.2, z - 0.2, z + 0.2)), slab(NE, 0, GATE[0] - IN.z0), slab(NE, GATE[1] - IN.z0, NE.len), slab(SE, 0, SE.len, STOP), ...SHAFTS,
+  solids: [rect(-88, IN.x1, IN.z0, FRONT), rect(-88, IN.x0, FRONT, IN.z1), rect(RAMP.x0, -87.9, RAMP.z0 + 3, RAMP.z1), ...FEET.map(([x, z]) => rect(x - 0.2, x + 0.2, z - 0.2, z + 0.2)), slab(NE, 0, GATE[0] - IN.z0), slab(NE, GATE[1] - IN.z0, NE.len), slab(SE, 0, 3), slab(SE, 3, SE.len, STOP), ...SHAFTS,
     ...POSTS.map(([x, z]) => rect(x - 0.2, x + 0.2, z - 0.2, z + 0.2))],
   roofs: [{ ring: rect(-83.8, IN.x1, IN.z0, IN.z1), under: S - SLAB - 0.28, top: TOP + 1.2, bays: true }, { ring: rect(IN.x1, 0, IN.z0, IN.z1), under: LOW - 0.6, top: TOP + 1.2 }, { ring: rect(OX, 0, 0, IN.z0), under: LOW - 0.6, top: TOP + 1.2 }, { ring: rect(OX, 0, IN.z1, OZ), under: LOW - 0.6, top: TOP + 1.2 }],
   shops: SHOPS.map(({ from, n }) => counter(NW, Array.from({ length: n - 1 }, (_, i) => from + (i + 0.5) * PANE), from + (n - 0.5) * PANE, 2.6, LOW, true)),
