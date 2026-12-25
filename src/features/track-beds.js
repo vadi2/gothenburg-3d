@@ -39,7 +39,7 @@ const SAME_STOP = 45; // m between the two sides of one stop
 // Grass tracks in the same photo that the map has no grass for: x, z, radius.
 const GREEN = [[3412, -1203, 40], [3452, -1176, 57], [-908, -1497, 24], [-864, -1494, 24]];
 // Tram viaducts whose tracks lie in ballast in that photo, not in asphalt as elsewhere: x, z, radius. Over Slakthusgatan.
-const GRAVEL = [[2266, -2495, 70]];
+const GRAVEL = [[2262, -2450, 100]];
 export const BED_PHOTOS = ['gravel', 'setts', 'asphalt-worn', 'lawn', 'soil', 'concrete']; // the shader below knows them by their places
 const HALF = { tram: 1.5, standard_gauge: 2.1, unknown: 1.9, narrow_gauge: 1 };
 

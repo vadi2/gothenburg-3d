@@ -45,6 +45,16 @@ for (const t of tracks) {
   }
 }
 check(metres > 30000 && through < 30 && highest < 2, `along ${Math.round(metres / 1000)} km of track near the city the ground comes through at ${through} places, and the bed lies at most ${highest.toFixed(1)} m above it`);
+// A track that comes off a bridge at the edge stays at the height of the bridge until the bank reaches it, whichever way it was drawn; one that ends at the ground follows the ground.
+const slope = (x) => Math.min(x / 10, 8), bridge = (x) => (x < 1 ? 5.12 : undefined), rail = Array.from({ length: 41 }, (_, i) => ({ x: i * 4, z: 0, d: i * 4 }));
+for (const [name, line] of [['away from', rail], ['towards', rail.toReversed().map((q, i) => ({ ...q, d: i * 4 }))]]) {
+  level(line, slope, bridge);
+  const start = line.find((q) => q.x === 0), low = line.filter((q) => q.x <= 40 && Math.abs(q.y - 5) > 0.02), wrong = line.filter((q) => !!q.raised !== q.x < 50);
+  check(start.raised && !low.length && !wrong.length, `a track drawn ${name} its bridge goes on at the height of the deck until the ground is as high (${low.length} points off it, ${wrong.length} on the wrong side)`);
+}
+const plain = rail.map(({ x, z, d }) => ({ x, z, d }));
+level(plain, slope, () => 0.2);
+check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no viaduct');
 // The motorways and trunk roads go on from the city's at the same height. From the height grid of the city on, the finer relief there counts: where only its
 // coarse part was asked, the motorway at Kungssten lay 2.3 m above the ground, and with it above the city's end of it.
 const beside = { THREE, nearestRoad: () => null }, up = (x, z, to) => { to[0] = to[2] = 0; to[1] = 1; };
