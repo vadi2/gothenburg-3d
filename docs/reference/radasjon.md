@@ -9,7 +9,7 @@ Houses: `pipeline/radasjon.json`, 132 houses and 63 garages and sheds, put into 
 - **Colours of the roofs north of z 4750**: that photo, house by house. Dark roofs shine in its low sun, so only half of their differences was kept.
 
 ## Guesses
-- **All heights, that every other villa has gables, and which garages have a flat roof**: the city of Gothenburg's survey ends at its border. One storey for most, one and a half or two for some and where the ground falls more than 2.5 m along the house.
+- **All heights, that every other villa has gables, and which garages have a flat roof**: the city of Gothenburg's survey ends at its border. One storey for most, two for some and where the ground falls more than 3.5 m along the house.
 - **Colours of the roofs south of z 4750**, where the photo ends: tiles in red, brown or grey by chance.
 - Walls, doors and windows: as for any villa of the suburbs.
 
