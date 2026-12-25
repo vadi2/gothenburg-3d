@@ -25,8 +25,8 @@ export const LOOKS = {
   bjurTower: { style: LAMELLA, plain: 1, walls: ['#b39c6a'], brick: 1, roof: 'hipped', pitch: 0.55, sheet: ['#7fae9b'] },
   bjurYard: { ...TILE, style: LAMELLA, walls: ['#d9cba2', '#dcd2b4'], pitch: 0.5 }, // three floors round open yards
   bjurSlab: { style: LAMELLA, walls: ['#ddd4bc', '#d8cda9', '#e0dbcb'], foot: [0.7, '#a39e92'], ...TILE, pitch: 0.5 },
-  // Arvid Lindmansgatan 2 and 4: pairs of long balconies under roofs of glass, three wide caps of sheet south of the ridge of the first; the second got new tiles.
-  bjurLong: ridged({ walls: ['#ddd4bc'], foot: [0.7, '#a39e92'], glazed: 1, balcony: balconies('#d5d2c6', [0.09, 0.14, 0.2, 0.42, 0.47, 0.53, 0.75, 0.81, 0.86], { wide: 1 }), chimneys: [row(-0.1, [2.1, 0.45], 0.7, '#b9c4c0', [0.17, 0.5, 0.83])] }),
+  // Arvid Lindmansgatan 2 and 4: long balconies in pairs (their roofs of glass are left out), three wide caps of sheet south of the ridge of the first; the second got new tiles.
+  bjurLong: ridged({ walls: ['#ddd4bc'], foot: [0.7, '#a39e92'], balcony: balconies('#d5d2c6', [0.09, 0.14, 0.2, 0.44, 0.5, 0.56, 0.75, 0.81, 0.86], { wide: 1 }), chimneys: [row(-0.1, [2.1, 0.45], 0.7, '#b9c4c0', [0.17, 0.5, 0.83])] }),
   bjurLong2: ridged({ walls: ['#d8cda9'], foot: [0.7, '#a39e92'], balcony: balconies('#d5d2c6', [0.09, 0.2, 0.42, 0.53, 0.75, 0.86]), chimneys: [row(-0.12, [0.45, 0.4], 0.9, RED, [0.25, 0.76, 0.8], 1), row(-0.3, [0.3, 0.3], 0.8, '#5b5450', [0.88])] }),
   // Lofts made into flats later: wide dormers of pale sheet.
   bjurLoft: ridged({ walls: ['#e0dbcb'], foot: [0.7, '#a39e92'], pitch: 0.7, plain: 1, boxes: { col: '#cfc6b4', sill: 0.8, at: [0.18, 0.82], wide: 4, to: NORTH }, chimneys: [row(-0.25, [1, 0.7], 0.8, PALE, [0.53])] }),
