@@ -11,6 +11,8 @@ const STAIR = { to: [0.71, 0.71], wall: '#d2c8b2', frame: '#e6e2d6', stone: '#a7
 const point = (wall) => ({ style: LAMELLA, stair: STAIR, shut: 1, walls: [wall], brick: 1, roof: 'hipped', wings: 1, pitch: 0.36, tiles: 1, felt: '#84604f', balcony: { cols: ['#8e6e58'], every: 2, min: 6 } });
 const garage = (roof, gates) => ({ style: PLAIN, gates, walls: ['#7c5d53'], brick: 1, roof: 'gabled', pitch: 0.12, felt: roof, plain: 1 });
 const mint = (wall, roof, cap) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'flat', felt: roof, cap, board: 0.3, balcony: { cols: ['#5b6063'], every: 3, min: 9 } });
+const mintHalf = (wall, x) => ({ ...mint(wall), cap: undefined, board: undefined, roof: 'skillion', pitch: 0.09, falls: [x, -3870], sheet: '#45494b', eaves: 0.2 });
+const mintRidge = (wall, more) => ({ ...mint(wall), cap: undefined, board: undefined, roof: 'gabled', wings: 1, pitch: 0.1, sheet: '#b9bdbc', eaves: 0.2, ...more });
 
 // The fields of panels on the slab at -2084,3599 (`marklandsSolar`), measured in the aerial photo: middle of one end, middle of the other (x east, z south), width in metres.
 const SOLAR = [[-2084.8, 3570.0, -2085.6, 3580.7, 2.9], [-2085.5, 3581.3, -2085.8, 3588.2, 2], [-2085.8, 3589.6, -2085.9, 3594.8, 2], [-2086.1, 3598.2, -2086.4, 3607.0, 2], [-2087.1, 3610.4, -2087.3, 3617.1, 2.9], [-2087.1, 3618.3, -2087.1, 3621.6, 2], [-2079.6, 3572.3, -2079.6, 3577.7, 3.9], [-2080.2, 3578.9, -2080.6, 3591.3, 3], [-2080.7, 3596.3, -2080.9, 3599.3, 3.3], [-2081.3, 3600.0, -2081.7, 3610.6, 3], [-2081.2, 3612.5, -2081.4, 3616.1, 4.1], [-2082.1, 3617.7, -2082.2, 3622.7, 3]];
@@ -44,6 +46,13 @@ export const LOOKS = {
   torpGarageBlue: garage('#8795a0', [1, 0.06]),
   // The blocks of about 2020 between Guldmyntsgatan and Riksdalersgatan, white or dark roofs as in the aerial photo; the pale walls are a guess.
   mintWhite: mint('#c9c5bc', '#c6cac9', '#8d9192'),
+  // Those whose walls and roofs show in the aerial photo of 2025: dark halves that fall west and east, and white sheet at a low pitch over red, cream and tan walls.
+  mintWest: mintHalf('#cfcac0', -3000),
+  mintEast: mintHalf('#8f6a5c', -1800),
+  mintRed: mintRidge('#8a675c'),
+  mintCream: mintRidge('#d6cdb8'),
+  mintTan: mintRidge('#bfae90'),
+  mintBrick: mintRidge('#7d5a50', { brick: 1 }),
   mintDark: mint('#b9b0a2', '#565e66', '#4b5054'),
   // The hall with two gabled parts under orange tiles north of the car park; walls not seen.
   torpHall: { style: LAMELLA, walls: ['#cbc4b4'], roof: 'gabled', wings: 1, pitch: 0.2, tiles: 1, felt: '#b57659', plain: 1 },
@@ -81,7 +90,13 @@ const HOUSES = [
   [-2157, 3784, 'torpBrown'], [-2180, 3819, 'torpBrown'],
   [-2312, 3690, 'torpRed'], [-2299, 3682, 'torpRed'], [-2287, 3675, 'torpRed'], [-2274, 3667, 'torpRed'], [-2260, 3676, 'torpRed'],
   [-2252, 3688, 'torpRed'], [-2243, 3700, 'torpRed'], [-2235, 3713, 'torpRed'], [-2228, 3725, 'torpRed'], [-2220, 3738, 'torpRed'],
-  [-2487, 3762, 'mintWhite'], [-2461, 3800, 'mintWhite'], [-2495, 3833, 'mintWhite'], [-2431, 3834, 'mintWhite'], [-2537, 3790, 'mintWhite'],
+  [-2487, 3762, 'mintWhite'], [-2537, 3790, 'mintWhite'],
+  // Those that pipeline/blocks/hogsbotorp.py cuts after the survey; the care home first.
+  [-2499, 3833, 'mintWhite', 0, 0, '#96a0a7'], [-2482, 3836, 'mintWhite'],
+  [-2398, 3867, 'mintWest'], [-2400, 3894, 'mintWest'], [-2400, 3839, 'mintWest'], [-2389, 3866, 'mintEast'], [-2392, 3895, 'mintEast'], [-2391, 3837, 'mintEast'],
+  [-2426, 3837, 'mintRed'], [-2431, 3815, 'mintCream'], [-2428, 3820, 'mintCream'], [-2446, 3850, 'mintCream'], [-2441, 3849, 'mintCream'],
+  [-2478, 3800, 'mintRed'], [-2475, 3814, 'mintRed'], [-2471, 3820, 'mintRed'], [-2468, 3824, 'mintRed'], [-2453, 3787, 'mintTan'], [-2440, 3800, 'mintRed'], [-2437, 3805, 'mintRed'],
+  [-2507, 3882, 'mintBrick'], [-2482, 3886, 'mintBrick'],
   [-2460, 3721, 'mintDark'], [-2417, 3789, 'mintDark'],
   [-2396, 3751, 'torpShop'], [-2414, 3667, 'torpGarage'], [-2408, 3678, 'torpGarage'], [-2403, 3688, 'torpGarage'], [-2397, 3698, 'torpGarage'], [-2320, 3666, 'torpGarageGreen'],
   [-2220, 4028, 'torpTerrace'], [-2194, 4058, 'torpTerrace'], [-2192, 4084, 'torpTerrace'], [-2190, 4111, 'torpTerrace'], [-2189, 4137, 'torpTerrace'], [-2188, 4158, 'torpTerrace'],
