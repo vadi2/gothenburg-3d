@@ -43,8 +43,13 @@ export function createHud(ctx) {
   });
 
   const keySet = () => (pad ? (mode === 'fly' ? 'padFly' : 'padRide') : mode === 'fly' ? 'fly' : 'ride');
+  function moreKeys() {
+    if (pad) return HINTS.padExtra;
+    if (!pinned) return HINTS.brief;
+    return mode === 'fly' ? HINTS.full : [...HINTS.small, ...HINTS.full]; // in the air + and - zoom the view instead
+  }
   function listKeys() {
-    hints.replaceChildren(...[...HINTS[keySet()], ...(pad ? HINTS.padExtra : !pinned ? HINTS.brief : mode === 'fly' ? HINTS.full : [...HINTS.small, ...HINTS.full])].map((row) => {
+    hints.replaceChildren(...[...HINTS[keySet()], ...moreKeys()].map((row) => {
       const li = document.createElement('li'), what = row.at(-1), caps = document.createElement('span');
       for (const k of row.slice(0, -1)) caps.append(Object.assign(document.createElement('kbd'), { textContent: k }));
       li.append(caps, what);

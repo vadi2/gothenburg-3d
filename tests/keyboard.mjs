@@ -48,11 +48,17 @@ try {
   check('ctrl+F stays with the browser with the map open', !(await taken('KeyF', 'f', { ctrlKey: true })));
   await taken('Escape', 'Escape');
   check('Esc closes the map', !(await mapOpen()));
+  await taken('KeyM', ',');
+  check('on a French keyboard the comma, where others have M, opens nothing', !(await mapOpen()));
+  await taken('Semicolon', 'm');
+  check('and its M opens the map', await mapOpen());
+  await taken('Escape', 'Escape');
   check('F belongs to the game', await taken('KeyF', 'f'));
   check('F takes off', (await mode()) === 'fly', await mode());
 
   const fly = () => page.evaluate(() => { const { target, dist, yaw } = window.__game.ctx.fly; return { x: target.x, z: target.z, dist, yaw }; });
   const volume = () => page.evaluate(() => window.__game.ctx.audio.volume);
+  await page.evaluate(() => { window.__game.ctx.fly.still = true; }); // no idle drift
   const high = await fly(), loud = await volume();
   await taken('Equal', '+');
   check('+ zooms in while flying', (await fly()).dist < high.dist * 0.95);
@@ -64,10 +70,29 @@ try {
   check('E turns', turn.turned > 0.05 && turn.moved < 0.01, JSON.stringify(turn));
   await taken('KeyF', 'f', { repeat: true });
   check('F held down does not land again', (await mode()) === 'fly', await mode());
-  await taken('KeyF', 'f'); await taken('KeyF', 'f'); // the second one comes while the landing is being prepared
+  // The second F comes while the landing is being prepared: it must not take off again (which sets the height to 300 m).
+  const impatient = async () => { await taken('KeyF', 'f'); await taken('KeyF', 'f'); return (await fly()).dist; };
+  await taken('Equal', '+');
+  check('F lands, and an impatient second F does nothing', (await impatient()) !== 300);
   for (const next of ['landing', 'ride']) await page.waitForFunction((m) => window.__game.ctx.mode === m, next, { timeout: 60_000 });
-  await page.waitForTimeout(500);
-  check('F lands, and an impatient second F changes nothing', (await mode()) === 'ride', await mode());
+  check('on the bike after the flight down', (await mode()) === 'ride');
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // lands without a flight
+  await taken('KeyF', 'f'); await taken('Equal', '+');
+  await impatient();
+  await page.waitForTimeout(6000); // a landing is prepared for at most 4 s
+  check('the same without a flight', (await mode()) === 'ride', await mode());
+
+  const shown = () => page.evaluate(() => [...document.querySelectorAll('#hud-help li')].map((li) => [...li.querySelectorAll('kbd')].map((k) => k.textContent).join(' ') + ': ' + li.lastChild.textContent));
+  await taken('KeyH', 'h');
+  const riding = await shown();
+  check('the list shows the keys while riding', ['M: Map', 'V: Sound', 'F: Fly over the city', '+ -: Zoom the small map'].every((k) => riding.includes(k)), riding.join(', '));
+  await taken('KeyF', 'f'); await page.waitForTimeout(500);
+  const flying = await shown();
+  await page.evaluate(() => document.getElementById('help-toggle').focus());
+  await taken('Enter', 'Enter');
+  check('Enter on a focused button does not land', (await mode()) === 'fly', await mode());
+  await page.evaluate(() => document.activeElement.blur());
+  check('and while flying', ['M: Map', 'V: Sound', 'F: Land in the middle', 'Scroll + -: Zoom'].every((k) => flying.includes(k)) && !flying.some((k) => /small map$/.test(k)), flying.join(', '));
 
   await page.evaluate(() => { const b = document.createElement('button'); document.body.append(b); b.focus(); });
   check('Space still presses a focused button', !(await taken('Space', ' ')));

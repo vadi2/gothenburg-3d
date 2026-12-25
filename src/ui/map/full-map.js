@@ -94,7 +94,7 @@ export function createFullMap(ctx, map, where, toggleNorth) {
   // ---------- Input. Nothing below may reach the bike or the fly camera.
   addEventListener('keydown', (e) => {
     if (!isGameKey(e)) return;
-    const toggles = e.code === 'KeyM';
+    const toggles = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() === 'm' : e.code === 'KeyM' && e.key !== ','; // by the letter: a French keyboard has its M elsewhere
     if (!toggles && (!open || e.code === 'KeyV' || e.code === 'Tab')) return;
     e.stopPropagation();
     // core/keys.js will not see this key, so keep it from the browser here (Firefox would open its find bar).

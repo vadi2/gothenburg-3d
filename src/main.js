@@ -65,9 +65,12 @@ canvas.addEventListener('click', (e) => {
 });
 addEventListener('keydown', (e) => {
   if (!isGameKey(e)) return;
-  if (ctx.mode === 'fly' && (e.key === '+' || e.key === '=' || e.key === '-')) zoomFly(e.key === '-' ? 1.1 : 1 / 1.1);
+  if (ctx.mode === 'fly') {
+    if (e.key === '+' || e.key === '=') zoomFly(1 / 1.1);
+    else if (e.key === '-') zoomFly(1.1);
+  }
   if (e.repeat || landing) return; // F held down must not land and take off again, nor take off while a landing is being prepared
-  if (ctx.mode === 'fly' && (e.code === 'KeyF' || e.code === 'Enter')) land(fly.target.x, fly.target.z);
+  if (ctx.mode === 'fly' && (e.code === 'KeyF' || (e.code === 'Enter' && !e.target?.closest?.('button, a, summary')))) land(fly.target.x, fly.target.z);
   else if (e.code === 'KeyF' && ctx.mode === 'ride') { ctx.mode = 'fly'; fly.target.copy(player.position); fly.dist = 300; player.model.visible = false; }
 });
 
