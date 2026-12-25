@@ -24,10 +24,10 @@ Compared on e3cde5295 at 13:00, in Standard only.
 
 ## East of the dock, from the air (photo from before 2021)
 *Real*:
-- **The white tower at -3300,661 has a red field**, broken by white, on its narrow white side to the south-west (a), about the upper two thirds; its long side to the south-east is dark. This answers an open question on [T48's page](eriksberg-docks.md) (13743 there).
+- **The white tower at -3300,661 has a red field**, broken by white, on its narrow white side to the south-west (a), about the upper two thirds; its long side to the south-east looks dark (it lies in shade there, so its own colour is not known). This answers an open question on [T48's page](eriksberg-docks.md) (13743 there).
 - **The old slipway at about -3316,1010**: a slope of rubble with bands of worn concrete running down into the water, then a long pier of old concrete that reaches well beyond the shore, then a pocket of grass behind loose boulders, then a stepped wooden or concrete jetty (a).
 - The slabs just east of the dock have grey and dark brown walls to the south, dark roofs, one pale top each.
-*Game*: the tower is white all over. Where the slipway is, **a flat square lawn with a straight quay wall**, no pier. Of the slabs just east of the dock the northern ones are pale grey, the southern ones dark or yellow. The small sheds in the yards are white under dark roofs, real brown under red-brown ones (sedum).
+*Game*: the tower is white all over. Where the slipway is, **a flat square lawn with a straight quay wall**, no pier. Of the slabs just east of the dock the northern ones are pale grey, the southern ones dark or yellow. The small point houses in the yards (-3326,779 to -3313,904, a) are white under dark roofs, real brown under red-brown ones (sedum).
 
 ## Södra Vårvindsgatan (-3800,30 to -3785,45)
 *Real*: small blocks of two floors in **white, level panels**, a low grey-black gabled roof with three chimneys and a weather vane, one small attic window in the gable, on the ground floor shops with brown window frames. The next house is white too, the nearest one clad in **beige upright sheet** with dark frames.

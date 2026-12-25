@@ -28,8 +28,8 @@ Compared on e3cde5295 at 13:00, in Standard only.
 
 ## The office house on the north side (-1747,842)
 *Real*: **yellow-orange brick**, four to five rows of large, dark, upright windows in twos and threes. Between them flat piers that **end in small round turrets above the eaves**. Red-brown bands, a frieze of small brick arches, over it a strip of steep roof in pale green copper. A carved gate in a round arch; basement windows behind railings.
-East of it (-1699,852) a plain house of brown-yellow brick (`#898578` in shade) with low shops.
-*Game*: **red-orange brick**, five even rows of wide, low windows with white frames, a pale straight eave, shops with awnings along the whole ground floor. No turrets, no bands, no copper. The house at -1699,852 is smooth cream plaster.
+East of it (-1696,852) a plain house of brown-yellow brick (`#898578` in shade) with low shops.
+*Game*: **red-orange brick**, five even rows of wide, low windows with white frames, a pale straight eave, shops with awnings along the whole ground floor. No turrets, no bands, no copper. The house at -1696,852 is smooth cream plaster.
 
 ## The long house further west, south side (about -1850,893, a)
 *Real*: walls of **pale grey-white tiles**, five to six rows of small square windows, stacks of **glazed balconies in green frames**, a thin red roof edge, shops with a strip of windows and chequered panels below.
