@@ -223,7 +223,7 @@ The villas inside the outline are as good as in T69's part. The largest differen
 
 Compared in `7c796217`, tile by tile from above. The villas, the terraces, the slabs by the square and the red blocks stand right, and their roofs have about the right colours.
 
-The strip north of z -2545 has real houses since #1541, all but one (72-9); until then it held the boxes of `outskirts.js`.
+The strip north of z -2545 has real houses since #1541; until then it held the boxes of `outskirts.js`.
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
