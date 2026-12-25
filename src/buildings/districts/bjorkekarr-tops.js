@@ -1,4 +1,4 @@
-// Björkekärr: where a few houses have their doors, and what stands on the roofs of three blocks of flats: dormers under red sheet, chimneys, roof windows (T67).
+// Björkekärr: where a few houses have their doors, and what stands on the roofs of three blocks of flats and the terraces: dormers under red sheet, chimneys, roof windows (T67).
 // The roofs are read by eye off the city's aerial photo of 2025, to about half a metre, less how far the roofs lean in it. Heights are guesses.
 // Each row: middle of the house, then its rows for ../slope-works.js.
 import { houseAt } from './settle.js';
@@ -23,14 +23,22 @@ const TOPS = [
     { kind: 'box', w: 2.6, d: 2.8, col: RED, at: [3950.6, -1151.0, 3943.4, -1139.8, 3940.4, -1135.0, 3933.6, -1124.6, 3947.4, -1137.2, 3944.6, -1132.8] },
     { kind: 'stack', w: 0.9, d: 0.9, col: BRICK, at: [3948.8, -1144.4, 3938.0, -1126.8] },
   ]],
+  // The terraces at Sågmästaregatan: one chimney for two homes.
+  [4367.6, -641.7, [{ kind: 'stack', w: 1.7, d: 0.9, col: BRICK, at: [4377.3, -664.6, 4370, -644.6, 4363.6, -632.4, 4357.4, -619.6] }]],
+  [4393.2, -615.5, [{ kind: 'stack', w: 1.7, d: 0.9, col: BRICK, at: [4399.8, -629.6, 4393.5, -616.6, 4387.2, -604] }]],
+  [4422.9, -599.1, [{ kind: 'stack', w: 1.7, d: 0.9, col: BRICK, at: [4430, -614.2, 4423.4, -601, 4417.4, -589.2] }]],
+  [4457.5, -591.8, [{ kind: 'stack', w: 1.7, d: 0.9, col: BRICK, at: [4460.6, -599, 4454.4, -586.4] }]],
+  [4447.1, -571.4, [{ kind: 'stack', w: 1.7, d: 0.9, col: BRICK, at: [4448, -573.8] }]],
 ];
 
-// Middle of the house, then its doors on its walls, all x east and z south. The first three have them under the canopies of the city's base map;
-// the two others are guesses: the ends where the game had a door stand against a shed and a garage.
+// Middle of the house, then its doors on its walls, all x east and z south. All but the last two have them under the canopies of the city's base map;
+// those are guesses: the ends where the game had a door stand against a shed and a garage.
 const DOORS = [
   [3926, -1573, [3933.5, -1594.7, 3926.3, -1585.1, 3919.2, -1575.8, 3912.7, -1567.2, 3905.5, -1557.8]],
   [3945, -969, [3934.7, -966.1, 3943, -960.6, 3951.3, -955.1]],
   [4212.6, -712.7, [4224.2, -712.3, 4226.5, -699.9, 4223.2, -717.7]],
+  [4457.5, -591.8, [4466, -599.4, 4463, -593.5, 4460.6, -588.8, 4459.4, -586.6, 4456.3, -580.3]],
+  [4447.1, -571.4, [4454.3, -576.2, 4453.3, -574.4, 4450.4, -568.8]],
   [4338.1, -1795.9, [4352.8, -1803.2, 4337.6, -1801.7, 4322.5, -1799.4]],
   [4432.3, -314.3, [4432.5, -309.9]],
 ];

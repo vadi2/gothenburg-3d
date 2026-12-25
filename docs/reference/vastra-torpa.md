@@ -68,6 +68,13 @@ All from [A] of 2025, read off to about a metre, unless it says something else.
 - **Red dormers, chimneys and roof windows on 3926,-1573; 3908,-1139 and 3944,-1137.** [A] of 2025, about half a metre. Their heights are guesses.
 - The doors of 4338,-1796 and 4432,-314 are guesses: they had one that opened onto a shed and one onto a garage.
 
+## The bent slab, the terraces and two old houses by the nursing homes
+- **The bent slab, 4184,-894.** The base map has its high edge 11.1 m above the ground on the south-east, the strip along its back at 8.2 m and a porch in the notch at 5.6 m. [A] of 2025 shows a ridge along
+  the middle of the high part. The strip is about 4 m wide. How steep the roof is, about 1 m of rise, is a guess.
+- **The terraces at Sågmästaregatan, 4350 to 4470, -680 to -560.** Brown tiles, darker on the north-western slope, one red stack for two homes; the southern two fifths of the last one are orange [A]. The doors
+  of the last one are under the canopies of the base map. The others have none there, so theirs are guesses.
+- **3907,-582 and 3948,-615.** Hipped roofs, pink-brown and orange [A]. The first has two hipped cross wings, of which the game shows the slight bend in its walls only.
+
 ## Guessed
 - Which windows of a row have bays: the drawings in [B] give one to each living room, the game puts them at two of every four windows on the southern long side (the western one of a row that runs due north and south). None on the gables yet.
 - Red brick on the schools, homes and nurseries at 4134,-1291; 4130,-1247; 4188,-1271; 4373,-1263; 4387,-1226; 4348,-1200; 4410,-1198; 4178,-980: no photo found, their walls are in shade from above.

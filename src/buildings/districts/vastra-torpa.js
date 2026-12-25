@@ -24,7 +24,7 @@ const flat = (wall, felt, more) => ({ style: LAMELLA, plain: 1, walls: [wall], r
 /** One step of a house on a slope: its ground floor stands at the lower end. The top part alone has windows above the roof below it (`overlook`). */
 const STEP = flat('#e2d3ab', '#c8643a', { cap: '#b9582f', street: 1 });
 /** Flats under a roof of tiles without windows in it; with `balcony`, or plain. */
-const tiled = (wall, felt, balcony) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', tiles: 1, felt, lights: 0, ...(balcony ? { balcony } : { plain: 1 }) });
+const tiled = (wall, felt, balcony, more) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', tiles: 1, felt, lights: 0, ...(balcony ? { balcony } : { plain: 1 }), ...more });
 /** Flats of five floors and more under red tiles; panels and balconies on the side that faces `to`. */
 const tall = (to) => ({ ...tiled('#e2d3ab', '#b9584a', { cols: ['#d9b98a'], every: 2, from: 1, min: 20, to }), solar: { to } });
 const garages = (felt, to) => ({ style: PLAIN, plain: 1, walls: ['#d9d3c2'], roof: 'gabled', pitch: 0.4, felt, gates: to });
@@ -74,6 +74,9 @@ const HOUSES = [
   [4363.9, -1801, { style: WOOD, brick: 1, walls: ['#5d4637'], roof: 'flat', felt: '#7a5c48', shut: 1 }], [4442.3, -312, { ...VILLA, shut: 1 }], [4432.3, -314.3, VILLA],
   // Two tall blocks over the stepped house: solar panels on their sunny slopes, balconies all along below them.
   [4142, -784.1, tall([0.69, -0.72])], [4171.1, -753.9, tall([0.81, -0.59])],
+  // The bent slab on the slope: a low ridge over the high part, along its back a strip a floor lower and a porch in the notch.
+  [4186.6, -893.7, tiled('#e4d3a3', '#4b5660', { cols: ['#d8d6cd'], every: 3, from: 1, min: 14, to: [0.8, -0.6] }, { bend: 1, pitch: 0.15 })],
+  ...[[4158.6, -876.9], [4200.8, -920.9], [4179.7, -900.8]].map((at) => [...at, flat('#e4d3a3', '#5d6a74', { overlook: 1 })]),
   // Six villas under tiles, each with a garage and a passage beside it under dark felt.
   ...[[4477.3, -928.9, '#d2824c'], [4472.6, -906, '#c2a077'], [4503.2, -879.3, '#d2824c'], [4458.6, -884.3, '#d2824c'], [4436.9, -878.9, '#cf7a48'], [4501.2, -855, '#cb7c4b']].map(([x, z, felt]) => [x, z, villa(felt)]),
   ...[[4483.8, -934.9], [4473.4, -895.3], [4499, -888.9], [4456.1, -875.5], [4438.4, -870.4], [4494.2, -861.7]].map((at) => [...at, ANNEX]),
