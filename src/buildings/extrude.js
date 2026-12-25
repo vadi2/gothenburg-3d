@@ -44,7 +44,7 @@ import { dressShop } from './districts/shopfront.js';
 import { dressAttic } from './districts/attic.js';
 import { ramp } from './districts/ramps.js';
 import { dressStair } from './districts/stair-corner.js';
-import { groundDoors, lowDoor } from './districts/ground-doors.js';
+import { groundDoors, levelBay, lowDoor } from './districts/ground-doors.js';
 import { dressPenny, yardWalls, END, entrancesOf, headOf } from './districts/penny.js';
 import { lowerStand, LOWER_TIER, balconySides, lookSides, piers, stretchOf, wellBays, hueBays, pairBays, floorBands, stands } from './attached.js';
 import { partyWalls, wallsAhead, STEPS_OUT, FIRE_SHEET, FIRE_PAINT, SHOWS } from './party.js';
@@ -300,11 +300,12 @@ export const extruder = {
           const under = look?.grounded && !b.doors && !ri && !mh && bays ? (s) => base - ctx.heightAt(ax + dx * s, -ay - dy * s) : null;
           const isBack = (q) => sunny.backs && sunny.sides.includes(q); // the entrances are on the other side
           let lowDoors = [];
-          if (under && L <= 14 && r.some((x, q) => q % 2 === 0 && !isBack(q) && Math.hypot(r[(q + 2) % n] - x, r[(q + 3) % n] - r[q + 1]) > 14)) door = 0; // the way in is not at the end of a slab
-          if (under && !fire && !over && !fronts && !office && !look.shut && !yard && !isEnd(r, i, L) && !isBack(i) && (door || L > 14)) {
+          if (under && !office && L <= 14 && !(look.grounded === 2 && look.plain) && r.some((x, q) => q % 2 === 0 && !isBack(q) && Math.hypot(r[(q + 2) % n] - x, r[(q + 3) % n] - r[q + 1]) > 14)) door = 0; // the way in is not at the end of a slab
+          if (under && !fire && !over && !fronts && !office && !look.shut && !yard && !isEnd(r, i, L) && !isBack(i) && (door || L > (look.grounded === 2 ? 12 : 14))) {
             ({ door, low: lowDoors } = groundDoors(door ? door - 1 : Math.floor(((j * 131 + L * 0.37) % 1) * bays), bays, L > 14 && floors > 2, (b) => under((b + 0.5) / bays),
-              (b) => clear(b) && !blanks.some((o) => (b + 1) / bays > o[0] + 1e-9 && b / bays < o[1] - 1e-9) && under((b + 0.5) / bays) > Math.min(-0.13, 2.8 - eaves))); // not in a gateway, nor up through the eaves of a low house
+              (b) => clear(b) && !blanks.some((o) => (b + 1) / bays > o[0] + 1e-9 && b / bays < o[1] - 1e-9) && under((b + 0.5) / bays) > Math.min(-0.13, 2.8 - eaves), look.grounded === 2)); // not in a gateway, nor up through the eaves of a low house
           }
+          if (door && office && look?.grounded === 2 && under && bays > 2) door = levelBay(door, bays, (b) => under((b + 0.5) / bays), (b) => clear(b));
           if (door && office) {
             door = Math.min(Math.max(door, 2), bays - 1, 62);
             const m = (door - 0.5) / bays, w = (L / bays) * span * 0.5, ch = Math.min(2.72, (eaves / floors) * 0.92 + 0.09);

@@ -23,6 +23,9 @@ GONE = [
     (202, -21638),  # where Guldhedsskolan's new hall stands
 ]
 
+# x, y in dm of the middle, class, height in dm from the street up: low houses half in the slope that the map calls offices, flat-roofed, with paving or a drive in front.
+RENAMED = [(-692, -17761, "shed", 30), (249, -18931, "garages", 44)]
+
 MISSING = [
     (61, "service", [-9948,-27165,-9806,-27267,-9855,-27335,-9997,-27233]),  # in the walled yard of the Botanical Garden
     (21, "garages", [1694,-18001,1696,-18005,1799,-17949,1867,-18072,1803,-18079,1802,-18088,1792,-18089,1810,-18274,1747,-18281,1741,-18211,1643,-18029]),  # garage under a planted roof, Raketgatan
@@ -237,6 +240,10 @@ def main(data):
         i = min(range(len(houses)), key=lambda k: abs(houses[k]["r"][0][0] - at[0]) + abs(houses[k]["r"][0][1] - at[1]))
         houses.insert(i + 1, {"r": [ring], "h": h, "c": c, "g": 1, "e": 1, "new": 1})
         added += 1
+    for x, y, c, h in RENAMED:
+        for b in houses:
+            if abs(middle(b["r"][0])[0] - x) < 15 and abs(middle(b["r"][0])[1] - y) < 15:
+                b["c"], b["g"], b["h"] = c, 1, h
     print(f"{added} houses added, {removed} taken out")
     layer["buildings"] = houses
     pack.write_layer(path, layer)

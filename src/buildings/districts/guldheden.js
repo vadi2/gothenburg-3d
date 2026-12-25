@@ -85,9 +85,9 @@ export const LOOKS = {
   scienceDark: { style: MODERN, walls: ['#6a5f58'], seed: 80, roof: 'flat', cap: '#41454a', board: 0.5, bands: { col: '#463c38', from: 0, to: 0.32 }, deck: ['#6c5c4e'], planted: 1, set: [10.8, 8.4, '#463c38', 3] },
   scienceBrown: { style: MODERN, walls: ['#7d6552'], seed: 80, roof: 'flat', cap: '#4a4e52', board: 0.5, bands: { col: '#7a5c45', from: 0, to: 0.36 }, deck: ['#6c5c4e'], planted: 1, set: [3.6, 6, '#7a5c45', 1] },
   // Syster Estrids gata, the west side, 2020: three alike in white render under low roofs of pale sheet, long balconies to the south, on a terrace of concrete, paved, over the cars.
-  // North of the ridge a small white house stands on each roof.
+  // North of the ridge a small white house stands on each roof. The door is a guess: in the end wall by the street, at its height.
   ...Object.fromEntries([[169.5, -2885, 27.9], [190.3, -2911.6, 26.9], [210.9, -2938.2, 27]].map(([x, y, h], i) => [`estridNew${i + 1}`, {
-    style: LAMELLA, walls: ['#e6e5df'], fresh: 1, roof: 'gabled', pitch: 0.14, sheet: '#bcc6cd', trim: 1, balcony: { cols: ['#8b9294'], every: 2, from: 0, long: 1, to: [0.05, -1] },
+    style: LAMELLA, walls: ['#e6e5df'], fresh: 1, roof: 'gabled', pitch: 0.14, sheet: '#bcc6cd', trim: 1, plain: 1, balcony: { cols: ['#8b9294'], every: 2, from: 0, long: 1, to: [0.05, -1] },
     tower: { ring: [x - 2.8, y - 2, x + 2.8, y - 1.6, x + 2.6, y + 2, x - 3, y + 1.6], h, wall: '#e6e5df', cap: '#bcc6cd', top: '#cdd5da', blind: 1, noPlant: 1 },
   }])),
   estridTerrace: { style: MODERN, walls: ['#6f706d'], roof: 'flat', cap: '#d8d8d3', board: 0.3, deck: ['#9b968c'], noPlant: 1 },
@@ -140,6 +140,8 @@ export const LOOKS = {
   geoGlass: { style: MODERN, walls: ['#6d7f8c'], seed: 20, roof: 'flat', cap: '#4b5a66', board: 0.2, deck: ['#33475a'] },
   geoGrey: { style: LAMELLA, walls: ['#d3c096'], brick: 1, fresh: 1, plain: 1, sober: 2, roof: 'flat', cap: '#8d969c', board: 0.4, deck: ['#69737a'] },
 };
+// Their doors stand on the real ground in front of them, also on a slope or across a hollow.
+for (const look of Object.values(LOOKS)) if (look.style === LAMELLA || look.style === MODERN) look.grounded = 2;
 
 // Middle of each house on the map (x east, z south, metres), its look, and its height in decimetres where the map only guesses it.
 const HOUSES = [

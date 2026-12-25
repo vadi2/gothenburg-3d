@@ -1,7 +1,7 @@
 // Norra Guldheden, most of it 1944 to 1954: slabs of three floors, point houses of six to nine, and the square of the housing fair of 1945.
 // Materials are written in the city museum's book on the area; colours, roofs and the sides of the balconies are read off the city's aerial
 // photos of 2021 (which shows the south fronts in the sun) and 2025. See docs/reference/norra-guldheden.md.
-import { LAMELLA, MODERN } from '../styles.js';
+import { LAMELLA, MODERN, PLAIN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const ORANGE = '#d9a07c', BROWN = '#a58a80', RED = '#c5937e', WHITE = ['#e4e3de'];
@@ -65,7 +65,12 @@ export const LOOKS = {
   // The shops at the foot of the point house, under a paved terrace.
   torgFoot: { style: MODERN, walls: ['#c9c4b8'], seed: 60, roof: 'flat', cap: '#d5d3cb', board: 0.5, deck: ['#8f8a80'], noPlant: 1 },
   ngGarage: { style: LAMELLA, walls: ['#b9ae9a'], roof: 'flat', cap: '#6c7072', board: 0.25, deck: ['#7d8081'], plain: 1 },
+  // Half in the slope at Raketgatan: an annexe whose door is a guess, towards the street, and garages with their drive to the south-east.
+  ngAnnexe: { style: PLAIN, walls: ['#c3bcae'], roof: 'flat', cap: '#6c7072', board: 0.25, deck: ['#7f868d'], street: 1, gates: [-0.8, -0.6] },
+  ngDugIn: { style: PLAIN, walls: ['#b9ae9a'], roof: 'flat', cap: '#5f5f5c', board: 0.25, deck: ['#6b6862'], street: 1, gates: [0.5, -0.87] },
 };
+// Their doors stand on the real ground in front of them, also on a slope or across a hollow.
+for (const look of Object.values(LOOKS)) if (look.style === LAMELLA || look.style === MODERN) look.grounded = 2;
 
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
@@ -81,7 +86,7 @@ const HOUSES = [
   [-72, 2019, 'ngSteps'], [-62, 2006, 'ngSteps'], [-81, 2033, 'ngSteps'],
   [37, 1995, 'torgRow'], [11, 2037, 'torgRowAcross'], [77, 1970, 'torgHome'], [-30, 2025, 'torgPoint'], [-40, 2033, 'torgFoot'],
   [-102, 1824, 'ngNursery'], [-77, 1826, 'ngNursery'], [187, 1826, 'ngRowHouses'], [191, 1872, 'ngRowHouses'],
-  [-39, 1728, 'ngGarage'], [-161, 1784, 'ngGarage'],
+  [-39, 1728, 'ngGarage'], [-161, 1784, 'ngGarage'], [-69, 1776, 'ngAnnexe'], [25, 1893, 'ngDugIn'],
 ];
 
 /** Sets the look of the houses above. Returns how many were found. */

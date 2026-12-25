@@ -14,7 +14,7 @@ export const LOOKS = {
   jrBridge: flat('#8f9a9e', '#a7afb4'),
   jrNursery: { style: LAMELLA, plain: 1, tiles: 1, walls: ['#c9b48a'], roof: 'gabled', pitch: 0.4, wings: 1 },
   jrNurseryFlat: flat('#b9ad95', '#6c6b63', { cap: '#d8d8d2' }),
-  jrPavilion: { style: MODERN, walls: ['#d9d3c2'], seed: 60, roof: 'hipped', pitch: 0.35, sheet: '#b8635a' },
+  jrPavilion: { style: LAMELLA, villa: 1, plain: 1, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.35, sheet: '#b8635a' },
   jrLab: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'gabled', pitch: 0.12, sheet: '#5d605f' },
   // Pale yellow render under a dark hipped roof.
   jrIdea: { style: STONE, plain: 1, walls: ['#d8c48f'], roof: 'hipped', pitch: 0.4, sheet: '#565b63', foot: [1, '#8b8782'] },
