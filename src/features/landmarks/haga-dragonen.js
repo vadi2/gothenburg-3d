@@ -28,7 +28,8 @@ const place = (x, z) => [x - O[0], z - O[1]];
 
 export default [
   { name: 'Haga Nygata/Sprängkullsgatan, south corner', at: [-376, 1006], origin: O, heading: 0, door: place(-369.4, 996), build: corner, fine: true },
-  { name: 'Haga Nygata, south side by Husargatan', at: [-404, 997], origin: O, heading: 0, door: place(-393, 991.8), build: (p, f, drop) => { middle(p, f, drop); west(p, f, drop); } },
+  { name: 'Haga Nygata, south side by Husargatan', at: [-404, 997], origin: O, heading: 0, door: place(-393, 991.8), build: (p, f, drop) => { middle(p, f, drop); west(p, f, drop); },
+    shops: [counter(round(MIDDLE)[8], [13.6], 10.5, 3.45, 11.9), counter(round(WEST)[9], [17.5, 20], 14.9, 2.65, 9.1)] },
 ];
 
 /** Walls: stone foot, brick with pale joints up to `band`, level boards above; plain boards on the yard walls. */
@@ -40,10 +41,10 @@ export function walls(p, f, E, drop, { band, eave, boards, trim, clay, party, st
     if (streets.includes(i)) { ledge(f, e, band - 0.05, band + 0.22, 0.14, trim); ledge(f, e, eave - 0.62, eave - 0.45, 0.08, trim); }
   });
 }
-/** What is only drawn once the windows of a street front are known: joints, boards and foot. */
+/** What is only drawn once the windows of a street front are known: joints (none if `joint` is null), boards and foot. */
 export function skin(p, f, F, { band, eave, shade, joint = JOINT }) {
   const e = F.e, rows = (y0, y1, s) => Array.from({ length: Math.floor((y1 - y0) / s) }, (_, i) => y0 + (i + 1) * s);
-  F.lines(rows(0.2, band - 0.2, 0.42), 0.05, joint); F.lines(rows(band + 0.2, eave - 0.6, 0.21), 0.025, shade);
+  if (joint) F.lines(rows(0.2, band - 0.2, 0.42), 0.05, joint); F.lines(rows(band + 0.2, eave - 0.6, 0.21), 0.025, shade);
   let from = 0; // the foot, in pieces that follow the ground, open at doors and gateways
   for (const [t, w] of [...(F.gaps ?? [])].sort((a, b) => a[0] - b[0]).concat([[e.len, 0]])) {
     const to = t - w / 2, n = Math.max(1, Math.round((to - from) / 3)), l = (to - from) / n;
@@ -70,6 +71,12 @@ export function eaves(f, E, list, y, d, trim, pitch = 1.25) {
 const chimneys = (f, list) => { for (const [x, z, y0, y1, w, d] of list) f.chimney(...place(x, z), y0, y1, w, d, CHIM); };
 /** Shop door with its steps. */
 export const way = (p, F, t, w, top) => { (F.gaps ??= []).push([t, w + 0.3]); F.keep(t - w / 2 - 0.35, t + w / 2 + 0.35, -9, top + 0.1); door(p, F, t, w, top, { frame: F.trim, fw: 0.14, out: 0.05, glass: OAK, bar: SASH }); };
+
+/** One shop for `shops` in the list of houses: wall `e`, the distances `ts` of its windows, `door` = that of its door, top of the windows, eaves. `bare` = the model has awnings of its own. */
+export function counter(e, ts, door, head, eave, bare = false) {
+  const all = [...ts, door], m = (Math.min(...all) + Math.max(...all)) / 2;
+  return { at: at(e, m), out: e.n, w: Math.max(...all) - Math.min(...all) + 1.5, door: door - m, head, eave, axes: bare ? [] : ts.map((t) => t - m) };
+}
 
 /** The map's footway into the yard: `passages.js` cuts a gateway here, so the ground floor has no window, joint or foot at it. */
 export const gateway = (F, t) => { (F.gaps ??= []).push([t, 2.5]); F.keep(t - 1.25, t + 1.25, -9, 3.05); };
