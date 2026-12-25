@@ -6,13 +6,13 @@ x is east, z south, in metres. Source: the city's aerial photos (Ortofoto, CC0) 
 ## Seen from above
 | Row | Homes | Roof |
 | --- | --- | --- |
-| 1748,3271 | 10 | red clay tiles, small roof windows; the last two homes in the south-east were laid anew in orange |
-| 1803,3256 | 10 | grey-brown, a few roof windows |
-| 1863,3236 | 12 | grey-brown, roof windows to the south |
+| 1748,3271 | 10 | red clay tiles, small roof windows to the north-east; the last two homes in the south-east were laid anew in orange |
+| 1803,3256 | 10 | grey-brown, a few roof windows on both slopes |
+| 1863,3236 | 12 | grey-brown, roof windows on both slopes |
 | 1857,3285 | 8 | grey-brown, roof windows to the south |
 | 1933,3278 | 8 | darker, two small dormers a home towards the wood in the east, large roof windows to the west |
 
-- The ridge runs along the row. Homes stand in pairs, each pair a step to the side of the next; a home is about 6 m wide and 10 to 15 m deep.
+- The ridge runs along the row. Homes stand in pairs, each pair a step to the side of the next; a home is about 6 m wide (6 to 8 in 1748,3271) and 11 to 14 m deep.
 - The colours are the middle of the photos of 2015 and 2017, a little brighter.
 - No brick chimneys. In front of the four northern and eastern rows stand 38 sheds, nearly all with a flat grey roof, most against a white wall between two gardens.
 
@@ -23,4 +23,4 @@ x is east, z south, in metres. Source: the city's aerial photos (Ortofoto, CC0) 
 ## Still wrong
 - The white walls between the front gardens are missing, and the paved court with its wall in front of 1803,3256.
 - The small dormers of 1933,3278 have pointed roofs; the game gives them flat ones.
-- The game puts roof windows on both slopes, by a rule of its own and not where they are.
+- A slope with roof windows has one row of them, evenly spaced; the real ones differ from home to home.
