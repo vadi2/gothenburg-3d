@@ -4,7 +4,7 @@
 //           marks an outside corner where the wall starts, a negative height one where it ends
 //           on roofs: (metres along the eaves, metres up the slope, length and height of a row of roof windows or 0, 0)
 //   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors + 128 for windows close together, or on MODERN for flats + 64 for no moulding under the eaves, flags)
-import { BAY_BIAS, ENTRANCES, DORMER, STEPS, DRESSED, FRESH, TIGHT, TIGHT_BAY, SOBER, HOME } from './styles.js';
+import { BARE, BAY_BIAS, CELLAR, ENTRANCES, DORMER, STEPS, DRESSED, FRESH, TIGHT, TIGHT_BAY, SOBER, HOME } from './styles.js';
 import { ACROSS, BASICS } from './houses-across.js';
 
 const BOARD = (2.4 / 21).toFixed(5); // m, a board in the photo 'wood-panel'
@@ -843,7 +843,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     shallow = below + slope * ((floor(u / bw) + 0.5) * bw - u) - abs(slope) * bw * 0.5;
     storey = floor(-v / 3.1);
     if (v >= 0.0 && floor(u / bw) != doorBay && bays > 0.5) lift = max(0.0, -shallow - 0.1);
-    under = v < 0.0 && style >= 1 && style <= 5 && blank == 0 && shallow > storey * 3.1 + 2.475;
+    under = v < 0.0 && style >= 1 && style <= 5 && blank == 0 && shallow > storey * 3.1 + ${BARE};
   }
   // Long post-war blocks have a row of entrances: from here on doorBay is the nearest one with at most a few steps up to it.
   int doorKind = style == 3 && !raised && !tight && floors < 2.5 && L < 14.0 ? 4 : style; // a villa or row house in render has a panelled door of its own, not the glazed one of a stairwell; lowDoor() of ground-doors.js draws those of blocks as raised pieces
@@ -879,7 +879,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (base_ > 0.5) { kind = foot; plinth = true; shown = photoOn; p.y = v - 0.42; }
     fRelief = mix(fRelief, block, base_); fSun = mix(fSun, 1.0, base_ * near);
     v = v0;
-    if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0 && v > -1.2 && blank == 0 && !under && !fresh && shallow > 1.175) {
+    if (style >= 1 && style <= 4 && bays > 0.5 && v < 0.0 && v > -1.2 && blank == 0 && !under && !fresh && shallow > ${CELLAR}) {
       // Too low for a storey: cellar windows, deep in the stone.
       vec2 q = vec2((fract(u / bw) - 0.5) * bw, v + 0.75), h = vec2(0.42, 0.24);
       float cd = fBox(q, h), seen = 1.0 - smoothstep(0.35, 1.0, px1), hole = fCov(cd, px1) * seen, rim = fCov(cd - 0.09, px1) * seen;

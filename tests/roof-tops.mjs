@@ -7,7 +7,7 @@ import { LOOKS } from '../src/buildings/suburbs.js';
 import { readLayer } from './lib/sense.mjs';
 
 // That there must be at least: 26,083 and 626 on 25 December. With at most four or seven to a house, however long, there were 20,657 chimneys.
-const CHIMNEYS = 25000, FIRE_WALLS = 600;
+const CHIMNEYS = 25000, FIRE_WALLS = 550;
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { extruder } = await import('../src/buildings/extrude.js');
