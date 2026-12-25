@@ -41,6 +41,8 @@ FAR = 14                           # m from any mapped tree: a lawn there is ope
 SAME = 3.0                         # m between a surveyed tree and a mapped one that are the same tree
 WALL = 1.5                         # m from a house: nearer, a surveyed tree is taken for gone
 FELLED = [(-1844, -4083.2)]        # m, y north up: surveyed trees that the photo of 2025 no longer shows (a pit in a playground's paving)
+DRIVEN = {"motorway", "trunk", "primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "service"}
+EDGE, ASIDE = 0.5, 7               # m: a crown's top this far inside the carriageway, this near to a mapped tree, is no tree of its own
 LEAST, HOLE = 500, 200             # m2: smaller patches of crowns are left out (single trees are surveyed, and shadows of houses look alike), and smaller gaps in them
 OPEN = {"pitch", "grass", "meadow", "fairway", "golf_course", "plaza", "cemetery"}
 # Patches of the photo, m, x0, y0, x1, y1, north up: evergreen for certain, and bare wood for certain (looked at one by one)
@@ -378,7 +380,11 @@ def main(raw="data-raw", out="public/data"):
     known = np.concatenate([np.array(v).reshape(-1, 2) / 10 for v in data["trees"].values()])
     shut = forest | paint((b["r"] for b in layer("buildings")["buildings"]), False, 1) | metres(water | paint(l["r"] for l in land if l["c"] in BLANK | {"construction"}))
     seen = canopy.tops(tall, known, shut, WEST, NORTH)
-    seen = seen[(seen[:, 0] > x0) & (seen[:, 0] < x1) & (seen[:, 1] > y0) & (seen[:, 1] < y1) & ~shapely.contains_xy(shapely.union_all([*ROSES, by_hand]), seen)]
+    seen = seen[(seen[:, 0] > x0) & (seen[:, 0] < x1) & (seen[:, 1] > y0) & (seen[:, 1] < y1) & ~shapely.contains_xy(shapely.union_all([*ROSES, by_hand, *(g for _, g in ROWS)]), seen)]
+    # A top over the carriageway next to a mapped tree is the edge of that one's crown (24 out of 24 looked at in the photo)
+    streets = [shapely.LineString(np.reshape(g["p"], (-1, 2)) / 10).buffer(g.get("w", 50) / 20 - EDGE) for g in layer("roads")["segments"]
+               if g["c"] in DRIVEN and not g.get("tu") and not g.get("br") and len(g["p"]) > 3]
+    seen = seen[(cKDTree(known).query(seen)[0] >= ASIDE) | ~np.isin(np.arange(len(seen)), shapely.STRtree(streets).query(shapely.points(seen), "within")[0])]
     seen = snapped(seen)
     data["trees"]["seen"] = [int(v) for v in seen.ravel()]
     print(f"{len(seen)} trees on no map")
