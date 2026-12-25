@@ -153,5 +153,5 @@ The café in the middle of the Botanical Garden (-659,2928), `src/features/landm
 - `src/buildings/districts/anggarden-garages.js`: thirteen garages with their doors towards the drive or yard that the photo shows. By lot, all of them had a blank wall there. The map calls eight of them garages; the other five (-1199,3182; -1168,3056; -1131,3111; -1100,3229; -970,3154) stand just like them at a drive.
 - The two at -1113,3159 and -1089,3149 are pale (their southern gables shine in the photo), under orange tiles whose ridge runs north-northwest, along the yard. At -1284,3208, red tiles, and -1199,3182 the gable faces the yard.
 - Flat, with an edge round the roof: -1219,3278 and -965,2948 dark, -1168,3056 grey, -1005,3028 pale blue-grey. How the walls look from the ground, and how many doors there are, is a guess, and at -1168,3056 also that they face the street and not the drive beside it.
-- Asphalt before four of them (`asphalt_yards.py`): -1284,3208, -1219,3278, -965,2948 and -1005,3028.
+- Asphalt before three of them (`asphalt_yards.py`): -1284,3208, -1219,3278 and -965,2948. At -1005,3028 it is in `src/yards/anggarden-yards.js`: it reaches the street, which has no pavement on that side, and the script would stop 3 m short.
 - The one at -1079,3209 is left as it was: the photo doesn't show which side opens.
