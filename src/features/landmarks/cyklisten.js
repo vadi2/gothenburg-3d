@@ -33,7 +33,7 @@ function roof(f, ring, top, hex, cap = CAP) {
 }
 /** Balcony with a front of frosted glass between posts. */
 function balcony(f, w, t0, t1, y, d = 1.4, depth = 0) {
-  const fine = f.fine ?? f, back = w.N.map((v) => -v);
+  const fine = f.fine ?? f;
   w.box(SLAB, t0, t1, y - 0.18, y, depth, d);
   const run = (P, len, N) => { // glass seen from both sides, posts and rail in front of it
     for (const [M, o] of [[N, 0.012], [N.map((v) => -v), -0.012]]) f.quad(FROST, P(0, y + 0.08, o), P(len, y + 0.08, o), P(len, y + 1.02, o), P(0, y + 1.02, o), M);
@@ -42,7 +42,7 @@ function balcony(f, w, t0, t1, y, d = 1.4, depth = 0) {
     fine.quad(POST, P(0, y + 1.02, 0.035), P(len, y + 1.02, 0.035), P(len, y + 1.09, 0.035), P(0, y + 1.09, 0.035), N);
     fine.quad(POST, P(0, y + 1.09, 0.035), P(len, y + 1.09, 0.035), P(len, y + 1.09, -0.035), P(0, y + 1.09, -0.035), UP);
   };
-  run((s, h, o) => w.P(t0 + s, h, d - 0.04 + o), t1 - t0, w.N, back);
+  run((s, h, o) => w.P(t0 + s, h, d - 0.04 + o), t1 - t0, w.N);
   for (const [t, s] of [[t0 + 0.02, -1], [t1 - 0.02, 1]]) run((q, h, o) => w.P(t + o * s, h, depth + q), d - depth - 0.04, w.A.map((v) => v * s));
 }
 /** Window in a wall that has no hole: a frame on the plaster, the glass a little behind it. */

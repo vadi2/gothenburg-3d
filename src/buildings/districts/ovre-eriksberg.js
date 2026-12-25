@@ -38,7 +38,8 @@ const HOUSES = [
   [-2946, -181, slab(YELLOW, { ...railed(['#a0604f'], { to: SOUTH }), roof: 'hipped' })], [-2934, -145, slab(YELLOW, railed(['#a0604f'], { to: SOUTH }))],
   [-2979, -135, slab(CREAM, { roof: 'hipped' })],
   ...[[-2983, -100], [-2986, -62]].map(([x, z]) => [x, z, slab(WHITE, { ...boxed([0.4, 0.6], 2, ZINC), ...railed(['#e0ded6'], { to: WEST }) })]),
-  [-2958, -62, low(CREAM, { ...railed(['#c9ced0'], { to: EAST }), roof: 'hipped', sheet: '#a2a7a8' })],
+  // Four that step up the slope.
+  ...[[-2931.6, -103.4], [-2936.6, -73.6], [-2941.3, -36], [-2968.8, -11.6]].map(([x, z]) => [x, z, low(CREAM, { ...railed(['#c9ced0'], { to: EAST }), roof: 'hipped', sheet: '#a2a7a8' })]),
   // Five white houses, much later, under sedum on the slope to the north.
   ...[[-2977, -306], [-2942, -305], [-2914, -322], [-2956, -346], [-2933, -372]].map(([x, z]) => [x, z, PENTHOUSE]),
 ];
