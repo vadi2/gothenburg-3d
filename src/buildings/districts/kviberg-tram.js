@@ -28,15 +28,15 @@ const terrace = (rows, more) => block('#e9e7e1', rows, more);
 
 // ---- the estate of the forties: three floors in pale render under tiles
 const ORANGE = '#c0653c', BROWN = '#6b564a', PINK = '#a8705f', SUN = [-0.17, -0.98], EAST = [0.97, -0.23];
-const forties = (tile, more) => ({ style: LAMELLA, walls: ['#ded6c2'], brick: 0, roof: 'gabled', tiles: 1, felt: tile, pitch: 0.5, eaves: 0.4, lights: 0, soffit: '#e6e0d0', cap: '#ece7da', balcony: { cols: ['#dcd8cc'], every: 4, from: 1, min: 14, to: SUN }, ...more });
+const forties = (tile, more) => ({ style: LAMELLA, walls: ['#ded6c2'], brick: 0, roof: 'gabled', tiles: 1, felt: tile, pitch: 0.5, eaves: 0.4, lights: 0, soffit: '#e6e0d0', balcony: { cols: ['#dcd8cc'], every: 4, from: 1, min: 14, to: SUN }, ...more });
 const cross = (tile, more) => forties(tile, { balcony: { cols: ['#dcd8cc'], every: 4, from: 1, min: 14, to: EAST }, ...more });
 
 // ---- beside the barracks: brick under tiles
 const brick = (tile, more) => ({ style: LAMELLA, walls: ['#874838'], brick: 1, roof: 'gabled', tiles: 1, felt: tile, pitch: 0.6, eaves: 0.5, plain: 1, ...more });
-const barrack = (tile, col) => brick(tile, { span: 20, lights: 0, dormers: { col, every: 6.8 } });
+const barrack = (tile, col) => brick(tile, { span: 20, lights: 0, dormers: { col, every: 7.8 } });
 
 // ---- two homes under one roof
-const pair = { style: WOOD, walls: ['#e9e6dc'], roof: 'gabled', tiles: 1, felt: '#85888b', pitch: 0.42, eaves: 0.4, cap: '#eceae4' };
+const pair = { style: WOOD, walls: ['#e9e6dc'], roof: 'gabled', tiles: 1, felt: '#85888b', pitch: 0.42, eaves: 0.4, soffit: '#eceae4' };
 const barn = (tile, more) => ({ style: LAMELLA, walls: ['#e3dcc9'], brick: 0, roof: 'gabled', tiles: 1, felt: tile, pitch: 0.5, eaves: 0.4, lights: 0, plain: 1, stack: 0, ...more });
 
 // ---- works
@@ -51,9 +51,9 @@ export const { LOOKS, named: HOUSES } = nameLooks('kvibergTram', [
   [3444.1, -2721.8, block('#cfd0cc', [{ to: SE, u: 0.5, n: 2, w: 4, gap: 5, deep: 1.7, rail: GREEN }, { to: [-0.83, -0.56], u: 0.5, n: 1, w: 4, deep: 1.7, rail: GREEN }]), 0, 0, FELT, 9],
   // ... dark brick towards the streets and pale towards the yard
   [3444.6, -2776.4, block('#cfd0cc', [balconies(SOUTH, GREYBAR)], outward(VIOLET, back(SOUTH), [0.9, 0.43])), 0, 0, FELT, 5],
-  [3472.9, -2753.3, block('#cfd0cc', [balconies(WEST, GREYBAR)], outward(VIOLET, back(WEST))), 0, 0, FELT, 4],
+  [3472.9, -2753.3, block('#cfd0cc', [balconies(WEST, GREYBAR, { every: undefined, at: [[3459.9, 2765.6], [3466, 2753.2], [3468.5, 2748.1], [3474.3, 2735.5]] })], outward(VIOLET, back(WEST))), 0, 0, FELT, 4],
   // The two round the yard at Kadettgatan: balconies of golden mesh, and a golden top floor behind terraces
-  [3487.4, -2805.8, block(CREAM, [balconies(SOUTH, GOLD, { every: 8, w: 5.5 })], { ...outward(VIOLET, back(SOUTH)), ...top([3465.9, -2802, 3504.2, -2820.1, 3507.6, -2813, 3469.3, -2794.8], GOLD) }), 132, 1, FELT, 4],
+  [3487.4, -2805.8, block(CREAM, [balconies(SOUTH, GOLD, { every: undefined, w: 5.5, at: [[3481.8, 2793.4], [3490, 2800.8], [3500.8, 2802.6]] })], { ...outward(VIOLET, back(SOUTH)), ...top([3465.9, -2802, 3504.2, -2820.1, 3507.6, -2813, 3469.3, -2794.8], GOLD) }), 132, 1, FELT, 4],
   [3518.8, -2779.6, block(CREAM, [balconies(WEST, GOLD, { every: 8, w: 5.5 })], { ...outward(VIOLET, back(WEST)), ...top([3536.1, -2762.9, 3521.6, -2784.2, 3512.6, -2802.8, 3505.1, -2799.2, 3514.3, -2779.8, 3529, -2758.2], GOLD) }), 131, 1, FELT, 4],
   // Ordonnansgatan
   [3531.7, -2832.7, block(PALE, [balconies(SOUTH, GREYBAR)], { ...outward('#8d6a58', back(SOUTH)), ...cells([3513.6, -2824.2, 3525.6, -2829.8, 5], [3541, -2837.6, 3547, -2840.5, 6]) }), 0, 0, FELT, 5],
@@ -66,7 +66,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kvibergTram', [
   [3689.4, -2911.8, twoTone([balconies(S, GREYBAR), balconies(back(S), GREYBAR, { every: 14 })], cells([3697.7, -2913.8, 3705.2, -2916.3, 5], [3678, -2907.3, 3684.9, -2909.6, 5], [3662.4, -2902.2, 3668, -2904, 5])), 0, 0, FELT, 5],
   [3676.1, -2870.9, twoTone([balconies(W, GREYBAR), balconies(back(W), GREYBAR)], cells([3672.4, -2886.6, 3681.2, -2857.8, 5])), 0, 0, FELT, 5],
   [3728.3, -2888.9, twoTone([balconies(W, GREYBAR), balconies(back(W), GREYBAR, { every: 14 })], { noPlant: 0 }), 0, 0, FELT, 5],
-  [3702.8, -2847.9, twoTone([balconies(SE, GREYBAR), balconies(back(SE), GREYBAR, { every: 14 })], cells([3691, -2836.3, 3717, -2853.5, 5])), 0, 0, FELT, 5],
+  [3702.8, -2847.9, twoTone([balconies(SE, GREYBAR), balconies(back(SE), GREYBAR, { every: 14 })], cells([3690.2, -2837.5, 3716.2, -2854.7, 5])), 0, 0, FELT, 5],
   [3746.6, -2834.6, twoTone([balconies(W, GREYBAR), balconies(back(W), GREYBAR, { every: 14 })], cells([3737.5, -2861.5, 3754.5, -2809, 6])), 0, 0, FELT, 5],
   [3724.9, -2800.1, twoTone([balconies(S, GREYBAR), balconies(back(S), GREYBAR, { every: 14 })], cells([3713.5, -2796, 3737.5, -2804, 6])), 0, 0, FELT, 5],
   // The soldiers' home between them

@@ -91,7 +91,7 @@ ACROSS = {  # x, z: long houses under tiles whose eaves step or whose tiles chan
     (5066.9, -988.9): [(5037.9, -998.2, 5024.8, -998.6), (5046.3, -961.8, 5049.5, -972.5)], (5198.2, -993.4): [(5211.2, -940.4, 5217.6, -931.1), (5229.4, -1003, 5238.6, -1009.5)],
     (5047.5, -856): [(5031, -891.7, 5022.4, -900)], (5056.6, -828.7): [(5059.6, -846.1, 5048.8, -846.2)], (5167.2, -818.8): [(5148.4, -809.3, 5147.5, -820.8)], (5172.4, -771.6): [(5158.4, -769, 5157.2, -780)],
     (5225.8, -774.1): [(5235.7, -749.5, 5223.2, -748.9)], (5171.2, -730.5): [(5159.7, -722.1, 5156.6, -733)], (5168.3, -684.5): [(5163, -677.5, 5158.2, -687.3)], (5084.9, -682.6): [(5092.9, -704, 5092.6, -714.7)]}
-ACROSS.update({  # west of the barracks: three houses in steps under pink, orange and pink tiles, and three under brown
+ACROSS.update({  # west of the barracks: three houses in steps under pink, orange and pink tiles, three under brown, two under orange
     (3243.1, -2879.3): [(3228.9, -2890.5, 3226, -2877), (3259.4, -2878, 3258, -2870.9)], (3366.9, -2932.9): [(3362.4, -2958.1, 3373.2, -2955.4), (3357.5, -2915.2, 3368.6, -2913.9)], (3267.9, -2814.7): [(3263.3, -2814.5, 3274.1, -2812.5)]})
 DOORWAY = 23  # dm: no lower are the garages of those rows, whose floors are cut into the slope
 JUMP = 2  # m between two corners on the same spot: there an outline of the base map goes from one roof to the next
@@ -330,7 +330,7 @@ def main(raw, data, only=None):
     if only:
         old = json.loads((data / "far-houses.json").read_text())["buildings"]
     if only == "lists":
-        found = [b for b in old if edge.outline(b).centroid.x > AREAS["kviberg"][0]] + listed  # west of all AREAS
+        found = [b for b in old if edge.outline(b).centroid.x > min(area[0] for area in AREAS.values())] + listed  # those lie west of all AREAS
     elif only:
         mine = [within(b, AREAS[only]) for b in old]
         at = mine.index(True) if True in mine else len(old)
