@@ -7,7 +7,7 @@ import { nameLooks, settleHouses } from './settle.js';
 const home = (ridge, panes, more) => ({ style: LAMELLA, walls: ['#d3cdbf'], roof: 'gabled', pitch: 0.45, steep: 1, ridge, panes, plain: 1, fresh: 1, ...more });
 const slope = home([0.69, -0.73], 'NE'), west = home([0.05, 1], 'EW'), north = home([1, 0.05], 'NS'), south = home([1, 0.05], 'S');
 /** On the edge of the wood: two dormers side by side on the slope towards it. */
-const edge = home([0.05, 1], 'W', { boxes: { col: '#6b6259', sill: 1.2, at: [0.27, 0.73], wide: 1, to: [1, 0] } });
+const edge = home([0.05, 1], 'W', { boxes: { col: '#6b6259', sill: 0.8, at: [0.27, 0.73], wide: 1, to: [1, 0] } });
 /** The sheds in the front gardens, all alike: a flat grey roof. */
 const shed = { style: PLAIN, roof: 'flat', walls: ['#c4beb0'], felt: '#7f8280' };
 
