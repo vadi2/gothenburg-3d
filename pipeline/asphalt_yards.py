@@ -359,6 +359,8 @@ YARDS = {
 }
 # The same, for yards of gravel: they go to public/data/landuse.json
 GRAVEL = {
+    # Skår (T55): dusty ground between containers, a hall and a row of garages
+    "works yard by the wood": [[(2124.5, 1774.6), (2124.1, 1768.3), (2128.1, 1762.0), (2143.0, 1765.9), (2160.3, 1758.9), (2175.2, 1767.5), (2176.8, 1776.9), (2184.6, 1780.9), (2187.8, 1790.3), (2216.1, 1783.6), (2219.2, 1790.3), (2219.2, 1808.4), (2183.5, 1818.2), (2180.7, 1804.4), (2156.0, 1810.7), (2154.0, 1802.9), (2148.5, 1786.4)]],
     # Överås (T55): the round terrace garden between the wings; pale paving on the photo, of what is not known
     "garden of the home by Ekmanska": [[(2431.5, 790), (2431, 784), (2432, 780.5), (2434.5, 778.5), (2437, 778), (2439.5, 778.5), (2441.8, 781), (2442.3, 785), (2442, 790), (2443.5, 794), (2446.5, 796.5), (2441.5, 799.5), (2437, 800.5), (2433.5, 800),
         (2433, 797), (2430.8, 793.5)]],
