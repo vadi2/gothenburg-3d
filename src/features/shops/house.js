@@ -12,8 +12,11 @@ const CLAD = 0.7, CLADDING = ['#d3ccbe', '#a6a7a6', '#b79a89', '#c4b8a3', '#8584
 const INNER = 1500; // metres from the middle: further out every shop in a post-war block has its own front
 const TIMBER = ['#26332c', '#2b2d30', '#43231f', '#d2cab8'], PANELS = ['#2c2f32', '#6f7270', '#b3b0a7', '#55504a']; // painted panels in old houses, metal and pale stone sheets in new ones
 const TRIM = ['#d8d2c3', '#cfc6b2', '#4a3b2f', '#2f4438', '#5a2a27', '#33383a', '#6d5a43', '#dedbd2'];
+const CAP = 0.075; // m: how high the cap over a window is
 export const CANVAS = ['#24382d', '#4f1f22', '#1f2022', '#5a5347', '#2b3440']; // plain awnings, faded dark cloth
-const CLOTH = 1, PAINT = 2, BOARD = 3, METAL = 4, STEP = 6; // surfaces, as in shops.js
+// Fronts of upright boards with battens, and the paint of their frames.
+const BOARDED = [['#938c85', '#5e2622'], ['#938c85', '#5e2622'], ['#6d7a72', '#d8d2c3'], ['#7c8a93', '#dedbd2'], ['#4f5a50', '#cfc6b2']];
+const CLOTH = 1, PAINT = 2, BOARD = 3, METAL = 4, SOCKLE = 5, STEP = 6; // surfaces, as in shops.js
 
 /** The kind of house that stands there, as extrude.js decides it: after a photo, or from its size and place. */
 function styleOf(b, rings) {
@@ -122,7 +125,8 @@ export function houseFront(t, panes, s, o) {
   const { atlas, T, light, late, night, group, shuts, h } = o, { n, bw, door, rise, stone } = s.house, f = atlas.fronts[s.look];
   const pick = (list, k) => list[Math.floor(h(k) * list.length) % list.length];
   const plain = door >= n / 2, hw = s.w / 2, tall = stone ? 3.3 : 2.8, glow = night || 0.8 * late, room = (plain ? 1 : -1) * (s.w + 100 * group);
-  const trim = pick(TRIM, 'f'), dark = '#' + t.c.set(trim).multiplyScalar(0.72).getHexString(), leaf = h('dl') < 0.5 ? trim : pick(TRIM.slice(2, 7), 'dc');
+  const boards = !stone && h('bo') < 0.2 ? pick(BOARDED, 'bc') : null;
+  const trim = boards ? boards[1] : pick(TRIM, 'f'), dark = '#' + t.c.set(trim).multiplyScalar(0.72).getHexString(), leaf = h('dl') < 0.5 ? trim : pick(TRIM.slice(2, 7), 'dc');
   const before = (plain ? door : n - 1 - door) * bw + (s.w - n * bw) / 2; // metres along the drawing to the bay with the door, where nothing stands behind the glass
   panes.door = [before, before + bw];
   const glass = (u0, u1, y0, y1) => {
@@ -134,9 +138,17 @@ export function houseFront(t, panes, s, o) {
   // The openings cover the ones drawn on the wall: narrow in wooden houses, wide and high in stone ones.
   const half = stone ? 0.92 : h('ww') < 0.5 ? 0.62 : 0.74, sill = stone ? 0.62 : 0.66, head = stone ? 3.1 : 2.58, w = 0.1, cx = (i) => (i - (n - 1) / 2) * bw;
   const awn = h('a') < T.awning, look = Math.floor(h('s') * (CANVAS.length + 2)), rolled = h('ro') < 0.35, cross = h('mu') < 0.6;
+  // Over the windows and the door of a wooden house: a moulded cap, for the rain.
+  const cap = (c, e) => {
+    if (stone) return;
+    t.k = BOARD;
+    bar(c - e - 0.03, c + e + 0.03, head + w, head + w + 0.035, 0.13, trim); bar(c - e - 0.07, c + e + 0.07, head + w + 0.035, head + w + CAP, 0.18, trim);
+    t.k = PAINT;
+  };
   for (let i = 0; i < n; i++) {
     const c = cx(i);
     t.k = PAINT;
+    cap(c, i === door ? 0.67 : half + w);
     if (i !== door) {
       glass(c - half, c + half, sill, head);
       bar(c - half - w, c - half, sill, head + w, 0.09, trim); bar(c + half, c + half + w, sill, head + w, 0.09, trim);
@@ -186,12 +198,39 @@ export function houseFront(t, panes, s, o) {
     }
   }
   // The sign: a small board over the door or in the middle, or one narrow band along the shop.
-  const band = h('si') < 0.25, sw = band ? Math.min(1.45, hw - 0.1) : 1.02 + 0.3 * h('sw'), sh = sw / SIGN_ASPECT, y = rise + head + w + 0.07 + sh;
-  const c = band || h('sd') < 0.5 ? 0 : Math.max(sw - hw, Math.min(hw - sw, cx(door))), wide = band ? hw : sw + 0.03;
+  const band = h('si') < 0.25, sw = band ? Math.min(1.45, hw - 0.1) : 1.02 + 0.3 * h('sw'), sh = sw / SIGN_ASPECT, y = rise + head + w + (stone ? 0.07 : CAP + 0.05) + sh;
+  const c = band || h('sd') < 0.5 ? 0 : Math.max(sw - hw, Math.min(hw - sw, cx(door))), wide = band ? hw : sw + 0.03, out = boards ? 0.095 : 0.05; // clear of the battens
   t.k = BOARD;
-  t.box(c - wide, c + wide, y - sh - 0.02, y + sh + 0.02, 0, 0.05, T.bg, false, late);
+  t.box(c - wide, c + wide, y - sh - 0.02, y + sh + 0.02, 0, out, T.bg, false, late);
   t.coarse = true;
-  t.quad([[c - sw, y - sh, 0.055], [c + sw, y - sh, 0.055], [c + sw, y + sh, 0.055], [c - sw, y + sh, 0.055]], '#ffffff', atlas.signs[s.type][s.nameIdx], night || late);
+  t.quad([[c - sw, y - sh, out + 0.005], [c + sw, y - sh, out + 0.005], [c + sw, y + sh, out + 0.005], [c - sw, y + sh, out + 0.005]], '#ffffff', atlas.signs[s.type][s.nameIdx], night || late);
   t.coarse = false; t.k = 0;
+  if (boards) boardedWall(t, s, boards, Array.from({ length: n }, (_, i) => (i === door ? [cx(i), 0.67, 0] : [cx(i), half + w, rise + sill - 0.09])), rise + head + w, y + sh + 0.12);
   return y + sh;
+}
+
+/** Upright boards with battens round the openings [middle, half the width, where they begin] that end at `head`, over a foot of granite, under a cornice. */
+function boardedWall(t, s, [color, trim], openings, head, top) {
+  const hw = s.w / 2, foot = s.house.rise + 0.3, shade = '#' + t.c.set(color).multiplyScalar(0.45).getHexString(), wide = (at) => openings.find(([c, e]) => Math.abs(at - c) < e);
+  let from = -hw;
+  t.k = PAINT;
+  t.bar(-hw, hw, head, top, 0, 0.045, color);
+  for (const [c, e, sill] of [...openings, [hw + 1, 1, 0]]) {
+    t.k = PAINT; t.bar(from, c - e, foot, head, 0, 0.045, color);
+    if (sill) t.bar(c - e, c + e, foot, sill, 0, 0.045, color);
+    t.k = SOCKLE; t.bar(from, sill ? c + e : c - e, -s.drop - 0.3, foot, 0, 0.075, '#8a857c');
+    from = c + e;
+  }
+  t.k = PAINT;
+  for (let i = 1, k = Math.round(s.w / 0.2); i < k; i++) {
+    const u = -hw + (s.w * i) / k, over = wide(u), up = (y0, y1) => {
+      t.quad([[u - 0.032, y0, 0.05], [u + 0.032, y0, 0.05], [u + 0.032, y1, 0.05], [u - 0.032, y1, 0.05]], shade);
+      t.bar(u - 0.02, u + 0.02, y0, y1, 0.045, 0.075, color);
+    };
+    up(over ? head : foot, top);
+    if (over?.[2]) up(foot, over[2]);
+  }
+  for (const e of [-1, 1]) t.bar(e * hw - 0.06, e * hw + 0.06, foot, top, 0, 0.085, trim);
+  t.bar(-hw - 0.1, hw + 0.1, top, top + 0.05, 0, 0.13, trim); t.bar(-hw - 0.15, hw + 0.15, top + 0.05, top + 0.09, 0, 0.2, trim);
+  t.k = 0;
 }

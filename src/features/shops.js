@@ -14,6 +14,7 @@ import { awning, CANVAS as PLAIN, claddingOf, crownOf, flushFloor, houseOf, hous
 import { onAsphalt, onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
 import { furnishYards, LONG, SIX, TOP, yardMaterial } from './shops/yard-cafes.js';
+import { foldingChair, foldingPaint, foldingTable } from './shops/folding.js';
 import { drawLongTable, longTablesOf } from './shops/long-tables.js';
 import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
 import { hangFlags } from './shops/street-flags.js';
@@ -1182,12 +1183,17 @@ function pavement(t, s, atlas, T, shuts, h) {
       if (clear(from + i * 0.5, 0.15)) bouquet(t, from + i * 0.5, s.level(from + i * 0.5, 0.45), 0.45, FLOWERS[(i + s.seed) % FLOWERS.length], s.seed + i);
     }
   } else if (seating) {
-    const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch');
+    const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch'), mixed = h('mx') < (s.house ? 0.5 : 0.15); // mixed: no two alike
     for (const { u, y, d, third, long } of tables) {
       if (long) { drawLongTable(t, s, { u, y, d }, KINDS); continue; }
-      cafeTable(t, u, y, d, wood);
-      for (const side of [-1, 1]) cafeChair(t, u + side * CHAIR, y, d, side, seat);
-      if (third) cafeChair(t, u, y, d + CHAIR, 1, seat, true);
+      const chairs = [[u - CHAIR, d, -1], [u + CHAIR, d, 1]];
+      if (third) chairs.push([u, d + CHAIR, 1, true]);
+      if (mixed && h('mt' + u + d) < 0.6) foldingTable(t, { u, y, d }, foldingPaint(s, `${u},${d}`), KINDS); else cafeTable(t, u, y, d, wood);
+      for (const [cu, cd, side, out] of chairs) {
+        const own = foldingPaint(s, `${cu},${cd}`);
+        if (mixed && h('mc' + cu + cd) < 0.7) foldingChair(t, { u: cu, y, d: cd }, side, own, KINDS, out);
+        else cafeChair(t, cu, y, cd, side, mixed ? own : seat, out);
+      }
     }
   }
   t.t = 0;
