@@ -47,6 +47,7 @@ import * as graberget from './graberget.js';
 import * as grimmered from './grimmered.js';
 import * as hagen from './hagen.js';
 import * as hagenWest from './hagen-west.js';
+import * as hagenChurch from './hagen-church.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
@@ -74,6 +75,7 @@ import * as harlanda from './harlanda.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as amiralitetsgatan from './amiralitetsgatan.js';
+import * as harasgatan from './harasgatan.js';
 import * as majornaForties from './majorna-forties.js';
 import * as majornaSlopes from './majorna-slopes.js';
 import * as stigbergstorget from './stigbergstorget.js';
@@ -144,6 +146,8 @@ import * as kalleback from './kalleback.js';
 import * as kallebackOffice from './kalleback-office.js';
 import * as kallebackHill from './kalleback-hill.js';
 import * as krokslattSlope from './krokslattSlope.js';
+import * as krokslattGround from './krokslatt-ground.js';
+import * as krokslattRoofs from './krokslatt-roofs.js';
 import * as molndalsvagen from './molndalsvagen.js';
 import * as flojelbergsgatan from './flojelbergsgatan.js';
 import * as molndalTops from './molndal-tops.js';
@@ -186,6 +190,7 @@ import * as southEdge from './south-edge.js';
 import * as molndalFloors from './molndal-floors.js';
 import * as lackareback from './lackareback.js';
 import * as delsjon from './delsjon.js';
+import * as bosgarden from './bosgarden.js';
 import * as easternWoods from './eastern-woods.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
@@ -270,6 +275,7 @@ const DISTRICTS = [
   graberget,
   grimmered,
   hagen, // after grimmered
+  hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
   hagenWest, // likewise
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
@@ -299,7 +305,7 @@ const DISTRICTS = [
   kalltorp,
   bjorkekarrTops, // after Kålltorp, which sets what stands on its own roofs
   karlJohanstorget,
-  amiralitetsgatan, majornaForties,
+  amiralitetsgatan, harasgatan, majornaForties,
   majornaSlopes,
   stigbergstorget,
   jattesten,
@@ -309,9 +315,11 @@ const DISTRICTS = [
   kalleback,
   kallebackOffice,
   kallebackHill,
+  krokslattGround, // only where the ground floor stands
   krokslattSlope,
   molndalsvagen,
   krokslatt,
+  krokslattRoofs, // only roofs, after the tables of Burås, Krokslätt, its slope and Mölndalsvägen
   kungSverre,
   kyrkbyn,
   kiosks,
@@ -371,9 +379,10 @@ const DISTRICTS = [
   skarLate,
   skarShallow,
   southEdge,
-  molndalFloors, // after the looks: only floors
+  molndalFloors, // after the looks: floors
   lackareback,
   delsjon,
+  bosgarden,
   easternWoods,
   skarFlats,
   skarSouth,

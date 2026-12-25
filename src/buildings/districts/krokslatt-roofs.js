@@ -1,0 +1,139 @@
+// Roofs of southern Krokslätt, read by eye off the city's aerial photo of 2025: dormers, chimneys, solar panels, roof openings, colours.
+// Places to about half a metre, moved back by what the photo leans over; heights are guesses. See docs/reference/krokslatt-roofs.md.
+import { houseFrame } from '../gables.js';
+import { LOOKS as BURAS } from './buras.js';
+import { LOOKS as KROK } from './krokslatt.js';
+import { houseAt } from './settle.js';
+
+const RED = '#8e443a', DUSKY = '#965854', TILE = '#b07048', WHITE = '#cfccc4', PALE = '#b4cbc3', SNOW = '#d9dbda'; // sheet on dormers; chimneys; a white roof
+const ORANGE = '#d98a5c', CLAY = '#c8916f'; // tiles, before the game darkens them
+const BLUE = '#66757f', GREY = '#737c80'; // sheet and felt in the sun
+
+export const LOOKS = {
+  // The dormers of these stand in the table below, not by lot, and so does the colour of every roof here (`felt`).
+  krokRoofOchre: { ...KROK.krokOchre, dormers: undefined },
+  krokRoofChalk: { ...KROK.krokChalkRed, dormers: undefined },
+  krokRoofMint: { ...KROK.krokMintRed, dormers: undefined },
+  krokRoofVilla: { ...BURAS.burasHospital, roof: 'mansard' },
+  krokRoofSchool: { ...BURAS.burasSchool, sheet: GREY },
+  krokRoofSchoolWing: { ...BURAS.burasSchoolWing, sheet: GREY },
+};
+
+const box = (w, d, col, at) => ({ kind: 'box', w, d, col, at });
+const gable = (w, d, col, at) => ({ kind: 'gable', w, d, col, at });
+const stack = (w, d, up, at, col) => ({ kind: 'stack', w, d, up, col, at });
+const pane = (w, d, at, col) => ({ kind: 'pane', w, d, col, at });
+/** Panels from u0 to u1 and v0 to v1. */
+const cells = (...fields) => fields.map(([u0, u1, v0, v1]) => ({ kind: 'solar', w: u1 - u0, d: v1 - v0, at: [(u0 + u1) / 2, (v0 + v1) / 2] }));
+/** One field of panels turned another way than the house. */
+const turned = (w, d, way, at) => ({ kind: 'solar', w, d, way, at });
+const chimneys = (...at) => [stack(0.9, 0.7, 1.3, at)];
+
+// Middle of the box around the house (x east, z south), then: `tops`, rows for ../slope-works.js with places and `way` in the frame of the house
+// (houseFrame in ../gables.js: metres from its middle, along the long side towards east-northeast, and to the left of that); `look`, `felt`, `flat`.
+const ROOFS = [
+  // Kvarteret Rusken, the stepped row: no dormers, only chimneys, whose shadows look like some.
+  [1768, 2850, { tops: chimneys(-9.5, 0, -4.6, 0, 2, 0, 7.2, 0) }],
+  [1785, 2837, { tops: [...chimneys(-9.5, -1, -4.7, 0), stack(0.9, 0.7, 1.8, [2.6, 0])] }],
+  [1801, 2824, { tops: chimneys(-9.5, 1, -4, -2.3, 2.2, 0, 7.2, 0) }],
+  [1818, 2811, { tops: chimneys(-9.5, 0, -4.7, 0, 2.8, 0.5) }],
+  [1835, 2797, { tops: chimneys(-9.5, 1, -4.9, 0, 6.3, 0) }],
+  // Fridkullagatan and Fredriksdalsgatan: panels on the whole southern slope of the first, bright red dormers on both sides of the second.
+  [1478, 2694, { felt: '#b0705c', tops: [
+    ...cells([-29.2, -26, -5.2, -0.5], [-23, -20.7, -5.2, -0.5], [-19.6, -6.2, -5.2, -0.5], [-4.7, 1.3, -5.2, -0.5], [4, 11.5, -5.2, -0.5], [14.3, 19.2, -5.2, -0.5], [21.6, 28.9, -5.2, -0.5]),
+    stack(0.8, 1.2, 1.2, [-21.7, 1, -15.5, 1, -1.2, 1, 12.8, 1]), stack(0.8, 0.8, 0.8, [22.3, 1]), pane(0.9, 1.2, [-24.4, -2.4, 2.6, -1.5]),
+  ] }],
+  [1482, 2739, { felt: CLAY, tops: [
+    box(4.1, 4, RED, [-21.8, 2.7, -2.2, 2.7, 2.1, 2.7, 21.7, 2.7]), box(2.9, 4, RED, [-13.8, 2.7, -9.9, 2.7, 9.9, 2.7, 13.6, 2.7]),
+    box(3.9, 4, RED, [-19.1, -3.3, -13, -3.3, -8, -3.3, -3, -3.3, 3.3, -3.3, 8.3, -3.3, 13.2, -3.3, 19.3, -3.3]),
+    stack(0.9, 0.9, 1.3, [-17.8, 0.6, -6.6, 0.6, 6.6, 0.6, 17.9, 0.6], WHITE), stack(0.5, 0.5, 0.8, [-19.3, 0, -12.2, 0, 19, 0], WHITE),
+  ] }],
+  // Pointed dormers to the street and to the court on the northern wing; the eastern one has none.
+  [1310, 2659, { tops: [
+    gable(2.9, 4.6, RED, [33.5, 24.5, 33.5, 18.5, 33.5, 12.8, 33.5, 6.9, 33.5, 1, 33.5, -5.3, 33.5, -10.7, 33.5, -17.4, 33.5, -22.9]),
+    gable(2.9, 4.6, RED, [28.5, 22.3, 28.5, 18.1, 28.5, 10.6, 28.5, 6.2, 28.5, -1.1, 28.5, -5.7, 28.5, -13.6, 28.5, -17.6]),
+    stack(1, 1, 1.4, [-6.5, -26.8]), stack(0.6, 0.6, 1, [-4, -29.3, -5.5, -25, -26, -29.5]), stack(0.6, 0.6, 0.8, [30.8, 14.3, 30.5, -8.4], WHITE),
+  ] }],
+  // The old hospital for epidemics: bright tiles, a steep skirt all round and small hoods in it.
+  [1674, 2621, { look: 'krokRoofVilla', felt: ORANGE, tops: [box(0.9, 0.8, ORANGE, [-3.2, 5.4, 1.4, 5.4, 5.9, 5.4, -4.4, -5.4, 1.4, -5.4, 7.2, -5.4])] }],
+  [1668, 2611, { look: 'burasHospitalTower', felt: ORANGE }],
+  [1675, 2633, { look: 'burasHospitalTower', felt: ORANGE }],
+  // The two blocks between Framnäsgatan and Mölndalsvägen.
+  [1828, 2355, { look: 'krokRoofOchre', attic: 1, felt: ORANGE, tops: [
+    box(4.2, 3.6, RED, [-27, -6.2, -17.6, -6.2, -10.8, -6.2, -3.6, -6.2, 2.3, -6.2]), box(2.6, 3.6, RED, [7.8, -6.2, 11.4, -6.2, 16.4, -6.2, 22.1, -6.2]),
+    box(7, 3.4, TILE, [-15.6, 0.6]), box(3.4, 3.4, RED, [-9.9, 0.6]), box(3.4, 3.4, TILE, [-6.2, 0.6]), box(3, 3.4, RED, [-2.4, 0.6]), box(5.6, 3.4, TILE, [2.4, 0.6]), box(5.4, 3.4, TILE, [10.6, 0.6]), box(2.6, 3.4, RED, [15.6, 0.6, 19.4, 0.6]),
+    box(2.6, 3.4, RED, [30, 5.4, 29.6, 1.3, 29, -2.4]), stack(0.8, 0.8, 1.2, [-14.5, -3, 13.5, -3]),
+  ] }],
+  [1862, 2366, { felt: ORANGE, tops: [box(2.2, 3.4, RED, [-10.3, -2.8]), box(3, 3.4, RED, [-10.3, 3.8]), stack(0.8, 0.8, 1.2, [9.5, -0.6, 10.5, 1.4])] }],
+  [1801, 2364, { look: 'krokRoofChalk', attic: 1, felt: '#b8685f', tops: [box(4.6, 3.6, DUSKY, [-5.4, 3.4]), box(2.7, 3.6, DUSKY, [-1.4, 3.4, 1.6, 3.4])] }],
+  [1788, 2347, { look: 'krokRoofMint', attic: 1, felt: '#b8685f', tops: [box(3, 3.4, DUSKY, [-5.4, 6.4, -1.8, 6.4, 1.8, 6.4, 5.4, 6.4, 9.4, 6.4]), box(2.8, 3, DUSKY, [-11.8, 1.5, -12.6, -2.5])] }],
+  [1756, 2345, { look: 'krokRoofChalk', attic: 1, felt: '#b8685f', tops: [box(5.6, 3.6, DUSKY, [-7.4, 3.4]), box(2.9, 3.6, DUSKY, [-1.1, 3.4, 2.7, 3.4, 7.8, 3.4, 12.2, 3.4, 16.6, 3.4])] }],
+  [1747, 2379, { felt: CLAY, tops: [box(3.2, 3.4, DUSKY, [16.4, 3.4, 20.6, 3.4, 25.8, 3.4]), stack(0.8, 0.6, 1.1, [-21.5, -0.4, -17.5, -0.4, -10, 0, -1.7, 0, 2.5, 0, 6, 0, 16, -0.6])] }],
+  [1771, 2400, { felt: CLAY, tops: [stack(1.3, 1.3, 1.6, [-5.1, 1.5], WHITE), stack(0.7, 0.6, 1, [-7.5, 0, 3, 0, 8.5, 0, 16.5, 0])] }],
+  [1803, 2382, { felt: CLAY, tops: [stack(1.3, 1.3, 1.6, [1.8, -2.4], WHITE), stack(0.8, 0.6, 1.1, [11, -1, 11.6, 6.5])] }],
+  // A new house: blue-grey felt, white over the lower part in the south.
+  [1055, 2374, { flat: 1, felt: BLUE, tops: [
+    pane(21, 8.6, [-18.7, -8.8], SNOW), pane(40, 3.4, [11.5, -4.2], SNOW), pane(3.6, 7.4, [20.4, -9.8], SNOW), pane(10.2, 2.8, [27.4, -12.2], SNOW), pane(3.2, 16, [31.1, 5.6], SNOW), pane(2.6, 8.5, [-31.2, 1.2], '#a9aaa6'),
+    pane(1.1, 1.6, [4.4, 6.2, 8.6, 7.4, 21.5, 0.5]), pane(1.1, 1.1, [-13, -1.7]),
+  ] }],
+  // Slabs under solar panels.
+  [1498, 2897, { flat: 1, felt: BLUE, tops: [
+    ...cells([-52.5, -41, -27.4, -22.8], [-36, -31, -26.8, -24.2], [-29, -22.4, -27.4, -22.8], [-52.5, -22.4, -31.2, -28.2], [0.5, 7.5, -27.4, -22.8], [12.5, 19.5, -27.4, -22.8], [20.5, 35.5, -27.4, -22.8], [40.2, 49.5, -27.4, -22.8],
+      [1.5, 29.5, -31.2, -28.4], [36, 51.8, -31.2, -28.4], [73.5, 76.5, -27.4, -22.8], [78.2, 85.5, -27.4, -22.8], [87.8, 90.5, -27.4, -22.8], [73.5, 90.5, -31, -28.4]),
+    turned(8.4, 12, [-0.378, 0.926], [-78.9, 14.4]), turned(7, 10, [-0.378, 0.926], [-64.4, -16.6]), turned(4, 7.5, [-0.378, 0.926], [-64.6, -26.4]),
+    pane(1.2, 2.4, [-12.5, -28.4, -7, -28.4, 59, -27.6, 65, -27.6, -73, 0, -70.5, -5.6], '#2b3036'), stack(2.2, 3.2, 1, [-1.7, -24.2, 53.2, -24.2], '#9aa3a8'), stack(2.4, 1.4, 0.8, [-82, 26.5], '#c6c4ba'),
+  ] }],
+  [1607, 2965, { flat: 1, felt: BLUE, tops: [
+    ...cells([-45.8, -35.8, -17.8, -16.2], [-45.8, -43.5, -20.8, -18.4], [-38.8, -24.8, -20.8, -18.3], [-28.8, -24.8, -17.8, -16.2], [-50.8, -43.8, -25.7, -23.6], [-36.8, -24.8, -25.7, -23.6], [0, 10.6, -20.4, -18], [10.8, 15.6, -17.6, -15.8],
+      [15.2, 24.6, -20.4, -18], [24.8, 27, -17.4, -15.8], [-2.2, 10, -25.7, -23.3], [15.2, 29.6, -25.4, -23]),
+    turned(5, 11, [0.224, 0.975], [39.4, -9.4]), turned(2.2, 5, [0.224, 0.975], [34.4, -10]),
+    { ...stack(5.4, 5.4, 2.6, [30.2, -19.8], '#98a2a7'), round: 1 }, pane(2.6, 1.4, [-16.6, -20.8, -11.6, -20.8, 40.2, 8.8, 38.6, 3], '#2b3036'), pane(2.4, 1.8, [-34, -16.2, -11.6, -16.4, 2.6, -15.6, 6, -15.6, 19, -16.6], '#2b3036'),
+  ] }],
+  // The sports hall: flat, panels on nearly all of it, a white room for its machines round a corner.
+  [998, 2818, { flat: 1, felt: BLUE, tops: [
+    ...cells([-32, -12, 16, 23.3], [5, 19.5, 16, 23.3], [-32, -24.8, 9.5, 14.4], [-24.4, -10, 4.7, 14.4], [-9.6, -0.4, 4.7, 14.4], [-0.4, 19.5, 7.1, 14.4], [-31.6, -24.8, -11.4, 3.4], [-24.4, -10, -11.4, 3.4], [8.7, 19.5, -11.4, 3.4],
+      [-30.2, -24.8, -19.8, -12.6], [-24.4, -10, -19.8, -12.6], [-9.6, 4.6, -19.8, -12.6], [5, 19.5, -19.8, -12.6]),
+    stack(2.6, 11, 2.4, [6.6, -2.5], SNOW), stack(7, 3, 2.4, [1.6, -7.4], '#8b9296'), stack(1, 1, 0.9, [-1.8, 22.6, -8.6, 18.8, -0.2, 16.2, -25.4, 5.6, -6.6, -0.6, 2.6, 1.8, -3.8, -9.2], WHITE), pane(12.4, 24, [27.8, 1], '#7e878a'),
+  ] }],
+  // The three black offices: two white rooms for machines on each.
+  [1995, 2822, { flat: 1, tops: [stack(11.7, 7, 2.5, [-26.5, -4.5, 22.7, -4.5], SNOW)] }],
+  [2002, 2853, { flat: 1, tops: [stack(13.5, 7.3, 2.5, [-32.5, -0.8, 28, -0.8], SNOW)] }],
+  [2018, 2882, { flat: 1, tops: [stack(11.6, 7.5, 2.5, [-26.7, 7, 23.2, 7], SNOW)] }],
+  // Buråsskolan: grey sheet, pale green chimneys along the ridge.
+  [1582, 2566, { look: 'krokRoofSchool', felt: GREY, tops: [
+    stack(1.7, 1.7, 1.6, [-40.2, 6, -28.8, 1.6, -21.4, -1, -18.6, -2.3, -7.4, -6.5, 16.2, -6.3, 27.5, -2.1, 38.8, 2.3], PALE), stack(0.7, 0.7, 1.1, [30, 0.2, 31.8, 1.1, 41.2, 4.4], PALE),
+  ] }],
+  [1569, 2509, { look: 'krokRoofSchoolWing', felt: GREY, tops: [stack(1.5, 1.5, 1.6, [-11.1, 0, 0.4, 0, 10.4, 0], PALE), stack(0.7, 0.7, 1, [-6.3, 0.2], PALE)] }],
+  [1557, 2626, { look: 'krokRoofSchoolWing', felt: GREY, tops: [stack(1.5, 1.5, 1.6, [-5.8, 0, 8.6, 0], PALE), stack(0.7, 0.7, 1, [1.3, 1.2], PALE)] }],
+  [989, 2598, { felt: BLUE }],
+];
+
+/** Runs after the tables of Burås, Krokslätt, its slope and Mölndalsvägen: their walls stay. Returns how many houses it found. */
+export function settle(buildings) {
+  let found = 0;
+  for (const b of buildings) {
+    const [x, y] = b.r[0];
+    if (x < 9000 || x > 21500 || y > -22500 || y < -31000) continue;
+    const roof = houseAt(ROOFS, b.r[0])?.[2];
+    if (!roof) continue;
+    found++;
+    if (roof.look) b.look = roof.look;
+    if (roof.felt) b.rc = roof.felt;
+    if (roof.attic) b.attic = 1; // the windows in the gables, which else go with the dormers by lot
+    if (roof.flat) { b.rs = 'flat'; b.bare = 1; } // bare: no ventilation boxes by lot
+    if (roof.tops) { b.tops = onMap(roof.tops, houseFrame(b.r[0].map((v) => v / 10))); b.panes = ''; }
+  }
+  return found;
+}
+
+/** From y north to z south. */
+const southward = ([x, y]) => [x, -y];
+
+/** `tops` from the frame of a house to x east and z south. */
+function onMap(tops, { ax, ay, at }) {
+  return tops.map(({ way: [east, north] = [0, 1], ...o }) => ({
+    ...o,
+    at: o.at.flatMap((u, i) => i % 2 ? [] : southward(at(u, o.at[i + 1]))),
+    way: [ax * east - ay * north, ay * east + ax * north],
+  }));
+}
