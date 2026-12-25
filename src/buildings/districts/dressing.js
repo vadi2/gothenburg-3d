@@ -1,23 +1,27 @@
 // What some post-war fronts carry on top of their wall: awnings and white panels at the windows (`sill`: also below them, metres high), a thin row of windows under the
 // edge of the roof, upright slats before a set-back ground floor, round awnings over a restaurant (`domes`), upright
 // piers of brick (`piers`, `from` a height), slits of light in a closed wall of `boards` (`slits`),
-// a sloping ledge of sheet along the first floor (`ledge`) and upright strips where two walls meet (`joints`), both only on walls that face `to`. A look asks for them with `dress`. All of it is a few flat
+// a sloping ledge of sheet along the first floor (`ledge`) and upright strips where two walls meet (`joints`), both only on walls that face `to`, long bands of windows instead of single ones
+// (`ribbon`: { wall: its colour round them, or none for the wall's own look, frame, from, to: metres up, every: bays to a band, rows: 1 for one in every storey, `from` and `to` above its floor, pier: metres of wall at each end }) and two columns under a small gable at the door (`columns`: their colour). A look asks for them with `dress`. All of it is a few flat
 // pieces in the mesh of the walls, so it costs no draw calls. Windows follow the shader's grid for offices of brick.
-import { LAMELLA, MODERN, PLAIN, WOOD, F_BRICK, F_RAISED } from '../styles.js';
+import { LAMELLA, MODERN, PLAIN, WOOD, F_BRICK, F_RAISED, DOOR_SHIFT, HOME } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 import { dressKiosk } from './kiosks.js';
 import { dressTorpa } from './torpa-bays.js';
+import { tools } from './wall-art.js';
 
 const HIGH_ROW = 0.95, CLOSED = LAMELLA | (15 << 4); // m, height of the thin row; a wall without windows
 
+const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT); // a window of a home
+
 /**
  * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `door` counts from 1, 0 for none; `col` is the wall's colour,
- * `cap` a colour to work with.
+ * `cap` a colour to work with, `closed()` sets the wall's own look without its windows.
  */
-export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap }) {
+export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap, closed }) {
   if (d.kiosk) { dressKiosk(t, d.kiosk, { ax, ay, ux, uy, L, base, eaves, cap }); t.setNormal(uy, 0, ux); t.setColor(col); return; }
   if (d.torpa) { dressTorpa(t, d.torpa, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, col, cap }); t.setNormal(uy, 0, ux); t.setColor(col); return; }
-  if (L < (d.min ?? 6) || bays < 3) return;
+  if (d.ribbon ? bays < 1 : L < (d.min ?? 6) || bays < 3) return;
   const bw = L / bays, cell = eaves / floors, mid = Math.min(1.75, cell * 0.56), nx = uy, nz = ux;
   const at = (u, y, out, tu = 1, tv = 1, tl = 2, te = 9) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, tu, tv, tl, te);
   const flat = (u0, u1, y0, y1, out) => { t.setNormal(nx, 0, nz); at(u0, y0, out); at(u1, y0, out); at(u1, y1, out); at(u0, y1, out); t.quad(); };
@@ -27,6 +31,47 @@ export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door
   const portal = (b) => door && Math.abs(b - door + 1) <= 1;
   t.setDepth(0);
 
+  if (d.columns && door) {
+    const p = tools(t, { ax, ay, ux, uy, base, cap }), u = (door - 0.5) * bw, OUT = 0.42, TOP = 2.4;
+    p.paint(d.columns);
+    for (const e of [-1, 1]) { p.box(u + e * 0.8 - 0.09, u + e * 0.8 + 0.09, -0.8, TOP, OUT, OUT - 0.18); p.box(u + e * 0.8 - 0.13, u + e * 0.8 + 0.13, TOP - 0.1, TOP, OUT + 0.04, 0); }
+    p.box(u - 1, u + 1, TOP, TOP + 0.22, OUT + 0.06);
+    p.quad([[u - 1.05, TOP + 0.22], [u + 1.05, TOP + 0.22], [u, TOP + 0.68], [u, TOP + 0.68]], OUT + 0.06);
+    // The two slopes of its roof.
+    paint('#8a4b35');
+    for (const [a, b] of [[u - 1.1, u], [u, u + 1.1]]) {
+      const ya = a < u ? TOP + 0.2 : TOP + 0.72, yb = a < u ? TOP + 0.72 : TOP + 0.2, k = (yb - ya) / (b - a), l = Math.hypot(k, 1);
+      t.setNormal(-ux * k / l, 1 / l, uy * k / l); at(a, ya, OUT + 0.12); at(b, yb, OUT + 0.12); at(b, yb, 0); at(a, ya, 0); t.quad();
+    }
+  }
+  if (d.ribbon) {
+    // The wall over the shader's windows, then a frame, glass in it and posts, from pier to pier. The bay of the door stays as it is, but not the storeys above it.
+    const { wall, frame, from, to, every, rows, pier = 0.35 } = d.ribbon, EDGE = 0.07;
+    for (let f = 0; f < (rows ? floors : 1); f++) {
+      const up = f * cell, runs = door && !f ? [[0, door - 1], [door, bays]] : [[0, bays]];
+      for (const [b0, b1] of runs) {
+        if (b1 <= b0) continue;
+        if (wall) { paint(wall); flat(b0 * bw, b1 * bw, 0.1, to + 0.13, 0.02); } else {
+          // Only over the windows: the rest of the wall keeps the light of the lamp by the door.
+          closed(); t.setNormal(nx, 0, nz);
+          for (let b = b0; b < b1; b++) { const u = (b + 0.5) * bw, w = Math.min(bw / 2, 0.9); clad(u - w, 0.02, u - w, u + w, 0.02, u + w, up + mid - 1.05, up + Math.min(mid + 1, cell - 0.1)); }
+        }
+        const n = Math.max(1, Math.round((b1 - b0) / every)), step = ((b1 - b0) * bw) / n;
+        for (let i = 0; i < n; i++) {
+          const a = b0 * bw + i * step + pier, b = a + step - 2 * pier, panes = Math.max(1, Math.round((b - a) / 1.1)), w = (b - a) / panes;
+          // Every band is one window of a home, with a lamp of its own; the shader reads its panes as those of an upper floor.
+          const luck = Math.floor(hash01((ax + ux * a) * 1.7 + (ay + uy * a) * 3.1 + f * 7.9) * 254), H = to - from, wide = Math.max(2, panes) * 1.35;
+          paint(frame); flat(a, b, up + from, up + to, 0.03);
+          for (let k = 0; k < panes; k++) {
+            const l = a + k * w + EDGE, r = a + (k + 1) * w - EDGE, y0 = up + from + EDGE, y1 = up + to - EDGE;
+            t.setColor(cap.set('#3a4144')); t.setFac(MODERN, rows ? luck : seed, rows ? 2 : 1, rows ? LAMPLIT : 0); t.setNormal(nx, 0, nz);
+const [u0, u1, v0, v1, tl, te] = rows ? [k * 1.35, (k + 1) * 1.35, H, 2 * H, wide, 2 * H] : [0.3, 2.7, 0.6, 2.4, 3, 3];
+            at(l, y0, 0.04, u0, v0, tl, te); at(r, y0, 0.04, u1, v0, tl, te); at(r, y1, 0.04, u1, v1, tl, te); at(l, y1, 0.04, u0, v1, tl, te); t.quad();
+          }
+        }
+      }
+    }
+  }
   const facing = !d.to || nx * d.to[0] + nz * d.to[1] > 0.5;
   if (d.joints && facing) {
     // Rendered strips up the wall at both its ends, and one under the edge of the roof.

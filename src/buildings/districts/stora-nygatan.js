@@ -1,6 +1,6 @@
 // Stora Nygatan along the moat, from Bastionsplatsen to Södra Hamngatan: fifteen outlines, each with a front and a roof of its own. Fronts are read off the photos in the city's report on the
 // south-east of the old town, heights off its base map, roofs off the aerial photo of 2025: docs/reference/stora-nygatan-ostra-hamngatan.md. Which outline is which house follows from their order
-// and their roofs. Sides that no photo shows have ordinary windows. The synagogue between them is in features/landmarks/centre.js, the yellow house at Södra Hamngatan in johanna.js.
+// and their roofs. Sides that no photo shows have ordinary windows. The synagogue between them is in features/landmarks/synagogue.js, the yellow house at Södra Hamngatan in johanna.js.
 import { STONE } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
