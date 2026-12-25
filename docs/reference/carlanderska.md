@@ -4,7 +4,7 @@ Looked at on 24 December. Outline, roofs and the court: the City of Gothenburg's
 [ArchDaily](https://www.archdaily.com) and of [Boverket](https://www.boverket.se); seen only, none is in the repository. x east, z south, in metres. Built in `src/features/landmarks/carlanderska.js`, without its name and sign.
 
 ## Read off
-- 1927, architect Arvid Bjerke: red brick, white windows in small panes, a foot of rough blocks. North house (1330,1590): dark hipped roof with a green finial; a link under green copper; the square tower (1350,1618) with a bell of brown copper, a lantern with eight arched openings, a ball and a vane.
+- 1927, architect Arvid Bjerke: red brick, white windows in small panes, a foot of rough blocks. North house (1330,1590): dark hipped roof with a green finial; a link under green copper; the square tower (1350,1618) with a bell of dark brown copper (dark grey on the aerial photo of 2025), a lantern with eight arched openings, a ball and a vane.
 - The long wing (1373,1655): orange tiles, a row of small copper dormers on each side, copper along the ridge. The low house (1357,1702): one floor under steep tiles, green vents on the ridge; its taller eastern end under green copper.
 - 2019: two wings at right angles, a little lighter brick, dark window frames, tall windows on the ground floor, boxes with green louvres that stand flush with the wall and cut the eaves; dark roofs.
 - Between them: a hall with arched doors behind columns, a terrace with a balustrade on top; a bridge of glass printed with rhombs, on one straight pillar and one like a V. The court: concrete, pale gravel, beds of bark, two strips of shrubs behind kerbs of granite.
