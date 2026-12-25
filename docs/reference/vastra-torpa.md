@@ -63,6 +63,9 @@ For `torpa_north_works.py`, `torpa_crescent.py`, `bjorkekarr_villas.py`, `missin
 - The windows and gates of the arched hall, the balconies of the pair of flats, and the walls of all of them but the brick house.
 - The walls of the works' northern halls, of the six villas and of the pale store; how steep the villas' roofs are; the heights of the plant.
 
+## Two roofs that were flat
+Both seen from above in the city's photo of 2025: the bent home at 4316,-1246 has a ridge under pale green sheet, and so has the old stable at 3935,-471, which is grey there and darker in the game. How steep they are is guessed.
+
 ## Not done
 - The solar panels on the bent home, 3972,-1520: the game lays them only on a straight roof.
 - Yellow-brown chimneys instead of red ones, the course of slanted bricks under the eaves, the stone round the shops and the arcade on the square.

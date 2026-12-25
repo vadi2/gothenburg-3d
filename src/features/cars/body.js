@@ -13,7 +13,7 @@ import { onPane } from './panes.js';
 import { Mesher, PART as P, interior, wheel, REFLECTOR } from '../../traffic/models.js';
 
 export const COLOR = {
-  PAINT: [0xffffff, P.PAINTED], CHROME: [0xb9bdc1, P.GLOSSY], GAP: [0x0a0b0c, P.FIXED], BLACK: [0x1b1d1f, P.FIXED], GLOSS: [0x101214, P.GLOSSY],
+  PAINT: [0xffffff, P.PAINTED], CHROME: [0xb9bdc1, P.GLOSSY], GAP: [0x0a0b0c, P.FIXED], NET: [0x0e1215, P.FIXED], BLACK: [0x1b1d1f, P.FIXED], GLOSS: [0x101214, P.GLOSSY],
   PANE: [0x12181d, P.GLOSSY], HOUSING: [0x2a2e33, P.GLOSSY], LENS: [0xf4f3ea, P.HEADLIGHT], RED: [0xa80f0c, P.BRAKE_LIGHT], REFLECTOR: [REFLECTOR, P.GLOSSY], WHITE: [0xd8d9d6, P.GLOSSY],
   PLATE: [0xeeeeea, P.FIXED], DASH: [0x1d1f22, P.CABIN], LINER: [0x8b8a85, P.CABIN], UNDER: [0x0a0b0c, P.CABIN],
 };
