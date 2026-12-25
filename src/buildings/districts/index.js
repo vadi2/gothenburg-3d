@@ -75,6 +75,7 @@ import * as harlanda from './harlanda.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as amiralitetsgatan from './amiralitetsgatan.js';
+import * as harasgatan from './harasgatan.js';
 import * as majornaForties from './majorna-forties.js';
 import * as majornaSlopes from './majorna-slopes.js';
 import * as stigbergstorget from './stigbergstorget.js';
@@ -303,7 +304,7 @@ const DISTRICTS = [
   kalltorp,
   bjorkekarrTops, // after Kålltorp, which sets what stands on its own roofs
   karlJohanstorget,
-  amiralitetsgatan, majornaForties,
+  amiralitetsgatan, harasgatan, majornaForties,
   majornaSlopes,
   stigbergstorget,
   jattesten,
@@ -377,7 +378,7 @@ const DISTRICTS = [
   skarLate,
   skarShallow,
   southEdge,
-  molndalFloors, // after the looks: only floors
+  molndalFloors, // after the looks: floors
   lackareback,
   delsjon,
   bosgarden,

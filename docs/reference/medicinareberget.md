@@ -30,9 +30,9 @@ The game gave these the roofs of factories, and walls stuck up through two of th
 **Guess:** the fronts (bands of concrete with open strips), floors every 2.9 m, the height of the solar frame. The outer ramp at 551,3097 is not built.
 
 ## Guldhedsskolan, 0 to 240, 2140 to 2310
-Photo: cream render under orange tiles (196,2237, three houses in a line, each a step aside with a ridge of its own, panels to the west, sheet dormers to the east, on the southernmost to the west above the panels · 38,2161 · 27,2226); two white cubes under black felt (141,2157), one plain box in the game; one brown slope with a pale green strip of windows to
-the south (148,2267), drawn flat; pale grey pavilions (82,2176 · 64,2198); three houses under dark felt with pinkish walls (43,2271 · 67,2283 · 95,2297), whose solar cells are left out.
-The hall of 2025 (-1,2206), its link and wing, the gym (188,2274) and the pavilions (131,2175 · 153,2190) are in [anggarden.md](anggarden.md) and the table in `guldheden.js`.
+Red brick under orange tiles (196,2237, three houses in a line, each a step aside with a ridge of its own, panels to the west, sheet dormers to the east, on the southernmost to the west above the panels · 38,2161 · 27,2226); two white cubes under black felt (141,2157), one plain box in the game; one brown slope of red brick with a pale green strip of windows to
+the south (148,2267), drawn flat; pavilions of cream boards (82,2176), one of red brick (64,2198); three houses under dark felt with pinkish walls (43,2271 · 67,2283 · 95,2297), whose solar cells are left out.
+The hall of 2025 (-1,2206), its link and wing, the gym (188,2274) and the pavilions (131,2175 · 153,2190) are in [anggarden.md](anggarden.md), the last part of [chalmers-and-guldheden.md](chalmers-and-guldheden.md) and the table in `guldheden.js`.
 
 ## Halls west of Slottsskogsvallen
 - **Frölundaborg**, -1849,3293: a grey vault, roof edges 28.4 to 33.3 m, the front house at -1794,3320 34.8 m, ground 21 m (map). The city's
@@ -43,7 +43,7 @@ The hall of 2025 (-1,2206), its link and wing, the gym (188,2274) and the pavili
 - **Guess:** how high the vaults rise (3.2, 6 and 1.6 m), the walls of the last two.
 
 ## Others
-Two slabs at Doktor Forselius backe (944,3235 planted roof; 993,3236 solar cells); rows at 246,2981 and 273,3028; workshops under red sheet at 484,2902; the pavilion at Linnéplatsen,
+Two slabs at Doktor Forselius backe (944,3235 planted roof; 993,3236 solar cells); rows at 246,2981 and 273,3028; the shop row of 1950 at 484,2902 (nine shops, see [chalmers-and-guldheden.md](chalmers-and-guldheden.md)); the pavilion at Linnéplatsen,
 -851,1962, whose sheet slopes up to a flat middle (photo; its orange front is OpenStreetMap's). **Guess:** their walls.
 
 ## Colours of roofs, checked house by house

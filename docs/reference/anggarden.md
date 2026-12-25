@@ -60,7 +60,7 @@ Our outlines lie within 1 to 2 m of the base map's. Left out: roofs under 6 m² 
 outlines of nothing (small ones over 4.5 m); and one shed that our street runs through, -1351,2994.
 - **Syster Estrids gata, west side**, 169,2888 · 190,2915 · 211,2941: three alike, being built in the photo of 2019. White walls, low roofs of pale sheet, long balconies to the south (photo of 2023).
   The grey and blue strips in the photo of 2025 are the north front and the shaded slope of the roof, not steps in it.
-- **Guess:** the walls of the pavilions and what the new school hall holds. Its gable is pale salmon in the photo of 2025.
+- **Guess:** the walls of the pavilions and what the new school hall holds. Its walls are red-brown brick (photo of 2025, see chalmers-and-guldheden.md).
 
 ## Houses that stand by themselves
 69 houses had a look of the game's own: villas by Slottsskogsvallen, club houses, garages, kiosks, Mossebergsskolan, sports halls. Each now has the shape and colour of roof of the photo of 2025,
