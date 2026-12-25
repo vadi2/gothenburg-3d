@@ -38,6 +38,7 @@ MOST = 4.0        # m that a bed may rise or sink, about, from the ground down i
 BANK = (5.0, 14.0)   # m wide, by the height it has to climb: 2.2 times that for a cut, which is rock
 FILL = (5.0, 19.0)   # and 4.5 times for what is filled up, gentle enough for grass
 KEEP = {"bridge": (0.0, 2.0), "tunnel": (5.0, 12.0), "water": (4.0, 12.0), "pool": (4.0, 12.0), "tram": (8.0, 36.0)}  # m round these, of bridges their ends: nothing moves within the first, all may beyond the second
+SHORE = (1.0, 5.0)  # m from water, instead of that, for rock faces and yards: the cliffs at the old dry dock at Lindholmen stand right beside it
 LANDS = 8.0      # m
 MOUTH = 50.0     # m of a tunnel from either end: farther in it lies deep below the streets
 UNDER = (12.0, 45.0)  # m from the middle of a bridge: roads there lie as low as they were measured, and beyond the second as the grid says
@@ -72,7 +73,7 @@ FINE = 5          # cm: likewise on level ground and in COURTS
 FACE = 60.0       # m2 off by that much, or it is a boulder and no face
 RIM = 25.0        # m from the end of the scan where that begins
 MEET = 2.5        # m from the edge of a street over which a yard gets there, for every metre between its measured height and that of the ground it comes from
-CLIMB = 6.0       # m that a rock face may differ from the big grid
+CLIMB = 18.0      # m that a rock face may differ from the big grid: the walls of the old dry dock at Lindholmen do by 17
 EDGE = 100.0      # m round the play area that is done too
 WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_street": 5, "service": 4}  # as src/core/road-width.js
 
@@ -299,9 +300,9 @@ def main(data, raw):
         if "r" in w:
             keep["pool" if w["c"] == "swimming_pool" else "water"].append(Polygon(np.reshape(w["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in w["r"][1:]]).buffer(0))
 
-    def free(p):
+    def free(p, zones=KEEP):
         out, points = np.ones(len(p)), shapely.points(p)
-        for k, (none, full) in KEEP.items():
+        for k, (none, full) in zones.items():
             i, far = shapely.STRtree(keep[k]).query_nearest(points, max_distance=full, return_distance=True, all_matches=False)
             out[i[0]] = np.minimum(out[i[0]], smooth((far - none) / (full - none)))
         return out
@@ -374,7 +375,7 @@ def main(data, raw):
     move *= (1 - smooth(least / wide)) * free(Q)
     row, col = np.clip(L[:, 1] - r0, 0, much.shape[0] - 1), np.clip(L[:, 0] - c0, 0, much.shape[1] - 1)
     rock = much[row, col] * smooth((least - BESIDE[0]) / (BESIDE[1] - BESIDE[0]))
-    rock = np.maximum(rock, yard[row, col] * smooth((least - BESIDE[0]) / np.maximum(BESIDE[1] - BESIDE[0], MEET * np.abs(off[row, col] - move)))) * free(Q)
+    rock = np.maximum(rock, yard[row, col] * smooth((least - BESIDE[0]) / np.maximum(BESIDE[1] - BESIDE[0], MEET * np.abs(off[row, col] - move)))) * free(Q, {**KEEP, "water": SHORE})
     rock *= smooth((shapely.STRtree(decks).query_nearest(shapely.points(Q), return_distance=True, all_matches=False)[1] - DECKS[0]) / (DECKS[1] - DECKS[0]))
     move += rock * (off[row, col] - move)
     print(f"{(rock > 0.5).sum() * fine * fine / 1e4:.1f} ha of rock faces and yards")
