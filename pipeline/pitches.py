@@ -31,6 +31,11 @@ GONE = [(2620, 107),  # a school stands there now
         (-1672, 3263)]  # not a pit but the red ground by the pole vault
 MOVED = {(-1619, 3277): (-1615.2, 3274.3, 50.3, 31)}  # Slottsskogsvallen's grass, a few metres off in the map: middle, half length and half width in m
 
+# Not in the map at all: x, y, half length, half width (dm), angle, sport, surface as in pitches.json, off the city's aerial photos.
+ADDED = [[38898, 8549, 207, 89, 69.7, "football", "turf"],  # behind the school in Kålltorp
+         [38839, 4870, 100, 47, 0, "multi", "turf"],  # and by the southern one
+         [9124, -41309, 85, 47, 46, "football", "turf"]]  # the ball court of Toltorpsskolan, off the photo of 2021, so short that its goals stand inside the cage (pipeline/toltorp-yards.json, steel)
+
 
 def main(raw, out):
     found, unknown = [], {}
@@ -58,6 +63,7 @@ def main(raw, out):
             if p.area < 0.93 * box.area:
                 item.append(dm(p.exterior.coords[:-1]))
             found.append(item)
+    found += ADDED
     found.sort(key=lambda i: (i[5], -i[2]))
     lines = ",\n".join(json.dumps(i, separators=(",", ":")) for i in found)
     (pathlib.Path(out) / "pitches.json").write_text(f'{{"pitches":[\n{lines}\n]}}\n')
