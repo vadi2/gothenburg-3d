@@ -21,8 +21,8 @@ export const CANVAS = ['#24382d', '#4f1f22', '#1f2022', '#5a5347', '#2b3440']; /
 const BOARDED = [['#938c85', '#5e2622'], ['#938c85', '#5e2622'], ['#6d7a72', '#d8d2c3'], ['#7c8a93', '#dedbd2'], ['#4f5a50', '#cfc6b2']];
 const CLOTH = 1, PAINT = 2, BOARD = 3, METAL = 4, SOCKLE = 5, STEP = 6; // surfaces, as in shops.js
 
-/** The height of a house's ground floor on a street between `lo` and `hi`, as in extrude.js. */
-const floorOf = (lo, hi) => lo + (hi - lo < 2 ? hi - lo : Math.min(Math.max(2, (hi - lo) * 0.6), 5));
+/** The height of the ground floor of house `b` on a street between `lo` and `hi`, as in extrude.js. */
+export const floorOf = (b, lo, hi) => Math.max(lo + (hi - lo < 2 ? hi - lo : Math.min(Math.max(2, (hi - lo) * 0.6), 5)), b.floor ?? -Infinity);
 
 /** The kind of house that stands there, as extrude.js decides it: after a photo, or from its size and place. */
 function styleOf(b, rings) {
@@ -73,10 +73,8 @@ export function houseOf(ctx, b) {
   if (h > LOW && !arched && (style !== STONE || (chance(b) * 7.31) % 1 > KEPT)) return null; // one roll for the whole house: its shops look alike
   let base = -Infinity, lo = Infinity;
   for (let i = 0; i < f.length; i += 2) { const y = ctx.heightAt(f[i], -f[i + 1]); base = Math.max(base, y); lo = Math.min(lo, y); }
-  if (base - lo >= 2) { // from here on the ground floor lies below the highest corner
-    if (!arched) return null;
-    base = floorOf(lo, base);
-  }
+  if (base - lo >= 2 && !arched) return null; // from here on the ground floor lies below the highest corner
+  base = floorOf(b, lo, base);
   const j = chance(b), ccw = signedArea(b.r[0]) > 0; // extrude.js walks every wall counter-clockwise
   return {
     base, stone: style === STONE, arched, wood: style === WOOD,
@@ -101,7 +99,7 @@ export function claddingOf(ctx, b) {
   if (style !== STONE && style !== MODERN && (style !== LAMELLA || Math.hypot(f[0], f[1]) > INNER)) return null;
   let hi = -Infinity, lo = Infinity;
   for (let i = 0; i < f.length; i += 2) { const y = ctx.heightAt(f[i], -f[i + 1]); hi = Math.max(hi, y); lo = Math.min(lo, y); }
-  const base = floorOf(lo, hi);
+  const base = floorOf(b, lo, hi);
   const roll = (chance(b) * 13.7) % 1, one = (list, r) => list[Math.min(list.length - 1, Math.floor(r * list.length))];
   const cloth = (roll * 91.7) % 1 < (style === STONE ? 0.65 : 0.4) ? Math.floor(((roll * 37.1) % 1) * (CANVAS.length + 1)) : -1;
   if (style !== STONE) return { color: one(PANELS, roll), kind: 'metal', top: base + 3.45, canopy: (roll * 17.3) % 1 < 0.45, cloth };
@@ -132,7 +130,7 @@ export function flushFloor(ctx, b) {
   if (style !== LAMELLA && style !== MODERN) return null;
   let hi = -Infinity, lo = Infinity;
   for (let i = 0; i < f.length; i += 2) { const y = ctx.heightAt(f[i], -f[i + 1]); hi = Math.max(hi, y); lo = Math.min(lo, y); }
-  return floorOf(lo, hi);
+  return floorOf(b, lo, hi);
 }
 
 /** Awning over one window: cloth that sags a little, and a valance. `striped` or one dark colour. */
