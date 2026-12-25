@@ -20,6 +20,7 @@ export const DECKS = [
 const line = (...p) => p.map(([e, n]) => [e, -n]);
 const SHORE = line([-1517.3, 47.7], [-1488.9, 59.9], [-1486.9, 59.2], [-1485.1, 47.8], [-1446.9, 43.8]);
 const BASIN = line([-1465.3, 87.7], [-1455, 62.5], [-1462.4, 59.2], [-1462.8, 66.4], [-1470.5, 85.5], [-1465.3, 87.7]);
+const ENDS = [SHORE[0], SHORE.at(-1)];
 const on = (points, x, z, d = 0.5) => points.some(([ax, az], i) => i && distSqToSegment(x, z, ...points[i - 1], ax, az) < d * d);
 
 /** How many steps go down from this spot of the shore, or null where no planks reach the water. */
@@ -31,21 +32,22 @@ export const byPlanks = (x, z, room = 0) => x > -1530 && x < -1435 && z > -100 &
 
 /**
  * One piece of shore from a to b ([x, z]). p, q: away from the water at both ends, as long as a mitre asks for. ground(x, z): its height.
- * foot: how deep the front goes.
+ * foot: how deep the front goes. coping: [how far the quay's coping beside it reaches out over the water, how far in, its height], to close its end.
  */
-export function drawPlankEdge(structure, a, b, p, q, ground, foot, treads) {
+export function drawPlankEdge(structure, a, b, p, q, ground, foot, treads, coping) {
   const [ya, yb] = [[a, p], [b, q]].map(([c, v]) => ground(c[0] + v[0] * 0.3, c[1] + v[1] * 0.3) + TOP);
   const A = (o, y) => [a[0] - p[0] * o, y, a[1] - p[1] * o], B = (o, y) => [b[0] - q[0] * o, y, b[1] - q[1] * o];
   const quad = (...c) => structure.quad(...c.flat(), 'plank');
   for (let k = 0; k <= treads; k++) {
     const o = k * DEEP, low = k * RISE, last = k === treads;
-    if (k) quad(A(o, ya - low), B(o, yb - low), B(o - DEEP, yb - low), A(o - DEEP, ya - low));
+    if (k) { quad(A(o, ya - low), B(o, yb - low), B(o - DEEP, yb - low), A(o - DEEP, ya - low)); structure.across(a[1] - b[1], b[0] - a[0]); } // boards along the shore
     quad(A(o, last ? foot : ya - low - RISE), B(o, last ? foot : yb - low - RISE), B(o, yb - low), A(o, ya - low));
   }
-  // Where the planks end, the steps show their side.
-  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, tz = (b[1] - a[1]) / l;
-  for (const [P, y, ends] of [[A, ya, planksAt(a[0] - tx, a[1] - tz) === null], [B, yb, planksAt(b[0] + tx, b[1] + tz) === null]])
-    if (ends) for (let k = 1; k <= treads; k++) quad(P((k - 1) * DEEP, foot), P(k * DEEP, foot), P(k * DEEP, y - k * RISE), P((k - 1) * DEEP, y - k * RISE));
+  // Where the planks end, the steps show their side and the stones of the quay theirs.
+  for (const [c, P, y] of [[a, A, ya], [b, B, yb]]) if (ENDS.some(([x, z]) => Math.hypot(x - c[0], z - c[1]) < 0.3)) {
+    for (let k = 1; k <= treads; k++) quad(P((k - 1) * DEEP, foot), P(k * DEEP, foot), P(k * DEEP, y - k * RISE), P((k - 1) * DEEP, y - k * RISE));
+    if (coping) structure.quad(...P(coping[0], y - TOP), ...P(-coping[1], y - TOP), ...P(-coping[1], coping[2]), ...P(coping[0], coping[2]), 'granite');
+  }
 }
 
 /** The decks, in bands along their boards. */
@@ -68,7 +70,10 @@ export function drawPlankDecks(structure, ground) {
       cuts.sort((a, b) => a[1] - b[1]);
       for (let j = 1; j < cuts.length; j += 2) {
         const [from, to] = [cuts[j - 1], cuts[j]], n = Math.max(1, Math.ceil((to[1] - from[1]) / PIECE)), at = (h, t) => from[h] + (to[h] - from[h]) * t;
-        for (let k = 0; k < n; k++) structure.quad(...corner(at(0, k / n), v0), ...corner(at(0, (k + 1) / n), v0), ...corner(at(2, (k + 1) / n), v1), ...corner(at(2, k / n), v1), kind);
+        for (let k = 0; k < n; k++) {
+          structure.quad(...corner(at(0, k / n), v0), ...corner(at(0, (k + 1) / n), v0), ...corner(at(2, (k + 1) / n), v1), ...corner(at(2, k / n), v1), kind);
+          structure.across(s, c);
+        }
       }
     }
   }

@@ -631,6 +631,11 @@ export class Soup {
     }
     this.n++;
   }
+  /** Turns the pattern of the last quad, a level one: joints lie across (dx, dz) instead of across its first edge. */
+  across(dx, dz) {
+    const k = 12 / Math.hypot(dx, dz);
+    for (let j = (this.n - 1) * 16; j < this.n * 16; j += 4) { this.nor[j] = dx * k; this.nor[j + 2] = dz * k; }
+  }
   /** Tells the shader how far down the bank the first two and the last two corners of the last quad lie. */
   slope(low, high) {
     const i = (this.n - 1) * 12, w = this.along ??= new Float32Array(this.pos.length);
@@ -1260,7 +1265,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts) 
         continue;
       }
       const planks = planksAt((ax + bx) / 2, (az + bz) / 2);
-      if (planks !== null) { drawPlankEdge(structure, [ax, az], [bx, bz], [pa, qa], [pb, qb], ground, foot, planks); continue; }
+      if (planks !== null) { drawPlankEdge(structure, [ax, az], [bx, bz], [pa, qa], [pb, qb], ground, foot, planks, [IN, OUT, edgeTop]); continue; }
       const steps = atSteps((ax + bx) / 2, (az + bz) / 2), y = steps ? e.g + 0.03 : edgeTop; // no raised stone at the head of steps
       if (steps) drawSteps(structure, [ax, az], [bx, bz], [e.nx, e.nz], { g: e.g, top: edgeTop, out: IN, foot }, posts);
       structure.quad(aix, y, aiz, bix, y, biz, box, y, boz, aox, y, aoz, 'granite');
