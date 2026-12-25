@@ -63,7 +63,7 @@ export default {
 
     concrete.push(prism(DECK, lowest(COURT) - DEEP, highest(DECK) + 0.04));
     decks.push([DECK, highest(DECK) + 0.04]);
-    for (const [ax, az, bx, bz] of LEDGES) { // level: as high as the ground at one end, a seat at the other
+    for (const [ax, az, bx, bz] of LEDGES) { // level: a low kerb at one end, a seat at the other
       const line = [[ax, az], [bx, bz]];
       concrete.push(prism(bar(ax, az, bx, bz, 0.4), lowest(line) - DEEP, Math.max(highest(DECK) + 0.14, lowest(line) + 0.45)));
       bars.push([ax, az, bx, bz, 0.2]);
@@ -72,7 +72,9 @@ export default {
     const wide = BASIN.map(([x, z]) => [DISC[0] + (x - DISC[0]) * 1.06, DISC[1] + (z - DISC[1]) * 1.06]), rim = highest(wide) + RIM;
     BASIN.forEach(([ax, az], i) => {
       const [bx, bz] = BASIN[(i + 1) % BASIN.length];
-      concrete.push(prism(bar(ax, az, bx, bz, 0.35), ctx.heightAt(DISC[0], DISC[1]) - DEEP, rim));
+      const side = bar(ax, az, bx, bz, 0.35);
+      concrete.push(prism(side, ctx.heightAt(DISC[0], DISC[1]) - DEEP, rim));
+      decks.push([side, rim]);
     });
     const floor = ctx.heightAt(DISC[0], DISC[1]) + 0.18, flat = (g, y) => g.toNonIndexed().rotateX(-Math.PI / 2).translate(DISC[0], y, DISC[1]).deleteAttribute('uv');
     concrete.push(post(DISC[0], DISC[1], floor - 0.5, floor, DISC[2], 48));
