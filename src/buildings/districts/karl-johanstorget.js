@@ -13,13 +13,13 @@ const KLAREBORG = { style: LANDSHOVDING, walls: WALLS, tiles: 1, felt: '#887868'
 const STANDAR = { style: LANDSHOVDING, walls: WALLS, tiles: 1, felt: '#a07a68', joined: JOINED };
 const HAMNE = { style: LANDSHOVDING, walls: ['#ddd0b4', '#d6d5cc', '#dac591'], dormers: 1, sheet: '#a8625a', cap: '#a8625a' };
 // Points in the yards that the slopes of red sheet fall towards, and the walls with a small gable.
-const RED = { col: '#96605a', at: [[-2574, 1440], [-2572, 1490], [-2524, 1430], [-2519, 1475], [-1965, 1408], [-1934, 1400], [-1978, 1353]] };
-const small = (at, roof) => ({ at, bays: 2, gable: [[1, 0], [0, 2.1]], deep: 3.2, ...roof });
+const RED = { col: '#96605a', at: [[-2574, 1440], [-2572, 1490], [-2524, 1430], [-2519, 1475], [-1965, 1411], [-1994, 1367], [-1934, 1400], [-1978, 1353]] };
+const GABLE = { bays: 2, gable: [[1, 0], [0, 2.1]], deep: 3.2, sheet: '#775c54' };
+const small = (at, roof) => ({ ...GABLE, at, ...roof });
 const YARDS = { ...STANDAR, felt: '#947868', sheetBy: RED, frontons: [[-2599.6, -1455.5], [-2578.2, -1521.6], [-2552.4, -1515], [-2504.9, -1443.5], [-2498.8, -1465.2], [-2526.9, -1508],
   [-2496, -1499.8]].map((at) => small(at, { sheet: RED.col })) };
-const YARDS_ORANGE = { ...KLAREBORG, felt: '#b47e60', sheetBy: RED, frontons: [[-2008.7, -1347.5], [-1978.5, -1330.2], [-1951.1, -1333.9], [-2018.7, -1362.1], [-2006.7, -1383.4], [-1963.6, -1366.4],
-  [-1987.8, -1378.7]].map((at) => small(at, { tiles: '#83553d' })) };
-const GABLE = { bays: 2, gable: [[1, 0], [0, 2.1]], deep: 3.2, sheet: '#775c54' };
+const YARDS_ORANGE = { ...KLAREBORG, felt: '#b47e60', sheetBy: RED, frontons: [[-2008.7, -1347.5], [-1979.8, -1331.1], [-1950.6, -1332.8], [-2018.7, -1362.1], [-2006.7, -1383.4], [-1963.6, -1366.4],
+  [-1989.2, -1382.6]].map((at) => small(at, { tiles: '#83553d' })) };
 
 export const LOOKS = {
   majornaTile: { style: LANDSHOVDING, walls: WALLS, roof: 'gabled', tiles: 1 },
