@@ -86,15 +86,14 @@ try {
         land(x, z);
         // Toleredskyrkan: the nearest street is 150 m away behind two houses, so from the open ground on this side of them.
         const { x: px, z: pz } = s.id === 'toleredskyrkan' ? { x: -2832, z: -2644 } : player.position;
-        const far = Math.hypot(x - px, z - pz), seen = (back) => { // so many metres back from there
-          const sx = px + (px - x) / far * back, sz = pz + (pz - z) / far * back;
-          if (back && ctx.blockedAt(sx, sz)) return false;
-          player.spawn(sx, sz, Math.atan2(x - px, z - pz));
-          for (let i = 0; i < 14; i++) ctx._update(0.1);
-          return [...document.querySelectorAll('#histories .sign:not([hidden])')].some((e) => e.dataset.name === s.name);
-        };
-        // Right before a small house its sign is at the upper edge of the picture, or above it.
-        if (!seen(0) && !(far < 15 && [6, 12].some(seen))) unseen.push(s.id);
+        player.spawn(px, pz, Math.atan2(x - px, z - pz));
+        // At any moment within 6 s: a car or tram behind the bike sends the camera up close over the rider, and the sign is gone until it has passed. From the third step on: by then no sign of the place before is left.
+        let seen = false;
+        for (let i = 0; i < 60 && !seen; i++) {
+          ctx._update(0.1);
+          seen = i > 1 && [...document.querySelectorAll('#histories .sign:not([hidden])')].some((e) => e.dataset.name === s.name);
+        }
+        if (!seen) unseen.push(s.id);
       }
     } finally {
       canvas.removeEventListener('click', stop, true);
@@ -111,7 +110,7 @@ try {
   none('and no two on the same', got.shared);
   none('a click on its roof opens its own card', got.wrong);
   none('a click on the street behind it, or on another house in front of it, opens none', got.caught);
-  none('from the nearest street, or some steps back from it, its sign can be seen', got.unseen);
+  none('from the nearest street its sign can be seen', got.unseen);
   none('no errors', await city.errors());
 } finally { await city.close(); }
 process.exit(failed ? 1 : 0);
