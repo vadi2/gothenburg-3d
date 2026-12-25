@@ -7,12 +7,18 @@ const FELT = '#64686a', MOSS = '#6b6040';
 const hut = (wall, deck, more) => ({ style: PLAIN, walls: [wall], roof: 'flat', cap: deck, deck: [deck], ...more });
 const flat = (wall, deck, more) => ({ style: MODERN, walls: [wall], seed: 60, roof: 'flat', cap: deck, deck: [deck], ...more });
 
+const nursery = { style: LAMELLA, plain: 1, tiles: 1, walls: ['#c9b48a'], roof: 'gabled', pitch: 0.4 };
+const field = (...at) => ({ at: at.slice(0, 4), rows: 4, cols: at[4], fill: [0.94, 0.95] });
+
 export const LOOKS = {
   jrHome: { style: LAMELLA, plain: 1, walls: ['#d3cfc4'], roof: 'flat', cap: '#50565b', deck: ['#50565b'] },
   jrSheet: flat('#a9b2b8', '#8f9aa6', { cap: '#c3cace' }),
   jrMossy: flat('#d5cfbf', '#7d6c3a'),
   jrBridge: flat('#8f9a9e', '#a7afb4'),
-  jrNursery: { style: LAMELLA, plain: 1, tiles: 1, walls: ['#c9b48a'], roof: 'gabled', pitch: 0.4, wings: 1 },
+  jrNursery: { ...nursery, wings: 1 },
+  // The day nursery on Landalabergen: three fields towards its yard, on both sides of the bend.
+  jrNurseryWest: { ...nursery, stack: 0, cells: [field([37.2, 1600.5], [49.6, 1600.4], [49.5, 1596.2], [37.1, 1596.3], 12)] },
+  jrNurserySouth: { ...nursery, stack: 0, cells: [field([51.6, 1601.1], [57.6, 1610.4], [61.2, 1608.1], [54.1, 1597], 12), field([58.2, 1611.3], [63.9, 1620.1], [67.5, 1617.7], [61.8, 1608.9], 10)] },
   jrNurseryFlat: flat('#b9ad95', '#6c6b63', { cap: '#d8d8d2' }),
   jrPavilion: { style: MODERN, walls: ['#d9d3c2'], seed: 60, roof: 'hipped', pitch: 0.35, sheet: '#b8635a' },
   jrLab: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'gabled', pitch: 0.12, sheet: '#5d605f' },
@@ -36,7 +42,7 @@ export const LOOKS = {
 
 const HOUSES = [
   [1148, 1647, 'jrHome'], [428, 1740, 'jrSheet'], [463, 1739, 'jrFelt'], [505, 1650, 'jrMossy'], [512, 1832, 'jrBridge'], [446, 1833, 'jrLab'],
-  [56, 1606, 'jrNursery', 0, 0, '#b5674f'], [374, 1687, 'jrNurseryFlat'], [345, 2130, 'jrPavilion'], [708, 2218, 'jrIdea'], [9, 1358, 'jrVilla'], [328, 1885, 'jrBarrack'],
+  [45, 1596, 'jrNurseryWest', 0, 0, '#b5674f'], [63, 1606, 'jrNurserySouth', 0, 0, '#b5674f'], [374, 1687, 'jrNurseryFlat'], [345, 2130, 'jrPavilion'], [708, 2218, 'jrIdea'], [9, 1358, 'jrVilla'], [328, 1885, 'jrBarrack'],
   [1044, 1893, 'jrTiles', 0, 0, '#cf7c4a'], [433, 1645, 'jrTiles', 0, 0, '#c97a50'], [414, 2489, 'jrNursery', 0, 0, '#8a5a48'], [1124, 2271, 'jrShop'],
   [1014, 1769, 'jrPale'], [925, 1712, 'jrWhite'], [616, 1742, 'jrFelt'], [1126, 2157, 'jrGreen'], [893, 1662, 'jrMoss'],
   [1223.5, 1920.2, 'jrSolar'], [551.4, 2213.4, 'jrBlack'],
