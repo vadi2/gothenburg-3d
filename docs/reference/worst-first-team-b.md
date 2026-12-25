@@ -22,7 +22,7 @@ Numbers such as 53-2 stay with their row.
 **Whose row it is.** Since 25 December the ground is split among 24 sessions, and a row belongs to the session whose ground it lies on. Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
 - **T51:** 51-11 to 51-20 · **T59:** 51-2, 51-10, 59-2 to 59-8
 - **T52:** 52-1, 52-5, 52-7, 52-8, 52-10, 52-14, 52-18 to 52-25 · **T60:** 52-3, 52-4, 52-9, 52-11, 52-12, 52-15, 52-16, 60-1 to 60-3 · **T61:** 52-13, 61-1 to 61-3, 61-5 to 61-15
-- **T53:** 53-23 to 53-32 · **T65:** 53-11, 65-1, 65-2, 65-5 to 65-8, 65-10, 65-11 · **T62:** 62-1 to 62-3, 62-5, 62-6, 53-20 · **T63:** 63-1, 63-2, 63-4 to 63-12
+- **T53:** 53-23 to 53-32 · **T65:** 53-11, 65-1, 65-2, 65-5 to 65-8, 65-10, 65-11 · **T63:** 63-1, 63-2, 63-4 to 63-12
 - **T54:** 54-8, 54-16, 54-17, 54-20, 54-22 to 54-34 · **T64:** 64-2, 64-5 to 64-7, 64-9 to 64-14
 - **T55:** 55-14 to 55-20 · **T66:** 55-9, 66-1 to 66-5, 66-7, 66-8
 - **T56:** 56-23, 56-24, in 67-7 the villas from x 4500 east · **T67:** 56-7, 56-16, 56-20, 67-1 to 67-11 · **T68:** 68-3 to 68-15, 56-3, 56-21, 56-22; T67's are 68-1, and in 68-6 the northern court and the asphalt yard
@@ -40,14 +40,13 @@ Numbers such as 53-2 stay with their row.
 7. **51-2** Landala Egnahem, 270 to 560, 2180 to 2480 (T59)
 8. **52-11** Odontologen, -484,2498 (T60)
 9. **53-23** Two parking decks in Krokslätt drawn as closed houses, 2085,2415 and 2195,2660 (T53)
-10. **62-1** The southern edge of Toltorp, boxes with salmon and black gables, x 640 to 1010, z 4140 (T62)
 
 ## Everywhere in Team B's districts
 
 - **Gardens are one open lawn.** Villas and rows stand on grass that runs from house to house, with a tree here and there. Real: every plot closed by a hedge, wall or fence, and inside it
   shrubs, fruit trees, a terrace, a shed and a path. Seen in A in every district; worst at 51-2.
   Since #1172 the surveyed fences, walls and hedges stand in Grimmered, Högsbohöjd and Högsbotorp, since #1215 in Kålltorp and Torpa too, since #1485 in Krokslätt, but inside them there is still mostly bare lawn. #1322 adds drives and patios in T57's districts.
-- **School yards are lawn.** Real: asphalt with painted games, some trees, a sand pit (72-1, 52-8, 53-25, 62-2, 63-7, 68-6).
+- **School yards are lawn.** Real: asphalt with painted games, some trees, a sand pit (72-1, 52-8, 53-25, 63-7, 68-6).
 - **Long blocks have one roof.** Where a block consists of several houses, the real roof changes colour at every house wall. Right in Övre Johanneberg since #1366 (51-1).
 - **Dormers and roof terraces are missing** on flats and terraces; the roofs are plain slopes (68-1, 51-20, 53-24, 61-3, 63-2, 73-2, 74-6).
 - **Car parks between houses are lawn** (53-29, 54-20, 56-23, 56-24, 68-8).
@@ -279,9 +278,6 @@ Compared in `0bfd36cd` with A21, because A is blank there. That photo is four ye
 | 63-10 | The long house north of the play yard, 1748,3500 | One even blue-grey roof. | North slope dark grey, somewhat darker than in the game; the south slope pale grey, most of it covered by a long field of solar panels; plant at the ridge. Its yard is in 63-7. | A21 seen | from above |
 | 63-11 | The group at 1270 to 1300, 3645 to 3665 | A house, a link and a block with one wing, with gaps between them, all in one plain orange. | One closed chain of narrow gabled houses, each a step beside the next, ridges side by side as in the game, in pink-brown, orange and red; a paved yard with cars on the south-west side. | A21 seen | from above |
 | 63-12 | Small parts beside the villas, x 1000 to 2000, for example 1470,3750 and 1464,3764; the roof at 1921,3646 | The first two are missing; the third is a nearly white pyramid. | 1470,3750: something white and low, about 7 by 5 m, garage or cover not known. 1464,3764: a low pale part at the house's north end. 1921,3646: nearly black. | A21 seen | from above |
-| 62-1 | The edge at z 4140, x 640 to 1010 | Boxes of `outskirts.js` with salmon and black gables. | Rows of terraces with flat grey roofs and small walled yards (780 to 900, 4170 to 4300); L and U shaped houses with grey roofs (890 to 1010, 4210 to 4330). | A21 seen | from above |
-| 62-2 | The school at 971,4096 | Lawn all round. | Asphalt with painted games, a playground with sand at 905,4105, a green ball court at 912,4125. On the roof cross gables and round-topped dormers. | A21 seen | 935,4165, 25 m up, yaw 25 |
-| 62-6 | The two rows of L-shaped terraces, x 735 to 803, z 3380 to 3410, and x 785 to 820, z 3310 to 3400 | Lawn and hedges between house and street. | Paved forecourts with cars, a pale wall between every two houses. | A21 seen | 770,3425, 16 m up, yaw 0; and from above |
 
 ## T68: Kålltorp
 
@@ -468,7 +464,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | (no row) | Kärralund's new quarter, x 2780 to 3030, z 758 to 972: the houses of 66-1 and 66-4 | #1444 | Looked at from above and at 2850,900; 2990,960; 2960,740: homes with their own roofs, blocks in two parts, planted roofs where A has them. Left: the yards, 66-1 and 66-4. |
 | (no row) | Toltorp's five terraces round 1840,3260: the houses of 63-2 | #1445 | Looked at from above and at 1735,3330; 1880,3330; 1960,3300: steps, ridges and tones as in A21. Left: 63-2. |
 | (no row) | Porches, garages and sheds in Grimmered north of z 3650 | #1442 | Looked at round -3632,3385; -3655,3655; -3825,3655 and -3764,3094: those looked at stand where A has them. The turret at -3628,3383 is a tall blank drum that cuts into the roof. 69-1 to 69-7 are otherwise unchanged. |
-| (no row) | Toltorp's garages and sheds, x 0 to 1000, z 3310 to 4145 | #1424 | Looked at round 150,3700; 500,3600 and 82,3818: they stand beside the villas where A21 has them. Left: 62-5, 62-6. |
+| (no row) | Toltorp's garages and sheds, x 0 to 1000, z 3310 to 4145 | #1424 | Looked at round 150,3700; 500,3600 and 82,3818: they stand beside the villas where A21 has them. |
 | (no row) | Drives, forecourts and patios in Skår north of z 1700 | #1423 | Looked at at 2155,1443; 2300,1100; 2480,1300 and 2300,1480: asphalt and slabs beside many villas. Many patios seen in A are still lawn, and so is the strip in front of the shops (64-2). |
 | 56-24, most of it | The ground at 4690,-950; 5470,-1300; 5270,-1130 | #1426 | Asphalt with rows of parked cars, somewhat fewer than in A. Left: Spåntorget. |
 | (no row) | The slabs of Krokslätts Parkgata and Hökegårdsgatan, x 1300 to 1700, z 3300 to 3650, with 1647,3631 of 63-5 | #1415 | Brown and orange roofs in steps, each in the tone of A21; red dormers where A21 shows them, though brighter. Looked at from above in `09243d42`; the walls not compared. Left: 63-8. |

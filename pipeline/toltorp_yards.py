@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/toltorp_yards.py [DATA_DIR]    (default: public/data; after plot_edges.py and garden_paving.py; twice changes nothing)
 Source: the city's aerial photo of 2021 (Ortofoto, CC0), see docs/reference/toltorp.md.
 
-toltorp-yards.json, in decimetres, x east and y north: area: the ground that was looked at; wall, fence, hedge: lines; asphalt, slabs, pool: outlines.
+toltorp-yards.json, in decimetres, x east and y north: area: the ground that was looked at; wall, fence, steel (round a ball court), hedge: lines; asphalt, slabs, pool: outlines.
 Pools are only added: correct one in the list, and its old row in water.json has to go by hand.
 It goes into plot-edges.json as a district of its own, into garden-paving.json and into water.json.
 """
@@ -31,7 +31,7 @@ def main(data="public/data"):
 
     file = data / "plot-edges.json"
     blocks = json.loads(file.read_text())
-    blocks[NAME] = {"area": traced["area"], "wall": [[WALL, *line] for line in traced["wall"]], "blocks": [], "fence": traced["fence"], "steel": [], "railing": [], "hedge": traced["hedge"]}
+    blocks[NAME] = {"area": traced["area"], "wall": [[WALL, *line] for line in traced["wall"]], "blocks": [], "fence": traced["fence"], "steel": traced["steel"], "railing": [], "hedge": traced["hedge"]}
     file.write_text("{\n" + "\n,\n".join(f'"{n}":\n' + text(b) for n, b in blocks.items()) + "\n}\n")
 
     layer = json.loads((data / "water.json").read_text())
