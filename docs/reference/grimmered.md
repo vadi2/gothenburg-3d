@@ -58,7 +58,7 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
 - The ground there has no trees, streets with pavement or fences of its own yet.
 
 ## Three villas that were wrong
--3797,3318: a green curved roof with a flat wing on either side and a garage of its own; -3934,3564: a flat dark roof with solar panels in several parts; -3632,3205: orange and pink-red slopes in stepped parts.
+-3797,3318: a green curved roof with a flat wing on either side and a garage of its own; -3934,3564: a dark roof with a lower, flat part at the back; -3632,3205: orange and pink-red slopes in stepped parts.
 The first two are cut at the seams the aerial photos show (`pipeline/blocks/grimmered.py`), their heights guessed from the shadows; the third got its roof in `grimmered-roofs.js`. The walls are a guess. The preschool's court on Järnbrottsgatan is paved as in the photo (`pipeline/asphalt_yards.py`).
 
 ## Dalaskolan, -3890,3185
