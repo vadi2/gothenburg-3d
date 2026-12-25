@@ -4,7 +4,7 @@ import { LAMELLA, PLAIN } from '../styles.js';
 import { nameLooks, settleHouses } from './settle.js';
 
 /** A home whose ridge runs on along the row, [east, north], with roof windows on the slopes that face `panes`. `fresh`: large plain windows and no brick chimneys.
- * `garden`: [east, north], the side with the front garden and its shed: the door is in the middle of that wall. */
+ * `garden`: [east, north], the side with the front garden and its shed: the door is a quarter of the way along that wall, at the same end in every home of a row. */
 const home = (ridge, panes, more) => ({ style: LAMELLA, walls: ['#d3cdbf'], roof: 'gabled', pitch: 0.45, steep: 1, ridge, panes, plain: 1, fresh: 1, ...more });
 const slope = home([0.69, -0.73], 'NE'), west = home([0.05, 1], 'EW', { garden: [1, 0] }), north = home([1, 0.05], 'NS', { garden: [0, -1] }), south = home([1, 0.05], 'S', { garden: [0, 1] });
 /** On the edge of the wood: two dormers side by side on the slope towards it. */
@@ -27,12 +27,13 @@ const ROWS = [
 ];
 const { LOOKS, named } = nameLooks('toltorpTerraces', ROWS.flatMap(([look, roof, homes]) => homes.map(([x, z]) => [x, z, look, 0, 0, roof])));
 
-/** The middle, [x, z] in metres, of the wall of the ring `r` that lies furthest towards [east, north]. */
-function middleOf(r, [ex, ey]) {
+/** A point, [x, z] in metres, on the wall of the ring `r` that lies furthest towards [east, north]: a quarter of the way along it, in the middle of the first
+ * of its two window bays. Its middle is the line between the bays: rounding would choose one. */
+function doorOf(r, [ex, ey]) {
   let best = -Infinity, at;
   for (let i = 0; i < r.length; i += 2) {
     const k = (i + 2) % r.length, x = (r[i] + r[k]) / 20, y = (r[i + 1] + r[k + 1]) / 20, far = x * ex + y * ey;
-    if (far > best) { best = far; at = [x, -y]; }
+    if (far > best) { best = far; at = [(r[i] * 3 + r[k]) / 40, -(r[i + 1] * 3 + r[k + 1]) / 40]; }
   }
   return at;
 }
@@ -42,7 +43,7 @@ export function settle(buildings) {
   const n = settleHouses(buildings, named, LOOKS);
   for (const b of buildings) if (b.look?.startsWith('toltorpTerraces')) {
     b.panes = LOOKS[b.look].panes;
-    if (LOOKS[b.look].garden) b.doors = middleOf(b.r[0], LOOKS[b.look].garden);
+    if (LOOKS[b.look].garden) b.doors = doorOf(b.r[0], LOOKS[b.look].garden);
   }
   return n;
 }
