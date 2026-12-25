@@ -64,7 +64,7 @@ The game's ground has one height every 16 m, and beside a steep drop it lies up 
 
 ## Workshops by the motorway, and Dalaskolan's sports hall
 - **Workshops round -4059,3190:** two units end to end, each under a low roof of grey sheet with its ridge along the house. The eaves of the south-western one lie 1.5 m higher (**measured**, Baskarta), and a flat store
-  stands at the north end (its height a guess). The long house at -4099,3240 has a low purple-brown roof. The slope of all three, 0.22, and the colours of the walls are **guesses**.
+  stands at the north end (its height a guess). The long house at -4099,3240 has a low purple-brown roof. The one at -4016,3159 is as before, but its walls were an office's glass. The slopes and the colours of all walls are **guesses**.
 - **Asphalt** from house to house, traced off the photo of 2025. West of x -4100 it is a guess: no picture was fetched there. The vans on gravel south of the long workshop at -4020,3155 are not there yet.
 - **Sports hall, -3851,3265:** a wide low roof planted with moss or stonecrop, the ridge north to south, and lower flat rooms on its west side, the eaves 0.5 m lower (**measured**).
 - **Dark roofs:** 191 roofs of dark grey tiles, slate or felt, 63 of them on villas, were nearly black in the game, because `extrude.js` takes a quarter off every grey. They get a paler grey here (`paler` in `grimmered-solar.js`).
