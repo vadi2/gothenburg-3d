@@ -175,7 +175,7 @@ function* build(ctx, photo) {
     for (let i = 1; i < kinds.length - 1; i++) if (kinds[i - 1] === kinds[i + 1] && kinds[i] < SETTS) kinds[i] = kinds[i - 1];
     const paved = (k) => k >= ASPHALT;
     // Nobody lays ballast or grass for a few metres between two stretches of paving: that is paved too. So is a tram's bridge, where the track comes down from one.
-    const onDeck = (q) => ctx.bridges?.deckAt(q.x, q.z, H(q.x, q.z) + 0.5)?.piece.d.s.c === 'tram';
+    const onDeck = (q) => ctx.bridges?.deckAt(q.x, q.z, H(q.x, q.z) + 0.5)?.piece.d.s?.c === 'tram'; // a cutting has no street of its own
     if (s.c === 'tram') for (let i = 0; i < kinds.length; i++) {
       if (kinds[i] === NONE || kinds[i] >= SETTS || (i ? kinds[i - 1] !== NONE && kinds[i - 1] < SETTS : !onDeck(pts[0]))) continue;
       let j = i;
