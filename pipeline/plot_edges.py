@@ -89,6 +89,8 @@ OFF_RAILS = 7  # m: in the districts with railings, fences between tracks belong
 NOT_HERE = shapely.union_all([shapely.Point(3086, 2022).buffer(14), shapely.Point(2496, 1867).buffer(11)])
 # Outlines in metres east and north, corner by corner, of what draws its own fences: the atrium houses of Högsbohöjd (src/features/landmarks/hogsbohojd-atrium.js)
 OWN_FENCES = [[-3271, -4013, -3020, -4057, -3034, -4135, -3285, -4091]]
+# The same for walls, along their middle: round the old prison of Härlanda (src/features/landmarks/harlanda-prison.js)
+OWN_WALLS = shapely.MultiLineString([[(2898, 1106), (2930, 1024)], [(2947, 1009), (2949, 1005), (2952, 1003), (2957, 1000), (2963, 998), (2969, 999), (2975, 1003), (2980, 1009), (2981, 1013), (2980, 1023), (2987, 1026)]]).buffer(2)
 BESIDE = 0.8  # m from the middle of a wall to where the ground is read
 LOW, HIGH = 0.3, 1.6  # m, of a wall
 CELL = 0.5  # m, of the scanned ground
@@ -100,6 +102,7 @@ HOME_KINDS = VILLA_KINDS | {"apartments", "residential", "dormitory"}
 OWN = [(-655, -954, 25), (-814, -833, 20), (-130, -876, 20)]  # x, y, m: Dickson's house, the fountain on Järntorget and a café draw their own
 COTTAGE = 14  # m2, as in src/yards/allotments.js: smaller ones are sheds
 PRESCHOOL = 2.5  # m from the outline of its yard: there the game puts a fence of its own
+TERMINAL = shapely.box(-2300, -775, -1250, -600)  # m east and north: the ferries' quays at Masthuggskajen, whose fences are of steel though the huts beside them look like homes on the map
 LEFT_OUT = shapely.union_all([
     shapely.box(2080, -2030, 2270, -1740),  # by Kallebäcksmotet, where the city blurs its aerial photo, and the works yard beside it: nothing is added there (docs/reference/skar.md)
     shapely.box(2594, -2534, 2633, -2490),  # a parking deck whose wall stands in src/features/kalleback-decks.js
@@ -241,7 +244,7 @@ def district(raw, out, name, land, houses, survey):
     gardens = shapely.union_all([g.buffer(PLOT) for c, g in near if c in VILLA_KINDS])
     elsewhere, height = drawn_elsewhere(out, land, near), ground(raw, land.bounds)
     data = {}
-    elsewhere["wall"] |= WORKS
+    elsewhere["wall"] |= WORKS | OWN_WALLS
     if setting == CLEARED:
         elsewhere["wall"] |= traffic(out, land)
     if setting == INNER:
@@ -263,6 +266,9 @@ def district(raw, out, name, land, houses, survey):
         homes = shapely.union_all([gardens, *(g.buffer(PLOT) for c, g in near if c in (None, "residential") and g.area < SMALL)])
         data["steel"] = [g for g in data["fence"] if g.disjoint(homes)]
         data["fence"] = [g for g in data["fence"] if not g.disjoint(homes)]
+    if setting == INNER:
+        data["steel"] = [g for g in data["fence"] if TERMINAL.contains(g)]
+        data["fence"] = [g for g in data["fence"] if not TERMINAL.contains(g)]
     if setting == RAILED:
         tracks = [shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10) for s in json.loads((out / "roads.json").read_text())["segments"] if s["t"] == "rail"]
         data["railing"] = cut(cut(data["fence"], gardens, False), shapely.union_all([g for g in tracks if g.dwithin(land, OFF_RAILS)]).buffer(OFF_RAILS), False)

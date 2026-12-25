@@ -177,7 +177,7 @@ const PHOTOS = ['brick-yellow', 'brick-red', 'granite-blocks', 'plaster-smooth',
 /** Procedural masonry and roofing. Patterns fade out before they get smaller than a pixel.
  * `physical` = metal, glass and polished stone with real reflections (Cinematic: about 15% more frame time); otherwise matte with a hint of sky in the panes. */
 export function surfaceMaterial(THREE, sky, fog, physical, photo) {
-  const haze = { value: fog?.color ?? new THREE.Color('#b7cbdc') }; // the live fog colour, so panes follow the time of day
+  const haze = { value: fog?.color ?? new THREE.Color('#b7cbdc') }; // the live fog colour, so panes follow the time of day; the glow at sunset comes by direction, from airMirrored in tall-fog.js
   const zero = { value: 0 }, night = sky?.night ?? zero, time = sky?.time ?? zero, rain = sky?.rain ?? zero, horizon = sky?.horizon ?? { value: new THREE.Vector3(0.7, 0.8, 0.9) };
   const look = { vertexColors: true, shadowSide: THREE.DoubleSide };
   const mat = physical ? new THREE.MeshStandardMaterial({ ...look, roughness: 1, metalness: 0 }) : new THREE.MeshLambertMaterial(look);
@@ -228,7 +228,7 @@ const PANES = /* glsl */ `
         if (vKind > 13.5 && vKind < 15.5) {
           vec3 V = normalize(vViewPosition), R = reflect(-V, normal);
           vec4 street = across(R, normal);
-          vec3 mirror = uHaze * mix(vec3(1.0), vec3(0.5, 0.68, 0.9), smoothstep(0.05, 0.8, dot(R, viewMatrix[1].xyz)));
+          vec3 mirror = airMirrored(R * mat3(viewMatrix), uHaze) * mix(vec3(1.0), vec3(0.5, 0.68, 0.9), smoothstep(0.05, 0.8, dot(R, viewMatrix[1].xyz)));
           float down = 1.0 - smoothstep(-0.03, 0.01, dot(R, viewMatrix[1].xyz)), dist = toGround(R), px = fwidth(dist);
           if (down > 0.0) mirror = mix(mirror, uHaze * below(R, normal, dist, px), down);
           outgoingLight = mix(outgoingLight * mix(0.42, 1.0, uNight), mix(mirror, uHaze * street.rgb, street.a), paneMirror(V, normal));
@@ -236,7 +236,8 @@ const PANES = /* glsl */ `
         if (abs(vKind - 12.0) < 0.5 && vPane > 0.5) { // steel: sky above, paving below, the houses across between them
           vec3 R = reflect(-normalize(vViewPosition), normal); float up = dot(R, viewMatrix[1].xyz);
           vec4 street = across(R, normal);
-          vec3 mirror = uHaze * mix(vec3(0.5, 0.48, 0.45), vec3(1.0, 1.02, 1.05), smoothstep(-0.25, 0.3, up));
+          float sky = smoothstep(-0.25, 0.3, up);
+          vec3 mirror = mix(uHaze * vec3(0.5, 0.48, 0.45), airMirrored(R * mat3(viewMatrix), uHaze) * vec3(1.0, 1.02, 1.05), sky);
           outgoingLight = mix(outgoingLight * mix(0.7, 1.0, uNight), mix(mirror, uHaze * street.rgb, 0.35 * street.a), mix(0.6, 0.25, uNight));
         }`;
 // Cinematic mirrors the real sky, and window glass greys its deep blue.
