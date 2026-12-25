@@ -1,6 +1,7 @@
 // Solar panels on the roofs of Grimmered north of z 3650, and the roofs whose colour roof_colours.py read wrong, because panels, a white gable or a terrace were read with the tiles.
 // Both seen in the city's aerial photo of 2025, tile by tile (docs/reference/grimmered.md).
 import FLOORS from './floors-grimmered.js';
+import GABLES from './cross-gables-grimmered.js';
 import { inside } from '../shapes.js';
 import { DISTRICTS } from '../../ui/map/districts.js';
 import { boxMiddle, houseAt } from './settle.js';
@@ -57,9 +58,13 @@ export function settle(buildings) {
   for (const b of buildings) {
     const [x, z] = boxMiddle(b.r[0]);
     if (z > 3650 || !inside(RING, x, z)) continue;
-    const text = panels.get(`${Math.round(x)},${Math.round(z)}`), floor = houseAt(FLOORS, b.r[0]), colour = houseAt(COLOURS, b.r[0]);
+    const text = panels.get(`${Math.round(x)},${Math.round(z)}`), floor = houseAt(FLOORS, b.r[0]), tall = houseAt(GABLES, b.r[0]), colour = houseAt(COLOURS, b.r[0]);
     b.dips = 1; // the villas stand on slopes
     if (floor) b.floor = floor[2];
+    if (tall) {
+      b.raised = tall[3].map(([gx, gz, way, w, deep]) => ({ x: gx, y: -gz, dx: Math.sin((way * Math.PI) / 180), dy: Math.cos((way * Math.PI) / 180), w, deep, up: tall[2] }));
+      b.gables ??= 'I'; // no other gables
+    }
     if (text) b.solar = text;
     if (colour) b.rc = colour[2];
     if (b.rc) b.rc = paler(b.rc);

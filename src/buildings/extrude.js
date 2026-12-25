@@ -21,6 +21,7 @@ import { hipRoof } from './hip-roof.js';
 import { nested, chance, classify, isLow, isMeasured, storeys, HAGA, ARENAS, ROWS } from './classify.js';
 import { TileBuffer } from './tile-buffer.js';
 import { atticWindows, drawAttic, eaveCuts, gabledRoof, wingPlans } from './gables.js';
+import { raisedGables } from './cross-gables.js';
 import { wingsOf, wingsAt, coversAt, wingCuts, wingRing } from './wings.js';
 import {
   STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight, pyramid, tent,
@@ -838,6 +839,12 @@ export const extruder = {
         for (const [x, y, dx, dy, slope, sill] of roof.dormers) dormer(t, x, y, yE + sill, dx, dy, slope, sheet, sheet, seed);
       }
 
+      if (b.raised && roof.box) raisedGables(t, b.raised, roof.box, {
+        yE, eaves, seed, col,
+        wall: () => { t.setColor(col); t.setFac(style | (15 << 4), seed, floors, brick ? F_BRICK : 0); },
+        tiles: () => { t.setColor(roofCol); t.setFac(roofStyle, seed, 0, 0); },
+        boards: () => { t.setColor(soffitCol); t.setFac(PLAIN, seed, 1, F_RAISED); },
+      });
       if (b.attic && (roof.box || roof.wings)) drawAttic(t, atticWindows(outer, roof.wings ?? [roof.box], upAt), yE, col, seed);
 
       // ---- dormers along both sides of a ridged roof
@@ -1189,7 +1196,7 @@ export const extruder = {
         if (wings) return { kind: 'wings', wings, eaves: eavesFor(wings[0].rise) };
       }
       if (b.gables && rings.length === 1) {
-        const read = gabledRoof(outer, b.gables, own ?? (style === LAMELLA ? 0.42 : 0.72), rs || 'gabled', Math.min(5, h * 0.8));
+        const read = gabledRoof(outer, b.gables, own ?? (style === LAMELLA ? 0.42 : 0.72), rs || 'gabled', Math.min(5, h * 0.8), b.raised);
         if (read) return { kind: 'wings', ...read, eaves: eavesFor(read.box.rise) };
       }
       const box = rings.length === 1 && outer.length <= 48 && !look?.bend ? orientedBox(outer) : null; // `bend`: the ridge follows the walls round the corner

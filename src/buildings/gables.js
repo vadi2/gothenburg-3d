@@ -24,21 +24,23 @@ export function houseFrame(outer) {
  * letters: dormers with a flat top. R is the end of the long side nearer to east-northeast (`EAST`),
  * so up to 20 degrees west of north; U is left of it, D right, L behind. `a` and `b` count from the middle of the house, positive towards R, for gables on R or L towards U.
  * `~0.4`: a pitch of its own, rise per metre.
+ * `raised`: gables that go up past the eaves, drawn by cross-gables.js: the main roof ends at the wall behind them, and a word for the same gable is left out.
  * Returns { wings, dormers: [[x, y, along x, along y, slope, sill], …], box }, or null if the outline has no such wings.
  */
-export function gabledRoof(outer, text, pitch, shape, most) {
-  const frame = houseFrame(outer), words = text.split(' '), own = words.find((w) => w[0] === '~');
+export function gabledRoof(outer, text, pitch, shape, most, raised) {
+  const full = houseFrame(outer), plan = raised && full ? raised.reduce((r, g) => cutOff(r, g.x, g.y, g.dx, g.dy, -g.deep), outer) : outer;
+  const frame = raised && full ? within(full, plan) : full, words = text.split(' '), own = words.find((w) => w[0] === '~');
   if (!frame) return null;
   if (own) pitch = +own.slice(1);
   const { cx, cy, ax, ay, hl, hw, at } = frame;
   let wings, dormers = [];
-  if (words.includes('W')) wings = wingsOf(outer, pitch, shape);
+  if (words.includes('W')) wings = wingsOf(plan, pitch, shape);
   else {
     const across = words.find((w) => w[0] === 'V'), part = across?.match(/\[(.+):(.+)\]/), [u0, u1] = part ? [+part[1], +part[2]] : [-hl, hl], [x, y] = at((u0 + u1) / 2, 0), hu = (u1 - u0) / 2;
     const main = across ? { cx: x, cy: y, ax: -ay, ay: ax, hl: hw, hw: hu } : { cx, cy, ax, ay, hl, hw };
     main.rise = Math.min(main.hw * pitch, most);
     main.planes = roofPlanes(words.includes('Hip') ? 'hipped' : words.includes('P') ? 'pyramidal' : shape, main, main.rise);
-    main.whole = !part;
+    main.whole = !part && !raised;
     wings = [main];
   }
   if (!wings) return null;
@@ -49,6 +51,8 @@ export function gabledRoof(outer, text, pitch, shape, most) {
     const [, sides, off, wide] = found;
     for (const side of sides) {
       const [du, dv] = WAYS[side.toUpperCase()], dx = ax * du - ay * dv, dy = ay * du + ax * dv, half = wide / 2;
+      const [px, py] = du ? at(mu, +off) : at(+off, mv);
+      if (raised?.some((g) => g.dx * dx + g.dy * dy > 0.9 && Math.abs((g.y - py) * dx - (g.x - px) * dy) < g.w / 2)) continue;
       const from = (d, e = 0) => (du ? at(mu + du * d, +off + e) : at(+off + e, mv + dv * d));
       let wall = 0;
       for (const e of [-half / 2, 0, half / 2]) { let d = CLEAR; while (inside(outer, ...from(d, e))) d += STEP; wall = Math.max(wall, d - STEP); }
@@ -66,6 +70,17 @@ export function gabledRoof(outer, text, pitch, shape, most) {
     }
   }
   return { wings, dormers, box: main };
+}
+
+/** The box around `ring` that lies the same way as `frame`. */
+function within({ cx, cy, ax, ay }, ring) {
+  let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+  for (let i = 0; i < ring.length; i += 2) {
+    const u = (ring[i] - cx) * ax + (ring[i + 1] - cy) * ay, v = (ring[i + 1] - cy) * ax - (ring[i] - cx) * ay;
+    u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v);
+  }
+  const u = (u0 + u1) / 2, v = (v0 + v1) / 2, x = cx + ax * u - ay * v, y = cy + ay * u + ax * v;
+  return { cx: x, cy: y, ax, ay, hl: (u1 - u0) / 2, hw: (v1 - v0) / 2, at: (p, q) => [x + ax * p - ay * q, y + ay * p + ax * q] };
 }
 
 /** `ring` without what lies more than `far` in the direction (ax, ay) from (cx, cy). */
