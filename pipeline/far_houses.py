@@ -1,0 +1,95 @@
+"""The estates east of x 4640, on the hills behind Kålltorp: Stabbegatan, Robertshöjd, Spåntorget; and what stands north of Björkekärr, up to the motorway. Writes public/data/far-houses.json, for src/features/eastern-estates.js.
+
+Usage: python3 -I pipeline/far_houses.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data; needs pyarrow, shapely, pyproj, pyshp, tifffile, pillow, numpy)
+
+beyond_edge.py stops at x 4640 and z -1910, and the height grid of the city ends at x 4784: houses farther out cannot stand in buildings.json, so these are built once outskirts.js has brought its hills.
+Everything else is as for the houses west of there, see beyond_edge.py: outlines from Overture Maps, eaves off the city's base map, colours off its photo of 2025.
+A wide house whose roofs lie more than 3 m apart, as at the hospital, is cut along the roof outlines of the base map.
+One house a line: r, h, c, e, g, ro as in buildings.json, k the colour of the roof.
+"""
+import json, pathlib, sys
+
+import numpy as np
+import shapely
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import beyond_edge as edge
+import measure_heights as heights
+import roof_colours
+from build_city import ORIGIN
+
+AREAS = {"far": (4640, 300, 5800, 1910), "north": (3760, 1910, 4640, 2360)}  # m east and north: west, south, east, north. The second joins the "east" of beyond_edge.py
+GROUND = {"WEST": 151600, "EAST": 154400}  # EPSG:3007
+LEAST = 60  # m2: smaller ones are sheds, and nobody comes that near
+WIDE, PART, STEP = 1500, 200, 3  # m2: houses that may be cut, and the smallest part; m between the roofs of two parts
+SHED = 400  # m2: a smaller house that nobody measured and the map has no word for is taken for a shed or a row of garages
+GONE = [(4945, -1502), (4874.5, -959.7)]  # x, z: an old wing of the hospital and a patch of ground by the school, not there in the photo
+
+
+def there(b):
+    x0, y0, x1, y1 = edge.outline(b).bounds
+    return not any(abs((x0 + x1) / 2 - x) < 2 and abs((y0 + y1) / 2 + z) < 2 for x, z in GONE)
+
+
+def parts(b, shapes, corners, tree):
+    """The house, or the parts of it that have roofs of their own height, and what is left of it if there is a roof on that."""
+    whole = edge.outline(b)
+    if whole.area < WIDE:
+        return [b]
+    on = [k for k in tree.query(whole, "intersects") if shapes[k].intersection(whole).area >= PART]
+    level = [float(np.median(corners[k][:, 2])) for k in on]
+    if len(on) < 2 or max(level) - min(level) < STEP:
+        return [b]
+    left, out = whole, []
+    for k in sorted(on, key=lambda k: shapes[k].area):  # a small roof inside the outline of a large one is a part of its own
+        out.append(left.intersection(shapes[k]))
+        left = left.difference(shapes[k].buffer(0.05))
+    out.append(left)
+    rings = []
+    for g in out:
+        for p in shapely.get_parts(g.buffer(-1, join_style="mitre").buffer(1, join_style="mitre")):  # without slivers along the walls
+            p = p.simplify(0.2)
+            if p.area >= PART and shapely.union_all(shapes[tree.query(p, "intersects")]).intersection(p).area > p.area / 2:  # else a yard
+                rings.append([[round(v * 10) for xy in r.coords[:-1] for v in xy] for r in (p.exterior, *(r for r in p.interiors if shapely.Polygon(r).area > 20))])
+    return [{**b, "r": r} for r in rings]
+
+
+def read(raw, survey, name, area):
+    """The houses of one area, with the colours of their roofs."""
+    source, tile = raw / f"beyond-{name}.parquet", roof_colours.TILE
+    edge.fetch(source, area)
+    vars(heights).update(GROUND, REACH=((area[0] - edge.AROUND, area[1] - edge.AROUND), (area[2] + edge.AROUND, area[3] + edge.AROUND)))
+    heights.download(survey)
+    shapes, corners = heights.roofs(survey)
+    tree = shapely.STRtree(shapes)
+    found = [p for b in edge.houses(source, area) if edge.outline(b).area >= LEAST and there(b) for p in parts(b, shapes, corners, tree)]
+    for i, h in heights.measure(found, survey).items():
+        found[i].update(h=round(h * 10), e=1)
+        found[i].pop("g", None)
+    for b in found:
+        if "e" not in b and not b.get("c") and edge.outline(b).area < SHED:
+            b.update(h=28, g=1)
+    box = (*edge.lonlat(area[0] // tile * tile, area[1]), *edge.lonlat(area[2] + edge.AROUND, area[3]))
+    photo = roof_colours.Photo(roof_colours.fetch(raw / "orto", {"origin": ORIGIN, "bbox": box}))
+    roof_colours.XS = np.arange(area[0], area[2] + 1, 25)  # else no house here has a say in where the strips of the photo meet
+    strip = roof_colours.strips(found, photo)
+    for i, b in enumerate(found):
+        col = roof_colours.dominant(roof_colours.roof_pixels(b, photo, strip[i]))
+        if col is None or min(col) > 250:  # white: beyond the edge of the photo
+            continue
+        b["k"] = "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)
+        if "rs" not in b:
+            b["ro"] = "pitched" if b["c"] == "detached" or col[0] > col[2] * edge.TILED else "flat"
+    return found
+
+
+def main(raw, data):
+    found = [b for name, area in AREAS.items() for b in read(raw, raw / "city-far", name, area)]
+    lines = ",\n".join(json.dumps(b, separators=(",", ":"), ensure_ascii=False) for b in found)
+    (data / "far-houses.json").write_text(f'{{"buildings":[\n{lines}\n]}}\n', encoding="utf-8")
+    print(f"{len(found)} houses, {sum('e' in b for b in found)} measured, {sum('k' in b for b in found)} roofs")
+
+
+if __name__ == "__main__":
+    given = sys.argv[1:]
+    main(*(pathlib.Path(p) for p in given + ["data-raw", "public/data"][len(given):]))
