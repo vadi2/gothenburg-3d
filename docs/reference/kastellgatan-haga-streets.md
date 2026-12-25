@@ -2,7 +2,7 @@
 
 For T47, beside [skanstorget.md](skanstorget.md) (the square seen from the hill) and [kommendantsangen.md](kommendantsangen.md) (age and material of each house, without colours). Source: photo set [skanstorget-report], the city's report on the square,
 2022, pages 21 to 25, spring, mostly in the shade of the street. **Seen** unless marked (w) written or (a) assumed. Colours are words: the photos are small and blue in the shade.
-Compared in Standard on f76e0151, Östra Skansgatan on 80e3921c; not in Cinematic. **In the game heights, roofs and the width of the streets are right; Skolgatan has walls of the wrong material, and Skansberget's foot is bare. Kastellgatan is done (T47, 25 December).**
+Compared in Standard on f76e0151, Östra Skansgatan on 80e3921c; not in Cinematic. **In the game heights, roofs and the width of the streets are right; Skansberget's foot is bare. Kastellgatan and the houses of Skolgatan nearest the square are done (T47, 25 December).**
 
 ## Kastellgatan, downhill towards the square
 From -624,1360 facing yaw 37, and -664,1413 facing yaw 34.
@@ -40,7 +40,11 @@ From -530,1124 facing yaw 194.
 - Ground floors towards Haga Nygata (a): shop windows with small panes, red and striped awnings, dark green double doors, chairs outside.
 - **The whole roadway is small setts** in arcs, dark grey-brown and worn, from kerb to kerb; pavements of setts too, with narrow granite kerbs. **Lamps hang on wires over the middle**: a white half ball.
 
-In the game smooth plaster, pink-beige and white, from the ground to the roof, with a grey foot; no board, moulding or bay. The roadway is strips of slabs between strips of setts, with cast-iron lamp posts at the side.
+**State since 25 December (T47):** the four houses nearest the square are built, three as models in `src/features/landmarks/skolgatan.js`: on the left (-540,1200) cream boards over painted brick with arched windows, then a curved fence of upright boards; at the
+corner (-540,1218) pale upright boards; on the right (-557,1194) orange-brown brick with grooves and two pink bays, and at the corner (-562,1212) white level boards over an ochre ground floor, with green frames above, red ones below and a red gate.
+- Assumed (a): the second bay, the brick house's door, the backs, the gables, and the white house's sides on the square and towards the hill.
+- Still plaster: the rest of the street towards Haga Nygata, where the photos show the first houses only from the side.
+- Still wrong, for T16: the roadway is strips of slabs between strips of setts, with cast-iron lamp posts at the side; real setts from kerb to kerb and lamps on wires.
 
 ## Östra Skansgatan, facing the hill
 From Haga Nygata: -564,982 facing yaw 186, on 80e3921c.
@@ -57,4 +61,4 @@ From -650,1112 facing yaw 13, not exactly the photo's place; the report says tha
 
 In the game the first house on the left is a plain white plastered one with a broad gable to the hill; ball court, trees and setts are there.
 
-**Order by effect:** the brick and balconies of Kastellgatan's right side; the boards in Skolgatan; the closed green slope with its wall; the corset factory with the dark wall under it; Skolgatan's setts and hanging lamps; Kaponjärgatan's yellow house.
+**Order by effect**, of what is left: the closed green slope with its wall; Skolgatan's setts and hanging lamps; Kaponjärgatan's yellow house.

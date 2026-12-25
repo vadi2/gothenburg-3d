@@ -21,12 +21,12 @@ const O = [-612, 1350], V = ([x, z], y) => [x, y, z], place = ([x, z]) => [x - O
 const round = (ring) => ring.map((a, i) => edge(a, ring[(i + 1) % ring.length]));
 
 // Every plan runs with the house on its left, from the north end of its front on Kastellgatan.
-const CORNER = ringOf([[-630.8, 1383.9], [-648.3, 1406.8], [-647.9, 1408.4], [-622.7, 1423.6], [-616.2, 1412.4], [-631.6, 1402], [-623, 1390.2]]);
+const CORNER = ringOf([[-630.8, 1383.9], [-648.3, 1406.8], [-647.9, 1408.4], [-622.7, 1423.6], [-616.2, 1412.4], [-626.8, 1406.3], [-634.4, 1402.6], [-628.6, 1398.5], [-623, 1390.2]]);
 const CREAM = ringOf([[-620.9, 1371.15], [-630.8, 1383.9], [-623, 1389.9], [-613.6, 1376.8]]), TAN = ringOf([[-611, 1358.4], [-620.9, 1371.15], [-613.6, 1376.8], [-604.2, 1363.7]]);
 const THIRD = ringOf([[-600.2, 1344.6], [-611, 1358.4], [-604.2, 1363.7], [-592.1, 1349.9]]), ROUGH = ringOf([[-590, 1331.6], [-600.2, 1344.6], [-592.1, 1349.9], [-582, 1337.1]]);
 const SQUARE = ringOf([[-578.5, 1316.4], [-590, 1331.6], [-581.9, 1337.1], [-576.1, 1329.7], [-567.7, 1333.3], [-569.6, 1338.4], [-562.9, 1341.2], [-554.9, 1324.5], [-575, 1315.6]]);
 // What stands behind them in the yards: wings, stair towers.
-const WINGS = { corner: [[[-626.8, 1406.1], [-624.8, 1402.5], [-621.5, 1402.5], [-618.7, 1404.5], [-616.6, 1407.2], [-619.2, 1411]]], middle: [[[-617.4, 1383], [-596.5, 1396.6], [-590.7, 1388.3], [-609, 1373]], [[-612.7, 1393.2], [-605.3, 1399], [-600.6, 1395], [-608.7, 1388.6]], [[-604, 1377.3], [-595.3, 1385.9], [-591.5, 1378.5], [-599.2, 1372.5]]], north: [[[-598.5, 1355.6], [-578.6, 1369.4], [-571.4, 1357.4], [-588.6, 1345.5]]] };
+const WINGS = { corner: [[[-619.2, 1411], [-616.6, 1407.2], [-618.7, 1404.5], [-621.5, 1402.5], [-624.8, 1402.5], [-626.8, 1406.1]]], middle: [[[-617.4, 1383], [-596.5, 1396.6], [-590.7, 1388.3], [-609, 1373]], [[-612.7, 1393.2], [-605.3, 1399], [-600.6, 1395], [-608.7, 1388.6]], [[-604, 1377.3], [-595.3, 1385.9], [-591.5, 1378.5], [-599.2, 1372.5]]], north: [[[-598.5, 1355.6], [-578.6, 1369.4], [-571.4, 1357.4], [-588.6, 1345.5]]] };
 
 /* The fronts. lower, upper: walls; band: top of the ground floor; storey: height of each of the five floors above it; ts: middles of the windows from the left, [middle, width] for wide ones; stack: [middle, width] of the
  * balconies on the four upper floors; low: the ground floor, [middle, width, what]. */
@@ -60,7 +60,7 @@ function plate(f, a, b, y0, y1, hex, lines) {
 function stack(p, f, e, [t, w], ys, closed, glass) {
   const D = 1.35, [x, z] = at(e, t), P = onto(x, z, e.n), Q = (u, d) => { const q = P(u, 0, d); return [q[0], q[2]]; }, h = w / 2, dark = sheet('#3b3b3d');
   // Their feet stand on the wall beside the windows.
-  const free = (s) => glass.every(([m, g]) => Math.abs(t + s - m) > g / 2 + 0.16), feet = [-1, 0, 1].map((k) => [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5].map((q) => k * (h - 0.25) + q * 0.1).find((s) => Math.abs(s) < h - 0.05 && free(s))).filter((s) => s !== undefined);
+  const free = (s) => glass.every(([m, g]) => Math.abs(t + s - m) > g / 2 + 0.16), feet = [-1, 0, 1].map((k) => Array.from({ length: 21 }, (_, i) => k * (h - 0.25) + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.1).find((s) => Math.abs(s) < h - 0.05 && free(s))).filter((s) => s !== undefined);
   for (const y of ys) {
     if (closed) {
       f.block(x, z, ...e.n, w, y - 0.16, y, D, SLAB);
@@ -113,9 +113,9 @@ const rows = (S) => [1, 2, 3, 4, 5].map((k) => S.band + (k - 1) * S.storey + 0.7
 const chimneys = (f, list, y) => { for (const q of list) f.chimney(...place(q), y - 2.4, y + 1.2, 1.1, 0.7, CHIM); };
 
 function first(p, f, drop) {
-  const E = body(p, f, drop, CORNER, H1, [3, 6], [4, 5]), L = E[2].len;
+  const E = body(p, f, drop, CORNER, H1, [3, 8], [4, 5, 6, 7], 3.3), L = E[2].len;
   face(p, f, drop, E[0], H1, AXES1, LOW1); face(p, f, drop, E[2], H1, [1.2, 2.8, 4.9, 6.4, 8.6, 10.1, [12.4, 1.9], [17, 1.9], 19.3, 20.8, 23, 24.5, 26.6, L - 1.2], [[3, 1.8, 'shop'], [6.4, 1.6, 'shop'], [9.4, 1.1, 'door'], [12.6, 1.6, 'shop'], [16, 1.6, 'shop'], [19.4, 1.6, 'shop'], [23, 1.6, 'shop'], [26.6, 1.6, 'shop']], { stacks: [[21.9, 3.6]] });
-  yard(f, E, [4, 5], rows(H1), WINGS.corner.map(ringOf)); wings(p, f, drop, WINGS.corner, 19.2, H1.roof);
+  yard(f, E, [4, 5, 6, 7], rows(H1), WINGS.corner.map(ringOf)); wings(p, f, drop, WINGS.corner, 19.2, H1.roof, [[0, 1, 2, 3, 4]], [CORNER]);
   chimneys(f, [[-634, 1391], [-639.5, 1398], [-641, 1409.5], [-631, 1414]], 21.3);
 }
 function middle(p, f, drop) {
@@ -142,7 +142,7 @@ function square(p, f, drop) {
   // The cut corner: a balcony on every floor but the lowest, and a pointed roof.
   const cut = E[8], eave = H5.band + 5 * H5.storey; face(p, f, drop, cut, H5, [[cut.len / 2, 1.1]], [], { stacks: [[cut.len / 2, 2.9]] });
   { const [x, z] = at(cut, cut.len / 2), P = onto(x, z, cut.n), q = [P(-1, 0, 0.15), P(1, 0, 0.15), P(1, 0, -1.8), P(-1, 0, -1.8)].map((c) => [c[0], c[2]]), y = eave + 1.5, tip = P(0, y + 3.4, -0.85);
-    f.walls(q, eave - 0.1, y, H5.upper); f.band(q, y - 0.2, y + 0.02, 0.12, H5.rim); for (const e of round(q)) f.tri(H5.roof, V(off(e.a, e.n, 0.12), y), V(off(e.b, e.n, 0.12), y), tip, [e.n[0], 0.3, e.n[1]]); }
+    f.walls(q, eave - 0.1, y, H5.upper); f.band(q, y - 0.2, y + 0.02, 0.12, H5.rim); for (const e of round(p.grow(q, 0.12))) f.tri(H5.roof, V(e.a, y), V(e.b, y), tip, [e.n[0], 0.3, e.n[1]]); }
   yard(f, E, [2, 3, 4, 5], rows(H5), []);
   chimneys(f, [[-583, 1328], [-576.5, 1321.5], [-566, 1326], [-559.5, 1331]], 20.6);
 }

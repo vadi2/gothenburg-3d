@@ -11,7 +11,7 @@ const block = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], brick: 
 
 export const LOOKS = {
   // Two floors of upright boards under tiles; the second house has a dark roof.
-  skCream: { style: WOOD, walls: ['#ddd3b8'], roof: 'gabled', felt: CLAY },
+  skPale: { style: WOOD, walls: ['#cdd0c9'], roof: 'gabled', felt: CLAY },
   skWhite: { style: WOOD, walls: ['#dedbd0'], roof: 'gabled', felt: '#6b6d6e' },
   skIvory: { style: WOOD, walls: ['#ded6c0'], roof: 'gabled', felt: CLAY },
   skYellow: { style: WOOD, walls: ['#d8c68c'], roof: 'gabled', felt: CLAY },
@@ -42,7 +42,7 @@ export const LOOKS = {
 // Middle of each house on the map (x east, z south, metres), its look, its height in decimetres, and 1 where the photos go over the map's.
 const HOUSES = [
   // Skanstorget's north side, from the west: three of 1867 and, gable to the square, one of 1859.
-  [-540, 1218, 'skCream'], [-526, 1222, 'skWhite'], [-512, 1223, 'skIvory'], [-493, 1221, 'skYellow'],
+  [-540, 1218, 'skPale'], [-526, 1222, 'skWhite'], [-512, 1223, 'skIvory'], [-493, 1221, 'skYellow'],
   // The corner of Skansberget; the white house at Husargatan, and no. 46 behind it, wood of 1858 with a broad gable to the south.
   [-570, 1210, 'skRender'], [-458, 1221, 'skCorner'], [-471, 1211, 'skIvory'],
   // The university behind it. Its yard wings are guesses in height, as high as the houses round them.
