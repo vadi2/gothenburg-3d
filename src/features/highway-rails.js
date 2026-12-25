@@ -47,6 +47,7 @@ export default {
         let step;
         ctx.spare(() => { step = work.next(); return step.done || step.value; }, 2); // true: it waits for others
         done = step?.done ?? false;
+        if (done) work = null; // and with it all the corners as plain numbers, 100 MB
       } catch (err) {
         console.error('[feature highway-rails]', err);
         done = true; // the roads work without rails

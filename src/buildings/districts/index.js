@@ -10,6 +10,7 @@ import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bruksgatan from './bruksgatan.js';
+import * as brunnsbo from './brunnsbo.js';
 import * as buras from './buras.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
@@ -39,6 +40,7 @@ import * as garda from './garda.js';
 import * as graberget from './graberget.js';
 import * as grimmered from './grimmered.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
+import * as grimmeredSolar from './grimmered-solar.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as guldhedenSingles from './guldheden-singles.js';
@@ -133,11 +135,14 @@ import * as sahlgrenskaSouth from './sahlgrenska-south.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
+import * as skarLate from './skar-late.js';
+import * as southEdge from './south-edge.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
 import * as rangeltorp from './rangeltorp.js';
 import * as skarPairs from './skar-pairs.js';
 import * as skarNorth from './skar-north.js';
+import * as skarRoofs from './skar-roofs.js';
 import * as skarVillas from './skar-villas.js';
 import * as skarClay from './skar-clay.js';
 import * as slakthuset from './slakthuset.js';
@@ -197,6 +202,7 @@ const DISTRICTS = [
   graberget,
   grimmered,
   grimmeredAnnexes,
+  grimmeredSolar,
   gubbero,
   guldheden,
   guldhedenSingles,
@@ -233,6 +239,7 @@ const DISTRICTS = [
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, tuve, // with Lundby and Bjurslätt
   slattaDamm,
   nansensgatan,
+  brunnsbo,
   gulmarevagen,
   sannegard,
   landala,
@@ -272,9 +279,12 @@ const DISTRICTS = [
   rosendal,
   sahlgrenskaSouth,
   sandarna,
-  skarPairs, // only turns ridges
+  skarPairs, // only ridges and sloping ends
+  skarLate,
+  southEdge,
   skarSouth,
   skar,
+  skarRoofs, // only roofs, and windows in the gables
   skarClay, // after the tables of Örgryte, Rangeltorp and Skår: more colour for their orange tiles
   slakthuset,
   sahlgrenska,
