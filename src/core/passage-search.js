@@ -10,6 +10,8 @@ const NOT_RIDEABLE = new Set(['steps', 'motorway', 'trunk']);
 const NEAR = 1.1;        // a wall closer than this to a centreline would stop the bike on the street
 const NEAR_R = 1;        // ... so the bike may use this much on both sides of the centreline
 const MIN_DEPTH = 0.6;   // shallower overlaps are sloppy outlines, not gateways
+const DRIVE = 2.5;       // m: a street that ends no deeper than this in a house ends at its door
+const GARAGES = new Set(['garage', 'garages']); // in these at any depth
 const CELL = 25;
 
 /**
@@ -40,6 +42,9 @@ export function findPassages(buildings, segments) {
         item[used] = bi; next[used] = head[c]; head[c] = used++;
       }
   });
+
+  const ends = new Set(), goesOn = new Set(), dot = (p, i) => p[i] * 1e6 + p[i + 1]; // points of streets, and those that two of them share
+  for (const { t, p } of segments) if (t === 'road') for (let i = 0; i < p.length; i += 2) { const k = dot(p, i); if (ends.has(k)) goesOn.add(k); else ends.add(k); }
 
   const rings = new Map();
   const ringsOf = (bi) => rings.get(bi) || rings.set(bi, buildings[bi].r.map(flatToXZArray)).get(bi);
@@ -102,7 +107,8 @@ export function findPassages(buildings, segments) {
       if (close || inside) near.push([ax, az, bx, bz]);
     }
     if (!near.length) return;
-    const gates = runs.filter((q) => depth(q.p, rs) >= MIN_DEPTH);
+    const { length } = p, blind = (q) => (!q.open0 && !goesOn.has(dot(p, 0))) || (!q.open1 && !goesOn.has(dot(p, length - 2)));
+    const gates = runs.filter((q) => depth(q.p, rs) >= MIN_DEPTH && !(blind(q) && (GARAGES.has(buildings[bi].c) || long(q.p) < DRIVE)));
     for (const g of gates) { // a street with a point right on the wall has no crossing to find there
       g.open0 ||= toWall(g.p[0], g.p[1], rs) < 0.05;
       g.open1 ||= toWall(g.p[g.p.length - 2], g.p[g.p.length - 1], rs) < 0.05;
@@ -120,6 +126,13 @@ export function solidAt(x, z, rs) {
   if (!pointInRing(x, z, rs[0])) return false;
   for (let i = 1; i < rs.length; i++) if (pointInRing(x, z, rs[i])) return false;
   return true;
+}
+
+/** The length of a line of x, z, ... */
+function long(p) {
+  let l = 0;
+  for (let i = 0; i + 3 < p.length; i += 2) l += Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]);
+  return l;
 }
 
 /** How far the deepest sampled point of a run is from any wall. */
