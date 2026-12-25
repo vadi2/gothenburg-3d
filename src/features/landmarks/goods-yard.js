@@ -3,6 +3,7 @@
 // Guesses: what grows in the beds, the walls and windows below the garden, the rail, how high tent and pergola are, and the fence round the coolers. docs/reference/anggarden.md
 import { hash01 } from '../../core/geo.js';
 import { paint } from '../../core/landmark-kit.js';
+import { strip } from './botanical-yard.js';
 import { at, edges } from './facade.js';
 import { shrub } from './planters.js';
 import { hills, SEDUM } from './roof-garden.js';
@@ -27,7 +28,6 @@ const EDGE = here([[-184.6, 2961.6], [-182.6, 2963.4], [-176.4, 2959.6], [-174, 
 const PLANT = [-80, 3029], there = (ring) => local(PLANT, ring);
 const ROWS = [there([[-84.8, 3024], [-73.7, 3028], [-74.5, 3030], [-85.6, 3026]]), there([[-85.2, 3028.4], [-74.1, 3032.7], [-74.9, 3034.8], [-86, 3030.5]])], PUMPS = there([[-85.8, 3023.9], [-87.9, 3029.3], [-90.1, 3028.4], [-88, 3023]]);
 const FENCE = there([[-86.5, 3020.7], [-84.9, 3021.5], [-70.9, 3026.9], [-75, 3037.7], [-93.4, 3030.6]]);
-const strip = ([ax, az], [bx, bz], d) => { const l = Math.hypot(bx - ax, bz - az), nx = ((bz - az) / l) * d, nz = (-(bx - ax) / l) * d; return [[ax + nx, az + nz], [bx + nx, bz + nz], [bx - nx, bz - nz], [ax - nx, az - nz]]; };
 
 export default [
   { name: 'The garden on the roof of the hospital', at: ROOF, origin: ROOF, heading: 0, sea: 46.3, fine: true, solids: [OUT], build: garden },
@@ -54,13 +54,10 @@ function garden(p, f) {
   drape(p, f, PAVING, COURT, [0, 1].map((k) => COURT.reduce((s, v) => s + v[k], 0) / COURT.length), 0.1);
   const [north, , , , pit, west] = edges(OUT);
   for (const [e, rows, n] of [[north, [-5.6, -2.6], 7], [west, [-2.6], 4]]) for (const y of rows) f.row(e, n, y, 1.7, 1.45, { bars: [1, 0], fw: 0.07, margin: 1.2, lit: 0.3 });
-  for (const e of [north, west, pit]) { // the pale rim, and a rail where one may walk
-    p.prism(strip(e.a, e.b, 0.16), -0.1, 0.4, RIM, RIM);
-    if (e !== pit) continue;
-    const n = Math.round(e.len / 1.8), P = (i, y) => { const [x, z] = at(e, (e.len * i) / n); return [x, y, z]; };
-    for (let i = 0; i <= n; i++) p.limb(P(i, 0.3), P(i, 1.3), 0.02, 0.02, IRON, 5);
-    for (const y of [0.7, 1, 1.3]) p.limb(P(0, y), P(n, y), 0.018, 0.018, IRON, 5);
-  }
+  for (const e of [north, west, pit]) p.prism(strip(e.a, e.b, 0.16), -0.1, 0.4, RIM, RIM); // the pale rim
+  const posts = Math.round(pit.len / 1.8), P = (i, y) => { const [x, z] = at(pit, (pit.len * i) / posts); return [x, y, z]; }; // a rail where one may walk
+  for (let i = 0; i <= posts; i++) p.limb(P(i, 0.3), P(i, 1.3), 0.02, 0.02, IRON, 5);
+  for (const y of [0.7, 1, 1.3]) p.limb(P(0, y), P(posts, y), 0.018, 0.018, IRON, 5);
   BEDS.forEach((o, i) => {
     const r = SIZES[i], y = level(p, ...o);
     p.prism(round(o, r), y - 0.5, y + 0.3, FOOT, FOOT); fan(f, EARTH, round(o, r - 0.18), y + 0.31);

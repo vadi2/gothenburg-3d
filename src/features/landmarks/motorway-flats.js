@@ -25,14 +25,14 @@ export default [{
   fences: terraces.flatMap(([[x0, z0], , [, z1]]) => [rect(x0 - 0.04, x0 + 0.04, z0, z1)]), build,
 }];
 
-const [west, east, garden, south] = [0, 1, 2, 3].map((i) => edges(WALLS)[i]); // the ends look north-east and south-west
+const [west, east, garden, south] = edges(WALLS); // the ends look north-east and south-west
 const slope = (z) => (z > RIDGE[0] ? EAVE + ((RIDGE[1] - EAVE) * (ROOF[3] - z)) / (ROOF[3] - RIDGE[0]) : EAVE + ((RIDGE[1] - EAVE) * (z - ROOF[2])) / (RIDGE[0] - ROOF[2]));
 
 /** A wall of upright boards with holes on two floors, [m along the wall, width, sill, height, options]: a joint is one flat strip, a house this long has hundreds. */
 function boarded(f, e, y0, y1, holes) {
   const n = [e.n[0], 0, e.n[1]], mid = UPPER - 0.35;
-  for (const [a, b] of y0 < mid && y1 > mid ? [[y0, mid], [mid, y1]] : [[y0, y1]]) {
-    const here = holes.filter(([, , y]) => y >= a && y < b);
+  for (const [a, b] of [[y0, mid], [mid, y1]]) {
+    const here = holes.filter(([, , y, h]) => y < b && y + h > a);
     for (let t = 0.35; t < e.len; t += 0.35) {
       const hole = here.find(([m, w]) => Math.abs(t - m) < w / 2 + 0.12), [p0, p1] = [at(e, t - 0.018, 0.012), at(e, t + 0.018, 0.012)];
       for (const [c, d] of hole ? [[a, hole[2] - 0.1], [hole[2] + hole[3] + 0.1, b]] : [[a, b]]) if (d > c) f.quad(JOINT, [p0[0], c, p0[1]], [p1[0], c, p1[1]], [p1[0], d, p1[1]], [p0[0], d, p0[1]], n);
