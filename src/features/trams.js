@@ -77,7 +77,7 @@ export default {
     const perInstance = (n, size = 1) => new THREE.InstancedBufferAttribute(new Float32Array(n * size), size).setUsage(THREE.DynamicDrawUsage);
     const lit = { value: 0 }; // lights: 0 off .. 1 night; front and rear lamps burn by day too
     const saloon = { value: 0 }; // the ceiling lamps inside, dimmer by day but never off
-    const haze = { value: ctx.scene.fog?.color ?? new THREE.Color('#b7cbdc') }; // the fog's own colour, so it follows the time of day
+    const haze = { value: ctx.scene.fog?.color ?? new THREE.Color('#b7cbdc') }; // the fog's own colour, so it follows the time of day; the sky in the mirror also glows towards the sunset
     // Cinematic: paint and glass reflect the real sky. Making that map would add a fifth to the load time, so Standard has a painted one.
     const pbr = ctx.quality === 'cinematic', material = (kind) => tramMaterial(THREE, kind === 'interior' ? saloon : lit, haze, kind, pbr && kind !== 'interior');
     // Doors: leaf vertices carry `slide` (how they move), each tram has `door` (0 shut .. 1 open).
@@ -804,10 +804,10 @@ const SHUT = `float shut = smoothstep(${(NEAR * 0.55).toFixed(1)}, ${NEAR.toFixe
 
 /**
  * What a flat side mirrors: a row of houses and trees 13 m away, the street in front of it and the sky above. rgb is the colour,
- * a = 1 where it is open sky. It hangs on world coordinates, so it slides along the side as the tram passes. `blur` in metres.
+ * a = 1 where it is open sky. `haze`: the light on all this; `low`: the sky at the horizon that way. It hangs on world coordinates, so it slides along the side as the tram passes. `blur` in metres.
  */
 const STREET_MIRROR = `float hash1(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
-vec4 streetMirror(vec3 P, vec3 along, float height, vec3 N, vec3 R, float blur, vec3 haze) {
+vec4 streetMirror(vec3 P, vec3 along, float height, vec3 N, vec3 R, float blur, vec3 haze, vec3 low) {
   vec2 axis = along.xy;
   float ahead = dot(R, N), open = smoothstep(0.35, 0.6, abs(N.y));
   float t = 13.0 / max(ahead, 0.08), y = height + R.y * t, u = dot(P.xz + R.xz * t, abs(dot(N.xz, axis)) > 0.66 ? vec2(-axis.y, axis.x) : axis);
@@ -825,7 +825,7 @@ vec4 streetMirror(vec3 P, vec3 along, float height, vec3 N, vec3 R, float blur, 
   tree *= 1.0 - along.z;
   wall = mix(wall, haze * vec3(0.44, 0.37, 0.3), along.z);
   float sky = smoothstep(mix(top, 15.0, along.z) - wy, mix(top, 15.0, along.z) + wy, y), road = 1.0 - smoothstep(-wy, wy, y);
-  vec3 air = mix(haze, haze * vec3(0.42, 0.6, 0.85), smoothstep(0.05, 0.8, R.y));
+  vec3 air = low * mix(vec3(1.0), vec3(0.42, 0.6, 0.85), smoothstep(0.05, 0.8, R.y));
   vec3 c = mix(wall, air, sky);
   c = mix(c, haze * vec3(0.15, 0.2, 0.08) * (1.0 + 2.0 * edge), tree); sky *= 1.0 - tree;
   c = mix(c, haze * vec3(0.24, 0.235, 0.23), road);
@@ -947,7 +947,7 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
         if (gloss > 0.5 && vGlow < 0.9) {
           bool pane = vGlow > 0.005;
           vec3 N = inverseTransformDirection(normal, viewMatrix), V = normalize(vPlace - cameraPosition);
-          vec4 street = streetMirror(vPlace, vAxis, vAt.y, N, reflect(V, N), pane ? 0.3 : 0.9, haze);
+          vec4 street = streetMirror(vPlace, vAxis, vAt.y, N, reflect(V, N), pane ? 0.3 : 0.9, haze, haze);
           float f = 0.05 + 0.95 * pow(1.0 - abs(dot(V, N)), 5.0);
           reflectedLight.indirectSpecular = mix(street.rgb * f * (pane ? 2.6 : 0.8 * (1.0 - dirt)), reflectedLight.indirectSpecular, street.a);
         }`)
@@ -962,7 +962,7 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
       // Standard: glass (0 < glow < 1), and faintly the glossy paint, mirrors the street.
       : `if (${body ? 'vGlow < 0.9 && max(diffuseColor.r, diffuseColor.b) > 0.012' : 'vGlow > 0.005 && vGlow < 0.9'}) {
           vec3 V = normalize(vPlace - cameraPosition), N = inverseTransformDirection(normal, viewMatrix);
-          vec3 mirror = streetMirror(vPlace, vAxis, vAt.y, N, reflect(V, N), vGlow < 0.005 ? 0.9 : 0.3, haze).rgb;
+          vec3 mirror = streetMirror(vPlace, vAxis, vAt.y, N, reflect(V, N), vGlow < 0.005 ? 0.9 : 0.3, haze, airMirrored(reflect(V, N), haze)).rgb;
           float fresnel = pow(1.0 - abs(dot(V, N)), 3.0);
           outgoingLight += mirror * (vGlow < 0.005 ? (0.05 + 0.32 * fresnel) * (1.0 - ${body ? 'dirt' : '0.0'}) : 0.2 + 0.55 * fresnel);
           ${glass ? `${SHUT}
