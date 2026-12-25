@@ -94,6 +94,8 @@ export function createFloor(ctx, isWalk) {
       if ((ctx.bridges?.poolAt(x, z) ?? null) !== null) return 0; // on a pontoon of the harbour pool
       const platform = ctx.platformAt?.(x, z); // tram-platforms.js
       if (platform) return platform;
+      const down = ctx.bridges?.sunkUnder?.(x, z, h); // tunnel-mouths.js
+      if (down !== undefined) return down;
       px = x; pz = z; street = -Infinity;
       ctx.nearestRoad(x, z, 10, covers);
       street = Math.max(street, ctx.trackBedAt?.(x, z) || -Infinity, ctx.stairAt?.(x, z) || -Infinity); // track-beds.js, stairs.js
