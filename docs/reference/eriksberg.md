@@ -31,7 +31,7 @@ Source: the city's aerial photos of 2015, 2017, 2021 and 2023 (open data); 2017 
 - **East of the villa** (-2926,594; -2937,617; -2965,627; -2996,602; -3000,645): **orange-red brick** under low hipped roofs of grey sheet, white balconies in stacks. The game had white and cream, one under a red roof.
 - **The office Sjöporten** (-3045,649): orange-brown brick, one very low grey roof with a hip at each end (in the game a skirt round a flat top, as the house is so wide), a shaft at the north-west corner that rises above it. No balcony is seen on it, though one drone photo was read so before.
 - **-3073,598**: duller brown brick, even rows of windows, a flat dark roof.
-- **-2866,580**: pale walls to the north and east; its roofs and those of the court beside it: [quay-courts.md](quay-courts.md). **-2736,549**: brick in the middle of the north front, all white round the yard. **-2688,551**: brick at the north end, red roof.
+- **-2866,580**: pale walls to the north and east; its roofs and those of the court beside it: [quay-courts.md](quay-courts.md). **-2736,549**: brick in the middle of the north front, all white round the yard; now in seven parts, on the same page. **-2688,551**: brick at the north end, red roof.
 - **Four white point houses** (-2707,452 and neighbours): low grey hipped roofs. **Five north of them** (-2739,416 and on): white, flat white roofs, brick on the lowest floor, the top floor set back to the south (all round in the game).
 - **-3032,475 and -3012,463**: brown brick to the north. **-3020,511**, 38 m: white, striped with balconies to the west.
 - **-3098,537**: a house of the old yard, brick, 7.4 m to the eaves, a steep dark roof with three white dormers and a cross gable to the north. The game had an office of 17 m.

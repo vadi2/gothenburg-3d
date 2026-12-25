@@ -1,5 +1,5 @@
 // Solar panels on villas on Hisingen west of x -2600, read by eye off the city's aerial photo of 2025, field by field
-// (docs/reference/solar-west.md). Only what can be seen plainly.
+// (docs/reference/solar-west.md; the court at (-2802,551) and the nursery at (-3511,113): quay-courts.md). Only what can be seen plainly.
 import { boxMiddle } from './settle.js';
 
 export const LOOKS = {}; // only panels

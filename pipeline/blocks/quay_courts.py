@@ -1,4 +1,4 @@
-"""Two blocks round a yard on Eriksberg's quay and a house on Långströmsgatan whose parts differ in height, each one outline on the map: docs/reference/quay-courts.md.
+"""Three blocks round a yard on Eriksberg's quay and a house on Långströmsgatan whose parts differ in height, each one outline on the map: docs/reference/quay-courts.md.
 Heights are the edges of the roofs in the city's base map (CC0) less the ground at each part, as in ../measure_heights.py; where one part ends is read off its aerial photo of 2025 (CC0).
 The form of the list is told in ../split_blocks.py."""
 
@@ -15,7 +15,7 @@ BLOCKS = [
         (15.6, [-28520,-5588,-28409,-5567,-28355,-5849,-28469,-5885,-28515,-5616]),  # -2844,-573 east wing, 340 m2
         (17.5, [-28355,-5849,-28328,-5992,-28412,-6026,-28503,-6035,-28511,-5904,-28467,-5897,-28469,-5885]),  # -2842,-595 south-east, 248 m2
     ]),
-    # The block beside it under red roofs: ridged houses of two heights with flat stairs between them
+    # The block beside it under red roofs: ridged houses of three heights with flat stairs between them
     ((-27883, -5872), 37, [
         (21.1, [-28218,-5353,-28235,-5365,-28348,-5434,-28337,-5497,-28309,-5497,-28301,-5533,-28285,-5531,-28189,-5504,-28192,-5478,-28152,-5448]),  # -2825,-544 west corner, 207 m2
         (21.9, [-28218,-5353,-28152,-5448,-28123,-5427,-28197,-5338]),  # -2817,-539 stair, 36 m2
@@ -36,6 +36,16 @@ BLOCKS = [
         (15.6, [-28268,-5620,-28236,-5796,-28124,-5774,-28156,-5594]),  # -2820,-570 west, 207 m2
         (16.6, [-28236,-5796,-28228,-5837,-28098,-5815,-28106,-5786,-28121,-5789,-28124,-5774]),  # -2817,-581 stair, 54 m2
         (18.4, [-28228,-5837,-28209,-5941,-28056,-5899,-28079,-5814,-28098,-5815]),  # -2814,-587 south-west, 151 m2
+    ]),
+    # The block of brick and plaster to the east, high corners and ends under red sheet and lower houses under tiles between them
+    ((-27227, -5330), 16, [
+        (16.5, [-27425,-5166,-27460,-5277,-27468,-5365,-27577,-5365,-27572,-5133]),  # -2751,-522 north-west, 269 m2
+        (14, [-27468,-5365,-27485,-5560,-27596,-5560,-27594,-5539,-27637,-5500,-27577,-5386,-27577,-5365]),  # -2754,-544 west, lower, 249 m2
+        (16.8, [-27485,-5560,-27507,-5817,-27627,-5848,-27596,-5560]),  # -2755,-569 south-west, 311 m2
+        (14.1, [-27425,-5166,-27229,-5209,-27227,-5330,-27460,-5277]),  # -2734,-524 north, lower, 257 m2
+        (14.6, [-27229,-5209,-27089,-5235,-27092,-5321,-27115,-5329,-27227,-5330]),  # -2716,-528 north-east, 147 m2
+        (14.6, [-27115,-5329,-27122,-5475,-27236,-5475,-27227,-5330]),  # -2718,-540 east, lower, 164 m2
+        (16.6, [-27122,-5475,-27128,-5612,-27110,-5613,-27112,-5734,-27253,-5760,-27236,-5475]),  # -2718,-567 south-east, 343 m2
     ]),
     # Långströmsgatan: a house of cream brick, seven floors at the crossing and five along the street
     ((-38649, 20215), 8, [
