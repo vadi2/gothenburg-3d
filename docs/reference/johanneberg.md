@@ -87,7 +87,7 @@ Put right: the student housing (2 to 5.5 m too low), Terrassgatan's block (1.7 m
 (12.6 m, now 9 under its tiles and 7.5 under sheet; the south-east wing at 634,2563 measures 11.3 and keeps its 12.6: the edge is 7 to 8 m over the ground at the entrance, a floor more shows downhill), and Fysik (533,1881), one outline of 9.8 m: its high wings round the yard have 16.9 m.
 **Chemistry and mathematics** (617,1803 and 621,1910) are cut the same way: chemistry's west wing 27.3 m and long house 18.2 m under red-brown felt, a white front 13.6 m high, low halls in the north and east;
 mathematics' east house 16.6 m under brown felt, the low house round two courts 10.2 m with a strip of pale sheet in the north. Physics has dark wings and a white roof in the east. **Guessed:** how many floors (seven, five, three; four, two), the walls of the white front.
-**Left as they are:** the round hotel tower, the car park at 716,2335 and the round roof at 1018,1753, whose outlines mix several levels.
+**Left as they are:** the round hotel tower and the round roof at 1018,1753, whose outlines mix several levels.
 
 ## The small houses between the others
 
@@ -108,6 +108,22 @@ game's ground, which is smoother than the real one; sheds are held to 2.4 to 3.4
 **Two building sites that are none.** The map marks the wood west of Eklandagatan (1143,1573) and the ground by the old Holtermanska hospital (298,1885) as building sites, so the game paved them and set out
 containers and huts. **Seen** in the aerial photo of 2025: untouched wood; a car park with a grove and lawns. `pipeline/johanneberg_ground.py` takes both away and draws the hospital's lawns and the one in the court at 305,2035.
 **Guessed:** how far that court's lawn goes on in the shade of its southern house.
+
+# Johannebergskyrkan
+
+Sigfrid Ericson, 1938 to 1940. `src/features/landmarks/johannebergskyrkan.js`. From the architect's drawing of the south side and three photographs of 2017 in the parish's guide to the church, tegelfogen.se, the
+aerial photo of 2025 and the base map. **Written:** hand-made yellow brick on dark granite, doors clad in copper, 62 m to the top of the cross. **Seen:** nave and chancel under one ridge; the long south slope grey, the
+north slope, the apse and the low top of the tower green; five tall round-arched windows with white bars in the south; a round window over the entrance in the east, and before it a shallow vault of copper on
+four dark columns; on the tower a clock without a dial, twelve studs and two hands on the brick, and in each side of the belfry a niche with green louvres. **Measured** (base map, metres above the sea): eaves
+76.4 and 77.7, ridge 80.6, gallery 101.7, eaves of the tower 115.8, cross 122.6; the ground at the entrance 61.7. **Read off the drawing:** the sizes of windows and doors. **Guessed:** the windows of the north side.
+
+# The car park on Betongvägen
+
+Tengbom, 2015 (714,2335). `src/features/landmarks/campus-deck.js`, cars and ramp in `src/features/campus-deck-cars.js`. From eight photographs by the maker of its screens, the aerial photo of 2025, the base map and the laser ground.
+**Written:** perforated sheets of weathering steel and of aluminium. **Seen:** the steel in the west and south, green sheets in the east, floors as pale bands behind them; a glazed stair house at the south-western corner; two fields
+of tilted plates in blue, teal and yellow over the lane; an open deck with about forty cars, a ramp with planted beds, a small grey stair house in the north. **Measured:** the outline; the deck falls from 56.4 m above the sea in
+the north to 55.0 m in the south, 8 m over the lane; the ramp climbs from 53.7 m. **Read off the photographs:** the screen stands 4 m over the deck in the south and gets lower along the lane.
+**Left out:** the floors inside are not open to the bike. The game's street at the foot of the ramp lies about 1.5 m lower than the real one, so the first 15 m of the ramp are steeper than they should be.
 
 # Doors
 OpenStreetMap has 226 doors on 99 houses in the outline of Johanneberg (state of 24 December 2026), nearly all exactly on the walls the game draws. `pipeline/entrances.py` takes them over; exits for

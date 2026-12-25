@@ -1,17 +1,15 @@
-// Göteborgs Lagerhus and Johannebergskyrkan. Landala kapell is in landala.js.
+// Göteborgs Lagerhus. Landala kapell is in landala.js, Johannebergskyrkan in johannebergskyrkan.js.
 // Plans follow the map outlines; the pale walls and the brown-red roof of the warehouse come from the map data.
-// Everything else (heights, roofs, materials of the churches, windows, doors, ornament) is an interpretation.
+// Everything else (heights, roofs, windows, doors, ornament) is an interpretation.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
 const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre'), wood = (hex) => paint(hex, 'wood');
 const STORE = plaster('#e2cfa6'), STORE_RIB = plaster('#ead9b6'), STORE_LOW = stone('#a99f8c'), STORE_ROOF = paint('#8c6a5c', 'tile'), HATCH = wood('#3f5a4a'), HATCH_BAR = wood('#567262');
-const CLAY = brick('#9a7462'), CLAY_TRIM = stone('#d3c7b0'), PATINA = metal('#84a897');
-const OAK = wood('#4a3424'), OAK_BAR = wood('#694a31'), LOUVRE = wood('#2c2a27'), TIN = metal('#4c5254'), IRON = '#26282a';
+const OAK = wood('#4a3424'), OAK_BAR = wood('#694a31'), TIN = metal('#4c5254'), IRON = '#26282a';
 
 export default [
   { name: 'Göteborgs Lagerhus', at: [-783, 562.5], origin: [-783, 562.5], heading: 128.3, door: [0, -13], build: warehouse },
-  { name: 'Johannebergskyrkan', at: [810, 1793], origin: [810, 1793], heading: 22.7, door: [29, -1], hall: true, build: johanneberg },
 ];
 
 const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
@@ -48,33 +46,4 @@ function warehouse(p, f, drop) {
     for (let i = 0; i <= 5; i++) f.block(...at(e, Math.min(Math.max((i * e.len) / 5, 0.4), e.len - 0.4)), e.n[0], e.n[1], 0.75, 0.5, EAVE - 0.35, 0.22, STORE_RIB);
     f.row(span(e, 5, e.len - 5), 3, EAVE + 0.7, 1.4, 1.5, w); f.row(span(e, 8.6, e.len - 8.6), 1, EAVE + 3.4, 1.3, 1.3, { ...w, arch: true, sill: 0 });
   }
-}
-
-/** Johannebergskyrkan: a tall plain brick hall on a slope, round apse to the west, a slim bell turret on the ridge. */
-function johanneberg(p, f, drop) {
-  const nave = rect(-24, 24, -8.3, 8.5), porch = rect(23.8, 27.1, -3.2, 1.4), wing = rect(-21.5, -15.2, 8.3, 10.5), wing2 = rect(-18.2, 22, -10.5, -8.2), E = 10.4;
-  const w = { frame: CLAY_TRIM, fw: 0.14, bars: [2, 7], sill: 0.16, lit: 1, arch: true };
-  const dress = (r, eave, low = -1.4) => { f.band(r, -drop, low, 0.16, C.granite); f.walls(r, low, eave, CLAY); f.band(r, eave - 0.35, eave, 0.3, CLAY_TRIM); };
-  dress(nave, E); f.hip(-24, 24, -8.3, 8.5, E, 16.6, PATINA, { over: 0.5, end: 0, wall: CLAY });
-  // South: eight tall windows between thin buttresses. North: a lower aisle with small windows under it.
-  const [n, , s, west] = edges(nave), S = span(s, 0.8, 38.6);
-  f.row(S, 8, 2.2, 1.7, 6.6, w); for (let i = 0; i <= 8; i++) { const q = at(S, (S.len * i) / 8); f.block(...q, 0, 1, 0.84, -drop, -1.4, 0.56, C.granite); f.block(...q, 0, 1, 0.7, -1.4, 8.9, 0.45, CLAY); }
-  for (const t of [0.4, s.len - 0.4]) pipe(p, s, t, t < 1 ? 0 : -4, E - 0.35);
-  f.row(n, 11, 6.4, 1.5, 2.6, { ...w, bars: [1, 3] });
-  dress(wing2, 5); { const [a, b, c, d] = p.grow(wing2, 0.3); f.quad(PATINA, [a[0], 5, a[1]], [b[0], 5, b[1]], [c[0], 5.7, -8.3], [d[0], 5.7, -8.3], [0, 1, -0.3]); } f.row(edges(wing2)[0], 9, 2.2, 1.1, 1.6, { ...w, arch: false, bars: [1, 1], lit: 0.6 });
-  dress(wing, 6.2, -3); { const [a, b, c, d] = p.grow(wing, 0.3); f.quad(PATINA, [a[0], 7, 8.5], [b[0], 7, 8.5], [c[0], 6.2, c[1]], [d[0], 6.2, d[1]], [0, 1, 0.3]); }
-  f.row(edges(wing)[2], 2, 2, 1, 2.4, { ...w, bars: [1, 2] }); { const e = edges(wing)[2]; f.window(...at(e, e.len / 2), 0, 1, -3.7, 1.4, 2.5, { proud: 0.17, glass: OAK, frame: CLAY_TRIM, fw: 0.2, out: 0.14, bars: [1, 1], bar: OAK_BAR, hood: 0.7 }); }
-  // Round apse.
-  const c = [-23.8, -1.9], ring = []; for (let i = 0; i <= 8; i++) { const a = Math.PI * (0.5 + i / 8); ring.push([c[0] + Math.cos(a) * 3.4, c[1] + Math.sin(a) * 3.9]); }
-  dress(ring, 8.4, -4); for (let i = 0; i < 8; i++) { const a = p.grow(ring, 0.35); f.tri(PATINA, [a[i][0], 8.4, a[i][1]], [a[i + 1][0], 8.4, a[i + 1][1]], [-23.9, 10.1, -1.9], [-1, 1, 0]); }
-  for (const i of [1, 3, 4, 6]) f.row(edges(ring)[i], 1, 3, 0.7, 3.4, { ...w, bars: [0, 4] });
-  for (const z of [-6.4, 5.4]) f.window(-24, z, -1, 0, 3, 1.1, 5, { ...w, bars: [1, 5] });
-  // Entrance front to the east.
-  dress(porch, 5.6, 0.4); f.hip(23.8, 27.1, -3.2, 1.4, 5.6, 7.4, PATINA, { over: 0.3, end: 0, wall: CLAY });
-  f.window(27.1, -0.9, 1, 0, 0.4, 2, 3.4, { arch: true, glass: OAK, frame: CLAY_TRIM, fw: 0.35, out: 0.2, bars: [1, 2], bar: OAK_BAR }); p.steps(27.3, -0.9, 1, 0, 3.6, 0.4, 0.8);
-  for (const z of [-5.8, 5.2]) f.window(24, z, 1, 0, 2, 1.3, 5, { ...w, bars: [1, 5] }); f.window(24, 0.1, 1, 0, 8.6, 1.5, 3.8, { ...w, bars: [1, 4] });
-  p.box(0.14, 2, 0.14, C.gold, 24.3, 17.6, 0.1); p.box(0.14, 0.14, 1.1, C.gold, 24.3, 17.9, 0.1);
-  // Turret on the ridge near the entrance.
-  const T = rect(16.6, 19.6, -1.4, 1.6); f.walls(T, 14.4, 20.4, PATINA); f.band(T, 20.1, 20.4, 0.25, PATINA); for (const e of edges(T)) f.row(e, 2, 17.2, 0.7, 2.3, { arch: true, glass: LOUVRE, frame: PATINA, fw: 0.1, bars: [0, 5], margin: 0.3 });
-  p.lathe([[2.05, 20.4], [1.3, 21.4], [0.5, 22.4], [0.28, 25.4], [0.04, 27.4]], 8, PATINA, 18.1, 0, 0.1); p.ball(0.2, C.gold, 18.1, 27.5, 0.1); p.box(0.1, 1.3, 0.1, C.gold, 18.1, 28.2, 0.1); p.box(0.1, 0.1, 0.75, C.gold, 18.1, 28.4, 0.1);
 }
