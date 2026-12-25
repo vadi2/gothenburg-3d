@@ -71,7 +71,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('gamNorth', [
   [2757.5, -3087.6, yellowSchool({ works: [{ at: [2719, -3079.5, 2793.5, -3095.2, 2792.9, -3098, 2718.4, -3082.2], skin: 'panel', walls: 0.3 }] })],
   // A nursery in timber, in building when the photo was taken: its roof was trusses then
   [2879.4, -3092.4, { style: WOOD, walls: ['#b9a184'], brick: 1, plain: 1, roof: 'gabled', tiles: 1, sheet: '#7c868c', pitch: 0.25, fresh: 1 }, 80, 1],
-  [2438.2, -2968.9, modern('#b98f62', '#4d565d', { solar: { at: [[2431, -2998, 2440, -2965, 9], [2443, -2985, 2448, -2946, 4]] } })], // a nursery
+  [2438.2, -2968.9, modern('#b98f62', '#4d565d', { solar: { at: [[2431, -2998, 2440, -2965, 9], [2441.8, -2971.6, 2446, -2942, 5]] } })], // a nursery
   // Cottages of 1916 to 1925, three of them from 1988, and the one of two storeys
   ...all(cottage(), [[2400.2, -3017.1], [2404.9, -2992.6], [2413.8, -2968.9], [2413.8, -2949.3], [2421.8, -2931.1], [2444.8, -2911.2], [2424.1, -2909.6], [2475.9, -2909.3], [2472.8, -2888.9], [2427.8, -2887.6], [2449.6, -2871.4]]), [2475.8, -2864.5, cottage({ felt: '#8d5f52' })], [2394.3, -3048.9, cottage({ pitch: 0.6 })],
   // Nylöse kyrka: walls hung with grey-brown slate, tall white windows, a steep roof of dark slate and a thin spire on its ridge. Its hall behind it
