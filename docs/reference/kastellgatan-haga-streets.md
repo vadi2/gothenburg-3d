@@ -2,13 +2,13 @@
 
 For T47, beside [skanstorget.md](skanstorget.md) (the square seen from the hill) and [kommendantsangen.md](kommendantsangen.md) (age and material of each house, without colours). Source: photo set [skanstorget-report], the city's report on the square,
 2022, pages 21 to 25, spring, mostly in the shade of the street. **Seen** unless marked (w) written or (a) assumed. Colours are words: the photos are small and blue in the shade.
-Compared in Standard on f76e0151; not in Cinematic. **In the game heights, roofs and the width of the streets are right; Kastellgatan and Skolgatan have walls of the wrong material, and Skansberget's foot is bare.**
+Compared in Standard on f76e0151, Östra Skansgatan on 80e3921c; not in Cinematic. **In the game heights, roofs and the width of the streets are right; Kastellgatan and Skolgatan have walls of the wrong material, and Skansberget's foot is bare.**
 
 ## Kastellgatan, downhill towards the square
 From -624,1360 facing yaw 37, and -664,1413 facing yaw 34.
 - **Left, the corset factory (-624,1323): pale yellow brick with thin red-brown stripes**, closer together lower down; ground floor all red-brown. Large windows with small green panes, some under round arches. The top floor has no windows towards the street corner but a tall blind arch with a pattern of bricks inside, and small squares under the eaves. In the game red brick with a few yellow bands, equal white windows, a grey plastered foot with a shop front and a gym's sign.
 - **It stands above the street on a wall of dark, rough stone**, about 4 to 6 m high (a), topped by an iron railing, with old trees and climbers over it. A paved ramp goes up to the house between this wall and a lower one. In the game the ramp is there, with a thin pale wall about as high as a person; no dark stone.
-- **Right, five to six floors of brick, a different one for each house**, four or five houses, uphill to downhill:
+- **Right, five to six floors of brick, a different one for each house**, four houses (a), uphill to downhill:
   1. grey-white brick with yellow patterns and arches over a tan-brown brick ground floor with small shops and a pale stone foot;
   2. a pale house with red-brown window frames over a smooth red-brown ground floor, perhaps plaster (a);
   3. dark brown brick over a ground floor of rough red-brown stone, narrow windows in pairs under round arches;
