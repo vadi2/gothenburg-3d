@@ -1,4 +1,4 @@
-// Krokslätt north of z 2300: roofs of houses that have their walls from another table, which gave all of them one of five colours. Colour and shape read house by house
+// Krokslätt north of z 2300: roofs of houses that have their walls from another table, which gave whole streets the same colour. Colour and shape read house by house
 // off the city's aerial photo of 2025, docs/reference/krokslatt-north.md.
 import { boxMiddle } from './settle.js';
 
@@ -20,12 +20,12 @@ export const ROOFS = [
   // The slabs down the slope from Eklandagatan
   [1314, 1923, '#b09890'], [1304, 1956, '#b09890'], [1293, 1990, '#b8a098'], [1282, 2023, '#d8a898', 'u@-15:7.2 u@5:4.8 u@15.5:4.8'], [1271, 2056, '#b89890'], [1238, 2092, '#b08070'], [1220, 2148, '#b88878'],
   [1199, 2215, '#b88870'], [1241, 1807, '#907868'],
-  // The row down Eklandagatan towards the hill: red towards the garden, dormers towards the street
+  // The row on Södra vägen; one colour for both slopes, though the photo has the garden side redder
   [1322, 1467, '#b88868', 'u@-9:1.2 u@-3:2.4 u@3:2.4 u@9:1.2 d@-8:2.4 d@-2:3.6 d@4:3.6 d@9:2.4'], [1334, 1487, '#a87068', 'u@-7.5:1.2 u@-5:1.2 u@3:1.2 u@6:1.2'],
   [1344, 1506, '#a87870', 'u@-5:1.2 u@4.5:1.2'], [1355, 1524, '#986868', 'u@-8.5:2.4 u@-5:2.4 u@-1.5:2.4 u@3:2.4 u@6.5:2.4 d@-2:7.2 d@7:3.6'], [1364, 1544, '#c09080', 'u@-7:2.4 u@-2:2.4 d@-7:2.4'],
   // Slabs and flats further down
   [1422, 1911, '#d8d8d8'], [1458, 1952, '#d8d8d0'],
-  [1567, 1896, '#c08a68', 'Hip u@-28:1.2 u@-24:1.2 u@-20:1.2 u@-16:1.2 u@-12:1.2 u@-8:1.2 u@-4:1.2 d@-29:1.2 d@-21:1.2 d@-13:1.2 d@-5:1.2 u@6:1.2 d@14:1.2'],
+  [1567, 1896, '#c08a68', 'Hip u@-24:1.2 u@-20:1.2 u@-16:1.2 u@-12:1.2 u@-8:1.2 u@-4:1.2 d@-21:1.2 d@-13:1.2 d@-5:1.2 u@6:1.2 d@14:1.2'],
   [1463, 1707, '#b07c60', 'Hip U@-32:4.5 U@-18:4 U@-1:4 U@16:4 D@-25:6 D@-14:6 D@2:5 D@18:5 D@35:5'],
   [1427, 1726, '#d0a080'], [1563, 2007, '#b88878'], [1543, 2017, '#c89880'], [1582, 2048, '#887068'],
   // The house in the middle of Olofshöjd: brown sheet among the orange tiles of the homes

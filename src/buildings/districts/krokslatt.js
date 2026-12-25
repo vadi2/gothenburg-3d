@@ -52,7 +52,7 @@ const HOUSES = [
   // Mölndalsvägen northwards: a row of shops with two slabs behind it, and the slabs up to Södra vägen.
   [1630, 2011, 'krokShops'], [1597, 1978, 'krokSlab'], [1635, 2044, 'krokSlab'], [1567, 1896, 'krokTiled'],
   [1463, 1707, 'krokGrey'], [1427, 1726, 'krokRed'],
-  // Between Gyllenkrooksgatan and Rudedammsgatan: slabs of red brick, white houses, and small ones down the slope.
+  // Between Gyllenkrooksgatan and Rudedammsgatan: slabs of red brick, and small houses down the slope.
   [1422, 1911, 'krokTerrace'], [1458, 1952, 'krokTerrace'], [1562, 2007, 'krokCream'],
   [1543, 2017, 'krokCream'], [1582, 2048, 'krokPale'], [1464, 2010, 'krokGreyWood'], [1491, 2001, 'krokBlueWood'], [1513, 1992, 'krokWhiteWood'],
   // The block between Thorburnsgatan and Framnäsgatan with the red corner house.

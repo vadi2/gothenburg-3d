@@ -1,4 +1,4 @@
-// Krokslätt north of z 2300: flats by Eklandagatan and Mölndalsvägen whose roofs are more than a colour. After the city's aerial photo of 2025;
+// Krokslätt north of z 2300: flats by Utlandagatan and Mölndalsvägen whose roofs are more than a colour. After the city's aerial photo of 2025;
 // the rise of the roofs is a guess from it. docs/reference/krokslatt-north.md
 import { LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
@@ -10,43 +10,43 @@ function field([ax, az], [bx, bz], [cx, cz]) {
   return { long, wide, quad: (u0, v0, u1, v1) => [p(u0, v0), p(u1, v0), p(u1, v1), p(u0, v1)].flat(), p };
 }
 
-/** A brown ridge roof, with a hip where `hips` says so at its two ends, and solar panels over most of both slopes. */
+/** A brown ridge roof with solar panels over most of both slopes. `first`, `last`: a hip at that end. */
 function solarRoof(a, b, c, [first, last]) {
-  const { long, wide, p } = field(a, b, c), rise = 2.4, half = wide / 2, skin = 'brown';
-  const slope = (corners, more) => ({ at: corners.map(([u, v]) => p(u, v)).flat(), ridge: 1, ...more });
-  const u0 = first ? half : 0, u1 = long - (last ? half : 0), edge = 1.5, up = 0.12 + (rise * edge) / half, top = half - 0.35;
-  const sides = [[0, 1], [wide, -1]].flatMap(([v, to]) => [
-    slope([[0, v], [long, v], [u1, half], [u0, half]], { skin, rise }),
-    slope([[u0 + 1, v + to * edge], [u1 - 1, v + to * edge], [u1 - 1, v + to * top], [u0 + 1, v + to * top]], { skin: 'panel', walls: up, rise: (rise * (top - edge)) / half }),
+  const { long, wide, quad, p } = field(a, b, c), rise = 2.4, half = wide / 2, edge = 1.5, top = half - 0.35;
+  const u0 = first ? half : 0, u1 = long - (last ? half : 0);
+  const face = (...corners) => ({ at: corners.flatMap(([u, v]) => p(u, v)), ridge: 1, skin: 'brown', rise });
+  const pieces = [[0, 1], [wide, -1]].flatMap(([v, to]) => [
+    face([0, v], [long, v], [u1, half], [u0, half]),
+    { at: quad(u0 + 1, v + to * edge, u1 - 1, v + to * top), ridge: 1, skin: 'panel', walls: 0.12 + (rise * edge) / half, rise: (rise * (top - edge)) / half },
   ]);
-  const ends = [];
-  if (first) ends.push(slope([[0, 0], [0, wide], [half, half], [half, half]], { skin, rise }));
-  if (last) ends.push(slope([[long, 0], [long, wide], [long - half, half], [long - half, half]], { skin, rise }));
-  return [...sides, ...ends];
+  if (first) pieces.push(face([0, 0], [0, wide], [half, half], [half, half]));
+  if (last) pieces.push(face([long, 0], [long, wide], [long - half, half], [long - half, half]));
+  return pieces;
 }
 
-/** One of the white twins by Eklandagatan: a grey ridge roof along the street and one behind it, both full of white dormers. `at`: the corner towards north-west. */
-function twin(at) {
-  const [x, z] = at, along = [0.258, 0.966], { quad, p } = field(at, [x + along[0], z + along[1]], [x + along[0] + along[1], z + along[1] - along[0]]);
-  const white = (u0, v0, u1, v1, walls) => ({ at: quad(u0, v0, u1, v1), skin: 'cream', walls });
+/** One of the white twins on Utlandagatan: a grey ridge roof along the street and one behind it, both full of white dormers. `x`, `z`: the corner towards north-west. */
+function twin([x, z]) {
+  const { quad, p } = field([x, z], [x + 0.258, z + 0.966], [x + 1.224, z + 0.708]); // along the street, then away from it
+  const box = (u0, v0, u1, v1, walls) => ({ at: quad(u0, v0, u1, v1), skin: 'cream', walls });
   return [
     { at: quad(0, 0, 23.4, 10.8), skin: 'drab', rise: 2.6 },
-    ...[4.2, 8.1, 12, 15.9, 19.8].map((u) => white(u, 0.5, u + 2.3, 4, 2.1)),
-    white(8, 6.6, 11.5, 10.2, 2.1), white(15.5, 6.6, 20.5, 10.2, 1.9),
+    ...[4.2, 8.1, 12, 15.9, 19.8].map((u) => box(u, 0.5, u + 2.3, 4, 2.1)),
+    box(8, 6.6, 11.5, 10.2, 2.1), box(15.5, 6.6, 20.5, 10.2, 1.9),
     { at: [...p(7.2, 9.5), ...p(7.2, 22.6), ...p(14.2, 22.6), ...p(14.2, 9.5)], skin: 'drab', rise: 2.2 },
-    ...[11.8, 15.3, 18.8].map((v) => white(7.9, v, 11, v + 2.2, 1.9)),
-    white(14.2, 11, 17.2, 22.4, 0.3), // a terrace along the south side
+    ...[11.8, 15.3, 18.8].map((v) => box(7.9, v, 11, v + 2.2, 1.9)),
+    box(14.2, 11, 17.2, 22.4, 0.3), // a terrace along the south side
   ];
 }
 
+const STREET_SLAB = [[1484.9, 1772.4], [1533, 1853.6], [1545.2, 1846.4]]; // three corners of its roof
 const slab = (works) => ({ style: LAMELLA, walls: ['#ab7f55'], brick: 1, roof: 'flat', felt: '#6d6461', cap: '#6d6461', board: 0.15, balcony: { cols: ['#b9a287'], every: 3, min: 7 }, works });
 const white = (works) => ({ style: LAMELLA, walls: ['#e4e4e0'], roof: 'flat', felt: '#8d867d', cap: '#8d867d', board: 0.15, balcony: { cols: ['#5b6064'], every: 3, min: 7 }, works });
 
 export const LOOKS = {
   northSolarStreet: slab([
-    ...solarRoof([1484.9, 1772.4], [1533, 1853.6], [1545.2, 1846.4], [1, 1]),
+    ...solarRoof(...STREET_SLAB, [1, 1]),
     // lift houses in the slope towards the street
-    ...[[21, 9], [61.5, 9]].map(([u, v]) => ({ at: field([1484.9, 1772.4], [1533, 1853.6], [1545.2, 1846.4]).quad(u, v, u + 4.5, v + 3), skin: 'pale', walls: 2.2 })),
+    ...[21, 61.5].map((u) => ({ at: field(...STREET_SLAB).quad(u, 9, u + 4.5, 12), skin: 'pale', walls: 2.2 })),
   ]),
   // Four lengths, each a step to the side
   northSolarSlope: slab([
