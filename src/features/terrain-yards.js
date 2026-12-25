@@ -180,7 +180,8 @@ function* place(ctx) {
   };
 
   for (const [kind, [ax, az], [bx, bz], count, rot, paints, high, [wide, tall, long] = [1, 1, 1]] of GOODS) for (let i = 0; i < count; i++) {
-    const h = (q) => hash(ax * 10 + i, az * 10, q), part = count > 1 ? i / (count - 1) : 0, x = ax + (bx - ax) * part, z = az + (bz - az) * part;
+    const h = (q) => hash(ax * 10 + i, az * 10, q), part = count > 1 ? i / (count - 1) : 0, x = ax + (bx - ax) * part, z = az + (bz - az) * part, lane = ctx.nearestRoad(x, z, 8);
+    if (lane && lane.dist < (lane.seg.width || 0) / 2 + KINDS[kind].hx * wide) continue; // the map has a lane here
     for (let level = 0; level < high && (!level || h(20 + level) < 0.65); level++) {
       const paint = paints ? PAINTS[paints[(i + level) % paints.length]] : [1, 1, 1], worn = 0.8 + 0.4 * h(40 + level);
       out[kind].push({ x, z, rot: rot + (h(30 + level) - 0.5) * 0.04 + (h(50) < 0.5 ? Math.PI : 0), level, wide, tall, long, tint: paint.map((v) => v * worn) });

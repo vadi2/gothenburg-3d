@@ -47,8 +47,10 @@ export default {
     }
 
     for (const [cx, cz, a, b, high, turn, stuff] of PILES) {
-      const [colours, loose] = STUFF[stuff], cos = Math.cos(turn), sin = Math.sin(turn), rough = loose > 0.1 ? 0.22 : 0.06, r = Math.sqrt(a * b);
-      const around = Math.round(10 + 2.5 * r), rings = Math.round(3 + r * 0.7), tone = (q) => rgb(colours[Math.floor(hash(cx, cz + q, 5) * colours.length)]);
+      const [colours, loose] = STUFF[stuff], cos = Math.cos(turn), sin = Math.sin(turn), rough = loose > 0.1 ? 0.2 : 0.03, r = Math.sqrt(a * b);
+      const around = Math.round(14 + 6 * r), rings = Math.round(4 + 1.8 * r), pick = (q) => rgb(colours[Math.floor(hash(cx, cz + q, 5) * colours.length)]);
+      const even = [0, 1, 2].map((i) => colours.reduce((sum, c) => sum + rgb(c)[i], 0) / colours.length);
+      const tone = (q) => { const c = pick(q), light = 0.75 + 0.4 * hash(cz, cx + q, 13); return even.map((v, i) => (0.6 * v + 0.4 * c[i]) * light); }; // small things, seen as one mass
       const at = (i, j) => { // ring i from the top, corner j
         const w = j % around, e = i / rings, phi = (w + (i % 2) / 2) / around * 2 * Math.PI, wide = 1 + 0.12 * Math.sin(2 * phi + cx) + 0.07 * Math.sin(5 * phi + cz), h = i ? hash(cx + i, cz + w, 2) - 0.5 : 0;
         const u = a * e * wide * Math.cos(phi), v = b * e * wide * Math.sin(phi), x = cx + u * cos - v * sin, z = cz + u * sin + v * cos;
@@ -62,9 +64,9 @@ export default {
         if (!(i % 2) && i) pos.push(...p, ...q, ...s);
       }
       add(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(pos, 3)), tone);
-      for (let n = Math.min(130, Math.round(loose * Math.PI * a * b)), k = 0; k < n; k++) {
+      for (let n = Math.min(260, Math.round(loose * 1.6 * Math.PI * a * b)), k = 0; k < n; k++) {
         const e = Math.sqrt(hash(cx, k, 6)) * 0.97, phi = hash(cz, k, 7) * 2 * Math.PI, u = a * e * Math.cos(phi), v = b * e * Math.sin(phi), x = cx + u * cos - v * sin, z = cz + u * sin + v * cos;
-        const long = 0.5 + 2 * hash(k, cx, 8) ** 2, piece = new BoxGeometry(long, 0.06 + 0.5 * hash(k, cz, 9) ** 2, 0.15 + 0.9 * hash(k, cx, 10) ** 2), c = tone(k * 0.37 + 0.1);
+        const long = 0.4 + 2 * hash(k, cx, 8) ** 3, piece = new BoxGeometry(long, 0.06 + 0.5 * hash(k, cz, 9) ** 2, 0.15 + 0.9 * hash(k, cx, 10) ** 2), c = pick(k * 0.37 + 0.1);
         add(piece.rotateZ((hash(k, cx, 11) - 0.5) * 1.6).rotateY(hash(k, cz, 12) * 6.3).translate(x, ctx.heightAt(x, z) + high * (1 - e) ** 0.85 + 0.05, z), () => c);
       }
       ctx.addCollider(Float64Array.from({ length: 20 }, (_, i) => { const p = (i >> 1) * Math.PI / 5, u = 0.8 * a * Math.cos(p), v = 0.8 * b * Math.sin(p); return i % 2 ? cz + u * sin + v * cos : cx + u * cos - v * sin; }), 'landmark');
