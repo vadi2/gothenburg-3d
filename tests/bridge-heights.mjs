@@ -91,7 +91,7 @@ for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
 }
 { // Kerbs, lines and wear of a street go under a bridge with it, instead of across the bridge.
   const ctx = { groundAt: heightAt, heightAt: (x, z) => surfaceAt(x, z)?.y ?? heightAt(x, z) };
-  for (const [x, z, what] of [[-3743, 2248, 'Älvsborgsbron'], [178, -710, 'Hisingsbron'], [1392, -2485, 'the railway by Marieholm']]) {
+  for (const [x, z, what] of [[-3743, 2248, 'Älvsborgsbron'], [178, -710, 'Hisingsbron'], [1393, -2488, 'the railway by Marieholm']]) {
     const above = ctx.heightAt(x, z) - heightAt(x, z), y = streetY(ctx, x, z) - heightAt(x, z);
     check(`the street under ${what} has its kerbs on the ground`, above > 3 && y === 0, `${y.toFixed(1)} m, the bridge ${above.toFixed(1)} m`);
   }
