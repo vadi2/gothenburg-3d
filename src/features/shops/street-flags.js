@@ -44,7 +44,7 @@ export function hangFlags(ctx, segments) {
   ctx.onUpdate((dt) => {
     if (!(group.visible = ctx.camera.position.distanceTo(center) < VIEW + radius)) return;
     time.value = (time.value + dt) % 3600;
-    wire.update(dt);
+    wire.update();
   });
   ctx.stats.streetFlags = lines.length;
 }

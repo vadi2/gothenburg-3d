@@ -131,7 +131,7 @@ function createLoading() {
    */
   async function tidy() {
     const from = performance.now();
-    clearing.register(old);
+    clearing.register(old, null);
     old = null;
     const scraps = []; // never written to, so they take hardly any real memory. All kept: one thrown away at once goes with a small clearing up, and the large one never comes
     while (!cleared && performance.now() - from < TIDY) {
