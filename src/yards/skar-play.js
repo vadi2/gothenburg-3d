@@ -56,7 +56,9 @@ export const onGround = (ctx, things) => things.map(([sort, x, z, rot, luck, pai
 /** These things if the first of them is in the yard, else null. inside(x, z): is that in the yard? */
 export const thingsIn = (ctx, inside, things) => (inside(things[0][1], things[0][2]) ? onGround(ctx, things) : null);
 
-export const skarPlay = (ctx) => PLACES.map(([x, z, r, things]) => ({ x, z, r, edge: [], things: onGround(ctx, things) }));
+/** Playgrounds the map does not have, from a list like PLACES. */
+export const placesOf = (ctx, list) => list.map(([x, z, r, things]) => ({ x, z, r, edge: [], things: onGround(ctx, things) }));
+export const skarPlay = (ctx) => placesOf(ctx, PLACES);
 
 /** What stands in the nursery the map has west of Förtroligheten and on the playgrounds at 2485, 2330 and 2588, 1433, or null in another yard. inside(x, z): is that in the yard? */
 export const nurseryThings = (ctx, inside) => thingsIn(ctx, inside, NURSERY) ?? thingsIn(ctx, inside, PARK) ?? skarNorthThings(ctx, inside);

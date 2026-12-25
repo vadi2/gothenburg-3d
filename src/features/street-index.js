@@ -114,6 +114,8 @@ function* indexStreets(segments, bridges) {
       }
       return null;
     },
+    /** Is there a track within r metres of x,z, measured from the edge of its bed? */
+    trackNear: (x, z, r) => [...grid.near(x, z, r)].some((p) => p.kind === RAIL && distSq(p, x, z) < (p.hw + r) ** 2),
     /** The pieces of streets and cycleways that begin or end at x,z: { p, ux, uz } with the direction away from there. */
     armsAt(x, z) {
       const out = [];
