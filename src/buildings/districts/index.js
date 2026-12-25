@@ -1,6 +1,7 @@
 // Districts with a table of their own: each file exports LOOKS (see ../suburbs.js) and settle(buildings, chance), which sets `b.look` and heights.
 import { POSTWAR } from '../postwar.js';
 import * as anggardenRows from './anggarden-rows.js';
+import * as anggarden from './anggarden.js';
 import * as anggardenVillas from './anggarden-villas.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
@@ -9,6 +10,7 @@ import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bruksgatan from './bruksgatan.js';
+import * as brunnsbo from './brunnsbo.js';
 import * as buras from './buras.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
@@ -38,8 +40,10 @@ import * as garda from './garda.js';
 import * as graberget from './graberget.js';
 import * as grimmered from './grimmered.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
+import * as grimmeredSolar from './grimmered-solar.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
+import * as guldhedenSingles from './guldheden-singles.js';
 import * as haga from './haga.js';
 import * as handelshogskolan from './handelshogskolan.js';
 import * as kommendantsangen from './kommendantsangen.js';
@@ -76,6 +80,7 @@ import * as opalen from './opalen.js';
 import * as engelbrektsgatan from './engelbrektsgatan.js';
 import * as hokegardsgatan from './hokegardsgatan.js';
 import * as toltorpTerraces from './toltorp-terraces.js';
+import * as poolRing from './pool-ring.js';
 import * as hotelHeden from './hotel-heden.js';
 import * as skanegatan from './skanegatan.js';
 import * as lorensbergsgatan from './lorensbergsgatan.js';
@@ -130,14 +135,19 @@ import * as sahlgrenskaSouth from './sahlgrenska-south.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
+import * as skarLate from './skar-late.js';
+import * as southEdge from './south-edge.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
 import * as rangeltorp from './rangeltorp.js';
 import * as skarPairs from './skar-pairs.js';
 import * as skarNorth from './skar-north.js';
+import * as skarRoofs from './skar-roofs.js';
 import * as skarVillas from './skar-villas.js';
 import * as skarClay from './skar-clay.js';
 import * as slakthuset from './slakthuset.js';
+import * as sahlgrenska from './sahlgrenska.js';
+import * as medicinareberget from './medicinareberget.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
 import * as skeppsbron from './skeppsbron.js';
@@ -155,6 +165,7 @@ import * as works from './works.js';
 const DISTRICTS = [
   anggardenRows, // before a list for all of Änggården
   anggardenVillas, // and this one
+  anggarden,
   avenyn,
   bagaregarden,
   stampen,
@@ -191,8 +202,10 @@ const DISTRICTS = [
   graberget,
   grimmered,
   grimmeredAnnexes,
+  grimmeredSolar,
   gubbero,
   guldheden,
+  guldhedenSingles,
   hogsbo,
   hogsbotorp,
   beyondHogsbo,
@@ -226,6 +239,7 @@ const DISTRICTS = [
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, tuve, // with Lundby and Bjurslätt
   slattaDamm,
   nansensgatan,
+  brunnsbo,
   gulmarevagen,
   sannegard,
   landala,
@@ -265,17 +279,23 @@ const DISTRICTS = [
   rosendal,
   sahlgrenskaSouth,
   sandarna,
-  skarPairs, // only turns ridges
+  skarPairs, // only ridges and sloping ends
+  skarLate,
+  southEdge,
   skarSouth,
   skar,
+  skarRoofs, // only roofs, and windows in the gables
   skarClay, // after the tables of Örgryte, Rangeltorp and Skår: more colour for their orange tiles
   slakthuset,
+  sahlgrenska,
+  medicinareberget,
   skanstorget,
   skatberget,
   skeppsbron,
   stigberget,
   hokegardsgatan,
   toltorpTerraces,
+  poolRing,
   toltorp,
   toltorpWest,
   valhalla,

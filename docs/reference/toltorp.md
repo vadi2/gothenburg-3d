@@ -23,11 +23,12 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
 - **281 garages, sheds, conservatories and covered terraces** in the western half (x 0 to 1000) that the map lacks, traced by eye off the photo of 2021
   (`pipeline/toltorp-west.json`, added by `pipeline/krokslatt_sheds.py`). Their places are good to about a metre, their roof colours are the photo's. Vehicles, tents, dormers, open patios and beds were
   left out. Three outlines of the map had no house (a pool, a car park, a lawn), six lay 3 to 10 m beside theirs.
+- **The gardens of the western half** (x 0 to 1000, less Guldheden and Änggården), traced by eye off the photo of 2021 (`pipeline/toltorp-yards.json`, laid by `pipeline/toltorp_yards.py`): 155 walls, 263 fences,
+  219 hedges, 315 pieces of asphalt (drives and yards), 257 of slabs, 15 pools. Good to about a metre. Under trees and in the shade of houses there may be more. Toltorpsskolan's
+  schoolyard and the sand of its playground are in `pipeline/asphalt_yards.py`; the green pitch (912,4130) is not there yet.
 
 ## Seen in street photos
-- **Häradsgatan** (x 1330 to 1660, z 3350 to 3510), slabs of three floors and a cellar floor: yellow brick with pale balconies (1577,3351), brown-yellow brick (1389,3362),
-  salmon render with dark red balconies (1471,3483), (1497,3496), (1531,3511), beige (1445,3470), cream render, two of them with glazed balconies (1331 to 1416, 3411 to 3455),
-  pale boards (1497,3422), (1525,3431), grey ones (1560,3444). Between them a yellow house of boards (1470,3415).
+- **Häradsgatan** (x 1330 to 1660, z 3350 to 3510): its slabs are house by house in [hokegardsgatan.md](hokegardsgatan.md), which calls the street Krokslätts Parkgata.
 - **The crossing at Toltorp**: high slabs of yellow brick (765,3724), (706,3789), ochre ones (667,3825), (709,3859), and a block of about 2020 (747,3842) in grey brick with black
   balconies and one end in upright brown boards. A blue wooden villa (963,3961) and a white one (944,3945). South of the crossing four rows of low houses in yellow brick (865,3950 to 943,4024).
 - **Toltorpsgatan** has over a kilometre of fence, for about 550 m on both sides. North side: 2 to 2.4 m of dark red upright boards with a black lath on top, between posts of rough concrete,
@@ -39,6 +40,7 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
 - Toltorpsskolan: the colour of the gym and the link (white like the long house), the link's height, the colour of the white house's door and window frames, and how high the ground stands against the walls.
 - The heights of those garages and covered terraces (2.6 m), sheds (2.3 m) and conservatories (2.8 m). A pale roof on a house's wall is taken for an open one on posts, a dark one for a closed room.
 - Walls of every house neither named here nor in `wall_colours.json`: the game's own choice.
+- Toltorp's gardens: the walls' height (0.6 m), the look of every fence (the game's own choice), and which pale paving is of slabs and which of asphalt.
 
 ## Heights
 The city's base map ends at the border, so no house here has a surveyed height. 54 houses and 13 parts of houses now have one from the length of their shadow on the

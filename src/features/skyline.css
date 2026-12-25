@@ -1,0 +1,12 @@
+/* Names on the skyline. They move by transform only. */
+#skyline { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; color: var(--sky-ink); text-shadow: var(--sky-shade); }
+#skyline > div { position: absolute; left: 0; top: 0; padding-left: 9px; white-space: nowrap; line-height: 1.15; opacity: 0; transition: opacity .35s; }
+#skyline > div.on { opacity: 1; }
+#skyline .turned { translate: -100% 0; padding: 0 9px 0 0; text-align: right; }
+#skyline i { position: absolute; left: 0; top: 0; width: 2px; height: 1px; background: currentColor; transform-origin: 0 0; box-shadow: 0 0 5px #08121c66; }
+#skyline .turned i { left: auto; right: 0; }
+#skyline b { display: block; font-size: 18px; font-weight: 650; }
+#skyline span { font-size: 14px; font-weight: 500; font-feature-settings: 'tnum'; }
+html.touch #skyline b { font-size: 15px; }
+html.touch #skyline span { font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { #skyline > div { transition: none; } }
