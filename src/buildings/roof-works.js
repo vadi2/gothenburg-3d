@@ -5,7 +5,7 @@ import { F_RAISED, PLAIN, ROOF_FLAT, ROOF_GLASS, ROOF_METAL } from './styles.js'
 // Colour, and what the shader makes of it.
 const SKIN = {
   white: ['#e2e3df', ROOF_METAL], cream: ['#d5d1c0', ROOF_METAL], sheet: ['#a9b0b3', PLAIN], pale: ['#d9dad5', PLAIN], drab: ['#8d867d', PLAIN],
-  slate: ['#545d67', ROOF_METAL], sedum: ['#75503f', ROOF_FLAT], moss: ['#5e5936', ROOF_FLAT],
+  slate: ['#545d67', ROOF_METAL], steel: ['#868d94', ROOF_METAL], sedum: ['#75503f', ROOF_FLAT], moss: ['#5e5936', ROOF_FLAT],
   orange: ['#a9573f', PLAIN], dark: ['#4b545b', ROOF_FLAT], brown: ['#6d6461', ROOF_FLAT], light: ['#d6d8d4', ROOF_FLAT],
   glass: ['#8fa5ac', ROOF_GLASS], green: ['#8fb8ab', ROOF_GLASS], panel: ['#2a333f', ROOF_GLASS],
 };

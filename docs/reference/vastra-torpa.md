@@ -44,6 +44,16 @@ For `torpa_slope.py`, `torpa_two_houses.py` and `missing_houses.json`.
 - **The red brick house, 2498,-1930.** [A]: a hipped red roof, small dormers in a row.
 - **The arched hall, 3586,-2131.** [A]: its outline, 30 by 11 m, and its round pale roof. Its height is a guess.
 
+## The works' northern halls, the curved house, six villas and two tall blocks
+For `torpa_north_works.py`, `torpa_crescent.py`, `bjorkekarr_villas.py`, `missing_houses.json` and the last tables of `torpa-roofs.js`.
+- **The hall with north-lights, 3754,-2542.** Base map: outline, eaves 10.8 m above the ground, an open roof 4.8 m up along the south-western corner and a small one in the south. [A]: five rows of north-lights, four raised walkways, three fire
+  walls, the open roof red. In the game it is dark: open roofs take only a trace of colour.
+- **The hall with white lanterns, 3778,-2397.** Base map: outline, eaves 10.1 m, and 12.9 m along the car park. [A]: nine white lanterns, two of green glass, the plant, the depth of the taller front (11 m).
+- **North of it:** the pale store 3734,-2471 and three small houses, outlines and eaves from the base map, colours from [A].
+- **The curved house, 2979,-2088.** Base map: outline, eaves 6.4 m. [A]: three parts, the middle one higher (2.6 m by its shadow).
+- **Six villas, 4437 to 4503, -935 to -855.** Base map: house and annex, every corner and eaves. [A]: tiles in orange, one yellow-brown; dark felt on the annexes.
+- **Two tall blocks, 4142,-784 and 4171,-754.** [A]: three and four fields of solar cells and balconies along the south-eastern side.
+
 ## Guessed
 - Which windows of a row have bays: the drawings in [B] give one to each living room, the game puts them at two of every four windows on the southern long side (the western one of a row that runs due north and south). None on the gables yet.
 - Red brick on the schools, homes and nurseries at 4134,-1291; 4130,-1247; 4188,-1271; 4373,-1263; 4387,-1226; 4348,-1200; 4410,-1198; 4178,-980: no photo found, their walls are in shade from above.
@@ -51,6 +61,7 @@ For `torpa_slope.py`, `torpa_two_houses.py` and `missing_houses.json`.
 - Red brick on the works' three halls.
 - That the school has plain doors and low windows at the road.
 - The windows and gates of the arched hall, the balconies of the pair of flats, and the walls of all of them but the brick house.
+- The walls of the works' northern halls, of the six villas and of the pale store; how steep the villas' roofs are; the heights of the plant.
 
 ## Not done
 - The solar panels on the bent home, 3972,-1520: the game lays them only on a straight roof.

@@ -182,7 +182,7 @@ export const EDGE_ROOF = [
 
 // The hall north of it: five rows of north-lights from end to end, four raised walkways across them and three fire walls.
 export const NORTH_LIGHT_ROOF = [
-  { at: [3665.6, -2540.4, 3828, -2592.8, 3843.3, -2545.2, 3680.9, -2492.8], skin: ['glass', 'sheet'], rise: 2.6, ridge: 0.42, rows: 5, fill: 0.88 },
+  { at: [3665.6, -2540.4, 3828, -2592.8, 3843.3, -2545.2, 3680.9, -2492.8], skin: ['glass', 'steel'], rise: 2.6, ridge: 0.42, rows: 5, fill: 0.88 },
   { at: [3680.4, -2542.2, 3685.4, -2543.8, 3700.7, -2496.2, 3695.8, -2494.6], skin: 'dark', walls: 3 },
   { at: [3724.1, -2556.3, 3729.1, -2557.9, 3744.4, -2510.3, 3739.5, -2508.7], skin: 'dark', walls: 3 },
   { at: [3767, -2570.2, 3772, -2571.8, 3787.3, -2524.2, 3782.4, -2522.6], skin: 'dark', walls: 3 },
