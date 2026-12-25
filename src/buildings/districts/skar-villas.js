@@ -1,0 +1,60 @@
+// Single houses in Skår north of z 1700 whose roof or wall the tables of Örgryte and Skår have wrong. Roofs read off the city's aerial photo of 2025,
+// walls where the south side shows on it; the rest is a guess. See docs/reference/skar-north.md.
+import { LAMELLA, WOOD } from '../styles.js';
+import { houseAt, nameLooks, settleHouses } from './settle.js';
+
+const WHITE = '#e4e2da', PALE = '#dedbd0';
+const boards = (more) => ({ style: WOOD, walls: [WHITE], tiles: 1, roof: 'gabled', pitch: 0.6, ...more });
+const plaster = (more) => ({ style: LAMELLA, walls: [PALE], tiles: 1, roof: 'hipped', pitch: 0.45, plain: 1, ...more });
+
+// [x, z of the middle, look]
+const { LOOKS, named } = nameLooks('skarOne', [
+  // The long house by the brick house: red-orange brick, two flat roofs of grey felt with a thin edge of brick.
+  [1902, 1164, { style: LAMELLA, walls: ['#9c5c45'], brick: 1, roof: 'flat', deck: ['#666e70'], cap: '#96604c' }],
+  // The black roof set back behind a broad pale terrace (LEDGE), see pipeline/blocks/skar_villas.py.
+  [2033, 1154, plaster({ walls: [WHITE], sheet: '#3b3f44', pitch: 0.4 })],
+  // Slate and dark sheet.
+  [2165, 913, plaster({ sheet: '#5b656a' })],
+  [2246, 909, plaster({ sheet: '#44474b' })],
+  [1925, 1504, plaster({ sheet: '#59646a' })],
+  [2507, 1532, plaster({ sheet: '#5c676b' })],
+  [2144, 1042, plaster({ sheet: '#717b82' })],
+  [2143, 1001, plaster({ sheet: '#7b8a94' })],
+  [2467, 1064, boards({ sheet: '#7f8785', pitch: 0.4 })],
+  [2532, 1520, plaster({ sheet: '#4f585d' })],
+  [2649, 1583, plaster({ sheet: '#5b656b' })],
+  [2609, 931, plaster({ roof: 'gabled', sheet: '#4b5157' })],
+  // Green and brown.
+  [2198, 1007, plaster({ sheet: '#669a8b' })],
+  [2285, 1035, boards({ sheet: '#54443f', pitch: 0.7 })],
+  [2379, 1275, boards({ sheet: '#637d6c', roof: 'gambrel' })],
+  [2241, 1319, boards({ sheet: '#4b5e4b', pitch: 0.5 })],
+  [2263, 951, boards({ sheet: '#76735a', pitch: 0.5 })],
+  [2482, 1193, plaster({ roof: 'gabled', felt: '#6f6058', pitch: 0.6 })],
+  [2638, 1552, plaster({ sheet: '#8cc0a9' })],
+  // A low one with a broad hipped roof of grey-brown tiles, and one that was still in scaffolding in 2025.
+  [2271, 1141, plaster({ felt: '#8b7a72', pitch: 0.55 })],
+  [2220, 1083, plaster({ felt: '#8a7667', pitch: 0.5 })],
+  // The house at the end of the lane: one flat roof of grey felt.
+  [1927, 1556, { style: LAMELLA, walls: [WHITE], roof: 'flat', deck: ['#686e6e'], cap: '#7d8282', plain: 1 }],
+]);
+
+// Gables and dormers of some of them, in the words of gables.js.
+const GABLES = [
+  [2165, 913, 'Hip d@1:5 u@1:2.6'], [2241, 1319, 'UD@-4.4:5 ud@2.3:5'], [2263, 951, 'D@-2.5:6'], [2271, 1141, 'Hip ud@0:5'],
+  [2285, 1035, 'u@-3.9:1.3 u@-1.3:1.3 u@1.3:1.3 u@3.8:1.3'],
+];
+
+// The terrace round the black roof: the same house, so the same middle, but its outline has a hole.
+LOOKS.skarOneLedge = { style: LAMELLA, walls: [WHITE], roof: 'flat', deck: ['#b9b2a3'], cap: '#d8d4c8', plain: 1 };
+
+export { LOOKS };
+export function settle(buildings) {
+  const found = settleHouses(buildings, named, LOOKS);
+  for (const b of buildings) {
+    if (!b.look?.startsWith('skarOne')) continue;
+    b.gables = houseAt(GABLES, b.r[0])?.[2];
+    if (b.r[1]) { b.look = 'skarOneLedge'; b.rs = 'flat'; }
+  }
+  return found;
+}
