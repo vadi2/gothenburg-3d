@@ -12,7 +12,7 @@ printed pages 242 to 246 (its text and black-and-white photos, used as reference
 - **Two rows that turn a corner**, at their western ends, by Storängsgatan: from -1158,3006 to a wing at -1196,2965, and from -1180,3038 to a wing at -1232,3013. The ridge turns with them, the outer corner
   and the end of each wing are hipped. The first of them is one outline on the map. It is cut (`pipeline/blocks/anggarden_corners.py`) in five places, to about a metre: at four a chimney stands on
   the ridge, the fifth, at -1162,3002, is only seen in the tone of the tiles.
-- **Dormers.** One for each home, under reddish sheet: on both slopes, or only towards the garden (11 rows), or none (2 rows). In pairs they stand about 1.9 m from the wall between the halves.
+- **Dormers.** One for each home, under reddish sheet: on both slopes, or only towards the garden (11 rows), or none (1 row), or on all but the first and last home (1 row). In pairs they stand about 1.9 m from the wall between the halves.
 - **Walls.** Where a wall stands in the sun and leans into view, its colour was read in up to six years: how much yellower than grey. Below 2.5: white, 133 homes (seven of them, the northern corner row, only read by eye in 2023). From 2.5 in at least two years:
   cream, 14. From 6: pale yellow, 7. None of those read is grey, green or pink. The method only accepts bright walls, so a dark one would come out as "not readable", not as dark.
 - **The street side** of every row: the long wall nearest to a street in the game's own map.
