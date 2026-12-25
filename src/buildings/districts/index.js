@@ -62,6 +62,7 @@ import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as guldhedenSingles from './guldheden-singles.js';
 import * as haga from './haga.js';
+import * as hagaSheds from './haga-sheds.js';
 import * as handelshogskolan from './handelshogskolan.js';
 import * as kommendantsangen from './kommendantsangen.js';
 import * as idegranen from './idegranen.js';
@@ -433,6 +434,7 @@ const DISTRICTS = [
   gropegardsgatan, // before the guess for industrial land
   works,
   annedalSlabs,
+  hagaSheds,
   konstepidemin,
   kommendantsangen,
   handelshogskolan,

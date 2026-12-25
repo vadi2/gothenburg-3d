@@ -10,7 +10,7 @@ import { car } from './kville-car-park.js';
 import { onWall } from './on-wall.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0];
-const RENDER = paint('#cbbfa4', 'ochre'), FOOT = paint('#8d8a84', 'granite'), RED = paint('#94483d', 'copper'), DECK = paint('#7f7e7a', 'roofing'), WHITE = flat('#dcdad2'), VOID = flat('#292a29'), RAIL = flat('#c9cac6');
+const RENDER = paint('#cbbfa4', 'ochre'), FOOT = paint('#8d8a84', 'granite'), RED = paint('#94483d', 'copper'), DECK = paint('#7f7e7a', 'roofing'), WHITE = flat('#dcdad2'), SHUTTER = paint('#8f9592', 0), SLAT = flat('#6f7472'), RAIL = flat('#c9cac6');
 
 const pt = (u, v) => [0.946 * u + 0.324 * v, -0.324 * u + 0.946 * v];
 // The outline on the map, from the corner at Landsvägsgatan along the north wall and round.
@@ -52,9 +52,17 @@ function wall(p, f, a, b, top, seed, open, gate) {
     for (let y = top - 2.1; y > high + 0.9; y -= 1.35) rows.unshift([y, y + 0.75]);
     for (let t = 2.4; t + 2.4 < L; t += 6.6) cols.push([t, t + 0.9], [t + 1.5, t + 2.4]);
   }
-  w.grid(RENDER, low - 0.8, top, cols, rows, (t0, t1, y0, y1) => w.pane(t0, t1, y0, y1, { depth: 0.3, reveal: RENDER, lit: 0.12, blinds: 0 }));
+  const hole = (t0, t1, y0, y1) => w.pane(t0, t1, y0, y1, { depth: 0.3, reveal: RENDER, lit: 0.12, blinds: 0 });
+  if (!gate) w.grid(RENDER, low - 0.8, top, cols, rows, hole);
   w.box(FOOT, 0, L, low - 0.8, low + 0.6, 0, 0.05);
-  if (gate) { const g = p.ground(...[0, 2].map((k) => w.P(gate + 2.2, 0, 0.5)[k])); w.quad(VOID, gate, gate + 4.4, g - 0.5, g + 2.5, 0.06); w.box(RAIL, gate - 0.2, gate + 4.6, g + 2.5, g + 2.75, 0, 0.16); }
+  if (gate) { // a steel shutter, set back in the wall
+    const end = gate + 4.4, [x, , z] = w.P(gate + 2.2, 0, 0.5), g = p.ground(x, z), head = g + 2.5, foot = low - 0.8, D = -0.4;
+    for (const [a, b] of [[0, gate], [end, L]]) w.grid(RENDER, foot, top, cols.filter(([t0, t1]) => t0 > a && t1 < b), rows, hole, a, b);
+    w.quad(RENDER, gate, end, head, top); w.ledge(RENDER, gate, end, head, D, 0, [0, -1, 0]);
+    for (const [t, s] of [[gate, 1], [end, -1]]) f.quad(RENDER, w.P(t, foot, 0), w.P(t, foot, D), w.P(t, head, D), w.P(t, head, 0), w.A.map((v) => v * s));
+    w.quad(SHUTTER, gate, end, foot, head, D); for (let y = g + 0.25; y < head; y += 0.25) w.quad(SLAT, gate, end, y, y + 0.025, D + 0.012);
+    w.box(RAIL, gate - 0.2, end + 0.2, head, head + 0.25, 0, 0.16);
+  }
 }
 
 function carPark(p, f) {

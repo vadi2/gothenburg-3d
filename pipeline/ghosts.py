@@ -40,6 +40,7 @@ GONE = {(-3866, -15276),  # between Folkskolegatan and Brunnsgatan: a playground
         (-35927, -29875), (-36404, -29600),  # two long houses in Sanna: a building site
         (-28205, 8579), (-29052, 9262), (-27114, 8704),  # three small ones at Gropegårdsgatan, inside or between the works of today
         (-27282, 7900),  # and a box mostly inside one of them, where a bridge crosses the street
+        (-7170, -18875),  # by Slottsskogsledet: bare earth and two bushes
         (-11599, -26236),  # a small round house by the big pond in Slottsskogen: a path in 2021, tables in 2025
         (-19279, -27521), (-19133, -27484), (-19254, -27396), (-19199, -27508),  # four sheds in the park's work yard, gone in 2025: src/features/landmarks/park-yard.js has what stands there
         }
