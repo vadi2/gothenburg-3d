@@ -12,6 +12,7 @@ import { letterGlass } from './lettering.js';
 
 const LOW = 14, KEPT = 0.55;                     // metres; of the taller stone houses this share keeps its wall too, for the rest see claddingOf
 const CLAD = 0.7, CLADDING = ['#d3ccbe', '#a6a7a6', '#b79a89', '#c4b8a3', '#858482', '#b9b7b2']; // pale limestone, grey and red granite
+const GLAZED = { torgRow: '#d9d2c2', torgRowAcross: '#d9d2c2' }; // looks of houses whose ground floor is glass from end to end, and the colour round it: Guldhedstorget
 const INNER = 1500; // metres from the middle: further out every shop in a post-war block has its own front
 const TIMBER = ['#26332c', '#2b2d30', '#43231f', '#d2cab8'], PANELS = ['#2c2f32', '#6f7270', '#b3b0a7', '#55504a']; // painted panels in old houses, metal and pale stone sheets in new ones
 const TRIM = ['#d8d2c3', '#cfc6b2', '#4a3b2f', '#2f4438', '#5a2a27', '#33383a', '#6d5a43', '#dedbd2'];
@@ -98,10 +99,12 @@ export function houseOf(ctx, b) {
 export function claddingOf(ctx, b) {
   if (b.mh) return null;
   const rings = b.r.map((r, i) => orient(r, i === 0)), f = rings[0], style = styleOf(b, rings);
-  if (style !== STONE && style !== MODERN && (style !== LAMELLA || Math.hypot(f[0], f[1]) > INNER)) return null;
+  const glazed = GLAZED[b.look];
+  if (!glazed && style !== STONE && style !== MODERN && (style !== LAMELLA || Math.hypot(f[0], f[1]) > INNER)) return null;
   let hi = -Infinity, lo = Infinity;
   for (let i = 0; i < f.length; i += 2) { const y = ctx.heightAt(f[i], -f[i + 1]); hi = Math.max(hi, y); lo = Math.min(lo, y); }
   const base = floorOf(lo, hi);
+  if (glazed) return { color: glazed, kind: 'metal', top: base + 3.45, canopy: false, cloth: -1 };
   const roll = (chance(b) * 13.7) % 1, one = (list, r) => list[Math.min(list.length - 1, Math.floor(r * list.length))];
   const cloth = (roll * 91.7) % 1 < (style === STONE ? 0.65 : 0.4) ? Math.floor(((roll * 37.1) % 1) * (CANVAS.length + 1)) : -1;
   if (style !== STONE) return { color: one(PANELS, roll), kind: 'metal', top: base + 3.45, canopy: (roll * 17.3) % 1 < 0.45, cloth };
