@@ -1,6 +1,6 @@
 // Jakobsdalsgatan's four blocks of 1928 to 1932 (N. Olsson, G. Ålander and others) round green courts: red or yellow brick, five to six floors, a roof of its own for every house.
 // The blocks are cut in pipeline/blocks/jakobsdalsgatan.py. Roofs off the city's aerial photo of 2025; which house is red and which yellow is seen only where a wall
-// leans into the photo: docs/reference/skar.md says where that is. 19 of the 36 roofs change colour at the ridge: docs/reference/skar-north.md.
+// leans into the photo: docs/reference/skar.md says where that is. 20 of the 36 roofs change colour at the ridge: docs/reference/skar-north.md.
 import { LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
 
