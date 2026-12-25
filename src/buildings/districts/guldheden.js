@@ -8,6 +8,8 @@ import SOUTH from './floors-guldheden.js';
 import { ROUNDABOUT, topsOn } from './guldheden-roofs.js';
 
 const WHITE = ['#e4e3de'];
+// Two slabs that the game lifted too far out of their slope: less the height of their walls, the eaves on the city's base map stand this high, as in floors-guldheden.js.
+const LOWER = [[-202, 2136, 52.8], [-99, 1931, 65.5]];
 // Rows of chimneys, read off the city's aerial photo of 2025: see stacks.js.
 const PAIRS = { every: 14, rows: [1.3, -1.3], to: [0.94, -0.34], from: 6 }, WIDE = { every: 14, to: [1, 0.3], from: 8, size: [1, 0.45] };
 
@@ -209,7 +211,7 @@ const HOUSES = [
 
 /** Houses beside a steep drop stand as high as in the survey, not on the game's coarse ground (pipeline/house_floors.py). */
 function raise(buildings) {
-  const floors = [...NORTH, ...SOUTH];
+  const floors = [...LOWER, ...NORTH, ...SOUTH];
   for (const b of buildings) {
     const [x, y] = b.r[0];
     if (x < -5000 || x > 9500 || y < -34500 || y > -16500) continue;
