@@ -28,5 +28,5 @@ that these three are the ones of 1976 to 1980, and the pale plaster at Majorsgat
 brown sashes, three round bays with roofs of their own, one with iron balconies; grey-brown sheet. `src/features/landmarks/sveagatan-1.js`. Only the portal and what is beside it is seen
 in a photograph; the front to Djupedalsgatan is a guess. The house beside it (-827,1363) has a bay with a turret roof and pale yellow walls to the yard; its front is not known.
 **Not built.** The ochre sheet bays and panels of block 3's houses of 1972, the tower at Kastellgatan 16, the front gables and
-arched windows in Annedal, the bay at -827,1363, and the iron balconies on Sveagatan.
+arched windows in Annedal, the bay at -827,1363, and the iron balconies on Sveagatan 12 to 22.
 **Wrong on the map.** The building at -391,1533 beside the school is gone: a playground in 2025.

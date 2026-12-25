@@ -25,14 +25,15 @@ const SHOPS_N = [[2.4], [5.6, false, 2.1], [7, true, 2.1], [8.4, false, 2.1], [1
 
 export default [{ name: 'Sveagatan 1, corner of Djupedalsgatan', at: [-803, 1358], origin: O, heading: 0, door: [5, -0.9], build }];
 
-/** Round arch of dressed stone on two imposts, with a rough keystone: `r` is the opening's half width, `y` where the arch begins. */
-function arch(f, F, t, y, r, thick, d) {
-  const P = onto(...at(F.e, t), F.e.n), N = [F.e.n[0], 0, F.e.n[1]], K = 10, ray = (i, q, v) => { const a = (Math.PI * i) / K; return P(Math.cos(a) * q, y + Math.sin(a) * q, v); };
+/** Round arch of dressed stone on two imposts, with a rough keystone: `r` is the opening's half width, `y` where the arch begins,
+ * `ends` how far it may reach to the left and right: neighbours meet in the middle and share an impost. */
+function arch(f, F, t, y, r, thick, d, ends = [r + thick, r + thick]) {
+  const P = onto(...at(F.e, t), F.e.n), N = [F.e.n[0], 0, F.e.n[1]], K = 10, ray = (i, q, v) => { const a = (Math.PI * i) / K; return P(Math.max(-ends[0], Math.min(ends[1], Math.cos(a) * q)), y + Math.sin(a) * q, v); };
   for (let i = 0; i < K; i++) {
     const m = (Math.PI * (i + 0.5)) / K, up = [N[0] * 0.01 + F.e.n[1] * Math.cos(m), Math.sin(m), N[2] * 0.01 - F.e.n[0] * Math.cos(m)], o = r + thick;
     f.quad(STONE, ray(i, r, d), ray(i, o, d), ray(i + 1, o, d), ray(i + 1, r, d), N); f.quad(STONE, ray(i, o, 0), ray(i, o, d), ray(i + 1, o, d), ray(i + 1, o, 0), up); f.quad(STONE, ray(i, r, 0), ray(i, r, d), ray(i + 1, r, d), ray(i + 1, r, 0), up.map((v) => -v));
   }
-  for (const s of [-1, 1]) F.block(t + s * (r + thick / 2), thick + 0.04, y - 0.16, y, d + 0.05, ROUGH);
+  ends.forEach((q, i) => F.block(t + (i ? 1 : -1) * ((r + q) / 2), q - r + (q < r + thick ? 0 : 0.04), y - 0.16, y, d + 0.05, ROUGH));
   F.block(t, thick, y + r - 0.04, y + r + thick + 0.1, d + 0.06, ROUGH);
 }
 
@@ -43,18 +44,18 @@ function build(p, f, drop) {
   const column = (F, t, w = 1.1) => { for (const y of S.slice(1)) { F.window(t, y, w, 1.8, o); sill(F, t, y, w); } };
   const first = (F, t, w = 1.5) => F.window(t, S[0], w, 1.75, { ...o, bars: [w > 1.3 ? 2 : 1, 1] });
   /** One arch at street level: a shop door, or a window over a brick breast. */
-  const shop = (F, t, door, top = 2.6) => { const g = p.ground(...off(at(F.e, t), F.e.n, 0.5)), y = door ? g + 0.08 : low(p, F.e, t, -2.6) + 0.2; F.window(t, y, 1.04, top - y, { ...o, frame: PLUM, bar: PLUM, bars: [0, door ? 1 : 0], arch: true, lit: 0.85, ...(door && { door: true, glass: PLUM, panes: true }) }); arch(f, F, t, top - 0.6, 0.62, 0.3, 0.09); };
+  const shop = (F, list, [t, door, top = 2.6]) => { const g = p.ground(...off(at(F.e, t), F.e.n, 0.5)), y = door ? g + 0.08 : low(p, F.e, t, -2.6) + 0.2; F.window(t, y, 1.04, top - y, { ...o, frame: PLUM, bar: PLUM, bars: [0, door ? 1 : 0], arch: true, lit: 0.85, ...(door && { door: true, glass: PLUM, panes: true }) }); const near = (s) => list.some(([u]) => Math.abs(u - t - s * 1.4) < 0.01); arch(f, F, t, top - 0.6, 0.62, 0.3, 0.09, [-1, 1].map((s) => (near(s) ? 0.7 : 0.92))); };
   /** Round bay from the second floor up, on two consoles; `way` is the side (-1 or 1) of its balcony door. */
   const oriel = (F, t, way = 0) => {
     const e = F.e, c = off(at(e, t), e.n, -0.55), A = around(p, { x: c[0], z: c[1], n: e.n }, 8), r = 2, top = EAVE + 1.3;
-    f.quad(CREAM, ...A.ring(1.6).map(([x, z]) => [x, 6.02, z]), [0, -1, 0]); A.stack([[1.6, 6.02], [1.85, 6.3], [r, 6.6]], CREAM); f.walls(A.ring(r), 6.6, top, CREAM);
+    A.stack([[1.6, 6.02], [1.85, 6.3], [r, 6.6]], CREAM); f.walls(A.ring(r), 6.6, top, CREAM);
     for (const y of [6.6, 6.8, 7]) f.band(A.ring(r), y, y + 0.07, 0.05, TRIM); f.band(A.ring(r), top - 0.2, top, 0.12, TRIM);
     A.faces(r, 0.5, (q, k, [x, z]) => {
       const G = front(f, q), side = Math.sign((x - c[0]) * e.n[1] - (z - c[1]) * e.n[0]), out = k < 0.9 && side === way;
       for (const y of S.slice(1)) if (out) G.window(q.len / 2, y - 0.42, 0.8, 2.2, { ...o, bars: [0, 1] }); else G.window(q.len / 2, y, k > 0.9 ? 1.1 : 0.85, 1.8, { ...o, bars: [k > 0.9 ? 1 : 0, 1] });
     });
-    A.stack([[r + 0.3, top], [0.05, top + 2.1]], ROOF); f.quad(ROOF, ...A.ring(r + 0.3).map(([x, z]) => [x, top, z]), [0, -1, 0]);
-    for (const s of [-1.15, 1.15]) { F.block(t + s, 0.42, 5.65, 6.04, 0.5, CREAM); F.block(t + s, 0.36, 5.05, 5.65, 0.26, CREAM); }
+    A.stack([[r + 0.3, top], [0.05, top + 2.1]], ROOF);
+    for (const s of [-1.05, 1.05]) { F.block(t + s, 0.36, 5.65, 6.04, 0.4, CREAM); F.block(t + s, 0.3, 5.05, 5.65, 0.2, CREAM); }
   };
   const DOORS = new Map([[FV, SHOPS_V], [FC, []], [FN, SHOPS_N]].map(([F, list]) => [F, list.filter((s) => s[1]).map(([t]) => [t, 0.62])])); DOORS.get(FV).push([PORTAL, 1.1]);
   for (const F of [FV, FC, FN]) {
@@ -67,18 +68,18 @@ function build(p, f, drop) {
   // Sveagatan.
   for (const t of [2, 4, 5.9, 12.3, 14.05, 15.85, PORTAL, 24.4, 26]) column(FV, t);
   for (const t of [2, 5.2, 9.1, 11.8, 14.6]) first(FV, t, t === 9.1 ? 1.35 : 1.5); first(FV, 21.1, 1.35); first(FV, 24.8);
-  for (const s of SHOPS_V) shop(FV, ...s);
+  for (const s of SHOPS_V) shop(FV, SHOPS_V, s);
   oriel(FV, 9.1); oriel(FV, 21.1, -1);
   // The portal of No. 1 under its stepped frame, and the framed window over it.
   FV.block(PORTAL, 3.5, 3.55, 4, 0.2, STONE); for (const s of [-1, 1]) { FV.block(PORTAL + s * 1.68, 0.16, 0.3, 3.55, 0.12, STONE); FV.block(PORTAL + s * 1.45, 0.34, 4, 4.24, 0.12, STONE); FV.block(PORTAL + s * 0.82, 0.24, 4, 5.98, 0.06, STONE); FV.block(PORTAL + s * 0.99, 0.1, 4, 6.08, 0.03, BRICK); }
   FV.block(PORTAL, 1.88, 5.85, 5.98, 0.06, STONE); FV.block(PORTAL, 2.08, 5.98, 6.08, 0.03, BRICK); FV.window(PORTAL, 4.15, 1.24, 1.62, { ...o, bars: [1, 0] });
   { const y = p.ground(...off(at(V, PORTAL), V.n, 0.5)) + 0.05; FV.window(PORTAL, y, 2, 3.1 - y, { ...o, frame: OAK, bar: OAK, glass: OAK, bars: [1, 2], arch: true, door: true, panes: true, depth: 0.35 }); arch(f, FV, PORTAL, 2.06, 1.1, 0.42, 0.12); }
   for (const s of [-1, 1]) { const [x, , z] = onto(...at(V, PORTAL), V.n)(s * 1.32, 0, 0.3); FV.block(PORTAL + s * 1.32, 0.09, 2.2, 2.5, 0.3, IRON); p.ball(0.15, GLOBE, x, 2.66, z); }
-  S.slice(1).forEach((y, i) => { const t = 18.72, Y = y - 0.42; balcony(f, ...at(V, t), V.n, Y, 1.15, 1.15, IRON, IRON, CREAM, false); if (i < 2) { const [x, z] = off(at(V, t - 1.05), V.n, 1.08); p.limb([x, Y + 0.95, z], [x, Y + 2.85, z], 0.022, 0.022, IRON, 5); } });
+  S.slice(1).forEach((y, i) => { const t = 18.88, Y = y - 0.42; balcony(f, ...at(V, t), V.n, Y, 1.31, 1.15, IRON, IRON, CREAM, false); if (i < 2) { const [x, z] = off(at(V, t - 1.21), V.n, 1.08); p.limb([x, Y + 0.95, z], [x, Y + 2.85, z], 0.022, 0.022, IRON, 5); } });
   // The cut corner and Djupedalsgatan, where the street falls away and the ground floor grows taller.
   column(FC, C.len / 2, 0.8); first(FC, C.len / 2, 0.8);
   for (const t of [1.5, 3.4, 10.6, 12.6, 14.6, 16.7, 18.8, 20.8]) column(FN, t); for (const t of [2.2, 7, 11.2, 14.6, 17.8, 20.6]) first(FN, t, t === 7 ? 1.35 : 1.5);
-  for (const s of SHOPS_N) shop(FN, ...s);
+  for (const s of SHOPS_N) shop(FN, SHOPS_N, s);
   for (const t of [15.2, 16.6, 19.2, 20.6]) FN.window(t, 2, 0.9, 1.25, { ...o, arch: 0.12 });
   oriel(FN, 7);
   for (const F of [FV, FN]) F.lines([6.05], 0.05, TRIM);
