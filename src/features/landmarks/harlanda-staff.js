@@ -1,27 +1,26 @@
 // Where the prison of Härlanda housed its staff: the director's house and a smaller one beside the entrance, and six houses of roughcast under
 // green sheet for the warders. Outlines and eaves are the city's survey, roofs its aerial photos, fronts two published photos; docs/reference/harlanda.md.
 import { paint } from '../../core/landmark-kit.js';
-import { broken, PALE, segment, SHEET } from './harlanda-prison.js';
+import { broken, foot, OAK, PALE, segment, SHEET, STONE } from './harlanda-prison.js';
 import { at, edges, rect } from './facade.js';
 
-const ROUGH = paint('#b88a58', 'ochre'), PLINTH = paint('#bfc0ba', 'granite'), GREEN = paint('#84b5a2', 'copper'), WHITE = paint('#eceae2', 0), OAK = paint('#5b4433', 'wood'), STONE = paint('#b9b1a2', 'granite'), CHALK = paint('#e6dfcf', 'ochre');
+const ROUGH = paint('#b88a58', 'ochre'), PLINTH = paint('#bfc0ba', 'granite'), GREEN = paint('#84b5a2', 'copper'), WHITE = paint('#eceae2', 0), CHALK = paint('#e6dfcf', 'ochre');
 const sash = { frame: WHITE, bar: WHITE, fw: 0.1, out: 0.04, depth: 0.14, bars: [1, 2], lit: 0.4 };
 
+const BAY = rect(-2.3, 2.3, -8.35, -7.3), PORCH = rect(-2.3, 2.3, 6.75, 8.95); // not on the map
 // Middle, and the turn of the side to the south.
 const WARDERS = [[3016.8, -1152.3, 19.7], [3037.2, -1130, 20], [3081.8, -1145.7, 19], [3059.7, -1137.6, 19.7], [3039, -1160.1, 19.8], [3061.4, -1167.7, 20.3]];
 export default [
-  ...WARDERS.map(([x, z, heading], i) => ({ name: `Härlanda, warders' house ${i + 1}`, at: [x, z], origin: [x, z], heading, door: [0, -9.5], build: warders })),
-  { name: "Härlanda, director's house", at: [2880.6, -1089.2], origin: [2880.6, -1089.2], heading: 21.6, door: [0, 11], build: director },
+  ...WARDERS.map(([x, z, heading], i) => ({ name: `Härlanda, warders' house ${i + 1}`, at: [x, z], origin: [x, z], heading, door: [0, -9.5], solids: [BAY], build: warders })),
+  { name: "Härlanda, director's house", at: [2880.6, -1089.2], origin: [2880.6, -1089.2], heading: 21.6, door: [0, 11], solids: [PORCH], build: director },
   { name: 'Härlanda, staff house', at: [2851, -1093.6], origin: [2851, -1093.6], heading: 21.9, door: [0, 8], build: second },
 ];
 
-const lowest = (ring, ground) => Math.min(...ring.map((v) => ground(...v))) - 0.4;
-
 /** Two floors on a pale foot, a tall hipped roof of green sheet that flattens towards the eaves, the staircase in a bay on the north side. */
 function warders(p, f, drop, ground) {
-  const T = 8.35, FOOT = 1, X = 6.1, Z = 7.3, body = rect(-X, X, -Z, Z), [north, east, south, west] = edges(body), bay = rect(-2.3, 2.3, -Z - 1.05, -Z), b = edges(bay)[0], y = lowest(body, ground);
+  const T = 8.35, FOOT = 1, X = 6.1, Z = 7.3, body = rect(-X, X, -Z, Z), [north, east, south, west] = edges(body), b = edges(BAY)[0], y = foot(body, ground);
   f.walls(body, y, FOOT, PLINTH); f.walls(body, FOOT, T, ROUGH); f.band(body, FOOT - 0.12, FOOT, 0.05, PLINTH); f.band(body, T - 0.24, T + 0.02, 0.45, GREEN);
-  f.walls(bay, y, FOOT, PLINTH); f.walls(bay, FOOT, T + 1.5, ROUGH);
+  f.walls(BAY, y, FOOT, PLINTH); f.walls(BAY, FOOT, T + 1.5, ROUGH);
   const lip = p.grow(body, 0.45), knee = p.grow(body, -1.1);
   f.slope(lip, knee, T, T + 1.35, GREEN);
   f.slope(knee, rect(-0.5, 0.5, -1.7, 1.7), T + 1.35, T + 6.4, GREEN); f.quad(GREEN, [-0.5, T + 6.4, -1.7], [0.5, T + 6.4, -1.7], [0.5, T + 6.4, 1.7], [-0.5, T + 6.4, 1.7], [0, 1, 0]);
@@ -46,11 +45,11 @@ const dormers = (f, e, ts, y) => { for (const t of ts) { const [x, z] = at(e, e.
 
 /** One floor below a steep roof that holds another; two wide segments towards the garden, and a balcony on columns over the steps. */
 function director(p, f, drop, ground) {
-  const T = 4.75, X = 12.1, Z = 6.75, body = rect(-X, X, -Z, Z), [north, east, south, west] = edges(body), y = lowest(body, ground), DOOR = 1.15, site = { p, f };
+  const T = 4.75, X = 12.1, Z = 6.75, body = rect(-X, X, -Z, Z), [north, east, south, west] = edges(body), y = foot(body, ground), DOOR = 1.15, site = { p, f };
   f.walls(body, y, T, CHALK); f.band(body, y, 0.75, 0.08, STONE); f.band(body, T - 0.3, T, 0.35, WHITE);
   broken(site, body, T, T + 3.3, T + 5.5, 1.35);
-  const wide = (e, t, w, n) => { // a piece of wall in front of the slope, closed by a segment
-    const [x, z] = at(e, e.len * t, -0.15);
+  const wide = (e, t, w, n) => { // a piece of wall over the eaves, in front of the slope, closed by a segment
+    const [x, z] = at(e, e.len * t, 0.2);
     f.block(x - e.n[0] * 2, z - e.n[1] * 2, ...e.n, w, T + 0.1, T + 2.6, 2, CHALK); segment(site, x, z, ...e.n, T + 2.6, w, 1.15, 3.4, CHALK);
     for (let i = 0; i < n; i++) { const u = (i - (n - 1) / 2) * 1.9; f.window(x + e.n[1] * u, z - e.n[0] * u, ...e.n, T + 0.75, 1, 1.75, sash); }
   };
@@ -69,7 +68,7 @@ function director(p, f, drop, ground) {
 
 /** The smaller one, as plain as it looks from the air: one floor, a steep roof with a few sashes, one chimney. */
 function second(p, f, drop, ground) {
-  const T = 4.6, body = rect(-5.25, 5.25, -6.55, 6.55), E = edges(body), y = lowest(body, ground), DOOR = 0.6;
+  const T = 4.6, body = rect(-5.25, 5.25, -6.55, 6.55), E = edges(body), y = foot(body, ground), DOOR = 0.6;
   f.walls(body, y, T, PALE); f.band(body, y, 0.6, 0.08, STONE); f.band(body, T - 0.28, T, 0.3, WHITE);
   broken({ p, f }, body, T, T + 3, T + 4.8, 1.35);
   E.forEach((e, i) => { const n = i % 2 ? 4 : 3; f.row(e, n, 1.45, 1.05, 1.9, { ...sash, skip: (k) => i === 2 && k === 1 }); dormers(f, e, i % 2 ? [0.25, 0.75] : [0.5], T + 0.5); });

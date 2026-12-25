@@ -2,41 +2,44 @@
 // a domed lantern, the low ranges and the high wall. Outlines and eaves are the city's survey, roofs its aerial photos, fronts published photos;
 // docs/reference/harlanda.md says what is a guess. Along x runs the cell building, from north to south; +z is the front to the west.
 import { paint } from '../../core/landmark-kit.js';
+import { FRAME, world } from '../../yards/harlanda-prison-yard.js';
 import { edges, rect, at } from './facade.js';
 
-export const PALE = paint('#e9cfae', 'ochre'), TRIM = paint('#efe3cd', 'ochre'), OCHRE = paint('#d6b266', 'ochre'), WHITE = paint('#e9e7df', 0), STONE = paint('#b9b1a2', 'granite'), OAK = paint('#5b4433', 'wood');
-export const SHEET = paint('#484e58', 'copper'), DARK = paint('#363c45', 0), GLASS = paint('#b9c4c8', 0), IRON = paint('#2b2d2f', 0);
-
-const X0 = 2942.7, Z0 = -1068, TURN = -68.36, COS = Math.cos((TURN * Math.PI) / 180), SIN = Math.sin((TURN * Math.PI) / 180);
-const world = ([x, z]) => [X0 + x * COS + z * SIN, Z0 - x * SIN + z * COS];
+export const PALE = paint('#e9cfae', 'ochre'), SHEET = paint('#484e58', 'copper'), STONE = paint('#b9b1a2', 'granite'), OAK = paint('#5b4433', 'wood');
+const TRIM = paint('#efe3cd', 'ochre'), OCHRE = paint('#d6b266', 'ochre'), WHITE = paint('#e9e7df', 0);
+const DARK = paint('#363c45', 0), GLASS = paint('#b9c4c8', 0), IRON = paint('#2b2d2f', 0);
 
 /** The middle line of the prison wall, in the pieces between the houses. */
 const WALL = [
-  [[-51.8, 27.75], [-13.1, 27.65]], [[6.5, 27.8], [34.4, 27.8]],
+  [[-51.8, 27.75], [-13.1, 27.65]], [[5, 27.8], [34.4, 27.8]],
   [[55.3, 17.6], [57.2, 17.7], [59.7, 17.3], [63, 16], [67.7, 12.5], [69.7, 9.9], [71.6, 6.4], [72.3, 3.4], [72.6, -0.5], [71.6, -5.5], [70.2, -9], [67.5, -12.5], [63.7, -15.3], [59.3, -17.1], [57.8, -17.3]],
   [[54.8, -22.4], [54.8, -25.9]],
 ];
-const HALF = 0.5, TALL = 4.3; // m: half its thickness; how high it stands, off the shadows and a photo
+const HALF = 0.5, TALL = 4.3; // m: half its thickness; how high it stands over the ground at its ends, off the shadows and a photo
 const pieces = WALL.flatMap((line) => line.slice(1).map((b, i) => {
   const a = line[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, e = 0.12;
   return (w) => [[-e, -w], [l + e, -w], [l + e, w], [-e, w]].map(([u, v]) => [a[0] + ux * u - uz * v, a[1] + uz * u + ux * v]);
 }));
-const LEAN = rect(20.6, 34.3, 23.2, 27.4);
+const LEAN = rect(20.6, 34.3, 23.2, 27.4), LINK = rect(-5.6, -2.6, 7.5, 16.75), RANGE = rect(-60.7, -53.2, -26.3, 17.7), BAYS = [rect(-14.9, -13, 20.5, 25.6), rect(5, 6.9, 20.5, 25.6)];
+const NORTH_WEST = rect(-61.5, -52, 17.7, 28.1), NORTH_EAST = rect(-61.5, -39.2, -35.7, -26.3), SOUTH_WEST = rect(34.3, 55.4, 17.4, 28.4), HUT = rect(54.9, 58, -17.4, -13.3);
+const LANDING = rect(-6.1, -1.9, 29.4, 31.5);
 
 export default [{
-  name: 'Härlanda prison', at: world([-4, 23]), origin: [X0, Z0], heading: TURN, door: [-4.2, 31.5], gates: false,
-  also: [[-57, 0], [-20, 0], [-4, -23], [0, -47], [44, 23], [56.4, -15.3]].map(world),
-  solids: [LEAN], fences: pieces.map((ring) => ring(HALF)), build,
+  name: 'Härlanda prison', at: world([-4, 23]), ...FRAME, door: [-4.2, 31.5], gates: false,
+  also: [[-57, 0], [-20, 0], [-4, -23], [0, -47], [44, 23], [54.2, -15.3]].map(world),
+  // What the map leaves out, or draws too small.
+  solids: [LEAN, LINK, ...BAYS, LANDING, RANGE, NORTH_WEST, NORTH_EAST, SOUTH_WEST, HUT], fences: pieces.map((ring) => ring(HALF)), build,
 }];
 
 const sash = { frame: WHITE, bar: WHITE, fw: 0.1, out: 0.03, depth: 0.16, bars: [1, 2], lit: 0.3 }, cell = { ...sash, bars: [1, 1], lit: 0.12 };
 /** Height above the door of a level that the survey gives above the sea. */
 const eaves = (level) => level - 31.7;
+/** Just under the lowest ground along a ring. */
+export const foot = (ring, ground) => Math.min(...ring.map((v) => ground(...v))) - 0.4;
 
 function build(p, f, drop, ground) {
-  const foot = (ring) => Math.min(...ring.map((v) => ground(...v))) - 0.4;
   const shell = (ring, top, hex, plinth = 0) => {
-    const y = foot(ring);
+    const y = foot(ring, ground);
     f.walls(ring, y, top, hex);
     if (plinth) stoneFoot(f, ring, ground, plinth);
     f.band(ring, top - 0.32, top, 0.28, TRIM);
@@ -131,12 +134,12 @@ function entrance(site) {
     f.row(e, n, 2.4, 1.25, 2.4, { ...tall, skip: (i) => i === 2 });
     f.row(e, n, 6.5, 1.25, 2.6, { ...tall, sill: 0.15 }); f.row(e, n, 10.7, 1.25, 2.3, { ...tall, sill: 0.15 });
   }
-  for (const [e, s] of [[right, 1], [left, -1]]) {
+  for (const [e, s, bay] of [[right, 1, BAYS[1]], [left, -1, BAYS[0]]]) {
     // A shallow bay in the middle of the end, taller than the eaves and closed by a segment.
-    const x = s > 0 ? 5 : -13, bay = rect(Math.min(x, x + 1.9 * s), Math.max(x, x + 1.9 * s), 20.5, 25.6), b = edges(bay)[s > 0 ? 1 : 3], top = eaves(47.6);
+    const b = edges(bay)[s > 0 ? 1 : 3], top = eaves(47.6);
     f.walls(bay, foot(bay, ground), top, PALE); f.band(bay, -1.2, 1.3, 0.12, STONE);
     segment(site, ...at(b, b.len / 2), ...b.n, top, b.len, 1.3, 4.6, PALE);
-    for (const y of [2.4, 6.5, 10.7]) { f.row(b, 2, y, 1, 2.2, tall); for (const t of [0.15, 0.85]) f.window(...at(e, e.len * t), ...e.n, y, 1, 2.2, tall); }
+    for (const y of [2.4, 6.5, 10.7]) { f.row(b, 2, y, 1, 2.2, tall); for (const t of [0.15, 0.85]) { const [x, z] = at(e, e.len * t); if (y > 5 || z < 26) f.window(x, z, ...e.n, y, 1, 2.2, tall); } } // the prison wall meets the ground floor at the front corners
   }
   // The front's segment with its oval window; the doorway below it, framed in limestone, with a pediment over the window above.
   segment(site, M, 29.4, 0, 1, T + 0.1, 10.4, 3.2, 3.2, PALE);
@@ -144,7 +147,7 @@ function entrance(site) {
   f.window(M, 29.4, 0, 1, DOOR, 1.7, 3, { glass: OAK, door: true, frame: STONE, fw: 0.35, out: 0.2, panes: true });
   for (const s of [-1, 1]) f.block(M + s * 1.5, 29.4, 0, 1, 0.5, DOOR, DOOR + 3.6, 0.35, STONE);
   f.block(M, 29.4, 0, 1, 4, DOOR + 3.55, DOOR + 4.05, 0.6, STONE); f.pediment(M, 29.42, 0, 1, 2.6, 9.6, 0.9, 0, PALE, STONE, STONE, 0.3);
-  p.block(M - 2.1, M + 2.1, ground(M, 30.5) - 0.5, DOOR, 29.4, 31.5, STONE);
+  p.prism(LANDING, ground(M, 30.5) - 0.5, DOOR, STONE, STONE);
   for (const s of [-1, 1]) p.steps(M + s * 2.1, 30.5, s, 0, 1.9, DOOR, 0.31);
   for (let x = -2.1; x <= 2.11; x += 0.35) p.limb([M + x, DOOR, 31.4], [M + x, DOOR + 0.95, 31.4], 0.018, 0.018, IRON, 4);
   p.limb([M - 2.1, DOOR + 0.97, 31.4], [M + 2.1, DOOR + 0.97, 31.4], 0.04, 0.04, IRON, 5);
@@ -156,7 +159,6 @@ function entrance(site) {
   lantern(site, M, 23, Y + 6.4, 0.95, 2.2, 1);
   for (const s of [-1, 1]) { const x = M + s * 4.6; p.box(1.3, 3.4, 0.9, PALE, x, T + 6.4, 23); f.barrel(x - 0.75, x + 0.75, 22.45, 23.55, T + 8.1, 0.6, DARK, 'z', { n: 6 }); }
 }
-const foot = (ring, ground) => Math.min(...ring.map((v) => ground(...v))) - 0.4;
 
 /** East of the cells, joined to them by a low link: round dormers in a steep foot of sheet, and the lantern that shows from afar. */
 function yardHouse(site) {
@@ -164,7 +166,7 @@ function yardHouse(site) {
   shell(ring, T, PALE, 0.6); broken(site, ring, T, T + 3.9, T + 7.6, 1.8);
   edges(ring).forEach((e, i) => {
     const n = i % 2 ? 4 : 5;
-    for (const y of [0.9, 4.3, 7.7]) f.row(e, n, y, 1.1, 2, { ...sash, fw: 0.16, skip: (k) => i === 2 && y < 6 && k === 2 });
+    for (const y of [0.9, 4.3, 7.7]) f.row(e, n, y, 1.1, 2, { ...sash, fw: 0.16, skip: (k) => i === 2 && y < 6 && k < 3 });
     for (const t of i % 2 ? [0.3, 0.7] : [0.18, 0.5, 0.82]) { const [x, z] = at(e, e.len * t, -0.15); roundDormer(site, x, z, ...e.n, T + 1.9, 0.85); }
   });
   p.box(3.2, 2.4, 3.2, SHEET, M, T + 7.4, Z); lantern(site, M, Z, T + 8.5, 1.35, 2.9, 1.7);
@@ -172,8 +174,8 @@ function yardHouse(site) {
 
 function links(site) {
   const { p, f, shell } = site;
-  for (const [ring, level, ys] of [[rect(-5.6, -2.6, 7.5, 16.75), 41.9, [1, 4.2, 7.4]], [rect(-5.6, 2.4, -17.15, -7.55), 38, [0.9, 3.7]]]) {
-    const T = eaves(level), [, right, , left] = edges(ring), [x0, , x1] = [ring[0][0], 0, ring[1][0]], [z0, z1] = [ring[0][1], ring[2][1]];
+  for (const [ring, level, ys] of [[LINK, 41.9, [1, 4.2, 7.4]], [rect(-5.6, 2.4, -17.15, -7.55), 38, [0.9, 3.7]]]) {
+    const T = eaves(level), [, right, , left] = edges(ring), [[x0, z0], [x1], [, z1]] = ring;
     shell(ring, T, PALE); f.hip(x0, x1, z0, z1, T, T + 1.1, SHEET, { over: 0.25, end: 0, wall: PALE });
     for (const e of [right, left]) for (const y of ys) f.row(e, 4, y, 0.9, 1.4, cell);
   }
@@ -182,23 +184,23 @@ function links(site) {
 
 /** One floor along the northern wall between two corner houses; the gatekeeper's house in the south-west, with a shed along the wall; the hut by the gate. */
 function ranges(site) {
-  const { p, f, ground, shell } = site, low = { ...sash, bars: [1, 2], fw: 0.12 };
+  const { p, f, ground, shell } = site, low = { ...sash, fw: 0.12 };
   const house = (ring, level, rise, n) => {
     const T = eaves(level), xs = ring.map((v) => v[0]), zs = ring.map((v) => v[1]);
     const y = shell(ring, T, PALE, 0.3) + 0.4;
     f.hip(Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs), T, T + rise, SHEET, { over: 0.4 });
     edges(ring).forEach((e, i) => { if (n[i]) f.row(e, n[i], Math.max(T - 2.7, y + 0.9), 1, 1.5, low); });
   };
-  house(rect(-61.5, -52, 17.7, 28.1), 37.9, 3.4, [0, 2, 3, 0]);
-  house(rect(-61.5, -39.2, -35.7, -26.3), 37.6, 3.2, [6, 2, 6, 0]);
-  house(rect(34.3, 55.4, 17.4, 28.4), 35.6, 3.6, [6, 3, 0, 0]);
-  house(rect(54.9, 58, -17.4, -13.3), 34.2, 0.9, [0, 0, 1, 1]);
-  const row = rect(-60.7, -53.2, -26.3, 17.7), T = eaves(37.1), east = edges(row)[1];
-  shell(row, T, PALE, 0.3); f.hip(-60.7, -53.2, -26.3, 17.7, T, T + 1.7, SHEET, { over: 0.3, end: 0, wall: PALE });
+  house(NORTH_WEST, 37.9, 3.4, [0, 2, 3, 0]);
+  house(NORTH_EAST, 37.6, 3.2, [6, 2, 6, 0]);
+  house(SOUTH_WEST, 35.6, 3.6, [6, 3, 0, 0]);
+  house(HUT, 34.2, 0.9, [0, 0, 1, 1]);
+  const T = eaves(37.1), east = edges(RANGE)[1];
+  shell(RANGE, T, PALE, 0.3); f.hip(-60.7, -53.2, -26.3, 17.7, T, T + 1.7, SHEET, { over: 0.3, end: 0, wall: PALE });
   f.row(east, 13, T - 2.6, 1, 1.4, { ...low, skip: (i) => i % 4 === 2 });
   for (const i of [2, 6, 10]) { const [x, z] = at(east, ((i + 0.5) * east.len) / 13); f.window(x, z, 1, 0, ground(x + 0.5, z) + 0.05, 1.3, 2.3, { glass: OAK, frame: WHITE, fw: 0.12, door: true }); }
-  const y = ground(27, 25), S = LEAN; // the shed: open boards under one slope against the wall
-  f.walls(S, y - 0.5, y + 2.5, OAK); p.prism(p.grow(S, 0.2), y + 2.5, y + 2.7, SHEET, SHEET);
+  const y = ground(27, 25); // the shed of boards against the wall, under a flat lid
+  f.walls(LEAN, y - 0.5, y + 2.5, OAK); p.prism(p.grow(LEAN, 0.2), y + 2.5, y + 2.7, SHEET, SHEET);
 }
 
 /** The workshops, where the culture house is: one tall floor in ochre, a row of roof lights beside the ridge, a lower aisle to the east. */
@@ -218,10 +220,15 @@ function culture(site) {
   }
 }
 
-/** High and plastered, with a cap of sheet. */
-function prisonWall({ p, ground }) {
+/** High and plastered, with a cap of sheet; its top runs straight from end to end, where the ground falls too. */
+function prisonWall({ f, ground }) {
   for (const ring of pieces) {
-    const body = ring(HALF), low = Math.min(...body.map((v) => ground(...v))), high = Math.max(...body.map((v) => ground(...v))), y = (low + high) / 2 + TALL;
-    p.prism(body, low - 0.4, y, PALE, PALE); p.prism(ring(HALF + 0.1), y, y + 0.14, SHEET, SHEET);
+    const body = ring(HALF), cap = ring(HALF + 0.1), y = foot(body, ground), [a, b] = [[0, 3], [1, 2]].map((end) => end.reduce((sum, i) => sum + ground(...body[i]) / 2, TALL)), top = [a, b, b, a];
+    body.forEach(([x, z], i) => {
+      const j = (i + 1) % 4, [X, Z] = body[j], [u, v] = cap[i], [U, V] = cap[j], out = [Z - z, 0, x - X];
+      f.quad(PALE, [x, y, z], [X, y, Z], [X, top[j], Z], [x, top[i], z], out);
+      f.quad(SHEET, [u, top[i] - 0.06, v], [U, top[j] - 0.06, V], [U, top[j] + 0.1, V], [u, top[i] + 0.1, v], out);
+    });
+    f.quad(SHEET, ...cap.map(([x, z], i) => [x, top[i] + 0.1, z]), [0, 1, 0]);
   }
 }

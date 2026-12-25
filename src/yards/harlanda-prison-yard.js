@@ -1,7 +1,11 @@
 // The yards of the old prison of Härlanda (T74), after the city's aerial photo of 2025: fine reddish gravel between the houses and in the round
-// exercise yard, with two oval lawns to the east. Metres from the middle of the cell building, as in src/features/landmarks/harlanda-prison.js.
-const TURN = (-68.36 * Math.PI) / 180, C = Math.cos(TURN), S = Math.sin(TURN);
-const world = ([x, z]) => [2942.7 + x * C + z * S, -1068 - x * S + z * C];
+// exercise yard, with two oval lawns to the east.
+
+/** Metres from the middle of the cell building, for the yards and for src/features/landmarks/harlanda-prison.js. The survey has it at (2942.7,-1068);
+ *  the map, whose streets and outlines are all round it, 1.1 m further south along the building. */
+export const FRAME = { origin: [2943.3, -1067.05], heading: -68.36 };
+const TURN = (FRAME.heading * Math.PI) / 180, C = Math.cos(TURN), S = Math.sin(TURN);
+export const world = ([x, z]) => [FRAME.origin[0] + x * C + z * S, FRAME.origin[1] - x * S + z * C];
 const box = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 const oval = (x, z, a, b) => Array.from({ length: 20 }, (_, i) => [x + a * Math.cos((i * Math.PI) / 10), z + b * Math.sin((i * Math.PI) / 10)]);
 

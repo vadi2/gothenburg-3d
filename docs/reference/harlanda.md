@@ -10,7 +10,7 @@ Built in `src/features/landmarks/harlanda-prison.js`; the yards in `src/yards/ha
 - **Entrance building** (2920,-1062): three floors on a stone foot, five windows wide, eaves 46.1. A broken roof, a wide segment with an oval window over the front, shallow bays under a segment at both ends (47.6), a square clock tower with a small lantern, a chimney with a round hood on each side of it, a limestone doorway with a double flight of steps.
 - **Cell building** (2943,-1068): 95 by 13 m, eaves 46.2, rows of small windows, one for each cell; larger ones on the west side, high small ones on the east. Glass along the ridge, pairs of dark ventilators with wide hoods. The middle is a little wider and has a taller roof of its own.
 - **House in the yard** (2961,-1077): eaves 42.8, round dormers in a steep foot of sheet, an eight-sided lantern with a dome. That lantern, not one on the cell building, is what shows from the football ground. Low links join it and the entrance building to the cells (38.0 and 41.9).
-- **Along the north wall**: one floor between two corner houses (eaves 36.8 to 37.9). South-west: a house with eaves at 35.6. By the south gate: a hut (34.2) and a house with roof lights (2988,-1038).
+- **Along the north wall**: one floor between two corner houses (eaves 36.8 to 37.9). South-west: a house with eaves at 35.6. By the south gate: a hut (34.2) and a house with roof lights (2988,-1038), which is still a plain house of the map: a wall painting hangs on it.
 - **Workshops**, the culture house (2985,-1091): 84 m long, ochre, one tall floor, a row of roof lights, a lower aisle to the east. **Its south gable is painted** in turquoise, green and orange (2025).
 - A high wall of the same plaster to the west and round the half-circle of the exercise yard in the south. All yards are fine reddish gravel, with two oval lawns east of the cells.
 
@@ -29,4 +29,5 @@ Built in `src/features/landmarks/harlanda-staff.js`.
 ## Guesses
 - How high the prison wall is (4.3 m), all ridges, towers and lanterns: off shadows and three photos. How many windows the cell building has in a row, and the backs of all houses.
 - The north sides of the staff houses, and everything on the smaller one but its outline, eaves and roof.
+- The survey and the game's map lie 1.1 m apart along the cell building. The prison stands where the map has it, so that streets and walls to ride into fit.
 - The game's ground lies about 2 m lower than the survey's level here; the eaves are set by their height over the ground in front of the entrance.
