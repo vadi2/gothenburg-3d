@@ -37,6 +37,8 @@ GONE = {(-3866, -15276),  # between Folkskolegatan and Brunnsgatan: a playground
         (-37967, -9540), (-36927, -9766), (-36326, -9943), (-36394, -9745), (-36349, -9706),  # pairs of garden sheds read as one house: districts/eriksberg-rows.js has the sheds
         (-26610, -25254), (-27008, -25216),  # two small houses in the school yard at Älvsborgsplan, gone on the air photo of 2025
         (-35927, -29875), (-36404, -29600),  # two long houses in Sanna: a building site
+        (-28205, 8579), (-29052, 9262), (-27114, 8704),  # three small ones at Gropegårdsgatan, inside or between the works of today
+        (-27282, 7900),  # and a box mostly inside one of them, where a bridge crosses the street
         }
 # Outlines of something open that people walk through: a white frame of timber in front of Chalmers.
 OPEN = {(4929, -19969)}

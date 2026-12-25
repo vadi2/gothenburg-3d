@@ -63,3 +63,9 @@ The playground between the houses at 2485, 2330, off the photo of 2025: asphalt 
 Behind the rows at 2360, 1970; 2545, 2180 and 2575, 2215 some homes have paved the ground by the garden door, pale slabs or concrete, 4 to 8 m long; twelve of them are in `src/yards/skar-terraces.js`. Whether one is stone or a wooden deck cannot be told from above.
 
 The small house at 2701, 2083 is a garage: a drive ends at its south wall with a car in front (photo of 2025), under a hipped grey roof. Two gates are a guess.
+
+**The works yard by the wood** (2170, 1800), T55. Three of its houses are in the city's survey: a white hall of 24 by 12 m, 3.8 m high, and two huts of 4.4 and 3.3 m. *Seen* (photo of 2025): a long ribbed grey row on the north side with
+vans before it, seven containers, heaps, and dusty pale ground. *Guess*: the row's height (3.6 m), that it is garages, all walls, the heaps' heights. **Not done:** the machines, timber and canvas lying about, and the fence.
+The hall with offices at 2361, 2191 has two skylights in line and a smoke hatch; the gym at 2483, 1866 has its panels in eight single rows (both *seen*). The school's pitch beside it is green turf (*seen*), not asphalt.
+Two things looked for and not there: the rows at 2360, 1970 have no small red hips on the garden side, the survey draws one straight wall and the photo leans. The big shop at 2185, 1870 and the hall south of it, 2173, 1941, are blurred in
+the city's photo on purpose: they are left as they are, only the asphalt round them is new.

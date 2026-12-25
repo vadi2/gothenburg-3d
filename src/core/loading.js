@@ -134,7 +134,7 @@ function createLoading() {
    */
   async function tidy() {
     const from = performance.now(), most = Math.max(TIDY, SLOW * from);
-    clearing.register(old);
+    clearing.register(old, null);
     old = null;
     const scraps = []; // never written to, so they take hardly any real memory. All kept: one thrown away at once goes with a small clearing up, and the large one never comes
     const how = state.tidying = { ms: 0, rounds: 1, scraps: 0, noRoom: 0 }; // for the test to tell
