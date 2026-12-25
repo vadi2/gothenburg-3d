@@ -3,6 +3,7 @@
 // beside most roofs; see docs/reference/overas.md, also for what is a guess.
 import { CHURCH, LAMELLA, PLAIN, STONE, WOOD } from '../styles.js';
 import { ROOFS } from './overas-roofs.js';
+import { topsOf } from './overas-tops.js';
 import { houseAt, settleHouses } from './settle.js';
 
 // Not one dark red house shows on the photo; white and light walls everywhere. Colours of roofs are read off the photo elsewhere, but for sheet.
@@ -21,13 +22,7 @@ const flat = (wall, cap, more) => ({ style: LAMELLA, walls: [].concat(wall), roo
 
 // Wide windows with dark frames flush with a smooth wall, one to a bay in every storey: Ingrid Wallberg's rows on the book's photos of 1937 and later.
 const WIDE = { ribbon: { frame: '#4b4742', from: 0.95, to: 2.2, every: 1, rows: 1, pier: 0.45 } };
-/** Terraces cut into a slope, `w` metres along the roof and 2.3 across it, up to `h` metres above the foot of the house. The roof runs towards (ax, ay), east and north. */
-const cutIn = (h, w, [ax, ay], at) => at.map(([x, z]) => ({
-  ring: [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([u, v]) => [x + (ax * u * w) / 2 - ay * v * 1.15, -z + (ay * u * w) / 2 + ax * v * 1.15]), h, wall: '#a8623f', cap: '#6f625a', deck: '#4d4742', noPlant: 1, blind: 1, gable: '#a8623f',
-}));
 const EKMAN = '#ded6c0', PLASTER = '#ddd6c2', SLATE = '#8b9095';
-
-const yellowSlab = (more) => slab('#b8a57c', { stairwell: { sides: 12, stone: '#a39e93', teeth: 1 }, brick: 1, pitch: 0.5, eaves: 0, balcony: { cols: ['#cfcdc4', '#b9bdb6'], every: 7, min: 20 } , ...more });
 
 export const LOOKS = {
   // Prospect Hill, Bö villastad and Örgryte Trädgårdsstad, 1890s to 1930: timber villas in light boards; Skogshyddan.
@@ -133,16 +128,13 @@ export const LOOKS = {
   ovRow80: row('#e5e4de', { ridge: [1, 0] }),
   ovRow80Across: row('#e5e4de', { ridge: [0, 1] }),
   // Smaragdödlan, 1945 to 1948: three floors of yellow brick, tiled roofs that end at the wall, fronts of corrugated sheet on the balconies.
-  ovYellowSlab: yellowSlab(),
-  ovYellowSlabEast: yellowSlab({ lights: 1, tower: cutIn(12, 2.4, [0.67, 0.74], [[2703.8, 728.5], [2692.6, 741.3], [2685.7, 748.9], [2682.8, 751.8], [2678.2, 756.7]]) }),
-  ovYellowSlabWest: yellowSlab({ lights: 1, tower: cutIn(11.9, 4, [0.62, 0.78], [[2646.5, 723.5], [2635, 738.3], [2629.8, 746.5]]) }),
+  ovYellowSlab: slab('#b8a57c', { stairwell: { sides: 12, stone: '#a39e93', teeth: 1 }, brick: 1, pitch: 0.5, eaves: 0, balcony: { cols: ['#cfcdc4', '#b9bdb6'], every: 7, min: 20 } }),
   ovShops: row('#b8a57c', { brick: 1, pitch: 0.3 }), // Bö affärscentrum, and a low house by Smaragdödlan
   ovGreySlab: slab('#ddd7c8', { tiles: undefined, sheet: '#585f64', pitch: 0.12 }), // north of Brödragatan, under felt
   ovWhiteSlab: slab('#e4e2da', { pitch: 0.4 }),
-  ovWhiteSlabCut: slab('#e4e2da', { pitch: 0.4, lights: 1, tower: cutIn(11.8, 2.2, [0.93, 0.36], [[2629, 800.4], [2636.1, 797.8], [2640.1, 796], [2650.1, 792.1], [2654.8, 790.1], [2664, 786.4]]) }),
   ovPaleSlabRed: slab('#ddd7c8', { pitch: 0.4, roof: 'hipped', felt: '#a5523c' }),
   ovPaleSlabPink: slab('#ddd7c8', { pitch: 0.4, felt: '#b59a90' }),
-  ovPaleSlabDark: slab('#ddd7c8', { tiles: undefined, sheet: '#4d565e', pitch: 0.3, tower: cutIn(10.8, 4, [0.988, 0.153], [[2702.8, 425.6], [2711.2, 424.3], [2720.8, 422.8]]) }),
+  ovPaleSlabDark: slab('#ddd7c8', { tiles: undefined, sheet: '#4d565e', pitch: 0.3 }),
 };
 
 // Middle of each house on the map (x east, z south, metres), by look; for some the height in decimetres that the city surveyed, and 1 to use it.
@@ -439,7 +431,7 @@ const HOUSES = {
     [2725, 538], [2726, 545], [2727, 552], [2728, 559],
   ],
   ovYellowSlab: [
-    [2646, 654], [2567, 658], [2605, 659], [2563, 719], [2598, 731], [2775, 610], [2689, 647], [2729, 649], [2767, 658], [2845, 637], [2801, 672], [2836, 690],
+    [2640, 735], [2686, 740], [2646, 654], [2567, 658], [2605, 659], [2563, 719], [2598, 731], [2775, 610], [2689, 647], [2729, 649], [2767, 658], [2845, 637], [2801, 672], [2836, 690],
   ],
   ovShops: [
     [2558, 746], [2880, 658],
@@ -457,16 +449,7 @@ const HOUSES = {
     [2605, 437],
   ],
   ovWhiteSlab: [
-    [2577, 788],
-  ],
-  ovWhiteSlabCut: [
-    [2644, 789],
-  ],
-  ovYellowSlabEast: [
-    [2686, 740],
-  ],
-  ovYellowSlabWest: [
-    [2640, 735],
+    [2644, 789], [2577, 788],
   ],
 };
 
@@ -484,6 +467,8 @@ export function settle(buildings) {
   // The map gives some of these villas no kind; gardens only come to houses that are villas (src/yards/plots.js).
   for (const b of buildings) {
     if (b.look?.startsWith('ov') && houseAt(surveyed, b.r[0])) b.e = b.h; // measured at the eaves: a pitched roof starts there, see isMeasured()
+    const tops = topsOf(b.r[0]);
+    if (tops) Object.assign(b, { tops, panes: '' }); // no roof windows by lot beside those seen
     if (!/^ov(Boards|Render|Steep|Flat|Semi|Glass|Hospital|Nursing$)/.test(b.look)) continue;
     if (!b.c && !/Semi/.test(b.look)) b.c = 'detached';
     const door = houseAt(DOORS, b.r[0]);

@@ -1,18 +1,20 @@
 // Kallebäck's building site: hoarding, heaps of gravel, containers and cabins, the raised beds on the paving east of it and the growing boxes in the courtyard behind them.
 // What grows in all those beds: yards/court-rows.js.
-// Places off the aerial photo of 2025, heights and colours of the walls guessed. Its ground is in yards/kalleback-site.js, drawn by pitches.js. The last containers and heaps stand in the works yard in Skår, 2170, 1800.
+// Places off the aerial photo of 2025, heights and colours of the walls guessed. Its ground is in yards/kalleback-site.js, drawn by pitches.js. The last containers and heaps stand in the works yard in Skår, 2170, 1800,
+// and a table and a parasol in the yard of the home in Överås, 2442, 790: yards/overas-home.js.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { corners } from '../yards/kalleback-court.js';
 import { GROWING } from '../yards/court-rows.js';
 import { BEDS, CABINS, CONTAINERS, HEAPS, SITE } from '../yards/kalleback-site.js';
+import { PARASOL, SEAT, TABLE } from '../yards/overas-home.js';
 import { goods, models } from './terrain-yards.js';
 
 const { BoxGeometry, Color, ConeGeometry, Float32BufferAttribute, InstancedMesh, Mesh, MeshLambertMaterial, Object3D } = THREE;
 
-const BOARDS = '#b3a88f', GRAVEL = ['#7c776b', '#756c5d'], CABIN = '#bdbeb8', STEEL = '#777b7d', BLOCKS = '#6f675c', RUST = '#8b5a3c', SOIL = '#5f5143', PLANKS = '#a08a68';
+const BOARDS = '#b3a88f', GRAVEL = ['#7c776b', '#756c5d'], CABIN = '#bdbeb8', STEEL = '#777b7d', BLOCKS = '#6f675c', RUST = '#8b5a3c', SOIL = '#5f5143', PLANKS = '#a08a68', LINEN = '#e9e7e0', WICKER = '#4d443c';
 const PIECE = 2.4, HIGH = 2; // m, of the hoarding
-const PLACES = [['kalleback-site', (z) => z > 2400], ['skar-works-yard', (z) => z <= 2400]]; // far apart, each drawn only when it is in sight
+const PLACES = [['kalleback-site', (z) => z > 2400], ['skar-works-yard', (z) => z <= 2400 && z > 1200], ['overas-home', (z) => z <= 1200]]; // far apart, each drawn only when it is in sight
 
 export default {
   name: 'kalleback-site',
@@ -69,7 +71,7 @@ export default {
       if (foot - low > 0.05) add(new BoxGeometry(5.7, foot - low + 0.3, 2.1), BLOCKS, x, (foot + low - 0.3) / 2 + 0.03, z, rot);
       return [x, foot, z, rot + Math.PI / 2, colour];
     });
-    for (const [name, here] of PLACES) put(name + '-containers', model.container, boxes.filter(([, , z]) => here(z)));
+    for (const [name, here] of PLACES) { const some = boxes.filter(([, , z]) => here(z)); if (some.length) put(name + '-containers', model.container, some); }
     { // two floors of nine cabins, a gallery with stairs before the upper doors
       const [x, z, rot] = CABINS, [low, foot] = stand(x, z, rot, 23, 8), c = Math.cos(rot), s = Math.sin(rot), at = (u, v) => [x + u * c + v * s, z - u * s + v * c];
       const beam = (u, y, v, long, high, deep) => { const [a, b] = at(u, v); add(new BoxGeometry(long, high, deep), STEEL, a, foot + y, b, rot); };
@@ -106,6 +108,26 @@ export default {
       const y = ctx.heightAt(x, z);
       add(new BoxGeometry(0.8, 0.7, 1.2), PLANKS, x, y + 0.1, z, rot);
       add(new BoxGeometry(0.7, 0.1, 1.1), SOIL, x, y + 0.42, z, rot);
+    }
+
+    { // the home's yard in Överås: a long table with chairs, a small one and a parasol
+      const [x, z, long, wide, chairs] = TABLE, y = ctx.heightAt(x, z), [px, pz, reach] = PARASOL, [sx, sz] = SEAT, py = ctx.heightAt(px, pz), sy = ctx.heightAt(sx, sz);
+      stand(x, z, Math.PI / 2, long, wide);
+      add(new BoxGeometry(wide, 0.05, long), LINEN, x, y + 0.74, z, 0);
+      for (const v of [-0.42, 0, 0.42]) add(new BoxGeometry(wide * 0.7, 0.72, 0.07), STEEL, x, y + 0.36, z + v * long, 0);
+      for (let i = 0; i < chairs * 2; i++) {
+        const side = i % 2 ? 1 : -1, cz = z + (((i >> 1) + 0.5) / chairs - 0.5) * long, cx = x + side * (wide / 2 + 0.28);
+        add(new BoxGeometry(0.44, 0.05, 0.44), WICKER, cx, y + 0.45, cz, 0);
+        add(new BoxGeometry(0.05, 0.42, 0.44), WICKER, cx + side * 0.21, y + 0.68, cz, 0);
+        for (const [u, v] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) add(new BoxGeometry(0.04, 0.45, 0.04), WICKER, cx + u * 0.19, y + 0.22, cz + v * 0.19, 0);
+      }
+      stand(sx, sz, 0, 1.1, 0.7);
+      add(new BoxGeometry(1.2, 0.05, 0.8), WICKER, sx, sy + 0.72, sz, 0);
+      for (const u of [-0.45, 0.45]) add(new BoxGeometry(0.07, 0.7, 0.6), WICKER, sx + u, sy + 0.35, sz, 0);
+      stand(px, pz, 0, 0.4, 0.4);
+      add(new BoxGeometry(0.6, 0.08, 0.6), STEEL, px, py + 0.04, pz, 0);
+      add(new BoxGeometry(0.05, 2.5, 0.05), STEEL, px, py + 1.25, pz, 0);
+      add(new ConeGeometry(reach, 0.45, 8), LINEN, px, py + 2.4, pz, 0);
     }
 
     for (const [name, here] of PLACES) {
