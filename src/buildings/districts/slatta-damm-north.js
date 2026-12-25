@@ -31,6 +31,9 @@ export const LOOKS = {
   northLong: modern('#66727b'), northLink: modern('#66727b', { shut: 1 }), // the narrow parts between the houses of a row
   northSchool: house('#d9d6cc', 'flat', { hall: 1, noPlant: 1, cap: '#d2d4d2', deck: ['#c9ccca'] }),
   northShed: house('#8b7a68', 'flat', { cap: '#5a646b', deck: ['#66727b'] }),
+  // Two long houses of two floors just beyond that part, with a shed each: brown-pink tiles, each house in two steps.
+  northLane: slab('#d8cda9', '#c4aaa0'),
+  northLaneShed: house('#d8cda9', 'gabled', { tiles: 1, pitch: 0.4, felt: '#bca79c', shut: 1 }),
   northHut: house('#8d4f42', 'gabled', { pitch: 0.4, felt: '#c98363' }), // sheds and bicycle stores under tiles
 };
 
@@ -58,10 +61,12 @@ const HOUSES = [
   ...all('northLink', [[-1456.3, -2702.6], [-1438.9, -2689.1], [-1429.8, -2668.4]]),
   ...all('northShed', [[-1816.8, -2633.9], [-1815.7, -2622.1], [-1820.8, -2561.2], [-1769.6, -2667.5], [-1726.3, -2588.7], [-2345.8, -2556.4]]),
   ...all('northHut', [[-1964.2, -2662.7], [-1988.2, -2624.4], [-2006, -2584.2], [-1995.6, -2554.8], [-2271.4, -2607.4], [-1936.3, -2664.8], [-1959.3, -2627.8], [-1980.8, -2590.1]]),
+  ...all('northLane', [[-1942.5, -2764.7], [-1942.8, -2740.5], [-1986.3, -2721.5], [-1950, -2714.4]]),
+  ...all('northLaneShed', [[-1962.5, -2731.8], [-1931, -2727.9]]),
 ];
 
 const stack = (col, w, d, up, at) => ({ kind: 'stack', w, d, up, col, at });
-const tall = (...at) => stack(PALE, 0.9, 0.9, 1.7, at), red = (...at) => stack(RED, 1.3, 1.3, 1.1, at), small = (...at) => stack(SMOKE, 0.5, 0.5, 0.7, at);
+const tall = (...at) => stack(PALE, 0.9, 0.9, 1.7, at), red = (...at) => stack(RED, 1.3, 1.3, 1.1, at), small = (...at) => stack(SMOKE, 0.5, 0.5, 0.7, at), vents = (...at) => stack('#6b4a42', 0.6, 0.6, 0.7, at);
 const panes = (...at) => ({ kind: 'pane', w: 0.9, d: 1, at }), panels = (w, d, ...at) => ({ kind: 'solar', w, d, at });
 // The middle of the house, then what stands on its roof: `b.tops`, see slope-works.js. How far the chimneys rise is a guess from their shadows.
 const TOPS = [
@@ -83,6 +88,10 @@ const TOPS = [
   [-1932.5, -2649.6, [red(-1935.9, -2650.4, -1928, -2649.4)]],
   [-1954.8, -2611.2, [red(-1958, -2611.5, -1950, -2611)]],
   [-1977, -2572.8, [red(-1980, -2573, -1972, -2572.7)]],
+  [-1942.5, -2764.7, [vents(-1943.6, -2769.4, -1943.7, -2762.9, -1944.7, -2758.9)]],
+  [-1942.8, -2740.5, [vents(-1943.5, -2748.0, -1943.9, -2741.5, -1945.2, -2737.5)]],
+  [-1986.3, -2721.5, [vents(-2000.0, -2726.3, -1996.2, -2725.0, -1989.5, -2725.2, -1981.9, -2724.0, -1978.2, -2722.8, -1971.4, -2722.8)]],
+  [-1950, -2714.4, [vents(-1963.9, -2719.3, -1960.3, -2718.0, -1953.6, -2718.0, -1945.8, -2717.0, -1942.0, -2715.8, -1935.4, -2715.7)]],
   [-1908.5, -2687.7, [stack('#a9bcc2', 3.8, 3.8, 0.9, [-1908.4, -2687.8]), stack('#7fae9b', 1, 1, 1.1, [-1912.7, -2688.4, -1907.7, -2692.2, -1904, -2687, -1908.8, -2683.4])]], // the lantern and chimneys clad in copper
 ];
 

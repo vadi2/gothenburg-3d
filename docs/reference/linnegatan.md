@@ -62,7 +62,7 @@ Compared in Standard on 68de595, nos. 1 to 11 and the Haga side again on 0ec170b
 | **-827,1441** no. 48 | 1904, **the whole front in limestone** (w), pointed gable, arches over windows and door. One of few in the city | White plaster, grey-blue roof |
 | **-825,1465** no. 50 | 1902, the corner to Majorsgatan: a slim square corner tower one floor above the eaves, on it an **onion dome on a thin neck** with a spike; mansard with dormers | White plaster, round corner without anything on top. The red roof is right |
 | **-816,1508** no. 52 | 1905 to 1907, **pale brick with patterns** (w), cut corner with a **stepped gable** on top, a second gable further south, two columns of balconies | White, small square windows of the 1950s |
-| -815,1532 to -813,1581 nos. 54 to 60 | 1925 to 1927, four houses as one: six floors, **yellow brick** over a smooth plaster ground floor with arches, wide plaster band under the eaves, small even windows, no balconies | White, then red, then white |
+| -815,1532 to -813,1581 nos. 54 to 60 | 1925 to 1927, four houses as one: six floors, **yellow brick** over a smooth plaster ground floor with arches, wide plaster band under the eaves, small even windows, no balconies. Roofs from the air (2025): red to the yard, to the street orange on nos. 54 and 56, brown on 58 and 60, brown-red on the corner, no. 62 | White, then red, then white |
 | -794,1660; -820,1755 | 1983 to 1985 (w) | not compared |
 
 Which outline is no. 42, 44 and 46 is my reading: the map has five outlines from Djupedalsgatan to Majorsgatan, the museum six numbers.
