@@ -1,18 +1,16 @@
-// West of the moat: Carl Johans kyrka, Sankt Johannes kyrka and Naturhistoriska museet.
-// Plans follow the map outlines, and the museum's brown wall is the colour in the map data. Heights, towers, windows, the
-// churches' colours and all details are interpretations.
+// West of the moat: Carl Johans kyrka and Sankt Johannes kyrka.
+// Plans follow the map outlines. Heights, towers, windows, colours and all details are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
 const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step');
-const LIME = paint('#e6dcc0', 'ochre'), LIME_TRIM = paint('#f3efe2', 'ochre'), BLACK_TIN = metal('#4a4f52'), VERDIGRIS = metal('#86b3a0');
+const LIME = paint('#e6dcc0', 'ochre'), LIME_TRIM = paint('#f3efe2', 'ochre'), BLACK_TIN = metal('#4a4f52');
 const YELLOW = brick('#c2ad86'), YELLOW_DARK = brick('#8f7a58'), SLATE = paint('#4e5357', 'slate'), SAND = stone('#d2c7ae');
-const BROWN = brick('#8a6448'), BROWN_DARK = brick('#6b4d38'), TILE = paint('#74503f', 'tile'), DOOR = paint('#46301f', 'wood'), LOUVRE = paint('#2b2d2c', 'wood');
+const DOOR = paint('#46301f', 'wood'), LOUVRE = paint('#2b2d2c', 'wood');
 
 export default [
   { name: 'Carl Johans kyrka', at: [-2598.8, 1218.8], origin: [-2598.8, 1218.8], heading: -19, door: [0, 16.5], hall: true, build: carlJohan },
   { name: 'Sankt Johannes kyrka', at: [-1640.5, 936.6], origin: [-1640.5, 936.6], heading: 0, door: [-22, 0], hall: true, build: johannes },
-  { name: 'Naturhistoriska museet', at: [-1033.1, 1927.9], origin: [-1033.1, 1927.9], heading: 80.5, door: [-29.56, 8], build: museum },
 ];
 
 /** Small windows in the plinth, for the sides where the ground falls away; `out` = how far the plinth stands proud. */
@@ -105,42 +103,4 @@ function johannes(p, f, drop) {
   f.window(cx - h, cz, -1, 0, 0.9, 2, 3.9, { arch: true, glass: DOOR, frame: SAND, fw: 0.45, out: 0.35, bars: [1, 0] });
   f.window(cx - h, cz, -1, 0, 9.8, 1.5, 4, { ...w, bars: [1, 3] }); p.steps(cx - h - 0.3, cz, -1, 0, 3.8, 0.9, 1);
   for (const t of [1.9, west.len - 1.9]) { const q = span(west, t - 0.5, t + 0.5); f.row(q, 1, 2.7, 1, 3.4, { ...w, bars: [1, 2] }); }
-}
-
-/** Naturhistoriska museet, 1923: long brown-brick wings on the hill in Slottsskogen, tall windows between lesenes, roofs of tile. */
-function museum(p, f, drop) {
-  const long = rect(-61.8, 16.5, -22.7, 5.1), head = rect(16.5, 60, -20.4, 24.6), E1 = 12.6, E2 = 15.6;
-  const dress = (r, eave) => { f.band(r, -drop, 1.2, 0.2, C.granite); f.walls(r, 1.2, eave, BROWN); f.band(r, 4.9, 5.2, 0.12, SAND); f.band(r, eave - 1.1, eave - 0.85, 0.12, BROWN_DARK); f.band(r, eave - 0.45, eave, 0.45, SAND); };
-  const w = { frame: SAND, fw: 0.14, bar: C.trim, sill: 0.2 };
-  /** Low ground-floor windows, tall ones for the exhibition halls, lesenes between the bays. */
-  const front = (e, n, eave, { skip = () => false, low = true } = {}) => {
-    const step = e.len / n;
-    if (low) f.row(e, n, 1.9, 1.5, 2.1, { ...w, bars: [1, 1], lit: 0.35, skip });
-    f.row(e, n, 6.3, 1.9, eave - 8.6, { ...w, bars: [2, 4], lit: 0.5, skip });
-    for (let i = 0; i <= n; i++) f.pilaster(e, Math.min(Math.max(step * i, 0.5), e.len - 0.5), 5.2, eave - 1.1, 0.8, 0.28, BROWN, false);
-  };
-  dress(long, E1); dress(head, E2);
-  f.hip(-61.8, 18, -22.7, 5.1, E1, 19.2, TILE, { over: 0.7, end: 9 }); f.hip(16.5, 60, -20.4, 24.6, E2, 22.4, TILE, { over: 0.7, end: 15 });
-  const [ln, , ls, lw] = edges(long), [hn, he, hs, hw] = edges(head), door = (e, x) => (i) => Math.abs(e.a[0] + ((e.b[0] - e.a[0]) * (i + 0.5)) / 17 - x) < 3.2;
-  const hill = { low: false };
-  front(ln, 17, E1, hill); front(ls, 17, E1, { skip: door(ls, -29.56) }); front(lw, 6, E1, hill); front(he, 9, E2); front(hs, 9, E2);
-  f.drains(ls, (ls.len / 17) * 3 + 0.62, -drop, E1 - 1.1, { out: 0.21 }); f.drains(hs, hs.len / 9 + 0.62, -drop, E2 - 1.1, { out: 0.21 }); f.drains(he, he.len / 9 + 0.62, -drop, E2 - 1.1, { out: 0.21 });
-  // A full cellar storey towards the valley.
-  f.row(hs, 9, -3.4, 1.7, 2.3, cellar(0.2, { bars: [1, 1], sill: 0.2 })); f.row(he, 9, -3.4, 1.7, 2.3, cellar(0.2, { bars: [1, 1], sill: 0.2, skip: (i) => Math.abs(he.a[1] + ((he.b[1] - he.a[1]) * (i + 0.5)) / 9 - 20) > 4 }));
-  front(span(hn, 0, 13.3), 3, E2, hill); front(span(hn, 29.4, 43.5), 3, E2, hill); front(span(hw, hw.len - 45 + 0.1, 19.4), 4, E2);
-  // Bow on the west side: tall windows between brick piers.
-  const bow = [[29.8, -20.3], [29.8, -27.5], [34.3, -31.9], [41.2, -31.9], [45.8, -27.3], [45.8, -20.3]];
-  f.band(bow, -drop, 1.2, 0.2, C.granite); f.walls(bow, 1.2, E1, BROWN); f.band(bow, E1 - 0.45, E1, 0.35, SAND);
-  edges(bow).slice(0, 5).forEach((e) => { f.row(e, 2, 6.3, 1.8, 4, { ...w, bars: [2, 4], lit: 0.6 }); });
-  { const g = p.grow(bow, 0.45); for (let i = 0; i < 5; i++) f.tri(TILE, [g[i][0], E1, g[i][1]], [g[i + 1][0], E1, g[i + 1][1]], [37.8, 16, -20.4], [0, 1, 0]); }
-  // Entrance: a stone frame two storeys high.
-  const X = -29.56, z = 6.4;
-  f.walls(rect(X - 3.4, X + 3.4, 4, z), -drop, 9.6, SAND); f.band(rect(X - 3.4, X + 3.4, 4, z), 9.2, 9.8, 0.3, SAND); f.quad(BLACK_TIN, ...rect(X - 3.6, X + 3.6, 4, z + 0.2).map(([a, b]) => [a, 9.8, b]), [0, 1, 0]);
-  f.window(X, z, 0, 1, 0.9, 2.6, 3.6, { glass: DOOR, frame: SAND, fw: 0.3, out: 0.16, bars: [1, 1], hood: 0.6 });
-  f.window(X, z, 0, 1, 5.7, 2.6, 2.7, { ...w, bars: [2, 1], lit: 1 }); p.steps(X, z + 0.1, 0, 1, 5.2, 0.9, 1.3);
-  // Roof lights over the halls, small dormers and chimneys.
-  for (const [x, u] of [[-50, 0], [-34, 0], [-18, 0], [-2, 0]]) for (const s of [-1, 1]) f.dormer(x, -8.8 + s * 9.6, 0, s, 14.2, 1.9, 1.7, 2.6 + u, BROWN, TILE, { rise: 0.6 });
-  for (const [x, zc] of [[-42, -6], [-10, -11.5], [27, 9], [50, -4]]) f.chimney(x, zc, 15, x > 16 ? 24 : 21, 1.5, 1.1, BROWN_DARK);
-  const L = rect(31, 45.5, -4.4, 8.6); f.walls(L, 18, 23.4, C.trim); for (const e of edges(L)) f.row(e, Math.round(e.len / 2.4), 21.2, 1.8, 1.5, { frame: C.trim, fw: 0.06, bars: [1, 0], lit: 0.7 });
-  f.hip(31, 45.5, -4.4, 8.6, 23.4, 26, VERDIGRIS, { over: 0.4 });
 }
