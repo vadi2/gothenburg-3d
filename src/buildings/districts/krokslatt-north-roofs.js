@@ -42,6 +42,7 @@ export const ROOFS = [
   [1344, 1506, '#a87870', 'u@-5:1.2 u@4.5:1.2'], [1355, 1524, '#986868', 'u@-8.5:2.4 u@-5:2.4 u@-1.5:2.4 u@3:2.4 u@6.5:2.4 d@-2:7.2 d@7:3.6'], [1364, 1544, '#c09080', 'u@-7:2.4 u@-2:2.4 d@-7:2.4'],
   // The eastern row of Eklandagatan's second block: wide attics to the yard, dormers to the street in the last house
   [1422, 1781, '#b88060', 'd@-7:5 d@-2:2.4'], [1431, 1800, '#b88060', 'd@-5:5 d@0:2.4'], [1438, 1817, '#b87068', 'd@2:11.4 d@-6.3:2.8 u@-4.7:1.4 u@-1.6:1.4 u@2:1.4 u@6.2:1.4'],
+  [1249, 1330, '#7c8284'], // a low hut by the point, in shadow on the photo: the colour is a guess
   [1262, 1358, '#c08050'], // the east side of the block that ends in a point: orange to the street, mauve to the court
   // Slabs and flats further down
   [1422, 1911, '#d8d8d8'], [1458, 1952, '#d8d8d0'],
