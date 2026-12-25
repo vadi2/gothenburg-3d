@@ -54,7 +54,7 @@ The coordinates of whole houses are the middles the code's lists use; for a bent
 *Real*: 1883 and 1899 ([annedal's old houses](kommendantsangen.md)). Three floors over a foot of rough dark stone. Red brick `#a47068` in panels between **upright strips of yellow-grey brick**; the ground floor is brick too, with **large round-arched windows** under yellow-grey arches.
 Above, windows in pairs, white, with a flat arch in yellow-grey. Under the eaves a frieze of small brick arches. The gable at the south end, towards the yard, has steps at the shoulders and a small square top, and almost no windows: blind panels, a row of round ornaments.
 The yard is **worn grey asphalt**, with a football goal, a climbing frame, and a fence of steel tubes and wire (one side of the yard seen).
-*Game*: red brick with white corner stones and two thin yellow lines, a **ground floor of pale plaster** with square windows, a red sheet roof with even eaves and no gable. The yard is patchy lawn with flowers.
+*Game*: red brick with white corner stones and two thin yellow lines, a **ground floor of pale plaster** with square windows, a red sheet roof with even eaves and no gable. The yard was patchy lawn with flowers; asphalt since #1741, grass is left at its near end (379cc9bb).
 
 ## Dickson's houses (-331,1617 and -349,1637)
 *Real*: two floors and an attic. Rough red brick `#9c7a75`, darker and paler bricks mixed. **Strips of yellow-grey brick** at the corners and after every two windows along the street, and a stepped yellow-grey frieze under the eaves and up the gable.
