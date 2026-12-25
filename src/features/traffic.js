@@ -368,7 +368,14 @@ export default {
       }
       // Don't block the box: there must be room to leave it again.
       const last = exit.vehicles[exit.vehicles.length - 1];
-      if (last && last.s - last.type.length / 2 + last.speed ** 2 / (2 * BRAKE) < room) { v.waits = last; return false; }
+      const next = exit.waiting; // who has waited longest for room in that street: the first space is theirs, or the stream from another side takes them all
+      const theirs = next && next.v !== v && !next.v.gone && time - next.at < 0.5 && next.v.stuck > Math.max(5, v.stuck);
+      if (last && last.s - last.type.length / 2 + last.speed ** 2 / (2 * BRAKE) < room) {
+        if (!theirs) exit.waiting = { v, at: time };
+        v.waits = last;
+        return false;
+      }
+      if (theirs) { v.waits = next.v; return false; }
       x.holders.set(v, { from: lane, to: exit, path });
       v.held.push({ crossing: x, entered: false, cleared: 0 });
       return true;

@@ -117,7 +117,8 @@ try {
       for (let i = 0, touched = 0; i < 600 && touched < 20; i++) { ctx._update(1 / 60); if (player.wall) touched++; }
       thuds.push(a.played.bumps - before);
       player.spawn(x, z, Math.PI); player.autopilot = { throttle: 0 };
-      await new Promise((r) => setTimeout(r, 450)); // thuds closer together than 0.4 s are left out
+      // Thuds closer together than 0.4 s are left out: by the clock of the sound, which lags behind on a busy machine.
+      for (const from = a.context.currentTime, t0 = performance.now(); a.context.currentTime - from < 0.45 && performance.now() - t0 < 10_000;) await new Promise((r) => setTimeout(r, 50));
     }
     ctx.blockedAt = real; return thuds;
   });

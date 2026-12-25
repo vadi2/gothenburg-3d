@@ -67,7 +67,8 @@ try {
   check('+ zooms in while flying', (await fly()).dist < high.dist * 0.95);
   await taken('Minus', '-');
   check('- zooms out again, and the volume stays', Math.abs((await fly()).dist - high.dist) < 1 && (await volume()) === loud);
-  const held = async (code) => { const a = await fly(); await page.keyboard.down(code); await page.waitForTimeout(700); await page.keyboard.up(code); const b = await fly(); return { moved: Math.hypot(b.x - a.x, b.z - a.z), turned: Math.abs(b.yaw - a.yaw) }; };
+  const frames = (n) => page.evaluate((left) => new Promise((done) => { window.__game.ctx.onUpdate(() => { if (--left === 0) done(); }); }), n); // a slow machine may draw none in 700 ms
+  const held = async (code) => { const a = await fly(); await page.keyboard.down(code); await page.waitForTimeout(700); await frames(10); await page.keyboard.up(code); const b = await fly(); return { moved: Math.hypot(b.x - a.x, b.z - a.z), turned: Math.abs(b.yaw - a.yaw) }; };
   const arrow = await held('ArrowRight'), turn = await held('KeyE');
   check('the right arrow moves like D', arrow.moved > 5 && arrow.turned < 0.01, JSON.stringify(arrow));
   check('E turns', turn.turned > 0.05 && turn.moved < 0.01, JSON.stringify(turn));
