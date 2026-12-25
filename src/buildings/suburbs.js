@@ -21,7 +21,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `boxes`: { col, every, sill, to }, two box dormers of sheet for every home of a row, or with { at, wide } instead of `every` boxes of `wide` windows at these parts of the length; its `pitch` then holds however low the walls; without `col` in the colour of the roof; `to`: only on the slope that faces this way, [east, north]; or a list of such sets. `at` runs the way the outline does, not always from west to east.
  * `brick`: laid in brick; with WOOD: dark stained boards without white trim.
  * `cap`: colour of the roof edge, on small houses too.
- * `cheeks`: the colour of the dormers along a ridged roof, where they are clad in sheet and not in the colour of the walls.
+ * `cheeks`: the colour of the dormers, where they are clad in sheet and not in the colour of the walls (ridged roof) or of the roof (all others).
  * `cells`: fields of solar cells on part of a slope, each given by its four corners, see districts/solar.js; `solar` is simpler for a whole side or a flat roof.
  * `chimneys`: [{ at, off, size, up, col, brick }, …] on a ridged roof, `at` these parts of its length from west to east, `off` the ridge as a part of the slope, north is above 0, `size` half along and half across the ridge, `up` metres over the tiles; with `stack: 0` in place of the ones by lot.
  * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }.
@@ -46,6 +46,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `gable`: end walls without windows, in this colour.
  * `gates`: a shed or a row of garages has its doors on the wall that faces this way, [east, north], instead of on one by lot.
  * `glazed`: balconies with glass fronts.
+ * `grounded`: 1 for doors on the real ground of a long wall that crosses a hollow or a slope, not only on the line between its corners, see districts/ground-doors.js.
  * `h`: height in decimetres and how much it varies.
  * `hall`: so many rows of windows, however high the walls.
  * `hearth`: 1 for a chimney on a home under 60 m2 too.
