@@ -44,7 +44,7 @@ Rebuilt between 2019 and 2021 over 140 m from Stora Tullhuset towards the museum
 - **The navigation school**: **dark red-brown brick**, `#725146` cloud, orange tiles, a square tower with clocks, a green copper lantern and a long pole with a crossbar; a green dome on the right wing. *Game*: right in shape, but **salmon orange**, the brightest house in the picture.
 - Right of it (about -234,-123): **a long low house of three floors in dark glass and black sheet**, flat roof. *Game*: five floors of beige plaster under a dark mansard. (Which outline it is, is assumed.)
   **Built since** (T40): outline and photo agree with the aerial photo of 2025: an L with terraces of slabs round a top floor in grey felt, a glass roof 33 m long on that. The base map puts the roof edge 8 m over the school's yard, about 13 m over the rock below;
-  the game had it 9 m higher. Guesses: the top floor's height (3 m), the walls to the yard and the street, how the west end's top floor stands back.
+  the game had it 8 m higher. Guesses: the top floor's height (3 m), the walls to the yard and the street, how the west end's top floor stands back.
 - **The hill**: a steep dark rock face and walls of rough stone with dense dark green scrub, trees at the foot. *Game*: pale rock with light grass, like a mountain meadow (T46, T01).
 - When the photos were taken there was a building pit for the railway tunnel below it, and Hertziahuset stood behind scaffolding. Leave both out.
 

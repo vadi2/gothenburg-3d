@@ -113,9 +113,10 @@ function northOffice(p, f, drop) {
     if (!hidden) { round(street(u), 18.4, 0.72, 0.03, WOOD); round(street(u), 18.4, 0.62, 0.05, UNLIT); panel(f, west, street(u) - 0.03, street(u) + 0.03, 17.8, 19, 0.07, WOOD); }
     if (i > 1 && i < 11) f.window(...q, ...west.n, 0.9, 3, 5.2, DEEP);
     if (i < 2 || hidden) return;
-    f.window(...q, ...west.n, 7.4, 3, 4.1, DEEP); f.window(...q, ...west.n, 13.1, 3, 3.1, DEEP); panel(f, west, street(u) - 1.6, street(u) + 1.6, 13.1, 14.1, 0.12, SKY);
+    const [t, w] = i < 12 ? [street(u), 3] : [street(64.8), 2.2], p2 = at(west, t); // the last one is narrower, beside the round bay
+    f.window(...p2, ...west.n, 7.4, w, 4.1, DEEP); f.window(...p2, ...west.n, 13.1, w, 3.1, DEEP); panel(f, west, t - w / 2 - 0.1, t + w / 2 + 0.1, 13.1, 14.1, 0.12, SKY);
     if (i < 12) f.block(...at(west, street(u)), ...west.n, 3.6, 7.05, 7.3, 0.7, WHITE);
-    panel(f, west, street(u) - 1.75, street(u) + 1.75, 7.35, 8.35, i < 12 ? 0.66 : 0.12, SKY);
+    panel(f, west, t - w / 2 - (i < 12 ? 0.25 : 0.1), t + w / 2 + (i < 12 ? 0.25 : 0.1), 7.35, 8.35, i < 12 ? 0.66 : 0.12, SKY);
   });
   f.window(...at(west, street(61.6)), ...west.n, 0.9, 7.6, 5.2, { ...DEEP, bars: [5, 2] });
   f.block(...at(west, west.len / 2), ...west.n, west.len + 0.4, EAVES_N - 0.75, EAVES_N - 0.45, 0.15, WHITE);
@@ -126,13 +127,13 @@ function northOffice(p, f, drop) {
   for (let i = 0; i < 9; i++) { const q = at(north, 3 + i * 5.8); if (q[0] > 3.5) break; f.window(...q, ...north.n, 0.35, 4.7, 6.6, { ...DEEP, bars: [2, 0] }); f.window(...q, ...north.n, 8.4, 4.7, 6.8, { ...DEEP, bars: [2, 1] }); }
   for (const e of [north, east]) for (const y of e === east ? [21.2, 24.3] : [17.9, 21.2, 24.3]) for (let i = 0, n = Math.round((e.len - 3) / 4.86); i < n; i++) f.window(...at(e, 3 + ((e.len - 3.6) * (i + 0.5)) / n), ...e.n, y, 3.4, 1.3, FOUR);
   // The top floor stands back from the street, from the round stair to the glass atrium
-  const loft = [[18.6, 4.3], [66.9, 4.3], [66.9, 9.5], [18.6, 9.5]].map(([u, d]) => at(west, street(u), -d));
+  const loft = [[24.6, 4.3], [66.9, 4.3], [66.9, 9.5], [24.6, 9.5]].map(([u, d]) => at(west, street(u), -d));
   slab(f, loft, 27, TOP - 0.2, WHITE, GREY); const back = edges(loft)[0], face = back.n[0] < -0.9 ? back : edges(loft).find((e) => e.n[0] < -0.9);
-  for (let i = 0; i < 9; i++) f.window(...at(face, face.len * ((i + 0.65) / 9.3)), ...face.n, 28.1, 3.4, 1.5, FOUR);
+  for (let i = 0; i < 8; i++) f.window(...at(face, face.len * ((i + 0.6) / 8.2)), ...face.n, 28.1, 3.4, 1.5, FOUR);
   // A round stair on the roof's corner, and a round bay on the street side
   const drum = (x, z, r, y0, y1, hex, top) => { const ring = Array.from({ length: 20 }, (_, i) => [x + Math.cos((i / 20) * Math.PI * 2) * r, z + Math.sin((i / 20) * Math.PI * 2) * r]); f.walls(ring, y0, y1, hex); lid(f, ring, [x, z], y1, top); };
   drum(-1.6, -27.5, 3.7, EAVES_N, TOP + 0.6, PALE, SLAB);
-  const bay = at(west, west.len * ((18.5 - 10) / 66.8), -2.6); drum(...bay, 5.2, 8.4, 21.2, SKY, SLAB); drum(...bay, 5.3, 8, 8.5, WHITE, WHITE);
+  const bay = at(west, west.len * ((18.5 - 10) / 66.8), -2.6); drum(...bay, 5.2, 8.4, 21.1, SKY, SLAB); drum(...bay, 5.3, 8, 8.5, WHITE, WHITE);
   for (let i = 0; i < 20; i++) { const P = (k) => [bay[0] + Math.cos((k / 10) * Math.PI) * 5.3, 8, bay[1] + Math.sin((k / 10) * Math.PI) * 5.3]; f.tri(WHITE, P(i), P(i + 1), [bay[0], 8, bay[1]], [0, -1, 0]); }
   // The canopy at the corner towards the arena, with a red edge
   slab(f, [[-8.5, -48.3], [-6.8, -34.7], [-9.4, -37.2], [-10.7, -41.6], [-10.7, -42.4], [-4.2, -74.7], [-0.5, -69.9], [6.7, -63.8], [3.4, -45.9]], 8.2, 9, SLAB, RED);

@@ -19,7 +19,7 @@ export const BRUNNSPARKEN = {
       // The dial: a white disc with its hands at ten to two, half of twelve and the quarters marked.
       const disc = (r, hex, d) => { paint(hex); for (let k = 0; k < 8; k++) { const p = (i) => { const w = (i * Math.PI) / 8; return [1.2 + r * Math.cos(w), 21.8 + r * Math.sin(w)]; }; face([[1.2, 21.8], p(2 * k), p(2 * k + 1), p(2 * k + 2)], d); } };
       const hand = (hex, turn, r0, r1, w, d) => { const c = Math.cos(turn), n = Math.sin(turn), p = (r, q) => [1.2 + s * (n * r + c * q), 21.8 + c * r - n * q]; paint(hex); face((s > 0 ? [p(r0, -w), p(r0, w), p(r1, w), p(r1, -w)] : [p(r0, w), p(r0, -w), p(r1, -w), p(r1, w)]), d); };
-      disc(1.16, '#6d6a66', 0.04); disc(1.05, '#e9e8e3', 0.06);
+      disc(1.09, '#6d6a66', 0.04); disc(1, '#e9e8e3', 0.06);
       for (let k = 0; k < 12; k++) hand('#2b2a29', (k * Math.PI) / 6, k % 3 ? 0.88 : 0.76, 0.98, 0.03, 0.08);
       hand('#1f1e1e', (-55 * Math.PI) / 180, -0.12, 0.55, 0.055, 0.1); hand('#1f1e1e', (60 * Math.PI) / 180, -0.15, 0.85, 0.04, 0.12);
     }
@@ -34,21 +34,22 @@ export const BRUNNSPARKEN = {
   /** One short wall of a round corner: dark glass below, `ribbons` of glass round it, [from, to] in metres, smooth dark wall between and above. */
   drum({ paint, flat, pane }, { wall, bar, ribbons }, { L, eaves }) {
     paint(wall); flat(0, L, -1, 0.25, 0.03); let y = 3.1;
-    pane(0, L, 0.25, 3.1, 0.02); paint(bar); flat(L / 2 - 0.03, L / 2 + 0.03, 0.25, 3.1, 0.03);
+    pane(0, L, 0.25, 3.1, 0.02); paint(bar); flat(L / 2 - 0.03, L / 2 + 0.03, 0.25, 3.1, 0.045);
     for (const [y0, y1] of [...ribbons, [eaves, 0]]) {
       paint(wall); flat(0, L, y, y0, 0.03); if (!y1) break;
-      pane(0, L, y0, y1, 0.02); paint(bar); for (const u of [0.05, L / 2]) flat(u - 0.05, u + 0.05, y0, y1, 0.03); y = y1;
+      pane(0, L, y0, y1, 0.02); paint(bar); for (const u of [0.05, L / 2]) flat(u - 0.05, u + 0.05, y0, y1, 0.045); y = y1;
     }
   },
-  /** A wall of the glass house on Kvarnberget: a dark low storey, two of glass with pale upright bars between thin white slabs that reach `out` metres before it. */
-  slabglass({ paint, flat, pane, box }, { out = 0.3 }, { L, eaves }) {
+  /** A wall of the glass house on Kvarnberget: a dark low storey, two of glass with pale upright bars between thin white slabs that reach `out` metres before it
+   * and past its ends, round the corners, `before` and `after` as seen from outside. */
+  slabglass({ paint, flat, pane, box }, { out = 0.3, before = 0, after = 0 }, { L, eaves }) {
     const n = Math.max(2, Math.round(L / 1.45)), bands = [[2.6, 3], [5.75, 6.05], [eaves - 0.45, eaves + 0.05]];
     paint('#26292b'); flat(0, L, -0.1, 2.6, 0.03);
     for (const [y0, y1] of [[3, 5.75], [6.05, eaves - 0.45]]) {
       pane(0, L, y0, y1, 0.03);
       for (let i = 0; i <= n; i++) { const u = Math.min(L - 0.05, Math.max(0.05, (L * i) / n)), w = (i * 7 + (y0 > 4 ? 3 : 0)) % 5 ? 0.05 : 0.09; paint(w > 0.06 ? '#aeb6b6' : '#8b9597'); flat(Math.max(0, u - w), Math.min(L, u + w), y0, y1, 0.06); }
     }
-    paint('#d5d6d2'); for (const [y0, y1] of bands) box(0, L, y0, y1, out);
+    paint('#d5d6d2'); for (const [y0, y1] of bands) box(-before, L + after, y0, y1, out);
   },
   /** A long glass roof with a ridge, on the roof behind a wall: from `a` to `b` along the wall, `o0` to `o1` metres in from it, its foot at `y`. */
   ridgeglass({ t, at, ux, uy, nx, ny, paint }, { a, b, o0, o1, y, rise }) {
