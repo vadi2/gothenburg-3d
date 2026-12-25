@@ -62,10 +62,11 @@ function cabins(p, f, y0) {
 
 function site(p, f) {
   const ground = p.ground, low = (x, z) => ground(x, z) - 0.3;
-  p.bare(...rect(-36, 50, -21, 15)); // takes four corners
+  // bare() takes four corners, the pit has more. No column in the big core, on the hill or in the crane's foot.
+  p.bare(...rect(-36, 50, -21, 15));
   // The floor: cast to the west, then forms and iron, then the heads of the piles.
   p.prism(SLAB, -1.2, TOP, RAW, FRESH); guard(p, f, SLAB, TOP);
-  for (let x = -31; x < 5; x += 7.2) for (const z of [-16, -8.5, 3.5, 10]) { if ((x > -24 && x < -9 && z > -11 && z < 6) || 15 * x + 10 * z < -530 || (x < -26 && z > 5)) continue; // the big core, the hill, the crane's foot const up = x < -17; if (up) p.box(0.5, 3.4, 0.5, RAW, x, TOP + 1.7, z); bars(p, [x - 0.18, z], [x + 0.18, z], TOP + (up ? 3.4 : 0), 1.1, 0.12); }
+  for (let x = -31; x < 5; x += 7.2) for (const z of [-16, -8.5, 3.5, 10]) { if ((x > -24 && x < -9 && z > -11 && z < 6) || 15 * x + 10 * z < -530 || (x < -26 && z > 5)) continue; const up = x < -17; if (up) p.box(0.5, 3.4, 0.5, RAW, x, TOP + 1.7, z); bars(p, [x - 0.18, z], [x + 0.18, z], TOP + (up ? 3.4 : 0), 1.1, 0.12); }
   core(p, f, -23, -12, -7, 2, 9.5, true); core(p, f, -2, 4, 4, 11, 5.6, false);
   p.prism(NEXT, -1.2, 0.12, PLY, SOIL); for (const z of [-19, 13]) p.box(19.8, 0.7, 0.08, PLY, 16.1, 0.3, z); p.box(0.08, 0.7, 32, PLY, 26, 0.3, -3);
   for (const y of [0.2, 0.42]) { for (let x = 6.6; x < 26; x += 0.6) p.limb([x, y, -18.8], [x, y, 12.8], 0.014, 0.014, RUST, 3); for (let z = -18.7; z < 13; z += 0.6) p.limb([6.4, y + 0.03, z], [25.8, y + 0.03, z], 0.014, 0.014, RUST, 3); }
