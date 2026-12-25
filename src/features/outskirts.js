@@ -16,6 +16,7 @@ const CITY = 2100;                     // m beyond the map up to which a house m
 const GONE = [[4059, -1739, 6], [4020, -1238, 6], [3884, -848, 26], [3789, -494, 6], [3868, -487, 6], [4513, -1781, 6], [4516, -1767, 6], [4515, -1696, 6], [4345, -453, 6],
   [4535, -677, 6], [4308, -627, 6], [4309, -613, 6], [4306, -887, 6], [4339, -1132, 6], [4594, -1311, 6], [4552, -1255, 6], [4184, -1368, 6], [4126, -1283, 4], [4874, -960, 12], [4945, -1502, 30], [4683, -987, 6], [4930, -1533, 6], [4769, -765, 4],
   [-4009, 3088, 5], [-4062, 3126, 4], [-1823, 4268, 4], [-1822, 4272, 4], [-1634, 4312, 4], [-2076, 4370, 5], [-2516, 4144, 4], [-4052, 3668, 4]]; // x, z, m around: no house there any more, or a second box for one; see pipeline/beyond_edge.py
+const BUILT = [-4500, -3200, -2600, 700];    // x0, z0, x1, z1, m: here every house is in buildings.json, see STRIPS in pipeline/beyond_edge.py
 const TOUCH = [-0.3, 0, 0.3].flatMap((along) => [0, -0.3, 0.3].map((across) => [along, across])); // where such a house may meet a box, in parts of its length and depth
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
 const TREES = {                        // spacing of trees in the woods, m, up to so far beyond the map (then the last); beyond `simple` m
@@ -409,6 +410,7 @@ export async function placeHouses(ctx, { houses, unit, x0, z0, x, z, w, d, angle
       return ctx.terraceAt?.(x, z) || c?.kind === 'building' && out((c.minx + c.maxx) / 2, (c.minz + c.maxz) / 2) > 0;
     };
     if (out(px, pz) < CITY && TOUCH.some(taken)) continue;
+    if (px > BUILT[0] && px < BUILT[2] && pz > BUILT[1] && pz < BUILT[3]) continue;
     if (GONE.some(([gx, gz, r]) => Math.hypot(px - gx, pz - gz) < r)) continue;
     const pitched = kind[i] !== 2 && short < 15 && high < 16, eaves = pitched ? Math.max(2.3, high - short * 0.2) : high;
     cellAt(px, pz)[kind[i] === TANK ? 'tanks' : pitched ? 'pitched' : 'flat'].push([px, pz, long, eaves, kind[i], (i * 0.61803) % 1, kind[i] === TANK ? i * 2.4 : turn, short]);
