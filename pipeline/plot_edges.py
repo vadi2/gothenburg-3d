@@ -76,6 +76,7 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Svartedalen": CLEARED,
     "Hagen": CLEARED,
 }
+TRACED = {"Toltorp west"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
 PART = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (2290, 9999)}
 CLEAR = {"motorway": 14, "trunk": 14, "standard_gauge": 9}  # m from the middle of the lanes or the track: no walls (CLEARED)
@@ -289,7 +290,10 @@ def main(raw="data-raw", out="public/data", *names):
     if wrong := [n for n in names if not DISTRICTS.get(n)]:
         raise SystemExit(f"Not set to CLEARED, CLEARED, ALL, RAILED or INNER in DISTRICTS: {', '.join(wrong)}")
     file = out / "plot-edges.json"
-    blocks = json.loads(file.read_text()) if names else {}
+    blocks = json.loads(file.read_text())
+    traced = {n: blocks.pop(n) for n in TRACED if n in blocks}
+    if not names:
+        blocks = {}
     if names and (gone := [n for n, setting in DISTRICTS.items() if setting and n not in names and not blocks.get(n)]):
         raise SystemExit(f"{file} has nothing for {', '.join(gone)}: take the file of main first, or name them too")
     if unknown := blocks.keys() - DISTRICTS.keys():
@@ -305,7 +309,7 @@ def main(raw="data-raw", out="public/data", *names):
         land = whole - NOT_HERE - shapely.union_all([g for m, g in outlines.items() if rank(m) < rank(n)])
         blocks[n] = {"area": flat(whole.exterior), **district(raw, out, n, land, houses, survey)}
         print(n + ": " + ", ".join(f"{len(rows)} {kind}" for kind, rows in blocks[n].items() if kind != "area"), flush=True)
-    file.write_text("{\n" + "\n,\n".join(f'"{n}":\n' + text(blocks.get(n, {})) for n in DISTRICTS) + "\n}\n")
+    file.write_text("{\n" + "\n,\n".join(f'"{n}":\n' + text(b) for n, b in [*((n, blocks.get(n, {})) for n in DISTRICTS), *traced.items()]) + "\n}\n")
 
 
 if __name__ == "__main__":
