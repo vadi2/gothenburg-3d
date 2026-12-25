@@ -6,7 +6,7 @@ import { settleHouses } from './settle.js';
 const BRICK = '#c08058', GLAZING = '#3d2326', PALE = '#cfdad6', COPPER = '#9db8a8', FELT = '#4b4d4f', OCHRE = '#c9ad78';
 /** A slab of tinted glass in dark red frames from the ground to above the eaves, round [x, z]: `half` along the wall that looks [east, south], `deep` out of it and as far into it. */
 const bay = ([x, z], [e, s], half, deep, h) => ({
-  ring: [[-half, -deep], [half, -deep], [half * 0.6, deep], [-half * 0.6, deep]].flatMap(([u, v]) => [x - s * u + e * v, -(z + e * u + s * v)]),
+  ring: [[-half, -deep], [half, -deep], [half - Math.min(half * 0.4, deep * 0.8), deep], [Math.min(half * 0.4, deep * 0.8) - half, deep]].flatMap(([u, v]) => [x - s * u + e * v, -(z + e * u + s * v)]),
   h, ground: 1, style: MODERN, seed: 255, wall: GLAZING, cap: PALE, noPlant: 1,
 });
 /** The lean-to before the door of such a stair, `out` metres from its wall. */
@@ -18,7 +18,7 @@ export const LOOKS = {
   gruvBrick: office([BRICK], {
     brick: 1, skirt: [4.5, 2.6, '#d5dcda'], sheet: PALE, dormers: 2, cheeks: PALE, noPlant: 1,
     tower: [bay([-1286.3, 4673.6], [-0.86, -0.51], 3.4, 2.2, 16.6), bay([-1268.5, 4668.7], [-0.21, -0.98], 2.6, 1.8, 16), bay([-1281, 4702.4], [-0.87, 0.5], 2.6, 1.8, 16),
-      bay([-1247.3, 4689.4], [0.943, 0.333], 7, 0.5, 15.6), porch([-1268.5, 4668.7], [-0.21, -0.98]), porch([-1281, 4702.4], [-0.87, 0.5])],
+      bay([-1247.3, 4689.4], [0.943, 0.333], 7, 1.2, 16.9), porch([-1268.5, 4668.7], [-0.21, -0.98]), porch([-1281, 4702.4], [-0.87, 0.5])],
     works: [{ at: [-1261.5, 4680, -1244.6, 4680.4, -1250, 4695.6, -1253.5, 4695], skin: 'glass', walls: 4.1, rise: 1.6, ridge: 0 }],
     pyramid: { at: [-1267, 4681], half: 3.2, rise: 4.2, way: [0.98, 0.21] },
   }),
