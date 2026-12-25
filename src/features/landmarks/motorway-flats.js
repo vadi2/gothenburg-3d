@@ -20,7 +20,7 @@ const PIECES = [[-1130, 2887], [-1133, 2890], [-1135, 2894], [-1138, 2897], [-11
   [-1163, 2932], [-1165, 2935], [-1168, 2939], [-1170, 2942], [-1173, 2946], [-1175, 2949], [-1178, 2953]];
 
 export default [{
-  name: 'Flats of 1939 by the main road, Änggården', at: [-1153, 2918], gone: PIECES, origin: [-1154.5, 2918.6], heading: 54.53, sea: SEA,
+  name: 'Flats of 1939 by the main road, Änggården', at: [-1153, 2918], gone: PIECES, origin: [-1154.5, 2918.6], heading: 54.53, sea: SEA, open: true, tall: EAVE, // the outline of the one old house at `at` reaches over a terrace
   solids: [WALLS, ...stairs.map((x) => rect(x - STAIR / 2, x + STAIR / 2, 5.55, 5.55 + LONG)), ...WELLS.map((x) => rect(x - BAY_WIDE / 2, x + BAY_WIDE / 2, -5.55 - BAY, -5.55))],
   fences: terraces.flatMap(([[x0, z0], , [, z1]]) => [rect(x0 - 0.04, x0 + 0.04, z0, z1)]), build,
 }];

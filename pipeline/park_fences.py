@@ -19,6 +19,7 @@ from cemetery_walls import SHORTEST, cut, dense, dm, flat, lines3, outline, thin
 SPORTS, PARKS = {"pitch", "track", "stadium", "recreation_ground"}, {"park", "garden", "dog_park", "golf_course"}
 NOT_HERE = {"cemetery": 5, "grave_yard": 5, "kindergarten": 2, "allotments": 2, "playground": 2, "zoo": 1}  # m around
 TARGETS = shapely.box(-1394, -3957, -1379, -3925)  # the target stands across Högsbo's shooting range: the survey has them as fences
+RANGE_WALLS = shapely.MultiPolygon([([(-1403, -3982), (-1378.8, -3974.5), (-1378.2, -3976.2), (-1402, -3984)], []), ([(-1399, -3993), (-1368.6, -3983.8), (-1368.2, -3985.6), (-1398.5, -3994.8)], [])])  # beside its grass: src/features/landmarks/shooting-range.js
 ROUND = 5                           # m from the edge of a pitch to its fence
 CAGE, FIELD, LOW = 3.0, 2.0, 1.2    # m high: round a small court, round a large pitch, elsewhere
 LARGE = 2500                        # m2
@@ -106,7 +107,7 @@ def main(raw="data-raw", out="public/data"):
     courts = [court(p) for p in layer("pitches")["pitches"]]
 
     area = of(SPORTS, ROUND).union(of(PARKS, 1))
-    area = area.difference(shapely.union_all([of({c}, wide) for c, wide in NOT_HERE.items()] + [ANIMAL_PARK, CHILDRENS_ZOO, TARGETS] + [g.buffer(1) for g in drawn]))
+    area = area.difference(shapely.union_all([of({c}, wide) for c, wide in NOT_HERE.items()] + [ANIMAL_PARK, CHILDRENS_ZOO, TARGETS, RANGE_WALLS] + [g.buffer(1) for g in drawn]))
     near = houses[shapely.intersects(houses, area)]
     area = area.difference(shapely.union_all([shapely.union_all(near).buffer(0.3), rails.intersection(area.buffer(9)).buffer(TRAM)] + [c.buffer(-INSIDE) for c in courts]))
     shapely.prepare(area)

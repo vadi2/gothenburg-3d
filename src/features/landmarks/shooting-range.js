@@ -14,7 +14,8 @@ const WALLS = [local([[-1401, 3982.7], [-1378.9, 3975.4]]), local([[-1397.6, 399
 const STORE = local([[-1416.4, 4012.1], [-1424.1, 4014.2], [-1427.8, 4001.2], [-1420.1, 3999]]), EAVE = 2.8, RISE = 0.9; // its narrow sides first
 const post = (k, i) => LINES[k].map((v, c) => v + (ALONG[c] * i) / EVERY);
 
-export default [{ name: 'The old range in Änggården', at: [-1422, 4007], origin: FROM, heading: 0, door: [-22, 42], solids: WALLS.map(([a, b]) => strip(a, b, 0.12)), build }];
+export default [{ name: 'The old range in Änggården', at: [-1422, 4007], origin: FROM, heading: 0, door: [-22, 42], solids: WALLS.map(([a, b]) => strip(a, b, 0.12)),
+  fences: Array.from({ length: EVERY + 1 }, (_, i) => [0, 3].map((k) => post(k, i))).flat().map(([x, z]) => [[x - 0.1, z - 0.1], [x + 0.1, z - 0.1], [x + 0.1, z + 0.1], [x - 0.1, z + 0.1]]), build }];
 
 function build(p, f) {
   const over = ([x, z], h) => [x, p.ground(x, z) + h, z];

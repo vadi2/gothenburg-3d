@@ -23,6 +23,7 @@ const COURT = here([[-187, 2964], [-168.5, 2958.6], [-169.1, 2992], [-173, 2993]
 const DECK = here([[-192.7, 2947.5], [-167.7, 2948.5], [-168.2, 2957.6], [-187.5, 2960.7]]); // bare felt
 const BEDS = here([[-177.2, 2968.2], [-176.6, 2980.8], [-192.7, 2978]]), SIZES = [3.2, 4, 4], [HUT, PERGOLA, LIGHT] = here([[-187.8, 2967], [-179.6, 2960.3], [-202, 2981.4]]), BENCHES = here([[-178, 2973], [-171.2, 2971.8], [-190.6, 2972.8], [-186.3, 2973.2]]);
 const EDGE = here([[-184.6, 2961.6], [-182.6, 2963.4], [-176.4, 2959.6], [-174, 2959.6], [-171.5, 2958.8], [-190.6, 2966], [-194, 2966.8], [-197, 2968.4], [-200.5, 2969.6], [-204, 2972.6], [-205.6, 2976.4], [-203.8, 2982.6], [-198, 2985.8], [-192.4, 2987.4], [-187, 2988], [-181, 2990.4], [-176.4, 2994], [-172, 2996.6]]); // shrubs between paving and rim
+const RIMS = [[OUT[0], OUT[1]], [OUT[5], OUT[0]]], RAILS = [[[0, 1].map((k) => OUT[3][k] * 0.6 + OUT[4][k] * 0.4), OUT[4]], [OUT[4], OUT[5]]]; // where it drops; the southern end of the short western side is still level with the wood
 
 // The coolers: two rows of fans in frames behind a fence, and the blue cover over their pump house.
 const PLANT = [-80, 3029], there = (ring) => local(PLANT, ring);
@@ -30,7 +31,10 @@ const ROWS = [there([[-84.8, 3024], [-73.7, 3028], [-74.5, 3030], [-85.6, 3026]]
 const FENCE = there([[-86.5, 3020.7], [-84.9, 3021.5], [-70.9, 3026.9], [-75, 3037.7], [-93.4, 3030.6]]);
 
 export default [
-  { name: 'The garden on the roof of the hospital', at: ROOF, origin: ROOF, heading: 0, sea: 46.3, fine: true, solids: [OUT], build: garden },
+  { name: 'The garden on the roof of the hospital', at: ROOF, origin: ROOF, heading: 0, sea: 46.3, fine: true, build: garden,
+    open: true, unplanted: true, tall: 3, deck: { ring: OUT, y: 0.1 }, // one rides in from the wood: only what stands in it stops the bike, and the rails where it drops
+    solids: [...BEDS.map((o, i) => round(o, SIZES[i], 12)), turned(HUT, 5, 4.4, -0.36), turned(LIGHT, 2.8, 1.6, 0)],
+    fences: [...RIMS, ...RAILS].map(([a, b]) => strip(a, b, 0.16)).concat(BENCHES.map((o, i) => turned(o, 2, 0.5, i * 0.7)), turned(PERGOLA, 3.8, 3.4, -0.36).map((o) => turned(o, 0.2, 0.2, 0))) },
   { name: "The hospital's coolers", at: [-80, 3027], gone: [[-80, 3032], [-88, 3026]], origin: PLANT, heading: 0, door: [-6, -6], solids: [...ROWS, PUMPS], fences: FENCE.slice(1).map((b, i) => strip(FENCE[i], b, 0.05)), build: coolers },
 ];
 
@@ -52,12 +56,14 @@ function garden(p, f) {
   drape(p, f, planted, OUT, OUT[5], 0.04); // from the inner corner, which sees all the others
   fan(f, FELT, DECK, 0.16);
   drape(p, f, PAVING, COURT, [0, 1].map((k) => COURT.reduce((s, v) => s + v[k], 0) / COURT.length), 0.1);
-  const [north, , , , pit, west] = edges(OUT);
+  const [north, , , , , west] = edges(OUT);
   for (const [e, rows, n] of [[north, [-5.6, -2.6], 7], [west, [-2.6], 4]]) for (const y of rows) f.row(e, n, y, 1.7, 1.45, { bars: [1, 0], fw: 0.07, margin: 1.2, lit: 0.3 });
-  for (const e of [north, west, pit]) p.prism(strip(e.a, e.b, 0.16), -0.1, 0.4, RIM, RIM); // the pale rim
-  const posts = Math.round(pit.len / 1.8), P = (i, y) => { const [x, z] = at(pit, (pit.len * i) / posts); return [x, y, z]; }; // a rail where one may walk
-  for (let i = 0; i <= posts; i++) p.limb(P(i, 0.3), P(i, 1.3), 0.02, 0.02, IRON, 5);
-  for (const y of [0.7, 1, 1.3]) p.limb(P(0, y), P(posts, y), 0.018, 0.018, IRON, 5);
+  for (const [a, b] of [...RIMS, ...RAILS]) p.prism(strip(a, b, 0.16), -0.1, 0.4, RIM, RIM); // the pale rim
+  for (const [a, b] of RAILS) { // and a rail where one may walk
+    const n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.8), P = (i, y) => [a[0] + ((b[0] - a[0]) * i) / n, y, a[1] + ((b[1] - a[1]) * i) / n];
+    for (let i = 0; i <= n; i++) p.limb(P(i, 0.3), P(i, 1.3), 0.02, 0.02, IRON, 5);
+    for (const y of [0.7, 1, 1.3]) p.limb(P(0, y), P(n, y), 0.018, 0.018, IRON, 5);
+  }
   BEDS.forEach((o, i) => {
     const r = SIZES[i], y = level(p, ...o);
     p.prism(round(o, r), y - 0.5, y + 0.3, FOOT, FOOT); fan(f, EARTH, round(o, r - 0.18), y + 0.31);
