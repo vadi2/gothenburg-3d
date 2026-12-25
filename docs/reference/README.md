@@ -152,6 +152,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [frihamnen.md](frihamnen.md) | The church of 2023, Magasin D, E and 113, the banana shed and the pavilions on the pier |
 | [klippan.md](klippan.md) | The brewery that became a hotel, its tower and the houses on the quay; the sugar works, the office of 1913 and the kiln; Sjömagasinet with its terrace |
 | [klippan-manor.md](klippan-manor.md) | Kungsladugården's manor house in cream-yellow boards, the empty gravel yard, an office in oiled wood, brick flats under blue-grey sheet, a big orange block with a glass roof |
+| [majberget.md](majberget.md) | Majorna's tall houses of the 1950s and 60s: Majviken, Chapmans torg's slabs, Majberget, Gröna gatan, Paternostergatan; what is seen and what is assumed |
 | [graberget.md](graberget.md) | What is left of Gråberget after its galleries, boards and wooden houses were built: details of fronts, the cemetery's path |
 | [kvillepiren.md](kvillepiren.md) | The wooden homes on the pier: six blocks and their colours, which house is which, floors and storey heights |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
