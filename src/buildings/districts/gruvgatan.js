@@ -33,15 +33,16 @@ export const LOOKS = {
   }),
   gruvWhite: { style: PLAIN, walls: ['#c9cfca'], roof: 'flat', felt: '#d3d5d3', cap: '#7c8f82', gates: [-0.23, -0.97] },
   gruvPorch: { style: PLAIN, walls: ['#9aa19b'], roof: 'flat', cap: '#6d7673' },
-  // The long bent one above the street: dark sheet between ribbons of windows, a pale roof.
-  gruvDark: { style: MODERN, walls: ['#39434d'], seed: 90, roof: 'flat', felt: '#c4c3bb', cap: '#d5d2c6', board: 0.5, noPlant: 1, grounded: 1 },
-  // The stepped block of ochre slabs with a rim of green copper round every roof.
+  // The long bent one above the street: dark sheet between ribbons of windows, a roof that was pale in 2021 and slate blue in 2025.
+  gruvDark: { style: MODERN, walls: ['#39434d'], seed: 90, roof: 'flat', felt: '#6c8496', cap: '#d5d2c6', board: 0.5, noPlant: 1, grounded: 1 },
+  // The stepped block of ochre slabs with a rim of green copper round every roof, solar panels since after 2021.
   gruvOchre: office([OCHRE], {
+    solar: { at: [[-1435.9, 4715.0, -1429.1, 4718.2, 5.5], [-1440.9, 4725.6, -1433.2, 4728.2, 4.5], [-1424.1, 4720.5, -1408.6, 4726.4, 6.8], [-1420.5, 4740.0, -1424.1, 4750.0, 5.5], [-1441.8, 4762.3, -1435.0, 4765.5, 5.9], [-1447.3, 4772.7, -1439.5, 4775.9, 5.5], [-1425.5, 4769.1, -1414.1, 4773.6, 6.4], [-1427.3, 4780.5, -1420.0, 4783.2, 6.4], [-1430.9, 4765.9, -1426.8, 4768.2, 4.5], [-1426.8, 4787.3, -1430.5, 4798.2, 4.5]] },
     cap: COPPER, board: 0.9, felt: '#b9c4b8', noPlant: 1,
     works: [[-1421, 4727, 5, 3], [-1424, 4778, 6, 3], [-1415, 4744, 6, 4], [-1436, 4785, 4, 3]].map(([x, z, w, d]) => ({ at: [x, z, x + w * 0.92, z + w * 0.39, x + w * 0.92 - d * 0.39, z + w * 0.39 + d * 0.92, x - d * 0.39, z + d * 0.92], skin: 'pale', walls: 1.9 })),
   }),
   // The hall and the round house under the rock.
-  gruvHall: office(['#9b5f4a'], { brick: 1, felt: '#5b5d5f', cap: '#6b6e70', board: 0.5 }),
+  gruvHall: office(['#9b5f4a'], { brick: 1, felt: '#5b5d5f', cap: '#6b6e70', board: 0.5, noPlant: 1, solar: { at: [[-1320.2, 4740.8, -1311.2, 4739.2, 9.5], [-1312.1, 4738.8, -1303.3, 4737.1, 10.5], [-1304.0, 4736.2, -1294.2, 4734.3, 10.5], [-1333.3, 4738.3, -1324.2, 4736.5, 9.5], [-1330.7, 4748.3, -1326.2, 4747.3, 10.0]] } }),
   gruvRound: office(['#d3c5a8'], { shut: 1, bands: { col: '#a5654c', from: 0.05, to: 0.24, ground: 1 }, cap: COPPER, felt: PALE, noPlant: 1, towers: [[-1279.8, -4733, 13.9, 'plate', 0.1, 9, PALE, COPPER], [-1279.8, -4733, 1.9, 'hat', 4.6, 9, COPPER, '#dfe5e2']] }),
   // South of the bend: black boards under a black hipped roof; grey sheet; blue sheet; the row of green works.
   gruvBlack: office(['#33363a'], { roof: 'hipped', sheet: '#3b3e42', pitch: 0.24, eaves: 0.5, soffit: '#2c2e31' }),
