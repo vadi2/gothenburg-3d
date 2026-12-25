@@ -47,6 +47,7 @@ import * as grimmered from './grimmered.js';
 import * as hagen from './hagen.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
+import * as grimmeredFloors from './grimmered-floors.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as guldhedenSingles from './guldheden-singles.js';
@@ -160,6 +161,7 @@ import * as skarShallow from './skar-shallow.js';
 import * as worksRoofs from './works-roofs.js';
 import * as southEdge from './south-edge.js';
 import * as lackareback from './lackareback.js';
+import * as easternWoods from './eastern-woods.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
 import * as rangeltorp from './rangeltorp.js';
@@ -237,6 +239,7 @@ const DISTRICTS = [
   slattaDammVillas, // likewise, and it gives the villas their walls
   grimmeredAnnexes,
   grimmeredSolar,
+  grimmeredFloors,
   gubbero,
   guldheden,
   guldhedenSingles,
@@ -322,6 +325,7 @@ const DISTRICTS = [
   skarShallow,
   southEdge,
   lackareback,
+  easternWoods,
   skarFlats,
   skarSouth,
   skar,

@@ -57,7 +57,7 @@ export function createBike(ctx) {
     /** Snap to the nearest rideable road near x,z, on the right-hand side. facing: the way to go along it, if it
      *  matters. outside: not under a roof, nor right beside one (for landings from the air). */
     spawnOnRoad(x, z, facing = null, outside = false) {
-      const rideable = (s) => !['motorway', 'trunk', 'steps'].includes(s.cls) && s.level === 0;
+      const rideable = (s) => !['motorway', 'trunk', 'steps', 'layby'].includes(s.cls) && s.level === 0;
       let r = ctx.nearestRoad(x, z, 400, rideable);
       const fits = ({ x: px, z: pz, seg }) => clear(px, pz) && !ctx.penAt?.(px, pz) && !ctx.parkedAt?.(px, pz, surfaceOf(seg, px, pz)) && !(outside && UNROOFED.some(([i, j]) => ctx.roofAt(px + i, pz + j)));
       // Starting over while riding: a street at your own height, not the bridge above you or the road below.

@@ -31,6 +31,9 @@ for (const [key, least] of [['w', 300], ['ln', 75]]) { const l = km(streets.filt
   for (const [where, least] of [['east', 10], ['south-west', 7]]) { const l = km(streets.filter((s) => beyond(s) === where)); check(`streets beyond the edge in the ${where}`, l >= least, `${l.toFixed(1)} km, at least ${least}`); }
 }
 
+const bays = segments.filter((s) => s.c === 'layby'), LAY_BYS = 220; // 276 on 25 December
+check('lay-bys and bus bays (pipeline/lay_bys.py)', bays.length >= LAY_BYS && bays.every((s) => s.w > 25 && s.w < 55), `${bays.length}, at least ${LAY_BYS}`);
+
 // Highways have slopes there (road-taper.js), other streets have not.
 const ends = new Map(), steps = [], STEPS = 25; // 15 on 24 December, most where a lane ends; 48 when bridges kept the usual width
 for (const s of segments) if (s.t === 'road' && ROAD_WIDTH[s.c] >= 5) for (const e of [0, s.p.length - 2]) { const k = `${s.p[e]},${s.p[e + 1]}`; if (!ends.has(k)) ends.set(k, []); ends.get(k).push(s); }
@@ -42,8 +45,8 @@ for (const [k, [a, b, more]] of ends) {
 check('square steps of more than 2 m in the kerb', steps.length <= STEPS, `${steps.length}, at most ${STEPS}: ${steps.join('; ')}`);
 
 const city = openCity({ buildings: readLayer('buildings').buildings, segments, water: readLayer('water').water }), hits = new Map();
-for (const s of streets) {
-  if (s.br || s.lv || !(s.w / 10 > ROAD_WIDTH[s.c])) continue;
+for (const s of [...streets, ...bays]) {
+  if (s.br || s.lv || !(s.w / 10 > (ROAD_WIDTH[s.c] ?? 0))) continue;
   for (let i = 0; i + 3 < s.p.length; i += 2) {
     const ax = s.p[i] / 10, az = -s.p[i + 1] / 10, dx = s.p[i + 2] / 10 - ax, dz = -s.p[i + 3] / 10 - az, l = Math.hypot(dx, dz), off = s.w / 20 - 0.1;
     for (let d = 0; d <= l; d += 2) for (const side of [-1, 1]) {
