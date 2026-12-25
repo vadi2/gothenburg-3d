@@ -26,6 +26,7 @@ import { pathSign, pathSignFine, placePathSigns } from './street-path-signs.js';
 import { crossingLights, crossSignal, lampFigure, lampsOf, mayCross, phaseOf, placeCrossSignals } from './street-cross-signals.js';
 import { bollardStone, placeGates, placeSeats, potGeo, crownGeo, ivyGeo, seatGeo, tubGeo, TUBS, walkSign, walkSignFine } from './street-walks.js';
 import { ARSENAL, inInnerCity, onTorget } from '../core/street-stone.js';
+import { typeFor } from './shops/catalog.js';
 import { clearLens, dissolve } from '../core/lens-fade.js';
 import { likeMesh } from '../core/warm-programs.js';
 
@@ -45,7 +46,7 @@ export default {
   name: 'street-details',
   order: 50,
   async init(ctx) {
-    const [{ segments }, { points }, { walls }] = await Promise.all([ctx.load('roads'), ctx.load('furniture'), ctx.load('cemetery-walls')]);
+    const [{ segments }, { points }, { places }, { walls }] = await Promise.all([ctx.load('roads'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls')]);
     const group = new ctx.THREE.Group();
     group.name = 'street-details';
     ctx.scene.add(group);
@@ -58,6 +59,8 @@ export default {
     const state = (ctx.streetDetails = { done: false, laid: 0 }); // tram-platforms.js waits for this
     function* setup() {
       const streets = yield* streetIndex(ctx, segments);
+      streets.shops = new Grid(16); // from the map: ctx.shops comes later, and the paving may not change once tables stand on it
+      for (const [x, y, category] of places) if (typeFor(category, 0)) streets.shops.insert([x / 10, -y / 10], x / 10, -y / 10, x / 10, -y / 10);
       /** For tests: the lines of the street at x,z and its bike lanes, see bike-lanes.js. */
       state.paintAt = (x, z) => { const p = streets.nearest(x, z, 12, M_MAJOR); return p && { half: p.hw, lines: p.lines, bikes: p.bikes ?? [] }; };
       const crossings = yield* findCrossings(crossingPoints(points), streets, points.traffic_signals);
@@ -346,9 +349,16 @@ function wallAt(ctx, [x, z, ex, ez], from, to) {
   return best;
 }
 
-/** A house in the suburbs with a front garden: the pavement ends at its usual width and does not run on to the wall. */
 const GARDENS = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'bungalow']), SUBURBS = 1500; // m from Gustaf Adolfs torg, as in yards/plots.js
-const hasGarden = ({ ring, data }) => GARDENS.has(data?.c) && Math.hypot(ring[0], ring[1]) > SUBURBS;
+const SIDE_STREETS = new Set(['residential', 'unclassified']), FLATS = new Set(['apartments', 'residential', 'dormitory', null]), SHOP = 12; // m: the map puts a shop somewhere in its house
+/**
+ * A house in the suburbs with a front garden: the pavement ends at its usual width and does not run on to the wall. Villas always have one,
+ * flats in a side street if they stand further back than one strip of slabs (k) and the map has no shop there, by the wall at x,z.
+ */
+function hasGarden(streets, { ring, data }, p, k, x, z) {
+  if (Math.hypot(ring[0], ring[1]) <= SUBURBS) return false;
+  return GARDENS.has(data?.c) || (SIDE_STREETS.has(p.cls) && k > 1 && FLATS.has(data?.c) && !streets.shops.near(x, z, SHOP).some((s) => Math.hypot(s[0] - x, s[1] - z) < SHOP));
+}
 
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
@@ -390,7 +400,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
     const x1 = qx(far + k * STEP_W), z1 = qz(far + k * STEP_W);
     if (streets.covering(x1, z1, M_ALL)) break;
     const wall = ctx.blockedAt(x1, z1);
-    if (wall) return wall.kind === 'building' && !hasGarden(wall) ? state | (k << 3) : state | OPEN;
+    if (wall) return wall.kind === 'building' && !hasGarden(streets, wall, p, k, x1, z1) ? state | (k << 3) : state | OPEN;
   }
   return state | OPEN;
 }

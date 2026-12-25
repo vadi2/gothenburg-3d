@@ -22,7 +22,6 @@ export const LOOKS = {
   haNational: { style: STONE, walls: ['#80523f'], brick: 1, seed: 100, tiles: 1, felt: CLAY },
   haFrideborg: brick('#a08560'),
   haPlaster: { style: STONE, walls: ['#d8cfb9'], sheet: RED },
-  haPlaster3: { style: STONE, walls: ['#d9d2c0'], hall: 3, sheet: RED },
   haLabor: { style: STONE, walls: ['#d6cdb6'], hall: 3, sheet: '#8fae9f' },
   // New blocks of the 1980s, as tall as the old ones: plain windows in even rows. Walls and roofs read off the aerial photo.
   haNewOchre: { style: LAMELLA, walls: ['#9d8259'], brick: 1, sheet: '#8d5a52', tiles: 1, felt: '#8d5a52', balcony: { cols: ['#c9c4b8'], every: 4, court: 1, min: 6 } },
@@ -83,10 +82,8 @@ const HOUSES = [
   [-543.1, 1012.7, 'haNewWhiteS'], [-569.0, 1024.4, 'haNewSandS'], [-553.6, 1052.4, 'haNewWhite'], [-584.0, 1054.6, 'haNewWhiteE'], [-556.8, 1065.5, 'haNewGrey'], [-554.7, 1093.5, 'haNewWhite'],
   [-575.1, 1088.8, 'haNewWhite'], [-592.6, 1080.5, 'haNewRose'], [-536.5, 1094.4, 'haNewSand'], [-529.0, 1077.4, 'haNewWhiteW'], [-530.7, 1059.0, 'haNewGreyW'], [-519.5, 1037.7, 'haNewWhiteW'],
   [-517.4, 1019.3, 'haNewSandW'],
-  // Block 27: two landshövdingehus in one outline, 1881 and 1890. 10.3 m is the height that three floors have; the map's 13.4 m gives four.
+  // Block 27, the corner of Skolgatan. 10.3 m is the height that three floors have; the map's 13.4 m gives four. The houses by Husargatan are models: landmarks/haga-gevaret.js.
   [-478.2, 971.0, 'haLand', 103, 1],
-  // Block 26: Haga Nygata 14, 1887, plaster of three floors; no. 12, wood.
-  [-538, 968, 'haPlaster3'], [-521, 971, 'haWood'], [-505, 969, 'haWood'],
 ];
 
 // Between Järntorget, the park, Sprängkullsgatan and the hill, metres east and north.
