@@ -1,13 +1,15 @@
-// A glowing pin on the city, seen from above, for each place where something changed in the last hours. Near ones share a pin with a number.
+// A golden flag on the city, seen from above, with what is new there and when, for each place where something changed in the last hours. Near ones share a pin with a number.
 // A click shows before and after, and "Ride there". Only changes whose pictures say where they were taken (scripts/pr-photos.mjs --at): never guessed.
-import * as THREE from 'three';
 import { agentName } from '../../public/updates/agents.js';
-import { el, plural } from '../../public/updates/feed.js';
+import { el, plural, titleOf } from '../../public/updates/feed.js';
+import { t } from '../core/i18n.js';
 import { button, isHere, joinFeed, keepToItself, PAGE, pair, short } from './live-feed.js';
+import { onScreen, panelBoxes } from './sight.js';
 import './change-pins.css';
 
 const HOUR = 3600_000, HOURS = 6, MOST = 12; // how far back; pins at once
-const CLICKED_THROUGH = '#hud-card, #hud-help, #hud-pad, #touch .hint'; // panels that elementFromPoint does not see
+const LINE = 58, LETTER = 8.6, WIDEST = 250; // px: the line up to the words of a pin; about the width of a letter; of the words
+const CLICKED_THROUGH = '#hud-card, #hud-help, #touch .hint'; // panels that elementFromPoint does not see
 const STEER = /^(Key[WASDQE]|Arrow.*)$/;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const NEAR = 0.07; // two places closer than this part of the camera's distance share a pin
@@ -30,11 +32,11 @@ function groups(items, near) {
 export function createPins(ctx) {
   const root = el('div'), note = el('div', 'note'), words = el('span'), panel = el('section', 'panel');
   root.id = 'change-pins';
-  root.setAttribute('aria-label', 'What has changed here');
+  root.setAttribute('aria-label', t('What has changed here'));
   root.setAttribute('role', 'group');
   panel.hidden = note.hidden = true;
-  const toNearest = button('go', 'Show', 'Show the nearest one', go);
-  note.append(words, toNearest, button('', '×', 'Hide the pins for good', hide));
+  const toNearest = button('go', t('Show'), t('Show the nearest one'), go);
+  note.append(words, toNearest, button('', '×', t('Hide the pins for good'), hide));
   root.append(note, panel);
   document.body.append(root);
   for (const part of [note, panel]) keepToItself(part);
@@ -42,7 +44,7 @@ export function createPins(ctx) {
   let pins = [], dist = 0, wait = 0, gone = false;
   let goal = null; // the pin the camera glides to
   let shown = null; // the open panel: { pin, item, keyboard, w, h }
-  const point = new THREE.Vector3();
+  const spot = {};
   const looking = () => ctx.mode === 'fly' && !ctx.covered;
   const { feed, leave } = joinFeed({ onChange: arrange, wanted: looking });
 
@@ -77,17 +79,15 @@ export function createPins(ctx) {
 
   /** Where a pin is on the screen; whether it can be seen. */
   function place(pin) {
-    point.set(pin.x, pin.y, pin.z).project(ctx.camera);
-    pin.left = (point.x + 1) / 2 * innerWidth;
-    pin.top = (1 - point.y) / 2 * innerHeight;
-    pin.on = point.z < 1 && Math.abs(point.x) < 1.02 && Math.abs(point.y) < 1.02;
+    ({ x: pin.left, y: pin.top, on: pin.on } = onScreen(ctx.camera, pin.x, pin.y, pin.z, spot, 1.02));
     return pin.on;
   }
   /** Shows or hides it, and moves it by transform only. Most pins are never seen, and have no element. */
   function draw(pin, on) {
     if (on && !pin.node) {
       const n = pin.items.length, { title } = pin.items[0].update;
-      pin.node = button(`pin${pin.items.some((i) => isHere(i.update)) ? '' : ' next'}`, n > 1 ? String(n) : '', n > 1 ? `${n} changes here, the latest: ${title}` : title, (e) => open(pin, !e.detail));
+      pin.node = button(`pin${pin.items.some((i) => isHere(i.update)) ? '' : ' next'}`, n > 1 ? String(n) : '', n > 1 ? t('{n} changes here, the latest: {title}', { n, title }) : title, (e) => open(pin, !e.detail));
+      if (n === 1) pin.node.lang = 'en'; // a title, as in titleOf()
       pin.node.addEventListener('keydown', (e) => { if (e.code === 'Enter' || e.code === 'Space') e.stopPropagation(); }); // Enter would also land
       root.insertBefore(pin.node, note);
     }
@@ -105,13 +105,32 @@ export function createPins(ctx) {
   }
   const newest = () => pins.filter((p) => p.items[0].update.at > Date.now() - HOUR);
 
+  /** Which pins have room for their words, the newest first; the others are only a line. ctx.pinWords: where they are, for the names on the skyline. */
+  function name() {
+    const top = 34, taken = panelBoxes(), drawn = pins.filter((p) => p.node && !p.node.hidden); // top: under the light of the day
+    const others = taken.length;
+    for (const p of drawn) taken.push([p.left - 12, p.top - LINE - 4, p.left + 12, p.top + 12, p]); // the lines come first: no words across one
+    for (const p of drawn) {
+      const n = p.items.length, { title, at } = p.items[0].update, words = `${title}\n${n > 1 ? `${t('and {n} more', { n: n - 1 })}, ` : ''}${short(at)}`;
+      if (p.node.dataset.words !== words) p.node.dataset.words = words; // drawn by the style sheet
+      const wide = Math.min(WIDEST, 14 + LETTER * Math.max(...words.split('\n').map((l) => l.length)));
+      const turned = p.left + wide > innerWidth - 12, l = turned ? p.left - wide : p.left, high = p.top - LINE - 4, box = [l, high, l + wide, high + 44];
+      const free = high > top && l > 0 && !taken.some(([a, b, c, d, own]) => own !== p && box[0] < c && box[2] > a && box[1] < d && box[3] > b);
+      p.node.classList.toggle('named', free);
+      p.node.classList.toggle('turned', turned);
+      if (free) taken.push(box);
+    }
+    ctx.pinWords = taken.slice(others);
+  }
+
   /** "4 places here changed in the last hour": what can be seen now. If nothing can, how many there are elsewhere, and a button that goes there. */
   function tell() {
     const over = [...document.querySelectorAll(CLICKED_THROUGH)].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => e.getBoundingClientRect());
     const clear = new Set(pins.filter((p) => isClear(p, over))), last = newest(), here = last.filter((p) => clear.has(p)), told = here.length ? here : last;
     const next = told.filter((p) => !isHere(p.items[0].update)).length;
-    const later = !next ? '' : next === told.length ? ', to be seen in the next version' : `, ${next} of them in the next version`;
-    const text = told.length ? `${plural(told.length, 'place')} ${here.length ? 'here ' : ''}changed in the last hour${later}` : 'Changed in the last hours';
+    const later = !next ? '' : next === told.length ? t(', to be seen in the next version') : t(', {n} of them in the next version', { n: next });
+    const places = plural(told.length, 'place', 'places'), changed = here.length ? t('{places} here changed in the last hour', { places }) : t('{places} changed in the last hour', { places });
+    const text = told.length ? changed + later : t('Changed in the last hours');
     if (words.textContent !== text) words.textContent = text;
     const away = (last.length ? !here.length : !clear.size) && pins.length > 0 && metres(nearest()) > ctx.fly.dist * 0.02; // there already: a panel lies over the middle
     if (!away && document.activeElement === toNearest) ([...clear].find((p) => p.node && !p.node.hidden)?.node ?? note.lastChild).focus(); // or the next Enter would land
@@ -141,7 +160,7 @@ export function createPins(ctx) {
   function follow(dt) {
     if (gone) return;
     const on = looking();
-    if (root.hidden === on) { root.hidden = !on; if (on) feed.again(); else { close(); goal = null; } }
+    if (root.hidden === on) { root.hidden = !on; if (on) feed.again(); else { close(); goal = null; ctx.pinWords = []; } }
     if (!on) return;
     if (goal) glide(dt);
     ctx.camera.updateMatrixWorld();
@@ -149,7 +168,7 @@ export function createPins(ctx) {
     let n = 0;
     for (const p of pins) draw(p, place(p) && (++n <= MOST || p === shown?.pin)); // the newest of those in sight
     if (shown) { if (shown.pin.on) beside(); else close(); }
-    if ((wait -= dt) <= 0) { wait = 0.5; tell(); }
+    if ((wait -= dt) <= 0) { wait = 0.5; name(); tell(); }
   }
 
   function open(pin, keyboard, i = 0) {
@@ -190,21 +209,21 @@ export function createPins(ctx) {
 
   function show(i) {
     const { items } = shown.pin, { update: u, picture, x, z } = shown.item = items[i];
-    const head = el('header'), foot = el('footer'), large = el('a', '', 'See it large');
+    const head = el('header'), foot = el('footer'), large = el('a', '', t('See it large'));
     const step = (n, sign, label) => {
       const b = button('', sign, label, (e) => { show(i + n); if (!e.detail) (panel.querySelector(`[aria-label="${label}"]:enabled`) ?? panel.querySelector('button:enabled')).focus(); });
       b.disabled = !items[i + n];
       return b;
     };
-    if (items.length > 1) head.append(step(-1, '‹', 'Newer change here'), el('span', '', `${i + 1} of ${items.length}`), step(1, '›', 'Older change here'));
-    head.append(el('span', 'room'), button('', '×', 'Close', () => close()));
+    if (items.length > 1) head.append(step(-1, '‹', t('Newer change here')), el('span', '', t('{i} of {n}', { i: i + 1, n: items.length })), step(1, '›', t('Older change here')));
+    head.append(el('span', 'room'), button('', '×', t('Close'), () => close()));
     large.href = `${PAGE}#u${u.id}`;
     large.target = '_blank';
-    if (isHere(u)) foot.append(button('ride', 'Ride there', '', () => { shown.keyboard = false; close(); ctx.land(x, z); }));
-    else foot.append(el('em', '', 'Finished, and in the next version of the game'));
+    if (isHere(u)) foot.append(button('ride', t('Ride there'), '', () => { shown.keyboard = false; close(); ctx.land(x, z); }));
+    else foot.append(el('em', '', t('Finished, and in the next version of the game')));
     foot.append(large);
     const half = Math.min(200, Math.floor((innerWidth - 24 - 28 - 2) / 2));
-    panel.replaceChildren(head, pair(picture.src, half, Math.round(half * 9 / 16)).box, el('h2', '', u.title), el('p', '', `${agentName(u.agent)} · ${short(u.at)}`), foot);
+    panel.replaceChildren(head, pair(picture.src, half, Math.round(half * 9 / 16)).box, titleOf('h2', u), el('p', '', `${agentName(u.agent)} · ${short(u.at)}`), foot);
     measure();
   }
 
@@ -215,6 +234,7 @@ export function createPins(ctx) {
     try { localStorage.setItem('gothenburg3d.hiddenPins', '1'); } catch { /* then until the next visit */ }
     leave();
     root.remove();
+    ctx.pinWords = [];
   }
   return { follow };
 }
