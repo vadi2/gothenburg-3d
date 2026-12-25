@@ -83,7 +83,7 @@ export const LOOKS = {
   oliveWide: { style: LAMELLA, walls: ['#a59a7e'], brick: 1, felt: '#a48677', roof: 'hipped', tiles: 1, stack: 0, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 } }, // a low wide roof with only small windows in it
   // Doktor Allards gata: the care home (1993) in flamed, pale red render with tiled wings and lower parts under blue-grey sheet, the students' wedge of grey-green
   // panels under a white roof, and the long pale house of Teknikparken with its green roof.
-  careTile: { style: LAMELLA, walls: ['#93705f'], roof: 'gabled', tiles: 1, felt: '#a8705a', plain: 1 },
+  careTile: { style: LAMELLA, walls: ['#93705f'], roof: 'gabled', tiles: 1, felt: '#cb8862', plain: 1 },
   // Round the court the slopes are sheet, and at its corner stands a low square tower of it.
   careCourt,
   careCourtTower: { ...careCourt, tower: { ring: [600.5, -2537, 594, -2545.5, 602.5, -2552, 609, -2543.5], h: 11.4, wall: '#93705f', cap: '#8996a0', tent: { rise: 1.8, sheet: '#8996a0' } } },
