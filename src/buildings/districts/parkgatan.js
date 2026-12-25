@@ -30,7 +30,7 @@ export const LOOKS = {
   parkPaleOrange: block('#e2dccb', ORANGE, { dormers: 1 }),
   parkNewWhite: flat(LAMELLA, '#e2e1db', GREY),
   parkCream: block('#e6dfc6', '#c08374', { dormers: 1 }),
-  // The blocks at Fabriksgatan: dormers with red sheet in a brown roof.
+  // The blocks at Fabriksgatan: dormers with red sheet in roofs of rose or orange tiles.
   parkPink: block('#d0a89e', ROSE, { dormers: 1 }),
   parkIvory: block('#e3d9c6', ROSE, { dormers: 1 }),
   parkMustard: block('#bd9c5e', ORANGE, { joined: [6, 0.55], dormers: 5 }), // one ridge with the next house, round the corners
@@ -153,7 +153,7 @@ const HOUSES = [
   [2237, 3555, 'parkVillaYellowBrown', 0, 0, ORANGE], [2228, 3586, 'parkVillaYellowBrown', 0, 0, DUN], [2176, 3528, 'parkVillaYellowBrown', 0, 0, ORANGE], [1964, 3454, 'parkVillaYellowBrown'], [2159, 3659, 'parkVillaYellowDark'],
   [2156, 3534, 'parkVillaYellowDark'], [2049, 3491, 'parkVillaYellowDark', 0, 0, STONE_GREY], [2078, 3615, 'parkVillaGreyRed', 0, 0, PALE_RED], [2055, 3624, 'parkVillaGreyRed', 0, 0, ORANGE], [2025, 3493, 'parkVillaGreyBrown', 86, 0, DUN],
   [1990, 3451, 'parkVillaGreyBrown', 66, 1], [2056, 3525, 'parkVillaYellowOrangeGambrel'], [1912, 3501, 'parkVillaGreyBrown'], [2304.6, 3494.3, 'parkPaleSheet'], [2217, 3561, 'parkVillaGreyDark', 0, 0, DUN],
-  [2074, 3645, 'parkVillaGreyDark'], [2095, 3633, 'parkVillaGreyBrown', 0, 0, DUN], [2118, 3624, 'parkVillaRustDark'], [1924, 3523, 'parkVillaGreyDark'], [1850, 3579, 'parkVillaGreyOrange'],
+  [2074, 3645, 'parkVillaGreyDark'], [2095, 3633, 'parkVillaGreyBrown', 0, 0, DUN], [2118, 3624, 'parkVillaRustDark'], [1924, 3523, 'parkVillaGreyDark'], [1850, 3579, 'parkVillaGreyOrange', 0, 0, '#cd8672'],
   [2316, 3524, 'parkVillaSlateDark'], [2035, 3526, 'parkVillaSlateDarkGambrel', 66, 1, DUN], [2078.4, 3478.9, 'parkFlatsDark'], [2082.3, 3459, 'parkGarageFlat'], [2087, 3699, 'parkVillaRustDark'], [1946, 3438, 'parkVillaRustBrown', 66, 1],
   [1886, 3537, 'parkVillaRustBrownGambrel'],
 ];

@@ -71,7 +71,7 @@ export const LOOKS = {
   mileGearHall: { style: MODERN, seed: 40, hall: 2, walls: [BRICK_RED], brick: 1, roof: 'flat', felt: '#667079', cap: '#70777c', board: 0.4 },
   // Car dealers: bands of white sheet over glass.
   mileCars: { style: MODERN, hall: 2, seed: 60, walls: ['#cfd2d2'], roof: 'flat', felt: '#737c84', cap: '#dfe1e0', board: 0.9 },
-  mileCarsDark: { style: MODERN, hall: 1, seed: 60, walls: ['#33373a'], roof: 'flat', felt: '#8b9297', cap: '#2c2f31', board: 1 },
+  mileCarsDark: { style: MODERN, hall: 1, seed: 60, walls: ['#33373a'], roof: 'flat', felt: '#768491', cap: '#2c2f31', board: 1 },
 };
 
 const HOUSES = [

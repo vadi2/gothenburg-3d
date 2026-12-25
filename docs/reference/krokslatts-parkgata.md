@@ -20,7 +20,7 @@ seventeen houses in the photo, which all fall within 11 pixels of 2,300, so whic
 | 2300, 3695 | A long office of four floors, grey-yellow, narrow white windows, flat roof |
 | 2292 to 2468, 3809 to 3904 | An estate: three slabs of four floors with unbroken white balconies; five towers of seven floors, white with two upright pink fields, end walls of yellow-brown brick |
 | 2277 to 2335, 4023 to 4098 | Yellow-brown brick, four floors, dark hipped roofs, dark balconies |
-| 2320 to 1750, 3420 to 3700 | Sixty-one villas, house by house in `parkgatan.js`: two thirds white, cream or pale grey, a few yellow, three red-brown; tiles brown more often than red, some dark; a dozen with a gambrel roof |
+| 2320 to 1750, 3420 to 3700 | Fifty-nine villas, house by house in `parkgatan.js`: two thirds white, cream or pale grey, a few yellow, three red-brown; tiles brown more often than red, some dark; a dozen with a gambrel roof |
 | 1550 to 1650, 3570 to 3630 | Long rows of three floors, olive-beige, brown-red tiles |
 
 **From straight above** (the city's aerial photo of 2021, CC0; T59, 25 December). The tiles are paler than the photo of 2017 lets them seem: orange on most of the rows and villas, rose on the block at 2373, 3649
