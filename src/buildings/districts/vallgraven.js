@@ -56,7 +56,7 @@ export const LOOKS = {
     art: [{ kind: 'slabglass', to: [0.845, -0.535], out: 1.5 }, { kind: 'slabglass', to: [-0.535, -0.845], out: 1 }, { kind: 'slabglass', to: [-0.845, 0.535] }, { kind: 'slabglass', to: [0.535, 0.845] },
       { kind: 'ridgeglass', to: [-0.845, 0.535], min: 40, a: 16.4, b: 49.3, o0: 8.9, o1: 14.9, y: 11.75, rise: 1.5 }] },
   // East side of Östra Larmgatan: blue-grey plaster, windows in pale frames, a grey roof with small gabled dormers; the hotel on the corner is a floor higher and round.
-  larmHotel: { style: STONE, walls: ['#8b949f'], seed: 85, hall: 4, dormers: 1, towers: [[320.9, -90, 3.4, 'shell', 0.4, 1, '#687078']], art: [LARM([-0.93, 0.36], [1, 4]), LARM([-0.28, 0.96], [1, 4])] },
+  larmHotel: { style: STONE, walls: ['#8b949f'], seed: 85, hall: 4, dormers: 1, towers: [[320.9, -90, 3.4, 'shell', 0.4, 0, '#687078']], art: [LARM([-0.93, 0.36], [1, 4]), LARM([-0.28, 0.96], [1, 4])] },
   larmLong: { style: STONE, walls: ['#828a96'], seed: 85, hall: 3, dormers: 1, art: [LARM([-0.93, 0.36], [1, 3]), LARM([-0.39, -0.92], [1, 3])] },
   carPark: { style: MODERN, walls: ['#4c5155'], seed: 220, hall: 4, roof: 'flat', cap: '#c9cccb', deck: ['#c4c6c3'], board: 0.6, art: [
     { kind: 'grid', to: [-0.27, 0.96], wall: '#55585c', wall2: '#b4b7ba', sheet: 1, split: 0.62, every: 4.6, w: 3.5, h: 2.15, frame: '#24272a', bars: 3 }, { kind: 'lamellas', to: [0.27, -0.96], hex: '#cfd1cf' },
