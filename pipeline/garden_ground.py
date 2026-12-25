@@ -5,7 +5,7 @@ Run after build_terrain.py and estate_lawns.mjs. Running it twice changes nothin
 
 build_terrain.py paves wherever houses stand close together. That is right for the old town and wrong for streets of villas, whose houses stand in gardens.
 Only the "how paved" half of the map in terrain.bin changes, and it only ever gets greener: see build_terrain.py for the format.
-Source: Ortofoto 2025 by Göteborgs Stad, CC0, taken before the leaves came out. Streets, houses and what the map knows as car parks do not count.
+Source: Ortofoto 2025 by Göteborgs Stad, CC0, taken before the leaves came out. Streets and houses do not count.
 Unlike estate_lawns.mjs it also greens the ground beside shops and restaurants, but only as far as the photo shows grass there: Björcksgatan has front gardens.
 Does terrain.bin conflict in a merge? Take the one from main and run this again.
 """
@@ -48,7 +48,7 @@ def photo(raw, meta, i, j):
 def main(raw, data):
     load = lambda name: json.loads((data / f"{name}.json").read_text())
     meta, head = load("meta"), load("terrain")
-    houses, roads, land = load("buildings")["buildings"], load("roads")["segments"], load("landuse")["landuse"]
+    houses, roads = load("buildings")["buildings"], load("roads")["segments"]
     terrain = bytearray(gzip.decompress((data / "terrain.bin").read_bytes()))
     paved, start = head["paved"], head["cols"] * head["rows"] * 2
     side = head["cell"] * paved["step"]
@@ -60,7 +60,7 @@ def main(raw, data):
         size = ((i1 - i0) * PX, (j1 - j0) * PX)
         mask = Image.new("1", size, 1)
         d = ImageDraw.Draw(mask)
-        for r in [b["r"][0] for b in houses] + [o["r"][0] for o in land if o["c"] == "parking"]:
+        for r in [b["r"][0] for b in houses]:
             if min(r[::2]) < i1 * 10000 and max(r[::2]) > i0 * 10000 and min(r[1::2]) < j1 * 10000 and max(r[1::2]) > j0 * 10000:
                 d.polygon(at(r, 10), fill=0)
         for s in roads:
