@@ -15,6 +15,10 @@ const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'fl
 const small = (walls, pitch, more) => ({ style: LAMELLA, walls, roof: 'gabled', tiles: 1, pitch, plain: 1, ...more });
 const port = (wall, felt) => ({ style: WOOD, walls: [wall], roof: 'flat', felt, cap: felt, noPlant: 1, stack: 0 });
 
+/** On the square: a front of glass under a canopy towards `to`, `h` metres high, the offices above it as before. */
+const fronts = (to, canopy, h = 2.8) => ({ shop: { to, h, canopy, portal: null, min: 9 } });
+const ACROSS = [0.98, -0.2], DOWN = [-0.2, -0.98], back = (to) => to.map((c) => -c); // [east, north]: over the street for walking, and along it
+
 export const LOOKS = {
   kortSlab: slab(BROWN), kortSlabClay: slab(CLAY), 
   kortRow: slab(BROWN), kortRowClay: slab(CLAY),
@@ -25,7 +29,7 @@ export const LOOKS = {
   kortStar: tower('#e4e5e1', '#6b7d8b'), kortCopper: tower('#e6e6e1', '#b4d0c0'), kortTriangle: tower('#dedccb', SHEET), 
   kortHigh: tower('#dfe1dd', '#7d878c', { balcony: { cols: ['#e6e8e5'], every: 2, from: 2, min: 7, to: SUN } }),
   // The square: two storeys round a paved street for walking, the Forum house under copper at its head
-  kortShopWhite: shop(WHITE, '#dfe6e2'), kortShopGrey: shop('#cfd3d1', '#a3b2b8'), kortShopGreen: shop('#d8d6cb', '#c3cbbf'), kortForum: shop('#c9b48c', '#a9cbb8'), kortShopPale: shop('#a8584a', '#b3c4ba'), kortShopDark: shop('#a9785c', '#64727b', { brick: 1 }),
+  kortShopWhite: shop(WHITE, '#dfe6e2', fronts([ACROSS, DOWN], '#e6e8e5')), kortShopGrey: shop('#cfd3d1', '#a3b2b8', fronts([ACROSS, back(DOWN)], '#e6e8e5')), kortShopGreen: shop('#d8d6cb', '#c3cbbf', fronts([back(ACROSS), back(DOWN)], '#5f8fb0')), kortForum: shop('#c9b48c', '#a9cbb8', fronts([[-0.43, -0.9]], '#d9dcd6', 6)), kortShopPale: shop('#a8584a', '#b3c4ba', fronts([back(ACROSS)], '#a8584a')), kortShopDark: shop('#a9785c', '#64727b', { brick: 1 }),
   kortDeck: { style: MODERN, walls: ['#b1b2ad'], blind: 1, gable: '#b1b2ad', roof: 'flat', felt: '#9a9a98', cap: '#b1b2ad', noPlant: 1, shut: 1 }, kortWorks: works('#a9785c', '#66757e', { brick: 1 }),
   kortChurch: shop('#8f5a48', '#8fae9f', { brick: 1, noPlant: 1 }), kortParish: { ...tower('#a5694f', '#66788a'), brick: 1, balcony: undefined }, kortClinic: { style: MODERN, walls: ['#d9d4c4'], roof: 'gabled', sheet: '#4f9fc4', pitch: 0.12 },
   kortSchool: slab('#c98458', { balcony: undefined, pitch: 0.4 }), kortCorner: slab(CLAY, { balcony: undefined }),

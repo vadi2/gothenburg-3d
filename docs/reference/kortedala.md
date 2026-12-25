@@ -11,14 +11,16 @@ The houses are in `public/data/far-houses.json`, made by `python3 -I pipeline/fa
   - *Kalendervägen, southern part* (1954, Nils Einar Eriksson): seven towers of eleven storeys, four parts round a stairwell, white, clad in sheet since; brick blocks of three to four storeys, with bay windows, and balconies along the whole top floor.
   - *Gregorianska and Julianska gatan* (1956, Sven Brolid and Jan Wallinder): towers of twelve to thirteen storeys on a plan of three corners, clad in sheet since the 1980s, on a hill inside a "wall" of brick blocks that bend with the ground.
   - *Kortedala torg* (Erik Ragndal and Johan Tuvert): plain centre buildings round patterned paving; the Forum house has a high copper roof and a front of glass in two storeys. The department store in the north-western corner came in the 1970s.
+- **The paving of the square**: bands of reddish stone that wind round three long beds, rings, the garden with its lawn and fountain, the pale arc before the tower. Traced off the aerial photo to about half a metre: `src/yards/kortedala-torg.js`.
 
 ## Guesses
+- The shop fronts: glass under a canopy on the walls towards the square, as centres of that time have it. The blue edge of one canopy and the red one south of it show on the photo.
 - All other walls: that the blocks east of the hill are of red brick (reddish where the photo sees them from the side), the white of the long houses under pale sheet, the towers under copper, the schools, the shops except the Forum house.
 - The small houses: two storeys of pale plaster or yellow brick. The photo shows their roofs only.
 - On which side balconies hang: south, where the photo does not show another.
 
 ## Left
-- Shop windows and signs along the square: its houses have the ground floors of offices.
+- Signs and goods in the shop windows along the square, the plants in its beds and tubs.
 - The houses north of z -5090 (seven long houses, a tower of 14 storeys, the offices by the main road): there is no ground there, and they hung in the air.
-- The balconies along the whole top floor and the bay windows of Kalendervägen, the half columns at the doors of the towers with three corners, the stairs and the paving pattern of the square, the bridge over the street with its stair down to the tram.
+- The balconies along the whole top floor and the bay windows of Kalendervägen, the half columns at the doors of the towers with three corners, the stairs of the square, the bridge over the street with its stair down to the tram.
 - Lyktan, the kiosk over the way in to Gregorianska gatan, lies west of x 3759 or was not found in the photo.
