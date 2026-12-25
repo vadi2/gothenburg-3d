@@ -67,8 +67,8 @@ export const LOOKS = {
   mileBent: { style: LAMELLA, walls: ['#dedbd2'], plain: 1, roof: 'hipped', tiles: 1, felt: '#cf7a50', dormers: 1 },
   // On the hill west of the tramway: four floors under brown tiles, and low wings of one floor under blue-grey sheet. The colour of the walls is a guess.
   mileHillHigh: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'gabled', tiles: 1, felt: '#a5694c' },
-  mileHillLow: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'gabled', pitch: 0.2, sheet: '#6b818a' },
-  mileHillLink: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'flat', felt: '#6b818a' },
+  mileHillLow: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'gabled', pitch: 0.2, sheet: '#56636d' },
+  mileHillLink: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'flat', felt: '#56636d' },
   // The upper car park on the slope behind Krokslätts Parkgata: closed walls of concrete, the tarmac level with the hill.
   mileUpperDeck: { style: MODERN, walls: ['#a3a19a'], gable: '#a3a19a', blind: 1, roof: 'flat', felt: '#8f8c86', cap: '#b3b0a8', board: 0.9 },
   // The gearbox factory on Nellickevägen: red brick under red tiles, bare grey plaster on the gable; a low front along the river with a pale band of windows; the hall behind.

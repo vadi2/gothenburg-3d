@@ -1,4 +1,4 @@
-// The gardens in the two blocks by Mölndalsvägen, (1922,2683) and (1944,2764), and sand at a preschool (T53), traced off the city's aerial photo of 2025, the gardens in the shadow of their houses there: made
+// The gardens in the two blocks by Mölndalsvägen, (1922,2683) and (1944,2764), in the bent block, (1798,2672), and sand at a preschool (T53), traced off the city's aerial photo of 2025, the gardens in the shadow of their houses there: made
 // brighter, it shows paths, round paved places and beds to about half a metre. What grows in the beds is a guess. The sheds are houses of the map (pipeline/krokslatt-sheds.json).
 const ring = (x, z, r) => Array.from({ length: 16 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 8), z + r * Math.sin((i * Math.PI) / 8)]);
 
@@ -10,6 +10,9 @@ export const GARDEN_BEDS = [
   // the southern garden
   [[1946.4, 2756.6], [1954, 2755.6], [1954.4, 2758], [1946.6, 2758.6]], [[1947, 2760.4], [1949.6, 2760.2], [1949.6, 2762], [1947, 2762]],
   [[1942.2, 2767.4], [1949.2, 2767.4], [1949.2, 2772.6], [1942.4, 2772.6]], [[1955.9, 2751], [1957.8, 2750.4], [1958.6, 2759.4], [1956.6, 2759.8]],
+  // the court of the bent block, (1798,2672)
+  [[1792.4, 2664.6], [1797.6, 2662.6], [1799.6, 2667.4], [1793.8, 2669]], [[1799.6, 2671.4], [1803.4, 2671.2], [1806, 2679.4], [1803, 2680.8]],
+  [[1799.4, 2682.4], [1806, 2681], [1807, 2683], [1800, 2685.4]], [[1804.2, 2667], [1806, 2666.6], [1806.6, 2669.8], [1805.4, 2670]],
 ];
 
 const SOUTH_COURT = [[1929.6, 2752.8], [1939.4, 2749], [1940.1, 2751], [1952.4, 2746.4], [1951.7, 2744.6], [1957.9, 2742], [1960.3, 2747.9], [1960.4, 2749.6], [1958.2, 2749.7], [1959.2, 2764.3], [1961.2, 2764.2],
@@ -26,6 +29,10 @@ export const GARDEN_COURTS = [
   ...[[1933, 2691.1, 4], [1938.3, 2699.4, 4.4], [1931, 2704.1, 3.2], [1916.1, 2665.8, 1.9], [1912.9, 2667.4, 2.2], [1913.1, 2661, 1]].map((c) => ['stone', ring(...c)]),
   ['concrete', SOUTH_COURT],
   ['slab', [[1943.4, 2750.8], [1957.4, 2745.4], [1957.6, 2749.4], [1943.8, 2754.6]]],
+  // the court of the bent block: paving round its beds, a deck along the eastern wing
+  ['concrete', [[1783.6, 2661.8], [1803.2, 2655.4], [1812.4, 2684.6], [1793.6, 2690.6]]],
+  ['slab', [[1805.6, 2666.4], [1807.4, 2665.8], [1811.4, 2681.2], [1809.8, 2681.7]]],
+  ['mud', ring(1802.7, 2663.4, 1.6)],
   // sand and paving in the yard of the preschool, (1354,2918)
   ['sand', [[1376.4, 2905.6], [1381.8, 2901], [1390, 2906.6], [1388.6, 2918.4], [1377.6, 2917.8]], null, 0.9],
   ['sand', [[1392.2, 2926.8], [1396.4, 2928.2], [1393.2, 2936.4], [1389.2, 2935]]],

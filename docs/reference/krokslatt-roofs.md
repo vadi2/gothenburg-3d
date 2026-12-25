@@ -19,7 +19,9 @@ What the walls look like was not checked here, but for the preschool below. The 
 | 1055,2374 | A flat blue-grey roof; white in the south and along both ends, perhaps lower there | One height |
 | 1498,2897 and 1607,2965 | Flat blue-grey roofs with solar cells over more than half, dark openings, on the second a round stair top. Twice on the first and once on the second a stretch of about 18 m lies lower towards the street or the court. | Without the lower stretches: the photo does not show how deep they are. The survey has the whole edge at one level. |
 | 998,2818, the sports hall | Flat, thirteen fields of solar cells, a white room for machines round a corner, a greyer strip in the east. The survey has the roof level at 59.4 to 59.8 m above the sea. | The same |
-| 1582,2566, 1569,2509 and 1557,2626, Buråsskolan | Grey sheet, pale green chimneys along the ridge | The same |
+| 1985,2455, the works by the river | Two halls with a glazed light along the ridge, 35 and 25 m long, about 6.5 m wide, dark to the north and pale to the south; low blue-grey and grey-green roofs round them with white machines, a row of white roof lights at 2030,2504 | The same. The light lies in the slope: whether it stands above it the photo does not show. The southern hall has a level middle in the game, two plain slopes in the photo. |
+| 1780,2645, the bent block | Slate grey wings with small white vents, no roof windows. In the court paving round beds with shrubs, a deck along the eastern wing. | The same; the outlines of the beds to about a metre, what grows there is a guess |
+| 1582,2566, 1569,2509 and 1557,2626, Buråsskolan | Grey sheet, pale green chimneys along the ridge, a strip of copper at the bend, 1586,2561 | The same |
 | 1995,2822; 2002,2853; 2018,2882, the black offices | Dark flat roofs, two white rooms for machines on each | The same. Their place across the house is a guess: here the photo leans the other way, by about 5 m. |
 
 ## Doors of the black offices
