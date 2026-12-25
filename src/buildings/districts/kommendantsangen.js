@@ -13,13 +13,11 @@ const workers = (felt, band, more) => ({ style: LAMELLA, plain: 1, walls: ['#996
 const seventies = (to, both) => ({ style: LAMELLA, walls: ['#a8967a'], brick: 1, sheet: '#94786c', roof: 'gabled', pitch: 0.4, balcony: { cols: ['#cfcabd'], every: 3, min: 4, to, both } });
 
 export const LOOKS = {
-  koJugend: { style: STONE, walls: ['#d8cfb9'], sheet: RED },
-  koBrick72: { style: LAMELLA, plain: 1, walls: ['#90634f'], brick: 1, roof: 'gabled', sheet: RED },
+  koBrick72: { style: LAMELLA, plain: 1, walls: ['#604d45'], brick: 1, roof: 'gabled', sheet: RED },
   // 1976 to 1980: brown sheet, balconies on the yard, in the south towards the street. The map's wall colour for two of them is the one read as yellow-brown brick.
   koSeventies: seventies([-0.97, 0.22]), koSeventiesSouth: seventies([0.21, -0.98], 1),
   // Known from the air only: white sheet, plaster guessed; brown sheet over pale yellow yard walls.
   koPaleRoof: { style: STONE, walls: ['#d8d0bd', '#d5cdba', '#cfc9bd'], sheet: '#d3d6d4' }, koBrownRoof: { style: STONE, walls: ['#d3c7a9'], sheet: '#94786c' },
-  koHedlund: town(['#7f5747'], { seed: 104, sheet: RED }),
   koPattern: town(['#b5996a'], { seed: 104, sheet: RED }),
   koYellow: { style: LAMELLA, plain: 1, walls: ['#ab9166'], brick: 1, foot: [3.3, '#cfc6b0'], roof: 'gabled', sheet: RED },
   koRed13: town(['#8f5c49'], { seed: 100, sheet: RED }),
@@ -42,8 +40,8 @@ const HOUSES = [
   [-791.5, 1409.5, 'koSeventies'], [-784, 1454.5, 'koSeventiesSouth'], [-803, 1465, 'koSeventiesSouth'], [-806.3, 1364, 'koBrownRoof'], [-827, 1363, 'koBrownRoof'],
   // Majorsgatan and the corner behind it, block 3.
   [-688, 1412, 'koPaleRoof'], [-700, 1440, 'koPaleRoof'], [-720, 1440, 'koPaleRoof'],
-  // Block 3: the tip of 1903; the brick house of 1972; Hedlund's corner of 1899.
-  [-759, 1368, 'koJugend'], [-760, 1401, 'koBrick72'], [-730, 1380, 'koBrick72'], [-744, 1447, 'koHedlund'],
+  // Block 3: the brick house of 1972. The two old corners are models, src/features/landmarks/vaktposten.js.
+  [-760, 1401, 'koBrick72'], [-730, 1380, 'koBrick72'],
   // Block 4, Karl XII: a house of patterned brick, 1907, then yellow brick over a rendered ground floor, 1925 to 1931.
   [-797, 1498, 'koPattern'], [-768, 1524, 'koYellow'], [-764, 1541, 'koYellow'], [-761, 1557, 'koYellow'], [-757, 1575, 'koYellow'], [-757, 1599, 'koYellow'],
   [-779, 1609, 'koYellow'],
