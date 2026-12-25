@@ -1,5 +1,5 @@
-"""Änggården's gardens: grass instead of paving between the rows and villas. build_terrain.py paves wherever houses stand close together; the city's aerial photo
-of 2025 (CC0) shows lawns, beds and fruit trees behind every house here, and paving only on the streets, which are a layer of their own.
+"""Änggården's gardens, and the woods by its sports halls: grass instead of paving. build_terrain.py paves wherever houses stand close together; the city's aerial photo
+of 2025 (CC0) shows lawns, beds and fruit trees behind the houses, leaves under the trees, and paving only on streets and yards, which are layers of their own.
 Only the "how paved" half of the map in terrain.bin changes, see build_terrain.py for the format. Run it after that; running it again changes nothing.
 
 Usage: python3 -I pipeline/anggarden_gardens.py [DATA_DIR]   (default: public/data)"""
