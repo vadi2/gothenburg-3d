@@ -68,7 +68,7 @@ function house(p, f, drop) {
   const sill = p.ground(10.65, 0.5) + 0.05;
   f.window(10.65, 0, 0, 1, sill, 1.1, 2.75 - sill, { ...pane, bars: [1, 3], depth: 0.22 });
   for (const x of [9.75, 11.55]) f.fine.block(x, 0, 0, 1, 0.14, 2.8, 3.1, 0.24, IRON);
-  roof(TOWER, WEST, [[0.34, HIGH, RED], [RIDGE, HIGH_RIDGE, RED]], HIGH, [0, 1], 0.12); roof(-TOWER, WEST, [[RIDGE, HIGH_RIDGE, RED], [BACK - 0.34, HIGH, RED]], HIGH, [1, 1], 0.12); // behind the tower only the slope to the yard
+  roof(TOWER + 0.12, WEST, [[0.34, HIGH, RED], [RIDGE, HIGH_RIDGE, RED]], HIGH, [0, 1], 0.12); roof(-TOWER, WEST, [[RIDGE, HIGH_RIDGE, RED], [BACK - 0.34, HIGH, RED]], HIGH, [1, 1], 0.12); // behind the tower only the slope to the yard
 
   // The tower over the gate, with a cap of four slopes.
   const tower = rect(-TOWER, TOWER, -6, 0.22), [, , frontT] = edges(tower);
