@@ -16,15 +16,16 @@ the works west of them. Until 25 December plain boxes of `outskirts.js` stood he
 
 ## Guesses
 - All other walls: only roofs, and here and there a strip of a wall, are seen. The church (3655, -4569), the schools, the shop, the towers at Halvsekelsgatan and the works have walls after what is usual for their time.
-- The colour of the new house by the barracks (3678, -3782), and that it is as high everywhere as its highest part.
+- The colour of the new house by the barracks (3692, -3782), and that it is as high everywhere as its highest part.
 - Which sort of thing stands in each play yard. How high hedges are.
 
 ## Left
 - Lyktan, the kiosk of 1956 on a concrete bridge at the entrance of Gregorianska gatan: its place is not found yet.
 - The stepped eastern side of the northern slab; the cross gables in the middle of the three flats under orange tiles (3593, -3380; 3626, -3430; 3657, -3479).
+- The grey dormers on the old stable (3726, -3520): the shared roof code draws none on a roof with wings.
 - Cars on the two parking decks (3515, -4410; 3617, -4431).
 - The gardens north of (3435, -4440), beds with little fences.
-- Two houses on the line to the east, (3757, -4838) and (3755, -5065), are in the area `kortedala` (T68).
+- Two houses on the line to the east, (3757, -4838) and (3755, -5065), come with the area `kortedala` (T68, #1800).
 
 ## Sources
 - Göteborgs stadsmuseum, "Moderna Göteborg", volume 3, part 2: https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_3_del_2.pdf , printed pages 109, 110 (Kvibergshusen) and 120 to 123 (Gregorianska gatan)

@@ -47,16 +47,16 @@ const point = (deg) => flats('#dcd9cf', [{ to: left(deg), every: undefined, u: 0
 
 // ---- the quarter of the stables
 const chain = { style: LAMELLA, walls: ['#d9d4c6'], brick: 0, roof: 'hipped', tiles: 1, felt: undefined, sheet: '#c3c9c4', pitch: 0.32, eaves: 0.4, stack: 0, lights: 0, balcony: { cols: ['#e6e5df'], every: 3, from: 1, min: 8 } };
-const stable = { style: LAMELLA, walls: ['#8b4a3a'], brick: 1, roof: 'gabled', wings: 1, tiles: 1, felt: ORANGE, pitch: 0.75, eaves: 0.5, plain: 1, lights: 0, dormers: { col: '#a9b0b2', every: 5 } };
+const stable = { style: LAMELLA, walls: ['#8b4a3a'], brick: 1, roof: 'gabled', wings: 1, tiles: 1, felt: ORANGE, pitch: 0.75, eaves: 0.5, plain: 1, lights: 0 };
 const gabledFlats = (deg, more) => tiled('#ddd6c6', ORANGE, [row(right(deg), '#c9d0d2', 9, 3.6), row(left(deg), '#c9d0d2', 9, 3.6)], { fresh: 1, ...more });
 
 // Middle of each house (x east, z south, metres) and its look; then height in decimetres, 1 to set it whatever was measured, colour of the roof, floors.
 export const { LOOKS, named: HOUSES } = nameLooks('kvibergshusen', [
   [3585.9, -3595.3, kvibergSouth, 0, 0, FELT, 12], [3548.7, -3760.6, kvibergNorth, 0, 0, FELT, 14],
   // The new house by the barracks, five floors and, in the corner, many more; panels on its roof
-  [3677.8, -3782.4, flats('#a9b59c', [row(right(74), '#5f6f5c', 7.5, 3.4), row(left(74), '#5f6f5c', 7.5, 3.4)], { fresh: 1, noPlant: 1, solar: { at: [[3651, -3764, 3676, -3757, 5], [3649.5, -3758.5, 3684, -3748.5, 5], [3687, -3757, 3700.5, -3806, 5], [3692.5, -3757, 3705, -3803, 5]] } }), 0, 0, FELT, 9],
+  [3677.8, -3782.4, flats('#a9b59c', [row(right(74), '#5f6f5c', 7.5, 3.4), row(left(74), '#5f6f5c', 7.5, 3.4)], { fresh: 1, noPlant: 1, solar: { at: [[3651, -3764, 3676, -3757, 5], [3649.5, -3758.5, 3684, -3748.5, 5], [3684, -3757, 3697.5, -3806, 5], [3689.5, -3757, 3702, -3803, 5]] } }), 0, 0, FELT, 9],
   // The nursery school with panels on its roof, the workshops and garages west of the slabs
-  [3619.7, -3770.1, { style: MODERN, walls: ['#cfc7b6'], brick: 0, roof: 'flat', felt: '#8897a0', cap: '#e5e6e2', noPlant: 1, solar: { at: [[3598.5, -3776, 3617, -3771, 9]] } }],
+  [3619.7, -3770.1, { style: MODERN, walls: ['#cfc7b6'], brick: 0, roof: 'flat', felt: '#8897a0', cap: '#e5e6e2', noPlant: 1, solar: { at: [[3601.2, -3775.3, 3617, -3771, 9]] } }],
   [3512.7, -3762.9, flat('#8f8a80', '#59646c')], [3652, -3690.6, flat('#7a3f3c', '#72828a')], [3521.1, -3693.3, flat('#b5b2a8', '#6c7c88')], [3504.4, -3698.2, flat('#b5b2a8', '#5a6a74')], [3538.5, -3688.1, flat('#8a5a4c', '#66768a')],
 
   // South of them, behind the street: rows of homes, flats under orange tiles, the stables with four chains of houses of 2010
@@ -78,7 +78,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kvibergshusen', [
   // The decks for cars and the small houses west of it
   ...all(flat('#a8a59c', '#9d9e9b', { paved: 1 }), [[3514.9, -4409.9], [3617.1, -4431.4]]),
   ...all(home('#c08468'), [[3385.4, -4245.5], [3365.5, -4258.1], [3423.4, -4270.1], [3405.1, -4282.1], [3324.1, -4284.9], [3345.4, -4314.4]]), ...all(home('#7d6a60'), [[3345.2, -4273]]), ...all(home('#a37a68'), [[3386.6, -4292.8], [3367.9, -4302.7]]),
-  [3473.8, -4282.8, tiled('#dfd6c2', '#c8693f', [row(right(70), '#e5e2da', 8, 3.4)], { bend: 1, pitch: 0.45, dormers: { col: '#a5543f', every: 9 } })],
+  [3473.8, -4282.8, tiled('#dfd6c2', '#c8693f', [row(right(70), '#e5e2da', 8, 3.4)], { pitch: 0.45, dormers: { col: '#a5543f', every: 9 } })],
 
   // The ring at Gregorianska gatan and Julianska gatan
   ...all(tower, [[3427, -4557.1], [3403.8, -4608.5], [3407.6, -4661.1], [3502.3, -4690.1], [3448.6, -4696.5]]).map((h) => [...h, 0, 0, FELT, 12]),
@@ -86,7 +86,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kvibergshusen', [
   [3360.7, -4466.4, wall([row(right(74), WHITE, 9.5, 2.6, { deep: 1.2 })])], [3483.9, -4522.8, wall([row(left(67), WHITE, 9.5, 2.6, { deep: 1.2 })])],
   [3432.7, -4415.9, wall([row(left(67), WHITE, 9.5, 2.6, { deep: 1.2 }), row(right(159), WHITE, 9.5, 2.6, { deep: 1.2 })])], [3356.3, -4354.7, wall([row(right(159), WHITE, 9.5, 2.6, { deep: 1.2 })])], [3443.6, -4325.4, wall([row(left(67), WHITE, 9.5, 2.6, { deep: 1.2 })])],
   // ... the nursery school with its red roof, the garages
-  [3458, -4532.5, { style: MODERN, walls: ['#c9b38c'], brick: 0, roof: 'flat', felt: '#9a4a42', cap: '#d8d5cb', noPlant: 1, solar: { at: [[3461.5, -4545, 3468.5, -4528.5, 6]] } }],
+  [3458, -4532.5, { style: MODERN, walls: ['#c9b38c'], brick: 0, roof: 'flat', felt: '#9a4a42', cap: '#d8d5cb', noPlant: 1, solar: { at: [[3466.5, -4544, 3460, -4528.5, 6]] } }],
   [3511.5, -4629.3, { style: MODERN, walls: ['#a89f8f'], brick: 0, roof: 'flat', felt: '#66717a', cap: '#c9ccc8', noPlant: 1 }],
   ...all(flat('#8f8a80', '#4c5a66'), [[3292.4, -4601.1], [3318.3, -4604.5], [3318.2, -4623.4], [3321.2, -4706.4], [3321.7, -4725.7], [3394.7, -4788.1]]),
 
