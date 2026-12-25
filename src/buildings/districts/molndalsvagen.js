@@ -41,7 +41,7 @@ export const LOOKS = {
   // The office tower: bands of blue glass and white sheet; the one beside it glass, with white ends and small square windows.
   mileTower: { style: MODERN, seed: 80, walls: ['#3f6785'], roof: 'flat', felt: '#5a5f5a', cap: '#dcdfe0', board: 0.8, bands: { col: '#dadddd', from: 0, to: 0.4 },
     // Solar cells, the plant room and what stands beside it: aerial photo of 2025, moved back by the 6 m that so high a roof leans in it.
-    solar: { at: [[2145.5, 2607, 2149, 2615.5, 13.5], [2158.5, 2618, 2160.3, 2622.7, 8], [2162, 2627, 2167.3, 2641, 8.5], [2154.5, 2636.8, 2156.5, 2642, 10]] },
+    solar: { at: [[2145.9, 2608, 2148.9, 2615.5, 12], [2158, 2618.3, 2159.7, 2622.6, 6.6], [2161.2, 2627.3, 2166.4, 2641, 7], [2154.5, 2636.8, 2156.5, 2642, 10]] },
     works: [{ at: [2145.2, 2623.6, 2153.6, 2620.6, 2156.8, 2629.2, 2148.4, 2632.3], skin: 'dark', walls: 3 }, { at: [2145.4, 2619.8, 2158.6, 2614.8, 2159.4, 2617, 2146.2, 2622], skin: 'white', walls: 1.2 }] },
   // The part of 30 m round it: turf on the roof, a pale terrace in the south-west.
   mileTowerLow: { style: MODERN, seed: 80, walls: ['#3f6785'], roof: 'flat', felt: '#6b6440', cap: '#dcdfe0', board: 0.8, bands: { col: '#dadddd', from: 0, to: 0.4 },
@@ -58,11 +58,11 @@ export const LOOKS = {
   mileGutterGreen: { style: MODERN, seed: 41, hall: 1, walls: ['#96543f'], brick: 1, roof: 'flat', felt: '#a3c2b4', cap: '#9dbcae' },
   // The bent row under the wood: white walls, orange tiles, dormers along both sides.
   mileBent: { style: LAMELLA, walls: ['#dedbd2'], plain: 1, roof: 'hipped', tiles: 1, felt: '#cf7a50', dormers: 1 },
-  // The upper car park on the slope behind Krokslätts Parkgata: closed walls of concrete, the tarmac level with the hill.
   // On the hill west of the tramway: four floors under brown tiles, and low wings of one floor under blue-grey sheet. The colour of the walls is a guess.
   mileHillHigh: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'gabled', tiles: 1, felt: '#a5694c' },
   mileHillLow: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'gabled', pitch: 0.2, sheet: '#6b818a' },
   mileHillLink: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'flat', felt: '#6b818a' },
+  // The upper car park on the slope behind Krokslätts Parkgata: closed walls of concrete, the tarmac level with the hill.
   mileUpperDeck: { style: MODERN, walls: ['#a3a19a'], gable: '#a3a19a', blind: 1, roof: 'flat', felt: '#8f8c86', cap: '#b3b0a8', board: 0.9 },
   // The gearbox factory on Nellickevägen: red brick under red tiles, bare grey plaster on the gable; a low front along the river with a pale band of windows; the hall behind.
   mileGearHead: { style: LAMELLA, walls: [BRICK_RED], brick: 1, tight: 1, plain: 1, roof: 'hipped', tiles: 1, felt: '#b4704a', foot: [3.6, '#7d4c3e', 1] },

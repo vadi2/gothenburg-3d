@@ -23,4 +23,4 @@ on the south wall of the first are in the aerial photo; what is under them is no
   The tower's southern wall is folded inwards. Fields of solar cells, a plant room of about 9 by 9 m and a row of white units on the tower, turf on the lower roof, a pale terrace in its south-west (photo of 2025).
 - **The works at 2015,2465:** halls and offices built together, roof edges from 7.3 to 11.6 m above the sea on ground at about 3.2 m. Two halls with ridges from west to east. Three heights are guesses, off shadows.
 - **The bent block at 1780,2645:** the eaves of the northern wing are at 24.5 m above the sea, those of the others at 16.1 to 17.5 m. Orange-brown roof in the north, blue-grey elsewhere.
-- **The car park along Ebbe Lieberathsgatan, 1905,2805:** two rows on asphalt, 70 bays in the game, about 50 cars in the photo.
+- **The car park along Ebbe Lieberathsgatan, 1905,2805:** two rows on asphalt, 69 bays in the game, about 50 cars in the photo.
