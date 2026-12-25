@@ -4,7 +4,12 @@
 // city's report for the block (docs/reference/korsvagen-liseberg-orgryte.md), about 0.4 m either way.
 // Local metres: x along it towards the park, z west, y = 0 on Örgrytevägen.
 export const LISEBERG_BRIDGE = { x: 1471.7, z: 1070.2, heading: -82.8, door: [21, 0] };
-export const FROM = -2.5, TO = 54.4, HALF = 1.9;           // the glass begins at the head on the gallery, and ends at the stair tower
+export const rot = (LISEBERG_BRIDGE.heading * Math.PI) / 180;
+const { x: X, z: Z } = LISEBERG_BRIDGE, cos = Math.cos(rot), sin = Math.sin(rot);
+/** World place of a local one, and the other way round. */
+export const world = (x, z) => [X + x * cos + z * sin, Z - x * sin + z * cos];
+export const local = ([x, z]) => [(x - X) * cos - (z - Z) * sin, (x - X) * sin + (z - Z) * cos];
+export const FROM = -5, TO = 54.4, HALF = 1.9;             // it begins inside the slanting head on the gallery, and ends at the stair tower
 export const UNDER = 5.9, FLOOR = 6.35, EAVE = 9.6, TOP = 9.95;
 export const JOINT = 18.9, BAY = 5;                        // the open joint, and from one node of the lattice to the next
 export const POST = 16.5;                                  // the square posts: 2 m further than on the photo, where the map has the lane of Mässans Gata
