@@ -1,8 +1,10 @@
-// Gives houses the doors that OpenStreetMap knows on their walls (pipeline/entrances.py); where nobody has mapped any, some are set by hand.
+// Gives houses the doors that OpenStreetMap knows on their walls (pipeline/entrances.py), and those under the canopies of the city's base map (pipeline/canopy_doors.py); where neither has any, some are set by hand.
+import CANOPY from './entrances-canopy.js';
 import MAPPED from './entrances-mapped.js';
 import { inside } from '../shapes.js';
 
 const NEAR = 0.8; // m between a mapped door and the wall
+const UNDER = 4.5; // m: the nearest mapped door within this of a canopy is the door under it, and the canopy was measured
 const SHORT = 5; // m of wall: a shorter one often has no room for a door. A house whose doors all are in such walls keeps the ones it had.
 const NO_HOUSE = new Set(['garage', 'shed', 'service']); // these have doors or openings of their own kind
 const STAIRWELLS = new Set(['ltDark', 'ltDarkSolar']); // slabs with a door in every stairwell, of which the map knows only those in one end
@@ -19,7 +21,7 @@ const BY_HAND = [
   [2005.1, 3154.0], // on the yard side, under the stairs' own roof
   [1626.4, 3223.8], // the hut on Mäster Bengtsgatan, from its yard
   [1250.5, 3174.5], [1061.8, 3167.7], [1638.2, 3126.7], [1872.8, 2999.2], [1353.7, 2561.4], // villas: the free wall nearest to the street or the drive
-  [3549.2, -789.8], [3742.0, -757.9], [3609.0, -570.6], [3593.0, -570.8], [3577.6, -554.2], // villas in Kålltorp whose door opened onto a shed
+  [3549.2, -789.8], [3742.0, -757.9], [3593.0, -570.8], [3577.6, -554.2], // villas in Kålltorp whose door opened onto a shed
   [3463.0, -473.0], // at its steps and the gap in its fence
   [3873.0, -534.4], // the long flats behind the school: from the paved yard, not from the rock behind it
   [349.1, 1507.2], // the fish shop at Kapellplatsen, under its awning
@@ -31,7 +33,16 @@ const BY_HAND = [
 const TOO_LOW = [[1212.7, 2180.1], [1012.1, 2755], [1028, 2750.3]];
 
 export const LOOKS = {};
-export const settle = (buildings) => giveDoors(buildings, [...Object.values(MAPPED).flat().map((v) => v / 10), ...BY_HAND.flat()]);
+export function settle(buildings) {
+  const pairs = (lists) => Object.values(lists).flatMap((v) => v.flatMap((_, i) => (i % 2 ? [] : [[v[i] / 10, v[i + 1] / 10]])));
+  const measured = pairs(CANOPY), mapped = new Set(pairs(MAPPED));
+  for (const [x, z] of measured) {
+    let twin = null, least = UNDER;
+    for (const m of mapped) { const far = Math.hypot(m[0] - x, m[1] - z); if (far < least) { least = far; twin = m; } }
+    mapped.delete(twin);
+  }
+  return giveDoors(buildings, [...mapped, ...measured, ...BY_HAND].flat());
+}
 
 /** `doors`: [x, z, x, z, ...] in metres, each on a wall. Every house that gets one has these doors and no others. */
 export function giveDoors(buildings, doors) {
