@@ -18,6 +18,23 @@ export class Grid {
         arr.push(item);
       }
   }
+  /**
+   * For something large with an outline, like the river, whose bounds hold half the city: only into the cells that it touches.
+   * ring: [x, z, ...]; inside(x, z): is that in the ring? A cell that no edge comes near is all in or all out.
+   */
+  insertRing(item, ring, inside) {
+    const c = this.cell, cell = (v) => Math.floor(v / c), edge = new Set();
+    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+    for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+      const ax = cell(Math.min(ring[i], ring[j])), az = cell(Math.min(ring[i + 1], ring[j + 1])), bx = cell(Math.max(ring[i], ring[j])), bz = cell(Math.max(ring[i + 1], ring[j + 1]));
+      for (let ix = ax; ix <= bx; ix++) for (let iz = az; iz <= bz; iz++) edge.add(this.key(ix, iz));
+      x0 = Math.min(x0, ax); z0 = Math.min(z0, az); x1 = Math.max(x1, bx); z1 = Math.max(z1, bz);
+    }
+    for (let ix = x0; ix <= x1; ix++) for (let iz = z0; iz <= z1; iz++) {
+      const x = (ix + 0.5) * c, z = (iz + 0.5) * c;
+      if (edge.has(this.key(ix, iz)) || inside(x, z)) this.insert(item, x, z, x, z);
+    }
+  }
   /** Items whose bounds overlap the cell containing (x, z). */
   at(x, z) {
     const k = this.key(Math.floor(x / this.cell), Math.floor(z / this.cell));

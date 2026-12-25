@@ -14,6 +14,7 @@ import { loading } from './loading.js';
 // Downloads that start immediately; keep in step with the preloads in index.html.
 // 'places' is fetched on first use.
 const LAYERS = ['meta', 'buildings', 'roads', 'water', 'landuse', 'furniture', 'roofs'];
+const MANY = 96; // numbers in an outline: one with more is indexed, or each question would walk round the whole river
 
 export function createContext({ renderer, scene, camera, onProgress }) {
   const t0 = performance.now();
@@ -110,8 +111,10 @@ export function createContext({ renderer, scene, camera, onProgress }) {
      * kind: 'building' | 'water' | anything else a feature wants to introduce.
      */
     addCollider(ring, kind = 'building', data = null) {
-      const b = ringBounds(ring);
-      colliders.insert({ ring, kind, data, ...b }, b.minx, b.minz, b.maxx, b.maxz);
+      const c = { ring, kind, data, inside: null, ...ringBounds(ring) };
+      if (ring.length <= MANY) { colliders.insert(c, c.minx, c.minz, c.maxx, c.maxz); return; }
+      c.inside = ringTester(ring);
+      colliders.insertRing(c, ring, c.inside);
     },
     /** Thin things the bike bumps into but the camera ignores: push({ kind, items, parts }), see features/posts.js. */
     posts: [],
@@ -121,8 +124,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     blockedAt(x, z) {
       for (const c of colliders.at(x, z)) {
         if (x < c.minx || x > c.maxx || z < c.minz || z > c.maxz) continue;
-        // The river has hundreds of corners and is asked about constantly: index big rings on first use.
-        if (c.ring.length > 96 ? !(c.inside ??= ringTester(c.ring))(x, z) : !pointInRing(x, z, c.ring)) continue;
+        if (c.inside ? !c.inside(x, z) : !pointInRing(x, z, c.ring)) continue;
         if (!passes(x, z, c)) return c;
       }
       return null;
