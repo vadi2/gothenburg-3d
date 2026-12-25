@@ -9,7 +9,7 @@ import { KERBED } from '../src/core/road-width.js';
 import { near } from './lib/near.mjs';
 
 // Over all routes together: metres for what goes on for a while, places for the rest. The limits are what is left today and some room; a fix lowers them.
-const LIMITS = { missing: 800, narrow: 500, step: 55, wall: 12, post: 16 };
+const LIMITS = { missing: 800, narrow: 500, step: 47, wall: 12, post: 16 };
 const IN_WALLS = 850; // m, see edges
 const IN_METRES = new Set(['missing', 'narrow']);
 const SAYS = {
