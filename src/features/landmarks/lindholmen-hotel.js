@@ -62,7 +62,7 @@ function build(p, f, drop) {
   f.quad(BLACK, ...under, DOWN);
   for (let k = 0; k < 14; k++) {
     const x = 18.5 + (k % 5) * 4.3 + hash01(k * 3.7) * 2, z = -6.4 + Math.floor(k / 5) * 5.4 + hash01(k * 5.1) * 2.4;
-    if (x < 36 - z * 0.5) f.quad(GLOW, [x, UNDER - 0.03, z], [x + 2.4, UNDER - 0.03, z], [x + 2.4, UNDER - 0.03, z + 0.12], [x, UNDER - 0.03, z + 0.12], DOWN);
+    if (x + 2.4 < 37.5 - z * 0.7) f.quad(GLOW, [x, UNDER - 0.03, z], [x + 2.4, UNDER - 0.03, z], [x + 2.4, UNDER - 0.03, z + 0.12], [x, UNDER - 0.03, z + 0.12], DOWN);
   }
   for (const [x, z] of LEGS) p.walls(rect(x - 0.5, x + 0.5, z - 0.4, z + 0.4), -drop - 0.5, UNDER, CONCRETE, rect(x - 0.85, x + 0.75, z - 0.5, z + 0.5));
   p.block(-34, 17, -drop - 0.5, 0.15, -6.1, 6.7, CONCRETE);
