@@ -12,7 +12,7 @@ Lengths are for the whole city.
 | Roundabouts and short links were two-way | 360 pieces | Done: `street_access.from_osm()`, but for one piece of the ring at Gropegårdsgatan (-2363,773), which lies too far from the map's; it also closes Bergslagsgatan to all but buses |
 | Aisles of car parks in cellars, in houses and on roofs lay on the ground, through walls and over lawns | 33 aisles, 2 km | Done: `pipeline/around_houses.py` |
 | Where a street goes on more than 2 m wider or narrower, a lane less for instance, its kerb makes a square step | 15 places (`tests/street-widths.mjs`) | Open: highways have slopes there (`road-taper.js`) |
-| A street gets one width from junction to junction: bus bays and lay-bys were missing | 277 places, 9.3 km | Done: `pipeline/lay_bys.py` finds where the kerb steps back by 1.6 to 4.2 m over at least 14 m, and adds a piece of class `layby`, which overlaps its street. A few of them are the wide mouth of a car park |
+| A street gets one width from junction to junction: bus bays and lay-bys were missing | 280 places, 9.4 km | Done: `pipeline/lay_bys.py` finds where the kerb steps back by 1.6 to 4.2 m over at least 14 m, and adds a piece of class `layby`, which overlaps its street. A few of them are the wide mouth of a car park |
 | Extra lanes before junctions and signals are missing | not measured | Open |
 
 How complete OpenStreetMap is here, by length: `lanes` on 82% of secondary, 67% of tertiary, 28% of unclassified and 7% of residential
