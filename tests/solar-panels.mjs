@@ -3,6 +3,7 @@
 // Usage: node tests/solar-panels.mjs
 // run-all: 2 s
 import { readFileSync } from 'node:fs';
+import { FLOORS as FLOORS_HOSPITAL } from '../src/buildings/districts/south-of-the-hospital.js';
 import { PANELS as BRUNNSBO } from '../src/buildings/districts/brunnsbo.js';
 import FLOORS_NORTH from '../src/buildings/districts/floors-grimmered.js';
 import FLOORS_SOUTH from '../src/buildings/districts/floors-grimmered-south.js';
@@ -11,6 +12,7 @@ import { FLOORS as FLOORS_HISINGEN, HEIGHTS } from '../src/buildings/districts/h
 import FLOORS_MOLNDAL from '../src/buildings/districts/floors-molndal.js';
 import FLOORS_GULDHEDEN from '../src/buildings/districts/floors-guldheden.js';
 import FLOORS_NORRA from '../src/buildings/districts/floors-norra-guldheden.js';
+import { FLOORS as FLOORS_SKAR, PANELS as LONG_HOUSE } from '../src/buildings/districts/skar-floors.js';
 import { boxMiddle, houseAt } from '../src/buildings/districts/settle.js';
 import { gabledRoof, houseFrame } from '../src/buildings/gables.js';
 import { drawSolar, solarFields } from '../src/buildings/panels.js';
@@ -35,18 +37,20 @@ import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
 const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
-const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL];
+const FLOORS = [...FLOORS_HOSPITAL,
+  ...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL];
 
 PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...CORNER); // west and south of Grimmered
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf, flushFloor } = await import('../src/features/shops/house.js');
 
-FLOORS.push(...FLOORS_KROKSLATT); PANELS.push(...KROKSLATT);
+PANELS.push(...LONG_HOUSE); FLOORS.push(...FLOORS_SKAR); // Skår (T55)
 const EAVES = 0.6; // m
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 const near = (a, b) => Math.abs(a - b) < 0.01;
+FLOORS.push(...FLOORS_KROKSLATT); PANELS.push(...KROKSLATT);
 
 const HOUSE = [0, 0, 10, 0, 10, 8, 0, 8], box = houseFrame(HOUSE); // its long side runs east, so R is east and U north
 const areas = (text, roof) => solarFields(HOUSE, text, roof).map((f) => signedArea(f.ring));

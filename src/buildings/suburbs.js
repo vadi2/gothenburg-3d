@@ -57,6 +57,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `hall`: so many rows of windows, however high the walls.
  * `hearth`: 1 for a chimney on a home under 60 m2 too.
  * `highest`: with `steep`, how many metres the ridge may rise over the eaves.
+ * `higher`: with a gabled roof and `falls`, how many metres higher the eaves are on the side away from that point: the ridge moves that way.
  * `hipAt`: [east, north], the end of the ridge towards this point is hipped; with `wings`: of the main one.
  * `hood`: a low box with a ridged roof in the middle of the ridge, [half its length, half its width, height, wall, 1 for brick, roof in another colour, colour of a row of windows round it].
  * `hues`: { cols, every }, a long front painted as several houses side by side, a new colour about every so many metres.
@@ -95,7 +96,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `stretch`: [{ to, from, upto, col }], another colour, smooth, on the walls over 12 m that face `to`, between parts of their length seen from the street left to right; not with `foot`.
  * `strip`: windows up the `gable`, { from, to, col, seed }.
  * `terrace`: the fronts of row houses home by home, see districts/terrace.js, on a `blind` wall.
- * `stair`: { to, wall, frame, stone, door }, a pale stairwell with its door across the inner corner open towards [east, north], see districts/stair-corner.js.
+ * `stair`: { to, wall, frame, stone, door }, a pale stairwell with its door across the inner corner open towards [east, north], see districts/stair-corner.js; with `across` on the wall that cuts such a corner off, up to so many metres wide; or a list of them.
  * `tight`: narrow windows side by side.
  * `tiles`: one slope from the eaves to the ridge over a bent plan as well, as steep as `pitch`; 2: small jogs in the outline left out if it needs that.
  * `tiled`: 1 for a STONE house whose sloping roof is surely of tiles, not of sheet by lot; with `tiles`.
@@ -103,7 +104,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `tip`: the gable above the eaves in boards of this colour.
  * `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap, top: colour of a roof of sheet }, or beside it with `ground`, or on another one with `from`, the height of that one's roof; `style`, `seed`, `gable`, `blind` and `noPlant` as for a house, `deck` one colour for its roof; `tent`: { rise, sheet }, a pointed roof on a square one; `steeple`: 'spire' or 'stepped', one of sheet in `cap` that is drawn in at the foot.
  * `towers`: round bays or towers on corners in the colour of the walls, roofed in `cap` or each in a seventh entry of its own, see cornerTower() in roofs.js.
- * `turn`: [[east, north], [east, north], [east, north], half width], the ridge of a house round a street corner of any angle, from one end by the corner to the other: a hip on the outside, gables at the ends; `pitch` is its slope, 0.42 without one, see wings.js.
+ * `turn`: [[east, north], [east, north], [east, north], half width], the ridge of a house round a street corner of any angle, from one end by the corner to the other, or by several corners: a hip on the outside, gables at the ends; `pitch` is its slope, 0.42 without one, see wings.js.
  * `upright`: with `joined`, the colour of the end of the roof where the house next door is lower: a gable of render instead of tiles.
  * `villa`: 1 for a rendered house with doors as on a wooden one: a front door and one to the garden, not one on every wall, also where the map calls it a `house`, which a row can be.
  * `walls`: colours to pick from.
