@@ -27,7 +27,7 @@ Numbers such as 53-2 stay with their row.
 - **T55:** 55-14 to 55-20 · **T66:** 55-9, 66-1 to 66-5, 66-7, 66-8
 - **T56:** 56-23, 56-24, in 67-7 the villas from x 4500 east · **T67:** 56-7, 56-16, 56-20, 67-6, 67-11 · **T68:** 68-3 to 68-15, 56-3, 56-21, 56-22; T67's is the asphalt yard in 68-6
 - **T57:** 57-5, 57-14, 57-19 to 57-22 · **T69:** 69-1 to 69-7 · **T70:** 70-2, 70-3, 70-5, 70-7, 70-9, 70-10
-- **T72:** 72-1, 72-7, 72-11, 72-18 · **T73:** 73-3 to 73-9, 73-12 to 73-14 · **T74:** 74-2 to 74-7
+- **T72:** 72-1, 72-11, 72-13, 72-18 · **T73:** 73-3 to 73-9, 73-12 to 73-14 · **T74:** 74-2 to 74-7
 
 ## The nine to start with
 
@@ -298,7 +298,7 @@ The strip north of z -2545 has real houses since T72's second pull request; unti
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
 | 72-1 | Brunnsboskolan's yard, 37,-2491 and 29,-2431 | Nothing there. | A shed, and two table-tennis tables. | A seen | 90,-2430, 45 m up, yaw 0 |
-| 72-7 | The crane yard round 1437,-2540 | A few yellow boxes and red containers, and grass between them. | Yellow parts of cranes in long rows, lorries, frames of steel, on pale gravel. | A seen | from above |
+| 72-13 | The crane yard round 1437,-2540 | A few yellow boxes, red containers and open skips on worn paving. | Yellow parts of cranes in long rows, lorries, frames of steel, close together on pale, dusty ground. | A seen | from above |
 | 72-11 | 814,-2582 | One flat roof over one floor, brick; asphalt car park. | The west wing is far taller than the rest, by its shadow about three floors; the rest is one or two, round a small green court; ducts on the roof. | A seen | 820,-2480, 60 m up, yaw 0 |
 | 72-18 | The shops on the square, 215,-2370, and the square | One flat blue-grey roof with an uneven outline. The square is plain pale slabs, empty. | A straight rectangle with a thin red rim; on it, at 226,-2368, a tall roof light 25 m long, blue to the north, white and glass to the south. The lower parts behind are separate, darker roofs. The square has a grid of dark lines with sand-coloured fields, a planted square bed at 230,-2335, hedges and seats. | A seen | from above |
 

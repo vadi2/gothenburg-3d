@@ -56,7 +56,7 @@ const roofed = (x, z, wall, top, more) => [...works(x, z, wall, more), 0, 0, top
 /** One of the large shop's flat roofs. */
 const shop = (x, z, more) => roofed(x, z, '#d3d4d0', '#85847e', { hall: 1, cap: WHITE, ...more });
 /** An office of white panels with a broad white edge round a flat roof. */
-const office = (x, z, top) => [x, z, { style: MODERN, walls: ['#e4e5e1'], brick: 0, roof: 'flat', cap: '#eceded', board: 0.9, noPlant: 1 }, 0, 0, top];
+const office = (x, z, top = '#5e635f') => [x, z, { style: MODERN, walls: ['#e4e5e1'], brick: 0, roof: 'flat', cap: '#eceded', board: 0.9, noPlant: 1 }, 0, 0, top];
 /** A row of garages: dark red boards, a flat dark roof, white doors to the south. */
 const garages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#6b2f2b'], roof: 'flat', felt: '#3f464b', cap: '#3f464b', gates: SOUTH }];
 
@@ -88,7 +88,7 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   roofed(1127.8, -2029.3, '#c9ccca', '#6d7376'), roofed(1155, -2026.5, '#c9ccca', '#6d7376'), roofed(1163, -2049.4, '#c9ccca', '#8b8f8d'),
   // white wings on a dark works, and an office in white steps down to the river
   roofed(1149.2, -1925.3, PANEL, '#dcdcd6', LEVEL), roofed(1164.2, -1907.2, PANEL, '#59636a', LEVEL), roofed(1177.3, -1882.8, PANEL, '#dcdcd6'), roofed(1147.3, -1894.1, PANEL, '#59636a', { noPlant: 1 }), roofed(1179.2, -1898.2, PANEL, '#4a5258'),
-  ...[[1273.8, -1952.3], [1266.6, -1962.1], [1260.4, -1970.5], [1235, -1998]].map(([x, z]) => office(x, z, '#5e635f')), office(1238.9, -2003.8, '#7f97a5'),
+  office(1273.8, -1952.3), office(1266.6, -1962.1), office(1260.4, -1970.5), office(1235, -1998), office(1238.9, -2003.8, '#7f97a5'),
   garages(468, -2700), garages(463, -2649), garages(442, -2579),
 ]);
 
@@ -106,7 +106,10 @@ const PANELS = [[1415.8, -2543.5, '-21:21,-9.4:-0.4 -21:21,0.4:9.4'], [1460, -25
 
 export function settle(buildings) {
   let n = settleHouses(buildings, HOUSES, NAMED);
-  for (const [x, z, fields] of PANELS) { const b = buildings.find((o) => o.look?.startsWith('brunnsbo') && houseAt([[x, z]], o.r[0])); if (b) b.solar = fields; }
-  for (const b of buildings) if (!b.look && rowHouse(b)) { b.look = 'brunnsboRow'; n++; }
+  for (const b of buildings) {
+    const cells = b.look?.startsWith('brunnsbo') && houseAt(PANELS, b.r[0]);
+    if (cells) b.solar = cells[2];
+    if (!b.look && rowHouse(b)) { b.look = 'brunnsboRow'; n++; }
+  }
   return n;
 }
