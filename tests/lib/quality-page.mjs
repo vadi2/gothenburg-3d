@@ -31,7 +31,8 @@ export const ready = async () => {
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 400_000 });
   await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); }));
 };
-export const open = async (query) => { await page.goto(`http://localhost:${PORT}/${query}`); await ready(); };
+// 'commit': on a busy machine the city keeps the page from saying "loaded" for longer than goto() waits; ready() waits long enough.
+export const open = async (query) => { await page.goto(`http://localhost:${PORT}/${query}`, { waitUntil: 'commit' }); await ready(); };
 export const state = () => page.evaluate(() => {
   const { ctx, player: p, errors: e } = window.__game;
   return { quality: ctx.quality, mode: ctx.mode, x: p.position.x, z: p.position.z, heading: p.heading, time: ctx.sky.time, rain: ctx.sky.rain, dist: ctx.fly.dist, errors: e };
