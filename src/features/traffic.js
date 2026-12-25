@@ -122,7 +122,9 @@ export default {
       if (Math.hypot(p.x - pl.x, p.z - pl.z) < 18) return;
       for (const o of lane.vehicles) if (Math.abs(o.s - s) < (o.type.length + type.length) / 2 + LANE_CAPACITY_GAP) return;
       // Room to stop at the next crossing, or it would drive across without having looked.
-      const line = lane.to.crossing ? lane.length - s - (lane.stopBack ??= stopLine(lane, net.laneGrid)) - type.length / 2 : Infinity;
+      let last = lane, end = lane.length - s;      // the crossing may also be a short piece or two further on
+      for (let on; !last.to.crossing && (on = last.to.out.filter((l) => l !== last.reverse)).length === 1 && on[0].length < SHORT; end += last.length) last = on[0];
+      const line = last.to.crossing ? end - (last.stopBack ??= stopLine(last, net.laneGrid)) - type.length / 2 : Infinity;
       if (line < 1) return;
       const looks = random(), v = {
         type, lane, s, prev: null, route: [], tour: [], came: 0, entry: null, // tour: the nodes of the crossing at the end of the route, came: the direction into it, entry: the last lane before a roundabout
@@ -365,7 +367,7 @@ export default {
       const ahead = q[i];
       if (ahead && !x.holders.has(ahead)) return false; // first come, first served
       let exit = null;
-      for (const l of v.route) if (l !== lane) { exit = l; if (!l.internal) break; }
+      for (let k = v.route.indexOf(lane) + 1; k < v.route.length; k++) { exit = v.route[k]; if (!exit.internal) break; }
       if (!exit) return true;
       const path = wayAcross(lane, exit, v), big = v.type.width > 2.3;
       const first = firstInLine(x, v, path);
@@ -438,14 +440,20 @@ export default {
           if (!lane.internal && lane.to.crossing && !lane.to.crossing.signal && lane.cls.rank < 6 && random() < (lane.cls.rank <= 2 ? 0.5 : 0.18)) v.wait = 0.8 + random() * 2.2;
         }
         if (v.wait > 0 && v.speed < 1.2) v.wait -= dt;
-        if (!mayEnter(v, line) && line > -v.type.length / 2 - 2) { a = Math.min(a, follow(v, line + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, line)); }
+        if (!mayEnter(v, line) && line > -v.type.length / 2 - 2 - Math.max(0, lane.stopBack - lane.length * 0.6)) { a = Math.min(a, follow(v, line + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, line)); }
       }
 
       if (line > 0 && lane.to.crossing?.signal && !lane.internal && !isGreen(lane, lampTime)) room = Math.min(room, line);
-      // A junction just beyond the end of this lane: a zebra may lie in between, so be sure to get through before driving on.
-      else if (next && next.length < SHORT && !next.internal && !lane.to.crossing && next.to.crossing) {
-        const beyond = toEnd + next.length - (next.stopBack ??= stopLine(next, net.laneGrid)) - v.type.length / 2;
-        if (beyond < (v.speed * v.speed) / (2 * 2.2) + 16 && !mayEnter(v, beyond, next)) { a = Math.min(a, follow(v, beyond + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, beyond)); }
+      // A junction just beyond the end of this lane, a short piece or two further on: a zebra may lie in between, so be sure to get through before driving on.
+      let inside = line <= -1 ? lane.to.crossing : null; // the crossing whose line v has passed
+      if (next && !lane.to.crossing) {
+        let l = next, end = toEnd + l.length;
+        for (let k = 1; !l.to.crossing && l.length < SHORT && v.route[k]; k++) { l = v.route[k]; end += l.length; }
+        if (l.to.crossing && l.length < SHORT && !l.internal) {
+          const beyond = end - (l.stopBack ??= stopLine(l, net.laneGrid)) - v.type.length / 2;
+          if (beyond <= -1) inside = l.to.crossing;
+          if (beyond < (v.speed * v.speed) / (2 * 2.2) + 16 && !mayEnter(v, beyond, l) && beyond > -v.type.length / 2 - 2) { a = Math.min(a, follow(v, beyond + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, beyond)); }
+        }
       }
 
       // People: never drive into anyone.
@@ -537,7 +545,7 @@ export default {
         const h = v.held[i];
         // It cannot go after all (a queue, a tram, people): let others go first, and do not ask again at once, or it would keep the crossing from them all the
         // time it stands. Beyond the line it stands in their way and keeps the place. The crossing may also be the one after the end of this lane.
-        if (!h.entered && v.speed < 0.2 && a < 0.1 && (line > -1 || h.crossing !== v.lane.to.crossing)) {
+        if (!h.entered && v.speed < 0.2 && a < 0.1 && h.crossing !== inside) {
           h.crossing.holders.delete(v); v.held.splice(i, 1);
           v.askAgain = time + 1;
           continue;
@@ -725,7 +733,7 @@ export default {
      */
     const STRAIGHT = [ZEBRA_STOP, ZEBRA_STOP], SLANT = 8, here = {};
     function stretch(lane, at) {
-      if (!ctx.crowd) return STRAIGHT;
+      if (!ctx.crowd?.groups.length) return STRAIGHT; // the footpaths may not be known yet
       const known = (lane.stretches ??= new Map()).get(at);
       if (known) return known;
       pointOnLane(lane, at, 0, here);
@@ -797,14 +805,14 @@ export default {
         let hold = Math.min(room, stop) < end + length;
         if (l && v.amongPeople && crowd.length && v.courtesy <= PATIENCE && start < reach + length) {
           const who = atZebra(l, at, v.y);
-          if (who === 2 || (who === 1 && !on && !(l.to.crossing?.signal && l.length - at < 30))) { hold = true; waiting = Math.max(waiting, who); slanted ||= stretch(l, at)[0] > ZEBRA_STOP + 1; }
+          if (who === 2 || (who === 1 && !on && !(l.to.crossing?.signal && l.length - at < 30))) { hold = true; waiting = Math.max(waiting, who); slanted ||= start > -0.5 && stretch(l, at)[0] > ZEBRA_STOP + 1; }
         }
         if (hold) stop = start;
       }
       v.room = Math.min(room, stop);
       if (stop > reach) return Infinity;
       if (waiting) {
-        if (v.speed < 0.5) { v.courtesy += dt * (waiting === 1 ? 1 : slanted ? 0 : 0.3); v.since = 0; } // pushing in between those who come at a slant only blocks them
+        if (v.speed < 0.5) { v.courtesy += dt * (waiting === 1 ? 1 : slanted ? 0.05 : 0.3); v.since = 0; } // pushing in between those who come at a slant only blocks them
         v.stuck = Math.min(v.stuck, 2);
       }
       return follow(v, stop + MIN_GAP, 0, desired);
