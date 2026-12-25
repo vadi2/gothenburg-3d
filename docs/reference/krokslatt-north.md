@@ -60,7 +60,7 @@ The same two sources, and for Olofshöjd the text of the city's plan of 2016 (on
 | East side of the same block (1262, 1358) | orange to the street, mauve to the court |
 | Eastern row (1422, 1781), (1431, 1800), (1438, 1817) | on the court side a flat-topped attic of 5 m and one of 2.4 m a house, 11 m on the last, which has four dormers to the street |
 | Southern row (1406, 1857), (1424, 1848) | on the court side two and three flat-topped attics, 3.6 to 9 m wide; four narrow dormers a house to the street |
-| Northern row and the bend (1375, 1757), (1405, 1760) | dark to the street, pink to the court; two wide dormers on the first, seven to the street on the second (the game spreads as many over both sides) |
+| Northern row and the bend (1375, 1757), (1405, 1760) | dark to the street, pink to the court; two wide dormers on the first, seven to the street on the second, as in the game, which has four more to the court |
 | Western row (1200, 1440), (1201, 1460), (1202, 1481) | orange and brown to the street with three to five narrow dormers a house; red, blue-grey and red sheet to the yards |
 | Curved rows (1274, 1383), (1263, 1456), (1287, 1453) | brown, brown and near-black on the north or street side; pink, peach and grey on the other. The yard between them is asphalt for cars, wall to wall |
 | South end (1247, 1514), (1268, 1511), (1287, 1503), (1188, 1513) | a steep edge of grey sheet or slate about 2.4 m wide along the street, brown, red and slate-grey behind it. The wing (1243, 1498) has an ordinary ridge roof, brown |
