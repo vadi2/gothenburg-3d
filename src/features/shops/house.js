@@ -135,7 +135,7 @@ export function modelFront(t, s, { atlas, T, shuts, h }) {
   return top + (axes.length ? 0.3 : 0.45); // over the awnings of a model that has its own
 }
 
-/** Everything on the wall. `o`: { atlas, type, light, late, night, group, shuts, h }. */
+/** Everything on the wall. `o`: { atlas, T, light, late, night, group, shuts, h, letters }. */
 export function houseFront(t, panes, s, o) {
   const { atlas, T, light, late, night, group, shuts, h, letters } = o, { n, bw, door, rise, stone, arched, wood } = s.house, f = atlas.fronts[s.look];
   const pick = (list, k) => list[Math.floor(h(k) * list.length) % list.length];
@@ -233,9 +233,9 @@ export function houseFront(t, panes, s, o) {
       t.k = 0; t.box(u - 0.06, u + 0.06, y - 0.22, y - 0.06, 0.12, 0.24, '#ffdca8', true, 1.1);
     }
   }
+  const e = arched ? R : half, windows = Array.from({ length: n }, (_, i) => cx(i)).filter((_, i) => i !== door).map((c) => [c - e, c + e]);
   letterGlass(letters, atlas.letters, s, { h, group, glow, out: 0.035, y0: rise + sill, y1: rise + (arched ? SPRING : head - 0.52), rise, small: true,
-    door: { c: cx(door), half: 0.42, handle: plain ? -1 : 1 },
-    panes: Array.from({ length: n }, (_, i) => i).filter((i) => i !== door).map((i) => { const e = arched ? R : half; return cross ? [cx(i) - e, cx(i) - 0.025] : [cx(i) - e, cx(i) + e]; }) });
+    door: { c: cx(door), half: 0.42, handle: plain ? -1 : 1 }, windows, panes: cross ? windows.map(([a, b]) => [a, (a + b) / 2 - 0.025]) : windows });
   // The sign: a small board over the door or in the middle, or one narrow band along the shop.
   const band = h('si') < 0.25, sw = band ? Math.min(1.45, hw - 0.1) : 1.02 + 0.3 * h('sw'), sh = sw / SIGN_ASPECT, y = rise + head + w + (capped ? CAP + 0.05 : 0.07) + sh;
   const c = band || h('sd') < 0.5 ? 0 : Math.max(sw - hw, Math.min(hw - sw, cx(door))), wide = band ? hw : sw + 0.03, out = boards ? 0.095 : 0.05; // clear of the battens

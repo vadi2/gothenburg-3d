@@ -2,30 +2,31 @@
 // the windows, menus and notices behind them. All on one see-through sheet, drawn only close by.
 import { uploadCanvas } from '../../core/upload-canvas.js';
 
-export const LETTERS = 150; // metres to the middle of a tile; from further away it is all less than a pixel wide
+export const LETTERS = 240; // metres to the middle of a tile, whose corners are 141 m from it: a shop keeps its lettering to 100 m at least
 
 // What a shop writes on its windows. No names, and nothing that is only true on one day of the year.
 const WORDS = {
   bageri: 'Surdegsbröd|Bullar|Tårtor|Kaffe', kafe: 'Kaffe|Te|Smörgåsar|Hembakat', restaurang: 'Lunch|Middag|Husmanskost|Vin & öl', snabbmat: 'Pizza|Sallad|Hämtmat|Kebab',
   bar: 'Öl|Vin|Bubbel|Smårätter', mode: 'Dam|Herr|Skor|Väskor', frisor: 'Klippning|Färg|Skägg|Drop-in', halsa: 'Massage|Fotvård|Yoga|Tidsbokning',
   livs: 'Frukt & grönt|Mjölk|Tobak|Spel', blommor: 'Buketter|Krukväxter|Bröllop|Begravning', bok: 'Böcker|Kartor|Papper|Pennor', cykel: 'Verkstad|Reservdelar|Begagnat|Service',
-  jarn: 'Verktyg|Färg|Beslag|Nyckelservice', elektronik: 'Reparation|Tillbehör|Skärmbyte|Datorer', apotek: 'Recept|Egenvård|Hudvård|Rådgivning', optiker: 'Synundersökning|Linser|Glasögon|Solglasögon',
+  jarn: 'Verktyg|Färg|Beslag|Nyckelservice', elektronik: 'Reparation|Tillbehör|Skärmbyte|Datorer', apotek: 'Recept|Egenvård|Hudvård|Rådgivning', optiker: 'Synprov|Linser|Glasögon|Solglasögon',
   bank: 'Rådgivning|Bolån|Sparande|Företag', galleri: 'Måleri|Grafik|Skulptur|Inramning', second: 'Kläder|Porslin|Böcker|Kuriosa', leksaker: 'Leksaker|Spel|Pussel|Hobby',
-  hotell: 'Reception|Frukost|Bar|Konferens', gym: 'Styrketräning|Kondition|Gruppass|Bastu', djur: 'Foder|Koppel|Akvarier|Trimning', kontor: 'Reception|Rådgivning|Konsulter|Besök',
-  klinik: 'Mottagning|Tidsbokning|Akuttider|Väntrum', resa: 'Flyg|Tåg|Hotell|Kryssningar', tvatt: 'Kemtvätt|Skjortor|Lagning|Mattor', musik: 'Gitarrer|Noter|Strängar|Reparation', tryck: 'Kopior|Affischer|Visitkort|Bindning',
+  hotell: 'Reception|Frukost|Bar|Konferens', gym: 'Styrketräning|Kondition|Gruppass|Bastu', djur: 'Foder|Koppel|Akvarier|Trimning', kontor: 'Reception|Rådgivning|Konsulter|Möten',
+  klinik: 'Mottagning|Tidsbokning|Akuttider|Väntrum', resa: 'Flyg|Tåg|Hotell|Kryssningar', tvatt: 'Kemtvätt|Skjortor|Lagning|Mattor', musik: 'Gitarrer|Noter|Strängar|Reparation', tryck: 'Kopior|Affischer|Visitkort|Inbindning',
 };
-const HOURS = [ // for the groups in HOURS in shops.js, two shops of each; the last never closes
+const HOUR_SIGNS = [ // two for each group 0 to 3 of HOURS in shops.js: change them together. Group 4 never closes and has none
   [['Mån–fre', '7–21'], ['Lördag', '9–21'], ['Söndag', '11–21']], [['Vardagar', '7–21'], ['Lör–sön', '10–21']],
-  [['Mån–fre', '6–22'], ['Lör–sön', '8–22']], [['Alla dagar', '6–22']],
-  [['Mån–tors', '11–23'], ['Fre–lör', '11–24'], ['Söndag', '12–23']], [['Lunch', '11–14'], ['Middag', '17–23']],
-  [['Mån–tors', '11–01'], ['Fre–lör', '11–02'], ['Söndag', '12–01']], [['Alla dagar', '11–02']],
+  [['Mån–fre', '6–22.30'], ['Lör–sön', '8–22.30']], [['Alla dagar', '6–22.30']],
+  [['Mån–tors', '10–23.30'], ['Fre–lör', '10–24'], ['Söndag', '12–22']], [['Lunch', '11–14'], ['Middag', '17–23']],
+  [['Sön–tors', '10–02'], ['Fre–lör', '10–03']], [['Alla dagar', '10–02']],
 ];
 const NOTES = [['Katt', 'bortsprungen'], ['Loppis', 'på lördag'], ['Extrapersonal', 'sökes'], ['Kvällskurs', 'i keramik'], ['Konsert', 'i parken']];
 const MENUS = 2, W = 1024, WORD_H = 48, HOURS_H = 160, PAPER_W = 128, PAPER_H = 176, SMALL = 64;
 const FROSTED = new Set(['kontor', 'klinik', 'halsa', 'bank', 'gym', 'tryck']), EATING = new Set(['restaurang', 'bar', 'kafe', 'snabbmat']), GILT = new Set(['bar', 'restaurang', 'bok', 'hotell', 'galleri', 'musik']);
+const BY_DAY = new Set(['kontor', 'klinik', 'bank', 'tryck', 'apotek']); // nobody would believe hours until nine at night there, though the game keeps them open
 const FONTS = ['italic 700 34px Georgia, "Liberation Serif", serif', '600 32px "Gill Sans", "Liberation Sans", Arial, sans-serif', '700 33px Georgia, "DejaVu Serif", serif'];
 
-/** The sheet, in steps: { texture, words: {type: [[uv, width / height]]}, hours, menus, notes, small, film, white }. */
+/** The sheet, in steps: { texture, words: {type: [[uv, width / height]]}, hours, menus, notes, small, film }, a uv being [left, foot, right, top]. `sharp`: twice as fine. */
 export function* letterSheet(THREE, renderer, sharp) {
   const types = Object.entries(WORDS), rows = types.length * WORD_H, H = rows + 2 * HOURS_H + PAPER_H;
   const canvas = document.createElement('canvas'), K = sharp ? 2 : 1, g = canvas.getContext('2d');
@@ -45,7 +46,7 @@ export function* letterSheet(THREE, renderer, sharp) {
     });
     if (r % 8 === 7) yield;
   }
-  const hours = HOURS.map((lines, i) => cell(i % 4 * W / 4, rows + (i >> 2) * HOURS_H, W / 4, HOURS_H, (w) => {
+  const hours = HOUR_SIGNS.map((lines, i) => cell(i % 4 * W / 4, rows + (i >> 2) * HOURS_H, W / 4, HOURS_H, (w) => {
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = 'italic 700 34px Georgia, "Liberation Serif", serif';
     g.fillText(lines[0][0] === 'Lunch' ? 'Köket öppet' : 'Öppettider', w / 2, 26, w - 20);
     g.font = '600 25px "Gill Sans", "Liberation Sans", Arial, sans-serif';
@@ -73,7 +74,7 @@ export function* letterSheet(THREE, renderer, sharp) {
     } else if (k > 2) { for (let i = 0; i < 4; i++) { g.globalAlpha = 0.35 + 0.15 * i; g.beginPath(); g.arc(40 + i * 17, 96 - (i % 2) * 14, 20 - i * 2, 0, 7); g.fill(); } g.globalAlpha = 1; }
     g.globalAlpha = 0.6; for (let y = k === 0 || k > 2 ? 134 : 68; y < h - 16; y += 11) g.fillRect(18, y, w - 40 - (y * 29) % 31, 2.5); g.globalAlpha = 1;
   }));
-  // Small stickers, in the corner that is left: push, pull, no smoking, a camera, a dog that waits outside; and a plain patch for the frosted film.
+  // Small stickers, in the corner that is left: pull, push, no smoking, a camera, a dog that waits outside; the sixth place is for the film.
   const at = (k, draw) => cell((MENUS + NOTES.length) * PAPER_W + k % 2 * SMALL, rows + 2 * HOURS_H + (k >> 1) * 56, SMALL, 56, draw);
   const badge = (ground) => { g.fillStyle = ground; g.beginPath(); g.arc(32, 28, 25, 0, 7); g.fill(); g.fillStyle = g.strokeStyle = '#fff'; };
   const word = (text) => () => { g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '700 21px "Gill Sans", "Liberation Sans", Arial, sans-serif'; g.fillText(text, 32, 29, 58); };
@@ -83,15 +84,15 @@ export function* letterSheet(THREE, renderer, sharp) {
     () => { badge('#2c4f7c'); g.fillRect(20, 26, 20, 9); g.fillRect(20, 32, 4, 11); g.fillRect(36, 32, 4, 11); g.fillRect(38, 17, 9, 10); g.fillRect(16, 21, 5, 7); }].map((draw, k) => at(k, draw));
   // The film: solid in the middle, cut into thinner and thinner lines towards both edges. It is as wide as you like, so only its height counts.
   const film = at(5, (w) => { g.fillStyle = '#fff'; g.fillRect(0, 11, w, 34); for (const [y, tall] of [[7, 2.6], [4, 1.8], [2, 0.9]]) { g.fillRect(0, y, w, tall); g.fillRect(0, 56 - y - tall, w, tall); } });
-  const mid = [(film[0] + film[2]) / 2, (film[1] + film[3]) / 2];
+  const across = (film[0] + film[2]) / 2;
   yield;
   const texture = yield* uploadCanvas(THREE, renderer, canvas, { colorSpace: THREE.SRGBColorSpace, anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()) });
-  return { texture, words, hours, menus, notes, small, film: [mid[0], film[1], mid[0], film[3]], white: [...mid, ...mid] };
+  return { texture, words, hours, menus, notes, small, film: [across, film[1], across, film[3]] };
 }
 
 const FILM = 1; // `kind` of the frosted film, which lets some of the room through
 
-/** Lit like the wall. `shared`: uniforms and vertex code of shops.js, with which the film glows as long as the room behind it is lit. */
+/** Lit like the wall, plus the glow of each quad. The uniforms and the vertex code come from shops.js: with them the film goes dark when the room behind it does. */
 export function letterMaterial(THREE, { shuts, glow, pars, lit, litMain }) {
   const m = new THREE.MeshLambertMaterial({ name: 'shops-lettering', vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   m.onBeforeCompile = (sh) => {
@@ -106,27 +107,29 @@ export function letterMaterial(THREE, { shuts, glow, pars, lit, litMain }) {
 }
 
 /**
- * Everything on the glass of one shop, into `t`. `o`: its dice `h`, its `group` of hours, how far the glass
- * stands `out`, its foot and top `y0` and `y1`, the `door` { c: middle, half: of its glass, handle: which side, -1 or 1 }, the `panes`
- * [from, to] between the bars of the window, and `glow` of the room. `small`: windows in the wall of an old house.
+ * Everything on the glass of the shop `s`, into the builder `t`, from the `sheet` of letterSheet. In metres, up from the pavement. `h`: its dice, `group`:
+ * of opening hours, `out`: how far the lettering stands out from the wall, `y0` and `y1`: foot and top of the window glass, `rise`: how high the door begins,
+ * `door`: { c: middle, half: half the width of its glass, handle: on which side, -1 or 1 }, `panes`: [from, to] between the bars of the window,
+ * `windows`: the same, or from frame to frame where a thin bar stands before the glass: the film runs on behind that,
+ * `glow`: of the room, for the film. `small`: windows in the wall of an old house.
  */
-export function letterGlass(t, sheet, s, { h, group, out, y0, y1, rise = 0, door, panes, glow, small = false }) {
+export function letterGlass(t, sheet, s, { h, group, out, y0, y1, rise = 0, door, panes, windows = panes, glow, small = false }) {
   const pick = (list, k) => list[Math.floor(h(k) * list.length) % list.length];
   const pale = GILT.has(s.type) && h('gi') < 0.6 ? '#d9b766' : '#f2f0ea';
   const put = (u, y, w, tall, uv, color = '#ffffff', shine = 0.1) => t.quad([[u - w / 2, y, out], [u + w / 2, y, out], [u + w / 2, y + tall, out], [u - w / 2, y + tall, out]], color, uv, shine);
   t.k = 0;
 
-  // The door: opening hours under the card, push or pull over the handle, and a few round stickers low down.
-  if (group < 4 && h('lh') < 0.85) { const w = Math.min(0.62, door.half * 1.7); put(door.c, rise + 1.46 - w * 0.62, w, w * 0.62, sheet.hours[group * 2 + (h('lv') < 0.5 ? 0 : 1)], pale); }
-  if (h('lp') < 0.5) put(door.c + door.handle * (door.half - 0.1), rise + 1.62, 0.14, 0.12, sheet.small[h('lq') < 0.5 ? 0 : 1], pale);
+  // The door: opening hours under the card, push or pull over the handle, and up to three round stickers high up on the other side.
+  if (group < 4 && !BY_DAY.has(s.type) && h('lh') < 0.85) { const w = Math.min(0.62, door.half * 1.9); put(door.c, rise + 1.46 - w * 0.62, w, w * 0.62, sheet.hours[group * 2 + (h('lv') < 0.5 ? 0 : 1)], pale); }
+  if (h('lp') < 0.5 && door.half > 0.3) put(door.c + door.handle * (door.half - 0.1), rise + 1.62, 0.14, 0.12, sheet.small[h('lq') < 0.5 ? 0 : 1], pale);
   const stickers = [2, 3, 4].filter((k) => h('ls' + k) < (k === 4 && EATING.has(s.type) ? 0.5 : 0.3));
   stickers.forEach((k, i) => put(door.c - door.handle * (door.half - 0.1 - 0.13 * i), rise + 1.82, 0.11, 0.096, sheet.small[k]));
 
   const wide = panes.filter(([a, b]) => b - a > 0.45);
   if (!wide.length) return;
-  // Offices and surgeries: a band of frosted film at the height of the eye of someone sitting, with the words on it.
+  // Offices, surgeries, banks and the like: a band of frosted film at the height of the eye of someone sitting, with the words on it.
   const film = FROSTED.has(s.type) && h('lf') < 0.7, words = sheet.words[s.type], band = [Math.max(y0 + 0.1, rise + 0.85), rise + 1.5];
-  if (film) { t.k = FILM; for (const [a, b] of wide) put((a + b) / 2, band[0], b - a, band[1] - band[0], sheet.film, '#c4cccc', glow); t.k = 0; }
+  if (film) { t.k = FILM; for (const [a, b] of windows) put((a + b) / 2, band[0], b - a, band[1] - band[0], sheet.film, '#c4cccc', glow); t.k = 0; }
   // Paper behind the glass, next to the door: a menu or a notice.
   const middle = ([a, b]) => (a + b) / 2, near = wide.reduce((p, q) => (Math.abs(middle(p) - door.c) < Math.abs(middle(q) - door.c) ? p : q)), side = near[0] > door.c ? 1 : -1;
   const paper = film ? null : EATING.has(s.type) ? h('lm') < 0.7 && sheet.menus : h('lm') < 0.35 && sheet.notes;
@@ -135,7 +138,7 @@ export function letterGlass(t, sheet, s, { h, group, out, y0, y1, rise = 0, door
   const free = wide.map((pane) => (paper && pane === near ? (side > 0 ? [pane[0] + 0.42, pane[1]] : [pane[0], pane[1] - 0.42]) : pane)).filter(([a, b]) => b - a > 0.45);
   const roll = h('lw'), tint = film ? '#3b464a' : pale, first = Math.floor(h('lx') * words.length), word = (i) => words[(first + i) % words.length];
   if (!free.length || (!film && roll > 0.6)) return;
-  if (film || roll < 0.27) { // on one line, about a metre and a half apart: over the sill or high up
+  if (film || roll < 0.27) { // on one line, about a metre and a half apart: on the film, over the sill or high up
     const y = film ? (band[0] + band[1]) / 2 - 0.08 : roll < 0.14 ? y0 + 0.1 : y1 - 0.3;
     let i = 0;
     for (const [a, b] of free) {

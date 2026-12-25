@@ -374,7 +374,7 @@ vHall = step(1000.0, abs(room));
     // time nor memory. A busy tile takes 40 ms, so it is made in steps over several frames and shown when complete.
     let job = null;
     function* build(t) {
-      const b = new Builder(THREE, atlas.white), p = new Builder(THREE, atlas.white), clear = new Builder(THREE, atlas.white), stand = new Builder(THREE, atlas.white), letters = new Builder(THREE, atlas.letters.white);
+      const b = new Builder(THREE, atlas.white), p = new Builder(THREE, atlas.white), clear = new Builder(THREE, atlas.white), stand = new Builder(THREE, atlas.white), letters = new Builder(THREE);
       t.inside = [];
       for (const s of t.shops) {
         const inside = s.terrace && new Builder(THREE, atlas.white);
@@ -397,9 +397,9 @@ vHall = step(1000.0, abs(room));
       t.panes = new THREE.Mesh(glass, paneMat);
       t.panes.matrixAutoUpdate = false;
       group.add(t.panes);
-      if (lettering) { // before the clear glass of the terraces, which stands in front of it
+      if (lettering) {
         t.letters = new THREE.Mesh(lettering, letterMat);
-        t.letters.name = 'shops-lettering';
+        t.letters.name = 'shops-lettering'; t.letters.renderOrder = LAMPLIGHT / 3; // after the lamplight and what stands in it, before the clear glass of the terraces
         t.letters.receiveShadow = true; t.letters.matrixAutoUpdate = false;
         group.add(t.letters);
       }
@@ -940,7 +940,7 @@ function afterHours(s) {
   return h('n') < 0.93 - 0.53 * out ? 0.5 + 0.5 * h('nl') : 0;
 }
 
-/** `stand` takes what stands on the pavement, `inside` what only shows close to a terrace. */
+/** `stand` takes what stands on the pavement, `inside` what only shows close to a terrace, `letters` what is stuck on the glass. */
 function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
   const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
   t.frame(s); panes.frame(s); clear.frame(s); inside?.frame(s); stand.frame(s); letters.frame(s);
@@ -991,9 +991,10 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
   const [u0, u1] = at(0.885, 0.885), u = (u0 + u1) / 2, card = (y0, d, uv, glow) => t.quad([[u - 0.15, y0, d], [u + 0.15, y0, d], [u + 0.15, y0 + 0.15, d], [u - 0.15, y0 + 0.15, d]], '#ffffff', uv, glow);
   card(1.55, 0.1, atlas.cards[0], 0.3);
   if (late < 0) card(1.55, 0.11, atlas.cards[1], -2);
+  // Between the stiles of the door, and between the posts; the first pane begins beside the pier.
   letterGlass(letters, atlas.letters, s, { h, group, glow: night || 0.8 * late, out: 0.075, y0: slim ? 0.49 : 0.53, y1: 2.28,
-    door: { c: u, half: (1 - door - 5 * m) * s.w / 2, handle: plain ? -1 : 1 },
-    panes: posts.slice(1).map((x, i) => at(posts[i] + m, x - (clad && !metal && i === posts.length - 2 ? 0.17 / s.w : m))) });
+    door: { c: u, half: (0.115 - 4.2 * m) * s.w, handle: plain ? -1 : 1 },
+    panes: posts.slice(1).map((x, i) => at(i ? posts[i] + m : (metal ? 0.13 : slim ? 0.04 : 0.21) / s.w, x - (clad && !metal && i === posts.length - 2 ? 0.17 / s.w : m))) });
   // Pilasters, and a plinth that reaches down to the pavement on a slope.
   t.k = clad ? SKIN : style === PIERS ? STONE : paint;
   if (style === CARVED) {
