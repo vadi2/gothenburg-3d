@@ -10,6 +10,7 @@ import { paler } from './grimmered-solar.js';
 
 export const LOOKS = {};
 
+const BLUE = 48; // how far apart the channels of a dark roof may lie that the photo shows bluish: slate and dark tiles under a blue sky
 const RING = DISTRICTS.find(([name]) => name === 'Grimmered')[1], FLOORS = [...SOUTH, ...WEST];
 const homes = (x, z) => (z > 3650 && inside(RING, x, z)) || (x < -4000 && z > 2500 && !DISTRICTS.some(([, ring]) => inside(ring, x, z)));
 
@@ -19,7 +20,7 @@ export function settle(buildings) {
   for (const b of own) {
     const floor = houseAt(FLOORS, b.r[0]);
     if (floor) b.floor = floor[2];
-    if (b.rc) b.rc = paler(b.rc);
+    if (b.rc) b.rc = paler(b.rc, BLUE);
   }
   return giveDoors(own, DOORS);
 }

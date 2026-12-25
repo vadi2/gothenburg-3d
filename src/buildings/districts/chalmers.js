@@ -15,7 +15,7 @@ export const LOOKS = {
   // Parts of the large blocks, with roofs as in the city's aerial photo of 2025.
   schoolTower: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 140, roof: 'flat', cap: COPPER, board: 0.9, deck: ['#4a4e53'] },
   // The school of architecture: square windows, a thin row under the copper, green slats before the ground floor, a glass pyramid.
-  schoolGlass: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 140, roof: 'flat', cap: COPPER, board: 0.9, dress: { high: 0.95, slats: '#75897a', min: 9 }, deck: ['#4a4e53'], noPlant: 1, pyramid: { at: [577, 2153], half: 13.5, rise: 8, way: [0.924, 0.382] } },
+  schoolGlass: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: COPPER, board: 0.9, evenRows: 1, dress: { high: 0.95, slats: '#75897a', min: 9, sock: '#5a443c' }, deck: ['#4a4e53'], noPlant: 1, pyramid: { at: [577, 2153], half: 13.5, rise: 8, way: [0.924, 0.382] } },
   schoolCopper: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: COPPER, board: 0.7, deck: ['#7c9c8d'] },
   schoolLow: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: '#4a4e53', board: 0.5, deck: ['#4a4e53'] },
   tankHall: { style: INDUSTRY, walls: ['#b3b5b0'], roof: 'gabled', pitch: 0.07, sheet: '#c6cbcd' },
@@ -23,12 +23,15 @@ export const LOOKS = {
   tankOffice: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'hipped', sheet: '#7c9c8d' },
   tankBrown: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'hipped', pitch: 0.3, sheet: '#7d7464' },
   tankVaults: { style: INDUSTRY, walls: ['#a9a69e'], roof: 'flat', cap: '#a9a69e', deck: ['#a3a099'] },
-  workSlab: { style: MODERN, walls: ['#80564a'], brick: 1, seed: 140, roof: 'flat', cap: '#d3d1ca', board: 0.5, deck: ['#4a4e53'], gable: '#80564a', ends: 0.4, strip: { from: 0.142, to: 0.287, col: '#80564a' }, stairs: { from: 0, to: 0.02, under: 15, col: '#80564a' } },
+  // Upright windows close together, taller ones on the ground floor; up one end a strip of glass and white panels in turn.
+  workSlab: { style: MODERN, walls: ['#80564a'], brick: 1, seed: 60, roof: 'flat', cap: '#d3d1ca', board: 0.5, deck: ['#4a4e53'], gable: '#80564a', ends: 0.4, strip: { from: 0.17, to: 0.26, col: '#cfcdc6' },
+    dress: { ribbon: { frame: '#d9d7d0', from: 0.4, to: 3.05, every: 1, pier: 0.33, ways: 1 } }, stairs: { from: 0, to: 0.02, under: 15, col: '#80564a' } },
   workWing: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'gabled', pitch: 0.35, sheet: '#50525a' },
   workWingCorner: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'gabled', bend: 1, pitch: 0.35, sheet: '#50525a' },
   workRed: { style: INDUSTRY, walls: ['#7b5243'], brick: 1, roof: 'flat', cap: '#664842', deck: ['#664842'] },
   workCopper: { style: INDUSTRY, walls: ['#7b5243'], brick: 1, roof: 'gabled', pitch: 0.55, sheet: '#7c9c8d' },
-  courtSquare: { style: MODERN, walls: ['#8a6253'], brick: 1, seed: 140, roof: 'flat', cap: '#6c7274', board: 0.6, deck: ['#54595d'] },
+  courtSquare: { style: MODERN, walls: ['#8a6253'], brick: 1, seed: 140, roof: 'flat', cap: '#6c7274', board: 0.6, deck: ['#54595d'],
+    works: [{ at: [763.4, 2142.9, 767, 2141.3, 771.5, 2150.6, 767.2, 2152.8], skin: 'copper', walls: 0.3 }, { at: [754.2, 2154.3, 762.6, 2150.2, 765.2, 2154.6, 756.2, 2159.1], skin: 'copper', walls: 0.3 }] },
   // Long and low beside Rännvägen: dark roofs with a pale edge. The walls are a guess.
   channelRow: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: '#c4c8c6', board: 0.4, deck: ['#565d61'] },
   // The oldest part in the north: pale yellow render under hipped copper roofs.

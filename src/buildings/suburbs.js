@@ -15,6 +15,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `balcony` as a list: a row for each entry; the first says where the entrances are. `outer`: only on walls that look away from the middle, see lookSides().
  * `bands`: a level band in another colour on every floor above the first, { col, from, to, fronts, smooth }, parts of a floor's height, `fronts`: not on closed ends, `smooth`: concrete on a wall of brick.
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js.
+ * `bleached`: 1 for a flat roof of red sheet that the sun has turned pink: duller and a little paler than other red sheet.
  * `bend`: 1 for a house round a corner, whose ridge turns with its walls: a hip on the outside, no gable towards the street.
  * `blind`: all walls without windows, in the colour of `gable`.
  * `board`: height of the roof edge in metres.
@@ -66,6 +67,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `modernTiles`: 1 for tiles on the roof of a MODERN house, with `tiles`.
  * `noPlant`: 1 for no ventilation boxes on the flat roof.
  * `overlook`: windows in a wall that rises over a metre above the house against it, whose roof is its terrace; without it that wall is bare.
+ * `pasted`: 1 for a pitched roof of felt: no standing seams, no tiles.
  * `penny`: the fronts of Pennygången, see districts/penny.js.
  * `piers`: { col, every, out, from }, dark uprights before a wall with balconies, one about every so many metres, from floor `from` up to the eaves.
  * `plain`: no balconies.

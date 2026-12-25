@@ -29,7 +29,7 @@ export default {
           left.delete(row);
           let low = Infinity;
           for (let k = 0; k < ring.length; k += 2) low = Math.min(low, ctx.heightAt(ring[k], ring[k + 1]));
-          const y = low + b.h / 10 - PARAPET - LIFT + CLEAR, along = Math.atan2(row.way[0], -row.way[1]);
+          const y = Math.max(low, b.floor ?? -Infinity) + b.h / 10 - PARAPET - LIFT + CLEAR, along = Math.atan2(row.way[0], -row.way[1]);
           for (const [x, north] of row.cars) {
             let car = pick(random);
             for (let t = 0; t < 20 && (car.type.length > LONG || car.type.width > WIDE); t++) car = pick(random);

@@ -45,10 +45,10 @@ const FLAT = [-3757, 3389]; // the garage beside a front door; the photo shows l
 
 const RING = DISTRICTS.find(([name]) => name === 'Grimmered')[1];
 
-/** A dark grey roof, paler: extrude.js takes a quarter off every grey, which is right for sheet in full sun and turns slate and black tiles black. Other colours stay. */
-export function paler(hex) {
+/** A dark grey roof, paler: extrude.js takes a quarter off every grey, which is right for sheet in full sun and turns slate and black tiles black. Other colours stay: those whose channels lie more than 30 apart, or `blue` for a bluish grey. */
+export function paler(hex, blue = 30) {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), most = Math.max(...c), l = (most + Math.min(...c)) / 510;
-  if (l > 0.4 || most - Math.min(...c) > 30) return hex;
+  if (l > 0.4 || most - Math.min(...c) > (c[2] === most ? blue : 30)) return hex;
   return `#${c.map((v) => Math.round(v * (0.34 + 0.2 * l) / l).toString(16).padStart(2, '0')).join('')}`;
 }
 

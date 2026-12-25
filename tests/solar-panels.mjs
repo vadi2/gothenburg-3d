@@ -1,35 +1,48 @@
-// Solar panels read off the aerial photo (src/buildings/panels.js, districts/solar-west.js, grimmered-solar.js, grimmered-panels.js and skar-panels.js): a field lies on one slope, every line of
+// Solar panels read off the aerial photo (src/buildings/panels.js, districts/solar-west.js, grimmered-solar.js, grimmered-panels.js, grimmered-estates.js and skar-panels.js): a field lies on one slope, every line of
 // the lists still finds its house, and every house in them gets its panels in the game. And how houses and their steps stand on a slope. Without a browser, in a few seconds.
 // Usage: node tests/solar-panels.mjs
 // run-all: 2 s
 import { readFileSync } from 'node:fs';
+import { FLOORS as FLOORS_HOSPITAL } from '../src/buildings/districts/south-of-the-hospital.js';
+import { PANELS as BRUNNSBO } from '../src/buildings/districts/brunnsbo.js';
 import FLOORS_NORTH from '../src/buildings/districts/floors-grimmered.js';
 import FLOORS_SOUTH from '../src/buildings/districts/floors-grimmered-south.js';
 import FLOORS_WEST from '../src/buildings/districts/floors-grimmered-west.js';
+import { FLOORS as FLOORS_HISINGEN, HEIGHTS } from '../src/buildings/districts/hisingen-floors.js';
 import FLOORS_MOLNDAL from '../src/buildings/districts/floors-molndal.js';
 import FLOORS_GULDHEDEN from '../src/buildings/districts/floors-guldheden.js';
 import FLOORS_NORRA from '../src/buildings/districts/floors-norra-guldheden.js';
 import { boxMiddle, houseAt } from '../src/buildings/districts/settle.js';
 import { gabledRoof, houseFrame } from '../src/buildings/gables.js';
 import { drawSolar, solarFields } from '../src/buildings/panels.js';
+import { terrainField } from '../src/core/terrain-mesh.js';
+import { inflate } from '../src/core/unpack.js';
 import { roofAt, roofPlanes } from '../src/buildings/roofs.js';
-import { clearOf, orient, signedArea } from '../src/buildings/shapes.js';
+import { clearOf, inside, orient, signedArea, toSegment } from '../src/buildings/shapes.js';
 import { TileBuffer } from '../src/buildings/tile-buffer.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as NORTH } from '../src/buildings/districts/grimmered-solar.js';
 import { PANELS as SOUTH } from '../src/buildings/districts/grimmered-panels.js';
 import { SOUTH_PANELS as SOUTHERNMOST } from '../src/buildings/districts/grimmered-south.js';
+import { ESTATE_PANELS as ESTATES } from '../src/buildings/districts/grimmered-estates.js';
+import { NORTH_WEST_PANELS as NORTH_WEST } from '../src/buildings/districts/grimmered-north-west.js';
+import { VILLA_PANELS as VILLAS } from '../src/buildings/districts/grimmered-villas.js';
+import { CORNER_PANELS as CORNER } from '../src/buildings/districts/grimmered-corner.js';
 import { PANELS as SKAR } from '../src/buildings/districts/skar-panels.js';
 import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
 const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
-const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL];
+const FLOORS = [...FLOORS_HOSPITAL,
+  ...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL];
+
+PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...CORNER); // west and south of Grimmered
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
-const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { LOOKS } = await import('../src/buildings/suburbs.js'), { extruder } = await import('../src/buildings/extrude.js');
+const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { LOOKS } = await import('../src/buildings/suburbs.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf, flushFloor } = await import('../src/features/shops/house.js');
 
+const EAVES = 0.6; // m
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 const near = (a, b) => Math.abs(a - b) < 0.01;
@@ -58,6 +71,7 @@ check(t.nv === 4 && t.ni === 6 && corners.every(([x, y], i) => near(p[i * 3], x)
 check(n[1] > 0 && n[2] > 0 && n[0] === 0, 'and turned up and to the south, as its slope is');
 check(solarFields(HOUSE, '-3:3,-3:-1', { kind: 'flat' }).length === 0, 'none on a flat roof');
 
+PANELS.push(...BRUNNSBO);
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
 settleHeights({ stats: {} }, buildings); // with all that the districts set
 const found = buildings.filter((b) => b.solar), at = (b) => boxMiddle(b.r[0]).map(Math.round).join();
@@ -68,6 +82,12 @@ const off = PANELS.flatMap(([x, z, text]) => {
   return !frame || text.split(' ').every((f) => { const [u0, u1, v0, v1] = f.split(/[:,]/).map(Number); return u0 < u1 && v0 < v1 && Math.max(-u0, u1) < frame.hl + 0.1 && Math.max(-v0, v1) < frame.hw + 0.1; }) ? [] : [`${x},${z}`];
 });
 check(!off.length, `every field lies within its house ${off.join(' ')}`);
+// The box round a house with a corner cut out is larger than the house: there a field could hang in the air.
+const hanging = found.filter((b) => {
+  const r = orient(b.r[0], true), frame = houseFrame(r);
+  return b.solar.split(' ').some((f) => { const [u0, u1, v0, v1] = f.split(/[:,]/).map(Number); return [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].some(([u, v]) => { const [x, y] = frame.at(u, v); return !inside(r, x, y) && !r.some((_, i) => i % 2 === 0 && toSegment(x, y, r[i], r[i + 1], r[(i + 2) % r.length], r[(i + 3) % r.length]) < EAVES); }); });
+});
+check(!hanging.length, `and over its walls and eaves, not beside them ${hanging.map(at).join(' ')}`);
 // As the game builds them: alone, with its panels and without. Every field adds a piece with four corners or more.
 const corner = (b) => extruder.build({ THREE, heightAt: () => 0, stats: {} }, [b], new Map(), []).tiles.reduce((sum, o) => sum + o.position.length / 3, 0);
 const bare = found.filter((b) => corner(b) - corner({ ...b, solar: undefined }) < 4 * b.solar.split(' ').length);
@@ -97,4 +117,15 @@ const eaves = (floor) => {
 check(Math.abs(eaves(5) - eaves() - 1.4) < 0.05 && eaves(1) === eaves(), 'a surveyed floor lifts a house');
 const unset = FLOORS.filter(([x, z, floor]) => buildings.filter((b) => b.floor === floor && Math.hypot(boxMiddle(b.r[0])[0] - x, boxMiddle(b.r[0])[1] - z) < 1).length !== 1);
 check(!unset.length && buildings.filter((b) => b.floor !== undefined).length === FLOORS.length, `${FLOORS.length} surveyed floors each on a house of their own ${unset.join(' ')}`);
+// Against the ground of the game: a wrong figure, or ground that changed since, leaves a house in the air or under the earth.
+const packed = (name) => { const b = readFileSync(`public/data/${name}`); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const land = terrainField(JSON.parse(readFileSync('public/data/terrain.json', 'utf8')), await packed('terrain.bin'), await packed('terrain-fine.bin'));
+const adrift = FLOORS_HISINGEN.filter(([x, z, floor]) => {
+  const r = buildings.find((b) => houseAt([[x, z]], b.r[0])).r[0], ground = r.flatMap((v, i) => (i % 2 ? [] : [land.heightAt(v / 10, -r[i + 1] / 10)]));
+  return floor < Math.min(...ground) || floor > Math.max(...ground) + 0.8;
+});
+check(!adrift.length, `the floors on Hisingen lie between the lowest corner of the house and a step above the highest ${adrift.join(' ')}`);
+const low = HEIGHTS.filter(([x, z, h]) => { const b = buildings.find((o) => houseAt([[x, z]], o.r[0])); return b?.h !== h || !isMeasured(b); });
+check(!low.length, `${HEIGHTS.length} corrected heights drawn as measured, the roof on top ${low.join(' ')}`);
+check(floorOf({}, 1, 2) === 2 && floorOf({}, 1, 11) === 6 && floorOf({ floor: 7 }, 1, 11) === 7 && flushFloor({ heightAt: () => 1 }, { r: [HOUSE.map((v) => 30000 + v * 20)], h: 150, c: 'apartments', floor: 7 }) === 7, 'and shops begin at the same floor');
 process.exit(bad ? 1 : 0);
