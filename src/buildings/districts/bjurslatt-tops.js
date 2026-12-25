@@ -1,4 +1,4 @@
-// What stands on the roofs of the four blocks round open yards and the six point houses by Bjurslätts Torg: `b.tops`, see slope-works.js.
+// What stands on the roofs of the four blocks round open yards, the six point houses and the slab of two halves by Bjurslätts Torg: `b.tops`, see slope-works.js.
 // Places: read off the city's aerial photo of 2025 and moved by up to 2.4 m, house by house, so that the ridge in the photo lies over the ridge here.
 // How far the chimneys rise is a guess from their shadows.
 const PALE = '#c4c5bb', CREAM = '#cbb585', RED = '#8f4541';
@@ -7,10 +7,14 @@ const wide = (...at) => ({ kind: 'stack', w: 1.8, d: 1.4, up: 1.5, col: PALE, at
 const stack = (col, ...at) => ({ kind: 'stack', w: 1.3, d: 1.1, up: 1.3, col, at });
 const small = (...at) => ({ kind: 'stack', w: 0.6, d: 0.6, up: 0.7, col: PALE, at });
 const panes = (...at) => ({ kind: 'pane', w: 0.9, d: 1.1, at });
+const hatches = (...at) => ({ kind: 'pane', w: 1.3, d: 1, col: '#cdd5d8', at });
 const dormer = (col, x, z, w, d) => ({ kind: 'box', col, w, d, at: [x, z] });
 
 // The middle of the house (x, z), then its list.
 export const TOPS = [
+  // Arvid Lindmansgatan 10A, two halves: pale hatches low on the slope to the north.
+  [-2133.9, -2368.4, [hatches(-2145.9, -2374.6, -2119.4, -2366.1, -2116.8, -2365.2)]],
+  [-2095.1, -2362.9, [hatches(-2110.6, -2370.4, -2108, -2369.5, -2081.4, -2361)]],
   [-2278, -2454, [ // Karl Staaffsgatan 8A
     wide(-2286.8, -2483.3, -2272.3, -2481.9, -2258.1, -2480.6),
     stack(CREAM, -2301.2, -2472.6, -2302.7, -2460.9, -2304.4, -2448.9, -2306, -2436.9, -2307.5, -2424.9),

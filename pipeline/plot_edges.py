@@ -83,7 +83,7 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     # T70
     "West of Grimmered": CLEARED,
 }
-TRACED = {"Toltorp west"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
+TRACED = {"Toltorp west", "Toltorp terraces", "Toltorp under the rock"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
 PART = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (2290, 9999)}
 CLEAR = {"motorway": 14, "trunk": 14, "standard_gauge": 9}  # m from the middle of the lanes or the track: no walls (CLEARED)
@@ -322,7 +322,7 @@ def flat(line):
 def text(block):
     """One item a line."""
     row = lambda v: json.dumps(v, separators=(",", ":"))
-    return "{" + ",\n".join(f'"{key}":' + (row(v) if key == "area" else "[\n" + ",\n".join(map(row, v)) + "\n]") for key, v in block.items()) + "}"
+    return "{" + ",\n".join(f'"{key}":' + (row(v) if key in ("area", "look") else "[\n" + ",\n".join(map(row, v)) + "\n]") for key, v in block.items()) + "}"
 
 
 def main(raw="data-raw", out="public/data", *names):
@@ -331,7 +331,7 @@ def main(raw="data-raw", out="public/data", *names):
         raise SystemExit(f"Not set to CLEARED, CLEARED, ALL, RAILED or INNER in DISTRICTS: {', '.join(wrong)}")
     file = out / "plot-edges.json"
     blocks = json.loads(file.read_text())
-    traced = {n: blocks.pop(n) for n in TRACED if n in blocks}
+    traced = {n: blocks.pop(n) for n in list(blocks) if n in TRACED}
     if not names:
         blocks = {}
     if names and (gone := [n for n, setting in DISTRICTS.items() if setting and n not in names and not blocks.get(n)]):

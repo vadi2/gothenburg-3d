@@ -19,6 +19,11 @@ const WHITE = ['#dfe0db', '#cfd0c8', '#dfe0db'], ROOMS = [
 ];
 const DECK = [COPPER, '#8b9295', COPPER], MACHINE = ['#a3a8aa', '#8b9295']; // wall, roof, its edge
 
+// The long low house on the hill behind the hospital: a rib across its dark roof every 2.9 m, two of them white, and one field of dark glass. `i`: ribs from the south-eastern end.
+const along = (i, v) => [-594.8 - 0.766 * 2.92 * i + 0.643 * v, 2776.3 - 0.643 * 2.92 * i - 0.766 * v];
+const strip = (i, wide, walls, skin) => ({ at: [along(i, 0.3), along(i + wide, 0.3), along(i + wide, 9), along(i, 9)].flat(), walls, skin });
+const RIBS = [...Array.from({ length: 19 }, (_, k) => strip(k + 1, 0.06, 0.2, k === 7 || k === 8 ? 'white' : 'dark')), strip(9.12, 0.82, 0.12, 'panel')];
+
 export const LOOKS = {
   zooHall: { style: LAMELLA, walls: ['#cfc6b2'], plain: 1, sober: 2, roof: 'flat', deck: ['#4e5357'], cap: '#6a7176', board: 0.4, noPlant: 1, tower: [...[[-466.3, 2072.3], [-461.7, 2068], [-457.3, 2063.3]].flatMap(([x, z]) => row(x, z)).map(skylight), ...ROOMS] },
   // Two rows of white dormers over the street and the yard.
@@ -41,6 +46,7 @@ export const LOOKS = {
   // The wing on the slope over Per Dubbsgatan: orange tiles, on the ridge four copper vents and a wider one over the gable to the street.
   shVents: brick({ roof: 'hipped', pitch: 0.8, stack: 0, felt: '#c58a6b', tower: [[-551.5, 2567.4], [-543, 2569.3, 1.1, 19.3], [-538.5, 2570.2], [-532, 2571.6], [-520, 2574.1]].map(([x, z, r = 0.6, h = 18.9]) =>
     step([[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]], h, COPPER, COPPER)) }),
+  shRibbed: brick({ roof: 'flat', deck: ['#5a6266'], cap: '#4b4f51', noPlant: 1, works: RIBS }),
   // Two decks just over the copper of the laboratory, a grey machine on each.
   shLab: brick({ roof: 'hipped', pitch: 0.28, sheet: COPPER, grounded: 2, tower: [
     step([[-479.2, 2570.6], [-475.2, 2571.5], [-476.8, 2581], [-480.9, 2580.1]], 19.3, ...DECK),
@@ -67,7 +73,7 @@ const HOUSES = [
   [-650, 2450, 'shWard'], [-629, 2473, 'shWardTurrets'], [-616, 2462, 'shWard'], [-613, 2491, 'shWard'], [-592, 2485, 'shWardPale'],
   // The two angled houses, in the pieces of pipeline/blocks/guldhedens_terraces.py, and their bays.
   [-622, 2414, 'shAngled'], [-605, 2396, 'shAngled'], [-590, 2400, 'shAngled'], [-605, 2409, 'shAngledBay'], [-579, 2460, 'shAngled'], [-562, 2443, 'shAngled'], [-565, 2426, 'shAngled'], [-558, 2424, 'shAngledBay'], [-588, 2394, 'shAngledBay'], [-629, 2407, 'shAngledBay'],
-  [-608, 2454, 'shPaleSheet'], [-554, 2725, 'shRedSheet'], [-538, 2731, 'shRedSheet'], [-570, 2729, 'shRedSheet'],
+  [-608, 2454, 'shPaleSheet'], [-614, 2754, 'shRibbed'], [-554, 2725, 'shRedSheet'], [-538, 2731, 'shRedSheet'], [-570, 2729, 'shRedSheet'],
 ];
 
 /** Sets the look of the houses above. Returns how many were found. */
