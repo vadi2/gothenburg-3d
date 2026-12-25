@@ -27,10 +27,10 @@ const { LOOKS, named } = nameLooks('rya', [
   [-4136.8, 1570.4, { style: LAMELLA, walls: ['#3f6391'], roof: 'gabled', tiles: 1, sheet: '#43484d', pitch: 0.12, plain: 1, stack: 0 }], [-4163.4, 1521.4, blind('#e1e2de', '#d6d8d2')],
   ...all({ style: LAMELLA, walls: ['#e6e6e1'], roof: 'flat', felt: '#55504e', cap: '#dcdcd7', plain: 1, noPlant: 1, stack: 0 }, [[-4080.8, 1571.8], [-4082.4, 1587.2]]),
   // The two quays: the large hall with glazed gates towards the road; opposite the long one of ochre boards with windows in a band, two floors at its landward end, and a hut
-  [-4053.2, 1627.4, ridged('#e4e5e2', '#4c4745', { pitch: 0.06, span: 40, gates: [0.88, 0.48] })],
-  ...all({ style: MODERN, walls: ['#c08a45'], roof: 'flat', felt: '#c3cfcb', cap: '#d9dcd8', noPlant: 1 }, [[-4147.7, 1627], [-4135.5, 1659.4]]), [-4109.9, 1704.3, blind('#dcdcd6', '#9c5238')],
+  [-4053.2, 1627.4, ridged('#e4e5e2', '#4c4745', { pitch: 0.06, span: 40, blind: 1, gable: '#e4e5e2', art: [{ kind: 'quaygates', to: [0.88, 0.48], leaf: '#8a9092', pane: '#2f3a40', until: 0.62 }] })],
+  ...all({ style: MODERN, walls: ['#c08a45'], roof: 'flat', felt: '#c3cfcb', cap: '#d9dcd8', noPlant: 1 }, [[-4147.7, 1627], [-4135.5, 1659.4]]), [-4109.9, 1704.3, blind('#dcdcd6', '#9c5238', { board: 0.1, cap: '#9c5238' })],
   // The white hall by the bridge, with gates towards its yard, the house for training firemen at its end (its tower is in rya-harbour.js), and the dark store above
-  [-4034.7, 1532.6, hall('#d5d9d8', '#dde3e0', { gates: [-0.29, -0.96] })], [-4064.4, 1531, hall('#a3a29b', '#7d8285', { cap: '#8b8c88' })], [-4015, 1498.9, blind('#8f9ba3', '#8c9aa3')],
+  [-4034.7, 1532.6, blind('#d5d9d8', '#dde3e0', { art: [{ kind: 'quaygates', to: [-0.29, -0.96], min: 20, leaf: '#c3c8c8', every: 4.6 }] })], [-4064.4, 1531, hall('#a3a29b', '#7d8285', { cap: '#8b8c88' })], [-4015, 1498.9, blind('#8f9ba3', '#8c9aa3')],
   // Among the tanks: where lorries fill up, pumps, stores
   [-4172.3, 1469.3, ridged('#cdd5d2', '#a9c6c0', { pitch: 0.05 })], ...all(blind('#d5d7d0', '#d3d5cf'), [[-4115.4, 1499], [-4102.8, 1491.8], [-4311.1, 1434.9]]),
   [-4183.8, 1511.5, hall('#e0e0db', '#9c8d92')], [-4176.2, 1566.4, hall('#e0e0db', '#cfd0c8')], [-4187, 1625.6, blind('#e0e0db', '#bccaca')], [-4190.8, 1618.3, blind('#8b979c', '#39434a')],
