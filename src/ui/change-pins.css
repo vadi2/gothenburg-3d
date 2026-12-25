@@ -14,7 +14,9 @@
 #change-pins .note { position: absolute; left: 50%; top: var(--hud-gap); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; box-sizing: border-box;
   max-width: calc(100vw - 520px); min-height: 34px; padding: 4px 6px 4px 14px; border-radius: 12px; background: var(--hud-bg); font-weight: 600; box-shadow: 0 2px 10px #0004; }
 #change-pins .note button, #change-pins header button { flex: none; width: 28px; height: 28px; border-radius: 8px; font-size: 19px; line-height: 1; }
-#change-pins :is(.note, header) button:hover { background: #ffffff1f; }
+#change-pins .note .go { width: auto; padding: 0 10px; background: var(--hud-accent); color: #1d2b38; font-size: 13px; }
+#change-pins .note .go:hover { background: #ffd778; }
+#change-pins :is(.note, header) button:not(.go):hover { background: #ffffff1f; }
 #change-pins button:disabled { opacity: .35; cursor: default; }
 #change-pins .panel { position: absolute; left: 0; top: 0; z-index: 1; box-sizing: border-box; max-width: calc(100vw - 24px); padding: 6px 14px 14px; border-radius: 12px; background: #16222df2; box-shadow: 0 4px 24px #0008; }
 #change-pins header { display: flex; align-items: center; gap: 4px; margin: 0 -8px 4px; }
@@ -35,5 +37,7 @@
 #change-pins:has(.panel:not([hidden])) { z-index: 7; } /* what someone opened lies over the rest */
 /* Beside the round map there is no room for the note on a narrow screen: below it, and clear of the badge of the card. */
 @media (max-width: 860px) { #change-pins .note { left: var(--hud-gap); top: 150px; transform: none; max-width: calc(100vw - 24px); } }
+/* Held sideways: left of the middle, where Show brings a pin. */
+@media (max-width: 860px) and (max-height: 520px) { #change-pins .note { max-width: calc(50vw - 40px); } }
 html.touch #change-pins header button { width: 40px; height: 40px; }
 @media (prefers-reduced-motion: reduce) { #change-pins .pin::after { animation: none; opacity: 0; } }
