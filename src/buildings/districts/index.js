@@ -231,7 +231,7 @@ const DISTRICTS = [
   westOddHouses,
   villaRoofsWest, // only roofs
   solarWest, // only solar panels
-  hisingenFloors, // only where the ground floors stand
+  hisingenFloors, // only ground floors, and a few heights
   tolered,
   gamlaMasthugget,
   gamlestaden,
