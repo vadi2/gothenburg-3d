@@ -80,8 +80,7 @@ const HOUSES = [
   [-471.5, 1075.8, 'haNewWhiteS'],
   // Block 25, 1985 and 1986, but for the corner of 1859 and the landshövdingehus on Haga Nygata.
   [-543.1, 1012.7, 'haNewWhiteS'], [-569.0, 1024.4, 'haNewSandS'], [-553.6, 1052.4, 'haNewWhite'], [-584.0, 1054.6, 'haNewWhiteE'], [-556.8, 1065.5, 'haNewGrey'], [-554.7, 1093.5, 'haNewWhite'],
-  [-575.1, 1088.8, 'haNewWhite'], [-592.6, 1080.5, 'haNewRose'], [-536.5, 1094.4, 'haNewSand'], [-529.0, 1077.4, 'haNewWhiteW'], [-530.7, 1059.0, 'haNewGreyW'], [-519.5, 1037.7, 'haNewWhiteW'],
-  [-517.4, 1019.3, 'haNewSandW'],
+  [-575.1, 1088.8, 'haNewWhite'], [-592.6, 1080.5, 'haNewRose'], [-536.5, 1094.4, 'haNewSand'], [-529.0, 1077.4, 'haNewWhiteW'], [-530.7, 1059.0, 'haNewGreyW'],
   // Block 27, the corner of Skolgatan. 10.3 m is the height that three floors have; the map's 13.4 m gives four. The houses by Husargatan are models: landmarks/haga-gevaret.js.
   [-478.2, 971.0, 'haLand', 103, 1],
 ];
