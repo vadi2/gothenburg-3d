@@ -19,14 +19,14 @@ Real height in metres is **assumed** below: 3 m a floor for homes, 3.6 m for off
 | **Vegahemmet**, tower at Jungmansgatan | -1186,1855 | 16.6 | **11** | about 34 |
 | Vegahemmet, low part at Vegagatan | -1151,1863 | 13.9 | 4 | 13, fits |
 | **School of business**, marble tower | -298,1093 | 28.4 | **8** counted | 28.4, see [handelshogskolan.md](handelshogskolan.md) |
-| **Majviken 1–2**, Karl Johansgatan | -2694,1290; -2769,1330 | 16.4; 16.7 | **7** | about 22 |
-| **Majviken 3**, slab along the same street | one of the row at -2822,1376 to -2858,1403 (order of the houses, check) | 17 | **9** on V-shaped pillars | about 28 |
+| **Majviken 1–2**, Karl Johansgatan | -2769,1330; -2822,1376 | | **7** over a ground floor of granite | 24, measured; see [majberget.md](majberget.md) |
+| **Majviken 3**, slab along the same street | -2694,1290 | | **9** on slanting pillars | 24, measured |
 | **Hästkvarnen**, Ekelundsgatan west side | -372,315 (one outline for three houses) | 16.6 | **10, 7 and 6**; six at Kungsgatan | about 37, 25, 22 |
 | **Folksam house**, Södra vägen/Storgatan | 451,592 | 16.6 | **8** counted | about 29 |
 | Rosenlund office, Rosenlundsgatan | -602,610 | 16.8 | arcade + **4** + set-back attic, counted | about 22 |
 | Yellow slabs above Hjalmar Brantingsgatan, Övre Hallegatan | -1750,-1257 | 16.3 | **4 to 7**, stepping | 13 to 22 |
 | Medical library, Per Dubbsgatan | -317,2588 | 10.0 | **5** towards the street, 2 towards the campus | 17 over the rock |
-| Covered walkway from the library to the hospital, over Per Dubbsgatan | -337,2620 | 10.5, a house on the street | one, high above the trams: the city's [plan description](https://www5.goteborg.se/prod/fastighetskontoret/etjanst/planobygg.nsf/vyFiler/%C3%84ngg%C3%A5rden%20-%20V%C3%A5rd%20och%20forskning%20vid%20Per%20Dubbsgatan-Plan%20ut%C3%B6kat%20f%C3%B6rfarande%20-%20samr%C3%A5d-Planbeskrivning/$File/02.%20Planbeskrivning.pdf) (consultation, October 2018) shows it in an air photo and confirms it as an existing connecting passage | underside 7.2 and roof 10.3 above the street: **not measured**, chosen so that trams and their wires pass; modelled in `landmarks/per-dubbsgatan-walkway.js` |
+| Covered walkway from the library to the hospital, over Per Dubbsgatan | -337,2620 | 10.5, a house on the street | one, high above the trams: the city's [plan description](https://www5.goteborg.se/prod/fastighetskontoret/etjanst/planobygg.nsf/vyFiler/%C3%84ngg%C3%A5rden%20-%20V%C3%A5rd%20och%20forskning%20vid%20Per%20Dubbsgatan-Plan%20ut%C3%B6kat%20f%C3%B6rfarande%20-%20samr%C3%A5d-Planbeskrivning/$File/02.%20Planbeskrivning.pdf) (consultation, October 2018) shows it in an air photo and confirms it as an existing connecting passage | roof 15.6 above the street (the city's base map: its edge lies 56.2 m above the sea, 54.2 in the game), underside 12.5 (**guess**); modelled in `landmarks/per-dubbsgatan-walkway.js` |
 
 Right already, because the height is in the map: Hotel Panorama (44.4), the oval at Norra Liden (32.0), Otterhall (66), Vågmästareplatsen's point blocks (35),
 Wieselgrensplatsen's slabs (24), Dalheimers hus (22.7), Masthuggsterrassen (22.7).
@@ -36,7 +36,7 @@ north, so -z), or the same kind of list in the pipeline. Where one outline holds
 
 ## The same places, photo against game
 **Better since #600 (23 December), looked at in Standard on c6afe4f:** police, Broströms, Rosenlund, Majviken, Vegahemmet, Chapmans torg, Ny Tid and Sahlgrenska's slab now have about the right material and number of floors. The right-hand column below describes the time before.
-Left: Rosenlund's arcade and dark set-back attic; the orange plaster house at Vegahemmet's foot; the wall of granite slabs along Majviken; Chapmans torg's window strips, stacks of white balconies and shops under a canopy.
+Left: Rosenlund's arcade and dark set-back attic; the orange plaster house at Vegahemmet's foot; the wall of granite slabs along Majviken; the canopy over Chapmans torg's shops.
 
 Compared at 14:00 from the positions given: Standard on `main` 86168a0, the first eight and Opalen in Cinematic too (on 1519fc4), with the same faults. Majviken,
 Vegahemmet, the police and the school of business checked again on 1a51b93, after #483 gave the eastern suburbs their own look: unchanged.
