@@ -846,6 +846,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     under = v < 0.0 && style >= 1 && style <= 5 && blank == 0 && shallow > storey * 3.1 + 2.475;
   }
   // Long post-war blocks have a row of entrances: from here on doorBay is the nearest one with at most a few steps up to it.
+  int doorKind = style == 3 && !tight && floors < 2.5 && L < 14.0 ? 4 : style; // a villa or row house in render has a panelled door of its own, not the glazed one of a stairwell
   bool stairs = style == 3 && !tight && doorBay >= 0.0 && L > 14.0 && floors > 2.5;
   if (stairs) {
     float next = doorBay + floor((floor(u / bw) - doorBay) / ${ENTRANCES}.0 + 0.5) * ${ENTRANCES}.0;
@@ -871,7 +872,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float block = mix(fRelief, clamp(fToSun.y, 0.6, 1.6), top);
     fRelief = wall;
     // The threshold cuts through the plinth.
-    float sillCut = doorBay < 0.0 || bays < 0.5 ? 0.0 : fCov(abs(u - (doorBay + 0.5) * bw) - min(fDoorSize(style).x, bw * 0.46), px.x) * step(0.0, v);
+    float sillCut = doorBay < 0.0 || bays < 0.5 ? 0.0 : fCov(abs(u - (doorBay + 0.5) * bw) - min(fDoorSize(doorKind).x, bw * 0.46), px.x) * step(0.0, v);
     sillCut = max(sillCut, drive);
     float base_ = fCov(fresh ? v0 + below - 0.5 : v - 0.42, px.y) * (1.0 - sillCut); // new flats: half a metre above the street, and the wall goes down to it
     c = mix(c, stone, base_);
@@ -1060,7 +1061,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
 
     bool door = ground && bi == doorBay;
-    if (door) { half_ = min(fDoorSize(style), vec2(bw * 0.46, cellH * 0.45)); mid = half_.y + 0.1; }
+    if (door) { half_ = min(fDoorSize(doorKind), vec2(bw * 0.46, cellH * 0.45)); mid = half_.y + 0.1; }
 
     // An office has a glazed entrance with a lit foyer behind it, one wide bay or three narrow ones across.
     float reach = seed >= 0.45 && seed < 0.75 ? 0.0 : 1.0;
@@ -1170,7 +1171,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       }
       else {
         Door leaf;
-        inside = fDoor(q, half_, style, seed, px1, toSun, leaf);
+        inside = fDoor(q, half_, doorKind, seed, px1, toSun, leaf);
         float pane = leaf.pane, clear = pane * open * (1.0 - side), mirror = 0.13 + 0.87 * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 5.0), bulbs = 0.0;
         // Behind the panes a stairwell, lit all evening: pale walls and a lamp in the ceiling.
         vec3 stair = vec3(0.4);
@@ -1408,8 +1409,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
   // ---- a globe lamp beside the street door, and its light on the wall
   if (style >= 1 && style <= 4 && doorBay >= 0.0 && bays > 0.5 && blank == 0 && px1 < 0.6 && v < 4.5) {
-    vec2 size = min(fDoorSize(style), vec2(bw * 0.46, g0 * 0.45));
-    float out_ = size.x + (style == 2 ? 0.36 : style == 3 ? 0.27 : 0.33);
+    vec2 size = min(fDoorSize(doorKind), vec2(bw * 0.46, g0 * 0.45));
+    float out_ = size.x + (style == 2 ? 0.36 : doorKind == 3 ? 0.27 : 0.33);
     vec2 at = vec2(u - (doorBay + 0.5) * bw - out_, v - min(2.1, size.y * 2.0 - 0.15));
     if (out_ + 0.1 < bw * 0.5 || style == 4) {
       float r = length(at), fade = 1.0 - smoothstep(0.2, 0.6, px1), globe = fCov(r - 0.085, px1) * fade;
