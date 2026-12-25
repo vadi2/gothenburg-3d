@@ -3,7 +3,7 @@
 // Where the steps go: core/stair-steps.js. How high one stands on them: ctx.stairAt(x, z, ramp), metres above ctx.groundAt or 0.
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
-import { levelsOf, wayOf } from '../core/stair-steps.js';
+import { flightsOf, wayOf } from '../core/stair-steps.js';
 
 const REACH = { standard: 150, cinematic: 300 }; // m
 const MOVE = 8, HIGH = 160;                      // m the camera moves before we look again, m up at which steps are too small to see
@@ -36,7 +36,7 @@ export default {
     ctx.prepare?.(likeMesh(material));
     ctx.sky?.onChange((sky) => material.color.setScalar(sky.rain ? SOAKED : 1));
 
-    const group = new THREE.Group(), built = new Map(), standing = new Grid(8); // line -> mesh, or null where the ribbon has to do
+    const group = new THREE.Group(), built = new Map(), standing = new Grid(8); // line -> its flights, or null where the ribbon has to do
     group.name = 'stairs';
     scene.add(group);
     ctx.stats.stairs = 0; ctx.stats.stairsMs = 0;
@@ -69,7 +69,7 @@ export default {
           if (s.cls === 'steps' && !s.bridge && !(s.level < 0)) for (const line of s.drawn) { if (onTerrace(line)) continue; near.add(line); if (!built.has(line)) list.push([line, s.width]); }
           return false;
         });
-        for (const [line, mesh] of built) if (mesh) mesh.visible = near.has(line);
+        for (const [line, stair] of built) if (stair) stair.visible = near.has(line);
         const far = ([p]) => Math.hypot(p[0] - x, p[1] - z);
         list.sort((a, b) => far(b) - far(a));
       }
@@ -84,17 +84,21 @@ export default {
     function build(line, half) {
       const way = wayOf(line);
       if (way.length < 0.8 || onLandmark(way, half)) return null;
-      const levels = levelsOf(way, half, (x, z) => ground(x, z) + OVER);
-      if (levels.length < 3) return null; // the map says steps, the ground is flat or a rock face: the ribbon will do
-      const geometry = stones(THREE, way, levels, half, ground), mesh = new THREE.Mesh(geometry, material);
-      mesh.name = 'stairs';
-      mesh.receiveShadow = true; mesh.castShadow = cinematic;
-      mesh.userData.noTile = true;
-      group.add(mesh);
-      const { min, max } = geometry.boundingBox;
-      standing.insert({ way, half, levels }, min.x, min.z, max.x, max.z);
-      ctx.stats.stairs++;
-      return mesh;
+      const flights = flightsOf(way, half, (x, z) => ground(x, z) + OVER);
+      if (!flights.length) return null; // flat ground or a rock face: the ribbon will do
+      const stair = new THREE.Group();
+      for (const { way, levels } of flights) {
+        const geometry = stones(THREE, way, levels, half, ground), mesh = new THREE.Mesh(geometry, material);
+        mesh.name = 'stairs';
+        mesh.receiveShadow = true; mesh.castShadow = cinematic;
+        mesh.userData.noTile = true;
+        stair.add(mesh);
+        const { min, max } = geometry.boundingBox;
+        standing.insert({ way, half, levels }, min.x, min.z, max.x, max.z);
+        ctx.stats.stairs++;
+      }
+      group.add(stair);
+      return stair;
     }
 
     /** Landmarks have stairs and terraces of their own: ground they raised, or a collider round their steps. */

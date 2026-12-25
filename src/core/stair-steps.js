@@ -9,6 +9,7 @@ const KINK = 0.15;                                    // m between two points of
 const DIP = 0.35;                                     // m the way must go down again before the stair does too
 const LOST = 3;                                       // m of a stair we would rather lay partly on a street than lose
 const HAIRPIN = 2;                                    // radians: a line that turns back like this is two stairs
+const FLIGHT = 2;                                     // m at least of a part of a stair that we lay by itself
 const STEEP = [RISE / LEAST, 0.72, 0.9, 1.2];         // m up for each m along: what we try, one after the other
 const SOUND = { rise: 0.32, bury: 0.15, side: 0.6, end: 0.45, lead: 1.5 }; // m at most: of a step, of ground above the middle and the edges of a tread, of the step on to the stair, above the ground
 
@@ -68,7 +69,6 @@ export function offTheStreet(ctx, line, half) {
   const clear = (x, z, gap) => !street.some(([ax, az, bx, bz, r]) => distSqToSegment(x, z, ax, az, bx, bz) < (r + gap) ** 2);
   const middle = (i) => clear(...way.at((i / n) * way.length).slice(0, 2), 0.3);
   const edges = (i) => { const [x, z, nx, nz] = way.at((i / n) * way.length); return clear(x + nx * half, z + nz * half, 0) && clear(x - nx * half, z - nz * half, 0); };
-  const between = (list, s0, s1) => list.filter((s) => s > s0 + 0.1 && s < s1 - 0.1);
   const cuts = way.corners.filter((c) => c.turn > HAIRPIN).map((c) => c.s), parts = [];
   for (let i = 0; i <= n; i++) {
     if (!middle(i)) continue;
@@ -84,7 +84,32 @@ export function offTheStreet(ctx, line, half) {
     }
   }
   if (parts.length === 1 && !parts[0][0] && parts[0][1] === way.length) return [line];
-  return parts.map(([s0, s1]) => Float64Array.from([s0, ...between(way.corners.map((c) => c.s), s0, s1), s1].flatMap((s) => way.at(s).slice(0, 2))));
+  return parts.map(([s0, s1]) => part(way, s0, s1));
+}
+
+const between = (list, s0, s1) => list.filter((s) => s > s0 + 0.1 && s < s1 - 0.1);
+/** The line of a way from s0 to s1. */
+const part = (way, s0, s1) => Float64Array.from([s0, ...between(way.corners.map((c) => c.s), s0, s1), s1].flatMap((s) => way.at(s).slice(0, 2)));
+
+/**
+ * The parts of a stair on which steps fit, [{ way, levels }], with levels as levelsOf() gives them: as a rule all of it. A long one with a spot
+ * where none do, such as a ledge of rock, is laid up to there and on from behind it. None where the ground is flat.
+ */
+export function flightsOf(way, half, ground) {
+  const whole = levelsOf(way, half, ground);
+  if (whole.length) return whole.length < 3 ? [] : [{ way, levels: whole }]; // the map says steps, the ground is flat
+  const flights = [];
+  let from = 0, last = null; // how high the flight ends that this one would go on from
+  while (from <= way.length - FLIGHT) {
+    let to = way.length, found = null;
+    for (; !found && to >= from + FLIGHT; to -= Math.max(0.5, (to - from) * 0.1)) {
+      const some = wayOf(part(way, from, to)), levels = levelsOf(some, half, ground);
+      if (levels.length >= 3 && (last === null || Math.abs(levels[0].y - last) <= SOUND.rise)) { found = { way: some, levels }; break; }
+    }
+    if (found) { flights.push(found); from = to; last = found.levels.at(-1).y; }
+    else { from += 0.5; last = null; }
+  }
+  return flights;
 }
 
 /**
