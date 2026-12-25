@@ -22,7 +22,7 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import beyond_edge, canopy, crowns, pack
+import asphalt_yards, beyond_edge, canopy, crowns, pack
 from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, polys, proj_geom, rings
 from build_trees import ROW_STEP, kind
 from extract_overture import RELEASE, THEMES
@@ -66,9 +66,11 @@ def outside(item):
 
 
 def lawns(raw):
-    out = []
+    out, asphalt = [], shapely.union_all([asphalt_yards.outline(yard) for yard in asphalt_yards.YARDS.values()])
     for r in fetch(raw, "land_use"):
-        for p in polys(shapely.make_valid(proj_geom(shapely.from_wkb(r["geometry"]))).intersection(NEAR)):
+        ground = shapely.make_valid(proj_geom(shapely.from_wkb(r["geometry"]))).intersection(NEAR)
+        # The yards were traced from the photo, so they know better than the map where a lawn ends; asphalt_yards.py would cut the lawn out of them
+        for p in polys(ground if r["class"] in ("pitch", "playground") else ground.difference(asphalt)):
             if p.area >= SMALL and (rg := rings(p)):
                 out.append({"r": rg, "c": r["class"], "new": 1})
     return out + [{"r": rings(shapely.Polygon(p)), "c": "sand", "new": 1} for p in SAND]
