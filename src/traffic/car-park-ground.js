@@ -6,8 +6,10 @@ import { Grid } from '../core/spatial.js';
 /** m above the ground: over the lawns, under everything that is laid on a car park. */
 export const GROUND_LIFT = 0.055;
 
+let once = null;
 /** Resolves to { areas: rings of every car park, and of the other `asphalt` of the landuse layer (pipeline/inner_yards.py), on(x, z): is this on one }. */
-export async function carParks(landuse) {
+export const carParks = (landuse) => (once ??= read(landuse)); // for the parked cars, and for the tables of the cafés beside them
+async function read(landuse) {
   const answer = await fetch(`${import.meta.env.BASE_URL}data/car-parks.json`, { signal: AbortSignal.timeout(60000) });
   if (!answer.ok) throw new Error(answer.status);
   const areas = [...(await answer.json()).areas, ...landuse.filter((l) => l.c === 'asphalt').map((l) => l.r)], grid = new Grid(60);
