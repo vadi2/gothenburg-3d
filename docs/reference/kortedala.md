@@ -14,7 +14,7 @@ The houses are in `public/data/far-houses.json`, made by `python3 -I pipeline/fa
 - **The paving of the square**: bands of reddish stone that wind round three long beds, rings, the garden with its lawn and fountain, the pale arc before the tower. Traced off the aerial photo to about half a metre: `src/yards/kortedala-torg.js`.
 
 ## Guesses
-- The shop fronts: glass under a canopy on the walls towards the square, as centres of that time have it. The blue edge of one canopy and the red one south of it show on the photo.
+- The shop fronts: glass under a canopy on the walls towards the square and the gap between two of its houses, as centres of that time have it. The blue edge of one canopy and the red one south of it show on the photo.
 - All other walls: that the blocks east of the hill are of red brick (reddish where the photo sees them from the side), the white of the long houses under pale sheet, the towers under copper, the schools, the shops except the Forum house.
 - The small houses: two storeys of pale plaster or yellow brick. The photo shows their roofs only.
 - On which side balconies hang: south, where the photo does not show another.

@@ -29,7 +29,7 @@ export const LOOKS = {
   kortStar: tower('#e4e5e1', '#6b7d8b'), kortCopper: tower('#e6e6e1', '#b4d0c0'), kortTriangle: tower('#dedccb', SHEET), 
   kortHigh: tower('#dfe1dd', '#7d878c', { balcony: { cols: ['#e6e8e5'], every: 2, from: 2, min: 7, to: SUN } }),
   // The square: two storeys round a paved street for walking, the Forum house under copper at its head
-  kortShopWhite: shop(WHITE, '#dfe6e2', fronts([ACROSS, DOWN], '#e6e8e5')), kortShopGrey: shop('#cfd3d1', '#a3b2b8', fronts([ACROSS, back(DOWN)], '#e6e8e5')), kortShopGreen: shop('#d8d6cb', '#c3cbbf', fronts([back(ACROSS), back(DOWN)], '#5f8fb0')), kortForum: shop('#c9b48c', '#a9cbb8', fronts([[-0.43, -0.9]], '#d9dcd6', 6)), kortShopPale: shop('#a8584a', '#b3c4ba', fronts([back(ACROSS)], '#a8584a')), kortShopDark: shop('#a9785c', '#64727b', { brick: 1 }),
+  kortWhiteOffice: shop(WHITE, '#dfe6e2'), kortShopWhite: shop(WHITE, '#dfe6e2', fronts([ACROSS, DOWN], '#e6e8e5')), kortShopGrey: shop('#cfd3d1', '#a3b2b8', fronts([ACROSS, back(DOWN)], '#e6e8e5')), kortShopGreen: shop('#d8d6cb', '#c3cbbf', fronts([back(ACROSS), back(DOWN)], '#5f8fb0')), kortForum: shop('#c9b48c', '#a9cbb8', fronts([[-0.43, -0.9]], '#d9dcd6', 6)), kortShopPale: shop('#a8584a', '#b3c4ba', fronts([back(ACROSS)], '#a8584a')), kortShopDark: shop('#a9785c', '#64727b', { brick: 1 }),
   kortDeck: { style: MODERN, walls: ['#b1b2ad'], blind: 1, gable: '#b1b2ad', roof: 'flat', felt: '#9a9a98', cap: '#b1b2ad', noPlant: 1, shut: 1 }, kortWorks: works('#a9785c', '#66757e', { brick: 1 }),
   kortChurch: shop('#8f5a48', '#8fae9f', { brick: 1, noPlant: 1 }), kortParish: { ...tower('#a5694f', '#66788a'), brick: 1, balcony: undefined }, kortClinic: { style: MODERN, walls: ['#d9d4c4'], roof: 'gabled', sheet: '#4f9fc4', pitch: 0.12 },
   kortSchool: slab('#c98458', { balcony: undefined, pitch: 0.4 }), kortCorner: slab(CLAY, { balcony: undefined }),
@@ -55,7 +55,8 @@ const SPOTS = {
   kortCopper: [[4097.4, -4944.2], [4110.4, -4993.2], [4130.9, -5042.9]],
   kortTriangle: [[3835.6, -4244.2], [3846.2, -4291.2], [3842.3, -4335.5], [3808.4, -4381.6], [3771.3, -4415.8]],
   kortHigh: [[3755.0, -5065.1], [3931.9, -4992.2]],
-  kortShopWhite: [[3848.0, -4981.6], [3844.6, -4997.6], [3861.2, -5009.1], [3840.3, -5015.7], [3782.6, -5059.9], [3770.7, -5068.1]],
+  kortShopWhite: [[3848.0, -4981.6], [3844.6, -4997.6], [3861.2, -5009.1], [3840.3, -5015.7]],
+  kortWhiteOffice: [[3782.6, -5059.9], [3770.7, -5068.1]],
   kortShopGrey: [[3841.2, -4944.1]],
   kortShopGreen: [[3887.3, -4933.6], [3892.6, -4965.8]],
   kortForum: [[3899.4, -5032.0]],
