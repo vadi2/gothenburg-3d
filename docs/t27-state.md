@@ -19,3 +19,7 @@ What the user asked for: Avenyn flickered and was blurry, on the film page and i
 5. Open: `shaders/sparks.wgsl` of the live page has a similar memory. Does somebody passing a lit tree get lights on them there? `showing()` sees only distance; the actor is in `film[].direct.w`.
 
 State 24 December, 23:40 UTC: the repair of the lights is on `main` (#1277), and the live page was published with it at 23:23. The film run needs until about 04:30 UTC on 25 December.
+
+State 25 December, 00:50 UTC: weekly limit reset (0%). The café's smeared wall was the shop photo itself (a real brand painted out); today's city has another room there. The café is rendered
+again from today's `main` with other guests (`--guests 2`, branch `t27-cafe`): run 51695647249 (branch `film/cafe`, parts a b c, last 89), which waits for 51675949379. In `cut.json` the café gets
+that run, all other shots 51675949379.
