@@ -1,7 +1,8 @@
-// Stabbegatan, the estate south of it, Robertshöjd, Spåntorget and the hospital, x 4640 to 5560, beyond the edge of the map: the houses of public/data/far-houses.json that have a look of their own (T56). src/features/eastern-estates.js builds them.
+// Stabbegatan, the estate south of it, Robertshöjd, Spåntorget and the hospital, x 4640 to 5560, and Björkekärr's northern end, z -1900 to -2120, beyond the edge of the map: the houses of public/data/far-houses.json that have a look of their own (T56). src/features/eastern-estates.js builds them.
 // Shapes, roofs and their colours, balconies and the sides they are on are read off the city's aerial photo of 2025 (CC0); brick and render where a wall shows in it, else a guess. docs/reference/kalltorp.md, "Stabbegatan, Robertshöjd".
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { nameLooks, settleHouses } from './settle.js';
+import { LOOKS as ROSENDAL } from './rosendal.js';
 
 const YELLOW = ['#d9c58e', '#d6c087'], RED = ['#9c5a44'];
 /** A long house under tiles, straight or bent. `to`: [east, north], the way its balconies face. */
@@ -57,6 +58,14 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   // Six under orange tiles east of Spåntorget, two storeys by their shadows; a garage that was being built
   ...[[5451.9, -964.5], [5466.2, -951.1], [5479.6, -918.3], [5469.8, -895.5], [5498.1, -889.6], [5484.6, -854.7]].map(([x, z]) => [x, z, { style: LAMELLA, walls: ['#d8d2c2'], roof: 'gabled', felt: '#cc7a45', plain: 1 }, 60, 1]),
   [5435, -804.8, garages('#8f9391'), 30, 1],
+  // North of Björkekärr: three more of its rows, the school with its curved nursery under tiles and its hall, a hotel, the works by the motorway
+  ...[[4285.4, -1955.8], [4355.2, -1944], [4220.2, -1924.2], [4390.3, -1917.5]].map(([x, z]) => [x, z, ROSENDAL.rosRender]),
+  [4216.8, -2076.5, flat(['#ddd6c4'], '#5c666d', { works: [box(4231, -2094, 11, 12, 2.4, 'slate')] })], [4188.8, -2031.5, flat(['#ddd6c4'], '#5c666d')],
+  [4249.4, -2092.1, { style: LAMELLA, walls: ['#d9cdb4'], roof: 'hipped', tiles: 1, pitch: 0.5, felt: '#cc7440', plain: 1 }], [4272.3, -2111.3, { style: LAMELLA, walls: ['#d9cdb4'], roof: 'hipped', tiles: 1, pitch: 0.5, felt: '#cc7440', plain: 1 }],
+  [4284.1, -2066.6, { style: LAMELLA, walls: ['#ded9cf'], roof: 'gabled', felt: '#8a706c', plain: 1 }],
+  [4265.6, -2029.9, { style: INDUSTRY, walls: ['#c9ccca'], roof: 'gabled', sheet: '#8fa6b6', pitch: 0.12, span: 24 }],
+  [3998.9, -2004.5, flat(['#e6e4de'], '#59636a', { fresh: 1 })], [4105.4, -2056.7, { style: LAMELLA, walls: ['#d8d0c0'], roof: 'gabled', tiles: 1, felt: '#c4714f', plain: 1, span: 18 }],
+  [3910.4, -1964, { style: INDUSTRY, walls: ['#8f5b66'], roof: 'flat', felt: '#7a5a66' }],
   // Rows of garages
   [4934.4, -1159.4, garages('#d7dbd9')], [4919.4, -1115.4, garages('#5e666a')], [4824.5, -1164.9, garages('#86716a')], [4841.3, -1157.9, garages('#86716a')], [5251.7, -1185, garages('#dfe1de')],
   // Robertshöjd: the two half rings, point houses with a white box on the roof

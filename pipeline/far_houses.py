@@ -1,4 +1,4 @@
-"""The estates east of x 4640, on the hills behind Kålltorp: Stabbegatan, Robertshöjd, Spåntorget. Writes public/data/far-houses.json, for src/features/eastern-estates.js.
+"""The estates east of x 4640, on the hills behind Kålltorp: Stabbegatan, Robertshöjd, Spåntorget; and what stands north of Björkekärr, up to the motorway. Writes public/data/far-houses.json, for src/features/eastern-estates.js.
 
 Usage: python3 -I pipeline/far_houses.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data; needs pyarrow, shapely, pyproj, pyshp, tifffile, pillow, numpy)
 
@@ -18,7 +18,7 @@ import measure_heights as heights
 import roof_colours
 from build_city import ORIGIN
 
-AREA = (4640, 300, 5800, 1910)  # m east and north: west, south, east, north
+AREAS = {"far": (4640, 300, 5800, 1910), "north": (3760, 1910, 4640, 2360)}  # m east and north: west, south, east, north. The second joins the "east" of beyond_edge.py
 GROUND = {"WEST": 151600, "EAST": 154400}  # EPSG:3007
 LEAST = 60  # m2: smaller ones are sheds, and nobody comes that near
 WIDE, PART, STEP = 1500, 200, 3  # m2: houses that may be cut, and the smallest part; m between the roofs of two parts
@@ -54,15 +54,15 @@ def parts(b, shapes, corners, tree):
     return [{**b, "r": r} for r in rings]
 
 
-def main(raw, data):
-    source, survey = raw / "beyond-far.parquet", raw / "city-far"
-    edge.fetch(source, AREA)
-    found = [b for b in edge.houses(source, AREA) if edge.outline(b).area >= LEAST and there(b)]
-    vars(heights).update(GROUND, REACH=((AREA[0] - edge.AROUND, AREA[1] - edge.AROUND), (AREA[2] + edge.AROUND, AREA[3] + edge.AROUND)))
+def read(raw, survey, name, area):
+    """The houses of one area, with the colours of their roofs."""
+    source, tile = raw / f"beyond-{name}.parquet", roof_colours.TILE
+    edge.fetch(source, area)
+    vars(heights).update(GROUND, REACH=((area[0] - edge.AROUND, area[1] - edge.AROUND), (area[2] + edge.AROUND, area[3] + edge.AROUND)))
     heights.download(survey)
     shapes, corners = heights.roofs(survey)
     tree = shapely.STRtree(shapes)
-    found = [p for b in found for p in parts(b, shapes, corners, tree)]
+    found = [p for b in edge.houses(source, area) if edge.outline(b).area >= LEAST and there(b) for p in parts(b, shapes, corners, tree)]
     measured = heights.measure(found, survey)
     for i, h in measured.items():
         found[i].update(h=round(h * 10), e=1)
@@ -70,9 +70,7 @@ def main(raw, data):
     for b in found:
         if "e" not in b and not b.get("c") and edge.outline(b).area < SHED:
             b.update(h=28, g=1)
-
-    tile = roof_colours.TILE
-    box = (*edge.lonlat(AREA[0] // tile * tile, AREA[1]), *edge.lonlat(AREA[2] + edge.AROUND, AREA[3]))
+    box = (*edge.lonlat(area[0] // tile * tile, area[1]), *edge.lonlat(area[2] + edge.AROUND, area[3]))
     photo = roof_colours.Photo(roof_colours.fetch(raw / "orto", {"origin": ORIGIN, "bbox": box}))
     strip = roof_colours.strips(found, photo)
     for i, b in enumerate(found):
@@ -82,9 +80,14 @@ def main(raw, data):
         b["k"] = "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)
         if "rs" not in b:
             b["ro"] = "pitched" if b["c"] == "detached" or col[0] > col[2] * edge.TILED else "flat"
+    return found
+
+
+def main(raw, data):
+    found = [b for name, area in AREAS.items() for b in read(raw, raw / "city-far", name, area)]
     lines = ",\n".join(json.dumps(b, separators=(",", ":"), ensure_ascii=False) for b in found)
     (data / "far-houses.json").write_text(f'{{"buildings":[\n{lines}\n]}}\n', encoding="utf-8")
-    print(f"{len(found)} houses, {len(measured)} measured, {sum('k' in b for b in found)} roofs")
+    print(f"{len(found)} houses, {sum('e' in b for b in found)} measured, {sum('k' in b for b in found)} roofs")
 
 
 if __name__ == "__main__":
