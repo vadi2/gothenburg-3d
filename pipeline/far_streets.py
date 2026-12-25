@@ -1,0 +1,96 @@
+"""The small streets, drives and paths between the houses east of x 4640 (LIVED in build_outskirts.py) that outskirts.bin had only as pixels: adds their lines to it, in place (T16).
+
+Usage: python3 -I pipeline/far_streets.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
+build_outskirts.py does the same when it makes the whole file again. That takes the radar heights and moves hedges and trees everywhere; this leaves all else as it is.
+Running it twice changes nothing. Under the new lines the ground map no longer counts road, or a grey blur would lie beside them.
+"""
+import gzip, json, pathlib, sys
+import numpy as np
+import pyarrow.dataset as ds
+import pyarrow.fs as pafs
+import pyarrow.parquet as pq
+import shapely
+from rasterio.features import rasterize
+from rasterio.transform import Affine
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+from build_city import M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, proj_geom
+from build_outskirts import COLUMNS, LIVED, STREETS, WIDTH, streets
+from extract_overture import RELEASE, THEMES
+from level_streets import pack
+
+THERE = 4.0  # m from a line that is there already: the same street
+LEAST = 6.0  # m: shorter rests are left out
+ON_FOOT = {"path", "walk"}
+ROOM = 0.3   # m between a street and a house
+
+
+def fetch(path):
+    k = np.array([M_PER_DEG_LON, M_PER_DEG_LAT])
+    lo, hi = (np.array(v) / k + ORIGIN for v in np.array_split(np.array(LIVED.buffer(50).bounds), 2))
+    f = lambda k: ds.field("bbox", k)
+    where = (f("xmax") >= lo[0]) & (f("xmin") <= hi[0]) & (f("ymax") >= lo[1]) & (f("ymin") <= hi[1])
+    s3 = pafs.S3FileSystem(anonymous=True, region="us-west-2")
+    rows = ds.dataset(f"overturemaps-us-west-2/release/{RELEASE}/theme={THEMES['segments']}", filesystem=s3, format="parquet").to_table(filter=where, columns=COLUMNS["segments"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pq.write_table(rows, path, compression="zstd")
+
+
+def read(path):
+    """The header, the bytes up to the ground map, that map, the houses, and the streets as [(kind, points in units)]."""
+    raw = gzip.decompress(path.read_bytes())
+    cut = raw.index(b"\n") + 1
+    head = json.loads(raw[:cut])
+    a = cut + 2 * head["cols"] * head["rows"]
+    b = a + head["width"] * head["height"]
+    c = b + 9 * head["houses"]
+    n, m = head["streets"], head["points"]
+    kinds, counts = raw[c:c + n], raw[c + n:c + 2 * n]
+    low_high = np.frombuffer(raw, np.uint8, 4 * m, c + 2 * n).reshape(2, 2, m).astype(np.int64)
+    steps = low_high[:, 0] | low_high[:, 1] << 8
+    at = np.cumsum((steps >> 1) ^ -(steps & 1), axis=1).T
+    assert c + 2 * n + 4 * m == len(raw)
+    return head, raw[cut:a], np.frombuffer(raw, np.uint8, b - a, a).reshape(head["height"], head["width"]).copy(), raw[b:c], list(zip(kinds, np.split(at, np.cumsum(list(counts))[:-1])))
+
+
+def write(path, head, heights, ground, houses, pieces):
+    two = lambda v: (v.astype("<u2") & 255).astype(np.uint8).tobytes() + (v.astype("<u2") >> 8).astype(np.uint8).tobytes()
+    steps = np.diff(np.concatenate([p for _, p in pieces]), axis=0, prepend=0)
+    zigzag = lambda v: (v << 1) ^ (v >> 63)
+    head = {**head, "widths": list(STREETS.values()), "streets": len(pieces), "points": len(steps)}
+    path.write_bytes(pack(b"".join([json.dumps(head, separators=(",", ":")).encode() + b"\n", heights, ground.tobytes(), houses,
+                                    bytes(k for k, _ in pieces), bytes(len(p) for _, p in pieces), two(zigzag(steps[:, 0])), two(zigzag(steps[:, 1]))])))
+
+
+def main(raw, data):
+    source, path = raw / "far-streets.parquet", data / "outskirts.bin"
+    if not source.exists():
+        fetch(source)
+    roads = pq.read_table(source).to_pydict()
+    roads["geometry"] = proj_geom(np.array(shapely.from_wkb(roads["geometry"]), dtype=object))
+    head, heights, ground, boxes, pieces = read(path)
+    x0, top, unit = head["x0"], -head["z0"], head["unit"]
+    names, was = list(STREETS), path.read_bytes()
+    place = lambda p: shapely.LineString(np.column_stack([x0 + p[:, 0] * unit, top - p[:, 1] * unit]))
+    grid = lambda line: np.round((shapely.get_coordinates(line) * (1, -1) + (-x0, top)) / unit).astype(np.int64)
+    # Those on foot are all made again: along the main roads they were there, but as gravel.
+    outside = lambda p: [grid(g) for g in shapely.get_parts(place(p).difference(LIVED)) if g.length > unit]
+    pieces = [(k, q) for k, p in pieces for q in (outside(p) if names[k & 15] in ON_FOOT and place(p).intersects(LIVED) else [p])]
+    there = {on: shapely.union_all([place(p) for k, p in pieces
+                                    if (names[k & 15] in ON_FOOT) == on and names[k & 15] not in ("hedge", "bed")]).intersection(LIVED.buffer(9)).buffer(THERE) for on in (True, False)}
+    walls = shapely.union_all([shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10).buffer(0) for b in json.loads((data / "far-houses.json").read_text())["buildings"]])
+    lines = [(k, bridge, part) for k, bridge, line in streets(roads, shapely.Polygon(), LIVED)[0] if names[k] not in ("motorway", "trunk")
+             for part in shapely.get_parts(line.difference(there[names[k] in ON_FOOT]).difference(walls.buffer(STREETS[names[k]] / 2 + ROOM))) if part.length >= LEAST]
+    for k, bridge, line in lines:
+        q = grid(line)
+        pieces += [(k | bridge << 4, q[i:i + 255]) for i in range(0, max(len(q) - 1, 1), 254)]
+    under = rasterize([g.buffer(WIDTH.get(names[k], 0) / 2 + head["pixel"] / 2) for k, _, g in lines if names[k] in WIDTH] or [shapely.Point(0, 0)], ground.shape,
+                      transform=Affine(head["pixel"], 0, x0, 0, -head["pixel"], top), dtype="uint8")
+    ground[under > 0] &= 0b11100111
+    write(path, head, heights, ground, boxes, pieces)
+    print(f"{len(lines)} lines, {sum(g.length for *_, g in lines) / 1000:.1f} km, {(path.stat().st_size - len(was)) / 1000:.1f} kB more than before:",
+          {n: round(sum(g.length for k, _, g in lines if names[k] == n)) for n in names if any(names[k] == n for k, *_ in lines)})
+
+
+if __name__ == "__main__":
+    main(pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "data-raw"), pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "public/data"))
