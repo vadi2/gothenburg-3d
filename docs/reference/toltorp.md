@@ -20,9 +20,28 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
   cellar that shows towards the yard, a hipped roof with a row of windows in it and a gable over the entrance; a low gym stands against it. The wooden house of 1918 is dark red with white corners, on a stone
   foot, with the year and a clock on its blank wall to the yard and a porch with a white double door ([photo](https://commons.wikimedia.org/wiki/File:Gamla_Toltorpsskolan_(1918),_S4024535.jpg), CC BY-SA, not in the game).
   Heights at the eaves (10, 10, 4.7 m) off the drawings of 1931 and 1978 in [a students' project](https://larmiljo.weebly.com/uploads/1/0/3/3/10334801/presentation_4.pdf), p. 5, scaled by the width of the houses.
-- **281 garages, sheds, conservatories and covered terraces** in the western half (x 0 to 1000) that the map lacks, traced by eye off the photo of 2021
+- **284 garages, sheds, conservatories and covered terraces** in the western half (x 0 to 1000) that the map lacks, traced by eye off the photo of 2021
   (`pipeline/toltorp-west.json`, added by `pipeline/krokslatt_sheds.py`). Their places are good to about a metre, their roof colours are the photo's. Vehicles, tents, dormers, open patios and beds were
   left out. Three outlines of the map had no house (a pool, a car park, a lawn), six lay 3 to 10 m beside theirs.
+- **101 more in the eastern half** (x 1000 to 2000), traced and added in the same way (`pipeline/toltorp-east.json`): mostly 2 to 5 m wide, 2.2 to 3.5 m high (a guess, from
+  their use). Where one stands against its house, only the part beside the outline of the map is built. One house, (1770,3758), lay 4.5 m west of its roof. Four roofs had a wrong colour in the
+  data: (1935,3631) is white, (1178,3252) beige, (1001,3487) and (1921,3646) dark grey.
+  Four that would have stood in a street of the map lie 1 to 2 m further from it, or are cut there. Left out: the covered ramp to the garage under the slab at (1563,3621), which lies in the street of the map, and two sheds on footpaths, (1539,3529) and (1596,3552).
+- **The parking deck on Fredrikskulle** (1584,3266), off the photo of 2021 (`src/features/landmarks/fredrikskulle-deck.js`): one open floor with 31 bays in four rows, level with the street in the west, walls and
+  railings about 1 m high (their shadows), a lower way in and a low flat roof in the notch to the north. The game's ground lies only 1.8 m under the deck there, so its door is lower than a real one.
+- **The school's yard** (1660 to 1775, 3485 to 3545), off the photos of 2015, 2017, 2019 and 2021 (`src/yards/toltorp-school-yard.js`). Two houses of the map, (1688,3500) and (1707,3510), were
+  the huts of a building site: gravel in 2015 and 2017, huts in 2019, and since 2021 a ball court of pale asphalt without lines, 38 x 20 m. High fences stand behind its short sides, low ones along the
+  long ones; 3.5 and 1.1 m are guesses from their shadows. South-east of it, before the long house, a play yard: gravel, two lawns of soft green, round them a path; swings and more play things
+  beyond it under the trees, and a paved garden with tables south of the court. Solar panels lie on 37 m of the long house's southern
+  slope. Not built: the shrubs between path and play yard, the tables, the plant at the ridge.
+- **Toltorpskyrkan (790,3797)**, 1933, is built by hand in `src/features/landmarks/toltorp-church.js`: the side to the car park, the copper lantern and the bell tower off a photo on the
+  parish's own page (looked at only), the outline off the map, the ridge and the places of tower and flagpole off the photos of 2017 and 2021. Its heights are scaled from its doors.
+- **Roofs that are more than a plain ridge**: 148 villas in the western half have a gable across, dormers, a wing with a roof of its own or a hipped or turned ridge (`src/buildings/districts/toltorp-west-roofs.js`, five of them in `toltorp-west.js`), read by eye off
+  the photos of 2017 and 2021, all 462 houses one by one. Their places are good to about a metre, whether a small one is a gable or a dormer is not always clear. The other 314 keep the shape in the data.
+- **The villas (385,3805), (820,3613) and (926,3320)** are cut along the edges of their roofs (`pipeline/blocks/toltorp_villas.py`).
+- **The gardens of the western half** (x 0 to 1000, less Guldheden and Änggården), traced by eye off the photo of 2021 (`pipeline/toltorp-yards.json`, laid by `pipeline/toltorp_yards.py`): 155 walls, 263 fences,
+  219 hedges, 315 pieces of asphalt (drives and yards), 257 of slabs, 15 pools. Good to about a metre. Under trees and in the shade of houses there may be more. Toltorpsskolan's
+  schoolyard and the sand of its playground are in `pipeline/asphalt_yards.py`; the green pitch (912,4130) is not there yet.
 
 ## Seen in street photos
 - **Häradsgatan** (x 1330 to 1660, z 3350 to 3510): its slabs are house by house in [hokegardsgatan.md](hokegardsgatan.md), which calls the street Krokslätts Parkgata.
@@ -47,6 +66,10 @@ shows those; where on the wall is a guess.
 - Toltorpsskolan: the colour of the gym and the link (white like the long house), the link's height, the colour of the white house's door and window frames, and how high the ground stands against the walls.
 - The heights of those garages and covered terraces (2.6 m), sheds (2.3 m) and conservatories (2.8 m). A pale roof on a house's wall is taken for an open one on posts, a dark one for a closed room.
 - Walls of every house neither named here nor in `wall_colours.json`: the game's own choice.
+- Toltorpskyrkan: the windows of the three sides that the photo does not show, and the height of the flagpole.
+- The heights of 48 villas on slopes (`src/buildings/districts/toltorp-west-slopes.js`): the map's one floor, or little more, left them less than 2.2 m of wall on the upper side; they have about 2.5 m there now.
+  From the air each shows a full floor on that side, how high it is does not show.
+- Toltorp's gardens: the walls' height (0.6 m), the look of every fence (the game's own choice), and which pale paving is of slabs and which of asphalt.
 
 ## Heights
 The city's base map ends at the border, so no house here has a surveyed height. 54 houses and 13 parts of houses now have one from the length of their shadow on the
