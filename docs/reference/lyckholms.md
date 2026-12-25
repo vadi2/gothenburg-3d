@@ -20,7 +20,4 @@ facts only, no picture of it is in the repository. Outlines: the walls ("Fasad")
 
 ## Where the walls stand (25 December, issue #1217)
 Overture had the malthouse 3 m too far east and 2 m too far south, and the row up to 2 m too far south. `pipeline/brewery_outlines.py` puts all seven outlines on the base map's walls, within 0.3 m; the model stands on the same corners.
-The middle of the real opening is then at (1887.1,2173.8), 1.85 m from the corner of the old row at (1888.9,2173.4), and straight through the house at (1884.3,2162.2). The street on the map crosses the wall at (1886.2,2174.1) and (1884.9,2162.1).
-
-## Still wrong
-- That street crosses the street wall 0.9 m west of the real middle and the yard wall 0.6 m east of its middle, and it is 4 m wide there. So the game's opening is a little off too, and the pier stands 1.1 m further west than it should. Streets are Team A's (issue #1217): through (1887.1,2173.8) and (1884.3,2162.2), 3.7 m wide, it would fit. Then set `STREET_OFF` in the model to 0.
+The middle of the real opening is then at (1887.1,2173.8), 1.85 m from the corner of the old row at (1888.9,2173.4), and straight through the house at (1884.3,2162.2). The street runs through both, 3.7 m wide (`pipeline/seen_streets.py`).
