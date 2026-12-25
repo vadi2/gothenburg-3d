@@ -17,7 +17,7 @@ from shapely import wkb
 from shapely.geometry import LineString, Point, box
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, beyond_edge, cycle_paths, extract_layout, future_roads, pack, path_room, path_surfaces, road_ends, street_access, street_middles, street_room, street_setts, street_widths
+import around_houses, beyond_edge, cycle_paths, extract_layout, future_roads, pack, path_room, path_surfaces, road_ends, road_widths, round_bends, street_access, street_middles, street_room, street_setts, street_widths
 from build_city import CLIP, Houses, dm, lines, proj_geom, stretches
 from extract_overture import RELEASE, THEMES
 from measure_heights import SITE, Remote
@@ -81,6 +81,7 @@ def mark_ends(new, city, strip):
     cars = [s for s in new + city if s["t"] == "road" and s["c"] in road_ends.CARS]
     met, inside = collections.Counter(q for s in cars for q in zip(s["p"][::2], s["p"][1::2])), strip.buffer(-2)
     for s in new:
+        s.pop("e", None)
         if s["c"] not in road_ends.CARS or s.get("tu") or s.get("br"):
             continue
         p = s["p"]
@@ -115,16 +116,20 @@ def main(raw, data):
         raws = [(r, proj_geom(wkb.loads(r["geometry"]))) for r in pq.read_table(folder / "segments.parquet").to_pylist()]
         near = [b for b in blds if x0 < b["r"][0][0] < x1 and y0 < b["r"][0][1] < y1]
         layout, solid = cycle_paths.read(folder), street_widths.rings(near, [])
-        # The same steps as in roads() and main() of build_city.py
+        # As in roads() and main() of build_city.py, without the steps for single places and for rails
         new = streets(strip, raws, Houses(near))
+        if any(s.get("sc") == "link" for s in new):
+            round_bends.fix(new)
+            round_bends.flow(new, round_bends.solid(near))
+        road_widths.fix(new)
         path_surfaces.fix(new, raws)
-        mark_ends(new, city, strip)
         street_room.fix(new, near)
         street_access.from_osm(new, layout[0])
         cycle_paths.fix(new, *layout)
         street_setts.fix(new, layout[0])
         path_room.fix(new, near)
         around_houses.fix(new, near)
+        mark_ends(new, city, strip)  # around_houses.py has done it too, but does not know the city
         street_widths.lanes(new, layout[0])
         street_middles.fix(new, layout[1], solid)
         street_widths.fix(new, *layout, solid)
