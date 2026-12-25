@@ -106,6 +106,7 @@ export default {
       // Nor inside a house just beyond the map: those come while the trees are being planted.
       while ((ctx.furniture && !ctx.furniture.done) || ctx.outskirtsComing) yield true; // ends the turn
       const { room, placed } = ctx.furniture ?? {}, trees = [];
+      for (const t of ctx.edgeTrees ?? []) if (!ctx.farLineAt?.(t[0], t[1])) planted.push(fromBeyond(t));
       for (const [i, t] of planted.entries()) {
         if (i % 500 === 499) yield;
         if (ctx.blockedAt(t.x, t.z)?.kind !== 'outskirts' && !byPlanks(t.x, t.z) && !onSlipway(t.x, t.z) && (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed))) trees.push(t);
@@ -130,6 +131,13 @@ export default {
     });
   },
 };
+
+/** A tree that outskirts.js has set just beyond the map, as high and as wide as there. */
+function fromBeyond([x, z, width, high, spruce, luck, a]) {
+  const sp = spruce ? SPRUCE : luck < 0.6 ? LINDEN : BIRCH, s = high / TOP[sp];
+  const wide = Math.max(NARROWEST, Math.min(WIDEST[sp], width / (2 * REACH[sp] * s)));
+  return { x, z, sp, s, sunk: 0, a, tint: luck * 7 % 1, wide };
+}
 
 // ---------- Raster ----------
 
