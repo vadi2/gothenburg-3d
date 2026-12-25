@@ -2,9 +2,9 @@
 import { MODERN } from '../styles.js';
 
 export const SODRA = {
-  /** Brick that juts out over the pavement with sharp corners. `at`: where along the wall it begins, `shape`: its corners from left to right, [metres along the wall, metres before it], `y0` to `y1` metres up;
-   * `rows`: [middle, height] of its windows, `faces`: for each side the parts of its width that are glass, [from, to], or null. What stands higher than the eaves runs `deep` metres back over the roof. `lid`: colour of its top. */
-  jut({ t, at: put, ux, uy, nx, ny, paint, brick }, { hex, frame, lid, at, shape, y0, y1, rows, faces, deep = 0 }, { L, eaves, cap }) {
+  /** Brick (or plaster with `smooth`) that juts out over the pavement with sharp corners. `at`: where along the wall it begins, `shape`: its corners from left to right, [metres along the wall, metres before it], `y0` to `y1` metres up;
+   * `rows`: [middle, height] of its windows, `faces`: for each side the parts of its width that are glass, [from, to], or null. What stands higher than the eaves runs `deep` metres back over the roof. `lid`: colour of its top, `under`: of its underside. */
+  jut({ t, at: put, ux, uy, nx, ny, paint, brick, plaster }, { hex, smooth, under = hex, frame, lid, at, shape, y0, y1, rows, faces, deep = 0 }, { L, eaves, cap }) {
     const N = shape.length - 1, first = shape[0], last = shape[N];
     // One side from corner p to corner q, parts `a` to `b` of its width, `off` metres before it.
     const side = (m, p, q, a, b, lo, hi, off, glass) => {
@@ -14,13 +14,13 @@ export const SODRA = {
     };
     const level = (m, y, up) => { t.setNormal(0, up, 0); for (let i = 1; i < N; i++) { const p = [first, shape[i], shape[i + 1], shape[i + 1]]; for (const [u, v] of up > 0 ? p : p.reverse()) put(m + u, y, v); t.quad(); } };
     for (const m of at) {
-      brick(hex); for (let i = 0; i < N; i++) side(m, shape[i], shape[i + 1], 0, 1, y0, y1, 0);
+      (smooth ? plaster : brick)(hex); for (let i = 0; i < N; i++) side(m, shape[i], shape[i + 1], 0, 1, y0, y1, 0);
       if (deep) {
         const back = [[last[0], -deep], [first[0], -deep]], low = eaves - 0.3;
         side(m, last, back[0], 0, 1, low, y1, 0); side(m, back[0], back[1], 0, 1, low, y1, 0); side(m, back[1], first, 0, 1, low, y1, 0);
         paint(lid); t.setNormal(0, 1, 0); for (const [u, v] of [first, last, ...back]) put(m + u, y1, v); t.quad();
       }
-      paint(lid); level(m, y1, 1); paint(hex); level(m, y0, -1);
+      paint(lid); level(m, y1, 1); paint(under); level(m, y0, -1);
       faces.forEach((f, i) => {
         if (!f) return;
         const p = shape[i], q = shape[i + 1], l = Math.hypot(q[0] - p[0], q[1] - p[1]), e = 0.08 / l, [a, b] = f, half = (a + b) / 2;
