@@ -10,6 +10,7 @@ import { Grid } from '../src/core/spatial.js';
 import { tunnelIn } from '../src/core/tram-tunnels.js';
 import { between } from '../src/features/elbow-room.js';
 import { cityPage } from './lib/city-page.mjs';
+import { near } from './lib/near.mjs';
 import { isOpen, middle, openCity, readLayer, share, STREETS } from './lib/sense.mjs';
 
 const GARDEN = /^(planting|planter|fence|grave|door-|garden-)/; // what stands between the houses
@@ -208,7 +209,7 @@ try {
       }
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
     }
-    for (const t of ctx.cafeTables.items) if (!t.seats) for (const u of [-ctx.cafeTables.chair, 0, ctx.cafeTables.chair]) { // those with seats of their own stand on a deck
+    for (const t of ctx.cafeTables.items) if (!t.seats || t.shuts) for (const u of [-ctx.cafeTables.chair, 0, ctx.cafeTables.chair]) { // those that stay out at night stand in yards or on a deck
       const x = t.x + Math.cos(t.rot) * u, z = t.z - Math.sin(t.rot) * u, h = ctx.heightAt(x, z);
       const off = t.y - h - Math.max(ctx.streetDetails.pavedAt(x, z) || -Infinity, ctx.floor.above(x, z, h)); // below, some are measured against the slabs as drawn
       if (Math.abs(off) > 0.17) { list.push(['café table off the ground', t.x, t.z, `${off.toFixed(2)} m`]); break; }
@@ -315,11 +316,13 @@ try {
       const named = (names) => names.includes(m.name) || names.includes(m.parent.name);
       if (named(['terrain'])) under(m, 0, (p, y) => { p.ground = Math.max(p.ground, y); });
       if (named(SURFACES)) under(m, 0.75, (p, y) => { if (p.s.t === 'road' && Math.abs(y - p.top) < 1) p.drawn = true; });
+      if (named(['Lisebergsbron'])) under(m, 0, (p, y) => { if (p.s.n === 'Lisebergsbron' && y - p.top > 5) p.drawn = true; }); // a covered footbridge, a model
       if (named(RAILS)) under(m, 0.75, (p) => { if (p.s.t === 'rail') p.drawn = true; });
     });
     const low = []; // one for each bridge
     for (const p of lookAt) {
       const what = `${p.s.n ?? p.s.c}${p.s.br ? ' (bridge)' : ''}`;
+      if (p.s.n === 'Lisebergsbron' && ctx.blockedAt(p.x, p.z)?.kind === 'building') continue; // its street goes on indoors, through the hotel's gallery
       const roofed = p.s.sunk && ctx.trenches.at(p.x, p.z, true)?.d < 0; // the covered part of a cutting
       if (p.s.t === 'road' && !roofed && p.ground - p.top > 0.3) list.push(['street under the ground', p.x, p.z, what]);
       // Less than 1.6 m is the edge of a ramp beside the street, not a bridge across it.
@@ -550,7 +553,7 @@ try {
       ctx.scene.updateMatrixWorld(true);
       const floor = [];
       ctx.scene.traverseVisible((o) => { let names = ''; for (let p = o; p; p = p.parent) names += `${p.name}/`; if (o.isMesh && !o.isInstancedMesh && /(^|\/)(terrain|landuse|paths|roads|street-details)/.test(names)) floor.push(o); });
-      for (const t of [...ctx.cafeTables.items.filter((o) => !o.seats), ...ctx.posts.find((l) => l.kind === 'goods').items]) {
+      for (const t of [...ctx.cafeTables.items.filter((o) => !o.seats || o.shuts), ...ctx.posts.find((l) => l.kind === 'goods').items]) {
         if (Math.hypot(t.x - px, t.z - pz) > 50) continue;
         down.set(top.set(t.x, t.y + 1, t.z), south);
         const hit = down.intersectObjects(floor, false)[0];
@@ -627,6 +630,7 @@ try {
     const limit = LIMITS[kind] ?? 0, bad = places.length > limit;
     if (bad) exit = 1;
     console.log(`${bad ? 'FAIL' : 'ok  '} ${kind}: ${places.length} (limit ${limit})${places.length < limit ? ' - lower the limit' : ''}`);
+    near(kind, places.length, limit);
     for (const p of places.slice(0, bad ? 40 : 8)) console.log(`       ${p}`);
   }
   for (const e of [...errors, ...r.errors]) { console.log('FAIL', e); exit = 1; }

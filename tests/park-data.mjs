@@ -3,6 +3,8 @@
 // And what the graves of three cemeteries look like, against photos.
 // No browser or build needed: node tests/park-data.mjs
 import { readLayer } from './lib/sense.mjs';
+import { landuseMesh } from '../src/core/landuse-mesh.js';
+import { distSqToSegment } from '../src/core/geo.js';
 
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
@@ -18,11 +20,27 @@ const fences = readLayer('park-fences').fences.filter(({ p }) => p.some((_, i) =
 check('It has its fence', fences.some((f) => f.h === 30), `${fences.length} pieces`);
 
 const { groves } = readLayer('trees'), { rocks } = readLayer('rocks');
-for (const [name, x0, y0, x1, y1] of [['Guldheden', -800, -31900, 3200, -28400], ['1400, 2300', 13690, -23330, 14300, -22640], ['2630, 1640', 25770, -17840, 26870, -14980]]) {
+for (const [name, x0, y0, x1, y1] of [['Guldheden', -800, -31900, 3200, -28400], ['1400, 2300', 13690, -23330, 14300, -22640], ['2630, 1640', 25770, -17840, 26870, -14980], ['-2720, 3300 in Västra kyrkogården', -27600, -33000, -26700, -32700]]) {
   let wood = 0, both = 0;
   for (let x = x0; x < x1; x += 20) for (let y = y0; y < y1; y += 20) if (groves.some((g) => on(x, y, g))) { wood++; if (rocks.some((r) => on(x, y, r))) both++; }
   check(`The hill at ${name} is a wood, and no bare rock under it`, wood * 4 > 1500 && both <= wood * 0.02, `${wood * 4} m2 of wood, ${both * 4} m2 of it rock`);
 }
+check('The top of the hill in Västra kyrkogården is bare rock', rocks.some((r) => on(-27300, -31200, r)) && !groves.some((g) => on(-27300, -31200, g)), 'rocks.json');
+
+check('The hill at 1480, 2510 is long grass with outcrops', !rocks.some((r) => on(14800, -25100, r)) && [[15120, -25120], [14950, -25000], [15030, -25360]].every(([x, y]) => rocks.some((r) => on(x, y, r))), 'rocks.json');
+
+// The yard of Öster om Heden is a garden, and beds lie on top of the park round them (landuse-mesh.js draws them last).
+const { landuse } = readLayer('landuse');
+for (const [x, y, c] of [[9654, -5625, 'flowerbed'], [9660, -5760, 'grass'], [10120, -5300, 'playground']]) check(`Öster om Heden has its ${c} at ${x / 10}, ${-y / 10}`, landuse.some((l) => l.new && l.c === c && on(x, y, l)), 'landuse.json');
+const paths = readLayer('roads').segments.filter((s) => s.t === 'road');
+for (const [x, y] of [[-9883, -27076], [-9340, -27411], [-9270, -27460]]) {
+  check(`The mirror pool has its bed at ${x / 10}, ${-y / 10}, and paving round it, not under it`, landuse.some((l) => l.c === 'flowerbed' && on(x, y, l)) && !landuse.some((l) => l.c === 'plaza' && on(x, y, l)), 'landuse.json');
+}
+check('The mirror pool is a pool with a rim, not a pond with reeds', readLayer('water').water.some((w) => w.n === 'Spegeldammen' && w.c === 'reflecting_pool'), 'water.json');
+check('No path crosses the largest round bed by the mirror pool', !paths.some(({ p }) => p.some((v, i) => i % 2 === 0 && i + 3 < p.length && distSqToSegment(-9788, -27041, v, p[i + 1], p[i + 2], p[i + 3]) < 42 ** 2)), 'roads.json');
+const [bed, lawn] = ['flowerbed', 'garden'].map((c) => landuse.find((l) => l.c === c && on(-9750, -26790, l)));
+const last = landuseMesh([bed, lawn].filter(Boolean)).position.slice(-9); // the triangle drawn last, m, z south
+check('The beds at the entrance of Botaniska are drawn on top of its lawn', !!bed && !!lawn && inside((last[0] + last[3] + last[6]) * 10 / 3, -(last[2] + last[5] + last[8]) * 10 / 3, bed.r[0]), 'landuse-mesh.js');
 
 // Seen on photos: which cemeteries have framed graves on gravel ("g"), frames in a lawn ("f") or stones in a lawn ("s").
 const { cell, yards } = readLayer('cemetery-quarters'), LETTERS = { g: 'frames on gravel', f: 'frames in a lawn', s: 'stones in a lawn' };

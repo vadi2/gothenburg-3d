@@ -44,8 +44,8 @@ export const LOOKS = {
   pointBrick: { style: LAMELLA, walls: ['#5b4037'], brick: 1, roof: 'flat', cap: '#45474a', rail: '#8d989c', glazed: 1 },
   paleSlab: { style: LAMELLA, fresh: 1, walls: ['#d3cfc6'], roof: 'flat', cap: '#55595c', deck: ['#4d5154'] },
   // The pier: glass on the side of the dock, white bands elsewhere.
-  navet: { style: MODERN, walls: ['#4b6f80'], seed: 220, foot: [7.5, '#3a4247'], roof: 'flat', cap: '#3c464c', deck: ['#43484c'] },
   dockGlass: { style: MODERN, walls: ['#5d7f7a'], seed: 220, roof: 'flat', cap: '#dfe1e0', deck: ['#76684f'], planted: 1 },
+  dockTerrace: { style: MODERN, walls: ['#5d7f7a'], seed: 220, roof: 'flat', cap: '#dfe1e0', deck: ['#a39a8c'] },
   whiteDark: { style: MODERN, walls: ['#d5d8d8'], seed: 45, roof: 'flat', cap: '#6b6f71', deck: ['#575b5d'] },
   ericsson: { style: MODERN, walls: ['#dcdedd'], seed: 62, roof: 'flat', cap: '#e4e6e6', deck: ['#dfe1e2'] },
   blackPlanted: { style: MODERN, walls: ['#26282a'], seed: 62, roof: 'flat', cap: '#2b2c2e', deck: ['#6f6748'], planted: 1 },
@@ -54,13 +54,6 @@ export const LOOKS = {
   longHall: { style: INDUSTRY, hall: 1, walls: ['#7d5546'], brick: 1, roof: 'gabled', pitch: 0.25, sheet: '#4c4f52' },
   closedBrick: { style: LAMELLA, walls: ['#5a4038'], brick: 1, blind: 1, gable: '#5a4038', roof: 'flat', cap: '#8a8c8c' },
   redSheet: { style: INDUSTRY, hall: 1, walls: ['#6f2f33'], roof: 'skillion', sheet: '#4b4a4d' },
-  // Gothia, a hostel of 1920; Tornen, two towers of seven floors with glass between, 1989; Citadellet, a store of 1960 rebuilt in 1987: five floors
-  // of plaster, two in dark sheet and glass. After the photos in the city's report on Götaverken's houses.
-  hostel: { style: STONE, seed: 60, walls: ['#c08a4a'], roof: 'hipped', pitch: 0.55, sheet: '#4a484a' },
-  hostelStair: { style: LAMELLA, plain: 1, tight: 1, walls: ['#c08a4a'], roof: 'flat', cap: '#4a484a', deck: ['#4a484a'] },
-  apricot: { style: LAMELLA, plain: 1, walls: ['#e4b086'], foot: [1.2, '#8d8a84'], roof: 'hipped', pitch: 0.2, sheet: '#626668' },
-  glassHall: { style: MODERN, walls: ['#c9cbc5'], seed: 255, roof: 'flat', cap: '#d3d3cc', deck: ['#a9b4ba'] },
-  citadel: { style: LAMELLA, plain: 1, walls: ['#ded0a0'], foot: [3.4, '#b9b3a6'], roof: 'flat', cap: '#6a4a45', deck: ['#8ea896'], set: [5.6, 1.6, '#5d4643'] },
   // M2, 1958: red-brown brick, very low roofs, the nave higher than the halls on either side. Its red window frames and gutters are not drawn.
   engineWorks: { style: MODERN, walls: ['#8a5a4b'], brick: 1, seed: 140, roof: 'gabled', pitch: 0.1, sheet: '#7f898d' },
   // Uni3 by the river. Hotel The Pier is black glass, wine-red sheet towards Planetgatan; the tower beside it has a grid the colour of brass.
@@ -84,8 +77,6 @@ const HOUSES = [
   [-1278, 201, 'm1', 14.5],
   [-1210, 162, 'closedBrick', 11],
   [-1283, 274, 'redSheet', 10],
-  [-1270, 361, 'hostel'], [-1243, 376, 'hostel'], [-1281, 336, 'hostel'], [-1264, 358, 'hostelStair'], [-1335, 422, 'citadel', 21.4, 1],
-  [-1312, 372, 'apricot'], [-1283, 403, 'apricot'], [-1300, 390, 'glassHall'],
   [-1409, 340, 'engineWorks'], [-1372, 305, 'engineWorks'], [-1390, 322, 'engineWorks', 19, 1], // the nave's height is read off a photo
   // Uni3: read off a photo from Citadellet's roof
   [-1087, 378, 'pierHotel', 34.4, 1], [-1142, 348, 'brassTower', 48, 1], [-1217, 408, 'tealPiers'], [-1160, 417, 'blackGlass'], [-1244, 482, 'blueGlass'],
@@ -101,7 +92,7 @@ const HOUSES = [
   [-1718, -194, 'studentSheet'], [-1738, -184, 'studentSheet'], [-1764, -172, 'studentSheet'], [-1784, -162, 'studentSheet'],
   [-1863, -15, 'parkDeck'], [-1803, 84, 'pointBrick'], [-1833, 84, 'pointBrick'], [-1840, 121, 'paleSlab'],
   // The pier, and Theres Svenssons gata and Bror Nilssons gata east of the dock
-  [-1587, -21, 'navet'], [-1533, -89, 'dockGlass'], [-1584, -116, 'whiteDark'], [-1511, -211, 'ericsson'],
+  [-1533, -89, 'dockGlass'], [-1513, -89, 'dockTerrace'], [-1584, -116, 'whiteDark'], [-1511, -211, 'ericsson'],
   [-1358, -58, 'blackPlanted'], [-1331, -121, 'brownWhite'], [-1255, -50, 'yardWhite'], [-1280, -9, 'yardWhite'],
   [-1293, -53, 'yardBrick'], [-1205, -32, 'longHall'],
 ];
