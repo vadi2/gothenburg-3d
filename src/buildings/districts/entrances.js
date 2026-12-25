@@ -13,6 +13,11 @@ const BY_HAND = [
   [551.6, 1800.2], [575.5, 1787.3], [627.8, 1770.2], // physics and the low wing behind it
   [621.1, 2266.7], [662.1, 2362.2], // the glazed passage through the school of architecture
   [1130.1, 2271.5], [1126.5, 2258.5], // the pavilions by the roundabout on Eklandagatan
+  // Krokslätt (T53)
+  [1699.9, 2444.0], [1704.2, 2463.7], [1708.1, 2482.0], // the long brick house's side to the drive
+  [2005.1, 3154.0], // on the yard side, under the stairs' own roof
+  [1626.4, 3223.8], // the hut on Mäster Bengtsgatan, from its yard
+  [1250.5, 3174.5], [1061.8, 3167.7], [1638.2, 3126.7], [1872.8, 2999.2], [1353.7, 2561.4], // villas: the free wall nearest to the street or the drive
   [3549.2, -789.8], [3742.0, -757.9], [3609.0, -570.6], [3593.0, -570.8], [3577.6, -554.2], // villas in Kålltorp whose door opened onto a shed
   [3463.0, -473.0], // at its steps and the gap in its fence
   [3873.0, -534.4], // the long flats behind the school: from the paved yard, not from the rock behind it
@@ -23,6 +28,9 @@ const BY_HAND = [
   // the roundhouse in Sävenäs: engine gates evenly along the inner walls, left out where the wall has no room (their number is a guess: the walls lie in the shadow of the roof)
   [3056.9, -2004.9], [3059.3, -2001.2], [3062.0, -1998.1], [3065.0, -1995.2], [3068.4, -1992.6], [3072.2, -1990.2], [3076.4, -1988.6], [3080.4, -1987.5], [3084.6, -1986.8], [3088.9, -1986.9], [3093.2, -1987.3], [3097.2, -1988.2], [3101.3, -1990.0], [3105.3, -1992.2], [3108.6, -1994.8], [3111.6, -1997.6], [3114.3, -2000.9], [3116.5, -2004.4], [3118.4, -2008.3], [3119.7, -2012.2], [3120.4, -2016.1], [3120.9, -2020.7], [3120.6, -2025.3], [3119.5, -2029.4], [3118.2, -2033.4],
 ];
+
+// Mapped doors in walls too low for one on the ground (mapped-doors.js): those two houses in Krokslätt keep the door the game gives them.
+const TOO_LOW = [[1212.7, 2180.1], [1012.1, 2755], [1028, 2750.3]];
 
 export const LOOKS = {};
 export const settle = (buildings) => giveDoors(buildings, [...Object.values(MAPPED).flat().map((v) => v / 10), ...BY_HAND.flat()]);
@@ -39,6 +47,7 @@ export function giveDoors(buildings, doors) {
   });
   const own = new Map(), room = new Map(); // for each house: its doors, and the longest wall that has one
   for (let i = 0; i < doors.length; i += 2) {
+    if (TOO_LOW.some(([x, z]) => Math.hypot(x - doors[i], z - doors[i + 1]) < 0.5)) continue;
     const x = doors[i] * 10, y = -doors[i + 1] * 10;
     const beside = near.filter((_, k) => x > boxes[k][0] && x < boxes[k][1] && y > boxes[k][2] && y < boxes[k][3]);
     let best = null, house = null;
