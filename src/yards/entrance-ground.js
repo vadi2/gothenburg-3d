@@ -43,7 +43,7 @@ export const ENTRANCE_GROUND = [
   ['palestone', [[-1581.7, 3081.2], [-1576.4, 3083.7], [-1580, 3090.8], [-1585.4, 3088.2]]],                  // in the labyrinth
   ['cream', [[-1551.4, 3068.8], [-1549.5, 3069.8], [-1553.8, 3079.8], [-1555.8, 3079]]], ['cream', [[-1551.2, 3081.8], [-1546.8, 3083.6], [-1551.4, 3093.4], [-1555.8, 3091.4]]], // the yard
   ['cream', [[-1551, 3098.3], [-1548.2, 3099.4], [-1551.7, 3106.8], [-1554.6, 3105.6]]],
-  ...strips('white', [-1, 0, 1].map((d) => [0.09, ...aside(RUN, d)])),
+  ...strips('painted', [-1, 0, 1].map((d) => [0.09, ...aside(RUN, d)])),
 ];
 
 /** The swings on the middle pad, as a place for placePlay() in play.js. How many seats they have does not show from above. */

@@ -5,8 +5,6 @@ const THEMES = {
   day: { ink: '#22303c', halo: '#fffdf8', district: '#5b6f80', place: '#a63a2b' },
   night: { ink: '#eef1f3', halo: '#16222d', district: '#a9bccb', place: '#ffab96' },
 };
-const ARROW = 15; // px from the middle of the round map to the middle of the nearest name
-const STREET_GAP = 46; // metres a name may stand off its street: about the middle of a block
 const PLACE = '#a63a2b', STATION = '#2a7a56', RIM = '#fffdf8'; // badges look the same day and night
 
 // 16 x 16 icons, stroked and/or filled.
@@ -42,13 +40,6 @@ function badge(g, x, y, r, color, icon) {
   g.restore();
 }
 
-/** Do two names on the round map overlap? Compares points along both. */
-function crowds(s, x, y, ux, uy, w) {
-  for (let i = -w / 2; i <= w / 2; i += 8) for (let j = -s.w / 2; j <= s.w / 2; j += 8)
-    if ((x + ux * i - s.x - s.ux * j) ** 2 + (y + uy * i - s.y - s.uy * j) ** 2 < 169) return true;
-  return false;
-}
-
 /** Does a disc of radius r at (x, y) touch box b = { x, y, ux, uy, w, h }? (ux, uy) points along its width. */
 const touches = (b, x, y, r) => Math.abs((x - b.x) * b.ux + (y - b.y) * b.uy) < b.w / 2 + r && Math.abs((y - b.y) * b.ux - (x - b.x) * b.uy) < b.h / 2 + r;
 
@@ -62,14 +53,12 @@ function beside(boxes, x, y, r) {
 }
 
 /**
- * g's origin is world point (view.x, view.z) in CSS px, not rotated; view.rot turns the map.
+ * g's origin is world point (view.x, view.z), in CSS px; view.px of them are a metre.
  * theme: 'day' or 'night'. inside(x, y): is this spot (px from the origin) on the map?
- * round: radius of a round map in px; street names then slide along their street to stay whole.
  */
-export function drawLabels(g, view, labels, stations, inside, theme, round = 0) {
+export function drawLabels(g, view, labels, stations, inside, theme) {
   const { ink: INK, halo: HALO, district: DISTRICT, place: PLACE_NAME } = THEMES[theme];
-  const { px, rot } = view, cos = Math.cos(rot), sin = Math.sin(rot);
-  const at = (x, z) => { const a = (x - view.x) * px, b = (z - view.z) * px; return [a * cos - b * sin, a * sin + b * cos]; };
+  const { px } = view, at = (x, z) => [(x - view.x) * px, (z - view.z) * px];
   g.save();
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   const text = (s, x, y, color) => { g.lineWidth = 3; g.strokeStyle = HALO; g.strokeText(s, x, y); g.fillStyle = color; g.fillText(s, x, y); };
@@ -78,48 +67,17 @@ export function drawLabels(g, view, labels, stations, inside, theme, round = 0) 
   const boxes = [], places = [], streets = [];
   const box = (x, y, w, h, ux = 1, uy = 0) => boxes.push({ x, y, ux, uy, w, h });
   for (const l of labels) {
-    if (l.kind === 'street') continue;
     const [x, y] = at(l.x, l.z);
     if (!inside(x, y)) continue;
+    if (l.kind === 'street') {
+      const ux = Math.cos(l.angle), uy = Math.sin(l.angle);
+      streets.push([l.text, x, y, ux < 0 ? l.angle + Math.PI : l.angle]); // never upside down
+      box(x, y, l.w - 6, 10, ux, uy);
+      continue;
+    }
     places.push([l, x, y]);
     if (l.kind === 'district') box(x, y, l.w, 13);
     else { box(x, y, ICON_R * 2, ICON_R * 2); if (l.named) box(x, y + ICON_R + 9, l.w, 12); }
-  }
-  const icons = round ? places.map(([, x, y]) => [x, y]) : []; // on the full map the layout has made room already
-  const aside = px * STREET_GAP >= ARROW; // zoomed out, a step aside would put a name on the next street
-  for (const l of labels) {
-    if (l.kind !== 'street') continue;
-    // Most of the city is far away: skip it before doing any sums.
-    if (round) { const far = l.back + (l.w + round) / px; if (Math.abs(l.x - view.x) > far || Math.abs(l.z - view.z) > far) continue; }
-    let [x, y] = at(l.x, l.z);
-    let a = l.angle + rot;
-    const ux = Math.cos(a), uy = Math.sin(a);
-    if (round) {
-      const along = x * ux + y * uy, street = y * ux - x * uy;
-      // Not under the player's arrow. Mostly the same side, so riding along a street does not flip its name.
-      const side = !aside || Math.abs(street) >= ARROW ? street : street < -5 ? -ARROW : ARROW;
-      if (Math.abs(side) > round || streets.some((s) => s.text === l.text)) continue;
-      const reach = Math.sqrt(Math.max(0, round * round - side * side)) - l.w / 2; // how far from the middle it still fits
-      const min = Math.max(-reach, along - l.back * px - 12), max = Math.min(reach, along + l.ahead * px + 12); // a little past the end still reads
-      if (reach < 0 || min > max) continue;
-      let t = Math.max(min, Math.min(max, along));
-      // An icon in the way pushes the name along its street. So does the arrow when there is no stepping aside,
-      // but without room to move, a name partly under the arrow still beats no name.
-      const blocks = ([ix, iy]) => Math.abs(iy * ux - ix * uy - side) < ICON_R + 7 && Math.abs(ix * ux + iy * uy - t) < l.w / 2 + ICON_R;
-      const arrow = !aside && blocks([0, 0]), icon = arrow ? [0, 0] : icons.find(blocks);
-      if (icon) {
-        const mid = icon[0] * ux + icon[1] * uy, gap = l.w / 2 + ICON_R + 0.5;
-        const free = [mid - gap, mid + gap].filter((c) => c >= min && c <= max).sort((p, q) => Math.abs(p - t) - Math.abs(q - t));
-        if (!free.length && !arrow) continue;
-        t = free[0] ?? t;
-        if (icons.some(blocks)) continue;
-      }
-      x = ux * t - uy * side; y = uy * t + ux * side;
-      if (streets.some((s) => crowds(s, x, y, ux, uy, l.w))) continue;
-    } else if (!inside(x, y)) continue;
-    if (Math.cos(a) < 0) a += Math.PI; // never upside down
-    streets.push({ text: l.text, x, y, ux, uy, w: l.w, a });
-    box(x, y, l.w - 6, 10, ux, uy);
   }
 
   if (px >= 0.1) for (const s of stations) {
@@ -131,7 +89,7 @@ export function drawLabels(g, view, labels, stations, inside, theme, round = 0) 
     else { g.beginPath(); g.arc(...spot, r, 0, Math.PI * 2); g.fillStyle = STATION; g.fill(); }
   }
   g.font = FONT.street;
-  for (const s of streets) { g.save(); g.translate(s.x, s.y); g.rotate(s.a); text(s.text, 0, 0, INK); g.restore(); }
+  for (const [name, x, y, a] of streets) { g.save(); g.translate(x, y); g.rotate(a); text(name, 0, 0, INK); g.restore(); }
   for (const [l, x, y] of places) {
     if (l.kind === 'district') {
       g.font = FONT.district;

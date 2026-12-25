@@ -22,6 +22,7 @@ import { byArbour } from '../yards/seminary.js';
 import { closeGeometry, growWood, SPECIES } from './trees/close-up.js';
 import { plantVerges } from './trees/verges.js';
 import { byPlanks } from '../bridges/plank-shore.js';
+import { onSlipway } from '../bridges/slipway.js';
 import { trimByWalls } from './trees/by-walls.js';
 import { TRUNK as STEM } from './posts.js';
 import { ABOVE, ABOVE_CELL, ABOVE_IN_SHADE, ABOVE_MORE, ABOVE_SHADE, ABOVE_SHADE_PARS, ABOVE_VERTEX, aboveGeometry, BOXES } from './trees/above.js';
@@ -103,7 +104,7 @@ export default {
       const { room, placed } = ctx.furniture ?? {}, trees = [];
       for (const [i, t] of planted.entries()) {
         if (i % 500 === 499) yield;
-        if (ctx.blockedAt(t.x, t.z)?.kind !== 'outskirts' && !byPlanks(t.x, t.z) && (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed))) trees.push(t);
+        if (ctx.blockedAt(t.x, t.z)?.kind !== 'outskirts' && !byPlanks(t.x, t.z) && !onSlipway(t.x, t.z) && (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed))) trees.push(t);
       }
       ctx.stats.treesTrimmed = yield* trimByWalls(trees, buildings, [...(ctx.modelled ?? []), ...(ctx.treeWalls ?? [])]); // the last: landmarks whose walls are not those of the map
       const tiles = yield* buildTiles(ctx, trees);

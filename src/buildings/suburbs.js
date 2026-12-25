@@ -26,27 +26,29 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `chimneys`: [{ at, off, size, up, col, brick }, …] on a ridged roof, `at` these parts of its length from west to east, `off` the ridge as a part of the slope, north is above 0, `size` half along and half across the ridge, `up` metres over the tiles; with `stack: 0` in place of the ones by lot.
  * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }.
  * `clay`: [lightness, saturation] to keep of the measured colour of a tiled roof, for one that is paler than the city's usual.
+ * `cross`: 1 for two gabled roofs that cross, one from side to side and one from front to back, both as high, the narrower one as steep as `pitch`.
  * `corners`: colour of an upright board at each end of every wall.
  * `deck`: colours of a flat roof, or of a pitched one with `planted`.
  * `paved`: a flat roof of asphalt, for cars to stand on.
  * `doors`: the way the doors of a row of garages face, [east, north].
  * `dormerBay`: metres from one dormer to the next, to match the windows of a `grid`.
- * `dormers`, on a ridged roof: small ones in the colour of the walls along both sides (with `single` one in the middle of each), and two windows up in each gable; 'gables': only those windows.
+ * `dormers`, on a ridged roof: small ones in the colour of the walls along both sides (with `single` one in the middle of each), and two windows up in each gable; 'gables': only those windows; { col, every }: dormers of sheet in this colour, one about every so many metres.
  * `dormers`, on a roof with slopes all round: one over every bay or every other one; if that roof stands in from the walls, only on houses above 8 m or with a `skirt`; 0 for none, where a STONE house would get them by chance.
  * `dormers` above 1: so many to a side of a ridged roof, or one over every so many bays on a roof with slopes all round.
  * `dress`: what a front carries on top of its wall, see districts/dressing.js.
  * `eaves`: how far a pitched roof hangs out, in metres.
  * `ends`: which walls are ends, as a part of the longest.
  * `felt`: any roof but one of `sheet` in this colour, instead of the map's.
- * `fields`: upright stretches in another colour on every wall over 14 m, { col, at: [[from, to], …] }, parts of its length.
+ * `fields`: upright stretches in another colour on every wall over 14 m, { col, at: [[from, to], …] }, parts of its length; or with `span`: [from, to] only on walls that long, with `to`: [east, north] only on those that face this way.
  * `foot`: [height, colour, 1 for brick, 1 for a cellar floor with only a thin row of windows, 1 for one storey in exactly this colour on a STONE house too] of the floors at the bottom.
+ * `footing`: doors only where the ground before them is within 0.4 m above and 1 m below their sill, measured at the door and not between the corners of the wall.
  * `fresh`: windows of after 2000, and no chimneys.
  * `front`: a front of glass across the ends that face `to`, { to, deep, seed, wall, cap }.
  * `frontons`: a raised middle of a front under a gable, with pilasters and a lantern, see districts/fronton.js.
  * `gable`: end walls without windows, in this colour.
  * `gates`: a shed or a row of garages has its doors on the wall that faces this way, [east, north], instead of on one by lot.
  * `glazed`: balconies with glass fronts.
- * `grounded`: 1 for doors on the real ground of a long wall that crosses a hollow or a slope, not only on the line between its corners, see districts/ground-doors.js.
+ * `grounded`: 1 for doors on the real ground of a long wall that crosses a hollow or a slope, not only on the line between its corners, see districts/ground-doors.js. 2: also where the ground lies a storey or more above or below the ground floor, and in end walls over 12 m if it is `plain`; the wide entrances of MODERN go to the most level bay.
  * `h`: height in decimetres and how much it varies.
  * `hall`: so many rows of windows, however high the walls.
  * `hearth`: 1 for a chimney on a home under 60 m2 too.
@@ -60,7 +62,6 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `modernTiles`: 1 for tiles on the roof of a MODERN house, with `tiles`.
  * `noPlant`: 1 for no ventilation boxes on the flat roof.
  * `overlook`: windows in a wall that rises over a metre above the house against it, whose roof is its terrace; without it that wall is bare.
- * `panels`: a stretch in another colour, { col, width }, at the bends of a long front to the west.
  * `penny`: the fronts of Pennygången, see districts/penny.js.
  * `piers`: { col, every, out, from }, dark uprights before a wall with balconies, one about every so many metres, from floor `from` up to the eaves.
  * `plain`: no balconies.
@@ -70,15 +71,17 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `seed`: the details the shader makes up, 255 on MODERN: dark glass from edge to edge, never a blind.
  * `set`: a top floor set back, [height, metres in from the edge, wall], or with a fourth number so many steps, edged with `cap`.
  * `sheet`: a pitched roof of metal in this colour, or one of these.
- * `sheetBy`: { col, at: [[x, z], …] }, the slopes that fall towards the nearest of these points, in the yards, are sheet in this colour.
+ * `crossSheet`: colour of the sheet on the gables across the ridge (`b.gables`), where the main roof has tiles.
+ * `sheetBy`: { col, at: [[x, z], …] }, the slopes that fall towards the nearest of these points, in the yards, are sheet in this colour; with a `skirt` the flat middle is sheet as well.
  * `shop`: a front of glass with canopy and entrances on a bare wall, see districts/shopfront.js.
  * `shut`: no doors, for a part of a house that is entered through another.
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle, 1 to run on level where another house stands against it] (on an outline too crooked for it: the ordinary roof).
- * `sober`: 1 for no moulding under the eaves and no windows in the roof.
+ * `sober`: 1 for no moulding under the eaves and no windows in the roof, 2 for the same with every storey as high as the wall over their number.
  * `soffit`: colour of the edge and the underside of a roof that stands out over the walls.
- * `solar`: { to }, panels on the side of a ridged roof that faces this way, [east, north], or { at }, fields on a flat roof, [x, z, x, z, width] from the middle of one end to that of the other, and a sixth number for metres above the roof.
+ * `solar`: { to }, panels on the side of a ridged roof that faces this way, [east, north], or { at }, fields on a flat roof, [x, z, x, z, width] from the middle of one end to that of the other, and a sixth number for metres above the roof; or { parts }, fields on a ridged roof where the photo has them, [east, north, from, to, high, low]: the side, parts of the ridge from its northern (or western) end, parts of the way from the ridge down to the eaves.
  * `span`: half the width in metres that one ridged roof may cover, instead of 13.
  * `stack`: one brick chimney on the flat roof, 0: none on any other.
+ * `stacks`: rows of chimneys along the ridge, { every, rows, to, from, size, high, col }, see districts/stacks.js, and no windows in the roof.
  * `stairLine`: a dark line of windows up the middle, see clad.js.
  * `stairwell`: small windows above the stairwells, stone round the doors, teeth of brick under the eaves, a bay window, see districts/stairwells.js.
  * `street`: its ground floor stands at the lowest corner, by the street, with the slope behind it, instead of on a high foot.

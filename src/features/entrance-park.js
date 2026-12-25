@@ -1,14 +1,13 @@
-// What stands in the entrance park of Slottsskogsvallen (2021): the stage under its large mirror roof, mirrors, a small roof of the same kind in the labyrinth,
-// a court of concrete with three ledges, table tennis, and the rim and round floor of the old basin. Places and heights after the city's survey (Baskarta) and
-// aerial photo of 2023, what the roof is made of after the city's own words ("scen med stort speglande tak", October 2021). Not known, and usual: how high
-// the roofs are, how many posts carry them. The ground: yards/entrance-ground.js. Walls and hedges are in the data (pipeline/small_parks.py).
+// What stands in the entrance park of Slottsskogsvallen (2021): the floor of the stage, mirrors, a small roof in the labyrinth, a court of concrete with
+// three ledges, table tennis, and the rim and round floor of the old basin. Places and heights after the city's survey (Baskarta) and aerial photo of 2023.
+// Not known, and usual: how high the small roof is, its posts, and that the panels are mirrors. The large roof over the stage and the house beside it:
+// landmarks/play-park-roof.js. The ground: yards/entrance-ground.js. Walls and hedges are in the data (pipeline/small_parks.py).
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { pointInRing } from '../core/geo.js';
 import { bar, BASIN, COURT } from '../yards/entrance-ground.js';
 
 const DEEP = 0.3;                         // m into the ground
 const FLOOR = [[-1572.3, 3105.2], [-1562.5, 3110.3], [-1571.9, 3128.2], [-1575.1, 3129], [-1582.7, 3125.1]]; // of the stage; its last side but one and its last have a step
-const ROOF = [[-1569.9, 3107.6], [-1559.9, 3112.9], [-1567.9, 3128.8], [-1577.9, 3123.5]], HIGH = 4.2;
 const SHED = [[-1571.6, 3070], [-1567.8, 3071.9], [-1569.7, 3075.5], [-1573.4, 3073.6]], LOW = 2.3, SHEET = 1.6; // m above the floor; of a sheet of the mirrors
 const MIRRORS = [[-1557.2, 3079.9, -1554.4, 3081.3], [-1556.6, 3092.9, -1552.1, 3095.1], [-1585.3, 3088.4, -1580, 3091.1], [-1568, 3072.5, -1569.3, 3075.3]], TALL = 1.9;
 const LEDGES = [[-1591.4, 3101.9, -1585.5, 3104.8], [-1594, 3107.1, -1587, 3110.8], [-1595.4, 3113, -1589.7, 3116]];
@@ -48,15 +47,11 @@ export default {
     const stage = highest(FLOOR.slice(1, 3)) + 0.04, foot = lowest(FLOOR) - DEEP, [corner, west, south] = [FLOOR[4], FLOOR[0], FLOOR[3]];
     const edge = [corner[0] - 1.3, corner[1] + 0.4], steps = [[[west[0] - 0.9, west[1] - 0.5], west, corner, edge], [corner, south, [south[0] - 0.45, south[1] + 0.9], edge]];
     for (const [ring, y] of [[FLOOR, stage], ...steps.map((ring) => [ring, stage - 0.17])]) { concrete.push(prism(ring, foot, y)); decks.push([ring, y]); }
-    const canopy = (ring, y, up, slope, r, feet) => {
-      mirror.push(solid(ring, y, inset(ring, slope), y + up));
-      const [a, b, c, d] = ring, at = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; // the joints between its sheets, from below
-      for (const [p, q, r, s] of [[a, b, d, c], [b, c, a, d]]) for (let n = Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / SHEET), k = 1; k < n; k++) dark.push(prism(bar(...at(p, q, k / n), ...at(r, s, k / n), 0.02), y - 0.004, y + 0.01));
-      for (const [x, z] of feet) { steel.push(post(x, z, ctx.heightAt(x, z) - DEEP, y + 0.05, r)); bars.push([x, z, x, z, r]); }
-    };
-    const legs = inset(ROOF, 1.4), half = (i, j) => [0, 1].map((k) => (legs[i][k] + legs[j][k]) / 2);
-    canopy(ROOF, stage + HIGH, 0.55, 1.1, 0.08, [...legs, half(1, 2), half(3, 0)]);
-    canopy(SHED, highest(SHED) + LOW, 0.5, 0.9, 0.04, inset(SHED, 0.25));
+    // The small roof in the labyrinth: a low pyramid without its tip, on four posts.
+    const y = highest(SHED) + LOW, [a, b, c, d] = SHED, at = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+    mirror.push(solid(SHED, y, inset(SHED, 0.9), y + 0.5));
+    for (const [p, q, r, s] of [[a, b, d, c], [b, c, a, d]]) for (let n = Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / SHEET), k = 1; k < n; k++) dark.push(prism(bar(...at(p, q, k / n), ...at(r, s, k / n), 0.02), y - 0.004, y + 0.01)); // the joints between its sheets
+    for (const [x, z] of inset(SHED, 0.25)) { steel.push(post(x, z, ctx.heightAt(x, z) - DEEP, y + 0.05, 0.04)); bars.push([x, z, x, z, 0.04]); }
 
     for (const [ax, az, bx, bz] of MIRRORS) {
       const line = [[ax, az], [bx, bz]], y = highest(line);

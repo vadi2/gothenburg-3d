@@ -31,9 +31,17 @@ Sources: street photos of September 2024 and April 2025 along both streets on Ka
   The roof of (1647,3630) was being laid anew in orange in 2021.
 - Roof colours are the middle of the photos of 2015 and 2021, a little brighter; those of the four blocks are by eye.
 
+## Entrances and slope
+- From the air, footpaths lead across the lawn to the north side of (1528,3562), (1557,3570) and (1587,3579): the entrances are there, opposite the balconies. The ground on that side is about 2 m lower.
+- The game measures a house from the ground near its uphill side, and gives no door to a wall whose ground is more than 0.7 m from there. The ten houses marked `downhill` are therefore measured
+  from their lowest corner, and their height is larger by what that takes away: the eaves are where they were. Nine of them show four floors from below, (1552,3462) three. Uphill the lowest floor stands partly in the slope.
+- (1332,3530), (1307,3524), (1358,3539), (1383,3544) and (1818,4065) are in `toltorp-slope.js`: a garage wing or a drive uphill, and a terrace or a balcony over a full floor on the other side.
+
 ## Guessed
 - (1612,3467) yellow, (1635,3483) white and (1557,3522) tan come from OpenStreetMap's colours. The white walls of (1585,3531), (1612,3540) and (1638,3548) are seen from above only. So are the dormers of (1557,3522); the brown boards in its gable are taken from its neighbour.
 - Heights of the eaves were read off shadows (up to 2 m off on a slope); (1389,3362) has 11.5 m, for four rows of windows, where the map had 13.4 m.
+- On which side the entrances of (1567,3426), (1560,3444), (1552,3462) and of the three slabs at (1628,3584), (1653,3582) and (1677,3598) are: the game puts them where the ground allows.
+- The heights of the five houses on the slope: two floors where the ground falls away, one at the drive.
 - How far apart the balconies are, and the number of small windows.
 
 ## Still wrong
@@ -41,3 +49,6 @@ Sources: street photos of September 2024 and April 2025 along both streets on Ka
 - The dark red foot of 1331 and the shop fronts' red-brown ones are not there; every slab stands on the game's grey plinth.
 - No shops: at the north ends of 1331, 1416, 1471, 1497 and 1531, the last in a low building in front of the gable, and where the white boards of 1560 begin.
 - The ground between the slabs is partly car parks of asphalt; the game has lawn.
+
+## Chimneys
+Where the chimneys and vents stand on each of the 50 houses is read by eye off the city's aerial photo of 2021 (CC0), roof by roof, to about half a metre (`src/buildings/districts/hokegardsgatan-stacks.js`). Pale plaster or sheet on most of them, red brick on the others. Their height (0.9 to 1 m) and exact size are guesses.

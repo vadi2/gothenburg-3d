@@ -1,5 +1,7 @@
 // Which agent has which subject, in plain words, for updates.html. From TASKS.md and "Who builds which house" in CLAUDE.md.
 // A number that is missing here is shown as "T59" alone.
+import { t } from '../language/i18n.js';
+
 export const AGENTS = {
   T01: 'hills and ground', T02: 'trees', T03: 'riding everywhere', T04: 'the rider and the bike', T05: 'faster loading',
   T06: 'smooth riding', T07: 'houses', T08: 'river and harbour', T09: 'monuments and squares', T10: 'trams',
@@ -16,5 +18,5 @@ export const AGENTS = {
   coordinator: 'Coordinator', other: 'Another agent',
 };
 
-/** "T07, houses", or a neutral name. */
-export const agentName = (id) => (!/^T\d/.test(id) ? AGENTS[id] ?? AGENTS.other : AGENTS[id] ? `${id}, ${AGENTS[id]}` : id);
+/** "T07, houses", or a neutral name, in the language of the visitor. */
+export const agentName = (id) => (!/^T\d/.test(id) ? t(AGENTS[id] ?? AGENTS.other) : AGENTS[id] ? `${id}, ${t(AGENTS[id])}` : id);

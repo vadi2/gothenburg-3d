@@ -1,5 +1,5 @@
 // The player's bike lights at night: glowing lamps and a pool of light on the road ahead. No real light source:
-// adding one would recompile the shader of every material in the city at dusk. Built the first time it gets dark.
+// adding one would recompile the shader of every material in the city at dusk. Built behind the loading screen, hidden by day.
 import * as THREE from 'three';
 
 const ACROSS = 5, ALONG = 9;           // vertices of the beam
@@ -45,7 +45,7 @@ export function createLights(ctx, model, { front, frontAt, rear, rearAt }) {
       gl_FragColor = vec4(1.0, 0.93, 0.76, across * across * along * 0.5 * night);
     }`));
   beam.material.side = THREE.DoubleSide;
-  beam.frustumCulled = false;
+  beam.name = 'bike-beam'; beam.frustumCulled = false;
   // A child of the model, so it hides with it, but its vertices are placed on the ground in world space.
   beam.matrixAutoUpdate = beam.matrixWorldAutoUpdate = false;
   model.add(beam);
