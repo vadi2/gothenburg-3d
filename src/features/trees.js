@@ -440,23 +440,27 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
   // In woods nobody has mapped them all: a jittered grid where crowns are seen, thinned a little by smooth noise.
   const share = (STEP * STEP) / 10000;
   // The city first, with the lots it always had, then the strips beyond its edge
-  const [west, south, east, north] = extent, inCity = (x, z) => x >= west && x <= east && z >= -north && z <= -south;
-  for (const [x0, z0, x1, z1] of [[west, -north, west + Math.ceil((east - west) / CELL) * CELL, Math.ceil((north - south) / CELL) * CELL - north], ...REAL]) for (let z = z0; z < z1; z += STEP) {
-    yield;
-    for (let x = x0; x < x1; x += STEP) {
-      const px = x + grid() * STEP, pz = z + grid() * STEP, roll = grid();
-      const h = mask.at(px, pz) === WOOD && !byArbour(px, pz) && tall(px, pz);
-      if (!h || (x0 !== west && inCity(px, pz)) || roll > PER_HA * MAX_GROVE * share) continue; // cheap reject before the noise
-      // Under a closed roof of leaves the trees stand evenly.
-      const lump = noise(px / 38, pz / 38);
-      const grove = Math.min(MAX_GROVE, Math.max(0.35, lump * 4));
-      const there = dense.at(px, pz) * 9.8; // mapped trees per hectare around here
-      if (roll > (PER_HA * grove - there) * share || crowded(px, pz, 3.2)) continue;
-      rand = from(Math.round(px * 10), Math.round(pz * 10));
-      const k = patch(px, pz, 0.6);
-      const stood = trees.length;
-      add(px, pz, k > 1 - BIRCHES ? BIRCH : LINDEN, 1);
-      if (trees.length > stood) grow(trees[stood], h);
+  const [west, south, east, north] = extent, city = [west, -north, east, -south];
+  const inCity = (x, z) => x >= west && x <= east && z >= -north && z <= -south;
+  for (const area of [city, ...REAL]) {
+    const [x0, z0, x1, z1] = area;
+    for (let z = z0; z < z1; z += STEP) {
+      yield;
+      for (let x = x0; x < x1; x += STEP) {
+        const px = x + grid() * STEP, pz = z + grid() * STEP, roll = grid();
+        const h = mask.at(px, pz) === WOOD && !byArbour(px, pz) && tall(px, pz);
+        if (!h || (area !== city && inCity(px, pz)) || roll > PER_HA * MAX_GROVE * share) continue; // cheap reject before the noise
+        // Under a closed roof of leaves the trees stand evenly.
+        const lump = noise(px / 38, pz / 38);
+        const grove = Math.min(MAX_GROVE, Math.max(0.35, lump * 4));
+        const there = dense.at(px, pz) * 9.8; // mapped trees per hectare around here
+        if (roll > (PER_HA * grove - there) * share || crowded(px, pz, 3.2)) continue;
+        rand = from(Math.round(px * 10), Math.round(pz * 10));
+        const k = patch(px, pz, 0.6);
+        const stood = trees.length;
+        add(px, pz, k > 1 - BIRCHES ? BIRCH : LINDEN, 1);
+        if (trees.length > stood) grow(trees[stood], h);
+      }
     }
   }
   for (const t of trees) if (t.high && !t.pine && t.sp !== SPRUCE) { spread(t); if (++n % 1000 === 0) yield; }

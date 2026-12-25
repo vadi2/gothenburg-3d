@@ -1,7 +1,8 @@
 """Evergreens, woods that no map has and surveyed trees, from the City of Gothenburg's own data, and how tall trees are (T46).
 
 Usage: python3 -I pipeline/crowns.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, pyproj, pyshp, shapely, tifffile)
-Run after build_trees.py; it changes trees.json, trees.bin and rocks.json (see OVERGROWN), and writes canopy.json and canopy.bin. Running it twice changes nothing.
+Run after build_trees.py; it changes trees.json, trees.bin and rocks.json (see OVERGROWN), and writes canopy.json and canopy.bin. Run beyond_edge_green.py after it, every time: that
+puts back the trees beyond the edge of the map and widens canopy.json to the frame trees.js reads. The two together change nothing when run again.
 
 Sources, both by Göteborgs Stad, CC0, no account needed (that of the heights: canopy.py):
   Ortofoto 2025  the aerial photo, taken before the leaves came out: bare crowns are rough and grey-brown, lawns smooth and green
@@ -142,7 +143,7 @@ def colour(path):
 
 
 def patch(F, q, west=WEST, north=NORTH):
-    """The squares of 2 m of one of the places below in F, a grid of them that begins at west and north."""
+    """The squares of 2 m of one of the places above in F, a grid of them that begins at west and north."""
     return F[(north - q[3]) // FINE:(north - q[1]) // FINE, (q[0] - west) // FINE:(q[2] - west) // FINE].reshape(-1, F.shape[-1])
 
 

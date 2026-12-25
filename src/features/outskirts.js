@@ -225,11 +225,11 @@ function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
     fu > fv ? a + (b - a) * fu + (e - b) * fv : a + (e - d) * fu + (d - a) * fv);
 }
 
-/** Is there one of the real streets of REAL here, its pavement included, or a path? `more`: m beside a path that count too. */
-function onStreet(ctx, x, z, more) {
+/** Is there one of the real streets of REAL here, its pavement included, or a path? */
+function onStreet(ctx, x, z) {
   if (!inReal(x, z)) return false;
   const near = (reach, beside, filter) => { const r = ctx.nearestRoad(x, z, reach, filter); return r && r.dist < r.seg.width / 2 + beside; };
-  return near(9, 2.2, (s) => s.width >= 4.5) || near(4, more, (s) => s.width < 4.5);
+  return near(9, 2.2, (s) => s.width >= 4.5) || near(4, 0.5, (s) => s.width < 4.5);
 }
 
 /** The parts of a line, whose points are close together, where hidden(x, z) is false. */
@@ -265,7 +265,7 @@ async function streetGeometries(ctx, { way, streets, widths, unit, x0, z0 }, gri
     const line = dense(mapped, STREET_STEP), highway = kind < HIGHWAYS || (kind === RAMP && line[0][0] < WEST);
     let kept = [line];
     if (kind === HEDGE) {
-      const crossed = (x, z) => onStreet(ctx, x, z, 0.5), fine = inReal(...line[0]) ? dense(mapped, 1) : [];
+      const crossed = (x, z) => onStreet(ctx, x, z), fine = inReal(...line[0]) ? dense(mapped, 1) : [];
       if (fine.some((p) => crossed(...p))) kept = shown(fine, crossed);
     } else if (kind !== BED && !highway) kept = shown(line, inReal);
     for (const part of kept) if (part.length > 1) runs.push([s, part]);

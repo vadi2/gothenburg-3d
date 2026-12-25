@@ -13,8 +13,6 @@ import json, pathlib, sys, time
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
-import pyarrow.dataset as ds
-import pyarrow.fs as pafs
 import pyarrow.parquet as pq
 import shapely
 from PIL import Image, ImageDraw
@@ -25,7 +23,6 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves th
 import asphalt_yards, beyond_edge, canopy, crowns, pack
 from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, polys, proj_geom, rings
 from build_trees import ROW_STEP, kind
-from extract_overture import RELEASE, THEMES
 from measure_heights import Remote
 
 ROUND = 150                                 # m beyond the line all around: the other half of what it cuts through
@@ -34,7 +31,7 @@ NEAR = shapely.union_all([CLIP.buffer(ROUND, join_style="mitre"), *STRIPS.values
 WIDE = -4300, -4600, 4800, 2700             # m west, south, east, north: what is fetched
 SMALL = 20                                  # m2, as in build_city.py
 WOOD = 150                                  # m2, as in build_trees.py
-# canopy.json: m east and south of its first square, and how many squares of 10 m a row has. trees.js has the same numbers. crowns.py fills those of the city
+# canopy.json: m east and south of its first square, and how many squares of 10 m a row has. trees.js has the first two as well. crowns.py fills those of the city
 WEST, NORTH, ACROSS = -4200, -3000, 884
 SQUARES = {"east": (3700, 1920, 2120), "southwest": (-4200, -3030, 2610)}  # west, north and side of a square round each strip, m
 TILES = {"east": (3000, -1000, 5000, 2000), "southwest": (-5000, -5000, -1000, -3000)}  # and whole km round it: west, south, east, north
@@ -48,12 +45,7 @@ FULL = {"pitch", "sand", "plaza", "pedestrian", "playground", "construction"}   
 def fetch(raw, name):
     """A layer of Overture Maps for the wider area."""
     path = raw / "edge" / f"{name}.parquet"
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        f, (x0, y0), (x1, y1) = (lambda k: ds.field("bbox", k)), beyond_edge.lonlat(*WIDE[:2]), beyond_edge.lonlat(*WIDE[2:])
-        where = (f("xmax") >= x0) & (f("xmin") <= x1) & (f("ymax") >= y0) & (f("ymin") <= y1)
-        s3 = pafs.S3FileSystem(anonymous=True, region="us-west-2")
-        pq.write_table(ds.dataset(f"overturemaps-us-west-2/release/{RELEASE}/theme={THEMES[name]}", filesystem=s3, format="parquet").to_table(filter=where), path, compression="zstd")
+    beyond_edge.fetch(path, WIDE, name)
     return pq.read_table(path).to_pylist()
 
 
@@ -113,7 +105,7 @@ def painted(shapes, west, north, side):
 def evergreens(raw, areas):
     """For each area (m, west, south, east, north, whole km) a mask with one square per crowns.FINE m: True where it is evergreen, if it is wood at all."""
     cut = {}
-    tiles = {(i, j): None for x0, y0, x1, y1 in areas for j in range(y1 // 1000 - 1, y0 // 1000 - 1, -1) for i in range(x0 // 1000, x1 // 1000)}
+    tiles = [(i, j) for x0, y0, x1, y1 in areas for j in range(y1 // 1000 - 1, y0 // 1000 - 1, -1) for i in range(x0 // 1000, x1 // 1000)]
     spots = {q: [(i, j) for i in range(q[0] // 1000, q[2] // 1000 + 1) for j in range(q[1] // 1000, q[3] // 1000 + 1)
                  if 1000 * i < q[2] and 1000 * j < q[3]] for q in (*crowns.GREEN, *crowns.BROWN)}
     wanted = list(dict.fromkeys([*tiles, *(t for ts in spots.values() for t in ts)]))

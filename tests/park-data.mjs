@@ -80,15 +80,18 @@ for (const o of OVALS) {
 const { REAL } = await import('../src/core/beyond-edge.js'), { pitches } = JSON.parse(readFileSync('public/data/pitches.json')), forest = readLayer('trees');
 for (const [x, y, c] of [[38890, 8550, 'pitch'], [38000, -15000, 'allotments'], [38700, 3900, 'sand']]) check(`There is ${c} at ${x / 10}, ${-y / 10}`, landuse.some((l) => l.c === c && on(x, y, l)), 'landuse.json');
 for (const [x, z] of [[2464, 1837], [3911, -898], [3889, -855]]) check(`The court at ${x}, ${z} is for football, on artificial turf`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 3 && p[5] === 'football' && p[6] === 'turf'), 'pitches.json');
-const everyTree = Object.values(forest.trees);
+const stems = Object.values(forest.trees).flatMap((l) => l.flatMap((v, i) => (i % 2 ? [] : [[v / 10, -l[i + 1] / 10]])));
 for (const [i, [x0, z0, x1, z1]] of REAL.entries()) {
-  const n = everyTree.reduce((sum, l) => sum + l.reduce((k, v, j) => k + (j % 2 === 0 && v > 10 * x0 && v < 10 * x1 && -l[j + 1] > 10 * z0 && -l[j + 1] < 10 * z1 && (i === 0 || -l[j + 1] > 41500)), 0), 0);
+  const n = stems.filter(([x, z]) => x > x0 && x < x1 && z > (i ? 4150 : z0) && z < z1).length; // in the south-west what lies south of the old edge
   check(`The strip ${i ? 'south-west' : 'east'} of the edge has its own trees`, n > (i ? 1000 : 6000), `${n} of them mapped, surveyed or seen in a photo`);
 }
 for (const [x, z] of [[-3420, 4240], [-3275, 4356], [4150, -350]]) check(`There is a wood at ${x}, ${z}`, forest.woods.some((w) => on(10 * x, -10 * z, w)), 'trees.json');
-// The golf course: sand where it lies now, and an open yard for the greenkeepers.
-const sands = landuse.filter((l) => l.c === 'bunker').length;
-check('The golf course has its bunkers', sands >= 40, `${sands}`);
-const parkedTrees = everyTree.reduce((n, l) => n + l.reduce((k, v, j) => k + (j % 2 === 0 && Math.hypot(v - 32990, l[j + 1] + 22120) < 110), 0), 0);
+check('The canopy map has the frame that trees.js reads', readLayer('canopy').rows.every(({ h }) => h.length === 884) && /WEST = -4200, NORTH = -3000/.test(readFileSync('src/features/trees.js', 'utf8')), 'beyond_edge_green.py goes after crowns.py');
+const { areas: asphalt } = JSON.parse(readFileSync('public/data/car-parks.json'));
+check('No asphalt over the sand of that school yard', ![[38700, 3900], [38900, 4650], [38600, 4180]].some(([x, y]) => asphalt.some((r) => on(x, y, { r }))), 'car-parks.json');
+// The golf course: sand where the photo of 2025 has it and none where the map had it, and an open yard for the greenkeepers.
+const bunker = ([x, z]) => landuse.some((l) => l.c === 'bunker' && on(10 * x, -10 * z, l));
+check("The golf course's bunkers lie where they do now", [[3496, 3154], [3483, 2878], [3263, 2263]].every(bunker) && ![[3422, 2607], [3413, 2630], [3455, 2138], [3180, 2398]].some(bunker), 'golf_bunkers.py');
+const parkedTrees = stems.filter(([x, z]) => Math.hypot(x - 3299, z - 2212) < 11).length;
 check('No tree in the yard of the golf course', !parkedTrees && !forest.woods.some((w) => on(32950, -22150, w)), `${parkedTrees} trees`);
 process.exit(failed ? 1 : 0);

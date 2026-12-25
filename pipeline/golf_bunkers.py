@@ -2,7 +2,7 @@
 And no trees in the greenkeepers' yard, where the map has a wood.
 
 Usage: python3 -I pipeline/golf_bunkers.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, shapely)
-Source: the aerial photo of 2025 (Ortofoto, Göteborgs Stad, CC0) in the tiles that crowns.py fetches: nothing else on a golf course is as white as their sand.
+Source: the aerial photo of 2025 (Ortofoto, Göteborgs Stad, CC0) in the tiles that crowns.py fetches: little else on a golf course is as white as their sand (see NEITHER).
 Run it after beyond_edge_green.py; running it again changes nothing.
 """
 import json, pathlib, sys
@@ -58,7 +58,8 @@ def without_yard(wood):
     return [{"r": rings(q)} for q in polys(p.difference(YARD)) if q.area > 150]
 
 
-def main(raw, data):
+def main(raw="data-raw", data="public/data"):
+    raw, data = pathlib.Path(raw), pathlib.Path(data)
     path = data / "landuse.json"
     layer = json.loads(path.read_text())
     outline = lambda a: shapely.Polygon(np.reshape(a["r"][0], (-1, 2)) / 10).buffer(0)
@@ -80,4 +81,4 @@ def main(raw, data):
 
 
 if __name__ == "__main__":
-    main(*(pathlib.Path(a) for a in (sys.argv[1:] + ["data-raw", "public/data"][len(sys.argv) - 1:])))
+    main(*sys.argv[1:])
