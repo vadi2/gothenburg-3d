@@ -23,8 +23,10 @@ the aerial photo shows a tall pale roof with dormers there and the measured heig
 Sveagatan (1976 to 1980), and of the houses with pale roofs at Majorsgatan, are not described anywhere we looked (searched again 24 December 2026). Seen from
 the air: brown sheet at Sveagatan, balconies on the yard side of the long block and on the south side of the two southern ones; white sheet at Majorsgatan. The map gives
 the long block (-791,1409) and the corner (-784,1454) the wall colour `#FF9E6B`, read as yellow-brown brick (see linneplatsen-and-slottsskogen.md); the same brick at -803,1465,
-that these three are the ones of 1976 to 1980, and the pale plaster at Majorsgatan are assumed. The northern corner (-806,1364) and the house beside it (-827,1363) look older:
-round bays with turret roofs, pale yellow walls to the yard.
+that these three are the ones of 1976 to 1980, and the pale plaster at Majorsgatan are assumed. The northern corner, Sveagatan 1 (-806,1364), is older
+(the survey dates Djupedalsgatan's houses to 1902 to 1912): cream plaster over a red-brown brick ground floor with round arches of grey stone, a stepped stone portal, dark
+brown sashes, three round bays with roofs of their own, one with iron balconies; grey-brown sheet. `src/features/landmarks/sveagatan-1.js`. Only the portal and what is beside it is seen
+in a photograph; the front to Djupedalsgatan is a guess. The house beside it (-827,1363) has a bay with a turret roof and pale yellow walls to the yard; its front is not known.
 **Not built.** The ochre sheet bays and panels of block 3's houses of 1972, the tower at Kastellgatan 16, the front gables and
-arched windows in Annedal, the round bays and turrets at -806,1364, and the iron balconies on Sveagatan.
+arched windows in Annedal, the bay at -827,1363, and the iron balconies on Sveagatan.
 **Wrong on the map.** The building at -391,1533 beside the school is gone: a playground in 2025.
