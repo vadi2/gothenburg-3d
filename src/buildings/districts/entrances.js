@@ -4,6 +4,7 @@ import { inside } from '../shapes.js';
 
 const NEAR = 0.8; // m between a mapped door and the wall
 const SHORT = 5; // m of wall: a shorter one often has no room for a door. A house whose doors all are in such walls keeps the ones it had.
+const LOW = 30; // dm: a house no higher than that has no room over a mapped door, and keeps its own
 const NO_HOUSE = new Set(['garage', 'shed', 'service']); // these have doors or openings of their own kind
 // [x, z] on a wall. Guesses, because nobody has mapped these: in the middle of the wall towards the street or the path, which the city's aerial photo of 2025 shows.
 const BY_HAND = [
@@ -18,6 +19,7 @@ const BY_HAND = [
   [1312.0, 2001.7], [1298.1, 1997.5], [1284.8, 1993.5], [1270.9, 1989.3],
   [1322.6, 1968.2], [1308.6, 1964.0], [1295.1, 1959.9], [1281.1, 1955.8],
   [1333.6, 1934.5], [1319.3, 1930.0], [1305.6, 1925.8], [1291.3, 1921.3],
+  [1739.0, 2266.3], // the white house whose yard has a new shed at its door
   [1474.7, 1926.5], // Utlandagatan, behind the brick slab
   // Eklandagatan's rows, to the street and to the yard
   [1204.6, 1378.3], [1189.1, 1379.2], [1205.5, 1398.5], [1190.2, 1399.3], [1206.5, 1418.8], [1191.2, 1419.6], [1209.3, 1480.4], [1194.3, 1481.2],
@@ -45,7 +47,7 @@ export function settle(buildings) {
     own.set(house, [...(own.get(house) ?? []), doors[i], doors[i + 1]]);
     room.set(house, Math.max(room.get(house) ?? 0, best.L));
   }
-  for (const [b, list] of own) if (!NO_HOUSE.has(b.c) && room.get(b) >= SHORT) b.doors = list;
+  for (const [b, list] of own) if (!NO_HOUSE.has(b.c) && b.h > LOW && room.get(b) >= SHORT) b.doors = list;
   return 0; // it sets no looks
 }
 
