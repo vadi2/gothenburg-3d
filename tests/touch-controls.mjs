@@ -1,5 +1,6 @@
 // Touch controls test: emulates a phone, uses real multi-touch events. Build first (npm run build).
 // Usage: node tests/touch-controls.mjs [outDir]
+// run-all: 121 s, 5.9 GB
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
