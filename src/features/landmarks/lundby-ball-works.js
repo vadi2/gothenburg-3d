@@ -8,7 +8,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { edges, lid, UNLIT } from './facade.js';
 import { onWall, rod } from './on-wall.js';
 
-const BRICK = paint('#a1563a', 'brick'), INFILL = paint('#ad4c2e', 'brick'), EDGE = paint('#85472f', 'brick'), TAN = paint('#ab8b66', 'ochre'), FOOT = paint('#8f8a81', 'step');
+const BRICK = paint('#a96f56', 'brick'), INFILL = paint('#b2664a', 'brick'), EDGE = paint('#8a5a48', 'brick'), TAN = paint('#ab8b66', 'ochre'), FOOT = paint('#8f8a81', 'step');
 const COPPER = paint('#a3c8ae', 'copper'), FELT = paint('#5d646b', 'roofing'), SHADE = paint('#b3b6b9', 0), WHITE = paint('#dddeda', 0), GLASS = paint('#31404a', 0), PIPE = paint('#6f4a3a', 0), DOOR = paint('#4d5a4e', 'wood');
 
 // Local frame: x along the south front from its west corner, z south; y = 0 is the ground at the gateway, the rest heights over that.
@@ -40,7 +40,7 @@ function build(p, f, drop) {
   for (const e of [M[1], M[3]]) plain(f, e, foot, CORNICE);
   wingFront(f, wing, foot); corner(p, f, T, foot, make);
   // Plain walls with a few windows: the wing's end and back, and the west end.
-  quiet(make(side([113.6, -9.4], RING[4]), 6), foot, [[2.4, 1.1], [5, 1.1], [7.6, 1.1]]);
+  quiet(make(side(CORNER[2], RING[4]), 6), foot, [[2.4, 1.1], [5, 1.1], [7.6, 1.1]]);
   quiet(make(N[4], 7), foot, [[4.4, 2.9], [11.4, 2.9]]); quiet(make(N[5], 11), foot, [[2.4, 0.8]]); plain(f, N[7], foot, CORNICE); quiet(make(N[6], 8), foot, [[1.5, 0.8], [4, 0.8], [6.5, 0.8]]);
   quiet(make(N[10], 9), foot, [[4.6, 2.9], [11.9, 2.9]]);
   roofs(p, f, N, M);

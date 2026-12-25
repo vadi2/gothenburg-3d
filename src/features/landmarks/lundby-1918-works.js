@@ -7,7 +7,7 @@ import { lid, rect } from './facade.js';
 import { onWall } from './on-wall.js';
 import { pierced, plain, round, side } from './lundby-ball-works.js';
 
-const BRICK = paint('#94503a', 'brick'), EDGE = paint('#75402f', 'brick'), FOOT = paint('#8f8a81', 'step'), SHEET = paint('#d5d8d7', 0), DARK = paint('#4b5a59', 0), COPPER = paint('#8fb0a2', 'copper');
+const BRICK = paint('#9c6b59', 'brick'), EDGE = paint('#7d5647', 'brick'), FOOT = paint('#8f8a81', 'step'), SHEET = paint('#d5d8d7', 0), DARK = paint('#575b5c', 0), COPPER = paint('#8fb0a2', 'copper');
 const TILE = paint('#c2704a', 'tile'), SEDUM = paint('#6f6846', 'roofing'), WHITE = paint('#dddeda', 0), PANEL = paint('#c3c5c2', 0), DOOR = paint('#3f3a34', 'wood'), UNIT = paint('#e4e6e5', 0);
 
 // Local frame: x to the east wall, z south from the joint between 1918 and 1942; y = 0 is the ground halfway along the east side, 15.7 m, the rest heights over that.
@@ -50,7 +50,7 @@ function works(f, foot, make) {
     const k = make(e, 5), D = -1.1;
     f.quad(DARK, k.P(t0, CORNICE, 0.1), k.P(e.len, CORNICE, 0.1), k.P(e.len + (e === north ? D : 0), EAVE, D), k.P(t0 - (e === west ? D : 0), EAVE, D), [k.N[0], 0.4, k.N[2]]);
     for (const t of places) {
-      const [x, , z] = k.P(t, 0, -0.1); f.window(x, z, k.N[0], k.N[2], 20, 1.9, 2.3, { arch: 1.5, frame: WHITE, fw: 0.1, out: 0.05, depth: 0.12, bars: [2, 1], lit: 0.3 });
+      const [x, , z] = k.P(t, 0, -0.1); f.window(x, z, k.N[0], k.N[2], 20, 1.9, 2.3, { arch: 0.8, frame: WHITE, fw: 0.1, out: 0.05, depth: 0.12, bars: [2, 1], lit: 0.3 });
       for (const s of [-1.05, 1.05]) f.tri(DARK, k.P(t + s, 19.9, -0.1), k.P(t + s, 22.3, -0.1), k.P(t + s, 22.3, -1), k.A.map((v) => v * Math.sign(s)));
       f.quad(DARK, k.P(t - 1.05, 22.35, -0.02), k.P(t + 1.05, 22.35, -0.02), k.P(t + 1.05, 22.6, -1.05), k.P(t - 1.05, 22.6, -1.05), [0, 1, 0]);
     }
@@ -64,7 +64,7 @@ function tower(p, f, foot, make) {
   pierced(make(north, 11), 0, north.len, [[foot, 1.9, FOOT], [1.9, top, BRICK]], [{ t: 1.2, w: 0.8, holes: [[0.6, 1.5], [11.7, 12.9]], pane: one }, { t: 2.2, w: 0.9, holes: [[15.8, 17.3]], pane: one }, { t: 3.5, w: 0.8, holes: [[0.6, 1.5], [3.2, 4], [11.7, 12.9]], pane: one }]);
   plain(f, cut, foot, top, BRICK); for (const e of [inner, west]) plain(f, e, EAVE - 0.4, top, BRICK);
   make(east, 12).quad(DOOR, 2.1, 4.1, 7.2, 9.1, 0.03);
-  for (const [e, t, wide] of [[east, 3.05, 1.7], [north, 2.4, 2]]) { const [x, , z] = make(e, 13).P(t, 0, 0); f.window(x, z, ...e.n, 20, wide, 2.7, { arch: 1.75, frame: WHITE, fw: 0.12, out: 0.05, depth: 0.12, bars: [2, 1], lit: 0.4 }); }
+  for (const [e, t, wide] of [[east, 3.05, 1.7], [north, 2.4, 2]]) { const [x, , z] = make(e, 13).P(t, 0, 0); f.window(x, z, ...e.n, 20, wide, 2.7, { arch: 0.95, frame: WHITE, fw: 0.12, out: 0.05, depth: 0.12, bars: [2, 1], lit: 0.4 }); }
   for (const [i, e] of [east, cut, north].entries()) { const w = make(e, 14 + i); w.box(EDGE, 0, e.len, CORNICE - 0.45, CORNICE, 0, 0.45); w.box(DARK, 0, e.len, CORNICE, CORNICE + 0.12, 0, 0.55); w.box(FOOT, 0, e.len, 2.1, 2.35, 0, 0.25); }
   const lip = p.grow(TOWER, 0.7);
   f.band(TOWER, top - 0.1, top + 0.12, 0.7, DARK); lid(f, lip, [-4.2, -35.6], (x) => (x === -4.2 ? top + 1 : top + 0.12), SHEET);
@@ -73,12 +73,13 @@ function tower(p, f, foot, make) {
 
 /** The plain half of 1942: a band of windows on every floor. */
 function south(f, foot, make) {
-  const [front, east, , west] = round(NEW), rows = [...FLOORS.slice(0, 4), [20, 21.9]].map(([a, b]) => [a, Math.max(b, a + 1.9)]);
+  const [front, east, joint, west] = round(NEW), rows = [...FLOORS.slice(0, 4), [20, 21.9]].map(([a, b]) => [a, Math.max(b, a + 1.9)]);
   for (const [i, [e, n]] of [[front, 4], [east, 7], [west, 7]].entries()) {
     const w = make(e, 20 + i), s = e.len / n;
     pierced(w, 0, e.len, [[foot, 1.2, FOOT], [1.2, EAVE, BRICK]], spread(0, e.len, n).map((t) => ({ t, w: s - 0.9, holes: rows, pane: { widths: [1, 1, 1] } })));
     for (const [a] of rows) w.box(FOOT, 0, e.len, a - 0.14, a, 0, 0.1);
   }
+  plain(f, joint, foot, EAVE); // stands a little out of the older half
 }
 
 /** The office wing: three floors, arched windows on the lower two, and a tiled roof with a row of low windows along its raised middle. */
@@ -90,7 +91,7 @@ function office(p, f, foot, make) {
     w.box(EDGE, 0, e.len, 4.3, 4.55, 0, 0.12);
     if (e !== north) for (const [k, t] of places.entries()) for (const [y, h] of [[2.1, 1.5], [5.5, 2.1]]) {
       const [x, , z] = w.P(t, 0, 0), gate = e === east && k === 2 && y < 3; // the way in, under the middle window
-      f.window(x, z, ...e.n, gate ? g : y, wide, gate ? 2.9 : h, { arch: gate ? 2.2 : h - 0.55, frame: gate ? DOOR : WHITE, fw: 0.1, out: 0.04, depth: 0.12, bars: [1, 1], lit: 0.4, ...(gate && { glass: DOOR, bars: [1, 0] }) });
+      f.window(x, z, ...e.n, gate ? g : y, wide, gate ? 2.9 : h, { arch: gate ? 0.7 : 0.5, frame: gate ? DOOR : WHITE, fw: 0.1, out: 0.04, depth: 0.12, bars: [1, 1], lit: 0.4, ...(gate && { glass: DOOR, bars: [1, 0] }) });
     }
   }
   const gable = make(north, 33); // balconies at the west end of the gable
@@ -107,7 +108,7 @@ function office(p, f, foot, make) {
   for (let i = 1; i < 4; i++) f.tri(BRICK, P(face[0][0], face[0][1], peak), P(...face[i], peak), P(...face[i + 1], peak), [0, 0, -1]);
   for (const t of [6.6, 8.6]) gable.pane(t - 0.7, t + 0.7, 11.8, 13.2, { d: 0.09, depth: 0.05, widths: [1, 1], frame: WHITE });
   for (const s of [X.e, X.w]) p.box(0.14, 0.16, z1 - z0, DARK, s, OFFICE - 0.05, (z0 + z1) / 2);
-  for (const z of [-46.5, -53.5]) { p.box(1.5, 2.4, 0.9, BRICK, -15.6, 14, z); p.box(1.65, 0.15, 1.05, DARK, -15.6, 16.4, z); }
+  for (const z of [-46.5, -53.5]) { p.box(1.5, 2.4, 0.9, BRICK, -15.6, 15.2, z); p.box(1.65, 0.15, 1.05, DARK, -15.6, 16.4, z); }
 }
 
 /** What stands west of the works: a square block under a pyramid roof, ducts, a lift, and the low entrance building with its links. */
@@ -116,7 +117,7 @@ function yard(p, f, foot, make) {
   for (const [i, [e, n]] of [[front, 4], [back, 4], [west, 5]].entries()) pierced(make(e, 40 + i), 0, e.len, [[foot, 1.2, FOOT], [1.2, YARD, BRICK]], spread(0, e.len, n).map((t) => ({ t, w: 1.35, holes: FLOORS, pane: { widths: [1, 1] } })));
   f.band(BLOCK, YARD - 0.3, YARD, 0.4, DARK); lid(f, p.grow(BLOCK, 0.4), [-24.7, -6.9], (x, z) => (x === -24.7 && z === -6.9 ? YARD + 3.4 : YARD), COPPER);
   for (const [ring, top] of [[DUCTS, 24.6], [LIFT, 19.7]]) { const [x, z] = [(ring[0][0] + ring[1][0]) / 2, (ring[0][1] + ring[2][1]) / 2]; f.walls(ring, foot, top, ring === LIFT ? BRICK : DARK); f.band(ring, top - 0.2, top, 0.12, PANEL); lid(f, ring, [x, z], top, DARK); }
-  for (const x of [-22, -20.8, -19.6]) for (const z of [-17.6, -15.6]) p.cyl(0.4, 0.4, 0.8, UNIT, x, 24.6, z, 10);
+  for (const x of [-22, -20.8, -19.6]) for (const z of [-17.6, -15.6]) p.cyl(0.4, 0.4, 0.8, 10, UNIT, x, 25, z);
   for (const [i, e] of round(ENTRANCE).entries()) {
     const w = make(e, 50 + i), n = Math.round(e.len / 3.2);
     pierced(w, 0, e.len, [[foot, 0.3, FOOT], [0.3, 5.3, PANEL]], spread(0, e.len, n).map((t) => ({ t, w: e.len / n - 0.35, holes: [[1.2, 4.1]], pane: { widths: [1, 1], blinds: 0.15 } })));
@@ -139,8 +140,8 @@ function roof(p, f) {
   // The raised skylight across the middle, two rows of coolers, and the chimney at the north end.
   const [a, b] = [-18, -5]; for (const s of [-1, 1]) { Q(PANEL, [a, 25.6, -3], [b, 25.6, -3], [b, 24.6, -3 + s * 1.2], [a, 24.6, -3 + s * 1.2]); f.quad(DARK, [a, 24.6, -3 + s * 1.2], [b, 24.6, -3 + s * 1.2], [b, EAVE, -3 + s * 1.2], [a, EAVE, -3 + s * 1.2], [0, 0, s]); }
   for (const [x, s] of [[a, -1], [b, 1]]) { f.tri(PANEL, [x, 24.6, -4.2], [x, 24.6, -1.8], [x, 25.6, -3], [s, 0, 0]); f.quad(DARK, [x, EAVE, -4.2], [x, EAVE, -1.8], [x, 24.6, -1.8], [x, 24.6, -4.2], [s, 0, 0]); }
-  for (const z of [-25, -20]) { p.box(2.4, 1.7, 4.6, UNIT, -11.9, 23.5, z); for (const dz of [-1.7, -0.6, 0.6, 1.7]) for (const dx of [-0.55, 0.55]) p.cyl(0.36, 0.36, 0.08, DARK, -11.9 + dx, 25.2, z + dz, 8); }
-  p.box(1.5, 6, 1, BRICK, -13.2, 20.5, -37.6); p.box(1.65, 0.3, 1.15, DARK, -13.2, 26.5, -37.6);
+  for (const z of [-25, -20]) { p.box(2.4, 1.7, 4.6, UNIT, -11.9, 24.5, z); for (const dz of [-1.7, -0.6, 0.6, 1.7]) for (const dx of [-0.55, 0.55]) p.cyl(0.36, 0.36, 0.08, 8, DARK, -11.9 + dx, 25.38, z + dz); }
+  p.box(1.5, 6, 1, BRICK, -13.2, 23.5, -37.6); p.box(1.65, 0.3, 1.15, DARK, -13.2, 26.5, -37.6);
 }
 
 export default [{ name: 'Lundby, works of 1918', at: [-2574.5, -600], origin: [-2572.8, -612.1], heading: 13.81, door: [0.5, -15], open: true, solids: [OLD, NEW, TOWER, SHAFT, WING, BLOCK, DUCTS, LIFT, ENTRANCE, ...LINKS], fine: true, build }];
