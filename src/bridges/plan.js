@@ -526,7 +526,7 @@ export const fits = (a, segments, shore) => stamp(segments, shore).every((v, i) 
  *   per deck: street, profile, major, land 1 or lifted by a railway on land 2, length over water, number of samples;
  *   per sample its x, z, height above the ground and ground height, column by column, each as the change of the step from the one before;
  *   per sample: wet 1, up 2, shared 4, foot 8, gapL x 16, gapR x 256 (gaps in half metres, 0 for none);
- *   number of cells over holes, per cell its place and the heights of its corners (holes.js).
+ *   number of cells over holes, per cell its place and the heights of its corners in cm (holes.js).
  */
 export function packPlan({ segments, shore, ground }) {
   const copy = segments.map((s) => ({ ...s })); // the streets themselves are cut by openPlan()
@@ -543,7 +543,7 @@ export function packPlan({ segments, shore, ground }) {
   for (const { wet, up, piece: q, foot } of pts) out.push(wet | up << 1 | !!q?.shared << 2 | !!foot << 3 | (q?.gapL ?? 0) * 2 << 4 | (q?.gapR ?? 0) * 2 << 8);
   const cells = findHoles(decks.filter((d) => !isJetty(d)), shore.inWater, ground);
   out.push(cells.length);
-  for (const { i, j, y } of cells) out.push(i, j, ...y.map((v) => Math.round(v * UNITS)));
+  for (const { i, j, y } of cells) out.push(i, j, ...y.map((v) => Math.round(v * 100)));
   return Int32Array.from(out);
 }
 
@@ -582,6 +582,6 @@ export function openPlan(a, segments) {
     q.gapL = (more >> 4 & 15) / 2 || null; q.gapR = (more >> 8 & 15) / 2 || null;
     q.l = d.hw + (q.gapL ?? 0.4); q.r = d.hw + (q.gapR ?? 0.4);
   }
-  const holes = Array.from({ length: a[F + n] }, (_, k) => { const [i, j, ...y] = a.subarray(F + n + 1 + 6 * k, F + n + 7 + 6 * k); return { i, j, y: y.map((v) => v / UNITS) }; });
+  const holes = Array.from({ length: a[F + n] }, (_, k) => { const [i, j, ...y] = a.subarray(F + n + 1 + 6 * k, F + n + 7 + 6 * k); return { i, j, y: y.map((v) => v / 100) }; });
   return { decks, owned, deckAt, heightOn, trackAt, holes };
 }

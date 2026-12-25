@@ -125,9 +125,9 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
     const x = (i + 0.5) * CELL, z = (j + 0.5) * CELL, on = surfaceAt(x, z);
     if (!on || on.cap || Math.sqrt(on.off) > on.piece.d.hw - 0.1) continue; // only the rim that reaches under a deck
     n++;
-    if (Math.abs(on.y - at(x, z)) > most) { most = Math.abs(on.y - at(x, z)); where = `${x}, ${z}`; }
+    if (at(x, z) - on.y > most) { most = at(x, z) - on.y; where = `${x}, ${z}`; }
   }
-  check('what closes them is level with the decks around', n > 100 && most < 0.2, `at most ${most.toFixed(2)} m at ${where}, ${n} places`);
+  check('what closes them stays below the decks around', n > 100 && most < 0.05, `at most ${most.toFixed(2)} m at ${where}, ${n} places`);
   const water = [[-600, 130], [1403, 325], [-172, 675], [2007, 2578.1]].filter(([x, z]) => at(x, z) !== null);
   check('the water beside bridges and between jetties stays open', !water.length && holes.length < 4000, `${holes.length} cells, closed: ${water.join(' ') || 'none'}`);
   const kind = (x, z) => decks.filter((d) => d.s.c === 'footway' && d.wet && d.pts.some((p) => Math.hypot(p.x - x, p.z - z) < 4)).map(isJetty);

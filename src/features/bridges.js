@@ -963,7 +963,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     const kerbAt = (side, gap, w) => {
       if (gap === null || d.land || major || pier || colour !== 'paving') return false;
       const o = side * (w + 0.3), n = deckAt((a.x + b.x) / 2 + a.nx * o, (a.z + b.z) / 2 + a.nz * o, (a.y + b.y) / 2, d)?.piece;
-      return !!n && !n.d.land && (!n.d.rail || n.d.s.c === 'tram') && !PATHS.has(n.d.s.c); // a tram runs in the carriageway
+      return !!n && !n.d.land && (!n.d.rail || (n.d.s.c === 'tram' && gap <= 1.5)) && !PATHS.has(n.d.s.c); // close to a tram as well: it mostly runs in the carriageway
     };
     const kerbL = kerbAt(1, q.gapL, q.l), kerbR = kerbAt(-1, q.gapR, q.r);
     for (const [k, side] of [[kerbL, 1], [kerbR, -1]]) if (k) {
@@ -999,8 +999,8 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     const under = (gap, w) => (d.land && gap !== null ? hw : w);
     if (d.land ? hangs(a, b) : a.h > 1 || b.h > 1) structure.strip(a, b, under(q.gapL, q.l), -under(q.gapR, q.r), -thick, body);
     // Where a hole beside it is closed (holes.js), one goes straight on there.
-    const outer = [[1, q.gapL, q.l], [-1, q.gapR, q.r]].flatMap((e) => (d.sides ? [[a, b]] : besideHoles(a, b, e[0] * (hw + 0.25), holeAt, (x, z) => inWater(x, z) && !deckAt(x, z, a.y + 1, d))).map((part) => [...e, ...part]));
-    for (const [side, gap, w, a, b] of outer) {
+    const outer = [[1, q.gapL, q.l], [-1, q.gapR, q.r]].flatMap((e) => (d.sides ? [[a, b]] : besideHoles(a, b, e[0] * (hw + 0.25), holeAt, inWater, (x, z) => !!deckAt(x, z, a.y + 1, d))).map((part) => [...e, ...part]));
+    for (const [side, gap, w, a, b, dry] of outer) {
       if (gap !== null || (cut && !edgeFree(cut, side, w))) continue;
       const o = side * w, h = Math.min(a.h, b.h);
       if (d.sides) { // stone.js, iron.js or vasa.js draws this side in one go
@@ -1022,7 +1022,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
         structure.wall(a, b, o, solid ? -Math.max(a.h, b.h) - 0.6 : -thick, 0.12, body);
         structure.strip(a, b, o, o - side * 0.3, 0.12, body);
       }
-      if (!(a.wet || b.wet || h > 0.6)) continue;
+      if (dry || !(a.wet || b.wet || h > 0.6)) continue;
       // Nor between the path of a river bridge and the street beside it that is still on the ground, about as high.
       const ex = (a.x + b.x) / 2 + a.nx * (o + side * 0.3), ez = (a.z + b.z) / 2 + a.nz * (o + side * 0.3);
       if (major && inStreet(ex, ez) && Math.abs(ground(ex, ez) - (a.y + b.y) / 2) < 0.6) continue;
@@ -1048,14 +1048,17 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
   }
 }
 
-/** The parts of the edge from a to b, o to the side of the middle, that lie beside no hole which is closed. Next to one, only those with open water beyond. */
-function besideHoles(a, b, o, holeAt, open) {
+/** The parts of the edge from a to b, o to the side of the middle, that lie beside no hole which is closed: [from, to, dry: next to one, with the quay beyond]. */
+function besideHoles(a, b, o, holeAt, inWater, onDeck) {
   const N = 6, shut = Array.from({ length: N }, (_, k) => { const p = mix(a, b, (k + 0.5) / N); return holeAt(p.x + p.nx * o, p.z + p.nz * o) !== null; });
-  if (!shut.includes(true)) return [[a, b]];
+  if (!shut.includes(true)) return [[a, b, false]];
   const parts = [], at = (k) => (k === 0 ? a : k === N ? b : { ...mix(a, b, k / N), h: a.h + (b.h - a.h) * k / N, tilt: a.tilt + (b.tilt - a.tilt) * k / N, wet: a.wet || b.wet });
-  for (let k = 0, from = 0; k <= N; k++) if (k === N || shut[k]) { if (k > from) parts.push([at(from), at(k)]); from = k + 1; }
-  const beyond = o + 0.6 * Math.sign(o);
-  return parts.filter(([p, q]) => { const m = mix(p, q, 0.5), x = m.x + m.nx * beyond, z = m.z + m.nz * beyond; return open(x, z) && holeAt(x, z) === null; });
+  for (let k = 0, from = 0; k <= N; k++) if (k === N || shut[k]) {
+    const m = mix(a, b, (from + k) / 2 / N), beyond = o + 0.6 * Math.sign(o), x = m.x + m.nx * beyond, z = m.z + m.nz * beyond;
+    if (k > from && holeAt(x, z) === null && !onDeck(x, z)) parts.push([at(from), at(k), !inWater(x, z)]);
+    from = k + 1;
+  }
+  return parts;
 }
 
 /** One side of a jetty between two samples: edge beam, handrail, and what it stands on. Left out where another piece joins. */

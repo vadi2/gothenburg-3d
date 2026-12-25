@@ -12,7 +12,7 @@ const UNDER = 0.03;       // m below the decks: it reaches a little under them
 /** The cells that close the holes between these decks, which are no jetties (there the water is meant to show): [{ i, j, y }], x = i * CELL, z = j * CELL, y at (i, j), (i + 1, j), (i, j + 1) and (i + 1, j + 1). */
 export function findHoles(decks, inWater, ground) {
   const low = decks.filter((d) => !d.land && !d.major && (!d.rail || d.s.c === 'tram'));
-  const pieces = low.flatMap((d) => d.pts.filter((p) => p.piece).map((p) => shape(p.piece))), done = new Set(), out = [];
+  const pieces = low.flatMap((d) => d.pts.filter((p) => p.piece).map((p) => shape(p.piece))), done = new Set(), corners = new Map(), out = [];
   for (const d of low) {
     const own = pieces.filter((q) => q.d === d);
     if (!d.wet || d.rail || !own.length) continue;
@@ -45,11 +45,16 @@ export function findHoles(decks, inWater, ground) {
       const held = [...rim].filter((k) => !Number.isNaN(cover[k])).map((k) => ({ i: k % w + i0 + 0.5, j: Math.floor(k / w) + j0 + 0.5, y: cover[k] }));
       if (held.length < 2 || Math.max(...held.map((c) => c.y)) - Math.min(...held.map((c) => c.y)) > FLOOR) continue;
       for (const k of rim) if (Number.isNaN(cover[k])) { const i = k % w + i0 + 0.5, j = Math.floor(k / w) + j0 + 0.5; held.push({ i, j, y: ground(i * CELL, j * CELL) + UNDER }); } // the quay, just below its coping
-      /** Between the decks and the quay around it. */
+      const quay = (i, j) => { const k = (j - j0) * w + i - i0; return rim.has(k) && Number.isNaN(cover[k]); }, deck = (i, j) => !Number.isNaN(cover[(j - j0) * w + i - i0]);
+      /** Between the decks and the quay around it; on the quay itself on the ground. Holes next to each other share their corners. */
       const height = (i, j) => {
+        const key = `${i},${j}`, four = [[i - 1, j - 1], [i, j - 1], [i - 1, j], [i, j]];
+        if (corners.has(key)) return corners.get(key);
         let sum = 0, y = 0;
         for (const c of held) { const f = 1 / ((c.i - i) ** 2 + (c.j - j) ** 2); sum += f; y += f * c.y; }
-        return y / sum - UNDER;
+        y = four.some(([a, b]) => quay(a, b)) && !four.some(([a, b]) => deck(a, b)) ? ground(i * CELL, j * CELL) : y / sum - UNDER;
+        corners.set(key, y);
+        return y;
       };
       // A little further under the decks: the tip of a wedge is narrower than a cell.
       const under = new Set([...rim].filter((k) => !Number.isNaN(cover[k])));
@@ -77,17 +82,18 @@ export function overHoles(cells) {
   };
 }
 
-/** What a piece of a deck covers, as it is drawn: between its two edges, each a straight line. */
+/** What a piece of a deck covers, as drawDeck() in features/bridges.js draws it: the deck, and lower down what fills the gap to the next one. */
 function shape({ a, b, d, gapL, gapR }) {
   const l = d.hw + (gapL ?? 0), r = d.hw + (gapR ?? 0);
   const ring = [[a, l], [b, l], [b, -r], [a, -r]].map(([p, o]) => [p.x + p.nx * o, p.z + p.nz * o]), xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
-  const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1;
+  const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, filler = d.kerb > 0.1 ? 0.3 : 0.03 + d.lift / 2 + d.kerb; // 0.3: the asphalt beside a kerb
   return { d, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), at(x, z) {
     for (let i = 0, sign = 0; i < 4; i++) {
       const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % 4], c = (bx - ax) * (z - az) - (bz - az) * (x - ax);
       if (c && sign && Math.sign(c) !== sign) return null;
       sign ||= Math.sign(c);
     }
-    return a.y + (b.y - a.y) * Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2));
+    const off = Math.abs((x - a.x) * dz - (z - a.z) * dx) / Math.sqrt(l2);
+    return a.y + (b.y - a.y) * Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)) - (off > d.hw ? filler : 0);
   } };
 }
