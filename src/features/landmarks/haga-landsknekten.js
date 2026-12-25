@@ -5,7 +5,7 @@
 // Heights are the map's. Guesses: the exact colours, how many pilasters there are and where, the middle house below its upper windows, doors, side streets and yards. Signs are left out.
 import { paint } from '../../core/landmark-kit.js';
 import { front, spread } from './haga-corners.js';
-import { eaves, floors, gable, meet, SHOP, skin, under, walls, way } from './haga-dragonen.js';
+import { counter, eaves, floors, gable, meet, SHOP, skin, under, walls, way } from './haga-dragonen.js';
 import { foot, slab, upright } from './haga-kanonen.js';
 import { back, low } from './linne-east.js';
 import { edge, ledge, off } from './linne-row.js';
@@ -21,9 +21,13 @@ const WOOD = ringOf([[-560.5, 979.4], [-573.3, 1012.3], [-563.8, 1014.9], [-554.
 const MIDDLE = ringOf([[-530.7, 981.6], [-532.3, 991.3], [-522.5, 992.9], [-520.4, 982.5]]);
 const CORNER = ringOf([[-520.4, 982.5], [-522.5, 992.9], [-514.2, 994.2], [-516.5, 1004.1], [-517.9, 1009.4], [-508, 1011.2], [-502.5, 987.8], [-505, 984]]);
 const ANNEX = ringOf([[-524.5, 1003.1], [-525.6, 1007.9], [-517.9, 1009.4], [-516.5, 1004.1]]);
+// The fronts on Haga Nygata, and how far along them the windows of the wooden house and of the corner house stand.
+const NORTH = [WOOD, MIDDLE, CORNER].map((ring) => round(ring).at(-1)), along = (e, xs) => xs.map((x) => ((place(x, 0)[0] - e.a[0]) * e.len) / (e.b[0] - e.a[0]));
+const AXES = [along(NORTH[0], [-533.2, -536.7, -539.7, -543.3, -548.5, -552.8, -555.1, -559]), along(NORTH[2], [-506.6, -509.1, -511.7, -514.3, -516.8, -519.3])];
 
 export default [
-  { name: 'Haga Nygata, south side from Skolgatan to Östra Skansgatan', at: [-552, 985], also: [[-526.5, 987], [-513, 989]], origin: O, heading: 0, door: place(-531, 980.6), build: (p, f, drop) => { wood(p, f, drop); middle(p, f, drop); corner(p, f, drop); } },
+  { name: 'Haga Nygata, south side from Skolgatan to Östra Skansgatan', at: [-552, 985], also: [[-526.5, 987], [-513, 989]], origin: O, heading: 0, door: place(-531, 980.6), build: (p, f, drop) => { wood(p, f, drop); middle(p, f, drop); corner(p, f, drop); },
+    shops: [counter(NORTH[0], [1, 3].map((i) => AXES[0][i]), AXES[0][2], 2.7, 6.4), counter(NORTH[0], [4, 6].map((i) => AXES[0][i]), AXES[0][5], 2.7, 6.4), counter(NORTH[1], [3.6, 7.6], 5.7, 2.5, 8.4), counter(NORTH[2], [2, 4].map((i) => AXES[1][i]), AXES[1][3], 2.7, 9.1)] },
 ];
 
 /* ---------- the wooden corner house, 1859 ---------- */
@@ -31,9 +35,8 @@ function wood(p, f, drop) {
   const WALL = flat('#a3a595'), SHADE = flat('#8f9182'), TRIM = flat('#e6e3d6'), y = 6.4, H = 9.6, BAND = 3.2;
   const E = round(WOOD), [west, south, yardE, yardS, party, north] = E;
   f.walls(WOOD, -drop, y, WALL);
-  const X = (x) => ((place(x, 0)[0] - north.a[0]) * north.len) / (north.b[0] - north.a[0]);
   const plans = [
-    { e: north, up: [-533.2, -536.7, -539.7, -543.3, -548.5, -552.8, -555.1, -559].map(X), pil: [-535, -541.5, -545.9, -550.7, -557].map(X), doors: [2, 5], shops: true },
+    { e: north, up: AXES[0], pil: along(north, [-535, -541.5, -545.9, -550.7, -557]), doors: [2, 5], shops: true },
     { e: west, up: spread(0.6, west.len - 0.6, 13), pil: [], doors: [4, 9], shops: false },
   ];
   for (const { e, up, pil, doors, shops } of plans) {
@@ -43,7 +46,7 @@ function wood(p, f, drop) {
       if (doors.includes(i)) return way(p, F, t, 1.1, 2.6);
       const s = low(p, e, t, shops ? 0.6 : 0.95); F.window(t, s, 1.05, 2.7 - s, { frame: TRIM, bar: SASH, bars: [1, shops ? 0 : 1], fw: 0.17, out: 0.05, depth: 0.1, lit: shops ? 0.8 : 0.42 });
     });
-    // Pilasters over the upper floor, between a ledge and a plain beam under the eaves; on Östra Skansgatan only between every third pair of windows.
+    // Pilasters over the upper floor, between a ledge and a plain beam under the eaves; on Östra Skansgatan only between groups of two or three windows.
     const list = pil.length ? pil : [3, 6, 9, 11].map((i) => (up[i - 1] + up[i]) / 2);
     for (const t of [0.2, ...list, e.len - 0.2]) { F.keep(t - 0.25, t + 0.25, BAND, y); f.pilaster(e, t, BAND + 0.15, 5.86, 0.3, 0.09, TRIM); }
     F.strips(0.22, 0.045, 0.4, BAND - 0.12, SHADE); F.strips(0.22, 0.045, BAND + 0.16, 5.84, SHADE);
@@ -61,26 +64,25 @@ function wood(p, f, drop) {
 /* ---------- the landshövdingehus in the middle ---------- */
 function middle(p, f, drop) {
   const L = { band: 2.95, eave: 8.4, boards: flat('#d1cfc3'), shade: flat('#a5a397'), trim: flat('#e6e3d6'), clay: plaster('#b7ab99'), joint: null, party: [0, 2], streets: [3] }, H = 11.5, y = L.eave;
-  const E = round(MIDDLE), [west, yard, east, north] = E, F = front(f, north), axes = [1.8, 3.6, 5.7, 7.6, 9.7]; F.trim = L.trim;
-  walls(p, f, E, drop, L); floors(F, axes, [3.6, 6.2], L, 1.55);
+  const E = round(MIDDLE), [west, yard, east, north] = E, F = front(f, north), axes = [1.8, 3.6, 5.7, 7.6, 9.4]; F.trim = L.trim;
+  walls(p, f, E, drop, L); floors(F, axes, [3.6, 5.95], L, 1.55);
   axes.forEach((t, i) => { if (i === 2) return way(p, F, t, 1.15, 2.4); const s = low(p, north, t, 0.6); F.window(t, s, 1.15, 2.5 - s, SHOP(L.clay, 1.15)); });
   skin(p, f, F, L); F.drain(0.2, -drop, y - 0.3, PIPE, 0.12);
   const [[n0, n1]] = eaves(f, E, [3], y, 0.55, L.trim), R0 = mid(east.a, east.b), R1 = mid(west.a, west.b), a = off(yard.a, yard.n, 0.4), b = off(yard.b, yard.n, 0.4);
   slab(f, TILE, V(n0, y), V(n1, y), V(R1, H), V(R0, H)); slab(f, TILE, V(a, y), V(b, y), V(R0, H), V(R1, H)); under(f, L.trim, y, a, yard.a, yard.b, b);
   gable(f, L.boards, n1, a, y, R1, H, west.n, [north.b, n1]); gable(f, L.boards, b, n0, y, R0, H, east.n, [north.a, n0]);
-  back(f, E, [1], [0.95, 3.6, 6.2], { frame: L.trim, bar: SASH });
+  back(f, E, [1], [0.95, 3.6, 5.95], { frame: L.trim, bar: SASH });
   for (const x of [-530.4, -523.4]) f.chimney(...place(x, 987.2), H - 0.6, H + 1.1, 0.9, 0.7, CHIM);
 }
 
 /* ---------- the landshövdingehus on the corner of Skolgatan ---------- */
 function corner(p, f, drop) {
-  const L = { band: 3, eave: 9.1, boards: flat('#d6d9d5'), shade: flat('#a6aaa7'), trim: flat('#e3e5e0'), clay: plaster('#a39a8d'), joint: null, party: [0, 4], streets: [5, 6, 7] }, FRIEZE = 3.65, H = 12.3, y = L.eave, S = [4, 6.8];
+  const L = { band: 3, eave: 9.1, boards: flat('#d6d9d5'), shade: flat('#a6aaa7'), trim: flat('#e3e5e0'), clay: plaster('#a39a8d'), joint: null, party: [0, 4], streets: [5, 6, 7] }, FRIEZE = 3.65, H = 12.3, y = L.eave, S = [4, 6.55];
   const E = round(CORNER), [west, yardS, yardW, lower, south, east, cut, north] = E;
   walls(p, f, E, drop, L);
-  const X = (x) => ((place(x, 0)[0] - north.a[0]) * north.len) / (north.b[0] - north.a[0]);
-  for (const [e, ts, doors] of [[north, [-506.6, -509.1, -511.7, -514.3, -516.8, -519.4].map(X), [3]], [east, spread(0.6, east.len - 0.8, 9), [3, 7]], [cut, [cut.len / 2], [0]]]) {
+  for (const [e, ts, doors] of [[north, AXES[1], [3]], [east, spread(0.6, east.len - 0.8, 9), [3, 7]], [cut, [cut.len / 2], [0]]]) {
     const F = front(f, e); F.trim = L.trim; floors(F, ts, S, L, 1.65);
-    ts.forEach((t, i) => { if (doors.includes(i)) return way(p, F, t, e === cut ? 1.35 : 1.15, 2.6); const s = low(p, e, t, 0.55); F.window(t, s, 1.15, 2.7 - s, SHOP(L.clay, 1.15)); });
+    ts.forEach((t, i) => { if (doors.includes(i)) return way(p, F, t, e === cut ? 1.35 : 1.15, e === east ? 2.8 : 2.6); const s = low(p, e, t, 0.55); F.window(t, s, 1.15, 2.7 - s, SHOP(L.clay, 1.15)); });
     // A band of upright boards between the ground floor and the first row of windows; level boards only above it.
     F.keep(0, e.len, 0, FRIEZE + 0.12); skin(p, f, F, L); for (let i = 1, n = Math.round(e.len / 0.3); i < n; i++) F.block((e.len * i) / n, 0.05, L.band + 0.24, FRIEZE, 0.02, L.shade);
     ledge(f, e, FRIEZE, FRIEZE + 0.1, 0.1, L.trim); if (e !== cut) F.drain(e === north ? e.len - 0.2 : 0.3, -drop, y - 0.3, PIPE, 0.12);
@@ -94,7 +96,7 @@ function corner(p, f, drop) {
   back(f, E, [1, 2], [1, S[0], S[1]], { frame: L.trim, bar: SASH });
   for (const [x, z, w] of [[-519.5, 988.3, 0.9], [-510.6, 989.2, 1], [-510.3, 997.2, 0.9], [-511.3, 1001.5, 0.9]]) f.chimney(...place(x, z), H - 0.6, H + 1.1, w, 0.7, CHIM);
   // The low wing across the yard, one slope up to the wall of the new house behind it.
-  const A = round(ANNEX), [aw, as, ae, an] = A, h = 7.2, top = 9.6, o0 = off(an.a, an.n, 0.35), o1 = off(an.b, an.n, 0.35);
+  const A = round(ANNEX), [aw, as, ae, an] = A, h = 7.2, top = 9, o0 = off(an.a, an.n, 0.35), o1 = off(an.b, an.n, 0.35);
   f.walls(ANNEX, -drop, h, L.boards); slab(f, TILE, V(o0, h), V(o1, h), V(aw.b, top), V(as.b, top)); under(f, L.trim, h, o0, an.a, an.b, o1);
   upright(f, L.boards, aw.n, V(o1, h), V(aw.b, h), V(aw.b, top)); upright(f, L.boards, ae.n, V(o0, h), V(as.b, h), V(as.b, top)); upright(f, L.boards, as.n, V(as.a, h), V(as.b, h), V(as.b, top), V(as.a, top));
   back(f, A, [3], [1.1, 4.4], { frame: L.trim, bar: SASH });

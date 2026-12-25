@@ -13,14 +13,15 @@ import { at } from './school-jarntorget.js';
 
 const flat = (h) => paint(h, 0);
 const RED = paint('#b0665a', 'copper'), TILE = paint('#b07c62', 'tile'), RIM = paint('#8a4a42', 'copper'), CHIM = paint('#a57a68', 'brick'), POLISHED = paint('#62534d', 'granite'), STONE = paint('#a39c91', 'granite');
-const WALL = flat('#cbc4b0'), SHADE = flat('#a39c89'), WHITE = flat('#ebe7da'), GREY = flat('#b4b7b0'), DIM = flat('#989b94'), SASH = flat('#4a4340'), DARK = flat('#1f1d1c'), PIPE = flat('#c3b9ab');
+const WALL = flat('#cbc4b0'), SHADE = flat('#a39c8a'), WHITE = flat('#ebe7da'), GREY = flat('#b4b7b0'), DIM = flat('#989b94'), SASH = flat('#4a4340'), DARK = flat('#1f1d1c'), PIPE = flat('#c3b9ab');
 const V = ([x, z], y) => [x, y, z], O = [-485, 994], place = (x, z) => [x - O[0], z - O[1]], ringOf = (list) => list.map(([x, z]) => place(x, z));
 const round = (ring) => ring.map((a, i) => edge(a, ring[(i + 1) % ring.length])), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 /** Where the line through `a` along `u` meets the line through `b` along `v`. */
 const cross = (a, u, b, v) => { const k = ((b[0] - a[0]) * v[1] - (b[1] - a[1]) * v[0]) / (u[0] * v[1] - u[1] * v[0]); return [a[0] + u[0] * k, a[1] + u[1] * k]; };
 
-// The plan runs with the house on its left, from the corner of the two streets; a small cut corner in the yard is left out.
-const PLAN = ringOf([[-495.1, 985.3], [-499.5, 1003.3], [-491.3, 1005.3], [-489, 995.2], [-473, 996.6], [-472.1, 986.7]]);
+// The plan runs with the house on its left, from the corner of the two streets; the two round bays in the yard are parts of their own.
+const BAYS = [[[-487.6, 995.3], [-486.4, 995.6], [-486.4, 997.1], [-485.4, 998.3], [-483.9, 998.4], [-482.5, 997.4], [-482.4, 995.8]], [[-479.3, 996], [-479.3, 997.4], [-478.3, 998.7], [-476.1, 998], [-476, 996.3]]].map(ringOf);
+const PLAN = ringOf([[-495.1, 985.3], [-499.5, 1003.3], [-490.4, 1005.5], [-487.6, 995.3], [-473, 996.6], [-472.1, 986.7]]);
 const EAVE = 8.1, H = 11.6, SPLIT = 14.6; // SPLIT = how far along Haga Nygata the plain part under the gable begins
 
 export default [
@@ -29,11 +30,12 @@ export default [
 
 /** Two slanting boards that meet over a pointed window. */
 function peak(f, e, t, y, half, rise, d = 0.16, hex = WHITE) {
-  const n = e.n, P = (u, v, q) => { const [x, z] = off(at(e, t + u), n, q); return [x, v, z]; }, w = 0.17;
+  const n = e.n, P = (u, v, q) => { const [x, z] = off(at(e, t + u), n, q); return [x, v, z]; }, w = 0.17, l = at(e, 0), r = at(e, 1);
   for (const s of [-1, 1]) {
     f.quad(hex, P(s * half, y, d), P(0, y + rise, d), P(0, y + rise + w, d), P(s * half, y + w, d), [n[0], 0, n[1]]);
     f.quad(hex, P(s * half, y + w, 0), P(0, y + rise + w, 0), P(0, y + rise + w, d), P(s * half, y + w, d), [0, 1, 0]);
     f.quad(hex, P(s * half, y, 0), P(0, y + rise, 0), P(0, y + rise, d), P(s * half, y, d), [0, -1, 0]);
+    f.quad(hex, P(s * half, y, 0), P(s * half, y, d), P(s * half, y + w, d), P(s * half, y + w, 0), [s * (r[0] - l[0]), 0, s * (r[1] - l[1])]);
   }
 }
 
@@ -73,19 +75,21 @@ function chapel(p, f, drop) {
   // Roof: a saddle along Skolgatan with its gable over Haga Nygata, and one along Haga Nygata that runs into it at the same height.
   const u = [(west.b[0] - west.a[0]) / west.len, (west.b[1] - west.a[1]) / west.len], v = [(north.b[0] - north.a[0]) / L, (north.b[1] - north.a[1]) / L], along = (q, d) => [q[0] + u[0] * d, q[1] + u[1] * d];
   const RS = mid(south.a, south.b), RN = cross(RS, u, north.a, v), RE = mid(east.a, east.b), J = cross(RS, u, RE, v), out = 0.85, eave = 0.5;
-  const w0 = along(off(west.a, west.n, eave), -out), w1 = off(west.b, west.n, eave), g0 = along(RN, -out), v0 = along(s, -out), n0 = off(north.a, north.n, eave), n1 = cross(s, u, n0, v), I = meet(yardE, yardS, 0.4), e0 = off(yardE.a, yardE.n, 0.4), e1 = off(yardS.b, yardS.n, 0.4);
+  const we = cross(off(west.a, west.n, eave), u, north.a, v), w0 = along(we, -out), w1 = off(west.b, west.n, eave), g0 = along(RN, -out), v0 = along(s, -out), n0 = off(north.a, north.n, eave), n1 = cross(s, u, n0, v), I = meet(yardE, yardS, 0.4), e0 = off(yardE.a, yardE.n, 0.4), e1 = off(yardS.b, yardS.n, 0.4);
   slab(f, TILE, V(w0, y), V(w1, y), V(RS, H), V(g0, H)); slab(f, TILE, V(g0, H), V(v0, y), V(n1, y), V(J, H)); slab(f, TILE, V(J, H), V(I, y), V(e0, y), V(RS, H));
   slab(f, RED, V(n0, y), V(n1, y), V(J, H), V(RE, H)); slab(f, RED, V(I, y), V(e1, y), V(RE, H), V(J, H));
-  upright(f, GREY, north.n, V(s, y), V(west.a, y), V(RN, H)); gable(f, WALL, w1, e0, y, RS, H, south.n, [west.b, w1]); gable(f, WALL, e1, n0, y, RE, H, east.n, [north.a, n0]);
+  upright(f, GREY, north.n, V(s, y), V(we, y), V(RN, H)); upright(f, GREY, north.n, V(west.a, y - 0.17), V(we, y - 0.17), V(we, y), V(west.a, y)); gable(f, WALL, w1, e0, y, RS, H, south.n, [west.b, w1]); gable(f, WALL, e1, n0, y, RE, H, east.n, [north.a, n0]);
   // Undersides and edge boards: the wide verge of the gable, the eaves along both streets and in the yard.
-  for (const [a, b] of [[west.a, along(west.a, -out)], [s, v0]]) { f.quad(WHITE, V(a, y - 0.04), V(RN, H - 0.04), V(g0, H - 0.04), V(b, y - 0.04), [0, -1, 0]); f.quad(WHITE, V(b, y - 0.24), V(g0, H - 0.24), V(g0, H), V(b, y), [north.n[0], 0, north.n[1]]); f.quad(WHITE, V(b, y - 0.24), V(g0, H - 0.24), V(g0, H), V(b, y), [-north.n[0], 0, -north.n[1]]); }
-  under(f, WHITE, y - 0.05, along(west.a, -out), west.a, west.b, w1, w0); under(f, WHITE, y - 0.05, n0, north.a, s, n1); under(f, WALL, y, e0, yardE.a, yardE.b, I); under(f, WALL, y, I, yardS.a, yardS.b, e1);
+  for (const [a, b] of [[we, w0], [s, v0]]) { f.quad(WHITE, V(a, y - 0.04), V(RN, H - 0.04), V(g0, H - 0.04), V(b, y - 0.04), [0, -1, 0]); f.quad(WHITE, V(b, y - 0.24), V(g0, H - 0.24), V(g0, H), V(b, y), [north.n[0], 0, north.n[1]]); f.quad(WHITE, V(b, y - 0.24), V(g0, H - 0.24), V(g0, H), V(b, y), [-north.n[0], 0, -north.n[1]]); }
+  under(f, WHITE, y - 0.05, west.a, west.b, w1, we); under(f, WHITE, y - 0.05, n0, north.a, s, n1); under(f, WALL, y, e0, yardE.a, yardE.b, I); under(f, WALL, y, I, yardS.a, yardS.b, e1);
   f.quad(RIM, V(w0, y - 0.17), V(w1, y - 0.17), V(w1, y + 0.02), V(w0, y + 0.02), [west.n[0], 0, west.n[1]]); f.quad(RIM, V(n0, y - 0.17), V(n1, y - 0.17), V(n1, y + 0.02), V(n0, y + 0.02), [north.n[0], 0, north.n[1]]);
-  upright(f, WHITE, north.n, V(w0, y - 0.17), V(along(west.a, -out), y - 0.24), V(along(west.a, -out), y + 0.4), V(w0, y));
   // The small gable over the pale bay.
   const m = off(at(north, GATE), north.n, eave), a = off(at(north, 12.05), north.n, eave), b = off(at(north, 14.62), north.n, eave), top = y + 1.7, deep = off(at(north, GATE), north.n, -((1.7 / (H - y)) * 5.2)), N = [north.n[0], 0, north.n[1]];
-  f.tri(WHITE, V(a, y - 0.05), V(b, y - 0.05), V(m, top - 0.05), N); f.tri(TILE, V(a, y), V(m, top), V(deep, top), [0, 1, 0]); f.tri(TILE, V(b, y), V(m, top), V(deep, top), [0, 1, 0]);
+  f.tri(WHITE, V(a, y), V(b, y), V(m, top), N); f.tri(TILE, V(a, y), V(m, top), V(deep, top), [0, 1, 0]); f.tri(TILE, V(b, y), V(m, top), V(deep, top), [0, 1, 0]);
   const Q = edge(a, b); peak(f, Q, edge(a, m).len, y - 0.08, 1.35, 1.72, 0.08);
-  back(f, E, [2, 3], [1, 4.05], { frame: WHITE, bar: SASH });
+  back(f, E, [2], [1, 4.05], { frame: WHITE, bar: SASH });
+  const yard = (e, t) => { for (const h of [1, 4.05]) front(f, e).window(t, h, 1.05, 1.65, { frame: WHITE, bar: SASH, bars: [1, 1], fw: 0.06, out: 0.02, depth: 0 }); };
+  yard(yardS, 6.75); yard(yardS, 13.1);
+  BAYS.forEach((ring, i) => { f.walls(ring, -drop, y - 0.2, WALL); slab(f, RED, ...ring.map((q) => V(q, y - 0.2))); const e = round(ring)[i ? 2 : 3]; yard(e, e.len / 2); });
   for (const [x, z] of [[-487.8, 991.3], [-493, 993.6], [-494.9, 1003.4]]) f.chimney(...place(x, z), H - 0.8, H + 1.1, 0.9, 0.7, CHIM);
 }
