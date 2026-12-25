@@ -3,6 +3,7 @@
 import { Grid } from './spatial.js';
 import { flatToXZArray, hash01 } from './geo.js';
 import LANES from './bike-lanes.json';
+import { streetY } from './street-height.js';
 
 export const BIKE_LANE = 1.5; // m
 const LINE = { w: 0.12, dash: 4, gap: 0 }, OWN = 1;
@@ -65,7 +66,7 @@ export function strokeCorners([[x0, y0], [x1, y1]], w) {
 
 /** Paints strokes at x,z for those who come along ux,uz. up(x, z): m above the ground. */
 function paintStrokes(ctx, wear, flat, strokes, x, z, ux, uz, up) {
-  const pt = ([a, b]) => { const px = x - uz * a + ux * b, pz = z + ux * a + uz * b; return [px, ctx.heightAt(px, pz) + up(px, pz), pz]; };
+  const pt = ([a, b]) => { const px = x - uz * a + ux * b, pz = z + ux * a + uz * b; return [px, streetY(ctx, px, pz) + up(px, pz), pz]; };
   strokes.forEach((stroke, i) => {
     const [[a0, b0], [a1, b1], w = 0.09] = stroke;
     wear.paint(flat, ...strokeCorners(stroke, w).map(pt), Math.hypot(a1 - a0, b1 - b0), hash01(x + i));
