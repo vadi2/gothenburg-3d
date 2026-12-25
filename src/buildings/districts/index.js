@@ -49,6 +49,7 @@ import * as hogsbohojd from './hogsbohojd.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as majornaSlopes from './majorna-slopes.js';
+import * as stigbergstorget from './stigbergstorget.js';
 import * as kyrkbyn from './kyrkbyn.js';
 import * as landala from './landala.js';
 import * as landalaTown from './landala-town.js';
@@ -77,6 +78,7 @@ import * as lindholmen from './lindholmen.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
+import * as porslinsfabriken from './porslinsfabriken.js';
 import * as propellern from './propellern.js';
 import * as rambergsstaden from './rambergsstaden.js';
 import * as linnegatan from './linnegatan.js';
@@ -106,6 +108,7 @@ import * as olivedal from './olivedal.js';
 import * as overas from './overas.js';
 import * as karralund from './karralund.js';
 import * as parkgatan from './parkgatan.js';
+import * as parkingWest from './parking-west.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
 import * as rosendal from './rosendal.js';
@@ -174,6 +177,7 @@ const DISTRICTS = [
   kalltorp,
   karlJohanstorget,
   majornaSlopes,
+  stigbergstorget,
   jattesten,
   johanneberg,
   johannebergNorth,
@@ -222,7 +226,9 @@ const DISTRICTS = [
   overas,
   karralund,
   parkgatan,
+  parkingWest,
   molndal,
+  porslinsfabriken,
   ringon,
   rosendal,
   sandarna,
