@@ -91,7 +91,7 @@ export default {
     ctx.onUpdate(() => {
       if (!pitches || !ctx.terrain) return;
       work ??= lay(ctx, pitches, material, ground, bare);
-      ctx.spare(() => { const step = work.next(); if (step.done) pitches = null; return step.done || step.value; });
+      ctx.spare(() => { const step = work.next(); if (step.done) { pitches = null; ctx.groundLaid = (ctx.groundLaid ?? 0) + 1; } return step.done || step.value; });
     });
   },
 };
