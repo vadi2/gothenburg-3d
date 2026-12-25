@@ -19,6 +19,11 @@ export const LOOKS = {
 };
 const HOUSES = [[2727.8, 2544.8, 'floorGarages'], [3891.3, 3025.4, 'floorStable']];
 
+/** Red solar panels, two on the south slope of each part of the long house, in the photo of 2025: see ../panels.js. */
+export const PANELS = [
+  [2434, 2271, '-4.2:-1.2,-4.9:-1.2,#8f4a42 1.2:4.2,-4.9:-1.2,#8f4a42'], [2458, 2266, '-6.5:-3.5,-4.9:-1.2,#8f4a42 4.1:7.1,-4.9:-1.2,#8f4a42'], [2484, 2268, '-4.4:-1.4,-4.9:-1.2,#8f4a42 1.2:4.2,-4.9:-1.2,#8f4a42'],
+];
+
 export const FLOORS = [...SKAR, ...KALLEBACK, ...ANNEXES];
 
 export function settle(buildings) {
@@ -27,6 +32,8 @@ export function settle(buildings) {
   for (const b of buildings) {
     if (b.mh) continue;
     const floor = houseAt(FLOORS, b.r[0]);
+    const panels = houseAt(PANELS, b.r[0]);
+    if (panels) b.solar = panels[2];
     if (floor) { b.floor = floor[2]; b.dips = 1; } // dips: steps by the ground at the door
     if (houseAt([LEVEL], b.r[0])) b.doors = LEVEL[2]; // too low for giveDoors
   }
