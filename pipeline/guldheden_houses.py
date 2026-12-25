@@ -24,7 +24,7 @@ GONE = [
     (6585, -32195),  # three open bays by the garages, Doktor Forselius Backe
 ]
 
-# x, y in dm of the middle, class, height in dm: low houses half in the slope that the map calls offices, flat-roofed, with paving or a drive in front.
+# x, y in dm of the middle, class, height in dm: low houses half in the slope whose class or height the map has wrong.
 RENAMED = [(-692, -17761, "shed", 30), (249, -18931, "garages", 44),
     (7570, -29295, "garages", 23)]  # its roof lies level with the cars behind it, a storey above the street
 

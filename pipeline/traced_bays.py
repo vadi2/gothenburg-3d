@@ -151,9 +151,10 @@ ROWS = [
     (6699, -32683, 6781, -32850, 8, 50, 27, 26.2),
     (6744, -32047, 6679, -32222, 8, 50, 27, 159.7),
     (6560, -32189, 6608, -32196, 3, 50, 24, 82.9),
-    # 260, -2580: between the two lanes of Doktor Bondesons gata, and 755, -2950: along the garages on Doktor Forselius gata (T52)
-    (2432, -25928, 2518, -25846, 5, 50, 22, 93.0),
-    (2563, -25794, 2718, -25642, 8, 50, 22, 93.0),
-    (2481, -25945, 2745, -25672, 13, 50, 22, 93.0),
+    # 260, -2580: between the two lanes of Doktor Bondesons gata, and 755, -2950: along the garages on Doktor Forselius gata (T52).
+    # The lanes are wider in the game than in the photo: the bays between them are 4.4 m long, or their rows would meet
+    (2432, -25947, 2518, -25859, 5, 44, 22, 93.0),
+    (2563, -25812, 2718, -25652, 8, 44, 22, 93.0),
+    (2481, -25953, 2723, -25689, 12, 44, 22, 93.0),
     (7469, -29370, 7654, -29668, 15, 50, 25, 34.0),
 ]

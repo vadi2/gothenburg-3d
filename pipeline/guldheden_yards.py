@@ -1,4 +1,4 @@
-"""What the yards of the schools in Guldheden, the court of Stora Änggården and the walk before the stand of Slottsskogsvallen are paved with, and the court painted on one of them -> public/data/pitches.json (T52).
+"""What the yards of the schools and kindergartens in Guldheden, a car park and the play place of one court there, the court of Stora Änggården and the walk before the stand of Slottsskogsvallen are paved with, and the court painted on one of them -> public/data/pitches.json (T52).
 
 Usage: python3 -I pipeline/guldheden_yards.py [DATA_DIR]   (default: public/data)
 Run after pitches.py, which makes the file anew. The map has these yards as lawn. Traced on the city's aerial photo of 2025, metres of the
