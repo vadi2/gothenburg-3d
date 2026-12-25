@@ -28,7 +28,7 @@ const LIMITS = {
   'lamp on the kerb': 81, 'mast on the kerb': 28, // or up to 0.6 m into the street. 67 and 18 have nowhere else to go: a wall or another carriageway right behind them, or a track
   'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree in a house beyond the map': 0, 'tree crown in a house': 18, // 8 on 24 December, of 615
   'stop on a street': 0, 'mast on a street': 0,
-  'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
+  'parked car away from the kerb': 0, 'vehicle on a street': 0, 'parked car across a path': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'rails on the hill above a tunnel': 0, 'street under the ground': 0, 'street too steep': 19, // 9 hills on 24 December, after the laser-scanned ground came
   'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0, 'landing across the street': 0,
@@ -176,6 +176,7 @@ try {
           }
         } else if (onStreet(x, z, 0.4, item.gate ? withCars : isStreet) && !(kind === 'mast' && betweenTracks(x, z))) list.push([`${kind} on a street`, x, z]);
         else if (kind === 'tree' && onStreet(x, z, 0, (s) => !s.bridge && !streets.has(s.cls))) list.push(['tree on a path', x, z]); // a stem is solid: nobody rides through it
+        else if (kind === 'vehicle' && !item.kerb && ctx.nearestRoad(x, z, 1, (s) => !s.bridge && !s.tunnel && s.cls !== 'service' && !streets.has(s.cls))) list.push(['parked car across a path', x, z]); // its middle within 1 m of the path's
       }
     }
     // Kerbs end where the carriageway of a side street or a track begins.
