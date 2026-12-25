@@ -27,7 +27,7 @@ sometimes hipped roofs in tile, concrete or sheet, red or black (w).
 | Slab with a bend, Kobergsgatan | 2949,-1444 | White with stretches of cream and rust, balconies all along the south (s) |
 | Slabs in the south | 3022,-1382; 3033,-1344; 3117,-1403 | Grey-white, white, cream (s) |
 | Slabs in the east | 3213,-1516; 3211,-1524; 3183,-1505; 3155,-1486; 3125,-1468; 3114,-1611 | White with grey balconies; two cream-yellow; two beige; ochre with balconies (s) |
-| Homes in brick | 2982,-1614; 3030,-1659; 2984,-1657 | Pink-red brick, low dark grey roofs (s) |
+| Homes in brick | 2982,-1614; 3030,-1659; 2984,-1657 | Pink-red brick, low roofs of blue-grey sheet with a ridge along the middle on the first two, the low one between them flat (a, 2025) |
 | Morängatan 5 | 3079,-1492 | One floor of brick, 1970s, flat dark roof (s) |
 | New house at Åreskutan | 3090,-1443 | Light beige brick, black balconies, pale sheet roof (s) |
 | Below the hill | 2899,-1242; 2896,-1275 | Cream with a grey gable; red-orange (s) |

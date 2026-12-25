@@ -4,7 +4,7 @@ North of Backaplan, x -385 to 1465, z -2545 to -1775. Built from 1962 to 1965 on
 
 **Sources.** The city museum's conservation programme, volume 2 part 2, pages 242 and 243 (Backa 66:B and 66:C). The city's plan description for Brunnsbotorget,
 SBF-2023-00408, with an oblique photo from the south on page 6. Photos on Wikimedia Commons: `Brunnsbo_2013.jpg`, `Brunnsbotorget.jpg`, `Brunnsbokyrkan_2.jpg`, `Brunnsbokyrkan.JPG`.
-The city's aerial photo of 2025 (CC0). None of the photos is in the repository.
+The city's quality programme for the detailed plan Brunnsbo, 1 April 2025, photos on pages 1, 13 and 14 (the estate in the north). The city's aerial photo of 2025 (CC0) and its height data. None of the photos is in the repository.
 
 ## Berättelsegatan: six blocks round yards (-128 to 161, -2422 to -2268)
 Four floors, 1964, N E Eriksson and R Dahlberg for the city's housing company.
@@ -13,7 +13,7 @@ Four floors, 1964, N E Eriksson and R Dahlberg for the city's housing company.
   (measured on the aerial, north side of the yard at -60,-2400). They are on every long side towards the south, also in the yards, and on the outside to the west and east. Between them brick with one or two rows of windows.
 - North sides and the sides towards the yard in the east and west are brick with windows; entrances are recessed, with glazed doors of wood.
 - Chimneys of brick and one or two small vents for every flat. Patios with board fences on the outside to the east, hedges and low walls of natural stone.
-- In the yards four small houses: tiled and hipped at 126,-2354 (white walls), 17,-2329 and -90,-2332; brick under a low grey roof at 123,-2331. A fifth, 15 by 9 m under new orange tiles, at -93,-2385, is not in the map.
+- In the yards four small houses: tiled and hipped at 126,-2354 (white walls), 17,-2329 and -90,-2332; brick under a low grey roof at 123,-2331. A fifth, 15 by 9 m under new orange tiles, at -93,-2383 beside a playground, is not in the map: two footways of the map run through the place.
 - The garage at 88,-2228 is gone: marked parking places in the aerial of 2025. The one at 15,-2227 stands.
 
 ## The slabs (268,-2342; 324,-2394; 364,-2483)
@@ -31,11 +31,31 @@ One stack with three corners near the north end of both long sides.
 Dark box dormers: two small ones for every home to the south-west, one wider one to the north-east. Chimneys clad in black sheet. White panelled porches to the street in the north-east, large windows to the garden, hedges round the gardens.
 
 ## By the square
-- **Brunnsbohallen** (214,-2378), 1964 to 1965, Sven Brolid. A low hall of red brick, black flat roof with a red edge and intakes of brick on it. A steep prism stands on it (214 to 240, -2370 to -2359): glass to the north, white with rows of solar cells to the south.
-- **Brunnsbokyrkan** (196,-2321), 1972, Rolf Bergh. The plan is a star with eight points under a steep pyramid of black sheet with a cross; walls of pale concrete with pebbles, a band of windows under the eaves, blue boards. A low wing of the 1980s with blue boards. A belfry of dark timber beside it.
+- **Brunnsbohallen** (214,-2378), 1964 to 1965, Sven Brolid. A low hall of red brick, black flat roof with a red edge and intakes of brick on it. A steep prism stands on it (214 to 240, -2372 to -2361): glass to the north, white with rows of solar cells to the south. White letters with the name of the square over the glazed entrance, brown sheet at the east end.
+- **Brunnsbokyrkan** (196,-2321), 1972, Rolf Bergh. A square of 12.7 m with a low point on each free side, under a steep pyramid of corrugated black sheet with a cross; walls of pale concrete with pebbles, a band of windows under the eaves, blue boards. A low wing of the 1980s with blue boards. An open belfry of dark timber to the south-east, about 5.5 m high.
 - The restaurant at 186,-2282 is low, dark, with a cut corner.
+
+## Litteraturgatan: the estate in the north (x 320 to 470, z -2720 to -2550)
+Nine floors like the slabs by the square, but **smooth pale panels**, off-white to light grey, under low grey roofs.
+- **Slabs** (399,-2570; 426,-2661): end walls and ground floor in a red like brick; white balconies all along the west, windows only to the east.
+- **Point blocks** (328,-2646; 355,-2610; 331,-2702; 372,-2701): two stacks of balconies in the south gable. Behind those of 355,-2610 the wall is red; 328,-2646 stands on a dark red ground floor, the others on grey.
+- Garages east of the slabs: dark red boards, flat dark roofs, white doors, asphalt between them.
+
+## The schools (x 60 to 210, z -2660 to -2480)
+- **The old school**: long low parts round a court, pale yellow brick, dark roofs that hardly slope. The slab at 162,-2557, 144 m long, and the part at 159,-2634 have one floor more. The courts are asphalt.
+- **The new school** (78,-2518): grey sheet roof with a low ridge, rows of solar panels on the south-west slope; a wing in the north-west with one white slope and one dark. The game has a flat roof there.
+- The pre-school (240,-2551): low, dark roof in several parts, a yard of sand in front.
+
+## The works in the west (x -800 to -500) and by the river (x 1240 to 1560), z -2720 to -2560
+Halls with flat or nearly flat grey roofs, three with a ridge (1480,-2668; 1551,-2652; the largest, 1245,-2588). Yards of asphalt.
+
+## By the river
+- At 1300,-2157 no hall but 13 stacks of site cabins, dark roofs over blue steel frames, two storeys high but for one, round three sides of a paved yard (aerial of 2025; the height is judged from the shadows).
+- The three sheds at 1218,-2328, 1228,-2295 and 1265,-2326 are gone, a cleared site of gravel; marked parking places where the map has a hut at 1299,-1961.
 
 ## In the game
 Right since the first round: walls, roofs, balconies and ends of the blocks, slabs and point blocks, boards and dormers of the row houses.
-**Guesses:** which of the brick blocks' outer sides to the west carry balconies (seen for one of them, -128,-2385); how far balconies stand out; the colour of the brick, read off photos in sunlight.
-**Still different:** the row houses' porches, sheet on their chimneys, the wide dormer to the north-east (two small ones stand there); the hall; the church; shops under the slab at 268,-2342; the missing house in the yard and the garage that is gone; patios.
+Since the second: the church with its belfry and the hall, `src/features/landmarks/brunnsbo.js`; the garage that is gone; the site cabins by the river; the estate, the schools and the works north of z -2545, which were plain boxes until then (`pipeline/beyond_edge.py north`, `pipeline/blocks/brunnsbo.py`); 35 houses on slopes, nearly all villas, whose wall on the uphill side stood too deep in the ground.
+**Guesses:** which of the brick blocks' outer sides to the west carry balconies (seen for one of them, -128,-2385); how far balconies stand out; the colour of the brick, read off photos in sunlight; how high the church (10.8 m), its wing and the prism on the hall (6.3 m over the roof) are, judged from photos and shadows; the backs of both; the walls of all the works, of the new school and of the pre-school; which way the garages open; the ends of the pale slabs beyond the one in the photo.
+**Measured** in the city's height data: the eaves and the roofs of the estate, the old school's eight parts and the works (119 of 141 houses; for most of the rest, sheds and roofs on posts, the survey has nothing; three of those heights are judged by shadows).
+**Still different:** the row houses' porches, sheet on their chimneys, the wide dormer to the north-east (two small ones stand there); shops under the slab at 268,-2342; the restaurant; the house by the playground; patios.
