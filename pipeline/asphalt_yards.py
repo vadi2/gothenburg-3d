@@ -347,6 +347,10 @@ YARDS = {
     "way in to its lower level": [[(-2579, 3907.5), (-2569, 3908.2), (-2568.5, 3911), (-2558, 3912), (-2555, 3918), (-2567, 3917.5), (-2571, 3914), (-2579, 3913.5)]],
     # T74. Behind the flats with eight dormers at Ängsvaktaregatan: the way in from Balsamingatan and the row of cars
     "Ängsvaktaregatan, behind the flats": [[(3126.6, -1191.6), (3132.5, -1192.5), (3136.4, -1187.1), (3142.1, -1178.6), (3146.5, -1171), (3149.8, -1165.4), (3150.6, -1162.4), (3146.4, -1154.8), (3141.8, -1152.6), (3138.6, -1158.5), (3140.9, -1161.2), (3127.6, -1189.1)]],
+    # T74. Between the three flats by the old prison, in front of their garages, down from the path in the north
+    "garages west of 3048,-935": [[(3028.4, -940.5), (3041, -945), (3041, -931.8), (3028.4, -931.8)]],
+    "garages west of 3075,-945": [[(3054, -949.5), (3068, -955), (3068, -943), (3054, -943)]],
+    "garages east of 3075,-945": [[(3081.5, -960), (3094, -962), (3094, -954.5), (3081.5, -954.5)]],
     # T74. The cemetery's works yard east of Danska vägen, the car park beside it, the one round the kiosk and the paving before Östra kapellet
     "works yard of Östra kyrkogården": [[(2292, -872), (2309, -874.5), (2316.5, -870.5), (2329.5, -859.5), (2334.5, -857), (2350.5, -859), (2363, -860.5), (2373.5, -856), (2378, -844), (2381.5, -830.5),
         (2371, -833), (2356, -835.5), (2366.5, -826), (2362, -818.5), (2355.5, -810.5), (2343.5, -818.5), (2335, -807), (2333.5, -801.5), (2326.5, -797), (2316.5, -808.5), (2304, -795), (2296.5, -805),
