@@ -74,7 +74,7 @@ export function wornLanes(s) {
   if (!s.ow && lanes < 3) return { at: [-driveAt(s), driveAt(s)], w: w / 2 };
   return { at: Array.from({ length: lanes }, (_, i) => (i + 0.5) * each - w / 2), w: each };
 }
-/** The dashes between the lanes of a main street: none where it has a single lane. */
+/** The dashes between the lanes of a street: none where it has a single lane. */
 function laneLines(s) {
   const w = roadWidth(s), lanes = laneCount(s);
   return Array.from({ length: lanes - 1 }, (_, i) => ({ ...DASH, off: ((i + 1) / lanes - 0.5) * w }));

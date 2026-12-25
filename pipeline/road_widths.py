@@ -13,6 +13,7 @@ import collections, json, math, pathlib, sys
 
 from shapely.geometry import LineString
 
+STUB = 150                            # dm: a street shorter than this takes the width of the one it goes on from
 STREETS = ("tertiary", "unclassified")
 ISLAND, LANE = 10, 30                 # dm: the island between two one-way streets that lead to ramps, and the least they keep for a lane (a single one half as much again)
 WANT = {"motorway": 9.0, "trunk": 8.5}
@@ -98,8 +99,9 @@ def fix(segs):
 
 
 def beside_ramps(segs):
-    """Two one-way streets side by side that lead to ramps (and the next piece of the same name) get narrower where they overlap, so that ISLAND
-    is left between them: the survey of kerbs often took both as one. The end of one ramp and the next are streets for the map, not links. Returns the changes."""
+    """Two one-way streets of one name that run against each other, 4 to 18 m apart, and lead to ramps (and the next piece of each) get narrower
+    where they overlap, so that ISLAND is left between them: the survey of kerbs often took both as one. On the map, the street between the end of
+    one ramp and the start of the next is no link. Returns the changes."""
     ends = lambda s: (tuple(s["p"][:2]), tuple(s["p"][-2:]))
     ramps = {e for s in segs if s["t"] == "road" and s.get("sc") == "link" and s["c"] in RAMP for e in ends(s)}
     ways = [s for s in segs if s["t"] == "road" and s["c"] in STREETS and s.get("sc") != "link" and s.get("ow") and s.get("w") and s.get("n") and not s.get("tu")]
@@ -110,19 +112,19 @@ def beside_ramps(segs):
     for same in names.values():
         touch = {e for s in same if any(e in ramps for e in ends(s)) for e in ends(s)}
         lines = [LineString(list(zip(s["p"][::2], s["p"][1::2]))) for s in same]
-        for k, (s, line) in enumerate(zip(same, lines)):
+        for s, line in zip(same, lines):
             if not any(e in touch for e in ends(s)):
                 continue
+            others = [l for o, l in zip(same, lines) if o is not s and o.get("lv", 0) == s.get("lv", 0)]
             apart = []
             for d in range(25, int(line.length), 50):
                 p, q = line.interpolate(d), line.interpolate(d + 10)
-                for o, other in enumerate(lines):
-                    away = other.distance(p)
-                    if o == k or not 40 < away < 180 or same[o].get("lv", 0) != s.get("lv", 0):
+                for other in others:
+                    away, on = other.distance(p), other.project(p)
+                    if not 40 < away < 180:
                         continue
-                    on = other.project(p)
                     a, b = other.interpolate(max(on - 10, 0)), other.interpolate(on + 10)
-                    if (b.x - a.x) * (q.x - p.x) + (b.y - a.y) * (q.y - p.y) < -0.9 * math.dist((a.x, a.y), (b.x, b.y)) * math.dist((p.x, p.y), (q.x, q.y)):
+                    if (b.x - a.x) * (q.x - p.x) + (b.y - a.y) * (q.y - p.y) < -0.9 * a.distance(b) * p.distance(q):
                         apart.append(away)
             if len(apart) < 2:
                 continue
@@ -130,6 +132,10 @@ def beside_ramps(segs):
             if s["w"] > room:
                 s["w"] = room
                 changes += 1
+                for o, l in zip(same, lines):  # a few metres that go on from it would make a square step in the kerb
+                    if o["w"] > room and l.length < STUB and set(ends(o)) & set(ends(s)):
+                        o["w"] = room
+                        changes += 1
     return changes
 
 
