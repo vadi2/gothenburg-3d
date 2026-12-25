@@ -616,7 +616,7 @@ export const extruder = {
           const dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L, bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays, only = own?.at?.map((p) => Math.floor(p * bays)) ?? (own?.pairs ? pairBays(L, bays, own.pairs) : null);
           for (let b = own?.from ?? 1; b < (own ? Math.max(2, own.from === 0 ? bays : bays - 1) : bays - 1); b += every) {
             if (door && (b - door + 1) % ENTRANCES === 0) continue; // a stairwell
-            if (sunny.mapped[i]?.some((o) => o.bay === b)) continue;
+            if (!own?.overDoors && sunny.mapped[i]?.some((o) => o.bay === b)) continue;
             if (only && !only.includes(b)) continue;
             const u = (b + 0.5) * bw, x = r[i] + dx * u, z = -r[i + 1] - dy * u;
             // Uphill the street would run through the lowest ones.
@@ -888,7 +888,7 @@ export const extruder = {
       // ---- dormers that were seen on an aerial photo, and windows up in the gables, see gables.js
       if (roof.dormers?.length) {
         const tins = [b.tin ?? look?.tin].flat(), sheets = tins.map((tin) => (tin ? new THREE.Color(tin) : roofCol.clone().multiplyScalar(0.8)));
-        for (const [x, y, dx, dy, slope, sill, letter] of roof.dormers) { const sheet = sheets[letter % sheets.length]; dormer(t, x, y, yE + sill, dx, dy, slope, sheet, sheet, seed); }
+        for (const [x, y, dx, dy, slope, sill, letter, lid] of roof.dormers) { const sheet = sheets[letter % sheets.length]; dormer(t, x, y, yE + sill, dx, dy, slope, sheet, sheet, seed, 0, 1, lid); }
       }
 
       perched(b, outer, roof, upAt, (x, y, dx, dy, slope, sill, wide, colour) => dormer(t, x, y, yE + sill, dx, dy, slope, cap.set(colour), cap, seed, 0, wide));
