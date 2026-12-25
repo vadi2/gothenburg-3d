@@ -12,10 +12,10 @@ const LOAD = 25, RISE = 100, HOLD = 4, FALL = 30.6, SOFT = 2, BRAKED = 11, REST 
 const G = 9.81, FREE = FALL / G, BRAKES = HIGH - FALL ** 2 / (2 * G), SLOW = (FALL ** 2 - SOFT ** 2) / (2 * (BRAKES - BRAKED)), STOP = (FALL - SOFT) / SLOW; // s, m, m/s², s
 const CYCLE = LOAD + RISE + HOLD + REST + FETCH;
 
-const flat = (hex) => paint(hex, 0);
+const flat = (hex) => paint(hex, 0), smooth = (hex) => paint(hex, 'smooth');
 const SHAFT = flat('#d3d6d5'), SEAM = flat('#b9bdbc'), RAIL = flat('#33383a'), PANEL = flat('#c3cacd'), JOINT = flat('#aab2b6'), BAR = flat('#eef0ef'), EDGE = flat('#50575b'), BELLY = flat('#a5a8a3');
-const DECK = flat('#8f9595'), MAST = flat('#dfe2e1'), IRON = flat('#262b2c'), FRAME = flat('#59656a'), YELLOW = flat('#d9a21c'), WARNING = paint('#8a2a20', 'glass'), SKIN = paint('#c99b7c', 'smooth');
-const SHIRTS = ['#26324a', '#8a423c', '#dcd8cf', '#3d5240', '#8b9dab', '#a08560'].map((c) => paint(c, 'smooth')), TROUSERS = ['#2b3a55', '#3b3a38', '#6b6256'].map(flat), HAIR = ['#33241b', '#6d4a2f', '#b58d57'].map(flat);
+const DECK = flat('#8f9595'), MAST = flat('#dfe2e1'), IRON = flat('#262b2c'), FRAME = flat('#59656a'), YELLOW = flat('#d9a21c'), WARNING = paint('#8a2a20', 'glass'), SKIN = smooth('#c99b7c');
+const SHIRTS = ['#26324a', '#8a423c', '#dcd8cf', '#3d5240', '#8b9dab', '#a08560'].map(smooth), TROUSERS = ['#2b3a55', '#3b3a38', '#6b6256'].map(smooth), HAIR = ['#33241b', '#6d4a2f', '#b58d57'].map(smooth);
 
 /** How high the seats and the collar hang, `t` seconds into the ride. */
 function rideAt(t) {

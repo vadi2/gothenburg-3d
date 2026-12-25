@@ -199,10 +199,7 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec2 alongX = dFdx(vSurf), alongY = dFdy(vSurf);
         int photoKind = photoOn > 0.0 ? photoOf(diffuseColor.rgb) : -1;
-        if (vKind < 0.5) {
-          vec3 across = cross(dFdx(vSpot), dFdy(vSpot));
-          sCoat = coated(diffuseColor.rgb, abs(alongX) + abs(alongY), abs(alongX.x * alongY.y - alongX.y * alongY.x) / max(length(across), 1e-12));
-        }
+        if (vKind < 0.5 && length(fwidth(vAlong)) < 0.01 * length(fwidth(vSpot))) sCoat = coated(diffuseColor.rgb, abs(alongX) + abs(alongY)); // not on round faces
         if (photoKind >= 0) { sPhoto = photoPick(photoKind, vSurf, alongX, alongY); sPhoto.tilt *= photoOn; }
         else if (sCoat * photoOn > 0.0) {
           sPhoto = photoFixed(3, vSurf, alongX, alongY);
@@ -411,18 +408,18 @@ vec3 drawn(vec3 c) {
   }
   return c;
 }
-// Kind 0 is one plain colour: render and concrete, but also iron, cloth and sheet metal. Only what is upright and flat can be render: on round poles and globes
-// vSurf is not in metres, so the pattern covers more or less than the surface (laid: 1 where it fits). What is nearly black or of a vivid colour is smooth,
+// Kind 0 is one plain colour: render and concrete, but also iron, cloth and sheet metal. Only what is upright and flat can be render: on a round
+// pole or globe vSurf is not in metres, and the pattern would be stretched. What is nearly black or of a vivid colour is smooth,
 // blue and green are mostly painted sheet. Upright pale metal is taken for render too, unless its kind is 'smooth'.
-float coated(vec3 c, vec2 px, float laid) {
-  if (vWall < 0.45 || vWall > 0.65 || laid < 0.8 || laid > 1.25) return 0.0;
+float coated(vec3 c, vec2 px) {
+  if (vWall < 0.45 || vWall > 0.65) return 0.0;
   float top = max(max(c.r, max(c.g, c.b)), 0.001);
   return 0.8 * smoothstep(0.02, 0.12, dot(c, vec3(0.3, 0.6, 0.1))) * (1.0 - smoothstep(0.75, 0.9, 1.0 - min(c.r, min(c.g, c.b)) / top))
     * (1.0 - 0.8 * smoothstep(0.1, 0.4, 1.0 - c.r / top)) * (1.0 - smoothstep(0.1, 0.4, max(px.x, px.y)));
 }
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
-  if (k == 0 && sCoat > 0.0) { // clouds, and what the rain has left
+  if (sCoat > 0.0) { // clouds, and what the rain has left
     vec2 p = vSurf;
     float cloud = sNoise(p * 0.45 + 40.0);
     c *= 1.0 + 0.1 * sCoat * (cloud - 0.5);
