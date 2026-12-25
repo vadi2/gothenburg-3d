@@ -32,6 +32,7 @@ export const LOOKS = {
   eastGrey: plaster('#a3a8a8', { set: [2.9, 1.8, '#8f9697'], cap: '#555c60', deck: DARK }),
   fanWhite: fan('#d9dad4'),
   fanRed: fan('#5c3832', { brick: 1 }),
+  rockHouse: plaster('#dfdcd6', { deck: ['#8b979c'] }), rockStair: plaster('#dfdcd6', { plain: 1, balcony: undefined, noPlant: 1 }), rockBase: plaster('#a5a296', { plain: 1, balcony: undefined, glazed: undefined, noPlant: 1, deck: DARK }),
   pierHouse: { style: MODERN, walls: ['#5a443b'], brick: 1, seed: 45, roof: 'flat', cap: '#463935' },
   harbourOffice: { style: MODERN, walls: ['#b4bf6a'], seed: 45, roof: 'flat', cap: '#d4d8d2', deck: PALE }, // bands of glass with yellow-green between
 };
@@ -47,6 +48,8 @@ const HOUSES = [
   [-2510, -84, 'quayPlain'], [-2576, -74, 'quayPlain'],
   [-2495, -54, 'quayOrange', 13.4], [-2628, -50, 'quayOrange'],
   [-2497, -16, 'quayOchre'],
+  // Eriksberg: one high house by the rock, its stair, and a low base behind
+  [-2615, -538, 'rockHouse'], [-2612, -531, 'rockStair'], [-2620, -523, 'rockBase'],
   [-2470, 20, 'quayStraw', 13.4],
   [-2470, 52, 'quayPlain', 16.5],
   [-2454, 83, 'quayPearl'],

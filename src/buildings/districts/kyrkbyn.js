@@ -44,6 +44,8 @@ export const LOOKS = {
   kyrkMint: plaster('#ccd6cb', { balcony: { ...RAILS, cols: ['#e3dfd4'] } }),
   // Later houses: a bent one of 2016 in red under red sheet, two long white slabs under flat roofs.
   kyrkRed: { style: LAMELLA, walls: ['#97584a'], brick: 1, sheet: '#a35247', tiles: 2, roof: 'gabled', pitch: 0.35, fresh: 1, balcony: { cols: ['#97584a'], every: 3, to: [0, -1] } },
+  // Its west end is a tower of ten floors: red down to the ground, a low roof of slate-grey sheet, balconies in the middle of the south side.
+  kyrkRedTower: { style: LAMELLA, walls: ['#97584a'], brick: 1, sheet: '#5f6b6d', roof: 'hipped', pitch: 0.2, fresh: 1, boxes: { at: [] }, balcony: { cols: ['#97584a'], every: 2, min: 9, to: [0, -1] } },
   // Two white towers on the rock by Biskopsgatan; two houses finished after 2017 north of the library in brick under orange tiles.
   kyrkTowerWest: rockTower([0.3, 0.95], [-3349.9, 278.6, -3344.6, 272.2, -3350.6, 266.3, -3353.7, 271, -3351.2, 273.1, -3353.3, 276]),
   kyrkTowerEast: rockTower([-0.26, -0.97], [-3328.9, 294.6, -3320.6, 292.1, -3322.4, 284.5, -3327, 285.9, -3326, 289.1, -3330.3, 289.6]),
@@ -61,15 +63,15 @@ const HOUSES = [
   [-3197, -503, 'kyrkCare'], [-3155, -516, 'kyrkCare'],
   [-3346, -269, 'kyrkTowerWest'], [-3319, -290, 'kyrkTowerEast'], [-3554, -593, 'kyrkOrange'], [-3521, -605, 'kyrkOrange'],
   [-3268, -390, 'kyrkFelt'], [-3228, -396, 'kyrkFelt'], [-3223, -588, 'kyrkGallery'], [-3240, -515, 'kyrkGallery'],
-  [-3203, -663, 'kyrkRed'], [-3310, -906, 'kyrkNewWhite'], [-3264, -878, 'kyrkNewWhite'],
+  [-3193.8, -662.9, 'kyrkRed'], [-3221.1, -640.2, 'kyrkRedTower'], [-3310, -906, 'kyrkNewWhite'], [-3264, -878, 'kyrkNewWhite'],
   // Eketrägatan 2 to 10, Äringsgatan and Byalagsgatan 8 to 12.
   [-3593, -235, 'kyrkBrick'], [-3576, -289, 'kyrkBrick'], [-3569, -344, 'kyrkBrick'], [-3562, -402, 'kyrkBrick'],
   [-3452, -210, 'kyrkBrick'], [-3408, -249, 'kyrkBrick'], [-3561, -254, 'kyrkBrick'],
   [-3424, -463, 'kyrkBrick'], [-3367, -450, 'kyrkBrick'], [-3309, -437, 'kyrkBrick'],
   // Eketrägatan 5, 7 and 9, Äringsgatan 4.
   [-3507, -293, 'kyrkBrickTower'], [-3500, -350, 'kyrkBrickTower'], [-3493, -405, 'kyrkBrickTower'], [-3464, -273, 'kyrkBrickTower'],
-  // Round Kyrkbytorget. The map has the library as one storey and a bit.
-  [-3558, -513, 'kyrkSquare'], [-3518, -566, 'kyrkLibrary', 72, 1], [-3499, -472, 'kyrkShops'], [-3475, -497, 'kyrkShops'],
+  // Round Kyrkbytorget.
+  [-3558, -513, 'kyrkSquare'], [-3526.2, -553.4, 'kyrkLibrary'], [-3505.9, -576.4, 'kyrkLibrary'], [-3510.5, -552.7, 'kyrkLibrary'], [-3499, -472, 'kyrkShops'], [-3475, -497, 'kyrkShops'],
   [-3462, -552, 'kyrkGreen'],
   // Eketrägatan 14 to 20, Byalagsgatan 9 and 11, Inägogatan 10.
   [-3514, -640, 'kyrkCream'], [-3503, -685, 'kyrkCream'], [-3479, -740, 'kyrkCream'], [-3449, -792, 'kyrkCream'],
