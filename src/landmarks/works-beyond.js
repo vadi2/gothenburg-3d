@@ -12,12 +12,19 @@ const turnOf = (i) => i * 2.4;
 /** The spot `t` of the way from a to b. */
 export const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
 
+const Y = new THREE.Vector3(0, 1, 0);
+/** A box from a to b, its floor on that line. */
+export function beam(p, a, b, w, h, hex) {
+  const [q, e] = [a, b].map((v) => new THREE.Vector3(v[0], v[1] + h / 2, v[2]));
+  p.add(new THREE.BoxGeometry(w, h, q.distanceTo(e)), hex, new THREE.Matrix4().lookAt(q, e, Y).setPosition(q.lerp(e, 0.5)));
+}
+
 /**
  * `tanks`: x east and z south of the middle, radius, height of the wall, m, colour; 1: under a dome of triangles.
  * `racks`: { n: pipes side by side, `apart` m from one to the next, at: the bends, [x, z, height above the ground of the beam they lie on]; r: all as thick as that, in tin }.
- * `stand(solid, circle)`: what else nobody rides through, solid(ring, height); `draw(p, to, ground)`: what else stands there, to(x, y, z) from metres in the world.
+ * `at`: about the middle, if there is no tank. `stand(solid, circle)`: what else nobody rides through, solid(ring, height); `draw(p, to, ground)`: what else stands there, to(x, y, z) from metres in the world; `fine`: the same for what nobody sees from far away.
  */
-export async function worksBeyond(ctx, name, { tanks, racks, stand, draw }) {
+export async function worksBeyond(ctx, name, { tanks = [], racks = [], at = tanks[0], stand, draw, fine }) {
   if (!ctx.outskirtsComing) return; // without the rest of what lies out here
   const { kit, mat, circle } = await createSites(ctx, name, { closed: true });
   let stands = true;
@@ -39,8 +46,8 @@ export async function worksBeyond(ctx, name, { tanks, racks, stand, draw }) {
     stands = !!ctx.terrain?.beyond;
     if (!stands) throw new Error('the outskirts are missing');
     const feet = tanks.map(([x, z, r]) => { const c = circle(x, z, r, 8); return Math.min(...Array.from({ length: 8 }, (_, i) => ctx.heightAt(c[2 * i], c[2 * i + 1]))); });
-    await add(drums(ctx, tanks, feet));
-    const at = tanks[0], base = ctx.heightAt(at[0], at[1]);
+    if (tanks.length) await add(drums(ctx, tanks, feet));
+    const base = ctx.heightAt(at[0], at[1]);
     const put = async (part, build, more) => {
       const parts = kit.parts();
       build(parts, (x, y, z) => [x - at[0], y - base, z - at[1]], ctx.heightAt);
@@ -51,7 +58,7 @@ export async function worksBeyond(ctx, name, { tanks, racks, stand, draw }) {
       await add(Object.assign(mesh, more));
     };
     await put('pipes', (p, to, ground) => { pipes(p, to, ground, racks, posts); draw(p, to, ground); domes(p, to, tanks, feet); }, { castShadow: true });
-    await put('rails', (p, to) => rails(p, to, tanks, feet), { userData: { maxDist: DETAIL } });
+    await put('rails', (p, to, ground) => { rails(p, to, tanks, feet); fine?.(p, to, ground); }, { userData: { maxDist: DETAIL } });
   }, { standard: true });
 }
 

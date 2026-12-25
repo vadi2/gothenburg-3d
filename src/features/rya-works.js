@@ -1,10 +1,9 @@
 // The power station and the heating plant of Rya beyond the western edge of the map: two chimneys, the round silo, the oval boiler house, the stores for wood chips with their conveyors, tanks, ducts, and what stands on the roofs.
 // Places are traced on the city's aerial photo of 2025 (CC0), corrected for how far high things lean in it. Chimneys, silo and tanks are surveyed; the height of the boiler house, still a building site in that photo, is measured in
 // two photos of a city report of 2025, the stores and conveyors by their shadows; the rest is by eye. docs/reference/rya.md. The houses are in src/buildings/districts/rya-works.js.
-import * as THREE from 'three';
 import { paint } from '../core/landmark-kit.js';
 import { PARAPET } from '../buildings/roofs.js';
-import { mix, worksBeyond } from '../landmarks/works-beyond.js';
+import { beam, mix, worksBeyond } from '../landmarks/works-beyond.js';
 
 const WHITE = '#e9ebe8', GREY = '#b4b9b7';
 /** See works-beyond.js. The two at the foot of the wood stand in walls that would hold their oil. */
@@ -87,13 +86,6 @@ function oval([[ax, az, ar], [bx, bz, br]], more = 0) {
   const way = Math.atan2(bz - az, bx - ax), lean = Math.acos((ar - br) / Math.hypot(bx - ax, bz - az)), N = 20;
   const arc = (x, z, r, from, to) => Array.from({ length: N + 1 }, (_, i) => { const t = from + ((to - from) * i) / N; return [x + Math.cos(t) * (r + more), z + Math.sin(t) * (r + more)]; });
   return [...arc(bx, bz, br, way - lean, way + lean), ...arc(ax, az, ar, way + lean, way + 2 * Math.PI - lean)];
-}
-
-/** A box from a to b, its floor on that line. */
-const Y = new THREE.Vector3(0, 1, 0);
-function beam(p, a, b, w, h, hex) {
-  const [q, e] = [a, b].map((v) => new THREE.Vector3(v[0], v[1] + h / 2, v[2]));
-  p.add(new THREE.BoxGeometry(w, h, q.distanceTo(e)), hex, new THREE.Matrix4().lookAt(q, e, Y).setPosition(q.lerp(e, 0.5)));
 }
 
 function chimneys(p, to, ground) {

@@ -130,6 +130,7 @@ import * as lindholmen from './lindholmen.js';
 import * as lindholmenOdd from './lindholmen-odd.js';
 import * as biskopsgarden from './biskopsgarden.js';
 import * as rya from './rya.js';
+import * as ryaSewage from './rya-sewage.js';
 import * as ryaWorks from './rya-works.js';
 import * as bifrost from './bifrost.js';
 import * as bjurslatt from './bjurslatt.js';
@@ -303,7 +304,7 @@ const DISTRICTS = [
   beyondHogsbo,
   southOfTheHospital,
   biskopsgarden,
-  rya, ryaWorks,
+  rya, ryaSewage, ryaWorks,
   bifrost,
   hogsbohojd,
   torpaHospital,

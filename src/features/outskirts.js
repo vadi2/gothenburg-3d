@@ -39,6 +39,7 @@ const BUILT = [
   [-4766, 3130, -4500, 3683], [-4990, 3560, -4640, 3930], [-4640, 3683, -4500, 3830], [-4830, 3830, -4540, 4130], // pipeline/grimmered-villas.json and hagen-west.json
   [-4960, 2930, -4766, 3560], [-5000, 3400, -4960, 3560], [-5005, 3178, -4960, 3214], // hagen-church.json
   [-4322, 1175, -3970, 1720], [-4250, 1060, -3970, 1175], // Rya, pipeline/rya.json and rya-harbour.js
+  [-4745, 985, -4322, 1270], // its sewage works, rya-sewage.json and .js
   [-4800, 1270, -4322, 1860], // its power station, rya-works.json and .js
   [-4500, -3200, -2600, 700], [-4000, 4480, -1480, 4860],
   [3700, 200, 4760, 2500]]; // x0, z0, x1, z1, m: here every house is in buildings.json, see STRIPS in pipeline/beyond_edge.py ...
