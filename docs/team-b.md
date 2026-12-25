@@ -24,7 +24,7 @@ Nothing is on hold any more: #1366 and #1269, the two large ones, are on `main` 
 | T62 | 770 | toltorp | T53. Its work on `toltorp.js` came with #1269. Shared with T63 |
 | T63 | 698 | toltorp, molndalsvagen, molndal-krokslatt | T53. Its work on `toltorp.js` and `molndalsvagen.js` came with #1269. Shared with T62 |
 | T64 | 1,046 | skar, orgryte | T54: `t54-slabs`, `t54-street-level` change `skar-north.js`, `skar-pairs.js`, `skar-roofs.js` |
-| T65 | 345 | krokslatt, eklandagatan, carlanderska, lyckholms, almedal | T53. Its work on `eklandagatan.js` and `krokslattSlope.js` came with #1269; `t53-plot-edges` has courts (`krokslatt_courts.py`), `carlanderska.js` and World of Volvo's garden. T53 answers issue #1217 (the malthouse) |
+| T65 | 345 | krokslatt, eklandagatan, carlanderska, lyckholms, almedal | T53. Its work on `eklandagatan.js`, `krokslattSlope.js`, `carlanderska.js`, the courts and World of Volvo's garden came with #1269; Krokslätt's walls and fences from the survey are still to come from T53. T53 answers issue #1217 (the malthouse) |
 | T66 | 363 | karralund | T55: #1366 changed many of your houses |
 | T67 | 638 | torpa, kalltorp | T56, which keeps the houses from x 4500 east: `t56-east-details` brings `torpa_bays.py`, `torpa_play.py` and changes `rosendal.js` |
 | T68 | 702 | kalltorp | T56: `t56-east-details` brings the courtyards (`kalltorp_courts.py`). The large wall paintings (`wall-paintings.md`) are T09's |
