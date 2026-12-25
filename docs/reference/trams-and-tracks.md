@@ -62,4 +62,5 @@ found. Where raised tracks cross or part, their decks are brought to one height 
 such curves in the data (T10 round 39), and `street-wear.js` bends the rails between the points. Not drawn: the tongues, the frog and the point heating box of a real switch.
 
 **Rails close up**: in asphalt or setts a steel head about 7 cm wide with a 4 cm groove on the inner side, the street running right up to them. In gravel and grass a plain head without a groove. Drawn so since T10 round 40. On the asphalt of the viaducts too, and bent through the curves there, since round 42 (`src/core/rail-curve.js`).
+
 **Stops at night** (T10 round 52, no photo by night found): white strip lights under the roofs, the boards lit from within, and a lamp on the nearest tram pole where a platform had none within 13 m. All three are a guess after what such stops have.

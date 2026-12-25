@@ -18,9 +18,10 @@ import { gitIn, next, shortRun } from './lib/short-run.mjs';
 // Tools, not tests: they take arguments or run for minutes.
 const NOT_TESTS = ['run-all', 'load-compare', 'robot-rider'];
 const LIMIT = 10 * 60_000; // per test, for one that hangs; the longest take 3 minutes on a fast machine of GitHub's and 6 on a slow one
-// Tests that load the whole city by themselves. `ready` means that all of it is there, and that takes 3 to 4 GB: no more than CITIES at once,
-// the pages that are shared included. Beside them run the tests with a few features.
-const WHOLE = ['smoke', 'touch-controls', 'cinematic', 'loading'], CITIES = 2;
+// The most memory each takes at any moment, in GB, measured in a full run on 25 December: a test starts only if there is room for it beside what
+// runs. The whole city takes most while it loads. Tests on a shared city take next to nothing themselves. One that is missing here counts as LITTLE.
+const MEMORY = { cinematic: 7.2, 'touch-controls': 5.9, smoke: 5.4, loading: 5, 'ride-feel': 3.4, 'live-card': 3, 'houses-drawn': 2.2, 'wet-streets': 2.1, 'harbour-decks': 1.6, later: 1.4, quality: 1.4 }, LITTLE = 1, WITHOUT_BROWSER = 0.2;
+const LOADING = 6.4, DRAWING = 6.2, LOADED = 5.4; // a shared city; DRAWING: for the tests that draw on it, see lib/city-page.mjs
 // Long tests that take --part=1/n: the parts run as tests of their own, and the test passes if every part does.
 const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, loading: 2, 'houses-drawn': 2 };
 // Seconds the long ones take (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. A test that is
@@ -108,6 +109,9 @@ if (full) {
 // Tests that use lib/city-page.mjs: one after another on the same loaded page. Two pages at most: one takes up to 4 GB, and with three the
 // machine ran out of memory. Read after the change of folder above, so that a full run looks at the tests of the commit.
 const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileSync(join('tests', f), 'utf8').includes("from './lib/city-page.mjs'")).map((f) => f.slice(0, -4));
+const says = (words) => (t) => words.test(readFileSync(join('tests', `${t}.mjs`), 'utf8'));
+const DRAW = SHARE.filter(says(/cityPage\(\{[^}]*draws: true/)); // pictures of the shared city
+const memory = (t) => MEMORY[t] ?? (says(/playwright|-page\.mjs/)(t) ? LITTLE : WITHOUT_BROWSER);
 // So that both halves take about as long: the tests on a shared city are in the first, except the longest, and to fill it up some of the others.
 const inFirst = (t) => (SHARE.includes(t) ? t !== 'bike-share-docks' : ['smoke', 'map', 'cinematic', 'houses-drawn'].includes(t));
 let tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4))
@@ -179,41 +183,58 @@ async function run({ test, part, parts }, city) {
   return result;
 }
 
-const results = [], again = [];
+const results = [], again = [], room = freeMemory() - 1 || Infinity; // GB for the tests; Infinity: not known
 /** Runs these tests, `jobs` at a time, with at most `pages` shared cities open. */
 async function runAll(names, pages) {
   const queue = names.flatMap((test) => Array.from({ length: PARTS[test] ?? 1 }, (_, i) => ({ test, part: i + 1, parts: PARTS[test] ?? 1 })));
   queue.sort((a, b) => seconds(b.test) - seconds(a.test));
-  const shared = queue.filter(({ test }) => SHARE.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
+  const drawing = queue.filter(({ test }) => DRAW.includes(test)), plain = queue.filter(({ test }) => SHARE.includes(test) && !DRAW.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
   const done = (result) => (result.memory ? again : results).push(result);
-  let cities = Math.min(pages, jobs, shared.length); // open now, or about to be
-  /** The next test that fits beside what is running, or null when none is left. */
+  let taken = 0, wanted = 0; // GB: by what runs, and by a city that waits for its turn, before which nothing else starts
+  const fits = (gb) => taken < 0.01 || taken + gb <= room; // 0.01: adding and subtracting leaves a trace
+  const pause = () => new Promise((r) => { setTimeout(r, 500); });
+  /** The next test that fits beside what is running, or null when none is left. Its memory counts from here on, or two jobs would take the same room. */
   const take = async () => {
-    for (;;) {
-      if (!others.length) return null;
-      const i = others.findIndex(({ test }) => !WHOLE.includes(test) || cities < CITIES);
-      if (i >= 0) return others.splice(i, 1)[0];
-      await new Promise((r) => { setTimeout(r, 500); });
+    for (; others.length; await pause()) {
+      const i = others.findIndex(({ test }) => fits(memory(test) + wanted));
+      if (i >= 0) { taken += memory(others[i].test); return others.splice(i, 1)[0]; }
     }
+    return null;
   };
+  const runOther = async (next) => {
+    done(await run(next));
+    taken -= memory(next.test);
+  };
+  // A page that has let go of its graphics (lib/city-page.mjs) cannot draw again: one job has the tests that draw, and does them first. With two pages
+  // that is the one that loads last, for a page that loads and one that draws do not fit side by side.
+  pages = Math.min(pages, jobs);
+  const drawer = pages - 1;
   await Promise.all(Array.from({ length: jobs }, async (_, job) => {
-    let city = null;
-    const sharing = job < cities;
-    while (job < pages && shared.length) {
-      const next = shared.shift();
-      if (!city && (shared.length || job > 0)) city = await openCity();
+    let city = null, held = 0; // held: GB, by the city
+    const hold = (gb) => { taken += gb - held; held = gb; };
+    const close = () => { city?.close(); city = null; hold(0); };
+    const left = () => (job < pages ? [...(job === drawer ? drawing : []), ...plain] : []);
+    // The second city loads after the first, and this job tests something else meanwhile.
+    if (job > 0 && left().length > 1) { const next = await take(); if (next) await runOther(next); }
+    const worthIt = () => !job || city || (job === drawer && drawing.length) || plain.reduce((sum, { test }) => sum + seconds(test), 0) > 200; // loading takes over a minute
+    while (left().length && worthIt()) {
+      if (!city) {
+        wanted += LOADING;
+        while (left().length && !fits(LOADING)) await pause();
+        wanted -= LOADING;
+        if (!left().length) break; // the other city had time for the last ones
+        hold(LOADING);
+        if (left().length > 1) city = await openCity(); // else the test loads one itself
+      }
+      const draws = job === drawer && drawing.length > 0, next = (draws ? drawing : plain).shift();
+      if (!next) break;
+      if (city) hold(draws ? DRAWING : LOADED);
       const result = await run(next, city);
       done(result);
-      if (!result.ok) { city?.close(); city = null; } // whatever went wrong may still be in the page
+      if (!result.ok || !city) close(); // whatever went wrong may still be in the page
     }
-    city?.close();
-    if (sharing) cities--;
-    for (let next = await take(); next; next = await take()) {
-      const whole = WHOLE.includes(next.test) ? 1 : 0;
-      cities += whole;
-      done(await run(next));
-      cities -= whole;
-    }
+    close();
+    for (let next = await take(); next; next = await take()) await runOther(next);
   }));
 }
 
@@ -221,10 +242,7 @@ const t0 = Date.now();
 let least = freeMemory(); // the least that was free at any moment, in GB
 const watch = setInterval(() => { least = Math.min(least, freeMemory()); }, 1000);
 // One shared page is enough for the second half: only bike-share-docks uses it there.
-if (full) {
-  await runAll(tests.filter(inFirst), 2);
-  await runAll(tests.filter((t) => !inFirst(t)), 1);
-} else await runAll(tests, half === '2' ? 1 : 2);
+await runAll(tests, half === '2' ? 1 : 2);
 // If Linux killed a program for lack of memory while a test ran, its failure says nothing certain about the game: once more, with the machine to itself, and that counts.
 for (const next of again) results.push({ ...await run(next), again: true });
 clearInterval(watch);
