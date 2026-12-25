@@ -15,19 +15,20 @@ const fronts = (front, unit, street, garden, side) => ({ unit, white: FRAME, ali
 ] });
 
 // The outline steps in at the garden, so these fronts are laid out in short pieces: every one has the first window, only the first one the door.
-const CELL = 3.8, SIDE = [{ ...window(1.2, 1.2, 1, 1.1, 2.2), once: 1 }];
+const CELL = 3.8, SIDE = [{ ...window(0.4, 0.9, 1, 1.1, 2.2), once: 1 }];
 const STREET = [window(0.35, 1.6, 2, 0.95, 2.2), { door: DOOR, u: 2.5, w: 0.95, over: 1, once: 1 }], GARDEN = [window(0.6, 2.4, 3, 0.5, 2.25)];
 // One floor, 11 m by 11 or 12.
 const lowHome = (front) => ({ ...shared, roof: 'gabled', pitch: 0.3, ridge: EAST, tip: FRAME, terrace: fronts(front, CELL, STREET, GARDEN, SIDE) });
 // One slope of sheet that rises from the street in the south to the garden, 10.3 m wide; behind it a narrower part along one side.
-const slope = { ...shared, roof: 'skillion', pitch: 0.105, ridge: EAST, ...steel, terrace: fronts(SOUTH, CELL, STREET, GARDEN, SIDE) };
-// Two floors, 9 m along the street and 10 deep, the ridge along the street.
-const highHome = (front, more) => ({ ...shared, roof: 'gabled', pitch: 0.2, ridge: [Math.abs(front[1]), Math.abs(front[0])], tip: FRAME, ...more, terrace: fronts(front, 8.6,
-  [{ door: DOOR, u: 1, w: 0.95, over: 1 }, window(3, 1, 1, 1.2, 2.2), window(5.4, 2.2, 2, 0.9, 2.2),
-    { board: PANEL, raised: 1, u: 0.6, w: 7.4, y: [3.5, 5.1] }, window(0.9, 1.9, 2, 3.7, 4.9), window(3.6, 1.2, 1, 3.7, 4.9), window(5.6, 1.9, 2, 3.7, 4.9)],
-  [window(0.8, 3, 3, 0.4, 2.25), window(5.2, 2, 2, 0.9, 2.2), { board: PANEL, raised: 1, u: 0.6, w: 7.4, y: [3.5, 5.1] }, window(0.9, 1.9, 2, 3.7, 4.9), window(5.2, 1.9, 2, 3.7, 4.9)],
-  [window(3.6, 1, 1, 3.8, 4.8)]) });
-const pair = { ...highHome(NORTH), terrace: { ...highHome(NORTH).terrace, alike: 0, unit: 8.1 } }; // two homes under one roof
+const slope = (side) => ({ ...shared, roof: 'skillion', pitch: 0.09, ridge: EAST, falls: [-1640, 2400], ...steel, terrace: fronts(SOUTH, CELL, STREET, GARDEN, side) });
+// Two floors, 9 m along the street and 10 deep, the ridge along the street. The garden side steps in here too.
+const HIGH_STREET = [{ door: DOOR, u: 0.9, w: 0.86, over: 1 }, window(2.7, 0.9, 1, 1.2, 2.2), window(4.9, 2, 2, 0.9, 2.2),
+  { board: PANEL, raised: 1, u: 0.55, w: 6.7, y: [3.5, 5.1] }, window(0.8, 1.7, 2, 3.7, 4.9), window(3.25, 1.1, 1, 3.7, 4.9), window(5.1, 1.7, 2, 3.7, 4.9)];
+const HIGH_GARDEN = [window(0.7, 2.2, 3, 0.5, 2.25), { board: PANEL, raised: 1, u: 0.3, w: 3.3, y: [3.5, 5.1] }, window(0.9, 1.9, 2, 3.7, 4.9)];
+const once = (parts) => parts.map((p) => ({ ...p, once: 1 }));
+const high = (front, terrace, more) => ({ ...shared, roof: 'gabled', pitch: 0.2, ridge: [Math.abs(front[1]), Math.abs(front[0])], tip: FRAME, ...more, terrace });
+const highHome = (front, more) => high(front, fronts(front, 3.9, once(HIGH_STREET), HIGH_GARDEN, once([window(3.2, 0.9, 1, 3.8, 4.8)])), more);
+const pair = high(NORTH, { ...fronts(NORTH, 8.1, HIGH_STREET, [...HIGH_GARDEN, ...HIGH_GARDEN.map((p) => ({ ...p, u: p.u + 4 }))], [window(3.2, 0.9, 1, 3.8, 4.8)]), alike: 0 }); // two homes under one roof
 const flat = { style: PLAIN, plain: 1, walls: ['#bfb7a4'], roof: 'flat', noPlant: 1 }, garage = (front) => ({ ...flat, gates: front });
 
 // The middle of each house, x east and z south in metres.
@@ -35,18 +36,23 @@ const HOUSES = [
   ...[[-1501, -2537], [-1488, -2536], [-1475, -2535], [-1448, -2539]].map((p) => [...p, lowHome(SOUTH)]),
   ...[[-1505, -2512], [-1491, -2511], [-1478, -2510], [-1440, -2516], [-1426, -2519], [-1414, -2521]].map((p) => [...p, lowHome(NORTH)]),
   [-1459, -2510, pair],
-  ...[[-1686, -2534], [-1674, -2532], [-1662, -2528], [-1651, -2525], [-1639, -2522], [-1595, -2515], [-1583, -2513]].map((p) => [...p, slope]),
+  ...[[-1686, -2534], [-1674, -2532], [-1662, -2528], [-1651, -2525], [-1639, -2522], [-1583, -2513]].map((p) => [...p, slope(SIDE), 32, 1]),
+  [-1595, -2515, slope([]), 32, 1], // a garage on either side
   ...[[-1627, -2519], [-1611, -2517]].map((p) => [...p, highHome(SOUTH)]),
   ...[[-1562, -2537], [-1563, -2524], [-1564, -2512], [-1562, -2499]].map((p) => [...p, highHome(EAST, steel)]),
   ...[[-1530, -2535], [-1532, -2519], [-1532, -2508], [-1536, -2497]].map((p) => [...p, highHome(WEST)]),
   // Garages beside the houses, their doors to the street.
   ...[[-1562, -2531], [-1563, -2518], [-1565, -2505]].map((p) => [...p, garage(EAST)]),
-  ...[[-1495, -2536], [-1482, -2535], [-1509, -2537], [-1516, -2534], [-1603, -2515], [-1589, -2512]].map((p) => [...p, garage(SOUTH)]),
+  ...[[-1495, -2536], [-1482, -2535], [-1509, -2537], [-1516, -2534], [-1603, -2515]].map((p) => [...p, garage(SOUTH)]),
   ...[[-1498, -2512], [-1485, -2512], [-1470, -2510], [-1448, -2512], [-1433, -2517], [-1420, -2520], [-1517, -2516], [-1518, -2502]].map((p) => [...p, garage(NORTH)]),
   // Sheds in the gardens.
-  ...[[-1574, -2534], [-1572, -2519], [-1573, -2507], [-1469, -2499], [-1485, -2500], [-1498, -2500], [-1446, -2501], [-1431, -2506], [-1418, -2509], [-1642, -2536], [-1623, -2530], [-1611, -2528], [-1599, -2526], [-1587, -2524]].map((p) => [...p, flat]),
+  ...[[-1589, -2512], [-1574, -2534], [-1572, -2519], [-1573, -2507], [-1469, -2499], [-1485, -2500], [-1498, -2500], [-1446, -2501], [-1431, -2506], [-1418, -2509], [-1642, -2536], [-1623, -2530], [-1611, -2528], [-1599, -2526], [-1587, -2524]].map((p) => [...p, flat]),
 ];
 
 const { LOOKS, named } = nameLooks('gulmarevagen', HOUSES);
 export { LOOKS };
-export const settle = (buildings) => settleHouses(buildings, named, LOOKS);
+export function settle(buildings) {
+  const placed = settleHouses(buildings, named, LOOKS);
+  for (const b of buildings) if (b.look?.startsWith('gulmarevagen') && LOOKS[b.look].gates) b.c = 'garage'; // the map does not say what they are
+  return placed;
+}

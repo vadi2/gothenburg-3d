@@ -32,9 +32,11 @@ Assumed: that the brick is yellow, the brown of the panels, every window, and th
 
 ## Bjurslätts Torg and round it
 
+The wooden houses of 1948 on Gamla Björlandavägen (-2474,-2322 to -2599,-2389) lie outside this outline. They have a row of red dormers along both slopes, which the game lacks.
+
 | Place (x, z) | Really | In the game |
 |---|---|---|
-| **-2388,-2446**, -2342,-2462 | Round the square: arcades, ground floor of natural stone, yellow brick above, bay windows, cornices with a profile; brown roofs with orange edges, eight stacks along the southern house, a cap of sheet along the ridge of the eastern one | Made; without bay windows, and the edges are not orange |
+| **-2388,-2446**, -2342,-2462 | Round the square: arcades, ground floor of natural stone, yellow brick above, bay windows, cornices with a profile; brown roofs with orange edges, eight stacks along the southern house, a cap of sheet along the ridge of the eastern one | Made; without arcades, bay windows and cornices, and the edges are not orange |
 | Tower on the square | Yellow brick, nine floors, hipped roof of sheet, a cornice of brick | |
 | **-2278,-2454**, -2223,-2446, -2140,-2438, -2079,-2431 | Angled blocks of three floors, hipped roofs of tiles, stone round the doors | |
 | **-2053,-2517** to -2165,-2538 | Four point houses on Scholandersgatan: plaster, hipped tiled roofs, two pale chimneys at the ridge; the third (-2128,-2531) with new orange tiles and red dormers, one 3.6 m wide to the south, one each to the east and west | Dormers missing: **to do** |
@@ -52,7 +54,7 @@ Widths, places along the roof and colours in this table are read off the photo o
 |---|---|---|
 | Solslättsvägen, **-1674,-2532** to -1583,-2513 | Seven houses under one slope of blue-grey sheet that rises from the street (3.2 m) to the garden (4.4 m), 10.3 m wide, a narrower part behind | Made |
 | Gulmårevägen and Tomatvägen, **-1440,-2516** to -1505,-2537 | Ten houses of one floor, 11 by 12 m, brown tiles, the ridge along the street, white edges; a small white gable over a corner of the garden side; solar panels at (-1501,-2537) | Made, without the small gables and the panels |
-| Rödlöksvägen and round it, **-1562,-2537** to -1536,-2497, (-1627,-2519), (-1611,-2517), (-1459,-2510) | Houses of two floors, eaves 5.8 m, a low ridge along the street: blue-grey sheet in the west, brown tiles in the east; the last one is two homes | Made |
+| Gulmårevägen's southern branch, **-1562,-2537** to -1536,-2497; (-1627,-2519) and (-1611,-2517) by Rödlöksvägen; (-1459,-2510) | Houses of two floors, eaves 5.8 m, a low ridge along the street: blue-grey sheet on the four west of the branch, grey or brown tiles on the others; the last one is two homes | Made |
 | Between and behind them | Garages and sheds under flat grey roofs, eaves 2.5 to 3 m | Made |
 | Ibsensgatan, Björnsonsgatan | Villas of the 1930s and 40s and later (no. 8 Björnsonsgatan 1939, no. 11 Ibsensgatan 1969); dark or orange tiles | Some red walls look wrong |
 | **-1987,-2487** kindergarten | Hipped red tiles | |
