@@ -76,7 +76,7 @@ Assumed on Gulmårevägen, Tomatvägen, Rödlöksvägen and Solslättsvägen: pa
 | **-1908,-2688** | Pensioners' home of the shipping line Transatlantic: red brick, hipped orange tiles, a glass lantern on top, chimneys clad in copper (museum, page 352) | Made; the lantern is a plain pale block |
 | **-1810,-2620** | Estate of seven blocks, about 2000: dark blue-grey sheet, balconies; the longest is 78 m | Made; white walls are a guess |
 | **-1692,-2607**, -1708,-2573 | School or preschool of one floor, white roofs | Made; walls a guess |
-| **x -1660 to -1440, z -2705 to -2540** | 50 homes of two floors like those on Gulmårevägen, a garage between every two, a shed in every garden; solar panels on 12 of them; flat blue-grey rows round them, and one stepped block 190 m long at -1406,-2591 | Made; the walls of the flat-roofed ones are a guess |
+| **x -1660 to -1440, z -2705 to -2540** | 50 homes of two floors like those on Gulmårevägen, a garage between every two, a shed in every garden; solar panels on 12 of them; flat blue-grey rows round them, and one stepped block 100 m long at -1406,-2591 | Made; the walls of the flat-roofed ones are a guess |
 
 Fronts, roofs, chimneys and panels are read off the photo of 2025. Not made: car parks (-2320,-2650; between the blocks of the estate), play yards, the glass roofs on the long block of the estate.
 
