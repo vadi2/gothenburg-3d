@@ -27,8 +27,12 @@ const ACROSS = [
   [1669.2, 4485.6], [1014.1, 4488.1], [1237.5, 4593.4], [1328.4, 4615.7], [1518.3, 4616.4], [1534.6, 4631],
 ];
 
-// Where the ground falls by four metres and more under a house, the guessed height left less than 2.5 m of its wall above the lawn on the upper side. In decimetres, enough for 2.5 to 3 m.
-const HIGHER = [[1470.6, 4419.6, 54], [1486.4, 4435.6, 43], [1505.4, 4444.2, 45], [1716.9, 4603.7, 50], [1735.7, 4625.7, 47], [1700, 4675.6, 41], [1716.3, 4696.6, 50]];
+// Where the ground falls most under a house, the guessed height left less than 2.4 m of its wall above the lawn at the highest corner. These, in decimetres, leave 2.5 m or a little more
+// (measured in the built model: the roof takes up to 0.9 m off a guessed height, see planRoof in extrude.js).
+const HIGHER = [
+  [1716.9, 4603.7, 59], [1546.1, 4424.3, 54], [1505.4, 4444.2, 51], [1700, 4675.6, 47], [1486.4, 4435.6, 49], [1677.6, 4635.6, 44], [1090.8, 4511.8, 44],
+  [1735.7, 4625.7, 52], [1716.3, 4696.6, 54], [1576.5, 4423.6, 54], [1470.6, 4419.6, 57], [1630.3, 4457.4, 53], [1612.4, 4445.6, 52],
+];
 
 export const settle = (buildings) => {
   let found = 0;
