@@ -31,6 +31,9 @@ KEEP = {(-5380, -7846), (-31752, -37641), (-31617, -36634), (-29711, -36370), (-
 # Not on that list, because the city's base map still has them, but gone in its photo of 2025.
 GONE = {(-3866, -15276),  # between Folkskolegatan and Brunnsgatan: a playground
         (2770, -10961), (-1844, -6237), (1043, -7874),  # Vasaparken along Engelbrektsgatan and beside the round library: lawn; Storgatan 1's yard: hedges and seats
+        (7059, -21529),  # Chalmers' "Linsen": an older outline of the glass house, over the paving of the court
+        (7197, -20354),  # a shed by the lecture halls: only the lane in 2025
+        (3878, -24445),  # a part of Guldhedskyrkan drawn a second time
         (2731, -18520), (2851, -18706), (3196, -19043),  # the car park of the old hospital in Landala, with trees between the rows
         (2313, -12124),  # on the street before Aschebergsgatan 23
         (8793, -21857),  # east of Kopparbunken: gravel with parked trailers

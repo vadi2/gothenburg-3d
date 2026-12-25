@@ -1,4 +1,4 @@
-"""Paths and drives of the map that run into houses which it did not know, or not so exactly, in Guldheden and Änggården (T52) -> public/data/roads.json.
+"""Paths and drives of the map that run into houses which it did not know, or not so exactly, in Guldheden and Änggården (T52, T61) -> public/data/roads.json.
 
 Usage: python3 -I pipeline/paths_at_new_houses.py [DATA_DIR]   (default: public/data)
 The path to the old entrance of Naturhistoriska museet ends at its door, not in the closed court behind it, and the one in the Botanical Garden runs along the north ends of the
@@ -32,6 +32,10 @@ PATHS = [  # before, after: points in decimetres
      [(4831, -13208), (4926, -13170), (4952, -13165), (5011, -13168), (5071, -13215), (5109, -13295), (5125, -13367), (5144, -13490), (5256, -13535), (5406, -13855), (5317, -13900)]),
     ([(5144, -13490), (5256, -13535), (5406, -13855), (5317, -13900)],
      [(5317, -13900), (5339, -13945), (5338, -14047), (5365, -14094), (5436, -14096), (5715, -13957), (5741, -13929), (5735, -13881), (5656, -13717), (5424, -13236)]),
+    ([(-15806, -35383), (-15656, -35468), (-15568, -35495), (-15547, -35543), (-15594, -35667)],
+     [(-15806, -35383), (-15656, -35468), (-15568, -35495), (-15560, -35543), (-15615, -35590), (-15622, -35638), (-15594, -35667)]),  # round a garage above Tulebergsvägen (T61)
+    ([(-13520, -29905), (-13543, -30023), (-13557, -30102), (-13560, -30129), (-13563, -30156), (-13568, -30229), (-13571, -30260), (-13574, -30288), (-13579, -30313), (-13583, -30335), (-13590, -30361), (-13602, -30396), (-13612, -30423)],
+     [(-13537, -29988), (-13543, -30023), (-13557, -30102), (-13560, -30129), (-13563, -30156), (-13568, -30229), (-13571, -30260), (-13574, -30288), (-13579, -30313), (-13583, -30335), (-13590, -30361), (-13602, -30396), (-13612, -30423)]),  # a siding of the depot ends before the white hall, where no tram runs (T61)
 ]
 
 
