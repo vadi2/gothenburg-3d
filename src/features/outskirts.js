@@ -8,7 +8,7 @@
 import { inReal, REAL } from '../core/beyond-edge.js';
 import { inflate } from '../core/unpack.js';
 import { heightField } from '../core/height-field.js';
-import { rng } from '../core/geo.js';
+import { distSqToSegment, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { roadWidth } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
@@ -181,10 +181,10 @@ async function build(ctx, { add, pause: rest }) {
   choose();
   await add(group);
   // Near the player the woods get the trees of the city.
-  const { x0, z0, pixel, width, height } = data, kindAt = (x, z) => { const c = Math.floor((x - x0) / pixel), r = Math.floor((z - z0) / pixel); return c < 0 || r < 0 || c >= width || r >= height ? 0 : data.ground[r * width + c]; };
+  const taken = await takenAt(data, cells, out, pause), { x0, z0, pixel, width, height } = data, kindAt = (x, z) => { const c = Math.floor((x - x0) / pixel), r = Math.floor((z - z0) / pixel); return c < 0 || r < 0 || c >= width || r >= height ? 0 : data.ground[r * width + c]; };
   ctx.onUpdate(plantOnApproach(ctx, drawn.filter((d) => d.leafy).map(({ mesh, near }) => ({ mesh, spruce: near === shapes.spruce })), {
     step: (x, z) => ((kindAt(x, z) & 7) === WOOD ? limits.spacing.find(([m]) => out(x, z) < m)[1] : 0), close: limits.spacing[0][1], groundAt,
-    free: (x, z) => out(x, z) > 0 && !inReal(x, z) && !(kindAt(x, z) & 24) && !onStreet(ctx, x, z) && !ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z) && !ctx.farLineAt(x, z),
+    free: (x, z) => out(x, z) > 0 && !inReal(x, z) && !(kindAt(x, z) & 24) && !onStreet(ctx, x, z) && !ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z) && !taken(x, z),
   }), 'outskirts');
   // From here on the ring is there: the ground beyond the height grid makes way, and the map colours what is left of it.
   foldApron(terrain, inner);
@@ -273,6 +273,27 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     }
     if (r % 60 === 59) await pause();
   }
+}
+
+/** Gives a function: does any street, path, hedge or bed out there cover this spot or come within 0.8 m, or a house that is too far out to be a wall? */
+export async function takenAt(data, cells, out, pause) {
+  const lines = new Grid(40), houses = new Grid(40);
+  for (const [s, kind, points] of mappedLines(data)) {
+    if (s % 200 === 199) await pause();
+    const r = data.widths[kind] / 2 + 0.8;
+    for (let i = 1; i < points.length; i++) {
+      const [[a, b], [c, d]] = [points[i - 1], points[i]], parts = Math.ceil(Math.hypot(c - a, d - b) / 40) || 1; // in parts, or a long slanting one would fill many squares
+      for (let k = 0; k < parts; k++) {
+        const [x0, z0, x1, z1] = [k, k + 1].flatMap((n) => [a + (c - a) * n / parts, b + (d - b) * n / parts]);
+        lines.insert([x0, z0, x1, z1, r], Math.min(x0, x1) - r, Math.min(z0, z1) - r, Math.max(x0, x1) + r, Math.max(z0, z1) + r);
+      }
+    }
+  }
+  for (const { pitched, flat, tanks } of cells.values()) {
+    await pause();
+    for (const [x, z, long, , , , , short] of [pitched, flat, tanks].flat()) if (out(x, z) >= SOLID) { const r = Math.hypot(long, short) / 2 + CLEAR; houses.insert([x, z, r], x - r, z - r, x + r, z + r); }
+  }
+  return (x, z) => lines.at(x, z).some(([a, b, c, d, r]) => distSqToSegment(x, z, a, b, c, d) < r * r) || houses.at(x, z).some(([a, b, r]) => Math.hypot(a - x, b - z) < r);
 }
 
 /** Is a place on the height grid of the city, and how high is the ground drawn there or on the land around? The city's grid has finer relief than its `h`. */
