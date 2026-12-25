@@ -6,7 +6,7 @@ import { inside, signedArea } from '../shapes.js';
 import { houseAt, settleHouses } from './settle.js';
 import { TOPS } from './kalltorp-tops.js';
 import * as MUNKEBACK from './kalltorp-roofs.js';
-import { CENTRE_ROOF, CORNER_ROOF, DECK, ENGINE_ROOF, OFFICE_ROOF, SCHOOL_SHOP, STATION_LOW, STATION_ROOF, STORE_ROOF, SUNNY_ROOF, TERRACE_SUN } from './kalltorp-centre.js';
+import { CENTRE_ROOF, CORNER_ROOF, DECK, OFFICE_ROOF, SCHOOL_SHOP, STATION_LOW, STATION_ROOF, STORE_ROOF, SUNNY_ROOF, TERRACE_SUN, WHITE_TOP } from './kalltorp-centre.js';
 
 const SOUTH = [0, -1], WHITES = ['#e9e7df', '#e4e2da', '#ecebe4', '#e0ddd2'], YELLOWS = ['#dcc585', '#e0cc92'];
 const RENDER = 205, BRICK = 124; // of the shader's details: a ground floor of render or of brick
@@ -55,11 +55,11 @@ export const LOOKS = {
   kallSheetPale: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled', sheet: '#a8b1ae' },
   kallBox: hall('#dcdcd8'),
   // Flat roofs one by one, their colours off the photo of 2025; the walls are guesses unless the row says otherwise.
-  kallCorner: { ...hall('#dcdcd8'), cap: '#e9e8e4', felt: '#6d6968', works: CORNER_ROOF }, kallWhiteTop: { ...hall('#dcdcd8'), cap: '#eeede9', felt: '#d5d9d6' }, kallGreyTop: { ...hall('#c9c8c3'), cap: '#e9e8e4', felt: '#6f7078' },
+  kallCorner: { ...hall('#dcdcd8'), cap: '#e9e8e4', felt: '#6d6968', works: CORNER_ROOF }, kallWhiteTop: { ...hall('#dcdcd8'), cap: '#eeede9', felt: '#d5d9d6', works: WHITE_TOP }, kallGreyTop: { ...hall('#c9c8c3'), cap: '#e9e8e4', felt: '#6f7078' },
   kallStation: { ...hall('#dcdcd8'), cap: '#d9dad5', felt: '#545a61', works: STATION_ROOF }, kallStationLow: { ...hall('#dcdcd8'), cap: '#d9dad5', felt: '#545a61', works: STATION_LOW },
-  kallSunny: { style: LAMELLA, walls: ['#e6e3da'], roof: 'flat', cap: '#eeede9', felt: '#d9dcda', works: SUNNY_ROOF }, kallSedumWing: { style: LAMELLA, walls: ['#e6e3da'], roof: 'flat', cap: '#dcdcd6', felt: MOSS, noPlant: 1 },
+  kallSunny: { style: LAMELLA, walls: ['#d7d5cd'], plain: 1, roof: 'flat', cap: '#eeede9', felt: '#e6e8e6', works: SUNNY_ROOF }, kallSedumWing: { style: LAMELLA, walls: ['#d7d5cd'], plain: 1, roof: 'flat', cap: '#dcdcd6', felt: MOSS, noPlant: 1 },
   kallTerraceSun: { style: LAMELLA, plain: 1, walls: ['#e9e7e0'], roof: 'flat', cap: '#d9d7d0', felt: '#8f989f', works: TERRACE_SUN },
-  kallSchoolHall: { ...hall('#d8cfb8'), cap: '#c9c9c4', felt: '#545a5b', works: SCHOOL_SHOP }, kallSchoolDark: { style: MODERN, walls: ['#c9c2b4'], roof: 'flat', cap: '#d9dad5', felt: '#515a64' },
+  kallSchoolHall: { ...hall('#d8cfb8'), cap: '#c9c9c4', felt: '#545a5b', works: SCHOOL_SHOP }, kallSchoolDark: { style: LAMELLA, walls: ['#a4583f'], brick: 1, plain: 1, roof: 'flat', cap: '#d9dad5', felt: '#5f686e' },
   // Porches, verandas and rooms built on to a house, from the city's base map (pipeline/kalltorp-sheds.json).
   kallAnnexe: { style: LAMELLA, plain: 1, walls: WHITES, roof: 'flat' },
 };
@@ -151,7 +151,7 @@ const HOUSES = [
   [3843, -1536, 'kallCopper'], [3812, -1543, 'kallCopper'], [3788, -1519, 'kallCopper'], [3799, -1530, 'kallCopper'],
   [3720, -1322, 'kallPaleSheet'], [3750, -1311, 'kallPaleSheet'],
   [3818, -525, 'kallSheet'], [3793, -517, 'kallSheetWhite'], [3833, -500, 'kallSheetWhite'], [3808, -486, 'kallSheet'],
-  [3868, -549, 'kallSunny'], [3845, -531, 'kallSedumWing'], [3837, -851, 'kallSchoolHall'], [3884, -427, 'kallSchoolDark'], [3895, -436, 'kallSchoolDark'], [3887, -414, 'kallSchoolDark'], [3875, -429, 'kallSchoolDark'],
+  [3868, -549, 'kallSunny'], [3845, -531, 'kallSedumWing'], [3837, -851, 'kallSchoolHall'], [3884, -427, 'kallSchoolDark'], [3895, -436, 'kallSchoolDark'], [3887, -414, 'kallSchoolDark'],
   [3772, -451, 'kallSheetPale'], [3784, -466, 'kallSheet'], [3763, -458, 'kallLong'],
 ];
 

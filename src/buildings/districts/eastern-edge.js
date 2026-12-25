@@ -50,13 +50,10 @@ const { LOOKS, named } = nameLooks('eastEdge', [
   // The home for the old
   [4601.5, -773.8, wing(8)], [4621.6, -798.6, wing(12.5)], [4641.5, -823.5, wing(8)], [4635.3, -804.1, care], [4609.3, -790.8, care],
   [4636.1, -765.2, careFlat], [4632.9, -819.3, careFlat], [4592.9, -769.5, careFlat],
-  // The school, and the house behind it: solar panels, a planted roof at its western end
+  // The school's three western houses; the eastern one, in three heights, and the house behind it are in kalltorp.js
   [3847.5, -426.9, { ...PLASTER, walls: ['#d9cdb0'], roof: 'gabled', tiles: 1, plain: 1 }],
   [3869.9, -444.9, flat('#a4583f', '#8b6a60', { brick: 1, works: [{ at: [3869.5, -443, 3875, -445.3, 3876.8, -441, 3871.3, -438.7], skin: 'orange', walls: 1.8 }] })],
-  [3875, -429.2, flat('#d9cdb0', '#8a9399')], [3890.5, -424.5, flat('#a4583f', '#5f686e', { brick: 1 })],
-  [3861.6, -542, flat('#d7d5cd', '#e6e8e6', { works: [{ at: [3831.6, -535.3, 3840.7, -542.6, 3857.9, -521.2, 3848.7, -513.9], skin: 'moss', walls: 0.25 }], solar: { at: [
-    [3870.3, -560.3, 3883.5, -543.8, 9.6], [3865.5, -558.8, 3873, -564.8, 3], [3873, -566, 3879.5, -560.5, 3], [3885, -554.5, 3890.5, -547.3, 3.4], [3853, -545.6, 3860, -538, 13], [3843.8, -541.3, 3856, -551.2, 3],
-    [3846, -539, 3857, -526.3, 4], [3867.5, -533.3, 3878, -540.3, 4], [3870.5, -545.5, 3874.8, -541.2, 5]] } })],
+  [3875, -429.2, flat('#d9cdb0', '#8a9399')],
   // Two halls; the low one has a ridge from end to end
   [4245.8, -883.1, { ...HALL, walls: ['#7d868c'], felt: '#6e7c86', works: [{ at: [4247, -916.8, 4213.8, -873.6, 4246.2, -849.2, 4278, -893], skin: 'slate', rise: 1.8, ridge: 0.48 }] }],
   [4273.7, -866, { ...HALL, walls: ['#9aa39f'], felt: '#8d9a99', noPlant: 1 }], [4286, -855.9, { ...HALL, walls: ['#9aa39f'], felt: '#a9bcc6' }],
