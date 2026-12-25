@@ -61,6 +61,16 @@ Read off the same sources. Litteraturgatan runs up through them; the wood on the
 
 **In the game:** `pipeline/beyond_edge.py` (`brunnsbonorth`), `pipeline/brunnsbo-north.json`, `src/buildings/districts/brunnsbo-north.js`, `src/yards/brunnsbo-rows.js` (the walls and the path between the gardens), and the lists of the hills named above. **Guesses:** walls, windows and doors, also those of the row houses; how high the garden walls are; which toy stands where. The rows go on east of x 1003: those are T57's, and still plain boxes.
 
+## The south of Backa (x 0 to 1003, z -3950 to -3450)
+Read off the aerial photo of 2025, the base map and the height data; the estates also from "Moderna Göteborg" (Göteborgs stadsmuseum, vol. 3, part 7) and the city's early review SBF-2023-01316.
+- **Sagogången (1967 to 1971, 506 flats):** gallery houses of two floors round yards, with round stair towers on the side of the entrances and large balconies on the other. Hipped roofs of dark blue-grey sheet, which step down at the joints.
+- **Backa Röd's south (1968 to 1971):** houses of three and four floors of pale concrete panels, dark hipped roofs, balcony bays towards the south and the yards; two point blocks of six floors in orange-red; the slabs in the west are greyer. By them two parking decks, three white houses and twelve row houses under pale grey roofs.
+- **Bällskär (1973, architect Bengt Börtin):** pairs of two floors, upright boards in light red, gables of pale grey sand-lime brick, brown wooden balconies, red fences and rows of stores.
+- **The school (h70 to h78 in `pipeline/backa_far.py`):** an old tiled house, a new wing with a planted roof and a pale link between them.
+- **The villas:** about 95 roofs read one by one: orange, brown or black tiles, dark sheet, a few flat ones; one house stands round a yard of its own (321,-3668).
+
+**In the game:** `pipeline/beyond_edge.py` (`selma`), `pipeline/blocks/sagogangen.py`, `pipeline/backa-sheds.json`, `src/buildings/districts/backa.js`, `src/yards/backa-yards.js` (drawn by `src/features/far-yards.js`). The game's height grid ends at z -3568: what stands north of z -3560 is in `pipeline/backa-far.json`, by way of `pipeline/backa_far.py` and `pipeline/far_houses.py`. **Guesses:** what the walls of Sagogången are made of, every wall and window of the villas, the school and the nursery schools; how high the decks' edges are; which toy stands where. Two building sites on Litteraturgatan (416,-3928; 388,-3907) are left out.
+
 ## The works in the west (x -800 to -500) and by the river (x 1240 to 1560), z -2720 to -2560
 Halls with flat or nearly flat grey roofs, three with a ridge (1480,-2668; 1551,-2652; the largest, 1245,-2588). Yards of asphalt.
 
