@@ -14,7 +14,7 @@ Heights: eaves measured from air photos in the City of Gothenburg's base map (CC
 | Kungälvsgatan, south side | 2408,-1311 | 1924, bent with the street, with a pediment (w); light all the way down (p) |
 | Ålleberg, Mösseberg, Gerumsberget, Hunneberg | 2616,-1324; 2664,-1286; 2705,-1237; 2761,-1169 | About 1920–25, plain classicism, some with new cladding (w) |
 | Kynnefjäll and Kroppefjäll, the free-standing houses | 2324,-1266 to 2470,-1344 | 1915–24, landshövdingehus (w) |
-| Pensioners' home, Falkgatan and Uddevallagatan | 2413,-1256 | 1921: three floors of white plaster, hipped tiles, a small lantern on the corner (p) |
+| Pensioners' home, Falkgatan and Uddevallagatan | 2413,-1256 | 1921: three floors of white plaster, hipped tiles, a low round tower with a ball on the corner (p) |
 | Widows' home; home for mothers and children | 2490,-1310; 2449,-1290 | 1915 and 1916, two floors: a ground floor of rough stone, boards above, tiles (p) |
 | Former substation | 2414,-1401; 2435,-1402 | 1913: all masonry, roughcast, steep tiled gables; homes since 1995 (w) |
 | Bagaregårdens skola | 2585,-1210 | 1918: one floor, angled, wide brown boards on a rough grey foot, steep tiles, a clock turret (w) |
@@ -23,4 +23,7 @@ Heights: eaves measured from air photos in the City of Gothenburg's base map (CC
 | Villas on Uddevallagatan | 2416,-1086 to 2519,-1280 | 1923–24: wood, one to one and a half floors, steep tiles; stone walls and wooden fences to the street (w) |
 | Hökensås, Gustavsgatan | 2463,-1423 to 2580,-1459 | 1917, terraces and pairs for SKF's staff: plaster, tiles (w) |
 
-Still missing in the game: the bays, balconies and gables at Uddevallaplatsen, the pediments on Härlandavägen and Kungälvsgatan, the corner lantern, the school's clock turret.
+In the game since December 2026 (`frontons`, `towers` and `art` in `src/buildings/districts/bagaregarden.js`): the broad gables of the two corner houses on Ånäsvägen, bays on Uddevallagatan and Bagaregårdsgatan, the pediments on Härlandavägen and Bagaregårdsgatan, the arched gable on Kungälvsgatan, the corner tower with its ball.
+Seen in photos, but their place along the wall is estimated: the bays on Uddevallagatan (two are 14 m apart in the photo; the third is assumed) and the one on Bagaregårdsgatan. The outline of the two broad gables is taken from the gable in the yard of Vättlefjäll; the text only gives their windows.
+
+Still missing in the game: the balconies, the curved gable in the yard of Vättlefjäll, the slightly projecting middle with pilasters on Kungälvsgatan, the school's clock turret.
