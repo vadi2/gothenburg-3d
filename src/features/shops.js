@@ -11,7 +11,7 @@ import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.j
 import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
 import { frontAwning } from './shops/awnings.js';
-import { awning, balconiesOf, claddingOf, crownOf, flushFloor, houseOf, houseFront, modelFront } from './shops/house.js';
+import { awning, balconiesOf, claddingOf, crownOf, floorOf, flushFloor, houseOf, houseFront, modelFront } from './shops/house.js';
 import { onAsphalt, onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
 import { furnishYards, LONG, SIX, TOP, yardMaterial } from './shops/yard-cafes.js';
@@ -744,7 +744,7 @@ function eavesOf(ctx, b) {
     }
     area += r === f ? Math.abs(a) : -Math.abs(a);
   }
-  const drop = hi - lo, base = lo + (drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5));
+  const base = floorOf(b, lo, hi);
   if (b.rs === 'flat' || (!b.rs && (b.ro === 'flat' || h > 27 || area > 6000))) return base + h;
   if (isMeasured(b)) return base + h;
   if (b.g || Math.abs(((b.h - 10) / 31) % 1) < 0.02) return base + h - 0.9; // height counted in floors: the roof comes on top

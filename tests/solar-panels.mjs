@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import FLOORS_NORTH from '../src/buildings/districts/floors-grimmered.js';
 import FLOORS_SOUTH from '../src/buildings/districts/floors-grimmered-south.js';
 import FLOORS_WEST from '../src/buildings/districts/floors-grimmered-west.js';
-import { FLOORS as FLOORS_HISINGEN } from '../src/buildings/districts/hisingen-floors.js';
+import { FLOORS as FLOORS_HISINGEN, HEIGHTS } from '../src/buildings/districts/hisingen-floors.js';
 import { boxMiddle, houseAt } from '../src/buildings/districts/settle.js';
 import { gabledRoof, houseFrame } from '../src/buildings/gables.js';
 import { drawSolar, solarFields } from '../src/buildings/panels.js';
@@ -25,7 +25,7 @@ const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA
 const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN];
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
-const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js');
+const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf } = await import('../src/features/shops/house.js');
 
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
@@ -94,4 +94,7 @@ const eaves = (floor) => {
 check(Math.abs(eaves(5) - eaves() - 1.4) < 0.05 && eaves(1) === eaves(), 'a surveyed floor lifts a house');
 const unset = FLOORS.filter(([x, z, floor]) => buildings.filter((b) => b.floor === floor && Math.hypot(boxMiddle(b.r[0])[0] - x, boxMiddle(b.r[0])[1] - z) < 1).length !== 1);
 check(!unset.length && buildings.filter((b) => b.floor !== undefined).length === FLOORS.length, `${FLOORS.length} surveyed floors each on a house of their own ${unset.join(' ')}`);
+const low = HEIGHTS.filter(([x, z, h]) => { const b = buildings.find((o) => houseAt([[x, z]], o.r[0])); return b?.h !== h || !isMeasured(b); });
+check(!low.length, `${HEIGHTS.length} corrected heights drawn as measured, the roof on top ${low.join(' ')}`);
+check(floorOf({}, 1, 2) === 2 && floorOf({}, 1, 11) === 6 && floorOf({ floor: 7 }, 1, 11) === 7, 'and shops begin at the same floor');
 process.exit(bad ? 1 : 0);
