@@ -44,7 +44,7 @@ Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the pl
 - **Fences and hedges:** what kind, how high and what colour the survey does not say: a guess, one for each line.
 - Where a line would stand on the game's pavement, or up to 2 m inside a street it runs along, it is moved behind the pavement. There is a gap where a street, a path, a track,
   a house, a door, a trunk or a lamp of the game is in the way.
-- **Drives, forecourts and patios:** read by a program off the aerial photos of 2017, 2019, 2021, 2023 and 2025 (`pipeline/garden_paving.py`): 1,134 places, 6.5 ha, also at the villas beyond the edge of the map, as far as the districts' outlines go. Paved is what is neither
+- **Drives, forecourts and patios:** read by a program off the aerial photos of 2017, 2019, 2021, 2023 and 2025 (`pipeline/garden_paving.py`): 1,121 places, 6.3 ha, none inside the mapped woods, also at the villas beyond the edge of the map, as far as the districts' outlines go. Paved is what is neither
   green nor brown over the years; rectangles square to the house are fitted to that. Of 48 picked at random (from a first list of 971, before the villas beyond the edge), 5 are clearly wrong (bare rock, the edge of a wood, a kitchen garden). It misses patios that
   lie free in a garden, what is always in the shade, and gravel, which looks like dry leaves from the air. **A guess:** what is asphalt (beside a street, and neither very pale nor brownish) and what is slabs, and the colours.
 - **Beds, shrubs, tables, trampolines:** as in the city's other villa gardens (`src/yards/gardens.js`), at random, but not on that paving. The photos show such things in most gardens; which garden has what is not read off.
