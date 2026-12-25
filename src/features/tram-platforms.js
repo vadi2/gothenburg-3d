@@ -69,7 +69,7 @@ function* build(ctx, photo) {
       const k = Math.ceil(Math.hypot(bx - ax, bz - az) / 50);
       let used = false;
       for (let j = 0; j <= k && !used; j++) used = near.has(`${cell(ax + ((bx - ax) * j) / (k || 1))},${cell(az + ((bz - az) * j) / (k || 1))}`);
-      if (used) (walk ? walks : lanes).insert([ax, az, bx, bz, r, cars], Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r);
+      if (used) for (const g of walk ? (s.c === 'cycleway' ? [walks, lanes] : [walks]) : [lanes]) g.insert([ax, az, bx, bz, r, cars], Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r); // bikes never ride over a platform, also where people walk beside them
     }
   }
 
