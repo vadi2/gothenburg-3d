@@ -4,7 +4,7 @@ import { PARAPET } from '../buildings/roofs.js';
 import { CARS } from '../buildings/districts/parking-west.js';
 
 const LONG = 5, WIDE = 1.95; // m: what fits between the lines
-const LIFT = 0.06; // m that parked.js adds, for the asphalt it lays elsewhere
+const LIFT = 0.08, CLEAR = 0.02; // m: what parked.js adds for the asphalt it lays elsewhere, and what is left of it here
 
 export default {
   name: 'roof-cars',
@@ -12,9 +12,7 @@ export default {
   init(ctx) {
     ctx.parking?.push(function* (cars, pick) {
       if (!ctx.buildings) return; // ?only=
-      let list = null;
-      ctx.load('buildings').then((d) => { list = d.buildings; });
-      while (!list) yield;
+      const list = ctx.buildings.data;
       const left = new Set(CARS), random = rng(48);
       for (let i = 0; i < list.length; i++) {
         if (i % 2000 === 1999) yield;
@@ -26,7 +24,7 @@ export default {
           left.delete(row);
           let low = Infinity;
           for (let k = 0; k < ring.length; k += 2) low = Math.min(low, ctx.heightAt(ring[k], ring[k + 1]));
-          const y = low + b.h / 10 - PARAPET - LIFT, along = Math.atan2(row.way[0], -row.way[1]);
+          const y = low + b.h / 10 - PARAPET - LIFT + CLEAR, along = Math.atan2(row.way[0], -row.way[1]);
           for (const [x, north] of row.cars) {
             let car = pick(random);
             for (let t = 0; t < 20 && (car.type.length > LONG || car.type.width > WIDE); t++) car = pick(random);

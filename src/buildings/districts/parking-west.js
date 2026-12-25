@@ -4,20 +4,21 @@ import { INDUSTRY } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
 const CONCRETE = '#a9a79f', SHADE = '#3b3c3c', STAIRS = '#8f969b';
-/** `street`: the roof lies as high above the lowest corner as the house is high, which is what ../../features/roof-cars.js goes by. */
-const open = (deck, more) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: SHADE, walls: [SHADE], roof: 'flat', cap: CONCRETE, board: 1.1, foot: [0.9, CONCRETE], deck: [deck], paved: 1, noPlant: 1, street: 1, ...more });
+const closed = (deck, more) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: SHADE, walls: [SHADE], roof: 'flat', cap: CONCRETE, board: 1.1, deck: [deck], noPlant: 1, ...more });
+/** For cars. `street`: the roof lies as high above the lowest corner as the house is high, which is what ../../features/roof-cars.js goes by. */
+const open = (deck, more) => closed(deck, { paved: 1, street: 1, ...more });
 const stairs = (h, ...rings) => rings.map((ring) => ({ ring, h, wall: STAIRS, gable: STAIRS, blind: 1, cap: STAIRS, noPlant: 1 }));
 
 export const LOOKS = {
-  parkFour: open('#b5ad9c', { hall: 4, bands: { col: CONCRETE, from: 0, to: 0.4 }, tower: stairs(13, [-2930.7, 764.7, -2926.3, 764.7, -2926.3, 761.2, -2930.7, 761.2]) }),
+  parkFour: open('#968f83', { hall: 4, bands: { col: CONCRETE, from: 0, to: 0.4 }, tower: stairs(13, [-2930.7, 764.7, -2926.3, 764.7, -2926.3, 761.2, -2930.7, 761.2]) }),
   parkTwo: open('#8a8784', { hall: 2, bands: { col: CONCRETE, from: 0, to: 0.4 }, tower: stairs(7.4, [-3925.9, 2307.8, -3917, 2307.8, -3917.9, 2300.6, -3921.4, 2300.6, -3921.8, 2296.1, -3932.6, 2297.8, -3932, 2303.7, -3926.1, 2303.3], [-3935.9, 2280.3, -3924.8, 2278.9, -3925.4, 2273, -3936.2, 2274.4]) }),
   parkSmall: open('#8a8784'),
-  parkMoss: open('#6b5f35', { gable: CONCRETE, walls: [CONCRETE], board: 0.4, planted: 1 }), // a closed garage under moss
+  parkMoss: closed('#6b5f35', { gable: CONCRETE, walls: [CONCRETE], board: 0.4, planted: 1 }), // a closed garage under moss
 };
 
-// [x east, y north, look], see settlePostwar()
+// [x east, y north, look, height in m where the map only guesses it], see settlePostwar()
 const HOUSES = [
-  [-2912, 790, 'parkFour'], [-3925, 2300, 'parkTwo'], [-3847, 2246, 'parkSmall'], [-2642, -400, 'parkMoss'],
+  [-2912, 790, 'parkFour'], [-3925, 2300, 'parkTwo'], [-3847, 2246, 'parkSmall', 2.4], [-2642, -400, 'parkMoss'],
 ];
 
 /** The cars: a point on the deck, the way they stand, and the middle of each, moved in by up to a metre where the outline of the map cuts it. All in metres, x east, y north. */
@@ -28,4 +29,8 @@ export const CARS = [
   { on: [-3847, 2246], way: [0.85, -0.53], cars: [[-3832.3, 2258.4], [-3834.9, 2254.1], [-3849.6, 2251.3], [-3854.6, 2243.1], [-3842.3, 2243.1]] },
 ];
 
-export const settle = (buildings) => settlePostwar(buildings, HOUSES);
+export function settle(buildings) {
+  const found = settlePostwar(buildings, HOUSES);
+  for (const b of buildings) if (LOOKS[b.look]) b.rc = undefined; // `deck` instead of the colour in the layer 'roofs'
+  return found;
+}
