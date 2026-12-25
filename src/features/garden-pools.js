@@ -65,6 +65,9 @@ export default {
       ctx.addCollider(ring, 'pool', w);
       s.y = -Infinity;
       for (let i = 0; i < ring.length; i += 2) s.y = Math.max(s.y, ctx.heightAt(ring[i], ring[i + 1]));
+      for (let u = -1; u <= 1; u += 0.25) for (let v = -1; v <= 1; v += 0.25) { // a hump under the water would come up through it
+        if (!s.round || Math.hypot(u, v) <= 1) s.y = Math.max(s.y, ctx.heightAt(...place(s, u * s.half[0], v * s.half[1])));
+      }
       pools.push(s);
     }
     ctx.gardenPools = pools;
