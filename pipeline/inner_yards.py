@@ -33,6 +33,7 @@ OPEN = (-3200, -2800, 2900, 1600)  # wide hard ground, up to Frihamnen; the stri
 MORE = [(-3980, 1590, 3900, 2536), (-3980, -2800, -3190, 1600), (-4100, -1760, -3970, -1480)]  # the same north and west of that, in pieces for the memory; they lap over a little, so that no joint shows.
 # Only to the edge of the map: beyond it roads.json has no streets, and they would be paved over. The last is the quay under Älvsborgsbron (T28)
 BARE = (-3680, -710, -3430, -600)     # x0, y0, x1, y1: gravel left by the builders of the tram tunnel at Eriksberg, as grey as asphalt in the photo (T28)
+SLOPE = [(-3150, -407), (-3104, -414), (-3064, -426), (-3040, -426), (-3030, -370), (-3150, -370)]  # x, y: rough ground and diggings at Eriksberg in the shade of a tower, as blue as the car park south of it
 BROAD = [OPEN, *MORE]
 NOT = [(-500, -2700, 1500, -1400), (-200, -700, 980, 700), (980, -700, 1500, 60)]  # Chalmers and Guldheden (T35); Heden, Ullevi and the streets of offices inside the moat, whose yards are paved
 CELL = 0.5                         # m
@@ -51,6 +52,7 @@ GREEN = 0.04                       # (green - the mean of red and blue) / bright
 COPPER = 0.35                      # brighter than this and more blue than red: not a lawn but the green roof of a house that leans over its yard in the photo
 SUNNY = 0.2                        # outside the yards darker green does not count: the shade of a house
 LIT, GREY = 0.36, 0.1              # brightness of ground in the sun, and (red - blue) / brightness below which that is asphalt or slabs
+COLD = 0.12, 0.3, -0.8             # brightness of asphalt in the shade of a house, from and to, and (red - blue) / brightness below which it is that: lit by the blue sky alone; grass there is about -0.73, 5% of it below -0.8, asphalt about -1.15
 GAP = 7                            # m, half the width of what hard ground closes over
 YELLOW = 0.6                       # (red - blue) / brightness: more is a container, not grass
 CUTTING, SUNK = 2, 125             # m from the edge of a highway to behind the wall of a cutting, and how far from its tunnel one reaches (src/core/trenches.js)
@@ -194,8 +196,16 @@ def outlines(mask, least, rough=0.45):
     return [p for g in out for p in shapely.get_parts(shapely.set_precision(g, 0.1))]  # as it will be written
 
 
+def in_place(before, after):
+    """What a run did not change stays on its line, with its mark "new" (pipeline/merge_layers.py); the rest goes behind it. So a run conflicts with no other branch."""
+    key = lambda o: json.dumps({f: v for f, v in o.items() if f != "new"}, sort_keys=True)
+    old, now = {key(o) for o in before}, {key(o) for o in after}
+    return [o for o in before if key(o) in now] + [o for o in after if key(o) not in old]
+
+
 def main(raw, data):
     land = json.loads((data / "landuse.json").read_text())
+    before = land["landuse"]
     for box in (*BROAD, NORTH):  # first all that an earlier run laid goes, in each; SOUTH lies in OPEN
         look_at(box)
         theirs = within(TEAM_B)
@@ -211,6 +221,7 @@ def main(raw, data):
     for box in (SOUTH, NORTH, *BROAD):
         look_at(box)
         land["landuse"] = land["landuse"] + laid(raw, data, land["landuse"])
+    land["landuse"] = in_place(before, land["landuse"])
     pack.write_layer(data / "landuse.json", land)
 
 
@@ -297,21 +308,23 @@ def laid(raw, data, kept):
         im = Image.new("1", (x1 - x0 + 2, y1 - y0 + 2))
         ImageDraw.Draw(im).polygon([(x - x0, y - y0) for x, y in pixel(g.exterior.coords)], fill=1)
         part = other[max(y0, 0):y1 + 2, max(x0, 0):x1 + 2]
-        return part[np.array(im)[:part.shape[0], :part.shape[1]]].mean() > 0.3
+        part = part[np.array(im)[:part.shape[0], :part.shape[1]]]
+        return part.mean() > 0.3 or part.sum() * CELL ** 2 > LEAST["hard"]
     other = (paved < 0.6) | (wild > 0.4)
     # Hard ground on what would be grass. Parked cars leave holes in it; roadsides are too narrow to count.
-    lanes = drawn([g.buffer(2 if s["t"] != "road" else 1.6 if s["c"] in ("service", "unknown") else half(s)) for s, g in segments if not walk(s)]
+    lanes = drawn([g.buffer(2 if s["t"] != "road" else 1.6 if s["c"] in ("service", "unknown") else half(s)) for s, g in segments if not walk(s) and s["c"] != "layby"]
                   + [(g & sunk).buffer((half(s) if s["t"] == "road" else 2.5) + CUTTING) for s, g in segments if sinks(s)])
-    fixed = lanes | drawn(quay) | known("track") | drawn([g.buffer(0.3) for g in houses]) | yards | theirs | drawn([shapely.box(*BARE)])
-    hard = ~fixed & (hue < GREEN / 2) & dull
+    fixed = lanes | drawn(quay) | known("track", *["industrial"] * (BOX == MORE[2])) | drawn([g.buffer(0.3) for g in houses]) | yards | theirs | drawn([shapely.box(*BARE), shapely.Polygon(SLOPE)])
+    cold = (light > COLD[0]) & (light < COLD[1]) & (a[..., 0] - a[..., 2] < COLD[2] * light)
+    hard = ~fixed & ((hue < GREEN / 2) & dull | cold)
     hard = ndimage.binary_closing(ndimage.binary_opening(hard, iterations=3), iterations=5) & ~fixed
     hard = ndimage.binary_opening(hard, iterations=11)
     # Rows of cars and their shadows, and what is left between it and a street, a wall or the water: hard ground too, where nothing is green.
-    lush = ndimage.binary_opening((hue > GREEN) & (light > DARK) & meadow, iterations=3)
+    lush = ndimage.binary_opening((hue > GREEN) & (light > DARK) & meadow & ~cold, iterations=3)
     near = ndimage.distance_transform_edt(~hard) * CELL < GAP
     parts, _ = ndimage.label(lush)
     lush &= (np.bincount(parts.ravel()) * CELL ** 2 >= ISLAND)[parts]
-    lush |= ndimage.binary_opening(light <= DARK, iterations=8)  # nor in the deep shade of a house, where the photo tells nothing
+    lush |= ndimage.binary_opening((light <= DARK) & ~cold, iterations=8)  # nor in the deep shade of a house, where the photo tells nothing
     whole = hard | lanes | drawn(houses + quay + [g for w in load("water")["water"] if w.get("r") and (g := shape(w)).intersects(region)])
     whole = ndimage.distance_transform_edt(whole | (ndimage.distance_transform_edt(~whole) * CELL < GAP)) * CELL > GAP
     hard = (hard | (whole & near & ~lush)) & ~fixed
