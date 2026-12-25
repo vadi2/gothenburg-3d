@@ -19,6 +19,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... slatta-damm-sheds.json   (docs/reference/slatta-damm.md)
        ... molndal-edge-sheds.json   (between Krokslätt and the motorway's far side, docs/reference/molndal-edge.md)
        ... lackareback.json   (beyond the map's corner in Mölndal, docs/reference/lackareback.md)
+       ... lackareback-rest.json   (the court, the waterworks and the newest terraces there, same page)
        ... delsjon.json   (Skatås, after beyond_edge.py ... southeast, docs/reference/delsjon.md)
        ... bosgarden.json   (beyond the map's southern edge in Mölndal, docs/reference/bosgarden.md)
 

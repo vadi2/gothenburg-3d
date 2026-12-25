@@ -1,12 +1,18 @@
 # Lackarebäck, Larssons berg and Stensjöberg (Mölndal, beyond the map's south-eastern corner)
 
-x 3380 to 4640, z 4330 to 4782. One can ride here, and until 25 December every house was one of the plain boxes of `outskirts.js`.
+x 3130 to 4640, z 4245 to 4782. One can ride here, and until 25 December every house was one of the plain boxes of `outskirts.js`.
 Houses: `pipeline/lackareback.json` (put in by `pipeline/krokslatt_sheds.py`), looks: `src/buildings/districts/lackareback.js`.
 
 ## Read off data
 - **Outlines**: Overture Maps, all laid over the City of Gothenburg's aerial photo of 2021 (CC0; the one of 2025 ends north of here). They fit it. The four long terraces are cut into
   4, 7, 8 and 5 homes, at the steps in their roofs on the photo.
-- **Not there any more**: six long and square houses round (4160, 4640), on the photo a field with traces of them. Their boxes are gone too, and one half of a villa's (`GONE` in `outskirts.js`).
+- **Newer than the photo**: six long and square houses round (4160, 4640), Larssons berg 19 to 37 and 51 to 73. The photo of 2021 shows a field with beds of gravel ready for them; OpenStreetMap has them with
+  addresses and, for one, two floors. Until 25 December this page called them gone. Now in `pipeline/lackareback-rest.json`, with the next two; looks in `lackareback-rest.js`.
+- **The court by Gunnebogatan**, (3190, 4655): eleven blocks round a lawn with a common house and three sheds. OpenStreetMap has 47 addresses there (Gunnebogatan 68 to 160), one door every 4 m on the outside. The photo
+  shows pale flat roofs, dark and brown stretches of wall towards the lawn, and pale balconies on them. Two floors: their shadows are 8 m long where the sun stands at about 35 degrees.
+- **The waterworks** of the city of Göteborg, (3615, 4324), opened in 1968: two blocks of five bays, each with a shallow ridge from north to south, a flat hall at each end, a low part between them, a wing to the east, a round tank of
+  5 m and a pump house with a white roof at (3605, 4435). The wall towards the tank shows on the photo: red brick. A small house on the rock stands at (3707, 4296), 9 m east of where the map has it.
+- **No houses**: five of the map's outlines west of the waterworks and one south of it are parked vehicles, stores or trees. Their boxes are gone, and one half of a villa's (`GONE` in `outskirts.js`).
 - **Colours of roofs**: the same photo, in the tones of that of 2025 as in `roof_colours_molndal.py`. Shape of the roof (flat, with a ridge, in steps): by eye, group by group. Dark tiles
   are a plain grey, darker than was read: the outlines take in pale walls.
 - **Five of the six towers on Larssons berg have 5 floors** (OpenStreetMap, `building:levels`); the sixth, no. 2 at (4220, 4559), looks the same and has as many. Flats are from 2018 and have balconies (estate agents' lists). In 2021 the terraces up the hill were being built.
@@ -18,11 +24,15 @@ Houses: `pipeline/lackareback.json` (put in by `pipeline/krokslatt_sheds.py`), l
 ## Guesses
 - **All heights except the five towers'**: from the kind of house and the length of its shadow. No height was measured: the city's survey ends at its border.
 - **The long house in the wood**, (3585, 4719), is set to 6.2 m: the ground rises by about 8 m across it, and at 5 m the hill hid nearly 2 m of its wall.
-- **All walls**: colour and material. No free photo from the street was found. The city of Mölndal has a guide to the terraces of Kristinedal (red brick, blue and white boards, 1964), but the
+- **The waterworks' heights**: shadows give about 15 m for the northern hall, 9 for the bays, 6 for the southern hall and 8 for the wing, over the ground beside them. In the game that ground climbs 10 m from west to east
+  (a coarse model from satellites; in truth the yard is nearly level), so each part has a floor and a height of its own that bring the roofs level. In the west the walls are up to 5 m too high, in the east too low.
+- That its other halls are of the same red brick and have no windows, and the windows of the wing. That the homes of the court are the same on both floors, and which stretches of it are dark.
+- **The newest terraces**: everything but place, outline and the number of homes. They are drawn like their neighbours of 2018: white, with flat roofs.
+- **All walls**: colour and material, if not said above. No free photo from the street was found. The city of Mölndal has a guide to the terraces of Kristinedal (red brick, blue and white boards, 1964), but the
   map puts that name farther east, at (4527, 4577) and beyond the photo.
 - Doors stand where the game puts them, not where they are.
 
 ## Left as they were
-The plant in the woods at (3615, 4324) and what belongs to it. Most houses south of z 4750 and all beyond x 4640: the photo ends there. The cubes of Stensjöberg
+Most houses south of z 4750 and all beyond x 4640: the photo ends there. The cubes of Stensjöberg
 and a small block go on to z 4782 like their neighbours. Of the long school at (4119, 4753) it shows only the northern third; the rest of its outline is the map's, and its flat roof a guess.
 **Streets** here are still the plain ones of `outskirts.js`: they are Team A's.
