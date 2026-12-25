@@ -59,6 +59,8 @@ const shop = (x, z, more) => roofed(x, z, '#d3d4d0', '#85847e', { hall: 1, cap: 
 const office = (x, z, top = '#5e635f') => [x, z, { style: MODERN, walls: ['#e4e5e1'], brick: 0, roof: 'flat', cap: '#eceded', board: 0.9, noPlant: 1 }, 0, 0, top];
 /** A row of garages: dark red boards, a flat dark roof, white doors to the south. */
 const garages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#6b2f2b'], roof: 'flat', felt: '#3f464b', cap: '#3f464b', gates: SOUTH }];
+/** The two rows between Romangatan's homes and the main road: pale boards under a pale green-grey roof, a door for every car towards the homes. */
+const paleGarages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#cdbfa6'], roof: 'flat', felt: '#b3b9ad', cap: '#c3c7bd', gates: [0.76, -0.65] }];
 
 /** A low house in the yard between the pale towers, with stonecrop on its flat roof. The walls are a guess. */
 const planted = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#8a8d8b'], roof: 'flat', cap: '#c9cbc7', noPlant: 1 }, 0, 0, '#6b6034'];
@@ -77,7 +79,9 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   paleSlab(399, -2570), paleSlab(426, -2661),
   palePoint(328, -2646, '#7d3330', SHADE), palePoint(355, -2610, '#8d9092', '#a8433a'), palePoint(331, -2702, '#8d9092', SHADE), palePoint(372, -2701, '#8d9092', SHADE),
   school(159, -2634), school(90, -2592), school(109, -2623, { pitch: 0.4 }), school(120, -2610), school(123, -2563), school(202, -2589), school(162, -2557), school(145, -2553),
-  school(240, -2551, { walls: ['#c9c6ba'], brick: 0, roof: 'hipped', pitch: 0.16, eaves: 0.5 }), // the pre-school
+  school(240, -2551, { walls: ['#c9c6ba'], brick: 0, roof: 'hipped', pitch: 0.16, eaves: 0.5, noPlant: 1, works: [ // the pre-school, two blocks on its roof; how high they are is a guess from their shadows
+    { at: [237.2, -2560.6, 249.2, -2555.8, 244.9, -2543.3, 232.3, -2549.1], skin: 'slate', walls: 4.6 },
+    { at: [224.9, -2548.3, 238.4, -2543, 235.8, -2536.3, 222, -2542.2], skin: 'slate', walls: 3.4 }] }),
   // the new school: panels on its south-western slope, and a wing whose southern slope is white
   [78, -2518, { style: LAMELLA, walls: [BRICKS], brick: 1, plain: 1, tight: 1, stack: 0, roof: 'gabled', wings: 1, pitch: 0.14, sheet: '#7f8f9a', eaves: 0.3, soffit: WHITE, sheetBy: { col: '#e4e6e6', at: [[84.2, -2517.7], [60, -2527]] },
     cells: [{ at: [[65.9, -2533.8], [92.6, -2479.1], [98.9, -2482.2], [72, -2539.6]], rows: 8, cols: 5, fill: [0.92, 0.97] }, { at: [[52.9, -2528.1], [64.6, -2533.2], [65.9, -2540.5], [51, -2533.8]], rows: 6, cols: 2, fill: [0.6, 0.94] }] }],
@@ -105,6 +109,7 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   planted(371.8, -2673.7), planted(387.3, -2635.8),
   school(418.3, -2716.9, { pitch: 0.2, sheet: '#9fd3bf' }, '#9fd3bf'), // at the end of the pale slab, under green copper; its walls are a guess
   roofed(1557.3, -2628.9, '#e4e5e1', '#dcded6', { noPlant: 1 }), // the white hall before the dark one
+  paleGarages(357.6, -2292.4), paleGarages(407.1, -2347),
   garages(468, -2700), garages(463, -2649), garages(442, -2579),
 ]);
 
