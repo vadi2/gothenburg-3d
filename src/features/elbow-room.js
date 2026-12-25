@@ -1,7 +1,7 @@
 // What stands where, so that the next thing is not put inside it: benches in lamps, bike racks in a row of hire bikes.
 // Used in a fixed order (hire bikes, lamps, benches, café tables, then the rest of the street furniture), never by whoever comes first,
 // so the city is the same every time. Footprints are the `parts` of ctx.posts, see posts.js.
-import { Grid } from '../core/spatial.js';
+import { Grid, Table } from '../core/spatial.js';
 import { distSqToSegment } from '../core/geo.js';
 import { dockRows } from './posts.js';
 import { KERBED } from '../core/road-width.js';
@@ -51,14 +51,20 @@ export function between(a, b) {
   return Math.sqrt(d) - a[4] - b[4];
 }
 
+const doorTables = new WeakMap(); // the list of doors: its table, one for all who ask
 /** Waits for the doors of the houses and returns inDoorway(ax, az, bx, bz, r): does a bar stand right in front of one? */
 export function* doorways(ctx) {
   for (let n = 0; n < PATIENCE && ctx.buildings && !ctx.buildings.entrances; n++) yield true;
-  const doors = new Grid(4), e = ctx.buildings?.entrances ?? [];
-  for (let i = 0; i < e.length; i += 2) doors.insert([e[i], e[i + 1]], e[i], e[i + 1], e[i], e[i + 1]);
+  const e = ctx.buildings?.entrances ?? [];
+  let doors = doorTables.get(e);
+  if (!doors) {
+    doorTables.set(e, (doors = new Table(4, 2)));
+    for (let i = 0; i < e.length; i += 2) doors.add(e[i], e[i + 1]);
+  }
+  const { data } = doors;
   return ([ax, az, bx, bz, r]) => {
     const far = DOORWAY + r;
-    return doors.near((ax + bx) / 2, (az + bz) / 2, Math.hypot(bx - ax, bz - az) / 2 + far).some(([x, z]) => distSqToSegment(x, z, ax, az, bx, bz) < far * far);
+    return doors.near((ax + bx) / 2, (az + bz) / 2, Math.hypot(bx - ax, bz - az) / 2 + far).some((o) => distSqToSegment(data[o], data[o + 1], ax, az, bx, bz) < far * far);
   };
 }
 
