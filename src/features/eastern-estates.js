@@ -1,0 +1,34 @@
+// The estates east of the map, with their real outlines, heights and roofs instead of the boxes of outskirts.js: Stabbegatan, Robertshöjd, Spåntorget and the houses between them.
+// The houses are in public/data/far-houses.json (pipeline/far_houses.py), how they look in src/buildings/districts/eastern-estates.js. They stand beyond the height grid of the city, so they
+// are not in buildings.json: their ground is only there once outskirts.js has brought it.
+import { flatToXZArray } from '../core/geo.js';
+import { settleHeights } from '../buildings/classify.js';
+import { extruder } from '../buildings/extrude.js';
+
+export default {
+  name: 'eastern-estates',
+  order: 12, // after the buildings, whose walls and roofs these share
+  init(ctx) {
+    if (!ctx.outskirtsComing || !ctx.buildings) return; // no ground there
+    /** Outskirts waits for this before it sets down its boxes: none where one of these houses stands. */
+    ctx.farHouses = ctx.load('far-houses').then(({ buildings }) => {
+      for (const b of buildings) { b.rc = b.k; ctx.addCollider(flatToXZArray(b.r[0]), 'building', b); }
+      return buildings;
+    });
+    ctx.farHouses.catch(() => {}); // the job below says so
+    let failed = null; // the houses that nobody will see: one rides through them
+    ctx.addPassRule((x, z, c) => !!failed?.has(c.data));
+    ctx.later('eastern-estates', async ({ add, until }) => {
+      const houses = await ctx.farHouses;
+      await until(() => !ctx.outskirtsBuilding);
+      if (!ctx.terrain?.beyond) failed = new Set(houses);
+      if (failed) throw new Error('no ground beyond the map');
+      settleHeights({ stats: {} }, houses);
+      const group = new ctx.THREE.Group();
+      group.name = 'eastern-estates';
+      ctx.buildings.draw(group, extruder.build({ THREE: ctx.THREE, heightAt: ctx.heightAt }, houses, new Map()));
+      await add(group);
+      ctx.stats.easternEstates = houses.length;
+    }, { standard: true });
+  },
+};
