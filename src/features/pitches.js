@@ -25,6 +25,7 @@ import { ROW_GROUND } from '../yards/harlanda-rows.js';
 import { PLACE_GROUND, PLACES } from '../yards/harlanda-places.js';
 import { TOLTORP_GROUND } from '../yards/toltorp-school-yard.js';
 import { TOLTORP_WEST_GROUND } from '../yards/toltorp-west-play.js';
+import { OLOFSHOJD_GROUND } from '../yards/olofshojd-corner.js';
 import { GARDEN_GROUND } from '../yards/karralund-gardens.js';
 import { KARRALUND_GROUND } from '../yards/karralund-grounds.js';
 import { FLATS_GROUND } from '../yards/motorway-flats-gardens.js';
@@ -68,7 +69,7 @@ const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 5
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
   ...LUNDEN_GROUND,
   ['mint', TORPA_COURT],
-  ...TOLTORP_WEST_GROUND,
+  ...TOLTORP_WEST_GROUND, ...OLOFSHOJD_GROUND,
   ...GARDEN_GROUND,
   ...ROW_GROUND, ...PLACE_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND,
   ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND,

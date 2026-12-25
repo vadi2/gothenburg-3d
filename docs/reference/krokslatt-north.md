@@ -29,7 +29,7 @@ From the same two sources. Looks: `src/buildings/districts/krokslatt-north-homes
 | Garden (1442, 1959) | a lawn with paths and shrubs, level with the ground above it. The base map has the roof of something under it, 5 m high towards the car park in the west; the game has the garden only |
 | The row on Södra vägen (1322, 1467) to (1364, 1544) | tiles towards the street, red towards the garden (the game has one colour a house), every house its own dormers |
 
-`pipeline/krokslatt-north-sheds.json` has 24 houses and sheds that the map lacks, with the roof edge from the base map less the ground of the city's height model: glass
+`pipeline/krokslatt-north-sheds.json` has 25 houses and sheds that the map lacks, with the roof edge from the base map less the ground of the city's height model: glass
 porches along the western slab, garages, bicycle stores, a house with a green roof at (1661, 1751), an annexe at (1796, 1883).
 
 **Guessed:** how steep these roofs are, how high dormers stand, and the roof colours of the sheds that lie in shadow in the photo.
@@ -88,7 +88,17 @@ Read off the aerial photo of 2025 on 25 December, brought back by 1 to 4.5 m, wh
 
 **Guessed:** the sheds' walls and doors, the height of the low one, how high the works' sheds stand, and the ground under the sheds, 9.2 m above the sea.
 
-**Not yet:** the shed and the open pen at (1390, 1468), and the brown slope to the north on the western half of (1818, 2186).
+Added after it, off the same photo:
+
+| Place (x, z) | What the photo shows |
+|---|---|
+| Shed and open store (1391, 1468), (1395, 1478) | an angled shed under grey sheet, and behind it a store without a roof inside a wall. Neither is in the base map |
+| House beside the long row (1427, 1726) | orange to the street, dark brown to the north, with a grey deck and a white box on that slope |
+| Olofshöjd's southern court (1526, 2155) | a paved corner, sand beside it with two small things on it, a hedge to the north |
+
+**Guessed:** the height of that shed and of the wall round the store (0.5 to 1 m), and that the things on the sand are for playing.
+
+The northern slope on the western half of (1818, 2186) looks brown in the photo because it lies in shade: the tiles are the same.
 
 ## Around Eklandagatan's blocks
 
