@@ -14,6 +14,7 @@ import { frontAwning } from './shops/awnings.js';
 import { awning, balconiesOf, claddingOf, crownOf, flushFloor, houseOf, houseFront, modelFront } from './shops/house.js';
 import { onAsphalt, onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
+import { carParks } from '../traffic/car-park-ground.js';
 import { furnishYards, LONG, SIX, TOP, yardMaterial } from './shops/yard-cafes.js';
 import { lampWallMaterial, lampWalls } from './shops/door-lamps.js';
 import { foldingChair, foldingPaint, foldingTable } from './shops/folding.js';
@@ -237,6 +238,8 @@ export default {
     const [{ places }, { buildings }, { segments }] = await Promise.all([ctx.load('places'), ctx.load('buildings'), ctx.load('roads'), signFaces()]);
     // Matching ~10 000 places to facades takes about half a second, so it runs in slices after the game is
     // ready instead of delaying the first ride. The result does not depend on frame rate or position.
+    let asphalt; // where car parks are
+    ctx.load('landuse').then((d) => carParks(d.landuse)).then((at) => { asphalt = at; }, () => { asphalt = null; }); // parked.js says why, and lays none
     let gateways = null, atlas = null, mapped = null; // mapped: where trees will stand
     const seating = (ctx.seating = { done: false }); // street-details.js waits for this: bins and racks go round the tables
     let matching = (function* () {
@@ -250,7 +253,8 @@ export default {
       while (ctx.furniture && !ctx.furniture.done) yield true;
       while (ctx.treesComing) yield true;
       while (ctx.streetDetails && !ctx.streetDetails.pavedAt && !ctx.streetDetails.done) yield true; // knows how high the pavements are
-      yield* publishTables(ctx, shops, atlas);
+      while (asphalt === undefined || ctx.baysComing) yield true; // nobody sits in a parking bay
+      yield* publishTables(ctx, shops, atlas, asphalt);
       yield;
       yield* furnishYards(ctx, yardWood);
       yield;
@@ -1109,7 +1113,7 @@ const SLOPE = 0.45; // m the ground may fall along a front that has things outsi
 const CHAIR = 0.66; // m from the middle of the table to that of a chair
 
 /** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts; long tables also long, top (height of the table top) and seats; those on a terrace seats and roofed }], closing(item) 0..1, away(item) }, for the guests. */
-function* publishTables(ctx, shops, atlas) {
+function* publishTables(ctx, shops, atlas, asphalt) {
   const parts = ({ third, long }) => long ? LONG : [[-CHAIR, 0, CHAIR, 0, 0.22], [0, 0, 0, 0, 0.33], ...(third ? [[0, 0, 0, CHAIR, 0.22]] : [])];
   const items = [], room = ctx.furniture?.room, trunks = new Grid(8), wanted = new Set(), list = ctx.trees?.list || [];
   for (const s of shops) for (const i of [-8, 0, 8]) for (const j of [-8, 0, 8]) wanted.add(trunks.key(Math.floor((s.x + i) / 8), Math.floor((s.z + j) / 8)));
@@ -1121,7 +1125,7 @@ function* publishTables(ctx, shops, atlas) {
   const streets = ctx.streetIndexJob?.result; // there once the furniture stands
   const inTree = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8);
   // What things outside stand on, from the threshold: the ground often falls away from the wall, and kerbs, slabs and streets for walking lie on top of it.
-  const paved = (x, z, y) => Math.max(ctx.floor?.above(x, z, y) ?? 0, ctx.streetDetails?.pavedAt?.(x, z) || -Infinity); // below 0 in yards, where the ground is drawn a little lower
+  const paved = (x, z, y) => Math.max(ctx.floor?.above(x, z, y) ?? 0, ctx.streetDetails?.pavedAt?.(x, z) || -Infinity, asphalt?.on(x, z) || -Infinity); // below 0 in yards, where the ground is drawn a little lower
   for (const s of shops) s.level = (u, d) => { const x = s.x + s.nz * u + s.nx * d, z = s.z - s.nx * u + s.nz * d, y = ctx.heightAt(x, z); return y + paved(x, z, y) - s.y; };
   let turn = 0;
   for (const s of shops) {
@@ -1133,7 +1137,7 @@ function* publishTables(ctx, shops, atlas) {
       table.y = low + 0.35 * slope;
       const at = (i, j) => [s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j)], [x, z] = at(0, 0);
       const t = { x, y: s.y + table.y, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s), ...(long && { long, top: TOP, seats: SIX }) };
-      if (spots.some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || onAsphalt(ctx, ...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
+      if (spots.some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || onAsphalt(ctx, ...at(i, j)) || ctx.bays?.on(...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
       room?.add(t, parts);
       return items.push(t);
     });

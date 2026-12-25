@@ -8,8 +8,13 @@ export const GROUND_LIFT = 0.055;
 /** m: the hard ground of the landuse layer has no lawn below it, and lies under every cycle path, which may dip to 0.03. */
 export const HARD_LIFT = 0.005;
 
+const known = new Map(); // landuse -> the answer: the parked cars and the tables of the cafés ask with the same one, outskirts.js with none
 /** Resolves to { areas: rings of every car park and of the ground at the tram stops (pipeline/stop_ground.py), hard: of the other `asphalt` of the landuse layer (pipeline/inner_yards.py), on(x, z): how high the one here lies, or 0 }. */
-export async function carParks(landuse) {
+export function carParks(landuse) {
+  if (!known.has(landuse)) known.set(landuse, outlines(landuse));
+  return known.get(landuse);
+}
+async function outlines(landuse) {
   const read = async (name) => {
     const answer = await fetch(`${import.meta.env.BASE_URL}data/${name}.json`, { signal: AbortSignal.timeout(60000) });
     if (!answer.ok) throw new Error(answer.status);
