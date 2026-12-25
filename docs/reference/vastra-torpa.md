@@ -29,11 +29,51 @@ For `src/buildings/districts/vastra-torpa.js`, `torpa-bays.js`, `torpa-hospital.
 For `torpa-hospital.js`, `torpa-school.js` and `pipeline/blocks/torpa_hospital_office.py`.
 - **The hospital for lung diseases, 3986,-695 to 4066,-729.** Most of it built 1911 to 1913 to drawings by E. Torulf, partly paid from Sven Renström's fund: the main building of stone, the smaller houses
   of wood, in a large park ([Göteborgs stadsmuseum](https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_2_del_1.pdf), part II, page 79). From the base map: outlines and the height of the eaves of
-  its nine parts. From [A]: orange tiles, hipped heads, a long gabled wing, dormers, terraces on the ground floor, low houses under red sheet. Not built: the cross gables on the long wing, the middle head and the eastern wing, and the eastern wing's dormers.
-- **The office with the glass roof, 3972,-1919 to 4027,-1905.** From the base map: six parts and their eaves. From [A]: dark grey hipped sheet roofs (the wide middle is flat inside its slopes in the game), one large lantern of glass; a second, small one is not built.
+  its nine parts. From [A]: orange tiles, a gabled head in the west and hipped ones, a long gabled wing, dormers, terraces on the ground floor, low houses under red sheet. The gables across the roofs are where [A] shows them; their widths are read off to about a metre.
+- **The office with the glass roof, 3972,-1919 to 4027,-1905.** From the base map: six parts and their eaves. From [A]: dark grey hipped sheet roofs (the wide middle is flat inside its slopes in the game), a square pyramid of glass and a small pointed one between the wings; how high they are is guessed.
 - **The curved school, 4156,-1019 to 4186,-1055.** From [A]: the entrances are in the yard, in two blocks that step forward. The terrain is 1.5 m above the first floor there and 2 m below it at the road.
 - The colour of the render of all three is a reading of thin pale edges in [A].
 - The dark hall at 3925,-1626 is the back of the works in front of it, on the edge of a wood: no door and no path shows from above, so it has none.
+
+## The stepped house, the pair of flats, the school in the wood and the arched hall
+For `torpa_slope.py`, `torpa_two_houses.py` and `missing_houses.json`.
+- **The stepped house, 4180,-807.** Base map: its outline; the garden at 52.7 m and the road at 63.5 m above the sea; eaves at 55.7 to 59.8 m at the garden and 66.3 m at the road. [A]: three steps under orange roofs, a wing up the hill at the north-western end.
+  The game's ground climbs only about 6 m there, so the steps in the game are lower than the real ones.
+- **Two houses with a link, 4001,-1800 and 4020,-1820.** Base map: outlines and eaves. [A]: flat grey roofs.
+- **The school, 4180,-980.** Base map: outline and eaves. [A]: three roofs with valleys between them.
+- **The red brick house, 2498,-1930.** [A]: a hipped red roof, small dormers in a row.
+- **The arched hall, 3586,-2131.** [A]: its outline, 30 by 11 m, and its round pale roof. Its height is a guess.
+
+## The works' northern halls, the curved house, six villas and two tall blocks
+For `torpa_north_works.py`, `torpa_crescent.py`, `bjorkekarr_villas.py`, `missing_houses.json` and the last tables of `torpa-roofs.js`.
+- **The hall with north-lights, 3754,-2542.** Base map: outline, eaves 10.8 m above the ground, an open roof 4.8 m up along the south-western corner and a small one in the south. [A]: five rows of north-lights, four raised walkways, three fire
+  walls, the open roof red. In the game it is dark: open roofs take only a trace of colour.
+- **The hall with white lanterns, 3778,-2397.** Base map: outline, eaves 10.1 m, and 12.9 m along the car park. [A]: nine white lanterns, two of green glass, the plant, the depth of the taller front (11 m).
+- **North of it:** the pale store 3734,-2471 and three small houses, outlines and eaves from the base map, colours from [A].
+- **The curved house, 2979,-2088.** Base map: outline, eaves 6.4 m. [A]: three parts, the middle one higher (2.6 m by its shadow).
+- **Six villas, 4437 to 4503, -935 to -855.** Base map: house and annex, every corner and eaves. [A]: tiles in orange, one yellow-brown; dark felt on the annexes.
+- **Two tall blocks, 4142,-784 and 4171,-754.** [A]: three and four fields of solar cells and balconies along the south-eastern side.
+
+## Yards, fences and the ball court
+All from [A] of 2025, read off to about a metre, unless it says something else.
+- **Asphalt** round the hotel by the motorway, the home by the tram, the flats at 4005,-1815, the three low houses by Torpagatan and north of the old hospital, with 14 rows of marked places; the number of cars in each is the number in the photo.
+- **Gravel** at the nurseries 4180,-1605 and 4185,-1850 and the school 4190,-980. What stands there is invented.
+- **The hotel's pool, 3985,-2003:** 15.3 by 7.9 m, slabs round it and a lawn in the east.
+- **The ball court behind the school, 3910,-899:** 34.4 by 18.4 m of artificial grass. Its wire fence is where the city's survey has one; that it is 3 m high is the game's rule for ball courts.
+- **Walls, fences and hedges from x 3901 to 4499, z -1740 to -270:** the city's survey (532 walls, 185 fences, 315 hedges). It gives the walls' heights; what the fences look like is the game's.
+
+## Doors, and dormers on three blocks of flats
+- **Doors under canopies.** The base map has the canopies ("Skärmtak") with their height above the ground. Those 1.8 to 4.4 m up and 1 to 6 m wide are over entrances, the higher ones over balconies. On this
+  ground only the flats at 3926,-1573 (five, 11 m apart), 4213,-713 (three), the school wing at 3945,-969 (three) and the last terrace at Sågmästaregatan, 4453,-584 (eight) have such rows; Kålltorp has about thirty houses with them.
+- **Red dormers, chimneys and roof windows on 3926,-1573; 3908,-1139 and 3944,-1137.** [A] of 2025, about half a metre. Their heights are guesses.
+- The doors of 4338,-1796 and 4432,-314 are guesses: they had one that opened onto a shed and one onto a garage.
+
+## The bent slab, the terraces and two old houses by the nursing homes
+- **The bent slab, 4184,-894.** The base map has its high edge 11.1 m above the ground on the south-east, the strip along its back at 8.2 m and a porch in the notch at 5.6 m. [A] of 2025 shows a ridge along
+  the middle of the high part. The strip is about 4 m wide. How steep the roof is, about 1 m of rise, is a guess.
+- **The terraces at Sågmästaregatan, 4350 to 4470, -680 to -560.** Brown tiles, darker on the north-western slope, one red stack for two homes; the southern two fifths of the last one are orange [A]. The doors
+  of the last one are under the canopies of the base map. The others have none there, so theirs are guesses.
+- **3907,-582 and 3948,-615.** Hipped roofs, pink-brown and orange [A]. The first has two hipped cross wings, of which the game shows the slight bend in its walls only.
 
 ## Guessed
 - Which windows of a row have bays: the drawings in [B] give one to each living room, the game puts them at two of every four windows on the southern long side (the western one of a row that runs due north and south). None on the gables yet.
@@ -41,6 +81,11 @@ For `torpa-hospital.js`, `torpa-school.js` and `pipeline/blocks/torpa_hospital_o
 - The white of the slabs' walls, and all walls that only show their upper edge from above.
 - Red brick on the works' three halls.
 - That the school has plain doors and low windows at the road.
+- The windows and gates of the arched hall, the balconies of the pair of flats, and the walls of all of them but the brick house.
+- The walls of the works' northern halls, of the six villas and of the pale store; how steep the villas' roofs are; the heights of the plant.
+
+## Two roofs that were flat
+Both seen from above in the city's photo of 2025: the bent home at 4316,-1246 has a ridge under pale green sheet, and so has the old stable at 3935,-471, which is grey there and darker in the game. How steep they are is guessed.
 
 ## Not done
 - The solar panels on the bent home, 3972,-1520: the game lays them only on a straight roof.
