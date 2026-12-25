@@ -6,6 +6,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { Grid } from '../../core/spatial.js';
 import { distSqToSegment, flatToXZArray, pointInRing } from '../../core/geo.js';
 import { parkOpen } from './wheel-people.js';
+import { hash } from '../../landmarks/falling-water.js';
 import { buildCar } from './coaster-cars.js';
 
 const flat = (hex) => paint(hex, 0);
@@ -22,7 +23,7 @@ const RIDES = {
   small: { track: flat('#b8453d'), post: flat('#9fc3cf'), gauge: 0.42, rail: 0.055, spine: [0.13, 0.13, 0.34, 6], tie: 0.9, every: 6, thick: 0.14, cars: 9, gap: 1.75, trains: 1, stop: 25 },
   flume: { track: flat('#4fb9bb'), post: flat('#8d9a98'), trough: [0.8, 0.42, 0.3], spine: [0.88, 0.24, 0.3, 4], tie: 2.4, every: 6.5, thick: 0.24, cars: 1, gap: 3.4, trains: 8, stop: 18 },
 };
-const WATER = paint('#3fb0b4', 'water'), FOAM = flat('#d5ebea'), BELT = flat('#2d3a3b'); // the flume's, where it is still, where it rushes, and the belts that lift the boats
+const WATER = paint('#3fb0b4', 43), FOAM = flat('#c3e2e2'), SPRAY = flat('#8fcfd1'), BELT = flat('#2d3a3b'); // 43: water without lamps in it; the flume's, where it is still, where it rushes, and the belts that lift the boats
 const PITS = [[1621.4, 1544, 5.6, 14], [1621.2, 1512.5, 5.6, 14]]; // x, z, width, length: where the track that falls goes under the ground and comes out again
 const STATIONS = [[1755, 1541]]; // the house of the wooden one
 const PARK = [1350, 1820, 1200, 1690]; // x from, to, z from, to
@@ -117,7 +118,12 @@ function flow(p, track, frames, [w]) {
   frames.forEach((a, i) => {
     const b = frames[(i + 1) % frames.length], fast = track.speed((a.s + (b.s > a.s ? b.s : track.length)) / 2) > 5, climbs = a.way.y > 0.1;
     const at = ({ pos: o, right }, x, y) => [o.x + right.x * x, o.y + y, o.z + right.z * x], top = (from, to, y, hex) => p.tris([...at(a, from, y), ...at(a, to, y), ...at(b, to, y), ...at(a, from, y), ...at(b, to, y), ...at(b, from, y)], hex);
-    top(-w, w, 0, climbs ? BELT : fast ? FOAM : WATER);
+    top(-w, w, 0, climbs ? BELT : WATER);
+    if (fast) for (let k = 0, n = Math.ceil(a.pos.distanceTo(b.pos) / 0.7); k < n; k++) { // streaks of foam
+      const on = (f, x) => at(a, x, 0.02).map((v, c) => v + (at(b, x, 0.02)[c] - v) * f), edge = (j, side) => side * w * (0.3 + 0.65 * hash(i * 31 + j, side + 2));
+      const [q0, q1, q2, q3] = [on(k / n, edge(k, -1)), on(k / n, edge(k, 1)), on((k + 1) / n, edge(k + 1, 1)), on((k + 1) / n, edge(k + 1, -1))];
+      p.tris([...q0, ...q1, ...q2, ...q0, ...q2, ...q3], k % 3 ? FOAM : SPRAY);
+    }
     if (!climbs) return;
     top(w + 0.1, w + 0.75, 0.05, BOARD); // to walk on
     const rail = [at(a, w + 0.72, 1), at(b, w + 0.72, 1)];

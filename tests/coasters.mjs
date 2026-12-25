@@ -1,4 +1,4 @@
-// The four roller coasters of the amusement park (src/features/landmarks-city/coasters.js): the tracks are whole, what carries them stands under them and in nobody's
+// The roller coasters and the log flume of the amusement park (src/features/landmarks-city/coasters.js): the tracks are whole, what carries them stands under them and in nobody's
 // way, and the trains keep apart, come in when the park closes and leave again when it opens. No browser or build needed: node tests/coasters.mjs
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
@@ -95,8 +95,9 @@ const parked = places(); run(5);
 const still = places().every((list, r) => list.every((p, i) => p.distanceTo(parked[r][i]) < 0.01));
 check('closed: all trains come in and stand still', still && least > 1.2 && jump < 4.5, `cars at least ${least.toFixed(1)} m apart, no jump over ${jump.toFixed(1)} m`);
 sky.time = 10; least = Infinity; jump = 0; last = places(); run(longest * 1.2, watch);
-const moved = places(); run(20);
-check('open again: all trains leave', least > 1.2 && jump < 4.5 && places().every((list, r) => list.filter((p, i) => p.distanceTo(moved[r][i]) > 1).length > list.length / 2), `cars at least ${least.toFixed(1)} m apart, no jump over ${jump.toFixed(1)} m`);
+const stops = places().map((list) => list.map((p) => ({ p, far: 0 })));
+run(30, () => places().forEach((list, r) => list.forEach((p, i) => { const s = stops[r][i]; s.far = Math.max(s.far, p.distanceTo(s.p)); }))); // longer than any stop at a platform
+check('open again: all trains leave', least > 1.2 && jump < 4.5 && stops.every((list) => list.filter(({ far }) => far > 1).length > list.length / 2), `cars at least ${least.toFixed(1)} m apart, no jump over ${jump.toFixed(1)} m`);
 // Closed for a short while only: some trains are in, others still on their way.
 least = Infinity; jump = 0; last = places();
 for (const seconds of [5, 20, 45, 70, 100]) { sky.time = 23.5; run(seconds, watch); sky.time = 13; run(longest * 1.3, watch); }

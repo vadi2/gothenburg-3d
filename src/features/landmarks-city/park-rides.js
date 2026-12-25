@@ -6,19 +6,21 @@ import { parkOpen } from './wheel-people.js';
 
 const flat = (hex) => paint(hex, 0);
 const DECK = flat('#a39c92'), WALL = flat('#8d8b84'), STEEL = flat('#9aa1a2'), WHITE = flat('#eceae2'), DARK = flat('#24282b'), RED = flat('#b8382f'), BLUE = flat('#5f93b8'), PALE = flat('#b9d2e0');
-const CREAM = flat('#efe6cb'), GOLD = flat('#c9a045'), GREEN = flat('#2f6b52'), LEAF = flat('#4f8a4a'), BULB = paint('#f4efdf', 42); // 42: small bulbs that glow at night
+const CREAM = flat('#efe6cb'), GOLD = flat('#c9a045'), GREEN = flat('#2f6b52'), LEAF = flat('#5b7a55'), BARE = flat('#fdfdfd'), BULB = paint('#f4efdf', 42); // 42: small bulbs that glow at night
 const SKIN = ['#efc8ad', '#d5a27c', '#a8744f'].map(flat), HAIR = ['#33241b', '#6d4a2f', '#b58d57'].map(flat), SHIRTS = ['#b9423a', '#dcd8cf', '#2f5f8f', '#d9a441', '#3d5240', '#574e62'].map(flat), TROUSERS = flat('#2b3a55');
-const SEE = 600; // m: further off they stand still
+const SEE = 600, SEE_FOLK = 260; // m: further off they stand still, and nobody sits in them
 
 /** `deck`: radius, sides, what it is raised above the highest ground; `arms`: how many, how long to their ends, how high they start; `per`, `ring`: cars at the end of each, and how far from it; `bob`: m the ends
- * rise and sink; `lift`: m the whole goes up; `roll`: it turns over as it flies; `hang`: m of chain; `spin`, `twist`: turns a minute of the whole and of a cluster. */
+ * rise and sink; `lift`: m the whole goes up; `roll`: it turns over as it flies; `hang`: m of chain; `spin`, `twist`: turns a minute of the whole and of a cluster; `sit`: where the riders of a car sit, and
+ * how large they are; `paints`: of the cars, by turns, over what is white in them. */
+const PAIR = [[-0.25, 0.2, 0.18], [0.25, 0.2, 0.18]];
 const RIDES = [
-  { name: 'Park chair swing', x: 1590.5, z: 1568.7, house: [1588, 1568], deck: [7.6, 24, 0.12], arms: [24, 4.7, 6.1], hang: 4.4, spin: 11, base: swingBase, turning: canopy, seat: chair },
-  { name: 'Park aeroplanes', x: 1536.5, z: 1506.7, deck: [11.6, 8, 0], arms: [12, 7.4, 3.2], lift: 14, roll: 1, spin: 9, base: towerBase, turning: collar, arm: planeArm, seat: plane },
-  { name: 'Park clusters on the hill', x: 1500.3, z: 1529, house: [1500, 1529], deck: [9.3, 32, 0.2], arms: [4, 3.7, 0.75], per: 4, ring: 1.9, spin: 9, twist: 16, base: roundBase, turning: disc, seat: pod },
-  { name: 'Park clusters by the canal', x: 1634, z: 1492, deck: [9.6, 32, 0.1], arms: [5, 5.4, 2.2], per: 4, ring: 1.75, bob: 1.3, spin: 8, twist: 14, base: roundBase, turning: hub, arm: beam, cross: star, seat: pod },
-  { name: 'Park small arms', x: 1649.2, z: 1425.4, deck: [6.9, 24, 0.12], arms: [16, 4.9, 1.6], bob: 0.6, spin: 6, base: roundBase, turning: blueHub, arm: thinBeam, seat: tub },
-  { name: 'Park flowers', x: 1494.6, z: 1484, arms: [9, 3.2, 0.62], spin: 5, turning: bed, seat: flower },
+  { name: 'Park chair swing', x: 1590.5, z: 1568.7, house: [1588, 1568], deck: [8.8, 24, 0.12], arms: [24, 4.7, 6.1], hang: 4.4, spin: 11, base: swingBase, turning: canopy, seat: chair, sit: [[0, -4.34, 0]], paints: ['#ffffff'] },
+  { name: 'Park aeroplanes', x: 1536.5, z: 1506.7, deck: [11.6, 8, 0], arms: [12, 7.4, 3.2], lift: 14, roll: 1, spin: 9, base: towerBase, turning: collar, arm: planeArm, seat: plane, sit: [[0, -0.25, 0.2]], paints: ['#ffffff'] },
+  { name: 'Park clusters on the hill', x: 1500.3, z: 1529, house: [1500, 1529], deck: [9.3, 32, 0.2], arms: [4, 3.7, 0.75], per: 4, ring: 1.9, spin: 9, twist: 16, base: roundBase, turning: disc, seat: pod, sit: PAIR, paints: ['#a8322a', '#6d2322', '#c2503a'] },
+  { name: 'Park clusters by the canal', x: 1634, z: 1492, deck: [9.6, 32, 0.1], arms: [5, 5.4, 2.2], per: 4, ring: 1.75, bob: 1.3, spin: 8, twist: 14, base: roundBase, turning: hub, arm: beam, cross: star, seat: pod, sit: PAIR, paints: ['#b03a30', '#2c5a4a', '#d8d6cf', '#33475e'] },
+  { name: 'Park small arms', x: 1649.2, z: 1425.4, deck: [6.9, 24, 0.12], arms: [16, 4.9, 1.6], bob: 0.6, spin: 6, base: roundBase, turning: blueHub, arm: thinBeam, seat: tub, sit: [[0, 0.15, 0.12, 0.8]], paints: ['#b98a4a', '#8f5f35', '#a5402f', '#4a6f7d'] },
+  { name: 'Park flowers', x: 1494.6, z: 1484, arms: [9, 3.2, 0.62], spin: 5, turning: bed, seat: flower, sit: [[0, 0.1, 0.05, 0.8]], paints: ['#ffffff', '#f3d2c8', '#f2e2a8'] },
 ];
 const LOAD = 22, RUN = 70, SOFT = 9, CYCLE = LOAD + RUN; // s: standing, going round, and of that getting faster and slower
 
@@ -86,7 +88,6 @@ function star(p, { per, ring }) { p.cyl(0.3, 0.3, 0.5, 10, RED, 0, -0.15, 0); fo
 function chair(p, { hang }) {
   for (const x of [-0.22, 0.22]) for (const z of [-0.16, 0.16]) p.limb([x * 0.5, 0, z * 0.5], [x, -hang + 0.45, z], 0.012, 0.012, STEEL, 3);
   p.block(-0.24, 0.24, -hang, -hang + 0.05, -0.22, 0.2, RED); p.block(-0.24, 0.24, -hang, -hang + 0.45, 0.16, 0.21, RED); p.box(0.48, 0.04, 0.04, GOLD, 0, -hang + 0.35, -0.2);
-  rider(p, 0, -hang + 0.06, 0, 3);
 }
 /** A small aeroplane whose wings lie along the arm, with a round hole in either. */
 function plane(p) {
@@ -95,20 +96,17 @@ function plane(p) {
     const out = circle(0.62, 14).map(([x, , z]) => [x + s * 1.55, -0.3, z]);
     hoop(p, out, 0.1, PALE, 5); p.block(s > 0 ? 0.25 : -1, s > 0 ? 1 : -0.25, -0.34, -0.26, -0.28, 0.3, WHITE); p.block(s > 0 ? 2.1 : -2.45, s > 0 ? 2.45 : -2.1, -0.36, -0.1, -0.35, 0.35, WHITE);
   }
-  rider(p, 0, -0.25, 0.2, 4);
 }
 /** A round car for two. */
 function pod(p) {
-  p.cyl(0.72, 0.5, 0.42, 12, DARK, 0, -0.1, 0); p.lathe([[0.74, 0.1], [0.8, 0.45], [0.7, 0.45], [0.64, 0.1], [0.74, 0.1]], 12, RED, 0, 0, 0);
-  p.block(-0.5, 0.5, 0.3, 0.95, 0.38, 0.5, RED); p.block(-0.52, 0.52, 0.93, 1, 0.36, 0.52, GOLD);
-  rider(p, -0.25, 0.2, 0.18, 1); rider(p, 0.25, 0.2, 0.18, 5);
+  p.cyl(0.72, 0.5, 0.42, 12, DARK, 0, -0.1, 0); p.lathe([[0.74, 0.1], [0.8, 0.45], [0.7, 0.45], [0.64, 0.1], [0.74, 0.1]], 12, BARE, 0, 0, 0);
+  p.block(-0.5, 0.5, 0.3, 0.95, 0.38, 0.5, BARE); p.block(-0.52, 0.52, 0.93, 1, 0.36, 0.52, GOLD);
 }
-function tub(p) { p.limb([0, -0.05, -0.75], [0, -0.05, 0.6], 0.3, 0.42, GOLD, 10); p.block(-0.34, 0.34, 0.1, 0.7, 0.32, 0.42, RED); p.limb([0, 0.2, -0.62], [0, 0.6, -0.5], 0.05, 0.05, GREEN, 5); rider(p, 0, 0.15, 0.12, 2, 0.8); }
+function tub(p) { p.limb([0, -0.05, -0.75], [0, -0.05, 0.6], 0.3, 0.42, BARE, 10); p.block(-0.34, 0.34, 0.1, 0.7, 0.32, 0.42, BARE); p.limb([0, 0.2, -0.62], [0, 0.6, -0.5], 0.05, 0.05, GREEN, 5); }
 /** Petals round a seat. */
 function flower(p) {
   p.cyl(0.5, 0.3, 0.3, 12, GREEN, 0, -0.05, 0);
-  circle(0.62, 8).forEach(([x, , z], i) => p.tris([...petal(x, z, 1), ...petal(x, z, -1)], i % 2 ? CREAM : RED));
-  rider(p, 0, 0.1, 0.05, 6, 0.8);
+  circle(0.62, 8).forEach(([x, , z], i) => p.tris([...petal(x, z, 1), ...petal(x, z, -1)], i % 2 ? CREAM : BARE));
 }
 const petal = (x, z, face) => { const a = [x * 0.6 - z * 0.3, 0.05, z * 0.6 + x * 0.3], b = [x * 0.6 + z * 0.3, 0.05, z * 0.6 - x * 0.3], tip = [x * 1.25, 0.62, z * 1.25]; return face > 0 ? [...a, ...b, ...tip] : [...a, ...tip, ...b]; };
 
@@ -117,8 +115,8 @@ export const paceAt = (t) => { const s = t - LOAD, up = Math.min(1, Math.max(0, 
 
 /** `sites`: what createSites() returned. */
 export function addParkRides(ctx, { kit, mat, site, solid, replace }) {
-  const { THREE } = ctx, m = new THREE.Matrix4(), step = new THREE.Matrix4();
-  const mesh = (build, count) => { const p = kit.parts(); build(p); const it = count ? new THREE.InstancedMesh(p.merge(), mat, count) : new THREE.Mesh(p.merge(), mat); it.castShadow = true; it.receiveShadow = !count; if (count) it.frustumCulled = false; return it; };
+  const { THREE } = ctx, m = new THREE.Matrix4(), step = new THREE.Matrix4(), color = new THREE.Color();
+  const mesh = (build, count) => { const p = kit.parts(); build(p); const it = count ? new THREE.InstancedMesh(p.merge(), mat, count) : new THREE.Mesh(p.merge(), mat); it.castShadow = true; it.receiveShadow = !count; if (count) it.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 9, 0), 23); return it; }; // a ball that every ride fits in
   let open = true;
   ctx.sky?.onChange((sky) => { open = parkOpen(sky); });
   return RIDES.map((ride, k) => {
@@ -128,7 +126,10 @@ export function addParkRides(ctx, { kit, mat, site, solid, replace }) {
     const base = site(name, x, z, 0, solid(x, z, reach, deck?.[1] ?? 20), (p, drop) => (ride.base ? ride.base(p, drop, ride) : p.cyl(0.5, 0.5, 0.3 + drop, 10, STEEL, 0, 0.1 - drop / 2, 0)), (mean, max) => max + (deck?.[2] ?? 0));
     const middle = new THREE.Vector3(x, base.position.y, z), turning = mesh(ride.turning), seats = mesh((p) => ride.seat(p, ride), n * per);
     const arms = ride.arm && mesh((p) => ride.arm(p, ride.arms), n), crosses = ride.cross && mesh((p) => ride.cross(p, ride), n);
-    base.add(...[turning, seats, arms, crosses].filter(Boolean));
+    ride.paints.forEach((hex, c) => { for (let i = c; i < seats.count; i += ride.paints.length) seats.setColorAt(i, color.set(hex)); });
+    const folk = [0, 1, 2, 3].map((v) => mesh((p) => ride.sit.forEach(([a, b, c, small], j) => rider(p, a, b, c, v * 5 + j * 2 + k, small)), Math.ceil((seats.count - v) / 4))); // four sorts of riders, by turns
+    base.add(...[turning, seats, arms, crosses, ...folk].filter(Boolean));
+    const seat = (i, at) => { seats.setMatrixAt(i, at); folk[i % 4].setMatrixAt(i >> 2, at); };
     let t = (k * 31) % CYCLE, angle = k, own = 0, over = 0;
     const move = (dt) => {
       if (open || t > LOAD) t = (t + dt) % CYCLE; // after closing it ends its ride
@@ -144,15 +145,19 @@ export function addParkRides(ctx, { kit, mat, site, solid, replace }) {
         if (tilt) m.multiply(step.makeRotationZ(-tilt));
         if (lean) m.multiply(step.makeRotationZ(lean));
         if (roll) m.multiply(step.makeRotationX(over ? Math.sin(over + i * 1.3) * Math.PI * 0.9 * pace : 0));
-        if (per === 1) { seats.setMatrixAt(i, m); continue; }
+        if (per === 1) { seat(i, m); continue; }
         m.multiply(step.makeRotationY(own * (i % 2 ? 1 : -1) + i));
         crosses?.setMatrixAt(i, m);
-        for (let j = 0; j < per; j++) { const b = (j / per) * Math.PI * 2; seats.setMatrixAt(i * per + j, step.makeRotationY(b).setPosition(Math.cos(b) * ring, 0, -Math.sin(b) * ring).premultiply(m)); }
+        for (let j = 0; j < per; j++) { const b = (j / per) * Math.PI * 2; seat(i * per + j, step.makeRotationY(b).setPosition(Math.cos(b) * ring, 0, -Math.sin(b) * ring).premultiply(m)); }
       }
-      for (const it of [seats, arms, crosses]) if (it) it.instanceMatrix.needsUpdate = true;
+      for (const it of [seats, arms, crosses, ...folk]) if (it) it.instanceMatrix.needsUpdate = true;
     };
     move(0);
-    ctx.onUpdate((dt) => { if (ctx.camera.position.distanceTo(middle) < SEE) move(dt); });
+    ctx.onUpdate((dt) => {
+      const far = ctx.camera.position.distanceTo(middle);
+      for (const it of folk) it.visible = far < SEE_FOLK;
+      if (far < SEE) move(dt);
+    });
     return { name, x, z, reach, base, seats, arms, turning, move };
   });
 }
