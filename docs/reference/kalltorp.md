@@ -138,6 +138,10 @@ Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of
 - **The corner house (3449,-669)** has a roof that turns the corner with a hip, as in the photo; its two ends are hipped too, where the photo has gables.
 - **The shopping hall**: the northern hall is 9.4 m high, the southern 6.6 m (base map); the line between them follows the pale edge in the photo.
 
+`pipeline/blocks/kalltorp_outlines.py`: every outline here was compared with the roof outlines on the city's base map in December 2026. Nearly all lie within 1 to 2 m of them; ten that lay further off, or had the wrong shape, stand where the survey has them.
+- **Four new houses in the south** (3808,-489 to 3834,-501), two rows of 1936 to 1938 (3840,-1143 and 3875,-1140), a block of flats (3574,-1669) and a villa (3852,-1295), all 1.5 to 4 m; a low house under red sheet (3688,-670) is 10 m long, not 18, with a yard south of it.
+- **The row at (3712,-722)** has three bays to the north, 7.5 m wide and 1.7 m deep, under gables of their own. **Measured**: outlines and eaves (base map). **Guesses**: how high the gables rise over the eaves (2.2 m) and the windows in them.
+
 ## Doors
 777 doors at house numbers and 7 more entrances, both from OpenStreetMap (`pipeline/entrances.py`). In Kålltorp a number at a wall is a door: of 118 entrances on the map 84 carry the number themselves, and where the photo of 2025 shows footpaths they lead there.
 - **By hand** (`BY_HAND` in `districts/entrances.js`): five villas whose door opened onto a shed, one at its steps and the gap in its fence (3463,-473), the long flats behind the school (3873,-534), where the paving meets the wall. Number 14B of Munkebäcksgatan is moved to the side of its bay, because a shed stands in front. At (3636,-804) only 1.5 m lie between door and garage: so it is on the map, and the photo shows the canopy there.
