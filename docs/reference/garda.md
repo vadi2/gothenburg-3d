@@ -36,8 +36,8 @@ the offices on Johan Willins gata. The program behind `pipeline/roofs.json` call
 
 ## Towers
 - The spinning mill's stands in the yard at 1557,605, 6 m square [aerial photo]: brick to a little over the eaves, then a curved skirt of red sheet, a lantern and a cap with a pole [study, p. 38].
-- Tomten's is at 1530,722, about 4.5 m square [aerial photo]. Its shadow is 2.2 times as long as that of the 12.5 m eaves, so the brick ends at about 26 m; two green skirts and a needle bring it
-  to about 44 m, by the proportions in the study's photo from the south (p. 43).
+- Tomten's is at 1530,722, about 4.5 m square [aerial photo]. Its shadow is 2.2 times as long as that of the 12.5 m eaves, so the brick ends at about 27 m; two green skirts and a needle bring it
+  to about 46 m, by the proportions in the study's photo from the south (p. 43).
 
 ## Assumed
 The homes at 1563,-287 to 1627,-378 and at 1582,-437 and 1598,-463 are white because the study calls the riverside there "white and red"; which is which was not

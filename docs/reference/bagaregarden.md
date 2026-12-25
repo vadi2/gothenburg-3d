@@ -14,7 +14,7 @@ Heights: eaves measured from air photos in the City of Gothenburg's base map (CC
 | Kungälvsgatan, south side | 2408,-1311 | 1924, bent with the street, with a pediment (w); light all the way down (p) |
 | Ålleberg, Mösseberg, Gerumsberget, Hunneberg | 2616,-1324; 2664,-1286; 2705,-1237; 2761,-1169 | About 1920–25, plain classicism, some with new cladding (w) |
 | Kynnefjäll and Kroppefjäll, the free-standing houses | 2324,-1266 to 2470,-1344 | 1915–24, landshövdingehus (w) |
-| Pensioners' home, Falkgatan and Uddevallagatan | 2413,-1256 | 1921: three floors of white plaster, hipped tiles, a small lantern on the corner (p) |
+| Pensioners' home, Falkgatan and Uddevallagatan | 2413,-1256 | 1921: three floors of white plaster, hipped tiles, a low round tower with a ball on the corner (p) |
 | Widows' home; home for mothers and children | 2490,-1310; 2449,-1290 | 1915 and 1916, two floors: a ground floor of rough stone, boards above, tiles (p) |
 | Former substation | 2414,-1401; 2435,-1402 | 1913: all masonry, roughcast, steep tiled gables; homes since 1995 (w) |
 | Bagaregårdens skola | 2585,-1210 | 1918: one floor, angled, wide brown boards on a rough grey foot, steep tiles, a clock turret (w) |
