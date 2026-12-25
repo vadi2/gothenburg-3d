@@ -12,12 +12,12 @@ export function createFloor(ctx, isWalk) {
 
   /** Kerbs and slabs of one tile, sorted into a grid. */
   function* index(mesh) {
-    const { position, normal, color } = mesh.geometry.attributes, p = position.array, n = normal.array, c = color.array;
+    const { position, normal } = mesh.geometry.attributes, p = position.array, n = normal.array;
     const cells = new Map();
     let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
     for (let i = 0; i < p.length; i += 9) {
       if (i % 9000 === 8991) yield;
-      if (n[i + 1] < 0.9 || c[i] > 0.8) continue; // sides, and paint on the road
+      if (n[i + 1] < 0.9) continue; // sides
       const ax = Math.min(p[i], p[i + 3], p[i + 6]), bx = Math.max(p[i], p[i + 3], p[i + 6]), az = Math.min(p[i + 2], p[i + 5], p[i + 8]), bz = Math.max(p[i + 2], p[i + 5], p[i + 8]);
       x0 = Math.min(x0, ax); x1 = Math.max(x1, bx); z0 = Math.min(z0, az); z1 = Math.max(z1, bz);
       for (let ix = Math.floor(ax / CELL); ix <= Math.floor(bx / CELL); ix++) for (let iz = Math.floor(az / CELL); iz <= Math.floor(bz / CELL); iz++) {

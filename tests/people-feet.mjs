@@ -1,6 +1,6 @@
 // Pedestrians stand on what is drawn under them: pavement slabs, paths, streets, squares. The people feature finds the
 // slabs in the meshes of street-details, so a change there can leave everybody ankle-deep in the pavement without any
-// error. Steps the game itself in two places, then measures from each pair of feet to the ground that is drawn.
+// error. Steps the game itself in three places, then measures from each pair of feet to the ground that is drawn.
 // The same is asked of a fixed grid of points, whoever walks by: is the ground where the people feature expects it?
 // Also: some push a pram, or pull a suitcase by the station, whose wheels stand on the ground too. And nobody sits or stands inside a heap of others, as when something without a place puts people at the origin.
 // Whoever sits at a café table has the feet on the ground and a hand by the glass, and they do not all sit alike.
@@ -11,7 +11,7 @@ import { cityPage } from './lib/city-page.mjs';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { createFace, faceAt, lookFrom, moveFace } from '../src/features/people/face.js';
 
-const PLACES = [['Haga Nygata', -811, 920], ['Drottningtorget', 423, -100]];
+const PLACES = [['Haga Nygata', -811, 920], ['Drottningtorget', 423, -100], ['Avenyn', 560, 830]]; // the last has slabs of light granite, on ground that lies lower
 const BENCHES = [-180, 324];
 const OFF = 0.07;          // m between feet and ground that counts as wrong; slabs are 0.12 m high
 const MAX_SHARE = 0.1;     // share of the people who may be wrong: some are halfway up a kerb

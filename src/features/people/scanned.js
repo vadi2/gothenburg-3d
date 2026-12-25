@@ -546,6 +546,12 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         lips.copy(at[HEAD]); lips.x -= out * 0.02; lips.y -= 0.14; lips.z += 0.05; lap[1 - i].lerp(lips, 1 - down); palms[1 - i] = 1.2 - 1.8 * (1 - down);
       }
     }
+    if (!chin) { // short arms: they lean in as far as is missing to the glass
+      const [shoulder, elbow, hand] = LIMB[i].list;
+      for (const j of lineage[i]) locate(j, q, h, e.offset);
+      const short = at[shoulder].distanceTo(lap[i]) - 0.99 * (at[shoulder].distanceTo(at[elbow]) + at[elbow].distanceTo(at[hand]));
+      if (short > 0) bend(q, h, e, 0, X, Math.min(0.4, short / 0.4) * near);
+    }
     for (const k of [0, 1]) rest(q, h, e, k, 1, palms[k]);
     if (near > 0) { C.set(q); curl(C, LIMB[i].s, 0.55); take(q, C, GRASP[i], near); } // round the glass
     if (chin) curl(q, LIMB[1 - i].s, 0.9 * (1 - down));
