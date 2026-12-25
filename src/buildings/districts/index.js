@@ -24,6 +24,7 @@ import * as smallRows from './small-rows.js';
 import * as westOddHouses from './west-odd-houses.js';
 import * as villaRoofsWest from './villa-roofs-west.js';
 import * as tolered from './tolered.js';
+import * as gamlaMasthugget from './gamla-masthugget.js';
 import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
@@ -139,6 +140,7 @@ const DISTRICTS = [
   westOddHouses,
   villaRoofsWest, // only roofs
   tolered,
+  gamlaMasthugget,
   gamlestaden,
   garda,
   graberget,
