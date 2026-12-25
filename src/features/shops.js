@@ -1049,6 +1049,9 @@ function hangingSign(t, s, atlas, T, late, night, h, y0) {
   const left = s.house ? s.house.door >= s.house.n / 2 : h('bs') < 0.5; // in an old house away from the door, whose sign it would cover
   const u = (left ? -1 : 1) * (s.w / 2 - 0.1), size = s.house ? 0.55 : 0.7, y1 = y0 + size, d0 = 0.25, d1 = d0 + size, ic = atlas.icons[T.icon];
   if (s.head <= y1 + 0.15) return;
+  const x = s.x + s.nz * u, z = s.z - s.nx * u;
+  if ((t.hung ??= []).some(([p, q]) => Math.hypot(p - x, q - z) < 1.6)) return; // the neighbour's hangs there already
+  t.hung.push([x, z]);
   if (h('sh') < (s.house ? 0.6 : 0.3)) return roundSign(t, u, y0 + size / 2, d0, size, s.house, ic, night || 0.8 * late);
   // After dark: a box lit from inside, or on old houses a painted board with a lamp above it, brightest at the top.
   const box = !s.house && h('lb') < 0.6, e = box ? 0.06 : 0.03, glow = night || 0.8 * late;
