@@ -670,7 +670,9 @@ YARDS = {
     "Traneredsvägen, round the halls": [[(-4550.0, 5047.1), (-4537.6, 5045.3), (-4526.2, 5069.1), (-4516.3, 5093.3), (-4507.4, 5118.2), (-4509.2, 5146.6), (-4520.9, 5164.2), (-4634.7, 5164.2), (-4639.8, 5160.8), (-4639.8, 5118.2), (-4632.9, 5108.2), (-4554.7, 5062.0)]],
     # Bosgården and Bifrost in Mölndal, beyond the southern edge too: the car parks of OpenStreetMap, the asphalt of the photo of 2021, and a guess: the pavement before shops and garages (T62)
     **{f"{place}, {kind} {i}": [ring] for place, file in (("Bosgården", "bosgarden-yards.json"), ("Bifrost", "bifrost-yards.json"))
-       for kind, rings in json.loads(pathlib.Path(__file__).with_name(file).read_text()).items() if kind != "playground" for i, ring in enumerate(rings, 1)},
+       for kind, rings in json.loads(pathlib.Path(__file__).with_name(file).read_text()).items() if kind not in ("playground", "paths") for i, ring in enumerate(rings, 1)},
+    # Gruvgatan in Högsbo, there too: read off the photo of 2021 (T62)
+    **{f"Gruvgatan, asphalt {i}": rings for i, rings in enumerate(json.loads(pathlib.Path(__file__).with_name("gruvgatan-yards.json").read_text())["asphalt"], 1)},
 }
 # Annedalsskolan (T42): worn asphalt on both sides of the school, round the beds before the side house; the lawn with trees in the south stays
 YARDS |= {
@@ -678,8 +680,12 @@ YARDS |= {
         [(-328, 1503), (-319, 1507), (-314, 1510), (-317, 1512), (-324, 1511), (-328, 1507)]],
     "Annedalsskolan, yard in the west": [[(-350, 1451), (-331, 1462), (-331, 1478), (-340, 1486), (-360, 1520), (-377, 1513), (-379, 1500), (-378, 1486), (-393, 1493), (-392, 1490), (-376, 1481), (-363, 1473), (-357, 1466)]],
 }
+# Paths to the doors of blocks, and drives to garages: [width in m, points of the middle]. OpenStreetMap's paths; the last metres to a door or a gate are a guess (T62)
+WALKS = [way for name in ("bosgarden", "bifrost") for way in json.loads(pathlib.Path(__file__).with_name(f"{name}-yards.json").read_text())["paths"]]
 # The same, for yards of gravel: they go to public/data/landuse.json
 GRAVEL = {
+    # The stores under the old quarry on Gruvgatan, and the yard of the house by Lille-Jons damm (T62)
+    **{f"Gruvgatan, gravel {i}": rings for i, rings in enumerate(json.loads(pathlib.Path(__file__).with_name("gruvgatan-yards.json").read_text())["gravel"], 1)},
     "beside the house at 2400,985 in Skår": [[(2392, 966), (2401, 967), (2406, 965), (2408.5, 974), (2411.5, 985), (2413, 993), (2413.5, 1000), (2408, 999), (2405, 989), (2401, 983), (2403, 975), (2398, 972)]],  # T64
     # Skår (T55): dusty ground between containers, a hall and a row of garages
     "works yard by the wood": [[(2124.5, 1774.6), (2124.1, 1768.3), (2128.1, 1762.0), (2143.0, 1765.9), (2160.3, 1758.9), (2175.2, 1767.5), (2176.8, 1776.9), (2184.6, 1780.9), (2187.8, 1790.3), (2216.1, 1783.6), (2219.2, 1790.3), (2219.2, 1808.4), (2183.5, 1818.2), (2180.7, 1804.4), (2156.0, 1810.7), (2154.0, 1802.9), (2148.5, 1786.4)]],
@@ -768,12 +774,12 @@ def frayed(ring):
     return [(p.x + off(p, 0), p.y + off(p, 1.9)) for p in at]
 
 
-def pieces(yards, cut):
+def pieces(yards, cut, thin=THIN, least=LEAST):
     """What is left of each yard without the houses, lawns and streets, as rings in decimetres."""
     found = []
     for name, yard in yards.items():
-        left = yard.difference(cut).buffer(-THIN, join_style="mitre").buffer(THIN, join_style="mitre").simplify(0.15)
-        parts = [p.normalize() for p in polygons(left) if p.area >= LEAST]
+        left = yard.difference(cut).buffer(-thin, join_style="mitre").buffer(thin, join_style="mitre").simplify(0.15)
+        parts = [p.normalize() for p in polygons(left) if p.area >= least]
         if not parts:
             print(f"nothing left of: {name}", file=sys.stderr)
         found += [[dm(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors)] for p in parts]
@@ -785,7 +791,10 @@ def main(out):
     read = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
     asphalt, gravel = ({name: outline(rings) for name, rings in yards.items()} for yards in (YARDS, GRAVEL))
     cleared = {mark: {name: outline([frayed(ring) for ring in rings]) for name, (m, rings) in CLEARED.items() if m == mark} for mark in (4, 5)}
-    ours, loose = (unary_union(list(yards.values())).buffer(0.5) for yards in (asphalt, gravel))
+    mine = [name for name in asphalt if name.startswith(("Bosgården, ", "Bifrost, "))]  # car parks and pavements that overlap: laid once
+    asphalt["Bosgården and Bifrost"] = unary_union([asphalt.pop(name) for name in mine])
+    walks = {"Bosgården and Bifrost, paths": unary_union([LineString([(x, -z) for x, z in points]).buffer(wide / 2, cap_style="flat", join_style="mitre", mitre_limit=2) for wide, points in WALKS])}
+    ours, loose = (unary_union(list(yards.values())).buffer(0.5) for yards in ({**asphalt, **walks}, gravel))
     plots = unary_union([g for of in cleared.values() for g in of.values()]).buffer(0.5)
     near = lambda shapes: unary_union([g for g in shapes if any(g.intersects(a) for a in (ours, loose, plots))])
     houses = [shape(b["r"]) for b in read("buildings", "buildings") if b.get("c") != "roof"]
@@ -803,6 +812,7 @@ def main(out):
 
     kept = [a for a in read("car-parks", "areas") if shape(a).difference(ours).area > 2]  # not contains(): the outlines written here have small spikes
     added = pieces(asphalt, unary_union([hard, near([shape(a["r"]) for a in layer["landuse"] if a["c"] in GREEN])]))
+    added += pieces(walks, unary_union([hard, *asphalt.values()]), 0.5, 4)
     areas = [a for a, _ in itertools.groupby(sorted(kept + added))]  # what one of its spikes keeps comes twice
     (out / "car-parks.json").write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in areas) + "\n]}\n", encoding="utf-8")
     print(f"{len(added)} areas of asphalt added, {len(areas)} in all; {len(beds)} of gravel")
