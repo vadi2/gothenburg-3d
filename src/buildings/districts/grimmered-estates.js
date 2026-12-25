@@ -1,9 +1,9 @@
-// Two estates of the 1980s west of Grimmered, beyond the old edge of the map: x -4545 to -4340, z 3880 to 4200 and z 4640 to 4850 (pipeline/grimmered-estates.json).
+// Two estates west of Grimmered, beyond the old edge of the map: x -4545 to -4340, z 3880 to 4200 and z 4640 to 4850 (pipeline/grimmered-estates.json).
 // Outlines and eaves are the city's survey; ridges, dormers, tiles and solar panels were read by eye off its aerial photo of 2025, home by home (docs/reference/grimmered.md).
 import { houseAt } from './settle.js';
 import { WOOD } from '../styles.js';
 
-// The same form as grimmered-edge.js. No colour: the photo does not show the walls.
+// The same form as grimmered-edge.js. White where the photo shows a strip of the gable; without a word it does not show the walls.
 export const ESTATES = [
   [-4523, 4155, 'W ~0.4', 'white'], [-4521, 4127, '~0.4', 'white'], [-4515, 4163, 'W ~0.4', 'white'], [-4512, 4108, 'V ~0.4', 'white'], [-4511, 3919, 'W ~0.4', 'white'],
   [-4510, 3931, 'W ~0.4', 'white'], [-4509, 4100, 'V ~0.4', 'white'], [-4508, 4172, 'W ~0.4', 'white'], [-4496, 3946, 'W ~0.4', 'white'], [-4495, 4145, '~0.4', 'white'],
