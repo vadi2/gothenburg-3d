@@ -20,7 +20,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, car_parks, clear_doorsteps, cycle_paths, future_roads, new_cycle_paths, pack, path_edges, path_room, path_surfaces, road_ends, road_widths, round_bends, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, yard_ways
+import around_houses, car_parks, clear_doorsteps, cycle_paths, future_roads, new_cycle_paths, no_pavements, pack, path_edges, path_room, path_surfaces, road_ends, road_widths, round_bends, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, yard_ways
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -333,6 +333,7 @@ def main(raw, out):
         slid = {}
         path_edges.fix(segs, layout[1], blds, slid)  # once the streets lie where they are
         path_room.fix(segs, blds)
+        no_pavements.fix(segs, layout[0])  # needs the widths, and counts along the streets as they are drawn
     write(out / "roads.json", {"segments": segs + FISHING_PIER})
 
     landuse = []

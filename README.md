@@ -35,6 +35,8 @@ python3 -I pipeline/extract_overture.py data-raw
 python3 -I pipeline/extract_layout.py data-raw                # tags of streets from OpenStreetMap, kerbs from the city's base map
 python3 -I pipeline/build_city.py data-raw public/data
 python3 -I pipeline/street_setts.py data-raw public/data     # which streets are of granite setts or concrete pavers, from OpenStreetMap; build_city.py does it too
+python3 -I pipeline/no_pavements.py data-raw public/data    # which streets have no pavement, on which side, from OpenStreetMap; build_city.py does it too
+python3 -I pipeline/wire_poles.py data-raw                  # wooden poles with electric wires from the city's base map, for the places listed in the script
 python3 -I pipeline/build_rocks.py data-raw public/data
 python3 -I pipeline/build_bedrock.py data-raw public/data
 python3 -I pipeline/extend_water.py data-raw public/data     # the river beyond the edge of the map

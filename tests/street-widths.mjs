@@ -16,6 +16,16 @@ const km = (list) => list.reduce((sum, s) => sum + metres(s), 0) / 1000;
 for (const [key, least] of [['w', 300], ['ln', 75]]) { const l = km(streets.filter((s) => s[key])); check(`streets with "${key}"`, l >= least, `${l.toFixed(0)} km, at least ${least}`); }
 { const l = km(segments.filter(stoneStreet)); check('streets of setts', l >= 8, `${l.toFixed(1)} km, at least 8 (pipeline/street_setts.py)`); } // 10.1 on 25 December
 { const l = km(segments.filter(paverStreet)); check('streets of concrete pavers', l >= 6.5, `${l.toFixed(1)} km, at least 6.5 (pipeline/street_setts.py)`); } // 8.6 on 25 December
+{ // 214 km of street side without a pavement and 9.0 km of lanes without a kerb on 25 December (pipeline/no_pavements.py)
+  let bare = 0, lanes = 0;
+  for (const s of streets) for (let i = 0; i < (s.np?.length ?? 0); i += 2) {
+    const long = ((s.np[i + 2] ?? metres(s) * 10) - s.np[i]) / 10000, sides = s.np[i + 1];
+    bare += long * ((sides & 1) + (sides >> 1 & 1)); if (sides & 4) lanes += long;
+  }
+  check('streets without a pavement', bare >= 175 && lanes >= 7, `${bare.toFixed(0)} km of side, at least 175; ${lanes.toFixed(1)} km of lanes without a kerb, at least 7`);
+  const at = streets.filter((s) => s.np && !(s.np.length % 2) && s.np.every((v, i) => i % 2 || (v >= 0 && v < metres(s) * 10 && (!i || v > s.np[i - 2]))));
+  check('and each says where in order, within its length', at.length === streets.filter((s) => s.np).length);
+}
 { // Where the houses go on beyond the old edge of the map, the streets do too (pipeline/beyond_edge_streets.py). 12.9 and 9.6 km on 25 December
   const beyond = (s, x = s.p[0] / 10, z = -s.p[1] / 10) => (x > EXTENT.maxx + 1 ? 'east' : x < EXTENT.minx - 1 || z > EXTENT.maxz + 1 ? 'south-west' : '');
   for (const [where, least] of [['east', 10], ['south-west', 7]]) { const l = km(streets.filter((s) => beyond(s) === where)); check(`streets beyond the edge in the ${where}`, l >= least, `${l.toFixed(1)} km, at least ${least}`); }
