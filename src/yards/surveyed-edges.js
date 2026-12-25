@@ -5,11 +5,11 @@ import { byPlanks } from '../bridges/plank-shore.js';
 import { onSlipway } from '../bridges/slipway.js';
 import { Grid } from '../core/spatial.js';
 import { KERBED } from '../core/road-width.js';
-import { nearKerb } from '../core/near-kerb.js';
+import { nearKerb, pavedSide } from '../core/near-kerb.js';
 
 const MEET = 6; // m between two lines of one kind that belong to the same garden, a drive between them at most: one paint, one height
 const STEP = 0.8, SHORTEST = 0.7, LONGEST = 9; // m
-const PAVED = 2.25, INTO = 0.6, ALONG = 2; // m: the pavement of street-details.js; how far into the carriageway a line may lie and still be meant to stand beside it, and how far if it runs along the street
+const PAVED = 2.25, KERB = 0.3, INTO = 0.6, ALONG = 2; // m: the pavement of street-details.js; the kerb where there is none; how far into the carriageway a line may lie and still be meant to stand beside it, and how far if it runs along the street
 const WAYS = [(s) => !s.bridge && s.cls !== 'layby', (s) => !s.bridge && s.cls !== 'layby' && (s.width > 6 || KERBED.has(s.cls) || s.cls === 'living_street'), (s) => s.cls === 'layby']; // a path may be nearer than the edge of a wide street
 const EGNAHEM = [190, 2150, 570, 2480]; // Landala Egnahem, [x0, z0, x1, z1]: all fences tarred, walls of rough stones however high they are
 const OUT = 1.4; // m from a door to where one stands before it, at the foot of the steps if there are any
@@ -46,7 +46,7 @@ function beside(ctx, p) {
       let x = bx, z = bz;
       const way = nearKerb(ctx, x, z, 8, (s) => !s.bridge && KERBED.has(s.cls)), half = way ? halfOf(way, x, z) : 0;
       const along = way && ((i > 0 && runs(i, way)) || (i + 3 < p.length && (i === 0 || k === many) && runs(i + 2, way)));
-      if (way && way.dist > Math.max(0.5, half - (along ? ALONG : INTO)) && way.dist < half + PAVED) { const by = (half + PAVED) / way.dist; x = way.x + (x - way.x) * by; z = way.z + (z - way.z) * by; }
+      if (way && way.dist > Math.max(0.5, half - (along ? ALONG : INTO)) && way.dist < half + PAVED) { const by = Math.max(1, (half + (pavedSide(way, x, z) ? PAVED : KERB)) / way.dist); x = way.x + (x - way.x) * by; z = way.z + (z - way.z) * by; }
       // Two points moved by different streets, or round a corner, may change places: the second is one too many.
       if (out.length && (x - out.at(-2)) * (bx - ox) + (z - out.at(-1)) * (bz - oz) <= 0) continue;
       out.push(x, z); ox = bx; oz = bz;
