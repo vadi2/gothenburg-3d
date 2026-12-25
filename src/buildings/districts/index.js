@@ -192,6 +192,7 @@ import * as toltorp from './toltorp.js';
 import * as toltorpWest from './toltorp-west.js';
 import * as toltorpWestSlopes from './toltorp-west-slopes.js';
 import * as toltorpEdge from './toltorp-edge.js';
+import * as toltorpSouthEdge from './toltorp-south-edge.js';
 import * as toltorpWestDoors from './toltorp-west-doors.js';
 import * as toltorpEastRoofs from './toltorp-east-roofs.js';
 import * as torpa from './torpa.js';
@@ -365,6 +366,7 @@ const DISTRICTS = [
   toltorpWest,
   toltorpWestSlopes, // only heights, for villas on slopes
   toltorpEdge,
+  toltorpSouthEdge,
   toltorpWestDoors, // only doors
   toltorpEastRoofs,
   valhalla,

@@ -4,7 +4,7 @@ import { hash01 } from '../core/geo.js';
 import { wallOpenings, passageHeight } from '../features/passages.js';
 import {
   TILE, STONE, LAMELLA, INDUSTRY, WOOD, LANDSHOVDING, ROOF_FLAT, CHURCH, MODERN, FRESH, ROOF_METAL, ROOF_TILE, PLAIN, FLOOR, BAY, F_BRICK,
-  TIGHT, TIGHT_BAY, F_RAISED, GARAGE_DOORS, SHED_DOOR, DOOR_SHIFT, ENTRANCES, ROOF_GLASS, DORMER, DORMER_FRONT,
+  TIGHT, TIGHT_BAY, WALL, F_RAISED, GARAGE_DOORS, SHED_DOOR, DOOR_SHIFT, ENTRANCES, ROOF_GLASS, DORMER, DORMER_FRONT,
 } from './styles.js';
 import {
   orient, clearOf, insetRing, insetFree, insetPastBays, insetPlain, withoutJogs, signedArea, perimeter, inside, toSegment, NO_RINGS, NO_GATES, NO_CUTS, outsideCorner, clipToPlane,
@@ -84,6 +84,7 @@ export const extruder = {
     const ramps = []; // outlines of those with a handrail, and of garages built against a house (terrace.js)
     const entrances = []; // x, z of the middle of every door at ground level
     const edges = []; // the edge of the roof round Haga Nygata, for its strings of lights: x, y, z, x, y, z, house, how far it stands out from the wall
+    const walls = new Float32Array(buildings.length * WALL); // what the shader is told of each house: base, eaves (the shader takes a few looks for higher), style, seed, floors; 0 where none is built
 
     const meshes = [];
     for (const list of tiles.values()) {
@@ -92,7 +93,7 @@ export const extruder = {
       meshes.push(t.arrays());
     }
     return {
-      tiles: meshes, stacks: new Float32Array(stacks), glazed: new Float32Array(glazed), irons: new Float32Array(irons), doorsteps: new Float32Array(doorsteps), canopies: new Float32Array(canopies), entrances: new Float32Array(entrances), edges: new Float32Array(edges), ramps,
+      tiles: meshes, stacks: new Float32Array(stacks), glazed: new Float32Array(glazed), irons: new Float32Array(irons), doorsteps: new Float32Array(doorsteps), canopies: new Float32Array(canopies), entrances: new Float32Array(entrances), edges: new Float32Array(edges), ramps, walls,
       stats: {
         buildingsGuessedHeight: guessed, buildingsPitchedRoof: pitched, balconies, ironBalconies: irons.reduce((a, n, i) => a + (i % STACK === 7 ? n : 0), 0), doorsteps: doorsteps.length / STACK,
         entrances: canopies.length / STACK, parapets, flatRoofsWithoutParapet: bare, roofPlant: plant, hippedRoofs: hipped, joinedRoofs: runOn, wingedRoofs: winged, roofsWithDeck: decks, nested: within.size,
@@ -249,6 +250,7 @@ export const extruder = {
         : look?.slab ? SLAB
         : look?.row ? CLOSED
         : style;
+      walls.set([base, eaves, kind, seed, floors + (look?.tight ? TIGHT : 0)], bi * WALL);
       const sunny = look?.balcony ? lookSides(outer, [look.balcony].flat()[0]) : balconySides(style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72 && !look?.plain ? outer : null);
       // Town houses of a quarter that has them: the ground floor in a stone of its own, stacks of iron balconies over it. Its height is the shader's.
       const street = floors > 2 ? Math.min(4, (eaves / floors) * 1.25) : 0, ownFoot = street && style === STONE && !look && !steeple ? footAt(x0, y0n) : null, footed = ownFoot ? [street, ownFoot[Math.floor(j2 * 7919) % ownFoot.length], 0] : null;
@@ -726,14 +728,18 @@ export const extruder = {
                 t.setNormal((dy / L) * rise / way, real / way, (dx / L) * rise / way);
               } else t.setNormal((dy / L) * rise / sl, run / sl, (dx / L) * rise / sl);
               if (yardSide) paintSlope((r[i] + r[k]) / 2, (r[i + 1] + r[k + 1]) / 2, dy, -dx);
+              const gable = look?.upright && roof.joined?.[i];
+              if (gable) { t.setNormal(dy / L, 0, dx / L); t.setColor(col.set(look.upright)); t.setFac(LAMELLA | (15 << 4), seed, 1, F_RAISED); } // a wall of smooth render
+              const up = gable ? rise : sl;
               const along = (x, y) => ((x - x0) * dx + (y - y0n) * dy) / L; // from the same point as in slopeFace, so that tiles run on over the joint
               const u = [along(r[i], r[i + 1]), along(r[k], r[k + 1]), along(s[k], s[k + 1]), along(s[i], s[i + 1])];
               const [u0, wide, high] = (b.panes?.includes(sideOf(dy, dx)) && rowOfLights([u[0], 0, u[1], 0, u[2], sl, u[3], sl], 0.9)) || [0, 0, 0];
               t.vert(r[i], y0, -r[i + 1], u[0] - u0, 0, wide, high);
               t.vert(r[k], y0, -r[k + 1], u[1] - u0, 0, wide, high);
-              t.vert(s[k], yT, -s[k + 1], u[2] - u0, sl, wide, high);
-              t.vert(s[i], yT, -s[i + 1], u[3] - u0, sl, wide, high);
+              t.vert(s[k], yT, -s[k + 1], u[2] - u0, up, wide, high);
+              t.vert(s[i], yT, -s[i + 1], u[3] - u0, up, wide, high);
               t.quad();
+              if (gable) { t.setColor(roofCol); t.setFac(roofStyle, seed, planted, 0); }
             }
           }
           if (
