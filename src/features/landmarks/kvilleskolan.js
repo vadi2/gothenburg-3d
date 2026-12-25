@@ -92,15 +92,15 @@ function front(f, P, Q, foot, out, doors) {
 }
 /** The iron stair winding down the south-western gable, with a landing at each floor. */
 function spiral(p, f, P) {
-  const T = -2.9, D = 1.25, R = 0.95, H = 7.3, steps = 38;
+  const T = -2.9, D = 1.25, R = 0.95, H = 7.3, LOW = 3.2, steps = 38, rise = (i) => (i <= 19 ? (LOW * i) / 19 : LOW + ((H - LOW) * (i - 19)) / 19);
   const spot = (a, r, y) => P(T + Math.cos(a) * r, y, D + Math.sin(a) * r);
   p.limb(P(T, -0.2, D), P(T, H + 1.1, D), 0.06, 0.06, IRON, 6);
   for (const i of range(steps)) {
-    const y = (H * (i + 1)) / steps, a = Math.PI * 4 * (i / steps - 1) + 0.2, b = a + 0.4;
+    const y = rise(i + 1), a = Math.PI * 4 * (i / steps - 1) + 0.2, b = a + 0.4;
     for (const [d, up] of [[0, UP], [-0.05, [0, -1, 0]]]) f.quad(IRON, spot(a, 0.05, y + d), spot(a, R, y + d), spot(b, R, y + d), spot(b, 0.05, y + d), up);
-    p.limb(spot(a, R, y), spot(a, R, y + 1), 0.014, 0.014, IRON, 4); if (i) p.limb(spot(a - (Math.PI * 4) / steps, R, y - H / steps + 1), spot(a, R, y + 1), 0.022, 0.022, IRON, 4);
+    p.limb(spot(a, R, y), spot(a, R, y + 1), 0.014, 0.014, IRON, 4); if (i) p.limb(spot(a - (Math.PI * 4) / steps, R, rise(i) + 1), spot(a, R, y + 1), 0.022, 0.022, IRON, 4);
   }
-  for (const y of [H / 2, H]) {
+  for (const y of [LOW, H]) {
     ledge(f, P, IRON, T + 0.9, 1.7, y - 0.12, y, 1.35);
     for (const h of [0.55, 1.05]) { p.limb(P(T + 0.95, y + h, 1.3), P(1.65, y + h, 1.3), 0.02, 0.02, IRON, 4); p.limb(P(1.65, y + h, 1.3), P(1.65, y + h, 0), 0.02, 0.02, IRON, 4); }
     for (const t of [T + 0.95, -0.7, 0.5, 1.65]) p.limb(P(t, y, 1.3), P(t, y + 1.05, 1.3), 0.02, 0.02, IRON, 4);
