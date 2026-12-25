@@ -3,8 +3,8 @@
 Laid out from 1882, built 1882 to 1912 with the city's most expensive homes, partly replaced 1968 to 1986. **Real: a parade of brick fronts with corner towers, onion domes, curved gables and stacks of iron balconies, behind small front gardens and two dense rows of trees. In the game before #697 and the rounds after it: plain blocks of one height, half of them white plaster, no tower, no gable, no church spire.** Width, tracks, wires, trees and the bend in the street are right.
 **Seen** = in a photo, (w) = written in the source, (a) = assumed. Photo names: [photos.md](photos.md). Shapes and materials: [linne-hus], the City Museum's survey, **black and white, 1965 to 1998**. Colours: [browser-finds.md](browser-finds.md) D6 (2019). Nos. 23 to 35 and the Haga side also from the air in colour: [skansen-air] (2025), [linne-air] (2018). Elsewhere, where only "yellow" or "red" stands, that is the museum's word.
 **On 0bc3686a much of the "In the game" column is out of date**, looked at in Standard from -868,1390, -893,1395 and -890,948: nos. 23 to 33 are six fronts with gables and the round tower, the church has its lantern and
-black spire, nos. 42 to 52 are there with the pointed gable and the onion, Haga's second block has its two white turrets, and the slab of 1968 is mustard yellow. Nos. 5 to 7 are one front now (`linneaborg.js`). **Left:**
-the row of limes in front of nos. 5 to 35 (row 26 in [worst-first](worst-first.md)).
+black spire, nos. 42 to 52 are there with the pointed gable and the onion, Haga's second block has its two white turrets, and the slab of 1968 is mustard yellow. Nos. 5 to 7 are one front now (`linneaborg.js`). The row of
+limes in front of nos. 5 to 35 stands since #1405 (seen on f76e0151).
 
 Compared in Standard on 68de595, nos. 1 to 11 and the Haga side again on 0ec170b. In Cinematic from -880,1378 only: the same white and cream blocks, without tower or gable.
 
@@ -84,7 +84,7 @@ Trees here are small and cut hard (bare in the photo), one row each side, far lo
 - **Nordenskiöldsgatan 20**, corner of Alvhemsgatan (**-958,1642**, a): 1913, **smooth pale plaster**, six floors, steep tile roof with small dormers, tall gable with a chimney beside the corner, arched ground floor. Here plaster is right, "unusual in Göteborg at the time" (w).
 - **Nordhemsgatan** climbs steeply past houses of four floors in brick and rough plaster up to Nordhemsskolan (1917): red-brown hand-made brick, steep tile roofs, walls of blasted rock.
 
-**Left on 0bc3686a:** row 26 in [worst-first](worst-first.md), then walls and bushes in the front gardens. The rest of the old list (six fronts, spire, turrets, onion, brick on the east side) is built; the stepped gable of no. 52 and the shop rows by the villa have their own models, not compared.
+**Left:** walls and bushes in the front gardens. The rest of the old list (six fronts, spire, turrets, onion, brick on the east side) is built; the stepped gable of no. 52 and the shop rows by the villa have their own models, not compared.
 
 ## Down the street from Järntorget, summer: [linne-south]
 Set beside the game from -889,930 facing yaw 193, field of view 32, Standard on 75996bf. **The street itself is close now**: Haga's brick blocks with bays and turrets on the left (#775), the cream and red fronts with domes on the right, tram tracks, lamps on wires. What still tells them apart, largest first:
