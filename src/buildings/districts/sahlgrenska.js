@@ -77,7 +77,7 @@ const HOUSES = [
   [-240, 2704, 'shCopper'], [-197, 2719, 'shCopper'], [-296, 2651, 'shCopper'], [-305, 2647, 'shDark'], [-276, 2626, 'shDark'], [-185, 2636, 'shCopper'], [-167, 2674, 'shDark'], [-169, 2669, 'shDark'], [-212, 2627, 'shDark'], [-181, 2604, 'shCopperFlat'], [-210, 2611, 'shPlanted', 19, 1], [-211, 2917, 'shCopperFlat'],
   [-362, 2658, 'shKiosk'], [-433, 2719, 'shNew'], [-486, 2839, 'shNew'], [-381, 2723, 'shCopperFlat'], [-405, 2739, 'shNew'], [-382, 2860, 'shNew'], [-194, 2880, 'shNew'],
   [-222, 2838, 'shDark'], [-180, 2913, 'shDark'], [-458, 2802, 'shDark'], [-365, 2908, 'shDark'], [-430, 2769, 'shNew'],
-  [-402, 2870, 'shNurses'], [-580, 2735, 'shCopperFlat'], [-554, 2712, 'shCopperFlat'], [-604, 2726, 'shYellowCopper'], [-619, 2701, 'shYellowCopper'], [-612, 2736, 'shYellow'], [-570, 2760, 'shCopper'], [-614, 2754, 'shDark'], [-579, 2699, 'shDark'],
+  [-402, 2870, 'shNurses'], [-580, 2735, 'shCopperFlat'], [-554, 2712, 'shCopperFlat'], [-604, 2726, 'shYellowCopper'], [-619, 2701, 'shYellowCopper'], [-612, 2736, 'shYellow'], [-570, 2760, 'shCopper'], [-579, 2699, 'shDark'],
   [-617, 2781, 'shPaleTurned'], [-572, 2827, 'shPale'],
   [-494, 2579, 'shCopper'],
   [-238, 2961, 'shDark'], [-163, 2977, 'shYellow'], [-123, 3010, 'shGoods'], [-141, 2955, 'shGoodsNorth'],
