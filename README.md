@@ -76,7 +76,7 @@ python3 -I pipeline/garden_yard.py public/data               # the wide gravel y
 python3 -I pipeline/park_paths.py data-raw public/data       # paths and drives in parks and cemeteries as wide as the city has measured them
 python3 -I pipeline/crowns.py data-raw public/data           # evergreens and woods no map has, from the city's aerial photo; its surveyed trees; tree heights and unmapped trees seen from space
 python3 -I pipeline/grave_quarters.py data-raw public/data # which quarters of the cemeteries have framed graves, and gravel instead of lawn, from the aerial photo
-python3 -I pipeline/gardens.py public/data                   # the yard of Öster om Heden, the square and beds round the mirror pool
+python3 -I pipeline/gardens.py public/data                   # the southern end of Heden, the yard of Öster om Heden, the square and beds round the mirror pool
 python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken and Pennygången
 python3 -I pipeline/atrium_gardens.py public/data           # gardens in the atrium homes of Högsbohöjd
 python3 -I pipeline/hotel_yards.py public/data              # lawns in and beside Hotel Heden
