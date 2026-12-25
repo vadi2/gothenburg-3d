@@ -9,8 +9,8 @@ Photo [klippan-street], dusk. Bridge tower, houses and road fall in the same pla
 | What | Real | In the game |
 |---|---|---|
 | **Left, house 124** | **New brick flats**, three to four floors stepping forward and back: red-brown brick (`#33251f` at dusk), the top floor and big square bays in **grey-green zinc with upright seams** `#36484f`, dark iron balconies, tall windows in dark frames. The entrances are **concrete portals about a floor and a half high** (a), glass doors in black bars, yellow light behind | Brick, a zinc top floor and dark balconies since 24 December. Still without the portals, the zinc bays and the steps in the front |
-| **Right, west block of 127, the old sugar works** | **Dark red wall** `#472218`, almost closed: three rows of **small, nearly square windows** far apart. On top **a steep green copper roof** `#3f6461` with a big square lantern in two steps under a curved pointed hood, smaller curved gables at the ends. An open iron **spiral stair** up the wall to the roof | Yellow-brown brick with rows of round-arched green windows, pale mint, low domes |
-| **In front of it** | A low brick shed, long roof in red-brown sheet, a dark red gate, one lamp over it | Not there |
+| **Right, west block of 127, the old sugar works** | **Dark red wall** `#472218`, almost closed: two rows of **small, nearly square windows** far apart above the shed. On top **a low green copper roof** `#3f6461` with a big square lantern in two steps under a curved pointed hood, smaller curved gables at the ends. An open iron **spiral stair** up the wall to the roof | Built on 25 December (T23): the red sheet wall, the lantern, the gables, the stair |
+| **In front of it** | A low brick shed, long roof in red-brown sheet, a dark red gate, one lamp over it | Done since 25 December (T23) |
 | **Road** | Smooth dark asphalt `#4e5255` that swings to the left, a raised pale granite kerb on both sides, manhole covers in brown iron; no parking, no markings | Close |
 | **Right-hand side** | **Two-way cycle track in fresh black asphalt** `#3e4648`, about 3 m wide (a), white dashes in the middle, white bike signs, then a railing of dark flat iron with three rails | A track with white dashes since, but pale grey (a8e7f1d1) |
 | **The bridge** | Truss **green** `#224f4a`, towers grey | Right |
@@ -23,12 +23,12 @@ Photo [karl-johan-corners], May, early evening. The street between the houses ma
 - Farther down on the right a blue-grey house with bays, then plaster houses, each its own colour.
 
 ## The hotel at Lindholmen's river front, the house round -1540,-73, from -1421,-14, 3 m up, facing yaw 295, field of view 45
-Photo [lindholmen-hotel], summer. The *Game* notes still held on 68a64dd1 (Standard), except the row of trees: a few small ones by the hotel.
+Photo [lindholmen-hotel], summer. The *Game* notes still held on 68a64dd1 (Standard), except the row of trees: a few small ones by the hotel. The house is done since (T43): what is left is the shore. How far the point leans out and where the long sides reach the pavement are guesses.
 - **The long side is a patchwork of small squares**: silver, pale blue `#8babc4` and dark panes mixed with grey panels `#b2c0c5`, more dark ones low down. **No rows of floors to be seen.** *Game*: level grey bands of windows.
 - **The narrow end leans out** towards the water, so that the top corner is a sharp point, and the roof slopes down away from it. A clear glass railing on top. *Game*: upright, flat.
 - **Under that end the house stands on concrete legs** over an open, dark ground floor. *Game*: goes straight down to the ground.
 - Left of it (14829): **boxes of silvery glass** hang out over two clear glass floors. Right of it a white house with separate windows, white bays and balconies.
-- **The shore changes at the hotel**: left a quay with a low wooden landing, right **stones, reeds and bushes** and one big round tree. *Game*: a stone quay all along with a row of trees.
+- **The shore changes at the hotel**: left a quay with a low wooden landing, right **stones, reeds and bushes** and one big round tree. *Game*: a stone quay all along with a row of trees. **Out of date:** the aerial photo of 2025 shows a straight quay here and planks at the dock's north end; the stones are on the one of 2023.
 - Near side: a deck of **grey weathered planks**, round timber posts with pale tops, about 0.6 m high (a).
 
 ## Oceanen by Stigbergstorget, house 14841, from -1984,948 facing yaw 165

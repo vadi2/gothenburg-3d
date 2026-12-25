@@ -7,8 +7,10 @@
 //   ground  - the ground under a ride is not a number, or jumps like a cliff
 //   roads   - too many rideable streets run through an obstacle
 //   mesh    - a mesh has broken (NaN or infinite) coordinates
+//   kept    - what was built around earlier rides and taken out of the scene since stays in memory (1 GB on 25 December)
 //   baked   - the bridges the build worked out were not used, as something changed the streets or water before (0.5 s slower)
 // Build first (npm run build). Usage: node tests/city.mjs [outDir]. Writes city-report.json.
+// run-all: 133 s
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 
@@ -16,6 +18,7 @@ const RIDES = 200;             // landings
 const SAMPLES = 6000;          // points tried for the street check
 const MAX_STEP = 0.5;          // metres of climb between two 0.05 s steps (at most 0.43 m of riding)
 const MAX_BLOCKED = 0.01;      // share of street points inside an obstacle
+const MAX_KEPT = 20;           // MB
 
 const out = process.argv[2] || 'test-results';
 mkdirSync(out, { recursive: true });
@@ -32,6 +35,8 @@ try {
     const DT = 0.05, HALF = 3000;
 
     // Rides.
+    const noted = new WeakSet();
+    window.__noted = [];
     const spawn = [], trapped = [], ground = [], stepMs = [];
     let rides = 0, steepest = 0;
     const ride = (seconds) => { // returns the distance reached from the start
@@ -54,6 +59,7 @@ try {
     for (let i = 0; i < RIDES * 20 && rides < RIDES; i++) {
       const x = (rnd() - 0.5) * 2 * HALF, z = (rnd() - 0.5) * 2 * HALF;
       if (!ctx.nearestRoad(x, z, 60)) continue; // open water, fields
+      if (rides % 5 === 0) ctx.scene.traverse((o) => { if (o.isMesh && !noted.has(o)) { noted.add(o); window.__noted.push(new WeakRef(o)); } });
       rides++;
       land(x, z);
       const start = at(), hit = ctx.blockedAt(player.position.x, player.position.z);
@@ -102,6 +108,26 @@ try {
     };
   }, { RIDES, SAMPLES, MAX_STEP });
 
+  // Meshes that are out of the scene, but that something still holds on to.
+  const cdp = await city.context.newCDPSession(page);
+  await cdp.send('HeapProfiler.collectGarbage');
+  Object.assign(r, await page.evaluate(() => {
+    const { scene } = window.__game.ctx, seen = new Set();
+    const arrays = (o) => [...Object.values(o.geometry?.attributes ?? {}), o.geometry?.index].map((a) => (a?.data?.array ?? a?.array)?.buffer).filter((b) => b && !seen.has(b));
+    scene.traverse((o) => arrays(o).forEach((b) => seen.add(b))); // some meshes come and go, but share what is in them with one that stays
+    let bytes = 0, gone = 0;
+    for (const o of window.__noted.map((w) => w.deref())) {
+      let top = o;
+      while (top?.parent) top = top.parent;
+      if (top === scene) continue;
+      gone++;
+      if (o) for (const b of arrays(o)) { seen.add(b); bytes += b.byteLength; }
+    }
+    delete window.__noted;
+    return { gone, keptMB: +(bytes / 1e6).toFixed(1) };
+  }));
+  await cdp.detach();
+
   const pageErrors = await city.errors();
   const failures = {
     errors: r.errors.length + pageErrors.length > 0,
@@ -111,6 +137,7 @@ try {
     ground: r.ground.length > 0,
     roads: !(r.blockedShare <= MAX_BLOCKED),
     mesh: r.mesh.length > 0,
+    kept: !(r.gone > 100 && r.keptMB <= MAX_KEPT),
     baked: !r.bridgesBaked,
   };
   const report = { failed: Object.keys(failures).filter((k) => failures[k]), pageErrors, ...r };

@@ -44,6 +44,7 @@ export function roofPlanes(shape, { cx, cy, ax, ay, hl, hw }, rise) {
     case 'round': long(s * 2.2); long(s * 0.9, rise * 0.35); long(s * 0.25, rise * 0.75); break;
     case 'dome': long(s * 2.2); ends(s * 2.2); long(s * 0.6, rise * 0.45); ends(s * 0.6, rise * 0.45); break;
     case 'skillion': side(ay, -ax, hw, Math.min(s / 2, 0.3)); break;
+    case 'lean_to': side(ay, -ax, hw, s); break; // one slope as well, as steep as its pitch
     default: long(s); // gabled, saltbox and anything unknown
   }
   return out;
@@ -97,8 +98,16 @@ export function skylight(t, cx, cy, ax, ay, hl, hw, y, rise) {
   }
 }
 
-/** A square glass roof with four slopes, `half` from the middle to each side. */
+/** A square glass roof with four slopes, `half` from the middle to each side; [half its length, half its width] for a long one with a ridge. */
 export function pyramid(t, cx, cy, ax, ay, half, y, rise) {
+  if (half.length) {
+    const [l, w] = half, sl = Math.hypot(w, rise), at = (u, v, up, tu, tv) => t.vert(cx + ax * u - ay * v, y + up, -(cy + ay * u + ax * v), tu, tv, 0, 0);
+    for (const s of [1, -1]) {
+      t.setNormal((ay * s * rise) / sl, w / sl, (ax * s * rise) / sl); at(-l * s, -w * s, 0, 0, 0); at(l * s, -w * s, 0, 2 * l, 0); at((l - w) * s, 0, rise, 2 * l - w, sl); at((w - l) * s, 0, rise, w, sl); t.quad();
+      t.setNormal((ax * s * rise) / sl, w / sl, (-ay * s * rise) / sl); at(l * s, -w * s, 0, 0, 0); at(l * s, w * s, 0, 2 * w, 0); at((l - w) * s, 0, rise, w, sl); t.tri(t.nv - 3, t.nv - 2, t.nv - 1);
+    }
+    return;
+  }
   const sl = Math.hypot(half, rise);
   for (const [ux, uy] of [[ax, ay], [-ay, ax], [-ax, -ay], [ay, -ax]]) { // outwards from each side
     const at = (e) => [cx + (ux - uy * e) * half, cy + (uy + ux * e) * half], [px, py] = at(-1), [qx, qy] = at(1);
@@ -106,6 +115,13 @@ export function pyramid(t, cx, cy, ax, ay, half, y, rise) {
     t.vert(px, y, -py, 0, 0, 0, 0); t.vert(qx, y, -qy, 2 * half, 0, 0, 0); t.vert(cx, y + rise, -cy, half, sl, 0, 0);
     t.tri(t.nv - 3, t.nv - 2, t.nv - 1);
   }
+}
+
+/** A tent of sheet on a square tower: `ring` its walls in metres, `y` their top. */
+export function tent(t, ring, y, { rise, sheet }, seed, col) {
+  const cx = (ring[0] + ring[4]) / 2, cy = (ring[1] + ring[5]) / 2, dx = ring[2] - ring[0], dy = ring[3] - ring[1], L = Math.hypot(dx, dy);
+  t.setColor(col.set(sheet)); t.setFac(ROOF_METAL, seed, 0, 0);
+  pyramid(t, cx, cy, dx / L, dy / L, L / 2 + 0.15, y, rise);
 }
 
 /** Coping on top of the walls and the inner face down to the sunken roof. */
@@ -187,7 +203,11 @@ const CAPS = {
   onion: [[0.95, 0], [1.1, 0.25], [1.05, 0.5], [0.72, 0.8], [0.34, 1.08], [0.12, 1.45], [0.02, 2.3]],
   hood: [[1, 0], [0.76, 0.55], [0.5, 1.4], [0.24, 2.5], [0.02, 3.8]],
   cone: [[1, 0], [0.78, 0.4], [0.46, 1.15], [0.02, 2.4]],
+  tent: [[1, 0], [0.02, 0.42]],
+  shell: [[1, 0], [0.95, 0.3], [0.8, 0.56], [0.52, 0.76], [0.02, 0.86]],
   swept: [[1, 0], [0.7, 0.4], [0.46, 0.95], [0.28, 1.6], [0.17, 2.3], [0.02, 2.36]], // cut off at the top, as under a railing
+  hat: [[1, 0], [0.02, 0.6]], // low, as on a tower room
+  plate: [[1, 0], [0.02, 0.25]], // lower still, over a whole round house
 };
 
 /**
@@ -196,7 +216,8 @@ const CAPS = {
  * radius,
  * cap,
  * metres above the eaves,
- * floors left out at the foot].
+ * floors left out at the foot,
+ * colour of the cap, colour of what stands above the eaves].
  * It takes windows from the same shader as the walls, so its storeys line up with them.
  */
 export function cornerTower(t, [cx, cy, r, shape, up = 0, skip = 1], y0, yE, floors, style, flags, seed, wall, trim, sheet) {
@@ -244,6 +265,12 @@ export function slopeSpan(uv, v) {
     from = Math.min(from, u); to = Math.max(to, u);
   }
   return from < to ? [from, to] : null;
+}
+
+/** The side of the sky a slope faces: N, E, S or W. */
+export function sideOf(east, south) {
+  if (Math.abs(east) > Math.abs(south)) return east > 0 ? 'E' : 'W';
+  return south > 0 ? 'S' : 'N';
 }
 
 /** Where a row of roof windows fits on a slope: [start, length, height up the slope], or null. */

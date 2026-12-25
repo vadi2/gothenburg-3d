@@ -1,7 +1,8 @@
 """Evergreens, woods that no map has and surveyed trees, from the City of Gothenburg's own data, and how tall trees are (T46).
 
 Usage: python3 -I pipeline/crowns.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, pyproj, pyshp, shapely, tifffile)
-Run after build_trees.py; it changes trees.json, trees.bin and rocks.json (see OVERGROWN), and writes canopy.json and canopy.bin. Running it twice changes nothing.
+Run after build_trees.py; it changes trees.json, trees.bin and rocks.json (see OVERGROWN), and writes canopy.json and canopy.bin. Run beyond_edge_green.py and golf_bunkers.py after it, every
+time: it takes out the trees beyond the edge of the map, and may put some back in the yard of the golf course.
 
 Sources, both by Göteborgs Stad, CC0, no account needed (that of the heights: canopy.py):
   Ortofoto 2025  the aerial photo, taken before the leaves came out: bare crowns are rough and grey-brown, lawns smooth and green
@@ -28,8 +29,8 @@ from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import canopy
-from build_city import polys, rings, write
-from build_trees import BELT_ROOM, BELTS, GRID, ROWS, STRIP, THICKETS
+from build_city import CLIP, polys, rings, write
+from build_trees import BELT_ROOM, BELTS, FLANKS, GRID, HOLLOWS, ROWS, STRIP, THICKETS
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_MAP
 
 PHOTO = f"{SITE}/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_2025&styles=&crs=CRS:84&format=image/jpeg&width=2000&height=2000&bbox="
@@ -39,6 +40,7 @@ SIDE = KM * 1000 // CELL
 FAR = 14                           # m from any mapped tree: a lawn there is open for certain
 SAME = 3.0                         # m between a surveyed tree and a mapped one that are the same tree
 WALL = 1.5                         # m from a house: nearer, a surveyed tree is taken for gone
+FELLED = [(-1844, -4083.2)]        # m, y north up: surveyed trees that the photo of 2025 no longer shows (a pit in a playground's paving)
 LEAST, HOLE = 500, 200             # m2: smaller patches of crowns are left out (single trees are surveyed, and shadows of houses look alike), and smaller gaps in them
 OPEN = {"pitch", "grass", "meadow", "fairway", "golf_course", "plaza", "cemetery"}
 # Patches of the photo, m, x0, y0, x1, y1, north up: evergreen for certain, and bare wood for certain (looked at one by one)
@@ -67,7 +69,13 @@ OVERGROWN = [(-78, -2855, -48, -2846, -29, -2907, 17, -2961, 72, -2953, 65, -287
              (1449, -2493, 1471, -2480, 1517, -2484, 1545, -2513, 1537, -2580, 1524, -2586, 1495, -2571, 1477, -2586, 1455, -2569, 1466, -2535),
              (1183, -2019, 1197, -1998, 1220, -2033, 1223, -2047, 1205, -2090, 1150, -2061, 1148, -2045),
              (2577, -1498, 2611, -1531, 2633, -1625, 2687, -1728, 2673, -1784, 2653, -1768, 2601, -1625),
-             (-623, -2284, -603, -2292, -581, -2308, -564, -2353, -607, -2334, -635, -2299)]
+             (-623, -2284, -603, -2292, -581, -2308, -564, -2353, -607, -2334, -635, -2299),
+             # Västra kyrkogården: the hill in the east, north and south of its bare rock (SEEN in build_rocks.py), round lawns and drives; the slope below it, to the wood the map has; between the slanted lawn and the drive west of it; south of the lawns in the west
+             (-2788, -3062, -2755, -3032, -2722, -3032, -2700, -3022, -2676, -2990, -2652, -2978, -2648, -3062, -2668, -3066, -2672, -3082, -2664, -3104, -2670, -3122, -2688, -3112, -2712, -3098, -2750, -3092, -2782, -3100),
+             (-2664, -3112, -2664, -3130, -2669, -3155, -2677, -3175, -2692, -3196, -2692, -3216, -2714, -3218, -2726, -3224, -2720, -3246, -2712, -3262, -2690, -3246, -2668, -3240, -2662, -3262, -2653, -3288, -2652, -3300, -2668, -3320, -2680, -3345, -2692, -3352, -2708, -3350, -2722, -3333, -2745, -3308, -2766, -3272, -2772, -3248, -2784, -3220, -2797, -3202, -2804, -3185, -2808, -3162, -2790, -3142, -2776, -3130, -2760, -3140, -2735, -3148, -2712, -3150, -2708, -3172, -2692, -3174, -2684, -3150, -2676, -3135),
+             (-2645, -3198, -2618, -3200, -2618, -3322, -2640, -3322, -2644, -3300, -2648, -3275, -2657, -3245, -2658, -3222),
+             (-2822, -3232, -2808, -3262, -2792, -3286, -2776, -3310, -2770, -3338, -2750, -3345, -2738, -3322, -2718, -3352, -2716, -3378, -2740, -3392, -2800, -3396, -2824, -3396, -2866, -3396, -2874, -3372, -2860, -3340, -2860, -3300, -2856, -3262),
+             (-3148, -3272, -3118, -3276, -3085, -3264, -3050, -3270, -2996, -3270, -2984, -3284, -2978, -3304, -2998, -3318, -2998, -3345, -2952, -3352, -2936, -3368, -2953, -3364, -3045, -3365, -3100, -3312)]
 CLOSED = (2, 13, 0.3)              # m, the lowest crown (scrub counts); m, the ground looked at; how much of it is under crowns
 DEEP, GROVE, HILL = 4, 3500, 1000  # squares from the middle to the edge, and m2 (the last in OVERGROWN): narrower and smaller ones are rows and clumps
 SCRAP = 40                         # m2, the smallest rock, as in build_rocks.py
@@ -89,7 +97,8 @@ ROSES = [
 ]
 
 
-def photo(raw):
+def photo(raw, tiles=[(i, j) for j in range(NORTH // 1000 - 1, NORTH // 1000 - 1 - KM, -1) for i in range(WEST // 1000, WEST // 1000 + KM)]):
+    """Files with the city's aerial photo, one for each tile of 1 km: km east and north."""
     folder = raw / "orto-jpg"
     folder.mkdir(parents=True, exist_ok=True)
 
@@ -104,7 +113,7 @@ def photo(raw):
             path.write_bytes(data)
         return path
     with ThreadPoolExecutor(3) as pool:
-        return list(pool.map(fetch, [(i, j) for j in range(NORTH // 1000 - 1, NORTH // 1000 - 1 - KM, -1) for i in range(WEST // 1000, WEST // 1000 + KM)]))
+        return list(pool.map(fetch, tiles))
 
 
 def look(path):
@@ -134,11 +143,14 @@ def colour(path):
     return np.stack(found, -1)[1::step, 1::step]
 
 
-def evergreen(F):
-    """True where a square of 2 m is evergreen, if it is wood at all: on lawns it means nothing."""
-    side, n = F.shape[0], F.shape[-1]
-    cut = lambda q: F[(NORTH - q[3]) // FINE:(NORTH - q[1]) // FINE, (q[0] - WEST) // FINE:(q[2] - WEST) // FINE].reshape(-1, n)
-    yes, no = [cut(q) for q in GREEN], [cut(q) for q in BROWN]
+def patch(F, q, west=WEST, north=NORTH):
+    """The squares of 2 m of one of the places above in F, a grid of them that begins at west and north."""
+    return F[(north - q[3]) // FINE:(north - q[1]) // FINE, (q[0] - west) // FINE:(q[2] - west) // FINE].reshape(-1, F.shape[-1])
+
+
+def evergreen(yes, no):
+    """Learns from patches (see patch()) what is evergreen: a function that is True where a square of 2 m is, if it is wood at all: on lawns it means nothing."""
+    n = yes[0].shape[-1]
     known, (a, b) = np.concatenate(yes + no), np.triu_indices(n)
     mid, width = known.mean(0), known.std(0)
 
@@ -158,7 +170,7 @@ def evergreen(F):
     seen = [(terms(yes[k]) @ fit(without(yes, k), no) > SURE).mean() for k in range(len(yes))], [(terms(no[k]) @ fit(yes, without(no, k)) > SURE).mean() for k in range(len(no))]
     print(f"evergreen, on patches not learnt from: {np.mean(seen[0]):.0%} of the green ones, {np.mean(seen[1]):.0%} of the bare ones", [f"{v:.0%}" for v in seen[0] + seen[1]])
     B = fit(yes, no)
-    return np.concatenate([terms(f) @ B > SURE for f in np.array_split(F.reshape(-1, n), 64)]).reshape(side, side)
+    return lambda F: np.concatenate([terms(f) @ B > SURE for f in np.array_split(F.reshape(-1, n), 64)]).reshape(F.shape[:2])
 
 
 def surveyed(raw):
@@ -230,10 +242,23 @@ def snapped(found):
     return q[np.lexsort((q[:, 0], q[:, 0] // 640, q[:, 1] // 640))]
 
 
+def city_only(trees, land):
+    """The layers trees and landuse without what beyond_edge_green.py adds beyond the edge of the map."""
+    margin = CLIP.buffer(0.3)  # places are stored to 4 dm
+    for name, v in trees["trees"].items():
+        q = np.reshape(v, (-1, 2))
+        trees["trees"][name] = [int(k) for k in q[shapely.contains_xy(margin, q / 10)].ravel()]
+    def inside(item):
+        g = shapely.make_valid(shapely.Polygon(np.reshape(item["r"][0], (-1, 2)) / 10, [np.reshape(h, (-1, 2)) / 10 for h in item["r"][1:]]))
+        return CLIP.buffer(0.2).contains(g.representative_point()) or g.intersects(CLIP.buffer(-1))  # the latter: drawn whole by hand, across the line
+    trees["woods"] = [w for w in trees["woods"] if inside(w)]
+    return trees, [l for l in land if inside(l)]
+
+
 def main(raw="data-raw", out="public/data"):
     raw, out, t0 = pathlib.Path(raw), pathlib.Path(out), time.time()
     layer = lambda name: json.loads((out / f"{name}.json").read_text())
-    data = layer("trees")
+    data, land = city_only(layer("trees"), layer("landuse")["landuse"])
     for name in ("city", "cityneedle", "scotspine", "seen"):
         data["trees"].pop(name, None)
     young = data["trees"].pop("young", None)
@@ -254,7 +279,7 @@ def main(raw="data-raw", out="public/data"):
         return np.array(im)
 
     # Evergreens: in woods every green patch, elsewhere not the light ones: there grass shines through bare crowns.
-    green, bright = evergreen(C), C[..., 0] - 0.02 >= BRIGHT
+    green, bright = evergreen([patch(C, q) for q in GREEN], [patch(C, q) for q in BROWN])(C), C[..., 0] - 0.02 >= BRIGHT
     built = ndimage.binary_dilation(paint((b["r"] for b in layer("buildings")["buildings"]), False, FINE), iterations=3) | paint((w["r"] for w in layer("water")["water"] if "r" in w), True, FINE)
     green &= (paint((w["r"] for w in data["woods"]), True, FINE) | ~bright) & ~built
     green = ndimage.binary_opening(green, np.ones((2, 2)))
@@ -278,7 +303,7 @@ def main(raw="data-raw", out="public/data"):
     x, y = np.meshgrid(WEST + (np.arange(SIDE) + 0.5) * CELL, NORTH - (np.arange(SIDE) + 0.5) * CELL)
     away = cKDTree(np.concatenate([known, city])).query(np.c_[x.ravel(), y.ravel()])[0]
 
-    land, houses, water = layer("landuse")["landuse"], paint((b["r"] for b in layer("buildings")["buildings"]), False), paint(w["r"] for w in layer("water")["water"] if "r" in w)
+    houses, water = paint((b["r"] for b in layer("buildings")["buildings"]), False), paint(w["r"] for w in layer("water")["water"] if "r" in w)
     bare = paint((l["r"] for l in land if l["c"] in OPEN), False) & ~houses
     chance = learn(F, away < 2, bare.ravel() & (away > FAR))
 
@@ -306,7 +331,7 @@ def main(raw="data-raw", out="public/data"):
     shapes = outlines(groves)
     shapes = [p.simplify(5) for p in shapes]
     data["groves"] = [{"r": rg} for p in shapes if (rg := rings(p))]
-    leaves, rocks = shapely.union_all(shapes).intersection(shapely.union_all([shapely.Polygon(np.reshape(q, (-1, 2))) for q in OVERGROWN]).buffer(10)), []
+    leaves, rocks = shapely.union_all(shapes).intersection(shapely.union_all([shapely.Polygon(np.reshape(q, (-1, 2))) for q in OVERGROWN]).buffer(10)).union(shapely.union_all(FLANKS + HOLLOWS).buffer(0.5)), []
     for rock in layer("rocks")["rocks"]:
         g = shapely.make_valid(shapely.Polygon(np.reshape(rock["r"][0], (-1, 2)) / 10, [np.reshape(h, (-1, 2)) / 10 for h in rock["r"][1:]]))
         if g.intersection(leaves).area > SCRAP:
@@ -322,6 +347,7 @@ def main(raw="data-raw", out="public/data"):
     new &= ~shapely.contains_xy(by_hand, city)
     new &= needle | ~shapely.contains_xy(belts, city) | (gap > BELT_ROOM)  # no small ones squeezed in between the large
     new &= ~paint((l["r"] for l in land if l["c"] == "construction"), False)[((NORTH - city[:, 1]) // CELL).astype(int), ((city[:, 0] - WEST) // CELL).astype(int)]  # felled for the building site
+    new &= cKDTree(FELLED).query(city)[0] > 1
     # Where a house stands now, or right at its wall: the tree went when the house was built
     walls = shapely.STRtree([shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for b in layer("buildings")["buildings"] if b["h"] >= 30 and len(b["r"][0]) > 6])
     new[np.unique(walls.query(shapely.points(city), "dwithin", WALL)[0])] = False
@@ -353,7 +379,7 @@ def main(raw="data-raw", out="public/data"):
     if young:
         data["trees"]["young"] = young  # last in the list
     write(out / "trees.json", data)
-    write(out / "canopy.json", {"rows": canopy.squares(tall, np.concatenate([known, seen / 10]), forest, WEST, NORTH)})
+    write(out / "canopy.json", {"rows": canopy.framed(canopy.squares(tall, np.concatenate([known, seen / 10]), forest, WEST, NORTH), WEST)})
     print(f"{new.sum()} surveyed trees added, {(new & needle).sum()} of them conifers, {time.time() - t0:.0f} s")
 
 

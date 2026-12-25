@@ -1,8 +1,7 @@
 // What tram and train tracks lie in where they leave the carriageway (T11): grass, setts, asphalt or ballast with sleepers.
-// In a street the asphalt is the track bed, so nothing is drawn there. Built after `ready`, a few ms at a time.
+// In a street the asphalt is the track bed, so nothing is drawn there. Built a few ms at a time behind the loading screen.
 import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { partly } from '../core/lens-fade.js';
 import { Strips } from '../core/strips.js';
 import { roadWidth } from '../core/road-width.js';
 
@@ -10,9 +9,12 @@ const STEP = 3;         // m between the places where the surroundings are looke
 const TOP = 0.19;       // m above the ground; the rails (roads.js, terrain-drape.js) lie at 0.24
 const SHOULDER = 0.35;  // m of sloping edge
 const BEND = 0.03;      // m the ground may bend away before a bed needs another cross-section
-const TILE = 200, REACH = 700;
+const TILE = 200, FAR_TILE = 1000;
+const FAR = 500;        // m from the camera: from here on a bed is one flat strip, without its sloping edges, in the same colours
 const EDGE = 0.1;         // m of a paved bed's edge: the asphalt ends at a kerb, it does not slope down like ballast
 const EASE = 0.9;         // m over which the paving of a square or a stop comes up to the rails, too gently to be seen
+const WHOLE = 1;           // "how far to the ragged edge" for what has none
+const YARD = 6.5;          // m between the middles of two railway tracks that lie in one field of ballast
 const BESIDE = [2.8, 5.2]; // m between the middles of two tracks that lie in one surface
 const FAINT = 3.46;        // how red it is elsewhere, from ASPHALT to RED: hardly redder than the street in the city's aerial photo
 const SCRAP = 10;         // m of ballast or grass that a tram track must have at least
@@ -33,6 +35,7 @@ const PAVED = [
 const SAME_STOP = 45; // m between the two sides of one stop
 // Grass tracks in the same photo that the map has no grass for: x, z, radius.
 const GREEN = [[3412, -1203, 40], [3452, -1176, 57], [-908, -1497, 24], [-864, -1494, 24]];
+export const BED_PHOTOS = ['gravel', 'setts', 'asphalt-worn', 'lawn', 'soil', 'concrete']; // the shader below knows them by their places
 const HALF = { tram: 1.5, standard_gauge: 2.1, unknown: 1.9, narrow_gauge: 1 };
 
 export default {
@@ -40,13 +43,14 @@ export default {
   order: 45,
   init(ctx) {
     let work = null, done = false;
-    const photo = ctx.materials.use(['gravel', 'setts', 'asphalt-worn', 'lawn', 'soil', 'concrete']);
+    const photo = ctx.materials.use(BED_PHOTOS);
     ctx.onUpdate(() => {
       if (done) return;
       try {
         let step;
         ctx.spare(() => { step = (work ??= build(ctx, photo)).next(); return step.done || step.value; }); // true: it waits for data
         done = step?.done ?? false;
+        if (done) work = null;
       } catch (err) {
         done = true;
         console.error('[feature track-beds]', err);
@@ -84,24 +88,26 @@ function* build(ctx, photo) {
   // Two tracks side by side share their paving (the city's standard drawings 3543 and 3582): each bed reaches half way to the next track.
   const lines = new Grid(20);
   for (const s of segments) {
-    if (s.t !== 'rail' || s.c !== 'tram' || s.tu || ctx.bridges?.owns(s)) continue;
+    if (s.t !== 'rail' || s.tu || ctx.bridges?.owns(s)) continue;
     const p = flatToXZArray(s.p);
     for (let i = 0; i < p.length - 2; i += 2) {
       lines.insert({ s, ax: p[i], az: p[i + 1], dx: p[i + 2] - p[i], dz: p[i + 3] - p[i + 1] }, Math.min(p[i], p[i + 2]), Math.min(p[i + 1], p[i + 3]), Math.max(p[i], p[i + 2]), Math.max(p[i + 1], p[i + 3]));
     }
     yield;
   }
-  /** How far from the middle the paving at q stays level on one side (1: where its normal points, -1: the other): past the rails, or half way to the next track. */
-  const level = (own, q, side) => {
+  /** How far the next track beside q is on one side (1: where its normal points, -1: the other), between `from` and `to` metres, or Infinity. */
+  const beside = (own, q, side, from, to) => {
     let next = Infinity;
-    for (const { s, ax, az, dx, dz } of lines.near(q.x, q.z, BESIDE[1])) {
+    for (const { s, ax, az, dx, dz } of lines.near(q.x, q.z, to)) {
       const l = Math.hypot(dx, dz), across = (q.nx * dz - q.nz * dx) * side;
-      if (s === own || Math.abs(across) < 0.94 * l) continue; // not beside but across
+      if (s === own || (s.c === 'tram') !== (own.c === 'tram') || Math.abs(across) < 0.94 * l) continue; // not beside but across
       const ox = ax - q.x, oz = az - q.z, u = (ox * dz - oz * dx) / across, t = (ox * q.nz - oz * q.nx) * side / across;
-      if (t >= -0.01 && t <= 1.01 && u > BESIDE[0] && u < next) next = u;
+      if (t >= -0.01 && t <= 1.01 && u > from && u <= to && u < next) next = u;
     }
-    return next > BESIDE[1] ? HALF.tram - EDGE : next / 2 + LAP;
+    return next;
   };
+  /** How far from the middle the paving at q stays level on one side: past the rails, or half way to the next track. */
+  const level = (own, q, side) => { const next = beside(own, q, side, ...BESIDE); return next === Infinity ? HALF.tram - EDGE : next / 2 + LAP; };
 
   const kindAt = ({ x, z, nx, nz }, tram) => {
     let kind = BALLAST;
@@ -120,7 +126,7 @@ function* build(ctx, photo) {
     return kind;
   };
 
-  const tiles = new Map(), metres = [0, 0, 0, 0, 0], laid = new Strips(), loose = new Strips();
+  const tiles = { near: new Map(), far: new Map() }, metres = [0, 0, 0, 0, 0], laid = new Strips(), loose = new Strips();
   let track = 0;
   for (const s of segments) {
     if (s.t !== 'rail' || s.tu) continue;
@@ -195,24 +201,42 @@ function* build(ctx, photo) {
       }
       i = j;
     }
+    if (s.c !== 'tram') for (const side of [1, -1]) between(s, pts, kinds, side, half - SHOULDER, lift);
     yield;
   }
 
-  const { material, fading } = bedMaterial(ctx, photo), group = new THREE.Group();
+  /** In a yard the ballast goes on from one track to the next: each fills its half of the space, from `from` metres beside its middle. */
+  function between(s, pts, kinds, side, from, lift) {
+    const far = pts.map((q, i) => {
+      const next = kinds[i] === BALLAST ? beside(s, q, side, 0.05, YARD) : Infinity, o = side * next / 2;
+      // Closer than that (a switch) the beds touch already. And no stones on a road that runs between the tracks.
+      return next > YARD || next < 2 * from || kindAt({ ...q, x: q.x + q.nx * o, z: q.z + q.nz * o }) === NONE ? 0 : next / 2 + LAP;
+    });
+    for (let i = 0; i < pts.length - 1;) {
+      let j = i + 1;
+      if (!far[i] || !far[j]) { i = j; continue; }
+      const even = (k) => { for (let m = i + 1; m < k; m++) if (Math.abs(far[i] + (far[k] - far[i]) * (pts[m].d - pts[i].d) / (pts[k].d - pts[i].d) - far[m]) > 0.05) return false; return true; };
+      while (j < pts.length - 1 && far[j + 1] && straight(pts, i, j + 1, H) && even(j + 1)) j++;
+      fill(tiles, laid, [pts[i], pts[j]], [far[i], far[j]], from, side, lift, H);
+      i = j;
+    }
+  }
+
+  const group = new THREE.Group();
   group.name = 'track-beds';
   let tris = 0;
-  for (const t of tiles.values()) {
+  for (const [name, material] of [['near', bedMaterial(ctx, photo)], ['far', bedMaterial(ctx, photo, true)]]) for (const t of tiles[name].values()) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(t.pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(t.nor, 3));
-    g.setAttribute('bed', new THREE.Float32BufferAttribute(t.bed, 3));
+    g.setAttribute('bed', new THREE.Float32BufferAttribute(t.bed, 4));
     g.setIndex(t.idx);
     g.computeBoundingSphere();
     const m = new THREE.Mesh(g, material);
+    m.name = `track-beds-${name}`;
     m.receiveShadow = true;
     m.matrixAutoUpdate = false;
-    m.userData.maxDist = REACH;
-    m.onBeforeRender = (_, scene, camera) => fading(camera.position.distanceTo(g.boundingSphere.center) + g.boundingSphere.radius > REACH - 200);
+    if (name === 'near') m.userData.maxDist = FAR; else m.raycast = () => {}; // what looks for the ground finds the near one
     group.add(m);
     tris += t.idx.length / 3;
     yield;
@@ -261,22 +285,28 @@ function straight(pts, i, j, H, paved) {
   return true;
 }
 
-function tileOf(tiles, { x, z }) {
-  const key = Math.floor(x / TILE) + ',' + Math.floor(z / TILE);
-  let t = tiles.get(key);
-  if (!t) tiles.set(key, (t = { pos: [], nor: [], bed: [], idx: [] }));
+function tileOf(tiles, { x, z }, level = 'near') {
+  const size = level === 'near' ? TILE : FAR_TILE, key = Math.floor(x / size) + ',' + Math.floor(z / size);
+  let t = tiles[level].get(key);
+  if (!t) tiles[level].set(key, (t = { pos: [], nor: [], bed: [], idx: [] }));
   return t;
+}
+
+/** One flat piece from section a to b. ua, ub: where it begins and ends there, in metres beside the middle; y(q, x, z): how high it lies. */
+function flat(t, a, b, ua, ub, y, kindA, kindB = kindA) {
+  const v = t.pos.length / 3;
+  for (const [q, us, kind] of [[a, ua, kindA], [b, ub, kindB]]) for (const u of us) {
+    const x = q.x + q.nx * u, z = q.z + q.nz * u;
+    t.pos.push(x, y(q, x, z), z);
+    t.nor.push(0, 1, 0);
+    t.bed.push(u, q.d ?? q.s, kind, WHOLE); // sections on the ground count in d, those of a bridge in s
+  }
+  t.idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
 }
 
 /** A flat strip on the deck of a bridge, from `l` to `r` metres beside its middle. */
 function deckQuad(tiles, a, b, l, r, lift, kindA = BALLAST, kindB = kindA) {
-  const t = tileOf(tiles, a), v = t.pos.length / 3;
-  for (const q of [a, b]) for (const u of [r, l]) {
-    t.pos.push(q.x + q.nx * u, q.y + lift, q.z + q.nz * u);
-    t.nor.push(0, 1, 0);
-    t.bed.push(u, q.s, q === a ? kindA : kindB);
-  }
-  t.idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
+  for (const level of ['near', 'far']) flat(tileOf(tiles, a, level), a, b, [r, l], [r, l], (q) => q.y + lift, kindA, kindB);
 }
 
 /** One rail on a deck, 0.72 m to the left (side 1) or right (-1) of the middle: the head outside, the groove inside. */
@@ -286,7 +316,7 @@ function deckRail(tiles, a, b, side) {
     const at = side * 0.72 - side * u;
     t.pos.push(q.x + q.nx * at, q.y + at * (q.tilt || 0) + (q.up2?.[side > 0 ? 1 : 0] ?? 0) + HEAD, q.z + q.nz * at);
     t.nor.push(0, 1, 0);
-    t.bed.push(u, q.s, STEEL);
+    t.bed.push(u, q.s, STEEL, WHOLE);
   }
   if (side < 0) t.idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); else t.idx.push(v, v + 2, v + 1, v + 1, v + 2, v + 3);
 }
@@ -307,7 +337,7 @@ function slope(tiles, at, ...corners) {
   for (const c of corners) {
     t.pos.push(c.x + c.nx * c.u, c.y, c.z + c.nz * c.u);
     t.nor.push(0, 1, 0);
-    t.bed.push(c.u, c.s, BALLAST);
+    t.bed.push(c.u, c.s, BALLAST, WHOLE);
   }
   t.idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
 }
@@ -320,22 +350,41 @@ function quad(tiles, a, b, half, lift, kind, H) {
       t.pos.push(x, H(x, z) + y, z);
       const tilt = y ? 0 : Math.sign(u) * 0.35;
       t.nor.push(q.nx * tilt, 0.94, q.nz * tilt);
-      t.bed.push(u, q.d, kind);
+      t.bed.push(u, q.d, kind, kind !== BALLAST ? WHOLE : y ? SHOULDER : 0);
     }
   }
   for (let k = 0; k < 3; k++) t.idx.push(v + k, v + k + 1, v + k + 4, v + k + 1, v + k + 5, v + k + 4);
+  flat(tileOf(tiles, a, 'far'), a, b, [-half, half], [-half, half], (q, x, z) => H(x, z) + lift, kind);
+}
+
+/** Ballast between two tracks: from `from` to `far` metres beside the middle, on one side of it. */
+function fill(tiles, laid, ends, far, from, side, lift, H) {
+  const t = tileOf(tiles, ends[0]), v = t.pos.length / 3;
+  const at = ends.flatMap((q, i) => [from, far[i]].map((w) => {
+    const u = side * w, x = q.x + q.nx * u, z = q.z + q.nz * u, p = [x, H(x, z) + lift, z];
+    t.pos.push(...p);
+    t.nor.push(0, 1, 0);
+    t.bed.push(u, q.d, BALLAST, WHOLE);
+    return p;
+  }));
+  for (const [i, j, m] of side > 0 ? [[0, 1, 2], [1, 3, 2]] : [[0, 2, 1], [1, 2, 3]]) {
+    t.idx.push(v + i, v + j, v + m);
+    laid.triangle(at[i], at[j], at[m]);
+  }
+  flat(tileOf(tiles, ends[0], 'far'), ...ends, ...far.map((w) => [side * from, side * w]), (q, x, z) => H(x, z) + lift, BALLAST);
 }
 
 /** Paving: level with the rails from q.r metres right of the middle to q.l left of it, then down over its edge. */
 function pavedQuad(tiles, laid, a, b, lift, kind, H) {
-  const t = tileOf(tiles, a), v = t.pos.length / 3, flat = HALF.tram - EDGE, edge = kind === RED ? EASE : EDGE, at = [];
-  for (const q of [a, b]) for (const [u, y] of [[-q.r - edge, 0], [-q.r, lift], [-flat, lift], [flat, lift], [q.l, lift], [q.l + edge, 0]]) {
+  const t = tileOf(tiles, a), v = t.pos.length / 3, inner = HALF.tram - EDGE, edge = kind === RED ? EASE : EDGE, at = [];
+  for (const q of [a, b]) for (const [u, y] of [[-q.r - edge, 0], [-q.r, lift], [-inner, lift], [inner, lift], [q.l, lift], [q.l + edge, 0]]) {
     const x = q.x + q.nx * u, z = q.z + q.nz * u;
     at.push([x, H(x, z) + y, z]);
     t.pos.push(...at.at(-1));
     t.nor.push(0, 1, 0);
-    t.bed.push(u, q.d, kind === RED ? FAINT : kind);
+    t.bed.push(u, q.d, kind === RED ? FAINT : kind, WHOLE);
   }
+  flat(tileOf(tiles, a, 'far'), a, b, ...[a, b].map((q) => [-q.r - edge, q.l + edge]), (q, x, z) => H(x, z) + lift, kind === RED ? FAINT : kind);
   const n = at.length / 2;
   for (let k = 0; k < n - 1; k++) for (const [i, j, m] of [[k, k + 1, k + n], [k + 1, k + n + 1, k + n]]) {
     t.idx.push(v + i, v + j, v + m);
@@ -343,17 +392,15 @@ function pavedQuad(tiles, laid, a, b, lift, kind, H) {
   }
 }
 
-/** One material for all these surfaces; the pattern fades to its average colour where it gets finer than a pixel. */
-function bedMaterial(ctx, photo) {
+/** The material for all these surfaces, near or far, and those of beyond-rails.js; the pattern fades to its average colour where it gets finer than a pixel. */
+export function bedMaterial(ctx, photo, far = false) {
   const { THREE } = ctx, m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
-  // Gone by the distance at which core/perf.js hides the tile, so that it does not appear in one go.
-  const fade = partly(ctx, m, `1.0 - smoothstep(${REACH - 200}.0, ${REACH}.0, length(vViewPosition))`);
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, photo.uniforms);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 bed; varying vec3 vBed; varying vec2 vAt;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBed = bed; vAt = position.xz;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 bed; varying vec3 vBed; varying vec2 vAt; varying float vEdge;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBed = bed.xyz; vEdge = bed.w; vAt = position.xz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vBed; varying vec2 vAt;
+varying vec3 vBed; varying vec2 vAt; varying float vEdge;
 ${photo.glsl}
 Photo bedding = PHOTO_NONE;
 vec2 beddingX, beddingY;
@@ -361,12 +408,17 @@ float bedHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1130)); p += dot(p, p.yx + 
 float bedNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3.0 - 2.0 * f);
   return mix(mix(bedHash(i), bedHash(i + vec2(1, 0)), f.x), mix(bedHash(i + vec2(0, 1)), bedHash(i + 1.0), f.x), f.y); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-${fade.begin}
+${far ? `if (length(vViewPosition) < ${FAR}.0) discard;` : ''}
 {
   vec2 at = mod(vAt, 512.0);
   float px = max(length(fwidth(vBed.xy)), 1e-4), broad = bedNoise(at * 0.35);
   float fine = clamp(1.4 - px / 0.05, 0.0, 1.0), mid = clamp(1.4 - px / 0.22, 0.0, 1.0);
   float u = abs(vBed.x), rail = 1.0 - smoothstep(0.05, 0.3, abs(u - 0.72));
+  // Stones lie loosely where ballast ends on the ground, and grass grows in between: no straight line. vEdge: metres to there.
+  if (vEdge < ${SHOULDER} && px < 0.6) {
+    float bare = 0.3 * bedNoise(at * 0.8) + 0.16 * (bedNoise(at * 4.0) - 0.3) + 0.12 * (bedNoise(at * 17.0) - 0.4) * mid;
+    if (vEdge < min(bare, ${SHOULDER} - 0.01) * (1.0 - smoothstep(0.3, 0.6, px))) discard;
+  }
   vec3 c;
   // Photographed stones; sleepers, rust and the shade under the rails stay drawn. Railway ballast is coarser than the gravel of the photo.
   float laid = photoOn, scale = vBed.z < 0.5 ? 0.55 : 1.0;
@@ -458,9 +510,10 @@ ${fade.begin}
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal *= faceDirection;') // where edges cross in a bend a piece lies upside down: lit like the rest
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (dot(bedding.tilt, bedding.tilt) > 1e-4) normal = photoBend(normal, -vViewPosition, beddingX, beddingY, bedding.tilt * photoOn);')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, bedding.occlusion, photoOn);')
-      .replace('#include <opaque_fragment>', `${fade.end}\nif (vBed.z > 0.5 && vBed.z < 1.5) diffuseColor.g += 0.1; // sky-wet.js: grass soaks up the rain\n#include <opaque_fragment>`);
+      .replace('#include <opaque_fragment>', `if (vBed.z > 0.5 && vBed.z < 1.5) diffuseColor.g += 0.1; // sky-wet.js: grass soaks up the rain\n#include <opaque_fragment>`);
   };
-  return { material: m, fading: fade.fading };
+  m.customProgramCacheKey = () => `track-beds|${far}`;
+  return m;
 }
 
 /** Discs along the tram network: red-brown paving at the stops that have it, grass that the map lacks, nothing on top of tunnels. */

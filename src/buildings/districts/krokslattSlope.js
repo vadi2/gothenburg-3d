@@ -1,6 +1,6 @@
 // The slope between Olofshöjd and Burås in Krokslätt, villa by villa, and the works by Mölndalsån below it that are not built by hand (almedal.js, lyckholms.js).
 // Colours, floors and roofs after an air photo of 2013; see docs/reference/krokslatt-slope.md, also for what is a guess.
-import { LAMELLA, MODERN, WOOD } from '../styles.js';
+import { LAMELLA, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const ORANGE = '#cd8672', BROWN = '#83594f', RED = '#a4615a', DARK = '#4b4d52'; // roofs, before the game darkens them
@@ -21,6 +21,7 @@ export const LOOKS = {
   slopeWhiteBrownGambrel: villa('#dfe0dc', BROWN, 'gambrel'),
   slopeCreamDark: villa('#dfd6b8', DARK),
   slopeCreamRed: villa('#dfd6b8', RED),
+  slopeCreamOrange: villa('#dfd6b8', ORANGE),
   slopeCreamRedHipped: villa('#dfd6b8', RED, 'hipped'),
   slopeCreamOrangeHipped: villa('#dfd6b8', ORANGE, 'hipped'),
   slopeCreamDarkHipped: villa('#dfd6b8', DARK, 'hipped'),
@@ -54,19 +55,15 @@ export const LOOKS = {
   slopeBlackOrange: villa('#3b3d42', ORANGE),
   slopeBlackOrangeGambrel: villa('#3b3d42', ORANGE, 'gambrel'),
   slopeBlackDark: villa('#3b3d42', DARK),
+  // Mäster Bengtsgatan: a flat brown roof between bushes on the aerial photo of 2025, with a paved yard to the north. Walls and windows are a guess.
+  slopeHut: { style: LAMELLA, plain: 1, roof: 'flat', walls: ['#b9b2a4'], felt: '#6b5d50' },
   // Larger houses among the villas.
   slopeLowWhite: block('#e2e2de', BROWN, { roof: 'hipped' }),
-  slopeTwins: block('#e3e3df', '#b3aca2'),
   slopeSchool: { style: LAMELLA, walls: ['#cfd2d0'], roof: 'flat', felt: DARK, cap: DARK, plain: 1 },
-  // Two stores of the mill: yellow brick under pale sheet. A slab beside them.
+  // Two stores of the mill: yellow brick under pale sheet.
   worksYellowSheet: works('#a59676', { roof: 'hipped', sheet: '#8b9295' }),
-  worksSlab: { style: MODERN, walls: ['#a8a08c'], roof: 'flat', felt: '#5d6064', cap: DARK, bands: { col: '#e4e5e2', from: 0, to: 0.3 }, plain: 1 },
   // The villa in the brewery's yard.
   worksVilla: { style: LAMELLA, walls: ['#a98778'], roof: 'hipped', sheet: '#84ab9b', plain: 1 },
-  // The offices across the river: yellow brick at both ends of a dark hall with a glass roof.
-  riverBrown: block('#b09e78', BROWN, { brick: 1 }),
-  riverOrange: block('#a49472', ORANGE, { brick: 1 }),
-  riverGlass: { style: MODERN, walls: ['#55585a'], roof: 'flat', felt: DARK, cap: DARK, plain: 1 },
 };
 
 const HOUSES = [
@@ -103,7 +100,7 @@ const HOUSES = [
   [1403, 2146, 'slopeOchreRed'],
   [1257, 2376, 'slopeOchreBrown'], [1277, 2421, 'slopeOchreBrown'], [1380, 2223, 'slopeOchreBrown'],
   [1172, 2526, 'slopeOchreBrownGambrel'],
-  [1454, 2328, 'slopeGreyRed'], [1224, 2473, 'slopeGreyRed'], [1334, 2553, 'slopeGreyRed'], [1337, 2160, 'slopeGreyRed'],
+  [1454, 2328, 'slopeGreyBrown'], [1452, 2298, 'slopeCreamOrange'], [1224, 2473, 'slopeGreyRed'], [1334, 2553, 'slopeGreyRed'], [1337, 2160, 'slopeGreyRed'],
   [1253, 2473, 'slopeGreyOrange'], [1415, 2175, 'slopeGreyOrange'], [1385, 2523, 'slopeGreyOrange'],
   [1400, 2120, 'slopeGreyBrown'],
   [1407, 2236, 'slopeGreyDark'], [1387, 2244, 'slopeGreyDark'], [1290, 2439, 'slopeGreyDark'], [1433, 2254, 'slopeGreyDark'],
@@ -125,16 +122,12 @@ const HOUSES = [
   [1304, 2457, 'slopeBrownDark'], [1345, 2435, 'slopeBrownDark'],
   [1350, 2196, 'slopeBlackOrange'],
   [1266, 2498, 'slopeBlackOrangeGambrel'],
-  [1243, 2440, 'slopeBlackDark'], [1311, 2546, 'slopeBlackDark'],
+  [1445, 2311, 'slopeBlackDark'], [1243, 2440, 'slopeBlackDark'], [1311, 2546, 'slopeBlackDark'],
   [1241, 1807, 'slopeLowWhite'],
-  [1408, 1995, 'slopeTwins'], [1399, 1964, 'slopeTwins'],
   [989, 2598, 'slopeSchool'],
   [1910, 2233, 'worksYellowSheet'], [1905, 2246, 'worksYellowSheet'],
   [1894, 2106, 'worksVilla'],
-  [1971, 2235, 'worksSlab'],
-  [1818, 2186, 'riverBrown'],
-  [1805, 2158, 'riverOrange'],
-  [1810, 2172, 'riverGlass'],
+  [1627, 3227, 'slopeHut'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

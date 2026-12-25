@@ -1,18 +1,18 @@
 // Close to a street with kerbs a cycle path lies as high as its pavement: it climbs to the dropped kerb and runs over the slabs down to the
 // street's asphalt, instead of disappearing below them. Only the distance to the street counts, so that paths which meet there are level.
 // Asphalt and the patches in its bends (roads.js), paint (street-details.js), the bike (bike/ground.js) and people (people-floor.js) ask here. No three.js.
-import { roadWidth } from './road-width.js';
+import { KERBED, noPavement, roadWidth } from './road-width.js';
 import { Grid } from './spatial.js';
 
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']); // streets that street-details.js gives pavements
 const TOP = 0.095;                     // m above the path's own height: just over the dropped kerb, and over the street's edge
 const UNDER = 0.035;                   // m: further in the path lies below the street's asphalt
 const IN = -0.3, OUT = 0.05;           // m from the street's edge, between which it comes down
 const PAVED = 2.3, LEVEL = 4.5;        // m from the street's edge: as far as the paving reaches, and where the path lies on the ground again
 const EVERY = 0.35, ALONG = 1.5, FINE = 0.008; // m between two looks along the path, where it crosses a street and where it follows one, and how far from the real height a straight piece may be
 
-/** m that a path lies higher, `over` m from the street's edge. */
-function riseAt(over) {
+/** m that a path lies higher, `over` m from the street's edge. level: beside a lane without a kerb, which it meets as high as the asphalt. */
+function riseAt(over, level) {
+  if (level) return (UNDER * (LEVEL - Math.max(0, over))) / LEVEL;
   if (over >= LEVEL) return 0;
   if (over > PAVED) return (TOP * (LEVEL - over)) / (LEVEL - PAVED);
   if (over >= OUT) return TOP;
@@ -25,19 +25,21 @@ export function pathRise(segments, owns = () => false) {
   for (const s of segments) {
     if (s.t !== 'road' || s.tu || s.br || !KERBED.has(s.c) || owns(s)) continue;
     const { p } = s, hw = roadWidth(s) / 2, m = hw + LEVEL;
+    let from = 0;
     for (let i = 0; i + 3 < p.length; i += 2) {
       const ax = p[i] / 10, az = -p[i + 1] / 10, bx = p[i + 2] / 10, bz = -p[i + 3] / 10, len = Math.hypot(bx - ax, bz - az);
-      if (len > 0.01) grid.insert({ ax, az, ux: (bx - ax) / len, uz: (bz - az) / len, len, hw }, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
+      if (len > 0.01) grid.insert({ ax, az, ux: (bx - ax) / len, uz: (bz - az) / len, len, hw, np: s.np, from }, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
+      from += len;
     }
   }
   function above(list, x, z) {
-    let over = LEVEL;
+    let over = LEVEL, level = false;
     for (const q of list) {
       const dx = x - q.ax, dz = z - q.az, t = Math.max(0, Math.min(q.len, dx * q.ux + dz * q.uz)), ox = dx - q.ux * t, oz = dz - q.uz * t, far = q.hw + over;
       const d2 = ox * ox + oz * oz;
-      if (d2 < far * far) over = Math.sqrt(d2) - q.hw;
+      if (d2 < far * far) { over = Math.sqrt(d2) - q.hw; level = noPavement(q.np, q.from + t) > 3; }
     }
-    return riseAt(over);
+    return riseAt(over, level);
   }
   /** m that a cycle path lies higher at x, z: a piece of it from a to b, `half` m wide to each side. As shape() lays it, straight from edge to edge. */
   function at(x, z, ax, az, bx, bz, half) {

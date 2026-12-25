@@ -2,7 +2,7 @@
 
 The streets between Brunnsparken and the moat. **In the game nearly every house here is one plaster house of around 1900, in white, cream, yellow or pale green.** Real: half of them
 are from the 1970s to 1990s, in **pink marble, patterned brick, black sheet and grey ribs**. Looked at in Standard on 96117bb4; not compared in Cinematic.
-**Built since for Södra Hamngatan's south side and the hotel** (#1250, looked at on 471a5092): the *Game* notes in those two sections and on the round black corner describe the game before, except on Palacehuset, which is still the plain white house, and on Göta Källare, not looked at again. Left: the hotel's walls are one even brown-pink without slabs or joints, on flat piers instead of round columns; the black corner has bands of glass now, but is angular, not round. The brick quarter as it stands today comes from drawings and an air photo (T40), not from a street photo.
+**Built since for Södra Hamngatan's south side and the hotel** (#1250, looked at on 471a5092): the *Game* notes in those two sections and on the round black corner describe the game before, except on Palacehuset, which is still the plain white house, and on Göta Källare, not looked at again. The hotel's marble slabs and the arcade on round columns came later; its glass stands only half a metre behind them. Left: the black corner has bands of glass now, but is angular, not round. The brick quarter as it stands today comes from drawings and an air photo (T40), not from a street photo.
 
 Sources: [sydostra-city-report], pp. 22, 29 and 35, and [gullbergsvass-report], in [photos.md](photos.md). The city photos are from winter about 2015, overcast; shops and one building site have
 surely changed. (w) = written there, the rest is seen in the photos, (a) = assumed. Colours are what the pixel shows, much of it in shade. Every x, z of a house lies inside its outline.
@@ -33,11 +33,11 @@ From 178,32 facing yaw 103 and 207,50 facing yaw 75. *Game*: a yellow and a pale
 
 ## Östra Larmgatan, from north to south
 - **The round black corner at Drottninggatan, 285,110** (a), from 316,70 facing yaw 206: five floors, dark grey-black smooth front, **curved, with unbroken ribbons of glass** round it, dark glass at street level. *Game*: a
-  black frame with large panes and a square corner.
+  black frame with large panes and a square corner. **Built since** (T40): the curve is the roof edge's in the base map; the heights of the ribbons are read off the photo.
 - South of it the car park: a **closed grey wall of upright ribs over three floors, standing on round pale columns with blue feet**, the pavement running under it.
   On Drottninggatan its front is new (w): long rows of windows in black frames, the wall in **two greys that change about every house width** (w).
 - **East side**, 322,98 and 325,125 (a): a **pale blue plaster house with a round corner tower and a low dome**, then a long **blue-grey one** `#6a6e77` in shade, three floors, small windows, dormers with small
-  gables, a big carved arched door. *Game*: white and cream plaster.
+  gables, a big carved arched door. *Game*: white and cream plaster. **Built since** (T40) in blue-grey with pale window frames and dormers, without the carved door; four floors in the north, three in the south (heights off the map: 15.9 and 13.2 m with the roof).
 - **The shopping centre at Kungsgatan, 255,190**: **raw grey concrete slabs** `#807a70` (a) with single deep windows in **bright red-orange frames**, corners cut off, the ground floor open between concrete piers. *Game*: beige,
   smooth, wide windows in twos.
 - **Opposite, 285,225** (a): a palace in grey-green plaster, full of ornament, green awnings, tables behind an iron fence with ball lamps.
@@ -52,7 +52,7 @@ From 178,32 facing yaw 103 and 207,50 facing yaw 75. *Game*: a yellow and a pale
 - Corner at Fredsgatan, west: **ochre yellow plaster with pale blue pilasters**, see [Kvarteret Värnamo](kvarteret-varnamo.md) (house F).
 
 ## Hills on flat squares (T01)
-The ground rises where it is level in reality; the bumps are in `terrain.bin` and `terrain-fine.bin`, and still there on 1bfc9b4c:
+The ground rises where it is level in reality; the bumps are in `terrain.bin` and `terrain-fine.bin`, and still there on 1bfc9b4c. **Levelled since by T01 (25 December)**; on 27ea8ab2 Grönsakstorget still shows a low pale mound on its left side, about as high as a person's chest, and a flatter one on the right. How it was:
 
 | Top | Above the ground round it | Seen in the game |
 |---|---|---|

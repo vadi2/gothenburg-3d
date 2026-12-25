@@ -12,7 +12,7 @@ import { settleHeights } from '../buildings/classify.js';
 import { facadeMaterial, WALL_PHOTOS } from '../buildings/wall-material.js';
 import { toGeometry, TileBuffer } from '../buildings/tile-buffer.js';
 import { extruder } from '../buildings/extrude.js';
-import { balcony, balconySlab, glassBalcony, ironBalcony, stepModel, canopy } from '../buildings/attached.js';
+import { balcony, balconySlab, roundBalcony, glassBalcony, ironBalcony, stepModel, canopy } from '../buildings/attached.js';
 import { PLAIN, F_RAISED } from '../buildings/styles.js';
 import { STACK } from '../buildings/roofs.js';
 
@@ -35,11 +35,31 @@ export default {
     const mat = facadeMaterial(THREE, ctx.sky?.uniforms?.lamps ?? { value: 0 }, mirror.envMap, ctx.quality === 'cinematic', ctx.materials.use(WALL_PHOTOS), housesAcross(ctx.later));
     const group = new THREE.Group();
     group.name = 'buildings';
-    const add = (arrays) => {
+    const add = (arrays, into = group) => {
       const m = new THREE.Mesh(toGeometry(THREE, arrays), mat);
       m.castShadow = true; m.receiveShadow = true;
       m.userData.depthFirst = true;
-      group.add(m);
+      into.add(m);
+    };
+    /** Walls, roofs and balconies, as the extruder lists them. */
+    const draw = (into, { tiles, stacks, glazed, irons }) => {
+      tiles.forEach((t) => add(t, into));
+      const colour = (hex) => new THREE.Color(hex);
+      if (stacks.length) {
+        const [square, round] = byCorners(stacks);
+        into.add(addNearby(ctx, mat, 'balconies', square, BALCONY_DIST, (b) => balcony(b, 1.25)));
+        into.add(addNearby(ctx, mat, 'balcony slabs', square, SLAB_DIST, (b) => balconySlab(b, 1.25, colour('#a5a198'), colour('#5d6163')), false));
+        if (round.length) {
+          into.add(addNearby(ctx, mat, 'round balconies', round, BALCONY_DIST, (b) => roundBalcony(b, 1.25)));
+          into.add(addNearby(ctx, mat, 'round balcony slabs', round, SLAB_DIST, (b) => roundBalcony(b, 1.25, colour('#a5a198'), colour('#5d6163')), false));
+        }
+      }
+      if (glazed.length) {
+        const part = (m, name, panes) => addNearby(ctx, m, name, glazed, BALCONY_DIST, (b) => glassBalcony(b, 1.6, panes, colour('#ffffff'), colour('#8a8f92')));
+        const glass = new THREE.MeshLambertMaterial({ vertexColors: true, color: '#a9bfc6', transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
+        into.add(part(new THREE.MeshLambertMaterial({ vertexColors: true }), 'glazed balconies', false), part(glass, 'balcony panes', true));
+      }
+      if (irons.length) into.add(addNearby(ctx, mat, 'iron balconies', irons, IRON_DIST, ironBalcony));
     };
     add(new TileBuffer(1).arrays()); // empty, but it lets the shader compile while the worker builds
     // Don't draw the city behind the opaque loading screen: updates only start once loading is over.
@@ -57,18 +77,7 @@ export default {
       return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings, runs, landmarks);
     }).then(({ tiles, stacks, glazed, irons, doorsteps, canopies, entrances, edges, ramps, stats }) => {
       group.clear();
-      tiles.forEach(add);
-      const colour = (hex) => new THREE.Color(hex);
-      if (stacks.length) {
-        group.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
-        group.add(addNearby(ctx, mat, 'balcony slabs', stacks, SLAB_DIST, (b) => balconySlab(b, 1.25, colour('#a5a198'), colour('#5d6163')), false));
-      }
-      if (glazed.length) {
-        const part = (m, name, panes) => addNearby(ctx, m, name, glazed, BALCONY_DIST, (b) => glassBalcony(b, 1.6, panes, colour('#ffffff'), colour('#8a8f92')));
-        const glass = new THREE.MeshLambertMaterial({ vertexColors: true, color: '#a9bfc6', transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
-        group.add(part(new THREE.MeshLambertMaterial({ vertexColors: true }), 'glazed balconies', false), part(glass, 'balcony panes', true));
-      }
-      if (irons.length) group.add(addNearby(ctx, mat, 'iron balconies', irons, IRON_DIST, ironBalcony));
+      draw(group, { tiles, stacks, glazed, irons });
       if (doorsteps.length) group.add(addNearby(ctx, mat, 'doorsteps', doorsteps, STEPS_DIST, stepModel));
       if (canopies.length) {
         const roofs = addNearby(ctx, mat, 'canopies', canopies, CANOPY_DIST, canopy);
@@ -89,8 +98,9 @@ export default {
       Object.assign(ctx.stats, stats);
     });
     ctx.background('buildings', ready);
-    /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door) and `edges` (roof edges round Haga Nygata, see extrude.js); `data` is final at once. */
-    ctx.buildings = { group, data: buildings, ready };
+    /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door) and `edges` (roof edges round Haga Nygata, see extrude.js); `data` is final at once.
+     * `draw` puts more houses, as the extruder makes them, into a group of another feature (eastern-estates.js). */
+    ctx.buildings = { group, data: buildings, ready, draw };
     ctx.stats.buildings = buildings.length;
   },
 };
@@ -109,6 +119,16 @@ const SLAB_DIST = 260;       // the slab under it and its handrail
 const STEPS_DIST = 200;
 const IRON_DIST = 260;
 const CANOPY_DIST = 500;
+
+/** The stacks with square corners and those with rounded ones, which extrude.js gives a negative width. */
+function byCorners(stacks) {
+  const lists = [[], []];
+  for (let i = 0; i < stacks.length; i += STACK) {
+    const one = stacks.slice(i, i + STACK), round = one[5] < 0;
+    one[5] = Math.abs(one[5]); lists[Number(round)].push(...one);
+  }
+  return lists.map((l) => new Float32Array(l));
+}
 
 /**
  * All balconies (or all doorsteps) share one small instanced mesh that holds only those around the camera,

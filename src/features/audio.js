@@ -2,7 +2,7 @@
 // brakes, kerbs, tram rails and collisions; traffic hum, leaves and birds in parks, water, gulls, passing trams.
 //
 // Browsers only allow audio after a user gesture, so nothing is created or indexed until the first key/tap.
-// M or the button (top left) toggles sound, + and - or the slider set the volume; both choices are remembered.
+// V or the word at the bottom right toggles sound, the slider sets the volume; both choices are remembered.
 //
 // Other features can use `ctx.audio` (it exists once this feature has run, so guard with `?.`):
 //   ctx.audio?.tramBell(x, z)  - ring a bell at a world position. After the first call, or when ctx.trams exists,
@@ -15,7 +15,9 @@
 // The instruments are in src/audio/synth.js; `node tests/audio.mjs` measures them.
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { t } from '../core/i18n.js';
 import { outsideTunnel } from '../core/tram-tunnels.js';
+import { settStreet, stoneStreet } from '../core/street-stone.js';
 import { createSynth } from '../audio/synth.js';
 
 const STORE_ON = 'g3d-sound', STORE_VOLUME = 'g3d-volume';
@@ -99,7 +101,7 @@ export default {
     button.addEventListener('click', () => { toggle(); button.blur(); }); // blur so Space/Enter stay game keys
     slider.addEventListener('input', () => setVolume(slider.value));
     slider.addEventListener('pointerup', () => slider.blur());
-    slider.addEventListener('keydown', (e) => { if (e.code !== 'KeyM') e.stopPropagation(); }); // arrows move the slider, not the bike
+    slider.addEventListener('keydown', (e) => { if (e.code !== 'KeyV') e.stopPropagation(); }); // arrows move the slider, not the bike
     function render() {
       const on = audible();
       button.setAttribute('aria-pressed', String(on));
@@ -110,9 +112,7 @@ export default {
 
     addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.code === 'KeyM') { if (!e.repeat) toggle(); }
-      else if (e.key === '+' || e.key === '=') setVolume(volume + 5);
-      else if (e.key === '-') setVolume(volume - 5);
+      if (e.code === 'KeyV') { if (!e.repeat) toggle(); }
       else gesture(e);
     });
     addEventListener('pointerup', gesture);
@@ -303,7 +303,7 @@ export default {
 /** Indexes the map layers in small slices once sound is on, and answers questions about a place. */
 function createCity(ctx) {
   const points = { roads: new Grid(100), shore: new Grid(60), gullShore: new Grid(100), tracks: new Grid(100) };
-  const rails = new Grid(40), green = new Grid(80), plaza = new Grid(80), yards = new Grid(80), waters = [];
+  const rails = new Grid(40), green = new Grid(80), plaza = new Grid(80), yards = new Grid(80), bare = new Grid(80), waters = [];
   let work = null;
   Promise.all(['water', 'roads', 'landuse'].map((n) => ctx.load(n)))
     .then(([w, r, l]) => { work = index(w.water, r.segments, l.landuse); })
@@ -333,7 +333,7 @@ function createCity(ctx) {
     }
     for (const l of landuse) {
       if (++n % 50 === 0) yield;
-      const grid = GREEN.has(l.c) ? green : PLAZA.has(l.c) ? plaza : l.c === 'gravel' ? yards : null;
+      const grid = GREEN.has(l.c) ? green : PLAZA.has(l.c) || l.yard === 2 ? plaza : l.c === 'gravel' ? yards : l.c === 'court' || l.c === 'bare' ? bare : null;
       if (!grid) continue;
       const rings = l.r.map(flatToXZArray), b = ringBounds(rings[0]);
       grid.insert({ rings, ...b }, b.minx, b.minz, b.maxx, b.maxz);
@@ -346,6 +346,7 @@ function createCity(ctx) {
 
   let ground = { surface: 'asphalt', kerbed: true }, groundAge = Infinity;
   const isPath = (s) => PATHS.has(s.cls), isRoad = (s) => !PATHS.has(s.cls);
+  const ofSetts = (s) => stoneStreet(s) || !(settStreet(s) ?? 'pavers').startsWith('pavers'); // concrete pavers are smooth
   function look(x, z) {
     // Same stacking as roads.js: roads are drawn on top of paths, paths on top of plazas and grass.
     const on = (filter) => {
@@ -353,13 +354,14 @@ function createCity(ctx) {
       return r && r.dist <= r.seg.width / 2 + 0.3 ? r.seg : null;
     };
     const road = on(isRoad);
-    if (road) return { surface: road.bridge ? 'deck' : 'asphalt', kerbed: road.cls !== 'cycleway' && road.cls !== 'service' };
+    if (road) return { surface: road.bridge ? 'deck' : ofSetts(road.way) ? 'sett' : 'asphalt', kerbed: road.cls !== 'cycleway' && road.cls !== 'service' };
     const path = on(isPath);
     if (path?.bridge) return { surface: 'deck', kerbed: false };
     if (path?.cls === 'pedestrian' || path?.cls === 'steps') return { surface: 'sett', kerbed: false };
     if (within(yards, x, z)) return { surface: 'gravel', kerbed: false };
     const park = within(green, x, z);
     if (path?.made !== undefined) return { surface: ['gravel', 'paving', 'paving', 'asphalt', 'gravel', 'paving', 'gravel'][path.made], kerbed: false };
+    if (within(bare, x, z)) return { surface: 'gravel', kerbed: false };
     if (path) return { surface: GRAVEL.has(path.cls) || park ? 'gravel' : 'paving', kerbed: false };
     if (park) return { surface: 'grass', kerbed: false };
     return { surface: within(plaza, x, z) ? 'sett' : 'asphalt', kerbed: false };
@@ -447,17 +449,13 @@ function buildUi() {
   root.id = 'sound';
   const style = document.createElement('style');
   style.textContent = `
-#sound-toggle { position: fixed; left: 12px; top: 12px; z-index: 5; display: flex; align-items: center; } /* the rest is in src/ui/style.css */
-#sound-volume { position: fixed; left: 100px; top: 12px; z-index: 5; display: none; align-items: center; height: 34px; padding: 0 12px; border-radius: 10px; background: var(--hud-bg); }
-html.touch #sound-volume { left: 56px; } /* no key help button there */
+#sound-volume { display: none; }
 #sound.on #sound-volume { display: flex; }
-#sound-volume input { width: 84px; height: 34px; margin: 0; accent-color: var(--hud-accent); cursor: pointer; }
-#sound-volume input:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: -4px; border-radius: 6px; }
-#sound .waves, #sound.on .cross { display: none; }
-#sound.on .waves { display: inline; }`;
-  root.innerHTML = `<button type="button" id="sound-toggle" aria-label="Sound" title="Toggle sound (M)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" d="M2 6h2.5L8 3v10L4.5 10H2z"/><path class="waves" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.4 6.4 0 0 1 0 9"/><path class="cross" d="m11 6 4 4m0-4-4 4"/></svg></button><div id="sound-volume"><input type="range" min="5" max="100" step="5" aria-label="Volume" title="Volume (+ and - keys)"></div>`;
+#sound-volume input { width: 84px; height: 32px; margin: 0 6px 0 0; accent-color: #fff; cursor: pointer; }
+#sound-volume input:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: -2px; }`;
+  root.innerHTML = `<button type="button" id="sound-toggle" title="${t('Sound on or off (V)')}">${t('Sound')}</button><div id="sound-volume"><input type="range" min="5" max="100" step="5" aria-label="${t('Volume')}" title="${t('Volume')}"></div>`;
   document.head.append(style);
-  document.body.append(root);
+  document.getElementById('hud-menu').append(root);
   return { root, button: root.querySelector('button'), slider: root.querySelector('input') };
 }
 

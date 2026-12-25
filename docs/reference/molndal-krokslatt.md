@@ -25,24 +25,38 @@ Swedish Wikipedia "Krokslätts fabriker", Mölndals-Posten of 12 May 2024, and p
 Outlines cut in `pipeline/blocks/molndal_edge.py`, lines good to about 1 m; the photo leans, so roofs lie up to 3 m north of their walls.
 - **The two churches** are houses as low as the villas beside them: 2233, 3792 with a small wing, red-brown; 2282, 3597 in two wings, orange, the southern one hipped.
 - **Five towers** (2295, 3903 to 2468, 3851): grey roof with a raised strip 13 by 5.6 m; panels on the strip and a field south of it on all but the easternmost. **Slabs and blocks** round them are hipped, not flat.
-- **The black hall** (2615, 3873) is a parking deck, a flat hall, three saw-teeth of 6.4 m with glass to the north, a larger flat hall and a lower one. **South of it** (2646, 4050) a grey house with
+- **The black hall** (2615, 3873) is a parking deck with some 60 cars, a flat hall with one lantern, four saw-teeth of 6.4 m with glass to the *south* (seen on the photo of 2021, which leans so that south sides show; the photo of
+  2025 only shows dark roofing that rises that way), a larger flat hall and a lower one. **South of it** (2646, 4050) a grey house with
   rooflights along its ridge, a red gabled one with a strip on its east side, a low one of sheet.
-- **The school in the wood**: hipped and dark (its dormers are not built: the outline steps in where they would stand); the orange house beside it 54 m long, the map had half of it. The nursery school 2340, 3968 is three hipped houses joined.
+- **The school in the wood**: hipped and dark, with four white chimneys on the ridge, three dormers to the east and one to the west; the orange house beside it 54 m long, the map had half of it. The nursery school 2340, 3968 is three hipped houses joined.
 - **Halls round 2750, 3700 and 2860, 4030**: neutral grey, one pale green; panels on 2757, 3811. The colours read by the program had the sky's violet in them.
 - **Asphalt**: the car park by the motorway (2680, 3660), the school's yard and its ball court, in `pipeline/asphalt_yards.py`.
 
+## Third round, off the same photo (T54)
+- **A house beside the motorway** (2703, 3752): half under pale sheet, half under orange, and a low flat annexe. **Four halls round a yard** by the river (2667, 4096): black, dark grey, pale, black.
+- **Tones** by eye, neutral where the program had read the sky's violet: the works round 2230, 3730 dark green-grey, the one at 2223, 3738 mid grey; the slabs at 2321, 4035 and 2335, 4098 dark, their three neighbours brown; the black hall.
+- **The ball court** (2170, 4012): the photo shows a solid edge with a shadow in the east, no fence; nothing is built.
+
+- **Two works with roofs like saw-teeth** (`pipeline/blocks/krokslatt_teeth.py`, photo of 2021): the one at 2164, 3701 has three teeth with glass to the east on its eastern hall, a low part between its two halls; the one at 2223, 3738 one long lantern. *Seen*: outlines, which side is glass.
+
 ## Guessed
-- Heights of all these, compared with the shadows of the houses beside them: churches 4.8 and 5.4 m, school 7.5, saw-teeth 6.3, the strips on the towers 1.2. Walls of the churches and the school.
+- The black hall's teeth rise 1.6 m above the hall's roof; cars stand where they stood in 2021, in the paint nearest to theirs (`src/features/krokslatt-deck-cars.js`). Chimneys and dormers of the school: place seen, height guessed.
+- The two works: the low part 3.4 m, halls 7.5 m; the teeth begin at the edge of the hall's roof and rise 0.7 to 1.4 m to the glass, by their width (in the table each height counts from the ground under that tooth, and the ground slopes).
+- That the annexe is 3.4 m high and the pale hall 4.6 m (from their shadows), and all walls of these two houses.
+- Heights of all these, compared with the shadows of the houses beside them: churches 4.8 and 5.4 m, school 7.5, the strips on the towers 1.2. Walls of the churches and the school.
 - Height of the chimney (42 m, give or take 6), of the mill tower (28 m to the eaves, 34 to the top) and the stair tower (16 and 20 m), by comparing with the floors beside them in two photos.
 - Light render on the villas that no photo shows: nearly all whose wall shows beside the roof are white or pale. Backs of all halls. Which wall has doors.
 - That villas the map gives no kind are villas; they get hedges, fences and drives like the others.
 - 2346, 4137 is like the five houses north of it.
+- The house at 2326, 4037 (grey-green hipped roof) and the low passage from its northern end to its neighbour: outlines and roofs seen on the photo of 2021, the passage's height (3.4 m) guessed.
+- The court east of the school in the wood (2175, 4010) has an edge along its eastern side that throws a shadow, wider to the north. That is a step in the ground or a wall; how high is not known, so it is left out.
 
 ## Not done
 - Heights: Mölndal has no open measured ones, and floors are being worked on elsewhere.
 - Glazing bars in the mill's windows, the small brick crosses in the white panels, the glass stairwell on the weaving mill. The wall has faint joints of panels where old brick has none.
 - The glass doors of a block of flats on rendered villas.
 - Houses cut by the edge of the map.
-- Cars on the deck of the black hall and in the car park by the motorway, the green island in that car park, the fence round the ball court.
+- The ramp through the deck of the black hall at 2599, 3796.
+- The cars in the car park by the motorway, and the green island in it.
 - Cars and containers that the map holds for houses.
 - Lantmäteriet's photo of 2026 (16 cm, CC BY 4.0) would show more, but needs an account.

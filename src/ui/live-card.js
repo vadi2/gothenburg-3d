@@ -1,7 +1,8 @@
 // "Being built right now": the newest changes to this game, each with a small picture before and after. Shrinks to a badge while riding and on small
 // screens. Everything from GitHub goes in with textContent (public/updates/parse.js reads it).
 import { agentName } from '../../public/updates/agents.js';
-import { ago, el, plural, today } from '../../public/updates/feed.js';
+import { ago, el, plural, titleOf, today } from '../../public/updates/feed.js';
+import { t } from '../core/i18n.js';
 import { button, isHere, joinFeed, keepToItself, PAGE, pair, short } from './live-feed.js';
 import './live-card.css';
 
@@ -11,15 +12,15 @@ export function createLiveCard() {
   const roomy = matchMedia('(min-width: 860px) and (min-height: 600px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
   const root = el('aside');
   root.id = 'live-card';
-  root.setAttribute('aria-label', 'What is being built');
+  root.setAttribute('aria-label', t('What is being built'));
   root.hidden = true;
   const badge = button('badge', '', '', (e) => { show(true); if (!e.detail) shrink.focus(); });
   const badgeText = el('span');
   badge.append(el('i', 'dot'), badgeText);
   badge.setAttribute('aria-expanded', 'false');
-  const card = el('div', 'card'), head = el('header'), name = el('strong'), count = el('p', 'count'), list = el('ul'), all = el('a', 'all', 'See every change, before and after');
-  const shrink = button('', '–', 'Make this small', (e) => { show(false); if (!e.detail) badge.focus(); });
-  head.append(el('i', 'dot'), name, shrink, button('', '×', 'Close for good', close));
+  const card = el('div', 'card'), head = el('header'), name = el('strong'), count = el('p', 'count'), list = el('ul'), all = el('a', 'all', t('See every change, before and after'));
+  const shrink = button('', '–', t('Make this small'), (e) => { show(false); if (!e.detail) badge.focus(); });
+  head.append(el('i', 'dot'), name, shrink, button('', '×', t('Close for good'), close));
   all.href = PAGE;
   all.target = '_blank';
   card.append(head, count, list, all);
@@ -54,12 +55,12 @@ export function createLiveCard() {
 
   function words() {
     const now = feed.list(), { count: n, agents, more } = today(feed), right = now.length && Date.now() - now[0].at < NOW;
-    name.textContent = right ? 'Being built right now' : 'Still being built';
+    name.textContent = right ? t('Being built right now') : t('Still being built');
     root.classList.toggle('now', !!right);
-    const [over, least] = more ? ['More than ', 'at least '] : ['', ''];
-    if (n) count.textContent = `${over}${plural(n, 'change')} today by ${least}${plural(agents, 'agent')}`;
-    else count.textContent = now.length ? `Last change ${ago(now[0].at)}` : '';
-    badgeText.textContent = n ? `${plural(n, 'change')} today` : 'How it\'s built';
+    const numbers = { changes: plural(n, 'change', 'changes'), agents: plural(agents, 'agent', 'agents') };
+    if (n) count.textContent = more ? t('More than {changes} today by at least {agents}', numbers) : t('{changes} today by {agents}', numbers);
+    else count.textContent = now.length ? t('Last change {ago}', { ago: ago(now[0].at) }) : '';
+    badgeText.textContent = n ? t('{changes} today', numbers) : t('How it\'s built');
     for (const li of rows.values()) li.querySelector('time').textContent = short(li.at);
   }
 
@@ -101,10 +102,10 @@ export function createLiveCard() {
     a.target = '_blank';
     time.dateTime = new Date(u.at).toISOString();
     by.append(el('span', '', agentName(u.agent)), time);
-    text.append(el('b', '', u.title), by);
+    text.append(titleOf('b', u), by);
     if (!isHere(u)) {
-      const next = el('em', '', 'in the next version');
-      next.title = 'Finished, but not yet in the game you see here';
+      const next = el('em', '', t('in the next version'));
+      next.title = t('Finished, but not yet in the game you see here');
       text.append(next);
     }
     a.append(box, text);

@@ -1,6 +1,6 @@
 // Landmarks B: hand-built low-poly models on the hills and squares —
 // Masthuggskyrkan, Götaplatsen (Poseidon, the stairs and the four halls around it),
-// the Gustaf II Adolf statue and a generic Ferris wheel.
+// the Gustaf II Adolf statue, and the wheel and the tower of the amusement park.
 // Footprints are measured from Overture (see public/credits.html). Each site is modelled in a local frame
 // (metres, y = 0 at mean ground level, +x/+z rotated by `rot`) and merged into a single vertex-coloured mesh.
 import { C, KIND, createSites, paint } from '../core/landmark-kit.js';
@@ -12,14 +12,17 @@ import { BRONZES, JOHANNA, johannaWater, buildJohanna } from './landmarks-city/j
 import { KARL, MASKS, RIDER, buildKarl } from './landmarks-city/karl.js';
 import { PARK, bowlAt, buildPark, buildReliefs, parkRows, parkSolids, parkWater, wrestlersAt } from './landmarks-city/baltespannarna.js';
 import { PARK_FOUNTAINS, buildParkFountain, hedgeCore, hedgeRows, parkFountainWater } from './landmarks-city/park-fountains.js';
+import { NAIAD, buildNaiad } from './landmarks-city/mirror-pool.js';
 import { buildMasthuggTower } from './landmarks-city/masthugg-tower.js';
 import { GOTA, buildGotaplatsen, gotaLocal, gotaWorld } from './landmarks-city/gotaplatsen.js';
 import { bronzes as terraceBronzes } from './landmarks-city/square-details.js';
 import { POSTS, buildTheatre } from './landmarks-city/theatre.js';
-import { addRiders } from './landmarks-city/riders.js';
+import { addParkTower } from './landmarks-city/park-tower.js';
+import { addLibraryLawn } from './landmarks-city/library-lawn.js';
+import { addParkWheel } from './landmarks-city/park-wheel.js';
+import { addLisebergBridge } from '../landmarks/liseberg-bridge.js';
 
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // windows that mirror the sky
-const CAB = paint('#4a5a66', 'paneLit'); // cabin and booth windows
 const ROOF = paint('#7d4a3a', 'tile'), LEAD = '#4d5352', RIM = paint('#a29c8f', 'step'), STEP = paint('#99938a', 'step');
 const oblong = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 const PAVING = paint('#9b9588', 'paving');
@@ -68,7 +71,6 @@ function poseidonWater() {
 }
 const POOL = paint('#2d4d50', KIND.water + 32); // Poseidon's basin
 const FLOODLIT = KIND.bronze + 32, UNLIT = KIND.bronze + 64; // green light on the figures at night, next to none on the basin
-const WHEEL = { r: 27, hub: 31, cabins: 28, spin: 0.035 };
 
 export default {
   name: 'landmarks-city',
@@ -77,7 +79,7 @@ export default {
     const { THREE } = ctx;
     const bronzes = loadStatues(THREE); // small file, fetched while the buildings load
     bronzes.catch(() => {}); // reported below, once the plinths stand
-    const { kit, mat, group, replace, taken, site, circle, solid } = await createSites(ctx, 'landmarks-city');
+    const sites = await createSites(ctx, 'landmarks-city'), { mat, group, replace, taken, site, circle, solid } = sites;
 
     const lights = []; // lanterns of our own: [site, local x, y, z, and which way they shine]
     const gotaRing = (flat) => Array.from({ length: flat.length / 2 }, (_, i) => gotaLocal(flat[2 * i], flat[2 * i + 1]));
@@ -104,6 +106,7 @@ export default {
       core.position.copy(basin.position);
       group.add(core);
     }
+    site('Mirror pool, bronze', NAIAD.x, NAIAD.z, NAIAD.rot, circle(NAIAD.x, NAIAD.z, 0.5, 8), buildNaiad);
     const jets = solid(PARK.x, PARK.z, PARK.solid, 20), middle = () => ctx.heightAt(PARK.x, PARK.z);
     const park = site('Bältespännarparken', PARK.x, PARK.z, PARK.rot, jets, (p) => buildPark(THREE, p), middle);
     const reliefs = site('Bältespännarparken, reliefs', PARK.x, PARK.z, PARK.rot, jets, (p) => buildReliefs(THREE, p), middle);
@@ -134,7 +137,10 @@ export default {
       if (outline) site(name, GOTA.x, GOTA.z, GOTA.rot, outline, (p, drop) => build(p, drop, gotaRing(outline)), () => Math.max(...[53, 63, 73].map((v) => ctx.heightAt(...gotaWorld((x < 760 ? 1 : -1) * 29, v)))) + 0.45);
     }
     for (const [x, z, r, round] of POSTS) solid(...gotaWorld(x, z), r + 0.05, round ? 8 : 4); // the theatre's porch
-    buildWheel(1458, 1353, 0.6435);
+    addParkWheel(ctx, sites, { face, lantern, lights });
+    addParkTower(ctx, sites);
+    addLibraryLawn(ctx, sites);
+    addLisebergBridge(ctx, site);
     // They join the street lamps (halo, and real light near the rider) once sky-hung-lamps.js has made its list.
     ctx.onUpdate(() => {
       if (!lights.length || ctx.stats.hungLamps === undefined) return;
@@ -374,102 +380,6 @@ export default {
             new THREE.Matrix4().makeRotationZ(turn).setPosition(x0 + i * step + (ax + bx) / 2, y - h / 2 + (ay + by) / 2, z));
         }
       });
-    }
-
-    // ---------------------------------------------------------------- Ferris wheel (generic, no logos)
-    function buildWheel(x, z, rot) {
-      const { r, hub, cabins, spin } = WHEEL, cos = Math.cos(rot), sin = Math.sin(rot);
-      const world = (lx, lz) => [x + lx * cos + lz * sin, z - lx * sin + lz * cos];
-      const deck = [[-9, -4], [9, -4], [9, 4], [-9, 4]].flatMap(([a, b]) => world(a, b));
-      ctx.addCollider(Float64Array.from(deck), 'landmark');
-      for (const lx of [-11, 11]) for (const lz of [-6, 6]) solid(...world(lx, lz), 1.1, 8);
-      ctx.addCollider(Float64Array.from([[-11.6, 1.7], [-9, 1.7], [-9, 4.1], [-11.6, 4.1]].flatMap(([a, b]) => world(a, b))), 'landmark'); // ticket booth
-      const base = site('Pariserhjul', x, z, rot, deck, (p, drop) => {
-        p.block(-9, 9, -drop, 0.9, -4, 4, C.graniteDark); // boarding deck
-        p.block(-9, 9, 0.9, 1, -4, 4, paint('#857a6c', 'wood')); // grey from the weather
-        for (const s of [-1, 1]) p.steps(-6.5, s * 4, 0, s, 3, 1, 0.4);
-        for (const s of [-1, 1]) {
-          for (const lx of [-11, 11]) {
-            p.limb([lx, 0.5, s * 6], [0, hub, s * 2.6], 0.62, 0.42, C.white);
-            p.box(2.2, 0.8 + drop, 2.2, C.graniteDark, lx, (0.8 - drop) / 2, s * 6);
-            p.cyl(0.85, 0.95, 0.25, 12, C.steel, lx, 0.92, s * 6); // bolted shoe under the leg
-          }
-          p.limb([-7, 11.5, s * 4.76], [7, 11.5, s * 4.76], 0.25, 0.25, C.white);
-          for (const [a, b] of [[-9, -8.1], [-4.9, 9]]) { // railing, open at the steps
-            for (const y of [1.5, 2]) p.limb([a, y, s * 3.9], [b, y, s * 3.9], 0.04, 0.04, C.steel, 5);
-            for (let i = 0, n = Math.max(1, Math.round((b - a) / 2)); i <= n; i++) p.limb([a + ((b - a) * i) / n, 0.9, s * 3.9], [a + ((b - a) * i) / n, 2, s * 3.9], 0.04, 0.04, C.steel, 5);
-          }
-        }
-        p.limb([0, hub, -3.1], [0, hub, 3.1], 0.8, 0.8, C.red);
-        for (const lx of [-3.6, 6.4]) for (const s of [-1, 1]) { // lamp posts along the railing
-          p.cyl(0.05, 0.07, 2.8, 8, C.dark, lx, 2.4, s * 3.9); p.box(0.3, 0.12, 0.3, C.dark, lx, 1.06, s * 3.9);
-          lantern(face(p, lx, s * 3.9, 0, -s), 0, 4.02, 0); lights.push(['Pariserhjul', lx, 4.02, s * 3.9, 0, -s]);
-        }
-// Ticket booth: beside the wheel's path, serving the deck.
-        p.block(-11.6, -9, -drop, 1, 1.7, 4.1, C.graniteDark);
-        p.block(-11.5, -9.1, 1, 3.3, 1.8, 4, paint('#9c3d33', 'wood')); // boarded walls
-        for (const [cx, cz] of [[-11.5, 1.8], [-9.1, 1.8], [-11.5, 4], [-9.1, 4]]) p.box(0.16, 2.3, 0.16, C.white, cx, 2.15, cz);
-        p.block(-11.8, -8.8, 3.3, 3.5, 1.55, 4.3, C.white);
-        p.window(-9.1, 2.9, 1, 0, 1.95, 1.3, 1, false, CAB, 0.06, C.white);
-        p.box(0.4, 0.07, 1.5, C.white, -8.95, 1.88, 2.9); // counter
-        p.window(-11.5, 2.9, -1, 0, 1.95, 1.3, 1, false, CAB, 0.06, C.white);
-        p.window(-10.3, 4, 0, 1, 1.95, 1.3, 1, false, CAB, 0.06, C.white);
-      }, (mean, max) => max);
-
-      const parts = kit.parts();
-      for (const s of [-1.3, 1.3]) {
-        for (const [rr, t] of [[r, 0.17], [r * 0.86, 0.1]]) parts.add(new THREE.TorusGeometry(rr, t, 6, cabins * 4), C.rim, new THREE.Matrix4().makeTranslation(0, 0, s));
-        for (let i = 0; i < cabins; i++) {
-          const a = (i / cabins) * Math.PI * 2, n = a + Math.PI / cabins, c = Math.cos(a), q = Math.sin(a);
-          parts.limb([0, 0, s * 1.7], [c * r, q * r, s], 0.07, 0.07, C.spoke, 4);
-          parts.limb([c * r, q * r, s], [Math.cos(n) * r * 0.86, Math.sin(n) * r * 0.86, s], 0.06, 0.06, C.spoke, 4);
-          if (s > 0) parts.limb([c * r, q * r, -1.3], [c * r, q * r, 1.3], 0.1, 0.1, C.spoke, 4);
-        }
-      }
-      const rotor = new THREE.Mesh(parts.merge(), mat);
-      rotor.position.set(0, hub, 0); rotor.castShadow = true;
-      base.add(rotor);
-
-      const cab = kit.parts();
-      // An open cabin with cut corners: two benches, a door on each side, a lamp in the ceiling.
-      // White takes the cabin's own colour; greys are darker shades of it.
-      const own = paint('#fdfdfd', 'enamel'), shade = paint('#a6a6a6', 'enamel'), pale = paint('#c9c9c9', 'enamel');
-      const cut = (h, k) => [[-h + k, -h], [h - k, -h], [h, -h + k], [h, h - k], [h - k, h], [-h + k, h], [-h, h - k], [-h, -h + k]];
-      cab.prism(cut(0.78, 0.24), -2.5, -2.34, shade, C.wood); // floor
-      for (let i = 0; i < 4; i++) {
-        const side = new THREE.Matrix4().makeRotationY((i * Math.PI) / 2), corner = new THREE.Matrix4().makeRotationY(((i + 0.5) * Math.PI) / 2);
-        const put = (turn, w, h, d, hex, x, y, z) => cab.add(new THREE.BoxGeometry(w, h, d), hex, turn.clone().multiply(new THREE.Matrix4().makeTranslation(x, y, z)));
-        put(side, 1.24, 0.94, 0.05, own, 0, -1.95, 0.84); put(corner, 0.36, 0.94, 0.05, own, 0, -1.95, 1.03);
-        put(side, 1.26, 0.07, 0.12, pale, 0, -1.47, 0.84); put(corner, 0.38, 0.07, 0.12, pale, 0, -1.47, 1.03); // rail to lean on
-        for (const o of [-1, 1]) put(corner, 0.07, 0.92, 0.07, own, o * 0.14, -1, 1.02); // posts
-        put(side, 1.24, 0.12, 0.05, own, 0, -0.62, 0.84); // valance
-        put(side, 1.3, 0.05, 0.02, pale, 0, -2.22, 0.87); // moulding
-        if (i % 2) continue;
-        for (const o of [-0.36, 0.36]) put(side, 0.025, 0.8, 0.02, '#4a4a4a', o, -1.94, 0.862); // door
-        put(side, 0.05, 0.05, 0.16, C.steel, 0.27, -1.68, 0.91); put(side, 0.16, 0.05, 0.03, C.steel, 0.21, -1.68, 0.97);
-        for (const y of [-2.15, -1.75]) put(side, 0.05, 0.12, 0.04, '#4a4a4a', -0.36, y, 0.875); // hinges
-      }
-      for (const e of [-1, 1]) { cab.box(0.42, 0.06, 1.3, C.wood, e * 0.56, -1.9, 0); cab.box(0.05, 0.34, 1.2, C.wood, e * 0.79, -1.62, 0); cab.box(0.3, 0.38, 0.05, '#4a4a4a', e * 0.56, -2.12, 0); }
-      cab.prism(cut(1, 0.3), -0.56, -0.47, pale, pale); cab.box(0.9, 0.04, 0.9, C.cabGlass, 0, -0.575, 0);
-      cab.cyl(0.62, 1.02, 0.17, 8, own, 0, -0.385, 0); cab.cyl(0.14, 0.62, 0.13, 8, own, 0, -0.235, 0);
-      cab.limb([0, -0.3, 0], [0, 0, 0], 0.07, 0.07, '#8a8a8a');
-      const im = new THREE.InstancedMesh(cab.merge(), mat, cabins);
-      const colors = ['#a8392f', '#ddd6c6', '#33685a', '#c4933a'].map((c) => new THREE.Color(c));
-      for (let i = 0; i < cabins; i++) im.setColorAt(i, colors[i % colors.length]);
-      im.castShadow = true; im.frustumCulled = false;
-      im.position.set(0, hub, 0);
-      base.add(im);
-      const m = new THREE.Matrix4();
-      let angle = 0;
-      const turn = (dt) => {
-        angle = (angle + dt * spin) % (Math.PI * 2);
-        rotor.rotation.z = angle;
-        for (let i = 0; i < cabins; i++) { const a = angle + (i / cabins) * Math.PI * 2; im.setMatrixAt(i, m.makeTranslation(Math.cos(a) * r, Math.sin(a) * r, 0)); }
-        im.instanceMatrix.needsUpdate = true;
-      };
-      turn(0);
-      ctx.onUpdate(turn);
-      addRiders(ctx, base, WHEEL, () => angle);
     }
   },
 };

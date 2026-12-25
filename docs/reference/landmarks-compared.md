@@ -26,7 +26,7 @@ In the game a zigzag tower in white and black bands.
 Behind it stands a **white slab with even rows of square windows**, about ten floors (a), where the game has a block in ochre; the dark brown police houses are right.
 
 ## Vasaplatsen and Vasastaden
-Photos [vasaplatsen] and [vasastaden]; game 165,860 facing yaw 60 and yaw 295. **Real: brick, richly worked. In the game: most houses round the lawn are white or cream plaster**, a flat front, small roof, shop windows on the whole ground floor.
+Photos [vasaplatsen] and [vasastaden]; game 165,860 facing yaw 60 and yaw 295. **Real: brick, richly worked. In the game until #902 and #1320: white or cream plaster**, a flat front, small roof, shop windows on the whole ground floor. On cef0597e both sides are brick, with reddish arches on the east side.
 - **The large house at the green**: six floors and an attic. **Yellow-brown brick**, `#8a786e` in shade (in sun nearer `#b5936a`, a), with **thin dark brown brick bands** at every floor and at half height of the windows. Ground floor in **reddish brick or stone** under round arches, a round stone portal in the middle.
 - In the middle a flat bay from the second floor to the fifth with a stone balcony on top and a small gable above; on both sides **stacks of black iron balconies**, four high. Windows on the fifth floor in pairs under round arches.
 - Roof: steep **red sheet** with a close row of **round-topped dormers**, a red chimney, and mobile antennas painted red like the roof. A square corner tower with a flat pyramid of glass or pale sheet.
@@ -201,7 +201,7 @@ Photo [klippan-boats], July 2025. The red boarded house at the water and the whi
 Photo [roda-sten-hall], summer. One of the closest matches in the game: brick over a black foot, tall windows, black box over the door, the black annex, the bridge behind. Left:
 - The brick is **yellow-brown to orange-brown**, in the game too since #1058.
 - **Two or three cars** stand at the left end; in the game none. (The terrace, its guests and the bicycles are there now.)
-- The ground is **plain grey-brown asphalt**, in the game pale setts.
+- The ground is **plain grey-brown asphalt**, in the game pale setts. (From the bridge, 2025: pink-red ground west of the hall and graffiti over its lower half, see [bridges](bridges-and-highways.md).)
 - The annex's plaster has fallen off in large pale patches; it is taller than half the hall and stands right at its corner.
 - The bridge tower is brown-grey `#6f5a4c`, a little darker than in the game.
 

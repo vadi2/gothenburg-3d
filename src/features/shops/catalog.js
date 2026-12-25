@@ -1,71 +1,74 @@
 // What kind of shop each Overture place category becomes, and the invented names on the signs.
 // Every name here is made up: real names from places.json are never displayed.
 
+import { looksFor } from './signs.js';
+
 /**
- * type: { front: shop-window drawing, icon: hanging-sign drawing, bg/fg: sign colours,
+ * type: { front: shop-window drawing,
  *         awning: chance of an awning, board: pavement-sign texts, tables: outdoor seating chance, names }
  */
 export const TYPES = {
-  bageri: { front: 'bread', icon: 'pretzel', bg: '#704b2e', fg: '#ffe9c4', awning: 0.8, board: ['Färska|bullar', 'Dagens|bröd'], tables: 0.3,
+  bageri: { front: 'bread', awning: 0.8, board: ['Färska|bullar', 'Dagens|bröd'], tables: 0.3,
     names: 'Fiskmåsens Bageri|Bageri Knaperkant|Vetebullens Hembageri|Degknådarn|Kardemumma & Råg|Limpan på Hörnet|Smulans Konditori|Bageri Mjöldamm' },
-  kafe: { front: 'cafe', icon: 'cup', bg: '#24473e', fg: '#fff3d9', awning: 0.7, board: ['Fika|45:-', 'Kaffe &|kanelbulle'], tables: 0.8,
+  kafe: { front: 'cafe', awning: 0.7, board: ['Fika|45:-', 'Kaffe &|kanelbulle', 'Hembakat|i dag'], tables: 0.8,
     names: 'Kafé Duggregn|Kafé Påtår|Kaffestugan Tretår|Spårvagnskaféet|Kafé Motvind|Fikarummet Ankan|Kafé Sill & Socker|Bönan & Koppen|Kafé Medvind|Fiket vid Kröken|Kafé Tvåskeden|Kafé Regnrocken|Kaffestugan Dopparn|Fikarummet Smulan' },
-  restaurang: { front: 'dining', icon: 'cutlery', bg: '#562529', fg: '#f7e3b5', awning: 0.45, board: ['Dagens|lunch', 'Räksmörgås|i dag'], tables: 0.5,
+  restaurang: { front: 'dining', awning: 0.45, board: ['Dagens|lunch', 'Räksmörgås|i dag', 'Ärtsoppa|torsdag'], tables: 0.5,
     names: 'Krog Kapten Kummel|Räkan & Dillen|Matsal Fyrskeppet|Matsalen Tjugotvå|Kastrullkrogen|Köttbullekällarn|Krogen Blåmusslan|Sillbordet|Nudelkoket|Kryddkvarnens Kök|Curry & Kanel|Krog Olivkvisten|Husmans Hörna|Gräddfil & Lax|Matsal Barlasten|Krog Tranlampan|Pannkaksloftet|Ärtsoppans Vänner|Krogen Halva Slanten|Dillkronans Matsal|Rotmosens Kök|Matsal Månskenet|Krog Fyra Gafflar|Stekpannan & Son|Gaffelbiten Elva' },
-  snabbmat: { front: 'cafe', icon: 'pizza', bg: '#923f32', fg: '#fff6df', awning: 0.4, board: ['Varm|korv', 'Pizza|& sallad'], tables: 0.3,
+  snabbmat: { front: 'cafe', awning: 0.4, board: ['Varm|korv', 'Pizza|& sallad'], tables: 0.3,
     names: 'Pizzeria Tre Tomater|Pizzeria Ugnsgubben|Falafel Fyren|Korvkiosken Senap|Burgarbåset|Korvkiosken Gurkan|Pizzeria Kaprisen|Falafel Fikonet|Burgarkajutan' },
-  bar: { front: 'bottles', icon: 'glass', bg: '#1f2a24', fg: '#e8b84a', awning: 0.15, board: ['Öppet|till sent', 'Quiz|i kväll'], tables: 0.35,
+  bar: { front: 'bottles', awning: 0.15, board: ['Öppet|till sent', 'Quiz|i kväll', 'Öl & vin'], tables: 0.35,
     names: 'Pub Ankarkättingen|Ölstugan Skummet|Bar Barometern|Vinstugan Korkskruven|Puben Torra Tunnan|Bar Månstrimman|Humlekällarn|Pub Skeva Masten|Bar Tidvattnet|Bar Dimhornet|Puben Våta Vanten|Ölstugan Korken|Vinstugan Druvklasen' },
-  mode: { front: 'clothes', icon: 'shirt', bg: '#22242b', fg: '#ffffff', awning: 0.3, board: ['Rea!', 'Nytt|för våren'], tables: 0,
+  mode: { front: 'clothes', awning: 0.3, board: ['Rea!', 'Nytt|för våren', '3 för 2'], tables: 0,
     names: 'Kappa & Krage|Trådrullen Mode|Modehuset Ylle|Modeboden Snöret|Klädkammaren Kofta|Regnrocksboden|Herrkläder Hängslet|Klädboden Kullen|Butik Blåtyg|Butik Knapphålet|Rock & Revers|Kofta & Krage|Butik Lösa Tråden|Stass & Stärkelse|Butik Fodret' },
-  frisor: { front: 'salon', icon: 'scissors', bg: '#e6dfd0', fg: '#7c2f45', awning: 0.25, board: ['Drop-in|klipp', 'Lediga|tider'], tables: 0,
+  frisor: { front: 'salon', awning: 0.25, board: ['Drop-in|klipp', 'Lediga|tider', 'Klippning|350:-'], tables: 0,
     names: 'Salong Saxpaus|Frisör Lockarna|Klipp & Kamning|Barberare Mustasch|Hårstugan Spolen|Salong Snedlugg|Frisör Glanslock|Salong Daggdroppe|Salong Sneda Luggen|Lugg & Lock|Hårsalong Virveln|Klipparn i Porten' },
-  halsa: { front: 'waiting', icon: 'leaf', bg: '#dbe4d3', fg: '#33543c', awning: 0.1, board: ['Välkommen|in'], tables: 0,
+  halsa: { front: 'waiting', awning: 0.1, board: ['Välkommen|in'], tables: 0,
     names: 'Massage Muskelmjuk|Yoga Stilla Vatten|Friskvård Andhämtning|Fotvård Lätta Steg' },
-  livs: { front: 'grocery', icon: 'apple', bg: '#326838', fg: '#fff8dc', awning: 0.75, board: ['Färsk|frukt', 'Jordgubbar|2 för 60'], tables: 0,
+  livs: { front: 'grocery', awning: 0.75, board: ['Färsk|frukt', 'Jordgubbar|2 för 60'], tables: 0,
     names: 'Livs på Kullen|Kvarterslivs Kålroten|Ostboden Hålet|Fruktboden Klyftan|Närbutik Nattugglan|Delikatess Dillkronan' },
-  blommor: { front: 'flowers', icon: 'flower', bg: '#ebd7d7', fg: '#8a2f55', awning: 0.8, board: ['Tulpaner|59:-', 'Buketter'], tables: 0, buckets: 1,
+  blommor: { front: 'flowers', awning: 0.8, board: ['Tulpaner|59:-', 'Buketter'], tables: 0, buckets: 1,
     names: 'Blomsterboden Vallmo|Blommor & Humlor|Florist Förgätmigej|Tulpanlökens Blommor|Presentboden Rosetten' },
-  bok: { front: 'books', icon: 'book', bg: '#28364e', fg: '#f3dfae', awning: 0.4, board: ['Pocket|4 för 3', 'Högläsning|lördag'], tables: 0,
+  bok: { front: 'books', awning: 0.4, board: ['Pocket|4 för 3', 'Högläsning|lördag'], tables: 0,
     names: 'Bokhandel Hundörat|Bokboden Kapitel Ett|Antikvariat Pärmen|Bokkällaren Eselsörat|Bokhandel Läslampan' },
-  cykel: { front: 'bikes', icon: 'bike', bg: '#a88a42', fg: '#1d1d1f', awning: 0.3, board: ['Punka?|Vi lagar', 'Vårservice'], tables: 0,
+  cykel: { front: 'bikes', awning: 0.3, board: ['Punka?|Vi lagar', 'Vårservice'], tables: 0,
     names: 'Cykelverkstad Ekern|Cykelverkstan Kedjan|Cykelboden Pinglan|Velo Västan|Punka & Pump|Sportboden Löpsteget' },
-  jarn: { front: 'home', icon: 'hammer', bg: '#71332b', fg: '#fff0d8', awning: 0.3, board: ['Nycklar|kopieras', 'Målarfärg'], tables: 0,
+  jarn: { front: 'home', awning: 0.3, board: ['Nycklar|kopieras', 'Målarfärg'], tables: 0,
     names: 'Järnhandel Tumspiken|Skruv & Mutterboden|Färghandel Penseln|Möbelmakeriet Kvisten|Heminredning Hyllplanet|Kakelboden Fogen|Lampboden Skenet' },
-  elektronik: { front: 'screens', icon: 'bolt', bg: '#284169', fg: '#ffffff', awning: 0.05, board: ['Vi lagar|mobiler'], tables: 0,
+  elektronik: { front: 'screens', awning: 0.05, board: ['Vi lagar|mobiler'], tables: 0,
     names: 'Radiohuset Volten|Mobillagarn Pixeln|Elektronik Sladden|Datorboden Muspekaren' },
-  apotek: { front: 'pharmacy', icon: 'cross', bg: '#dae7dd', fg: '#1f6b46', awning: 0.1, board: ['Öppet|10–18'], tables: 0,
+  apotek: { front: 'pharmacy', awning: 0.1, board: ['Öppet|10–18'], tables: 0,
     names: 'Apotek Salvburken|Apotek Mortelstöten|Apotek Kamomillen|Hälsokost Nyponet' },
-  optiker: { front: 'glasses', icon: 'glasses', bg: '#23424c', fg: '#ffffff', awning: 0.1, board: ['Synprov|i dag'], tables: 0,
+  optiker: { front: 'glasses', awning: 0.1, board: ['Synprov|i dag'], tables: 0,
     names: 'Optiker Skarpsyn|Glasögonboden Skalmen|Optik Linslusen' },
-  bank: { front: 'office', icon: 'coin', bg: '#30343c', fg: '#e6cf96', awning: 0, board: [], tables: 0,
+  bank: { front: 'office', awning: 0, board: [], tables: 0,
     names: 'Sparkontoret Slanten|Bankkontor Spargrisen|Växelkontoret Öret' },
-  galleri: { front: 'gallery', icon: 'palette', bg: '#e8e4da', fg: '#26262a', awning: 0, board: ['Vernissage', 'Fri|entré'], tables: 0,
+  galleri: { front: 'gallery', awning: 0, board: ['Vernissage', 'Fri|entré'], tables: 0,
     names: 'Galleri Penseldraget|Galleri Blå Skymning|Ateljé Terpentin|Galleri Snedhängt|Konstboden Kladden' },
-  second: { front: 'clothes', icon: 'shirt', bg: '#995b3a', fg: '#fff1cf', awning: 0.45, board: ['Fynda!', 'Allt|50:-'], tables: 0,
+  second: { front: 'clothes', awning: 0.45, board: ['Fynda!', 'Allt|50:-'], tables: 0,
     names: 'Andra Varvet Second Hand|Loppis Fyndlådan|Retroboden Teak|Vindsfyndet|Begagnat & Bra' },
-  leksaker: { front: 'toys', icon: 'ball', bg: '#994541', fg: '#fff4c2', awning: 0.6, board: ['Spelkväll|torsdag'], tables: 0,
+  leksaker: { front: 'toys', awning: 0.6, board: ['Spelkväll|torsdag'], tables: 0,
     names: 'Leksaksboden Snurran|Spelbutiken Sexan|Hobbyhörnan Limtuben' },
-  hotell: { front: 'lobby', icon: 'bed', bg: '#2b2440', fg: '#f0d58c', awning: 0.7, board: [], tables: 0,
+  hotell: { front: 'lobby', awning: 0.7, board: [], tables: 0,
     names: 'Hotell Fyrvaktarn|Hotell Västerdyning|Pensionat Kudden|Hotell Skutseglet|Vandrarhem Kojplatsen' },
-  gym: { front: 'gym', icon: 'dumbbell', bg: '#17191d', fg: '#c8e650', awning: 0, board: ['Prova|gratis'], tables: 0,
+  gym: { front: 'gym', awning: 0, board: ['Prova|gratis'], tables: 0,
     names: 'Gym Hantelhallen|Träningslokalen Svettis|Klätterhallen Greppet|Gym Armhävningen' },
-  djur: { front: 'pets', icon: 'paw', bg: '#3d6d76', fg: '#fff3d9', awning: 0.4, board: ['Hundar|välkomna'], tables: 0,
+  djur: { front: 'pets', awning: 0.4, board: ['Hundar|välkomna'], tables: 0,
     names: 'Djurboden Tassavtryck|Hundtrim Pälsen|Zoohandel Guldfenan' },
-  kontor: { front: 'office', icon: 'key', bg: '#3b4148', fg: '#f2f2ee', awning: 0, board: [], tables: 0,
+  kontor: { front: 'office', awning: 0, board: [], tables: 0,
     names: 'Advokatbyrå Paragraftecknet|Arkitektkontor Vinkelhaken|Mäklarhuset Nyckelknippan|Redovisning Kolumnen|Reklambyrån Pennvässaren|Ingenjörsfirman Räknestickan|Bokföring Kvittot' },
-  klinik: { front: 'waiting', icon: 'tooth', bg: '#d3e4ea', fg: '#1d4f66', awning: 0, board: [], tables: 0,
+  klinik: { front: 'waiting', awning: 0, board: [], tables: 0,
     names: 'Tandläkare Molaren|Tandvård Gaddarna|Mottagningen Plåstret|Klinik Stetoskopet' },
-  resa: { front: 'lobby', icon: 'compass', bg: '#295e73', fg: '#fff6d6', awning: 0.2, board: ['Sista|minuten'], tables: 0,
+  resa: { front: 'lobby', awning: 0.2, board: ['Sista|minuten'], tables: 0,
     names: 'Resebyrå Kompassnålen|Resebyrå Badbyxan' },
-  tvatt: { front: 'clothes', icon: 'shirt', bg: '#d2e1e8', fg: '#274b66', awning: 0.2, board: ['Skjortor|5 för 4'], tables: 0,
+  tvatt: { front: 'clothes', awning: 0.2, board: ['Skjortor|5 för 4'], tables: 0,
     names: 'Kemtvätt Såpbubblan|Skrädderi Nålsögat|Kvarterstvätten Löddret' },
-  musik: { front: 'music', icon: 'note', bg: '#33222b', fg: '#f2c46d', awning: 0.1, board: ['Strängar|& stråkar'], tables: 0,
+  musik: { front: 'music', awning: 0.1, board: ['Strängar|& stråkar'], tables: 0,
     names: 'Musikhandel Plektrumet|Pianomagasinet Tangenten' },
-  tryck: { front: 'office', icon: 'book', bg: '#e0e0e0', fg: '#c0282d', awning: 0, board: ['Kopior|2:-'], tables: 0,
+  tryck: { front: 'office', awning: 0, board: ['Kopior|2:-'], tables: 0,
     names: 'Tryckeriet Svärtan|Kopieringsboden Pappret' },
 };
 for (const t of Object.values(TYPES)) t.names = t.names.split('|');
+for (const [type, t] of Object.entries(TYPES)) t.signs = looksFor(type, t.names); // colours, typeface and picture of each name's sign
 
 /** Overture basic_category -> type, or [type, share kept] when many of them sit upstairs, not in a shop. */
 const MAP = {
@@ -87,6 +90,11 @@ const MAP = {
   travel_service: ['resa', 0.4], laundry_service: 'tvatt', musical_instrument_and_pro_audio_store: 'musik',
   real_estate_service: ['kontor', 0.35], design_service: ['kontor', 0.3], attorney_or_law_firm: ['kontor', 0.3],
   professional_service: ['kontor', 0.2],
+};
+
+// Seen on photos (docs/reference), by the place's position in places.json: what it is, and the paint of the long tables outside.
+export const KNOWN = {
+  '-29838,-25224': { type: 'kafe', paint: '#2c5c8e' }, // the café at Mariagatan's corner
 };
 
 /** Shop type for a place, or null. `roll` is a stable 0..1 number for that place. */

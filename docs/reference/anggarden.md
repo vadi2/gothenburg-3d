@@ -1,0 +1,112 @@
+# Änggården and Medicinareberget, and a check of every roof in three districts
+
+Änggården is x -2056 to 64, z 1523 to 4007; the roofs and the school yards at the end reach to x 991. **Written** = the city museum's *Kulturhistoriskt värdefull bebyggelse i Göteborg*, volume 1 part 2; **photo** = the city's aerial photo of
+2025, others where named (Ortofoto, CC0); **map** = the city's base map of December 2026 (Baskarta, CC0); a **guess** is marked.
+Looks: `src/buildings/districts/anggarden.js`.
+
+## The garden suburb
+- **North part, 1915 to 1922** (written). Änggårdsplatsen, -809,2494: eleven homes of 1915 in one rendered row under a very steep tiled roof, white windows with small panes. Two rows in
+  wood on Carl Skottsbergs gata, 1921. Villas of 1915 to 1920; those along Apotekaregatan are tarred, no. 6 is grey-blue.
+- **South part** (written). 1920s: rows and pairs of two floors in painted upright boards, hipped tiles, single small dormers in red sheet. 1930s: boards with battens, ridged tiles, sparse
+  decoration. The two houses of 1939 by the main road have wooden fronts of 1989. Three white villas of 1938. Eight rendered slabs of 1944 to 1945.
+- **Photo:** the walls that show are white or pale, none is barn red. New orange tiles on most of the slabs.
+- **The rows and pairs home by home** are in `anggarden-rows.md`. **Guess:** the colours of the few rows further north and east that it leaves out, and of garages.
+- **Änggårdsplatsen** was one low block. Now three houses (`pipeline/blocks/anggarden.py`): the end houses under hips that stand across the row, and nine homes of 8.75 m under one ridge with a chimney on
+  each wall between two and two red dormers a home towards the gardens (photo). Eaves 6.2 m (map). **Guess:** which windows and doors a home has, the pale yellow of the walls, the slope of the roof ("very steep").
+- **Missing:** the gabled door surrounds, the porches and verandas of Änggårdsplatsen, front gardens.
+
+## The south-western edge and the hospital's yards
+- **The long house of 1939 by the main road**, -1156,2917, `src/features/landmarks/motorway-flats.js`; the map draws it as twenty narrow houses. **Map:** one outline of 85 x 11.7 m, eaves 24.9 m above the sea, twenty stairs on
+  the garden side, four canopies towards the road. **Photo:** one low roof of dark grey sheet, its ridge nearer to the garden, with a pale strip, vents, balconies and board fences between terraces. **Guess:** pale boards, windows and
+  doors, what is below the canopies, how steep the roof is, so also that each floor has its own flats.
+- **The garden on the hospital's roof**, -189,2973, and **the coolers**, -80,3029: `goods-yard.js` in the same folder. **Map:** the outline of the garden and that its edge lies 46.3 m above the sea; the coolers' outlines and height. **Photo:** the bare
+  strip in the north, paving, three round beds, a white tent, a pergola, two roof lights; ten pairs of fans in each of two rows, a blue cover. **Guess:** plants, rail, the walls and windows below, all heights of tent and pergola.
+- **The low wing by the goods yard**, -123,3010 (`shGoods` in `sahlgrenska.js`). **Photo:** three felted roofs with pale rims, the middle one higher, plant at the eastern end. **Guess:** how much higher (1.4 m), the walls.
+- **The old range**, -1403,3966, `shooting-range.js`. **Map:** where the beams and two walls stand, the beams 2.2 m above the ground. **Photo:** gravel west of the long house and north of its wing, grass between the walls. **Guess:** that it was a
+  shooting range, the walls of boards and their height.
+- **The works yard behind the sports halls**, -1725,3460, `works-yard.js`. **Photo:** grey crushed stone, containers, skips, stacks of steel. The game shows the stone as asphalt, which is nearer to it in colour than its beige gravel.
+
+## The Botanical Garden
+Office of 1925 and 1935, -968,2659 (written: brick; photo: tiles on the eastern part, green copper round the corner, grey sheet at the south-west end). Gatehouses of 1928 and marine botany of
+1954, red brick (written); marine botany has copper dormers on its tiles (photo). The flat brick house at -990,2725 has a grey roof (photo), its walls are a guess.
+
+**The new glasshouses**, -830,2700, `src/features/landmarks/botanical-glasshouses.js`. Architects Cobe. Six ships side by side were finished in spring 2026; three more and an entrance follow until 2028, when the last of the old houses
+go. The game shows December 2026: the six new ones, and the five old ones that the base map still has.
+- **Written** (the garden's press releases, May and August 2026): each ship is 8 m wide and 6 to 18 m high from floor to ridge; the brick is reused from Sahlgrenska. **Map:** the outline, and the foot at 24.1 m above the sea.
+  **Photo** of 2025, when half the glass was on: ridges, the grid of the frame, and that the height changes along each ship.
+- **Guess:** which part has which height, the brick wall 1.2 m high at the foot (the brick is written, its place is not), the colour of the frame, the door.
+
+**Botanhuset**, -976,2828, was one block of 6.4 m. Now nine pieces of 2.1 to 10.8 m (`pipeline/blocks/anggarden.py`): the long house climbs the hill in three steps. The heights are the map's; where the steps
+lie is read from the corners of its roof edge and from the photo. Slottsskogsvallen is built by hand, see below.
+
+## Naturhistoriska museet
+
+Built by T23: `linneplatsen-and-slottsskogen.md`. The old entrance towards the road (-1002, 1891) is shut today, so the footpath ends at its door.
+
+## Medicinareberget
+- **Hälsovetarbacken**, the children's hospital of 1907 to 1909 (written: brownish yellow brick, hipped tiles). One outline on our map; photo and base map show three old houses, a white flat-roofed
+  slab, a hall of glass, a flat grey part, a passage under red sheet and a lift tower. Cut so in `pipeline/blocks/anggarden.py`. **Guess:** the walls of the newer parts.
+- **Zoologen**, -460,2097 and -438,2087: two long houses with a gap, joined at the south-east end (photo). Eaves 16 and 19 m (map).
+- **Annedalskyrkan**, -758,2231: the roof is slate grey, not tiles (photo).
+
+## Every roof compared with the base map
+Method: `pipeline/guldheden_houses.py` tells it. In Guldheden, Norra Guldheden and Änggården the base map has 1,462 roofs. **187 were missing** from ours and are added: the new hall of
+Guldhedsskolan with its link (-1,2206), two school pavilions (131,2175 and 153,2190), a parking deck (551,3097), larger garages, a terrace on Syster Estrids gata, some yard buildings, and 168 sheds and small garages.
+**Eight of ours are not there** and are gone: parked cars, a café's tables, two huts that stand about 5 m further on, and one where Guldhedsskolan's new hall stands.
+Our outlines lie within 1 to 2 m of the base map's. Left out: roofs under 6 m² or lower than 1.5 m; by eye on the photo, parts of roofs that we have in another shape, balconies, terraces and
+outlines of nothing (small ones over 4.5 m); and one shed that our street runs through, -1351,2994.
+- **Syster Estrids gata, west side**, 169,2888 · 190,2915 · 211,2941: three alike, being built in the photo of 2019. White walls, low roofs of pale sheet, long balconies to the south (photo of 2023).
+  The grey and blue strips in the photo of 2025 are the north front and the shaded slope of the roof, not steps in it.
+- **Guess:** the walls of the pavilions and what the new school hall holds. Its gable is pale salmon in the photo of 2025.
+
+## Houses that stand by themselves
+69 houses had a look of the game's own: villas by Slottsskogsvallen, club houses, garages, kiosks, Mossebergsskolan, sports halls. Each now has the shape and colour of roof of the photo of 2025,
+listed in `src/buildings/districts/guldheden-singles.js`. **The round tower** at -19,2312 (roof edge 116.3 m above the sea): white, with rows of small windows, and round its western half a lower
+shell of pale blue-grey sheet and glass at -26,2312 (110.3 m) (photos of 2021, 2025). **Guess:** nearly all walls; they hardly show from above. **Not seen:** -1342,3762 · -936,2886 · 358,2960, under trees.
+**Guldheden's water tower**, 187,2998: edge of the roof 117.9 m, room on top 122.6 m, ground 100.6 m on the city's base map; it stood 3.5 m too high. The arches are scaled with it.
+
+## Chimneys and the colours of roofs
+Seen from straight above beside the photo of 2025, the game's slabs had two or three small chimneys by lot; the real ones carry them in rows, one or two to a stairwell. `src/buildings/districts/stacks.js` sets them from
+what was measured on the photo: how far apart, how far from the ridge and on which side. **Measured:** Doktor Westrings gata, pairs across the ridge every 14 m · Doktor Bex gata, two staggered rows about 12 m apart · Doktor
+Liborius gata and the long slab at 420,2652, one broad stack every 14 m · Doktor Weltzins gata, every 8.5 m on the northern slope · Borgen and the rows round it, 11 to 14 m · Doktor Saléns gata, 8 to 9 m · Dalheimers gata, two rows
+3 m from the ridge, every 10 m, under pale caps · the slabs round Ängemarken, 7.6 to 9 m · Guldhedstorget, 10 m · the slabs of 1945 in Änggården, 11 m. **Guess:** their height, 1.7 m, and how broad each is, within some decimetres.
+These roofs have no windows in the photo and lost the ones the game made up. The tiles were too dark and too red against the photo and are lighter now. Doktor Linds gata's four slabs have grey felt with solar panels, not black;
+the two westernmost slabs by Ängemarken and the third have had new orange tiles.
+
+## The school yards
+Traced on the photo of 2025, laid by `pipeline/guldheden_yards.py`; the map has lawn there. **Guldhedsskolan**: asphalt from the pavilions to the long house, a basketball court of 18 × 13.7 m, a play
+yard on sand, a round one on gravel, two beds, a green mat; west of the pitch asphalt and sand under the swings. The painted squares and the climbing frames are missing. **Mossebergsskolan**,
+325,2809: a paved court in the colour of sand, gravel under the climbing frame. **Guess:** which of the pale grounds are sand and which are gravel.
+
+## The gardens
+In the photo of 2025 the ground behind every row and villa is lawn, beds and fruit trees; the game's coarse map of paved ground made it a yard of stone. `pipeline/anggarden_gardens.py` clears it.
+The hedges, fences and walls between the gardens are the surveyed ones (`pipeline/plot_edges.py`, walls as high as the city's ground model of 2022 has them, since this round also for Norra Guldheden, Guldheden and Änggården). `src/yards/anggarden.js` sets sheds and greenhouses at the ends of some strips. **Guess:** which strip has one, and the paint and height of the edges.
+
+## Roofs of Änggården beside the photo of 2025
+
+Compared from straight above, eight views of 200 x 112 m. Every house in the quarter has the colour of its roof from `roofs.json`, read off that photo; the looks below had one colour of their own on top of it, and lost it: the slabs
+of 1945, the tarred villas, the teachers' house, the garages and Stora Änggården's store.
+- **Photo.** The slab at -1324,3234 has dark felt, the one at -1334,3308 stands in scaffolding with bare battens (grey here too). The teachers' small house to the east has red sheet. The pair at -1073,3250 has brown tiles, not the dark hips of its neighbour.
+  The three villas of 1938 throw the shadow of a top floor that is set back; how far (2.4 m) is a guess.
+- **The tram hall at Slottsskogsvallen** has two roofs, dark felt on the northern third, pale sheet on the rest: cut in `pipeline/blocks/anggarden.py`. Its yard with the tracks is paved (`pipeline/asphalt_yards.py`); it was lawn. The orange walls are
+  OpenStreetMap's; windows, gates and that they are brick are guesses.
+
+**Kitchen garden by the pitch south of Doktor Fries Torg** (x 270 to 311, z 2848 to 2885): the photo of 2025 shows about thirty small beds on grass, a fence round them. The map calls it a garden, so it
+was bare lawn; it is now an allotment area like the others. Which bed has which crop is invented.
+Three games of four squares are painted on Guldhedsskolan's east yard (photo; 3.6, 3.5 and 2.6 m wide, lines of 10 cm a guess).
+
+## Slottsskogsvallen
+Built by hand in `src/features/landmarks/slottsskogsvallen.js`: the wooden stand on the western side (-1690,3278), the timekeepers' tower (-1678,3328), the pavilions in three corners (-1678,3230; -1567,3229; -1565,3321)
+and the main building at the southern end (-1623,3379) with the hall behind it (-1633,3405).
+- **Measured** (the city's base map and laser scan): every outline, the edges of the roofs, the ground, how far the rows of benches reach.
+- **Read off photos** (the city's study of the area from 2013, its photo from the air of 2025): cream boards, slanting white posts with flat arches between them, the way in under the middle of the stand with a flat roof before it,
+  the tower's lattice windows and balcony, the colonnade on each pavilion's roof, black iron railings along the track, the paved walk before the terraces.
+- **Guess:** the backs of all of them, the height of the stand's ridge, the number of rows, the steps between them.
+
+The railings are in `pipeline/plot_edges.py` (the box `IRON`), the walk in `pipeline/guldheden_yards.py`.
+
+## Villas west and south of the rows
+Thirteen houses that stand by themselves (x -1577 to -1401, z 3489 to 3682, and -743,3172; -1203,3279), in `src/buildings/districts/anggarden-west.js`. The map's outlines say nothing of their roofs.
+- **Read off the city's photos of 2021 and 2025**, with the survey's lines over them: which way each ridge runs, where the gables and dormers are and how wide. The pale parts in the south-east of -1569,3555 are sunlit slopes and a dormer.
+- **Survey:** -1203,3279 has one slope, 4.8 m lower in the west than in the east. The storey under its high side is a guess (windows a bay apart), but the wall is 9 m high there.
+- **Guess:** pitch, the colour of the walls, and the attic windows in the gables, one or two where there is room (here and on the white villas among the rows). The door of -920,2999 is on its eastern side because a shed stands in front of the northern part of its yard; where the real one is does not show from above.

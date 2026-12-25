@@ -57,7 +57,7 @@ export function createBike(ctx) {
     /** Snap to the nearest rideable road near x,z, on the right-hand side. facing: the way to go along it, if it
      *  matters. outside: not under a roof, nor right beside one (for landings from the air). */
     spawnOnRoad(x, z, facing = null, outside = false) {
-      const rideable = (s) => !['motorway', 'trunk', 'steps'].includes(s.cls) && s.level === 0;
+      const rideable = (s) => !['motorway', 'trunk', 'steps', 'layby'].includes(s.cls) && s.level === 0;
       let r = ctx.nearestRoad(x, z, 400, rideable);
       const fits = ({ x: px, z: pz, seg }) => clear(px, pz) && !ctx.penAt?.(px, pz) && !ctx.parkedAt?.(px, pz, surfaceOf(seg, px, pz)) && !(outside && UNROOFED.some(([i, j]) => ctx.roofAt(px + i, pz + j)));
       // Starting over while riding: a street at your own height, not the bridge above you or the road below.
@@ -90,21 +90,34 @@ export function createBike(ctx) {
         }
         // The camera comes down behind the bike. With a wall there, start a little further along the street.
         const walled = (q) => outside && [2, 4, 6].some((d) => ctx.blockedAt(q.x - Math.sin(q.heading) * d, q.z - Math.cos(q.heading) * d));
-        const first = at, along = (d, straight = 0.9) => {
+        const first = at, along = (d) => {
           const q = ctx.nearestRoad(first.x + Math.sin(first.heading) * d, first.z + Math.cos(first.heading) * d, 6, rideable);
           if (!q || !fits(q) || Math.abs(surfaceOf(q.seg, q.x, q.z) - surfaceOf(first.seg, first.x, first.z)) > 3) return null; // the street beside a ramp, not on it
           const next = keepRight(ctx, q, first.heading, free, parked);
-          return !walled(next) && Math.cos(next.heading - first.heading) > straight ? next : null; // not round a corner
+          return !walled(next) && Math.cos(next.heading - first.heading) > 0.9 ? next : null; // not round a corner
         };
         for (let d = 3; d <= 15 && walled(at); d += 3) at = along(d) ?? at;
         const start = (q) => player.spawn(q.x, q.z, q.heading, surfaceOf(q.seg, q.x, q.z));
         // Nor over a parked car. It leans to the open side of the street, so ask where it is.
         const overCar = (q) => { start(q); chase.view(eye, aim); return !!ctx.parkedAt?.(eye.x, eye.z, player.position.y, 0.3); };
         if (overCar(at)) {
-          const better = [3, 6, 9, 12, 15, 20, 25, 30].flatMap((d) => [along(d, 0.7), along(-d, 0.7)]).find((q) => q && !overCar(q)); // round a gentle bend, too
+          let better = null; // metre by metre: cars side by side stand about 3 m apart, and steps of 3 m went from one to the next. Rarely further than 6 m: only where cars stand on both sides of a long row
+          for (let d = 1; d <= 45 && !better; d++) better = [d, -d].map(along).find((q) => q && !overCar(q));
+          if (!better) better = [keepRight(ctx, r, at.heading + Math.PI, free, parked)].find((q) => !overCar(q)); // a path too short for that: face the other way
           start(better ?? at);
         }
-      } else player.spawn(x, z, 0);
+      } else {
+        // Beyond the streets of the map: where you asked, or the nearest spot round it on the same level that is clear of walls and parked cars, the camera too. None: where you asked.
+        const level = ctx.heightAt(x, z), ring = Array.from({ length: 8 }, (_, i) => [Math.sin(i * Math.PI / 4) * RADIUS, Math.cos(i * Math.PI / 4) * RADIUS]); // a thin wall slips between the points of clear()
+        const taken = (px, pz) => {
+          player.spawn(px, pz, 0); chase.view(eye, aim);
+          const { y } = player.position;
+          return Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 1) || ctx.parkedAt?.(eye.x, eye.z, y, 0.3);
+        };
+        const spots = [[x, z]];
+        for (let d = 3; d <= 90; d += 3) for (let a = 0; a < 12; a++) spots.push([x + Math.sin(a * Math.PI / 6) * d, z + Math.cos(a * Math.PI / 6) * d]);
+        if (!spots.some(([px, pz]) => !taken(px, pz))) player.spawn(x, z, 0);
+      }
       return !!r;
     },
     /** Write where the chase camera sits and what it looks at (the landing ends here). */

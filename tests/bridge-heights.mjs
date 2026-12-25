@@ -1,12 +1,22 @@
 // Road bridges on land run straight from bank to bank, where the ground is as high as they are, instead of following the valley below.
 // Works out heights the way the build does (src/bridges/raised.js, plan.js). Needs no browser.
+// run-all: 3 s
 import { readFileSync } from 'node:fs';
 import { findRaised } from '../src/bridges/raised.js';
-import { openPlan, packPlan } from '../src/bridges/plan.js';
+import { isJetty, openPlan, packPlan } from '../src/bridges/plan.js';
+import { CELL, overHoles } from '../src/bridges/holes.js';
+import { isLattice } from '../src/bridges/lattice-place.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
+import { distSqToSegment } from '../src/core/geo.js';
+import { roadWidth } from '../src/core/road-width.js';
+import { LEGS, isLisebergBridge, out, world } from '../src/landmarks/liseberg-bridge-plan.js';
 import { readLayer } from './lib/sense.mjs';
+import { streetY, thingY } from '../src/core/street-height.js';
+
+/** Square of the distance from (x, z), m, to the line p of the map, which is in dm. */
+const distSqToLine = (x, z, p) => { let d = Infinity; for (let i = 2; i < p.length; i += 2) d = Math.min(d, distSqToSegment(x, z, p[i - 2] / 10, -p[i - 1] / 10, p[i] / 10, -p[i + 1] / 10)); return d; };
 
 const STEPS = 15; // 5 now, of 21 to 59 cm
 let failed = 0;
@@ -53,24 +63,59 @@ const data = new URL('../public/data/', import.meta.url);
 const packed = (name) => { const b = readFileSync(new URL(name, data)); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const { heightAt } = terrainField(JSON.parse(readFileSync(new URL('terrain.json', data))), await packed('terrain.bin'), await packed('terrain-fine.bin'));
 const { segments } = readLayer('roads'), shore = buildShore(readLayer('water').water, JSON.parse(readFileSync(new URL('meta.json', data))).extent_m, heightAt);
-const { decks } = openPlan(packPlan({ segments, shore, ground: heightAt }), segments);
+const endsOf = (s) => [`${s.p[0]},${s.p[1]}`, `${s.p.at(-2)},${s.p.at(-1)}`];
+/** How many streets end at each place. */
+const countEnds = () => { const n = new Map(); for (const s of segments) if (s.t === 'road') for (const k of new Set(endsOf(s))) n.set(k, (n.get(k) ?? 0) + 1); return n; };
+const pairs = [], ended = countEnds(); // streets that share an end, before the plan changes them
+{ const at = new Map(); for (const s of segments) if (s.t === 'road') for (const k of new Set(endsOf(s))) { for (const o of at.get(k) ?? []) pairs.push([o, s, k]); at.set(k, [...(at.get(k) ?? []), s]); } }
+const { decks, deckAt: surfaceAt, holes } = openPlan(packPlan({ segments, shore, ground: heightAt }), segments);
 /** Height of the road deck of class c nearest to (x, z), within 6 m. */
 const deckAt = (c, x, z) => {
   let best = 6, y = null;
   for (const d of decks) if (d.s.c === c) for (const p of d.pts) { const l = Math.hypot(p.x - x, p.z - z); if (l < best) { best = l; y = p.y; } }
   return y;
 };
+{
+  const own = decks.filter(isLattice), y = own.flatMap((d) => d.pts.map((p) => p.y)), gaps = own.flatMap((d) => d.pts).filter((p) => p.piece?.gapL || p.piece?.gapR).length;
+  check('the lattice footbridge by Liseberg is there, with open water beside it', own.length === 1 && !gaps, `${own.length} deck, ${gaps} pieces with asphalt beside them`);
+  check('and it runs straight from bank to bank', Math.max(...y) - Math.min(...y) < 0.2, `${Math.min(...y).toFixed(2)} to ${Math.max(...y).toFixed(2)} m`);
+}
 for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
   const y = deckAt('motorway', x, z);
   check(`the ramp south of Örgrytemotet is up on its bridge at (${x}, ${z})`, y !== null && y > 8.5, y === null ? 'no deck' : `${y.toFixed(1)} m, the ground ${heightAt(x, z).toFixed(1)} m`);
+}
+{ // Traffic goes from one street to the next where both have an end.
+  // A bridge that is cut into parts hands an end on to the last of them; a joint may move, if both streets go with it.
+  const now = countEnds();
+  const lost = pairs.filter(([a, b, k]) => !(now.get(k) >= ended.get(k)) && !endsOf(a).some((e) => endsOf(b).includes(e))).map(([, , k]) => k);
+  check('bridges keep the streets joined end to end', pairs.length > 1000 && !lost.length, `${pairs.length} pairs, lost: ${lost.slice(0, 6).join('; ') || 'none'}`);
+}
+{ // Kerbs, lines and wear of a street go under a bridge with it, instead of across the bridge.
+  const ctx = { groundAt: heightAt, heightAt: (x, z) => surfaceAt(x, z)?.y ?? heightAt(x, z) };
+  for (const [x, z, what] of [[-3743, 2248, 'Älvsborgsbron'], [178, -710, 'Hisingsbron'], [1393, -2488, 'the railway by Marieholm']]) {
+    const above = ctx.heightAt(x, z) - heightAt(x, z), y = streetY(ctx, x, z) - heightAt(x, z);
+    check(`the street under ${what} has its kerbs on the ground`, above > 3 && y === 0, `${y.toFixed(1)} m, the bridge ${above.toFixed(1)} m`);
+  }
+}
+{ // Trees, bins and signs below a bridge stand on the ground there; bins that are on a bridge over the river stay on it.
+  const ctx = { groundAt: heightAt, heightAt: (x, z) => surfaceAt(x, z)?.y ?? heightAt(x, z), bridges: { deckUnder: surfaceAt },
+    nearestRoad: (x, z, r) => segments.find((s) => s.t === 'road' && !s.br && Math.sqrt(distSqToLine(x, z, s.p)) < r) ?? null };
+  const tree = streetY(ctx, -3804.5, 2071.5) - heightAt(-3804.5, 2071.5), [bin, sign, river, bank] = [[-3732.1, 2196.2], [-3774.2, 2070.1], [77.5, -803.5], [-20.6, -949.2]].map(([x, z]) => thingY(ctx, x, z) - heightAt(x, z));
+  check('a tree, a bin and a sign below Älvsborgsbron stand on the ground', !tree && !bin && !sign, `${[tree, bin, sign].map((v) => v.toFixed(1)).join(', ')} m above it`);
+  check('bins on Hisingsbron stay on the bridge, over the river and over its bank', river > 5 && bank > 5, `${river.toFixed(1)} and ${bank.toFixed(1)} m`);
+}
+/** How high the paths of class c are above the ground within 8 m of (x, z). */
+const lifted = (c, x, z) => Math.max(0, ...decks.filter((d) => d.s.c === c).flatMap((d) => d.pts).filter((p) => Math.hypot(p.x - x, p.z - z) < 8).map((p) => p.h));
+{ // From the top of the ramp in the ground to the other bank, without falling to the water in between.
+  const z = [-2210, -2220, -2230, -2240, -2250, -2260, -2270, -2280], y = z.map((v) => deckAt('secondary', 2443 - (v + 2210) * 0.16, v) ?? NaN);
+  check('Gamlestadsvägen comes down evenly over the canal', y[0] > 4 && y.every((v, i) => !i || (y[i - 1] - v > 0.2 && y[i - 1] - v < 0.7)), `${y.map((v) => v.toFixed(1)).join(', ')} m`);
+  check('and the pavement beside its ramp gets no deck of its own', deckAt('footway', 2448, -2203) === null, `${lifted('footway', 2448, -2203).toFixed(1)} m above the ground`);
 }
 {
   const y = deckAt('service', 201, -396);
   check('no lane 1.5 m above the streets where there is no room for a bridge, at Hisingsbron', y === null || y - heightAt(201, -396) > 4.4, y === null ? 'no deck' : `${y.toFixed(1)} m`);
 }
 // Paths over low decks: up to them and down again, but an underpass stays one, and no ramp becomes a wall.
-/** How high the paths of class c are above the ground within 8 m of (x, z). */
-const lifted = (c, x, z) => Math.max(0, ...decks.filter((d) => d.s.c === c).flatMap((d) => d.pts).filter((p) => Math.hypot(p.x - x, p.z - z) < 8).map((p) => p.h));
 for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['footway', 2474, -2349, 'under the road'], ['footway', 246.6, 1839.6, 'beside Holtermansgatan']]) {
   const h = lifted(c, x, z);
   check(`the ${c} at (${x}, ${z}) stays on the ground ${what}`, h < 0.5, `${h.toFixed(1)} m above it`);
@@ -94,5 +139,31 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   high.sort((a, b) => b[0] - a[0]);
   check('the footway meets the end of the bridge at (-1152, 1473)', !high.some(([, p]) => Math.hypot(p.x + 1152, p.z - 1473) < 3), 'by 20 cm');
   check('paths on decks meet without a step of more than 20 cm', high.length <= STEPS, `${high.length}, at most ${STEPS}: ${high.map(([h, p]) => `${h.toFixed(2)} at (${p.x.toFixed(0)}, ${p.z.toFixed(0)})`).join(', ')}`);
+}
+{ // Lisebergsbron is a closed tube of its own (landmarks/liseberg-bridge.js): no open deck there, no stair or ramp up to it, and its legs stand beside the lanes.
+  const up = [[1475, 1098], [1469, 1045], [1477, 1130], [1470, 1130]].map(([x, z]) => Math.max(...['footway', 'steps', 'pedestrian'].map((c) => lifted(c, x, z))));
+  check('no open deck or stair at the covered bridge to Liseberg', Math.max(...up) < 0.5, `${up.map((h) => h.toFixed(1)).join(', ')} m`);
+  check('its street is on the map, and no deck', segments.some(isLisebergBridge) && !decks.some((d) => isLisebergBridge(d.s)), `${segments.filter(isLisebergBridge).length} pieces`);
+  const lanes = segments.filter((s) => (s.t === 'road' && !isLisebergBridge(s)) || s.c === 'tram');
+  const free = (x, z) => lanes.reduce((least, s) => Math.min(least, Math.sqrt(distSqToLine(x, z, s.p)) - (s.t === 'rail' ? 1.6 : roadWidth(s) / 2)), Infinity);
+  const room = LEGS.flatMap(([x, r]) => [-1, 1].map((side) => Math.min(...[[-r, -r], [r, -r], [r, r], [-r, r]].map(([u, v]) => free(...world(x + u, side * out(r) + v)))))); // from their corners
+  check('the legs of the bridge to Liseberg stand clear of every street and track', Math.min(...room) > 0, `${room.map((v) => v.toFixed(2)).join(', ')} m`);
+}
+{ // Corners that decks leave open between them are closed, about as high as those; the water beside bridges and jetties is not.
+  const at = overHoles(holes), corners = [[1673.4, 1677.3], [1502.2, 769.2], [1530, 1085], [671, -36.5]], open = corners.filter(([x, z]) => at(x, z) === null);
+  check('small corners between decks are closed', !open.length, `open: ${open.map((p) => p.join(', ')).join('; ') || 'none'}`);
+  let most = 0, least = 0, where = '', n = 0;
+  for (const { i, j } of holes) {
+    const x = (i + 0.5) * CELL, z = (j + 0.5) * CELL, on = surfaceAt(x, z);
+    if (!on || on.cap || Math.sqrt(on.off) > on.piece.d.hw - 0.1) continue; // only the rim that reaches under a deck
+    n++;
+    least = Math.min(least, at(x, z) - on.y);
+    if (at(x, z) - on.y > most) { most = at(x, z) - on.y; where = `${x}, ${z}`; }
+  }
+  check('what closes them stays just below the decks around', n > 100 && most < 0.05 && least > -0.5, `from ${least.toFixed(2)} to ${most.toFixed(2)} m${where && ` at ${where}`}, ${n} places`);
+  const water = [[-600, 130], [1403, 325], [-172, 675], [2007, 2578.1]].filter(([x, z]) => at(x, z) !== null);
+  check('the water beside bridges and between jetties stays open', !water.length && holes.length < 4000, `${holes.length} cells, closed: ${water.join(' ') || 'none'}`);
+  const kind = (x, z) => decks.filter((d) => d.s.c === 'footway' && d.wet && d.pts.some((p) => Math.hypot(p.x - x, p.z - z) < 4)).map(isJetty);
+  check('the pavement of Levgrensvägen is no jetty, and Pir 4 is one', kind(1403, 314).length && !kind(1403, 314).includes(true) && kind(-2853, 700).includes(true), `${kind(1403, 314)}; ${kind(-2853, 700)}`);
 }
 if (failed) process.exit(1);

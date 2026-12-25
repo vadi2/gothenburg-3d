@@ -1,8 +1,9 @@
 // Hipped roofs over every outline on the map (src/buildings/hip-roof.js): without a browser, in a few seconds.
 // Usage: node tests/hip-roofs.mjs
+// run-all: 5 s
 import { readFileSync } from 'node:fs';
 import { hipRoof } from '../src/buildings/hip-roof.js';
-import { inside, orient, signedArea } from '../src/buildings/shapes.js';
+import { inside, isConvex, orient, orientedBox, signedArea } from '../src/buildings/shapes.js';
 
 const DECKS = 110; // 97 on 24 December, most of them wider than a ridge may be
 let bad = 0;
@@ -58,9 +59,26 @@ check(bent <= 10, `${bent} slopes that are not flat (at most 10)`);
 
 // The roofs as the game builds them: how many of these houses still get a flat deck, too wide or too crooked.
 globalThis.location ??= { search: '', href: 'http://localhost/' };
-const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js');
+const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js'), { LOOKS } = await import('../src/buildings/suburbs.js');
 settleHeights({ stats: {} }, buildings);
 const { stats } = extruder.build({ THREE, heightAt: () => 0, stats: {} }, buildings, new Map(), []);
-check(stats.hippedRoofs > 1900, `${stats.hippedRoofs} houses with a hipped roof over a bent outline (at least 1900)`);
+// A block round its yard has one hipped roof; cut into its houses, each has a piece that runs on over the next one (`joined` in suburbs.js). Both slope up to a ridge.
+// Or a house has ridges and gables, though its outline has an inner corner (`gables` in the data, `wings` in a look, or one ridge over all of it).
+// As shares of the houses whose outline and data ask for one, not as a count: a count falls whenever a house gets its real roof from an aerial photo, and turned `main` red with no roof lost.
+// The two classes follow planRoof only roughly (some 250 roofs are counted in the other one), so each has slack, and the third share, of both together, has little.
+const share = (n, of, least, what) => check(of > 1000 && n / of >= least / 100, `${n} of ${of} ${what}: ${((100 * n) / of).toFixed(1)}% (at least ${least}%)`);
+let bentHouses = 0, cornered = 0;
+for (const b of buildings) {
+  const look = LOOKS[b.look], known = b.rs ?? look?.roof, rings = b.r.map((r, i) => orient(r, i === 0)), area = rings.reduce((s, r) => s + signedArea(r), 0);
+  if (known === 'flat' || (!known && b.ro === 'flat') || look?.skirt || look?.set || look?.planted || area < 60 || area > 6000) continue;
+  const box = orientedBox(rings[0]), bentBelow = look?.pitch ? 0.5 : known ? 0.72 : 0.84; // the part of its box that the house fills, for planRoof
+  const bentPlan = rings.length > 1 || look?.bend || box.hw > 13 || area / (4 * box.hl * box.hw) < bentBelow;
+  if (bentPlan && !b.gables && !look?.wings) bentHouses++;
+  else if (!isConvex(rings[0])) cornered++;
+}
+share(stats.hippedRoofs + stats.joinedRoofs, bentHouses, 90, 'bent houses slope up to a ridge from their walls');
+share(stats.wingedRoofs, cornered, 98, 'houses with an inner corner have ridges and gables');
+share(stats.hippedRoofs + stats.joinedRoofs + stats.wingedRoofs, bentHouses + cornered, 96.5, 'houses of both kinds have a sloping roof');
+check(stats.joinedRoofs > 299, `${stats.joinedRoofs} of them run on over the next house (at least 299)`); // a block that is cut must not hide that these get lost
 check(stats.roofsWithDeck <= DECKS, `${stats.roofsWithDeck} with a sloping foot round a flat deck (at most ${DECKS})`);
 process.exit(bad ? 1 : 0);

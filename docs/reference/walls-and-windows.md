@@ -90,7 +90,7 @@ Seen [majorna-shops, stigberget]:
 Seen [masthugget, chapmans-torg]: slabs of 6–8 floors with **balconies in white rows**, brown-red brick between, copper-green edge at
 the roof, shops in a low front. Around Masthugget: façades of pale grey ribbed sheet or concrete with yellow-brown window frames, or
 white balcony fronts with bright yellow panels. Bushes, sandpits and wooden retaining walls fill the yards.
-The game's block at -1500,1196 is plain red brick with evenly spaced small windows and no balconies.
+The game's block at -1500,1196 was plain red brick; on 68a64dd1 white and yellow slabs stand there.
 
 ## Götaplatsen
 Seen [gotaplatsen], against the game at 800,1130:

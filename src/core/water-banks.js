@@ -30,7 +30,7 @@ export function mirrorBanks(ctx, water) {
       await ctx.buildings?.ready;
       const px = await draw(ctx, water, pause, until, area), t = new THREE.DataTexture(px, area.COLS, area.ROWS);
       await pause();
-      t.mipmaps = coarser(px, area.COLS, area.ROWS);
+      t.mipmaps = await coarser(px, area.COLS, area.ROWS, pause);
       t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
       t.generateMipmaps = false; t.needsUpdate = true;
       ctx.renderer.initTexture(t);
@@ -62,8 +62,9 @@ export function mirrorBanks(ctx, water) {
  * The map in ever larger cells, for rays that have gone far. Each cell is as high as the highest in it, and has its colour: an average
  * with the street in front made a house half as high, and far ones never showed in the water.
  */
-function coarser(px, w, h) {
+async function coarser(px, w, h, pause) {
   const levels = [{ data: px, width: w, height: h }];
+  await shoreColours(px, w, h, pause);
   while (levels.length < LEVELS) {
     const from = new Uint32Array(px.buffer, px.byteOffset, w * h), W = w >> 1, H = h >> 1, to = new Uint32Array(W * H);
     for (let r = 0, i = 0; r < H; r++) for (let c = 0; c < W; c++, i++) {
@@ -72,9 +73,23 @@ function coarser(px, w, h) {
       to[i] = best;
     }
     px = new Uint8Array(to.buffer); w = W; h = H;
+    await pause();
+    await shoreColours(px, w, h, pause);
     levels.push({ data: px, width: w, height: h });
   }
   return levels;
+}
+
+/** Water gets the colour of the tallest cell beside it: between two cells the colours run into each other, and that of the lawn drew pale lines across the mirrored trees. */
+async function shoreColours(px, w, h, pause) {
+  for (let r = 1; r < h - 1; r++) for (let c = 1; c < w - 1; c++) {
+    if (c === 1 && r % 128 === 0) await pause();
+    const i = (r * w + c) * 4;
+    if (px[i + 3]) continue;
+    let best = i;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const j = i + (b * w + a) * 4; if (px[j + 3] > px[best + 3]) best = j; }
+    px.copyWithin(i, best, best + 3);
+  }
 }
 
 async function draw(ctx, water, pause, until, { COLS, ROWS, X0, Z0 }) {
@@ -228,11 +243,11 @@ function inDaylight(rgb) {
   return rgb.map((c) => c + (grey - c) * 0.45);
 }
 
-/** GLSL: vec4 banks(vec3 p, vec3 dir, float pond, vec4 span, float until). rgb: quay, tree, house or bridge that water at p mirrors in direction dir, a: how much of it is not sky. `span`: the bridge on that ray, its colour and how much it covers, `until`: how far away it is, m, both from spans() (bridges/mirrored.js); it hides what lies behind it. */
+/** GLSL: vec4 banks(vec3 p, vec3 dir, float pond, float loose, vec4 span, float until). rgb: quay, tree, house or bridge that water at p mirrors in direction dir, a: how much of it is not sky. `loose`: how far ripples draw the image out up and down, as a slope. `span`: the bridge on that ray, its colour and how much it covers, `until`: how far away it is, m, both from spans() (bridges/mirrored.js); it hides what lies behind it. */
 export const BANKS_GLSL = /* glsl */`
   uniform sampler2D uBanks; uniform vec4 uBanksAt; uniform float uBanksOn;
   float tall(vec2 at) { return textureLod(uBanks, (at - uBanksAt.xy) / uBanksAt.zw, 0.0).a * ${TALL}.0 + ${LOW}.0; }
-  vec4 banks(vec3 p, vec3 dir, float pond, vec4 span, float until) {
+  vec4 banks(vec3 p, vec3 dir, float pond, float loose, vec4 span, float until) {
     float l = max(length(dir.xz), 1e-3), up = dir.y / l, t = mix(2.5, 4.0, pond), growth = mix(${GROWTH}, ${SMALL}, pond);
     int steps = pond > 0.5 ? ${FINE} : ${STEPS};
     vec2 way = dir.xz / l;
@@ -245,10 +260,13 @@ export const BANKS_GLSL = /* glsl */`
       if (t > until && span.a > 0.0) { sum += vec4(span.rgb, 1.0) * span.a * (1.0 - sum.a); span.a = 0.0; }
       vec2 at = p.xz + way * t;
       vec4 s = textureLod(uBanks, (at - uBanksAt.xy) / uBanksAt.zw, log2(max(1.0, t * 0.05)));
-      float y = p.y + t * up, k = smoothstep(-0.025 * t, 0.5 + 0.025 * t, s.a * ${TALL}.0 + ${LOW}.0 - y) * step(0.004, s.a) * (1.0 - sum.a); // 0: water
+      float high = s.a * ${TALL}.0 + ${LOW}.0;
+      // Ripples that lean towards you mirror a house from far below its place: its image ends in a long streak, a low quay's in a short one.
+      float streak = loose * mix(2.0, 5.0 - 3.0 * uNight, smoothstep(3.0, 9.0, high));
+      float y = p.y + t * up, k = smoothstep(-(0.025 + streak) * t, 0.5 + (0.025 + 0.3 * loose) * t, high - y) * step(0.004, s.a) * (1.0 - sum.a); // 0: water
       if (k > 0.0) {
         vec3 c = s.rgb * day;
-        float high = s.a * ${TALL}.0 + ${LOW}.0, house = smoothstep(3.0, 6.0, high) * smoothstep(-0.05, 0.03, s.r - s.g); // trees are green
+        float house = smoothstep(3.0, 6.0, high) * smoothstep(-0.05, 0.03, s.r - s.g); // trees are green
         c *= 1.0 + mix(0.5, 0.18, sun) * house * (1.0 - uNight); // even in the shade a pale wall is much brighter than the water
         if (uNight > 0.02 || house > 0.0) {
           // The steps are long: look where the wall is.
@@ -264,7 +282,7 @@ export const BANKS_GLSL = /* glsl */`
           float along = fall.x > fall.y ? w.y : w.x;
           vec2 pane = abs(fract(vec2(along / 3.1, (at - 1.2) / 3.5)) - 0.5);
           float glass = (1.0 - smoothstep(0.17, 0.27, pane.x)) * (1.0 - smoothstep(0.24, 0.36, pane.y)) * house * smoothstep(1.0, 2.0, at) * (1.0 - smoothstep(high - 3.5, high - 2.5, at));
-          c *= 1.0 - 0.58 * glass * (1.0 - smoothstep(40.0, 75.0, b)) * (1.0 - uNight);
+          c *= 1.0 - 0.58 * glass * (1.0 - smoothstep(40.0, 75.0, b)) * (1.0 - smoothstep(0.8, 2.6, loose * b)) * (1.0 - uNight);
           // At night lit ones in uneven stacks, and what the street lamps throw on the lowest floors.
           float lit = smoothstep(0.5, 1.6, sin(w.x * 0.83) + sin(w.y * 0.71 + 1.0) + 0.6 * sin((w.x + w.y) * 0.31)) * house;
           lit = mix(lit, 0.22 * house, smoothstep(40.0, 100.0, b)); // far away they run together
