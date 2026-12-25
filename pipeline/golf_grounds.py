@@ -20,6 +20,7 @@ SEEN = [  # x, z in m: the practice ground by the greenkeepers' yard, and the pr
 ]
 GONE = [(3106, 2544)]  # x, z of a tee that is wood in the photo
 LEAST = 6              # m2
+ROUND = 2.5            # m, the bends of a mower
 
 
 def without_holes(p):
@@ -38,6 +39,8 @@ def main(data="public/data"):
         if a["c"] in LAID or a["c"] == "bunker":
             r = a["r"][0]  # the holes in the map's fairways were bunkers, of which some are gone
             areas.setdefault(a["c"], []).append(shapely.Polygon([(x / 10, y / 10) for x, y in zip(r[::2], r[1::2])]).buffer(0))
+    for name in LAID:
+        areas[name] = [p.buffer(-ROUND).buffer(2 * ROUND).buffer(-ROUND) for p in areas[name]]  # nobody mows corners
     seen = [(kind, shapely.Polygon([(x, -z) for x, z in ring])) for kind, ring in SEEN]
     greens = areas["green"]
     areas["fairway"] += [g.buffer(COLLAR) for g in greens]

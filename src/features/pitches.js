@@ -34,7 +34,7 @@ const NONE = 0, FOOTBALL = 1, SMALL_FOOTBALL = 2, BASKETBALL = 3, TENNIS = 4, BE
 // Colour, photo, colour of the lines and how much is left of them.
 // The ball court on Heden (ballcourt) shows none from the air.
 const SURFACES = {
-  putting: ['#7d9552', LAWN, '#ffffff', 0], teeing: ['#6b8644', LAWN, '#ffffff', 0], fairway: ['#64803f', LAWN, '#ffffff', 0], // the golf course: pipeline/golf_grounds.py
+  putting: ['#7d8f50', LAWN, '#ffffff', 0], teeing: ['#6c8043', LAWN, '#ffffff', 0], fairway: ['#647a3e', LAWN, '#ffffff', 0], // the golf course: pipeline/golf_grounds.py
   turf: ['#5c7040', LAWN, '#e4e6de', 0.9], grass: ['#667a3c', LAWN, '#dfe2d8', 0.75], asphalt: ['#6a6a68', ASPHALT, '#d6d5cd', 0.75], concrete: ['#8f8d86', ASPHALT, '#e0dfd8', 0.7],
   mint: ['#577a56', ASPHALT, '#ffffff', 0],
   paved: ['#b5a78f', ASPHALT, '#e0dfd8', 0.7], // school yards: pipeline/guldheden_yards.py

@@ -27,6 +27,13 @@ const { landed, out, cells } = await city.page.evaluate(() => {
 });
 check('Who lands on a path in the pens lands outside', landed.every((l) => !l.shut), landed.map((l) => `${l.a.toFixed(0)},${l.b.toFixed(0)}${l.shut ? ' shut in' : ''}`).join('  '));
 check('The fences leave no way through for a bike', !out && cells > 100_000, out ? `out at ${out.map(Math.round)}` : `${Math.round(cells * 0.15 ** 2)} m2 shut in`);
+// The map of the woods that the ground is painted from: holes in a wood hung on one another by wedges, 119 bands of leaves on lawns and of lawn in woods.
+const woods = await city.page.evaluate(async (at) => {
+  const { ctx } = window.__game;
+  for (let i = 0; i < 600 && !ctx.terrain.woodAt; i++) { ctx._update(0.02); await new Promise((r) => setTimeout(r, 30)); }
+  return at.map(([x, z]) => ctx.terrain.woodAt(x, z));
+}, [[3292, 1626], [3314, 1591], [4150, -350]]);
+check('A fairway is lawn and a wood is wood', woods[0] === 0 && woods[1] === 0 && woods[2] === 1, woods.join(' '));
 const errors = await city.errors();
 check('No errors', !errors.length, errors.join(' | ') || 'none');
 await city.close();
