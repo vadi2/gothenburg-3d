@@ -18,6 +18,8 @@ const washed = (wall, roof = ORANGE) => ({ style: LAMELLA, walls: [wall], brick:
 /** `stacks`: rows of chimneys, read off the city's aerial photo of 2025, see stacks.js. */
 const slab = (wall, roof, balcony, stacks) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'hipped', pitch: 0.5, felt: roof, ...(balcony ? { balcony } : { plain: 1 }), stacks });
 
+const TORG_ROW = { style: LAMELLA, walls: ['#e0d5bd'], roof: 'hipped', pitch: 0.45, eaves: 0.7, felt: ORANGE, plain: 1, sober: 1 };
+
 export const LOOKS = {
   // Outside the bend of Raketgatan: towers on a T-shaped plan of red brick, most of them washed over in a pale pink, under steep tiles without eaves.
   ngWashed: washed('#c3a294'),
@@ -42,8 +44,8 @@ export const LOOKS = {
   // The slabs round Ängemarken: red brick under brown tiles, some with new orange ones since 2021.
   ngRed: slab('#8f5c4c', BROWN, LONG, { every: 9, rows: [2.4, -2.4], to: EAST, from: 7 }),
   ngRedWest: slab('#8f5c4c', ORANGE, { cols: WHITE, every: 2, min: 20, to: WEST }, TOP),
-  // Solar panels as in the photo of 2025: on both sides of the slabs that run north, on the southern side of the two across, and on the first one in the west alone.
-  ngRedCells: { ...slab('#8f5c4c', BROWN, LONG, SHEET), solar: { parts: [[...WEST, 0.18, 0.74, 0.14, 0.62], [...EAST, 0.14, 0.45, 0.2, 0.7], [...EAST, 0.54, 0.78, 0.2, 0.7]] } },
+  // Solar panels as in the photo of 2025: on both sides of the slabs that run north, on the east below the chimneys, on the southern side of the two across, and on the first one in the west alone.
+  ngRedCells: { ...slab('#8f5c4c', BROWN, LONG, SHEET), solar: { parts: [[...WEST, 0.18, 0.74, 0.14, 0.62], [...EAST, 0.14, 0.45, 0.42, 0.8], [...EAST, 0.54, 0.78, 0.42, 0.8]] } },
   ngRedSouth: { ...slab('#8f5c4c', BROWN, LONG, { ...SHEET, to: NORTH }), solar: { parts: [[...SOUTH, 0.15, 0.49, 0.16, 0.66], [...SOUTH, 0.5, 0.84, 0.16, 0.66]] } },
   ngRedCell: { ...slab('#8f5c4c', BROWN, { cols: WHITE, every: 2, min: 20, to: WEST }, SHEET), solar: { parts: [[...WEST, 0.22, 0.57, 0.2, 0.75]] } },
   ngRedNew: slab('#8f5c4c', ORANGE, LONG, TOP),
@@ -52,7 +54,8 @@ export const LOOKS = {
   // In the bend of the street: one floor and rooms in the roof, three broad dormers to the north.
   ngBend: { style: LAMELLA, walls: ['#8f5c4c'], brick: 1, roof: 'hipped', pitch: 0.75, felt: ORANGE, plain: 1, boxes: { col: '#b06a4a', at: [0.272, 0.316, 0.478, 0.522, 0.684, 0.728], sill: 0.5, to: [0, 1] }, solar: { parts: [[0, -1, 0.17, 0.33, 0.55, 0.9], [0, -1, 0.38, 0.6, 0.55, 0.9], [0, -1, 0.68, 0.87, 0.55, 0.9]] } },
   // Guldhedstorget: shops with homes above in pale roughcast, the collective house, a point house of 1962 in yellow brick.
-  torgRow: { style: LAMELLA, walls: ['#e0d5bd'], roof: 'hipped', pitch: 0.45, eaves: 0.7, felt: ORANGE, plain: 1, sober: 1, stacks: { every: 10, rows: [1.3], to: [0.88, -0.48], from: 7 } },
+  torgRow: { ...TORG_ROW, stacks: { every: 10, rows: [1.3], to: [0.88, -0.48], from: 7 } },
+  torgRowAcross: { ...TORG_ROW, stacks: { every: 10, rows: [1.3], to: [0.48, 0.88], from: 7 } }, // the one that runs the other way
   torgHome: { style: LAMELLA, walls: ['#e4ddcb'], roof: 'hipped', pitch: 0.45, felt: ORANGE, balcony: { cols: WHITE, every: 4, min: 20, long: 1 } },
   torgPoint: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'flat', cap: '#aeb7bd', board: 0.5, deck: ['#a9b3ba'], balcony: { cols: ['#d8c98f', '#a9b79a'], every: 2, min: 7 } },
   // The nursery school Guldhedsgården, and the row houses of a later time in the east.
@@ -75,7 +78,7 @@ const HOUSES = [
   [-102, 2085, 'ngRedCells'], [-111, 2133, 'ngRedCells'], [-165, 2132, 'ngRedCells'], [-160, 2089, 'ngRedCells'], [-150, 2224, 'ngRedSouth'], [-170, 2176, 'ngRedCells'], [-121, 2180, 'ngRedCells'], [-99, 2243, 'ngRedSouth'],
   [-202, 2136, 'ngRedNew'], [-196, 2094, 'ngRedNew'], [-211, 2175, 'ngRedNew'], [-209, 2231, 'ngRedNew'], [-67, 2169, 'ngDark'],
   [-72, 2019, 'ngSteps'], [-62, 2006, 'ngSteps'], [-81, 2033, 'ngSteps'],
-  [37, 1995, 'torgRow'], [11, 2037, 'torgRow'], [77, 1970, 'torgHome'], [-30, 2025, 'torgPoint'], [-40, 2033, 'torgFoot'],
+  [37, 1995, 'torgRow'], [11, 2037, 'torgRowAcross'], [77, 1970, 'torgHome'], [-30, 2025, 'torgPoint'], [-40, 2033, 'torgFoot'],
   [-102, 1824, 'ngNursery'], [-77, 1826, 'ngNursery'], [187, 1826, 'ngRowHouses'], [191, 1872, 'ngRowHouses'],
   [-39, 1728, 'ngGarage'], [-161, 1784, 'ngGarage'],
 ];

@@ -14,7 +14,7 @@ const ridged = (more) => ({ roof: 'hipped', wings: 1, eaves: 0.35, ...more });
 const at = (u, v) => [-394.1 + u * 0.794 - v * 0.608, -2738.9 - u * 0.608 - v * 0.794];
 const slab = (u0, u1, v0, v1, h, wall, cap, more) => ({ ring: [at(u0, v0), at(u0, v1), at(u1, v1), at(u1, v0)].flat(), h, wall, brick: 1, cap, deck: cap, ...more });
 const PALE = '#b8a98c', GRAVEL = '#86847d';
-const later = (ring) => ({ ring, h: 26.5, wall: RED, brick: 1, cap: WHITE, deck: WHITE });
+const later = (ring, more) => ({ ring, h: 26.5, wall: RED, brick: 1, cap: WHITE, deck: WHITE, ...more });
 const COPPER_FLAT = brick(flat(GREENS, '#7fa697'));
 
 // The lanterns of the dental school in its own directions, from the north-western corner of the middle.
@@ -29,12 +29,13 @@ export const LOOKS = {
   shCentral: {
     ...COPPER_FLAT,
     tower: [
-      slab(0, 1, 0, 6, 56, RED, GRAVEL), slab(1, 141, 0, 6, 56, PALE, GRAVEL), slab(0, 141, 6, 12, 56, RED, GRAVEL), slab(57, 85, 1, 9, 59.6, GREEN, GREEN, { brick: 0 }), slab(141, 145, -1, 5, 53, PALE, GRAVEL),
+      // where the slab passes the wing it stands on, its walls go down to the lower roof there (`from`)
+      slab(0, 1, 0, 6, 56, RED, GRAVEL, { from: 22 }), slab(1, 141, 0, 6, 56, PALE, GRAVEL, { from: 9.9 }), slab(0, 141, 6, 12, 56, RED, GRAVEL, { from: 4.7 }), slab(57, 85, 1, 9, 59.6, GREEN, GREEN, { brick: 0 }), slab(141, 145, -1, 5, 53, PALE, GRAVEL, { from: 9.9 }),
     ],
   },
   shLater: brick(flat(DARK, WHITE, {
     tower: [
-      later([-436, -2789.5, -416, -2804.5, -391, -2771, -411, -2756]),
+      later([-436, -2789.5, -416, -2804.5, -391, -2771, -411, -2756], { ground: 1 }),
       later([-406.5, -2811.8, -387.3, -2826.3, -364.8, -2796.7, -384, -2782.2]),
     ],
   })),

@@ -11,6 +11,8 @@ const PAIRS = { every: 14, rows: [1.3, -1.3], to: [0.94, -0.34], from: 6 }, WIDE
 const SCHOOL_CELLS = { style: LAMELLA, walls: ['#dfe0da'], fresh: 1, roof: 'flat', cap: '#c3cdd0', board: 0.35, deck: ['#a4b1b6'], plain: 1 };
 const SCHOOL_TILED = { style: LAMELLA, walls: ['#e3d6c6'], roof: 'gabled', pitch: 0.42, tiles: 1, felt: '#c67c4a', trim: 1, plain: 1 };
 
+const RED_ROW = { style: LAMELLA, walls: ['#875c50'], brick: 1, felt: '#b98f78', roof: 'hipped', tiles: 1, balcony: { cols: ['#4b4543'], every: 3, min: 9 } };
+const OLIVE_ROW = { style: LAMELLA, walls: ['#a59a7e', '#a0967c'], brick: 1, felt: '#cf9c84', roof: 'hipped', tiles: 1, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 } };
 export const LOOKS = {
   // Doktor Linds gata: four slabs in red sheet on a rock, a strip of windows up the end walls, balconies of raw concrete.
   ...Object.fromEntries([ // each with its own fields of solar panels on the roof (photo of 2025)
@@ -44,10 +46,12 @@ export const LOOKS = {
   liborius: { style: LAMELLA, sober: 1, stack: 0, walls: ['#d8d3c6'], roof: 'gabled', pitch: 0.18, sheet: '#bfc2c2', gable: '#d8d3c6', strip: { from: 0.5, to: 1, col: '#d8d3c6' }, trim: 1,
     stairs: { from: 0, to: 1, under: 4.5, col: '#6d7375', seed: 20 }, balcony: { cols: ['#4c4f50'], every: 3, min: 12 } },
   // Doktor Liborius gata: red brick of three floors under hipped tiles, dark balconies also on the end walls. Westrings gata: yellow brick, pale balconies.
-  redRow: { style: LAMELLA, walls: ['#875c50'], brick: 1, felt: '#b98f78', roof: 'hipped', tiles: 1, balcony: { cols: ['#4b4543'], every: 3, min: 9 }, stacks: WIDE },
+  redRow: { ...RED_ROW, stacks: WIDE },
+  redRowAcross: { ...RED_ROW, stacks: { ...WIDE, to: [0.45, -0.89] } }, // those that run from west to east
   yellowRow: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, felt: '#e0955f', roof: 'hipped', tiles: 1, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 }, stacks: PAIRS },
   // Doktor Bex gata: the same roofs over brick in a grey, olive yellow.
-  oliveRow: { style: LAMELLA, walls: ['#a59a7e', '#a0967c'], brick: 1, felt: '#cf9c84', roof: 'hipped', tiles: 1, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 }, stacks: { every: 12, rows: [0.6, 3.2], to: [0.64, 0.77], from: 4 } },
+  oliveRow: { ...OLIVE_ROW, stacks: { every: 12, rows: [0.6, 3.2], to: [0.64, 0.77], from: 4 } },
+  oliveEnd: OLIVE_ROW, // the square house at the end of a row
   oliveWide: { style: LAMELLA, walls: ['#a59a7e'], brick: 1, felt: '#a48677', roof: 'hipped', tiles: 1, stack: 0, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 } }, // a low wide roof with only small windows in it
   // Doktor Allards gata: the care home (1993) in flamed, pale red render with tiled wings and lower parts under blue-grey sheet, the students' wedge of grey-green
   // panels under a white roof, and the long pale house of Teknikparken with its green roof.
@@ -60,7 +64,7 @@ export const LOOKS = {
   // aerial photo of 2025, where the south fronts show.
   borgen: { style: LAMELLA, walls: ['#c3a87c'], brick: 1, roof: 'hipped', tiles: 1, felt: '#d9a283', balcony: { cols: ['#d8d4c8'], every: 3, min: 8 }, stacks: { every: 14, rows: [1.5] } },
   emma: { style: LAMELLA, walls: ['#ab745b'], brick: 1, roof: 'gabled', tiles: 1, felt: '#d9a283', balcony: { cols: ['#d5cfc4'], every: 3, min: 12 }, stacks: { every: 13.5, rows: [0.6], to: [-0.6, 0.8] } },
-  westringRed: { style: LAMELLA, walls: ['#94655a'], brick: 1, roof: 'gabled', tiles: 1, felt: '#c5937e', balcony: { cols: ['#d5cfc4'], every: 3, min: 20 }, stacks: { every: 11, rows: [1.4], to: [-0.6, 0.8] } },
+  westringRed: { style: LAMELLA, walls: ['#94655a'], brick: 1, roof: 'gabled', pitch: 0.42, tiles: 1, felt: '#c5937e', balcony: { cols: ['#d5cfc4'], every: 3, min: 20 }, stacks: { every: 11, rows: [1.4], to: [-0.6, 0.8] } },
   westringLong: { style: LAMELLA, walls: ['#ab745b'], brick: 1, roof: 'hipped', tiles: 1, felt: '#cd9676', balcony: { cols: ['#d5cfc4'], every: 3, min: 12 }, stacks: { every: 13.5, to: [1, 0.2] } },
   emmaBrown: { style: LAMELLA, walls: ['#ab745b'], brick: 1, roof: 'hipped', tiles: 1, felt: '#a88c81', balcony: { cols: ['#d5cfc4'], every: 3, min: 12 }, stacks: { every: 14, to: [1, 0.2], col: '#a9a49b' } },
   // Doktor Wengbergs gata: a horseshoe and three short rows of red brick under low roofs of white sheet.
@@ -87,8 +91,8 @@ export const LOOKS = {
   schoolGym: { style: LAMELLA, walls: ['#c9b3a0'], roof: 'flat', cap: '#6d5348', board: 0.35, deck: ['#85655c'], plain: 1 },
   // Two of them and the long school house under orange tiles have solar panels (photo of 2025).
   schoolSunNorth: { ...SCHOOL_CELLS, noPlant: 1, solar: { at: [[65, 2173, 82, 2170.4, 7], [84, 2170, 98, 2168, 7], [99.5, 2167.8, 107, 2166.7, 6]] } },
-  schoolSunSouth: { ...SCHOOL_CELLS, solar: { at: [[57.6, 2192.3, 71.4, 2198.2, 6.5]] } },
-  schoolTiledSun: { ...SCHOOL_TILED, solar: { parts: [[0.03, 0.2], [0.23, 0.38], [0.4, 0.55], [0.57, 0.7], [0.8, 0.95]].map(([from, to]) => [-0.92, -0.39, from, to, 0.2, 0.75]) } },
+  schoolSunSouth: { ...SCHOOL_CELLS, solar: { at: [[57.9, 2192.5, 71.1, 2198.1, 5.6]] } },
+  schoolTiledSun: { ...SCHOOL_TILED, solar: { parts: [[0.04, 0.2, 0.2, 0.68], [0.23, 0.38, 0.2, 0.75], [0.4, 0.55, 0.2, 0.75], [0.57, 0.7, 0.2, 0.75], [0.81, 0.94, 0.06, 0.28]].map((part) => [-0.92, -0.39, ...part]) } },
   schoolCells: SCHOOL_CELLS,
   schoolFelt: { style: LAMELLA, walls: ['#d9c6b4'], roof: 'flat', cap: '#d8d5cc', board: 0.35, deck: ['#5d666c'], plain: 1 },
   // Workshops at the southern end of Doktor Bex gata: a stair of low ridged roofs in red sheet; the walls are a guess.
@@ -144,10 +148,10 @@ const HOUSES = [
   [412, 2534, 'liborius'], [454, 2547, 'liborius'], [496, 2560, 'liborius'], [549, 2649, 'liborius'], [523, 2614, 'liborius'], [571, 2690, 'liborius'],
   [594, 2731, 'liborius'], [605, 2773, 'liborius'], [617, 2816, 'liborius'],
   // The two combs of courts and the long row are cut up in pipeline/split_blocks.py.
-  [588, 2616, 'redRow'], [615, 2621, 'redRow'], [611, 2648, 'redRow'], [637, 2655, 'redRow'], [631, 2681, 'redRow'], [655, 2690, 'redRow'],
-  [647, 2714, 'redRow'], [670, 2725, 'redRow'], [659, 2750, 'redRow'], [681, 2763, 'redRow'], [669, 2787, 'redRow'], [600, 2852, 'redRow'], [673, 2840, 'redRow'],
+  [588, 2616, 'redRowAcross'], [615, 2621, 'redRow'], [611, 2648, 'redRowAcross'], [637, 2655, 'redRow'], [631, 2681, 'redRowAcross'], [655, 2690, 'redRow'],
+  [647, 2714, 'redRowAcross'], [670, 2725, 'redRow'], [659, 2750, 'redRowAcross'], [681, 2763, 'redRow'], [669, 2787, 'redRowAcross'], [600, 2852, 'redRow'], [673, 2840, 'redRow'],
   [372, 2664, 'oliveRow'], [396, 2709, 'oliveRow'], [415, 2760, 'oliveRow'], [428, 2814, 'oliveRow'], [438, 2875, 'oliveRow'],
-  [338, 2664, 'oliveRow'], [362, 2709, 'oliveRow'], [382, 2757, 'oliveRow'], [397, 2807, 'oliveRow'], [408, 2856, 'oliveRow'], [415, 2906, 'oliveRow'],
+  [338, 2664, 'oliveRow'], [362, 2709, 'oliveRow'], [382, 2757, 'oliveRow'], [397, 2807, 'oliveRow'], [408, 2856, 'oliveRow'], [415, 2906, 'oliveEnd'],
   [485, 2825, 'oliveWide'],
   [583, 2520, 'careTile'], [570, 2527, 'careSheet'], [606, 2537, 'careTile'], [605, 2516, 'careSheet'], [590, 2538, 'careSheet'], [618, 2554, 'careTile'], [634, 2563, 'careTile'],
   [555, 2581, 'wedge'], [571, 2593, 'wedgeEnd'], [670, 2532, 'teknikpark'], [673, 2447, 'scienceDark', 192, 1], [713, 2431, 'scienceBrown', 196, 1], // measured 13 m, but the game's ground is 3 m too high at the street

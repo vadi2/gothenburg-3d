@@ -12,12 +12,13 @@ const TIMBER = paint('#4b372a', 'wood'), OAK = paint('#5b3d28', 'wood'), FRAME =
 // Heights in metres above the threshold of the new entrance, which lies 37.3 m above the sea.
 const EAVE = 12.1, WING = 10.3, COURT = 3.2, CUBE_TOP = 8.5;
 const HALL = rect(-21.9, 28.2, -22.7, 5.1), YARD = { x0: 29.6, x1: 47.3, z0: -15.1, z1: 12.1 };
+const PORCH = rect(-31.3, -23.2, 4.9, 7.5);
 const OCTAGON = [[45.7, -19.8], [45.7, -26.5], [41.1, -31.2], [34.5, -31.2], [29.8, -26.7], [29.8, -20], [34.5, -15.2], [41, -15.2]];
 const FRONT = [[29.6, 24.2], [55.8, 23.1], [58.9, 20.2], [58.7, 6.5]]; // the wings towards the road and the north
 const PORTAL = 42.7;
 
 export default [
-  { name: 'Naturhistoriska museet', at: [-1033.1, 1927.9], origin: [-1033.1, 1927.9], heading: 80.5, door: [-27, 7.5], gates: false, fine: true, build: museum,
+  { name: 'Naturhistoriska museet', at: [-1033.1, 1927.9], origin: [-1033.1, 1927.9], heading: 80.5, door: [-27, 7.5], gates: false, fine: true, build: museum, solids: [PORCH],
     deck: { ring: rect(YARD.x0, YARD.x1, YARD.z0, YARD.z1), y: COURT } },
 ];
 
@@ -135,8 +136,7 @@ function museum(p, f, drop) {
   f.walls(cube, -drop, CUBE_TOP, CUBE); f.band(cube, CUBE_TOP - 0.25, CUBE_TOP + 0.12, 0.08, GREY); p.prism(cube, CUBE_TOP - 0.3, CUBE_TOP, SHEET, SHEET);
   for (const [a, b, c, d, h, hex] of [[-34, -26, -14.6, -12.2, 1.6, GREY], [-46, -35.5, -13.8, -11.4, 1.9, SHEET], [-54, -47.5, -12.4, -10.8, 1.2, GREY], [-47, -37, -20.9, -18.9, 1.1, GREEN]]) p.block(a, b, CUBE_TOP - 0.1, CUBE_TOP + h, c, d, hex);
   for (const [x, z] of [[-32, -9.6], [-41, -9], [-50, -15]]) p.cyl(0.5, 0.5, 0.9, 10, GREY, x, CUBE_TOP + 0.45, z);
-  const porch = rect(-31.3, -23.2, 4.9, 7.5);
-  f.walls(porch, -drop, 4.2, CUBE); f.band(porch, 3.95, 4.3, 0.06, GREY); p.prism(porch, 3.9, 4.2, SHEET, SHEET);
+  f.walls(PORCH, -drop, 4.2, CUBE); f.band(PORCH, 3.95, 4.3, 0.06, GREY); p.prism(PORCH, 3.9, 4.2, SHEET, SHEET);
   f.window(-27.25, 7.5, 0, 1, 0.1, 6.6, 2.9, { frame: GREY, fw: 0.12, bars: [5, 0], glass: LIT, depth: 0.3 });
   p.block(-31.3, -23.2, 3.2, 3.5, 7.5, 10.1, GREY); for (const x of [-30.9, -23.6]) p.cyl(0.09, 0.09, 3.2 + drop, 8, GREY, x, (3.2 - drop) / 2, 9.8);
 }
