@@ -2,8 +2,8 @@
 // of grass, with no wall and no railing; towards the town a dark wall of fitted boulders with flat pale slabs on top, level with the street.
 import { pointInRing } from '../core/geo.js';
 
-export const SLABS = 0.02, SLAB_WIDTH = 0.7; // m: how far the flat slabs stand above the street, and how deep they are
-const SLAB = 0.24, INLAND = 3, PIECE = 1.6;  // m: thickness of a slab; where a shore is asked what lies behind it; length of a piece of the slope
+export const SLABS = 0.02, SLAB_WIDTH = 0.7, SLAB = 0.24; // m: how far the flat slabs stand above the street, how deep they are, and how thick
+const INLAND = 3, PIECE = 1.6; // m: where a shore is asked what lies behind it; length of a piece of the slope
 /** The moat proper: Stora Hamnkanalen, Fattighusån and the canal at Rosenlund have dressed granite. World metres. */
 const inMoat = (x, z) => x > -332 && (z > 180 || (x > 330 && z > -20));
 
