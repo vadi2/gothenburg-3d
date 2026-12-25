@@ -38,16 +38,17 @@ import { PANELS as SKAR } from '../src/buildings/districts/skar-panels.js';
 import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.js';
 import { PANELS as HAGEN } from '../src/buildings/districts/hagen-west.js';
 import { PANELS as HAGEN_CHURCH } from '../src/buildings/districts/hagen-church.js';
+import { PANELS as NYA_VARVET } from '../src/buildings/districts/nya-varvet.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
 const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
 const FLOORS = [...FLOORS_HOSPITAL,
   ...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL, ...FLOORS_HARASGATAN];
 
-PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...HAGEN, ...HAGEN_CHURCH); // west and south of Grimmered
+PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET); // west and south of Grimmered
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
-const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf, flushFloor } = await import('../src/features/shops/house.js');
+const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { LOOKS } = await import('../src/buildings/suburbs.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf, flushFloor } = await import('../src/features/shops/house.js');
 
 PANELS.push(...LONG_HOUSE); FLOORS.push(...FLOORS_SKAR); // Skår (T55)
 const EAVES = 0.6; // m
@@ -112,13 +113,13 @@ console.warn = (...a) => said.push(a.join(' '));
 const bald = roofed.filter((b) => { const empty = corner({ ...b, tops: [] }); return b.tops.some((o) => corner({ ...b, tops: [o] }) - empty < 20); }); // each alone: five faces or more
 console.warn = warn;
 check(!said.length && !bald.length, `and each is drawn on its roof ${[...said, ...bald.map(at)].join(' ')}`);
-// A slope has hollows: with `dips` the steps at a door follow the ground under it, not a line between the corners of the wall.
+// A slope has hollows: the steps at a door follow the ground under it, not a line between the corners of the wall, at every house but those that build their own doors (`blind`) or have them where they were surveyed, cut down to the ground (`doors`).
 const steps = (b) => {
-  const heightAt = (x, z) => (b.r[0].some((v, i, r) => i % 2 === 0 && Math.hypot(v / 10 - x, -r[i + 1] / 10 - z) < 0.5) ? 0 : -1);
+  const heightAt = (x, z) => (b.r[0].some((v, i, r) => i % 2 === 0 && Math.hypot(v / 10 - x, -r[i + 1] / 10 - z) < 0.5) ? 0 : -0.4); // deeper down the entrance is sunk instead: tests/doors.mjs
   return extruder.build({ THREE, heightAt, stats: {} }, [b], new Map(), []).doorsteps.length;
 };
-const villas = buildings.filter((b) => b.dips && b.floor === undefined && b.c === 'detached').slice(0, 50);
-check(villas.some(steps) && !villas.some((b) => steps({ ...b, dips: undefined })), 'a door over a hollow between two corners gets steps');
+const villas = found.filter((b) => b.c === 'detached' && b.floor === undefined && !b.doors && !LOOKS[b.look]?.blind), stuck = villas.filter((b) => !steps(b));
+check(villas.length >= 50 && !stuck.length, `a door over a hollow between two corners gets steps, at ${villas.length - stuck.length} of ${villas.length} villas ${stuck.map(at).join(' ')}`);
 // A house on a hillside: `floor`, from the survey, lifts it out of a hollow of the game's ground and never lowers it.
 const eaves = (floor) => {
   const b = { r: [[0, 0, 120, 0, 120, 80, 0, 80]], h: 40, c: 'detached', e: 1, rs: 'flat', floor };

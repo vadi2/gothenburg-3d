@@ -3,7 +3,7 @@
 /** Typed scratch arrays reused for every tile; arrays() copies out exactly what the tile used. */
 export class TileBuffer {
   constructor(cap = 65536) {
-    this.cap = cap; this.icap = this.cap * 2; this.nv = this.ni = 0; this.first = this.last = 1;
+    this.cap = cap; this.icap = this.cap * 2; this.nv = this.ni = 0; this.first = this.last = 1; this.sink = 0;
     this.pos = new Float32Array(this.cap * 3); this.wall = new Int16Array(this.cap * 4);
     this.nrm = new Uint32Array(this.cap); this.col = new Uint32Array(this.cap); this.fac = new Uint32Array(this.cap);
     this.idx = new Uint32Array(this.icap);
@@ -16,13 +16,15 @@ export class TileBuffer {
   setDepth(m) { this.c = ((this.c & 0xffffff) | (127 - Math.max(-127, Math.min(127, Math.round(m * 20)))) << 24) >>> 0; }
   /** Whether the wall starts and ends in an outside corner, which the shader rounds off. Until the next call. */
   setCorners(first, last) { this.first = first ? -1 : 1; this.last = last ? -1 : 1; }
+  /** Metres that the ground floor of a stretch of wall lies below that of its house, for an entrance down at the ground. Until the next call. */
+  setSink(m) { this.sink = m; }
   setFac(style, seed, floors, flags) { this.f = (style | (seed << 8) | (Math.min(floors, 255) << 16) | (flags << 24)) >>> 0; }
   vert(x, y, z, u, v, L, H) {
     if (this.nv === this.cap) this.grow();
     const i = this.nv++, p = i * 3, w = i * 4;
     this.pos[p] = x; this.pos[p + 1] = y; this.pos[p + 2] = z;
     // Metres in 2 cm steps, see aWall in the vertex shader.
-    this.wall[w] = Math.round(u * 50); this.wall[w + 1] = Math.round(v * 50); this.wall[w + 2] = Math.round(L * 50) * this.first; this.wall[w + 3] = Math.round(H * 50) * this.last;
+    this.wall[w] = Math.round(u * 50); this.wall[w + 1] = Math.round((v + this.sink) * 50); this.wall[w + 2] = Math.round(L * 50) * this.first; this.wall[w + 3] = Math.round((H + this.sink) * 50) * this.last;
     this.nrm[i] = this.n; this.col[i] = this.c; this.fac[i] = this.f;
   }
   grow() {
