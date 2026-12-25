@@ -6,7 +6,7 @@ Writes garden-paving.json: {areas: [[x, y, x, y, ...]], paved: [[kind, outer rin
 A pixel counts as paved if it is neither green nor brown over the years: a lawn that is worn in one spring is green in another, and a car stands on a
 drive only now and then. The photos are too coarse for the edges, so rectangles square to the house are fitted to these pixels, as large as pays:
 each has to begin at a house, a street or a cycle path, or at another one. To add a district of src/ui/map/districts.js, put its name in DISTRICTS and run this
-with that name: the others then stay as they are. If two pull requests that did so conflict, keep the names of both in DISTRICTS and PART, take the .json from main and do the same again.
+with that name: the others then stay as they are. Always run toltorp_yards.py afterwards: it lays the gardens that are traced by eye, which this script does not know. If two pull requests that did so conflict, keep the names of both in DISTRICTS and PART, take the .json from main and do the same again.
 """
 import json, math, pathlib, re, sys, urllib.request
 

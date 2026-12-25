@@ -45,6 +45,13 @@ aerial photo of 2025, and what shows a roof there came in: 105 parts of houses, 
 - **Taken away:** 10 outlines where the photo of 2025 shows no house.
 - **Left out:** 119 of the 245 outlines: balconies, decks, or hidden by a tree or shade in the photo. The numbers do not add up to 245 because a few outlines came in as two pieces. Not looked at: 149 smaller than 6 m², or smaller than 10 m² and lower than 1.8 m. One red shed, -3253,3323, is real too, but the game's street is wider there and would run through it.
 
+## Solar panels and misread roofs (north of z 3650)
+Every home of 45 m² or more, 549 of them, was compared with the aerial photo of 2025 (`src/buildings/districts/grimmered-solar.js`).
+- **Read by eye:** solar panels on 43 roofs. Tall houses lean over in the photo, by up to 2 m; each field is moved back by what its own roof has slid from the outline of the house. After that a field is good to about half a metre. How many panels a field has **was not counted**. Not drawn, because the shared tool has none for flat roofs: the garage at -3905,3452 and the house at -3766,3649.
+- **Colours put right:** 18 roofs that `roof_colours.py` had as grey, blue or cream because the cells, a white gable or a terrace were read with the tiles. The colour now is that of the tiles in the sun.
+- **One roof made flat:** the garage at -3757,3389, level sheet in the photo.
+- **Left out:** dark roofs where the photo does not tell felt from cells, at -3559,3384, -3610,3248, -3692,3638, -3517,3623, -3977,3639, -3949,3650, -3693,3608 and -3934,3568, and single roof windows.
+
 ## Between the houses
 Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the plots, and the lines lie on the aerial photo to within a few decimetres: 39 km of fences,
 32 km of walls and 15 km of hedges in the three districts (`pipeline/plot_edges.py`). The game shows 36, 26 and 14 km of them (`src/yards/surveyed-edges.js`).
@@ -52,7 +59,7 @@ Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the pl
   with the laser-scanned ground). Low ones are drawn in split granite and those over 0.7 m in render or concrete: **a guess**.
 - **Fences and hedges:** what kind, how high and what colour the survey does not say: a guess, one for each line.
 - Where a line would stand on the game's pavement, or up to 2 m inside a street it runs along, it is moved behind the pavement. There is a gap where a street, a path, a track,
-  a house, a door, a trunk or a lamp of the game is in the way.
+  a house, a door, a trunk or a lamp of the game is in the way, and the gap at a door reaches 2.4 m out, past the foot of its steps.
 - **Drives, forecourts and patios:** read by a program off the aerial photos of 2017, 2019, 2021, 2023 and 2025 (`pipeline/garden_paving.py`): 1,121 places, 6.3 ha, none inside the mapped woods, also at the villas beyond the edge of the map, as far as the districts' outlines go. Paved is what is neither
   green nor brown over the years; rectangles square to the house are fitted to that. Of 48 picked at random (from a first list of 971, before the villas beyond the edge), 5 are clearly wrong (bare rock, the edge of a wood, a kitchen garden). It misses patios that
   lie free in a garden, what is always in the shade, and gravel, which looks like dry leaves from the air. **A guess:** what is asphalt (beside a street, and neither very pale nor brownish) and what is slabs, and the colours.
