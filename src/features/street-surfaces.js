@@ -58,7 +58,7 @@ export default {
     // roads.js paints plazas and pedestrian streets a little lighter than footpaths.
     surface('paths', 'if (vColor.r > 0.44) diffuseColor.rgb *= laid(diffuseColor.rgb); else diffuseColor.rgb = footpath(diffuseColor.rgb);');
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
-    surface('landuse', 'if (abs(vColor.r - 0.366) < 0.006 && abs(vColor.b - 0.168) < 0.006) diffuseColor.rgb = playground(); else if (abs(vColor.r - 0.95) < 0.02) diffuseColor.rgb = crushedYard(); else if (abs(vColor.r - 0.913) < 0.012) diffuseColor.rgb = clearedLand(vColor.b); else if (vColor.r > 0.84) diffuseColor.rgb = court(diffuseColor.rgb); else if (vColor.r > 0.75) diffuseColor.rgb = yard(); else if (vColor.b > 0.25 && vColor.r < 0.65) diffuseColor.rgb *= laid(diffuseColor.rgb);');
+    surface('landuse', 'if (abs(vColor.r - 0.366) < 0.006 && abs(vColor.b - 0.168) < 0.006) diffuseColor.rgb = playground(); else if (abs(vColor.r - 0.95) < 0.02) diffuseColor.rgb = crushedYard(); else if (abs(vColor.r - 0.913) < 0.012) diffuseColor.rgb = clearedLand(vColor.b); else if (vColor.r > 0.84) diffuseColor.rgb = court(diffuseColor.rgb); else if (vColor.r > 0.75) diffuseColor.rgb = yard(vColor.b); else if (vColor.b > 0.25 && vColor.r < 0.65) diffuseColor.rgb *= laid(diffuseColor.rgb);');
     // Rail heads are polished by the wheels; the colours come from roads.js.
     // Near the camera street-wear.js lays tram rails with a head and a groove, bent through the curves: the plain ones of roads.js make way.
     const laid = (ctx.railsLaid = { value: 0 }); // metres around the camera; street-details.js knows
@@ -348,11 +348,13 @@ const COMMON = (deep) => /* glsl */`
     vec3 sand = mix(vec3(0.2, 0.16, 0.108), vec3(0.3, 0.25, 0.172), smoothstep(0.3, 0.7, 0.6 * mid.x + 0.4 * fine.y)) * (0.85 + 0.3 * far.z);
     return mix(sand, vec3(0.15, 0.22, 0.07), green);
   }
-  // Pink-beige gravel of a yard, raked and trodden, a little darker where it stays damp.
-  vec3 yard() {
+  // Gravel of a yard, raked and trodden, a little darker where it stays damp: pink-beige, or grey.
+  vec3 yard(float reddish) {
     vec3 grain = asphalt(0.0, 2);
     vec4 far = textureLod(noise, vStreet * 0.013, 0.0), mid = textureLod(noise, vStreet * 0.06, 0.0);
-    return mix(vec3(0.4, 0.3, 0.22), vec3(0.56, 0.43, 0.325), smoothstep(0.3, 0.65, 0.65 * far.x + 0.35 * mid.y)) * (0.42 + 0.6 * grain) * (0.92 + 0.16 * mid.z);
+    bool pink = reddish > 0.3;
+    vec3 damp = pink ? vec3(0.4, 0.3, 0.22) : vec3(0.255, 0.235, 0.205), dry = pink ? vec3(0.56, 0.43, 0.325) : vec3(0.36, 0.335, 0.295);
+    return mix(damp, dry, smoothstep(0.3, 0.65, 0.65 * far.x + 0.35 * mid.y)) * (0.42 + 0.6 * grain) * (0.92 + 0.16 * mid.z);
   }
   // A courtyard among old houses: trodden gravel, grey-brown, damp and mossy in places, or setts with grit over them.
   vec3 court(vec3 code) {
