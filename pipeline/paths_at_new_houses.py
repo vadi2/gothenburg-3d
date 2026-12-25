@@ -1,8 +1,9 @@
-"""Footpaths of the map that run into two houses built by hand (T52) -> public/data/roads.json.
+"""Paths and drives of the map that run into houses which it did not know, or not so exactly, in Guldheden and Änggården (T52) -> public/data/roads.json.
 
 Usage: python3 -I pipeline/paths_at_new_houses.py [DATA_DIR]   (default: public/data)
 The path to the old entrance of Naturhistoriska museet ends at its door, not in the closed court behind it, and the one in the Botanical Garden runs along the north ends of the
-new glasshouses, which the map's path is older than. That it runs there is a guess: the ground was a building site in the photo of 2025. Running it twice changes nothing.
+new glasshouses, which the map's path is older than. That it runs there is a guess: the ground was a building site in the photo of 2025. The others end
+at the edge of the low roofs they cross, or go round the shed: a tunnel through a garage 2 m high came out of its roof. Running it twice changes nothing.
 """
 import json, pathlib, sys
 
@@ -13,6 +14,17 @@ PATHS = [  # before, after: points in decimetres
     ([(-9981, -18909), (-10029, -18906), (-10135, -18882)], [(-9981, -18909), (-10024, -18906)]),
     ([(-7887, -26766), (-8011, -26737), (-8100, -26716), (-8223, -26712), (-8270, -26711), (-8291, -26726)], [(-7887, -26766), (-8000, -26728), (-8090, -26686), (-8223, -26680), (-8270, -26680)]),
     ([(-8266, -26534), (-8268, -26567), (-8273, -26657), (-8276, -26694), (-8270, -26711)], [(-8266, -26534), (-8268, -26567), (-8273, -26657), (-8270, -26680)]),  # meets it
+    # The decks over the cars between the three new slabs on Syster Estrids gata, level with the ground to the west: the paths end where the paving begins.
+    ([(1584, -29020), (1619, -28979), (1654, -28960), (1695, -28964), (1740, -28983), (1769, -28987), (1813, -28976), (1987, -28846)], [(1584, -29020), (1619, -28979), (1648, -28962)]),
+    ([(1791, -29274), (1812, -29252), (1839, -29233), (1860, -29228), (1885, -29228), (1908, -29233), (1929, -29246), (1947, -29260), (1967, -29270), (1984, -29270), (2028, -29238), (2078, -29184), (2103, -29212), (2216, -29125)],
+     [(1791, -29274), (1812, -29252), (1839, -29233), (1852, -29230)]),
+    ([(1972, -29504), (2088, -29487)], [(1972, -29504), (2055, -29492)]),
+    ([(1734, -18243), (1776, -17960)], [(1734, -18243), (1736, -18230)]),  # the garage under a planted roof, Raketgatan
+    ([(-10079, -30391), (-10056, -30309), (-10040, -30250), (-10000, -29845), (-9983, -29665), (-9980, -29645), (-9964, -29622), (-9901, -29563), (-9842, -29514)],
+     [(-10079, -30391), (-9985, -30340), (-9977, -30240), (-10030, -30205), (-10000, -29845), (-9983, -29665), (-9980, -29645), (-9964, -29622), (-9901, -29563), (-9842, -29514)]),  # round a garage in Änggården
+    ([(2340, -22974), (2323, -22976), (1715, -23021), (1647, -23019), (1616, -23005), (1478, -22938), (1372, -22908), (1245, -22887), (1152, -22876), (1061, -22854), (1008, -22841)],
+     [(2340, -22974), (2323, -22976), (1715, -23021), (1647, -23019), (1616, -23005), (1478, -22938), (1372, -22908)]),  # garages at Doktor Heymans gata
+    ([(-1782, -23371), (-1771, -23400), (-2181, -23532), (-2508, -23644), (-2575, -23413)], [(-1782, -23371), (-1771, -23400), (-2181, -23532), (-2440, -23640), (-2515, -23685), (-2555, -23625), (-2575, -23413)]),  # round a shed
 ]
 
 

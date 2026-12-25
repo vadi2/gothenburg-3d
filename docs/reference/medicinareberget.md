@@ -24,7 +24,7 @@ The game gave these the roofs of factories, and walls stuck up through two of th
 | -558,2052 Medicinaregatan | 66.1 | Dark, nearly empty, a ramp down on the western side; painted games and names, left out |
 | -23,3045 Ehrenströmsgatan | 63.1, stair 66.8 | Solar cells on a frame over the northern half, two rows of cars in the sun |
 | 64,3107 Ehrenströmsgatan | 64.7, stair 66.5 | Pale, four rows of bays, nearly empty |
-| 79,2807 Doktor Lindhs gata | 77.3, in the game 79.3: its hill stands higher here | A lawn along the western side, five rows |
+| 79,2807 Doktor Lindhs gata | 77.3, in the game 79.1: its hill stands higher here; no wall to the south, where the deck meets it | A lawn along the western side, five rows |
 | 551,3097 Doktor Allards gata | 95.6 | Two rows |
 
 **Guess:** the fronts (bands of concrete with open strips), floors every 2.9 m, the height of the solar frame. The outer ramp at 551,3097 is not built.

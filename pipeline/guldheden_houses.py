@@ -18,6 +18,8 @@ GONE = [
     (-19276, -27254),  # parked cars west of Slottsskogen
     (-12056, -27034),  # a café's tables
     (-13758, -26207), (385, -19131),  # stand about 5 m from there: in MISSING
+    (853, -18064), (-2498, -23604),  # a small square with bicycle stands at Raketgatan; bushes behind a shed at Medicinaregatan
+    (9912, -32012),  # an open yard behind a wall at Doktor Forselius backe
     (202, -21638),  # where Guldhedsskolan's new hall stands
 ]
 
@@ -43,7 +45,6 @@ MISSING = [
     (39, "service", [-17225,-35000,-17110,-34966,-17067,-35110,-17182,-35145]),  # the other hall under white canvas
     (24, "parking", [1974,-29370,1846,-29205,2026,-29193,2020,-29092,2221,-29353]),  # terrace at Syster Estrids gata
     (26, "parking", [2052,-29472,2231,-29460,2226,-29358,2288,-29439,2125,-29566]),  # terrace at Syster Estrids gata
-    (16, "garages", [9878,-32127,9837,-31919,9942,-31897,9988,-32124]),  # garage
     (24, "shed", [-20562,-22011,-20545,-22028,-20565,-22047,-20582,-22029]),
     (16, "shed", [-20369,-21547,-20339,-21506,-20327,-21515,-20357,-21555]),
     (33, "shed", [-19310,-27301,-19212,-27274,-19194,-27313,-19270,-27349,-19279,-27323,-19297,-27328]),
