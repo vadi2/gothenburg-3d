@@ -9,11 +9,7 @@ import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { LIT, ROOM, UNLIT, edges, lid, rect } from './facade.js';
 
-<<<<<<< HEAD
 const WALL = paint('#d2c195', 'ochre'), FOOT = paint('#bcad87', 'ochre'), WHITE = paint('#deddd8', 0), EAVE = paint('#d2cfc6', 0), FELT = paint('#4b4c4b', 0), BOX = paint('#5c6467', 0), ROOFING = paint('#73787d', 0), PALE = paint('#92979b', 0), PIPE = paint('#d9d3bd', 0);
-=======
-const WALL = paint('#d2c195', 'ochre'), FOOT = paint('#bcad87', 'ochre'), WHITE = paint('#deddd8', 0), EAVE = paint('#d2cfc6', 0), FELT = paint('#5f6a70', 0), BOX = paint('#5c6467', 0), PIPE = paint('#d9d3bd', 0);
->>>>>>> origin/main
 const LETTER = paint('#86433b', 0), CLOTH = paint('#ddd6c4', 0), FOLD = paint('#c3bfb4', 0), PLUM = paint('#54404a', 0), TEAK = paint('#75502f', 'wood'), LATH = paint('#7f6b52', 0), STEEL = paint('#2c2f31', 0), WICKER = paint('#474a52', 0), CANE = paint('#8d7d68', 0), TOP = paint('#d6d3cb', 0);
 const PAVE = paint('#9d8f84', 'paving'), STONE = paint('#a29d93', 'step'), POT = paint('#a2664a', 0), SHEET = paint('#7d8c7c', 0), GLOBE = paint('#fff1d2', 42), LEAF = ['#33491f', '#3f5727', '#2b3f1d', '#4b6430'].map((h) => paint(h, 0));
 

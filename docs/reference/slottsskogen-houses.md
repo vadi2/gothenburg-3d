@@ -1,4 +1,4 @@
-# Two houses by the ponds, four new ones round Änggården, and where the doors are
+# Two houses by the ponds, some roofs round Änggården, and where the doors are
 
 Sources: the city's base map (Baskarta, CC0: outlines, eaves, roof edges, canopies, with their height above the sea), its ground model, its aerial photos of 2019, 2021, 2023 and 2025, and OpenStreetMap (ODbL) for the doors. Heights are roof less ground. Positions are x, z in the game.
 
@@ -18,16 +18,15 @@ In the game: `src/features/landmarks/pond-restaurant.js`. Its north front, terra
 - **Seen from above:** a low hipped roof of mid grey on the block; on the round part a grey roof that rises from the curve to a flat top, with machines and three large boxes along the east side; the canvas is cream. Rows of small tables outside it, and about forty white ones on the lawn in the north (23 in the game, clear of the paths).
 - **Guessed:** how steep the roofs are, the east side, the windows under the canvas.
 
-## New houses that the map did not have
+## Three more roofs
 
-In `pipeline/missing_houses.json`, with looks in `src/buildings/districts/anggarden-new.js`.
+T52 put the houses that the map did not have in place; these are closer to the photo of 2025. Looks in `src/buildings/districts/anggarden-new.js`.
 
 | Place | Measured | Seen from above, 2025 |
 |---|---|---|
-| -405,2665 | 5.5 m, and a lower part of 4.2 m in the west | Flat grey roofs. In 2021 and 2023 there was a square with parked bicycles |
-| -441,2184 | two floors, 6.8 m, and one floor of 3.3 m | Twelve narrow roof strips with bright blue edges and blue stairs: put together from modules. Until 2023 a larger flat house stood here |
-| -990,2725 | 6.1 m | Blue-grey roof, dark walls or their shadow, a fence round the yard. In 2023 there was an open yard with benches |
+| -441,2184 | two floors, 6.8 m, and one floor of 3.3 m in the west, cut in `pipeline/blocks/medicinaregatan_modules.py` | Twelve narrow roof strips with bright blue edges and blue stairs: put together from modules. Until 2023 a larger flat house stood here |
 | -1909,2720 | 2.8 m | Black roof, in the park's work yard |
+| -770,2435 | the map's height | A very low hipped roof of blue-grey sheet with four small vents along the ridge |
 
 No photo shows their walls: the colours are guesses.
 
