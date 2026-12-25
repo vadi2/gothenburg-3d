@@ -56,7 +56,7 @@ for (const { name, look, track, feet } of tracks) if (feet) { // steel
 
 { // The flume: water over the ground, room over the boats, a bridge for the path, and no stream left on the ground.
   const { track, bridge } = tracks.find(({ name }) => name === 'flume'), f = { pos: new THREE.Vector3(), up: new THREE.Vector3(), way: new THREE.Vector3(), right: new THREE.Vector3() };
-  const ray = new THREE.Raycaster(), HEADS = 1.3, fixed = group.children.filter((g) => /^coaster-(?!train|timber)/.test(g.name)), under = [], low = [], barred = [];
+  const ray = new THREE.Raycaster(), HEADS = 1.3, fixed = group.children.filter((g) => /^coaster-(?!train|timber)|flume-bridge/.test(g.name)), under = [], low = [], barred = [];
   group.updateMatrixWorld(true); fixed.forEach((g) => { g.material.side = THREE.DoubleSide; });
   const over = (from, up, far) => { ray.set(from, up); ray.far = far; return ray.intersectObjects(fixed, false).length > 0; };
   for (let s = 0; s < track.length; s += 0.5) {

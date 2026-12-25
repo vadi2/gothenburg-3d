@@ -188,7 +188,14 @@ export async function addCoasters(ctx, { kit, mat, group, solid }) {
   for (const ride of rides) {
     const { name, look, track } = ride, frames = cuts(THREE, track), p = kit.parts(), fine = kit.parts();
     rails(p, fine, frames, name);
-    if (look.trough) { flow(p, track, frames, look.trough); ride.bridge = addFlumeBridge(ctx, p, track, here); }
+    if (look.trough) {
+      flow(p, track, frames, look.trough);
+      const wood = kit.parts();
+      ride.bridge = addFlumeBridge(ctx, wood, track, here);
+      const deck = new THREE.Mesh(wood.merge(), mat);
+      deck.name = 'flume-bridge'; deck.castShadow = deck.receiveShadow = true;
+      group.add(deck);
+    }
     if (name === 'wood') group.add(boxes(THREE, kit, mat, lattice(ctx, track, { between, onStreet, solid })));
     else ride.feet = supports(ctx, p, track, look, { between, ground, roofAt, solid });
     if (name === 'dive') for (const [x, z, w, l] of PITS) { // the tunnel's mouths: a kerb round something dark
