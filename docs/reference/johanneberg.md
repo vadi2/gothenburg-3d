@@ -51,10 +51,25 @@ map: 59.0 m above the sea in the north-west, 62.4 m in the east, 65.3 m in the s
 
 From the aerial photo of 2025. **Seen.** Kårhuset (456,2042): moss on both sides of a long glazed strip, a paved terrace in the south-west, black sheet over the eastern part, a pale slab in the south with
 six rooflights in the felt before it. Kopparbunken (812,2195): the walls are green, but the roof is dark red-brown, six slopes that meet in a point, with a rib up the middle of each.
-**Measured,** roof edges of the city's survey, metres above the ground beside them: the main house and the assembly hall 12.2; the passages round the yard and the terrace 4.6 to 4.8; the house of 1952 has its eaves at 7.1 to the yard and 4.3 (north) or 6.5 (south) to the east; the southern hall falls in one slope from 10.7 at the yard to 4.0 at the terrace. The tall brick front with the glass balcony looks on the square with the white frame, from 445,1998 to 466,2032: the shadow of its glass roofs shows there. **Read off a shadow:** the ridge of 1952, about 12.5. **Assumed:** the windows on the backs, the glass of the southern hall, the brick of its walls.
+**Measured,** roof edges of the city's survey, metres above the ground beside them: the main house and the assembly hall 12.2; the passages round the yard and the terrace 4.6 to 4.8; the house of 1952 has its eaves at 7.1 to the yard and 4.3 (north) or 6.5 (south) to the east; the southern hall falls in one slope from 10.7 at the yard to 4.0 at the terrace. The tall brick front with the glass balcony looks on the square with the white frame, from 445,1998 to 466,2032: the shadow of its glass roofs shows there. **Read off a shadow:** the ridge of 1952, about 12.5. **Assumed:** the windows on the backs, the glass of the southern hall towards the yard, the brick of its walls.
+
+From the owner's photographs (reference only), `src/features/landmarks/union-fronts.js`. **Seen.** The gable of 1952 on the square: closed dark brick, wine-red verges that stand out a metre on small brackets, a balcony with a railing of
+upright bars and one glazed door, a black double door below it, a low window near the western corner, a round disc under the ridge. The restaurant on the terrace: nine bays of dark panes in grey frames between brick piers on a brick parapet, double
+doors in the third and the last one, a grey eave, six wedge-shaped lanterns of glass and zinc on the felt. **Left out:** the names, and the steps before both, because the ground there is even in the game. **Read to about half a metre:** where things stand along the walls.
+
+**The school of architecture** (578,2155), from the owner's photograph. Upright windows close together in even rows, a thin row under the copper, dark brick under the green slats. The dark slanted awnings on its eastern side are left out.
 
 Behind Kårhuset the map has a house at 476,1998. It is an open white frame, 25 m by 7 m in five bays. **Read off its shadow:** 6 m high. **Assumed:** where its posts stand.
+What looks like more of the frame to the north of it in the aerial photo is its shadow on the paving: dark lines there, white ones on the frame.
+The dark field in the copper roof of the link beside it (425,1990) is no open pit either: it is the shadow of the raised part of that roof, 5 m due north, as the 11.5 m hall beside it throws one of 19 m.
+Fribergsgatan's middle house (1164,1964) has two broad dormers under pale sheet towards the west; the corner of the EDIT block (764,2148) two fields of pale green copper. **Seen** in the aerial photo of 2025, with the lean of each roof taken out.
 The tall houses at 730,2740 have rows of solar panels, the two northern wings plants.
+
+# Johannebergsskolan's yard
+
+`src/yards/johannebergsskolan-yard.js`, from the aerial photo of 2025, to about half a metre. **Seen.** A green ball court of 20 by 11 m, a small one of 12 by 4 m where the base map still has a shed, curved walls with places inside them, a long planted bed with bicycles in the
+middle, benches, two frames with swings on grey ground in the west. **Assumed:** how high the fences are (3 m behind the goals, 1.1 m along the sides), where one walks through them, the lines on the large court, which shrubs grow in the bed, that the frames are swings.
+**The gym** (1081,1825): low rooms round a hall that rises about 2.8 m over them, from the length of its shadow.
 
 # The old hospital, the water tower and the campus houses round them
 
@@ -141,6 +156,13 @@ outline and eaves (57.8 m). **Seen from above:** the posts, the flat middle, a c
 its northern end; the southern wing white panels over its windows and a green copper edge; the northern part two storeys; a round stair of brick between them; white cloth held out over some windows; a low hall of glass with a porch. **Measured:** outlines, and
 57.1 m for the top of the main part, 54.0 m for the northern one. **Seen from above:** grey felt, the boxes on the roofs. **Guessed:** the walls towards the hill.
 
+**The library's southern end** (705,1912; `src/features/landmarks/chalmers-library.js`). **Read off the owner's photograph:** a glass door with a broad pane beside it under a white beam, the name in white letters, and to the west one above the other a broad window, a tall one behind a white balcony on posts and a casement, with a caged ladder to the roof;
+heights and places from the photo's perspective, to about 0.3 m. **Seen from above:** solar panels in rows on the southern half of the offices, roof lights in rows and pale sheet on the hall.
+
+**Maskin, the long slab** (706,2035; `workSlab`). **Read off the owner's photograph:** five storeys, upright windows close together, taller ones on the ground floor, and up the southern end a strip of glass and white panels in turn. The aerial photo of 2025 shows some more windows high up in that end, too small to place: left out.
+
+**The square before Sven Hultins gata 8** (612,2330): setts with a path of red brick to the doors, as in the owner's photograph; its edge is where the aerial photo changes colour. `SQUARES` in `pipeline/johanneberg_ground.py`.
+
 **Sven Hultins gata 8** (629,2320; `src/features/landmarks/sven-hultins-gata-8.js`). **Read off the owner's photograph:** plum-red brick with corner piers, rows of broad windows of dark metal under a thin green line, brown copper at the top, a ground floor of glass
 between close uprights, low parts of darker brick in front, the way in under a slab of concrete, a path of red brick, a bent bench, and the sculpture of two brick pillars that lean apart. **Measured:** outlines and roofs (61.5 to 63.9 m, the low ones 52.7 m). **Worked out:** the
 sculpture stands about 10 m from the wall (from the photograph's perspective) and is about 9 m high (its shadow against that of the house). **Guessed:** the northern and southern high parts, drawn like the middle one, and the walls towards the yard. Not drawn: the rings of setts round the sculpture.
@@ -151,7 +173,7 @@ Soliden beside it: brown brick, two rows of large square panes, a band of concre
 stand, Soliden's shallow roof. **Guessed:** the walls away from the court, the ridge (4.7 m above the eaves, by the photograph's perspective), the door over the steps in the southern wing. The map's low roof at 495,1868 is the canopy.
 
 **The power plant** (624,2000; `src/features/landmarks/campus-power-plant.js`). **Read off two photographs of the owners:** a tower of red brick between columns and beams of grey concrete, a band of panes in every storey, the northern end bare with a red box for a hoist
-at its top; a part in plates of silver-grey sheet, a stair behind glass between them; rails and chimneys on the roof; a steel silo on legs. **Measured:** the outline, the tower's eaves 82.1 m above the sea (25 m over the ground; the game had 15 m), the plated part 78.3 m.
+at its top; a part in plates of silver-grey sheet, a stair behind glass between them; rails and chimneys on the roof; a steel silo on legs. **Measured:** the outline, the tower's eaves 82.1 m above the sea (25 m over the ground; the game had 15 m), the plated part 78.3 m. The roof of the part in plates is pale sand, not dark felt (aerial photo of 2025); that part is 21.3 m high in the survey, lower only than the tower.
 **Seen from above:** what stands on the roofs; the height of the north-eastern part by how far its walls lean. **Guessed:** the walls in the east and south, the silo's height. The map's outline lay up to 4 m too far west. The wing the map has at 606,1980 measures under 2 m: gone.
 
 **Linsen** (718,2143; `src/features/landmarks/linsen.js`), 1998 to 2001. **Written** by the block's owner: a house made entirely of glass, set across the court of the EDIT block, on purpose unlike the brick round it. **Seen** in the other owner's photograph:
@@ -181,3 +203,12 @@ of wall whose windows sit higher or lower than their neighbours', as on a stairw
 **Measured** (by the mappers): where the doors are, to about half a window bay. **Guessed:** twenty-three doors on seventeen houses that nobody has mapped (`BY_HAND` in `districts/entrances.js`), in the middle of the wall
 towards the street or path in the aerial photo; and how high the ground floor lies inside. Houses without a mapped door keep those the game invents.
 To do the same for another district: `python3 -I pipeline/entrances.py RAW_DIR "Its Name"`.
+
+**Roofs of the brick blocks of Nedre Johanneberg** (640 to 900, 1505 to 1770), read off the city's aerial photo of 2025 house by house: rows of four or five dormers on the street side at Gibraltargatan and across the block from it,
+red sheet on many slopes towards the yards, roof terraces and broad dormers. The places are in `src/buildings/districts/johanneberg-tops.js`. In kvarteret Entitan the photo leans about 3.5 m to the west. **Guesses:** the height of each dormer, what its front looks like;
+a white tarpaulin over the yard side at 723,1541 in the photo is building work and left out.
+
+**From above in Övre Johanneberg** (760 to 1230, 1860 to 2260), read off the same photo. The flat roofs of red sheet are bleached: a dull pink-brown, not brick red (`bleached` in `districts/johanneberg.js`). Olof Rudbecksgatan's houses share one tiled roof
+with a hip at either end; there the photo leans, and the true place is 2 m further east and 4 m further north than it shows. The black house at 760,1957 has white ducts and coolers over its whole roof (1.7 m west, 8 m south of where the photo shows them).
+The ground between the slabs: asphalt with marked bays along the streets, listed in `pipeline/asphalt_yards.py`. On the lawns: a pavilion with a terrace (1012,2083), a round place to grill (1012,2225), a small playground in the wood (1152,2005).
+Johannebergsskolan's southern yard: a round red court with a low wall round half of it, paint on the asphalt, earth under the trees. **Guesses:** the height of ducts, walls and pavilion; what the climbing net looks like from the side.
