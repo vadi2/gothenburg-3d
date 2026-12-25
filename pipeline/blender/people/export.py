@@ -104,6 +104,10 @@ def add(o, spot, faces=None, window=None):
         for g in v.groups:
             if g.group in group: S[v.index, group[g.group]] += g.weight
     empty = S.sum(1) < 1e-4; S[empty, names.index('mixamorig:Head')] = 1; S /= S.sum(1, keepdims=True)
+    if spot in ('legs', 'top'): # a point that goes with other bones than all around it would stick out as a spike when they sit down
+        near = np.zeros_like(S); count = np.zeros(len(P)); E = np.array([e.vertices[:] for e in me.edges])
+        for a, b in (E.T, E.T[::-1]): np.add.at(near, a, S[b]); np.add.at(count, a, 1)
+        near /= np.maximum(count, 1)[:, None]; odd = np.abs(S - near).sum(1) > .6; S[odd] = near[odd]; print(spot, 'odd weights', odd.sum())
     posed[spot] = P
     if rig.data.pose_position == 'POSE':
         M = np.array([np.array(rig.matrix_world @ rig.pose.bones[n].matrix @ rig.data.bones[n].matrix_local.inverted() @ rig.matrix_world.inverted()) for n in names])
@@ -135,7 +139,9 @@ def cloth(o, spot):
     """The picture of a garment; what is not cloth in it (bright orange) takes the colour of the cloth, or it shines through at the hems."""
     c, n = images(o); p = mend(picture(c, 'RGBA'), spot); a = np.asarray(p).astype(np.float32).copy(); off = np.abs(a[..., :3] - (240, 102, 0)).max(2) < 60
     if off.mean() > .05: off = np.asarray(Image.fromarray(np.uint8(off * 255)).filter(ImageFilter.MaxFilter(5))) > 0; a[off] = 0; a[~off, 3] = 255; p = spread(Image.fromarray(np.uint8(a)), True)
-    return dye(p.convert('RGB'), spot), n
+    p = dye(p.convert('RGB'), spot)
+    if spot == 'top' and 'knobs' in more: a = np.asarray(p).copy(); a[a.max(2) < 14] = rgb(more['knobs']); p = Image.fromarray(a) # black squares of buttons
+    return p, n
 def curls(img):
     """Tight curls: small bright rings on dark, whatever the picture was."""
     rng = np.random.default_rng(2); w, h = img.size; c = np.array(rgb(more['hair']), np.float32)
@@ -147,11 +153,12 @@ def paste(img, spot, window=(0, 0, 1, 1), on=None, box=Image.LANCZOS):
     x, y, w, h = SPOT[spot]; a, b = img.size; u0, v0, u1, v1 = window
     (on or colour).paste(img.crop((int(u0 * a), int((1 - v1) * b), int(u1 * a), int((1 - v0) * b))).resize((w, h), box), (x, y))
 
-def under(P, S, T, U):
+def under(whole, S, T, U):
     """Which triangles of the trousers stay: not those covered by what hangs over them, which would shine through where it lies close."""
     P = posed['legs']; K = next(p[3] for p in parts if p[0] == 'top'); top = BVHTree.FromPolygons(posed['top'].tolist(), K.tolist()); mid = P[:, :2].mean(0); hid = np.zeros(len(P), bool)
     for i, p in enumerate(P):
-        way = Vector((*(p[:2] - mid), 0)).normalized(); hid[i] = all(top.ray_cast(Vector(p) - way * .035 - Vector((0, 0, low)), way, .1)[0] for low in (0, .012, .025))
+        way = Vector((*(p[:2] - mid), 0)).normalized(); over = [bool(top.ray_cast(Vector(p) - way * .035 - Vector((0, 0, low)), way, .1)[0]) for low in (0, .012, .025)]; hid[i] = all(over)
+        if over[0]: back = .02 * np.array(way); posed['legs'][i] -= back; whole[i] -= back # what stays at the hem lies behind it, also while walking
     return ~hid[T].all(1)
 trousers = lambda o: any(k in o.name for k in ('jean', 'pants', 'trouser'))
 drapes = sorted((o for o in O if o.name.endswith('-drape')), key=trousers) # the top first
@@ -162,7 +169,7 @@ for o in drapes:
     add(o, spot, under if spot == 'legs' and not tucked else None); c, n = cloth(o, spot); paste(c.convert('RGBA'), spot)
     if n: paste(mend(picture(n, 'RGB'), spot), spot, on=normal)
 body = O['Human']
-def vest(tint):
+def vest():
     """A T-shirt under an open collar, or the skin there: the chest of the body itself, a little larger, cut off straight round the neck."""
     shown = [m for m in body.modifiers if m.show_viewport and m.type == 'MASK']
     for m in shown: m.show_viewport = False
@@ -172,21 +179,27 @@ def vest(tint):
     neck = rig.pose.bones['mixamorig:Neck'].head; bm = bmesh.new(); bm.from_mesh(me); own = bm.verts.layers.deform.active
     skin_ = {g.index for g in body.vertex_groups if g.name == 'body'}
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if (skin_ and not skin_ & set(v[own].keys())) or v.co.z < neck.z - more.get('bib', .3) or sum(w for g, w in v[own].items() if g in far and groups[g].startswith('mixamorig')) > .75], context='VERTS')
+    K = next(p[3] for p in parts if p[0] == 'top'); top = BVHTree.FromPolygons(posed['top'].tolist(), K.tolist()); bm.normal_update()
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if ((v.co - neck).length > .08 if v.co.y > neck.y else abs(v.co.x) > .13) and top.ray_cast(v.co - v.normal * .02, v.normal, .1)[0]], context='VERTS') # covered: an arm that swings would push it out at the shoulder
     bm.normal_update()
     for v in bm.verts: # away from the collar it sinks into the body, or it shows through what is worn over it
-        deep = max(0, min(1, ((v.co - neck).length - .08) / .05)) * max(0, min(1, (abs(v.co.x) - .04) / .03) if v.co.y < neck.y else 1); v.co += v.normal * (.004 - .016 * deep)
-    bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=neck + Vector((0, -.05, -.004)), plane_no=(0, -.42, .91), clear_outer=True)
+        deep = max(0, min(1, ((v.co - neck).length - .08) / .05)) * max(0, min(1, (abs(v.co.x) - .04) / .03) if v.co.y < neck.y else 1); v.co += v.normal * (.0006 - .0126 * deep if bare else .004 - .016 * deep)
+    bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=neck + Vector((0, -.05, .016 if bare else -.004)), plane_no=(0, -.42, .91), clear_outer=True)
     bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('vest', me); o.matrix_world = body.matrix_world; bpy.context.scene.collection.objects.link(o)
     for g in groups:
         if g not in o.vertex_groups: o.vertex_groups.new(name=g)
-    add(o, 'vest'); x, y, w, h = SPOT['vest']; colour.paste((*rgb(tint), 255), (x, y, x + w, y + h))
+    if bare: # the skin of the chest itself, so that it goes on from the neck
+        uv = np.array([d.uv[:] for d in me.uv_layers.active.data]); add(o, 'vest', None, window := (*(uv.min(0) - .002), *(uv.max(0) + .002))); paste(skin.convert('RGBA'), 'vest', window); paste(rough, 'vest', window, normal)
+    else: add(o, 'vest'); x, y, w, h = SPOT['vest']; colour.paste((*rgb(more['vest']), 255), (x, y, x + w, y + h))
 bare = 'bare' in more
-if bare or 'vest' in more: vest(more['skin' if bare else 'vest'])
 skin = [n.image for m in body.data.materials if m for n in nodes(m.node_tree) if n.type == 'TEX_IMAGE' and n.image and n.image.size[0] > 1000]
 skin = next(i for i in skin if not any(k in i.name.lower() for k in ('nrm', 'spec'))); print('skin', skin.name)
 skin = picture(skin, 'RGB'); rough = bumps(skin, .05)
 if 'skin' in more: # its own spots and blushes, around another colour
     a = np.asarray(skin).astype(np.float32); u0, v0, u1, v1 = SKIN['face']; h, w = a.shape[:2]; f = a[int((1 - v0 - .6 * (v1 - v0)) * h):int((1 - v0 - .4 * (v1 - v0)) * h), int((u0 + .5 * (u1 - u0)) * w):int((u0 + .8 * (u1 - u0)) * w)].reshape(-1, 3); mid = np.median(f, 0); a = np.power(np.clip(a / mid, .01, 3), 1.15) * rgb(more['skin']); skin = Image.fromarray(np.uint8(np.clip(a, 0, 255)))
+if 'calm' in more: # spots and freckles weaker
+    a = np.asarray(skin).astype(np.float32); b = np.asarray(skin.filter(ImageFilter.GaussianBlur(skin.width / 120))).astype(np.float32); skin = Image.fromarray(np.uint8(np.clip(b + (a - b) * more['calm'], 0, 255)))
+if bare or 'vest' in more: vest()
 for spot, w in SKIN.items():
     add(body, spot, lambda P, S, T, U: ((U.min(1) >= w[:2]) & (U.max(1) <= w[2:])).all(1), w); paste(skin.convert('RGBA'), spot, w); paste(rough, spot, w, normal)
 for o in O:
@@ -278,11 +291,20 @@ bpy.context.view_layer.update()
 for o in all_: o.select_set(True)
 bpy.context.view_layer.objects.active = all_[0]; bpy.ops.object.bake(type='AO', margin=8, use_clear=False)
 a = np.empty(W * H, np.float32); shade.pixels.foreach_get(a); a = Image.fromarray(np.uint8(np.clip(a.reshape(H // 2, W // 2, 4)[::-1, :, 0], 0, 1) * 255)); a.save(out + '/shade.png')
+if 'dots' in more: x, y, w, h = [v // 2 for v in SPOT['top']]; q = (x, y, x + w, y + h); a.paste(a.crop(q).filter(ImageFilter.MaxFilter(21)).filter(ImageFilter.MinFilter(21)), q) # spots under buttons
 a = np.asarray(a.filter(ImageFilter.GaussianBlur(1)).resize((W, H), Image.BICUBIC)).astype(np.float32)[..., None] / 255; k = np.ones((H, W, 3), np.float32)
 x, y, w, h = SPOT['top']; a[y:y + h, x:x + w] = np.maximum(a[y:y + h, x:x + w], .5) # who sits lifts the arms: no black stain beside the chest then
 for spot in SPOT: # light goes through skin: its shade is red and weak
     x, y, w, h = SPOT[spot]; k[y:y + h, x:x + w] = (.35, .55, .6) if spot in SKIN or spot == 'vest' and bare else (.5, .5, .5) if spot in ('hair', 'eyes') else 0 if spot in ('lashes', 'brows') else (.7, .7, .7)
-c = np.asarray(colour).astype(np.float32).copy(); c[..., :3] *= 1 - k * (1 - a); colour = Image.fromarray(np.uint8(np.clip(c, 0, 255)), 'RGBA')
+c = np.asarray(colour).astype(np.float32).copy(); c[..., :3] *= 1 - k * (1 - a)
+if 'curls' not in more: # the scalp takes the colour of the hair over it: no dark crack in a parting
+    x, y, w, h = SPOT['hair']; q = c[y:y + h, x:x + w]; tint = np.median(q[q[..., 3] > 200][:, :3], 0) * 1.1; on = Image.new('L', (W, H)); d = ImageDraw.Draw(on); brow = posed['brows'][:, 2].max() + .02
+    for spot, _, _, T, V, _ in parts:
+        if spot == 'face':
+            for t, v in zip(T, V):
+                if posed[spot][t, 2].min() > brow: d.polygon([(x * W, y * H) for x, y in v], fill=255)
+    on = np.asarray(on.filter(ImageFilter.GaussianBlur(6))).astype(np.float32)[..., None] / 255 * np.clip((.5 - a) / .3, 0, 1); c[..., :3] = c[..., :3] * (1 - on) + tint * on
+colour = Image.fromarray(np.uint8(np.clip(c, 0, 255)), 'RGBA')
 wipe()
 if 'curls' not in more: strands('combed' in more)
 colour.save(out + '/colour.png'); normal.save(out + '/normal.png')

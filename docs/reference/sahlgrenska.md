@@ -2,7 +2,7 @@
 
 Between x -655 and -120, z 2400 and 3010. **Written** = the city museum's *Kulturhistoriskt värdefull bebyggelse i Göteborg*, volume 1 part 2; **photo** = the city's
 aerial photos of 2021, 2023 and 2025 (Ortofoto, CC0), which show south fronts, north fronts and roofs (see [norra-guldheden.md](norra-guldheden.md)); **map** = the
-city's base map (Baskarta, CC0); a **guess** is marked. Looks: `src/buildings/districts/sahlgrenska.js`.
+city's base map (Baskarta, CC0); a **guess** is marked. Looks: `src/buildings/districts/sahlgrenska.js` and `sahlgrenska-roofs.js`.
 
 - **The ward slab** (written: 1957 to 1958, more than 15 floors; drawn with 18, a guess). Measured in the photos: 141 × 12 m, from about -398,2743 to -285,2830. The north wall is pale yellow brick with
   small windows, the south wall and the western end are red brick, the roof grey between white edges, a lift house in copper on top. Map: the edge of its roof lies 92.8 m above the sea,
@@ -20,4 +20,12 @@ city's base map (Baskarta, CC0); a **guess** is marked. Looks: `src/buildings/di
 - **Cut along their roofs** in `pipeline/blocks/sahlgrenska.py` (map; each piece with the height of its own edge): the central complex, -329,2800, one block of 22.6 m before, in 15 pieces of 3.3 to 24.2 m;
   the old pavilion on the hill, -607,2720 (28.3 m with parts of 6.1 and 9.1 m, was 6.9 m all over); clinical pathology, -187,2652 (16.7 m, low parts of 4.2 to 10.5 m); -232,2704. The planted roof at -210,2611 lies 1.9 m above the ground, it was 9.2.
 - **Cut along their roofs** in `pipeline/blocks/anggarden.py` (photo and map): the cancer clinic at -276,2640, the pavilion at -554,2725, the old institution at -625,2465.
+- **Roofs seen from the air** (photo of 2025; `src/buildings/districts/sahlgrenska-roofs.js`): between the wings of the cancer clinic, -243,2660, nine roofs at different heights in olive, copper and grey, one
+  with a red edge. Pale dormers in both slopes of -246,2620, small brown ones all along -655,2695, four to the yard at -411,2597, two decks with machines in the copper of -475,2578. The nursing home at
+  -630,2470 has blue-grey sheet and two round turrets to the road. **Guess:** how far each of the nine stands up (0.5 to 3.3 m), the height of the turrets.
+  Left out: the triangular dormers in the ends of -411,2597, the small dormers of the nursing home.
 - **Guess:** the walls of most later houses, floors of the wings.
+- **Three covered walkways** in a line from Medicinareberget to the hospital (`src/features/landmarks/per-dubbsgatan-walkway.js`), heights in the game, roof edges from the base map: over Medicinaregatan, -350,2564, roof at 66.3 m,
+  under it the road at 57; over Per Dubbsgatan, -337,2620, roof at 54.2; over Blå stråket, -332,2685, roof at 54.7 m, 18 m over the square, on two pairs of thick round columns, 9 m to each side of the middle (their shadows in the photo of 2025).
+  **Guess:** windows, how thick they are, the legs of the first.
+- **Heights compared with the base map** for every house north of z 2900: corrected were the house by the street at -200,2789 (a rim of two storeys under a white roof, 6.1 m, and the hall inside it, set back 2.5 to 4.7 m, whose 9.5 m stay a guess from its shadow), the low house at -348,2513 (5.9 m) and the pavilion in Slottsskogen at -1638,1847.

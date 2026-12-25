@@ -6,6 +6,9 @@ import { readFileSync } from 'node:fs';
 import FLOORS_NORTH from '../src/buildings/districts/floors-grimmered.js';
 import FLOORS_SOUTH from '../src/buildings/districts/floors-grimmered-south.js';
 import FLOORS_WEST from '../src/buildings/districts/floors-grimmered-west.js';
+import FLOORS_MOLNDAL from '../src/buildings/districts/floors-molndal.js';
+import FLOORS_GULDHEDEN from '../src/buildings/districts/floors-guldheden.js';
+import FLOORS_NORRA from '../src/buildings/districts/floors-norra-guldheden.js';
 import { boxMiddle, houseAt } from '../src/buildings/districts/settle.js';
 import { gabledRoof, houseFrame } from '../src/buildings/gables.js';
 import { drawSolar, solarFields } from '../src/buildings/panels.js';
@@ -22,7 +25,7 @@ import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
 const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
-const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST];
+const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL];
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js');
