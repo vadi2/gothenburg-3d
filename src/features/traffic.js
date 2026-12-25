@@ -21,7 +21,7 @@ import { LIVERY_COLOUR, LIVERY_PARS, LIVERY_VERTEX, liveries } from './cars/live
 import { PLATE_COLOUR, PLATE_PARS, PLATE_VERTEX, PLATE_VERTEX_PARS, plateSigns } from './cars/plates.js';
 import { carShapes } from '../traffic/car-shapes.js';
 import { CARS, PAINTS } from './cars/specs.js';
-import { RUBBER_COLOUR, RUBBER_PARS, RUBBER_VERTEX, RUBBER_VERTEX_PARS } from './cars/rubber.js';
+import { RUBBER_COLOUR, RUBBER_PARS, RUBBER_VERTEX, RUBBER_VERTEX_PARS, WHEEL_NORMAL } from './cars/rubber.js';
 import { EVERYDAY, EVERYDAY_PAINT } from '../traffic/everyday.js';
 
 // speed: m/s, density: vehicles per metre of lane, rank: used to prefer the bigger road at junctions.
@@ -1730,10 +1730,9 @@ export function vehicleShader(material, night, glass) {
         uniform float uNight;
         int P;
         vec3 spin(vec3 v) {
-          if (P != P_WHEEL && P != P_STEERED_WHEEL) return v;
-          float c = cos(motion.y), s = sin(motion.y);
-          v.yz = vec2(c * v.y - s * v.z, s * v.y + c * v.z);
-          if (P == P_STEERED_WHEEL) { c = cos(motion.w); s = sin(motion.w); v.xz = vec2(c * v.x + s * v.z, c * v.z - s * v.x); }
+          bool rolls = P == P_WHEEL || P == P_STEERED_WHEEL; float c, s;
+          if (rolls) { c = cos(motion.y); s = sin(motion.y); v.yz = vec2(c * v.y - s * v.z, s * v.y + c * v.z); }
+          if (P == P_STEERED_WHEEL || P == P_STEERED) { c = cos(motion.w); s = sin(motion.w); v.xz = vec2(c * v.x + s * v.z, c * v.z - s * v.x); }
           return v;
         }`)
       .replace('#include <color_vertex>', `#include <color_vertex>
@@ -1788,7 +1787,7 @@ export function vehicleShader(material, night, glass) {
 #include <color_fragment>
 ${glass ? PANE_EDGE : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) { metalnessFactor = 1.0; roughnessFactor = 0.12; diffuseColor.rgb *= bowl; }'}`)
+${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) { metalnessFactor = 1.0; roughnessFactor = 0.12; diffuseColor.rgb *= bowl; }' + WHEEL_NORMAL + 'if (alloy > 0.0) { metalnessFactor = 0.9 * alloy; roughnessFactor = 0.34; }'}`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurface.y;')
         .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= vSurface.z${glass ? '' : ' * (1.0 - film)'};
@@ -1827,7 +1826,7 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
 #include <color_fragment>
 ${glass ? PANE_EDGE : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`)
+${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;' + WHEEL_NORMAL}`)
       .replace('#include <opaque_fragment>', `
         outgoingLight += vLamp${glass ? '' : ' * glow'};
         #if NUM_HEMI_LIGHTS > 0
@@ -1846,7 +1845,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;'}`
           bool isPane = ${glass ? 'true' : 'vCabin.y > 0.5'}; // glass sends back less of the sky than lacquer
           if (isPane) mirrored = mix(mirrored, sky * (0.35 + 1.5 * seen.g * seen.g), seen.a);
           float fresnel = (isPane ? 0.05 : 0.07) + 0.8 * pow(1.0 - saturate(dot(normal, eye)), 5.0);${glass ? '' : '\n          if (bowl > 0.0) fresnel = 0.65 * bowl;'}
-          float gloss = vGloss${glass ? '' : ' * (1.0 - film)'}, flakes = vFlakes${glass ? '' : ' * (1.0 - film)'}; // none through dirt
+          float gloss = vGloss${glass ? '' : ' * (1.0 - film)'}, flakes = ${glass ? 'vFlakes' : 'max(vFlakes * (1.0 - film), alloy)'}; // none through dirt
           vec3 shine = gloss * fresnel * RECIPROCAL_PI * mirrored;
           ${glass ? '' : 'if (sheen > 0.0) shine += (sheen + 0.35 * pow(1.0 - saturate(dot(normal, eye)), 4.0)) * RECIPROCAL_PI * mix(road, sky, smoothstep(-0.5, 0.8, up)) * 0.6;'}
           ${glass ? '' : `if (flakes > 0.0) { // flakes of metal under the lacquer mirror the street too, blurred and in the colour of the paint

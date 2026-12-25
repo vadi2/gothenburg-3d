@@ -2,13 +2,17 @@
 // light and carry dust; drawn as pure black, wheel, arch and sill run together into one dark hole.
 // Paint gets the film that a wet road leaves: low on the sides, thick behind the wheels.
 // vBare: on a tyre where from the hub, in radii (y, z), and 2 + metres across the tread; on plastic z = 1; in a headlamp z = 4;
+// on the metal of a wheel 6, on its brake disc 8, both plus the metres it lies behind the face of the tyre;
 // on paint z = -1 and x, y where the axles are.
 
 export const RUBBER_VERTEX_PARS = 'varying vec3 vBare; flat varying float vWorn;';
 export const RUBBER_VERTEX = `
   vBare = vec3(0.0); vWorn = fract(looks * 23.0);
   if ((P == P_WHEEL || P == P_STEERED_WHEEL) && color.r > 0.006 && color.r < 0.0098 && hub.y > 0.0) vBare = vec3((position.yz - hub.yz) / hub.y, 2.0 + abs(position.x - hub.x));
-  else if (P == P_FIXED && color.r > 0.0098 && color.r < 0.016) vBare.z = 1.0;
+  else if ((P == P_WHEEL || P == P_STEERED_WHEEL) && color.r > 0.05 && hub.y > 0.0) {
+    bool disc = color.r > 0.088 && color.r < 0.1035; // DISC and RUST in traffic/models.js
+    if (disc || abs(color.r - color.b) < 0.06) vBare = vec3((position.yz - hub.yz) / hub.y, (disc ? 8.0 : 6.0) + clamp(0.105 + abs(hub.x) - abs(position.x), -0.1, 0.3)); // spokes of wood stay as they are
+  } else if (P == P_FIXED && color.r > 0.0098 && color.r < 0.016) vBare.z = 1.0;
   else if (P == P_GLOSSY && color.r > 0.022 && color.r < 0.0245 && color.b > 0.032 && color.b < 0.034) vBare.z = 4.0;
   if (P == P_PAINTED) {
     vBare = vec3(hub.x, hub.z, -1.0); // where its axles are; 0, 0 = not on the sides
@@ -27,8 +31,21 @@ float bareLine(float at, float half_, float px) { return 1.0 - smoothstep(half_ 
 
 /** Changes diffuseColor; sheen: how much of the sky a dull surface sends back when seen along it. */
 export const RUBBER_COLOUR = `
-float sheen = 0.0, film = 0.0; // film: how much of the lacquer lies under dirt
-if (vBare.z > 3.5) { // the bottom of the lamp, 5 cm behind the glass: dark steps that shift as one walks past
+float sheen = 0.0, film = 0.0, alloy = 0.0, combed = 0.0; // film: how much of the lacquer lies under dirt; alloy: of bare metal is clean; combed: turned on a lathe
+if (vBare.z > 5.0) {
+  float r = length(vBare.xy), px = fwidth(r), fine = 1.0 - smoothstep(0.002, 0.012, px);
+  float dust = 0.55 * bareNoise(vBare.xy * 7.0 + vWorn * 60.0) + 0.45 * mix(0.5, bareNoise(vBare.xy * 42.0), fine);
+  if (vBare.z > 7.5) { // the brake: a bright worn ring, scored all round, with rust where no pad reaches
+    float worn = smoothstep(0.3, 0.315, r) * (1.0 - smoothstep(0.505, 0.515, r)), score = mix(0.5, bareNoise(vec2(r * 330.0, 2.0)), fine);
+    diffuseColor.rgb = mix(vec3(0.09, 0.058, 0.041) * (0.5 + dust), vec3(0.34, 0.335, 0.33) * (0.72 + 0.5 * score), worn);
+    alloy = 0.85 * worn; combed = 0.8 * worn;
+  } else { // cast alloy or pressed steel: bright in front; dark, and brown with brake dust, the farther in
+    float deep = vBare.z - 6.0, inside_ = smoothstep(0.02, 0.09, deep);
+    float dirt = clamp((0.1 + 0.75 * vWorn) * (0.25 + 0.75 * inside_ + 0.35 * smoothstep(0.35, 0.2, r)) * (0.35 + 1.1 * dust), 0.0, 0.85);
+    diffuseColor.rgb = mix(diffuseColor.rgb * 0.95, vec3(0.062, 0.052, 0.043), dirt) * mix(1.0, 0.3, smoothstep(0.02, 0.17, deep));
+    alloy = 1.0 - dirt; combed = 0.25 * (1.0 - inside_);
+  }
+} else if (vBare.z > 3.5) { // the bottom of the lamp, 5 cm behind the glass: dark steps that shift as one walks past
   vec3 p = vInside + normalize(vInto) * 0.05;
   float at = p.y / 0.021, px = fwidth(at), step_ = fract(at);
   float rib = mix((1.0 - smoothstep(0.0, 0.3, step_)) * smoothstep(0.0, 0.08, step_), 0.15, smoothstep(0.3, 0.8, px));
@@ -69,4 +86,11 @@ if (vBare.z > 3.5) { // the bottom of the lamp, 5 cm behind the glass: dark step
   film = min(0.8, (0.35 + 0.65 * vWorn) * (0.7 * low * low + 0.85 * wheel) * (0.45 + 0.5 * cloud + 0.35 * run) * (0.7 + 0.6 * fine));
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.115, 0.104, 0.09), film);
   diffuseColor.rgb *= 1.0 - 0.35 * (1.0 - smoothstep(0.1, 0.45, at.y)); // little light comes in under a car
+}`;
+
+/** Metal turned on a lathe spreads what it mirrors across its rings: two bright fans that stand still while the wheel turns. */
+export const WHEEL_NORMAL = `
+if (combed > 0.0) {
+  float r = length(vBare.xy); vec3 along = dFdx(vViewPosition) * dFdy(r) - dFdy(vViewPosition) * dFdx(r); // the way in which r stays the same
+  if (dot(along, along) > 0.0) { along = normalize(along); vec3 to = normalize(vViewPosition); normal = normalize(mix(normal, normalize(to - along * dot(to, along)), combed * 0.5)); }
 }`;
