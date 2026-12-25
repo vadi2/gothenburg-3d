@@ -14,6 +14,7 @@ import { pavedGardens } from './paving.js';
 import { PAD } from './doors.js';
 import { placePlots } from './plots.js';
 import { placeSurveyed, openGates } from './surveyed-edges.js';
+import { placeSteps } from './garden-steps.js';
 import { placeGardens } from './gardens.js';
 import { byPlanks } from '../bridges/plank-shore.js';
 import { placePlanters } from './planters.js';
@@ -47,7 +48,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
  * their length along (sin rot, cos rot), and how many there are of each sort.
  */
 export function* placeRows(ctx) {
-  const data = yield* layersOf(ctx, ['landuse', 'roads'], { bedrock: { bedrock: [] }, 'plot-edges': {}, 'garden-paving': { areas: [], paved: [] } });
+  const data = yield* layersOf(ctx, ['landuse', 'roads'], { bedrock: { bedrock: [] }, 'plot-edges': {}, 'garden-steps': {}, 'garden-paving': { areas: [], paved: [] } });
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
   const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bay: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, court: 0, koloni: 0, seat: 0, bush: 0, survey: 0 };
@@ -125,7 +126,10 @@ export function* placeRows(ctx) {
     }
   };
 
-  const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { add, doors, post, onTrack: (x, z) => rails.at(x, z).some((r) => distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 4) });
+  const onTrack = (x, z) => rails.at(x, z).some((r) => distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 4);
+  const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { add, doors, post, onTrack });
+  const steps = yield* placeSteps(ctx, data['garden-steps'], { doors, onTrack, post, edges: rows, occupy: (x, z) => taken.insert([x, z], x, z, x, z) });
+  count.stairs = steps.count;
 
   // Round the places to sit: a hedge or shrubs along the back, and often at one side.
   for (const p of ctx.sitting ?? []) {
@@ -267,5 +271,5 @@ export function* placeRows(ctx) {
   const sites = data.landuse.landuse.filter((l) => l.c === 'construction' || l.c === 'brownfield').map((l) => { const ring = flatToXZArray(l.r[0]); return { ring, b: ringBounds(ring) }; });
   const onSite = (x, z) => sites.some(({ ring, b }) => x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, ring));
   const planters = yield* placePlanters(ctx, new Set([...homes.map.values()].flat()), { free: (x, z) => free(x, z, 1.4, 0, true), paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z) && !onSite(x, z), crowded, add, skip: (x, z) => x > MARKET[0] && x < MARKET[2] && z > MARKET[1] && z < MARKET[3] || Math.hypot(x - KUGGEN_MIDDLE[0], z - KUGGEN_MIDDLE[1]) < 55 }); // photos show none round Kuggen
-  return { rows, count, gardens, planters, rocks };
+  return { rows, count, gardens, planters, rocks, steps: steps.rows };
 }
