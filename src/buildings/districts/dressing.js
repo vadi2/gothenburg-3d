@@ -3,7 +3,7 @@
 // piers of brick (`piers`, `from` a height), slits of light in a closed wall of `boards` (`slits`), boards `between` two windows,
 // a sloping ledge of sheet along the first floor (`ledge`) and upright strips where two walls meet (`joints`), both only on walls that face `to`. A look asks for them with `dress`. All of it is a few flat
 // pieces in the mesh of the walls, so it costs no draw calls. Windows follow the shader's grid for offices of brick.
-import { LAMELLA, MODERN, PLAIN, WOOD, F_BRICK, F_RAISED } from '../styles.js';
+import { ENTRANCES, LAMELLA, MODERN, PLAIN, WOOD, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 import { dressKiosk } from './kiosks.js';
 
@@ -70,8 +70,10 @@ export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door
   }
   if (d.between) {
     // Boards that join two windows of a block of flats side by side; sizes as for LAMELLA in facade-shader.js.
+    // A stairwell has its windows between the floors, with the door below them: on a long wall there is one in every fifth bay.
+    const wells = L > 14 && floors > 2, stairs = (b, f) => door && (wells ? (b - door + 1) % ENTRANCES === 0 : !f && b === door - 1);
     for (let f = 0; f < floors; f++) for (let b = 0; b < bays - 1; b += 3) {
-      if (!f && (portal(b) || portal(b + 1))) continue;
+      if (stairs(b, f) || stairs(b + 1, f)) continue;
       paint(d.between); flat((b + 0.5) * bw + 0.88, (b + 1.5) * bw - 0.88, f * cell + mid - 0.65, f * cell + mid + 0.65, 0.015);
     }
   }
