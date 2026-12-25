@@ -64,3 +64,16 @@ export const ROWS = [
   [5209.5, -822.6, 5213.9, -802.7, 8, 12, 95], [5215.5, -795, 5217.8, -756, 16, 4, 60], [5217, -736, 5218, -711, 10, 2, 10],
   [5308.5, -487, 5271, -417, 29, 152, 45], [5317.5, -480, 5268, -390, 40, 151, 27], [5322, -477, 5273, -386, 40, 151, 27], [5331, -470, 5284, -388, 35, 151, 40],
 ];
+
+/**
+ * The parking deck of the hospital. `ring`: its corners as in far-houses.json, `high`: its edge above the lowest of them, `rows` as above, on it.
+ * The base map has the western half at 52.7 m above the sea, the eastern one at 54, the stair houses at 55.6 and the ground west of it at 47.4; in the game it is level, and the ground 2 to 4 m higher.
+ */
+export const DECK = {
+  ring: [[5205.1, -1449.6], [5174, -1450.2], [5172.8, -1348], [5203.8, -1347.5]], high: 7,
+  rows: [
+    [5176.3, -1443.5, 5176, -1361, 34, 0, 95], [5186.3, -1441.7, 5186.3, -1434.2, 4, 0, 85], [5186.1, -1418.5, 5186, -1356, 26, 0, 97],
+    [5192, -1442.3, 5192, -1432.3, 5, 0, 100], [5191.7, -1417, 5191.4, -1364.5, 22, 0, 86],
+    [5201.8, -1446.5, 5201.3, -1379, 28, 0, 95], [5201, -1367.5, 5201, -1362.5, 3, 0, 67],
+  ],
+};

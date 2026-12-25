@@ -12,7 +12,7 @@ const vite = await createServer({ server: { middlewareMode: true, ws: false }, o
 const { read: unpack, placeHouses } = await vite.ssrLoadModule('/src/features/outskirts.js');
 const { inflate } = await import('../src/core/unpack.js');
 const { flatToXZArray, pointInRing } = await import('../src/core/geo.js');
-const { ROWS, YARDS } = await import('../src/yards/far-yards-plan.js');
+const { DECK, ROWS, YARDS } = await import('../src/yards/far-yards-plan.js');
 const { boxMiddle } = await import('../src/buildings/districts/settle.js');
 
 let bad = 0;
@@ -55,7 +55,9 @@ const { tiles, stacks } = extruder.build({ THREE, heightAt: () => 0 }, houses, n
 check(tiles.length > 5 && tiles.every((t) => t.position.every(Number.isFinite)), `${tiles.length} pieces of walls and roofs, every corner somewhere`);
 check(stacks.length > 1000, 'balconies on the long houses');
 // The car parks between them, far-yards-plan.js: bays on their asphalt, none in a house or over another one
-const inYard = YARDS.map(([ring]) => ring.flat()), middle = ROWS.flatMap(([x0, z0, x1, z1, n], row) => Array.from({ length: n }, (_, k) => ({ row, x: x0 + ((x1 - x0) * k) / (n - 1), z: z0 + ((z1 - z0) * k) / (n - 1) })));
+const baysOf = (rows) => rows.flatMap(([x0, z0, x1, z1, n], row) => Array.from({ length: n }, (_, k) => ({ row, x: x0 + ((x1 - x0) * k) / (n - 1), z: z0 + ((z1 - z0) * k) / (n - 1) })));
+const inYard = YARDS.map(([ring]) => ring.flat()), middle = baysOf(ROWS), onDeck = baysOf(DECK.rows), deck = DECK.ring.flat();
 const off = middle.filter(({ x, z }) => !inYard.some((ring) => pointInRing(x, z, ring)) || inside(x, z)), over = middle.filter((a, i) => middle.some((b, j) => j > i && Math.hypot(a.x - b.x, a.z - b.z) < 2.2));
 check(middle.length > 600 && !off.length && !over.length, `${middle.length} bays on their car parks${[...off, ...over].map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
+check(onDeck.length > 100 && onDeck.every(({ x, z }) => pointInRing(x, z, deck)) && DECK.ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))), `${onDeck.length} bays on the hospital's deck, which has the outline of its house`);
 process.exit(bad ? 1 : 0);

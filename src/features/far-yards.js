@@ -1,7 +1,8 @@
 // Asphalt, bays and parked cars round the estates beyond the height grid of the city, where lawn or wood was: src/yards/far-yards-plan.js. Laid on the hills of outskirts.js once these are there.
 import { flatToXZArray, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
-import { COURTS, ROWS, YARDS } from '../yards/far-yards-plan.js';
+import { COURTS, DECK, ROWS, YARDS } from '../yards/far-yards-plan.js';
+import { PARAPET } from '../buildings/roofs.js';
 import { streetMaterial } from './outskirts.js';
 
 const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
@@ -27,11 +28,20 @@ export default {
       await add(draw(ctx));
       ctx.stats.farYards = YARDS.length;
     }, { standard: true });
+    let deck = null; // the ring of the hospital's, once its house has come
+    ctx.farHouses?.then(() => { deck = flatToXZArray(flat(DECK.ring)); }, () => {}); // eastern-estates.js says so
     ctx.parking?.push(function* (cars, pick, found) {
       while (ctx.outskirtsBuilding) yield 'wait';
       if (!ctx.terrain?.drawnAt) return; // the job above says so
-      const there = Object.create(ctx, { groundAt: { value: ctx.terrain.drawnAt } }), stats = { bays: 0, cars: 0 };
-      for (const [i, [x0, z0, x1, z1, n, turn, full]] of ROWS.entries()) {
+      const ground = Object.create(ctx, { groundAt: { value: ctx.terrain.drawnAt } }), stats = { bays: 0, cars: 0 };
+      const jobs = ROWS.map((row) => [ground, row, on]);
+      if (deck) {
+        const level = Math.min(...DECK.ring.map(([x, z]) => ctx.heightAt(x, z))) + DECK.high - PARAPET;
+        const roof = Object.create(ctx, { groundAt: { value: () => level - LIFT + 0.02 }, blockedAt: { value: () => false }, postAt: { value: null }, trees: { value: null } }); // the house under it is no obstacle
+        for (const row of DECK.rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, deck)]);
+      }
+      for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
+        const before = cars.length;
         const a = (turn * Math.PI) / 180, ax = Math.cos(a), az = -Math.sin(a), along = Math.hypot(x1 - x0, z1 - z0) / (n - 1), px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * az - pz * ax);
         const bays = Array.from({ length: n }, (_, k) => ({ x: x0 + px * k, z: z0 + pz * k, ax, az, long: 5, wide: Math.min(wide, along), painted: true }));
         for (let k = 0; k <= n; k++) { // one line between two bays, not one of each
@@ -42,6 +52,7 @@ export default {
           }
         }
         const made = fillBays(there, { bays, full: full / 100, on, floor: LIFT - PARKED }, cars, pick, found, rng(5600 + i));
+        if (there !== ground) for (let c = before; c < cars.length; c++) cars[c].onRoof = true; // one rides under them
         stats.bays += made.bays; stats.cars += made.cars;
         yield;
       }
