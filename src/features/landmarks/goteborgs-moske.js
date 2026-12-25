@@ -1,4 +1,4 @@
-// Göteborgs moské below Ramberget, Björn Sahlqvist, 2011: a square prayer hall with cut, glazed corners under a round dome, a second house
+// Göteborgs moské below Ramberget, Björn Sahlqvist, 2011: a square prayer hall with cut corners and windows in them under a round dome, a second house
 // north of it between two long walls of grey stone, joined by glass, and a square minaret of white concrete, 26 m high.
 // Plan, roofs and dome: the city's aerial photos of 2021 and 2025. The east wall with its letters, the minaret and the fence: a photo from the
 // road (2023). Two square volumes, the cut corners, the slats before the windows and the gilt crescent: GP's review (2011). The windows of the
@@ -7,7 +7,7 @@
 // corners, the front to the yard behind its posts, and everything on the north side.
 import { paint } from '../../core/landmark-kit.js';
 import { ROOM, UNLIT, at, beam, curtain, edges, posts, rect, wall } from './facade.js';
-import { UP, along, range } from './boards.js';
+import { DOWN, UP, along, range } from './boards.js';
 import { capitals } from './stroke-letters.js';
 
 const STONE = paint('#b4b7b6', 'granite'), WHITE = paint('#dcdcd6', 0), ROOF = paint('#c9c8c2', 0), SHEET = paint('#8596a1', 'copper'), RIM = paint('#9aa8b1', 0), LATTICE = paint('#3a3735', 0), SLATS = paint('#8a6a48', 'wood');
@@ -22,15 +22,19 @@ const K = HALF - CUT, HALL = [[-K, -HALF], [K, -HALF], [HALF, -K], [HALF, K], [K
 const WEST = [W(-1363.6, 833.4), W(-1363.2, 833.4), W(-1363.2, 865.2), W(-1363.6, 865.2)], EAST = [W(-1336, 841), W(-1335.6, 841), W(-1335.6, 865.2), W(-1336, 865.2)];
 const NORTH = [W(-1363.2, 833.6), W(-1361.3, 835.6), W(-1354.7, 829.4), W(-1339.6, 841), W(-1336, 841), W(-1336, 859.3), W(-1363.2, 859.3)];
 const LOW = [W(-1358, 859.3), W(-1340, 859.3), W(-1340, 864.3), W(-1358, 864.3)];
+const STRIPS = [[-1363.2, -1359.7, 839.4], [-1339.2, -1336, 841]].map(([x0, x1, y0]) => { const [a, z1] = W(x0, y0), [b, z0] = W(x1, 864.6); return rect(a, b, z0, z1); });
+/** Flat canopies on two posts: [wall of the hall, metres out]. */
+const CANOPIES = [[0, 2.5], [2, 2.5], [4, 1.3]].map(([i, d]) => { const P = along(edges(HALL)[i]), t = edges(HALL)[i].len / 2, on = (u, q) => { const v = P(t + u, 0, q); return [v[0], v[2]]; }; return { ring: [on(-2.9, 0), on(2.9, 0), on(2.9, d), on(-2.9, d)], posts: [on(-2.75, d - 0.15), on(2.75, d - 0.15)] }; });
 const M = W(-1339.2, 834.2), SIDE = 3.1, TOP = 26;
 const LEGS = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [M[0] + a * (SIDE / 2 - 0.27), M[1] + b * (SIDE / 2 - 0.27)]);
-const FENCE = [[[-1327.6, 868], [-1329.4, 831.5]], [[-1332.2, 826.5], [-1339.5, 818], [-1364.5, 791]]].map((run) => run.map((v) => W(...v)));
+const FENCE = [[[-1327.6, 868], [-1330.1, 831.5]], [[-1332.9, 827.1], [-1340.2, 818.6], [-1365.2, 791.6]]].map((run) => run.map((v) => W(...v)));
 const strip = ([a, b], w = 0.08) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(-(b[1] - a[1]) / l) * w, ((b[0] - a[0]) / l) * w]; return [[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]]; };
+const square = ([x, z], h) => rect(x - h, x + h, z - h, z + h);
 const pairs = (run) => run.slice(1).map((b, i) => [run[i], b]);
 
 export default [
-  { name: 'Göteborgs moské', at: [-1364, -817], also: [[-1373, -828], [-1351, -844], [-1349, -862]], origin: [C[0], -C[1]], heading: 0, door: H(HALF + 3, 0), fine: true, build, tall: TOP,
-    solids: LEGS.map(([x, z]) => rect(x - 0.27, x + 0.27, z - 0.27, z + 0.27)), fences: FENCE.flatMap(pairs).map((s) => strip(s)) },
+  { name: 'Göteborgs moské', at: [-1364, -817], also: [[-1351, -844], [-1349, -862]], gone: [[-1373, -828]], origin: [C[0], -C[1]], heading: 0, door: H(HALF + 3, 0), fine: true, build, tall: TOP,
+    solids: [...LEGS.map((v) => square(v, 0.27)), WEST, EAST, NORTH, LOW, ...STRIPS], fences: [...FENCE.flatMap(pairs).map((s) => strip(s)), ...CANOPIES.flatMap((c) => c.posts).map((v) => square(v, 0.08))] },
 ];
 
 const up = ([x, z], y) => [x, y, z];
@@ -55,24 +59,23 @@ function hall(p, f, foot) {
   edges(HALL).forEach((e, i) => {
     wall(f, e, foot, EAVES, STONE);
     const m = at(e, e.len / 2, 1), g = p.ground(...m);
-    if (i % 2) { // a cut corner: two storeys of glass
+    if (i % 2) { // a cut corner: a window on each floor
       if (i === 1) return; // the north house begins here
       for (const [y, h] of [[Math.max(0.2, g + 0.15), 2.8], [3.5, 2.8]]) f.window(...at(e, e.len / 2), ...e.n, y, 2.9, h, { frame: SLATS, bar: SLATS, fw: 0.09, out: 0.04, depth: 0.22, bars: [5, 4], thick: 0.05, lit: 0.6 });
       return;
     }
     group(p, f, e, g, i === 2);
-    if (i === 6) return;
-    const P = along(e), t0 = e.len / 2 - 2.9, t1 = e.len / 2 + 2.9, d = 2.5, y = 3.1; // a flat canopy on two posts
-    const r = [[t0, 0], [t1, 0], [t1, d], [t0, d]].map(([t, q]) => { const v = P(t, 0, q); return [v[0], v[2]]; });
-    p.prism(r, y, y + 0.22, WHITE, ROOF);
-    for (const t of [t0 + 0.15, t1 - 0.15]) { const v = P(t, 0, d - 0.15), b = p.ground(v[0], v[2]) - 0.3; p.box(0.16, y - b, 0.16, WHITE, v[0], (y + b) / 2, v[2]); }
   });
+  for (const { ring, posts: two } of CANOPIES) {
+    p.prism(ring, 3.1, 3.32, WHITE, ROOF);
+    for (const [x, z] of two) { const b = p.ground(x, z) - 0.3; p.box(0.16, 3.1 - b, 0.16, WHITE, x, (3.1 + b) / 2, z); }
+  }
   f.band(HALL, foot, 0.35, 0.05, ZINC);
-  // The roof stays square: its corners stand on posts in front of the cut ones.
+  // The roof stays square: three of its corners stand on posts in front of the cut ones, the fourth reaches over the north house.
   p.prism(p.grow(SQUARE, 0.12), EAVES, EAVES + 0.45, WHITE, ROOF);
   for (const [i, [a, b]] of [[-1, -1], [1, -1], [1, 1], [-1, 1]].entries()) {
     const [x, z] = H(a * (HALF - 0.25), b * (HALF - 0.25)), g = p.ground(x, z) - 0.4;
-    if (i !== 1 || !inNorth(x, z)) p.cyl(0.24, 0.24, EAVES - g, 12, WHITE, x, (EAVES + g) / 2, z);
+    if (i !== 1) p.cyl(0.24, 0.24, EAVES - g, 12, WHITE, x, (EAVES + g) / 2, z);
   }
   const top = EAVES + 0.45, R = 9.85, drum = range(8).map((i) => { const a = ((i + 0.5) * Math.PI) / 4, q = R / Math.cos(Math.PI / 8); return H(Math.cos(a) * q, Math.sin(a) * q); });
   f.walls(drum, top, top + 1.7, WHITE);
@@ -85,27 +88,28 @@ function hall(p, f, foot) {
   const cy = y + rise + 1.85, horn = (a) => [Math.cos(a) * 0.52, cy + Math.sin(a) * 0.52, 0]; // the crescent, open to the top
   for (const i of range(12)) { const w = (k) => 0.02 + 0.09 * Math.sin((k / 12) * Math.PI), a = (k) => Math.PI * 0.7 + (k / 12) * Math.PI * 1.6; p.limb(horn(a(i)), horn(a(i + 1)), w(i), w(i + 1), GOLD, 6); }
 }
-const inNorth = (x, z) => z < W(0, 833.6)[1] && x > WEST[0][0];
 
 function north(p, f, foot) {
   for (const r of [WEST, EAST]) {
-    f.walls(r, foot, WALLS, STONE); f.band(r, foot, p.ground(...r[1]) + 0.35, 0.05, WHITE);
+    f.walls(r, foot, WALLS, STONE);
     p.prism(p.grow(r, 0.08), WALLS, WALLS + 0.28, WHITE, WHITE);
   }
+  f.band(EAST, foot, p.ground(...EAST[1]) + 0.35, 0.05, WHITE);
   const E = edges(NORTH);
   p.prism(NORTH, BOX - 0.35, BOX, WHITE, ROOF);
-  // Towards the yard: glass in two storeys, set back behind white posts under the edge of the roof.
-  for (const i of [2, 3]) { wall(f, E[i], foot, 0.15, ZINC); curtain(f, E[i], 0.15, BOX - 0.35, 3.15, 1.4, [UNLIT, ROOM], WHITE, { solid: 0.12, seed: 5 + i }); posts(f, E[i], 0.15, BOX - 0.35, 2.8, 0.16, 0.14, WHITE); }
+  // Towards the yard: glass in two storeys, with white posts in front. Glass joins it to the hall as well.
+  wall(f, E[0], foot, BOX - 0.35, WHITE);
+  for (const i of [1, 2, 3]) { wall(f, E[i], foot, 0.15, ZINC); curtain(f, E[i], 0.15, BOX - 0.35, 3.15, 1.4, [UNLIT, ROOM], WHITE, { solid: 0.12, seed: 5 + i }); posts(f, E[i], 0.15, BOX - 0.35, 2.8, 0.16, 0.14, WHITE); }
   const back = E[5]; // between the two walls, over the annex
   wall(f, back, foot, BOX - 0.35, WHITE);
   for (const t of range(6)) f.window(...at(back, 5.6 + t * 3.2), ...back.n, 4, 1.8, 1.3, { frame: ZINC, fw: 0.06, out: 0.03, depth: 0.15, bars: [1, 0], lit: 0.5 });
   // Strips of glass roof just inside the long walls, as far as the walls go.
-  for (const [x0, x1, y0] of [[-1363.2, -1359.7, 839.4], [-1339.2, -1336, 841]]) {
-    const [a, z1] = W(x0, y0), [b, z0] = W(x1, 864.6), y = BOX + 0.2;
-    f.walls(rect(a, b, z0, z1), BOX - 0.35, y, WHITE);
+  for (const [i, ring] of STRIPS.entries()) {
+    const [[a, z0], , [b, z1]] = ring, y = BOX + 0.2;
+    f.walls(ring, BOX - 0.35, y, WHITE);
     f.quad(GLASS, [a, y + 0.02, z0], [b, y + 0.02, z0], [b, y + 0.02, z1], [a, y + 0.02, z1], UP);
-    for (const i of range(16)) p.box(b - a, 0.07, 0.07, WHITE, (a + b) / 2, y + 0.04, z0 + ((z1 - z0) * i) / 15);
-    const [, zn] = W(0, 859.3), end = { a: [a, z0], b: [b, z0], len: b - a, n: [0, -1] }, inner = Math.abs(x0) > 1350 ? { a: [b, z0], b: [b, zn], n: [1, 0] } : { a: [a, z0], b: [a, zn], n: [-1, 0] };
+    for (const k of range(16)) p.box(b - a, 0.07, 0.07, WHITE, (a + b) / 2, y + 0.04, z0 + ((z1 - z0) * k) / 15);
+    const [, zn] = W(0, 859.3), end = { a: [a, z0], b: [b, z0], len: b - a, n: [0, -1] }, inner = i === 0 ? { a: [b, z0], b: [b, zn], n: [1, 0] } : { a: [a, z0], b: [a, zn], n: [-1, 0] };
     wall(f, end, foot, BOX - 0.35, WHITE); wall(f, inner, foot, BOX - 0.35, WHITE);
     f.window(...at(end, end.len / 2), ...end.n, Math.max(0.05, p.ground(...at(end, end.len / 2, 0.5)) + 0.05), 1.8, 2.3, { frame: ZINC, fw: 0.07, out: 0.03, depth: 0.15, bars: [1, 0], lit: 0.7 });
   }
@@ -134,7 +138,7 @@ function minaret(p, f) {
   // Two beams tie it to the house, with a light roof between them.
   const [, z1] = W(0, 841);
   for (const [a] of LEGS.slice(0, 2)) p.box(0.4, 0.5, z - h - z1 + 0.2, WHITE, a, 5.6, (z - h + z1) / 2);
-  f.quad(GLASS, [x - h, 5.9, z1], [x + h, 5.9, z1], [x + h, 5.9, z - h], [x - h, 5.9, z - h], UP);
+  for (const way of [UP, DOWN]) f.quad(GLASS, [x - h, 5.86, z1], [x + h, 5.86, z1], [x + h, 5.86, z - h], [x - h, 5.86, z - h], way);
 }
 
 /** Grey slabs between the two houses and the road, and the steel fence along the pavement. */
@@ -142,7 +146,7 @@ function yard(p, f) {
   const V = ([x, z]) => [x, p.ground(x, z) + 0.05, z];
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], N = 6;
   // Each piece between two sides, given from south to north: hall and minaret, minaret and road.
-  for (const [inner, outer] of [[[W(-1345.6, 814.2), W(-1354.7, 829.4)], [W(-1332.4, 826), W(-1339.6, 841)]], [[W(-1332.4, 826), W(-1339.6, 841)], [W(-1331, 827.5), W(-1335.6, 841)]]]) {
+  for (const [inner, outer] of [[[W(-1345.2, 815), W(-1354.7, 829.4)], [W(-1333.4, 827.2), W(-1339.6, 841)]], [[W(-1333.4, 827.2), W(-1339.6, 841)], [W(-1330.6, 830.8), W(-1335.6, 841)]]]) {
     const Q = (i, j) => mix(mix(...inner, j / N), mix(...outer, j / N), i / N);
     for (const i of range(N)) for (const j of range(N)) { const r = [Q(i, j), Q(i + 1, j), Q(i + 1, j + 1), Q(i, j + 1)]; f.quad(SLABS, ...r.map(V), UP); p.bare(...r); }
   }
