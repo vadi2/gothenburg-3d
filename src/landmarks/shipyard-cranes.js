@@ -154,7 +154,8 @@ export function parts(s, c, h) {
         s.box(-X - 0.6, X + 0.6, v * 0.95 - 0.55, v * 0.95 + 0.55, TOP - 1.1, TOP, LEGS);
       }
       for (const u of [-X, X]) s.box(u * 0.95 - 0.5, u * 0.95 + 0.5, -Y + 0.8, Y - 0.8, TOP - 1.1, TOP, LEGS);
-      s.railing(rect(0, 0, X + 0.55, Y + 0.1), TOP, 1.05, PALE, 2);
+      const [U, V] = [X + 0.55, Y + 0.1];
+      s.railing([[-4.6, -V], [U, -V], [U, V], [-U, V], [-U, -V], [-5.9, -V], [-5.9, -Y - 1.2], [-4.6, -Y - 1.2]], TOP, 1.05, PALE, 2, true); // open where the stair arrives, and on round its landing
       // Framework from the portal up to the slewing ring, tapering from the corners and from the middle of each side.
       const low = [[X, Y], [0, Y], [-X, Y], [-X, 0], [-X, -Y], [0, -Y], [X, -Y], [X, 0]].map(([u, v]) => [u * 0.95, v * 0.95]);
       low.forEach(([u, v], i) => {
@@ -169,7 +170,7 @@ export function parts(s, c, h) {
       s.railing(disc(4.3, 12), RING - 0.9, 1.05, PALE, 3); s.prism(disc(4.35, 12), RING - 1, RING - 0.9, STEEL, STEEL, STEEL);
       ladder([X + 0.95, Y * 0.95, 2.8], [X + 0.75, Y * 0.95, TOP + 1]);
       ladder([2.4, 0.2, TOP], [2.4, 0.2, RING - 1]);
-      flight([1.8, -Y - 0.75, 2.8], [-4.6, -Y - 0.75, TOP]); s.box(-5.9, -4.6, -Y - 1.2, -Y - 0.15, TOP - 0.1, TOP, STEEL); // outside the frame, up to a landing beside it
+      flight([1.8, -Y - 0.75, 2.8], [-4.6, -Y - 0.75, TOP]); s.box(-5.9, -4.6, -Y - 1.2, -Y - 0.18, TOP - 0.1, TOP, STEEL); // outside the frame, up to a landing beside it
 
       turn();
       const L = 40, a = c.luff, foot = [3.4, 23.6], P = (t) => [foot[0] + Math.cos(a) * L * t, foot[1] + Math.sin(a) * L * t], head = P(1);
