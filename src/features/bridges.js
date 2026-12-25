@@ -29,6 +29,7 @@ import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { DROP, lowWater, pileFoot } from '../core/low-water.js';
 import { atSteps, drawSteps } from '../bridges/water-steps.js';
 import { drawBank, drawTownWall, planMoat } from '../bridges/moat.js';
+import { drawCorner, EDGE, inCorner, outside } from '../bridges/moat-steps.js';
 import { buildShore } from '../bridges/shore.js';
 import { drawEdges, onPierDeck, PARAPET, planEdges } from '../bridges/edges.js';
 import { drawBikeDeck, widenBikeDeck } from '../bridges/bike-deck.js';
@@ -180,7 +181,10 @@ export default {
     ctx.materials.near('rubble', (x, z) => moat.some((e) => Math.abs(e.mx - x) < 100 && Math.abs(e.mz - z) < 100));
     const quaysFrom = structure.n; // from this quad on it is quays, no bridges
     drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts);
-    drawEdges(shore, structure, chains, granitePosts, tubePosts, COPING, (x, z) => !!deckAt(x, z) || platforms.at(x, z) !== null || holeAt(x, z) !== null || byShed(x, z));
+    drawEdges(shore, structure, chains, granitePosts, tubePosts, COPING, (x, z) => !!deckAt(x, z) || platforms.at(x, z) !== null || holeAt(x, z) !== null || byShed(x, z) || inCorner(x, z));
+    const low = lowWater(ground(EDGE[0], EDGE[1] - 1));
+    drawCorner(structure, ground, low, low - 0.45);
+    ctx.addCollider(Float64Array.from(EDGE), 'landmark');
 
     // The loop already renders behind the loading screen; don't make every later feature pay for drawing this.
     const group = new THREE.Group();
@@ -1272,7 +1276,11 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts) 
         if (run > 20 && !under) { run = 0; bollards.push(ax + e.nx * 0.3, top, az + e.nz * 0.3, 1); }
         continue;
       }
-      if (e.side === 'wall' && !under) { drawTownWall(structure, [ax, az], [bx, bz], [pa, qa], [pb, qb], foot, e.g); continue; }
+      if (e.side === 'wall' && !under) {
+        const part = outside([ax, az], [bx, bz], [pa, qa], [pb, qb]);
+        if (part) drawTownWall(structure, ...part, foot, e.g);
+        continue;
+      }
       if (under) { // below a bridge: the bare wall
         structure.quad(aix, foot, aiz, bix, foot, biz, bix, e.g - 0.05, biz, aix, e.g - 0.05, aiz, 'granite');
         structure.quad(aix, e.g - 0.05, aiz, bix, e.g - 0.05, biz, box, e.g - 0.05, boz, aox, e.g - 0.05, aoz, 'granite');
