@@ -20,6 +20,8 @@ const RAIN = { name: 'rain' };
 const DARK = -8; // from here down the last picture is gone and the stars are out
 const FADE = 1.5; // seconds for a picture that has just arrived
 
+const BLUE_HOUR = new THREE.Vector3(0.72, 0.95, 1.18); // the picture of dusk is violet; after sunset the sky is a deep, even blue
+
 const share = (s, i, e) => {
   if (e < s.from) { const below = i ? SKIES[i - 1].to : DARK; return THREE.MathUtils.clamp((e - below) / (s.from - below), 0, 1); }
   if (e > s.to) { const above = SKIES[i + 1].from; return THREE.MathUtils.clamp((above - e) / (above - s.to), 0, 1); }
@@ -68,7 +70,8 @@ export function addPhotoSky(ctx, refresh) {
     const h = u.horizon.value, z = u.zenith.value;
     const mean = (h.x + h.y + h.z + z.x + z.y + z.z) / 6;
     u.photoGain.value.setScalar(1);
-    if (sky.rain) u.photoGain.value.lerp(tint.addVectors(h, z).divideScalar(2 * mean), sky.night).multiplyScalar(THREE.MathUtils.clamp(mean / 0.62, 0, 1.05));
+    if (!sky.rain) u.photoGain.value.lerp(BLUE_HOUR, 1 - THREE.MathUtils.smoothstep(e, -2.5, 1));
+    else u.photoGain.value.lerp(tint.addVectors(h, z).divideScalar(2 * mean), sky.night).multiplyScalar(THREE.MathUtils.clamp(mean / 0.62, 0, 1.05));
     u.photoWarm.value = sky.rain ? 0 : 1 - THREE.MathUtils.smoothstep(e, 1, 12);
     place();
   });
@@ -109,7 +112,8 @@ export const PHOTO_GLSL = /* glsl */`
     if (photoMix.y > 0.0) photo += photoMix.y * texture2D(photoB, vec2(turn, pow(up, photoBend.y))).rgb;
     photo /= all;
     float near = 0.5 + 0.5 * dot(s, normalize(d.xz + 1e-5));
-    photo *= mix(vec3(1.0), glow / max(glow.r, 0.01), photoWarm * near * near * near * exp(-3.0 * d.y));
+    float warm = photoWarm * near * near * near * exp(-3.0 * d.y); // round the place where the sun is, or went down
+    photo *= mix(photoGain, glow / max(glow.r, 0.01), warm);
     seen = all * smoothstep(0.0, 0.11, d.y);
-    return mix(col, photo * photoGain, seen);
+    return mix(col, photo, seen);
   }`;
