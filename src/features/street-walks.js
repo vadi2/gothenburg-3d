@@ -8,6 +8,7 @@ import { Grid } from '../core/spatial.js';
 import { M_MAJOR, M_ALL } from './street-index.js';
 import { model, box, cyl } from './street-models.js';
 import { plate, pole, weathered } from './street-models-fine.js';
+import { LEAF } from './trees/close-up.js';
 
 const BACK = 2.8;     // m from the carriageway to the bollards: behind the footway that passes there
 const APART = 1.5;    // m between bollards, with the middle of the street free
@@ -133,7 +134,7 @@ export const potGeo = (T) => {
 
 /** Its crown: sprays of photographed leaves, the first picture of public/materials/leaves.webp. */
 export const crownGeo = (T) => {
-  const rand = rng(5), pos = [], nor = [], col = [], uv = [], c = new T.Color('#4f6b38').multiplyScalar(2.5), V = (x, y, z) => new T.Vector3(x, y, z); // the mean of the picture is 0.4
+  const rand = rng(5), pos = [], nor = [], col = [], uv = [], c = new T.Color(LEAF[0]).multiplyScalar(2.5), V = (x, y, z) => new T.Vector3(x, y, z); // the mean of the picture is 0.4
   const jitter = (k) => V(rand() - 0.5, rand() - 0.5, rand() - 0.5).multiplyScalar(k);
   for (let i = 0, n = 44; i < n; i++) {
     const h = 1 - (1.8 * (i + 0.5)) / n, a = i * 2.39996 + rand(), w = Math.sqrt(1 - h * h), k = i % 3 ? 0.72 + 0.28 * rand() : 0.35;
