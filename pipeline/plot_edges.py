@@ -326,35 +326,35 @@ def district(raw, out, name, land, houses, survey, next_door):
         data["wall"] = [g for g in data["wall"] if not smooth.contains(g.centroid)]
     if name in RIBBONS:
         streets = shapely.STRtree([g.buffer(BY_STREET, join_style="mitre") for g in ribbons(out) if g.intersects(land)])
-        data = {kind: beside(lines, streets) for kind, lines in data.items()}
+        data = {kind: once(cut(beside(lines, streets), walls_of_houses, False), 0.3) for kind, lines in data.items()}  # moved ones may have come into a house, or onto another
     high = lambda g: [round(10 * min(HIGH, max(LOW, wall_height(g, height))))]
     return {kind: [(high(g) if kind in ("wall", "blocks") else []) + flat(g) for g in sorted(data[kind], key=lambda g: g.coords[0])] for kind in ("wall", "blocks", "fence", "steel", "railing", "hedge")}
 
 
 def beside(lines, streets):
     """The lines moved off the ribbons that outskirts.js draws for the streets beyond the old edge, which are not everywhere where the real ones are. What lies nearer the middle than CROSSES goes."""
-    out = []
+    out, most = [], [min(CROSSES, 0.85 * g.area / g.length) for g in streets.geometries]  # the second: nearly half the width of a narrow one
     for g in lines:
-        at = [g.interpolate(d) for d in np.linspace(0, g.length, max(2, math.ceil(g.length / 1.5) + 1))] + [shapely.Point(c) for c in g.coords]
+        along = np.unique(np.r_[np.linspace(0, g.length, math.ceil(g.length / 0.5) + 1), np.cumsum([0, *(math.dist(a[:2], b[:2]) for a, b in zip(g.coords, g.coords[1:]))])].round(3))
+        at = [g.interpolate(d) for d in along]
         on = [streets.query(p, "within") for p in at]
         if not any(map(len, on)):
             out.append(g)
             continue
         run, before = [], None
-        for p, hits in sorted(zip(at, on), key=lambda t: g.project(t[0])):
+        for p, hits in zip(at, on):
             q = p
             for k in hits:
                 rim = streets.geometries[k].exterior
                 near = rim.interpolate(rim.project(q))
-                q = near if streets.geometries[k].contains(q) and near.distance(q) < CROSSES else q
+                q = near if streets.geometries[k].contains(q) and near.distance(q) < most[k] else q
             if len(streets.query(q.buffer(0.05), "within")):  # in the middle of a street, or pushed from one onto another
                 out += [shapely.LineString(run)] if len(run) > 1 else []
                 run, before = [], None
                 continue
-            z = p.z if p.has_z else 0
             # Two points that a corner has made change places: the second is one too many.
             if not run or (q.x - run[-1][0]) * (p.x - before.x) + (q.y - run[-1][1]) * (p.y - before.y) > 0:
-                run.append((q.x, q.y, z))
+                run.append((q.x, q.y, p.z))
                 before = p
         out += [shapely.LineString(run)] if len(run) > 1 else []
     return [g for g in (g.simplify(0.1) for g in out) if g.length >= SHORTEST]
