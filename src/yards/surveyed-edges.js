@@ -2,6 +2,7 @@
 // What a fence looks like, how high a fence or a hedge is, the stone of the walls, and their height where it is not measured, still are.
 import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 import { byPlanks } from '../bridges/plank-shore.js';
+import { onSlipway } from '../bridges/slipway.js';
 import { Grid } from '../core/spatial.js';
 
 const MEET = 6; // m between two lines of one kind that belong to the same garden, a drive between them at most: one paint, one height
@@ -70,7 +71,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
     const [fx, fz] = inFront(d);
     return Math.hypot(fx - x, fz - z) < 1 + half;
   });
-  const onDeck = (x, z) => byPlanks(x, z, 1) || (ctx.terraceAt && ROUND.some(([dx, dz]) => ctx.terraceAt(x + dx, z + dz))); // a landmark with a floor of its own draws its own railings; the planks at Lindholmen's dock are newer than the survey
+  const onDeck = (x, z) => byPlanks(x, z, 1) || onSlipway(x, z) || (ctx.terraceAt && ROUND.some(([dx, dz]) => ctx.terraceAt(x + dx, z + dz))); // a landmark with a floor of its own draws its own railings; the planks at Lindholmen's dock are newer than the survey
   const ways = WAYS.map((which) => ctx.roadsNearby(which));
   /** May a piece stand here? Asked every 0.4 m (STEP / 2), so whatever is thinner has to be found from a quarter of a metre away: the glass of a shelter. */
   const open = (x, z, kind) => {
