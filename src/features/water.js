@@ -23,7 +23,7 @@ export default {
     const { THREE } = ctx;
     const { water } = await ctx.load('water');
     const pos = [], kinds = [], lines = [];
-    const deep = new THREE.Color('#38443a'); // the river carries clay: bottle green where you look down into it
+    const deep = new THREE.Color('#38443a'); // the river carries clay: bottle green where you look down into it from the air
     // The vertex colour is not a colour: r = still water (between 0 and 1: a canal or small river, half sheltered), g = a pool with painted walls (SHALLOW: a pale one, a hand deep; BLACK: a black floor),
     // b = lies lower than the streets (low-water.js). Draping to the hills keeps it.
     const flowing = new THREE.Color(0, 0, 0);
@@ -173,6 +173,7 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         varying vec3 vWater;
+        const vec3 SLATE = vec3(0.036, 0.050, 0.066); // linear
         uniform sampler2D uWaves;
         uniform vec3 uZenith, uHorizon, uGlow, uSunDir;
         uniform float uTime, uGlowI, uRain, uNight;
@@ -210,7 +211,10 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
         vec3 wn = normalize(vec3(-sl.x, 1.0, -sl.y));
         normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);`)
       // The body of the river: clay in slow clouds, darker where the wind roughens it.
+      // Seen from a quay or a bridge it is slate, and takes the sky's colour: docs/reference/river-front.md, "The river's colour".
       .replace('#include <emissivemap_fragment>', `
+        float open = (1.0 - smoothstep(0.1, 0.5, still)) * (1.0 - step(0.1, vColor.g)) * (1.0 - smoothstep(20.0, 150.0, cameraPosition.y));
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(SLATE, vec3(0.105, 0.108, 0.108), uRain), open); // under cloud a neutral grey
         diffuseColor.rgb *= 1.1 - 0.22 * wind * (1.0 - still);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.14, 1.05, 0.94), smoothstep(-0.4, 0.9, gust.y));`)
       // Distant waves are averaged away by the mipmaps: on the river a wider highlight stands in for them.
@@ -228,7 +232,7 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
         float band = uGlowI * 0.85 * toSun * toSun * toSun;
         vec3 skyCol = mix(mix(uHorizon, uGlow, band), uZenith, 1.0 - exp(-rd.y * mix(3.6, 2.4, band)));
         // Ripples too small to see mix high and low sky, clouds and all: pale grey further out, never the pure blue of the zenith.
-        skyCol = mix(skyCol, vec3(dot(skyCol, vec3(0.3, 0.55, 0.15))) * vec3(1.1, 1.15, 1.13), 0.6 * (1.0 - vColor.g) * (1.0 - uNight));
+        skyCol = mix(skyCol, vec3(dot(skyCol, vec3(0.3, 0.55, 0.15))) * mix(vec3(1.1, 1.15, 1.13), mix(vec3(1.1, 1.12, 1.15), vec3(1.15), uRain), open), mix(0.6, 0.3 + 0.6 * uRain, open) * (1.0 - vColor.g) * (1.0 - uNight));
 ${mirror ? `
         float level = uMirrorOn * (1.0 - smoothstep(0.3, 0.6, abs(vWater.y - uMirrorLevel)));
         if (level > 0.0) {
@@ -252,7 +256,7 @@ ${mirror ? `
           skyCol = mix(skyCol, bank.rgb, bank.a * calm * (1.0 - 0.45 * wind * (1.0 - still)));
         }`}
         float graze = 1.0 - max(dot(eye, wn), 0.0);
-        float fres = 0.06 + mix(0.69 * graze * graze * graze * graze, 0.84 * graze * graze * graze, smoothstep(0.1, 0.5, still) * (1.0 - vColor.g)); // calm water mirrors more
+        float fres = 0.06 + mix(0.69 * graze * graze * graze * graze, 0.84 * graze * graze * graze, max(smoothstep(0.1, 0.5, still) * (1.0 - vColor.g), 0.7 * open)); // calm water mirrors more, and so does the river from near by
         gl_FragColor.rgb = mix(gl_FragColor.rgb, skyCol, fres) + max(gl_FragColor.rgb - 0.6, 0.0) * fres;
         if (uNight > 0.02) {
           // A lamp shows wherever a wave facet happens to mirror it: a broken streak towards the viewer.
