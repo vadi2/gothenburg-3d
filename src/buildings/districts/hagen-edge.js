@@ -6,18 +6,19 @@ import { LAMELLA } from '../styles.js';
 
 const WEST = [-0.887, -0.463]; // east and north: where the western half of the school's roof falls to
 const plaster = (wall, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'flat', ...more });
+const EDGE = '#b9bfc1'; // the sheet round the flat roofs; without a parapet the panels would lie under the roof
 const school = (more) => plaster('#e6e2d6', more);
 
 export const LOOKS = {
   hagenEdgeSchoolNorth: school({ roof: 'hipped', pitch: 0.42, tiles: 1 }),
   hagenEdgeSchoolWest: school({ roof: 'lean_to', pitch: 0.2, falls: WEST.map((d) => d * 1e5), tiles: 1, stack: 0, lights: 0 }),
-  hagenEdgeSchoolMid: school({ solar: { at: [[-4944, 3953.7, -4934.7, 3971.5, 2.2], [-4948.6, 3956.2, -4939.3, 3974, 1.8]] } }),
-  hagenEdgeSchoolSouth: school({ solar: { at: [[-4946, 3985.4, -4930, 3977, 8]] } }),
-  hagenEdgeSchoolLow: school({ noPlant: 1 }),
+  hagenEdgeSchoolMid: school({ cap: EDGE, board: 0.25, noPlant: 1, solar: { at: [[-4944, 3953.7, -4934.7, 3971.5, 2.2], [-4948.6, 3956.2, -4939.3, 3974, 1.8]] } }),
+  hagenEdgeSchoolSouth: school({ cap: EDGE, board: 0.25, noPlant: 1, solar: { at: [[-4946, 3985.4, -4930, 3977, 8]] } }),
+  hagenEdgeSchoolLow: school({ cap: EDGE, board: 0.25, noPlant: 1 }),
   hagenEdgeFlats: plaster('#d9d6cd', { balcony: { to: [0.87, -0.5], cols: ['#eceae4'], every: 2, min: 5 } }),
   hagenEdgeFlatsWing: plaster('#d9d6cd', { noPlant: 1 }),
   hagenEdgeLong: plaster('#e9e6de', { roof: 'hipped', pitch: 0.42, tiles: 1, balcony: { to: [-0.467, 0.884], cols: ['#e4e2dc'], every: 2, min: 5 } }),
-  hagenEdgePreschool: plaster('#d9d2c2', { roof: 'gabled', pitch: 0.2, hall: 1 }),
+  hagenEdgePreschool: plaster('#d9d2c2', { roof: 'gabled', pitch: 0.2, hall: 1, lights: 0 }),
 };
 
 const NAMED = [
