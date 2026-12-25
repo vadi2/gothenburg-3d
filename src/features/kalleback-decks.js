@@ -5,8 +5,8 @@ import { BoxGeometry, Color, ConeGeometry, Float32BufferAttribute, IcosahedronGe
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { COURT, TILT, corners, slabFrame } from '../yards/kalleback-court.js';
 
-// Middle, and half the size, m. hut: from the middle to a small square roof, and its colour. beds: [x, z, half wide, half deep] from the middle, with shrubs; wood: the same, a floor of planks; pen: a low edge round sand.
-const GREEN = '#5f9684', GARDEN = { half: [14, 12.5], hut: [9, 0, GREEN], beds: [[0, -11.4, 12.5, 0.7]] }, DECKS = [
+// Middle, and half the size, m. floor: its colour; hut: from the middle to a small square roof, and its colour. beds: [x, z, half wide, half deep] from the middle, with shrubs; wood: the same, a floor of planks; pen: a low edge round sand.
+const GREEN = '#5f9684', GARDEN = { half: [14, 12.5], hut: [9, 0, GREEN], beds: [[0, -11.4, 12.5, 0.7], [-13, 0.8, 0.6, 11]], floor: '#7f7668' }, DECKS = [
   { at: [2502, 2547], ...GARDEN },
   { at: [2519.3, 2594], ...GARDEN },
   { at: [2538.7, 2642], ...GARDEN },
@@ -50,10 +50,10 @@ export default {
       (ctx.treeWalls ??= []).push({ r: [ring.flatMap(([x, z]) => [x * 10, -z * 10])], h: 40 }); // trees.js: no crown grows through them
     };
 
-    for (const { at, half: [w, d], hut, beds = [], wood = [], pen } of DECKS) {
+    for (const { at, half: [w, d], hut, beds = [], wood = [], pen, floor = FLOOR } of DECKS) {
       const { world, ring, box, shrubs, low, high } = plot(at, [w, d]), top = high + 0.3;
       box(0, 0, low - 0.5, top, 2 * w, 2 * d, CONCRETE);
-      box(0, 0, top, top + 0.03, 2 * w - 0.6, 2 * d - 0.6, FLOOR);
+      box(0, 0, top, top + 0.03, 2 * w - 0.6, 2 * d - 0.6, floor);
       for (const e of [-1, 1]) { box(e * (w - 0.15), 0, top, top + 0.35, 0.3, 2 * d, CONCRETE); box(0, e * (d - 0.15), top, top + 0.35, 2 * w, 0.3, CONCRETE); }
       for (const bed of beds) shrubs(bed, top);
       for (const [x, z, a, b] of wood) box(x, z, top, top + 0.15, 2 * a, 2 * b, PLANKS);
