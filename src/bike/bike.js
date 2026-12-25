@@ -67,7 +67,8 @@ export function createBike(ctx) {
           player.spawn(px, pz, px === x && pz === z ? facing ?? 0 : Math.atan2(x - px, z - pz)); chase.view(eye, aim);
           const { y } = player.position;
           return !(Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 1) || ctx.parkedAt?.(eye.x, eye.z, y, 0.3)
-            || ctx.penAt?.(px, pz) || ctx.roofAt(px, pz) || ctx.postAt?.(px, pz, RADIUS));
+            || ctx.penAt?.(px, pz) || ctx.roofAt(px, pz) || ctx.postAt?.(px, pz, RADIUS)
+            || ctx.nearestRoad(px, pz, 12, (s) => ['motorway', 'trunk'].includes(s.cls))); // Älvsborgsbron
         };
         if (free(x, z)) return true;
         for (let d = 3; d <= 90; d += 3) for (let a = 0; a < 12; a++) {
@@ -80,7 +81,7 @@ export function createBike(ctx) {
         }
         return false;
       };
-      if (r && (outside || facing === null) && Math.hypot(r.x - x, r.z - z) > FAR_STREET && openGround()) return true;
+      if ((!r || ((outside || facing === null) && r.dist > FAR_STREET)) && openGround()) return;
       const fits = ({ x: px, z: pz, seg }) => clear(px, pz) && !ctx.penAt?.(px, pz) && !ctx.parkedAt?.(px, pz, surfaceOf(seg, px, pz)) && !(outside && UNROOFED.some(([i, j]) => ctx.roofAt(px + i, pz + j)));
       // Starting over while riding: a street at your own height, not the bridge above you or the road below.
       if (r && facing !== null && !outside) {
@@ -128,8 +129,7 @@ export function createBike(ctx) {
           if (!better) better = [keepRight(ctx, r, at.heading + Math.PI, free, parked)].find((q) => !overCar(q)); // a path too short for that: face the other way
           start(better ?? at);
         }
-      } else if (!openGround()) player.spawn(x, z, facing ?? 0);
-      return !!r;
+      } else player.spawn(x, z, facing ?? 0);
     },
     /** Write where the chase camera sits and what it looks at (the landing ends here). */
     chaseView(eye, target) { chase.view(eye, target); },
