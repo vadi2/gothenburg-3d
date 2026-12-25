@@ -1,12 +1,15 @@
 // Doors where a map has them, for houses with `doors`: [x, z, ...] in metres, on their walls (see districts/entrances.js). Such a house has these doors and no others.
 // Each stands on the ground in front of it, in a stretch of wall of its own whose windows sit higher or lower than their neighbours', as they do on a stairwell.
-import { DOOR_SHIFT, F_BRICK } from './styles.js';
+import { DOOR_SHIFT, F_BRICK, LANDSHOVDING, STONE, WOOD } from './styles.js';
 
 const NEAR = 1; // m from the wall
 const LEAST = 2.6; // m of wall that a door needs above its threshold
 const SILL = 0.6; // m over the floor: where the ground is higher, the windows of that floor would stand in it
 const LAST = 61; // the last bay that the shader can give a door
 const NARROWER = 0.3, WIDER = 0.4; // how much the windows on one side of a door may stand closer together or further apart, so that it comes to its place on the map
+
+/** May the windows of such a house move aside for its doors? The shops of the first three (houseOf in features/shops/house.js) and the fronts of these looks are fitted to even bays. */
+export const yields = (style, look) => style !== STONE && style !== LANDSHOVDING && style !== WOOD && !look?.row && !look?.dress && !look?.stairwell && !look?.art;
 
 /** Moves of the doors, in bays from the middle of their own, that keep every stretch of windows between two of them, or a door and a corner, within those limits. */
 function moves(doors, bays, reach) {

@@ -6,6 +6,7 @@ import { doorBay } from '../../buildings/openings.js';
 import { inside, orient, outsideCorner, signedArea, toSegment } from '../../buildings/shapes.js';
 import { LOOKS } from '../../buildings/suburbs.js';
 import { AVENYN, AVENYN_WIDTH, footAt, SEEN } from '../../buildings/colours.js';
+import { bayWarp, doorsOnWall, EVEN, yields } from '../../buildings/mapped-doors.js';
 import { BAY, baysOf, LAMELLA, LANDSHOVDING, MODERN, STONE, TIGHT_BAY, WOOD } from '../../buildings/styles.js';
 import { SIGN_ASPECT, STRIPES } from './atlas.js';
 import { letterGlass } from './lettering.js';
@@ -47,7 +48,7 @@ export function balconiesOf(b) {
 function frontStacks(r, art) {
   const out = [];
   for (let i = 0; i < r.length; i += 2) {
-    const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), bays = Math.max(1, Math.floor(L / BAY[LAMELLA] + 0.25));
+    const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), bays = baysOf(L, BAY[LAMELLA]);
     for (const a of art) {
       if ((a.to && (dy * a.to[0] - dx * a.to[1]) / L < 0.9) || L < (a.min ?? 4) || L > (a.max ?? Infinity)) continue;
       for (const [p, q] of a.stacks) {
@@ -134,6 +135,20 @@ export function claddingOf(ctx, b) {
 export function bayOf(b) {
   const look = LOOKS[b.look];
   return look?.tight ? TIGHT_BAY : BAY[styleOf(b, b.r.map((r, i) => orient(r, i === 0)))] ?? 0;
+}
+
+/**
+ * Where the windows of a wall of flats from (ax, az) along (dx, dz) are, which stand aside for the doors on the map: from a part of `len` in even bays to
+ * metres along the wall. As extrude.js places them, but for the few doors that something stands before.
+ */
+export function windowsOf(ctx, b) {
+  const even = (ax, az, dx, dz, len) => (s) => s * len;
+  if (!b.doors || !yields(styleOf(b, b.r.map((r, i) => orient(r, i === 0))), LOOKS[b.look]) || bayOf(b) !== BAY[LAMELLA]) return even;
+  return (ax, az, dx, dz, len) => {
+    const doors = doorsOnWall(b.doors, { ax, ay: -az, dx, dy: -dz, L: len, bays: baysOf(len, BAY[LAMELLA]), reach: 0, base: 0, eaves: Infinity, floors: 1, heightAt: ctx.heightAt, clear: () => true, exact: true });
+    const { place } = doors.length ? bayWarp(doors) : EVEN;
+    return (s) => place(s) * len;
+  };
 }
 
 /** How high above its floor such a front ends: on a level between two rows of windows of the house, which lie `ROW` apart, or up to a metre above it. */

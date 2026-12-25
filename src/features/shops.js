@@ -13,7 +13,7 @@ import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.j
 import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
 import { frontAwning } from './shops/awnings.js';
-import { awning, balconiesOf, bayOf, claddingOf, crownOf, floorOf, flushFloor, houseOf, houseFront, modelFront } from './shops/house.js';
+import { awning, balconiesOf, bayOf, claddingOf, crownOf, floorOf, flushFloor, houseOf, houseFront, modelFront, windowsOf } from './shops/house.js';
 import { onAsphalt, onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
 import { carParks } from '../traffic/car-park-ground.js';
@@ -724,16 +724,17 @@ function evenly(from, to, gap = 0.3) {
   const l = to - from - 2 * gap, cnt = Math.max(1, Math.round(l / SLOT)), pitch = l / cnt, w = Math.min(WIDEST, pitch - gap);
   return w < NARROWEST ? [] : Array.from({ length: cnt }, (_, j) => [from + gap + pitch * (j + 0.5), w]);
 }
-/** The same, each in front of whole bays of windows, `gap` metres apart, so that none cuts a window in two. Null where that leaves no room for one. */
-function wholeBays(from, to, len, bay, gap) {
+/** The same, each in front of whole bays of windows, `gap` metres apart, so that none cuts a window in two; `place` as windowsOf() gives it. Null where that leaves no room for one. */
+function wholeBays(from, to, len, bay, gap, place) {
   const bays = bay && baysOf(len, bay);
   if (!bays) return null;
-  const bw = len / bays, last = Math.floor(to / bw + 0.01), most = Math.floor((WIDEST + gap) / bw), least = Math.ceil((NARROWEST + gap) / bw);
+  const bw = len / bays, at = Array.from({ length: bays + 1 }, (_, k) => place(k / bays)), last = at.findLastIndex((u) => u <= to + 0.01 * bw), most = Math.floor((WIDEST + gap) / bw), least = Math.ceil((NARROWEST + gap) / bw);
   if (least > most) return null;
   const usual = Math.min(most, Math.max(least, Math.round(SLOT / bw))), out = [];
-  for (let k = Math.ceil(from / bw - 0.01), left; (left = last - k) >= least;) {
+  for (let k = at.findIndex((u) => u >= from - 0.01 * bw), left; (left = last - k) >= least;) {
     const n = left <= most ? left : left - usual < least && left - least >= least ? left - least : usual;
-    out.push([(k + n / 2) * bw, n * bw - gap]);
+    const w = at[k + n] - at[k] - gap;
+    if (w >= NARROWEST) out.push([(at[k] + at[k + n]) / 2, Math.min(w, WIDEST)]); // the bays beside a door may be narrower or wider than the others
     k += n;
   }
   return out.length ? out : null;
@@ -746,7 +747,7 @@ function facadeSlots(ctx, { b }, runs) {
   for (let i = 0; i < n; i++) { ring[2 * i] = f[2 * i] / 10; ring[2 * i + 1] = -f[2 * i + 1] / 10; }
   const hung = balconiesOf(b);
   for (let q = 0; q < (b.doors?.length ?? 0); q += 2) hung.push([b.doors[q], b.doors[q + 1], DOOR]);
-  const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b), bay = bayOf(b), glazed = GLAZED[b.look], { shop: hall, front: glass } = LOOKS[b.look] ?? {};
+  const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b), bay = bayOf(b), windows = windowsOf(ctx, b), glazed = GLAZED[b.look], { shop: hall, front: glass } = LOOKS[b.look] ?? {};
   for (let i = 0; i < n; i++) {
     const k = (i + 1) % n;
     const ax = ring[2 * i], az = ring[2 * i + 1], dx = ring[2 * k] - ax, dz = ring[2 * k + 1] - az;
@@ -783,7 +784,7 @@ function facadeSlots(ctx, { b }, runs) {
     }
     let from = 0;
     for (const [b0, b1] of [...taken.sort((p, q) => p[0] - q[0]), [len, len]]) {
-      const fronts = glazed ? evenly(from, b0, 0.1) : wholeBays(from, b0, len, bay, clad ? 0.3 : 0.5) ?? evenly(from, b0), cnt = fronts.length;
+      const fronts = glazed ? evenly(from, b0, 0.1) : wholeBays(from, b0, len, bay, clad ? 0.3 : 0.5, windows(ax, az, dx, dz, len)) ?? evenly(from, b0), cnt = fronts.length;
       const plain = clad && clad.kind !== 'metal' && cnt > 2 ? Math.floor(hash01('p' + (ax + from)) * 4) : 9; // every fourth stretch stays the house's own wall
       fronts.forEach(([s, w], j) => {
         if (j % 4 === plain || (cnt === 3 && plain === 3 && j === 1)) return;
