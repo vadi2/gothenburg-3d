@@ -30,6 +30,9 @@ GROUNDS = {"kviberg": {"WEST": 151600, "EAST": 153600, "SOUTH": 6400800, "MIDDLE
 # West of the barracks: the new quarter by the tram, the brick quarters of the forties and the small wooden houses north of it, works by Säveån, and behind the fields the south of Kortedala (T54)
 AREAS["kvibergwest"] = (3200, 2500, 3759, 3330)
 GROUNDS["kvibergwest"] = {"WEST": 151000, "EAST": 152100, "SOUTH": 6401000, "MIDDLE": 6402400, "NORTH": 6404400}
+# North of them: Kvibergshusen, the two long slabs, the white estate round Alivallsgatan and the south of Kortedala (T54)
+AREAS["kvibergshusen"] = (3200, 3330, 3759, 5090)
+GROUNDS["kvibergshusen"] = GROUNDS["kvibergwest"]
 LISTS = ["grimmered-far-south.json"]  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the southern edge of the height grid, z 5168
 LEAST = 60  # m2: smaller ones are sheds, which small() takes off the base map in "far"
 COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along the edge of the map; all but a few have a ridge, whatever the colour of their roofs
