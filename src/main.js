@@ -50,7 +50,8 @@ const clock = new THREE.Clock();
 // ---------- Fly-over intro: hover above the city, click a street to land on a bike.
 const fly = { target: new THREE.Vector3(0, 0, 0), dist: 650, yaw: 0.6, pitch: 0.95, keys, landing: null, still: false, place: placeFly };
 ctx.fly = fly; // for features that move the fly-over (map-gestures.js)
-addEventListener('wheel', (e) => { if (ctx.mode === 'fly') fly.dist = THREE.MathUtils.clamp(fly.dist * (1 + e.deltaY * 0.001), 80, 2500); }, { passive: true });
+const zoomFly = (f) => { fly.dist = THREE.MathUtils.clamp(fly.dist * f, 80, 2500); };
+addEventListener('wheel', (e) => { if (ctx.mode === 'fly') zoomFly(1 + e.deltaY * 0.001); }, { passive: true });
 canvas.addEventListener('click', (e) => {
   if (ctx.mode !== 'fly') return;
   const ndc = new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
@@ -64,8 +65,10 @@ canvas.addEventListener('click', (e) => {
 });
 addEventListener('keydown', (e) => {
   if (!isGameKey(e)) return;
-  if (e.code === 'Enter' && ctx.mode === 'fly') land(fly.target.x, fly.target.z);
-  if (e.code === 'KeyF' && ctx.mode === 'ride') { ctx.mode = 'fly'; fly.target.copy(player.position); fly.dist = 300; player.model.visible = false; }
+  if (ctx.mode === 'fly' && (e.key === '+' || e.key === '=' || e.key === '-')) zoomFly(e.key === '-' ? 1.1 : 1 / 1.1);
+  if (e.repeat || landing) return; // F held down must not land and take off again, nor take off while a landing is being prepared
+  if (ctx.mode === 'fly' && (e.code === 'KeyF' || e.code === 'Enter')) land(fly.target.x, fly.target.z);
+  else if (e.code === 'KeyF' && ctx.mode === 'ride') { ctx.mode = 'fly'; fly.target.copy(player.position); fly.dist = 300; player.model.visible = false; }
 });
 
 const PREPARE_MS = 4000; // the longest wait before a landing; whatever is not there by then comes as you ride
@@ -122,10 +125,10 @@ function updateFly(dt) {
     const fwd = new THREE.Vector3(-Math.sin(fly.yaw), 0, -Math.cos(fly.yaw)), right = new THREE.Vector3(-fwd.z, 0, fwd.x);
     if (fly.keys.has('KeyW') || fly.keys.has('ArrowUp')) fly.target.addScaledVector(fwd, s);
     if (fly.keys.has('KeyS') || fly.keys.has('ArrowDown')) fly.target.addScaledVector(fwd, -s);
-    if (fly.keys.has('KeyD')) fly.target.addScaledVector(right, s);
-    if (fly.keys.has('KeyA')) fly.target.addScaledVector(right, -s);
-    if (fly.keys.has('ArrowLeft') || fly.keys.has('KeyQ')) fly.yaw += dt;
-    if (fly.keys.has('ArrowRight') || fly.keys.has('KeyE')) fly.yaw -= dt;
+    if (fly.keys.has('KeyD') || fly.keys.has('ArrowRight')) fly.target.addScaledVector(right, s);
+    if (fly.keys.has('KeyA') || fly.keys.has('ArrowLeft')) fly.target.addScaledVector(right, -s);
+    if (fly.keys.has('KeyQ')) fly.yaw += dt;
+    if (fly.keys.has('KeyE')) fly.yaw -= dt;
     if (!fly.keys.size && !fly.still) fly.yaw += dt * 0.03; // gentle drift
     fly.target.y += (ctx.heightAt(fly.target.x, fly.target.z) - fly.target.y) * Math.min(1, dt * 3);
     placeFly();

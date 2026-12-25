@@ -1,4 +1,4 @@
-// The big map: K or a click on the minimap opens it. Drag, scroll or pinch to look around, click a street to go there.
+// The big map: M or a click on the minimap opens it. Drag, scroll or pinch to look around, click a street to go there.
 import { isGameKey } from '../../core/keys.js';
 import { drawLabels } from './draw-labels.js';
 import { EXTENT as EDGE } from './kinds.js';
@@ -94,8 +94,8 @@ export function createFullMap(ctx, map, where, toggleNorth) {
   // ---------- Input. Nothing below may reach the bike or the fly camera.
   addEventListener('keydown', (e) => {
     if (!isGameKey(e)) return;
-    const toggles = e.code === 'KeyK';
-    if (!toggles && (!open || e.code === 'KeyM' || e.code === 'Tab')) return;
+    const toggles = e.code === 'KeyM';
+    if (!toggles && (!open || e.code === 'KeyV' || e.code === 'Tab')) return;
     e.stopPropagation();
     // core/keys.js will not see this key, so keep it from the browser here (Firefox would open its find bar).
     if (e.key.length === 1 && !(e.code === 'Space' && e.target?.closest?.('button'))) e.preventDefault();

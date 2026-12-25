@@ -10,12 +10,13 @@ const STICKY = 4;            // metres another street must be closer before the 
 
 const HINTS = {
   ride: [['W', 'S', 'Pedal, brake'], ['A', 'D', 'Steer'], ['Shift', 'Sprint'], ['Drag', 'Look around, or with Q and E'], ['R', 'Back to the street'], ['F', 'Fly over the city']],
-  fly: [['Click', 'Ride there'], ['Drag', 'Move, or turn with the right button'], ['W', 'A', 'S', 'D', 'Move'], ['Q', 'E', 'Turn'], ['Scroll', 'Zoom'], ['Enter', 'Land in the middle']],
+  fly: [['Click', 'Ride there'], ['Drag', 'Move, or turn with the right button'], ['W', 'A', 'S', 'D', 'Move'], ['Q', 'E', 'Turn'], ['Scroll', '+', '-', 'Zoom'], ['F', 'Land in the middle']],
   padRide: [['RT', 'Pedal'], ['LT', 'Brake'], ['Left stick', 'Steer'], ['Right stick', 'Look around'], ['A', 'Sprint'], ['X', 'Back to the street'], ['Y', 'Fly over the city']],
   padFly: [['A', 'Land in the middle'], ['Left stick', 'Move'], ['Right stick', 'Turn'], ['RT', 'LT', 'Zoom']],
   padExtra: [['View', 'Show or hide this']],
-  brief: [['K', 'Map'], ['H', 'All keys']],
-  full: [['K', 'Map'], ['+', '-', 'Zoom the small map'], ['N', 'Small map: north up'], ['T', 'Time and weather'], ['M', 'Sound'], ['H', 'Hide keys']],
+  brief: [['M', 'Map'], ['H', 'All keys']],
+  small: [['+', '-', 'Zoom the small map']],
+  full: [['M', 'Map'], ['N', 'Small map: north up'], ['T', 'Time and weather'], ['V', 'Sound'], ['H', 'Hide keys']],
 };
 
 export function createHud(ctx) {
@@ -43,7 +44,7 @@ export function createHud(ctx) {
 
   const keySet = () => (pad ? (mode === 'fly' ? 'padFly' : 'padRide') : mode === 'fly' ? 'fly' : 'ride');
   function listKeys() {
-    hints.replaceChildren(...[...HINTS[keySet()], ...(pad ? HINTS.padExtra : pinned ? HINTS.full : HINTS.brief)].map((row) => {
+    hints.replaceChildren(...[...HINTS[keySet()], ...(pad ? HINTS.padExtra : !pinned ? HINTS.brief : mode === 'fly' ? HINTS.full : [...HINTS.small, ...HINTS.full])].map((row) => {
       const li = document.createElement('li'), what = row.at(-1), caps = document.createElement('span');
       for (const k of row.slice(0, -1)) caps.append(Object.assign(document.createElement('kbd'), { textContent: k }));
       li.append(caps, what);
