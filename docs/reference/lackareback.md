@@ -7,8 +7,10 @@ Houses: `pipeline/lackareback.json` (put in by `pipeline/krokslatt_sheds.py`), l
 - **Outlines**: Overture Maps, all laid over the City of Gothenburg's aerial photo of 2021 (CC0; the one of 2025 ends north of here). They fit it. The four long terraces are cut into
   4, 7, 8 and 5 homes, at the steps in their roofs on the photo.
 - **Not there any more**: six long and square houses round (4160, 4640), on the photo a field with traces of them. Their boxes are gone too (`GONE` in `outskirts.js`).
-- **Colours of roofs**: the same photo, in the tones of that of 2025 as in `roof_colours_molndal.py`. Shape of the roof (flat, with a ridge, in steps): by eye, group by group.
+- **Colours of roofs**: the same photo, in the tones of that of 2025 as in `roof_colours_molndal.py`. Shape of the roof (flat, with a ridge, in steps): by eye, group by group. Dark tiles
+  are a plain grey, darker than was read: the outlines take in pale walls.
 - **The five towers on Larssons berg have 5 floors** (OpenStreetMap, `building:levels`). Flats are from 2018 and have balconies (estate agents' lists). In 2021 the terraces up the hill were being built.
+- **Asphalt** by the towers, the small blocks, the school, the nursery and the home for the old: off the photo, `YARDS` in `pipeline/asphalt_yards.py`.
 - Names and uses of streets and houses, OpenStreetMap: the villas stand on streets named after the post (Postmästaregatan, Brevbäraregatan, Vykortsgatan), Lackarebäckshemmet at (3430, 4620) is a
   home for the old, the long roofs round (4060, 4700) are Lackarebäcksskolan, (4133, 4565) is Stensjöns förskola, and the round roof at (4368, 4447) is a water reservoir.
 
@@ -19,5 +21,6 @@ Houses: `pipeline/lackareback.json` (put in by `pipeline/krokslatt_sheds.py`), l
 - Doors stand where the game puts them, not where they are.
 
 ## Left as they were
-The plant in the woods at (3615, 4324) and what belongs to it. The great school wing south of z 4750, and houses beyond x 4640: the photo ends there.
+The plant in the woods at (3615, 4324) and what belongs to it. Houses south of z 4750 and beyond x 4640: the photo ends there. Of the
+long school at (4119, 4753) it shows only the northern third; the rest of its outline is the map's, and its flat roof a guess.
 **Streets** here are still the plain ones of `outskirts.js`: they are Team A's.
