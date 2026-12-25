@@ -6,11 +6,12 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at } from './facade.js';
 import { edge } from './linne-row.js';
-import { arch, field, on, rake, rakeTeeth, teeth } from './two-bricks.js';
+import { arch, base, field, on, rake, rakeTeeth, teeth } from './two-bricks.js';
 
 const brick = (h) => paint(h, 'brick'), flat = (h) => paint(h, 0);
 const RED = brick('#a27268'), YELLOW = brick('#cbb48f'), ARCH = brick('#9c6655'), CHIMNEY = brick('#4a4544'), FOOT = paint('#7f7a74', 'granite');
-const BROWN = paint('#7d6358', 'tile'), CLAY = paint('#c9774f', 'tile'), VERGE = flat('#2f3033'), SASH = flat('#3f3c3b'), SILL = flat('#8f8a83'), DOOR = paint('#4b3a30', 'wood'), HOOD = flat('#3a3b3d'), SKY = flat('#39424b');
+const BROWN = paint('#7d6358', 'tile'), CLAY = paint('#c9774f', 'tile'), VERGE = flat('#2f3033'), SASH = flat('#3f3c3b'), SILL = flat('#8f8a84'), DOOR = paint('#4b3a30', 'wood'), HOOD = flat('#3a3b3d'), SKY = flat('#39424b');
+const TILES = 0.16; // how far the tiles lie above the line of the roof
 const UP = [0, 1, 0], SEA = 2; // y is the game's own height: metres above the sea, less 2
 
 // Middle and way of the long side (degrees), as in the outlines on our map; eaves above the sea, tiles, and the long side with the door (1 = +z, -1 = -z).
@@ -24,7 +25,7 @@ const DEEP = 12, HOUSES = [
 ];
 
 export default HOUSES.map(([x, z, heading, eave, tiles, side, len = 20.3, chimneys = [-len * 0.19, len * 0.19]]) => ({
-  name: `Annedal, Dickson house at ${Math.round(x)}, ${Math.round(z)}`, at: [x, z], origin: [x, z], heading, sea: SEA, gates: false,
+  name: `Annedal, Dickson house at ${Math.round(x)}, ${Math.round(z)}`, at: [x, z], origin: [x, z], heading, sea: SEA, gates: false, fine: true,
   build: (p, f) => house(p, f, { len, eave: eave - SEA, tiles, side, chimneys }),
 }));
 
@@ -39,7 +40,7 @@ function house(p, f, { len, eave, tiles, side, chimneys }) {
   };
   E.forEach((e, i) => {
     const long = i % 2 === 0, here = long && (i === 0 ? 1 : -1) === side, P = on(e), N = [e.n[0], 0, e.n[1]];
-    field(f, e, FOOT, 0, e.len, low, foot, 0.06); f.quad(FOOT, P(0, foot, 0), P(e.len, foot, 0), P(e.len, foot, 0.06), P(0, foot, 0.06), UP);
+    base(f, e, FOOT, low, foot, 0.06); f.quad(FOOT, P(0, foot, 0), P(e.len, foot, 0), P(e.len, foot, 0.06), P(0, foot, 0.06), UP);
     field(f, e, RED, 0, e.len, foot, eave);
     const strip = (t, w, y1 = eave - 0.5) => f.block(...at(e, t), ...e.n, w, foot, y1, 0.05, YELLOW);
     for (const t of [0.43, e.len - 0.43]) strip(t, 0.86);
@@ -63,12 +64,12 @@ function house(p, f, { len, eave, tiles, side, chimneys }) {
   });
   roof(f, X, Z, eave, top, tiles);
   for (const x of chimneys) { f.chimney(x, 0, top - 0.7, top + 1.25, 1.15, 0.75, CHIMNEY); f.block(x, 0.38, 0, 1, 1.35, top + 0.5, top + 0.6, 0.05, CHIMNEY); }
-  for (const x of [-X * 0.55, X * 0.02, X * 0.6]) for (const s of [-1, 1]) { const k = 0.42, y = (q) => top - (top - eave) * q + 0.1, q = (u, v) => [x + u, y(k + v), s * Z * (k + v)]; g.quad(SKY, q(-0.35, -0.07), q(0.35, -0.07), q(0.35, 0.07), q(-0.35, 0.07), UP); }
+  for (const x of [-X * 0.55, X * 0.02, X * 0.6]) for (const s of [-1, 1]) { const k = 0.42, y = (q) => top - (top - eave) * q + TILES + 0.04, q = (u, v) => [x + u, y(k + v), s * Z * (k + v)]; g.quad(SKY, q(-0.35, -0.07), q(0.35, -0.07), q(0.35, 0.07), q(-0.35, 0.07), UP); }
 }
 
 /** Two slopes that stand out on all sides, with dark verges and undersides. */
 function roof(f, X, Z, eave, top, tiles) {
-  const over = 0.42, slope = (top - eave) / Z, y0 = eave - over * slope, x = X + 0.36, z = Z + over, T = 0.16;
+  const over = 0.42, slope = (top - eave) / Z, y0 = eave - over * slope, x = X + 0.36, z = Z + over, T = TILES;
   for (const s of [-1, 1]) {
     const lip = (u, k = 0) => [u, y0 + k, s * z], ridge = (u, k = 0) => [u, top + k, 0];
     f.quad(tiles, lip(-x, T), lip(x, T), ridge(x, T), ridge(-x, T), UP); f.quad(VERGE, lip(-x), lip(x), ridge(x), ridge(-x), [0, -1, 0]);

@@ -6,6 +6,8 @@ const N3 = (n) => [n[0], 0, n[1]];
 export const on = (e) => (t, y, d = 0) => { const [x, z] = at(e, t, d); return [x, y, z]; };
 /** A stretch of wall from y0 to y1, t0 to t1. */
 export const field = (f, e, hex, t0, t1, y0, y1, d = 0) => { const P = on(e); f.quad(hex, P(t0, y0, d), P(t1, y0, d), P(t1, y1, d), P(t0, y1, d), N3(e.n)); };
+/** The foot of a wall, `d` out from it, and that much longer at both ends, so that it closes at the corners. */
+export const base = (f, e, hex, y0, y1, d) => field(f, e, hex, -d, e.len + d, y0, y1, d);
 /** Flat brick arch over an opening `w` wide whose sides end at `y` and whose middle is `rise` higher. */
 export function arch(f, e, t, y, w, rise, thick, hex, d = 0.03) {
   const P = on(e), n = rise > 0.5 ? 10 : 4, V = (i, k) => { const a = Math.PI * (1 - i / n); return P(t + Math.cos(a) * (w / 2 + k), y + Math.sin(a) * (rise + k), d); };
