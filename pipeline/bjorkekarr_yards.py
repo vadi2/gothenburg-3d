@@ -35,14 +35,18 @@ PLACES = [
     ("playground", [(4209.2, -698.8), (4224.8, -700.4), (4225.1, -686.4), (4212.3, -685.8)]),
     # play yards of the two nurseries north of the main street
     ("playground", [(4061.8, -1240.6), (4069.4, -1240.6), (4069.4, -1227.7), (4061.8, -1227.7)]),
+    # behind the nursery at 4188,-1271: paving beside its small house, and the sand
+    ("court", [(4187.1, -1242.3), (4192.8, -1242.3), (4192.8, -1229.8), (4188, -1229.8)]),
+    ("playground", [(4203.7, -1260.8), (4214, -1260.8), (4214, -1245.4), (4206.2, -1245.4)]),
     ("playground", [(4251, -1207.6), (4263.8, -1207.6), (4263.8, -1199), (4251, -1199)]),
 ]
 POOL = [(3977, -2004.5), (3991.5, -2009.5), (3994, -2002), (3979.5, -1997)]
 COURTS = [[39101, 8990, 172, 92, 57, "football", "turf"], [39261, 9244, 86, 56, -30, "basketball", "asphalt", None, 1]]  # the ball court and the one south of it, as in pitches.json; the last number is explained at ABOVE
-# the half round of grass in the school's yard, whose steps the game leaves out
-MOUND = [(3918.5, -938.8), (3914.8, -942), (3913.6, -946), (3914.2, -949), (3916.5, -951.6), (3920, -953.5), (3925, -954.3), (3930, -953.9), (3935.5, -953), (3934, -951.3), (3926, -945.5), (3920.5, -941)]
+# the half round of grass in the school's yard; the steps beside it: src/features/bjorkekarr-school-stand.js
+MOUND = [(3918.5, -938.8), (3914.8, -942), (3913.6, -946), (3914.2, -949), (3916.5, -951.6), (3920, -953.5), (3925, -954.3), (3930, -953.9), (3935.5, -953), (3934, -951.3), (3926.7, -945.1), (3925.3, -946.6), (3920.2, -942.5), (3921.5, -940.9)]
 LANES = [((3916.8 + i * 0.75, -936 + i * 0.4), (3890.6 + i * 0.75, -893 + i * 0.4)) for i in range(5)]  # running lanes
 SQUARES = [((3927.3, -963), 2.4), ((3909.3, -929.8), 2.6), ((3941.5, -952.7), 2.1)]  # squares in four for a ball game: middle and half a side
+RUBBER = [(4181.9, -1257), (4183.2, -1261.2), (4188, -1262.4), (4194, -1262.4), (4194.2, -1257.3), (4190.6, -1255.5), (4186, -1255.4)]  # green, in the nursery's yard at 4195,-1244
 LINE = 0.1  # m: how wide a painted line is
 ABOVE = 1  # dm over the ground, because the yard's asphalt lies higher than a pitch does (src/features/pitches.js)
 
@@ -83,7 +87,7 @@ def main(out="public/data"):
     add(pathlib.Path(out) / "water.json", "water", [("swimming_pool", POOL)])
     path = pathlib.Path(out) / "pitches.json"
     pitches = json.loads(path.read_text(encoding="utf-8"))["pitches"]
-    new = [i for i in [*COURTS, ground("grass", MOUND), *(line(*ends) for ends in LANES), *(i for place in SQUARES for i in square(*place))] if i not in pitches]
+    new = [i for i in [*COURTS, ground("grass", MOUND), ground("mint", RUBBER), *(line(*ends) for ends in LANES), *(i for place in SQUARES for i in square(*place))] if i not in pitches]
     if new:
         path.write_text('{"pitches":[\n' + ",\n".join(json.dumps(i, separators=(",", ":")) for i in [*pitches, *new]) + "\n]}\n", encoding="utf-8")
 

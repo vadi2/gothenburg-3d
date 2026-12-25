@@ -57,6 +57,7 @@ const HOUSES = [
   // Björkekärr: homes of one floor round a yard, one with solar panels.
   [3972, -1520, metal('#e2d6b4', '#8e8f8b', { pitch: 0.2, bend: 1 })], [4000, -1515, metal('#e2d6b4', '#6b7176', { pitch: 0.2, solar: { to: [0.87, -0.5] } })], [3993, -1535, metal('#e2d6b4', '#8b8f92', { pitch: 0.12 })],
   // School, nurseries and homes in the woods: a ridge for every wing.
+  [4198, -1236, metal('#8f5b48', '#74857d', { brick: 1, pitch: 0.3 })],
   [4134, -1291, metal('#8f5b48', '#6b6865', { brick: 1, wings: 1 })], [4130, -1247, metal('#8f5b48', '#6b6865', { brick: 1, wings: 1 })],
   [4251, -1276, low('#e2d3ab', '#c4683f', { pitch: 0.45 })], [4188, -1271, metal('#8f5b48', '#6f7880', { brick: 1 })], [4373, -1263, low('#8f5b48', '#7b5548', { brick: 1, wings: 1 })],
   [4073.5, -1236, low('#e2d3ab', '#d98a5c', { wings: 1 })], [4169, -1231, flat('#e2dccb', '#68747a')], [4251, -1225, metal('#e2d3ab', '#bd7c6c', { wings: 1 })], [4279, -1197, low('#e2d3ab', '#d2824f')],
