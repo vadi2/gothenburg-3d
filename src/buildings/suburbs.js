@@ -76,6 +76,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `well`: the walls round a closed yard, smooth and in this colour.
  * `wells`: { col, every }, the stairwells of a slab in a colour of their own, one about every so many metres; with `balcony.to` on the other side, or with `both` the same, else on both sides.
  * `wings`: 1 for a T, an L or a cross whose wings each have a ridge of their own, see wings.js; `pitch` is their slope, less where a side wing is wider than the main one; a plan that is no sum of rectangles gets a hipped roof instead, see hip-roof.js.
+ * `works`: north-lights, plant and solar panels on a flat roof, piece by piece, in place of units put there by chance, see roof-works.js.
  * `yard`: smooth walls in this colour towards the yard of a bent house.
  */
 export const LOOKS = {
