@@ -24,3 +24,5 @@ What was read off open sources for x 1790 to 3720, z 840 to 1700, and what is a 
 - **Dormers** (`src/buildings/districts/skar-dormers.js`, `perched` in `src/buildings/extrude.js`): 44 on Jakobsdalsgatan's blocks and on 2556,1344, by place, width and colour off the same photo. Slopes to the north lie in deep shadow there,
   so some are certainly missing. That the fronts have windows is a guess.
 - **Sankt Sigfridsgatan 83** (`src/buildings/districts/skar-flats.js`): the top floor of the three blocks is set back behind a terrace along the side to the woods. How high it is, is a guess.
+- **Solar panels** (`src/buildings/districts/skar-panels.js`): on 11 villas, field by field off the photo of 2025. Slopes that look as dark but may only lie in the shade are left out, among them 2186,1423 and 2454,1014.
+- **Garden pools** (`pipeline/skar_pools.py`): three that the map lacks, at 2565,1496, 2645,1571 and 2061,1251, traced in the same photo. The first lies under a cover of panes there, which is not drawn.

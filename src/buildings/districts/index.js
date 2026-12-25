@@ -141,6 +141,7 @@ import * as skarDoors from './skar-doors.js';
 import * as skarDormers from './skar-dormers.js';
 import * as skarFelt from './skar-felt.js';
 import * as skarFlats from './skar-flats.js';
+import * as skarPanels from './skar-panels.js';
 import * as slakthuset from './slakthuset.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
@@ -277,6 +278,7 @@ const DISTRICTS = [
   skarFelt, // after them too: which of their grey roofs are smooth, and how dark
   skarDormers, // no looks, only what stands on roofs
   skarDoors, // no looks, only where doors are
+  skarPanels, // only solar panels
   slakthuset,
   skanstorget,
   skatberget,

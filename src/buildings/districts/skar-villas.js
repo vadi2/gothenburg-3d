@@ -28,7 +28,7 @@ const { LOOKS, named } = nameLooks('skarOne', [
   // Green and brown.
   [2198, 1007, plaster({ sheet: '#669a8b' })],
   [2285, 1035, boards({ walls: [YELLOW], sheet: '#54443f', pitch: 0.7 })],
-  [2379, 1275, boards({ sheet: '#4f6256', roof: 'gambrel' })],
+  [2379, 1275, boards({ sheet: '#76887d', roof: 'gambrel' })],
   [2241, 1319, boards({ sheet: '#4b5e4b', pitch: 0.5 })],
   [2263, 951, boards({ sheet: '#76735a', pitch: 0.5 })],
   [2482, 1193, plaster({ roof: 'gabled', felt: '#6f6058', pitch: 0.6 })],
