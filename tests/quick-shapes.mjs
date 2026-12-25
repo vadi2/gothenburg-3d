@@ -1,6 +1,8 @@
 // The quick boxes and cylinders of core/quick-shapes.js, and the tiles of core/tile-split.js, against the slow and obvious way.
+// And the coarse houses of core/far-models.js: the same from a worker and without one, and one that fails costs only itself.
 import * as THREE from 'three';
 import { box, cylinder, loose } from '../src/core/quick-shapes.js';
+import { coarsen, numbers } from '../src/core/far-shapes.js';
 import { splitTiles } from '../src/core/tile-split.js';
 
 let failed = 0, seed = 1;
@@ -58,4 +60,37 @@ for (const indexed of [false, true]) {
   const ok = lists.length === tiles.length && lists.every((l, n) => same(l, tiles[n]) && same([...lo.slice(3 * n, 3 * n + 3)], bounds(n, Math.min, Infinity)) && same([...hi.slice(3 * n, 3 * n + 3)], bounds(n, Math.max, -Infinity)));
   check(`tiles hold the right triangles and bounds, ${indexed ? 'with' : 'without'} an index`, ok, `${lists.length} tiles`);
 }
+
+// ---------- Coarse houses. A worker of our own, that answers in another order or breaks.
+const houses = [50, 60, 70].map((n) => [new THREE.TorusKnotGeometry(n / 2, 5, 300, 40), new THREE.SphereGeometry(20, n, 40)]);
+const bare = (family) => family.map(({ index, attributes }) => ({ index: index.array, attributes }));
+const right = houses.map((h) => coarsen(bare(h)));
+const equal = (geometries, made) => geometries?.length === made.length && geometries.every((g, k) => (g ? made[k] && same(g.attributes.position.array, made[k].position.array) && same(g.attributes.normal.array, made[k].normal.array) : !made[k]));
+for (const [Kind, size] of [[Int16Array, 4], [Uint8Array, 3], [Float32Array, 4]]) for (const packed of [true, false]) {
+  const p = new THREE.BufferAttribute(Kind.from({ length: 600 * size }, () => rand(-32768, 32767)), size, packed), got = numbers(p);
+  check(`corners as ${packed ? 'packed ' : ''}${Kind.name}`, got.length === 1800 && got.every((v, i) => v === p.getComponent(Math.floor(i / 3), i % 3)), 'as three.js reads them');
+}
+
+let ended = 0;
+const workers = {
+  'from a worker': class { constructor() { this.jobs = []; } terminate() { ended++; }
+    postMessage(m) { this.jobs.push(structuredClone({ id: m.id, parts: m.parts })); if (this.jobs.length === houses.length) setTimeout(() => this.jobs.reverse().forEach(({ id, parts }) => this.onmessage({ data: { id, made: coarsen(parts) } }))); } },
+  'when the worker breaks after one': class { terminate() {} postMessage({ id, parts }) { setTimeout(() => (id === 1 ? this.onmessage({ data: { id, made: coarsen(parts) } }) : id === 2 && this.onerror({ message: 'broken on purpose' }))); } },
+  'without a worker': class { constructor() { throw new Error('none here'); } },
+};
+const warn = console.warn;
+console.warn = () => {};
+for (const [i, [name, Fake]] of Object.entries(workers).entries()) {
+  globalThis.Worker = Fake;
+  const { coarse } = await import(`../src/core/far-models.js?${i}`), made = await Promise.all(houses.map(coarse));
+  check(`coarse houses ${name}`, made.every((m, k) => equal(m, right[k])) && made.flat().some(Boolean), `${made.flat().filter(Boolean).length} of ${made.flat().length} worth it`);
+}
+check('the worker ends after the last house', ended === 1, `${ended} times`);
+{
+  globalThis.Worker = class { terminate() {} postMessage({ id }) { if (id === 1) setTimeout(() => this.onerror({ message: 'broken on purpose' })); } };
+  const { coarse } = await import('../src/core/far-models.js?bad'), bad = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Int32Array(9), 3, true));
+  const got = await Promise.race([Promise.allSettled([houses[0], [bad], houses[1]].map(coarse)), new Promise((r) => { setTimeout(r, 20000, []); })]);
+  check('a house that cannot be made coarse costs only itself', got.map((g) => g.status).join() === 'fulfilled,rejected,fulfilled', got.map((g) => g.status).join() || 'no answer');
+}
+console.warn = warn;
 process.exit(failed ? 1 : 0);

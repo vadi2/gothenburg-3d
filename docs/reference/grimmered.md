@@ -23,7 +23,9 @@ Book and photo are copyright: for reading only.
 
 - **Read by eye** from strips of the photos, so good for the colour's name, not for its exact tone. **Not known:** whether a pale wall is boards or render.
 - Garages take the colour of the nearest home: a guess.
-- **Still wrong in the game:** many roofs have a gabled dormer or a cross gable; the game shows a plain ridge.
+- **Ridges, gables and dormers:** read by eye, house by house, off the city's aerial photo of 2025, for every home without a flat roof: 285 have more than one ridge, a ridge
+  across the house, dormers, or are hipped or a pyramid (`src/buildings/districts/grimmered-roofs.js`). Places and widths are good to about half a metre. **Guesses:** how steep they are, how high a dormer stands, and its colour.
+- **Windows up in the gables:** a guess for every house, one or two as they fit. From above the gables are not seen, but nearly all of these roofs have an attic with rooms.
 
 ## Rows and groups
 | Place | What it is | How we know |
@@ -42,6 +44,22 @@ Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the pl
 - **Fences and hedges:** what kind, how high and what colour the survey does not say: a guess, one for each line.
 - Where a line would stand on the game's pavement, or up to 2 m inside a street it runs along, it is moved behind the pavement. There is a gap where a street, a path, a track,
   a house, a door, a trunk or a lamp of the game is in the way.
+- **Drives, forecourts and patios:** read by a program off the aerial photos of 2017, 2019, 2021, 2023 and 2025 (`pipeline/garden_paving.py`): 1,134 places, 6.5 ha, also at the villas beyond the edge of the map, as far as the districts' outlines go. Paved is what is neither
+  green nor brown over the years; rectangles square to the house are fitted to that. Of 48 picked at random (from a first list of 971, before the villas beyond the edge), 5 are clearly wrong (bare rock, the edge of a wood, a kitchen garden). It misses patios that
+  lie free in a garden, what is always in the shade, and gravel, which looks like dry leaves from the air. **A guess:** what is asphalt (beside a street, and neither very pale nor brownish) and what is slabs, and the colours.
+- **Beds, shrubs, tables, trampolines:** as in the city's other villa gardens (`src/yards/gardens.js`), at random, but not on that paving. The photos show such things in most gardens; which garden has what is not read off.
+
+## Beyond the edge of the map
+The game's map ends at x -3970 and z 4140, the district does not. As far as x -4180 and z 4480 the houses are real since December 2026 (`pipeline/beyond_edge.py ... southwest`, 647 houses
+with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines from Overture Maps, eaves measured on the city's base map for 552, colours of the roofs from the aerial photo of 2025.
+- **Villas:** which has a ridge across follows from the outline, not from the photo. Their walls have not been looked at: drawn by chance in the shares of the table above.
+- **Terraces**, x -4119 to -3999, z 3653 to 3757: their plan and height are measured, three of them not in the survey and set to 4.1 m; the walls are a guess.
+- **Left out**, because the photo of 2025 shows no house there: lorries on the motorway, a row of motorhomes, a yard, a plot.
+- As far as x -4100 and z 4300, the districts' outlines, there are the surveyed walls, fences and hedges, and paving. Beyond that there are none, and nowhere single trees or streets with pavement, only the woods and plain streets of `outskirts.js`.
+
+## Three villas that were wrong
+-3797,3318: a green curved roof with a flat wing on either side and a garage of its own; -3934,3564: a dark roof with a lower, flat part at the back; -3633,3209: orange and pink-red slopes in stepped parts.
+The first two are cut at the seams the aerial photos show (`pipeline/blocks/grimmered.py`), their heights guessed from the shadows; the third got its roof in `grimmered-roofs.js`. The walls are a guess. The preschool's court on Järnbrottsgatan is paved as in the photo (`pipeline/asphalt_yards.py`).
 
 ## Dalaskolan, -3890,3185
 Limewashed brick of 1923 and 1924 under a broken roof of slate, drawn by Ernst Bernhard; annexe of 1930 (Book). From the air: a hall with a red sheet roof between the two,

@@ -9,7 +9,7 @@
 // Without dx and dz: does anything stand there, whichever way one moves? For those who look for a free spot.
 // Posts are kept out of ctx.blockedAt on purpose: a lamp must not pull in the camera or count as a wall.
 const CELL = 8;                           // hashed grid of 8 m cells
-const MARGIN = 0.5;                       // m; the largest disc that may be asked about
+export const MARGIN = 0.8;                // m; the largest disc that may be asked about
 const HEADROOM = 2.5;                     // m; a bike this far above or below passes, e.g. on a bridge
 const SQUARES = 2 ** 24;                  // hashed square metres, one bit each (2 MB): does anything stand near?
 const FIELDS = 2 ** 17;                   // hashed 8 m cells, 32 bits each (512 kB): which lists have anything there?
@@ -54,7 +54,8 @@ export default {
   },
 };
 
-const squareOf = (ix, iz) => (Math.imul(ix, 73856093) ^ Math.imul(iz, 19349663)) & (SQUARES - 1);
+// Blocks of 16 m stay together, 32 bytes each: whoever asks about one spot asks about the next one too.
+const squareOf = (ix, iz) => ((Math.imul(ix >> 4, 73856093) ^ Math.imul(iz >> 4, 19349663)) & (SQUARES / 256 - 1)) << 8 | (ix & 15) << 4 | (iz & 15);
 const fieldOf = (ix, iz) => (Math.imul(ix, 73856093) ^ Math.imul(iz, 19349663)) & (FIELDS - 1);
 
 /** The height of whichever item stands nearest. For the few things that are not on the ground, and asked on touch only. */

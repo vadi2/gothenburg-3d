@@ -8,7 +8,7 @@ const CELL = 80;   // m
 const WOOD = 7;    // m the trees add to the outline
 const PIXEL = 10;  // m of the map
 const STREETS = '#8f8a82', WATER = '#51636a', ROOFS = ['#8a5a4c', '#75706c', '#9a958c', '#7d4a3f'];
-const AT_ONCE = 150; // shapes between two looks at the clock
+const AT_ONCE = 150; // shapes per step
 
 export default {
   name: 'sky-ridges',

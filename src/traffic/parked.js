@@ -26,6 +26,8 @@ const NEAR = { standard: 10, cinematic: 45 }, PLAIN = { standard: 45, cinematic:
 const TINY = { standard: 110, cinematic: 230 }, ROOM_TINY = 1500; // from here on all are drawn with one shape of some 60 triangles, without a shadow, and from HAND_OVER on by parked-far.js
 const PEOPLE = new Set([PART.SKIN, PART.HAIR, PART.SHIRT]);
 const PITCH = 5.9, STRIP = 2.05;        // m along the kerb per car, and of the street's width that they take
+const ONE_WAY = 2.6;                    // m: half the width of the narrowest street with parked cars, one-way with one lane
+const BESIDE = 2.35;                    // m: from the middle of the outermost of several lanes to the kerb, at least, for parked cars there
 const SLIM = 1.905;                      // m: the widest car where both kerbs are full, so that others get through between them
 const ROAD_Y = 0.14, LANE = 1.05;       // m: top of the asphalt, see roads.js; from the middle of what is left of the street to the middle of a lane
 const LAWNS = new Set(['grass', 'playground', 'gravel', 'pitch', 'garden', 'flowerbed', 'pedestrian', 'dog_park', 'track']); // of the landuse layer: no cars
@@ -183,7 +185,12 @@ function* plan(ctx, segments, landuse, pick, filled) {
       const rot = out + (nose ? 0 : Math.PI) + (random() - 0.5) * 0.05, cx = x + nx * deep + ux * aside, cz = z + nz * deep + uz * aside;
       const s = Math.sin(rot), c = Math.cos(rot), half = type.wheelbase / 2, front = ground(cx + s * half, cz + c * half), back = ground(cx - s * half, cz - c * half);
       const left = ground(cx + c * 0.8, cz - s * 0.8), right = ground(cx - c * 0.8, cz + s * 0.8);
-      cars.push({ x: cx, z: cz, y: (front + back) / 2, rot, pitch: -Math.atan2(front - back, half * 2), roll: Math.atan2(left - right, 1.6), type, paint, looks: random() });
+      const looks = random(), w = type.width / 2;
+      let wall = false; // the corners of the bay are free, but a thin wall may run between them, along the car
+      for (let e = -w; !wall && e <= w; e += 0.24) wall = !!ctx.blockedAt(cx + e * c, cz - e * s);
+      for (const e of [-w, w]) for (const u of [-type.length / 2, type.length / 2]) wall ||= !!ctx.blockedAt(cx + s * u + c * e, cz + c * u - s * e); // the glass of a shelter
+      if (wall) continue;
+      cars.push({ x: cx, z: cz, y: (front + back) / 2, rot, pitch: -Math.atan2(front - back, half * 2), roll: Math.atan2(left - right, 1.6), type, paint, looks });
     }
   }
 }
@@ -204,6 +211,7 @@ function sidesOf({ xz, cum, length }, recorded) {
  * Generator: cars along the streets, facing the way the traffic goes, at the kerbs where the map records them (`recorded`: kerb-parking.js).
  * Residential streets that it says nothing about have them at one kerb, the right one where the street is one-way,
  * or at both where it is one-way between rows of houses, as beside Avenyn (docs/reference/cars-and-traffic.md). `lanes`: of the traffic's network.
+ * Narrower ones, under 6.4 m, only have them where the map says so and the street is one-way.
  * Returns { cars, moved: [[lane, offset, rows]] }: how far from the middle of the street the lanes run beside those rows, to leave room.
  */
 function* kerbs(ctx, segments, lanes, pick, recorded) {
@@ -213,9 +221,9 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
   let n = 0;
   for (const lane of lanes) {
     const { xz, cum, length, half, seg } = lane;
-    if (seg.no || half < 3 || lane.bridge || lane.highway || lane.internal || seg.lv || length < 32) continue;
+    if (seg.no || half < ONE_WAY || half - lane.laneGap < BESIDE || lane.bridge || lane.highway || lane.internal || seg.lv || length < 32) continue;
     const homes = seg.c === 'residential', sides = sidesOf(lane, recorded), cars1 = sides[1] === 1, cars0 = !lane.reverse && sides[0] === 1; // at its right and at its left kerb
-    if (half < 3.2 && (lane.reverse || cars1 === cars0)) continue;
+    if (half < 3.2 && (lane.reverse || cars1 === cars0)) continue; // so narrow only where the map records them, at one kerb
     if (!cars1 && !cars0 && (!homes || sides[1] === 0 || lane.stops.length || lane.reverse?.stops.length)) continue;
     const over = ctx.bays && besideQuay(lane); // the row along the canal: nobody at the kerbs
     if (over) moved.push([lane, over, [[14, length - 12]]]);

@@ -10,13 +10,15 @@ export function middle(b) {
   return [Math.floor((x0 + x1) / 20), Math.floor((y0 + y1) / 20)];
 }
 
-/** Gives every house in the layer 'roofs' its colour (`rc`). Call it before settleHeights: what is set by hand goes before it. */
+/** Gives every house in the layer 'roofs' its colour (`rc`), and `wall`, a word for that of its walls, if somebody read it (pipeline/wall_colours.py).
+ * Call it before settleHeights: what is set by hand goes before it. */
 export function colourRoofs(buildings, { roofs }) {
-  const found = new Map(roofs.map(({ p, k }) => [key(p[0], p[1]), k]));
+  const found = new Map(roofs.map((r) => [key(r.p[0], r.p[1]), r]));
   let n = 0;
   for (const b of buildings) {
-    const [x, y] = middle(b), col = found.get(key(x, y));
-    if (col) { b.rc = col; n++; }
+    const [x, y] = middle(b), read = found.get(key(x, y));
+    if (read) { b.rc = read.k; n++; }
+    if (read?.w) b.wall = read.w;
   }
   return n;
 }

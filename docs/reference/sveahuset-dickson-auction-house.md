@@ -19,9 +19,12 @@ Photo [sveahuset], spring, cloud. Västra Hamngatan 3, built 1887 to 1889 for an
 | **Corner** | Cut off, one bay wide, treated like the front | Cut off as well |
 | **In front** | Cream awnings shaped like half domes in the arches; four square cream parasols behind a brown wooden rail; low black bollards; clipped young limes, 7 to 8 m (a), shoots growing out of the lower trunks | Limes with large open crowns |
 
-## Dicksonska palatset, house 16241, the side towards Nya Allén, from 413,456 facing yaw 140
-Photo [dickson-front], August, cloud. The two big limes at the kerb stand in the same places in the game, so this is the north-west front (a).
-The house itself was built well by hand (`waterfront-park.js`), but **the ground floor on this side is missing its front parts**:
+## Dicksonska palatset, house 16241, the porch side towards Södra Vägen, from about 398,506 facing yaw 53 (a)
+Photo [dickson-front], August, cloud. First taken for the side towards Nya Allén, from 413,456 facing yaw 140, because two limes seemed to match; that was wrong.
+**Correction:** the porch and the verandas are on the south-west front, towards Södra vägen: the city's base map has their outlines there, and the owner's
+heritage study (Higab, Dicksonska palatset, part 1, with photos of every side after the restoration of 2022 to 2024) says so. Rebuilt in `dicksonska.js`.
+**Built since #1287, looked at in Standard on 68a64dd1** from 398,506 facing yaw 53 (the porch) and 413,456 facing yaw 140 (Nya Allén): porch on four round columns, red-brown door, steps, a glass veranda with a curved roof on each side, black iron fence with round bushes behind it, deep roof edge on brackets.
+The *Game* notes below describe the house before; what the photo shows of the front belongs to the south-west side:
 - **A porch with a flat roof** in the middle, about 8 m wide and one floor high (a): four round, smooth columns, a deep plain beam, a balustrade of small balusters on top. In it a red-brown panelled double door with glass, tall dark windows on both sides, five wide steps. *Game*: a bare round-arched door with a balcony over it.
 - **A glass veranda on each side of the porch**, right out to the corners, one floor high: close upright posts in beige-grey, tall panes with curtains and pot plants behind them, **a curved glass roof** `#9fa3a8` that rounds down to the front, on a dark grey foot. *Game*: a row of round-arched windows in stone.
 - **First floor**: windows with **small gables** on consoles, the middle one wider with four half columns. No half columns two floors high and no large gable to be seen; the roof edge is hidden behind leaves.
@@ -57,6 +60,6 @@ Photos [moat-steps], September, and [moat-paddan], July. Places not certain.
 - Water brown-black `#1e2019` in shade, with small broken reflections; no blue in it.
 
 ## Smaller things
-- **Mariagatan's corner with the café** (house 792 (a), photo [mariagatan-corner]): the ground floor in rough brown-red brick, **white upright boards** above it, a **bay window with slanting sides** hanging over the pavement, frames in dark red with beige surrounds, shop windows down to knee height, the entrance across the corner, long blue tables outside. *Game* from -2968,2541 facing yaw 290: white boards, two bays with straight sides; the corner shop is a burger place without the blue tables.
+- **Mariagatan's corner with the café** (house 792 (a), photo [mariagatan-corner]): the ground floor in rough brown-red brick, **white upright boards** above it, a **bay window with slanting sides** hanging over the pavement, frames in dark red with beige surrounds, shop windows down to knee height, the entrance across the corner, long blue tables outside. *Game* from -2968,2541 facing yaw 290: white boards, two bays with straight sides; the corner is a café with a long blue table outside, its door in the long wall.
 - **Haga, a grey wooden shop front** (photo [haga-cafe]): boards `#938c85` with battens, frames dark red, a moulded cap over each window, a granite step; small folding tables and chairs, all different, on red-brown setts.
 - **Sjömanskyrkan** once more [skeppet]: the brick is yellow-brown, laid with every tenth stone or so darker; a granite porch with two thick columns, a balcony with an iron rail on it, six wide steps.

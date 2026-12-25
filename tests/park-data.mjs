@@ -1,7 +1,9 @@
 // What several scripts of the pipeline have to agree on: the painted ball court is a pitch with a fence and without parked cars, and the hills that
 // are a wood (OVERGROWN in pipeline/crowns.py) are not bare rock as well. Fails when one of them was run again and the next one was not.
+// And what the graves of three cemeteries look like, against photos.
 // No browser or build needed: node tests/park-data.mjs
 import { readLayer } from './lib/sense.mjs';
+import { landuseMesh } from '../src/core/landuse-mesh.js';
 
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
@@ -17,11 +19,36 @@ const fences = readLayer('park-fences').fences.filter(({ p }) => p.some((_, i) =
 check('It has its fence', fences.some((f) => f.h === 30), `${fences.length} pieces`);
 
 const { groves } = readLayer('trees'), { rocks } = readLayer('rocks');
-for (const [name, x0, y0, x1, y1] of [['Guldheden', -800, -31900, 3200, -28400], ['1400, 2300', 13690, -23330, 14300, -22640], ['2630, 1640', 25770, -17840, 26870, -14980]]) {
+for (const [name, x0, y0, x1, y1] of [['Guldheden', -800, -31900, 3200, -28400], ['1400, 2300', 13690, -23330, 14300, -22640], ['2630, 1640', 25770, -17840, 26870, -14980], ['-2720, 3300 in Västra kyrkogården', -27600, -33000, -26700, -32700]]) {
   let wood = 0, both = 0;
   for (let x = x0; x < x1; x += 20) for (let y = y0; y < y1; y += 20) if (groves.some((g) => on(x, y, g))) { wood++; if (rocks.some((r) => on(x, y, r))) both++; }
   check(`The hill at ${name} is a wood, and no bare rock under it`, wood * 4 > 1500 && both <= wood * 0.02, `${wood * 4} m2 of wood, ${both * 4} m2 of it rock`);
 }
+check('The top of the hill in Västra kyrkogården is bare rock', rocks.some((r) => on(-27300, -31200, r)) && !groves.some((g) => on(-27300, -31200, g)), 'rocks.json');
+
+check('The hill at 1480, 2510 is long grass with outcrops', !rocks.some((r) => on(14800, -25100, r)) && [[15120, -25120], [14950, -25000], [15030, -25360]].every(([x, y]) => rocks.some((r) => on(x, y, r))), 'rocks.json');
+
+// The yard of Öster om Heden is a garden, and beds lie on top of the park round them (landuse-mesh.js draws them last).
+const { landuse } = readLayer('landuse');
+for (const [x, y, c] of [[9654, -5625, 'flowerbed'], [9660, -5760, 'grass'], [10120, -5300, 'playground']]) check(`Öster om Heden has its ${c} at ${x / 10}, ${-y / 10}`, landuse.some((l) => l.new && l.c === c && on(x, y, l)), 'landuse.json');
+const [bed, lawn] = ['flowerbed', 'garden'].map((c) => landuse.find((l) => l.c === c && on(-9750, -26790, l)));
+const last = landuseMesh([bed, lawn].filter(Boolean)).position.slice(-9); // the triangle drawn last, m, z south
+check('The beds at the entrance of Botaniska are drawn on top of its lawn', !!bed && !!lawn && inside((last[0] + last[3] + last[6]) * 10 / 3, -(last[2] + last[5] + last[8]) * 10 / 3, bed.r[0]), 'landuse-mesh.js');
+
+// Seen on photos: which cemeteries have framed graves on gravel ("g"), frames in a lawn ("f") or stones in a lawn ("s").
+const { cell, yards } = readLayer('cemetery-quarters'), LETTERS = { g: 'frames on gravel', f: 'frames in a lawn', s: 'stones in a lawn' };
+for (const [name, x, z, kind, least] of [['Örgryte gamla kyrkogård', 1820, 958, 'g', 0.7], ['Östra kyrkogården', 2665, -809, 'g', 0.7], ['Stampens kyrkogård', 1324, -229, 's', 0.9]]) {
+  const all = yards.filter((yard) => { const c = Math.floor((x - yard.x) / cell), r = Math.floor((z + yard.y) / cell); return (yard.rows[r]?.[c] ?? '.') !== '.'; }).flatMap(({ rows }) => rows.join('').replaceAll('.', '').split(''));
+  const share = all.filter((k) => k === kind).length / all.length;
+  check(`${name}: ${LETTERS[kind]}`, share >= least, `${Math.round(share * 100)}% of it`);
+}
+
+// The map has 6 m squares, so they reach a little over the fence, but no further.
+const burials = readLayer('landuse').landuse.filter((l) => ['cemetery', 'grave_yard'].includes(l.c));
+const astray = yards.flatMap(({ x, y, rows }) => rows.flatMap((row, j) => [...row].map((kind, i) => kind !== '.' && [10 * (x + (i + 0.5) * cell), 10 * (y - (j + 0.5) * cell)])))
+  .filter((at) => at && ![[0, 0], [60, 0], [-60, 0], [0, 60], [0, -60]].some(([a, b]) => burials.some((l) => on(at[0] + a, at[1] + b, l))));
+check('No graves or their gravel outside the cemeteries', !astray.length, `${astray.length} squares${astray.length ? `, the first at ${astray[0].map((v) => Math.round(v / 10))}` : ''}`);
+
 // The running tracks are drawn as ovals (src/features/pitches/tracks.js): their inner edge is where the map has it. The map's own outline of Mossen is rough.
 const { OVALS } = await import('../src/features/pitches/tracks.js');
 const tracks = readLayer('landuse').landuse.filter((l) => l.c === 'track' && l.r.length === 2).map((l) => l.r[1]);
