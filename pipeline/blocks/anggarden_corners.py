@@ -1,5 +1,5 @@
-"""Änggården: the two rows on either side of the street by Linnéplatsen, whose western ends turn a corner. The square at the corner is cut from its outer to its inner corner, so that each arm keeps a
-plain roof with one ridge, and the two meet in a hip and a valley. The northern row, one outline on the map, is also cut into homes: where a chimney stands on the ridge and the tone of its tiles
+"""Änggården: the two rows on either side of the street by Storängsgatan, whose western ends turn a corner. The square at the corner is cut from its outer to its inner corner, so that each arm keeps a
+plain roof with one ridge, and the two meet in a hip and a valley. The northern row, one outline on the map, is also cut into homes: where a chimney stands on the ridge or the tone of its tiles
 changes in the city's aerial photos of 2023 and 2025 (docs/reference/anggarden-rows.md)."""
 BLOCKS = [
     # the northern row: the wing towards north-east, the house at the corner, then the homes from west to east
