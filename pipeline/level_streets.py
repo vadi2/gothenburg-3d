@@ -30,6 +30,9 @@ TILT = (0.10, 0.14)  # tilt that starts to count, and that counts in full
 LANES, STEP_UP = 6.5, 0.12  # m between the middles of two highways that share lanes; difference in height from which that counts, and twice that in full
 SPREAD = 20.0     # m further along the street that is levelled too, fading out
 WALK = 2.6        # m of pavement beside the carriageway
+PATH = 30         # dm, a cycle path whose width is not known
+VERGE = 0.3       # m beside a cycle path that are as level as the path
+ABREAST = 1.0     # m between the edges of a cycle path and of what runs beside it, up to which they lie at the same height
 SMOOTH = 1500.0   # how even the street is along its length: larger = longer waves are ironed out
 SIDEWAYS = 11.0   # m between streets, or their two halves, that lie at the same height
 MOST = 4.0        # m that a bed may rise or sink, about, from the ground down its middle or from its measured height
@@ -96,19 +99,29 @@ def heights(data):
     return head, at
 
 
+def for_bikes(s):
+    """A cycle path, also one of slabs or gravel."""
+    return s["t"] == "road" and (s["c"] == "cycleway" or s["c"] == "path" and bool(s.get("w")))
+
+
+def beside_lanes(s):
+    """m of pavement or verge that are as level as the lanes."""
+    return 0.8 if s["c"] in ("motorway", "trunk", "service") else WALK
+
+
 def streets(segments):
     """Places every STEP m: where, which way, half the width, street number; and rows of three in a line, also over the joints between segments."""
     P, D, W, K, triples, ends = [], [], [], [], [], {}
     n = 0
     for k, s in enumerate(segments):
-        if s.get("tu") or s.get("br") or not (s["t"] == "rail" or s["t"] == "road" and s["c"] in WIDTH):
+        if s.get("tu") or s.get("br") or not (s["t"] == "rail" or s["t"] == "road" and s["c"] in WIDTH or for_bikes(s)):
             continue
         line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
         m = max(2, round(line.length / STEP))
         p = shapely.get_coordinates(shapely.line_interpolate_point(line, np.linspace(0, line.length, m + 1)))
         d = np.gradient(p, axis=0)
         P.append(p); D.append(d / np.maximum(np.hypot(*d.T), 1e-6)[:, None])
-        W.append(np.full(m + 1, 1.6 if s["t"] == "rail" else (s["w"] / 10 if s.get("w") else WIDTH[s["c"]]) / 2 + (0.8 if s["c"] in ("motorway", "trunk", "service") else WALK)))
+        W.append(np.full(m + 1, 1.6 if s["t"] == "rail" else s.get("w", PATH) / 20 + VERGE if for_bikes(s) else (s["w"] / 10 if s.get("w") else WIDTH[s["c"]]) / 2 + beside_lanes(s)))
         K.append(np.full(m + 1, k))
         i = np.arange(n, n + m + 1)
         triples.append(np.stack([i[:-2], i[1:-1], i[2:]], axis=1))
@@ -226,8 +239,11 @@ def main(data, raw):
     head, ground = heights(data)
     segments = json.loads((data / "roads.json").read_text())["segments"]
     P, D, W, K, triples, same = streets(segments)
-    side = np.stack([-D[:, 1], D[:, 0]], axis=1) * SIDE
-    tilt = np.abs(ground(P + side) - ground(P - side)) / (2 * SIDE)
+    bike = np.array([for_bikes(s) for s in segments])[K]
+    drive = np.where(bike, 0, W - np.array([beside_lanes(s) for s in segments])[K])  # m from the middle to the edge of the lanes
+    far = np.where(bike, W, SIDE)
+    side = np.stack([-D[:, 1], D[:, 0]], axis=1) * far[:, None]
+    tilt = np.abs(ground(P + side) - ground(P - side)) / (2 * far)
 
     west, south, east, north = json.loads((data / "meta.json").read_text())["extent_m"]
 
@@ -285,6 +301,8 @@ def main(data, raw):
     deep = np.array([s["t"] == "rail" and s.get("lv", 0) < 0 for s in segments])[K] & (courts(*P.T, DEEP) > 0)  # the tram tunnel below Carlanderska
     beside = beside[(K[beside[:, 0]] != K[beside[:, 1]]) & ~deep[beside].any(axis=1)]
     d = P[beside[:, 0]] - P[beside[:, 1]]
+    near = ~bike[beside].any(axis=1) | (np.hypot(*d.T) < W[beside].sum(axis=1) + ABREAST)  # a cycle path further off may run higher up the hillside
+    beside, d = beside[near], d[near]
     touch = beside[np.hypot(*d.T) < STEP * 0.55]  # where one street begins on another
     across = np.abs((d * D[beside[:, 0]]).sum(axis=1)) < STEP * 0.6  # abreast, not one after the other
     beside = beside[across]
@@ -319,6 +337,9 @@ def main(data, raw):
         q, j, far = part[m.row], m.col, m.data
         edge = np.maximum(far - W[j] - fine * 0.6, 0)  # the bed's own corners are level too
         w = 1 / (edge + 0.7) ** 3 / (far + 1.5) ** 3 * ~deep[j]
+        lanes = np.zeros(len(Q), bool)
+        lanes[q[far < drive[j]]] = True
+        w[bike[j] & lanes[q]] *= 0.05  # there the street decides
         np.add.at(total, q, w)
         np.add.at(sum_, q, w * ask[j] * (y[j] - old[q]))
         np.minimum.at(least, q[~deep[j]], edge[~deep[j]])
