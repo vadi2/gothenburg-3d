@@ -23,7 +23,7 @@ export function houseFrame(outer) {
  * long side. `Hip`, `P`: hipped, a pyramid. `W`: the wings are found from the outline. `UD@a:w`: gables to these sides, their ridge `a` metres from the middle of the house, `w` metres wide; small
  * letters: dormers with a flat top. R is the end of the long side nearer to east-northeast (`EAST`),
  * so up to 20 degrees west of north; U is left of it, D right, L behind. `a` and `b` count from the middle of the house, positive towards R, for gables on R or L towards U.
- * `~0.4`: a pitch of its own, rise per metre.
+ * `~0.4`: a pitch of its own, rise per metre. `U@a:w/0.3`: a gable that is not as steep as others.
  * `raised`: gables that go up past the eaves, drawn by cross-gables.js: the main roof ends at the wall behind them, and a word for the same gable is left out.
  * Returns { wings, dormers: [[x, y, along x, along y, slope, sill], …], box }, or null if the outline has no such wings.
  */
@@ -47,9 +47,9 @@ export function gabledRoof(outer, text, pitch, shape, most, raised) {
   if (raised) wings[0].fronts = raised.map((g) => ({ cx: g.x - g.dx, cy: g.y - g.dy, ax: g.dx, ay: g.dy, hl: 1, hw: g.w / 2 })); // for withoutEaves()
   const main = wings[0], mu = (main.cx - cx) * ax + (main.cy - cy) * ay, mv = (main.cy - cy) * ax - (main.cx - cx) * ay;
   for (const word of words) {
-    const found = word.match(/^([UDLR]+|[udlr]+)@(.+):(.+)$/);
+    const found = word.match(/^([UDLR]+|[udlr]+)@(.+):([^/]+)(?:\/(.+))?$/);
     if (!found) continue;
-    const [, sides, off, wide] = found;
+    const [, sides, off, wide, steep = STEEP] = found;
     for (const side of sides) {
       const [du, dv] = WAYS[side.toUpperCase()], dx = ax * du - ay * dv, dy = ay * du + ax * dv, half = wide / 2;
       const [px, py] = du ? at(mu, +off) : at(+off, mv);
@@ -64,7 +64,7 @@ export function gabledRoof(outer, text, pitch, shape, most, raised) {
         // A wide one is a row of small ones, wall to wall.
         if (sill > 0) for (let i = 0; i < n; i++) dormers.push([...from(front, (i - (n - 1) / 2) * W), -dy, dx, slope, sill]);
       } else if (wall > CLEAR + 1) {
-        const [x, y] = from((CLEAR + wall) / 2), wing = { cx: x, cy: y, ax: dx, ay: dy, hl: (wall - CLEAR) / 2, hw: half, rise: Math.min(half * STEEP, main.rise) };
+        const [x, y] = from((CLEAR + wall) / 2), wing = { cx: x, cy: y, ax: dx, ay: dy, hl: (wall - CLEAR) / 2, hw: half, rise: Math.min(half * steep, main.rise) };
         wing.planes = roofPlanes('gabled', wing, wing.rise);
         wings.push(wing);
       }
