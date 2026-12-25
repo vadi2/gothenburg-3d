@@ -35,6 +35,12 @@ export const LORENS = {
       for (const s of [1, -1]) { t.setNormal(nx * 0.7 * s, 0.7 * s, -ny * 0.7 * s); const p = [[u0, y - 0.8, 0.75], [u1, y - 0.8, 0.75], [u1, y, 0.16], [u0, y, 0.16]]; for (const [u, v, o] of s > 0 ? p : p.reverse()) put(u, v, o - (s < 0 ? 0.01 : 0)); t.quad(); }
     }
   },
+  /** An open grid before a dark deck, up to `top`: slats every `every` metres, uprights every `step`. */
+  slatgrid({ paint, flat, box }, { dark, slat, post, top, every, step }, { L }) {
+    paint(dark); flat(0, L, -1, top, 0.02);
+    paint(slat); for (let y = top - 0.16; y > -1; y -= every) box(0, L, y, y + 0.16, 0.2, 0.1);
+    paint(post); const n = Math.max(1, Math.round(L / step)); for (let i = 0; i <= n; i++) { const u = 0.04 + ((L - 0.08) * i) / n; flat(u - 0.04, u + 0.04, -1, top, 0.215); }
+  },
   /** Plain fields and boxes, each [from, to (null: the end of the wall), low, high, colour, metres before the wall, 1 for glass]; more than 0.1 before it they have sides. */
   patch({ paint, flat, pane, box }, { at }, { L }) {
     for (const [a, to, y0, y1, hex, out = 0.05, glass] of at) { const b = to ?? L; if (glass) { pane(a, b, y0, y1, out, hex ?? GLASS); continue; } paint(hex); if (out > 0.1) box(a, b, y0, y1, out); else flat(a, b, y0, y1, out); }
