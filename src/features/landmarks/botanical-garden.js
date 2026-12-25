@@ -17,7 +17,7 @@ export default [
 
 /** Two floors of red brick, flat pilasters between small-paned windows, and a high hipped roof with a chimney at each end of the ridge. */
 function office(p, f, drop) {
-  const BRICK = paint('#97503f', 'brick'), BAND = paint('#8c4a3b', 'brick'), CAP = paint('#c9c4b8', 0), LEAD = paint('#9fb0a6', 'copper');
+  const BRICK = paint('#8a5a4c', 'brick'), BAND = paint('#7c4e42', 'brick'), CAP = paint('#c9c4b8', 0), LEAD = paint('#9fb0a6', 'copper');
   const X = 10, Z = 4.9, EAVE = 7, TOP = 11.3, house = rect(-X, X, -Z, Z), e = edges(house), slope = (TOP - EAVE) / (Z + 0.4);
   const tall = { frame: WHITE, fw: 0.12, out: 0.05, bars: [1, 3], sill: 0.08 }, low = { ...tall, bars: [1, 1] };
   f.walls(house, -drop, EAVE, BRICK); f.band(house, -drop, 0.55, 0.07, STONE); f.band(house, EAVE - 0.35, EAVE - 0.02, 0.18, WHITE);
@@ -35,7 +35,7 @@ function office(p, f, drop) {
 
 /** A store for grain: boards painted red, no windows but hatches, a high floor with steps up to it, and on the southern gable a little tower for the bell. */
 function store(p, f, drop) {
-  const RED = paint('#8a3b2f', 'wood'), DARK = paint('#6d2e25', 'wood'), HOLE = paint('#1d1916', 0), BENCH = paint('#6b5a48', 'wood');
+  const RED = paint('#7a4036', 'wood'), DARK = paint('#5f332b', 'wood'), HOLE = paint('#1d1916', 0), BENCH = paint('#6b5a48', 'wood');
   const X = 6.95, Z = 3.4, EAVE = 4.5, TOP = 7.2, house = rect(-X, X, -Z, Z), e = edges(house), at0 = -0.7;
   f.walls(house, 0.45, EAVE, RED); f.walls(house, -drop, 0.45, STONE);
   const hatch = (t, w = 0.95) => [t, w, 2.1, 0.32, { frame: DARK, glass: HOLE, bars: [0, 0], depth: 0.12 }], u = (x) => Math.abs(x - e[2].a[0]);
