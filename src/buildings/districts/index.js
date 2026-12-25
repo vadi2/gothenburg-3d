@@ -111,6 +111,7 @@ import * as porslinsfabriken from './porslinsfabriken.js';
 import * as propellern from './propellern.js';
 import * as rambergsstaden from './rambergsstaden.js';
 import * as lundbySchools from './lundby-schools.js';
+import * as hjalmarBrantingsgatan from './hjalmar-brantingsgatan.js';
 import * as tuve from './tuve.js';
 import * as linnegatan from './linnegatan.js';
 import * as kalleback from './kalleback.js';
@@ -258,7 +259,7 @@ const DISTRICTS = [
   kvarteretJohanna,
   kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen,
   newTown,
-  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, tuve, // with Lundby and Bjurslätt
+  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
   brunnsbo,
   gulmarevagen, slattaDammNorth,
