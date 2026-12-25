@@ -30,6 +30,9 @@ const pane = (w, d, at, col) => ({ kind: 'pane', w, d, col, at });
 const cells = (...fields) => fields.map(([u0, u1, v0, v1]) => ({ kind: 'solar', w: u1 - u0, d: v1 - v0, at: [(u0 + u1) / 2, (v0 + v1) / 2] }));
 /** One field of panels turned another way than the house. */
 const turned = (w, d, way, at) => ({ kind: 'solar', w, d, way, at });
+/** White boxes over the stairs and the ventilation. */
+const vents = (...at) => [stack(1.2, 1.2, 0.9, at, WHITE)];
+const ASKEW = [0.151, 0.989]; // eight degrees off the frame of its house
 const chimneys = (...at) => [stack(0.9, 0.7, 1.3, at)];
 
 // Middle of the box around the house (x east, z south), then: `tops`, rows for ../slope-works.js with places and `way` in the frame of the house
@@ -102,6 +105,25 @@ const ROOFS = [
   [1995, 2822, { flat: 1, tops: [stack(11.7, 7, 2.5, [-26.5, -4.5, 22.7, -4.5], SNOW)] }],
   [2002, 2853, { flat: 1, tops: [stack(13.5, 7.3, 2.5, [-32.5, -0.8, 28, -0.8], SNOW)] }],
   [2018, 2882, { flat: 1, tops: [stack(11.6, 7.5, 2.5, [-26.7, 7, 23.2, 7], SNOW)] }],
+  // The two blocks round gardens by Mölndalsvägen: panels in two rows on the long wings, white vents by the stairs, a plant for cooling sunk into the eastern slope.
+  [1903, 2694, { tops: [
+    ...cells([-38.8, -34.3, 0.7, 5.3], [-27, -16, 0.7, 5.3], [-8, 3, 0.7, 5.3], [10.7, 21.7, 0.7, 5.3], [-38.8, -30, -5.3, -0.6], [-28.5, -11.4, -5.3, -0.6], [-10, 5.2, -5.3, -0.6], [6.5, 21.3, -5.3, -0.6], [22.7, 30.5, -5.3, -0.6], [31, 36.6, -5.3, -2.8]),
+    ...vents(-31, 5.2, -29, 5.2, -29, 3.4, -26, 0.9, -12.5, 5.2, -10.5, 5.2, 6, 5.2, 8.2, 5.2, 8.2, 3.2, 24.8, 5.2, 26.7, 5.2, 32.2, 0.9),
+  ] }],
+  [1954, 2690, { tops: [
+    ...cells([-24.2, -18.8, 0.7, 5], [-18.2, -8.4, 0.7, 5], [-7.5, 2.5, 0.7, 5], [5.2, 10.5, 0.7, 5], [11.4, 22.6, 0.7, 5], [-24.2, -21.4, -6, -1.4], [5.2, 10.5, -6, -1.4], [11.2, 22.6, -6, -1.4]),
+    pane(14.6, 5.8, [-7.7, -3.5], '#33383c'), ...vents(-12.8, -2.1, -11.4, -2.1, -9.3, -2.1, -8.1, -2.1, -5.7, -2.1, -4.3, -2.1, -12.8, -4.6, -11.4, -4.6, -9.3, -4.6, -8.1, -4.6, -5.7, -4.6, -4.3, -4.6, 3.8, 3.6, 3.8, 1.6, -20.2, -1.4),
+  ] }],
+  [1937, 2660, { tops: [...cells([-8.4, -0.5, 1.4, 5.5], [1, 9, 1.4, 5.5], [-8.6, -4, -4.7, -0.6], [5, 9, -4.7, -0.6]), ...vents(-1.3, -3, -1.3, -5.2, 1, -5.2)] }],
+  [1916, 2644, { tops: [pane(5, 3.6, [-10, 3.2, 8.7, 3.2], '#5d666c'), ...vents(-11.2, 5, -8.9, 5, 7.7, 5, 9.9, 5, 10, 2.6)] }],
+  [1936, 2716, { tops: [pane(4.6, 3.2, [0.2, -4], '#5d666c'), ...vents(-1.8, -3.4, -1.8, -5, 0.6, -5)] }],
+  [1920, 2680, { tops: [pane(4.7, 4.7, [0.3, 3.2], '#6f7f8b'), ...vents(-0.7, 5, 1.3, 5, 1.4, 2.8)] }],
+  // The southern one: flat, its eastern part a floor higher, with a brown strip along the street and panels askew to the frame of the outline.
+  [1937, 2766, { flat: 1, felt: BLUE, tops: [...cells([-17, -2.4, 10.8, 14.9], [14.2, 19.3, 10.8, 14.9], [-26.8, -20.7, -8.5, 6.5]), stack(2.4, 4, 2.6, [8.7, 12.6], SNOW), ...vents(-1.2, 13, 1.3, 13, -20.9, 10.8, -19.3, 10.8, 22.7, 7.6, 22.8, -8.2)] }],
+  [1961, 2758, { flat: 1, felt: BLUE, tops: [
+    turned(14, 4.2, ASKEW, [-12.8, -3.6]), turned(7.8, 4.8, ASKEW, [4.2, -6.4]), turned(4.4, 8, ASKEW, [-25.8, 3]), { ...pane(38, 1.5, [-10, -7.6], '#7d5a42'), way: ASKEW }, ...vents(-20.3, 2.6, -22.5, 1.2, -4, -5.4, -1.7, -5.8, 22.5, 2.3, 23, 0),
+  ] }],
+  ...[[1920, 2660], [1921, 2709], [1941, 2758], [1953, 2767]].map(([x, z]) => [x, z, { felt: PLANTED }]), // the sheds in the gardens
   // Buråsskolan: grey sheet, pale green chimneys along the ridge.
   [1582, 2566, { look: 'krokRoofSchool', felt: GREY, tops: [
     stack(1.7, 1.7, 1.6, [-40.2, 6, -28.8, 1.6, -21.4, -1, -18.6, -2.3, -7.4, -6.5, 16.2, -6.3, 27.5, -2.1, 38.8, 2.3], PALE), stack(0.7, 0.7, 1.1, [30, 0.2, 31.8, 1.1, 41.2, 4.4], PALE),
