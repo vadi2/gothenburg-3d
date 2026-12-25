@@ -8,7 +8,7 @@ const office = (cap, deck, more) => ({ style: LAMELLA, fresh: 1, plain: 1, walls
 const workshop = (deck, more) => ({ style: INDUSTRY, walls: [GREY], roof: 'flat', cap: '#8d9396', deck: [deck], noPlant: 1, ...more });
 
 export const LOOKS = {
-  gropeHigh: office('#8a5a4c', '#626a6e', { noPlant: 1, solar: { at: [[-2916, -924, -2916, -876, 7.5], [-2911, -923.3, -2879.5, -923.3, 7]] } }), gropeLower: office('#8d9396', '#626a6e'),
+  gropeHigh: office('#8a5a4c', '#626a6e', { noPlant: 1, solar: { at: [[-2916, -924, -2916, -876, 7.5], [-2911, -922.3, -2879.5, -922.3, 7]] } }), gropeLower: office('#8d9396', '#626a6e'),
   gropeNew: office('#cfc6bf', '#877b72'), gropeSedum: workshop('#5d6163'), gropeWhite: workshop('#d3d6d5'), gropeStrip: workshop('#a9adac'),
   saterigatanHigh: workshop('#5a5f62'), saterigatanHall: workshop('#8b9aa3'),
 };
