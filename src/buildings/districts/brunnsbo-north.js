@@ -1,4 +1,4 @@
-// The last houses north of Brunnsbo, z -3450 to -3130 (T72): villas on both sides of Litteraturgatan, and 71 row houses with their garages in the east. Outlines and heights:
+// The last houses north of Brunnsbo, z -3450 to -3130 (T72): villas on both sides of Litteraturgatan, and 72 row houses with their garages in the east. Outlines and heights:
 // pipeline/beyond_edge.py. Roofs are read off the city's aerial photo of 2025; no photo from the street was found, so walls, doors and windows are assumed.
 import { LAMELLA, PLAIN } from '../styles.js';
 import { WALLED, across } from '../../yards/brunnsbo-rows.js';
@@ -55,6 +55,6 @@ export function settle(buildings) {
   // two families' house that the map calls flats
   const flats = buildings.find((b) => b.c === 'apartments' && houseAt([[259, -3339]], b.r[0]));
   if (flats) flats.c = 'detached';
-  settleVillas(buildings, [0, -3450, 1001, -3130], ROOFS);
+  settleVillas(buildings, [0, -3450, 1003, -3130], ROOFS);
   return placed + homes;
 }
