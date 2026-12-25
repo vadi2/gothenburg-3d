@@ -163,6 +163,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [kommendantsangen.md](kommendantsangen.md) | Block by block between Linnégatan and Övre Husargatan, and the red and yellow brick houses along Carl Grimbergsgatan |
 | [konstepidemin.md](konstepidemin.md) | The former fever hospital, the lying-in hospital and the seminary's small houses in the south of Annedal, house by house |
 | [annedal.md](annedal.md) | Annedal's estate of the 1970s and the two blocks at Linnégatan's south end, house by house |
+| [annedal-crossing.md](annedal-crossing.md) | Annedal round Brunnsgatan: Saronkyrkan in yellow-brown brick with a lantern, shops under vaults, which slabs have bands and which are plain yellow, the school, Dickson's houses; Bäckebron and the corner of 1904 |
 | [idegranen.md](idegranen.md) | The four tower blocks of 1961 to 1963 at Föreningsgatan, one with red balconies, and the houses along Västergatan below them |
 | [olivedal.md](olivedal.md) | Block by block behind Linnégatan: Nordhemsgatan, Rosengatan and the streets between, years, floors and materials |
 | [ullevi.md](ullevi.md) | Two pylons of 53 m, a roof like a wave, open legs: heights, places and colours to build it from (built since #696) |
@@ -271,6 +272,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Bangatan, the ferry quay | -1890,1010, 230 m up; -1700,560, 60 m up | Right since #1400 and #1384; no lorries on the quay | stigbergstorget |
 | Olskroken's margarine works, Ejdergatan, Svangatan | 2112,-1455; 2328,-1480; 2331,-1472 | Brick and roofs right, every front flat with one kind of window; low, separate trees | margarine-works, olskroken |
 | Kastellgatan, Skolgatan, Östra Skansgatan | -624,1360; -530,1124; -564,982 | Cream plaster for brick with balconies, smooth plaster for boards; Östra Skansgatan mostly right | kastellgatan-haga |
+| Annedal, Brunnsgatan and Västergatan | -460,1532; -432,1491; -326,1524 | The church red with arched windows for a closed brick block, blind shops for glass and vaults, bands on the wrong slabs | annedal-crossing |
 | Gråberget: Seglaregatan, Kabelgatan | -2855,1850; -2553,1795; -2718,1543 | Point houses, hill and cemetery right; slabs without galleries, yellow brick for grey boards, two old wooden houses in the wrong colour | graberget |
 | Klippan: the manor house and the yard | -3328,1868; -3400,1935 | A white box for cream-yellow boards, lawn for gravel, old plaster and brick houses for new ones | klippan-manor |
 | Eriksberg's slope from the south | -3043,1002, 432 m up | Place and heights right; no balconies to the south, a brown office for a beige one | eriksberg |
