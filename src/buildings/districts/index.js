@@ -19,6 +19,7 @@ import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
 import * as bjorkekarrTops from './bjorkekarr-tops.js';
 import * as easternEdge from './eastern-edge.js';
+import * as bjorkekarrVillasEast from './bjorkekarr-villas-east.js';
 import * as easternEstates from './eastern-estates.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as entrances from './entrances.js';
@@ -162,6 +163,8 @@ import * as skarNorth from './skar-north.js';
 import * as skarRoofs from './skar-roofs.js';
 import * as skarVillas from './skar-villas.js';
 import * as skarClay from './skar-clay.js';
+import * as skarFlats from './skar-flats.js';
+import * as skarPanels from './skar-panels.js';
 import * as slakthuset from './slakthuset.js';
 import * as sahlgrenska from './sahlgrenska.js';
 import * as medicinareberget from './medicinareberget.js';
@@ -237,6 +240,7 @@ const DISTRICTS = [
   torpaHospital,
   vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
+  bjorkekarrVillasEast,
   easternEstates, // beyond the map, in a list of their own
   harlanda,
   kalltorp,
@@ -308,10 +312,12 @@ const DISTRICTS = [
   skarLate,
   skarShallow,
   southEdge,
+  skarFlats,
   skarSouth,
   skar,
   skarRoofs, // only roofs, and windows in the gables
   skarClay, // after the tables of Örgryte, Rangeltorp and Skår: more colour for their orange tiles
+  skarPanels, // only solar panels
   slakthuset,
   sahlgrenska,
   medicinareberget,
