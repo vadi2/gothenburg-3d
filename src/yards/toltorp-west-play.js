@@ -27,13 +27,13 @@ function hopscotch(a, b, n) {
   return [line(a, b), line(c, d), ...Array.from({ length: n + 1 }, (_, i) => line(between(a, b, i), between(c, d, i)))];
 }
 
-/** For BESIDE in features/pitches.js: surface and outline in metres, east and south. */
+/** For BESIDE in features/pitches.js: surface, outline in metres, east and south, and dm above the ground, as the asphalt there lies higher than a pitch. */
 export const TOLTORP_WEST_GROUND = [
   ...king([961.3, 4118.8], 3), ...king([967.2, 4107.5], 3), ...king([973, 4128.9], 4.95),
   ...lines([949.1, 4115], [952.9, 4118.6], [948.1, 4123.4], [944.1, 4119.5], [949.1, 4115]), line([946.6, 4117.2], [950.5, 4121]),
   ...lines([954.3, 4120], [958.6, 4123.8], [952.9, 4130.4]), // half a court: the rest lies in the shade of the trees
   ...hopscotch([960.7, 4107.9], [956.4, 4112.1], 7),
-].map((ring) => ['painted', ring]);
+].map((ring) => ['painted', ring, undefined, 0.7]);
 
 /** Things as [sort, x, z, rot, luck, paint], see play-models.js. */
 const THINGS = [
