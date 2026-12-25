@@ -10,7 +10,7 @@ Its lawns ("garden") and gravel or setts ("court") go into landuse.json, marked 
 the strips are "grass" with "yard": 3, on which trees.js invents no trees;
 the hard ground is "asphalt", which src/traffic/parked.js lays like that of car parks. Grey gravel and asphalt look the same in the photo.
 Many yards lie in the shade of their houses. What is green there is told by the hue, which shade changes little; where it is too dark even
-for that, the yard gets gravel only. Grey ground in the sun stays paved. Where exactly a lawn ends is therefore a guess of a metre or two.
+for that, the yard gets gravel only, or keeps the grass that terrain.js draws there. Grey ground in the sun stays paved. Where exactly a lawn ends is therefore a guess of a metre or two.
 """
 import gzip, json, math, pathlib, re, sys, urllib.request, zlib
 from concurrent.futures import ThreadPoolExecutor
@@ -208,12 +208,13 @@ def main(raw, data):
     grey = dull & (hue <= GREEN)
     grey = ndimage.binary_opening(ndimage.binary_closing(grey, iterations=4), iterations=5)
     slope = slopes(data)
-    gravel = outlines(inner & ~grey & (slope < STEEP) & ~drawn([g.buffer(0.1) for g in lawns]), LEAST["gravel"])
+    paved = drawn_paved(data)
+    lawn = (paved < DRAWN_PAVED) & ((light <= DARK) | (hue > GREEN / 2))  # already grass in the game, and the photo does not clearly say otherwise
+    gravel = outlines(inner & ~grey & ~lawn & (slope < STEEP) & ~drawn([g.buffer(0.1) for g in lawns]), LEAST["gravel"])
     # Strips outside the yards. Shade and green roofs that lean over the ground look like thin ones, so only what is wide and light enough counts.
     alone = drawn([g.buffer(0.9 if s["c"] in ON_FOOT else 2.2) for s, g in segments if walk(s)] + [g.buffer(1.5) for g in houses])
     strip = ~yards & ~streets & ~mapped & ~alone & ~theirs & (hue > GREEN) & (light > SUNNY) & ~((light > COPPER) & (a[..., 2] > a[..., 0]))
     strip = ndimage.binary_opening(ndimage.binary_closing(strip, iterations=3) & ~streets & ~mapped & ~alone & ~yards, iterations=3)
-    paved = drawn_paved(data)
     strips = outlines(strip & (paved > DRAWN_PAVED) & (slope < STEEP), LEAST["strip"])
     def would_be_grass(g):
         x0, y0, x1, y1 = (int(v) for v in (*pixel([(g.bounds[0], g.bounds[3])])[0], *pixel([(g.bounds[2], g.bounds[1])])[0]))
