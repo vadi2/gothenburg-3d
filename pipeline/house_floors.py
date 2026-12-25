@@ -20,6 +20,8 @@ AREAS = {
     # T70
     "grimmered-south": ("Grimmered", (-5000, 3650, 0, 5000)),
     "grimmered-west": (None, (-5000, 2500, -4000, 5000)),
+    # T57: south of Högsbohöjd and Högsbotorp
+    "south-of-the-hospital": (None, (-4000, 4480, -1480, 4860)),
 }
 QUAY = 2.0   # m above the sea that is y = 0 in the game, as in build_terrain.py
 LEAST = 0.5  # m that a house has to stand too low
