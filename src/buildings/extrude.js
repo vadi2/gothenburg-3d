@@ -192,7 +192,8 @@ export const extruder = {
       for (const y of ground[0]) { if (y < lo) lo = y; if (y > hi) hi = y; }
       if (!isFinite(lo) || !isFinite(hi)) lo = hi = 0;
       const drop = hi - lo;
-      const base = lo + (look?.street ? 0 : low ? drop * 0.6 : h < 3 ? Math.max(0, Math.min(drop * 0.6, drop - 1.5)) : drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5)) + mh;
+      let base = lo + (look?.street ? 0 : low ? drop * 0.6 : h < 3 ? Math.max(0, Math.min(drop * 0.6, drop - 1.5)) : drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5)) + mh;
+      if (b.floor !== undefined) base = Math.max(base, b.floor); // as surveyed, where the game's ground has a hollow that is not there: pipeline/house_floors.py
       // Between its corners a long wall can cross a hollow, and a yard can lie lower than the street: the walls go down to the ground there too.
       let foot = lo;
       if (!mh) for (const r of rings) for (let i = 0; i < r.length; i += 2) {
@@ -601,7 +602,7 @@ export const extruder = {
         }
       }
 
-      // ---- balconies: stacks of them along the sunny long side of post-war blocks
+      // ---- balconies: stacks of them along the sunny long side of post-war blocks (`balconiesOf` in shops/house.js keeps shops from under them: change both)
       if (sunny.sides.length) {
         const r = outer, n = r.length, fh = eaves / floors, own = look?.balcony, every = own?.every ?? (j < 0.5 ? 3 : 4);
         col.set(look?.rail ?? BALCONY[Math.floor(j3 * BALCONY.length)]);

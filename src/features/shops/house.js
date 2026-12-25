@@ -1,11 +1,14 @@
 // Shops in old houses: Haga, Majorna, Annedal. The house keeps its wall, and each window and door the shop uses gets
 // a frame, glass and perhaps an awning of its own, right in front of the one that src/buildings/ draws there.
-import { classify, chance } from '../../buildings/classify.js';
+import { balconySides, lookSides, pairBays } from '../../buildings/attached.js';
+import { classify, chance, storeys } from '../../buildings/classify.js';
 import { doorBay } from '../../buildings/openings.js';
 import { inside, orient, signedArea, toSegment } from '../../buildings/shapes.js';
+import { LOOKS } from '../../buildings/suburbs.js';
 import { AVENYN, AVENYN_WIDTH, footAt, SEEN } from '../../buildings/colours.js';
 import { BAY, LAMELLA, LANDSHOVDING, MODERN, STONE, WOOD } from '../../buildings/styles.js';
 import { SIGN_ASPECT, STRIPES } from './atlas.js';
+import { letterGlass } from './lettering.js';
 
 const LOW = 14, KEPT = 0.55;                     // metres; of the taller stone houses this share keeps its wall too, for the rest see claddingOf
 const CLAD = 0.7, CLADDING = ['#d3ccbe', '#a6a7a6', '#b79a89', '#c4b8a3', '#858482', '#b9b7b2']; // pale limestone, grey and red granite
@@ -27,8 +30,31 @@ function styleOf(b, rings) {
   const seen = SEEN.find(({ at }) => Math.abs(at[0] - x) < 120 && Math.abs(at[1] - y) < 120 && inside(rings[0], ...at));
   if (seen) return seen.style;
   const style = classify(b, h, rings.reduce((a, r) => a + signedArea(r), 0), Math.hypot(x, y));
-  const rebuilt = style === STONE && h > 9 && !b.fc && (chance(b) * 131) % 1 < 0.3 && toSegment(x, y, ...AVENYN) < AVENYN_WIDTH;
+  const rebuilt = style === STONE && h > 9 && !b.fc && !LOOKS[b.look] && (chance(b) * 131) % 1 < 0.3 && toSegment(x, y, ...AVENYN) < AVENYN_WIDTH;
   return rebuilt ? LAMELLA : style;
+}
+
+/**
+ * Where a post-war block has its stacks of balconies, as extrude.js hangs them: [x, z, metres to either side]. It may count in more than is
+ * drawn (over the door of a stairwell, on a wall against a neighbour, at a house near the limits of three and twelve floors), never less.
+ */
+export function balconiesOf(b) {
+  const rings = b.r.map((r, i) => orient(r, i === 0)), r = rings[0], j = chance(b), look = LOOKS[b.look], own = look?.balcony;
+  let sides;
+  if (own) sides = lookSides(r, own).sides;
+  else {
+    if (b.mh || look?.plain || (j * 977) % 1 >= 0.72 || styleOf(b, rings) !== LAMELLA) return [];
+    const above = look?.set?.[0] ?? 0, floors = storeys(b, b.h / 10 - above, LAMELLA, look, above);
+    if (floors < 3 || floors > 13) return [];
+    sides = balconySides(r).sides;
+  }
+  const out = [], every = own?.every ?? (j < 0.5 ? 3 : 4), from = own?.from ?? 1;
+  for (const i of sides) {
+    const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays;
+    const only = own?.at?.map((p) => Math.floor(p * bays)) ?? (own?.pairs && pairBays(L, bays, own.pairs)), end = Math.max(2, from ? bays - 1 : bays);
+    for (let q = from; q < end; q += every) if (!only || only.includes(q)) out.push([r[i] + dx * (q + 0.5) / bays, -r[i + 1] - dy * (q + 0.5) / bays, (own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46)) + 0.1]);
+  }
+  return out;
 }
 
 /**
@@ -134,9 +160,9 @@ export function modelFront(t, s, { atlas, T, shuts, h }) {
   return top + (axes.length ? 0.3 : 0.45); // over the awnings of a model that has its own
 }
 
-/** Everything on the wall. `o`: { atlas, type, light, late, night, group, shuts, h }. */
+/** Everything on the wall. `o`: { atlas, T, light, late, night, group, shuts, h, letters }. */
 export function houseFront(t, panes, s, o) {
-  const { atlas, T, light, late, night, group, shuts, h } = o, { n, bw, door, rise, stone, arched, wood } = s.house, f = atlas.fronts[s.look];
+  const { atlas, T, light, late, night, group, shuts, h, letters } = o, { n, bw, door, rise, stone, arched, wood } = s.house, f = atlas.fronts[s.look];
   const pick = (list, k) => list[Math.floor(h(k) * list.length) % list.length];
   const plain = door >= n / 2, hw = s.w / 2, tall = stone ? 3.3 : 2.8, glow = night || 0.8 * late, room = (plain ? 1 : -1) * (s.w + 100 * group);
   // Boards, also over the brick ground floor of a landshövdingehus, where there is room for their cornice (3.45 m).
@@ -232,6 +258,9 @@ export function houseFront(t, panes, s, o) {
       t.k = 0; t.box(u - 0.06, u + 0.06, y - 0.22, y - 0.06, 0.12, 0.24, '#ffdca8', true, 1.1);
     }
   }
+  const e = arched ? R : half, windows = Array.from({ length: n }, (_, i) => cx(i)).filter((_, i) => i !== door).map((c) => [c - e, c + e]);
+  letterGlass(letters, atlas.letters, s, { h, group, glow, out: 0.035, y0: rise + sill, y1: rise + (arched ? SPRING : head - 0.52), rise, small: true,
+    door: { c: cx(door), half: 0.42, handle: plain ? -1 : 1 }, windows, panes: cross ? windows.map(([a, b]) => [a, (a + b) / 2 - 0.025]) : windows });
   // The sign: a small board over the door or in the middle, or one narrow band along the shop.
   const band = h('si') < 0.25, sw = band ? Math.min(1.45, hw - 0.1) : 1.02 + 0.3 * h('sw'), sh = sw / SIGN_ASPECT, y = rise + head + w + (capped ? CAP + 0.05 : 0.07) + sh;
   const c = band || h('sd') < 0.5 ? 0 : Math.max(sw - hw, Math.min(hw - sw, cx(door))), wide = band ? hw : sw + 0.03, out = boards ? 0.095 : 0.05; // clear of the battens
