@@ -9,7 +9,7 @@ and there are picket fences before many of the houses, while the game has none.*
 
 **Built since** (T43; what is called *Game* below is from before): Slottsberget's houses in their own colours, roofs and window frames, the glazed porch of the pink house (set back 1.4 m: the game's lane is wider), the fences along the lane; on Förmansgatan and round it
 windows in pairs with the low row under the eaves, porches to the yard, the small gable, red sheds, the pale green fence; Aftonstjärnan with its tower, the red fences on Gjutaregatan, the house with the mansard gable on Bonnabacken.
-Still open: the strip of garden behind the pale green fence, the dark red shed and the wall of big stones on the lane down to the river, Lindholmstorget as a playground, the triangle of grass on Bonnabacken, the bank and the long stair at Plejadgatan.
+Still open: the strip of garden behind the pale green fence, the wall of big stones on the lane down to the river (the dark red shed there is built, but cannot be seen from the view below), Lindholmstorget as a playground, the triangle of grass on Bonnabacken, the bank and the long stair at Plejadgatan.
 
 ## Slottsberget, the lane on top (z about 312, x -2230 to -2155)
 Two views along it: from -2154,312 facing yaw 271 and from -2232,311 facing yaw 90 (each within some metres).
