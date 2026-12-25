@@ -1,8 +1,10 @@
 // Eriksberg east of the crane, homes and offices round the old shipyard: docs/reference/eriksberg.md, read off one hazy photo from the air
 // and one of the harbour west of it, the quay and the courts behind it off the city's aerial photos.
 // Which house is which goes by their order in that picture. The blocks not named here get their looks in sannegard.js.
+// The mill, the three white houses in a row, the tower of two parts and the school: an old photo of the mill, a slope photo of 2016, and the aerial photos of 2015 to 2025.
 import { LAMELLA, MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
+import { keepDecks } from './settle.js';
 
 const WHITE_RAIL = { cols: ['#e2e4e2'], every: 2, min: 12 }, PALE = ['#9fa098', '#a8a9a2'], COPPER = '#8ea896';
 
@@ -11,9 +13,49 @@ const gate = [{ board: '#4a3935', u: 0, w: 14, y: [5.2, 7.45] }, { door: '#4a434
 const shed = (sheet) => ({ style: LAMELLA, fresh: 1, seed: 6, walls: ['#dfdfdb'], blind: 1, gable: '#dfdfdb', roof: 'gabled', pitch: 0.31, sheet, eaves: 0.7,
   terrace: { unit: 14, white: '#e6e5df', fronts: [[-0.93, -0.36], [0.93, 0.36], [0.36, -0.93], [-0.36, 0.93]].map((to) => ({ to, parts: gate })) } });
 
+// Four corners on a roof, `u0` to `u1` metres from the corner [x, y] of the house along its long side `way` (a unit vector, east and north) and `v0` to `v1` to the left of it.
+const patch = ([x, y], [dx, dy], u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].flatMap(([u, v]) => [x + dx * u - dy * v, y + dy * u + dx * v]);
+/** The same for `works`, which counts metres to the south. */
+const south = (ring) => ring.map((v, i) => (i % 2 ? -v : v));
+
+// The old flour mill: brick with upright windows in small panes, single balconies of dark steel, at the south ends one on every floor, and a floor of grey sheet and glass set back on the northern part of the roof.
+const MILL_BRICK = '#7d5145', MILL_COPPER = '#74ae94', MILL_ROOF = '#59605f', MILL_WAY = [-0.356, -0.935], RIVER = [-0.356, -0.935];
+const mill = (corner, long, tower) => ({ style: LAMELLA, plain: 1, walls: [MILL_BRICK], brick: 1, roof: 'flat', cap: '#5b5350', deck: [MILL_ROOF], noPlant: 1, balcony: { cols: ['#3a3f42'], every: 3, min: 20 },
+  tower: [{ ring: patch(corner, MILL_WAY, 0.3, long, 2.6, 11.2), h: tower.top, wall: '#8d979b', cap: '#a7b0b3', style: MODERN, seed: 170, deck: '#aab4ba' }, ...(tower.more ?? [])],
+  art: [{ kind: 'grid', skip: RIVER, min: 8, wall: MILL_BRICK, brick: 1, every: 3.4, w: 1.45, h: 1.95, frame: '#cfcbc2', bars: 2 }, { kind: 'front', to: RIVER, min: 9, brick: 1, panes: [[0.04, 0.23], [0.77, 0.96]], stacks: [[0.25, 0.75]], out: 1.3, rail: '#474d4e' }] });
+const copper = (u0, u1, v0, v1, h) => ({ ring: patch([-3057.1, -495.8], MILL_WAY, u0, u1, v0, v1), h, wall: MILL_COPPER, gable: MILL_COPPER, blind: 1, cap: MILL_COPPER, top: MILL_COPPER, noPlant: 1 });
+
+// Three white houses in a row: a frame with a balcony from end to end to the south, the stairs in a box on the north side, one flat roof of grey sheet with solar cells.
+const ridgeFrame = (corner, L, W, h) => {
+  const way = [0.933, -0.36], cells = (u0, u1, v0, v1, rows) => ({ at: south(patch(corner, way, u0 * L, u1 * L, v0 * W, v1 * W)), skin: 'panel', walls: 0.12, rise: 0.1, rows, fill: 0.9 });
+  return { style: LAMELLA, fresh: 1, plain: 1, walls: ['#dddcd6'], roof: 'flat', cap: '#dfe0dc', deck: ['#8d9499'], noPlant: 1,
+    tower: { ring: patch(corner, way, 0.55 * L, 0.73 * L, W - 0.3, W + 2.8), h, ground: 1, wall: '#dddcd6', cap: '#dfe0dc', deck: '#8d9499', noPlant: 1 },
+    works: [cells(0.08, 0.49, 0.1, 0.42, 2), cells(0.51, 0.93, 0.1, 0.42, 2), cells(0.2, 0.75, 0.72, 0.86, 1)],
+    art: [{ kind: 'gallery', to: [-0.36, -0.933], min: 20, frame: '#e4e4df', wood: '#a98a63', rail: '#c9ccc8', closed: [0.7, 0.76] }] };
+};
+
+// The school in the old head office: three parts, with a box of a floor on the brown roofs edged in copper.
+const SEDUM = ['#6b5140'], school = (wall, h, boxes, more) => ({ style: LAMELLA, plain: 1, walls: [wall], roof: 'flat', cap: COPPER, board: 0.7, deck: SEDUM, noPlant: 1,
+  tower: boxes.map((ring) => ({ ring, h: h + 3, wall: '#8d9a93', blind: 1, gable: '#8d9a93', cap: COPPER, deck: SEDUM[0], noPlant: 1 })), ...more });
+
+const hallsPale = { style: LAMELLA, fresh: 1, walls: ['#c3b8a6'], roof: 'flat' };
 export const LOOKS = {
+  millLong: mill([-3057.1, -495.8], 32, { top: 30.8, more: [
+    copper(34.2, 40.7, 8.4, 14.9, 35.1), copper(35.4, 39.8, 9.2, 14.2, 38.9), // the copper tower, flush with the wall to the yard
+    { ring: patch([-3057.1, -495.8], MILL_WAY, 39.4, 41.2, -0.9, 0.9), h: 31.8, ground: 1, wall: MILL_BRICK, gable: MILL_BRICK, blind: 1, brick: 1, cap: '#5b5350', noPlant: 1 }, // a closed shaft
+  ] }),
+  millShort: mill([-3041.8, -525.7], 29, { top: 28.1 }),
+  ridgeWest: ridgeFrame([-2992.7, -515.8], 43.2, 11.2, 20.4), ridgeMiddle: ridgeFrame([-2984.9, -495.4], 42.8, 11.6, 18.8), ridgeEast: ridgeFrame([-2977.5, -475], 43, 13, 20.1),
+  // The tower: a white slab, and before it a lower block with a garden on its roof and the fronts of its balconies in three colours.
+  towerSlab: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#e3e3df'], roof: 'flat', cap: '#dcddd9', deck: ['#6f787d'], balcony: { cols: ['#3d4245'], every: 2, min: 20, to: [0.36, 0.93] } },
+  towerGarden: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#aebbb3'], roof: 'flat', cap: '#bcc7c1', deck: ['#a89c8a'], noPlant: 1,
+    works: [{ at: south(patch([-2925.8, -527], [0.931, -0.366], 0.5, 11.9, 2.9, 7.4)), skin: 'tarred', walls: 2.8 }, ...[[1.5, 7], [9, 14], [16, 21]].map(([a, b]) => ({ at: south(patch([-2925.8, -527], [0.931, -0.366], a, b, 0.7, 1.9)), skin: 'moss', walls: 1.1 }))],
+    art: [{ kind: 'front', to: RIVER, min: 18, only: 1, stacks: [[0.3, 0.48], [0.52, 0.7]], out: 1.1, rail: ['#93505a', '#9aa062', '#a87c8c'] }] },
+  yardSchoolCurve: school('#cdbfae', 10.9, [[-2899.4, -473.4, -2895.4, -485.9, -2888.1, -482.1, -2894.9, -468.3]], { art: [{ kind: 'grid', wall: '#cdbfae', every: 2.3, w: 1.15, h: 1.15, frame: '#8d8f8c' }] }),
+  yardSchoolLink: { style: MODERN, walls: ['#767d82'], seed: 160, roof: 'flat', cap: '#6a7276', deck: ['#676f76'], noPlant: 1 },
+  yardSchoolArm: school('#8a5048', 14.2, [[-2862.4, -440.3, -2863.3, -455.1, -2855.3, -455.7, -2854.1, -440.9], [-2864.1, -476.2, -2865.1, -490.7, -2857.3, -491.4, -2855.9, -476.7]], { brick: 1 }),
   pierShed: shed('#7f909e'), pierShedPale: shed('#ccd1d5'),
-  shipOffice: { style: MODERN, walls: ['#6f544c'], brick: 1, seed: 140, roof: 'flat', cap: '#8f8f88', deck: PALE },
+  shipOffice: { style: MODERN, walls: ['#8a5048'], brick: 1, seed: 140, roof: 'flat', cap: '#8f8f88', deck: ['#97a097'] },
   headOffice: { style: LAMELLA, plain: 1, walls: ['#7d6250'], brick: 1, roof: 'flat', cap: COPPER, board: 0.7, deck: ['#5d6060'] }, // the shipyard's head office
   // White on a foot of red brick, the top floor stands back and is clad in grey sheet.
   ridgeHouse: { style: LAMELLA, fresh: 1, walls: ['#dddcd6'], foot: [3, '#8a675a', 1], set: [3, 1.6, '#626f80'], roof: 'flat', cap: '#c9cac6', deck: ['#77828e'], balcony: { cols: ['#3c4044'], every: 3, min: 9 } },
@@ -36,6 +78,10 @@ export const LOOKS = {
   // Behind the shipyard's halls: the tower of 85 m in red-brown brick with its top floors in bluish glass, and red brick with white balconies.
   crownTower: { style: LAMELLA, plain: 1, walls: ['#6e5850'], brick: 1, roof: 'flat', cap: '#8a7a72', deck: PALE, set: [9.6, 1.6, '#8ea3b0'] },
   hallsRed: { style: LAMELLA, fresh: 1, walls: ['#7b5a50', '#6a4c46'], brick: 1, roof: 'flat', cap: '#6d625c', deck: PALE, balcony: { cols: ['#e2e4e2'], every: 1, min: 14 } },
+  // West of them: a bar of 37 m under pale sheet, its top floor set back; a house of 14 m, and a garden on a low roof. Pale walls, as one end of the bar shows.
+  hallsHigh: { ...hallsPale, cap: '#a9b1b6', deck: ['#c9cfd2'], set: [3, 1.8, '#a9b5bd'], balcony: { cols: ['#d5d8d6'], every: 3, min: 20, to: [-0.34, -0.94] } },
+  hallsLow: { ...hallsPale, plain: 1, cap: '#c9cfd2', deck: ['#c3cacd'], noPlant: 1 },
+  hallsTerrace: { ...hallsPale, plain: 1, cap: '#b9b4a8', deck: ['#a08f77'], planted: 1, noPlant: 1 },
   // A brick house of the old yard: a steep dark roof, three white boxes on its north side.
   boxedOffice: { style: LAMELLA, plain: 1, walls: ['#87604f'], brick: 1, roof: 'gabled', pitch: 0.75, sheet: '#4c5355', boxes: { col: '#dcddd9', sill: 0.7, at: [0.12, 0.32, 0.5], wide: 2, to: [0.26, 0.97] } },
   // By Sannegården's park: a white tower and a long white house with balconies from end to end to the south, and four rows of homes with red gables under grey sheet.
@@ -44,12 +90,12 @@ export const LOOKS = {
   greenRow: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#cfd1ce'], gable: '#97503f', across: { to: [0, 1], brick: 1 }, roof: 'gabled', pitch: 0.12, sheet: '#98a5ae', boxes: { at: [] } },
 };
 
-// A point inside each house (metres east and north), its look, its height in metres where none is measured or the measurement is wrong (Eriksbergsgården's 9 is its low hall; the rows by the park have 5.8 and throw longer shadows).
+// A point inside each house (metres east and north), its look, its height in metres where none is measured or the measurement is wrong (the rows by the park have 5.8 and throw longer shadows).
 const HOUSES = [
   [-2845, -690, 'pierShed', 8.45, 2], [-2828, -728, 'pierShedPale', 8.15, 2],
-  [-2850, -416, 'shipOffice'], [-2882, -494, 'headOffice'], [-2930, -443, 'headOffice', 14],
+  [-2850, -416, 'shipOffice'], [-2893, -480, 'yardSchoolCurve'], [-2874, -490, 'yardSchoolLink'], [-2858, -470, 'yardSchoolArm'], [-2931, -442, 'headOffice'], [-2914, -433, 'headOffice'],
   [-3004, -386, 'ridgeHouse'], [-3019, -405, 'ridgeHouse'], [-2988, -350, 'ridgeHouse'], [-3040, -430, 'ridgeHouse'],
-  [-2970, -518, 'ridgeHouse'], [-2940, -481, 'ridgeHouse'], [-2945, -505, 'ridgeHouse'],
+  [-2970, -518, 'ridgeWest'], [-2945, -505, 'ridgeMiddle'], [-2940, -481, 'ridgeEast'], [-2911, -515, 'towerSlab'], [-2914, -529, 'towerGarden'],
   [-2778, -396, 'glazedCurve'], [-2818, -331, 'glazedCurve'],
   [-2771, -450, 'redLong'],
   [-2735, -522, 'quayBrickYard'], [-2791, -515, 'quayCreamRoof'], [-2850, -553, 'quayCreamRoof'],
@@ -58,10 +104,14 @@ const HOUSES = [
   [-3076, -597, 'quayUmber'], [-3045, -649, 'shaftOffice'],
   [-2707, -452, 'pointGrey'], [-2715, -490, 'pointGrey'], [-2746, -491, 'pointGrey'], [-2738, -451, 'pointGrey'],
   [-2739, -416, 'pointFoot'], [-2700, -416, 'pointFoot'], [-2671, -387, 'pointFoot'], [-2706, -370, 'pointFoot'], [-2743, -369, 'pointFoot'],
-  [-3020, -511, 'hallsTower'], [-3032, -480, 'hallsRed'], [-3012, -463, 'hallsRed'],
+  [-3020, -511, 'hallsTower'], [-3032, -480, 'hallsRed'], [-3012, -458, 'hallsRed'], [-3001, -470, 'hallsTerrace'],
   [-2789, -142, 'greenTower'], [-2709, -111, 'greenLong'], [-2750, -177, 'greenRow', 8], [-2751, -242, 'greenRow', 8], [-2751, -307, 'greenRow', 8], [-2779, -313, 'greenRow'],
-  [-3129, -512, 'crownTower'], [-3098, -537, 'boxedOffice'], [-3095, -453, 'hallsRed'], [-3060, -523, 'hallsRed'], [-3041, -545, 'hallsRed'],
+  [-3129, -512, 'crownTower'], [-3098, -537, 'boxedOffice'], [-3088, -443, 'hallsHigh'], [-3110, -472, 'hallsLow'], [-3115, -486, 'hallsTerrace'], [-3060, -523, 'millLong'], [-3041, -545, 'millShort'],
 ];
 
 /** Sets look and height of the houses above. Returns how many were found. */
-export const settle = (buildings) => settlePostwar(buildings, HOUSES);
+export const settle = (buildings) => {
+  const n = settlePostwar(buildings, HOUSES);
+  keepDecks(buildings, LOOKS, /^(mill(Long|Short)|ridge(West|Middle|East)|shipOffice)$/); // the photo of 2025 shows them better than the colours in `roofs`
+  return n;
+};

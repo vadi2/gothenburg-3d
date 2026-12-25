@@ -36,6 +36,9 @@ GONE = {(-3866, -15276),  # between Folkskolegatan and Brunnsgatan: a playground
         (-30510, 7597), (-37416, 14197),  # a kindergarten on Fyrväpplingsgatan, a house near Sunnerviksgatan (both still there in 2023)
         (-37967, -9540), (-36927, -9766), (-36326, -9943), (-36394, -9745), (-36349, -9706),  # pairs of garden sheds read as one house: districts/eriksberg-rows.js has the sheds
         (-26610, -25254), (-27008, -25216),  # two small houses in the school yard at Älvsborgsplan, gone on the air photo of 2025
+        (-35927, -29875), (-36404, -29600),  # two long houses in Sanna: a building site
+        (-28205, 8579), (-29052, 9262), (-27114, 8704),  # three small ones at Gropegårdsgatan, inside or between the works of today
+        (-27282, 7900),  # and a box mostly inside one of them, where a bridge crosses the street
         }
 # Outlines of something open that people walk through: a white frame of timber in front of Chalmers.
 OPEN = {(4929, -19969)}
@@ -85,7 +88,7 @@ def main(data, raw=None):
         find(data, raw)
     path, ghosts = data / "buildings.json", {tuple(p) for p in json.loads(LIST.read_text())} | GONE
     layer = json.loads(path.read_text())
-    left = [b for b in layer["buildings"] if tuple(b["r"][0][:2]) not in ghosts or b.get("n")]
+    left = [b for b in layer["buildings"] if (at := tuple(b["r"][0][:2])) not in ghosts or b.get("n") and at not in GONE]
     print(f"{len(layer['buildings']) - len(left)} of {len(layer['buildings'])} buildings taken away")
     for b in left:
         if tuple(b["r"][0][:2]) in OPEN:

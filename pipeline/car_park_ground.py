@@ -20,7 +20,7 @@ from car_parks import in_court
 
 KINDS = {None, "surface"}                       # tag parking=
 MADE = {None, "asphalt", "paved", "concrete"}   # surface
-GREEN = {"grass", "garden", "flowerbed", "meadow", "pitch", "playground", "plaza", "pedestrian", "gravel", "allotments", "cemetery", "grave_yard"}
+GREEN = {"grass", "garden", "flowerbed", "meadow", "pitch", "playground", "plaza", "pedestrian", "gravel", "sand", "allotments", "cemetery", "grave_yard"}
 STREETS = {"motorway": 5, "trunk": 5, "primary": 8, "secondary": 7.5, "tertiary": 6.5, "residential": 5.6, "unclassified": 5.5, "living_street": 3}  # m from the middle: half the street, and its pavement
 RAIL = 1.9
 LEAST, THIN = 40, 0.8                           # m2; m: half the width of slivers that go

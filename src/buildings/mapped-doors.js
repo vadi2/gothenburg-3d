@@ -14,6 +14,7 @@ export function doorsOnWall(points, { ax, ay, dx, dy, L, bays, reach, base, eave
     const px = points[i] - ax, py = -points[i + 1] - ay, m = (px * dx + py * dy) / (L * L);
     if (m < 0 || m > 1 || Math.abs(px * dy - py * dx) / L > NEAR) continue;
     const fit = (b) => Math.min(Math.max(b, reach), bays - 1 - reach, LAST), own = Math.floor(m * bays);
+    if (own > LAST) continue; // or it would stand far from its place
     const bay = [own, own - 1, own + 1].map(fit).find((b) => b >= reach && clear(b)) ?? fit(own);
     if (bay >= reach && ![...at].some((b) => Math.abs(b - bay) <= 2 * reach)) at.add(bay);
   }

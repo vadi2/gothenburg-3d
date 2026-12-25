@@ -6,7 +6,6 @@ import { LANDSHOVDING, LAMELLA, PLAIN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const WALLS = ['#e4d8b8', '#dac591', '#d6d5cc', '#c8ccbe', '#e0d6bf', '#cdb99c', '#d8c08a', '#8e9393', '#8c5a50', '#7a8468'];
-const THREE_FLOORS = 103; // dm, as the map has it where somebody has counted the floors
 // One line a block: its colour, its seed (the ground floor, see facade-shader.js), and the middle of each of its houses (x east, z south, metres).
 const BLOCKS = [
   [0, 251, [-3089, 1849.3], [-3098.9, 1818.7], [-3115.6, 1833.2]],
@@ -66,7 +65,7 @@ const ROWS = [
 ];
 const ALL = [...BLOCKS, ...ROWS];
 // Sheds in the yards, which the map gives the height of the houses round them. Not known: how high they are.
-const SHEDS = [[-2360.4, 2575.5], [-2337.9, 2536.9], [-2304.6, 2541.2], [-2278.5, 2490.6], [-2335.8, 2430.8], [-2786.1, 2264.6], [-2868.2, 2268.8]];
+const SHEDS = [[-2360.4, 2575.5], [-2337.9, 2536.9], [-2304.6, 2541.2], [-2278.5, 2490.6], [-2335.8, 2430.8], [-2786.1, 2264.6], [-2868.2, 2268.8], [-2435.3, 2606.3]];
 
 export const LOOKS = {
   // Round a yard the roofs run on from house to house and round the corners.
@@ -78,7 +77,7 @@ export const LOOKS = {
 
 export function settle(buildings) {
   return settleHouses(buildings, [
-    ...ALL.flatMap(([, , ...houses], i) => houses.map(([x, z]) => [x, z, `kungsladugard${i}`, THREE_FLOORS, 1])),
-    ...SHEDS.map(([x, z]) => [x, z, 'kungsladugardShed', 30, 1]), [-2450, 2568, 'brostrom', THREE_FLOORS, 1],
+    ...ALL.flatMap(([, , ...houses], i) => houses.map(([x, z]) => [x, z, `kungsladugard${i}`, undefined, undefined, undefined, 3])),
+    ...SHEDS.map(([x, z]) => [x, z, 'kungsladugardShed', 30, 1]), [-2450, 2568, 'brostrom', undefined, undefined, undefined, 3],
   ], LOOKS);
 }

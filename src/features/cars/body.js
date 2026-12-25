@@ -148,7 +148,7 @@ export function* buildCar(THREE, spec, detail) {
   const footAt = (z) => { let i = A, j = B; for (let k = 0; k < 24; k++) { const c = (i + j) / 2; if (foot(c)[1] > z) i = c; else j = c; } return foot(i)[0]; };
 
   const nF = pick(11, 3, 2), fronts = range(nF, 0, o.corner), rears = range(nF, o.tail, 1), lampStops = near ? range(7, o.corner, o.z(f - 0.35)) : [];
-  const ts = sorted([...(near ? (spec.stops ?? []).map(o.z) : []), ...fronts, ...rears, ...lampStops, ...archStops(pick(16, spec.press ? 7 : 5, 2)), ...(spec.press && !plain ? [o.z(axles[0] - arch - 0.01), o.z(axles[1] + arch + 0.01)] : []), tA, tB, ...range(pick(12, 2, 1), o.corner, tA), ...range(pick(10, 1, 1), tA, tB), ...range(pick(8, 1, 1), tB, o.tail)]);
+  const ts = sorted([...(near ? [...(spec.stops ?? []), ...spec.doors].map(o.z) : []), ...fronts, ...rears, ...lampStops, ...archStops(pick(16, spec.press ? 7 : 5, 2)), ...(spec.press && !plain ? [o.z(axles[0] - arch - 0.01), o.z(axles[1] + arch + 0.01)] : []), tA, tB, ...range(pick(12, 2, 1), o.corner, tA), ...range(pick(10, 1, 1), tA, tB), ...range(pick(8, 1, 1), tB, o.tail)]);
   const stop = (t) => { let k = 0; ts.forEach((s, i) => { if (Math.abs(s - t) < Math.abs(ts[k] - t)) k = i; }); return k; };
   const nw = pick(press ? 13 : 9, press ? 3 : 2, spec.relief ? 2 : 1), ns = pick(4, 1, 1);
   const lip = (t, k = 1) => { // the rounded upper edge; k = 1: where the deck starts
@@ -166,13 +166,13 @@ export function* buildCar(THREE, spec, detail) {
     return Math.max(bottom(z), lerp(y[k], y[k + 1], (j - at[k]) / (at[k + 1] - at[k])));
   };
   const wheelsAt = [axles[0], 0, axles[1]]; // as `hub` of the paint on the sides: where the wheels throw up dirt, see rubber.js
-  const normal = !near ? null : (i, j) => {
-    const t = ts[i], z = o.at(t)[1], y = rowAt(z, Math.min(j, nw)), k = (j - nw) / ns, e = 0.012;
-    const along = j <= nw ? (u) => wall(u, y) : (u) => lip(u, k), [a, b] = [along(Math.max(0, t - e)), along(Math.min(1, t + e))];
-    const [c, d] = j <= nw ? [wall(t, y - 0.008), wall(t, y + 0.008)] : [lip(t, k - 0.05), lip(t, k + 0.05)];
+  const facing = (t, y, k) => { // where the wall faces at height y, or for k > 0 its rounded upper edge
+    const e = 0.012, along = k <= 0 ? (u) => wall(u, y) : (u) => lip(u, k), [a, b] = [along(Math.max(0, t - e)), along(Math.min(1, t + e))];
+    const [c, d] = k <= 0 ? [wall(t, y - 0.008), wall(t, y + 0.008)] : [lip(t, k - 0.05), lip(t, k + 0.05)];
     const u = b.map((v, n) => v - a[n]), v = d.map((w, n) => w - c[n]), out = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
     return Math.hypot(...out) > 1e-7 ? out : null;
   };
+  const normal = !near ? null : (i, j) => facing(ts[i], rowAt(o.at(ts[i])[1], Math.min(j, nw)), (j - nw) / ns);
   m.centre = wheelsAt;
   m.grid(ts.length - 1, nw + ns, (i, j) => {
     const t = ts[i], z = o.at(t)[1];
@@ -327,7 +327,7 @@ export function* buildCar(THREE, spec, detail) {
   if (spec.parcel) m.box(0, belt(spec.parcel) - 0.03, spec.parcel, ax * 1.7, 0.02, 0.55, C.DASH);
   yield;
   m.centre = wheelsAt;
-  shutLines(kit, bottom, (z) => range(nw).map((v) => rowAt(z, Math.round(v * nw))), hump(rise.bonnet));
+  shutLines(kit, bottom, (z) => range(nw).map((v) => rowAt(z, Math.round(v * nw))), hump(rise.bonnet), facing, range(ns).slice(1));
   m.centre = [0, 0, 0];
   for (const [x0, x1] of [[0.05, 0.55], [-0.5, 0]]) { // wipers at rest
     const g = cabin.glass ?? 1.6, rest = (x, s) => { const q = shell(clamp(Math.abs(x) / ax, 0, 1) * g, s, 0.02); return [Math.sign(x) * q[0], q[1], q[2]]; };
@@ -353,22 +353,16 @@ function mirrors({ m, near, shell, spec }, cabin) {
 }
 
 /** Gaps round the doors, bonnet and boot lid, and the door handles. */
-function shutLines({ m, spec, wall, top, o, strip, lip }, bottom, rows, hump) { // rows(z): the heights at which the wall has points
+function shutLines({ m, spec, wall, top, o, strip, lip }, bottom, rows, hump, facing, over) { // rows(z): the heights at which the wall has points, over: those of its rounded edge
   const sill = sillLine(spec), [front, rear] = [spec.doors[0], spec.doors.at(-1)], arch = spec.arch ?? spec.tyre + 0.05;
-  // A gap is a dark slit between two sheets with rounded edges: one edge mirrors the sky, the other the street.
-  const slit = (n, at) => m.grid(n, 3, (i, j) => at(i, ACROSS[j]), (i, j) => (j === 1 ? C.GAP : EDGE), { mirror: true, normal: (i, j) => {
-    const a = at(Math.max(0, i - 1), ACROSS[j]), b = at(Math.min(n, i + 1), ACROSS[j]), c = at(i, ACROSS[0]), d = at(i, ACROSS[3]);
-    const u = b.map((v, k) => v - a[k]), v = d.map((w, k) => w - c[k]), out = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-    const l = Math.hypot(...out), w = Math.hypot(...v), lean = j === 1 ? 0.4 : j === 2 ? -0.4 : 0; // the inner points lean into the slit
-    return out.map((q, k) => q / l + lean * v[k] / w);
-  } });
+  // Each a strip of paint; the shader draws the slit in it and needs to know how far from its middle it is, see rubber.js.
   for (const z of spec.doors) {
-    const y0 = Math.max(sill, bottom(z) + 0.012), y1 = top(z) - (spec.edge ?? 0.05), at = sorted([y0, ...rows(z).filter((y) => y > y0 && y < y1), y1]), over = [0.35, 0.7, 1]; // on over the shoulder to the window
-    slit(at.length - 1 + over.length, (i, dz) => {
-      const t = o.z(z + dz);
-      if (i < at.length) return wall(t, at[i], 0.0025);
-      const p = lip(t, over[i - at.length]); return [p[0] + 0.002, p[1] + 0.002, p[2]];
-    });
+    const y0 = Math.max(sill, bottom(z) + 0.012), y1 = top(z) - (spec.edge ?? 0.05), at = sorted([y0, ...rows(z).filter((y) => y > y0 && y < y1), y1]), n = at.length; // on over the shoulder to the window
+    const side = (j) => (j ? SLIT : -SLIT), t = [0, 1].map((j) => o.z(z + side(j)));
+    m.grid(n - 1 + over.length, 1, (i, j) => {
+      if (i < n) return wall(t[j], at[i], 0.0025);
+      const p = lip(t[j], over[i - n]); return [p[0] + 0.002, p[1] + 0.002, p[2]];
+    }, C.PAINT, { mirror: true, normal: (i, j) => facing(t[j], at[Math.min(i, n - 1)], i < n ? 0 : over[i - n]), place: (i, j, u, v) => [m.centre[0], 5 + side(v), m.centre[2]] });
   }
   strip(o.z(Math.min(front, spec.axles[0] - arch)), o.z(Math.max(rear, spec.axles[1] + arch)), sill, sill + 0.007, C.GAP, { n: 14, out: 0.0025 }); // no further than the wheels
   const { look = C.PAINT, y = 0.14, l = 0.17 } = spec.handles ?? {};
@@ -388,8 +382,8 @@ function shutLines({ m, spec, wall, top, o, strip, lip }, bottom, rows, hump) { 
   const on = (z, dx) => { const p = lip(o.z(z)), x = p[0] - inset - dx; return [x, p[1] + hump(z, x, (inset + dx) / p[0]) + 0.003, z]; };
   m.grid(16, 1, (i, j) => on(zs[i], j ? 0.008 : 0), C.GAP, { mirror: true });
 }
-const ACROSS = [-0.005, -0.003, 0.003, 0.005]; // of a gap, m
-const EDGE = [0xf2f2f2, P.PAINTED], HOLLOW = [0xd8d8d8, 0xa8a8a8, 0x787878, 0x585858].map((shade) => [shade, P.PAINTED]);
+const SLIT = 0.01; // m to each side of the middle of a gap
+const HOLLOW = [0xd8d8d8, 0xa8a8a8, 0x787878, 0x585858].map((shade) => [shade, P.PAINTED]);
 const sillLine = (spec) => spec.sill + 0.07;
 
 /** Pressed steel wheel with a chrome cap, as on cars up to the eighties. */
