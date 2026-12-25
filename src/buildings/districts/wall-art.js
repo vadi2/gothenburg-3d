@@ -3,6 +3,7 @@
 // away: only walls that look away from this point in the yard, [east, north],
 // part: only this stretch of the wall, [from, to] as parts of its length, min: on walls of so many metres, not only from 4 m on, max: only up to so many,
 // corners: only walls where the house turns away at so many ends, 1 or 2,
+// win: in place of `m`, before this window of the wall, 1 the leftmost,
 // drop: heights count from so many metres below the house's own zero, `base` in extrude.js: for a front at the foot of a slope }.
 // All of it is flat pieces in the mesh of the walls, so it costs no draw calls. The pictures are our own.
 import { JOHANNA } from './johanna-art.js';
@@ -40,7 +41,7 @@ export function wallArt(t, list, w) {
     t.setDepth(0);
     const here = a.drop ? { ...w, base: w.base - a.drop, foot: w.foot + a.drop, eaves: w.eaves + a.drop } : w;
     const one = a.part ? { ...here, ax: ax + ux * L * a.part[0], ay: ay + uy * L * a.part[0], L: L * (a.part[1] - a.part[0]), gates: [] } : here;
-    KINDS[a.kind](tools(t, one), a, one);
+    KINDS[a.kind](tools(t, one), a.win ? { ...a, m: ((a.win - 0.5) * L) / w.bays } : a, one);
   }
   t.setNormal(nx, 0, -ny); t.setColor(col);
 }

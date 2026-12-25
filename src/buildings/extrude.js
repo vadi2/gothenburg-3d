@@ -397,6 +397,7 @@ export const extruder = {
             : look?.stretch ? stretchOf(look.stretch, dx, dy, L)
             : null
           );
+          const plainYard = look?.streetFoot === 2 && !!look.clad && !!parts; // no `foot` under what its walls towards the yard are clad in
           if (parts) cuts = [...new Set([...cuts, ...(parts.at?.flat() ?? [parts.from, parts.to])])].sort((p, q) => p - q);
           if (wells) cuts = [...new Set([...cuts, ...wells.flatMap((b) => [b / bays, (b + 1) / bays])])].sort((p, q) => p - q);
           // A house on a high cellar: the door is down at the ground, in a stretch of wall of its own.
@@ -418,9 +419,9 @@ export const extruder = {
             if (hues) t.setColor(col.set(look.hues.cols[(hue + hues.findLastIndex((b) => b / bays <= s0 + 1e-9)) % look.hues.cols.length]));
             const way = !look?.pairs && mapped.find((o) => s0 >= o.s0 - 1e-9 && s1 <= o.s1 + 1e-9);
             if (way) {
-              const foot = ri ? null : look?.foot ?? footed, low = bottom - base, pale = look?.wells?.col;
+              const foot = ri || plainYard ? null : look?.foot ?? footed, low = bottom - base, pale = look?.wells?.col;
               const pieces = bands ? bands.map(([from, to, on]) => [from ?? low, to, on ? look.bands.col : pale, on && look.bands.smooth ? 0 : undefined])
-                : foot && foot[0] > low ? [[low, foot[0], foot[1], foot[2] ? 1 : 0], [foot[0], undefined, pale]] : [[low, undefined, pale]];
+                : foot && foot[0] > low ? [[low, foot[0], foot[1], foot[2] ? 1 : 0], [foot[0], undefined, pale]] : [plainYard ? [low, undefined, look.clad.col, look.clad.brick ? 1 : 0] : [low, undefined, pale]];
               drawDoorway(t, { ...way, s0, s1 }, { ...wall, crown: look?.sober ? eaves + 3 : eaves, count: plain ? 1 : count, kind: plain ? LAMELLA : kind, seed, bits: plain ? bare : bits, pieces, up0: e0, up1: e1, col, cap });
               t.setColor(col); if (blind) t.setFac(LAMELLA | (15 << 4), seed, count, bare); else t.setFac(kind, seed, count, bits);
               continue;
@@ -463,7 +464,7 @@ export const extruder = {
               || look?.tip
               ? eaves + Math.max(3, look.pairs && look.highest ? look.highest + 0.6 : 0) : eaves; // above the high edge of a roof with one slope too
             const foot =
-              look?.streetFoot && (ri || inward) ? null
+              look?.streetFoot && (ri || inward || plainYard) ? null
               : look?.foot
               ?? (ri || fire ? null : footed);
             if (foot && !blind) {

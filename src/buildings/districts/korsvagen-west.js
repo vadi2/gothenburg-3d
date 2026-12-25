@@ -53,6 +53,8 @@ export const LOOKS = {
   // White, a broken roof with a steep edge of orange tiles.
   korsMansard: old('#e3dfd3', { brick: 0, foot: [3.8, '#cfcaba'], joined: 0, skirt: [2.6, 3.4, '#a65252', 1], felt: '#c27650', clay: [0.85, 1] }),
   korsBurg: row('#8d7362', WHITE, BURG), korsBurgRed: row('#8f604f', WHITE, BURG), korsBurgPale: row('#a08873', WHITE, BURG),
+  // Its front stands back at one end, where `yard` would take it for a wall in the yard.
+  korsBurgStep: old('#8d7362', { clad: { col: WHITE, faces: BURG.slice(0, 2).map((to) => ({ to })) } }),
 };
 
 /** [x east, y north, look, height in metres, 2 to use it even so] */
@@ -62,7 +64,7 @@ const HOUSES = [
   [1008, -1100, 'korsFar', 18.4, 2], [1002, -1132, 'korsFarMiddle', 18.5, 2], [1008, -1152, 'korsFarCorner', 20.4, 2], [1024, -1156, 'korsFarSouth', 19.4, 2], [1041, -1166, 'korsFarSouth', 18.6, 2], [1059, -1179, 'korsFarSouth', 17.2, 2],
   [1083, -1189, 'korsFarSouth', 18.1, 2], [1099, -1174, 'korsFarEnd', 22.6, 2], [1096, -1156, 'korsFarNorthBrown', 21.1, 2], [1080, -1149, 'korsFarNorth', 19.9, 2], [1060, -1135, 'korsFarNorth', 19.2, 2], [1045, -1126, 'korsFarNorthBrown', 19, 2],
   [1003, -1030, 'korsWhite', 19.2, 2], [1027, -1046, 'korsWhiteNext', 20.6, 2], [1045, -1062, 'korsRound', 20.4, 2], [1073, -1087, 'korsMansard', 20.2, 2], [1081, -1072, 'korsMansard', 20.9, 2],
-  [1061, -1045, 'korsBurg', 19.6, 2], [1073, -1034, 'korsBurgRed', 18.7, 2], [1087, -1023, 'korsBurgRed', 19.6, 2], [1106, -1008, 'korsBurgPale', 21.1, 2], [1119, -1002, 'korsBurg', 20.6, 2],
+  [1061, -1045, 'korsBurg', 19.6, 2], [1073, -1034, 'korsBurgRed', 18.7, 2], [1087, -1023, 'korsBurgRed', 19.6, 2], [1106, -1008, 'korsBurgPale', 21.1, 2], [1119, -1002, 'korsBurgStep', 20.6, 2],
 ];
 
 export function settle(buildings) {
