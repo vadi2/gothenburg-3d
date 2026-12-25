@@ -14,7 +14,6 @@ import { STEP_GROUND } from '../yards/kalleback-steps.js';
 import { SITE, SITE_GROUND } from '../yards/kalleback-site.js';
 import { HOGSBO_GROUND, HOGSBO_YARD } from '../yards/hogsbo-play.js';
 import { SKAR_GROUND } from '../yards/skar-play.js';
-import { SKAR_NORTH_GROUND } from '../yards/skar-north-play.js';
 import { PRISON_GROUND } from '../yards/harlanda-prison-yard.js';
 import { HEDEN_GROUND } from '../yards/heden-play.js';
 import { TERRACE_GROUND } from '../yards/skar-terraces.js';
@@ -52,7 +51,6 @@ const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 5
   ['blue', [[2636.3, 2559.1], [2641.8, 2564.4], [2646.2, 2566.2], [2644.0, 2573.3], [2642.5, 2581.8], [2633.3, 2577.3]]],
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
-  ...SKAR_NORTH_GROUND,
   ...GARDEN_GROUND,
   ...TRACKS, ...SKAR_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND,
 ];
