@@ -47,7 +47,7 @@ export const HEDEN_SIDE = {
     };
     const top = y + rise * (1 - g / k);
     paint(hex); flat(m - m * k, m + (L - m) * k, y - 0.3, y, over); slope(k, y, g, top); if (glass) { paint(GLASS); slope(g, top, 0, top + glass); }
-    paint('#d8d5cc'); t.setNormal(0, -1, 0); put(m + (L - m) * k, y - 0.3, over); put(m - m * k, y - 0.3, over); put(0, y - 0.3, 0); put(L, y - 0.3, 0); t.quad();
+    paint('#d8d5cc'); t.setNormal(0, -1, 0); put(m + (L - m) * k, y - 0.3, over); put(m - m * k, y - 0.3, over); put(0, eaves - 0.02, 0); put(L, eaves - 0.02, 0); t.quad();
   },
   /** Square dormers or long rows of glass in the slope above this wall, each [from, to]. */
   strips({ t, at: put, nx, ny, paint, box, pane }, { hex, at, back = 0.5, y = 0.15, h = 1.5, deep = 3.6 }, { eaves }) {

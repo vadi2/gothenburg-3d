@@ -11,7 +11,7 @@ import pack
 LAWNS = [  # decimetres east and north
     [8385, -5895, 8385, -6012, 8735, -6012, 8735, -5895],  # the northern yard
     [8378, -6158, 8378, -6282, 8638, -6282, 8638, -6158],  # the second yard
-    [8895, -5740, 8895, -6060, 9025, -6060, 9025, -5850, 9000, -5740],  # towards Sten Sturegatan
+    [8895, -5740, 8895, -6060, 9025, -6060, 9025, -5905, 8915, -5740],  # towards Sten Sturegatan
 ]
 
 
