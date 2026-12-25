@@ -1,7 +1,7 @@
 // What grows in the raised beds, the stepped park and the courtyard in Kallebäck, between the terraces in Skår and between the stepped homes in Mölndal (T55): rows of shrubs, [x, z, dx, dz, length, how wide against the usual].
 import { distSqToSegment, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { bedRows } from './karralund-gardens.js';
+import { bedRows } from './bed-rows.js';
 import { RING_BEDS, RING_BOXES, RING_PLAY } from './kalleback-ring.js';
 import { BEDS } from './kalleback-site.js';
 import { STEP_BEDS } from './kalleback-steps.js';
