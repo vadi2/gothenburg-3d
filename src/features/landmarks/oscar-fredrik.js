@@ -6,7 +6,7 @@ import { edges, rect } from './facade.js';
 
 const GREEN = paint('#8ab3ab', 'copper'), DARK = paint('#495356', 'copper'), SLATE = paint('#4a4f53', 'slate'), PATTERN = paint('#77796f', 'slate');
 const RED = paint('#98705a', KIND.brick + 160), MOULD = paint('#5f3c33', 'brick'), SAND = paint('#d2c19c', 'step'), GRANITE = paint('#a8a396', 'granite');
-const DOOR = paint('#44301f', 'wood'), LOUVRE = paint('#2a2d2b', 'wood'), DIAL = '#dfe0da', IRON = '#4d5552';
+const DOOR = paint('#44301f', 'wood'), LOUVRE = paint('#2a2d2b', 'wood'), DIAL = paint('#dfe0d9', 'smooth'), IRON = '#4d5552';
 
 export default [
   { name: 'Oscar Fredriks kyrka', at: [-1166, 1180], origin: [-1166, 1180], heading: 9.5, door: [-33, 0.8], hall: true, build },
