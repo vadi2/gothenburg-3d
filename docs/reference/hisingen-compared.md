@@ -14,7 +14,7 @@ Photo [lindholmen-dock], April 2025 (a), and [lindholmen-air]. Karlatornet, the 
 | Between the two | A **low brown house with bands of windows**, four floors | A red block |
 
 - **A church of metal in the water.** In the dock near its western quay stands Kent Karlsson's "Tempel för tvivel och hopp" (1994): a small house with a pointed roof and, behind it, a **thin spire** you can see the sky through, all of expanded metal, grey-brown `#80786d`, 19 m high (goteborg.com, "Art along the river"). At -1529,1 (aerial photo of 2025). In the game: `src/features/dock-temple.js`.
-- **The north end of the dock is a deck of pale planks**, `#f0c98a` in sun, two low steps down to the water, over the whole width, with people sitting. In the game a stone quay with a green railing.
+- **The north end of the dock is a deck of pale planks**, `#f0c98a` in sun, two low steps down to the water, over the whole width, with people sitting. In the game: `src/bridges/plank-shore.js`.
 - The east quay is concrete with a **row of timber benches**, no railing.
 
 ## The painted hall, house 19374, -1102,-269
