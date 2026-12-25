@@ -172,9 +172,9 @@ export default {
         job ??= placeRows(ctx);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
-        job = null; // and with it 200 MB of lists of what stood where
         const { count, gardens, planters } = step.value, rows = step.value.rows.filter((r) => meshes[r.kind] && !inBeds(r)), edges = ctx.plotEdges = step.value.rows.filter((r) => !meshes[r.kind]); // the rest: plot-edges.js
         grid = new Grid(32); talls = new Grid(32);
+        job = null; // and with it 200 MB of lists of what stood where
         for (const r of [...rows, ...(ctx.hedges ?? []), ...(ctx.gardenHedges ?? [])]) (r.kind === 'bush' ? talls : grid).insert(r, r.x, r.z, r.x, r.z); // ctx.hedges: those of landmarks and parks (park-hedges.js), which bring their own colliders
         ctx.posts.push({ kind: 'planting', items: rows.filter((r) => r.top === undefined), parts: ({ len, kind, wide }) => { if (kind === 'bush') return [[0, 0, 0, 0, wide * 0.32]]; const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38]]; } });
         ctx.yardRocks = step.value.rocks; // yard-rocks.js

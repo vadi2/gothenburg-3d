@@ -176,7 +176,8 @@ export function think(r, movers, cars, post, light = () => null) {
       const on = Math.max(0, first.on), gap = first.a - 1.9; // m to spare: less than none, and r falls back
       if (!r.past) r.limit = Math.min(r.limit, Math.max(0, on + gap * 0.8), Math.sqrt(on * on + 4 * Math.max(0, gap))); // the second: can still stop if the one in front does. r.past: nobody waits for ever
       // Somebody on foot walked into r from behind, and neither gets on: r falls back, or they would go on inside each other.
-      for (const m of passed) if (!m.who && m.on > 0.3 && Math.abs(m.a) < 1 && Math.abs(m.off - (e.base - r.shift)) < 0.5) r.limit = Math.min(r.limit, Math.max(0, m.on - 0.6));
+      // Not behind somebody very slow after a long wait (r.past): r would hardly get away from them.
+      for (const m of passed) if (!m.who && m.on > (r.past ? 0.75 : 0.3) && Math.abs(m.a) < 1 && Math.abs(m.off - (e.base - r.shift)) < 0.5) r.limit = Math.min(r.limit, Math.max(0, m.on - 0.6));
     }
   }
   // Cars and trams: stop before the first place that one covers now or will soon. Whoever is on the way of one already gets off it.
