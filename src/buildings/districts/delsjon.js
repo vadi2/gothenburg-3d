@@ -33,6 +33,11 @@ export const LOOKS = {
   // In the woods and by the water: villas, club houses, and halls of sheet.
   delsjoVilla: hut([...PALE, ...RED], { tiles: 1, pitch: 0.6, stack: undefined }),
   delsjoVillaWing: hut(PALE, { tiles: 1, pitch: 0.55, wings: 1, stack: undefined }),
+  delsjoCafe: hut(PALE, { tiles: 1, pitch: 0.55, stack: undefined }), // the café in the wood, under reddish tiles
+  delsjoCafeSheet: hut(PALE, { sheet: '#4d5b58', pitch: 0.55, stack: undefined }), // and its second house
+  delsjoLastVilla: hut(PALE, { sheet: '#33373b', pitch: 0.75, ridge: [0.68, -0.73], hall: 2, stack: undefined, sober: undefined }), // the last one before the wood, at the end of the street in the south
+  delsjoLastTerrace: low(PALE, { felt: '#808482', noPlant: undefined }), // the low part before it, with a terrace on top
+  delsjoLastShed: hut(BROWN, { sheet: '#474c50', pitch: 0.12 }),
   delsjoClubFlat: low(['#7d3a2d'], { roof: 'gabled', sheet: '#6b7376', pitch: 0.08 }),
   delsjoBoats: hut(RED, { wings: 1, pitch: 0.36, sheet: '#6b7376' }),
   delsjoStore: { style: INDUSTRY, walls: ['#6f4236', '#5d5a52'], roof: 'gabled', pitch: 0.25, noPlant: 1 },
@@ -63,13 +68,18 @@ const HOUSES = {
 
   delsjoVilla: [[4099.5, 747.8], [4115.2, 1513.6], [4103.1, 1593.4], [4123.5, 1613.3], [4146.6, 1638.5], [3962.9, 1530.3]],
   delsjoVillaWing: [[3920.4, 1407]],
+  delsjoCafe: [[3868.4, 1851.1]],
+  delsjoCafeSheet: [[3891.8, 1860.4]],
+  delsjoLastVilla: [[3779.8, 2453.1]],
+  delsjoLastTerrace: [[3776.2, 2457.4]],
+  delsjoLastShed: [[3761.1, 2408.7], [3762.8, 2451.1]],
   delsjoClubFlat: [[4623.7, 950.4], [4617, 933.8]],
   delsjoBoats: [[4169.4, 1742.8]],
   delsjoStore: [[4536.2, 1006.5], [4527, 1023.1], [4549.1, 1051.5], [4178.4, 1457.2], [4136.7, 1489.7], [4130.3, 1781], [4151.9, 1785]],
   delsjoStoreDark: [[4541.5, 1077], [4576.8, 1073.7]],
   delsjoHall: [[4089.2, 1406.2]],
   delsjoTent: [[4566.9, 1044.7]],
-  delsjoShed: [[3816.6, 451.8], [3916.2, 1369.8], [3969.8, 1542.8], [4188.5, 1509.2], [4191.4, 1525.2], [4086.7, 1592.5], [4116.1, 1599.3], [4132, 1661.2], [4220.7, 1715.8], [4225.4, 1723.5],
+  delsjoShed: [[3885.3, 1870.5], [3892.4, 1872.5], [4030.6, 1941.2], [3816.6, 451.8], [3916.2, 1369.8], [3969.8, 1542.8], [4188.5, 1509.2], [4191.4, 1525.2], [4086.7, 1592.5], [4116.1, 1599.3], [4132, 1661.2], [4220.7, 1715.8], [4225.4, 1723.5],
     [3978, 1941.4], [4572.4, 1065.3]],
 };
 const COLONY = [3955, 990, 4312, 1270], COTTAGE = 18; // x0, z0, x1, z1, m; m2
