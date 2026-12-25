@@ -118,6 +118,12 @@ export function* fenceRound(ctx, ring, inDoorway) {
   return { colour: COATS[Math.floor(hash(p[0][0], p[0][1], 5) * 0.999 * COATS.length)], bays, leaves };
 }
 
+/** The straight fence from (x0, z0) to (x1, z1) in bays, [x0, z0, x1, z1] each. */
+export const baysOf = ([[x0, z0], [x1, z1]]) => {
+  const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / BAY), at = (i) => [x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n];
+  return Array.from({ length: n }, (_, i) => [...at(i), ...at(i + 1)]);
+};
+
 /** What a bike runs into, for ctx.posts. */
 export const fenceBars = (fence) => [...fence.bays, ...fence.leaves].map(([x0, z0, x1, z1]) => ({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, rot: Math.atan2(x1 - x0, z1 - z0), len: Math.hypot(x1 - x0, z1 - z0) }));
 

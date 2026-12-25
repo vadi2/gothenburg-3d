@@ -1,0 +1,27 @@
+# Roofs of southern Krokslätt, house by house
+
+Read by eye off the city's aerial photo of 2025 (CC0), each house turned into its own frame, on 25 December 2026. Places are good to about half a metre. The photo
+leans: a roof lies up to 2.7 m north of its walls, the more the higher the house, and everything was moved back by that. Heights of chimneys and dormers are guesses.
+What the walls look like was not checked here. The table is in `src/buildings/districts/krokslatt-roofs.js`.
+
+| Place (x, z) | Seen | In the game |
+|---|---|---|
+| The stepped row, 1768,2850 to 1835,2797 | No dormers. The dark bands on the northern slopes are the shadows of chimneys, three or four to a house near the ridge. | Chimneys |
+| 1478,2694 | Red tiles, seven fields of solar cells over the whole southern slope, five chimneys. The dark strip to the street is that slope's own shade. | The same |
+| 1482,2739 | Pale orange tiles; eight dormers with bright red tops to each side, those in the south with white between them; white chimneys | The same |
+| 1310,2659 | Pointed dormers with red roofs on the northern wing: nine to the street, eight to the court. None on the eastern wing. | The same; an orange patch of newer tiles on the eastern wing is left out |
+| 1674,2621 | Bright orange-red tiles, hipped, with a steeper skirt all round and small hoods in it, a bay at each end | The same |
+| 1828,2355 | Bright orange tiles; nine red dormers to the street, five broad ones and four narrower; to the court a row that takes up nearly the whole slope, some red, some orange | The same. In the photo the broad ones have round tops, here they are flat |
+| 1862,2366 | Bright orange, two red dormers by the western end | The same |
+| 1801,2364; 1788,2347; 1756,2345 | Pink-red, flat dormers side by side to the street | The same. The south-eastern third of the first has brown tiles, that is left out |
+| 1747,2379; 1771,2400; 1803,2382 | Pale orange-brown; the northern third of the first is pink-red with three dormers to the street | One colour to a house, the dormers are there |
+| 1055,2374 | A flat blue-grey roof; white in the south and along both ends, perhaps lower there | One height |
+| 1498,2897 and 1607,2965 | Flat blue-grey roofs with solar cells over more than half, dark openings, on the second a round stair top. Twice on the first and once on the second a stretch of about 18 m lies lower towards the street or the court. | Without the lower stretches: the photo does not show how deep they are. The survey has the whole edge at one level. |
+| 998,2818, the sports hall | Flat, thirteen fields of solar cells, a white room for machines round a corner, a greyer strip in the east. The survey has the roof level at 59.4 to 59.8 m above the sea. | The same |
+| 1582,2566, 1569,2509 and 1557,2626, Buråsskolan | Grey sheet, pale green chimneys along the ridge | The same |
+| 1995,2822; 2002,2853; 2018,2882, the black offices | Dark flat roofs, two white rooms for machines on each | The same. Their place across the house is a guess: here the photo leans the other way, by about 5 m. |
+
+## Doors of the black offices
+
+No photo shows where their entrances are. The game had put one on a long wall of the northern house, almost 2 m below the ground there. That one is gone; a new one stands
+on the ground in its end towards Mölndalsvägen (a guess). The southern house keeps its two, which OpenStreetMap has; the middle one is entered through the low shops in front of it.
