@@ -7,7 +7,7 @@ import { box, LOOKS as ROSENDAL } from './rosendal.js';
 
 const YELLOW = ['#d9c58e', '#d6c087'], RED = ['#9c5a44'];
 /** A long house under tiles, straight or bent. `to`: [east, north], the way its balconies face. */
-const tiled = (walls, felt, rail, to, more) => ({ style: LAMELLA, walls, brick: 1, roof: 'hipped', tiles: 1, pitch: 0.42, felt, balcony: { cols: [rail], every: 4, from: 1, min: 12, to }, ...more });
+const tiled = (walls, felt, rail, to, more) => ({ style: LAMELLA, walls, brick: 1, roof: 'hipped', tiles: 1, pitch: 0.42, felt, clay: [0.92, 1], balcony: { cols: [rail], every: 4, from: 1, min: 12, to }, ...more });
 const flat = (walls, felt, more) => ({ style: LAMELLA, walls, roof: 'flat', felt, plain: 1, ...more });
 /** The new houses at the top of Stabbegatan: white roofs with a box on them, then the dark ones across the street. */
 const white = (x, z) => flat(['#7b5a4b', '#84604f'], '#e6e9ea', { fresh: 1, noPlant: 1, works: [box(x, z, 4, 3, 1.4)], balcony: { cols: ['#d8dadb'], every: 3, from: 0, min: 12, to: [-0.4, -0.92] } });
