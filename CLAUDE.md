@@ -49,6 +49,11 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
    last 3 hours. An open PR gets `main` only when GitHub shows a conflict or a failed test that `main` has repaired. (24 December: 205 merges of `main` in 68 PRs, half of them without a conflict.)
    GitHub compares the commit in that line with the head of your branch when you open the PR or push. The same: it only builds and runs smoke and types. No line, or one for an
    older commit: it runs all tests, as before. Never write or change the line by hand. Only `docs/` or `*.md` at the top changed: no tests and no line.
+   A few failed tests run once more, alone, at the end of the same run; the line still says passed if they pass then, and names them. Go on and push: that costs you no other run. Not tests your branch changes.
+   **A test must not depend on how fast the machine is** (owner, 25 December: GitHub's are shared, the same test takes up to 3.5 times as long from one run to the next). Step the game with a clock of your own, or wait for
+   the thing itself with a generous limit, never for a number of seconds; compare with the usual frame, not with milliseconds. Nothing extra to run for a PR:
+   every night the tests that open the game themselves (not those on the shared city, which step it) run in a browser that is slow on purpose (`slow-tests.yml`; `node tests/run-all.mjs --slow --only=<name>` if you want to look yourself). What fails there, or passes only the
+   second time on `main`, is in the issue "Tests that depend on luck or on a fast machine", T22's.
    A test fails: repair it first. It fails on `main` too: keep your branch without a PR until the repair is on `main` (T22 makes it, see below), then begin again at a.
    On `main` GitHub runs all tests, and publishes the game only when they pass. Look there once, at the start of your next round: a test your own merged PR broke is yours to
    repair, before anything else.

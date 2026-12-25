@@ -113,6 +113,7 @@ function* index(kind, items, parts, near, which, bit) {
   for (let c = 0; c < size; c++) start[c + 1] += start[c];
   const next = start.slice(), flat = new Float32Array(start[size] * 5);
   for (let i = 0; i < 5 * n; i += 5) { if (i % (5 * SLICE) === 0) yield; eachCell(i, (c) => { const o = 5 * next[c]++; for (let k = 0; k < 5; k++) flat[o + k] = bars[i + k]; }); }
+  bars.length = 0; // or the function below would keep all of it
 
   return (x, z, r, dx, dz, away) => {
     const c = cellOf(Math.floor(x / CELL), Math.floor(z / CELL));
