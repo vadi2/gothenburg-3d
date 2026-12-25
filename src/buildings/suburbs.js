@@ -46,7 +46,6 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `iron`: 1 for stacks of iron balconies on a STONE house.
  * `joined`: [half the depth of the house at most, slope], a tiled roof that runs on over the houses next door, round the corners of a block.
  * `loft`: metres of cellar above the ground, below the lowest windows but not at the door; two windows up in each gable, and the `pitch` holds as well.
- * `partyStacks`: a row under one ridged roof, a chimney on every wall between two homes: metres from one such wall to the next.
  * `penny`: the fronts of Pennygången, see districts/penny.js.
  * `plain`: no balconies.
  * `pyramid`: a square glass roof standing on a flat one or inside a `skirt`, { at: [x, z], half, rise, way: [east, north] }.
@@ -62,6 +61,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `solar`: { to }, panels on the side of a ridged roof that faces this way, [east, north], or { at }, fields on a flat roof, [x, z, x, z, width] from the middle of one end to that of the other, and a sixth number for metres above the roof; or { parts }, fields on a ridged roof where the photo has them, [east, north, from, to, high, low]: the side, parts of the ridge from its northern (or western) end, parts of the way from the ridge down to the eaves.
  * `span`: half the width in metres that one ridged roof may cover, instead of 13.
  * `stack`: one brick chimney on the flat roof, 0: none on a ridged one.
+ * `stacks`: rows of chimneys along the ridge, { every, rows, to, from, size, high, col }, see districts/stacks.js, and no windows in the roof.
  * `stairLine`: a dark line of windows up the middle, see clad.js.
  * `street`: its ground floor stands at the lowest corner, by the street, with the slope behind it, instead of on a high foot.
  * `streetFoot`: 1 for a `foot` only on the outside, not round the yard.

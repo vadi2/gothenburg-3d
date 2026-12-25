@@ -32,6 +32,7 @@ import { dressPairs } from './districts/pairs.js';
 import { dressSlab, SLAB } from './districts/slabs.js';
 import { dressRow, pairedWall, CLOSED } from './districts/rows.js';
 import { dressTerrace } from './districts/terrace.js';
+import { addStackRows } from './districts/stacks.js';
 import { dressShop } from './districts/shopfront.js';
 import { dressAttic } from './districts/attic.js';
 import { ramp } from './districts/ramps.js';
@@ -557,6 +558,7 @@ export const extruder = {
         || look?.boxes
         || look?.row
         || look?.sober
+        || look?.stacks
         || look?.terrace
         ? 0 : homes ? 0.55 : style === LAMELLA ? 0.2 : style === WOOD ? 0.3 : 0;
       const stepped = look?.attic && roof.kind === 'flat' && dressAttic(t, { ring: outer, next, y: yE, seed, sheet: roofCol, soffit: soffitCol, triangulate });
@@ -807,7 +809,8 @@ export const extruder = {
       if (steeple) raise(steeple, base, bottom, yE, col, roofCol, brick, seed);
 
       // ---- chimneys along the ridge
-      if (
+      if (look?.stacks && roof.kind !== 'flat' && !roof.wings) addStackRows(t, look.stacks, { ring: outer, roof, eaves: yE, up: upAt, cap, seed });
+      else if (
         roof.box
         && !mh
         && !look?.fresh
@@ -819,11 +822,10 @@ export const extruder = {
         && (homes || style === WOOD || style === LAMELLA)
       ) {
         const { cx, cy, ax, ay, hl } = roof.box;
-        const walls = look?.partyStacks ? Math.max(1, Math.round((hl * 2) / look.partyStacks)) : 0;
-        const count = walls ? walls + 1 : homes ? Math.min(style === STONE ? 5 : 3, Math.max(1, Math.round(hl / 6))) : style === LAMELLA ? Math.min(4, Math.max(1, Math.round(hl / 9))) : 1;
+        const count = homes ? Math.min(style === STONE ? 5 : 3, Math.max(1, Math.round(hl / 6))) : style === LAMELLA ? Math.min(4, Math.max(1, Math.round(hl / 9))) : 1;
         stackLook();
         for (let q = 0; q < count; q++) {
-          const s = walls ? (q / walls * 2 - 1) * (hl - 0.45) : count === 1 ? (j2 - 0.5) * hl : ((q + 0.5) / count * 2 - 1 + (chance2(q) - 0.5) * 0.5 / count) * hl * 0.94, px = cx + ax * s, py = cy + ay * s;
+          const s = count === 1 ? (j2 - 0.5) * hl : ((q + 0.5) / count * 2 - 1 + (chance2(q) - 0.5) * 0.5 / count) * hl * 0.94, px = cx + ax * s, py = cy + ay * s;
           const y = yE + upAt(px, py, 0), hu = count === 1 ? 0.55 : 0.45 + 0.4 * chance2(q + 9);
           chimney(t, px, py, ax, ay, hu, 0.4, y - 0.8, y + 0.9);
         }
@@ -871,7 +873,7 @@ export const extruder = {
 
       /** Chimneys a little way in from the edge of `rs`, the flat middle of a roof or the upper roof over a foot: there they stand `lift` higher; on a joined roof, which has next to no flat middle, on the ridge itself. */
       function addStacks(rs, y, area, lift = 0) {
-        if (look?.fresh) return []; // flats of after 2000 have no chimneys
+        if (look?.fresh || look?.stacks) return []; // flats of after 2000 have no chimneys, and those with `stacks` get theirs from addStackRows()
         const r = rs[0], n = r.length, ridge = roof.joined, off = ridge ? 0 : 1.1, most = Math.min(style === STONE ? 7 : 4, Math.ceil(area / 180)), put = [];
         stackLook();
         for (let i = 0; i < n && put.length < most; i += 2) {

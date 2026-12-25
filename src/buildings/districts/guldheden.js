@@ -4,39 +4,47 @@ import { LAMELLA, MODERN } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 
 const WHITE = ['#e4e3de'];
+// Rows of chimneys, read off the city's aerial photo of 2025: see stacks.js.
+const PAIRS = { every: 14, rows: [1.3, -1.3], to: [0.94, -0.34], from: 6 }, WIDE = { every: 14, to: [1, 0.3], from: 8, size: [1, 0.45] };
 
 export const LOOKS = {
   // Doktor Linds gata: four slabs in red sheet on a rock, a strip of windows up the end walls, balconies of raw concrete.
-  linds: { style: LAMELLA, walls: ['#84584e'], roof: 'flat', cap: '#3c3e46', board: 0.35, felt: '#3a3c43', gable: '#84584e', strip: { from: 0.28, to: 0.72, col: '#dfddd4', seed: 40 }, balcony: { cols: ['#9c9284'], every: 2, long: 1 } },
+  ...Object.fromEntries([ // each with its own fields of solar panels on the roof (photo of 2025)
+    [[-4.5, 2806.3, -1.9, 2817.4, 10.8], [0.1, 2825.4, 1.5, 2831.6, 11]],
+    [[51, 2808.3, 52.6, 2814.9, 6.5], [49.4, 2815.5, 52.6, 2829.1, 12.5], [53.9, 2838.5, 55.4, 2845.1, 13]],
+    [[-20.3, 2871, -17.7, 2881.8, 10.6], [-16.4, 2888.3, -14.6, 2895.5, 10.6]],
+    [[26.4, 2905, 29.6, 2918.6, 11], [31.3, 2926.4, 33.1, 2933.6, 10.6]],
+  ].map((at, i) => [`linds${i + 1}`, { style: LAMELLA, walls: ['#84584e'], roof: 'flat', cap: '#59636c', board: 0.35, felt: '#6b757e', gable: '#84584e', strip: { from: 0.28, to: 0.72, col: '#dfddd4', seed: 40 }, balcony: { cols: ['#9c9284'], every: 2, long: 1 }, solar: { at } }])),
   // Syster Estrids gata: point houses with white balconies under low orange tiles, by turns yellow and red.
-  estridYellow: { style: LAMELLA, walls: ['#d3b183'], brick: 1, roof: 'gabled', balcony: { cols: WHITE, every: 2, from: 0 } },
-  estridRed: { style: LAMELLA, walls: ['#8b5d50'], brick: 1, roof: 'gabled', balcony: { cols: WHITE, every: 2, from: 0 } },
+  estridYellow: { style: LAMELLA, walls: ['#d3b183'], brick: 1, felt: '#dc9a72', roof: 'gabled', balcony: { cols: WHITE, every: 2, from: 0 } },
+  estridRed: { style: LAMELLA, walls: ['#8b5d50'], brick: 1, felt: '#dc9a72', roof: 'gabled', balcony: { cols: WHITE, every: 2, from: 0 } },
   // Doktor Forselius backe: two long bent houses of grey panels, balconies in blue and green towards the yard. See slabs.js.
   forselius: { style: LAMELLA, walls: ['#aba8a2'], seed: 100, roof: 'flat', cap: '#7f968a', board: 0.4, plain: 1,
     slab: { foot: '#6f766d', ledge: '#c9c5bc', dark: '#85807c', frame: '#5d646b', white: '#e2e1db', pipe: '#56685f', fronts: ['#4f8590', '#7ba062', '#5b8f98', '#4a7f8b', '#729860'] } },
   // Doktor Belfrages gata, "Toppklockan": 180 m in a slow bend, orange-red render with a pale bay at every bend. Cut into its six parts in pipeline/blocks/guldheden.py.
-  belfrage: { style: LAMELLA, walls: ['#8d6354'], roof: 'gabled', pitch: 0.34, tiles: 1, felt: '#a87460', fields: { col: '#dccbad', at: [[0, 1]], span: [6.5, 9], to: [-1, 0] }, balcony: { cols: ['#5c5a58'], every: 2, min: 20, to: [-1, 0] } },
+  belfrage: { style: LAMELLA, walls: ['#8d6354'], roof: 'gabled', pitch: 0.34, tiles: 1, felt: '#bd8d78', fields: { col: '#dccbad', at: [[0, 1]], span: [6.5, 9], to: [-1, 0] }, balcony: { cols: ['#5c5a58'], every: 2, min: 20, to: [-1, 0] }, stacks: { every: 9, rows: [3.2], to: [0.85, 0.5], from: 4 } },
   // Doktor Saléns gata: yellow brick under low roofs of red sheet; three white slabs with dark roofs.
-  salen: { style: LAMELLA, walls: ['#c29f72'], brick: 1, roof: 'hipped', sheet: '#86605c', balcony: { cols: ['#cfcac0'], every: 4, min: 13 } },
-  salenRow: { style: LAMELLA, walls: ['#c29f72'], brick: 1, roof: 'hipped' },
-  salenBend: { style: LAMELLA, walls: ['#c29f72'], brick: 1, roof: 'hipped', tiles: 1, felt: '#b9775a' },
-  salenSlab: { style: LAMELLA, walls: ['#e6ddd1'], roof: 'flat', cap: '#3f444a', felt: '#3a3e43', board: 0.5, balcony: { cols: ['#d9d3ca'], every: 3, long: 1 } },
+  salen: { style: LAMELLA, sober: 1, walls: ['#c29f72'], brick: 1, roof: 'hipped', sheet: '#86605c', balcony: { cols: ['#cfcac0'], every: 4, min: 13 } },
+  salenRow: { style: LAMELLA, walls: ['#c29f72'], brick: 1, roof: 'hipped', stacks: { every: 9, rows: [0.6], to: [0.75, 0.66] } },
+  salenBend: { style: LAMELLA, walls: ['#c29f72'], brick: 1, roof: 'hipped', tiles: 1, felt: '#cf8a62', stacks: { every: 8, rows: [0.6], to: [0.9, 0.44] } },
+  salenSlab: { style: LAMELLA, walls: ['#e6ddd1'], roof: 'flat', cap: '#5f6b75', felt: '#6d7a85', board: 0.5, balcony: { cols: ['#d9d3ca'], every: 3, long: 1 } },
   // Doktor Heymans gata: render in pale yellow, one of them pale green, under grey sheet.
-  heyman: { style: LAMELLA, walls: ['#e0cda3', '#dcc494'], roof: 'hipped', sheet: '#9aa6ae', balcony: { cols: ['#dedbd2'], every: 2, min: 11 } },
-  heymanGreen: { style: LAMELLA, walls: ['#b9c9a8'], roof: 'hipped', sheet: '#9aa6ae', balcony: { cols: ['#dedbd2'], every: 2, min: 11 } },
+  heyman: { style: LAMELLA, sober: 1, walls: ['#e0cda3', '#dcc494'], roof: 'hipped', sheet: '#9aa6ae', balcony: { cols: ['#dedbd2'], every: 2, min: 11 } },
+  heymanGreen: { style: LAMELLA, sober: 1, walls: ['#b9c9a8'], roof: 'hipped', sheet: '#9aa6ae', balcony: { cols: ['#dedbd2'], every: 2, min: 11 } },
   // Doktor Fries torg: two rows of shops with homes above, dark red-brown under low sheet roofs (see rows.js), and the low grey houses beside them.
-  friesRow: { style: LAMELLA, walls: ['#6b5750'], roof: 'gabled', pitch: 0.2, sheet: '#4b5157', trim: 1, plain: 1, row: { white: '#e3e1da', inside: '#cfccc3', rail: '#d9d8d2', door: '#5b4636' } },
+  friesRow: { style: LAMELLA, walls: ['#6b5750'], roof: 'gabled', pitch: 0.2, sheet: '#58626b', trim: 1, plain: 1, row: { white: '#e3e1da', inside: '#cfccc3', rail: '#d9d8d2', door: '#5b4636' } },
   friesLow: { style: MODERN, walls: ['#a9aca8'], seed: 60, roof: 'flat', cap: '#59616a' },
   forum: { style: MODERN, walls: ['#c9c3b6'], seed: 140, roof: 'flat', cap: '#59616a' },
   // Syster Ainas and Doktor Liborius gata: two thin volumes pushed past each other, highest where they meet; pale render, no
   // eaves, one row of windows up the end walls, glass from top to bottom at the stairs between them, dark balconies.
-  liborius: { style: LAMELLA, walls: ['#d8d3c6'], roof: 'gabled', pitch: 0.18, sheet: '#bfc2c2', gable: '#d8d3c6', strip: { from: 0.5, to: 1, col: '#d8d3c6' }, trim: 1,
+  liborius: { style: LAMELLA, sober: 1, stack: 0, walls: ['#d8d3c6'], roof: 'gabled', pitch: 0.18, sheet: '#bfc2c2', gable: '#d8d3c6', strip: { from: 0.5, to: 1, col: '#d8d3c6' }, trim: 1,
     stairs: { from: 0, to: 1, under: 4.5, col: '#6d7375', seed: 20 }, balcony: { cols: ['#4c4f50'], every: 3, min: 12 } },
   // Doktor Liborius gata: red brick of three floors under hipped tiles, dark balconies also on the end walls. Westrings gata: yellow brick, pale balconies.
-  redRow: { style: LAMELLA, walls: ['#875c50'], brick: 1, roof: 'hipped', tiles: 1, balcony: { cols: ['#4b4543'], every: 3, min: 9 } },
-  yellowRow: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'hipped', tiles: 1, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 } },
+  redRow: { style: LAMELLA, walls: ['#875c50'], brick: 1, felt: '#b98f78', roof: 'hipped', tiles: 1, balcony: { cols: ['#4b4543'], every: 3, min: 9 }, stacks: WIDE },
+  yellowRow: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, felt: '#e0955f', roof: 'hipped', tiles: 1, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 }, stacks: PAIRS },
   // Doktor Bex gata: the same roofs over brick in a grey, olive yellow.
-  oliveRow: { style: LAMELLA, walls: ['#a59a7e', '#a0967c'], brick: 1, roof: 'hipped', tiles: 1, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 } },
+  oliveRow: { style: LAMELLA, walls: ['#a59a7e', '#a0967c'], brick: 1, felt: '#cf9c84', roof: 'hipped', tiles: 1, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 }, stacks: { every: 12, rows: [0.6, 3.2], to: [0.64, 0.77], from: 4 } },
+  oliveWide: { style: LAMELLA, walls: ['#a59a7e'], brick: 1, felt: '#a48677', roof: 'hipped', tiles: 1, stack: 0, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 } }, // a low wide roof with only small windows in it
   // Doktor Allards gata: the care home (1993) in flamed, pale red render with tiled wings and lower parts under blue-grey sheet, the students' wedge of grey-green
   // panels under a white roof, and the long pale house of Teknikparken with its green roof.
   careTile: { style: LAMELLA, walls: ['#93705f'], roof: 'gabled', tiles: 1, felt: '#a8705a', plain: 1 },
@@ -46,15 +54,17 @@ export const LOOKS = {
   teknikpark: { style: MODERN, walls: ['#cdd1cb'], seed: 60, roof: 'flat', cap: '#87a094', board: 0.7, deck: ['#7f978b'] },
   // Doktor Westrings gata 21, "Borgen", a closed hexagon of yellow brick under tiles, and the rows of red brick round it. Walls and roofs from the city's
   // aerial photo of 2025, where the south fronts show.
-  borgen: { style: LAMELLA, walls: ['#c3a87c'], brick: 1, roof: 'hipped', tiles: 1, felt: '#c58a6b', balcony: { cols: ['#d8d4c8'], every: 3, min: 8 } },
-  emma: { style: LAMELLA, walls: ['#ab745b'], brick: 1, roof: 'gabled', tiles: 1, felt: '#c58a6b', balcony: { cols: ['#d5cfc4'], every: 3, min: 12 } },
-  westringRed: { style: LAMELLA, walls: ['#94655a'], brick: 1, roof: 'gabled', tiles: 1, felt: '#ab7d6b', balcony: { cols: ['#d5cfc4'], every: 3, min: 20 } },
-  westringLong: { style: LAMELLA, walls: ['#ab745b'], brick: 1, roof: 'hipped', tiles: 1, felt: '#c58a6b', balcony: { cols: ['#d5cfc4'], every: 3, min: 12 } },
-  emmaBrown: { style: LAMELLA, walls: ['#ab745b'], brick: 1, roof: 'hipped', tiles: 1, felt: '#957a70', balcony: { cols: ['#d5cfc4'], every: 3, min: 12 } },
+  borgen: { style: LAMELLA, walls: ['#c3a87c'], brick: 1, roof: 'hipped', tiles: 1, felt: '#d9a283', balcony: { cols: ['#d8d4c8'], every: 3, min: 8 }, stacks: { every: 14, rows: [1.5] } },
+  emma: { style: LAMELLA, walls: ['#ab745b'], brick: 1, roof: 'gabled', tiles: 1, felt: '#d9a283', balcony: { cols: ['#d5cfc4'], every: 3, min: 12 }, stacks: { every: 13.5, rows: [0.6], to: [-0.6, 0.8] } },
+  westringRed: { style: LAMELLA, walls: ['#94655a'], brick: 1, roof: 'gabled', tiles: 1, felt: '#c5937e', balcony: { cols: ['#d5cfc4'], every: 3, min: 20 }, stacks: { every: 11, rows: [1.4], to: [-0.6, 0.8] } },
+  westringLong: { style: LAMELLA, walls: ['#ab745b'], brick: 1, roof: 'hipped', tiles: 1, felt: '#cd9676', balcony: { cols: ['#d5cfc4'], every: 3, min: 12 }, stacks: { every: 13.5, to: [1, 0.2] } },
+  emmaBrown: { style: LAMELLA, walls: ['#ab745b'], brick: 1, roof: 'hipped', tiles: 1, felt: '#a88c81', balcony: { cols: ['#d5cfc4'], every: 3, min: 12 }, stacks: { every: 14, to: [1, 0.2], col: '#a9a49b' } },
   // Doktor Wengbergs gata: a horseshoe and three short rows of red brick under low roofs of white sheet.
   wengberg: { style: LAMELLA, walls: ['#ab745b'], brick: 1, seed: 40, roof: 'hipped', pitch: 0.14, sheet: '#b4bdc2', balcony: { cols: ['#e2e2de'], every: 2, min: 12 } },
   // Doktor Weltzins and Doktor Hjorts gata: white render under orange tiles in a long bend round a wood, one row of red brick.
-  bentTiled: { style: LAMELLA, walls: ['#dfddd3'], roof: 'hipped', tiles: 1, felt: '#c58a6b', balcony: { cols: ['#d9d7cf'], every: 3, min: 12 } },
+  bentTiled: { style: LAMELLA, walls: ['#dfddd3'], roof: 'hipped', tiles: 1, felt: '#d9a283', balcony: { cols: ['#d9d7cf'], every: 3, min: 12 }, stacks: { every: 8.5, rows: [1.6], to: [0.6, 0.8] } },
+  // Doktor Bex gata, the long slab north of the rows: dull tiles, broad stacks on the ridge.
+  bexSlab: { style: LAMELLA, walls: ['#dfddd3'], roof: 'hipped', tiles: 1, felt: '#c59a82', balcony: { cols: ['#d9d7cf'], every: 3, min: 12 }, stacks: { ...WIDE, to: [0.9, 0.45] } },
   // The house by the roundabout, 1990s: white gables with stacks of balconies under tiles.
   roundabout: { style: LAMELLA, walls: ['#dedcd2'], roof: 'hipped', tiles: 1, felt: '#c58a6b', balcony: { cols: ['#e4e4de'], every: 2, min: 6 } },
   // Mossen: student slabs in grey, with a pale band under every row of windows.
@@ -88,20 +98,20 @@ export const LOOKS = {
   schoolGrey: { style: MODERN, walls: ['#a3a7a3'], seed: 60, roof: 'flat', cap: '#59616a', board: 0.4, deck: ['#6d777a'] },
   schoolPale: { style: MODERN, walls: ['#d3d1c8'], seed: 60, roof: 'flat', cap: '#e4e4df', board: 0.4, deck: ['#c9cdcf'] },
   // Doktor Westrings gata: point houses of dark red brick under two gabled roofs that cross, a small lantern where they meet.
-  westring: { style: LAMELLA, walls: ['#6e4a42'], brick: 1, roof: 'gabled', cross: 1, pitch: 0.5, tiles: 1, felt: '#c07d5c', sober: 1, hood: [1.3, 1.1, 1, '#8b979f', 0, '#9aa8b2'], balcony: { cols: WHITE, every: 2, min: 13 } },
+  westring: { style: LAMELLA, walls: ['#6e4a42'], brick: 1, roof: 'gabled', cross: 1, pitch: 0.5, tiles: 1, felt: '#d8977a', sober: 1, hood: [1.3, 1.1, 1, '#8b979f', 0, '#9aa8b2'], balcony: { cols: WHITE, every: 2, min: 13 } },
   // Doktor Forselius gata: six white slabs down the slope above the valley, each under one dark grey slope; a low shop between the third and the fourth, two rows of garages across the street.
   whiteSlab: { style: LAMELLA, walls: ['#e9e8e3'], roof: 'skillion', sheet: '#50575c', falls: [0, -2950], fresh: 1, trim: 1, balcony: { cols: ['#e4e4df'], every: 2, long: 1 } },
   // Doktor Forselius backe: two slabs, one roof planted, one full of solar cells. Two rows between Gunvors backe and Syster Estrids gata, dark felt, walls guessed;
   // the kindergartens at Doktor Bex gata and Doktor Lidforss af Geijerstams gångväg, under dark roofs.
   slabPlanted: { style: LAMELLA, walls: ['#d8d4c8'], fresh: 1, roof: 'flat', deck: ['#6f6440'], cap: '#e2e0d8', board: 0.5, balcony: { cols: ['#e4e4df'], every: 2, long: 1 } },
   slabSolar: { style: LAMELLA, walls: ['#cfcabd'], fresh: 1, roof: 'flat', deck: ['#3c454d'], cap: '#e2e0d8', board: 0.5, balcony: { cols: ['#c4683f'], every: 2, long: 1 } },
-  slabTerrace: { style: LAMELLA, walls: ['#a5705a'], brick: 1, roof: 'flat', deck: ['#5c6166'], cap: '#4b5055', board: 0.4 },
+  slabTerrace: { style: LAMELLA, walls: ['#a5705a'], brick: 1, roof: 'flat', deck: ['#7b8187'], cap: '#5c6268', board: 0.4 },
   // Low parts cut off three houses that have tiles above: pipeline/blocks/guldheden.py.
   slabTerraceLow: { style: LAMELLA, walls: ['#8f5d4c'], brick: 1, plain: 1, sober: 1, roof: 'flat', deck: ['#a39c90'], cap: '#c3bfb4', board: 0.3, noPlant: 1 },
   slabFelt: { style: LAMELLA, walls: ['#8b6a55'], brick: 1, plain: 1, roof: 'flat', deck: ['#565b5e'], cap: '#4b5055', board: 0.4 },
   slabWhite: { style: LAMELLA, walls: ['#dcd9cf'], plain: 1, roof: 'flat', deck: ['#d3d5d3'], cap: '#e2e1db', board: 0.4 },
   schoolWhite: { style: MODERN, walls: ['#e4e2da'], seed: 60, roof: 'flat', deck: ['#565f60'], cap: '#dddbd2', board: 0.4 },
-  schoolSlate: { style: LAMELLA, walls: ['#d9d3c4'], roof: 'gabled', pitch: 0.3, felt: '#5a6162', plain: 1 },
+  schoolSlate: { style: LAMELLA, walls: ['#d9d3c4'], roof: 'gabled', pitch: 0.3, felt: '#717c88', plain: 1 },
   slabShop: { style: MODERN, walls: ['#a98d78'], seed: 60, roof: 'flat', cap: '#dcdcd6', board: 0.4, deck: ['#73868f'] },
   slabGarage: { style: MODERN, walls: ['#c9c6bb'], plain: 1, roof: 'flat', cap: '#d5d2c8', board: 0.3, deck: ['#aaa698'] },
   // Geovetarcentrum: pale yellow brick. The older half lies under dark red sheet, a street of glass between them, the rest under grey.
@@ -112,7 +122,7 @@ export const LOOKS = {
 
 // Middle of each house on the map (x east, z south, metres), its look, and its height in decimetres where the map only guesses it.
 const HOUSES = [
-  [-3, 2814, 'linds'], [51, 2827, 'linds'], [-19, 2877, 'linds'], [28, 2915, 'linds'],
+  [-3, 2814, 'linds1'], [51, 2827, 'linds2'], [-19, 2877, 'linds3'], [28, 2915, 'linds4'],
   [149, 2809, 'estridYellow'], [186, 2841, 'estridRed'], [217, 2875, 'estridYellow'], [247, 2913, 'estridRed'], [275, 2954, 'estridYellow'], [303, 2993, 'estridRed'],
   [169, 2888, 'estridNew'], [190, 2915, 'estridNew'], [211, 2941, 'estridNew'], [217, 2946, 'estridTerrace'], [203, 2923, 'estridTerrace'], [183, 2897, 'estridTerrace'], [169, 2877, 'estridTerrace'],
   [196, 2237, 'schoolTiledSun'], [38, 2161, 'schoolTiled'], [27, 2226, 'schoolTiled'], [141, 2157, 'schoolCubes'], [148, 2267, 'schoolBrownFlat'], [188, 2274, 'schoolGym'],
@@ -134,7 +144,7 @@ const HOUSES = [
   [647, 2714, 'redRow'], [670, 2725, 'redRow'], [659, 2750, 'redRow'], [681, 2763, 'redRow'], [669, 2787, 'redRow'], [600, 2852, 'redRow'], [673, 2840, 'redRow'],
   [372, 2664, 'oliveRow'], [396, 2709, 'oliveRow'], [415, 2760, 'oliveRow'], [428, 2814, 'oliveRow'], [438, 2875, 'oliveRow'],
   [338, 2664, 'oliveRow'], [362, 2709, 'oliveRow'], [382, 2757, 'oliveRow'], [397, 2807, 'oliveRow'], [408, 2856, 'oliveRow'], [415, 2906, 'oliveRow'],
-  [485, 2825, 'oliveRow'],
+  [485, 2825, 'oliveWide'],
   [583, 2520, 'careTile'], [570, 2527, 'careSheet'], [606, 2537, 'careTile'], [605, 2516, 'careSheet'], [590, 2538, 'careSheet'], [618, 2554, 'careTile'], [634, 2563, 'careTile'],
   [555, 2581, 'wedge'], [571, 2593, 'wedgeEnd'], [670, 2532, 'teknikpark'], [673, 2447, 'scienceDark', 192, 1], [713, 2431, 'scienceBrown', 196, 1], // measured 13 m, but the game's ground is 3 m too high at the street
   [706, 2684, 'mossen'], [723, 2725, 'mossen'], [736, 2767, 'mossen'], [727, 2695, 'mossen'], [742, 2739, 'mossen'], [758, 2781, 'mossen'],
@@ -145,7 +155,7 @@ const HOUSES = [
   [668, 3029, 'bentTiled'], [616, 3092, 'bentTiled'], [634, 3070, 'bentTiled'], [653, 3049, 'emma'], [271, 3259, 'roundabout'],
   [400, 2985, 'westring'], [429, 3009, 'westring'], [458, 3033, 'westring'], [487, 3057, 'westring'],
   [831, 2971, 'whiteSlab'], [869, 3023, 'whiteSlab'], [909, 3074, 'whiteSlab'], [952, 3123, 'whiteSlab'], [760, 2864, 'whiteSlab'], [796, 2918, 'whiteSlab'], [757, 2930, 'slabGarage'], [944, 3235, 'slabPlanted'], [993, 3236, 'slabSolar'], [246, 2981, 'slabTerrace'], [273, 3028, 'slabTerrace'],
-  [550, 2978, 'bentTiled'], [563, 2954, 'slabWhite'], [552, 2990, 'slabWhite'], [420, 2652, 'bentTiled'], [487, 2637, 'schoolWhite'], [684, 3141, 'schoolSlate'], [840, 3005, 'slabShop'], [855, 3075, 'slabGarage'],
+  [550, 2978, 'bentTiled'], [563, 2954, 'slabWhite'], [552, 2990, 'slabWhite'], [420, 2652, 'bexSlab'], [487, 2637, 'schoolWhite'], [684, 3141, 'schoolSlate'], [840, 3005, 'slabShop'], [855, 3075, 'slabGarage'],
   [-46, 2076, 'geoRed'], [-33, 2087, 'geoGlass'], [-2, 2064, 'geoGrey'], [-27, 2103, 'geoGrey'],
 ];
 

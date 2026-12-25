@@ -62,6 +62,14 @@ listed in `src/buildings/districts/guldheden-singles.js`. **The round tower** at
 shell of pale blue-grey sheet and glass at -26,2312 (110.3 m) (photos of 2021, 2025). **Guess:** nearly all walls; they hardly show from above. **Not seen:** -1342,3762 · -936,2886 · 358,2960, under trees.
 **Guldheden's water tower**, 187,2998: edge of the roof 117.9 m, room on top 122.6 m, ground 100.6 m on the city's base map; it stood 3.5 m too high. The arches are scaled with it.
 
+## Chimneys and the colours of roofs
+Seen from straight above beside the photo of 2025, the game's slabs had two or three small chimneys by lot; the real ones carry them in rows, one or two to a stairwell. `src/buildings/districts/stacks.js` sets them from
+what was measured on the photo: how far apart, how far from the ridge and on which side. **Measured:** Doktor Westrings gata, pairs across the ridge every 14 m · Doktor Bex gata, two staggered rows about 12 m apart · Doktor
+Liborius gata and the long slab at 420,2652, one broad stack every 14 m · Doktor Weltzins gata, every 8.5 m on the northern slope · Borgen and the rows round it, 11 to 14 m · Doktor Saléns gata, 8 to 9 m · Dalheimers gata, two rows
+3 m from the ridge, every 10 m, under pale caps · the slabs round Ängemarken, 7.6 to 9 m · Guldhedstorget, 10 m · the slabs of 1945 in Änggården, 11 m. **Guess:** their height, 1.7 m, and how broad each is, within some decimetres.
+These roofs have no windows in the photo and lost the ones the game made up. The tiles were too dark and too red against the photo and are lighter now. Doktor Linds gata's four slabs have grey felt with solar panels, not black;
+the two westernmost slabs by Ängemarken and the third have had new orange tiles.
+
 ## The school yards
 Traced on the photo of 2025, laid by `pipeline/guldheden_yards.py`; the map has lawn there. **Guldhedsskolan**: asphalt from the pavilions to the long house, a basketball court of 18 × 13.7 m, a play
 yard on sand, a round one on gravel, two beds, a green mat; west of the pitch asphalt and sand under the swings. The painted squares and the climbing frames are missing. **Mossebergsskolan**,
