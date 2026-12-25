@@ -32,6 +32,7 @@ const NONE = 0, FOOTBALL = 1, SMALL_FOOTBALL = 2, BASKETBALL = 3, TENNIS = 4, BE
 // The ball court on Heden (ballcourt) shows none from the air.
 const SURFACES = {
   turf: ['#5c7040', LAWN, '#e4e6de', 0.9], grass: ['#667a3c', LAWN, '#dfe2d8', 0.75], asphalt: ['#6a6a68', ASPHALT, '#d6d5cd', 0.75], concrete: ['#8f8d86', ASPHALT, '#e0dfd8', 0.7],
+  mint: ['#577a56', ASPHALT, '#ffffff', 0],
   paved: ['#b5a78f', ASPHALT, '#e0dfd8', 0.7], // school yards: pipeline/guldheden_yards.py
   painted: ['#cfcec6', ASPHALT, '#ffffff', 0], // the lines of a game, there too
   tartan: ['#8a4a3b', ASPHALT, '#e6e2da', 0.9], clay: ['#94674f', SOIL, '#ece6dc', 0.9], sand: ['#c0aa82', SOIL, '#3f62a0', 0.95], gravel: ['#a8998d', GRAVEL, '#d6d2c8', 0.35], redgravel: ['#958177', GRAVEL, '#ffffff', 0],
@@ -40,6 +41,7 @@ const SURFACES = {
 };
 // What the map does not say.
 const USUAL = { football: 'grass', basketball: 'asphalt', tennis: 'clay', beach: 'sand', hockey: 'turf', multi: 'asphalt', boules: 'gravel', skate: 'concrete', athletics: 'gravel', padel: 'turf' };
+const TORPA_COURT = [[4435.3, -1750.6], [4442.8, -1746.9], [4433.4, -1732.8], [4427.4, -1736.9]]; // the ball court between the long houses of Östra Torpa (pipeline/torpa_play.py)
 // Ground that the map does not have as what it is, seen on photos. World metres. First the gravel between Valhalla IP and Ullevi (docs/reference/valhalla.md).
 const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], [1360, 583], [1352, 540]]],
   ...LUNDEN_GROUND,
@@ -54,6 +56,7 @@ const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 5
   ['blue', [[2636.3, 2559.1], [2641.8, 2564.4], [2646.2, 2566.2], [2644.0, 2573.3], [2642.5, 2581.8], [2633.3, 2577.3]]],
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
+  ['mint', TORPA_COURT],
   ...GARDEN_GROUND,
   ...TRACKS, ...SKAR_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND,
 ];
@@ -106,8 +109,8 @@ export default {
   },
 };
 
-const KEPT = [SITE, HOGSBO_YARD, ...GARDEN_GROUND.map(([, ring]) => ring)].map((ring) => ring.flat());
-/** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard or in a bed or on the paving of Kärralund's new gardens: for what is planted or set out by chance. */
+const KEPT = [SITE, HOGSBO_YARD, TORPA_COURT, ...GARDEN_GROUND.map(([, ring]) => ring)].map((ring) => ring.flat());
+/** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard, on Torpa's ball court or in a bed or on the paving of Kärralund's new gardens: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);
   for (const [x10, y10, hl10, hw10, deg, , , outline] of pitches) {

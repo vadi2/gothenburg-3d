@@ -110,7 +110,6 @@ export const SEEN = [
   { at: [-954, -1636], style: 2, wall: '#cfc8b6', roof: '#8a5548', tiles: 1, bays: [[-967, -1629, 7.8, 5.6, 0]] }, // Nordenskiöldsgatan 20
   { at: [-906, -1756], style: 2, wall: '#a89f8a', brick: 1, roof: '#956264' },  // Bäckebron
   { at: [-745, -1716], style: 2, wall: '#cdbb94', brick: 1, seed: 91, roof: '#8f4a40', iron: 1, towers: [[-742.6, -1713.8, 3.1, 'hood', 0.6, 1]] }, // Olivedalsgatan's corner, 1904, docs/reference/annedal.md
-  { at: [-758, -1924], style: 3, wall: '#8a5340', brick: 1 },                    // psychology
   // The climbing hall at Kristinedal, once SKF's offices: glass in a grid of red sheet
   { at: [2583, 2199], style: 5, wall: '#5e342d', seed: 60 },
   // The canal and the harbour

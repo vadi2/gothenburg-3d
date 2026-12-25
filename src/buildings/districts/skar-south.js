@@ -24,7 +24,6 @@ export const LOOKS = {
 };
 
 const HOUSES = [
-  [2162, 1625, 'skarFlats'], [2149, 1590, 'skarFlats'], [2145, 1559, 'skarFlats'],
   [2342, 2324, 'skarNursery'], [2361, 2295, 'skarNursery'], [2516, 1817, 'skarNurserySheet'], [2374, 2253, 'skarOffice'], [2361, 2191, 'skarShed'], [2224, 1995, 'skarWash'],
   [2705, 1714, 'skarWoodsVilla'], [1973, 1574, 'skarWoodsVilla'], [1979, 1601, 'skarWoodsHipped'], [2301, 1847, 'skarDormers'],
 ];

@@ -52,6 +52,9 @@ Heights 75, 82 and 96 m (w), from west to east (a, as in the map data); in the g
 - *Game before #1287*: pale blue-grey sheets with white uprights far apart, no single panes; the roofs cut at a steep slant.
 - **The covered footbridge over Örgrytevägen**, from the towers' foot to Liseberg: a **level tube of green glass in a grey-green steel lattice**, flat roof, on a square post beside the road. **Built since #1341** (88cd7bfe); before that an open, arched concrete bridge.
 - **The hall by the river** (x 1415 to 1470, z 930 to 1070) has a yellow-brown wall under a **roof line that falls in a curve to the north**, about as high as in the game, 22 m (a); before it stand large old trees that hide nearly all of it. *Game* (88cd7bfe): still a white box; a row of larger trees since #1300 hides its lower half, the rest shows (just outside T40's box, so T42 or T40 (a); trees T02).
+  **Built since** (T40, `src/buildings/districts/fair-hall.js`): yellow-brown brick under a flat roof 16.35 m up (m) that sweeps up another 4 m towards the street and hangs 8 m over it, a glass shaft on the river side,
+  solar panels, and the low glass gallery under a leaning white roof (6.8 m at its outer edge, m). Heights off the base map, plan and roofs off the air photo of 2025, wall and curve off two street photos.
+  Not seen, so a guess (a): the south front under the brim, and the closed west wall.
 - Beside the road a **white steel footbridge** over Mölndalsån, its sides a lattice of slanting bars. **Built since #1341.**
 
 ### Eklandagatan from Carlandersplatsen, 1211,1554 facing yaw 2 (Team B, T53)
