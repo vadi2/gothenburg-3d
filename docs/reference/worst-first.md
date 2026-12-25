@@ -10,7 +10,7 @@ House numbers are those on 62f6bc7f and shift ([README](README.md)); **the coord
 
 Compared from the same positions in Standard. In Cinematic, with the same differences: row 15 on a23feb97, rows 38, 41 and 42 on a254ae0f. For the other rows it is still to be done.
 
-**By session**, each in the order to take them: **T40** 1, 56 (the houses), 40, 48, 17, 18, 42, 12 (the hall, a), 20 · **T47** 21, 27, 37, 31 · **T41** 24, 28, 30 · **T43** 49, 52, 53, 51, 54, 50 (the shed), 44, 45, 46, 47 · **T48** 23, 33, 34 (the last two are small) · **T39** 35, 16, 55, 29 · **T23** 38, 57 (all but the stage), 58, 10, 9, 59, 11, 15 · **T08** 50, 43, 49 (the quay), 51 (the booms), 36, 7, 22 · **T01** 51 (the rock), 54 (the bank) · **T02** 26 · **T09** 57 (the stage), 60 (the wheel), 56 (the ring) · **T46** 19, 60 (the ground), 53 (the square) · **T36** 13 · **T16** 52 (the lane, poles), 9, 43, 45 · **T17** 41 · **T18** 39 · **T14** 4, 36 · **T49** 11.
+**By session**, each in the order to take them: **T40** 1, 56 (the houses), 40, 48, 17, 18, 42, 12 (the hall, a), 20 · **T47** 21, 27, 37, 31 · **T41** 24, 28, 30 · **T43** 49, 52, 53, 51, 54, 50 (the shed), 44, 45, 46, 47 · **T48** 23, 33, 34 (the last two are small) · **T39** 35, 16, 55, 29 · **T23** 38, 57 (all but the stage), 58, 10, 9, 59, 11, 15 · **T08** 50, 43, 49 (the quay), 51 (the booms), 36, 7, 22 · **T01** 51 (the rock), 54 (the bank) · **T02** 26 · **T09** 57 (the stage), 60 (the wheel), 56 (the ring) · **T46** 19, 60 (the ground), 53 (the square) · **T36** 13 · **T16** 9, 43 · **T17** 41 · **T18** 39 · **T14** 4, 36 · **T49** 11.
 
 | # | Difference | Area | Where to see it | Photo, details |
 |---|---|---|---|---|
