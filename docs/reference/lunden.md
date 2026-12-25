@@ -45,3 +45,16 @@ boards on the garages; the pavilions (`pipeline/school_pavilions.py`): two floor
 **Still different:** the slabs' windows stand in long rows with copper between them, ours are single; on the longer side of the eight-floor slab the piers run over some windows, because it has 34 bays and the other side 32; the atrium houses' roofs slope and have two levels; the yard on its parking deck is a lawn; the test houses had plain
 windows and one has an open ground floor;
 two of them (2834,94 and 2802,129) get slopes on all sides instead of a gable.
+
+## On the hill round Ulfsparregatan
+In `src/buildings/districts/lundenHill.js`; the block at Nobelplatsen and the long house on Sankt Pauligatan are cut in `pipeline/blocks/danska_vagen.py`.
+
+| Source | What it says |
+|---|---|
+| City plan for homes at Överstegatan, SBF-2023-00064, planning description for adoption, pp. 11–13, colour photos | **Ulfsparregatan**: slabs of the 1940s in plaster, orange tiles. 2824,-513 (a street sign in the photo gives the place): from the south pale, yellow, cream, orange, yellow over a grey foot; 2805,-462 pale, then orange further north; 2840,-449 a pink gable, a front in orange and pale; 2776,-383 yellow over a pale ground floor, dark roof, no balconies. **Hogenskildsgatan and the inner end of Överstegatan**: 1960s, dark red brick, two pale floors put on top in the 2010s, balconies with grey glass, the end wall bare concrete up to the new floors. **Lilliegatan**: 1960s, dark red brick, bare concrete at the ends, concrete balconies. **2018**: towers of nine floors with pointed gables; the gable white with white balconies, the side to the street black with windows only |
+| City of Gothenburg, aerial photo 2025 (CC0) | Which roofs are dark and which orange; pale flat roofs on the two houses that were built higher; 2748,-306 has two slopes, not the flat roof it was read as. The towers' ridges run along the street, balconies on their gables. Pale walls on Danska Vägen and Sankt Pauligatan, yellowish at Nobelplatsen; pale balconies on both sides of the block at Nobelplatsen and of the long house on Sankt Pauligatan, none seen on 2372,-590 |
+| City of Gothenburg, base map | Roof edges: the block at Nobelplatsen 37.8 m above the sea and the flat house at its north-west end 27.5; the long house on Sankt Pauligatan 44.3, 47.1 and 50 m |
+
+**Guesses:** that 2882,-486 is painted by stairwell too (it has the same red boxes on its roof), and where each colour begins on 2805,-462 and 2840,-449; that 2744,-403, 2748,-306, 2720,-333 and 2740,-602 are plastered, and their colours; that all four towers look like the one in the photo;
+how high the brick goes on the two raised houses (two floors of 2.8 m below the roof); the shades on Danska Vägen and Sankt Pauligatan, which come from thin strips of wall in the aerial photo; the colour of the low house at Nobelplatsen; where exactly balconies hang.
+**Still different:** the red boxes on the roofs of Ulfsparregatan and the dormers on 2372,-590 are missing; the towers have balconies only on the northern gable; on the raised houses the end wall is grey all the way up (the two new floors should be pale there, with windows), and the pale ground floor under the brick is missing; Lilliegatan's balconies are set into the front, and its end wall has an upright strip of relief.

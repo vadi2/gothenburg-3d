@@ -19,6 +19,8 @@ M_PER_DEG = 111_320.0  # as in build_city.py
 # The plane flew east and west, and from its path the houses lean outwards: north of it to the north. Found by fitting the outlines of
 # the 4,262 houses with measured eaves over 8.5 m to the edges in the photo: the first line's northing, the distance between lines, and the height that gives the lean.
 LINE, LINES, FLIGHT = 520, 1060, 1450  # m
+# Houses, by middle_m(), that stand on the far side of a seam that suits their neighbours, or whose outline takes in a white wall or misses the roof there. Looked at in the photo.
+OTHER_STRIP = {(950, -1049), (-219, -1101), (2095, -1008), (2101, -1025), (2460, -1036), (175, -1063), (1072, -2899)}
 XS, OFFS = np.arange(-4000, 4001, 25), np.arange(-300, 301, 10)  # m: where the seams between the strips are looked for, see strips()
 
 
@@ -177,6 +179,8 @@ def main(raw, data):
     strip = strips(obj["buildings"], photo)
     roofs = {}
     for i, b in enumerate(obj["buildings"]):
+        if middle_m(b) in OTHER_STRIP:
+            strip[i] = 1 - strip[i]
         col = dominant(roof_pixels(b, photo, strip[i]))
         if col is None:
             continue

@@ -18,6 +18,7 @@ import { LOOKS } from './suburbs.js';
 import { hipRoof } from './hip-roof.js';
 import { nested, chance, classify, isLow, isMeasured, storeys, HAGA, ARENAS, ROWS } from './classify.js';
 import { TileBuffer } from './tile-buffer.js';
+import { atticWindows, drawAttic, eaveCuts, gabledRoof, wingPlans } from './gables.js';
 import { wingsOf, wingsAt, coversAt, wingCuts, wingRing } from './wings.js';
 import {
   STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight, pyramid,
@@ -528,7 +529,7 @@ export const extruder = {
           const nx = (dy / L) * ov, ny = (-dx / L) * ov;
           // Tilted outwards more than it really is, so that it catches the light bounced off the street.
           t.setNormal((dy / L) * 0.95, -0.3, (dx / L) * 0.95);
-          const cuts = bends(ax, ay, dx, dy), last = cuts.length - 1;
+          const bent = bends(ax, ay, dx, dy), cuts = b.gables ? eaveCuts(bent, L) : bent, last = cuts.length - 1;
           for (let q = 0; q < last; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
             const px = ax + dx * s0, py = ay + dy * s0, qx = ax + dx * s1, qy = ay + dy * s1;
@@ -569,15 +570,16 @@ export const extruder = {
         t.faces(start, tris);
         return tris;
       };
-      const slopes = roof.planes ? [[over[0] || outer, roof.planes]] : roof.wings?.map((w) => [wingRing(w, ov), w.planes]);
-      if (roof.wings) { // the lid under them, seen on bays that stand out from the roof
+      const plans = roof.wings && (b.gables ? wingPlans(roof.wings, over[0] || outer, ov) : roof.wings.map((w) => wingRing(w, ov)));
+      const slopes = roof.planes ? [[over[0] || outer, roof.planes]] : roof.wings?.map((w, i) => [plans[i], w.planes, w.whole]);
+      if (roof.wings && !roof.wings[0].whole) { // the lid under them, seen on bays that stand out from the roof
         t.setNormal(0, 1, 0);
         const start = t.nv;
         for (let v = 0; v < outer.length; v += 2) t.vert(outer[v], yE, -outer[v + 1], outer[v] - x0, outer[v + 1] - y0n, 0, 0);
         t.faces(start, triangulate([outer]));
       }
       if (slopes) {
-        for (const [plan, planes] of slopes) for (let i = 0; i < planes.length; i++) {
+        for (const [plan, planes, whole] of slopes) for (let i = 0; i < planes.length; i++) {
           const poly = clipToPlane(plan, planes, i);
           if (poly.length < 6) continue;
           const [a, c, d] = planes[i];
@@ -591,7 +593,7 @@ export const extruder = {
             uv.push(rx * ux + ry * uy, up ? (a * x + c * y + d) * up : rx * uy - ry * ux);
           }
           const tris = slopeFace(i, poly, uv, (v) => yE + a * poly[v] + c * poly[v + 1] + d, up && g < 1.3 ? (style === WOOD ? 0.45 : 0.9) : 0);
-          if (roof.wings) { // the underside, seen where the wall steps back under the roof
+          if (roof.wings && !whole) { // the underside, seen where the wall steps back under the roof
             t.setNormal(0, -1, 0);
             const below = t.nv;
             for (let v = 0; v < poly.length; v += 2) t.vert(poly[v], yE + a * poly[v] + c * poly[v + 1] + d - 0.02, -poly[v + 1], uv[v], uv[v + 1], 0, 0);
@@ -730,6 +732,14 @@ export const extruder = {
         }
       }
 
+      // ---- dormers that were seen on an aerial photo, and windows up in the gables, see gables.js
+      if (roof.dormers?.length) {
+        const sheet = roofCol.clone().multiplyScalar(0.8);
+        for (const [x, y, dx, dy, slope, sill] of roof.dormers) dormer(t, x, y, yE + sill, dx, dy, slope, sheet, sheet, seed);
+      }
+
+      if (b.attic && (roof.box || roof.wings)) drawAttic(t, atticWindows(outer, roof.wings ?? [roof.box], upAt), yE, col, seed);
+
       // ---- dormers along both sides of a ridged roof
       if (look?.dormers && roof.box && roof.box.hl > 2) {
         const { cx, cy, ax, ay, hl, hw } = roof.box, wall = col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), lead = roofCol.clone().multiplyScalar(0.8), sill = 0.4, count = look.dormers === 'gables' ? 0 : look.single ? 1 : look.dormers > 1 ? look.dormers : Math.max(1, Math.round(hl / 2.3));
@@ -803,7 +813,7 @@ export const extruder = {
         stackLook();
         for (let q = 0; q < count; q++) {
           const s = count === 1 ? (j2 - 0.5) * hl : ((q + 0.5) / count * 2 - 1 + (chance2(q) - 0.5) * 0.5 / count) * hl * 0.94, px = cx + ax * s, py = cy + ay * s;
-          const y = yE + roofAt(roof.planes, px, py), hu = count === 1 ? 0.55 : 0.45 + 0.4 * chance2(q + 9);
+          const y = yE + upAt(px, py, 0), hu = count === 1 ? 0.55 : 0.45 + 0.4 * chance2(q + 9);
           chimney(t, px, py, ax, ay, hu, 0.4, y - 0.8, y + 0.9);
         }
       }
@@ -1034,6 +1044,10 @@ export const extruder = {
       if (look?.wings && rings.length === 1) {
         const wings = wingsOf(outer, own ?? 0.6, rs || 'gabled');
         if (wings) return { kind: 'wings', wings, eaves: eavesFor(wings[0].rise) };
+      }
+      if (b.gables && rings.length === 1) {
+        const read = gabledRoof(outer, b.gables, own ?? (style === LAMELLA ? 0.42 : 0.72), rs || 'gabled', Math.min(5, h * 0.8));
+        if (read) return { kind: 'wings', ...read, eaves: eavesFor(read.box.rise) };
       }
       const box = rings.length === 1 && outer.length <= 48 ? orientedBox(outer) : null;
       if (box && area / (4 * box.hl * box.hw) > (own && !look?.wings ? 0.5 : rs || pitched && style === WOOD ? 0.72 : 0.84) && box.hw < (look?.span ?? (style === INDUSTRY ? 22 : 13))) {
