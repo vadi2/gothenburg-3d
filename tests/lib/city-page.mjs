@@ -57,6 +57,8 @@ async function load(debug) {
       }).filter(([, v]) => !v).map(([k]) => k);
     });
     if (missing.length) throw new Error(`the city was not finished behind the loading screen: no ${missing.join(', ')}`);
+    // What is built from now on would wait here to be drawn, and nothing ever is: 1.5 GB after a few hundred landings.
+    await page.evaluate(() => { const { ctx } = window.__game; ctx._prepare.length = 0; ctx.prepare = () => {}; });
     say('ready', '');
     return { page, browser: context.browser(), context, log, close };
   } catch (e) {
