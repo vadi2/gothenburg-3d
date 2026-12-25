@@ -179,7 +179,17 @@ const along = (wide, high, colour, line, step = 3) => line.slice(1).flatMap(([u,
 });
 
 /** What stands on the yards, straight pieces: middle x and z, long, wide, high, turned by (degrees, 0 east, 90 north), colour, and how high its foot is above the ground. */
+/** Spåntorget: the middle of the edge of a shop's roof over its arcade, how long it is and how deep, how it is turned (degrees) and the way to its wall [x, z]: the roof, its white edge and the posts; heights by a photo, so about right. */
+const roofed = (x, z, long, deep, turn, [i, j]) => {
+  const c = Math.cos((turn * Math.PI) / 180), s = Math.sin((turn * Math.PI) / 180), at = (u, v) => [x + c * u + i * v, z - s * u + j * v], n = Math.round(long / 3.3);
+  return [
+    [...at(0, deep / 2), long, deep, 0.3, turn, '#3a4045', 2.75], [...at(0, 0.15), long, 0.12, 0.3, turn, '#dcdcd6', 2.46],
+    ...Array.from({ length: n + 1 }, (_, k) => [...at((k / n - 0.5) * (long - 0.8), 0.4), 0.12, 0.12, 2.75, turn, '#e6e6e1']),
+  ];
+};
+
 export const BLOCKS = [
+  ...roofed(5321, -954.2, 26, 4.7, 26.1, [-0.44, -0.898]), ...roofed(5328.8, -937.55, 25.9, 4.1, 25.4, [0.43, 0.903]),
   // Containers and skips in the yard north of the children's hospital
   [5006, -1483.6, 6.1, 2.5, 2.6, 0, '#2c5a74'], [5006, -1481, 6.1, 2.5, 2.6, 0, '#2c5a74'], [5006, -1478.4, 6.1, 2.5, 2.6, 0, '#445663'], [5006, -1475.1, 4, 2, 1.4, 0, '#9a4a2c'], [5006, -1472.6, 4, 2, 1.4, 0, '#9a4a2c'],
   [5017.2, -1491.3, 6.1, 2.5, 2.6, 90, '#2a5f80'], [5013, -1491, 4, 2, 1.4, 80, '#9a4a2c'], [5027.3, -1494, 3.6, 1.8, 1.3, 90, '#35647f'], [5031.3, -1493, 4, 2, 1.4, 90, '#9a4a2c'],

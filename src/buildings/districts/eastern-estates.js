@@ -6,6 +6,7 @@ import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { all, nameLooks, settleHouses } from './settle.js';
 import { DECK } from '../../yards/far-yards-plan.js';
 import { box, LOOKS as ROSENDAL } from './rosendal.js';
+import { HOUSES as STABBETORGET } from './stabbetorget.js';
 
 const YELLOW = ['#d9c58e', '#d6c087'], RED = ['#9c5a44'];
 /** A long house under tiles, straight or bent. `to`: [east, north], the way its balconies face. */
@@ -25,6 +26,8 @@ const pale = (side) => flat(['#e9e7e0'], '#56616b', { fresh: 1, balcony: { cols:
 /** White walls down to the ground and a grey roof: flat, or one slope that falls towards `to` with its edge along `ridge`, both [east, north]. */
 const cube = (to, ridge, pitch) => flat(['#eceae4'], '#626f75', { noPlant: 1, fresh: 1, ...(to && { roof: 'skillion', sheet: '#626f75', falls: [5500 + to[0] * 9000, 1000 + to[1] * 9000], ridge, pitch, eaves: 0 }) });
 const [WEST, EAST, NORTH, SOUTH] = [[-0.86, 0.51], [0.86, -0.51], [0.51, 0.86], [-0.51, -0.86]], [ALONG, ACROSS] = [NORTH, EAST];
+/** The low shops at Spåntorget: white walls, glass towards the square behind the posts that far-yards-plan.js puts there. */
+const arcade = (to, felt) => ({ style: MODERN, walls: ['#dddbd3'], blind: 1, gable: '#dddbd3', roof: 'flat', felt, cap: '#3a4045', noPlant: 1, shop: { to: [to], h: 2.4, canopy: '#3a4045', portal: null } });
 const nursery = { style: LAMELLA, walls: ['#d9cdb4'], roof: 'hipped', tiles: 1, pitch: 0.5, felt: '#cc7440', plain: 1 };
 const garages = (felt) => ({ style: INDUSTRY, walls: ['#a9a69d'], roof: 'flat', felt, noPlant: 1 });
 /** A round slab on a roof in `n` strips, and a ring of `n` pieces on it; metres. */
@@ -80,11 +83,9 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [4723.9, -1146.2, tiled(YELLOW, '#bb6a56', '#d9d6cc', [0.9, -0.42])], [4704, -1099, tiled(YELLOW, '#bb6a56', '#d9d6cc', [0.9, -0.42])],
   [4756.9, -1075.8, tiled(YELLOW, '#bd6c57', '#3f4648', [-0.6, -0.8])], [4893.9, -1031.4, tiled(['#a9583f'], '#bc6450', '#46536a', [0, -1])],
   [4755.8, -996, tiled(YELLOW, '#b06a44', '#efeeea', [-0.6, -0.8])], [4705.7, -947.7, tiled(YELLOW, '#a5685a', '#efeeea', [-0.6, -0.8])],
-  [4836.7, -911, tiled(YELLOW, '#cf7a45', '#e8d9a0', [0, -1])], [4703.6, -838.4, tiled(YELLOW, '#c08a62', '#efeeea', [0, -1])],
+  [4836.7, -911, tiled(RED, '#cf7a45', '#e4e0d4', null, { balcony: [[-0.57, -0.82], [0.98, 0.18], [0.18, -0.98]].map((to) => ({ cols: ['#e4e0d4'], every: 4, from: 1, min: 12, to })) })], [4703.6, -838.4, tiled(YELLOW, '#c08a62', '#efeeea', [0, -1])],
   [4760.9, -950.4, { ...garages('#b57a5c'), roof: 'gabled' }],
-  // The slab, pale render, yellow and brown balconies, green sheet and a white lift house; the shops at its foot
-  [4790.3, -890.7, flat(['#e8dcb8'], '#5fa585', { gable: '#8d7a62', noPlant: 1, works: [box(4788, -896.5, 6, 4, 2)], balcony: { cols: ['#d8b23c', '#7a5a34'], every: 2, from: 1, min: 14, to: [-0.1, -0.99] } })],
-  [4811.7, -856.9, { style: MODERN, walls: ['#96523f'], brick: 1, roof: 'flat', felt: '#4c5650', cap: '#9cc2a6' }],
+  ...STABBETORGET,
   // The school: a low pale corner, the long wing under tiles, the hall with solar panels (walls white where one shows), and the house south of the yard
   [4795.65, -792.4, { style: MODERN, walls: ['#dcdcd4'], roof: 'flat', felt: '#c6d0d6', noPlant: 1 }],
   [4834.6, -802.9, { ...tiled(['#e3dcc8'], '#e08a55'), brick: 0, balcony: null, roof: 'gabled', pitch: 0.5, plain: 1, stack: 0,
@@ -163,10 +164,10 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [5277.9, -1214.8, point(5278, -1215, '#93503f', '#69737a')], [5292, -1169.6, point(5292, -1169.5, '#93503f', '#747f7a', 2.6)], [5307.3, -1134.2, point(5307, -1134, '#93503f', '#747f7a', 2.6)],
   // Spåntorget: one block under black sheet round its yard, French windows; the shops south of it
   [5341.4, -1016.4, { style: LAMELLA, walls: ['#9a4f3c'], brick: 1, roof: 'hipped', tiles: 1, sheet: '#454c50', pitch: 0.3, balcony: { cols: ['#e3e4e1'], every: 2, from: 1, min: 12, court: 1 } }],
-  [5332.6, -927.7, flat(['#9a4f3c'], '#77797a', { style: MODERN, brick: 1 })],
+  [5332.2, -925.9, arcade([-0.43, 0.9], '#77797a')],
   // The point house in the park behind it, with roof terraces
   [5379.4, -942, flat(['#9a4f3c'], '#4f5961', { brick: 1, balcony: { cols: ['#e3e4e1'], every: 2, from: 0, min: 5, to: [0.4, -0.9] } })],
-  [5316.6, -960.3, { style: MODERN, walls: ['#9a4f3c'], brick: 1, roof: 'flat', felt: '#59656d' }],
+  [5314.3, -962.2, arcade([0.43, -0.9], '#59656d')],
 ]);
 
 /** The cottages of the allotments beside the hospital that are smaller than 28 m2: without a look classify.js takes them for sheds without windows. */

@@ -50,6 +50,7 @@ BESIDE, ROOM = 0.4, 25  # m: a roof that near to a house is an annexe of it; m2:
 PORCH = 12, 2.5  # m2 and m: a smaller one that near to a home in a row is its porch
 GARAGE, DRIVE, LOW = (11, 70), 9, 45  # m2, m from the middle line of a street to its nearest wall, and dm: those are garages, the others sheds; none is higher
 DRIVEN = {"residential", "living_street", "service", "unclassified", "tertiary", "unknown"}
+ARCADES = {(5316.6, -960.2): (0.44, -0.9, 4.6), (5331.5, -927.7): (-0.43, 0.9, 4)}  # x, z: (east, north) and m, how far the wall of the shops at Spåntorget stands behind the edge of their roofs, on that side
 JUMP = 2  # m between two corners on the same spot: there an outline of the base map goes from one roof to the next
 
 
@@ -123,6 +124,19 @@ def homes(b):
         cuts = [0, *((END + HOME * i) / (END * 2 + HOME * 6) for i in range(7)), 1]
     at = lambda s, e, k: [round(v * 10) for v in (s + (e - s) * k).tolist()]
     return [{**b, "c": "terrace", "r": [at(a, z, k) + at(a, z, m) + at(c, y, m) + at(c, y, k)], "d": d, "t": i} for i, (k, m) in enumerate(zip(cuts, cuts[1:]))]
+
+
+def arcade(b):
+    """A house whose roof runs on over an arcade ends at its wall: far-yards-plan.js has the roof and the posts before it."""
+    place = named(b, ARCADES)
+    if place is None:
+        return b
+    *way, deep = ARCADES[place]
+    p, n = edge.outline(b), np.array(way) / np.hypot(*way)
+    end, side = max(np.dot(n, c) for c in p.exterior.coords) - deep, np.array([-n[1], n[0]])
+    mid = n * end + side * np.dot(side, p.centroid.coords[0])
+    kept = p.intersection(shapely.Polygon([mid + side * 99, mid - side * 99, mid - side * 99 - n * 99, mid + side * 99 - n * 99]))
+    return {**b, "r": [[round(v * 10) for c in shapely.geometry.polygon.orient(kept).exterior.coords[:-1] for v in c]]}
 
 
 def turn(a, b):
@@ -219,7 +233,7 @@ def read(raw, survey, name, area):
         b["k"] = "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)
         if "rs" not in b:
             b["ro"] = "pitched" if b["c"] in ("detached", "allotment_house") or col[0] > col[2] * edge.TILED else "flat"
-    return found
+    return [arcade(b) for b in found]
 
 
 def main(raw, data):
