@@ -287,6 +287,7 @@ export default {
       for (const p of MARKET_FOLK) { const c = cellAt(p.x, p.z); c.items.push({ ...p, kind: 'stall' }); c.pop += p.pop; }
       yield;
       for (let i = 0; i < walkSegs.length; i++) { countUses(walkSegs[i]); if (i % 200 === 199) yield; }
+      for (const s of walkSegs) if (s.br) pavements.keep(s.p);
       for (let i = 0; i < walkSegs.length; i++) { if (!apart(walkSegs[i])) pavements.add(walkSegs[i].p); if (i % 100 === 99) yield; }
       for (let i = 0; i < walkSegs.length; i++) { addPath(walkSegs[i]); if (i % 100 === 99) yield; }
     }
