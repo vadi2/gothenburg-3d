@@ -1,14 +1,9 @@
-// The streets, lanes and walks round and inside the half rings of Robertshöjd and by the point houses west of them: how wide, and the middle of each, metres, x east and z south.
-// Traced on the city's aerial photo of 2025 (CC0). Plain asphalt: the height grid and the streets of the city end west of here, and outskirts.js only tints the ground where these run.
+// The lanes and walks inside the half rings of Robertshöjd and by the point houses west of them: how wide, and the middle of each, metres, x east and z south.
+// Traced on the city's aerial photo of 2025 (CC0). Their street, Träkilsgatan, is not here: streets are Team A's, and so far outskirts.js only tints the ground where it runs.
 const circle = (x, z, far, n) => Array.from({ length: n }, (_, i) => [x + far * Math.cos((i * 2 * Math.PI) / n), z + far * Math.sin((i * 2 * Math.PI) / n)]);
 
 export const LANES = [
-  // The street from Spåntorget past the point houses, round the western half ring and on to the villas in the east, with its turning place there
-  [5, [[5328, -1096], [5332, -1110], [5331.9, -1125], [5331.9, -1150], [5331.3, -1175], [5328.5, -1184], [5325, -1188]]],
-  [7, [[5333, -1190], [5325, -1188], [5315, -1191], [5310, -1200], [5307.5, -1213.3], [5307.5, -1230], [5310, -1245], [5314, -1260], [5320, -1275], [5328.3, -1286.7], [5340, -1298.3], [5355, -1311.7], [5371.7, -1322.5], [5385, -1329], [5398, -1333.7],
-    [5420, -1337], [5440, -1336], [5460, -1332.7], [5485, -1330.5], [5496.7, -1328.3]]],
-  [6, [[5494, -1329], [5513.3, -1320], [5526.7, -1310.3], [5540, -1305.7], [5553.3, -1305.7], [5566.7, -1311.5], [5580, -1315.3], [5596.7, -1315.8], [5610, -1314], [5620, -1307.5], [5625.8, -1298.3], [5628.7, -1283.3], [5629.2, -1266.7],
-    [5627.5, -1253.3], [5621.7, -1243.3], [5615.8, -1231.7], [5610, -1223.3], [5600, -1215], [5583.3, -1205.8], [5568.3, -1198.3]]],
+  // Between the garages in the east
   [5, [[5556, -1306], [5557, -1295], [5555, -1281]]],
   // To the doors of the point houses
   [5, [[5273, -1198], [5271.8, -1181], [5275, -1156], [5280, -1135], [5284, -1125], [5288.5, -1115], [5294.5, -1101], [5298.5, -1091]]],
@@ -41,7 +36,6 @@ export const PLACES = [
   // Bays beside the street above that wall, and in front of the garage in the east
   [[[5398, -1331], [5400.5, -1325], [5418, -1328], [5440, -1329.5], [5440, -1333.5], [5420, -1334]]],
   [[[5539, -1317.5], [5544.4, -1317.5], [5544.4, -1307], [5539, -1307]]],
-  // The turning places in the east: round an island of grass between the garages, and at the end of the street
+  // The turning place between the garages in the east, round an island of grass
   [circle(5552.8, -1272.8, 10.3, 24), circle(5552.8, -1272.8, 3.3, 14)], [[[5528.3, -1283.7], [5530.5, -1288.3], [5544.5, -1280.2], [5544.5, -1273], [5542.3, -1274.6]]],
-  [circle(5566.5, -1198.5, 5.5, 16)],
 ];

@@ -1,8 +1,6 @@
 // The walks and lanes between the brick houses round Spåntorget: how wide, and the middle of each, metres, x east and z south.
 // Traced on the city's aerial photo of 2025 (CC0). A guess, as trees or the shadow of a house hide them there: the last two lines.
 export const WALKS = [
-  // The lane from Härlandavägen's side past the car park and the northern block into the wood
-  [5, [[5255.5, -1052.5], [5268, -1056], [5285, -1061.7], [5297, -1066], [5310, -1074], [5320, -1082.5], [5326, -1092], [5328, -1100], [5328, -1110]]],
   // From the square's kiosk to the lane between the houses, and that lane from the southern block to the long house in the east
   [4, [[5341, -972], [5345, -965], [5349, -956.5], [5354, -950]]],
   [3.5, [[5351.5, -943], [5354, -948.5], [5360, -951.3], [5377, -957], [5390, -960], [5400, -962], [5406, -964]]],
