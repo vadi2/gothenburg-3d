@@ -1,4 +1,4 @@
-"""Leaves out the tramways that the map already has, but the city does not, and one abandoned railway track, and puts right two tracks in a tunnel (T24).
+"""Leaves out the tramways that the map already has, but the city does not, and three disused railway tracks, and puts right nine others: two in a tunnel, seven at Olskroken (T24).
 
 Usage: python3 -I pipeline/planned_tracks.py [DATA_DIR]   (default: public/data)
 The map draws the tramways as railways without a gauge, right over the streets of today. None can be seen on the city's aerial photo of 2025, and none was in
@@ -29,7 +29,7 @@ ABSENT = [
 ]
 # Both ends as above, and what is true of that track.
 CORRECT = [
-    # Olskroken, opened since the map had them as being built: without a gauge the game laid those of the viaduct on the ground below it, without ballast or wires
+    # Olskroken, opened since the map had them as being built: without a gauge the game laid those of the viaduct on the ground below it, and hung no wires over any
     *((at, {"c": "standard_gauge"}) for at in ((17042, 12381, 19962, 15028),
         (19595, 14268, 18008, 13077),
         (19403, 14575, 19934, 15062),

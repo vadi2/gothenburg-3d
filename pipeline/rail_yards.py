@@ -3,17 +3,17 @@
 Usage: python3 -I pipeline/rail_yards.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs what inner_yards.py needs)
 Run after build_city.py, planned_tracks.py, inner_yards.py and building_sites.py. Running it twice changes nothing.
 
-Where: up to BESIDE from a railway track above ground, on the land that the map calls railway, between any two tracks up to ACROSS apart, and in OUTLINES; less streets,
-houses, water, car parks and whatever else is mapped there. Nearer than track-beds.js lays its ballast there is no need to ask: that lies on top.
-What: Ortofoto 2025 by Göteborgs Stad, CC0, told apart by building_sites.py. Asphalt and reddish stone count as grey stone: rust colours the stones beside old tracks.
-Goes into landuse.json as "bare" (landuse-mesh.js makes it grey) and "grass" (lawn-edges.js lays no kerb round it), marked "yard": 9; by this mark the next run finds and replaces it.
+Where: up to BESIDE from a railway track of standard gauge above ground, on the land that the map calls railway, between any two such tracks up to ACROSS apart, and in OUTLINES; less streets,
+houses, water, car parks and whatever else is mapped there, but asphalt that inner_yards.py laid between tracks makes way. Under the beds too: track-beds.js lays its ballast on top.
+What: Ortofoto 2025 by Göteborgs Stad, CC0, told apart by building_sites.py. Asphalt and reddish stone count as grey stone: rust colours the stones beside old tracks. Hillsides keep what terrain.js draws.
+Goes into landuse.json as "bare" (street-surfaces.js draws it grey, by the colour landuse-mesh.js gives it) and "grass" (lawn-edges.js lays no kerb round it), marked "yard": 9; by this mark the next run finds and replaces it.
 """
 import json, pathlib, sys
 
 import numpy as np
 import shapely
-import shapely.ops
 from scipy import ndimage
+from shapely.ops import substring
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
@@ -47,19 +47,19 @@ def main(raw, data):
     between = tracks.buffer(ACROSS / 2, quad_segs=4).buffer(OPEN - ACROSS / 2, quad_segs=4)
     own = shapely.union_all([shape(o) for o in kept if o["c"] == "railway"]).intersection(tracks.buffer(BESIDE, quad_segs=4))
     free = shapely.union_all([between, own, *map(shapely.Polygon, OUTLINES)])
-    decks = [shapely.ops.substring(shapely.LineString(ring(s["p"])), a / 10, b / 10) for s in segments if s["t"] == "rail" for a, b in zip(s.get("bs", [])[::2], s.get("bs", [])[1::2])]
+    decks = [substring(shapely.LineString(ring(s["p"])), a, b) for s in segments if s["t"] == "rail" for a, b in ring(s.get("bs", []))]
     free = free.difference(shapely.union_all(decks).buffer(DECK).difference(free.buffer(-DECK).buffer(DECK + 0.5)))
     shapely.prepare(free)
     near = lambda g: g.intersects(free)
     half = lambda s: (s["w"] / 10 if s.get("w") else WIDE.get(s.get("c"), 7)) / 2  # m, of a street
     cut = [g.buffer(0.3) for b in load("buildings")["buildings"] if near(g := shape(b))]
-    wrong = lambda o: o["c"] == "asphalt" and o.get("yard") == 1 and near(g := shape(o)) and g.intersection(free).area > 0.9 * g.area
+    wrong = lambda o: o["c"] == "asphalt" and o.get("yard") == 1 and (g := shape(o)).intersection(free).area > 0.9 * g.area
     kept = [o for o in kept if not wrong(o)]  # inner_yards.py took the stone right between tracks for asphalt
     cut += [g.buffer(0.3) for o in kept if o["c"] not in SAYS and near(g := shape(o))]
     cut += [g.buffer(1) for w in load("water")["water"] if w.get("r") and near(g := shape(w))]
     cut += [g.buffer(0.3) for a in load("car-parks")["areas"] if near(g := shape({"r": a}))]
     for s in segments:
-        if s["t"] != "road" or len(s["p"]) < 4 or s.get("tu") or s.get("br") or s["c"] in WALKS or s["c"] == "unknown":
+        if s["t"] != "road" or s.get("tu") or s.get("br") or s["c"] in WALKS or s["c"] == "unknown":
             continue  # high above the ground or deep below it, or drawn on top of it, without a pavement
         if near(g := shapely.LineString(ring(s["p"])).buffer(half(s) + PAVEMENT)):
             cut.append(g)
@@ -69,10 +69,8 @@ def main(raw, data):
     for whole in shapely.get_parts(shapely.union_all([in_photo(raw, p) for p in shapely.get_parts(free) if p.area >= LEAST])):
         if whole.area < LEAST:
             continue
-        looks = {"grass": [], "bare": []}
-        for c, g in kinds(raw, whole, height):
-            looks["grass" if c == "grass" else "bare"].append(g)
-        for c, got in looks.items():
+        found = kinds(raw, whole, height)
+        for c, got in (("grass", [g for k, g in found if k == "grass"]), ("bare", [g for k, g in found if k != "grass"])):
             for p in shapely.get_parts(shapely.set_precision(shapely.union_all(got).simplify(0.4), 0.1)):
                 if p.geom_type != "Polygon" or p.buffer(-1).area < LEAST / 2:
                     continue
