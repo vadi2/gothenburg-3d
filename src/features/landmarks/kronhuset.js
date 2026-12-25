@@ -9,7 +9,7 @@ import { buttress } from './masonry.js';
 
 const BRICK = paint('#7e5c4e', 'brick'), SOOT = paint('#5e4a43', 'brick'), ARCH = paint('#93655a', 'brick'), FOOT = paint('#9c9184', 'granite');
 const PLASTER = paint('#b0a18b', 'ochre'), SAND = paint('#95897a', 'step'), CARVED = paint('#c5c0b1', 'step'), IRON = paint('#252427', 0), LEAD = paint('#34322f', 0);
-const ROOF = paint('#8aa38f', 'copper'), SHUTTER = paint('#6c9a87', 'bronze'), DOOR = paint('#54776a', 'wood');
+const ROOF = paint('#6f9a8a', 'copper'), SHUTTER = paint('#6c9a87', 'bronze'), DOOR = paint('#54776a', 'wood');
 
 const X = 23.45, Z = 7.55, IN = 0.8, EAVE = 11.05, TOP = 22.05, FOOT_TOP = 0.95; // outline; how far the walls stand back between the buttresses
 const LIP = 7.35, BEND = [5.9, 12.5], HALF = 6.4; // the roof: its eaves and the bend above them (z, y); half the middle gable at the eaves
