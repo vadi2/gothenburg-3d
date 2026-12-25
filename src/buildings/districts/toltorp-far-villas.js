@@ -4,9 +4,9 @@ import { LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { boxMiddle, houseAt } from './settle.js';
 
 export const LOOKS = {
-  tfVilla: { style: WOOD, closes: 1, walls: ['#e4e2da', '#dfdccf', '#e6e3dc', '#d8cfae', '#c9b48a', '#8c4a3a'] },
-  tfLow: { style: LAMELLA, closes: 1, walls: ['#d9d4c6', '#cfc8b8', '#8a5f50', '#b7a083', '#e2ded2'], plain: 1 }, // long houses of one floor
-  tfHall: { style: LAMELLA, closes: 1, plain: 1, walls: ['#cfc6b4'] },
+  tfVilla: { style: WOOD, walls: ['#e4e2da', '#dfdccf', '#e6e3dc', '#d8cfae', '#c9b48a', '#8c4a3a'] },
+  tfLow: { style: LAMELLA, walls: ['#d9d4c6', '#cfc8b8', '#8a5f50', '#b7a083', '#e2ded2'], plain: 1 }, // long houses of one floor
+  tfHall: { style: LAMELLA, plain: 1, walls: ['#cfc6b4'] },
   tfShed: { style: PLAIN, walls: ['#cfccc2', '#8c4a3a', '#6b5a4c'] },
 };
 const AREA = [1000, 4316, 1760, 4700]; // x0, z0, x1, z1, m: here every house without a look is one of these
