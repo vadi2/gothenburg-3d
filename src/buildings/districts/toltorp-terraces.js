@@ -7,8 +7,8 @@ import { nameLooks, settleHouses } from './settle.js';
  * `garden`: [east, north], the side with the front garden and its shed: the door is a quarter of the way along that wall, at the same end in every home of a row. */
 const home = (ridge, panes, more) => ({ style: LAMELLA, walls: ['#d3cdbf'], roof: 'gabled', pitch: 0.45, steep: 1, ridge, panes, plain: 1, fresh: 1, ...more });
 const slope = home([0.69, -0.73], 'NE'), west = home([0.05, 1], 'EW', { garden: [1, 0] }), north = home([1, 0.05], 'NS', { garden: [0, -1] }), south = home([1, 0.05], 'S', { garden: [0, 1] });
-/** On the edge of the wood: two dormers side by side on the slope towards it. */
-const edge = home([0.05, 1], 'W', { garden: [-1, 0], boxes: { col: '#6b6259', sill: 0.8, at: [0.27, 0.73], wide: 1, to: [1, 0] } });
+/** On the edge of the wood: two box dormers with flat grey tops side by side on both slopes. */
+const edge = home([0.05, 1], '', { garden: [-1, 0], boxes: { col: '#6b6259', lid: '#8b9095', sill: 0.8, at: [0.36, 0.7], wide: 1 } });
 /** The sheds in the front gardens, all alike: a flat grey roof. */
 const shed = { style: PLAIN, roof: 'flat', walls: ['#c4beb0'], felt: '#7f8280' };
 
