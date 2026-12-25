@@ -30,7 +30,7 @@ import { gallery } from './eriksberg-fronts.js';
 import { DOOR_SHIFT } from '../styles.js';
 
 /** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `gates`: openings in it, [from, to, half width, top].
- * `ground(s)`: how high it lies at the part `s` of the wall, `deep(s)`: tells the shader; `hidden`: floors the shader is told of above the eaves (`sober: 2`); `turns`: does the house turn away at the start and at the end, or meet another part of itself. */
+ * `ground(s)`: how high it lies at the part `s` of the wall, `deep(s)`: tells the shader; `sober`: added to the floors where the house has no moulding (SOBER in styles.js); `turns`: does the house turn away at the start and at the end, or meet another part of itself. */
 export function wallArt(t, list, w) {
   const { ax, ay, ux, uy, L, col } = w, nx = uy, ny = -ux;
   for (const a of list) {

@@ -3,8 +3,8 @@
 //   aWall = (u metres along the wall, v metres above the pavement, wall length, eaves height); a negative length
 //           marks an outside corner where the wall starts, a negative height one where it ends
 //           on roofs: (metres along the eaves, metres up the slope, length and height of a row of roof windows or 0, 0)
-//   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors + 128 for windows close together, flags)
-import { ENTRANCES, DORMER, STEPS, DRESSED, FRESH, TIGHT, TIGHT_BAY, HOME } from './styles.js';
+//   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors + 128 for windows close together + 64 for no moulding under the eaves, flags)
+import { ENTRANCES, DORMER, STEPS, DRESSED, FRESH, TIGHT, TIGHT_BAY, SOBER, HOME } from './styles.js';
 import { ACROSS, BASICS } from './houses-across.js';
 
 const BOARD = (2.4 / 21).toFixed(5); // m, a board in the photo 'wood-panel'
@@ -611,7 +611,9 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (home) { seed = 0.784; doorBay = -1.0; }
   if (style == 0 && doorBay > ${HOME - 1.5}) fGlow += vec3(1.0, 0.72, 0.42) * uNight * (luck > 0.99 ? vec3(min(1.3, base.g * 4.0)) : base * 0.24);
   bool tight = vFac.z > ${TIGHT - 0.5};
-  float floors = max(vFac.z - (tight ? ${TIGHT}.0 : 0.0), 1.0);
+  float storeys = vFac.z - (tight ? ${TIGHT}.0 : 0.0);
+  bool sober = storeys > ${SOBER - 0.5};
+  float floors = max(storeys - (sober ? ${SOBER}.0 : 0.0), 1.0);
   bool piece = raised && style == 3 && blank == 15 && floors < 1.5; // a closed piece of wall, as districts/wall-art.js lays them: the cornice and the pipe are the house's
   bool marble = piece && doorBay > -0.5;       // a piece of wall has no door: the bits say what it is faced with
   vec2 p = vec2(u, v), dressedAt = p, dressedPx = vec2(1.0);
@@ -1316,7 +1318,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (style == 1 || (style == 2 && floors > 2.5)) fMould(c, v, g0 - 0.11, g0 + 0.11, 0.09, trim, px.y, near);
     float cw = style == 2 ? 0.56 : 0.26;
     vec3 paint = stained ? base * 0.85 : style == 4 || style == 1 ? vec3(0.78, 0.76, 0.7) : trim;
-    if (v > H - 1.6 && !fresh && !piece) { // no cornice on houses drawn as new ones
+    if (v > H - 1.6 && !fresh && !piece && !sober) { // no cornice on houses drawn as new ones
       fMould(c, v, H - cw, H + 0.5, style == 2 ? 0.16 : 0.05, paint, px.y, near);
       if (style == 2) fMould(c, v, H - cw * 0.45, H + 0.5, 0.07, paint, px.y, near);
     }
