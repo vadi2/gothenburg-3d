@@ -105,7 +105,8 @@ function clear(ctx, tracks, { x, z }, lx, lz, long, wide) {
     const r = ctx.nearestRoad(ax, az, 7, drivable);
     if (r && r.dist < (r.seg.width || 4) / 2 - 0.1) return false;
   }
-  return !ctx.roofAt?.(x, z);
+  const roof = ctx.roofAt?.(x, z);
+  return !roof || !!roof.bays; // the open ground floor of a parking house has its own
 }
 
 /** The asphalt of a row: four corners for every stretch as far from the carriageway, from under its edge to just behind the bays. */

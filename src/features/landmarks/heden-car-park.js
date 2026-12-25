@@ -19,9 +19,11 @@ const GATE = [77.4, 86.6]; // the way in from Sten Sturegatan
 const HOLE = { x0: -56.5, x1: -20.5, z0: 77.5, z1: 84.5 }; // the ramp from the roof
 const HUTS = [[-6.1, 6.1], [-43.1, 6.1], [-73.8, 6.1], [-70.8, 83.6], [-6.1, 77.3]]; // stair houses, their middle
 const SHAFTS = [rect(-73.4, -68.2, 81.2, IN.z1 - 0.3), rect(-8.6, -3, 74.4, 77.2)];
-const POSTS = [-18.4, -35, -51.45, -68.6].flatMap((x) => Array.from({ length: 9 }, (_, k) => [x, 14.4 + 7.5 * k]));
+const POSTS = [-18.4, -35, -51.45, -68.6].flatMap((x) => Array.from({ length: 8 }, (_, k) => [x, 14.4 + 7.5 * k]));
 const WALLS = edges([[-88, IN.z0], [IN.x1, IN.z0], [IN.x1, IN.z1], [-88, IN.z1]]); // path, Sten Sturegatan, south-east, pitch
 const RAMP = { x0: -90.2, x1: -87.95, z0: 16.4, z1: 87 };
+const FEET = [[-88.9, 89.5], [-84.6, 89.5]]; // the posts under the ramp's upper end
+const STOP = 1.3; // m: the wall behind the bays counts as this deep, or parked.js finds room for a car between two of its samples
 const SHOPS = [{ from: 26, n: 4 }, { from: 37, n: 4 }, { from: 48, n: 4 }], PANE = 2.05; // m from the western end of the wall, so many panes, the last of them a door
 
 /** Upright laths in a dark frame from y0 to y1; `rich`: closer together, and with sides. */
@@ -52,10 +54,10 @@ function side(f, e, foot, seed, rich, holes = [], from = 0, to = e.len) {
 function path(p, f, foot, rich) {
   const e = WALLS[0], shops = SHOPS.map(({ from, n }) => [from, from + n * PANE, 2.6]), w = side(f, e, foot, 5601, rich, [[16.2, 18.4, 2.35], ...shops]);
   w.quad(DARK, 16.2, 18.4, foot, 2.35, -0.6); w.ledge(FOOT, 16.2, 18.4, 0.03, -0.6, 0);
-  for (const [t, d] of [[16.2, 1], [18.4, -1]]) f.quad(PINE, w.P(t, foot, -0.6), w.P(t, foot, 0.03), w.P(t, 2.35, 0.03), w.P(t, 2.35, -0.6), w.A.map((v) => v * d));
+  for (const [t, d] of [[16.2, 1], [18.4, -1]]) f.quad(PINE, w.P(t, 0.22, -0.6), w.P(t, 0.22, 0.03), w.P(t, 2.35, 0.03), w.P(t, 2.35, -0.6), w.A.map((v) => v * d));
   w.ledge(PINE, 16.2, 18.4, 2.35, -0.6, 0, DOWN);
   for (const [a, b] of shops) {
-    w.pane(a, b, 0.12, 2.6, { n: SHOPS[0].n, frame: FRAME, shop: true, depth: 0.12 }); w.quad(FOOT, a, b, foot, 0.12, -0.1);
+    w.pane(a, b, 0.12, 2.6, { n: SHOPS[0].n, frame: FRAME, shop: true, depth: 0.12, reveal: PINE }); w.quad(FOOT, a, b, foot, 0.12, -0.1);
     w.quad(PINE, a - 0.9, a, 0.22, S - 0.12, 0.045); w.quad(PINE, b, b + 0.9, 0.22, S - 0.12, 0.045); // boards beside the panes
     f.quad(AWNING, w.P(a - 0.2, 2.86, 0.06), w.P(b + 0.2, 2.86, 0.06), w.P(b + 0.2, 2.66, 1.3), w.P(a - 0.2, 2.66, 1.3), UP); f.quad(AWNING, w.P(a - 0.2, 2.85, 0.06), w.P(b + 0.2, 2.85, 0.06), w.P(b + 0.2, 2.65, 1.3), w.P(a - 0.2, 2.65, 1.3), DOWN);
     w.quad(AWNING, a - 0.2, b + 0.2, 2.5, 2.66, 1.3);
@@ -119,6 +121,7 @@ function stand(p, f, foot, rich) {
     f.quad(LATH, [x, y, z0], [x, y, z1], [x + deep + 0.1, y, z1], [x + deep + 0.1, y, z0], UP);
     f.quad(LATH, [x, y - 0.14, z0], [x, y - 0.14, z1], [x, y, z1], [x, y, z0], [-1, 0, 0]);
   }
+  for (const [z, n] of [[IN.z0 + 0.08, 1], [IN.z1 - 0.08, -1]]) f.quad(SHADE, [-88, foot, z], [x1, foot, z], [x1, LOW, z], [-88, LOW, z], [0, 0, n]); // the end screens from the seats
   f.quad(CONCRETE, [OX, S, IN.z0], [x1, S, IN.z0], [x1, S, IN.z1], [OX, S, IN.z1], UP); f.quad(FOOT, [OX, HIGH, z0], [OX, HIGH, z1], [OX, S, z1], [OX, S, z0], [-1, 0, 0]);
   const e = { a: [x1, IN.z1], b: [x1, IN.z0], n: [-1, 0], len: IN.z1 - IN.z0 }, w = onWall(f, e, 0, 5604);
   laths(w, 0, e.len, S, LOW - 0.4, rich); w.quad(PINE, 0, e.len, LOW - 0.4, LOW, 0.03);
@@ -137,34 +140,35 @@ function stand(p, f, foot, rich) {
     if (yy === y && y > 0.8) p.box(xr - x0 - 0.5, y - T - foot, 0.25, CONCRETE, (x0 + xr) / 2, (y - T + foot) / 2, (u + v) / 2);
   }
   p.box(OX - x0, 0.35, OZ - b, CONCRETE, (OX + x0) / 2, TOP - 0.175, (OZ + b) / 2); f.quad(TRACK, [x0, TOP + 0.01, b], [OX, TOP + 0.01, b], [OX, TOP + 0.01, OZ], [x0, TOP + 0.01, OZ], UP);
-  for (const x of [x0 + 0.3, OX - 0.8]) p.box(0.35, TOP - 0.35 - foot, 0.35, CONCRETE, x, (TOP - 0.35 + foot) / 2, OZ - 0.4);
+  for (const [x, z] of FEET) p.box(0.35, TOP - 0.35 - foot, 0.35, CONCRETE, x, (TOP - 0.35 + foot) / 2, z);
   for (const [q, r] of [[[x0, OZ], [OX, OZ]], [[x0, b], [x0, OZ]]]) for (const h of [0.5, 1]) rod(f.fine, [q[0], TOP + h, q[1]], [r[0], TOP + h, r[1]], 0.025, STEEL);
 }
 
 /** The ground floor, open from the street: its ceiling, posts, lamps and the walls round it from inside. */
 function below(p, f, foot) {
   const c = S - SLAB, wall = (x0, z0, x1, z1, n, hex = INSIDE) => f.quad(hex, [x0, foot, z0], [x1, foot, z1], [x1, c, z1], [x0, c, z0], n), { x0, x1, z1 } = IN, i = 0.25;
-  f.quad(CEIL, [x0, c, FRONT], [x1, c, FRONT], [x1, c, z1], [x0, c, z1], DOWN);
+  f.quad(CEIL, [x0, c, FRONT], [x1 - i, c, FRONT], [x1 - i, c, z1], [x0, c, z1], DOWN);
   for (let z = 12.5; z < z1; z += 3) { // the ribs of the slabs; ceiling and ribs are bluish because the light from below is brown
     f.quad(RIB, [x0, c - 0.28, z - 0.12], [x1, c - 0.28, z - 0.12], [x1, c - 0.28, z + 0.12], [x0, c - 0.28, z + 0.12], DOWN);
     for (const o of [-0.12, 0.12]) f.quad(WEB, [x0, c - 0.28, z + o], [x1, c - 0.28, z + o], [x1, c, z + o], [x0, c, z + o], [0, 0, Math.sign(o)]);
   }
   wall(x0, FRONT, x1, FRONT, [0, 0, 1], CONCRETE); wall(x0, FRONT, x0, z1, [1, 0, 0]); wall(x0, z1 - i, x1, z1 - i, [0, 0, -1]); wall(x1 - i, FRONT, x1 - i, GATE[0], [-1, 0, 0]);
-  for (const z of GATE) f.quad(CONCRETE, [x1 - i, foot, z], [x1, foot, z], [x1, c, z], [x1 - i, c, z], [0, 0, z === GATE[0] ? 1 : -1]);
+  for (const z of GATE) f.quad(CONCRETE, [x1 - i, 0.22, z], [x1, 0.22, z], [x1, c, z], [x1 - i, c, z], [0, 0, z === GATE[0] ? 1 : -1]);
   for (const ring of SHAFTS) f.walls(ring, foot, c, CONCRETE);
+  p.box(x1 - x0 - 6, 0.6, STOP - i, FOOT, (x0 + x1) / 2, -0.12, z1 - (STOP + i) / 2); // the raised strip the cars stop at
   for (const [x, z] of POSTS) p.box(0.4, c - foot, 0.4, CONCRETE, x, (c + foot) / 2, z);
   lamps(f, c, [-12, -28.5, -43, -58.5, -73.5], 14, 86);
 }
 
-const slab = (e, a, b) => [at(e, a), at(e, b), at(e, b, -0.3), at(e, a, -0.3)];
+const slab = (e, a, b, deep = 0.3) => [at(e, a), at(e, b), at(e, b, -deep), at(e, a, -deep)];
 const [NW, NE, SE] = WALLS;
 
 export default [{
-  name: 'Parking house, Heden', at: [790, 530], also: [[758.5, 563.5]], ...PLACE, fine: true, open: true, unplanted: true,
-  solids: [rect(-88, IN.x1, IN.z0, FRONT), rect(-88, IN.x0, FRONT, IN.z1), rect(RAMP.x0, -87.9, RAMP.z0 + 3, OZ), slab(NE, 0, GATE[0] - IN.z0), slab(NE, GATE[1] - IN.z0, NE.len), slab(SE, 0, SE.len), ...SHAFTS,
+  name: 'Parking house, Heden', at: [790, 530], gone: [[758.5, 563.5]], ...PLACE, fine: true, open: true, unplanted: true,
+  solids: [rect(-88, IN.x1, IN.z0, FRONT), rect(-88, IN.x0, FRONT, IN.z1), rect(RAMP.x0, -87.9, RAMP.z0 + 3, RAMP.z1), ...FEET.map(([x, z]) => rect(x - 0.2, x + 0.2, z - 0.2, z + 0.2)), slab(NE, 0, GATE[0] - IN.z0), slab(NE, GATE[1] - IN.z0, NE.len), slab(SE, 0, SE.len, STOP), ...SHAFTS,
     ...POSTS.map(([x, z]) => rect(x - 0.2, x + 0.2, z - 0.2, z + 0.2))],
-  roofs: [{ ring: rect(-83.8, 0, IN.z0, IN.z1), under: S - SLAB, top: TOP + 1.2 }, { ring: rect(OX, 0, 0, IN.z0), under: LOW - 0.6, top: TOP + 1.2 }, { ring: rect(OX, 0, IN.z1, OZ), under: LOW - 0.6, top: TOP + 1.2 }],
-  shops: SHOPS.map(({ from, n }) => counter(NW, Array.from({ length: n - 1 }, (_, i) => from + (i + 0.5) * PANE), from + (n - 0.5) * PANE, 2.6, S, true)),
+  roofs: [{ ring: rect(-83.8, IN.x1, IN.z0, IN.z1), under: S - SLAB - 0.28, top: TOP + 1.2, bays: true }, { ring: rect(IN.x1, 0, IN.z0, IN.z1), under: LOW - 0.6, top: TOP + 1.2 }, { ring: rect(OX, 0, 0, IN.z0), under: LOW - 0.6, top: TOP + 1.2 }, { ring: rect(OX, 0, IN.z1, OZ), under: LOW - 0.6, top: TOP + 1.2 }],
+  shops: SHOPS.map(({ from, n }) => counter(NW, Array.from({ length: n - 1 }, (_, i) => from + (i + 0.5) * PANE), from + (n - 0.5) * PANE, 2.6, LOW, true)),
   build(p, f, drop, ground, quality) {
     const rich = quality === 'cinematic', foot = Math.min(0, ...WALLS.map((e) => p.ground(...e.a))) - 0.6;
     path(p, f, foot, rich);

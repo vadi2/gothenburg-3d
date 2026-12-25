@@ -21,8 +21,8 @@ OLD = [  # the points of the old lanes, and the new ones in metres in the frame 
     ([8420, -5509, 8383, -5455, 8352, -5415, 8136, -5138, 8066, -5036, 7920, -4838], [(-12, 84.8), (-12, 79.6), (-12, 12.2)]),
     ([7920, -4838, 7797, -4922], [(-12, 12.2), (-28.4, 12.2)]),
     ([8049, -4750, 8027, -4775, 8002, -4786, 7978, -4800, 7920, -4838], []),
-    ([8608, -5227, 8558, -5262, 8482, -5317, 8458, -5333], [None, (-12, 79.6), (-28.4, 79.6), (-43.5, 79.6), (-58.5, 79.6), (-73.5, 79.6)]),  # None: what was there, and on from its end
-    ([8493, -5377, 8520, -5358, 8596, -5308, 8646, -5275], [(-12, 84.8), None]),
+    ([8608, -5227, 8558, -5262, 8482, -5317, 8458, -5333], [None, (-12, 79.6), (-28.4, 79.6), (-43.5, 79.6), (-58.5, 79.6), (-73.5, 79.6)]),  # None: what was there, and on from its end; a list: points of the map
+    ([8493, -5377, 8520, -5358, 8596, -5308, 8646, -5275], [(-12, 84.8), (0, 84.2), [8520, -5358, 8596, -5308, 8646, -5275]]),
 ]
 ROWS = {(7623, -5034): None, (7917, -4801): None, (8321, -5234): (-14, -11), (7837, -5803): (4, -3)}  # bays: gone, or moved by so many dm
 
@@ -45,7 +45,8 @@ def main(data):
         for s in [s for s in roads["segments"] if s["p"] == old]:
             moved += 1
             if new:
-                s["p"] = [v for q in new for v in (old if q is None else dm(q))]
+                s["p"] = [v for q in new for v in (old if q is None else q if isinstance(q, list) else dm(q))]
+                s.pop("e", None)  # both its ends meet another lane now, see road_ends.py
             else:
                 roads["segments"].remove(s)
     if moved:
