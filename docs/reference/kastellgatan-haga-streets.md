@@ -46,7 +46,7 @@ corner (-540,1218) pale upright boards; on the right (-557,1194) orange-brown br
 - **The end at Haga Nygata, from the same report's photo looking south from about -501,994** (T47, 25 December): right, the corner house in cream level boards over a band of upright ones and painted cream brick, orange and striped awnings, a black double gate with panels (`haga-landsknekten.js`); then smooth ochre plaster over a grey foot, a white glazed bay over the two upper floors, red sheet, and a red-orange house with even windows under tiles (`skolgatan-north.js`). Left, the old free church's side in pale yellow boards with red awnings (`haga-mission.js`).
 - Assumed there (a): the corner house's windows and door behind the striped awning, the yellow front beyond its south end, whether the red-orange walls are plaster, both new houses' doors and backs.
 - Not known: the left side from -503,1005 to about -515,1060, which stood behind scaffolding; the grey-white house at -524,1060 beyond a gap on the right, perhaps in upright panels. The houses between there and Pilgatan are still plaster.
-- Still wrong, for T16: the roadway is strips of slabs between strips of setts, with cast-iron lamp posts at the side; real setts from kerb to kerb and lamps on wires.
+- The small setts from wall to wall and the white lamps on wires are there since T16's change of 25 December. Real: narrow granite kerbs; the game has none.
 
 ## Östra Skansgatan, facing the hill
 From Haga Nygata: -564,982 facing yaw 186, on 80e3921c.
@@ -63,4 +63,4 @@ From -650,1112 facing yaw 13, not exactly the photo's place; the report says tha
 
 In the game the first house on the left is a plain white plastered one with a broad gable to the hill; ball court, trees and setts are there.
 
-**Order by effect**, of what is left: the closed green slope with its wall; Skolgatan's setts and hanging lamps; Kaponjärgatan's yellow house.
+**Order by effect**, of what is left: the closed green slope with its wall; Kaponjärgatan's yellow house.
