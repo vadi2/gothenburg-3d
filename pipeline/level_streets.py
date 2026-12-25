@@ -389,8 +389,10 @@ def main(data, raw):
     rock *= np.maximum(free(Q), free(Q, {**KEEP, "water": SHORE}) * clear)
     rock *= smooth((shapely.STRtree(decks).query_nearest(shapely.points(Q), return_distance=True, all_matches=False)[1] - DECKS[0]) / (DECKS[1] - DECKS[0]))
     stairs = [LineString(np.reshape(s["p"], (-1, 2)) / 10) for s in segments if s["t"] == "road" and s["c"] == "steps" and not s.get("br") and not s.get("tu")]
-    low, new = np.zeros((2, *much.shape))
-    low[row, col], new[row, col] = old, old + move + rock * (off[row, col] - move)
+    low = np.stack(np.meshgrid(head["x0"] + (c0 + np.arange(much.shape[1])) * fine, -(head["z0"] + (r0 + np.arange(much.shape[0])) * fine)), axis=-1)
+    low = ground(low.reshape(-1, 2)).reshape(much.shape)
+    new = low.copy()
+    new[row, col] += move + rock * (off[row, col] - move)
 
     def slope(line, field):
         p = shapely.get_coordinates(shapely.line_interpolate_point(line, np.arange(0, line.length + 1)))
