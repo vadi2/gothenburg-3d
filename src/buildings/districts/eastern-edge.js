@@ -39,11 +39,11 @@ const { LOOKS, named } = nameLooks('eastEdge', [
   [4045, -1625.2, { ...PLASTER, walls: ['#ddd8cb'], roof: 'flat', felt: '#8f98a4', works: [plant(4034, -1625, 3.4, 3, 1.4)], solar: { at: [
     [4029.3, -1653, 4031.2, -1645.5, 8], [4032.6, -1643.6, 4036, -1631.5, 5.5], [4047.8, -1625, 4060, -1628.3, 6], [4060.9, -1629.8, 4070, -1632, 5], [4065.7, -1621.9, 4072.3, -1623.5, 6], [4043.6, -1620, 4037.8, -1595, 6]] } }],
   [4036, -1590.8, flat('#ddd8cb', '#8f98a4')], [4058.3, -1622, flat('#ddd8cb', '#8f98a4', { noPlant: 1 })],
-  // The curved school, part by part, and the row with red brick at its southern end
+  // The curved school, part by part, and the row with red brick on its southern end
   [4155.7, -1019.1, curved([0.85, -0.54])], [4163.2, -1029.6, curved([0.82, -0.57], atRoad(4157.6, 1032.3), inYard(4170.5, 1027))],
   [4167.3, -1036.9, curved([0.82, -0.57], atRoad(4163.3, 1040.8))], [4176.7, -1047.4, curved([0.78, -0.62], atRoad(4173.9, 1052.9), inYard(4185.2, 1044.5))],
   [4185.9, -1054.8, curved([0.69, -0.72], atRoad(4181.3, 1059.8))],
-  [4103.8, -923.4, across('#a4583f', 1)], [4106.4, -935.9, across('#a4583f', 1)],
+  [4103.8, -923.4, across('#a4583f', 1)], [4106.4, -935.9, across('#d6cfc0')],
   [4110.5, -948.7, across('#d6cfc0')], [4113.9, -961.3, across('#d6cfc0')], [4118, -974, across('#cbc6bb')], [4120.9, -986.7, across('#cbc6bb')],
   // Pale sheet, box dormers; the narrow one across the street, the low hall
   [4099.6, -881.2, pale], [4096.5, -857.7, pale], [4096.7, -824.1, pale], [4099.4, -799.8, pale], [4071.4, -800.1, pale],
