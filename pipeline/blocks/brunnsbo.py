@@ -1,4 +1,5 @@
-# Brunnsbo (T72): the older part of Brunnsboskolan, two outlines on the map. Cut along the roofs of the city's base map, each with its own eaves.
+# Brunnsbo (T72): Brunnsboskolan. The older part, two outlines on the map, cut along the roofs of the city's base map, each with its own eaves. The new
+# building cut into the L under its two ridges and a low part before the south-west side, whose height is a guess.
 BLOCKS = [
     ((731, 25877), 18, [
         (6.3, [1386, 26489, 1391, 26486, 1411, 26524, 1843, 26306, 1769, 26159, 1347, 26372, 1343, 26363, 1327, 26371], {"e": 1, "g": None}),  # 159,-2634 806 m2
@@ -11,5 +12,9 @@ BLOCKS = [
         (4.0, [2029, 26066, 2031, 26070, 2154, 26007, 2005, 25717, 1878, 25782, 1897, 25819, 1906, 25814, 2014, 26029, 2004, 26034, 2021, 26070], {"e": 1, "g": None}),  # 202,-2589 444 m2
         (7.2, [1429, 25390, 1545, 25623, 1551, 25620, 1873, 26250, 2024, 26173, 1852, 25841, 1857, 25838, 1839, 25802, 1371, 24893, 1219, 24968, 1433, 25388], {"e": 1, "g": None}),  # 162,-2557 2470 m2
         (3.0, [1334, 25438, 1363, 25496, 1427, 25463, 1486, 25579, 1420, 25611, 1451, 25672, 1545, 25623, 1429, 25390], {"e": 1, "g": None}),  # 145,-2553 184 m2
+    ]),
+    ((760, 25600), 12, [
+        (7.3, [760, 25600, 434, 25442, 523, 25258, 649, 25318, 923, 24754, 1124, 24852], {"ro": None}),
+        (4, [790, 25027, 768, 25016, 809, 24931, 831, 24942], {"g": 1}),
     ]),
 ]

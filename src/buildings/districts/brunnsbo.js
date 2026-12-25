@@ -72,7 +72,10 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   palePoint(328, -2646, '#7d3330', SHADE), palePoint(355, -2610, '#8d9092', '#a8433a'), palePoint(331, -2702, '#8d9092', SHADE), palePoint(372, -2701, '#8d9092', SHADE),
   school(159, -2634), school(90, -2592), school(109, -2623, { pitch: 0.4 }), school(120, -2610), school(123, -2563), school(202, -2589), school(162, -2557), school(145, -2553),
   school(240, -2551, { walls: ['#c9c6ba'], brick: 0, roof: 'hipped', pitch: 0.16, eaves: 0.5 }), // the pre-school
-  [78, -2518, { style: LAMELLA, walls: [BRICKS], brick: 1, plain: 1, tight: 1, roof: 'flat', felt: '#59656c', cap: WHITE, stack: 0, solar: { at: [[65, -2538, 95, -2483, 9]] } }], // the new school
+  // the new school: panels on its south-western slope, and a wing whose southern slope is white
+  [78, -2518, { style: LAMELLA, walls: [BRICKS], brick: 1, plain: 1, tight: 1, stack: 0, roof: 'gabled', wings: 1, pitch: 0.14, sheet: '#7f8f9a', eaves: 0.3, soffit: WHITE, sheetBy: { col: '#e4e6e6', at: [[84.2, -2517.7], [60, -2527]] },
+    cells: [{ at: [[65.9, -2533.8], [92.6, -2479.1], [98.9, -2482.2], [72, -2539.6]], rows: 8, cols: 5, fill: [0.92, 0.97] }, { at: [[52.9, -2528.1], [64.6, -2533.2], [65.9, -2540.5], [51, -2533.8]], rows: 6, cols: 2, fill: [0.6, 0.94] }] }],
+  [80, -2498, { style: LAMELLA, walls: [WHITE], brick: 0, plain: 1, tight: 1, roof: 'flat', felt: '#8b99a1', cap: WHITE, stack: 0, shut: 1 }],
   works(-766.5, -2633, '#c3c8c8'), works(-755, -2691, '#d6d8d5'), works(-703, -2594, '#d6d8d5'), works(-585, -2619.5, '#b9bdbc'), works(-533, -2632, '#8d9598'), works(-520, -2593, '#dcdedb'), works(-782.5, -2585, '#a7aeb0'),
   works(1245.5, -2588, '#7f8d96', { roof: 'gabled', pitch: 0.12, span: 45 }), works(1425, -2705, '#8a969d'), works(1479, -2709.5, '#a7aeb0'), works(1480, -2668, '#c3c8c8', { roof: 'gabled' }), works(1400, -2643, '#d6d8d5'), works(1459.5, -2629, '#9aa3a6'),
   works(1500, -2589.5, '#7f8d96'), works(1551, -2652, '#d6d8d5', { roof: 'gabled' }), works(1539, -2568, '#8a969d'),
