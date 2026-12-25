@@ -56,7 +56,7 @@ PATIOS = [
 ]
 # The estate west of Grimmeredsvägen again. Its lanes, which neither map has, between the surveyed hedges: the width in metres and the middle line. And its car parks.
 LANES = [
-    # Between the black rows round -4390, 4540, the path past their playground, and the gravel up to the last villa.
+    # Between the black rows round -4390, 4540, the path past their playground, and the way up to the last villa, of gravel in the photo.
     (3.7, [(-4342, 4498.7), (-4373, 4498.7), (-4375.1, 4501), (-4377.3, 4548), (-4378.8, 4592)]),
     (4, [(-4377.3, 4549.9), (-4407.2, 4550.5), (-4432.6, 4543.5)]),
     (3, [(-4406.9, 4550.5), (-4407.2, 4592)]),
@@ -226,8 +226,8 @@ def main(data):
     areas = layer["landuse"]
     for kind, points in GROUNDS:
         new = {"r": [[round(v * 10) for x, z in points for v in (x, -z)]], "c": kind}
-        if new not in areas:  # after the last of its kind, not at the end, where every other script adds its own
-            areas.insert(1 + max(i for i, a in enumerate(areas) if a["c"] == kind), new)
+        if new not in ({k: v for k, v in a.items() if k != "new"} for a in areas):  # after the last of its kind, not at the end, where every other script adds its own
+            areas.insert(1 + max(i for i, a in enumerate(areas) if a["c"] == kind), {**new, "new": 1})
     pack.write_layer(data / "landuse.json", layer)
 
     paving = read("garden-paving")

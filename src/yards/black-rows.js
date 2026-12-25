@@ -7,8 +7,8 @@ const HALF = 6.25, HIGH = 1.8, CLEAR = 0.1; // m, half a row's width, how high t
 /** The middle of the northern end, x and z, the length in metres; per side, west then east: how deep the paving is, and each home from the north, p paved or g grass. */
 const ROWS = [
   [-4353.5, 4449.5, 45.8, [4.6, 'ppppppp'], [3.8, 'gppppgg']],
-  [-4386.6, 4498.1, 45.8, [4.5, 'ppgpppp'], [3.8, 'gpppppp']],
-  [-4416.1, 4558.6, 43, [4.8, 'gppgpg'], [2, 'pppppp']],
+  [-4386.6, 4498.1, 45.8, [4.5, 'ppgpppp'], [3.4, 'gpppppp']],
+  [-4416.1, 4558.6, 43, [4.8, 'gppgpg'], [1.5, 'pppppp']],
   [-4392.5, 4556.8, 45.8, [4.4, 'ppppppp'], [4, 'ppggggg']],
   [-4365.4, 4573.2, 26.8, [3.4, 'gppp'], [3.8, 'gppg']],
 ];
