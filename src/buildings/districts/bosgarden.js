@@ -22,7 +22,7 @@ const villa = (walls, more) => ({ style: WOOD, walls, roof: 'gabled', ...more })
 
 export const LOOKS = {
   // Kellgren: the long yellow house with white fields and white balconies, and the one on a dark foot with green balconies; two red ones in their garden.
-  bosKell: brick(YELLOW, { clad: { col: WHITE, faces: [{ to: [-0.55, 0.83], wrap: 7 }, { to: [0.55, -0.83], wrap: 7 }] }, balcony: { cols: ['#d9d3c2'], every: 2, from: 0, to: W, both: 1 }, wells: { col: WHITE, every: 21 }, stacks: chimneys(12) }),
+  bosKell: brick(YELLOW, { clad: { col: WHITE, faces: [{ to: [-0.55, 0.83], wrap: 7 }, { to: [0.55, -0.83], wrap: 7 }] }, balcony: { cols: ['#d9d3c2'], every: 2, from: 0, to: W, both: 1 }, wells: { col: WHITE, every: 21, bare: 1 }, stacks: chimneys(12) }),
   bosHag: brick(YELLOW, { foot: [2.8, '#5b5e60'], loft: 0, balcony: single('#76867f', S), stacks: chimneys(14) }),
   bosHagGarage: { style: PLAIN, walls: ['#5b5e60'] },
   bosYard: brick('#9a6654', { balcony: { cols: ['#7a8881'], every: 3, from: 0, to: W, wide: 1 }, stacks: chimneys(16) }),
@@ -46,11 +46,11 @@ export const LOOKS = {
   // Harald Stake: five bent houses, each wing in a colour of its own, brick or brown fields up the stairs.
   bosIceLong: slab('#ddd6bd', { wells: { col: '#8d705a', every: 13 }, plain: 1 }),
   bosIceEnd: slab('#9db3a1', { plain: 1 }),
-  bosPlum: slab('#8f5e5b', { wells: { col: YELLOW, every: 14 }, balcony: { ...single('#6d2c33', HS), both: 1 } }),
+  bosPlum: slab('#8f5e5b', { wells: { col: YELLOW, every: 14, bare: 1 }, balcony: { ...single('#6d2c33', HS), both: 1 } }),
   bosPlumEnd: slab('#c4c3bc', { plain: 1 }),
-  bosOchre: slab('#bda671', { wells: { col: RED, every: 14 }, balcony: { ...single('#d8d2c2', HS), both: 1 } }), // colour: a guess
+  bosOchre: slab('#bda671', { wells: { col: RED, every: 14, bare: 1 }, balcony: { ...single('#d8d2c2', HS), both: 1 } }), // colour: a guess
   bosOchreEnd: slab('#bda671', { plain: 1 }),
-  bosBlue: slab('#97a5ad', { wells: { col: '#8f5a48', every: 14 }, balcony: { ...single('#7d2f3b', HS), both: 1 } }),
+  bosBlue: slab('#97a5ad', { wells: { col: '#8f5a48', every: 14, bare: 1 }, balcony: { ...single('#7d2f3b', HS), both: 1 } }),
   bosBlueEnd: slab('#a9acaa', { wells: { col: '#8f5a48', every: 14 }, plain: 1 }),
   bosCream: slab('#dfd3a4', { plain: 1 }),
   bosCreamEnd: slab('#dfd3a4', { balcony: single('#cf7f62', VW, 4) }),
