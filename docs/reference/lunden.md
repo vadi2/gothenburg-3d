@@ -56,6 +56,16 @@ Dormers, chimneys and roof windows of twelve blocks of flats, x 3195 to 3346 and
 **Guesses:** all heights; what the dark northern slope of 3195,-521 carries: read as five wide dormers between low walls, it lies in shadow; that the eastern part of 3289,-449 has one terrace cut into its northern slope.
 **Still different:** the colours of the walls are not checked here; the eastern part of 3289,-449 is a house of its own with a higher roof; the low walls across the roofs of 3241,-543 are missing.
 
+## Round Räntmästaregatan
+Dormers, terraces cut into the slope, roof windows and chimneys of the four blocks at 2419,-726, 2522,-721, 2434,-671 and 2519,-663, in `src/buildings/districts/rantmastaregatan-tops.js`; their courtyards in `pipeline/rantmastaregatan_yards.py`.
+
+| Source | What it says |
+|---|---|
+| City of Gothenburg, aerial photo 2025 (CC0) | Where each thing on the roofs is, and the colour of the sheet: red and pale on the block to the north-west, red on the north-eastern, cream and pale on the south-western; the south-eastern has terraces and roof windows only. The yards are lawn with a paved strip along the houses, a few terraces and paths |
+
+**Guesses:** all heights; that the terraces have a wall of windows behind them; the southern part of every yard, which lies in the shade of its houses in the photo: taken for lawn.
+**Still different:** the colours of the walls are not checked here; trees, sheds for bicycles and furniture in the yards are not the real ones.
+
 ## On the hill round Ulfsparregatan
 In `src/buildings/districts/lundenHill.js`; the block at Nobelplatsen and the long house on Sankt Pauligatan are cut in `pipeline/blocks/danska_vagen.py`.
 

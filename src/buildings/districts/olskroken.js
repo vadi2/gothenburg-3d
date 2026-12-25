@@ -46,11 +46,11 @@ export const LOOKS = {
   margarineYard: { ...works, hall: 2, walls: ['#a8603c'], roof: 'gabled', sheet: '#3f4041', lights: 1 }, // workshops of 1.5 floors in brighter brick
   // Ejdergatan and Ånäsvägen north of the works.
   ejderBlue: boards('#a9bcc4', 205), ejderRed: boards('#8f3f36', 76),
-  // 1905, richly carved: level boards and dark windows over an ochre ground floor, black sheet, a bay with a blunt grey spire round the cut corner.
-  anas1905: { ...boards('#bb9a5b', 124), sheet: '#3d3d3c' },
-  anasCorner: { ...boards('#bb9a5b', 124), sheet: '#3d3d3c', foot: [3.6, '#b07c48'], art: [
+  // 1905, richly carved: level boards and dark windows over an ochre ground floor, black sheet, a bay with a blunt grey spire round the cut corner. Seed 222: a ground floor in plaster of the colour under `foot`.
+  anas1905: { ...boards('#b39a68', 222), sheet: '#3d3d3c', foot: [3.6, '#c99a63'] },
+  anasCorner: { ...boards('#b39a68', 222), sheet: '#3d3d3c', foot: [3.6, '#c99a63'], art: [
     { kind: 'carvedFront', near: [2286.8, 1501.9], corner: [2311.7, 1498.9], clear: 7.6, every: 2.3 }, { kind: 'carvedFront', near: [2316, 1512.8], corner: [2311.7, 1498.9], clear: 7.2, every: 2 },
-    { kind: 'cornerBay', near: [2311.7, 1498.9], spire: [3, 1.1, 3.6], plan: [[2305.5, 1498.3], [2305.7, 1497.4], [2309.8, 1496.6], [2314.5, 1499.8], [2315.2, 1503.9], [2314.5, 1504.4]],
+    { kind: 'cornerBay', near: [2311.7, 1498.9], spire: [3.6, 1, 4], plan: [[2305.5, 1498.3], [2305.7, 1497.4], [2309.8, 1496.6], [2314.5, 1499.8], [2315.2, 1503.9], [2314.5, 1504.4]],
       inner: [[2305.8, 1499.8], [2306.1, 1499.7], [2309.3, 1499.1], [2312.3, 1501.2], [2312.9, 1504.3], [2313.0, 1504.7]] }] },
 };
 

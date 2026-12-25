@@ -1,7 +1,7 @@
 // The carved wooden house of 1905 at the corner of Ånäsvägen and Ejdergatan in Olskroken, drawn with the pens of wall-art.js: docs/reference/margarine-works.md.
 import { tools } from './wall-art.js';
 
-const BOARDS = '#b9924e', JOINT = '#9c783c', WORN = '#94805c', TRIM = '#c9a35c', SASH = '#3a2b22', SHEET = '#3d3d3c', ZINC = '#8b8c8a';
+const BOARDS = '#b39a68', JOINT = '#8f7a4e', WORN = '#94805c', TRIM = '#bfa673', SASH = '#3a2b22', SHEET = '#3d3d3c', ZINC = '#8b8c8a';
 const GROUND = 0.4; // part of the wall that is the plastered ground floor
 
 /** The two floors of level boards on a wall `L` long: windows at `at` (metres), `w` wide, those of the lower floor under small pediments; teeth, belts and brackets. */
@@ -32,7 +32,7 @@ export const ANAS = {
   },
   /** The bay over two floors round the cut corner. `plan`: its corners [east, north], first and last on the walls, counted the way the walls run; `inner`: those of its roof further in. On top a blunt pyramid of grey sheet. */
   cornerBay(pens, { plan, inner, spire: [side, top, up] }, w) {
-    const { t, paint } = pens, { base, cap, eaves } = w, g = eaves * GROUND, run = (plan[1][0] - plan[0][0]) * pens.ux + (plan[1][1] - plan[0][1]) * pens.uy > 0 ? 1 : -1;
+    const { t, paint } = pens, { base, cap, eaves } = w, g = eaves * GROUND, end = plan.at(-1), run = (end[0] - plan[0][0]) * pens.ux + (end[1] - plan[0][1]) * pens.uy > 0 ? 1 : -1;
     const P = run > 0 ? plan : [...plan].reverse(), I = run > 0 ? inner : [...inner].reverse();
     const point = ([x, y], h) => t.vert(x, base + h, -y, 1, 1, 2, 9);
     /** Four corners [place, height] in the order of the walls, seen from outside or from below. */
