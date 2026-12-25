@@ -6,10 +6,12 @@ import { DISTRICTS } from '../../ui/map/districts.js';
 import { ROOFS } from './grimmered-roofs.js';
 import { EDGE } from './grimmered-edge.js';
 import { WEST } from './grimmered-west.js';
+import { SOUTH, SOUTH_PANELS } from './grimmered-south.js';
 import { LOOKS as TERRACE_LOOKS, NAMED as TERRACES, DECKS } from './grimmered-terraces.js';
+import { LOOKS as BRICK_LOOKS, NAMED as BRICK_ROWS } from './grimmered-brick-rows.js';
 import { PANELS } from './grimmered-panels.js';
 import { CLOSED } from './rows.js';
-import { settleHouses } from './settle.js';
+import { houseAt, settleHouses } from './settle.js';
 import { LAMELLA, STONE, WOOD, PLAIN } from '../styles.js';
 
 const row = (wall, boxes, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'gabled', pitch: 0.75, boxes: { every: 9, sill: 0.7, ...boxes }, ...more });
@@ -17,7 +19,7 @@ const row = (wall, boxes, more) => ({ style: LAMELLA, walls: [wall], plain: 1, r
 const plantRoom = (ring) => ({ ring, h: 10.8, wall: '#6f777c', cap: '#6a7176', style: CLOSED });
 
 export const LOOKS = {
-  ...TERRACE_LOOKS,
+  ...TERRACE_LOOKS, ...BRICK_LOOKS,
   // Dalaskolan: limewashed brick under slate, 1924; its annexe of 1930; the red-roofed hall between them and the one under stonecrop.
   dalaSchool: { style: STONE, walls: ['#e6d9b0'], foot: [1.4, '#9b978d'], sheet: '#5d666c', roof: 'gambrel' },
   dalaAnnexe: { style: STONE, walls: ['#e9e5d8'], foot: [0.9, '#9b978d'], sheet: '#666d72', roof: 'gabled', pitch: 0.75, dormers: 1 },
@@ -32,9 +34,6 @@ export const LOOKS = {
   grimmeredRowGreen: row('#e6e2d6', { col: '#bccdbd' }),
   grimmeredRowRed: row('#e6e2d6', { col: '#ad5140' }),
   grimmeredBrickRow: row('#9d5a44', { col: '#6b6f72', every: 7.3, to: [-1, 0] }, { brick: 1 }),
-  // One wide box of sheet for each home, on the side of the balconies: 4 homes under one roof, and homes that step up a slope.
-  grimmeredBrickRow4: row('#9d5a44', { col: '#6b7780', at: [0.15, 0.39, 0.63, 0.87], wide: 2, to: [-1, 0] }, { brick: 1 }),
-  grimmeredBrickHome: { ...row('#9d5a44', { col: '#6b7780', at: [0.5], wide: 2, to: [-1, 0] }, { brick: 1 }), ridge: [0.06, 1] },
   // Homes in a T round small gardens under low ridges of grey sheet. Their walls are hardly seen from above: a guess.
   grimmeredAtrium: { style: LAMELLA, walls: ['#a8735d'], brick: 1, plain: 1, roof: 'gabled', wings: 1, pitch: 0.14, sheet: '#667078', stack: 0, lights: 0 },
   // The low stores by the fourth row of brick, their doors away from it. Planks: a guess.
@@ -67,9 +66,8 @@ const NAMED = [
   [-4066, 3203, 'worksGrey'], [-4052, 3189, 'worksGrey'], [-4098, 3240, 'worksPurple'], [-4016, 3159, 'worksBrown'],
   [-3398, 3185, 'grimmeredRowGreen'], [-3388, 3206, 'grimmeredRowGreen'],
   [-3378, 3228, 'grimmeredRowRed'], [-3391, 3250, 'grimmeredRowRed'], [-3369, 3262, 'grimmeredRowRed'],
-  [-3433, 3567, 'grimmeredBrickRow4'], [-3493, 3677, 'grimmeredBrickRow'],
-  [-3452, 3583, 'grimmeredBrickHome'], [-3452, 3590, 'grimmeredBrickHome'], [-3453, 3596, 'grimmeredBrickHome'], [-3453, 3603, 'grimmeredBrickHome'], [-3454, 3610, 'grimmeredBrickHome'], [-3468, 3623, 'grimmeredBrickHome'], [-3468, 3630, 'grimmeredBrickHome'], [-3468, 3637, 'grimmeredBrickHome'], [-3469, 3644, 'grimmeredBrickHome'], [-3469, 3651, 'grimmeredBrickHome'],
-  ...TERRACES,
+  [-3493, 3677, 'grimmeredBrickRow'],
+  ...BRICK_ROWS, ...TERRACES,
   [-4001, 4149, 'edgeCourt'], [-3996, 4170, 'edgeHall'], [-4159, 4150, 'edgeShop', 32, 1],
   ...[[-3844, 3844], [-3845, 3859], [-3846, 3874], [-3809, 3847], [-3810, 3862], [-3811, 3876], [-3776, 3850], [-3776.5, 3865], [-3778, 3879]].map(([x, z]) => [x, z, 'grimmeredAtrium']),
   ...[[-3483, 3660], [-3483, 3666], [-3484, 3673], [-3484, 3677], [-3484, 3680], [-3485, 3687], [-3485, 3694], [-3486, 3701]].map(([x, z]) => [x, z, 'grimmeredStore']),
@@ -120,7 +118,7 @@ const HOUSES = {
     -3766, 3397, -3682, 3121, -3642, 3138, -3569, 3979, -3564, 3999, -3555, 3299, -3532, 3178, -3516, 3974, -3500, 3171, -3497, 3974, -3312, 3236,
   ],
   unseen: [
-    -3966, 3524, -3966, 3558, -3965, 3605, -3965, 3821, -3959, 3292, -3949, 3650, -3940, 3627, -3938, 4130, -3928, 4097, -3896, 3372, -3894, 3542, -3894, 3868, -3887, 4138, -3874, 3670,
+    -3966, 3524, -3966, 3558, -3965, 3605, -3965, 3821, -3960, 3287, -3949, 3650, -3940, 3627, -3938, 4130, -3928, 4097, -3896, 3372, -3894, 3542, -3894, 3868, -3887, 4138, -3874, 3670,
     -3865, 3525, -3824, 3954, -3820, 3349, -3819, 3379, -3817, 3620, -3817, 3928, -3801, 3692, -3791, 3952, -3788, 3548, -3764, 3546, -3762, 3933, -3750, 3451, -3744, 3621, -3743, 3270,
     -3738, 3547, -3737, 4131, -3735, 3212, -3725, 3931, -3725, 3990, -3722, 3391, -3722, 3421, -3717, 3646, -3711, 3963, -3708, 3895, -3706, 3602, -3704, 3483, -3704, 3559, -3703, 3917,
     -3700, 3583, -3700, 3941, -3696, 3175, -3693, 3608, -3681, 3316, -3681, 3875, -3679, 3082, -3672, 3923, -3670, 3586, -3665, 3056, -3665, 3631, -3657, 4053, -3656, 3880, -3644, 4095,
@@ -130,6 +128,9 @@ const HOUSES = {
   ],
   // <table
 };
+
+// Wings that have an outline of their own (pipeline/blocks/grimmered.py), and the house whose walls they have: x, z of the middle of both.
+const WINGS = [[-3869, 3608, -3880, 3608], [-3957, 3295, -3960, 3287], [-3960, 3302, -3960, 3287]];
 
 const shapeOf = (roof) => { if (roof === 'flat') return 'flat'; return roof.startsWith('W Hip') ? 'hipped' : 'gabled'; };
 const readAt = (at, x, z) => { for (const dx of [0, -1, 1]) for (const dz of [0, -1, 1]) { const k = at.get(`${Math.round(x) + dx},${Math.round(z) + dz}`); if (k) return k; } };
@@ -147,9 +148,9 @@ export function settle(buildings, chance) {
   let found = settleHouses(buildings, NAMED, LOOKS);
   const colours = new Map(Object.entries(HOUSES).flatMap(([k, at]) => at.flatMap((x, i) => (i % 2 ? [] : [[`${x},${at[i + 1]}`, k]]))));
   const roofs = new Map(ROOFS.map(([x, z, text]) => [`${x},${z}`, text]));
-  const edge = new Map([...EDGE, ...WEST].map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
+  const edge = new Map([...EDGE, ...WEST, ...SOUTH].map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
   const decks = new Map(DECKS.map(([x, z, colour]) => [`${x},${z}`, colour]));
-  const panels = new Map(PANELS.map(([x, z, fields]) => [`${x},${z}`, fields]));
+  const panels = new Map([...PANELS, ...SOUTH_PANELS].map(([x, z, fields]) => [`${x},${z}`, fields]));
   const homes = [], garages = [];
   for (const b of buildings) {
     if (ROOMY.test(b.look) && b.r[0][1] < -36500) b.room = ROOM;
@@ -175,6 +176,10 @@ export function settle(buildings, chance) {
     if (!b.look) b.fc = wall;
     homes.push({ x, z, wall });
     found++;
+  }
+  for (const [x, z, ...house] of WINGS) {
+    const [wing, main] = [[x, z], house].map(([px, pz]) => buildings.find((b) => houseAt([[px, pz]], b.r[0])));
+    if (wing && main) wing.fc = main.fc;
   }
   for (const { b, x, z } of garages) {
     let best = NEAR, wall = WHITE[0];

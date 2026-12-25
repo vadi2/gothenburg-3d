@@ -45,11 +45,11 @@ export function hangLights(ctx) {
   ctx.prepare(group, true);
   ctx.scene.add(group);
   const size = new THREE.Vector2();
-  ctx.onUpdate((dt) => {
+  ctx.onUpdate(() => {
     if (!(group.visible = ctx.camera.position.distanceTo(sphere.center) < VIEW + sphere.radius)) return;
     light.visible = uniforms.lamps.value > 0.02;
     uniforms.pixel.value = (2 * Math.tan((ctx.camera.fov * Math.PI) / 360)) / ctx.renderer.getDrawingBufferSize(size).y;
-    wire.update(dt);
+    wire.update();
   });
   ctx.stats.eavesLights = bulbs.length / 3;
 }
