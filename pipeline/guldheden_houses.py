@@ -220,7 +220,7 @@ MISSING = [
     (29, "service", [-247,-22352,-293,-22436,-161,-22508,-115,-22424]),  # beside Guldhedsskolan's new hall, newer than the base map: read off the aerial photo of 2025, its height is a guess
     # The studios of the art school at the foot of the brick row at Doktor Saléns gata, open to the wood: read off the aerial photos of 2021 to 2025, their height is a guess.
     (33, "school", [1524,-23886,1558,-23974,1574,-23968,1540,-23879]),
-    (33, "school", [1558,-23974,1602,-24086,1634,-24073,1590,-23962]),
+    (40, "school", [1558,-23974,1602,-24086,1634,-24073,1590,-23962]),
     (33, "school", [1622,-24098,1648,-24160,1678,-24147,1653,-24085]),
 ]
 
