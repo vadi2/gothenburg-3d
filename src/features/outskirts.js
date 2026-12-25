@@ -20,7 +20,7 @@ import { LEAF } from './trees/close-up.js';
 
 const CELL = 600;                      // m, what is hidden or shown as a whole
 const STINT = 8;                       // ms of work at a time
-const CITY = 2100;                     // m beyond the map up to which a house may already stand in buildings.json, or in far-houses.json (eastern-estates.js)
+const CITY = 2600;                     // m beyond the map up to which a house may already stand in buildings.json, or in far-houses.json (eastern-estates.js)
 const GONE = [[4059, -1739, 6], [4020, -1238, 6], [3884, -848, 26], [3789, -494, 6], [3868, -487, 6], [4513, -1781, 6], [4516, -1767, 6], [4515, -1696, 6], [4345, -453, 6],
   [-4017.6, 3668.9, 4], [-4028.9, 3728.4, 4], [-4199, 4913, 4], [-4128.5, 4961.5, 4], [-4685.5, 3693.5, 4], // Grimmered
   [-1706, -2731, 6], // Slätta Damm, north
