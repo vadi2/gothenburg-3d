@@ -57,6 +57,8 @@ DRY = [(-1558, 514), (-2192, 424), (-2608, 241),  # x, y of slopes beside the hi
 KIOSK = (-850, -1962)              # x, y at Linnéplatsen: the square of the map has a hole there, larger than the walls under the roof
 FRONT = [(-868, -1800), (-872, -1850), (-850, -1866), (-822, -1876), (-815, -1866), (-745, -1740), (-778, -1762),
          (-800, -1792), (-830, -1822), (-850, -1806)]  # from the streets to the middle of the houses of 1985 there: all paving in the photos [linne-tram-report]
+QUAY = [(-2307, -801), (-2257, -804), (-2186, -799), (-2018, -797), (-1907, -790), (-1850, -781), (-1757, -766), (-1679, -750), (-1564, -731),
+        (-1457, -716), (-1371, -699), (-1264, -681), (-1264, -604), (-1464, -647), (-1821, -683), (-1825, -729), (-2314, -751)]  # Masthuggskajen from Emigrantvägen out into the water: the terminals of the ferries, asphalt all over in the photo (T28)
 DRAWN_PAVED = 0.3                  # of the terrain's map of paved ground, 0 to 1: below that it shows grass anyway
 
 
@@ -219,7 +221,9 @@ def laid(raw, data, kept, all_of_it):
     paving = [g for o in kept if o["c"] == "plaza" for h in o["r"][1:] if (g := shapely.Polygon(ring(h))).contains(shapely.Point(KIOSK))]
     front = shapely.Polygon(FRONT) - shapely.union_all([g.buffer(half(s) + 1.5) for s, g in segments if not walk(s)] + houses)
     paving += [g for g in shapely.get_parts(shapely.set_precision(front, 0.1)) if g.area > 5]
-    mapped = known() | drawn(paving)
+    quay = shapely.Polygon(QUAY) - shapely.union_all([shape(w) for w in load("water")["water"] if w.get("r")])  # under its lanes and roofs too
+    quay = [g for g in shapely.get_parts(shapely.set_precision(quay, 0.1)) if g.area > 5]
+    mapped = known() | drawn(paving + quay)
     taken = mapped | theirs | drawn([shapely.box(*b) for b in NOT])
     walls = drawn(houses)
     yards = ~walls & ~streets & ~taken & (shut_in(walls, streets) >= SHUT)
@@ -278,14 +282,14 @@ def laid(raw, data, kept, all_of_it):
         return (part[np.array(im)[:part.shape[0], :part.shape[1]]] < 0.6).mean() > 0.3
     # Hard ground on what would be grass. Parked cars leave holes in it; roadsides are too narrow to count.
     lanes = drawn([g.buffer(half(s) if s["t"] == "road" else 2.5) for s, g in segments if not walk(s)])
-    fixed = lanes | known("track") | drawn([g.buffer(0.3) for g in houses]) | yards | theirs
+    fixed = lanes | drawn(quay) | known("track") | drawn([g.buffer(0.3) for g in houses]) | yards | theirs
     hard = ~fixed & (hue < GREEN / 2) & dull
     hard = ndimage.binary_closing(ndimage.binary_opening(hard, iterations=3), iterations=5) & ~fixed
     hard = ndimage.binary_opening(hard, iterations=11) & (slope < STEEP)
     hard = [g for g in outlines(hard, LEAST["hard"]) if would_be_grass(g) and not any(g.distance(shapely.Point(p)) < 5 for p in DRY)]
     print(f"{len(hard)} pieces of hard ground, {sum(g.area for g in hard) / 1e4:.1f} ha")
     print(f"{len(strips)} strips of grass elsewhere, {sum(g.area for g in strips) / 1e4:.1f} ha")
-    return new + [item(g, "grass", 3) for g in strips] + [item(g, "asphalt", 1) for g in hard] + [item(g, "plaza", 2) for g in paving]
+    return new + [item(g, "grass", 3) for g in strips] + [item(g, "asphalt", 1) for g in hard + quay] + [item(g, "plaza", 2) for g in paving]
 
 
 if __name__ == "__main__":

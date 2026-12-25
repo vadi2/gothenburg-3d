@@ -7,7 +7,7 @@ import { piece, slopes } from './lyckholms.js';
 import { at } from './school-jarntorget.js';
 
 const OLD = paint('#9a7a6d', 'brick'), NEW = paint('#a98071', 'brick'), RUBBLE = paint('#8d867c', 'granite'), STONE = paint('#cbbfa6', 'granite'), CREAM = paint('#ddd5c0', 0);
-const TILE = paint('#bd7552', 'tile'), GREEN = paint('#86b3a0', 'copper'), BROWN = paint('#7d665c', 'copper'), DARK = paint('#4f4b4a', 0), IRON = paint('#2f3133', 0), LOUVRE = paint('#4d5f55', 0), PANE = paint('#7f979c', 0), RHOMB = paint('#6b7a7c', 0);
+const TILE = paint('#bd7552', 'tile'), GREEN = paint('#86b3a0', 'copper'), BROWN = paint('#5f5450', 'copper'), DARK = paint('#4f4b4a', 0), IRON = paint('#2f3133', 0), LOUVRE = paint('#4d5f55', 0), PANE = paint('#7f979c', 0), RHOMB = paint('#6b7a7c', 0);
 const GRAVEL = paint('#a3968b', 0), BARK = paint('#4a3a32', 0), KERB = paint('#a9a69e', 'granite'), PAVED = paint('#aeaaa1', 'step'), LEAVES = paint('#66803c', 0);
 
 export default [

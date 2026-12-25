@@ -7,7 +7,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... toltorp-west.json   (the western half of Toltorp, docs/reference/toltorp.md)
 
 A list has one house a line: r: outline in dm, x east and y north; h: height in dm; c: class; k: roof colour, if it could be read; e: 1 if the height is measured;
-rs: form of the roof, if it is not flat; holes: outlines of its yards, the other way round. Or gone: the first corner of an outline of the map with no house there now.
+g: 1 if it is a guess; rs: form of the roof, if it is not flat; holes: outlines of its yards, the other way round. Or gone: the first corner of an outline of the map with no house there now.
 Or moved: the first corner of an outline of the map that lies beside its house, and by: how far it has to go, east and north.
 """
 import json, pathlib, sys
@@ -44,7 +44,7 @@ def main(data, name="krokslatt-sheds.json"):
     tree = shapely.STRtree([shape(b) for b in old])
     behind, roofs = {}, {}  # behind: number of the nearest house -> the new ones that follow it in the file
     for s in sheds:
-        new = {"r": [s["r"], *s.get("holes", [])], "h": s["h"], "c": s["c"], **({"g": 1, "e": 1} if s.get("e") else {}), **({"rs": s["rs"]} if "rs" in s else {}), "new": 1}  # g: the map did not say it, e: measured; "new": see pack.py
+        new = {"r": [s["r"], *s.get("holes", [])], "h": s["h"], "c": s["c"], **({"g": 1, "e": 1} if s.get("e") else {}), **{f: s[f] for f in ("g", "rs") if f in s}, "new": 1}  # g: the map did not say it, e: measured; "new": see pack.py
         over = tree.query(shape(new).representative_point(), predicate="within")
         if len(over):  # there already, perhaps moved a little off a street since
             new = old[over[0]]
