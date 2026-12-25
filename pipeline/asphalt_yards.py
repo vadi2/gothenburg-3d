@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T43, T51, T54, T55, T56, T57, T66, T67, T68, T70, T73, T74);
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T41, T43, T51, T54, T55, T56, T57, T66, T67, T68, T70, T73, T74);
 those of gravel go to public/data/landuse.json (T53, T67).
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
@@ -29,6 +29,9 @@ def way(wide, *points):
 YARDS = {
     "in front of the psychology institute, Linnéplatsen": [[(-783, 1901), (-769.5, 1902), (-764, 1918), (-765, 1927.5), (-775, 1926), (-777.5, 1939.5), (-787, 1937.5), (-785.5, 1915)]],
     "court of the psychology institute, Linnéplatsen": [[(-784.6, 1938), (-743.3, 1948), (-745.8, 1983.3), (-757.5, 1988.3), (-760, 1998), (-787.5, 2004), (-795, 2001), (-794, 1987.5), (-788.3, 1980), (-787.5, 1970)]],  # T47, off the photo of 2025
+    # the margarine works at Olskroken (T41)
+    "in front of the four gables, Svangatan": [[(2147.6, -1449.1), (2152.5, -1475.6), (2143, -1466), (2136, -1456), (2132, -1448), (2130, -1441), (2146, -1438.5)]],
+    "court of the block of 1987, Ånäsvägen": [[(2260, -1439.6), (2288.3, -1434.4), (2290.8, -1448.1), (2262.5, -1453.3)]],
     # Brunnsbo (T72); the northern ones lie beyond the edge of the map, among the houses that beyond_edge.py brings in
     "Brunnsboskolan, court of the old wings": [[(134, -2634), (177, -2617), (148, -2566), (145, -2572), (114, -2586)]],
     "Brunnsboskolan, between old and new, with the lane along the wood": [[(60, -2584), (72, -2602), (80, -2616), (92, -2640), (96, -2650), (101, -2648), (90, -2600), (110, -2580), (102, -2570), (101, -2558), (134, -2542), (126, -2520), (121, -2502), (118, -2494), (126, -2488), (126, -2476), (112, -2480), (87, -2542), (90, -2548), (84, -2562), (78, -2566), (57, -2572)]],
