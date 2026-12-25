@@ -9,7 +9,6 @@ export const LOOKS = {
   // Upright boards on a stone ground floor, `seed` as in bagaregarden.js: well kept, white window frames.
   lundenYellow: { style: LANDSHOVDING, walls: ['#c2a56e', '#cdb685', '#b8985f'], seed: 205, roof: 'gabled', tiles: 1 },
   lundenPale: { style: LANDSHOVDING, walls: ['#ddd3b6', '#d2d0c2', '#d8c493', '#c7ccbd'], seed: 217, roof: 'gabled', tiles: 1 },
-  // De Geersgatan: dark red-brown brick, a hipped tiled roof, pale green balconies.
   // Two preschools: red sheet with three fields of solar cells on the slope to the yard, and a flat planted roof. Walls: not found in a photo.
   lundenSunRoof: { style: MODERN, walls: ['#c9b48c'], roof: 'gabled', sheet: '#8a4a3a', plain: 1, cells: [
     { at: [[1872, 109.3], [1881, 102.7], [1877.8, 97.7], [1868.7, 104]], rows: 4, cols: 8, fill: [0.96, 0.97] },
@@ -17,6 +16,7 @@ export const LOOKS = {
     { at: [[1893.5, 94], [1897.5, 90.5], [1894.2, 85.3], [1890.5, 88.2]], rows: 4, cols: 4, fill: [0.96, 0.97] }] },
   lundenGreenRoof: { style: MODERN, walls: ['#d8d4c8'], roof: 'flat', deck: '#6b5b3a', plain: 1 },
   lundenShed: { style: MODERN, walls: ['#7b6a55'], roof: 'gabled', sheet: '#66727d', plain: 1 },
+  // De Geersgatan: dark red-brown brick, a hipped tiled roof, pale green balconies.
   deGeer: { style: LAMELLA, walls: ['#6b4136', '#74483b'], brick: 1, roof: 'hipped', tiles: 1, rail: '#a9b9a8' },
 };
 
