@@ -304,13 +304,15 @@ const RAMP = { near: 30, beyond: 12, high: 1.5 };
  * joint of the two moves to it. They have to share an end: traffic finds its way by that. Returns those streets, like findRaised() its cuts.
  */
 function fromRamps(decks, segments, shore, ground) {
-  const moved = [];
+  const moved = [], key = (p, k) => p[k] * 1e6 + p[k + 1], meet = new Map(); // the streets at the ends of these bridges
+  for (const { s: { p } } of decks) for (const k of [0, p.length - 2]) meet.set(key(p, k), []);
+  for (const s of segments) if (s.t === 'road') for (let k = 0; k < s.p.length; k += 2) meet.get(key(s.p, k))?.push(s);
   for (const d of decks) {
     const { xz } = d, n = xz.length, pts = [];
-    const nextAt = (i) => { // the one street that goes on from vertex i, and the ends of its first stretch there
-      const on = segments.filter((o) => o !== d.s && o.t === 'road' && o.p.some((v, k) => k % 2 === 0 && v === d.s.p[i] && o.p[k + 1] === d.s.p[i + 1])), [s] = on, last = s?.p.length - 2;
+    const nextAt = (i) => { // the one street that goes on from vertex i, which end of it that is, and how long its first stretch there
+      const at = key(d.s.p, i), on = (meet.get(at) ?? []).filter((o) => o !== d.s);
       if (on.length !== 1) return null;
-      const end = [0, last].find((k) => s.p[k] === d.s.p[i] && s.p[k + 1] === d.s.p[i + 1]), k = end ? last - 2 : 2;
+      const [s] = on, last = s.p.length - 2, end = [0, last].find((k) => key(s.p, k) === at), k = end ? last - 2 : 2;
       return end === undefined ? null : { s, end, long: Math.hypot(s.p[k] - s.p[end], s.p[k + 1] - s.p[end + 1]) / 10 };
     };
     const more = (i, j) => { // m past vertex i, reached from vertex j
@@ -337,7 +339,7 @@ function fromRamps(decks, segments, shore, ground) {
       return y;
     };
     if (!a.out && !b.out) continue;
-    const ends = [[a, 0], [b, n - 2]].filter(([top]) => top.out).map(([top, i]) => ({ i, to: [Math.round(top.x * 10), Math.round(-top.z * 10)], next: nextAt(i) }));
+    const ends = [[a, 0], [b, n - 2]].filter(([top]) => top.out).map(([top, i]) => ({ to: [Math.round(top.x * 10), Math.round(-top.z * 10)], next: nextAt(i) }));
     for (const { to, next } of ends) { const p = [...next.s.p]; p.splice(next.end, 2, ...to); next.s.p = p; moved.push({ s: next.s, parts: [{ p, up: AS_IS }] }); }
     d.s.p = [...(a.out ? ends[0].to : []), ...d.s.p, ...(b.out ? ends.at(-1).to : [])]; d.xz = flatToXZArray(d.s.p);
     moved.push({ s: d.s, parts: [{ p: d.s.p, up: BRIDGE }] });
