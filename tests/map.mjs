@@ -1,5 +1,6 @@
 // Test of the map: build must already exist (npm run build). Usage: node tests/map.mjs
 // Opens the map from the street and from the air, looks around, and travels by clicking and tapping streets.
+// run-all: 133 s
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { startUndrawn } from './lib/frames.mjs';

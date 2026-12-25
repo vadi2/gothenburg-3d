@@ -1,6 +1,7 @@
 // Rides into every tunnel: no house on the hill above stops the bike, the camera stays down there with it, and the trams in theirs lie level and are solid
 // for who is in there, but not for who is on the hill. Until 25 December houses blocked 20 of 59 tunnels.
 // Draws nothing. Build first (npm run build). Usage: node tests/tunnel-rides.mjs
+// run-all: 45 s
 import { cityPage } from './lib/city-page.mjs';
 
 let failed = 0;
