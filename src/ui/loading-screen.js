@@ -13,7 +13,7 @@ const FACTS = [
   'Many houses in Haga have two floors of wood on a ground floor of stone. They are called landshövdingehus.',
   'Poseidon has stood on Götaplatsen since 1931.',
   'Under Älvsborgsbron there are 45 metres of air, for the ships.',
-  'Once you ride: F takes you back into the air, K opens the map.',
+  'Once you ride: F takes you back into the air, M opens the map.',
   'Slottsskogen has been the city’s park since 1874.',
 ];
 const FACT_MS = 7000;

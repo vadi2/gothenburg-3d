@@ -13,8 +13,9 @@ import { OTHERS } from './estates.js';
 import { pavedGardens } from './paving.js';
 import { PAD } from './doors.js';
 import { placePlots } from './plots.js';
-import { placeSurveyed } from './surveyed-edges.js';
+import { placeSurveyed, openGates } from './surveyed-edges.js';
 import { placeGardens } from './gardens.js';
+import { byPlanks } from '../bridges/plank-shore.js';
 import { placePlanters } from './planters.js';
 import { placePark } from './park.js';
 import { placeThickets } from './thicket.js';
@@ -42,11 +43,11 @@ const MARKET = [-2395, 3945, -2275, 4065]; // Axel Dahlströms torg: a square wi
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 /**
- * Generator: pauses often. Returns rows { x, z, rot, len, kind: 'hedge' | 'shrubs' | 'fence' | 'wall', luck, h } with their middle in x, z and
+ * Generator: pauses often. Returns rows { x, z, rot, len, kind: 'hedge' | 'shrubs' | 'fence' | 'wall' | 'blocks' | 'railing' | 'steel', luck, h, tall?, up? } with their middle in x, z and
  * their length along (sin rot, cos rot), and how many there are of each sort.
  */
 export function* placeRows(ctx) {
-  const data = yield* layersOf(ctx, ['landuse', 'roads'], { bedrock: { bedrock: [] }, 'plot-edges': { areas: [], wall: [], fence: [], hedge: [] }, 'garden-paving': { areas: [], paved: [] } });
+  const data = yield* layersOf(ctx, ['landuse', 'roads'], { bedrock: { bedrock: [] }, 'plot-edges': {}, 'garden-paving': { areas: [], paved: [] } });
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
   const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bay: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, court: 0, koloni: 0, seat: 0, bush: 0, survey: 0 };
@@ -87,7 +88,7 @@ export function* placeRows(ctx) {
   const free = (x, z, room = ROOM, byWall = 0, stone = false, wild = false) => {
     // All of these must hold, in whatever order: what costs next to nothing is asked first.
     for (const s of SQUARES) if (x > s[0] && x < s[2] && z > s[1] && z < s[3]) return false;
-    if (ctx.terraceAt?.(x, z)) return false; // the stone floor of a landmark
+    if (ctx.terraceAt?.(x, z) || byPlanks(x, z)) return false; // the stone floor of a landmark, the planks at Lindholmen's dock
     if (ctx.baysAt?.(x, z)) return false; // parking bays, and the asphalt round them
     for (const d of doors.at(x, z)) if (Math.hypot(d[0] - x, d[1] - z) < DOOR) return false;
     for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < ROOM) return false;
@@ -142,8 +143,11 @@ export function* placeRows(ctx) {
   const drives = pavedGardens(data['garden-paving']), lawn = (x, z) => (terrain.pavedAt(x, z) < 0.45 || onGreen(x, z)) && !drives.on(x, z);
   const others = (x, z) => OTHERS.some(([a, c, d, f]) => x > a && x < d && z > c && z < f);
   const plots = yield* placePlots(ctx, data.roads.segments, {
-    crowded, surveyed, add, skip: (x, z) => others(x, z) && !drives.read(x, z), far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true),
+    // In the others' districts: only gardens read off the photos, and in Chalmers and Guldheden those the city surveyed.
+    crowded, surveyed, add, skip: (x, z) => others(x, z) && !drives.read(x, z) && !(z < OTHERS[0][3] && surveyed(x, z)),
+    far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true),
   });
+  yield* openGates(plots.villas, rows, taken);
   const gardens = yield* placeGardens(ctx, plots, {
     along, add, crowded, hedged, free, rows, lawn,
     occupy: (x, z) => taken.insert([x, z], x, z, x, z),
@@ -226,7 +230,7 @@ export function* placeRows(ctx) {
     yield;
   }
 
-  const rocks = yield* placeRocks(ctx, data.bedrock.bedrock, { free, crowded, skip: others, occupy: (x, z) => taken.insert([x, z], x, z, x, z) });
+  const rocks = yield* placeRocks(ctx, data.bedrock.bedrock, { free: (x, z, room) => !drives.on(x, z) && free(x, z, room), crowded, skip: others, occupy: (x, z) => taken.insert([x, z], x, z, x, z) });
   count.rock = rocks.length;
 
   // Beds on the lawns: two or three short rows beside each other.

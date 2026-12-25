@@ -31,7 +31,7 @@ The one exception is the list "Found by inspection" at the end: delete the lines
 | T17 | **Bridges & quays.** Proper decks, railings and piers for bridges over Göta älv and the canals (segments with `br`), quay walls along water edges. Bike must ride over them; water stays blocked elsewhere. | `src/features/bridges.js` | Ride across Hisingsbron/Götaälvbron and a Vallgraven bridge without falling in. |
 | T18 | **Sky & light.** Nordic sky shader, sun position for a Gothenburg summer evening, optional time-of-day slider (`?t=18`), light rain toggle, street lamps glow at night (lamp positions in `furniture`). | `src/features/environment.js`, `src/features/sky*.js` | Golden-hour screenshot. |
 | T19 | **Minimap & places HUD.** Corner minimap (canvas 2D from roads/water), district name (Haga, Linnéstaden, Majorna, Inom Vallgraven, Lindholmen, Gamlestaden…) in the HUD, compass. | `src/features/minimap.js` | Minimap tracks the bike. |
-| T20 | **Audio.** Procedural WebAudio: wind with speed, freewheel ticking, gulls near water, distant tram bells, starts on first user gesture. | `src/features/audio.js` | Sound toggle (M key). |
+| T20 | **Audio.** Procedural WebAudio: wind with speed, freewheel ticking, gulls near water, distant tram bells, starts on first user gesture. | `src/features/audio.js` | Sound toggle (V key). |
 | T21 | **Touch controls.** On-screen joystick + sprint button for mobile/tablet, tap-to-land in fly mode. | `src/features/touch-controls.js` | Works in Playwright with a mobile viewport. |
 | T22 | **CI + deploy.** GitHub Actions: on PR run `npm ci && npm run build && npm run smoke` (Playwright Chromium + SwiftShader) and upload screenshots as artifacts; on push to `main` deploy `dist/` to GitHub Pages (`vite.config.js` base path). Try to enable Pages via `gh api`; if not permitted, document the one click needed. | `.github/workflows/*`, `vite.config.js`, README deploy section | A PR shows a green check; `main` publishes a playable URL. |
 
@@ -70,5 +70,5 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 - **T01** Three streets are still steeper than 30 % (`street too steep`), each where the ground may not move: Solhusgatan (3454,3423) 53 %, right before its tunnel, where the hill above the mouth is on the grid;
   Björkedalsgatan (-3665,3696) 41 %, beside a swimming pool; Oscarsleden (-2887,1393) 32 %, below the bridges of Taubegatan, one of which is still on the scan.
 - **T40** By Oscarsleden (-2754,1220): the map's `parking` is a car park on the slope, about 2.5 m over the street behind a wall (Höjdmodell and aerial photo of 2025). The game draws a house with windows.
-- **T28** Surveyed hedges, fences and walls (`pipeline/plot_edges.py`) are in 31 districts. Everywhere else the game still places its own:
-  Lindholmen, Eriksberg and the rest. To add one, put its name in `OURS` (walls beside motorways and railways left out) or `MEASURED` and run the script again.
+- **T28** Surveyed hedges, fences and walls (`pipeline/plot_edges.py`) are in 38 districts. In the other 11 (Tuve, Arendal, Björkekärr and
+  some of the middle) the game still places its own. To add one, set its line in `DISTRICTS` and run the script for it (its first lines say how).
