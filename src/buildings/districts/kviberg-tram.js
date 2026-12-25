@@ -13,8 +13,8 @@ const SOUTH = [0.43, -0.9], WEST = [-0.85, -0.52], SE = [0.56, -0.83], S = [0.3,
 /** Five floors under a flat roof of felt; `rows`: balconies as in balcony-stacks.js. */
 const block = (wall, rows, more) => ({ style: LAMELLA, walls: [wall], brick: 0, roof: 'flat', felt: FELT, cap: '#8f979c', board: 0.45, fresh: 1, stack: 0, balcony: { cols: [PALE], from: NOWHERE, to: rows[0].to }, dress: { stacks: rows }, ...more });
 const balconies = (to, rail, more) => ({ to, every: 9, w: 3.8, deep: 1.7, rail, ...more });
-/** A top floor that stands back on the side of the terraces: [x, z, ...] of its outline, and its wall. */
-const top = (ring, wall) => ({ tower: [{ ring, h: 2.9, wall, brick: 0, cap: '#8f979c', style: LAMELLA, noPlant: 1, deck: FELT }] });
+/** A top floor that stands back on the side of the terraces: [x, z, ...] of its outline, how high its roof is above the ground, and its wall. */
+const top = (ring, h, wall) => ({ noPlant: 1, tower: [{ ring: ring.map((v, i) => (i % 2 ? -v : v)), h, wall, brick: 0, cap: '#8f979c', style: LAMELLA, noPlant: 1, deck: FELT }] });
 const outward = (col, ...ways) => ({ clad: { col, brick: 1, faces: ways.map((to) => ({ to, wrap: 0.1 })) } });
 const cells = (...at) => ({ noPlant: 1, solar: { at } });
 /** Red-brown brick up to the third or fourth floor and pale render above. */
@@ -53,8 +53,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('kvibergTram', [
   [3444.6, -2776.4, block('#cfd0cc', [balconies(SOUTH, GREYBAR)], outward(VIOLET, back(SOUTH), [0.9, 0.43])), 0, 0, FELT, 5],
   [3472.9, -2753.3, block('#cfd0cc', [balconies(WEST, GREYBAR, { every: undefined, at: [[3459.9, 2765.6], [3466, 2753.2], [3468.5, 2748.1], [3474.3, 2735.5]] })], outward(VIOLET, back(WEST))), 0, 0, FELT, 4],
   // The two round the yard at Kadettgatan: balconies of golden mesh, and a golden top floor behind terraces
-  [3487.4, -2805.8, block(CREAM, [balconies(SOUTH, GOLD, { every: undefined, w: 5.5, at: [[3481.8, 2793.4], [3490, 2800.8], [3500.8, 2802.6]] })], { ...outward(VIOLET, back(SOUTH)), ...top([3465.9, -2802, 3504.2, -2820.1, 3507.6, -2813, 3469.3, -2794.8], GOLD) }), 132, 1, FELT, 4],
-  [3518.8, -2779.6, block(CREAM, [balconies(WEST, GOLD, { every: 8, w: 5.5 })], { ...outward(VIOLET, back(WEST)), ...top([3536.1, -2762.9, 3521.6, -2784.2, 3512.6, -2802.8, 3505.1, -2799.2, 3514.3, -2779.8, 3529, -2758.2], GOLD) }), 131, 1, FELT, 4],
+  [3487.4, -2805.8, block(CREAM, [balconies(SOUTH, GOLD, { every: undefined, w: 5.5, at: [[3481.8, 2793.4], [3490, 2800.8], [3500.8, 2802.6]] })], { ...outward(VIOLET, back(SOUTH)), ...top([3465.9, -2802, 3504.2, -2820.1, 3507.6, -2813, 3469.3, -2794.8], 16.1, GOLD) }), 132, 1, FELT, 4],
+  [3518.8, -2779.6, block(CREAM, [balconies(WEST, GOLD, { every: 8, w: 5.5 })], { ...outward(VIOLET, back(WEST)), ...top([3536.1, -2762.9, 3521.6, -2784.2, 3512.6, -2802.8, 3505.1, -2799.2, 3514.3, -2779.8, 3529, -2758.2], 16, GOLD) }), 131, 1, FELT, 4],
   // Ordonnansgatan
   [3531.7, -2832.7, block(PALE, [balconies(SOUTH, GREYBAR)], { ...outward('#8d6a58', back(SOUTH)), ...cells([3513.6, -2824.2, 3525.6, -2829.8, 5], [3541, -2837.6, 3547, -2840.5, 6]) }), 0, 0, FELT, 5],
   [3564, -2801.2, block(PALE, [balconies(WEST, GREYBAR)], { ...outward('#8d6a58', back(WEST)), ...cells([3552.8, -2822.6, 3562.4, -2803.4, 7], [3565.6, -2797, 3576, -2776.2, 7]) }), 0, 0, FELT, 5],
@@ -75,7 +75,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kvibergTram', [
   [3376.1, -2707.8, { style: MODERN, walls: ['#b9b7af'], brick: 0, roof: 'flat', felt: '#59626a', cap: '#d9d6cc', noPlant: 1 }, 45, 1],
 
   // Kvibergs Terrasser: the long one in the north with a top floor of wood behind its terraces, those along the tram and the street, five by themselves
-  [3609.4, -3114.2, terrace([dark(T_S, { every: 14, w: 7 }), wood(T_S, { every: 35, w: 5, field: undefined })], { ...top([3574.4, -3122.6, 3644.8, -3120.3, 3644.5, -3109.9, 3574, -3112.2], OAK), noPlant: 1, solar: { at: [[3576.5, -3117, 3642.5, -3114.9, 6, 2.9]] } }), 123, 1, FELT, 4],
+  [3609.4, -3114.2, terrace([dark(T_S, { every: 14, w: 7 }), wood(T_S, { every: 35, w: 5, field: undefined })], { ...top([3574.4, -3122.6, 3644.8, -3120.3, 3644.5, -3109.9, 3574, -3112.2], 15.2, OAK), solar: { at: [[3576.5, -3117, 3642.5, -3114.9, 6, 2.9]] } }), 123, 1, FELT, 4],
   [3571.6, -3064.1, terrace([dark(T_W), wood(T_E)], cells([3571, -3090, 3574.5, -3040, 6])), 0, 0, FELT, 5],
   [3580.1, -2979.9, terrace([dark(T_W), wood(T_E)]), 0, 0, FELT, 5],
   [3661.2, -3083.7, terrace([wood([-0.95, -0.3]), dark([0.95, 0.3])], cells([3656.5, -3098, 3667, -3066, 5])), 0, 0, FELT, 5],
