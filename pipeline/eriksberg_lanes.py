@@ -27,8 +27,9 @@ def main(data):
         points = list(zip(s["p"][::2], s["p"][1::2]))
         new = [MOVE.get(p, p) for p in points]
         for a, bend, b in BENDS:
-            if a in new and b in new and bend not in new:
-                new.insert(new.index(b), bend)
+            i = new.index(a) + 1 if a in new else 0
+            if i and new[i:i + 1] == [b]:
+                new.insert(i, bend)
         if new != points:
             s["p"], moved = [v for p in new for v in p], moved + 1
     print(moved, "paths moved")

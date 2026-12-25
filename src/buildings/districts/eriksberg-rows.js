@@ -41,7 +41,7 @@ const bent = (parts, c) => {
   const sides = [[], []];
   for (const p of parts) {
     const after = p.u + p.w / 2 > c, from = after ? Math.max(p.u, c + 0.3) : p.u, to = after ? p.u + p.w : Math.min(p.u + p.w, c - 0.3);
-    sides[+after].push({ ...p, u: after ? from - c : from, w: to - from });
+    if (to > from) sides[+after].push({ ...p, u: after ? from - c : from, w: to - from });
   }
   return sides;
 };
@@ -62,7 +62,7 @@ function build([street, head, west, east, wing]) {
     const w = on(west), e = on(east), wide = Math.hypot(e[0] - w[0], e[1] - w[1]), f = (fromEast ? wide + t : t) / wide;
     return [w[0] + (e[0] - w[0]) * f, w[1] + (e[1] - w[1]) * f];
   };
-  const bends = (s0, s1) => ends.filter((s) => s > s0 && s < s1);
+  const bends = (s0, s1) => ends.slice(0, -1).filter((s) => s > s0 && s < s1);
   /** Corners of the slabs, never quite on the walls below; EAST for the eastern edge. */
   const spot = ([s, t]) => at(Math.min(len - 0.02, Math.max(0.02, s)), t, t < 0), EAST = -0.02;
   const line = (s0, s1, t) => [s0, ...bends(s0, s1), s1].map((s) => [s, t]);
