@@ -43,7 +43,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `hood`: a low box with a ridged roof in the middle of the ridge, [half its length, half its width, height, wall, 1 for brick, roof in another colour].
  * `hues`: { cols, every }, a long front painted as several houses side by side, a new colour about every so many metres.
  * `iron`: 1 for stacks of iron balconies on a STONE house.
- * `joined`: [half the depth of the house at most, slope], a tiled roof that runs on over the houses next door, round the corners of a block.
+ * `joined`: [half the depth of the house at most, slope, and at least, or 3], a tiled roof that runs on over the houses next door, round the corners of a block. A plan it doesn't suit gets another roof.
  * `lights`: 1 for a row of roof windows on every slope with room for one, 0 for none, instead of by lot.
  * `loft`: metres of cellar above the ground, below the lowest windows but not at the door; two windows up in each gable, and the `pitch` holds as well.
  * `noPlant`: 1 for no ventilation boxes on the flat roof.
@@ -56,6 +56,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `seed`: the details the shader makes up, 255 on MODERN: dark glass from edge to edge, never a blind.
  * `set`: a top floor set back, [height, metres in from the edge, wall], or with a fourth number so many steps, edged with `cap`.
  * `sheet`: a pitched roof of metal in this colour, or one of these.
+ * `sheetBy`: { col, at: [[x, z], …] }, the slopes that fall towards the nearest of these points, in the yards, are sheet in this colour.
  * `shop`: a front of glass with canopy and entrances on a bare wall, see districts/shopfront.js.
  * `shut`: no doors, for a part of a house that is entered through another.
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle].
