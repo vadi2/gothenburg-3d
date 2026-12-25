@@ -30,3 +30,7 @@ Heights of what stands on the roofs, judged by its shadow (to about a metre). Th
 Its outline touches the edge of the map at x 3715 to 3760, z -36 to 173, and no house of the data has its middle inside it. That is right as far as the photo of 2025 shows: woods in the north,
 and in the south (z 200 to 370) one large white roof, one angled house with orange tiles and white lanterns, and some rows, all of them in the data (from about 3722,350 to 3757,206) and all counted to Kärralund,
 whose outline is the one round their middles. The rest of Björkekärr lies outside the map.
+
+## The car park along the hall at the edge of the map (3820,-2300)
+Photo of 2025: asphalt from the hall to the street, about 120 cars in some six rows, x 3745 to 3900. In the game the lanes across it lie elsewhere, so the rows stand between them, four in all; how full they are is by eye.
+Left out: a shelter with a white roof among the cars (3771,-2291).
