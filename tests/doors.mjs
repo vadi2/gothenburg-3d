@@ -42,6 +42,7 @@ for (const { position: P, aWall: W, aFac: F } of tiles) {
 const hanging = [...doors.values()].filter((d) => d.rise > HIGH).sort((a, b) => b.rise - a.rise);
 const deep = [...doors.values()].filter((d) => d.rise < -DEEP).sort((a, b) => a.rise - b.rise);
 const checks = [
+  [tiles.every((T) => T.position.every(Number.isFinite)), 'every corner of a building has a place'],
   [doors.size >= DOORS, `${doors.size} street doors (at least ${DOORS})`],
   [hanging.length <= HANGING, `${hanging.length} of them more than ${HIGH} m above the ground (at most ${HANGING})`],
   [deep.length <= SUNK, `${deep.length} of them more than ${DEEP} m below it (at most ${SUNK})`],

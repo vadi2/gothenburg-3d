@@ -48,10 +48,10 @@ export function wallArt(t, list, w) {
   t.setNormal(nx, 0, -ny); t.setColor(col);
 }
 
-/** How high the floor of storey `k` lies on a wall of STONE, 0 for the ground floor: that one is higher than the others in facade-shader.js, which counts `hidden` more above the eaves. */
-const storeyOf = ({ eaves, floors, hidden }) => {
-  const rows = floors + hidden, all = (eaves * rows) / floors, first = Math.min(4, (all / rows) * 1.25);
-  return (k) => (k ? first + ((k - 1) * (all - first)) / (rows - 1) : 0);
+/** How high the floor of storey `k` lies on a wall of STONE, 0 for the ground floor: that one is higher than the others in facade-shader.js. */
+const storeyOf = ({ eaves, floors }) => {
+  const first = Math.min(4, (eaves / floors) * 1.25);
+  return (k) => (k ? first + ((k - 1) * (eaves - first)) / (floors - 1) : 0);
 };
 
 /** Pens for flat pieces on one wall, in metres along it and up. kiosks.js draws with them too. */
