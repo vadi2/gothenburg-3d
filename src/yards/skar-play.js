@@ -39,9 +39,12 @@ const NURSERY = [
   ['rocker', 2487.4, 1812.7, 0.3, 0.4, 0], ['tower', 2484.4, 1827.6, 0.4, 0.3, 0], ['rocker', 2482.8, 1823.4, 1.2, 0.7, 1], ['nest', 2491.4, 1784.3, 1.4, 0.5, 3], ['swings', 2511.6, 1863, -0.6, 0.6, 2],
 ];
 
-const onGround = (ctx, things) => things.map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: ctx.heightAt(x, z), rot, luck, paint }));
+export const onGround = (ctx, things) => things.map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: ctx.heightAt(x, z), rot, luck, paint }));
+
+/** These things if the first of them is in the yard, else null. inside(x, z): is that in the yard? */
+export const thingsIn = (ctx, inside, things) => (inside(things[0][1], things[0][2]) ? onGround(ctx, things) : null);
 
 export const skarPlay = (ctx) => PLACES.map(([x, z, r, things]) => ({ x, z, r, edge: [], things: onGround(ctx, things) }));
 
 /** What stands in the nursery the map has west of Förtroligheten, or null in another yard. inside(x, z): is that in the yard? */
-export const nurseryThings = (ctx, inside) => (inside(NURSERY[0][1], NURSERY[0][2]) ? onGround(ctx, NURSERY) : null);
+export const nurseryThings = (ctx, inside) => thingsIn(ctx, inside, NURSERY);
