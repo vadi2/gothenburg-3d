@@ -38,7 +38,7 @@ export const LOOKS = {
 
   // De Geer and Björlin, along Göteborgsvägen: the wall of plaster towards the road, and the house with the shops.
   bosGeer: slab('#bcc0bd', { balcony: single('#9a4f49', VW), fields: { col: '#9eabb5', at: [[0.08, 0.12], [0.28, 0.32], [0.48, 0.52], [0.68, 0.72], [0.88, 0.92]], to: VE }, stacks: chimneys(7) }),
-  bosShops: slab(CREAM, { loft: 0, noPlant: 1, balcony: { cols: [CREAM], every: 3, from: 1, to: VS }, art: [{ kind: 'woodshops', to: VS, min: 14, wood: '#8a5a32', board: '#d8cda6', sheet: '#8a4a40', stone: '#8f8d88', every: 3.4 }] }),
+  bosShops: slab(CREAM, { loft: 0, balcony: { cols: [CREAM], every: 3, from: 1, to: VS }, art: [{ kind: 'woodshops', to: VS, min: 14, wood: '#8a5a32', board: '#d8cda6', sheet: '#8a4a40', stone: '#8f8d88', every: 3.4 }] }),
   bosLime: slab('#a9b480', { balcony: single(WHITE, VW) }),
   bosBjor: slab('#ad7a68', { balcony: single(WHITE, VW) }),
   bosOld: slab('#cfc4a6', { balcony: single('#b9b6aa', VS), stacks: chimneys(12) }), // colour: a guess
@@ -56,12 +56,12 @@ export const LOOKS = {
   bosCreamEnd: slab('#dfd3a4', { balcony: single('#cf7f62', VW, 4) }),
   bosNine: brick('#ab9c7c', { balcony: { cols: ['#dedbd4'], every: 2, from: 0 }, felt: '#5f7f74', tiles: undefined, sheet: '#5f7f74', stacks: chimneys(6), foot: [1, '#bdbab2'], loft: 0 }),
   bosBlood: slab('#9c5a4f', { loft: 2.6, balcony: { ...single('#a5adb0', VW, 2), both: 1 }, stacks: chimneys(9),
-    art: [{ kind: 'cellargates', to: VW, min: 14, hex: '#dcdcd8', frame: '#8e3c32', every: 3.1 }] }),
+    art: [{ kind: 'cellargates', to: VW, min: 14, hex: '#dcdcd8', frame: '#8e3c32' }] }),
 
   // Leopold and Runeberg: red-brown brick under shallow roofs of felt, garages in the foot on the side away from the yard, and the three towers with a vault.
   bosLeo: { style: LAMELLA, walls: [RED], brick: 1, roof: 'gabled', bend: 1, tiles: 1, felt: '#4b4c4d', pitch: 0.2, eaves: 0.4, loft: 1, grounded: 1, balcony: { cols: ['#d5dedd'], every: 3, from: 0, to: HS, both: 1 } },
   bosRune: { style: LAMELLA, walls: [RED], brick: 1, roof: 'hipped', felt: '#4b4c4d', pitch: 0.25, eaves: 0.5, foot: [2.6, '#8d8f8f'], grounded: 1, balcony: { cols: ['#d3d6d6'], every: 3, from: 1, to: HS },
-    art: [{ kind: 'cellargates', to: HS.map((v) => -v), min: 14, hex: '#e2e1dc', frame: '#8b3d38', every: 4.2, w: 2.4 }] },
+    art: [{ kind: 'cellargates', to: HS.map((v) => -v), min: 14, hex: '#e2e1dc', frame: '#8b3d38', w: 2.4 }] },
   bosPointNorth: pointSide(), bosPointSouth: pointSide(),
   bosPointMid: { ...POINT, plain: 1, roof: 'round', pitch: 0.75, steep: 1, sheet: '#57504f' },
 

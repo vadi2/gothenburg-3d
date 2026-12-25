@@ -20,6 +20,7 @@ Car parks and playgrounds: `pipeline/bosgarden-yards.json`, for `asphalt_yards.p
 - The colours of nearly all villas, sheds and garages; which villa along Djäknegatan has yellow and which red brick.
 - The new blocks at (1914 to 2043, 4923 to 5014), the one at (2459, 4902), which the inventory does not have, the office at (2009, 4910), and all works, halls and tanks by the river: material, and mostly height.
 - The parking house of the hospital and its buildings other than the ward block.
+- The pavement before the shops at (2652, 4812) and before the garages, and how many garage doors a wall has: one in each bay of windows, none at an entrance.
 - Doors stand where the game puts them, not where they are.
 
 ## Left as they were

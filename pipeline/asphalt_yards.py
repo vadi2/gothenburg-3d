@@ -574,8 +574,8 @@ YARDS = {
     # Hugo Hammars kaj (T08). Behind the fence it is old asphalt or gravel, as grey as asphalt; along the water runs a strip of concrete. The yard by the crane was like that in 2025, and has new asphalt on a photo of May 2026
     "Hugo Hammars kaj, behind the fence": [[(-898.9, -256), (-890.8, -257.8), (-880, -283), (-805, -254.8), (-775, -241), (-777, -230), (-789, -201.5), (-797, -175), (-819.2, -179.2), (-805.9, -217.7), (-841.3, -231.6)]],
     "between the car park, the hall and crane 10": [[(-841.3, -231.6), (-805.9, -217.7), (-819.2, -179.2), (-820, -172), (-838, -172), (-911.7, -207.4), (-916.1, -219.9), (-856.9, -194.8)]],
-    # Bosgården in Mölndal, beyond the southern edge too: the car parks of OpenStreetMap (T62)
-    **{f"Bosgården, car park {i}": [ring] for i, ring in enumerate(json.loads(pathlib.Path(__file__).with_name("bosgarden-yards.json").read_text())["parking"], 1)},
+    # Bosgården in Mölndal, beyond the southern edge too: the car parks of OpenStreetMap, and a guess: the pavement before shops and garages (T62)
+    **{f"Bosgården, {kind} {i}": [ring] for kind, rings in json.loads(pathlib.Path(__file__).with_name("bosgarden-yards.json").read_text()).items() if kind != "playground" for i, ring in enumerate(rings, 1)},
 }
 # The same, for yards of gravel: they go to public/data/landuse.json
 GRAVEL = {
