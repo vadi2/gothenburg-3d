@@ -37,7 +37,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [odd-houses.md](odd-houses.md) | Four places on western Hisingen that are no ordinary flats: a brick office of seven parts, a bare brick house, flats with a low side, Jättestensskolan |
 | [schools-west.md](schools-west.md) | Twenty schools, preschools, a care home and shops on western Hisingen: their parts, roof edges measured by the city, roofs and walls |
 | [west-odd-houses.md](west-odd-houses.md) | Fifty-one single larger houses on western Hisingen: walls and roofs read off the aerial photos, with what is only assumed |
-| [villa-roofs-west.md](villa-roofs-west.md) | 1264 villas on western Hisingen: 535 have a turned ridge, a gable across or wings, read off the aerial photo of 2025; what that photo cannot tell |
+| [villa-roofs-west.md](villa-roofs-west.md) | 1264 villas on western Hisingen and 322 houses without a type: 639 have a turned ridge, a gable across, wings or a low roof, read off the aerial photo of 2025; what that photo cannot tell |
 | [solar-west.md](solar-west.md) | Solar panels on 104 villas on western Hisingen, field by field off the aerial photo of 2025, and which ones were left out |
 | [langstromsgatan.md](langstromsgatan.md) | Grey slabs with a red, green or pale end each since 2023; white point houses; the red brick hotel |
 | [post-war-buildings.md](post-war-buildings.md) | Material and floors of the big houses after 1940; the worst ones are fixed since #600 |
@@ -259,7 +259,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Färjenäs café | -3900,1303 | Built since (#1089), not looked at yet: grey boards and a shop front for red brick and white boards | museum-theatre-moat-from-above |
 | The moat from the air | 160,-138, 317 m up | Clear since #1112; belts of trees along Nya Allén, single trees towards the moat | museum-theatre-moat-from-above |
 | Kungsportsplatsen | 141,321 | The long house is right since #1157, the low trees since #1278; the glass-fronted hotel at Kungstorget is right since #1204 | curiosa-artilleriet-old-library, botanic-pool-ship-hotel |
-| The department store's block | 99,214; 216,150 | All six houses built since #1289, their plaster with grain and stains since; the marble bands on Fredsgatan are plain grey | kvarteret-varnamo |
+| The department store's block | 99,214; 216,150 | All six houses built since #1289, their plaster with grain and stains and their marble with veins since | kvarteret-varnamo |
 | Avenyn 18 and 20 | 496,785 | Plain white flats for two palaces full of ornament | lorensbergsgatan |
 | Lorensbergsgatan, Södra Vägen 25 to 29 | 530,745 to 701,821 | Nearly every house in the wrong material or height | lorensbergsgatan |
 | Lorensbergsteatern and its park | 752,962; 862,1040 | The theatre is right since #1350; the car park is a grey board shed | lorensbergsgatan |
@@ -272,7 +272,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Stigbergstorget, Allmänna vägen | -1950,920; -2068,1028 | Wrong materials on three sides, blank kiosks | stigbergstorget |
 | Stora Nygatan, the synagogue | 374,140 | The synagogue's onion domes; the row is right since #1333 | stora-nygatan-ostra-hamngatan |
 | Östra Hamngatan | 112,268; 116,256; 60,68 | East side right since #1157, west side at Kyrkogatan since #1235, pollarded limes since #1278; no clock tower at Brunnsparken | stora-nygatan-ostra-hamngatan |
-| Södra Hamngatan, Östra Larmgatan | 402,-28; 207,50; 316,70 | Pink hotel and brick fronts right since #1250; marble without joints, black corner still angular | sodra-hamngatan-ostra-larmgatan |
+| Södra Hamngatan, Östra Larmgatan | 402,-28; 207,50; 316,70 | Pink hotel and brick fronts right since #1250, the hotel's marble slabs and arcade since; black corner still angular | sodra-hamngatan-ostra-larmgatan |
 | Drottningtorget, Grönsakstorget | 320,-26; -42,578 | Mounds 3 m high on flat squares | sodra-hamngatan-ostra-larmgatan |
 | Gullbergsvass, the factory | 470,-985 | Rust-red sheet for silver sheet over brown brick | sodra-hamngatan-ostra-larmgatan |
 | Frihamnen's basin | -537,-1092 | Sauna, pool and houses in place; flat boxes for the gabled sheds behind the sauna; water without reflections, a wall for a stony shore | haga-cafe-frihamnen-bjorngardsvillan |

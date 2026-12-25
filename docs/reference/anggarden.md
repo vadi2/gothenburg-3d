@@ -30,15 +30,7 @@ lie is read from the corners of its roof edge and from the photo. Slottsskogsval
 
 ## Naturhistoriska museet
 
-On its hill at (-1033, 1928), `src/features/landmarks/natural-history-museum.js`. Before, the model was a guess: one long roof with no court.
-
-- **Sources.** The city museum's *Kulturhistoriskt värdefull bebyggelse*, volume 1, part 2, pages 260 and 261 (text, and the architect's drawing of the east front of 1916); the base map (outline, the eaves' heights);
-  the aerial photo of 2025 (roofs, colours, chimneys, the court). The drawing at 22 pixels to the metre meets the base map within 0.3 m at the hall's eaves, the wings' eaves and the tower's cornice, so windows, gable, bay window, portal, tower and dome are read off it.
-- **What it is.** Ernst Torulf, opened in 1923: brick on a foot of rough grey stone, tiled roofs. The exhibition hall has eaves 49.4 m above the sea and a raised middle with a wooden front of windows. A steep gable with a bay window faces the road.
-  The wings (eaves 47.8 m) stand round a closed court, with an octagonal hall under a copper dome at its west side and the tower at its south (cornice 59.0 m, tip of the spire about 80 m, from the drawing).
-  The cube to the south is of 1977 (45.8 m, B Cederlöf) and holds the entrance; the old portal with its carved door stays shut in the game.
-- **The court.** The basin stands in the middle of the round path on the map; four lawns and the reddish paving from the aerial photo, the floor's height (38.5 m in the game) from the portal's threshold in the drawing.
-- **Guesses.** The windows towards the court, the north and the west (repeated from the east front), the colour of the frames, the glass of the new entrance, the basin's shape, that the cube has no windows.
+Built by T23: `linneplatsen-and-slottsskogen.md`. The old entrance towards the road (-1002, 1891) is shut today, so the footpath ends at its door.
 
 ## Medicinareberget
 - **Hälsovetarbacken**, the children's hospital of 1907 to 1909 (written: brownish yellow brick, hipped tiles). One outline on our map; photo and base map show three old houses, a white flat-roofed

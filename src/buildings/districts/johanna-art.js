@@ -20,26 +20,55 @@ export const JOHANNA = {
       paint('#54585a'); for (let q = 1; q < w / 1.2; q++) sheet(m - w / 2 + q * 1.2 - 0.04, m - w / 2 + q * 1.2 + 0.04, s0, s1, 0.09);
     }
   },
-  /** The two lowest floors as segmental arches in brick, their stones and the piers' edges in `dark`, with glass and `frame` between and a balcony of `steel` above;
-   * `low`: of stone, on the ground floor only. */
-  arches({ paint, brick, quad, flat, pane, box }, { wall, dark, frame, every, steel, low }, { L, foot, eaves, floors }) {
-    const lay = low ? paint : brick, top = ((low ? 1 : 2) * eaves) / floors, n = Math.max(1, Math.round(L / every)), bw = L / n, hw = bw / 2 - 0.62, rise = low ? 0.6 : Math.min(1.1, hw * 0.45), arch = low ? 0.2 : 0.45, spring = top - 0.1 - arch - (low ? 0 : 0.4) - rise, mid = top / 2, N = 10;
+  /** The two lowest floors as segmental arches in brick, their stones and the piers' edges in `dark`, with glass and `frame` between and a balcony of `steel` above. */
+  arches({ paint, brick, quad, flat, pane, box }, { wall, dark, frame, every, steel }, { L, foot, eaves, floors }) {
+    const top = (2 * eaves) / floors, n = Math.max(1, Math.round(L / every)), bw = L / n, hw = bw / 2 - 0.62, rise = Math.min(1.1, hw * 0.45), arch = 0.45, spring = top - 0.5 - arch - rise, mid = top / 2, N = 10;
     const Y = (x) => spring + rise * (1 - x * x), X = (i) => (2 * i) / N - 1;
     for (let q = 0; q < n; q++) {
       const m = (q + 0.5) * bw;
-      lay(wall);
+      brick(wall);
       for (const [a, b] of [[q * bw, m - hw], [m + hw, (q + 1) * bw]]) flat(a, b, foot, top, 0.12);
       for (let i = 0; i < N; i++) quad([[m + hw * X(i), Y(X(i))], [m + hw * X(i + 1), Y(X(i + 1))], [m + hw * X(i + 1), top], [m + hw * X(i), top]], 0.12);
-      lay(dark);
+      brick(dark);
       for (const s of [-1, 1]) flat(m + s * hw + Math.min(0, s * 0.24), m + s * hw + Math.max(0, s * 0.24), foot, spring, 0.14);
       for (let i = 0; i < N; i++) quad([[m + hw * X(i), Y(X(i))], [m + hw * X(i + 1), Y(X(i + 1))], [m + (hw + 0.24) * X(i + 1), Y(X(i + 1)) + arch], [m + (hw + 0.24) * X(i), Y(X(i)) + arch]], 0.14);
       paint(frame); flat(m - hw, m + hw, foot, spring, 0.03); for (let i = 0; i < N; i++) quad([[m + hw * X(i), spring], [m + hw * X(i + 1), spring], [m + hw * X(i + 1), Y(X(i + 1))], [m + hw * X(i), Y(X(i))]], 0.03);
       const g = hw - 0.14, k = Math.max(2, Math.round((2 * g) / 1.5));
-      for (let i = 0; i < k; i++) { const a = m - g + (2 * g * i) / k + 0.05, b = m - g + (2 * g * (i + 1)) / k - 0.05; if (!low) pane(a, b, 0.12, mid - 0.75, 0.05); pane(a, b, low ? 0.1 : mid + 0.2, Y(Math.max(Math.abs(a - m), Math.abs(b - m)) / hw) - 0.12, 0.05); }
+      for (let i = 0; i < k; i++) { const a = m - g + (2 * g * i) / k + 0.05, b = m - g + (2 * g * (i + 1)) / k - 0.05; pane(a, b, 0.12, mid - 0.75, 0.05); pane(a, b, mid + 0.2, Y(Math.max(Math.abs(a - m), Math.abs(b - m)) / hw) - 0.12, 0.05); }
     }
-    if (!steel) return;
     paint(steel); box(0, L, top - 0.12, top + 0.1, 0.95); box(0, L, top + 1.05, top + 1.1, 0.95, 0.9);
     for (let i = 0, k = Math.round(L / 1.4); i <= k; i++) { const u = Math.min(L - 0.04, (L * i) / k); box(u, u + 0.04, top + 0.1, top + 1.05, 0.94, 0.9); }
+  },
+  /** The ground floor as an arcade of marble: flat arches on fat round columns, `D` metres before the glass. `ends`: how far it goes on at the start and the end,
+   * to meet the one round the corner; 0 where it stops. */
+  arcade({ t, at, ux, uy, nx, ny, paint, marble, quad, flat, pane }, { wall, dark, frame, every, ends = [0, 0] }, { L, foot, eaves, floors }) {
+    const D = 0.5, R = 0.42, AXIS = D - R, top = eaves / floors, n = Math.max(1, Math.round(L / every)), bw = L / n, hw = bw / 2 - 0.55, rise = 0.55, spring = top - 0.3 - rise, N = 10, from = -ends[0], to = L + ends[1];
+    const X = (i) => (2 * i) / N - 1, Y = (x) => spring + rise * (1 - x * x);
+    paint(frame); flat(0, L, foot, top, 0.03);
+    for (let q = 0; q < n; q++) {
+      const m = (q + 0.5) * bw, k = Math.max(2, Math.round((2 * hw) / 1.5)), P = (i, d = 0) => [m + (hw + d) * X(i), Y(X(i)) + d];
+      for (let i = 0; i < k; i++) pane(m - hw + (2 * hw * i) / k + 0.05, m - hw + (2 * hw * (i + 1)) / k - 0.05, 0.1, top - 0.35, 0.05);
+      marble(wall);
+      for (const [a, b] of [[q ? q * bw : from, m - hw], [m + hw, q < n - 1 ? (q + 1) * bw : to]]) flat(a, b, spring, top, D);
+      for (let i = 0; i < N; i++) quad([P(i), P(i + 1), [P(i + 1)[0], top], [P(i)[0], top]], D);
+      marble(dark); for (let i = 0; i < N; i++) quad([P(i), P(i + 1), P(i + 1, 0.18), P(i, 0.18)], D + 0.02);
+      paint(dark); // what one sees from below
+      for (let i = 0; i < N; i++) { const [a, y0] = P(i), [b, y1] = P(i + 1), l = Math.hypot(b - a, y1 - y0), s = (y1 - y0) / l; t.setNormal(ux * s, -(b - a) / l, -uy * s); at(b, y1, D); at(a, y0, D); at(a, y0, 0); at(b, y1, 0); t.quad(); }
+      t.setNormal(0, -1, 0); for (const [a, b] of [[q ? q * bw : from, m - hw], [m + hw, q < n - 1 ? (q + 1) * bw : to]]) { at(b, spring, D); at(a, spring, D); at(a, spring, 0); at(b, spring, 0); t.quad(); }
+    }
+    marble(wall);
+    for (let q = 0; q <= n; q++) {
+      if (q === n && ends[1]) continue; // the wall round the corner draws that column
+      const corner = q === 0 && ends[0], m = corner ? (-ends[0] * AXIS) / D : q === 0 ? R : q === n ? L - R : q * bw;
+      const M = 14, arc = corner ? 360 : 260, turn = (i) => ((i / M - 0.5) * arc * Math.PI) / 180;
+      for (let i = 0; i < M; i++) {
+        const put = (j, y) => { const a = turn(j), s = Math.sin(a), c = Math.cos(a); t.setNormal(ux * s + nx * c, 0, -(uy * s + ny * c)); at(m + R * s, y, AXIS + R * c, q * 3.7 + a * R, y, L, eaves); };
+        put(i, foot); put(i + 1, foot); put(i + 1, spring); put(i, spring); t.quad();
+      }
+    }
+    paint(wall); t.setNormal(0, 1, 0); at(from, top, D); at(to, top, D); at(to, top, 0); at(from, top, 0); t.quad();
+    if (!ends[0]) { t.setNormal(-ux, 0, uy); at(0, spring, 0); at(0, spring, D); at(0, top, D); at(0, top, 0); t.quad(); }
+    if (!ends[1]) { t.setNormal(ux, 0, -uy); at(L, spring, D); at(L, spring, 0); at(L, top, 0); at(L, top, D); t.quad(); }
   },
   /** The two lowest floors as `n` openings from the pavement up, between pillars of stone. */
   portal({ paint, flat, pane, box }, { wall, frame, n }, { L, foot, eaves, floors }) {
