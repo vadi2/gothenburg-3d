@@ -11,6 +11,7 @@ import pack
 import paddling_pool
 from shapely.geometry import MultiPolygon, Polygon
 
+DARK = "basin"  # not a name anybody uses: src/features/water.js draws their water nearly black, as it is on the photo
 QUAY = 2.0  # m above the sea that is y = 0 in the game, as in build_terrain.py
 BASINS = [  # x east, z south, in metres
     [(4153.8, 1494.4), (4170.9, 1517.5), (4153.1, 1531.2), (4135.0, 1507.5)],
@@ -26,7 +27,7 @@ if __name__ == "__main__":
     path = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "public/data") / "water.json"
     layer = json.loads(path.read_text())
     # A reflecting pool is still, dark and has a rim of stone (src/features/pond-shores.js).
-    basins = [{"r": [[round(v * 10) * s for x, z in ring for v, s in ((x, 1), (z, -1))]], "c": "reflecting_pool", "n": None} for ring in BASINS]
+    basins = [{"r": [[round(v * 10) * s for x, z in ring for v, s in ((x, 1), (z, -1))]], "c": "reflecting_pool", "n": DARK} for ring in BASINS]
     layer["water"] = [w for w in layer["water"] if w not in basins]
     layer["water"][len(layer["water"]) // 2:len(layer["water"]) // 2] = basins  # not at the end, where other sessions add theirs
     pack.write_layer(path, layer)
