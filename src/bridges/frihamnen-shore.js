@@ -99,8 +99,8 @@ export function drawFields(structure, stones, ground, off) {
 /** How high a slope is, from 0 at its foot to its flat top and down to the path behind. */
 const rise = (t) => Math.min(1, t * 1.8, (1 - t) * 3.5);
 
-/** The slopes of slabs, which stop a bike but not the camera: pieces from the middle of one pair to the next, x0, z0, x1, z1 and half their width; their ends are round. */
-export const HEAPS = FIELDS.filter((f) => f.high).flatMap(({ rows: r }) => r.slice(1).map((q, i) => {
+/** The slopes of slabs, which stop a bike but not the camera, each a list of pieces from the middle of one pair to the next, x0, z0, x1, z1 and half their width; their ends are round. */
+export const HEAPS = FIELDS.filter((f) => f.high).map(({ rows: r }) => r.slice(1).map((q, i) => {
   const [a, b] = [r[i], q].map(([c, d]) => mix(c, d, 0.5)), wide = Math.min(far(...r[i]), far(...q)) * 0.42, end = wide / far(a, b);
   return [...mix(a, b, i ? 0 : end), ...mix(a, b, i + 2 < r.length ? 1 : 1 - end), wide];
 }));

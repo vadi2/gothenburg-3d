@@ -195,7 +195,7 @@ export default {
     const quaysFrom = structure.n; // from this quad on it is quays, no bridges
     drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts, stones);
     drawShoreDeck(structure, ground); drawFields(structure, stones, ground, toPaths(segments));
-    ctx.posts.push({ kind: 'shore-stones', items: HEAPS.map(([ax, az, bx, bz, r]) => ({ x: ax, z: az, rot: 0, to: [bx - ax, bz - az, r] })), shade: [], parts: ({ to: [x, z, r] }) => [[0, 0, x, z, r]] });
+    ctx.posts.push({ kind: 'shore-stones', items: HEAPS.map((pieces) => ({ x: pieces[0][0], z: pieces[0][1], rot: 0, pieces })), shade: [], parts: ({ x, z, pieces }) => pieces.map(([ax, az, bx, bz, r]) => [ax - x, az - z, bx - x, bz - z, r]) });
     drawPillars(structure, (x, z) => lowWater(ground(x, z)));
     drawPosts(structure, ground);
     drawPlankDecks(structure, ground);

@@ -34,7 +34,7 @@ const slope = pen(), sloping = [];
 for (const e of stony) drawStones(slope, sloping, [e.ax, e.az], [e.bx, e.bz], [e.nx, e.nz], [e.nx, e.nz], () => 0, -2, [false, false], [0.12, 0.5, 0.1]);
 ok('no more stones than a frame can bear', stones.length + sloping.length < 5000, `${stones.length} on land, ${sloping.length} on the slope`);
 
-const by = HEAPS.map(([ax, az, bx, bz, r]) => Math.min(...[0, 0.25, 0.5, 0.75, 1].map((t) => off(ax + (bx - ax) * t, az + (bz - az) * t))) - r);
+const by = HEAPS.flat().map(([ax, az, bx, bz, r]) => Math.min(...[0, 0.25, 0.5, 0.75, 1].map((t) => off(ax + (bx - ax) * t, az + (bz - az) * t))) - r);
 ok('the slopes of slabs leave the paths free for a bike', by.every((d) => d > 0.5), by.map((d) => d.toFixed(1)).join(' '));
 
 const middle = (r) => [r.reduce((s, v, i) => s + (i % 2 ? 0 : v), 0) * 2 / r.length, r.reduce((s, v, i) => s + (i % 2 ? v : 0), 0) * 2 / r.length];
