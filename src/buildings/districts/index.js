@@ -27,6 +27,7 @@ import * as schoolsWest from './schools-west.js';
 import * as smallRows from './small-rows.js';
 import * as westOddHouses from './west-odd-houses.js';
 import * as villaRoofsWest from './villa-roofs-west.js';
+import * as solarWest from './solar-west.js';
 import * as tolered from './tolered.js';
 import * as gamlaMasthugget from './gamla-masthugget.js';
 import * as gamlestaden from './gamlestaden.js';
@@ -156,6 +157,7 @@ const DISTRICTS = [
   smallRows,
   westOddHouses,
   villaRoofsWest, // only roofs
+  solarWest, // only solar panels
   tolered,
   gamlaMasthugget,
   gamlestaden,
