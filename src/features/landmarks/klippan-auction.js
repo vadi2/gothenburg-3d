@@ -5,13 +5,13 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, LIT, UNLIT } from './facade.js';
 
-const BRICK = paint('#a5563f', 'brick'), ARCH = paint('#94492f', 'brick'), LATER = paint('#7d4a3c', 'brick'), GRANITE = paint('#8f8a83', 'granite'), STONE = paint('#cfc9bb', 'step'), PLASTER = paint('#d5d1c6', 'ochre'), SLATE = paint('#5f666b', 'slate');
-const GREEN = paint('#5a6b4b', 0), PANEL = paint('#5a624b', 0), DOOR = paint('#5d7d72', 'wood'), ZINC = paint('#59646d', 0), SEDUM = paint('#776a3e', 0), DARK = paint('#33383b', 0), BARREL = paint('#3f362e', 'wood'), BOX = paint('#3f5a2c', 0);
+const BRICK = paint('#a0654f', 'brick'), ARCH = paint('#8d533f', 'brick'), LATER = paint('#80594b', 'brick'), GRANITE = paint('#8f8a83', 'granite'), STONE = paint('#cfc9bb', 'step'), PLASTER = paint('#d5d1c6', 'ochre'), SLATE = paint('#5f666b', 'slate');
+const GREEN = paint('#66705a', 0), PANEL = paint('#5a624b', 0), DOOR = paint('#5d7d72', 'wood'), ZINC = paint('#59646d', 0), SEDUM = paint('#575138', 0), DARK = paint('#33383b', 0), BARREL = paint('#3f362e', 'wood'), BOX = paint('#3f5a2c', 0);
 
 const WEST = [[-22.6, -1.6], [-10.7, -1.6], [-10.7, 13.6], [-22.6, 13.6]], EAST = [[20.64, 6.76], [31.3, 10.8], [25.7, 25.6], [15.04, 21.56]];
 const LOW = [[-10.7, -0.3], [0, 0], [20.2, 7.9], [15.6, 20.1], [-4.3, 14], [-10.7, 13]];
 const BEHIND = [[-16.8, 14.2], [-4.3, 16.3], [21.8, 25.3], [19.8, 31.9], [-0.6, 32.3], [-0.4, 39.6], [-16.4, 45.2]];
-const EAVES = 5.6, FLAT = 7.4, TOWER = 8, TOP = 12.5, BAY = 4.92;
+const EAVES = 5.6, FLAT = 7.4, TOWER = 8, TOP = 12.5, BAY = 4.92, GATE = 8.2; // GATE = middle of the gateway, from the west tower
 const BARRELS = [[-4.75, -0.95], [0.1, -0.85]];
 
 export default [
@@ -69,10 +69,11 @@ function tower(p, f, ring, drop) {
 /** The low part between the towers: the green gateway, bays with a white field over an arched window, a strip of glass along the eaves. */
 function middle(p, f, drop) {
   const [a, b, , ...back] = edges(LOW), front = [a, b];
-  f.band(LOW, -drop, 0.6, 0.09, GRANITE);
-  for (const e of front) { f.quad(BRICK, up(e.a, -drop), up(e.b, -drop), up(e.b, EAVES), up(e.a, EAVES), [e.n[0], 0, e.n[1]]); corbels(f, e, EAVES - 0.08); }
+  for (const [e, t0, t1] of [[a, 0, GATE - 1.9], [a, GATE + 1.9, a.len], [b, 0, b.len]]) f.block(...at(e, (t0 + t1) / 2), ...e.n, t1 - t0, -drop, 0.6, 0.09, GRANITE);
+  const piece = (e, t0, t1, y0) => f.quad(BRICK, up(at(e, t0), y0), up(at(e, t1), y0), up(at(e, t1), EAVES), up(at(e, t0), EAVES), [e.n[0], 0, e.n[1]]);
+  piece(a, 0, GATE - 1.9, -drop); piece(a, GATE - 1.9, GATE + 1.9, 4.87); piece(a, GATE + 1.9, a.len, -drop); piece(b, 0, b.len, -drop); for (const e of front) corbels(f, e, EAVES - 0.08);
   for (const e of back.slice(0, 2)) f.quad(BRICK, up(e.a, -drop), up(e.b, -drop), up(e.b, FLAT + 0.15), up(e.a, FLAT + 0.15), [e.n[0], 0, e.n[1]]);
-  bay(f, a, 3.28); gateway(p, f, a, 8.2);
+  bay(f, a, 3.28); gateway(p, f, a, GATE);
   for (let i = 0; i < 4; i++) bay(f, b, ((i + 0.5) * b.len) / 4);
   f.drain(a, 0.35, -drop, EAVES - 0.1, { out: 0.22, hex: ZINC }); f.drain(b, b.len - 0.35, -drop, EAVES - 0.1, { out: 0.22, hex: ZINC }); f.drain(b, b.len / 2, -drop, EAVES - 0.1, { out: 0.22, hex: ZINC });
   // Glass from the eaves up to the planted roof.
@@ -99,11 +100,11 @@ function bay(f, e, t) {
 /** The gateway, filled with green boards; double door, arched glass over it. */
 function gateway(p, f, e, t) {
   const [x, z] = at(e, t), n = [e.n[0], 0, e.n[1]], P = (u, v, d) => [x + e.n[1] * u + e.n[0] * d, v, z - e.n[0] * u + e.n[1] * d], flat = (hex, u0, u1, v0, v1, d) => f.quad(hex, P(u0, v0, d), P(u1, v0, d), P(u1, v1, d), P(u0, v1, d), n);
-  f.window(x, z, ...e.n, 0.02, 3.8, 4.85, { frame: PANEL, fw: 0.06, out: 0, depth: 0.3, glass: PANEL, bars: [0, 0] });
-  const D = -0.24, arc = (r, k) => [Math.cos((k * Math.PI) / 10) * r, 2.85 + (r / 1.24) * (0.55 + 0.72 * Math.sin((k * Math.PI) / 10))]; // half of the glass is upright, the rest an arch
+  const D = -0.28, arc = (r, k) => [Math.cos((k * Math.PI) / 10) * r, 2.85 + (r / 1.24) * (0.55 + 0.72 * Math.sin((k * Math.PI) / 10))]; // half of the glass is upright, the rest an arch
   for (const [hex, r, d] of [[GREEN, 1.36, D], [LIT, 1.24, D + 0.02]]) { flat(hex, -r, r, 2.85, 2.85 + 0.55 * (r / 1.24), d); for (let k = 0; k < 10; k++) f.tri(hex, P(0, 3.4, d), P(...arc(r, k), d), P(...arc(r, k + 1), d), n); }
   for (const u of [-0.62, 0, 0.62]) flat(GREEN, u - 0.04, u + 0.04, 2.85, 3.4 + 0.72 * Math.sqrt(1 - (u / 1.24) ** 2), D + 0.05);
   for (const v of [3.2, 3.6]) f.fine.quad(GREEN, P(-1.2, v, D + 0.05), P(1.2, v, D + 0.05), P(1.2, v + 0.04, D + 0.05), P(-1.2, v + 0.04, D + 0.05), n);
+  flat(PANEL, -1.9, 1.9, -0.3, 4.87, D - 0.02); for (const s of [-1, 1]) f.quad(BRICK, P(s * 1.9, -0.3, D - 0.02), P(s * 1.9, 4.87, D - 0.02), P(s * 1.9, 4.87, 0), P(s * 1.9, -0.3, 0), [-s * e.n[1], 0, s * e.n[0]]); f.quad(BRICK, P(-1.9, 4.87, D - 0.02), P(1.9, 4.87, D - 0.02), P(1.9, 4.87, 0), P(-1.9, 4.87, 0), [0, -1, 0]);
   flat(DOOR, -1.3, 1.3, 0.05, 2.76, D + 0.03); for (const s of [-1, 1]) { const a = s * 0.65; flat(DARK, a - 0.44, a + 0.44, 1.2, 2.5, D + 0.04); flat(LIT, a - 0.41, a + 0.41, 1.23, 2.47, D + 0.06); } flat(DARK, -0.015, 0.015, 0.05, 2.76, D + 0.05); flat(STONE, 0.06, 0.09, 1, 1.25, D + 0.09);
   for (const s of [-1, 1]) for (let v = 0.55; v < 4.8; v += 0.62) { const u = [s * 1.42, s * 1.86].sort((c, d) => c - d); f.fine.quad(GREEN, P(u[0], v, D), P(u[1], v, D), P(u[1], v + 0.05, D), P(u[0], v + 0.05, D), n); } // ledges between the boards
   p.box(0.22, 0.34, 0.14, DARK, ...P(-2.45, 2.35, 0.1)); // lamp
