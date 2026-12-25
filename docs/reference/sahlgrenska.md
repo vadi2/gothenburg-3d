@@ -28,6 +28,7 @@ city's base map (Baskarta, CC0); a **guess** is marked. Looks: `src/buildings/di
   long, where the photo shows the fold across the roof. In the photo that step is a steep strip of sheet; in the game it is a wall. Salmon walls: the strips of wall seen from above at the south-western ends. **Guess:** the height of the
   porch at -605,2409. Left out: the bays of grey sheet at the south-western ends.
 - Left out: the dark field (solar panels?) in the street slope of -411,2597, the small dormers of the nursing home.
+- The long low house at -614,2754 has a rib across its dark roof every 2.9 m, the two next to a dark field white (photo of 2025, the same in 2023). **Guess:** that the dark field is glass, the height of the ribs, and the low edge round the roof.
 - **Guess:** the walls of most later houses, floors of the wings.
 - **Three covered walkways** in a line from Medicinareberget to the hospital (`src/features/landmarks/per-dubbsgatan-walkway.js`), heights in the game, roof edges from the base map: over Medicinaregatan, -350,2564, roof at 66.3 m,
   under it the road at 57; over Per Dubbsgatan, -337,2620, roof at 54.2; over Blå stråket, -332,2685, roof at 54.7 m, 18 m over the square, on two pairs of thick round columns, 9 m to each side of the middle (their shadows in the photo of 2025).
