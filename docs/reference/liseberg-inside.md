@@ -40,6 +40,17 @@ Named in the report and on its map, but without a photo: an old **storehouse of 
 **The big wheel**: on the hill at **1368.9,1245** (the city's aerial photos), white, 60 m high, 42 closed cabins with dark glass. **The tower** beside it, at 1425.9,1319.7: 116 m high, a grey shaft of 3.1 m, an eight-sided crown that widens upwards, a ring of 36 seats that takes 100 s up and falls at some 110 km/h
 ([Lisepedia](https://lisepedia.liseberg.se/attraktioner/atmosfear), the park's own encyclopedia). *Game*: both since the round that moved the wheel; before that it stood at 1458,1353, where roller coasters really stand, and the tower was missing.
 
+**The four large roller coasters**, from the city's survey (`anlaggningar_l` in the open base map, heights included; `pipeline/coasters.py`) and the aerial photo of 2025. Lengths as published by the park.
+
+| Ride | Where (x, z) | Colours (a) |
+|---|---|---|
+| Wooden, 1070 m | 1709 to 1779, 1479 to 1596, on the east side, over its own white station house | Pale tan timber, grey steel on the rails |
+| The one that falls straight down, 700 m | 1615 to 1718, 1499 to 1664, west of the wooden one, with tunnel mouths at 1621,1544 and 1621,1512 | Track golden sand `#d8b47c`, supports pale blue-grey `#a6bfca` |
+| Down the hill, 1340 m | 1433 to 1576, 1355 to 1547, on the hill | Track and supports nearly white |
+| Shot up the hill, 1381 m, seven times upside down | 1397 to 1584, 1233 to 1506, along the hill and past the wheel | Track grey-green `#7b8c7f`, supports cream `#dde1d3` |
+
+*Game*: all four since the round after the paintings, with trains that run from 10 to 23. Guesses: the pieces the survey lacks (about a fifth of the wooden one, little of the others), the speeds (worked out from the heights), where each support stands, colours and shapes of the trains, how long they stop.
+
 **Most of the ground is pinkish, not cream.** In the photos red-pink clinker or concrete stones, `#ddc5be` in sun and `#bb8e84` along the restaurant; before the stage pink-grey asphalt `#cbb0a5`, crossed by two flat, red-brown ribbed strips side by side in a strip of greyer asphalt (covers of drains or cables, a); by the theatre medium grey asphalt, `#9c8482` to `#c7bbb6`; grey stones at the old restaurant's west tower (gone since).
 Before the gate pale pinkish slabs `#cabcba` with a dark ribbed band, small setts only round the ticket booths. *Game*: cream-white paving nearly everywhere, and trees in a few places only.
 What the photos have and the game lacks: flower strips and boxes along nearly every wall, clipped hedges, white low fences, awnings, white lamps with many globes.

@@ -142,14 +142,19 @@ once paths were as wide as they are, met kerbs and decks without a step, and sto
 |---|---|---|---|
 | No path or lane within 5 m of the real one | 856 m | 234 m | north bank at -1013, -939, 212 m; the underpass at -536, -1503 |
 | Narrower than 2 m, or than 1.5 m if one-way | 27.3 km | 36 m | Skånegatan at 1051, 301, 18 m |
-| Steps of over 6 cm | 260 places | 27 places | 8 on Dag Hammarskjöldsleden, 6 on the south bank; the highest, 43 cm, at -378, -1502 |
-| Wall or water in the way | 2 or 3 places | 3 places | 235, -606; 1253, 1143 |
-| Something standing on it | 33 places | 5 places | rails at both ends of Älvsborgsbron, -3711, 2247; masts at 1187, 1107, -863, 2343 and 2085, 2832 |
+| Steps of over 6 cm | 260 places | 10 places | a hump in the ground beside a bridge end on Dag Hammarskjöldsleden; the highest step, 43 cm, at -378, -1502 |
+| Wall or water in the way | 2 or 3 places | 1 place | 1598, 1079, and that is a passing tram |
+| Something standing on it | 33 places | 4 places | masts at 1187, 1107, -863, 2343 and 2085, 2832; a fence at -4000, 1487 |
 
 "Now" is 25 December. The 212 m on the north bank are not a gap in the game: the map has a temporary path there, across a building site, and the game keeps the whole path beside it.
 A lane painted on the street for bikes only counts as a path since that day.
+
+**Below the end of a bridge** a path used to run over a hill 1 to 4 m high and into a wall. `pipeline/level_streets.py` kept the ground still below the first 8 m of every deck; now
+only below the first 2 m, and up to 8 m nothing may rise (`LANDS`). And a deck was solid down to the ground wherever it is lower than 2.5 m: 37 streets and paths went through such a wall, 14 of
+them cycle paths. It stands open now where someone passes below with 2 m of room (`src/bridges/passages.js`).
 
 **Where a bridge ends** the path used to jump 11 to 45 cm, for three reasons. All three are repaired, the first two in `src/bridges/plan.js`, the third in `ctx.heightAt` of `src/features/bridges.js`:
 the deck kept its full thickness of 14 to 19 cm above the ground up to its last metre, while a path on the ground lies 8 cm up; a river
 bridge rested on a smoothed ground, up to 13 cm off the real one; and the deck went on as a level floor for 2 to 3 m past its end, over
 ground that falls away.
+- **Rondo, Liseberg's northern entrance (1520, 1107)**, aerial photos of 2023 and 2025 (CC0) and the base map: bikes pass on the pavement of Örgrytevägen, before the hedge. Along the hall lies planting 2 to 4 m deep, with a stair at (1516, 1110) as the only way through; OpenStreetMap draws the cycle path there.
