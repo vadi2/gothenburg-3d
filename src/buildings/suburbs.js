@@ -16,6 +16,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `bend`: 1 for a house round a corner, whose ridge turns with its walls: a hip on the outside, no gable towards the street.
  * `blind`: all walls without windows, in the colour of `gable`.
  * `board`: height of the roof edge in metres.
+ * `steep`: 1 where the `pitch` holds however low the walls (else a roof is at most 0.8 times as high as they are).
  * `boxes`: { col, every, sill, to }, two box dormers of sheet for every home of a row, or with { at, wide } instead of `every` boxes of `wide` windows at these parts of the length; its `pitch` then holds however low the walls; without `col` in the colour of the roof; `to`: only on the slope that faces this way, [east, north].
  * `brick`: laid in brick; with WOOD: dark stained boards without white trim.
  * `cap`: colour of the roof edge, on small houses too.
@@ -43,6 +44,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `h`: height in decimetres and how much it varies.
  * `hall`: so many rows of windows, however high the walls.
  * `hearth`: 1 for a chimney on a home under 60 m2 too.
+ * `highest`: with `steep`, how many metres the ridge may rise over the eaves.
  * `hood`: a low box with a ridged roof in the middle of the ridge, [half its length, half its width, height, wall, 1 for brick, roof in another colour].
  * `hues`: { cols, every }, a long front painted as several houses side by side, a new colour about every so many metres.
  * `iron`: 1 for stacks of iron balconies on a STONE house.
@@ -73,7 +75,6 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `stack`: one brick chimney on the flat roof, 0: none on a ridged one.
  * `stairLine`: a dark line of windows up the middle, see clad.js.
  * `stairwell`: small windows above the stairwells, stone round the doors, teeth of brick under the eaves, a bay window, see districts/stairwells.js.
- * `steep`: the roof is as steep as `pitch` over low walls too, where its height otherwise stops at 0.8 of theirs, and up to 7 m high instead of 5.
  * `street`: its ground floor stands at the lowest corner, by the street, with the slope behind it, instead of on a high foot.
  * `streetFoot`: 1 for a `foot` only on the outside, not round the yard.
  * `stretch`: [{ to, from, upto, col }], another colour, smooth, on the walls over 12 m that face `to`, between parts of their length seen from the street left to right; not with `foot`.

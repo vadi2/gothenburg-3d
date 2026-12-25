@@ -19,7 +19,7 @@ export function nameLooks(prefix, houses) {
   const kinds = [...new Set(houses.map((h) => JSON.stringify(h[2])))];
   return {
     LOOKS: Object.fromEntries(kinds.map((k, i) => [prefix + i, JSON.parse(k)])),
-    named: houses.map(([x, z, look]) => [x, z, prefix + kinds.indexOf(JSON.stringify(look))]),
+    named: houses.map(([x, z, look, ...rest]) => [x, z, prefix + kinds.indexOf(JSON.stringify(look)), ...rest]),
   };
 }
 
