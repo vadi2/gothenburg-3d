@@ -1,0 +1,44 @@
+// Between Hjalmar Brantingsgatan and Herkulesgatan, east of Vågmästareplatsen: the old bolt factory, the brick houses at its gate, the police station and two large brick houses.
+// Plans, heights at the eaves, which part is higher than which: the city's base map; cut in pipeline/blocks/hjalmar_brantingsgatan.py. Roofs: its aerial photo of 2025.
+// Walls: a photo from the air in the city's study of the street (docs/reference/photos.md, `vagmastareplatsen`), which shows the sides towards the south and the west.
+// Guesses: the windows on every other side, and all of the walls of the factory's northern part but their brick.
+import { INDUSTRY, LAMELLA } from '../styles.js';
+import { settlePostwar } from '../postwar.js';
+
+const FELT = '#4d5458', SHEET = '#7f898e', GLASS = '#a9b1b3', PLAIN_ROOF = { hearth: 0, stack: 0, lights: 0 };
+const brick = (col, more) => ({ style: LAMELLA, plain: 1, walls: [col], brick: 1, ...PLAIN_ROOF, ...more });
+/** Something of one colour that stands on a roof, up to `h` metres above the ground. */
+const box = (h, col, ring, more) => ({ ring, h, wall: col, gable: col, blind: 1, cap: col, noPlant: 1, ...more });
+const factory = (more) => ({ style: INDUSTRY, walls: ['#80503f'], brick: 1, ...PLAIN_ROOF, ...more });
+const flat = { roof: 'flat', cap: '#6c7375', board: 0.35, deck: ['#59646a'], noPlant: 1 };
+
+export const LOOKS = {
+  // The factory: the long hall with a lantern of sheet along its ridge, the higher end with two roof lights, flat halls behind them, a chimney.
+  boltHall: factory({ hall: 1, roof: 'gabled', pitch: 0.12, felt: FELT, tower: [box(8.9, SHEET, [-1022.5, 1445, -1020.5, 1447, -985.5, 1411, -987.5, 1409])] }),
+  boltEnd: factory({ hall: 2, roof: 'gabled', pitch: 0.1, felt: FELT, tower: [box(11.7, GLASS, [-980.5, 1398, -977.5, 1400.3, -970.2, 1392.5, -973.2, 1389.7]), box(11.7, GLASS, [-968.2, 1384.8, -965.3, 1387, -957.8, 1378.5, -960.8, 1376.2])] }),
+  boltMiddle: factory({ hall: 1, ...flat, tower: [box(11.8, '#80503f', [-981.2, 1437.2, -979.8, 1437.2, -979.8, 1435.8, -981.2, 1435.8], { brick: 1 })] }),
+  boltFlat: factory({ hall: 1, ...flat }),
+  boltShops: factory({ hall: 3, ...flat, cap: '#a5483c' }),
+  // Herkulesgatan 3: brick under pale sheet.
+  gateHouse: brick('#7d4a3b', { hall: 2, roof: 'gabled', pitch: 0.3, sheet: [SHEET] }),
+  gateLean: brick('#7d4a3b', { hall: 1, roof: 'flat', cap: SHEET, board: 0.15, deck: [SHEET], noPlant: 1 }),
+  gateShed: brick('#6f4538', { hall: 1, roof: 'gabled', pitch: 0.35, sheet: ['#59636a'] }),
+  // The police station of two floors round a small yard, brown tiles falling both ways.
+  kvillePolice: brick('#a0674f', { hall: 2, roof: 'hipped', pitch: 0.36, felt: '#83594b' }),
+  // Four floors of brick, 60 m long, under red sheet.
+  redRange: brick('#96553f', { hall: 4, roof: 'gabled', pitch: 0.36, sheet: ['#a5443c'] }),
+  redRangeEnd: brick('#96553f', { hall: 1, roof: 'flat', cap: '#4d5458', board: 0.3, deck: [FELT], noPlant: 1 }),
+  // Three high floors of brick with pale windows; brown tiles, and white sheet on the western wing.
+  kvilleYard: brick('#a8694f', { hall: 3, roof: 'hipped', pitch: 0.36, felt: '#94644f' }),
+  kvilleYardWhite: brick('#a8694f', { hall: 3, roof: 'gabled', pitch: 0.12, sheet: ['#dfe0dc'] }),
+};
+
+// A point inside each house (metres east and north), its look, its height at the eaves.
+const HOUSES = [
+  [-1000, 1430, 'boltHall'], [-969, 1389, 'boltEnd'], [-991, 1443, 'boltMiddle'], [-958, 1446, 'boltFlat'], [-953, 1413, 'boltFlat'], [-924, 1430, 'boltShops'],
+  [-1024, 1384, 'gateHouse', 7.6, 2], [-1012, 1382, 'gateLean'], [-1019, 1401, 'gateLean'], [-1042, 1394, 'gateHouse', 5.2, 2], [-1038, 1418, 'gateShed'], [-1026, 1410, 'gateHouse', 8.6, 2],
+  [-1255, 1428, 'kvillePolice', 6.6, 2], [-1127, 1443, 'redRange', 12.3, 2], [-1133, 1476, 'redRangeEnd'],
+  [-1062, 1450, 'kvilleYard', 11.1, 2], [-1089, 1443, 'kvilleYardWhite', 11.1, 2],
+];
+
+export const settle = (buildings) => settlePostwar(buildings, HOUSES);
