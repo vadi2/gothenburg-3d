@@ -2,7 +2,7 @@
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. far-yards.js draws them; the houses are in src/buildings/districts/kviberg-tram.js (T54).
 
 /** A strip `wide` metres wide along these points. */
-const strip = (wide, line) => {
+export const strip = (wide, line) => {
   const side = (s) => line.map(([x, z], i) => {
     const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
     return [x - ((b[1] - a[1]) / l) * s, z + ((b[0] - a[0]) / l) * s];
@@ -10,7 +10,7 @@ const strip = (wide, line) => {
   return [...side(wide / 2), ...side(-wide / 2).reverse()];
 };
 /** Points on a circle, from and to in degrees (0 east, 90 south). */
-const arc = (x, z, r, from, to, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const a = ((from + ((to - from) * i) / n) * Math.PI) / 180; return [x + r * Math.cos(a), z + r * Math.sin(a)]; });
+export const arc = (x, z, r, from, to, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const a = ((from + ((to - from) * i) / n) * Math.PI) / 180; return [x + r * Math.cos(a), z + r * Math.sin(a)]; });
 
 /** Asphalt: outlines, then their holes. */
 export const TRAM_YARDS = [
@@ -103,7 +103,7 @@ export const TRAM_COURTS = [
 ];
 
 /** A hedge along a line, in pieces short enough for a slope, `rows` abreast, as PLACE_ROWS in harlanda-places.js. */
-const hedge = (high, line, rows = 1, kind = 'hedge') => line.slice(1).flatMap(([u, v], i) => {
+export const hedge = (high, line, rows = 1, kind = 'hedge') => line.slice(1).flatMap(([u, v], i) => {
   const [x, z] = line[i], long = Math.hypot(u - x, v - z), dx = (u - x) / long, dz = (v - z) / long, n = Math.ceil(long / 6);
   return Array.from({ length: n * rows }, (_, k) => {
     const at = ((k % n) + 0.5) * (long / n), off = (Math.floor(k / n) - (rows - 1) / 2) * 0.95;

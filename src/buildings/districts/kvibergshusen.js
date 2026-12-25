@@ -23,10 +23,12 @@ const home = (tile, more) => ({ style: LAMELLA, walls: ['#ddd5c4'], brick: 0, ro
 // ---- Kvibergshusen: white, 240 metres long; to the west balconies all along, in turn behind blue glass and dark red, to the east strips of small red ones set in the wall
 const WEST = left(74), EAST = right(74);
 const SOUTH_SLAB = [3546.4, -3481.8, 3612.8, -3712.5]; // its western wall, from south to north
+/** One of the lift houses on its roof, `down` metres from the northern end, in the eastern half of it: [east, north, …]. */
+const liftHouse = (down) => ({ ring: [[-4, 5.6], [4, 5.6], [4, 11.4], [-4, 11.4]].flatMap(([u, v]) => { const x = 3612.8 + WEST[1] * -(down + u) + EAST[0] * v, n = 3712.5 - EAST[0] * (down + u) + EAST[1] * v; return [x, n]; }), h: 38.4, wall: '#d6d8d6', brick: 0, cap: '#a9aeae', style: LAMELLA, noPlant: 1, deck: FELT, blind: 1, gable: '#d6d8d6' });
 const kvibergSouth = flats('#e8e8e5', [
   ...[[0.125, '#8da3b3'], [0.375, '#8da3b3'], [0.625, '#5d3a40'], [0.875, '#5d3a40']].map(([shift, rail]) => ({ to: WEST, at: along(...SOUTH_SLAB, 10, shift), w: 5.7, deep: 1.5, rail, field: '#d9dad6' })),
   { to: EAST, every: 24, w: 4.2, deep: 0.35, rail: '#8b3f45', field: '#b98d8b' },
-], { gable: '#7c3b3f', cap: '#6d7478' });
+], { gable: '#7c3b3f', cap: '#6d7478', noPlant: 1, tower: Array.from({ length: 9 }, (_, i) => liftHouse(18 + i * 25.3)) });
 const kvibergNorth = flats('#e2ded2', [{ to: WEST, every: 7.6, w: 6.6, deep: 1.6, rail: '#6f94b4', field: '#d9d8d0' }], { cap: '#dcdedd' });
 
 // ---- the ring at Gregorianska gatan: slabs of red brick with small balconies towards the yard, round towers with three corners in pale blue sheet
@@ -52,7 +54,7 @@ const gabledFlats = (deg, more) => tiled('#ddd6c6', ORANGE, [row(right(deg), '#c
 export const { LOOKS, named: HOUSES } = nameLooks('kvibergshusen', [
   [3585.9, -3595.3, kvibergSouth, 0, 0, FELT, 12], [3548.7, -3760.6, kvibergNorth, 0, 0, FELT, 14],
   // The new house by the barracks, five floors and, in the corner, many more; panels on its roof
-  [3677.8, -3782.4, flats('#a9b59c', [row(right(74), '#5f6f5c', 7.5, 3.4), row(left(74), '#5f6f5c', 7.5, 3.4)], { fresh: 1 }), 0, 0, FELT, 9],
+  [3677.8, -3782.4, flats('#a9b59c', [row(right(74), '#5f6f5c', 7.5, 3.4), row(left(74), '#5f6f5c', 7.5, 3.4)], { fresh: 1, noPlant: 1, solar: { at: [[3651, -3764, 3676, -3757, 5], [3649.5, -3758.5, 3684, -3748.5, 5], [3687, -3757, 3700.5, -3806, 5], [3692.5, -3757, 3705, -3803, 5]] } }), 0, 0, FELT, 9],
   // The nursery school with panels on its roof, the workshops and garages west of the slabs
   [3619.7, -3770.1, { style: MODERN, walls: ['#cfc7b6'], brick: 0, roof: 'flat', felt: '#8897a0', cap: '#e5e6e2', noPlant: 1, solar: { at: [[3598.5, -3776, 3617, -3771, 9]] } }],
   [3512.7, -3762.9, flat('#8f8a80', '#59646c')], [3652, -3690.6, flat('#7a3f3c', '#72828a')], [3521.1, -3693.3, flat('#b5b2a8', '#6c7c88')], [3504.4, -3698.2, flat('#b5b2a8', '#5a6a74')], [3538.5, -3688.1, flat('#8a5a4c', '#66768a')],
@@ -89,7 +91,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kvibergshusen', [
   ...all(flat('#8f8a80', '#4c5a66'), [[3292.4, -4601.1], [3318.3, -4604.5], [3318.2, -4623.4], [3321.2, -4706.4], [3321.7, -4725.7], [3394.7, -4788.1]]),
 
   // By Kortedala's southern streets: the shop, the church round its small court, the nursery school and the schools
-  [3719.3, -4518.3, { style: MODERN, walls: ['#b8a688'], brick: 1, roof: 'flat', felt: '#59646c', cap: '#d6d3c9' }], [3655.5, -4568.8, { style: MODERN, walls: ['#9c6a50'], brick: 1, roof: 'flat', felt: '#6b7b83', cap: '#7fa394', noPlant: 1 }],
+  [3719.3, -4518.3, { style: MODERN, walls: ['#b8a688'], brick: 1, roof: 'flat', felt: '#59646c', cap: '#d6d3c9' }], [3655.5, -4568.8, { style: MODERN, walls: ['#9c6a50'], brick: 1, roof: 'flat', felt: '#6b7b83', cap: '#7fa394', noPlant: 1, tower: [{ ring: [3654, 4588, 3671, 4590.5, 3673.8, 4571.5, 3656.8, 4568.7], h: 7.2, wall: '#9c6a50', brick: 1, cap: '#7fa394', top: '#7fa394', noPlant: 1 }] }],
   [3745.6, -4571.1, { style: MODERN, walls: ['#cdbf9f'], brick: 0, roof: 'flat', felt: '#9b8883', noPlant: 1 }], ...all({ style: MODERN, walls: ['#a8704f'], brick: 1, roof: 'flat', felt: '#717474', cap: '#c9ccc8' }, [[3685.2, -4678.9], [3723.8, -4700.3]]),
 
   // Halvsekelsgatan

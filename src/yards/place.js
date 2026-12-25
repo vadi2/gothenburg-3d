@@ -35,6 +35,7 @@ import { FLATS_ROWS } from './motorway-flats-gardens.js';
 import { YARD_TABLES } from './anggarden-yards.js';
 import { PAVILION_ROWS } from './pavilion-garden.js';
 import { PLACE_ROWS } from './harlanda-places.js';
+import { HUSEN_HEDGES } from './kvibergshusen-yards.js';
 import { TRAM_HEDGES } from './kviberg-tram-yards.js';
 import { ROW_BOARDS, ROW_HEDGES, ROW_TABLES } from './harlanda-rows.js';
 import { layersOf } from '../core/spare-time.js';
@@ -183,7 +184,7 @@ export function* placeRows(ctx) {
     const road = anyRoad(x, z, 5), hit = post(x, z, 0.25);
     return !ctx.blockedAt(x, z) && !(road && road.dist < (road.seg.width || 2) / 2 + 0.4) && !hit && !doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR);
   };
-  for (const [i, [x, z, dx, dz, len, high, kind = high ? 'hedge' : 'shrubs']] of [...GARDEN_ROWS, ...ROW_HEDGES, ...PLACE_ROWS, ...FLATS_ROWS, ...PAVILION_ROWS, ...TRAM_HEDGES].entries()) {
+  for (const [i, [x, z, dx, dz, len, high, kind = high ? 'hedge' : 'shrubs']] of [...GARDEN_ROWS, ...ROW_HEDGES, ...PLACE_ROWS, ...FLATS_ROWS, ...PAVILION_ROWS, ...TRAM_HEDGES, ...HUSEN_HEDGES].entries()) {
     const steps = Math.max(4, Math.ceil(len / 0.3)), at = (k) => (k / steps - 0.5) * len;
     let from = 0, best = [0, 0];
     for (let k = 0; k <= steps; k++) {
