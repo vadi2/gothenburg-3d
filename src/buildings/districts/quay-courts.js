@@ -10,7 +10,7 @@ const ridged = (sheet, ridge, balcony, more) => home({ roof: 'gabled', pitch: 0.
 /** A house at the end of a row: hipped towards the water. */
 const last = (ridge) => ridged(RED, ridge, rails(SOUTH), { hipAt: SOUTH });
 /** A lower house of the block of brick and plaster: brick to the street, plaster to the yard, tiles above. */
-const low = (street, ridge) => home({ roof: 'gabled', pitch: 0.28, felt: TILES, ridge, clad: { col: BRICK, brick: 1, faces: [{ to: street }] }, balcony: rails(street.map((c) => -c)) });
+const low = (street, ridge, ...more) => home({ roof: 'gabled', pitch: 0.28, felt: TILES, ridge, clad: { col: BRICK, brick: 1, faces: [street, ...more].map((to) => ({ to })) }, balcony: rails(street.map((c) => -c)) });
 const CURVE = [0.6, -0.8], WEST_LEG = [-0.19, 0.98], EAST_LEG = [0.05, 1];
 
 // Middle of each part, x east and z south in metres and its look. Their solar panels are in solar-west.js.
@@ -26,9 +26,9 @@ const PARTS = [
   [-2778.4, 561.7, ridged(RED, EAST_LEG, rails())], [-2778.7, 569.1, ridged(RED, EAST_LEG)],
   [-2822.3, 554.2, ridged(RED, WEST_LEG)], [-2819.6, 569.5, ridged(RED, WEST_LEG, rails())],
   [-2780.2, 581.1, last(EAST_LEG)], [-2814.2, 587.8, last(WEST_LEG)],
-  // Further east: high corners and ends under red sheet, and lower houses under tiles between them.
+  // Further east: corners and ends under red sheet, mostly higher than the houses under tiles between them.
   [-2750.1, 524.9, ridged(RED, [-0.02, 1], rails())], [-2755.6, 570.4, last([0.06, 1])], [-2718.2, 561.8, last([-0.02, 1])], [-2715.9, 526.9, ridged(RED, [0, 1], rails())],
-  [-2755.3, 546.3, low([-1, 0.05], [0.09, 1])], [-2734.4, 524.8, low([0.22, 0.98], [0.98, -0.22])], [-2717.6, 540.2, low([1, 0.05], [0, 1])],
+  [-2755.3, 546.3, low([-1, 0.05], [0.09, 1], [-0.67, -0.74])], [-2734.4, 524.8, low([0.22, 0.98], [0.98, -0.22])], [-2717.6, 540.2, low([1, 0.05], [0, 1])],
   ...all(flat(GREY_BLUE, { noPlant: 1 }), [[-2817.1, 539.3], [-2801.4, 524.6], [-2784.3, 519.4], [-2776.9, 534.9], [-2778, 554.6], [-2778.8, 573.2], [-2821.6, 559], [-2816.7, 580.5]]),
 ];
 

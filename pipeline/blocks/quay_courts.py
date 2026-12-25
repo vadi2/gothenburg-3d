@@ -37,7 +37,7 @@ BLOCKS = [
         (16.6, [-28236,-5796,-28228,-5837,-28098,-5815,-28106,-5786,-28121,-5789,-28124,-5774]),  # -2817,-581 stair, 54 m2
         (18.4, [-28228,-5837,-28209,-5941,-28056,-5899,-28079,-5814,-28098,-5815]),  # -2814,-587 south-west, 151 m2
     ]),
-    # The block of brick and plaster to the east, high corners and ends under red sheet and lower houses under tiles between them
+    # The block of brick and plaster to the east, corners and ends under red sheet, mostly higher than the houses under tiles between them
     ((-27227, -5330), 16, [
         (16.5, [-27425,-5166,-27460,-5277,-27468,-5365,-27577,-5365,-27572,-5133]),  # -2751,-522 north-west, 269 m2
         (14, [-27468,-5365,-27485,-5560,-27596,-5560,-27594,-5539,-27637,-5500,-27577,-5386,-27577,-5365]),  # -2754,-544 west, lower, 249 m2
