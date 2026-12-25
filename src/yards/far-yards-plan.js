@@ -1,6 +1,6 @@
 // Car parks and yards of asphalt round the estates east of x 4640: Stabbegatan, Robertshöjd, Spåntorget, the hospital, and the one by Härlanda tjärn in the south.
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. Drawn by src/features/far-yards.js, as the height grid and the car parks of the city end at x 4784 (T56).
-import { KVIBERG, KVIBERG_ROWS } from './kviberg-yards.js';
+import { KVIBERG } from './kviberg-yards.js';
 
 import { ROWS as ROWS_OF_TWINS } from '../buildings/districts/stockvagnsgatan.js';
 
@@ -252,7 +252,6 @@ export const PLAY = [
 
 /** Rows of bays: the middle of the first and of the last (x, z), how many, which way they are driven into (degrees, 0 east, 90 north), how many of a hundred had a car on the photo. */
 export const ROWS = [
-  ...KVIBERG_ROWS,
   [4983.5, -1437.7, 5020.2, -1437.7, 12, 50, 83], [4983.5, -1444.4, 5020.2, -1444.4, 12, 50, 67], // north of the children's hospital; their empty eastern ends: the two rows of 7 below
   [5016, -1480, 5043.2, -1480, 11, 90, 0], [5016, -1475, 5043.2, -1475, 11, 90, 20],
   [4803.5, -1553, 4833, -1553, 13, 90, 92], [4805, -1540, 4831, -1540, 11, 90, 100], [4808, -1534.5, 4831, -1534.5, 10, 90, 90], [4836, -1539, 4849, -1539, 6, 90, 100], [4836, -1533.5, 4849, -1533.5, 6, 90, 85],
