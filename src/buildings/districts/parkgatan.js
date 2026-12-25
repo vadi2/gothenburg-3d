@@ -50,7 +50,7 @@ export const LOOKS = {
   parkWorksRed: { style: INDUSTRY, hall: 1, walls: ['#9d917b'], roof: 'gabled', sheet: '#8d4540' },
   parkWorksDark: { style: INDUSTRY, hall: 2, walls: ['#3a3c40'], roof: 'flat', felt: '#b9bab8', cap: BLACK, board: 0.6 },
   parkGarage: { style: INDUSTRY, hall: 1, walls: ['#8f836c'], roof: 'gabled', sheet: '#874842' },
-  parkBrick: { style: MODERN, hall: 4, seed: 80, walls: ['#7d4335'], brick: 1, roof: 'hipped', felt: ORANGE, tiles: 1 },
+  parkBrick: { style: MODERN, hall: 4, seed: 80, walls: ['#7d4335'], brick: 1, roof: 'hipped', felt: '#bb8f74', tiles: 1, tower: { style: PLAIN, ring: [2443.5, -3692.5, 2451.9, -3690.1, 2460, -3718.3, 2453.5, -3720], h: 18.9, wall: '#bb8f74', cap: '#6f757b', top: '#6a7278', noPlant: 1 } }, // along the western wing a flat grey roof
   parkPavilion: { style: MODERN, hall: 1, walls: ['#5e4a44'], roof: 'flat', felt: '#c4d8d0', cap: '#d5e2dc', board: 0.6 },
   parkLongOffice: { style: LAMELLA, hall: 4, walls: ['#ab9c78'], tight: 1, plain: 1, roof: 'flat', felt: '#5f6462', cap: '#5d6064', board: 0.5 },
   parkLow: { style: LAMELLA, hall: 1, walls: ['#e0d8bf'], roof: 'flat', felt: '#5c5f62', cap: '#c9cbca', board: 0.4 },
@@ -144,18 +144,18 @@ const HOUSES = [
   [2277, 4060, 'parkForest', 143], [2283, 4023, 'parkForest', 143],
   // The villas up the slope, those that show in the photo.
   [2216, 3628, 'parkVillaWhiteOrange'], [2198, 3637, 'parkVillaWhiteBrown', 0, 0, ORANGE], [2094, 3664, 'parkVillaWhiteBrown', 0, 0, ORANGE], [2145, 3583, 'parkVillaWhiteDark'], [2250, 3508, 'parkVillaWhiteBrown', 0, 0, TAUPE],
-  [2280, 3500, 'parkVillaWhiteBrown', 0, 0, TAUPE], [2011, 3449, 'parkVillaWhiteOrange'], [2044, 3449, 'parkVillaWhiteBrown', 0, 0, ORANGE], [1945, 3511, 'parkVillaWhiteRed'], [1980, 3422, 'parkVillaWhiteBrown'],
-  [2059, 3557, 'parkVillaWhiteOrange'], [2025, 3571, 'parkVillaWhiteOrange'], [2040, 3563, 'parkVillaWhiteOrange'], [1841, 3540, 'parkVillaWhiteBrown'], [2262, 3546, 'parkVillaWhiteDark'],
-  [2140, 3664, 'parkVillaWhiteDark'], [2145, 3628, 'parkVillaWhiteDark'], [2058, 3673, 'parkVillaWhiteFlat'], [1994, 3585, 'parkVillaWhiteDark'], [2263, 3606, 'parkVillaWhiteOrange'],
-  [2167, 3577, 'parkVillaWhiteDark'], [2165, 3617, 'parkVillaWhiteBrownGambrel', 0, 0, TAUPE], [2202, 3520, 'parkVillaWhiteDark'], [1760, 3617, 'parkVillaWhiteDark'], [2203, 3597, 'parkVillaWhiteOrangeGambrel'],
-  [2225, 3514, 'parkVillaWhiteBrownGambrel', 0, 0, ORANGE], [1824, 3572, 'parkVillaWhiteBrownGambrel'], [2125, 3591, 'parkVillaCreamBrown', 0, 0, TAUPE], [2084, 3516, 'parkVillaCreamDark'], [2034, 3617, 'parkVillaCreamRed', 0, 0, ORANGE],
-  [1963, 3493, 'parkVillaCreamBrownGambrel'], [1940, 3484, 'parkVillaCreamBrownGambrel'], [2066, 3442, 'parkVillaCreamDark', 72], [2180, 3646, 'parkVillaYellowBrown', 0, 0, ORANGE], [2124, 3679, 'parkVillaYellowBrown', 0, 0, STONE_GREY],
-  [2237, 3555, 'parkVillaYellowBrown', 0, 0, ORANGE], [2228, 3586, 'parkVillaYellowBrown', 0, 0, DUN], [2176, 3528, 'parkVillaYellowBrown', 0, 0, ORANGE], [1964, 3454, 'parkVillaYellowBrown'], [2159, 3659, 'parkVillaYellowDark'],
+  [2280, 3500, 'parkVillaWhiteBrown', 0, 0, TAUPE], [2011, 3449, 'parkVillaWhiteOrange'], [2044, 3449, 'parkVillaWhiteBrown', 0, 0, ORANGE], [1945, 3511, 'parkVillaWhiteRed', 0, 0, '#747b7d'], [1980, 3422, 'parkVillaWhiteBrown', 0, 0, '#a3bab4'],
+  [2059, 3557, 'parkVillaWhiteOrange'], [2025, 3571, 'parkVillaWhiteOrange'], [2040, 3563, 'parkVillaWhiteOrange'], [1841, 3540, 'parkVillaWhiteBrown', 0, 0, ORANGE], [2262, 3546, 'parkVillaWhiteDark'],
+  [2140, 3664, 'parkVillaWhiteDark'], [2145, 3628, 'parkVillaWhiteDark'], [2058, 3673, 'parkVillaWhiteFlat'], [1994, 3585, 'parkVillaWhiteDark', 0, 0, '#bdb8b4'], [2263, 3606, 'parkVillaWhiteOrange'],
+  [2167, 3577, 'parkVillaWhiteDark'], [2165, 3617, 'parkVillaWhiteBrownGambrel', 0, 0, TAUPE], [2202, 3520, 'parkVillaWhiteDark'], [1760, 3617, 'parkVillaWhiteDark', 0, 0, ORANGE], [2203, 3597, 'parkVillaWhiteOrangeGambrel'],
+  [2225, 3514, 'parkVillaWhiteBrownGambrel', 0, 0, ORANGE], [1824, 3572, 'parkVillaWhiteBrownGambrel', 0, 0, PALE_RED], [2125, 3591, 'parkVillaCreamBrown', 0, 0, TAUPE], [2084, 3516, 'parkVillaCreamDark'], [2034, 3617, 'parkVillaCreamRed', 0, 0, ORANGE],
+  [1963, 3493, 'parkVillaCreamBrownGambrel', 0, 0, '#bb8579'], [1940, 3484, 'parkVillaCreamBrownGambrel', 0, 0, '#98836e'], [2066, 3442, 'parkVillaCreamDark', 72], [2180, 3646, 'parkVillaYellowBrown', 0, 0, ORANGE], [2124, 3679, 'parkVillaYellowBrown', 0, 0, STONE_GREY],
+  [2237, 3555, 'parkVillaYellowBrown', 0, 0, ORANGE], [2228, 3586, 'parkVillaYellowBrown', 0, 0, DUN], [2176, 3528, 'parkVillaYellowBrown', 0, 0, ORANGE], [1964, 3454, 'parkVillaYellowBrown', 0, 0, '#91847b'], [2159, 3659, 'parkVillaYellowDark'],
   [2156, 3534, 'parkVillaYellowDark'], [2049, 3491, 'parkVillaYellowDark', 0, 0, STONE_GREY], [2078, 3615, 'parkVillaGreyRed', 0, 0, PALE_RED], [2055, 3624, 'parkVillaGreyRed', 0, 0, ORANGE], [2025, 3493, 'parkVillaGreyBrown', 86, 0, DUN],
-  [1990, 3451, 'parkVillaGreyBrown', 66, 1], [2056, 3525, 'parkVillaYellowOrangeGambrel'], [1912, 3501, 'parkVillaGreyBrown'], [2304.6, 3494.3, 'parkPaleSheet'], [2217, 3561, 'parkVillaGreyDark', 0, 0, DUN],
-  [2074, 3645, 'parkVillaGreyDark'], [2095, 3633, 'parkVillaGreyBrown', 0, 0, DUN], [2118, 3624, 'parkVillaRustDark'], [1924, 3523, 'parkVillaGreyDark'], [1850, 3579, 'parkVillaGreyOrange', 0, 0, '#cd8672'],
-  [2316, 3524, 'parkVillaSlateDark'], [2035, 3526, 'parkVillaSlateDarkGambrel', 66, 1, DUN], [2078.4, 3478.9, 'parkFlatsDark'], [2082.3, 3459, 'parkGarageFlat'], [2087, 3699, 'parkVillaRustDark'], [1946, 3438, 'parkVillaRustBrown', 66, 1],
-  [1886, 3537, 'parkVillaRustBrownGambrel'],
+  [1990, 3451, 'parkVillaGreyBrown', 66, 1, ORANGE], [2056, 3525, 'parkVillaYellowOrangeGambrel'], [1912, 3501, 'parkVillaGreyBrown', 0, 0, '#4d5356'], [2304.6, 3494.3, 'parkPaleSheet'], [2217, 3561, 'parkVillaGreyDark', 0, 0, DUN],
+  [2074, 3645, 'parkVillaGreyDark'], [2095, 3633, 'parkVillaGreyBrown', 0, 0, DUN], [2118, 3624, 'parkVillaRustDark'], [1924, 3523, 'parkVillaGreyDark', 0, 0, '#a4babb'], [1850, 3579, 'parkVillaGreyOrange', 0, 0, '#cd8672'],
+  [2316, 3524, 'parkVillaSlateDark'], [2035, 3526, 'parkVillaSlateDarkGambrel', 66, 1, DUN], [2078.4, 3478.9, 'parkFlatsDark'], [2082.3, 3459, 'parkGarageFlat'], [2087, 3699, 'parkVillaRustDark'], [1946, 3438, 'parkVillaRustBrown', 66, 1, '#4a4e52'],
+  [1886, 3537, 'parkVillaRustBrownGambrel', 0, 0, ORANGE],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

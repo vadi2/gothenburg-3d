@@ -1,6 +1,8 @@
 // Car parks and yards of asphalt round the estates east of x 4640: Stabbegatan, Robertshöjd, Spåntorget, the hospital, and the one by Härlanda tjärn in the south.
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. Drawn by src/features/far-yards.js, as the height grid and the car parks of the city end at x 4784 (T56).
 import { KVIBERG } from './kviberg-yards.js';
+import { LANES as RING_LANES, PLACES } from './robertshojd-lanes.js';
+import { APRON, HEDGE, ROUND, WALKS } from './spantorget-walks.js';
 
 import { ROWS as ROWS_OF_TWINS } from '../buildings/districts/stockvagnsgatan.js';
 
@@ -12,6 +14,9 @@ const way = (wide, line) => {
   });
   return [...side(wide / 2), ...side(-wide / 2).reverse()];
 };
+
+/** The walks between the houses round Spåntorget, and the lanes and walks at Robertshöjd's half rings: outlines and holes. */
+export const WAYS = [...[...WALKS, ...RING_LANES].map(([wide, line]) => [way(wide, line)]), [APRON], ...PLACES];
 
 /** The lanes of Robertshöjd, each by a row whose front looks onto it (a row across the lane shares it): the middle of the row, the way its front looks, and how far the lane runs to the right and to the left for one who faces the front; metres. */
 const [EAST, NORTH] = [[0.859, 0.513], [0.513, -0.859]];
@@ -31,6 +36,7 @@ const drives = ([, , , , [x0, z0], [x1, z1], porches], i) => {
 /** Outlines, the first ring; the others are holes. */
 export const YARDS = [
   ...KVIBERG,
+  ...WAYS,
   // The way between the white houses on the hill east of Spåntorget, out in the west and back in the east, with two drives
   [way(5, [[5472.5, -998.7], [5481, -1005], [5488, -1013.7], [5496, -1030], [5506, -1045], [5514, -1056], [5525, -1062], [5540, -1064.2], [5550.5, -1062], [5555, -1056], [5553.2, -1045], [5546.6, -1035.5], [5536.7, -1018.3], [5528.6, -1003], [5520.4, -986.5], [5515.3, -975], [5513.9, -965], [5517.8, -956], [5523.7, -947.5]])],
   [[[5517.4, -1067], [5520.5, -1067.8], [5526, -1064.8], [5519, -1062]]], [[[5536.5, -1077.5], [5541.5, -1078.5], [5543.5, -1066.6], [5538.5, -1066.8]]],
@@ -49,6 +55,9 @@ export const YARDS = [
   [[[5350, -1285], [5350, -1271], [5342, -1258], [5336, -1240], [5334, -1222], [5336, -1200], [5337, -1190], [5320, -1190], [5320, -1222], [5324, -1240], [5331, -1255], [5331, -1264], [5340, -1277], [5347, -1286]]],
   [[[5311, -1248], [5322, -1250], [5320, -1240], [5318, -1222], [5312, -1220], [5312, -1235]]],
   [[[5446, -1320], [5455, -1324], [5484, -1319], [5482, -1310], [5480, -1300], [5487.5, -1290], [5487, -1281], [5484, -1269], [5467, -1272], [5463, -1264], [5446, -1265], [5445, -1285], [5447, -1300], [5445, -1312]]],
+  // The new quarter north of Stabbegatan: the street between the dark houses and the ends of the white ones, with room to park and turn
+  [[[4768.5, -1376.5], [4773, -1381], [4780, -1388.5], [4787, -1395], [4792, -1398], [4797, -1401.5], [4802, -1402], [4806, -1403.5], [4811.5, -1397.5], [4807, -1391], [4806.5, -1385], [4803, -1379.5], [4797, -1381], [4791.5, -1374], [4783, -1366.5], [4779, -1360], [4770, -1351.5],
+    [4761, -1343], [4756, -1337], [4748, -1329], [4742, -1326], [4738, -1317], [4733, -1307], [4727, -1298], [4714, -1303], [4721, -1317], [4731, -1332], [4738, -1343], [4745, -1351], [4753, -1358.5]]],
   // Stabbegatan: inside the ring round the wood
   [[[4667, -990], [4681, -990], [4680, -963], [4674, -957], [4673, -953], [4680, -951.5], [4684, -952], [4695, -931], [4730, -967.5], [4736, -962], [4733, -957], [4742, -952], [4745, -948], [4751, -949], [4770, -943], [4764, -935], [4759, -933],
     [4755, -935], [4748, -931], [4738, -921], [4731, -913], [4722, -912], [4690, -908.5], [4685, -913], [4673, -939], [4662, -962], [4661, -966]], [[4701, -918], [4701, -913.5], [4713, -913.5], [4715, -917], [4708, -916]]],
@@ -160,8 +169,20 @@ export const COURTS = [
   ['#4d8a55', [[5378.5, -907.5], [5392, -905], [5391, -897.5], [5377.5, -900.5]]],
   ['#a98f7a', [[5374.5, -911], [5384, -913], [5395, -912.5], [5398, -905], [5394.5, -896.5], [5388, -894], [5378, -896.5], [5374, -901.5]], [[5378.5, -907.5], [5392, -905], [5391, -897.5], [5377.5, -900.5]]],
   ['#bf9f7c', [[5391, -884], [5399.3, -887], [5404, -878], [5405.5, -870], [5400, -863], [5394, -861.5], [5391, -866], [5388, -870], [5392.5, -875]]],
+  ['#8a837a', ROUND],
   ['#bf9f7c', [[5341.5, -1024], [5350.5, -1028.5], [5354.5, -1021], [5348.5, -1013.5], [5342, -1010.5]]],
   ['#5f9a63', [[4910.5, -844], [4937, -860], [4947, -845], [4920, -828]]],
+  // The new quarter north of Stabbegatan: the court between its dark houses with a square where the footbridge from the street comes down, walks along the white ones and between them
+  ['#8a837a', way(4, [[4777, -1416], [4769, -1405], [4760, -1396], [4748, -1386.5], [4737, -1376], [4728, -1364], [4718, -1352], [4706, -1336], [4694, -1318]])],
+  ['#8a837a', [[4725, -1371.5], [4729.5, -1381], [4736, -1379.5], [4736.5, -1372], [4733, -1364.5], [4727.5, -1357.5], [4720.5, -1359.5]]],
+  ['#8a837a', way(2.4, [[4731, -1379], [4727, -1385], [4725, -1392], [4720, -1397.5], [4714.5, -1399]])],
+  ['#8a837a', [[4766.5, -1409], [4773, -1415], [4777, -1416], [4777, -1407], [4774, -1403], [4769, -1405]]],
+  ['#93897a', way(2.6, [[4806.5, -1384], [4814, -1375], [4821, -1366.5]])], ['#93897a', way(2.6, [[4780.5, -1361], [4789, -1352], [4798, -1342.8], [4804, -1343.5], [4811, -1350.5], [4813.5, -1357]])],
+  ['#93897a', way(2.6, [[4759, -1339], [4768, -1330.5], [4778, -1322], [4785, -1322.5], [4793, -1332.5], [4791, -1337.5], [4796.5, -1343]])], ['#93897a', way(2.6, [[4737.5, -1311.5], [4746, -1304.5], [4757, -1296.5]])],
+  ['#93897a', way(2.4, [[4797.5, -1401.5], [4801, -1408], [4801.5, -1415]])],
+  // ... raised beds between two of them, a place with benches, and a ball court of red gravel in its ring of low walls
+  ['#7d7466', [[4793.2, -1336.7], [4798.2, -1341.6], [4805, -1335.5], [4799.8, -1330.3]]], ['#a08672', [[4814.9, -1357.8], [4821, -1363], [4826, -1356.5], [4818.5, -1351.5]]],
+  ['#96705c', [[4788.3, -1423], [4790.5, -1426.3], [4795, -1427.6], [4799, -1426.6], [4801.6, -1423.5], [4801.8, -1420], [4799, -1417.2], [4794.5, -1416.4], [4790.5, -1417.6], [4788.5, -1420]]],
   // The school's yard: soft ground in blue with sand in it, green with climbing things round it, a planted bed along the wing, courts painted on the asphalt
   ['#2f7eab', [...SHORE.toReversed(), [4820.2, -769], [4820.8, -775], ...CREST, [4840.5, -782.2], [4843, -778.5], [4844.5, -771], [4844.6, -764], [4843, -758.5], [4838, -757]]],
   ['#a48c6c', [...SHORE, [4831, -757], [4827.5, -756], [4824.5, -760]]],
@@ -217,6 +238,8 @@ export const BLOCKS = [
   // Hedges between the white houses' gardens; their height is a guess
   ...[[[5527, -1066], [5533, -1067.6], [5537.5, -1068]], [[5544.6, -1067.6], [5551, -1066], [5555.5, -1062.5]], [[5500.7, -1001.5], [5507.2, -1012.5], [5513.7, -1023.5]], [[5490, -1002.5], [5498, -996.5]], [[5523, -975], [5532, -969.5]], [[5495.6, -967.7], [5509, -966.6]]]
     .flatMap((line) => along(1, 1.3, '#3c5227', line)),
+  // The hedge of the round place by Spåntorget; its height is a guess
+  ...along(1, 0.9, '#3c5227', HEDGE),
   // Planted strips between the bays of Robertshöjd's rows, low
   ...[[[5509.3, -711], [5504.5, -702.5]], [[5543.2, -690], [5538.5, -682]], [[5594, -659], [5589, -650]], [[5611, -649], [5606.5, -641]], [[5555.5, -862.5], [5549.8, -853]], [[5572.6, -852.3], [5567, -843]], [[5592, -840.5], [5586.3, -831]],
     [[5610, -828.4], [5605, -820.3]], [[5627.3, -819.4], [5622.5, -810]], [[5597.3, -990], [5592.3, -981.8]], [[5638, -966.3], [5634, -959.5]]].flatMap((line) => along(0.9, 0.35, '#5c5a38', line, 4)),
@@ -250,8 +273,9 @@ export const PLAY = [
   ['rocker', 5053.5, -1399.5, 0.4, 0.4, 0], ['logs', 5063, -1391.8, 0.2, 0.6, 3],
 ];
 
-/** Rows of bays: the middle of the first and of the last (x, z), how many, which way they are driven into (degrees, 0 east, 90 north), how many of a hundred had a car on the photo. */
+/** Rows of bays: the middle of the first and of the last (x, z), how many, which way they are driven into (degrees, 0 east, 90 north; the way the row itself runs: one behind the other along a street, 6 m each), how many of a hundred had a car on the photo. */
 export const ROWS = [
+  [4759.5, -1351.5, 4768, -1360, 3, 45, 67], [4778.5, -1382, 4786, -1376.5, 4, 45, 50], [4803.5, -1399.5, 4807.5, -1395.5, 3, 45, 33], [4735, -1332, 4743.5, -1340.5, 3, 45, 33], [4750, -1342, 4754.2, -1346.2, 2, 45, 50], // the new quarter north of Stabbegatan
   [4983.5, -1437.7, 5020.2, -1437.7, 12, 50, 83], [4983.5, -1444.4, 5020.2, -1444.4, 12, 50, 67], // north of the children's hospital; their empty eastern ends: the two rows of 7 below
   [5016, -1480, 5043.2, -1480, 11, 90, 0], [5016, -1475, 5043.2, -1475, 11, 90, 20],
   [4803.5, -1553, 4833, -1553, 13, 90, 92], [4805, -1540, 4831, -1540, 11, 90, 100], [4808, -1534.5, 4831, -1534.5, 10, 90, 90], [4836, -1539, 4849, -1539, 6, 90, 100], [4836, -1533.5, 4849, -1533.5, 6, 90, 85],

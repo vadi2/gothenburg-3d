@@ -1,5 +1,6 @@
 // The walls, fences and hedges round the plots where the city has surveyed them (pipeline/plot_edges.py): there no edges of villa plots are invented.
 // What a fence looks like, how high a fence or a hedge is, the stone of the walls, and their height where it is not measured, still are.
+import { byRails } from './karralund-paddocks.js';
 import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 import { byPlanks } from '../bridges/plank-shore.js';
 import { onSlipway } from '../bridges/slipway.js';
@@ -14,6 +15,7 @@ const WAYS = [(s) => !s.bridge && s.cls !== 'layby', (s) => !s.bridge && s.cls !
 const EGNAHEM = [190, 2150, 570, 2480]; // Landala Egnahem, [x0, z0, x1, z1]: all fences tarred, walls of rough stones however high they are
 const OUT = 1.4; // m from a door to where one stands before it, at the foot of the steps if there are any
 const NORDHEM = [-1058, 1370, -960, 1502]; // round Nordhemsskolan: high walls are of blasted rock
+const STAIR = 5; // m: shorter railings belong to stairs
 const ALONE = 2.4; // m: a fence of which a part is missing goes if what stands is shorter than this,
 const JOINT = 0.6, BEFORE = 2.6; // joins no other fence, hedge or wall within so many metres, and has a door within so many
 const TO_GATE = 3.5, STUB = 0.6; // m from where it was thought to be to the surveyed line; of a row beside a gate, at least
@@ -57,7 +59,7 @@ function beside(ctx, p, kind) {
 
 /**
  * Generator: pauses often. add: see placePlots(); doors: a Grid of [x, z]; post(x, z, r): does a lamp, a trunk or a parked car stand there? onTrack(x, z): is it within 2 m of the middle of a track? byShop(x, z): right before a shop window?
- * `look` of a district: { tall, luck } of its rows, where they are known (traced-fences.js).
+ * `look` of a district: { tall, luck } of its rows, { h } of its hedges, where they are known (traced-fences.js).
  * Leaves out what a street, a path, a house or a thing of the game stands in the way of. Returns (x, z) => true where the survey is in use.
  */
 export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, byShop }) {
@@ -88,7 +90,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
   /** May a piece stand here? Asked every 0.4 m (STEP / 2), so whatever is thinner has to be found from a quarter of a metre away: the glass of a shelter. */
   const open = (x, z, kind) => {
     const half = kind === 'hedge' ? 0.4 : kind === 'wall' ? 0.18 : 0.05;
-    return !ctx.blockedAt(x, z) && !onDeck(x, z) && !onTrack(x, z) && !ways.some((nearest) => { const way = nearest(x, z, 8); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !atDoor(x, z, half) && !(kind !== 'wall' && byShop(x, z)) && !post(x, z, Math.max(half + 0.1, 0.25))
+    return !ctx.blockedAt(x, z) && !onDeck(x, z) && !onTrack(x, z) && !byRails(x, z) && !ways.some((nearest) => { const way = nearest(x, z, 8); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !atDoor(x, z, half) && !(kind !== 'wall' && byShop(x, z)) && !post(x, z, Math.max(half + 0.1, 0.25))
       && !(kind === 'hedge' && within(stone, x, z, 0.6)) && !(kind === 'fence' && within(green, x, z, 0.5));
   };
   for (const [kind, looks] of Object.entries(ORDER)) {
@@ -98,7 +100,9 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
       let luck = hash(at[0], at[1], 41);
       for (let i = 0; i < at.length; i += 2) luck = corners.near(at[i], at[i + 1], MEET).find((c) => Math.hypot(c.x - at[i], c.z - at[i + 1]) < MEET)?.luck ?? luck;
       for (let i = 0; i < at.length; i += 2) corners.insert({ x: at[i], z: at[i + 1], luck }, at[i], at[i + 1], at[i], at[i + 1]);
-      const line = look === 'fence' || look === 'steel' ? { cut: 0 } : null; // m of it that are not there, for dropStubs(); the short railings are of stairs
+      let long = 0;
+      for (let i = 2; i < at.length; i += 2) long += Math.hypot(at[i] - at[i - 2], at[i + 1] - at[i - 1]);
+      const line = look === 'fence' || look === 'steel' || (look === 'railing' && long > STAIR) ? { cut: 0 } : null; // m of it that are not there, for dropStubs(); the short railings are of stairs
       const hill = inBox(EGNAHEM, at[0], at[1]), rough = hill ? 'stretched' : inBox(NORDHEM, at[0], at[1]) ? 'terrace' : null; // what a high wall is made of, instead of render
       if (kind === 'fence' && hill) luck = 0.86 + 0.13 * luck;
       const high = kind === 'hedge' ? 0.95 + 0.7 * hash(luck, 1, 42) : 1;

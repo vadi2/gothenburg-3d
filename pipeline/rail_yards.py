@@ -6,7 +6,7 @@ Run after build_city.py, planned_tracks.py, inner_yards.py and building_sites.py
 Where: up to BESIDE from a railway track above ground, on the land that the map calls railway, between any two tracks up to ACROSS apart, and in OUTLINES; less streets,
 houses, water, car parks and whatever else is mapped there. Nearer than track-beds.js lays its ballast there is no need to ask: that lies on top.
 What: Ortofoto 2025 by Göteborgs Stad, CC0, told apart by building_sites.py. Asphalt and reddish stone count as grey stone: rust colours the stones beside old tracks.
-Goes into landuse.json as "bare" (landuse-mesh.js makes it grey) and "grass" (lawn-edges.js lays no kerb round it), marked "yard": 8; by this mark the next run finds and replaces it.
+Goes into landuse.json as "bare" (landuse-mesh.js makes it grey) and "grass" (lawn-edges.js lays no kerb round it), marked "yard": 9; by this mark the next run finds and replaces it.
 """
 import json, pathlib, sys
 
@@ -27,7 +27,7 @@ OPEN = 3                 # m beside the outermost track that are its own even wh
 OUTLINES = [[(2196, 2004), (2212, 2022), (2222, 1985), (2232, 1955), (2250, 1940), (2282, 1907), (2305, 1877), (2335, 1855), (2325, 1840), (2275, 1855), (2235, 1877), (2200, 1907), (2193, 1950)]]
 DECK = 7                 # m to each side of the middle of a track on a bridge: under a bridge that stands alone the photo tells nothing of the ground
 LEAST = 80               # m2
-MARK = 8
+MARK = 9
 SAYS = SAYS_NOTHING | {"railway"}
 
 

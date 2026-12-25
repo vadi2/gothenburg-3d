@@ -7,7 +7,7 @@ let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 const { landuse } = readLayer('landuse'), { segments } = readLayer('roads');
 const on = (x, z, l) => l.r.reduce((n, r) => n + pointInRing(x, z, flatToXZArray(r)), 0) % 2 === 1;
-const stone = landuse.filter((l) => l.yard === 8 && l.c === 'bare'), other = landuse.filter((l) => l.yard !== 8 && ['grass', 'asphalt', 'garden', 'plaza', 'court'].includes(l.c));
+const stone = landuse.filter((l) => l.yard === 9 && l.c === 'bare'), other = landuse.filter((l) => l.yard !== 9 && ['grass', 'asphalt', 'garden', 'plaza', 'court'].includes(l.c));
 const at = (list) => ([x, z]) => list.some((l) => on(x, z, l));
 
 // Between the tracks at Olskroken and up to Gamlestads torg; the yards at Sävenäs and on Hisingen, before the Central Station, and the line to Mölndal.
