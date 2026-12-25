@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T51, T52, T54, T55, T56, T57, T61, T64, T65, T66, T67, T68, T70, T73, T74);
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T48, T51, T52, T54, T55, T56, T57, T61, T64, T65, T66, T67, T68, T70, T73, T74);
 those of gravel (T53, T64, T67) and cleared plots (T42) go to public/data/landuse.json.
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
@@ -658,6 +658,7 @@ YARDS |= {
         [(-328, 1503), (-319, 1507), (-314, 1510), (-317, 1512), (-324, 1511), (-328, 1507)]],
     "Annedalsskolan, yard in the west": [[(-350, 1451), (-331, 1462), (-331, 1478), (-340, 1486), (-360, 1520), (-377, 1513), (-379, 1500), (-378, 1486), (-393, 1493), (-392, 1490), (-376, 1481), (-363, 1473), (-357, 1466)]],
 }
+YARDS |= {"Jättesten, before the row of garages": [[(-3665, -1229.8), (-3655.4, -1198), (-3643, -1201.5), (-3652.5, -1232)]]}  # T48
 # The same, for yards of gravel: they go to public/data/landuse.json
 GRAVEL = {
     "beside the house at 2400,985 in Skår": [[(2392, 966), (2401, 967), (2406, 965), (2408.5, 974), (2411.5, 985), (2413, 993), (2413.5, 1000), (2408, 999), (2405, 989), (2401, 983), (2403, 975), (2398, 972)]],  # T64

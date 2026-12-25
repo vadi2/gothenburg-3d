@@ -3,7 +3,7 @@
 import { LAMELLA, PLAIN } from '../styles.js';
 import { houseAt, settleHouses } from './settle.js';
 
-const SOUTH = [0, -1], WEST = [-1, 0], GREY = '#a4a7a4', SLATE = '#495058', PALE = '#bfc1be', PLINTH = '#94928b', FELT = '#7b7e79', WHITE = '#d3d3cd';
+const SOUTH = [0, -1], WEST = [-1, 0], GREY = '#a4a7a4', SLATE = '#5c6062', PALE = '#bfc1be', PLINTH = '#94928b', FELT = '#7b7e79', WHITE = '#d3d3cd';
 // Three floors on a plastered cellar floor that stands above the ground. For the lemon and green ones the map gives the colour of the stairwells as that of the whole house.
 const slab = (col, to, more = {}) => {
   const { every = 13.6, both = 0, sheet = FELT, wall = GREY, clad } = more;
@@ -12,7 +12,7 @@ const slab = (col, to, more = {}) => {
 };
 const LEMON = '#cdc386', PEA = '#aebf94', LONG = { every: 20, both: 1 }; // LONG: larger flats, balconies and entrances on one side
 // The blue-grey ones: slate walls and pale stairwells on the shady side and the north gable, pale on the side of the balconies and the south gable.
-const slate = (to, more) => slab(PALE, to, { wall: SLATE, clad: { col: PALE, faces: [{ to }, { to: SOUTH }] }, ...more });
+const slate = (to, more) => slab(PALE, to, { wall: SLATE, clad: { col: PALE, gables: 1, faces: [{ to }, { to: SOUTH }] }, ...more });
 const pale = (to, more) => slab(PALE, to, { wall: PALE, ...more });
 
 // Row houses on the hill to the west: white, a storey and a half, with a line of small box dormers towards the garden only.
@@ -25,21 +25,21 @@ const WHITE_CORNERS = [{ to: [0.47, 0.88], from: 0, upto: 0.35 }, { to: [-0.88, 
 
 // The shops round the crossing.
 const EAST = [0.96, 0.29], MUSTARD = '#ac9d7e', BRICK = '#81523e', RED = '#8a4234';
-const SHOPS = { style: LAMELLA, walls: [MUSTARD], roof: 'gabled', pitch: 0.55, steep: 1, felt: '#d58f68', cap: '#dedbd2', tiles: 2, plain: 1, hall: 2, stack: 0, lights: 0 };
-const CLUB = { style: LAMELLA, walls: [BRICK], brick: 1, roof: 'gabled', pitch: 0.84, steep: 1, felt: '#bf7a5d', cap: RED, tiles: 2, plain: 1, hall: 1, stack: 0, lights: 0 };
+const SHOPS = { style: LAMELLA, walls: [MUSTARD], roof: 'gabled', pitch: 0.55, steep: 1, felt: '#d58f68', tiles: 2, plain: 1, hall: 2, sober: 2, stack: 0, lights: 0 };
+const CLUB = { style: LAMELLA, walls: [BRICK], brick: 1, roof: 'gabled', pitch: 0.84, steep: 1, felt: '#bf7a5d', soffit: RED, tiles: 2, plain: 1, hall: 1, sober: 2, stack: 0, lights: 0 };
 const stack = (r) => [-r, -r, r, -r, r, r, -r, r].map((v, i) => v + (i % 2 ? 1247.8 : -3632.8));
 // Read off the aerial photo of 2025, see ../slope-works.js: windows set back in cuts of the slope, between cheeks and fins of dark red sheet; low chimneys; the glass gable to the yard.
-const cuts = (...at) => [{ kind: 'terrace', w: 1.9, d: 1.9, at }];
+const cuts = (...at) => [{ kind: 'terrace', w: 1.9, d: 1.9, cheek: RED, at }];
 const TOPS = [
   [-3641, -1254.6, [...cuts(-3646.3, -1256.8, -3644.9, -1252.1, -3643.5, -1247.3, -3638.2, -1259.1, -3636.8, -1254.3, -3635.3, -1249.8),
     { kind: 'stack', w: 0.9, d: 0.7, up: 0.8, col: RED, at: [-3642.2, -1258.7, -3639.9, -1248.2] }]],
-  [-3634.1, -1235.3, [...cuts(-3628.2, -1233.6, -3626.8, -1228.9), { kind: 'terrace', w: 9, d: 1.9, at: [-3639.4, -1234.2] },
+  [-3634.1, -1235.3, [...cuts(-3628.2, -1233.6, -3626.8, -1228.9), { kind: 'terrace', w: 9, d: 1.9, cheek: RED, at: [-3639.4, -1234.2] },
     { kind: 'pane', w: 0.3, d: 1.9, col: RED, at: Array.from({ length: 10 }, (_, i) => [-3640.7 + 0.29 * i, -1238.5 + 0.957 * i]).flat() },
     { kind: 'gable', w: 4.8, d: 4.4, col: '#bf7a5d', at: [-3630, -1239.4] },
     { kind: 'stack', w: 0.9, d: 0.7, up: 0.8, col: BRICK, at: [-3636.3, -1242.6, -3634.3, -1227.2] }]],
-  [-3675.6, -1247.4, [{ kind: 'terrace', w: 3, d: 2.4, over: 2.8, col: '#b8604e', at: [-3683.4, -1253.8, -3677, -1232.4] },
+  [-3675.6, -1247.4, [{ kind: 'terrace', w: 3, d: 2.4, over: 2.8, col: '#b8604e', cheek: RED, at: [-3683.4, -1253.8, -3677, -1232.4] },
     { kind: 'stack', w: 2, d: 0.9, up: 1.2, col: RED, at: [-3678.1, -1253.8] }, { kind: 'stack', w: 0.8, d: 0.8, up: 1, col: RED, at: [-3677.5, -1250.5, -3674, -1248.5, -3676, -1243.8] }]],
-  [-3704.1, -1262.1, [{ kind: 'terrace', w: 2.2, d: 2, over: 2.6, col: '#b8604e', at: [-3705.3, -1256.6, -3700.6, -1257.4] }, { kind: 'stack', w: 2.4, d: 0.9, up: 1.2, col: RED, at: [-3706.5, -1262.6] }]],
+  [-3704.1, -1262.1, [{ kind: 'terrace', w: 2.2, d: 2, over: 2.6, col: '#b8604e', cheek: RED, at: [-3705.3, -1256.6, -3700.6, -1257.4] }, { kind: 'stack', w: 2.4, d: 0.9, up: 1.2, col: RED, at: [-3706.5, -1262.6] }]],
 ];
 
 export const LOOKS = {
@@ -50,7 +50,7 @@ export const LOOKS = {
   // The older shops: two floors of mustard plaster under orange tiles, white verges; glass under awnings towards the street.
   jattShops: { ...SHOPS, blind: 1, gable: MUSTARD, shop: { to: [EAST], h: 2.6, canopy: '#c4a05a', portal: null, row: { y: 3.9, h: 1.2, w: 1.3, step: 3 } } },
   jattShopHomes: SHOPS,
-  jattGarages: { style: PLAIN, walls: ['#d3b8a9'], roof: 'flat', cap: '#34363a', board: 0.4, deck: ['#7f8786'], gates: EAST },
+  jattGarages: { style: PLAIN, walls: ['#d3b8a9'], roof: 'flat', cap: '#34363a', board: 0.4, deck: ['#7f8786'], gates: EAST, street: 1 },
   jattRow5: row(5, SOUTH), jattRow6: row(6, SOUTH), jattRow10: row(10, SOUTH), jattRow12: row(12, SOUTH), jattRow6W: row(6, WEST), jattRow6Red: row(6, WEST, { tip: '#a3564a' }),
   // Three later point blocks by the crossing: salmon plaster, white corners and balconies, low hipped roofs of grey sheet.
   jattPoint: { style: LAMELLA, walls: ['#cda491'], roof: 'hipped', pitch: 0.18, sheet: '#8b9396', fresh: 1, seed: 6, stretch: WHITE_CORNERS, balcony: { cols: ['#dcdcd6'], every: 2, to: [-0.45, -0.89] } },
