@@ -1,6 +1,6 @@
 """Härlanda's yellow flats round a corner, docs/reference/harlanda.md: a long house and one across its end, each with a ridge and gables of its own
 in the city's aerial photo of 2025. Cut along the gable of the long one, which stands free for a few metres. Then the rows by Munkebäcksgatan, cut where that photo
-shows a wall across the roof or a lower link: the northern end of one row is a home of the outline next to it. How high the link of the southern row is, is a guess off its shadow."""
+shows a wall across the roof or a lower link: the northern end of one row is a home of the outline next to it. How high the link of the southern row is, is a guess off its shadow. And the low wing of a shop in the south, with its height from the base map."""
 
 
 def corner(high, first, free, a, b, c, d, inner, e, f):
@@ -13,6 +13,7 @@ def corner(high, first, free, a, b, c, d, inner, e, f):
 
 
 BLOCKS = [
+    ((33498, 6702), 8, [(7.2, [33498, 6702, 33186, 6694, 33182, 6804, 33494, 6814]), (3.7, [33454, 6700, 33456, 6614, 33367, 6611, 33364, 6700])]),  # a shop's low wing
     corner(7.6, (31658, 11555), (31658, 11555), (31679, 11510), (31763, 11549), (31883, 11290), (31787, 11245), (31691, 11451), (31436, 11333), (31391, 11430)),
     corner(6.7, (32092, 11771), (32092, 11771), (32115, 11724), (32193, 11761), (32312, 11512), (32224, 11470), (32124, 11678), (31889, 11566), (31847, 11654)),
     corner(7.1, (31867, 11112), (31843, 11161), (31867, 11112), (31950, 11151), (32070, 10898), (31973, 10852), (31876, 11055), (31627, 10937), (31580, 11035)),

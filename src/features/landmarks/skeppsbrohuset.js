@@ -7,7 +7,7 @@ import { hash01 } from '../../core/geo.js';
 import { edges } from './facade.js';
 
 const STONE = paint('#a39f98', 'step'), BROWN = paint('#5b3a31', 0), PLUM = paint('#57403f', 0), TAUPE = paint('#77706c', 0), FASCIA = paint('#69564f', 0), SOFFIT = paint('#4b2f22', 'wood'), WOOD = paint('#5c3b29', 'wood');
-const COPPER = paint('#a26c53', 0), SEAM = paint('#5f3d2e', 0), LEDGE = paint('#ab7a60', 0), DARK = paint('#2b2d2f', 0), PALE = paint('#c9cac6', 0), GREY = paint('#8b8b87', 0), EDGE = paint('#b4b6b4', 0);
+const COPPER = paint('#a26c53', 'smooth'), SEAM = paint('#5f3d2e', 0), LEDGE = paint('#ab7a60', 0), DARK = paint('#2b2d2f', 0), PALE = paint('#c9cac6', 0), GREY = paint('#8b8b87', 0), EDGE = paint('#b4b6b4', 0);
 const FELT = paint('#6e7376', 0), SLATE = paint('#5f6568', 0), SOLAR = paint('#20252c', 0), WHITE = paint('#d3d4d1', 0), CLAD = paint('#54463f', 0), CLOTH = paint('#d8cdb6', 0), BRASS = paint('#a5814a', 0), RAIL = paint('#8d9395', 0);
 const PANE = [paint('#3b4a53', 'pane'), paint('#3c4a52', 'paneRoom')], BLUE = [paint('#34505c', 'pane'), paint('#38515b', 'paneRoom')], SHOP = [paint('#2a3337', 'pane'), paint('#303a3e', 'paneLit')];
 
