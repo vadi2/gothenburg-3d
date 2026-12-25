@@ -1,16 +1,16 @@
-// The last houses north of Brunnsbo, z -3450 to -3130 (T72): villas on both sides of Litteraturgatan, and 70 row houses with their garages in the east. Outlines and heights:
+// The last houses north of Brunnsbo, z -3450 to -3130 (T72): villas on both sides of Litteraturgatan, and 71 row houses with their garages in the east. Outlines and heights:
 // pipeline/beyond_edge.py. Roofs are read off the city's aerial photo of 2025; no photo from the street was found, so walls, doors and windows are assumed.
 import { LAMELLA, PLAIN } from '../styles.js';
 import { WALLED, across } from '../../yards/brunnsbo-rows.js';
 import { settleVillas } from './brunnsbo-hills.js';
 import { boxMiddle, houseAt, nameLooks, settleHouses } from './settle.js';
 
-const PALE = '#e4e2da', FRAME = '#ecebe5', TILES = '#414a54', LOW = 29; // one roof for a whole row; dm: the eaves of nearly every home, as measured
+const PALE = '#e4e2da', FRAME = '#ecebe5', TILES = '#414a54', LOW = 31; // one roof for a whole row; dm: the eaves, measured as 29, and 2 more for the floor that lies above the ground here
 
 // Homes of one floor under a high roof of dark tiles, whose ridge runs along the row. A path passes the front; over the door a dormer looks out on it. Behind lies a garden within white walls.
 const pane = (u, w, panes, from, to) => ({ win: panes, u, w, y: [from, to] });
 const EAST = [0.964, -0.265], WEST = EAST.map((v) => -v);
-const home = (street) => ({ style: LAMELLA, seed: 6, blind: 1, plain: 1, lights: 0, sober: 1, stack: 0, eaves: 0.3, soffit: FRAME, walls: [PALE], brick: 0, roof: 'gabled', pitch: 0.5, dormers: 'gables', cheeks: FRAME,
+const home = (street) => ({ style: LAMELLA, seed: 6, blind: 1, plain: 1, lights: 0, sober: 1, stack: 0, eaves: 0.15, soffit: FRAME, walls: [PALE], brick: 0, roof: 'gabled', pitch: 0.5, dormers: 'gables', cheeks: FRAME,
   terrace: { unit: 7.75, white: FRAME, alike: 1, fronts: [{ to: street, parts: [{ door: '#5b4636', u: 0.8, w: 1 }, pane(2.5, 0.8, 1, 1.3, 2.1), pane(4.4, 2.2, 2, 0.9, 2.2)] },
     { to: street.map((v) => -v), parts: [pane(0.8, 2.6, 3, 0.2, 2.2), pane(4.6, 1.9, 2, 0.9, 2.2)] }] } });
 const garages = (x, z, gates) => [x, z, { style: PLAIN, plain: 1, walls: [PALE], roof: 'flat', felt: '#4c5a68', cap: '#59626a', gates }];
@@ -48,13 +48,13 @@ export function settle(buildings) {
     if (b.look || (b.c !== 'house' && b.c !== 'terrace')) continue;
     const [u, v] = across(...boxMiddle(b.r[0])), row = WALLED.find((w) => u > w.house[0] - 1 && u < w.house[1] + 1 && v > w.from && v < w.to);
     if (!row) continue;
-    const east = row.garden < 0;
-    Object.assign(b, { look: east ? 'brunnsboRowEast' : 'brunnsboRowWest', h: LOW, rc: TILES, rs: 'gabled', gables: east ? 'V r@-1.2:4.8' : 'V l@-1.2:4.8' });
+    const [look, gables] = row.garden < 0 ? ['brunnsboRowEast', 'V r@-1.2:4.8'] : ['brunnsboRowWest', 'V l@-1.2:4.8'];
+    Object.assign(b, { look, h: LOW, rc: TILES, rs: 'gabled', gables });
     homes++;
   }
   // two families' house that the map calls flats
-  const flats = buildings.find((b) => b.c === 'apartments' && houseAt([[268, -3339]], b.r[0]));
+  const flats = buildings.find((b) => b.c === 'apartments' && houseAt([[259, -3339]], b.r[0]));
   if (flats) flats.c = 'detached';
-  settleVillas(buildings, [0, -3450, 1000, -3130], ROOFS);
+  settleVillas(buildings, [0, -3450, 1001, -3130], ROOFS);
   return placed + homes;
 }

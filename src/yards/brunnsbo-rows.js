@@ -14,7 +14,7 @@ export const WALLED = [
   row([-11.4, 1.6], -8, -3518.3, -3464.2, 7, 0), row([-11.4, 1.6], -8.8, -3444.2, -3413.2, 4),
   row([12.6, 25.3], 8.5, -3517.9, -3464.4, 7), row([12.6, 25.3], 8.5, -3459.8, -3413.4, 6),
   row([43.9, 56.9], -8.5, -3518.1, -3463.8, 7), row([43.9, 56.9], -8.5, -3459.7, -3413.4, 6),
-  row([68, 81], 8.5, -3503.2, -3463.6, 5), row([68, 81], 8.5, -3444.5, -3413.4, 4),
+  row([68, 81], 8.5, -3511, -3463.6, 6), row([68, 81], 8.5, -3444.5, -3413.4, 4),
 ];
 
 const TALL = 1.8, THICK = 0.2, PIECE = 4.5, WHITE = '#d6d3ca'; // m: a wall goes down a slope in steps of one piece
@@ -31,8 +31,8 @@ function wall(u0, v0, u1, v1) {
 
 /** A wall between every two gardens and at both ends, and one along the path behind. */
 export const ROW_WALLS = WALLED.flatMap(({ house, garden, from, to, homes, closed }) => {
-  const near = garden < 0 ? house[0] - 0.1 : house[1] + 0.1, far = (garden < 0 ? house[0] : house[1]) + garden;
-  const between = Array.from({ length: homes + 1 }, (_, i) => from + (to - from) * i / homes).flatMap((v) => wall(near, v, far - Math.sign(garden) * 0.15, v));
+  const side = Math.sign(garden), front = house[side < 0 ? 0 : 1], near = front + side * 0.1, far = front + garden;
+  const between = Array.from({ length: homes + 1 }, (_, i) => from + (to - from) * i / homes).flatMap((v) => wall(near, v, far - side * 0.15, v));
   return closed ? [...between, ...wall(far, from, far, to)] : between;
 });
 
