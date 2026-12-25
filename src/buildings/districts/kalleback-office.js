@@ -17,7 +17,7 @@ const UPPER = [
 
 export const LOOKS = {};
 const add = (name, walls) => ([x, z, ...at]) => {
-  LOOKS[`${name}${z}`] = { style: MODERN, walls, seed: 60, roof: 'flat', noPlant: 1, cap: '#5c6063', felt: '#74787b', solar: { at } };
+  LOOKS[`${name}${z}`] = { style: MODERN, walls, seed: 60, roof: 'flat', noPlant: 1, cap: '#5c6063', felt: '#54585b', solar: { at } };
   return [x, z, `${name}${z}`];
 };
 const HOUSES = [...LOWER.map(add('kalOffice', ['#98938b'])), ...UPPER.map(add('kalOfficeTop', ['#6f6d69']))];
