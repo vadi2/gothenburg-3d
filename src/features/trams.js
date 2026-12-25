@@ -13,6 +13,8 @@
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { DM, buildRibbons, ringBounds, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { TUBE } from '../core/trenches.js';
+import { nearestCourt } from '../core/tram-courts.js';
 import { tunnelIn } from '../core/tram-tunnels.js';
 import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, OLD_LAMPS, OLD_TAILS, ADVERT, oldFace } from './tram-model.js';
 import { bodyGeometry, dress } from './people-body.js';
@@ -32,7 +34,7 @@ const isOld = (id) => id % 5 === 1 || id % 5 === 3;    // two in five trams are 
 const NEAR = 38, NEAR_TRAMS = 4;                    // m from the camera and how many trams show their inside
 const BEHIND = 150;                                  // m: trams further off are skipped when behind the camera or in full fog
 const DETAIL = 90;                                 // m within which a tram shows its small parts
-const TUNNEL_DEPTH = 8, TUNNEL_RAMP = 45;
+const TUNNEL_DEPTH = 8;                            // `depth` in the tunnel, out of sight; half of it in the 60 m at its ends that are drawn
 const PLAYER_CLEAR = 2.1;
 const CAR_CLEAR = 1.05, PATIENCE = 60;             // m beside the track's middle that a car may not touch; s to wait for it
 export const TRACK_GAP = 2.95, SHIFT_STEP = 5;           // room two passing trams need; spacing of shift samples
@@ -50,6 +52,8 @@ export default {
     const bellFns = [];
     const trams = [];
     const trackY = (x, z) => { const y = ctx.bridges?.trackAt('tram', x, z); return y == null ? ctx.heightAt(x, z) : y - DECK_LOW; }; // raised on bridges over streets
+    /** In the tunnel the track is as high as at the nearer of its mouths, also past the part that is drawn: a tram that leaves it is still seen. */
+    const railTop = ({ x, z, depth }) => (depth ? nearestCourt(ctx.tramCourts ?? [], x, z)?.level ?? trackY(x, z) - depth : trackY(x, z)) + RAIL_Y;
     const tmp = { x: 0, z: 0, dx: 0, dz: 0, depth: 0 }, front = new THREE.Vector3(), back = new THREE.Vector3();
 
     for (let i = 0; i < COUNT; i++) {
@@ -147,7 +151,7 @@ export default {
 
     // The bike asks ctx.blockedAt every frame, so trams simply join the answer as moving colliders.
     const staticBlockedAt = ctx.blockedAt;
-    ctx.blockedAt = (x, z) => staticBlockedAt(x, z) || (ctx.mode === 'ride' && !ctx.placing && carAt(x, z)) || null;
+    ctx.blockedAt = (x, z) => staticBlockedAt(x, z) || (ctx.mode === 'ride' && !ctx.placing && carAt(x, z, 0, ctx.player.position.y)) || null;
 
     ctx.trams = { list: trams, at: carAt, onBell(fn) { bellFns.push(fn); }, network: net };
     ctx.stats.trams = trams.length;
@@ -347,7 +351,7 @@ export default {
 
     /** Never leave the bike inside a tram (tail swing, landing on one): slide it out sideways. */
     function pushBikeOut() {
-      const p = ctx.player.position, c = carAt(p.x, p.z, 0.5);
+      const p = ctx.player.position, c = carAt(p.x, p.z, 0.5, p.y);
       if (!c) return;
       const rx = p.x - c.x, rz = p.z - c.z;
       const side = rx * c.dz - rz * c.dx, along = rx * c.dx + rz * c.dz;
@@ -357,14 +361,15 @@ export default {
         const x = c.x + c.dx * along + c.dz * w, z = c.z + c.dz * along - c.dx * w;
         if (!staticBlockedAt(x, z)) { best = [x, z]; break; }
       }
-      if (best) { p.x = best[0]; p.z = best[1]; p.y = ctx.heightAt(p.x, p.z); }
+      if (best) { p.x = best[0]; p.z = best[1]; p.y = ctx.heightAt(p.x, p.z, p.y); }
     }
 
-    function carAt(x, z, pad = 0) {
+    /** y: how high the one who asks is, for the rider, who may be in the tunnel or on the hill above it. Without it a car counts until all of it is in the tunnel. */
+    function carAt(x, z, pad = 0, y = null) {
       for (const t of trams) {
         if (Math.abs(t.x - x) > LENGTH || Math.abs(t.z - z) > LENGTH) continue;
         for (const c of t.cars) {
-          if (!c.visible || c.depth > 3) continue;
+          if (!c.visible || (y === null ? c.depth > 3 : c.under && Math.abs(y - c.y) > 3)) continue;
           const rx = x - c.x, rz = z - c.z;
           if (Math.abs(rx * c.dx + rz * c.dz) < HALF_L + pad && Math.abs(rx * c.dz - rz * c.dx) < HALF_W + pad) return c;
         }
@@ -445,8 +450,8 @@ export default {
       out.x -= out.dz * off; out.z += out.dx * off;
       out.depth = 0;
       if (e.tunnel) {
-        const inside = Math.min(s - e.tunnel[0], e.tunnel[1] - s) / TUNNEL_RAMP;
-        if (inside > 0) out.depth = TUNNEL_DEPTH * Math.min(1, inside);
+        const inside = Math.min(s - e.tunnel[0], e.tunnel[1] - s);
+        if (inside > 0) out.depth = inside < TUBE - 2 ? TUNNEL_DEPTH / 2 : TUNNEL_DEPTH;
       }
     }
 
@@ -462,9 +467,10 @@ export default {
         c.visible = t.state !== 'away' && s - PITCH >= 0 && s <= t.total;
         if (!c.visible) continue;
         // Each module rides on two points of the track, like bogies.
-        sample(t, s - 1.5, tmp); front.set(tmp.x, trackY(tmp.x, tmp.z) + RAIL_Y - tmp.depth, tmp.z);
+        sample(t, s - 1.5, tmp); front.set(tmp.x, railTop(tmp), tmp.z);
         c.depth = tmp.depth;
-        sample(t, s - PITCH + 1.5, tmp); back.set(tmp.x, trackY(tmp.x, tmp.z) + RAIL_Y - tmp.depth, tmp.z);
+        sample(t, s - PITCH + 1.5, tmp); back.set(tmp.x, railTop(tmp), tmp.z);
+        c.under = Math.max(c.depth, tmp.depth);
         c.depth = Math.min(c.depth, tmp.depth);
         const l = Math.hypot(front.x - back.x, front.z - back.z) || 1;
         c.dx = (front.x - back.x) / l; c.dz = (front.z - back.z) / l;
