@@ -6,13 +6,15 @@
 //   'terrace'  cut into the roof: a floor, a glazed wall behind it; `over`: length of the dormer that begins at that wall, under sheet in the colour `col`
 //   'pane'     roof window, or in the colour `col` a sheet or gangway that lies on the roof
 //   'solar'    field of solar panels, each about 1 by 1.7 m
-// `way`: [east, north], for any of them on a roof that is flat all over: which way is up
 //   'stack'    chimney of brick, or rendered in the colour `col`; `up`: metres above the roof, 1 without it; `round`: 1 for a round one, like the top of a stairwell
+// `way`: [east, north], for any of them on a roof that is flat all over: which way is up
 import { DORMER, DORMER_FRONT, F_BRICK, F_RAISED, LAMELLA, PLAIN, ROOF_FLAT, ROOF_METAL } from './styles.js';
 
 const GLASS = '#26323c', DECK = '#6d675f', RENDER = '#dcd8cf', BRICK = '#8d5a49', CELLS = '#27313d';
 const [PANE_W, PANE_H] = DORMER;
 const SMOOTH = LAMELLA | (15 << 4); // a closed piece of rendered wall; PLAIN would draw boards
+
+const isDormer = (kind) => kind === 'box' || kind === 'gable';
 
 /** Draws `tops` on the roof whose triangles begin at `from` in the buffer `t`; `col`: a colour to work with. */
 export function slopeWorks(t, from, tops, col, seed) {
@@ -20,14 +22,14 @@ export function slopeWorks(t, from, tops, col, seed) {
   const found = tops.flatMap((o) => o.at.flatMap((x, i) => i % 2 ? [] : { ...o, x, z: o.at[i + 1], s: slopeAt(t, from, x, o.at[i + 1], o.way) }));
   for (const o of found) if (!o.s) console.warn(`no roof under the ${o.kind} at ${o.x}, ${o.z}`);
   const works = found.filter((o) => o.s);
-  for (const o of works) for (let k = 0; (o.kind === 'terrace' || o.kind === 'box' || o.kind === 'gable') && k < 6; k++) { // past the eaves, or a terrace's floor would show under them: a little up the slope
+  for (const o of works) for (let k = 0; (o.kind === 'terrace' || isDormer(o.kind)) && k < 6; k++) { // past the eaves, or a terrace's floor would show under them: a little up the slope
     const [x, , z] = point(o.s, 0, -o.d / 2 - (o.kind === 'terrace' ? 0.8 : 0.15), 0);
     if (topAt(t, from, x, z)) break;
     const [nx, ny, nz] = point(o.s, 0, 0.2, 0);
     Object.assign(o.s, { x: nx, y: ny, z: nz });
   }
   for (const o of works) { // a dormer that reaches past a hip or the ridge goes down to the roof there
-    if (o.kind === 'box' || o.kind === 'gable') o.deep = gap(t, from, o.s, o.w, -o.d / 2, o.d / 2);
+    if (isDormer(o.kind)) o.deep = gap(t, from, o.s, o.w, -o.d / 2, o.d / 2);
     else if (o.over) o.deep = gap(t, from, o.s, o.w, o.d / 2, o.d / 2 + o.over);
   }
   for (const { kind, s, w, d } of works) if (kind === 'terrace') cut(t, from, s, w, d);
@@ -170,13 +172,13 @@ function skirt(t, s, w, v, d, deep) {
 }
 
 /** A dormer `w` wide under a pointed roof whose ridge meets the slope `d` metres behind its front. */
-function gable(t, s, w, d, deep, col, paint, wall, seed) {
+function gable(t, s, w, d, deep, col, paint, wall = RENDER, seed) {
   const a = w / 2, v = -d / 2, lip = 0.18, top = s.g * d, pitch = Math.min(1, top * 0.5 / a), eave = top - pitch * a; // m above the foot of the front: ridge and eaves
   const h = (q, y) => y - s.g * (q - v), back = v + eave / s.g, l = Math.hypot(1, pitch), low = eave - pitch * lip, end = v + low / s.g, long = d + lip;
-  glazed(t, s, w, v, s.y + s.g * v, eave, col.set(wall ?? RENDER), seed);
-  t.setColor(col.set(wall ?? RENDER)); t.setFac(ROOF_METAL, seed, 0, 0);
+  glazed(t, s, w, v, s.y + s.g * v, eave, col.set(wall), seed);
+  t.setFac(ROOF_METAL, seed, 0, 0); // the point above the windows, still in the colour of the wall
   face(t, s, [[-a, v, eave], [a, v, eave], [0, v, top]], [0, 0, -1], [[0, 0], [w, 0], [a, top - eave]]);
-  t.setColor(col.set(paint)); t.setFac(ROOF_METAL, seed, 0, 0);
+  t.setColor(col.set(paint));
   face(t, s, [[a, v, 0], [a, back, 0], [a, v, eave]], [1, 0, 0], [[0, 0], [back - v, 0], [0, eave]]);
   face(t, s, [[-a, back, 0], [-a, v, 0], [-a, v, eave]], [-1, 0, 0], [[back - v, 0], [0, 0], [0, eave]]);
   if (deep) skirt(t, s, w, v, d, deep);
@@ -200,7 +202,10 @@ function terrace(t, s, w, d, over, deep, col, paint, seed) {
 
 function stack(t, s, w, d, up, col, brick, seed, round) {
   t.setColor(col); t.setFac(brick ? PLAIN : SMOOTH, seed, 1, (brick ? F_BRICK : 0) | F_RAISED);
-  const a = w / 2, b = d / 2, c = round ? Array.from({ length: 16 }, (_, i) => [a * Math.cos(i * Math.PI / 8), b * Math.sin(i * Math.PI / 8)]) : [[-a, -b], [a, -b], [a, b], [-a, b]], low = -s.g * b - 0.2, H = up - low, top = (v) => up - s.g * v, foot = (v) => low - s.g * v;
+  const a = w / 2, b = d / 2, low = -s.g * b - 0.2, H = up - low, top = (v) => up - s.g * v, foot = (v) => low - s.g * v;
+  const c = round
+    ? Array.from({ length: 16 }, (_, i) => [a * Math.cos(i * Math.PI / 8), b * Math.sin(i * Math.PI / 8)])
+    : [[-a, -b], [a, -b], [a, b], [-a, b]];
   c.forEach(([u, v], i) => {
     const [u1, v1] = c[(i + 1) % c.length], L = Math.hypot(u1 - u, v1 - v);
     face(t, s, [[u, v, foot(v)], [u1, v1, foot(v1)], [u1, v1, top(v1)], [u, v, top(v)]], [(v1 - v) / L, 0, (u - u1) / L], [[0, 0], [L, 0], [L, H], [0, H]], L, H);
