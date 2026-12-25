@@ -169,7 +169,7 @@ function* placeLamps(ctx, flat, streets, room) {
 function inRow(flat, i, { nx, nz }) {
   for (let j = 0; j < flat.length; j += 2) {
     const dx = (flat[j] - flat[2 * i]) / 10, dz = -(flat[j + 1] - flat[2 * i + 1]) / 10, along = Math.abs(dx * nz - dz * nx);
-    if (along > 3 && along < 13 && Math.abs(dx * nx + dz * nz) < 5) return true; // two beside each other hang on one wire
+    if (along > 3 && along < 13 && Math.abs(dx * nx + dz * nz) < 5) return true; // two beside each other both hang
   }
   return false;
 }

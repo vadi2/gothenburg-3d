@@ -16,7 +16,8 @@ const APART = 26, STEP = 6;       // m between lamps, m between the places tried
 const SIDE = 22, SPAN = 34;       // m from the street's centreline to a house, longest wire
 const WALL = 8;                   // m; lower houses cannot hold a wire
 const HOOK = 7.7, LIGHT = 6.7;    // m above the street: end of the wire, and the light (tram wires hang at 5.5)
-const LONGEST = 40, LOWEST = 5;   // m: a wire that holds a mapped lamp, and how low its light may hang
+const LONGEST = 40, LOW_WALL = 6; // m: the longest wire that holds a mapped lamp, the lowest house for it
+const LOWEST = 4.6, OVER = 4.5;   // m above the ground: the light, and the wire between it and the walls
 const MIDDLE = 1.6;               // m from the middle of a street within which a mapped lamp hangs over it
 const TURNS = [0, 0.35, -0.35, 0.7, -0.7]; // rad: across the street, or slanting where a side street opens
 /** Streets whose photos show flat dark dishes; in the others they show white domes (docs/reference/street-furniture-and-lamps.md). */
@@ -72,11 +73,11 @@ export function overStreet(ctx, x, z) {
   if (!road || road.dist > road.seg.width / 2 - 0.8 || ctx.blockedAt(x, z) || ctx.roofAt(x, z)) return null;
   for (const turn of TURNS) {
     const nx = Math.cos(road.dir + turn), nz = -Math.sin(road.dir + turn);
-    const a = wall(ctx, x, z, nx, nz, LOWEST + 1, LONGEST), b = a && wall(ctx, x, z, -nx, -nz, LOWEST + 1, LONGEST);
+    const a = wall(ctx, x, z, nx, nz, LOW_WALL, LONGEST), b = a && wall(ctx, x, z, -nx, -nz, LOW_WALL, LONGEST);
     if (!b || a.far + b.far > LONGEST) continue;
     if (road.dist > MIDDLE && Math.abs(a.far - b.far) > 2 * MIDDLE) return null; // on the pavement of a narrow street
-    const hook = Math.min(HOOK, a.high - 0.4, b.high - 0.4);
-    return { x, z, y: ctx.heightAt(x, z), nx, nz, ends: [-b.far, a.far], hook, up: hook - HOOK + LIGHT, rot: Math.atan2(nx, nz), dish: DISHES.has(road.seg.way.n) };
+    const lamp = strung(ctx, x, z, nx, nz, a, b, road.seg.way.n);
+    if (lamp) return lamp;
   }
   return null;
 }
@@ -209,7 +210,7 @@ function* hang(ctx, segments, taken) {
         if (++tries % 40 === 0) yield;
         const x = p[i] + ux * next, z = p[i + 1] + uz * next;
         if (lit(x, z) || ctx.roofAt(x, z)) continue; // under a roof there are other lamps
-        const lamp = between(ctx, x, z, -uz, ux);
+        const lamp = between(ctx, x, z, -uz, ux, s.n);
         if (!lamp || lit(lamp.x, lamp.z)) continue;
         lamps.push(lamp);
         take(taken, lamp.x, lamp.z);
@@ -224,16 +225,31 @@ function* hang(ctx, segments, taken) {
 }
 
 /** A lamp halfway between the houses on either side of x,z, looking along the unit vector n; null without them. */
-function between(ctx, x, z, nx, nz) {
+function between(ctx, x, z, nx, nz, name) {
   if (ctx.blockedAt(x, z)) return null;
   const a = wall(ctx, x, z, nx, nz);
   const b = a && wall(ctx, x, z, -nx, -nz);
   if (!b || a.far + b.far > SPAN) return null;
-  const m = (a.far - b.far) / 2, half = (a.far + b.far) / 2, cx = x + nx * m, cz = z + nz * m;
-  return { x: cx, z: cz, y: ctx.heightAt(cx, cz), nx, nz, ends: [-half, half], hook: HOOK, up: LIGHT, rot: Math.atan2(nx, nz), dish: true };
+  const m = (a.far - b.far) / 2, far = (a.far + b.far) / 2;
+  return strung(ctx, x + nx * m, z + nz * m, nx, nz, { ...a, far }, { ...b, far }, name);
 }
 
-/** The first house: how far it is and how high its wall, in metres; null if there is none or it is lower than `least`. */
+/** A lamp at x,z on a wire between the walls a (towards the unit vector n) and b, below their eaves and high above a sloping street; null if that can't be. */
+function strung(ctx, x, z, nx, nz, a, b, name) {
+  const y = ctx.heightAt(x, z), ends = [];
+  for (const [far, top] of [[-b.far, b.top], [a.far, a.top]]) {
+    const high = Math.min(y + HOOK, top - 0.4);
+    if (high < ctx.heightAt(x + nx * far, z + nz * far) + OVER) return null;
+    ends.push({ far, high });
+  }
+  const [{ far: f0, high: h0 }, { far: f1, high: h1 }] = ends;
+  const up = Math.min(LIGHT, h0 + ((h1 - h0) * -f0) / (f1 - f0) - y - HOOK + LIGHT); // as far below a straight wire as on a level street
+  if (up < LOWEST) return null;
+  for (const { far, high } of ends) if ((y + up + high) / 2 < ctx.heightAt(x + (nx * far) / 2, z + (nz * far) / 2) + OVER) return null;
+  return { x, z, y, nx, nz, ends, up, rot: Math.atan2(nx, nz), dish: DISHES.has(name) };
+}
+
+/** The first house: how far it is and how high above the sea its eaves are, in metres; null if there is none or it is lower than `least`. */
 function wall(ctx, x, z, nx, nz, least = WALL, reach = SIDE) {
   const house = (d) => { const c = ctx.blockedAt(x + nx * d, z + nz * d); return c?.kind === 'building' ? c : null; };
   for (let d = 1.5; d <= reach; d += 1.5) {
@@ -242,9 +258,16 @@ function wall(ctx, x, z, nx, nz, least = WALL, reach = SIDE) {
     if (!(c.data?.h >= least * 10) || c.data.mh) return null;
     let lo = d - 1.5, hi = d;
     for (let k = 0; k < 5; k++) { const m = (lo + hi) / 2; if (house(m)) hi = m; else lo = m; }
-    return { far: hi, high: c.data.h / 10 };
+    return { far: hi, top: eavesOf(ctx, c.data) };
   }
   return null;
+}
+
+/** On a slope the ground floor lies above the lowest corner, by 2 m or more: buildings/extrude.js. */
+function eavesOf(ctx, b) {
+  let low = Infinity, high = -Infinity;
+  for (let i = 0; i < b.r[0].length; i += 2) { const y = ctx.heightAt(b.r[0][i] / 10, -b.r[0][i + 1] / 10); low = Math.min(low, y); high = Math.max(high, y); }
+  return low + Math.min(high - low, 2) + b.h / 10;
 }
 
 function* draw(ctx, lamps) {
@@ -264,8 +287,8 @@ function* draw(ctx, lamps) {
       shades.computeBoundingSphere();
       add(shades, LAMP_VIEW);
     }
-    for (const l of list) for (const k of l.ends) {
-      const end = [l.x + l.nx * k, l.y + l.hook, l.z + l.nz * k];
+    for (const l of list) for (const { far, high } of l.ends) {
+      const end = [l.x + l.nx * far, high, l.z + l.nz * far];
       ends.push(l.x, l.y + l.up + 0.42, l.z, ...end, 0.012);
       box.expandByPoint(o.position.set(...end));
     }
