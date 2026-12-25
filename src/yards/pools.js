@@ -64,7 +64,7 @@ export function poolModel(T, s) {
 }
 
 function sunk(T, s, put) {
-  const [hu, hv] = s.half, wood = isWood(s), UP = wood ? RAISED : LOW, floor = wood ? UP - 0.025 : UP - 0.05, tone = (i, j, list) => list[Math.floor(hash(i + s.x, j + s.z, 2) * 0.999 * list.length)];
+  const [hu, hv] = s.half, foot = s.foot, wood = isWood(s), UP = wood ? RAISED : LOW, floor = wood ? UP - 0.025 : UP - 0.05, tone = (i, j, list) => list[Math.floor(hash(i + s.x, j + s.z, 2) * 0.999 * list.length)];
   const PLANKS = s.luck < 0.3 ? ['#8d8577', '#989082', '#857d70', '#928a7d'] : ['#9a7550', '#a37e57', '#8f6c4a', '#a07a55'], SLABS = s.luck < 0.78 ? ['#a8a49b', '#9f9b92', '#b0aca2', '#a49f95'] : ['#a99a86', '#b3a48f', '#a0917d', '#ae9d88'], STONE = ['#c4bfb3', '#bcb7ab', '#cac6bb'];
   const flat = (u0, u1, v0, v1, y, colour, kind, along = true) => put(along ? quad(T, [u0, y, v0], [u0, y, v1], [u1, y, v1], [u1, y, v0], TOP) : quad(T, [u0, y, v0], [u1, y, v0], [u1, y, v1], [u0, y, v1], TOP), colour, kind);
   if (s.ring) {
@@ -79,7 +79,7 @@ function sunk(T, s, put) {
     drop(s.ring, 0, UP, -1, '#cfe0e0', 0); drop(rim, floor - 0.02, UP, 1, '#c9c4b8', 0);
     for (let k = 0; k < rows; k++) { const a = RIM + ((wide - RIM) * k) / rows, b = RIM + ((wide - RIM) * (k + 1)) / rows - 0.006, from = wider(s.ring, a), to = wider(s.ring, b); s.ring.forEach((_, i) => band(from, to, floor, i, k + 1, wood ? PLANKS : SLABS, wood ? BARE : SLAB, wood ? 0 : PAVE)); }
     s.ring.forEach((_, i) => band(rim, wider(s.ring, wide), floor - 0.012, i, 0, ['#3a3732'], 0, 0));
-    drop(wider(s.ring, wide), -0.4, floor, 1, wood ? PLANKS[0] : '#8f8b82', wood ? BARE : 0);
+    drop(wider(s.ring, wide), foot, floor, 1, wood ? PLANKS[0] : '#8f8b82', wood ? BARE : 0);
   } else {
     const [e, w, n, m] = s.deck, U0 = -hu - w, U1 = hu + e, V0 = -hv - m, V1 = hv + n, ru = hu + RIM, rv = hv + RIM;
     /** Cuts a strip or a slab along what the pool and its rim take of it. */
@@ -103,7 +103,7 @@ function sunk(T, s, put) {
       for (let i = 0; i < a; i++) for (let k = 0; k < b; k++) round(U0 + i * du, U0 + (i + 1) * du, V0 + k * dv, V0 + (k + 1) * dv, (...r) => flat(...r, floor, tone(i, k, SLABS), SLAB));
     }
     const edge = wood ? [PLANKS[0], BARE] : ['#8f8b82', 0];
-    for (const [a, b, out] of [[[U0, V0], [U1, V0], [0, 0, -1]], [[U0, V1], [U1, V1], [0, 0, 1]], [[U0, V0], [U0, V1], [-1, 0, 0]], [[U1, V0], [U1, V1], [1, 0, 0]]]) put(quad(T, [a[0], floor, a[1]], [a[0], -0.4, a[1]], [b[0], -0.4, b[1]], [b[0], floor, b[1]], out), ...edge);
+    for (const [a, b, out] of [[[U0, V0], [U1, V0], [0, 0, -1]], [[U0, V1], [U1, V1], [0, 0, 1]], [[U0, V0], [U0, V1], [-1, 0, 0]], [[U1, V0], [U1, V1], [1, 0, 0]]]) put(quad(T, [a[0], floor, a[1]], [a[0], foot, a[1]], [b[0], foot, b[1]], [b[0], floor, b[1]], out), ...edge);
     // The rim in stones of about half a metre, and the wall of the pool down to the water.
     for (const [side, len] of [[0, 2 * ru], [1, 2 * hv]]) for (const o of [-1, 1]) {
       const many = Math.round(len / 0.5), l = len / many, near = side ? hu : hv, far = near + RIM;
