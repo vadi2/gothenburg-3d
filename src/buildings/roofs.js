@@ -116,6 +116,13 @@ export function pyramid(t, cx, cy, ax, ay, half, y, rise) {
   }
 }
 
+/** A tent of sheet on a square tower: `ring` its walls in metres, `y` their top. */
+export function tent(t, ring, y, { rise, sheet }, seed, col) {
+  const cx = (ring[0] + ring[4]) / 2, cy = (ring[1] + ring[5]) / 2, dx = ring[2] - ring[0], dy = ring[3] - ring[1], L = Math.hypot(dx, dy);
+  t.setColor(col.set(sheet)); t.setFac(ROOF_METAL, seed, 0, 0);
+  pyramid(t, cx, cy, dx / L, dy / L, L / 2 + 0.15, y, rise);
+}
+
 /** Coping on top of the walls and the inner face down to the sunken roof. */
 export function parapet(t, rings, inner, y1, y0, color, seed) {
   t.setColor(color); t.setFac(PLAIN, seed, 1, F_RAISED);

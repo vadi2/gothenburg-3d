@@ -5,8 +5,8 @@ Most under an even cloud cover in summer, two in evening sun, one in bright sun.
 The viewpoints' coordinates were read off the report's map, about 3.1 m to a pixel, checked against three known streets: good to about 50 m. The long panorama was taken a little south of its mark, near -790,-63 (a: only from there do church and houses line up).
 *Game* = Standard on a254ae0f from the same places, at 13:00. Skyline, Kämpebron, the quay and the view from Hisingsbron seen again on cef0597e: unchanged. The skyline from -790,-63 also in Cinematic (a254ae0f): the same faults, the water green there too, with clearer reflections.
 
-**The largest finding: Stora Tullhuset, the widest house on the whole river front, is a cream plaster palace in the game. It is yellow-brown brick, in parts of three different heights.** Because the game's house is
-one box 112 m long and 14 m to the eaves, it also hides all but the top of the black tower of Tyska kyrkan, which stands clear over the low south wing in the photos.
+**The largest finding was Stora Tullhuset, the widest house on the whole river front: a cream plaster palace in the game, really yellow-brown brick in parts of three different heights. Built since (T23).** The game's house was
+one box 112 m long and 14 m to the eaves, and hid all but the top of the black tower of Tyska kyrkan, which stands clear over the low south wing in the photos.
 
 ## Stora Tullhuset, customs and warehouse of 1864 to 1866 (-442,-49)
 From across the river (-790,-63 facing yaw 103), left to right:
@@ -22,9 +22,8 @@ From across the river (-790,-63 facing yaw 103), left to right:
 
 - **Walls: yellow-brown brick**, `#85796a` cloud, `#8c7258` evening, under every eave a **close row of small brick arches** and teeth. No plaster, no white window frames, no pilasters in white, no pediment, no clock.
 - **Roofs: pale grey to white sheet**, `#dadcdd` cloud, low, hipped, with small chimney-like boxes. From the river they are the brightest thing on the quay.
-- *Game* (`customsHouse` in `src/features/landmarks/haga-harbour.js`): cream plaster with white trim, one height from end to end, a grey ridge roof with blue glass on it, a white pediment with a round disc in the middle (on the city side a clock).
-- An older line in [houses-by-address](houses-by-address.md) called the game's house "close to the photo in kind". It is not.
-- **The four small pavilions on the quay** (about -487,-40 and -456,-89): low square houses of **pale grey upright boards or sheet**, `#606669` cloud, under a white pyramid with a **small raised box on its tip**. *Game*: right in size and place; the roofs are drawn as grey tiles, the walls blue, and the box is missing.
+- *Game*: built after this and its measured drawings in `src/features/landmarks/tullhuset.js` (T23), in the place of a cream plaster palace of one height with a pediment and a clock.
+- **The four small pavilions on the quay** (about -487,-40 and -456,-89): low square houses of **pale grey upright boards or sheet**, `#606669` cloud, under a white pyramid with a **small raised box on its tip**. *Game*: built in `src/features/landmarks/quay-pavilions.js`; which side their doors are on is a guess.
 
 ## Packhuskajen in front of it
 Rebuilt between 2019 and 2021 over 140 m from Stora Tullhuset towards the museum ships (w), with the old stones laid again (w). From about -512,-14 facing yaw 36, evening sun, from the water inwards:
@@ -62,11 +61,11 @@ From -227,150 facing yaw 292, cloud. Karlatornet stands in the middle between th
 - Next (-361,167): three floors: two of **yellow-brown brick** `#7c6f5c` over a ground floor of dark grey granite with round arches, black sheet roof with round dormers. *Game*: ochre, right in kind.
 - Then a **pale grey plaster house with its window shutters closed**, `#8f8a7f`, and the governor's residence in pale pink, `#9c9082`.
 
-**North bank, right to left.** Which outline is which house is (a): matched by the widths of the fronts and by a camera fitted to Karlatornet and three house corners. The fronts are 28 m (cream), 23 m (1960) and 18 m (ochre) wide on the map.
+**North bank, right to left.** The first two are certain: a second photo, over Kämpebron, shows them at Smedjegatan beside each other ([smedjegatan-report], [Round Kronhusparken](kronhusparken-smedjegatan.md)). Of the other two, which outline is which house is (a): matched by the widths of the fronts and by a camera fitted to Karlatornet and three house corners. The fronts are 28 m (cream), 23 m (1960) and 18 m (ochre) wide on the map.
 
 | House | Real | In the game |
 |---|---|---|
-| Corner of Smedjegatan, -257,83 | Not in the photo | White, three floors, 11.5 m, dark red shop front |
+| Corner of Smedjegatan, -257,83 | Cream-grey plaster `#a29d92`, **three floors and a low fourth row under the eaves**, rounded corner, low roof of pale grey-green sheet with a railing round the top (from the second photo) | Bright white, 11.5 m, three floors without the low top row, dark red shop front |
 | Next, -276,87 | About **1960: six floors as high as its neighbour**, a grid of white window fields between brown-grey plaster strips, `#9d896d`; **dark red-brown balcony boxes**, `#3f2d2a`, single, one above the other, and three in a row on the second floor; edge of green copper | **Cream plaster, an old house** with round-arched shop windows |
 | Next, -303,90 | **Cream stone front of about 1880** (a), `#ad9f8a`, heavy frames round every window, and under the eaves **a whole row of small windows close together** | Cream plaster, plain |
 | Beside the court of appeal, front at about -328,90 | **The richest front of the row: yellow-ochre plaster**, `#b79976`, a carved bay over two floors carried by a figure, pointed gables over the windows, corners topped by a small green roof | **Orange-red brick** |

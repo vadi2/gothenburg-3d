@@ -1,7 +1,7 @@
-"""The colours of the roofs in Mölndal, beyond the city's border: there the City of Gothenburg's photo of 2025 is blank, and roof_colours.py read them all as white.
+"""The colours of the roofs in Mölndal, beyond the city's border: there the City of Gothenburg's photo of 2025 is blank, and roof_colours.py leaves them out.
 The city's photo of 2021 (CC0) goes on across the border. This reads the same roofs off that one and writes them to roofs.json.
 
-Usage: python3 -I pipeline/roof_colours_molndal.py [RAW_DIR] [DATA_DIR] [WEST EAST]   (defaults: data-raw public/data 2000 3760; needs pillow and numpy)
+Usage: python3 -I pipeline/roof_colours_molndal.py [RAW_DIR] [DATA_DIR] [WEST EAST]   (defaults: data-raw public/data -4000 3760; needs pillow and numpy)
 Run after roof_colours.py. WEST and EAST are metres east of the middle of the map. It fetches one tile per square kilometre into RAW_DIR/orto, about 1 MB each.
 Only roofs that are white or missing in roofs.json are read, so nothing in the city changes and running it twice changes nothing.
 """
@@ -14,7 +14,7 @@ import pack
 import roof_colours as city
 
 WMS = city.WMS.replace("orto_2025", "orto_2021").replace("image/png", "image/jpeg")
-SOUTH, BLANK = -3100, "#ffffff"  # the photo of 2025 ends about there (north, m)
+SOUTH, BLANK = city.BLANK_SOUTH, "#ffffff"  # the photo of 2025 ends about there (north, m)
 # The lean of the houses, as in roof_colours.py: two lines of flight, and the seam between their photos. Fitted by eye to 40 houses over 8 m.
 LINES, SEAM, FLIGHT = (-3240, -4075), (-3450, -3490), 1300
 # The photo of 2021 is paler than that of 2025: roofs are made this much darker, and their distance from grey this much larger. From the medians of
@@ -55,6 +55,8 @@ def read(b, photo):
     col = city.dominant(city.roof_pixels(b, photo, int(np.argmax(fits))))
     if col is None:
         return None
+    if col[1] >= col[0] and col[1] > 1.2 * col[2]:
+        return None  # the grass round a shed
     col = np.clip(DARKER * (col.mean() + COLOUR * (col - col.mean())), 1, 255)
     return np.clip(col * GREY ** np.clip((1.25 - col[0] / col[2]) / .25, 0, 1), 0, 255)
 
@@ -76,9 +78,9 @@ def tiles_of(b):
 def main(raw, data, west, east):
     meta = json.loads((data / "meta.json").read_text())
     path = data / "roofs.json"
-    roofs = {tuple(r["p"]): r["k"] for r in json.loads(path.read_text())["roofs"]}
+    roofs = {tuple(r["p"]): r for r in json.loads(path.read_text())["roofs"]}
     houses = [b for b in json.loads((data / "buildings.json").read_text())["buildings"]
-              if city.middle(b)[1] < SOUTH and west <= city.middle(b)[0] < east and roofs.get(city.middle_m(b), BLANK) == BLANK]
+              if city.middle(b)[1] < SOUTH and west <= city.middle(b)[0] < east and roofs.get(city.middle_m(b), {"k": BLANK})["k"] == BLANK]
     if not houses:
         sys.exit("nothing to read")
     lon, lat = meta["origin"]
@@ -90,12 +92,13 @@ def main(raw, data, west, east):
         if col is None:
             roofs.pop(city.middle_m(b), None)  # too dark to read: better the map's colour than white
             continue
-        roofs[city.middle_m(b)] = written(col)
+        middle = city.middle_m(b)
+        roofs[middle] = {**roofs.get(middle, {"p": list(middle)}), "k": written(col)}
         n += 1
-    pack.write_layer(path, {"roofs": [{"p": list(p), "k": k} for p, k in sorted(roofs.items(), key=lambda r: (r[0][0] // 256, r[0][1], r[0][0]))]})
+    pack.write_layer(path, {"roofs": [roofs[p] for p in sorted(roofs, key=lambda p: (p[0] // 256, p[1], p[0]))]})
     print(f"{n} of {len(houses)} roofs read")
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    main(pathlib.Path(a[0] if a else "data-raw"), pathlib.Path(a[1] if len(a) > 1 else "public/data"), *(map(float, a[2:4]) if len(a) > 3 else (2000, 3760)))
+    main(pathlib.Path(a[0] if a else "data-raw"), pathlib.Path(a[1] if len(a) > 1 else "public/data"), *(map(float, a[2:4]) if len(a) > 3 else (-4000, 3760)))
