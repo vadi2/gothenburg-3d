@@ -3,17 +3,19 @@
 import { LOOKS as ORGRYTE } from './orgryte.js';
 import { LOOKS as RANGEL } from './rangeltorp.js';
 import { boxMiddle } from './settle.js';
+import { DISTRICTS } from '../../ui/map/districts.js';
+import { inside, signedArea } from '../shapes.js';
 
 // The rows whose look puts a dormer on both slopes of every home, without them: here every home has those that were seen.
 const bare = (looks) => Object.entries(looks).filter(([, l]) => l.dormers && l.dormers !== 'gables').map(([name, l]) => [`${name}Bare`, { ...l, dormers: 'gables' }]);
 
 export const LOOKS = {
   ...Object.fromEntries([...bare(ORGRYTE), ...bare(RANGEL)]),
-  // The house with a shop on Sankt Sigfridsgatan: five wide white dormers towards the street.
-  skarShop: { ...ORGRYTE.orgBoards, boxes: { col: '#e8e8e3', at: [0.09, 0.22, 0.49, 0.72, 0.92], wide: 2.1, sill: 0.5, to: [-0.86, -0.51] } },
+  // The house with a shop on Sankt Sigfridsgatan: five white dormers towards the street.
+  skarShop: { ...ORGRYTE.orgBoards, boxes: { col: '#e8e8e3', at: [0.1, 0.24, 0.49, 0.735, 0.92], wide: 2, sill: 0.5, to: [-0.86, -0.51] } },
 };
 
-// [x, z of the middle of the house in metres, east and south, roof in the words of gables.js, a look of its own].
+// [x, z of the middle of the house in metres, east and south, roof in the words of gables.js, a look of its own]
 export const ROOFS = [
   [1906, 1484, 'u@0.8:4 d@-2.7:1.5'], [1916, 1252, 'D@0:4.2'], [1927, 1202, 'D@0:5'], [1930, 1531, 'Hip'], [1940, 1316, 'V r@-2:1.5'], [1950, 1450, 'd@0:5'],
   [1951, 1059, 'u@0.5:7.5'], [1952, 1499, 'D@0:4.5 u@0.5:3'], [1954, 1357, 'V l@2:1.2'], [1956, 1363, 'V l@1:1.2'], [1958, 1370, 'V l@2:1.2'],
@@ -99,11 +101,18 @@ export const ROOFS = [
 // Ends of rows that slope as well: the middle of the house, and a point beyond that end, both east and south.
 const HIPPED = [[2058, 999, 2051, 980], [2062, 1012, 2069, 1031], [2095, 1008, 2102, 1026], [2114, 1218, 2122, 1235]];
 
-/** Sets the roofs. Returns 0: no house gets a look here. */
+const RINGS = DISTRICTS.filter(([name]) => name === 'Skår' || name === 'Kallebäck').map(([, ring]) => ring);
+const HOMES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'residential', undefined, null]), SMALL = 4500, LARGE = 30000; // dm²
+const lofty = (look) => (ORGRYTE[look] ?? RANGEL[look])?.dormers || look?.startsWith('jakobsdal'); // has windows there already, or is a block of flats
+
+/** Sets the roofs, and windows high up in the gables of every villa. Returns 0: no house gets a look here. */
 export function settle(buildings) {
   const roofs = new Map(ROOFS.map(([x, z, ...roof]) => [`${x},${z}`, roof])), hips = new Map(HIPPED.map(([x, z, east, south]) => [`${x},${z}`, [east, -south]]));
   for (const b of buildings) {
-    const [x, z] = boxMiddle(b.r[0]), here = `${Math.round(x)},${Math.round(z)}`, [text, look] = roofs.get(here) ?? [];
+    if (b.r[0][0] < 17000) continue; // west of both districts
+    const [x, z] = boxMiddle(b.r[0]), area = Math.abs(signedArea(b.r[0]));
+    if (HOMES.has(b.c) && area > SMALL && area < LARGE && !lofty(b.look) && RINGS.some((ring) => inside(ring, x, z))) b.attic = 1;
+    const here = `${Math.round(x)},${Math.round(z)}`, [text, look] = roofs.get(here) ?? [];
     if (hips.has(here)) b.hipAt = hips.get(here);
     else if (!text) continue;
     if (LOOKS[`${b.look}Bare`]) b.look += 'Bare';
