@@ -14,14 +14,18 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
   is 19 of 255 in the worst channel. Where the two years differ by more than 45 the roof is new, and 2021 counts. 206 roofs are too small to read. The chapel's slate shines in the photo of 2021; its colour is that of 2017.
 - **Roof shapes** of 755 houses, read by eye off the same photos: 607 gabled (112 with the ridge across), 53 hipped, 81 flat, 14 like a tent.
 - **The lines of the fences**, off the photos, to about half a metre. The southern one is then moved, see the end.
+- **Wall colours** of 204 houses in the western half (17 of them garages and sheds), read by eye off the walls that lean into view in the photos of 2015 and 2017 (`pipeline/wall_colours.json`): 150 white, 25 cream,
+  17 yellow, 9 brown, 3 red. A dark wall is harder to see from the air than a white one, so the others are not in the list and keep the game's own choice: more of those may be dark.
+- **Toltorpsskolan (971,4096)** is three old houses and a link, not one of brick: the brick one is "nya huset" of the seventies at (1035,4143). The long white house of 1931 has two storeys over a
+  cellar that shows towards the yard, a hipped roof with a row of windows in it and a gable over the entrance; a low gym stands against it. The wooden house of 1918 is dark red with white corners, on a stone
+  foot, with the year and a clock on its blank wall to the yard and a porch with a white double door ([photo](https://commons.wikimedia.org/wiki/File:Gamla_Toltorpsskolan_(1918),_S4024535.jpg), CC BY-SA, not in the game).
+  Heights at the eaves (10, 10, 4.7 m) off the drawings of 1931 and 1978 in [a students' project](https://larmiljo.weebly.com/uploads/1/0/3/3/10334801/presentation_4.pdf), p. 5, scaled by the width of the houses.
 - **281 garages, sheds, conservatories and covered terraces** in the western half (x 0 to 1000) that the map lacks, traced by eye off the photo of 2021
   (`pipeline/toltorp-west.json`, added by `pipeline/krokslatt_sheds.py`). Their places are good to about a metre, their roof colours are the photo's. Vehicles, tents, dormers, open patios and beds were
   left out. Three outlines of the map had no house (a pool, a car park, a lawn), six lay 3 to 10 m beside theirs.
 
 ## Seen in street photos
-- **Häradsgatan** (x 1330 to 1660, z 3350 to 3510), slabs of three floors and a cellar floor: yellow brick with pale balconies (1577,3351), brown-yellow brick (1389,3362),
-  salmon render with dark red balconies (1471,3483), (1497,3496), (1531,3511), beige (1445,3470), cream render, two of them with glazed balconies (1331 to 1416, 3411 to 3455),
-  pale boards (1497,3422), (1525,3431), grey ones (1560,3444). Between them a yellow house of boards (1470,3415).
+- **Häradsgatan** (x 1330 to 1660, z 3350 to 3510): its slabs are house by house in [hokegardsgatan.md](hokegardsgatan.md), which calls the street Krokslätts Parkgata.
 - **The crossing at Toltorp**: high slabs of yellow brick (765,3724), (706,3789), ochre ones (667,3825), (709,3859), and a block of about 2020 (747,3842) in grey brick with black
   balconies and one end in upright brown boards. A blue wooden villa (963,3961) and a white one (944,3945). South of the crossing four rows of low houses in yellow brick (865,3950 to 943,4024).
 - **Toltorpsgatan** has over a kilometre of fence, for about 550 m on both sides. North side: 2 to 2.4 m of dark red upright boards with a black lath on top, between posts of rough concrete,
@@ -29,15 +33,23 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
 
 ## Guessed
 - The heights of the fences (by eye, beside cars and people), the distance between their posts, and the balconies' places on the slabs.
-- The red-brown brick of the schools (970,4096) and (1661,3366) is seen, how it is spread over their walls is not.
+- The red-brown brick of the school (1661,3366) is seen, how it is spread over its walls is not.
+- Toltorpsskolan: the colour of the gym and the link (white like the long house), the link's height, the colour of the white house's door and window frames, and how high the ground stands against the walls.
 - The heights of those garages and covered terraces (2.6 m), sheds (2.3 m) and conservatories (2.8 m). A pale roof on a house's wall is taken for an open one on posts, a dark one for a closed room.
-- Walls of every house not named here: the game's own choice.
+- Walls of every house neither named here nor in `wall_colours.json`: the game's own choice.
+
+## Heights
+The city's base map ends at the border, so no house here has a surveyed height. 54 houses and 13 parts of houses now have one from the length of their shadow on the
+city's photo of 2021 (CC0), read by eye against lines drawn for 3, 6, 9 m and so on: all blocks, row houses, the school, the care home and the chapel. A metre of wall
+throws 1.68 m of shadow towards 51 degrees east of north, fitted to 215 measured houses just inside the city. Read that way, (1667,3048) comes to about 11 m,
+surveyed 10.7; on slopes the reading can be 2 m off. The slabs on Häradsgatan came out at 9 to 11.8 m, where four counted floors had given 13.4.
+The villas keep their guess: twelve picked at random were within about 2 m of their shadow, all but one, now set. A program that read the shadows by itself was 2.4 m off and is not used.
+The school, the care home and the new block at the crossing are cut into their parts (`pipeline/blocks/toltorp.py`). The floors of the school's corner block (three) are what its north wall looks like in that photo;
+the walls of the care home are a guess, seen from above only.
 
 ## Still wrong
-- **Heights are untouched.** Certainly wrong: the chapel (790,3798) is 13.6 m here, but is a low white wooden hall with a round window under a dark hipped roof; the school
-  (1661,3366) is 13.2 m, but has one or two low floors; (1638,3548) with 19.3 m and (1612,3540) with 15.1 m stand between neighbours of 10.6 to 13.4 m.
 - The block (747,3842) has boards on both ends, not only at the crossing.
-- Eleven roofs are still white: nine at the map's south edge, where houses are being changed in another pull request, (165,3373) and (1999,3848).
+- Nine roofs at the map's south edge are still white. That of the hut (165,3373) is pale grey in truth.
 - The wooded hill at Toltorp (x 900 to 1300, z 3650 to 4100) is bare grass: hardly any tree is mapped south of the border.
 - Toltorpsgatan's cycle path lies on the line of the southern fence, which therefore stands 1.4 to 2.5 m further out than in the photos.
 - Three street lamps stood in the northern fences, which stand 0.4 to 0.5 m further from the street there.

@@ -3,7 +3,7 @@
 // error. Steps the game itself in five places, then measures from each pair of feet to the ground that is drawn.
 // The same is asked of a fixed grid of points, whoever walks by: is the ground where the people feature expects it?
 // Also: some push a pram, or pull a suitcase by the station, whose wheels stand on the ground too. And nobody sits or stands inside a heap of others, as when something without a place puts people at the origin.
-// Whoever sits at a café table has the feet on the ground and a hand by the glass, and they do not all sit alike.
+// Whoever sits at a café table has the feet on the ground and a hand by the glass, the glass at the lips for a sip, and they do not all sit alike.
 // Drivers brake for them. And faces: eyes blink now and then and open again, find what they are to look at, and mouths move in speech only.
 // Build first (npm run build). Usage: node tests/people-feet.mjs [outDir]. Writes people-feet-report.json.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -292,6 +292,7 @@ try {
         const head = where(p, 'Head'), ahead = Math.hypot(p.glass.up[0] - head.x, p.glass.up[2] - head.z);
         sips.push([`${p.scan.e.name}, seed ${p.seed.toFixed(3)}, ${g.members.length} at the table`, +ahead.toFixed(3)]);
       }
+      for (const { p } of drinks) p.scan.sip = 0;
     }
     some.forEach(({ p }, i) => { p.seed = seeds[i]; });
     return { guests: some.length, seen, hands, most, broken, sunk, far, sips, leans: [Math.min(...leans), Math.max(...leans)] };
@@ -312,6 +313,7 @@ try {
       land(v.x + Math.cos(v.heading) * 7, v.z - Math.sin(v.heading) * 7); // near enough for everybody to be photographed, once the camera is there
       for (let k = 0; k < 6; k++) ctx._update(1 / 30);
       const sin = Math.sin(v.heading), cos = Math.cos(v.heading), at = v.type.length / 2 + 4;
+      ctx.crowd.remove(ctx.crowd.groups.find((o) => !o.table && !o.bench && Math.hypot(o.x - v.x, o.z - v.z) > 60)); // the city may be full
       const g = ctx.crowd.add({ mode: 'stand', members: [{ ...like, gone: 0, scan: undefined, pram: undefined, luggage: undefined, side: 0, back: 0 }], x: v.x + sin * at, z: v.z + cos * at, h: 0 });
       let photographed = false, seen = false;
       for (let k = 0; k < 12; k++) { ctx._update(1 / 30); if (k > 3) { photographed ||= g.members[0].scan?.row >= 0; seen ||= v.onFoot < Infinity; } }
@@ -352,7 +354,7 @@ try {
   if (drivers.asked < 10 || drivers.braked < 5) failures.push(`${drivers.braked} of ${drivers.asked} drivers saw a photographed person ahead of them`);
   failures.push(...(await faces()).map((f) => `faces: ${f}`));
   writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, benches, cafe, drivers, failures }, null, 1));
-  console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured; ${p.grid.wrong.length} of ${p.grid.points} points of ground wrong`).join('\n') + `\ncafé on Avenyn: ${cafe.guests} guests, ${cafe.seen} poses, wrist at most ${cafe.most.toFixed(2)} m from the glass in ${cafe.hands} of them, neck ${cafe.leans} m before the hips\nGustaf Adolfs torg: at most ${heap[1]} in one square metre; ${benches.sitting} benches in use, ${benches.sunk.length} of ${benches.all} sunk`);
+  console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured; ${p.grid.wrong.length} of ${p.grid.points} points of ground wrong`).join('\n') + `\ncafé on Avenyn: ${cafe.guests} guests, ${cafe.seen} poses, wrist at most ${cafe.most.toFixed(2)} m from the glass in ${cafe.hands} of them, neck ${cafe.leans} m before the hips; ${cafe.sips.length} sips, the glass ${Math.min(...cafe.sips.map((q) => q[1]))} to ${Math.max(...cafe.sips.map((q) => q[1]))} m before the head\nGustaf Adolfs torg: at most ${heap[1]} in one square metre; ${benches.sitting} benches in use, ${benches.sunk.length} of ${benches.all} sunk`);
   for (const f of failures) console.error(f);
   if (failures.length) exit = 1;
 } catch (e) {
