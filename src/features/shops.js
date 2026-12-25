@@ -276,10 +276,10 @@ export default {
       const mirror = new THREE.MeshStandardMaterial(); // only to borrow the sky from, as buildings.js does
       ctx.sky?.reflect?.(mirror);
       if (mirror.envMap) { paneMat.defines = { ...paneMat.defines, SHOP_REFLECT: '' }; env.value = mirror.envMap; paneMat.needsUpdate = true; }
-      const front = likeMesh(mat);
+      const front = overLamplight(likeMesh(mat));
       front.castShadow = true;
       front.customDepthMaterial = depth;
-      for (const m of [front, likeMesh(paneMat), likeMesh(clearMat)]) ctx.prepare(m);
+      for (const m of [front, likeMesh(paneMat), likeMesh(clearMat), likeMesh(lampMat)]) ctx.prepare(m);
       ctx.stats.shops = shops.length;
       ctx.stats.shopTiles = tiles.size;
       ctx.stats.shopTypes = count;
