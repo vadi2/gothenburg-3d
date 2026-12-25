@@ -38,7 +38,7 @@ const HOUSES = [
   [1148, 1647, 'jrHome'], [428, 1740, 'jrSheet'], [463, 1739, 'jrFelt'], [505, 1650, 'jrMossy'], [512, 1832, 'jrBridge'], [446, 1833, 'jrLab'],
   [56, 1606, 'jrNursery', 0, 0, '#b5674f'], [374, 1687, 'jrNurseryFlat'], [345, 2130, 'jrPavilion'], [708, 2218, 'jrIdea'], [9, 1358, 'jrVilla'], [328, 1885, 'jrBarrack'],
   [1044, 1893, 'jrTiles', 0, 0, '#cf7c4a'], [433, 1645, 'jrTiles', 0, 0, '#c97a50'], [414, 2489, 'jrNursery', 0, 0, '#8a5a48'], [1124, 2271, 'jrShop'],
-  [1014, 1769, 'jrPale'], [925, 1712, 'jrWhite'], [293, 1864, 'jrWhite'], [616, 1742, 'jrFelt'], [1126, 2157, 'jrGreen'], [893, 1662, 'jrMoss'],
+  [1014, 1769, 'jrPale'], [925, 1712, 'jrWhite'], [616, 1742, 'jrFelt'], [1126, 2157, 'jrGreen'], [893, 1662, 'jrMoss'],
   [1223.5, 1920.2, 'jrSolar'], [551.4, 2213.4, 'jrBlack'],
   [783, 2234, 'jrSlope'], [824, 2263, 'jrShed'], [515, 2474, 'jrShed'], [623, 2704, 'jrMossHip'], [185, 1483, 'jrMossHip'],
   [675.6, 1639.0, 'jrCopper'], [729.3, 1640.4, 'jrBlue'], [665.2, 1627.9, 'jrBlue'], [707.6, 1557.7, 'jrMoss'], [708.0, 1532.7, 'jrGreen'], [711.9, 1544.2, 'jrRed', 0, 0, '#b5674f'],
