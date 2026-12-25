@@ -10,6 +10,10 @@ import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
 
 const CELL = 600;                      // m, what is hidden or shown as a whole
 const STINT = 8;                       // ms of work at a time
+const CITY = 1000;                     // m beyond the map up to which a house may already stand in buildings.json
+const GONE = [[4059, -1739, 6], [4020, -1238, 6], [3884, -848, 26], [3789, -494, 6], [3868, -487, 6], [4513, -1781, 6], [4516, -1767, 6], [4515, -1696, 6], [4345, -453, 6],
+  [4535, -677, 6], [4308, -627, 6], [4309, -613, 6], [4306, -887, 6], [4339, -1132, 6], [4594, -1311, 6], [4552, -1255, 6], [4184, -1368, 6], [4126, -1283, 4]]; // x, z, m around: no house there any more, or a second box for one; see pipeline/beyond_edge.py
+const TOUCH = [-0.3, 0, 0.3].flatMap((along) => [0, -0.3, 0.3].map((across) => [along, across])); // where such a house may meet a box, in parts of its length and depth
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
 const TREES = {                        // spacing of trees in the woods, m, up to so far beyond the map (then the last); beyond `simple` m
                                        // a simpler model; `all` of them up to so far, then fewer and fewer, `least` the smallest share
@@ -67,7 +71,7 @@ async function build(ctx, { add, pause: rest }) {
   const map = await groundMap(ctx, data, pause);
   await sowTrees(ctx, data, cellAt, out, pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
-  for (const r of await placeHouses(data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
+  for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const streets = await streetGeometries(THREE, data, (x, z) => (inGrid(x, z) ? inner : ring), out, pause);
 
@@ -310,10 +314,17 @@ function streetMaterial(THREE) {
 }
 
 /** Sorts the houses into cells. Returns the outlines of those that one can ride to. */
-async function placeHouses({ houses, unit, x0, z0, x, z, w, d, angle, tall, kind }, cellAt, out, pause) {
+async function placeHouses(ctx, { houses, unit, x0, z0, x, z, w, d, angle, tall, kind }, cellAt, out, pause) {
   const solid = [];
   for (let i = 0; i < houses; i++) {
     const px = x0 + x[i] * unit, pz = z0 + z[i] * unit, turn = angle[i] / 256 * Math.PI, long = w[i] * unit, short = d[i] * unit, high = tall[i] / 4;
+    // The city itself has some houses beyond its edge, see pipeline/beyond_edge.py. A house that is cut off at the edge keeps its box, which is the rest of it.
+    const taken = ([along, across]) => {
+      const u = long * along, v = short * across, c = ctx.blockedAt(px + Math.cos(turn) * u + Math.sin(turn) * v, pz - Math.sin(turn) * u + Math.cos(turn) * v);
+      return c?.kind === 'building' && out((c.minx + c.maxx) / 2, (c.minz + c.maxz) / 2) > 0;
+    };
+    if (out(px, pz) < CITY && TOUCH.some(taken)) continue;
+    if (GONE.some(([gx, gz, r]) => Math.hypot(px - gx, pz - gz) < r)) continue;
     const pitched = kind[i] !== 2 && short < 15 && high < 16, eaves = pitched ? Math.max(2.3, high - short * 0.2) : high;
     cellAt(px, pz)[kind[i] === TANK ? 'tanks' : pitched ? 'pitched' : 'flat'].push([px, pz, long, eaves, kind[i], (i * 0.61803) % 1, kind[i] === TANK ? i * 2.4 : turn, short]);
     if (out(px, pz) < SOLID) {

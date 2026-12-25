@@ -21,6 +21,8 @@ import * as farjenas from './farjenas.js';
 import * as sannegardSlabs from './sannegard-slabs.js';
 import * as schoolsWest from './schools-west.js';
 import * as smallRows from './small-rows.js';
+import * as westOddHouses from './west-odd-houses.js';
+import * as villaRoofsWest from './villa-roofs-west.js';
 import * as tolered from './tolered.js';
 import * as gamlaMasthugget from './gamla-masthugget.js';
 import * as gamlestaden from './gamlestaden.js';
@@ -50,6 +52,7 @@ import * as kungSverre from './kung-sverre.js';
 import * as kiosks from './kiosks.js';
 import * as vallgraven from './vallgraven.js';
 import * as kvarteretJohanna from './johanna.js';
+import * as kvarteretVarnamo from './varnamo.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -87,6 +90,7 @@ import * as karralund from './karralund.js';
 import * as parkgatan from './parkgatan.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
+import * as rosendal from './rosendal.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
@@ -122,6 +126,7 @@ const DISTRICTS = [
   eklandagatan,
   eriksberg,
   eriksbergDocks,
+  torpa, // before Gamlestaden, which also has a look for two of its houses
   danaplatsen,
   kubhusen,
   oddHouses,
@@ -130,6 +135,8 @@ const DISTRICTS = [
   sannegardSlabs,
   schoolsWest,
   smallRows,
+  westOddHouses,
+  villaRoofsWest, // only roofs
   tolered,
   gamlaMasthugget,
   gamlestaden,
@@ -155,6 +162,7 @@ const DISTRICTS = [
   kiosks,
   vallgraven,
   kvarteretJohanna,
+  kvarteretVarnamo,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
   sannegard,
@@ -187,6 +195,7 @@ const DISTRICTS = [
   parkgatan,
   molndal,
   ringon,
+  rosendal,
   sandarna,
   skarPairs, // only turns ridges
   skarSouth,
@@ -197,7 +206,6 @@ const DISTRICTS = [
   skeppsbron,
   stigberget,
   toltorp,
-  torpa,
   valhalla,
   parks,
   wieselgren,
