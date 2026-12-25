@@ -17,10 +17,11 @@ export const C = {
 
 // Surface pattern per palette colour, drawn in the fragment shader (0 = plain): brick courses, stone blocks,
 // clay tiles, slate, seamed copper, plaster, planks, patinated bronze, roofing felt, slabs. From 9 up they only matter at night:
-// lit windows, the wheel's running lights, lit water, gilding. 11 also moves: ripples. 13 is free.
+// lit windows, the wheel's running lights, lit water, gilding. 11 also moves: ripples. 13 is as plain as 0, and never
+// taken for a rendered wall: metal, clock faces, skin (see coated()).
 export const KIND = {
   rubble: 34, rubbleDark: 34, yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
-  roofing: 18, paving: 19, enamel: 20, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
+  roofing: 18, paving: 19, enamel: 20, smooth: 13, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 /** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour. */
@@ -198,7 +199,10 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec2 alongX = dFdx(vSurf), alongY = dFdy(vSurf);
         int photoKind = photoOn > 0.0 ? photoOf(diffuseColor.rgb) : -1;
-        if (vKind < 0.5) sCoat = coated(diffuseColor.rgb, fwidth(vSurf));
+        if (vKind < 0.5) {
+          vec3 across = cross(dFdx(vSpot), dFdy(vSpot));
+          sCoat = coated(diffuseColor.rgb, abs(alongX) + abs(alongY), abs(alongX.x * alongY.y - alongX.y * alongY.x) / max(length(across), 1e-12));
+        }
         if (photoKind >= 0) { sPhoto = photoPick(photoKind, vSurf, alongX, alongY); sPhoto.tilt *= photoOn; }
         else if (sCoat * photoOn > 0.0) {
           sPhoto = photoFixed(3, vSurf, alongX, alongY);
@@ -407,19 +411,22 @@ vec3 drawn(vec3 c) {
   }
   return c;
 }
-// Kind 0 is one plain colour: render, concrete, but also iron and sheet metal. What is nearly black or of a vivid colour is smooth, blue and green are mostly painted sheet.
-float coated(vec3 c, vec2 px) {
+// Kind 0 is one plain colour: render and concrete, but also iron, cloth and sheet metal. Only what is upright and flat can be render: on round poles and globes
+// vSurf is not in metres, so the pattern covers more or less than the surface (laid: 1 where it fits). What is nearly black or of a vivid colour is smooth,
+// blue and green are mostly painted sheet. Upright pale metal is taken for render too, unless its kind is 'smooth'.
+float coated(vec3 c, vec2 px, float laid) {
+  if (vWall < 0.45 || vWall > 0.65 || laid < 0.8 || laid > 1.25) return 0.0;
   float top = max(max(c.r, max(c.g, c.b)), 0.001);
   return 0.8 * smoothstep(0.02, 0.12, dot(c, vec3(0.3, 0.6, 0.1))) * (1.0 - smoothstep(0.75, 0.9, 1.0 - min(c.r, min(c.g, c.b)) / top))
     * (1.0 - 0.8 * smoothstep(0.1, 0.4, 1.0 - c.r / top)) * (1.0 - smoothstep(0.1, 0.4, max(px.x, px.y)));
 }
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
-  if (k == 0 && sCoat > 0.0) { // clouds, and on upright faces what the rain has left
+  if (k == 0 && sCoat > 0.0) { // clouds, and what the rain has left
     vec2 p = vSurf;
     float cloud = sNoise(p * 0.45 + 40.0);
     c *= 1.0 + 0.1 * sCoat * (cloud - 0.5);
-    if (vWall > 0.45 && vWall < 0.65) c *= 1.0 - 0.13 * sCoat * smoothstep(0.35, 0.8, 0.5 * cloud + 0.25 * sNoise(vec2(p.x * 4.3 + 3.0 * cloud, p.y * 0.5)) + 0.25 * sNoise(p * vec2(7.0, 5.0)));
+    c *= 1.0 - 0.13 * sCoat * smoothstep(0.35, 0.8, 0.5 * cloud + 0.25 * sNoise(vec2(p.x * 4.3 + 3.0 * cloud, p.y * 0.5)) + 0.25 * sNoise(p * vec2(7.0, 5.0)));
     return c * mix(vec3(1.0), sPhoto.tint, photoOn);
   }
   if (k == 0 || (k > 8 && k < 16) || k == 20) return drawn(c);
@@ -458,7 +465,7 @@ vec2 surfaceFinish(inout vec3 c) {
   if (k == 7 || k == 10) return vec2(0.55 * wet, 0.0);
   if (k == 3 || k == 4) return vec2(0.8 * wet, 0.0);
   if (k == 2 || k == 8 || k == 19) return vec2((k == 2 && vPane > 1.5 ? 0.6 : 0.88) * wet, 0.0);
-  return vec2(k == 0 ? 0.7 : 1.0, 0.0);
+  return vec2(k == 0 || k == 13 ? 0.7 : 1.0, 0.0);
 }
 // Water mirrors the sky more the lower you look. In rain stone darkens, and level stone shines.
 vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
@@ -482,7 +489,7 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
     float share = 0.02 + 0.98 * pow(1.0 - clamp(dot(m, v), 0.0, 1.0), 5.0);
     return mix(mix(c * (0.55 + 0.45 * uNight), mirror, share), sky * 0.8 + c * (0.2 + 1.4 * uNight), 0.5 * foam);
   }
-  if (uRain <= 0.0 || k == 9 || (k > 10 && k < 16)) return c;
+  if (uRain <= 0.0 || k == 9 || (k > 10 && k < 16 && k != 13)) return c;
   float level = smoothstep(0.6, 0.95, up);
   float film = level > 0.0 ? smoothstep(0.42, 0.62, 0.7 * sNoise(vSurf * 0.55 + 23.0) + 0.3 * sNoise(vSurf * 2.3 + 4.0)) : 0.0; // puddles, with damp stone between
   return c * mix(1.0, mix(0.86, mix(0.62, 0.45, film), level), uRain) + uRain * level * pow(uHorizon, vec3(2.2)) * (0.03 + glance * mix(0.1, 0.42, film));
@@ -508,7 +515,7 @@ float room(vec3 v, vec3 n) {
 // After dark: floodlights at the foot of the walls, lit windows, and lights running round the wheel.
 vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   int k = int(vKind + 0.5);
-  if (k == 0) return vec3(0.0);
+  if (k == 0 || k == 13) return vec3(0.0);
   if (k == 1 && vPane > 6.5) return c * vec3(0.9, 0.6, 0.34) * (0.12 + 0.3 * exp(-max(vSpot.y - 4.0, 0.0) / 4.0)) * uFlood; // kind 225: the art museum's walls, with a little light at the foot
   if (k == 1 && vPane > 5.5) return c * vec3(2.6, 1.5, 0.35) * mix(1.1, 0.5, fract((vSpot.y - 23.3) / 1.067)); // kind 193: its attic, each step lit from its foot
   if (k == 1 && vPane > 3.5) return uFlood * c * vec3(0.9, 0.66, 0.4) * 0.3 * (0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0)) * vWall; // mixed brick: only the light of the street
@@ -542,7 +549,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
 
 const TREAD_PALE = paint('#a09a8d', 'step'), PAVING = paint('#9b9588', 'paving');
 const NICHE = paint('#a5906a', 'brick');
-const PLANT = '#a9adab'; // sheet metal on the roofs
+const PLANT = paint('#a9adab', 'smooth'); // sheet metal on the roofs
 /** Tiny modelling kit: collects coloured primitives and merges them into one BufferGeometry. */
 export function createKit() {
   const UP = new THREE.Vector3(0, 1, 0), color = new THREE.Color();
