@@ -62,9 +62,9 @@ export const { LOOKS, named: HOUSES } = nameLooks('gamNorth', [
   [2710.8, -2832.2, { style: LAMELLA, plain: 1, walls: ['#8f5443'], brick: 1, roof: 'gabled', tiles: 1, felt: ORANGE, ...stacks(16, '#9cc0ad') }],
   [2712.2, -2800.3, { style: MODERN, walls: ['#a8644c'], brick: 1, roof: 'hipped', sheet: '#66737d', pitch: 0.12 }], [2674.9, -2787.8, { style: MODERN, walls: ['#d8cfb8'], roof: 'flat', felt: '#565d66', noPlant: 1, cap: '#a9c8b9' }, 45, 1],
   // The school of 1940, yellow brick under white felt, solar cells along the long house
-  ...all({ style: LAMELLA, plain: 1, walls: ['#c9ab70'], brick: 1, roof: 'flat', felt: '#d5dad8', cap: '#e4e4de', stack: 0, noPlant: 1 }, [[2687.5, -3082], [2806.2, -3095.8]]),
-  [2707.7, -3083.7, { style: LAMELLA, plain: 1, walls: ['#c9ab70'], brick: 1, roof: 'flat', felt: '#d5dad8', cap: '#e4e4de', stack: 0, noPlant: 1, works: [{ at: [2705, -3099.5, 2710, -3100.5, 2714.5, -3074, 2709, -3073], skin: 'panel', walls: 0.3, rows: 3, fill: 0.7 }] }],
-  [2757.5, -3087.6, { style: LAMELLA, plain: 1, walls: ['#c9ab70'], brick: 1, roof: 'flat', felt: '#d5dad8', cap: '#e4e4de', stack: 0, noPlant: 1, works: [{ at: [2719, -3079.5, 2793.5, -3095.2, 2792.9, -3098, 2718.4, -3082.2], skin: 'panel', walls: 0.3 }] }],
+  ...all({ style: LAMELLA, plain: 1, walls: ['#c9ab70'], brick: 1, hall: 3, roof: 'flat', felt: '#d5dad8', cap: '#e4e4de', stack: 0, noPlant: 1 }, [[2687.5, -3082], [2806.2, -3095.8]]),
+  [2707.7, -3083.7, { style: LAMELLA, plain: 1, walls: ['#c9ab70'], brick: 1, hall: 3, roof: 'flat', felt: '#d5dad8', cap: '#e4e4de', stack: 0, noPlant: 1, works: [{ at: [2705, -3099.5, 2710, -3100.5, 2714.5, -3074, 2709, -3073], skin: 'panel', walls: 0.3, rows: 3, fill: 0.7 }] }],
+  [2757.5, -3087.6, { style: LAMELLA, plain: 1, walls: ['#c9ab70'], brick: 1, hall: 3, roof: 'flat', felt: '#d5dad8', cap: '#e4e4de', stack: 0, noPlant: 1, works: [{ at: [2719, -3079.5, 2793.5, -3095.2, 2792.9, -3098, 2718.4, -3082.2], skin: 'panel', walls: 0.3 }] }],
   // A nursery in timber, in building when the photo was taken: its roof was trusses then
   [2879.4, -3092.4, { style: WOOD, walls: ['#b9a184'], brick: 1, plain: 1, roof: 'gabled', sheet: '#7c868c', pitch: 0.25, fresh: 1 }, 80, 1],
   [2438.2, -2968.9, modern('#b98f62', '#4d565d', { solar: { at: [[2431, -2998, 2440, -2965, 9], [2443, -2985, 2448, -2946, 4]] } })], // a nursery

@@ -1,0 +1,23 @@
+# Gamlestaden north of the old edge (T74)
+
+x 2290 to 2990, z -2538 to -3270: the quarters round Lars Kaggsgatan, the slabs under the hill, the cottages, two schools, a church and the works by the railway. Until 25 December plain boxes of `outskirts.js` stood here.
+The houses are in `public/data/far-houses.json` (`pipeline/far_houses.py`, area `gamlestaden-north`), their looks in `src/buildings/districts/gamlestaden-north.js`, yards, pitches and parked cars in `src/yards/gamlestaden-north-yards.js`.
+
+## Measured or read off
+- **Outlines** Overture Maps, small ones and **eaves** the city's base map. **Roofs, dormers, solar cells, yards and where cars stood**: the city's aerial photo of 2025 (CC0). Nine boxes of `outskirts.js` stood on the schoolyard, on car parks and beside the pitches, where the photo has no house: `GONE` there.
+- **Måns Bryntessonsgatan**: ochre ribbed sheet, brown tiles, dark chimneys and glazed balconies on the gables to the street in the east (2442 to 2508, -3166 to -2943); nearly white with red chimneys and orange tiles in the west (2424, -3040; 2428, -3112). Photos in the city's plan "Bostäder vid Gamlestadsvägen", pages 5 and 14. The angle house in its yard (2392, -3113) is what that plan was for.
+- **Nylöse kyrka** (2408, -3181): walls hung with grey-brown slate, tall white windows, a steep roof of dark slate, a thin spire on its ridge (same plan). In 2025 it was in scaffolding and half its roof was off.
+- **Emily Dickson's cottages** (2400 to 2476, -3017 to -2865): 1916 to 1925 by S. Ericson, three of 1988; upright yellow boards, grey foot, clay tiles, white trim. The one of two storeys (2394, -3049) is of 1933. City museum's conservation programme, part 40:B.
+- **Quarters** (2595, -2670; 2637, -2613; 2455, -2595): about 1915 to 1930, most clad anew in the 1980s. **Gamlestadsskolan**: 1919 by J. Jarlén (2689, -2739), boards over a high floor of brick under hipped tiles; 1950 in red brick (2711, -2832). **Nylöseskolan** 1940 by R. O. Swensson (2688 to 2806, -3085): three floors of yellow brick, one end round. **The people's house** of 1959 (2709, -2666). All from the same programme.
+- **The works**: the factory for calculating machines (2377, -2792), its southern half white with piers and five rows of wide windows, 1918 to 1920, the northern one grey-beige without piers, 1957 to 1961; dark offices with a glass stair across its southern end. The works for corrugated board north of it (2334, -2994), 1939. SIM's inventory of Gamlestaden, pages 8 and 17 to 19.
+
+## Guesses
+- Wall colours of the slabs between the school and the hill and of the shops, garages and works no text or photo above names. Which floors have balconies.
+- The nursery at (2879, -3092) was trusses in the photo: its 8 m, its boards and its grey sheet are made up.
+- The church's height: eaves off the base map, the roof by the photo.
+- Which play thing stands where in the schoolyards. That they stand there is seen.
+
+## Left
+- The yard walls and fences of the schools, the terraces and the wall round the stadium, the allotments at (2372, -3240) and (2505, -2785).
+- Cars on the deck over the shops (2784, -2588). The roof of the sports hall (2560, -3120) is flat here and a low vault in truth.
+- The cottages' porches; boards in the slate of the church (the walls are smooth).
