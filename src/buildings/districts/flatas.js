@@ -1,10 +1,10 @@
 // Flatås south of Lantmilsgatan, x -2480 to -1890, z 4720 to 5200: the blocks of 1963 and 1964 round their yards, their common houses, and the new quarter between Nymilsgatan and Famngatan.
-// Outlines and heights: pipeline/beyond_edge.py ... farsouth. Roofs, solar cells and which side is the yard are read off the city's aerial photo of 2025. Towards the streets the old blocks are of yellow brick; their yard fronts, with
+// Outlines and heights: pipeline/beyond_edge.py ... farsouth. Roofs, solar cells and which side is the yard are read off the city's aerial photo of 2025. Towards the streets the old blocks are of yellow brick with dark windows; their yard fronts, with
 // pale sheet under long windows, red-brown boards between these and glazed loggias, are drawn after photos taken in four of the yards (looked at only). Taken to be so in all of them. docs/reference/kaveros-flatas.md
 import { INDUSTRY, LAMELLA } from '../styles.js';
 import { nameLooks, settleHouses } from './settle.js';
 
-const BRICK = ['#c19d66', '#b8935c'], RUST = '#96503a', SHEET = '#c6c8c4', FRAME = '#3b342f', BROWN = '#6c6663';
+const BRICK = ['#c2a987', '#bba17e'], RUST = '#96503a', SHEET = '#c6c8c4', FRAME = '#3b342f', BROWN = '#6c6663';
 /** The middle lines of a yard from corner to corner, as points [east, north] for `yards` in gallery-fronts.js; x east and z south in m. */
 const yard = (x0, z0, x1, z1) => {
   const at = [], x = (x0 + x1) / 2, z = (z0 + z1) / 2;
@@ -12,9 +12,11 @@ const yard = (x0, z0, x1, z1) => {
   for (let u = z0; u <= z1; u += 4) at.push([x, -u]);
   return at;
 };
+const middles = (yards) => yards.flatMap((y) => yard(...y));
 const FRONT = [{ from: 0, upto: 1, first: 1, bands: RUST, every: 6, gap: 0.8, frame: FRAME, sill: SHEET }, { from: 0.42, upto: 0.58, first: 1, loggias: '#d3d5d1', n: 1 }];
+const STREET = [{ from: 0, upto: 1, bands: 1, every: 3.5, gap: 0.85, frame: FRAME }];
 /** A block round `yards`, under a low roof of tiles in this colour; `to`: the sides with solar cells. */
-const block = (felt, yards, more) => ({ style: LAMELLA, walls: BRICK, brick: 1, plain: 1, grounded: 1, sober: 1, roof: 'hipped', tiles: 1, pitch: 0.3, felt, dress: { fronts: [{ yards: yards.flatMap((y) => yard(...y)), min: 9, every: 23, parts: FRONT }] }, ...more });
+const block = (felt, yards, more) => ({ style: LAMELLA, walls: BRICK, brick: 1, plain: 1, grounded: 1, sober: 1, roof: 'hipped', tiles: 1, pitch: 0.3, felt, dress: { fronts: [{ yards: middles(yards), min: 9, every: 23, parts: FRONT }, { yards: middles(yards), away: 1, min: 14, parts: STREET }] }, ...more });
 /** The common houses in the yards, with their windows to the long sides. */
 const common = { style: LAMELLA, walls: BRICK, brick: 1, plain: 1, roof: 'gabled', pitch: 0.3, sheet: '#34383c', hearth: 0, stack: 0 };
 const flat = (walls, felt, more) => ({ style: LAMELLA, walls: [walls], roof: 'flat', felt, cap: '#e2e2dd', fresh: 1, grounded: 1, noPlant: 1, balcony: { cols: ['#c9b8ae'], every: 2 }, ...more });
@@ -28,13 +30,13 @@ const shed = { style: INDUSTRY, walls: ['#8b7a66'], roof: 'flat', felt: '#5d6468
 
 const { LOOKS, named } = nameLooks('flatas', [
   // The blocks, from north to south
-  [-2033.2, 4763.1, block('#5e5d60', [[-2090, 4745, -2000, 4775]])], [-2121, 4808.6, block('#4c555c', [[-2116, 4808, -2106, 4812]])],
-  [-1961, 4884, block(BROWN, [[-2010, 4860, -1940, 4890]])], [-2070, 4914, block('#726a64', [[-2088, 4870, -2045, 4920]])],
-  [-2180, 5025, block(BROWN, [[-2200, 4905, -2160, 4950], [-2208, 5002, -2170, 5046], [-2222, 5100, -2182, 5172]])],
-  [-1973, 4984, block('#777068', [[-2025, 4960, -1940, 5005]])], [-2078, 5004, block('#5c5753', [[-2100, 4976, -2045, 5025]])],
-  [-2301, 5033, block(BROWN, [[-2365, 4985, -2318, 5028], [-2262, 4990, -2235, 5075]])], [-2414, 5069, block(BROWN, [[-2430, 4982, -2395, 5058], [-2442, 5112, -2405, 5152]])],
-  [-1983, 5085, block('#4f5a64', [[-2035, 5062, -1950, 5108]])], [-2092, 5119, block('#c0714c', [[-2115, 5085, -2070, 5180]])], [-2096, 5155, block('#69645f', [[-2115, 5085, -2070, 5180]])],
-  [-2354, 5125, block(BROWN, [[-2390, 5082, -2342, 5160]])], [-2266, 5150, block(BROWN, [[-2282, 5122, -2240, 5170]])],
+  ...[[-2033.2, 4763.1, block('#5e5d60', [[-2090, 4745, -2000, 4775]])], [-2121, 4808.6, block('#4c555c', [[-2116, 4808, -2106, 4812]])],
+    [-1961, 4884, block(BROWN, [[-2010, 4860, -1940, 4890]])], [-2070, 4914, block('#726a64', [[-2088, 4870, -2045, 4920]])],
+    [-2180, 5025, block(BROWN, [[-2200, 4905, -2160, 4950], [-2208, 5002, -2170, 5046], [-2222, 5100, -2182, 5172]])],
+    [-1973, 4984, block('#777068', [[-2025, 4960, -1940, 5005]])], [-2078, 5004, block('#5c5753', [[-2100, 4976, -2045, 5025]])],
+    [-2301, 5033, block(BROWN, [[-2365, 4985, -2318, 5028], [-2262, 4990, -2235, 5075]])], [-2414, 5069, block(BROWN, [[-2430, 4982, -2395, 5058], [-2442, 5112, -2405, 5152]])],
+    [-1983, 5085, block('#4f5a64', [[-2035, 5062, -1950, 5108]])], [-2092, 5119, block('#c0714c', [[-2115, 5085, -2070, 5180]])], [-2096, 5155, block('#69645f', [[-2115, 5085, -2070, 5180]])],
+    [-2354, 5125, block(BROWN, [[-2390, 5082, -2342, 5160]])], [-2266, 5150, block(BROWN, [[-2282, 5122, -2240, 5170]])]].map((row) => [...row, , , , 4]),
   ...[[-2351, 4981], [-2226, 4994], [-2393, 5035], [-2232, 5052], [-2375, 5109], [-2215, 5129]].map(([x, z]) => [x, z, common]),
   // The new quarter
   [-2384, 4893, flat(OCHRE, '#8d9296', { set: TOP })], [-2414, 4915, flat(RED, '#85898c', { set: TOP })], [-2360, 4905, flat(RED, '#8d9296', { set: TOP })], [-2381, 4938, flat(OCHRE, '#85898c', { set: TOP })],
