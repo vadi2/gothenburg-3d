@@ -33,7 +33,7 @@ Rebuilt between 2019 and 2021 over 140 m from Stora Tullhuset towards the museum
 4. A strip of setts, then a **wall of smooth pink-grey granite**, about 0.8 m high (a), `#816f65`: the river's flood guard. Benches of dark slats are let into it, and **black steel stairs** go over it to the lower car park behind. Cars stand close behind it.
 - **Lamps**: tall black posts with a cross arm and **two black bell lanterns** hanging from it, one every 14 m (survey), most of them on the wall.
 - *Game*: built after this and the aerial photo of 2025 (T16): greyer setts, the path of slabs (`street-surfaces.js`), the wall with its gaps, 17 lamps with two bells standing on it and four beside it, at the corner and towards the canal, all where the city's survey has them, five benches (boxes of slats, 5.4 m long, round the wall's front and top) and two flights of steps, by the corner and near -387,-207
-  (`src/landmarks/flood-wall.js` says where, `src/features/flood-wall.js` builds them). Still different: the passage behind the gap near -480,-60 is level, really a ramp goes up and down there; the edge stands up as a kerb of rough blocks where it should be flush, smooth and pale (T08).
+  (`src/landmarks/flood-wall.js` says where, `src/features/flood-wall.js` builds them). Still different: the passage behind the gap near -480,-60 is level, really a ramp goes up and down there. The edge along the wall is one row of smooth pale stones, flush with the setts (T08, `onNewEdge`); its bollards are kept, although no photo settles whether they are still there, and the iron rings and the yellow hook are not built.
 - The last part by the canal is **older and lower** (w): worn setts with weeds, round granite posts with chains, thick black mooring posts in the water in groups of three, wooden steps, a plank rail, scores of parked bicycles.
 - **Ships**: at the quay a white passenger steamer with a black and red funnel; at the south corner two **white archipelago ferries of 30 m or more** (a), one with blue funnels, with rows of small windows. *Game*: small tugs.
 
@@ -51,6 +51,9 @@ Rebuilt between 2019 and 2021 over 140 m from Stora Tullhuset towards the museum
 - **The court of appeal** (-343,60): warm white `#c5bfb4` cloud, dark stone frames round every window, **a row of small windows right under the eaves**, a deep cornice, pale green copper roof with a **glass frame like a greenhouse on top**. *Game*: right in kind; the glass on the roof is missing.
 - **Skeppsbrohuset** (-495,177): **two buildings side by side**. Left a rounded one in **unbroken bands of grey-brown wall and dark window**, above it a dark brown floor set back; right one in a **grid of orange-red tile** with whole bays of blue-grey glass, six floors, white plant on the roof.
   *Game*: one block of dark red-brown brick with white-framed windows in a white grid. (The map has one outline; where the two meet is assumed.) In front stands a **green copper statue on a tall pillar**.
+  **Built since** (T40, `src/features/landmarks/skeppsbrohuset.js`). The architects' and the project managers' pages say: two buildings, of the 1930s (the hotel) and the 1960s (the office), rebuilt 2014 to 2016 with a floor more on top; the hotel's old stone
+  front was kept, its ground floor is new glass, the office got a new front of sheet in a copper colour. The architects' photos show the hotel from the square and the office's corner. They meet at the quay where the round corner ends, about (-506,150).
+  Still guesses: the fronts on Stora Badhusgatan and towards the south go on like the ones on the photos; which panes of the office's two lowest rows are closed with sheet south of the quay; the courtyard's walls.
 - **The grey house at Lilla Torget** (-204,184; a: matched by direction and height): **grey stone** `#6d6d67` cloud, round arches along the ground floor, five rows of windows above it (the top one arched), then an attic storey in green copper; a steep green copper roof with a small lantern on it, a mark at the end of the canal from the river. *Game*: **bright yellow plaster** and a plain pyramid.
 
 ## Along Stora Hamnkanalen, seen from Kämpebron
@@ -71,6 +74,9 @@ From -227,150 facing yaw 292, cloud. Karlatornet stands in the middle between th
 | Next, -303,90 | **Cream stone front of about 1880** (a), `#ad9f8a`, heavy frames round every window, and under the eaves **a whole row of small windows close together** | Cream plaster, plain |
 | Beside the court of appeal, front at about -328,90 | **The richest front of the row: yellow-ochre plaster**, `#b79976`, a carved bay over two floors carried by a figure, pointed gables over the windows, corners topped by a small green roof | **Orange-red brick** |
 | Court of appeal | White over a pink-grey stone floor | Right |
+
+**Built since** (T40, `src/buildings/districts/stora-hamnkanalen.js`): the four houses of the north bank, Wijkska huset with its tower and the grey house at Lilla Torget. What stands above describes the game before.
+Still guesses: which outline is the cream and which the ochre house; seventeen small windows under the cream house's eaves (counted off a small picture); the figure under the ochre house's bay is left out; the grey house's lantern and dormers follow the description, its door is not known.
 
 - **The quay walls are nearly black**, `#373630`, old uneven blocks with white streaks where water seeps out. *Game*: pale brown.
 - **Granite posts with a chain hanging between them stand along both banks.** *Game*: on the north bank; the south bank and the stretch at Lilla Torget have a green iron rail.

@@ -15,7 +15,7 @@ import pyarrow.dataset as ds
 import pyarrow.fs as pafs
 import pyarrow.parquet as pq
 from shapely import wkb
-from shapely.geometry import LineString, Point, box
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
@@ -24,10 +24,13 @@ from build_city import CLIP, Houses, dm, lines, proj_geom, stretches
 from extract_overture import RELEASE, THEMES
 from measure_heights import SITE, Remote
 
-STRIPS = {name: box(*area).difference(CLIP) for name, (area, _) in beyond_edge.STRIPS.items()}
+LACKAREBACK = (3380, -4782, 4640, -4141)  # its houses are in lackareback.json
+STRIPS = {name: box(*area).difference(CLIP) for name, area in [*((n, a) for n, (a, _) in beyond_edge.STRIPS.items()), ("lackareback", LACKAREBACK)]}
+GONE = Polygon([(4118, -4612), (4170, -4612), (4205, -4665), (4205, -4705), (4180, -4705), (4118, -4660)])  # Larssons Berg: lanes of six demolished houses, a field on the photo of 2021
 AROUND = 100                           # m
 NOT = {"motorway", "trunk"}
 JOIN = 60                              # dm: so far apart may two halves of a street end on the line, after both were moved
+MOVED = 2                              # m: so far may street_middles.py have moved a street's end off the line
 REACH = 1.5                            # m: a street that goes further beyond the line than this is one of these, not the city's
 SHORT = 30                             # m: so short a rest of a street of the city is as wide as the rest of it
 
@@ -79,14 +82,16 @@ def strip_of(s):
 
 
 def streets(strip, raws, houses):
-    """The streets of the strip as items of roads.json, in the order of the map. As roads() in build_city.py, for streets only."""
-    out, future = [], future_roads.ids(raws)
+    """The streets of the strip as items of roads.json, in the order of the map, as roads() in build_city.py, for streets only; and the bridges over a highway,
+    which stay with it in outskirts.js: the game only builds a bridge over what is in roads.json, and would lay these on the ground."""
+    out, over, future = [], [], future_roads.ids(raws)
+    highways = unary_union([g for r, g in raws if r.get("class") in NOT and g.intersects(strip)])
     for r, g0 in raws:
         if r["id"] in future or r["subtype"] != "road" or r.get("class") in NOT or not g0.intersects(strip):
             continue
         for g, tunnel, flags, level, (no, ow) in stretches(r, g0, houses):
             for ln in lines(g.intersection(strip)):
-                if ln.length < 0.5:
+                if ln.length < 0.5 or GONE.contains(ln.interpolate(0.5, normalized=True)):
                     continue
                 s = {"t": "road", "c": r.get("class") or "unknown", "p": dm(ln.coords)}
                 if r.get("subclass"): s["sc"] = r["subclass"]
@@ -97,13 +102,13 @@ def streets(strip, raws, houses):
                 if name: s["n"] = name
                 if no: s["no"] = no
                 if ow: s["ow"] = ow
-                out.append(s)
-    return out
+                (over if "is_bridge" in flags and not tunnel and g.crosses(highways) else out).append(s)
+    return out, over
 
 
-def mark_ends(new, city, strip):
+def mark_ends(new, others, strip):
     """As fix() of road_ends.py, for the new streets only: what is cut off at the rim of the strip is no end."""
-    cars = [s for s in new + city if s["t"] == "road" and s["c"] in road_ends.CARS]
+    cars = [s for s in new + others if s["t"] == "road" and s["c"] in road_ends.CARS]
     met, inside = collections.Counter(q for s in cars for q in zip(s["p"][::2], s["p"][1::2])), strip.buffer(-2)
     for s in new:
         if s["c"] not in road_ends.CARS or s.get("tu") or s.get("br"):
@@ -114,11 +119,16 @@ def mark_ends(new, city, strip):
             s["e"] = a + 2 * b
 
 
+def ends_near(there, s, i):
+    return [(o, j) for o, j in there if math.dist(o["p"][j:j + 2], s["p"][i:i + 2]) <= JOIN]
+
+
 def join(new, city, strip, before):
     """Brings the new streets to where those of the city, and of the strips before, end on the edge. Returns the ends for cars, on both sides, that have none there."""
     edge = CLIP.exterior.union(strip.boundary.intersection(unary_union(before)))  # not the outer rim: nothing joins there
     ends = lambda segs, near: [(s, i) for s in segs if s["t"] == "road" for i in (0, len(s["p"]) - 2) if edge.distance(Point(s["p"][i] / 10, s["p"][i + 1] / 10)) < near]
     there, mine, alone = ends(city, 1), ends(new, 0.2), []
+    mine += [(s, i) for s, i in ends(new, MOVED) if (s, i) not in mine and "n" in s and any(o.get("n") == s["n"] for o, _ in ends_near(there, s, i))]
     for s, i in mine:
         near = [(math.dist(o["p"][j:j + 2], s["p"][i:i + 2]) + 20 * (o["c"] != s["c"]), k) for k, (o, j) in enumerate(there)]
         d, k = min(near, default=(math.inf, 0))
@@ -148,7 +158,7 @@ def main(raw, data, only):
         near = [b for b in blds if x0 < b["r"][0][0] < x1 and y0 < b["r"][0][1] < y1]
         layout, solid = cycle_paths.read(folder), street_widths.rings(near, [])
         # As in roads() and main() of build_city.py, without the steps for single places and for rails
-        new = streets(strip, raws, Houses(near))
+        new, over = streets(strip, raws, Houses(near))
         car_parks.fix(new, [(r, proj_geom(wkb.loads(r["geometry"]))) for r in pq.read_table(folder / "infrastructure.parquet", columns=["class", "geometry"]).to_pylist()])
         if any(s.get("sc") == "link" for s in new):
             round_bends.fix(new)
@@ -165,7 +175,7 @@ def main(raw, data, only):
         street_middles.fix(new, layout[1], solid)
         street_widths.fix(new, *layout, solid)
         alone = join(new, city + added, strip, before)
-        mark_ends(new, city + added, strip)
+        mark_ends(new, city + added + over, strip)
         no_pavements.fix(new, layout[0])
         print(f"{name}: {len(new)} streets and paths, {sum(s['c'] in road_ends.CARS for s in new)} of them for cars, "
               f"{sum('w' in s for s in new)} with a width of their own. Without a street to join on the edge: {alone or 'none'}")

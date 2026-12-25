@@ -2,7 +2,7 @@
 // The pictures come from Blender (docs/blender.md): the same trees with tens of thousands of single leaves, every shape from VIEWS sides.
 // One file holds the colour under an even sky, with the shade inside the crown; the other how much sunlight comes back from every point for
 // any place of the sun, which includes the shadow the crown throws on itself and the light through its leaves. trees.js places and fades them.
-import { SPECIES } from './close-up.js';
+import { SHAPE_OF, SPECIES } from './close-up.js';
 
 export const VIEWS = 8, WIDE = 8.4, HIGH = 12.6, FOOT = -0.15; // metres that a picture covers
 export const ROWS = [0, 0.12, 0.24, 0.36, 0.55, 0.75, 0.9, 1]; // heights at which the card has its own width
@@ -14,6 +14,8 @@ export const OUTLINE = [
   0.29, 0.29, 1.97, 2.36, 2.36, 2.29, 1.87, 0.08, // birch
   2.69, 2.69, 2.43, 2.33, 2.00, 1.64, 1.15, 0.72, // spruce
   0.46, 0.88, 3.48, 4.20, 4.20, 4.20, 0.08, 0.08, // linden-forked
+  0.46, 4.10, 4.20, 4.20, 4.20, 3.67, 2.16, 0.08, // linden-full
+  0.39, 0.92, 3.57, 4.07, 4.20, 4.20, 3.02, 0.08, // linden-oval
 ];
 
 /** One upright card: x = -1 or 1 for the side, y = 0..1 up, z = which row. The shader turns it and cuts it to the tree's outline. */
@@ -31,7 +33,7 @@ export function cardGeometry(THREE) {
 /** Turns the card to the camera and picks the two pictures nearest to that side. Needs uEye and uOutline. */
 export const CARD_VERTEX = `
   vec2 side = ((uEye - instanceMatrix[3].xyz) * mat3(instanceMatrix)).xz; side /= max(length(side), 1e-4);
-  float row = abs(iKind.x - 0.25) < 0.1 ? 3.0 : floor(iKind.x + 0.5); // see FORKED in trees.js
+  float row = ${SHAPE_OF};
   float across = position.x * uOutline[int(row) * ${ROWS.length} + int(position.z + 0.5)];
   transformed = vec3(side.y, 0.0, -side.x) * across;
   transformed.y = ${FOOT.toFixed(2)} + position.y * ${HIGH.toFixed(2)};
