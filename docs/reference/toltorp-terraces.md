@@ -14,11 +14,13 @@ x is east, z south, in metres. Source: the city's aerial photos (Ortofoto, CC0) 
 
 - The ridge runs along the row. Homes stand in pairs, each pair a step to the side of the next; a home is about 6 m wide and 10 to 15 m deep.
 - The colours are the middle of the photos of 2015 and 2017, a little brighter.
+- No brick chimneys. In front of the four northern and eastern rows stand 38 sheds, nearly all with a flat grey roof, most against a white wall between two gardens.
 
 ## Guessed
-- The walls: pale render, two floors. How steep the roofs are.
+- The walls, of the sheds too: pale render, two floors. How steep the roofs are.
 - Eaves of 5.5 and 6 m, read off shadows on a slope: up to a metre off.
 
 ## Still wrong
+- The white walls between the front gardens are missing, and the paved court with its wall in front of 1803,3256.
 - The small dormers of 1933,3278 have pointed roofs; the game gives them flat ones.
 - The game puts roof windows on both slopes, by a rule of its own and not where they are.
