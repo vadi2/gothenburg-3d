@@ -12,6 +12,9 @@ function field([ax, az], [bx, bz], [cx, cz]) {
   return { long, wide, outline, quad: (u0, v0, u1, v1) => outline([u0, v0], [u1, v0], [u1, v1], [u0, v1]) };
 }
 
+/** A flat roof in the colour `top` with a steep edge of grey sheet. */
+const bend = (look, wall, top) => ({ ...look, walls: [wall], dormers: 0, roof: 'flat', felt: '#7a858c', skirt: [2.4, 2.8, top, 1] });
+
 /** A ridge roof on low walls. `first`, `last`: a hip at that end. */
 function ridgeRoof({ long, wide, outline }, skin, rise, [first, last]) {
   const half = wide / 2, u0 = first ? half : 0, u1 = long - (last ? half : 0);
@@ -107,6 +110,11 @@ export const LOOKS = {
   ] },
   // Where Eklandagatan's block ends in a point: steep tiles with dormers to the streets, a flat top of mauve felt. That goes on level to the court in the photo; here it falls to it in the same slope.
   krokNorthTip: { ...EKLANDAGATAN.eklaRender, roof: 'flat', skirt: [4.4, 3.2, '#a58f92', 1], felt: '#c98452', clay: [0.76, 0.85], sheetBy: { col: '#a58f92', at: [[1249, 1362]] } },
+  // The south end of Eklandagatan's rows, across the street from each other: a steep edge of grey sheet round a flat top. The walls keep the colours the map gave them.
+  krokNorthBendWhite: bend(EKLANDAGATAN.eklaRender, '#dcdad2', '#8c6a5a'),
+  krokNorthBendBrick: bend(EKLANDAGATAN.eklaBlock, '#a0604a', '#9a6060'),
+  krokNorthBendCream: bend(EKLANDAGATAN.eklaRender, '#dfd5bb', '#9a6060'),
+  krokNorthCorner: bend(EKLANDAGATAN.eklaBlock, '#84422e', '#4c545c'),
   // The clinic in the corner of Carlanderska's park, once a chapel: OpenStreetMap has its walls as brown brick, the photo a low pyramid of grey sheet.
   krokNorthClinic: { style: LAMELLA, walls: ['#6f4a3a'], brick: 1, plain: 1, roof: 'hipped', pitch: 0.35, sheet: '#7d8286' },
   krokNorthPatio: { style: LAMELLA, walls: ['#ab7f55'], brick: 1, shut: 1, plain: 1, roof: 'flat', felt: '#b0aca4', cap: '#8a6a55', board: 0.9, noPlant: 1 },
@@ -116,6 +124,7 @@ export const LOOKS = {
 const HOUSES = [
   [1515, 1809, 'krokNorthSolarStreet'], [1481, 1805, 'krokNorthSolarSlope'], [1487, 1763, 'krokNorthPatio'], [1399, 1964, 'krokNorthTwin'], [1408, 1995, 'krokNorthTwinSouth'],
   [1468, 1904, 'krokNorthPodium'], [1597, 1978, 'krokNorthLong'], [1635, 2044, 'krokNorthLongSouth'], [1468, 2190, 'krokNorthCommon'], [1243, 1349, 'krokNorthTip'], [1261, 1728, 'krokNorthClinic'],
+  [1247, 1506, 'krokNorthBendWhite'], [1268, 1511, 'krokNorthBendBrick'], [1287, 1503, 'krokNorthBendCream'], [1188, 1513, 'krokNorthCorner'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

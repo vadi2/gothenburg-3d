@@ -11,12 +11,14 @@ export const LOOKS = {
   eklaSlabPaleTwoTone: twoTone(EKLANDAGATAN.eklaSlabPale, '#4a4039', [1300, -1e5]),
   slopeWhiteDarkTwoTone: twoTone(SLOPE.slopeWhiteDark, '#a8706a', [-1e5, 2278]),
   eklaRenderTwoTone: twoTone(EKLANDAGATAN.eklaRender, '#a07d78', [-1e5, 1358]),
-  eklaBlockTwoTone: twoTone(EKLANDAGATAN.eklaBlock, '#c89088', [1390, 1e5]),
-  eklaDormersTwoTone: twoTone(EKLANDAGATAN.eklaDormers, '#c89088', [1390, 1e5]),
-  eklaDormersBlueYard: twoTone(EKLANDAGATAN.eklaDormers, '#8096ac', [-1e5, 1460]),
-  eklaDormersRedYard: twoTone(EKLANDAGATAN.eklaDormers, '#a85a56', [-1e5, 1460]),
+  eklaBlockPaleYard: twoTone(EKLANDAGATAN.eklaBlock, '#947870', [1390, 1e5]),
+  eklaBlockPinkYard: twoTone(EKLANDAGATAN.eklaBlock, '#986060', [31400, 1e5]),
+  eklaBlockBlueYard: twoTone(EKLANDAGATAN.eklaBlock, '#66727f', [-1e5, 1460]),
+  eklaBlockRedYard: twoTone(EKLANDAGATAN.eklaBlock, '#80423f', [-1e5, 1460]),
 };
-const TWO_TONE = [[1314, 1923], [1304, 1956], [1293, 1990], [1435, 2278], [1262, 1358], [1375, 1757], [1405, 1760], [1201, 1460, 'BlueYard'], [1200, 1440, 'RedYard']];
+// [x, z, the end of the look's name if it is not TwoTone]
+const TWO_TONE = [[1314, 1923], [1304, 1956], [1293, 1990], [1435, 2278], [1262, 1358],
+  [1375, 1757, 'PaleYard'], [1405, 1760, 'PinkYard'], [1201, 1460, 'BlueYard'], [1200, 1440, 'RedYard'], [1202, 1481, 'RedYard']];
 
 // Heights of the eaves by the south of Eklandagatan, in dm: the city's base map less the ground beside the house; the map's are up to a floor or two off.
 const HEIGHTS = [
@@ -45,7 +47,8 @@ export const ROOFS = [
   [1322, 1467, '#b88868', 'u@-9:1.2 u@-3:2.4 u@3:2.4 u@9:1.2 d@-8:2.4 d@-2:3.6 d@4:3.6 d@9:2.4'], [1334, 1487, '#a87068', 'u@-7.5:1.2 u@-5:1.2 u@3:1.2 u@6:1.2'],
   [1344, 1506, '#a87870', 'u@-5:1.2 u@4.5:1.2'], [1355, 1524, '#986868', 'u@-8.5:2.4 u@-5:2.4 u@-1.5:2.4 u@3:2.4 u@6.5:2.4 d@-2:7.2 d@7:3.6'], [1364, 1544, '#c09080', 'u@-7:2.4 u@-2:2.4 d@-7:2.4'],
   // Eklandagatan's western row: orange and brown to the street
-  [1201, 1460, '#b07850'], [1200, 1440, '#b08468'], [1202, 1481, '#b07850'],
+  [1201, 1460, '#b07850', 'd@7.6:1.4 d@3.3:1.4 d@-0.8:1.4 d@-5.3:1.4 d@-8.6:1.4'], [1200, 1440, '#b08468', 'd@7.1:1.4 d@1.6:1.4 d@-3.4:1.4 d@-8.4:1.4'],
+  [1202, 1481, '#b08468', 'd@3.8:1.4 d@-0.7:1.4 d@-4.7:1.4'],
   // The eastern row of Eklandagatan's second block: wide attics to the yard, dormers to the street in the last house
   [1422, 1781, '#b88060', 'd@-7:5 d@-2:2.4'], [1431, 1800, '#b88060', 'd@-5:5 d@0:2.4'], [1438, 1817, '#b87068', 'd@2:11.4 d@-6.3:2.8 u@-4.7:1.4 u@-1.6:1.4 u@2:1.4 u@6.2:1.4'],
   // The southern row of that block: wide attics to the yard, four narrow dormers a house to the street
@@ -71,8 +74,9 @@ export function settle(buildings) {
     if (x < 1150 || x > 2020 || z < 1300 || z > 2310) continue;
     const height = houseAt(HEIGHTS, ring)?.[2], roof = roofs.get(`${Math.round(x)},${Math.round(z)}`);
     if (height && b.g) b.h = b.e = height; // both: see isMeasured()
-    const second = houseAt(TWO_TONE, ring), split = second && b.look + (second[2] ?? 'TwoTone');
-    if (LOOKS[split]) b.look = split;
+    const second = houseAt(TWO_TONE, ring);
+    if (second?.[2]) b.look = `eklaBlock${second[2]}`;
+    else if (second && LOOKS[`${b.look}TwoTone`]) b.look += 'TwoTone';
     if (!roof) continue;
     const [colour, gables] = roof;
     b.rc = colour;
