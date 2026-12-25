@@ -44,8 +44,8 @@ def rounded(ps):
     return [q for q, _ in itertools.groupby((round(x), round(y)) for x, y in ps)]
 
 
-def fix(segs, houses):
-    """Changes segs in place. Returns the number of aisles cut."""
+def fix(segs, houses, ends=True):
+    """Changes segs in place. Returns the number of aisles cut. ends=False: leave the marks of road_ends.py to the caller."""
     lanes(segs)
     walls = [Polygon(ring(b["r"][0]), [ring(r) for r in b["r"][1:]]).buffer(0) for b in houses if not b.get("mh") and b.get("c") not in OPEN]
     near, cut = STRtree(walls), {}
@@ -71,7 +71,8 @@ def fix(segs, houses):
         elif (k, 0) in after or (k, 0) not in before:
             out.append(s)
     segs[:] = out
-    road_ends.fix(segs)
+    if ends:
+        road_ends.fix(segs)
     return len(cut)
 
 

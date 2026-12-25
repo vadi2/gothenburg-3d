@@ -1,7 +1,7 @@
 // The parking deck of two storeys behind Silvermyntsgatan in Högsbotorp: 110 m long with a bend, the upper floor level with the yard, the lower one with the wood.
 // Outline, both floors (41.3 and 38.6 m above the sea), the walls, the gap in the fence where one drives in, and the stair are the city's survey (Baskarta);
 // the wall across the deck and the higher wall at the south-east end are off its aerial photos of 2015 to 2025. That the lower floor is open between
-// pillars towards the wood is a guess. Its way in, from the drive at the end wall, is left out: the game's ground is too high there. The cars: ../deck-cars.js.
+// pillars towards the wood is a guess. Its way in, from the drive at the end wall, is left out: the game's ground is too high there.
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, wall } from './facade.js';
 
@@ -16,6 +16,9 @@ const Y = 0.3, LOW = Y - 2.7, SLAB = 0.32, HEAD = Y - SLAB; // m over the yard a
 const ACROSS = from([[-2262, 3612.1], [-2266.2, 3616]]); // a wall across the deck, 1.2 m high
 const STAIR = from([[-2365.4, 3589.7], [-2364.1, 3584.8]]); // its top and its foot
 const walls = edges(RING), sides = walls.filter((e, i) => i !== WAY_IN), across = edges([...ACROSS, [ACROSS[0][0] - 9, ACROSS[0][1] + 9]])[0];
+const BAY = 2.5, [north, wood, , , , , bend, south] = walls;
+/** The rows of bays along the long sides: the side, and from where to where on it. In metres from `origin`. */
+export const DECK = { origin: AT, bay: BAY, rows: { north: [north, 1, north.len - 3], wood: [wood, 3, wood.len - 13], bend: [bend, 3, bend.len - 1], south: [south, 3, south.len - 1] } };
 const thick = ({ a, b, n: [nx, nz] }) => [a, b, [b[0] - nx * 0.3, b[1] - nz * 0.3], [a[0] - nx * 0.3, a[1] - nz * 0.3]];
 
 export default [{ name: 'Silvermyntsgatan, parking deck', at: [-2320, 3585], origin: AT, heading: 0, door: [19.6, 34.8], open: true, deck: { ring: RING, y: Y }, solids: [...sides, across].map(thick), build }];
@@ -59,10 +62,8 @@ function build(p, f, drop) {
   for (const side of [across, inward(across)]) { wall(f, side, Y, Y + 1.2, WALL); }
   f.block(...at(across, across.len / 2, -0.12), ...across.n, across.len, Y + 1.2, Y + 1.26, 0.24, EDGE);
 
-  // Bays along both long sides, 2.5 m wide. The lamps behind the southern row are the map's (furniture.json).
-  const row = (e, t0, t1) => { for (let t = t0; t <= t1; t += 2.5) f.block(...at(e, t, -2.9), e.n[1], -e.n[0], 5, Y - 0.02, Y + 0.012, 0.09, LINE); };
-  const [north, wood, , , , , bend, south] = walls;
-  row(north, 1, north.len - 3); row(wood, 3, wood.len - 13); row(south, 3, south.len - 1); row(bend, 3, bend.len - 1);
+  // The lines between the bays. The cars: silvermynt-deck-cars.js; the lamps behind the southern row are the map's (furniture.json).
+  for (const [e, t0, t1] of Object.values(DECK.rows)) for (let t = t0; t <= t1; t += BAY) f.block(...at(e, t, -2.9), e.n[1], -e.n[0], 5, Y - 0.02, Y + 0.012, 0.09, LINE);
 
   // The stair at the west end, from the lower floor up to the path.
   const [[x0, top], [x1, bottom]] = STAIR, many = 16, deep = (top - bottom) / many;

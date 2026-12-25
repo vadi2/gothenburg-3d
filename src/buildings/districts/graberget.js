@@ -34,8 +34,8 @@ const HOUSES = [
   [-2454, 1770, 'graClad', 4], [-2708, 2014, 'graCladYellow', 4], [-2657, 2067, 'graCladYellow', 4], [-2630, 2129, 'graCladYellow', 4],
   [-2570, 2028, 'graClad', 4], [-2539, 1978, 'graClad', 4], [-2510, 2034, 'graClad', 4], [-2499, 2082, 'graClad', 4], [-2540, 2105, 'graClad', 4],
   [-2763, 1592, 'graClad', 4], [-2755, 1624, 'graClad', 4], [-2726, 1649, 'graCladBrick', 4],
-  // Blåsutgatan: the gallery house round a yard, the slabs, the row along Kabelgatan (one outline with a wooden house of the 1930s in it)
-  [-2671, 1603, 'blasut', 7], [-2654, 1678, 'blasut', 7], [-2694, 1686, 'blasut', 7], [-2733, 1694, 'blasut', 7], [-2770, 1707, 'blasut', 7], [-2594, 1730, 'blasut', 4],
+  // Blåsutgatan: the gallery house round a yard, the slabs. The row along Kabelgatan is in majorna-slopes.js
+  [-2671, 1603, 'blasut', 7], [-2654, 1678, 'blasut', 7], [-2694, 1686, 'blasut', 7], [-2733, 1694, 'blasut', 7], [-2770, 1707, 'blasut', 7],
   // Seglaregatan: three tall ones, two long low ones
   [-2768, 1809, 'seglare', 7], [-2822, 1858, 'seglare', 7], [-2791, 1915, 'seglare', 7], [-2843, 1815, 'seglare', 4], [-2871, 1910, 'seglare', 4],
   [-2394, 1894, 'graLow', 1],

@@ -31,6 +31,8 @@ vec3 facePlace() {
 }
 /** Whether this belongs to an eye, and how high up on it, from -1 to 1. */
 vec2 faceEyeball() { return faceKind() == 3 ? vec2(1.0, normalize(aWays.xyz).y) : vec2(0.0); }
+/** How much of the sky the body hides from here (pipeline/people_shade.mjs), 0 to 1. */
+float faceHidden() { return aJaw.w; }
 vec3 faceNormal() { return faceKind() == 3 ? faceEye(normal, faceState(1).xy) : normal; }`;
 
 const near = (a, b, step) => a + (b - a) * Math.min(1, step), between = (a, b) => a + Math.random() * (b - a);

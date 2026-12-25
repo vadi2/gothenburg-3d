@@ -47,8 +47,8 @@ export const LOOKS = {
   kompassen: { style: MODERN, walls: ['#3f3a35'], seed: 220, hall: 3, roof: 'flat', cap: '#8f8577', board: 0.7, art: [{ kind: 'grid', wall: '#b5ab9c', every: 4.2, pair: 1.7, w: 1.3, h: 1.9, frame: '#4b4038', joints: '#8f8475' }] },
   // The car park in its new coat of 2014: large framed windows in two greys to the north, upright lamellas to the south.
   carPark: { style: MODERN, walls: ['#4c5155'], seed: 220, hall: 4, roof: 'flat', cap: '#c9cccb', deck: ['#c4c6c3'], board: 0.6, art: [
-    { kind: 'grid', to: [-0.27, 0.96], wall: '#55585c', wall2: '#b4b7ba', split: 0.62, every: 4.6, w: 3.5, h: 2.15, frame: '#24272a', bars: 3 }, { kind: 'lamellas', to: [0.27, -0.96], hex: '#cfd1cf' },
-    { kind: 'grid', to: [-0.96, -0.28], wall: '#b4b7ba', every: 4.6, w: 3.5, h: 2.15, frame: '#24272a', bars: 3 }, { kind: 'lamellas', to: [0.93, -0.36], hex: '#cfd1cf' }] },
+    { kind: 'grid', to: [-0.27, 0.96], wall: '#55585c', wall2: '#b4b7ba', sheet: 1, split: 0.62, every: 4.6, w: 3.5, h: 2.15, frame: '#24272a', bars: 3 }, { kind: 'lamellas', to: [0.27, -0.96], hex: '#cfd1cf' },
+    { kind: 'grid', to: [-0.96, -0.28], wall: '#b4b7ba', sheet: 1, every: 4.6, w: 3.5, h: 2.15, frame: '#24272a', bars: 3 }, { kind: 'lamellas', to: [0.93, -0.36], hex: '#cfd1cf' }] },
   // West side of Östra Hamngatan, read off three photos in the same survey: glass below everywhere, plaster above. What the photos do not show
   // (the fronts on the side streets and yards) follows the front.
   ochreCorner: shops({ hall: 3, sheet: SLATE, art: [{ kind: 'grid', wall: '#d9bf86', every: 2.45, w: 1.05, h: 1.95, frame: '#cfc8b8', bars: 2, band: [0.9, '#cbc6ba'] }] }),
