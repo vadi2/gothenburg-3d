@@ -1,4 +1,4 @@
-// Car parks and yards of asphalt at and south of Högsbo hospital, where roads.json ends (z 4480, REAL in ../core/beyond-edge.js): the hospital, the school and its neighbours, the works by the railway and the slabs on the hill.
+// Car parks and yards of asphalt at and south of Högsbo hospital, where roads.json ends (z 4480, REAL in ../core/beyond-edge.js): the hospital, the school and its neighbours, the works by the railway, the slabs on the hill and the sports ground in the wood.
 // Traced on the city's aerial photo of 2025 (CC0); format and drawing as far-yards-plan.js. North of z 4480: pipeline/asphalt_yards.py (T57).
 
 import { SCHOOL_TURF, SPORTS_ROW, SPORTS_YARD } from './sports-ground.js';
@@ -89,7 +89,6 @@ const COLUMNS = [[-1569, 10], [-1556.6, 25], [-1551.4, 40], [-1540, 30], [-1534.
 });
 
 export const ROWS = [
-  SPORTS_ROW,
   // The hospital
   [-2173.5, 4508, -2173.5, 4532.5, 11, 0, 75], [-2161.5, 4504.5, -2161.5, 4532, 12, 0, 80], [-2156.2, 4504.5, -2156.2, 4532, 12, 0, 95], [-2144.5, 4503.5, -2144.5, 4533, 13, 0, 80],
   [-2180.5, 4545.5, -2147, 4548.5, 14, 85, 90], [-2161, 4553.3, -2143.5, 4554.8, 8, 85, 65], [-2151, 4567.8, -2142.5, 4567.8, 4, 90, 75],
@@ -117,4 +116,5 @@ export const ROWS = [
   [-2774, 4665.3, -2756, 4661.8, 7, 100, 12], [-2769, 4676.4, -2752, 4672.9, 7, 100, 12], [-2742.8, 4729, -2741.3, 4737, 4, 10, 80],
   [-2700.7, 4619, -2700.7, 4634, 7, 0, 65], [-2712.5, 4624, -2712.5, 4635, 5, 0, 0], [-2620, 4635.5, -2608.5, 4635.5, 5, 90, 80], [-2664, 4654.8, -2643, 4654.8, 9, 90, 40], [-2808, 4637, -2806.8, 4651, 6, 0, 20], [-2819.2, 4641, -2819, 4652.4, 5, 0, 10],
   [-2536, 4865, -2536, 4896, 13, 0, 10], [-2681, 4877.7, -2646, 4877.7, 14, 90, 30],
+  SPORTS_ROW,
 ];

@@ -44,7 +44,7 @@ ADDED = [[38898, 8549, 207, 89, 69.7, "football", "turf"],  # behind the school 
          [9124, -41309, 85, 47, 46, "football", "turf"],  # the ball court of Toltorpsskolan, off the photo of 2021, so short that its goals stand inside the cage (pipeline/toltorp-yards.json, steel)
          # South of z 4480, on the asphalt of src/features/far-yards.js: no outline, and 2 dm above the ground. The two of the sports ground in the wood, and that of the school south of Högsbo hospital
          [-34783, -46068, 523, 322, 103, "football", "turf", None, 2], [-34223, -47480, 518, 330, 13.7, "football", "turf", None, 2],
-         [-22330, -47620, 320, 203, 86, "football", "turf", None, 2.6]]
+         [-22330, -47620, 320, 203, 86, "football", "turf", None, 2]]
 
 
 def main(raw, out):
