@@ -18,7 +18,7 @@ export function createLiveCard() {
   const badgeText = el('span');
   badge.append(el('i', 'dot'), badgeText);
   badge.setAttribute('aria-expanded', 'false');
-  const card = el('div', 'card'), head = el('header'), name = el('strong'), count = el('p', 'count'), list = el('ul'), all = el('a', 'all', t('See every change, before and after'));
+  const card = el('div', 'card'), head = el('header'), name = el('strong'), count = el('p', 'count'), list = el('ul'), all = el('a', 'all', t('See every improvement, before and after'));
   const shrink = button('', '–', t('Make this small'), (e) => { show(false); if (!e.detail) badge.focus(); });
   head.append(el('i', 'dot'), name, shrink, button('', '×', t('Close for good'), close));
   all.href = PAGE;
@@ -57,10 +57,10 @@ export function createLiveCard() {
     const now = feed.list(), { count: n, agents, more } = today(feed), right = now.length && Date.now() - now[0].at < NOW;
     name.textContent = right ? t('Being built right now') : t('Still being built');
     root.classList.toggle('now', !!right);
-    const numbers = { changes: plural(n, 'change', 'changes'), agents: plural(agents, 'agent', 'agents') };
-    if (n) count.textContent = more ? t('More than {changes} today by at least {agents}', numbers) : t('{changes} today by {agents}', numbers);
-    else count.textContent = now.length ? t('Last change {ago}', { ago: ago(now[0].at) }) : '';
-    badgeText.textContent = n ? t('{changes} today', numbers) : t('How it\'s built');
+    const numbers = { improvements: plural(n, 'improvement', 'improvements'), agents: plural(agents, 'agent', 'agents') };
+    if (n) count.textContent = more ? t('More than {improvements} today by at least {agents}', numbers) : t('{improvements} today by {agents}', numbers);
+    else count.textContent = now.length ? t('Last improvement {ago}', { ago: ago(now[0].at) }) : '';
+    badgeText.textContent = n ? t('{improvements} today', numbers) : t('How it\'s built');
     for (const li of rows.values()) li.querySelector('time').textContent = short(li.at);
   }
 
