@@ -15,6 +15,8 @@ const { flatToXZArray, pointInRing } = await import('../src/core/geo.js');
 const { DECK, ROWS, YARDS } = await import('../src/yards/far-yards-plan.js');
 const { turnedWings, wingsAt } = await import('../src/buildings/wings.js');
 const { HOUSES: BRICK } = await import('../src/buildings/districts/brick-estate.js');
+const { insetRing, orient } = await import('../src/buildings/shapes.js');
+const { lookSides } = await import('../src/buildings/attached.js');
 const { boxMiddle } = await import('../src/buildings/districts/settle.js');
 
 let bad = 0;
@@ -31,13 +33,24 @@ check(!twice.length, `none of them stands in buildings.json as well${twice.map((
 const odd = houses.filter((b) => !(b.h >= 18 && b.h < 420));
 check(!odd.length, `${houses.length} houses from 1.8 to 42 m high${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`);
 
-// A ridge that turns with a house: over the middle of each stretch it is as high as the pitch makes it, over most corners of the house, all but those at the gables and in small steps of a wall, it comes down to the eaves
-const steep = 0.42, bent = BRICK.filter((h) => h[2].turn), slipped = bent.filter(([x, z, { turn }]) => {
-  const ring = houses.find((b) => near(boxMiddle(b.r[0]), [x, z])).r[0], wings = turnedWings(turn, steep), points = turn.slice(0, -1), half = turn.at(-1);
-  const corners = ring.filter((_, i) => !(i % 2)).map((east, i) => wingsAt(wings, east / 10, ring[2 * i + 1] / 10));
-  return points.slice(1).some((p, i) => Math.abs(wingsAt(wings, (p[0] + points[i][0]) / 2, (p[1] + points[i][1]) / 2) - half * steep) > 0.05) || corners.filter((h) => h > 0.3).length > corners.length / 3;
+// A ridge that turns with a house runs over its middle: from one bend to the next both long walls stand as far from it as the look says, all but a few where the wall has a small step
+const wallAt = (ring, x, y, dx, dy) => Math.min(...ring.flatMap((px, i) => {
+  if (i % 2) return [];
+  const py = ring[i + 1], ex = ring[(i + 2) % ring.length] - px, ey = ring[(i + 3) % ring.length] - py, d = dx * ey - dy * ex, far = ((px - x) * ey - (py - y) * ex) / d, along = ((px - x) * dy - (py - y) * dx) / d;
+  return far > 0 && along >= 0 && along <= 1 ? [far] : [];
+}));
+const brick = BRICK.map(([x, z, look]) => ({ x, z, look, ring: orient(houses.find((b) => near(boxMiddle(b.r[0]), [x, z])).r[0], true) }));
+const bent = brick.filter(({ look }) => look.turn), slipped = bent.filter(({ ring, look }) => {
+  const points = look.turn.slice(0, -1), half = look.turn.at(-1), wings = turnedWings(look.turn, look.pitch);
+  return points.slice(1).some((p, i) => {
+    const q = points[i], d = Math.hypot(p[0] - q[0], p[1] - q[1]), ax = (p[0] - q[0]) / d, ay = (p[1] - q[1]) / d, off = [];
+    for (let s = i ? half : 1; s < d - (i < points.length - 2 ? half : 1); s++) for (const side of [-1, 1]) off.push(Math.abs(wallAt(ring, q[0] + ax * s, q[1] + ay * s, -ay * side, ax * side) - half));
+    return off.filter((v) => v > 0.6).length > off.length / 5 || Math.abs(wingsAt(wings, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2) - half * look.pitch) > 0.05;
+  });
 });
-check(bent.length > 15 && !slipped.length, `the ridges of ${bent.length} bent houses lie over their middle${slipped.map((h) => ` ${h[0]},${h[1]}`)}`);
+check(bent.length > 15 && !slipped.length, `the ridges of ${bent.length} bent houses run over their middle${slipped.map((h) => ` ${h.x},${h.z}`)}`);
+const bare = brick.filter(({ ring, look }) => !insetRing(ring, -0.45) || [look.balcony].flat().some((row) => !lookSides(ring, row).sides.length));
+check(!bare.length, `the ${brick.length} brick houses have eaves, and balconies on each side that should have them${bare.map((h) => ` ${h.x},${h.z}`)}`);
 
 settleHeights({ stats: {} }, houses);
 const wrong = HOUSES.filter((h) => h[4] && houses.find((b) => near(boxMiddle(b.r[0]), h))?.h !== h[3]);

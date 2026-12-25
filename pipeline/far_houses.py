@@ -145,6 +145,8 @@ def across(b, shapes, corners, tree):
             line = shapely.LineString([(x0 - (x1 - x0) / 9, -z0 + (z1 - z0) / 9), (x1 + (x1 - x0) / 9, -z1 - (z1 - z0) / 9)])  # a little longer than from wall to wall
             left = [q for p in left for q in shapely.get_parts(shapely.ops.split(p, line)) if q.area > PART / 4]  # without slivers where the line meets a corner
         for p in left:
+            if len(left) > 1:  # a cut that is not square to the walls leaves spurs, and with those a house gets no eaves
+                p = max(shapely.get_parts(shapely.force_2d(p).buffer(-1, join_style="mitre").buffer(1, join_style="mitre")), key=lambda q: q.area).simplify(0.4)
             ring = shapely.geometry.polygon.orient(p.simplify(0.2)).exterior.coords[:-1]
             out.append({**b, "r": [[round(v * 10) for xy in ring for v in xy[:2]]], "low": float(np.mean([eaves.interpolate(eaves.project(shapely.Point(c[:2]))).z for c in ring]))})
     return out
