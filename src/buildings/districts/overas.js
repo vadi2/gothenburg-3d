@@ -145,7 +145,7 @@ export const LOOKS = {
   ovPaleSlabDark: slab('#ddd7c8', { tiles: undefined, sheet: '#4d565e', pitch: 0.3, tower: cutIn(10.8, 4, [0.988, 0.153], [[2702.8, 425.6], [2711.2, 424.3], [2720.8, 422.8]]) }),
 };
 
-// Middle of each house on the map (x east, z south, metres), by look.
+// Middle of each house on the map (x east, z south, metres), by look; for some the height in decimetres that the city surveyed, and 1 to use it.
 const HOUSES = {
   ovBoardsWhiteSheet: [
     [1769, 601], [2088, 716],
@@ -470,9 +470,9 @@ const HOUSES = {
   ],
 };
 
-/** Sets the look of the houses above; their heights are the map's. Returns how many were found. */
+/** Sets the look of the houses above, and the height of those that have one there. Returns how many were found. */
 export function settle(buildings) {
-  const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look])), LOOKS);
+  const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z, ...rest]) => [x, z, look, ...rest])), LOOKS);
   // The map gives some of these villas no kind; gardens only come to houses that are villas (src/yards/plots.js).
   for (const b of buildings) {
     if (!/^ov(Boards|Render|Steep|Flat|Semi|Glass|Hospital)/.test(b.look)) continue;
