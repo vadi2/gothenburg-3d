@@ -120,7 +120,7 @@ def main(raw="data-raw", out="public/data", *names):
     land = {n: land[n] for n in DISTRICTS}
     for n, box in PART.items():
         land[n] &= shapely.box(*box)
-    areas = [shapely.intersection_all([land[n], *part]) for n in names or DISTRICTS]
+    areas = [a for a in (shapely.intersection_all([land[n], *part]) for n in names or DISTRICTS) if not a.is_empty]
     houses = [(b.get("c"), shape(b["r"])) for b in load("buildings", "buildings") if b.get("c") != "roof"]
     half = lambda s: s["w"] / 20 if s["c"] == "cycleway" and s.get("w") else WIDTH.get(s["c"])  # m; a cycle path has its own width, in decimetres
     lanes = [line(s).buffer(half(s), cap_style="flat") for s in load("roads", "segments") if half(s) and not s.get("tu") and len(s["p"]) >= 4] + ribbons(out)
@@ -178,7 +178,14 @@ def main(raw="data-raw", out="public/data", *names):
         over = over | of.buffer(0.1)
     ring = lambda r: np.reshape(r, (-1, 2))
     if names or part:
-        rows += [r for r in load("garden-paving", "paved") if not within.contains(shapely.Polygon(ring(r[1]) / 10).representative_point())]
+        for r in load("garden-paving", "paved"):
+            old = shapely.Polygon(ring(r[1]) / 10, [ring(h) / 10 for h in r[2:]])
+            if old.intersection(within).area < 0.5:
+                rows.append(r)
+                continue
+            for p in polygons(shapely.set_precision(old - within, 0.1)):  # what lies on both sides keeps its outer part
+                if p.area > LEAST:
+                    rows.append([r[0], dm(p.exterior), *(dm(h) for h in p.interiors)])
     rows.sort()
     assert all(shapely.Polygon(ring(r[1]), [ring(h) for h in r[2:]]).is_valid for r in rows)  # not shape(): that repairs them
     print(len(rows), "areas,", [round(sum(shapely.Polygon(ring(r[1]) / 10).area for r in rows if r[0] == k)) for k in range(2)], "m2")

@@ -39,9 +39,9 @@ export const LOOKS = {
   grimmeredRedBrick: { style: LAMELLA, walls: ['#935443', '#a0604c'], brick: 1, plain: 1, roof: 'gabled' },
   // Round a paved court: flats of three floors with three plant rooms on the roof, and a hall with panels on its south side.
   edgeCourt: { style: LAMELLA, walls: ['#e3e2dc'], plain: 1, hall: 3, roof: 'flat', deck: ['#6a7176'], cap: '#7b8388', board: 0.35, noPlant: 1, tower: [
-    plantRoom([-4021.4, -4141.6, -4014.3, -4142.9, -4013.2, -4137.0, -4020.3, -4135.7]),
-    plantRoom([-4025.0, -4155.2, -4017.4, -4156.7, -4016.2, -4150.4, -4023.8, -4148.9]),
-    plantRoom([-3987.0, -4147.2, -3980.1, -4148.5, -3979.0, -4143.2, -3985.9, -4141.9]),
+    plantRoom([-4020.3, -4141.5, -4013.2, -4142.8, -4012.1, -4136.9, -4019.2, -4135.6]),
+    plantRoom([-4023.9, -4155.1, -4016.3, -4156.6, -4015.1, -4150.3, -4022.7, -4148.8]),
+    plantRoom([-3985.9, -4147.1, -3979.0, -4148.4, -3977.9, -4143.1, -3984.8, -4141.8]),
   ] },
   edgeHall: { style: LAMELLA, walls: ['#dcdcd6'], plain: 1, hall: 2, sheet: '#737a7e', roof: 'gabled', pitch: 0.15, stack: 0, lights: 0, solar: { to: [0, -1] } },
   // A shop of one floor under a low roof of felt. Its walls are a guess, and its height is judged by its shadow: the city's survey gives 2.1 m.

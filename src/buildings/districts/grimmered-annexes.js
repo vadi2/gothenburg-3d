@@ -1,6 +1,6 @@
 // What is built onto the villas of Grimmered: porches, garages, verandas and balcony rooms, class `annexe`, and glazed ones, `conservatory`
 // (pipeline/grimmered-sheds.json north of z 3650, pipeline/grimmered-west-sheds.json south and west of that). That list says which roofs are
-// `gabled`, with a ridge straight out from the house, and which `flat`, without a raised edge; the others are in grimmered-wings.js.
+// `gabled`, with a ridge straight out from the house, and which `flat`, without a raised edge; grimmered-wings.js has the others.
 // Outline, height and roof are measured or seen in the city's aerial photo of 2025; that the walls are those of the house is a guess (docs/reference/grimmered.md).
 import { Color, SRGBColorSpace } from 'three';
 import { toSegment } from '../shapes.js';
@@ -28,7 +28,7 @@ const SHAPED = [
   [-3872, 3588, { roof: 'gabled', pitch: 0.5, ridge: [1, 0] }],
 ];
 const GABLED = { roof: 'gabled', pitch: 0.4 }; // how steep is a guess
-const UNDER_SLOPES = [...[...TILED, ...SLOPING].map(([x, z, fx, fz]) => [x, z, { roof: 'skillion', pitch: 0.4, falls: [fx, -fz] }]), ...SHAPED, ...ALONG.map(([x, z, ridge]) => [x, z, { ...GABLED, ridge }])];
+const UNDER_SLOPES = [...[...TILED, ...SLOPING].map(([x, z, fx, fz]) => [x, z, { roof: 'skillion', pitch: 0.4, falls: [fx, -fz] }]), ...SHAPED];
 
 const sloped = (roof) => ({ ...roof, stack: 0, sober: 1, plain: 1, lights: 0 });
 
@@ -59,7 +59,7 @@ export function settle(buildings, chance) {
     const [x, z] = boxMiddle(b.r[0]), under = houseAt(UNDER_SLOPES, b.r[0]);
     const { wall = WHITE[0], way } = wallBeside(b, x, z, buildings, chance);
     b.look = (under ? slopedName(under) : b.rs ? `annexe-${b.rs}` : 'annexe') + wall;
-    if (b.rs === 'gabled') b.way = way;
+    if (b.rs === 'gabled') b.way = houseAt(ALONG, b.r[0])?.[2] ?? way;
     b.rs = under ? under[2].roof : b.rs ?? 'flat';
   }
   const glazed = buildings.filter((b) => !b.look && b.c === 'conservatory');
