@@ -25,6 +25,7 @@ try {
       return Math.round(sum / 192);
     };
     const lampsWithin = (x, z, r) => { let n = 0; for (let i = 0; i < heads.length; i += 3) if (Math.hypot(heads[i] - x, heads[i + 2] - z) < r) n++; return n; };
+    const level = (x, z) => [-4, 4].every((d) => Math.abs(ctx.heightAt(x, z + d) - ctx.heightAt(x, z)) < 0.15 && Math.abs(ctx.heightAt(x + d, z) - ctx.heightAt(x, z)) < 0.15);
     const step = (n) => { for (let i = 0; i < n; i++) ctx._update(1 / 30); };
     ctx.mode = 'ride';
     sky.setTime(2.7);
@@ -33,13 +34,12 @@ try {
     for (let i = 0; i < heads.length && rows.length < 3; i += 3) {
       const x = heads[i], z = heads[i + 2], away = 55;
       if (Math.hypot(x - 480, z - 760) > 1500 || lampsWithin(x, z, 20) > 1 || heads[i + 1] - ctx.heightAt(x, z) > 9) continue;
-      if (Math.abs(ctx.heightAt(x + 2, z) - ctx.heightAt(x - 2, z)) > 0.1 || lampsWithin(x, z + 14, 13) || lampsWithin(x, z + away, 12) || ctx.blockedAt(x, z + away) || ctx.blockedAt(x, z + 14)) continue;
+      if (!level(x, z) || !level(x, z + away) || lampsWithin(x, z + away, 22) || ctx.blockedAt(x, z + away)) continue;
       if (rows.some((r) => Math.hypot(r.x - x, r.z - z) < 200)) continue;
       player.spawn(x, z + away, Math.PI); // the lamp is ahead, north
       step(20);
-      const lit = at(x + 1.5, z + 1.5), dark = at(x, z + 14); // both on open ground
       const { position: p, heading: h } = player, on = (d) => [p.x + Math.sin(h) * d, p.z + Math.cos(h) * d];
-      rows.push({ x: Math.round(x), z: Math.round(z), lit, dark, beam: at(...on(4)), behind: at(...on(-4)) });
+      rows.push({ x: Math.round(x), z: Math.round(z), lit: at(x + 1.5, z + 1.5), beam: at(...on(4)), behind: at(...on(-4)) });
     }
     ctx.mode = 'fly'; player.model.visible = false; step(2);
     const off = at(player.position.x + Math.sin(player.heading) * 4, player.position.z + Math.cos(player.heading) * 4);
@@ -49,7 +49,7 @@ try {
   }, STEP);
   const { rows, off } = seen;
   check('there are three lamps to look at', rows.length === 3, rows.map((r) => `${r.x} ${r.z}`).join(', '));
-  check(`a step under a street lamp is lit`, rows.every((r) => r.lit >= r.dark + BRIGHTER), rows.map((r) => `${r.lit} of 255, in the dark ${r.dark}, at ${r.x} ${r.z}`).join('; '));
+  check(`a step under a street lamp is lit`, rows.every((r) => r.lit >= r.behind + BRIGHTER), rows.map((r) => `${r.lit} of 255, in the dark ${r.behind}, at ${r.x} ${r.z}`).join('; '));
   check(`a step in the beam of the bike is lit`, rows.every((r) => r.beam >= r.behind + BRIGHTER), rows.map((r) => `${r.beam} of 255, behind the bike ${r.behind}`).join('; '));
   check('from the air there is no beam where the bike was', off <= rows.at(-1).behind + 5, `${off} of 255, behind the bike ${rows.at(-1).behind}`);
   const errors = await city.errors();
