@@ -1,6 +1,6 @@
 """Flat-roofed houses of Mölndal in their parts: the ring round a pool at (1045,3340), low wings and bodies with a floor set back on top, and the pairs round (1490,3300),
-home by home. Cut at the jogs of the outlines; what is what after the city's aerial photos of 2017 and 2021. 4.5 m where the ground
-falls more than two metres: the game measures from below the highest corner. See docs/reference/pool-ring.md."""
+home by home. Cut at the jogs of the outlines; what is what after the city's aerial photos of 2017 and 2021. 4.5 m for the three
+whose ground falls most, more than 3.5 m: the game measures from below the highest corner. See docs/reference/pool-ring.md."""
 BLOCKS = [
     ((10701, -33296), 8, [
         (5.9, [10701,-33296,10594,-33341,10587,-33325,10560,-33258,10552,-33237,10659,-33193], {"e": 1, "rs": "flat"}),  # 1063,3327
