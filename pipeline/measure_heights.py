@@ -117,7 +117,7 @@ def inner_points(house, area):
 
 
 def lift(lo, hi, h, area):
-    """How far above the lowest corner the walls begin: as `base` in src/buildings/extrude.js."""
+    """How far above the lowest corner the walls begin, for eaves `h` above it: as `base` in src/buildings/extrude.js."""
     drop = hi - lo
     return drop * 0.6 if h < 6 and area < HUT else 0 if h < 3 else drop if drop < 2 else min(max(2, drop * 0.6), 5)
 
