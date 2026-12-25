@@ -13,7 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves th
 import pack
 
 SMALL = 2  # m2
-LOOK = {"grass": 4, "bare": 5}  # "yard" of an area: no kerb stones round the lawn (lawn-edges.js), and gravel that is grey (landuse-mesh.js)
+LOOK = {"grass": {"yard": 4}, "bare": {"yard": 5}, "playground": {}}  # "yard" of an area: no kerb stones round the lawn (lawn-edges.js), and gravel that is grey (landuse-mesh.js)
 # World metres, x east and z south. In each yard what comes first lies on top.
 YARDS = {
     # inside the fence; what stands there: src/features/landmarks/molndal-switchyard.js. Its lanes are streets of the map
@@ -31,6 +31,8 @@ YARDS = {
         ("bare", [LineString([(2341, 3556), (2338, 3566), (2342, 3580)]).buffer(0.9)]), ("grass", None)]),
     "Krokslätts Parkgata, south": (Polygon([(2349.5, 3622), (2368.5, 3615), (2396.5, 3674.5), (2376.5, 3682.5)]), [
         ("bare", [LineString([(2367, 3617), (2393.5, 3674), (2377, 3680.5)]).buffer(0.9), LineString([(2366, 3633), (2374, 3630)]).buffer(0.8)]), ("grass", None)]),
+    # between the long house and two of the towers south of the mill; the map has one from house to house. The asphalt round it: asphalt_yards.py. What stands on it is invented by src/yards/play.js
+    "the play yard at 2535, 4247": (Polygon([(2524, 4252), (2530, 4245), (2538, 4238), (2545, 4238), (2546, 4247), (2536, 4251), (2527, 4256)]), [("playground", None)]),
 }
 
 
@@ -46,9 +48,12 @@ def main(data="public/data"):
         for kind, shapes in areas:
             shape = left if shapes is None else shapely.union_all(shapes).intersection(left)
             left = left.difference(shape)
-            out += [{"r": rings(p), "c": kind, "yard": LOOK[kind], "new": 1} for p in shapely.get_parts(shape.simplify(0.1)) if p.geom_type == "Polygon" and p.area > SMALL]
+            out += [{"r": rings(p), "c": kind, **LOOK[kind], "new": 1} for p in shapely.get_parts(shape.simplify(0.1)) if p.geom_type == "Polygon" and p.area > SMALL]
     whole = shapely.union_all([y.buffer(0.5) for y, _ in YARDS.values()])
-    kept = [a for a in layer["landuse"] if not ("new" in a and whole.contains(Polygon([(x / 10, -y / 10) for x, y in zip(a["r"][0][::2], a["r"][0][1::2])])))]  # "new": see pack.py
+    play = shapely.union_all([y for y, areas in YARDS.values() if areas[0][0] == "playground"])
+    outline = lambda a: Polygon([(x / 10, -y / 10) for x, y in zip(a["r"][0][::2], a["r"][0][1::2])])
+    # Out go those of the last run ("new": see pack.py), and the playground of the map in whose place a smaller one comes
+    kept = [a for a in layer["landuse"] if not ("new" in a and whole.contains(outline(a))) and not (a["c"] == "playground" and outline(a).buffer(0).intersects(play))]
     here = next(i for i, a in enumerate(kept) if a["c"] == "allotments")
     layer["landuse"] = kept[:here] + out + kept[here:]
     pack.write_layer(path, layer)

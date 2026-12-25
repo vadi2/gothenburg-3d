@@ -42,7 +42,7 @@ const stairs = (h, ring) => ({ ring, h, wall: '#8f969b', gable: '#8f969b', blind
 export const LOOKS = {
   // On the slope: square houses of five or six floors under green roofs, turned to the corner, and the long house at its foot with balconies to the west.
   sePoint: { style: LAMELLA, walls: ['#d9d8d2'], roof: 'flat', fresh: 1, felt: SEDUM, cap: '#4a4744', noPlant: 1 },
-  seLong: { style: LAMELLA, walls: ['#5b5a57'], roof: 'flat', fresh: 1, felt: GREY, cap: '#8d908f', rail: '#a8835c' },
+  seLong: { style: LAMELLA, walls: ['#5b5a57'], roof: 'flat', fresh: 1, felt: '#72726c', cap: '#8d908f', rail: '#a8835c' },
   seK21: office(['#8d4f3f'], { felt: SEDUM, cap: '#d8d8d4', noPlant: 1, works: K21, solar: { at: [[2598.5, 4209, 2605, 4298.7, 3.6]] } }),
   // The hotel of 2021: tall, narrow strips of glass and of sheet from dark copper to bare metal.
   seTower: office(['#54402f'], { hall: 21, brick: 1, seed: 60, cap: '#8f8a84', felt: '#4d5052', fields: { col: '#8f8a84', at: [[0.08, 0.2], [0.34, 0.42], [0.55, 0.67], [0.8, 0.88]] }, noPlant: 1, works: TOWER_TOP }),

@@ -28,8 +28,8 @@ Off the photo of 2021, `src/buildings/districts/flojelbergsgatan.js`:
 | (2730, 3752) | slate grey with gables and valleys | red brick |
 
 Added in `pipeline/molndal-edge-sheds.json`: a shed (2692, 3626) and an open roof over cars (2796, 3780). All ground between the houses is asphalt: three yards in `asphalt_yards.py`. The bays and how
-full they are, counted by hand: `pipeline/molndal_bays.py`, its first 15 rows. Eight more (`STEEP` there) are left out until the ground has its terraces: now it falls 0.8 to 3.4 m over the length of a bay, in front of (2785, 3724) and
-round (2696, 3640).
+full they are, counted by hand: `pipeline/molndal_bays.py`, its first 14 rows. Eight more (`STEEP` there) are left out until the ground has its terraces: now it falls 0.8 to 3.4 m over the length of a bay, in front of (2785, 3724) and
+round (2696, 3640). The row of 13 along (2718, 3674) is left out as well: the lane of the game runs over it (`UNDER_LANES`).
 
 ## Large roofs, and yards round them
 
@@ -44,7 +44,8 @@ round (2696, 3640).
 | (2619, 3889), the black hall | three groups of plant, two low boxes at the southern edge, no strips of glass | height of the boxes |
 
 The block at (2337, 3569): its western wing was cut off along the hips, so the rest got a flat lid. It is cut square now (`pipeline/blocks/krokslatts_parkgata.py`), and all four sides have ridges. The three yards of that quarter are
-mostly green in the photo, half in the shade: `pipeline/molndal_yards.py`, the paths in them a guess. Asphalt behind the mill, round the shop and behind the black tower: `asphalt_yards.py`, their bays in `molndal_bays.py`.
+mostly green in the photo, half in the shade: `pipeline/molndal_yards.py`, the paths in them a guess. Asphalt behind the mill, round the shop and behind the black tower: `asphalt_yards.py`, their bays in `molndal_bays.py`, without
+those where a lane of the game runs. The play yard at (2535, 4247) is as small as in the photo, with asphalt from house to house round it.
 
 ## The power yard at (2800, 3880)
 
