@@ -1,7 +1,7 @@
 // The ground of the rock under Klippan's chapel: its slope and the lawn and gravel on its walled top. It wears the same photographed grass, rock
-// and gravel as the terrain round it (groundSurface() in terrain.js), so that you cannot see where one ends and the other begins.
+// and gravel as the terrain round it (landmarks/turf.js), so that you cannot see where one ends and the other begins.
 import { bareness, CHAPEL, FLOOR, noise, slope, TOP } from '../landmarks/klippan-rock.js';
-import { groundSurface } from './terrain.js';
+import { turfMaterial } from '../landmarks/turf.js';
 
 const STAIR = [CHAPEL.door[0] - 1.21, CHAPEL.door[0] + 1.21], STEP = 0.33; // m from one point to the next
 
@@ -40,16 +40,7 @@ export default {
     const geometry = new THREE.BufferGeometry();
     for (const [name, list, size] of [['position', pos, 3], ['normal', normals, 3], ['color', colours, 3], ['bare', bare, 1]]) geometry.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
     geometry.setIndex(index);
-    const material = new THREE.MeshLambertMaterial({ vertexColors: true });
-    groundSurface(ctx, material, false);
-    // The terrain shows rock where it is steep. Here `bare` says where: turf holds on this slope too.
-    const look = material.onBeforeCompile;
-    material.onBeforeCompile = (s, renderer) => {
-      look(s, renderer);
-      s.vertexShader = s.vertexShader.replace('varying vec4 vGround;', 'varying vec4 vGround; attribute float bare;').replace('vec4(position.x, normal.y,', 'vec4(position.x, 1.0 - bare,');
-    };
-    material.customProgramCacheKey = () => 'ground-klippan-rock';
-    const mesh = new THREE.Mesh(geometry, material);
+    const mesh = new THREE.Mesh(geometry, turfMaterial(ctx));
     mesh.name = 'klippan-rock';
     mesh.castShadow = mesh.receiveShadow = true;
     mesh.matrixAutoUpdate = false;
