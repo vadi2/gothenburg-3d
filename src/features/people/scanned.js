@@ -558,6 +558,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   let frame = 0, dt = 0, moved = false;
   // sky-contact.js puts a soft shadow under everybody listed here.
   const feet = Object.assign(new THREE.Object3D(), { name: 'people-scanned', count: 0, instanceMatrix: { array: new Float32Array(ROWS * 16) } });
+  feet.userData.bones = { joints, data, stride: WIDE * 4 }; // for tests/people-feet.mjs
   return {
     everybody, cast, feet, reach: shapes.at(-1)[1],
     begin(step) { frame++; dt = step; moved = false; feet.count = 0; for (const e of everybody) for (const l of e.levels) l.n = 0; },

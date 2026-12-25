@@ -3,6 +3,7 @@
 // error. Steps the game itself in two places, then measures from each pair of feet to the ground that is drawn.
 // The same is asked of a fixed grid of points, whoever walks by: is the ground where the people feature expects it?
 // Also: some push a pram, or pull a suitcase by the station, whose wheels stand on the ground too. And nobody sits or stands inside a heap of others, as when something without a place puts people at the origin.
+// Whoever sits at a café table has the feet on the ground and a hand by the glass, and they do not all sit alike.
 // And faces: eyes blink now and then and open again, find what they are to look at, and mouths move in speech only.
 // Build first (npm run build). Usage: node tests/people-feet.mjs [outDir]. Writes people-feet-report.json.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -16,6 +17,8 @@ const OFF = 0.07;          // m between feet and ground that counts as wrong; sl
 const MAX_SHARE = 0.1;     // share of the people who may be wrong: some are halfway up a kerb
 const MAX_GROUND = 0.02;   // share of the grid that may be wrong: a café chair stands on it, or an edge runs through it
 const ORIGIN = [6, 12], HEAP = 8; // Gustaf Adolfs torg, beside x = z = 0; more people than this in one square metre is a heap
+const CAFE = [545, 800], SEEDS = 24, REACH = 0.3; // Avenyn; so many ways to sit for each guest; m from the wrist to the glass at most
+const ANKLE = [0.05, 0.16], LEAN = 0.15; // m from the ground to the lower ankle; m between the neck of who leans back most and who leans forward most
 const ENOUGH = 20, SLABS = 10; // people measured per place, and on slabs over all places, for the result to mean something
 
 /** Ten minutes in the life of a face, 30 pictures a second; and do the models say what can move? */
@@ -239,6 +242,43 @@ try {
     const vague = ctx.posts.find((l) => l.kind === 'bench').items.filter((q) => !Number.isFinite(q.y + q.roll)).map((q) => [Math.round(q.x), Math.round(q.z)]);
     return { all: all.length, sitting: sitting.length, vague, photographed, sunk, apart, slanted };
   }, [OFF, ...BENCHES]);
+  // The bones of the guests near the camera, each in turn as somebody else (the seed decides how they sit).
+  const cafe = await page.evaluate(async ([[x, z], SEEDS, REACH, ANKLE]) => {
+    const { ctx, land } = window.__game, { THREE } = ctx, step = async (n) => { for (let i = 0; i < n; i++) { ctx._update(1 / 30); if (i % 20 === 0) await new Promise((r) => setTimeout(r)); } };
+    ctx.mode = 'ride';
+    land(x, z);
+    const layer = ctx.scene.getObjectByName('people-scanned'), { joints, data, stride } = layer.userData.bones, bind = new THREE.Matrix4(), body = new THREE.Matrix4();
+    const guests = () => ctx.crowd.groups.filter((g) => g.table && g.mode === 'sit' && !g.up).flatMap((g) => g.members.map((p, i) => ({ g, p, i }))).filter(({ p }) => p.glass && p.scan?.row >= 0);
+    for (let i = 0; i < 100 && guests().length < 6; i++) await step(30);
+    // Where a joint is in the world: where it is in the model, moved by its matrix in the row of this person, then by the matrix of the body.
+    const where = ({ scan }, name) => {
+      const j = joints.indexOf(`Bip01_${name}`), o = scan.row * stride + j * 12, v = new THREE.Vector3().setFromMatrixPosition(bind.fromArray(scan.e.inverse, j * 16).invert());
+      return new THREE.Vector3(...[0, 4, 8].map((r) => data[o + r] * v.x + data[o + r + 1] * v.y + data[o + r + 2] * v.z + data[o + r + 3])).applyMatrix4(body);
+    };
+    const some = guests().slice(0, 8), seeds = some.map(({ p }) => p.seed), broken = [], sunk = [], far = [], leans = [];
+    let seen = 0;
+    for (let k = 0; k < SEEDS; k++) {
+      some.forEach(({ p }, i) => { p.seed = (k + 0.5 + i / 8) / SEEDS; });
+      await step(24);
+      for (const { g, p, i } of some) {
+        const [x, z] = ctx.crowd.placesOf(g)[i], a = layer.instanceMatrix.array, n = Array.from({ length: layer.count }, (_, n) => n).find((n) => Math.hypot(a[n * 16 + 12] - x, a[n * 16 + 14] - z) < 0.02);
+        if (n === undefined || p.scan.row < 0 || g.up) continue;
+        body.fromArray(a, n * 16); seen++;
+        const from = p.scan.row * stride, who = `${p.scan.e.name}, seed ${p.seed.toFixed(3)}`;
+        if (!data.subarray(from, from + joints.length * 12).every(Number.isFinite)) { broken.push(who); continue; }
+        const up = Math.min(...['L', 'R'].map((s) => where(p, `${s}_Foot`).y)) - a[n * 16 + 13]; // the ankle
+        if (up < ANKLE[0] || up > ANKLE[1]) sunk.push([who, +up.toFixed(3)]);
+        const neck = where(p, 'Neck'), hips = where(p, 'Pelvis'), sin = a[n * 16 + 8], cos = a[n * 16 + 10];
+        leans.push(+((neck.x - hips.x) * sin + (neck.z - hips.z) * cos).toFixed(3));
+        if ((p.seed * 29.3) % 1 >= 0.15) { // the others have their hands in the lap
+          const off = Math.min(...['L', 'R'].map((s) => where(p, `${s}_Hand`).distanceTo(p.glass)));
+          if (off > REACH) far.push([who, +off.toFixed(2)]);
+        }
+      }
+    }
+    some.forEach(({ p }, i) => { p.seed = seeds[i]; });
+    return { guests: some.length, seen, broken, sunk, far, leans: [Math.min(...leans), Math.max(...leans)] };
+  }, [CAFE, SEEDS, REACH, ANKLE]);
   const errors = await city.errors();
   const failures = errors.map((e) => `error: ${e}`);
   for (const p of places) {
@@ -257,11 +297,16 @@ try {
   if (benches.sunk.length) failures.push(`${benches.sunk.length} of ${benches.all} benches stand in the ground: [x, z, how deep (m)] ${JSON.stringify(benches.sunk.slice(0, 8))}`);
   if (benches.slanted.length) failures.push(`${benches.slanted.length} benches do not lie along the slope they stand on: [x, z, one end higher above the ground than the other (m)] ${JSON.stringify(benches.slanted.slice(0, 8))}`);
   if (benches.apart.length) failures.push(`sitting above or below their bench: [x, z, how much higher (m)] ${JSON.stringify(benches.apart.slice(0, 8))}`);
+  if (cafe.seen < 60) failures.push(`only ${cafe.guests} guests at café tables, seen ${cafe.seen} times`);
+  if (cafe.broken.length) failures.push(`guests with bones that are no numbers: ${JSON.stringify(cafe.broken.slice(0, 8))}`);
+  if (cafe.sunk.length) failures.push(`${cafe.sunk.length} of ${cafe.seen} guests have their feet in the ground or in the air: [who, lower ankle (m)] ${JSON.stringify(cafe.sunk.slice(0, 8))}`);
+  if (cafe.far.length) failures.push(`${cafe.far.length} of ${cafe.seen} guests have no hand by their glass: [who, wrist to glass (m)] ${JSON.stringify(cafe.far.slice(0, 8))}`);
+  if (!(cafe.leans[1] - cafe.leans[0] > LEAN)) failures.push(`all guests sit alike: the neck is ${cafe.leans} m before the hips`);
   if (heap[1] > HEAP) failures.push(`Gustaf Adolfs torg: ${heap[1]} people in one square metre at x, z = ${heap[0]}`);
   if (places.reduce((n, p) => n + p.slabs, 0) < SLABS) failures.push('hardly anyone on a pavement: has street-details changed?');
   failures.push(...(await faces()).map((f) => `faces: ${f}`));
-  writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, benches, failures }, null, 1));
-  console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured; ${p.grid.wrong.length} of ${p.grid.points} points of ground wrong`).join('\n') + `\nGustaf Adolfs torg: at most ${heap[1]} in one square metre; ${benches.sitting} benches in use, ${benches.sunk.length} of ${benches.all} sunk`);
+  writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, benches, cafe, failures }, null, 1));
+  console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured; ${p.grid.wrong.length} of ${p.grid.points} points of ground wrong`).join('\n') + `\ncafé on Avenyn: ${cafe.guests} guests, ${cafe.seen} poses, neck ${cafe.leans} m before the hips\nGustaf Adolfs torg: at most ${heap[1]} in one square metre; ${benches.sitting} benches in use, ${benches.sunk.length} of ${benches.all} sunk`);
   for (const f of failures) console.error(f);
   if (failures.length) exit = 1;
 } catch (e) {
