@@ -113,7 +113,7 @@ try {
   // Meshes that are out of the scene, but that something still holds on to.
   const cdp = await city.context.newCDPSession(page);
   await cdp.send('HeapProfiler.collectGarbage');
-  Object.assign(r, await page.evaluate(() => {
+  Object.assign(r, await page.evaluate(async () => {
     const { scene } = window.__game.ctx, seen = new Set();
     const arrays = (o) => [...Object.values(o.geometry?.attributes ?? {}), o.geometry?.index].map((a) => (a?.data?.array ?? a?.array)?.buffer).filter((b) => b && !seen.has(b));
     scene.traverse((o) => arrays(o).forEach((b) => seen.add(b))); // some meshes come and go, but share what is in them with one that stays
@@ -147,12 +147,15 @@ try {
       ...[[-1890, 3654], [172, -463], [1640, -756], [-2355.5, 3882], [-1314.5, -1485], [-1314.5, -1489]].filter(([x, z]) => !(kindAt(x, z) >= 3)),
     ];
     // On the ground: asphalt in Nya Allén, past Svingeln, on Stigbergsliden, Guldhedsgatan, at the depot and the river bridge's ramp; no scraps of ballast where a bridge or
-    // a piece of the map ends; but ballast beside the railway yard, between the houses at (-1824, 1720) and in the north-west, and grass in the roundabout at Korsvägen.
+    // a piece of the map ends; but ballast beside the railway yard, between the houses at (-1824, 1720) and in the north-west, and grass in the roundabout at Korsvägen
+    // and down to the crossing at Burgårdsplatsen. And no gap in the track at Järntorget, where the map has only a street.
+    const { segments } = await window.__game.ctx.load('roads');
     const inStreets = [
       ...[[-560, 828.1], [1261.7, -281.6], [-1762.2, 863.9], [-1.4, 2140.1], [1513.5, -299.2], [223.7, -616.5]].filter(([x, z]) => kindAt(x, z) !== 3),
       ...[[1003.8, -43.3], [1105.8, -20.6], [-1921.3, 3648.7]].filter(([x, z]) => !(kindAt(x, z) >= 3)),
       ...[[922.9, -324.4], [-1824.2, 1720.6], [1032.2, -372.5], [-3374.2, -1046.8]].filter(([x, z]) => kindAt(x, z) !== 0),
-      ...[[1146.1, 820.8]].filter(([x, z]) => kindAt(x, z) !== 1),
+      ...[[1146.1, 820.8], [1151.2, 857.7]].filter(([x, z]) => kindAt(x, z) !== 1),
+      ...[[-768.4, 735.1]].filter(([x, z]) => !segments.some((s) => s.t === 'rail' && s.c === 'tram' && s.p.some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, -s.p[i + 1] / 10 - z) < 1))),
     ];
     return { gone, keptMB: +(bytes / 1e6).toFixed(1), ballast, onBridges, inStreets };
   }));
