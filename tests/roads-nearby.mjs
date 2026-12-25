@@ -56,6 +56,13 @@ for (const [what, count, size, step] of [['streets far apart', 150, 600, 80], ['
   }
   check('the nearest street, as found the slow way', !wrong && met > 100, `300 spots, a street near ${met}, ${wrong} wrong`);
 }
+{ // the city has 36,000 streets: more than the index has room for at first
+  const roads = createRoadIndex(), many = 70000, at = (n) => [(n % 300) * 20 - 3000, Math.floor(n / 300) * 20 - 2400];
+  for (let n = 0; n < many; n++) { const [x, z] = at(n); roads.add({ n, xz: new Float64Array([x, z, x + 5, z]) }); }
+  let wrong = 0;
+  for (let n = 0; n < many; n += 97) { const [x, z] = at(n), got = roads.nearest(x + 2, z + 1, 4); if (got?.seg.n !== n || Math.abs(got.dist - 1) > 1e-9) wrong++; }
+  check('the last of very many streets as well as the first', !wrong, `${many} streets, ${wrong} wrong`);
+}
 { // a river with bends and a hundred corners
   const ring = [], grid = new Grid(40), river = {};
   for (let i = 0; i < 100; i++) ring.push(i * 30 - 1500, 300 * Math.sin(i / 7) - 60 * rnd());
