@@ -763,13 +763,13 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float age = raised || fresh || stained ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
     if (age > 0.0) {
       // Where the gutter leaks, brown water has run down the wall: a few places on each house, each a bunch of narrow runs that
-      // start under the eaves, sway a little and end where they dried.
+      // start under the eaves, sway a little and end where they dried. Boards are painted more often than plaster and show less of it.
       float fall = H - 0.3 - v, spot = fall < 9.0 ? smoothstep(0.68 - 0.18 * age, 0.84 - 0.18 * age, fNoise(vec2(u * 0.55 + seed * 51.0, 3.0))) : 0.0;
       if (spot > 0.0) {
-        float at = u + 0.05 * fNoise(vec2(u * 3.0, v * 0.9)) + seed * 23.0, run = smoothstep(0.3, 0.75, fNoise(vec2(at * 5.5, v * 0.12)));
+        float at = u + 0.05 * fNoise(vec2(u * 3.0, v * 0.9)) + seed * 23.0, run = smoothstep(0.3, 0.75, fNoise(vec2(at * (style == 4 ? 11.0 : 5.5), v * 0.12)));
         float reach = 0.8 + 6.2 * spot * (0.25 + 0.75 * run) * (0.35 + fNoise(vec2(at * 2.3, 7.0)));
         float wet = (0.25 + 0.75 * run) * (1.0 + 0.5 * (fNoise(vec2(at * 31.0, v * 0.5)) - 0.5) * (1.0 - smoothstep(0.01, 0.05, px1)));
-        c *= mix(vec3(1.0), vec3(0.42, 0.34, 0.26), near * spot * wet * (0.45 + 0.4 * age) * (1.0 - smoothstep(0.1, 1.0, fall / reach)));
+        c *= mix(vec3(1.0), vec3(0.42, 0.34, 0.26), near * spot * wet * (0.45 + 0.4 * age) * (style == 4 ? 0.4 : 1.0) * (1.0 - smoothstep(0.1, 1.0, fall / reach)));
       }
       if ((style == 4 || (style == 1 && v > g0)) && age > 0.5 && photoOn < 1.0) {
         // Paint comes off boards in long flakes, whole patches at a time, and leaves grey wood. Until the photo of it is there.
@@ -1319,7 +1319,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float cw = style == 2 ? 0.56 : 0.26;
     vec3 paint = stained ? base * 0.85 : style == 4 || style == 1 ? vec3(0.78, 0.76, 0.7) : trim;
     if (v > H - 1.6 && !fresh && !piece && !sober) { // no cornice on houses drawn as new ones
-      fMould(c, v, H - cw, H + 0.5, style == 2 ? 0.16 : 0.05, paint, px.y, near);
+      // Its upper edge lies under the roof, but on a gable the wall goes on above: a board there, no broad band.
+      fMould(c, v, H - cw, H + (style == 2 ? 0.5 : 0.05), style == 2 ? 0.16 : 0.05, paint, px.y, near);
       if (style == 2) fMould(c, v, H - cw * 0.45, H + 0.5, 0.07, paint, px.y, near);
     }
     c = mix(was, c, bandFade); fSun = mix(sunWas, fSun, bandFade); fRelief = mix(reliefWas, fRelief, bandFade);
