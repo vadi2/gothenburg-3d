@@ -30,7 +30,7 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import canopy
 from build_city import CLIP, polys, rings, write
-from build_trees import BELT_ROOM, BELTS, FLANKS, GRID, HOLLOWS, ROWS, STRIP, THICKETS
+from build_trees import BELT_ROOM, BELTS, FLANKS, GRID, HILLS, HOLLOWS, MIXED, ROWS, STRIP, THICKETS, TRAINED
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_MAP
 
 PHOTO = f"{SITE}/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_2025&styles=&crs=CRS:84&format=image/jpeg&width=2000&height=2000&bbox="
@@ -270,6 +270,11 @@ def main(raw="data-raw", out="public/data"):
     x0, y0, x1, y1 = (v / 10 if abs(v) > 9999 else v for v in layer("meta")["extent_m"])
     here = (city[:, 0] > x0) & (city[:, 0] < x1) & (city[:, 1] > y0) & (city[:, 1] < y1)
     city, needle = city[here], needle[here]
+    # On the hills that build_trees.py fills up, a surveyed tree takes the place of an added one
+    filled, real = shapely.union_all([MIXED[0], *(g for g, _ in HILLS)]), cKDTree(city)
+    for name in sorted(set(MIXED[1])):
+        q = np.array(data["trees"][name]).reshape(-1, 2)
+        data["trees"][name] = [int(v) for v in q[~(shapely.contains_xy(filled, q / 10) & (real.query(q / 10)[0] <= SAME))].ravel()]
 
     def paint(areas, holes=True, cell=CELL):
         im = Image.new("1", (KM * 1000 // cell,) * 2)
@@ -349,6 +354,7 @@ def main(raw="data-raw", out="public/data"):
     new &= needle | ~shapely.contains_xy(belts, city) | (gap > BELT_ROOM)  # no small ones squeezed in between the large
     new &= ~paint((l["r"] for l in land if l["c"] == "construction"), False)[((NORTH - city[:, 1]) // CELL).astype(int), ((city[:, 0] - WEST) // CELL).astype(int)]  # felled for the building site
     new &= cKDTree(FELLED).query(city)[0] > 1
+    new &= ~shapely.contains_xy(TRAINED, city)  # the walk of trained trees there is built by hand
     # Where a house stands now, or right at its wall: the tree went when the house was built
     walls = shapely.STRtree([shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for b in layer("buildings")["buildings"] if b["h"] >= 30 and len(b["r"][0]) > 6])
     new[np.unique(walls.query(shapely.points(city), "dwithin", WALL)[0])] = False
