@@ -60,9 +60,10 @@ function hood(f, x, z, n, y, r, back, face, d = 0.1) {
   }
 }
 
-/** Steep slopes to TOP and flatter ones to the RIDGE. Over the walls numbered `gables`, to a neighbour, it ends in a gable, or runs on where `open` is one of them. */
-function mansard(p, f, ring, gables, open, hex) {
-  const E = edges(ring), at = (d) => inner(E, E.map((_, i) => (gables.includes(i) ? 0 : d))), lip = at(-0.4), mid = at(1.7), up = at(4.4), V = ([x, z], y) => [x, y, z];
+/** Steep slopes to TOP and flatter ones to the RIDGE. Over the walls numbered `gables`, to a neighbour, it ends in a gable, or runs on where `open` is one of them.
+ * The edge stays inside the walls numbered `tucked`, which the turret hides. */
+function mansard(p, f, ring, gables, open, hex, tucked = []) {
+  const E = edges(ring), at = (d) => inner(E, E.map((_, i) => (gables.includes(i) ? 0 : tucked.includes(i) ? Math.max(d, 0.2) : d))), lip = at(-0.4), mid = at(1.7), up = at(3.4), V = ([x, z], y) => [x, y, z];
   for (const [r, q, y0, y1] of [[lip, mid, EAVE - 0.02, TOP], [mid, up, TOP, RIDGE]]) E.forEach(({ n }, i) => {
     if (i === open) return; const j = (i + 1) % ring.length, gable = gables.includes(i);
     f.quad(gable ? WALL : hex(i), V(r[i], y0), V(r[j], y0), V(q[j], y1), V(q[i], y1), [n[0], gable ? 0 : 1, n[1]]);
@@ -111,7 +112,7 @@ function south(p, f, drop) {
 }
 
 function north(p, f, drop) {
-  const all = edges(NORTH), [E, , C, , N] = all, F = front(f, E), G = front(f, N); shell(f, drop, NORTH); mansard(p, f, NORTH, [5, 10], 10, (i) => (i === 4 || i === 6 ? PALE : RED));
+  const all = edges(NORTH), [E, , C, , N] = all, F = front(f, E), G = front(f, N); shell(f, drop, NORTH); mansard(p, f, NORTH, [5, 10], 10, (i) => (i === 4 || i === 6 ? PALE : RED), [1, 2, 3]);
   const low = ['window', 'shop', 'window']; COLUMNS.forEach((t, i) => { column(F, t, 1.05); ground(p, F, t, low[i % 3]); }); SIDE.forEach((t, i) => { column(G, t, 1.05); ground(p, G, t, i === 6 ? 'door' : i === 2 ? 'shop' : 'window'); });
   for (const [e, ts] of [[E, COLUMNS], [N, SIDE]]) for (const t of ts) hood(f, ...at(e, t), e.n, EAVE, 0.72, 1.7, LIGHT, 0.32);
   middle(p, f, F);
@@ -121,7 +122,7 @@ function north(p, f, drop) {
   for (const [x, z, w = 1.2] of [[-912.5, 949.5, 1.5], [-919, 948.8], [-925.5, 949], [-932, 951.5], [-917.2, 956], [-918.5, 960.5], [-923.3, 968.5, 1.5], [-924.5, 972.5, 1.5]]) f.chimney(x - O[0], z - O[1], TOP - 0.3, RIDGE + 1.6, w, 0.8, CHIMNEY);
   pyramid(p, f, [-922.4 - O[0], 961 - O[1]], E.n, 5.2, EAVE - 1, 21.6, 24.6, PALE, [0, 1, 2, 3]); // over the stairs in the yard
   // An eight-sided white cap instead of the onion.
-  const c = { n: C.n, x: -909.8 - O[0], z: 944.1 - O[1] }, y = turret(p, f, c), A = around(p, c, 8);
+  const c = { n: C.n, x: -909.65 - O[0], z: 943.97 - O[1] }, y = turret(p, f, c), A = around(p, c, 8);
   A.stack([[1.5, y - 0.6], [1.5, y + 0.9]], WHITE); A.faces(1.5, -2, (e, q, m) => f.block(...m, ...e.n, 0.62, y + 0.05, y + 0.75, 0.02, LEAD));
   A.stack([[1.95, y + 0.9], [1.95, y + 1.02], [1.62, y + 1.2], [1.5, y + 1.75], [1.2, y + 2.35], [0.7, y + 2.8], [0.3, y + 3.0], [0.24, y + 3.45], [0.4, y + 3.55], [0.3, y + 3.75], [0.08, y + 3.95], [0.05, y + 5.2]], WHITE);
 }
