@@ -5,12 +5,15 @@ Usage: python3 -I pipeline/far_houses.py [RAW_DIR] [DATA_DIR]   (defaults: data-
 beyond_edge.py stops at x 4640 and z -1910, and the height grid of the city ends at x 4784: houses farther out cannot stand in buildings.json, so these are built once outskirts.js has brought its hills.
 Everything else is as for the houses west of there, see beyond_edge.py: outlines from Overture Maps, eaves off the city's base map, colours off its photo of 2025.
 A wide house whose roofs lie more than 3 m apart, as at the hospital, is cut along the roof outlines of the base map.
-One house a line: r, h, c, e, g, ro as in buildings.json, k the colour of the roof.
+Garages, sheds, annexes and what else Overture Maps lacks come off the base map as well, see small().
+One house a line: r, h, c, e, g, ro as in buildings.json, k the colour of the roof, d the way the doors of a garage face, towards its street, and that of a shed against a house, away from it (0 to 7, eighths of a turn from east over north).
 """
 import json, pathlib, sys
 
 import numpy as np
+import pyarrow.parquet as pq
 import shapely
+import shapely.ops
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import beyond_edge as edge
@@ -20,17 +23,26 @@ from build_city import ORIGIN
 
 AREAS = {"far": (4640, 300, 5800, 1910), "north": (3760, 1910, 4640, 2360)}  # m east and north: west, south, east, north. The second joins the "east" of beyond_edge.py
 GROUND = {"WEST": 151600, "EAST": 154400}  # EPSG:3007
-LEAST = 60  # m2: smaller ones are sheds, and nobody comes that near
+LEAST = 60  # m2: smaller ones are sheds, which small() takes off the base map
 COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along the edge of the map; all but a few have a ridge, whatever the colour of their roofs
 WIDE, PART, STEP = 1500, 200, 3  # m2: houses that may be cut, and the smallest part; m between the roofs of two parts
 APART = {(4846.9, -786.7): 100}  # x, z and smallest part, m2: cut whatever the heights, because the photo shows another roof on each: the school, with a wing under tiles between two flat ones
 SHED = 400  # m2: a smaller house that nobody measured and the map has no word for is taken for a shed or a row of garages
 GONE = [(4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (4860.4, -1519), (5538.4, -1453.9), (5350.8, -876.5),  # x, z: not there in the photo: an old wing of the hospital, a patch of ground by the school, sheds that made way for lawn, bays and a building site
-        (5066.2, -542.9)]  # the water tower: src/features/bjorkekarr-tower.js
+        (5066.2, -542.9), (5066, -544.6),  # the water tower: src/features/bjorkekarr-tower.js
+        (4641.2, -824.6), (4660, -794.6),  # buildings.json has these
+        (5156, -1455.7), (4745.2, -867), (4833.2, -895.5), (4973.9, -1424.6), (4990.8, -1338.7), (5062.6, -1869),  # "roofs" of the base map that the photo does not show: a car park, a fringe, spots under trees and in a flower bed
+        (4714.5, -681.8), (5320.9, -1466.7), (5334.3, -1502.4), (5413.8, -1386.3), (5579.1, -1322.4), (5594.4, -1323.4), (5732.6, -966.2)]  # ... and pieces of balconies, bays and a ridge
 
-ADDED = [[[50035, 14678, 50036, 14586, 50453, 14586, 50450, 14678]]]  # outlines as in the file: in the photo, but not in the map; the long low house north of the children's hospital
+ADDED = [[[50035, 14678, 50036, 14586, 50453, 14586, 50450, 14678]],  # outlines as in the file: in the photo, but not in the map; the long low house north of the children's hospital
+         [[51119, 13117, 51119, 13001, 51188, 13001, 51184, 12715, 51438, 12711, 51438, 12687, 51552, 12685, 51557, 13112], [51303, 12998, 51441, 12998, 51439, 12824, 51301, 12826]],  # the one round a yard south-east of it, off the base map
+         [[50923, 12995, 51045, 12995, 51045, 12905, 50923, 12905]]]  # and the dark one beside its western end, not on the base map either
 
 EXACT = (5465, 952, 5562, 1092)  # m east and north, a box: white houses in steps, each with a roof of one slope. The map has one outline for each group, the base map one for every roof, with the height of each corner
+HUT, SLIM = 8, 2.2  # m2 and m: the smallest roof of the base map that becomes a house of its own, and how wide it is at least
+BESIDE, ROOM = 0.4, 25  # m: a roof that near to a house is an annexe of it; m2: or a shed against its wall, if it is smaller than this
+GARAGE, DRIVE, LOW = (11, 70), 9, 45  # m2, m from the middle line of a street to its nearest wall, and dm: those are garages, the others sheds; none is higher
+DRIVEN = {"residential", "living_street", "service", "unclassified", "tertiary", "unknown"}
 JUMP = 2  # m between two corners on the same spot: there an outline of the base map goes from one roof to the next
 
 
@@ -84,6 +96,44 @@ def exact(shapes, corners, tree):
     return out
 
 
+def turn(a, b):
+    """The way from one point to another, in eighths of a turn from east over north."""
+    return round(np.arctan2(b.y - a.y, b.x - a.x) / (np.pi / 4)) % 8
+
+
+def small(shapes, found, source, area):
+    """What the base map has a roof for where none of these houses stands: garages, sheds and annexes, a few larger ones too. Not what is left over of a roof whose house lies a metre beside it."""
+    edge.fetch(source, area, "segments")
+    streets = [edge.proj_geom(shapely.from_wkb(s["geometry"])) for s in pq.read_table(source).to_pylist() if s["subtype"] == "road" and s["class"] in DRIVEN]
+    ours, near, out = shapely.box(*area), shapely.STRtree(streets), []
+    houses = [edge.outline(b) for b in found]
+    tree, taken = shapely.STRtree(houses), []
+    for roof in sorted(shapes, key=lambda s: -s.area):
+        if roof.area < HUT or not ours.contains(roof.centroid) or edge.in_city(roof):
+            continue
+        by = shapely.union_all([houses[k] for k in tree.query(roof, "dwithin", BESIDE)] + [t for t in taken if t.distance(roof) < BESIDE])
+        if by.intersection(roof).area > roof.area / 2:
+            continue
+        for p in shapely.get_parts(roof.difference(by.buffer(0.05)).buffer(-SLIM / 2, join_style="mitre").buffer(SLIM / 2, join_style="mitre").simplify(0.15)):
+            if p.area < HUT:
+                continue
+            b = {"r": [[round(v * 10) for xy in p.exterior.coords[:-1] for v in xy]], "h": 28, "c": "shed", "g": 1}
+            if not there(b):
+                continue
+            taken.append(p)
+            away = lambda from_: turn(shapely.ops.nearest_points(p.centroid, from_)[1], p.centroid)
+            if by.distance(p) < BESIDE:
+                b.update(d=away(by)) if p.area < ROOM else b.update(c="annexe")
+            elif p.area > LEAST:
+                b["c"] = None
+            k = near.query_nearest(p, max_distance=DRIVE)
+            if len(k) and "d" not in b and b["c"] != "annexe" and GARAGE[0] < p.area < GARAGE[1]:
+                home = tree.query_nearest(p, max_distance=DRIVE) if streets[k[0]].intersects(p) else []  # Overture Maps has the way to a row of garages through them: then the doors face away from the houses
+                b.update(c="garage", d=away(houses[home[0]]) if len(home) else turn(p.centroid, shapely.ops.nearest_points(p.centroid, streets[k[0]])[1]))
+            out.append(b)
+    return out
+
+
 def read(raw, survey, name, area):
     """The houses of one area, with the colours of their roofs."""
     source, tile = raw / f"beyond-{name}.parquet", roof_colours.TILE
@@ -111,6 +161,15 @@ def read(raw, survey, name, area):
             h += own[i]["low"] - sea[i]
             if h >= heights.LEAST:  # all but a shed
                 found.append({"r": own[i]["r"], "h": round(h * 10), "c": "detached", "e": 1})
+    if name == "far":
+        huts = small(shapes, found, raw / f"streets-{name}.parquet", area)
+        high = heights.measure(huts, survey)
+        for i, h in high.items():
+            huts[i].update(h=round(h * 10), e=1)
+            if huts[i]["h"] > LOW and huts[i]["c"] in ("garage", "shed"):
+                huts[i]["c"] = None
+                huts[i].pop("d", None)
+        found += [huts[i] for i in sorted(high)]  # the rest is lower than a house
     box = (*edge.lonlat(area[0] // tile * tile, area[1]), *edge.lonlat(area[2] + edge.AROUND, area[3]))
     photo = roof_colours.Photo(roof_colours.fetch(raw / "orto", {"origin": ORIGIN, "bbox": box}))
     roof_colours.XS = np.arange(area[0], area[2] + 1, 25)  # else no house here has a say in where the strips of the photo meet

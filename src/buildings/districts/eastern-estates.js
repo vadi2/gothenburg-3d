@@ -1,8 +1,8 @@
 // Stabbegatan, the estate south of it, Robertshöjd, Spåntorget and the hospital, x 4640 to 5560, and Björkekärr's northern end, z -1900 to -2120, beyond the edge of the map: the houses of public/data/far-houses.json that have a look of their own (T56). src/features/eastern-estates.js builds them.
 // Shapes, roofs and their colours, balconies and the sides they are on are read off the city's aerial photo of 2025 (CC0); brick and render where a wall shows in it, else a guess. docs/reference/kalltorp.md, "Stabbegatan, Robertshöjd".
 import { signedArea } from '../shapes.js';
-import { PALETTE } from '../colours.js';
-import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
+import { PALETTE, SHED_WALLS } from '../colours.js';
+import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { all, nameLooks, settleHouses } from './settle.js';
 import { DECK } from '../../yards/far-yards-plan.js';
 import { box, LOOKS as ROSENDAL } from './rosendal.js';
@@ -124,6 +124,10 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [4964.7, -1543.9, flat(['#e2e4e2'], '#dfe4e5', { style: MODERN, noPlant: 1, works: [box(4966, -1543, 14, 22, 3.6, 'slate')] })],
   // The one with the helipad, and the parking deck
   [5010.95, -1393.25, children], [5188.95, -1398.85, deck, DECK.high * 10, 1], [5195.7, -1299.2, deckSouth],
+  // South-east of them a white-roofed one of two storeys round a yard, with its plant in the south-west, and the dark one beside it: walls of both and the height of the second are a guess
+  [5133.8, -1289.9, flat(['#cfcabd'], '#cdd5d3', { noPlant: 1, works: [box(5125.6, -1276.5, 7, 9, 3, 'white')] })], [5098.4, -1295, { style: INDUSTRY, walls: ['#7d8285'], roof: 'flat', felt: '#454b54', noPlant: 1 }, 46, 1],
+  // Behind the wards in the north, and the workshop at the western gate
+  [5168, -1677.1, flat(['#b9b4a8'], '#66717a', { noPlant: 1 })], [5011.9, -1515.6, { style: INDUSTRY, walls: ['#9aa0a2'], roof: 'flat', felt: '#7b858b', noPlant: 1 }],
   // North of it a long low house with a ribbed roof, not in the map: its height and walls are a guess
   [5024.4, -1463.2, flat(['#c3c6c4'], '#7a8790', { noPlant: 1, works: [{ at: [5004, -1467.5, 5004, -1459, 5045, -1459, 5045, -1467.5], skin: 'steel', walls: 0.35, rise: 0.12, rows: 11, fill: 0.93 }] })],
   // Six under orange tiles east of Spåntorget, two storeys by their shadows; a garage that was being built
@@ -169,9 +173,14 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
 LOOKS.eastEstateCottage = { style: WOOD, walls: PALETTE[WOOD] };
 const COLONY = [4500, -1810, 4790, -1490], SMALL = [18, 28]; // x0, z0, x1, z1, m; m2
 
+/** Garages and sheds whose doors face a known way, `d` in far-houses.json: 0 to 7, eighths of a turn from east over north. */
+const doorway = (d) => `eastEstateDoors${d}`;
+for (let d = 0; d < 8; d++) LOOKS[doorway(d)] = { style: PLAIN, walls: SHED_WALLS, roof: 'flat', gates: [Math.cos((d * Math.PI) / 4), Math.sin((d * Math.PI) / 4)] };
+
 export function settle(buildings) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
+    if (b.d !== undefined && !b.look) { b.look = doorway(b.d); n++; continue; }
     const r = b.r[0], x = r[0] / 10, z = -r[1] / 10;
     if (b.c !== 'allotment_house' || b.look || !b.e || x < COLONY[0] || x > COLONY[2] || z < COLONY[1] || z > COLONY[3]) continue;
     const area = Math.abs(signedArea(r)) / 100;
