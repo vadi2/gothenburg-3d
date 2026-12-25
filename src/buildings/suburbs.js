@@ -75,7 +75,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `seed`: the details the shader makes up, 255 on MODERN: dark glass from edge to edge, never a blind.
  * `set`: a top floor set back, [height, metres in from the edge, wall], or with a fourth number so many steps, edged with `cap`.
  * `sheet`: a pitched roof of metal in this colour, or one of these.
- * `crossSheet`: colour of the sheet on the gables across the ridge (`b.gables`), where the main roof has tiles.
+ * `crossSheet`: colour of the sheet on the gables across the ridge (`b.gables`) and over `bays`, where the main roof has tiles.
  * `sheetBy`: { col, at: [[x, z], …] }, the slopes that fall towards the nearest of these points, in the yards, are sheet in this colour; with a `skirt` the flat middle is sheet as well.
  * `shop`: a front of glass with canopy and entrances on a bare wall, see districts/shopfront.js.
  * `shut`: no doors, for a part of a house that is entered through another.
@@ -101,6 +101,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `tip`: the gable above the eaves in boards of this colour.
  * `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap, top: colour of a roof of sheet }, or beside it with `ground`, or on another one with `from`, the height of that one's roof; `style`, `seed`, `gable`, `blind` and `noPlant` as for a house, `deck` one colour for its roof; `tent`: { rise, sheet }, a pointed roof on a square one; `steeple`: 'spire' or 'stepped', one of sheet in `cap` that is drawn in at the foot.
  * `towers`: round bays or towers on corners in the colour of the walls, roofed in `cap` or each in a seventh entry of its own, see cornerTower() in roofs.js.
+ * `upright`: with `joined`, the colour of the end of the roof where the house next door is lower: a gable of render instead of tiles.
  * `villa`: 1 for a rendered house with doors as on a wooden one: a front door and one to the garden, not one on every wall, also where the map calls it a `house`, which a row can be.
  * `walls`: colours to pick from.
  * `well`: the walls round a closed yard, smooth and in this colour.

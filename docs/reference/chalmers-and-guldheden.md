@@ -144,7 +144,7 @@ The table in `src/buildings/districts/guldheden.js` follows it:
   422,3245 under brown ones, with a pale sheet at each bend), the long row on the east side (603,3220) and the four short houses beside it.
 - *Doktor Wengbergs gata* (344,3182 and three rows south of it): a horseshoe, red brick ends, a low roof of **pale grey-white sheet**, stacks of pale balconies.
 - *Doktor Weltzins gata* (668,3029; 616,3092; 634,3070): **white render** under orange tiles with many small red chimneys, a wood in the middle; one row of red brick (653,3049).
-- *By the roundabout* (271,3259): white, six small gables with stacks of white balconies towards the south-east, tiles with blue-grey boxes of sheet. In the game one tiled roof without the gables.
+- *By the roundabout* (271,3259): white, six small gables with stacks of white balconies towards the south-east, tiles with blue-grey boxes of sheet. It steps down the slope in three parts with a white gable at each step, eaves at 81.0, 76.7 and 74.9 m in the game (base map). Left: the six small gables.
 - *Doktor Westrings gata, point houses* (400,2985 and three more): **crossing ridges with a small lantern in the middle**, dark red brick, three floors and one under the roof (written, PDF page 180). Built so in the game, without the balconies up in the gables.
 - *Four slabs above the valley* (831,2970; 869,3023; 909,3074; 952,3123): white, each under one slope of dark grey that falls 2.3 m to the west (photo of 2025, base map). A low shop under grey sheet at the foot of
   the first, and a row of garages. **Guess:** balconies, the shop's walls.

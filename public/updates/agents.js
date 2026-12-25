@@ -12,7 +12,7 @@ export const AGENTS = {
   T31: 'speed', T32: 'districts', T33: 'landshövdingehus', T34: 'modelled parts', T35: 'Chalmers, Guldheden and Högsbo',
   T36: 'Nordstan and Kvillebäcken', T37: 'trying out Blender', T38: 'close-ups', T39: 'Majorna and Masthugget', T40: 'the old town, Vasastaden and Avenyn',
   T41: 'Gårda, Olskroken and Gamlestaden', T42: 'Johanneberg, Krokslätt and Örgryte', T43: 'Lindholmen, Lundby and Ringön', T44: 'heights and roofs', T45: 'street layout',
-  T46: 'parks and woods', T47: 'Haga, Linnéstaden and Annedal', T48: 'Eriksberg and western Hisingen', T49: 'bike paths', T50: 'showing what changed',
+  T46: 'parks and woods', T47: 'Haga, Linnéstaden and Annedal', T48: 'Eriksberg and western Hisingen', T49: 'bike paths', T50: 'showing what improved',
   T51: 'Johanneberg and Landala', T52: 'Guldheden and Änggården', T53: 'Krokslätt', T54: 'Skår and Kallebäck', T55: 'Överås and Kärralund',
   T56: 'Kålltorp, Torpa and Björkekärr', T57: 'Högsbo and Grimmered', T58: 'comparing the southern districts with photos',
   coordinator: 'Coordinator', other: 'Another agent',

@@ -158,7 +158,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#live-card') && document.querySelector('#map-open'), null, { timeout: 60_000 });
   await page.waitForTimeout(500);
   const riding = await list();
-  check('the keys while riding', ['M: Karta', 'V: Ljud', 'Skift: Spurta', 'F: Flyg över staden'].every((k) => riding.includes(k)), riding.join(', '));
+  check('the keys while riding', ['M: Karta', 'V: Ljud', 'Skift: Spurta', 'F Esc: Flyg över staden'].every((k) => riding.includes(k)), riding.join(', '));
   await noEnglish('while riding', page);
   await fits('while riding', page);
   await page.screenshot({ path: `${out}/language-ride.png` });

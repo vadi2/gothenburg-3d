@@ -22,6 +22,8 @@ const slab = (wall, roof, balcony, stacks) => ({ style: LAMELLA, walls: [wall], 
 const FRENCH = { kind: 'french', min: 20, frame: '#e4e0d6', rail: '#3c4042' };
 const TORG_ROW = { style: LAMELLA, walls: ['#e0d5bd'], roof: 'hipped', pitch: 0.45, eaves: 0.7, felt: ORANGE, plain: 1, sober: 2 };
 
+const NURSERY = { style: LAMELLA, walls: ['#e4ddcb'], tiles: 1, pitch: 0.6, felt: ORANGE, plain: 1 };
+
 export const LOOKS = {
   // Outside the bend of Raketgatan: towers on a T-shaped plan of red brick, most of them washed over in a pale pink, under steep tiles without eaves.
   ngWashed: washed('#c3a294'),
@@ -61,7 +63,11 @@ export const LOOKS = {
   torgHome: { style: LAMELLA, walls: ['#e4ddcb'], roof: 'hipped', pitch: 0.45, felt: ORANGE, balcony: { cols: WHITE, every: 4, min: 20, long: 1 } },
   torgPoint: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'flat', cap: '#aeb7bd', board: 0.5, deck: ['#a9b3ba'], balcony: { cols: ['#d8c98f', '#a9b79a'], every: 2, min: 7 } },
   // The nursery school Guldhedsgården, and the row houses of a later time in the east.
-  ngNursery: { style: LAMELLA, walls: ['#e4ddcb'], roof: 'hipped', wings: 1, tiles: 1, pitch: 0.6, felt: ORANGE, plain: 1 },
+  // The nursery at Raketgatan: two long houses with a link and an eight-sided room between them, all under tiles; pipeline/blocks/raketgatan_nursery.py, which also has the shapes of the roofs.
+  ngNursery: { ...NURSERY, stacks: { every: 6, to: [-0.47, -0.88], from: 5, size: [0.4, 0.4], high: 1 } },
+  ngNurseryWest: { ...NURSERY, stack: 0, pitch: 0.3 },
+  ngNurseryRoom: { ...NURSERY, stack: 0, shut: 1 },
+  ngNurseryLow: { ...NURSERY, stack: 0 },
   ngRowHouses: { style: LAMELLA, walls: ['#a8644c'], brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#7e8b95', balcony: { cols: WHITE, every: 2, min: 20, to: WEST } },
   // The shops at the foot of the point house, under a paved terrace.
   torgFoot: { style: MODERN, walls: ['#c9c4b8'], seed: 60, roof: 'flat', cap: '#d5d3cb', board: 0.5, deck: ['#8f8a80'], noPlant: 1 },
@@ -85,7 +91,7 @@ const HOUSES = [
   [-202, 2136, 'ngRedNew'], [-196, 2094, 'ngRedNew'], [-211, 2175, 'ngRedNew'], [-209, 2231, 'ngRedNew'], [-67, 2169, 'ngDark'],
   [-72, 2019, 'ngSteps'], [-62, 2006, 'ngSteps'], [-81, 2033, 'ngSteps'],
   [37, 1995, 'torgRow'], [11, 2037, 'torgRowAcross'], [77, 1970, 'torgHome'], [-30, 2025, 'torgPoint'], [-40, 2033, 'torgFoot'],
-  [-102, 1824, 'ngNursery'], [-77, 1826, 'ngNursery'], [187, 1826, 'ngRowHouses'], [191, 1872, 'ngRowHouses'],
+  [-105, 1824, 'ngNursery'], [-116, 1815, 'ngNurseryWest'], [-90, 1823, 'ngNurseryLow'], [-89, 1832, 'ngNurseryRoom'], [-77, 1826, 'ngNursery'], [187, 1826, 'ngRowHouses'], [191, 1872, 'ngRowHouses'],
   [-39, 1728, 'ngGarage'], [-161, 1784, 'ngGarage'], [-69, 1776, 'ngAnnexe'], [25, 1893, 'ngDugIn'],
 ];
 
