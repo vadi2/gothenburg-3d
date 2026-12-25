@@ -1,12 +1,12 @@
-// Lamps that hang on wires between the houses. In the inner city many streets are lit this way, but the
-// open data only knows lamps on poles, so those streets were black at night. Wherever a built-up street
-// has no mapped lamp nearby and a house on both sides to hold a wire, one is hung over the middle.
+// Lamps that hang on wires between the houses, as most of the older streets have them. The map says where a lamp is, not that it
+// hangs: one over the middle of a street between houses does (overStreet), and furniture.js puts no post there. Where a built-up
+// street has no mapped lamp nearby and a house on both sides to hold a wire, one is hung over the middle too.
 // Wide streets with trams have no such wires; there the lamps sit on the poles that hold the tram wires.
 // Placed in slices after `ready`, once furniture.js knows where the mapped lamps are and catenary.js where its poles are.
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { roadWidth } from '../core/road-width.js';
-import { model, cyl, box } from './street-models.js';
+import { model, cyl, box, domeGeo } from './street-models.js';
 import { wireMaterial } from './catenary.js';
 import { onBikeWay } from '../core/bike-ways.js';
 
@@ -14,8 +14,13 @@ const STREETS = new Set(['pedestrian', 'living_street', 'residential', 'unclassi
 const KERB = new Set(['primary', 'secondary', 'tertiary', 'unclassified', 'pedestrian', 'residential', 'living_street']);
 const APART = 26, STEP = 6;       // m between lamps, m between the places tried
 const SIDE = 22, SPAN = 34;       // m from the street's centreline to a house, longest wire
-const WALL = 80;                  // dm; lower houses cannot hold a wire
+const WALL = 8;                   // m; lower houses cannot hold a wire
 const HOOK = 7.7, LIGHT = 6.7;    // m above the street: end of the wire, and the light (tram wires hang at 5.5)
+const LONGEST = 40, LOWEST = 5;   // m: a wire that holds a mapped lamp, and how low its light may hang
+const MIDDLE = 1.6;               // m from the middle of a street within which a mapped lamp hangs over it
+const TURNS = [0, 0.35, -0.35, 0.7, -0.7]; // rad: across the street, or slanting where a side street opens
+/** Streets whose photos show flat dark dishes; in the others they show white domes (docs/reference/street-furniture-and-lamps.md). */
+const DISHES = new Set(['Haga Nygata', 'Linnégatan', 'Fabriksgatan', 'Första Långgatan', 'Andra Långgatan', 'Tredje Långgatan', 'Fjärde Långgatan']);
 const ARM = 1.7, HEAD = 6.95;    // m from a tram pole to its lamp, and above the ground
 const BESIDE = 13;                // m from a tram pole to the middle of the street it lights
 const TILE = 300, WIRE_VIEW = 260, LAMP_VIEW = 420; // m
@@ -58,6 +63,22 @@ export function announce(ctx, lamps) {
   heads.set(old); dirs.set(ctx.lampDirs);
   lamps.forEach((l, k) => { heads.set([l.x, l.y + l.up, l.z], old.length + 3 * k); dirs[old.length / 3 + k] = l.rot; });
   ctx.lampDirs = dirs; ctx.lampHeads = heads;
+}
+
+const hasWires = (road) => STREETS.has(road.cls) && !road.bridge && road.level === 0;
+/** The lamp and its wire for a mapped lamp over the middle of a street between houses; null for one that stands on a post. */
+export function overStreet(ctx, x, z) {
+  const road = ctx.nearestRoad(x, z, 3, hasWires);
+  if (!road || road.dist > road.seg.width / 2 - 0.8 || ctx.blockedAt(x, z) || ctx.roofAt(x, z)) return null;
+  for (const turn of TURNS) {
+    const nx = Math.cos(road.dir + turn), nz = -Math.sin(road.dir + turn);
+    const a = wall(ctx, x, z, nx, nz, LOWEST + 1, LONGEST), b = a && wall(ctx, x, z, -nx, -nz, LOWEST + 1, LONGEST);
+    if (!b || a.far + b.far > LONGEST) continue;
+    if (road.dist > MIDDLE && Math.abs(a.far - b.far) > 2 * MIDDLE) return null; // on the pavement of a narrow street
+    const hook = Math.min(HOOK, a.high - 0.4, b.high - 0.4);
+    return { x, z, y: ctx.heightAt(x, z), nx, nz, ends: [-b.far, a.far], hook, up: hook - HOOK + LIGHT, rot: Math.atan2(nx, nz), dish: DISHES.has(road.seg.way.n) };
+  }
+  return null;
 }
 
 /** On tram poles beside a street that is still dark, on an arm towards the middle of it. */
@@ -169,7 +190,8 @@ function byTile(lamps) {
 }
 
 function* hang(ctx, segments, taken) {
-  const mapped = ctx.lampHeads, lamps = [];
+  const mapped = ctx.lampHeads, lamps = [...(ctx.furniture?.hung ?? [])];
+  for (const l of lamps) take(taken, l.x, l.z);
   for (let i = 0; i < mapped.length; i += 3) {
     take(taken, mapped[i], mapped[i + 2]);
     if (i % 9000 === 8997) yield;
@@ -198,6 +220,7 @@ function* hang(ctx, segments, taken) {
   yield* draw(ctx, lamps);
   announce(ctx, lamps);
   ctx.stats.hungLamps = lamps.length;
+  ctx.stats.hungAsMapped = ctx.furniture?.hung?.length ?? 0;
 }
 
 /** A lamp halfway between the houses on either side of x,z, looking along the unit vector n; null without them. */
@@ -205,45 +228,47 @@ function between(ctx, x, z, nx, nz) {
   if (ctx.blockedAt(x, z)) return null;
   const a = wall(ctx, x, z, nx, nz);
   const b = a && wall(ctx, x, z, -nx, -nz);
-  if (!b || a + b > SPAN) return null;
-  const m = (a - b) / 2, cx = x + nx * m, cz = z + nz * m;
-  return { x: cx, z: cz, y: ctx.heightAt(cx, cz), nx, nz, half: (a + b) / 2, up: LIGHT, rot: Math.atan2(nx, nz) };
+  if (!b || a.far + b.far > SPAN) return null;
+  const m = (a.far - b.far) / 2, half = (a.far + b.far) / 2, cx = x + nx * m, cz = z + nz * m;
+  return { x: cx, z: cz, y: ctx.heightAt(cx, cz), nx, nz, ends: [-half, half], hook: HOOK, up: LIGHT, rot: Math.atan2(nx, nz), dish: true };
 }
 
-/** Distance to the first house, 0 if there is none or it is too low. */
-function wall(ctx, x, z, nx, nz) {
+/** The first house: how far it is and how high its wall, in metres; null if there is none or it is lower than `least`. */
+function wall(ctx, x, z, nx, nz, least = WALL, reach = SIDE) {
   const house = (d) => { const c = ctx.blockedAt(x + nx * d, z + nz * d); return c?.kind === 'building' ? c : null; };
-  for (let d = 1.5; d <= SIDE; d += 1.5) {
+  for (let d = 1.5; d <= reach; d += 1.5) {
     const c = house(d);
     if (!c) continue;
-    if (!(c.data?.h >= WALL) || c.data.mh) return 0;
+    if (!(c.data?.h >= least * 10) || c.data.mh) return null;
     let lo = d - 1.5, hi = d;
     for (let k = 0; k < 5; k++) { const m = (lo + hi) / 2; if (house(m)) hi = m; else lo = m; }
-    return hi;
+    return { far: hi, high: c.data.h / 10 };
   }
-  return 0;
+  return null;
 }
 
 function* draw(ctx, lamps) {
   const { THREE } = ctx, group = new THREE.Group();
   group.name = 'hung-lamps';
   const wire = wireMaterial(ctx), paint = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const shade = shadeGeo(THREE), o = new THREE.Object3D();
+  const dish = shadeGeo(THREE), dome = domeGeo(THREE), o = new THREE.Object3D();
   const add = (mesh, reach) => { mesh.matrixAutoUpdate = false; mesh.userData.maxDist = reach; group.add(mesh); };
   for (const list of byTile(lamps)) {
     yield;
-    const shades = new THREE.InstancedMesh(shade, paint, list.length), ends = [], box = new THREE.Box3();
-    list.forEach((l, i) => {
-      o.position.set(l.x, l.y + LIGHT, l.z); o.updateMatrix();
-      shades.setMatrixAt(i, o.matrix);
-      for (const k of [-l.half, l.half]) {
-        const end = [l.x + l.nx * k, l.y + HOOK, l.z + l.nz * k];
-        ends.push(l.x, l.y + LIGHT + 0.42, l.z, ...end, 0.012);
-        box.expandByPoint(o.position.set(...end));
-      }
-    });
-    shades.computeBoundingSphere();
-    add(shades, LAMP_VIEW);
+    const ends = [], box = new THREE.Box3();
+    for (const geo of [dish, dome]) {
+      const some = list.filter((l) => l.dish === (geo === dish));
+      if (!some.length) continue;
+      const shades = new THREE.InstancedMesh(geo, paint, some.length);
+      some.forEach((l, i) => { o.position.set(l.x, l.y + l.up, l.z); o.updateMatrix(); shades.setMatrixAt(i, o.matrix); });
+      shades.computeBoundingSphere();
+      add(shades, LAMP_VIEW);
+    }
+    for (const l of list) for (const k of l.ends) {
+      const end = [l.x + l.nx * k, l.y + l.hook, l.z + l.nz * k];
+      ends.push(l.x, l.y + l.up + 0.42, l.z, ...end, 0.012);
+      box.expandByPoint(o.position.set(...end));
+    }
     const g = new THREE.InstancedBufferGeometry(), buf = new THREE.InstancedInterleavedBuffer(new Float32Array(ends), 7);
     g.setAttribute('position', wire.quad); g.setIndex([0, 1, 2, 2, 1, 3]);
     g.setAttribute('wireA', new THREE.InterleavedBufferAttribute(buf, 3, 0));

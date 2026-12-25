@@ -20,6 +20,7 @@ import { behindKerb, elbowRoom, doorways, MAST } from './elbow-room.js';
 import { quayBench } from '../landmarks/museum-quay.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
 import { isWirePole } from './street-poles.js';
+import { overStreet } from './sky-hung-lamps.js';
 import { onBikeWay } from '../core/bike-ways.js';
 
 const TILE = 250;                          // m
@@ -54,7 +55,7 @@ export default {
       const lamps = yield* placeLamps(ctx, points.street_lamp || [], streets, room);
       /** For the glow at night: x, y, z of every light, y being the height above sea level. */
       ctx.lampsNoPool = new Set([...(ctx.lampsNoPool ?? []), ...lamps.noPool]);
-      state.onPoles = lamps.onPoles;
+      state.onPoles = lamps.onPoles; state.hung = lamps.hung;
       ctx.lampHeads = lamps.heads; ctx.lampDirs = lamps.dirs;
       ctx.lampsRound = lamps.round; // the numbers of those that shine to all sides
       state.lamps = { items: lamps.items, parts: POLE }; // highway-rails.js goes round them
@@ -89,13 +90,15 @@ function beside(p, x, z) {
 function* placeLamps(ctx, flat, streets, room) {
   const n = flat.length / 2, heads = new Float32Array(n * 6 + 60), dirs = new Float32Array(n * 2 + 20), items = [];
   const among = yield* estates(ctx);
-  const round = new Set(), noPool = new Set(), onPoles = [];
+  const round = new Set(), noPool = new Set(), onPoles = [], hung = [];
   let k = 0;
   for (let i = 0; i < n; i++) {
     if (i % 25 === 24) yield;
     let x = flat[2 * i] / 10, z = -flat[2 * i + 1] / 10, rot = 0, kind = LANTERN;
     if (isWirePole(x, z)) { onPoles.push([x, z]); continue; } // street-poles.js hangs it on the wooden pole
     if (ctx.indoors?.(x, z)) continue; // the map has Nordstan's ceiling lamps too: nordstan-inside.js
+    const wire = overStreet(ctx, x, z);
+    if (wire && !inRow(flat, i)) { hung.push(wire); continue; } // sky-hung-lamps.js draws it
     const p = streets.nearest(x, z, 14, CARS);
     if (p) {
       const { cx, cz, nx, nz } = beside(p, x, z);
@@ -155,7 +158,13 @@ function* placeLamps(ctx, flat, streets, room) {
     items.push({ kind, x, y, z, rot });
   }
   ctx.stats.globeLamps = round.size;
-  return { round, noPool, onPoles, heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
+  return { round, noPool, onPoles, hung, heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
+}
+
+/** Is there another mapped lamp close to this one? Lamps on wires are some 25 m apart, those of a tram platform about 8 m. */
+function inRow(flat, i) {
+  for (let j = 0; j < flat.length; j += 2) if (j !== 2 * i && Math.hypot(flat[j] - flat[2 * i], flat[j + 1] - flat[2 * i + 1]) < 100) return true; // decimetres
+  return false;
 }
 
 /**

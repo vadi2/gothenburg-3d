@@ -36,7 +36,7 @@ From -530,1124 facing yaw 194.
 - Ground floors towards Haga Nygata (a): shop windows with small panes, red and striped awnings, dark green double doors, chairs outside.
 - **The whole roadway is small setts** in arcs, dark grey-brown and worn, from kerb to kerb; pavements of setts too, with narrow granite kerbs. **Lamps hang on wires over the middle**: a white half ball.
 
-In the game smooth plaster, pink-beige and white, from the ground to the roof, with a grey foot; no board, moulding or bay. The roadway is strips of slabs between strips of setts, with cast-iron lamp posts at the side.
+In the game smooth plaster, pink-beige and white, from the ground to the roof, with a grey foot; no board, moulding or bay. (The small setts from wall to wall and the white lamps on wires are there since T16's Christmas round; the real street has narrow kerbs, the game none.)
 
 ## Östra Skansgatan, facing the hill
 From Haga Nygata: -564,982 facing yaw 186, on 80e3921c.
@@ -53,4 +53,4 @@ From -650,1112 facing yaw 13, not exactly the photo's place; the report says tha
 
 In the game the first house on the left is a plain white plastered one with a broad gable to the hill; ball court, trees and setts are there.
 
-**Order by effect:** the brick and balconies of Kastellgatan's right side; the boards in Skolgatan; the closed green slope with its wall; the corset factory with the dark wall under it; Skolgatan's setts and hanging lamps; Kaponjärgatan's yellow house.
+**Order by effect:** the brick and balconies of Kastellgatan's right side; the boards in Skolgatan; the closed green slope with its wall; the corset factory with the dark wall under it; Kaponjärgatan's yellow house.
