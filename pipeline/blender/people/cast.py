@@ -1,5 +1,5 @@
 # The people built in Blender: body and face (targets of MakeHuman), skin, clothes, what is draped as cloth (None: its folds are modelled already),
-# and the colours for export.py. combed: long hair whose picture runs from root to end, and how long its loose ends are (1: usual, .3: cut sharp); plain: shoes without coloured signs,
+# and the colours for export.py. swing: how much a loose hem goes with the thigh under it rather than with both (0 to 1); combed: long hair whose picture runs from root to end, and how long its loose ends are (1: usual, .3: cut sharp); plain: shoes without coloured signs,
 # and what lies in these parts of their picture (u0, v0 from the top, u1, v1) is painted over; even: how far
 # the light and dark of a picture are evened out; vest: a T-shirt under an open collar; bare: skin there, where the collar shows more than the neck; bib: how far down either goes (m); calm: how much of spots and freckles stays; knobs: colour of buttons that are black squares; dots: no dark spots under the buttons; curls: hair of tight curls, without loose locks; hem: how firmly a hem that would roll up is held in its place, and 1: it is tucked into the trousers;
 # short: sleeves that end above the elbow, so the arm is seen; long: metres of cloth added to a shirt that is too short; wide: how much wider it gets towards the hem (.16: 16%); iron: rounds of smoothing for the whole garment after it fell (3 take all folds away);
@@ -87,7 +87,7 @@ CAST = {
   face={'expression/units/caucasian/eyebrows-left-inner-up':.2,'expression/units/caucasian/eyebrows-right-inner-up':.25,'torso/torso-vshape-decr':.6,'arms/l-upperarm-shoulder-muscle-decr':.8,'arms/r-upperarm-shoulder-muscle-decr':.8,'torso/measure-shoulder-dist-decr':.3,'head/head-square':.3,'nose/nose-volume-incr':.4,'nose/nose-width3-incr':.3,'mouth/mouth-laugh-lines-in':.35,'mouth/mouth-angles-up':.5,'cheek/l-cheek-volume-incr':.3,'cheek/r-cheek-volume-incr':.3,'neck/neck-double-incr':.4,'eyes/l-eye-bag-incr':.45,'eyes/r-eye-bag-incr':.5,'eyes/l-eye-eyefold-down':.3,'eyes/r-eye-eyefold-down':.35},
   skin='jartur69_old_slavic_male_with_genitals_and_beard',parts=[('high-poly','Eyes'),('eyelashes01','Eyelashes'),('eyebrow001','Eyebrows'),('teeth_base','Teeth'),('short04','Hair'),('namuhekam_male_polo_shirt','Clothes'),('mindfront_male_trousers_2','Clothes'),('mindfront_shoes_monk_strap_male','Clothes')],
   drape={'namuhekam_male_polo_shirt':None,'mindfront_male_trousers_2':None},
-  export=dict(knobs='#46536a',eyes='brownlight',skin='#bf866e',bare=1,bib=.2,hair='#6d6760',brows='#574c43',top='#39495e',legs='#5a5347',shoes='#3a2a20')),
+  export=dict(swing=.3,knobs='#46536a',eyes='brownlight',skin='#bf866e',bare=1,bib=.2,hair='#6d6760',brows='#574c43',top='#39495e',legs='#5a5347',shoes='#3a2a20')),
  # About thirty: black hair, light blue shirt over a T-shirt, sand-coloured trousers, trainers.
  'man6':dict(name='man_06', sex='m',
   macro=dict(gender=1.0,age=.55,muscle=.52,weight=.5,height=.5,proportions=.7,cupsize=.5,firmness=.5,race=dict(asian=.25,caucasian=.6,african=.15)),

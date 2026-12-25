@@ -108,6 +108,8 @@ def add(o, spot, faces=None, window=None):
         near = np.zeros_like(S); count = np.zeros(len(P)); E = np.array([e.vertices[:] for e in me.edges])
         for a, b in (E.T, E.T[::-1]): np.add.at(near, a, S[b]); np.add.at(count, a, 1)
         near /= np.maximum(count, 1)[:, None]; odd = np.abs(S - near).sum(1) > .6; S[odd] = near[odd]; print(spot, 'odd weights', odd.sum())
+    if spot == 'top' and 'swing' in more: # a loose hem goes along with both legs: bound to the thigh under it alone, it tears up in the middle at every step. Sitting stays as it was, both thighs rise then
+        l, r = (names.index('mixamorig:' + k + 'UpLeg') for k in ('Left', 'Right')); both = S[:, l] + S[:, r]; own = (S[:, l] - S[:, r]) * more['swing']; S[:, l] = (both + own) / 2; S[:, r] = (both - own) / 2
     posed[spot] = P
     if rig.data.pose_position == 'POSE':
         M = np.array([np.array(rig.matrix_world @ rig.pose.bones[n].matrix @ rig.data.bones[n].matrix_local.inverted() @ rig.matrix_world.inverted()) for n in names])
