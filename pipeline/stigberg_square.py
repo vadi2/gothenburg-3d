@@ -19,6 +19,7 @@ WALLS = [
     [(-1935.3, 943, 17.35, 0.3, 0.4), (-1938.8, 944.8, 17.3, 0.4, 0.6), (-1941.7, 933.6, 17.3, 0.4, 0.5), (-1945.2, 920.3, 17.3, 0.3, 0.4), (-1941.7, 919, 17.3, 0.2, 0.3)],
     [(-1967.9, 927, 16.3, 0.5, 0.5), (-1964, 936.2, 16, 0.5, 0.6), (-1960, 945.7, 15.8, 0.5, 0.6), (-1956.7, 953.4, 16.1, 0.5, 0.6)],
 ]
+LAMP, LAMP_IS = (-19390, -9406), (-19386, -9403)  # dm: the lamp beside the eastern wall in the map, and in the Baskarta. The map's place lies where the wall bends round a tree
 SQUARE = [-19338, -9146]  # its first corner in the map, dm
 
 
@@ -46,6 +47,14 @@ def main(data):
     ours = [{"s": "ashlar", "t": 4, "p": [round(v * 10) for x, z, *high in wall for v in (x, -z, *high)]} for wall in WALLS]
     layer["walls"] = sorted([w for w in layer["walls"] if not here(w["p"])] + ours, key=lambda w: w["p"])
     path.write_text(json.dumps(layer, separators=(",", ":")))
+
+    path = data / "furniture.json"
+    layer = json.loads(path.read_text())
+    lamps = layer["points"]["street_lamp"]
+    at = next((i for i in range(0, len(lamps), 2) if tuple(lamps[i:i + 2]) == LAMP), None)
+    if at is not None:
+        lamps[at:at + 2] = LAMP_IS
+        pack.write_layer(path, layer)
 
 
 if __name__ == "__main__":
