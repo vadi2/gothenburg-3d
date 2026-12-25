@@ -7,6 +7,7 @@ import { streetMaterial } from './outskirts.js';
 const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
 const SIDE = 5;                  // m: no triangle has a longer side, so that they follow the ground
 const PARKED = 0.08;             // m: what parked.js adds to the height of every car
+const PIECES = 3;                // of a line of 5 m: in one piece its middle sinks into the asphalt on a crest
 const CLEAR = 2.5;               // m beside a yard without a tree
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
 
@@ -17,9 +18,9 @@ export default {
     if (!ctx.outskirtsBuilding) return; // no ground there
     const outlines = [...YARDS.map(([ring]) => ring), ...COURTS.map(([, ring]) => ring)].map((ring) => { const xz = flatToXZArray(flat(ring)); return { xz, ...ringBounds(xz) }; });
     const { minx, maxx, minz, maxz } = outlines.reduce((a, b) => ({ minx: Math.min(a.minx, b.minx), maxx: Math.max(a.maxx, b.maxx), minz: Math.min(a.minz, b.minz), maxz: Math.max(a.maxz, b.maxz) }));
-    const on = (x, z) => outlines.some((o) => x >= o.minx && x <= o.maxx && z >= o.minz && z <= o.maxz && pointInRing(x, z, o.xz));
+    const on = (x, z) => x >= minx && x <= maxx && z >= minz && z <= maxz && outlines.some((o) => x >= o.minx && x <= o.maxx && z >= o.minz && z <= o.maxz && pointInRing(x, z, o.xz));
     /** Outskirts asks this before it plants a tree. */
-    ctx.farPaved = (x, z) => x > minx - CLEAR && x < maxx + CLEAR && z > minz - CLEAR && z < maxz + CLEAR && [[0, 0], [CLEAR, 0], [-CLEAR, 0], [0, CLEAR], [0, -CLEAR]].some(([a, b]) => on(x + a, z + b));
+    ctx.farPaved = (x, z) => [[0, 0], [CLEAR, 0], [-CLEAR, 0], [0, CLEAR], [0, -CLEAR]].some(([a, b]) => on(x + a, z + b));
     ctx.later('far-yards', async ({ add, until }) => {
       await until(() => !ctx.outskirtsBuilding);
       if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
@@ -35,7 +36,10 @@ export default {
         const bays = Array.from({ length: n }, (_, k) => ({ x: x0 + px * k, z: z0 + pz * k, ax, az, long: 5, wide: Math.min(wide, along), painted: true }));
         for (let k = 0; k <= n; k++) { // one line between two bays, not one of each
           const x = x0 + px * (k - 0.5), z = z0 + pz * (k - 0.5);
-          paintLine(there, found, x - ax * 2.5, z - az * 2.5, x + ax * 2.5, z + az * 2.5, LIFT - PARKED);
+          for (let j = 0; j < PIECES; j++) {
+            const from = (j / PIECES - 0.5) * 5, to = ((j + 1) / PIECES - 0.5) * 5;
+            paintLine(there, found, x + ax * from, z + az * from, x + ax * to, z + az * to, LIFT - PARKED);
+          }
         }
         const made = fillBays(there, { bays, full: full / 100, on, floor: LIFT - PARKED }, cars, pick, found, rng(5600 + i));
         stats.bays += made.bays; stats.cars += made.cars;
@@ -50,7 +54,7 @@ export default {
 function draw(ctx) {
   const { THREE } = ctx, group = new THREE.Group(), high = ctx.terrain.drawnAt;
   group.name = 'far-yards';
-  const lay = (flats, lift, material, attribute) => {
+  const lay = (name, flats, lift, material, attribute) => {
     const pos = [], own = [];
     for (const [rings, value] of flats) for (const [x, , z] of cut(triangulateRings(rings, 0))) { pos.push(x, high(x, z) + lift, z); own.push(...value); }
     const g = new THREE.BufferGeometry(), nor = new Float32Array(pos.length);
@@ -60,14 +64,14 @@ function draw(ctx) {
     g.setAttribute(attribute, new THREE.Float32BufferAttribute(own, 3));
     g.computeBoundingSphere();
     const mesh = new THREE.Mesh(g, material);
-    mesh.name = `far-yards-${attribute === 'lane' ? 'asphalt' : 'courts'}`;
+    mesh.name = name;
     mesh.matrixAutoUpdate = false;
     mesh.receiveShadow = true;
     group.add(mesh);
   };
   const over = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }; // the streets have twice as much
-  lay(YARDS.map((rings) => [rings.map(flat), [0, 0, 0]]), LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
-  lay(COURTS.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT, new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'color');
+  lay('far-yards-asphalt', YARDS.map((rings) => [rings.map(flat), [0, 0, 0]]), LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
+  lay('far-yards-courts', COURTS.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT, new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'color');
   return group;
 }
 

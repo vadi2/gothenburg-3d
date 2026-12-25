@@ -198,8 +198,9 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     // Woods here are oak and birch with spruce and pine between them, in groups.
     const grove = Math.sin(x * 0.011 + 2 * Math.sin(z * 0.007)) * Math.sin(z * 0.013 + 2 * Math.sin(x * 0.009));
     const spruce = wood && random() < 0.38 + grove * 0.5, tall = (spruce ? 11 : 9) * (0.7 + 0.6 * random());
-    if (onStreet(ctx, x, z, 0.5) || ctx.farPaved?.(x, z)) return; // far-yards.js
-    cellAt(x, z)[spruce ? 'spruce' : 'broad'].push([x, z, wide * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28]);
+    if (onStreet(ctx, x, z, 0.5)) return;
+    const tree = [x, z, wide * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28];
+    if (!ctx.farPaved?.(x, z)) cellAt(x, z)[spruce ? 'spruce' : 'broad'].push(tree); // far-yards.js. After the last random(): all other trees stay where they are
   };
   for (let r = 0; r < height; r++) {
     const z = z0 + (r + 0.5) * pixel;
