@@ -33,12 +33,12 @@ TERRACES = [
 def main(out):
     out = pathlib.Path(out)
     read = lambda name: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))
-    plan = [Polygon([(x, -z) for x, z in outer], [[(x, -z) for x, z in h] for h in holes]) for outer, *holes in YARDS + TERRACES]
-    ours = unary_union(plan).buffer(0.5)
+    plan = [(kind, Polygon([(x, -z) for x, z in outer], [[(x, -z) for x, z in h] for h in holes])) for kind, areas in ((ASPHALT, YARDS), (RED, TERRACES)) for outer, *holes in areas]
+    ours = unary_union([t for _, t in plan]).buffer(0.5)
     houses = [h for h in (shape(b["r"]) for b in read("buildings")["buildings"]) if h.intersects(ours) and not h.contains(Point(CANOPY[0], -CANOPY[1]))]
     pond = [shape(a["r"]) for a in read("water")["water"] if a.get("n") == "Stora dammen"]
     cut = unary_union([*(h.buffer(0.1, join_style="mitre") for h in houses), *(w.buffer(SHORE) for w in pond)])
-    paved = [(ASPHALT if i < len(YARDS) else RED, p.normalize()) for i, t in enumerate(plan) for p in polygons(t.difference(cut).simplify(0.1)) if p.area > 5]
+    paved = [(kind, p.normalize()) for kind, t in plan for p in polygons(t.difference(cut).simplify(0.1)) if p.area > 5]
     paving = read("garden-paving")
     paving["paved"] = [r for r in paving["paved"] if not ours.contains(shape(r[1:]))] + [[kind, *(dm(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors))] for kind, p in paved]
     (out / "garden-paving.json").write_text(pack.in_lines(paving), encoding="utf-8")

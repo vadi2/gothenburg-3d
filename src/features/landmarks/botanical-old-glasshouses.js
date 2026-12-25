@@ -15,9 +15,9 @@ const hall = (name, at, heading, eave, spans, door) => ({ name: `Botanical Garde
 
 export default [
   hall('by the office', [-903.5, 2680.5], -4.5, 3.9, [[-5, 5, -10.1, 10.1, 2.2, HAZY, HAZY, true]], [0, 10.1]),
-  hall('with three roofs', [-878.9, 2683.1], -4, 3.6, [
+  hall('with three roofs', [-878.9, 2683.1], -3.2, 3.6, [
     [-18.1, 6, -9.2, 0, 1.9, CLEAR, WHITE], [-18.1, 6, 0, 9.2, 1.9, CLEAR, WHITE], [6, 18.1, -9.2, 9.2, 2.5, HAZY, HAZY, true]], [-8, 9.2]),
-  hall('in the middle', [-870.7, 2665], -3.9, 3.3, [[-12.7, 6.6, -6, 6, 2.3, CLEAR, WHITE], [6.6, 12.7, -6, 6, 2.6, CLEAR, WHITE]], [-12.7, 0]),
+  hall('in the middle', [-870.7, 2665], -3.9, 3.3, [[-13.1, 6.6, -6, 6, 2.3, CLEAR, WHITE], [6.6, 13.2, -6, 6, 2.6, CLEAR, WHITE]], [-13.1, 0]),
   hall('in the north', [-855.1, 2655.1], -3.9, 2.8, [[-14.2, 14.2, -5, 5, 1.9, HAZY, WHITE]], [-14.2, 0]),
 ];
 
@@ -43,6 +43,6 @@ function span(p, f, drop, eave, x0, x1, z0, z1, rise, one, other, across) {
 }
 
 function doorway(f, spans, [x, z]) {
-  const end = spans.some((s) => x === s[0]), n = end ? [-1, 0] : [0, 1];
+  const n = spans.some(([x0]) => x === x0) ? [-1, 0] : [0, 1]; // in the western gable, else in the south wall
   f.window(x, z, ...n, 0.05, 1.4, 2.2, { frame: DOOR, fw: 0.08, bars: [1, 0], glass: GLASS, proud: 0.1, depth: 0.02 });
 }
