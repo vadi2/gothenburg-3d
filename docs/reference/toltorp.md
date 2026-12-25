@@ -21,6 +21,10 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
   their use). Where one stands against its house, only the part beside the outline of the map is built. One house, (1770,3758), lay 4.5 m west of its roof. Four roofs had a wrong colour in the
   data: (1935,3631) is white, (1178,3252) beige, (1001,3487) and (1921,3646) dark grey.
   Four that would have stood in a street of the map lie 1 to 2 m further from it, or are cut there. Left out: the covered ramp to the garage under the slab at (1563,3621), which lies in the street of the map, and two sheds on footpaths, (1539,3529) and (1596,3552).
+- **The school's yard** (1660 to 1775, 3485 to 3545), off the photos of 2015, 2017, 2019 and 2021 (`src/yards/toltorp-school-yard.js`). Two houses of the map, (1688,3500) and (1707,3510), were
+  the huts of a building site: gravel in 2015 and 2017, huts in 2019, and since 2021 a ball court of pale asphalt without lines, 38 x 20 m. High fences stand behind its short sides, low ones along the
+  long ones; 3.5 and 1.1 m are guesses from their shadows. South-east of it, before the long house, a play yard: gravel, two lawns of soft green, round them a path; swings and more play things
+  beyond it under the trees, and a paved garden with tables south of the court. Not built: the shrubs between path and play yard, the tables.
 
 ## Seen in street photos
 - **Häradsgatan** (x 1330 to 1660, z 3350 to 3510), slabs of three floors and a cellar floor: yellow brick with pale balconies (1577,3351), brown-yellow brick (1389,3362),
