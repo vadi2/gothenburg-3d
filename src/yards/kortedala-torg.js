@@ -24,12 +24,15 @@ export const PATTERN = [[
 ], [
   [GREY, disc(3877.5, -5015.5, 5.6)], [GREY, disc(3896.8, -5009.4, 3.4)], [GREY, disc(3867.6, -5022.1, 3.4)], ['#b9b2a2', disc(3842.4, -4904.4, 3)],
 ], [ // what grows, without slabs
+  [BED, band([[3813.4, -4967], [3811, -4954], [3806, -4925.5]], 1)], // between the two rows of cars west of the shops
   ['#5c7a3e', [[3872.4, -4991.3], [3885.1, -4989.1], [3882.9, -4977.4], [3870.9, -4979.6]]],
 ]];
 /** x, z, radius, height and what is in it, as BEDS in far-yards-plan.js: the fountain. */
 export const BASIN = [3882.5, -4994.8, 3.1, 0.45, '#7b8f92'];
 /** The low walls round the seats between the beds, as BLOCKS there. */
-export const WALLS = [];
+export const WALLS = [ // first the shelter for bicycles at the car park: a wall down the middle, and a roof to each side
+  [3816.7, -4958.5, 12, 0.12, 2.2, 80, '#7d8587'], [3815.5, -4958.7, 12.4, 2.1, 0.08, 80, '#8b9699', 2.2], [3817.9, -4958.3, 12.4, 2.1, 0.08, 80, '#8b9699', 2.2],
+];
 
 // Where the bands cross, from the square to the south; and how far along each bed its round seat lies.
 const CROSSINGS = [[3870.9, -4974.2], [3866.3, -4951.3], [3861.5, -4929.5], [3856.6, -4907.0]], SEATS = [0.5, 0.5, 0.6];

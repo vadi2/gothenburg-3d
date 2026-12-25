@@ -5,7 +5,7 @@ import { fillBays, paintLine } from '../traffic/car-park.js';
 import { BEDS, BLOCKS as EAST_BLOCKS, COURTS as EAST_COURTS, DECK, PLAY, RINGS, ROWS, YARDS as EAST_YARDS } from '../yards/far-yards-plan.js';
 import { BLOCKS as SOUTH_BLOCKS, COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
 import { GRAVEL as BARRACKS_GRAVEL, KVIBERG_ROWS, WORKS_ROWS, WORKS_THINGS } from '../yards/kviberg-yards.js';
-import { PAVED as KORTEDALA_PAVED, SITE, GRAVEL as KORTEDALA_GRAVEL, ROWS as KORTEDALA_ROWS, YARDS as KORTEDALA_YARDS } from '../yards/kortedala-yards.js';
+import { PAVED as KORTEDALA_PAVED, SITE, GRAVEL as KORTEDALA_GRAVEL, ROWS as KORTEDALA_ROWS, SQUARE_DECK, TOWER_ROWS, YARDS as KORTEDALA_YARDS } from '../yards/kortedala-yards.js';
 import { BASIN, PATTERN, WALLS } from '../yards/kortedala-torg.js';
 import { ROW_LANES, ROW_TERRACES } from '../yards/kviberg-rows.js';
 import { PARAPET } from '../buildings/roofs.js';
@@ -47,19 +47,21 @@ export default {
       await add(draw(ctx, boards, gravel));
       ctx.stats.farYards = YARDS.length;
     }, { standard: true });
-    let deck = null; // the ring of the hospital's, once its house has come
-    ctx.farHouses?.then(() => { deck = flatToXZArray(flat(DECK.ring)); }, () => {}); // eastern-estates.js says so
+    let decks = []; // the hospital's and the one in Kortedala, once their houses have come
+    ctx.farHouses?.then(() => { decks = [DECK, SQUARE_DECK].map((deck) => ({ ...deck, flat: flatToXZArray(flat(deck.ring)) })); }, () => {}); // eastern-estates.js says so
     ctx.parking?.push(function* (cars, pick, found) {
       while (ctx.outskirtsBuilding) yield 'wait';
       if (!ctx.terrain?.drawnAt) return; // the job above says so
       const ground = Object.create(ctx, { groundAt: { value: ctx.terrain.drawnAt } }), stats = { bays: 0, cars: 0 };
-      const jobs = ROWS.map((row) => [ground, row, on]);
-      if (deck) {
-        const level = Math.min(...DECK.ring.map(([x, z]) => ctx.heightAt(x, z))) + DECK.high - PARAPET;
+      const onDeck = ({ ring, high, rows, flat }) => {
+        const level = Math.min(...ring.map(([x, z]) => ctx.heightAt(x, z))) + high - PARAPET;
         const roof = Object.create(ctx, { groundAt: { value: () => level - LIFT + 0.02 }, blockedAt: { value: () => false }, postAt: { value: null }, trees: { value: null } }); // the house under it is no obstacle
-        for (const row of DECK.rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, deck)]);
-      }
-      for (const row of [...SOUTH_ROWS, ...KVIBERG_ROWS, ...KORTEDALA_ROWS, ...WORKS_ROWS]) jobs.push([ground, row, on]); // last, new ones at the very end: so all others keep their cars
+        return rows.map((row) => [roof, row, (x, z) => pointInRing(x, z, flat)]);
+      };
+      const jobs = ROWS.map((row) => [ground, row, on]);
+      if (decks.length) jobs.push(...onDeck(decks[0]));
+      for (const row of [...SOUTH_ROWS, ...KVIBERG_ROWS, ...KORTEDALA_ROWS, ...WORKS_ROWS, ...TOWER_ROWS]) jobs.push([ground, row, on]); // last, new ones at the very end: so all others keep their cars
+      if (decks.length) jobs.push(...onDeck(decks[1]));
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
         const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel
