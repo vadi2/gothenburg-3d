@@ -191,6 +191,14 @@ List `pipeline/grimmered-hill.json`, looks `src/buildings/districts/grimmered-hi
 - **Simpler than it is:** the north-western end of the block at -4130,5790 is a gable; here it is a hip.
 - **The ground of the game** is 2 to 6 m lower than the survey's in the yards (-4180,5761: 30 for 36 m; -4286,5837: 31 for 36) and 2 to 5 m higher at -4117,5879 (38 for 34) and -4096,5918 (37 for 32). So the floors are set by hand (`floor`, `exact`). The street over the hill, -4138,5690 to -4003,5825, is only a strip of asphalt here: it is missing among the streets.
 
+## The car dealer and the halls by the motorway, x -4160 to -3955, z 5465 to 5720 (T70, 25 December)
+List `pipeline/grimmered-dealer.json`, looks `src/buildings/districts/grimmered-dealer.js`, ground `pipeline/grimmered_flats_ground.py` and `src/yards/far-yards-dealer.js`.
+
+- **Measured:** outlines and eaves (5.4 m the dealer, 8.8 m the black hall, 9.4 to 9.6 m the two with glass roofs, 7.1 m the southern hall). Two outlines are cut where the photo shows another roof: one covers the black hall, the low part north of it and both halls with glass roofs; the southern hall has a sunk strip before its last part, whose 4 m are a guess.
+- **Seen in the aerial photo of 2025:** colours of the roofs, the two pyramids of glass, asphalt, bays, how full each row is, skips, containers and the hedge between the car parks.
+- **A guess:** all walls, windows and gates, how steep the roofs are, that the dealer has no large panes. No name of a firm is used.
+- **Left out:** the skylights across the ridge of the black hall, the ramp in the south-east, flagpoles, fences.
+
 ## Three villas that were wrong
 -3797,3318: a green curved roof with a flat wing on either side and a garage of its own; -3934,3564: a dark roof with a lower, flat part at the back; -3633,3209: orange and pink-red slopes in stepped parts.
 The first two are cut at the seams the aerial photos show (`pipeline/blocks/grimmered.py`), their heights guessed from the shadows; the third got its roof in `grimmered-roofs.js`. The walls are a guess. The preschool's court on Järnbrottsgatan is paved as in the photo (`pipeline/asphalt_yards.py`).
