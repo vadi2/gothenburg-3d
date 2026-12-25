@@ -1,21 +1,21 @@
-// Hagen, south of Älvsborgs fästning's bay: the shops and offices on Långedragsvägen and the villas north of them, just beyond the old edge of the map.
+// Hagen, by the tram to Långedrag: the shops and offices on Långedragsvägen and the villas north of them, just beyond the old edge of the map.
 // The roofs were read off the city's aerial photo of 2025, one by one. No photo shows the walls: they are a guess (docs/reference/hagen.md).
 import { LAMELLA } from '../styles.js';
 import { houseAt, settleHouses } from './settle.js';
 
-const plaster = (wall, more) => ({ style: LAMELLA, walls: [wall], plain: 1, foot: [0.5, '#8f8b82'], roof: 'gabled', pitch: 0.7, dormers: 'gables', ...more });
-const GREY = '#70777b', OCHRE = '#b0793f';
+const plaster = (wall, more) => ({ style: LAMELLA, walls: [wall], plain: 1, foot: [0.5, '#8f8b82'], roof: 'gabled', pitch: 0.7, ...more });
+const GREY = '#70777b', OCHRE = '#9c7448';
 
 export const LOOKS = {
-  hagenGambrel: plaster('#e6e0d0', { roof: 'gambrel', hall: 1, lights: 1 }), // one floor, and two more in the roof
+  hagenGambrel: plaster('#e6e0d0', { roof: 'gambrel', dormers: 'gables', hall: 1, lights: 1 }), // one floor, and two more in the roof
   hagenBakery: plaster('#e4d8b8', { shop: { to: [[-0.26, 0.97]], h: 2.7, canopy: '#7d8386', portal: null } }),
   hagenOffice: plaster('#e3e1d9'),
-  hagenWing: plaster('#e3e1d9', { sheet: '#a8504a', pitch: 0.5 }),
+  hagenWing: plaster('#e3e1d9', { sheet: '#96605a', pitch: 0.5 }),
   hagenLow: plaster('#e8e4d8', { pitch: 0.4 }),
   hagenCream: plaster('#e6d9b8'),
   hagenRed: plaster('#e9e5da', { sheet: '#a8605c' }),
-  // Two eight-sided turrets towards the street under ochre roofs, a smaller one between them.
-  hagenTurrets: plaster('#e8e2d2', { towers: [[-4088.9, -3080.9, 2.4, 'cone', 0.8, 0, OCHRE], [-4096.8, -3086.8, 2.3, 'cone', 0.8, 0, OCHRE], [-4092.7, -3083.4, 1.7, 'cone', 0.6, 0, '#a86f58']] }),
+  // Two round bays towards the street, under ochre roofs that stand above the eaves.
+  hagenTurrets: plaster('#e8e2d2', { towers: [[-4089.6, -3079.9, 2.4, 'dome', 1, 0, OCHRE], [-4097.5, -3085.8, 2.3, 'dome', 1, 0, OCHRE]] }),
   hagenRoundTower: plaster('#e8e4d8', { towers: [[-4071.5, -3030.3, 2.2, 'cone', 0.8, 0, '#a8564e']] }),
 };
 
@@ -29,7 +29,7 @@ const NAMED = [
   [[-4061.3, 3072.6, 'hagenOffice', 0, 0, GREY], 'u@-1:3'],
   [[-4055.0, 3080.4, 'hagenWing']],
   [[-4118.6, 3071.5, 'hagenCream', 0, 0, GREY], ''],
-  [[-4090.2, 3085.4, 'hagenTurrets', 0, 0, '#b8705a'], 'D@-5:3 D@0:3.5 D@5:3'],
+  [[-4090.2, 3085.4, 'hagenTurrets', 0, 0, '#b8705a'], 'u@0:2.5 D@-5:3 D@0:3.5 D@5:3'],
   [[-4120.5, 3107.9, 'hagenRed'], 'W'],
   [[-4068.4, 3036.6, 'hagenRoundTower', 0, 0, '#a8605a'], 'Hip'],
 ];
