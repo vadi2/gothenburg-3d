@@ -33,7 +33,7 @@ function shared(p, q) {
   return n;
 }
 
-const FLATS = [[538, 2506, 'scoutLodge'], [434, 2326, 'egnahemRow', 0, 0, '#c58a6a'], [492, 2333, 'egnahemRow', 0, 0, '#8f8560'], [239, 2017, 'pondCream'], [257, 2092, 'pondWhite'], [322, 2042, 'pondCream'], [358, 2128, 'pondWhite']];
+const FLATS = [[538, 2506, 'scoutLodge'], [434, 2326, 'egnahemRow', 0, 0, '#c58a6a'], [492, 2333, 'egnahemRow', 0, 0, '#8f8560'], [239, 2017, 'pondCream'], [257, 2092, 'pondWhite'], [322, 2042, 'pondCream', 0, 0, '#b88870'], [358, 2128, 'pondWhite']];
 
 /** Sets look, height and tiles of the houses on the hill, and the colours of their sheds. Returns how many houses were found. */
 export function settle(buildings, chance) {
