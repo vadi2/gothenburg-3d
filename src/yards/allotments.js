@@ -4,10 +4,10 @@
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 import { openPoints } from './plot-ground.js';
+import { KERBED } from '../core/road-width.js';
 
 const COTTAGE = 14, SMALLEST = 300; // m²: smaller buildings are sheds; smaller areas are single patches in a park
 const DEPTH = 24;                   // m from a lane to a cottage that has its gate there
-const KERBED = new Set(['residential', 'unclassified', 'tertiary', 'secondary', 'primary']);
 const BESIDE = 0.8, BEHIND = 2.85;  // m from the edge of a lane to the hedge; behind a pavement
 const SPUR = 18;                    // m; a shorter dead end is the path to one door
 const STEP = 0.4, SHORTEST = 1.2, LONGEST = 9; // m, of a hedge

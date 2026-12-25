@@ -39,7 +39,7 @@ Heights are those the game already had, and the storeys follow from them. Search
 | **-3744,-17** | A ridged roof of pale blue-grey sheet, no chimney | Light walls |
 | **-3714,-120** | Brown tiles with hips; the northern side is darker | White walls |
 | **-2992,-463**, -3452,-332, -2988,-2368 low houses with playgrounds | Low ridges without chimneys: dark sheet with solar panels (not made) over a cream wall, grey sheet, brown tiles | Light walls of the last two |
-| **-3016,-2394**, -3045,-2448 school buildings | Low ridges of blue-grey sheet, narrow side wings; a strip of red wall at the second | Red at the first too |
+| **-3016,-2394**, -3042,-2450 with -3048,-2450 school buildings | Low ridges of blue-grey sheet, narrow side wings; a strip of red wall at the second | Red at the first too |
 
 ## Looked at and left as it is
 - The estate round (-3700,-2510): its tiles were grey-pink in 2023 and are new and orange in 2025, as in the game.
