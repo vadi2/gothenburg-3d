@@ -23,7 +23,7 @@ import { GARDEN_GROUND } from '../yards/karralund-gardens.js';
 import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
 
 const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that
-const PAINT_LIFT = 0.07;        // of painted lines: a yard's asphalt (garden-paving.js) lies higher than a pitch
+const PAINT_LIFT = 0.07;        // of painted lines: the asphalt of a yard (src/traffic/car-park-ground.js, garden-paving.js) lies higher than a pitch
 const ROOM = 0.6;               // m between a goal and the middle of a trunk
 const TILE = 1200;              // m; one mesh for each square of this size
 const PHOTOS = ['lawn', 'gravel', 'asphalt-worn', 'soil'], LAWN = 0, GRAVEL = 1, ASPHALT = 2, SOIL = 3;

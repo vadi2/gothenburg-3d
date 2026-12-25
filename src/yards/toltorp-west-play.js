@@ -1,5 +1,5 @@
 // What is painted on the yard of Toltorpsskolan, and what stands on the sand west of it (T62), after the city's aerial photo of 2021, to about half a metre. The games under the trees
-// don't show. Of the things some are plain from their shadows, as the swings and the nest; tower, logs and rocker are a guess. Three frames of bars are left out. See docs/reference/toltorp.md.
+// don't show. Of the things some are plain from their shadows, as the swings and the nest; tower and rocker are a guess. Three frames of bars are left out. See docs/reference/toltorp.md.
 import { onGround } from './skar-play.js';
 
 const THICK = 0.12; // m, a painted line
@@ -38,9 +38,9 @@ export const TOLTORP_WEST_GROUND = [
 /** Things as [sort, x, z, rot, luck, paint], see play-models.js. */
 const THINGS = [
   ['tower', 912.2, 4109.7, 0.3, 0.5, 1], ['nest', 895.2, 4118.8, -0.64, 0.4, 3], ['swings', 898.9, 4123.6, -0.66, 0.3, 2], ['swings', 901.8, 4125.9, -0.66, 0.7, 2],
-  ['rocker', 899.3, 4113.2, 0.8, 0.4, 1], ['logs', 896, 4126.6, -0.6, 0.5, 3],
+  ['rocker', 899.3, 4113.2, 0.8, 0.4, 1],
 ];
-const STEPS = [[909.6, 4100.5, 919, 4111.5], [903.8, 4106, 912.8, 4116.5], [895.8, 4114.3, 905.6, 4124.1], [890, 4120.5, 899.8, 4130]]; // timbers across the sand, which lies in three steps
+const STEPS = [[909.6, 4100.5, 919, 4111.5], [903.8, 4106, 912.8, 4116.5], [895.8, 4114.3, 905.6, 4124.1]]; // timbers across the sand, which lies in three steps
 /** Each in five pieces, so that they follow the ground. */
 const pieces = ([x0, z0, x1, z1]) => [0, 0.2, 0.4, 0.6, 0.8].map((t) => [t, t + 0.2].flatMap((k) => [x0 + (x1 - x0) * k, z0 + (z1 - z0) * k]));
 
