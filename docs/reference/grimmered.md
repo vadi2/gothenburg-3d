@@ -44,10 +44,22 @@ Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the pl
 - **Fences and hedges:** what kind, how high and what colour the survey does not say: a guess, one for each line.
 - Where a line would stand on the game's pavement, or up to 2 m inside a street it runs along, it is moved behind the pavement. There is a gap where a street, a path, a track,
   a house, a door, a trunk or a lamp of the game is in the way.
-- **Drives, forecourts and patios:** read by a program off the aerial photos of 2017, 2019, 2021, 2023 and 2025 (`pipeline/garden_paving.py`): 962 places, 4.5 ha. Paved is what is neither
-  green nor brown over the years; rectangles square to the house are fitted to that. Of 48 picked at random (from a first list of 971, nearly the same), 5 are clearly wrong (bare rock, the edge of a wood, a kitchen garden). It misses patios that
+- **Drives, forecourts and patios:** read by a program off the aerial photos of 2017, 2019, 2021, 2023 and 2025 (`pipeline/garden_paving.py`): 1,136 places, 6.5 ha, with the villas just beyond the edge of the map. Paved is what is neither
+  green nor brown over the years; rectangles square to the house are fitted to that. Of 48 picked at random (from a first list of 971, before the villas beyond the edge), 5 are clearly wrong (bare rock, the edge of a wood, a kitchen garden). It misses patios that
   lie free in a garden, what is always in the shade, and gravel, which looks like dry leaves from the air. **A guess:** what is asphalt (beside a street, and neither very pale nor brownish) and what is slabs, and the colours.
 - **Beds, shrubs, tables, trampolines:** as in the city's other villa gardens (`src/yards/gardens.js`), at random, but not on that paving. The photos show such things in most gardens; which garden has what is not read off.
+
+## Beyond the edge of the map
+The game's map ends at x -3970 and z 4140, the district does not. As far as x -4180 and z 4480 the houses are real since December 2026 (`pipeline/beyond_edge.py ... southwest`, 647 houses
+with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines from Overture Maps, eaves measured on the city's base map for 552, colours of the roofs from the aerial photo of 2025.
+- **Villas:** which has a ridge across follows from the outline, not from the photo. Their walls have not been looked at: drawn by chance in the shares of the table above.
+- **Terraces** in the south: their plan and height are measured, three of them not in the survey and set to 4.1 m; the walls are a guess.
+- **Left out**, because the photo of 2025 shows no house there: lorries on the motorway, a row of motorhomes, a yard, a plot.
+- The ground there has no trees, streets with pavement or fences of its own yet.
+
+## Three villas that were wrong
+-3797,3318: a green curved roof with a flat wing on either side and a garage of its own; -3934,3564: a flat dark roof with solar panels in several parts; -3632,3205: orange and pink-red slopes in stepped parts.
+The first two are cut at the seams the aerial photos show (`pipeline/blocks/grimmered.py`), their heights guessed from the shadows; the third got its roof in `grimmered-roofs.js`. The walls are a guess. The preschool's court on Järnbrottsgatan is paved as in the photo (`pipeline/asphalt_yards.py`).
 
 ## Dalaskolan, -3890,3185
 Limewashed brick of 1923 and 1924 under a broken roof of slate, drawn by Ernst Bernhard; annexe of 1930 (Book). From the air: a hall with a red sheet roof between the two,
