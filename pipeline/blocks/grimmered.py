@@ -5,6 +5,8 @@ FLAT = {"rs": "flat"}
 WING = {**FLAT, "fc": "#e3c98f"}  # as the house: `yellow` in src/buildings/districts/grimmered.js
 HOME = {"rs": "gabled", "e": 1, "rc": "#d09878"}
 PORCH = {"c": "annexe", "rs": None, "e": None, "g": 1, "rc": "#75858f"}
+SHEET = {"rc": "#8b98a3"}  # grey as in the photo of 2025
+SLATE = {"rc": "#7f8b97"}
 BLOCKS = [
     ((-37925, -33154), 14, [
         (4.0, [-37927,-33120,-38016,-33125,-38022,-33232,-37921,-33225]),  # -3797,3318 the house
@@ -54,6 +56,20 @@ BLOCKS = [
         (3.9, [-34620,-36407,-34751,-36399,-34747,-36329,-34616,-36337], HOME),
         (4.0, [-34625,-36478,-34756,-36470,-34751,-36399,-34620,-36407], HOME),
         (4.1, [-34629,-36549,-34760,-36541,-34756,-36470,-34625,-36478], HOME),
+    ]),
+    # Two villas with lower wings, their eaves from the city's survey (Baskarta): one with a wing to the east, one that comes down in two steps to the south
+    ((-38758, -36046), 8, [
+        (6.3, [-38829,-36020,-38756,-36029,-38758,-36046,-38767,-36102,-38771,-36131,-38842,-36123], SHEET),  # -3880,3608
+        (3.6, [-38622,-36062,-38629,-36118,-38767,-36102,-38758,-36046], SHEET),  # -3869,3608
+    ]),
+    ((-39552, -32808), 12, [
+        (3.9, [-39531,-32900,-39538,-32901,-39628,-32921,-39639,-32924,-39660,-32833,-39552,-32808], SLATE),  # -3960,3287
+        (2.7, [-39538,-32901,-39518,-32987,-39561,-32997,-39611,-32994,-39628,-32921], SLATE),  # -3957,3295
+        (2.4, [-39561,-32997,-39555,-33026,-39628,-33042,-39638,-33000,-39611,-32994], SLATE),  # -3960,3302
+    ]),
+    # A villa that the map has 10.3 m high; its eaves on the city's survey
+    ((-38506, -34800), 4, [
+        (4.1, [-38600,-34775,-38573,-34675,-38479,-34701,-38506,-34800], {"e": 1}),  # -3854,3474
     ]),
     # Two workshops end to end by the motorway, each under a low roof of its own, the eaves 1.5 m apart on the city's survey (Baskarta), and a flat store at the back
     ((-40392, -31883), 6, [

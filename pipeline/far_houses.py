@@ -21,6 +21,7 @@ from build_city import ORIGIN
 AREAS = {"far": (4640, 300, 5800, 1910), "north": (3760, 1910, 4640, 2360)}  # m east and north: west, south, east, north. The second joins the "east" of beyond_edge.py
 GROUND = {"WEST": 151600, "EAST": 154400}  # EPSG:3007
 LEAST = 60  # m2: smaller ones are sheds, and nobody comes that near
+COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along the edge of the map; all but a few have a ridge, whatever the colour of their roofs
 WIDE, PART, STEP = 1500, 200, 3  # m2: houses that may be cut, and the smallest part; m between the roofs of two parts
 SHED = 400  # m2: a smaller house that nobody measured and the map has no word for is taken for a shed or a row of garages
 GONE = [(4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (4860.4, -1519), (5538.4, -1453.9), (5350.8, -876.5),  # x, z: not there in the photo: an old wing of the hospital, a patch of ground by the school, sheds that made way for lawn, bays and a building site
@@ -29,7 +30,7 @@ GONE = [(4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (
 
 def there(b):
     x0, y0, x1, y1 = edge.outline(b).bounds
-    return not any(abs((x0 + x1) / 2 - x) < 2 and abs((y0 + y1) / 2 + z) < 2 for x, z in GONE)
+    return not any(abs((x0 + x1) / 2 - x) < 1 and abs((y0 + y1) / 2 + z) < 1 for x, z in GONE)  # the garages round the water tower have nearly the same middle
 
 
 def parts(b, shapes, corners, tree):
@@ -63,7 +64,7 @@ def read(raw, survey, name, area):
     heights.download(survey)
     shapes, corners = heights.roofs(survey)
     tree = shapely.STRtree(shapes)
-    found = [p for b in edge.houses(source, area) if edge.outline(b).area >= LEAST and there(b) for p in parts(b, shapes, corners, tree)]
+    found = [p for b in edge.houses(source, area) if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in parts(b, shapes, corners, tree)]
     for i, h in heights.measure(found, survey).items():
         found[i].update(h=round(h * 10), e=1)
         found[i].pop("g", None)
@@ -80,7 +81,7 @@ def read(raw, survey, name, area):
             continue
         b["k"] = "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in col)
         if "rs" not in b:
-            b["ro"] = "pitched" if b["c"] == "detached" or col[0] > col[2] * edge.TILED else "flat"
+            b["ro"] = "pitched" if b["c"] in ("detached", "allotment_house") or col[0] > col[2] * edge.TILED else "flat"
     return found
 
 
