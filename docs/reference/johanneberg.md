@@ -75,6 +75,10 @@ living lab (reference only).
 **Measured.** Roof edges: 52.1 m above the sea at the workhouse, 50.5 m on the glazed yard; 60.2, 68.4 and 79.0 m on the student housing's west wing, middle wing and tower:
 walls of 14.4, 22.8 and 32.5 m above the city's laser ground.
 
+**Corner houses.** In the aerial photo the ridge turns with the walls on every corner of the brick blocks, with a hip on the outside; so it does on the corner of Johannebergsskolan (1001,1842), the wing at 470,1856 and the
+C round a yard at 197,1327. They have `bend` in their look (`CORNERS` in `johanneberg-north.js`): without it a house that fills most of its box got one saddle roof over the whole box, a gable towards the street, and at 197,1327 a bare wall over the yard.
+**Still wrong:** the wedge-shaped halves of the corners at 659,1575 and 583,1505 are flat, because their outlines are too pointed for a sloping roof.
+
 **Every height in Johanneberg, Landala and Landala Egnahem was compared again** with the roof edges of the base map and the laser ground at half a metre (428 houses). 382 were within 1.2 m.
 Put right: the student housing (2 to 5.5 m too low), Terrassgatan's block (1.7 m), Sångsvanen (1.4 to 2 m), the slab at 228,1802 (28.9 m, now 17.8 like its neighbours), the care home at 594,2527
 (12.6 m, now 9 under its tiles and 7.5 under sheet; the south-east wing at 634,2563 measures 11.3 and keeps its 12.6: the edge is 7 to 8 m over the ground at the entrance, a floor more shows downhill), and Fysik (533,1881), one outline of 9.8 m: its high wings round the yard have 16.9 m.

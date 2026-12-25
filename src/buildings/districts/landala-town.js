@@ -30,7 +30,7 @@ export const LOOKS = {
   ltBrick: brick,
   ltGalleryWest: gallery(-0.85, -0.52),
   ltGalleryEast: gallery(0.85, 0.52),
-  ltHovdingBrown: { ...tiled, walls: ['#5f4335'], foot: [3.6, '#7a4d3e', 1], roof: 'gabled', pitch: 0.9, felt: TILES, clay: CLAY },
+  ltHovdingBrown: { ...tiled, walls: ['#5f4335'], foot: [3.6, '#7a4d3e', 1], roof: 'gabled', bend: 1, pitch: 0.9, felt: TILES, clay: CLAY },
   ltHovdingRing: { ...tiled, walls: ['#5f4335'], foot: [3.6, '#7a4d3e', 1], skirt: [2.4, 2.4, '#3d4248'], felt: TILES, clay: CLAY, dormers: 1 }, // tiles along the edge, black sheet in the middle
   // Sångsvanen: two floors of boards over one of roughcast, under a steep edge of sheet or tiles that runs on from house to house.
   ltSwanPale: { ...hovding, walls: ['#b9b4a4', '#b1ac9d'], seed: 219, sheet: '#5e3331', skirt: [2.6, 2.7, '#7a5450', 1] },

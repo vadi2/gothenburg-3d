@@ -8,6 +8,8 @@ const GEAR = 5.1;                 // m per turn of the crank
 const TURN = 2.2;                 // rad/s
 const OVER = 30; // times that somebody looks ahead, 10 a second: that soon after a crossing no light that turns with it stops them
 const HELD = 20; // the same: so many times whoever stopped counts as held. Each one behind counts one less, so that two never hold each other for good
+const SOON = 1;                   // s: so far ahead whoever rides beside somebody sees that their ways join
+const LEVEL = 0.5;                // m ahead or behind: two on bikes are side by side
 const DRIFT = 1.1;                // m/s to the side, to pass somebody
 const YIELD = 2.4;                // s: a car that will be here sooner is waited for
 const at = [0, 0, 0, 0];
@@ -74,26 +76,42 @@ export function think(r, movers, cars, post, light = () => null) {
   // Whoever and whatever is on the way, in metres ahead and to the right of the line.
   const sin = Math.sin(r.h), cos = Math.cos(r.h), met = [], passed = []; // passed: beside r or just behind, in the way of whoever moves over
   for (const m of movers) {
-    const a = (m.x - r.x) * sin + (m.z - r.z) * cos;
+    let a = (m.x - r.x) * sin + (m.z - r.z) * cos;
     if (a > 26 || a < (m.who ? -2.4 : -1.4)) continue;
-    if (a < (m.who && m.who.seed > r.seed ? -0.5 : 0.3)) { // side by side where paths meet: one of the two drops back
+    if (a < (m.who ? (m.who.seed > r.seed ? -LEVEL : LEVEL) : 0.3)) { // side by side where paths meet: one of the two drops back, never both
       onRoute(r, MID + a);
-      passed.push({ off: (at[0] - m.x) * at[3] - (at[1] - m.z) * at[2], room: m.room + ELBOW });
+      const off = (at[0] - m.x) * at[3] - (at[1] - m.z) * at[2];
+      passed.push({ off, soon: off, room: m.room + ELBOW });
       continue;
+    }
+    if (r.limit < 99 && a < 8) { // a bend ahead: whoever is behind it is as far away as the way there is long
+      let least = Infinity;
+      for (let d = 0, end = a + 3; d < end; d += 0.7) {
+        side(r, MID + d, ends);
+        const far = Math.hypot(ends[0] - m.x, ends[1] - m.z);
+        if (far < least) { least = far; a = d; }
+      }
     }
     onRoute(r, MID + a);
     const across = (at[0] - m.x) * at[3] - (at[1] - m.z) * at[2], on = m.vx * at[2] + m.vz * at[3];
     if (a > 2.5 + Math.max(1, r.v - on) * 2.6) continue;
-    met.push({ a, off: across, on, room: m.room + ELBOW, who: m.who, queues: m.who?.held > 1 && Math.cos(m.who.h - r.h) > 0.5 });
+    const together = m.who && Math.cos(m.who.h - r.h) > 0.5;
+    let soon = across; // where two paths run into one, whoever is level with r now is in its way a moment later
+    if (together && a < 3) {
+      onRoute(r, MID + a + on * SOON);
+      soon = (at[0] - m.x - m.vx * SOON) * at[3] - (at[1] - m.z - m.vz * SOON) * at[2];
+    }
+    met.push({ a, off: across, soon, on, room: m.room + ELBOW, who: m.who, queues: together && m.who.held > 1 });
   }
   const stands = (a, shift) => { // is there a post or a wall `a` metres on, that far to the left?
     onRoute(r, MID + a);
     const off = at.e.base - shift;
     return post(at[0] - at[3] * off, at[1] + at[2] * off, at[2], at[3], r.height ?? undefined);
   };
-  for (let a = 1.4; a < 7.5; a += 0.6) if (stands(a, r.shift)) met.push({ a, off: at.e.base - r.shift, on: 0, room: 0.75 });
-  const hits = (shift) => (m) => Math.abs(m.off - (e.base - shift)) < m.room;
-  const free = (shift) => !met.some(hits(shift)) && !(Math.abs(shift - r.shift) > 0.05 && passed.some(hits(shift)));
+  for (let a = 1.4; a < 7.5; a += 0.6) if (stands(a, r.shift)) { const off = at.e.base - r.shift; met.push({ a, off, soon: off, on: 0, room: 0.75 }); }
+  const hits = (shift) => (m) => Math.min(Math.abs(m.off - (e.base - shift)), Math.abs(m.soon - (e.base - shift))) < m.room;
+  const over = (shift) => (m) => m.who && m.a < 1.2 && (e.base - m.off - shift) * (e.base - m.off - r.shift) < 0; // to the other side of somebody who is beside r
+  const free = (shift) => !met.some(hits(shift)) && !met.some(over(shift)) && !(Math.abs(shift - r.shift) > 0.05 && passed.some(hits(shift)));
   let past = 5; // m on, where whoever is passed has been left behind: until there the way has to be clear
   for (const m of met) if (m.on > -1 && m.on < r.v) past = Math.max(past, m.a + 9);
   const clear = (shift) => { // on the slanting way over there too
@@ -123,7 +141,8 @@ export function think(r, movers, cars, post, light = () => null) {
       const held = first.queues ? first : met.find((m) => m.queues); // also when somebody on foot stands between them
       if (held) { r.held = held.who.held - 1; r.wait = r.past = 0; } else if (r.past) r.wait = 0; else if (r.v < 0.6) r.wait++;
       if (r.wait > 20) { r.wait = 0; r.past = 25; }
-      if (!r.past) r.limit = Math.min(r.limit, Math.max(0, first.on) + Math.max(0, first.a - 1.9) * 0.8); // else past it after all: nobody waits for ever
+      const on = Math.max(0, first.on), gap = first.a - 1.9; // m to spare: less than none, and r falls back
+      if (!r.past) r.limit = Math.min(r.limit, Math.max(0, on + gap * 0.8), Math.sqrt(on * on + 4 * Math.max(0, gap))); // the second: can still stop if the one in front does. r.past: nobody waits for ever
     }
   }
   // Cars and trams: stop before the first place that one covers now or will soon. Whoever is on the way of one already gets off it.
