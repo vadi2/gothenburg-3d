@@ -71,7 +71,7 @@ const HOUSES = [
   // Block 19, Artilleristen, all of 1982. Three heights that the map only guesses are those of the houses they are built onto.
   [-543.0, 1120.6, 'haNewRoseS'], [-560.9, 1113.2, 'haNewYellowS'], [-580.9, 1109.2, 'haNewWhite'], [-583.2, 1122.2, 'haNewWhiteW'], [-600.1, 1105.4, 'haNewYellowS'], [-610.3, 1121.2, 'haNewYellowE'],
   [-611.3, 1139.0, 'haNewSand'], [-592.4, 1178.2, 'haNewSand'], [-573.9, 1161.3, 'haNewGreyW'], [-595.5, 1161.0, 'haNewGrey'], [-566.9, 1134.0, 'haNewGrey'], [-543.7, 1137.7, 'haNewGreenW'],
-  [-556.8, 1158.5, 'haNewGreenW', 98], [-553.0, 1177.3, 'haNewWhiteW', 98], [-557.1, 1194.7, 'haNewSandW', 95], [-585.1, 1194.1, 'haNewGrey'],
+  [-556.8, 1158.5, 'haNewGreenW', 98], [-553.0, 1177.3, 'haNewWhiteW', 98], [-585.1, 1194.1, 'haNewGrey'],
   // North half of block 20, Grenadieren, 1984 and 1985.
   [-516.8, 1126.5, 'haNewRoseE'], [-496.1, 1136.2, 'haNewGrey'], [-525.5, 1143.2, 'haNewRoseE'], [-524.4, 1164.8, 'haNewGreenE'], [-488.6, 1171.0, 'haNewGreyW'], [-535.4, 1183.8, 'haNewWhiteE'],
   [-486.1, 1187.3, 'haNewSandW'],
