@@ -6,6 +6,7 @@ import { Grid } from '../core/spatial.js';
 import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
 import { poolStreet } from './harbour-pool.js';
 import { levelPaths } from './level-paths.js';
+import { openPassages } from './passages.js';
 import { levelTracks } from './tram-decks.js';
 import { AS_IS, BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
 import { isLattice } from './lattice-place.js';
@@ -164,6 +165,7 @@ function plan({ segments, shore, ground }) {
       q[side > 0 ? 'gapL' : 'gapR'] = gap;
     }
   }
+  openPassages(grid, segments, owned, ground);
   chooseFeet(decks.filter((d) => d.land), land.free);
   return { decks, cuts: [...railCuts, ...longer, ...land.cuts, ...layFlat(segments, owned)] };
 }
@@ -588,7 +590,7 @@ export const fits = (a, segments, shore) => stamp(segments, shore).every((v, i) 
  *   per cut street its number and that of its parts, then per part: what becomes of it (raised.js), number of coordinates, coordinates (dm);
  *   per deck: street, profile, major, land 1 or lifted by a railway on land 2, length over water, number of samples;
  *   per sample its x, z, height above the ground and ground height, column by column, each as the change of the step from the one before;
- *   per sample: wet 1, up 2, shared 4, foot 8, gapL x 16, gapR x 256 (gaps in half metres, 0 for none);
+ *   per sample: wet 1, up 2, shared 4, foot 8, gapL x 16, gapR x 256 (gaps in half metres, 0 for none), open 4096 (passages.js);
  *   number of cells over holes, per cell its place and the heights of its corners in cm (holes.js).
  */
 export function packPlan({ segments, shore, ground }) {
@@ -603,7 +605,7 @@ export function packPlan({ segments, shore, ground }) {
   }
   for (const d of decks) out.push(number.get(d.s), PROFILES.indexOf(d.profile), +d.major, +d.land | !!d.raised << 1, Math.round(d.wet * UNITS), d.pts.length);
   for (const k of ['x', 'z', 'h', 'base']) { let last = 0, step = 0; for (const p of pts) { const v = Math.round(p[k] * UNITS), d = v - last; out.push(d - step); last = v; step = d; } }
-  for (const { wet, up, piece: q, foot } of pts) out.push(wet | up << 1 | !!q?.shared << 2 | !!foot << 3 | (q?.gapL ?? 0) * 2 << 4 | (q?.gapR ?? 0) * 2 << 8);
+  for (const { wet, up, piece: q, foot } of pts) out.push(wet | up << 1 | !!q?.shared << 2 | !!foot << 3 | (q?.gapL ?? 0) * 2 << 4 | (q?.gapR ?? 0) * 2 << 8 | !!q?.open << 12);
   const cells = findHoles(decks.filter((d) => !isJetty(d)), shore.inWater, ground);
   out.push(cells.length);
   for (const { i, j, y } of cells) out.push(i, j, ...y.map((v) => Math.round(v * 100)));
@@ -641,7 +643,7 @@ export function openPlan(a, segments) {
   }
   const { deckAt, heightOn, trackAt } = indexDecks(decks);
   for (const d of decks) for (const { piece: q, more } of d.pts) if (q) {
-    q.shared = !!(more & 4);
+    q.shared = !!(more & 4); q.open = !!(more & 4096);
     q.gapL = (more >> 4 & 15) / 2 || null; q.gapR = (more >> 8 & 15) / 2 || null;
     q.l = d.hw + (q.gapL ?? 0.4); q.r = d.hw + (q.gapR ?? 0.4);
   }

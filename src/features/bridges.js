@@ -56,6 +56,7 @@ import { addKampe, drawKampe, isKampe, kampeBaluster } from '../bridges/kampe.js
 import { addVasa, drawVasa, isVasa, stoneTop, vasaGeometries } from '../bridges/vasa.js';
 import { byShed } from '../landmarks/moat-boat.js';
 import { HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, isJetty, openPlan, packPlan, onwards } from '../bridges/plan.js';
+import { isSolid } from '../bridges/passages.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
 const planFile = import.meta.env?.PROD ? readPlan().catch((err) => console.warn(`bridges: ${err.message}; working them out here`)) : null;
@@ -958,7 +959,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     }
   }
   const slim = isFootbridge(d), thick = slim ? 0.6 : major ? 1.3 : pier ? 0.3 : 0.45, cars = colour === 'asphalt' && !rail && s.c !== 'cycleway';
-  const hangs = (a, b) => a.wet || b.wet || Math.min(a.h, b.h) >= 2.5;
+  const hangs = (a, b) => !isSolid(a, b);
   if (pier) for (const p of [pts[0], pts[pts.length - 1]]) if (p.wet && !p.open) { // the end of a jetty: a beam across
     const w = hw + 0.4;
     structure.quad(p.x + p.nx * w, p.y - 0.3, p.z + p.nz * w, p.x - p.nx * w, p.y - 0.3, p.z - p.nz * w, p.x - p.nx * w, p.y, p.z - p.nz * w, p.x + p.nx * w, p.y, p.z + p.nz * w, 'wood');
@@ -1055,6 +1056,11 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
         }
       }
     }
+    // Where it is solid from here on, or was so far, that part ends in a wall.
+    if (d.land && !d.sides && !slim && i && pts[i - 1].piece && hangs(a, b) !== hangs(pts[i - 1], a)) {
+      const y = a.y - thick, foot = a.y - a.h - 0.6;
+      structure.quad(a.x + a.nx * hw, foot, a.z + a.nz * hw, a.x - a.nx * hw, foot, a.z - a.nz * hw, a.x - a.nx * hw, y, a.z - a.nz * hw, a.x + a.nx * hw, y, a.z + a.nz * hw, body);
+    }
     // Seen from below. Not below the filler beside another ramp: where that one is lower, it would lie on its asphalt.
     const under = (gap, w) => (d.land && gap !== null ? hw : w);
     if (d.land ? hangs(a, b) : a.h > 1 || b.h > 1) structure.strip(a, b, under(q.gapL, q.l), -under(q.gapR, q.r), -thick, body);
@@ -1075,7 +1081,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if ((cars && d.land && Math.max(a.h, b.h) < LEVEL && inStreet((a.x + b.x) / 2 + a.nx * (o + side * 0.3), (a.z + b.z) / 2 + a.nz * (o + side * 0.3)))
         || (colour === 'asphalt' && meetsEnd(a, b, o, d, deckAt))) { structure.wall(a, b, o, -LEVEL - 0.3, top, colour); continue; }
       // Low ramps are solid down to the ground; high decks show their edge beam only.
-      const solid = !hangs(a, b);
+      const solid = !q.open && !hangs(a, b);
       if (slim) footEdge(structure, a, b, o, side);
       else if (d.group?.lift && !solid) edgeBand(d.group, structure, a, b, o, side);
       else {

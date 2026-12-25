@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { findRaised } from '../src/bridges/raised.js';
 import { isJetty, openPlan, packPlan } from '../src/bridges/plan.js';
+import { ROOM, isSolid } from '../src/bridges/passages.js';
 import { CELL, overHoles } from '../src/bridges/holes.js';
 import { isLattice } from '../src/bridges/lattice-place.js';
 import { buildShore } from '../src/bridges/shore.js';
@@ -119,6 +120,19 @@ const lifted = (c, x, z) => Math.max(0, ...decks.filter((d) => d.s.c === c).flat
 for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['footway', 2474, -2349, 'under the road'], ['footway', 246.6, 1839.6, 'beside Holtermansgatan']]) {
   const h = lifted(c, x, z);
   check(`the ${c} at (${x}, ${z}) stays on the ground ${what}`, h < 0.5, `${h.toFixed(1)} m above it`);
+}
+{ // Near its end a deck is solid down to the ground, but not where a street or path passes below with room enough.
+  const walls = [], raised = new Set(decks.map((d) => d.s));
+  let open = 0;
+  for (const s of segments) if (s.t === 'road' && !s.tu && !raised.has(s)) for (let i = 0; i + 3 < s.p.length; i += 2) {
+    const n = Math.ceil(Math.hypot(s.p[i + 2] - s.p[i], s.p[i + 3] - s.p[i + 1]) / 10) || 1;
+    for (let k = 0; k < n; k++) {
+      const x = (s.p[i] + (s.p[i + 2] - s.p[i]) * k / n) / 10, z = -(s.p[i + 1] + (s.p[i + 3] - s.p[i + 1]) * k / n) / 10, on = surfaceAt(x, z, Infinity), q = on?.piece;
+      if (!q || on.cap || q.d.major || Math.sqrt(on.off) > q.d.hw || on.y - heightAt(x, z) < ROOM + 0.05) continue;
+      if (isSolid(q.a, q.b)) walls.push(`${s.c} at (${x.toFixed(0)}, ${z.toFixed(0)})`); else if (q.open) open++;
+    }
+  }
+  check('no wall of a bridge stands across a street or path that has room to pass below', open > 20 && !walls.length, `${open} m opened, walls: ${walls.slice(0, 5).join(', ') || 'none'}`);
 }
 {
   const steep = [];
