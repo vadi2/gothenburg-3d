@@ -2,6 +2,7 @@
 // Places, sizes and colours are read off the city's aerial photo of 2025 (CC0), x east and z south in metres; heights, and how things look from the side, are guesses: no photo from the street was found.
 export const ORIGIN = [-93, 516.2], HEADING = -48.6; // the pavilion's own frame: x along it to the south-east, z towards the tram stop
 const ROT = (HEADING * Math.PI) / 180, C = Math.cos(ROT), S = Math.sin(ROT);
+export const world = ([x, z]) => [ORIGIN[0] + x * C + z * S, ORIGIN[1] - x * S + z * C];
 export const local = ([x, z]) => [(x - ORIGIN[0]) * C - (z - ORIGIN[1]) * S, (x - ORIGIN[0]) * S + (z - ORIGIN[1]) * C];
 
 export const ALONG = 0.42; // the way the rows of parasols run, as `along` in yard-cafes.js
@@ -34,6 +35,6 @@ const cos = Math.cos(ALONG), sin = Math.sin(ALONG);
 const uv = ([x, z]) => [-x * cos + z * sin, x * sin + z * cos];
 const [small, four] = [[...ORANGE, ...OPEN], WHITE].map((list) => list.map(uv));
 const least = [0, 1].map((k) => Math.min(...[...small, ...four].map((p) => p[k])) - 1), size = [0, 1].map((k) => Math.max(...[...small, ...four].map((p) => p[k])) + 1 - least[k]);
-const inYard = (list) => list.map(([u, v]) => [u - least[0], v - least[1]]);
+const fromCorner = (list) => list.map(([u, v]) => [u - least[0], v - least[1]]);
 /** The tables, as one of the YARDS of yard-cafes.js. */
-export const CAFE_SQUARE = { at: [-least[0] * cos + least[1] * sin, least[0] * sin + least[1] * cos], along: ALONG, size, long: [], small: inYard(small), four: inYard(four), planters: [], tones: ['white'] };
+export const CAFE_SQUARE = { at: [-least[0] * cos + least[1] * sin, least[0] * sin + least[1] * cos], along: ALONG, size, long: [], small: fromCorner(small), four: fromCorner(four), planters: [], tones: ['white'] };

@@ -14,8 +14,10 @@ for (const k in CLOTHS) CLOTHS[k] = CLOTHS[k].map(flat);
 const POLE = flat('#c9c6bc'), PLATE = flat('#6f7274'), POT = flat('#2b2d2e'), RIM = flat('#3a3d3e'), SOIL = flat('#3d342b'), KERB = paint('#7d6a58', 'wood'), BOARD = paint('#7a5a42', 'wood');
 const LEAVES = [['#35482b', '#4a6035', '#3f5530'], ['#55673a', '#6b7d45', '#5f7240'], ['#5a4634', '#77583f', '#664b38'], ['#466038', '#5f7a44', '#526c3d']].map((l) => l.map(flat));
 
-const HOUSE = rect(-5, 7.2, -3.5, -0.4), VERANDA = rect(-5.6, 5.3, -0.4, 2.2), HIGH = 3.1, EAVE = 2.55;
-const HEDGES = [[[-8.2, 3.4], [-1.8, 3.8]], [[1.3, 3.7], [5.4, 3.5]], [[-8.3, 0.4], [-8.3, 3]]];
+const X0 = -4.4, X1 = 5.7, HOUSE = rect(X0, X1, -3.3, -0.4), VERANDA = rect(X0, X1, -0.4, 2.2), HIGH = 3.1, EAVE = 2.55; // on the photo it is 1 to 2 m longer at both ends, and the hedge too: there our map has footways
+const HEDGES = [[[-5.4, 3.6], [-1.8, 3.8]], [[1.3, 3.7], [4.5, 3.5]]];
+/** What a hedge from a to b covers. */
+const strip = (a, b, half = 0.34) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), c = (-(b[1] - a[1]) / l) * half, d = ((b[0] - a[0]) / l) * half; return [[a[0] - c, a[1] - d], [b[0] - c, b[1] - d], [b[0] + c, b[1] + d], [a[0] + c, a[1] + d]]; };
 const around = ([x, z], r) => rect(x - r, x + r, z - r, z + r);
 
 /** A cloth with `n` sides on a pole, `r` from the pole to a corner; `turn` = of its first corner. */
@@ -36,7 +38,7 @@ function parasol(p, f, [x, z], n, r, turn, [top, under], rim = 2.2) {
 function evergreen(p, f, [x, y, z], tall, w, kind, seed, slim = false) {
   const at = slim ? (h) => w * Math.min(1, 0.72 + h * 1.6) * (1 - h) ** 0.6 : (h) => w * Math.sqrt(Math.max(0, 1 - (h * 1.35 - 0.35) ** 2)), rows = [0, 0.2, 0.45, 0.7, 0.88, 1];
   p.lathe(rows.map((h) => [Math.max(0.004, at(h) * 0.9), h * tall * 0.97]), 9, LEAVES[kind][0], x, y, z);
-  leaves(f, Math.round(900 * w * (w + tall)), [x, y, z], tall, at, 0.065, LEAVES[kind], seed);
+  leaves(f, Math.round((f.lush ? 900 : 330) * w * (w + tall)), [x, y, z], tall, at, f.lush ? 0.065 : 0.09, LEAVES[kind], seed);
 }
 
 /** Bushes at random within a ring, no two closer than `apart`. */
@@ -70,9 +72,9 @@ function pavilion(p, f, drop) {
     for (let k = 0; k < n; k++) w.pane(k * step, (k + 1) * step, 0.45, 2.7, { depth: 0.08, n: 1, frame: FRAME, shop: true, bar: 0.08 });
   }
   flatRoof(p, f, HOUSE, HIGH, { up: 0.12, coping: TRIM, edge: 0.18, busy: 0 });
-  p.prism([[-5.15, -0.55], [7.35, -0.55], [7.35, -0.3], [-5.15, -0.3]], HIGH - 0.1, HIGH + 0.32, TRIM, TRIM);
+  p.prism(rect(X0 - 0.15, X1 + 0.15, -0.55, -0.3), HIGH - 0.1, HIGH + 0.32, TRIM, TRIM);
   // The veranda: white frame, glass all round, a glass roof that falls towards the hedge
-  const [x0, x1, z0, z1] = [-5.6, 5.3, -0.4, 2.2], roof = (x, t, o = 0) => [x, HIGH - 0.05 + (EAVE - HIGH + 0.05) * t + o, z0 + (z1 - z0 + 0.12) * t], bays = 8, wide = (x1 - x0) / bays;
+  const [x0, x1, z0, z1] = [X0, X1, -0.4, 2.2], roof = (x, t, o = 0) => [x, HIGH - 0.05 + (EAVE - HIGH + 0.05) * t + o, z0 + (z1 - z0 + 0.12) * t], bays = 8, wide = (x1 - x0) / bays;
   for (const e of edges(VERANDA)) {
     if (e.n[1] < -0.9) continue;
     const w = onWall(f, e, 0, 31 + e.len), n = Math.max(2, Math.round(e.len / wide)), step = e.len / n;
@@ -83,9 +85,9 @@ function pavilion(p, f, drop) {
   f.quad(GLASS, roof(x0, 0), roof(x1, 0), roof(x1, 1), roof(x0, 1), [0, 1, 0.2]); f.quad(TRIM, roof(x0, 0, -0.05), roof(x1, 0, -0.05), roof(x1, 1, -0.05), roof(x0, 1, -0.05), DOWN);
   for (let k = 0; k <= bays; k++) rod(f, roof(x0 + k * wide, 0, 0.02), roof(x0 + k * wide, 1, 0.02), 0.035, TRIM);
   p.block(x0 - 0.05, x1 + 0.05, EAVE - 0.06, EAVE + 0.06, z1 + 0.04, z1 + 0.16, TRIM);
-  for (const x of [-1, 4.4]) { p.block(x - 0.45, x + 0.45, HIGH, HIGH + 0.5, -2.6, -1.8, PLATE); p.cyl(0.16, 0.16, 0.3, 10, PANEL, x, HIGH + 0.6, -2.2); }
-  const y = p.ground(-6.6, 0); // the bit of red tiles before the end of the veranda
-  p.block(-7.6, -5.6, y - 0.4, y + 0.05, -1, 1.2, TILE);
+  for (const x of [-2, 3.4]) { p.block(x - 0.45, x + 0.45, HIGH, HIGH + 0.5, -2.6, -1.8, PLATE); p.cyl(0.16, 0.16, 0.3, 10, PANEL, x, HIGH + 0.6, -2.2); }
+  const y = p.ground(-4.8, 0); // the bit of red tiles before the end of the veranda
+  p.block(X0 - 0.8, X0, y - 0.4, y + 0.05, -1, 1.2, TILE);
 }
 
 /** The orange cloth: from every stretch of the rim up to the nearest mast. */
@@ -104,14 +106,15 @@ function sail(p, f) {
 
 export default [{
   name: 'Grönsakstorget, café square', at: ORIGIN, origin: ORIGIN, heading: HEADING, door: [0, 2.2], fine: true, gates: false,
-  solids: [rect(-5, 7.2, -3.5, -2.3), rect(5, 7.2, -2.4, -0.4), ...TUBS.map((t) => around(local(t), TUB)), ...BEDS.map((r) => r.map(local)), DECK.map(local), ...SAIL.filter((_, i) => i % 2 === 0).map((v) => around(local(v), 0.06)),
-    ...[...HEDGES, HEDGE.map(local)].map(([a, b]) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), [c, d] = [(-(b[1] - a[1]) / l) * 0.34, ((b[0] - a[0]) / l) * 0.34]; return [[a[0] - c, a[1] - d], [b[0] - c, b[1] - d], [b[0] + c, b[1] + d], [a[0] + c, a[1] + d]]; })],
-  build(p, f, drop) {
+  open: true, solids: [rect(X0, X1, -3.3, 2.2), ...TUBS.map((t) => around(local(t), TUB)), ...BEDS.map((r) => r.map(local)), DECK.map(local), ...[...MASTS, ...SAIL.filter((_, i) => i % 2 === 0)].map((v) => around(local(v), 0.06)),
+    ...[...HEDGES, HEDGE.map(local)].map(([a, b]) => strip(a, b))],
+  build(p, f, drop, ground, quality) {
+    f.lush = quality === 'cinematic';
     pavilion(p, f, drop);
     HEDGES.forEach(([a, b], i) => hedge(p, f, a, b, 100 + i * 40));
     hedge(p, f, ...HEDGE.map(local), 300, 0.9);
-    const rows = Math.PI / 4 - ALONG - (HEADING * Math.PI) / 180;
-    ORANGE.forEach((v) => parasol(p, f, local(v), 4, 1.42, -rows, CLOTHS.orange));
+    const turn = Math.PI / 4 - ALONG + (HEADING * Math.PI) / 180; // edges along the rows
+    ORANGE.forEach((v) => parasol(p, f, local(v), 4, 1.42, turn, CLOTHS.orange));
     WHITE.forEach((v, i) => parasol(p, f, local(v), 8, 1.25, i, CLOTHS.white, 2.3));
     for (const [i, t] of TUBS.entries()) {
       const [x, z] = local(t), g = p.ground(x, z);

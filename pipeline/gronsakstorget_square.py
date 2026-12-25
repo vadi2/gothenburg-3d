@@ -9,6 +9,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves th
 import pack
 
 CORNER = [-407, -5181]  # the first corner of the square, in decimetres
+SQUARE = 8  # as "yard": still a square on the map panel (src/ui/map/pack.js)
 
 
 def main(data):
@@ -17,7 +18,7 @@ def main(data):
     square = next((s for s in layer["landuse"] if s["c"] in ("plaza", "asphalt") and s["r"][0][:2] == CORNER), None)
     if square is None:
         sys.exit(f"no square with a corner at {CORNER}: mapped anew?")
-    square["c"] = "asphalt"
+    square.update(c="asphalt", yard=SQUARE)
     pack.write_layer(path, layer)
 
 
