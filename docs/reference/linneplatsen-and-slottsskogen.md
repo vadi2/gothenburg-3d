@@ -39,7 +39,7 @@ this page used to say pale brown brick and two pointed caps on corner bays, and 
   Darker red bands of brick at the fourth and fifth floor. Ground floor with round arches in the same brick, red doors, shops. Small white windows in pairs and threes, some with round tops, no surrounds. Black iron balconies on the bays.
 - *Game* (0bc3686a, from -862,1868): pale beige brick with bands, pale stone ground floor and white corner stones, **two tall pointed hoods** like a castle's.
 
-**Bäckebron**, 1924, on the corner of Linnégatan (-906,1756). Six floors, yellow brick, red sheet roof with a row of dormers and chimneys, corner cut off with a crown on top.
+**Bäckebron**, 1924, on the corner of Linnégatan (-906,1756). Six floors, yellow brick, red sheet roof with a row of dormers and chimneys, corner cut off with a crown on top. In sun the wall is warm yellow, `#c7b285` to `#e5d1aa`; the `#a89f8a` in the table above is too grey ([seen since](annedal-crossing.md#linnéplatsen-again-t47s-repairs-on-48eefa65)).
 Narrow front gardens with clipped small trees. *Game*: pink plaster.
 
 **Slottsskogsledet's rounded house**, 1985 (-843,1825 and -798,1791), from -895,1895 facing yaw 38. Nine floors and an attic. The front is one long inward curve; at both ends and between the

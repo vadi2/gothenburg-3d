@@ -16,7 +16,7 @@ export function hangFlags(ctx, segments) {
     const queue = [...words]; // each word goes to the back once it hangs, so neighbours differ
     let next = APART / 2;
     for (const s of segments) {
-      if (s.n !== name || s.tu || s.br || s.lv) continue;
+      if (s.n !== name || s.c === 'layby' || s.tu || s.br || s.lv) continue;
       const p = flatToXZArray(s.p);
       for (let i = 0; i + 3 < p.length; i += 2) {
         const len = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) || 1, ux = (p[i + 2] - p[i]) / len, uz = (p[i + 3] - p[i + 1]) / len;
@@ -44,7 +44,7 @@ export function hangFlags(ctx, segments) {
   ctx.onUpdate((dt) => {
     if (!(group.visible = ctx.camera.position.distanceTo(center) < VIEW + radius)) return;
     time.value = (time.value + dt) % 3600;
-    wire.update(dt);
+    wire.update();
   });
   ctx.stats.streetFlags = lines.length;
 }
