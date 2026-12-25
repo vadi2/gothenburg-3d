@@ -16,10 +16,12 @@
 #change-pins .pin:is(:hover, .open) { --gold: #fff; z-index: 1; }
 #change-pins .note { position: absolute; left: var(--hud-gap); top: 66px; display: flex; align-items: center; gap: 6px; box-sizing: border-box;
   max-width: calc(100vw - 2 * var(--hud-gap)); min-height: 32px; font-size: 17px; font-weight: 600; text-shadow: var(--sky-shade); }
-#change-pins .note button, #change-pins header button { flex: none; width: 28px; height: 28px; font-size: 19px; line-height: 1; }
-#change-pins .note .go { width: auto; padding: 0 10px; background: var(--hud-accent); color: #0e1c28; font-size: 15px; text-shadow: none; }
+#change-pins .note button, #change-pins header button { flex: none; height: 28px; line-height: 1; }
+#change-pins header button { width: 28px; font-size: 19px; }
+#change-pins .note button { padding: 0 10px; background: #0e1c2866; font-size: 15px; }
+#change-pins .note .go { background: var(--hud-accent); color: #0e1c28; text-shadow: none; }
 #change-pins .note .go:hover { background: #fff; }
-#change-pins :is(.note, header) button:not(.go):hover { background: #ffffff1f; }
+#change-pins :is(.note, header) button:not(.go):hover { background: #ffffff33; }
 #change-pins button:disabled { opacity: .35; cursor: default; }
 #change-pins .panel { position: absolute; left: 0; top: 0; z-index: 1; box-sizing: border-box; max-width: calc(100vw - 24px); padding: 6px 14px 14px; background: #0e1c28f2; box-shadow: 0 4px 24px #0008; }
 #change-pins header { display: flex; align-items: center; gap: 4px; margin: 0 -8px 4px; }
