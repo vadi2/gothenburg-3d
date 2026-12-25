@@ -17,6 +17,7 @@ import { SKAR_GROUND } from '../yards/skar-play.js';
 import { PRISON_GROUND } from '../yards/harlanda-prison-yard.js';
 import { HEDEN_GROUND } from '../yards/heden-play.js';
 import { TERRACE_GROUND } from '../yards/skar-terraces.js';
+import { GARDEN_GROUND } from '../yards/karralund-gardens.js';
 import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
 
 const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that
@@ -49,6 +50,7 @@ const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 5
   ['blue', [[2636.3, 2559.1], [2641.8, 2564.4], [2646.2, 2566.2], [2644.0, 2573.3], [2642.5, 2581.8], [2633.3, 2577.3]]],
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
+  ...GARDEN_GROUND,
   ...TRACKS, ...SKAR_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND,
 ];
 const UNDER = ['turf', 'grass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines, but not over a running track
@@ -100,8 +102,8 @@ export default {
   },
 };
 
-const KEPT_CLEAR = [SITE, HOGSBO_YARD].map((ring) => ring.flat());
-/** (x, z) => whether that is on a pitch, on Kallebäck's building site or in Högsbo's play yard: for what is planted or set out by chance. */
+const KEPT = [SITE, HOGSBO_YARD, ...GARDEN_GROUND.map(([, ring]) => ring)].map((ring) => ring.flat());
+/** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard or in a bed or on the paving of Kärralund's new gardens: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);
   for (const [x10, y10, hl10, hw10, deg, , , outline] of pitches) {
@@ -113,7 +115,9 @@ function finder(pitches) {
     const a = (-turn * Math.PI) / 180, wide = radius + (lanes ? lanes * LANE : GRAVEL_TRACK), r = straight + wide;
     grid.insert({ x, z, hl: straight, hw: 0, wide, c: Math.cos(a), s: Math.sin(a) }, x - r, z - r, x + r, z + r);
   }
-  return (px, pz) => KEPT_CLEAR.some((ring) => pointInRing(px, pz, ring)) || grid.at(px, pz).some(({ x, z, hl, hw, wide, c, s }) => {
+  for (const ring of KEPT) { const xs = ring.filter((_, i) => i % 2 === 0), zs = ring.filter((_, i) => i % 2); grid.insert({ ring }, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); }
+  return (px, pz) => grid.at(px, pz).some(({ ring, x, z, hl, hw, wide, c, s }) => {
+    if (ring) return pointInRing(px, pz, ring);
     const dx = px - x, dz = pz - z, u = Math.abs(dx * c - dz * s) - hl, v = Math.abs(dx * s + dz * c) - hw;
     return wide ? Math.hypot(Math.max(u, 0), v) < wide : u < 0 && v < 0;
   });
