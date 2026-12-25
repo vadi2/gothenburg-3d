@@ -118,8 +118,8 @@ export function* fenceRound(ctx, ring, inDoorway) {
 /** What a bike runs into, for ctx.posts. */
 export const fenceBars = (fence) => [...fence.bays, ...fence.leaves].map(([x0, z0, x1, z1]) => ({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, rot: Math.atan2(x1 - x0, z1 - z0), len: Math.hypot(x1 - x0, z1 - z0) }));
 
-/** Posts, rails and mesh round (x0, z0), at h(x, z) above y0: { solid: positions, normals and colours, mesh: positions, normals, colours and uv }. */
-export function fenceShape(T, { colour, bays, leaves }, h, x0, z0, y0) {
+/** Posts, rails and mesh round (x0, z0), at h(x, z) above y0: { solid: positions, normals and colours, mesh: positions, normals, colours and uv }. high: m, if not HIGH. */
+export function fenceShape(T, { colour, bays, leaves, high: top = HIGH }, h, x0, z0, y0) {
   const solid = { p: [], n: [], c: [] }, mesh = { p: [], n: [], c: [], uv: [] }, col = new T.Color(colour), seen = new Set();
   const quad = (to, a, b, c, d, n, uv, k = 1) => [a, b, c, a, c, d].forEach((q, i) => { to.p.push(...q); to.n.push(...n); to.c.push(col.r * k, col.g * k, col.b * k); if (uv) to.uv.push(...uv[[0, 1, 2, 0, 2, 3][i]]); });
   /** An upright of w x d m, its width along (dx, dz). */
@@ -133,15 +133,15 @@ export function fenceShape(T, { colour, bays, leaves }, h, x0, z0, y0) {
     if (seen.has(key)) return;
     seen.add(key);
     const y = h(x, z);
-    post(x, z, dx, dz, thick, 0.04, y - 0.4, y + HIGH + 0.05);
+    post(x, z, dx, dz, thick, 0.04, y - 0.4, y + top + 0.05);
   };
   for (const [list, gate] of [[leaves, true], [bays, false]]) for (const [ax, az, bx, bz] of list) {
     const l = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / l, dz = (bz - az) / l, ya = h(ax, az), yb = gate ? ya : h(bx, bz), low = gate ? 0.1 : 0.03;
     const P = (t, y) => [ax + (bx - ax) * t - x0, ya + (yb - ya) * t + y - y0, az + (bz - az) * t - z0];
-    quad(mesh, P(0, low), P(1, low), P(1, HIGH), P(0, HIGH), [-dz, 0, dx], [[0, 0], [l / 0.4, 0], [l / 0.4, (HIGH - low) / 0.4], [0, (HIGH - low) / 0.4]]);
+    quad(mesh, P(0, low), P(1, low), P(1, top), P(0, top), [-dz, 0, dx], [[0, 0], [l / 0.4, 0], [l / 0.4, (top - low) / 0.4], [0, (top - low) / 0.4]]);
     if (gate) { // a frame of tube round the leaf
-      for (const t of [0.04, 0.98]) { const [x, , z] = P(t, 0); post(x + x0, z + z0, dx, dz, 0.045, 0.045, ya + low, ya + HIGH); }
-      for (const y of [low, HIGH - 0.045]) for (const s of [-1, 1]) { const o = s * 0.022, q = (t, up) => { const v = P(t, y + up); return [v[0] - dz * o, v[1], v[2] + dx * o]; }; quad(solid, ...(s > 0 ? [q(0, 0), q(1, 0), q(1, 0.045), q(0, 0.045)] : [q(1, 0), q(0, 0), q(0, 0.045), q(1, 0.045)]), [-dz * s, 0, dx * s]); }
+      for (const t of [0.04, 0.98]) { const [x, , z] = P(t, 0); post(x + x0, z + z0, dx, dz, 0.045, 0.045, ya + low, ya + top); }
+      for (const y of [low, top - 0.045]) for (const s of [-1, 1]) { const o = s * 0.022, q = (t, up) => { const v = P(t, y + up); return [v[0] - dz * o, v[1], v[2] + dx * o]; }; quad(solid, ...(s > 0 ? [q(0, 0), q(1, 0), q(1, 0.045), q(0, 0.045)] : [q(1, 0), q(0, 0), q(0, 0.045), q(1, 0.045)]), [-dz * s, 0, dx * s]); }
       seen.delete(`${Math.round(ax * 5)},${Math.round(az * 5)}`);
       once(ax, az, dx, dz, 0.09);
     } else { once(ax, az, dx, dz, 0.06); once(bx, bz, dx, dz, 0.06); }
