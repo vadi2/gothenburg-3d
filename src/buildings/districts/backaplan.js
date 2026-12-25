@@ -78,7 +78,7 @@ const HOUSES = [
   [-959, 2247, 'backDark'], [-974, 2135, 'backDark'], [-948, 2051, 'backDark'], [-947, 2071, 'backDark'], [-942, 2158, 'backDark'],
   [-1018, 2121, 'backDark'], [-1123, 2285, 'backDark'], [-1054, 2289, 'backDark'], [-1041, 2288, 'backDark'], [-851, 2275, 'backDark'],
   [-1036, 2193, 'backPale'], [-1041, 2259, 'backPale'], [-763, 2401, 'backPale'], [-1242, 2042, 'backPale'], [-1206, 2025, 'backPale'],
-  [-1225, 2005, 'backPale'], [-717, 2402, 'backWhite'], [-699, 2152, 'backWhite'], [-1226, 2030, 'backWhite'], [-1217, 2031, 'backWhite'], [-1065, 2343, 'backPale'], [-897, 2541, 'backWhite'],
+  [-1225, 2005, 'backPale'], [-717, 2402, 'backWhite'], [-699, 2152, 'backWhite'], [-1226, 2030, 'backWhite'], [-1217, 2031, 'backWhite'], [-1065, 2343, 'backPale'],
   [-760, 2214, 'arcTent'], [-780, 2234, 'arcTent'], [-1243, 2030, 'brookTall'],
 ];
 
