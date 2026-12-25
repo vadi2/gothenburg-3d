@@ -13,8 +13,9 @@ const front = (to, panes, stack) => ({ kind: 'front', to, brick: 1, panes, stack
 // The row of clay tiles on Kaptensgatan and the north side: white stacks of balconies to the yard, stairwells that rise over the eaves, each over a door to the street.
 const ROW = { style: LAMELLA, walls: ['#e6dfcb'], tiles: 1, roof: 'gabled', joined: [8, 0.62, 4.4], felt: '#c08a63' };
 const balconies = (to) => ({ cols: ['#eceae2'], to, both: 1, every: 2, from: 0 });
+// The survey's stairwells, each moved less than 1.6 m to the middle of a bay of windows and as wide as that, so that the door and the windows of the stair lie within it.
 const stair = ([x, z]) => [x, -z, 3.3, 0.1, 1, 1.5];
-const STAIRS = { kaptenRow: [[-2215.6, 1201], [-2206.5, 1217.2], [-2195.7, 1236.6]], kaptenRowNorth: [[-2265.7, 1206.2], [-2250.7, 1195.1]] };
+const STAIRS = { kaptenRow: [[-2215.9, 1202.5], [-2207.57, 1217.5], [-2195.9, 1238.5]], kaptenRowNorth: [[-2264.31, 1206.99], [-2251.01, 1197.29]] };
 
 export const LOOKS = {
   amiralGable: { ...NEW, roof: 'gabled', pitch: 0.72, shut: 1, hall: 7, art: [
