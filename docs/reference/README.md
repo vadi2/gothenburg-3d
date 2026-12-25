@@ -246,7 +246,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Stureplatsen, Smålandsgatan, Västgötagatan | 742,258; 826,268; 808,270; 892,420 | Red brick for white plaster and yellow plaster for striped brick, two cream corner houses for the castle-like Elyseum | smalandsgatan |
 | Bangatan, the ferry quay | -1890,1010, 230 m up; -1700,560, 60 m up | Yellow and red brick for white slabs, a red brick terminal for a white one | stigbergstorget |
 | Kvarteret Barken's corners on Värmlandsgatan | -1198,975; -1180,1066 | Red brick for yellow, no balconies, no corner tower | langgatorna |
-| Heden, Engelbrektsgatan, Opalen | 783,832 to 965,688; 1055,625 | Plaster for brick, a grey court and patchy gravel for the playground, the grove stands on paving; Opalen's tower and slabs are right since #1347 | heden |
+| Heden, Engelbrektsgatan, Opalen | 783,832 to 965,688; 1055,625 | A grey court and patchy gravel for the playground, the grove stands on paving; the brick front is right since #1361, Opalen since #1347 | heden |
 | Stigbergstorget, Allmänna vägen | -1950,920; -2068,1028 | Wrong materials on three sides, blank kiosks | stigbergstorget |
 | Stora Nygatan, the synagogue | 374,140 | The synagogue's onion domes; the row is right since #1333 | stora-nygatan-ostra-hamngatan |
 | Östra Hamngatan | 112,268; 116,256; 60,68 | East side right since #1157, west side at Kyrkogatan since #1235, pollarded limes since #1278; no clock tower at Brunnsparken | stora-nygatan-ostra-hamngatan |
