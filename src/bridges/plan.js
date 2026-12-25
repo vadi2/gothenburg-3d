@@ -6,7 +6,7 @@ import { Grid } from '../core/spatial.js';
 import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
 import { poolStreet } from './harbour-pool.js';
 import { levelTracks } from './tram-decks.js';
-import { BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
+import { AS_IS, BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
 import { isLattice } from './lattice-place.js';
 import { findHoles } from './holes.js';
 
@@ -105,8 +105,7 @@ function plan({ segments, shore, ground }) {
       owned.add(s);
     }
   }
-  const longer = spanHills(decks.filter((d) => d.profile === HIGH), ground);
-  fromRamps(decks.filter((d) => d.profile === CANAL && d.s.br && !d.rail && !PATHS.has(d.s.c)), shore, ground);
+  const longer = [...spanHills(decks.filter((d) => d.profile === HIGH), ground), ...fromRamps(decks.filter((d) => d.profile === CANAL && d.s.br && !d.rail && !PATHS.has(d.s.c)), segments, shore, ground)];
 
   // ---------- Height profile along each deck.
   const majors = decks.filter((d) => d.major);
@@ -301,15 +300,22 @@ const RAMP = { near: 30, beyond: 12, high: 1.5 };
 /**
  * The survey of the ground has the ramps up to a bridge, but not the bridge: a street fell from the top of the ramp to the water and climbed
  * again. Where a ramp near the bank rises `high` m above the hump the deck would get there, the deck goes straight from its top to the highest
- * ground near the other bank. The top may lie up to `beyond` m past the end of the bridge on the map; then the deck reaches there, over the next
- * street. The street itself keeps its ends: traffic finds its way from one street to the next where they share one.
+ * ground near the other bank. The top may lie up to `beyond` m past the end of the bridge on the map, if one street goes on there; then the
+ * joint of the two moves to it. They have to share an end: traffic finds its way by that. Returns those streets, like findRaised() its cuts.
  */
-function fromRamps(decks, shore, ground) {
+function fromRamps(decks, segments, shore, ground) {
+  const moved = [];
   for (const d of decks) {
     const { xz } = d, n = xz.length, pts = [];
+    const nextAt = (i) => { // the one street that goes on from vertex i, and the ends of its first stretch there
+      const on = segments.filter((o) => o !== d.s && o.t === 'road' && o.p.some((v, k) => k % 2 === 0 && v === d.s.p[i] && o.p[k + 1] === d.s.p[i + 1])), [s] = on, last = s?.p.length - 2;
+      if (on.length !== 1) return null;
+      const end = [0, last].find((k) => s.p[k] === d.s.p[i] && s.p[k + 1] === d.s.p[i + 1]), k = end ? last - 2 : 2;
+      return end === undefined ? null : { s, end, long: Math.hypot(s.p[k] - s.p[end], s.p[k + 1] - s.p[end + 1]) / 10 };
+    };
     const more = (i, j) => { // m past vertex i, reached from vertex j
       const dx = xz[i] - xz[j], dz = xz[i + 1] - xz[j + 1], l = Math.hypot(dx, dz) || 1;
-      return Array.from({ length: RAMP.beyond }, (_, k) => ({ x: xz[i] + (dx / l) * (k + 1), z: xz[i + 1] + (dz / l) * (k + 1), out: k + 1 }));
+      return Array.from({ length: Math.max(0, Math.min(RAMP.beyond, Math.floor((nextAt(i)?.long ?? 0) - 1))) }, (_, k) => ({ x: xz[i] + (dx / l) * (k + 1), z: xz[i + 1] + (dz / l) * (k + 1), out: k + 1 }));
     };
     pts.push(...more(0, 2).reverse());
     for (let i = 0; i < n - 2; i += 2) {
@@ -330,8 +336,13 @@ function fromRamps(decks, shore, ground) {
       for (const p of pts) { const e = (p.x - x) ** 2 + (p.z - z) ** 2; if (e < near) { near = e; y = p.s > a.s && p.s < b.s ? a.y + ((b.y - a.y) * (p.s - a.s)) / (b.s - a.s) : -Infinity; } }
       return y;
     };
-    d.xz = Float64Array.of(...(a.out ? [a.x, a.z] : []), ...xz, ...(b.out ? [b.x, b.z] : []));
+    if (!a.out && !b.out) continue;
+    const ends = [[a, 0], [b, n - 2]].filter(([top]) => top.out).map(([top, i]) => ({ i, to: [Math.round(top.x * 10), Math.round(-top.z * 10)], next: nextAt(i) }));
+    for (const { to, next } of ends) { const p = [...next.s.p]; p.splice(next.end, 2, ...to); next.s.p = p; moved.push({ s: next.s, parts: [{ p, up: AS_IS }] }); }
+    d.s.p = [...(a.out ? ends[0].to : []), ...d.s.p, ...(b.out ? ends.at(-1).to : [])]; d.xz = flatToXZArray(d.s.p);
+    moved.push({ s: d.s, parts: [{ p: d.s.p, up: BRIDGE }] });
   }
+  return moved;
 }
 
 const DRY = { dist: 0, bank: 0 };
