@@ -36,6 +36,15 @@ Book and photo are copyright: for reading only.
 | x -3845 to -3776, z 3857 | Three groups of low houses round yards | Roofs from the air; walls are a guess |
 | x -3580 to -3470, z 3960 to 4065 | Built after 2021: red walls under orange roofs, and grey under grey | Air |
 
+## Built on since: porches, garages, verandas, sheds (north of z 3650)
+Overture's map has the villas but few of the parts built onto them. The city's base map (Baskarta, buildings) and its height model have more. Of 394 outlines that the game lacked, 245 were looked at in the
+aerial photo of 2025, and what shows a roof there came in: 105 parts of houses, 4 glazed ones, 18 sheds and 2 garages (`pipeline/grimmered-sheds.json`, `src/buildings/districts/grimmered-annexes.js`).
+- **Measured:** outline and height. 19 measured lower than 2.1 m and stand at 2.2 m, **a guess**; so are the heights of the two with a roof of their own below. Colour of the roof: the middle value of its brighter half in the photo of 2025.
+- **Read by eye:** which 15 have tiles on one slope and which way it falls; a turret at -3632,3381 and a wing of two floors under a ridge at -3872,3588. The other parts are flat. Which 4 are of glass.
+- **A guess:** the walls, painted or bricked like the house they stand against; where doors and windows are.
+- **Taken away:** 10 outlines where the photo of 2025 shows no house.
+- **Left out:** 119 of the 245 outlines: balconies, decks, or hidden by a tree or shade in the photo. The numbers do not add up to 245 because a few outlines came in as two pieces. Not looked at: 149 smaller than 6 m², or smaller than 10 m² and lower than 1.8 m. One red shed, -3253,3323, is real too, but the game's street is wider there and would run through it.
+
 ## Between the houses
 Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the plots, and the lines lie on the aerial photo to within a few decimetres: 39 km of fences,
 32 km of walls and 15 km of hedges in the three districts (`pipeline/plot_edges.py`). The game shows 36, 26 and 14 km of them (`src/yards/surveyed-edges.js`).
