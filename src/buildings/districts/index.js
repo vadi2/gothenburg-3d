@@ -113,6 +113,7 @@ import * as sodraVagen from './sodra-vagen.js';
 import * as korsvagenWest from './korsvagen-west.js';
 import * as hedasgatan from './hedasgatan.js';
 import * as arkivgatan from './arkivgatan.js';
+import * as aschebergsgatan from './aschebergsgatan.js';
 import * as fairHall from './fair-hall.js';
 import * as nackrosen from './nackrosen.js';
 import * as langgatorna from './langgatorna.js';
@@ -211,6 +212,7 @@ import * as toltorpWest from './toltorp-west.js';
 import * as toltorpWestSlopes from './toltorp-west-slopes.js';
 import * as toltorpEdge from './toltorp-edge.js';
 import * as toltorpSouthEdge from './toltorp-south-edge.js';
+import * as toltorpFarVillas from './toltorp-far-villas.js';
 import * as toltorpWestDoors from './toltorp-west-doors.js';
 import * as toltorpEastRoofs from './toltorp-east-roofs.js';
 import * as torpa from './torpa.js';
@@ -312,7 +314,7 @@ const DISTRICTS = [
   kiosks,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, fairHall,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, fairHall,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
@@ -400,6 +402,7 @@ const DISTRICTS = [
   toltorpWestSlopes, // only heights, for villas on slopes
   toltorpEdge,
   toltorpSouthEdge,
+  toltorpFarVillas, // after those two: every house there that has no look yet
   toltorpWestDoors, // only doors
   toltorpEastRoofs,
   valhalla,

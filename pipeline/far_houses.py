@@ -36,6 +36,7 @@ GONE = [(4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (
         (5066.2, -542.9), (5066, -544.6),  # the water tower: src/features/bjorkekarr-tower.js
         (3774.5, -2269.6),  # a shed by the railway where cars are parked
         (4764.7, -757.2),  # Björkekärrs kyrka, one outline for five roofs: in ADDED
+        (5100.5, -847.9),  # a long house at Trätorget and the shops before it, one outline: in ADDED
         (4641.2, -824.6), (4660, -794.6), (3804.2, -2486.05), (3772.8, -2477.2), (3793.65, -2479.5),  # buildings.json has these
         (5156, -1455.7), (4745.2, -867), (4833.2, -895.5), (4973.9, -1424.6), (4990.8, -1338.7), (5062.6, -1869),  # "roofs" of the base map that the photo does not show: a car park, a fringe, spots under trees and in a flower bed
         (4714.5, -681.8), (5320.9, -1466.7), (5334.3, -1502.4), (5413.8, -1386.3), (5579.1, -1322.4), (5594.4, -1323.4), (5732.6, -966.2), (5655.6, -994.8),  # ... and pieces of balconies, bays and a ridge, and two sheds as one that the look of the homes has
@@ -45,6 +46,7 @@ GONE = [(4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (
 ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärrs kyrka, roof by roof off the base map: the bell tower, the church, its higher northern end, the parish hall, and the low part by the door
          [[47543, 7486, 47779, 7564, 47745, 7653, 47602, 7606, 47583, 7665, 47491, 7634]], [[47491, 7634, 47592, 7668, 47566, 7756, 47539, 7747, 47528, 7783, 47463, 7763]],
          [[47760, 7401, 47830, 7429, 47778, 7564, 47705, 7540]], [[47602, 7606, 47648, 7621, 47631, 7705, 47639, 7726, 47615, 7737, 47603, 7714, 47579, 7711, 47583, 7665]],
+         [[50958, 8114, 51078, 8124, 51027, 8775, 50908, 8765]], [[51058, 8384, 51097, 8387, 51065, 8814, 51024, 8812, 51027, 8775]], [[50922, 8766, 51027, 8775, 51024, 8812, 51015, 8834, 50965, 8857, 50916, 8854]],  # Trätorget: the long house, the shops along it and round its end
          [[50035, 14678, 50036, 14586, 50453, 14586, 50450, 14678]],  # outlines as in the file: in the photo, but not in the map; the long low house north of the children's hospital
          [[51119, 13117, 51119, 13001, 51188, 13001, 51184, 12715, 51438, 12711, 51438, 12687, 51552, 12685, 51557, 13112], [51303, 12998, 51441, 12998, 51439, 12824, 51301, 12826]],  # the one round a yard south-east of it, off the base map
          [[50923, 12995, 51045, 12995, 51045, 12905, 50923, 12905]],  # and the dark one beside its western end, not on the base map either
@@ -64,7 +66,15 @@ PORCH = 12, 2.5  # m2 and m: a smaller one that near to a home in a row is its p
 GARAGE, DRIVE, LOW = (11, 70), 9, 45  # m2, m from the middle line of a street to its nearest wall, and dm: those are garages, the others sheds; none is higher
 DRIVEN = {"residential", "living_street", "service", "unclassified", "tertiary", "unknown"}
 ARCADES = {(5316.6, -960.2): (0.44, -0.9, 4.6), (5331.5, -927.7): (-0.43, 0.9, 4)}  # x, z: (east, north) and m, how far the wall of the shops at Spåntorget stands behind the edge of their roofs, on that side
-KINDS = {(4827.4, -877.9): {"c": "garages", "g": 1}}  # x, z: what a house is, where the map has no word for it: the row behind the shops at Stabbetorget
+KINDS = {(4827.4, -877.9): {"c": "garages", "g": 1}, (5099.3, -844.45): {"c": "apartments"}}  # x, z: what a house is, where the map has no word for it: the row behind the shops at Stabbetorget, the long house at Trätorget
+LEAN = [(5247.0, -670.0), (5224.3, -643.2), (5193.0, -624.0), (5160.0, -606.0), (5124.0, -597.0)]  # x, z: rows at Stockvagnsgatan under one roof with eaves at two heights: the base map has them without the double garages, which stand before them
+ACROSS = {  # x, z: long houses under tiles whose eaves step or whose tiles change: outlines off the base map, cut along these lines, x, z to x, z
+    (4755.8, -996): [(4753.9, -1019.9, 4748.4, -1010)], (4705.6, -947.7): [(4692, -889.9, 4694, -901.5)], (4789.3, -1158): [(4787, -1170.9, 4792, -1164.6)], (4836.6, -911): [], (4893.9, -1031.3): [], (4831.1, -1175.3): [], (4756.9, -1075.8): [],
+    (5132.8, -1048.8): [], (5185.2, -993.3): [], (5181, -874.5): [], (5022.1, -643.1): [],
+    (5066.9, -988.9): [(5037.9, -998.2, 5024.8, -998.6), (5046.3, -961.8, 5049.5, -972.5)], (5198.2, -993.4): [(5211.2, -940.4, 5217.6, -931.1), (5229.4, -1003, 5238.6, -1009.5)],
+    (5047.5, -856): [(5031, -891.7, 5022.4, -900)], (5056.6, -828.7): [(5059.6, -846.1, 5048.8, -846.2)], (5167.2, -818.8): [(5148.4, -809.3, 5147.5, -820.8)], (5172.4, -771.6): [(5158.4, -769, 5157.2, -780)],
+    (5225.8, -774.1): [(5235.7, -749.5, 5223.2, -748.9)], (5171.2, -730.5): [(5159.7, -722.1, 5156.6, -733)], (5168.3, -684.5): [(5163, -677.5, 5158.2, -687.3)], (5084.9, -682.6): [(5092.9, -704, 5092.6, -714.7)]}
+DOORWAY = 23  # dm: no lower are the garages of those rows, whose floors are cut into the slope
 JUMP = 2  # m between two corners on the same spot: there an outline of the base map goes from one roof to the next
 
 
@@ -120,6 +130,38 @@ def exact(shapes, corners, tree):
         for a, b in zip(steps, steps[1:] + steps[:1]):
             part = ring[[(a + 1 + i) % n for i in range((b - a - 1) % n + 1)]]
             out.append({"r": [[round(v * 10) for x, y, _ in part.tolist() for v in (x, y)]], "low": float(part[:, 2].min())})
+    return out
+
+
+def lean(b, shapes, corners, tree):
+    """One of the rows of LEAN as the base map has it, and its garages: {r, low}, low its lowest eaves in metres above the sea; or None for any other house."""
+    if named(b, LEAN) is None:
+        return None
+    whole = edge.outline(b)
+    row, *rest = sorted((k for k in tree.query(whole, "intersects") if shapes[k].intersection(whole).area > shapes[k].area / 2), key=lambda k: -shapes[k].area)
+    ring = lambda k: [[round(v * 10) for xy in shapes[k].simplify(0.15).exterior.coords[:-1] for v in xy]]
+    return [{**b, "r": ring(row), "low": float(np.median(np.sort(corners[row][:, 2])[:8]))}] + [
+        {**b, "c": "garage", "twin": 1, "r": ring(k), "d": turn(shapely.ops.nearest_points(shapes[row], shapes[k].centroid)[0], shapes[k].centroid)} for k in rest]
+
+
+def across(b, shapes, corners, tree):
+    """The parts of one of the houses of ACROSS: {r, low}, low its eaves in metres above the sea, the mean of its corners; or None for any other house."""
+    place = named(b, ACROSS)
+    if place is None:
+        return None
+    whole, out = edge.outline(b), []
+    for k in tree.query(whole, "intersects"):
+        if shapes[k].area < PART or shapes[k].intersection(whole).area < shapes[k].area / 2:
+            continue
+        eaves, left = shapely.LineString(corners[k]), [shapes[k]]
+        for x0, z0, x1, z1 in ACROSS[place]:
+            line = shapely.LineString([(x0 - (x1 - x0) / 9, -z0 + (z1 - z0) / 9), (x1 + (x1 - x0) / 9, -z1 - (z1 - z0) / 9)])  # a little longer than from wall to wall
+            left = [q for p in left for q in shapely.get_parts(shapely.ops.split(p, line)) if q.area > PART / 4]  # without slivers where the line meets a corner
+        for p in left:
+            if len(left) > 1:  # a cut that is not square to the walls leaves spurs, and with those a house gets no eaves
+                p = max(shapely.get_parts(shapely.force_2d(p).buffer(-1, join_style="mitre").buffer(1, join_style="mitre")), key=lambda q: q.area).simplify(0.4)
+            ring = shapely.geometry.polygon.orient(p.simplify(0.2)).exterior.coords[:-1]
+            out.append({**b, "r": [[round(v * 10) for xy in ring for v in xy[:2]]], "low": float(np.mean([eaves.interpolate(eaves.project(shapely.Point(c[:2]))).z for c in ring]))})
     return out
 
 
@@ -208,10 +250,17 @@ def read(raw, survey, name, area):
     tree = shapely.STRtree(shapes)
     ours = shapely.box(area[0], area[1], area[2], area[3])
     drawn = [{"r": r, "h": 28, "c": None, "g": 1} for r in ADDED if ours.contains(edge.outline({"r": r}))]
-    found = drawn + [p for b in edge.houses(source, area) if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in parts(b, shapes, corners, tree) for p in homes(p)]
+    found = drawn + [p for b in edge.houses(source, area) if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in lean(b, shapes, corners, tree) or across(b, shapes, corners, tree) or parts(b, shapes, corners, tree) for p in homes(p)]
     for i, h in heights.measure(found, survey).items():
         found[i].update(h=round(h * 10), e=1)
         found[i].pop("g", None)
+    low = [b for b in found if "low" in b]
+    sea = heights.measure(low, survey, above_sea=True) if low else {}
+    for i, b in enumerate(low):
+        b["h"] += round((b.pop("low") - sea[i]) * 10)
+    for b in found:
+        if b.pop("twin", 0):
+            b.update(g=1, h=max(b["h"], DOORWAY))
     rows = [b for b in found if "t" in b]
     starts = [i for i, b in enumerate(rows) if b["t"] == 0]
     for row in (rows[i:k] for i, k in zip(starts, [*starts[1:], None])):  # one straight eaves on the base map, or with a step that the ground takes as well

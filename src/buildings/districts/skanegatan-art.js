@@ -19,8 +19,8 @@ export const SKANE = {
       if (d >= q * bw && d < (q + 1) * bw) { const c = Math.min(Math.max(d, m - g + 0.8), m + g - 0.8); paint('#4b3327'); flat(c - 0.8, c + 0.8, foot, spring - 0.05, 0.08); paint('#2e2019'); flat(c - 0.03, c + 0.03, foot, spring - 0.05, 0.1); }
     }
   },
-  /** A round bay `w` wide with its middle at `m`, `out` metres before the wall, from floor `from` up to the eaves (or floor `upto`), on a bowl of `stone`; `laid`: in brick. On top a half dome of `sheet`, `shell` metres high, or a flat lid. */
-  roundbay({ t, at: put, ux, uy, nx, ny, paint, brick }, { hex, laid, frame, stone, sheet, m, w, out, from, upto, shell, level = (k) => (k * eaves) / floors }, { L, eaves, floors }) {
+  /** A round bay `w` wide with its middle at `m`, `out` metres before the wall, from floor `from` up to the eaves (or floor `upto`), on a bowl of `stone`; `laid`: in brick, 2 for plaster. On top a half dome of `sheet`, `shell` metres high, or a flat lid. */
+  roundbay({ t, at: put, ux, uy, nx, ny, paint, brick, plaster }, { hex, laid, frame, stone, sheet, m, w, out, from, upto, shell, level = (k) => (k * eaves) / floors }, { L, eaves, floors }) {
     const n = 5, y0 = level(from), y1 = upto ? level(upto) : eaves + 0.3, P = (i, k = 1) => [m - Math.cos((Math.PI * i) / n) * (w / 2) * k, Math.sin((Math.PI * i) / n) * out * k];
     // One of its sides between two heights, `k0` and `k1` as wide there; `a` to `b`: part of its width, `off` metres before it, `v`: how far it looks up.
     const side = (i, ya, yb, k0 = 1, k1 = 1, v = 0, a = 0, b = 1, off = 0) => {
@@ -29,7 +29,7 @@ export const SKANE = {
       t.setNormal((ux * gu + nx * go) * h, v, -(uy * gu + ny * go) * h); at(a, k0, ya); at(b, k0, ya); at(b, k1, yb); at(a, k1, yb); t.quad();
     };
     const all = (...a) => { for (let i = 0; i < n; i++) side(i, ...a); };
-    if (laid) brick(hex); else paint(hex);
+    if (laid) (laid === 2 ? plaster : brick)(hex); else paint(hex);
     all(y0, y1);
     for (let f = from; level(f + 1) < y1 + 0.5; f++) for (let i = 1; i < n - 1; i++) { const a = level(f) + 0.9, b = level(f + 1) - 0.55; paint(frame); side(i, a, b, 1, 1, 0, 0.16, 0.84, 0.03); paint(GLASS); for (const [q, r] of [[0.23, 0.47], [0.53, 0.77]]) for (const [g, h] of [[a + 0.12, b - 0.8], [b - 0.7, b - 0.12]]) side(i, g, h, 1, 1, 0, q, r, 0.05); }
     paint(stone); all(y0 - 0.25, y0, 1.06, 1.06); all(y0, y0, 1.06, 1, 1); all(y0 - 0.9, y0 - 0.25, 0.8, 1.06, -0.4); all(y0 - 1.5, y0 - 0.9, 0.3, 0.8, -0.8);
