@@ -57,6 +57,7 @@ GARAGE, DRIVE, LOW = (11, 70), 9, 45  # m2, m from the middle line of a street t
 DRIVEN = {"residential", "living_street", "service", "unclassified", "tertiary", "unknown"}
 ARCADES = {(5316.6, -960.2): (0.44, -0.9, 4.6), (5331.5, -927.7): (-0.43, 0.9, 4)}  # x, z: (east, north) and m, how far the wall of the shops at Spåntorget stands behind the edge of their roofs, on that side
 KINDS = {(4827.4, -877.9): {"c": "garages", "g": 1}}  # x, z: what a house is, where the map has no word for it: the row behind the shops at Stabbetorget
+LEAN = [(5247.0, -670.0), (5224.3, -643.2), (5193.0, -624.0), (5160.0, -606.0), (5124.0, -597.0)]  # x, z: rows at Stockvagnsgatan under one roof with eaves at two heights: the base map has them without the double garages, which stand before them
 JUMP = 2  # m between two corners on the same spot: there an outline of the base map goes from one roof to the next
 
 
@@ -108,6 +109,17 @@ def exact(shapes, corners, tree):
             part = ring[[(a + 1 + i) % n for i in range((b - a - 1) % n + 1)]]
             out.append({"r": [[round(v * 10) for x, y, _ in part.tolist() for v in (x, y)]], "low": float(part[:, 2].min())})
     return out
+
+
+def lean(b, shapes, corners, tree):
+    """One of the rows of LEAN as the base map has it, and its garages: {r, low}, low its lowest eaves in metres above the sea; or None for any other house."""
+    if named(b, LEAN) is None:
+        return None
+    whole = edge.outline(b)
+    row, *rest = sorted((k for k in tree.query(whole, "intersects") if shapes[k].intersection(whole).area > shapes[k].area / 2), key=lambda k: -shapes[k].area)
+    ring = lambda k: [[round(v * 10) for xy in shapes[k].simplify(0.15).exterior.coords[:-1] for v in xy]]
+    return [{**b, "r": ring(row), "low": float(np.median(np.sort(corners[row][:, 2])[:8]))}] + [
+        {**b, "c": "garage", "r": ring(k), "d": turn(shapely.ops.nearest_points(shapes[row], shapes[k].centroid)[0], shapes[k].centroid)} for k in rest]
 
 
 def homes(b):
@@ -192,10 +204,14 @@ def read(raw, survey, name, area):
     tree = shapely.STRtree(shapes)
     ours = shapely.box(area[0], area[1], area[2], area[3])
     drawn = [{"r": r, "h": 28, "c": None, "g": 1} for r in ADDED if ours.contains(edge.outline({"r": r}))]
-    found = drawn + [p for b in edge.houses(source, area) if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in parts(b, shapes, corners, tree) for p in homes(p)]
+    found = drawn + [p for b in edge.houses(source, area) if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in lean(b, shapes, corners, tree) or parts(b, shapes, corners, tree) for p in homes(p)]
     for i, h in heights.measure(found, survey).items():
         found[i].update(h=round(h * 10), e=1)
         found[i].pop("g", None)
+    low = [b for b in found if "low" in b]
+    sea = heights.measure(low, survey, above_sea=True) if low else {}
+    for i, b in enumerate(low):
+        b["h"] += round((b.pop("low") - sea[i]) * 10)
     rows = [b for b in found if "t" in b]
     starts = [i for i, b in enumerate(rows) if b["t"] == 0]
     for row in (rows[i:k] for i, k in zip(starts, [*starts[1:], None])):  # one straight eaves on the base map, or with a step that the ground takes as well

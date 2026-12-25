@@ -8,6 +8,7 @@ import { DECK } from '../../yards/far-yards-plan.js';
 import { box, LOOKS as ROSENDAL } from './rosendal.js';
 import { HOUSES as STABBETORGET } from './stabbetorget.js';
 import { HOUSES as CHURCH } from './bjorkekarr-church.js';
+import { HOUSES as STOCKVAGN } from './stockvagnsgatan.js';
 
 const YELLOW = ['#d9c58e', '#d6c087'], RED = ['#9c5a44'];
 /** A long house under tiles, straight or bent. `to`: [east, north], the way its balconies face. */
@@ -86,7 +87,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [4755.8, -996, tiled(YELLOW, '#b06a44', '#efeeea', [-0.6, -0.8])], [4705.7, -947.7, tiled(YELLOW, '#a5685a', '#efeeea', [-0.6, -0.8])],
   [4836.7, -911, tiled(RED, '#cf7a45', '#e4e0d4', null, { balcony: [[-0.57, -0.82], [0.98, 0.2], [0.18, -0.98]].map((to) => ({ cols: ['#e4e0d4'], every: 4, from: 1, min: 12, to })) })], [4703.6, -838.4, tiled(YELLOW, '#c08a62', '#efeeea', [0, -1])],
   [4760.9, -950.4, { ...garages('#b57a5c'), roof: 'gabled' }],
-  ...CHURCH, ...STABBETORGET, [4827.4, -877.9, { style: PLAIN, walls: ['#8f5140'], brick: 1, roof: 'flat', felt: '#7f7a62', gates: [-1, 0.18] }],
+  ...CHURCH, ...STOCKVAGN, ...STABBETORGET, [4827.4, -877.9, { style: PLAIN, walls: ['#8f5140'], brick: 1, roof: 'flat', felt: '#7f7a62', gates: [-1, 0.18] }],
   // The school: a low pale corner, the long wing and the one along the street under tiles, six pale stacks on that, the hall with solar panels (walls white where one shows), and the house south of the yard
   [4795.65, -792.4, { style: MODERN, walls: ['#dcdcd4'], roof: 'flat', felt: '#c6d0d6', noPlant: 1 }],
   [4834.6, -802.9, { ...tiled(RED, '#e08a55'), balcony: null, roof: 'gabled', pitch: 0.5, plain: 1, stack: 0,

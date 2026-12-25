@@ -55,6 +55,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `hall`: so many rows of windows, however high the walls.
  * `hearth`: 1 for a chimney on a home under 60 m2 too.
  * `highest`: with `steep`, how many metres the ridge may rise over the eaves.
+ * `higher`: with a gabled roof and `falls`, how many metres higher the eaves are on the side away from that point: the ridge moves that way.
  * `hipAt`: [east, north], the end of the ridge towards this point is hipped; with `wings`: of the main one.
  * `hood`: a low box with a ridged roof in the middle of the ridge, [half its length, half its width, height, wall, 1 for brick, roof in another colour, colour of a row of windows round it].
  * `hues`: { cols, every }, a long front painted as several houses side by side, a new colour about every so many metres.
