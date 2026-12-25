@@ -169,7 +169,7 @@ export function* placeRows(ctx) {
     crowded, surveyed, add, skip: (x, z) => others(x, z) && !drives.read(x, z) && !(z < OTHERS[0][3] && surveyed(x, z)),
     far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true),
   });
-  yield* openGates(plots.villas, rows, taken);
+  yield* openGates(plots.villas, rows, taken, doors);
   const gardens = yield* placeGardens(ctx, plots, {
     along, add, crowded, hedged, free, rows, lawn,
     occupy: (x, z) => taken.insert([x, z], x, z, x, z),
