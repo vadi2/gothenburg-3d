@@ -60,9 +60,9 @@ BLOCKS = [
         (10.6, [1739,-22137,1765,-22126,1860,-22103,2051,-22546,2031,-22638,1967,-22666]),  # 190,2240
         (10.6, [2051,-22546,2113,-22519,2241,-22817,2129,-22865,2031,-22638]),  # 214,2269
     ]),
-    # Guldhedens studiehem: two houses in line, the southern one higher by what its shadow shows, about a metre
+    # Guldhedens studiehem: two houses in line. By its shadow the southern one is about a metre higher, which is what the ground rises
     ((4886, -28109), 8, [
         (10.9, [4886,-28109,4971,-28551,4843,-28576,4756,-28127]),  # 486,2834
-        (10.0, [4769,-28124,4736,-27951,4865,-27926,4900,-28106,4886,-28109]),  # 482,2803
+        (10.9, [4769,-28124,4736,-27951,4865,-27926,4900,-28106,4886,-28109]),  # 482,2803
     ]),
 ]

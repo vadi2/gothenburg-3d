@@ -264,6 +264,6 @@ export function settle(buildings) {
   raise(buildings);
   const n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) if (b.look === 'roundabout') Object.assign(b, { tops: topsOn(ROUNDABOUT, b.r[0]), panes: '' });
-  keepDecks(buildings, LOOKS, /^(estrid|school|geo|slab)/);
+  keepDecks(buildings, LOOKS, /^(estrid|school|geo|slab|study)/);
   return n;
 }
