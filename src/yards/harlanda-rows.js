@@ -15,7 +15,7 @@ const ROWS = [
   { grid: 'end', first: 0, sides: [[5, [7.3, 7.1, 7.5], 'lggppgpg'], [-5, [-10.2, -10.5, -10.1], 'ggggpglg']] },
 ];
 const PAVING = ['slab', 'court', 'concrete', 'slab', 'rubble'];
-const BOARDS = 2.2, HIGH = 1.7, EDGE = 0.65, TABLE = 3.3; // m from the wall that the boards reach, their height, and from the garden's far edge to the middle of the hedge; a garden less deep has no room for a table
+const BOARDS = 2.2, HIGH = 1.7, EDGE = 0.65, TABLE = 3.5; // m from the wall that the boards reach, their height, and from the garden's far edge to the middle of the hedge; a garden less deep has no room for a table
 const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 /** For BESIDE in features/pitches.js. */
@@ -45,7 +45,7 @@ for (const [i, { grid, first, sides }] of ROWS.entries()) for (const [near, far,
     if (!paved) continue;
     const u0 = u + 0.1, u1 = to - 0.1;
     ROW_GROUND.push([PAVING[Math.floor(luck * 4.99)], [spot(u0, 0), spot(u1, 0), spot(u1, paved), spot(u0, paved)]]);
-    if (deep > TABLE && luck * 7 % 1 < 0.45) ROW_TABLES.push([...spot(home(Math.min(unit * 0.64, wide - 1.3)), 1.5), Math.atan2(e, -n)]);
+    if (deep > TABLE && luck * 7 % 1 < 0.45) ROW_TABLES.push([...spot(home(Math.min(unit * 0.64, wide - 1.3)), 1.35), Math.atan2(n, e)]);
   }
   const last = homeAt(grid, first + homes.length - 1, out).to;
   ROW_BOARDS.push(['grey', HIGH, [...spot(last, 0.1), ...spot(last, 1.5)]]); // the far side of the last garden, shorter where the path bends in

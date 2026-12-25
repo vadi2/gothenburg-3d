@@ -181,7 +181,7 @@ export function* placeRows(ctx) {
   const trunk = (x, z, r) => trees.near(x, z, r).some((t) => Math.hypot(t.x - x, t.z - z) < r);
   const gardens = yield* placeGardens(ctx, plots, { along, add, crowded, hedged, free, rows, lawn, trunk, occupy });
   yield* placeRowGardens(ctx, { crowded, free }, gardens);
-  for (const [x, z, rot] of ROW_TABLES) if (!ctx.blockedAt(x, z)) gardens.table.push({ x, z, rot, luck: hash(x, z, 6) });
+  for (const [x, z, rot] of ROW_TABLES) if (!ctx.blockedAt(x, z) && !hedged(x, z, 1.4, true)) gardens.table.push({ x, z, rot, luck: hash(x, z, 6) });
   yield* placeGardenBushes(ctx, data['garden-bushes'].bushes, { free, lawn, crowded, trunk, doors, add });
 
   count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments }, gardens, {
