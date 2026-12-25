@@ -20,7 +20,7 @@ const NOT_TESTS = ['run-all', 'load-compare', 'robot-rider'];
 const LIMIT = 10 * 60_000; // per test, for one that hangs; the longest take 3 minutes on a fast machine of GitHub's and 6 on a slow one
 // The most memory each takes at any moment, in GB, measured in a full run on 25 December: a test starts only if there is room for it beside what
 // runs. The whole city takes most while it loads. Tests on a shared city take next to nothing themselves. One that is missing here counts as LITTLE.
-const MEMORY = { cinematic: 7.2, 'touch-controls': 5.9, smoke: 5.4, loading: 5, 'ride-feel': 3.4, 'live-card': 3, 'houses-drawn': 2.2, 'wet-streets': 2.1, 'harbour-decks': 1.6, later: 1.4, quality: 1.4, types: 1.2 }, LITTLE = 1, WITHOUT_BROWSER = 0.2;
+const MEMORY = { cinematic: 7.2, 'touch-controls': 5.9, smoke: 5.4, loading: 5, 'ride-feel': 3.4, 'live-card': 3, 'houses-drawn': 2.2, 'wet-streets': 2.1, 'harbour-decks': 1.6, later: 1.4, quality: 1.4, types: 1.3 }, LITTLE = 1, WITHOUT_BROWSER = 0.2;
 const LOADING = 6.4, DRAWING = 6.2, LOADED = 5.4; // a shared city; DRAWING: for the tests that draw on it, see lib/city-page.mjs
 // Tests that draw many large pictures, on all processors at once: only one of these at a time. Beside both parts of houses-drawn, cinematic was
 // not even loaded after 400 s on GitHub (25 December), and alone with smoke it had passed in 140.
@@ -71,7 +71,7 @@ const SECONDS = { // by name, one a line: two branches that each add a test rare
   'tram-boarding': 40,
   'tram-decks': 5,
   'tunnel-rides': 45,
-  types: 7,
+  types: 13,
   'updates-page': 15,
   'wet-streets': 88,
 };

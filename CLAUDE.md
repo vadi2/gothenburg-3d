@@ -17,7 +17,8 @@ three.js + Vite, no framework. Built by many parallel agents, each doing ONE tin
 - `src/bike/bike.js` — player physics + chase camera. `src/main.js` — boot, fly-over intro, HUD. Shared.
 - `tests/smoke.mjs` — boots the game headless, rides 4 s, saves screenshots, fails on any error.
 - `tests/types.mjs` — finds misspelled names, names used before they exist or hidden by another, and calls with too many arguments, without a browser: the TypeScript compiler reads our
-  plain JavaScript (`tsconfig.json`). Run `node tests/types.mjs` (7 s) after every change to code, before the slow tests. The game stays JavaScript: no types to write, no build step.
+  plain JavaScript (`tsconfig.json`). Run `node tests/types.mjs` (about 10 s) after every change to code, before the slow tests.
+  It reports only what is almost certainly wrong; if yours is right all the same, it says how to pass it. The game stays JavaScript: no types to write, no build step.
 
 ## The ctx API (see src/core/context.js)
 `ctx.load(layer)`, `ctx.heightAt(x,z)` / `ctx.setHeightFn`, `ctx.addCollider(ring, kind)`, `ctx.addPassRule`,
