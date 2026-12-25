@@ -3,7 +3,7 @@
 // aerial photo of 2023, what the roof is made of after the city's own words ("scen med stort speglande tak", October 2021). Not known, and usual: how high
 // the roofs are, how many posts carry them. The ground: yards/entrance-ground.js. Walls and hedges are in the data (pipeline/small_parks.py).
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { BASIN, COURT } from '../yards/entrance-ground.js';
+import { bar, BASIN, COURT } from '../yards/entrance-ground.js';
 
 const DEEP = 0.3;                         // m into the ground
 const FLOOR = [[-1572.3, 3105.2], [-1562.5, 3110.3], [-1571.9, 3128.2], [-1575.1, 3129], [-1582.7, 3125.1]]; // of the stage; its last side but one and its last have a step
@@ -26,16 +26,13 @@ export default {
       m.name = name; m.castShadow = m.receiveShadow = true;
       ctx.scene.add(m);
     };
-    const shape = (faces) => { // of convex faces, each seen from outside anticlockwise
-      const pos = faces.flatMap((f) => f.slice(2).flatMap((_, i) => [f[0], f[i + 1], f[i + 2]]).flat()), g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    /** A solid between two convex outlines with as many corners, clockwise from above like all outlines here. */
+    const solid = (low, y0, high, y1) => {
+      const a = low.map(([x, z]) => [x, y0, z]), b = high.map(([x, z]) => [x, y1, z]), g = new THREE.BufferGeometry();
+      const faces = [[...b].reverse(), a, ...a.map((p, i) => { const j = (i + 1) % a.length; return [a[j], p, b[i], b[j]]; })]; // each seen from outside anticlockwise
+      g.setAttribute('position', new THREE.Float32BufferAttribute(faces.flatMap((f) => f.slice(2).flatMap((_, i) => [f[0], f[i + 1], f[i + 2]]).flat()), 3));
       g.computeVertexNormals();
       return g;
-    };
-    /** A solid between two outlines with as many corners, clockwise from above like all outlines here. */
-    const solid = (low, y0, high, y1) => {
-      const a = low.map(([x, z]) => [x, y0, z]), b = high.map(([x, z]) => [x, y1, z]);
-      return shape([[...b].reverse(), a, ...a.map((p, i) => { const j = (i + 1) % a.length; return [a[j], p, b[i], b[j]]; })]);
     };
     const prism = (ring, y0, y1) => solid(ring, y0, ring, y1);
     /** Moves every side of an outline inwards by d. */
@@ -43,10 +40,8 @@ export default {
       const [mx, mz] = [0, 1].map((k) => ring.reduce((s, p) => s + p[k], 0) / ring.length);
       return ring.map(([x, z]) => { const l = Math.hypot(x - mx, z - mz); return [x + ((mx - x) / l) * d * Math.SQRT2, z + ((mz - z) / l) * d * Math.SQRT2]; });
     };
-    const bar = (ax, az, bx, bz, wide) => { const l = Math.hypot(bx - ax, bz - az), u = (-(bz - az) / l) * (wide / 2), v = ((bx - ax) / l) * (wide / 2); return [[ax - u, az - v], [bx - u, bz - v], [bx + u, bz + v], [ax + u, az + v]]; };
-    const disc4 = (x, z, r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
-    const post = (x, z, y0, y1, r) => new THREE.CylinderGeometry(r, r, y1 - y0, 10).toNonIndexed().translate(x, (y0 + y1) / 2, z).deleteAttribute('uv');
-    const concrete = [], mirror = [], steel = [], dark = [], blue = [], bars = [], posts = [];
+    const post = (x, z, y0, y1, r, sides = 10) => new THREE.CylinderGeometry(r, r, y1 - y0, sides).toNonIndexed().translate(x, (y0 + y1) / 2, z).deleteAttribute('uv');
+    const concrete = [], mirror = [], steel = [], dark = [], blue = [], bars = []; // bars: what stops a bicycle, two ends and a radius
 
     // The stage: its floor lies level with the yard behind it, and a step runs along the two sides that face the park.
     const stage = highest(FLOOR.slice(1, 3)) + 0.04, foot = lowest(FLOOR) - DEEP, [corner, west, south] = [FLOOR[4], FLOOR[0], FLOOR[3]];
@@ -55,7 +50,7 @@ export default {
       mirror.push(solid(ring, y, inset(ring, slope), y + up));
       const [a, b, c, d] = ring, at = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; // the joints between its sheets, from below
       for (const [p, q, r, s] of [[a, b, d, c], [b, c, a, d]]) for (let n = Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / SHEET), k = 1; k < n; k++) dark.push(prism(bar(...at(p, q, k / n), ...at(r, s, k / n), 0.02), y - 0.004, y + 0.01));
-      for (const [x, z] of feet) { steel.push(post(x, z, ctx.heightAt(x, z) - DEEP, y + 0.05, r)); posts.push([x, z, r]); }
+      for (const [x, z] of feet) { steel.push(post(x, z, ctx.heightAt(x, z) - DEEP, y + 0.05, r)); bars.push([x, z, x, z, r]); }
     };
     const legs = inset(ROOF, 1.4), half = (i, j) => [0, 1].map((k) => (legs[i][k] + legs[j][k]) / 2);
     canopy(ROOF, stage + HIGH, 0.55, 1.1, 0.08, [...legs, half(1, 2), half(3, 0)]);
@@ -64,7 +59,7 @@ export default {
     for (const [ax, az, bx, bz] of MIRRORS) {
       const line = [[ax, az], [bx, bz]], y = highest(line);
       mirror.push(prism(bar(ax, az, bx, bz, 0.06), y + 0.05, y + TALL - 0.04));
-      for (const t of [0, 0.5, 1]) steel.push(prism(disc4(ax + (bx - ax) * t, az + (bz - az) * t, 0.05), lowest(line) - DEEP, y + TALL)); // its frame
+      for (const t of [0, 0.5, 1]) { const x = ax + (bx - ax) * t, z = az + (bz - az) * t; steel.push(prism(bar(x - 0.05, z, x + 0.05, z, 0.1), lowest(line) - DEEP, y + TALL)); } // its frame
       steel.push(prism(bar(ax, az, bx, bz, 0.09), y + TALL - 0.05, y + TALL), prism(bar(ax, az, bx, bz, 0.09), y, y + 0.06));
       bars.push([ax, az, bx, bz, 0.06]);
     }
@@ -82,7 +77,7 @@ export default {
       concrete.push(prism(bar(ax, az, bx, bz, 0.35), ctx.heightAt(DISC[0], DISC[1]) - DEEP, rim));
     });
     const floor = ctx.heightAt(DISC[0], DISC[1]) + 0.18, flat = (g, y) => g.toNonIndexed().rotateX(-Math.PI / 2).translate(DISC[0], y, DISC[1]).deleteAttribute('uv');
-    concrete.push(new THREE.CylinderGeometry(DISC[2], DISC[2], 0.5, 48).toNonIndexed().translate(DISC[0], floor - 0.25, DISC[1]).deleteAttribute('uv'));
+    concrete.push(post(DISC[0], DISC[1], floor - 0.5, floor, DISC[2], 48));
     RINGS.forEach((r, i) => { // the outer two are broken into arcs
       for (let k = 0; k < (i ? 4 : 1); k++) dark.push(flat(new THREE.RingGeometry(r - 0.07, r + 0.07, i ? 16 : 48, 1, k * (Math.PI / 2) + i * 0.4, i ? 1.15 : 2 * Math.PI), floor + 0.006));
     });
@@ -102,6 +97,6 @@ export default {
     mesh(steel, new Lambert({ name: 'grey steel', color: '#8b9194' }), 'entrance-park-steel');
     mesh(blue, new Lambert({ name: 'table top', color: '#7d8a92' }), 'entrance-park-tables');
     mesh(dark, new Lambert({ name: 'dark stone', color: '#4a4a47' }), 'entrance-park-rings');
-    ctx.posts?.push({ kind: 'railing', items: [...bars, ...posts.map(([x, z, r]) => [x, z, x, z, r])].map(([ax, az, bx, bz, r]) => ({ x: ax, z: az, rot: 0, to: [bx - ax, bz - az], r })), parts: ({ to, r }) => [[0, 0, ...to, r]] });
+    ctx.posts?.push({ kind: 'railing', items: bars.map(([x, z, bx, bz, r]) => ({ x, z, rot: 0, part: [0, 0, bx - x, bz - z, r] })), parts: ({ part }) => [part] });
   },
 };

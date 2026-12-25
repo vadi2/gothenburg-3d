@@ -4,6 +4,7 @@ import { onGround } from './skar-play.js';
 
 /** The basin, dry as in all the photos (2021, 2023 and 2025, each in spring), and its round floor: x, z, radius. */
 export const BASIN = [[-1618.1, 3107.3], [-1632.2, 3108.6], [-1642.7, 3092.1], [-1634.9, 3079.7], [-1616.2, 3076.6], [-1608.8, 3089.2]];
+/** The court, also in pipeline/small_parks.py. */
 export const COURT = [[-1594.4, 3096], [-1583.2, 3101.6], [-1592, 3122], [-1595, 3120.6], [-1604.7, 3115.6]];
 
 /** The yard, but for the lawn with trees beside it, as in pipeline/small_parks.py. */
@@ -21,11 +22,13 @@ const LINES = [ // [m wide, ...points]
   [0.7, [-1628.6, 3146.2], [-1628.6, 3172.6]], [0.7, [-1619.6, 3146.2], [-1619.6, 3172.6]], // the walk south
   [0.5, [-1651.6, 3091.8], [-1638.6, 3073.4], [-1613.6, 3068.5], [-1611, 3069.5], [-1601.3, 3086.4], [-1612.8, 3112], [-1618.3, 3115.7], [-1635.4, 3116.3], [-1651.6, 3091.8]], // round the lawn
 ];
-/** Lines as outlines, one for each piece; a piece goes on for half its width, so that corners close. */
-const strips = (surface, lines) => lines.flatMap(([wide, ...p]) => p.slice(1).map(([bx, bz], i) => {
-  const [ax, az] = p[i], l = Math.hypot(bx - ax, bz - az), u = ((bx - ax) / l) * (wide / 2), v = ((bz - az) / l) * (wide / 2);
-  return [surface, [[ax - u - v, az - v + u], [bx + u - v, bz + v + u], [bx + u + v, bz + v - u], [ax - u + v, az - v - u]]];
-}));
+/** A line as an outline, clockwise from above; it goes on for `more` m at both ends. */
+export const bar = (ax, az, bx, bz, wide, more = 0) => {
+  const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, h = wide / 2, x = ux * more, z = uz * more;
+  return [[ax - x + uz * h, az - z - ux * h], [bx + x + uz * h, bz + z - ux * h], [bx + x - uz * h, bz + z + ux * h], [ax - x - uz * h, az - z + ux * h]];
+};
+/** One outline for each piece of a line; a piece goes on for half its width, so that corners close. */
+const strips = (surface, lines) => lines.flatMap(([wide, ...p]) => p.slice(1).map((b, i) => [surface, bar(...p[i], ...b, wide, wide / 2).reverse()]));
 
 /** A line d metres to the side of another. */
 const aside = (p, d) => p.map(([x, z], i) => {

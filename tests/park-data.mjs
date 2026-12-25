@@ -104,9 +104,9 @@ check("The golf course's bunkers lie where they do now", [[3496, 3154], [3483, 2
 const parkedTrees = stems.filter(([x, z]) => Math.hypot(x - 3299, z - 2212) < 11).length;
 check('No tree in the yard of the golf course', !parkedTrees && !forest.woods.some((w) => on(32950, -22150, w)), `${parkedTrees} trees`);
 // Small places (pipeline/small_parks.py, which goes after all other scripts). First the entrance park of Slottsskogsvallen, built after the map was drawn.
-const file = (name) => JSON.parse(readFileSync(`public/data/${name}.json`)), inPark = ([x, y]) => x > -16100 && x < -15260 && y < -30550 && y > -31400;
-check('The labyrinth at Slottsskogsvallen is of hedges, not of fences', !file('park-fences').fences.some(({ p }) => inPark(p)) && file('park-hedges').hedges.filter(inPark).length >= 15, `${file('park-hedges').hedges.filter(inPark).length} hedges`);
-check('Its walls are of concrete', file('cemetery-walls').walls.some(({ s, p }) => s === 'concrete' && inPark(p)), 'cemetery-walls.json');
+const inPark = ([x, y]) => x > -16100 && x < -15260 && y < -30550 && y > -31400, hedges = readLayer('park-hedges').hedges.filter(inPark).length;
+check('The labyrinth at Slottsskogsvallen is of hedges, not of fences', !readLayer('park-fences').fences.some(({ p }) => inPark(p)) && hedges >= 15, `${hedges} hedges`);
+check('Its walls are of concrete', readLayer('cemetery-walls').walls.some(({ s, p }) => s === 'concrete' && inPark(p)), 'cemetery-walls.json');
 const birches = forest.trees.birch.filter((v, i, l) => i % 2 === 0 && Math.hypot(v + 16340, l[i + 1] + 30920) < 330).length;
 check('Birches stand round its basin', birches >= 12, `${birches} of them`);
 const top = (x, z) => { const here = landuse.filter((l) => !['flowerbed', 'dog_park'].includes(l.c) && on(10 * x, -10 * z, l)); return (here.findLast((l) => l.new) ?? here.at(-1))?.c; }; // what is new goes on top (pack.py); a dog park has no ground of its own

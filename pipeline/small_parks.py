@@ -98,6 +98,7 @@ def ring(points):
 def main(raw="data-raw", data="public/data"):
     data = pathlib.Path(data)
     load = lambda name: json.loads((data / f"{name}.json").read_text())
+    save = lambda name, layer: (data / f"{name}.json").write_text(json.dumps(layer, separators=(",", ":")))
 
     layer = load("landuse")
     first = lambda c, x, z: next(o for o in layer["landuse"] if o["c"] == c and outline(o["r"]).contains(shapely.Point(x, -z)))
@@ -124,16 +125,14 @@ def main(raw="data-raw", data="public/data"):
     pack.write_layer(data / "roads.json", layer)
 
     layer = load("trees")
-    round_basin, birches = ring(BIRCHES), []
-    gone = [tuple(flat([p])) for p in FELLED]
-    for kind, p in layer["trees"].items():
-        here = [(x, y) for x, y in zip(p[::2], p[1::2])]
-        if kind != "birch":
-            birches += [q for q in here if round_basin.contains(shapely.Point(q[0] / 10, q[1] / 10))]
-        layer["trees"][kind] = [v for q in here if q not in gone and (kind == "birch" or q not in birches) for v in q]
-    known = layer["trees"]["birch"]
-    pairs = set(zip(known[::2], known[1::2]))
-    known += [v for q in birches + [tuple(flat([p])) for p in MORE] if q not in pairs for v in q]
+    round_basin = ring(BIRCHES)
+    gone, more = ([tuple(flat([p])) for p in points] for points in (FELLED, MORE))
+    stands = {kind: [q for q in zip(p[::2], p[1::2]) if q not in gone] for kind, p in layer["trees"].items()}
+    birches = [q for kind, here in stands.items() if kind != "birch" for q in here if round_basin.contains(shapely.Point(q[0] / 10, q[1] / 10))]
+    stands = {kind: here if kind == "birch" else [q for q in here if q not in birches] for kind, here in stands.items()}
+    known = set(stands["birch"])
+    stands["birch"] += [q for q in birches + more if q not in known]
+    layer["trees"] = {kind: [v for q in here for v in q] for kind, here in stands.items()}
     for name, points in WOODS.items():
         wood = ring(points)
         near = [g for w in layer["woods"] if (g := outline(w["r"])).dwithin(wood, 1) and not g.equals_exact(wood, 0.1)]
@@ -150,17 +149,14 @@ def main(raw="data-raw", data="public/data"):
     layer["rows"] = [{"h": "".join(b if a == "0" else a for a, b in zip(r["h"], f["h"]))} for r, f in zip(layer["rows"], found)]
     pack.write_layer(data / "canopy.json", layer)
 
-    path = data / "cemetery-walls.json"
-    layer = json.loads(path.read_text())
+    layer = load("cemetery-walls")
     ours = [{"s": MADE, "t": THICK, "p": [v for p in line for v in (*flat([p]), round((top - QUAY) * 10), HIGH, HIGH)]} for top, *line in WALLS]
     layer["walls"] = sorted([w for w in layer["walls"] if w["s"] != MADE] + ours, key=lambda w: w["p"])
-    path.write_text(json.dumps(layer, separators=(",", ":")))
+    save("cemetery-walls", layer)
 
     here = lambda p: PARK[0] < p[0] / 10 < PARK[2] and PARK[1] < -p[1] / 10 < PARK[3]
-    path = data / "park-fences.json"
-    path.write_text(json.dumps({"fences": [f for f in load("park-fences")["fences"] if not here(f["p"])]}, separators=(",", ":")))
-    path = data / "park-hedges.json"
-    path.write_text(json.dumps({"hedges": sorted([h for h in load("park-hedges")["hedges"] if not here(h)] + [flat(h) for h in HEDGES])}, separators=(",", ":")))
+    save("park-fences", {"fences": [f for f in load("park-fences")["fences"] if not here(f["p"])]})
+    save("park-hedges", {"hedges": sorted([h for h in load("park-hedges")["hedges"] if not here(h)] + [flat(h) for h in HEDGES])})
 
 
 if __name__ == "__main__":
