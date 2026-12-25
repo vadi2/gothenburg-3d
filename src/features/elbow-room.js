@@ -51,19 +51,20 @@ export function between(a, b) {
   return Math.sqrt(d) - a[4] - b[4];
 }
 
-const grids = new WeakMap(); // the list of doors: its grid, one for all who ask
+const doorTables = new WeakMap(); // the list of doors: its table, one for all who ask
 /** Waits for the doors of the houses and returns inDoorway(ax, az, bx, bz, r): does a bar stand right in front of one? */
 export function* doorways(ctx) {
   for (let n = 0; n < PATIENCE && ctx.buildings && !ctx.buildings.entrances; n++) yield true;
   const e = ctx.buildings?.entrances ?? [];
-  let doors = grids.get(e);
+  let doors = doorTables.get(e);
   if (!doors) {
-    grids.set(e, (doors = new Table(4, 2)));
+    doorTables.set(e, (doors = new Table(4, 2)));
     for (let i = 0; i < e.length; i += 2) doors.add(e[i], e[i + 1]);
   }
+  const { data } = doors;
   return ([ax, az, bx, bz, r]) => {
     const far = DOORWAY + r;
-    return doors.near((ax + bx) / 2, (az + bz) / 2, Math.hypot(bx - ax, bz - az) / 2 + far).some((o) => distSqToSegment(doors.data[o], doors.data[o + 1], ax, az, bx, bz) < far * far);
+    return doors.near((ax + bx) / 2, (az + bz) / 2, Math.hypot(bx - ax, bz - az) / 2 + far).some((o) => distSqToSegment(data[o], data[o + 1], ax, az, bx, bz) < far * far);
   };
 }
 

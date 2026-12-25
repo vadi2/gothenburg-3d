@@ -130,9 +130,18 @@ export function* placeRows(ctx) {
   };
   const taken = new Table(6, 3); // x, z and what stands there: its place in `kinds`, 0 where only nothing may grow
   taken.kinds = ['', 'hedge', 'shrubs'];
-  const spot = (x, z, kind) => { const { kinds } = taken, k = kinds.indexOf(kind); taken.add(x, z, k < 0 ? kinds.push(kind) - 1 : k); };
+  const spot = (x, z, kind) => {
+    if (!taken.kinds.includes(kind)) taken.kinds.push(kind);
+    taken.add(x, z, taken.kinds.indexOf(kind));
+  };
   const crowded = (x, z, r = 1.7) => taken.near(x, z, r).some((q) => (taken.data[q] - x) ** 2 + (taken.data[q + 1] - z) ** 2 < r * r);
-  const hedged = (x, z, r, any) => taken.near(x, z, r).some((q) => taken.data[q + 2] > 0 && (any || taken.data[q + 2] < 3) && Math.hypot(taken.data[q] - x, taken.data[q + 1] - z) < r);
+  const hedged = (x, z, r, any) => {
+    const { data: spots, kinds } = taken;
+    return taken.near(x, z, r).some((q) => {
+      const kind = kinds[spots[q + 2]];
+      return (any ? kind : kind === 'hedge' || kind === 'shrubs') && Math.hypot(spots[q] - x, spots[q + 1] - z) < r;
+    });
+  };
   const add = (x, z, dx, dz, len, kind, sort, luck, h) => {
     const many = Math.max(1, Math.ceil(len / 0.8)); // from end to end
     for (let i = 0; i <= many; i++) { const a = (i / many - 0.5) * len; spot(x + dx * a, z + dz * a, kind); }

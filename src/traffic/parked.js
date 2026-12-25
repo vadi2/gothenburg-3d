@@ -548,8 +548,8 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
         const level = away < near2 && dx * lx + dz * lz > -2 && s.near[0].count < ROOM_NEAR ? s.near : away > plain ? s.plain : s.far;
         for (const m of level) {
           if (m.count >= ROOM) continue;
-          const i = m.count++, to = m.instanceMatrix.array;
-          for (let k = 0; k < 16; k++) to[i * 16 + k] = matrices[c.at + k];
+          const i = m.count++;
+          copyMatrix(m, i, matrices, c.at);
           m.setColorAt(i, c.paint);
           m.geometry.attributes.looks.setX(i, c.looks);
         }
@@ -582,6 +582,12 @@ function block(THREE, { position, normal, color, part }) {
   return geo;
 }
 
+/** Copies the matrix that begins at `at` in `from` to place i of an InstancedMesh. By hand: subarray() would make an object each time. */
+function copyMatrix(mesh, i, from, at) {
+  const to = mesh.instanceMatrix.array;
+  for (let k = 0; k < 16; k++) to[i * 16 + k] = from[at + k];
+}
+
 /** The white lines between the bays: thin, worn, one draw call. */
 function paintedLines(ctx, room) {
   const { THREE } = ctx, geo = new THREE.PlaneGeometry(0.1, DEEP, 1, 1).rotateX(-Math.PI / 2);
@@ -601,9 +607,8 @@ function paintedLines(ctx, room) {
   mesh.name = 'parked-lines';
   mesh.count = 0; mesh.frustumCulled = false; mesh.receiveShadow = true;
   mesh.fill = (items, matrices, eye, reach) => {
-    const to = mesh.instanceMatrix.array;
     let n = 0;
-    for (const l of items) if (n < room && Math.hypot(l.x - eye.x, l.z - eye.z) < reach) { for (let k = 0; k < 16; k++) to[n * 16 + k] = matrices[l.at + k]; n++; }
+    for (const l of items) if (n < room && Math.hypot(l.x - eye.x, l.z - eye.z) < reach) copyMatrix(mesh, n++, matrices, l.at);
     mesh.count = n; mesh.visible = n > 0; mesh.instanceMatrix.needsUpdate = true;
   };
   return mesh;

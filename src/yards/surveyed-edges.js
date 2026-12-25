@@ -188,9 +188,9 @@ export function* openGates(villas, rows, taken, doors, spot) {
         });
       }
       // Free are only spots on what was cut out: another hedge or fence close by keeps its own, and each new end gets one.
-      const left = near.near(gx, gz, LONGEST).filter((r) => r.len), on = (q) => left.some((r) => spotOf(q, r));
+      const left = near.near(gx, gz, LONGEST).filter((r) => r.len), on = (x, z) => left.some((r) => spotOf(x, z, r));
       const { data } = taken;
-      for (const o of taken.near(gx, gz, half)) if (Math.hypot(data[o] - gx, data[o + 1] - gz) < half && !on([data[o], data[o + 1]])) data[o] = Infinity;
+      for (const o of taken.near(gx, gz, half)) if (Math.hypot(data[o] - gx, data[o + 1] - gz) < half && !on(data[o], data[o + 1])) data[o] = Infinity;
       for (const q of ends) spot(...q);
       return true;
     });
@@ -201,7 +201,7 @@ export function* openGates(villas, rows, taken, doors, spot) {
 }
 
 /** Is this one of the spots of a row? */
-function spotOf([x, z], r) {
+function spotOf(x, z, r) {
   const dx = Math.sin(r.rot), dz = Math.cos(r.rot);
   return Math.abs((x - r.x) * dx + (z - r.z) * dz) <= r.len / 2 + 0.01 && Math.abs((x - r.x) * dz - (z - r.z) * dx) < 0.1;
 }
@@ -230,7 +230,7 @@ function dropStubs(rows, near, doors, taken) {
     if (long >= ALONE || !run.some(byDoor)) continue;
     for (const r of run) {
       const { data, kinds } = taken;
-      for (const o of taken.near(r.x, r.z, r.len / 2 + 0.1)) if (kinds[data[o + 2]] === r.kind && spotOf([data[o], data[o + 1]], r)) data[o] = Infinity; // a gate stands only between two spots that are taken: see gardens.js
+      for (const o of taken.near(r.x, r.z, r.len / 2 + 0.1)) if (kinds[data[o + 2]] === r.kind && spotOf(data[o], data[o + 1], r)) data[o] = Infinity; // a gate stands only between two spots that are taken: see gardens.js
       r.len = 0;
     }
   }

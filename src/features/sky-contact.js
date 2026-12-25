@@ -12,15 +12,15 @@ export default {
   name: 'contact',
   order: 95, // after people and traffic, so that the patches do not trail behind
   init(ctx) {
-    const { THREE, camera } = ctx, own = new Grid(20), lists = [];
-    const standing = new Table(20, 7, Float32Array); // x, z, half its width and length, turn, how dark, number of its list
+    const { THREE, camera } = ctx, own = new Grid(20);
+    const standing = new Table(20, 7, Float32Array); // x, z, half its width and length, turn, how dark, its place in ctx.posts
     let taken = 0, work = null, still = [], added = false, wait = 0;
     const last = new THREE.Vector3(Infinity, 0, 0);
     const patches = createPatches(ctx);
 
-    /** Sorts one list of ctx.posts into the grid. away(x, z): is it indoors for the night? A bar of the footprint becomes a box: half width, half length, turn. */
-    function* sort(list) {
-      const { kind, items, parts, shade } = list, dark = DARK[kind] ?? OTHER, from = lists.push(list) - 1;
+    /** Sorts one list of ctx.posts, the one at `from`, into the grid. away(x, z): is it indoors for the night? A bar of the footprint becomes a box: half width, half length, turn. */
+    function* sort(from) {
+      const { kind, items, parts, shade } = ctx.posts[from], dark = DARK[kind] ?? OTHER;
       if (shade) { for (const s of shade) own.insert(s, s.x, s.z, s.x, s.z); return; } // knows better: { x, z, top, w, l, turn, dark }
       let n = 0;
       for (const it of items) {
@@ -42,7 +42,7 @@ export default {
     ctx.onUpdate((dt) => {
       if (work || taken < ctx.posts.length) {
         ctx.spare(() => {
-          work ||= sort(ctx.posts[taken++]);
+          work ||= sort(taken++);
           if (work.next().done) work = null;
           added = true;
           return !work && taken === ctx.posts.length;
@@ -60,7 +60,7 @@ export default {
         for (const i of standing.near(eye.x, eye.z, REACH + 3)) {
           const [x, z, w, l, turn, dark, from] = standing.data.subarray(i, i + 7);
           if (!close(x, z)) continue;
-          const { away, foot } = lists[from];
+          const { away, foot } = ctx.posts[from];
           still.push({ x, z, w, l, turn, dark, away, foot });
         }
         for (const p of own.near(eye.x, eye.z, REACH + 3)) if (close(p.x, p.z)) still.push(p);
