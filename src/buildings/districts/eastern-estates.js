@@ -86,7 +86,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [4795.65, -792.4, { style: MODERN, walls: ['#dcdcd4'], roof: 'flat', felt: '#c6d0d6', noPlant: 1 }],
   [4834.6, -802.9, { ...tiled(['#e3dcc8'], '#e08a55'), brick: 0, balcony: null, roof: 'gabled', pitch: 0.5, plain: 1, stack: 0,
     chimneys: [{ at: [0.13, 0.48, 0.6, 0.97], off: 0.15, size: [0.45, 0.4], up: 0.8, col: '#cfdad4' }, { at: [0.53], off: 0.15, size: [0.6, 0.45], up: 0.9, col: '#c4615a' }] }],
-  [4887.7, -786.85, flat(['#dcdcd4'], '#c3cac4', { style: MODERN, noPlant: 1, solar: { at: [ // the walls: white where one shows
+  [4886.25, -786.85, flat(['#dcdcd4'], '#c3cac4', { style: MODERN, noPlant: 1, solar: { at: [ // the walls: white where one shows
     [4872.8, -810, 4875.8, -799, 3.6], [4876.2, -813, 4880.3, -799, 1.8], [4880.9, -822, 4891.6, -789, 3.2], [4883.2, -797.2, 4887.4, -783.6, 4.9], [4879, -787, 4881, -780.7, 4.6], [4880.7, -778.1, 4885.2, -760.7, 6.4],
     [4890.3, -782.1, 4898.3, -756.9, 6.6], [4896.7, -784.5, 4904.7, -759.4, 5.8]] } })],
   [4838.1, -739.6, southern],
