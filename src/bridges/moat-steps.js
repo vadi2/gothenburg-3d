@@ -1,7 +1,7 @@
 // The sunken corner of Kungstorget by the moat: a triangle of setts one high step below the square, slabs round it, and by its eastern side
 // a recess with a step down to the water. The outline and the place of the recess are read off the city's aerial photo of 2025, the rest off
 // a photo (docs/reference/moat-sides.md); heights, and how long and deep the recess is, are guesses. No three.js here.
-import { SLABS, drawTownWall } from './moat.js';
+import { SLAB as THICK, SLABS, drawTownWall } from './moat.js';
 
 const DOWN = 0.42, SLAB = 1.4, LEDGE = 1;                    // m: the high step, the slabs along the water, those along the step
 const RECESS = { from: 2.5, to: 7.5, deep: 1.4, step: 0.5, above: 0.3 }; // m from the northern end, inwards, the step in it; how high the landing lies above the water
@@ -20,8 +20,17 @@ const beyond = ([x, z]) => (x - W[0]) * -step[1] + (z - W[1]) * step[0];
 const near = (x, z) => x > 110 && x < 145 && z > 515 && z < 540;
 /** Is this spot in the corner, or less than 0.3 m from it? */
 export const inCorner = (x, z) => near(x, z) && beyond([x, z]) > -0.3;
-/** What is cut out of the ground [x, z, ...], out over the water, so that no sliver is left. */
-export const HOLE = [off(W, inW, -0.3), off(T, inT, -0.3), off(E, inE, -0.3)].flat();
+const back = [step[1], -step[0]]; // from the step towards the square
+const [endE, endW] = [off(E, inE, 0.56), off(W, inW, 0.56)];
+/** What is cut out of the ground [x, z, ...], out over the water, so that no sliver is left, and below the slabs above the step, so that none shows through. */
+export const HOLE = [off(W, inW, -0.3), off(T, inT, -0.3), off(E, inE, -0.3), endE, off(endE, back, LEDGE - 0.1), off(endW, back, LEDGE - 0.1), endW].flat();
+/** Moves lamps [east, north, ... in dm] that stand in the corner on to the slabs above the high step. */
+export function lampsAbove(flat = []) {
+  for (let i = 0; i + 1 < flat.length; i += 2) {
+    const at = [flat[i] / 10, -flat[i + 1] / 10], back = beyond(at) + LEDGE * 0.8;
+    if (inCorner(...at)) [flat[i], flat[i + 1]] = [Math.round((at[0] + step[1] * back) * 10), Math.round((at[1] - step[0] * back) * -10)];
+  }
+}
 /** What the bike cannot ride into. */
 export const EDGE = [...W, ...T, ...E];
 
@@ -49,7 +58,9 @@ export function drawCorner(structure, ground, water, foot) {
   shore(W, T, inW, inT);
   shore(T, r, inT, nE);
   shore(s, E, nE, inE);
-  level('plaza', floor, off(W, inW, SLAB), off(T, inT, SLAB), off(E, inE, SLAB), off(E, inE, SLAB));
+  level('setts', floor, off(W, inW, SLAB), off(T, inT, SLAB), off(E, inE, SLAB), off(E, inE, SLAB));
+  // The end of the lower slabs, where they stick out beside the wall that goes on.
+  for (const [p, q] of [[W, inW], [E, inE]]) wall(off(p, q, -0.14), off(p, q, 0.1), slabs - THICK, floor);
   // The recess: a step, a landing at the water, and the walls round them.
   const landing = water + above, half = (floor + landing) / 2, at = (d) => [off(r, nE, d), off(s, nE, d)], [r0, s0] = at(-0.14), [r1, s1] = at(deep - tread), [r2, s2] = at(deep), [r3, s3] = at(deep + 0.7);
   level('granite', landing, r0, s0, s1, r1);
@@ -61,9 +72,17 @@ export function drawCorner(structure, ground, water, foot) {
   wall(r2, r0, foot, slabs);
   wall(s0, s2, foot, slabs);
   // The high step, and the slabs above it. They end where those of the walls beside it begin.
-  const [w0, e0] = [off(W, inW, -0.14), off(E, inE, -0.14)], [w1, e1] = [off(W, inW, 0.56), off(E, inE, 0.56)], back = [step[1] * LEDGE, -step[0] * LEDGE];
-  quad('granite', [w0, floor], [e0, floor], [e0, end + SLABS], [w0, top + SLABS]);
-  const [w2, e2] = [w1, e1].map(([x, z]) => [x + back[0], z + back[1]]);
-  quad('granite', [w1, top + SLABS], [e1, end + SLABS], [e2, end + SLABS], [w2, top + SLABS]);
-  quad('granite', [e2, end - 0.1], [w2, top - 0.1], [w2, top + SLABS], [e2, end + SLABS]);
+  // In pieces, as the square is not quite flat: each corner lies on the ground there.
+  const rows = [-0.14, 0.56].map((d) => [off(W, inW, d), off(E, inE, d)]), pieces = 16;
+  rows.push(rows[1].map((c) => off(c, back, LEDGE)));
+  const spot = ([a, b], i) => [a[0] + (b[0] - a[0]) * i / pieces, a[1] + (b[1] - a[1]) * i / pieces];
+  const on = (c) => ground(...off(c, back, beyond(c) > -0.5 ? LEDGE : 0.2)) + SLABS; // the ground is cut open up to their back edge
+  const line = (i) => rows.map((row) => { const c = spot(row, i); return [c, on(c)]; });
+  for (let i = 0; i < pieces; i++) {
+    const [a, b] = [line(i), line(i + 1)], low = ([c, y], by) => [c, y - by];
+    quad('granite', [a[0][0], floor], [b[0][0], floor], b[0], a[0]);
+    quad('granite', a[0], b[0], b[1], a[1]);
+    quad('granite', a[1], b[1], b[2], a[2]);
+    quad('granite', low(b[2], 0.12), low(a[2], 0.12), a[2], b[2]);
+  }
 }
