@@ -16,15 +16,22 @@ const sum = { poses: 0, off: 0, left: 0, wall: 0, car: 0, each: 0, foot: 0, post
 
 const others = (row, r) => row.filter((o) => o !== r).map((o) => ({ x: o.x, z: o.z, vx: Math.sin(o.h) * o.v, vz: Math.cos(o.h) * o.v, room: 0.36, who: o }));
 const z60 = (r) => r.z > 60 && r.z < 72; // on the crossing of that test
-/** Metres that r is beside the path it rides, less than 0 on it, and whether it is on the left half of one where there is a right one. */
+/** Metres that r is beside the path it rides, less than 0 on it, and whether it is on the left half of one where there is a right one: of the piece that r is beside, not of one that ended behind r. */
 function beside(r) {
-  let best = Infinity, left = false;
+  let best = Infinity, left = false, past = Infinity, near = Infinity;
   for (const { xz, mid, half, base } of r.route.slice(0, 4)) for (let k = 0; k + 3 < xz.length; k += 2) {
     const [ax, az, bx, bz] = xz.subarray(k, k + 4), l = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / l, uz = (bz - az) / l;
-    const t = Math.max(0, Math.min(l, (r.x - ax) * ux + (r.z - az) * uz)), d = Math.hypot(r.x - ax - ux * t, r.z - az - uz * t) - Math.abs(mid) - half;
-    if (d < best) { best = d; left = base > mid && (r.z - az) * ux - (r.x - ax) * uz < mid - 0.2; }
+    const on = (r.x - ax) * ux + (r.z - az) * uz, t = Math.max(0, Math.min(l, on)), d = Math.hypot(r.x - ax - ux * t, r.z - az - uz * t) - Math.abs(mid) - half, beyond = Math.abs(on - t);
+    best = Math.min(best, d);
+    if (beyond < past || (beyond === past && d < near)) { past = beyond; near = d; left = base > mid && (r.z - az) * ux - (r.x - ax) * uz < mid - 0.2; }
   }
   return [best, left];
+}
+{ // Just past where a divided path runs on, round a slight bend, as one of 2.6 m without a side for people on foot: as at (1861, 1014), where many wait for the cars.
+  const path = (xz, mid, half) => ({ xz: Float32Array.from(xz), mid, half, base: mid + half * 0.5 }), route = [path([-7.1, -2.8, 0, 0], 0.99, 1.31), path([0, 0, 6.1, 1], 0, 1.3)];
+  const side = (x, right) => beside({ x: x - 0.16 * right, z: 0.16 * x + right, route })[1], at = [0.4, 0.8, 1.2, 2, 4];
+  const wrong = at.filter((x) => side(x, 0.7)), missed = at.filter((x) => !side(x, -0.7));
+  check('left and right are told apart where paths meet', !wrong.length && !missed.length, `on the right, but called left: ${wrong.length} of ${at.length}; on the left, but not seen: ${missed.length}`);
 }
 { // Everywhere in the city, without anybody else: 1500 of them for two minutes each.
   let seed = 7, all = 0, off = 0, left = 0, worst = 0, there = '';
