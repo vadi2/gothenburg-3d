@@ -6,8 +6,8 @@ data-raw holds osm_ways.json and kerbs.json of extract_layout.py. build_city.py 
 Without it every ordinary street gets a pavement on both sides, a lane between wooden houses too. OpenStreetMap says for each side whether there is one
 (sidewalk=no, left, right; sidewalk:left=no), or that the pavement is a path of its own. Where the map says nothing, the city's survey answers: between a kerb
 and a garden wall, fence or hedge (plot-edges.json) less than TIGHT behind it nobody can walk. That is decided for a whole side of a street, for drives and gates
-leave gaps, but where the far edge of a pavement is measured it stays. Between a street and
-a busway beside it nobody walks either, if the map does not say so. Of the length that the
+leave gaps, but where the far edge of a pavement is measured it stays. Nor does anybody
+walk between a street and a busway beside it, where the map says nothing. Of the length that the
 survey alone would call bare and that has a tag, the tag says so too for 93 in 100, or 85 if pavements that are paths of their own count against it.
 "np" is a list of pairs: dm along the street, as it is drawn, and which sides have no pavement from there on: 1 the left, 2 the right, 3 both, 0 neither.
 A lane (LANE) without any has no kerb either: 7. src/features/street-index.js reads it.
@@ -119,7 +119,7 @@ def said_before(np, metres):
 
 
 class Busways:
-    """Those of busways.py with a width of their own; the others share the trams' tracks, or nobody knows where they end."""
+    """Those of busways.py with a width of their own; the others share the trams' tracks, are as wide as any service road, or nobody knows where they end."""
 
     def __init__(self, segs):
         own = [s for s in segs if s["t"] == "road" and s["c"] == "service" and s.get("no") == ONLY_BUSES and s.get("w")]
@@ -165,14 +165,16 @@ def fix(segs, ways, kerbs, walls):
                 (ux, uz), (vx, vz) = heading(line, line.length * share), heading(shapes[k], shapes[k].project(at))
                 if ux * vx + uz * vz < 0:  # drawn the other way round
                     bits, open_ = (b ^ (LEFT | RIGHT) if b in (LEFT, RIGHT) else b for b in (bits, open_))
-            for bit in asks:
-                if open_ & bit and busways.beside(line, line.length * share, 1 if bit == LEFT else -1, s.get("w", 65) / 20):
+            for bit, places in asks.items():
+                side, half = 1 if bit == LEFT else -1, s.get("w", 65) / 20
+                if not open_ & bit:
+                    continue
+                if busways.beside(line, line.length * share, side, half):
                     bits |= bit
                     none["beside a busway"] += line.length / n
-            sides.append(bits)
-            for bit, places in asks.items():
-                if open_ & ~bits & bit and not beside(own, line, line.length * share, 1 if bit == LEFT else -1, s.get("w", 65) / 20 + OWN):
+                elif not beside(own, line, line.length * share, side, half + OWN):
                     places.append(i)
+            sides.append(bits)
         for bit, places in asks.items():
             step = line.length / n
             for at in survey.tight(line, 1 if bit == LEFT else -1, s.get("w", 65) / 20, [(i + 0.5) * step for i in places]) if places else ():
@@ -199,5 +201,5 @@ if __name__ == "__main__":
     ways, kerbs = (json.loads((raw / f"{name}.json").read_text(encoding="utf-8")) for name in ("osm_ways", "kerbs"))
     none = fix(layer["segments"], ways, kerbs, plots(data))
     pack.write_layer(path, layer)
-    lanes, survey = none.pop("lanes", 0), none.pop("by the survey", 0)
-    print(f"{sum(none.values()) / 1000:.1f} km of street side without a pavement:", ", ".join(f"{c} {m / 1000:.1f}" for c, m in none.most_common()), f"; {lanes / 1000:.1f} km of lanes without a kerb. {survey / 1000:.1f} km of side by the survey alone")
+    lanes, survey, buses = (none.pop(k, 0) for k in ("lanes", "by the survey", "beside a busway"))
+    print(f"{sum(none.values()) / 1000:.1f} km of street side without a pavement:", ", ".join(f"{c} {m / 1000:.1f}" for c, m in none.most_common()), f"; {lanes / 1000:.1f} km of lanes without a kerb. {survey / 1000:.1f} km of side by the survey alone, {buses / 1000:.1f} km beside a busway")

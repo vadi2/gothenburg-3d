@@ -17,12 +17,13 @@ from shapely.ops import unary_union
 import pack
 from cycle_paths import Lines, line_of, marks, read
 from street_access import ONLY_BUSES, heading
-from street_widths import EDGE, USUAL, beyond
+from street_widths import EDGE, USUAL, kerb
 
 NEAR = 3.0            # m between the street and its way on the map: street_middles.py has moved some
 ON_TRACKS = 2.5, 0.7  # m from the middle of a track, and the share of the street that lies so near
 REACH = 9.0           # m from the middle to the kerb, at most
-SHARE = 0.4           # of the places along it that must have both kerbs
+SHARE, LEAST = 0.4, 3 # of the places along it that must have both kerbs, and how many at least
+MIDDLE = 0.5          # m that the drawn line may lie off the middle: further off, wider asphalt would cover the nearer kerb
 WIDTH = {True: (3.2, 5.5), False: (5.5, 9.0)}  # m, one-way or not: anything else is a bus station or another street's kerb
 USUALLY = 40          # dm: a service road in road-width.js
 SAME = 4              # dm: closer to that than this is left as it is
@@ -66,7 +67,7 @@ def fix(segs, ways, kerbs):
         if line.intersection(tracks).length > ON_TRACKS[1] * line.length:
             found["on tracks"] += line.length
             continue
-        w = s.get("w") or width(line, edges, streets, bool(ow)) if not s.get("br") else None
+        w = None if s.get("br") else s.get("w") or width(line, edges, streets, bool(ow))
         found["measured" if w else "as usual"] += line.length
         if w and abs(w - USUALLY) >= SAME:
             s["w"] = w
@@ -75,15 +76,11 @@ def fix(segs, ways, kerbs):
 
 def width(line, edges, streets, one_way):
     """dm from kerb to kerb, or None if it cannot be told."""
-    at, whole = marks(line), []
-    for m in at:
-        sides = [edges.beside(m, side, REACH) for side in (1, -1)]
-        others = [beyond(streets, m, side) for side in (1, -1)]
-        if all(d and not (o and o < d) for d, o in zip(sides, others)):
-            whole.append(sum(sides))
-    if not whole or len(whole) < SHARE * len(at):
+    at = marks(line)
+    both = [(a, b) for m in at for a, b in [[kerb(edges, streets, m, side, REACH) for side in (1, -1)]] if a and b]
+    if len(both) < max(LEAST, SHARE * len(at)) or abs(sorted((a - b) / 2 for a, b in both)[len(both) // 2]) > MIDDLE:
         return None
-    w = sorted(whole)[int(len(whole) * 0.4)]
+    w = sorted(a + b for a, b in both)[int(len(both) * 0.4)]
     low, high = WIDTH[one_way]
     return round(w * 10) if low <= w <= high else None
 
