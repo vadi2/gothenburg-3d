@@ -41,13 +41,13 @@ const edged = (bed) => {
   const dx = (bx - ax) / long, dz = (bz - az) / long, u = bed.map(([x, z]) => x * dx + z * dz), v = bed.map(([x, z]) => z * dx - x * dz), low = Math.min(...v), across = Math.max(...v) - low;
   const narrow = across < 1.2, wide = narrow ? 0.45 : 0.62, ring = bed.flat(), rows = [];
   const clear = (x, z) => pointInRing(x, z, ring) && sides.every(([px, pz, qx, qz]) => distSqToSegment(x, z, px, pz, qx, qz) > (0.38 * wide + 0.12) ** 2);
-  for (let w = narrow ? low + across / 2 : low + 0.4; w < low + across; w += narrow ? across : 0.1) {
+  for (let w = narrow ? low + across / 2 : low + 0.5; w < low + across; w += narrow ? across : 0.1) {
     const before = rows.length;
     for (let a = Math.min(...u), from = null; from !== null || a < Math.max(...u); a += 0.1) {
       const free = clear(a * dx - w * dz, a * dz + w * dx);
       if (free) from ??= a;
       else if (from !== null) {
-        const mid = (from + a - 0.1) / 2, len = a - 0.1 - from + 0.3; // the first and the last stand 0.4 m in from the ends of a row
+        const mid = (from + a - 0.1) / 2, len = a - 0.1 - from + 0.3; // the first and the last stand 0.16 m or more in from the ends of a row
         if (len > 0.7) rows.push([mid * dx - w * dz, mid * dz + w * dx, dx, dz, len, undefined, wide]);
         from = null;
       }

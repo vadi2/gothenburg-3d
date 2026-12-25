@@ -152,8 +152,10 @@ export function* placeRows(ctx) {
     return !ctx.blockedAt(x, z) && !(road && road.dist < (road.seg.width || 2) / 2 + room) && !hit && !doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR);
   };
   const stones = new Grid(4); // the walls, fences and steps there by now
-  for (const { x, z, rot, len, kind, wide = 0.36 } of [...rows, ...steps.rows]) {
-    if (['hedge', 'shrubs', 'bush'].includes(kind)) continue;
+  const courts = new Grid(32);
+  for (const row of COURT_ROWS) courts.insert(row, row[0], row[1], row[0], row[1]);
+  for (const list of [rows, steps.rows]) for (const { x, z, rot, len, kind, wide = 0.36 } of list) {
+    if (['hedge', 'shrubs', 'bush'].includes(kind) || !courts.near(x, z, 16).length) continue;
     const a = Math.max(0, len / 2 - 0.1), dx = a * Math.sin(rot), dz = a * Math.cos(rot);
     stones.insert([x - dx, z - dz, x + dx, z + dz, wide / 2], x - a, z - a, x + a, z + a);
   }
@@ -162,7 +164,7 @@ export function* placeRows(ctx) {
     const steps = Math.max(4, Math.ceil(len / 0.3)), at = (k) => (k / steps - 0.5) * len;
     const court = i >= GARDEN_ROWS.length + ROW_HEDGES.length; // their beds have edges of stone
     let best = [0, 0], aside = 0;
-    for (const by of wide ? [0, 0.1, -0.1] : [0]) { // small shrubs a little to the side, if a path touches their bed
+    for (const by of wide ? [0, 0.1, -0.1] : [0]) { // small shrubs a little to the side, if a path or a wall is too near
       for (let k = 0, from = 0; k <= steps; k++) {
         if (!(wide ? [0] : [-0.45, 0, 0.45]).every((o) => bare(x + dx * at(k) - dz * (o + by), z + dz * at(k) + dx * (o + by), wide ? 0.05 : 0.4)) || (court && byStone(x + dx * at(k) - dz * by, z + dz * at(k) + dx * by, 0.38 * (wide ?? 1)))) from = k + 1;
         else if (k - from > best[1] - best[0]) [best, aside] = [[from, k], by];
@@ -171,7 +173,7 @@ export function* placeRows(ctx) {
     const mid = (at(best[0]) + at(best[1])) / 2, long = at(best[1]) - at(best[0]);
     if (long <= 0.6) continue;
     const row = add(x + dx * mid - dz * aside, z + dz * mid + dx * aside, dx, dz, long, hedge ? 'hedge' : 'shrubs', 'bed', hash(x, z, 5), hedge ?? 0.6 + 0.3 * (i % 3) / 2);
-    if (wide) row.wide = wide;
+    if (wide) row.wide = row.small = wide; // small: also what one runs into, and how far they stand aside
   }
 
   // Round the places to sit: a hedge or shrubs along the back, and often at one side.
