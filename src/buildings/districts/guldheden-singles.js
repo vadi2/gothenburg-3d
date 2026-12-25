@@ -35,7 +35,7 @@ export const LOOKS = {
   // The halls: white edges round low roofs.
   gsHall: metal({ style: LAMELLA, roof: 'gabled', pitch: 0.12, plain: 1, sober: 1 }, '#d9dad6', '#7b8286'),
   gsHallFlat: flat('#a9aeb0', '#868c91', '#dfe2e2'),
-  gsLong: tiled({ style: LAMELLA, roof: 'hipped', wings: 1, pitch: 0.4, plain: 1 }, '#d9b99a', '#8f8575'), // 342,3079: the wall shows, a pale orange
+  gsLong: tiled({ style: LAMELLA, roof: 'hipped', bend: 1, tiles: 1, pitch: 0.4, plain: 1 }, '#d9b99a', '#8f8575'), // 342,3079: the wall shows, a pale orange
   // Garages, stores and transformers: roofs with moss, of pale or dark felt, white; the white ones on Frölundaborgs allé have red walls (2025).
   gsMoss: flat(PLASTER, '#83733f', '#d9d8d2'),
   gsMossDark: flat('#8f897d', '#776a50', '#6b6353'),

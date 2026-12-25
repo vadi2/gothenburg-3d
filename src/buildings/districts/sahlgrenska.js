@@ -59,6 +59,7 @@ export const LOOKS = {
   shTiledBrown: brick(ridged({ pitch: 0.8, felt: '#8d6455' })),
   // Pale houses with low grey roofs, and those of sheet and concrete.
   shPale: { style: LAMELLA, walls: ['#d3cfc4'], ...ridged({ pitch: 0.3, sheet: '#8a9399' }), plain: 1, sober: 1 },
+  shPaleTurned: { style: LAMELLA, walls: ['#d3cfc4'], roof: 'hipped', bend: 1, pitch: 0.3, sheet: '#8a9399', plain: 1, sober: 1 },
   shPaleFlat: { style: LAMELLA, walls: ['#cfc9bb'], ...flat('#c5c7c4'), plain: 1, sober: 1 },
   shYellow: brick(flat(DARK, '#8a8d8c'), '#bfa77c'),
   shYellowCopper: brick(ridged({ pitch: 0.25, sheet: GREENS }), '#bfa77c'),
@@ -79,7 +80,7 @@ const HOUSES = [
   [-362, 2658, 'shKiosk'], [-433, 2719, 'shNew'], [-486, 2839, 'shNew'], [-381, 2723, 'shCopperFlat'], [-405, 2739, 'shNew'], [-382, 2860, 'shNew'], [-194, 2880, 'shNew'],
   [-222, 2838, 'shDark'], [-180, 2913, 'shDark'], [-458, 2802, 'shDark'], [-365, 2908, 'shDark'], [-430, 2769, 'shNew'],
   [-402, 2870, 'shNurses'], [-554, 2725, 'shOld'], [-538, 2731, 'shOld'], [-570, 2729, 'shOld'], [-580, 2735, 'shCopperFlat'], [-554, 2712, 'shCopperFlat'], [-604, 2726, 'shYellowCopper'], [-619, 2701, 'shYellowCopper'], [-612, 2736, 'shYellow'], [-570, 2760, 'shCopper'], [-614, 2754, 'shDark'], [-579, 2699, 'shDark'], [-655, 2695, 'shTiled'],
-  [-617, 2781, 'shPale'], [-572, 2827, 'shPale'], [-458, 2686, 'shPale'], [-332, 2685, 'shBridge'], [-337, 2620, 'shBridge'], [-350, 2564, 'shBridge'],
+  [-617, 2781, 'shPaleTurned'], [-572, 2827, 'shPale'], [-458, 2686, 'shPale'], [-332, 2685, 'shBridge'], [-337, 2620, 'shBridge'], [-350, 2564, 'shBridge'],
   [-531, 2564, 'shTiled'], [-411, 2597, 'shTiledBrown'], [-494, 2579, 'shCopper'], [-475, 2578, 'shCopper'], [-650, 2450, 'shHome'], [-629, 2473, 'shHome'], [-616, 2462, 'shHome'], [-613, 2491, 'shHome'], [-592, 2485, 'shHomeNew'], [-608, 2454, 'shPaleFlat'],
   [-238, 2961, 'shDark'], [-163, 2977, 'shYellow'], [-189, 2973, 'shYellow'], [-123, 3010, 'shYellow'], [-141, 2955, 'shYellow'],
   [-529, 2476, 'shDental'], [-466, 2479, 'shDental'], [-433, 2519, 'shDental'], [-485, 2507, 'shDentalMiddle'], [-249, 2515, 'shYellowCopper'], [-368, 2529, 'shPaleFlat'],
