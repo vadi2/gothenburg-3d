@@ -1,4 +1,5 @@
 // Small pill below the sound button, top left: clock, stop and start, time-of-day slider and rain toggle. Key T opens/closes it.
+import { t } from '../core/i18n.js';
 import { formatTime } from './sky-model.js';
 
 const CSS = `
@@ -20,9 +21,9 @@ const CSS = `
 export function addControls({ sky }, onOpen) {
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: CSS }));
   const ui = Object.assign(document.createElement('div'), { id: 'sky-ui', className: 'closed' });
-  ui.innerHTML = `<button type="button" title="Time and weather (T)" aria-expanded="false"></button><button type="button" class="run"></button>
-    <input type="range" min="0" max="23.75" step="0.25" aria-label="Time of day">
-    <label><input type="checkbox"> Rain</label>`;
+  ui.innerHTML = `<button type="button" title="${t('Time and weather (T)')}" aria-expanded="false"></button><button type="button" class="run"></button>
+    <input type="range" min="0" max="23.75" step="0.25" aria-label="${t('Time of day')}">
+    <label><input type="checkbox"> ${t('Rain')}</label>`;
   const [button, run, range, label] = ui.children;
   const check = label.firstElementChild;
   const toggle = () => {
@@ -53,7 +54,7 @@ export function addControls({ sky }, onOpen) {
     shown = now;
     button.textContent = text;
     run.textContent = (held ?? sky.running) ? '❚❚' : '▶';
-    run.title = (held ?? sky.running) ? 'Stop the clock' : 'Let the clock run';
+    run.title = (held ?? sky.running) ? t('Stop the clock') : t('Let the clock run');
     run.setAttribute('aria-label', run.title);
     if (held === null && document.activeElement !== range) range.value = sky.time;
     check.checked = !!sky.rain;

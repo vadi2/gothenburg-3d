@@ -2,6 +2,7 @@
 // Starts after the player can already ride; the map itself is drawn by a worker (src/ui/map/).
 // Click it or press M for the full map (src/ui/map/full-map.js), + and - to zoom, N for north-up.
 import { pointInRing, ringBounds } from '../core/geo.js';
+import { t } from '../core/i18n.js';
 import { isGameKey } from '../core/keys.js';
 import { DISTRICTS } from '../ui/map/districts.js';
 import { drawLabels } from '../ui/map/draw-labels.js';
@@ -83,9 +84,9 @@ export default {
 function buildUi() {
   const canvas = document.createElement('canvas');
   canvas.id = 'minimap';
-  canvas.title = 'Open the map (M)';
+  canvas.title = t('Open the map (M)');
   canvas.setAttribute('role', 'button');
-  canvas.setAttribute('aria-label', 'Open the map');
+  canvas.setAttribute('aria-label', t('Open the map'));
   canvas.style.cssText = `position:fixed;top:12px;right:12px;width:min(max(${SIZE}px,17vh),32vw,40vh);aspect-ratio:1;`
     + 'border-radius:50%;cursor:pointer;box-shadow:0 2px 10px #0006;user-select:none;';
   document.body.append(canvas);
@@ -146,7 +147,7 @@ function draw(ui, map, s, northUp, stations) {
     const a = rot + (q * Math.PI) / 8, dx = Math.sin(a), dy = -Math.cos(a), m = R - band / 2;
     if (q % 4 === 0) {
       g.fillStyle = q === 0 ? '#ff8a70' : '#f3efe6';
-      g.fillText('NESW'[q / 4], dx * m, dy * m + 0.5); // letters stay upright
+      g.fillText(t('NESW')[q / 4], dx * m, dy * m + 0.5); // letters stay upright
     } else {
       const h = q % 2 ? 2 : 3.5;
       g.beginPath();

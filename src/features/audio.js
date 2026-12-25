@@ -15,6 +15,7 @@
 // The instruments are in src/audio/synth.js; `node tests/audio.mjs` measures them.
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { t } from '../core/i18n.js';
 import { outsideTunnel } from '../core/tram-tunnels.js';
 import { settStreet, stoneStreet } from '../core/street-stone.js';
 import { createSynth } from '../audio/synth.js';
@@ -455,7 +456,7 @@ html.touch #sound-volume { left: 56px; } /* no key help button there */
 #sound-volume input:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: -4px; border-radius: 6px; }
 #sound .waves, #sound.on .cross { display: none; }
 #sound.on .waves { display: inline; }`;
-  root.innerHTML = `<button type="button" id="sound-toggle" aria-label="Sound" title="Sound on or off (V)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" d="M2 6h2.5L8 3v10L4.5 10H2z"/><path class="waves" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.4 6.4 0 0 1 0 9"/><path class="cross" d="m11 6 4 4m0-4-4 4"/></svg></button><div id="sound-volume"><input type="range" min="5" max="100" step="5" aria-label="Volume" title="Volume"></div>`;
+  root.innerHTML = `<button type="button" id="sound-toggle" aria-label="${t('Sound')}" title="${t('Sound on or off (V)')}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" d="M2 6h2.5L8 3v10L4.5 10H2z"/><path class="waves" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.4 6.4 0 0 1 0 9"/><path class="cross" d="m11 6 4 4m0-4-4 4"/></svg></button><div id="sound-volume"><input type="range" min="5" max="100" step="5" aria-label="${t('Volume')}" title="${t('Volume')}"></div>`;
   document.head.append(style);
   document.body.append(root);
   return { root, button: root.querySelector('button'), slider: root.querySelector('input') };

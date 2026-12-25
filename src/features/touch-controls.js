@@ -5,6 +5,8 @@
 // Appears on coarse-pointer devices, or on the first touch on hybrid laptops. It drives the bike through
 // player.autopilot, only while a finger is down, and never replaces an autopilot set by somebody else.
 
+import { t } from '../core/i18n.js';
+
 const REACH = 56;            // px from stick centre to full deflection
 const DEAD = 0.14;
 export const STICK_SIDE = 0.6; // the left part of the screen that starts the stick while riding
@@ -52,11 +54,11 @@ export default {
     root.hidden = true;
     root.innerHTML = `
       <div class="stick"><div class="knob"></div></div>
-      <button type="button" class="small fly">Fly</button>
-      <button type="button" class="small street">To street</button>
-      <button type="button" class="sprint">Sprint</button>
-      <div class="hint">Tap a street to land<br>Drag to move · pinch to zoom · twist to turn</div>
-      <div class="around">Drag here to look around</div>`;
+      <button type="button" class="small fly">${t('Fly')}</button>
+      <button type="button" class="small street">${t('To street')}</button>
+      <button type="button" class="sprint">${t('Sprint')}</button>
+      <div class="hint">${t('Tap a street to land')}<br>${t('Drag to move · pinch to zoom · twist to turn')}</div>
+      <div class="around">${t('Drag here to look around')}</div>`;
     document.body.appendChild(root);
     const el = (cls) => root.querySelector(`.${cls}`);
     const stickEl = el('stick'), knob = el('knob'), sprintBtn = el('sprint'), hint = el('hint'), around = el('around');
