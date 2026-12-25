@@ -178,35 +178,62 @@ const doorway = (d) => `eastEstateDoors${d}`;
 for (let d = 0; d < 8; d++) LOOKS[doorway(d)] = { style: PLAIN, walls: SHED_WALLS, roof: 'flat', gates: [Math.cos((d * Math.PI) / 4), Math.sin((d * Math.PI) / 4)] };
 
 /**
- * The 29 rows of Robertshöjd south of Spåntorget (1961 to 1963): eight homes each, `d` in far-houses.json the way their fronts look, `t` the place in the row from left to right. Two and two share a wall with
- * a chimney of each on either side of the ridge; the homes at the ends are wider. A shed in dark boards runs from every party wall to the lane, a fence closes the yard beside it: all this as in the photo.
- * Red brick with pale joints, white windows, doors and eaves, brown boards and brown-black sheds are what the residents' own rules prescribe. Which window is where is a guess.
+ * Rows cut into homes: `d` in far-houses.json is the way their fronts look, `t` the place in the row from left to right.
+ * The 29 rows of Robertshöjd south of Spåntorget (1961 to 1963) have eight homes each. Two and two share a wall with a chimney of each on either side of the ridge; the homes at the ends are wider. A shed in dark
+ * boards runs from every party wall to the lane: all this as in the photo from above. Red brick, low roofs, boards on the upper part of the gables, dark sheds behind white posts and a white edge, windows that join a
+ * French one with a white panel, glass porches towards the garden: as in the photos and the text of the city museum's programme. Where in the wall each window is, and who has a porch, is a guess.
  */
-const TRIM = '#eceae3', BOARDS = '#5b4231', SOOT = '#2e2825', FELT = '#7c8688';
-const shed = (u, w) => ({ box: SOOT, roof: FELT, u, w, h: 2.2, deep: 4.6 }), fence = (u, w) => ({ box: SOOT, u, w, h: 1.5, off: 4.5, deep: 0.1 });
-const pane = (win, u, w, y) => ({ win, u, w, y }), UP = [3.05, 4.15], DOWN = [0.95, 2.15];
-const FRONT = [{ board: BOARDS, raised: 1, u: 1.95, w: 1.45, y: [0.1, 2.6] }, { door: TRIM, u: 2.2, w: 0.95, over: 1 }, pane(2, 3.75, 1.4, DOWN), pane(1, 0.7, 0.9, UP), pane(2, 3.2, 1.7, UP)];
-const GARDEN = [pane(3, 0.6, 2.6, [0.4, 2.2]), { door: TRIM, u: 3.6, w: 0.9, glass: 1 }, pane(2, 0.8, 1.6, UP), pane(2, 3.3, 1.6, UP)];
-/** A home `wide` metres wide; `end`: the first or the last of its row; `left`: its sheds stand at its left edge, seen from the street, else at the right one. */
+const TRIM = '#eceae3', BOARDS = '#4a382d', SOOT = '#2e2825', FELT = '#7c8688';
+const pane = (win, u, w, y) => ({ win, u, w, y }), DOWN = [0.95, 2.15], UP = [3.1, 4.25], flip = (wide, parts) => parts.map((p) => ({ ...p, u: wide - p.u - p.w }));
+const french = (u) => [pane(2, u, 1.5, UP), { board: TRIM, raised: 1, u: u + 0.8, w: 0.7, y: [2.45, 3.02] }];
+const FRONT = [{ door: '#6b4a35', u: 2.2, w: 0.95, over: 1 }, pane(2, 3.75, 1.4, DOWN), ...french(3.3), pane(1, 2.2, 0.55, [3.65, 4.25])];
+const GARDEN = [{ door: TRIM, u: 3.75, w: 0.9, glass: 1 }, pane(2, 0.7, 1.4, UP), ...french(3.2)], WINDOW = pane(3, 0.6, 2.6, [0.4, 2.2]), PORCH = { box: TRIM, roof: TRIM, u: 0.4, w: 3, h: 2.35, deep: 2.2, win: 4, y: [0.95, 2.05] };
 function rowHome(d, t) {
-  const first = t === 0, last = t === 7, end = first || last, wide = end ? 7.8 : 5.6, left = d !== 3, a = (d * Math.PI) / 4, to = [Math.cos(a), Math.sin(a)];
-  const flip = (parts) => parts.map((p) => ({ ...p, u: wide - p.u - p.w }));
-  const yard = left ? (first ? [fence(0.2, 5.9), shed(6.1, 1.7)] : [shed(0, 1.7), fence(2.9, wide - 2.9)]) : last ? [shed(0, 1.7), fence(1.7, 5.9)] : [fence(0, wide - 2.9), shed(wide - 1.7, 1.7)];
-  const street = [...(left && !first ? FRONT : flip(FRONT)), ...yard], garden = end ? [...GARDEN, pane(1, 5.4, 0.9, UP), pane(2, 5.2, 1.5, DOWN)] : GARDEN;
-  // Seen from the street, the chimney is 2.2 m from the wall to its neighbour in a home at the end, else beside the wall that it shares with its twin; `at` runs from west to east
-  const twin = t % 2 ? 1 : 0, along = end ? (first ? 0.72 : 0.28) : twin ? 0.92 : 0.08, east = -to[1] > 0, at = [east ? along : 1 - along], back = (twin === 1) === left ? 1 : -1, north = to[1] > 0 ? 1 : -1;
-  return { style: LAMELLA, walls: ['#9a6250'], brick: 1, blind: 1, plain: 1, roof: 'gabled', pitch: 0.42, ridge: [-to[1], to[0]], sober: 1, stack: 0, cap: TRIM, soffit: TRIM,
-    chimneys: [{ at, off: 0.18 * back * north, size: [0.42, 0.36], up: 0.9, col: '#dcdad4' }, ...(end ? [{ at, off: 0.72 * north, size: [0.25, 0.25], up: 0.6, col: '#dcdad4' }] : [])],
-    terrace: { unit: wide, white: TRIM, alike: 1, fronts: [{ to, parts: street }, { to: to.map((c) => -c), parts: twin ? garden : flip(garden) }] } };
+  const first = t === 0, last = t === 7, end = first || last, wide = end ? 7.8 : 5.6, left = d !== 3, a = (d * Math.PI) / 4, to = [Math.cos(a), Math.sin(a)]; // `left`: its shed stands at its left edge, seen from the lane
+  const post = (u) => ({ box: TRIM, u, w: 0.12, h: 2, off: 4.7, deep: 0.08 }), gate = left ? wide - 1.3 : 0.2;
+  const yard = [{ box: SOOT, roof: FELT, u: left ? 0 : wide - 1.7, w: 1.7, h: 2.2, deep: 4.6 }, { box: SOOT, roof: TRIM, u: 0, w: wide, h: 1.95, off: 4.62, deep: 0.08 }, post(gate), post(gate + 1)];
+  const back = [...GARDEN, d === 1 || (t * 3 + d) % 4 === 0 ? PORCH : WINDOW, ...(end ? [pane(1, 6.1, 0.6, [3.65, 4.25]), pane(2, 5.3, 1.5, DOWN)] : [])];
+  // Seen from the lane, the chimney is 2.2 m from the wall to its neighbour in a home at the end, else beside the wall that it shares with its twin; `at` runs from west to east
+  const twin = t % 2 === 1, along = first ? 0.72 : last ? 0.28 : twin ? 0.92 : 0.08, at = [-to[1] > 0 ? along : 1 - along], north = Math.sign(to[1]), side = twin === left ? north : -north;
+  return { style: LAMELLA, walls: ['#9a6250'], brick: 1, blind: 1, plain: 1, street: 1, roof: 'gabled', pitch: 0.32, ridge: [-to[1], to[0]], sober: 1, stack: 0, soffit: BOARDS, tip: BOARDS,
+    chimneys: [{ at, off: 0.18 * side, size: [0.42, 0.36], up: 0.9, col: '#dcdad4' }, ...(end ? [{ at, off: 0.72 * north, size: [0.25, 0.25], up: 0.6, col: '#dcdad4' }] : [])],
+    terrace: { unit: wide, white: TRIM, alike: 1, fronts: [{ to, parts: [...(left && !first ? FRONT : flip(wide, FRONT)), ...yard] }, { to: to.map((c) => -c), parts: twin ? back : flip(wide, back) }] } };
 }
-const rowName = (d, t) => `eastEstateRow${d}x${t}`;
+/**
+ * The rows and pairs at Sörensens gata, Sågställaregatan and Bandsågsgatan (H. Hultén, begun in 1956): pale upright boards, plain white frames, tiles, a small chimney for each home; garages in dark level boards with white doors.
+ * All this as in the museum's photo and text, which are black and white: the colours are a guess, and so is where each window is. A small porch under tiles stands beside most garages in the photo from above.
+ */
+const PALE = ['#e4dfcf', '#dccfa8', '#d5d9d6', '#e6e3da', '#c9d0c6'], TILED = '#a8654a', CHIMNEY = '#8d5244';
+const wooden = (wall, more) => ({ style: WOOD, walls: [wall], gable: wall, roof: 'gabled', pitch: 0.5, sober: 1, stack: 0, ...more });
+const chimney = (at) => [{ at, off: 0, size: [0.4, 0.32], up: 0.8, col: CHIMNEY }];
+function boardHome(d, t) {
+  const wall = PALE[(t * 3 + (t >> 2) + d) % PALE.length], a = (d * Math.PI) / 4, to = [Math.cos(a), Math.sin(a)];
+  const boards = { board: wall, raised: 1, u: 0, w: 6.9, y: [0.2, 5.15] }; // a blind wall is smooth
+  const front = [boards, { box: wall, roof: TILED, u: 0.5, w: 1.9, h: 2.4, deep: 1.5, door: '#6b4a35' }, pane(2, 3.4, 1.5, DOWN), pane(2, 0.9, 1.2, UP), pane(2, 4.4, 1.2, UP)];
+  const back = [boards, pane(3, 0.7, 2.4, [0.6, 2.15]), { door: TRIM, u: 3.8, w: 0.9, glass: 1 }, pane(1, 5.4, 0.8, DOWN), pane(2, 0.9, 1.4, UP), pane(2, 4.2, 1.4, UP)];
+  return wooden(wall, { blind: 1, ridge: [-to[1], to[0]], chimneys: chimney([0.75]), terrace: { unit: 6.9, white: TRIM, alike: 1, fronts: [{ to, parts: front }, { to: to.map((c) => -c), parts: back }] } });
+}
+const rowName = (d, t) => `eastEstateRow${d}x${t}`, HOMES = { 1: 16, 2: 15, 5: 14 }; // how many homes the rows at Sörensens gata have, by the way they look
+const boardName = (d, t) => `eastEstateBoards${d}x${t}`, SORENSEN = [4770, -740, 4960, -580]; // x0, z0, x1, z1, m
 for (const d of [1, 3, 7]) for (let t = 0; t < 8; t++) LOOKS[rowName(d, t)] = rowHome(d, t);
+for (const [d, n] of Object.entries(HOMES)) for (let t = 0; t < n; t++) LOOKS[boardName(d, t)] = boardHome(+d, t);
+PALE.forEach((wall, i) => { LOOKS[`eastEstatePair${i}`] = wooden(wall, { chimneys: chimney([0.3, 0.7]) }); });
+for (let d = 0; d < 8; d++) LOOKS[`eastEstateGarage${d}`] = { ...LOOKS[doorway(d)], walls: ['#4b3d33', '#5a4636', '#453a34'] };
+
+/** The look of a house by where it stands and by d and t, if it has one. */
+function byPlace(b, x, z) {
+  const sorensen = x > SORENSEN[0] && x < SORENSEN[2] && z > SORENSEN[1] && z < SORENSEN[3];
+  if (b.t !== undefined) return sorensen ? boardName(b.d, b.t) : rowName(b.d, b.t);
+  if (sorensen && b.c === 'garage' && b.d !== undefined) return `eastEstateGarage${b.d}`;
+  if (sorensen && b.c === 'terrace') return `eastEstatePair${Math.abs(Math.round(x + z)) % PALE.length}`;
+  return b.d === undefined ? null : doorway(b.d);
+}
 
 export function settle(buildings) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
-    if (b.d !== undefined && !b.look) { b.look = b.t === undefined ? doorway(b.d) : rowName(b.d, b.t); n++; continue; }
-    const r = b.r[0], x = r[0] / 10, z = -r[1] / 10;
+    const r = b.r[0], x = r[0] / 10, z = -r[1] / 10, look = b.look ? null : byPlace(b, x, z);
+    if (look) { b.look = look; n++; continue; }
     if (b.c !== 'allotment_house' || b.look || !b.e || x < COLONY[0] || x > COLONY[2] || z < COLONY[1] || z > COLONY[3]) continue;
     const area = Math.abs(signedArea(r)) / 100;
     if (area >= SMALL[0] && area < SMALL[1]) { b.look = 'eastEstateCottage'; n++; }
