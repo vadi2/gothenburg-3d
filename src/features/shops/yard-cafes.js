@@ -42,11 +42,11 @@ export const inYard = (x, z) => YARDS.some(({ at, along, size }) => {
   const dx = x - at[0], dz = z - at[1], u = dz * Math.sin(along) - dx * Math.cos(along), v = dx * Math.sin(along) + dz * Math.cos(along);
   return u > -1 && u < size[0] && v > -1 && v < size[1];
 });
-const TOP = 0.742, SEAT = 0.46, FAR = 220; // m: table tops, seats, and how far away the furniture is still drawn
-const LONG = [[-1, 0, 1, 0, 0.36], [-0.95, -0.62, 0.95, -0.62, 0.17], [-0.95, 0.62, 0.95, 0.62, 0.17]];
+export const TOP = 0.742, SEAT = 0.46, FAR = 220; // m: table tops, seats, and how far away the furniture is still drawn
+export const LONG = [[-1, 0, 1, 0, 0.36], [-0.95, -0.62, 0.95, -0.62, 0.17], [-0.95, 0.62, 0.95, 0.62, 0.17]];
 const SMALL = [[-0.66, 0, 0.66, 0, 0.22], [0, 0, 0, 0, 0.32]], BOX = [[-0.6, 0, 0.6, 0, 0.24]];
 // Two who come together face each other. [across, back, which way they look from the table's own direction]
-const SIX = [0, 0.66, -0.66].flatMap((x) => [[x, 0.64, 0], [x, -0.64, Math.PI]]);
+export const SIX = [0, 0.66, -0.66].flatMap((x) => [[x, 0.64, 0], [x, -0.64, Math.PI]]);
 const FOUR = SIX.filter(([x]) => x);
 const WOODS = ['#a9855a', '#9c7a52', '#b08f66', '#8f7350'], CHAIRS = ['#b58c5c', '#3c4a44', '#8d9a94', '#c9b48e'], CLOTHS = ['#e2dccb', '#d9cfb8', '#5f6d63'];
 const DECK = ['#6f675c', '#645c52', '#7a7166'], RAIL = '#232527', RAIL_HIGH = 1.12, PAVING = 0.21; // paving lies up to 0.18 above ctx.heightAt
