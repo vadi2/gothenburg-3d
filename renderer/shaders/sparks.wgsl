@@ -30,7 +30,7 @@ fn image(v: vec3f) -> vec3f {
   // Lights hang on twigs finer than a pixel, which one frame hits and the next one misses: without a memory they all would twinkle.
   // That memory is for twigs only. Who walks past hides the light at once, and it is remembered as it was: else lights shine through people.
   let d = length(v) - 0.12; var seen = showing(e.xy, d); var hidden = 0.0; let was = shows[i];
-  if (i < P.fixed) { hidden = passing(e.xy, d); if (hidden > 0.99) { return; } seen = min(seen / (1.0 - hidden), 1.0); }
+  if (i < P.fixed) { hidden = passing(e.xy, d); if (hidden > 0.99) { if (P.keep == 0.0) { shows[i] = 0.0; } return; } seen = min(seen / (1.0 - hidden), 1.0); }
   if (was > 0.0) { seen = mix(seen, was - 1.0, P.keep); } shows[i] = seen + 1.0;
   draw(s.at, s.r, s.color * P.scale, seen * (1.0 - hidden));
 }
@@ -43,9 +43,9 @@ fn showing(c: vec2f, d: f32) -> f32 {
 }
 /// How much of the same pixels shows somebody or something that moves, nearer than that.
 fn passing(c: vec2f, d: f32) -> f32 {
-  var some = 0.0; let m = vec2i(floor((c + 0.5) * vec2f(P.traced) / vec2f(P.res)));
-  for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) { let o = m + vec2i(x, y); if (any(o < vec2i(0)) || any(o >= vec2i(P.traced))) { continue; } let k = u32(o.y) * P.traced.x + u32(o.x); if (film[k].direct.w > 0.5 && guide[k].w <= d) { some += 1.0 / 9.0; } } }
-  return some;
+  var some = 0.0; var all_ = 0.0; let m = vec2i(floor((c + 0.5) * vec2f(P.traced) / vec2f(P.res)));
+  for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) { let o = m + vec2i(x, y); if (any(o < vec2i(0)) || any(o >= vec2i(P.traced))) { continue; } let k = u32(o.y) * P.traced.x + u32(o.x); all_ += 1.0; if (film[k].direct.w > 0.5 && guide[k].w <= d) { some += 1.0; } } }
+  return some / max(all_, 1.0); // of those in the picture: at its edge there are fewer
 }
 /// Adds the image of a small shining disc to the heap.
 fn draw(at: vec3f, r: f32, color: vec3f, seen: f32) {
