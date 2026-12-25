@@ -213,7 +213,7 @@ export function createMaterials(ctx) {
         waiting.delete(name);
         ctx.later(`material ${name}`, async (tools) => { await fill([name], colour, relief, tools); arrived([name]); }, { standard: true, first: true });
       }
-    });
+    }, 'materials');
   }
 
   /** Names -> { uniforms, glsl }: see the top of this file. */

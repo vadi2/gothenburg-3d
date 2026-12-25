@@ -59,8 +59,6 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   // Long houses round their yards
   [-4485.1, -3158.9, ring(CREAM, '#666160')],
   ...of(ring(WHITE, '#59645f'), [[-4482.4, -1644.7], [-4458.2, -1750.1]]),
-  ...of(tiled(BRICK, '#b8694f', { brick: 1 }), [[-2704.9, -2697.9], [-2668.7, -2645.4], [-2610.8, -2595.4]]),
-  ...of(tiled(BRICK, '#c97a58', { brick: 1, roof: 'gabled', to: SOUTH }), [[-2723.8, -2598.2], [-2681.6, -2560.9]]),
   ...of(tiled(PINK, '#d9803f'), [[-4102, -3093.6], [-4002.6, -3113.1], [-3984.2, -3150.4], [-4104.6, -3031.2], [-4102.9, -2962.1], [-4001.6, -3073.1]]),
   // Cream under orange tiles, with a shop round its southern end
   [-4080.7, -3160.7, tiled(CREAM, '#cf7a50')], ...of(tiled(CREAM, '#cf7a50', { roof: 'gabled' }), [[-4082.3, -3146.8], [-4069.2, -3158]]), [-4084.3, -3137.8, low(CREAM, '#a4504a')],
