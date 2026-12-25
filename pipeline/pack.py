@@ -50,7 +50,7 @@ SPEC = {
                   ("lines", "objects", [("c", "str"), ("p", "flat", "line")])],
     "trees": [("trees", "dict", [("k", "str"), ("p", "flat")]), ("woods", "objects", [("r", "rings")]), ("groves", "objects", [("r", "rings")])],
     "canopy": [("rows", "objects", [("h", "str")])],
-    "roofs": [("roofs", "objects", [("p", "flat"), ("k", "str")])],
+    "roofs": [("roofs", "objects", [("p", "flat"), ("k", "str"), ("w", "str")])],
     "places": [("places", "rows", [(0, "int"), (1, "int"), (2, "str")])],
 }
 IN_GIT = {"roads", "furniture", "trees"}  # still in one line, with the .bin beside it, until the open PRs that change them are in

@@ -41,19 +41,19 @@ export function* placeDoorThings(ctx) {
     if (!(++n % 400)) yield;
   }
 
-  const kerbed = (s) => KERBED.has(s.cls);
+  const kerbed = (s) => KERBED.has(s.cls), anyWay = ctx.roadsNearby(), kerbedWay = ctx.roadsNearby(kerbed);
   // The spots asked about lie close together: from where the last one was one often knows that no path, and no street with a pavement, can be near enough.
   const clear = { x: 0, z: 0, dist: 0 }; // dist: m from there to the nearest path or street, at least
   const onPath = (x, z) => {
     if (clear.dist - Math.hypot(x - clear.x, z - clear.z) > PATH + 0.01) return false;
-    const path = ctx.nearestRoad(x, z, PATH + 3);
+    const path = anyWay(x, z, PATH + 3);
     clear.x = x; clear.z = z; clear.dist = path ? path.dist : PATH + 3;
     return path !== null && path.dist < PATH && path.dist < (path.seg.width || 2) / 2 + 0.2;
   };
   const widest = data.roads.segments.reduce((w, s) => (KERBED.has(s.c) ? Math.max(w, roadWidth(s)) : w), 0), far = { x: 0, z: 0, dist: 0 };
   const onPavement = (x, z) => {
     if (far.dist - Math.hypot(x - far.x, z - far.z) > widest / 2 + PAVED + 0.01) return false;
-    const big = ctx.nearestRoad(x, z, STREET, kerbed);
+    const big = kerbedWay(x, z, STREET);
     far.x = x; far.z = z; far.dist = big ? big.dist : STREET;
     return big !== null && big.dist < big.seg.width / 2 + PAVED;
   };
