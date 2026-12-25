@@ -1,6 +1,7 @@
 // Bushes under the trees of woods that photos show to be green down to the ground (docs/reference/skansen-kronan.md): hazel, elder, rowan
 // and young maples, in clumps. The outlines are read off the photos; the single bushes are invented. Rows for yards.js, placed by place.js.
 import { inside } from './park.js';
+import { BUSHES } from '../bridges/frihamnen-shore.js';
 
 // x, z pairs, m. The trees between them: HILLS, THICKETS and SLOPE in pipeline/build_trees.py, the same outlines; Bratteråsberget's two edges are strips inside MIXED there.
 const WOODS = [
@@ -26,6 +27,7 @@ const WOODS = [
   [-3154, 274, -3161, 293, -3142, 302, -3126, 336, -3122, 368, -3132, 372, -3137, 340, -3152, 312, -3170, 296, -3165, 276],
   [-3175, 238, -3205, 254, -3250, 285, -3264, 296, -3277, 313, -3273, 325, -3262, 316, -3244, 297, -3200, 266, -3178, 252],
   [-3216, 446, -3205, 466, -3191, 466, -3191, 483, -3196, 500, -3213, 499, -3218, 472],
+  ...BUSHES, // the bank in Frihamnen
 ];
 // On top of the hill under Masthuggskyrkan: low bushes in the hollows between the bare ridges, without trees of their own. The same outlines as HOLLOWS in pipeline/build_trees.py.
 const HOLLOWS = [
