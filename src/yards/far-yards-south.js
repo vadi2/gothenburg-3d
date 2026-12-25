@@ -1,6 +1,7 @@
-// Car parks and yards of asphalt at and south of Högsbo hospital, where roads.json ends (z 4480, REAL in ../core/beyond-edge.js): the hospital, the school and its neighbours, the works by the railway, the slabs on the hill and the sports ground in the wood.
+// Car parks and yards of asphalt at and south of Högsbo hospital, where roads.json ends (z 4480, REAL in ../core/beyond-edge.js): the hospital, the school and its neighbours, the works by the railway, the slabs on the hill and the sports ground in the wood; and the works south-west of Grimmered (T70), where the height grid ends (z 5168).
 // Traced on the city's aerial photo of 2025 (CC0); format and drawing as far-yards-plan.js. North of z 4480: pipeline/asphalt_yards.py (T57).
 
+import { WORKS_YARDS } from './far-yards-grimmered.js';
 import { SCHOOL_TURF, SPORTS_ROW, SPORTS_YARD } from './sports-ground.js';
 
 export const YARDS = [
@@ -64,6 +65,7 @@ export const YARDS = [
   [[[-2683, 4864], [-2640, 4864], [-2640, 4881], [-2683, 4880]]],
   // Under the pitch east of the school, which is in ADDED of pipeline/pitches.py
   [SCHOOL_TURF],
+  ...WORKS_YARDS, // south-west of Grimmered
   [SPORTS_YARD],
 ];
 
@@ -116,5 +118,25 @@ export const ROWS = [
   [-2774, 4665.3, -2756, 4661.8, 7, 100, 12], [-2769, 4676.4, -2752, 4672.9, 7, 100, 12], [-2742.8, 4729, -2741.3, 4737, 4, 10, 80],
   [-2700.7, 4619, -2700.7, 4634, 7, 0, 65], [-2712.5, 4624, -2712.5, 4635, 5, 0, 0], [-2620, 4635.5, -2608.5, 4635.5, 5, 90, 80], [-2664, 4654.8, -2643, 4654.8, 9, 90, 40], [-2808, 4637, -2806.8, 4651, 6, 0, 20], [-2819.2, 4641, -2819, 4652.4, 5, 0, 10],
   [-2536, 4865, -2536, 4896, 13, 0, 10], [-2681, 4877.7, -2646, 4877.7, 14, 90, 30],
+  // The works south-west of Grimmered (T70): along the fence between the two yards in the west, and round the houses north of it
+  [-4240.5, 5190.7, -4203, 5174, 15, 114, 80], [-4225, 5198, -4221.5, 5208.5, 5, 20, 100], [-4335, 5205, -4326, 5222.5, 8, 27, 70], [-4171.5, 5176.5, -4165.5, 5186.5, 5, -12, 80], [-4157.5, 5212, -4153.5, 5224, 5, 15, 20], [-4154.5, 5250, -4146.5, 5247.5, 4, 105, 75],
+  // ... by the street and behind the hire firm's halls
+  [-4140, 5262, -4123.2, 5302, 17, 23, 85], [-4192, 5341, -4187.5, 5348, 4, 25, 100], [-4218, 5404, -4201.5, 5393.5, 8, 123, 100], [-4196.5, 5390.5, -4175.5, 5377, 10, 123, 100], [-4136, 5356.5, -4118, 5350, 8, 110, 75],
+  // ... round the four halls east of the street
+  [-4140, 5189, -4098, 5174, 17, 110, 35], [-4128, 5228.5, -4091, 5215, 16, 110, 60], [-4094, 5178, -4087.3, 5197, 8, 10, 55], [-4088, 5249.5, -4081, 5267, 8, 20, 65], [-4064, 5335.5, -4053.5, 5361, 10, 22, 35], [-4050, 5330, -4050, 5348, 7, 0, 0],
+  // ... and the car dealer's: along its fence, before the hall, and what waits for a buyer in the south
+  [-4155.5, 5380.5, -4142.5, 5375, 6, 110, 100], [-4139, 5373, -4097.5, 5358, 17, 110, 97], [-4090, 5366, -4074.5, 5410, 18, 19, 97], [-4143.5, 5409, -4131.5, 5438, 12, 0, 95],
+  [-4130.7, 5441, -4123.2, 5464, 10, 15, 97], [-4125.1, 5441, -4118.2, 5462, 9, 15, 97], [-4119.5, 5441, -4112.7, 5462, 9, 15, 97], [-4101, 5419, -4084, 5413, 7, 107, 70], [-4112.3, 5425, -4105.3, 5422.8, 4, 107, 100], [-4127, 5434.5, -4113.5, 5429, 6, 107, 85],
+  [-4101, 5434, -4092.5, 5426.5, 5, -30, 95], [-4096.5, 5437, -4083.5, 5425.5, 7, -30, 97], [-4092, 5440, -4081, 5430, 6, -30, 97],
   SPORTS_ROW,
+];
+
+/** What stands in those yards, as BLOCKS of far-yards-plan.js: containers, skips and piles, and the blue lifts of the hire firm. All heights are a guess. */
+export const BLOCKS = [
+  [-4271.5, 5205.5, 6, 2.5, 2.6, 110, '#cfc9ba'], [-4268.3, 5204.3, 6, 2.5, 2.6, 110, '#9db4c0'], [-4304, 5251.7, 4.5, 2.2, 1.5, -65, '#8a7f74'], [-4188, 5263.5, 6, 2.5, 1.6, 20, '#7a6a58'], [-4196, 5268, 4, 3, 2.4, 20, '#2d6f94'],
+  [-4214.5, 5290, 6, 2.4, 2, 15, '#5c6470'], [-4222.5, 5316, 6, 2.4, 1.5, -70, '#c0903c'], [-4214, 5311, 6, 2.4, 1.5, -70, '#6b5648'], [-4209, 5310, 6, 2.4, 2, -70, '#3f5a48'], [-4228.5, 5323.5, 7, 2.4, 1.6, -65, '#8e959a'],
+  [-4130.3, 5458.4, 4, 3, 2.4, 15, '#3c6f91'], [-4126.5, 5466.5, 5, 2.5, 2.4, -75, '#b9bfc2'], [-4138.5, 5483.5, 6, 2.5, 2.6, 30, '#34708f'], [-4146, 5486.5, 6, 2.5, 2.6, 30, '#34708f'],
+  [-4054, 5275.5, 6, 2.6, 2.6, 5, '#2a55a0'], [-4050.5, 5280.5, 3.2, 2.5, 1.6, 0, '#35688f'], [-4050.4, 5284, 3.2, 2.5, 1.6, 0, '#35688f'], [-4055, 5220.5, 5.5, 2.5, 2.6, 90, '#c05a34'], [-4048.5, 5323, 5, 4, 1.4, 5, '#2a5a9a'],
+  // a lift: its body on wheels, and the arm folded over it
+  ...Array.from({ length: 13 }, (_, i) => [-4145 + i * 2.35, 5321.5 - i * 0.8]).flatMap(([x, z], i) => [[x, z, 2.8, 1.6, 1.1, 105, '#33393d'], [x, z, 5.4, 0.5, 0.6, 105, i % 3 ? '#2c5f91' : '#c9cdce', 1.3]]),
 ];
