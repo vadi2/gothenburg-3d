@@ -4,7 +4,7 @@
 import { INDUSTRY, MODERN, STONE } from '../styles.js';
 import { settleHouses } from './settle.js';
 import { ROOF_LIGHTS, withPanels } from './campus-panels.js';
-import { CHEMISTRY } from './chalmers-roofs.js';
+import { CHEMISTRY, LECTURE_ROOM, MATHEMATICS, PHYSICS } from './chalmers-roofs.js';
 
 const COPPER = '#8ea896', BRICKS = ['#7b5243', '#73493c', '#805847'];
 
@@ -27,7 +27,7 @@ export const LOOKS = {
   schoolLow: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: '#4a4e53', board: 0.5, deck: ['#4a4e53'] },
   tankHall: { style: INDUSTRY, walls: ['#b3b5b0'], roof: 'gabled', pitch: 0.07, sheet: '#c6cbcd' },
   tank: { style: INDUSTRY, walls: ['#7b5243'], brick: 1, roof: 'round', pitch: 0.4, sheet: '#ccd1d3' },
-  tankOffice: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'hipped', sheet: '#7c9c8d' },
+  tankOffice: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'hipped', sheet: '#9db5a4' },
   tankBrown: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'hipped', pitch: 0.3, sheet: '#7d7464' },
   tankVaults: { style: INDUSTRY, walls: ['#a9a69e'], roof: 'flat', cap: '#a9a69e', deck: ['#a3a099'] },
   // Upright windows close together, taller ones on the ground floor; up one end a strip of glass and white panels in turn.
@@ -52,6 +52,9 @@ export const LOOKS = {
 for (const [name, base] of [['schoolGlass', 'schoolGlass'], ['courtSquare', 'courtSquare'], ['campusWest', 'campusSquares'], ['campusEast', 'campusSquares'],
   ['schoolNorth', 'schoolTower'], ['schoolSouth', 'schoolTower'], ['schoolRow', 'schoolTower']]) LOOKS[name] = withPanels(LOOKS[base], name);
 LOOKS.campusWest.works = CHEMISTRY;
+LOOKS.campusMaths = { ...LOOKS.campusSquares, works: MATHEMATICS };
+LOOKS.campusLecture = { ...LOOKS.campusRows, works: LECTURE_ROOM };
+LOOKS.campusPhysics = { ...LOOKS.campusRows, works: PHYSICS };
 LOOKS.lightHall = { style: MODERN, walls: ['#cfbd95'], seed: 60, roof: 'flat', cap: '#8f9698', deck: ['#bcb7a8'], noPlant: 1, solar: { at: ROOF_LIGHTS } };
 
 const CAMPUS = [440, -2350, 870, -1760], NORTH = [400, -1760, 640, -1500]; // west, south, east, north in metres
@@ -73,9 +76,9 @@ const PARTS = [
   // Chemistry and mathematics, cut by pipeline/blocks/johanneberg.py, then physics and its neighbours: roofs as in the photo.
   [569.2, 1802.7, 'campusWest', 0, 0, '#9a6a5c', 7], [623.9, 1805.2, 'campusEast', 0, 0, '#9a6a5c', 5], [615.2, 1786.7, 'campusRows', 0, 0, '#a9b4bf', 1],
   [671, 1787.8, 'campusRows', 0, 0, '#8a9496', 1],
-  [641.6, 1890.5, 'campusSquares', 0, 0, '#857062', 4], [616.7, 1923.5, 'campusRows', 0, 0, '#4a5054', 2],
-  [553.5, 1881, 'campusRows', 0, 0, '#e2dfda'], [556, 1940, 'campusSquares', 0, 0, '#7b858b'],
-  [657.2, 2368.2, 'schoolLow'], [764, 2195, 'schoolLow'], [720, 2148, 'courtSquare'],
+  [641.6, 1890.5, 'campusMaths', 0, 0, '#857062', 4], [616.7, 1923.5, 'campusLecture', 0, 0, '#4a5054', 2],
+  [553.5, 1881, 'campusPhysics', 0, 0, '#e2dfda'], [556, 1940, 'campusSquares', 0, 0, '#7b858b'],
+  [657.2, 2368.2, 'schoolLow'], [764, 2195, 'schoolLow'], [720, 2148, 'courtSquare', 0, 0, '#565d61'],
   [488, 1542, 'lightHall'],
 ];
 const within = ([x0, y0, x1, y1], x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;

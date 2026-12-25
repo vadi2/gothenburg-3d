@@ -17,6 +17,8 @@ export const JOHANNEBERG_GROUND = [
   // West of the school of architecture: grey-pink setts between two rows of trees, and red ones south of them.
   ['johannebergSetts', [[516, 2152], [526, 2147], [529.6, 2152], [543, 2184], [531.2, 2189.4]], null, OVER],
   ['johannebergRed', [[531.2, 2189.4], [543, 2184], [551, 2184], [550, 2192], [553, 2201.8], [542.5, 2206.5], [537, 2199]], null, OVER + 0.05],
+  // The yard of electronics: planks in its sunny half.
+  ['johannebergPlanks', [[723, 2117], [739.3, 2109.8], [748.7, 2129.8], [742.8, 2132.6], [741.6, 2130], [732, 2134.4]], null, OVER],
   ...[ // beds between the parked cars and the slab at 917,2339
     [[897.7, 2313.0], [900.3, 2311.9], [905.4, 2323.8], [902.8, 2324.9]],
     [[904.2, 2328.1], [906.8, 2327.0], [910.9, 2336.7], [908.3, 2337.8]],
