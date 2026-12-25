@@ -75,8 +75,8 @@ export const LOOKS = {
   seDeck: hall(['#a9aaa6'], { felt: '#a3a19d', cap: '#b9bab6', noPlant: 1 }),
   // Its open sides as in parking-west.js: dark between bands of concrete.
   seDeckOpen: {
-    style: INDUSTRY, plain: 1, blind: 1, paved: 1, street: 1, hall: 4, walls: ['#3b3c3c'], gable: '#3b3c3c', bands: { col: '#a9aaa6', from: 0, to: 0.4 }, roof: 'flat', deck: ['#a3a19d'], cap: '#b9bab6', board: 1, noPlant: 1, works: DECK,
-    tower: [stairs(14.8, [2518.6, -4322.6, 2523.9, -4322.3, 2524.4, -4329.8, 2518.9, -4330]), stairs(14.8, [2553.3, -4392.4, 2556.7, -4392.2, 2557.1, -4399, 2553.7, -4399.2])],
+    style: INDUSTRY, plain: 1, blind: 1, paved: 1, street: 1, hall: 4, walls: ['#3b3c3c'], gable: '#3b3c3c', bands: { col: '#8d8e8a', from: 0, to: 0.4 }, roof: 'flat', deck: ['#85847f'], cap: '#9b9c98', board: 1, noPlant: 1, works: DECK,
+    tower: [stairs(15.8, [2518.6, -4322.6, 2523.9, -4322.3, 2524.4, -4329.8, 2518.9, -4330]), stairs(15.8, [2553.3, -4392.4, 2556.7, -4392.2, 2557.1, -4399, 2553.7, -4399.2])],
   },
 
   seShop: hall(['#b4b5b2'], { felt: GREY }),
@@ -106,7 +106,7 @@ const HOUSES = {
   seLong: [[2557.9, 4254.6]],
   seK21: [[2591.6, 4253.8]],
   seDeck: [[2964.6, 4611.9]],
-  seDeckOpen: [[2534.9, 4360]],
+  seDeckOpen: [[2534.9, 4360, 130, 1]], // a guess: at 12 m, as in the data, the hill came through the roof in its south-western corner
   seHotelMid: [[2601.6, 4345.9]],
   seHotelLow: [[2587.2, 4352.4]],
   seTower: [[2604.1, 4381.2]],
@@ -140,7 +140,7 @@ const HOUSES = {
 };
 
 export function settle(buildings) {
-  const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look])), LOOKS);
+  const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z, ...height]) => [x, z, look, ...height])), LOOKS);
   for (const b of buildings) if (b.look === 'seDeckOpen') b.rc = undefined; // `deck` instead of the colour in the layer 'roofs'
   return found;
 }

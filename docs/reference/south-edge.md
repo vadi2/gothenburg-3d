@@ -18,6 +18,8 @@ footbridge over the street, not a house.
 **Guessed**
 - Every wall: the photo looks straight down. Halls have pale sheet, offices bands of windows, the square houses white plaster, K21 brick red.
 - Storeys: from the height. Doors, gates and signs.
+- The parking deck at (2535, 4360): 13 m high, four floors, its sides open between bands of concrete. The data has 12 m, but there the hill came through the roof in the south-western corner. Measured on the photo of 2021: the
+  bays, two stair houses, the plant and the edge along the strip in the west. No car stood on it. Its eight lamps are not drawn, nor the footbridge at (2512, 4336).
 
 **Not done**
 - The footbridge at (2981, 4523), the cars in the car parks, the gravel car park east of the railway (3340, 4460), the gardens between the office wings (3080, 4460).
