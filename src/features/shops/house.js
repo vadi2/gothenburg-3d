@@ -82,8 +82,8 @@ export function houseOf(ctx, b) {
     wall(ax, az, bx, bz) {
       const L = Math.hypot(bx - ax, bz - az), bays = Math.floor(L / BAY[style] + 0.25);
       if (!bays) return null;
-      const g = [ctx.heightAt(ax, az) - base, ctx.heightAt(bx, bz) - base];
-      const d = doorBay(bays, g[ccw ? 0 : 1], g[ccw ? 1 : 0], (j * 131 + L * 0.37) % 1);
+      const soil = (b) => { const m = ((ccw ? b : bays - 1 - b) + 0.5) / bays; return ctx.heightAt(ax + (bx - ax) * m, az + (bz - az) * m) - base; };
+      const d = doorBay(bays, soil, (j * 131 + L * 0.37) % 1);
       return { bays, bw: L / bays, door: d < 0 || ccw ? d : bays - 1 - d };
     },
   };

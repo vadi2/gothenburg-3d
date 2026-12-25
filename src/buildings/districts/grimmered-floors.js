@@ -19,7 +19,6 @@ export function settle(buildings) {
   const own = buildings.filter((b) => b.r[0][0] < -34000 && b.r[0][1] < -25000 && homes(...boxMiddle(b.r[0])));
   for (const b of own) {
     const floor = houseAt(FLOORS, b.r[0]);
-    b.dips = 1; // the villas stand on slopes
     if (floor) b.floor = floor[2];
     if (b.rc) b.rc = paler(b.rc, BLUE);
   }
