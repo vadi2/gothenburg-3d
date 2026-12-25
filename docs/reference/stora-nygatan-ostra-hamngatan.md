@@ -18,7 +18,7 @@ All about three storeys (w), **light brick, ochre, white and grey** (w), in an e
 | 330,268 | Three floors, grey-green plaster, a small gable in the middle, green copper roof | Pale grey plaster |
 | **By Bastionsplatsen**, 320,300, the office workers' society (w) | **Higher than its neighbours** (w), six floors (w), **yellow-brown brick** (w), orange-ochre in the photo; a **round corner tower with a dark pointed hood**, stepped gable, black roof, big chimneys, iron balconies | White plaster over grey stone, large arched windows below; the height is there |
 
-*Game*: built after the photos, the "Game" column above is how it was; the synagogue is not. Looks in `src/buildings/districts/stora-nygatan.js`.
+*Game*: built after the photos, the "Game" column above is how it was. Looks in `src/buildings/districts/stora-nygatan.js`; the synagogue in `src/features/landmarks/synagogue.js`.
 
 From the same photos, further along (left to right from the synagogue northwards, seen from 372,190): a **low brown-yellow brick house of two high floors**, the upper one a close row of tall narrow windows, pale
 grey roof (345,160); the corner of Lilla Drottninggatan in yellow brick with **iron balconies on two floors** on the corner and further on (366,130); a **white** house with balconies in the middle (378,120); a **brown brick** one, the
