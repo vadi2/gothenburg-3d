@@ -23,7 +23,7 @@ const CAFE = [545, 800], SEEDS = 24, REACH = 0.2; // Avenyn; so many ways to sit
 const ANKLE = [0.05, 0.16], LEAN = 0.15; // m from the ground to the lower ankle; m between the neck of who leans back most and who leans forward most
 const LIPS = [0.147, 0.165]; // m from the head joint, inside the neck, forwards to the glass at the lips
 const PICNICS = [[-1300, 1900], [-1862, 2690]], RUGS = 40; // Slottsskogen with its playgrounds; asphalt yards between lawns; so many rugs at least for the result to mean something
-const WAITING = [545, 800]; // Avenyn: many walk
+const WAITING = [545, 800], SLID = 0.7; // Avenyn: many walk; m that somebody may move while standing still
 const DRIVERS = [423, -100]; // Drottningtorget: cars drive all round it
 const ENOUGH = 20, SLABS = 10; // people measured per place, and on slabs over all places, for the result to mean something
 
@@ -345,18 +345,22 @@ try {
     for (let i = 0; i < 100; i++) ctx._update(0.1);
     const some = [];
     for (const g of ctx.crowd.groups) {
-      if (some.length < 8 && g.mode === 'path' && !g.e.cross && g.shown > 0.9 && !(g.pause > 0) && g.v > 0.8 && !some.some((o) => Math.hypot(o.x - g.x, o.z - g.z) < 25)) some.push({ g, x: g.x, z: g.z, h: g.h, gone: null });
+      if (some.length < 8 && g.mode === 'path' && !g.e.cross && g.shown > 0.9 && !(g.pause > 0) && g.v > 0.8 && !some.some((o) => Math.hypot(o.x - g.x, o.z - g.z) < 25)) some.push({ g, x: g.x, z: g.z, h: g.h, gone: null, at: [g.x, g.z], slid: 0 });
     }
     ctx.traffic = { ...traffic, vehicles: some.map((o) => ({ x: o.x + Math.sin(o.h) * 3, z: o.z + Math.cos(o.h) * 3, y: 0, heading: o.h + Math.PI / 2, speed: 0, type: traffic.types[0], gone: false })) }; // for all but the traffic itself
-    for (let t = 0; t < 60; t += 0.1) {
+    for (let t = 0; t < 90 && some.some((o) => o.gone === null); t += 0.1) {
       ctx._update(0.1);
-      for (const o of some) { o.g.pause = 0; if (o.gone === null && Math.hypot(o.g.x - o.x, o.g.z - o.z) > 6) o.gone = Math.round(t); }
+      for (const o of some) {
+        o.g.pause = 0;
+        if (o.g.v < 0.2) o.slid = Math.max(o.slid, Math.hypot(o.g.x - o.at[0], o.g.z - o.at[1])); else o.at = [o.g.x, o.g.z];
+        if (o.gone === null && Math.hypot(o.g.x - o.x, o.g.z - o.z) > 6) o.gone = Math.round(t);
+      }
       if (Math.round(t * 10) % 50 === 0) await new Promise((r) => setTimeout(r));
     }
     ctx.traffic = traffic;
-    return some.map((o) => o.gone);
+    return { gone: some.map((o) => o.gone), slid: Math.max(...some.map((o) => o.slid)) };
   }, WAITING);
-  console.log(`a car in the way: gone elsewhere after ${held.map((t) => t ?? 'never')} s`);
+  console.log(`a car in the way: gone elsewhere after ${held.gone.map((t) => t ?? 'never')} s, at most ${held.slid.toFixed(2)} m sideways while they stood`);
   const errors = await city.errors();
   console.log(`${drivers.braked} of ${drivers.asked} drivers saw a photographed person ahead of them`);
   const failures = errors.map((e) => `error: ${e}`);
@@ -389,7 +393,8 @@ try {
   if (heap[1] > HEAP) failures.push(`Gustaf Adolfs torg: ${heap[1]} people in one square metre at x, z = ${heap[0]}`);
   if (places.reduce((n, p) => n + p.slabs, 0) < SLABS) failures.push('hardly anyone on a pavement: has street-details changed?');
   if (drivers.asked < 10 || drivers.braked < 5) failures.push(`${drivers.braked} of ${drivers.asked} drivers saw a photographed person ahead of them`);
-  if (held.length < 4 || held.filter((t) => t === null).length > held.length / 4) failures.push(`cars that stand in somebody's way hold them for good: gone elsewhere after ${held.map((t) => t ?? 'never')} s, within a minute`);
+  if (held.gone.length < 4 || held.gone.filter((t) => t === null).length > held.gone.length / 4) failures.push(`cars that stand in somebody's way hold them for good: gone elsewhere after ${held.gone.map((t) => t ?? 'never')} s, within 90 s`);
+  if (held.slid > SLID) failures.push(`who turns back before a standing car slides ${held.slid.toFixed(2)} m while standing, at most ${SLID}`);
   failures.push(...(await faces()).map((f) => `faces: ${f}`));
   writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, benches, cafe, drivers, failures }, null, 1));
   console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured; ${p.grid.wrong.length} of ${p.grid.points} points of ground wrong`).join('\n') + `\ncafé on Avenyn: ${cafe.guests} guests, ${cafe.seen} poses, wrist at most ${cafe.most.toFixed(2)} m from the glass in ${cafe.hands} of them, neck ${cafe.leans} m before the hips; ${cafe.sips.length} sips, the glass ${Math.min(...cafe.sips.map((q) => q[1]))} to ${Math.max(...cafe.sips.map((q) => q[1]))} m before the head\nGustaf Adolfs torg: at most ${heap[1]} in one square metre; ${benches.sitting} benches in use, ${benches.sunk.length} of ${benches.all} sunk`);

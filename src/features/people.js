@@ -55,6 +55,7 @@ const RUGS = ['#6b2f2c', '#2c3a52', '#3c4f3a', '#7a6a4c', '#4c4a4e'];
 const PRAMS = 0.04, PRAM_PLACES = [[-811, 920, 240, 0.1], [-235, 450, 240, 0.1]]; // share of the walking groups with a pram; more in Haga and around Magasinsgatan
 const STATION = [440, -170, 270, 0.3];  // x, z, m around it, share of the walking groups on their way to or from a train or coach
 const CLEAR = 3.7;                   // m in front of the camera that stay free of people (the rider is at 4.9)
+const LEFT = -0.25;                  // how far to the left of the middle of a path they walk at most, 1: its right edge
 const PATIENCE = 25;                // s that they wait for a car or tram in their way: longer than one stands at a stop
 const SPORTY = ['#9c4c3b', '#a87551', '#557891', '#5b7a68', '#2b2e33', '#d6d4ce', '#874c63'];
 
@@ -393,7 +394,7 @@ export default {
     function addGroup(g) {
       if (count + g.members.length > MAX_PEOPLE) return;
       maybePram(g);
-      groups.push(Object.assign({ ...BLANK, id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, hold: 9, over: 0, passing: 0, fresh: true, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
+      groups.push(Object.assign({ ...BLANK, id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, hold: 9, over: 0, passing: 0, fresh: true, held: 0, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
       count += g.members.length;
       if (scanned) embody(groups[groups.length - 1]);
       return groups[groups.length - 1];
@@ -457,7 +458,7 @@ export default {
         if (!isOpen(it)) return;
         const run = rand() < (green.has(bkey(Math.floor(it.xz[0] / CELL), Math.floor(it.xz[1] / CELL))) ? 0.14 : 0.012);
         const members = run ? jogger() : company();
-        addGroup({ mode: 'path', run, e: it, s: rand() * it.len, i: 0, dir: rand() < 0.5 ? 1 : -1, lane: between(-0.25, 1), members, speed: run ? between(2.4, 3.3) : pace(members), y: it.y });
+        addGroup({ mode: 'path', run, e: it, s: rand() * it.len, i: 0, dir: rand() < 0.5 ? 1 : -1, lane: between(LEFT, 1), members, speed: run ? between(2.4, 3.3) : pace(members), y: it.y });
       } else if (it.kind === 'plaza') {
         const standing = rand() < 0.55, members = standing ? null : company(), p = plazaPoint(it, standing, members ? span(members) : 0);
         if (!p) return;
@@ -740,8 +741,8 @@ export default {
           if (zone.ahead && go && Math.abs(ux * zone.dz - uz * zone.dx) > 0.5) { go = Math.max(2.6, g.speed); zone = null; }
         } else if (go && zoneAt(g.x + ux * (0.6 + g.v * 0.4), g.z + uz * (0.6 + g.v * 0.4))) { // let it pass; but a car may wait for them in turn
           go = 0;
-          g.held = (g.held || 0) + dt;
-          if (g.held > PATIENCE) { g.held = 0; g.dir = -g.dir; g.tx = g.x; g.tz = g.z; } // back along the path, or to another place on the square
+          g.held += dt;
+          if (g.held > PATIENCE) { g.held = 0; g.dir = -g.dir; g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // back along the path, on the side where they are, or to another place on the square
         } else g.held = 0;
       }
       if (g.pause > 0) g.pause -= dt;
@@ -761,6 +762,7 @@ export default {
         g.passing -= dt;
         g.over += ((g.passing > 0 && !g.squeeze ? 0.95 : 0) - g.over) * Math.min(1, dt * 1.6);
         g.mx = cx; g.mz = cz;
+        if (g.lane < LEFT) g.lane = Math.min(LEFT, g.lane + 0.1 * g.v * dt); // turned back, and little by little over to the right again
         const lat = g.lane * g.e.hw - g.over + g.dir * g.e.off; // keep to the right, like (most) people do
         if (check) {
           const body = g.members.length > 1 ? 0.7 : 0.35, wide = lat + body, left = lat - body;
