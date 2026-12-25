@@ -4,7 +4,7 @@
 import { LAMELLA, LANDSHOVDING, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const WHITE = '#dfe0db', GOLD = '#a09371', ZINC = '#5f676d', CONCRETE = '#a19f99', COPPER = '#9cc3b4';
+const WHITE = '#dfe0db', GOLD = '#a09371', ZINC = '#464b4e', CONCRETE = '#a19f99', COPPER = '#9cc3b4';
 const SOUTH = [0, -1], WEST = [-1, 0];
 const plaster = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, roof: 'gabled', pitch: 0.4, ...more });
 /** Slab with stairs to the north and wide balconies to the south, on the walls that stand out by a metre. */
