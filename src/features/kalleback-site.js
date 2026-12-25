@@ -111,15 +111,18 @@ export default {
     }
 
     { // the home's yard in Överås: a long table with chairs, a small one and a parasol
-      const [x, z, long, wide, chairs] = TABLE, y = ctx.heightAt(x, z), [px, pz, reach] = PARASOL, [sx, sz] = SEAT, py = ctx.heightAt(px, pz), sy = ctx.heightAt(sx, sz);
-      stand(x, z, Math.PI / 2, long, wide);
-      add(new BoxGeometry(wide, 0.05, long), LINEN, x, y + 0.74, z, 0);
-      for (const v of [-0.42, 0, 0.42]) add(new BoxGeometry(wide * 0.7, 0.72, 0.07), STEEL, x, y + 0.36, z + v * long, 0);
-      for (let i = 0; i < chairs * 2; i++) {
-        const side = i % 2 ? 1 : -1, cz = z + (((i >> 1) + 0.5) / chairs - 0.5) * long, cx = x + side * (wide / 2 + 0.28);
-        add(new BoxGeometry(0.44, 0.05, 0.44), WICKER, cx, y + 0.45, cz, 0);
-        add(new BoxGeometry(0.05, 0.42, 0.44), WICKER, cx + side * 0.21, y + 0.68, cz, 0);
-        for (const [u, v] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) add(new BoxGeometry(0.04, 0.45, 0.04), WICKER, cx + u * 0.19, y + 0.22, cz + v * 0.19, 0);
+      const [x, z, long, wide, tables] = TABLE, [px, pz, reach] = PARASOL, [sx, sz] = SEAT, py = ctx.heightAt(px, pz), sy = ctx.heightAt(sx, sz), each = long / tables;
+      stand(x, z, Math.PI / 2, long, wide + 1.6);
+      for (let i = 0; i < tables; i++) { // on a slope: every table and every chair on its own ground
+        const tz = z + (i - (tables - 1) / 2) * each, y = ctx.heightAt(x, tz);
+        add(new BoxGeometry(wide, 0.05, each), LINEN, x, y + 0.74, tz, 0);
+        add(new BoxGeometry(wide * 0.7, 0.85, 0.07), STEEL, x, y + 0.3, tz, 0);
+        for (const side of [-1, 1]) for (const v of [-0.25, 0.25]) {
+          const cz = tz + v * each, cx = x + side * (wide / 2 + 0.28), foot = ctx.heightAt(cx, cz);
+          add(new BoxGeometry(0.44, 0.05, 0.44), WICKER, cx, foot + 0.45, cz, 0);
+          add(new BoxGeometry(0.05, 0.42, 0.44), WICKER, cx + side * 0.21, foot + 0.68, cz, 0);
+          for (const [a, b] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) add(new BoxGeometry(0.04, 0.5, 0.04), WICKER, cx + a * 0.19, foot + 0.2, cz + b * 0.19, 0);
+        }
       }
       stand(sx, sz, 0, 1.1, 0.7);
       add(new BoxGeometry(1.2, 0.05, 0.8), WICKER, sx, sy + 0.72, sz, 0);

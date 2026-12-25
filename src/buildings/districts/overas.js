@@ -467,7 +467,7 @@ export function settle(buildings) {
   // The map gives some of these villas no kind; gardens only come to houses that are villas (src/yards/plots.js).
   for (const b of buildings) {
     if (b.look?.startsWith('ov') && houseAt(surveyed, b.r[0])) b.e = b.h; // measured at the eaves: a pitched roof starts there, see isMeasured()
-    const tops = topsOf(b.r[0]);
+    const tops = b.look?.startsWith('ov') && topsOf(b.r[0]);
     if (tops) Object.assign(b, { tops, panes: '' }); // no roof windows by lot beside those seen
     if (!/^ov(Boards|Render|Steep|Flat|Semi|Glass|Hospital|Nursing$)/.test(b.look)) continue;
     if (!b.c && !/Semi/.test(b.look)) b.c = 'detached';
