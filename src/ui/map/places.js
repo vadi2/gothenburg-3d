@@ -18,7 +18,7 @@ export const PLACES = [
   ['Barken Viking', -86, -616, 'ship'],
   ['Stora Teatern', 252, 500, 'music'],
   ['Gamla Ullevi', 793, 104, 'arena'],
-  ['Skansen Lejonet', 1386, -746, 'castle'],
+  ['Skansen Lejonet', 1349, -789, 'castle'],
   ['Hagakyrkan', -273, 908, 'church'],
   ['Oscar Fredriks kyrka', -1150, 1176, 'church'],
   ['Vasakyrkan', 395, 1136, 'church'],

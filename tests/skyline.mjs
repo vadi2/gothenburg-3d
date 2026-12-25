@@ -4,7 +4,7 @@
 import { drawOnce, startUndrawn } from './lib/frames.mjs';
 import { check, finish, open, out, page } from './lib/quality-page.mjs';
 
-const ONLY = 'only=environment,buildings,roads,skyline,quality-control,minimap,audio';
+const ONLY = 'only=environment,buildings,roads,skyline,quality-control,minimap,audio,histories';
 /** From here on only pass() lets time go by. */
 const still = () => page.evaluate(() => window.__game.ctx.renderer.setAnimationLoop(null));
 const pass = (frames) => page.evaluate((n) => { for (let i = 0; i < n; i++) window.__game.ctx._update(0.05); }, frames);

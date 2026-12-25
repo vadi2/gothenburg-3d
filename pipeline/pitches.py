@@ -23,6 +23,7 @@ SURFACES = {"artificial_turf": "turf", "grass": "grass", "asphalt": "asphalt", "
 # x east and z south of the middle, m. The rest of those above 600 m2 are lawns, but for (3715, 1183), which lies under a cover.
 SEEN = {(-3367, 456): "turf", (1905, 4056): "turf", (3085, -1083): "turf", (3660, 2944): "turf", (101, 2225): "turf", (1976, 4068): "turf", (3745, 1252): "turf",
         (2832, 2665): "turf", (3746, 3007): "turf", (2474, -1546): "gravel", (-3628, -1078): "gravel", (-3043, -2494): "gravel", (3684, -1069): "asphalt",
+        (1176, 4251): "gravel",  # beside the preschool in Toltorp, in 2017 and 2021
         (1694, 3506): "concrete",  # the school in Toltorp, in 2021: pale asphalt without lines
         (767, 749): "ballcourt",  # and a ball court on Heden
         (3872, 1342): "gravel", (3482, 800): "clay", (3478, 788): "clay", (3474, 775): "clay",
