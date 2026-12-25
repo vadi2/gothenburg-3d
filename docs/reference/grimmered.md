@@ -25,10 +25,11 @@ Book and photo are copyright: for reading only.
 - Garages take the colour of the nearest home: a guess.
 - **Ridges, gables and dormers:** read by eye, house by house, off the city's aerial photo of 2025, for every home without a flat roof: 285 have more than one ridge, a ridge
   across the house, dormers, or are hipped or a pyramid (`src/buildings/districts/grimmered-roofs.js`). Places and widths are good to about half a metre. **Guesses:** how steep they are, how high a dormer stands, and its colour.
-- **Chimneys and roof windows:** read by eye, house by house, off the city's aerial photo of 2025 for 458 of the 478 homes north of z 3650 (`src/buildings/districts/grimmered-tops.js`): 444 chimneys,
-  154 roof windows, 33 larger windows, sheets and roof terraces. On the photo the roofs lean about a metre away from their outlines; that was measured for each house and taken off, and places are good to about
-  half a metre. 50 roofs have nothing on them. A little over half of the chimneys are white or pale, a quarter is brick, the rest grey. **Guesses:** how high they stand, and small dark marks that could be a vent
-  or a narrow chimney. **Left out:** 20 homes: the rows, which have lists of their own, one under scaffolding, three under trees.
+- **Chimneys and roof windows:** read by eye, house by house, off the city's aerial photo of 2025 for 471 homes north of z 3650 (`src/buildings/districts/grimmered-tops.js`): 457 chimneys,
+  146 roof windows, 39 larger windows, sheets and roof terraces. On the photo the roofs lean about a metre away from their outlines; that was measured for each house and taken off, and places are good to about
+  half a metre. 53 roofs have nothing on them. A little over half of the chimneys are white or pale, a quarter is brick, the rest grey. **Guesses:** how high they stand, and small dark marks that could be a vent
+  or a narrow chimney. **Left out:** the rows, which have lists of their own; one home under scaffolding
+  (-3496,3155), some under trees; and fourteen windows that lie on a raised gable or dormer, which the game draws after them, or in a gap between solar panels.
 - **Windows up in the gables:** a guess for every house, one or two as they fit. From above the gables are not seen, but nearly all of these roofs have an attic with rooms.
 
 ## Rows and groups
