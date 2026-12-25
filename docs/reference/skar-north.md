@@ -19,7 +19,7 @@ What was read off open sources for x 1790 to 3720, z 840 to 1700, and what is a 
   Not read off a photo: that these cellars have windows of full size. Six more doors that opened onto a neighbour, a garage, a garden wall, a bed or a fence are gone or in another place, by guess.
 - **Plain garden walls** (`plainWall` in `src/yards/plot-models.js`, in the whole city) show photographed concrete instead of one flat grey. That they are concrete and not render is a guess; the survey gives only place and height.
   Where such a wall stands in short pieces with gaps, as at 2612,1285, the survey has it so; no photo that says otherwise was found.
-- **Smooth grey roofs** (`src/buildings/districts/skar-felt.js`, `pasted` in `src/buildings/suburbs.js`): 52 villas under a grey roof with slopes had tiles or sheet with strong seams, two flat ones the wrong colour. The photo of 2025 shows them plain, so they are drawn as felt in strips a metre wide; that is a guess.
+- **Smooth grey roofs** (`src/buildings/districts/skar-felt.js`, `pasted` in `src/buildings/suburbs.js`): 51 villas under a sloping grey roof had tiles or sheet with strong seams; a flat one had the wrong colour. The photo of 2025 shows them plain, so they are drawn as felt in strips a metre wide; that is a guess.
   The colour is measured on the sunlit half. 2470,1626 and 2462,1668 really have seams: worn, pale sheet.
 - **Dormers** (`src/buildings/districts/skar-dormers.js`, `perched` in `src/buildings/extrude.js`): 44 on Jakobsdalsgatan's blocks and on 2556,1344, by place, width and colour off the same photo. Slopes to the north lie in deep shadow there,
   so some are certainly missing. That the fronts have windows is a guess.
