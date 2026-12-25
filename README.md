@@ -60,6 +60,7 @@ python3 -I pipeline/missing_houses.py public/data            # houses the map la
 python3 -I pipeline/cut_levels.py public/data              # inner city: outlines whose roof jumps, cut into houses with a height each
 python3 -I pipeline/roof_colours.py data-raw public/data    # roof colours from the city's aerial photo (600 MB, fetched once)
 python3 -I pipeline/krokslatt_sheds.py public/data          # garages, sheds and halls of Krokslätt that the map misses, with their roof colours
+python3 -I pipeline/around_houses.py public/data             # aisles end at the wall of their car park, once more for the one krokslatt_sheds.py adds
 python3 -I pipeline/krokslatt_courts.py public/data         # lawns in the courts of three blocks in Krokslätt
 python3 -I pipeline/church_yard.py public/data                # the gravel in front of the cathedral
 python3 -I pipeline/wall_colours.py public/data             # colours of villa walls, read by eye off the leaning houses in those photos (after roof_colours.py)

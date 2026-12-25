@@ -1,16 +1,17 @@
 """Takes streets out of the houses the map draws them through.
 
-Usage: python3 pipeline/around_houses.py [DATA_DIR]   (default: public/data; twice changes nothing; then run pack.py)
+Usage: python3 -I pipeline/around_houses.py [DATA_DIR]   (default: public/data; twice changes nothing; then run pack.py)
 
 The aisles of a car park in a house, on its roof or in its cellar, are on the map as if they lay on the ground: fix() cuts them off at the wall.
 Single lanes the map puts on top of a row of garages go where the city's base map and its aerial photo of 2025 (both CC0) have them.
-build_city.py calls fix().
+build_city.py calls fix(); it runs once more after krokslatt_sheds.py, which adds a car park the map misses.
 """
-import json, pathlib, sys
+import itertools, json, pathlib, sys
 
 from shapely import STRtree
 from shapely.geometry import LineString, Polygon
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import road_ends
 
 INSIDE = 40    # dm: an aisle that is in a house for less than this only cuts a corner of it
@@ -38,6 +39,11 @@ def flat(ps):
     return [round(v) for p in ps for v in p]
 
 
+def rounded(ps):
+    """In whole dm. A cut right beside a corner falls on it: once is enough, or the loose end looks like a junction."""
+    return [q for q, _ in itertools.groupby((round(x), round(y)) for x, y in ps)]
+
+
 def fix(segs, houses):
     """Changes segs in place. Returns the number of aisles cut."""
     lanes(segs)
@@ -55,7 +61,7 @@ def fix(segs, houses):
     # What is left stays only if a car can still get there: a car park in a cellar goes on under the lawn.
     aisles = {(k, 0): points(s) for k, s in enumerate(segs) if s.get("sc") == "parking_aisle"}
     left = {key: ps for key, ps in aisles.items() if key[0] not in cut}
-    left.update({(k, i): [(round(x), round(y)) for x, y in g.coords] for k, gs in cut.items() for i, g in enumerate(gs)})
+    left.update({(k, i): rounded(g.coords) for k, gs in cut.items() for i, g in enumerate(gs)})
     streets = {q for s in segs if s["t"] == "road" and s["c"] in road_ends.CARS and s.get("sc") != "parking_aisle" for q in points(s)}
     before, after = reached(streets, aisles), reached(streets, left)
     out = []
