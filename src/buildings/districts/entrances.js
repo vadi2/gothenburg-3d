@@ -16,6 +16,7 @@ const BY_HAND = [
   [776.0, 1739.0], [744.1, 1759.1], [659.5, 1581.6], [677.0, 1414.5], [744.0, 1447.5], [747.6, 1426.0], [684.5, 1402.0], // brick blocks in Nedre Johanneberg
   [551.6, 1800.2], [575.5, 1787.3], [627.8, 1770.2], // physics and the low wing behind it
   [621.1, 2266.7], [662.1, 2362.2], // the glazed passage through the school of architecture
+  [191.4, 2890.0], [212.9, 2918.3], // the stair towers at Syster Estrids gata
   [1130.1, 2271.5], [1126.5, 2258.5], // the pavilions by the roundabout on Eklandagatan
   [1389.2, 1496.95], [1378.7, 1491.2], // the high shed at Södra vägen: to its yard and in the gable where no other shed stands (T65)
   // Krokslätt north of z 2300 (T65). The five slabs across the slope: a path runs along one long wall of each. One of them has a mapped door, and the others keep its distance from the corner.
@@ -36,6 +37,9 @@ const BY_HAND = [
   [1626.4, 3223.8], // the hut on Mäster Bengtsgatan, from its yard
   [1250.5, 3174.5], [1061.8, 3167.7], [1638.2, 3126.7], [1872.8, 2999.2], [1353.7, 2561.4], // villas: the free wall nearest to the street or the drive
   [3549.2, -789.8], [3742.0, -757.9], [3593.0, -570.8], [3577.6, -554.2], // villas in Kålltorp whose door opened onto a shed
+  [3319.2, -699.3], [3334.2, -699.7], [3341.7, -700.0], [3346.4, -700.1], // a row in Härlanda (T74), under canopies too large and too high for canopy_doors.py to be sure of
+  [3272.1, -624.5], // the white villa behind the slab in Härlanda: its side to the street; the canopy is over a door in its end
+  [3139.6, -722.2], // flats in Härlanda, towards the street only: the door in the back opened onto a neighbour's fence
   [3463.0, -473.0], // at its steps and the gap in its fence
   [3873.0, -534.4], // the long flats behind the school: from the paved yard, not from the rock behind it
   [-3411.3, 1880.5], // Klippan's flats by the empty yard: from the lane, where no photo shows it; their gable is closed

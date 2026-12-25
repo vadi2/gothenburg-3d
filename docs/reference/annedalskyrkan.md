@@ -22,9 +22,11 @@ about 29.3 in the game, so everything stands about 0.2 m low.
 | Stair turret, round, on the tower's south-west corner | -775.7 | 2251.4 | 40.5 | | M |
 
 **Seen in P and B:** grey-brown brick. Pale granite stripes run round the foot and climb every corner. Pale strips stand in steps under the slopes of the gables, and in a row under
-the eaves of the apse. Roofs of grey-green sheet with upright seams, dark brown copper along the edges of the gables and on their feet, and a block with a cross on the top of the nave's gable.
-The tower has two tall arched openings with louvres on each side, then a stage of brown copper with four clocks between four small striped turrets, an eight-sided hood that bends inwards,
-a small lantern and a weathercock. It is not green.
+the eaves of the apse. Roofs of sheet with upright seams, dark brown copper along the edges of the gables and on their feet, and a block with a cross on the top of the nave's gable.
+The tower has two tall arched openings with louvres on each side, then a stage of copper with four clocks between four small striped turrets, an eight-sided hood that bends inwards,
+a small lantern and a weathercock.
+
+**Colours of the roofs (A, 2021, 2023 and 2025):** blue-grey sheet on the nave, the gables and the vestry; greenish copper on the apse; the tower's hood is copper gone pale, grey with a touch of green, not brown.
 
 **Not known:** the walls to the north and west. Windows and doors there are a guess. Three doors stand where footpaths of the map end: at the north front (-750,2208), on the east side
 of the north-east wing (-743,2216), and on the tower's north side (-774,2244). The second door in the north front and the vestry's are guesses too.

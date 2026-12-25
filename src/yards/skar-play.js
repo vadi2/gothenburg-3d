@@ -1,10 +1,12 @@
 // The yards of Skårsskolan and of the two nurseries beside it, and the playground at 2485, 2330 (T54), after the city's aerial photo of 2025, to about half a metre: rubber, artificial grass, gravel and sand, and what stands on them.
 // Where each thing stands is seen; from above it is often a guess which sort it is. See docs/reference/skar.md.
 
+import { SKAR_NORTH_GROUND, skarNorthThings } from './skar-north-play.js';
 import { WORKS_COURTS } from './works-courts.js';
 
-/** For BESIDE in features/pitches.js: surface and outline in metres, east and south; with the courts of Mölndal's stepped homes, so that the list there stays short. */
+/** For BESIDE in features/pitches.js: surface and outline in metres, east and south; with the playground north of here and the courts of Mölndal's stepped homes, so that the list there stays short. */
 export const SKAR_GROUND = [
+  ...SKAR_NORTH_GROUND,
   ...WORKS_COURTS,
   ['rubber', [[2353.9, 1874.3], [2370.3, 1860.3], [2375.3, 1860.8], [2382.7, 1870.9], [2366.4, 1883.6], [2362.1, 1883.9]]], // by the crossing
   ['rubber', [[2406.4, 1841], [2417.5, 1835.8], [2418.9, 1840.1], [2418.1, 1841.6], [2410.5, 1845.4]]], // under the trees
@@ -56,5 +58,5 @@ export const thingsIn = (ctx, inside, things) => (inside(things[0][1], things[0]
 
 export const skarPlay = (ctx) => PLACES.map(([x, z, r, things]) => ({ x, z, r, edge: [], things: onGround(ctx, things) }));
 
-/** What stands in the nursery the map has west of Förtroligheten and on the playground at 2485, 2330, or null in another yard. inside(x, z): is that in the yard? */
-export const nurseryThings = (ctx, inside) => thingsIn(ctx, inside, NURSERY) ?? thingsIn(ctx, inside, PARK);
+/** What stands in the nursery the map has west of Förtroligheten and on the playgrounds at 2485, 2330 and 2588, 1433, or null in another yard. inside(x, z): is that in the yard? */
+export const nurseryThings = (ctx, inside) => thingsIn(ctx, inside, NURSERY) ?? thingsIn(ctx, inside, PARK) ?? skarNorthThings(ctx, inside);

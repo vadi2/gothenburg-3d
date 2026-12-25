@@ -44,6 +44,10 @@ export const LOOKS = {
   angStoreRed: { style: PLAIN, walls: [WHITE], roof: 'gabled', sheet: '#b0605c', pitch: 0.45 },
   angGarageDark: { style: PLAIN, walls: ['#8b7f70'], roof: 'hipped', felt: '#5e5a55', pitch: 0.45 },
   angGarageFlat: { style: PLAIN, walls: ['#d9d5ca'], ...flat(DARK, '#454e55') },
+  // The park's work yard in Slottsskogen: sheds under pale or grey sheet, the walls a guess.
+  parkLong: { style: PLAIN, walls: ['#59665a'], roof: 'gabled', sheet: '#aab6b8', pitch: 0.3 },
+  parkGrey: { style: PLAIN, walls: ['#59665a'], roof: 'gabled', sheet: '#69747d', pitch: 0.2 },
+  parkPale: { style: PLAIN, walls: ['#8c8f88'], roof: 'gabled', sheet: '#d3d3c8', pitch: 0.12 },
   // The two long rows of 1939 along the main road, with wooden fronts of 1989 under dark sheet.
   angHsb: { style: WOOD, walls: ['#dcdad2'], roof: 'gabled', sheet: '#5d696d', pitch: 0.18, sober: 2 },
   // The teachers' house of 1923 round its garden, and the eight rendered slabs of 1945.
@@ -78,7 +82,6 @@ export const LOOKS = {
   uniPassage: brick('#a08d72', { roof: 'gabled', sheet: '#a5624f', pitch: 0.3 }),
   uniGlass: { style: MODERN, walls: ['#a9b9bd'], ...flat('#cfd9da', '#e4e7e6') },
   uniLift: { style: MODERN, walls: ['#8d979b'], ...flat('#66727b', '#6c777c') },
-  uniCrown: render(['#cfc6b2'], flat('#4e5357')),
   uniYellow: brick(YELLOW, flat('#545f67', '#8b9599')),
   uniRed: brick(BRICK, flat('#4f585e', '#7a848b')),
   uniWhite: render(['#dedcd5'], flat('#505b63')), uniPale: render(['#dedcd5'], flat('#c3c9ca')), uniMossy: render(['#dedcd5'], flat('#4e4531')),
@@ -117,16 +120,18 @@ const HOUSES = [
   [-1402, 3255, 'angSlab'], [-1431, 3286, 'angSlab'], [-1334, 3308, 'angSlab'], [-1304, 3275, 'angSlab'], [-1356, 3266, 'angSlab'], [-1373, 3223, 'angSlab'], [-1324, 3234, 'angSlab', undefined, undefined, '#6b625c'],
   [-1343, 3192, 'angSlab'],
   [-852, 2485, 'angPlatsEnd'], [-764, 2501, 'angPlatsEnd'], [-808, 2494, 'angPlats'], [-879, 2683, 'botGlass'], [-870, 2665, 'botGlass'], [-855, 2655, 'botGlass'], [-835, 2665, 'botGlass'], [-868, 2696, 'botGlass'], [-894, 2663, 'botGlass'], [-904, 2680, 'botGlass'],
-  // Lilla Änggården, 1780 and later; the depot by the tramway; Stora Änggården's store with its bell.
-  [-1172, 3345, 'angVillaOld'], [-1361, 2989, 'angTrams'], [-1368, 3020, 'angTramsPale'], [-1262, 2843, 'angVilla'], [-739, 2848, 'botStore'], [-768, 2797, 'botStore'],
+  // The depot by the tramway; Stora Änggården's store with its bell.
+  [-1361, 2989, 'angTrams'], [-1368, 3020, 'angTramsPale'], [-1262, 2843, 'angVilla'], [-739, 2848, 'botStore'], [-768, 2797, 'botStore'],
   // The Botanical Garden.
   [-951, 2664, 'botOffice'], [-968, 2659, 'botCopper'], [-982, 2675, 'botEnd'], [-994, 2687, 'botGate'], [-1004, 2701, 'botGate'], [-1018, 2727, 'botMarine'], [-1008, 2713, 'botPlanted'], [-990, 2725, 'botWorkshop'], [-909, 2646, 'botPlanted'],
   [-920, 2634, 'botShed'], [-881, 2652, 'botShed'], [-927, 2663, 'botInstitute'], [-770, 2435, 'uniWhite'],
   // Botanhuset, cut by the edges of its roofs: pipeline/blocks/anggarden.py.
   [-949, 2854, 'botHouse'], [-967, 2837, 'botHouse'], [-986, 2817, 'botHouse'], [-965, 2810, 'botHouse'], [-944, 2824, 'botHouse'], [-932, 2838, 'botHouse'], [-1021, 2789, 'botWing'], [-1012, 2805, 'botInstitute'], [-959, 2869, 'botInstitute'], [-983, 2842, 'botInstitute'],
+  // The park's work yard.
+  [-1934, 2710, 'parkLong'], [-1916, 2703, 'parkGrey'], [-1907, 2701, 'parkPale'], [-1925, 2731, 'parkPale'], [-1894, 2718, 'angGarageFlat'],
   // Medicinareberget.
   [-662, 2224, 'uniChildren'], [-675, 2257, 'uniChildren'], [-686, 2317, 'uniChildren'], [-669, 2294, 'uniPale'], [-685, 2285, 'uniPassage'], [-653, 2242, 'uniGlass'],
-  [-684, 2236, 'uniPale'], [-636, 2252, 'uniLift'], [-438, 2087, 'uniCrown'], [-467, 2107, 'uniGlass'], [-444, 2187, 'uniWhite'],
+  [-684, 2236, 'uniPale'], [-636, 2252, 'uniLift'], [-467, 2107, 'uniGlass'], [-444, 2187, 'uniWhite'],
   [-709, 2182, 'uniRed'], [-690, 2190, 'uniRed'], [-648, 2363, 'uniWhite'], [-676, 2406, 'uniMossy'], [-681, 2355, 'uniWhite'],
   // The lower parts of the laboratories; their wings are in medicinareberget.js.
   [-459, 2259, 'uniYellow'], [-461, 2285, 'uniYellow'], [-445, 2243, 'uniYellow'], [-434, 2288, 'uniYellow'], [-434, 2233, 'uniYellow'], [-457, 2262, 'uniYellow'], [-426, 2259, 'uniYellow'], [-439, 2223, 'uniYellow'], [-467, 2303, 'uniYellow'],

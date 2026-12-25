@@ -1,9 +1,11 @@
 // Guldheden, 1947 to 1961: a mix of slabs, bent rows and point houses, each group in a look of its own. Floors, materials and roofs are written
 // in the city museum's books on the area; colours are read off an air photo in one of them. See docs/reference/chalmers-and-guldheden.md.
 import { LAMELLA, MODERN } from '../styles.js';
-import { keepDecks, settleHouses } from './settle.js';
+import { houseAt, keepDecks, settleHouses } from './settle.js';
 import { groundAll } from './ground-doors.js';
-import { ROUNDABOUT } from './guldheden-roofs.js';
+import NORTH from './floors-norra-guldheden.js';
+import SOUTH from './floors-guldheden.js';
+import { ROUNDABOUT, topsOn } from './guldheden-roofs.js';
 
 const WHITE = ['#e4e3de'];
 // Rows of chimneys, read off the city's aerial photo of 2025: see stacks.js.
@@ -98,7 +100,7 @@ export const LOOKS = {
   // Doktor Bex gata, the long slab north of the rows: dull tiles, broad stacks on the ridge.
   bexSlab: { style: LAMELLA, walls: ['#dfddd3'], roof: 'hipped', tiles: 1, felt: '#c59a82', balcony: { cols: ['#d9d7cf'], every: 3, min: 12 }, stacks: { ...WIDE, to: [0.9, 0.45] } },
   // The house by the roundabout, 1990s: white gables with stacks of balconies under tiles.
-  roundabout: { style: LAMELLA, walls: ['#dedcd2'], roof: 'hipped', tiles: 1, felt: '#c58a6b', balcony: { cols: ['#e4e4de'], every: 2, min: 6 } },
+  roundabout: { style: LAMELLA, walls: ['#dedcd2'], roof: 'hipped', tiles: 1, joined: [7.5, 0.45, 3], upright: '#e4e2d9', felt: '#c58a6b', balcony: { cols: ['#e4e4de'], every: 2, min: 6 } },
   // Mossen: student slabs in grey, with a pale band under every row of windows.
   mossenSunNorth: sunDeck(692.7, 2690.3, 716.4, 2678.8), mossenSunMiddle: sunDeck(709.4, 2729.8, 734, 2720.8), mossenSunSouth: sunDeck(722.1, 2770.5, 747.7, 2765), mossenSunLow: sunDeck(754, 2772.6, 761.3, 2788.3),
   mossenGreen: { ...mossen, felt: '#77703f', planted: 1 },
@@ -112,7 +114,9 @@ export const LOOKS = {
     style: LAMELLA, walls: ['#e6e5df'], fresh: 1, roof: 'gabled', pitch: 0.14, sheet: '#bcc6cd', trim: 1, plain: 1, balcony: { cols: ['#8b9294'], every: 2, from: 0, long: 1, to: [0.05, -1] },
     tower: { ring: [x - 2.8, y - 2, x + 2.8, y - 1.6, x + 2.6, y + 2, x - 3, y + 1.6], h, wall: '#e6e5df', cap: '#bcc6cd', top: '#cdd5da', blind: 1, noPlant: 1 },
   }])),
-  estridTerrace: { style: MODERN, walls: ['#6f706d'], roof: 'flat', cap: '#d8d8d3', board: 0.3, deck: ['#9b968c'], noPlant: 1 },
+  estridTerrace: { style: LAMELLA, plain: 1, blind: 1, shut: 1, walls: ['#8d8c86'], roof: 'flat', cap: '#d8d8d3', board: 0.3, deck: ['#9b968c'], noPlant: 1 },
+  // Two stair towers from the street up to that terrace, by which one gets to the houses: their place and height are surveyed, the render without windows is a guess.
+  estridStairs: { style: LAMELLA, walls: ['#e6e5df'], fresh: 1, plain: 1, blind: 1, roof: 'flat', cap: '#5f7484', deck: ['#5c5a48'], noPlant: 1 },
   // Guldhedsskolan, read off the air photo of 2025: cream render under orange tiles, two white cubes under black felt (one plain box here), a low
   // house under one brown slope with a pale green strip of windows, pale grey pavilions, and three houses under dark felt at Doktor Saléns gata.
   schoolTiled: SCHOOL_TILED,
@@ -168,7 +172,7 @@ groundAll(LOOKS);
 const HOUSES = [
   [-3, 2814, 'linds1'], [51, 2827, 'linds2'], [-19, 2877, 'linds3'], [28, 2915, 'linds4'],
   [149, 2809, 'estridYellow'], [186, 2841, 'estridRed'], [217, 2875, 'estridYellow'], [247, 2913, 'estridRed'], [275, 2954, 'estridYellow'], [303, 2993, 'estridRed'],
-  [169, 2888, 'estridNew1'], [190, 2915, 'estridNew2'], [211, 2941, 'estridNew3'], [217, 2946, 'estridTerrace'], [203, 2923, 'estridTerrace'], [183, 2897, 'estridTerrace'], [169, 2877, 'estridTerrace'],
+  [169, 2888, 'estridNew1'], [190, 2915, 'estridNew2'], [211, 2941, 'estridNew3'], [217, 2946, 'estridTerrace'], [203, 2923, 'estridTerrace'], [183, 2897, 'estridTerrace'], [169, 2877, 'estridTerrace'], [190, 2891, 'estridStairs'], [211.7, 2919.2, 'estridStairs'],
   [178, 2201, 'schoolTiledSunNorth'], [190, 2240, 'schoolTiledSun'], [214, 2269, 'schoolTiledSunSouth'], [38, 2161, 'schoolTiled'], [27, 2226, 'schoolTiled'], [141, 2157, 'schoolCubes'], [148, 2267, 'schoolBrownFlat'], [188, 2274, 'schoolGym'],
   [82, 2176, 'schoolSunNorth'], [64, 2198, 'schoolSunSouth'], [58, 2188, 'schoolCells'], [92, 2187, 'schoolCells'], [73, 2213, 'schoolCells'],
   [43, 2271, 'schoolFelt'], [67, 2283, 'schoolFelt'], [95, 2297, 'schoolFelt'], [484, 2902, 'redSheds'], [350, 2871, 'kindergarten'],
@@ -196,16 +200,28 @@ const HOUSES = [
   [498, 3257, 'borgen'], [492, 3153, 'emma'], [422, 3245, 'emmaBrown'], [603, 3220, 'westringLong'], [575, 3135, 'emmaBrown'], [572, 3110, 'slabFelt'],
   [569, 3185, 'westringRed'], [577, 3220, 'westringRed'], [580, 3259, 'westringRed'], [544, 3160, 'westringRed'], [538, 3158, 'slabTerraceLow'],
   [344, 3182, 'wengberg'], [355, 3246, 'wengberg'], [333, 3258, 'wengberg'], [352, 3297, 'wengberg'],
-  [668, 3029, 'bentTiled'], [616, 3092, 'bentTiled'], [634, 3070, 'bentTiled'], [653, 3049, 'emma'], [271, 3259, 'roundabout'],
+  [668, 3029, 'bentTiled'], [616, 3092, 'bentTiled'], [634, 3070, 'bentTiled'], [653, 3049, 'emma'], [270.9, 3236.1, 'roundabout'], [257.3, 3276.3, 'roundabout'], [263.8, 3296.2, 'roundabout'],
   [400, 2985, 'westring'], [429, 3009, 'westring'], [458, 3033, 'westring'], [487, 3057, 'westring'],
   [831, 2971, 'whiteSlab'], [869, 3023, 'whiteSlab'], [909, 3074, 'whiteSlab'], [952, 3123, 'whiteSlab'], [760, 2864, 'whiteSlab'], [796, 2918, 'whiteSlab'], [757, 2930, 'slabGarage'], [944, 3235, 'slabPlanted'], [993, 3236, 'slabSolar'], [246, 2981, 'slabTerrace'], [273, 3028, 'slabTerrace'],
   [550, 2978, 'bentTiled'], [563, 2954, 'slabWhite'], [552, 2990, 'slabWhite'], [420, 2652, 'bexSlab'], [487, 2637, 'schoolWhite'], [684, 3141, 'schoolSlate'], [840, 3005, 'slabShop'], [855, 3075, 'slabGarage'],
   [-20, 2243, 'schoolShed'], [-46, 2076, 'geoRed'], [-33, 2087, 'geoGlass'], [-2, 2064, 'geoGrey'], [-27, 2103, 'geoGrey'],
 ];
 
+/** Houses beside a steep drop stand as high as in the survey, not on the game's coarse ground (pipeline/house_floors.py). */
+function raise(buildings) {
+  const floors = [...NORTH, ...SOUTH];
+  for (const b of buildings) {
+    const [x, y] = b.r[0];
+    if (x < -5000 || x > 9500 || y < -34500 || y > -16500) continue;
+    const floor = houseAt(floors, b.r[0]);
+    if (floor) b.floor = floor[2];
+  }
+}
+
 export function settle(buildings) {
+  raise(buildings);
   const n = settleHouses(buildings, HOUSES, LOOKS);
-  for (const b of buildings) if (b.look === 'roundabout') Object.assign(b, { tops: ROUNDABOUT, panes: '' });
+  for (const b of buildings) if (b.look === 'roundabout') Object.assign(b, { tops: topsOn(ROUNDABOUT, b.r[0]), panes: '' });
   keepDecks(buildings, LOOKS, /^(estrid|school|geo|slab)/);
   return n;
 }
