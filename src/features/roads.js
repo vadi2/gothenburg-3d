@@ -80,7 +80,10 @@ export default {
             if (rows) { // at heights that asphalt drives don't have
               const round = rounded(line);
               paths.push({ xz: round, width: w, y: DRIVE_Y - 0.0025 - 0.005 * (paths.length % 3), colors: laid(round, rows === STONE_RED.rows ? nowhere : onSquare, plaza, rows), tips: s.e });
-            } else roads.push({ ...footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
+            } else later.push(() => { // once all streets are known
+              const clear = offTheStones(ctx, s, line);
+              if (clear) roads.push({ ...footpath(ctx, clear, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
+            });
           }
           else {
             roads.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top, color, tips: s.e });
@@ -166,6 +169,27 @@ function bends(streets) {
   }
   return out;
 }
+
+/** An asphalt drive s without the ends that lie on a street of setts or pavers, where they would show: they begin in its middle. Null if nothing is left. */
+function offTheStones(ctx, s, line) {
+  const stones = (seg) => seg.way !== s && !seg.bridge && !PATHS.has(seg.cls) && !!(settStreet(seg.way) || carriagewayRed(seg.way));
+  for (const end of [1, 2]) {
+    if (s.e & end) continue; // loose: it leads to no street
+    const at = end === 1 ? [line[0], line[1]] : [line[line.length - 2], line[line.length - 1]], street = ctx.nearestRoad(...at, 1, stones)?.seg;
+    if (!street) continue;
+    const on = (x, z) => ctx.nearestRoad(x, z, street.width / 2 - 0.05, (seg) => seg === street);
+    const p = end === 1 ? line.slice() : backwards(line);
+    let i = 0;
+    while (i + 3 < p.length && on(p[i + 2], p[i + 3])) i += 2;
+    if (i + 3 >= p.length) return null;
+    let a = 0, b = 1; // on the street at a, off it at b
+    for (let k = 0; k < 8; k++) { const t = (a + b) / 2; if (on(p[i] + (p[i + 2] - p[i]) * t, p[i + 1] + (p[i + 3] - p[i + 1]) * t)) a = t; else b = t; }
+    p[i] += (p[i + 2] - p[i]) * a; p[i + 1] += (p[i + 3] - p[i + 1]) * a;
+    line = end === 1 ? p.slice(i) : backwards(p.slice(i));
+  }
+  return line;
+}
+const backwards = (xz) => { const out = xz.slice(); for (let i = 0, j = xz.length - 2; j >= 0; i += 2, j -= 2) { out[i] = xz[j]; out[i + 1] = xz[j + 1]; } return out; };
 
 const nowhere = () => null; // no square: a carriageway keeps its own stones across one
 /** A colour for every piece of a pedestrian street: its setts follow the street, or the square it crosses. */

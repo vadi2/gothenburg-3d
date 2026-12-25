@@ -7,7 +7,7 @@ import { rng } from '../core/geo.js';
 import { KUGGEN_PAVING } from '../core/kuggen-paving.js';
 import { PIER_PAVING } from '../core/pier-paving.js';
 import { STIGBERG_PAVING } from '../core/stigberg-paving.js';
-import { ARSENAL, fromArsenal, settStreet } from '../core/street-stone.js';
+import { ARSENAL, fromArsenal, GREY_ARCS, settStreet } from '../core/street-stone.js';
 
 const N = 512; // px per side of the pattern
 const PHOTOS = ['asphalt-worn', 'asphalt-new', 'gravel', 'setts', 'concrete-slabs', 'setts-arcs', 'granite-slabs', 'cobbles']; // core/materials.js; the pattern is there until they arrive
@@ -21,7 +21,7 @@ export default {
 
     const photo = ctx.materials.use(PHOTOS);
     ctx.materials.near('cobbles', (x, z) => { const [along, out] = fromArsenal(x, z); return (Math.abs(along) < 120 && Math.abs(out - 10) < 110) || Math.hypot(x + 1944, z - 935) < 100; }); // Kronhuset's yard, Stigbergstorget
-    ctx.materials.near('setts-arcs', (x, z) => !!ctx.nearestRoad(x, z, 100, (s) => ['haga', 'dark'].includes(settStreet(s.way))));
+    ctx.materials.near('setts-arcs', (x, z) => GREY_ARCS.some((m) => Math.hypot(x - m[0], z - m[1]) < 160) || !!ctx.nearestRoad(x, z, 100, (s) => ['haga', 'dark'].includes(settStreet(s.way))));
 
     // Cinematic: a low sun glints on grit and stone. In Standard only what lies on the street does (street-wear.js).
     const shiny = ctx.quality === 'cinematic';
@@ -232,10 +232,10 @@ const COMMON = (deep) => /* glsl */`
     const vec2 size = vec2(0.21, 0.14);
     at.x += 0.105 * mod(floor(at.y / size.y), 2.0);
     vec2 cell = floor(at / size), in_ = (at / size - cell) * size, wide = abs(px_) + abs(py_), f = min(in_, size - in_);
-    float soft = 0.5 * (wide.x + wide.y), near = 1.0 - smoothstep(0.05, 0.16, soft);
-    float pick = pierDice(cell);
-    // Far away a joint is thinner than a pixel: what is left of it is its share of the ground.
-    float joint = mix(0.93, 1.0 - 0.55 * (1.0 - smoothstep(0.002, 0.007 + soft, min(f.x, f.y))), near);
+    float soft = 0.5 * (wide.x + wide.y), near = 1.0 - smoothstep(0.04, 0.2, soft), pick = pierDice(cell);
+    // The wider a pixel, the wider and the fainter a joint, so that all of the ground stays as dark as it is up close.
+    float joint = 1.0 - mix(0.035, 0.4 * 0.005 / (0.005 + 0.6 * soft) * (1.0 - smoothstep(0.002, 0.008 + soft, min(f.x, f.y))), near);
+    vec4 dirt = textureLod(noise, vStreet * 0.037, 0.0), lots = textureLod(noise, vStreet * 0.11, 0.0); // trodden and driven on, and not all from one lot
     vec3 tone = vec3(0.9 + 0.2 * texture2D(pattern, at * 1.3).r);
     slope = vec2(0.0); rough = 0.85;
     float on = photoOn * photoReady(1);
@@ -243,7 +243,7 @@ const COMMON = (deep) => /* glsl */`
       vec3 grain = ASPHALT * lay(1, at, dir);
       tone = mix(tone, mix(vec3(1.0), grain, 0.45), on); slope *= 0.5; rough = mix(rough, 0.85, 0.5);
     }
-    return tone * joint * mix(1.0, 0.86 + 0.28 * pick, near) * (0.55 + 0.45 * trodden);
+    return tone * joint * mix(1.0, 0.84 + 0.32 * pick, near) * (0.76 + 0.3 * dirt.x + 0.18 * lots.y) * (0.6 + 0.4 * trodden);
   }
   vec3 laid(inout vec3 colour) {
     vec2 field = vec2(dot(vStreet - vec2(805.49, 1173.34), vec2(-0.7913, 0.6114)), dot(vStreet - vec2(805.49, 1173.34), vec2(-0.6114, -0.7913)));
