@@ -61,7 +61,8 @@ doors in the third and the last one, a grey eave, six wedge-shaped lanterns of g
 
 Behind Kårhuset the map has a house at 476,1998. It is an open white frame, 25 m by 7 m in five bays. **Read off its shadow:** 6 m high. **Assumed:** where its posts stand.
 What looks like more of the frame to the north of it in the aerial photo is its shadow on the paving: dark lines there, white ones on the frame.
-The dark field in the copper roof of the link beside it (425,1990) is no open pit either: it is the shadow of the raised part of that roof, 5 m due north, as the 11.5 m hall beside it throws one of 19 m.
+The dark field in the copper roof of the link beside it (425,1990) is no open pit either: it is the shadow of the raised part of that roof, 5 m due north, as the 11.5 m hall beside it throws one of 19 m. That part begins 10 m behind the street and runs to the southern wall.
+The pale field south of the sand-coloured roof of the power plant (607,2011) is no low roof but the wall of plates under it, seen at a slant: its lower edge lies on the outline.
 Fribergsgatan's middle house (1164,1964) has two broad dormers under pale sheet towards the west; the corner of the EDIT block (764,2148) two fields of pale green copper. **Seen** in the aerial photo of 2025, with the lean of each roof taken out.
 The tall houses at 730,2740 have rows of solar panels, the two northern wings plants.
 
@@ -178,7 +179,7 @@ at its top; a part in plates of silver-grey sheet, a stair behind glass between 
 
 **Linsen** (718,2143; `src/features/landmarks/linsen.js`), 1998 to 2001. **Written** by the block's owner: a house made entirely of glass, set across the court of the EDIT block, on purpose unlike the brick round it. **Seen** in the other owner's photograph:
 panes of one width between thin dark bars, three rows of them to a storey, galleries behind them with light on in the evening, a rim with a rail. **Measured:** the outline (rounded here, the survey has corners) and the rim, 81.6 m above the sea, 4 m over its neighbours. **Seen from above:** the hoods
-on the roof. **Guessed:** six storeys of equal height; that the glass comes down to the ground on Maskingränd too, where the map has a door. The map's own "Linsen", 713,2149, is an older outline of the same house over the paving of the court: gone.
+on the roof. **Guessed:** six storeys of equal height; that the glass comes down to the ground on Maskingränd too, where the map has a door. The map's own "Linsen", 713,2149, is an older outline of the same house over the paving of the court: taken out of the layer.
 
 **The chemistry building's front** (631,1821; `src/features/landmarks/chemistry-front.js`). **Read off three photographs** of the owner and the university: light red brick; west of the drain-pipe by the porch a bay of green glass 8 m wide from the ground to the eaves, a pier, a second bay 5 m wide;
 elsewhere broad windows on the ground floor and low ones under the eaves; a porch of glass with a black fascia and white structures of molecules, a sheet of glass over its doors. **Measured:** outline, eaves (67.3 m), porch. **Seen from above:** white sheet that rises to the back, two fields of green
