@@ -17,7 +17,7 @@ const SOUTH = 19.6, NORTH = -20.4, edge = (x) => 1.84 + (x + 8.77) * 0.083; // w
 const floor = (x) => { const i = Math.max(1, FLOOR.findIndex(([a]) => a >= x)), [a, y] = FLOOR[i - 1], [b, w] = FLOOR[i]; return y + ((w - y) * (x - a)) / (b - a); };
 const thin = (a, b, w = 0.12) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [((b[1] - a[1]) / l) * w, (-(b[0] - a[0]) / l) * w]; return [[a[0] - n[0], a[1] - n[1]], [b[0] - n[0], b[1] - n[1]], [b[0] + n[0], b[1] + n[1]], [a[0] + n[0], a[1] + n[1]]]; };
 const CORNER = [SOUTH, edge(SOUTH)], BACK = [SOUTH, -8], START = [NORTH, edge(NORTH)];
-const PITS = [[[NORTH, -0.4], [SOUTH, -0.4], CORNER, START], [[L - 0.3, -8], [SOUTH, -8], [SOUTH, -0.4], [L - 0.3, -0.4]]];
+const PITS = [[[NORTH, -0.4], [SOUTH, -0.4], CORNER, START], [[L - 0.3, -8], [SOUTH, -8], [SOUTH, -0.4], [L - 0.3, -0.4]], [[-2.6, -2.7], [0.2, -2.7], [0.2, -0.4], [-2.6, -0.4]]]; // the last: before the glazed link, which stands back
 
 export default [{
   name: 'Old pump station', at: [1155, 1692], origin: [1149, 1687.6], heading: -69.85, door: [8.4, 0], sea: 44, build,
@@ -161,10 +161,11 @@ function link(f, foot) {
 
 /** The hollow: its ground, the retaining wall and the railing on it. */
 function yard(p, f) {
-  p.bare([NORTH, -0.4], [SOUTH, -0.4], CORNER, START); p.bare([L - 0.4, -8.2], [SOUTH, -8.2], [SOUTH, 0], [L - 0.4, 0]);
+  p.bare([NORTH, -0.4], [SOUTH, -0.4], CORNER, START); p.bare([L - 0.4, -8.2], [SOUTH, -8.2], [SOUTH, 0], [L - 0.4, 0]); p.bare([-2.4, -2.6], [0, -2.6], [0, -0.4], [-2.4, -0.4]);
   const up = [0, 1, 0], N = 20, X = (i) => NORTH + ((SOUTH - NORTH) * i) / N, end = (x) => p.ground(x, BACK[1]), low = Math.min(floor(SOUTH), end(SOUTH));
   for (let i = 0; i < N; i++) { const [a, b] = [X(i), X(i + 1)]; f.quad(SOIL, [a, floor(a), -0.5], [b, floor(b), -0.5], [b, floor(b), edge(b)], [a, floor(a), edge(a)], up); }
   f.quad(SOIL, [L - 0.4, floor(L), -0.5], [SOUTH, floor(SOUTH), -0.5], [SOUTH, end(SOUTH), -8.4], [L - 0.4, end(L - 0.4), -8.4], up); // runs out into the slope
+  f.quad(SOIL, [-2.6, floor(-2.6), -0.4], [0.2, floor(0.2), -0.4], [0.2, floor(0.2), -2.7], [-2.6, floor(-2.6), -2.7], up);
   const run = (a, b, y) => { // from a to b with the hollow on the right-hand side
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(len / 2.2)), Q = (i) => [a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n], high = (q) => p.ground(...q);
     for (let i = 0; i < n; i++) {
@@ -178,4 +179,5 @@ function yard(p, f) {
     }
   };
   run(START, CORNER, (q) => floor(q[0])); run(CORNER, BACK, () => low); run([NORTH, -0.1], START, () => floor(NORTH));
+  f.quad(WALL, ...[[NORTH - 0.1, -1.4], [-19.8, -1.4], [-19.8, p.ground(-19.8, -0.4) + 0.05], [NORTH - 0.1, p.ground(NORTH, -0.4) + 0.05]].map(([x, y]) => [x, y, -0.38]), [0, 0, 1]); // from the end of the wall to the house
 }

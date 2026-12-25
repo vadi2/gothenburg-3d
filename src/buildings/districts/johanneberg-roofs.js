@@ -11,7 +11,6 @@ const nursery = { style: LAMELLA, plain: 1, tiles: 1, walls: ['#c9b48a'], roof: 
 const field = (...at) => ({ at: at.slice(0, 4), rows: 4, cols: at[4], fill: [0.94, 0.95] });
 
 export const LOOKS = {
-  jrHome: { style: LAMELLA, plain: 1, walls: ['#d3cfc4'], roof: 'flat', cap: '#50565b', deck: ['#50565b'] },
   jrSheet: flat('#a9b2b8', '#8f9aa6', { cap: '#c3cace' }),
   jrMossy: flat('#d5cfbf', '#7d6c3a'),
   jrBridge: flat('#8f9a9e', '#a7afb4'),
@@ -38,7 +37,7 @@ export const LOOKS = {
 };
 
 const HOUSES = [
-  [1148, 1647, 'jrHome'], [428, 1740, 'jrSheet'], [463, 1739, 'jrFelt'], [505, 1650, 'jrMossy'], [512, 1832, 'jrBridge'],
+  [428, 1740, 'jrSheet'], [463, 1739, 'jrFelt'], [505, 1650, 'jrMossy'], [512, 1832, 'jrBridge'],
   [45, 1596, 'jrNurseryWest', 0, 0, '#b5674f'], [63, 1606, 'jrNurserySouth', 0, 0, '#b5674f'], [374, 1687, 'jrNurseryFlat'], [345, 2130, 'jrPavilion'], [9, 1358, 'jrVilla'], [328, 1885, 'jrBarrack'],
   [1044, 1893, 'jrTiles', 0, 0, '#cf7c4a'], [433, 1645, 'jrTiles', 0, 0, '#c97a50'], [414, 2489, 'jrNursery', 0, 0, '#8a5a48'], [1124, 2271, 'jrShop'],
   [1014, 1769, 'jrPale'], [925, 1712, 'jrWhite'], [616, 1742, 'jrFelt'], [1126, 2157, 'jrGreen'], [893, 1662, 'jrMoss'],
