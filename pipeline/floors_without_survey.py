@@ -19,6 +19,7 @@ from house_floors import begins
 BOX = (2000, 2500, 3000, 4700)  # m, west, north, east, south (z), without the houses in an outline of districts.js: T59's
 LEFT, LOW, LEFT_LOW = 0.3, 5.0, 0.65  # of the height of a wall; for a house lower than LOW m more
 SMALL = 60    # m2: sheds stand by a rule of their own
+LOOKS = ("molndal", "parkgatan")  # files in src/buildings/districts/ whose rows [x, z, 'look', height in dm] change what the data says
 LEAST = 0.5   # m that a house has to stand too low
 
 
@@ -27,12 +28,14 @@ def main(data="public/data"):
     at = ground(data)
     outlines = [shapely.Polygon([(int(x), -int(z)) for x, z in zip(v.split(",")[::2], v.split(",")[1::2])])
                 for v in re.findall(r"\['[^']+', \[([-\d,]+)\]\]", (HERE.parent / "src/ui/map/districts.js").read_text())]
+    taller = [tuple(map(float, m)) for name in LOOKS for m in re.findall(r"\[(\d+(?:\.\d+)?), (\d+(?:\.\d+)?),(?: '\w+',)? (\d+)\]", (HERE.parent / f"src/buildings/districts/{name}.js").read_text())]
     for b in json.loads((data / "buildings.json").read_text())["buildings"]:
         r, h = b["r"][0], b["h"] / 10
         corners = [(x / 10, y / 10) for x, y in zip(r[::2], r[1::2])]
         shape = shapely.Polygon(corners)
         west, south, east, north = shape.bounds
-        x, y = (west + east) / 2, (south + north) / 2  # as houseAt() in settle.js finds it
+        x, y = (west + east) / 2, (south + north) / 2  # as houseAt() in settle.js finds it, within 2 m
+        h = next((dm / 10 for u, v, dm in taller if abs(u - x) < 2 and abs(v + y) < 2), h)
         if b.get("mh") or shape.area < SMALL or not (BOX[0] <= x < BOX[2] and BOX[1] <= -y < BOX[3]) or any(o.contains(shapely.Point(x, y)) for o in outlines):
             continue
         inner = [(u, v) for u in range(int(west), int(east) + 1, 3) for v in range(int(south), int(north) + 1, 3) if shape.contains(shapely.Point(u, v))]

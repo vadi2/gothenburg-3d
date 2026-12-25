@@ -1,7 +1,7 @@
 """The ground of yards in Mölndal between Krokslätt and the motorway, beyond the city's own surveys: lawns, gravel and asphalt off its aerial photo of 2021 (T59).
 
 Usage: python3 -I pipeline/molndal_yards.py [DATA_DIR]   (default: public/data; needs shapely)
-Run it after build_city.py; running it again changes nothing. Writes into landuse.json, just before the first area of the kind from the map, so that two pull requests that add areas do not meet at its end.
+Run it after build_city.py; running it again changes nothing. Writes into landuse.json, just before the first allotments, so that two pull requests that add areas do not meet at its end.
 """
 import json, pathlib, sys
 

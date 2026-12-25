@@ -20,10 +20,10 @@ house, and more where the slope would still cover most of a wall. Downhill they 
 
 | What | How known |
 |---|---|
-| Fence, gate, lanes, gravel, lids over the cables, foundations, small boxes | photo of 2021, to about half a metre |
+| Fence, both gates, lanes, gravel, lids over the cables, foundations, small boxes | photo of 2021, to about half a metre |
 | The gantries: where they run and where their posts stand | the same |
 | Their heights: beams at 14, 12 and 9 m, posts to 16 and 14.5 m | shadows, to a metre |
-| Two transformers, the southern one between walls of concrete, and the pipes from the house to both | photo; the walls 4.5 m by their shadow |
+| Two transformers, the southern one between walls of concrete, and the pipes from the house to both | photo; the walls about 4 m by their shadow |
 | Switchgear in four bays of three poles, two more places with bare foundations | place and number off the photo; what the apparatus looks like is a guess |
 | The house: outline, flat grey roof with 13 small roof lights | map and photo; 6 m by its shadow. Brick, windows and doors are a guess |
 | The lines from gantry to gantry | seen in the photo, how many is a guess. Those that leave across the street are left out |
