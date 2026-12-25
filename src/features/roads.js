@@ -13,6 +13,7 @@ import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { outsideTunnel } from '../core/tram-tunnels.js';
 import { onKungstorget } from '../traffic/kungstorget.js';
 import { onSkanstorget } from '../traffic/skanstorget.js';
+import { offFloors } from '../yards/laid-ground.js';
 
 // Height above the ground. Cycleways lie lower than streets: many are mapped inside one, where two
 // surfaces at the same height would flicker through each other.
@@ -61,7 +62,7 @@ export default {
               if (run.on?.r === STONE_RED.pier || run.on?.r > 0.75) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
               else if (s.sc === 'sidewalk' && onWalk((run.xz[0] + run.xz[2]) / 2, (run.xz[1] + run.xz[3]) / 2)) continue; // a street for walking is of one stone from wall to wall
-              else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s, climbs && rise); paths.push(p); seg.made = p.kind; if (p.kind === 6) paths.push(bed(p)); });
+              else for (const piece of offFloors(s, run.xz)) later.push(() => { const p = footpath(ctx, piece, w, top, null, s, climbs && rise); paths.push(p); seg.made = p.kind; if (p.kind === 6) paths.push(bed(p)); });
             }
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
             for (const run of splitRuns(line, onWalk)) if (!run.on) roads.push({ xz: run.xz, ...(!s.br && rise.shape(run.xz, w)), width: w, y: top, color, tips: s.e });
