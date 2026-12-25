@@ -117,9 +117,9 @@ const HOUSES = [
   [3824, -1009, 'kallRowCream'], [3864, -1070, 'kallRowCream'], [3872, -1027, 'kallRowCream'], [3897, -1067, 'kallRowCream'], [3914, -1037, 'kallRowCream'],
   [3935, -1071, 'kallRowCream'], [3942, -1024, 'kallRowCream'], [3969, -1065, 'kallRowCream'], [3895, -1099, 'kallRowCream'],
   [3851, -1050, 'kallRowLemon'],
-  // The school south of them, the old hospital on its hill; the school's tall block and gym and a low shop, all with flat roofs.
+  // The school south of them, a house of the old hospital on its hill; the school's tall block and gym and a low shop, all with flat roofs.
   [3871, -882, 'kallCarePlaster'], [3884, -909, 'kallCarePlaster'], [3906, -960, 'kallCarePlaster'], [3930, -991, 'kallCarePlaster'], [3950, -934, 'kallCarePlaster'], [3968, -960, 'kallCarePlaster'],
-  [4025, -715, 'kallCarePlaster'], [3948, -615, 'kallCarePlaster'],
+  [3948, -615, 'kallCarePlaster'],
   [3907, -582, 'kallCarePlaster'],
   [3880, -927, 'kallGym'], [3945, -969, 'kallGym'], [3965, -1095, 'kallGym'],
   // More of Västra Torpa: walls and balconies by the photo of 2017.

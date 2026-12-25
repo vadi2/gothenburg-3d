@@ -5,7 +5,7 @@ import { nameLooks, settleHouses } from './settle.js';
 import { atRoad, inYard } from './torpa-school.js';
 
 const PLASTER = { style: LAMELLA, fresh: 1 }, HALL = { style: INDUSTRY, roof: 'flat' };
-/** A home of the curved row, or half a house of the one with brick at its end: its gable faces the street, so the ridge runs across the row. `ridge`: [east, north]. */
+/** A part of the curved school, or half a house of the one with brick at its end: its gable faces the street, so the ridge runs across the row. `ridge`: [east, north]. */
 const curved = (ridge, ...art) => ({ ...PLASTER, walls: ['#dcd9d0'], roof: 'gabled', sheet: '#4d555d', ridge, plain: 1, art });
 const across = (wall, brick) => ({ ...PLASTER, walls: [wall], brick, roof: 'gabled', sheet: '#5f6c79', ridge: [0.973, -0.232], balcony: { cols: ['#4d5358'], every: 3, from: 1, min: 9, to: [0.973, -0.232] } });
 /** Pale sheet from gable to gable, box dormers on both slopes. */
@@ -37,10 +37,10 @@ const { LOOKS, named } = nameLooks('eastEdge', [
   [4045, -1625.2, { ...PLASTER, walls: ['#ddd8cb'], roof: 'flat', felt: '#8f98a4', works: [plant(4034, -1625, 3.4, 3, 1.4)], solar: { at: [
     [4029.3, -1653, 4031.2, -1645.5, 8], [4032.6, -1643.6, 4036, -1631.5, 5.5], [4047.8, -1625, 4060, -1628.3, 6], [4060.9, -1629.8, 4070, -1632, 5], [4065.7, -1621.9, 4072.3, -1623.5, 6], [4043.6, -1620, 4037.8, -1595, 6]] } }],
   [4036, -1590.8, flat('#ddd8cb', '#8f98a4')], [4058.3, -1622, flat('#ddd8cb', '#8f98a4', { noPlant: 1 })],
-  // The curved row, home by home, and the row with red brick at its southern end
-  [4155.7, -1019.1, curved([0.85, -0.54])], [4163.2, -1029.6, curved([0.82, -0.57], atRoad([-0.85, 0.53], [4157.6, 1032.3]), inYard([0.86, -0.51], [4170.5, 1027]))],
-  [4167.3, -1036.9, curved([0.82, -0.57], atRoad([-0.81, 0.59], [4163.3, 1040.8]))], [4176.7, -1047.4, curved([0.78, -0.62], atRoad([-0.68, 0.74], [4173.9, 1052.9]), inYard([0.7, -0.72], [4185.2, 1044.5]))],
-  [4185.9, -1054.8, curved([0.69, -0.72], atRoad([-0.69, 0.73], [4181.3, 1059.8]))],
+  // The curved school, part by part, and the row with red brick at its southern end
+  [4155.7, -1019.1, curved([0.85, -0.54])], [4163.2, -1029.6, curved([0.82, -0.57], atRoad(4157.6, 1032.3), inYard(4170.5, 1027))],
+  [4167.3, -1036.9, curved([0.82, -0.57], atRoad(4163.3, 1040.8))], [4176.7, -1047.4, curved([0.78, -0.62], atRoad(4173.9, 1052.9), inYard(4185.2, 1044.5))],
+  [4185.9, -1054.8, curved([0.69, -0.72], atRoad(4181.3, 1059.8))],
   [4103.8, -923.4, across('#a4583f', 1)], [4106.4, -935.9, across('#a4583f', 1)],
   [4110.5, -948.7, across('#d6cfc0')], [4113.9, -961.3, across('#d6cfc0')], [4118, -974, across('#cbc6bb')], [4120.9, -986.7, across('#cbc6bb')],
   // Pale sheet, box dormers; the narrow one across the street, the low hall
