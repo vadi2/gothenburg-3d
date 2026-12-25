@@ -27,9 +27,9 @@ const red = { roof: 'hipped', sheet: ['#b9776a', '#b37166'], cap: '#c4c4be' };
 export const LOOKS = {
   ...ROW_LOOKS,
   dockNorthWest: slab(northWest, WHITE_YARD), dockNorthEast: slab(northEast, WHITE_YARD), dockWest: slab(west, WHITE_YARD), dockEast: slab(east, WHITE_YARD),
-  dockLowEnd: slab(northEast, { ...WHITE_YARD, set: undefined }), // the end of a slab without its top floor
+  dockLowEnd: slab(northEast, { walls: [WHITE], set: undefined }), // the end of a slab without its top floor
   dockCream: slab(west), // the one in the photo from the hill
-  dockOchre: slab([{ to: E, wrap: 9 }, { to: W, wrap: 9 }], { walls: ['#bda878'] }), dockSlate: slate, dockSlateTower: home(SLATE, { balcony: stacks('#a9b0b3', 3) }),
+  dockOchre: slab([{ to: E, wrap: 9 }, { to: W, wrap: 9 }], { walls: ['#bda878'] }), dockSlate: { ...slate, deck: ['#bcc0c0'] }, dockSlateTower: { ...slate, set: undefined, deck: ['#bcc0c0'] },
   // Three of them carry a tower at the end towards the dock.
   dockHeadTower: slab(northWest, { ...WHITE_YARD, tower: tower([-3505.4, -801.3, -3488.4, -797.5, -3491.4, -783.6, -3508.4, -787.3], 39, '#77696a', 1) }),
   dockBridgeTower: { ...slate, tower: tower([-3397.4, -935.6, -3396.3, -952.2, -3377.3, -951.1, -3378.4, -934.7], 40, SLATE) },
@@ -47,8 +47,8 @@ export const LOOKS = {
   eastPanel: home('#cfd0cc', { deck: ['#a9acb0', '#a3a6aa'], balcony: stacks('#d9dcdb', 3) }),
   eastPlain,
   eastDarkRoof: home('#cfcfc9', { balcony: stacks('#c9ccca', 3) }),
-  // A tower in white with narrow windows, its south-western part two floors lower and with a terrace on top; red fronts on the balconies there.
-  eastTower: home(WHITE, { balcony: stacks('#8d8a84', 2, 9) }), eastTowerLow: home(WHITE, { deck: ['#7d7468'], noPlant: 1, balcony: { ...stacks('#b5483c', 3, 9), to: [-0.82, -0.57] } }),
+  // A tower in white, its south-western part two floors lower and with a terrace on top; red fronts on the balconies there.
+  eastTower: home(WHITE, { balcony: stacks('#8d8a84', 2, 9) }), eastTowerLow: home(WHITE, { deck: ['#7d7468'], noPlant: 1, balcony: { ...stacks('#b5483c', 3, 9), to: SUNSET } }),
   squareTower: home(WHITE, { set: [6, 1.4, '#53585b'], balcony: stacks('#d9dcdb', 3, 12) }),
   riverPoint: point(6), riverPointSmall: point(1.6),
   yardShed: home(BROWN, { brick: 1, plain: 1, deck: SEDUM, cap: '#5a5552' }), // between the slabs, as high as the map has them
@@ -72,7 +72,7 @@ const HOUSES = [
   [-3541, -1189, 'kajen'], [-3567, -1210, 'kajen'], [-3593, -1231, 'kajen'], [-3624, -1250, 'kajen'], [-3600, -1291, 'kajen'],
   [-3571, -1269, 'kajen'], [-3542, -1246, 'kajen'], [-3628, -1314, 'kajen'], [-3654, -1264, 'kajen'], [-3515, -1224, 'kajen'],
   // The plateau: courtyard blocks, then the town houses
-  [-3712, -828, 'plateau'], [-3688, -859, 'plateauLow'], [-3787, -882, 'plateau'], [-3611, -816, 'plateau'], [-3569, -880, 'plateauWhiteRoof'],
+  [-3699, -842, 'plateauLow'], [-3787, -882, 'plateau'], [-3611, -816, 'plateau'], [-3569, -880, 'plateauWhiteRoof'],
   [-3603, -960, 'plateauBent'], [-3585, -930, 'plateauBent'], [-3564, -953, 'plateauBent'], ...ROWS,
   // East of the dock, row by row
   [-3356, -732, 'gableRust'], [-3350, -788, 'gableOchre'], [-3346, -825, 'gableRust'], [-3341, -867, 'gableRed'], [-3337, -904, 'gableOchre'],

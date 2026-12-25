@@ -8,14 +8,14 @@ const office = (cap, deck, more) => ({ style: LAMELLA, fresh: 1, plain: 1, walls
 const workshop = (deck, more) => ({ style: INDUSTRY, walls: [GREY], roof: 'flat', cap: '#8d9396', deck: [deck], noPlant: 1, ...more });
 
 export const LOOKS = {
-  gropeHigh: office('#8a5a4c', '#626a6e', { noPlant: 1, solar: { at: [[-2916, -924, -2916, -876, 7.5], [-2911, -923.3, -2879.5, -923.3, 7]] } }), gropeMid: office('#8d9396', '#626a6e'), gropeEast: office('#8d9396', '#626a6e'),
+  gropeHigh: office('#8a5a4c', '#626a6e', { noPlant: 1, solar: { at: [[-2916, -924, -2916, -876, 7.5], [-2911, -923.3, -2879.5, -923.3, 7]] } }), gropeLower: office('#8d9396', '#626a6e'),
   gropeNew: office('#cfc6bf', '#877b72'), gropeSedum: workshop('#5d6163'), gropeWhite: workshop('#d3d6d5'), gropeStrip: workshop('#a9adac'),
   saterigatanHigh: workshop('#5a5f62'), saterigatanHall: workshop('#8b9aa3'),
 };
 
 // Middle of each (x east, z south, metres) and its look.
 const HOUSES = [
-  [-2895.6, -892.7, 'gropeHigh'], [-2857, -880.7, 'gropeMid'], [-2845, -922.5, 'gropeEast'],
+  [-2895.6, -892.7, 'gropeHigh'], [-2857, -880.7, 'gropeLower'], [-2845, -922.5, 'gropeLower'],
   [-2713, -856.2, 'gropeNew'], [-2712.9, -807.3, 'gropeSedum'], [-2714.2, -881.6, 'gropeWhite'], [-2705.9, -889, 'gropeStrip'],
   [-2662.3, -483.8, 'saterigatanHigh'], [-2642.2, -457.8, 'saterigatanHall'],
 ];

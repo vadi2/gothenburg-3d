@@ -38,6 +38,7 @@ const ridgeFrame = (corner, L, W, h) => {
 const SEDUM = ['#6b5140'], school = (wall, h, boxes, more) => ({ style: LAMELLA, plain: 1, walls: [wall], roof: 'flat', cap: COPPER, board: 0.7, deck: SEDUM, noPlant: 1,
   tower: boxes.map((ring) => ({ ring, h: h + 3, wall: '#8d9a93', blind: 1, gable: '#8d9a93', cap: COPPER, deck: SEDUM[0], noPlant: 1 })), ...more });
 
+const hallsPale = { style: LAMELLA, fresh: 1, walls: ['#c3b8a6'], roof: 'flat' };
 export const LOOKS = {
   millLong: mill([-3057.1, -495.8], 32, { top: 30.8, more: [
     copper(34.2, 40.7, 8.4, 14.9, 35.1), copper(35.4, 39.8, 9.2, 14.2, 38.9), // the copper tower, flush with the wall to the yard
@@ -77,10 +78,10 @@ export const LOOKS = {
   // Behind the shipyard's halls: the tower of 85 m in red-brown brick with its top floors in bluish glass, and red brick with white balconies.
   crownTower: { style: LAMELLA, plain: 1, walls: ['#6e5850'], brick: 1, roof: 'flat', cap: '#8a7a72', deck: PALE, set: [9.6, 1.6, '#8ea3b0'] },
   hallsRed: { style: LAMELLA, fresh: 1, walls: ['#7b5a50', '#6a4c46'], brick: 1, roof: 'flat', cap: '#6d625c', deck: PALE, balcony: { cols: ['#e2e4e2'], every: 1, min: 14 } },
-  // West of them: a bar of 37 m under pale sheet, its top floor set back on the long sides; a house of 14 m, and a garden on a low roof. Pale walls, as one end of the bar shows.
-  hallsHigh: { style: LAMELLA, fresh: 1, walls: ['#c3b8a6'], roof: 'flat', cap: '#a9b1b6', deck: ['#c9cfd2'], set: [3, 1.8, '#a9b5bd'], balcony: { cols: ['#d5d8d6'], every: 3, min: 20, to: [-0.34, -0.94] } },
-  hallsLow: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#c3b8a6'], roof: 'flat', cap: '#c9cfd2', deck: ['#c3cacd'], noPlant: 1 },
-  hallsTerrace: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#c3b8a6'], roof: 'flat', cap: '#b9b4a8', deck: ['#a08f77'], planted: 1, noPlant: 1 },
+  // West of them: a bar of 37 m under pale sheet, its top floor set back; a house of 14 m, and a garden on a low roof. Pale walls, as one end of the bar shows.
+  hallsHigh: { ...hallsPale, cap: '#a9b1b6', deck: ['#c9cfd2'], set: [3, 1.8, '#a9b5bd'], balcony: { cols: ['#d5d8d6'], every: 3, min: 20, to: [-0.34, -0.94] } },
+  hallsLow: { ...hallsPale, plain: 1, cap: '#c9cfd2', deck: ['#c3cacd'], noPlant: 1 },
+  hallsTerrace: { ...hallsPale, plain: 1, cap: '#b9b4a8', deck: ['#a08f77'], planted: 1, noPlant: 1 },
   // A brick house of the old yard: a steep dark roof, three white boxes on its north side.
   boxedOffice: { style: LAMELLA, plain: 1, walls: ['#87604f'], brick: 1, roof: 'gabled', pitch: 0.75, sheet: '#4c5355', boxes: { col: '#dcddd9', sill: 0.7, at: [0.12, 0.32, 0.5], wide: 2, to: [0.26, 0.97] } },
   // By Sannegården's park: a white tower and a long white house with balconies from end to end to the south, and four rows of homes with red gables under grey sheet.
@@ -89,7 +90,7 @@ export const LOOKS = {
   greenRow: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#cfd1ce'], gable: '#97503f', across: { to: [0, 1], brick: 1 }, roof: 'gabled', pitch: 0.12, sheet: '#98a5ae', boxes: { at: [] } },
 };
 
-// A point inside each house (metres east and north), its look, its height in metres where none is measured or the measurement is wrong (Eriksbergsgården's 9 is its low hall; the rows by the park have 5.8 and throw longer shadows).
+// A point inside each house (metres east and north), its look, its height in metres where none is measured or the measurement is wrong (the rows by the park have 5.8 and throw longer shadows).
 const HOUSES = [
   [-2845, -690, 'pierShed', 8.45, 2], [-2828, -728, 'pierShedPale', 8.15, 2],
   [-2850, -416, 'shipOffice'], [-2893, -480, 'yardSchoolCurve'], [-2874, -490, 'yardSchoolLink'], [-2858, -470, 'yardSchoolArm'], [-2931, -442, 'headOffice'], [-2914, -433, 'headOffice'],

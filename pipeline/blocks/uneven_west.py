@@ -1,6 +1,6 @@
-"""Houses west of x -2600 whose parts differ in height by a floor or more, and that the map has as one block: docs/reference/uneven-west.md.
+"""Houses west of x -2600 whose parts differ in height by a floor or more, or step down a slope, and that the map has as one block: docs/reference/uneven-west.md.
 Outlines and heights of the parts are the edges of the roofs in the city's base map (CC0); the heights are counted from the ground at each part, as in ../measure_heights.py,
-or from the game's own ground where that is steeper or lower than the city's (the head office, the high house at -2615,-538, the school at -2748,2723).
+or from the game's own ground where that is steeper or lower than the city's (the head office, the high house at -2615,-538, the school at -2730,2739; here x east, y north, in the document z = -y).
 The form of the list is told in ../split_blocks.py."""
 
 BLOCKS = [
@@ -76,22 +76,12 @@ BLOCKS = [
     # Länsmansgården: the school and its lower hall
     ((-27115, 27683), 8, [
         (7.6, [-27750,26819,-27972,27052,-27697,27314,-27617,27230,-27486,27071]),  # -2773,2706 1205 m2
-        (11.8, [-27613,27225,-27132,27685,-26997,27544,-27489,27074,-27615,27228]),  # -2730,2739 1312 m2
+        (11.8, [-27613,27225,-27132,27685,-26997,27544,-27489,27074]),  # -2730,2739 1312 m2
     ]),
     # The shipyard's head office: the east part is two floors higher
     ((-29482, -4255), 8, [
         (9.1, [-29135,-4586,-29339,-4662,-29489,-4254,-29284,-4178]),  # -2931,-442 947 m2
         (16.1, [-29095,-4263,-29067,-4254,-29018,-4389,-29045,-4400,-28995,-4535,-29135,-4586,-29284,-4178,-29146,-4128]),  # -2914,-433 686 m2
-    ]),
-    # Kyrkbyn: a tower at the west end of the bent house
-    ((-31800, 6795), 10, [
-        (31.0, [-32316,6345,-32312,6465,-32108,6459,-32106,6339]),  # -3221,640 248 m2
-        (3.4, [-31798,6787,-31807,6809,-31931,6749,-31935,6756,-31939,6754,-31951,6335,-32106,6339,-32107,6459,-32052,6457,-32040,6823,-31824,6923,-31768,6801]),  # -3200,660 768 m2
-    ]),
-    # The plateau: the block's south half is a floor lower
-    ((-36660, -8050), 10, [
-        (11.6, [-37453,-8339,-36641,-8036,-36629,-8068,-36651,-8076,-36585,-8254,-36701,-8294,-36712,-8266,-36727,-8271,-36738,-8199,-37059,-8335,-37064,-8321,-37243,-8402,-37273,-8399,-37238,-8492,-37352,-8540,-37417,-8361,-37441,-8369]),  # -3712,-828 1291 m2
-        (8.6, [-37125,-8799,-36981,-8784,-37005,-8551,-36654,-8420,-36701,-8295,-36584,-8255,-36496,-8493,-36874,-8634,-36847,-8894,-37208,-8931,-37353,-8541,-37239,-8492]),  # -3688,-859 1793 m2
     ]),
     # Långströmsgatan: the north end of the white brick house is higher
     ((-38353, 18765), 10, [
@@ -114,7 +104,7 @@ BLOCKS = [
     # Långströmsgatan: the north end of the pink brick house is higher
     ((-38453, 21649), 8, [
         (17.9, [-38655,20990,-38781,21000,-38774,21083,-38799,21085,-38789,21205,-38765,21203,-38755,21326,-38780,21328,-38770,21447,-38747,21445,-38740,21521,-38745,21522,-38612,21521]),  # -3870,2127 729 m2
-        (22, [-38757,21639,-38750,21727,-38483,21705,-38490,21620,-38624,21631,-38632,21522,-38628,21522,-38745,21522,-38736,21638]),  # -3868,2163 357 m2
+        (22, [-38757,21639,-38750,21727,-38483,21705,-38490,21620,-38624,21631,-38632,21522,-38745,21522,-38736,21638]),  # -3868,2163 357 m2
     ]),
     # Länsmansgården: two halls side by side, one higher
     ((-28255, 25876), 12, [

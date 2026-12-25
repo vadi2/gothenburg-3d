@@ -33,7 +33,7 @@ export const LOOKS = {
   fanWhite: fan('#d9dad4'),
   fanRed: fan('#5c3832', { brick: 1 }),
   rockHouse: plaster('#8f5a4b', { brick: 1, deck: ['#7d898e'], balcony: undefined }), rockStair: plaster('#8f5a4b', { brick: 1, plain: 1, balcony: undefined, noPlant: 1, deck: ['#8f999d'] }),
-  rockBase: plaster('#a5a296', { plain: 1, balcony: undefined, glazed: undefined, noPlant: 1, deck: ['#94877f'] }),
+  rockBase: plaster('#a5a296', { plain: 1, balcony: undefined, noPlant: 1, deck: ['#94877f'] }),
   pierHouse: { style: MODERN, walls: ['#5a443b'], brick: 1, seed: 45, roof: 'flat', cap: '#463935' },
   harbourOffice: { style: MODERN, walls: ['#b4bf6a'], seed: 45, roof: 'flat', cap: '#d4d8d2', deck: PALE }, // bands of glass with yellow-green between
 };
