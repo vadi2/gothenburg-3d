@@ -5,7 +5,7 @@
 //  2. Tiles that are lost in the fog, or whose instances would only be a few pixels big, are skipped.
 //  3. Sun shadows are drawn in two cascades that move in whole texels (sun-shadow.js).
 //  4. Moving InstancedMeshes are drawn through copies that hold only the visible instances (perf-instances.js).
-//  5. three.js does not even look at what is hidden by 2 (skip-hidden.js).
+//  5. three.js does not even look at what is hidden, by 2 or by a feature, nor works out matrices of what stands still (skip-hidden.js).
 //  6. Large and high-DPI screens get fewer pixels while the frame rate is poor (sharpness.js).
 //  7. Walls close by are drawn as bare depth first, so that no colour is worked out for what they hide (depth-first.js).
 //  8. Finely modelled houses far away are drawn in a coarse version (far-models.js).
@@ -30,6 +30,7 @@ const TILE = 250;            // m, instances (merged geometry: tile-split.js)
 const MIN_VERTS = 15000, MIN_INSTANCES = 400;
 const MIN_TRIS = 10000;      // fewer instances are worth tiling too when they add up to this many triangles
 const MIN_SPREAD = 400;      // m; smaller meshes are culled well enough as a whole
+const MANY = 16;             // children that make a group worth watching, also if none of them is ever culled here
 const MIN_PIXELS = { standard: 3, cinematic: 1 };        // skip instances smaller than this (measured at 720 px height, 60° fov)
 const PX = 720 / (2 * Math.tan(Math.PI / 6));
 
@@ -161,6 +162,7 @@ export function optimiseScene(ctx, warm) {
     for (const o of found) { o.updateWorldMatrix(true, false); adopt(o); }
     if (!found.length) return false;
     for (const c of culled) hidden.watch(c.object.parent);
+    for (const root of [scene, ...roots]) if (root.children.length >= MANY) hidden.watch(root);
     hidden.refresh();
     return true;
   }
