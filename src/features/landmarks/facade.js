@@ -48,6 +48,14 @@ export function curtain(f, e, y0, y1, storey, step, glass, strip, { lit = 0.4, s
     if (solid) wall(f, e, top, y + h, strip);
   }
 }
+/** A wall of upright boards from y0 to y1, a thin shade line at every joint, with `holes` [distance, width, sill, height, options]. */
+export function boarded(f, e, y0, y1, shade, holes = []) {
+  for (let t = 0.3; t < e.len; t += 0.3) {
+    const hole = holes.find(([m, w]) => Math.abs(t - m) < w / 2 + 0.09);
+    for (const [a, b] of hole ? [[y0, hole[2] - 0.08], [hole[2] + hole[3] + 0.08, y1]] : [[y0, y1]]) if (b > a) f.block(...at(e, t), ...e.n, 0.035, a, b, 0.02, shade);
+  }
+  for (const [m, w, y, h, o] of holes) f.window(...at(e, m), ...e.n, y, w, h, { fw: 0.07, out: 0.05, depth: 0.09, bars: [0, 0], lit: 1, ...o });
+}
 export const beam = (p, a, b, w, hex) => p.limb(a, b, w / 2, w / 2, hex, 6);
 export const posts = (f, e, y0, y1, step, w, d, hex, end = 0) => { const n = Math.max(1, Math.round(e.len / step)); for (let i = end; i <= n - end; i++) f.block(e.a[0] + ((e.b[0] - e.a[0]) * i) / n, e.a[1] + ((e.b[1] - e.a[1]) * i) / n, ...e.n, w, y0, y1, d, hex); };
 

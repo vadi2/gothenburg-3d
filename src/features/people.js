@@ -114,7 +114,8 @@ export default {
     const pavements = createPavements(ctx, vkey), apart = (s) => !!(s.br || s.lv || s.sc === 'crosswalk' || s.c === 'living_street');
     const paths = ctx.walkways = []; // for tests/city-sense.mjs
     function addPath(s) {
-      const p = s.p, part = dividedPath(s)?.walk, [mult, hw] = WALK[s.c] ?? [WALK.path[0], part ? part.w / 2 - 0.35 : roadWidth(s) / 2 - 0.7];
+      const p = s.p, part = dividedPath(s)?.walk, [mult, usual] = WALK[s.c] ?? [WALK.path[0], part ? part.w / 2 - 0.35 : roadWidth(s) / 2 - 0.7];
+      const hw = s.c === 'footway' || s.c === 'path' ? roadWidth(s) / 2 - 0.4 : usual; // up to the path's edge, and not beside it
       let from = 0, run = 0;
       for (let i = 2; i < p.length; i += 2) {
         run += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / 10;
