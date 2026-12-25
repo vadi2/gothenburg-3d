@@ -75,6 +75,7 @@ YARDS = {
     "Larssons berg, between the small blocks, middle": [[(4236, 4655), (4249, 4650), (4259, 4666), (4232, 4681), (4220, 4668)]],
     "Larssons berg, between the small blocks, south": [[(4277, 4706), (4282, 4704), (4292, 4718), (4268, 4734), (4258, 4722)]],
     "Larssons berg, before the terraces on the hill": [[(4350, 4598), (4366, 4597), (4376, 4612), (4382, 4645), (4374, 4640), (4362, 4620)]],
+    "works in the woods by the football pitches": [[(3722, 3636), (3755, 3638), (3753, 3683), (3746, 3703), (3723, 3716), (3705, 3710), (3696, 3697), (3686, 3700), (3685, 3685), (3697, 3685), (3697, 3660), (3722, 3660)]], # T54, 2021
     # Mölndal, beyond the southern edge of the map: what lies between the halls and offices of south-edge.json (T54, off the photo of 2021)
     "between K21 and the long house behind it": [[(2567, 4208), (2577, 4208), (2583, 4300), (2568, 4302)]],
     "round the hotel, to the parking deck": [[(2557, 4320), (2580, 4320), (2580, 4375), (2597, 4385), (2600, 4412), (2620, 4412), (2620, 4450), (2602, 4450), (2602, 4430), (2534, 4434), (2530, 4420), (2540, 4404), (2557, 4400)]],
