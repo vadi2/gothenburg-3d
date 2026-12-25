@@ -23,24 +23,33 @@ GROUND = {"WEST": 151600, "EAST": 154400}  # EPSG:3007
 LEAST = 60  # m2: smaller ones are sheds, and nobody comes that near
 COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along the edge of the map; all but a few have a ridge, whatever the colour of their roofs
 WIDE, PART, STEP = 1500, 200, 3  # m2: houses that may be cut, and the smallest part; m between the roofs of two parts
+APART = {(4846.9, -786.7): 100}  # x, z and smallest part, m2: cut whatever the heights, because the photo shows another roof on each: the school, with a wing under tiles between two flat ones
 SHED = 400  # m2: a smaller house that nobody measured and the map has no word for is taken for a shed or a row of garages
 GONE = [(4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (4860.4, -1519), (5538.4, -1453.9), (5350.8, -876.5),  # x, z: not there in the photo: an old wing of the hospital, a patch of ground by the school, sheds that made way for lawn, bays and a building site
         (5066.2, -542.9)]  # the water tower: src/features/bjorkekarr-tower.js
 
+ADDED = [[[50035, 14678, 50036, 14586, 50453, 14586, 50450, 14678]]]  # outlines as in the file: in the photo, but not in the map; the long low house north of the children's hospital
+
+
+def named(b, places):
+    """The first of these places that is the middle of the box round the house, or None."""
+    x0, y0, x1, y1 = edge.outline(b).bounds
+    return next((p for p in places if abs((x0 + x1) / 2 - p[0]) < 1 and abs((y0 + y1) / 2 + p[1]) < 1), None)
+
 
 def there(b):
-    x0, y0, x1, y1 = edge.outline(b).bounds
-    return not any(abs((x0 + x1) / 2 - x) < 1 and abs((y0 + y1) / 2 + z) < 1 for x, z in GONE)  # the garages round the water tower have nearly the same middle
+    return named(b, GONE) is None  # the garages round the water tower have nearly the same middle
 
 
 def parts(b, shapes, corners, tree):
     """The house, or the parts of it that have roofs of their own height, and what is left of it if there is a roof on that."""
-    whole = edge.outline(b)
+    whole, apart = edge.outline(b), named(b, APART)
     if whole.area < WIDE:
         return [b]
-    on = [k for k in tree.query(whole, "intersects") if shapes[k].intersection(whole).area >= PART]
+    least = APART[apart] if apart else PART
+    on = [k for k in tree.query(whole, "intersects") if shapes[k].intersection(whole).area >= least]
     level = [float(np.median(corners[k][:, 2])) for k in on]
-    if len(on) < 2 or max(level) - min(level) < STEP:
+    if len(on) < 2 or (max(level) - min(level) < STEP and not apart):
         return [b]
     left, out = whole, []
     for k in sorted(on, key=lambda k: shapes[k].area):  # a small roof inside the outline of a large one is a part of its own
@@ -51,7 +60,7 @@ def parts(b, shapes, corners, tree):
     for g in out:
         for p in shapely.get_parts(g.buffer(-1, join_style="mitre").buffer(1, join_style="mitre")):  # without slivers along the walls
             p = p.simplify(0.2)
-            if p.area >= PART and shapely.union_all(shapes[tree.query(p, "intersects")]).intersection(p).area > p.area / 2:  # else a yard
+            if p.area >= least and shapely.union_all(shapes[tree.query(p, "intersects")]).intersection(p).area > p.area / 2:  # else a yard
                 rings.append([[round(v * 10) for xy in r.coords[:-1] for v in xy] for r in (p.exterior, *(r for r in p.interiors if shapely.Polygon(r).area > 20))])
     return [{**b, "r": r} for r in rings]
 
@@ -64,7 +73,9 @@ def read(raw, survey, name, area):
     heights.download(survey)
     shapes, corners = heights.roofs(survey)
     tree = shapely.STRtree(shapes)
-    found = [p for b in edge.houses(source, area) if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in parts(b, shapes, corners, tree)]
+    ours = shapely.box(area[0], area[1], area[2], area[3])
+    drawn = [{"r": r, "h": 28, "c": None, "g": 1} for r in ADDED if ours.contains(edge.outline({"r": r}))]
+    found = drawn + [p for b in edge.houses(source, area) if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in parts(b, shapes, corners, tree)]
     for i, h in heights.measure(found, survey).items():
         found[i].update(h=round(h * 10), e=1)
         found[i].pop("g", None)

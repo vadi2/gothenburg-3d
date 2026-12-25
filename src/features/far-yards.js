@@ -1,13 +1,19 @@
 // Asphalt, bays and parked cars round the estates beyond the height grid of the city, where lawn or wood was: src/yards/far-yards-plan.js. Laid on the hills of outskirts.js once these are there.
 import { flatToXZArray, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
-import { BEDS, COURTS, DECK, ROWS, YARDS } from '../yards/far-yards-plan.js';
+import { BEDS, BLOCKS, COURTS, DECK, PLAY, RINGS, ROWS, YARDS } from '../yards/far-yards-plan.js';
 import { PARAPET } from '../buildings/roofs.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { boardLook, grain } from '../core/board-look.js';
+import { model } from './street-models.js';
+import { SORTS, build } from '../yards/play-models.js';
 import { streetMaterial } from './outskirts.js';
 
 const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
 const SIDE = 5;                  // m: no triangle has a longer side, so that they follow the ground
 const PARKED = 0.08;             // m: what parked.js adds to the height of every car
+const SUNK = 0.5;                // m: how deep the blocks go into the ground, which slopes
+const STEP = 0.5;                // m: what a bike does not get over
 const PIECES = 3;                // of a line of 5 m: in one piece its middle sinks into the asphalt on a crest
 const CLEAR = 2.5;               // m beside a yard without a tree
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
@@ -22,10 +28,11 @@ export default {
     const on = (x, z) => x >= minx && x <= maxx && z >= minz && z <= maxz && outlines.some((o) => x >= o.minx && x <= o.maxx && z >= o.minz && z <= o.maxz && pointInRing(x, z, o.xz) && !o.holes.some((h) => pointInRing(x, z, h)));
     /** Outskirts asks this before it plants a tree. */
     ctx.farPaved = (x, z) => [[0, 0], [CLEAR, 0], [-CLEAR, 0], [0, CLEAR], [0, -CLEAR]].some(([a, b]) => on(x + a, z + b));
+    const boards = boardLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true }));
     ctx.later('far-yards', async ({ add, until }) => {
       await until(() => !ctx.outskirtsBuilding);
       if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
-      await add(draw(ctx));
+      await add(draw(ctx, boards));
       ctx.stats.farYards = YARDS.length;
     }, { standard: true });
     let deck = null; // the ring of the hospital's, once its house has come
@@ -62,7 +69,7 @@ export default {
 };
 
 /** The yards in the asphalt of the streets there, and the courts in their colours. */
-function draw(ctx) {
+function draw(ctx, boards) {
   const { THREE } = ctx, group = new THREE.Group(), high = ctx.terrain.drawnAt;
   group.name = 'far-yards';
   const lay = (name, flats, lift, material, attribute) => {
@@ -83,6 +90,8 @@ function draw(ctx) {
   const over = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }; // the streets have twice as much
   lay('far-yards-asphalt', YARDS.map((rings) => [rings.map(flat), [0, 0, 0]]), LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
   lay('far-yards-courts', COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray()]), COURT, new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'color');
+  lay('far-yards-rings', RINGS.flatMap(([colour, ...band]) => sectors(...band).map((ring) => [[flat(ring)], new THREE.Color(colour).toArray()])), COURT + 0.02, new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), 'color');
+  group.add(standing(ctx, boards));
   for (const [x, z, r, h] of BEDS) { // the wall, and the soil a hand below its edge
     const foot = high(x, z) - 0.3, rim = new THREE.LatheGeometry([[r, 0], [r, h + 0.3], [r - 0.3, h + 0.3], [r - 0.3, h + 0.2]].map(([a, b]) => new THREE.Vector2(a, b)), 28), soil = new THREE.CircleGeometry(r - 0.3, 28).rotateX(-Math.PI / 2);
     for (const [g, colour, y] of [[rim, '#a8a298', foot], [soil, '#5f6b3a', foot + h + 0.2]]) {
@@ -94,6 +103,29 @@ function draw(ctx) {
     ctx.addCollider(Float64Array.from({ length: 24 }, (_, i) => (i % 2 ? z + r * Math.cos((i >> 1) * Math.PI / 6) : x + r * Math.sin((i >> 1) * Math.PI / 6))), 'landmark');
   }
   return group;
+}
+
+/** A band round (x, z) from radius r to R in pieces of about 20 degrees. */
+function sectors(x, z, r, R, from, to) {
+  const n = Math.ceil((to - from) / 20), at = (i, s) => { const a = (from + ((to - from) * i) / n) * Math.PI / 180; return [x + s * Math.cos(a), z + s * Math.sin(a)]; };
+  return Array.from({ length: n }, (_, i) => [at(i, R), at(i + 1, R), at(i + 1, r), ...(r ? [at(i, r)] : [])]);
+}
+
+/** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. */
+function standing(ctx, material) {
+  const { THREE } = ctx, high = ctx.terrain.drawnAt;
+  const parts = BLOCKS.map(([x, z, long, wide, tall, turn, colour, lift]) => {
+    const foot = lift ?? -SUNK, top = (lift ?? 0) + tall, a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), y = high(x, z);
+    if (lift === undefined && tall > STEP) ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark');
+    return [new THREE.BoxGeometry(long, top - foot, wide).rotateY(a).translate(x, y + (foot + top) / 2, z), colour];
+  });
+  const things = PLAY.map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: high(x, z), rot, luck, paint }));
+  ctx.posts?.push({ kind: 'play', items: things, parts: ({ sort }) => SORTS[sort].bars });
+  const pieces = [grain(THREE, model(THREE, parts), parts, () => 0), ...things.map((t) => build(THREE, t.sort, t.paint, t.luck).rotateY(t.rot).translate(t.x, t.y, t.z))];
+  const mesh = new THREE.Mesh(mergeGeometries(pieces), material);
+  mesh.name = 'far-yards-things';
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
 }
 
 /** The corners of triangles, those with a side longer than SIDE halved until none is left. Both neighbours of a side halve it at the same point. */
