@@ -83,6 +83,8 @@ export const LOOKS = {
   uniRed: brick(BRICK, flat('#4f585e', '#7a848b')),
   uniWhite: render(['#dedcd5'], flat('#505b63')), uniPale: render(['#dedcd5'], flat('#c3c9ca')), uniMossy: render(['#dedcd5'], flat('#4e4531')),
 };
+// The university's doors stand on the real ground in front of them, also on a slope or across a hollow.
+for (const [name, look] of Object.entries(LOOKS)) if (name.startsWith('uni')) look.grounded = 2;
 
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [

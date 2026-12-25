@@ -52,6 +52,17 @@ Three outlines by the hospital (286,1882; 274,1863; 307,1894) are no houses in t
 moss on its roof.
 A shop on the map at 236,1210 stands in the middle of the street; the base map has nothing there, so it is taken away.
 
+## The large roofs (T59, 25 December, rows 59-2 to 59-7)
+
+Read off the city's aerial photo of 2025 by eye:
+
+- **The closed blocks** at 224,1397, 245,1290 and 300,1440 have tiles only on the slope towards the street. From there sheet goes on to the wall of the yard: dark slate on the first, red to brown on the second, blue-grey, brown and red on the third.
+- **Solar cells** at 199,1452: seven fields up the slope towards the south-west, four before the bend and three after it. At 56,1606 (day nursery, cut at its bend into two gabled wings): three fields towards the yard.
+- **Landala torg** (240,1567): two broad hipped roofs of brown sheet, side by side and shifted against each other. Not built: the fans and the lower roofs in the gap between them.
+- **The block by the pond** (322,2042): nine houses by the colour of their tiles; the longest, on the east side, is brown.
+- **The care home** (595,2525): sheet on the slopes round the court, tiles outside, a square tower at the court's corner and an eight-sided one in the west. The heights of the towers are guesses.
+- **The students' house** (556,2581): pale all over, four rows of solar panels. Its roof is folded a little, in the game it is flat.
+
 ## The yards (T59, 25 December)
 
 `pipeline/landala_yards.py`, after the aerial photo of 2025 and the low walls of the city's survey (`plot-edges.json`). Along the walk of Landalabergen (140,1560 to 290,1790)

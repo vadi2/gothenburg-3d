@@ -2,8 +2,16 @@
 // { at: the four corners of the field in metres, [[x, z], …], the first two along its lower edge; rows, cols; fill: how much of a row and a column is cells }.
 // Flat pieces in the mesh of the roof, so they cost no draw calls.
 import { PLAIN, F_RAISED } from '../styles.js';
+import { toSegment } from '../shapes.js';
 
 const CELLS = '#27313d', OVER = 0.12; // m above the roof
+
+/** For solarCells(): a roof that rises evenly from every wall, as one that goes round a bend does (not over a yard or under a mansard); `outer`: the walls, `slope`: rise per metre. */
+export const fromWalls = (outer, slope) => (x, n) => {
+  let near = Infinity;
+  for (let i = 0; i < outer.length; i += 2) { const k = (i + 2) % outer.length; near = Math.min(near, toSegment(x, n, outer[i], outer[i + 1], outer[k], outer[k + 1])); }
+  return slope * near;
+};
 
 /** `roof`: its height above `y` at a point (east, north). */
 export function solarCells(t, fields, roof, y, seed, cap) {

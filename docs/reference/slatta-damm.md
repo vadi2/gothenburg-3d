@@ -4,7 +4,7 @@ What the real houses look like, from x -2635 to -1070 and z -2545 to -2270. The 
 
 **Sources.** City of Gothenburg, all CC0: the aerial photos of 2015 to 2025 (Ortofoto) and the building survey, which gives the drip edge of every roof with heights. Text only, no pictures taken: the city's programme for
 the conservation of its cultural environment (Kulturhistoriskt värdefull bebyggelse, part 2, Tolered and Bjurslätt) for the years, architects and materials around Bjurslätts Torg.
-The aerial photos lean, so strips of the southern walls show. No street-level photo was found for the bungalows or the row houses: windows, doors and gardens are assumed there.
+The aerial photos lean: strips of the southern walls show in the one of 2021, of the northern walls in the one of 2025. No street-level photo was found for the bungalows or the row houses: windows, doors and gardens are assumed there.
 
 ## Rödklintsgatan: chained bungalows of 1956 to 1959
 
@@ -18,7 +18,7 @@ Twenty chains with 57 homes. One floor, no cellar, about 97 m² a home. In the g
 | Colours | Each home has its own: dark grey, blue-grey, grey-brown, orange. The colour changes in the middle of a double link |
 | Kinds | Thirteen pairs run north to south: main house, two links, main house. Seven rows run east to west: main house, link, main house, link. The longest (-1652,-2442) has two main houses back to back |
 | Walls | The southern gables of 2021: nearly all white, some cream; the northern home at (-1750,-2374) red brick below a white gable |
-| Additions | One at (-1824,-2365) and one at (-1809,-2364) in front of a link, on the drive; a room under its own ridge at (-1737,-2404); flat extensions at (-1764,-2377), (-1648,-2391), (-1682,-2422); a gabled one at (-1834,-2442) and solar panels at (-1804,-2427) and (-1707,-2427) (not made) |
+| Additions | One at (-1824,-2365) and one at (-1809,-2364) in front of a link, on the drive; a room under its own ridge at (-1737,-2404); flat extensions at (-1764,-2377), (-1648,-2391), (-1682,-2422); a gabled one at (-1831,-2441); solar panels over the slope to the drive at (-1804,-2430); none at (-1707,-2427), as an earlier version of this list said: the photo of 2025 shows bare tiles there |
 
 Assumed: windows, doors, which part of a link is garage and which entrance, the cream tone of a chain.
 
@@ -38,8 +38,8 @@ The wooden houses of 1948 on Gamla Björlandavägen (-2474,-2322 to -2599,-2389)
 |---|---|---|
 | **-2388,-2446**, -2342,-2462 | Round the square: arcades, ground floor of natural stone, yellow brick above, bay windows, cornices with a profile; brown roofs with orange edges, eight stacks along the southern house, a cap of sheet along the ridge of the eastern one | Made; without arcades, bay windows and cornices, and the edges are not orange |
 | Tower on the square | Yellow brick, nine floors, hipped roof of sheet, a cornice of brick | |
-| **-2278,-2454**, -2223,-2446, -2140,-2438, -2079,-2431 | Angled blocks of three floors, hipped roofs of tiles, stone round the doors | |
-| **-2053,-2517** to -2165,-2538 | Four point houses on Scholandersgatan: plaster, hipped tiled roofs, two pale chimneys at the ridge; the third (-2128,-2531) with new orange tiles and red dormers, one 3.6 m wide to the south, one each to the east and west | Dormers missing: **to do** |
+| **-2278,-2454**, -2223,-2446, -2140,-2438, -2079,-2431 | Angled blocks of three floors, hipped roofs of tiles, stone round the doors; two rows of chimneys along each wing that runs north to south, one by the ridge, one to the side, and roof windows in pairs on both slopes; the wings from west to east have one wide pale chimney for each stairwell | Chimneys and roof windows made where the photo has them (`bjurslatt-tops.js`); without the stone round the doors |
+| **-2053,-2517** to -2165,-2538 | Four point houses on Scholandersgatan: plaster, hipped tiled roofs, two pale chimneys at the ridge; the third (-2128,-2531) with new orange tiles and red dormers, one 3.6 m wide to the south, one each to the east and west | Built: chimneys, dormers and roof windows where the photo has them (`bjurslatt-tops.js`) |
 | **-2114,-2365** Malmöhuset, 1951 | One of three houses built to compare ways of building: two halves of 38 m, one set back 6 m, yellow brick, steep tiles; six balconies of bare concrete to the south on each, 1.5 m deep; red chimneys in pairs on the northern slope, two pale stairwell heads | Made; the flat recesses in the roof behind the balconies are not |
 | **-2199,-2373**, -2278,-2381 Stockholmshuset and Göteborgshuset, 1951 | Yellow roughcast, gabled roofs, eight small balconies to the south with railings of corrugated sheet; a row of chimneys on the northern slope, five red and one pale on the first, eight red on the second | Made |
 | **-1915,-2350**, -1987,-2357 | Slabs with three stairwells and balconies to the south; at the first one they run on for 9 or 10 m by each stairwell, under glass, and three wide caps of sheet stand by the ridge; the second has new orange tiles | Made without the glass; the second gets six short balconies on each floor, a guess, for the photo shows none clearly |
@@ -53,10 +53,18 @@ Widths, places along the roof and colours in this table are read off the photo o
 | Place (x, z) | Really | In the game |
 |---|---|---|
 | Solslättsvägen, **-1674,-2532** to -1583,-2513 | Seven houses under one slope of blue-grey sheet that rises from the street (3.2 m) to the garden (4.4 m), 10.3 m wide, a narrower part behind | Made |
-| Gulmårevägen and Tomatvägen, **-1440,-2516** to -1505,-2537 | Ten houses of one floor, 11 by 12 m, brown tiles, the ridge along the street, white edges; a small white gable over a corner of the garden side; solar panels at (-1501,-2537) | Made, without the small gables and the panels |
+| Gulmårevägen and Tomatvägen, **-1440,-2516** to -1505,-2537 | Ten houses of one floor, 11 by 12 m, brown tiles, the ridge along the street, white edges; a small white gable over a corner of the garden side; solar panels at (-1501,-2537) and (-1505,-2512) | Made; how steep the small gables are is estimated |
 | Gulmårevägen's southern branch, **-1562,-2537** to -1536,-2497; (-1627,-2519) and (-1611,-2517) by Rödlöksvägen; (-1459,-2510) | Houses of two floors, eaves 5.8 m, a low ridge along the street: blue-grey sheet on the four west of the branch, grey or brown tiles on the others; the last one is two homes | Made |
 | Between and behind them | Garages and sheds under flat grey roofs, eaves 2.5 to 3 m | Made |
-| Ibsensgatan, Björnsonsgatan | Villas of the 1930s and 40s and later (no. 8 Björnsonsgatan 1939, no. 11 Ibsensgatan 1969); dark or orange tiles | Some red walls look wrong |
-| **-1987,-2487** kindergarten | Hipped red tiles | |
+| Ibsensgatan, Björnsonsgatan | Villas of the 1930s and 40s and later (no. 8 Björnsonsgatan 1939, no. 11 Ibsensgatan 1969); dark or orange tiles; mostly light walls | Roofs of 36, solar panels on 8, 22 light walls and 1 brown read off the photo of 2025; 42 annexes, garages and sheds added. See "The villas" |
+| **-1987,-2487** kindergarten | Hipped red tiles, also on its outbuildings at (-1973,-2518) and (-2010,-2513) | Roofs made; walls and windows not seen |
 
 Assumed on Gulmårevägen, Tomatvägen, Rödlöksvägen and Solslättsvägen: pale brick, brown panels, every window and door.
+
+## The villas (Ibsensgatan, Björnsonsgatan, Nansensgatan, Tuvevägen)
+Read off the city's aerial photo of 2025 for each house in its own frame, in `src/buildings/districts/slatta-damm-villas.js` and `pipeline/slatta-damm-sheds.json`:
+- **Seen:** which way the ridge runs, cross gables, dormers, solar panels; where an annexe, garage or shed stands and whether it is under tiles. The photo looks slightly from the north, so a strip of each north wall shows: 22 light, 1 brown.
+- **Measured:** the outlines of what was added (survey of the city), and the heights in rows with `e`. Rows with `g` have a guessed height of 2.4 to 2.8 m: the survey had the edge of the house's roof there.
+- **Assumed:** white walls for 16 villas with an annexe whose own walls the photo does not show; white boards on the four annexes under tiles; the pitch of all these roofs; which of four whites a house has.
+- Five of the additions stand at chained bungalows on Rödklintsgatan. Four have the walls of the chain (`slatta-damm.js`); homes whose garden door was behind the addition lead into it instead.
+- **Not added:** decks, tents, boats and the canopy of the supermarket (-1228, -2372), which the survey also lists.

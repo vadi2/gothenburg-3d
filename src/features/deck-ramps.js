@@ -1,5 +1,6 @@
-// The ramps up to the parking decks of Högsbohöjd, on Riksdalersgatan and Marklandsgatan, and in Krokslätt: src/features/landmarks/ draws the decks, here the ground rises at the way in, so that bikes and people get up too.
+// The ramps up to the parking decks of Högsbohöjd, on Riksdalersgatan and Marklandsgatan, in Krokslätt and on Fredrikskulle: src/features/landmarks/ draws the decks, here the ground rises at the way in, so that bikes and people get up too.
 import { RAILS } from './landmarks/krokslatt-deck.js';
+import { OUT as FREDRIKS_OUT, WAY_IN as FREDRIKS_IN } from './landmarks/fredrikskulle-deck.js';
 import { OUT, WAY_IN } from './landmarks/marklands-deck.js';
 import { LONG, RAMP } from './landmarks/riksdaler-deck.js';
 
@@ -9,6 +10,7 @@ const RAMPS = [
   { a: [1478.1, 2874.8], b: [1480.1, 2866.8], long: 7 },
   { a: RAMP[0], b: RAMP[1], long: LONG },
   { a: WAY_IN[0], b: WAY_IN[1], long: OUT },
+  { a: FREDRIKS_IN[0], b: FREDRIKS_IN[1], long: FREDRIKS_OUT },
 ];
 
 export default {
