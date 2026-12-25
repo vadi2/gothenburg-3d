@@ -11,7 +11,7 @@ const SLATE = '#5f6a73', TAR = '#454f57';
 const hall = (x, z, wall, more, top) => [x, z, { style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', hall: 1, ...more }, 0, 0, top];
 /** The same under a low ridge, up to `span` metres to either side of it. */
 const ridged = (x, z, wall, sheet, more) => hall(x, z, wall, { roof: 'gabled', pitch: 0.12, span: 26, noPlant: 1, sheet, ...more }, sheet);
-/** Of brick, with a ridge. */
+/** Of brick, with a ridge, and storeys as in an ordinary house: not one high hall. */
 const brick = (x, z, sheet, more) => ridged(x, z, BRICK, sheet, { brick: 1, pitch: 0.3, hall: undefined, ...more });
 /** A tent of white cloth over a frame. */
 const tent = (x, z) => ridged(x, z, CLOTH, CLOTH, { pitch: 0.28, eaves: 0.05 });
@@ -39,15 +39,15 @@ const { LOOKS, named: HOUSES } = nameLooks('backaWorks', [
   // A works that has grown roof by roof: two rows of skylights in the south, the pale part with its pipes in the north
   hall(1408, -3071, SAND, { works: [
     { at: piece(1377, -3055.5, 13, 78), skin: 'white', walls: 0.7, rise: 0.8, rows: 8, fill: 0.29 },
-    { at: piece(1365, -3036, 21, 45.5), skin: 'white', walls: 0.7, rise: 0.8, rows: 5, fill: 0.32 },
+    { at: piece(1365, -3036, 21, 43.4), skin: 'white', walls: 0.7, rise: 0.8, rows: 5, fill: 0.32 },
     { at: piece(1370.5, -3142, 27, 23), skin: 'dark', walls: 2.6 }, { at: piece(1397, -3135, 15, 42), skin: 'cream', walls: 4.6, rise: 0.9 }, { at: piece(1405.5, -3118, 9.5, 24), skin: 'cream', walls: 2.8, rise: 0.4 },
-    { at: piece(1447, -3118, 38, 28), skin: 'zinc', walls: 2.2 }] }),
+    { at: piece(1447, -3118, 38, 26), skin: 'zinc', walls: 2.2 }] }),
   // The old works by the boatyard, brick and sheet round small yards; which part is which is a guess
   hall(1509, -3048, BRICK, { brick: 1 }), brick(1504, -3031, '#7f888d'), brick(1501, -3020, '#a9a596'), hall(1532, -3049, BRICK, { brick: 1 }), ridged(1528, -3029, BLUE, '#737d7f', { pitch: 0.25 }),
   hall(1549, -3022, BLUE), brick(1535, -3009, '#79828a'), hall(1569, -3035, '#9fb0ae', {}, '#9fb0ae'),
   hall(1551, -3080, BLUE), hall(1618, -3064, GREY),
-  hall(1608, -3005, WHITE, { cap: WHITE, noPlant: 1 }, '#ccd4d6'), // new in 2025: a frame of steel with half its roof on
-  hall(1626.6, -3128.7, WHITE), hall(1668, -3118, WHITE, {}, '#ddd5c2'),
+  hall(1608, -3005, WHITE, { cap: WHITE, noPlant: 1 }, '#ccd4d6'), // new in 2025: a frame of steel with a third of its roof on
+  hall(1616, -3131, WHITE), hall(1668, -3118, WHITE, {}, '#ddd5c2'),
   // The boatyard: a long hall, a low strip by the water, sheds with the ridge across the quay
   ridged(1522, -2979, BLUE, '#77848c', { pitch: 0.06 }), hall(1518, -2963, BLUE), hall(1573, -2964, BLUE), ridged(1589, -2960, DARK, '#6c7a84', { pitch: 0.1 }), ridged(1608, -2954, DARK, '#6c7a84', { pitch: 0.1 }), hall(1624, -2950, DARK),
   ridged(1480, -2774, '#8f9596', TAR, { pitch: 0.2 }), ridged(1553, -2739, '#8f9596', '#49535c', { pitch: 0.14, span: 32 }),
@@ -59,19 +59,19 @@ const { LOOKS, named: HOUSES } = nameLooks('backaWorks', [
   hall(1879, -2923, PALE), hall(1895, -2910, PALE, { works: [{ at: [1904.5, -2917.5, 1914, -2922.5, 1916.6, -2917.5, 1907, -2911.5], skin: 'white', walls: 2.5, rise: 0.8 }] }),
   [1862, -2892, { style: MODERN, walls: ['#d5d8c4'], brick: 0, roof: 'hipped', pitch: 0.36, sheet: '#dcdddb', eaves: 0.3, soffit: WHITE }, 0, 0, '#dcdddb', 5], // a tower of 17 m under a white pyramid
   hall(1981, -2912, BRICK, { brick: 1 }), hall(1983, -2884, PALE), hall(1918, -2898, BRICK, { brick: 1 }),
-  ridged(1939, -2887, BRICK, '#66737c', { brick: 1, pitch: 0.12 }), ridged(1840, -2832, BRICK, '#6d7a83', { brick: 1, pitch: 0.2 }), ridged(1880, -2854, BRICK, '#46525b', { brick: 1, pitch: 0.2 }), hall(1905, -2867, BRICK, { brick: 1 }, '#59636a'),
+  ridged(1939, -2887, BRICK, '#66737c', { brick: 1 }), ridged(1840, -2832, BRICK, '#6d7a83', { brick: 1, pitch: 0.2 }), ridged(1880, -2854, BRICK, '#46525b', { brick: 1, pitch: 0.2 }), hall(1905, -2867, BRICK, { brick: 1 }, '#59636a'),
   [1917, -2874, { style: INDUSTRY, walls: [BRICK], brick: 1, roof: 'hipped', pitch: 0.35, sheet: '#59656e', noPlant: 1 }, 0, 0, '#59656e'],
   [1960, -2862, { style: PLAIN, walls: ['#cfc6b4'], brick: 0, plain: 1, roof: 'hipped', pitch: 0.4, sheet: '#b0a69d', eaves: 0.4 }, 0, 0, '#b0a69d'], ridged(1954, -2853, DARK, TAR, { pitch: 0.2 }),
   // The timber merchant's two dark halls, then the two great ones: solar cells on the dark one, goods gates along the pale one
   ridged(1863, -2781, DARK, '#39444d', { pitch: 0.17 }), ridged(1923, -2814, DARK, '#39444d', { pitch: 0.17 }), hall(1820, -2749, DARK),
-  hall(1862, -2746, BLUE, { noPlant: 1, solar: { at: [[1798, -2720, 1863, -2756, 14], [1866, -2763, 1905, -2785, 14]] } }, '#63717b'), hall(1925, -2781, BLUE, {}, '#515e68'), hall(1855, -2694, GREY, { cap: PALE }), hall(1799, -2710, PALE), hall(1798, -2686, BLUE),
+  hall(1862, -2746, BLUE, { noPlant: 1, solar: { at: [[1802, -2722.5, 1863, -2756, 13], [1866, -2763, 1905, -2785, 12.5]] } }, '#63717b'), hall(1925, -2781, BLUE, {}, '#515e68'), hall(1855, -2694, GREY, { cap: PALE }), hall(1799, -2710, PALE), hall(1798, -2686, BLUE),
   // The gas works' own small houses
   ridged(1915, -3089, PALE, '#6f7c86', { pitch: 0.14 }), hall(1945, -3104, WHITE), hall(1948, -3070, WHITE), hall(1986, -3075, GREY),
   // Down by the bridge
-  hall(1760, -2606, DARK), ridged(1747, -2579, DARK, TAR, { pitch: 0.12 }), hall(1849, -2616, GREY, { noPlant: 1 }), office(1879, -2611, '#8c8d8a', '#56626a', 4), office(1853, -2595, '#8c8d8a', '#56626a', 3),
+  hall(1760, -2606, DARK), ridged(1747, -2579, DARK, TAR), hall(1849, -2616, GREY, { noPlant: 1 }), office(1879, -2611, '#8c8d8a', '#56626a', 4), office(1853, -2595, '#8c8d8a', '#56626a', 3),
   hall(1811, -2585, GREY), hall(1851, -2587, GREY, { noPlant: 1 }), hall(1838, -2582, BRICK, { brick: 1 }), hall(1826, -2568, PALE), office(1865, -2574, '#8c8d8a', '#7e8a92', 3), brick(1853, -2558, '#8b7f78'), hall(1867, -2563, GREY, { noPlant: 1 }), hall(1973, -2582, GREY),
 ]);
-export { LOOKS };
+export { HOUSES, LOOKS };
 
 export function settle(buildings) {
   return settleHouses(buildings, HOUSES, LOOKS);

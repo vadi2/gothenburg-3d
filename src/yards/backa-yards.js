@@ -53,9 +53,10 @@ const stack = (x, z, long, wide, tall, turn, tones) => {
   const n = Math.round(wide / 0.55), a = (turn * Math.PI) / 180;
   return [[x, z, long - 1.5, wide - 0.5, tall - 0.15, turn, tones[1]], ...Array.from({ length: n }, (_, k) => {
     const aside = (k + 0.5) * (wide / n) - wide / 2, on = Math.sin(k * 2.4 + x) * 0.5; // m: along the stack
-    return [x + Math.sin(a) * aside + Math.cos(a) * on, z + Math.cos(a) * aside - Math.sin(a) * on, long - 0.6 * (k % 3), 0.42, tall - 0.12 * ((k * 5) % 3), turn, tones[(k * 7 + (k >> 2)) % 3], 0];
+    return [x + Math.sin(a) * aside + Math.cos(a) * on, z + Math.cos(a) * aside - Math.sin(a) * on, long - 0.6 * (k % 3), 0.42, tall - 0.12 * ((k * 2) % 3), turn, tones[(k + (k >> 2)) % 3], 0];
   })];
 };
+const container = (x, z, turn, colour) => [x, z, 6.1, 2.5, 2.6, turn, colour];
 /** As BLOCKS there: x, z, length, width, height, turn, colour, and what it floats at, which stops no bike. */
 export const BACKA_BLOCKS = [
   // Stacks of piles for the new houses on the quay, of timber and of concrete
@@ -64,8 +65,8 @@ export const BACKA_BLOCKS = [
     [1547, -2851, 15, 3, 1, -4, WOOD], [1544, -2845.5, 16, 3, 1, -10, WOOD], [1458, -2839, 15, 7, 1.1, 55, WOOD], [1495, -2811, 14, 7, 1.2, -8, WOOD], [1493, -2801, 16, 6, 1.2, -4, WOOD],
     [1511, -2848, 12, 5, 0.9, 80, CONCRETE], [1448, -2839, 11, 3, 0.9, 75, CONCRETE], [1468, -2833, 12, 5, 0.9, 50, CONCRETE], [1527, -2820, 12, 5, 0.9, -58, CONCRETE], [1521, -2788, 12, 5, 0.9, -18, CONCRETE], [1550, -2863, 11, 1.6, 0.8, -8, CONCRETE],
   ].flatMap((piles) => stack(...piles)),
-  // Containers of the builders in Marieholm: two rows of dark ones, coloured ones on the quay
-  ...Array.from({ length: 13 }, (_, k) => [1870 + k * 5.6, -2804 - k * 3.1, 6.1, 2.5, 2.6, 119, [BOX, BOX, BOX, GREEN, BLUE][k % 5]]),
-  ...Array.from({ length: 10 }, (_, k) => [1851 + k * 3, -2816 - k * 1.7, 6.1, 2.5, 2.6, 119, BOX]),
-  ...[[1790, -2801, RUST], [1797.5, -2803, WHITE], [1791, -2793, BOX], [1796, -2791, BLUE], [1801, -2790, BLUE], [1805, -2806, WHITE], [1813, -2803, WHITE]].map(([x, z, colour]) => [x, z, 6.1, 2.5, 2.6, -15, colour]),
+  // Containers of the builders in Marieholm: two rows, mostly dark ones, and seven on the quay
+  ...Array.from({ length: 13 }, (_, k) => container(1870 + k * 5.6, -2804 - k * 3.1, 119, [BOX, BOX, BOX, GREEN, BLUE][k % 5])),
+  ...Array.from({ length: 10 }, (_, k) => container(1851 + k * 3, -2816 - k * 1.7, 119, BOX)),
+  ...[[1795, -2799, RUST], [1799, -2804, WHITE], [1792.5, -2793.5, BOX], [1799.2, -2791.7, BLUE], [1806, -2789.9, BLUE], [1805, -2806, WHITE], [1813, -2803, WHITE]].map(([x, z, colour]) => container(x, z, -15, colour)),
 ];

@@ -109,6 +109,8 @@ for (let s = 0, first = 0; s < outskirts.streets; first += way.count[s++]) {
   const kind = way.kind[s] & 15, at = (i) => [outskirts.x0 + way.x[first + i] * unit, outskirts.z0 + way.z[first + i] * unit];
   if (kind < 10) for (let i = 1; i < way.count[s]; i++) lanes.push([...at(i - 1), ...at(i), widths[kind] / 2]); // from 10 on: paths, hedges and beds
 }
+const works = await import('../src/buildings/districts/backa-works.js'), found = works.settle(read('buildings'));
+check(found === works.HOUSES.length, `each of the ${works.HOUSES.length} looks behind Brunnsbo has its house, ${found} do`);
 check(lanes.length > 1000, `${lanes.length} pieces of street beyond the map`);
 const outlines = [...read('buildings'), ...houses].map((b) => b.r[0]);
 for (const [name, rows, yards, there, least] of [
