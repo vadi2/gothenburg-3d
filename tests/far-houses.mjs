@@ -59,5 +59,5 @@ const baysOf = (rows) => rows.flatMap(([x0, z0, x1, z1, n], row) => Array.from({
 const inYard = YARDS.map(([ring]) => ring.flat()), middle = baysOf(ROWS), onDeck = baysOf(DECK.rows), deck = DECK.ring.flat();
 const off = middle.filter(({ x, z }) => !inYard.some((ring) => pointInRing(x, z, ring)) || inside(x, z)), over = middle.filter((a, i) => middle.some((b, j) => j > i && Math.hypot(a.x - b.x, a.z - b.z) < 2.2));
 check(middle.length > 600 && !off.length && !over.length, `${middle.length} bays on their car parks${[...off, ...over].map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
-check(onDeck.length > 100 && onDeck.every(({ x, z }) => pointInRing(x, z, deck)) && DECK.ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))), `${onDeck.length} bays on the hospital's deck, which has the outline of its house`);
+check(onDeck.length > 100 && onDeck.every(({ x, z }) => [-2.7, 2.7].every((d) => pointInRing(x + d, z, deck))) && DECK.ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))), `${onDeck.length} bays on the hospital's deck from end to end, which has the outline of its house`);
 process.exit(bad ? 1 : 0);

@@ -52,7 +52,7 @@ export default {
           }
         }
         const made = fillBays(there, { bays, full: full / 100, on, floor: LIFT - PARKED }, cars, pick, found, rng(5600 + i));
-        if (there !== ground) for (let c = before; c < cars.length; c++) cars[c].onRoof = true; // one rides under them
+        if (there !== ground) for (let c = before; c < cars.length; c++) cars[c].onRoof = true; // at a height of their own, not on the ground
         stats.bays += made.bays; stats.cars += made.cars;
         yield;
       }

@@ -24,7 +24,7 @@ const nursery = { style: LAMELLA, walls: ['#d9cdb4'], roof: 'hipped', tiles: 1, 
 const garages = (felt) => ({ style: INDUSTRY, walls: ['#a9a69d'], roof: 'flat', felt, noPlant: 1 });
 /** A round slab on a roof in `n` strips, and a ring of `n` pieces on it; metres. */
 const disc = (x, z, r, h, skin, n = 12) => Array.from({ length: n }, (_, i) => {
-  const [u, v] = [i, i + 1].map((k) => -Math.cos((k / n) * Math.PI) * r), [a, b] = [i, i + 1].map((k) => Math.sin((k / n) * Math.PI) * r);
+  const [u, v] = [i, i + 1].map((k) => -Math.cos((k / n) * Math.PI) * r), [a, b] = [i, i + 1].map((k) => Math.max(0.01, Math.sin((k / n) * Math.PI) * r));
   return { at: [x - a, z + u, x + a, z + u, x + b, z + v, x - b, z + v], skin, walls: h };
 });
 const hoop = (x, z, r, wide, h, skin, n = 24) => Array.from({ length: n }, (_, i) => {
@@ -42,7 +42,7 @@ const children = flat(['#a9b0af'], '#66727c', {
   style: MODERN, noPlant: 1, cap: '#dfe5e6',
   works: [
     { at: [4996.5, -1404.6, 4996.5, -1365, 5025.5, -1365, 5025.5, -1404.6], skin: 'glass', walls: 0.8, rise: 0.5, rows: 11 },
-    box(5007.9, -1411, 16.6, 12.9, ROOMS, 'slate'), box(5024.3, -1411, 15.5, 12, ROOMS, 'slate'), box(4991, -1388, 3.8, 34, 0.15, 'timber'), box(4994.3, -1408.5, 6, 4.5, 0.15, 'timber'), box(4994.3, -1362.8, 4.8, 3.4, 2.6, 'slate'),
+    box(5007.9, -1411, 16.6, 12.9, ROOMS, 'slate'), box(5024.3, -1411, 15.5, 12, ROOMS, 'slate'), box(4991, -1388, 3.8, 34, 0.15, 'timber'), box(4994.3, -1408.5, 6, 4.5, 0.15, 'timber'), box(4994.3, -1363.6, 4.8, 3.4, 2.6, 'slate'),
     ...disc(...PAD, 10.2, 1.6, 'concrete', 20), ...hoop(...PAD, 5.6, 0.45, 1.65, 'yellow'), bar(...PAD, 8, 2.3, Math.PI / 4, 1.64, 'pale'), bar(...PAD, 8, 2.3, -Math.PI / 4, 1.64, 'pale'),
   ],
   solar: { at: [
@@ -50,7 +50,7 @@ const children = flat(['#a9b0af'], '#66727c', {
     [5007, -1414, 5007, -1406.8, 10.7, ROOMS], [5024, -1415.2, 5024, -1407.8, 10.5, ROOMS],
   ] },
 });
-const deck = { style: INDUSTRY, plain: 1, blind: 1, gable: '#3b3c3c', walls: ['#3b3c3c'], roof: 'flat', cap: '#a9a79f', board: 1.1, deck: ['#a8a294'], noPlant: 1, street: 1, hall: 2, bands: { col: '#a9a79f', from: 0, to: 0.4 },
+const deck = { style: INDUSTRY, plain: 1, blind: 1, gable: '#3b3c3c', walls: ['#3b3c3c'], roof: 'flat', cap: '#a9a79f', board: 1.1, noPlant: 1, street: 1, hall: 2, bands: { col: '#a9a79f', from: 0, to: 0.4 },
   works: [box(5176.8, -1447.9, 5.3, 3.4, 3.6, 'concrete'), box(5175.8, -1349.9, 5.3, 3.2, 3.6, 'concrete'), box(5189, -1436, 0.3, 14, 1.7, 'concrete'), box(5188.8, -1387, 0.3, 66, 1.7, 'concrete')] };
 const school = flat(['#b9845f'], '#c9cdcc', { brick: 1 });
 
@@ -68,8 +68,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [4790.3, -890.7, flat(['#e8dcb8'], '#8fbba0', { gable: '#8d7a62', noPlant: 1, works: [box(4788, -896.5, 6, 4, 2)], balcony: { cols: ['#d8b23c', '#7a5a34'], every: 3, from: 1, min: 14, to: [-0.1, -0.99] } })],
   [4811.7, -856.9, { style: MODERN, walls: ['#96523f'], brick: 1, roof: 'flat', felt: '#4c5650', cap: '#9cc2a6' }],
   [4846.95, -786.7, flat(['#dcdcd4'], '#c3cac4', { style: MODERN, noPlant: 1, solar: { at: [ // the walls: white where one shows
-    [4872.8, -810, 4875.8, -799, 3.6], [4876.2, -813, 4880.3, -799, 1.8], [4881.8, -822, 4892.5, -789, 3.2], [4883.2, -797.2, 4887.4, -783.6, 4.9], [4879, -787, 4881, -780.7, 4.6], [4880.7, -778.1, 4885.2, -760.7, 6.4],
-    [4890.3, -782.1, 4898.3, -756.9, 6.6], [4897.2, -784.5, 4905.2, -759.4, 6.6]] } })],
+    [4872.8, -810, 4875.8, -799, 3.6], [4876.2, -813, 4880.3, -799, 1.8], [4880.9, -822, 4891.6, -789, 3.2], [4883.2, -797.2, 4887.4, -783.6, 4.9], [4879, -787, 4881, -780.7, 4.6], [4880.7, -778.1, 4885.2, -760.7, 6.4],
+    [4890.3, -782.1, 4898.3, -756.9, 6.6], [4896.7, -784.5, 4904.7, -759.4, 5.8]] } })],
   [4934.2, -925.1, school], [4937.6, -906.7, school], [4914.6, -897.8, school], [4928.9, -889, school],
   // The new houses west of the street, on a deck with a garden
   [4736.6, -1287.4, white(4737, -1288)], [4711.5, -1244.6, white(4712, -1245)], [4699, -1217.5, white(4699, -1218)], [4688.3, -1189.9, white(4688, -1190)],
