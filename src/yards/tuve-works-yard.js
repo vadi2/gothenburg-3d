@@ -14,7 +14,7 @@ export const GOODS = [
   // the haulier's yard
   ['container', 0, ['white'], 1, null, [-1174.4, -2860.2], [-1174.4, -2854.1], [-1163.4, -2892.4], [-1163.4, -2886.3]],
   ['container', 0, ['pale'], 1, null, [-1156.7, -2891.4], [-1156.7, -2885.3], [-1160.5, -2857.2], [-1160.5, -2851.1]],
-  ['container', 0, ['green'], 1, null, [-1193.8, -2862.4]],
+  ['container', 0, ['green'], 1, null, [-1193.8, -2860.2]],
   ['container', EAST, ['pale'], 1, null, [-1195.8, -2840.6], [-1189.8, -2840.6]],
   ['container', EAST, ['rust'], 1, null, [-1147.9, -2958.2], [-1141.8, -2958.2]],
   // the row between two yards at -1072

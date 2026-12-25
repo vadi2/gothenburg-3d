@@ -115,8 +115,10 @@ x -1335 to -1000, z -3004 to -2642, behind the building market. Outlines from Ov
 | **-1294,-2753** | Blue walls, solar panels in the south half, a dark wing in the south-east | Made |
 | **-1076,-2721**, -1058,-2739 | An office of two square pavilions with a small one between: each roof folded along the diagonal from north-west to south-east, a thin pale wall across both high corners | Made; slopes from the survey, the height of the thin walls from their shadows |
 | -1002,-2715 | Long hall, blue walls and roof edge, asphalt round it, stacks of timber in the south | Made |
-| -1070,-2665 | Low ridges on three sides of a yard, dark, solar panels on the inner slopes | Made |
+| -1070,-2665 | Low ridges on three sides of a yard, dark, solar panels on their slopes | Made |
 | The yards | Asphalt nearly everywhere, lawn only along the two streets and round the office; bare earth and heaps at -1120,-2753 | Made, with 284 cars where they stand on the photo. Eleven outlines of the map were containers, heaps and goods, not houses: left out |
+
+**Places on the roofs:** the photo shows a roof up to 1.7 m north of its walls, more the higher it is; what stands on the roofs is set back by that. The hall at -997,-2908 lies across the border to T65's ground and is still two plain boxes.
 
 **Colours:** a photo taken from the air under a blue sky makes grey sheet look bluish, and the game's own sky adds the same blue once more. The roofs are therefore greyer in the code than the pixels are.
 
