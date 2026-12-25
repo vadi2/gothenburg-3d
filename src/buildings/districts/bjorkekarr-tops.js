@@ -1,4 +1,4 @@
-// Björkekärr: where a few houses have their doors, and what stands on the roofs of three blocks of flats and the terraces, and on the red offices in Torpa: dormers under red sheet, chimneys, roof windows (T67).
+// Björkekärr: where a few houses have their doors, and what stands on the roofs of three blocks of flats and the terraces, and on the red offices in Torpa: dormers under red sheet, chimneys, roof windows; and on the two tall blocks: solar panels (T67).
 // The roofs are read by eye off the city's aerial photo of 2025, to about half a metre, less how far the roofs lean in it. Heights are guesses.
 // Each row: middle of the house, then its rows for ../slope-works.js.
 import { houseAt } from './settle.js';
@@ -12,12 +12,14 @@ const alongEaves = (x0, z0, x1, z1) => (...at) => {
   const long = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / long, uz = (z1 - z0) / long;
   return at.flatMap(([a, d]) => [x0 + ux * a + uz * d, z0 + uz * a - ux * d]);
 };
-const tallRoof = (place, fields, bays, long) => {
+const tallRoof = (place, fields, vents, bays, long) => {
   const step = (long - 0.6) / bays, row = (from) => place(...Array.from({ length: bays }, (_, i) => [0.3 + (i + from) * step, 1.4]));
   return [
     { kind: 'solar', w: 6, d: 4.2, at: place(...fields.map((a) => [a, 4.7])) },
     { kind: 'solar', w: step * 0.56, d: 2.3, at: row(0.3) },
     { kind: 'pane', w: step * 0.36, d: 2.3, col: '#dcc7a2', at: row(0.8) },
+    { kind: 'stack', w: 2.2, d: 1.1, up: 1.3, col: RED, at: place([long - 3.4, 9.4]) },
+    { kind: 'stack', w: 0.7, d: 0.7, up: 0.7, col: RED, at: place(...vents.map((a) => [a, 5.4])) },
   ];
 };
 const TOPS = [
@@ -59,9 +61,9 @@ const TOPS = [
     { kind: 'stack', w: 0.9, d: 1.2, col: BRICK, at: [2491, -1955.4, 2501.1, -1917.4] },
     { kind: 'solar', w: 2.4, d: 3.4, at: [2495.5, -1918.8] },
   ]],
-  // The two tall blocks at 4155,-770: fields of solar panels, and along the eaves small ones between pale sheets over the top balconies.
-  [4142, -784.1, tallRoof(alongEaves(4136.8, -768.6, 4157.8, -788.4), [4.9, 14.7, 24.4], 10, 28.9)],
-  [4171.1, -753.9, tallRoof(alongEaves(4166, -733.8, 4188.7, -764.8), [4.7, 14.8, 24.6, 34.4], 13, 38.4)],
+  // The two tall blocks at 4155,-770: fields of solar panels, and along the eaves dark pieces with a grid (more panels, by a guess) between pale ones over the top balconies.
+  [4142, -784.1, tallRoof(alongEaves(4136.8, -768.6, 4157.8, -788.4), [4.9, 14.7, 24.4], [9.1, 19.2], 10, 28.9)],
+  [4171.1, -753.9, tallRoof(alongEaves(4166, -733.8, 4188.7, -764.8), [4.7, 14.8, 24.6, 34.4], [9.4, 29.3], 13, 38.4)],
   // The terraces at Sågmästaregatan: one chimney for two homes.
   [4367.6, -641.7, [{ kind: 'stack', w: 1.7, d: 0.9, col: BRICK, at: [4377.3, -664.6, 4370, -644.6, 4363.6, -632.4, 4357.4, -619.6] }]],
   [4393.2, -615.5, [{ kind: 'stack', w: 1.7, d: 0.9, col: BRICK, at: [4399.8, -629.6, 4393.5, -616.6, 4387.2, -604] }]],

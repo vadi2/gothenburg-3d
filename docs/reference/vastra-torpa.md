@@ -52,7 +52,7 @@ For `torpa_north_works.py`, `torpa_crescent.py`, `bjorkekarr_villas.py`, `missin
 - **North of it:** the pale store 3734,-2471 and three small houses, outlines and eaves from the base map, colours from [A].
 - **The curved house, 2979,-2088.** Base map: outline, eaves 6.4 m. [A]: three parts, the middle one higher (2.6 m by its shadow).
 - **Six villas, 4437 to 4503, -935 to -855.** Base map: house and annex, every corner and eaves. [A]: tiles in orange, one yellow-brown; dark felt on the annexes.
-- **Two tall blocks, 4142,-784 and 4171,-754.** [A]: three and four fields of solar panels of about 6 by 4 m on the south-eastern slopes, and along those eaves a strip of dark, gridded pieces between pale ones over the top balconies.
+- **Two tall blocks, 4142,-784 and 4171,-754.** [A]: three and four fields of solar panels of about 6 by 4 m on the south-eastern slopes, and along those eaves a strip of dark, gridded pieces between pale ones over the top balconies. A red double chimney behind the ridge at each north-eastern end; its height is a guess.
   Between the houses cars turn on asphalt round a round shed, 8 m across under dark felt, at 4149,-760. The shed's height (3.2 m) and its brown boards are guesses, and so is what the strip along the eaves is made of.
 
 ## Yards, fences and the ball court
