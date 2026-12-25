@@ -16,8 +16,8 @@ export const ROUNDABOUT = [
   { kind: 'stack', at: [252.4, 3276.3], w: 0.9, d: 1.8 },
 ];
 
-// The house round a yard at Doktor Heymans gata, on the same photo and that of 2019: red chimneys below the ridge on the outside, a gangway along it, red sheet along the eaves.
-export const HEYMAN_YARD = [
+// The house round a yard at Doktor Saléns gata, on the same photo and that of 2019: red chimneys below the ridge on the outside.
+export const SALEN_YARD = [
   { kind: 'stack', at: [118.3, 2317.7, 133, 2314.8, 139.8, 2315.8, 152, 2323.1, 155.2, 2328.2, 158.5, 2343.3, 158, 2350.3, 152.4, 2362.5], w: 1.2, d: 1.2, up: 1.5, col: '#a4564b' },
 ];
 
