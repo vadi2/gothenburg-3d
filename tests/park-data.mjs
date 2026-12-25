@@ -127,8 +127,12 @@ for (const [name, x, z, c] of [['The triangle at Slottsskogsvallen', -1610, 3070
 // Fjärdingsparken's meadow and beds, with the path between them and not through them (small_parks.py).
 const beds = landuse.filter((l) => l.c === 'flowerbed'), [meadow] = landuse.filter((l) => l.c === 'meadow' && on(-14200, 18980, l));
 check('Fjärdingsparken has its meadow with three islands of plants', !!meadow && [[-14300, 18890], [-14155, 18900], [-14070, 18880]].every(([x, y]) => beds.some((b) => on(x, y, b))), 'landuse.json');
-const through = readLayer('roads').segments.filter(({ t, p }) => t === 'road' && p.some((v, i) => i % 2 === 0 && v > -14450 && v < -13900 && ((meadow && on(v, p[i + 1], meadow)) || beds.some((b) => on(v, p[i + 1], b)))));
-check('No path runs through them', through.length === 0, `${through.length} paths`);
+const steps = (p) => { const at = []; for (let i = 2; i < p.length; i += 2) for (let k = 0, n = Math.ceil(Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / 10); k <= n; k++) at.push([p[i - 2] + ((p[i] - p[i - 2]) * k) / n, p[i - 1] + ((p[i + 1] - p[i - 1]) * k) / n]); return at; }; // one a metre
+const inFjarding = ([x, y]) => x > -14700 && x < -13450 && y > 18380 && y < 19100;
+const ways = readLayer('roads').segments.filter(({ t, p }) => t === 'road' && p.length > 2).flatMap(({ p }) => (p.some((v, i) => i % 2 === 0 && inFjarding([v, p[i + 1]])) ? steps(p).filter(inFjarding) : []));
+const through = ways.filter(([x, y]) => [meadow, ...beds].some((b) => b && on(x, y, b))).length;
+check('No path runs through them', ways.length > 100 && through === 0, `${through} of ${ways.length} m`);
+check('Its path runs along the foot of the meadow', ways.some(([x, y]) => Math.hypot(x + 14130, y - 18706) < 10), 'roads.json');
 const tall = (x, z) => readLayer('canopy').rows[Math.floor((z + 3000) / 10)].h[Math.floor((x + 4200) / 10)] !== '0';
 for (const [name, x, z] of [['by Eklandagatan', 1145, 1555], ['in Sanna', -3930, 2660]]) check(`There is a wood ${name}, with trees`, forest.woods.some((w) => on(10 * x, -10 * z, w)) && tall(x, z), 'trees.json, canopy.json');
 // Trees behind the outlines of the woods, and a grove beside a building site that is not one itself (wood_edges.py).

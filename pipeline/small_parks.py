@@ -97,7 +97,6 @@ FJARDING = [
     ("flowerbed", [(-1405.3, -1905.5), (-1386.7, -1905), (-1378.7, -1904.7), (-1377.7, -1902.3), (-1381.3, -1900.7), (-1384.7, -1897.7), (-1386.7, -1893.3), (-1390, -1890.8), (-1392, -1893.7), (-1395.3, -1897), (-1400, -1900.3), (-1406.7, -1904.1)]),
     ("flowerbed", [(-1366, -1903.3), (-1350.3, -1903), (-1346.4, -1903), (-1346.4, -1888), (-1352.7, -1892), (-1356.7, -1897), (-1362, -1900.7)]),
     ("flowerbed", [(-1387, -1880.7), (-1383.7, -1880.7), (-1381.3, -1878), (-1376.7, -1874), (-1371.3, -1871.3), (-1365.3, -1869.9), (-1362.8, -1869.3), (-1361.7, -1862.5), (-1367.3, -1864.3), (-1377.3, -1867.7), (-1390, -1870.1), (-1387.7, -1876)]),
-    ("flowerbed", [(-1392.7, -1867.7), (-1389.7, -1866.7), (-1390, -1865), (-1399.3, -1860.7), (-1402, -1861.7), (-1395.3, -1864.7)]),
 ]
 CRUSHED = [("bare", [(1628, -2341), (1650, -2331), (1723, -2305), (1722, -2300), (1776, -2280), (1778, -2275), (1768, -2252), (1675, -2252), (1684, -2280), (1621, -2303), (1616, -2312)])]  # cleared land south of the bridges at Marieholm
 RINGS = (-1450, -1895, -1400, -1838)
@@ -121,9 +120,11 @@ def main(raw="data-raw", data="public/data"):
     basin = first("grass", -1650, 3091)["r"][0]  # what is new lies on top of everything (pack.py): the gravel leaves out the lawn round the basin
     new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND, *FJARDING, *CRUSHED]
     ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
-    rings = [f["p"] for f in load("park-fences")["fences"] if f["p"][:2] == f["p"][-2:] and RINGS[0] < f["p"][0] / 10 < RINGS[2] and RINGS[1] < -f["p"][1] / 10 < RINGS[3]]
+    in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]
+    rings = [f["p"] for f in load("park-fences")["fences"] if f["p"][:2] == f["p"][-2:] and in_rings(f["p"])]
     ours += [{"r": [p[:-2]], "c": "flowerbed", "new": 1} for p in rings]
-    items = [o for o in layer["landuse"] if o not in ours]
+    earlier = lambda o: o.get("new") and o["c"] == "flowerbed" and in_rings(o["r"][0])  # as the survey had them before
+    items = [o for o in layer["landuse"] if o not in ours and not earlier(o)]
     old = 1 + items.index(first("park", -1560, 3080))  # not at the end, where every pull request meets
     layer["landuse"] = items[:old] + ours + items[old:]
     plots = outline(first("allotments", *PLOTS)["r"])

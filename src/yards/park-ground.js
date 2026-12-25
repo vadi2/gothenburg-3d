@@ -1,4 +1,4 @@
-// Hard ground in parks of Hisingen that the map has as lawn, after the city's aerial photo of 2025, to about 0.3 m.
+// Hard ground in parks in the north of the city that the map has as lawn, after the city's aerial photo of 2025, to about 0.3 m.
 // First Fjärdingsparken (2019 and 2023). Meadow, beds and the pink gravel
 // between them are in the map (pipeline/small_parks.py), the fences are the surveyed ones in park-fences.json. The city names a dog run, an outdoor gym
 // and a meadow that lie low to hold the rain of a cloudburst (vartgoteborg.se, November 2023), but not which is where: only the meadow is certain.
@@ -7,7 +7,7 @@ import { bar } from './entrance-ground.js';
 
 const TRIANGLE = [[-1486.3, -1873.7], [-1476, -1872.6], [-1460.4, -1866.3], [-1475.3, -1859.9], [-1486, -1858.6]];
 
-const SAND = [[[-1486, -1873.3], [-1478.9, -1872.7], [-1486, -1869.7]], [[-1471.6, -1870.3], [-1461.9, -1866.6], [-1471.3, -1862.1]], [[-1486.3, -1863.4], [-1476.7, -1860.2], [-1486.3, -1856.7]]];
+const SAND = [[[-1486, -1873.3], [-1478.9, -1872.7], [-1486, -1869.7]], [[-1471.6, -1870.3], [-1461.9, -1866.6], [-1471.3, -1862.1]], [[-1486.3, -1863.4], [-1476.7, -1860.2], [-1486, -1858.8]]];
 const BED = [[-1473.7, -1865.7], [-1474.8, -1863.7], [-1477.3, -1862.9], [-1479.9, -1863.7], [-1480.9, -1865.7], [-1479.9, -1867.6], [-1477.3, -1868.5], [-1474.8, -1867.7]];
 const DOT = 0.5; // m, and 1.25 m from one to the next
 
