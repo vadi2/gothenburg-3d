@@ -19,8 +19,10 @@ export function without(box, hidden) {
   return box;
 }
 
+export const CLEAN = 50;
+
 /** parts: [geometry, colour][] as for model(), boxes only. Adds to `geometry`, made of them, for each corner: its place on its own box, half the size
- * of that box, and `what`: 1 and more a stone, below 0 a board, PLAIN a plain wall, 0 the mortar inside a wall. */
+ * of that box, and `what`: 1 and more a stone (from CLEAN on one without earth at its foot), below 0 a board, PLAIN a plain wall, 0 the mortar inside a wall. */
 export function pieces(THREE, geometry, parts, what) {
   const at = [], half = [], box = new THREE.Box3(), mid = new THREE.Vector3(), size = new THREE.Vector3();
   parts.forEach(([g], i) => {
@@ -49,9 +51,9 @@ export function plotLook(ctx, material) {
           #else
             mat4 plot = mat4(1.0);
           #endif
-          float longer = length(plot[2].xyz);
-          vPieceAt = vec4(pieceAt.xy, pieceAt.z * longer, position.y);
-          vPieceHalf = vec4(pieceHalf.xy, pieceHalf.z * longer, pieceHalf.w);
+          float longer = length(plot[2].xyz), deeper = length(plot[0].xyz);
+          vPieceAt = vec4(pieceAt.x * deeper, pieceAt.y, pieceAt.z * longer, position.y + (pieceHalf.w >= ${CLEAN}.0 ? 1.0 : 0.0));
+          vPieceHalf = vec4(pieceHalf.x * deeper, pieceHalf.y, pieceHalf.z * longer, pieceHalf.w);
           if (pieceHalf.w > 0.1 && pieceHalf.w < 0.5) { // a plain wall runs on from piece to piece: its place is that along the whole wall
             float taller = length(plot[1].xyz);
             vec2 along = normalize(plot[2].xz);
