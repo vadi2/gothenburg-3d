@@ -43,6 +43,7 @@ NARROW, GARDEN = 2.7, 4.8  # m: how wide a bed with one row of shrubs is at most
 BAND = 1.0  # m from the outer edge of a front garden to the middle of its shrubs
 FACE = (-0.84, 0.54)  # which way the front gardens look
 SMALL = 6.0  # m2
+CLEAR = 1.0  # m from a low wall to the ground where things to play on may stand
 FOOT = {"footway", "path", "cycleway", "pedestrian", "steps"}
 PATH, LANE = 1.0, 1.9  # m from the middle of a path and of a lane that the asphalt leaves free: the game draws those itself
 
@@ -112,7 +113,8 @@ def main(data):
         out.extend({"r": rings, **look, "new": 1} for rings in cut(shapes))
 
     lay(flowers, c="flowerbed")
-    lay([Polygon(p) for p in PLAY], c="playground")
+    low = shapely.union_all([LineString(corners(w[1:])).buffer(CLEAR) for w in walls])  # or a swing stands across a wall
+    lay([Polygon(p).difference(low) for p in PLAY], c="playground")
     lay([Polygon(p) for p in SAND], c="gravel")
     lay(gardens, c="garden", yard=1)
     lay([Polygon(p) for p in LAWN], c="grass")
