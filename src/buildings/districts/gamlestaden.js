@@ -1,4 +1,4 @@
-// Gamlestaden: the office and the homes at Gamlestads torg, the homes round Holländareplatsen, SKF's old factory along Artillerigatan and four of its houses south of the Säveån, docs/reference/gamlestaden.md.
+// Gamlestaden: the office and the homes at Gamlestads torg, the homes round Holländareplatsen, SKF's old factory along Artillerigatan and two of its houses south of the Säveån, docs/reference/gamlestaden.md.
 // The textile mill, SKF's office slab and Gamlestads torg's tower and library are landmarks of their own. Heights are in the map, measured, except at Gamlestads torg.
 import { LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
@@ -47,7 +47,6 @@ export const LOOKS = {
   skfOffice1913: brick(['#7f5444'], { roof: 'hipped', tiles: 1 }),
   skfOffice1954: brick(['#a98f62'], { deck: SLATE }),
   skfLab: brick(['#80594a'], { roof: 'hipped', tiles: 1, hall: 2 }), // 1915: two floors under a big tiled roof
-  skfD: brick(RED, { deck: SLATE, hall: 3 }), // 1944 to 1953, south of the river
   skfHealth: brick(RED, { roof: 'gabled', sheet: '#8aa08c' }), // 1949, green sheet
   skfDark: { style: MODERN, walls: ['#4d3c35'], roof: 'flat', deck: SLATE },
 };
@@ -63,7 +62,7 @@ const HOUSES = [
   [2496, -2291, 'masen'],
   [2734, -2378, 'skfWorks'], [2813, -2440, 'skfTall'], [2992, -2511, 'skfWorks'], [3093, -2471, 'skfTwo'], // along Artillerigatan
   [2873, -2391, 'skfHall'], [2937, -2410, 'skfTwo'], [2989, -2425, 'skfTwo'], [2797, -2389, 'skfOffice1913'], [2754, -2376, 'skfOffice1954'], [2866, -2311, 'skfLab'],
-  [2847, -2111, 'skfD'], [2680, -2212, 'skfHealth'], [2662, -2122, 'skfDark'], [2868, -2207, 'skfDark'], // south of the river
+  [2680, -2212, 'skfHealth'], [2662, -2122, 'skfDark'], // south of the river
 ];
 
 /** Sets the look of the houses above. Returns how many were found. */

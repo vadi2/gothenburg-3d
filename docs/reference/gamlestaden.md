@@ -75,7 +75,7 @@ Sources: air photos of 2021 in the city's plan for Hornsgatan (planbeskrivning 0
 | Offices of 1913 and 1954 | 2797,-2389; 2754,-2376 | Brick, four floors under a steep hipped tile roof (w); yellow-brown brick, flat (seen) |
 | Laboratory, 1915 | 2866,-2311 | Two floors and an attic in a broken tiled roof, brown brick (seen) |
 | M-verkstad 1913, R-fabrik 1929 to 1932, Härden | 2873,-2391; 2937,-2410; 2989,-2425 | One and two floors of red brick. M: long halls under orange tiles; R: a **saw-tooth roof** in grey (seen) |
-| South of the river | 2847,-2111; 2680,-2212; 2662,-2122; 2868,-2207 | D-fabriken 1944 to 1953, red brick; health centre 1949, red brick under green sheet; two dark brown offices (seen) |
+| South of the river | 2680,-2212; 2662,-2122 | Health centre 1949, red brick under green sheet; a dark brown office (seen). The large works and the head office are in [Torpa](torpa.md) |
 
 Roofs checked against Göteborgs Stad's aerial photo of 2025 (CC0, `orto_2025` at https://opengeodata.goteborg.se): SKF's flat ones are slate to pale grey, 2603,-2465 and 2606,-2517 have brown tiles, the other homes orange.
 
