@@ -12,6 +12,8 @@ const slab = (front, more) => ({
   balcony: { cols: [front], every: 1, from: 0, pairs: 17, min: 20, to: WEST }, fields: { col: WHITE, pairs: 17, to: WEST }, wells: { col: YELLOW, every: 17, brick: 1 },
   bands: { col: BROWN_BRICK, from: 0.28, to: 0.78, ground: 1, side: EAST, fronts: 1 }, ...more,
 });
+/** A garage beside a villa, its doors on the wall towards the street or the drive on OpenStreetMap. */
+const garage = (gates) => ({ style: PLAIN, walls: ['#d2cec2', '#8c5046', '#c3b48c'], gates });
 const rowGarage = (wall, to, cols) => ({ style: PLAIN, walls: [wall], roof: 'flat', cap: '#2f2d2c', gates: to, noPlant: 1, art: [{ kind: 'rowgates', to, min: 8, cols, post: wall, board: '#2f2d2c' }] });
 const RED_AND_BLUE = ['#c4553a', '#8fb0b8'], YELLOW_BOARDS = '#d0a83c';
 
@@ -38,7 +40,7 @@ export const LOOKS = {
   bifTwin: { style: WOOD, roof: 'gabled', walls: ['#dfdccf'] },
   bifFlats: { style: LAMELLA, walls: ['#d8c9a0', '#cfa98a'], roof: 'gabled', tiles: 1, pitch: 0.5, eaves: 0.4, balcony: { cols: ['#e2e0d8'], every: 3, from: 1 } }, // a guess
   bifCorner: { style: LAMELLA, walls: ['#d2c39c'], roof: 'gabled', bend: 1, tiles: 1, pitch: 0.38, eaves: 0.35, balcony: { cols: ['#d8d2c2'], every: 3, from: 0, to: WEST } }, // a guess, after its neighbours in Bosgården
-  bifGarage: { style: PLAIN, walls: ['#d2cec2', '#8c5046', '#c3b48c'] },
+  bifGarageNE: garage(NE), bifGarageNW: garage(NW), bifGarageSE: garage(SE), bifGarageSW: garage(SW),
 };
 
 // The middle of each house, x and z.
@@ -67,7 +69,10 @@ const HOUSES = {
   bifShed: [[1552.95, 5037.8], [1801.95, 5072.7], [1548.25, 5050.5], [1297.8, 4709.2], [1414.75, 4805.3], [1424.3, 4829.85], [1429, 4865.35], [1451.5, 4873.65], [1320.15, 4896.25], [1467, 4909.2], [1476, 4924.6], [1500, 4929.85], [1494.35, 4966.9], [1593.6, 4981.9], [1590.95, 4990.55], [1580, 4993.85], [1587.8, 4998.2], [1845.3, 5003.1], [1347.3, 5060.5], [1438.8, 5068.35]],
   bifCorner: [[1876.45, 4944.75]],
   bifVilla: [[1675.45, 4703.85], [1728.3, 4708.1], [1692.2, 4718.75], [1634.6, 4716], [1746.7, 4726.15], [1705.8, 4732.1], [1650.7, 4731.7], [1722.65, 4747.85], [1765.25, 4758.85], [1780.3, 4768.65], [1709.85, 4792.7], [1774.95, 4799.55], [1824.85, 4839.95], [1865.35, 4855.15], [1842.2, 4856.05], [1203.2, 4704.75], [1196.3, 4721.7]],
-  bifGarage: [[1697.2, 4707.8], [1624.8, 4712.9], [1715.1, 4725.95], [1726.8, 4736.5], [1748.55, 4794.25], [1816.55, 4824.05], [1727.7, 4825.15], [1852.95, 4843.45], [1748, 4844.1], [1767.75, 4860.5], [1855.1, 4862.05]],
+  bifGarageNE: [[1624.8, 4712.9], [1816.55, 4824.05]],
+  bifGarageNW: [[1715.1, 4725.95]],
+  bifGarageSE: [[1697.2, 4707.8], [1726.8, 4736.5]],
+  bifGarageSW: [[1748.55, 4794.25], [1727.7, 4825.15], [1852.95, 4843.45], [1748, 4844.1], [1767.75, 4860.5], [1855.1, 4862.05]],
   bifVillaBrick: [[1666, 4745.85], [1680.85, 4759.4], [1740.65, 4761], [1696, 4774.35], [1725.55, 4808.85], [1805.65, 4827.6], [1775.6, 4871.85]],
   bifTwin: [[1745.55, 4824.15], [1766.65, 4844.15]],
   bifFlats: [[1830.95, 4780.35], [1856.5, 4790.8], [1824.7, 4793.45], [1890, 4803.5], [1852.6, 4805.3], [1881.85, 4816.2]],
