@@ -1,9 +1,9 @@
 // Änggården's garden suburb of 1915 to 1950, the Botanical Garden's houses and the university's on Medicinareberget, house by house: two floors of
 // painted boards under tiles, not barn red. What is written, measured and guessed is in docs/reference/anggarden.md.
-import { LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
+import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 
-const RED_SHEET = { col: '#9a5a4b', every: 7 }, TILES = '#c07a5c', GREY = '#7d868a', BRICK = '#8f5d4c', YELLOW = '#b99f74', COPPER = '#8db5a6';
+const RED_SHEET = { col: '#9a5a4b', every: 7 }, GREY = '#7d868a', BRICK = '#8f5d4c', YELLOW = '#b99f74', COPPER = '#8db5a6';
 const WHITE = '#e6e3da', CREAM = '#e0cf9f', STONE = '#c6cbca', MOSS = '#bfc9b3', PINK = '#dcbfae';
 const boarded = (walls, roof, pitch = 0.75) => ({ style: WOOD, walls, roof, dormers: RED_SHEET, pitch });
 /** A row or pair of the 1920s, hipped, or of the 1930s, ridged, each in one colour with small dormers in red sheet. */
@@ -29,22 +29,27 @@ export const LOOKS = {
   angVillaOld: boarded([CREAM, WHITE, '#8a6a4c', STONE, '#b08a55'], 'hipped', 0.9),
   angVillaRed: { style: WOOD, walls: [WHITE], roof: 'hipped', sheet: '#8c3a40' },
   angVillaSheet: { style: WOOD, walls: [WHITE, STONE], roof: 'gabled', felt: '#8d8a84' },
-  angTarred: { style: WOOD, walls: ['#4a3a30', '#54433a'], roof: 'gabled', felt: TILES, dormers: 1, pitch: 0.95 },
+  angTarred: { style: WOOD, walls: ['#4a3a30', '#54433a'], roof: 'gabled', dormers: 1, pitch: 0.95 },
   angBlue: { style: WOOD, walls: ['#8796a1'], roof: 'gabled', felt: '#b98f7c', dormers: 1, pitch: 0.95 },
-  // Villas of the 1950s and later under low roofs of grey sheet; four under dark hips.
+  // Villas of the 1950s and later under low roofs of grey sheet; two under dark hips.
   angSheet: render(['#d9d5ca', '#c9b9a0', '#a88d78'], flat(GREY, '#6c7478')),
   angDark: { style: WOOD, walls: ['#8b7f70'], roof: 'hipped', felt: '#5e5a55', tiles: 1, pitch: 0.45 },
-  // The three villas of 1938: white cubes.
-  angCube: render(['#eceae4'], flat('#c4c8c8', '#e6e5e0', { fresh: 1 })),
+  // The tram hall Slottsskogen, two roofs side by side; the orange walls are OpenStreetMap's. The pair of the 1950s beside the dark hips has brown tiles.
+  angTrams: { style: INDUSTRY, walls: ['#c98d68'], brick: 1, ...flat('#5f6972', '#8b9398') },
+  angTramsPale: { style: INDUSTRY, walls: ['#c98d68'], brick: 1, ...flat('#a4b3b2', '#b9c3c2') },
+  angBrown: { style: WOOD, walls: ['#8b7f70'], roof: 'gabled', pitch: 0.55 },
+  // The three villas of 1938: white cubes, a terrace round the top floor (its shadow is in the photo, its width a guess).
+  angCube: render(['#eceae4'], flat('#c4c8c8', '#e6e5e0', { fresh: 1, set: [2.7, 2.4, '#eceae4'] })),
   // PLAIN, or a garage gets the windows of a house instead of its doors.
-  angGarage: { style: PLAIN, walls: [WHITE, '#8c4336', CREAM], roof: 'gabled', felt: TILES, pitch: 0.45 },
+  angGarage: { style: PLAIN, walls: [WHITE, '#8c4336', CREAM], roof: 'gabled', pitch: 0.45 },
+  angStoreRed: { style: PLAIN, walls: [WHITE], roof: 'gabled', sheet: '#b0605c', pitch: 0.45 },
   angGarageDark: { style: PLAIN, walls: ['#8b7f70'], roof: 'hipped', felt: '#5e5a55', pitch: 0.45 },
   angGarageFlat: { style: PLAIN, walls: ['#d9d5ca'], ...flat(GREY, '#6c7478') },
   // The two long rows of 1939 along the main road, with wooden fronts of 1989 under dark sheet.
   angHsb: { style: WOOD, walls: ['#dcdad2'], roof: 'gabled', sheet: '#5d696d', pitch: 0.18, sober: 1 },
   // The teachers' house of 1923 round its garden, and the eight rendered slabs of 1945.
-  angTeachers: { style: WOOD, walls: ['#8c99a3'], roof: 'hipped', tiles: 1, pitch: 0.75, felt: TILES },
-  angSlab: render(['#e0dac8'], { roof: 'gabled', felt: '#cd8556', pitch: 0.4, eaves: 0.4, stacks: { every: 11, rows: [1.4], to: [0.95, 0.3], from: 8 } }),
+  angTeachers: { style: WOOD, walls: ['#8c99a3'], roof: 'hipped', tiles: 1, pitch: 0.75 },
+  angSlab: render(['#e0dac8'], { roof: 'gabled', pitch: 0.4, eaves: 0.4, stacks: { every: 11, rows: [1.4], to: [0.95, 0.3], from: 8 } }),
   // Änggårdsplatsen, 1915: rendered homes in a row under one very steep roof of orange tiles, a chimney on each wall between two; the end houses stand across it. The dormers are
   // seen on the aerial photo, the windows and doors are a guess.
   angPlats: { style: LAMELLA, seed: 6, walls: ['#e6dcb8'], blind: 1, plain: 1, roof: 'gabled', pitch: 0.95, eaves: 0.3, felt: '#dc9c76', boxes: { col: '#a85c43', every: 8.75, sill: 1.6, to: [-0.18, -0.98] }, stacks: { every: 8.75, rows: [0], to: [0.18, 0.98], from: 0.45, size: [0.45, 0.6] },
@@ -65,7 +70,7 @@ export const LOOKS = {
   botMarine: brick(BRICK, { roof: 'hipped', pitch: 0.7, eaves: 0.4, felt: '#b87a58', dormers: { col: COPPER, every: 5.5 } }),
   botShed: { style: WOOD, walls: ['#7a3a30'], roof: 'gabled', sheet: '#3d4144', pitch: 0.3 },
   botPlanted: brick(BRICK, flat('#7d7a4e', '#5b5f61')),
-  botStore: { style: WOOD, walls: ['#8a3a2e'], roof: 'gabled', felt: TILES, pitch: 0.8 },
+  botStore: { style: WOOD, walls: ['#8a3a2e'], roof: 'gabled', pitch: 0.8 },
   botHouse: brick('#a08c78', flat('#93a0a8', '#8b979d')),
   botInstitute: brick('#a08c78', flat('#c3c9cb', '#a9b0b3')),
   // The children's hospital of 1909, brownish yellow brick under tiled hips; the university's houses round it.
@@ -144,21 +149,21 @@ const HOUSES = [
   [-1026, 3230, 'angSheet'], [-1017, 3222, 'angGarageFlat'], [-1010, 3212, 'angSheet'],
   [-954, 3239, 'angSheet'], [-961, 3216, 'angSheet'], [-982, 3224, 'angSheet'], [-972, 3248, 'angSheet'], [-995, 3195, 'angSheet'], [-965, 3193, 'angSheet'], [-968, 3169, 'angSheet'],
   [-932, 3141, 'angSheet'],
-  [-1073, 3250, 'angDark'], [-1084, 3253, 'angDark'], [-1038, 3251, 'angGarageDark'], [-1048, 3240, 'angDark'],
+  [-1073, 3250, 'angBrown'], [-1084, 3253, 'angBrown'], [-1038, 3251, 'angGarageDark'], [-1048, 3240, 'angDark'],
   [-1031, 2842, 'angCube'], [-1016, 2856, 'angCube'], [-1045, 2826, 'angCube'],
   [-1276, 3150, 'angGarage'], [-996, 2949, 'angGarage'], [-1005, 3028, 'angGarage'], [-1284, 3208, 'angGarage'], [-1113, 3159, 'angGarage'], [-1199, 3182, 'angGarage'], [-1089, 3149, 'angGarage'],
-  [-1077, 2863, 'angGarage'], [-861, 2589, 'angGarage'], [-691, 2502, 'angGarage'], [-970, 3154, 'angGarage'], [-1118, 3151, 'angGarage'], [-1100, 3229, 'angGarage'], [-1168, 3056, 'angGarage'],
+  [-1077, 2863, 'angStoreRed'], [-861, 2589, 'angGarage'], [-691, 2502, 'angGarage'], [-970, 3154, 'angGarage'], [-1118, 3151, 'angGarage'], [-1100, 3229, 'angGarage'], [-1168, 3056, 'angGarage'],
   [-1131, 3111, 'angGarage'], [-965, 2948, 'angGarage'], [-724, 2550, 'angGarage'], [-782, 2619, 'angGarage'],
   [-1130, 2887, 'angHsb'], [-1133, 2890, 'angHsb'], [-1135, 2894, 'angHsb'], [-1138, 2897, 'angHsb'], [-1140, 2901, 'angHsb'], [-1143, 2904, 'angHsb'], [-1145, 2908, 'angHsb'],
   [-1148, 2911, 'angHsb'], [-1150, 2915, 'angHsb'], [-1155, 2922, 'angHsb'], [-1158, 2925, 'angHsb'], [-1160, 2929, 'angHsb'], [-1153, 2918, 'angHsb'], [-1173, 2946, 'angHsb'],
   [-1175, 2949, 'angHsb'], [-1178, 2953, 'angHsb'], [-1170, 2942, 'angHsb'], [-1168, 2939, 'angHsb'], [-1163, 2932, 'angHsb'], [-1165, 2935, 'angHsb'],
   [-1278, 3093, 'angHsb'],
   [-1107, 2860, 'angTeachers'],
-  [-1402, 3255, 'angSlab'], [-1431, 3286, 'angSlab'], [-1334, 3308, 'angSlab'], [-1304, 3275, 'angSlab'], [-1356, 3266, 'angSlab'], [-1373, 3223, 'angSlab'], [-1324, 3234, 'angSlab'],
+  [-1402, 3255, 'angSlab'], [-1431, 3286, 'angSlab'], [-1334, 3308, 'angSlab'], [-1304, 3275, 'angSlab'], [-1356, 3266, 'angSlab'], [-1373, 3223, 'angSlab'], [-1324, 3234, 'angSlab', undefined, undefined, '#6b625c'],
   [-1343, 3192, 'angSlab'],
   [-852, 2485, 'angPlatsEnd'], [-764, 2501, 'angPlatsEnd'], [-808, 2494, 'angPlats'], [-879, 2683, 'botGlass'], [-870, 2665, 'botGlass'], [-855, 2655, 'botGlass'], [-835, 2665, 'botGlass'], [-868, 2696, 'botGlass'], [-894, 2663, 'botGlass'], [-904, 2680, 'botGlass'],
   // Lilla Änggården, 1780 and later; the depot by the tramway; Stora Änggården's store with its bell.
-  [-1172, 3345, 'angVillaOld'], [-1366, 3008, 'angSheet'], [-1262, 2843, 'angVilla'], [-739, 2848, 'botStore'], [-768, 2797, 'botStore'],
+  [-1172, 3345, 'angVillaOld'], [-1361, 2989, 'angTrams'], [-1368, 3020, 'angTramsPale'], [-1262, 2843, 'angVilla'], [-739, 2848, 'botStore'], [-768, 2797, 'botStore'],
   // The Botanical Garden.
   [-951, 2664, 'botOffice'], [-968, 2659, 'botCopper'], [-982, 2675, 'botEnd'], [-994, 2687, 'botGate'], [-1004, 2701, 'botGate'], [-1018, 2727, 'botMarine'], [-1008, 2713, 'botPlanted'], [-990, 2725, 'botWorkshop'], [-909, 2646, 'botPlanted'],
   [-920, 2634, 'botShed'], [-881, 2652, 'botShed'], [-927, 2663, 'botInstitute'], [-770, 2435, 'uniWhite'],

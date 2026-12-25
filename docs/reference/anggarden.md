@@ -78,3 +78,12 @@ yard on sand, a round one on gravel, two beds, a green mat; west of the pitch as
 ## The gardens
 In the photo of 2025 the ground behind every row and villa is lawn, beds and fruit trees; the game's coarse map of paved ground made it a yard of stone. `pipeline/anggarden_gardens.py` clears it.
 The hedges, fences and walls between the gardens are the surveyed ones (`pipeline/plot_edges.py`, walls as high as the city's ground model of 2022 has them, since this round also for Norra Guldheden, Guldheden and Änggården). `src/yards/anggarden.js` sets sheds and greenhouses at the ends of some strips. **Guess:** which strip has one, and the paint and height of the edges.
+
+## Roofs of Änggården beside the photo of 2025
+
+Compared from straight above, eight views of 200 x 112 m. Every house in the quarter has the colour of its roof from `roofs.json`, read off that photo; the looks below had one colour of their own on top of it, and lost it: the slabs
+of 1945, the tarred villas, the teachers' house, the garages and Stora Änggården's store.
+- **Photo.** The slab at -1324,3234 has dark felt, the one at -1334,3308 stands in scaffolding with bare battens (grey here too). The teachers' small house to the east has red sheet. The pair at -1073,3250 has brown tiles, not the dark hips of its neighbour.
+  The three villas of 1938 throw the shadow of a top floor that is set back; how far (2.4 m) is a guess.
+- **The tram hall at Slottsskogsvallen** has two roofs, dark felt on the northern third, pale sheet on the rest: cut in `pipeline/blocks/anggarden.py`. Its yard with the tracks is paved (`pipeline/asphalt_yards.py`); it was lawn. The orange walls are
+  OpenStreetMap's; windows, gates and that they are brick are guesses.
