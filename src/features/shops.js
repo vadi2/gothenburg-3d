@@ -250,6 +250,9 @@ export default {
     let gateways = null, atlas = null, mapped = null; // mapped: where trees will stand
     const seating = (ctx.seating = { done: false }); // street-details.js waits for this: bins and racks go round the tables
     let matching = (function* () {
+      let built = !ctx.buildings?.ready;
+      ctx.buildings?.ready?.then(() => { built = true; }, () => { built = true; });
+      while (!built) yield true; // the extruder's worker knows what hangs before its walls, and where their windows are
       while (ctx.outskirtsComing) yield true; // no shopfront against a house just beyond the map
       const shops = yield* placeShops(ctx, places, buildings, segments, (b) => gateways.get(b)?.runs);
       yield* planTerraces(ctx, shops, mapped);
@@ -266,7 +269,7 @@ export default {
       yield* furnishYards(ctx, yardWood);
       yield;
       hangFlags(ctx, segments);
-      yield* endFronts(ctx, shops);
+      endFronts(ctx, shops);
       ctx.buildings?.ready?.then(() => hangLights(ctx)); // the houses are built by then, or soon will be
       return shops;
     })();
@@ -689,10 +692,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
 }
 
 /** Fills in `top`, how high each front of its own goes: up to the bare wall between two rows of windows of the house, which the extruder's worker knows. */
-function* endFronts(ctx, shops) {
-  let built = !ctx.buildings?.ready;
-  ctx.buildings?.ready?.then(() => { built = true; }, () => { built = true; });
-  while (!built) yield true;
+function endFronts(ctx, shops) {
   const { data, walls } = ctx.buildings ?? {};
   const at = new Map(walls ? data.map((b, i) => [b, i * WALL]) : []); // without the list all fronts are of one height
   for (const s of shops) {
@@ -747,7 +747,7 @@ function facadeSlots(ctx, { b }, runs) {
   const f = b.r[0], n = f.length / 2, out = [];
   const ring = new Float64Array(f.length);
   for (let i = 0; i < n; i++) { ring[2 * i] = f[2 * i] / 10; ring[2 * i + 1] = -f[2 * i + 1] / 10; }
-  const hung = balconiesOf(b);
+  const hung = [...balconiesOf(b), ...ctx.buildings?.hung?.get(b) ?? []];
   for (let q = 0; q < (b.doors?.length ?? 0); q += 2) hung.push([b.doors[q], b.doors[q + 1], DOOR]);
   const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b), bay = bayOf(b), glazed = GLAZED[b.look], { shop: hall, front: glass } = LOOKS[b.look] ?? {};
   for (let i = 0; i < n; i++) {
