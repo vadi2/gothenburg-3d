@@ -128,7 +128,7 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
     if (Math.abs(on.y - at(x, z)) > most) { most = Math.abs(on.y - at(x, z)); where = `${x}, ${z}`; }
   }
   check('what closes them is level with the decks around', n > 100 && most < 0.2, `at most ${most.toFixed(2)} m at ${where}, ${n} places`);
-  const water = [[-600, 130], [1403, 325], [-172, 675]].filter(([x, z]) => at(x, z) !== null);
+  const water = [[-600, 130], [1403, 325], [-172, 675], [2007, 2578.1]].filter(([x, z]) => at(x, z) !== null);
   check('the water beside bridges and between jetties stays open', !water.length && holes.length < 4000, `${holes.length} cells, closed: ${water.join(' ') || 'none'}`);
   const kind = (x, z) => decks.filter((d) => d.s.c === 'footway' && d.wet && d.pts.some((p) => Math.hypot(p.x - x, p.z - z) < 4)).map(isJetty);
   check('the pavement of Levgrensvägen is no jetty, and Pir 4 is one', kind(1403, 314).length && !kind(1403, 314).includes(true) && kind(-2853, 700).includes(true), `${kind(1403, 314)}; ${kind(-2853, 700)}`);

@@ -28,6 +28,7 @@ export function findHoles(decks, inWater, ground) {
       }
     }
     const open = (k) => Number.isNaN(cover[k]) && inWater((k % w + i0 + 0.5) * CELL, (Math.floor(k / w) + j0 + 0.5) * CELL);
+    const around = (k) => [k % w ? k - 1 : -1, k % w < w - 1 ? k + 1 : -1, k - w, k + w].filter((o) => o >= 0 && o < w * h);
     const seen = new Uint8Array(w * h);
     for (let start = 0; start < w * h; start++) {
       if (seen[start] || !open(start)) continue;
@@ -36,8 +37,8 @@ export function findHoles(decks, inWater, ground) {
       seen[start] = 1;
       for (let n = 0; n < cells.length; n++) {
         const k = cells[n], i = k % w;
-        if (i === 0 || i === w - 1 || k < w || k >= w * (h - 1)) { shut = false; continue; }
-        for (const o of [k - 1, k + 1, k - w, k + w]) if (!seen[o] && open(o)) { seen[o] = 1; cells.push(o); }
+        if (i === 0 || i === w - 1 || k < w || k >= w * (h - 1)) shut = false; // and on: all of the open water is one
+        for (const o of around(k)) if (!seen[o] && open(o)) { seen[o] = 1; cells.push(o); }
       }
       if (!shut || cells.length < SMALLEST || cells.length * CELL * CELL > LARGEST) continue;
       const hole = new Set(cells), rim = new Set(cells.flatMap((k) => [k - 1, k + 1, k - w, k + w, k - w - 1, k - w + 1, k + w - 1, k + w + 1]).filter((k) => !hole.has(k)));
@@ -50,7 +51,11 @@ export function findHoles(decks, inWater, ground) {
         for (const c of held) { const f = 1 / ((c.i - i) ** 2 + (c.j - j) ** 2); sum += f; y += f * c.y; }
         return y / sum - UNDER;
       };
-      for (const k of [...cells, ...rim]) {
+      // A little further under the decks: the tip of a wedge is narrower than a cell.
+      const under = new Set([...rim].filter((k) => !Number.isNaN(cover[k])));
+      for (let ring = 0; ring < 2; ring++) for (const k of [...under]) for (const o of around(k)) if (!hole.has(o) && !Number.isNaN(cover[o])) under.add(o);
+      for (const k of under) if (!rim.has(k)) held.push({ i: k % w + i0 + 0.5, j: Math.floor(k / w) + j0 + 0.5, y: cover[k] });
+      for (const k of new Set([...cells, ...rim, ...under])) {
         const i = k % w + i0, j = Math.floor(k / w) + j0;
         if (done.has(`${i},${j}`)) continue; // two decks have the same hole
         done.add(`${i},${j}`);
