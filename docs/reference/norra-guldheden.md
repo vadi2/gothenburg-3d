@@ -45,7 +45,7 @@ The map has one house in the bend at -161,2028. The aerial photo and the heights
   `src/features/landmarks/guldhedstorget.js`. Scaled in the old photo: eaves 2.9 m, ridge 8.2 m. **Guess:** the back of the hall, the walls and windows of the kitchens, the size of the chimneys, the inside of the veranda.
 - **The pavilion** beside it (written): six sides, a flared pointed roof, a spire of 1945, boards towards the square and slanting bands in the render.
 - **Two rows of shops** at 37,1995 and 11,2037 (written): 3 floors, pale roughcast, hipped tiles, ground floor all glass towards the square. The game puts shops of its own there.
-  **Missing:** the French windows with railings, and glass from end to end.
+  Upper floors towards the square: French windows with railings (written). **Guess:** one in every bay, white frames. **Missing:** glass from end to end.
 - **The collective house** at 77,1970: 7 floors, new pale plaster (photo). **The point house** at -35,2028: 9 floors of 1962, yellow brick, flat roof of pale sheet; at the 24.4 m of the map the game draws 8.
 - Around it (photo): the nursery school at -93,1824 with a wing on either side; row houses under stepped grey-blue sheet at 187,1826 and 191,1872. Geovetarcentrum is in [chalmers-and-guldheden.md](chalmers-and-guldheden.md).
 

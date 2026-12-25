@@ -67,3 +67,19 @@ export function loggia({ paint, flat, pane, box }, { shade, wood }, { L, eaves, 
   paint(wall); box(0, L, top, top + 0.45, OUT);
   for (let i = 0; i <= bays; i++) { const u = Math.min(L - HALF, Math.max(HALF, i * bw)); box(u - HALF, u + HALF, foot, top, OUT); }
 }
+
+/** Every floor above the shops anew: the wall without its own windows, and in every bay a French window with a railing. */
+export function french({ t, at, paint, flat, pane, box, nx, ny }, { frame, rail }, { L, eaves, floors, bays, col, seed, deep, hidden }) {
+  const HALF = 0.92, bw = L / bays, fh = eaves / floors, high = Math.min(2.4, fh - 0.4), top = eaves * (1 + hidden / floors);
+  t.setColor(col); t.setFac(CLOSED, seed, floors + hidden, 0); t.setNormal(nx, 0, -ny); // from half a metre lower: a stair has windows there
+  for (const [u, y] of [[0, fh - 0.5], [L, fh - 0.5], [L, eaves], [0, eaves]]) { deep(u / L); at(u, y, 0.02, u, y, L, top); }
+  t.quad(); t.setDepth(0);
+  for (let k = 1; k < floors; k++) for (let i = 0; i < bays; i++) {
+    const m = (i + 0.5) * bw, y = k * fh + 0.12;
+    paint(frame); flat(m - HALF, m + HALF, y, y + high, 0.03);
+    for (const [a, b] of [[-HALF + 0.1, -0.05], [0.05, HALF - 0.1]]) pane(m + a, m + b, y + 0.1, y + high - 0.1, 0.045);
+    paint(rail);
+    for (const h of [0.08, 0.92]) box(m - HALF, m + HALF, y + h, y + h + 0.05, 0.16, 0.11);
+    for (let u = m - HALF; u < m + HALF; u += 0.15) flat(u, u + 0.025, y + 0.08, y + 0.92, 0.14);
+  }
+}

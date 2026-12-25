@@ -18,6 +18,7 @@ const washed = (wall, roof = ORANGE) => ({ style: LAMELLA, walls: [wall], brick:
 /** `stacks`: rows of chimneys, read off the city's aerial photo of 2025, see stacks.js. */
 const slab = (wall, roof, balcony, stacks) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'hipped', pitch: 0.5, felt: roof, ...(balcony ? { balcony } : { plain: 1 }), stacks });
 
+const FRENCH = { kind: 'french', min: 20, frame: '#e4e0d6', rail: '#3c4042' };
 const TORG_ROW = { style: LAMELLA, walls: ['#e0d5bd'], roof: 'hipped', pitch: 0.45, eaves: 0.7, felt: ORANGE, plain: 1, sober: 1 };
 
 export const LOOKS = {
@@ -54,8 +55,8 @@ export const LOOKS = {
   // In the bend of the street: one floor and rooms in the roof, three broad dormers to the north.
   ngBend: { style: LAMELLA, walls: ['#8f5c4c'], brick: 1, roof: 'hipped', pitch: 0.75, felt: ORANGE, plain: 1, boxes: { col: '#b06a4a', at: [0.272, 0.316, 0.478, 0.522, 0.684, 0.728], sill: 0.5, to: [0, 1] }, solar: { parts: [[0, -1, 0.17, 0.33, 0.55, 0.9], [0, -1, 0.38, 0.6, 0.55, 0.9], [0, -1, 0.68, 0.87, 0.55, 0.9]] } },
   // Guldhedstorget: shops with homes above in pale roughcast, the collective house, a point house of 1962 in yellow brick.
-  torgRow: { ...TORG_ROW, stacks: { every: 10, rows: [1.3], to: [0.88, -0.48], from: 7 } },
-  torgRowAcross: { ...TORG_ROW, stacks: { every: 10, rows: [1.3], to: [0.48, 0.88], from: 7 } }, // the one that runs the other way
+  torgRow: { ...TORG_ROW, art: [{ ...FRENCH, to: [-0.88, 0.48] }], stacks: { every: 10, rows: [1.3], to: [0.88, -0.48], from: 7 } },
+  torgRowAcross: { ...TORG_ROW, art: [{ ...FRENCH, to: [0.48, 0.88] }], stacks: { every: 10, rows: [1.3], to: [0.48, 0.88], from: 7 } }, // the one that runs the other way
   torgHome: { style: LAMELLA, walls: ['#e4ddcb'], roof: 'hipped', pitch: 0.45, felt: ORANGE, balcony: { cols: WHITE, every: 4, min: 20, long: 1 } },
   torgPoint: { style: LAMELLA, walls: ['#c5a77b'], brick: 1, roof: 'flat', cap: '#aeb7bd', board: 0.5, deck: ['#a9b3ba'], balcony: { cols: ['#d8c98f', '#a9b79a'], every: 2, min: 7 } },
   // The nursery school Guldhedsgården, and the row houses of a later time in the east.
