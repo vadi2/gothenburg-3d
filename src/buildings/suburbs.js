@@ -11,6 +11,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `art`: what single walls carry, as paintings or a stair, see districts/wall-art.js.
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`.
  * `balcony`: { cols, every, from, min, max, long, court, to, both, pairs, wide }, see lookSides(), `to`: only on walls that face this way, [east, north], `both`: with the entrances there too, `pairs`: metres from one stairwell to the next, balconies at both ends of each such part; `wide`: joined into one.
+ * `balcony` as a list: a row for each entry; the first says where the entrances are. `outer`: only on walls that look away from the middle, see lookSides().
  * `bands`: a level band in another colour on every floor above the first, { col, from, to, fronts, smooth }, parts of a floor's height, `fronts`: not on closed ends, `smooth`: concrete on a wall of brick.
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js.
  * `bend`: 1 for a house round a corner, whose ridge turns with its walls: a hip on the outside, no gable towards the street.
@@ -18,6 +19,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `board`: height of the roof edge in metres.
  * `steep`: 1 where the `pitch` holds however low the walls (else a roof is at most 0.8 times as high as they are).
  * `boxes`: { col, every, sill, to }, two box dormers of sheet for every home of a row, or with { at, wide } instead of `every` boxes of `wide` windows at these parts of the length; its `pitch` then holds however low the walls; without `col` in the colour of the roof; `to`: only on the slope that faces this way, [east, north].
+ * `boxes` with { bay }: one every so many metres, with `ends` also half a one at each end of the roof; `lid`: colour of their tops. A list has a row for each entry.
  * `brick`: laid in brick; with WOOD: dark stained boards without white trim.
  * `cap`: colour of the roof edge, on small houses too.
  * `cells`: fields of solar cells on part of a slope, each given by its four corners, see districts/solar.js; `solar` is simpler for a whole side or a flat roof.

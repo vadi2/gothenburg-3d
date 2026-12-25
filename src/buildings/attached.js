@@ -25,9 +25,10 @@ export function balconySides(r) {
  * `long`: only the long sides.
  * `max`: longest wall that has them.
  * `min`: shortest wall that has them.
+ * `outer`: only the walls that look away from the middle, the opposite of `court`.
  * `to`: only walls that face this way, and the entrances are on the other side.
  */
-export function lookSides(r, { min = 9, max = Infinity, long, court, to, both }) {
+export function lookSides(r, { min = 9, max = Infinity, long, court, outer, to, both }) {
   const out = { sides: [], backs: !!to && !both, doors: {} }, n = r.length, xs = r.filter((_, i) => !(i % 2)), ys = r.filter((_, i) => i % 2);
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
   const len = (i) => Math.hypot(r[(i + 2) % n] - r[i], r[(i + 3) % n] - r[i + 1]);
@@ -37,7 +38,8 @@ export function lookSides(r, { min = 9, max = Infinity, long, court, to, both })
     const k = (i + 2) % n, nx = r[k + 1] - r[i + 1], ny = r[i] - r[k]; // outwards
     if (len(i) < (long ? best * 0.7 : min) || len(i) > max) continue;
     if (to && nx * to[0] + ny * to[1] < 0.7 * len(i)) continue;
-    if (court && nx * (cx - (r[i] + r[k]) / 2) + ny * (cy - (r[i + 1] + r[k + 1]) / 2) <= 0) continue;
+    const inwards = nx * (cx - (r[i] + r[k]) / 2) + ny * (cy - (r[i + 1] + r[k + 1]) / 2);
+    if ((court && inwards <= 0) || (outer && inwards >= 0)) continue;
     out.sides.push(i);
   }
   return out;
