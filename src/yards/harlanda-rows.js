@@ -39,13 +39,13 @@ for (const [i, { grid, first, sides }] of ROWS.entries()) for (const [near, far,
     const { from: u, to, turned } = homeAt(grid, first + k, out), luck = hash(k + 20 * i, out), deep = depth((2 * (k + 0.5)) / homes.length), boards = Math.min(BOARDS, deep - 0.9);
     const wide = to - u, home = (s) => ((out > 0) !== turned ? to - s : u + s); // s: metres along the wall from the end with the door
     const paved = { p: deep, g: Math.max(1.8, deep / 2), l: 0 }[kind];
-    ROW_BOARDS.push([hash(k, i) < 0.7 ? 'grey' : 'pale', HIGH, [...spot(u, 0.1), ...spot(u, boards)]]);
+    if (boards >= 1) ROW_BOARDS.push([hash(k, i) < 0.7 ? 'grey' : 'pale', HIGH, [...spot(u, 0.1), ...spot(u, boards)]]);
     if (deep > boards + 1.4) hedge(u, boards + 0.3, u, deep - EDGE);
     if (luck < 0.75) hedge(home(unit * 0.35), deep - EDGE, home(wide - 0.4), deep - EDGE); // from a third of the width on: the gap by the door is the way in; one garden in four has no hedge here
     if (!paved) continue;
     const u0 = u + 0.1, u1 = to - 0.1;
     ROW_GROUND.push([PAVING[Math.floor(luck * 4.99)], [spot(u0, 0), spot(u1, 0), spot(u1, paved), spot(u0, paved)]]);
-    if (deep > TABLE && luck * 7 % 1 < 0.45) ROW_TABLES.push([...spot(home(unit * 0.64), 1.5), Math.atan2(e, -n)]);
+    if (deep > TABLE && luck * 7 % 1 < 0.45) ROW_TABLES.push([...spot(home(Math.min(unit * 0.64, wide - 1.3)), 1.5), Math.atan2(e, -n)]);
   }
   const last = homeAt(grid, first + homes.length - 1, out).to;
   ROW_BOARDS.push(['grey', HIGH, [...spot(last, 0.1), ...spot(last, 1.5)]]); // the far side of the last garden, shorter where the path bends in
