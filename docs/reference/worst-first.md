@@ -8,7 +8,7 @@ Fixed one? Say so in your PR; I check and strike it here.
 The area follows the division in CLAUDE.md ("Who builds which house"). New rows take a free number, so numbers do not move and the order is rough.
 House numbers are those on 62f6bc7f and shift ([README](README.md)); **the coordinates decide**.
 
-Compared from the same positions in Standard. In Cinematic, with the same differences: row 15 on a23feb97, rows 41 and 42 on a254ae0f. For the other rows it is still to be done.
+Compared from the same positions in Standard. In Cinematic, with the same differences: row 15 on a23feb97, rows 41 and 42 on a254ae0f, row 74 (the church) and row 75 (from the tram stop) on 48eefa65. For the other rows it is still to be done.
 
 **By session**, each in the order to take them: **T40** 56 (the houses), 40, 48, 17, 18, 42, 12 (the hall, a), 20 · **T47** 74, 65, 75, 66, 76 · **T41** 61, 24, 28, 30, 62 · **T43** 49, 52, 53, 51, 54, 50 (the shed), 44, 45, 46, 47 · **T48** 63, 72, 73 · **T39** 68, 69, 71, 55 · **T23** 57 (all but the stage), 58, 70 (the house), 59, 11, 15 · **T08** 50, 43, 49 (the quay), 51 (the booms) · **T01** 4 (mounds), 51 (the rock), 54 (the bank), 67 (the wall) · **T02** 64, 62 (the trees), 67 · **T09** 57 (the stage), 60 (the wheel), 56 (the ring) · **T46** 60 (the ground), 53 (the square), 67, 64 · **T42** 76 (the yard), 70 (the yard, a) · **T36** 13 · **T16** 66 (setts, lamps), 43, 45 · **T17** 41 · **T18** 39 · **T14** 4 · **T49** 11.
 
