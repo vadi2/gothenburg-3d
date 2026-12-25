@@ -199,9 +199,11 @@ BLOCKS = [
         (3.4, [35839,-4184,36329,-4137,36333,-4183,35843,-4226], {"rs": "skillion", "n": None}),  # 3609,418 north
         (3.4, [35902,-4896,36392,-4851,36399,-4931,35909,-4976], {"rs": "skillion", "n": None}),  # 3615,491 south
     ]),
-    # The football club's house: the northern wing, and the one that comes out of its slope and turns south. Both roofs are whole, so they meet in valleys.
+    # The football club's house: the northern wing, one that comes out of its slope, whole, so that the roofs meet in valleys, and the rest of that beyond its second bend.
+    # Their eaves are level in the base map; the ground beside the last two lies higher.
     ((36467, -10542), 13, [
-        (7.2, [36413,-10656,36467,-10542,36896,-10729,36839,-10847,36688,-10774], {"rs": "gabled"}),  # 3666,1070
-        (7.2, [36652,-10663,36717,-10756,36688,-10774,36575,-10863,36597,-11034,36598,-11157,36494,-11162,36496,-11038,36490,-10933,36443,-10801,36565,-10724], {"rs": "gabled"}),  # 3656,1089
+        (7.2, [36413,-10656,36467,-10542,36896,-10729,36839,-10847,36688,-10774], {"rs": "gabled"}),  # 3665,1069
+        (7, [36652,-10663,36717,-10756,36688,-10774,36575,-10863,36582,-10915,36490,-10933,36443,-10801,36565,-10724], {"rs": "gabled"}),  # 3658,1080
+        (6.6, [36582,-10915,36597,-11034,36598,-11157,36494,-11162,36496,-11038,36490,-10933], {"rs": "gabled"}),  # 3654,1104
     ]),
 ]

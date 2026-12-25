@@ -650,7 +650,7 @@ GRAVEL = {
     # Överås (T55): the round terrace garden between the wings; pale paving on the photo, of what is not known
     "garden of the home by Ekmanska": [[(2431.5, 790), (2431, 784), (2432, 780.5), (2434.5, 778.5), (2437, 778), (2439.5, 778.5), (2441.8, 781), (2442.3, 785), (2442, 790), (2443.5, 794), (2446.5, 796.5), (2441.5, 799.5), (2437, 800.5), (2433.5, 800),
         (2433, 797), (2430.8, 793.5)]],
-    # T66: the club house's yard; four pens in the wood with a lane along them, their corners from the city's survey
+    # T66: the club house's yard; four pens in the wood with a lane along them, their corners from the city's survey; the same outlines are in src/yards/karralund-grounds.js
     "yard of the football club's house": [[(3618.5, 1045.6), (3625, 1045), (3632, 1047), (3639, 1051), (3641.5, 1055.6), (3640.5, 1063.6), (3645, 1069), (3654, 1072.5), (3644, 1079), (3638, 1075), (3632, 1073.6), (3626, 1067.6), (3622, 1060.6), (3620, 1052.6)]],
     "four pens in the wood by Kärralund": [[(3440, 1038.5), (3476.5, 1028), (3476, 1039), (3483, 1046), (3491, 1066), (3498.1, 1079.4), (3478.5, 1089.7), (3467.3, 1077.5), (3456.5, 1065), (3448.6, 1053.5), (3440.8, 1042.6)]],
     "pen beside the riding hall in Kärralund": [[(3507.5, 868.1), (3511.4, 873.8), (3514.7, 877.9), (3514.3, 883.6), (3512.2, 889.7), (3504.1, 894.5), (3494.8, 894.5), (3494.4, 892.5)]],  # T66

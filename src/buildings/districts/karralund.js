@@ -162,11 +162,11 @@ export const LOOKS = {
   kaTorpGardener: { style: WOOD, walls: ['#7f3a2c'], tiles: 1, roof: 'gabled', pitch: 0.75, foot: [0.9, '#e4e1d8'], felt: '#b9693f' },
   kaFlatPale: { style: LAMELLA, walls: ['#e2dccb'], roof: 'flat', cap: '#6d6f70', felt: '#37393d', plain: 1 }, // Skillnadsgatan, between two gables
   kaGreySheet: render(['#d9d5c9'], { tiles: undefined, sheet: '#3f484d', pitch: 0.2 }), // the long low house by Lilla Torp; its walls are a guess
-  // The football club's house of 2012, in two pieces (pipeline/blocks/karralund.py): grey sheet with seven fields of solar cells, a gable in the west; its walls and the slope of the roof are a guess.
+  // The football club's house of 2012, in three pieces (pipeline/blocks/karralund.py): grey sheet with seven fields of solar cells, a gable in the west; its walls and the slope of the roof are a guess.
   kaClubNorth: club({ hipAt: [3700, -1085], cells: [field(3, 14, [3648, 1065.4], [3662.8, 1071.8], [3664, 1069.1], [3649.2, 1062.7]), field(3, 5, [3672.3, 1076.4], [3677.3, 1078.6], [3678.7, 1075.5], [3673.6, 1073.3])] }),
-  kaClubSouth: club({ turn: [[3668.4, -1070.9], [3651.2, -1083], [3654.3, -1100.5], [3654.7, -1116], 5.5], cells: [
-    field(3, 7, [3655.3, 1083.8], [3662.4, 1079.3], [3661.1, 1077.2], [3654, 1081.7]),
-    field(4, 12, [3647.3, 1085.5], [3650.2, 1099], [3653.5, 1099], [3651.3, 1086.5]), field(4, 11, [3658.2, 1099], [3656.3, 1088.5], [3652.8, 1087], [3654.7, 1099]),
+  kaClubBend: club({ turn: [[3668.3, -1071.4], [3651, -1082.4], [3654.8, -1094.2], 5.5], cells: [field(3, 7, [3655.3, 1083.8], [3662.4, 1079.3], [3661.1, 1077.2], [3654, 1081.7]),
+    field(4, 6, [3647.3, 1085.5], [3649, 1092.2], [3652.5, 1092.2], [3651.4, 1086.5]), field(4, 5, [3657, 1091.5], [3656.3, 1088.5], [3652.9, 1087], [3654.3, 1092])] }),
+  kaClubSouth: club({ cells: [field(4, 6, [3649.2, 1093.5], [3650.2, 1099], [3653.7, 1099], [3652.7, 1092.9]), field(4, 6, [3658.2, 1099], [3657.1, 1092.5], [3654.8, 1092.9], [3654.9, 1099]),
     field(4, 7, [3650.6, 1101], [3650.6, 1109], [3654, 1109], [3653.8, 1101]), field(4, 7, [3658.6, 1109], [3658.4, 1101], [3655, 1101], [3655.1, 1109])] }),
   // The holiday village by the pond: cottages all alike under pale red tiles, two homes in each. Red boards are a guess.
   kaCabin: { style: WOOD, walls: ['#8a4434'], tiles: 1, roof: 'gabled', pitch: 0.4, ridge: [0, 1], felt: '#c08a74' },
@@ -521,8 +521,11 @@ const HOUSES = {
   kaClubNorth: [
     [3665, 1069],
   ],
+  kaClubBend: [
+    [3658, 1080],
+  ],
   kaClubSouth: [
-    [3658, 1091],
+    [3654, 1104],
   ],
   kaCabin: [
     [3670, 289], [3670, 294], [3658, 296], [3658, 291], [3660, 281], [3649, 274], [3650, 270], [3663, 268], [3664, 263], [3660, 276], [3684, 276], [3683, 281], [3686, 262], [3685, 267],
