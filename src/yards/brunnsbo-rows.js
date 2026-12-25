@@ -1,4 +1,4 @@
-// The row houses in the hills north of Brunnsbo (T72), and the walls round their gardens: eight lines of homes, all turned the same way, measured in a frame of their own.
+// The row houses in the hills north of Brunnsbo (T72), and the walls round their gardens: six lines of homes, all turned the same way, measured in a frame of their own.
 // Outlines: the city's map; how far the gardens reach is read off its aerial photo of 2025. How high the walls are is a guess from their shadows.
 const EAST = [0.9643, 0.2647]; // across the rows: x east, z south
 
@@ -35,3 +35,6 @@ export const ROW_WALLS = WALLED.flatMap(({ house, garden, from, to, homes, close
   const between = Array.from({ length: homes + 1 }, (_, i) => from + (to - from) * i / homes).flatMap((v) => wall(near, v, far - Math.sign(garden) * 0.15, v));
   return closed ? [...between, ...wall(far, from, far, to)] : between;
 });
+
+/** The path between the gardens of two rows that lie back to back, as COURTS of far-yards-plan.js. */
+export const ROW_PATH = ['#77736d', [[33.95, -3520], [35.25, -3520], [35.25, -3411], [33.95, -3411]].map(([u, v]) => back(u, v))];

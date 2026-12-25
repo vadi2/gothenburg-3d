@@ -1,9 +1,12 @@
 // The playgrounds on the hills north of Brunnsbo (T72), after the city's aerial photo of 2025, to about half a metre. Where each thing stands is seen; which sort it is was guessed from its shadow.
 // Drawn by features/far-yards.js, as the height grid of the city ends south of them. x east, z south, in metres. See docs/reference/brunnsbo.md.
+import { ROW_PATH } from './brunnsbo-rows.js';
+
 const SAND = '#a98f7a', PAVED = '#8a837a', GREEN = '#4d7a3c', TROD = '#8a705a';
 
 /** Colour and outline; a later one lies beside the others or in a hole of theirs. */
 export const HILLS_COURTS = [
+  ROW_PATH,
   [PAVED, [[340, -2878], [357, -2878], [357, -2848], [340, -2848]], [[342.8, -2875.4], [352.2, -2875.4], [352.2, -2867.2], [342.8, -2867.2]], [[343, -2864], [349.4, -2864], [349.4, -2856], [343, -2856]]], // between the two northern slabs
   [GREEN, [[342.8, -2875.4], [352.2, -2875.4], [352.2, -2867.2], [342.8, -2867.2]]],
   [SAND, [[343, -2864], [349.4, -2864], [349.4, -2856], [343, -2856]]],
