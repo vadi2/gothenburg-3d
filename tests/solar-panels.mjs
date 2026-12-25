@@ -13,7 +13,7 @@ import { drawSolar, solarFields } from '../src/buildings/panels.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { roofAt, roofPlanes } from '../src/buildings/roofs.js';
-import { clearOf, orient, signedArea } from '../src/buildings/shapes.js';
+import { clearOf, inside, orient, signedArea, toSegment } from '../src/buildings/shapes.js';
 import { TileBuffer } from '../src/buildings/tile-buffer.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
@@ -30,6 +30,7 @@ const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISI
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf, flushFloor } = await import('../src/features/shops/house.js');
 
+const EAVES = 0.6; // m
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 const near = (a, b) => Math.abs(a - b) < 0.01;
@@ -68,6 +69,12 @@ const off = PANELS.flatMap(([x, z, text]) => {
   return !frame || text.split(' ').every((f) => { const [u0, u1, v0, v1] = f.split(/[:,]/).map(Number); return u0 < u1 && v0 < v1 && Math.max(-u0, u1) < frame.hl + 0.1 && Math.max(-v0, v1) < frame.hw + 0.1; }) ? [] : [`${x},${z}`];
 });
 check(!off.length, `every field lies within its house ${off.join(' ')}`);
+// The box round a house with a corner cut out is larger than the house: there a field could hang in the air.
+const hanging = found.filter((b) => {
+  const r = orient(b.r[0], true), frame = houseFrame(r);
+  return b.solar.split(' ').some((f) => { const [u0, u1, v0, v1] = f.split(/[:,]/).map(Number); return [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].some(([u, v]) => { const [x, y] = frame.at(u, v); return !inside(r, x, y) && !r.some((_, i) => i % 2 === 0 && toSegment(x, y, r[i], r[i + 1], r[(i + 2) % r.length], r[(i + 3) % r.length]) < EAVES); }); });
+});
+check(!hanging.length, `and over its walls and eaves, not beside them ${hanging.map(at).join(' ')}`);
 // As the game builds them: alone, with its panels and without. Every field adds a piece with four corners or more.
 const corner = (b) => extruder.build({ THREE, heightAt: () => 0, stats: {} }, [b], new Map(), []).tiles.reduce((sum, o) => sum + o.position.length / 3, 0);
 const bare = found.filter((b) => corner(b) - corner({ ...b, solar: undefined }) < 4 * b.solar.split(' ').length);
