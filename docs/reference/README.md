@@ -246,7 +246,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Lindholmshamnen | -1380,60, 110 m up; -1475,-60 | Right since #634; no planks round the dock | lindholmshamnen |
 | Sannegårdshamnen | -2400,256; -2428,-40; -2318,-85 | Right since #653 and #744 | sannegardshamnen |
 | Gamlestads torg, the mill, SKF | 2271,-2307; 2386,-2007; 2783,-2324 | Right since #623, #628 and #642 | gamlestaden |
-| Regnbågsgatan, Götaverken's halls | -1278,-201; -1267,-360 | Right since #634, the boiler shop's orange stepped gable too; the hostel Gothia built by hand since #1317, a little too orange; engine works M2, Härderiet and the transformer house built by hand (T43) | gotaverken-halls |
+| Regnbågsgatan, Götaverken's halls | -1278,-201; -1267,-360 | Right since #634, the boiler shop's orange stepped gable too; the hostel Gothia built by hand since #1317, its duller ochre since #1692; engine works M2, Härderiet and the transformer house built by hand (T43) | gotaverken-halls |
 | Kvillebäcken | -1262,-1520 | Right since #601: flat grey and planted roofs, white and grey fronts | suburbs |
 | Korsvägen, Liseberg | 1210,1195; 1455,1098 | Fair building and arena right; the hotel towers right since #1287; the corner house right since #1390, the glass footbridge since #1341; the brick blocks west of Södra Vägen and those round Hedåsgatan (962,850) built since, from photos; Eklandagatan's brick is not; the hall by the river built since, from photos | korsvagen |
 | Slottsskogen, Botanical garden | -1085,2275; -1270,2665; -1035,2712 | Low houses right since #634; no gatehouses; the mirror pool has rim, figure and bed since #1330, its hornbeams stand apart | korsvagen, parks-and-liseberg, botanic-pool-ship-hotel |
@@ -312,11 +312,11 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Heden, Engelbrektsgatan, Opalen | 783,832 to 965,688; 1055,625 | The playground is right since #1382; the brick front is right since #1361, Opalen since #1347, the hotel since #1369 | heden |
 | Stigbergstorget, Allmänna vägen | -1950,920; -2068,1028 | Right since #1402 | stigbergstorget |
 | Stora Nygatan, the synagogue | 374,140 | The row is right since #1333, the synagogue since #1374; no old lanterns along the street | stora-nygatan-ostra-hamngatan |
-| Östra Hamngatan | 112,268; 116,256; 60,68 | East side right since #1157, west side at Kyrkogatan since #1235, pollarded limes since #1278; the clock tower at Brunnsparken since then too (T40) | stora-nygatan-ostra-hamngatan |
+| Östra Hamngatan | 112,268; 116,256; 60,68 | East side right since #1157, west side since #1235, pollarded limes since #1278; the clock tower at Brunnsparken since then too (T40) | stora-nygatan-ostra-hamngatan |
 | Södra Hamngatan, Östra Larmgatan | 402,-28; 207,50; 316,70 | Pink hotel and brick fronts right since #1250, the hotel's marble slabs and arcade since; round black corner and the blue-grey houses beside it since too (T40) | sodra-hamngatan-ostra-larmgatan |
 | Drottningtorget, Grönsakstorget | 320,-26; -42,578 | The 3 m mounds are gone (T01); Grönsakstorget still has two low ones; real it has café tables and tubs, in 2025 no parked cars | sodra-hamngatan-ostra-larmgatan |
 | Gullbergsvass, the factory | 470,-985 | Rust-red sheet for silver sheet over brown brick | sodra-hamngatan-ostra-larmgatan |
-| Frihamnen's basin | -537,-1092 | Sauna, pool and houses in place; flat boxes for the gabled sheds behind the sauna; water without reflections, a wall for a stony shore | haga-cafe-frihamnen-bjorngardsvillan |
+| Frihamnen's basin | -537,-1092 | Sauna, pool and houses in place; the gabled sheds behind the sauna since #1692; water without reflections, a wall for a stony shore | haga-cafe-frihamnen-bjorngardsvillan |
 | Björngårdsvillan | -1296,2412; -1125,2440, 85 m up | Right since #1349, with terrace, steps and stage | haga-cafe-frihamnen-bjorngardsvillan |
 | The moat below Kungsportsbron | 186,476; 235,420 | The restaurant boat is right since #1020 | moat-boat-and-the-book |
 | The Book, Lisebergsgatan | 1665,1775 | Built since (#964) | moat-boat-and-the-book |
@@ -327,7 +327,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Kämpebron, west end of Stora Hamnkanalen | -227,150 | Right since #1538 | river-front, kronhusparken-smedjegatan |
 | Kronhusparken, Smedjegatan, Kronhusgatan | -232,-40; -272,-60 | The houses are right since #1538; the ground (setts) not checked again | kronhusparken-smedjegatan |
 | Lindholmen's slipway, quay houses, old dry dock | -1898,428; -2000,800; -2130,540, 40 m up | Right since #1519, #1554 and #1656; the rock behind the dry dock is pale and low, real dark and high | lindholmen-dock-slipway |
-| Slottsberget's lanes | -2154,312; -2232,311; -2237,375 | Right since #1656 | lindholmen-wooden-streets |
+| Slottsberget's lanes | -2154,312; -2232,311; -2237,375 | Right since #1656, but for the wall of big stones on the lane down to the river | lindholmen-wooden-streets |
 | Förmansgatan, Lindholmstorget, Bonnabacken, Gjutaregatan | -2141,160; -2128,247; -2110,69; -2042,-28 | Houses and fences right since #1656; Lindholmstorget is a lawn, real a gravel playground | lindholmen-wooden-streets |
 | Majvallen | -1868,1978; -1893,1983 | Brick, concrete, grey and rust-red sheet for painted wood and pale panels; beige court for a red one; lawn for asphalt | majvallen |
 | Hisingsbron, view down the river | 24,-822 | Masthugget's hill is lost in haze, real dark and sharp at 2.6 km | river-front, sky-and-light |
