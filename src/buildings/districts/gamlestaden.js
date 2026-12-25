@@ -1,5 +1,5 @@
 // Gamlestaden: the office and the homes at Gamlestads torg, the homes round Holländareplatsen, SKF's old factory along Artillerigatan and four of its houses south of the Säveån, docs/reference/gamlestaden.md.
-// The textile mill, SKF's office slab and Gamlestads torg are landmarks of their own. Heights are in the map, measured.
+// The textile mill, SKF's office slab and Gamlestads torg's tower and library are landmarks of their own. Heights are in the map, measured, except at Gamlestads torg.
 import { LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
@@ -30,14 +30,14 @@ export const LOOKS = {
   torgLime: river('#c3c895'), torgWine: river('#653a3c'), torgOrange: river('#94613a'), torgWhite: river('#cfd3d6'),
   torgLink: { style: LAMELLA, fresh: 1, plain: 1, walls: [DARK], roof: 'flat', cap: DARK, deck: [DARK], shop: glassFoot(2.75, DARK) },
   // Across the square: a dark corner with a terrace behind glass at the top, wings of red brick, pale plaster to the yard.
-  torgCorner: torg('#54575a', { hall: 10, roof: 'flat', cap: DARK, deck: [DARK], art: [[-0.917, 0.401], [-0.722, -0.694]].map((to) => ({ kind: 'grid', to, wall: '#54575a', every: 20, w: 10, h: 2.3, frame: DARK, bars: 6, only: [9, 10] })) }),
+  torgCorner: torg('#54575a', { plain: 1, hall: 10, roof: 'flat', cap: DARK, deck: [DARK], art: [[-0.917, 0.401], [-0.722, -0.694]].map((to) => ({ kind: 'grid', to, wall: '#54575a', every: 20, w: 10, h: 2.3, frame: DARK, bars: 6, only: [9, 10] })) }),
   torgNorth: bricks([0.917, -0.401]), torgEast: bricks([0.722, 0.694]),
   torgShed: { style: WOOD, plain: 1, walls: ['#8a6d4f'], blind: 1, gable: '#8a6d4f', roof: 'flat', deck: ['#6f7350'], hall: 1 }, // low stores in the yard under sedum
   torgHotel: { style: LAMELLA, plain: 1, fresh: 1, walls: ['#cdc8bc'], hall: 8, roof: 'flat', cap: '#b9b6ad', deck: ['#6d7174'], shop: glassFoot(2.75, '#cdc8bc') }, // a guess but for the roof
   // The office of 2024: brown brick, one wide window beside the other, and a top floor behind sloping red-brown sheet.
   torgOffice: {
-    style: LAMELLA, plain: 1, fresh: 1, walls: ['#534641'], brick: 1, hall: 7, sheet: WINE_SHEET, soffit: WINE_SHEET, skirt: [2.4, ATTIC - 0.1, '#6e6c57'], shop: glassFoot(3.1, WINE_SHEET),
-    art: [{ kind: 'grid', wall: '#534641', brick: 1, every: 5.9, w: 4.7, h: 1.95, frame: '#2b2624', bars: 5 }, { kind: 'slope', hex: WINE_SHEET, run: 2.4, rise: ATTIC, rows: 1, every: 5.9, w: 4.7, hip: [2.4, 2.4] }],
+    style: LAMELLA, plain: 1, fresh: 1, walls: ['#534641'], brick: 1, hall: 7, sheet: WINE_SHEET, eaves: 0, skirt: [2.4, ATTIC - 0.1, '#6e6c57'], shop: glassFoot(3.1, WINE_SHEET),
+    art: [{ kind: 'grid', wall: '#534641', brick: 1, every: 5.9, w: 4.7, h: 1.95, frame: '#2b2624', bars: 5 }, { kind: 'slope', hex: WINE_SHEET, run: 2.4, rise: ATTIC, rows: 1, every: 5.9, w: 4.7, min: 5, hip: [2.4, 2.4] }],
   },
   // SKF: close rows of windows in brick.
   skfWorks: brick(RED, { deck: SLATE, hall: 4 }),
