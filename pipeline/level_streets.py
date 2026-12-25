@@ -64,6 +64,8 @@ BESIDE = (0.5, 5.0)  # m from the edge of a street: nearer than the first the st
 YARD = 14.0       # m round a house where the ground gets its measured height too: the grid rounds off terraces and small hills
 OFF = 1.8         # m that the big grid is off there, at least
 LAWN = 200.0      # m2 off by that much, or it stays
+PLOT = 0.8        # m that the big grid is off at a corner of a house, at least, for the house to get its measured height, however small its yard
+ROUND_IT = (3.0, 6.0)  # m round such a house that get it too, and m beyond that along which it ends
 LEVEL = (10.0, 0.8)  # m around a place, and m that the scan may vary there: a square or a pitch, and a bump of the grid shows
 BUMP = (0.8, 1.4)  # m that the grid is off on such ground where a street starts to get its measured height, and where it gets it in full; the ground from the first
 SQUARE = 40.0     # m2 off by that much, or it stays
@@ -72,7 +74,7 @@ COARSE = 20       # cm: steps of the heights on a rock face; finer ones cost thr
 FINE = 5          # cm: likewise on level ground and in COURTS
 FACE = 60.0       # m2 off by that much, or it is a boulder and no face
 RIM = 25.0        # m from the end of the scan where that begins
-MEET = 2.5        # m from the edge of a street over which a yard gets there, for every metre between its measured height and that of the ground it comes from
+MEET = 1.8        # m from the edge of a street over which a yard gets there, for every metre between its measured height and that of the ground it comes from
 CLIMB = 18.0      # m that a rock face may differ from the big grid: the walls of the old dry dock at Lindholmen do by 17
 GENTLY = 6.0      # m instead of that under a house that would come to stand less level, for then the rock covers its roof, and beside a stair that would get too steep for steps
 BY_STAIR = (4.0, 10.0)  # m from such a stair to where that ends, and to where CLIMB holds in full
@@ -251,13 +253,13 @@ def crags(head, ground, data, raw, right):
     much = ndi.gaussian_filter(ndi.grey_dilation(much, footprint=np.hypot(*np.mgrid[-3:4, -3:4]) <= 3.2), 1.0) * inner
     court = courts(X, Y)
     much = np.maximum(much, court * known)
-    grid, houses, tilted = z - off, Image.new("1", X.shape[::-1]), Image.new("1", X.shape[::-1])
+    grid, houses, tilted, plots = z - off, *(Image.new("1", X.shape[::-1]) for _ in range(3))
     for b in json.loads((data / "buildings.json").read_text())["buildings"]:
         q = np.reshape(b["r"][0], (-1, 2)) / 10
         q = np.stack([(q[:, 0] - X[0, 0]) / fine, (Y[0, 0] - q[:, 1]) / fine], axis=1)
-        real, was = (np.ptp(ndi.map_coordinates(a, q.T[::-1], order=1, mode="nearest")) for a in (z, grid))
-        for image in (houses, tilted) if real > was + 1 else (houses,):
-            ImageDraw.Draw(image).polygon([tuple(a) for a in q], fill=1, outline=1)
+        real, was, wrong = (ndi.map_coordinates(a, q.T[::-1], order=1, mode="nearest") for a in (z, grid, off))
+        for image, drawn in ((houses, True), (tilted, np.ptp(real) > np.ptp(was) + 1), (plots, np.abs(wrong).max() > PLOT)):
+            if drawn: ImageDraw.Draw(image).polygon([tuple(a) for a in q], fill=1, outline=1)
     far = ndi.gaussian_filter(np.abs(off), 0.8)
     flat = 2 * round(LEVEL[0] / fine) + 1
     level = known & (z > 0.1) & (ndi.maximum_filter(z, flat) - ndi.minimum_filter(z, flat) < LEVEL[1])
@@ -273,7 +275,8 @@ def crags(head, ground, data, raw, right):
     beside = known & (z > 0.1) & (ndi.distance_transform_edt(beside) * fine < YARD)
     level = large((level | beside) & (far > BUMP[0]), SQUARE)
     wrong = large(known & (ndi.distance_transform_edt(~np.array(houses)) * fine < YARD) & (far > OFF), LAWN) | level
-    yard = smooth(1 - ndi.distance_transform_edt(~wrong) * fine / FADE) * inner
+    yard = smooth(1 - ndi.distance_transform_edt(~wrong) * fine / FADE)
+    yard = np.maximum(yard, smooth(1 - (ndi.distance_transform_edt(~np.array(plots)) * fine - ROUND_IT[0]) / ROUND_IT[1])) * inner
     most = np.where(np.array(tilted), GENTLY, CLIMB)
     return c0, r0, np.where(much > 0.02, much, 0), np.where(yard > 0.02, yard, 0), np.clip(off, -most, most), np.where((court > 0) | ndi.binary_dilation(level, iterations=2), FINE, COARSE)
 
