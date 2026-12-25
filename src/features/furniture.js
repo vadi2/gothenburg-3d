@@ -19,6 +19,7 @@ import { estates } from '../yards/estates.js';
 import { behindKerb, elbowRoom, doorways, MAST } from './elbow-room.js';
 import { quayBench } from '../landmarks/museum-quay.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
+import { inFloodWall, isQuayLamp } from '../landmarks/flood-wall.js';
 import { isWirePole } from './street-poles.js';
 import { onBikeWay } from '../core/bike-ways.js';
 
@@ -96,6 +97,7 @@ function* placeLamps(ctx, flat, streets, room) {
     if (i % 25 === 24) yield;
     let x = flat[2 * i] / 10, z = -flat[2 * i + 1] / 10, rot = 0, kind = LANTERN;
     if (isWirePole(x, z)) { onPoles.push([x, z]); continue; } // street-poles.js hangs it on the wooden pole
+    if (isQuayLamp(x, z)) continue; // flood-wall.js
     if (ctx.indoors?.(x, z)) continue; // the map has Nordstan's ceiling lamps too: nordstan-inside.js
     const p = streets.nearest(x, z, 14, CARS);
     if (p) {
@@ -297,6 +299,7 @@ function* placeBenches(ctx, flat, streets, room) {
   for (let i = 0; i < flat.length; i += 2) {
     if (i % 40 === 38) yield;
     let x = flat[i] / 10, z = -flat[i + 1] / 10;
+    if (inFloodWall(x, z)) continue; // flood-wall.js
     const quay = quayBench(x, z, row);
     if (quay) { // the timber ones by the museum ships
       room.add(quay, SEAT);
