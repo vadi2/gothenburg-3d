@@ -1,4 +1,4 @@
-// Asphalt, bays and parked cars round the estates beyond the height grid of the city, where lawn or wood was: src/yards/far-yards-plan.js in the east, far-yards-south.js in the south. Laid on the hills of outskirts.js once these are there.
+// Asphalt, bays and parked cars round the estates where the city's own streets have ended (REAL in ../core/beyond-edge.js) and lawn or wood was: src/yards/far-yards-plan.js in the east, far-yards-south.js in the south. Laid on the hills of outskirts.js once these are there.
 import { flatToXZArray, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
@@ -10,7 +10,7 @@ import { streetMaterial } from './outskirts.js';
 const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
 const SIDE = 5;                  // m: no triangle has a longer side, so that they follow the ground
 const PARKED = 0.08;             // m: what parked.js adds to the height of every car
-const PIECES = 3;                // of a line of 5 m: in one piece its middle sinks into the asphalt on a crest
+const PIECES = 3, FLAT = 0.02;   // of a line of 5 m, where the ground bends by more than FLAT m: in one piece its middle sinks into the asphalt on a crest
 const CLEAR = 2.5;               // m beside a yard without a tree
 const YARDS = [...EAST_YARDS, ...SOUTH_YARDS], COURTS = [...EAST_COURTS, ...SOUTH_COURTS];
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
@@ -53,8 +53,9 @@ export default {
         const bays = Array.from({ length: n }, (_, k) => ({ x: x0 + px * k, z: z0 + pz * k, ax, az, long: 5, wide: Math.min(wide, along), painted: true }));
         for (let k = 0; k <= n; k++) { // one line between two bays, not one of each
           const x = x0 + px * (k - 0.5), z = z0 + pz * (k - 0.5);
-          for (let j = 0; j < PIECES; j++) {
-            const from = (j / PIECES - 0.5) * 5, to = ((j + 1) / PIECES - 0.5) * 5;
+          const at = (along) => there.groundAt(x + ax * along, z + az * along), even = Math.abs(at(0) - (at(-2.5) + at(2.5)) / 2) < FLAT, pieces = even ? 1 : PIECES; // parked.js draws a limited number at a time
+          for (let j = 0; j < pieces; j++) {
+            const from = (j / pieces - 0.5) * 5, to = ((j + 1) / pieces - 0.5) * 5;
             paintLine(there, found, x + ax * from, z + az * from, x + ax * to, z + az * to, LIFT - PARKED);
           }
         }
