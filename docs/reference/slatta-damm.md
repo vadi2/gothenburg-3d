@@ -39,8 +39,8 @@ Assumed: that the brick is yellow, the brown of the panels, every window, and th
 | **-2278,-2454**, -2223,-2446, -2140,-2438, -2079,-2431 | Angled blocks of three floors, hipped roofs of tiles, stone round the doors | |
 | **-2053,-2517** to -2165,-2538 | Four point houses on Scholandersgatan: plaster, hipped tiled roofs, two pale chimneys at the ridge; the third (-2128,-2531) with new orange tiles and red dormers, one 3.6 m wide to the south, one each to the east and west | Dormers missing: **to do** |
 | **-2114,-2365** Malmöhuset, 1951 | One of three houses built to compare ways of building: two halves of 38 m, one set back 6 m, yellow brick, steep tiles; six balconies of bare concrete to the south on each, 1.5 m deep; red chimneys in pairs on the northern slope, two pale stairwell heads | Made; the flat recesses in the roof behind the balconies are not |
-| **-2199,-2373**, -2278,-2381 Stockholmshuset and Göteborgshuset, 1951 | Yellow roughcast, gabled roofs, eight small balconies to the south with railings of corrugated sheet; red chimneys in a row on the northern slope, six and eight of them | Made |
-| **-1915,-2350**, -1987,-2357 | Slabs with three stairwells and long balconies to the south, at the first one in pairs under glass, with three wide caps of sheet by the ridge; the second has new orange tiles | Made without the glass; that the balconies of the second are as long is a guess, the photo shows none clearly |
+| **-2199,-2373**, -2278,-2381 Stockholmshuset and Göteborgshuset, 1951 | Yellow roughcast, gabled roofs, eight small balconies to the south with railings of corrugated sheet; a row of chimneys on the northern slope, five red and one pale on the first, eight red on the second | Made |
+| **-1915,-2350**, -1987,-2357 | Slabs with three stairwells and balconies to the south; at the first one they run on for 9 or 10 m by each stairwell, under glass, and three wide caps of sheet stand by the ridge; the second has new orange tiles | Made without the glass; the second gets six short balconies on each floor, a guess, for the photo shows none clearly |
 | **-2044,-2365**, -2048,-2332 | A gabled roof with five pale dormers on each slope; six homes under pale sheet with four dark roof hatches | Made; the ends of the first are half hipped, here gabled |
 | **-2354,-2388**, -2522,-2462 | A brown roof with two wide pale boxes to the north; a roof whose loft became flats, with six pale dormers on each slope, 2 to 5 m wide | Made |
 
@@ -50,7 +50,11 @@ Widths, places along the roof and colours in this table are read off the photo o
 
 | Place (x, z) | Really | In the game |
 |---|---|---|
-| **-1674,-2532** to -1583,-2513 | Double houses under nearly flat pale grey roofs, about 3.5 m high, with a lower wing behind | |
-| **-1440,-2516** to -1516,-2534 | One floor, brown roofs, white three-cornered roofs over the doors | |
+| Solslättsvägen, **-1674,-2532** to -1583,-2513 | Seven houses under one slope of blue-grey sheet that rises from the street (3.2 m) to the garden (4.4 m), 10.3 m wide, a narrower part behind | Made |
+| Gulmårevägen and Tomatvägen, **-1440,-2516** to -1505,-2537 | Ten houses of one floor, 11 by 12 m, brown tiles, the ridge along the street, white edges; a small white gable over a corner of the garden side; solar panels at (-1501,-2537) | Made, without the small gables and the panels |
+| Rödlöksvägen and round it, **-1562,-2537** to -1536,-2497, (-1627,-2519), (-1611,-2517), (-1459,-2510) | Houses of two floors, eaves 5.8 m, a low ridge along the street: blue-grey sheet in the west, brown tiles in the east; the last one is two homes | Made |
+| Between and behind them | Garages and sheds under flat grey roofs, eaves 2.5 to 3 m | Made |
 | Ibsensgatan, Björnsonsgatan | Villas of the 1930s and 40s and later (no. 8 Björnsonsgatan 1939, no. 11 Ibsensgatan 1969); dark or orange tiles | Some red walls look wrong |
 | **-1987,-2487** kindergarten | Hipped red tiles | |
+
+Assumed on Gulmårevägen, Tomatvägen, Rödlöksvägen and Solslättsvägen: pale brick, brown panels, every window and door.

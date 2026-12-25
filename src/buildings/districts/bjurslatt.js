@@ -26,7 +26,7 @@ export const LOOKS = {
   bjurTower: { style: LAMELLA, plain: 1, walls: ['#b39c6a'], brick: 1, roof: 'hipped', pitch: 0.55, sheet: ['#7fae9b'] },
   bjurYard: { ...TILE, style: LAMELLA, walls: ['#d9cba2', '#dcd2b4'], pitch: 0.5 }, // three floors round open yards
   bjurSlab: { style: LAMELLA, walls: ['#ddd4bc', '#d8cda9', '#e0dbcb'], foot: PLINTH, ...TILE, pitch: 0.5 },
-  // Arvid Lindmansgatan 2 and 4: long balconies in pairs (their roofs of glass are left out), three wide caps of sheet south of the ridge of the first; the second got new tiles.
+  // Arvid Lindmansgatan 2 and 4: one long balcony on each floor for every stairwell (their roofs of glass are left out), three wide caps of sheet south of the ridge of the first; the second got new tiles.
   bjurLong: ridged({ walls: ['#ddd4bc'], foot: PLINTH, balcony: balconies('#d5d2c6', [0.09, 0.14, 0.2, 0.44, 0.5, 0.56, 0.75, 0.81, 0.86], { wide: 1 }), chimneys: [row(-0.1, [2.1, 0.45], 0.7, '#b9c4c0', [0.17, 0.5, 0.83])] }),
   bjurLong2: ridged({ walls: ['#d8cda9'], foot: PLINTH, balcony: balconies('#d5d2c6', [0.09, 0.2, 0.42, 0.53, 0.75, 0.86]), chimneys: [row(-0.12, [0.45, 0.4], 0.9, RED, [0.25, 0.76, 0.8], 1), row(-0.3, [0.3, 0.3], 0.8, '#5b5450', [0.88])] }),
   // Lofts made into flats later: wide dormers of pale sheet.
@@ -44,12 +44,12 @@ export const LOOKS = {
   // The three trial houses of 1951. Malmö's: yellow brick, a steep roof with dormers. Stockholm's and Gothenburg's: yellow roughcast.
   malmoHouse: ridged({
     walls: ['#b89f68'], brick: 1, pitch: 0.95, dormers: 'gables', balcony: balconies('#c4c1b8', [0.03, 0.2, 0.42, 0.58, 0.81, 0.97]),
-    boxes: { col: PALE, sill: 2.6, at: [0.31, 0.71], wide: 1, to: NORTH },
+    boxes: { col: PALE, sill: 2.6, at: [0.3, 0.7], wide: 1, to: NORTH },
     chimneys: [row(0.3, [0.3, 0.75], 1, RED, [0.26, 0.34, 0.66, 0.74], 1), row(0, [0.35, 0.45], 1.2, RED, [0.38, 0.6], 1)],
   }),
   stockholmHouse: ridged({
     walls: ['#d9bf7c'], balcony: balconies('#cfcfc6', EIGHT),
-    chimneys: [row(0.3, [0.4, 0.8], 1.1, RED, [0.14, 0.28, 0.51, 0.885], 1), row(0.3, [0.4, 0.8], 1.1, PALE, [0.75]), row(-0.05, [0.6, 0.6], 1, PALE, [0.155, 0.865])],
+    chimneys: [row(0.3, [0.4, 0.8], 1.1, RED, [0.14, 0.28, 0.51, 0.885, 0.975], 1), row(0.3, [0.4, 0.8], 1.1, PALE, [0.75]), row(-0.05, [0.6, 0.6], 1, PALE, [0.155, 0.865])],
   }),
   gothenburgHouse: ridged({
     walls: ['#d9bf7c'], balcony: balconies('#cfcfc6', EIGHT),
@@ -85,7 +85,6 @@ const HOUSES = [
   [-2354, 2389, 'bjurLoft'], // Klövervallsgatan 3A
   [-2522, 2462, 'bjurLofts'], // Arvid Lindmansgatan 20A
   [-2459, 2472, 'bjurSlab'], // Arvid Lindmansgatan 17A
-  [-2565, 2531, 'bjurSlab'], // Arvid Lindmansgatan 21D
   [-2446, 2533, 'bjurSlab'], [-2480, 2516, 'bjurSlab'], [-2520, 2500, 'bjurSlab'], // Arvid Lindmansgatan 19
   [-2053, 2517, 'bjurPoint'], // Scholandersgatan 2
   [-2128, 2531, 'bjurPoint'],
