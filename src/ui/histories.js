@@ -159,8 +159,8 @@ export async function createHistories(ctx) {
     ray.setFromCamera(new THREE.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), ctx.camera);
     const { direction } = ray.ray;
     // Most lines pass over none of them, and need no closer look.
-    let over = false, d = 0;
-    for (; d < FINE && !over; d += STEP) { ray.ray.at(d, p); over = p.y < ctx.heightAt(p.x, p.z) + TALLEST && !!owner(p.x, p.z); }
+    let over = false;
+    for (let d = 0; d < FINE && !over; d += STEP) { ray.ray.at(d, p); over = p.y < ctx.heightAt(p.x, p.z) + TALLEST && !!owner(p.x, p.z); }
     if (over) {
       const drawn = [];
       ctx.scene.traverseVisible((o) => { if (o.isMesh && o.geometry?.attributes.position) drawn.push(o); });
@@ -172,7 +172,7 @@ export async function createHistories(ctx) {
       }
       return null;
     }
-    for (; d < 5000; d += STEP) { // so far away that perf.js shows a coarse version, which no line meets: there the outline does
+    for (let d = 0; d < 5000; d += STEP) { // there may be one so far away that perf.js shows a coarse version, which no line meets: there the outline does
       ray.ray.at(d, p);
       const place = owner(p.x, p.z);
       if (place?.parts.some((part) => p.y <= part.top && inside(part, p.x, p.z))) return place;

@@ -72,6 +72,13 @@ try {
           }
         }
       }
+      // From the street at a house 54 m away: Masthuggskyrkan lies in the same line, 1.3 km behind it.
+      const eye = [-381, 1209], turn = 183 * Math.PI / 180;
+      camera.position.set(eye[0], ctx.heightAt(...eye) + 3, eye[1]);
+      camera.lookAt(eye[0] + 100 * Math.cos(turn), camera.position.y + 5.2, eye[1] + 100 * Math.sin(turn));
+      camera.updateMatrixWorld();
+      const behind = click(eye[0] + 50 * Math.cos(turn), camera.position.y + 2.6, eye[1] + 50 * Math.sin(turn));
+      if (behind) caught.push(`a house in Haga: ${behind}`);
       canvas.removeEventListener('click', stop, true);
       for (const s of stories) { // from the nearest street, looking at the building
         const [[x, z]] = s.at;
@@ -95,7 +102,7 @@ try {
   none('each place lies on a building of the game', got.lost);
   none('and no two on the same', got.shared);
   none('a click on its roof opens its own card', got.wrong);
-  none('a click on the street behind it opens none', got.caught);
+  none('a click on the street behind it, or on another house in front of it, opens none', got.caught);
   none('from the nearest street its sign can be seen', got.unseen);
   none('no errors', await city.errors());
 } finally { await city.close(); }
