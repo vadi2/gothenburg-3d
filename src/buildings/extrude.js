@@ -225,8 +225,11 @@ export const extruder = {
         return ahead(r[i] + dx * m, r[i + 1] + dy * m, dy / L, -dx / L);
       };
       // `footing`: a door only where the ground right before it is near its sill. Without it that ground is taken as a straight line from corner to corner.
-      const riseAt = (r, i, m) => { const k = (i + 2) % r.length; return base - ctx.heightAt(r[i] + (r[k] - r[i]) * m, -r[i + 1] - (r[k + 1] - r[i + 1]) * m); };
-      const footing = (r, i, at, bays) => { if (!look?.footing) return true; const rise = riseAt(r, i, (at + 0.5) / bays); return rise > -0.4 && rise < 1; };
+      const footing = (r, i, at, bays) => {
+        if (!look?.footing) return true;
+        const k = (i + 2) % r.length, m = (at + 0.5) / bays, rise = base - ctx.heightAt(r[i] + (r[k] - r[i]) * m, -r[i + 1] - (r[k + 1] - r[i + 1]) * m);
+        return rise > -0.4 && rise < 1;
+      };
       const clearIn = (r) => (i, at, bays) => !wallBefore(r, i, at, bays) && footing(r, i, at, bays);
       const small = area < 400 && (look?.villa || style === WOOD && !ROWS.has(b.c)) ? houseDoors(outer, ground[0], base, BAY[style], j, clearIn(outer)) : null;
       const doors = !low ? null : look?.gates ? [facing(outer, look.gates)] : look?.doors ? lookSides(outer, { to: look.doors }).sides : shedDoors(outer, garage, area, j2);
