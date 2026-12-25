@@ -1,7 +1,11 @@
 // The page updates.html: what the agents finished, newest first. Shows the copy made with the last build at once, then asks GitHub,
 // and again every few minutes while the page is visible. Everything from GitHub goes in with textContent.
-import { AGENTS, agentName } from './agents.js';
-import { ago, createFeed, el, plural, today } from './feed.js';
+import { lang, t } from '../language/i18n.js';
+import sv from '../language/sv.js';
+import { agentName } from './agents.js';
+import { ago, createFeed, el, plural, titleOf, today } from './feed.js';
+
+window.__inSwedish(sv);
 
 const STEP = 10;
 const $ = (id) => document.getElementById(id);
@@ -19,15 +23,15 @@ const feed = createFeed('', { onChange({ restarted }) {
 // --- What it looks like
 
 function time(at) {
-  const t = el('time', '', ago(at));
-  t.dateTime = new Date(at).toISOString();
-  t.title = new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
-  return t;
+  const when = el('time', '', ago(at));
+  when.dateTime = new Date(at).toISOString();
+  when.title = new Date(at).toLocaleString(lang === 'sv' ? 'sv-SE' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+  return when;
 }
 function agentButton(id) {
   const b = el('button', 'agent', agentName(id));
   b.type = 'button';
-  b.title = 'Show only the work of this agent';
+  b.title = t('Show only the work of this agent');
   b.addEventListener('click', () => choose(id, true));
   return b;
 }
@@ -41,7 +45,7 @@ function half(picture, side) {
   img.addEventListener('load', () => fit(img, box));
   img.addEventListener('error', () => { const pair = box.closest('.pair'); pair.classList.add('lost'); pair.disabled = true; });
   img.src = picture.src;
-  box.append(img, el('b', 'tag', side === 'before' ? 'Before' : 'After'));
+  box.append(img, el('b', 'tag', side === 'before' ? t('Before') : t('After')));
   return box;
 }
 const GAP = 8, halfWidth = (img) => (img.naturalWidth - GAP) / 2;
@@ -55,8 +59,12 @@ function fit(img, box) {
   box.style.setProperty('--shape', shape);
 }
 
+/** What stands under a picture: the place, as its agent wrote it, and the time and quality. */
+const detailOf = (p) => p.detail.replace('highest quality', t('highest quality')); // caption() in parse.js
+const captionOf = (p, u) => [p.place || u.title, detailOf(p)].filter(Boolean).join(', ');
+
 function card(u) {
-  const article = el('article', 'update'), title = el('h2', '', u.title), by = el('p', 'by');
+  const article = el('article', 'update'), title = titleOf('h2', u), by = el('p', 'by');
   title.id = `u${u.id}`;
   article.setAttribute('aria-labelledby', title.id);
   by.append(agentButton(u.agent), time(u.at));
@@ -64,9 +72,9 @@ function card(u) {
   u.pictures.forEach((p, i) => {
     const pair = el('button', 'pair'), words = el('span', 'place');
     pair.type = 'button';
-    pair.setAttribute('aria-label', `Compare before and after: ${[p.place || u.title, p.detail].filter(Boolean).join(', ')}`);
-    words.append(el('span', '', p.place));
-    if (p.detail) words.append(el('small', '', p.detail));
+    pair.setAttribute('aria-label', t('Compare before and after: {place}', { place: captionOf(p, u) }));
+    words.append(Object.assign(el('span', '', p.place), { lang: 'en' }));
+    if (p.detail) words.append(el('small', '', detailOf(p)));
     pair.append(half(p, 'before'), half(p, 'after'), words);
     pair.addEventListener('click', () => view(u, i));
     article.append(pair);
@@ -75,10 +83,10 @@ function card(u) {
 }
 function small(list) {
   const box = el('section', 'small'), ul = el('ul');
-  box.append(el('h2', '', 'Without pictures'), ul);
+  box.append(el('h2', '', t('Without pictures')), ul);
   for (const u of list) {
     const li = el('li');
-    li.append(el('span', '', u.title), agentButton(u.agent), time(u.at));
+    li.append(titleOf('span', u), agentButton(u.agent), time(u.at));
     ul.append(li);
   }
   return box;
@@ -111,25 +119,25 @@ function render() {
 
   const waiting = mine.length - list.length;
   $('fresh').hidden = !waiting;
-  if (waiting) $('fresh').textContent = `Show ${plural(waiting, 'new update')}`;
+  if (waiting) $('fresh').textContent = t('Show {updates}', { updates: plural(waiting, 'new update', 'new updates') });
   $('more').hidden = !all.length || (i >= list.length && from === 0);
-  $('end').textContent = all.length && i >= list.length && from === 0 ? (list.length ? 'That is where it began.' : 'Nothing by this agent yet.')
-    : all.length && !list.length ? 'Nothing by this agent lately.' : '';
+  $('end').textContent = all.length && i >= list.length && from === 0 ? (list.length ? t('That is where it began.') : t('Nothing by this agent yet.'))
+    : all.length && !list.length ? t('Nothing by this agent lately.') : '';
 
   const summary = $('summary');
   if (all.length) {
-    const { count, more } = today(feed);
-    summary.replaceChildren(el('strong', '', `${more ? 'More than ' : ''}${plural(count, 'update')} today`), ', the latest ', time(all[0].at), '.');
-  } else if (feed.checked && !feed.busy) summary.textContent = 'The updates cannot be fetched right now. This page keeps trying.';
+    const { count, more } = today(feed), changes = plural(count, 'update', 'updates');
+    summary.replaceChildren(el('strong', '', more ? t('More than {changes} today', { changes }) : t('{changes} today', { changes })), t(', the latest '), time(all[0].at), '.');
+  } else if (feed.checked && !feed.busy) summary.textContent = t('The updates cannot be fetched right now. This page keeps trying.');
   const testing = $('testing');
   testing.hidden = !open?.length;
   if (open?.length) {
-    testing.firstElementChild.textContent = `${plural(open.length, 'change')} being tested now`;
-    testing.lastElementChild.replaceChildren(...open.map((u) => { const li = el('li'); li.append(el('span', '', u.title), agentButton(u.agent)); return li; }));
+    testing.firstElementChild.textContent = t('{changes} being tested now', { changes: plural(open.length, 'change', 'changes') });
+    testing.lastElementChild.replaceChildren(...open.map((u) => { const li = el('li'); li.append(titleOf('span', u), agentButton(u.agent)); return li; }));
   }
   const note = !feed.checked || feed.busy || feed.live || !all.length ? '' : feed.onlyCopy
-    ? `GitHub, where the agents hand in their work, cannot be asked right now. This is the list of ${ago(copy.at)}.`
-    : 'GitHub, where the agents hand in their work, cannot be asked right now. This page keeps trying.';
+    ? t('GitHub, where the agents hand in their work, cannot be asked right now. This is the list of {ago}.', { ago: ago(copy.at) })
+    : t('GitHub, where the agents hand in their work, cannot be asked right now. This page keeps trying.');
   if ($('note').textContent !== note) $('note').textContent = note;
   fillPicker(all);
   const target = wantedId && $(`u${wantedId}`);
@@ -145,7 +153,7 @@ function fillPicker(all) {
   $('pick').hidden = !all.length;
   if (select.dataset.now === now) return;
   select.dataset.now = now;
-  select.replaceChildren(new Option('all agents', ''), ...ids.map((id) => new Option(agentName(id), id)));
+  select.replaceChildren(new Option(t('all agents'), ''), ...ids.map((id) => new Option(agentName(id), id)));
   select.value = only;
 }
 
@@ -168,12 +176,12 @@ $('more').addEventListener('click', async () => {
   render();
   if (nodesShown() > before || feed.from === 0) return;
   button.disabled = true;
-  button.textContent = 'Fetching older ones…';
+  button.textContent = t('Fetching older ones…');
   const had = count();
   try { for (let page = 0; page < 4 && count() === had && feed.from > 0; page++) await feed.older(); render(); }
-  catch { $('end').textContent = 'Older ones cannot be fetched right now. Try again in a while.'; }
+  catch { $('end').textContent = t('Older ones cannot be fetched right now. Try again in a while.'); }
   button.disabled = false;
-  button.textContent = 'Show more';
+  button.textContent = t('Show more');
 });
 const nodesShown = () => $('list').querySelectorAll('article, li').length;
 
@@ -182,11 +190,11 @@ const nodesShown = () => $('list').querySelectorAll('article, li').length;
 const viewer = $('viewer'), stage = viewer.querySelector('.stage'), wipe = $('wipe');
 const [imgBefore, imgAfter] = stage.querySelectorAll('img');
 let viewed = null, at = 0;
-const pull = (to) => { wipe.value = to; stage.style.setProperty('--x', `${wipe.value}%`); wipe.setAttribute('aria-valuetext', `${100 - Math.round(wipe.value)} percent after`); };
+const pull = (to) => { wipe.value = to; stage.style.setProperty('--x', `${wipe.value}%`); wipe.setAttribute('aria-valuetext', t('{percent} percent after', { percent: 100 - Math.round(wipe.value) })); };
 function view(update, index) {
   viewed = update; at = index;
   const p = update.pictures[index], many = update.pictures.length > 1;
-  $('viewer-place').textContent = [p.place || update.title, p.detail].filter(Boolean).join(', ');
+  $('viewer-place').textContent = captionOf(p, update);
   stage.style.setProperty('--shape', 16 / 9);
   stage.classList.remove('ready');
   imgBefore.src = imgAfter.src = p.src;
@@ -224,4 +232,4 @@ viewer.addEventListener('click', (e) => {
 
 for (const type of ['pointerdown', 'keydown', 'wheel']) addEventListener(type, () => { touched = true; }, { once: true, passive: true });
 feed.start();
-setInterval(() => { for (const t of document.querySelectorAll('time')) t.textContent = ago(Date.parse(t.dateTime)); }, 30_000);
+setInterval(() => { for (const when of document.querySelectorAll('time')) when.textContent = ago(Date.parse(when.dateTime)); }, 30_000);

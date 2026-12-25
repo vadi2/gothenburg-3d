@@ -21,16 +21,16 @@ const GOLDEN = { roof: 'flat', felt: '#a9a39b', balcony: { cols: [GOLD], every: 
 const ROSE = '#ab9288', SAGE = '#838d80', OCHRE = '#ada07f', TERRACOTTA = '#8b6158', CHARCOAL = '#514d4f';
 
 const redTower = tower('#785047', { brick: 1, cap: '#8a4b42', balcony: { cols: [WHITE], every: 4, to: SOUTH, both: 1 } });
-const brown = slab('#7f5243', WHITE, { felt: TAR }), cream = tower('#d3c49d', { brick: 1, felt: TAR, balcony: { cols: [WHITE], every: 4 } });
+const GLAZED = '#c0c9ce', pale = slab('#ded5c2', GLAZED, { brick: 0, felt: '#727d82' }), cream = tower('#d3c49d', { brick: 1, felt: TAR, balcony: { cols: [WHITE], every: 4 } });
 
 export const LOOKS = {
   kalBoards: { style: LANDSHOVDING, walls: ['#ddd2ac', '#dcd6c2'], roof: 'gabled', tiles: 1, pitch: 0.5 },
   kalPlaster: plaster(['#e2dac4', '#e0d3b4', '#e4e0d4']),
   kalDormers: plaster(['#dfd2b6', '#e2dac8'], { dormers: 1, balcony: { cols: [WHITE], every: 4, to: WEST } }),
-  kalSlabNorth: brown,
-  kalSlabMiddle: brown,
-  kalSlabSouth: brown,
-  kalSlabEven: { ...brown, balcony: even(WHITE) },
+  kalSlabNorth: pale,
+  kalSlabMiddle: pale,
+  kalSlabSouth: pale,
+  kalSlabEven: { ...pale, balcony: even(GLAZED) },
   kalGreenRoof: slab('#b09a78', WHITE, { felt: '#b5d3c0', balcony: even(WHITE) }),
   kalGreenRoofJogs: slab('#b09a78', WHITE, { felt: '#b5d3c0' }),
   kalGreenRoofRed: slab('#b09a78', '#a8695c', { felt: '#b5d3c0', balcony: even('#a8695c') }),
@@ -67,6 +67,8 @@ export const LOOKS = {
   kalBend: block(['#c3b083', '#b9bcb9', '#b7a98d']),
   kalBendFlat: fresh('#b9bcb9', { roof: 'flat', felt: '#3a3d40', noPlant: 1 }),
   kalBendEnd: fresh('#b7a98d', { roof: 'flat', felt: '#8b7873' }),
+  // The round house by the wood: a low cone of sheet over the whole of it, whose eaves are the cornice of a tower without walls of its own.
+  kalRound: { ...block(['#c9c5ba'], { roof: 'flat', tiles: 0 }), cap: '#a4a8ad', towers: [[3033.8, -2754.1, 7.4, 'plate', 0, 99]] },
   kalGrey: block(['#8e9694', '#a3a8a4']),
   kalPale: block(['#cfcdc6', '#a08f7c']),
   kalPillars: fresh('#bdb6a8', { roof: 'gabled', tiles: 1, sheet: ZINC, pitch: 0.4 }),
@@ -120,6 +122,7 @@ const HOUSES = {
   kalBend: [[2718, 2935]],
   kalBendFlat: [[2696, 2919]],
   kalBendEnd: [[2732, 2956]],
+  kalRound: [[3034, 2755]],
   kalGrey: [[2707, 3003], [2764, 3008], [2726, 2997]],
   kalPale: [[2623, 2978]],
   kalPillars: [[2634, 2921]],

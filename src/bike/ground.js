@@ -11,7 +11,7 @@ const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'uncl
 /** How far the surface drawn at x,z lies above ctx.heightAt there. y: the height of who asks, for bridges.
  *  now: as it is drawn at this moment. Without it, a pavement that is still to be laid counts too. */
 export function surface(ctx, x, y, z, now = false) {
-  const platform = ctx.platformAt?.(x, z); // tram-platforms.js
+  const platform = ctx.platformAt?.(x, z) || ctx.islandAt?.(x, z, y); // tram-platforms.js, ramp-islands.js
   if (platform) return platform;
   if ((ctx.bridges?.poolAt(x, z, y) ?? null) !== null) return 0; // boards: harbour-pool.js
   let street = -1, path = -1, pavement = false;
