@@ -42,7 +42,7 @@ const PARTS = {
 };
 
 const flats = ({ ring, works }, h) => ({
-  ...SOUTH.skarFlats, deck: ['#8d8a84'], works,
+  ...SOUTH.skarFlats, felt: '#a5a19a', works,
   tower: { ring, h, wall: '#b9b6ad', cap: '#5a6066', deck: '#4b545b', noPlant: 1 },
 });
 export const LOOKS = { skarFlatsNorth: flats(PARTS.north, 9.2), skarFlatsMiddle: flats(PARTS.middle, 12.1), skarFlatsSouth: flats(PARTS.south, 12.3) };
