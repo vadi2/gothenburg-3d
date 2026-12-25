@@ -127,7 +127,7 @@ export function* placeRows(ctx) {
 
   const onTrack = (x, z) => rails.at(x, z).some((r) => distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 4);
   const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { add, doors, post, onTrack });
-  const steps = yield* placeSteps(ctx, data['garden-steps'], { doors, onTrack, occupy: (x, z) => taken.insert([x, z], x, z, x, z) });
+  const steps = yield* placeSteps(ctx, data['garden-steps'], { doors, onTrack, post, edges: rows, occupy: (x, z) => taken.insert([x, z], x, z, x, z) });
   count.stairs = steps.count;
 
   // Round the places to sit: a hedge or shrubs along the back, and often at one side.

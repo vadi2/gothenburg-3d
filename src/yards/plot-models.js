@@ -1,7 +1,7 @@
 // Shapes for the edges of plots: a picket fence, an iron railing, and low walls of split granite and of smooth blocks. Each piece is one metre long along z, so that
 // the feature can stretch it a little; colours are multiplied with that of the instance.
 import { model, box } from '../features/street-models.js';
-import { pieces, without } from './plot-look.js';
+import { pieces, without, CLEAN } from './plot-look.js';
 import { DEEP, DOWN } from './garden-steps.js';
 
 export const STEEL = [[0.3, 0.31, 0.3], [0.045, 0.075, 0.05]]; // galvanised, or in green plastic. Linear.
@@ -38,7 +38,7 @@ export function smoothWall(THREE) {
 /** One step of a stair, a metre wide along z: a slab that stands out a little over the one below. Its top is at 0. */
 export function stoneStep(THREE) {
   const parts = [[without(box(THREE, DEEP + 0.03, 0.09, 1, -0.015, -0.045, 0), ['-y']), '#ffffff'], [without(box(THREE, DEEP, DOWN - 0.09, 0.98, 0, -0.09 - (DOWN - 0.09) / 2, 0), ['y']), '#c4c2bc']];
-  return pieces(THREE, model(THREE, parts), parts, (i) => i + 1);
+  return pieces(THREE, model(THREE, parts), parts, (i) => i + CLEAN);
 }
 
 /** Three courses of rough stones, no two the same, with flat ones on top. */

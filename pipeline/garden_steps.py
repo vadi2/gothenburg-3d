@@ -29,6 +29,7 @@ LOW = 0.3          # m that a stair climbs at least; what is lower is a doorstep
 STEEP = 1.3        # rise by run; more is a wall
 AT_DOOR = 0.6      # m from its upper edge to a wall
 STRAIGHT = 0.85    # of the rectangle round it that one straight flight fills
+HOLE = 0.3         # m of height between two flights of a stair at most; more means that one was not read
 SAME = 0.25        # m that the edges of two flights may differ and still be one
 
 
@@ -123,16 +124,21 @@ def main(raw="data-raw", out="public/data", *names):
     read = lambda name: json.loads((out / f"{name}.json").read_text())
     houses = np.array([shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for b in read("buildings")["buildings"] if not b.get("open") and not b.get("mh")])
     segments = [s for s in read("roads")["segments"] if s["t"] == "road" and not s.get("tu") and not s.get("br")]
-    paths = shapely.union_all([shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10).buffer(s.get("w", 20) / 20 + 0.5) for s in segments if s["c"] == "steps"])
+    line = lambda s: shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10)
+    paths = shapely.union_all([line(s).buffer(s.get("w", 20) / 20 + 0.5) for s in segments if s["c"] == "steps"])
     lanes = shapely.union_all([g.buffer(s.get("w", 50) / 20) for s in segments if s["c"] not in ("steps", "footway", "path", "cycleway", "pedestrian")
-                               for g in [shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10)] if any(g.intersects(o) for o in outlines.values())])
+                               for g in [line(s)] if any(g.intersects(o) for o in outlines.values())])
     tree = shapely.STRtree(houses)
     for name in names or DISTRICTS:
-        rows, left = [], {"low": 0, "path": 0, "door": 0, "house": 0, "lane": 0}
+        rows, left = [], {"low": 0, "hole": 0, "path": 0, "door": 0, "house": 0, "lane": 0}
         for group in stairs([g for g in lines if outlines[name].intersects(g)]):
             cells = [c for c in flights(group) if NARROW <= c[4] <= WIDE and np.hypot(c[2] - c[0], c[3] - c[1]) >= SHORT and slope(c) < STEEP]
             if not cells or max(c[6] for c in cells) - min(c[5] for c in cells) < LOW:
                 left["low"] += 1
+                continue
+            steps = sorted(cells, key=lambda c: c[5])
+            if any(b[5] - max(c[6] for c in steps[:i + 1]) > HOLE for i, b in enumerate(steps[1:])):
+                left["hole"] += 1
                 continue
             ground, upper = shapely.union_all([rect(c) for c in cells]), max(cells, key=lambda c: c[6])
             near = houses[tree.query(ground, "dwithin", AT_DOOR)]
