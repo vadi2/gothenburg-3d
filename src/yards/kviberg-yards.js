@@ -1,4 +1,4 @@
-// Asphalt round the works at Sävenäs, beyond the north-eastern edge of the map. Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south: the first ring is the outline, the others are holes.
+// Asphalt round the works at Sävenäs, and the yards of the barracks at Kviberg, beyond the north-eastern edge of the map. Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south: the first ring is the outline, the others are holes.
 // far-yards-plan.js takes them in, src/features/far-yards.js draws them (T68).
 export const KVIBERG = [
   // Round the heating plant, with the lawn north of it
@@ -18,4 +18,29 @@ export const KVIBERG = [
   [[[4296, -2587.5], [4355.6, -2608], [4341.5, -2644], [4358.7, -2650.3], [4369.7, -2614], [4421.5, -2630.7], [4434, -2622], [4373, -2603], [4297.5, -2578]]],
   // Behind them, by the workshops towards the river
   [[[4425, -2690], [4441, -2705], [4458, -2706], [4462, -2650], [4452, -2632], [4435, -2636], [4428, -2660]]],
+  // The barracks: the lower yard between the wings, up to the street, and the way round the lawn to the upper yard
+  [[[3794.5, -3167], [3905, -3169], [3906.5, -3152], [3910, -3150], [3910, -3118], [3906.5, -3117], [3906.5, -3099], [3797, -3097], [3796, -3117], [3792.5, -3118], [3792.5, -3142], [3795.5, -3143]]],
+  [[[3808, -3202.5], [3811.5, -3190], [3823, -3183.5], [3838, -3177.5], [3837.5, -3168], [3861, -3168], [3860.5, -3178], [3876.5, -3183.5], [3885.5, -3191], [3888, -3200], [3878.5, -3199], [3876.5, -3193.5], [3865.5, -3188.5], [3853, -3185], [3845.5, -3185], [3830.5, -3188.5], [3819, -3195], [3818, -3199]]],
+  // ... under both arches and round the door to the park
+  [[[3833.5, -3098], [3873, -3098], [3873.5, -3077], [3866, -3069], [3846, -3067], [3833, -3070]]],
+];
+
+/** Reddish gravel, which lies on the asphalt where both are. */
+export const GRAVEL = [
+  // The middle of the lower yard
+  [[[3833, -3164.5], [3861, -3163], [3862.5, -3157], [3863.5, -3105], [3838, -3105], [3837, -3158]]],
+  // In front of the wings, and along the eastern one
+  [[[3772, -3112], [3783, -3112], [3785, -3089], [3834, -3089], [3834, -3070], [3829, -3068.5], [3800, -3066.5], [3776, -3067], [3770.5, -3080]]],
+  [[[3872.5, -3089], [3914, -3089], [3922, -3096], [3923, -3160], [3931, -3160], [3933, -3092], [3928.5, -3077], [3905, -3071], [3880, -3070], [3872.5, -3077]]],
+  // The upper yard, between the drill house, the stables and the canteen
+  [[[3761, -3288], [3891, -3291], [3897, -3286], [3898, -3205], [3892, -3204], [3889, -3200], [3878.5, -3197], [3818, -3197.5], [3809, -3202], [3806, -3191], [3796, -3188], [3794, -3250], [3772, -3251], [3770, -3276], [3761, -3277]]],
+  // Two strips for cars along the street
+  [[[3770.5, -3177], [3772, -3169.5], [3837, -3170], [3835.5, -3177], [3820, -3183.5], [3797, -3178]]], [[[3863, -3171], [3866, -3178], [3885, -3185], [3902, -3181], [3902, -3172]]],
+];
+
+/** Parked cars, as ROWS in far-yards-plan.js. */
+export const KVIBERG_ROWS = [
+  [3866, -3154, 3866, -3111, 17, 0, 40], [3878.3, -3154, 3878.3, -3111, 17, 0, 35], [3884, -3154, 3884, -3111, 17, 0, 50], [3896.8, -3154, 3896.8, -3111, 17, 0, 15],
+  [3805, -3146, 3805, -3103.5, 17, 0, 0], [3816.5, -3150, 3816.5, -3107, 17, 0, 5], [3822.3, -3150, 3822.3, -3107, 17, 0, 5], [3834, -3150, 3834, -3107, 17, 0, 10],
+  [3799.6, -3236.5, 3799.7, -3222.5, 6, 0, 100], [3772.5, -3173.3, 3830, -3174, 22, 90, 60], [3866.5, -3175.5, 3881, -3180, 6, 70, 90],
 ];

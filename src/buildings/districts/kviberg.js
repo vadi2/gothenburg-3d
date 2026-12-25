@@ -26,7 +26,7 @@ const row = (wall, more) => ({ style: WOOD, walls: [wall], roof: 'gabled', tiles
 const low = (wall) => ({ style: LAMELLA, walls: [wall], roof: 'flat', felt: '#4e595f', fresh: 1, plain: 1, noPlant: 1 });
 const shop = (wall, felt) => ({ style: MODERN, walls: [wall], roof: 'flat', felt });
 
-/** The barracks of 1895: red brick, black sheet, green windows. */
+/** The barracks of 1895. The large ones are drawn by src/features/kviberg-barracks.js; these are their looks on the map and the small ones. */
 const barracks = (more) => ({ style: LAMELLA, walls: ['#7f4637'], brick: 1, roof: 'hipped', tiles: 1, sheet: '#3d4347', pitch: 0.7, plain: 1, ...more });
 
 // Middle of each house (x east, z south, metres) and its look; then height in decimetres, 1 to set it whatever was measured.

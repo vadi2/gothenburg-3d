@@ -2,6 +2,7 @@
 import { flatToXZArray, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
 import { BEDS, BLOCKS, COURTS, DECK, PLAY, RINGS, ROWS, YARDS } from '../yards/far-yards-plan.js';
+import { GRAVEL } from '../yards/kviberg-yards.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { boardLook, grain } from '../core/board-look.js';
@@ -24,16 +25,17 @@ export default {
   order: 61, // after the traffic
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
-    const outlines = [...YARDS, ...COURTS.map(([, ring]) => [ring])].map((rings) => { const [xz, ...holes] = rings.map((ring) => flatToXZArray(flat(ring))); return { xz, holes, ...ringBounds(xz) }; });
+    const outlines = [...YARDS, ...GRAVEL, ...COURTS.map(([, ring]) => [ring])].map((rings) => { const [xz, ...holes] = rings.map((ring) => flatToXZArray(flat(ring))); return { xz, holes, ...ringBounds(xz) }; });
     const { minx, maxx, minz, maxz } = outlines.reduce((a, b) => ({ minx: Math.min(a.minx, b.minx), maxx: Math.max(a.maxx, b.maxx), minz: Math.min(a.minz, b.minz), maxz: Math.max(a.maxz, b.maxz) }));
     const on = (x, z) => x >= minx && x <= maxx && z >= minz && z <= maxz && outlines.some((o) => x >= o.minx && x <= o.maxx && z >= o.minz && z <= o.maxz && pointInRing(x, z, o.xz) && !o.holes.some((h) => pointInRing(x, z, h)));
     /** Outskirts asks this before it plants a tree. */
     ctx.farPaved = (x, z) => [[0, 0], [CLEAR, 0], [-CLEAR, 0], [0, CLEAR], [0, -CLEAR]].some(([a, b]) => on(x + a, z + b));
     const boards = boardLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true }));
+    const gravel = ctx.materials.cover(new ctx.THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'gravel');
     ctx.later('far-yards', async ({ add, until }) => {
       await until(() => !ctx.outskirtsBuilding);
       if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
-      await add(draw(ctx, boards));
+      await add(draw(ctx, boards, gravel));
       ctx.stats.farYards = YARDS.length;
     }, { standard: true });
     let deck = null; // the ring of the hospital's, once its house has come
@@ -70,12 +72,12 @@ export default {
 };
 
 /** The yards in the asphalt of the streets there, and the courts in their colours. */
-function draw(ctx, boards) {
+function draw(ctx, boards, gravel) {
   const { THREE } = ctx, group = new THREE.Group(), high = ctx.terrain.drawnAt;
   group.name = 'far-yards';
   const lay = (name, flats, lift, material, attribute) => {
     const pos = [], own = [];
-    for (const [rings, value] of flats) for (const [x, , z] of cut(triangulateRings(rings, 0))) { pos.push(x, high(x, z) + lift, z); own.push(...value); }
+    for (const [rings, value] of flats) for (const [x, , z] of cut(triangulateRings(rings, 0))) { pos.push(x, high(x, z) + lift, z); own.push(...(typeof value === 'function' ? value(x, z) : value)); }
     const g = new THREE.BufferGeometry(), nor = new Float32Array(pos.length);
     for (let i = 1; i < nor.length; i += 3) nor[i] = 1;
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -91,6 +93,8 @@ function draw(ctx, boards) {
   const over = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }; // the streets have twice as much
   lay('far-yards-asphalt', YARDS.map((rings) => [rings.map(flat), [0, 0, 0]]), LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
   lay('far-yards-courts', COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray()]), COURT, new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'color');
+  const stone = new THREE.Color('#8c796d').toArray(), worn = (x, z) => stone.map((c) => c * (1 + 0.09 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) + 0.07 * Math.sin(z * 0.17 + x * 0.05))); // driven paler here and there
+  lay('far-yards-gravel', GRAVEL.map((rings) => [rings.map(flat), worn]), COURT, gravel, 'color');
   lay('far-yards-rings', RINGS.flatMap(([colour, ...band]) => sectors(...band).map((ring) => [[flat(ring)], new THREE.Color(colour).toArray()])), COURT + 0.02, new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), 'color');
   group.add(standing(ctx, boards));
   for (const [x, z, r, h] of BEDS) { // the wall, and the soil a hand below its edge
