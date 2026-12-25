@@ -2,14 +2,14 @@
 // walls across the roof are read off the city's aerial photo of 2025; doors and windows are a guess, no photo from the street was found: docs/reference/harlanda.md. Their gardens: src/yards/harlanda-rows.js.
 import { LAMELLA } from '../styles.js';
 
-const FRAME = '#ecebe5', DOOR = '#5d4a3c', GLASS = '#dcd9cf', ROOF = '#46525d';
+const FRAME = '#ecebe5', DOOR = '#5d4a3c', GLAZED = '#d3d1c8', ROOF = '#46525d';
 const LOW = [0.95, 2.2], HIGH = [3.65, 4.85];
 const HOMES = {
   // 3.75 m wide: a door and a window below, one window above
   narrow: { unit: 3.75, path: [{ door: DOOR, u: 0.45, w: 0.95, over: 1 }, { win: 1, u: 1.95, w: 1.1, y: LOW }, { win: 2, u: 1, w: 1.7, y: HIGH }],
-    garden: [{ door: GLASS, u: 0.4, w: 0.9 }, { win: 2, u: 1.5, w: 1.7, y: [0.6, 2.2] }, { win: 2, u: 1, w: 1.8, y: HIGH }] },
+    garden: [{ door: GLAZED, u: 0.4, w: 0.9, glass: 1 }, { win: 2, u: 1.5, w: 1.7, y: [0.6, 2.2] }, { win: 2, u: 1, w: 1.8, y: HIGH }] },
   wide: { unit: 6.1, path: [{ door: DOOR, u: 0.8, w: 0.95, over: 1 }, { win: 2, u: 3, w: 1.6, y: LOW }, { win: 1, u: 0.8, w: 0.9, y: HIGH }, { win: 2, u: 3, w: 1.6, y: HIGH }],
-    garden: [{ door: GLASS, u: 0.7, w: 0.9 }, { win: 3, u: 1.9, w: 2.5, y: [0.6, 2.2] }, { win: 2, u: 0.8, w: 1.5, y: HIGH }, { win: 2, u: 3.6, w: 1.5, y: HIGH }] },
+    garden: [{ door: GLAZED, u: 0.7, w: 0.9, glass: 1 }, { win: 3, u: 1.9, w: 2.5, y: [0.6, 2.2] }, { win: 2, u: 0.8, w: 1.5, y: HIGH }, { win: 2, u: 3.6, w: 1.5, y: HIGH }] },
   link: { unit: 5.4, path: [{ door: DOOR, u: 1, w: 0.95, over: 1 }, { win: 1, u: 2.9, w: 0.9, y: LOW }], garden: [{ win: 2, u: 1.8, w: 1.6, y: LOW }] },
 };
 
