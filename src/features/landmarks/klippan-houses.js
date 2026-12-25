@@ -16,8 +16,8 @@ export function strips(f, e, y0, y1, holes, hex, pitch = 0.42) {
   const n = Math.round(e.len / pitch), top = typeof y1 === 'function' ? y1 : () => y1;
   for (let i = 1; i < n; i++) { const t = (i * e.len) / n; if (!holes.some(([c, h]) => Math.abs(t - c) < h)) f.block(...on(e, t), ...e.n, 0.06, y0, top(t), 0.03, hex); }
 }
-/** Saddle roof along x with boards under eaves and verges, a gutter and pipes; the gable walls are `wall`. `front` = the tiles of the slope towards +z, if others. */
-export function saddle(p, f, x0, x1, z0, z1, eave, top, tile, trim, wall, { over = 0.4, verge = 0.35, front = tile, gutter = trim === WTRIM ? trim : GUTTER } = {}) {
+/** Saddle roof along x with boards under eaves and verges, a ridge roll and a gutter in the colour `gutter`; the gable walls are `wall`, the pipes the caller's. `front` = the tiles of the slope towards +z, if others. */
+export function saddle(p, f, x0, x1, z0, z1, eave, top, tile, trim, wall, { over = 0.4, verge = 0.35, front = tile, gutter = GUTTER } = {}) {
   const m = (z0 + z1) / 2, h = (z1 - z0) / 2, k = (top - eave) / h, low = eave - k * over, a = x0 - verge, b = x1 + verge;
   for (const s of [-1, 1]) {
     const z = m + s * (h + over), n = [0, 1, s * k];
@@ -67,7 +67,7 @@ function garden(p, f, drop, ground) {
   const gab = (t) => EAVE + ((TOP - EAVE) * (1 - Math.abs(t / north.len - 0.5) * 2)) - 0.12, G = (z) => (north.a[1] < 0 ? z + Z : Z - z);
   for (const y of [1.85, 4.75]) f.window(...on(north, G(1.7)), ...north.n, y, 1.02, 1.5, o); for (const z of [-0.75, 0.85]) f.window(...on(north, G(z)), ...north.n, 7.35, 0.85, 1.35, o);
   strips(f, north, BASE + 0.24, gab, [[G(1.7), 0.64], [G(0.05), 1.45]], GBAT);
-  saddle(p, f, -X, X, -Z, Z, EAVE, TOP, DUSK, WTRIM, GREY); stack(p, -3.9, -0.1, 9.4, 12, 1.7, 0.95, STACK); stack(p, 3.4, -0.1, 9.4, 12, 1.7, 0.95, STACK);
+  saddle(p, f, -X, X, -Z, Z, EAVE, TOP, DUSK, WTRIM, GREY, { gutter: WTRIM }); stack(p, -3.9, -0.1, 9.4, 12, 1.7, 0.95, STACK); stack(p, 3.4, -0.1, 9.4, 12, 1.7, 0.95, STACK);
   // Balcony over the garden door, on two posts, with a stair beside it.
   const bx = [-4.5, -0.4], bz = Z + 1.75, by = 4.05; p.block(bx[0], bx[1], by - 0.2, by, Z, bz, WTRIM); for (const x of bx) { const g = ground(x, bz); p.box(0.18, by - g + 0.2, 0.18, WTRIM, x + (x < -2 ? 0.1 : -0.1), (by + g - 0.2) / 2, bz - 0.1); }
   const rail = (a, b) => { const n = Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.2), at = (k, v) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + v, a[2] + (b[2] - a[2]) * k]; for (const v of [0.12, 0.95]) p.limb(at(0, v), at(1, v), 0.045, 0.045, TARRED, 4); for (let i = 0; i <= n; i++) p.limb(at(i / n, 0), at(i / n, i % n ? 0.95 : 1.05), i % n ? 0.03 : 0.06, i % n ? 0.03 : 0.06, TARRED, 4); };
@@ -109,7 +109,7 @@ function cottage(p, f, drop, ground) {
     const c = e.len / 2, top = (t) => EAVE + (TOP - EAVE) * (1 - Math.abs(t / e.len - 0.5) * 2) - 0.1; f.window(...on(e, c), ...e.n, 1.35, 0.95, 1.4, o); f.window(...on(e, c), ...e.n, 4.6, 0.85, 1.2, o);
     f.block(...on(e, c), ...e.n, e.len - 0.3, EAVE - 0.2, EAVE - 0.05, 0.05, RBAT); strips(f, e, BASE, top, [[c, 0.62]], RBAT, 0.36);
   }
-  saddle(p, f, -X, X, -Z, Z, EAVE, TOP, DUSK, WTRIM, RED); stack(p, 1.2, 0.3, 6.4, 8.3, 0.75, 0.6, OCHRE); stack(p, -4.2, 0.2, 6.4, 8.3, 0.75, 0.6, OCHRE);
+  saddle(p, f, -X, X, -Z, Z, EAVE, TOP, DUSK, WTRIM, RED, { gutter: WTRIM }); stack(p, 1.2, 0.3, 6.4, 8.3, 0.75, 0.6, OCHRE); stack(p, -4.2, 0.2, 6.4, 8.3, 0.75, 0.6, OCHRE);
   // The long shed towards the white house, and a small one behind it.
   for (const [a, b, c, d, eave, top] of [[7.95, 22.6, -0.85, 3.35, 2.75, 3.75], [8.6, 15.9, -5.5, -2.45, 2.3, 3.1]]) {
     const s = rect(a, b, c, d), g = Math.min(...s.map((v) => ground(...v))), long = b - a > 9; f.walls(s, g - 0.5, eave, RED); saddle(p, f, a, b, c, d, eave, top, DUSK, RBAT, RED, { over: 0.25, verge: 0.15 });
