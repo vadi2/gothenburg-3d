@@ -61,6 +61,8 @@ const data = new URL('../public/data/', import.meta.url);
 const packed = (name) => { const b = readFileSync(new URL(name, data)); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const { heightAt } = terrainField(JSON.parse(readFileSync(new URL('terrain.json', data))), await packed('terrain.bin'), await packed('terrain-fine.bin'));
 const { segments } = readLayer('roads'), shore = buildShore(readLayer('water').water, JSON.parse(readFileSync(new URL('meta.json', data))).extent_m, heightAt);
+const endsOf = (list) => { const n = new Map(); for (const { t, p } of list) if (t === 'road') for (const k of new Set([`${p[0]},${p[1]}`, `${p.at(-2)},${p.at(-1)}`])) n.set(k, (n.get(k) ?? 0) + 1); return n; };
+const joined = endsOf(segments); // before the plan changes the streets
 const { decks, deckAt: surfaceAt, holes } = openPlan(packPlan({ segments, shore, ground: heightAt }), segments);
 /** Height of the road deck of class c nearest to (x, z), within 6 m. */
 const deckAt = (c, x, z) => {
@@ -76,6 +78,10 @@ const deckAt = (c, x, z) => {
 for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
   const y = deckAt('motorway', x, z);
   check(`the ramp south of Örgrytemotet is up on its bridge at (${x}, ${z})`, y !== null && y > 8.5, y === null ? 'no deck' : `${y.toFixed(1)} m, the ground ${heightAt(x, z).toFixed(1)} m`);
+}
+{ // Traffic goes from one street to the next where both have an end. One is known to be lost: the cycle path at the southern end of Älvsborgsbron (docs/found/t17.md).
+  const now = endsOf(segments), lost = [...joined].filter(([k, n]) => n > 1 && (now.get(k) ?? 0) < n && k !== '-37456,-22620').map(([k]) => k);
+  check('bridges keep the streets joined end to end', !lost.length, `${joined.size} ends, lost: ${lost.slice(0, 6).join('; ') || 'none'}`);
 }
 /** How high the paths of class c are above the ground within 8 m of (x, z). */
 const lifted = (c, x, z) => Math.max(0, ...decks.filter((d) => d.s.c === c).flatMap((d) => d.pts).filter((p) => Math.hypot(p.x - x, p.z - z) < 8).map((p) => p.h));

@@ -105,7 +105,8 @@ function plan({ segments, shore, ground }) {
       owned.add(s);
     }
   }
-  const longer = [...spanHills(decks.filter((d) => d.profile === HIGH), ground), ...fromRamps(decks.filter((d) => d.profile === CANAL && d.s.br && !d.rail && !PATHS.has(d.s.c)), shore, ground)];
+  const longer = spanHills(decks.filter((d) => d.profile === HIGH), ground);
+  fromRamps(decks.filter((d) => d.profile === CANAL && d.s.br && !d.rail && !PATHS.has(d.s.c)), shore, ground);
 
   // ---------- Height profile along each deck.
   const majors = decks.filter((d) => d.major);
@@ -299,11 +300,11 @@ function spanHills(decks, ground) {
 const RAMP = { near: 30, beyond: 12, high: 1.5 };
 /**
  * The survey of the ground has the ramps up to a bridge, but not the bridge: a street fell from the top of the ramp to the water and climbed
- * again. Where a ramp ends near the bank, `high` m above the hump the deck would get, the deck goes straight from its top to the highest ground
- * near the other bank. The top may lie up to `beyond` m past the end of the bridge on the map; then the street grows up to there. Returns those, as spanHills() does.
+ * again. Where a ramp near the bank rises `high` m above the hump the deck would get there, the deck goes straight from its top to the highest
+ * ground near the other bank. The top may lie up to `beyond` m past the end of the bridge on the map; then the deck reaches there, over the next
+ * street. The street itself keeps its ends: traffic finds its way from one street to the next where they share one.
  */
 function fromRamps(decks, shore, ground) {
-  const longer = [];
   for (const d of decks) {
     const { xz } = d, n = xz.length, pts = [];
     const more = (i, j) => { // m past vertex i, reached from vertex j
@@ -322,19 +323,15 @@ function fromRamps(decks, shore, ground) {
     if (!wet.length) continue;
     const from = wet[0].s, to = wet[wet.length - 1].s, best = (list) => list.reduce((a, b) => (b.y > a.y + 0.02 * (Math.abs(b.s - (from + to) / 2) - Math.abs(a.s - (from + to) / 2)) ? b : a), list[0]); // of two as high the nearer one
     const a = best(pts.filter((p) => p.s < from && p.s > from - RAMP.near).reverse()), b = best(pts.filter((p) => p.s > to && p.s < to + RAMP.near));
-    if (!a || !b || Math.max(a.y, b.y) < CANAL.top + RAMP.high) continue;
+    if (!a || !b || ![[a, wet[0]], [b, wet[wet.length - 1]]].some(([top, p]) => top.y > shore.near(p.x, p.z, RAMP.near).bank + CANAL.top + RAMP.high)) continue;
     d.ramp = true;
     d.line = (x, z) => {
       let near = Infinity, y = 0;
       for (const p of pts) { const e = (p.x - x) ** 2 + (p.z - z) ** 2; if (e < near) { near = e; y = p.s > a.s && p.s < b.s ? a.y + ((b.y - a.y) * (p.s - a.s)) / (b.s - a.s) : -Infinity; } }
       return y;
     };
-    if (!a.out && !b.out) continue;
-    const { p } = d.s, dm = ({ x, z, out }) => (out ? [Math.round(x * 10), Math.round(-z * 10)] : []);
-    d.s.p = [...dm(a), ...p, ...dm(b)]; d.xz = flatToXZArray(d.s.p);
-    longer.push({ s: d.s, parts: [{ p: d.s.p, up: BRIDGE }] });
+    d.xz = Float64Array.of(...(a.out ? [a.x, a.z] : []), ...xz, ...(b.out ? [b.x, b.z] : []));
   }
-  return longer;
 }
 
 const DRY = { dist: 0, bank: 0 };
@@ -454,9 +451,9 @@ function finishDeck(d) {
   // Over water never lower than a small bridge, which may be what this one runs into.
   for (const p of pts) p.h = Math.max(p.h, p.low);
   // On land it is the deck itself that has to be even, not its height above the ground: that falls away steeply below it.
-  if (d.land || (d.line && !d.major)) for (let pass = 2; pass > 0; pass--) {
+  if (d.land || d.ramp) for (let pass = 2; pass > 0; pass--) {
     const y = pts.map((p) => p.base + p.h);
-    for (let i = 1; i < pts.length - 1; i++) pts[i].h = Math.max(0, (y[i - 1] + 2 * y[i] + y[i + 1]) / 4 - pts[i].base);
+    for (let i = 1; i < pts.length - 1; i++) if (d.land || pts[i].h > 0) pts[i].h = Math.max(0, (y[i - 1] + 2 * y[i] + y[i + 1]) / 4 - pts[i].base); // a street that goes on from its ramp lies on the ground there
   } else for (let pass = d.major ? 24 : 2; pass > 0; pass--) {
     let prev = pts[0].h, pb = pts[0].base;
     for (let i = 1; i < pts.length - 1; i++) {
