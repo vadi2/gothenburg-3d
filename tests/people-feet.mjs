@@ -52,18 +52,19 @@ async function faces() {
   if (faceAt(0, 40) !== 480 || faceAt(1, 40) !== 480 + 488) wrong.push('the face stands elsewhere in the row than behind the bones');
   // The models: lids, skin and eyes that have somewhere to go.
   await MeshoptDecoder.ready;
-  for (const { name } of JSON.parse(readFileSync('public/cinematic/people/people.json')).people.filter((p) => p.fine)) {
-    const glb = readFileSync(`public/cinematic/people/${name}.glb`), size = glb.readUInt32LE(12), { meshes, accessors, bufferViews } = JSON.parse(glb.subarray(20, 20 + size));
-    const { attributes } = meshes.find((m) => m.name === 'level0').primitives[0];
+  const everybody = [['public/cinematic/people', 'level0'], ['public/models/people', 'level1']].flatMap(([dir, nearest]) => JSON.parse(readFileSync(`${dir}/people.json`)).people.map((p) => ({ ...p, file: `${dir}/${p.name}.glb`, nearest })));
+  for (const { file, nearest, fine } of everybody) {
+    const glb = readFileSync(file), size = glb.readUInt32LE(12), { meshes, accessors, bufferViews } = JSON.parse(glb.subarray(20, 20 + size));
+    const { attributes } = meshes.find((m) => m.name === nearest).primitives[0];
     const read = (key) => {
       const { bufferView, byteOffset = 0, count } = accessors[attributes[key]], { byteOffset: from = 0, byteLength, byteStride, count: n, mode, filter } = bufferViews[bufferView].extensions.EXT_meshopt_compression, all = new Uint8Array(n * byteStride);
       MeshoptDecoder.decodeGltfBuffer(all, n, byteStride, glb.subarray(28 + size + from, 28 + size + from + byteLength), mode, filter);
       return Array.from({ length: count }, (_, i) => new Int8Array(all.buffer, byteOffset + i * byteStride, 4));
     };
-    if (!('_WAYS' in attributes) || !('_JAW' in attributes)) { wrong.push(`${name}.glb does not say how its face moves`); continue; }
+    if (!('_WAYS' in attributes) || !('_JAW' in attributes)) { wrong.push(`${file} does not say how its face moves`); continue; }
     const goes = (v) => Math.max(Math.abs(v[0]), Math.abs(v[1]), Math.abs(v[2])) > 5, ways = read('_WAYS').filter(goes);
     const moving = [1, 2, 3].map((kind) => ways.filter((v) => v[3] === kind).length), jaw = read('_JAW').filter(goes).length;
-    if (Math.min(...moving, jaw) < 100) wrong.push(`${name}.glb: only ${moving} corners of lids, skin and eyes move, ${jaw} with the jaw`);
+    if (Math.min(...moving, jaw) < (fine ? 100 : 10)) wrong.push(`${file}: only ${moving} corners of lids, skin and eyes move, ${jaw} with the jaw`);
   }
   return wrong;
 }

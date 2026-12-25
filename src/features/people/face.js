@@ -1,8 +1,8 @@
-// Faces that live: lids that shut, eyes that look somewhere, a smile, a mouth that moves in speech. Only the people built in Blender
-// have eyes and lids of their own (`fine` in people.json); of the others only the head turns (scanned.js).
+// Faces that live: lids that shut, eyes that look somewhere, a smile, a mouth that moves in speech. For everybody near the
+// camera, in both quality levels; further away only the head turns (scanned.js).
 //
-// Two attributes say for every corner of the nearest level how far it goes (pipeline/blender/people/export.py): _ways, along with what
-// it belongs to, and _jaw. How far each person is on that way stands behind their bones in the texture, in FACE_TEXELS texels.
+// Two attributes say for every corner of the nearest level how far it goes: _ways, along with what it belongs to, and _jaw. They come from
+// pipeline/photographed_faces.mjs, and for the people built in Blender from pipeline/blender/people/export.py. How far each person is on that way stands behind their bones in the texture, in FACE_TEXELS texels.
 export const FACE_TEXELS = 2; // shut, smile, open, -; then where the eyes look: to the left, down (radians)
 export const REACH = 0.02; // m: the length that 1 stands for in both attributes; build_lifelike.mjs cuts off what goes further
 /** Where the face of somebody stands among the numbers of the texture: rows of `joints` bones, three texels each, and then the face. */
@@ -29,6 +29,8 @@ vec3 facePlace() {
   if (kind == 1) p.z += 0.5 * k * (1.0 - k) * length(way); // around the eye, not through it
   return p;
 }
+/** Whether this belongs to an eye, and how high up on it, from -1 to 1. */
+vec2 faceEyeball() { return faceKind() == 3 ? vec2(1.0, normalize(aWays.xyz).y) : vec2(0.0); }
 vec3 faceNormal() { return faceKind() == 3 ? faceEye(normal, faceState(1).xy) : normal; }`;
 
 const near = (a, b, step) => a + (b - a) * Math.min(1, step), between = (a, b) => a + Math.random() * (b - a);
