@@ -15,6 +15,7 @@ import { PAD } from './doors.js';
 import { placePlots } from './plots.js';
 import { placeRowGardens } from './anggarden.js';
 import { placeSurveyed, openGates } from './surveyed-edges.js';
+import { TRACED } from './traced-fences.js';
 import { placeSteps } from './garden-steps.js';
 import { placeGardens } from './gardens.js';
 import { byPlanks } from '../bridges/plank-shore.js';
@@ -24,10 +25,13 @@ import { placePark } from './park.js';
 import { placeThickets } from './thicket.js';
 import { placeGardenBushes } from './garden-bushes.js';
 import { placeCourtPlants } from './court-plants.js';
+import { placeCourtRows } from './court-rows.js';
 import { placeAllotments } from './allotments.js';
 import { placeRocks } from './rocks.js';
 import { GARDEN_ROWS } from './karralund-gardens.js';
-import { COURT_ROWS } from './court-rows.js';
+import { FLATS_ROWS } from './motorway-flats-gardens.js';
+import { YARD_TABLES } from './anggarden-yards.js';
+import { PAVILION_ROWS } from './pavilion-garden.js';
 import { PLACE_ROWS } from './harlanda-places.js';
 import { ROW_BOARDS, ROW_HEDGES, ROW_TABLES } from './harlanda-rows.js';
 import { layersOf } from '../core/spare-time.js';
@@ -138,44 +142,31 @@ export function* placeRows(ctx) {
   };
 
   const onTrack = (x, z) => rails.at(x, z).some((r) => distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 4);
-  const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { add, doors, post, onTrack });
+  const surveyed = yield* placeSurveyed(ctx, { ...data['plot-edges'], ...TRACED }, { add, doors, post, onTrack });
   const occupy = (x, z) => taken.insert([x, z], x, z, x, z);
   const steps = yield* placeSteps(ctx, data['garden-steps'], { doors, onTrack, post, edges: rows, occupy });
   count.stairs = steps.count;
 
   // The boards between the gardens of Härlanda's long rows and their tables: nothing grows there.
   for (const [, , [ax, az, bx, bz]] of ROW_BOARDS) for (const t of [0, 0.5, 1]) occupy(ax + (bx - ax) * t, az + (bz - az) * t);
-  for (const [x, z] of ROW_TABLES) occupy(x, z);
+  for (const [x, z] of [...ROW_TABLES, ...YARD_TABLES]) occupy(x, z);
 
-  // The beds in the gardens of Kärralund's new quarter, in the courtyards of Kallebäck, Skår and Mölndal, the hedges between those of Härlanda's long rows and what grows on its two small places: of every one the longest part that is clear of paths, doors, walls, tables and trunks.
-  const bare = (x, z, room) => {
+  // The beds in the gardens of Kärralund's new quarter, the hedges between those of Härlanda's long rows, what grows on its two small places, the small gardens by Änggården's main road and the shrubs round the Botanical Garden's café: of every one the longest part that is clear of paths, doors, walls, tables and trunks.
+  const bare = (x, z) => {
     const road = anyRoad(x, z, 5), hit = post(x, z, 0.25);
-    return !ctx.blockedAt(x, z) && !(road && road.dist < (road.seg.width || 2) / 2 + room) && !hit && !doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR);
+    return !ctx.blockedAt(x, z) && !(road && road.dist < (road.seg.width || 2) / 2 + 0.4) && !hit && !doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR);
   };
-  const stones = new Grid(4); // the walls, fences and steps there by now
-  const courts = new Grid(32);
-  for (const row of COURT_ROWS) courts.insert(row, row[0], row[1], row[0], row[1]);
-  for (const list of [rows, steps.rows]) for (const { x, z, rot, len, kind, wide = 0.36 } of list) {
-    if (['hedge', 'shrubs', 'bush'].includes(kind) || !courts.near(x, z, 16).length) continue;
-    const a = Math.max(0, len / 2 - 0.1), dx = a * Math.sin(rot), dz = a * Math.cos(rot);
-    stones.insert([x - dx, z - dz, x + dx, z + dz, wide / 2], x - a, z - a, x + a, z + a);
-  }
-  const byStone = (x, z, half) => stones.near(x, z, 2).some((s) => distSqToSegment(x, z, s[0], s[1], s[2], s[3]) < (s[4] + half) ** 2);
-  for (const [i, [x, z, dx, dz, len, high, kind = high ? 'hedge' : 'shrubs', wide]] of [...GARDEN_ROWS, ...ROW_HEDGES, ...PLACE_ROWS, ...COURT_ROWS].entries()) {
+  for (const [i, [x, z, dx, dz, len, high, kind = high ? 'hedge' : 'shrubs']] of [...GARDEN_ROWS, ...ROW_HEDGES, ...PLACE_ROWS, ...FLATS_ROWS, ...PAVILION_ROWS].entries()) {
     const steps = Math.max(4, Math.ceil(len / 0.3)), at = (k) => (k / steps - 0.5) * len;
-    const court = i >= GARDEN_ROWS.length + ROW_HEDGES.length + PLACE_ROWS.length; // their beds have edges of stone
-    let best = [0, 0], aside = 0;
-    for (const by of wide ? [0, 0.1, -0.1] : [0]) { // small shrubs a little to the side, if a path or a wall is too near
-      for (let k = 0, from = 0; k <= steps; k++) {
-        if (!(wide ? [0] : [-0.45, 0, 0.45]).every((o) => bare(x + dx * at(k) - dz * (o + by), z + dz * at(k) + dx * (o + by), wide ? 0.05 : 0.4)) || (court && byStone(x + dx * at(k) - dz * by, z + dz * at(k) + dx * by, 0.38 * (wide ?? 1)))) from = k + 1;
-        else if (k - from > best[1] - best[0]) [best, aside] = [[from, k], by];
-      }
+    let from = 0, best = [0, 0];
+    for (let k = 0; k <= steps; k++) {
+      if (![-0.45, 0, 0.45].every((o) => bare(x + dx * at(k) - dz * o, z + dz * at(k) + dx * o))) from = k + 1;
+      else if (k - from > best[1] - best[0]) best = [from, k];
     }
     const mid = (at(best[0]) + at(best[1])) / 2, long = at(best[1]) - at(best[0]);
-    if (long <= 0.6) continue;
-    const row = add(x + dx * mid - dz * aside, z + dz * mid + dx * aside, dx, dz, long, kind, 'bed', hash(x, z, 5), high ?? 0.6 + 0.3 * (i % 3) / 2);
-    if (wide) row.wide = row.small = wide; // small: also what one runs into, and how far they stand aside
+    if (long > 0.6) add(x + dx * mid, z + dz * mid, dx, dz, long, kind, 'bed', hash(x, z, 5), high ?? 0.6 + 0.3 * (i % 3) / 2);
   }
+  placeCourtRows(ctx, { add, anyRoad, post, doors, rows, steps: steps.rows });
 
   // Round the places to sit: a hedge or shrubs along the back, and often at one side.
   for (const p of ctx.sitting ?? []) {
@@ -201,7 +192,7 @@ export function* placeRows(ctx) {
   const trunk = (x, z, r) => trees.near(x, z, r).some((t) => Math.hypot(t.x - x, t.z - z) < r);
   const gardens = yield* placeGardens(ctx, plots, { along, add, crowded, hedged, free, rows, lawn, trunk, occupy });
   yield* placeRowGardens(ctx, { crowded, free }, gardens);
-  for (const [x, z, rot] of ROW_TABLES) if (!ctx.blockedAt(x, z) && !hedged(x, z, 1.4, true)) gardens.table.push({ x, z, rot, luck: hash(x, z, 6) });
+  for (const [x, z, rot] of [...ROW_TABLES, ...YARD_TABLES]) if (!ctx.blockedAt(x, z) && !hedged(x, z, 1.4, true)) gardens.table.push({ x, z, rot, luck: hash(x, z, 6) });
   yield* placeGardenBushes(ctx, data['garden-bushes'].bushes, { free, lawn, crowded, trunk, doors, add });
 
   count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments }, gardens, {

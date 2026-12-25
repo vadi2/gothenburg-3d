@@ -19,6 +19,8 @@ Looks: `src/buildings/districts/anggarden.js`.
 - **The long house of 1939 by the main road**, -1156,2917, `src/features/landmarks/motorway-flats.js`; the map draws it as twenty narrow houses. **Map:** one outline of 85 x 11.7 m, eaves 24.9 m above the sea, twenty stairs on
   the garden side, four canopies towards the road. **Photo:** one low roof of dark grey sheet, its ridge nearer to the garden, with a pale strip, vents, balconies and board fences between terraces. **Guess:** pale boards, windows and
   doors, what is below the canopies, how steep the roof is, so also that each floor has its own flats.
+- **The small gardens before it**, `src/yards/motorway-flats-gardens.js`: one for each home, about 3 m deep, between the terraces and the path. **Photo (2021, 2025):** their depth, that most are full of shrubs, one paved
+  in the middle, a round of sand in the lawn. **Guess:** what grows in each, the hedges, the slabs before the stairs.
 - **The garden on the hospital's roof**, -189,2973, and **the coolers**, -80,3029: `goods-yard.js` in the same folder. **Map:** the outline of the garden and that its edge lies 46.3 m above the sea; the coolers' outlines and height. **Photo:** the bare
   strip in the north, paving, three round beds, a white tent, a pergola, two roof lights; ten pairs of fans in each of two rows, a blue cover. **Guess:** plants, rail, the walls and windows below, all heights of tent and pergola.
 - **The low wing by the goods yard**, -123,3010 (`shGoods` in `sahlgrenska.js`). **Photo:** three felted roofs with pale rims, the middle one higher, plant at the eastern end. **Guess:** how much higher (1.4 m), the walls.
@@ -107,7 +109,34 @@ and the main building at the southern end (-1623,3379) with the hall behind it (
 The railings are in `pipeline/plot_edges.py` (the box `IRON`), the walk in `pipeline/guldheden_yards.py`.
 
 ## Villas west and south of the rows
-Thirteen houses that stand by themselves (x -1577 to -1401, z 3489 to 3682, and -743,3172; -1203,3279), in `src/buildings/districts/anggarden-west.js`. The map's outlines say nothing of their roofs.
+Fourteen houses that stand by themselves (x -1577 to -1401, z 3489 to 3682, and -743,3172; -1203,3279), in `src/buildings/districts/anggarden-west.js`. The map's outlines say nothing of their roofs.
 - **Read off the city's photos of 2021 and 2025**, with the survey's lines over them: which way each ridge runs, where the gables and dormers are and how wide. The pale parts in the south-east of -1569,3555 are sunlit slopes and a dormer.
 - **Survey:** -1203,3279 has one slope, 4.8 m lower in the west than in the east. The storey under its high side is a guess (windows a bay apart), but the wall is 9 m high there.
 - **Guess:** pitch, the colour of the walls, and the attic windows in the gables, one or two where there is room (here and on the white villas among the rows). The door of -920,2999 is on its eastern side because a shed stands in front of the northern part of its yard; where the real one is does not show from above.
+- **On the hill west of Lilla Änggården** (-1183,3414), survey and photo: one roof, 2.4 m lower in the north, a white flat room before the eastern half of its southern side, a small one under a rust-brown roof to the east. Red walls: a guess.
+
+## Lilla Änggården
+Built by hand in `src/features/landmarks/lilla-anggarden.js` (-1172,3345): the white farmhouse round its yard, begun in the 1780s, a museum since 1963.
+- **Survey:** the edges of all roofs, turned by 1.75 degrees. Their heights there (36.5 to 39 m) contradict each other and were not used.
+- **Read off photos** (the museum's own page, one on Wikimedia Commons, looked at only): white boards and battens, two floors, tall windows below and lower ones above, grey-green doors of boards in chevrons, the porch under red sheet, the bell under
+  its small roof, the bench. A person beside the porch gives the scale: door 2.1 m, eaves 5.7 m. From the air, 2021 to 2025: the ridges, white boards on the gables, the gable to the north, red sheet below it, two dormers in the west, the mossy eastern roof.
+- **Guess:** all windows away from the yard front, the pitch of the roofs, the stone foot where the ground falls to the west, the rooms under the red sheet, which chimney is how large.
+
+The grey at the northern ends of the slabs of 1945 in the photo of 2025 is their gable wall, which it shows a little from the side: the roofs reach over the whole outline, as the photos of 2015 to 2023 and the survey say.
+
+## Glazed porches and open roofs
+The city's survey draws 134 open roofs ("Skärmtak") between z 2900 and 4010 west of x 65; the map had none of these. Those of 2.2 m² or more, 2 to 4.6 m high and not inside a house were looked up in the photo of 2025.
+- **Glazed porches** behind four rows of homes (x -1100 to -990, z 3050 to 3180), twelve of them, in `src/features/anggarden-porches.js`. Measured: outline, height and slope of the roof. Seen from above: glass with white bars, one under a
+  white sheet. Guess: the white boards below the panes, the floor 0.4 m over the garden, which bay is the door, its steps.
+- **Open roofs on posts**, nineteen, in `pipeline/anggarden-canopies.json`: verandas of villas, a carport, one in the Slottsskogen park, one in the play park. The game draws those under 15 m² with dark felt, also six that are white in the photo.
+- **Left out:** what the photo hides or no longer shows, slivers along eaves, the roofs of tram stops, and what a landmark has already.
+## Botaniska Paviljongen
+The café in the middle of the Botanical Garden (-659,2928), `src/features/landmarks/botanical-pavilion.js`; the map has one outline and one height for it.
+- **Measured** (Baskarta): a hall bent round its yard under one roof that falls from 6.2 m in the north to 3.7 m over the garden; a wing behind it, 4.6 to 3.9 m; an open roof at the western end, 2.6 m over the ground.
+- **Seen** in the aerial photos of 2015 to 2025 and one photo of the yard (2017): pale grey-green sheet, the white awning, red gravel round a small lawn (dark slabs along the front in 2015, gone in 2025), green folding tables and chairs, beds with shrubs.
+- **Guess:** every wall. No photo of them was found: the glass front, the windows under the high edge, boards, doors and all colours of walls. Tables stand about where the photos have them, moved off the paths of the map.
+
+## Yards and panels, the photo of 2025
+- **Lawn between two slabs by Lillängsgatan** (-1369,3268): a mat of green turf in a frame of pale slabs, 6.5 by 8.8 m, timber furniture on it, two tables on the grass south of it. What kind of tables is a guess. `src/yards/anggarden-yards.js`
+- **Courts of the old shooting range and the Botanical Garden's working yard:** gravel, an even grey, not the sand colour that the class `gravel` of the map gives.
+- **Solar panels:** -1401,3493 (the south-eastern slope, with a gap at two roof windows; more on a slope to the south-west that the roof in the game does not have) and four on the southern side of the western gable of -1572,3580. That gable is about 9 m wide and stands out 2 m further than the map's outline, so the panels are smaller here.
