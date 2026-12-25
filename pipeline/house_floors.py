@@ -25,6 +25,8 @@ AREAS = {
     "grimmered-west": ([None], (-5000, 2500, -4000, 5000)),
     # T53
     "krokslatt": (["Krokslätt"], (0, 2300, 3000, 4000)),
+    # T60. With the survey and the ground of STRIPS["farsouth"] in beyond_edge.py, data-raw/city-farsouth: with those of the city it finds none
+    "kaveros": ([None], (-4000, 4860, -1500, 5180)),
     # T48: north of the river. The outlines run on past the box and over the water.
     "hisingen-west": (["Svartedalen", "Kärrdalen", "Jättesten", "Eriksberg", "Kyrkbyn", "Kvillebäcken", None], (-5000, -5000, -2600, 1200)),
     # T66

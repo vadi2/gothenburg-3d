@@ -13,7 +13,7 @@ const DEEP = 1.5, BOX = 1.25, LOGGIA = 0.7, TOWER = 2.5, STRIP = 1.7, BACK = -5;
  * parts of the length, or with `every` of a stretch of about so many metres that repeats. The bays with a door stay as they are on the ground floor.
  * `gallery`: colour of the fronts of open galleries on every floor above the ground, with uprights in `post` about every 6 metres, and brown doors, or with `doors: 0` without: long balconies.
  * `bands`: a band of windows on every floor in `frame`, without it none, about `every` metres long and `gap` from the ends of its stretch, on a wall in this colour or, where it is 1, the house's own brick, 2 its own dark boards;
- * `sill`: colour of a level panel of sheet under the windows of every floor; `line`: a thin level line at each floor; `only`: just on these floors, counted from 0 at the ground, and nothing on the others.
+ * `above`: metres at the bottom that are left bare, for the foot of the house; `sill`: colour of a level panel of sheet under the windows of every floor; `line`: a thin level line at each floor; `only`: just on these floors, counted from 0 at the ground, and nothing on the others.
  * `loggias`: colour of the fronts of `n` stacks of loggias side by side.
  * `stairs`: colour of a tower with the stairs before the wall and a little higher than the roof, with a strip of windows in `edge` up both its sides.
  * `bare`: the house's own brick without windows, or with 2 its own dark boards, with `line` as above; `smooth`: 1 for no moulding along its top.
@@ -91,7 +91,7 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
       const n = Math.max(1, Math.round((b - a) / p.every)), step = (b - a) / n, gap = p.gap ?? 0.35;
       const skin = p.bands === 1 ? brick : p.bands === 2 ? boards : (...at) => { paint(p.bands, 0); flat(...at, 0.02); };
       if (p.only) for (const f of p.only) cover(a, b, f * fh, Math.min(eaves, (f + 1) * fh), skin);
-      else cover(a, b, first * fh, eaves, skin);
+      else cover(a, b, first * fh + (p.above ?? 0), eaves, skin);
       for (let f = first; f < floors; f++) for (let i = 0; i < n && p.frame && (!p.only || p.only.includes(f)); i++) {
         const l = a + i * step + gap, r = a + (i + 1) * step - gap;
         if (free(l, r, f) && over(l, r) < f * fh + 0.9) windows(l, r, f * fh + 0.95, f * fh + 2.25, p.frame, f);

@@ -2,7 +2,8 @@
 // the ice hall in Ruddalen. Outlines and heights: pipeline/beyond_edge.py ... farsouth. What the walls are made of: the city's survey of the district's heritage (Kulturmiljöunderlag Frölunda) and photos (looked at only); roofs, solar cells
 // and balconies: the city's aerial photo of 2025. The walls of works, sheds and the care home are a guess. Kaverös kyrka is in ../../features/landmarks/kaveros-kyrka.js. docs/reference/kaveros-flatas.md
 import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
-import { all, nameLooks, settleHouses } from './settle.js';
+import FLOORS from './floors-kaveros.js';
+import { all, floors, houseAt, nameLooks, settleHouses } from './settle.js';
 
 const RED = ['#8f4f3e', '#894a3a'], CREAM = '#e0d2a8', ORANGE = '#b5613a', PALE = '#dcdad2';
 const rails = (col, more) => ({ cols: [col], every: 3, from: 1, min: 14, ...more });
@@ -15,9 +16,15 @@ const tower = (sheet) => ({ style: LAMELLA, walls: RED, brick: 1, grounded: 1, s
 const YARDS = [[-2670, -4715], [-2690, -4715], [-2650, -4715], [-2670, -4695], [-2670, -4735], [-2640, -4745], [-2640, -4730], [-2640, -4765], [-2640, -4780], [-2640, -4795], [-2665, -4835], [-2675, -4820], [-2650, -4835], [-2680, -4812],
   [-2592, -4870], [-2592, -4840], [-2592, -4855], [-2592, -4885], [-2592, -4900], [-2607, -4870], [-2577, -4870]];
 const long = (more) => ({ style: LAMELLA, walls: [ORANGE], plain: 1, grounded: 1, sober: 1, roof: 'gabled', pitch: 0.22, sheet: '#606e79', foot: [0.9, '#a5a39b'], ...more, dress: { fronts: [
-  { yards: YARDS, min: 9, parts: [{ from: 0, upto: 1, bands: '#e3e2dc', every: 4.2, gap: 1, frame: '#8c3f2e' }, { from: 0, upto: 1, gallery: '#dcdcd6', post: '#c9c9c3' }] },
-  { yards: YARDS, away: 1, min: 18, parts: [{ from: 0, upto: 1, bands: ORANGE, every: 9, gap: 0.25, frame: '#e4e2da' }] }] } });
+  { yards: YARDS, min: 9, parts: [{ from: 0, upto: 1, bands: '#e3e2dc', above: 0.9, every: 4.2, gap: 1, frame: '#8c3f2e' }, { from: 0, upto: 1, gallery: '#dcdcd6', post: '#c9c9c3', doors: 0 }] },
+  { yards: YARDS, away: 1, min: 18, parts: [{ from: 0, upto: 1, bands: ORANGE, above: 0.9, every: 9, gap: 0.25, frame: '#e4e2da' }] }] } });
+/** A field of solar cells on the slope above the wall from (x0, z0) to (x1, z1), the house on its left; from `d0` m off its start to `d1` m before its end. */
+const field = (x0, z0, x1, z1, d0 = 2, d1 = 2) => {
+  const l = Math.hypot(x1 - x0, z1 - z0), [ux, uz] = [(x1 - x0) / l, (z1 - z0) / l], at = (s, up) => [x0 + ux * s + uz * up, z0 + uz * s - ux * up];
+  return { at: [at(d0, 1.1), at(l - d1, 1.1), at(l - d1, 4.3), at(d0, 4.3)], rows: 3, cols: Math.round((l - d0 - d1) / 3.5), fill: [0.95, 0.98] };
+};
 const SUN = { solar: { to: [0, -1] } };
+const basun = (cells) => home([CREAM, '#dccb9c'], '#c4693f', { pitch: 0.36, bend: 1, cells, balcony: rails('#d9d2bd', { to: [-0.7, -0.7] }) });
 const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, cap: felt, ...more });
 const garages = works('#a9a69d', '#6a7076', { noPlant: 1 });
 const boards = (wall, sheet, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'gabled', pitch: 0.25, sheet, ...more });
@@ -25,17 +32,19 @@ const shed = { style: PLAIN, walls: ['#6f5a47'], roof: 'flat', felt: '#565c60', 
 
 const { LOOKS, named } = nameLooks('kaveros', [
   // Barytongatan, 1964: brick, four floors, dark roofs
-  [-2864.1, 4809.1, sheeted('#434b53', { pitch: 0.25, balcony: rails('#d8d8d2', { court: 1 }) })], [-2788.7, 4831.8, sheeted('#434b53', { pitch: 0.25, balcony: rails('#d8d8d2') })], [-2850, 4864, sheeted('#434b53', { pitch: 0.25, balcony: rails('#d8d8d2', { to: [0.2, -1] }) })],
+  ...floors(4, [[-2864.1, 4809.1, sheeted('#434b53', { pitch: 0.25, balcony: rails('#d8d8d2', { court: 1 }) })], [-2788.7, 4831.8, sheeted('#434b53', { pitch: 0.25, balcony: rails('#d8d8d2') })], [-2850, 4864, sheeted('#434b53', { pitch: 0.25, balcony: rails('#d8d8d2', { to: [0.2, -1] }) })]]),
   // Konsertgatan
-  ...all(long(SUN), [[-2696.1, 4682.4], [-2584.4, 4817.1], [-2593.6, 4917], [-2655.8, 4857.6], [-2696.3, 4751.4]]),
+  ...floors(3, [...all(long(SUN), [[-2696.1, 4682.4], [-2584.4, 4817.1], [-2593.6, 4917], [-2655.8, 4857.6], [-2696.3, 4751.4]]),
   [-2690.2, 4831.1, long({ solar: { to: [-1, 0] } })],
-  ...all(long(), [[-2646.3, 4679.9], [-2617.1, 4701.4], [-2614.3, 4745.8], [-2611.7, 4792], [-2557.3, 4838.3], [-2559.5, 4890.9], [-2627.7, 4886.5], [-2717.2, 4716.9]]),
+  ...all(long(), [[-2646.3, 4679.9], [-2617.1, 4701.4], [-2614.3, 4745.8], [-2611.7, 4792], [-2557.3, 4838.3], [-2559.5, 4890.9], [-2627.7, 4886.5], [-2717.2, 4716.9]])]),
   // Musikvägen and Klarinettgatan, 1961: two long curved houses and the towers in their bend
   [-3292, 5172, brick('#a34a35', { balcony: rails(PALE, { court: 1 }) })], [-3054, 5089, brick('#a8694a', { balcony: rails(PALE, { court: 1 }) })],
-  [-3226, 5164, tower('#a3c4ae')], [-3173, 5140, tower('#a3c4ae')], [-3128, 5094, tower('#7c878a')], [-3087, 5136, tower('#7c878a')],
+  ...floors(12, [[-3226, 5164, tower('#a3c4ae')], [-3173, 5140, tower('#a3c4ae')], [-3128, 5094, tower('#7c878a')], [-3087, 5136, tower('#7c878a')]]),
   [-3010, 5047, brick('#a5603f', { balcony: rails(PALE, { court: 1 }) })],
   // Basungatan, 1953: eight floors of render, with solar cells on both slopes
-  ...all(home([CREAM, '#dccb9c'], '#c4693f', { pitch: 0.36, solar: { to: [-0.7, -0.7] }, balcony: rails('#d9d2bd', { to: [-0.7, -0.7] }) }), [[-2930, 4954], [-2807, 5018]]),
+  [-2930, 4954, basun([field(-3018.5, 4886.6, -2964.9, 4916, 6), field(-2963.7, 4915, -2921.5, 4952), field(-2920.3, 4950.9, -2860.3, 5016.8, 2, 3),
+    field(-2840.7, 5021, -2912.7, 4942.8, 7), field(-2913.9, 4943.7, -2957.3, 4905.7), field(-2958.4, 4906.8, -3013.3, 4876.8, 2, 6)])],
+  [-2807, 5018, basun([field(-2839.6, 4989.3, -2799.3, 5028.4, 6), field(-2799.3, 5028.4, -2783.9, 5055, 3, 6), field(-2774, 5048.9, -2790.5, 5020.7, 6, 3), field(-2790.5, 5020.7, -2831.9, 4980.5, 2, 6)])],
   // Flöjtgatan, 1953: three floors, blue balconies
   ...all(brick('#8a5547', { balcony: rails('#5f7f9c') }), [[-2720, 4957], [-2669, 4994], [-2720, 5029], [-2700, 5155]]),
   [-2876, 5137, brick('#96604b', { balcony: rails('#c9c4b4') })],
@@ -54,4 +63,16 @@ const { LOOKS, named } = nameLooks('kaveros', [
 ]);
 export { LOOKS };
 
-export const settle = (buildings) => settleHouses(buildings, named, LOOKS);
+const ACROSS = [[-3292, 5172], [-2700, 5155], [-2096, 5155]]; // they stand across the end of the height grid, z 5168
+
+/** Looks for Kaverös; ground floors for Flatås too. */
+export function settle(buildings) {
+  for (const b of buildings) {
+    const [x, y] = b.r[0];
+    if (x < -40000 || x > -14000 || y > -48000 || b.mh) continue;
+    const floor = houseAt(FLOORS, b.r[0]);
+    if (floor) b.floor = floor[2];
+    if (houseAt(ACROSS, b.r[0])) b.deep = 3;
+  }
+  return settleHouses(buildings, named, LOOKS);
+}

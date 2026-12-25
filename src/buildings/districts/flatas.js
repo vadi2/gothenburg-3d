@@ -2,7 +2,7 @@
 // Outlines and heights: pipeline/beyond_edge.py ... farsouth. Roofs, solar cells and which side is the yard are read off the city's aerial photo of 2025. Towards the streets the old blocks are of yellow brick with dark windows; their yard fronts, with
 // pale sheet under long windows, red-brown boards between these and glazed loggias, are drawn after photos taken in four of the yards (looked at only). Taken to be so in all of them. docs/reference/kaveros-flatas.md
 import { INDUSTRY, LAMELLA } from '../styles.js';
-import { all, nameLooks, settleHouses } from './settle.js';
+import { all, floors, nameLooks, settleHouses } from './settle.js';
 
 const BRICK = ['#c2a987', '#bba17e'], RUST = '#96503a', SHEET = '#c6c8c4', FRAME = '#3b342f', BROWN = '#6c6663';
 /** The middle lines of a yard from corner to corner, as points [east, north] for `yards` in gallery-fronts.js; x east and z south in m. */
@@ -24,7 +24,7 @@ const block = (felt, corners) => {
 const common = { style: LAMELLA, walls: BRICK, brick: 1, plain: 1, roof: 'gabled', pitch: 0.3, sheet: '#34383c', hearth: 0, stack: 0 };
 const flat = (walls, felt, more) => ({ style: LAMELLA, walls: [walls], roof: 'flat', felt, cap: '#e2e2dd', fresh: 1, grounded: 1, noPlant: 1, balcony: { cols: ['#c9b8ae'], every: 2 }, ...more });
 const RED = '#b0675a', OCHRE = '#d0b17c', WHITE = '#dcdad2', TOP = [3, 1.6, '#e3e3de'];
-/** The four point houses with solar cells; one is red with a pale top floor in a photo, the walls of the others are a guess. */
+/** The three point houses, their roofs in the blue-grey of the solar cells on them; one is red with a pale top floor in a photo, the walls of the others are a guess. */
 const point = (wall) => flat(wall, '#6d7a84', { set: TOP });
 const tiled = flat(WHITE, '#c05f3c', { roof: 'gabled', tiles: 1, pitch: 0.25, balcony: { cols: ['#c9cccb'], every: 2, to: [-1, 0] } });
 const teal = flat(WHITE, undefined, { roof: 'gabled', pitch: 0.15, sheet: '#7d99a3' });
@@ -33,13 +33,13 @@ const shed = { style: INDUSTRY, walls: ['#8b7a66'], roof: 'flat', felt: '#5d6468
 
 const { LOOKS, named } = nameLooks('flatas', [
   // The blocks, from north to south
-  ...[[-2033.2, 4763.1, block('#5e5d60', [[-2090, 4745, -2000, 4775]])], [-2121, 4808.6, block('#4c555c', [[-2116, 4808, -2106, 4812]])],
+  ...floors(4, [[-2033.2, 4763.1, block('#5e5d60', [[-2090, 4745, -2000, 4775]])], [-2121, 4808.6, block('#4c555c', [[-2116, 4808, -2106, 4812]])],
     [-1961, 4884, block(BROWN, [[-2010, 4860, -1940, 4890]])], [-2070, 4914, block('#726a64', [[-2088, 4870, -2045, 4920]])],
     [-2180, 5025, block(BROWN, [[-2200, 4905, -2160, 4950], [-2208, 5002, -2170, 5046], [-2222, 5100, -2182, 5172]])],
     [-1973, 4984, block('#777068', [[-2025, 4960, -1940, 5005]])], [-2078, 5004, block('#5c5753', [[-2100, 4976, -2045, 5025]])],
     [-2301, 5033, block(BROWN, [[-2365, 4985, -2318, 5028], [-2262, 4990, -2235, 5075]])], [-2414, 5069, block(BROWN, [[-2430, 4982, -2395, 5058], [-2442, 5112, -2405, 5152]])],
     [-1983, 5085, block('#4f5a64', [[-2035, 5062, -1950, 5108]])], [-2092, 5119, block('#c0714c', [[-2115, 5085, -2070, 5180]])], [-2096, 5155, block('#69645f', [[-2115, 5085, -2070, 5180]])],
-    [-2354, 5125, block(BROWN, [[-2390, 5082, -2342, 5160]])], [-2266, 5150, block(BROWN, [[-2282, 5122, -2240, 5170]])]].map((row) => [...row, undefined, undefined, undefined, 4]), // four floors
+    [-2354, 5125, block(BROWN, [[-2390, 5082, -2342, 5160]])], [-2266, 5150, block(BROWN, [[-2282, 5122, -2240, 5170]])]]),
   ...all(common, [[-2351, 4981], [-2226, 4994], [-2393, 5035], [-2232, 5052], [-2375, 5109], [-2215, 5129]]),
   // The new quarter
   [-2384, 4893, flat(OCHRE, '#8d9296', { set: TOP })], [-2414, 4915, flat(RED, '#85898c', { set: TOP })], [-2360, 4905, flat(RED, '#8d9296', { set: TOP })], [-2381, 4938, flat(OCHRE, '#85898c', { set: TOP })],
