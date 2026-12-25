@@ -1,4 +1,4 @@
-// Fences read off the city's aerial photo of 2025 (CC0) and the map by hand, where pipeline/plot_edges.py has no district. The same form as public/data/plot-edges.json, in decimetres, x east and y north.
+// Fences read off the city's aerial photo of 2025 (CC0) and the map by hand, where pipeline/plot_edges.py has no district or the survey lacks them. The same form as public/data/plot-edges.json, in decimetres, x east and y north.
 import { COURT_EDGES } from './karralund-courts.js';
 
 const none = { wall: [], blocks: [], fence: [], steel: [], railing: [], hedge: [] };
@@ -16,6 +16,14 @@ export const TRACED = {
     ...none, area: [21000, -39800, 22100, -39800, 22100, -40500, 21000, -40500],
     look: { tall: 0.8, luck: 0.2 },
     wall: [[8, 21825, -39972, 21892, -40303]], steel: [[21825, -39972, 21892, -40303]],
+  },
+  // The low hedge on Stora Nygatan's little square, seen in the photo; the bench beside it is not there yet
+  'Stora Nygatan': { ...none, look: { h: 0.8 }, area: [3130, -3160, 3210, -3160, 3210, -3310, 3130, -3310], hedge: [[3170, -3185, 3173, -3295]] },
+  // Low hedges round the lawns on Arkivgatan's west side, towards the street
+  'Arkivgatan': {
+    ...none, look: { h: 0.7 }, // m, a guess
+    area: [5760, -10080, 5870, -10080, 5870, -10720, 5740, -10720],
+    hedge: [[5853, -10105, 5850, -10240], [5833, -10437, 5829, -10480], [5827, -10495, 5821, -10585], [5817, -10606, 5809, -10700]],
   },
   // Krokslätt north of z 2300 (T65), docs/reference/krokslatt-north.md: the wall round the open store behind the shed at Södra vägen, 18 dm high by its shadow, and the hedge at the paved corner of Olofshöjd's court.
   'Södra vägen, open store': { ...none, area: [13870, -14735, 13975, -14690, 14020, -14810, 13930, -14860], wall: [[18, 13873, -14744, 13935, -14845, 14005, -14808, 13966, -14736]] },
