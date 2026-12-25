@@ -36,7 +36,6 @@ export const LOOKS = {
   toltorpRowHouses: slab('#cdb27a', { brick: 1, plain: 1 }),
   toltorpBlueVilla: villa('#7d8a9b'),
   toltorpWhiteVilla: villa('#e4e4e0'),
-  toltorpBrickSchool: { style: LAMELLA, walls: ['#7c4d40'], brick: 1, plain: 1, fresh: 1 },
 };
 
 const HOUSES = [
@@ -49,7 +48,7 @@ const HOUSES = [
   [765, 3724, 'toltorpHighYellow'], [706, 3789, 'toltorpHighYellow'], [667, 3825, 'toltorpOchre'], [709, 3859, 'toltorpOchre'],
   [747, 3842, 'toltorpNewBlock'], [751, 3836, 'toltorpNewTop'],
   [865, 3950, 'toltorpRowHouses'], [891, 3975, 'toltorpRowHouses'], [917, 3999, 'toltorpRowHouses'], [943, 4024, 'toltorpRowHouses'],
-  [963, 3961, 'toltorpBlueVilla'], [944, 3945, 'toltorpWhiteVilla'], [970, 4096, 'toltorpBrickSchool'],
+  [963, 3961, 'toltorpBlueVilla'], [944, 3945, 'toltorpWhiteVilla'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
