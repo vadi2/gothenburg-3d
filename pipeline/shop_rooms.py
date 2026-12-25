@@ -117,6 +117,17 @@ def cell(room, name, middle, w, h):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 
+def without_thin(r, wide):
+    """The distances `r` without what is narrower than `wide` pixels, unless it is part of something broader (an ear, a leg). Rays would
+    catch only pieces of a pole: better to leave it on the wall."""
+    def spread(a, size, kind):  # nothing stands outside the picture
+        return np.asarray(Image.fromarray(np.pad(a, size, constant_values=255)).filter(kind(size)))[size:-size, size:-size]
+    broad = spread(spread(r, wide, ImageFilter.MaxFilter), wide, ImageFilter.MinFilter)
+    for _ in range(2 * wide):
+        broad = np.maximum(spread(broad, 3, ImageFilter.MinFilter), r)
+    return broad
+
+
 def depth(room, name, middle, w, h, spaces):
     """The alpha of a cell. In 64 steps: finer ones would cost more bytes and not show."""
     pano = panorama(name)
@@ -127,10 +138,12 @@ def depth(room, name, middle, w, h, spaces):
     c = np.sqrt(1 - y * y)
     r = room_depth.ratios(a, spaces[room], np.stack([x * c, y, np.sqrt(1 - x * x) * c], -1))
     # The net draws outlines as a slope of a few pixels, where there is a jump: each pixel there goes to one side, the nearer one if in doubt, so no
-    # rim of a thing is left on the wall. Then a pixel of blur, or the outlines would be stairs.
-    seen = Image.fromarray((r * 255).round().astype(np.uint8))
+    # rim of a thing is left on the wall. Then the median, for that leaves ragged outlines, and a pixel of blur, or the outlines would be stairs.
+    seen = Image.fromarray(without_thin((r * 255).round().astype(np.uint8), 2 * round(w / 200) + 1))
+    r = np.asarray(seen) / 255
     near, far = (np.asarray(seen.filter(f(5))) / 255 for f in (ImageFilter.MinFilter, ImageFilter.MaxFilter))
     r = np.where(far - near < 0.16, r, np.where(r - near < 0.7 * (far - near), near, far))
+    r = np.asarray(Image.fromarray((r * 255).round().astype(np.uint8)).filter(ImageFilter.MedianFilter(2 * round(w / 200) + 1))) / 255
     k = np.exp(-0.5 * (np.arange(-3, 4) / (w / 640)) ** 2)
     for axis in (0, 1):
         r = np.apply_along_axis(lambda line: np.convolve(np.pad(line, 3, 'edge'), k / k.sum(), 'valid'), axis, r)

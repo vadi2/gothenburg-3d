@@ -46,9 +46,9 @@ vec2 shopCell(int room, vec3 h) {
 }
 /** How far what the camera saw there is, as a share of the way to the walls: the alpha of the picture. */
 float shopSeen(vec2 at) { return 0.2 + 0.8 * (textureLod(shopPhotos, at, 0.0).a * 255.0 - 128.0) / 127.0; }
-/** Is the point h behind what the camera saw in that direction? */
-bool shopBehind(int room, vec2 cell, vec2 size, vec4 s, vec3 h) {
-  float seen = shopSeen((cell + shopCell(room, h)) / size);
+/** Is the point h behind what the camera saw in that direction? solid: 1 where that is, 0 on the wall behind it. */
+bool shopBehind(int room, vec2 cell, vec2 size, vec4 s, float solid, vec3 h) {
+  float seen = mix(1.0, shopSeen((cell + shopCell(room, h)) / size), solid);
   return seen < 0.985 && max(abs(h.x) / s.x, max(h.y < 0.0 ? -h.y / s.z : h.y / s.w, h.z / s.y)) > seen;
 }
 bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
@@ -57,19 +57,20 @@ bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
   if (k < 0 || shopPhotoOn < 0.5) return false;
   vec4 s = SPACE_OF[k];
   vec3 p = vec3(o.x - 0.5 * w, o.y - 0.44 - s.z, 0.0); // from the lens, which stood in the middle just behind the glass
-  p = vec3(p.xy * 0.45, 0.0); // the walls are a plain box, so furniture smears when seen from far beside the lens: go only part of the way
+  p = vec3(p.xy * 0.45, 0.0); // from far beside the lens one would look behind things, where the camera saw nothing: go only part of the way
   p.y = max(p.y, 0.02 - s.z);
   vec3 away = vec3(d.x < 0.0 ? min(d.x, -1e-4) : max(d.x, 1e-4), d.y < 0.0 ? min(d.y, -1e-4) : max(d.y, 1e-4), d.z);
   vec3 t = (vec3(away.x > 0.0 ? s.x : -s.x, away.y > 0.0 ? s.w : -s.z, s.y) - p) / away;
   float far = min(t.x, min(t.y, t.z));
   vec2 cell = vec2(float(k % ${COLUMNS}), float(${ROWS - 1} - k / ${COLUMNS})), size = vec2(${f(COLUMNS)}, ${f(ROWS)}), at = shopCell(room, p + away * far);
   vec2 gx = dFdx(at) / size, gy = dFdy(at) / size; // of the box: what stands in the room has edges
-  if (fwidth(o.y) < 0.03) { // close by: go along the ray until something in the room is in the way
+  float solid = 1.0 - smoothstep(0.02, 0.03, fwidth(o.y)); // things come away from the wall as one gets nearer, without a jump
+  if (solid > 0.0) { // go along the ray until something in the room is in the way
     float from = 0.0;
     for (int i = 1; i <= SHOP_STEPS; i++) {
       float to = far * float(i) / float(SHOP_STEPS);
-      if (shopBehind(room, cell, size, s, p + away * to)) {
-        for (int j = 0; j < 5; j++) { float mid = 0.5 * (from + to); if (shopBehind(room, cell, size, s, p + away * mid)) to = mid; else from = mid; }
+      if (shopBehind(room, cell, size, s, solid, p + away * to)) {
+        for (int j = 0; j < 5; j++) { float mid = 0.5 * (from + to); if (shopBehind(room, cell, size, s, solid, p + away * mid)) to = mid; else from = mid; }
         // Did the ray slip behind an outline? What is there the camera did not see: go on with what is beside it, instead of with the thing itself.
         vec2 there = shopCell(room, p + away * to), along = there - shopCell(room, p + away * max(to - 0.05 * far, 0.0));
         along *= 0.006 / max(length(along), 1e-5);
