@@ -14,7 +14,7 @@ from cycle_paths import line_of
 
 NOT_DRIVEN = {"footway", "path", "steps", "cycleway", "pedestrian", "bridleway", "track"}  # as in street-stone.js
 SETTS = {"sett", "cobblestone", "unhewn_cobblestone"}
-NEAR, SHORT = 5.0, 15.0  # m; street_middles.py moves streets by a few metres
+NEAR, SHORT = 6.0, 15.0  # m; street_middles.py moves streets by a few metres
 ALONG = 0.9              # cosine of the angle up to which a way beside a street is the street itself
 
 

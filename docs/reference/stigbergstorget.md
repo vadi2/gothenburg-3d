@@ -39,3 +39,23 @@ Three parts, side by side from east to west (w), places read off the air photo, 
 
 ## The lawn by the museum, -2046,904 facing yaw 122 (T46)
 Two low **curved steps of granite** in the slope, granite busts on tall dark pillars under the trees (w), a red bench, a gravel path with an edge of setts. *Game* (again on 43847963): lawn with flowers, a little rock and trees 5 to 15 m apart (a); no steps, busts or gravel path in this view. The view to the square is more open in reality.
+
+## Bangatan and the ferry quay from the air
+Source: [tunnel-report], page 24: one large air photo towards the south, early summer (a), from about -1880,420, 330 m up (a: fitted by eye). *Game* = Standard on 0bc3686a from there, and closer from -1890,1010, 230 m up, facing yaw 188 (again on a254ae0f, unchanged).
+- **Five alike white slabs stand end-on in a row along Bangatan's west side** (T39): -1892,1243; -1883,1291; -1874,1338; -1864,1387, and the next to the south. Eight to nine floors (a), **smooth white walls**, small dark windows in even rows,
+  flat grey roof with **one more storey set back in dark brown sheet** along the middle. *Game*: the first is yellow brick, the next two dark red brick, the last two pale grey, all with plain flat roofs.
+- **The long low slab behind them** (-1944,1296) is **white** too, five floors, long rows of balconies on the side to the yard, grey low roof; *game*: red brick under a blue-grey ridged roof. The detached white block (-1945,1227) is right, but real has a wide stack of balconies on its eastern side (a).
+- **East side of Bangatan opposite** (about -1818,1298 to -1797,1381): three blocks in **dark grey-brown** with white ends (a: painted or clad) and flat dark roofs; *game*: yellow and red brick.
+- **The hill under Masthuggskyrkan**: dark grey rock with **low green scrub over about half of it**, closed trees down the slopes to Bangatan. *Game*: pale bare rock with single small trees (T02, T46).
+- **The gardens south of the square** (about -1990,1090) are closed old trees with small brown roofs between them; the game has trees there too, but lawn shows between.
+
+**The old ferry terminal on Masthuggskajen** (T08), -1730,731: **a long white building of two floors**, dark ribbon windows on both floors, flat dark grey roof with boxes and pipes, a square canopy on posts at its east end over the cars' lane; beside it a small white house of one floor (-1762,712).
+*Game* (from -1700,560, 60 m up, facing yaw 190): the long one is **orange-red brick with single white-framed windows** and a grey ridged roof, the canopy green; the small one has two floors with a hipped roof.
+Along the quay west of it stand **about fifteen lorries and trailers**, white, yellow and blue, side by side in slanting bays; cars in rows by the terminal (T14). *Game*: a few cars and boats.
+Whether the ferry line still uses it is not written; the photo is not dated.
+
+**Amerikaskjulet** from the river ([tunnel-report], page 27): **white plaster, clean and cool** (`#acb6c1` under cloud), small-paned windows, on the roof a row of white boxes with plant. The block round a yard beside the square (-1960,864) is yellow-brown brick from this side as well, on a wall of dark blasted rock.
+
+**Kunskapsgatan at Lindholmen** (T43, T01), same report, page 26; about -1990,330 (a): the street is asphalt worn through to **small setts in large irregular patches**. On its west side a cutting in dark rock `#363632`, 5 to 7 m high (a), part of it under grey **steel netting**,
+on top a wall of ribbed grey-brown concrete `#8e8378`; in the rock a **double door of blue-green steel** `#4b5d63` about 4 m wide (a) under a flat arch, with a rusty pipe beside it, one of two (w).
+*Game* (-1990,310 facing yaw 188): the cutting is there and looks good, paler and with moss; no wall on top, netting, doors or setts.
