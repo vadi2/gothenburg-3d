@@ -17,22 +17,32 @@ export const LOOKS = {
   flojShed: hall(['#8f9493'], { felt: '#70787a', noPlant: 1, hall: 1 }),
   flojTwoTone: ridged(['#c2b59b'], { hall: 2, pitch: 0.16, sheet: '#969c9a', sheetBy: { col: '#5e463c', at: [EAST] } }),
   // Gables and valleys under slate-grey sheet.
-  flojSlate: ridged(['#8a5244'], { brick: 1, hall: 2, wings: 1, pitch: 0.34, sheet: '#4d5053' }),
+  flojSlate: ridged(['#8a5244'], { brick: 1, hall: 2, wings: 1, hipAt: [2800, 3730], pitch: 0.34, sheet: '#4d5053' }),
+  flojLean: hall(['#8a5244'], { brick: 1, hall: 1, felt: '#566260', noPlant: 1 }),
+  // The next two are built into the bank between two streets: four storeys to the lower one in the west, one to the upper one.
   // Pale green, a long box with a lower one at its north end, solar panels at the south.
   flojGreen: hall(['#d3d4d1'], {
-    felt: GREEN, cap: GREEN_EDGE, noPlant: 1, solar: { at: [[2791.8, 3744.4, 2799.2, 3740.6, 5]] },
-    tower: [step(9.6, GREEN, GREEN_EDGE, 2775, 3706.6, 2783.6, 3702.2, 2799.6, 3737.4, 2791.4, 3741.2), step(9, GREEN, GREEN_EDGE, 2773.2, 3701.2, 2781.4, 3696.8, 2783.9, 3701.4, 2775.6, 3706)],
+    street: 1, hall: 4, felt: GREEN, cap: GREEN_EDGE, noPlant: 1, solar: { at: [[2791.8, 3744.4, 2799.2, 3740.6, 5]] },
+    tower: [step(15.6, GREEN, GREEN_EDGE, 2775, 3706.6, 2783.6, 3702.2, 2799.6, 3737.4, 2791.4, 3741.2), step(15, GREEN, GREEN_EDGE, 2773.2, 3701.2, 2781.4, 3696.8, 2783.9, 3701.4, 2775.6, 3706)],
   }),
+  flojBank: hall(['#c9cbca'], { street: 1, hall: 4, felt: '#8a8a87' }),
+  flojBankLow: hall(['#c9cbca'], { street: 1, hall: 3, felt: '#8a8a87' }),
   // The northern half grey, the southern one white and a little higher, with a stair house at its east side.
   flojHalves: hall(['#d3d4d1', '#c9cbca'], {
-    felt: '#a4aaaa', cap: '#c9cccb',
-    tower: [step(10, WHITE, WHITE, 2811.8, 3788.4, 2831.6, 3779.6, 2840.6, 3799.8, 2836.7, 3801.5, 2838.4, 3805.3, 2834.8, 3806.9, 2838.5, 3815.2, 2826.4, 3820.7), step(12, '#a4aaaa', WHITE, 2830.6, 3797.4, 2837, 3794.6, 2839, 3799.8, 2832.8, 3802.6)],
+    street: 1, hall: 4, felt: '#a4aaaa', cap: '#c9cccb',
+    tower: [step(15.9, WHITE, WHITE, 2811.8, 3788.4, 2831.6, 3779.6, 2840.6, 3799.8, 2836.7, 3801.5, 2838.4, 3805.3, 2834.8, 3806.9, 2838.5, 3815.2, 2826.4, 3820.7), step(17.9, '#a4aaaa', WHITE, 2830.6, 3797.4, 2837, 3794.6, 2839, 3799.8, 2832.8, 3802.6)],
   }),
 };
 
 // Middle of each house (x east, z south, metres), look, height in decimetres.
 const HOUSES = [
-  [2718, 3674, 'flojLong', 90], [2705, 3647, 'flojAnnexe'], [2691.8, 3625.8, 'flojShed'], [2752, 3674, 'flojTwoTone'], [2729.8, 3752.4, 'flojSlate'], [2785, 3724, 'flojGreen', 78], [2821, 3790, 'flojHalves', 95],
+  [2718, 3674, 'flojLong', 90], [2705, 3647, 'flojAnnexe'], [2746, 3646, 'flojBank', 151, 1], [2745, 3659, 'flojBankLow', 97, 1], [2691.8, 3625.8, 'flojShed'], [2752, 3674, 'flojTwoTone'], [2729.8, 3752.4, 'flojSlate'], [2722.6, 3760, 'flojLean'], [2785, 3724, 'flojGreen', 138], [2821, 3790, 'flojHalves', 154],
 ];
 
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+const GATES = [2822.4, 3811.5, 2813.6, 3791.4, 2806.4, 3774.9]; // of flojHalves, on the lower street: a guess
+
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (b.look === 'flojHalves') b.doors = GATES;
+  return found;
+}
