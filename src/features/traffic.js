@@ -1190,7 +1190,7 @@ function meet(a, b, big) {
 function hasPassed(o, h, path, big) {
   const k = h.path.lanes.indexOf(o.lane), tail = o.type.length / 2;
   if (k < 1) return false;
-  if (path.lanes.indexOf(o.lane) > 0) return o.s > tail + 1; // ahead of us on the same way: follow it
+  if (path.lanes.indexOf(o.lane) > 0 && (!o.lane.wide || o.side === path.side)) return o.s > tail + 1; // ahead of us on the same way: follow it
   let at = Math.min(6, h.path.lanes[0].length) + o.s;
   for (let i = 1; i < k; i++) at += h.path.lanes[i].length;
   return at - tail - 1 > lastMeeting(h.path, path, big);
