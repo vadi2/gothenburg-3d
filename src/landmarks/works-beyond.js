@@ -76,11 +76,12 @@ function drums(ctx, tanks, feet) {
   return mesh;
 }
 
+const wayOf = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
 const wide = ({ n, apart = 0.55 }) => n * apart;
-/** The stretches between two bends of a rack: its ends, the way along, and in how many spans of about 9 m it is divided. */
+/** The stretches between two bends of a rack: its ends, the way along, in how many spans of about 9 m it is divided, and where a pipe 1 m to the side of the middle lies at either end, so that it meets the next stretch in the bend. */
 const stretches = ({ at }) => at.slice(1).map((b, i) => {
-  const a = at[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  return { a, b, u: [(b[0] - a[0]) / l, (b[1] - a[1]) / l], k: Math.max(1, Math.round(l / 9)) };
+  const a = at[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = wayOf(a, b), side = (v) => { const c = 1 + u[0] * v[0] + u[1] * v[1]; return [-(u[1] + v[1]) / c, (u[0] + v[0]) / c]; };
+  return { a, b, u, ends: [side(i ? wayOf(at[i - 1], a) : u), side(at[i + 2] ? wayOf(b, at[i + 2]) : u)], k: Math.max(1, Math.round(l / 9)) };
 });
 
 /** Where the racks of pipes stand on the ground: the place, the height of the beam under the pipes, the width of the rack, the way along. */
@@ -93,9 +94,9 @@ const legsOf = ({ x, z, y, w, u }) => (y > 2 ? [-1, 1].map((s) => [x - u[1] * s 
 
 function pipes(p, to, ground, racks, posts) {
   // Heights follow the ground from support to support, so that no pipe dives into a slope.
-  for (const rack of racks) for (const { a, b, u, k } of stretches(rack)) for (let j = 0; j < k; j++) for (let s = 0; s < rack.n; s++) {
+  for (const rack of racks) for (const { a, b, u, ends, k } of stretches(rack)) for (let j = 0; j < k; j++) for (let s = 0; s < rack.n; s++) {
     const off = ((s + 0.5) / rack.n - 0.5) * wide(rack), r = rack.r ?? (s % 3 ? 0.13 : 0.2);
-    const [q, e] = [j / k, (j + 1) / k].map((t) => { const [x, z, y] = mix(a, b, t); return to(x - u[1] * off, ground(x, z) + y + Math.max(0.18, rack.r ?? 0), z + u[0] * off); });
+    const [q, e] = [j / k, (j + 1) / k].map((t) => { const [x, z, y] = mix(a, b, t), [sx, sz] = ends[t] ?? [-u[1], u[0]]; return to(x + sx * off, ground(x, z) + y + Math.max(0.18, rack.r ?? 0), z + sz * off); });
     p.limb(q, e, r, r, rack.r ? TIN : s % 2 ? PIPE : STEEL, rack.r ? 10 : 6);
   }
   for (const post of posts) {

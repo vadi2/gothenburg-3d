@@ -25,6 +25,8 @@ const BASINS = [
 const ROUND = [[-4513.5, 1231.9, 12.4, 24.5, 26.5, WHITE], [-4485.2, 1234.2, 12.4, 24.5, 26.5, WHITE], [-4487.2, 1209, 9.5, 14.6, 16, TIN], [-4540.2, 1237.8, 5.5, 10.4, 11.6, paint('#9fb7a2', 'smooth')]];
 const TOWER = { at: [-4499.1, 1230.5], half: [2.9, 2], high: 30.6 }; // stairs and lift between the two digesters
 
+const COOLER = { at: [-4315.45, 1109.4], u: [0.802, 0.597], high: 7.9 }; // six fans on the roof of the plant by the workshops
+
 export default {
   name: 'rya-sewage',
   order: 13, // as rya-harbour.js
@@ -35,7 +37,7 @@ export default {
         for (const basin of BASINS) solid(cornersOf(basin).flat(), 4);
         for (const [x, z, r, high] of ROUND) solid([...circle(x, z, r, 24)], high);
       },
-      draw(p, to, ground) { for (const basin of BASINS) pools(p, to, ground, basin); round(p, to, ground); },
+      draw(p, to, ground) { for (const basin of BASINS) pools(p, to, ground, basin); round(p, to, ground); fans(p, to, ground); },
       fine(p, to) { for (const basin of BASINS) railings(p, to, basin); },
     });
   },
@@ -79,6 +81,11 @@ function railings(p, to, basin) {
   const e = 0.15;
   rail(e, e, long - e, e); rail(long - e, e, long - e, deep - e); rail(long - e, deep - e, e, deep - e); rail(e, deep - e, e, e);
   for (const [s0, s1, t0, t1] of basin.pools) { rail(s0 - e, t0 - e, s1 + e, t0 - e); rail(s0 - e, t1 + e, s1 + e, t1 + e); }
+}
+
+function fans(p, to, ground) {
+  const spot = spotOf(COOLER), y = ground(...COOLER.at) + COOLER.high;
+  for (const s of [-4.4, 0, 4.4]) for (const t of [-1.7, 1.7]) { const [x, z] = spot(s, t); p.cyl(1.3, 1.3, 1, 14, TIN, ...to(x, y, z)); p.cyl(1.1, 1.1, 0.04, 14, DARK, ...to(x, y + 0.52, z)); }
 }
 
 function round(p, to, ground) {
