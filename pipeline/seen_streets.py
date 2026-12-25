@@ -1,0 +1,116 @@
+"""Single streets and paths that lie elsewhere on the city's aerial photo of 2025 (CC0) than on the map (T45).
+
+Usage: python3 -I pipeline/seen_streets.py public/data        (after build_city.py, which calls fix(); running it twice changes nothing)
+
+A cause that many streets share belongs in street_middles.py, street_widths.py or path_edges.py. This is for what only an eye finds.
+"""
+import json, math, pathlib, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import pack
+
+NEAR = 3.0  # m: the steps before this one may have moved an end by as much
+
+# World metres, x east and z south, as in the game's address. "ends": where the map has the two ends. "line": where it runs instead.
+# "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
+# "c", "w" (dm) and "s" (surface, see path_surfaces.py) are set as they stand. "split": first cut in two at this point of the map's line. "drop": it is not there.
+SEEN = [
+    # Kallebäcks Torggata winds between the beds and the houses; the map has it straight, through the beds
+    {"ends": [(2597.0, 3001.2), (2622.9, 3075.7)],
+     "line": [(2604.5, 3000.5), (2607.0, 3006.0), (2607.2, 3014.0), (2605.5, 3022.0), (2605.5, 3029.0), (2607.7, 3038.0), (2612.0, 3046.0),
+              (2619.0, 3055.0), (2625.5, 3062.5), (2629.0, 3068.0), (2630.2, 3073.0)]},
+    {"ends": [(2592.8, 2989.1), (2604.5, 3000.5)], "line": [(2592.8, 2989.1), (2600.0, 2993.5), (2604.5, 3000.5)]},
+    # the drive on through the court north of it: beds
+    {"ends": [(2540.4, 2921.2), (2672.2, 2934.1)], "cut": True,
+     "line": [(2540.4, 2921.2), (2540.0, 2924.6), (2540.3, 2928.7), (2544.8, 2935.1), (2560.6, 2944.7), (2573.7, 2951.2), (2578.4, 2944.6)]},
+    # Gamla Boråsvägen east of the bend: wood, no carriageway
+    {"ends": [(3725.2, 2763.9), (3625.4, 2792.5)], "c": "path"},
+    # Gundla Mosse past the last house
+    {"ends": [(3700.4, 2335.3), (3666.1, 2300.2)], "w": 35},
+    # Skår: the paths through the courts of the terraces, in the middle between the beds of the city's survey (src/yards/skar-terraces.js)
+    {"ends": [(2435.8, 1128.6), (2410.8, 1006.3)], "at": {(2430.3, 1107.4): (2430.4, 1105.8), (2406.9, 1016.5): (2407.5, 1016.5)}},
+    {"ends": [(2451.2, 1049.2), (2430.4, 1105.8)], "at": {(2442.1, 1104.6): (2442.1, 1102.9)}, "w": 14},
+    {"ends": [(2383.4, 1142.1), (2369.4, 1070.3)], "at": {(2365.9, 1076.2): (2366.3, 1076.2)}},
+    # the lane between the gardens above Spaljégången
+    {"ends": [(2049.4, 789.0), (2081.2, 767.4)], "line": [(2049.4, 789.0), (2060.0, 782.0), (2067.0, 776.0), (2074.0, 771.0), (2084.0, 765.3)], "w": 30},
+    # Stötgatan ends at the last two drives
+    {"ends": [(2393.1, 594.7), (2394.8, 637.0)], "at": {(2394.8, 635.9): (2394.8, 633.0), (2394.8, 637.0): (2394.8, 634.0)}},
+    # the lane through the brewery's yard, through the middle of both gates (src/features/landmarks/lyckholms.js)
+    {"ends": [(1885.7, 2040.9), (1889.3, 2195.0)], "at": {(1885.0, 2163.5): (1884.5, 2163.0), (1886.4, 2176.1): (1887.7, 2176.1)}},
+    # an aisle on the roof of a parking deck in Högsbo, drawn on the ground under it
+    {"ends": [(-2181.8, 4228.0), (-2159.3, 4172.6)], "drop": True},
+    # Almedalsvägen bends round the hall that stands on its old line, where Grafiska Vägen starts
+    {"ends": [(2118.7, 2602.5), (2145.9, 2676.0)], "split": (2159.8, 2597.5)},
+    {"ends": [(2118.7, 2602.5), (2159.8, 2597.5)], "drop": True},
+    {"ends": [(2133.7, 2596.0), (2173.7, 2577.0)], "line": [(2134.5, 2604.5), (2147.0, 2600.5), (2159.8, 2597.5), (2170.0, 2593.5), (2178.0, 2589.0)]},
+    # the old prison's yard in Härlanda: one floor of gravel, no paths in it
+    {"ends": [(2971.7, -1094.5), (2937.8, -1049.0)], "drop": True},
+    {"ends": [(2971.7, -1094.5), (2947.4, -1083.9)], "drop": True},
+    # Thorild Wulffsgatan south of the fork: a lane
+    {"ends": [(-1017.4, 3241.1), (-980.1, 3149.4)], "split": (-985.3, 3199.2)},
+    {"ends": [(-1017.4, 3241.1), (-985.3, 3199.2)], "w": 30},
+    # the building site of Sahlgrenska Life: the hospital's old roads are the site's now, crushed stone, no cars
+    {"ends": [(-481.5, 2740.3), (-501.5, 2625.3)], "split": (-521.5, 2700.4)},
+    {"ends": [(-521.5, 2700.4), (-501.5, 2625.3)], "c": "path", "s": 3, "w": 50},
+    {"ends": [(-501.5, 2625.3), (-535.1, 2638.3)], "c": "path", "s": 3, "w": 50},
+    {"ends": [(-405.5, 2646.9), (-521.5, 2700.4)], "c": "path", "s": 3, "w": 50},
+]
+
+
+def dm(p):
+    return round(p[0] * 10), round(-p[1] * 10)
+
+
+def points(s):
+    return list(zip(s["p"][::2], s["p"][1::2]))
+
+
+def fix(segs):
+    """Puts them right in place. Returns how many it changed."""
+    roads, changed = [s for s in segs if s["t"] == "road"], 0
+    for seen in SEEN:
+        a, b = (dm(p) for p in seen["ends"])
+        line = [dm(p) for p in seen.get("line", [])]
+        if line and any(points(s) == line for s in roads):
+            continue
+        at = dm(seen["split"]) if "split" in seen else None
+        off = lambda s: max(math.dist(points(s)[0], a), math.dist(points(s)[-1], b)) if at is None or at in points(s) else math.inf
+        s = min(roads, key=off)
+        if off(s) > NEAR * 10:
+            if not seen.keys() & {"split", "drop"}:  # these two are done then
+                print("not on the map any more:", seen["ends"])
+            continue
+        if seen.get("drop"):
+            roads.remove(s)
+            segs[:] = [t for t in segs if t is not s]
+            changed += 1
+            continue
+        if at:
+            k = points(s).index(at)
+            rest = {**s, "p": s["p"][2 * k:]}
+            s["p"] = s["p"][:2 * k + 2]
+            roads.append(rest)
+            segs.append(rest)
+            changed += 1
+            continue
+        before, old, move = json.dumps(s), points(s), {}
+        if line:
+            s["p"] = [v for p in line for v in p]
+            if not seen.get("cut"):
+                move = {old[0]: line[0], old[-1]: line[-1]}
+        for was, now in seen.get("at", {}).items():
+            move.update({p: dm(now) for p in old if math.dist(p, dm(was)) <= 5})
+        for t in roads if move else []:
+            t["p"] = [v for p in points(t) for v in move.get(p, p)]
+        s.update({k: seen[k] for k in ("c", "s", "w") if k in seen})
+        changed += json.dumps(s) != before
+    return changed
+
+
+if __name__ == "__main__":
+    path = pathlib.Path(sys.argv[1]) / "roads.json"
+    layer = json.loads(path.read_text(encoding="utf-8"))
+    n = fix(layer["segments"])
+    print(n, "streets and paths put right")
+    if n:
+        pack.write_layer(path, layer)
