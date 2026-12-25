@@ -1,7 +1,8 @@
 // Fairy lights in the live picture. Rays would find them only now and then, so each is drawn as the oval its light makes behind the lens.
 // "splat" adds them up in whole numbers, because several may fall on one pixel at the same time; "join" lays them over the finished picture.
 struct View { eye: vec3f, tanX: f32, right: vec3f, tanY: f32, up: vec3f, lens: f32, fwd: vec3f, focus: f32 };
-struct Points { view: View, res: vec2u, count: u32, scale: f32, pupil: vec2f, fog: f32, time: f32, low: vec3f, cell: f32, box: vec3u, pad: u32, traced: vec2u, keep: f32, pad2: u32 }; // low, box: the cells of falling snow in view
+struct Points { view: View, res: vec2u, count: u32, scale: f32, pupil: vec2f, fog: f32, time: f32, low: vec3f, cell: f32, box: vec3u, fixed: u32, traced: vec2u, keep: f32, pad2: u32 }; // low, box: the cells of falling snow in view; fixed: so many lights stand still, the lamps of cars and trams come after them
+struct Pixel { sum: vec4f, albedo: vec4f, normal: vec4f, direct: vec4f };
 struct Spark { at: vec3f, r: f32, color: vec3f, pad: f32 };
 @group(0) @binding(0) var<uniform> P: Points;
 @group(0) @binding(1) var<storage, read> sparks: array<Spark>;
@@ -10,6 +11,7 @@ struct Spark { at: vec3f, r: f32, color: vec3f, pad: f32 };
 @group(0) @binding(4) var<storage, read> picture: array<vec4f>;
 @group(0) @binding(5) var<storage, read_write> lit: array<vec4f>;
 @group(0) @binding(6) var<storage, read_write> shows: array<f32>;       // how much of each light showed until now, plus 1; 0: not known
+@group(0) @binding(7) var<storage, read> film: array<Pixel>;            // direct.w: which actor a pixel shows, 0: none
 const UNIT: f32 = 256.0;
 
 fn bent(q: vec2f, k: f32) -> vec2f { let r2 = q.x * q.x + 0.18 * q.y * q.y; return q * vec2f(1.0 + k * r2, 1.0 + k * 0.45 * r2); }
@@ -26,8 +28,11 @@ fn image(v: vec3f) -> vec3f {
   let i = id.x + id.y * groups.x * 64u; if (i >= P.count) { return; }
   let s = sparks[i]; let v = s.at - P.view.eye; let e = image(v); if (e.z < 0.3) { shows[i] = 0.0; return; }
   // Lights hang on twigs finer than a pixel, which one frame hits and the next one misses: without a memory they all would twinkle.
-  var seen = showing(e.xy, length(v) - 0.12); let was = shows[i]; if (was > 0.0) { seen = mix(seen, was - 1.0, P.keep); } shows[i] = seen + 1.0;
-  draw(s.at, s.r, s.color * P.scale, seen);
+  // That memory is for twigs only. Who walks past hides the light at once, and it is remembered as it was: else lights shine through people.
+  let d = length(v) - 0.12; var seen = showing(e.xy, d); var hidden = 0.0; let was = shows[i];
+  if (i < P.fixed) { hidden = passing(e.xy, d); if (hidden > 0.99) { if (P.keep == 0.0) { shows[i] = 0.0; } return; } seen = min(seen / (1.0 - hidden), 1.0); }
+  if (was > 0.0) { seen = mix(seen, was - 1.0, P.keep); } shows[i] = seen + 1.0;
+  draw(s.at, s.r, s.color * P.scale, seen * (1.0 - hidden));
 }
 
 /// How much shows of something so far away at this pixel: the traced pixels around it tell what stands before it.
@@ -35,6 +40,12 @@ fn showing(c: vec2f, d: f32) -> f32 {
   var seen = 0.0; let m = vec2i(floor((c + 0.5) * vec2f(P.traced) / vec2f(P.res)));
   for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) { let o = m + vec2i(x, y); if (any(o < vec2i(0)) || any(o >= vec2i(P.traced))) { continue; } if (guide[u32(o.y) * P.traced.x + u32(o.x)].w > d) { seen += 1.0 / 9.0; } } }
   return seen;
+}
+/// How much of the same pixels shows somebody or something that moves, nearer than that.
+fn passing(c: vec2f, d: f32) -> f32 {
+  var some = 0.0; var all_ = 0.0; let m = vec2i(floor((c + 0.5) * vec2f(P.traced) / vec2f(P.res)));
+  for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) { let o = m + vec2i(x, y); if (any(o < vec2i(0)) || any(o >= vec2i(P.traced))) { continue; } let k = u32(o.y) * P.traced.x + u32(o.x); all_ += 1.0; if (film[k].direct.w > 0.5 && guide[k].w <= d) { some += 1.0; } } }
+  return some / max(all_, 1.0); // of those in the picture: at its edge there are fewer
 }
 /// Adds the image of a small shining disc to the heap.
 fn draw(at: vec3f, r: f32, color: vec3f, seen: f32) {
