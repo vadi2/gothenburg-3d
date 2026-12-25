@@ -62,6 +62,13 @@ The game's ground has one height every 16 m, and beside a steep drop it lies up 
   -3468,3637 have one dormer about 3 m wide for each home, 4 or 5 a row, as in the photo of 2025. The small balcony in front of each dormer is not there yet.
 - **Building site:** the house at -3496,3155 was under tarpaulins in 2025. It stays as the survey has it.
 
+## Workshops by the motorway, and Dalaskolan's sports hall
+- **Workshops round -4059,3190:** two units end to end, each under a low roof of grey sheet with its ridge along the house. The eaves of the south-western one lie 1.5 m higher (**measured**, Baskarta), and a flat store
+  stands at the north end (its height a guess). The long house at -4099,3240 has a low purple-brown roof. The slope of all three, 0.22, and the colours of the walls are **guesses**.
+- **Asphalt** from house to house, traced off the photo of 2025. West of x -4100 it is a guess: no picture was fetched there. The vans on gravel south of the long workshop at -4020,3155 are not there yet.
+- **Sports hall, -3851,3265:** a wide low roof planted with moss or stonecrop, the ridge north to south, and lower flat rooms on its west side, the eaves 0.5 m lower (**measured**).
+- **Dark roofs:** 191 roofs of dark grey tiles, slate or felt, 63 of them on villas, were nearly black in the game, because `extrude.js` takes a quarter off every grey. They get a paler grey here (`paler` in `grimmered-solar.js`).
+
 ## Between the houses
 Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the plots, and the lines lie on the aerial photo to within a few decimetres: 39 km of fences,
 32 km of walls and 15 km of hedges in the three districts (`pipeline/plot_edges.py`). The game shows 36, 26 and 14 km of them (`src/yards/surveyed-edges.js`).
