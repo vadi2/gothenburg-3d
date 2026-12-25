@@ -81,11 +81,11 @@ export const LORENS = {
     paint(hex);
     for (const m of at) { box(m - 0.2, m + 0.2, 0, y * 0.12, 0.42); box(m - 0.13, m + 0.13, y * 0.12, y * 0.42, 0.34); box(m - 0.19, m + 0.19, y * 0.42, y * 0.55, 0.38); box(m - 0.17, m + 0.17, y * 0.55, y * 0.68, 0.38); box(m - 0.27, m + 0.27, y * 0.68, y * 0.75, 0.42); box(m - 0.1, m + 0.1, y * 0.75, y * 0.83, 0.42); for (const s of [-1, 1]) { const q = [[m + s * 0.27, y * 0.72], [m + s * 0.42, y * 0.76], [m + s * 0.16, y * 0.88], [m + s * 0.1, y * 0.84]]; quad(s > 0 ? q : q.reverse(), 0.4); } box(m - 0.24, m + 0.24, y * 0.83, y, 0.5); }
   },
-  /** An arched entrance in stone: `m` its middle, `r` half as wide, the arch begins at `y`. */
-  gateway({ paint, quad, flat }, { hex, stone, m, r, y }, { foot }) {
+  /** An arched entrance in stone: `m` its middle, `r` half as wide, the arch begins at `y`, `leaf`: the panels of its doors. */
+  gateway({ paint, quad, flat }, { hex, stone, leaf = '#6a4d3c', m, r, y }, { foot }) {
     const N = 10, P = (q, i) => [m + Math.cos((i / N) * Math.PI) * q, y + Math.sin((i / N) * Math.PI) * q], half = (q, out) => { for (let i = 0; i < N / 2; i++) quad([P(q, N - i), P(q, i), P(q, i + 1), P(q, N - i - 1)], out); };
     paint(stone); flat(m - r - 0.35, m + r + 0.35, foot, y, 0.1); half(r + 0.35, 0.1); paint(hex); flat(m - r, m + r, foot, y, 0.12); half(r, 0.12);
-    paint('#6a4d3c'); for (const s of [-1, 1]) flat(m + s * r * 0.5 - r * 0.36, m + s * r * 0.5 + r * 0.36, 0.3, y - 0.1, 0.13);
+    paint(leaf); for (const s of [-1, 1]) flat(m + s * r * 0.5 - r * 0.36, m + s * r * 0.5 + r * 0.36, 0.3, y - 0.1, 0.13);
   },
   /** A long balcony of stone on brackets, from `a` to `b` along the wall with its floor at `y`: balusters, and an urn of `urn` on every post, one at each place in `at`. */
   balustrade(pens, { hex, urn, a, b, y, at, out = 1.1, h = 0.95 }) {
