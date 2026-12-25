@@ -72,6 +72,11 @@ export const LOOKS = {
   edgeSchool: villa(['#dcd3bb'], { roof: 'hipped', tiles: undefined, pitch: 0.7, sheet: '#5a5d60', stack: 0, works: SCHOOL_TOPS }),
   edgeSchoolBay: flat(['#dcd3bb'], { cap: '#c9cbca' }),
   edgeSchoolLong: villa(['#dcd3bb'], { felt: '#c9764f' }),
+  edgePreschool: villa(['#d8bd86'], { brick: 1, ridge: [0.29, -0.957], felt: '#c49d8c', stack: 0 }),
+  // Another in two houses by the long blocks, a store of pale sheet beside the shop with the carport, and a villa by the railway.
+  edgeNursery: villa(['#a5553f'], { brick: 1, felt: '#c79a7c' }),
+  edgeNurserySmall: villa(['#d2b47c'], { brick: 1, felt: '#c79274' }),
+  edgeStorePale: hall(['#c9cbca'], { felt: '#c3c8cb', noPlant: 1 }),
   edgeSchoolGrey: villa(['#dcd3bb'], { tiles: undefined, wings: 1, sheet: '#4a5054' }),
 
   // Villas, nearly all in light render.
@@ -186,6 +191,18 @@ const HOUSES = {
   edgeSchoolLong: [
     [2076.9, 4007.4],
   ],
+  edgePreschool: [
+    [2017.4, 3929.3], [2023.1, 3942.2], [2027.3, 3954.7],
+  ],
+  edgeNursery: [
+    [2399, 3783],
+  ],
+  edgeNurserySmall: [
+    [2427, 3773],
+  ],
+  edgeStorePale: [
+    [2488, 3410],
+  ],
   edgeSchoolGrey: [
     [2108.3, 3987.5],
   ],
@@ -202,7 +219,7 @@ const HOUSES = {
     [2290, 3534], [2110, 3546], [2005, 3535], [2009, 3416], [2030, 3412], [2057, 3407], [2011, 3388], [2290, 3221], [2050, 3918], [2040, 3897], [2006, 3911], [2017, 3868], [2034, 3860],
     [2092, 3849], [2148, 3836], [2251, 3829], [2276, 3791], [2307, 3780], [2128, 3749], [2140, 3763], [2108, 3764], [2092, 3774], [2124, 3788], [2107, 3811], [2131, 3810], [2079, 3826], [2075, 3800],
     [2059, 3840], [2018, 3787], [2039, 3774], [2060, 3759], [2011, 3733], [2011, 3702], [2027, 3719], [2048, 3708], [2080, 3741], [2098, 3731], [2117, 3721], [2071, 3709], [2020, 3665], [2013, 3579],
-    [2086, 3551], [2099, 3598], [2181, 3603], [2239, 3612], [2240, 3723, 58], [2361, 3797], [2331, 3805], [2296, 4077],
+    [2086, 3551], [2099, 3598], [2181, 3603], [2239, 3612], [2240, 3723, 58], [2361, 3797], [2331, 3805], [2296, 4077], [2869, 3819],
   ],
 };
 

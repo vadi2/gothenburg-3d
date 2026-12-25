@@ -10,7 +10,7 @@ export function settle(buildings) {
     const [x, y] = b.r[0];
     if (x < 19000 || x > 31000 || y > -24000 || b.mh) continue;
     const floor = houseAt(FLOORS, b.r[0]);
-    if (floor) b.floor = floor[2];
+    if (floor) { b.floor = floor[2]; b.exact = !!floor[3]; }
   }
   return 0;
 }

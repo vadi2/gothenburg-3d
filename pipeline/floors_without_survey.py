@@ -4,11 +4,13 @@ South of the border neither the city's survey (house_floors.py) nor its height m
 where the photo of 2021 shows terraces cut into the hill, level from wall to wall. A house then belongs at the middle height of the ground below it: that also stays right if
 the ground is made level one day. Where the slope would still cover most of a wall, it stands so high that LEFT of it is free at the highest corner.
 Works built into the bank between two streets begin at the lower one, where their gates are: no floor for them (LOWER).
+Shops, works and offices on nearly level ground (HALLS) begin at the middle height of the ground along their walls, so that gates and doors come where one can drive in; the game's own rule
+puts them level with the highest corner, on a bare foot of 2 m at the other end. These floors hold as they are, also below that rule: a fourth number, 1. Those in one line share a floor.
 Parts of one house of a single storey, wall to wall and equally high, share the highest of their floors; taller rows may step down a slope.
 
 Usage: python3 -I pipeline/floors_without_survey.py [DATA_DIR]   (default public/data; run it again after a change of the ground or the houses). Writes src/buildings/districts/floors-molndal.js.
 """
-import json, pathlib, re, sys
+import json, math, pathlib, re, statistics, sys
 
 import shapely
 
@@ -22,6 +24,12 @@ LEFT, LOW, LEFT_LOW = 0.3, 5.0, 0.65  # of the height of a wall; for a house low
 SMALL = 60    # m2: sheds stand by a rule of their own
 LOOKS = ("molndal", "parkgatan", "flojelbergsgatan")  # files in src/buildings/districts/ whose rows [x, z, 'look', height in dm] change what the data says
 LOWER = {(2746, 3646), (2745, 3659), (2785, 3724), (2821, 3790)}  # their middles, m; the looks have `street`
+HALLS = [  # their middles, m
+    [(2220, 3382)], [(2873, 4258)], [(2922, 4366)], [(2460, 3370)], [(2734, 4289)], [(2565, 4523)], [(2892, 4170)], [(2743, 4399)], [(2495, 3442)], [(2757, 3811)], [(2561, 3743)], [(2532, 3673)],
+    [(2544, 3711)], [(2597, 4508)], [(2755, 4540)], [(2377, 4067)], [(2715, 4307)], [(2660, 4267)], [(2620, 4501)], [(2602, 4537)], [(2843, 4161)], [(2569, 4565)], [(2733, 4449)], [(2746, 3768)],
+    [(2705, 3647)], [(2596, 3809), (2610, 3835), (2614, 3848), (2615, 3854), (2616, 3861), (2619, 3889), (2645, 3935)],
+    [(2466, 3705)], [(2525, 3532)], [(2430, 4012)], [(2461, 4017)], [(2741, 4491)], [(2505, 4170)], [(2976, 4217)], [(2878, 4372)],
+]
 LEAST = 0.5   # m that a house has to stand too low
 
 
@@ -44,18 +52,25 @@ def main(data="public/data"):
         g = [at(*p) for p in corners]
         floor = max(sum(at(*p) for p in inner or corners) / len(inner or corners), max(g) - h * (1 - (LEFT_LOW if h < LOW else LEFT)))
         houses.append((shape, h, x, y, floor, begins(h, min(g), max(g))))
-    rows, near = [], shapely.STRtree([s for s, *_ in houses])
+    rows, along = [], {}
+    for shape, _, x, y, *_ in houses:
+        ring = shape.exterior
+        along[round(x), round(-y)] = [at(*ring.interpolate(m).coords[0]) for m in range(0, int(ring.length), 2)]
+    for hall in HALLS:
+        floor = statistics.median(v for middle in hall for v in along.pop(min(along, key=lambda k: math.dist(k, middle))))
+        rows += [f"[{x}, {z}, {floor:.1f}, 1]" for x, z in hall]
+    near = shapely.STRtree([s for s, *_ in houses])
     for i, (_, h, x, y, _, base) in enumerate(houses):
         whole, look = {i}, [i]
         for k in look:  # wall to wall with one that belongs to it already
             more = [int(j) for j in near.query(houses[k][0].buffer(0.2)) if h < LOW and j not in whole and houses[j][1] == h and houses[k][0].buffer(0.2).intersection(houses[j][0]).area > 0.4]  # 0.4 m2: 2 m of wall
             whole.update(more), look.extend(more)
         floor = max(houses[k][4] for k in whole)
-        if floor > base + LEAST and (round(x), round(-y)) not in LOWER:
+        if floor > base + LEAST and (round(x), round(-y)) in along and (round(x), round(-y)) not in LOWER:
             rows.append(f"[{round(x)}, {round(-y)}, {floor:.1f}]")
     lines = [", ".join(rows[k:k + 8]) for k in range(0, len(rows), 8)]
     (HERE.parent / "src/buildings/districts/floors-molndal.js").write_text(
-        "// Written by pipeline/floors_without_survey.py: the middle of a house, x east and z south in m, and the height of its ground floor in the game, m.\nexport default [\n"
+        "// Written by pipeline/floors_without_survey.py: the middle of a house, x east and z south in m, and the height of its ground floor in the game, m; 1: also where that is lower than the game would have it.\nexport default [\n"
         + "".join(f"  {line},\n" for line in lines) + "];\n")
     print(f"{len(rows)} of {len(houses)} houses")
 
