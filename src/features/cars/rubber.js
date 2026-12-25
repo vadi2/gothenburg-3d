@@ -43,7 +43,7 @@ if (vBare.z > 5.0) {
     float deep = vBare.z - 6.0, inside_ = smoothstep(0.02, 0.09, deep);
     float dirt = clamp((0.1 + 0.75 * vWorn) * (0.25 + 0.75 * inside_ + 0.35 * smoothstep(0.35, 0.2, r)) * (0.35 + 1.1 * dust), 0.0, 0.85);
     diffuseColor.rgb = mix(diffuseColor.rgb * 0.95, vec3(0.062, 0.052, 0.043), dirt) * mix(1.0, 0.3, smoothstep(0.02, 0.17, deep));
-    alloy = 1.0 - dirt; combed = 0.25 * (1.0 - inside_);
+    alloy = 0.75 * (1.0 - dirt); combed = 0.25 * (1.0 - inside_);
   }
 } else if (vBare.z > 3.5) { // the bottom of the lamp, 5 cm behind the glass: dark steps that shift as one walks past
   vec3 p = vInside + normalize(vInto) * 0.05;
