@@ -128,6 +128,7 @@ export function shedDoors(r, { garage, row, area, rnd, lane, clear = () => true 
   const longest = Math.max(...len), long = walls((l) => l > longest * 0.8);
   if (!garage || (longest > 9 && (row || !lane || longest > 12))) return garage && area / longest > 9 ? long : pick(long); // 9 m deep: back to back
   // At the end, where it is too narrow for a car the other way. One for two cars is nearly square, and in a large one the street tells.
-  const short = Math.min(...len.filter((l) => l > 2.4)), most = short < 4.5 ? 1.15 : longest > 9 ? Infinity : 1.35;
-  return pick(walls((l) => l > 2.4 && l < short * most));
+  // The width comes from the area, not the shortest wall: an end with a step in it is two short walls.
+  const wide = area / longest, most = wide < 4.5 ? 1.15 : longest > 9 ? Infinity : 1.35;
+  return pick(walls((l) => l > Math.max(2.4, wide * 0.6) && l < wide * most));
 }
