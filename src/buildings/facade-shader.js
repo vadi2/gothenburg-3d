@@ -846,7 +846,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     under = v < 0.0 && style >= 1 && style <= 5 && blank == 0 && shallow > storey * 3.1 + 2.475;
   }
   // Long post-war blocks have a row of entrances: from here on doorBay is the nearest one with at most a few steps up to it.
-  int doorKind = style == 3 && !tight && floors < 2.5 && L < 14.0 ? 4 : style; // a villa or row house in render has a panelled door of its own, not the glazed one of a stairwell
+  int doorKind = style == 3 && !raised && !tight && floors < 2.5 && L < 14.0 ? 4 : style; // a villa or row house in render has a panelled door of its own, not the glazed one of a stairwell; lowDoor() of ground-doors.js draws those of blocks as raised pieces
   bool stairs = style == 3 && !tight && doorBay >= 0.0 && L > 14.0 && floors > 2.5;
   if (stairs) {
     float next = doorBay + floor((floor(u / bw) - doorBay) / ${ENTRANCES}.0 + 0.5) * ${ENTRANCES}.0;
