@@ -144,6 +144,8 @@ import * as kalleback from './kalleback.js';
 import * as kallebackOffice from './kalleback-office.js';
 import * as kallebackHill from './kalleback-hill.js';
 import * as krokslattSlope from './krokslattSlope.js';
+import * as krokslattGround from './krokslatt-ground.js';
+import * as krokslattRoofs from './krokslatt-roofs.js';
 import * as molndalsvagen from './molndalsvagen.js';
 import * as flojelbergsgatan from './flojelbergsgatan.js';
 import * as molndalTops from './molndal-tops.js';
@@ -186,6 +188,7 @@ import * as southEdge from './south-edge.js';
 import * as molndalFloors from './molndal-floors.js';
 import * as lackareback from './lackareback.js';
 import * as delsjon from './delsjon.js';
+import * as bosgarden from './bosgarden.js';
 import * as easternWoods from './eastern-woods.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
@@ -310,9 +313,11 @@ const DISTRICTS = [
   kalleback,
   kallebackOffice,
   kallebackHill,
+  krokslattGround, // only where the ground floor stands
   krokslattSlope,
   molndalsvagen,
   krokslatt,
+  krokslattRoofs, // only roofs, after the tables of Burås, Krokslätt, its slope and Mölndalsvägen
   kungSverre,
   kyrkbyn,
   kiosks,
@@ -375,6 +380,7 @@ const DISTRICTS = [
   molndalFloors, // after the looks: only floors
   lackareback,
   delsjon,
+  bosgarden,
   easternWoods,
   skarFlats,
   skarSouth,

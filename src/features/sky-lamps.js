@@ -2,6 +2,7 @@
 // Two draw calls for the mapped lamps and two for those of sky-hung-lamps.js, built while the city loads and hidden during the day.
 // The two lamps nearest to the rider are also real lights, so walls, trees and the bike catch their glow.
 import { LAMPLIGHT } from '../core/over-lamplight.js';
+import { CAST_LIGHT, HANDED_OVER, HANDOVER, isRaised, lightFromAbove } from '../core/ground-light.js';
 import { M_RAIL } from './street-index.js';
 
 const REAL_LIGHTS = 2, REACH = 34; // m from the rider within which a lamp can be a real light
@@ -31,7 +32,7 @@ export function addLampGlow(ctx) {
 }
 
 function build(THREE, ctx) {
-  const uniforms = { night: ctx.sky.uniforms.lamps, pxPerM: { value: 600 }, fade: { value: 700 }, aloft: { value: 0 } };
+  const uniforms = { ...HANDOVER, night: ctx.sky.uniforms.lamps, pxPerM: { value: 600 }, fade: { value: 700 }, aloft: { value: 0 } };
   const group = new THREE.Group(), size = new THREE.Vector2();
   group.name = 'lamp-glow';
   const settling = [];
@@ -41,6 +42,7 @@ function build(THREE, ctx) {
     if (ctx.lampHeads.length <= shown) return;
     for (const o of glow(THREE, ctx, ctx.lampHeads.subarray(shown), uniforms, shown / 3)) {
       o.frustumCulled = false; o.raycast = () => {}; group.add(o);
+      if (o.isMesh) lightFromAbove(o);
       const { at, slope } = o.geometry.attributes;
       if (at) settling.push(settle(ctx, at, slope));
     }
@@ -98,10 +100,11 @@ function poolLift(ctx, x, z, sx, sz) {
  * Lamps on a wall or a raised deck, numbered in the set ctx.lampsNoPool, get no pool: it would cut through the stone. */
 function glow(THREE, ctx, lights, uniforms, first) {
   const n = lights.length / 3;
-  const heads = new Float32Array(n * 3), pools = new Float32Array(n * 3), slopes = new Float32Array(n * 2);
+  const heads = new Float32Array(n * 3), pools = new Float32Array(n * 3), slopes = new Float32Array(n * 2), raised = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const x = lights[3 * i], z = lights[3 * i + 2], y = ctx.heightAt(x, z);
     heads.set([x, lights[3 * i + 1] - 0.05, z], 3 * i);
+    raised[i] = isRaised(ctx, x, y, z);
     slopes[2 * i] = (ctx.heightAt(x + 4, z) - ctx.heightAt(x - 4, z)) / 8;
     slopes[2 * i + 1] = (ctx.heightAt(x, z + 4) - ctx.heightAt(x, z - 4)) / 8;
     pools.set([x, ctx.lampsNoPool?.has(first + i) || ctx.bridges?.humped(x, z) ? -1e5 : y + OVER_KERB, z], 3 * i); // far away = not drawn
@@ -141,26 +144,35 @@ function glow(THREE, ctx, lights, uniforms, first) {
   poolGeo.setAttribute('position', quad.attributes.position);
   poolGeo.setAttribute('at', new THREE.InstancedBufferAttribute(pools, 3));
   poolGeo.setAttribute('slope', new THREE.InstancedBufferAttribute(slopes, 2));
+  poolGeo.setAttribute('raised', new THREE.InstancedBufferAttribute(raised, 1));
   poolGeo.instanceCount = n;
   const pool = new THREE.Mesh(poolGeo, new THREE.ShaderMaterial({
-    ...common, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
+    ...common, name: 'lamp-pool', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
     vertexShader: /* glsl */`
-      attribute vec3 at; attribute vec2 slope; uniform float fade, aloft; varying vec2 vP; varying float vA;
+      attribute vec3 at; attribute vec2 slope; attribute float raised; uniform float fade, aloft; varying vec2 vP; varying float vA, vHigh;
+      ${HANDED_OVER}
       void main() {
         vP = position.xz;
         float dist = distance(cameraPosition, at);
-        vA = 1.0 - smoothstep(fade * 0.5, fade, dist);
+        vA = (1.0 - smoothstep(fade * 0.5, fade, dist)) * handedOver(at.xz, raised);
         vec2 o = position.xz * (${POOL.toFixed(1)} + 3.0 * aloft);
+        vec3 spot = at + vec3(o.x, dot(o, slope), o.y);
+        vHigh = spot.y - uLitBase;
         // Lamps too far away to matter collapse to nothing and cost no pixels.
         gl_Position = vA <= 0.0 ? vec4(2.0, 2.0, 2.0, 1.0)
-          : projectionMatrix * viewMatrix * vec4(at + vec3(o.x, dot(o, slope), o.y), 1.0);
+          : projectionMatrix * viewMatrix * vec4(spot, 1.0);
       }`,
     fragmentShader: /* glsl */`
-      uniform float night, aloft; varying vec2 vP; varying float vA;
+      uniform float night, aloft; varying vec2 vP; varying float vA, vHigh;
+      ${CAST_LIGHT}
       void main() {
         float f = max(0.0, 1.0 - dot(vP, vP));
-        // From the air the light of a row of lamps runs together: a flatter curve does that with fewer pixels than larger pools.
-        gl_FragColor = vec4(1.0, 0.70, 0.38, pow(f, 2.0 - 0.5 * aloft) * (0.34 + 0.04 * aloft) * vA * night);
+        #ifdef FROM_ABOVE
+          gl_FragColor = castLight(vec3(1.0, 0.61, 0.3) * 3.5 * pow(f, 2.0) * vA * night, vHigh);
+        #else
+          // From the air the light of a row of lamps runs together: a flatter curve does that with fewer pixels than larger pools.
+          gl_FragColor = vec4(1.0, 0.70, 0.38, pow(f, 2.0 - 0.5 * aloft) * (0.34 + 0.04 * aloft) * vA * night);
+        #endif
       }`,
   }));
 
