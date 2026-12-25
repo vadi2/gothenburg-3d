@@ -3,6 +3,7 @@
 import { distSqToSegment, flatToXZArray } from './geo.js';
 import { roadWidth } from './road-width.js';
 import { Grid } from './spatial.js';
+import { digUnderpasses } from './underpasses.js';
 
 const DEPTH = 5.6;        // m below the ground at the mouth: lorries need 4.7, the roof and the soil the rest
 const RAIL_DEPTH = 6.7;   // m: trains need room for the wire above them
@@ -35,7 +36,7 @@ const depthAt = (t, deep) => (t <= 0 ? deep : t >= 1 ? 0 : deep * (1 - (0.45 * t
  * Returns { runs, at(x, z, tube), on(s, x, z) }. runs: [{ s, hw, pts: [{ x, z, nx, nz: to the left, hw: middle to wall, base: ground, y: road, d: m from
  * the mouth, below 0 inside, end: a tunnel is cut off here }] }]. at() gives the lowest road over (x, z) as { y, d, run, x, z: on its middle, off: m from there, ... } or null.
  */
-export function findTrenches(segments, { ground, stop = () => false, wet = () => false, trams = [] }) {
+export function findTrenches(segments, { ground, owns = () => false, stop = () => false, wet = () => false, trams = [] }) {
   const nodes = new Map();
   for (const s of segments) if (sinks(s)) for (const i of [0, s.p.length - 2]) {
     const k = key(s.p, i);
@@ -125,6 +126,8 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
     for (const q of run.pts) { q.depth = q.base - y; q.y = y; }
     runs.push(Object.assign(run, { rail: true }));
   }
+  const dug = digUnderpasses(segments, { ground, owns, length, cut, sample });
+  runs.push(...dug.runs);
 
   function sample(s, at) {
     const pts = [], p = flatToXZArray(s.p), hw = half(s);
@@ -197,7 +200,7 @@ export function findTrenches(segments, { ground, stop = () => false, wet = () =>
   }
   const railMouths = mouths.filter((l) => isTrain(l[0].s)).length;
   return {
-    runs, mouths: mouths.length - railMouths, skipped: skipped - rails, rails: { mouths: railMouths, skipped: rails }, at, level: (x, z, room = 0) => flat(x, z, room), // the railways' apart
+    runs, mouths: mouths.length - railMouths, skipped: skipped - rails, rails: { mouths: railMouths, skipped: rails }, underpasses: dug, at, level: (x, z, room = 0) => flat(x, z, room), // the railways' apart
     on(s, x, z) {
       let best = null;
       for (const e of grid.at(x, z)) if (e.run.s === s) { const q = on(e, x, z); if (!best || q.off < best.off) best = q; }
@@ -261,7 +264,7 @@ function widen({ pts, hw }, q) {
  */
 function shareDepth(runs, joints, flat) {
   const links = new Map(), link = (a, b, l) => { for (const [p, q] of [[a, b], [b, a]]) { if (!links.has(p)) links.set(p, []); links.get(p).push([q, l]); } };
-  const open = runs.filter((r) => !r.rail && !r.tube), grid = new Grid(20), todo = [];
+  const open = runs.filter((r) => !r.rail && !r.tube && !r.path), grid = new Grid(20), todo = [];
   for (const run of open) for (let i = 0; i + 1 < run.pts.length; i++) {
     const a = run.pts[i], b = run.pts[i + 1], m = 2 * run.hw + 6;
     link(a, b, Math.hypot(b.x - a.x, b.z - a.z));
