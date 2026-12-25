@@ -128,7 +128,8 @@ The table in `src/buildings/districts/guldheden.js` follows it:
 - *Doktor Fries torg*: two parallel rows of **three** floors, shops and loggias at the ground, rendered above with recessed balconies in pairs, low sheet roofs without eaves. The square lies a little
   lower than the shops and is laid in **stone slabs in a chequered pattern**, with a pool on its east side (the sculpture in it is a work of art: leave it out).
 - *Doktor Belfrages gata*: one block 180 m long, slightly bent, seven floors, render with paler stretches; balconies of corrugated sheet. Six parts, each with its eaves a metre higher than the one north of it (95 to 100 m above the sea), and
-  at the northern end of five of them a pale bay of 8 m that stands out 0.7 to 1.1 m (base map and photos of 2017 to 2025). Cut so in `pipeline/blocks/guldheden.py`. **Guess:** the red of the render.
+  at the northern end of five of them a pale bay of 8 m that stands out 0.7 to 1.1 m (base map and photos of 2017 to 2025). Cut so in `pipeline/blocks/guldheden.py`. The ground floor to the street is
+  an open loggia with glazed doors of wood (written in the book on the city's housing). **Guess:** the red of the render, and that the loggia has a pillar between every two windows; its pillars stand 0.35 m before the wall, since the game cannot hollow one out.
 - *Doktor Saléns gata*: seven point houses in **yellow brick** under low sheet-metal hipped roofs without eaves, and two rows of three to four floors, one with studio windows to the park.
 - *Doktor Heymans gata*: point houses of eight to nine floors in two parts, coloured render, sheet roofs.
 - *Syster Ainas gata, Doktor Liborius gata*: nine point houses of nine floors, two halves shifted sideways under low roofs that slope opposite ways; glass from top to bottom at the stairs.

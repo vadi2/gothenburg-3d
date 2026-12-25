@@ -53,3 +53,17 @@ export function front({ t, at, paint, flat, pane, box, nx, ny }, { panes = [], s
     if (side) { paint(side); for (const s of [a, b - 0.08]) box(s, s + 0.08, low * fh, eaves - 0.1, out - 0.02); }
   }
 }
+
+/** A ground floor that is an open walk: pillars in the colour of the wall and a beam over them, in the shade behind them a glazed door of wood in every bay. The game cannot hollow out a wall, so the pillars stand `OUT` before it. */
+export function loggia({ paint, flat, pane, box }, { shade, wood }, { L, eaves, floors, bays, ground, gates, col, base, foot }) {
+  const OUT = 0.35, HALF = 0.24, bw = L / bays, top = eaves / floors - 0.45, wall = col.getHex(), open = (u) => !gates.some((o) => Math.abs((o[0] + o[1]) / 2 * L - u) < bw / 2 && o[3] > base);
+  paint(shade); flat(0, L, foot, top, 0.06); // before the foot of the house too
+  for (let i = 0; i < bays; i++) {
+    const m = (i + 0.5) * bw, y = Math.max(-1, ground(m / L)) + 0.05;
+    if (!open(m) || top - y < 2.1) continue;
+    paint(wood); flat(m - 0.95, m + 0.95, y, top - 0.15, 0.07);
+    for (const [a, b] of [[-0.83, -0.06], [0.06, 0.83]]) pane(m + a, m + b, y + 0.55, top - 0.27, 0.08);
+  }
+  paint(wall); box(0, L, top, top + 0.45, OUT);
+  for (let i = 0; i <= bays; i++) { const u = Math.min(L - HALF, Math.max(HALF, i * bw)); box(u - HALF, u + HALF, foot, top, OUT); }
+}

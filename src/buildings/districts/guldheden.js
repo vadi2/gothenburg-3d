@@ -28,7 +28,7 @@ export const LOOKS = {
   forselius: { style: LAMELLA, walls: ['#aba8a2'], seed: 100, roof: 'flat', cap: '#7f968a', board: 0.4, plain: 1,
     slab: { foot: '#6f766d', ledge: '#c9c5bc', dark: '#85807c', frame: '#5d646b', white: '#e2e1db', pipe: '#56685f', fronts: ['#4f8590', '#7ba062', '#5b8f98', '#4a7f8b', '#729860'] } },
   // Doktor Belfrages gata, "Toppklockan": 180 m in a slow bend, orange-red render with a pale bay at every bend. Cut into its six parts in pipeline/blocks/guldheden.py.
-  belfrage: { style: LAMELLA, walls: ['#8d6354'], roof: 'gabled', pitch: 0.34, tiles: 1, felt: '#bd8d78', fields: { col: '#dccbad', at: [[0, 1]], span: [6.5, 9], to: [-1, 0] }, balcony: { cols: ['#5c5a58'], every: 2, min: 20, to: [-1, 0] }, stacks: { every: 9, rows: [3.2], to: [0.85, 0.5], from: 4 } },
+  belfrage: { style: LAMELLA, walls: ['#8d6354'], roof: 'gabled', pitch: 0.34, tiles: 1, felt: '#bd8d78', fields: { col: '#dccbad', at: [[0, 1]], span: [6.5, 9], to: [-1, 0] }, art: [{ kind: 'loggia', to: [-0.866, -0.5], min: 20, shade: '#4a3a33', wood: '#8a5f3c' }], balcony: { cols: ['#5c5a58'], every: 2, min: 20, to: [-1, 0] }, stacks: { every: 9, rows: [3.2], to: [0.85, 0.5], from: 4 } },
   // Doktor Saléns gata: yellow brick under low roofs of red sheet; three white slabs with dark roofs.
   salen: { style: LAMELLA, sober: 1, walls: ['#c29f72'], brick: 1, roof: 'hipped', sheet: '#86605c', balcony: { cols: ['#cfcac0'], every: 4, min: 13 } },
   salenRow: { style: LAMELLA, walls: ['#c29f72'], brick: 1, roof: 'hipped', stacks: { every: 9, rows: [0.6], to: [0.75, 0.66] } },
