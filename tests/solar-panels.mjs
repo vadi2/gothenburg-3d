@@ -1,5 +1,5 @@
 // Solar panels read off the aerial photo (src/buildings/panels.js, districts/solar-west.js and grimmered-solar.js): a field lies on one slope, every line of the list
-// still finds its house, and every house in the list gets its panels in the game. And the steps at doors on a slope. Without a browser, in a few seconds.
+// still finds its house, and every house in the list gets its panels in the game. And how houses and their steps stand on a slope. Without a browser, in a few seconds.
 // Usage: node tests/solar-panels.mjs
 import { readFileSync } from 'node:fs';
 import { gabledRoof, houseFrame } from '../src/buildings/gables.js';
@@ -63,6 +63,12 @@ const steps = (b) => {
   const heightAt = (x, z) => (b.r[0].some((v, i, r) => i % 2 === 0 && Math.hypot(v / 10 - x, -r[i + 1] / 10 - z) < 0.5) ? 0 : -1);
   return extruder.build({ THREE, heightAt, stats: {} }, [b], new Map(), []).doorsteps.length;
 };
-const villas = buildings.filter((b) => b.dips && b.c === 'detached').slice(0, 50);
+const villas = buildings.filter((b) => b.dips && b.floor === undefined && b.c === 'detached').slice(0, 50);
 check(villas.some(steps) && !villas.some((b) => steps({ ...b, dips: undefined })), 'a door over a hollow between two corners gets steps');
+// A house on a hillside: `floor`, from the survey, lifts it out of a hollow of the game's ground, but never above the ground on its high side.
+const eaves = (floor) => {
+  const b = { r: [[0, 0, 120, 0, 120, 80, 0, 80]], h: 40, c: 'detached', e: 1, rs: 'flat', floor };
+  return Math.max(...extruder.build({ THREE, heightAt: (x) => x / 2, stats: {} }, [b], new Map(), []).tiles.flatMap((o) => [...o.position].filter((v, i) => i % 3 === 1)));
+};
+check(Math.abs(eaves(5) - eaves() - 1.4) < 0.05 && Math.abs(eaves(20) - eaves(6.2)) < 0.05 && eaves(1) === eaves(), 'a surveyed floor lifts a house, up to the ground on its high side');
 process.exit(bad ? 1 : 0);

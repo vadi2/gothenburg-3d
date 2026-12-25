@@ -1,5 +1,6 @@
 // Solar panels on the roofs of Grimmered north of z 3650, and the roofs whose colour roof_colours.py read wrong, because panels, a white gable or a terrace were read with the tiles.
 // Both seen in the city's aerial photo of 2025, tile by tile (docs/reference/grimmered.md).
+import FLOORS from './floors-grimmered.js';
 import { boxMiddle, houseAt } from './settle.js';
 
 export const LOOKS = {};
@@ -44,8 +45,9 @@ export function settle(buildings) {
   for (const b of buildings) {
     const x = b.r[0][0] / 10, z = -b.r[0][1] / 10;
     if (x < -4120 || x > -3080 || z < 3020 || z > 3660) continue;
-    const text = panels.get(boxMiddle(b.r[0]).map(Math.round).join()), colour = houseAt(COLOURS, b.r[0]);
+    const text = panels.get(boxMiddle(b.r[0]).map(Math.round).join()), floor = houseAt(FLOORS, b.r[0]), colour = houseAt(COLOURS, b.r[0]);
     b.dips = 1; // the villas stand on slopes
+    if (floor) b.floor = floor[2];
     if (text) b.solar = text;
     if (colour) b.rc = colour[2];
     if (houseAt([FLAT], b.r[0])) b.rs = 'flat';
