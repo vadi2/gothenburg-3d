@@ -35,6 +35,7 @@ const GONE = [[4059, -1739, 6], [4020, -1238, 6], [3884, -848, 26], [3789, -494,
 const BUILT = [
   [-4560, 3880, -4340, 4210], [-4500, 4640, -4330, 4850], [-4480, 2850, -4176, 3130], [-4540, 3080, -4480, 3125], // west of Grimmered
   [-4766, 3130, -4500, 3683], [-4990, 3560, -4640, 3930], [-4640, 3683, -4500, 3830], [-4830, 3830, -4540, 4130], // pipeline/grimmered-villas.json and hagen-west.json
+  [-4960, 2930, -4766, 3560], [-5000, 3400, -4960, 3560], [-5005, 3178, -4960, 3214], // hagen-church.json
   [-4500, -3200, -2600, 700], [-4000, 4480, -1480, 4860],
   [3700, 200, 4760, 2500]]; // x0, z0, x1, z1, m: here every house is in buildings.json, see STRIPS in pipeline/beyond_edge.py ...
 const ACROSS = [[-4497, -2369, 2], [-4464.5, -2334, 2], [-1984.5, 4850.5, 2]]; // ... but two that stand across an edge: x, z, m around, of the boxes of theirs in there
