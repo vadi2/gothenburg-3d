@@ -5,7 +5,7 @@
 // Local frame: x along the hall (east), z across it (south), y = 0 on the ground west of it.
 import { paint } from '../../core/landmark-kit.js';
 import { ROOM, edges, rect, wall } from './facade.js';
-import { range } from './boards.js';
+import { DOWN, UP, range } from './boards.js';
 
 const SHEET = paint('#9fb3ba', 37), PALE = paint('#a9bcc2', 37), YELLOW = paint('#b9a63a', 37), ROOF = paint('#54575a', 'roofing'), FLAT = paint('#74797c', 'roofing'), RIM = paint('#8d9395', 0);
 const FRAME = paint('#e1e3e1', 0), GATE = paint('#6e7a80', 37), BOX = paint('#5d686e', 37), COOLER = paint('#c3c7c7', 0);
@@ -28,8 +28,13 @@ function build(p, f, drop, ground) {
     f.quad(ROOF, [-L - OUT, y0, z0], [L + OUT, y0, z0], [L + OUT, y1, z1], [-L - OUT, y1, z1], n);
     for (const s of [-1, 1]) {
       f.quad(PALE, [s * L, EAVES, a0], [s * L, EAVES, a1], [s * L, b1, a1], [s * L, b0, a0], [s, 0, 0]);
+      f.quad(RIM, [s * L, y0 - 0.35, z0], [s * L, y1 - 0.35, z1], [s * (L + OUT), y1 - 0.35, z1], [s * (L + OUT), y0 - 0.35, z0], DOWN);
       f.quad(RIM, [s * (L + OUT), y0 - 0.35, z0], [s * (L + OUT), y1 - 0.35, z1], [s * (L + OUT), y1, z1], [s * (L + OUT), y0, z0], [s, 0, 0]);
     }
+  }
+  for (const s of [-1, 1]) { // the eaves: the roof runs on over the wall, with a closed box under it
+    const [z, y] = vault(s, 0.12), far = z + s * OUT, a = -L - OUT, b = L + OUT, box = (y0, z0, y1, z1, n) => f.quad(n === UP ? ROOF : RIM, [a, y0, z0], [b, y0, z0], [b, y1, z1], [a, y1, z1], n);
+    box(y, z, y - 0.17, far, UP); box(y - 0.17, far, EAVES - 0.2, far, [0, 0, s]); box(EAVES - 0.2, far, EAVES - 0.2, s * W, DOWN);
   }
   for (const [i, e] of edges(HALL).entries()) wall(f, e, foot, EAVES, i % 2 ? PALE : SHEET);
   const side = (z, s, hex, x0, x1, y0, y1) => f.quad(hex, [x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], [0, 0, s]);

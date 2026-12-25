@@ -7,8 +7,8 @@ import { settlePostwar } from '../postwar.js';
 const GREY = ['#858b8f'], PLAIN_ROOF = { hearth: 0, stack: 0, lights: 0 };
 
 export const LOOKS = {
-  // Bjurslättsskolan, 1949: long houses of pale plaster under orange tiles.
-  bjurslattSchool: { style: LAMELLA, hall: 2, plain: 1, walls: ['#e0d6bb'], roof: 'gabled', pitch: 0.45, felt: '#c9764f', ...PLAIN_ROOF },
+  // Bjurslättsskolan, 1949: the long houses of pale plaster under orange tiles; its yellow brick main house is in fyrklover.js.
+  bjurslattRow: { style: LAMELLA, hall: 2, plain: 1, walls: ['#e0d6bb'], roof: 'gabled', pitch: 0.45, felt: '#c9764f', ...PLAIN_ROOF },
   bjurslattHip: { style: LAMELLA, hall: 2, plain: 1, walls: ['#e0d6bb'], roof: 'hipped', pitch: 0.45, felt: '#c9764f', ...PLAIN_ROOF },
   // The clinic at Virvelvindsgatan: since 2021 with new orange sheet and solar cells on its hipped roof.
   virvelClinic: { style: LAMELLA, hall: 2, plain: 1, walls: ['#d9d2c0'], roof: 'hipped', tiles: 1, pitch: 0.32, sheet: ['#c8642e'], ...PLAIN_ROOF, cells: [
@@ -17,12 +17,12 @@ export const LOOKS = {
   ] },
   // Sockenvägen: wings with low ridges of grey sheet, on the home full of solar cells since 2021.
   sockenHome: { style: LAMELLA, hall: 2, plain: 1, walls: ['#ddd0b4'], roof: 'gabled', wings: 1, pitch: 0.26, sheet: GREY, ...PLAIN_ROOF, cells: [
-    { at: [[-2218.0, -1930.0], [-2218.9, -1911.7], [-2212.1, -1911.6], [-2211.3, -1930.0]], rows: 7, cols: 2, fill: [0.94, 0.97] },
+    { at: [[-2218.0, -1930.0], [-2218.6, -1916.5], [-2211.9, -1916.4], [-2211.3, -1930.0]], rows: 7, cols: 2, fill: [0.94, 0.97] },
     { at: [[-2204.5, -1910.7], [-2203.1, -1929.5], [-2210.0, -1930.0], [-2211.0, -1911.3]], rows: 7, cols: 2, fill: [0.94, 0.97] },
     { at: [[-2189.0, -1927.9], [-2190.0, -1909.4], [-2183.4, -1909.3], [-2182.3, -1927.8]], rows: 7, cols: 2, fill: [0.94, 0.97] },
     { at: [[-2175.4, -1908.4], [-2174.4, -1926.9], [-2181.1, -1927.4], [-2182.2, -1909.1]], rows: 7, cols: 2, fill: [0.94, 0.97] },
     { at: [[-2239.2, -1898.0], [-2227.0, -1897.1], [-2224.6, -1903.9], [-2238.8, -1904.9]], rows: 7, cols: 2, fill: [0.94, 0.97] },
-    { at: [[-2175.7, -1893.2], [-2157.6, -1892.2], [-2157.2, -1899.1], [-2177.7, -1900.6], [0.94, 0.97]], rows: 7, cols: 2, fill: [0.94, 0.97] },
+    { at: [[-2175.7, -1893.2], [-2157.6, -1892.2], [-2157.2, -1899.1], [-2177.7, -1900.6]], rows: 7, cols: 2, fill: [0.94, 0.97] },
   ] },
   sockenNursery: { style: LAMELLA, hall: 1, plain: 1, walls: ['#cfc8b6'], roof: 'gabled', wings: 1, pitch: 0.24, sheet: GREY, ...PLAIN_ROOF },
   // White, two floors, under nearly flat grey sheet.
@@ -37,7 +37,7 @@ export const LOOKS = {
 
 // A point inside each house (metres east and north) and its look.
 const HOUSES = [
-  [-1789, 1838, 'bjurslattSchool'], [-1823, 1839, 'bjurslattSchool'], [-1743, 1833, 'bjurslattHip'],
+  [-1789, 1838, 'bjurslattRow'], [-1823, 1839, 'bjurslattRow'], [-1743, 1833, 'bjurslattHip'],
   [-1590, 1469, 'virvelClinic'],
   [-2198, 1908, 'sockenHome'], [-2245, 1873, 'sockenNursery'],
   [-1857, 1857, 'whiteNursery'], [-1395, 1782, 'mossNursery'],

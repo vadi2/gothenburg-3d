@@ -3,7 +3,7 @@
 // wall, under a round white roof, and the 50 m pool, which is water of the map.
 // Plan and heights: the city's base map. Roofs, solar panels and yard: its aerial photos of 2021, 2023 and 2025. The east side: a photo from the air.
 // Guesses: the other sides (the same red with the same windows, fewer of them), the height of the splash pool's wall and roof.
-// Local frame: x along the house (east-north-east), z towards the pool (south), y = 0 on the ground in the yard.
+// Local frame: x along the house (east-north-east), z towards the pool (south), y = 0 on the ground at the way in, on the east side; the yard lies about a metre lower.
 import { paint } from '../../core/landmark-kit.js';
 import { ROOM, at, edges, rect, wall } from './facade.js';
 import { UP, range } from './boards.js';
@@ -19,9 +19,8 @@ const WALL = [[0.92, 2.62], [2.86, 6.45]].map(([a, b]) => { const n = Math.ceil(
 
 export default [
   { name: 'Lundbybadet', at: [-2291, -1333], origin: [-2282, -1312], heading: 15.2, door: [37, -8], fine: true, build,
-    also: [[-2315, -1292], [-2285, -1277.8], [-2284.5, -1283], [-2280.7, -1278.4]], // the huts
-    solids: [WING, ...HUTS.map(([a, b, c, d]) => rect(a, b, c, d)), rect(SHADE[0] - 0.4, SHADE[0] + 0.4, SHADE[1] - 0.4, SHADE[1] + 0.4)],
-    fences: WALL.flatMap((run) => run.slice(1).map((b, i) => [arc(run[i], R + 0.15), arc(b, R + 0.15), arc(b, R - 0.15), arc(run[i], R - 0.15)])) },
+    gone: [[-2315, -1292], [-2285, -1277.8], [-2284.5, -1283], [-2280.7, -1278.4]], // the huts: drawn here
+    solids: [HOUSE, WING, range(36).map((i) => arc((i * Math.PI) / 18, R + 0.15)), ...HUTS.map(([a, b, c, d]) => rect(a, b, c, d))] },
 ];
 
 function build(p, f, drop, ground) {
@@ -35,7 +34,7 @@ function house(p, f, foot) {
   sides.forEach((e, i) => {
     if (i === 3) { wall(f, e, LOW, TOP, RED); return; } // above the low wing
     const grey = i === 1 ? 6 : 0, P = (u) => u / e.len;
-    f.quad(PLINTH, ...plate(e, 0, 1, foot, SPLIT, -0.5), [e.n[0], 0, e.n[1]]);
+    f.quad(PLINTH, ...plate(e, (i === 4 ? -0.5 : 0.5) / e.len, 1 - 0.5 / e.len, foot, SPLIT, -0.5), [e.n[0], 0, e.n[1]]);
     f.quad(FRAME, ...ledge(e, SPLIT), [0, -1, 0]);
     f.quad(RED, ...plate(e, 0, 1 - P(grey), SPLIT, TOP), [e.n[0], 0, e.n[1]]);
     if (grey) f.quad(GREY, ...plate(e, 1 - P(grey), 1, SPLIT, TOP), [e.n[0], 0, e.n[1]]);
@@ -52,7 +51,7 @@ function house(p, f, foot) {
     }
   });
   // Roofs: the pale rim, the sunk roof of the hall with red walls round it, the wing.
-  p.prism(WING, foot, LOW, GREY, ROOF); f.walls(WING, LOW - 0.25, LOW + 0.1, RIM);
+  p.prism(WING, foot, LOW, GREY, ROOF); f.walls(p.grow(WING, 0.05), LOW - 0.25, LOW + 0.1, RIM);
   f.walls(p.grow(HOUSE, 0.05), TOP - 0.22, TOP + 0.12, RIM); f.walls(PIT, TOP - 1.9, TOP, RED, true);
   const flat = (r, y, hex) => f.quad(hex, ...r.map(([x, z]) => [x, y, z]), UP);
   for (const r of [rect(-39.4, 34.6, -39.4, -23), rect(22.4, 34.6, -23, -5)]) flat(r, TOP, ROOF);
@@ -74,13 +73,14 @@ const plate = (e, t0, t1, y0, y1, d = 0) => { const q = (t, y) => { const [x, z]
 const ledge = (e, y) => { const [a, b] = plate(e, 0, 1, y, y), [c, d] = plate(e, 0, 1, y, y, -0.5); return [a, b, d, c]; };
 
 function yard(p, f, foot, ground) {
-  const [cx, cz] = SPLASH, y = ground(cx, cz) + 0.06, disc = (c, r, h, hex) => tin(p, r, r, h, hex, c[0], y, c[1], 36);
-  disc(SPLASH, R - 0.2, 0.05, WHITE); tin(p, R - 3.4, R - 3.4, 0.07, POOL, -20.1, y, 8.6, 36); tin(p, 2.2, 2.2, 0.1, SHALLOW, SHADE[0], y, SHADE[1], 24);
+  const [cx, cz] = SPLASH, y = Math.max(...range(12).map((i) => ground(...arc((i * Math.PI) / 6)))) + 0.06; // level with the ground on its highest side, on a white foot where that falls away
+  tin(p, R - 0.2, R - 0.2, y + 0.05 - foot, WHITE, cx, foot, cz, 36); tin(p, R - 3.4, R - 3.4, 0.07, POOL, -20.1, y, 8.6, 36); tin(p, 2.2, 2.2, 0.1, SHALLOW, SHADE[0], y, SHADE[1], 24);
   for (const run of WALL) run.slice(1).forEach((b, i) => p.prism([arc(run[i], R + 0.15), arc(b, R + 0.15), arc(b, R - 0.15), arc(run[i], R - 0.15)], foot, y + 1.9, WHITE, RIM));
   // The round roof on one post.
   tin(p, 0.28, 0.28, 3.4, WHITE, SHADE[0], y, SHADE[1], 14); tin(p, 4.4, 0.4, 0.6, WHITE, SHADE[0], y + 2.8, SHADE[1], 32); tin(p, 4.5, 4.5, 0.22, WHITE, SHADE[0], y + 3.4, SHADE[1], 32);
   for (const [x, z] of [[-15.8, 5], [-24.6, 12.4], [-15, 9.4]]) { tin(p, 0.07, 0.07, 1.9, SPRAY, x, y, z, 8); p.ball(0.24, SPRAY, x, y + 1.95, z); }
-  for (const [x0, x1, z0, z1, h] of HUTS) { const g = ground((x0 + x1) / 2, (z0 + z1) / 2); p.block(x0, x1, foot, g + h, z0, z1, GREY); p.block(x0 - 0.3, x1 + 0.3, g + h, g + h + 0.2, z0 - 0.3, z1 + 0.3, ROOF); }
+  for (const [x0, x1, z0, z1, h] of HUTS) { const g = ground((x0 + x1) / 2, (z0 + z1) / 2); p.block(x0, x1, foot, g + h, z0, z1, GREY); p.block(x0 - 0.3, x1 + 0.3, g + h, g + h + 0.2, z0 - 0.3, z1 + 0.3, ROOF);
+    const x = x0 + (x1 - x0) * 0.3, y1 = ground(x, z1 + 0.4); p.block(x, x + 1, y1 - 0.2, y1 + 2.05, z1 - 0.1, z1 + 0.05, FRAME); } // with a door, a guess
   // The long pool: eight lanes marked on its floor, drawn on the water, and the starting blocks at the west end.
   const [x0, x1, z0, z1] = POOL50, wide = (z1 - z0) / 8, n = 10, step = (x1 - x0 - 4) / n;
   for (const k of range(8)) {

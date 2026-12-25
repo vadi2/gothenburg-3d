@@ -4,7 +4,7 @@
 // aerial photos of 2021 and 2025; how far the masts lean in them against the roof gives their 40 m, good to a few metres. The frame, the seats, the beams and the lamps: a photo from the air and one from a seat.
 // Guesses: what is behind the posts, the front of the changing rooms, and the pattern of the seats. Names and adverts are left out.
 // The pitch with its lines and goals is not here: src/features/pitches.js lays it.
-// Local frame: x along the pitch (east-north-east), z across it (south), y = 0 on the ground in the middle.
+// Local frame: x along the pitch (east-north-east), z across it (south), y = 0 on the ground east of it, a little above the pitch.
 import { paint } from '../../core/landmark-kit.js';
 import { ROOM, rect } from './facade.js';
 import { DOWN, UP, range } from './boards.js';
@@ -28,14 +28,19 @@ const spot = (s, t, d) => [s.a[0] * t + s.n[0] * (s.far - d), s.a[1] * t + s.n[1
 /** Half the length of a side, `d` metres in from the eaves: up to the notch, or to the hip. */
 const half = (s, d) => s.len - (d < IN ? NOTCH : Math.max(d, NOTCH + IN - d));
 const POSTS = SIDES.flatMap((s) => { const n = s.len === HX ? 14 : 9, l = half(s, 0) - 0.6; return range(n + 1).map((i) => ({ s, t: -l + (2 * l * i) / n })); });
+const box = (s, t0, t1, d0, d1) => [spot(s, t0, d0), spot(s, t1, d0), spot(s, t1, d1), spot(s, t0, d1)];
 const ANNEX = rect(-34.9, 34.7, HZ - 1, 64.2), HALL = rect(-13.7, 14, 64.2, 70.4);
 const inAnnex = ({ s, t }) => s.id === 's' && Math.abs(t) < 35;
 /** The feet of the lamp posts: two at each cut corner, a little outside the roof. */
 const CORNERS = [[1, -1], [1, 1], [-1, 1], [-1, -1]].map(([x, z]) => ({ x, z, feet: [-2.2, 2.2].map((o) => [x * (HX - HIP + 0.9 + o * 0.707), z * (HZ - HIP + 0.9 - o * 0.707)]) }));
 
+/** What stops a bike: the stands from the wall behind the posts to the first row, which close the pitch in as the locked gates do, and the walls of the cut corners. */
+const STANDS = [...SIDES.map((s) => { const [a, b] = [half(s, RECESS), half(s, FRONT)]; return [spot(s, -a, RECESS), spot(s, a, RECESS), spot(s, b, FRONT), spot(s, -b, FRONT)]; }),
+  ...CORNERS.map(({ x, z }) => [[NOTCH, 0], [NOTCH, IN], [HIP, HIP], [IN, NOTCH], [0, NOTCH], [HIP + 1.4, HIP + 1.4]].map(([u, v]) => [x * (HX - u), z * (HZ - v)]))];
+
 export default [
   { name: 'Rambergsvallen', at: [-2160, -1378], origin: [-2148.4, -1335.1], heading: 15.2, door: [HX + 3, 0], open: true, fine: true, build, tall: MAST,
-    solids: [ANNEX, HALL, ...CORNERS.flatMap((c) => c.feet).map(([x, z]) => rect(x - 0.45, x + 0.45, z - 0.45, z + 0.45))] },
+    solids: [ANNEX, HALL, ...STANDS, ...POSTS.filter((v) => !inAnnex(v)).map(({ s, t }) => box(s, t - 0.25, t + 0.25, 0.25, 0.85)), ...CORNERS.flatMap((c) => c.feet).map(([x, z]) => rect(x - 0.45, x + 0.45, z - 0.45, z + 0.45))] },
 ];
 
 function build(p, f, drop, ground) {
@@ -71,6 +76,7 @@ function roof(s, strip, out, inw) {
     const t0 = -l + (l * i) / n, t1 = t0 + l / n, most = half(s, LIP), c = (t) => Math.max(-most, Math.min(most, t));
     for (const [y, dir] of [[0, UP], [-0.12, DOWN]]) if (Math.abs(t0 + t1) / 2 < most) strip(s, CLEAR[i % 2], [SHEET, roofAt(SHEET) + y], [LIP, roofAt(LIP) + y], dir, c(t0), c(t1));
   }
+  strip(s, UNDER, [SHEET, roofAt(SHEET) - 0.25], [SHEET, roofAt(SHEET)], inw);
   strip(s, RIM, [LIP, roofAt(LIP) - 0.22], [LIP, roofAt(LIP)], inw);
 }
 
@@ -78,13 +84,14 @@ function roof(s, strip, out, inw) {
 function under(p, s, strip, out, foot, ground) {
   const [lo, hi] = BAND;
   strip(s, EDGE, [0.1, lo], [0.1, hi], out); strip(s, EDGE, [0.1, hi], [0.5, hi], UP); strip(s, DARK, [0.5, hi], [0.5, roofAt(0.5) - 0.2], out);
-  strip(s, SHADE, [0.1, lo], [IN, lo], DOWN); strip(s, SHADE, [IN, lo], [HIP, lo], DOWN);
-  strip(s, RAW, [RECESS, foot], [RECESS, lo], out);
+  strip(s, SHADE, [0.1, lo], [IN, lo], DOWN); // under the gallery it is lower
+  strip(s, SHADE, [IN, SEAT[1] - 0.1], [IN, lo], out); strip(s, SHADE, [IN, SEAT[1] - 0.1], [RECESS, SEAT[1] - 0.1], DOWN);
+  strip(s, RAW, [RECESS, foot], [RECESS, SEAT[1] - 0.1], out);
   const l = half(s, RECESS) - 4, n = Math.round(l / 2.3);
   for (let i = 0; i < 2 * n; i++) {
     const t = -l + (l * (i + 0.5)) / n, kind = (i * 7 + s.id.charCodeAt(0)) % 11;
     if (kind > 7 || inAnnex({ s, t })) continue;
-    const w = kind < 4 ? 1.9 : kind < 6 ? 1.2 : 0.55, h = kind < 4 ? 2.9 : 2.2, y = ground(...spot(s, t, RECESS)) + 0.03;
+    const w = kind < 4 ? 1.05 : kind < 6 ? 0.8 : 0.5, h = kind < 4 ? 2.9 : 2.2, y = ground(...spot(s, t, RECESS)) + 0.03;
     strip(s, kind < 3 ? DARK : kind < 4 ? GATE : kind < 6 ? ROOM : DOOR, [RECESS - 0.04, y], [RECESS - 0.04, y + h], out, t - w, t + w);
   }
 }
@@ -97,6 +104,7 @@ function corners(f, foot) {
       const [a, b] = [line[i], line[i + 1]], n = [u, 0, v];
       const q = (hex, lo, hi, k = 0) => f.quad(hex, ...[[a, lo[0]], [b, lo[1]], [b, hi[1]], [a, hi[0]]].map(([e, h]) => [e.at[0] - u * k, h, e.at[1] - v * k]), n);
       q(RIM, [a.y - 0.25, b.y - 0.25], [a.y, b.y]); q(EDGE, [foot, foot], [BAND[1], BAND[1]], 0.07); q(DARK, [BAND[1], BAND[1]], [a.y - 0.2, b.y - 0.2], 0.1);
+      f.quad(RAW, ...[[a, SEAT[1]], [b, SEAT[1]], [b, b.y - 0.2], [a, a.y - 0.2]].map(([e, h]) => [e.at[0] - u * 0.15, h, e.at[1] - v * 0.15]), [-u, 0, -v]); // its back, seen from the pitch
     });
   }
 }
@@ -142,7 +150,7 @@ function annex(p, f, foot, ground) {
   p.prism(ANNEX, foot, 7.45, RAW, ROOF); p.prism(HALL, foot, 7.4, RAW, ROOF);
   for (const [r, y] of [[ANNEX, 7.45], [HALL, 7.4]]) f.walls(p.grow(r, 0.06), y - 0.35, y + 0.12, RIM);
   const front = (z, x0, x1, hex, y0, y1) => f.quad(hex, [x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], [0, 0, 1]);
-  for (const [z, x0, x1] of [[64.45, -28.5, -16.2], [64.45, 16, 31], [70.75, -11.5, 11]]) {
+  for (const [z, x0, x1] of [[64.24, -28.5, -16.2], [64.24, 16, 31], [70.44, -11.5, 11]]) {
     const n = Math.round((x1 - x0) / 3), g = ground((x0 + x1) / 2, z);
     for (const i of range(n)) { const a = x0 + ((x1 - x0) * i) / n + 0.15, b = x0 + ((x1 - x0) * (i + 1)) / n - 0.15; front(z, a, b, z > 70 || i % 3 ? [ROOM, PANE][i % 2] : GATE, g + 0.05, g + 2.7); if (z < 70) front(z, a, b, i % 2 ? PANE : ROOM, g + 4.1, g + 5.6); }
   }
