@@ -15,7 +15,7 @@ export const TRACED = {
   'The school in the wood': {
     ...none, area: [21000, -39800, 22100, -39800, 22100, -40500, 21000, -40500],
     look: { tall: 0.8, luck: 0.2 },
-    wall: [[9, 21825, -39972, 21892, -40303]], steel: [[21825, -39972, 21892, -40303]],
+    wall: [[8, 21825, -39972, 21892, -40303]], steel: [[21825, -39972, 21892, -40303]],
   },
   // Krokslätt north of z 2300 (T65), docs/reference/krokslatt-north.md: the wall round the open store behind the shed at Södra vägen, 18 dm high by its shadow, and the hedge at the paved corner of Olofshöjd's court.
   'Södra vägen, open store': { ...none, area: [13870, -14735, 13975, -14690, 14020, -14810, 13930, -14860], wall: [[18, 13873, -14744, 13935, -14845, 14005, -14808, 13966, -14736]] },

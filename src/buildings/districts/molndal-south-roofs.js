@@ -63,7 +63,7 @@ export const OFFICES = { style: MODERN, ring: [2825.2, -4101, 2832.5, -4135.8, 2
 // The deck: lines of its bays. A row: where it begins and ends on one side, how deep it is to the right of that way, how many bays. In the photo they are worn: how many is a guess.
 const BAYS = [
   [2930.6, 4588.2, 2957.6, 4583.2, 5, 11], [2963.8, 4582.2, 2989.4, 4577.6, 5, 10], [2933.6, 4639.6, 2928.8, 4601, 5, 16], [2950, 4614.6, 2978, 4609.6, 5, 11], [2978, 4609.4, 2950, 4614.4, 5, 11],
-  [2943.2, 4594, 2948.4, 4632, -5, 15], [2995.6, 4588, 3001.8, 4628, 5, 16], [2994, 4634.6, 2944, 4643.4, 5, 20],
+  [2943.2, 4594, 2948.4, 4632, -5, 15], [2995.6, 4588, 3001.8, 4628, 5, 16], [2994, 4633.4, 2944, 4642.2, 5, 20],
 ];
 const lines = BAYS.map(([ax, az, bx, bz, deep, rows]) => {
   const long = Math.hypot(bx - ax, bz - az), dx = (-(bz - az) / long) * deep, dz = ((bx - ax) / long) * deep;
@@ -71,10 +71,10 @@ const lines = BAYS.map(([ax, az, bx, bz, deep, rows]) => {
 });
 export const DECK = [
   ...lines,
-  box('dark', 0.04, [2931, 4583.6, 2931.8, 4587, 2990.4, 4576.4, 2989.6, 4573], { rows: 9, fill: 0.76 }), // gaps in the roof along the northern edge
+  box('dark', 0.04, [2931.6, 4584.8, 2932.1, 4587.5, 2990.3, 4577.5, 2989.8, 4574.8], { rows: 9, fill: 0.76 }), // gaps in the roof along the northern edge
   box('concrete', 1, [2958.4, 4584, 2959.2, 4583.9, 2963.7, 4612, 2962.9, 4612.1]), box('concrete', 0.9, [2949.5, 4614.4, 2978.4, 4609.3, 2978.5, 4609.8, 2949.6, 4614.9]), // two walls
   box('timber', 2.6, [2959.8, 4584, 2963.2, 4583.4, 2964, 4588.8, 2960.7, 4589.3]), box('dark', 2.6, [2989.8, 4578.2, 2993, 4577.7, 2994, 4584.4, 2990.8, 4584.9]), // huts over stairs
-  box('sheet', 2.6, [2927, 4592.4, 2929.6, 4592, 2930.4, 4597, 2927.8, 4597.4]), box('sheet', 2.6, [2935.6, 4639.4, 2938.4, 4639, 2939, 4642, 2936.2, 4642.4]),
+  box('sheet', 2.6, [2927, 4592.4, 2929.6, 4592, 2930.4, 4597, 2927.8, 4597.4]), box('sheet', 2.6, [2935.6, 4638.8, 2938.4, 4638.4, 2939, 4641.2, 2936.2, 4641.6]),
 ];
 
 /** The cars on it, for features/roof-cars.js: a point on the deck, the way they stand, and the middle of each, in metres, x east, y north. */
