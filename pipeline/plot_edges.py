@@ -31,7 +31,7 @@ MEASURED = [*ALL_FENCES, "Skår", "Kallebäck", *OURS]
 PART = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (2290, 9999)}
 DISTRICTS = ["Överås", "Kärralund", "Torpa", *MEASURED]
 # No garden walls, though the survey calls them walls, in m east and north: the pit of the turntable at Torpa's roundhouse, under the tracks, and an underpass at Gamlestadsvägen.
-NOT_HERE = shapely.union_all([shapely.Point(3086, 2022).buffer(14), shapely.Point(2496, 1867).buffer(11)])
+NOT_HERE = shapely.union_all([shapely.Point(3086, 2022).buffer(14), shapely.Point(2496, 1867).buffer(11), shapely.box(3772, 1221, 3796, 1224)])  # the last: the way out of the fire station
 # Outlines in metres east and north, corner by corner, of what draws its own fences: the atrium houses of Högsbohöjd (src/features/landmarks/hogsbohojd-atrium.js)
 OWN_FENCES = [[-3271, -4013, -3020, -4057, -3034, -4135, -3285, -4091]]
 BESIDE = 0.8  # m from the middle of a wall to where the ground is read

@@ -1,12 +1,17 @@
 // Beyond the eastern edge of the map (pipeline/beyond_edge.py): Östra Torpa, the students' houses of Rosendal, small houses of the 1950s (T56).
 // What was seen in a photo, read or guessed: docs/reference/kalltorp.md, "Farther east".
-import { LAMELLA, MODERN, WOOD } from '../styles.js';
+import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
 import { inside, signedArea, toSegment } from '../shapes.js';
 import { settleHouses } from './settle.js';
 
 const YELLOWS = ['#d9942c', '#dfa03c', '#cf8a28', '#e3a94a'], GREY = '#646b70'; // enamelled panels, each a little different; galleries and balconies of planks
 /** Flats in render or brick under tiles. */
 const flats = (walls, more) => ({ style: LAMELLA, walls, roof: 'gabled', tiles: 1, ...more });
+/** The long houses of Östra Torpa: red brick. `glass`: [east, north], the side with the balconies, two and two beside each other about every 11 m, one at each end, and glass over the topmost.
+ * On the other slope small white dormers, about every 3.3 m. */
+const torpaRow = (glass) => flats(['#8f4e3e', '#8a4a3a'], { brick: 1, pitch: 0.6, felt: '#bd6f4c', balcony: { cols: ['#dcd9d0'], pairs: 11, wide: 1, from: 1, min: 24, to: glass },
+  boxes: [{ bay: 3.3, sill: 0.7, col: '#e8e7e2', to: glass.map((v) => -v) }, { bay: 11, ends: 1, wide: 6, sill: 0.1, col: '#e4e3de', lid: '#39434a', to: glass }] });
+const box = (x, z, w, d, h) => ({ at: [x - w / 2, z - d / 2, x + w / 2, z - d / 2, x + w / 2, z + d / 2, x - w / 2, z + d / 2], skin: 'white', walls: h });
 /** Rosendal, 1968 to 1970: yellow-orange panels under a flat roof with a white edge. `street`: the single pitch over the indoor street, on the narrow half of a double house. */
 const student = (...street) => ({ style: LAMELLA, walls: [YELLOWS[0]], hues: { cols: YELLOWS, every: 3.4 }, roof: 'flat', felt: '#59616a', cap: '#d3d6d5', balcony: { cols: [GREY], every: 2, from: 1, min: 16 },
   works: street.length > 0 && [{ at: street, skin: 'slate', rise: 3.3, ridge: 1 }] });
@@ -15,8 +20,12 @@ const student = (...street) => ({ style: LAMELLA, walls: [YELLOWS[0]], hues: { c
 const PIPES = [[4224.6, -782, 4229.9, -754, 4230.9, -754.2, 4225.6, -782.2], [4231.4, -698, 4225, -731, 4224, -730.8, 4230.4, -697.8], [4251.8, -678, 4258.8, -640, 4259.8, -640.2, 4252.8, -678.2]];
 
 export const LOOKS = {
-  // Östra Torpa, 1958 to 1960: red brick, balconies with pale concrete fronts, the windows without frames of another colour
-  rosTorpa: flats(['#8f4e3e', '#8a4a3a'], { brick: 1, balcony: { cols: ['#dcd9d0'], every: 3, from: 1, min: 24 } }),
+  // Östra Torpa, 1958 to 1960, see torpaRow()
+  rosTorpaW: torpaRow([-0.85, 0.5]), rosTorpaS: torpaRow([0.5, -0.85]), rosTorpaN: torpaRow([0, 1]),
+  // The workshop west of them: a high part at the southern end, a hall with a lower strip along it, a white shed
+  rosWorksHigh: { style: LAMELLA, walls: ['#a5695a'], brick: 1, roof: 'flat', felt: '#a87054', cap: '#d8ceb4', plain: 1, noPlant: 1, works: [box(4285.6, -1637.3, 2, 2, 1.6), box(4289.6, -1647.5, 2, 2, 1.6)] },
+  rosWorksHall: { style: LAMELLA, walls: ['#a5695a'], brick: 1, roof: 'flat', felt: '#74695a', cap: '#d8ceb4', plain: 1, noPlant: 1 },
+  rosWorksShed: { style: INDUSTRY, walls: ['#d5d6d2'], roof: 'flat', felt: '#e4e8e6', cap: '#e4e8e6', noPlant: 1 },
   rosStudent: student(), ...Object.fromEntries(PIPES.map((at, i) => [`rosPipes${i + 1}`, { ...student(), works: [{ at, skin: 'orange', walls: 1.1 }] }])),
   rosStreet1: student(4215.1, -793.7, 4224.5, -743.5, 4229.5, -744.5, 4220.1, -794.7), rosStreet2: student(4240.4, -691.8, 4232.1, -735.3, 4226.3, -734.2, 4234.6, -690.7),
   rosStreet3: student(4243.1, -682.5, 4252.3, -633.2, 4257.4, -634.2, 4248.2, -683.5), rosStreet4: student(4268.7, -581.1, 4260.7, -624.2, 4254.9, -623.2, 4262.9, -580.1),
@@ -35,8 +44,10 @@ export const LOOKS = {
 
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
-  [4448, -1818, 'rosTorpa'], [4410, -1748, 'rosTorpa'], [4363, -1683, 'rosTorpa'], [4433, -1703, 'rosTorpa'], [4337, -1612, 'rosTorpa'], [4420, -1605, 'rosTorpa'], [4462, -1582, 'rosTorpa'], [4388, -1555, 'rosTorpa'],
-  [4524, -1850, 'rosTorpa'], [4497, -1850, 'rosTorpa'],
+  [4448, -1818, 'rosTorpaW'], [4410, -1748, 'rosTorpaW'], [4363, -1683, 'rosTorpaW'], [4337, -1612, 'rosTorpaW'], [4420, -1605, 'rosTorpaS'], [4462, -1582, 'rosTorpaS'], [4388, -1555, 'rosTorpaS'],
+  [4469, -1750.6, 'rosTorpaW'], [4438.5, -1699.9, 'rosTorpaW'], [4401.2, -1653.6, 'rosTorpaW'], // one bent house, in three
+  [4289.5, -1640.2, 'rosWorksHigh'], [4294.3, -1661.9, 'rosWorksHall'], [4286.2, -1665, 'rosWorksHall'], [4279.4, -1659.1, 'rosWorksShed'],
+  [4524, -1850, 'rosTorpaN'], [4497, -1850, 'rosTorpaN'],
   // Västra Torpa runs on to here, 1946 to 1948: brick in the west, render in the east.
   [4146, -1904, 'rosWestern'], [4117, -1864, 'rosWestern'], [4112, -1828, 'rosWestern'], [4116, -1791, 'rosWestern'], [4134, -1761, 'rosWestern'], [4152, -1730, 'rosWestern'], [4178, -1703, 'rosWestern'], [4112, -1713, 'rosWestern'],
   [4083, -1696, 'rosWestern'], [4116, -1667, 'rosWestern'],

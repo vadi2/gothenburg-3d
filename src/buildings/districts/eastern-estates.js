@@ -71,6 +71,9 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [4265.6, -2029.9, { style: INDUSTRY, walls: ['#c9ccca'], roof: 'gabled', sheet: '#8fa6b6', pitch: 0.12, span: 24 }],
   [3998.9, -2004.5, flat(['#e6e4de'], '#59636a', { fresh: 1 })], [4105.4, -2056.7, { style: LAMELLA, walls: ['#d8d0c0'], roof: 'gabled', tiles: 1, felt: '#c4714f', plain: 1, span: 18 }],
   [3910.4, -1964, { style: INDUSTRY, walls: ['#8f5b66'], roof: 'flat', felt: '#7a5a66' }],
+  // The shopping hall by the motorway: grey felt with a white edge, plant at one end, roof lights; white walls (a guess but for the edge), shops towards the street
+  [3788.8, -1921.8, flat(['#dedfda'], '#74787c', { style: INDUSTRY, cap: '#e9eae6', blind: 1, noPlant: 1, shop: { to: [[0.37, -0.93]], h: 3.2, canopy: '#e9eae6', portal: null },
+    works: [box(3829.5, -1954.7, 8, 3.5, 1.8, 'slate'), box(3832.6, -1948.5, 6, 4.5, 2.4, 'slate'), ...[[3834, -1936.4], [3830, -1929.5], [3814.3, -1920.6], [3791.9, -1911.5], [3775, -1904.8], [3752.6, -1895.8]].map(([x, z]) => box(x, z, 2, 1.6, 0.6, 'glass'))] })],
   // Rows of garages
   [4934.4, -1159.4, garages('#d7dbd9')], [4919.4, -1115.4, garages('#5e666a')], [4824.5, -1164.9, garages('#86716a')], [4841.3, -1157.9, garages('#86716a')], [5251.7, -1185, garages('#dfe1de')],
   // Robertshöjd: the two half rings, point houses with a white box on the roof

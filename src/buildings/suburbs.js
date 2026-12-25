@@ -16,6 +16,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `blind`: all walls without windows, in the colour of `gable`.
  * `board`: height of the roof edge in metres.
  * `boxes`: { col, every, sill, to }, two box dormers of sheet for every home of a row, or with { at, wide } instead of `every` boxes of `wide` windows at these parts of the length; its `pitch` then holds however low the walls; without `col` in the colour of the roof; `to`: only on the slope that faces this way, [east, north].
+ * `boxes` with { bay }: one every so many metres, with `ends` also half a one at each end of the roof; `lid`: colour of their tops. A list has a row for each entry.
  * `brick`: laid in brick; with WOOD: dark stained boards without white trim.
  * `cap`: colour of the roof edge, on small houses too.
  * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }.

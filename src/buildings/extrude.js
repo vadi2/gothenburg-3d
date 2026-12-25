@@ -743,15 +743,19 @@ export const extruder = {
         for (const o of look.frontons) fronton(t, o, { ring: outer, base, eaves, floors, style, flags: brick ? F_BRICK : 0, seed, wall, trim, paint: (c) => cap.set(c) });
       }
 
-      // ---- boxes of sheet on both sides of a roof: two with a window for every home of a row, or wider ones at the places `at`
-      if (look?.boxes && roof.box) {
-        const { cx, cy, ax, ay, hl, hw } = roof.box, { every, at: places, wide, to } = look.boxes, homesIn = Math.max(1, Math.round((hl * 2) / every)), step = (hl * 2) / homesIn, zinc = (look.boxes.col ? cap.set(look.boxes.col) : roofCol).clone();
-        const along = places ? places.map((p) => (p * 2 - 1) * hl) : Array.from({ length: homesIn * 2 }, (_, q) => ((q >> 1) + 0.5) * step - hl + (q % 2 ? 1.05 : -1.05));
-        for (const e of [-1, 1]) for (const u of along) {
+      // ---- boxes of sheet on both sides of a roof: two with a window for every home of a row, or wider ones at the places `at`, or one every `bay` metres; a list has a row for each entry
+      if (look?.boxes && roof.box) for (const { col: sheet, lid, sill, every, at: places, bay, ends, wide = 1, to } of [look.boxes].flat()) {
+        const { cx, cy, ax, ay, hl, hw } = roof.box, homesIn = Math.max(1, Math.round((hl * 2) / (bay ?? every))), step = (hl * 2) / homesIn, zinc = (sheet ? cap.set(sheet) : roofCol).clone(), top = lid ? cap.set(lid).clone() : zinc;
+        const half = Math.ceil(wide / 2), edge = hl - 0.3 - DORMER[0] * half / 2; // where a box of half the width stands at the end of the roof
+        const row = places ? places.map((p) => [(p * 2 - 1) * hl, wide])
+          : ends ? Array.from({ length: homesIn + 1 }, (_, q) => (q % homesIn ? [q * step - hl, wide] : [q ? edge : -edge, half]))
+            : bay ? Array.from({ length: homesIn }, (_, q) => [(q + 0.5) * step - hl, wide])
+              : Array.from({ length: homesIn * 2 }, (_, q) => [((q >> 1) + 0.5) * step - hl + (q % 2 ? 1.05 : -1.05), wide]);
+        for (const e of [-1, 1]) for (const [u, windows] of row) {
           if (to && (ay * to[0] - ax * to[1]) * e < 0) continue;
           const at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
-          const slope = roofAt(roof.planes, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - look.boxes.sill / slope);
-          dormer(t, x, y, yE + look.boxes.sill, ax * e, ay * e, slope, zinc, zinc, seed, 0, wide);
+          const slope = roofAt(roof.planes, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - sill / slope);
+          dormer(t, x, y, yE + sill, ax * e, ay * e, slope, zinc, top, seed, 0, windows);
         }
       }
 
