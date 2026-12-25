@@ -4,7 +4,7 @@
 //   - every building step done with ctx.spare(), and every job given to ctx.later()
 //   - work handed to ctx.background(name, promise), at any time: use it for a worker or a promise of your own
 //   - ctx.waitFor(name, () => boolean): true as long as something is still to come
-// While loading, the game is run without drawing it. The same is done, shorter, after a jump to a far place (settle).
+// While loading, the game is run without showing it (first-draws.js draws a little, unseen). The same is done, shorter, after a jump to a far place (settle).
 //
 // Nothing here may stop the game for good: a download that has been silent for SILENT is given up, and when nothing at all
 // has moved for STILL the game starts with what there is and says in the console what it stopped waiting for.

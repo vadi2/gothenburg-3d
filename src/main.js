@@ -45,7 +45,10 @@ const features = Object.entries(modules)
 
 const player = createBike(ctx);
 const updateHud = createHud(ctx);
-const drawFrame = createPost(ctx), first = firstDraws(ctx);
+const draw = createPost(ctx), first = firstDraws(ctx);
+function drawFrame() {
+  try { draw(); } finally { ctx._drawn?.(); } // perf.js: all is as before, also if drawing failed
+}
 const clock = new THREE.Clock();
 
 // ---------- Fly-over intro: hover above the city, click a street to land on a bike.
@@ -205,22 +208,22 @@ async function boot() {
   if (!riding) { landNow(fly.target.x, fly.target.z); chase(); }
   await finishCity(built);
   if (!riding) { start(); await loading.settle(update); }
-  // Two frames nobody sees: whatever still happens at first sight happens here.
   start(); // the game ran for a while, and a tram may have pushed the bike
   await warm.ready();
-  for (let k = 1; first.some(8); k++) { // what has never been drawn yet, a little at a time, so that the page can answer
+  for (let k = 1; k < 200 && first.some(); k++) { // what is in view and was never drawn yet, a little at a time, so that the page can answer
     first.finish();
     cover.show('', FINISHED + (1 - FINISHED) * 0.5 * (1 - 0.8 ** k));
     loading.stir();
     await loading.breath();
   }
   first.done();
-  await loading.settle((dt) => ctx._update(dt), { calm: 5 });
+  await loading.settle(update, { calm: 5 });
   const settled = performance.now();
   ctx.stats.tidied = await loading.tidy();
   ctx.timings.tidy = Math.round(performance.now() - settled);
   start();
   const gl = renderer.getContext();
+  // Two frames nobody sees: whatever still happens at first sight happens here.
   for (let k = 0; k < 2; k++) {
     ctx._update(0.001);
     drawFrame();
@@ -238,11 +241,11 @@ async function boot() {
   console.info('[timings]', JSON.stringify(ctx.timings), '[stats]', JSON.stringify(ctx.stats));
 }
 
-/** Builds and downloads all the rest behind the loading screen, in the place where the player begins. `built`: ms the features took. */
+/** Builds and downloads all the rest behind the loading screen, round the bike: where the player begins or, from the air, where most will land. `built`: ms the features took. */
 async function finishCity(built) {
   ctx._startLater();
   const before = loading.work, all = Math.max(500, built * REST);
-  await loading.settle((dt) => ctx._update(dt), {
+  await loading.settle(update, {
     onRound(calmness) {
       first.meanwhile();
       let done = (loading.work - before) / all; // of what is expected: evenly to three quarters, then ever slower

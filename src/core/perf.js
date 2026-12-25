@@ -5,7 +5,8 @@
 //  2. Tiles that are lost in the fog, or whose instances would only be a few pixels big, are skipped.
 //  3. Sun shadows are drawn in two cascades that move in whole texels (sun-shadow.js).
 //  4. Moving InstancedMeshes are drawn through copies that hold only the visible instances (perf-instances.js).
-//  5. three.js does not even look at what is hidden, by 2 or by a feature, nor works out matrices of what stands still (skip-hidden.js).
+//  5. In large groups three.js does not even look at meshes that are hidden, by 2 or by a feature, and a group that has not moved does
+//     not make its children work out their matrices again (skip-hidden.js).
 //  6. Large and high-DPI screens get fewer pixels while the frame rate is poor (sharpness.js).
 //  7. Walls close by are drawn as bare depth first, so that no colour is worked out for what they hide (depth-first.js).
 //  8. Finely modelled houses far away are drawn in a coarse version (far-models.js).
@@ -62,6 +63,9 @@ export function optimiseScene(ctx, warm) {
     if (!i) hidden.shadows();
     for (const c of compacted) c.cascade(i, frustum);
   };
+  const { shadowMap } = renderer, cast = shadowMap.render;
+  shadowMap.render = (...args) => { cast.apply(shadowMap, args); hidden.picture(); };
+  ctx._drawn = () => hidden.end();
 
   function adopt(mesh) {
     if (mesh.userData.farVersion) fine.push(mesh);
@@ -203,12 +207,12 @@ export function optimiseScene(ctx, warm) {
     for (let k = culled.length - 1; k >= 0; k--) if (own.has(culled[k].object)) culled.splice(k, 1);
     tiled.splice(i, 1);
     stats.untiled++;
+    hidden.refresh(); // its group may have left it out, with all of its tiles hidden
   };
 
   const adapt = ctx.quality === 'cinematic' ? null : adaptivePixelRatio(ctx); // Cinematic asks the player instead: quality-control.js
   let turn = 0; // the scene is looked through a little per frame, all of it about once a second
   ctx.onUpdate(() => {
-    hidden.end(); // only if drawing the last frame failed
     for (let i = tiled.length - 1; i >= 0; i--) if (!tiled[i].same()) untile(i);
     const roots = scene.children, some = Math.ceil(roots.length / 60);
     if (turn >= roots.length) turn = 0;

@@ -2,8 +2,9 @@
 // what is too far away (layers.mask = 0), and features hide things of their own (visible = false). Nearly all of it stands
 // still, and most of it casts no shadow. three.js visits every object for its matrix, for the picture and for each shadow
 // cascade, and works out all matrices anew in every frame, because the scene itself might have moved.
-// Here a group with many children has a list of its own for each of these walks. It holds them instead of all its `children`
-// only while a frame is drawn: all other code sees the full list. Matrices are passed down only from what has moved.
+// Here a group with many children has a list of its own for each of these walks. Those for the picture and the shadows take the
+// place of its `children` only while a frame is drawn: all other code sees the full list. The one for the matrices is used by
+// its own updateMatrixWorld, which passes a matrix down only when the group has moved.
 import * as THREE from 'three';
 
 const WORTH = 16; // children left out that make lists of its own worthwhile
@@ -77,14 +78,17 @@ export function skipHidden() {
       if (camera.layers.mask !== 1) return;
       for (const [parent, g] of groups) {
         sort(parent, g);
-        if (!g.seen) continue;
-        g.full ??= parent.children; // there already: a render inside a render
-        parent.children = g.seen;
+        if (g.seen) { g.full ??= parent.children; parent.children = g.seen; } // `full` is there already in a render inside a render
+        else if (g.full) { parent.children = g.full; g.full = null; }
       }
     },
     /** The picture is collected, and three.js goes on to the shadows. */
     shadows() {
-      for (const [parent, g] of groups) if (g.full) parent.children = g.cast;
+      for (const [parent, g] of groups) if (g.full) parent.children = g.cast ?? g.full;
+    },
+    /** The shadows are done. The water may now draw the scene once more, without begin(): water-mirror.js. */
+    picture() {
+      for (const [parent, g] of groups) if (g.full) parent.children = g.seen ?? g.full;
     },
     /** After the frame. Harmless to call again. */
     end() {
