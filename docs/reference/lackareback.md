@@ -16,8 +16,8 @@ Houses: `pipeline/lackareback.json` (put in by `pipeline/krokslatt_sheds.py`), l
 
 ## Guesses
 - **All heights except the five towers'**: from the kind of house and the length of its shadow. No height was measured: the city's survey ends at its border.
-- **All walls**: colour and material. No free photo from the street was found. The city of Mölndal has a guide to the terraces of Kristinedal (red brick, blue and white boards, 1964), but these
-  lie farther east, beyond the photo.
+- **All walls**: colour and material. No free photo from the street was found. The city of Mölndal has a guide to the terraces of Kristinedal (red brick, blue and white boards, 1964), but the
+  map puts that name farther east, at (4527, 4577) and beyond the photo.
 - Doors stand where the game puts them, not where they are.
 
 ## Left as they were
