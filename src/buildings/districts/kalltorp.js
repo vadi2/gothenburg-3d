@@ -5,6 +5,7 @@ import { LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { inside, signedArea } from '../shapes.js';
 import { settleHouses } from './settle.js';
 import * as MUNKEBACK from './kalltorp-roofs.js';
+import { CENTRE_ROOF, OFFICE_ROOF, STORE_ROOF } from './kalltorp-centre.js';
 
 const SOUTH = [0, -1], WHITES = ['#e9e7df', '#e4e2da', '#ecebe4', '#e0ddd2'], YELLOWS = ['#dcc585', '#e0cc92'];
 const RENDER = 205, BRICK = 124; // of the shader's details: a ground floor of render or of brick
@@ -40,7 +41,11 @@ export const LOOKS = {
   ...NEW_ROOFS, kallNewSand: planted(MOSS), kallNewShed: { style: LAMELLA, walls: ['#6f6353'], blind: 1, gable: '#6f6353', roof: 'flat', felt: MOSS },
   kallTerrace: { style: LAMELLA, plain: 1, walls: ['#e9e7e0'], roof: 'flat', cap: '#d9d7d0' }, kallLong: { style: LAMELLA, walls: ['#e6e4dc'], roof: 'flat', cap: '#e4e2db', ...sunny('#e2e0d9') },
   kallCareBrick: flats(['#93533f'], { plain: 1, brick: 1 }), kallCarePlaster: flats(['#ddd3c0']),
-  kallCentre: flats(['#d8cdb6', '#d3c5ab'], sunny('#dddbd4')),
+  kallCentre: flats(['#d8cdb6', '#d3c5ab'], sunny('#dddbd4')), kallCentreShops: { ...hall('#d8cdb6'), cap: '#e4e2da', felt: '#66594f', works: CENTRE_ROOF },
+  kallCentreHut: { style: LAMELLA, plain: 1, walls: ['#d8cdb6'], roof: 'hipped', tiles: 1, fresh: 1 },
+  // Panels in white, grey and red; a red front on the store and a red end on the offices.
+  kallStore: { ...hall('#c9c8c3'), cap: '#e9e8e4', felt: '#6d7a84', works: STORE_ROOF, stretch: [{ to: [0.63, -0.77], from: 0, upto: 1, col: '#a5443c' }] },
+  kallOffices: { style: MODERN, walls: ['#e3e1da'], roof: 'flat', cap: '#e9e8e4', felt: '#606c74', works: OFFICE_ROOF, stretch: [{ to: [0.77, 0.64], from: 0, upto: 1, col: '#a5443c' }] },
   kallTorpaYellow: flats(YELLOWS), kallTorpaYellowSouth: flats(YELLOWS, sunny('#e2e1db')), kallTorpaYellowBrown: flats(['#dcc585'], sunny('#7d5040')), kallPeachFlats: flats(['#d9a67c', '#d5a077'], sunny('#e2e1db')),
   kallCopper: { style: LAMELLA, walls: ['#b0725a'], brick: 1, roof: 'flat', cap: '#a9c2b4', ...sunny('#dddbd4') }, kallGym: hall('#d8cfb8'),
   kallSheet: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled' },
@@ -99,9 +104,9 @@ const HOUSES = [
   // The care home of 1954. Härlanda church beside it is modelled by hand: src/features/landmarks/harlanda-terminal.js.
   [3425, -1407, 'kallCareBrick'], [3420, -1412, 'kallCarePlaster'],
   // The centre at Munkebäckstorget.
-  [3518, -1358, 'kallCentre'], [3544, -1308, 'kallCentre'],
+  [3518, -1358, 'kallCentre'], [3550, -1321, 'kallCentre'], [3527, -1284, 'kallCentre'], [3526, -1278, 'kallCentre'], [3515, -1262, 'kallCentreHut', 0, 0, '#b4958a'], [3536, -1311, 'kallCentreShops'],
   // Supermarket, shops in boxes of sheet, petrol station.
-  [3359, -1802, 'kallBox'], [3305, -1798, 'kallBox'], [3616, -1846, 'kallBox'], [3482, -1804, 'kallBox'], [3484, -1796, 'kallBox'], [3725, -1904, 'kallBox'],
+  [3353, -1809, 'kallBox'], [3367, -1800, 'kallOffices'], [3305, -1798, 'kallStore'], [3570, -1249, 'kallBox'], [3616, -1846, 'kallBox'], [3482, -1804, 'kallBox'], [3484, -1796, 'kallBox'], [3725, -1904, 'kallBox'],
   // The rows of 1936 to 1938 beyond the edge of the map, cut by pipeline/blocks/bjorcksgatan_east.py: rendered below, boards above, white, cream or pale lemon as far as their long east walls show in 2025.
   [3815, -1048, 'kallRowWhite'], [3828, -1068, 'kallRowWhite'], [3841, -1088, 'kallRowWhite'], [3811, -988, 'kallRowWhite'], [3837, -1029, 'kallRowWhite'],
   [3877, -1090, 'kallRowWhite'], [3846, -987, 'kallRowWhite'], [3859, -1007, 'kallRowWhite'], [3885, -1047, 'kallRowWhite'], [3910, -1087, 'kallRowWhite'],

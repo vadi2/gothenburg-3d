@@ -81,20 +81,28 @@ export const SOLUTION_ROOF = [
   { at: [3203.8, -2143.5, 3213.5, -2143.5, 3213.5, -2139, 3203.8, -2138.8], skin: 'panel', walls: 0.3 },
 ];
 
-// Offices and works at the main street: strips of green glass, plant.
-export const OFFICE_ROOF = [
+// Offices and works at the main street: plant on the tall range by the street, strips of green glass and more plant on the halls behind it.
+export const RANGE_ROOF = [
+  { at: [2455.4, -2124.1, 2462.9, -2125.9, 2464, -2115.6, 2457.1, -2113.9], skin: 'sheet', walls: 2.2 },
+];
+export const HALLS_ROOF = [
   { at: [2469.7, -2110.4, 2476.3, -2078.1, 2479.4, -2079.3, 2473.4, -2111.9], skin: 'green', rise: 2.4 },
   { at: [2481.9, -2057.6, 2490.3, -2024.4, 2495.1, -2026.4, 2486.9, -2059.3], skin: 'green', rise: 2.4 },
   { at: [2508.1, -2047.3, 2512, -2031, 2517.1, -2032.1, 2513.1, -2049.3], skin: 'green', rise: 2.4 },
-  { at: [2505.1, -1999, 2508.7, -1986.7, 2512.7, -1987.9, 2509.7, -1999.6], skin: ['sheet', 'green'], rise: 2.2, ridge: 0.6 },
-  { at: [2528.9, -2004.7, 2532.1, -1992.4, 2536.1, -1993.6, 2533.4, -2005.3], skin: ['sheet', 'green'], rise: 2.2, ridge: 0.6 },
-  { at: [2538.9, -2007.3, 2540.7, -1997.7, 2546.1, -1999, 2544.4, -2008.7], skin: 'green', rise: 1.6 },
   { at: [2497.4, -2054.4, 2510.3, -2056.4, 2512.1, -2049.6, 2498.9, -2047.3], skin: 'sheet', walls: 2.6 },
   { at: [2499.1, -2045.6, 2508.3, -2047.6, 2511.4, -2031.9, 2502.9, -2029.6], skin: 'dark', walls: 3 },
   { at: [2504.3, -2028.1, 2522, -2031, 2522.9, -2025.3, 2505.7, -2021.6], skin: 'dark', walls: 2.4 },
   { at: [2489.3, -2118.4, 2498.9, -2121.6, 2501.4, -2106.3, 2492.6, -2103.4], skin: 'dark', walls: 2.4 },
-  { at: [2455.4, -2124.1, 2462.9, -2125.9, 2464, -2115.6, 2457.1, -2113.9], skin: 'sheet', walls: 2.2 },
 ];
+export const SOUTH_HALLS_ROOF = [
+  { at: [2505.1, -1999, 2508.7, -1986.7, 2512.7, -1987.9, 2509.7, -1999.6], skin: ['sheet', 'green'], rise: 2.2, ridge: 0.6 },
+  { at: [2528.9, -2004.7, 2532.1, -1992.4, 2536.1, -1993.6, 2533.4, -2005.3], skin: ['sheet', 'green'], rise: 2.2, ridge: 0.6 },
+  { at: [2538.9, -2007.3, 2540.7, -1997.7, 2546.1, -1999, 2544.4, -2008.7], skin: 'green', rise: 1.6 },
+];
+
+// The works by the railway: cooling plant beside the yard and at the east end. The white hall has little more than three vents.
+export const RAIL_HALLS_ROOF = [[2655.8, -1969.9], [2659.9, -1971], [2682.6, -1972.2]].map(([x, z]) => ({ at: [x - 1.7, z - 2.5, x + 0.2, z - 3, x + 1.7, z + 2.5, x - 0.2, z + 3], skin: 'pale', walls: 1.3 }));
+export const WHITE_STORE_ROOF = [[2700, -2060], [2703, -2061], [2706, -2062]].map(([x, z]) => ({ at: [x - 0.6, z - 0.6, x + 0.6, z - 0.6, x + 0.6, z + 0.6, x - 0.6, z + 0.6], skin: 'pale', walls: 0.7 }));
 
 // The largest hall: plant in three places and small roof lights in rows.
 export const EAST_ROOF = [
