@@ -20,7 +20,7 @@ const low = (tower, more) => ({ style: LAMELLA, walls: [BRICK], brick: 1, plain:
 const FRONT = [[3.6, 12.6], [5.7, 11], [7.7, 9.4], [10.2, 7.8]].map(([half, h]) => block(box(-4342.9, 5989 - half, -4342, 5989 + half), 0, h, WHITE, { ground: 1 }));
 const dome = (x, z, r, y) => [block(round(x, z, r), y - 0.4, y + 1.7, '#5d7480'), ...[[1.06, 1.7, 2.3], [0.9, 2.2, 2.9], [0.62, 2.8, 3.4]].map(([k, from, to]) => block(round(x, z, r * k), y + from, y + to, SILVER))];
 const church = {
-  style: LAMELLA, walls: [WHITE], gable: WHITE, plain: 1, hall: 1, sober: 1, roof: 'gabled', pitch: 0.55, span: 24, sheet: GREY, stack: 0, lights: 0, boxes: { col: '#aab4b8', at: [0.33, 0.52, 0.72], wide: 1 },
+  style: LAMELLA, walls: [WHITE], gable: WHITE, plain: 1, hall: 1, sober: 1, roof: 'gabled', pitch: 0.55, span: 24, sheet: GREY, stack: 0, lights: 0, boxes: { col: '#aab4b8', at: [0.33, 0.52, 0.72], wide: 1, sill: 1 },
   tower: [...FRONT, block(box(-4342.1, 5986.9, -4336.4, 5993.8), 6, 17.5, WHITE, { cap: PALE }), ...dome(-4339.3, 5990.4, 2, 17.5), ...dome(-4315.2, 5990.6, 1.8, 11.4), block(round(-4309, 5989.3, 4.3, 9, -Math.PI / 2 - 0.2, Math.PI / 2 + 0.2), 0, 8, WHITE, { ground: 1, deck: SILVER, cap: SILVER })],
 };
 
