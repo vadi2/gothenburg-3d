@@ -74,9 +74,10 @@ export function findHoles(decks, inWater, ground) {
 
 /** Height of what closes a hole at (x, z), or null where there is none. */
 export function overHoles(cells) {
-  const at = new Map(cells.map((c) => [`${c.i},${c.j}`, c.y]));
+  const at = new Map(); // by i, then by j: asked with every height of the ground, and nearly always there is nothing at i
+  for (const { i, j, y } of cells) { if (!at.has(i)) at.set(i, new Map()); at.get(i).set(j, y); }
   return (x, z) => {
-    const i = Math.floor(x / CELL), j = Math.floor(z / CELL), y = at.size ? at.get(`${i},${j}`) : null;
+    const i = Math.floor(x / CELL), j = Math.floor(z / CELL), y = at.get(i)?.get(j);
     if (!y) return null;
     const u = x / CELL - i, v = z / CELL - j;
     return (y[0] * (1 - u) + y[1] * u) * (1 - v) + (y[2] * (1 - u) + y[3] * u) * v;
