@@ -196,6 +196,7 @@ import * as molndalFloors from './molndal-floors.js';
 import * as lackareback from './lackareback.js';
 import * as delsjon from './delsjon.js';
 import * as bosgarden from './bosgarden.js';
+import * as stensjon from './stensjon.js';
 import * as easternWoods from './eastern-woods.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
@@ -393,6 +394,7 @@ const DISTRICTS = [
   lackareback,
   delsjon,
   bosgarden,
+  stensjon,
   easternWoods,
   skarFlats,
   skarSouth,
