@@ -2,7 +2,7 @@
 
 Read by eye off the city's aerial photo of 2025 (CC0), each house turned into its own frame, on 25 December 2026. Places are good to about half a metre. The photo
 leans: a roof lies up to 2.7 m north of its walls, the more the higher the house, and everything was moved back by that. Heights of chimneys and dormers are guesses.
-What the walls look like was not checked here. The table is in `src/buildings/districts/krokslatt-roofs.js`.
+What the walls look like was not checked here, but for the preschool below. The table is in `src/buildings/districts/krokslatt-roofs.js`.
 
 | Place (x, z) | Seen | In the game |
 |---|---|---|
@@ -29,7 +29,8 @@ on the ground in its end towards Mölndalsvägen (a guess). The southern house k
 ## Tiles and solar cells
 
 The colour of the tiles on 120 roofs is measured on the same photo: the brighter half of the coloured pixels within the walls, moved back by the lean. They are paler than the rest of the
-city's tiles, so these houses keep more of their own colour (`KEPT` in `src/buildings/districts/krokslatt-tiles.js`). Three roofs the tables called dark are orange; six called brown are grey.
-Fourteen roofs carry solar cells, placed in the frame of each house to about half a metre. At 1332,3220 something dark lies on the roof that may be cells; it is left out.
+city's tiles, so these houses keep more of their own colour (`KEPT` in `src/buildings/districts/krokslatt-tiles.js`). Six are grey (there all pixels
+count) though the tables called them brown or red. Of three called dark, two are orange and one is brown.
+Fourteen more roofs carry solar cells, placed in the frame of each house to about half a metre. At 1332,3220 something dark lies on the roof that may be cells; it is left out.
 
 The preschool at 1354,2918 has mint green walls, seen because the photo leans, and is 8 m high (survey), so two storeys. Its windows are a guess.

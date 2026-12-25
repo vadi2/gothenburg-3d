@@ -111,7 +111,7 @@ const ROOFS = [
   [989, 2598, { felt: BLUE }],
   // Sheds for bicycles and refuse at Emilsborg, under plants that were yellow-brown in the spring of the photo.
   ...[[1091, 2941], [1091, 2951], [1093, 2946], [1104, 2954], [1105, 2949], [1108, 2945], [1097, 2924], [1096, 2916], [1096, 2907], [1061, 2862], [1056, 2864], [1060, 2855]].map(([x, z]) => [x, z, { felt: PLANTED }]),
-  // Solar panels on villas, a slab, a shop and a preschool, moved back by the lean of the houses in the photo. In fields as in ../panels.js on pitched roofs, else as on the slabs above.
+  // Solar panels on villas, slabs, a shop and a preschool, moved back by the lean of the houses in the photo. In fields as in ../panels.js on pitched roofs, else as on the slabs above.
   [1120, 2353, { solar: '-3:2.3,0.9:3' }],
   [1346, 2351, { solar: '-6:-1,-4.8:-1.3 0.5:6,-4.6:-1.3' }],
   [1364, 2387, { solar: '-7.6:-2.6,-4.2:-0.7 -1:0.6,-4.2:-0.7 3:7.7,-4.2:-0.7' }],
@@ -131,7 +131,7 @@ const ROOFS = [
 /** For tests/solar-panels.mjs: the houses with panels on a pitched roof. */
 export const PANELS = ROOFS.flatMap(([x, z, { solar }]) => (solar ? [[x, z, solar]] : []));
 
-/** Runs after the tables of Burås, Krokslätt, its slope and Mölndalsvägen: their walls stay. Returns how many houses it found. */
+/** Runs after the tables of Burås, Krokslätt, its slope and Mölndalsvägen: their walls stay, but for the preschool's. Returns how many houses it found. */
 export function settle(buildings) {
   let found = 0;
   for (const b of buildings) {

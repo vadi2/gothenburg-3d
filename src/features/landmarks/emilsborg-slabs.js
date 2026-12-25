@@ -1,5 +1,6 @@
 // Emilsborg, homes for students on Gibraltargatan: the brick slabs of 1963 and the dark house of about 2022 that joins two of them over the road (T53). Outlines, roofs and the height over the road:
-// the city's survey. Fronts, spiral stairs and pillars: photos on the owner's pages. Guesses: the fronts of number 96 but for its grey northern end, the eastern fronts, which stairs stand in the south.
+// the city's survey. Fronts, spiral stairs and pillars: photos on the owner's pages. Guesses: the fronts of number 96 but for its grey northern end, the eastern fronts, which stairs stand in the south,
+// where the pillars stand, the room at the southern end.
 // See docs/reference/emilsborg.md.
 import { paint } from '../../core/landmark-kit.js';
 import { rect } from './facade.js';
@@ -44,7 +45,7 @@ const rooms = (p, spots, l, y) => { for (const [x, z] of spots) p.box(4.6, 2.2, 
 
 function pair(p, f, drop) {
   const foot = -drop - 1;
-  slab(p, f, HOUSE_82B, [4, 7], 24, 27.2, BRICK, foot, here([[1073.3, 2841.9], [1088.4, 2884.9]]));
+  slab(p, f, HOUSE_82B, [3, 7], 24, 27.2, BRICK, foot, here([[1073.3, 2841.9], [1088.4, 2884.9]]));
   slab(p, f, HOUSE_94, [3, 7], 24.3, 27.5, BRICK, foot, here([[1066.8, 2912], [1082.1, 2954.6]]));
   rooms(p, here([[1083.5, 2866.5]]), 8, 27.2); rooms(p, here([[1076.5, 2936]]), 10, 27.5);
 }

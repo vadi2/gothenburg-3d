@@ -1,6 +1,6 @@
-// Emilsborg, homes for students on Gibraltargatan: the houses with bent fronts (T53). Outlines, roofs and undersides: the city's survey. Colours, panels, windows and pillars: photos
-// on the owner's pages. Solar cells and roofs: the city's aerial photo of 2025. Guesses: how far the closed ground floor of number 78 reaches, the fronts towards the woods,
-// all of the brick house in the south but its outline, storeys and colour. See docs/reference/emilsborg.md. y = 0 is `sea` m above the sea.
+// Emilsborg, homes for students on Gibraltargatan: the houses with bent fronts (T53). Outlines and roofs: the city's survey. Colours, panels, windows and pillars: photos
+// on the owner's pages. Solar cells and roofs: the city's aerial photo of 2025. Guesses: the underside and the pillars of number 78 and how far its closed ground floor reaches, the fronts towards the woods,
+// all of the brick house in the south but its outline, height, colour and even rows of windows. See docs/reference/emilsborg.md. y = 0 is `sea` m above the sea.
 import { paint } from '../../core/landmark-kit.js';
 import { UNLIT } from './facade.js';
 import { CONCRETE, DARK, FELT, VENT, at, balcony, cells, edges, flat, from, pane, strip } from '../../landmarks/emilsborg-parts.js';

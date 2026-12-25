@@ -29,9 +29,9 @@ function eighty(p, f, drop) {
   });
   flat(p, f, TALL, 28.15, { edge: '#c9cbca' });
   p.prism(p.grow(LESS, 0.9), 22.1, 22.35, paint('#c3c6c6', 'enamel'), FELT);
-  // The dark slit where the squares meet, the lift, and the round terrace on the lower roof
-  const slit = edges(LESS)[5]; for (let s = 0; s < 7; s++) pane(p, f, slit, slit.len - 1, 0.9 + s * 2.72, 0.7, 1.9);
-  const [lx, lz] = from(EIGHTY)([[1131.8, 2952.6]])[0]; p.box(4.4, 3, 5, RENDER, lx, 27.7, lz);
+  // The dark slit where the squares meet, the lift that rises from the lower roof, and the round terrace on the lower roof
+  const slit = edges(LESS)[5]; for (let s = 0; s < 7; s++) pane(p, f, slit, 1, 0.9 + s * 2.72, 0.7, 1.9);
+  const [lx, lz] = from(EIGHTY)([[1131.8, 2952.6]])[0]; p.box(4.4, 6.9, 5, RENDER, lx, 25.75, lz);
   const [cx, cz] = from(EIGHTY)([[1141, 2949]])[0]; p.prism(Array.from({ length: 8 }, (_, i) => [cx + Math.cos((i + 0.5) * Math.PI / 4) * 4.6, cz + Math.sin((i + 0.5) * Math.PI / 4) * 4.6]), 22.3, 22.5, DECK, DECK);
   const e = edges(LESS)[2], y = p.ground(...at(e, e.len / 2, 1)) + 0.1; f.window(...at(e, e.len / 2 - 2), ...e.n, y, 1.7, 2.2, { glass: DOOR, door: true, panes: true, frame: DARK, fw: 0.08, bars: [1, 1] });
   // The canopy over the garden doors
