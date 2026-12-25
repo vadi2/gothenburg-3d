@@ -1,7 +1,7 @@
 // Kallebäck's building site: hoarding, heaps of gravel, containers and cabins, the long planted beds on the paving east of it, and what grows in the
 // courtyards behind them and between the terraces in Skår.
 // Places off the aerial photo of 2025, heights and colours of the walls guessed. Its ground is in yards/kalleback-site.js, drawn by pitches.js.
-import { BoxGeometry, Color, ConeGeometry, Float32BufferAttribute, IcosahedronGeometry, Mesh, MeshLambertMaterial } from 'three';
+import { BoxGeometry, Color, ConeGeometry, Float32BufferAttribute, IcosahedronGeometry, InstancedMesh, Mesh, MeshLambertMaterial, Object3D } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { pointInRing } from '../core/geo.js';
 import { corners } from '../yards/kalleback-court.js';
@@ -61,18 +61,34 @@ export default {
       for (let u = 0.7 - long / 2, k = 0; u < long / 2; u += 0.9, k++) add(new IcosahedronGeometry(0.4 + 0.07 * (k % 4), 1), LEAVES[k % 2], x + u * c, foot + 0.6, z - u * s, k);
     }
 
-    for (const [i, bed] of [...RING_BEDS, ...TERRACE_BEDS].entries()) {
-      const xs = bed.map((p) => p[0]), zs = bed.map((p) => p[1]);
-      for (let x = Math.min(...xs) + 0.5, k = i; x < Math.max(...xs); x += 1.1) for (let z = Math.min(...zs) + 0.5; z < Math.max(...zs); z += 1.1, k++) {
-        const px = x + 0.3 * Math.sin(7 * k), pz = z + 0.3 * Math.cos(5 * k); // no straight rows
-        if (!pointInRing(px, pz, bed.flat()) || RING_PLAY.some(([a, b, r]) => Math.hypot(px - a, pz - b) < r + 0.4) || ctx.blockedAt(px, pz)) continue;
-        add(new IcosahedronGeometry(0.32 + 0.09 * (k % 4), 1), LEAVES[k % 2], px, ctx.heightAt(px, pz) + 0.2, pz, k);
-      }
-    }
-    for (const [ax, az, bx, bz, n] of RING_BOXES) for (let k = 0; k < n; k++) {
-      const x = ax + ((bx - ax) * k) / (n - 1), z = az + ((bz - az) * k) / (n - 1), rot = -Math.atan2(bz - az, bx - ax), y = ctx.heightAt(x, z);
+    const boxes = RING_BOXES.flatMap(([ax, az, bx, bz, n]) => Array.from({ length: n }, (_, k) => [ax + ((bx - ax) * k) / (n - 1), az + ((bz - az) * k) / (n - 1), -Math.atan2(bz - az, bx - ax)]));
+    for (const [x, z, rot] of boxes) {
+      const y = ctx.heightAt(x, z);
       add(new BoxGeometry(0.8, 0.7, 1.2), PLANKS, x, y + 0.1, z, rot);
       add(new BoxGeometry(0.7, 0.1, 1.1), SOIL, x, y + 0.42, z, rot);
+    }
+    const free = (x, z) => { // of play, growing boxes, houses and paths
+      const road = ctx.nearestRoad(x, z, 5);
+      return !RING_PLAY.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 0.4) && !boxes.some(([a, b]) => Math.hypot(x - a, z - b) < 1.1) && !ctx.blockedAt(x, z) && !(road && road.dist < road.seg.width / 2 + 0.4);
+    };
+    for (const beds of [RING_BEDS, TERRACE_BEDS]) { // two places far apart, each drawn only when it is in sight
+      const spots = [];
+      for (const [i, bed] of beds.entries()) {
+        const xs = bed.map((p) => p[0]), zs = bed.map((p) => p[1]), ring = bed.flat();
+        for (let x = Math.min(...xs) + 0.5, k = i; x < Math.max(...xs); x += 1.1) for (let z = Math.min(...zs) + 0.5; z < Math.max(...zs); z += 1.1, k++) {
+          const px = x + 0.3 * Math.sin(7 * k), pz = z + 0.3 * Math.cos(5 * k); // no straight rows
+          if (pointInRing(px, pz, ring) && free(px, pz)) spots.push([px, pz, k]);
+        }
+      }
+      const shrubs = new InstancedMesh(new IcosahedronGeometry(1, 1), new MeshLambertMaterial(), spots.length), at = new Object3D(), leaf = LEAVES.map((c) => new Color(c));
+      for (const [n, [x, z, k]] of spots.entries()) {
+        at.position.set(x, ctx.heightAt(x, z) + 0.2, z); at.rotation.y = k; at.scale.setScalar(0.32 + 0.09 * (k % 4)); at.updateMatrix();
+        shrubs.setMatrixAt(n, at.matrix); shrubs.setColorAt(n, leaf[k % 2]);
+      }
+      shrubs.name = 'courtyard-shrubs';
+      shrubs.castShadow = shrubs.receiveShadow = true;
+      shrubs.computeBoundingSphere();
+      ctx.scene.add(shrubs);
     }
 
     const mesh = new Mesh(mergeGeometries(parts), new MeshLambertMaterial({ vertexColors: true }));
