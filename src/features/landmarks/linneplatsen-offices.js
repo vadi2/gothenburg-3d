@@ -9,7 +9,7 @@ import { low } from './linne-east.js';
 import { edge, off } from './linne-row.js';
 import { at } from './school-jarntorget.js';
 
-const flat = (h) => paint(h, 0), V = ([x, z], y) => [x, y, z], round = (ring) => ring.map((a, i) => edge(a, ring[(i + 1) % ring.length]));
+const flat = (h) => paint(h, 0), V = ([x, z], y) => [x, y, z], DOWN = [0, -1, 0], round = (ring) => ring.map((a, i) => edge(a, ring[(i + 1) % ring.length]));
 const WHITE = flat('#e2e2dc'), GLASS = flat('#33434e'), GREY = flat('#6a7278'), PANEL = flat('#1f262e'), LINE = flat('#a9b0b4'), IRON = flat('#2b2f31');
 
 /** A rail along the edge `e` of a flat roof at height `y`, seen from both sides. */
@@ -23,7 +23,7 @@ function rail(f, e, y, h, hex) {
 
 export default [
   { name: 'Psykologiska institutionen', at: [-749.5, 1914], also: [[-767, 1977], [-773, 1960.5]], origin: [-768.5, 1906], heading: 0, door: [-3, 16], build: brickHouse, fine: true, get solids() { return [box(3.6, 6.6, 11.43, 20.4), ...PIERS, ...POSTS.map(([x, z]) => [[x - 0.09, z - 0.09], [x + 0.09, z - 0.09], [x + 0.09, z + 0.09], [x - 0.09, z + 0.09]])]; } },
-  { name: 'Plikt- och prövningsverket', at: [-777, 2025], origin: [-779, 2020], heading: 0, door: [-6.6, -19.4], build: whiteHouse, fine: true },
+  { name: 'Plikt- och prövningsverket', at: [-777, 2025], origin: [-779, 2020], heading: 0, door: [-6.6, -19.4], build: whiteHouse },
 ];
 
 /* ---------- Psykologiska institutionen ---------- */
@@ -42,10 +42,10 @@ function brickHouse(p, f, drop) {
     f.walls(ring, -drop, EAVE, BRICK);
     for (const [e, u, s] of [[west, u0, -1], [east, u1, 1]]) {
       f.tri(BRICK, V(e.a, EAVE), V(e.b, EAVE), V(W(u, vm), top), [e.n[0], 0, e.n[1]]);
-      for (const v of [v0, v1]) { const a = W(u + s * 0.15, v + (v === v0 ? -0.2 : 0.2)), b = W(u + s * 0.15, vm); upright(f, RIM, e.n, V(a, EAVE - 0.22), V(b, top - 0.18), V(b, top + 0.05), V(a, EAVE)); }
+      for (const v of [v0, v1]) { const a = W(u + s * 0.15, v + (v === v0 ? -0.2 : 0.2)), b = W(u + s * 0.15, vm); upright(f, RIM, e.n, V(a, EAVE - 0.22), V(b, top - 0.18), V(b, top + 0.05), V(a, EAVE)); f.quad(RIM, V(a, EAVE - 0.22), V(b, top - 0.18), V(W(u, vm), top - 0.18), V(W(u, v === v0 ? v - 0.2 : v + 0.2), EAVE - 0.22), DOWN); }
     }
     for (const v of [v0 - 0.2, v1 + 0.2]) slab(f, ROOF, V(W(u0 - 0.15, v), EAVE), V(W(u1 + 0.15, v), EAVE), V(W(u1 + 0.15, vm), top + 0.05), V(W(u0 - 0.15, vm), top + 0.05));
-    for (const [e, v] of [[outer, v0 ? v1 + 0.2 : v0 - 0.2], [open, v0 ? v0 - 0.2 : v1 + 0.2]]) { const a = W(u0 - 0.15, v), b = W(u1 + 0.15, v); upright(f, RIM, e.n, V(a, EAVE - 0.22), V(b, EAVE - 0.22), V(b, EAVE), V(a, EAVE)); }
+    for (const [e, v] of [[outer, v0 ? v1 + 0.2 : v0 - 0.2], [open, v0 ? v0 - 0.2 : v1 + 0.2]]) { const a = W(u0 - 0.15, v), b = W(u1 + 0.15, v); upright(f, RIM, e.n, V(a, EAVE - 0.22), V(b, EAVE - 0.22), V(b, EAVE), V(a, EAVE)); const w = v < v0 ? v0 : v1; f.quad(RIM, V(a, EAVE - 0.22), V(b, EAVE - 0.22), V(W(u1 + 0.15, w), EAVE - 0.22), V(W(u0 - 0.15, w), EAVE - 0.22), DOWN); }
     // The gable towards the street: three windows a floor in the middle, sills that run through under the upper ones, one under the ridge.
     const m = west.len / 2;
     gable(west, m);
@@ -58,12 +58,12 @@ function brickHouse(p, f, drop) {
         for (const [t, w] of list) { const s = i ? y : low(p, e, t, y); if (s < y + 1) F.window(t, s, w, y + 1.75 - s, { ...o, bars: [1, 1] }); if (i < 2) F.block(t, w + 0.3, s - 0.14, s - 0.02, 0.09, WHITE); }
         if (i >= 2) F.block(m, 6.5, y - 0.14, y - 0.02, 0.09, WHITE);
       });
-      F.window(m, 12, 1, 1.4, { ...o, bars: [1, 0] }); F.block(m, 1.3, 11.86, 11.98, 0.09, WHITE); courses(F, e);
+      F.window(m, 12, 1, 1.4, { ...o, bars: [1, 0] }); F.block(m, 1.3, 11.86, 11.98, 0.09, WHITE); courses(F);
     }
     function side(e, ts, list = [0, 1, 2, 3, 4]) {
       const F = front(f, e);
       for (const i of list) for (const t of ts) { const y = SILLS[i], h = i === 4 ? 1.35 : 1.7, s = Math.max(y, p.ground(...at(e, t)) + 0.3); if (y + h - s > 0.7) { F.window(t, s, 1.35, y + h - s, { ...o, bars: [1, i === 4 ? 0 : 1] }); F.block(t, 1.6, s - 0.12, s - 0.01, 0.08, WHITE); } }
-      courses(F, e);
+      courses(F);
     }
   }
   /** Darker courses that stand back a little, one in every seven or so. */
@@ -82,7 +82,7 @@ function brickHouse(p, f, drop) {
 
   // The entrance: a block of two floors, open below between brick piers, a terrace with an iron rail on top.
   const E = box(0.5, 6.5, 11.43, 20.4), [ew, es, ee, en] = round(E), D = 7, porch = 2.9, G = front(f, ew), N = [ew.n[0], 0, ew.n[1]];
-  f.quad(BRICK, V(ew.a, porch), V(ew.b, porch), V(ew.b, D), V(ew.a, D), N); f.quad(ROOF, V(ew.a, D - 0.25), V(ew.b, D - 0.25), V(es.b, D - 0.25), V(ee.b, D - 0.25), [0, 1, 0]); f.quad(flat('#b9b2a4'), V(ew.a, porch), V(ew.b, porch), V(es.b, porch), V(ee.b, porch), [0, -1, 0]);
+  f.quad(BRICK, V(ew.a, porch), V(ew.b, porch), V(ew.b, D), V(ew.a, D), N); f.quad(ROOF, V(ew.a, D - 0.25), V(ew.b, D - 0.25), V(es.b, D - 0.25), V(ee.b, D - 0.25), [0, 1, 0]); f.quad(flat('#b8b1a3'), V(ew.a, porch), V(ew.b, porch), V(es.b, porch), V(ee.b, porch), DOWN);
   const inside = edge(W(3.6, 11.43), W(3.6, 20.4)); f.quad(flat('#c9a878'), V(inside.a, -0.8), V(inside.b, -0.8), V(inside.b, porch), V(inside.a, porch), N);
   for (const pier of PIERS) f.walls(pier, -drop, porch, BRICK);
   const I = front(f, inside); for (const [t, w] of [[1.8, 1.9], [4.5, 2.2], [7.3, 1.9]]) { const y = p.ground(...at(inside, t)) + 0.08; I.window(t, y, w, 2.5 - y, { frame: IRON, bar: IRON, bars: [1, 0], fw: 0.07, out: 0.03, depth: 0.05, lit: 0.9 }); }
@@ -92,7 +92,7 @@ function brickHouse(p, f, drop) {
   // Solar panels: fields on both slopes of each wing [from, to along it, from, to across it].
   for (const [u0, u1, v0, v1] of [[11, 25, 1.2, 5.3], [11, 25, 6.1, 9.3], [26.5, 42, 1.2, 5.3], [26.5, 42, 6.1, 9.3], [-1.5, 5.2, 21.4, 25.8], [-1.5, 5.2, 27, 31.4], [11, 25, 27, 31.4], [26, 42, 27, 31.4]]) {
     const [lo, hi] = v0 < 12 ? [0, 11.43] : [20.4, 32.35], vm = (lo + hi) / 2, h = (v, up) => EAVE + RISE * (1 - Math.abs(v - vm) / (vm - lo)) + up, field = (F, hex, a, b, c, d, up) => slab(F, hex, V(W(a, c), h(c, up)), V(W(b, c), h(c, up)), V(W(b, d), h(d, up)), V(W(a, d), h(d, up)));
-    field(f, PANEL, u0, u1, v0, v1, 0.16); for (let u = u0 + 1.05; u < u1 - 0.5; u += 1.05) field(f.fine, LINE, u, u + 0.035, v0, v1, 0.18); for (let v = v0 + 1.6; v < v1 - 0.5; v += 1.6) field(f.fine, LINE, u0, u1, v, v + 0.035, 0.18);
+    field(f, PANEL, u0, u1, v0, v1, 0.16); { const [v, s] = v0 < vm ? [v0, -1] : [v1, 1], [a, b] = [W(u0, v), W(u1, v)], y = h(v, 0); f.quad(PANEL, V(a, y), V(b, y), V(b, y + 0.16), V(a, y + 0.16), [-U[1] * s, 0, U[0] * s]); } for (let u = u0 + 1.05; u < u1 - 0.5; u += 1.05) field(f.fine, LINE, u, u + 0.035, v0, v1, 0.18); for (let v = v0 + 1.6; v < v1 - 0.5; v += 1.6) field(f.fine, LINE, u0, u1, v, v + 0.035, 0.18);
   }
 
   // The court: three shelters under solar panels, and the two sheds that the map has beneath them.
@@ -121,7 +121,7 @@ const ARC = Array.from({ length: PIECES + 1 }, (_, i) => ray(i, RAD));
 function whiteHouse(p, f, drop) {
   const WALL = flat('#d6cfc3'), JOINT = flat('#b3aaa1'), BAND = flat('#7d858a'), ROOF = flat('#6d7175'), DECK = paint('#8f6f58', 'wood'), PLANTS = flat('#5d6644'), STONE = paint('#a39c91', 'granite'), TOP = 16.2, MID = 12.2, LOW = 4.4, OPEN = 7.4;
   const EAST = [[-767.1, 2041.1, 1.6], [-763.4, 2013.9, 0], [-760.5, 2014.2, 0.8], [-759.9, 2009.4, 0], [-762.6, 2008.9, 0], [-761.3, 1998.9, 1.6]], WEST = [[-792, 2005.6, 2.6], [-795.7, 2032.7, 0], [-797.6, 2032.8, 0.7], [-799.6, 2048.5, 3.2, 5]];
-  const SOUTHEAST = [[-769.2, 2053.6, 2], [-768, 2044.1, 0.9], [-770.2, 2043.8, 0], [-769.7, 2041.4, 0]], CUT = [[-775.7, 2052, 7.5, 7], [-775.7, 2041.6, 0], [-769.6, 2041.4, 0]];
+  const SOUTHEAST = [[-769.2, 2053.6, 2], [-768, 2044.1, 0.9], [-770.2, 2043.8, 0], [-769.7, 2041.4, 0]], CUT = [[-775.7, 2052.51, 7.5, 7], [-775.7, 2041.6, 0], [-769.6, 2041.4, 0]];
   const o = { frame: GREY, bar: GREY, bars: [1, 1], fw: 0.05, out: 0.01, depth: 0.14, lit: 0.4 };
   // Three plans on top of each other, each with its curved front as a list of its own: [plan, from, to, windows by floor].
   const plans = [[rounded([...WEST, ...SOUTHEAST, ...EAST]), -drop, LOW], [rounded([...WEST, ...CUT, ...EAST]), LOW, MID], [rounded([[-792.2, 2032.6, 0], ...WEST.slice(1), ...CUT, ...EAST]), MID, TOP]];
@@ -129,7 +129,7 @@ function whiteHouse(p, f, drop) {
     const E = [...ring.map((a, j) => edge(a, ring[j + 1] ?? ARC[0])), edge(ARC.at(-1), ring[0])];
     for (const e of E) { f.quad(WALL, V(e.a, y0), V(e.b, y0), V(e.b, y1), V(e.a, y1), [e.n[0], 0, e.n[1]]); if (e.len > 0.3) glaze(e, i); }
     const lid = i ? [...ring, ...ARC] : rounded([[-781, 2045, 0], [-781, 2051.5, 0], ...SOUTHEAST, [-775.7, 2041.4, 0]]); // the lowest part shows its roof in the south-east only
-    p.prism(lid, y1 - 0.62, y1 - 0.6, ROOF, [PLANTS, DECK, ROOF][i]);
+    p.prism(lid, y1 - 0.62, y1 - 0.6, WALL, [PLANTS, DECK, ROOF][i]);
     for (const e of i ? [...E, ...round(ARC).slice(0, -1)] : E.filter((e) => e.a[0] > -20 && Math.min(e.a[1], e.b[1]) > 21)) f.quad(WALL, V(e.a, y1 - 0.62), V(e.b, y1 - 0.62), V(e.b, y1), V(e.a, y1), [-e.n[0], 0, -e.n[1]]); // the inner side of the parapet
   }
   /** Windows and joints of one wall in the lower (0), middle (1) or top (2) part. */
@@ -157,9 +157,9 @@ function whiteHouse(p, f, drop) {
     q(WALL, e.a, e.b, shut ? -drop : OPEN, TOP); f.block(...at(e, e.len / 2), ...e.n, e.len, 12.75, 14.35, 0.02, BAND);
     F.window(e.len / 2, 12.85, 1.15, 1.4, { ...o, bars: [2, 1] }); if (i % 2 === 0) F.window(e.len / 2, 9.1, 1.1, 1.55, o); F.lines([8.3, 11.5, 15.1], 0.03, JOINT); if (shut) return;
     const [A, B] = [i, i + 1].map((k) => (r) => ray(k, r)), door = i > 2 && i < 6;
-    f.quad(WALL, V(e.a, OPEN), V(e.b, OPEN), V(B(5), OPEN), V(A(5), OPEN), [0, -1, 0]); // ceiling
-    const g = edge(A(6.9), B(6.9)); q(WALL, g.a, g.b, 3.75, OPEN); front(f, g).window(g.len / 2, 4.8, g.len * 0.97, 2.55, { ...o, bars: [2, 2], fw: 0.02, depth: 0.05, lit: 0.8 }); f.quad(WALL, V(g.a, 3.75), V(g.b, 3.75), V(B(5), 3.75), V(A(5), 3.75), [0, -1, 0]);
-    const d = edge(A(5.4), B(5.4)); q(door ? GLASS : WALL, d.a, d.b, -0.6, 3.75); if (door) front(f, d).window(d.len / 2, 0.5, d.len * 0.9, 2.6, { ...o, frame: IRON, bar: IRON, bars: [1, 0], door: false, depth: 0.05, lit: 0.95 });
+    f.quad(WALL, V(e.a, OPEN), V(e.b, OPEN), V(B(5), OPEN), V(A(5), OPEN), DOWN); // ceiling
+    const g = edge(A(6.9), B(6.9)); q(WALL, g.a, g.b, 3.75, OPEN); front(f, g).window(g.len / 2, 4.8, g.len * 0.97, 2.55, { ...o, bars: [2, 2], fw: 0.02, depth: 0.05, lit: 0.8 }); f.quad(WALL, V(g.a, 3.75), V(g.b, 3.75), V(B(5), 3.75), V(A(5), 3.75), DOWN);
+    const d = edge(A(5.4), B(5.4)); q(door ? GLASS : WALL, d.a, d.b, -0.6, 3.75); if (door) front(f, d).window(d.len / 2, 0.5, d.len * 0.9, 2.6, { ...o, frame: IRON, bar: IRON, bars: [1, 0], depth: 0.05, lit: 0.95 });
     p.prism([A(9), B(9), B(5.4), A(5.4)].reverse(), 2.95, 3.2, WALL, WALL);
     for (const [r, y] of [[8.3, 0.45], [8.65, 0.3], [9, 0.15]]) p.prism([A(r), B(r), B(5.4), A(5.4)].reverse(), y - 1.2, y, STONE, STONE);
   });
@@ -170,13 +170,12 @@ function whiteHouse(p, f, drop) {
   { const r = plans[1][0], list = r.slice(0, 6).map((a, j) => edge(a, r[j + 1])).filter((e) => e.n[0] < 0.2); for (const e of [edge(ARC.at(-1), r[0]), ...list]) rail(f, e, MID, 0.95, LINE); }
   // The vault: slanting glass round a flat white top, half round at its north end.
   const axis = edge(P([-780.9, 2036.3]), P([-777.2, 2009.1])), away = Math.atan2(axis.b[1] - axis.a[1], axis.b[0] - axis.a[0]), vault = (r) => [off(axis.a, axis.n, r), ...Array.from({ length: 9 }, (_, i) => { const a = away + Math.PI / 2 - (i * Math.PI) / 8; return [axis.b[0] + Math.cos(a) * r, axis.b[1] + Math.sin(a) * r]; }), off(axis.a, axis.n, -r)];
-  const [wide, slim, y0, y1, y2] = [vault(5.2), vault(2.5), TOP - 0.7, TOP + 0.5, TOP + 2.7]; if (area(wide) > 0) { wide.reverse(); slim.reverse(); }
+  const [wide, slim, y0, y1, y2] = [vault(5.2), vault(2.5), TOP - 0.7, TOP + 0.5, TOP + 2.7];
   f.walls(wide, y0, y1, WHITE); p.prism(slim, y2 - 0.02, y2 + 0.1, WHITE, WHITE);
   round(wide).forEach((e, i) => {
     const c = slim[i], d = slim[(i + 1) % slim.length], n = [e.n[0], 0.8, e.n[1]], south = Math.abs(e.len - 10.4) < 0.1, parts = Math.max(1, Math.round(e.len / 1.4)), mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
     f.quad(south ? WHITE : GLASS, V(e.a, y1), V(e.b, y1), V(d, y2), V(c, y2), n); if (south) return;
     for (let k = 0; k <= parts; k++) { const t = Math.min(k / parts, 1 - 0.08 / e.len), u = t + 0.08 / e.len; f.quad(WHITE, V(mix(e.a, e.b, t), y1 + 0.05), V(mix(e.a, e.b, u), y1 + 0.05), V(mix(c, d, u), y2 + 0.05), V(mix(c, d, t), y2 + 0.05), n); }
   });
-  { const [x, z] = P([-769.7, 2015.5]), c = Math.atan2(26, -3.6), a = [Math.cos(c), Math.sin(c)], b = [-a[1], a[0]], ring = [[-5, -1.4], [5, -1.4], [5, 1.4], [-5, 1.4]].map(([s, t]) => [x + a[0] * s + b[0] * t, z + a[1] * s + b[1] * t]); if (area(ring) > 0) ring.reverse(); f.walls(ring, TOP - 0.7, TOP + 1.3, LINE); p.prism(ring, TOP + 1.25, TOP + 1.35, LINE, LINE); } // cooling plant
+  { const [x, z] = P([-769.7, 2015.5]), c = Math.atan2(26, -3.6), a = [Math.cos(c), Math.sin(c)], b = [-a[1], a[0]], ring = [[-5, 1.4], [5, 1.4], [5, -1.4], [-5, -1.4]].map(([s, t]) => [x + a[0] * s + b[0] * t, z + a[1] * s + b[1] * t]); f.walls(ring, TOP - 0.7, TOP + 1.3, LINE); p.prism(ring, TOP + 1.25, TOP + 1.35, LINE, LINE); } // cooling plant
 }
-const area = (ring) => ring.reduce((s, [x, z], i) => { const [a, b] = ring[(i + 1) % ring.length]; return s + x * b - a * z; }, 0);
