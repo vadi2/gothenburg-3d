@@ -47,3 +47,7 @@ export function seminaryPath({ c, p, br, s }) {
   for (let i = 0; i < p.length; i += 2) if (inSeminaryPark(p[i] / 10, -p[i + 1] / 10)) there++;
   return there >= p.length / 4 ? GRAVEL : undefined;
 }
+
+const WALKS = [[-14170, -25170, -13750, -24740], [-12620, -19970, -11970, -19140]]; // dm: round the ponies' ring, and Plikta
+/** Is street s a walk of pale gravel in Slottsskogen, most of it in more of the same (yards/slottsskogen-ground.js), with no grass at its sides? */
+export const openWalk = ({ c, p, s }) => c === 'footway' && !s && WALKS.some(([w, so, e, n]) => p.filter((x, i) => i % 2 === 0 && x > w && x < e && p[i + 1] > so && p[i + 1] < n).length > p.length / 4);

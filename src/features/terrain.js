@@ -5,6 +5,8 @@ import { withStrips } from '../core/beyond-edge.js';
 import { HILL, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
 import { inflate } from '../core/unpack.js';
 import { lowRings } from '../core/low-water.js';
+import { KARRALUND_GROUND } from '../yards/karralund-grounds.js';
+import { SLOTTSSKOGEN_GROUND } from '../yards/slottsskogen-ground.js';
 
 // Start the download with the other layers instead of waiting for our turn to build.
 const load = (name) => fetch(`${import.meta.env.BASE_URL}data/${name}.bin`).then((r) => {
@@ -170,6 +172,8 @@ function mapWoods(ctx) {
       };
       g.fillStyle = '#f00';
       for (const w of [...trees.woods, ...trees.groves]) fill(w.r);
+      g.fillStyle = '#000';
+      for (const [, ring] of [...SLOTTSSKOGEN_GROUND, ...KARRALUND_GROUND]) fill([ring.flatMap(([x, z]) => [10 * x, -10 * z])]); // squares and riding grounds that the map has as wood: no ferns on them
       g.globalCompositeOperation = 'lighter'; // some rocks lie in a wood
       g.fillStyle = '#0f0';
       for (const r of rocks) fill(r.r);

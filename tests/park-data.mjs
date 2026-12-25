@@ -110,6 +110,8 @@ const covered = landuse.filter((l) => l.c === 'bunker').filter(({ r: [r] }) => {
   return mown.some((p) => on(x, y, p));
 });
 check('None of it lies on a bunker', !covered.length, `${covered.length} covered`);
+const ruddalen = pitches.filter((p) => p[5] === 'football' && p[0] < -34000 && p[0] > -37000 && p[1] < -44000 && p[1] > -47000);
+check('Ruddalen has its four football pitches whole, three of them turf', ruddalen.length === 4 && ruddalen.every((p) => p.length === 7) && ruddalen.filter((p) => p[6] === 'turf').length === 3, ruddalen.map((p) => p[6]).join(' '));
 const parkedTrees = stems.filter(([x, z]) => Math.hypot(x - 3299, z - 2212) < 11).length;
 check('No tree in the yard of the golf course', !parkedTrees && !forest.woods.some((w) => on(32950, -22150, w)), `${parkedTrees} trees`);
 // Small places (pipeline/small_parks.py, which goes after all other scripts). First the entrance park of Slottsskogsvallen, built after the map was drawn.

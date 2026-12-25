@@ -198,7 +198,7 @@ export default {
     function lawnPoint(it) {
       for (let t = 0; t < 6; t++) {
         const x = it.x + between(-0.5, 0.5) * CELL, z = it.z + between(-0.5, 0.5) * CELL, y = ctx.heightAt(x, z);
-        if (!inPlaza(it, x, z) || gravel.some((yard) => inPlaza(yard, x, z)) || ctx.nearestRoad(x, z, 5) || nearTrunk(x, z, 2.2)) continue;
+        if (!inPlaza(it, x, z) || gravel.some((yard) => inPlaza(yard, x, z)) || ctx.nearestRoad(x, z, 5) || ctx.pitchAt?.(x, z) || nearTrunk(x, z, 2.2)) continue;
         if (!roomy(x, z, 1.1) || [[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([i, j]) => solidAt(x + i, z + j) || Math.abs(ctx.heightAt(x + i, z + j) - y) > 0.15)) continue;
         return [x, z];
       }

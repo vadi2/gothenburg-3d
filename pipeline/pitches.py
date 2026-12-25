@@ -29,11 +29,13 @@ SEEN = {(-3367, 456): "turf", (1905, 4056): "turf", (3085, -1083): "turf", (3660
         (-3985, -2656): "turf", (304, -2569): "turf", (-4036, -2045): "turf",
         (-941, -2576): "turf",  # on Minelundsvägen; the map says gravel
         (2464, 1837): "turf", (3911, -898): "turf", (3889, -855): "turf",  # Skårsskolan's court; the two at the school east of the old edge of the map
-        (-1714, 1916): "clay"}  # Majvallen's tennis court is brick-red; the map says gravel
+        (-1714, 1916): "clay",  # Majvallen's tennis court is brick-red; the map says gravel
+        (-3568, 4460): "turf", (1176, 4251): "gravel"}  # Ruddalen's; and south of Toltorp, in 2021
 FOOTBALL = {(2464, 1837), (3911, -898)}  # by the lines in the same photo, where the map says something else or nothing
 GONE = [(2620, 107),  # a school stands there now
         (3899, -2417),  # a building site
         (4418, -1502), (-2812, 4434),  # a meadow and a glade, without lines or goals
+        (-3625, 4474), (-3475, 4480),  # Ruddalen's, cut by the edge of the data: whole in ADDED
         (-1672, 3263)]  # not a pit but the red ground by the pole vault
 MOVED = {(-1619, 3277): (-1615.2, 3274.3, 50.3, 31),  # Slottsskogsvallen's grass, a few metres off in the map: middle, half length and half width in m
          (-941, -2576): (-940.9, -2576.4, 50.5, 30)}
@@ -41,6 +43,7 @@ MOVED = {(-1619, 3277): (-1615.2, 3274.3, 50.3, 31),  # Slottsskogsvallen's gras
 # Not in the map at all: x, y, half length, half width (dm), angle, sport, surface as in pitches.json, off the city's aerial photos.
 ADDED = [[38898, 8549, 207, 89, 69.7, "football", "turf"],  # behind the school in Kålltorp
          [38839, 4870, 100, 47, 0, "multi", "turf"],  # and by the southern one
+         [-36210, -44970, 343, 205, 97.1, "football", "turf"], [-34980, -45120, 520, 260, 12.7, "football", "grass"], [-34785, -46065, 520, 320, 102.8, "football", "turf"],  # Ruddalen
          [9124, -41309, 85, 47, 46, "football", "turf"]]  # the ball court of Toltorpsskolan, off the photo of 2021, so short that its goals stand inside the cage (pipeline/toltorp-yards.json, steel)
 
 
