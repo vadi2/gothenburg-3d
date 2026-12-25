@@ -31,7 +31,6 @@ export const LOOKS = {
   bjurTower: { style: LAMELLA, plain: 1, walls: ['#b39c6a'], brick: 1, roof: 'hipped', pitch: 0.55, sheet: ['#7fae9b'] },
   bjurYard: { ...TILE, style: LAMELLA, walls: ['#d9cba2', '#dcd2b4'], pitch: 0.5 }, // three floors round open yards
   bjurSlab: { style: LAMELLA, walls: ['#ddd4bc', '#d8cda9', '#e0dbcb'], foot: PLINTH, ...TILE, pitch: 0.5 },
-  bjurZigzag: { style: LAMELLA, plain: 1, brick: 1, walls: ['#b98f7c'], felt: '#b8694f', foot: PLINTH, ...TILE, pitch: 0.5, balcony: { cols: ['#d5d2c6'], every: 4, from: 0, to: [0.7, -0.7] } },
   // Arvid Lindmansgatan 2 and 4: one long balcony on each floor for every stairwell (their roofs of glass are left out), three wide caps of sheet south of the ridge of the first; the second got new tiles.
   bjurLong: ridged({ walls: ['#ddd4bc'], foot: PLINTH, balcony: balconies('#d5d2c6', [0.09, 0.14, 0.2, 0.44, 0.5, 0.56, 0.75, 0.81, 0.86], { wide: 1 }), chimneys: [row(-0.1, [2.1, 0.45], 0.7, '#b9c4c0', [0.17, 0.5, 0.83])] }),
   bjurLong2: ridged({ walls: ['#d8cda9'], foot: PLINTH, balcony: balconies('#d5d2c6', [0.09, 0.2, 0.42, 0.53, 0.75, 0.86]), chimneys: [row(-0.12, [0.45, 0.4], 0.9, RED, [0.25, 0.76, 0.8], 1), row(-0.3, [0.3, 0.3], 0.8, '#5b5450', [0.88])] }),
@@ -43,7 +42,7 @@ export const LOOKS = {
       { at: [0.28, 0.4, 0.61, 0.73], wide: 4, to: NORTH },
       { at: [0.095, 0.91], wide: 2, to: NORTH },
       { at: [0.14, 0.22, 0.47, 0.54, 0.785, 0.865], wide: 2, to: SOUTH },
-    ].map((set) => ({ col: '#bcc3c3', sill: 0.7, ...set })),
+    ].map((set) => ({ col: '#a3b1b5', sill: 0.7, ...set })),
     chimneys: [row(0.2, [0.7, 0.4], 0.8, PALE, [0.16, 0.5, 0.82])],
   }),
   bjurPoint: { style: LAMELLA, plain: 1, walls: ['#dfdacb', '#e2ddd0'], foot: PLINTH, roof: 'hipped', pitch: 0.5 }, // six houses of three floors, plastered
@@ -92,7 +91,6 @@ const HOUSES = [
   [-2354, 2389, 'bjurLoft'], // Klövervallsgatan 3A
   [-2522, 2462, 'bjurLofts'], // Arvid Lindmansgatan 20A
   [-2459, 2472, 'bjurSlab'], // Arvid Lindmansgatan 17A
-  [-2592.5, 2548, 'bjurZigzag'], // beyond the edge of the map; the three behind it are in biskopsgarden.js
   [-2446, 2533, 'bjurSlab'], [-2480, 2516, 'bjurSlab'], [-2520, 2500, 'bjurSlab'], // Arvid Lindmansgatan 19
   [-2240, 2552, 'bjurPoint'], [-2201, 2545, 'bjurPoint'],
   [-2053, 2517, 'bjurPoint'], // Scholandersgatan 2
@@ -109,6 +107,7 @@ export function settle(buildings) {
   const placed = settlePostwar(buildings, HOUSES);
   for (const b of buildings) {
     if (GABLED.includes(b.look)) b.rs = 'gabled'; // the map says hipped, the aerial photo gabled
+    if (b.look === 'malmoHouse') b.tops = houseAt(TOPS, b.r[0])?.[2];
     if (b.look === 'bjurYard' || b.look === 'bjurPoint') { b.tops = houseAt(TOPS, b.r[0])?.[2]; b.panes = ''; } // what the photo shows, nothing left to chance
   }
   return placed;
