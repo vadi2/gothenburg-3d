@@ -59,7 +59,7 @@ const { LOOKS, named } = nameLooks('skarOne', [
 
 // Gables and dormers of some of them, in the words of gables.js.
 const GABLES = [
-  [2165, 913, 'Hip d@1:5 u@1:2.6'], [2241, 1319, 'UD@-4.4:5 ud@2.3:5'], [2263, 951, 'V[-6.9:0.3] R@0.8:7.4'], [2271, 1141, 'Hip ud@0:5'],
+  [2165, 913, 'Hip d@1:5 u@1:2.6'], [2241, 1319, 'UD@-4.4:5 ud@2.3:5'], [2263, 951, 'V[-6.9:0.3] R@0:9.7'], [2271, 1141, 'Hip ud@0:5'],
   [2285, 1035, 'u@-3.9:1.3 u@-1.3:1.3 u@1.3:1.3 u@3.8:1.3'],
 ];
 
