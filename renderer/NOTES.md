@@ -108,7 +108,9 @@
   `gbg-render --live 36 --every 12 --step 0 --size 480x200 --show 960x400 --exposure 1.6` writes the last 12 frames; compare neighbours for flicker, with `--step 0` and `.05`.
 - Fairy lights and lamps remember how much of them showed (`shows` in `sparks.wgsl`), by their number in the list: keep the order of `beacons()` the same from frame to frame.
 - In a film the same lights are remembered over some five pictures (`--remember 5`) and each is drawn as a dot of .8 pixels. A sharper one changes shape with every pixel it passes: measured at Avenyn, .55 blinked twice as much.
-- That memory is for twigs only: when the nearest thing before a light is an actor (somebody walking, a car), the light is gone at once and its memory stays as it was. Before, lights shone through whoever passed a lit tree (run 51543410571).
+- That memory is for twigs only: when the nearest thing before a light is an actor (somebody walking, a car), the light is gone at once and its memory stays as it was. Before, lights shone through whoever passed a lit tree (run 51543410571). The live picture does the same (`passing` in `sparks.wgsl`),
+  except for lamps on cars and trams, which sit on the actor itself, and with clear glass: a tram's window hides the lights behind it live, in a film it does not.
+- `gbg-compile --guests 1` to `4` seats the café's guests in another order, for when a window bar hides a head.
 - Coats: a person's instance has a tint without alpha, which dyes only materials with `F_DYE` (the coat), so one character walks past in many colours (`coats` in `compile.cpp`). Folds are made in the
   coat's own texture coordinates (`creases` in `material.wgsl`) and walk along; creases that are too narrow look like drawn lines.
 
