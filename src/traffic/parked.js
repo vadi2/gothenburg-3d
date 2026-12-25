@@ -464,7 +464,9 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     lines = paintedLines(ctx, ROOM_PAINT);
     ctx.scene.add(lines);
     const shade = found.cars.map((c) => ({ x: c.x, z: c.z, top: c.y + LIFT, w: c.type.width / 2 - 0.12, l: c.type.length / 2 - 0.1, turn: c.rot, dark: 0.88 })); // for sky-contact.js
-    ctx.posts.push({ kind: 'vehicle', shade, items: found.cars, parts: barOf });
+    ctx.posts.push({ kind: 'vehicle', shade, items: found.cars.filter((c) => !c.onRoof), parts: barOf });
+    const above = found.cars.filter((c) => c.onRoof); // roof-cars.js: the bike passes under them
+    if (above.length) ctx.posts.push({ kind: 'vehicle', shade: [], items: above, parts: barOf, onDeck: true });
     ctx.stats.parked = found.cars.length;
     ctx.mark('parked');
     last.x = Infinity;

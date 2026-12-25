@@ -49,6 +49,7 @@ import * as hogsbohojd from './hogsbohojd.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as majornaSlopes from './majorna-slopes.js';
+import * as stigbergstorget from './stigbergstorget.js';
 import * as kyrkbyn from './kyrkbyn.js';
 import * as landala from './landala.js';
 import * as landalaTown from './landala-town.js';
@@ -66,8 +67,10 @@ import * as kvarteretVarnamo from './varnamo.js';
 import * as storaNygatan from './stora-nygatan.js';
 import * as opalen from './opalen.js';
 import * as engelbrektsgatan from './engelbrektsgatan.js';
+import * as hokegardsgatan from './hokegardsgatan.js';
 import * as hotelHeden from './hotel-heden.js';
 import * as skanegatan from './skanegatan.js';
+import * as lorensbergsgatan from './lorensbergsgatan.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -75,6 +78,7 @@ import * as lindholmen from './lindholmen.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
+import * as porslinsfabriken from './porslinsfabriken.js';
 import * as propellern from './propellern.js';
 import * as rambergsstaden from './rambergsstaden.js';
 import * as linnegatan from './linnegatan.js';
@@ -104,6 +108,7 @@ import * as olivedal from './olivedal.js';
 import * as overas from './overas.js';
 import * as karralund from './karralund.js';
 import * as parkgatan from './parkgatan.js';
+import * as parkingWest from './parking-west.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
 import * as rosendal from './rosendal.js';
@@ -123,6 +128,7 @@ import * as stigberget from './stigberget.js';
 import * as toltorp from './toltorp.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
+import * as vastraTorpa from './vastra-torpa.js';
 import * as wieselgren from './wieselgren.js';
 import * as works from './works.js';
 
@@ -167,11 +173,13 @@ const DISTRICTS = [
   hogsbotorp,
   beyondHogsbo,
   hogsbohojd,
+  vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
   easternEstates, // beyond the map, in a list of their own
   kalltorp,
   karlJohanstorget,
   majornaSlopes,
+  stigbergstorget,
   jattesten,
   johanneberg,
   johannebergNorth,
@@ -187,7 +195,7 @@ const DISTRICTS = [
   kiosks,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
   sannegard,
@@ -220,7 +228,9 @@ const DISTRICTS = [
   overas,
   karralund,
   parkgatan,
+  parkingWest,
   molndal,
+  porslinsfabriken,
   ringon,
   rosendal,
   sandarna,
@@ -232,6 +242,7 @@ const DISTRICTS = [
   skatberget,
   skeppsbron,
   stigberget,
+  hokegardsgatan,
   toltorp,
   valhalla,
   parks,

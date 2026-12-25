@@ -14,7 +14,7 @@
 // sky-photo.js lays a photographed sky over the drawn one once it has arrived.
 // The sky-*.js files are parts of this feature, not features of their own: main.js renders a frame
 // between features, so four features would load noticeably slower than one.
-import { CLEAR, LOOK_DOWN } from '../core/tall-fog.js';
+import { CLEAR, LOOK_DOWN, setAirGlow } from '../core/tall-fog.js';
 import { overGround } from '../core/sun-shadow.js';
 import { sunAt, paletteAt } from './sky-model.js';
 import { addLampGlow } from './sky-lamps.js';
@@ -61,7 +61,7 @@ export default {
     scene.add(dome);
 
     // ---------- Time and weather
-    const lightDir = new THREE.Vector3(), sunFlat = new THREE.Vector2(), pal = {}, listeners = [];
+    const lightDir = new THREE.Vector3(), pal = {}, listeners = [];
     const grey = new THREE.Color(), cityLit = new THREE.Color(), hsl = {}, tmp = new THREE.Color();
     const toVec = (c, v) => { c.getRGB(tmp, srgb); v.set(tmp.r, tmp.g, tmp.b); };
     const sky = ctx.sky = {
@@ -76,7 +76,6 @@ export default {
     function apply() {
       const s = sunAt(sky.time);
       sky.sunDir.set(s.x, s.y, s.z);
-      sunFlat.set(s.x, s.z).normalize();
       sky.night = uniforms.night.value = 1 - THREE.MathUtils.smoothstep(s.elevation, -7, 1);
       sky.lamps = uniforms.lamps.value = 1 - THREE.MathUtils.smoothstep(s.elevation, -3, 7);
       ctx.renderer.toneMappingExposure = nightExposure(sky.night);
@@ -95,6 +94,9 @@ export default {
       toVec(pal.horizon, uniforms.horizon.value);
       toVec(pal.glow, uniforms.glow.value);
       uniforms.glowI.value = pal.glowI;
+      // As `low` in the dome shader, so distant houses melt into the horizon.
+      scene.fog.color.copy(pal.horizon);
+      setAirGlow(uniforms.glow.value, pal.glowI * 0.85, sky.sunDir);
       hemi.color.copy(pal.sky); hemi.groundColor.copy(pal.ground); hemi.intensity = pal.hemiI;
       sun.color.copy(pal.light); sun.intensity = pal.lightI;
       lightDir.copy(s.elevation > -4 ? sky.sunDir : uniforms.moonDir.value);
@@ -103,7 +105,7 @@ export default {
       for (const fn of listeners) fn(sky);
     }
 
-    // ---------- Per frame: shadows follow the action, fog matches the sky you are looking at.
+    // ---------- Per frame: shadows follow the action, and the haze is thinner from high up.
     const focus = new THREE.Vector3(), view = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
     let extent = 0, fittedY = 0, lightDist = 0, texelX = 1, texelY = 1;
     ctx.onUpdate((dt) => {
@@ -149,11 +151,6 @@ export default {
       sun.target.position.copy(focus);
       sun.position.copy(focus).addScaledVector(lightDir, lightDist);
 
-      // Same formula as `band` in the dome shader, so distant buildings melt into the horizon.
-      const len = Math.hypot(view.x, view.z) || 1;
-      const toSun = Math.max(0, (view.x * sunFlat.x + view.z * sunFlat.y) / len);
-      const k = pal.glowI * 0.85 * toSun ** 3, h = uniforms.horizon.value, g = uniforms.glow.value;
-      scene.fog.color.setRGB(h.x + (g.x - h.x) * k, h.y + (g.y - h.y) * k, h.z + (g.z - h.z) * k, srgb);
       // Thinner haze from high up, or a zoomed-out city would vanish in it.
       const high = Math.max(0, height - 15); // constant while riding: perf.js re-culls when fog.far changes
       scene.fog.near = sky.rain ? RAIN_NEAR + high * 0.72 : FOG_NEAR + high * 2;

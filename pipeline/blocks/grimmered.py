@@ -1,5 +1,6 @@
 """Two villas in Grimmered with a lower part under the same outline: a garage and two small wings, and a low back. docs/reference/grimmered.md.
-Outlines are the map's, cut where the city's aerial photos of 2015 to 2025 show the seams; the heights are guessed from the shadows. The form is that of BLOCKS in split_blocks.py."""
+Outlines are the map's, cut where the city's aerial photos of 2015 to 2025 show the seams; the heights are guessed from the shadows.
+And three houses in steps on the western edge, their eaves measured on the city's survey (Baskarta). The form is that of BLOCKS in split_blocks.py."""
 FLAT = {"rs": "flat"}
 WING = {**FLAT, "fc": "#e3c98f"}  # as the house: `yellow` in src/buildings/districts/grimmered.js
 BLOCKS = [
@@ -12,5 +13,11 @@ BLOCKS = [
     ((-39299, -35588), 8, [
         (4.4, [-39270,-35592,-39276,-35642,-39369,-35637,-39360,-35562,-39296,-35570,-39299,-35588]),  # -3932,3560
         (3.0, [-39276,-35642,-39288,-35725,-39400,-35711,-39390,-35634], FLAT),  # -3934,3568
+    ]),
+    # Three houses in steps, each with a ridge of its own
+    ((-39742, -33822), 4, [
+        (5.2, [-39852,-33799,-39871,-33890,-39761,-33913,-39742,-33822], {"e": 1, "rs": "gabled", "rc": "#C4825F"}),  # -3981,3386
+        (4.6, [-39871,-33890,-39889,-33975,-39780,-33999,-39761,-33913], {"e": 1, "rs": "gabled", "rc": "#C4825F"}),  # -3982,3394
+        (5.4, [-39889,-33975,-39909,-34070,-39800,-34094,-39780,-33999], {"e": 1, "rs": "gabled", "rc": "#C4825F"}),  # -3984,3403
     ]),
 ]
