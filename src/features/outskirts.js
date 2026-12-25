@@ -48,8 +48,8 @@ const SURVEYED = ['Grimmered', 'West of Grimmered']; // districts of plot-edges.
 const HIGHWAYS = 2, RAMP = 5, WEST = -3900; // ... but for the first two places in STREETS and their ramps, which are all west of this x
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']); // no street goes on from these
 const CLEAR = 1.2;                     // m between a trunk and a house
-// Slätta Damm: no trees on the car parks here. Elsewhere nobody has compared them with the photo yet, and on some asphalt trees do stand (Rosendal, under the pines).
-const BARE_PARKS = [-2780, -2725, -1660, -2540];
+// Slätta Damm, and Västra Torpa by the railway: no trees on the car parks here. Elsewhere nobody has compared them with the photo yet, and on some asphalt trees do stand (Rosendal, under the pines).
+const BARE_PARKS = [[-2780, -2725, -1660, -2540], [4010, -2000, 4250, -1850]];
 const ROUND = [[0, 0], ...Array.from({ length: 8 }, (_, i) => [CLEAR * Math.cos(i * Math.PI / 4), CLEAR * Math.sin(i * Math.PI / 4)])]; // a trunk and round it
 const STREET_STEP = 12;                // m between two points of a street, so that it follows the ground
 const WALLS = [
@@ -95,7 +95,7 @@ async function build(ctx, { add, pause: rest }) {
   await ctx.farHouses?.catch(() => {}); // no tree in them; without them their boxes stay
   const onTrack = await ctx.farTracks?.catch(() => null); // beyond-rails.js; without its lines there are no tracks to keep clear
   const parks = await carParks([]).catch((e) => { console.warn('car-parks.json, for the trees outside the city:', e.message); return null; });
-  await sowTrees(ctx, data, cellAt, out, (x, z) => onTrack?.(x, z) || (inside(BARE_PARKS, x, z) && parks?.on(x, z)), pause);
+  await sowTrees(ctx, data, cellAt, out, (x, z) => onTrack?.(x, z) || (BARE_PARKS.some((box) => inside(box, x, z)) && parks?.on(x, z)), pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
   ctx.farLineAt = await farLines(data, out, pause);
