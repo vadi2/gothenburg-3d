@@ -3,6 +3,7 @@ import { POSTWAR } from '../postwar.js';
 import * as anggardenNew from './anggarden-new.js';
 import * as anggardenRows from './anggarden-rows.js';
 import * as anggarden from './anggarden.js';
+import * as anggardenWest from './anggarden-west.js';
 import * as anggardenVillas from './anggarden-villas.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
@@ -46,6 +47,7 @@ import * as grimmered from './grimmered.js';
 import * as hagen from './hagen.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
+import * as grimmeredFloors from './grimmered-floors.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as guldhedenSingles from './guldheden-singles.js';
@@ -194,6 +196,7 @@ const DISTRICTS = [
   anggardenNew, // before the two lists for all of its ground
   anggardenRows, // before a list for all of Änggården
   anggardenVillas, // and this one
+  anggardenWest,
   anggarden,
   avenyn,
   bagaregarden,
@@ -236,6 +239,7 @@ const DISTRICTS = [
   slattaDammVillas, // likewise, and it gives the villas their walls
   grimmeredAnnexes,
   grimmeredSolar,
+  grimmeredFloors,
   gubbero,
   guldheden,
   guldhedenSingles,
