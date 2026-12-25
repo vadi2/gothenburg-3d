@@ -1,4 +1,4 @@
-// Fences read off the city's aerial photo of 2025 (CC0) and the map by hand, where pipeline/plot_edges.py has no district. The same form as public/data/plot-edges.json, in decimetres, x east and y north.
+// Fences read off the city's aerial photo of 2025 (CC0) and the map by hand, where pipeline/plot_edges.py has no district or the survey lacks them. The same form as public/data/plot-edges.json, in decimetres, x east and y north.
 import { COURT_EDGES } from './karralund-courts.js';
 
 const none = { wall: [], blocks: [], fence: [], steel: [], railing: [], hedge: [] };
@@ -17,6 +17,6 @@ export const TRACED = {
   'Arkivgatan': {
     ...none, look: { h: 0.7 }, // m, a guess
     area: [5760, -10080, 5870, -10080, 5870, -10720, 5740, -10720],
-    hedge: [[5853, -10105, 5850, -10240], [5833, -10437, 5829, -10480], [5827, -10495, 5821, -10585], [5817, -10600, 5809, -10700]],
+    hedge: [[5853, -10105, 5850, -10240], [5833, -10437, 5829, -10480], [5827, -10495, 5821, -10585], [5817, -10606, 5809, -10700]],
   },
 };

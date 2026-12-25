@@ -22,7 +22,7 @@ from cemetery_hedges import surveyed
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE, TO_CITY
 from outlines import outlines as all_outlines
 
-VILLAS, CLEARED, ALL, RAILED, INNER = "villas", "cleared", "all", "railed", "inner"  # which fences: only those near villas (the long ones stand along motorways and railways); the same, and no walls beside motorways, railways, bridges and the river, where the survey calls the edges of ramps, bridges, platforms and quays walls too; all, also those on a wall, and of steel far from villas; or there iron railings; all, but only near homes, of steel beside works, offices and schools, and nothing that the game draws from another source (drawn_inner)
+VILLAS, CLEARED, ALL, RAILED, INNER = "villas", "cleared", "all", "railed", "inner"  # which fences: only those near villas (the long ones stand along motorways and railways); the same, and no walls beside motorways, railways, bridges and the river, where the survey calls the edges of ramps, bridges, platforms and quays walls too; all, also those on a wall, and of steel far from villas; or there iron railings; all, but only near homes, of steel beside works, offices and schools, and nothing that the game draws from another source (drawn_inner), railings of iron except by villas and allotments, no short loose pieces
 DISTRICTS = {  # None: not from the survey yet. The names of different sessions have a line between them, so that two pull requests never change lines that touch
     # T51
     "Johanneberg": RAILED,
@@ -132,7 +132,7 @@ WORKS = shapely.Polygon([(1500, 1700), (1500, 2520), (2262, 2520), (2262, 2225),
 SMALL = 250  # m2: a house without a kind on the map that is smaller is taken for a villa
 LIVED_IN = {"residential", "garden", "kindergarten", "allotments", "park"}
 LOOSE, LOOSE_STEEL, JOINED = 5, 10, 0.8  # m: a shorter fence, or one of steel, that comes no nearer than that to a house, a wall, a hedge or another fence is left out (INNER)
-GARDEN = 15  # m from a villa in the inner city: its fence may be one of pickets
+GARDEN = 15  # m from a villa in the inner city: its fence may be one of pickets, and so may those of allotments; every other one is an iron railing
 PLOT = 25  # m from a villa: further off a fence is one of steel along a track or a sports ground, not one of a garden
 
 
@@ -242,10 +242,10 @@ def traffic(out, land):
     return shapely.union_all([g for g in strips + [g.buffer(QUAY) for g in water] if g.intersects(land)])
 
 
-def lived_in(out, land):
-    """Ground where a fence of wood fits though the map does not call the houses there homes."""
+def lived_in(out, land, kinds):
+    """Ground of these kinds on the map: where a fence isn't one of steel, though the map does not call the houses there homes."""
     use = json.loads((out / "landuse.json").read_text())["landuse"]
-    grounds = [shapely.make_valid(shapely.Polygon(np.reshape(a["r"][0], (-1, 2)) / 10)) for a in use if a["c"] in LIVED_IN]
+    grounds = [shapely.make_valid(shapely.Polygon(np.reshape(a["r"][0], (-1, 2)) / 10)) for a in use if a["c"] in kinds]
     return [g for g in grounds if g.intersects(land)]
 
 
@@ -299,14 +299,15 @@ def district(raw, out, name, land, houses, survey):
         for kind in ("fence", "steel"):
             data[kind] = [g for g in data[kind] if not IRON.contains(g.centroid)]
     if setting == INNER:
-        alone = lambda g, most: g.length < most and not g.dwithin(walls_of_houses, JOINED) and not any(g is not h and g.dwithin(h, JOINED) for kind in KINDS for h in data[kind])
+        beyond = elsewhere["fence"] | land.boundary  # what joins a fence of another layer or of the next district isn't loose
+        alone = lambda g, most: g.length < most and not g.dwithin(walls_of_houses, JOINED) and not g.dwithin(beyond, JOINED) and not any(g is not h and g.dwithin(h, JOINED) for kind in KINDS for h in data[kind])
         loose = {id(g) for g in data["fence"] if alone(g, LOOSE)}, {id(g) for g in data["fence"] if alone(g, LOOSE_STEEL)}
-        homes = shapely.union_all([g.buffer(PLOT) for c, g in near if c in HOME_KINDS] + lived_in(out, land))
+        homes = shapely.union_all([g.buffer(PLOT) for c, g in near if c in HOME_KINDS] + lived_in(out, land, LIVED_IN))
         works = lambda g: TERMINAL.contains(g) or g.disjoint(homes)
         data["steel"] = [g for g in data["fence"] if works(g) and id(g) not in loose[1]]
         data["fence"] = [g for g in data["fence"] if not works(g) and id(g) not in loose[0]]
         # Among blocks of flats a garden picket fence is out of place, most of all round the stairs to a cellar: railings of iron there. A guess: the survey says only "fence".
-        cottages = shapely.union_all([g.buffer(GARDEN) for c, g in near if c in VILLA_KINDS])
+        cottages = shapely.union_all([g.buffer(GARDEN) for c, g in near if c in VILLA_KINDS] + lived_in(out, land, {"allotments"}))
         data["railing"] = [g for g in data["fence"] if g.disjoint(cottages)]
         data["fence"] = [g for g in data["fence"] if not g.disjoint(cottages)]
     if setting == RAILED:
