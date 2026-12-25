@@ -9,6 +9,7 @@ import { findTrenches } from '../core/trenches.js';
 import { Soup, stoneMaterial } from './bridges.js';
 import { ROAD_Y } from './roads.js';
 import { CLEAR } from '../core/tall-fog.js';
+import { HEADROOM } from '../core/underpasses.js';
 import { tunnelLook, SKIN } from '../core/tunnel-look.js';
 
 /** The painted lines of a street, counted to the left as everything is here. */
@@ -21,7 +22,7 @@ const PLINTH = 0.85, PANELS = 3.1;   // m, where the pale panels on the walls of
 const IN = { road: '#4a4a4c', line: '#d9d9d2', panel: '#cdc9bc', concrete: '#7d7a72', ceiling: '#55534e', bed: '#4f4a43', ...RAIL_COLOURS };
 const SKINS = { road: SKIN.road, line: SKIN.paint, panel: SKIN.panel, concrete: SKIN.wall, ceiling: SKIN.ceiling, bed: SKIN.bed, rust: SKIN.paint, rail: SKIN.paint, siding: SKIN.paint };
 /** How well a tunnel is lit d m from its mouth (negative). The drawn part ends in the dark. */
-const high = (run) => (run.rail ? OVER_TRACK : CEILING);
+const high = (run) => (run.rail ? OVER_TRACK : run.path ? HEADROOM : CEILING);
 const light = (d) => Math.min(1, Math.max(0, (d + 57) / 30)) * 0.85;
 
 export default {
@@ -119,9 +120,9 @@ export default {
         if (next && Math.abs(next.y - y) < 1) return;
         const l = light(a.d), m = light(b.d), o = a.hw * side, q = b.hw * side; // pale panels to above a car's roof, bare concrete higher up
         const face = (y0, y1, colour) => inner.quad(at(a, o, a.y + y0), at(b, q, b.y + y0), at(b, q, b.y + y1), at(a, o, a.y + y1), l, m, colour, [a.d, o, y0], [b.d, q, y0], [b.d, q, y1], [a.d, o, y1]);
-        if (run.rail) face(0, top, IN.concrete);
+        if (run.rail || run.path) face(0, top, IN.concrete);
         else { face(0, PLINTH, IN.concrete); face(PLINTH, PANELS, IN.panel); face(PANELS, top, IN.concrete); }
-        walls.push([a, b, side, false]);
+        walls.push([a, b, side, false, undefined, Math.min(CEILING, top)]);
         return;
       }
       // Where the edge of the road beside it crosses this one, the wall ends right there, not at the next sample.
@@ -267,9 +268,9 @@ export default {
     glow.name = 'tunnel-lamps'; glow.userData.maxDist = 400; group.add(glow);
 
     // ---------- Solid for the bike, at its own height, and for everybody on foot.
-    for (const [a, b, side, above, low] of walls) {
+    for (const [a, b, side, above, low, ceiling] of walls) {
       const o = (p) => p.hw * side, q = (p) => (p.hw + WALL) * side, y = low ?? Math.min(a.y, b.y) - 1, top = Math.max(a.base, b.base) + 2;
-      if (low === undefined) ctx.addCollider(Float64Array.of(a.x + a.nx * o(a), a.z + a.nz * o(a), b.x + b.nx * o(b), b.z + b.nz * o(b), b.x + b.nx * q(b), b.z + b.nz * q(b), a.x + a.nx * q(a), a.z + a.nz * q(a)), 'cutting', { y, top: above ? top : a.y + CEILING, above });
+      if (low === undefined) ctx.addCollider(Float64Array.of(a.x + a.nx * o(a), a.z + a.nz * o(a), b.x + b.nx * o(b), b.z + b.nz * o(b), b.x + b.nx * q(b), b.z + b.nz * q(b), a.x + a.nx * q(a), a.z + a.nz * q(a)), 'cutting', { y, top: above ? top : a.y + ceiling, above });
       else { // the parapet over the mouth stops who comes along above it
         const l = Math.hypot(b.x - a.x, b.z - a.z), nx = -(b.z - a.z) / l * WALL, nz = (b.x - a.x) / l * WALL;
         ctx.addCollider(Float64Array.of(a.x + nx, a.z + nz, b.x + nx, b.z + nz, b.x - nx, b.z - nz, a.x - nx, a.z - nz), 'cutting', { y: low - 0.7, top, above });

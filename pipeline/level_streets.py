@@ -83,6 +83,11 @@ EDGE = 100.0      # m round the play area that is done too
 WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_street": 5, "service": 4}  # as src/core/road-width.js
 
 
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from real_ground import Ground  # noqa: E402
+from underpasses import ways_down  # noqa: E402
+
+
 def smooth(t):
     t = np.clip(t, 0, 1)
     return t * t * (3 - 2 * t)
@@ -170,7 +175,6 @@ def streets(segments, which):
 def below(P, K, segments, y0, ends, data, raw):
     """How much each place needs its measured height, 0..1: right below a bridge, or where the grid is far off; how much higher than the grid its bed
     comes to lie. ends: shapes near which only what is right below a bridge moves."""
-    from real_ground import Ground
     decks = [line for s in segments if s.get("br") and not s.get("tu") and len(s["p"]) > 2 for line in [LineString(np.reshape(s["p"], (-1, 2)) / 10)]]
     roads = {k: LineString(np.reshape(segments[k]["p"], (-1, 2)) / 10) for k in np.unique(K)}
     over, under = shapely.STRtree(decks), np.zeros(len(P))
@@ -253,7 +257,6 @@ def crags(head, ground, data, raw, right):
     """How much each point of the fine grid belongs to a rock face that the big grid rounds off, or to one of COURTS, 0..1; how much to a yard that the
     big grid is far off in; how much higher the real ground is there; and in what steps, cm, it is kept.
     right: the places of streets, tracks and cycle paths that get their measured height."""
-    from real_ground import Ground
     fine, meta = head["cell"] / N, json.loads((data / "meta.json").read_text())
     west, south, east, north = meta["extent_m"]
     c0, r0 = int((west - EDGE - head["x0"]) / fine), int((-north - EDGE - head["z0"]) / fine)
@@ -408,6 +411,11 @@ def main(data, raw):
                 lattice.update(map(tuple, np.unique(base + (a, b), axis=0)))
     c0, r0, much, yard, off, steps = crags(head, ground, data, raw, P[under > 0.5])
     lattice.update(map(tuple, np.argwhere(np.maximum(much, yard) > 0)[:, ::-1] + (c0, r0)))
+    down = ways_down(segments, Ground(raw, json.loads((data / "meta.json").read_text())["origin"]))
+    D = down[0]
+    base = np.round(np.stack([(D[:, 0] - head["x0"]) / fine, (-D[:, 1] - head["z0"]) / fine], axis=1)).astype(int)
+    span = int(np.ceil((down[1].max() + BANK[1]) / fine))
+    lattice.update((int(c) + a, int(r) + b) for c, r in np.unique(base, axis=0) for a in range(-span, span + 1) for b in range(-span, span + 1))
     L = np.array(sorted(lattice))
     Q = np.stack([head["x0"] + L[:, 0] * fine, -(head["z0"] + L[:, 1] * fine)], axis=1)
     old, streets_, total, sum_, least = ground(Q), cKDTree(P), np.zeros(len(Q)), np.zeros(len(Q)), np.full(len(Q), 1e9)
@@ -431,6 +439,16 @@ def main(data, raw):
     rock *= smooth((shapely.STRtree(decks).query_nearest(shapely.points(Q), return_distance=True, all_matches=False)[1] - DECKS[0]) / (DECKS[1] - DECKS[0]))
     move += rock * (off[row, col] - move)
     print(f"{(rock > 0.5).sum() * fine * fine / 1e4:.1f} ha of rock faces and yards")
+
+    # In front of an underpass the paths go down to its floor. The streets beside and above it stay where they are.
+    far, i = cKDTree(D).query(Q, distance_upper_bound=down[1].max() + BANK[1])
+    i = np.minimum(i, len(D) - 1)
+    dig = old + move - down[2][i]
+    lanes = cKDTree(P[drive > 0]).query(Q, k=8, distance_upper_bound=20)
+    clear = (lanes[0] - np.append(drive[drive > 0], 0)[np.minimum(lanes[1], (drive > 0).sum())]).min(axis=1)
+    dig = np.where(np.isfinite(far), np.maximum(dig, 0) * down[3][i] * (1 - smooth(np.maximum(far - down[1][i] - VERGE - fine * 0.6, 0) / np.clip(np.maximum(dig, 0) * 2.2, *BANK))) * smooth(clear / fine), 0)
+    move -= dig
+    print(f"{(dig > 0.3).sum() * fine * fine:.0f} m2 dug out in front of underpasses, {dig.max():.1f} m at most")
     steps = np.where((rock > 0.02) & (least > BESIDE[0] + fine), steps[row, col], 1)
     cm = (np.round(move * 100 / steps) * steps).astype(int)
 
