@@ -714,7 +714,8 @@ export const extruder = {
               look?.frontons,
             );
           }
-          const stacked = (homes || style === LAMELLA) && look?.stack !== 0 ? look?.stackRows ? addStackRows() : addStacks(top, yT, area, roof.hip ? roof.hip.slope * 1.1 + 0.3 : 0) : [];
+          let stacked = [];
+          if ((homes || style === LAMELLA) && look?.stack !== 0) stacked = look?.stackRows ? addStackRows() : addStacks(top, yT, area, roof.hip ? roof.hip.slope * 1.1 + 0.3 : 0);
           if (area > PLANT_AREA && !roof.hip && style !== LANDSHOVDING && !look?.noPlant) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
           t.setColor(look?.skirt ? roofCol.set(look.skirt[2]) : roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }

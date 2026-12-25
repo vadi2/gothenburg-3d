@@ -1,8 +1,8 @@
 // The yards of Brunnsboskolan and of the housing estate south of it (T72), after the city's aerial photo of 2025, to about half a metre: what the ground is
 // made of, and what stands on the playgrounds. Where each thing stands is seen; which sort it is was partly guessed from its shadow. See docs/reference/brunnsbo.md.
-import { onGround, thingsIn } from './skar-play.js';
+import { placesOf, thingsIn } from './skar-play.js';
 
-const disc = (x, z, r, deep = r, n = 28) => Array.from({ length: n }, (_, i) => [x + r * Math.sin((i / n) * 2 * Math.PI), z + deep * Math.cos((i / n) * 2 * Math.PI)]);
+const disc = (x, z, r, deep = r) => Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * 2 * Math.PI; return [x + r * Math.sin(a), z + deep * Math.cos(a)]; });
 const LINE = 0.05, SQUARE = 0.54; // m: half as wide as a painted line, and a square of the chess board
 function line(x0, z0, x1, z1) {
   const l = Math.hypot(x1 - x0, z1 - z0), u = (-(z1 - z0) / l) * LINE, v = ((x1 - x0) / l) * LINE;
@@ -93,19 +93,20 @@ const GIVEN = [
   [['tower', 403.2, -2194.2, 1.5, 0.5, 1], ['sandpit', 408.4, -2190.8, 0, 0.4, 3], ['rocker', 415.4, -2204.8, 0.3, 0.3, 0], ['rocker', 410.9, -2191.2, 1, 0.6, 1]],
 ];
 
-/** Low shrubs in the beds of the school's yard: from, to and how wide, in world metres. features/brunnsbo-beds.js. */
 const PIT = [50.2, -2507.4, 10.6]; // the ring round the sand: middle and radius
 const WAYS = [1.75, 2.88, 4.95]; // rad from east to south: where one walks through it
+const STEP = Math.PI / 9, onRing = (a) => [PIT[0] + PIT[2] * Math.cos(a), PIT[1] + PIT[2] * Math.sin(a)];
+/** Low shrubs in the beds of the school's yard: from, to and how wide, in world metres. features/brunnsbo-beds.js. */
 export const BRUNNSBO_BEDS = [
-  ...Array.from({ length: 18 }, (_, i) => [0, 1].map((k) => (i + k) * (Math.PI / 9))).filter(([a, b]) => !WAYS.some((w) => w > a - 0.1 && w < b + 0.1))
-    .map((ends) => [...ends.map((a) => [PIT[0] + PIT[2] * Math.cos(a), PIT[1] + PIT[2] * Math.sin(a)]), 1.5]),
+  ...Array.from({ length: 18 }, (_, i) => [i * STEP, (i + 1) * STEP]).filter(([a, b]) => !WAYS.some((w) => w > a - 0.1 && w < b + 0.1))
+    .map(([a, b]) => [onRing(a), onRing(b), 1.5]),
   [[14.2, -2458.4], [31.0, -2464.8], 2.2],
   [[19.0, -2456.2], [28.0, -2459.6], 1.8],
   [[14.8, -2461.5], [31.0, -2467.6], 1.8],
   [[43.2, -2477.8], [50.1, -2477.8], 3],
 ];
 
-export const brunnsboPlay = (ctx) => PLACES.map(([x, z, r, things]) => ({ x, z, r, edge: [], things: onGround(ctx, things) }));
+export const brunnsboPlay = (ctx) => placesOf(ctx, PLACES);
 
 /** What stands on one of these playgrounds, or null on another. inside(x, z): is that on the playground? */
 export function brunnsboThings(ctx, inside) {

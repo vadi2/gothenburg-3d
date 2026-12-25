@@ -52,7 +52,9 @@ const school = (x, z, more) => [x, z, { style: LAMELLA, walls: [BRICKS], brick: 
 const works = (x, z, wall, more) => [x, z, { style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', ...more }];
 const BLUISH = '#66747d', LEVEL = { roof: 'gabled', pitch: 0.12, span: 30, hall: 1, noPlant: 1 };
 /** The same with the colour of its roof. */
-const roofed = (x, z, wall, top, more) => [x, z, { style: INDUSTRY, walls: [wall], brick: 0, ...more }, 0, 0, top];
+const roofed = (x, z, wall, top, more) => [...works(x, z, wall, more), 0, 0, top];
+/** One of the large shop's flat roofs. */
+const shop = (x, z, more) => roofed(x, z, '#d3d4d0', '#85847e', { hall: 1, cap: WHITE, ...more });
 /** An office of white panels with a broad white edge round a flat roof. */
 const office = (x, z, top) => [x, z, { style: MODERN, walls: ['#e4e5e1'], brick: 0, roof: 'flat', cap: '#eceded', board: 0.9, noPlant: 1 }, 0, 0, top];
 /** A row of garages: dark red boards, a flat dark roof, white doors to the south. */
@@ -75,14 +77,14 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   works(1245.5, -2588, '#7f8d96', { roof: 'gabled', pitch: 0.12, span: 45 }), works(1425, -2705, '#8a969d'), works(1479, -2709.5, '#a7aeb0'), works(1480, -2668, '#c3c8c8', { roof: 'gabled' }), works(1400, -2643, '#d6d8d5'), works(1459.5, -2629, '#9aa3a6'),
   works(1500, -2589.5, '#7f8d96'), works(1551, -2652, '#d6d8d5', { roof: 'gabled' }), works(1539, -2568, '#8a969d'),
   // by the river, roofs off the aerial photo: the timber yard, the large shop, the crane yard's three halls, the depot, the recycling works
-  roofed(1209.4, -2550.1, '#8d9aa1', BLUISH, { roof: 'flat', hall: 1, noPlant: 1 }), roofed(1202.3, -2527.4, '#8d9aa1', BLUISH, { roof: 'gabled', pitch: 0.2, span: 30, hall: 1, noPlant: 1 }), roofed(1247.3, -2524.5, '#8d9aa1', BLUISH, { roof: 'flat', noPlant: 1 }), roofed(1177.5, -2500.1, '#5b6469', BLUISH, { roof: 'flat', hall: 1, noPlant: 1 }),
-  ...[[1017.2, -2438.1], [1026.8, -2468.8], [1036.7, -2500.2], [1032.2, -2423.9], [1044.5, -2463.2], [1057.1, -2503.3]].map(([x, z]) => roofed(x, z, '#d3d4d0', '#85847e', { roof: 'flat', hall: 1, cap: WHITE, ...(z === -2423.9 && { noPlant: 1, solar: { at: [[1024, -2416, 1040, -2411, 11], [1027, -2430, 1042, -2425, 9]] } }) })),
+  roofed(1209.4, -2550.1, '#8d9aa1', BLUISH, { hall: 1, noPlant: 1 }), roofed(1202.3, -2527.4, '#8d9aa1', BLUISH, { roof: 'gabled', pitch: 0.2, span: 30, hall: 1, noPlant: 1 }), roofed(1247.3, -2524.5, '#8d9aa1', BLUISH, { noPlant: 1 }), roofed(1177.5, -2500.1, '#5b6469', BLUISH, { hall: 1, noPlant: 1 }),
+  shop(1017.2, -2438.1), shop(1026.8, -2468.8), shop(1036.7, -2500.2), shop(1032.2, -2423.9, { noPlant: 1, solar: { at: [[1024, -2416, 1040, -2411, 11], [1027, -2430, 1042, -2425, 9]] } }), shop(1044.5, -2463.2), shop(1057.1, -2503.3),
   roofed(1415.8, -2543.5, '#8d979d', '#5d676e', LEVEL), roofed(1437.3, -2539.1, '#8d979d', '#7c868b', LEVEL), roofed(1460, -2537.4, '#8d979d', '#4f5961', LEVEL),
-  roofed(1070.5, -1979, '#a9aeb0', '#5f625f', { roof: 'flat' }),
-  roofed(1067.8, -2079.8, '#8f9596', '#3b3e42', { roof: 'flat', noPlant: 1 }), roofed(1091.4, -2064.2, '#8f9596', '#3b3e42', { roof: 'flat', noPlant: 1 }), roofed(1111.5, -2054.1, '#c9ccca', '#8b8f8d', { roof: 'flat', noPlant: 1 }),
-  roofed(1127.8, -2029.3, '#c9ccca', '#6d7376', { roof: 'flat' }), roofed(1155, -2026.5, '#c9ccca', '#6d7376', { roof: 'flat' }), roofed(1163, -2049.4, '#c9ccca', '#8b8f8d', { roof: 'flat' }),
+  roofed(1070.5, -1979, '#a9aeb0', '#5f625f'),
+  roofed(1067.8, -2079.8, '#8f9596', '#3b3e42', { noPlant: 1 }), roofed(1091.4, -2064.2, '#8f9596', '#3b3e42', { noPlant: 1 }), roofed(1111.5, -2054.1, '#c9ccca', '#8b8f8d', { noPlant: 1 }),
+  roofed(1127.8, -2029.3, '#c9ccca', '#6d7376'), roofed(1155, -2026.5, '#c9ccca', '#6d7376'), roofed(1163, -2049.4, '#c9ccca', '#8b8f8d'),
   // white wings on a dark works, and an office in white steps down to the river
-  roofed(1149.2, -1925.3, PANEL, '#dcdcd6', LEVEL), roofed(1164.2, -1907.2, PANEL, '#59636a', LEVEL), roofed(1177.3, -1882.8, PANEL, '#dcdcd6', { roof: 'flat' }), roofed(1147.3, -1894.1, PANEL, '#59636a', { roof: 'flat', noPlant: 1 }), roofed(1179.2, -1898.2, PANEL, '#4a5258', { roof: 'flat' }),
+  roofed(1149.2, -1925.3, PANEL, '#dcdcd6', LEVEL), roofed(1164.2, -1907.2, PANEL, '#59636a', LEVEL), roofed(1177.3, -1882.8, PANEL, '#dcdcd6'), roofed(1147.3, -1894.1, PANEL, '#59636a', { noPlant: 1 }), roofed(1179.2, -1898.2, PANEL, '#4a5258'),
   ...[[1273.8, -1952.3], [1266.6, -1962.1], [1260.4, -1970.5], [1235, -1998]].map(([x, z]) => office(x, z, '#5e635f')), office(1238.9, -2003.8, '#7f97a5'),
   garages(468, -2700), garages(463, -2649), garages(442, -2579),
 ]);
@@ -97,7 +99,7 @@ export const LOOKS = {
 const rowHouse = (b) => { const [x, y] = b.r[0]; return b.rx && x > 2850 && x < 4860 && y > 21600 && y < 23700; };
 
 /** Solar cells over whole slopes of the crane yard's halls: x, z, fields in the frame of the house, see ../panels.js. */
-const PANELS = [[1415.8, -2543.5, '-21:21,-9.4:-0.4 -21:21,0.4:9.4'], [1460, -2537.4, '-20:20,0.4:10.6']];
+const PANELS = [[1415.8, -2543.5, '-21:21,-9.4:-0.4 -21:21,0.4:9.4'], [1460, -2537.4, '-20:20,-10.6:-0.4']];
 
 export function settle(buildings) {
   let n = settleHouses(buildings, HOUSES, NAMED);
