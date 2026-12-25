@@ -1,0 +1,55 @@
+// The two quays at the mouth of Lindholmen's old dock: beams of concrete on short pillars, with dark water running in under them.
+// After photos from the south shore and the aerial photo of 2025: docs/reference/lindholmen-dock-slipway.md. No three.js.
+import { distSqToSegment } from '../core/geo.js';
+
+const CAP = 0.45, OUT = 0.14, DEEP = 4; // m: height of the cap of the eastern beam, how far it stands out, and how far one sees in
+export const KERB = 0.12;               // m, top of both above the street
+/** line: x, z of the edge, land on its left. first, gap, wide: m along it to the first pillar, from middle to middle, and width of a pillar.
+ *  open: m of dark between the beam and the water. */
+export const QUAYS = [
+  { name: 'west', line: [[-2253, 493.5], [-2153.4, 492.3]], first: 2.6, gap: 13.9, wide: 3.4, open: 0.4, colour: 'slab' },
+  { name: 'east', line: [[-2117, 488], [-2103.7, 502.2], [-1976.8, 487.2]], first: 4, gap: 11.6, wide: 1.1, open: 0.5, colour: 'worn', cap: true },
+];
+/** The quay on pillars whose edge runs within r m of x,z, if any. */
+export const pillarQuay = (x, z, r = 0.5) => QUAYS.find((q) => q.line.some((a, i) => i && distSqToSegment(x, z, ...q.line[i - 1], ...a) < r * r));
+
+/** One piece of the edge from a to b. pa, pb: towards land at both ends, per metre from the edge (a mitre at a corner). reach: [m the beam stands out over
+ *  the water, m its top reaches in]. ends: is it the first, the last piece of the quay? */
+export function drawPillarQuay(structure, q, [a, b], [pa, pb], g, sea, [out, reach], ends) {
+  const A = (o, y) => [a[0] + pa[0] * o, y, a[1] + pa[1] * o], B = (o, y) => [b[0] + pb[0] * o, y, b[1] + pb[1] * o];
+  const quad = (colour, ...c) => structure.quad(...c.flat(), colour), top = g + KERB, low = sea + q.open;
+  const front = q.cap ? out - OUT : out; // the lower part of the eastern beam lies back a little
+  quad(q.colour, A(-out, top), B(-out, top), B(reach, top), A(reach, top));
+  quad(q.colour, A(reach, g - 0.1), B(reach, g - 0.1), B(reach, top), A(reach, top));
+  if (q.cap) {
+    quad(q.colour, A(-out, top - CAP), B(-out, top - CAP), B(-out, top), A(-out, top));
+    quad('shade', A(-front, top - CAP), B(-front, top - CAP), B(-out, top - CAP), A(-out, top - CAP));
+  }
+  quad(q.colour, A(-front, low), B(-front, low), B(-front, q.cap ? top - CAP : top), A(-front, q.cap ? top - CAP : top));
+  quad('shade', A(DEEP, low), B(DEEP, low), B(-front, low), A(-front, low));
+  quad('shade', A(DEEP, sea), B(DEEP, sea), B(DEEP, low), A(DEEP, low));
+  quad('shade', A(DEEP, sea + 0.02), B(DEEP, sea + 0.02), B(0.6, sea + 0.02), A(0.6, sea + 0.02)); // no light on the water in there
+  for (const [end, P] of [[ends[0], A], [ends[1], B]]) if (end) quad('shade', P(-front, sea - 0.3), P(DEEP, sea - 0.3), P(DEEP, low), P(-front, low));
+}
+
+/** The pillars of all quays, a little behind the front of the beam. wall: how far out the quay's front lies; foot(x, z), sea(x, z): bottom and water there. */
+export function drawPillars(structure, wall, sea) {
+  for (const q of QUAYS) for (const { x, z, dx, dz } of pillarsOf(q)) {
+    const w = q.wide / 2, water = sea(x + dz, z - dx), P = (u, o, y) => [x + dx * u + dz * o, y, z + dz * u - dx * o]; // o: towards land
+    const f = 0.12 - wall + (q.cap ? OUT : 0), y0 = water - 0.45, y1 = water + q.open;
+    structure.quad(...P(-w, f, y0), ...P(w, f, y0), ...P(w, f, y1), ...P(-w, f, y1), q.colour);
+    for (const s of [-w, w]) structure.quad(...P(s, f, y0), ...P(s, DEEP, y0), ...P(s, DEEP, y1), ...P(s, f, y1), q.colour);
+  }
+}
+
+/** Middle of every pillar on the edge and the way the edge runs there. */
+export function pillarsOf(q) {
+  const list = [];
+  let next = q.first;
+  for (let i = 1; i < q.line.length; i++) {
+    const [ax, az] = q.line[i - 1], [bx, bz] = q.line[i], l = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / l, dz = (bz - az) / l;
+    for (; next < l - q.wide / 2; next += q.gap) if (next > q.wide / 2) list.push({ x: ax + dx * next, z: az + dz * next, dx, dz });
+    next -= l;
+  }
+  return list;
+}
