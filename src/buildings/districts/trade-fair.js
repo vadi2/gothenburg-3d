@@ -7,16 +7,16 @@ const hall = (wall, deck) => ({ style: INDUSTRY, walls: [wall], blind: 1, gable:
 const glass = { style: MODERN, walls: ['#b9c2c4'], seed: 220, roof: 'flat', cap: '#98a6ad', deck: ['#a9adab'], noPlant: 1 };
 
 export const LOOKS = {
-  fairWest: hall('#c6c8c4', '#6c7163'), fairEast: hall('#bfc2bf', '#5f6469'),
+  fairWest: hall('#c6c8c4', '#6c7163'), // the hall by the river: fair-hall.js
   fairLink: hall('#bcbfbd', '#8d918f'), // from the arena to the halls
-  fairGlass: glass, // the low wings at the feet of the towers and the gallery along the river
+  fairGlass: glass, // the low wings at the feet of the towers
 };
 
 /** [x east, y north, look, height in metres, 2 to use it even so]: above the ground at each, so that the link's roof lies 18.5 m above the sea as in the
  *  city's base map, and those between the towers 16.4. */
 const HOUSES = [
-  [1331, -1002, 'fairWest'], [1439, -1001, 'fairEast'], [1234, -949, 'fairLink', 15, 2], [1274, -941, 'fairLink', 16.8, 2],
-  [1320.8, -1084.8, 'fairGlass', 10.8, 2], [1368, -1068, 'fairGlass', 13, 2], [1464.8, -1005.9, 'fairGlass'],
+  [1331, -1002, 'fairWest'], [1234, -949, 'fairLink', 15, 2], [1274, -941, 'fairLink', 16.8, 2],
+  [1320.8, -1084.8, 'fairGlass', 10.8, 2], [1368, -1068, 'fairGlass', 13, 2],
 ];
 
 export function settle(buildings) {

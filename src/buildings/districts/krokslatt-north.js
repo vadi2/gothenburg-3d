@@ -38,11 +38,11 @@ export const LOOKS = {
   northHallBack: hall([
     northLight(1796.3, 2171, 1821.5, 2158.4, 1822.3, 2160),
   ]),
-  // The office at the crossing, and the deck for cars behind it.
+  // The office at the crossing, and the low part behind it, by the river, with a wooden terrace.
   northCorner: { style: LAMELLA, walls: [BEIGE], brick: 1, tight: 1, plain: 1, roof: 'flat', felt: '#6a7884', cap: '#59636b', board: 0.4, works: [
     box(1836, 2231.5, 1839.5, 2229.8, 1848.6, 2242.4, 'white', 1), box(1840, 2224.6, 1845.5, 2223, 1846.6, 2227, 'sheet', 1.4),
   ] },
-  northDeck: { style: LAMELLA, walls: [BEIGE], brick: 1, plain: 1, blind: 1, gable: BEIGE, shut: 1, roof: 'flat', felt: '#55565a', cap: '#d4d1c6', board: 1, noPlant: 1 },
+  northDeck: { style: LAMELLA, walls: [BEIGE], brick: 1, plain: 1, blind: 1, gable: BEIGE, shut: 1, roof: 'flat', felt: '#5f6d78', cap: '#59636b', board: 0.4, noPlant: 1, works: [box(1857, 2234.6, 1863.2, 2232.6, 1865.4, 2238, 'drab', 0.15)] },
   // Two floors along the road under pale sheet, four across the end of it.
   northLow: { style: MODERN, seed: 60, walls: ['#a8a08c'], roof: 'flat', felt: '#8c9eaa', cap: '#d9d8d2', bands: { col: '#e4e5e2', from: 0, to: 0.3 }, works: [
     box(1951.8, 2225.8, 1961, 2233.3, 1956.3, 2239, 'dark', 3.4),

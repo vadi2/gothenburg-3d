@@ -7,6 +7,7 @@ import { SORTS, PAINTS } from './play-models.js';
 import { isPlikta, plikta } from './plikta.js';
 import { hogsboPlay, yardThings } from './hogsbo-play.js';
 import { nurseryThings, skarPlay } from './skar-play.js';
+import { slattaPlay } from './slatta-damm-play.js';
 import { kalltorpNursery, kalltorpPlay } from './kalltorp-play.js';
 import { harlandaPlay, isSpelmansplatsen } from './harlanda-places.js';
 import { hedenPlay, hedenYard, isHeden } from './heden-play.js';
@@ -77,7 +78,7 @@ export function* placePlay(ctx, landuse) {
     const all = [...things, ...posts], x = all.reduce((s, t) => s + t.x, 0) / all.length, z = all.reduce((s, t) => s + t.z, 0) / all.length;
     places.push({ x, z, r: Math.max(...all.map((t) => Math.hypot(t.x - x, t.z - z))) + 4, things, edge, soft: bed, fence, posts });
   }
-  places.push(...skarPlay(ctx), ...hogsboPlay(ctx), ...kalltorpPlay(ctx), ...harlandaPlay(ctx), ...toltorpYard(ctx));
+  places.push(...skarPlay(ctx), ...hogsboPlay(ctx), ...slattaPlay(ctx), ...kalltorpPlay(ctx), ...harlandaPlay(ctx), ...toltorpYard(ctx));
   return places;
 }
 
