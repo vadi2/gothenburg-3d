@@ -36,7 +36,7 @@ export function createPins(ctx) {
   root.setAttribute('role', 'group');
   panel.hidden = note.hidden = true;
   const toNearest = button('go', t('Show'), t('Show the nearest one'), go);
-  note.append(words, toNearest, button('', '×', t('Hide the pins for good'), hide));
+  note.append(words, toNearest, button('', t('Hide'), t('Hide the pins until your next visit'), hide));
   root.append(note, panel);
   document.body.append(root);
   for (const part of [note, panel]) keepToItself(part);
@@ -227,11 +227,11 @@ export function createPins(ctx) {
     measure();
   }
 
+  /** Until the next visit: whoever hid them by mistake must be able to get them back. */
   function hide() {
     close();
     gone = true;
     removeEventListener('pointerdown', stop, { capture: true });
-    try { localStorage.setItem('gothenburg3d.hiddenPins', '1'); } catch { /* then until the next visit */ }
     leave();
     root.remove();
     ctx.pinWords = [];

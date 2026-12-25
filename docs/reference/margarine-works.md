@@ -41,7 +41,7 @@ From 2338,-1494 facing yaw 247.
 - **Ejdergatan, north side**: 16 white-flowering cherries (w; *Prunus avium* 'Plena') in grass. Their crowns reach the eaves and **touch each other: one closed green wall** in front of the houses.
 - **Svangatan, north side**: 8 large trees, 6 of them limes (w), **higher than the three-floor houses**, about 14 m (a), with shoots round the foot of the trunk.
 
-In the game: both rows are there; the trees are half that height, round, apart from each other.
+In the game: both rows have these sizes (`ROWS` in `pipeline/build_trees.py`); the shoots round the limes' feet are missing.
 
 ## Wooden houses
 - **Ånäsvägen 48 to 50** (2291,-1516; 1905, w), from 2331,-1472 facing yaw 330: **ochre boards laid level**, worn to bare grey wood in large patches `#8d7754`; a bay over two floors on the cut corner, and more along the street, on carved brackets; every lower window with a small carved pediment, dark brown frames; a deep moulding with teeth over the plastered ochre ground floor.
@@ -50,4 +50,4 @@ In the game: both rows are there; the trees are half that height, round, apart f
 - **Ånäsvägen's east side** (2368,-1521 and south): three floors, one long front in upright boards, each house its own dull tone: grey `#9b918d`, cream `#b4a999`, ground floors in red-brown brick `#734d3f` or pink-brown plaster `#946656`; arched gateways with black doors; orange tiles, **tall chimneys clad in red sheet**, two to three a house. Hardly any ornament.
 - The report also shows a row of old houses in pale green, ochre, yellow and white, with a ground floor of **yellow brick striped with red courses**, pointed window heads in darker green and a small gabled dormer over every second window. It names no street; it is probably the south side of Storkgatan (a).
 
-**Left, by effect:** the corner house of 1905; the closed rows of trees; the yard house's openings.
+**Left, by effect:** the corner house of 1905; the yard house's openings.
