@@ -1218,7 +1218,7 @@ export const extruder = {
       }
       if (look?.turn) {
         const wings = turnedWings(look.turn, own ?? 0.42);
-        return { kind: 'wings', wings, eaves: eavesFor(wings[0].rise) };
+        return { kind: 'wings', wings, box: wings[0], eaves: eavesFor(wings[0].rise) };
       }
       if (look?.wings && rings.length === 1) {
         const wings = wingsOf(outer, own ?? 0.6, rs || 'gabled');

@@ -3,7 +3,7 @@
 import { LAMELLA, STONE } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const CLAY = '#c9774f', RED = '#8a4f47', BROWN = '#6a4a44', YELLOW_BRICK = '#b99a5e', PALE_BRICK = '#b8aa8c', ORANGE = '#a9674f', GREY_BROWN = '#6f605a';
+const CLAY = '#c9774f', RED = '#8a4f47', YELLOW_BRICK = '#b99a5e', PALE_BRICK = '#b8aa8c', ORANGE = '#a9674f', GREY_BROWN = '#6f605a';
 /** Town houses of brick. The seed decides how richly the windows are set: 91 and 100 plain, 104 with arches in two colours. */
 const town = (walls, more) => ({ style: STONE, walls, brick: 1, seed: 91, ...more });
 /** Red brick in two floors, bands of yellow brick between them. */
@@ -39,8 +39,8 @@ export const LOOKS = {
   koYellowCorner: yellow(GREY_BROWN, { turn: [[-754.5, -1583.5], [-749.4, -1609.1], [-771, -1608.7], 6.3] }),
   koRed13: town(['#8f5c49'], { seed: 100, sheet: RED }),
   // Block 5, Utanverket, each roof in its colour on the aerial photo of 2025. The pale houses on Sveagatan, nos. 14 to 22, have a stack of iron balconies each (seen on a photo; which bay is a guess).
-  utRed: pale(RED), utOrange: pale('#a9674f'), utBrown: pale('#8d665a'), utMint: pale('#a9c2b8'), utSand: pale('#c4b093'),
-  utIronRed: pale(RED, 1), utIronOrange: pale('#a9674f', 1), utIronTan: pale('#a67a5c', 1), utIronSlate: pale('#56595c', 1),
+  utRed: pale(RED), utOrange: pale(ORANGE), utBrown: pale('#8d665a'), utMint: pale('#a9c2b8'), utSand: pale('#c4b093'),
+  utIronRed: pale(RED, 1), utIronOrange: pale(ORANGE, 1), utIronTan: pale('#a67a5c', 1), utIronSlate: pale('#56595c', 1),
   // Block 6, Kastellanen: roofs as on the same photo. The two flat ones, slate and pale, have their colour from the layer 'roofs'.
   koTan: tan(RED), koTanOrange: tan(ORANGE),
   koTower: town(['#a98a5f'], { sheet: '#a9cbb8' }),
