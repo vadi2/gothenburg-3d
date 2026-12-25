@@ -85,6 +85,15 @@ SEEN = [
               (927.9, -2116.0), (915.7, -2141.0)]},
     {"ends": [(1037.2, -1974.1), (1013.1, -1994.8)],
      "line": [(1037.2, -1974.1), (1025.7, -1991.0), (1017.5, -2004.0), (1017.1, -2032.9), (1020.0, -2050.0), (1021.4, -2058.1)]},
+    # through the restaurant at the foot of Skansberget and up from its balcony, between its tables (skansberget-terrace.js): the way of its guests
+    {"ends": [(-382.5, 1212.7), (-402.4, 1228.2)], "drop": True},
+    {"ends": [(-402.4, 1228.2), (-403.4, 1230.1)], "drop": True},
+    {"ends": [(-403.4, 1230.1), (-401.0, 1230.7)], "drop": True},
+    {"ends": [(-398.5, 1227.7), (-401.0, 1230.7)], "drop": True},
+    {"ends": [(-404.9, 1228.7), (-403.4, 1230.1)], "drop": True},
+    # and the steps and the path beside it, in the middle of the gap to the next house instead of along its wall
+    {"ends": [(-375.4, 1211.2), (-375.5, 1214.9)], "at": {(-375.4, 1211.2): (-373.7, 1211.2), (-375.5, 1214.9): (-373.4, 1214.9)}},
+    {"ends": [(-375.5, 1214.9), (-380.1, 1227.5)], "at": {(-375.7, 1223.9): (-373.4, 1223.9)}},
 ]
 
 
