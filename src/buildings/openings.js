@@ -3,18 +3,20 @@ import { STONE, MODERN, ENTRANCES } from './styles.js';
 
 const SURROUND = 0.26; // width of the stone around a gateway
 
+const LEVEL = 0.7; // m a door may lie above or below the ground in front of it
+export const DEEPEST = 6; // m an entrance of its own may lie below the ground floor
+/** Whether the ground is so far down that the entrance has to go down to it. */
+export const farBelow = (y) => y < -LEVEL && y > -DEEPEST;
+
 /**
- * Bay (0-based) for the street door of a wall whose pavement runs from g0 to g1 metres relative to the ground
- * floor, or -1 if it is nowhere near the threshold. `r` (0..1) picks among equally good bays.
+ * Bay (0-based) for the street door of a wall, or -1 if the ground is nowhere near the threshold. `soil(bay)`: how high
+ * it lies there, in metres from the ground floor. `r` (0..1) picks among equally good bays.
  */
-export function doorBay(bays, g0, g1, r) {
-  const at = (b) => Math.abs(g0 + ((g1 - g0) * (b + 0.5)) / bays);
-  let b = Math.floor(r * bays);
-  if (at(b) > 0.3) {
-    const slope = g1 - g0;
-    b = Math.abs(slope) < 1e-3 ? b : Math.min(bays - 1, Math.max(0, Math.round((-g0 / slope) * bays - 0.5)));
-  }
-  return b > 62 || at(b) > 0.7 ? -1 : b;
+export function doorBay(bays, soil, r) {
+  const off = (b) => { const y = soil(b); return y > 0.15 ? 2.5 * y : Math.abs(y); }; // better a step up to it than a door in the earth
+  let best = Math.floor(r * bays), least = off(best);
+  if (least > 0.3) for (let b = 0; b < bays && b < 62; b++) { const o = off(b); if (o < least - 0.01) { best = b; least = o; } }
+  return best >= 62 || Math.abs(soil(best)) > LEVEL ? -1 : best;
 }
 
 /** Where openings touch window bays: [s0, s1, floors to leave without windows], disjoint and in order. */
@@ -32,20 +34,20 @@ export function blankBays(gates, bays, L, base, eaves, floors, style) {
   return out;
 }
 
-/** The bay nearest to `want` that is clear of all openings, `reach` bays to each side included, level with the street and `clear` in front; or -1. */
-export function freeBay(want, blanks, bays, reach, g0, g1, clear = () => true) {
+/** The bay nearest to `want` that is clear of all openings, `reach` bays to each side included, level with the street (`soil` as above, `level`: another rule) and `clear` in front; or -1. */
+export function freeBay(want, blanks, bays, reach, soil, clear = () => true, level = (y) => Math.abs(y) <= LEVEL) {
   const free = (b) => b >= reach && b < bays - reach && b < 62 && !blanks.some((o) => (b + reach + 1) / bays > o[0] + 1e-9 && (b - reach) / bays < o[1] - 1e-9)
-    && Math.abs(g0 + ((g1 - g0) * (b + 0.5)) / bays) <= 0.7 && clear(b);
+    && level(soil(b)) && clear(b);
   for (let d = 0; d < bays; d++) { if (free(want - d)) return want - d; if (free(want + d)) return want + d; }
   return -1;
 }
 
 /** The same for a long block with an entrance every few bays: the bay nearest to `want` that leaves the fewest of them facing a wall. */
-export function openStairs(want, bays, g0, g1, clear) {
+export function openStairs(want, bays, soil, clear) {
   const shut = Array.from({ length: ENTRANCES }, (_, p) => { let n = 0; for (let b = p; b < bays - 1; b += ENTRANCES) if (b && !clear(b)) n++; return n; });
   if (!shut[want % ENTRANCES]) return want;
   const least = Math.min(...shut);
-  const b = freeBay(want, [], bays, 0, g0, g1, (o) => shut[o % ENTRANCES] === least && clear(o));
+  const b = freeBay(want, [], bays, 0, soil, (o) => shut[o % ENTRANCES] === least && clear(o));
   return b < 0 ? want : b;
 }
 
@@ -66,20 +68,33 @@ export function gateSurround(t, ctx, ax, ay, dx, dy, L, [s0, s1, , top]) {
   box(l ? a - w : a, r ? b + w : b, top, top + w);
 }
 
-/** A small house has a front door on its longest wall that can take one, and a garden door on the far side. `clear(i, bay, bays)`: nothing stands in front. */
-export function houseDoors(r, g, base, bay, rnd, clear) {
+/** Between which bays a wall has to be cut, as parts of its length, so that straight lines follow the ground to within `off` metres. `soil(b)`: the ground where bay b begins. */
+export function groundBends(bays, soil, off) {
+  const y = Array.from({ length: bays + 1 }, (_, b) => soil(b)), out = [];
+  for (let from = 0, to = 2; to <= bays; to++) {
+    let strays = false;
+    for (let b = from + 1; b < to && !strays; b++) strays = Math.abs(y[from] + ((y[to] - y[from]) * (b - from)) / (to - from) - y[b]) > off;
+    if (strays) { from = to - 1; out.push(from / bays); }
+  }
+  return out;
+}
+
+/** A small house has a front door on its longest wall that can take one, and a garden door on the far side. `soil(i, bays)`: the ground along wall i, as for doorBay(). `clear(i, bay, bays)`: nothing stands in front. */
+export function houseDoors(r, soil, bay, rnd, clear) {
   const n = r.length, out = [];
   let fx = 0, fy = 0;
-  for (let round = 0; round < 2; round++) {
+  for (let round = 0, deep = false; round < 2; round++) { // `deep`: no wall has a door at street level, so one gets an entrance further down
     let best = 0, at = -1;
     for (let i = 0; i < n; i += 2) {
       const k = (i + 2) % n, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy);
       if (L <= best || (round && (dx * fx + dy * fy) / L > -0.7)) continue;
       const bays = Math.floor(L / bay + 0.25);
-      const g0 = g[i / 2] - base, g1 = g[k / 2] - base, b = bays ? doorBay(bays, g0, g1, (rnd * 131 + L * 0.37) % 1) : -1;
-      if (b >= 0 && (clear(i, b, bays) || freeBay(b, [], bays, 0, g0, g1, (o) => clear(i, o, bays)) >= 0)) { best = L; at = i; }
+      if (!bays) continue;
+      const along = soil(i, bays), roll = (rnd * 131 + L * 0.37) % 1, b = deep ? Math.floor(roll * bays) : doorBay(bays, along, roll);
+      if (b >= 0 && ((!deep && clear(i, b, bays)) || freeBay(b, [], bays, 0, along, (o) => clear(i, o, bays), deep ? farBelow : undefined) >= 0)) { best = L; at = i; }
     }
-    if (at < 0) break;
+    if (at < 0) { if (round || deep) break; deep = true; round--; continue; }
+    if (deep) return [at];
     out.push(at);
     const k = (at + 2) % n;
     fx = (r[k] - r[at]) / best; fy = (r[k + 1] - r[at + 1]) / best;
