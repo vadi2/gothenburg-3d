@@ -17,10 +17,16 @@ aerial photo of 2025 (Ortofoto, CC0). No photo from the street was found: **wall
 - **Two long houses with red walls** (-710,-2984 and -709,-3028), and a hall of 45 by 55 m with an office of brick round a court (-743,-3078).
 - **Along the railway:** halls of 3 to 8 m, and a double row of blue containers 47 m long (-603,-3012).
 
+## The villas of Skälltorp, x -505 to -250, z -3130 to -2712
+About 130 houses on the slope between the railway and the wooded hill, all read off the same photo; nothing here has been seen from the street.
+- **By the railway street:** a row of low garages of dark felt that open east onto their own lane, then five twin houses of two floors under low dark roofs (-519,-3096 to -491,-2988), seven single ones like them in lighter grey (-499,-3112 to -468,-2998), and two rows of one floor under pale sheet (-459,-2976; -486,-2965).
+- **East and south of these:** villas from many decades, gabled with orange or brown tiles or dark felt, about a third with a gable or a dormer across. A red hipped house with panels on all slopes at -415,-3025, a pale house with a paved forecourt by the street at -446,-2756.
+- **At -303,-2778** a round tent of pale sheets, 10 m wide. On the plot at -481,-2749 the map still has a house; the photo shows gravel.
+
 ## How it is built
 `beyond_edge.py houses` for `railwayworks` and `brookworks`, then `split_blocks.py` (`pipeline/blocks/railway_works.py`), `beyond_edge.py roofs`, and `krokslatt_sheds.py` with `railway-works.json`: that adds the halls the map lacks and takes out 30 outlines that are
-vehicles, boats and containers. Looks: `src/buildings/districts/railway-works.js`. Yards: `pipeline/asphalt_yards.py`; bays: `pipeline/railway_works_bays.py`; goods and loose cars: `src/yards/railway-works.js`.
+vehicles, boats and containers. Looks: `src/buildings/districts/railway-works.js`. The villas: `skalltorp` in the same script, looks and roofs in `src/buildings/districts/skalltorp.js`. Yards: `pipeline/asphalt_yards.py`; bays: `pipeline/railway_works_bays.py`; goods and loose cars: `src/yards/railway-works.js`.
 
 ## Left
 - The northern half of the football pitch (z -2742 to -2690) has the colour of a meadow: from 150 m beyond the old edge `outskirts.js` colours the ground.
-- Machines, boats, lorries and scrap in the yards. The villas east of the railway and the works north of z -3120 are still boxes.
+- Machines, boats, lorries and scrap in the yards. The works and villas north of z -3130 are still boxes.
