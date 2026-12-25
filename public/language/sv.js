@@ -219,6 +219,7 @@ export default {
   '{percent} percent after': '{percent} procent efter',
 
   // Who does what (public/updates/agents.js)
+  'histories of buildings': 'husens historia',
   'hills and ground': 'berg och mark', trees: 'träd', 'riding everywhere': 'cykling överallt', 'the rider and the bike': 'cyklisten och cykeln',
   'faster loading': 'snabbare laddning', 'smooth riding': 'mjukt flyt', houses: 'hus', 'river and harbour': 'älven och hamnen',
   'monuments and squares': 'monument och torg', trams: 'spårvagnar', 'tram wires': 'kontaktledningar', boats: 'båtar', people: 'människor',

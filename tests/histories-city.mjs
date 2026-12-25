@@ -21,50 +21,81 @@ none('no HTML', bad((s) => /[<>]/.test(s.en + s.sv + s.name)));
 const city = await cityPage();
 try {
   const got = await city.page.evaluate(async (stories) => {
-    const { ctx } = window.__game, { fly, camera } = ctx, V = ctx.THREE.Vector3, before = { mode: ctx.mode, dist: fly.dist, pitch: fly.pitch, yaw: fly.yaw, target: fly.target.clone() };
-    const lost = [], shared = [], wrong = [], unseen = [], owner = new Map(), toggle = document.getElementById('histories-toggle');
+    const { ctx, land, player } = window.__game, { fly, camera, THREE } = ctx, before = { mode: ctx.mode, dist: fly.dist, pitch: fly.pitch, yaw: fly.yaw, target: fly.target.clone() };
+    const lost = [], shared = [], wrong = [], caught = [], unseen = [], owner = new Map(), toggle = document.getElementById('histories-toggle'), canvas = ctx.renderer.domElement;
+    const heading = () => document.querySelector('#histories .card:not([hidden]) h2')?.textContent;
+    // This page is 320 x 180: panels and signs would have no room. And a click that no card takes would land: it goes no further than here, for others use the page after this test.
+    const size = ['innerWidth', 'innerHeight'].map((k) => [k, Object.getOwnPropertyDescriptor(window, k)]), stop = (e) => e.stopImmediatePropagation();
+    Object.defineProperty(window, 'innerWidth', { value: 1280, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 720, configurable: true });
     toggle.click();
-    for (let i = 0; i < 200 && !document.getElementById('histories'); i++) await new Promise((r) => { setTimeout(r, 50); });
-    const heading = () => document.querySelector('#histories .card:not([hidden]) h2')?.textContent, canvas = ctx.renderer.domElement;
-    // A click that no card takes would land: this page is shared, so it goes no further than here.
-    const stop = (e) => e.stopImmediatePropagation();
-    canvas.addEventListener('click', stop, true);
-    ctx.mode = 'fly';
-    for (const s of stories) {
-      for (const [x, z] of s.at) {
-        const c = ctx.blockedAt(x, z);
-        if (!c || !['building', 'landmark', 'outskirts'].includes(c.kind)) { lost.push(`${s.id} (${x}, ${z})`); continue; }
-        if (owner.has(c)) shared.push(`${s.id} and ${owner.get(c)}`);
-        owner.set(c, s.id);
-        Object.assign(fly, { dist: 220, pitch: 1.35, yaw: 0, still: true });
+    try {
+      for (let i = 0; i < 200 && !document.getElementById('histories'); i++) await new Promise((r) => { setTimeout(r, 50); });
+      canvas.addEventListener('click', stop, true);
+      ctx.mode = 'fly';
+      const look = (x, z, pitch) => {
+        Object.assign(fly, { dist: 220, pitch, yaw: 0, still: true });
         fly.target.set(x, ctx.heightAt(x, z), z);
         fly.place();
-        camera.updateMatrixWorld();
-        const p = new V(x, ctx.heightAt(x, z) + 2, z).project(camera);
+        ctx._update(0.01); // what is far away or near is shown
+        ctx.scene.updateMatrixWorld();
+      };
+      /** What a click on a place of the world opens. */
+      const click = (x, y, z) => {
+        const p = new THREE.Vector3(x, y, z).project(camera);
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         canvas.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: (p.x + 1) / 2 * innerWidth, clientY: (1 - p.y) / 2 * innerHeight }));
-        if (heading() !== s.name) wrong.push(`${s.id} (${x}, ${z}) opens ${heading() ?? 'nothing'}`);
+        return heading();
+      };
+      const down = new THREE.Raycaster();
+      for (const s of stories) {
+        for (const [x, z] of s.at) {
+          const c = ctx.blockedAt(x, z);
+          if (!c || !['building', 'landmark', 'outskirts'].includes(c.kind)) { lost.push(`${s.id} (${x}, ${z})`); continue; }
+          if (owner.has(c)) shared.push(`${s.id} and ${owner.get(c)}`);
+          owner.set(c, s.id);
+          look(x, z, 0.95); // as one flies
+          // The roof that is drawn there, whatever height the survey gives.
+          down.set(new THREE.Vector3(x, ctx.heightAt(x, z) + 120, z), new THREE.Vector3(0, -1, 0));
+          const near = [];
+          ctx.scene.traverseVisible((o) => { if (o.isMesh && o.geometry.attributes.position) near.push(o); });
+          const roof = down.intersectObjects(near, false)[0]?.point.y ?? -Infinity;
+          if (roof < ctx.heightAt(x, z) + 1) { lost.push(`${s.id} (${x}, ${z}) has no roof`); continue; }
+          const opened = click(x, roof - 1, z);
+          if (opened !== s.name) wrong.push(`${s.id} (${x}, ${z}), roof ${Math.round(roof - ctx.heightAt(x, z))} m, opens ${opened ?? 'nothing'}`);
+          // The street behind it, wherever that can be seen: nothing of the house may be in the way of a landing there.
+          const road = ctx.nearestRoad(x, z - 60, 60);
+          if (road && !ctx.blockedAt(road.x, road.z)) {
+            const at = new THREE.Vector3(road.x, ctx.heightAt(road.x, road.z), road.z), dir = at.clone().sub(camera.position), far = dir.length();
+            down.set(camera.position, dir.normalize());
+            if (!(down.intersectObjects(near, false)[0]?.distance < far - 2) && click(at.x, at.y, at.z)) caught.push(`${s.id}: the street at ${Math.round(at.x)}, ${Math.round(at.z)}`);
+          }
+        }
       }
+      canvas.removeEventListener('click', stop, true);
+      for (const s of stories) { // from the nearest street, looking at the building
+        const [[x, z]] = s.at;
+        land(x, z);
+        const { x: px, z: pz } = player.position;
+        player.spawn(px, pz, Math.atan2(x - px, z - pz));
+        for (let i = 0; i < 14; i++) ctx._update(0.1);
+        if (![...document.querySelectorAll('#histories .sign:not([hidden])')].some((e) => e.dataset.name === s.name)) unseen.push(s.id);
+      }
+    } finally {
+      canvas.removeEventListener('click', stop, true);
+      toggle.click();
+      for (const [k, was] of size) Object.defineProperty(window, k, was);
+      ctx.mode = before.mode;
+      Object.assign(fly, { dist: before.dist, pitch: before.pitch, yaw: before.yaw, still: false });
+      fly.target.copy(before.target);
+      ctx._update(0.01);
     }
-    canvas.removeEventListener('click', stop, true);
-    for (const s of stories) { // from the nearest street, looking at the building
-      const [[x, z]] = s.at, { land, player } = window.__game;
-      land(x, z);
-      const { x: px, z: pz } = player.position;
-      player.spawn(px, pz, Math.atan2(x - px, z - pz));
-      for (let i = 0; i < 14; i++) ctx._update(0.1);
-      if (![...document.querySelectorAll('#histories .sign:not([hidden])')].some((e) => e.dataset.name === s.name)) unseen.push(s.id);
-    }
-    toggle.click();
-    ctx._update(0.01);
-    ctx.mode = before.mode;
-    Object.assign(fly, { dist: before.dist, pitch: before.pitch, yaw: before.yaw, still: false });
-    fly.target.copy(before.target);
-    return { lost, shared, wrong, unseen };
+    return { lost, shared, wrong, caught, unseen };
   }, histories);
   none('each place lies on a building of the game', got.lost);
   none('and no two on the same', got.shared);
-  none('a click there opens its own card', got.wrong);
+  none('a click on its roof opens its own card', got.wrong);
+  none('a click on the street behind it opens none', got.caught);
   none('from the nearest street its sign can be seen', got.unseen);
   none('no errors', await city.errors());
 } finally { await city.close(); }

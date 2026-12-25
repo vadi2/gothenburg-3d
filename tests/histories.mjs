@@ -37,7 +37,7 @@ async function visit({ status = 200, ...options } = {}) {
   await startUndrawn(page);
   await page.goto(`http://localhost:${PORT}/?t=14&lang=en&only=roads,buildings,histories,touch-controls,look-around,map-gestures,minimap,audio,sky`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 200_000 });
-  // Freestanding houses near the middle, so that what a click meets is not in doubt.
+  // Three houses with four corners, far enough from each other that nothing meant for one meets the next.
   const houses = await page.evaluate(async () => {
     const { ctx } = window.__game, found = [], middle = ({ r: [ring] }) => { let x = 0, z = 0; for (let i = 0; i < ring.length; i += 2) { x += ring[i]; z -= ring[i + 1]; } return [x / ring.length / 5, z / ring.length / 5]; };
     for (const b of (await ctx.load('buildings')).buildings) {
@@ -57,19 +57,32 @@ const heading = (page) => page.evaluate(() => document.querySelector('#histories
 const played = (page, s) => page.evaluate((end) => new Promise((r) => { let t = 0, done = false; window.__game.ctx.onUpdate((dt) => { t += dt; if (t > end && !done) { done = true; r(); } }); }), s);
 /** The camera above a place; where that place is on the screen, once the signs have followed. */
 const above = async (page, [x, z], up = 2) => {
-  const spot = await lookDown(page, [x, z, up]);
+  const spot = await page.evaluate(([px, pz, h]) => {
+    const { ctx } = window.__game, { fly, camera } = ctx;
+    Object.assign(fly, { dist: 220, pitch: 1.3, yaw: 0, still: true });
+    fly.target.set(px + 30, ctx.heightAt(px, pz), pz);
+    fly.place();
+    camera.updateMatrixWorld();
+    const p = camera.position.clone().set(px, ctx.heightAt(px, pz) + h, pz).project(camera);
+    return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight];
+  }, [x, z, up]);
   await played(page, 0.4);
   return spot;
 };
-const lookDown = (page, place) => page.evaluate(([px, pz, h]) => {
-  const { ctx } = window.__game, { fly, camera } = ctx;
-  Object.assign(fly, { dist: 220, pitch: 1.3, yaw: 0, still: true });
-  fly.target.set(px + 30, ctx.heightAt(px, pz), pz);
-  fly.place();
-  camera.updateMatrixWorld();
-  const p = camera.position.clone().set(px, ctx.heightAt(px, pz) + h, pz).project(camera);
-  return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight];
-}, place);
+/** The same view; a point of the house on the screen where no sign lies: what is clicked there is the picture. */
+const bare = async (page, place) => {
+  await above(page, place);
+  return page.evaluate(([px, pz]) => {
+    const { ctx } = window.__game, { ring } = ctx.blockedAt(px, pz), canvas = ctx.renderer.domElement, found = [];
+    for (let i = 0; i < ring.length; i += 2) for (const k of [0.4, 0.6, 0.8]) {
+      const x = px + (ring[i] - px) * k, z = pz + (ring[i + 1] - pz) * k, p = ctx.camera.position.clone().set(x, ctx.heightAt(x, z) + 2, z).project(ctx.camera);
+      const at = [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight];
+      if (document.elementFromPoint(...at) === canvas) found.push(at);
+    }
+    if (!found.length) throw new Error('the sign covers the whole house');
+    return found[0];
+  }, place);
+};
 const landed = (page) => page.waitForFunction(() => window.__game.ctx.mode !== 'fly', null, { timeout: 30_000 }).then(() => true, () => false);
 /** The game takes no F while it still prepares a landing. */
 const takeOff = async (page) => {
@@ -78,7 +91,7 @@ const takeOff = async (page) => {
 };
 
 async function desktop() {
-  const { page, context, errors, asked, mine, plain } = await visit(), toggle = page.locator('#histories-toggle');
+  const { page, context, errors, asked, mine, other, plain } = await visit(), toggle = page.locator('#histories-toggle');
   const signs = () => page.locator('#histories .sign:visible').count();
   same('off at the start', [await toggle.getAttribute('aria-pressed'), await page.locator('#histories').count(), asked.length], ['false', 0, 0]);
   await page.mouse.click(...await above(page, mine));
@@ -87,10 +100,10 @@ async function desktop() {
 
   await toggle.click();
   await page.waitForSelector('#histories', { state: 'attached' });
-  const spot = await above(page, mine);
+  await above(page, mine);
   await page.waitForSelector('#histories .sign', { state: 'visible' });
   same('on: fetched once', [await toggle.getAttribute('aria-pressed'), asked.length], ['true', 1]);
-  await page.mouse.click(spot[0], spot[1] + 3);
+  await page.mouse.click(...await bare(page, mine));
   same('a click opens the card of that building', [await heading(page), await mode(page)], [EVIL, 'fly']);
   check('HTML in a text stays text', !(await page.evaluate(() => window.hacked)));
   same('with its text and its source', [await page.locator('#histories .card').innerText().then((s) => /The story of mine\./.test(s)), await page.locator('#histories .card a').getAttribute('href')], [true, 'https://example.com/mine']);
@@ -120,17 +133,31 @@ async function desktop() {
   await played(page, 2.5);
   check('riding: the sign is on the wall', await signs() > 0);
   const at = await page.locator('#histories .sign:visible').first().boundingBox();
-  await page.mouse.move(at.x + 80, at.y + 60);
+  const wall = [at.x + at.width / 2, at.y + at.height / 2 + 45]; // below the sign
+  await page.mouse.click(...wall);
+  same('a click on the wall opens the card', await heading(page), EVIL);
+  await page.keyboard.press('Escape');
+  await page.mouse.move(...wall);
   await page.mouse.down();
-  await page.mouse.move(at.x + 200, at.y + 60, { steps: 4 });
+  await page.waitForTimeout(700);
   await page.mouse.up();
-  same('looking around opens nothing', await heading(page), null);
+  same('a long press there does not', await heading(page), null);
+  await page.mouse.move(wall[0] + 40, wall[1]);
+  await page.mouse.down();
+  await page.mouse.move(...wall, { steps: 4 });
+  await page.mouse.up();
+  same('nor does looking around', await heading(page), null);
   await played(page, 1);
   await page.locator('#histories .sign:visible').first().click();
   same('a click on the sign opens the card', await heading(page), EVIL);
   await page.evaluate(() => window.__game.land(-1500, 2500));
   await played(page, 0.6);
   same('which goes when the bike is far away', await heading(page), null);
+  await takeOff(page);
+  await page.mouse.click(...await bare(page, other));
+  await page.locator('#histories .ride').click();
+  check('"Ride there" lands by that building', await landed(page) && await page.evaluate(([x, z]) => Math.hypot(window.__game.player.position.x - x, window.__game.player.position.z - z) < 80, other));
+  await page.waitForFunction(() => !window.__game.ctx.loading.active, null, { timeout: 60_000 });
   await page.keyboard.press('b');
   await played(page, 0.3);
   same('B switches it off', [await toggle.getAttribute('aria-pressed'), await page.locator('#histories').isVisible(), asked.length], ['false', false, 1]);
@@ -156,8 +183,7 @@ async function phone() {
   const { page, context, errors, mine } = await visit(device);
   await page.tap('#histories-toggle');
   await page.waitForSelector('#histories', { state: 'attached' });
-  const spot = await above(page, mine);
-  await page.touchscreen.tap(spot[0], spot[1] + 3);
+  await page.touchscreen.tap(...await bare(page, mine));
   same('phone: a tap opens the card', [await heading(page), await mode(page)], [EVIL, 'fly']);
   for (const [name, size] of [['upright', page.viewportSize()], ['sideways', { width: 863, height: 360 }]]) {
     await page.setViewportSize(size);

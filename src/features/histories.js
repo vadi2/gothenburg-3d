@@ -8,7 +8,7 @@ export default {
   order: 93,
   init(ctx) {
     const NAME = t('History'), button = Object.assign(document.createElement('button'), { type: 'button', id: 'histories-toggle', textContent: NAME, title: t('Signs on buildings with a history (B)') });
-    let on = false, coming = null, signs = null;
+    let on = false, coming = false, signs = null;
     function show(now) {
       on = now;
       button.setAttribute('aria-pressed', String(on));
@@ -17,16 +17,15 @@ export default {
     async function toggle() {
       button.textContent = NAME;
       show(!on);
-      if (!on || signs) return;
+      if (!on || signs || coming) return;
+      coming = true;
       try {
-        coming ??= import('../ui/histories.js').then(({ createHistories }) => createHistories(ctx));
-        const made = await coming;
-        if (signs) return; // switched off and on again meanwhile
-        signs = made;
-        signs.show(on);
+        const { createHistories } = await import('../ui/histories.js');
+        signs = await createHistories(ctx);
+        signs.show(on); // it may have been switched off meanwhile
       } catch (err) {
         console.warn('[histories]', err.message);
-        coming = null;
+        coming = false;
         show(false);
         button.textContent = t('No history, try again');
       }

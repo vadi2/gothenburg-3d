@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { el } from '../../public/updates/feed.js';
 import { lang, t } from '../core/i18n.js';
-import { distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
+import { distSqToSegment, pointInRing } from '../core/geo.js';
 import { button, keepToItself } from './live-feed.js';
 import { clearWay, onScreen, panelBoxes, topAt } from './sight.js';
 import './histories.css';
@@ -14,6 +14,7 @@ const APART = 34;          // px between two signs; of two closer ones the neare
 const HIGH = [3, 7], PIECE = 8; // m above the ground, and the length of a piece of wall: where a sign can hang, seen from the bike
 const EDGE = 44;           // px: the top edge belongs to the light of the day
 const STEP = 1.5;          // m between two looks along the line of a click
+const FINE = 800, TALLEST = 90, INTO = 0.4; // m: how far away a click is tested against what is drawn, no such building is higher, and from the face of a wall into its house
 const TAP = [8, 500];      // px and ms: a press while riding that is longer is a look around
 const TOLD = 9;            // s: how long the first words stay
 
@@ -31,8 +32,8 @@ export async function createHistories(ctx) {
 
   /** One outline of the building, with the height of its roof. */
   function part(x, z) {
-    const { ring = null } = ctx.blockedAt(x, z) ?? {};
-    return { x, z, ring, top: topAt(ctx, x, z), ...(ring && ringBounds(ring)) };
+    const { ring = null, minx, maxx, minz, maxz } = ctx.blockedAt(x, z) ?? {};
+    return { x, z, ring, minx, maxx, minz, maxz, top: topAt(ctx, x, z) };
   }
   const inside = (p, x, z) => p.ring && x >= p.minx && x <= p.maxx && z >= p.minz && z <= p.maxz && pointInRing(x, z, p.ring);
 
@@ -57,15 +58,18 @@ export async function createHistories(ctx) {
   }
   /** From the bike: a piece of its wall that is in the picture with nothing before it, the nearest to the middle. The last one stays while it can be seen. */
   function findWall(place) {
+    let best = Infinity;
     const seen = (at) => {
-      const { x, y, on: there } = onScreen(ctx.camera, at.x, at.y, at.z, spot, 0.9), d = to.copy(at).sub(ctx.camera.position).length();
-      return there && free(x, y) && clearWay(ctx, ctx.camera.position, to.divideScalar(d), d - 3) ? Math.hypot(x - innerWidth / 2, y - innerHeight / 2) : Infinity;
+      const { x, y, on: there } = onScreen(ctx.camera, at.x, at.y, at.z, spot, 0.9), off = Math.hypot(x - innerWidth / 2, y - innerHeight / 2);
+      if (!there || off >= best || !free(x, y)) return Infinity;
+      const d = to.copy(at).sub(ctx.camera.position).length();
+      return clearWay(ctx, ctx.camera.position, to.divideScalar(d), d - 3) ? off : Infinity;
     };
     if (place.wall && seen(place.wall) < Infinity) return;
     place.wall = null;
-    let best = Infinity;
     for (const { ring } of place.parts) {
-      for (let i = 0, j = (ring?.length ?? 0) - 2; i < (ring?.length ?? 0); j = i, i += 2) {
+      if (!ring) continue;
+      for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
         const dx = ring[i] - ring[j], dz = ring[i + 1] - ring[j + 1], n = Math.ceil(Math.hypot(dx, dz) / PIECE);
         for (let k = 0; k < n; k++) {
           const x = ring[j] + dx * (k + 0.5) / n, z = ring[j + 1] + dz * (k + 0.5) / n, ground = ctx.heightAt(x, z);
@@ -148,15 +152,30 @@ export async function createHistories(ctx) {
   }
   addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 
-  /** The building with a history under a point of the screen: the first thing the line from the camera meets. Null if that is another house, or the ground. */
+  /** The building with a history that is seen at a point of the screen, or null: another house is, or the ground. The survey has one height for a whole church, so what is drawn decides. */
   function under(x, y) {
-    const ray = new THREE.Raycaster(), p = new THREE.Vector3(), parts = places.flatMap((place) => place.parts.map((part) => [place, part]));
+    const ray = new THREE.Raycaster(), p = new THREE.Vector3(), owner = (x, z) => places.find(({ parts }) => parts.some((part) => inside(part, x, z)));
     ctx.camera.updateMatrixWorld();
     ray.setFromCamera(new THREE.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), ctx.camera);
-    for (let d = 0; d < 5000; d += STEP) {
+    const { direction } = ray.ray;
+    // Most lines pass over none of them, and need no closer look.
+    let over = false, d = 0;
+    for (; d < FINE && !over; d += STEP) { ray.ray.at(d, p); over = p.y < ctx.heightAt(p.x, p.z) + TALLEST && !!owner(p.x, p.z); }
+    if (over) {
+      const drawn = [];
+      ctx.scene.traverseVisible((o) => { if (o.isMesh && o.geometry?.attributes.position) drawn.push(o); });
+      for (const { point } of ray.intersectObjects(drawn, false)) {
+        const { x, z } = p.copy(point).addScaledVector(direction, INTO), ground = ctx.heightAt(x, z), place = owner(x, z);
+        if (place && point.y > ground + 0.3) return place;
+        if (point.y < ground + 0.3 || topAt(ctx, x, z) > ground) return null;
+        // Else a tree, a lamp or somebody in the street: the building behind it is meant.
+      }
+      return null;
+    }
+    for (; d < 5000; d += STEP) { // so far away that perf.js shows a coarse version, which no line meets: there the outline does
       ray.ray.at(d, p);
-      const hit = parts.find(([, part]) => p.y <= part.top && inside(part, p.x, p.z));
-      if (hit) return hit[0];
+      const place = owner(p.x, p.z);
+      if (place?.parts.some((part) => p.y <= part.top && inside(part, p.x, p.z))) return place;
       if (p.y <= topAt(ctx, p.x, p.z)) return null;
     }
     return null;

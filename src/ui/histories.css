@@ -28,5 +28,5 @@ html.touch #histories :is(.note, .card) { left: 12px; top: 96px; }
 html.touch #histories .card.right { left: auto; right: 12px; }
 html.touch #histories .card { max-height: min(46vh, 100vh - 108px); }
 html.touch #histories header button { width: 44px; height: 44px; }
-@media (max-height: 520px) { #histories :is(.note, .card), html.touch #histories :is(.note, .card) { top: 60px; } #histories .card, html.touch #histories .card.right { left: auto; right: 12px; }
+@media (max-height: 520px) { #histories :is(.note, .card), html.touch #histories :is(.note, .card) { top: 60px; } #histories .card { left: auto; right: 12px; }
 html.touch #histories .card { max-height: calc(100vh - 72px); } }

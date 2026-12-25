@@ -23,7 +23,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9db8cf; fon
 #hud { position: fixed; left: var(--hud-gap); bottom: 18px; z-index: 4; color: var(--hud-ink); text-shadow: var(--sky-shade); pointer-events: none;
   display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 #hud[hidden] { display: none; }
-#hud-card { display: flex; align-items: last baseline; gap: 22px; max-width: calc(100vw - 440px); }
+#hud-card { display: flex; align-items: last baseline; gap: 22px; max-width: calc(100vw - 520px); }
 #hud-speed { flex: none; line-height: .8; white-space: nowrap; }
 #hud-speed b { font-size: 76px; font-weight: 800; letter-spacing: -.02em; font-feature-settings: 'tnum'; }
 #hud-speed span { font-size: 20px; font-weight: 500; }
