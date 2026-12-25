@@ -6,10 +6,10 @@ import { settlePostwar } from '../postwar.js';
 
 const NW = [-0.62, 0.79], NE = [0.67, 0.74], SW = [-0.67, -0.74], EAST = [1, -0.02], WEST = [-1, 0.03];
 const IRON = '#2f2d2c', CREAM = '#d9c9a4', WHITE = '#dedbd0', OCHRE = '#b79a62';
-// Under eaves without a moulding the shader spreads the rows of windows over 3 m more than the wall has, so seven of them make six; each balcony lies on the floor of its row.
-const ROWS = 7, floorAt = (all, k, rows) => { const first = Math.min(4, (all / rows) * 1.25); return +(first + ((k - 1) * (all - first)) / (rows - 1) + 0.12).toFixed(2); };
+// Each balcony lies on the floor of its row of windows, as the shader spreads them.
+const ROWS = 6, floorAt = (all, k) => { const first = Math.min(4, (all / ROWS) * 1.25); return +(first + ((k - 1) * (all - first)) / (ROWS - 1) + 0.12).toFixed(2); };
 /** Balconies above each other before window `i` of the `n` along a wall of `L` metres. */
-const stack = (to, eaves, [i, n, L], w, floors, more, rows = ROWS, hidden = 3) => floors.map((k) => ({ kind: 'balcony', to, hex: IRON, y: floorAt(eaves + hidden, k, rows), w, m: +(((i - 0.5) * L) / n).toFixed(2), ...more }));
+const stack = (to, eaves, [i, n, L], w, floors, more) => floors.map((k) => ({ kind: 'balcony', to, hex: IRON, y: floorAt(eaves, k), w, m: +(((i - 0.5) * L) / n).toFixed(2), ...more }));
 const run = (from, step, n) => Array.from({ length: n }, (_, i) => +(from + i * step).toFixed(2));
 
 // The roof runs on over most of the houses beside each other.
@@ -48,8 +48,8 @@ export const LOOKS = {
   // Its round bay stands between two short stretches of wall.
   korsWhiteNext: old('#e0dccf', { brick: 0, foot: [3.8, '#c8c2b2'], art: [...stack(SW, 19.7, [1, 1, 4], 2, [1, 2, 3, 4], { min: 3.9, max: 4.3 }), ...stack(SW, 19.7, [1, 1, 4.6], 3.6, [1, 2, 3, 4], { min: 4.4, max: 5 })] }),
   // Beige, with a round corner under a low dome and a top floor of grey sheet all round.
-  korsRound: old('#cdb9a2', { brick: 0, foot: [3.6, '#b9a48e'], joined: 0, tiles: 0, sober: 0, hall: 6, skirt: [2.7, 3.4, '#8c7b74', 1], sheet: '#8b8c90', towers: [[1045.4, -1071.4, 3.3, 'dome', 1.5, 0, '#a08a80', '#cdb9a2']], art: [
-    ...stack([-0.75, -0.66], 20.4, [2, 8, 22.7], 2.2, FLOORS, { min: 20 }, 6, 0), ...stack([0.59, -0.8], 20.4, [4, 6, 15.8], 2, FLOORS, { min: 14 }, 6, 0)] }),
+  korsRound: old('#cdb9a2', { brick: 0, foot: [3.6, '#b9a48e'], joined: 0, tiles: 0, sober: 0, skirt: [2.7, 3.4, '#8c7b74', 1], sheet: '#8b8c90', towers: [[1045.4, -1071.4, 3.3, 'dome', 1.5, 0, '#a08a80', '#cdb9a2']], art: [
+    ...stack([-0.75, -0.66], 20.4, [2, 8, 22.7], 2.2, FLOORS, { min: 20 }), ...stack([0.59, -0.8], 20.4, [4, 6, 15.8], 2, FLOORS, { min: 14 })] }),
   // White, a broken roof with a steep edge of orange tiles.
   korsMansard: old('#e3dfd3', { brick: 0, foot: [3.8, '#cfcaba'], joined: 0, skirt: [2.6, 3.4, '#a65252', 1], felt: '#c27650', clay: [0.85, 1] }),
   korsBurg: row('#8d7362', WHITE, BURG), korsBurgRed: row('#8f604f', WHITE, BURG), korsBurgPale: row('#a08873', WHITE, BURG),

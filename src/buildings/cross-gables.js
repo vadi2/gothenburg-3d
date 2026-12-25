@@ -37,11 +37,6 @@ export function raisedGables(t, list, main, { yE, eaves, seed, col, wall, tiles,
       face(e, 0, 0);
       put(h * e, a, 0, a, eaves, cheek, crown); put(h * e, b, 0, b, eaves, cheek, crown); put(h * e, b, up, b, eaves + up, cheek, crown); put(h * e, a, up, a, eaves + up, cheek, crown); t.quad();
     }
-    if (Math.abs(dx * main.ax + dy * main.ay) > 0.9 && main.planes.length === 2) { // it stands before the end of the main roof, which needs a wall of its own
-      const u = (main.cy - y) * dx - (main.cx - x) * dy, foot = t.nv;
-      face(0, 0, 1);
-      put(u - main.hw, deep, 0, 0, eaves, w, crown); put(u + main.hw, deep, 0, 2 * main.hw, eaves, w, crown); put(u, deep, main.rise, main.hw, eaves + main.rise, w, crown); t.tri(foot, foot + 1, foot + 2);
-    }
     // Two windows side by side where they fit, else one, which may start a little below the eaves.
     const room = (u) => up + (h - u - W / 2) * slope - H - 0.3, two = w > 3.2 && room(PAIR) > 0, free = room(two ? PAIR : 0);
     if (free > -0.4) drawAttic(t, (two ? [-PAIR, PAIR] : [0]).map((u) => [...at(u, -0.04), dx, dy]), yE + Math.min(free, 0.8), col, seed);

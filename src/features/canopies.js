@@ -31,6 +31,8 @@ export default {
     // Posts keep off the streets, which are registered later: build when the first frame starts.
     let built = false;
     ctx.onUpdate(() => { if (!built) { built = true; build(ctx, list, material); } });
+    /** More of them, on ground that comes later: eastern-estates.js. */
+    ctx.addCanopies = (more) => build(ctx, more, canopyLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true })));
   },
 };
 
@@ -184,7 +186,7 @@ function build(ctx, list, material) {
   const panes = new THREE.Mesh(glass.geometry(THREE), clearLens(new THREE.MeshLambertMaterial({ color: '#a9c4cc', transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide }), { gone: 1, merged: true }));
   panes.name = 'canopy glass';
   ctx.scene.add(mesh, panes);
-  ctx.stats.canopyTriangles = (solid.count + glass.count) / 3;
+  ctx.stats.canopyTriangles = (ctx.stats.canopyTriangles ?? 0) + (solid.count + glass.count) / 3;
 }
 
 /** Triangles written straight into typed arrays: there are 270,000 corners, all made in the first frame. */
