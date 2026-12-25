@@ -51,8 +51,8 @@ export function balconiesOf(b) {
   const out = [], every = own?.every ?? (j < 0.5 ? 3 : 4), from = own?.from ?? 1;
   for (const i of sides) {
     const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays;
-    const pairs = own?.pairs && pairBays(L, bays, own.pairs), end = Math.max(2, from ? bays - 1 : bays);
-    for (let q = from; q < end; q += every) if (!pairs || pairs.includes(q)) out.push([r[i] + dx * (q + 0.5) / bays, -r[i + 1] - dy * (q + 0.5) / bays, (own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46)) + 0.1]);
+    const only = own?.at?.map((p) => Math.floor(p * bays)) ?? (own?.pairs && pairBays(L, bays, own.pairs)), end = Math.max(2, from ? bays - 1 : bays);
+    for (let q = from; q < end; q += every) if (!only || only.includes(q)) out.push([r[i] + dx * (q + 0.5) / bays, -r[i + 1] - dy * (q + 0.5) / bays, (own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46)) + 0.1]);
   }
   return out;
 }
