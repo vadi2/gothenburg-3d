@@ -15,6 +15,7 @@ export const LOOKS = Object.fromEntries(Object.entries(SIDES).flatMap(([way, fal
 ]));
 LOOKS.olofshojdNew = { ...HOME, falls: SIDES.E, pitch: 1, highest: 4.8, felt: '#d8875e' }; // the two of about 2020: twice as deep, so their high edge is higher
 
+const PORCH = '#8b98a4'; // the roof colour that only they have
 const TALL = 117; // dm, measured: four floors
 // Middle of each house on the map (x east, z south, metres) by the side its roof falls to, read off the heights of both eaves in the city's base map; a third number: its measured
 // height in dm, where the map's is more than 1.5 m off.
@@ -39,6 +40,8 @@ const HOUSES = {
 export function settle(buildings) {
   const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([way, list]) => list.map(([x, z, h]) => [x, z, `olofshojd${way}`, h, 1])), LOOKS);
   for (const b of buildings) {
+    // The roofs over the doors, two floors up, are blue-grey sheet (pipeline/krokslatt-north-porch-roofs.json).
+    if (b.c === 'roof' && b.rc === PORCH) b.edge = '#6c7883';
     if (!LOOKS[b.look]) continue;
     b.e = b.h; // all measured at the eaves, see isMeasured()
     if (LOOKS[`${b.look}Tall`] && b.h >= TALL) b.look += 'Tall';
