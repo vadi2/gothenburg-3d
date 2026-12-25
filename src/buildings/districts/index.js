@@ -81,6 +81,7 @@ import * as lundenPark from './lundenPark.js';
 import * as newTown from './new-town.js';
 import * as fiskhamnen from './fiskhamnen.js';
 import * as masthugget from './masthugget.js';
+import * as masthuggskajen from './masthuggskajen.js';
 import * as norraGuldheden from './norra-guldheden.js';
 import * as olofshojd from './olofshojd.js';
 import * as orgryte from './orgryte.js';
@@ -187,6 +188,7 @@ const DISTRICTS = [
   olivedal,
   fiskhamnen,
   masthugget,
+  masthuggskajen,
   norraGuldheden,
   olofshojd,
   jakobsdal,
