@@ -16,6 +16,7 @@ import * as egnahem from './egnahem.js';
 import * as easternEdge from './eastern-edge.js';
 import * as easternEstates from './eastern-estates.js';
 import * as eklandagatan from './eklandagatan.js';
+import * as entrances from './entrances.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
 import * as danaplatsen from './danaplatsen.js';
@@ -272,6 +273,7 @@ const DISTRICTS = [
   valhalla,
   parks,
   wieselgren,
+  entrances, // only doors, for houses of any table
   works,
   annedalSlabs,
   konstepidemin,
