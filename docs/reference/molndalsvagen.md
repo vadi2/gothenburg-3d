@@ -39,9 +39,9 @@ deck lies about a metre higher against the ground and the way in is a ramp of 7 
 The survey says where a fence stands, not what it is made of. Pickets stand only by small houses now; elsewhere, by blocks, schools and works, a fence is one of steel bars. That is a rule, not looked up fence by fence.
 
 ## The houses that were missing
-`pipeline/krokslatt-sheds.json` has 78, set by `pipeline/krokslatt_sheds.py`: garages, sheds, a hall in the yard at (2116,3144), a house at (1452,2298). Outlines from the base map, checked one by one against the aerial photo.
+`pipeline/krokslatt-sheds.json` has 83, set by `pipeline/krokslatt_sheds.py`: garages, sheds, a hall in the yard at (2116,3144), a house at (1452,2298). Outlines from the base map, checked one by one against the aerial photo.
 Heights: the base map's roof lines above the city's height model. The white shop building is drawn by hand from the aerial photo; its 7 m are two floors, a guess.
-Left out: rows of garages at (1736,3091), (1839,2575) and (1865,2568), where the street is mapped on top of them; a shed on the tram line at (1372,1639); a petrol station that was being taken down at (2203,3015).
+The garages at (1736,3091) and the open roofs at (1839,2575) and (1865,2568) had a street mapped on top of them: `pipeline/around_houses.py` leads it past them. Left out: a shed on the tram line at (1372,1639); a petrol station that was being taken down at (2203,3015).
 
 ## Guesses
 - The gearbox factory: its north and east walls and the windows of the hall. The parking deck: its wall to the street, a closed one with ribs; railings and lamps are simple ones.
@@ -54,6 +54,6 @@ Left out: rows of garages at (1736,3091), (1839,2575) and (1865,2568), where the
 
 ## Still wrong
 - A dark hall of 30 by 9 m, 6.4 m high, south of the road bridge at (2160,2580) is missing: on the map Almedalsvägen runs through it.
-- The aisles of the car park on the roof of (2031,2843) are mapped on the ground: the game takes them for a way through the building. No cars stand on that roof.
+- No cars stand on the roof of (2031,2843), a car park in truth.
 - The gearbox factory's grey south gable has a spiral stair in truth.
 - At (2050,2840) the ground in front of the shop building rises in a bank, where in truth there is a level pavement.
