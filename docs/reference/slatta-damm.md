@@ -103,6 +103,23 @@ Outlines from Overture Maps, heights and slopes from the corners of the roofs in
 | x -1750 to -1525, z -2990 to -2740, and four houses at -1365,-2944 | Villas by the wood, and a yard with its house on the rock; -1651,-2921 and -1682,-2888 with orange tiles, solar panels on -1685,-2784 | Outlines, heights and colours; walls by the game's own rule |
 | **-1704,-2730** | A meadow, though the map has a house | Taken away |
 
+## The works by Tuvevägen, beyond the old edge of the map
+x -1335 to -1000, z -3004 to -2642, behind the building market. Outlines from Overture Maps (seven of them cut into the parts the photo shows, `pipeline/blocks/tuve_works.py`), heights from the city's survey, roofs and yards off its aerial photo of 2025. `src/buildings/districts/tuve-works.js`, `src/yards/tuve-works-yard.js`, the asphalt in `pipeline/asphalt_yards.py`. No photo from the street was found, so walls, windows and gates are a guess except where a strip of the south wall shows.
+
+| Place (x, z) | Really | In the game |
+|---|---|---|
+| **-1278,-2868** | Hall of 146 by 45 m, dark grey sheet, six rows of six roof lights across it, three groups of five vents along the west; three rows of parking west of it | Made |
+| -1211,-2980 | Hall of 94 m, grey roof, pale red walls, eight roof lights and seven brown hoods in two rows, an orange tower on the south edge | Made |
+| -1204,-2877 and -1182,-2925 | A haulier: pale turquoise roof with a white line along its ridge, and a grey one over cream walls; between them the largest yard, with lorries' boxes | Made; lorries are drawn as containers |
+| -1088,-2897, -1061,-2889 | Dealer: pale green roof with a red and a white field; west of it two full rows of vans and cars. Two white halls | Made |
+| **-1294,-2753** | Blue walls, solar panels in the south half, a dark wing in the south-east | Made |
+| **-1076,-2721**, -1058,-2739 | An office of two square pavilions with a small one between: each roof folded along the diagonal from north-west to south-east, a thin pale wall across both high corners | Made; slopes from the survey, the height of the thin walls from their shadows |
+| -1002,-2715 | Long hall, blue walls and roof edge, asphalt round it, stacks of timber in the south | Made |
+| -1070,-2665 | Low ridges on three sides of a yard, dark, solar panels on the inner slopes | Made |
+| The yards | Asphalt nearly everywhere, lawn only along the two streets and round the office; bare earth and heaps at -1120,-2753 | Made, with 284 cars where they stand on the photo. Eleven outlines of the map were containers, heaps and goods, not houses: left out |
+
+**Colours:** a photo taken from the air under a blue sky makes grey sheet look bluish, and the game's own sky adds the same blue once more. The roofs are therefore greyer in the code than the pixels are.
+
 ## The works in the east, two slabs, the pre-school and the filling station
 Off the city's aerial photo of 2025, in `src/buildings/districts/slatta-damm-works.js` and `src/yards/slatta-damm-play.js`:
 
