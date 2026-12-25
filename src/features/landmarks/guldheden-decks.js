@@ -2,7 +2,7 @@
 // Measured on the city's base map: outlines and the top edge of each. Read off its photo of 2025: the rows of bays, the solar cells, the lawn on one
 // deck, the ramp cut into another, stair houses. Guessed: the fronts (bands of concrete with open strips between), floors every 2.9 m, how high the
 // solar roof stands. docs/reference/medicinareberget.md
-// Frame of each: x along its first side, z along the next one to the right of it, y = 0 on the ground at the corner between them.
+// Frame of each: x along its first side, z along the next one to the right of it, y = 0 near the ground at the corner between them.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { edges, rect } from './facade.js';
@@ -32,7 +32,7 @@ function side(p, f, e, top, i, edge) {
 }
 
 /**
- * `size` [along x, along z], `sea`: how high its edge is above the sea, `foot`: the same for the game's ground at the corner of origin, both in m (no test sees it when the terrain there changes); `open`: sides without a wall round the deck, where it meets the hill (0 = -z, 1 = +x, 2 = +z, 3 = -x). `rows`: bays [across, from, to, share that is taken, 'x' if the row runs along x], `floor` = the deck's
+ * `size` [along x, along z], `sea`: how high its edge is above the sea, `foot`: the same for y = 0, both in m; `open`: sides without a wall round the deck, where it meets the hill (0 = -z, 1 = +x, 2 = +z, 3 = -x). `rows`: bays [across, from, to, share that is taken, 'x' if the row runs along x], `floor` = the deck's
  * colour, `huts` [x0, x1, z0, z1, height above the edge], `ends` the same for parts beside the deck, from the ground up, `solar` / `lawn` / `ramp` = [x0, x1, z0, z1], `lamps` = [x, z] of lamp posts.
  */
 const deck = ({ size: [W, L], sea, foot, open = [], rows = [], floor = PALE, huts = [], ends = [], solar, lawn, ramp, lamps = [] }) => (p, f) => {
@@ -64,7 +64,7 @@ const deck = ({ size: [W, L], sea, foot, open = [], rows = [], floor = PALE, hut
 
 /** `a` = the corner that is the origin, `b` = the other end of the side along x. */
 const at = (name, middle, a, b, spec) => ({
-  name, at: middle, origin: a, heading: (Math.atan2(a[1] - b[1], b[0] - a[0]) * 180) / Math.PI, gates: false, fine: true, build: deck({ ...spec, size: [Math.hypot(b[0] - a[0], b[1] - a[1]), spec.long] }),
+  name, at: middle, origin: a, heading: (Math.atan2(a[1] - b[1], b[0] - a[0]) * 180) / Math.PI, sea: spec.foot, gates: false, fine: true, build: deck({ ...spec, size: [Math.hypot(b[0] - a[0], b[1] - a[1]), spec.long] }),
 });
 export default [
   at('Car park, Medicinaregatan', [-558, 2052], [-595.4, 2039.5], [-562.2, 2012.7], {

@@ -222,7 +222,7 @@ function tower(p, f) {
 
 // ---- the pavilions: six walls of boards, and on their flat roof a colonnade under a roof of eight corners
 const PAVILIONS = [
-  // name, middle of the outline on the map, ring of the roof's edge, the ground at its middle, the way its door faces
+  // name, middle of the outline on the map, ring of the roof's edge, y = 0 above the sea, the way its door faces
   ['north-western', [-1678, 3230], [[-1675.5, 3231.9], [-1678.2, 3233.7], [-1681.5, 3233.2], [-1683.6, 3230.5], [-1683, 3227.1], [-1679.9, 3225.1], [-1677, 3225.6], [-1674.8, 3228.4]], 19.9, [0.6, 0.8]],
   ['north-eastern', [-1567, 3229], [[-1571.3, 3230.6], [-1571.8, 3227.5], [-1570, 3224.6], [-1566.5, 3224], [-1563.7, 3226], [-1563.2, 3229.1], [-1565, 3231.8], [-1568.3, 3232.6]], 19.2, [-0.6, 0.8]],
   ['south-eastern', [-1565, 3321], [[-1568.2, 3329.4], [-1570.2, 3326.6], [-1569.7, 3323.2], [-1567, 3321.1], [-1563.5, 3321.7], [-1561.5, 3324.5], [-1562.1, 3328], [-1564.9, 3329.9]], 19.4, [-0.6, -0.8]],
@@ -231,7 +231,7 @@ const HEXAGON = 4.55; // m from its middle to a corner
 const sixOf = (c) => Array.from({ length: 6 }, (_, k) => { const a = (k * Math.PI) / 3 + 0.12; return [c[0] + Math.cos(a) * HEXAGON, c[1] + Math.sin(a) * HEXAGON]; });
 const pavilion = ([name, at, ring, foot, door]) => {
   const F = frame(centre(ring), foot);
-  return { name: `Pavilion of Slottsskogsvallen, ${name}`, at, origin: F.origin, heading: 0, door: [0, 0], gates: false, open: true, tall: 8, fine: true, solids: [sixOf([0, 0])], build(p, f) {
+  return { name: `Pavilion of Slottsskogsvallen, ${name}`, at, origin: F.origin, sea: foot, heading: 0, door: [0, 0], gates: false, open: true, tall: 8, fine: true, solids: [sixOf([0, 0])], build(p, f) {
     const walls = sixOf([0, 0]), roof = F.local(ring), y = F.y, low = Math.min(...walls.map((v) => p.ground(...v))) - 0.8, FLOOR = y(24.7), BEAM = y(28.6), TOP = y(29);
     f.walls(walls, y(20.9), FLOOR - 0.1, CREAM); f.band(walls, low, y(20.9), 0.1, DARK_CONCRETE); p.prism(p.grow(walls, 0.22), FLOOR - 0.14, FLOOR, WHITE, FELT);
     const sides = edges(walls), front = sides.reduce((a, b) => (a.n[0] * door[0] + a.n[1] * door[1] > b.n[0] * door[0] + b.n[1] * door[1] ? a : b));
@@ -323,8 +323,8 @@ function main(p, f) {
 const LAWN = [[0.9, 2.2, 2.4], [1.3, 0, 0]], out = ([x, z], [x1, z1], d) => [x + ((x1 - x) * d) / Math.hypot(x1 - x, z1 - z), z + ((z1 - z) * d) / Math.hypot(x1 - x, z1 - z)];
 const seats = [...HALVES.map(([near, far], h) => [...near.map((v, i) => out(v, far[i], LAWN[h][i])), ...[...far].reverse()]), M.local([[MIDDLE[0], 3375.4], [MIDDLE[1], 3375.4], [MIDDLE[1], 3381], [MIDDLE[0], 3381]])];
 export default [
-  { name: 'Stand of Slottsskogsvallen', at: [-1687, 3278], origin: S.origin, heading: 0, door: [-3, 0], gates: false, open: true, tall: 6, fine: true, solids: [block(0, WAY[0]), block(WAY[1], N)], build: stand },
-  { name: "Timekeepers' tower", at: [-1676, 3329], origin: T.origin, heading: 0, door: [1.8, 1.1], gates: false, open: true, tall: 12, fine: true, solids: [LOWER], build: tower },
+  { name: 'Stand of Slottsskogsvallen', at: [-1687, 3278], origin: S.origin, sea: S.foot, heading: 0, door: [-3, 0], gates: false, open: true, tall: 6, fine: true, solids: [block(0, WAY[0]), block(WAY[1], N)], build: stand },
+  { name: "Timekeepers' tower", at: [-1676, 3329], origin: T.origin, sea: T.foot, heading: 0, door: [1.8, 1.1], gates: false, open: true, tall: 12, fine: true, solids: [LOWER], build: tower },
   ...PAVILIONS.map(pavilion),
-  { name: 'Slottsskogsvallen, main building', at: [-1623, 3379], also: [[-1633, 3405]], origin: M.origin, heading: 0, door: [0.5, 0], gates: false, fine: true, solids: seats, build: main },
+  { name: 'Slottsskogsvallen, main building', at: [-1623, 3379], also: [[-1633, 3405]], origin: M.origin, sea: M.foot, heading: 0, door: [0.5, 0], gates: false, fine: true, solids: seats, build: main },
 ];

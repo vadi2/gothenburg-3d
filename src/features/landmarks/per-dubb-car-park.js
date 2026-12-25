@@ -2,7 +2,7 @@
 // rust-red weathering steel with some bright steel, and a stair hangs outside (the city's parking company, docs/reference/sahlgrenska.md). Measured on
 // the city's base map: the edge of the roof and the helipad's deck. Read off its photo of 2025: the deck, what is painted on it, the bays. Guessed: how
 // the bars of the screen are spaced, the number of floors, the way in, the stair.
-// Its own frame: x to the east-north-east, z to the south-south-east along the house, from its north-eastern corner; y = 0 on the ground there.
+// Its own frame: x to the east-north-east, z to the south-south-east along the house, from its north-eastern corner; y = 0 at 40 m above the sea.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { edges, rect } from './facade.js';
@@ -88,5 +88,5 @@ function carPark(p, f) {
 }
 
 export default [
-  { name: 'Car park with the helipad, Sahlgrenska', at: [-600, 2640], origin: [-596.3, 2595.8], heading: 21.84, door: [0.5, 0.5], gates: false, fine: true, build: carPark },
+  { name: 'Car park with the helipad, Sahlgrenska', at: [-600, 2640], origin: [-596.3, 2595.8], heading: 21.84, door: [0.5, 0.5], sea: 40, gates: false, fine: true, build: carPark },
 ];

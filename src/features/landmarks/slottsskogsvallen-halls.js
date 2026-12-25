@@ -52,7 +52,7 @@ function onRoof(f, top, x0, x1, z0, z1, hex, up) {
   for (let i = 0; i < n; i++) { const a = at(i), b = at(i + 1); f.quad(hex, [x0, top(a) + up, a], [x1, top(a) + up, a], [x1, top(b) + up, b], [x0, top(b) + up, b], UP); }
 }
 
-const F = frame([-1886.2, 3244.9], [-1800.9, 3279.3]), F0 = 20.8; // its foot, metres above the sea: the game's ground at the door, whose 0 is 2 m up
+const F = frame([-1886.2, 3244.9], [-1800.9, 3279.3]), F0 = 20.8; // its foot, metres above the sea
 const ARENA = [[-1886.2, 3244.9], [-1800.9, 3279.3], [-1796.4, 3287.3], [-1797.5, 3295.1], [-1812.9, 3335.2], [-1824.8, 3340.3], [-1891.4, 3313.8], [-1902.6, 3287.2]].map(F.at);
 const FRONT = [[-1799.8, 3300.2], [-1782.1, 3307.3], [-1793.8, 3337.4], [-1812.5, 3330.1]].map(F.at); // up to the wall of the hall, as in the photo
 function frolundaborg(p, f) {
@@ -91,9 +91,9 @@ function rink(p, f) {
   for (let i = 0; i < 4; i++) for (let j = 0; j < n; j++) { const z = 29 + j * 2.5 + (j >= 4 ? 0.7 : 0); onRoof(f, top, 3 + i * 16, 17.8 + i * 16, z, z + 2.4, CELLS, 0.14); }
 }
 
-const hall = (name, middle, origin, fr, door, build, extra = {}) => ({ name, at: middle, origin, heading: fr.heading, door: fr.at(door), gates: false, build, ...extra });
+const hall = (name, middle, origin, sea, fr, door, build, extra = {}) => ({ name, at: middle, origin, sea, heading: fr.heading, door: fr.at(door), gates: false, build, ...extra });
 export default [
-  hall('Frölundaborg', [-1849, 3293], [-1886.2, 3244.9], F, [-1797.5, 3295.1], frolundaborg, { also: [[-1801, 3320]], solids: [FRONT] }),
-  hall('Friidrottens hus', [-1818, 3398], [-1877.4, 3382.6], A, [-1759.4, 3413.9], athletics, { solids: [TRACK] }),
-  hall('Ice hall, Frölundaborgs allé', [-1724, 3378], [-1764.9, 3362.8], I, [-1764.9, 3362.8], rink),
+  hall('Frölundaborg', [-1849, 3293], [-1886.2, 3244.9], F0, F, [-1797.5, 3295.1], frolundaborg, { also: [[-1801, 3320]], solids: [FRONT] }),
+  hall('Friidrottens hus', [-1818, 3398], [-1877.4, 3382.6], A0, A, [-1759.4, 3413.9], athletics, { solids: [TRACK] }),
+  hall('Ice hall, Frölundaborgs allé', [-1724, 3378], [-1764.9, 3362.8], I0, I, [-1764.9, 3362.8], rink),
 ];
