@@ -55,7 +55,10 @@ export default {
         // The nearest edge tells which side is land.
         if (d < near) { near = d; if (!more && (x - e[0]) * e[4] + (z - e[1]) * e[5] < 0.9) return 0; }
       }
-      if (near < BANK + more) return more || terrain.pavedAt(x, z) < 0.12 ? 1.25 - 0.18 * Math.min(near, BANK) : 0;
+      if (near < BANK + more) {
+        const paved = more ? 0 : terrain.pavedAt(x, z);
+        return paved < 0.12 ? 1.25 - 0.18 * Math.min(near, BANK) : paved < 0.35 ? 0.01 : 0; // 0.01: only where a patch is thick
+      }
       const h = ctx.nearestRoad(x, z, DEEP + 8 + more, highway), beside = h && !h.seg.bridge && h.dist - h.seg.width / 2;
       return h && !h.seg.bridge && beside > MOWN - more && beside < DEEP + more && (more || terrain.pavedAt(x, z) < 0.35) ? 0.55 : 0;
     };

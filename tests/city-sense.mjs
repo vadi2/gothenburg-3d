@@ -37,7 +37,7 @@ const LIMITS = {
   'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0, 'landing off the deck': 0, 'landing against a wall': 0, 'landing across the street': 0,
   'people walk in the carriageway': 10, // lengthways, not where they cross; 237 before 24 December, then 0
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
-  'tall grass on paving': 0, 'place without its tall grass': 0,
+  'tall grass on paving': 0, 'place without its tall grass': 0, // 597 on 25 December
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 18, // narrow streets without a pavement
   'plants before a shop door': 0, 'house before a shop name': 0, // a canopy, a balcony, a bay or another house: if yours came in between, add the shop's point to HUNG in src/features/shops/catalog.js
@@ -523,13 +523,15 @@ try {
         }
       });
     }
-    // Grass that nobody mows grows on natural banks and slopes beside highways. It is only drawn round the bike: look where it once grew out of the paving.
-    // By the canal at Stampgatan (no bank: the first is allowed to have none), by the highways and by two streams.
-    for (const [i, [x, z]] of [[880, -50], [740, -916], [-2362, 1043], [1739, -1605], [179, -2133]].entries()) {
+    // Grass that nobody mows grows on natural banks and slopes beside highways. It is only drawn round the bike: look at three highways where it
+    // once grew out of the paving too, at the bank by (1427, 486), and at Stampgatan, a paved street by the canal that need not have any.
+    for (const [x, z, any] of [[740, -916], [-2362, 1043], [1739, -1605], [1427, 486], [880, -50, true]]) {
+      const grass = ctx.scene.getObjectByName('tall-grass'), a = grass.instanceMatrix.array;
+      grass.count = 0; // what was drawn at the place before
       window.__game.land(x, z);
       for (let k = 0; k < 80; k++) { ctx._update(0.05); if (k % 8 === 0) await new Promise((q) => { setTimeout(q, 0); }); } // a few blocks of it per frame
-      const grass = ctx.scene.getObjectByName('tall-grass'), a = grass.instanceMatrix.array, count = grass.visible ? grass.count : 0;
-      if (i && !count) list.push(['place without its tall grass', x, z]);
+      const count = grass.visible ? grass.count : 0;
+      if (!count && !any) list.push(['place without its tall grass', x, z]);
       for (let k = 0; k < count * 16; k += 16) if (ctx.terrain.pavedAt(a[k + 12], a[k + 14]) >= 0.35) list.push(['tall grass on paving', a[k + 12], a[k + 14]]);
     }
     // The lines people walk along: 8 m or more lengthways inside a carriageway, more than 1 m in from its edge. Crossings are fine.
