@@ -3,8 +3,8 @@
 Usage: python3 -I pipeline/park_walls.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pyproj, pyshp, shapely, tifffile)
 Source: Baskarta SHP (lines "Mur" with the height of the top) and Höjdmodell (the ground), Göteborgs Stad, CC0, no account needed.
 What a wall is made of is not in it: all are drawn as rough blocks of granite, the usual thing here. Not in it: what other scripts have already
-(TAKEN), the walls of houses and of the moat, and kerbs. Run it after cemetery_walls.py, small_parks.py, stigberg_square.py and plot_edges.py.
-Writes park-walls.json: walls as in cemetery-walls.json.
+(TAKEN), the walls of houses and of the moat, and kerbs. Run it after cemetery_walls.py, small_parks.py, stigberg_square.py, plot_edges.py and park_fences.py.
+Writes park-walls.json: walls as in cemetery-walls.json, and takes the fences that stand on them out of park-fences.json.
 """
 import json, pathlib, sys
 
@@ -21,6 +21,7 @@ ENTRANCE = shapely.box(PARK[0], -PARK[3], PARK[2], -PARK[1])  # small_parks.py b
 BASIN = shapely.Point(172.5, -877.5).buffer(6)  # the fountain at Vasaplatsen: a wall with grass inside says less than nothing
 HOUSE, SHORE, TAKEN = 1.5, 3.0, 2.0  # m from a house, from water, from a wall that is drawn already
 LOWEST, SHORTEST = 0.35, 5  # m above the lower side: less than that is a kerb; m long
+BESIDE, CLEAR, SCRAP = 0.8, 1.2, 1.0  # m: a fence this near a wall stands on it; how far others keep off; the shortest that is left of one
 line = lambda p, n=2: shapely.LineString(np.reshape(p, (-1, n))[:, :2] / 10)
 
 
@@ -37,14 +38,23 @@ def main(raw="data-raw", out="public/data"):
         near([outline(b["r"]) for b in load("buildings")["buildings"]], HOUSE), near([outline(w["r"]) for w in load("water")["water"] if w.get("r")], SHORE), near(taken, TAKEN),
         *(outline(l["r"]).buffer(NOT_HERE[l["c"]]) for l in land if l["c"] in NOT_HERE)]))
     shapely.prepare(area)
-    walls = []
+    walls, fenced, nets = [], [], shapely.union_all([flat(p) for p in lines3(raw, "Staket") if area.intersects(flat(p))]).buffer(BESIDE)
     for p, thick in single(opened([q for p in lines3(raw, "Mur") if area.intersects(flat(p)) for q in cut(p, area)])):
         low, high = sides(p)
         if flat(p).length < SHORTEST or not LOWEST < np.median(p[:, 2] - low) < HIGHEST:
             continue
         rows = thin(np.c_[p, p[:, 2] - high, p[:, 2] - low])
         rows[:, 2] -= QUAY
-        walls.append({"s": "blocks", "t": round(thick * 10), "p": dm(rows)})
+        fence = flat(p).intersection(nets).length > 0.6 * flat(p).length
+        walls.append({"s": "blocks", "t": round(thick * 10), "p": dm(rows)} | ({"f": "mesh"} if fence else {}))
+        fenced += [flat(p)] * fence
+    # That fence stands on the wall now, not at its foot.
+    free, fences = shapely.union_all(fenced).buffer(CLEAR), []
+    for f in load("park-fences")["fences"]:
+        whole = line(f["p"])
+        left = [g for g in shapely.get_parts(whole.difference(free)) if g.length >= SCRAP] if whole.intersects(free) else None
+        fences += [f] if left is None else [f | {"p": dm(shapely.get_coordinates(g))} for g in left]
+    (out / "park-fences.json").write_text(json.dumps({"fences": sorted(fences, key=lambda f: f["p"])}, separators=(",", ":")))
     path = out / "park-walls.json"
     path.write_text('{"walls":[\n' + ",\n".join(json.dumps(w, separators=(",", ":")) for w in sorted(walls, key=lambda w: w["p"])) + "\n]}\n")
     print(f"{len(walls)} walls, {sum(line(w['p'], 5).length for w in walls) / 1e3:.1f} km, {path.stat().st_size / 1e3:.0f} kB")

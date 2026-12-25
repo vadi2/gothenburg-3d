@@ -126,4 +126,12 @@ const top = (x, z) => { const here = landuse.filter((l) => !['flowerbed', 'dog_p
 for (const [name, x, z, c] of [['The triangle at Slottsskogsvallen', -1610, 3070, 'gravel'], ['The basin in it', -1650, 3091, 'grass'], ['The pitch beyond the eastern edge', 4304, -290, 'gravel']]) check(`${name}: ${c}`, top(x, z) === c, `${top(x, z)}`);
 const tall = (x, z) => readLayer('canopy').rows[Math.floor((z + 3000) / 10)].h[Math.floor((x + 4200) / 10)] !== '0';
 for (const [name, x, z] of [['by Eklandagatan', 1145, 1555], ['in Sanna', -3930, 2660]]) check(`There is a wood ${name}, with trees`, forest.woods.some((w) => on(10 * x, -10 * z, w)) && tall(x, z), 'trees.json, canopy.json');
+// A fence on the line of a park's wall stands on the wall (park_walls.py), not at its foot.
+const spots = readLayer('park-walls').walls.filter((w) => w.f).flatMap(({ p }) => p.flatMap((_, i) => (i % 5 || i + 5 >= p.length ? [] : [[(p[i] + p[i + 5]) / 2, (p[i + 1] + p[i + 6]) / 2]])));
+const alongside = spots.filter(([x, y]) => readLayer('park-fences').fences.some(({ p }) => p.some((_, i) => {
+  if (i % 2 || i + 3 >= p.length) return false;
+  const dx = p[i + 2] - p[i], dy = p[i + 3] - p[i + 1], t = Math.min(1, Math.max(0, ((x - p[i]) * dx + (y - p[i + 1]) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(p[i] + t * dx - x, p[i + 1] + t * dy - y) < 10;
+})));
+check('No fence stands at the foot of a wall that carries it', spots.length > 0 && !alongside.length, `${alongside.length} of ${spots.length}`);
 process.exit(failed ? 1 : 0);
