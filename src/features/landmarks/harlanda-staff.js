@@ -25,6 +25,11 @@ function warders(p, f, drop, ground) {
   f.slope(lip, knee, T, T + 1.35, GREEN);
   f.slope(knee, rect(-0.5, 0.5, -1.7, 1.7), T + 1.35, T + 6.4, GREEN); f.quad(GREEN, [-0.5, T + 6.4, -1.7], [0.5, T + 6.4, -1.7], [0.5, T + 6.4, 1.7], [-0.5, T + 6.4, 1.7], [0, 1, 0]);
   segment({ f, p }, ...at(b, b.len / 2), ...b.n, T + 1.5, b.len, 0.8, 4.2, ROUGH, GREEN);
+  for (const [e, w, high] of [[east, 2.8, 1.35], [west, 2.8, 1.35], [south, 4, 1]]) { // a smaller round dormer in the middle of the other three slopes, the southern one broad and low
+    const [x, z] = at(e, e.len / 2, -1.5), back = 2.6;
+    f.block(x - e.n[0] * back, z - e.n[1] * back, ...e.n, w, T + 1.3, T + 1.8 + high, back, GREEN); segment({ f, p }, x, z, ...e.n, T + 1.8 + high, w, 0.7, back + 0.6, GREEN, GREEN);
+    f.window(x, z, ...e.n, T + 1.95, w - 1.4, high - 0.1, { ...sash, bars: [w > 3 ? 3 : 1, 0] });
+  }
   for (const z of [-1.2, 1.4]) { p.box(0.95, 2.1, 0.75, GREEN, 0, T + 6.6, z); p.box(1.1, 0.16, 0.9, GREEN, 0, T + 7.65, z); }
   for (const v of [2, 5.3]) {
     for (const e of [east, west]) {
