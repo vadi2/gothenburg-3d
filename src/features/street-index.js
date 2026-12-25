@@ -5,7 +5,7 @@ import { Grid } from '../core/spatial.js';
 import { dividedPath, highwayLanes, isHighway, isRamp, linesOf, roadWidth, wornLanes } from '../core/road-width.js';
 import { roadTapers, tapered } from '../core/road-taper.js';
 import { BIKE_LANE, bikeLanesOn, withBikeLanes } from '../core/bike-lanes.js';
-import { settStreet, walkingArea, walkingOnly, WIDE } from '../core/street-stone.js';
+import { settStreet, sharedStreet, stoneStreet, walkingArea, walkingOnly, WIDE } from '../core/street-stone.js';
 
 /** Older way to share out time, for branches that still import it. Use ctx.spare() instead: core/spare-time.js. */
 export const slice = () => 4; // ms
@@ -63,7 +63,7 @@ function* indexStreets(segments, bridges) {
         if (len < 0.01) continue;
         if (kind === CYCLE && onWalk((ax + bx) / 2, (az + bz) / 2)) { from += len; continue; } // there it has no asphalt or paint of its own, see roads.js
         const half = taper ? (taper.halves[i / 2] + taper.halves[i / 2 + 1]) / 2 : hw;
-        const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw: half, kind, xz, i, cls: s.c, from, id: count, ramp, lines: taper?.lines[i / 2] ?? lines, lanes: taper?.lanes[i / 2] ?? lanes, driven, ow: s.ow ?? 0, setts, wide: kind === MAJOR && WIDE.has(s.n) };
+        const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw: half, kind, xz, i, cls: s.c, from, id: count, ramp, lines: taper?.lines[i / 2] ?? lines, lanes: taper?.lanes[i / 2] ?? lanes, driven, ow: s.ow ?? 0, setts, stone: !!setts || stoneStreet(s), shared: sharedStreet(s), wide: kind === MAJOR && WIDE.has(s.n) };
         from += len;
         if (path) { p.path = path; path.run.len = from; }
         const bikes = kind === MAJOR ? bikeLanesOn(p) : null;
