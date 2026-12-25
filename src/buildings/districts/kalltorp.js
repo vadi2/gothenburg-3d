@@ -50,6 +50,8 @@ export const LOOKS = {
   kallCopper: { style: LAMELLA, walls: ['#b0725a'], brick: 1, roof: 'flat', cap: '#a9c2b4', felt: '#8fb0a1', ...sunny('#dddbd4') }, kallGym: hall('#d8cfb8'),
   kallSheet: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled' },
   kallBox: hall('#dcdcd8'),
+  // Porches, verandas and rooms built on to a house, from the city's base map (pipeline/kalltorp-sheds.json).
+  kallAnnexe: { style: LAMELLA, plain: 1, walls: WHITES, roof: 'flat' },
 };
 
 // Middle of each house on the map (x east, z south, metres) and its look.
@@ -96,7 +98,7 @@ const HOUSES = [
   [3524, -1590, 'kall_ROW_SECOND'], [3552, -1601, 'kall_EAST_HOUSE'], [3530, -1564, 'kall_GARDEN_NORTH'], [3537, -1530, 'kall_GARDEN_MIDDLE'], [3567, -1550, 'kall_GARDEN_EAST'],
   [3543, -1504, 'kall_GARDEN_SOUTH'], [3535, -1468, 'kall_GARDEN_LAST'], [3575, -1484, 'kall_GARDEN_LONG'], [3542, -1420, 'kall_NURSERY_ROOF'],
   [3486, -1567, 'kallNewSand'], [3493, -1514, 'kallNewSand'], [3516, -1424, 'kallNewDeck'],
-  [3557, -1587, 'kallNewShed'], [3573, -1520, 'kallNewShed'], [3517, -1546, 'kallNewShed'], [3512, -1542, 'kallNewShed'], [3503, -1543, 'kallNewShed'], [3500, -1558, 'kallNewShed'],
+  [3557, -1587, 'kallNewShed'], [3573, -1520, 'kallNewShed'], [3517, -1546, 'kallNewShed'], [3503, -1543, 'kallNewShed'], [3500, -1558, 'kallNewShed'],
   [3496, -1589, 'kallNewShed'], [3513, -1465, 'kallNewShed'],
   // Terraces by the fire station and the long house of flats beside them: pale, flat roofs.
   [3711, -1220, 'kallTerrace'], [3704, -1220, 'kallTerrace'], [3717, -1220, 'kallTerrace'], [3724, -1220, 'kallTerrace'], [3635, -1225, 'kallLong'], [3685, -1221, 'kallTerrace'],
@@ -163,6 +165,7 @@ const PANES = [
 export function settle(buildings, chance) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
+    if (b.c === 'annexe' && inside(QUARTER, b.r[0][0] / 10, b.r[0][1] / 10)) { b.look = 'kallAnnexe'; n++; continue; }
     const inCourt = b.look?.startsWith('kallHof');
     if (inCourt || b.look === 'kallCentre') b.panes = houseAt(PANES, b.r[0])?.[2] ?? ''; // '': none, not left to chance
     if (inCourt) { delete b.rs; b.ro = 'pitched'; } // 'hipped' was said of the whole block, not of each house in it
