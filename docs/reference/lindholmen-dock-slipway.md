@@ -22,7 +22,10 @@ Seen from its south-eastern corner, about -1898,428 (a) facing yaw 291, wet.
 
 **Built** (T08, `src/bridges/slipway.js`): the strips and rails, the beam (0.7 m high after the city's survey, not 1.2), low edges on the other sides, loose stones on 210 m of shore as on the aerial
 photo of 2025, also below the car park to the east, short walls between them, the fourteen stumps; the tugs are gone. Not built: the fenced yard with cabins north of the strips, the walk's lamps with
-bells, the wooden platform at -1890,428, the round beds east of the field, and the shed (T43).
+bells, the wooden platform at -1890,428, the round beds east of the field.
+
+**Built too** (T43, `src/features/landmarks/quay-houses.js`, `slipway-houses.js`, `dock-sheds.js`): the four quay houses with their arches, balconies and yard walls, the long shed, the shipyard office, the manager's house and the 38 red sheds. Not built: the gasworks is as it
+was, the low ochre house (-1973,353), the wall of ribbed concrete below the office, the yard on the hill, and the houses west of the dock.
 
 ## Around it
 | House | Real | In the game |
