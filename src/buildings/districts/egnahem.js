@@ -30,12 +30,12 @@ const ROWS = [
 const HSB = [
   [-2095, 2924], [-2076, 2960], [-2115, 2958], [-2037, 2968], [-1999, 2958], [-1962, 2939], [-1932, 2912], [-1941, 2884], [-1963, 2857], [-2082, 2890], [-2054, 2868], [-2027, 2847],
 ];
-// Among the villas the map guessed five floors for these; everything counted round them has two.
+// Among the villas; the map guessed five floors for these before the city's survey was in.
 const GUESSED = [[-2499, 2856], [-2376, 2883], [-2546, 2721], [-2512, 2697], [-2480, 2984]];
 
 export function settle(buildings, chance) {
   const all = (list, look, h = TWO) => list.map(([x, z]) => [x, z, look, h, 1]);
-  const found = settleHouses(buildings, [...all(VILLAS, 'sundshag', VILLA), ...all(ROWS, 'jahnkeSlabs'), ...all(HSB, 'hsbSheet'), ...all(GUESSED, 'smallKungsladugard')], LOOKS);
+  const found = settleHouses(buildings, [...all(VILLAS, 'sundshag', VILLA), ...all(ROWS, 'jahnkeSlabs'), ...all(HSB, 'hsbSheet'), ...GUESSED.map(([x, z]) => [x, z, 'smallKungsladugard'])], LOOKS);
   for (const b of buildings) if (b.look === 'jahnkeSlabs' && (chance(b) * 389) % 1 < 0.5) b.look = 'jahnkeBoards';
   return found;
 }
