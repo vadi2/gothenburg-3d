@@ -1,4 +1,4 @@
-"""What the yards of the schools in Guldheden and the court of Stora Änggården are paved with, and the court painted on one of them -> public/data/pitches.json (T52).
+"""What the yards of the schools in Guldheden, the court of Stora Änggården and the walk before the stand of Slottsskogsvallen are paved with, and the court painted on one of them -> public/data/pitches.json (T52).
 
 Usage: python3 -I pipeline/guldheden_yards.py [DATA_DIR]   (default: public/data)
 Run after pitches.py, which makes the file anew. The map has these yards as lawn. Traced on the city's aerial photo of 2025, metres of the
@@ -15,6 +15,9 @@ BEDS = (3111, -28644)  # the first corner of its outline
 YARDS = [
     # The court of Stora Änggården, between its two wings and the garden.
     ("gravel", [(-1177.7, 3346.4), (-1174.3, 3346.2), (-1174.3, 3344.8), (-1158.5, 3344.4), (-1159.5, 3353.6), (-1170.5, 3354.8), (-1177.5, 3355.5)]),
+    # Slottsskogsvallen: the walk between the terraces and the track, and the way in under the stand.
+    ("asphalt", [(-1671.6, 3324), (-1673.8, 3315), (-1675.6, 3301.5), (-1676.9, 3293), (-1677.7, 3284), (-1678.1, 3275), (-1676.9, 3260), (-1675.4, 3251.5), (-1672.8, 3242.4), (-1677.5, 3239.6), (-1680, 3248),
+                 (-1682, 3260), (-1683, 3275.8), (-1695.5, 3275.8), (-1695.5, 3285.2), (-1683, 3285.2), (-1680.5, 3305), (-1676.5, 3319)]),
     # Guldhedsskolan, the east yard: from the path in the north round the pavilions to the long house, the cars south of the low wing.
     ("asphalt", [(110, 2150), (115, 2150), (121.5, 2154.5), (160, 2173), (167, 2160.5), (173, 2162.5), (168.5, 2171), (167.5, 2180), (170, 2187.5), (174, 2214), (196, 2259), (169, 2270), (155, 2262.5),
                  (130, 2252.5), (124.5, 2259), (168, 2281), (176, 2286), (180, 2293), (170, 2298), (135, 2298), (135, 2284), (116, 2280), (106, 2274), (110, 2267), (142.5, 2199), (142.5, 2192.5), (114, 2175), (110, 2175)]),

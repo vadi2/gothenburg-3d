@@ -26,7 +26,7 @@ go. The game shows December 2026: the six new ones, and the five old ones that t
 - **Guess:** which part has which height, the brick wall 1.2 m high at the foot (the brick is written, its place is not), the colour of the frame, the door.
 
 **Botanhuset**, -976,2828, was one block of 6.4 m. Now nine pieces of 2.1 to 10.8 m (`pipeline/blocks/anggarden.py`): the long house climbs the hill in three steps. The heights are the map's; where the steps
-lie is read from the corners of its roof edge and from the photo. The grandstand of Slottsskogsvallen, -1623,3379, and the hall behind it are two houses of 4.8 and 2.7 m under dark blue-grey roofs. **Guess:** its walls.
+lie is read from the corners of its roof edge and from the photo. Slottsskogsvallen is built by hand, see below.
 
 ## Naturhistoriska museet
 
@@ -91,3 +91,13 @@ of 1945, the tarred villas, the teachers' house, the garages and Stora Änggård
 **Kitchen garden by the pitch south of Doktor Fries Torg** (x 270 to 311, z 2848 to 2885): the photo of 2025 shows about thirty small beds on grass, a fence round them. The map calls it a garden, so it
 was bare lawn; it is now an allotment area like the others. Which bed has which crop is invented.
 Three games of four squares are painted on Guldhedsskolan's east yard (photo; 3.6, 3.5 and 2.6 m wide, lines of 10 cm a guess).
+
+## Slottsskogsvallen
+Built by hand in `src/features/landmarks/slottsskogsvallen.js`: the wooden stand on the western side (-1690,3278), the timekeepers' tower (-1678,3328), the pavilions in three corners (-1678,3230; -1567,3229; -1565,3321)
+and the main building at the southern end (-1623,3379) with the hall behind it (-1633,3405).
+- **Measured** (the city's base map and laser scan): every outline, the edges of the roofs, the ground, how far the rows of benches reach.
+- **Read off photos** (the city's study of the area from 2013, its photo from the air of 2025): cream boards, slanting white posts with flat arches between them, the way in under the middle of the stand with a flat roof before it,
+  the tower's lattice windows and balcony, the colonnade on each pavilion's roof, black iron railings along the track, the paved walk before the terraces.
+- **Guess:** the backs of all of them, the height of the stand's ridge, the number of rows, the steps between them.
+
+The railings are in `pipeline/plot_edges.py` (the box `IRON`), the walk in `pipeline/guldheden_yards.py`.

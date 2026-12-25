@@ -19,7 +19,6 @@ export const LOOKS = {
   // beside it: the art school, flat and dark; two kindergartens under pale sheet, walls guessed.
   slotPavilion: { style: MODERN, walls: ['#c9914f'], seed: 60, roof: 'flat', sheet: '#c2c5bd', skirt: [4.6, 1.1, '#6f7273'] },
   slotDome: render(['#8f7d68'], flat('#3f464c', '#5b6166')),
-  slotStand: render(['#d8d2c4'], flat('#56626d', '#e2e3e0')),
   slotPale: render(['#d8d2c4'], flat('#c4c5bf', '#dcdad2')),
   angRowWhite: row(WHITE, 'hipped'), angRowYellow: row(CREAM, 'hipped'), angRowGrey: row(STONE, 'hipped'), angRowGreen: row(MOSS, 'hipped'),
   angBoardWhite: row(WHITE, 'gabled'), angBoardYellow: row(CREAM, 'gabled'), angBoardGrey: row(STONE, 'gabled'), angBoardGreen: row(MOSS, 'gabled'), angBoardPink: row(PINK, 'gabled'),
@@ -167,9 +166,8 @@ const HOUSES = [
   // The Botanical Garden.
   [-951, 2664, 'botOffice'], [-968, 2659, 'botCopper'], [-982, 2675, 'botEnd'], [-994, 2687, 'botGate'], [-1004, 2701, 'botGate'], [-1018, 2727, 'botMarine'], [-1008, 2713, 'botPlanted'], [-990, 2725, 'botWorkshop'], [-909, 2646, 'botPlanted'],
   [-920, 2634, 'botShed'], [-881, 2652, 'botShed'], [-927, 2663, 'botInstitute'], [-770, 2435, 'uniWhite'],
-  // Botanhuset, cut by the edges of its roofs: pipeline/blocks/anggarden.py. And the grandstand of Slottsskogsvallen with the hall behind it.
+  // Botanhuset, cut by the edges of its roofs: pipeline/blocks/anggarden.py.
   [-949, 2854, 'botHouse'], [-967, 2837, 'botHouse'], [-986, 2817, 'botHouse'], [-965, 2810, 'botHouse'], [-944, 2824, 'botHouse'], [-932, 2838, 'botHouse'], [-1014, 2797, 'botInstitute'], [-959, 2869, 'botInstitute'], [-983, 2842, 'botInstitute'],
-  [-1633, 3405, 'slotStand'], [-1623, 3379, 'slotStand'],
   // Medicinareberget.
   [-662, 2224, 'uniChildren'], [-675, 2257, 'uniChildren'], [-686, 2317, 'uniChildren'], [-669, 2294, 'uniWhite'], [-685, 2285, 'uniPassage'], [-653, 2242, 'uniGlass'],
   [-684, 2236, 'uniWhite'], [-636, 2252, 'uniLift'], [-438, 2087, 'uniCrown'], [-467, 2107, 'uniGlass'], [-444, 2187, 'uniWhite'],
