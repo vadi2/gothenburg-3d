@@ -226,7 +226,7 @@ export function* placeRows(ctx) {
     yield;
   }
 
-  const rocks = yield* placeRocks(ctx, data.bedrock.bedrock, { free, crowded, skip: others, occupy: (x, z) => taken.insert([x, z], x, z, x, z) });
+  const rocks = yield* placeRocks(ctx, data.bedrock.bedrock, { free: (x, z, room) => !drives.on(x, z) && free(x, z, room), crowded, skip: others, occupy: (x, z) => taken.insert([x, z], x, z, x, z) });
   count.rock = rocks.length;
 
   // Beds on the lawns: two or three short rows beside each other.
