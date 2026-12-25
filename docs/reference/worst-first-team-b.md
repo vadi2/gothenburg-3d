@@ -5,7 +5,7 @@ T58 looks again after every merge and strikes a row only after seeing it fixed. 
 
 **Looked at:** 24 and 25 December 2026, Standard, 14:00. T54, T56 and T57 in `3f216484` or `a4d5cfcb`, what #1337 and #1340 changed there in `856bfabc` (Stabbegatan, Robertshöjd, Spåntorget and Stora Torp again in `12a0ba5d`); T53 in `9777f2c2`; T52 in `9484aecc`, parts of it closer in `149d1fac`; T51 and T55 in `149d1fac`. The new hipped roofs of #1233 were checked at sixteen places in all districts (`9777f2c2`): no roof there got worse.
 Skår north of z 1700, Grimmered and Toltorp street by street in `0bfd36cd`; Kålltorp and Änggården south of z 2900 in `12a0ba5d`.
-The open rows of Landala, Johanneberg, Överås and Kärralund again in `12a0ba5d`. What waits in #1269 (T53) is still listed. Brunnsbo, Slätta Damm and Härlanda (T72 to T74) for the first time in `7c796217`. Marklandsgatan and Grimmered's western edge again after #1398, and T54's and T57's ground tile by tile from above, in `98042b6b`.
+The open rows of Landala, Johanneberg, Överås and Kärralund again in `12a0ba5d`. What waits in #1269 (T53) is still listed. Brunnsbo, Slätta Damm and Härlanda (T72 to T74) for the first time in `7c796217`. Marklandsgatan and Grimmered's western edge again after #1398, and T54's and T57's ground tile by tile from above, in `98042b6b`. The villas south and west of Grimmered after #1404, in `9f4d497b`.
 **Heights** are Team B's since #1126. The eaves in the game now come from the city's base map; the rows name the ones that are plainly wrong. Floors follow from the eaves.
 Every block with more than a dozen houses has been compared with the photo from above. Walls, doors and ground floors are compared only where the museum's books describe them.
 
@@ -26,7 +26,7 @@ Numbers such as 53-2 stay with their row.
 - **T54:** 54-8, 54-16, 54-17, 54-20, 54-22 to 54-34 · **T64:** 64-1 to 64-11
 - **T55:** none open · **T66:** 55-9, 66-1
 - **T56:** 56-23, 56-24 · **T67:** 56-7, 56-16, 56-20 · **T68:** 68-1 to 68-9, 56-3, 56-21, 56-22; T67's are 3926,-1573 in 68-1, and in 68-6 the northern court and the asphalt yard
-- **T57:** 57-5, 57-14, 57-15, 57-17, 57-19 to 57-21 · **T69:** 69-1 to 69-5 · **T70:** 70-1 to 70-5; south of z 4480 and east of x -4000 the edge of 70-1 is T57's
+- **T57:** 57-5, 57-14, 57-15, 57-17, 57-19 to 57-21 · **T69:** 69-1 to 69-5 · **T70:** 70-1 to 70-6; south of z 4480 and east of x -4000 the edge of 70-1 is T57's
 - **T72:** 72-1 to 72-12 · **T73:** 73-1 to 73-9 · **T74:** 74-1 to 74-4
 
 ## The ten to start with
@@ -260,6 +260,7 @@ The villas inside the outline are as good as in T69's part. The largest differen
 | 70-3 | The fourth brick row, -3493,3677 | Dormers and roof as in 69-1. No low stores on the entrance side. | Balconies and lines as in 69-1. A line of low stores with flat grey roofs along the east side. | A seen | -3515,3660, 22 m up, yaw 90 |
 | 70-4 | Low houses round yards, -3812,3857 | Each of the three groups is one roof at one height. The yards are lawn with hedges and beds. | Four parts in a group: two garages by the street, lower and apart from the houses, then three houses behind each other with a step or a line between them. In every yard a paved terrace beside a small lawn, closed towards the path. | A seen; the heights are a guess | -3815,3920, 35 m up, yaw 0 |
 | 70-5 | Houses made of parts: -4080,4432; -4074,4137; -4168,3070 | One roof over the whole outline: orange; dark red; bright red. | -4080,4432: only the middle has orange tiles; the parts in the west and north have pale flat roofs. -4074,4137: a duller, pinker roof than in the game, a lower dark grey part along the west side and one in the south. -4168,3070: a duller, pinker red, two dark strips on the north slope, and in the south a lower wing with a hip of its own. | A seen | from above |
+| 70-6 | The flats round a court, -4002,4149, with the hall at -3996,4170, and the shop at -4159,4150 | Since #1404 right in outline, with plant rooms on the flats and panels on the hall. The hall's sheet is nearly white, its panels navy blue. The court has lawn inside its path. The shop stands on worn earth and grass. | The hall's roof is mid grey, the panels grey too. The court is paved, a bow-shaped bed in its middle. Round the shop asphalt from street to street, with parking places in the south. | A seen | -4000,4205, 28 m up, yaw 0; and from above |
 
 ## T72: Brunnsbo
 
@@ -407,3 +408,4 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 57-16 | Parking deck, -2162,4202 | #1398 | An open pale deck with a stair at each end and about 15 cars; about 20 in A. |
 | 57-14, most | Marklandsgatan's slabs and the point houses, -1962,4232 and -1962,4270 | #1398 | The point houses have dark hipped roofs with a small raised top. Left: 57-14. |
 | 57-17, most | Single roofs: -2585,4355; -1828,4460; -2190,4305; -3025,4202; -2240,4145 | #1398 | Three stepped houses with a box on each, a grey roof with tiled edges, dark grey, and solar panels on the last two. The yellow surface in the south of -2190,4305 in A is no canopy, as this row once said: A21 shows an ordinary dark roof there, so it is probably roof work. Left: 57-17. |
+| (no row) | Grimmered's villas west of x -3971 and south of z 4140 | #1404 | Eight looked at from above, more from the side: ridges and dormers as in A at -4144,3914 and -3937,4237. Left: 69-4 (moss and near-black at -3920,4272), 70-5, all three houses as before, and 70-6. |
