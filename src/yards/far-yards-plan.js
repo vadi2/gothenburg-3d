@@ -1,5 +1,6 @@
 // Car parks and yards of asphalt round the estates east of x 4640: Stabbegatan, Robertshöjd, Spåntorget, the hospital, and the one by Härlanda tjärn in the south.
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. Drawn by src/features/far-yards.js, as the height grid and the car parks of the city end at x 4784 (T56).
+import { KVIBERG } from './kviberg-yards.js';
 
 /** The outline of a way `wide` metres wide along these points. */
 const way = (wide, line) => {
@@ -20,6 +21,7 @@ const LANES = [
 
 /** Outlines, the first ring; the others are holes. */
 export const YARDS = [
+  ...KVIBERG,
   // The way between the white houses on the hill east of Spåntorget, out in the west and back in the east, with two drives
   [way(5, [[5472.5, -998.7], [5481, -1005], [5488, -1013.7], [5496, -1030], [5506, -1045], [5514, -1056], [5525, -1062], [5540, -1064.2], [5550.5, -1062], [5555, -1056], [5553.2, -1045], [5546.6, -1035.5], [5536.7, -1018.3], [5528.6, -1003], [5520.4, -986.5], [5515.3, -975], [5513.9, -965], [5517.8, -956], [5523.7, -947.5]])],
   [[[5517.4, -1067], [5520.5, -1067.8], [5526, -1064.8], [5519, -1062]]], [[[5536.5, -1077.5], [5541.5, -1078.5], [5543.5, -1066.6], [5538.5, -1066.8]]],
@@ -135,6 +137,8 @@ const frame = (x, z, w, d, wide) => [0, wide].map((s) => [[-1, -1], [1, -1], [1,
 /** Ball courts, rubber and sand of playgrounds, the slabs of squares and terraces, gravel: colour, outline, holes in it. They lie on the ground, or on the yard. */
 export const COURTS = [
   ...bands,
+  // The floor of the arcades on either side of them
+  ['#75716a', [[5309.6, -948.4], [5332.4, -959.2], [5330.3, -963.5], [5307.5, -952.7]]], ['#75716a', [[5317.3, -932.3], [5340.2, -943.2], [5342, -939.4], [5319.1, -928.5]]],
   // Stabbetorget: paving round three lawns and a bed of shrubs, from the slab to the hedge
   ['#7b7067', [[4772, -886.5], [4799, -884.7], [4800.5, -872], [4803.5, -849], [4804, -830.5], [4777.5, -830.5], [4775.8, -852], [4772.8, -876]],
     [[4777, -880.5], [4780, -881.5], [4786, -880.5], [4789.5, -878.7], [4787.5, -874.5], [4785.5, -872.3], [4783, -874]], [[4774.3, -878.5], [4776.5, -878.8], [4782, -872.5], [4782.8, -868], [4783.3, -861], [4777.5, -850.2], [4776.8, -851]],
@@ -178,8 +182,18 @@ const along = (wide, high, colour, line, step = 3) => line.slice(1).flatMap(([u,
   return Array.from({ length: n }, (_, k) => [at(k, x, u), at(k, z, v), long / n + 0.2, wide, high, (Math.atan2(z - v, u - x) * 180) / Math.PI, colour]);
 });
 
+/** Spåntorget: the middle of the edge of a shop's roof over its arcade, how long it is and how deep, how it is turned (degrees) and the way to its wall [x, z]: the roof, its white edge and the posts; heights by a photo, so about right. */
+const roofed = (x, z, long, deep, turn, [i, j]) => {
+  const c = Math.cos((turn * Math.PI) / 180), s = Math.sin((turn * Math.PI) / 180), at = (u, v) => [x + c * u + i * v, z - s * u + j * v], n = Math.round(long / 3.3);
+  return [
+    [...at(0, deep / 2), long, deep, 0.3, turn, '#3a4045', 2.75], [...at(0, 0.15), long, 0.12, 0.3, turn, '#dcdcd6', 2.46],
+    ...Array.from({ length: n + 1 }, (_, k) => [...at((k / n - 0.5) * (long - 0.8), 0.4), 0.12, 0.12, 2.75, turn, '#e6e6e1']),
+  ];
+};
+
 /** What stands on the yards, straight pieces: middle x and z, long, wide, high, turned by (degrees, 0 east, 90 north), colour, and how high its foot is above the ground. */
 export const BLOCKS = [
+  ...roofed(5321, -954.2, 26, 4.7, 26.1, [-0.44, -0.898]), ...roofed(5328.8, -937.55, 25.9, 4.1, 25.4, [0.43, 0.903]),
   // Containers and skips in the yard north of the children's hospital
   [5006, -1483.6, 6.1, 2.5, 2.6, 0, '#2c5a74'], [5006, -1481, 6.1, 2.5, 2.6, 0, '#2c5a74'], [5006, -1478.4, 6.1, 2.5, 2.6, 0, '#445663'], [5006, -1475.1, 4, 2, 1.4, 0, '#9a4a2c'], [5006, -1472.6, 4, 2, 1.4, 0, '#9a4a2c'],
   [5017.2, -1491.3, 6.1, 2.5, 2.6, 90, '#2a5f80'], [5013, -1491, 4, 2, 1.4, 80, '#9a4a2c'], [5027.3, -1494, 3.6, 1.8, 1.3, 90, '#35647f'], [5031.3, -1493, 4, 2, 1.4, 90, '#9a4a2c'],
@@ -235,7 +249,7 @@ export const ROWS = [
   [5245, -1149, 5262, -1154.4, 7, 72, 30], [5245, -1143.3, 5265, -1149.7, 8, 72, 50], [5244, -1131.2, 5268, -1138.9, 10, 72, 40], [5244, -1126, 5268, -1133.7, 10, 72, 10], [5247.5, -1115.3, 5275, -1124.1, 11, 72, 45],
   [5247.5, -1109.8, 5275, -1118.6, 11, 72, 20], [5250, -1098.6, 5282, -1108.8, 13, 72, 45], [5250, -1093.1, 5282, -1103.3, 13, 72, 40], [5256, -1083.5, 5291, -1094.7, 14, 72, 70], [5261, -1079.9, 5291, -1089.5, 12, 72, 50],
   [5262, -1068.6, 5273, -1072.2, 5, 72, 90],
-  [5322.8, -1208, 5323, -1219, 5, 0, 80], [5323.7, -1223, 5329, -1244, 9, 167, 95], [5340.5, -1269, 5346.5, -1275, 4, 145, 100], [5314.5, -1222, 5317, -1234, 5, 170, 60],
+  [5322.8, -1210.8, 5323, -1219, 4, 0, 80], [5323.7, -1223, 5329, -1244, 9, 167, 95], [5340.5, -1269, 5346.5, -1275, 4, 145, 100], [5314.5, -1222, 5317, -1234, 5, 170, 60],
   [5455, -1321.5, 5481.5, -1317, 10, 80, 60], [5454, -1307.5, 5480, -1300.5, 10, 76, 55], [5452.5, -1295, 5472.5, -1290, 9, 77, 60], [5455.5, -1288.7, 5471.5, -1284.7, 7, 77, 70], [5484, -1286, 5480, -1272, 6, 162, 80],
   [4635.2, -1083.9, 4648.4, -1079.6, 7, 75, 85], [4641.6, -1076, 4646.9, -1074.3, 3, 75, 67], [4643.3, -1064.4, 4645.7, -1063.6, 2, 75, 50], [4642.3, -1058.7, 4644.7, -1057.9, 2, 75, 0], // the rest of these rows: parked.js, along its lanes
   [4732.9, -1051.7, 4750.5, -1039.5, 8, 55, 62], [4767, -1187.8, 4786.5, -1194.4, 9, 108, 67],

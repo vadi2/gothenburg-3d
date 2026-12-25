@@ -57,6 +57,22 @@ up to 1.5 m, to stand against the wall the game has.
 
 **Still missing:** in the yard at (1605, 2239) a green cloth over a frame; the game has a small shed with a green roof.
 
+## North of Lyckholms, Vörtgatan and the car park
+
+Read on 25 December: outlines and roof heights off the city's base map, roofs and cars off its aerial photo of 2025, walls off photos in the city's study of the brewery ([Lyckholms](lyckholms.md) says which).
+
+| Place (x, z) | What the sources show |
+|---|---|
+| Offices by the river (1828, 2084), (1845, 2118) | dark brown brick with square windows; flat roofs under brown-green moss, 22.5 and 14.9 m above the ground, a pale plant house on each |
+| Northern office (1860, 2065) | the same brick, 18.5 m; moss, and two long strips of glass along the north edge |
+| Tower (1917, 2056), (1898, 2052) | two houses against each other: a white one of 51.6 m and a darker one of 43.9 m on its western side |
+| Footbridge over Vörtgatan (1823, 1895) | from the stair tower (1822, 1883) to the terrace of the round hall, 6 m wide, 16 m long, its roof 13.3 m above the sea. The game had a white house with a gateway across the street |
+| Car park (1478, 1617) | an open deck 9.5 m above the street on its low side: two stair heads, a wall along the middle, rows of bays, 23 cars. The game has 22: the last stood too tight in its corner |
+
+**Guessed:** the bridge's walls of glass and how thick its floor is; the stair tower's walls; the car park's walls; the rows of windows on the tower and how many storeys the offices have.
+
+**Not yet:** the white terrace along the northern office's top floor towards the yard, and the trellis on the tower's eastern side.
+
 ## Around Eklandagatan's blocks
 
 | Place (x, z) | What the sources show |

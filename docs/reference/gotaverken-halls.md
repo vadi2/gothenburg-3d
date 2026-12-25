@@ -33,7 +33,7 @@ Order along the **west front**, from north to south, 69.5 m in all:
 - **Colours to remember**: gates, downpipes, window frames and sheet are all the **same red** `#6f3743` to `#b74f25`; steel stairs and entrance frames yellow. That red and the brick hold the area together, more than any single house.
 - Many large house names in plain letters on the walls. Invented names in the game.
 
-**Order by effect:** M1, the boiler shop's orange gable and the red sheet are done. The hostel Gothia is built since #1317, a little too orange in sun. M2 (row 44 in [worst-first](worst-first.md)) and Härderiet too.
+**Order by effect:** M1, the boiler shop's orange gable and the red sheet are done. The hostel Gothia is built since #1317. M2 (row 44 in [worst-first](worst-first.md)) and Härderiet too.
 
 ## M2 (section and elevation of 1958 in the study, p. 88; photos p. 89 and 90)
 - Three halls side by side, 23.65, 24.3 and 23.65 m between the posts, 122 m long. Eaves at 15.2 m, rising to 16.8 m at the middle hall; that one 20.1 m at its eaves, 20.9 m on the ridge. Lanterns across every hall, 1.6 m high, one in each bay of 15.2 m.
