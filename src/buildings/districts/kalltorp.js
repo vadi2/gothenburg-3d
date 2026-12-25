@@ -24,10 +24,12 @@ const hall = (wall) => ({ style: MODERN, walls: [wall], roof: 'flat', hall: 1 })
 /** One house of a long row that ends in gables; the houses beside it share its ridge. */
 const row = (wall) => ({ style: LANDSHOVDING, walls: [wall], seed: RENDER, tiles: 1, roof: 'gabled' });
 
-/** Nya Munkebäck, about 2020: pale sand-coloured brick in rows of level grooves, dark windows, frosted glass round the balconies, a planted roof in the colour `felt`. */
-const planted = (felt, works) => ({ style: LAMELLA, walls: ['#c4b7a1', '#bdb09b', '#c9bda8'], brick: 1, fresh: 1, roof: 'flat', cap: '#6f6c66', felt, works, balcony: { cols: ['#cfd6d4'], every: 3, from: 1, min: 9 } });
-const SEDUM = '#846152', MOSS = '#6e6345';
-const NEW_ROOFS = Object.fromEntries(Object.entries(MUNKEBACK).map(([name, works]) => [`kall_${name}`, planted(name.startsWith('GARDEN') && name !== 'GARDEN_LONG' ? MOSS : SEDUM, works)]));
+/** Nya Munkebäck, about 2020: pale sand-coloured brick in rows of level grooves, dark windows, frosted glass round the balconies, a planted roof on ground of the colour `felt`. */
+const planted = (felt, works) => ({ planted: 1, style: LAMELLA, walls: ['#c4b7a1', '#bdb09b', '#c9bda8'], brick: 1, fresh: 1, roof: 'flat', cap: '#6f6c66', felt, works, balcony: { cols: ['#cfd6d4'], every: 3, from: 1, min: 9 } });
+// Read off the same photo: brown on the slabs by the road, rust on the two rows across, olive in the gardens.
+const BROWN = '#5c4e44', RUST = '#8a5a42', MOSS = '#4c4630';
+const newRoof = (name) => name.startsWith('ROW') ? RUST : name.startsWith('GARDEN') && name !== 'GARDEN_LONG' ? MOSS : BROWN;
+const NEW_ROOFS = Object.fromEntries(Object.entries(MUNKEBACK).map(([name, works]) => [`kall_${name}`, planted(newRoof(name), works)]));
 
 export const LOOKS = {
   kallHofWhite: court('#e6e3d9'), kallHofCream: court('#e5dcc3'), kallHofLemon: court('#e8e1bd'), kallHofYellow: court('#dfc489'), kallHofYellowBrick: court('#dfc489', BRICK), kallHofWhiteBrick: court('#e6e3d9', BRICK),
@@ -39,8 +41,9 @@ export const LOOKS = {
   kallSlab: flats(['#e6e3da', '#e2dfd4'], sunny('#d9d7cf')), kallSlabHipped: { ...flats(['#e6e3da', '#e2dfd4'], sunny('#d9d7cf')), roof: 'hipped' }, kallSlabCream: flats(['#e4d8bb', '#e2d3ae'], sunny('#d9d7cf')), kallSlabYellow: flats(['#c6ac78', '#c9b181'], { brick: 1, ...sunny('#d9d6cb') }),
   kallShop: { style: LAMELLA, plain: 1, walls: ['#c3a871'], brick: 1, hall: 1 },
   kallTorpaBrick: flats(['#c9ad74', '#c4a66b'], { brick: 1, ...sunny('#e2e1db') }), kallTorpaCream: flats(['#e5dcc2', '#e3d8bd'], sunny('#e2e1db')), kallTorpaBrown: flats(['#e7e5dd'], sunny('#7d5040')),
-  ...NEW_ROOFS, kallNewSand: planted(MOSS), kallNewDeck: planted('#a5a5a0', DECK), kallNewShed: { style: LAMELLA, walls: ['#6f6353'], blind: 1, gable: '#6f6353', roof: 'flat', felt: MOSS },
+  ...NEW_ROOFS, kallNewSand: planted(MOSS), kallNewDeck: { ...planted('#a5a5a0', DECK), planted: 0 }, kallNewShed: { planted: 1, style: LAMELLA, walls: ['#6f6353'], blind: 1, gable: '#6f6353', roof: 'flat', felt: MOSS },
   kallTerrace: { style: LAMELLA, plain: 1, walls: ['#e9e7e0'], roof: 'flat', cap: '#d9d7d0', felt: '#8f989f' }, kallLong: { style: LAMELLA, walls: ['#e6e4dc'], roof: 'flat', cap: '#e4e2db', ...sunny('#e2e0d9') },
+  kallCareHall: flats(['#ddd3c0'], { felt: '#8f6a58' }), kallWalk: { style: LAMELLA, plain: 1, walls: ['#ddd3c0'], roof: 'flat', cap: '#a5524c', felt: '#a5524c', noPlant: 1 },
   kallCareBrick: flats(['#93533f'], { plain: 1, brick: 1 }), kallCarePlaster: flats(['#ddd3c0']), kallCareHips: flats(['#ddd3c0'], { plain: 1, roof: 'hipped', bend: 1, pitch: 0.6, felt: '#a8756a' }), kallCareLodge: flats(['#ddd3c0'], { plain: 1, roof: 'hipped', pitch: 0.6, dormers: 2, felt: '#c98a5e' }),
   kallCentre: flats(['#d8cdb6', '#d3c5ab'], sunny('#dddbd4')), kallCentreShops: { ...hall('#d8cdb6'), cap: '#e4e2da', felt: '#66594f', works: CENTRE_ROOF },
   kallCentreHut: { style: LAMELLA, plain: 1, walls: ['#d8cdb6'], roof: 'hipped', tiles: 1, fresh: 1 },
@@ -116,7 +119,7 @@ const HOUSES = [
   [3711, -1220, 'kallTerrace'], [3704, -1220, 'kallTerrace'], [3717, -1220, 'kallTerrace'], [3724, -1220, 'kallTerraceSun'], [3635, -1225, 'kallLong'], [3685, -1221, 'kallTerrace'],
   [3698, -1220, 'kallTerrace'], [3691, -1221, 'kallTerrace'],
   // The care home of 1954. Härlanda church beside it is modelled by hand: src/features/landmarks/harlanda-terminal.js.
-  [3425, -1407, 'kallCareBrick'], [3420, -1412, 'kallCarePlaster'],
+  [3425, -1407, 'kallCareBrick'], [3411, -1410, 'kallCareHall'], [3404, -1424, 'kallWalk'], [3432, -1407, 'kallWalk'],
   // The centre at Munkebäckstorget.
   [3518, -1358, 'kallCentre'], [3550, -1321, 'kallCentre'], [3527, -1284, 'kallCentre'], [3526, -1278, 'kallCentre'], [3515, -1262, 'kallCentreHut', 0, 0, '#b4958a'], [3536, -1311, 'kallCentreShops'],
   // Supermarket, shops in boxes of sheet, petrol station.
