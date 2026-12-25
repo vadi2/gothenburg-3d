@@ -1,4 +1,4 @@
-// Car parks and yards of asphalt at and south of Högsbo hospital, where roads.json ends (z 4480, REAL in ../core/beyond-edge.js): the hospital, the school and its neighbours, the works by the railway, the slabs on the hill and the sports ground in the wood; and the works and the flats south-west of Grimmered (T70), where the height grid ends (z 5168).
+// Car parks and yards of asphalt at and south of Högsbo hospital, where roads.json ends (z 4480, REAL in ../core/beyond-edge.js): the hospital, the school and its neighbours, the works by the railway, the slabs on the hill and the sports ground in the wood; and the works and the flats south-west of Grimmered (T70), where the height grid ends (z 5168). And the ground by Långa längan at Nya Varvet, far-yards-nya-varvet.js.
 // Traced on the city's aerial photo of 2025 (CC0); format and drawing as far-yards-plan.js. North of z 4480: pipeline/asphalt_yards.py (T57).
 
 import { DEALER_BLOCKS } from './far-yards-dealer.js';
