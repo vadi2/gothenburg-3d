@@ -68,7 +68,7 @@ def main(data):
     kept = []
     for a in paving["paved"]:
         old = shape(a[1:])
-        if a in new or not old.intersects(HERE) or old.intersection(clear).area < 1:
+        if a in new or not old.intersects(HERE) or old.intersection(clear).area < 0.5:
             kept.append(a)
         else:
             kept += rows(a[0], old.difference(clear).buffer(-THIN, join_style="mitre").buffer(THIN, join_style="mitre"))

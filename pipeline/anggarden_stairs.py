@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
 from garden_steps import stairs
 from measure_heights import M_LAT, M_LON, ORIGIN, TO_CITY, TO_MAP, download, shapefile
 
-AREA = (-1320, 2890, -960, 3270)  # m, the rows
+AREA = (-1320, 2870, -960, 3270)  # m, the rows
 AT_WALL = 0.9       # m from a stair to the wall at most
 OUT = -1.2, 3.5     # m from the wall to the middle of a stair: a landing may lie in a recess that the map leaves out
 
