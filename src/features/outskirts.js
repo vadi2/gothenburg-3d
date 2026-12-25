@@ -21,7 +21,7 @@ const CELL = 600;                      // m, what is hidden or shown as a whole
 const STINT = 8;                       // ms of work at a time
 const CITY = 2100;                     // m beyond the map up to which a house may already stand in buildings.json, or in far-houses.json (eastern-estates.js)
 const GONE = [[4059, -1739, 6], [4020, -1238, 6], [3884, -848, 26], [3789, -494, 6], [3868, -487, 6], [4513, -1781, 6], [4516, -1767, 6], [4515, -1696, 6], [4345, -453, 6],
-  [-4017.6, 3668.9, 4], [-4028.9, 3728.4, 4], [-4199, 4913, 4], [-4128.5, 4961.5, 4], // Grimmered
+  [-4017.6, 3668.9, 4], [-4028.9, 3728.4, 4], [-4199, 4913, 4], [-4128.5, 4961.5, 4], [-4685.5, 3693.5, 4], // Grimmered
   [4535, -677, 6], [4308, -627, 6], [4309, -613, 6], [4306, -887, 6], [4339, -1132, 6], [4594, -1311, 6], [4552, -1255, 6], [4184, -1368, 6], [4126, -1283, 4], [4874, -960, 12], [4945, -1502, 30], [4683, -987, 6], [4930, -1533, 6], [4769, -765, 4],
   [5090, -1743, 4], [4860, -1519, 4], [4949, -1373, 4], [5351, -876, 4], [5538, -1454, 4], [5066, -543, 6], [3774, -2270, 4],
   [1241, -2665, 6], [1252, -2658, 6], [1362, -2659, 6], [-406, -2594, 6], [1056, -2562, 6], [1497, -2553, 6], [1489, -2540, 6], [1015, -2550, 6], [1103, -2555, 6],
@@ -269,13 +269,14 @@ function* mappedLines({ way, streets, unit, x0, z0 }) {
 }
 
 const NEARBY = 160; // m beyond the map: as far as the allotments of the city reach
-const GARDENS = [-4730, 2830, -4170, 5080]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
+const GARDENS = [[-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
+const byGardens = (x, z) => GARDENS.some((area) => inside(area, x, z));
 /** Gives a function: does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them. */
 async function farLines(data, out, pause) {
-  const spots = new Grid(8), near = ([x, z]) => { const d = out(x, z); return d > 0 && (d < NEARBY || inside(GARDENS, x, z)) && !inRealStreets(x, z); };
+  const spots = new Grid(8), near = ([x, z]) => { const d = out(x, z); return d > 0 && (d < NEARBY || byGardens(x, z)) && !inRealStreets(x, z); };
   for (const [s, kind, mapped] of mappedLines(data)) {
     if (s % 200 === 199) await pause();
-    if (!mapped.some(([x, z]) => out(x, z) < 3 * NEARBY || inside(GARDENS, x, z))) continue; // points of a straight road can be far apart
+    if (!mapped.some(([x, z]) => out(x, z) < 3 * NEARBY || byGardens(x, z))) continue; // points of a straight road can be far apart
     for (const p of dense(mapped, 1)) if (near(p)) spots.insert([...p, data.widths[kind] / 2 + 0.8], ...p, ...p);
   }
   return (x, z) => near([x, z]) && spots.near(x, z, 7).some(([a, b, r]) => Math.hypot(a - x, b - z) < r);
