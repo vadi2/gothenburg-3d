@@ -1,0 +1,32 @@
+/* Signs on buildings with a history, and the card one opens (histories.js). The signs move by transform only, below every panel. */
+#histories { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; color: var(--hud-ink); font: 16px/1.45 var(--type); }
+#histories[hidden], #histories [hidden] { display: none; }
+#histories:has(.card:not([hidden])) { z-index: 7; } /* what someone opened lies over the rest */
+#histories button { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; pointer-events: auto; }
+#histories :is(button, a):focus-visible { outline: 3px solid var(--hud-accent); outline-offset: 2px; }
+#histories .sign { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; box-sizing: border-box; border: 2px solid #0e1c28; border-radius: 50%; background: #fff; color: #0e1c28; font: 800 18px/26px var(--type); text-align: center; box-shadow: 0 1px 6px #0009; }
+#histories .sign::before { content: ''; position: absolute; inset: -7px; } /* room for a thumb */
+#histories .sign::after { content: attr(data-name); display: none; position: absolute; left: 32px; top: -1px; padding: 0 8px; background: var(--hud-bg); color: #fff; font: 600 15px/28px var(--type); white-space: nowrap; pointer-events: none; }
+#histories .sign:is(:hover, :focus-visible, .open) { background: var(--hud-accent); z-index: 1; }
+#histories .sign:is(:hover, :focus-visible)::after { display: block; }
+#histories :is(.note, .card) { position: absolute; left: var(--hud-gap); top: 104px; box-sizing: border-box; width: 380px; max-width: calc(100vw - 24px); margin: 0; background: var(--hud-bg); }
+#histories .note { width: max-content; max-width: min(380px, calc(100vw - 24px)); padding: 8px 14px; font-weight: 600; }
+#histories .card { z-index: 2; max-height: calc(100vh - 104px - 130px); overflow-y: auto; overscroll-behavior: contain; padding: 8px 18px 16px; background: #0e1c28f5; pointer-events: auto; box-shadow: 0 4px 24px #0008; }
+#histories header { display: flex; align-items: center; justify-content: space-between; margin-right: -10px; color: var(--hud-dim); font-size: 14px; font-weight: 600; }
+#histories header button { width: 36px; height: 36px; color: #fff; font-size: 22px; line-height: 1; }
+#histories header button:hover { background: #ffffff1f; }
+#histories h2 { margin: 0; font-size: 24px; line-height: 1.2; overflow-wrap: anywhere; }
+#histories .card p { margin: 8px 0 0; }
+#histories .card .years { margin-top: 2px; color: var(--hud-accent); font-weight: 600; }
+#histories .card .from { margin-top: 14px; color: var(--hud-dim); font-size: 14px; }
+#histories ul { margin: 2px 0 0; padding: 0; list-style: none; font-size: 14px; }
+#histories a { display: inline-block; padding: 3px 0; color: var(--hud-accent); text-underline-offset: 2px; overflow-wrap: anywhere; }
+#histories .ride { display: block; min-height: 38px; margin-top: 12px; padding: 0 16px; background: var(--hud-accent); color: #0e1c28; font-weight: 700; }
+#histories .card.right { left: auto; right: var(--hud-gap); }
+/* On a phone at the top, below the words of the menu: the lower part belongs to the thumbs. */
+html.touch #histories :is(.note, .card) { left: 12px; top: 96px; }
+html.touch #histories .card.right { left: auto; right: 12px; }
+html.touch #histories .card { max-height: min(46vh, 100vh - 108px); }
+html.touch #histories header button { width: 44px; height: 44px; }
+@media (max-height: 520px) { #histories :is(.note, .card), html.touch #histories :is(.note, .card) { top: 60px; } #histories .card, html.touch #histories .card.right { left: auto; right: 12px; }
+html.touch #histories .card { max-height: calc(100vh - 72px); } }

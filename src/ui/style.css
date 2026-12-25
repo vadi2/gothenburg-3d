@@ -67,6 +67,7 @@ html.touch #hud[data-pad] ~ #touch { display: none; }
 html.flying #hud-card { max-width: max(140px, 100vw - 540px); }
 html.touch #hud-menu { left: 3px; right: auto; top: 6px; bottom: auto; font-size: 16px; }
 html.touch #hud-menu button { min-height: 40px; }
+@media (max-width: 480px) { html.touch #sound #sound-volume { display: none; } } /* no room before the clock; a phone has its own buttons for it */
 html.touch.flying #hud-menu { top: auto; bottom: 0; }
 html.touch.flying #hud-district { display: none; }
 html.touch #hud { left: 14px; }
