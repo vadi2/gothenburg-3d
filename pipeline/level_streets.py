@@ -35,6 +35,7 @@ WALK = 2.6        # m of pavement beside the carriageway
 SMOOTH = 1500.0   # how even the street is along its length: larger = longer waves are ironed out
 SIDEWAYS = 11.0   # m between streets, or their two halves, that lie at the same height
 MOST = 4.0        # m that a bed may rise or sink, about, from the ground down its middle or from its measured height
+EVEN = 0.5        # and in a car park: ironed out, the slope of a lane that comes down to it went on to its end, 2 m into the ground
 BANK = (5.0, 14.0)   # m wide, by the height it has to climb: 2.2 times that for a cut, which is rock
 FILL = (5.0, 19.0)   # and 4.5 times for what is filled up, gentle enough for grass
 KEEP = {"bridge": (0.0, 2.0), "tunnel": (5.0, 12.0), "water": (4.0, 12.0), "pool": (4.0, 12.0), "tram": (8.0, 36.0)}  # m round these, of bridges their ends: nothing moves within the first, all may beyond the second
@@ -157,7 +158,7 @@ def streets(segments):
 
 def below(P, K, segments, y0, ends, data, raw):
     """How much each place needs its measured height, 0..1: right below a bridge, or where the grid is far off; and how much higher than the grid its bed
-    comes to lie. ends: shapes near which only what is right below a bridge moves."""
+    comes to lie; and how much it belongs to a level car park, 0..1. ends: shapes near which only what is right below a bridge moves."""
     from real_ground import Ground
     decks = [line for s in segments if s.get("br") and not s.get("tu") and len(s["p"]) > 2 for line in [LineString(np.reshape(s["p"], (-1, 2)) / 10)]]
     roads = {k: LineString(np.reshape(segments[k]["p"], (-1, 2)) / 10) for k in np.unique(K)}
@@ -214,7 +215,7 @@ def below(P, K, segments, y0, ends, data, raw):
     wrong *= 1 - rail * begins(apart)
     wrong = np.maximum(wrong, eased(tree, P, courts(*P.T) * known, SPREAD))
     wrong = np.maximum(under, wrong)
-    return wrong, under * off + (wrong - under) * bed
+    return wrong, under * off + (wrong - under) * bed, eased(tree, P, bays * 1.0, SPREAD)
 
 
 def mouths(tunnels):
@@ -257,7 +258,8 @@ def crags(head, ground, data, raw, right):
     z, known = Ground(raw, meta["origin"]).at(X, Y, soft=False)
     z = np.maximum(z - QUAY, 0)
     off = np.where(known, z - ground(np.stack([X.ravel(), Y.ravel()], axis=1)).reshape(X.shape), 0)
-    inner = smooth(ndi.distance_transform_edt(known) * fine / RIM)  # the scan ends at the city's border
+    side = np.minimum(np.minimum(X - X[0, 0], X[0, -1] - X), np.minimum(Y[0, 0] - Y, Y - Y[-1, 0]))
+    inner = smooth(np.minimum(ndi.distance_transform_edt(known) * fine, side) / RIM)  # the scan ends at the city's border, and this grid before streets do
     slope = np.hypot(*np.gradient(ndi.gaussian_filter(z, 4 / fine), fine))
     much = np.where(known, smooth((slope - CRAG[0]) / (CRAG[1] - CRAG[0])) * smooth((np.abs(off) - ROUND[0]) / (ROUND[1] - ROUND[0])), 0)
     part, _ = ndi.label(much > 0.3)
@@ -352,7 +354,7 @@ def main(data, raw):
     ask *= free(P) * inside
 
     y0, n = ground(P), len(P)
-    under, higher = below(P, K, segments, y0, keep["bridge"] + keep["tunnel"] + keep["pool"], data, raw)
+    under, higher, bays = below(P, K, segments, y0, keep["bridge"] + keep["tunnel"] + keep["pool"], data, raw)
     under *= inside
     y0 += higher * inside
     ask = np.maximum(ask, under * free(P))
@@ -373,7 +375,8 @@ def main(data, raw):
     hold = 1 + 1e4 * (1 - ask) ** 2  # a place that does not ask stays as it is
     A = sparse.diags(hold) + SMOOTH * bend.T @ bend + link.T @ sparse.diags(weight) @ link
     y, info = linalg.cg(A.tocsr(), hold * y0, x0=y0, rtol=1e-8, maxiter=4000, M=sparse.diags(1 / A.diagonal()))
-    y = y0 + MOST * np.tanh((y - y0) / MOST)
+    most = MOST - (MOST - EVEN) * bays
+    y = y0 + most * np.tanh((y - y0) / most)
     print(f"{len(P)} places, {3 * (own > 0).sum() / 1000:.1f} km ask; solver {info}; bed {np.abs(ask * (y - ground(P))).max():.1f} m from the grid at most")
 
     # The ground on the fine grid
