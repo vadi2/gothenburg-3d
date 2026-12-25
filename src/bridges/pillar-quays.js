@@ -7,7 +7,7 @@ export const KERB = 0.12;               // m, top of both above the street
 /** line: x, z of the edge, land on its left. first, gap, wide: m along it to the first pillar, from middle to middle, and width of a pillar.
  *  open: m of dark between the beam and the water. */
 export const QUAYS = [
-  { name: 'west', line: [[-2253, 493.5], [-2153.4, 492.3]], first: 2.6, gap: 13.9, wide: 3.4, open: 0.4, colour: 'slab' },
+  { name: 'west', line: [[-2253, 493.5], [-2153.4, 492.3]], first: 2.6, gap: 13.9, wide: 3.4, open: 0.4, colour: 'concrete' },
   { name: 'east', line: [[-2117, 488], [-2103.7, 502.2], [-1976.8, 487.2]], first: 4, gap: 11.6, wide: 1.1, open: 0.5, colour: 'worn', cap: true },
 ];
 /** The quay on pillars whose edge runs within r m of x,z, if any. */
@@ -25,7 +25,9 @@ export function drawPillarQuay(structure, q, [a, b], [pa, pb], g, sea, [out, rea
     quad(q.colour, A(-out, top - CAP), B(-out, top - CAP), B(-out, top), A(-out, top));
     quad('shade', A(-front, top - CAP), B(-front, top - CAP), B(-out, top - CAP), A(-out, top - CAP));
   }
-  quad(q.colour, A(-front, low), B(-front, low), B(-front, q.cap ? top - CAP : top), A(-front, q.cap ? top - CAP : top));
+  const face = q.cap ? top - CAP - 0.07 : top; // under the cap runs a dark joint
+  quad(q.colour, A(-front, low), B(-front, low), B(-front, face), A(-front, face));
+  if (q.cap) quad('shade', A(-front, face), B(-front, face), B(-front, top - CAP), A(-front, top - CAP));
   quad('shade', A(DEEP, low), B(DEEP, low), B(-front, low), A(-front, low));
   quad('shade', A(DEEP, sea), B(DEEP, sea), B(DEEP, low), A(DEEP, low));
   quad('shade', A(DEEP, sea + 0.02), B(DEEP, sea + 0.02), B(0.6, sea + 0.02), A(0.6, sea + 0.02)); // no light on the water in there
@@ -38,7 +40,7 @@ export function drawPillars(structure, wall, sea) {
     const w = q.wide / 2, water = sea(x + dz, z - dx), P = (u, o, y) => [x + dx * u + dz * o, y, z + dz * u - dx * o]; // o: towards land
     const f = 0.12 - wall + (q.cap ? OUT : 0), y0 = water - 0.45, y1 = water + q.open;
     structure.quad(...P(-w, f, y0), ...P(w, f, y0), ...P(w, f, y1), ...P(-w, f, y1), q.colour);
-    for (const s of [-w, w]) structure.quad(...P(s, f, y0), ...P(s, DEEP, y0), ...P(s, DEEP, y1), ...P(s, f, y1), q.colour);
+    for (const s of [-w, w]) structure.quad(...P(s, f, y0), ...P(s, DEEP, y0), ...P(s, DEEP, y1), ...P(s, f, y1), 'shade'); // under the deck no sun reaches them
   }
 }
 
@@ -52,4 +54,14 @@ export function pillarsOf(q) {
     next -= l;
   }
   return list;
+}
+
+const EVERY = 3.8, IN = 1.8, TALL = 0.95, HALF = 0.06; // m, read off the aerial photo of 2025; the height after their shadows
+/** The black posts along the promenade in front of the three houses, x, z. Those on the slanting corner are set at the same distance. */
+export const POSTS = pillarsOf({ ...QUAYS[1], first: 2.8, gap: EVERY, wide: 1 }).map(({ x, z, dx, dz }) => [x + dz * IN, z - dx * IN]);
+/** For ctx.posts: they stop a wheel. */
+export const POST_ITEMS = POSTS.map(([x, z]) => ({ x, z, rot: 0, half: [0, 0] }));
+export const POST_RADIUS = 0.08;
+export function drawPosts(structure, ground) {
+  for (const [x, z] of POSTS) { const y = ground(x, z); structure.beam([x, y - 0.05, z], [x, y + TALL, z], HALF, HALF, 'chain'); }
 }

@@ -1,7 +1,7 @@
 // The two quays on pillars at the mouth of Lindholmen's old dock (src/bridges/pillar-quays.js). No browser: node tests/pillar-quays.mjs
 import { readFileSync } from 'node:fs';
 import { planEdges } from '../src/bridges/edges.js';
-import { drawPillarQuay, drawPillars, pillarQuay, pillarsOf, QUAYS } from '../src/bridges/pillar-quays.js';
+import { drawPillarQuay, drawPillars, pillarQuay, pillarsOf, POSTS, QUAYS } from '../src/bridges/pillar-quays.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { pointInRing } from '../src/core/geo.js';
 
@@ -27,4 +27,8 @@ for (const q of QUAYS) {
 const pillars = pen();
 drawPillars(pillars, 0.12, () => SEA);
 ok('every pillar goes from below the water into the beam', pillars.list.length > 30 && pillars.list.every((f) => Math.min(...f.p.map((c) => c[1])) < SEA - 0.3 && Math.max(...f.p.map((c) => c[1])) >= SEA + 0.39));
+// Read off the aerial photo: every fifth post on the straight front, m from its western corner.
+const [, [ax, az], [bx, bz]] = QUAYS[1].line, l = Math.hypot(bx - ax, bz - az), seen = [2.3, 21.8, 40.9, 60.2, 78.6, 97.5, 116.2];
+const at = POSTS.map(([x, z]) => ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / l);
+ok('the posts stand where the photo has them, on land', seen.every((s) => at.some((p) => Math.abs(p - s) < 1)) && POSTS.every(([x, z]) => !wet(x, z)), `${POSTS.length} posts, ${at.filter((s) => s > 0).map((s) => s.toFixed(1)).join(' ')}`);
 process.exit(bad ? 1 : 0);
