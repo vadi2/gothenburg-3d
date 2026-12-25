@@ -41,7 +41,7 @@ def main(data="public/data"):
             r = a["r"][0]  # without the holes: greens, cut out below, and bunkers, some of them gone
             areas.setdefault(a["c"], []).append(shapely.Polygon([(x / 10, y / 10) for x, y in zip(r[::2], r[1::2])]).buffer(0))
     for name in LAID:
-        areas[name] = [p.buffer(-ROUND).buffer(2 * ROUND).buffer(-ROUND) for p in areas[name]]  # nobody mows corners
+        areas[name] = [p.buffer(-ROUND).buffer(2 * ROUND).buffer(-ROUND) for p in areas[name] if not any(p.contains(shapely.Point(x, -z)) for x, z in GONE)]  # nobody mows corners
     seen = [(kind, shapely.Polygon([(x, -z) for x, z in ring])) for kind, ring in SEEN]
     greens = areas["green"]
     areas["fairway"] += [g.buffer(COLLAR) for g in greens]
@@ -50,8 +50,6 @@ def main(data="public/data"):
     for name, surface in LAID.items():
         ground = shapely.union_all(areas[name] + [p for kind, p in seen if kind == surface])
         for whole in polys(ground.difference(taken)):
-            if any(whole.contains(shapely.Point(x, -z)) for x, z in GONE):
-                continue
             for p in without_holes(whole):
                 p = p.simplify(0.15)
                 if p.area < LEAST:
