@@ -40,6 +40,13 @@ So from Lorensbergsgatan you look over the low houses at the plain yard sides of
 | **Södra Vägen 25**, former courthouse, 681,808, 1887 (w) | **Four floors**, 17.1 m high, 25.3 m wide (m), seven windows across. The two lower floors in **pink plaster cut like granite blocks** `#c8a6a4`, dirty parts `#8c5443`; third floor with pink trim; the top floor of 1952 plain pale stone `#bfbeb6`. A wide balcony with balusters and green copper urns, two arched entrances with iron gates and carved dark doors, a foot of hewn granite, low-pitched gable roof | From 716,772 facing yaw 226: cream house of six floors, arched shop fronts |
 | **Doctors' house, Södra Vägen 27**, 701,821, 1966 (w) | Six floors and a set-back seventh, eaves 19.9 m, 25.1 m wide (m). **Smooth dark red-brown brick**, in sun `#ac776b`, **long ribbon windows** with black panels between; ground floor polished black stone under a black canopy | From 732,790 facing yaw 226: red brick with white corner stones and old windows |
 
+## Built since
+T40, `src/buildings/districts/lorensbergsgatan.js`; the *Game* notes on this page tell how it was before.
+- **All the houses in the two tables above and Avenyn 18 and 20**, with the heights measured in the drawings. The corner of Vasagatan and the corner of Engelbrektsgatan are cut into their high and low parts (`pipeline/blocks/lorensbergsgatan.py`).
+- **The yards**, heights from the roof edges in the city's base map: the shed behind the courthouse 5.2 m, the round terrace beside it 3.2 m, the red-roofed yard house at 562,775 4.6 m. The map gave the first two 16 and 20 m. That the yard at 518,735 is as low as no. 3 is seen in a photo; 4.8 m is (a).
+- **Not seen, so a guess (a)**: the fronts towards Avenyn of the two corner houses of 1882 (497,729 and 553,802), where only wall colour, height and domes are set; the ground floors on Kristinelundsgatan behind the pillars; how many of the car park's office windows stand out as bays (built as one stack of five at the Södra Vägen end).
+- **Left out**: the raised corridor in a curve from the doctors' house to the terrace (it is not on the map); the courthouse's red roof towards the yard (a roof has one colour); its round stair tower.
+
 ## The blocks on both sides
 - **North, by Vasagatan and Södra Vägen (564,702):** office and flats of the 1970s in **red-orange brick in patterns** `#a57658`, 47.8 m on Södra Vägen, eaves 21 m, ridge 26.9 m (m): a high hipped
   roof and many bays, some triangular, some square. South of it yellow brick of the 1930s. *Game*: white plaster with shops at the Vasagatan end.
