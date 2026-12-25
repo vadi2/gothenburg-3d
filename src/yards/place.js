@@ -16,6 +16,7 @@ import { placePlots } from './plots.js';
 import { placeRowGardens } from './anggarden.js';
 import { placeSurveyed, openGates } from './surveyed-edges.js';
 import { placeGardens } from './gardens.js';
+import { byPlanks } from '../bridges/plank-shore.js';
 import { placePlanters } from './planters.js';
 import { placePark } from './park.js';
 import { placeThickets } from './thicket.js';
@@ -88,7 +89,7 @@ export function* placeRows(ctx) {
   const free = (x, z, room = ROOM, byWall = 0, stone = false, wild = false) => {
     // All of these must hold, in whatever order: what costs next to nothing is asked first.
     for (const s of SQUARES) if (x > s[0] && x < s[2] && z > s[1] && z < s[3]) return false;
-    if (ctx.terraceAt?.(x, z)) return false; // the stone floor of a landmark
+    if (ctx.terraceAt?.(x, z) || byPlanks(x, z)) return false; // the stone floor of a landmark, the planks at Lindholmen's dock
     if (ctx.baysAt?.(x, z)) return false; // parking bays, and the asphalt round them
     for (const d of doors.at(x, z)) if (Math.hypot(d[0] - x, d[1] - z) < DOOR) return false;
     for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < ROOM) return false;
@@ -231,7 +232,7 @@ export function* placeRows(ctx) {
     yield;
   }
 
-  const rocks = yield* placeRocks(ctx, data.bedrock.bedrock, { free, crowded, skip: others, occupy: (x, z) => taken.insert([x, z], x, z, x, z) });
+  const rocks = yield* placeRocks(ctx, data.bedrock.bedrock, { free: (x, z, room) => !drives.on(x, z) && free(x, z, room), crowded, skip: others, occupy: (x, z) => taken.insert([x, z], x, z, x, z) });
   count.rock = rocks.length;
 
   // Beds on the lawns: two or three short rows beside each other.

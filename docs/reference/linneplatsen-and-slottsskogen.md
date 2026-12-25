@@ -55,7 +55,7 @@ At street level two floors in pale smooth stone `#a49c89` with a long row of caf
 A flat-roofed brick wing of 1977 (`#af886e`, sun) stands to the south. Around it an oak wood with boulders. *Game*: built after the architect's drawing (T52), see `anggarden.md`.
 
 **Annedalskyrkan**, 1908 to 1910 (-761,2236). Brown brick on grey granite with pale bands, near black against the sky. **A row of steep gables along the side**, a round
-apse, and a tall square tower that ends in a dark, rounded copper cap with clocks and a small lantern. *Game*: red brick, a green pointed spire, a plain long wall.
+apse, and a tall square tower that ends in a dark, rounded copper cap with clocks and a small lantern. *Game*: rebuilt after its measured roofs, see [annedalskyrkan.md](annedalskyrkan.md).
 
 **Plikt- och prövningsverket**, 1995 (-777,2025), from -838,2015 facing yaw 100. **Four floors**, smooth cream slabs about 1 m wide with thin joints `#b3aaa1`, rounded corners, a continuous band of windows on top,
 a curved entrance set back under it. *Game*: six floors of dark glass bands and red-brown brick.

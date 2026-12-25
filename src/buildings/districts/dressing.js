@@ -7,6 +7,7 @@
 import { ENTRANCES, LAMELLA, MODERN, PLAIN, WOOD, F_BRICK, F_RAISED, DOOR_SHIFT, HOME } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 import { dressKiosk } from './kiosks.js';
+import { dressTorpa } from './torpa-bays.js';
 import { tools } from './wall-art.js';
 
 const HIGH_ROW = 0.95, CLOSED = LAMELLA | (15 << 4); // m, height of the thin row; a wall without windows
@@ -19,6 +20,7 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT); // a window of a home
  */
 export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap, closed }) {
   if (d.kiosk) { dressKiosk(t, d.kiosk, { ax, ay, ux, uy, L, base, eaves, cap }); t.setNormal(uy, 0, ux); t.setColor(col); return; }
+  if (d.torpa) { dressTorpa(t, d.torpa, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, col, cap }); t.setNormal(uy, 0, ux); t.setColor(col); return; }
   if (d.ribbon ? bays < 1 : L < (d.min ?? 6) || bays < 3) return;
   const bw = L / bays, cell = eaves / floors, mid = Math.min(1.75, cell * 0.56), nx = uy, nz = ux;
   const at = (u, y, out, tu = 1, tv = 1, tl = 2, te = 9) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, tu, tv, tl, te);
