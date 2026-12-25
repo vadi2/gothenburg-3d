@@ -6,7 +6,7 @@ import { ShapeUtils, Vector2 } from 'three';
 import { paint } from '../../core/landmark-kit.js';
 import { LIT, ROOM, UNLIT, at, edges, wall } from './facade.js';
 
-const YELLOW = paint('#b3a57a', 'brick'), RED = paint('#a04f37', 'brick'), STONE = paint('#857d74', 'rubble'), SHEET = paint('#d6d9d6', 'copper'), SASH = paint('#6f322c', 0), SILL = paint('#5f342d', 0);
+const YELLOW = paint('#b4ab8c', 'brick'), RED = paint('#a04f37', 'brick'), STONE = paint('#857d74', 'rubble'), SHEET = paint('#d6d9d6', 'copper'), SASH = paint('#6f322c', 0), SILL = paint('#5f342d', 0);
 const DOOR = paint('#5b2f27', 'wood'), WHITE = paint('#dcdcd6', 0), LID = paint('#8d9498', 'copper'), IRON = paint('#2a2c2e', 0);
 const GAP = 1.25; // m between the windows of a group
 
