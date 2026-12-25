@@ -8,7 +8,7 @@ const JUMP = 6;     // of 255: how much the two may differ on average
 
 let city, exit = 0;
 try {
-  city = await cityPage({ t: 14 });
+  city = await cityPage({ draws: true, t: 14 });
   const views = await city.page.evaluate((next) => {
     const { THREE, scene, renderer } = window.__game.ctx, sky = scene.getObjectByName('sky');
     const W = 64, H = 36, target = new THREE.WebGLRenderTarget(W, H), pixels = new Uint8Array(W * H * 4);
