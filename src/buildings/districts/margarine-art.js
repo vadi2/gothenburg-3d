@@ -6,8 +6,8 @@ const FRAME = '#d9cfb8', STONE = '#8f897d', DOOR = '#6a3428';
 export const MARGARINE = {
   /** One gable, from the ground to the ridge. `upper` and `ground`: middles of the windows as parts of the width; `door`: that of a door in an arch of stone; `steps`: how the way up to it runs, 'out' or 'along' the wall;
    * `cellar`: middles of small windows at the foot; `pipe`: 1 for a funnel and a pipe at the left end, in the valley between two roofs; `pitch`: slope of the roof. */
-  margarine({ paint, brick, flat, quad, pane, box }, { wall, upper, ground, door, steps, cellar = [], pipe, pitch }, { L, foot, eaves }) {
-    const FLOOR = 1.4, band = 5.5, tiles = 9.7;
+  margarine({ t, at, ux, uy, paint, brick, flat, quad, pane, box }, { wall, upper, ground, door, steps, cellar = [], pipe, pitch }, { L, foot, eaves }) {
+    const FLOOR = 1.6, band = 6, tiles = 10.8;
     /** An upright window under a flat arch, `y1` at its sides. */
     const window = (m, w, y0, y1, rise = 0.18) => {
       const arch = (d, out) => quad([[m - w / 2 - d, y1], [m + w / 2 + d, y1], [m + w * 0.22, y1 + rise + d], [m - w * 0.22, y1 + rise + d]], out);
@@ -18,27 +18,32 @@ export const MARGARINE = {
     };
     brick(wall); flat(0, L, foot, eaves, 0.02);
     box(0, L, band - 0.15, band + 0.15, 0.09); // moulded bricks between the floors
-    for (const s of cellar) { paint(FRAME); flat(s * L - 0.45, s * L + 0.45, 0.35, 0.95, 0.04); pane(s * L - 0.38, s * L + 0.38, 0.42, 0.88, 0.055); }
-    for (const s of ground) window(s * L, 1, FLOOR + 1, FLOOR + 3.1);
-    for (const s of upper) window(s * L, 0.95, band + 1.1, band + 3.2);
+    for (const s of cellar) { paint(FRAME); flat(s * L - 0.45, s * L + 0.45, 0.45, 1.05, 0.04); pane(s * L - 0.38, s * L + 0.38, 0.52, 0.98, 0.055); }
+    for (const s of ground) window(s * L, 1, FLOOR + 1, FLOOR + 3.3);
+    for (const s of upper) window(s * L, 0.95, band + 1.2, band + 3.5);
     paint('#d6d2c4'); box(0, L, tiles, tiles + 0.9, 0.07); // glazed tiles, on which the name stood
-    for (const [m, y] of [[-1.05, 12], [0, 12.7], [1.05, 12]]) window(L / 2 + m, 0.62, 11, y, 0.12);
+    for (const [m, y] of [[-1.05, 13.2], [0, 13.9], [1.05, 13.2]]) window(L / 2 + m, 0.62, 12.2, y, 0.12);
     if (door) {
       const m = door * L, top = FLOOR + 2.3;
       paint(STONE); box(m - 0.95, m + 0.95, FLOOR, top, 0.12); quad([[m - 0.95, top], [m + 0.95, top], [m + 0.5, top + 0.75], [m - 0.5, top + 0.75]], 0.12);
       paint(DOOR); flat(m - 0.62, m + 0.62, FLOOR, top, 0.14); pane(m - 0.6, m + 0.6, top + 0.06, top + 0.3, 0.14);
       paint('#4a231b'); flat(m - 0.02, m + 0.02, FLOOR, top, 0.15);
       // A landing before the door, steps down from it, and a railing of iron.
-      const n = 7, rise = FLOOR / n, wide = 1.3, out = steps === 'out';
+      const n = 7, rise = FLOOR / n, low = FLOOR - (n - 1) * rise, wide = 1.3, out = steps === 'out';
       paint(STONE); box(m - 0.9, m + 0.9, foot, FLOOR, wide);
       for (let k = 1; k < n; k++) if (out) box(m - 0.9, m + 0.9, foot, FLOOR - k * rise, wide + k * 0.3, wide + (k - 1) * 0.3); else box(m + 0.9 + (k - 1) * 0.3, m + 0.9 + k * 0.3, foot, FLOOR - k * rise, wide);
       paint('#1f2122');
       const post = (u, y, o) => box(u - 0.025, u + 0.025, y, y + 0.95, o + 0.025, o - 0.025);
-      if (out) for (const u of [m - 0.85, m + 0.85]) { for (let k = 0; k < n; k++) post(u, FLOOR - k * rise, wide + k * 0.3 - 0.15); box(u - 0.025, u + 0.025, FLOOR + 0.92, FLOOR + 0.97, wide, 0.1); }
+      if (out) for (const u of [m - 0.85, m + 0.85]) { for (let k = 0; k < n; k++) post(u, FLOOR - k * rise, wide + k * 0.3 - 0.15); box(u - 0.025, u + 0.025, FLOOR + 0.92, FLOOR + 0.97, wide, 0.1);
+        for (const s of [-1, 1]) { // the rail down along the steps, seen from both sides
+          const e = wide + (n - 1) * 0.3, p = [[FLOOR + 0.9, wide], [low + 0.9, e], [low + 0.96, e], [FLOOR + 0.96, wide]];
+          t.setNormal(s * ux, 0, -s * uy); for (const [y, o] of s < 0 ? p : p.reverse()) at(u + s * 0.025, y, o); t.quad();
+        }
+      }
       else {
         for (let k = 0; k < n; k++) post(m + 0.75 + k * 0.3, FLOOR - k * rise, wide - 0.05);
         post(m - 0.85, FLOOR, wide - 0.05); box(m - 0.85, m + 0.8, FLOOR + 0.92, FLOOR + 0.97, wide - 0.02, wide - 0.08);
-        quad([[m + 0.75, FLOOR + 0.9], [m + 0.75 + (n - 1) * 0.3, 0.2 + 0.9], [m + 0.75 + (n - 1) * 0.3, 0.2 + 0.96], [m + 0.75, FLOOR + 0.96]], wide - 0.02);
+        quad([[m + 0.75, FLOOR + 0.9], [m + 0.75 + (n - 1) * 0.3, low + 0.9], [m + 0.75 + (n - 1) * 0.3, low + 0.96], [m + 0.75, FLOOR + 0.96]], wide - 0.02);
       }
     }
     // Carved boards along the edge of the roof: a broad one with a row of teeth under it, on brackets.

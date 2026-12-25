@@ -7,13 +7,13 @@ const boards = (walls, seed) => ({ style: LANDSHOVDING, walls: [walls], seed, ro
 const slab = (walls) => ({ style: LAMELLA, walls, brick: 1, roof: 'hipped', tiles: 1 });
 
 const works = { style: LAMELLA, plain: 1, walls: ['#96543f'], brick: 1, hall: 3 };
-/** The four gables towards the motorway, north to south: windows and doors as parts of the width of each. */
+/** The four gables towards the motorway, north to south: windows and doors as parts of the width of each. `drop` brings all to one level, 2.45 m above the sea: the pavement in front. */
 const PITCH = 0.95, FRONTS = [
-  { near: [2151.9, 1472.3], upper: [0.22, 0.5, 0.78], ground: [0.3, 0.7], cellar: [0.3, 0.7] },
-  { near: [2150.7, 1465.7], upper: [0.3, 0.7], ground: [0.76], door: 0.3, steps: 'along', pipe: 1 },
-  { near: [2149.4, 1459.1], upper: [0.3, 0.7], ground: [0.2, 0.5, 0.8], cellar: [0.5], pipe: 1 },
-  { near: [2148.2, 1452.4], upper: [0.3, 0.7], ground: [], door: 0.5, steps: 'out', pipe: 1 },
-].map((f) => ({ kind: 'margarine', to: [-1, 0], wall: '#96543f', pitch: PITCH, ...f }));
+  { drop: 1.59, near: [2151.9, 1472.3], upper: [0.22, 0.5, 0.78], ground: [0.3, 0.7], cellar: [0.3, 0.7] },
+  { drop: 1.1, near: [2150.7, 1465.7], upper: [0.3, 0.7], ground: [0.76], door: 0.3, steps: 'along', pipe: 1 },
+  { drop: 1.05, near: [2149.4, 1459.1], upper: [0.3, 0.7], ground: [0.2, 0.5, 0.8], cellar: [0.5], pipe: 1 },
+  { drop: 1.24, near: [2148.2, 1452.4], upper: [0.3, 0.7], ground: [], door: 0.5, steps: 'out', pipe: 1 },
+].map((f) => ({ kind: 'margarine', wall: '#96543f', pitch: PITCH, ...f }));
 
 export const LOOKS = {
   // Kvarteret Dromedaren, 1910 to 1930: towards Svangatan yellow boards on red brick, and at the corner two houses of 1981 in yellow brick.
@@ -37,11 +37,11 @@ export const LOOKS = {
   margarine: { ...works, roof: 'gabled', tiles: 1, pitch: PITCH, art: FRONTS },
   margarineNorth: { ...works, roof: 'gabled', tiles: 1, pitch: PITCH, wings: 1, art: FRONTS }, // with a gable towards the yard
   margarineSheet: { ...works, roof: 'gabled', sheet: '#a5605c', lights: 1 },
-  margarineFlat: { ...works, roof: 'flat', deck: ['#7d8488'], board: 0.3 },
-  margarineLow: { ...works, hall: 2, roof: 'flat', deck: ['#868a80'], board: 0.3 },
+  margarineFlat: { ...works, roof: 'flat' },
+  margarineLow: { ...works, hall: 2, roof: 'flat' },
   // The block of 1987 round its yard: smoother, more orange brick on a foot of concrete, and at Ånäsvägen a tower with a clock beside stairs behind glass.
   margarine1987: { ...works, walls: ['#8d4a2e'], hall: 0, fresh: 1, foot: [0.9, '#9b978d'], roof: 'gabled', sheet: '#a5605c', soffit: '#6e2f2b', eaves: 0.7,
-    art: [{ kind: 'glassStrip', to: [1, 0], near: [2301, 1437], part: [0.92, 1], min: 25, frame: '#5f7466' }] },
+    art: [{ kind: 'glassStrip', near: [2301, 1437], part: [0.92, 1], frame: '#5f7466' }] },
   margarineClock: { ...works, walls: ['#8d4a2e'], hall: 0, fresh: 1, foot: [0.9, '#9b978d'], roof: 'gabled', sheet: '#a5605c', soffit: '#6e2f2b', eaves: 0.3, pitch: 0.75, art: [{ kind: 'tileClock', to: [1, 0], y: 12.1, r: 0.85 }] },
   margarineYard: { ...works, hall: 2, walls: ['#a8603c'], roof: 'gabled', sheet: '#3f4041', lights: 1 }, // workshops of 1.5 floors in brighter brick
   // Ejdergatan and Ånäsvägen north of the works.
