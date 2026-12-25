@@ -27,7 +27,7 @@ const cuts = (h, rings) => rings.map((ring) => ({ ring, h, wall: '#e8e7e2', cap:
 const tentBay = (x, z, r, h, ground) => ({ ring: [x, -z + r, x - r, -z, x, -z - r, x + r, -z], h, ground, wall: '#ece7da', cap: '#e4e6e4', tent: { rise: r * 0.9, sheet: '#dfe3e3' }, ...(ground ? {} : { blind: 1 }) });
 const TORP = '#e0dac9', torp = (more) => ({ style: STONE, hall: 2, walls: [TORP], tiles: 1, sheet: '#4a545b', cap: '#66736f', shut: 1, ...more }), hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], ...more });
 
-const threeRoofs = (cells, more) => render(['#ded5c0'], { roof: 'hipped', felt: '#cd7a4c', cells, ...more });
+const threeRoofs = (cells, more) => render(['#ded5c0'], { roof: 'hipped', felt: '#cd7a4c', stack: 0, cells, ...more });
 const CELLS = { rows: 3, cols: 4, fill: [0.96, 0.96] }; // a field of solar cells
 const FELT = '#66737b', PLANTED = '#86733f';
 // The new quarter, on photos in sale adverts of 2025: terraces of cream brick whose roofs slope one way, and nine blocks of flats.
@@ -185,8 +185,8 @@ export const LOOKS = {
   kaWalker: { style: PLAIN, walls: ['#6b5a47'], well: '#6b5a47', roof: 'flat', cap: '#8a9297', felt: '#7f888e', plain: 1 }, // where the horses of the riding school walk in a ring, open in the middle; its walls are a guess
   // Three hipped roofs in a row that run into each other, solar cells on their southern slopes, and a round pavilion under paler red. Walls: a guess.
   kaThreeRoofsA: threeRoofs([
-    { at: [[3508.4, 553], [3511, 549.6], [3505.7, 545.4], [3503.2, 548.8]], rows: 4, cols: 4, fill: [0.96, 0.96] },
-    { at: [[3511, 549.6], [3513, 546.8], [3510.7, 545], [3508.7, 547.8]], rows: 2, cols: 3, fill: [0.96, 0.96] },
+    { at: [[3507.3, 554.5], [3509.9, 551.1], [3504.6, 546.9], [3502.1, 550.3]], rows: 4, cols: 4, fill: [0.96, 0.96] },
+    { at: [[3509.9, 551.1], [3511.9, 548.3], [3509.6, 546.5], [3507.6, 549.3]], rows: 2, cols: 3, fill: [0.96, 0.96] },
   ]),
   kaThreeRoofsB: threeRoofs([
     { at: [[3502.8, 561.7], [3507.9, 565.9], [3511.5, 563], [3505.6, 558.5]], rows: 3, cols: 6, fill: [0.96, 0.96] },
@@ -196,8 +196,8 @@ export const LOOKS = {
     { at: [[3507.6, 572.7], [3520, 582.6], [3520.9, 577.7], [3512.2, 571.1]], rows: 4, cols: 10, fill: [0.96, 0.96] },
     { at: [[3523.3, 582.7], [3527.5, 577.3], [3522.2, 577.5], [3522.4, 579.9]], rows: 3, cols: 5, fill: [0.96, 0.96] },
   ]),
-  kaRound: threeRoofs(undefined, { roof: 'pyramidal', pitch: 0.4, felt: '#cc6e66' }),
-  kaRoundLink: threeRoofs(undefined, { roof: 'gabled', pitch: 0.35, felt: '#cc6e66' }),
+  kaRound: threeRoofs(undefined, { roof: 'pyramidal', pitch: 0.4, felt: '#cc6e66', clay: [0.8, 0.6] }),
+  kaRoundLink: threeRoofs(undefined, { roof: 'gabled', pitch: 0.35, felt: '#cc6e66', clay: [0.8, 0.6] }),
   kaCorner: render(['#b8a57c'], { brick: 1 }), // between two slabs of yellow brick
   kaFlat: { style: LAMELLA, walls: ['#b09a78'], brick: 1, roof: 'flat', cap: '#6d6f70', plain: 1 }, // the gym of the school, and the nursing home at Töpelsgatan
   // Broströmsgården, 1972: one floor round a yard, white brick that was rendered after 2000, a low saddle roof of black felt.
@@ -556,6 +556,7 @@ export function settle(buildings) {
     const doors = b.look?.startsWith('ka') && houseAt(DOORS, b.r[0]);
     if (doors) b.doors = doors[2];
     if (stood) b.tops = topsOf(stood[2]);
+    if (/^ka(ThreeRoofs|Round)/.test(b.look)) b.panes = ''; // no roof windows on the photo
   }
   return found;
 }

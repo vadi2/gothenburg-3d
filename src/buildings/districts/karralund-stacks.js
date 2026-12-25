@@ -72,6 +72,8 @@ export const STACKS = [
   [3269, -110, [[3271.4, -127.7], [3273.1, -112.6], [3275.0, -95.7], [3268.1, -126.2], [3269.5, -110.7, 1], [3271.5, -95.3, 1], [3269.4, -128.2], [3270.4, -119.1], [3271.3, -101.5], [3273.6, -92.2], [3266.4, -113.1, 2.8, 2.3, '#a08c70']]],
   [3323, -57, [[3322.1, -68.5], [3327.2, -45.8], [3319.4, -70.5]]],
   [3508.8, 559.4, [[3505.2, 555.9], [3507.7, 558.2]]], // the middle one of the three hipped roofs
+  [3517.4, 573.2, [[3514, 577]]], // the southern one
+  [3301, 715, [[3310.4, 702.3], [3306.7, 706.8], [3295.5, 720.5], [3291.6, 725.3]]], // Töpelsgatan
 ];
 
 const UP = 1.3, OVER = 1, SLOPE = 0.45, DEEP = 3; // metres: a chimney above the roof in its middle, a box above its highest side, a dormer from its front back into the roof; SLOPE: how steep these roofs are, roughly
