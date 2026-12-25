@@ -35,6 +35,7 @@ export const LOOKS = {
   brodhen: { style: LAMELLA, felt: '#93807a', walls: ['#ab9a76'], brick: 1, roof: 'hipped', plain: 1 },
   pumpStation: { style: LAMELLA, felt: RED, walls: ['#ad9668'], brick: 1, roof: 'hipped', pitch: 0.7, hall: 1, plain: 1 },
   // Johannebergsskolan, 1950.
+  johaGym: { style: LAMELLA, walls: ['#b59a6d'], brick: 1, roof: 'flat', cap: '#4b5054', deck: ['#7b8084'], plain: 1, noPlant: 1 }, // the school's gym
   johaSchool: { style: LAMELLA, felt: RED, walls: ['#b59a6d'], brick: 1, roof: 'gabled', plain: 1 },
   johaSchoolCorner: { style: LAMELLA, felt: RED, walls: ['#b59a6d'], brick: 1, roof: 'gabled', bend: 1, plain: 1 },
   // Student homes in a ring round the water tower: brown-red brick under dark grey sheet.
@@ -62,7 +63,7 @@ const HOUSES = [
   // Olof Rudbecksgatan.
   [1086, 1685, 'rudbeck'], [1106, 1720, 'rudbeck'], [1122, 1747, 'rudbeck'], [1145, 1820, 'rudbeck'],
   // Brodhéns minne, the pump station, the school, the student house round the water tower.
-  [873, 1645, 'brodhen'], [900, 1686, 'brodhen'], [1153, 1684, 'pumpStation'], [1045, 1812, 'johaSchool'], [1012, 1830, 'johaSchool'], [998, 1842, 'johaSchoolCorner'], [1013, 1870, 'johaSchool'], [1083, 1865, 'johaSchool'], [1081, 1825, 'johaSchool'], [1018, 1753, 'towerRing'],
+  [873, 1645, 'brodhen'], [900, 1686, 'brodhen'], [1153, 1684, 'pumpStation'], [1045, 1812, 'johaSchool'], [1012, 1830, 'johaSchool'], [998, 1842, 'johaSchoolCorner'], [1013, 1870, 'johaSchool'], [1083, 1865, 'johaSchool'], [1081, 1825, 'johaGym'], [1018, 1753, 'towerRing'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
