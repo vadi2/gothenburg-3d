@@ -26,7 +26,7 @@ export default {
   async init(ctx) {
     const { THREE, scene, camera } = ctx, reach = REACH[ctx.quality] ?? REACH.standard, fewer = FEWER[ctx.quality] ?? FEWER.standard;
     if (!ctx.terrain) return;
-    const plant = flower(THREE), spikes = spiked(THREE, ctx.quality === 'cinematic'), petals = flowerMaterial(THREE), soil = moundMaterial(THREE), rand = rng(1842), places = [];
+    const plant = flower(THREE), [spikes, farSpikes] = (ctx.quality === 'cinematic' ? ['fine', 'plain'] : ['plain', 'far']).map((level) => spiked(THREE, level)), petals = flowerMaterial(THREE), soil = moundMaterial(THREE), rand = rng(1842), places = [];
     ctx.prepare(likeMesh(petals));
     for (const bed of BEDS) {
       let place = places.find((p) => Math.hypot(p.x - bed.x, p.z - bed.z) < PLACE);
@@ -71,7 +71,7 @@ export default {
         mesh.userData.noTile = true;
         mesh.computeBoundingSphere();
         scene.add(mesh);
-        return { mesh, all: list.length };
+        return { mesh, all: list.length, shape, far: shape === spikes ? farSpikes : shape };
       });
       ctx.stats.parkFlowers += plants.length;
       place.plants = place.rings = null;
@@ -84,7 +84,7 @@ export default {
       for (const p of places) {
         const above = y - ctx.heightAt(p.x, p.z), d = Math.hypot(p.x - x, p.z - z, Math.max(0, above)), near = d < reach + 20;
         if (!p.meshes) { if (near && settled > 2 && (!p.bed || ctx.planters)) plantOut(p); continue; } // seen from the next frame on
-        for (const { mesh, all } of p.meshes) { mesh.visible = near && above < MAX_ABOVE; mesh.count = d < fewer ? all : Math.round(all * 0.45); }
+        for (const { mesh, all, shape, far } of p.meshes) { mesh.visible = near && above < MAX_ABOVE; mesh.count = d < fewer ? all : Math.round(all * 0.45); mesh.geometry = d < fewer ? shape : far; }
       }
     });
   },
@@ -139,9 +139,10 @@ export function flower(THREE) {
   return g;
 }
 
-/** Another plant, 0.3 m high: narrow leaves and upright stems, each with a spike of small blossoms, as of sage and catmint. 519 triangles if fine, otherwise 135. */
-function spiked(THREE, fine) {
-  const LEAVES = fine ? 14 : 10, STEMS = fine ? 9 : 7, UP = fine ? 13 : 7, wide = fine ? 1 : 1.5; // UP: blossoms on a stem; wide: their size
+const SPIKED = { fine: [14, 9, 13, 1], plain: [10, 7, 7, 1.5], far: [6, 5, 3, 2.4] }; // leaves, stems, blossoms on a stem, their size: 519, 135 and 53 triangles
+/** Another plant, 0.3 m high: narrow leaves and upright stems, each with a spike of small blossoms, as of sage and catmint. Blossoms are larger where there are fewer. */
+function spiked(THREE, level) {
+  const [LEAVES, STEMS, UP, wide] = SPIKED[level], fine = level === 'fine';
   const rand = rng(77), pos = [], nor = [], bloom = [], P = (list, n, b) => { for (const v of list) { pos.push(...v); nor.push(...n); bloom.push(b); } };
   for (let i = 0; i < LEAVES; i++) { // leaves: blades that bend outwards
     const a = i * 2.4 + rand() * 0.5, c = Math.cos(a), s = Math.sin(a), l = 0.05 + 0.06 * rand(), y = 0.1 + 0.07 * rand(), w = 0.007, n = [c * 0.4, 0.9, s * 0.4];
