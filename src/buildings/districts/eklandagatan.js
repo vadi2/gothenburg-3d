@@ -10,13 +10,16 @@ const BLOCK = { style: LAMELLA, walls: ['#85523f', '#7d4d3e'], brick: 1, roof: '
 const hall = (d, walls, skin) => ({ at: [1076.2 + d, 1818.95 + d / 3, 1084.75 - d / 3, 1814.15 + d, 1093.3 - d, 1826.7 - d / 3, 1084.5 + d / 3, 1831.9 - d], walls, skin });
 const HALL = [hall(0, 2.8, 'straw'), hall(0.12, 2.9, 'steel')];
 
+// Nos. 33 to 35: a thin pale band at every floor over the first, broken off where the windows of the two stairs stand half a floor lower.
+const FRONT = [0.95, 0.31], COURSE = { kind: 'course', hex: '#b1b1ad', out: 0.05, at: [2, 3, 4, 5, 6].map((k) => [3 * k - 0.1, 0.14]) };
+
 export const LOOKS = {
   // Nos. 23 to 25, 1934: pale render over a grey floor of shops, black balconies.
   eklaPlaster: { style: LAMELLA, walls: ['#d6d6c3'], roof: 'flat', cap: '#45403d', board: 0.3, foot: [3.7, '#8b8e8c'], balcony: { cols: ['#303234'], every: 3, min: 9 } },
   // No. 29, 1935: red brick, the windows close together in long bands.
   eklaBands: { style: LAMELLA, walls: ['#7c4c3e'], brick: 1, roof: 'hipped', tight: 1, balcony: { cols: ['#c9c2b4'], every: 4, min: 9 } },
-  // Nos. 33 to 35, 1934: red brick over a white ground floor.
-  eklaBrick: { style: LAMELLA, walls: ['#754a3e'], brick: 1, roof: 'hipped', foot: [3.5, '#d9d8d3'], balcony: { cols: ['#5c4a42'], every: 4, min: 9 } },
+  // Nos. 33 to 35, 1934: brown-red brick with thin pale bands at every floor, over a white floor of shops. The street climbs a whole floor along the front, so that floor ends in the south.
+  eklaBrick: { style: LAMELLA, walls: ['#8f7168'], brick: 1, roof: 'hipped', street: 1, foot: [3, '#d9d8d3'], art: [{ ...COURSE, skip: FRONT }, ...[[0, 0.3125], [0.375, 0.8125], [0.875, 1]].map((part) => ({ ...COURSE, to: FRONT, part }))], balcony: { cols: ['#5c4a42'], every: 4, min: 9 } },
   // No. 45: white, with dark window frames.
   eklaWhite: { style: LAMELLA, walls: ['#dfded8'], roof: 'hipped', balcony: { cols: ['#39413c'], every: 3, min: 9 } },
   // The two blocks round large courtyards, 1934 to 1946: six floors of red brick under tiles of
@@ -50,7 +53,7 @@ export const LOOKS = {
 // Middle of each house on the map (x east, z south, metres), its look, and its height in decimetres where the map only guesses it.
 const HOUSES = [
   // Eklandagatan 23 to 45, west side.
-  [1183, 1622, 'eklaPlaster'], [1204, 1684, 'eklaBands'], [1223, 1746, 'eklaBrick'], [1254, 1872, 'eklaWhite'],
+  [1183, 1622, 'eklaPlaster'], [1204, 1684, 'eklaBands'], [1223, 1746, 'eklaBrick', 210, 1, 0, 7], [1254, 1872, 'eklaWhite'],
   // Eklandagatan 40 to 50 and Kristinehöjdsgatan: two whole blocks, house by house (pipeline/blocks/krokslatt.py).
   [1316, 1779, 'eklaDormers'], [1329, 1891, 'eklaDormers'], [1357, 1890, 'eklaDormers'], [1278, 1770, 'eklaBlock'], [1307, 1848, 'eklaBlock'], [1314, 1869, 'eklaBlock'], [1285, 1791, 'eklaBlock'], [1300, 1829, 'eklaBlock'],
   [1292, 1810, 'eklaBlock'], [1331, 1810, 'eklaDormers'], [1354, 1871, 'eklaDormers'], [1342, 1841, 'eklaDormers'], [1348, 1856, 'eklaBlock'], [1337, 1826, 'eklaDormers'], [1290, 1763, 'eklaDormers'], [1405, 1760, 'eklaDormers'],
