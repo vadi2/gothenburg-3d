@@ -65,6 +65,8 @@ const MAX_GROVE = 1.25;  // how much denser than average a grove can get
 const LETTERS = [0, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 25], SQUARE = 10, WEST = -4000, NORTH = -3000;
 const WOOD = 1;          // raster: a wood
 const PER_HA = 135, BIRCHES = 0.26; // trees filled in there, and the share of birches among them
+// A low wood closes its roof too: its trees stand closer and spread wider, the more so the lower it is than this (m). At most so much.
+const CLOSES = 13, CLOSER = 1.7, WIDER = 1.4;
 // A crown is as wide as its neighbours leave it. The widest are fitted to the canopy seen from space in six parks: with these, crowns cover
 // about two thirds of it, and little of the open ground. Along streets crowns are cut back; in a closed belt they spread.
 const REACH = [3.7, 2.4, 2.4], WIDEST = [1.1, 1.6, 1], NARROWEST = 0.55, CUT_BACK = 0.8, SPREADING = 1.25; // m at size 1, and times that: linden, birch, spruce
@@ -292,7 +294,8 @@ function* plant(mask, mapped, ctx, segments, tall) {
       if (d < a) { c = b; b = a; a = d; } else if (d < b) { c = b; b = d; } else c = d;
     }
     t.room = (0.9 * Math.sqrt(c)) / own; // at most 1.8
-    t.wide = Math.max(NARROWEST, Math.min(WIDEST[t.sp] * (t.street ? CUT_BACK : t.closed ? SPREADING : 1), t.room));
+    const low = mask.at(t.x, t.z) === WOOD ? Math.min(WIDER, Math.max(1, CLOSES / t.high)) : 1;
+    t.wide = Math.max(NARROWEST, Math.min(WIDEST[t.sp] * (t.street ? CUT_BACK : t.closed ? SPREADING : low), t.room));
   }
   /**
    * Which of the broad-leaved shapes it has. A tree with room around it, or at the edge of a wood, has leaves almost to the ground; inside a wood
@@ -457,12 +460,13 @@ function* plant(mask, mapped, ctx, segments, tall) {
     for (let x = mask.minx; x < mask.maxx; x += STEP) {
       const px = x + grid() * STEP, pz = z + grid() * STEP, roll = grid();
       const h = mask.at(px, pz) === WOOD && !byArbour(px, pz) && tall(px, pz);
-      if (!h || roll > PER_HA * MAX_GROVE * share) continue; // cheap reject before the noise
+      const full = PER_HA * Math.min(CLOSER, Math.max(1, CLOSES / h));
+      if (!h || roll > full * MAX_GROVE * share) continue; // cheap reject before the noise
       // Under a closed roof of leaves the trees stand evenly.
       const lump = noise(px / 38, pz / 38);
       const grove = Math.min(MAX_GROVE, Math.max(0.35, lump * 4));
       const there = dense.at(px, pz) * 9.8; // mapped trees per hectare around here
-      if (roll > (PER_HA * grove - there) * share || crowded(px, pz, 3.2)) continue;
+      if (roll > (full * grove - there) * share || crowded(px, pz, 3.2)) continue;
       rand = from(Math.round(px * 10), Math.round(pz * 10));
       const k = patch(px, pz, 0.6);
       const stood = trees.length;
