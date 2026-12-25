@@ -16,7 +16,7 @@ import {
   TILE_ROOF, METAL_ROOF, clay, depthOf, verdigris, STEP, BALCONY, GLASS, PLANT,
 } from './colours.js';
 import { LOOKS } from './suburbs.js';
-import { hipRoof } from './hip-roof.js';
+import { hipBelow, hipRoof, ridgesOf } from './hip-roof.js';
 import { nested, chance, classify, isLow, isMeasured, storeys, HAGA, ARENAS, ROWS } from './classify.js';
 import { TileBuffer } from './tile-buffer.js';
 import { atticWindows, crossCuts, drawAttic, eaveCuts, gabledRoof, noSlivers, upperWindows, wingPlans } from './gables.js';
@@ -27,7 +27,7 @@ import {
   sideOf, rowOfLights, dormer, stackTop, cornerTower, pointedRoof, gabledBay,
   roofPlanes, hipEnd,
 } from './roofs.js';
-import { roofWorks } from './roof-works.js';
+import { fireWall, roofWorks } from './roof-works.js';
 import { dress } from './districts/dressing.js';
 import { fronton } from './districts/fronton.js';
 import { wallArt } from './districts/wall-art.js';
@@ -80,7 +80,7 @@ export const extruder = {
     const t = new TileBuffer();
     const IRON = new THREE.Color('#1d1f20'), soffitCol = new THREE.Color(SOFFIT), cornice = new THREE.Color(), cap = new THREE.Color();
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
-    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0, hipped = 0, runOn = 0, winged = 0, decks = 0;
+    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0, hipped = 0, runOn = 0, winged = 0, decks = 0, chimneys = 0, fires = 0;
     const stacks = [], glazed = [], irons = [], doorsteps = [], canopies = []; // see addNearby
     const ramps = []; // outlines of those with a handrail, and of garages built against a house (terrace.js)
     const entrances = []; // x, z of the middle of every door at ground level
@@ -98,7 +98,7 @@ export const extruder = {
       tiles: meshes, stacks: new Float32Array(stacks), glazed: new Float32Array(glazed), irons: new Float32Array(irons), doorsteps: new Float32Array(doorsteps), canopies: new Float32Array(canopies), entrances: new Float32Array(entrances), edges: new Float32Array(edges), ramps, gateTops, walls,
       stats: {
         buildingsGuessedHeight: guessed, buildingsPitchedRoof: pitched, balconies, ironBalconies: irons.reduce((a, n, i) => a + (i % STACK === 7 ? n : 0), 0), doorsteps: doorsteps.length / STACK,
-        entrances: canopies.length / STACK, parapets, flatRoofsWithoutParapet: bare, roofPlant: plant, hippedRoofs: hipped, joinedRoofs: runOn, wingedRoofs: winged, roofsWithDeck: decks, nested: within.size,
+        entrances: canopies.length / STACK, chimneys, fireWalls: fires, parapets, flatRoofsWithoutParapet: bare, roofPlant: plant, hippedRoofs: hipped, joinedRoofs: runOn, wingedRoofs: winged, roofsWithDeck: decks, nested: within.size,
       },
     };
 
@@ -824,7 +824,15 @@ export const extruder = {
               look?.frontons,
             );
           }
-          const stacked = !b.tops && (homes || style === LAMELLA) && look?.stack !== 0 ? addStacks(top, yT, area, roof.hip ? roof.hip.slope * 1.1 + 0.3 : 0) : [];
+          let stacked = [];
+          if (!b.tops && !look?.fresh && (homes || style === LAMELLA) && look?.stack !== 0) {
+            if (roof.hip) {
+              const { hip } = roof, crest = yT + hip.slope * hip.depth, ridges = ridgesOf(hip).map(([x, y, u, v, d, e]) => [x, y, u, v, crest - d, crest - e]);
+              const against = style === LANDSHOVDING ? fireWalls(ridges, (z) => (z - yE) / hip.slope, (x, y) => { const d = hipBelow(hip, x, y); return d === null ? d : crest - d; }) : [];
+              // A deep house with a short ridge has more than one chimney too.
+              if (!look?.stacks) stacked = ridgeStacks(ridges, homes ? 9 : 16, against, Math.min(3, Math.round(area / 300)));
+            } else stacked = addStacks(top, yT, area);
+          }
           if (area > PLANT_AREA && !roof.hip && style !== LANDSHOVDING && !look?.noPlant) plant += addPlant(top, yT, area * 0.6, seed, j, null, false, stacked);
           t.setColor(look?.skirt ? roofCol.set(look.skirt[2]) : roofCol); t.setFac(look?.skirt && (yardSide || look.tiled) ? ROOF_METAL : roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }
@@ -1024,10 +1032,10 @@ export const extruder = {
         }
       }
 
-      // ---- chimneys along the ridge
+      // ---- chimneys along the ridges
       if (look?.stacks && roof.kind !== 'flat' && !roof.wings) addStackRows(t, look.stacks, { ring: outer, roof, eaves: yE, up: upAt, cap, seed });
       else if (
-        roof.box
+        (roof.box || roof.wings)
         && !mh
         && !look?.fresh
         && !look?.pairs
@@ -1038,14 +1046,10 @@ export const extruder = {
         && (area > 60 || look?.hearth)
         && (homes || style === WOOD || style === LAMELLA)
       ) {
-        const { cx, cy, ax, ay, hl } = roof.box;
-        const count = homes ? Math.min(style === STONE ? 5 : 3, Math.max(1, Math.round(hl / 6))) : style === LAMELLA ? Math.min(4, Math.max(1, Math.round(hl / 9))) : 1;
-        stackLook();
-        for (let q = 0; q < count; q++) {
-          const s = count === 1 ? (j2 - 0.5) * hl : ((q + 0.5) / count * 2 - 1 + (chance2(q) - 0.5) * 0.5 / count) * hl * 0.94, px = cx + ax * s, py = cy + ay * s;
-          const y = yE + upAt(px, py, 0), hu = count === 1 ? 0.55 : 0.45 + 0.4 * chance2(q + 9);
-          chimney(t, px, py, ax, ay, hu, 0.4, y - 0.8, y + 0.9);
-        }
+        const lines = (roof.wings ?? [roof.box]).map(({ cx, cy, ax, ay, hl, hw }) => { const z = yE + upAt(cx, cy, 0); return [cx - ax * hl, cy - ay * hl, cx + ax * hl, cy + ay * hl, z, z, hw]; });
+        const against = style === LANDSHOVDING ? fireWalls(lines, (z, line) => line[6], (x, y) => yE + upAt(x, y, 0)) : [];
+        for (const line of lines) line.length = 4; // chimneys stand on the ends of a hipped roof too, where it is lower
+        if (style === WOOD) ridgeStacks(lines.slice(0, 1), Infinity); else ridgeStacks(lines, homes ? 9 : 16, against);
       }
 
       /** Blocks on top of each other, each a little smaller than the one below. */
@@ -1081,29 +1085,88 @@ export const extruder = {
         return true;
       }
 
-      /** Bricks, or sheet in the colour of the roof. */
+      /** Bricks, or sheet: in the colour of a sheet roof, black on a tiled one. */
       function stackLook() {
         const clad = homes && j2 > 0.6;
-        if (clad) col.copy(roofCol); else col.set(BRICK[Math.floor(j3 * 3)]);
+        if (clad) col.copy(roofStyle === ROOF_TILE ? cap.set('#3d3b39') : roofCol); else col.set(BRICK[Math.floor(j3 * 3)]);
         t.setColor(col); t.setFac(PLAIN, seed, 1, (clad ? 0 : F_BRICK) | F_RAISED);
       }
 
-      /** Chimneys a little way in from the edge of `rs`, the flat middle of a roof or the upper roof over a foot: there they stand `lift` higher; on a joined roof, which has next to no flat middle, on the ridge itself. */
-      function addStacks(rs, y, area, lift = 0) {
-        if (look?.fresh || look?.stacks) return []; // flats of after 2000 have no chimneys, and those with `stacks` get theirs from addStackRows()
-        const r = rs[0], n = r.length, ridge = roof.joined, off = ridge ? 0 : 1.1, most = Math.min(style === STONE ? 7 : 4, Math.ceil(area / 180)), put = [];
-        stackLook();
-        for (let i = 0; i < n && put.length < most; i += 2) {
-          const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), ax = (r[k] - r[i]) / L, ay = (r[k + 1] - r[i + 1]) / L;
-          for (let u = 3 + 4 * chance2(i); u < L - 2 && put.length < most; u += 9 + 4 * chance2(i + u)) {
-            const hu = 0.4 + 0.5 * chance2(i + u * 3), px = r[i] + ax * u - ay * off, py = r[i + 1] + ay * u + ax * off;
-            if ((!ridge && !clearOf(rs, px, py, 0.7)) || put.some(([x, z]) => Math.hypot(x - px, z - py) < 6)) continue;
+      /**
+       * A long landshövdingehus is a row of houses, 16 m or so each: where one ends a wall against fire stands up through the roof, from the eaves on one side to those on the other.
+       * `ridges`: [x, y, x, y, height of each end], `runOf(height, ridge)`: metres from there to the eaves, `heightIn(x, y)`: height of the roof, null if not known. Returns where they stand.
+       */
+      function fireWalls(ridges, runOf, heightIn) {
+        const put = [];
+        t.setColor(col.copy(roofCol).lerp(cap.set('#2f2e2d'), 0.8)); t.setFac(PLAIN, seed, 1, F_RAISED);
+        for (const ridge of ridges) {
+          const [x, y, u, v, z0, z1] = ridge, L = Math.hypot(u - x, v - y), n = Math.round(L / 16), ax = (u - x) / L, ay = (v - y) / L;
+          for (let q = 1; q < n; q++) {
+            const px = x + (u - x) * q / n, py = y + (v - y) * q / n, z = z0 + (z1 - z0) * q / n, run = runOf(z, ridge);
+            // Only where both slopes run down to the eaves without a valley, and the house is as deep as that.
+            const free = [-0.95, -0.7, -0.4, 0, 0.4, 0.7, 0.95].every((s) => {
+              const sx = px - ay * run * s, sy = py + ax * run * s, there = heightIn(sx, sy);
+              return rings.every((r, i) => inside(r, sx, sy) === !i) && (there === null || Math.abs(there - z + (z - yE) * Math.abs(s)) < 0.2);
+            });
+            if (!free) continue;
+            fireWall(t, px, py, ax, ay, run, z, z - yE);
             put.push([px, py]);
-            const up = 1.1 + 0.6 * chance2(u) + lift;
-            chimney(t, px, py, ax, ay, hu, 0.36, y - (ridge ? 0.6 : 0.1), y + up);
-            if (style === STONE) stackTop(t, px, py, ax, ay, hu, 0.36, y + up);
           }
         }
+        fires += put.length;
+        return put;
+      }
+
+      /**
+       * Chimneys on `ridges` [x, y, x, y, height of each end if the roof does not know it], one to every `apart` metres of all of them together and at least `least`: a long block has as many as it has
+       * stairwells. None stands in one of `walls`, the walls against fire.
+       */
+      function ridgeStacks(ridges, apart, walls = [], least = 1) {
+        const long = ridges.map(([x, y, u, v]) => Math.hypot(u - x, v - y)), total = long.reduce((p, q) => p + q, 0), n = Math.max(1, least, Math.round(total / apart)), put = [];
+        stackLook();
+        for (let q = 0; q < n; q++) {
+          let at = total * (n === 1 ? 0.25 + 0.5 * j2 : (q + 0.5 + (chance2(q) - 0.5) * 0.4) / n), k = 0;
+          while (k < ridges.length - 1 && at > long[k]) at -= long[k++];
+          const [x, y, u, v, z0, z1] = ridges[k], L = long[k] || 1, ax = (u - x) / L, ay = (v - y) / L, hu = n === 1 ? 0.55 : 0.45 + 0.4 * chance2(q + 9);
+          // Not in a wall against fire but beside it, not past the end of the roof on a crooked house, and not where two wings meet; else in the middle of the ridge, if it fits there.
+          const room = hu + 0.3, to = (px, py) => Math.hypot(px - x - ax * at, py - y - ay * at), wall = walls.find(([a, c]) => to(a, c) < room);
+          if (wall) {
+            const w = (wall[0] - x) * ax + (wall[1] - y) * ay, side = at < w ? -room : room;
+            at = w + side > room && w + side < L - room ? w + side : w - side;
+          }
+          at = L > 2 * room ? Math.min(L - room, Math.max(room, at)) : L / 2;
+          const fits = () => [-hu, 0, hu].every((d) => inside(outer, x + ax * (at + d), y + ay * (at + d))) && walls.every(([a, c]) => to(a, c) > hu + 0.17) && put.every(([a, c]) => to(a, c) >= 4);
+          if (!fits()) { at = L / 2; if (!fits()) continue; }
+          const px = x + ax * at, py = y + ay * at, foot = z0 === undefined ? yE + upAt(px, py, 0) : z0 + (z1 - z0) * at / L;
+          put.push([px, py]);
+          chimney(t, px, py, ax, ay, hu, 0.4, foot - 0.8, foot + 0.9);
+          if (style === STONE) stackTop(t, px, py, ax, ay, hu, 0.4, foot + 0.9);
+        }
+        chimneys += put.length;
+        return put;
+      }
+
+      /** Chimneys a little way in from the edges of `rs`, the flat middle of a roof; on a joined roof, which has next to no flat middle, on the ridge itself. */
+      function addStacks(rs, y, area) {
+        if (look?.fresh || look?.stacks) return []; // flats of after 2000 have no chimneys, and those with `stacks` get theirs from addStackRows()
+        const ridge = roof.joined, off = ridge ? 0 : 1.1, spots = [];
+        for (const [i0, r] of rs.entries()) for (let i = 0; i < r.length; i += 2) {
+          const k = (i + 2) % r.length, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), ax = (r[k] - r[i]) / L, ay = (r[k + 1] - r[i + 1]) / L;
+          for (let u = 3 + 4 * chance2(i + i0); u < L - 2; u += 9 + 4 * chance2(i + u)) {
+            const px = r[i] + ax * u - ay * off, py = r[i + 1] + ay * u + ax * off;
+            if ((ridge || clearOf(rs, px, py, 0.7)) && !spots.some(([x, z]) => Math.hypot(x - px, z - py) < 6)) spots.push([px, py, ax, ay]);
+          }
+        }
+        // Spread over the whole roof, not one after the other from its first corner.
+        const n = Math.min(spots.length, Math.ceil(area / (homes ? 100 : 240))), put = [];
+        stackLook();
+        for (let q = 0; q < n; q++) {
+          const [px, py, ax, ay] = spots[Math.floor((q + 0.5) * spots.length / n)], hu = 0.4 + 0.5 * chance2(q * 3), up = 1.1 + 0.6 * chance2(q);
+          put.push([px, py]);
+          chimney(t, px, py, ax, ay, hu, 0.36, y - (ridge ? 0.6 : 0.1), y + up);
+          if (style === STONE) stackTop(t, px, py, ax, ay, hu, 0.36, y + up);
+        }
+        chimneys += put.length;
         return put;
       }
 

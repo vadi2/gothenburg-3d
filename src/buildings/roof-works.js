@@ -1,4 +1,4 @@
-// What stands on flat roofs: north-lights in rows, long low ridges, plant, solar panels, planted beds. Where and what: `works` of a look.
+// What stands on flat roofs: north-lights in rows, long low ridges, plant, solar panels, planted beds, walls against fire. Where and what: `works` of a look.
 // Every piece stands on four corners A, B, C, D and may have walls and a ridge that runs along A-B. A table of pieces: districts/torpa-roofs.js, kalltorp-roofs.js.
 import { F_RAISED, PLAIN, ROOF_FLAT, ROOF_GLASS, ROOF_METAL } from './styles.js';
 
@@ -41,6 +41,20 @@ export function roofWorks(t, col, works, y, seed) {
       }
       if (walls) for (const v of [v0, v1]) slab(t, [P(0, v, 0), P(1, v, 0), P(1, v, walls), P(0, v, walls)], mid);
     }
+  }
+}
+
+/**
+ * The top of a wall against fire that crosses a pitched roof, covered with sheet: from x, y (metres east and north) on the ridge down both slopes.
+ * `ax`, `ay`: the direction of the ridge, `run`: metres from it to the eaves, `z`: its height, `fall`: how much lower the eaves lie.
+ */
+export function fireWall(t, x, y, ax, ay, run, z, fall) {
+  const half = 0.17, up = 0.28;
+  for (const side of [-1, 1]) {
+    const P = (u, v, h) => [x + ax * u * half - ay * side * run * v, z - fall * v + h, -(y + ay * u * half + ax * side * run * v)], mid = P(0, 0.5, 0);
+    slab(t, [P(-1, 0, up), P(1, 0, up), P(1, 1, up), P(-1, 1, up)], mid);
+    for (const u of [-1, 1]) slab(t, [P(u, 0, 0), P(u, 1, 0), P(u, 1, up), P(u, 0, up)], mid);
+    slab(t, [P(-1, 1, 0), P(1, 1, 0), P(1, 1, up), P(-1, 1, up)], mid);
   }
 }
 
