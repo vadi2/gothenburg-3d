@@ -2,9 +2,9 @@
 // Build first (npm run build). Usage: node tests/far-shore.mjs
 import { cityPage } from './lib/city-page.mjs';
 
-const SEEN = 900;             // pixels of 1280 x 720 that the far houses change by more than NOTICED of 255, looking down the river from Hisingsbron
-const NOTICED = 6, LAMPS = 25; // pixels at night that are warmer than the haze by WARM
-const WARM = 25, MOST = 250_000; // triangles
+const SEEN = 900, NOTICED = 6; // pixels of 1280 x 720 that the far houses change by more than NOTICED of 255, looking down the river from Hisingsbron
+const LAMPS = 25, WARM = 25;   // pixels at night that are redder than the haze by more than WARM
+const MOST = 250_000;          // triangles
 let city, exit = 0;
 const check = (name, ok, detail) => { if (!ok) exit = 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${detail}`); };
 

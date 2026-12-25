@@ -19,7 +19,7 @@ import { numbers } from './far-shapes.js';
 export const CLEAR = readQuality() === 'cinematic' ? 2200 : 1600;
 export const SIGHT = 3.2;     // times fog.far; there even a tower is lost
 export const HANDOVER = 0.58; // times fog.far: from here on only the far version, which carries the attribute
-const TALL = 48;              // m from foot to top
+export const TALL = 48;       // m from foot to top
 const AT_ONCE = 4000;         // corners per step
 
 /** Air over land, seen at a slope of `down` from `aloft`: darker and bluer than the horizon. Also the dome's, below the horizon. */
@@ -62,9 +62,9 @@ vec3 airShade() {
 }
 // The land is never quite lost in dry air, until it ends: beyond the reach of the fog stand the plain houses of sky-far-city.js.
 float airMost() {
-  float street = OPEN * ( 1.0 - smoothstep( 1600.0, 5600.0, vFogDepth ) ), aloft = 0.18 * ( 1.0 - smoothstep( 2600.0, 4800.0, vFogDepth ) );
+  float street = 0.4 * ( 1.0 - smoothstep( 1600.0, 5600.0, vFogDepth ) ), aloft = 0.18 * ( 1.0 - smoothstep( 2600.0, 4800.0, vFogDepth ) );
   return 1.0 - mix( street, aloft, smoothstep( 80.0, 380.0, cameraPosition.y ) ) * airDry();
-}`.replace('OPEN', '0.4'));
+}`);
 // The colour of the horizon as light, for panes that mirror it. `without`: what they mirror in a scene without fog.
 ShaderChunk.fog_pars_fragment += `
 vec3 airMirrored( vec3 way, vec3 without ) {

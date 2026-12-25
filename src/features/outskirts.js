@@ -158,9 +158,9 @@ async function build(ctx, { add, pause: rest }) {
     const low = eye.y - ctx.heightAt(eye.x, eye.z) < LOW, full = limits.all * (low ? 0.5 : 1);
     for (const { mesh, all, near, far, sphere } of drawn) {
       const d = Math.max(0, eye.distanceTo(sphere.center) - sphere.radius - 20);
-      mesh.visible = d < Math.min(fog, far ? limits.end : HOUSES_END);
+      mesh.visible = d < (far || ctx.sky?.rain ? Math.min(fog, limits.end) : HOUSES_END); // the haze lets houses through (sky-far-city.js)
       if (!far) continue;
-      mesh.count = Math.ceil(all * Math.max(limits.least * (low ? 0.6 : 1), Math.min(1, full / Math.max(d, 1))));
+      mesh.count = Math.ceil(all * Math.max(limits.least * (low ? 0.6 : 1), Math.min(1, full / Math.max(d, 1))) * (low ? 1 - THREE.MathUtils.smoothstep(d, 0.75 * fog, fog) : 1));
       mesh.geometry = d > limits.simple ? far : near;
     }
   };
