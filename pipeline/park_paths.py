@@ -20,6 +20,7 @@ USUAL = {"footway": 2.4, "path": 1.8, "service": 4.0}  # m, road-width.js
 MOST = {"footway": 7.0, "path": 5.0, "service": 9.0}   # m: beyond is a square or a yard
 REACH = 6.0     # m from the middle to an edge
 ASKEW = 1.5     # m that the line may lie off the middle, or one of the edges is another path's
+SPILL = 1.0     # m: where the line lies off the middle, the path does not reach further than half of this beyond its nearer edge
 LEAST = 1.2     # m
 FOUND = 0.6     # of the places along a path where both edges are
 STEP = 3        # dm: fewer different widths make a smaller file
@@ -31,8 +32,29 @@ def width(line, edges, kind):
     both = [(a, b) for a, b in ((edges.beside(m, 1, REACH), edges.beside(m, -1, REACH)) for m in at) if a and b and abs(a - b) < 2 * ASKEW]
     if len(both) < max(1, FOUND * len(at)):
         return None
-    w = float(np.median([a + b for a, b in both]))
-    return w if LEAST <= w <= MOST[kind] else None
+    w = float(np.median([min(a + b, 2 * min(a, b) + SPILL) for a, b in both]))
+    return w if LEAST <= w <= MOST[kind] and line.length > 2 * w else None  # a short piece lies between the edges of what it joins
+
+
+def carry_on(segments, unknown):
+    """A piece without edges that goes on from a measured one, with no other path at that end, is as wide as it. Returns how many."""
+    ends = collections.defaultdict(list)
+    for s in segments:
+        if s["t"] == "road":
+            for i in range(0, len(s["p"]), 2):
+                ends[tuple(s["p"][i:i + 2])].append(s)
+    todo, count = list(unknown), 0
+    while todo:
+        found = []
+        for s in todo:
+            beside = [o for e in (s["p"][:2], s["p"][-2:]) if len(ends[tuple(e)]) == 2 for o in ends[tuple(e)] if o is not s and o["c"] == s["c"] and "w" in o and e in (o["p"][:2], o["p"][-2:])]
+            if beside:
+                found.append((s, min(o["w"] for o in beside)))
+        for s, w in found:
+            s["w"] = w
+        count += len(found)
+        todo = [s for s in todo if "w" not in s] if found else []
+    return count
 
 
 def main(raw, data):
@@ -50,14 +72,17 @@ def main(raw, data):
     near = shapely.STRtree([line for _, line in mine])
     lines = [line_of(g) for _, _, g in json.loads((raw / "kerbs.json").read_text())]
     lines = [lines[i] for i in sorted(set(near.query(lines, predicate="dwithin", distance=REACH)[0]))]
-    edges, km = Lines(lines), collections.Counter()
+    edges, km, unknown = Lines(lines), collections.Counter(), []
     for s, line in mine:
         w = width(line, edges, s["c"])
         km[s["c"], "not known" if w is None else "as usual" if abs(w - USUAL[s["c"]]) < SAME else "wider" if w > USUAL[s["c"]] else "narrower"] += line.length / 1000
-        if w is not None and abs(w - USUAL[s["c"]]) >= SAME:
+        if w is None:
+            unknown.append(s)
+        elif abs(w - USUAL[s["c"]]) >= SAME:
             s["w"] = STEP * round(w * 10 / STEP)
+    more = carry_on(layer["segments"], unknown)
     pack.write_layer(data / "roads.json", layer)
-    print({" ".join(k): round(v, 1) for k, v in sorted(km.items())}, "km")
+    print(f"{more} more from the path that they go on from;", {" ".join(k): round(v, 1) for k, v in sorted(km.items())}, "km")
 
 
 if __name__ == "__main__":

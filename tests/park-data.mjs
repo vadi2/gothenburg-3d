@@ -5,6 +5,7 @@
 import { readLayer } from './lib/sense.mjs';
 import { landuseMesh } from '../src/core/landuse-mesh.js';
 import { distSqToSegment } from '../src/core/geo.js';
+import { footpathColor, PER_METRE } from '../src/core/ribbons.js';
 
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
@@ -40,6 +41,10 @@ for (const [x, y] of [[-9883, -27076], [-9340, -27411], [-9270, -27460]]) {
 const wideAt = (x, y) => { let best = [Infinity]; for (const { p, w } of paths) for (let i = 0; i + 3 < p.length; i += 2) { const d = distSqToSegment(x, y, p[i], p[i + 1], p[i + 2], p[i + 3]); if (d < best[0]) best = [d, w]; } return best[1] ?? 0; };
 for (const [name, x, y, least, most] of [['The walk to Björngårdsvillan', -13060, -23814, 45, 55], ['The path across its meadow', -12580, -23820, 30, 38], ['The drive past Plikta', -11610, -19510, 55, 65],
   ['A path between graves in Västra kyrkogården', -27770, -30060, 12, 18]]) check(`${name} has its real width`, wideAt(x, y) >= least && wideAt(x, y) <= most, `${wideAt(x, y) / 10} m`);
+// The shader reads the width back from the blue of the colour (ribbon() in street-surfaces.js), and leaves out what lies beyond it.
+const drawn = (w, kind) => { const b = Math.fround(footpathColor(0, 0, 9, 4, w, kind).b), k = Math.floor((b - 0.2) / 0.03 + 0.01); return k === kind ? (b - 0.2 - 0.03 * k) / PER_METRE : 0; };
+const cut = paths.filter(({ c, w }) => ['footway', 'path', 'service'].includes(c) && [0, 1, 3].some((kind) => Math.abs(drawn(w / 10, kind) - w / 10) > 0.02 && w));
+check('Paths and drives are drawn as wide as they are', !cut.length, `${cut.length} are not, the widest is ${Math.max(...paths.filter(({ c, w }) => w && ['footway', 'path', 'service'].includes(c)).map(({ w }) => w / 10))} m`);
 check('The mirror pool is a pool with a rim, not a pond with reeds', readLayer('water').water.some((w) => w.n === 'Spegeldammen' && w.c === 'reflecting_pool'), 'water.json');
 check('No path crosses the largest round bed by the mirror pool', !paths.some(({ p }) => p.some((v, i) => i % 2 === 0 && i + 3 < p.length && distSqToSegment(-9788, -27041, v, p[i + 1], p[i + 2], p[i + 3]) < 42 ** 2)), 'roads.json');
 const [bed, lawn] = ['flowerbed', 'garden'].map((c) => landuse.find((l) => l.c === c && on(-9750, -26790, l)));
