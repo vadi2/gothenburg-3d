@@ -8,7 +8,7 @@ import { PER_METRE } from '../core/ribbons.js';
 import { KUGGEN_PAVING } from '../core/kuggen-paving.js';
 import { PIER_PAVING } from '../core/pier-paving.js';
 import { STIGBERG_PAVING } from '../core/stigberg-paving.js';
-import { ARSENAL, fromArsenal, settStreet } from '../core/street-stone.js';
+import { ARSENAL, fromArsenal, GREY_ARCS, settStreet } from '../core/street-stone.js';
 
 const N = 512; // px per side of the pattern
 const PHOTOS = ['asphalt-worn', 'asphalt-new', 'gravel', 'setts', 'concrete-slabs', 'setts-arcs', 'granite-slabs', 'cobbles']; // core/materials.js; the pattern is there until they arrive
@@ -22,7 +22,7 @@ export default {
 
     const photo = ctx.materials.use(PHOTOS);
     ctx.materials.near('cobbles', (x, z) => { const [along, out] = fromArsenal(x, z); return (Math.abs(along) < 120 && Math.abs(out - 10) < 110) || Math.hypot(x + 1944, z - 935) < 100; }); // Kronhuset's yard, Stigbergstorget
-    ctx.materials.near('setts-arcs', (x, z) => !!ctx.nearestRoad(x, z, 100, (s) => ['haga', 'dark'].includes(settStreet(s.way))));
+    ctx.materials.near('setts-arcs', (x, z) => GREY_ARCS.some((m) => Math.hypot(x - m[0], z - m[1]) < 160) || !!ctx.nearestRoad(x, z, 100, (s) => ['haga', 'dark'].includes(settStreet(s.way))));
 
     // Cinematic: a low sun glints on grit and stone. In Standard only what lies on the street does (street-wear.js).
     const shiny = ctx.quality === 'cinematic';
@@ -227,6 +227,25 @@ const COMMON = (deep) => /* glsl */`
     at.y += 0.05 * sin(at.x * 0.7 + 2.0 * sin(at.y * 0.1)) + 0.03 * sin(at.x * 1.3 + at.y * 0.17); // laid by hand
     return settsOrCobbles(false, at * 0.75, dir, at * 0.75) * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
   }
+  // Concrete pavers of 21 x 14 cm, every second row half a stone further. at: across the street and along it, m
+  vec3 pavers(inout vec3 colour, vec2 at, vec2 dir, float trodden) {
+    colour = colour.r < 0.5095 ? vec3(0.262, 0.248, 0.238) : colour.r < 0.5125 ? vec3(0.262, 0.187, 0.158) : vec3(0.375, 0.318, 0.245);
+    const vec2 size = vec2(0.21, 0.14);
+    at.x += 0.105 * mod(floor(at.y / size.y), 2.0);
+    vec2 cell = floor(at / size), in_ = (at / size - cell) * size, wide = abs(px_) + abs(py_), f = min(in_, size - in_);
+    float soft = 0.5 * (wide.x + wide.y), near = 1.0 - smoothstep(0.04, 0.2, soft), pick = pierDice(cell);
+    // The wider a pixel, the wider and the fainter a joint, so that all of the ground stays as dark as it is up close.
+    float joint = 1.0 - mix(0.035, 0.4 * 0.005 / (0.005 + 0.6 * soft) * (1.0 - smoothstep(0.002, 0.008 + soft, min(f.x, f.y))), near);
+    vec4 dirt = textureLod(noise, vStreet * 0.037, 0.0), lots = textureLod(noise, vStreet * 0.11, 0.0); // trodden and driven on, and not all from one lot
+    vec3 tone = vec3(0.9 + 0.2 * texture2D(pattern, at * 1.3).r);
+    slope = vec2(0.0); rough = 0.85;
+    float on = photoOn * photoReady(1);
+    if (on > 0.0) { // the grain of fine asphalt, for that of concrete
+      vec3 grain = ASPHALT * lay(1, at, dir);
+      tone = mix(tone, mix(vec3(1.0), grain, 0.45), on); slope *= 0.5; rough = mix(rough, 0.85, 0.5);
+    }
+    return tone * joint * mix(1.0, 0.84 + 0.32 * pick, near) * (0.76 + 0.3 * dirt.x + 0.18 * lots.y) * (0.6 + 0.4 * trodden);
+  }
   vec3 laid(inout vec3 colour) {
     vec2 field = vec2(dot(vStreet - vec2(805.49, 1173.34), vec2(-0.7913, 0.6114)), dot(vStreet - vec2(805.49, 1173.34), vec2(-0.6114, -0.7913)));
     if (abs(field.x) < 13.5 && abs(field.y - 67.0) < 18.5) return darkField(colour, field, vec2(-0.6114, -0.7913));
@@ -248,6 +267,7 @@ const COMMON = (deep) => /* glsl */`
       return tone;
     }
     if (colour.r > 0.4975 && colour.r < 0.505) return carriageway(colour, at * 2.4, dir, blotch);
+    if (colour.r > 0.505 && colour.r < 0.517) return pavers(colour, at * 2.4, dir, trodden);
     bool dark = false, broken = colour.r > 0.575, quay = colour.r > 0.565 && !broken; vec3 slabs = colour; // broken: Gustaf Adolfs torg; quay: Packhuskajen
     float size = quay ? 0.55 : 1.0; // its stones are nearly twice as large
     if (colour.r > 0.505) {
@@ -255,7 +275,7 @@ const COMMON = (deep) => /* glsl */`
       dark = colour.r < 0.565;
       colour = colour.r < 0.535 ? mix(vec3(0.18, 0.175, 0.17), vec3(0.25, 0.23, 0.21), mixed.x)
         : dark ? mix(vec3(0.25, 0.235, 0.215), vec3(0.33, 0.28, 0.23), mixed.x) : mix(vec3(0.25, 0.235, 0.22), vec3(0.275, 0.195, 0.16), smoothstep(0.25, 0.65, mixed.x));
-      if (quay) colour = mix(vec3(0.245, 0.18, 0.143), vec3(0.2, 0.17, 0.148), smoothstep(0.3, 0.7, texture2D(noise, at * 0.6).x));
+      if (quay) colour = mix(vec3(0.232, 0.19, 0.162), vec3(0.2, 0.182, 0.168), smoothstep(0.3, 0.7, texture2D(noise, at * 0.6).x));
       // Here and there a rusty stone or one that is nearly black.
       colour *= mix(vec3(1.0), mix(vec3(1.0), vec3(1.1, 0.96, 0.88), smoothstep(0.62, 0.7, mixed.y)) * (1.0 - 0.24 * smoothstep(0.66, 0.78, mixed.z)), 1.0 - smoothstep(0.02, 0.08, fwidth(vStreet.x) + fwidth(vStreet.y)));
       slabs = vec3(0.36, 0.35, 0.335);
@@ -268,6 +288,12 @@ const COMMON = (deep) => /* glsl */`
     rough = 0.95 - 0.5 * stone; // worn smooth on top, dirt in the joints
     vec3 tone = vec3(0.4 + 0.85 * stone);
     if (on > 0.0) tone = mix(tone, SETTS * lay(laying, rows * 2.4 * size, dir), on);
+    vec2 pier = vStreet - vec2(-520.5, -6.4); pier = vec2(dot(pier, vec2(0.5305, -0.8477)), dot(pier, vec2(0.8477, 0.5305))); // src/landmarks/flood-wall.js
+    if (quay && pier.x > 7.5 && pier.x < 252.0 && pier.y > 2.7 && pier.y < 5.3) { // Packhuskajen: large slabs of granite along the wall
+      vec3 face = slabRows(colour, pier + vec2(0.0, 0.1), vec2(0.8477, 0.5305), trodden, vec2(1.4, 0.7));
+      colour *= vec3(0.98, 0.99, 1.02);
+      return face;
+    }
     if (quay) { // one field without bands; moss in the joints, thick where few people walk
       colour = mix(colour, vec3(0.17, 0.185, 0.075), smoothstep(0.85, 0.45, tone.g) * smoothstep(0.35, 0.65, textureLod(noise, vStreet * 0.031, 0.0).y));
       return tone * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);

@@ -63,6 +63,20 @@ let outDir, root;
 export default defineConfig({
   base,
   plugins: [{
+    // The loading screen is painted long before the game's script arrives. So index.html brings what decides the language, and its own words in Swedish.
+    name: 'first-words',
+    transformIndexHtml: {
+      order: 'pre',
+      async handler(html) {
+        const at = /<!-- language:.*?-->/, folder = resolve(import.meta.dirname, 'public/language');
+        if (!at.test(html)) throw new Error('index.html lost its <!-- language: --> marker');
+        const { default: sv } = await import(pathToFileURL(resolve(folder, 'sv.js')).href), plain = html.replaceAll('&amp;', '&');
+        const words = Object.entries(sv).filter(([english]) => [`>${english}<`, `"${english}"`, `'${english}'`].some((text) => plain.includes(text)));
+        const pick = readFileSync(resolve(folder, 'pick.js'), 'utf8').replace(/^\s*\/[/*].*\n/gm, '');
+        return html.replace(at, () => `<script>\n${pick}window.__words = ${JSON.stringify(Object.fromEntries(words))};\n  </script>`);
+      },
+    },
+  }, {
     // The small binary files the game loads instead of the JSON layers. They are not in git: made here, when a layer has changed.
     // Not in buildStart: the dev server has listed the files in public/ by then, and would not find the new ones.
     name: 'packed-layers',

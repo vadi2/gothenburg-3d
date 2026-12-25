@@ -2,7 +2,7 @@
 // brakes, kerbs, tram rails and collisions; traffic hum, leaves and birds in parks, water, gulls, passing trams.
 //
 // Browsers only allow audio after a user gesture, so nothing is created or indexed until the first key/tap.
-// V or the button (top left) toggles sound, the slider sets the volume; both choices are remembered.
+// V or the word at the bottom right toggles sound, the slider sets the volume; both choices are remembered.
 //
 // Other features can use `ctx.audio` (it exists once this feature has run, so guard with `?.`):
 //   ctx.audio?.tramBell(x, z)  - ring a bell at a world position. After the first call, or when ctx.trams exists,
@@ -15,6 +15,7 @@
 // The instruments are in src/audio/synth.js; `node tests/audio.mjs` measures them.
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { t } from '../core/i18n.js';
 import { outsideTunnel } from '../core/tram-tunnels.js';
 import { settStreet, stoneStreet } from '../core/street-stone.js';
 import { createSynth } from '../audio/synth.js';
@@ -345,6 +346,7 @@ function createCity(ctx) {
 
   let ground = { surface: 'asphalt', kerbed: true }, groundAge = Infinity;
   const isPath = (s) => PATHS.has(s.cls), isRoad = (s) => !PATHS.has(s.cls);
+  const ofSetts = (s) => stoneStreet(s) || !(settStreet(s) ?? 'pavers').startsWith('pavers'); // concrete pavers are smooth
   function look(x, z) {
     // Same stacking as roads.js: roads are drawn on top of paths, paths on top of plazas and grass.
     const on = (filter) => {
@@ -352,7 +354,7 @@ function createCity(ctx) {
       return r && r.dist <= r.seg.width / 2 + 0.3 ? r.seg : null;
     };
     const road = on(isRoad);
-    if (road) return { surface: road.bridge ? 'deck' : settStreet(road.way) || stoneStreet(road.way) ? 'sett' : 'asphalt', kerbed: road.cls !== 'cycleway' && road.cls !== 'service' };
+    if (road) return { surface: road.bridge ? 'deck' : ofSetts(road.way) ? 'sett' : 'asphalt', kerbed: road.cls !== 'cycleway' && road.cls !== 'service' };
     const path = on(isPath);
     if (path?.bridge) return { surface: 'deck', kerbed: false };
     if (path?.cls === 'pedestrian' || path?.cls === 'steps') return { surface: 'sett', kerbed: false };
@@ -447,17 +449,13 @@ function buildUi() {
   root.id = 'sound';
   const style = document.createElement('style');
   style.textContent = `
-#sound-toggle { position: fixed; left: 12px; top: 12px; z-index: 5; display: flex; align-items: center; } /* the rest is in src/ui/style.css */
-#sound-volume { position: fixed; left: 100px; top: 12px; z-index: 5; display: none; align-items: center; height: 34px; padding: 0 12px; border-radius: 10px; background: var(--hud-bg); }
-html.touch #sound-volume { left: 56px; } /* no key help button there */
+#sound-volume { display: none; }
 #sound.on #sound-volume { display: flex; }
-#sound-volume input { width: 84px; height: 34px; margin: 0; accent-color: var(--hud-accent); cursor: pointer; }
-#sound-volume input:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: -4px; border-radius: 6px; }
-#sound .waves, #sound.on .cross { display: none; }
-#sound.on .waves { display: inline; }`;
-  root.innerHTML = `<button type="button" id="sound-toggle" aria-label="Sound" title="Sound on or off (V)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" d="M2 6h2.5L8 3v10L4.5 10H2z"/><path class="waves" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.4 6.4 0 0 1 0 9"/><path class="cross" d="m11 6 4 4m0-4-4 4"/></svg></button><div id="sound-volume"><input type="range" min="5" max="100" step="5" aria-label="Volume" title="Volume"></div>`;
+#sound-volume input { width: 84px; height: 32px; margin: 0 6px 0 0; accent-color: #fff; cursor: pointer; }
+#sound-volume input:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: -2px; }`;
+  root.innerHTML = `<button type="button" id="sound-toggle" title="${t('Sound on or off (V)')}">${t('Sound')}</button><div id="sound-volume"><input type="range" min="5" max="100" step="5" aria-label="${t('Volume')}" title="${t('Volume')}"></div>`;
   document.head.append(style);
-  document.body.append(root);
+  document.getElementById('hud-menu').append(root);
   return { root, button: root.querySelector('button'), slider: root.querySelector('input') };
 }
 

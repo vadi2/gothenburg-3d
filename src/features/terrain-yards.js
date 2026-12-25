@@ -7,6 +7,7 @@ import { boardLook, grain, BARE } from '../core/board-look.js';
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment } from '../core/geo.js';
 import { byPlanks } from '../bridges/plank-shore.js';
+import { onSlipway } from '../bridges/slipway.js';
 import { groundNoise } from './terrain.js';
 import { indexGreen } from './terrain-tree-beds.js';
 import { layersOf } from '../core/spare-time.js';
@@ -34,9 +35,9 @@ const KINDS = {
   barrier: { hx: 0.3, hz: 1, h: 0.8 },
   timber: { hx: 0.55, hz: 2.4, h: 1.1, large: true, wall: true }, // a pack of planks, only where a place is given
 };
-// Groups: share of the squares on industrial land and on building sites, how many side by side, rows, distances between them
+// Groups: share of the squares on industrial land, on building sites and on a quay with goods, how many side by side, rows, distances between them
 const GROUPS = [
-  { kind: 'container', share: [0.24, 0.05], n: [1, 5], rows: 1, dx: 2.62, dz: 0 },
+  { kind: 'container', share: [0.24, 0.05, 0.7], n: [1, 5], rows: 1, dx: 2.62, dz: 0 },
   { kind: 'hut', share: [0.02, 0.09], n: [1, 4], rows: 1, dx: 2.56, dz: 0 },
   { kind: 'pallets', share: [0.12, 0.08], n: [2, 6], rows: 2, dx: 1.05, dz: 1.5 },
   { kind: 'stones', share: [0.04, 0.12], n: [2, 5], rows: 2, dx: 1.25, dz: 1.6 },
@@ -107,6 +108,7 @@ export default {
         job ??= place(ctx);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
+        job = null;
         placed = {};
         terrain.yards = step.value; // what stands where
         for (const kind in KINDS) { placed[kind] = new Grid(32); ctx.stats[`yard_${kind}`] = step.value[kind].length; }
@@ -132,13 +134,16 @@ export default {
 /** A place in the item's own metres, as [x, z] in the world. */
 const spot = ({ x, z, rot }, a, b) => [x + a * Math.cos(rot) + b * Math.sin(rot), z - a * Math.sin(rot) + b * Math.cos(rot)];
 
+/** The quay with goods, see PORT in pipeline/inner_yards.py. */
+const isPort = (e) => e.c === 'asphalt' && e.yard === 3;
+
 const APART = 2.5; // m between the points that must be free: no car fits between two of them
 
 /** Lays out every yard; pauses often. */
 function* place(ctx) {
   const { terrain } = ctx, out = Object.fromEntries(Object.keys(KINDS).map((k) => [k, []]));
   const data = yield* layersOf(ctx, ['landuse', 'roads']);
-  const yards = data.landuse.landuse.filter((e) => e.c === 'industrial' || e.c === 'construction' || e.c === 'brownfield');
+  const yards = data.landuse.landuse.filter((e) => e.c === 'industrial' || e.c === 'construction' || e.c === 'brownfield' || isPort(e));
   const onGreen = indexGreen(data.landuse.landuse);
   yield;
   const rails = new Grid(16), trees = new Grid(8), groups = new Grid(32);
@@ -156,7 +161,7 @@ function* place(ctx) {
 
   const free = (x, z, rings) => {
     if (!pointInRing(x, z, rings[0]) || rings.slice(1).some((r) => pointInRing(x, z, r))) return false;
-    if (ctx.blockedAt(x, z) || terrain.pavedAt(x, z) < 0.6 || onGreen(x, z) || byPlanks(x, z, 2)) return false;
+    if (ctx.blockedAt(x, z) || terrain.pavedAt(x, z) < 0.6 || onGreen(x, z) || byPlanks(x, z, 2) || onSlipway(x, z)) return false;
     const road = ctx.nearestRoad(x, z, 16);
     if (road && road.dist < Math.max(CLEAR, (road.seg.width || 0) / 2 + 3)) return false;
     for (const [ax, az, bx, bz] of rails.at(x, z)) if (distSqToSegment(x, z, ax, az, bx, bz) < RAIL_CLEAR ** 2) return false;
@@ -185,7 +190,7 @@ function* place(ctx) {
   yield;
 
   for (const yard of yards) {
-    const rings = yard.r.map((r) => flatToXZArray(r)), ring = rings[0], b = ringBounds(ring), site = yard.c === 'construction' ? 1 : 0;
+    const rings = yard.r.map((r) => flatToXZArray(r)), ring = rings[0], b = ringBounds(ring), site = isPort(yard) ? 2 : yard.c === 'construction' ? 1 : 0;
     let long = 0, rot = 0;
     for (let i = 0; i < ring.length; i += 2) {
       const dx = ring[(i + 2) % ring.length] - ring[i], dz = ring[(i + 3) % ring.length] - ring[i + 1], l = Math.hypot(dx, dz);
@@ -197,7 +202,7 @@ function* place(ctx) {
       if (!pointInRing(cx, cz, ring) || [...groups.near(cx, cz, CELL * 0.8)].some((g) => Math.hypot(g[0] - cx, g[1] - cz) < CELL * 0.8) || given.some((r) => pointInRing(cx, cz, r))) continue; // two areas may overlap
       groups.insert([cx, cz], cx, cz, cx, cz);
       let luck = hash(ix, iz, 1);
-      const group = GROUPS.find((g) => (luck -= g.share[site]) < 0);
+      const group = GROUPS.find((g) => (luck -= g.share[site] ?? 0) < 0);
       if (!group) continue;
       yield;
       const { kind, dx, dz } = group, k = KINDS[kind], wide = group.n[0] + Math.floor(hash(ix, iz, 2) * (group.n[1] - group.n[0] + 1));

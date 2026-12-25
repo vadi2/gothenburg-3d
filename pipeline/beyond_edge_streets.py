@@ -5,8 +5,8 @@ Run after build_city.py and beyond_edge.py. Running it again changes nothing: it
 fetches the ways of OpenStreetMap and the city's survey of kerbs for each strip into RAW_DIR/streets-<strip>.
 
 build_city.py cuts the streets off along a straight line, and beyond it outskirts.js draws bare ribbons, without pavements. The strips that have
-real houses get the same streets as the city, from Overture Maps. Left out: the motorway with its ramps, the railway and the tram line, which
-the game brings to an end at the line. outskirts.js draws no ribbon where these streets are: see REAL there.
+real houses get the same streets as the city, from Overture Maps. Left out: the motorway with its ramps, which
+outskirts.js draws, and the railway and the tram line (beyond_rails.py). outskirts.js draws no ribbon where these streets are: see REAL there.
 """
 import collections, json, math, pathlib, sys, zipfile
 
@@ -17,7 +17,7 @@ from shapely import wkb
 from shapely.geometry import LineString, Point, box
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, beyond_edge, cycle_paths, extract_layout, future_roads, pack, path_room, path_surfaces, road_ends, road_widths, round_bends, street_access, street_middles, street_room, street_setts, street_widths
+import around_houses, beyond_edge, cycle_paths, extract_layout, future_roads, no_pavements, pack, path_room, path_surfaces, road_ends, road_widths, round_bends, street_access, street_middles, street_room, street_setts, street_widths
 from build_city import CLIP, Houses, dm, lines, proj_geom, stretches
 from extract_overture import RELEASE, THEMES
 from measure_heights import SITE, Remote
@@ -154,6 +154,7 @@ def main(raw, data):
         street_widths.fix(new, *layout, solid)
         alone = join(new, city, strip)
         mark_ends(new, city, strip)
+        no_pavements.fix(new, layout[0])
         print(f"{name}: {len(new)} streets and paths, {sum(s['c'] in road_ends.CARS for s in new)} of them for cars, "
               f"{sum('w' in s for s in new)} with a width of their own. Without a street to join on the edge: {alone or 'none'}")
         added += new
