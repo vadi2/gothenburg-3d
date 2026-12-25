@@ -131,6 +131,8 @@ LEFT_OUT = shapely.union_all([
 WORKS = shapely.Polygon([(1500, 1700), (1500, 2520), (2262, 2520), (2262, 2225), (2420, 2232), (2800, 2225), (2800, 1885), (2680, 1860), (2480, 1820), (2300, 1800)])
 SMALL = 250  # m2: a house without a kind on the map that is smaller is taken for a villa
 LIVED_IN = {"residential", "garden", "kindergarten", "allotments", "park"}
+LOOSE, LOOSE_STEEL, JOINED = 5, 10, 0.8  # m: a shorter fence, or one of steel, that comes no nearer than that to a house, a wall, a hedge or another fence is left out (INNER)
+GARDEN = 15  # m from a villa in the inner city: its fence may be one of pickets
 PLOT = 25  # m from a villa: further off a fence is one of steel along a track or a sports ground, not one of a garden
 
 
@@ -297,10 +299,16 @@ def district(raw, out, name, land, houses, survey):
         for kind in ("fence", "steel"):
             data[kind] = [g for g in data[kind] if not IRON.contains(g.centroid)]
     if setting == INNER:
+        alone = lambda g, most: g.length < most and not g.dwithin(walls_of_houses, JOINED) and not any(g is not h and g.dwithin(h, JOINED) for kind in KINDS for h in data[kind])
+        loose = {id(g) for g in data["fence"] if alone(g, LOOSE)}, {id(g) for g in data["fence"] if alone(g, LOOSE_STEEL)}
         homes = shapely.union_all([g.buffer(PLOT) for c, g in near if c in HOME_KINDS] + lived_in(out, land))
         works = lambda g: TERMINAL.contains(g) or g.disjoint(homes)
-        data["steel"] = [g for g in data["fence"] if works(g)]
-        data["fence"] = [g for g in data["fence"] if not works(g)]
+        data["steel"] = [g for g in data["fence"] if works(g) and id(g) not in loose[1]]
+        data["fence"] = [g for g in data["fence"] if not works(g) and id(g) not in loose[0]]
+        # Among blocks of flats a garden picket fence is out of place, most of all round the stairs to a cellar: railings of iron there. A guess: the survey says only "fence".
+        cottages = shapely.union_all([g.buffer(GARDEN) for c, g in near if c in VILLA_KINDS])
+        data["railing"] = [g for g in data["fence"] if g.disjoint(cottages)]
+        data["fence"] = [g for g in data["fence"] if not g.disjoint(cottages)]
     if setting == RAILED:
         tracks = [shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10) for s in json.loads((out / "roads.json").read_text())["segments"] if s["t"] == "rail"]
         data["railing"] = cut(cut(data["fence"], gardens, False), shapely.union_all([g for g in tracks if g.dwithin(land, OFF_RAILS)]).buffer(OFF_RAILS), False)
