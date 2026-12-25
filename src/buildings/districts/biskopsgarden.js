@@ -6,9 +6,9 @@ import { LOOKS as DECKS } from './parking-west.js';
 import { nameLooks, settleHouses } from './settle.js';
 
 const EAST = [1, 0], WEST = [-1, 0], SOUTH = [0, -1];
-const CREAM = ['#e6d5a6', '#e0cd9b'], PEACH = ['#e2c3a0', '#dfc7a6'], WHITE = ['#e4e2da', '#dedbd1'], BRICK = ['#b98f7c', '#b38873'], PINK = ['#d2b49e'], BROWN = ['#84553f'], OCHRE = '#cda863', PALE = '#e9e2cd';
+const CREAM = ['#e6d5a6', '#e0cd9b'], PEACH = ['#e2c3a0', '#dfc7a6'], WHITE = ['#e4e2da', '#dedbd1'], BRICK = ['#b98f7c', '#b38873'], PINK = ['#d2b49e'], BROWN = ['#84553f'], OCHRE = '#d8bd86', PALE = '#e9e2cd';
 const DARK = '#5a6167', RUST = '#9a6158', SAGE = '#7f8a82', COPPER = '#8fb0a0';
-const rails = ({ to, court, min = 14 }) => ({ cols: ['#e6e6e2'], every: 4, from: 1, min, ...(to && { to }), ...(court && { court }) });
+const rails = ({ to, court, min = 14 }) => ({ cols: ['#e6e6e2'], every: 4, from: 1, min, to, court }); // nameLooks drops what is undefined
 const home = (walls, { to, court, min, ...more }) => ({ style: LAMELLA, walls, balcony: rails({ to, court, min }), ...more });
 /** A long house under a low roof of sheet; balconies on both sides, or only where they face `to`, [east, north]. */
 const slab = (walls, sheet, more) => home(walls, { roof: 'gabled', sheet, pitch: 0.2, ...more });
@@ -19,9 +19,11 @@ const box = (x, z, [ux, uz], l, w, h, skin) => ({ at: [[-l, -w], [l, -w], [l, w]
 /** `n` lift houses in a row, `step` metres apart, on the middle of a roof that runs along `way`, [east, south]. */
 const lifts = (x, z, way, n, step, skin = 'dark') => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * step).map((s) => box(x + s * way[0], z + s * way[1], way, 5, 4, 2.4, skin));
 const high = (walls, felt, more) => home(walls, { roof: 'flat', felt, noPlant: 1, ...more });
-/** A tower: plastered fronts with two upright bands of narrow windows, and a long lift house; `sun`: solar cells on both sides of it. */
+/** A high slab at x, z with `n` lift houses, `step` metres apart, along `way`; balconies on both sides, or only where they face `to`. */
+const lifted = (x, z, walls, felt, way, n, step, to) => [x, z, high(walls, felt, { to, works: lifts(x, z, way, n, step) })];
+/** A tower: narrow windows, on the ochre ones in two pale upright bands, and a long lift house; `sun`: solar cells on both sides of it. */
 const tower = (wall, x, z, sun) => ({ style: LAMELLA, walls: [wall], plain: 1, tight: 1, roof: 'flat', felt: '#5b666a', cap: '#dfe2e0', noPlant: 1, works: [box(x, z, [-0.4, 0.92], 12, 5, 2.6, 'dark')],
-  ...(sun && { solar: { at: [-7, 7].map((a) => [x + a * 0.92 + 3, z + a * 0.4 - 7, x + a * 0.92 - 3, z + a * 0.4 + 7, 5].map(Math.round)) } }) });
+  ...(wall === OCHRE && { fields: { col: '#ded7c2', at: [[0.2, 0.42], [0.58, 0.8]] } }), ...(sun && { solar: { at: [-7, 7].map((a) => [x + a * 0.92 + 3, z + a * 0.4 - 7, x + a * 0.92 - 3, z + a * 0.4 + 7, 5].map(Math.round)) } }) });
 const point = { style: LAMELLA, walls: WHITE, roof: 'hipped', sheet: '#a9b4b0', pitch: 0.3, balcony: rails({}) };
 const modern = (walls, felt, more) => high(walls, felt, { fresh: 1, ...more });
 const row = { style: LAMELLA, walls: WHITE, roof: 'gabled', sheet: '#aab0b0', pitch: 0.22, fresh: 1, plain: 1 };
@@ -30,6 +32,8 @@ const old = (felt) => ({ style: LAMELLA, walls: CREAM, roof: 'gabled', tiles: 1,
 const hall = (wall, felt, roof = 'flat') => ({ style: INDUSTRY, walls: [wall], roof, ...(roof === 'flat' ? { felt } : { sheet: felt, pitch: 0.2, span: 24 }) });
 const garages = (felt) => ({ style: INDUSTRY, walls: ['#a9a69d'], roof: 'flat', felt, noPlant: 1 });
 const deck = DECKS.parkSmall;
+/** Towers of one colour, [x, z, 1 with solar cells]. */
+const towers = (wall, places) => places.map(([x, z, sun]) => [x, z, tower(wall, x, z, sun)]);
 /** One look for several houses. */
 const of = (look, places) => places.map(([x, z]) => [x, z, look]);
 
@@ -40,8 +44,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   [-4486.1, -2767.7, slab(BRICK, SAGE, { brick: 1, to: SOUTH })],
   ...of(slab(BRICK, SAGE, { brick: 1 }), [[-4450.5, -2678.6], [-4433.8, -2779.9], [-4406.4, -2707.7], [-4491.1, -2660.3]]),
   [-4366.4, -2744.1, slab(BRICK, SAGE, { brick: 1, court: 1 })],
-  ...of(slab(PEACH, RUST), [[-4302.2, -1174.5], [-4264.1, -1254.8], [-4232.6, -1139.3], [-4464.4, -953.2], [-4458.9, -878.5], [-4418, -880.2], [-4402.6, -939.6], [-4266.1, -1081.2], [-4205.1, -994.4], [-4451, -796.5], [-4414.1, -757.4], [-4377.6, -711.5]]),
-  [-4376, -792.8, slab(PEACH, RUST)],
+  ...of(slab(PEACH, RUST), [[-4302.2, -1174.5], [-4264.1, -1254.8], [-4232.6, -1139.3], [-4464.4, -953.2], [-4458.9, -878.5], [-4418, -880.2], [-4402.6, -939.6], [-4266.1, -1081.2], [-4205.1, -994.4], [-4451, -796.5], [-4414.1, -757.4], [-4377.6, -711.5], [-4376, -792.8]]),
   ...of(slab(CREAM, DARK, { to: WEST }), [[-4495.4, -361.8], [-4455.6, -441.4], [-4461.2, -336.6], [-4415.8, -429.8]]),
   ...of(slab(BROWN, '#7d625a', { brick: 1, to: EAST }), [[-3754.8, -2756.9], [-3748, -2717.1], [-3752, -2679.3]]),
   ...of(tiled(WHITE, '#9d6450', { roof: 'gabled', to: WEST }), [[-4326.9, -2123.4], [-4326.6, -2192.2], [-4310.6, -2259.5]]),
@@ -65,40 +68,29 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   ...of(slab(CREAM, '#c17f84', { to: EAST }), [[-4066, -3074.2], [-4062, -2984.8]]),
   ...of(slab(CREAM, RUST, { to: EAST }), [[-4058.5, -2896.8], [-4086.2, -2806.4]]),
   ...of(slab(CREAM, '#cfc9b6', { to: WEST }), [[-4217.7, -2145.8], [-4176, -2330.5], [-4197.6, -2240.4]]),
-  [-4152.8, -2514.9, high(WHITE, '#6d7577', { works: lifts(-4152.8, -2514.9, [-0.19, 0.98], 3, 20) })],
-  [-4130.6, -2608.2, high(WHITE, '#6d7577', { works: lifts(-4130.6, -2608.2, [-0.19, 0.98], 3, 20) })],
-  [-4140.4, -2434.1, high(WHITE, '#6d7577', { works: lifts(-4140.4, -2434.1, [-0.21, 0.98], 3, 20) })],
-  [-4108, -2185.2, high(PEACH, '#6f796f', { to: WEST, works: lifts(-4108, -2185.2, [-0.21, 0.98], 4, 26) })],
-  [-4057.2, -2285.2, high(PEACH, '#6f796f', { to: WEST, works: lifts(-4057.2, -2285.2, [-0.2, 0.98], 3, 22) })],
-  [-4173.4, -2074.2, high(PEACH, '#6f796f', { to: WEST, works: lifts(-4173.4, -2074.2, [-0.07, 1], 2, 24) })],
-  [-4450.9, -2005.9, high(WHITE, '#5f686c', { to: WEST, works: lifts(-4450.9, -2005.9, [-0.16, 0.99], 3, 22) })],
-  [-4414, -1904.3, high(WHITE, '#59646c', { to: WEST, works: lifts(-4414, -1904.3, [0.03, 1], 6, 25) })],
-  [-4229.6, -1793.9, high(WHITE, '#67706f', { to: WEST, works: lifts(-4229.6, -1793.9, [-0.04, 1], 7, 19) })],
-  [-4195.6, -1642.2, high(WHITE, '#6b6866', { to: WEST, works: lifts(-4195.6, -1642.2, [-0.06, 1], 3, 38) })],
-  [-4264.9, -1561.5, high(WHITE, '#727b7c', { to: SOUTH, works: lifts(-4264.9, -1561.5, [-0.99, 0.15], 3, 19) })],
-  [-4183.4, -1541.7, high(WHITE, '#5b656c', { to: WEST, works: lifts(-4183.4, -1541.7, [-0.06, 1], 3, 19) })],
-  [-4169.4, -1465.2, high(WHITE, '#59626a', { to: WEST, works: lifts(-4169.4, -1465.2, [-0.07, 1], 4, 20) })],
-  [-4353.6, -532.5, high(WHITE, '#66717a', { to: EAST, works: lifts(-4353.6, -532.5, [-0.31, 0.95], 5, 13) })],
-  [-4356.1, -459.2, high(WHITE, '#66717a', { to: EAST, works: lifts(-4356.1, -459.2, [-0.32, 0.95], 5, 13) })],
-  [-4295.6, -565.7, high(WHITE, '#66717a', { to: SOUTH, works: lifts(-4295.6, -565.7, [0.95, 0.3], 5, 14) })],
-  [-4260.5, -508.8, high(WHITE, '#66717a', { to: WEST, works: lifts(-4260.5, -508.8, [-0.36, 0.93], 4, 17) })],
-  [-4348.1, -378.2, high(WHITE, '#66717a', { to: WEST, works: lifts(-4348.1, -378.2, [-0.32, 0.95], 3, 18) })],
-  [-4306.7, -438.8, high(WHITE, '#66717a', { to: WEST, works: lifts(-4306.7, -438.8, [-0.31, 0.95], 4, 17) })],
+  lifted(-4152.8, -2514.9, WHITE, '#6d7577', [-0.19, 0.98], 3, 20),
+  lifted(-4130.6, -2608.2, WHITE, '#6d7577', [-0.19, 0.98], 3, 20),
+  lifted(-4140.4, -2434.1, WHITE, '#6d7577', [-0.21, 0.98], 3, 20),
+  lifted(-4108, -2185.2, PEACH, '#6f796f', [-0.21, 0.98], 4, 26, WEST),
+  lifted(-4057.2, -2285.2, PEACH, '#6f796f', [-0.2, 0.98], 3, 22, WEST),
+  lifted(-4173.4, -2074.2, PEACH, '#6f796f', [-0.07, 1], 2, 24, WEST),
+  lifted(-4450.9, -2005.9, WHITE, '#5f686c', [-0.16, 0.99], 3, 22, WEST),
+  lifted(-4414, -1904.3, WHITE, '#59646c', [0.03, 1], 6, 25, WEST),
+  lifted(-4229.6, -1793.9, WHITE, '#67706f', [-0.04, 1], 7, 19, WEST),
+  lifted(-4195.6, -1642.2, WHITE, '#6b6866', [-0.06, 1], 3, 38, WEST),
+  lifted(-4264.9, -1561.5, WHITE, '#727b7c', [-0.99, 0.15], 3, 19, SOUTH),
+  lifted(-4183.4, -1541.7, WHITE, '#5b656c', [-0.06, 1], 3, 19, WEST),
+  lifted(-4169.4, -1465.2, WHITE, '#59626a', [-0.07, 1], 4, 20, WEST),
+  lifted(-4353.6, -532.5, WHITE, '#66717a', [-0.31, 0.95], 5, 13, EAST),
+  lifted(-4356.1, -459.2, WHITE, '#66717a', [-0.32, 0.95], 5, 13, EAST),
+  lifted(-4295.6, -565.7, WHITE, '#66717a', [0.95, 0.3], 5, 14, SOUTH),
+  lifted(-4260.5, -508.8, WHITE, '#66717a', [-0.36, 0.93], 4, 17, WEST),
+  lifted(-4348.1, -378.2, WHITE, '#66717a', [-0.32, 0.95], 3, 18, WEST),
+  lifted(-4306.7, -438.8, WHITE, '#66717a', [-0.31, 0.95], 4, 17, WEST),
   // Biskopsgården, about 1960: towers of eight to eleven floors, one lift house in the middle
-  [-4399.9, -1299, tower(OCHRE, -4399.9, -1299)],
-  [-4447.3, -1139.8, tower(OCHRE, -4447.3, -1139.8)],
-  [-4438.8, -1183.9, tower(OCHRE, -4438.8, -1183.9)],
-  [-4404.9, -1213.5, tower(OCHRE, -4404.9, -1213.5)],
-  [-4401.6, -1256.5, tower(OCHRE, -4401.6, -1256.5)],
-  [-4463.6, -1050.5, tower(OCHRE, -4463.6, -1050.5)],
-  [-4450.5, -1093.2, tower(OCHRE, -4450.5, -1093.2)],
-  [-4348.9, -924.8, tower(PALE, -4348.9, -924.8)],
-  [-4303.4, -956.5, tower(PALE, -4303.4, -956.5, 1)],
-  [-4260.1, -939.6, tower(PALE, -4260.1, -939.6, 1)],
-  [-4233.3, -901.4, tower(PALE, -4233.3, -901.4, 1)],
-  [-4290, -826.4, tower(PALE, -4290, -826.4)],
-  [-4246.4, -853.6, tower(PALE, -4246.4, -853.6)],
-  [-4274.8, -1660.2, high(WHITE, '#727b7c', { to: SOUTH, works: lifts(-4274.8, -1660.2, [-0.99, 0.16], 3, 19) })], [-4305.5, -1622.9, tiled(WHITE, '#cf7748', { roof: 'gabled', to: WEST })],
+  ...towers(OCHRE, [[-4399.9, -1299], [-4447.3, -1139.8], [-4438.8, -1183.9], [-4404.9, -1213.5], [-4401.6, -1256.5], [-4463.6, -1050.5], [-4450.5, -1093.2]]),
+  ...towers(PALE, [[-4348.9, -924.8], [-4303.4, -956.5, 1], [-4260.1, -939.6, 1], [-4233.3, -901.4, 1], [-4290, -826.4], [-4246.4, -853.6]]),
+  lifted(-4274.8, -1660.2, WHITE, '#727b7c', [-0.99, 0.16], 3, 19, SOUTH), [-4305.5, -1622.9, tiled(WHITE, '#cf7748', { roof: 'gabled', to: WEST })],
   // Since 2015: white houses, rows and wings under pale or dark sheet
   ...of(modern(WHITE, '#565d61', { to: SOUTH }), [[-4089.1, -3182.1], [-4036.1, -3183], [-4033.5, -3153.7]]),
   [-2748.3, -2723.7, modern(WHITE, '#d5dadb')],
@@ -149,7 +141,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
-    const look = b.look?.startsWith('biskop') && LOOKS[b.look];
+    const look = LOOKS[b.look];
     if (!look) continue;
     b.rs = look.roof; // read off the photo; the map has flat roofs on hipped houses
     if (look.deck) b.rc = undefined; // as in parking-west.js

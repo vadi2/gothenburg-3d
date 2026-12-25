@@ -154,8 +154,12 @@ def roofs(raw, data, name):
     bbox = (*lonlat(area[0] // tile * tile, area[1]), *lonlat(area[2] + AROUND, area[3]))
     photo = roof_colours.Photo(roof_colours.fetch(raw / "orto", {"origin": ORIGIN, "bbox": bbox}))
     known = {tuple(r["p"]) for r in colours["roofs"]}
-    # Those of the strip, and the pieces of a block by the edge that have no colour yet.
-    mine = [b for b in layer["buildings"] if beyond(b, area) or within(area, *middle(b)) and CLIP.exterior.distance(outline(b)) < AROUND and roof_colours.middle_m(b) not in known]
+
+    def uncoloured_by_edge(b):
+        """Whether this is a piece of a block by the edge that has no colour yet."""
+        return within(area, *middle(b)) and CLIP.exterior.distance(outline(b)) < AROUND and roof_colours.middle_m(b) not in known
+
+    mine = [b for b in layer["buildings"] if beyond(b, area) or uncoloured_by_edge(b)]
     strip = roof_colours.strips(mine, photo)
     old = {roof_colours.middle_m(b) for b in mine}
     city, new = [r for r in colours["roofs"] if tuple(r["p"]) not in old], []
