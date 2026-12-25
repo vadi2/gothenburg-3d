@@ -7,7 +7,7 @@ import { drawSolar, solarFields } from '../src/buildings/panels.js';
 import { roofAt, roofPlanes } from '../src/buildings/roofs.js';
 import { clearOf, orient, signedArea } from '../src/buildings/shapes.js';
 import { TileBuffer } from '../src/buildings/tile-buffer.js';
-import { boxMiddle } from '../src/buildings/districts/settle.js';
+import { boxMiddle, houseAt } from '../src/buildings/districts/settle.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as GRIMMERED } from '../src/buildings/districts/grimmered-panels.js';
@@ -60,12 +60,13 @@ const corner = (b) => extruder.build({ THREE, heightAt: () => 0, stats: {} }, [b
 const bare = found.filter((b) => corner(b) - corner({ ...b, solar: undefined }) < 4 * b.solar.split(' ').length);
 check(!bare.length, `every field is drawn ${bare.map(at).join(' ')}`);
 // The same for the chimneys, boxes and dormers of Kärralund, placed piece by piece, see slope-works.js.
-const roofed = buildings.filter((b) => b.tops && STACKS.some(([x, z]) => Math.hypot(boxMiddle(b.r[0])[0] - x, boxMiddle(b.r[0])[1] - z) < 1.5)), astray = roofed.flatMap((b) => b.tops.map((o) => o.at).filter(([x, z]) => !clearOf([orient(b.r[0], true)], x, -z, 0)));
+const roofed = buildings.filter((b) => b.tops && houseAt(STACKS, b.r[0]));
+const astray = roofed.flatMap((b) => b.tops.map((o) => o.at).filter(([x, z]) => !clearOf([orient(b.r[0], true)], x, -z, 0)));
 check(roofed.length === STACKS.length, `${roofed.length} houses for ${STACKS.length} lines of chimneys`);
 check(!astray.length, `all of them stand on their house ${astray.join(' ')}`);
 const said = [], { warn } = console;
 console.warn = (...a) => said.push(a.join(' '));
-const bald = roofed.filter((b) => corner(b) - corner({ ...b, tops: [] }) < 20 * b.tops.length); // five faces or more for each piece
+const bald = roofed.filter((b) => { const empty = corner({ ...b, tops: [] }); return b.tops.some((o) => corner({ ...b, tops: [o] }) - empty < 20); }); // each alone: five faces or more
 console.warn = warn;
 check(!said.length && !bald.length, `and each is drawn on its roof ${[...said, ...bald.map(at)].join(' ')}`);
 process.exit(bad ? 1 : 0);

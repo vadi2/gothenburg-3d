@@ -77,8 +77,8 @@ export function dressStairwells(t, d, { ax, ay, ux, uy, L, base, eaves, floors, 
       paint(o.roof);
       const eave = plan.map(([u, out]) => [m + (u - m) * 1.12, out && out + 0.15]), peak = [m, -0.7, top + 0.75];
       for (let i = 0; i + 1 < eave.length; i++) {
-        const [a, b] = [eave[i], eave[i + 1]], e = [b[0] - a[0], 0, b[1] - a[1]], f = [peak[0] - a[0], peak[2] - top, peak[1] - a[1]]; // along, up, out: n stands on both
-const n = [-e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1]], l = Math.hypot(...n);
+        const [a, b] = [eave[i], eave[i + 1]], du = b[0] - a[0], dv = b[1] - a[1], up = peak[2] - top;
+        const n = [-dv * up, dv * (peak[0] - a[0]) - du * (peak[1] - a[1]), du * up], l = Math.hypot(...n); // along, up, out: square to the slope
         t.setNormal((ux * n[0] + nx * n[2]) / l, n[1] / l, (-uy * n[0] + nz * n[2]) / l);
         const start = t.nv; at(a[0], top, a[1]); at(b[0], top, b[1]); at(peak[0], peak[2], peak[1]); t.tri(start, start + 1, start + 2);
       }
