@@ -467,6 +467,29 @@ vec3 fDoor(vec2 q, vec2 half_, int style, float seed, float px, vec2 toSun, out 
   return c;
 }
 
+// Whatever a district adds to its houses in one colour: towers, bays, ledges, balconies, columns, gables. These pieces do not know their place on
+// the wall (all their corners have the same one), so it comes from the world: painted render, with the clouds and the dirt that every wall has.
+vec3 fPainted(vec3 c, vec3 nrm, float seed) {
+  vec3 at = (vec4(-vViewPosition, 0.0) * viewMatrix).xyz + cameraPosition, n = (vec4(nrm, 0.0) * viewMatrix).xyz;
+  vec2 q = abs(n.y) > 0.7 ? at.xz : vec2(dot(at.xz, normalize(vec2(n.z, -n.x))), at.y), dx = dFdx(q), dy = dFdy(q);
+  float px1 = max(max(abs(dx.x) + abs(dy.x), abs(dx.y) + abs(dy.y)), 1e-4);
+  c *= 0.837; // as much as the foot of a wall is darkened: the colours were chosen with it
+  // Iron and dark glass are smooth, and what is blue or green is mostly painted sheet.
+  float pale = smoothstep(0.02, 0.12, dot(c, vec3(0.3, 0.6, 0.1))) * (1.0 - 0.7 * smoothstep(0.1, 0.4, 1.0 - c.r / max(max(c.g, c.b), 0.001)));
+  float cloud = fNoise(q * 0.45 + seed * 90.0), close = pale * (1.0 - smoothstep(0.1, 0.4, px1));
+  c *= 0.95 + 0.1 * cloud;
+  if (close <= 0.0) return c;
+  float runs = fNoise(vec2(q.x * 4.3 + 3.0 * cloud, q.y * 0.5) + seed * 45.0), spots = fNoise(q * vec2(7.0, 5.0) + seed * 13.0);
+  c *= 1.0 - 0.16 * close * smoothstep(0.35, 0.8, 0.25 * runs + 0.5 * cloud + 0.25 * spots);
+  if (photoOn <= 0.0) return c;
+  Photo coat = photoFixed(2, q + seed * 37.0, dx, dy), fine = photoFixed(3, q.yx * 4.3, dx.yx * 4.3, dy.yx * 4.3); // the second, smaller print is for an arm's length
+  float on = photoOn * close, grain = on * (1.0 - smoothstep(0.0025, 0.007, px1));
+  c *= mix(vec3(1.0), coat.tint, on) * mix(1.0, dot(fine.tint, vec3(0.333)), 0.6 * grain);
+  fTilt = coat.tilt * on + 0.5 * fine.tilt.yx * grain;
+  fNook = mix(1.0, coat.occlusion, on);
+  return c;
+}
+
 vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   int look = int(vFac.x + 0.5), style = look & 15, blank = look >> 4; // blank: floors a gateway keeps clear of windows
   bool fresh = style == ${FRESH};                // flats of after 2000: post-war ones with other windows
@@ -610,6 +633,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   bool home = style == 5 && doorBay > ${HOME - 1.5};
   if (home) { seed = 0.784; doorBay = -1.0; }
   if (style == 0 && doorBay > ${HOME - 1.5}) fGlow += vec3(1.0, 0.72, 0.42) * uNight * (luck > 0.99 ? vec3(min(1.3, base.g * 4.0)) : base * 0.24);
+  if (style == 0 && raised && vFac.z < 1.5 && max(px.x, px.y) < 1.5e-4) return fPainted(base, nrm, seed); // drawn with one point for a place, see there
   bool tight = vFac.z > ${TIGHT - 0.5};
   float floors = max(vFac.z - (tight ? ${TIGHT}.0 : 0.0), 1.0);
   bool piece = raised && style == 3 && blank == 15 && floors < 1.5; // a closed piece of wall, as districts/wall-art.js lays them: the cornice and the pipe are the house's
