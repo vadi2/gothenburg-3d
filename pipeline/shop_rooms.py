@@ -3,8 +3,10 @@
 Writes public/shops/rooms.webp (Standard) and public/cinematic/shops/rooms.webp. Each room's cell is the half of a panorama
 that lies behind the glass: 180 degrees wide, from 72 degrees down to 45 degrees up, evenly spaced in the sine of the angle: the
 middle, where people look, gets the most pixels. src/features/shops/rooms.js has the same order.
+The alpha of a room's cell says how far away things are, see room_depth.py: 128 for NEAREST to 255 for the walls
+(never low: where a picture is nearly transparent its colours suffer).
 The last cells (STANDS) are what stands in front of the rooms, from pipeline/shop_stands.mjs.
-Usage: node pipeline/shop_stands.mjs, then python3 pipeline/shop_rooms.py   (needs pillow and numpy; downloads go to data-raw/rooms/)
+Usage: node pipeline/shop_stands.mjs, then python3 pipeline/shop_rooms.py   (needs pillow, numpy and onnxruntime; downloads go to data-raw/)
 """
 import pathlib
 import urllib.parse
@@ -13,9 +15,12 @@ import urllib.request
 import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
 
+import room_depth
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / 'data-raw' / 'rooms'
 DOWN, UP = 72, 45
+LOW, HIGH = -np.sin(np.radians(DOWN)), np.sin(np.radians(UP))
 COLUMNS = 4
 # room in the shops feature, panorama, middle of the view (0 to 1 across the panorama)
 ROOMS = [
@@ -25,6 +30,7 @@ ROOMS = [
     ('waiting', 'hospital_room', 0.20), ('lobby', 'lythwood_lounge', 0.07), ('gym', 'crossfit_gym', 0.15),
     ('bikes', 'workshop', 0.30), ('clothes', 'photo_studio_01', 0.17), ('shoes', 'brown_photostudio_02', 0.21), ('salon', 'yoga_room', 0.13),
 ]
+SPACES = room_depth.spaces()
 STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 'toys', 'screens', 'pharmacy', 'glasses', 'tools', 'music', 'pets', 'tables']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
 
 
@@ -97,8 +103,7 @@ def cell(room, name, middle, w, h):
     a = np.roll(a, W // 2 - round(middle * W), axis=1)  # the middle of the view to the middle of the picture
     # Each pixel of the cell looks up its direction; sampled twice as fine and then halved, so nothing shimmers.
     x = np.arcsin(np.clip((np.arange(2 * w) + 0.5) / w - 1, -1, 1)) / np.pi * W / 2 + W / 2
-    low, high = -np.sin(np.radians(DOWN)), np.sin(np.radians(UP))
-    y = H / 2 - np.arcsin(high + (low - high) * (np.arange(2 * h) + 0.5) / (2 * h)) / np.pi * H
+    y = H / 2 - np.arcsin(HIGH + (LOW - HIGH) * (np.arange(2 * h) + 0.5) / (2 * h)) / np.pi * H
     out = Image.fromarray(bilinear(a, x, y)).resize((w, h), Image.LANCZOS)
     for place, beside in HIDE.get(room, []):
         mean = tuple(np.asarray(out.crop(pixels(beside, w, h))).reshape(-1, 3).mean(axis=0).round().astype(int).tolist())
@@ -114,6 +119,60 @@ def cell(room, name, middle, w, h):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 
+def without_thin(r, wide):
+    """The distances `r` without what is narrower than `wide` pixels, unless it is part of something broader (an ear, a leg). Rays would
+    catch only pieces of a pole: better to leave it on the wall."""
+    def spread(a, size, kind):  # nothing stands outside the picture
+        return np.asarray(Image.fromarray(np.pad(a, size, constant_values=255)).filter(kind(size)))[size:-size, size:-size]
+    broad = spread(spread(r, wide, ImageFilter.MaxFilter), wide, ImageFilter.MinFilter)
+    for _ in range(2 * wide):
+        broad = np.maximum(spread(broad, 3, ImageFilter.MinFilter), r)
+    return broad
+
+
+def by_colour(r, picture, reach):
+    """The distances `r` with their outlines where those of the photo are: near a jump each pixel goes to the side whose pixels around it look most like it."""
+    h, w = r.shape
+    colours = np.asarray(picture.convert('RGB')).astype(np.float32)
+    around = np.pad(colours, ((reach, reach), (reach, reach), (0, 0)), 'edge')
+    for _ in range(3):
+        seen = Image.fromarray((r * 255).round().astype(np.uint8))
+        near, far = (np.asarray(seen.filter(f(2 * reach + 1))) / 255 for f in (ImageFilter.MinFilter, ImageFilter.MaxFilter))
+        padded = np.pad(r, reach, 'edge')
+        weight, total = np.zeros((2, h, w)), np.zeros((2, h, w))  # of the near side and the far side
+        for dy in range(2 * reach + 1):
+            for dx in range(2 * reach + 1):
+                there = padded[dy:dy + h, dx:dx + w]
+                alike = np.exp(-((around[dy:dy + h, dx:dx + w] - colours) ** 2).sum(-1) / 650 - ((dx - reach) ** 2 + (dy - reach) ** 2) / (0.9 * reach ** 2))
+                for side, on in enumerate((there < (near + far) / 2, there >= (near + far) / 2)):
+                    weight[side] += alike * on
+                    total[side] += alike * on * there
+        r = np.where(far - near < 0.16, r, np.where(weight[0] >= weight[1], *(total / np.maximum(weight, 1e-9))))
+    return r
+
+
+def depth(room, name, middle, w, h, picture):
+    """The alpha of a cell. In 64 steps: finer ones would cost more bytes and not show."""
+    W, H = 3840, 1920
+    pano = panorama(name).resize((W, H), Image.LANCZOS, reducing_gap=3)
+    a = np.roll(np.asarray(pano), W // 2 - round(middle * W), axis=1)  # as in cell()
+    x, y = np.meshgrid(2 * (np.arange(w) + 0.5) / w - 1, HIGH + (LOW - HIGH) * (np.arange(h) + 0.5) / h)
+    c = np.sqrt(1 - y * y)
+    r = room_depth.ratios(a, SPACES[room], np.stack([x * c, y, np.sqrt(1 - x * x) * c], -1))
+    # The net draws outlines as a slope of a few pixels, where there is a jump: each pixel there goes to one side, the nearer one if in doubt, so no
+    # rim of a thing is left on the wall. Its outlines are also a few pixels off, so then colour decides. Last a pixel of blur, or they would be stairs.
+    seen = Image.fromarray(without_thin((r * 255).round().astype(np.uint8), 2 * round(w / 200) + 1))
+    r = np.asarray(seen) / 255
+    near, far = (np.asarray(seen.filter(f(5))) / 255 for f in (ImageFilter.MinFilter, ImageFilter.MaxFilter))
+    r = np.where(far - near < 0.16, r, np.where(r - near < 0.7 * (far - near), near, far))
+    r = by_colour(r, picture, round(w / 160))
+    k = np.exp(-0.5 * (np.arange(-3, 4) / (w / 640)) ** 2)
+    k /= k.sum()
+    for axis in (0, 1):
+        r = np.apply_along_axis(lambda line: np.convolve(np.pad(line, 3, 'edge'), k, 'valid'), axis, r)
+    return Image.fromarray((128 + np.round((r - room_depth.NEAREST) / (1 - room_depth.NEAREST) * 63) * 127 / 63).round().astype(np.uint8))
+
+
 def stand(name, w, h):
     seen = Image.open(RAW / f'{name}.png').convert('RGBa').resize((w, h), Image.LANCZOS)
     soft = np.asarray(seen.filter(ImageFilter.GaussianBlur(w / 80))).astype(float)
@@ -127,7 +186,9 @@ def pack(w, h, path, quality):
     rows = -(-(len(ROOMS) + len(STANDS)) // COLUMNS)
     sheet = Image.new('RGBA', (w * COLUMNS, h * rows), (0, 0, 0, 255))
     for i, (room, name, middle) in enumerate(ROOMS):
-        sheet.paste(cell(room, name, middle, w, h), (i % COLUMNS * w, i // COLUMNS * h))
+        picture = cell(room, name, middle, w, h).convert('RGBA')
+        picture.putalpha(depth(room, name, middle, w, h, picture))
+        sheet.paste(picture, (i % COLUMNS * w, i // COLUMNS * h))
     for i, name in enumerate(STANDS, len(ROOMS)):
         sheet.paste(stand(name, w, h), (i % COLUMNS * w, i // COLUMNS * h))
     path.parent.mkdir(parents=True, exist_ok=True)
