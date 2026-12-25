@@ -14,7 +14,8 @@ from cycle_paths import line_of
 
 NOT_DRIVEN = {"footway", "path", "steps", "cycleway", "pedestrian", "bridleway", "track"}  # as in street-stone.js
 SETTS = {"sett", "cobblestone", "unhewn_cobblestone"}
-NEAR, SHORT = 0.6, 15.0  # m
+NEAR, SHORT = 5.0, 15.0  # m; street_middles.py moves streets by a few metres
+ALONG = 0.9              # cosine of the angle up to which a way beside a street is the street itself
 
 
 def runs(stone, step):
@@ -30,6 +31,22 @@ def runs(stone, step):
     return out
 
 
+def heading(line, at):
+    a, b = (line.interpolate(max(0, min(line.length, at + d))) for d in (-1, 1))
+    length = a.distance(b) or 1
+    return (b.x - a.x) / length, (b.y - a.y) / length
+
+
+def beside(line, share, shapes, tree):
+    """The nearest way that goes the same way as the street at this place, or None."""
+    at = line.length * share
+    p, (ux, uz) = line.interpolate(at), heading(line, at)
+    for k in sorted(tree.query(p, predicate="dwithin", distance=NEAR), key=lambda k: shapes[k].distance(p)):
+        vx, vz = heading(shapes[k], shapes[k].project(p))
+        if abs(ux * vx + uz * vz) > ALONG:
+            return k
+
+
 def fix(segs, ways):
     """Marks the streets, and cuts those that change on the way: the other parts go to the end of the list. Returns the metres of setts by name."""
     from shapely import STRtree
@@ -43,8 +60,7 @@ def fix(segs, ways):
         s.pop("s", None)
         line = line_of(s["p"], 0.1)
         n = max(3, round(line.length))
-        near = [tree.query(line.interpolate((i + 0.5) / n, normalized=True), predicate="dwithin", distance=NEAR) for i in range(n)]
-        stone = [any(ways[k]["t"].get("surface") in SETTS for k in at) for at in near]
+        stone = [way is not None and ways[way]["t"].get("surface") in SETTS for way in (beside(line, (i + 0.5) / n, shapes, tree) for i in range(n))]
         if not any(stone):
             continue
         if s.get("br") or s.get("e") or line.length < 2 * SHORT:  # in one piece
