@@ -1,16 +1,16 @@
 // Jakobsdalsgatan's four blocks of 1928 to 1932 (N. Olsson, G. Ålander and others) round green courts: red or yellow brick, five to six floors, a roof of its own for every house.
 // The blocks are cut in pipeline/blocks/jakobsdalsgatan.py. Roofs off the city's aerial photo of 2025; which house is red and which yellow is seen only where a wall
-// leans into the photo: docs/reference/skar.md says where that is. Most roofs change colour at the ridge: docs/reference/skar-north.md.
+// leans into the photo: docs/reference/skar.md says where that is. 19 of the 36 roofs change colour at the ridge: docs/reference/skar-north.md.
 import { LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const RED = '#85584a', DARK = '#73493f', YELLOW = '#b39b74', PALE = '#c2b18e';
 const CREAM = '#d9cba3'; // render towards the court
 const IRON = '#3b3d3c';
-const SLATE = '#4a5158', SHEET = '#96483f'; // the roofs of the northern block, to the street and to the court
+const SLATE = '#4a5158', SHEET = '#96483f'; // five of the six roofs of the northern block: to the street, and to the court
 
-// [x, z, wall, colour of the roof, 1 for tiles and 0 for sheet, wall towards the court or 0,
-// the roof on the side of the court, and the point in the court, x and z, that this side falls to]
+// [x, z, wall, colour of the roof, 1 for tiles and 0 for sheet, wall towards the court or 0; and where the slope to the court has another colour:
+// that colour, always sheet, and a point in the court, x and z, that this slope falls to]
 const HOUSES = [
   // the northern block, open to the south
   [1794, 1155, RED, SLATE, 0, CREAM, SHEET, 1808, 1160], [1794, 1178, RED, SLATE, 0, 0, SHEET, 1815, 1178], [1803, 1199, RED, SLATE, 0, 0, SHEET, 1808, 1180], [1821, 1146, RED, SLATE, 0, CREAM, SHEET, 1815, 1165], [1832, 1162, RED, SLATE, 0, 0, SHEET, 1815, 1165], [1832, 1179, YELLOW, '#60696f', 0],
