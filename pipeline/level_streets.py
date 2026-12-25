@@ -7,7 +7,7 @@ street still tilts, this puts its carriageway and pavements on a bed that is lev
 above it and filled up below it. A road under a bridge, in a cutting too narrow for the big grid, gets its measured height,
 and so does any street where the big grid is metres off (WRONG), or a tram track. The ground beside it runs back to the old height within a few metres, as a rock cut or a bank.
 Rock faces that the big grid rounds off (Kvarnberget, Ramberget) get their measured shape, up to the streets beside them.
-So do yards on hillsides where it is metres off.
+So do yards on hillsides where it is metres off, and level ground (squares, pitches) where it has bumps, with the streets and tracks on it.
 
 terrain-fine.bin, gzip: uint32 patches, uint32 N (steps per cell of the big grid); per patch uint32 its cell (row * cols + column), as the difference from
 the one before; then the corrections in cm to the heights, int16, (N + 1)^2 per patch, first row = northernmost, each as its difference from
@@ -59,8 +59,12 @@ BESIDE = (0.5, 5.0)  # m from the edge of a street: nearer than the first the st
 YARD = 14.0       # m round a house where the ground gets its measured height too: the grid rounds off terraces and small hills
 OFF = 1.8         # m that the big grid is off there, at least
 LAWN = 200.0      # m2 off by that much, or it stays
+LEVEL = (10.0, 0.8)  # m around a place, and m that the scan may vary there: a square or a pitch, and a bump of the grid shows
+BUMP = (0.8, 1.4)  # m that the grid is off on such ground where a street starts to get its measured height, and where it gets it in full; the ground from the first
+SQUARE = 40.0     # m2 off by that much, or it stays
 FADE = 18.0       # m beyond that along which it ends
 COARSE = 20       # cm: steps of the heights on a rock face; finer ones cost three times the space and don't show; yards that are this far off are slopes too
+FINE = 5          # cm: likewise on level ground and in COURTS
 FACE = 60.0       # m2 off by that much, or it is a boulder and no face
 RIM = 25.0        # m from the end of the scan where that begins
 MEET = 2.5        # m from the edge of a street over which a yard gets there, for every metre between its measured height and that of the ground it comes from
@@ -139,9 +143,14 @@ def below(P, K, segments, y0, ends, data, raw):
             i = np.flatnonzero(K == k)
             far = cKDTree(np.concatenate(spots)).query(P[i])[0]
             under[i] = smooth((UNDER[1] - far) / (UNDER[1] - UNDER[0]))
-    origin = json.loads((data / "meta.json").read_text())["origin"]
-    z, known = Ground(raw, origin).at(P[:, 0], P[:, 1], soft=False)
+    real = Ground(raw, json.loads((data / "meta.json").read_text())["origin"])
+    z, known = real.at(P[:, 0], P[:, 1], soft=False)
     scan = np.where(known, np.maximum(z - QUAY, 0), 1e6)
+    turn = np.arange(8) * np.pi / 4
+    around, seen = real.at(P[:, 0] + LEVEL[0] * np.cos(turn)[:, None], P[:, 1] + LEVEL[0] * np.sin(turn)[:, None], soft=False)
+    around = np.maximum(np.vstack([around, z]) - QUAY, 0)
+    level = known & seen.all(axis=0) & (np.ptp(around, axis=0) < LEVEL[1]) & (scan > 0.1)
+    some, full = np.where(level, np.reshape(BUMP, (2, 1)), np.reshape(WRONG, (2, 1)))
     z = scan.copy()
     # What is left of a bridge on the scan, or a wall at the end of a street, is no hill to ride over.
     for k in roads:
@@ -155,7 +164,7 @@ def below(P, K, segments, y0, ends, data, raw):
     street = tram | np.array([s["t"] == "road" for s in segments])[K]
     # But a drop at one end does not cut a street down where both the scan and the grid lie higher.
     bed = np.where(known, np.maximum(z, np.minimum(scan, y0)) - y0, 0)
-    wrong = eased(cKDTree(P), P, street * smooth((np.abs(bed) - WRONG[0]) / (WRONG[1] - WRONG[0])), EASE)
+    wrong = eased(cKDTree(P), P, street * smooth((np.abs(bed) - some) / (full - some)), EASE)
     i, far = shapely.STRtree(ends).query_nearest(shapely.points(P), max_distance=ENDS[2] + 5, return_distance=True, all_matches=False)
     wrong[i[0]] *= smooth((far - 5) / np.clip(ENDS[1] * np.abs(bed[i[0]]), ENDS[0], ENDS[2]))
     # Two tracks side by side lie at about one height; where the scan has metres between them, something else was measured (Olskroken).
@@ -193,7 +202,7 @@ def courts(x, y, more=0):
 
 def crags(head, ground, data, raw):
     """How much each point of the fine grid belongs to a rock face that the big grid rounds off, or to one of COURTS, 0..1; how much to a yard that the
-    big grid is far off in; how much higher the real ground is there; and which points are in a court."""
+    big grid is far off in; how much higher the real ground is there; and in what steps, cm, it is kept."""
     from real_ground import Ground
     fine, meta = head["cell"] / N, json.loads((data / "meta.json").read_text())
     west, south, east, north = meta["extent_m"]
@@ -215,11 +224,18 @@ def crags(head, ground, data, raw):
     for b in json.loads((data / "buildings.json").read_text())["buildings"]:
         q = np.reshape(b["r"][0], (-1, 2)) / 10
         ImageDraw.Draw(houses).polygon([(u, v) for u, v in zip((q[:, 0] - X[0, 0]) / fine, (Y[0, 0] - q[:, 1]) / fine)], fill=1, outline=1)
-    wrong = known & (ndi.distance_transform_edt(~np.array(houses)) * fine < YARD) & (ndi.gaussian_filter(np.abs(off), 0.8) > OFF)
-    part, _ = ndi.label(wrong)
-    wrong &= (np.bincount(part.ravel()) * fine * fine >= LAWN)[part]
+    far = ndi.gaussian_filter(np.abs(off), 0.8)
+    flat = 2 * round(LEVEL[0] / fine) + 1
+    level = known & (z > 0.1) & (ndi.maximum_filter(z, flat) - ndi.minimum_filter(z, flat) < LEVEL[1])
+
+    def large(where, least):
+        part, _ = ndi.label(where)
+        return where & (np.bincount(part.ravel()) * fine * fine >= least)[part]
+
+    level = large(level & (far > BUMP[0]), SQUARE)
+    wrong = large(known & (ndi.distance_transform_edt(~np.array(houses)) * fine < YARD) & (far > OFF), LAWN) | level
     yard = smooth(1 - ndi.distance_transform_edt(~wrong) * fine / FADE) * inner
-    return c0, r0, np.where(much > 0.02, much, 0), np.where(yard > 0.02, yard, 0), np.clip(off, -CLIMB, CLIMB), court > 0
+    return c0, r0, np.where(much > 0.02, much, 0), np.where(yard > 0.02, yard, 0), np.clip(off, -CLIMB, CLIMB), np.where((court > 0) | ndi.binary_dilation(level, iterations=2), FINE, COARSE)
 
 
 def main(data, raw):
@@ -309,7 +325,7 @@ def main(data, raw):
         for b in range(-span, span + 1):
             if a * a + b * b <= (span + 1) ** 2:
                 lattice.update(map(tuple, np.unique(base + (a, b), axis=0)))
-    c0, r0, much, yard, off, court = crags(head, ground, data, raw)
+    c0, r0, much, yard, off, steps = crags(head, ground, data, raw)
     lattice.update(map(tuple, np.argwhere(np.maximum(much, yard) > 0)[:, ::-1] + (c0, r0)))
     L = np.array(sorted(lattice))
     Q = np.stack([head["x0"] + L[:, 0] * fine, -(head["z0"] + L[:, 1] * fine)], axis=1)
@@ -331,7 +347,8 @@ def main(data, raw):
     rock *= smooth((shapely.STRtree(decks).query_nearest(shapely.points(Q), return_distance=True, all_matches=False)[1] - DECKS[0]) / (DECKS[1] - DECKS[0]))
     move += rock * (off[row, col] - move)
     print(f"{(rock > 0.5).sum() * fine * fine / 1e4:.1f} ha of rock faces and yards")
-    cm = np.where((rock > 0.02) & (least > BESIDE[0] + fine) & ~court[row, col], np.round(move * 100 / COARSE) * COARSE, np.round(move * 100)).astype(int)
+    steps = np.where((rock > 0.02) & (least > BESIDE[0] + fine), steps[row, col], 1)
+    cm = (np.round(move * 100 / steps) * steps).astype(int)
 
     # Patches: the cells of the big grid with anything in them. Outside of them all is 0, so their outer edges have to be as well.
     field = {(c, r): v for (c, r), v in zip(map(tuple, L), cm) if abs(v) > 3}
