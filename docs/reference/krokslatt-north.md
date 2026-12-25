@@ -94,9 +94,9 @@ Added after it, off the same photo:
 |---|---|
 | Shed and open store (1391, 1468), (1395, 1478) | an angled shed under grey sheet, and behind it a store without a roof inside a wall. Neither is in the base map |
 | House beside the long row (1427, 1726) | orange to the street, dark brown to the north, with a grey deck and a white box on that slope |
-| Olofshöjd's southern court (1526, 2155) | a paved corner, sand beside it with two small things on it, a hedge to the north |
+| Olofshöjd's southern court (1526, 2155) | a paved corner, sand beside it with three small things on it, a hedge to the north |
 
-**Guessed:** the height of that shed and of the wall round the store (0.5 to 1 m), and that the things on the sand are for playing.
+**Guessed:** the height of that shed and of the wall round the store (1.8 m, by the width of its shadow), and that the things on the sand are for playing.
 
 The northern slope on the western half of (1818, 2186) looks brown in the photo because it lies in shade: the tiles are the same.
 

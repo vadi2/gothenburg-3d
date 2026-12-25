@@ -8,7 +8,8 @@ export const OLOFSHOJD_GROUND = [
   ['sand', [[1526.8, 2153.3], [1527.2, 2152.5], [1531.9, 2151.7], [1532.6, 2154.8], [1527.4, 2156.4]]],
 ];
 
-const THINGS = [['rocker', 1528.1, 2154, 0.4, 0.4, 0], ['rocker', 1530.8, 2153.2, 1.3, 0.7, 1]];
+// The last one lies within the map's playground, so nothing is invented there (play.js).
+const THINGS = [['rocker', 1528.1, 2154, 0.4, 0.4, 0], ['rocker', 1530.8, 2153.2, 1.3, 0.7, 1], ['rocker', 1529.2, 2155.5, 0.9, 0.2, 2]];
 
 /** The corner as a place for placePlay(). */
 export const olofshojdPlay = (ctx) => ({ x: 1529.5, z: 2154, r: 4, edge: [], things: onGround(ctx, THINGS) });
