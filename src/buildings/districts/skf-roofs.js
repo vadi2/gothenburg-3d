@@ -1,26 +1,26 @@
 // What stands on the roofs of SKF's old factory on Artillerigatan, for `works` in ../roof-works.js, docs/reference/gamlestaden.md.
-// Traced in the city's aerial photo of 2025 (CC0). Metres east and south. Heights are judged by the shadows: a guess to within a metre.
+// Traced in the city's aerial photo of 2025 (CC0), where tall roofs lean south by up to 4.5 m; put right with the outlines of the map. Metres east and south. Heights are judged by the shadows: a guess to within a metre.
 
 // The works at the corner of Hornsgatan: red huts for lifts and fans.
 export const CORNER_ROOF = [
-  { at: [2726.4, -2405.6, 2737, -2409.6, 2738.8, -2404.3, 2728.5, -2400.5], skin: 'orange', walls: 3.2 },
-  { at: [2751.3, -2407.7, 2757.1, -2410.1, 2758.1, -2407, 2752.6, -2404.3], skin: 'orange', walls: 2.4 },
-  { at: [2717.9, -2394.6, 2723.3, -2396.7, 2724.3, -2393.3, 2719, -2391], skin: 'orange', walls: 2.4 },
-  { at: [2713.7, -2368.3, 2720.5, -2370.9, 2724, -2360.3, 2717.2, -2357.9], skin: 'orange', walls: 3.2 },
+  { at: [2726.4, -2409.4, 2737, -2413.4, 2738.8, -2408.1, 2728.5, -2404.3], skin: 'orange', walls: 3.2 },
+  { at: [2751.3, -2411.5, 2757.1, -2413.9, 2758.1, -2410.8, 2752.6, -2408.1], skin: 'orange', walls: 2.4 },
+  { at: [2717.9, -2398.4, 2723.3, -2400.5, 2724.3, -2397.1, 2719, -2394.8], skin: 'orange', walls: 2.4 },
+  { at: [2713.7, -2372.1, 2720.5, -2374.7, 2724, -2364.1, 2717.2, -2361.7], skin: 'orange', walls: 3.2 },
 ];
 
 // The eastern part.
 export const EAST_ROOF = [
-  { at: [2846.9, -2451.7, 2849.9, -2453, 2851.5, -2449.2, 2848.5, -2447.8], skin: 'orange', walls: 2.4 },
-  { at: [2850.5, -2457.2, 2852.2, -2457.8, 2855.4, -2449.6, 2853.8, -2446.6], skin: 'orange', walls: 2.8 },
-  { at: [2861.3, -2453.8, 2867, -2456.3, 2868.1, -2453.6, 2862.3, -2451.5], skin: 'orange', walls: 2.2 },
-  { at: [2816.9, -2440.7, 2821.5, -2442.4, 2822.7, -2439.7, 2818.1, -2438], skin: 'pale', walls: 2.4 },
+  { at: [2846.4, -2455.9, 2849.4, -2457.2, 2851, -2453.4, 2848, -2452], skin: 'orange', walls: 2.4 },
+  { at: [2850, -2461.4, 2851.7, -2462, 2854.9, -2453.8, 2853.2, -2453.2], skin: 'orange', walls: 2.8 },
+  { at: [2860.8, -2458, 2866.5, -2460.5, 2867.6, -2457.8, 2861.8, -2455.7], skin: 'orange', walls: 2.2 },
+  { at: [2816.4, -2444.9, 2821, -2446.6, 2822.2, -2443.9, 2817.6, -2442.2], skin: 'pale', walls: 2.4 },
 ];
 
 // The tall works of 1937 to 1943.
 export const TALL_ROOF = [
-  { at: [2898.1, -2462, 2904.7, -2464.2, 2905.9, -2459.7, 2899.5, -2457.3], skin: 'orange', walls: 3 },
-  { at: [2938.7, -2480.6, 2945.1, -2482.5, 2948.6, -2476.7, 2940.9, -2474], skin: 'sheet', walls: 3 },
+  { at: [2897.2, -2466.5, 2903.8, -2468.7, 2905, -2464.2, 2898.6, -2461.8], skin: 'orange', walls: 3 },
+  { at: [2937.8, -2485.1, 2944.2, -2487, 2947.7, -2481.2, 2940, -2478.5], skin: 'sheet', walls: 3 },
 ];
 
 // The machine hall of 1913: two halls under orange tiles with a glass ridge, then grey ones with north-lights.
@@ -37,7 +37,7 @@ export const HALL_ROOF = [
 // The works of 1929 to 1932: ten rows of north-lights, and the duct that runs over them.
 export const SAW_ROOF = [
   { at: [2900.9, -2436.2, 2946, -2454.3, 2973.9, -2384.2, 2928.8, -2366.1], skin: ['glass', 'sheet'], rise: 2.8, ridge: 0.25, rows: 10 },
-  { at: [2922.9, -2450.4, 2924.5, -2451, 2955, -2371.8, 2953.3, -2371.2], skin: 'pale', walls: 2.9 },
-  { at: [2924.1, -2452.1, 2932.4, -2455.3, 2933.5, -2452.9, 2925, -2449.7], skin: 'orange', walls: 2.4 },
-  { at: [2953.6, -2373.7, 2964.9, -2376.4, 2966.1, -2372.6, 2954.8, -2369.9], skin: 'orange', walls: 3 },
+  { at: [2922.9, -2451.7, 2924.5, -2452.3, 2955, -2373.1, 2953.3, -2372.5], skin: 'pale', walls: 2.9 },
+  { at: [2924.1, -2453.4, 2932.4, -2456.6, 2933.5, -2454.2, 2925, -2451], skin: 'orange', walls: 2.4 },
+  { at: [2953.6, -2375, 2964.9, -2377.7, 2966.1, -2373.9, 2954.8, -2371.2], skin: 'orange', walls: 3 },
 ];
