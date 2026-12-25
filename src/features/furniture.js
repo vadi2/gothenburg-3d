@@ -104,13 +104,14 @@ function* placeLamps(ctx, flat, streets, room) {
     if (wire && !inRow(flat, i, wire)) { hung.push(wire); continue; } // sky-hung-lamps.js draws it
     const p = streets.nearest(x, z, 14, CARS);
     if (p) {
-      const { cx, cz, nx, nz } = beside(p, x, z);
+      const { cx, cz, ...side } = beside(p, x, z), turned = p.cls === 'layby' && streets.covering(cx + side.nx * (p.hw + 0.5), cz + side.nz * (p.hw + 0.5), CARS) ? -1 : 1; // away from the street
+      const nx = side.nx * turned, nz = side.nz * turned;
       // Mapped streets are wider than drawn here or the other way round: keep the pole off the asphalt.
       if (streets.covering(x, z, CARS)) {
         const o = [0.5, 1.1].find((d) => !streets.covering(cx + nx * (p.hw + d), cz + nz * (p.hw + d), M_ALL) && !ctx.blockedAt(cx + nx * (p.hw + d), cz + nz * (p.hw + d)));
         if (o !== undefined) { x = cx + nx * (p.hw + o); z = cz + nz * (p.hw + o); }
       }
-      kind = p.kind === MAJOR && p.hw >= 4 ? TALL : SHORT;
+      kind = p.kind === MAJOR && (p.street ?? p).hw >= 4 ? TALL : SHORT;
       rot = Math.atan2(-nx, -nz); // models point to +z
     } else { // the great bridges are not streets of the index: tall poles, not park lanterns
       const q = ctx.bridges?.deckAt(x, z)?.piece;

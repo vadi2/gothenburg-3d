@@ -6,6 +6,7 @@ import { inside } from '../shapes.js';
 const NEAR = 0.8; // m between a mapped door and the wall
 const UNDER = 4.5; // m: the nearest mapped door within this of a canopy is the door under it, and the canopy was measured
 const SHORT = 5; // m of wall: a shorter one often has no room for a door. A house whose doors all are in such walls keeps the ones it had.
+const LOW = 30; // dm: a house no higher than that has no room over a mapped door, and keeps its own
 const NO_HOUSE = new Set(['garage', 'shed', 'service']); // these have doors or openings of their own kind
 const STAIRWELLS = new Set(['ltDark', 'ltDarkSolar']); // slabs with a door in every stairwell, of which the map knows only those in one end
 // [x, z] on a wall. Guesses, because nobody has mapped these: in the middle of the wall towards the street or the path, which the city's aerial photo of 2025 shows.
@@ -16,6 +17,18 @@ const BY_HAND = [
   [551.6, 1800.2], [575.5, 1787.3], [627.8, 1770.2], // physics and the low wing behind it
   [621.1, 2266.7], [662.1, 2362.2], // the glazed passage through the school of architecture
   [1130.1, 2271.5], [1126.5, 2258.5], // the pavilions by the roundabout on Eklandagatan
+  // Krokslätt north of z 2300 (T65). The five slabs across the slope: a path runs along one long wall of each. One of them has a mapped door, and the others keep its distance from the corner.
+  [1277.3, 2015.0], [1290.7, 2019.1], [1304.7, 2023.3],
+  [1252.3, 2044.1], [1266.3, 2048.3], [1279.7, 2052.4], [1293.7, 2056.6],
+  [1312.0, 2001.7], [1298.1, 1997.5], [1284.8, 1993.5], [1270.9, 1989.3],
+  [1322.6, 1968.2], [1308.6, 1964.0], [1295.1, 1959.9], [1281.1, 1955.8],
+  [1333.6, 1934.5], [1319.3, 1930.0], [1305.6, 1925.8], [1291.3, 1921.3],
+  [1739.0, 2266.3], // the white house whose yard has a new shed at its door
+  [1474.7, 1926.5], // Utlandagatan, behind the brick slab
+  // Eklandagatan's rows, to the street and to the yard
+  [1204.6, 1378.3], [1189.1, 1379.2], [1205.5, 1398.5], [1190.2, 1399.3], [1206.5, 1418.8], [1191.2, 1419.6], [1209.3, 1480.4], [1194.3, 1481.2],
+  [1231.0, 1393.3], [1246.0, 1393.1], [1231.8, 1414.6], [1246.8, 1414.3], [1269.3, 1518.5], [1267.6, 1503.2], [1161.3, 1492.2], [1175.8, 1491.3],
+  [1344.4, 1489.3], [1325.8, 1491.2], // beside the shop
   // Krokslätt (T53)
   [1699.9, 2444.0], [1704.2, 2463.7], [1708.1, 2482.0], // the long brick house's side to the drive
   [2005.1, 3154.0], // on the yard side, under the stairs' own roof
@@ -31,6 +44,9 @@ const BY_HAND = [
 
 // Mapped doors in walls too low for one on the ground (mapped-doors.js): those two houses in Krokslätt keep the door the game gives them.
 const TOO_LOW = [[1212.7, 2180.1], [1012.1, 2755], [1028, 2750.3]];
+// Mapped doors on a wall that a model stands before: landmarks/linsen.js has this one, 2 m further out.
+const MODELLED = [[705.2, 2114.7]];
+const DROPPED = [...TOO_LOW, ...MODELLED];
 
 export const LOOKS = {};
 export function settle(buildings) {
@@ -56,7 +72,7 @@ export function giveDoors(buildings, doors) {
   });
   const own = new Map(), room = new Map(); // for each house: its doors, and the longest wall that has one
   for (let i = 0; i < doors.length; i += 2) {
-    if (TOO_LOW.some(([x, z]) => Math.hypot(x - doors[i], z - doors[i + 1]) < 0.5)) continue;
+    if (DROPPED.some(([x, z]) => Math.hypot(x - doors[i], z - doors[i + 1]) < 0.5)) continue;
     const x = doors[i] * 10, y = -doors[i + 1] * 10;
     const beside = near.filter((_, k) => x > boxes[k][0] && x < boxes[k][1] && y > boxes[k][2] && y < boxes[k][3]);
     let best = null, house = null;
@@ -69,7 +85,7 @@ export function giveDoors(buildings, doors) {
     own.set(house, [...(own.get(house) ?? []), doors[i], doors[i + 1]]);
     room.set(house, Math.max(room.get(house) ?? 0, best.L));
   }
-  for (const [b, list] of own) if (!NO_HOUSE.has(b.c) && !STAIRWELLS.has(b.look) && room.get(b) >= SHORT) b.doors = list;
+  for (const [b, list] of own) if (!NO_HOUSE.has(b.c) && !STAIRWELLS.has(b.look) && b.h > LOW && room.get(b) >= SHORT) b.doors = list;
   return 0; // it sets no looks
 }
 

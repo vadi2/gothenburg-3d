@@ -3,6 +3,7 @@ import { POSTWAR } from '../postwar.js';
 import * as anggardenNew from './anggarden-new.js';
 import * as anggardenRows from './anggarden-rows.js';
 import * as anggarden from './anggarden.js';
+import * as anggardenWest from './anggarden-west.js';
 import * as anggardenVillas from './anggarden-villas.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
@@ -46,6 +47,7 @@ import * as grimmered from './grimmered.js';
 import * as hagen from './hagen.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
+import * as grimmeredFloors from './grimmered-floors.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as guldhedenSingles from './guldheden-singles.js';
@@ -58,6 +60,7 @@ import * as konstepidemin from './konstepidemin.js';
 import * as hangmattan from './hangmattan.js';
 import * as hogsbo from './hogsbo.js';
 import * as beyondHogsbo from './beyond-hogsbo.js';
+import * as southOfTheHospital from './south-of-the-hospital.js';
 import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as harlanda from './harlanda.js';
@@ -71,6 +74,8 @@ import * as landalaTown from './landala-town.js';
 import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslattNorth from './krokslatt-north.js';
+import * as krokslattNorthHomes from './krokslatt-north-homes.js';
+import * as krokslattNorthRoofs from './krokslatt-north-roofs.js';
 import * as johannebergNorth from './johanneberg-north.js';
 import * as johannebergRoofs from './johanneberg-roofs.js';
 import * as krokslatt from './krokslatt.js';
@@ -157,6 +162,7 @@ import * as skarShallow from './skar-shallow.js';
 import * as worksRoofs from './works-roofs.js';
 import * as southEdge from './south-edge.js';
 import * as lackareback from './lackareback.js';
+import * as easternWoods from './eastern-woods.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
 import * as rangeltorp from './rangeltorp.js';
@@ -185,12 +191,14 @@ import * as vastraTorpa from './vastra-torpa.js';
 import * as torpaHospital from './torpa-hospital.js';
 import * as wieselgren from './wieselgren.js';
 import * as works from './works.js';
+import * as gropegardsgatan from './gropegardsgatan.js';
 
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
   anggardenNew, // before the two lists for all of its ground
   anggardenRows, // before a list for all of Änggården
   anggardenVillas, // and this one
+  anggardenWest,
   anggarden,
   avenyn,
   bagaregarden,
@@ -206,6 +214,7 @@ const DISTRICTS = [
   hangmattan,
   egnahem,
   krokslattNorth,
+  krokslattNorthHomes,
   eklandagatan,
   eriksberg,
   eriksbergDocks,
@@ -232,12 +241,14 @@ const DISTRICTS = [
   slattaDammVillas, // likewise, and it gives the villas their walls
   grimmeredAnnexes,
   grimmeredSolar,
+  grimmeredFloors,
   gubbero,
   guldheden,
   guldhedenSingles,
   hogsbo,
   hogsbotorp,
   beyondHogsbo,
+  southOfTheHospital,
   biskopsgarden,
   hogsbohojd,
   torpaHospital,
@@ -311,11 +322,13 @@ const DISTRICTS = [
   rosendal,
   sahlgrenskaSouth,
   sandarna,
+  krokslattNorthRoofs, // only roofs, after the tables with the walls
   skarPairs, // only ridges and sloping ends
   skarLate,
   skarShallow,
   southEdge,
   lackareback,
+  easternWoods,
   skarFlats,
   skarSouth,
   skar,
@@ -344,6 +357,7 @@ const DISTRICTS = [
   wieselgren,
   entrances, // only doors, for houses of any table
   entrancesSouthEast, // the same
+  gropegardsgatan, // before the guess for industrial land
   works,
   annedalSlabs,
   konstepidemin,
