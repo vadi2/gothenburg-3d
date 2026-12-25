@@ -42,13 +42,13 @@ export const LOOKS = {
   ...Object.fromEntries(HOMES.map((h) => [homeName(h), home(h)])),
   pvWing: { style: LAMELLA, walls: [WHITE], brick: 1, plain: 1, roof: 'flat', cap: EDGE, board: 0.25, noPlant: 1, stack: 0 },
   pvGarages: { style: PLAIN, walls: [WHITE], roof: 'flat', cap: EDGE, noPlant: 1, gates: [-0.872, -0.49], art: [{ kind: 'rowgates', to: [-0.872, -0.49], min: 8, cols: ['#c9c8c2'], post: WHITE, board: BOARD }] },
-  pvTennis: flat('#c4c9cb', { blind: 1 }), pvTennisLow: flat('#c4c9cb'),
+  pvTennis: flat('#c4c9cb', { blind: 1 }), pvTennisSolar: flat('#c4c9cb', { blind: 1, solar: { at: [[-4997.4, 4304.8, -4961, 4326.8, 9.5]] } }), pvTennisLow: flat('#c4c9cb'),
   pvHall: flat('#c3c7c8'), pvHallNorth: flat('#b9bdbd'), pvHallLow: flat('#c3c7c8'),
   pvShop: { style: LAMELLA, walls: ['#b9674f'], brick: 1, plain: 1, roof: 'flat', noPlant: 1 },
 };
 
 const NAMED = [
-  [-4583.1, 5098.6, 'pvHallNorth'], [-4557.4, 5141.0, 'pvHall'], [-4976.6, 4271.9, 'pvTennis'], [-4978.6, 4313.4, 'pvTennis'], [-4600.8, 5160.6, 'pvShop'], [-4545.6, 5142.4, 'pvHallLow'], [-4986.6, 4331.9, 'pvTennisLow'],
+  [-4583.1, 5098.6, 'pvHallNorth'], [-4557.4, 5141.0, 'pvHall'], [-4976.6, 4271.9, 'pvTennis'], [-4978.6, 4313.4, 'pvTennisSolar'], [-4600.8, 5160.6, 'pvShop'], [-4545.6, 5142.4, 'pvHallLow'], [-4986.6, 4331.9, 'pvTennisLow'],
   [-4953.4, 4328.9, 'pvTennis'], [-5006.9, 4308.9, 'pvTennisLow'], [-4773.1, 5036.3, 'pvGarages'], [-4871.4, 4862.4, 'pvGarages'], [-4797.7, 4992.9, 'pvGarages'], [-4822.2, 4949.4, 'pvGarages'], [-4893.9, 4822.2, 'pvGarages'],
   [-4979.3, 4299.5, 'pvTennisLow'], [-4851.1, 4898.6, 'pvGarages'], [-4947.4, 4315.6, 'pvTennisLow'], [-4955.8, 4310.4, 'pvTennisLow'],
 ];
