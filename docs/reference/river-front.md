@@ -32,7 +32,8 @@ Rebuilt between 2019 and 2021 over 140 m from Stora Tullhuset towards the museum
 3. **A path of large pale granite slabs**, about 3 m wide (a), `#828188`.
 4. A strip of setts, then a **wall of smooth pink-grey granite**, about 0.8 m high (a), `#816f65`: the river's flood guard. Benches of dark slats are let into it, and **black steel stairs** go over it to the lower car park behind. Cars stand close behind it.
 - **Lamps**: tall black posts with a cross arm and **two black bell lanterns** hanging from it, one about every 25 m (a), along the wall.
-- *Game*: setts from edge to car park, red-brown and very coarse; a kerb that stands up; no path of slabs, no wall, no stairs, no lamps of that kind; a red-brown bench and loose bins.
+- *Game*: built after this and the aerial photo of 2025 (T16): greyer setts, the path of slabs (`street-surfaces.js`), the wall with five benches and two flights of steps, and 19 lamps with two bells where the city's survey has them
+  (`src/landmarks/flood-wall.js` says where, `src/features/flood-wall.js` builds them). Still different: the edge stands up as a kerb of rough blocks where it should be flush, smooth and pale (T08).
 - The last part by the canal is **older and lower** (w): worn setts with weeds, round granite posts with chains, thick black mooring posts in the water in groups of three, wooden steps, a plank rail, scores of parked bicycles.
 - **Ships**: at the quay a white passenger steamer with a black and red funnel; at the south corner two **white archipelago ferries of 30 m or more** (a), one with blue funnels, with rows of small windows. *Game*: small tugs.
 

@@ -25,7 +25,7 @@ grey roof (345,160); the corner of Lilla Drottninggatan in yellow brick with **i
 same (394,108); a pale one under the only **red roof** (407,97); all of three floors, the others under green copper. South of Bastionsplatsen, Stora Nygatan 25–27 (290,330): **white plaster over a grey stone ground floor,
 wine-red windows, red roof with dormers, and on the corner to the moat a round tower with a red dome**; behind it on Trädgårdsgatan an ochre house. The office workers' house has two towers: a pointed dark hood towards the moat, a **green dome** towards Trädgårdsgatan (aerial photo).
 
-- **Lamps by the quay**: black cast-iron posts with a **four-sided lantern**, milky glass, green-grey hood, about 4 m (a). *Game*: grey steel poles about 7 m high (a) with a flat modern head. (T16)
+- **Lamps by the quay**: black cast-iron posts with a **four-sided lantern**, milky glass, green-grey hood, about 4 m (a). *Game*: the game's old four-sided lanterns (T16).
 - Already in the game: the pavement by the water in setts with one row of slabs, granite posts with chains, and cars parked along the houses, not on the water side (seen from the corner at 363,140).
 
 ## Bastionsplatsen, about 340,315
