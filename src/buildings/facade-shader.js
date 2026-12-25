@@ -573,6 +573,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (style == 0 && doorBay > ${HOME - 1.5}) fGlow += vec3(1.0, 0.72, 0.42) * uNight * (luck > 0.99 ? vec3(min(1.3, base.g * 4.0)) : base * 0.24);
   bool tight = vFac.z > ${TIGHT - 0.5};
   float floors = max(vFac.z - (tight ? ${TIGHT}.0 : 0.0), 1.0);
+  bool piece = raised && style == 3 && blank == 15 && floors < 1.5; // a closed piece of wall, as districts/wall-art.js lays them: the cornice and the pipe are the house's
   vec2 p = vec2(u, v);
 
   // The wall's own axes: right, up, out. \`into\` is how far the line of sight moves along the wall for each metre it goes
@@ -946,7 +947,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       if (fHash(vec2(bi, seed * 91.0)) < 0.4) { half_ = vec2(0.62, 1.08); mid = 1.24; } else { half_ = vec2(1.05, 0.78); mid = 1.62; }
     } else if (style == 3) half_ = tight ? vec2(0.52, 0.78) : vec2(0.8, 0.65);
     else if (style == 4) half_ = vec2(0.5, 0.62);
-    else if (style == 5) half_ = seed < 0.45 ? vec2(bw * 0.46, cellH * 0.31) : seed < 0.75 ? vec2(bw * 0.3, cellH * 0.3) : vec2(bw * 0.46, cellH * 0.42);
+    else if (style == 5) half_ = seed < 0.45 ? vec2(bw * 0.46, cellH * (abs(seed * 255.0 - 61.0) < 0.5 ? 0.21 : 0.31)) : seed < 0.75 ? vec2(bw * 0.3, cellH * 0.3) : vec2(bw * 0.46, cellH * 0.42); // 61: low ribbons under high ceilings (LOW_RIBBON in districts/masthuggskajen.js)
     else if (oldHall) { half_ = vec2(0.66, 1.2); mid = cellH * 0.53; if (bi != doorBay) x -= x < 0.0 ? -1.15 : 1.15; }
     else if (style == 6) { half_ = vec2(1.7, 0.45); mid = cellH * 0.72; }
     else if (style == 7) { half_ = vec2(0.75, min(cellH * 0.34, 3.6)); mid = cellH * 0.54; }
@@ -1245,7 +1246,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (style == 1 || (style == 2 && floors > 2.5)) fMould(c, v, g0 - 0.11, g0 + 0.11, 0.09, trim, px.y, near);
     float cw = style == 2 ? 0.56 : 0.26;
     vec3 paint = stained ? base * 0.85 : style == 4 || style == 1 ? vec3(0.78, 0.76, 0.7) : trim;
-    if (v > H - 1.6 && !fresh) { // no cornice on houses drawn as new ones
+    if (v > H - 1.6 && !fresh && !piece) { // no cornice on houses drawn as new ones
       fMould(c, v, H - cw, H + 0.5, style == 2 ? 0.16 : 0.05, paint, px.y, near);
       if (style == 2) fMould(c, v, H - cw * 0.45, H + 0.5, 0.07, paint, px.y, near);
     }
@@ -1318,7 +1319,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
   }
   // ---- rainwater pipe down one corner, in sheet metal, with a bracket every other metre
-  if (style >= 1 && style <= 4 && u < 0.8 && L > 9.0 && near > 0.0 && v > 0.15 - below && v < H - 0.1) {
+  if (style >= 1 && style <= 4 && !piece && u < 0.8 && L > 9.0 && near > 0.0 && v > 0.15 - below && v < H - 0.1) {
     float a = (u - 0.24) / 0.055, r0 = 0.055;
     float body = fCov(abs(u - 0.24) - r0, px.x) * near;
     // Leaking joints and splashes at the foot have left the wall beside it dark.

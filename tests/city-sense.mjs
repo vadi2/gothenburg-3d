@@ -32,7 +32,7 @@ const LIMITS = {
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'rails on the hill above a tunnel': 0, 'street under the ground': 0, 'street too steep': 13, // 3 on 24 December
-  'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0,
+  'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0, 'landing off the deck': 0, 'landing against a wall': 0,
   'people walk in the carriageway': 10, // lengthways, not where they cross; 237 before 24 December, then 0
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
@@ -417,7 +417,7 @@ try {
     };
     let kerbside = 0;
     for (const [i, car] of cars.entries()) {
-      if (i % Math.ceil(cars.length / 300)) continue;
+      if (i % Math.ceil(cars.length / 300) && ctx.nearestRoad(car.x, car.z, 400)) continue; // a part of them, and all those beyond the streets of the map
       const near = cars.filter((c) => Math.abs(c.x - car.x) < 60 && Math.abs(c.z - car.z) < 60);
       const { x, z, rot } = car, s = Math.sin(rot), k = Math.cos(rot), at = player.position;
       window.__game.land(x + 3 * k, z - 3 * s); // by a link or a test, and below as from the air
@@ -430,6 +430,10 @@ try {
         });
         const ahead = line.filter((c) => (c.x - at.x) * Math.sin(player.heading) + (c.z - at.z) * Math.cos(player.heading) > 0).length;
         if ((ahead && ahead < line.length) || near.some((c) => inCar(c, at))) list.push(['landing between parked cars', at.x, at.z]);
+        if (!ctx.nearestRoad(x, z, 400)) { // no street to go by: still on the floor you asked for, and not against its wall
+          if (Math.abs(at.y - ctx.heightAt(x + 3 * k, z - 3 * s)) > 1.05) list.push(['landing off the deck', at.x, at.z]);
+          if ([0, 1, 2, 3, 4, 5, 6, 7].some((n) => ctx.blockedAt(at.x + Math.sin(n * Math.PI / 4) * 0.45, at.z + Math.cos(n * Math.PI / 4) * 0.45))) list.push(['landing against a wall', at.x, at.z]);
+        }
         ctx._update(0.05);
         const eye = ctx.camera.position;
         if (near.some((c) => inCar(c, eye))) list.push(['camera in a parked car', eye.x, eye.z]);
