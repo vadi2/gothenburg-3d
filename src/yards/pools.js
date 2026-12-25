@@ -6,7 +6,8 @@ import { grain, BARE, SLAB } from '../core/board-look.js';
 import { flatToXZArray } from '../core/geo.js';
 import { poolWater } from '../bridges/harbour-pool.js';
 
-const LARGEST = 60;               // m2; larger ones are public baths
+const LARGEST = 60;               // m2; larger ones are public baths,
+const HOTEL = '39770,20045';       // but for this one in Torpa, by its first corner: pipeline/bjorkekarr_yards.py
 const RIM = 0.32, RAISED = 0.24, LOW = 0.15; // m, the stone round the water: how wide, how high above the lawn with a deck and with paving
 const WALL = 1.2, FULL = 1.06;    // m, a pool of steel: its wall, the water in it
 const PLANK = 0.145, PAVE = 0.5;  // m
@@ -14,8 +15,8 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 
 const area = (p) => { let s = 0; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) s += p[j] * p[i + 1] - p[i] * p[j + 1]; return s / 2; };
 
-/** Is this water of the map a pool in somebody's garden? Those are drawn here, not by water.js and pond-shores.js. */
-export const gardenPool = (w) => w.c === 'swimming_pool' && !!w.r && !w.n && !poolWater(w) && Math.abs(area(w.r[0])) / 100 < LARGEST;
+/** Is this water of the map a pool in somebody's garden, or the hotel's? Those are drawn here, not by water.js and pond-shores.js. */
+export const gardenPool = (w) => w.c === 'swimming_pool' && !!w.r && !w.n && !poolWater(w) && (Math.abs(area(w.r[0])) / 100 < LARGEST || String(w.r[0].slice(0, 2)) === HOTEL);
 
 /**
  * What it looks like: { x, z, cos, sin, half: [u, v], round, ring, luck }. u runs along its longer side: x + u cos - v sin, z + u sin + v cos.

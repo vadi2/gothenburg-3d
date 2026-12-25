@@ -20,7 +20,7 @@ export const LOOKS = {
   jrNurseryWest: { ...nursery, stack: 0, cells: [field([37.2, 1600.5], [49.6, 1600.4], [49.5, 1596.2], [37.1, 1596.3], 12)] },
   jrNurserySouth: { ...nursery, stack: 0, cells: [field([51.6, 1601.1], [57.6, 1610.4], [61.2, 1608.1], [54.1, 1597], 12), field([58.2, 1611.3], [63.9, 1620.1], [67.5, 1617.7], [61.8, 1608.9], 10)] },
   jrNurseryFlat: flat('#b9ad95', '#6c6b63', { cap: '#d8d8d2' }),
-  jrPavilion: { style: MODERN, walls: ['#d9d3c2'], seed: 60, roof: 'hipped', pitch: 0.35, sheet: '#b8635a' },
+  jrPavilion: { style: LAMELLA, villa: 1, plain: 1, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.35, sheet: '#b8635a' },
   jrLab: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'gabled', pitch: 0.12, sheet: '#5d605f' },
   // Pale yellow render under a dark hipped roof.
   jrIdea: { style: STONE, plain: 1, walls: ['#d8c48f'], roof: 'hipped', pitch: 0.4, sheet: '#565b63', foot: [1, '#8b8782'] },
