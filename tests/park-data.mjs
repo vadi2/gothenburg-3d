@@ -101,6 +101,15 @@ check('No asphalt over the sand of that school yard', ![[38700, 3900], [38900, 4
 // The golf course: sand where the photo of 2025 has it and none where the map had it, and an open yard for the greenkeepers.
 const bunker = ([x, z]) => landuse.some((l) => l.c === 'bunker' && on(10 * x, -10 * z, l));
 check("The golf course's bunkers lie where they do now", [[3496, 3154], [3483, 2878], [3263, 2263]].every(bunker) && ![[3422, 2607], [3413, 2630], [3455, 2138], [3180, 2398]].some(bunker), 'golf_bunkers.py');
+// What is mown there lies in pitches.json (golf_grounds.py), or it would not show on the lawn round it.
+const mown = pitches.filter((p) => ['putting', 'teeing', 'fairway'].includes(p[6])).map((p) => ({ c: p[6], sport: p[5], x: p[0], y: p[1], r: [p[7]] })), flags = mown.filter((p) => p.sport === 'golf');
+const greens = landuse.filter((l) => l.c === 'green');
+check('Every green of the golf course is mown short and has its flag', flags.length === greens.length && greens.every((g) => flags.filter((f) => on(f.x, f.y, g) && on(f.x, f.y, f)).length === 1), `${flags.length} flags, ${greens.length} greens`);
+const covered = landuse.filter((l) => l.c === 'bunker').filter(({ r: [r] }) => {
+  const x = r.reduce((s, v, i) => s + (i % 2 ? 0 : v), 0) / (r.length / 2), y = r.reduce((s, v, i) => s + (i % 2 ? v : 0), 0) / (r.length / 2);
+  return mown.some((p) => on(x, y, p));
+});
+check('None of it lies on a bunker', !covered.length, `${covered.length} covered`);
 const parkedTrees = stems.filter(([x, z]) => Math.hypot(x - 3299, z - 2212) < 11).length;
 check('No tree in the yard of the golf course', !parkedTrees && !forest.woods.some((w) => on(32950, -22150, w)), `${parkedTrees} trees`);
 process.exit(failed ? 1 : 0);
