@@ -80,6 +80,7 @@ import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslattNorth from './krokslatt-north.js';
 import * as krokslattNorthHomes from './krokslatt-north-homes.js';
+import * as krokslattNorthOffices from './krokslatt-north-offices.js';
 import * as krokslattNorthRoofs from './krokslatt-north-roofs.js';
 import * as johannebergNorth from './johanneberg-north.js';
 import * as johannebergRoofs from './johanneberg-roofs.js';
@@ -136,6 +137,8 @@ import * as kallebackOffice from './kalleback-office.js';
 import * as kallebackHill from './kalleback-hill.js';
 import * as krokslattSlope from './krokslattSlope.js';
 import * as molndalsvagen from './molndalsvagen.js';
+import * as flojelbergsgatan from './flojelbergsgatan.js';
+import * as molndalTops from './molndal-tops.js';
 import * as molndal from './molndal.js';
 import * as majberget from './majberget.js';
 import * as majorna from './majorna.js';
@@ -171,6 +174,7 @@ import * as skarLate from './skar-late.js';
 import * as skarShallow from './skar-shallow.js';
 import * as worksRoofs from './works-roofs.js';
 import * as southEdge from './south-edge.js';
+import * as molndalFloors from './molndal-floors.js';
 import * as lackareback from './lackareback.js';
 import * as easternWoods from './eastern-woods.js';
 import * as skarSouth from './skar-south.js';
@@ -188,6 +192,7 @@ import * as sahlgrenska from './sahlgrenska.js';
 import * as medicinareberget from './medicinareberget.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
+import * as slottsberget from './slottsberget.js';
 import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
 import * as toltorp from './toltorp.js';
@@ -226,7 +231,7 @@ const DISTRICTS = [
   hangmattan,
   egnahem,
   krokslattNorth,
-  krokslattNorthHomes,
+  krokslattNorthHomes, krokslattNorthOffices,
   eklandagatan,
   eriksberg,
   eriksbergDocks,
@@ -334,6 +339,8 @@ const DISTRICTS = [
   parkgatan,
   worksRoofs,
   parkingWest,
+  flojelbergsgatan, // before molndal: five of its works
+  molndalTops,
   molndal,
   porslinsfabriken,
   ringon,
@@ -345,6 +352,7 @@ const DISTRICTS = [
   skarLate,
   skarShallow,
   southEdge,
+  molndalFloors, // after the looks: only floors
   lackareback,
   easternWoods,
   skarFlats,
@@ -359,6 +367,7 @@ const DISTRICTS = [
   medicinareberget,
   skanstorget,
   skatberget,
+  slottsberget,
   skeppsbron,
   stigberget,
   hokegardsgatan,
