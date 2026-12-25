@@ -12,6 +12,7 @@ const tiled = (wall, balcony) => ({ style: LAMELLA, walls: [wall], tiles: 1, ski
 export const LOOKS = {
   joCream: row('#d9d0b8', '#ddd3b4'),
   joWhite: row('#dcd8cc', '#d8d3c5'),
+  joWhiteSolar: row('#dcd8cc', '#d8d3c5', { solar: { at: [[1002.2, 2310.3, 1004.4, 2315, 5, 2]] } }), // on one house of a row
   joChalk: row('#e3e1da', '#dcd9d0'),
   joChalkDark: row('#dedbd4', '#55514c'),
   joGrey: row('#c4c3bb', '#cfcdc4'),
@@ -44,7 +45,7 @@ const HOUSES = [
   // Gibraltargatan 54 to 62.
   [942, 2186, 'joSandRound', 0, 0, '#968164', 6], [951, 2205, 'joStrawDark', 0, 0, '#ad6a64', 6], [960, 2223, 'joCream', 0, 0, '#b5645c', 6], [969, 2242, 'joWhite', 0, 0, '#c07268', 6], [978, 2261, 'joCream', 0, 0, '#c0746a', 6],
   // Gibraltargatan 64 to 68.
-  [997, 2302, 'joCream', 0, 0, '#a87e74', 6], [1005, 2318, 'joWhite', 0, 0, '#c07f7f', 6], [1012, 2335, 'joShops', 0, 0, '#b46e66', 7],
+  [997, 2302, 'joCream', 0, 0, '#a87e74', 6], [1005, 2318, 'joWhiteSolar', 0, 0, '#c07f7f', 6], [1012, 2335, 'joShops', 0, 0, '#b46e66', 7],
   // Rosensköldsgatan and Palmstedtsgatan.
   [919, 1905, 'joCream', 0, 0, '#bf7c71', 7], [919, 1949, 'joCream', 0, 0, '#ae876c', 7], [919, 1971, 'joCream', 0, 0, '#c39590', 7], [919, 1993, 'joPink', 0, 0, '#bc837e', 7], [919, 2014, 'joPink', 0, 0, '#bc807c', 7], [919, 2036, 'joCream', 0, 0, '#c18782', 7], [862, 1912, 'joCream', 0, 0, '#8f6658', 7],
   // Spaldingsgatan.
