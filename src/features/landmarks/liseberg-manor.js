@@ -22,10 +22,10 @@ export default [
   { name: 'Main manor house in the park', at: [1508, 1241], also: [[1520, 1246], [1512, 1229]], origin: [1508.5, 1240.85], heading: 116.31, door: [0, 11.5], fine: true, solids: [rect(-1.1, 1.1, -6.35, -5)], build: mainHouse },
 ];
 
-/** Window in a wide white surround, its sash frame in `frame`. */
 const sash = (frame, bars = [1, 2]) => ({ frame, fw: 0.07, out: 0.04, depth: 0.1, bars, thick: 0.025, lit: 0.5 });
-function framed(f, e, t, y, w, h, frame) {
-  const b = (u, w2, y0, y1, d) => f.fine.block(...at(e, t + u), ...e.n, w2, y0, y1, d, WHITE);
+/** Window in a wide surround of `trim`, its sash frame in `frame`. */
+export function framed(f, e, t, y, w, h, frame, trim = WHITE) {
+  const b = (u, w2, y0, y1, d) => f.fine.block(...at(e, t + u), ...e.n, w2, y0, y1, d, trim);
   f.window(...at(e, t), ...e.n, y, w, h, sash(frame));
   for (const s of [-1, 1]) b(s * (w / 2 + 0.13), 0.12, y - 0.1, y + h + 0.08, 0.06);
   b(0, w + 0.44, y + h + 0.08, y + h + 0.24, 0.09); b(0, w + 0.44, y - 0.2, y - 0.08, 0.1);

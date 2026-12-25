@@ -1,18 +1,19 @@
 // Follows the city's main cycle routes, as they run in reality, and counts what would stop or annoy a daily cyclist in the game:
-// no path where there is one, paths too narrow to meet on, steps in height, and things standing on the path.
+// neither a path nor a painted lane where there is a path, paths too narrow to meet on, steps in height, and things standing on the path.
 // The routes are lines from OpenStreetMap (pipeline/bike_routes.py → tests/fixtures/bike-routes.json), so the game is compared
 // with the city and not with its own data. Build first (npm run build).
 // Usage: node tests/bike-routes.mjs [outDir] [--list]     Every place found goes to <outDir>/bike-routes.json.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
+import { KERBED } from '../src/core/road-width.js';
 import { near } from './lib/near.mjs';
 
 // Over all routes together: metres for what goes on for a while, places for the rest. The limits are what is left today and some room; a fix lowers them.
-const LIMITS = { missing: 800, narrow: 500, step: 47, wall: 12, post: 16 };
+const LIMITS = { missing: 290, narrow: 50, step: 37, wall: 12, post: 16 };
 const IN_WALLS = 850; // m, see edges
 const IN_METRES = new Set(['missing', 'narrow']);
 const SAYS = {
-  missing: 'no path within 5 m of the real one', narrow: 'path narrower than 2 m', step: 'a step of over 6 cm across the way',
+  missing: 'no path or lane within 5 m of the real one', narrow: 'path narrower than 2 m, or 1.5 m where nobody comes the other way', step: 'a step of over 6 cm across the way',
   wall: 'a wall, house or water on the path', post: 'a tree, lamp or other thing on the path',
 };
 const out = process.argv.slice(2).find((a) => !a.startsWith('--')) || 'test-results';
@@ -27,7 +28,7 @@ const results = await city.page.evaluate(({ routes, ground }) => {
   // Pavements are only laid near the camera: ask for them where they will be.
   ctx.floor = { slab: (x, z) => ctx.heightAt(x, z) + ctx.streetDetails.pavedAt(x, z) };
   const me = ctx.player.position, kept = me.clone();
-  const EVERY = 2, REACH = 5, NARROW = 2, STEP = 0.06, CLOSE = 0.25; // m
+  const EVERY = 2, REACH = 5, NARROW = 2, NARROW_ONE_WAY = 1.5, STEP = 0.06, CLOSE = 0.25; // m
   const WAYS = new Set(['cycleway', 'path', 'track', 'footway', 'pedestrian', 'living_street']);
   const OWN = new Set(['cycleway', 'path']);
   const surface = (seg, x, z) => ctx.heightAt(x, z, ctx.bridges.heightOn(seg.way, x, z) ?? ctx.groundAt(x, z));
@@ -55,12 +56,13 @@ const results = await city.page.evaluate(({ routes, ground }) => {
         const x = ax + (bx - ax) * d / len, z = az + (bz - az) * d / len, s = at + d;
         const hit = ctx.nearestRoad(x, z, REACH, (r) => OWN.has(r.cls));
         if (!hit) {
+          if (ctx.nearestRoad(x, z, REACH, (r) => !WAYS.has(r.cls)) && ctx.streetDetails.paintAt(x, z)?.bikes.some((b) => b.own)) continue; // a lane of its own, painted on the street
           const other = ctx.nearestRoad(x, z, REACH, (r) => WAYS.has(r.cls));
           found.missing.push({ x, z, at: s, what: other ? other.seg.cls : 'nothing' });
           continue;
         }
         const w = hit.seg.halfAt ? 2 * hit.seg.halfAt(hit.x, hit.z) : hit.seg.width;
-        if (w < NARROW) found.narrow.push({ x: hit.x, z: hit.z, at: s, what: hit.seg.cls });
+        if (w < (hit.seg.way.ow ? NARROW_ONE_WAY : NARROW)) found.narrow.push({ x: hit.x, z: hit.z, at: s, what: hit.seg.cls });
         const dx = Math.sin(hit.dir), dz = Math.cos(hit.dir), y = surface(hit.seg, hit.x, hit.z);
         me.set(hit.x, y, hit.z); // what is a wall depends on where the bike is: on a bridge or under it
         let before = 0;
@@ -85,7 +87,7 @@ const results = await city.page.evaluate(({ routes, ground }) => {
   me.copy(kept);
   ctx.floor = floor;
   return all;
-}, { routes, ground: source('../src/core/geo.js') + source('../src/bike/ground.js') });
+}, { routes, ground: `${source('../src/core/geo.js')}\nconst KERBED = new Set(${JSON.stringify([...KERBED])});\n${source('../src/bike/ground.js')}` });
 
 // Bike lanes painted on streets, as the aerial photo of 2025 or OpenStreetMap shows them: [x, z, lanes of their own, bikes painted among the cars].
 const LANES = [[728, 1318, 2, 0], [-1149, 2869, 1, 0], [-2421, 2558, 1, 0], [2060, -1189, 1, 0], [1916, -817, 0, 1], [-220, 235, 0, 1], [-115, 536, 1, 0], [-130, 1500, 0, 0]];

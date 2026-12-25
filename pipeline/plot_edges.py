@@ -78,6 +78,8 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Lindholmen": CLEARED,
     "Svartedalen": CLEARED,
     "Hagen": CLEARED,
+    "Tuve": CLEARED,
+    "Arendal": CLEARED,
     # T70
     "West of Grimmered": CLEARED,
 }
