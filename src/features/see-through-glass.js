@@ -1,12 +1,14 @@
 // Clear glass in front of rooms that are really modelled: one see-through sheet per building. The sky lies in the glass, stronger the more
 // sideways you look; after dark the lamps inside make it glow a little. The buildings themselves: features/landmarks/.
 import { CULTURE_MUSEUM, HALL_PANES, HALL_ROOF } from '../landmarks/culture-museum-plan.js';
+import { LISEBERG_BRIDGE, PANES as BRIDGE_PANES } from '../landmarks/liseberg-bridge-plan.js';
 import { PALM_HOUSE, PANES } from '../landmarks/palm-house-plan.js';
 
 // tint = share of sky in a pane seen straight on, dark = the same at night; colour = of the glass; glow = colour of the light inside after dark
 const SITES = [
   { name: 'Världskulturmuseet, glass', at: CULTURE_MUSEUM, panes: HALL_PANES, roof: HALL_ROOF, tint: 0.3, dark: 0.3, colour: [0.62, 0.83, 0.86], glow: [0.24, 0.36, 0.37] },
   { name: 'Palmhuset, glass', at: PALM_HOUSE, panes: PANES, tint: 0.13, dark: 0.2, colour: [1, 1, 1], glow: [0.5, 0.33, 0.15] },
+  { name: 'Lisebergsbron, glass', at: LISEBERG_BRIDGE, panes: BRIDGE_PANES, tint: 0.4, dark: 0.3, colour: [0.3, 0.44, 0.38], glow: [0.42, 0.47, 0.37] },
 ];
 
 export default {
