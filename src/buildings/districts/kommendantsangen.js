@@ -46,12 +46,8 @@ export const LOOKS = {
   koTower: town(['#a98a5f'], { sheet: '#a9cbb8' }),
   koBakery: { style: STONE, walls: ['#cdc4b0'], sheet: '#c9cccb' },
   koRed36: batteriet('#a5603f'), koRed36Red: batteriet(RED),
-  anDickson: workers('#7d6358', 0.12),
-  anDicksonClay: workers(CLAY, 0.12),
   anStriped: workers('#a5604e', 0.08),
   anWorkers: workers('#a5604e'),
-  anSchool: { style: STONE, walls: ['#94604d'], brick: 1, seed: 100, bands: { col: YELLOW_BRICK, from: -0.04, to: 0.04 }, sheet: '#96564a' },
-  anSchoolSide: { style: STONE, walls: ['#94604d'], brick: 1, seed: 100, sheet: '#96564a' },
 };
 
 // Middle of each house on the map (x east, z south, metres), its look, and its height in decimetres where the map only guesses it.
@@ -76,15 +72,12 @@ const HOUSES = [
   // Block 7, Batteriet: red brick on a stone ground floor, 1936. The west, and the corset factory across the street, are in src/features/landmarks/kastellgatan.js.
   [-546, 1342, 'koRed36'], [-548, 1366, 'koRed36Red'],
   [-556, 1391, 'koRed36'],
-  // Annedal, Dickson's ten houses of 1875 to 1878. The map guesses one twice as high as the others.
-  [-331, 1617, 'anDickson'], [-349, 1637, 'anDickson'], [-357, 1662, 'anDickson'], [-369, 1682, 'anDickson'], [-383, 1696, 'anDickson', 86], [-388, 1716, 'anDickson'],
-  [-400, 1735, 'anDicksonClay'], [-414, 1750, 'anDicksonClay'], [-420, 1770, 'anDicksonClay'], [-399, 1782, 'anDicksonClay'],
   // The houses of Göteborgs Arbetarebostads AB, 1880 to 1886, along Carl Grimbergsgatan and behind it.
   [-277, 1517, 'anStriped'], [-283, 1525, 'anStriped'], [-291, 1541, 'anStriped'], [-296, 1549, 'anStriped'], [-305, 1564, 'anStriped'], [-311, 1572, 'anStriped'],
   [-319, 1588, 'anStriped'], [-324, 1596, 'anStriped'], [-260, 1534, 'anWorkers'], [-274, 1557, 'anWorkers'], [-287, 1581, 'anWorkers'], [-301, 1604, 'anWorkers'],
   [-260, 1487, 'anWorkers'], [-241, 1507, 'anWorkers'], [-232, 1482, 'anWorkers'], [-224, 1449, 'anWorkers'], [-247, 1439, 'anWorkers'], [-225, 1422, 'anWorkers'],
-  // The pair of 1876 at Brunnsgatan 14 and the school, 1883 and 1899.
-  [-355, 1545, 'anWorkers'], [-352, 1498, 'anSchool'], [-311, 1500, 'anSchoolSide'],
+  // The pair of 1876 at Brunnsgatan 14. The school and Dickson's ten houses beside it have models: landmarks/annedal-school.js, annedal-dickson.js.
+  [-355, 1545, 'anWorkers'],
 ];
 
 /** Sets look and height of the houses above. Returns how many were found. */
