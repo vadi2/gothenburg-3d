@@ -1,11 +1,11 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T43, T51, T54, T55, T56, T57).
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T43, T51, T54, T55, T56, T57).
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
 its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
 Without them the ground between houses and lanes there shows as lawn. Houses, lawns and wide streets are cut out, as car_park_ground.py does.
 """
 import json, pathlib, sys
-from shapely.geometry import Polygon
+from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -122,7 +122,17 @@ YARDS = {
     "building market on Minelundsvägen": [[(-1322, -2632), (-1328, -2582), (-1300, -2560), (-1290, -2546), (-1270, -2534), (-1240, -2526), (-1120, -2521), (-1050, -2522), (-1040, -2535), (-1031, -2537), (-1031, -2640), (-1040, -2648), (-1320, -2645)]],
     "red hall by the pitch on Minelundsvägen": [[(-1030, -2536), (-988, -2534), (-984, -2549), (-984, -2566), (-982, -2615), (-985, -2636), (-1030, -2636)]],
     "car park of the pitch on Minelundsvägen": [[(-978, -2508), (-962, -2507), (-925, -2509), (-892, -2510), (-889, -2518.5), (-911, -2518.5), (-978, -2523), (-1008, -2520), (-1008, -2502), (-985, -2500)]],
+    # Majorna (T39): the sports ground Majvallen, from the gate by the trams to its club house, and before the changing house
+    "Majvallen, entrance": [[(-1908.2, 1938), (-1900, 1943.2), (-1888, 1941), (-1887.5, 1947.9), (-1890.3, 1948.5), (-1893.5, 1953.9), (-1895.7, 1963.2), (-1896.4, 1977), (-1896.5, 1985), (-1891.9, 1996.5), (-1887.5, 2003.5), (-1892, 2006),
+        (-1902.8, 2003.4), (-1910.8, 2001.6), (-1910.2, 1994), (-1911, 1990), (-1914.3, 1980), (-1916.6, 1979), (-1916.4, 1974.7), (-1914.6, 1973.8), (-1911, 1964.3), (-1905.6, 1960.5), (-1907.4, 1948.5)]],
+    "Majvallen, before the club house": [[(-1925.5, 1989.5), (-1921.5, 1988.5), (-1914.6, 1994.8), (-1914, 1998.4), (-1910.8, 2001.6), (-1902.8, 2003.4), (-1901.5, 2008.5), (-1901.5, 2012.4), (-1924.4, 2002.1), (-1921, 1996)]],
+    "Majvallen, before the changing house": [[(-1755, 1917.7), (-1755, 1921), (-1746.6, 1928.4), (-1739.2, 1939.1), (-1734.6, 1950.2), (-1724.4, 1951), (-1727.9, 1932.7), (-1731.8, 1930.6), (-1735.5, 1924.7), (-1738.8, 1912.6), (-1741.8, 1912.2),
+        (-1739.9, 1921), (-1740.1, 1929.6)]],
 }
+
+
+# Houses whose outline the game takes away and builds a little farther on: the ground under the outline is asphalt too.
+MOVED = [(-1907.3, 1999.5)]  # Majvallen's store, src/features/landmarks/majvallen.js
 
 
 def outline(rings):
@@ -137,6 +147,7 @@ def main(out):
     ours = unary_union(list(yards.values())).buffer(0.5)
     near = lambda g: g.intersects(ours)
     blocks = [shape(b["r"]) for b in read("buildings", "buildings") if b.get("c") != "roof"]
+    blocks = [b for b in blocks if not any(b.contains(Point(x, -z)) for x, z in MOVED)]
     blocks += [shape(a["r"]) for a in read("landuse", "landuse") if a["c"] in GREEN]
     blocks += [line(s).buffer(STREETS[s["c"]], cap_style="flat") for s in read("roads", "segments") if s["c"] in STREETS and not s.get("tu") and not s.get("br") and len(s["p"]) >= 4]
     cut = unary_union([b for b in blocks if near(b)])

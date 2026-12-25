@@ -63,9 +63,9 @@ const NAMED = [
   [-3640, 3798, 'grimmeredPreschool'], [-3660, 3814, 'grimmeredPreschool'], [-3636, 3815, 'grimmeredPreschool'], [-3588, 3770, 'grimmeredPreschoolNew'],
 ];
 
-const WHITE = ['#eae7de', '#e6e4dc', '#ebe6d8', '#e3e2dd'];
+export const WHITE = ['#eae7de', '#e6e4dc', '#ebe6d8', '#e3e2dd'];
 // extrude.js mutes them, and turns a yellow greener than these into cream.
-const PAINT = {
+export const PAINT = {
   cream: ['#e6d9b8', '#e3d4b4'], yellow: ['#dfc182', '#e3c98f'], apricot: ['#d9a98a'], red: ['#8c4236', '#944a3c'], brown: ['#6f5442'], grey: ['#a9afb0', '#9ca3a5'],
   blue: ['#8fa3b5'], green: ['#4f6350'],
 };
