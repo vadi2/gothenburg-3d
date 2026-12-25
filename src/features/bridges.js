@@ -21,6 +21,8 @@ import { taperDecks } from '../bridges/tapers.js';
 import { tiltDecks, untwisted } from '../bridges/tilt.js';
 import { besideRoads } from '../bridges/beside-road.js';
 import { isHighway, isRamp, linesOf, MERGE_LINE, roadWidth } from '../core/road-width.js';
+import { bikeLanesOn, withBikeLanes } from '../core/bike-lanes.js';
+import { KERBED } from './street-index.js';
 import { inflate } from '../core/unpack.js';
 import { bendRails, trackEnds } from '../core/rail-curve.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
@@ -758,12 +760,18 @@ function streetsBeside(segments, owned, decks) {
   return (x, z) => { for (const e of grid.at(x, z)) if (distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < e.w * e.w) return true; return false; };
 }
 
-/** Painted lines, as on the streets (street-details.js). */
+/** Painted lines, as on the streets (street-index.js), those of bike lanes too. None on the planks of a jetty. */
 function drawLines(d, lines, deckAt) {
   const UP = 0.025, { pts } = d, own = linesOf(d.s), highway = isHighway(d.s);
-  if (d.rail) return;
+  if (d.rail || d.profile === PIER) return;
+  const street = KERBED.has(d.s.c) && !isRamp(d.s);
+  const linesAt = (i) => {
+    if (d.painted?.[i]) return d.painted[i]; // see bridges/tapers.js
+    const a = pts[i], b = pts[i + 1], len = b.s - a.s, bikes = street && len > 0.01 && bikeLanesOn({ ax: a.x, az: a.z, ux: (b.x - a.x) / len, uz: (b.z - a.z) / len, len });
+    return bikes ? withBikeLanes(own, bikes, d.hw, !!d.s.ow) : own;
+  };
   const cut = new Set(); // dashes that run onto another deck, all of each: no slivers stay
-  for (const draw of [false, true]) for (let i = 0; i < pts.length - 1; i++) for (const [j, { off, to: end = off, w, dash, gap }] of (d.painted?.[i] ?? own).entries()) { // painted: see bridges/tapers.js
+  for (const draw of [false, true]) for (let i = 0; i < pts.length - 1; i++) for (const [j, { off, to: end = off, w, dash, gap }] of linesAt(i).entries()) {
     const a = pts[i], b = pts[i + 1], l = b.s - a.s, shared = a.piece?.shared;
     if (!a.piece || l < 0.1 || !(draw || (gap && shared))) continue;
     // The place t along the line itself.
