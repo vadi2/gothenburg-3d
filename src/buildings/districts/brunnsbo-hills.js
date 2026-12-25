@@ -4,7 +4,7 @@
 import { signedArea } from '../shapes.js';
 import { LAMELLA, MODERN, PLAIN } from '../styles.js';
 import { WHITE } from './grimmered.js';
-import { boxMiddle, nameLooks, settleHouses } from './settle.js';
+import { boxMiddle, houseAt, nameLooks, settleHouses } from './settle.js';
 
 const PALE = '#e4e2da', SHADE = '#c9cbc8', SHEET = '#46535f', ORANGE = '#b9532f', DARK = '#454d53', NOWHERE = 99;
 const SOUTH = [0, -1], EAST = [1, 0];
@@ -70,26 +70,35 @@ export const PANELS = ROOFS.filter((r) => r[3]).map(([x, z, , solar]) => [x, z, 
 const AREA = [0, -3130, 1000, -2712], HOME = 50, HIGH = 90; // m: x0, z0, x1, z1; m2; dm: taller ones are no villas
 const CREAM = ['#e6d9b8', '#e3d4b4'];
 
-/** Sets the looks of the listed houses, and roofs, panels and walls of the villas. Nearly every wall that the photo shows is white or cream. */
-export function settle(buildings) {
-  const placed = settleHouses(buildings, HOUSES, LOOKS), roofs = new Map(ROOFS.map((r) => [`${r[0]},${r[1]}`, r])), level = new Set(LEVEL.map((p) => p.join()));
+/** Roofs and panels as `list` has them (see ROOFS), flat ones where `level` says so, and pale walls for the villas in the `area`. Nearly every wall that the photo shows is white or cream. */
+export function settleVillas(buildings, area, list, level = []) {
+  const roofs = new Map(list.map((r) => [`${r[0]},${r[1]}`, r])), levels = new Set(level.map((p) => p.join()));
   for (const b of buildings) {
     const [x, z] = boxMiddle(b.r[0]).map(Math.round);
-    if (x < AREA[0] || x > AREA[2] || z < AREA[1] || z > AREA[3]) continue;
+    if (x < area[0] || x > area[2] || z < area[1] || z > area[3]) continue;
     const roof = roofs.get(`${x},${z}`);
     if (roof?.[3]) b.solar = roof[3];
-    if (LOOKS[b.look]?.gates) Object.assign(b, { c: 'garage', g: 1 }); // the map calls the deck 'parking', and only garages get gates
-    if (x === DECK[0] && z === DECK[1]) Object.assign(b, { floor: DECK[2], exact: 1 });
     if (b.look) continue;
     if (roof) {
       if (roof[2]) b.gables = roof[2];
       b.rs = /Hip|P/.test(roof[2]) ? 'hipped' : 'gabled';
     }
-    if (level.has(`${x},${z}`)) b.rs = 'flat';
+    if (levels.has(`${x},${z}`)) b.rs = 'flat';
     if (b.h < HIGH && Math.abs(signedArea(b.r[0])) / 100 > HOME) {
       const paint = (x + z) % 5 ? WHITE : CREAM;
       b.fc = paint[Math.abs(x * 3 + z) % paint.length];
     }
   }
+}
+
+/** Sets the looks of the listed houses, and roofs, panels and walls of the villas. */
+export function settle(buildings) {
+  const placed = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) {
+    if (!LOOKS[b.look]?.gates) continue;
+    Object.assign(b, { c: 'garage', g: 1 }); // the map calls the deck 'parking', and only garages get gates
+    if (houseAt([DECK], b.r[0])) Object.assign(b, { floor: DECK[2], exact: 1 });
+  }
+  settleVillas(buildings, AREA, ROOFS, LEVEL);
   return placed;
 }
