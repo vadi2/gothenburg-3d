@@ -64,7 +64,12 @@ export default {
       const ring = Float64Array.from(outline.flatMap(([u, v]) => place(s, u, v)));
       ctx.addCollider(ring, 'pool', w);
       s.y = -Infinity;
-      for (let i = 0; i < ring.length; i += 2) s.y = Math.max(s.y, ctx.heightAt(ring[i], ring[i + 1]));
+      let low = Infinity;
+      for (let i = 0; i < ring.length; i += 2) { const h = ctx.heightAt(ring[i], ring[i + 1]); s.y = Math.max(s.y, h); low = Math.min(low, h); }
+      for (let u = -1; u <= 1; u += 0.25) for (let v = -1; v <= 1; v += 0.25) { // a hump under the water would come up through it
+        if (!s.round || Math.hypot(u, v) <= 1) s.y = Math.max(s.y, ctx.heightAt(...place(s, u * s.half[0], v * s.half[1])));
+      }
+      s.foot = Math.min(-0.4, low - s.y - 0.1); // on a slope the side of the deck goes down to the lawn
       pools.push(s);
     }
     ctx.gardenPools = pools;
