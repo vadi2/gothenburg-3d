@@ -348,7 +348,7 @@ function mirrors({ m, near, shell, spec }, cabin) {
       continue;
     }
     m.blob(X, Y, z - 0.02, size[0], size[1], 0.07, look, 14, 0, 1, 0.55);
-    m.grid(1, 1, (i, j) => [X + (i ? -1 : 1) * size[0] * 0.78, Y + (j ? 1 : -1) * size[1] * 0.68, z - 0.085], C.HOUSING);
+    m.grid(1, 1, (i, j) => [X + (i ? -1 : 1) * size[0] * 0.78, Y + (j ? 1 : -1) * size[1] * 0.68, z - 0.085], C.MIRROR);
     m.blob(s * (x + 0.02), y - 0.012, z, 0.075, 0.022, 0.045, C.BLACK, 10); // its foot on the door
   }
 }
@@ -368,7 +368,7 @@ function doorMirror(m, [x, y, z], look, [w, h]) {
   m.grid(n, 1, (i, j) => at(i, 1 - 0.08 * j, 0), C.BLACK, back);
   m.grid(n, 1, (i, j) => at(i, 0.92, 0.012 * j), C.BLACK, back);
   m.grid(n, 1, (i, j) => at(i, j ? 0 : 0.92, 0.012), C.MIRROR, back);
-  for (const s of [-1, 1]) m.blob(s * (x + 0.035), y - 0.004, z - 0.005, 0.085, 0.028, 0.042, C.BLACK, 10); // its foot on the door
+  for (const s of [-1, 1]) m.blob(s * (x + 0.035), y - 0.004, z + 0.03, 0.085, 0.028, 0.033, C.BLACK, 10); // its foot on the door, ahead of the glass
 }
 
 /** Gaps round the doors, bonnet and boot lid, and the door handles. */
