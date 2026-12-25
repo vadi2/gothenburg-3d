@@ -1,10 +1,11 @@
 // Härlanda: Kålltorps egnahem of 1923 to 1930, the wooden flats of the 1940s round it, the later villas and slabs in the south, and the long rows by Munkebäcksgatan.
 // Colours are read by eye off the walls to the south in the city's aerial photos of 2021 and 2025. Whether a villa has boards or render is a guess: docs/reference/harlanda.md.
 import { LAMELLA, WOOD } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { ROOFS } from './harlanda-roofs.js';
+import { houseAt, settleHouses } from './settle.js';
 
 const WHITES = ['#e9e7df', '#e4e2da', '#ecebe4', '#e0ddd2'], CREAMS = ['#e8dfc6', '#e6dabb', '#e4d9c5'], YELLOWS = ['#dcc585', '#e0cc92', '#e3cf98'];
-const render = (walls) => ({ style: LAMELLA, plain: 1, walls, roof: 'gabled', eaves: 0.4 });
+const render = (walls) => ({ style: LAMELLA, plain: 1, walls, roof: 'gabled', pitch: 0.75, eaves: 0.4 });
 const boards = (walls) => ({ style: WOOD, walls, roof: 'gabled' });
 const flats = (walls, more = { plain: 1, tiles: 1 }) => ({ style: LAMELLA, walls, roof: 'gabled', ...more });
 
@@ -73,4 +74,15 @@ const HOUSES = [
   [2988, -1038, 'hrlWorkshop'],
 ];
 
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+const FLATS = new Set(['hrlFlatsYellow', 'hrlFlatsCream']);
+
+/** Sets the looks, and the roofs that were read off the photo. Returns how many houses it found. */
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) {
+    if (!b.look?.startsWith('hrl') || b.rs === 'flat') continue;
+    b.gables = houseAt(ROOFS, b.r[0])?.[2] ?? (FLATS.has(b.look) && b.r[0].length > 8 ? 'W' : undefined); // flats round a corner: two wings
+    b.attic = 1;
+  }
+  return found;
+}
