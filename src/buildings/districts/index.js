@@ -93,6 +93,7 @@ import * as lindholmen from './lindholmen.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
+import * as slattaDammVillas from './slatta-damm-villas.js';
 import * as nansensgatan from './nansensgatan.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
@@ -155,6 +156,7 @@ import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
 import * as toltorp from './toltorp.js';
 import * as toltorpWest from './toltorp-west.js';
+import * as toltorpWestSlopes from './toltorp-west-slopes.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as vastraTorpa from './vastra-torpa.js';
@@ -203,6 +205,8 @@ const DISTRICTS = [
   garda,
   graberget,
   grimmered,
+  slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
+  slattaDammVillas, // likewise, and it gives the villas their walls
   grimmeredAnnexes,
   grimmeredSolar,
   gubbero,
@@ -239,7 +243,6 @@ const DISTRICTS = [
   kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, tuve, // with Lundby and Bjurslätt
-  slattaDamm,
   nansensgatan,
   brunnsbo,
   gulmarevagen,
@@ -300,6 +303,7 @@ const DISTRICTS = [
   poolRing,
   toltorp,
   toltorpWest,
+  toltorpWestSlopes, // only heights, for villas on slopes
   valhalla,
   parks,
   wieselgren,
