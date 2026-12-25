@@ -22,13 +22,16 @@ try {
   await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0&t=19.25&only=roads,audio,minimap`);
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
   // Sends a key to whatever has focus; true if the game kept it from the browser.
-  const taken = (code, key, mods = {}) => page.evaluate(([c, k, m]) => {
+  const taken = (code, key, mods = {}, times = 1) => page.evaluate(([c, k, m, n]) => {
     const opts = { code: c, key: k, bubbles: true, cancelable: true, ...m };
     const el = document.activeElement || document.body;
-    const kept = !el.dispatchEvent(new KeyboardEvent('keydown', opts));
-    el.dispatchEvent(new KeyboardEvent('keyup', opts));
+    let kept;
+    for (let i = 0; i < n; i++) {
+      kept = !el.dispatchEvent(new KeyboardEvent('keydown', opts));
+      el.dispatchEvent(new KeyboardEvent('keyup', opts));
+    }
     return kept;
-  }, [code, key, mods]);
+  }, [code, key, mods, times]);
   const mode = () => page.evaluate(() => window.__game.ctx.mode);
 
   for (const [code, key] of [['KeyW', 'w'], ['KeyR', 'r'], ['KeyV', 'v'], ['KeyN', 'n'], ['KeyX', 'x'], ['Quote', "'"], ['Slash', '/'], ['Space', ' '], ['ArrowUp', 'ArrowUp']]) {
@@ -71,7 +74,8 @@ try {
   await taken('KeyF', 'f', { repeat: true });
   check('F held down does not land again', (await mode()) === 'fly', await mode());
   // The second F comes while the landing is being prepared: it must not take off again (which sets the height to 300 m).
-  const impatient = async () => { await taken('KeyF', 'f'); await taken('KeyF', 'f'); return (await fly()).dist; };
+  // Both in one call: between two calls a busy machine finishes a short landing, and then F rightly takes off.
+  const impatient = async () => { await taken('KeyF', 'f', {}, 2); return (await fly()).dist; };
   await taken('Equal', '+');
   check('F lands, and an impatient second F does nothing', (await impatient()) !== 300);
   for (const next of ['landing', 'ride']) await page.waitForFunction((m) => window.__game.ctx.mode === m, next, { timeout: 60_000 });
@@ -79,14 +83,16 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' }); // lands without a flight
   await taken('KeyF', 'f'); await taken('Equal', '+');
   await impatient();
-  await page.waitForTimeout(6000); // a landing is prepared for at most 4 s
+  await page.waitForFunction(() => !window.__game.ctx.loading.active, null, { timeout: 60_000 });
+  await page.waitForTimeout(500);
   check('the same without a flight', (await mode()) === 'ride', await mode());
 
   const shown = () => page.evaluate(() => [...document.querySelectorAll('#hud-help li')].map((li) => [...li.querySelectorAll('kbd')].map((k) => k.textContent).join(' ') + ': ' + li.lastChild.textContent));
   await taken('KeyH', 'h');
   const riding = await shown();
   check('the list shows the keys while riding', ['M: Map', 'V: Sound', 'F: Fly over the city', 'T: Time and weather'].every((k) => riding.includes(k)), riding.join(', '));
-  await taken('KeyF', 'f'); await page.waitForTimeout(500);
+  await taken('KeyF', 'f');
+  await page.waitForFunction(() => /Scroll/.test(document.getElementById('hud-help').textContent), null, { timeout: 20_000 });
   const flying = await shown();
   await page.evaluate(() => document.getElementById('help-toggle').focus());
   await taken('Enter', 'Enter');

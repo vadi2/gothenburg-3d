@@ -18,9 +18,10 @@ mkdirSync(out, { recursive: true });
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${ok ? '' : detail}`); if (!ok) failed++; };
 const same = (name, got, want) => check(name, JSON.stringify(got) === JSON.stringify(want), `got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
+const matches = (name, got, pattern) => check(name, pattern.test(got), got);
 
 // ---------- The words themselves
-const files = (dir) => readdirSync(dir, { recursive: true }).filter((f) => /\.(js|html)$/.test(f)).map((f) => join(dir, f));
+const files = (dir, kind = /\.(js|html)$/) => readdirSync(dir, { recursive: true }).filter((f) => kind.test(f)).map((f) => join(dir, f));
 const code = new Map([...files('src'), ...files('public/updates'), 'public/updates.html', 'dist/index.html'].map((f) => [f, readFileSync(f, 'utf8')]));
 const wanted = new Map(Object.values(AGENTS).map((words) => [words, 'public/updates/agents.js'])), plainly = [];
 const want = (english, file) => wanted.set(english.replaceAll("\\'", "'").replaceAll('&amp;', '&'), file);
@@ -41,7 +42,7 @@ check('the test finds the texts', wanted.size > 200, String(wanted.size));
 same('every text has its Swedish', [...wanted].filter(([english]) => !Object.hasOwn(sv, english)).map(([english, file]) => `${file}: ${english}`), []);
 same('and no Swedish is left over from a text that is gone', Object.keys(sv).filter((english) => !wanted.has(english)), []);
 same('no English is written past t()', plainly, []);
-const styles = ['src', 'public/updates'].flatMap((dir) => readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.css')).map((f) => readFileSync(join(dir, f), 'utf8'))).join('\n');
+const styles = ['src', 'public/updates'].flatMap((dir) => files(dir, /\.css$/)).map((f) => readFileSync(f, 'utf8')).join('\n');
 const inStyles = [...styles.matchAll(/^(.*)\{[^{}]*content: ?["'][^"']*[a-z]{2}/gim)].map(([, rule]) => rule.trim()), swedish = 'html:lang(sv) ';
 same('nor in a style without its Swedish', inStyles.filter((rule) => !rule.startsWith(swedish) && !inStyles.includes(swedish + rule)), []);
 const holes = (s) => (s.match(/\{\w+\}/g) ?? []).sort().join();
@@ -90,7 +91,7 @@ const words = (page) => page.evaluate(() => {
   return all.filter(Boolean);
 });
 const ENGLISH = /\b(the|and|of|to|is|in the|with|here|there|this|open|close|show|hide|click|map|sound|land|ride|street|city|time|today|ago|keys|changes?|now)\b/i;
-const isEnglish = (s) => (Object.hasOwn(sv, s) && sv[s] !== s) || (ENGLISH.test(s) && !/^T\d\d, |^Gå till The/.test(s) && !Object.values(sv).includes(s));
+const isEnglish = (s) => (Object.hasOwn(sv, s) && sv[s] !== s) || (ENGLISH.test(s) && !/^T\d\d, /.test(s) && !Object.values(sv).includes(s));
 const noEnglish = async (name, page) => same(`no English ${name}`, (await words(page)).filter(isEnglish), []);
 
 const press = (page, code, key) => page.evaluate(([c, k]) => { for (const type of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(type, { code: c, key: k, bubbles: true, cancelable: true })); }, [code, key]);
@@ -162,7 +163,7 @@ try {
   await press(page, 'KeyM', 'm');
   await page.mouse.move(640, 360);
   await page.waitForFunction(() => /^Cykla (på|här)/.test(document.querySelector('.map-tip').textContent), null, { timeout: 30_000 }).catch(() => {});
-  check('the map says where a click leads', /^Cykla (på .+|här)$/.test(await page.locator('.map-tip').textContent()), await page.locator('.map-tip').textContent());
+  matches('the map says where a click leads', await page.locator('.map-tip').textContent(), /^Cykla (på .+|här)$/);
   await noEnglish('on the map', page);
   await page.screenshot({ path: `${out}/language-map.png` });
   await press(page, 'Escape', 'Escape');
@@ -172,7 +173,7 @@ try {
   const flying = await list();
   check('the keys while flying', ['Scrolla + -: Zooma', 'F: Landa mitt i bilden'].every((k) => flying.includes(k)), flying.join(', '));
   same('titles of changes stay English and say so', await page.locator('#live-card li b').evaluateAll((all) => all.map((b) => [b.textContent, b.lang])), saved.updates.filter((u) => u.pictures.length).map((u) => [u.title, 'en']));
-  check('how long ago', /^(för \d+ (min|timm(e|ar)) sedan|nyss)$/.test(await page.locator('#live-card time').first().textContent()), await page.locator('#live-card time').first().textContent());
+  matches('how long ago', await page.locator('#live-card time').first().textContent(), /^(för \d+ (min|timm(e|ar)) sedan|nyss)$/);
   await noEnglish('while flying', page);
   await fits('while flying', page);
   await page.screenshot({ path: `${out}/language-fly.png` });
@@ -201,11 +202,21 @@ try {
     await context.close();
   }
 
-  // ---------- The page about the changes
+  // ---------- The page about the changes: the words come late, English is painted without them, Swedish waits
+  for (const [languages, early] of [[['en-US'], true], [['sv-SE'], false]]) {
+    let go;
+    const late = new Promise((r) => { go = r; });
+    const { page, context } = await visit('updates.html', { languages, before: (c) => c.route('**/language/sv.js', async (route) => { await late; await route.continue(); }) });
+    const painted = (timeout) => page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length, null, { timeout, polling: 50 }).then(() => true, () => false);
+    same(`updates.html is painted before the Swedish words are there, ${languages[0]}`, await painted(early ? 20_000 : 1500), early);
+    go();
+    same(`and then has its heading, ${languages[0]}`, [await painted(20_000), await page.locator('h1').textContent()], [true, early ? 'How the city is built' : 'Så byggs staden']);
+    await context.close();
+  }
   const { page: news, said: complaints } = await visit('updates.html');
   await news.waitForSelector('#list article');
   await news.waitForFunction(() => document.querySelector('#note').textContent);
-  check('a day in Swedish', /\b(jan|feb|mars|apr|maj|juni|juli|aug|sep|sept|okt|nov|dec)\b/.test(await news.locator('#list time').first().getAttribute('title')), await news.locator('#list time').first().getAttribute('title'));
+  matches('a day in Swedish', await news.locator('#list time').first().getAttribute('title'), /\b(jan|feb|mars|apr|maj|juni|juli|aug|sep|sept|okt|nov|dec)\b/);
   same('its titles are marked as English', await news.locator('#list h2[id]').evaluateAll((all) => all.map((h) => h.lang)), ['en', 'en', 'en']);
   await noEnglish('on updates.html', news);
   await news.locator('.pair').first().click();
