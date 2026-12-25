@@ -14,10 +14,12 @@ const PAIRS = [
   [2520, 1135, 2520, 1128], [2520, 1219, 2520, 1212], [2521, 972, 2521, 982], [2521, 1235, 2522, 1242], [2524, 1257, 2524, 1264], [2553, 1237, 2552, 1229], [2556, 970, 2556, 980], [2588, 926, 2579, 922],
   [2595, 960, 2586, 957],
 ];
+/** Three of them, by their first half: their outer ends slope as well. */
+const HIPPED = [[2114, 1218], [2123, 1237], [2126, 1387]];
 
 export const LOOKS = {};
 
-/** Turns the ridges only: colours and walls come from the other tables. */
+/** Turns the ridges and slopes the ends only: colours and walls come from the other tables. */
 export function settle(buildings) {
   const west = Math.min(...PAIRS.map((p) => Math.min(p[0], p[2]))) - 25, east = Math.max(...PAIRS.map((p) => Math.max(p[0], p[2]))) + 25;
   for (const b of buildings) {
@@ -29,6 +31,7 @@ export function settle(buildings) {
     const [ax, az, bx, bz] = pair, long = Math.hypot(bx - ax, bz - az);
     b.way = [(bx - ax) / long, (az - bz) / long]; // east and north
     b.rx = 1;
+    if (HIPPED.some(([x, z]) => x === ax && z === az)) b.hipAt = here(ax, az) ? [2 * ax - bx, bz - 2 * az] : [2 * bx - ax, az - 2 * bz]; // away from the other half, east and north
   }
   return 0;
 }
