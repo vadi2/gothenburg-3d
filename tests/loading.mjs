@@ -2,6 +2,7 @@
 // arrives afterwards. A file that never comes does not stop the game, and a missing city says so. Build first (npm run build).
 // Usage: node tests/loading.mjs [outDir] [--part=1/2]
 // --part=1/2 is the whole city and what happens after the screen has gone, --part=2/2 all that can go wrong; run-all.mjs runs both.
+// run-all: 175 s, 5 GB
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';

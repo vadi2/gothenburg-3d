@@ -1,5 +1,6 @@
 // The tool that merges the map layers in the middle of a git merge (pipeline/merge_layers.py) loses nothing without saying so.
 // Usage: node tests/merge-layers.mjs. No browser and no build: small made-up cities in a repository of their own, a few seconds.
+// run-all: 3 s
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
