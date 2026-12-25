@@ -2,11 +2,13 @@
 // 1920s: a panelled door under a glazed bar, between pilasters that carry a cornice and a pediment. 1930s: a door with panes across it in a plain surround under
 // a flat canopy. Each home also gets a plain door to its garden. After photos in the city museum's conservation programme: docs/reference/anggarden-rows.md.
 import { COVERED, PAINTED, SLAB, boardLook } from '../core/board-look.js';
-import { boxMiddle, houseAt } from '../buildings/districts/settle.js';
+import { signedArea } from '../buildings/shapes.js';
+import { boxMiddle } from '../buildings/districts/settle.js';
 import { HOMES, LOOKS, ROWS } from '../buildings/districts/anggarden-rows.js';
 
 const BAY = 2.9, HALF = 0.5, HIGH = 2.1;       // m: a window bay of these walls (styles.js), half a door, its height
 const COVER = 0.78, HEAD = 2.46;               // m: the surround hides the window that the wall has here, to this side of the middle and up to here
+const SIDES = [[-COVER, -HALF], [HALF, COVER]]; // m: the boards or pilasters left and right of the door
 const LANDING = 1, WIDE = 0.8, TREAD = 0.29, RISER = 0.18, RAILED = 0.5; // m: the landing and half its width, a step, and the height from which there are railings
 const SHALLOW = 0.55;                          // m: the least deep landing
 const KERB = 0.4;                              // m that more than three steps leave free between them and the street
@@ -14,13 +16,13 @@ const PAIR = 14;                               // m: a longer front is a pair dr
 const PART = 130, SEEN = { standard: 260, cinematic: 500 }; // m of a mesh, m from which it is drawn
 const WHITE = '#e4e2da', STONE = '#a5a29b', IRON = '#26292b', GLASS = '#2c3840', SHEET = '#4a4f52', LAMP = '#e9dcb4';
 const LEAVES = ['#3b2a20', '#2f4a3c', '#6b2a22', '#2d3f52', '#8a5a32', '#3b2a20', '#44543f'];
+const cross = (u, w) => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
 const luckOf = (i) => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
 
 /** The walls of the outline `r` (dm, y north) that look within 30 degrees of `faces`, the longest one: x, z of its middle, along it to the right as seen from outside, out of it. */
 function wallTo(r, faces) {
-  let area = 0, best = null;
-  for (let i = 0; i < r.length; i += 2) { const k = (i + 2) % r.length; area += r[i] * r[k + 1] - r[k] * r[i + 1]; }
-  const turn = Math.sign(area), a = (faces * Math.PI) / 180;
+  const turn = Math.sign(signedArea(r)), a = (faces * Math.PI) / 180;
+  let best = null;
   for (let i = 0; i < r.length; i += 2) {
     const k = (i + 2) % r.length, dx = (r[k] - r[i]) / 10, dy = (r[k + 1] - r[i + 1]) / 10, L = Math.hypot(dx, dy), nx = (turn * dy) / L, nz = (turn * dx) / L;
     if (nx * Math.sin(a) - nz * Math.cos(a) < 0.86 || L < (best?.L ?? BAY)) continue;
@@ -57,7 +59,7 @@ export default {
     function face(corners, hex, grain = 0) {
       const p = corners.map(put), n = part.position.length / 3, kind = grain ? grain + 0.98 * luckOf(turn++) : 0;
       const [a, b, c] = p, u = b.map((v, i) => v - a[i]), w = c.map((v, i) => v - a[i]);
-      const normal = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], long = Math.hypot(...normal);
+      const normal = cross(u, w), long = Math.hypot(...normal);
       colour.set(hex);
       p.forEach((q, i) => {
         part.position.push(...q);
@@ -79,7 +81,7 @@ export default {
     /** A bar of iron from p to q, square, `half` thick to each side. */
     function bar(p, q, half) {
       const d = q.map((v, i) => v - p[i]), flat = Math.hypot(d[0], d[2]), long = Math.hypot(flat, d[1]);
-      const side = flat > 1e-6 ? [-d[2] / flat, 0, d[0] / flat] : [1, 0, 0], up = [(side[1] * d[2] - side[2] * d[1]) / long, (side[2] * d[0] - side[0] * d[2]) / long, (side[0] * d[1] - side[1] * d[0]) / long];
+      const side = flat > 1e-6 ? [-d[2] / flat, 0, d[0] / flat] : [1, 0, 0], up = cross(side, d).map((v) => v / long);
       const ring = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => side.map((v, i) => half * (a * v + b * up[i])));
       ring.forEach((a, i) => { const b = ring[(i + 1) % 4], to = (e, m) => e.map((v, k) => v + m[k]); face([to(p, a), to(q, a), to(q, b), to(p, b)], IRON); });
     }
@@ -97,14 +99,14 @@ export default {
       const count = (sideways) => { let n = 1; while (n < 16 && run(n - 1, sideways) > n * RISER + 0.02) n++; return n; };
       let n = count(false), sideways = false;
       if (n > 1 && street(-WIDE, WIDE, deep + (n - 1) * TREAD, n > 3 ? KERB : 0)) { sideways = true; n = count(true); }
-      const riser = run(n - 1, sideways) / n, low = -run(n - 1, sideways) - 0.5, tops = Array.from({ length: n - 1 }, (_, i) => -riser * (i + 1));
+      const fall = run(n - 1, sideways), riser = fall / n, low = -fall - 0.5;
       box(-WIDE, WIDE, low, 0.02, 0, deep, STONE, SLAB);
-      tops.forEach((h, i) => {
-        const a = i * TREAD, b = a + TREAD;
+      for (let i = 0; i < n - 1; i++) {
+        const h = -riser * (i + 1), b = i * TREAD + TREAD;
         if (!sideways) box(-WIDE, WIDE, low, h, deep, deep + b, STONE, SLAB);
         else if (aside > 0) box(WIDE, WIDE + b, low, h, 0, deep, STONE, SLAB);
         else box(-WIDE - b, -WIDE, low, h, 0, deep, STONE, SLAB);
-      });
+      }
       const far = (n - 1) * TREAD, drop = riser * (n - 1);
       if (front > RAILED) {
         const rail = (p, q) => {
@@ -131,19 +133,19 @@ export default {
         const m = glass ? 0.015 : 0.03;
         box(s0 + m, s1 - m, h0 + m, h1 - m, 0.05, glass ? 0.056 : 0.066, glass ? GLASS : raised, glass ? 0 : PAINTED);
       };
-      if (kind === 'panes') for (let i = 0; i < 5; i++) field(-0.3, 0.3, 0.42 + i * 0.32, 0.64 + i * 0.32, true);
+      if (kind === 'gabled') for (let i = 0; i < 5; i++) field(-0.3, 0.3, 0.42 + i * 0.32, 0.64 + i * 0.32, true);
       else if (kind === 'garden') { field(-0.36, 0.36, 0.16, 0.7); field(-0.36, 0.36, 0.84, 1.96, true); }
       else for (const s of [-0.4, 0.05]) { field(s, s + 0.35, 0.18, 0.62); field(s, s + 0.35, 0.74, 1.24); field(s, s + 0.35, 1.36, 1.94); }
       box(0.38, 0.43, 1.0, 1.05, 0.05, 0.11, '#a8935a');
     }
     const plain = (head) => { // boards round the door
-      for (const [s0, s1] of [[-COVER, -HALF], [HALF, COVER]]) box(s0, s1, 0, head, 0, 0.07, WHITE, COVERED);
+      for (const [s0, s1] of SIDES) box(s0, s1, 0, head, 0, 0.07, WHITE, COVERED);
       box(-HALF, HALF, HIGH, head, 0, 0.07, WHITE, COVERED);
     };
     function portal(luck) {
       box(-HALF, HALF, HIGH, HEAD, 0, 0.03, WHITE, COVERED);
       for (let i = 0; i < 4; i++) box(-0.45 + i * 0.23, -0.24 + i * 0.23, HIGH + 0.06, HEAD - 0.05, 0.03, 0.032, GLASS);
-      for (const [s0, s1] of [[-COVER, -HALF], [HALF, COVER]]) {
+      for (const [s0, s1] of SIDES) {
         box(s0, s1, 0, HEAD, 0, 0.09, WHITE, COVERED);
         box(s0 - 0.02, s1 + 0.02, 0, 0.2, 0, 0.12, WHITE, COVERED);
         box(s0 - 0.02, s1 + 0.02, HEAD - 0.1, HEAD, 0, 0.13, WHITE, COVERED);
@@ -177,7 +179,7 @@ export default {
         if (!parts.has(key)) parts.set(key, { position: [], normal: [], color: [], grain: [], index: [] });
         part = parts.get(key);
         at = { ...front, x, z, y };
-        leaf(kind === 'garden' ? WHITE : LEAVES[Math.floor(luck * LEAVES.length)], { hipped: 'fields', gabled: 'panes', garden: 'garden' }[kind]);
+        leaf(kind === 'garden' ? WHITE : LEAVES[Math.floor(luck * LEAVES.length)], kind);
         if (kind === 'hipped') portal(luckOf(luck * 99)); else plain(HEAD);
         if (kind === 'gabled') canopy();
         const stone = steps(at, s > 0 ? -1 : 1);
@@ -192,10 +194,10 @@ export default {
       let homes = 0;
       for (const b of ctx.buildings.data) {
         if (!Object.hasOwn(LOOKS, b.look ?? '')) continue;
-        const r = b.r[0], line = lines[HOMES.indexOf(houseAt(HOMES, r))], front = wallTo(r, line.faces), back = wallTo(r, line.faces + 180), y = floorOf(ctx, r);
+        const r = b.r[0], line = lines[HOMES.findIndex((h) => h[2] === b.look)], front = wallTo(r, line.faces), back = wallTo(r, line.faces + 180), y = floorOf(ctx, r);
         homes++;
         // The doors of a pair are at its two ends, those of a row all in the same bay.
-        const [mx, mz] = boxMiddle(r), [ox, oz] = line.homes[1 - line.i] ?? [mx, mz], pair = front && line.homes.length === 2 ? Math.sign((mx - ox) * front.tx + (mz - oz) * front.tz) : 0;
+        const [mx, mz] = boxMiddle(r), other = line.homes.length === 2 && line.homes[1 - line.i], pair = front && other ? Math.sign((mx - other[0]) * front.tx + (mz - other[1]) * front.tz) : 0;
         const street = front ? dress(front, y, pair, line.roof) : [];
         if (!street.length) shut.push(`${Math.round(mx)},${Math.round(mz)}`);
         found.push(...street, ...(back ? dress(back, y, 0, 'garden') : []));
