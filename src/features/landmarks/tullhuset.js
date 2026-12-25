@@ -5,9 +5,9 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, rect, UNLIT } from './facade.js';
 
-const BRICK = paint('#a99b79', 'brick'), HOOD = paint('#998a69', 'brick'), NICHE = paint('#4d4334', 0), BAND = paint('#8c7d74', 'step'), CORNICE = paint('#7f776c', 'step');
-const QUOIN = paint('#6e6756', 'step'), JOINT = paint('#4b463b', 0), SHEET = paint('#c6cac9', 'copper'), VENT = paint('#a9adac', 0), GLASS = paint('#4d6f63', 'pane');
-const OAK = paint('#8d5729', 'wood'), OAK_BAR = paint('#7c4c25', 0), BROWN = paint('#58443a', 0), WINE = paint('#4a2b2a', 0), GATE = paint('#33393a', 0), IRON = paint('#222526', 0), LAMP = paint('#d8c79f', 'paneLit');
+const BRICK = paint('#aea186', 'brick'), HOOD = paint('#9d8f74', 'brick'), NICHE = paint('#4d4334', 0), BAND = paint('#8c7d74', 'step'), CORNICE = paint('#7f776c', 'step');
+const QUOIN = paint('#6e6756', 'step'), JOINT = paint('#4b463b', 0), SHEET = paint('#b3b8b7', 'copper'), VENT = paint('#a9adac', 0), GLASS = paint('#4d6f63', 'pane');
+const OAK = paint('#7b4a26', 'wood'), OAK_BAR = paint('#6b4122', 0), BROWN = paint('#58443a', 0), WINE = paint('#4a2b2a', 0), GATE = paint('#33393a', 0), IRON = paint('#222526', 0), LAMP = paint('#d8c79f', 'paneLit');
 
 const S = -56, N = 56, RIVER = -22.2, CITY = 22.3; // the outline
 const LOW = 5.3, LOW_RIDGE = 8.85, WING = 10.9, HIGH = 14.3; // eaves, and the ridge of the low parts
@@ -199,7 +199,7 @@ function low(p, f, drop, plinth) {
 
   // South end: along the canal, and round the corner to the city range.
   { const ring = [[S, RIVER], [-33.9, RIVER], [-33.9, 6.2], [-30.4, 6.2], [-30.4, CITY], [S, CITY]], [river, east, , , city, canal] = edges(ring);
-    plinth(ring); f.walls(ring, -drop, LOW, BRICK); f.walls(rect(-34.4, -30.4, 6.2, 7), LOW, 8.6, BRICK);
+    plinth(ring); f.walls(ring, -drop, LOW, BRICK);
     for (const e of [river, city, canal]) trim(e, 0, e.len);
     const holes = [windows(canal, [-19.1, -11.5, -3.8, 3.9, 7.7, 11.6, 15.4, 19.3]), doors(canal, [-15.3, -7.65, 0.05])].flat(); courses(f, canal, 1.05, canal.len - 1.05, LOW_COURSES, holes); corners(f, canal, 0.45, LOW - 0.42);
     courses(f, river, 1.05, river.len - 1.05, LOW_COURSES, pairs(river, [-37.5, -41.4, -45.3, -49.2, -53])); corners(f, river, 0.45, LOW - 0.42);
@@ -219,7 +219,7 @@ function low(p, f, drop, plinth) {
 
   // North end: two gables towards the river, square windows of the 1900s towards the quay's sheds.
   { const ring = [[30.3, RIVER], [N, RIVER], [N, CITY], [26.9, CITY], [26.9, 6.2], [30.3, 6.2]], [river, end, city, , , west] = edges(ring), mid = 43.2;
-    plinth(ring); f.walls(ring, -drop, LOW, BRICK); f.walls(rect(26.9, 30.8, 6.2, 7), LOW, 8.6, BRICK); trim(city, 0, city.len); trim(end, 0, end.len);
+    plinth(ring); f.walls(ring, -drop, LOW, BRICK); trim(city, 0, city.len); trim(end, 0, end.len);
     const door = doors(river, [37.3]), round = [53, 49.2, 45.5, 41, 33.6]; courses(f, river, 1.05, river.len - 1.05, LOW_COURSES, [...pairs(river, round), ...door]); corners(f, river, 0.45, LOW - 0.42);
     for (const v of round) { const t = along(river, v); for (const [r, hex, d] of [[0.42, BAND, 0.05], [0.27, NICHE, 0.06]]) p.disc(r, hex, ...point(river, t, 3.95, 0), ...river.n, d); }
     f.block(...at(river, river.len / 2), ...river.n, river.len, LOW - 0.12, LOW + 0.06, 0.16, CORNICE);
