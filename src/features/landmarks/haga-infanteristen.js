@@ -1,6 +1,6 @@
 // The north part of the block Infanteristen in Haga: Haga Nygata 27 and 29, the wooden houses at Husargatan 19 and 21 and at Skolgatan 18 and 20, and the oldest part of the school Östra Hagaskolan.
 // Known from the city museum's programme: no. 29 a landshövdingehus of 1877; no. 21 of 1847, two floors with a front gable; the three other wooden houses of the 1860s; the school of 1827, a floor higher since 1872.
-// Read off the programme's photo of Skolgatan: the school's dark upright boards over a foot of rough stones, its white windows with their heights, the wide eaves, the boxed pipes, the gate at its north
+// Read off the programme's photo of Skolgatan: the school's dark upright boards over a foot of rough stones, its white windows with their heights, the wide eaves, the boxed pipes, the dark gate with a round top at its north
 // end; the pale front and the narrow windows of no. 20. Read off the city's aerial photo: which roofs are two houses deep, ridges, chimneys, the front gable, the windows towards Haga Nygata.
 // Guesses: all colours but pale and dark, no. 27 being one of the new houses of 1985 to 1989, the fronts on Husargatan, no. 18, ground floors, doors and yards.
 import { paint } from '../../core/landmark-kit.js';
@@ -11,7 +11,7 @@ import { back, low } from './linne-east.js';
 import { edge, ledge, off } from './linne-row.js';
 
 const flat = (h) => paint(h, 0), brick = (h) => paint(h, 'brick');
-const TILE = paint('#c2805d', 'tile'), CHIM = brick('#a57a68'), RUBBLE = paint('#837d73', 'rubble'), WHITE = flat('#e9e6dc'), SASH = flat('#6b2f2b'), PIPE = flat('#c3b9ab');
+const TILE = paint('#c2805d', 'tile'), CHIM = brick('#a57a68'), RUBBLE = paint('#837d73', 'rubble'), WHITE = flat('#e9e6dc'), SASH = flat('#6b2f2b'), PIPE = flat('#c3b9ab'), DARK = flat('#1f1a18');
 const V = ([x, z], y) => [x, y, z], O = [-470, 1020], place = (x, z) => [x - O[0], z - O[1]], ringOf = (list) => list.map(([x, z]) => place(x, z));
 const round = (ring) => ring.map((a, i) => edge(a, ring[(i + 1) % ring.length])), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
@@ -28,7 +28,7 @@ const NORTH = [CORNER, NEW].map((ring) => round(ring).at(-1));
 const HOUSES = [
   { at: [-447, 1025], street: [[-442.6, 1038.5], [-436.7, 1014.5]], parts: [[12.5, 13.3], [Infinity, 10.8]], y: 6.6, k: 0.6, wall: '#d3c6a0', shade: '#b0a583', lower: [1.2, 1.6], upper: [4.2, 1.6], ts: (L) => spread(0.6, L - 0.6, 10), doors: [2, 7], chimneys: [2.6, 9.4, 15.4, 20.6] },
   { at: [-450, 1047], street: [[-447.7, 1056.2], [-443.8, 1040.1]], parts: [[5.9, 11.6], [Infinity, 10.2]], ridge: 5.4, y: 6.2, k: 0.62, wall: '#c6cbbd', shade: '#a3a89a', lower: [1.1, 1.55], upper: [3.95, 1.5], ts: () => [1.5, 3.9, 6.3, 8.3, 10.3, 12.7, 15.1], doors: [3], pediment: [8.3, 4.7], chimneys: [5.4, 11.2] },
-  { at: [-493, 1026], street: [[-502.3, 1019.2], [-505.2, 1031.5]], parts: [[Infinity, 12.4]], y: 5.95, k: 0.55, wall: '#dcd8c8', shade: '#b9b5a6', lower: [1.05, 1.4], upper: [3.5, 1.4], ts: (L) => spread(0.5, L - 0.5, 7), doors: [5], chimneys: [3, 9.6] },
+  { at: [-493, 1026], street: [[-502.3, 1019.2], [-505.2, 1031.5]], parts: [[Infinity, 12.4]], y: 5.95, k: 0.55, wall: '#dcd8c8', shade: '#b9b5a6', w: 0.85, lower: [1.05, 1.4], upper: [3.5, 1.4], ts: (L) => spread(0.5, L - 0.5, 7), doors: [5], chimneys: [3, 9.6] },
   { at: [-492, 1012], street: [[-499, 1005.1], [-502.3, 1019.2]], parts: [[Infinity, 12.4]], y: 6.25, k: 0.55, wall: '#cfb98a', shade: '#ac9971', lower: [1.05, 1.5], upper: [3.75, 1.5], ts: (L) => spread(0.6, L - 0.6, 7), doors: [3], chimneys: [2.6, 11] },
   { at: [-503, 1045], street: [[-505.2, 1031.5], [-510.9, 1055.3]], parts: [[Infinity, 10.1]], y: 6.95, k: 0.62, wall: '#5e3a31', shade: '#47302a', lower: [1.5, 2], upper: [4.7, 1.7], ts: (L) => spread(0.4, L - 0.6, 10), gate: 0, doors: [], school: true, chimneys: [6, 17] },
 ];
@@ -45,10 +45,10 @@ function corner(p, f, drop) {
   const L = { band: 3.05, eave: 9.2, boards: flat('#cfd0c2'), shade: flat('#a3a497'), trim: flat('#e5e4d8'), clay: brick('#b98c70'), party: [0], streets: [4, 5, 6] }, H = 12.5, y = L.eave, S = [3.85, 6.7];
   const E = round(CORNER), [west, yardS, yardW, south, east, cut, north] = E;
   walls(p, f, E, drop, L);
-  for (const [e, ts, doors] of [[north, AXES[0], [3, 6]], [east, spread(0.5, east.len - 0.5, 8), [4]], [cut, [cut.len / 2], [0]]]) {
+  for (const [e, ts, doors] of [[north, AXES[0], [3, 6]], [east, spread(0.5, east.len - 0.5, 8), [6]], [cut, [cut.len / 2], [0]]]) {
     const F = front(f, e); F.trim = L.trim; floors(F, ts, S, L, 1.65);
-    ts.forEach((t, i) => { if (doors.includes(i)) return way(p, F, t, 1.15, 2.6); const s = low(p, e, t, 0.6); F.window(t, s, 1.15, 2.7 - s, SHOP(L.clay, 1.15)); });
-    skin(p, f, F, L); if (e !== cut) F.drain(e === north ? e.len - 0.2 : 0.25, -drop, y - 0.3, PIPE, 0.12);
+    ts.forEach((t, i) => { if (doors.includes(i)) return way(p, F, t, 1.15, e === north ? 2.6 : 2.85); const s = low(p, e, t, 0.6); F.window(t, s, 1.15, 2.7 - s, SHOP(L.clay, 1.15)); });
+    skin(p, f, F, L); if (e === east) F.drain(0.25, -drop, y - 0.3, PIPE, 0.12); // the pipe of no. 27 serves the north front too
   }
   const K = mid(meet(east, north, 0), yardS.b), R0 = mid(west.a, west.b), R1 = mid(south.a, south.b), [[s1, c0], [, c1], [, n1]] = eaves(f, E, L.streets, y, 0.55, L.trim);
   const I = meet(yardS, yardW, 0.4), a = off(yardS.a, yardS.n, 0.4), b = off(yardW.b, yardW.n, 0.4);
@@ -83,10 +83,12 @@ function wooden(p, f, drop, h) {
   // The plan: the street, then back along the yard; the walls between two parts of different depth belong to it.
   const ring = [a, b, ...parts.toReversed().flatMap((q) => [P(q.s1, q.deep), P(q.s0, q.deep)])], E = round(ring), F = front(f, E[0]), ts = h.ts(L);
   F.trim = WHITE; f.walls(ring, -drop, y, WALL);
-  const pane = (t, sill, high, w = 1) => { F.window(t, sill, w, high, { frame: WHITE, bar: WHITE, bars: [1, high > 1.6 ? 2 : 1], fw: 0.13, out: 0.05, depth: 0.1, lit: 0.42 }); F.hood(t, sill + high + 0.14, w + 0.45, h.school ? SHADE : WHITE); };
+  const pane = (t, sill, high, w = h.w ?? 1) => { F.window(t, sill, w, high, { frame: WHITE, bar: WHITE, bars: [1, high > 1.6 ? 2 : 1], fw: 0.13, out: 0.05, depth: 0.1, lit: 0.42 }); F.hood(t, sill + high + 0.14, w + 0.45, h.school ? SHADE : WHITE); };
   ts.forEach((t, i) => {
     pane(t, ...h.upper);
-    if (i === h.gate || h.doors.includes(i)) return way(p, F, t, i === h.gate ? 1.5 : 1.05, h.lower[0] + h.lower[1] - 0.3);
+    const ground = p.ground(...P(t, 0)), top = h.lower[0] + h.lower[1] - 0.3;
+    if (i === h.gate) { (F.gaps ??= []).push([t, 2]); F.keep(t - 1, t + 1, -9, top + 0.2); return F.window(t, ground + 0.05, 1.6, top - ground - 0.05, { frame: SHADE, bar: DARK, glass: DARK, bars: [0, 0], fw: 0.16, out: 0.06, depth: 0.3, arch: true, lit: 0 }); }
+    if (h.doors.includes(i)) return way(p, F, t, 1.05, Math.max(top, ground + 2.25));
     const s = low(p, E[0], t, h.lower[0]); pane(t, s, h.lower[0] + h.lower[1] - s);
   });
   if (h.school) for (const i of [1, 2, 3, 5, 7, 9]) { const t = (ts[i - 1] + ts[i]) / 2; F.block(t, 0.24, p.ground(...P(t, 0)) + 0.6, h.lower[0] + h.lower[1] + 0.7, 0.16, SHADE); } // boxes round pipes
@@ -109,12 +111,11 @@ function wooden(p, f, drop, h) {
     for (const s of [c - 1.1, c + 1.1]) f.window(...P(s, 0), ...street.n, y + 0.45, 0.85, Math.min(1.35, rise(s) - y - 0.9), { frame: WHITE, bar: WHITE, bars: [1, 1], fw: 0.12, out: 0.05, depth: 0.1, lit: 0.42 });
     F.drain(0.3, -drop, y - 0.2, PIPE, 0.14);
   }
-  // The ends: battens up to the roof; the school's south end, open to the schoolyard, has windows as well.
+  // The ends: battens up to the roof; the brick school of 1896 stands against the south end of the old one.
   for (const [e, q, deep] of [[E[1], parts.at(-1), (t) => t], [E.at(-1), parts[0], (t) => parts[0].deep - t]]) {
-    const G = front(f, e), top = H(q.r), roof = (t) => { const d = deep(t); return Math.min(y + k * (d + OUT), y + ((top - y) * (q.deep + 0.4 - d)) / (q.deep + 0.4 - q.r)); }, open = h.school && e === E[1];
-    if (open) { for (const t of spread(0.4, e.len - 0.4, 3)) for (const [sill, high] of [h.lower, h.upper]) G.window(t, sill, 1, high, { frame: WHITE, bar: WHITE, bars: [1, 2], fw: 0.13, out: 0.05, depth: 0.1, lit: 0.42 }); G.window(e.len / 2, y + 0.7, 0.9, 1.1, { frame: WHITE, bar: WHITE, bars: [1, 1], fw: 0.12, out: 0.05, depth: 0.1, lit: 0.3 }); }
+    const G = front(f, e), top = H(q.r), roof = (t) => { const d = deep(t); return Math.min(y + k * (d + OUT), y + ((top - y) * (q.deep + 0.4 - d)) / (q.deep + 0.4 - q.r)); };
     G.strips(0.3, 0.06, 0.3, y - 0.1, SHADE); foot(p, G, RUBBLE, base);
-    for (let i = 1, n = Math.round(e.len / 0.3); i < n; i++) { const t = (i * e.len) / n; if (!open || Math.abs(t - e.len / 2) > 0.65) G.block(t, 0.06, y - 0.1, roof(t) - 0.06, 0.02, SHADE); }
+    for (let i = 1, n = Math.round(e.len / 0.3); i < n; i++) { const t = (i * e.len) / n; G.block(t, 0.06, y - 0.1, roof(t) - 0.06, 0.02, SHADE); }
   }
   back(f, E, E.map((_, i) => i).filter((i) => i > 1 && i < E.length - 1 && E[i].len > 3.4), [h.lower[0], h.upper[0]], { frame: WHITE, bar: WHITE });
   for (const s of h.chimneys) { const q = parts.find((r) => s < r.s1), [x, z] = P(s, q.r); f.chimney(x, z, H(q.r) - 0.6, H(q.r) + 1.1, 0.9, 0.7, CHIM); }
