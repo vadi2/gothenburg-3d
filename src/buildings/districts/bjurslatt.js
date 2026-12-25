@@ -4,6 +4,8 @@
 // Not known, so a guess: the colour of the plaster round the yards and west of the square and of the wooden houses.
 import { LAMELLA, WOOD } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
+import { TOPS } from './bjurslatt-tops.js';
+import { houseAt } from './settle.js';
 
 const TILE = { roof: 'gabled', tiles: 1 }, SLATE = ['#474a4e', '#4c4f53'];
 const SOUTH = [-0.3, -0.95], NORTH = [0.3, 0.95], RED = '#8d4f42', PALE = '#cfcdc6', PLINTH = [0.7, '#a39e92'];
@@ -16,6 +18,9 @@ const EIGHT = [0.06, 0.18, 0.31, 0.44, 0.56, 0.69, 0.82, 0.94];
 const row = (off, size, up, col, at, brick) => ({ at, off, size, up, col, brick });
 /** A house on the square: yellow brick over a floor of stone. */
 const onSquare = (...chimneys) => ridged({ plain: 1, walls: ['#b39c6a'], brick: 1, foot: [3.3, '#a8a396'], chimneys });
+
+// The wooden houses of 1948: red dormers of sheet in the middle of both slopes, as in the aerial photo of 2025.
+const wood = { style: WOOD, walls: ['#84483b', '#7f463a'], roof: 'gabled', pitch: 0.55, boxes: { col: '#9f574c', sill: 0.5, wide: 1 } };
 
 export const LOOKS = {
   // The square, 1950 to 1952: yellow brick over a floor of stone with arcades, and a house of nine floors with a hipped roof of green copper.
@@ -60,7 +65,8 @@ export const LOOKS = {
   bjurDormers: ridged({ plain: 1, walls: ['#d8cba6'], pitch: 0.75, boxes: { col: '#d6ccb8', sill: 0.8, at: [0.2, 0.35, 0.5, 0.65, 0.81], wide: 1 }, chimneys: [row(0.15, [0.6, 0.6], 0.8, PALE, [0.28, 0.73])] }),
   bjurCare: { style: LAMELLA, fresh: 1, walls: ['#dfe0dc'], roof: 'gabled', pitch: 0.35, sheet: SLATE },
   // Ten flats of wood in two floors, 1948: upright boards with cover strips, tiles.
-  bjurWood: { style: WOOD, walls: ['#84483b', '#7f463a'], roof: 'gabled', pitch: 0.55 },
+  bjurWood: { ...wood, boxes: { ...wood.boxes, at: [0.3, 0.39, 0.61, 0.7] } },
+  bjurWoodShort: { ...wood, boxes: { ...wood.boxes, at: [0.43, 0.56] } },
 };
 
 // A point inside each house (metres east and north), its look, its height in metres where the map's is not used.
@@ -75,8 +81,8 @@ const HOUSES = [
   [-2474, 2322, 'bjurWood'], // Gamla Björlandavägen 111A
   [-2506, 2337, 'bjurWood'], // Gamla Björlandavägen 113A
   [-2537, 2350, 'bjurWood'], // Gamla Björlandavägen 115A
-  [-2599, 2389, 'bjurWood'], // Gamla Björlandavägen 119A
-  [-2567, 2371, 'bjurWood'], // Gamla Björlandavägen 117A
+  [-2599, 2389, 'bjurWoodShort'], // Gamla Björlandavägen 119A
+  [-2567, 2371, 'bjurWoodShort'], // Gamla Björlandavägen 117A
   [-2133, 2368, 'malmoHouse'], [-2096, 2362, 'malmoHouse'], // Arvid Lindmansgatan 10A
   [-2199, 2373, 'stockholmHouse'], // Arvid Lindmansgatan 12A
   [-2278, 2381, 'gothenburgHouse'], // Arvid Lindmansgatan 14A
@@ -98,6 +104,9 @@ const GABLED = ['stockholmHouse', 'gothenburgHouse', 'bjurLoft', 'bjurLofts'];
 
 export function settle(buildings) {
   const placed = settlePostwar(buildings, HOUSES);
-  for (const b of buildings) if (GABLED.includes(b.look)) b.rs = 'gabled'; // the map says hipped, the aerial photo gabled
+  for (const b of buildings) {
+    if (GABLED.includes(b.look)) b.rs = 'gabled'; // the map says hipped, the aerial photo gabled
+    if (b.look === 'bjurYard' || b.look === 'bjurPoint') { b.tops = houseAt(TOPS, b.r[0])?.[2]; b.panes = ''; } // what the photo shows, nothing left to chance
+  }
   return placed;
 }

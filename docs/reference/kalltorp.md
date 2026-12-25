@@ -131,6 +131,7 @@ Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of
 ## Doors
 777 doors at house numbers and 7 more entrances, both from OpenStreetMap (`pipeline/entrances.py`). In Kålltorp a number at a wall is a door: of 118 entrances on the map 84 carry the number themselves, and where the photo of 2025 shows footpaths they lead there.
 - **By hand** (`BY_HAND` in `districts/entrances.js`): five villas whose door opened onto a shed, one at its steps and the gap in its fence (3463,-473), the long flats behind the school (3873,-534), where the paving meets the wall. Number 14B of Munkebäcksgatan is moved to the side of its bay, because a shed stands in front. At (3636,-804) only 1.5 m lie between door and garage: so it is on the map, and the photo shows the canopy there.
+- **Under canopies**: 91 doors on 54 more houses, where the base map has a small roof at the wall (`pipeline/canopy_doors.py`; it works for any district). Which canopies have a door under them is a guess by size, height and side; those at (3529,-448), (3489,-450) and (3647,-540) hang 3.7 to 4.2 m up and were taken for balconies. The canopies themselves are not drawn yet.
 - **Guesses**: the look of every door. Rendered villas without a number at the wall get a front door and one to the garden, on their longest walls.
 
 ## Play yards and courts

@@ -1,4 +1,5 @@
-"""Leads a way through the yard of Kvillepiren round the houses instead of through them (T08), and lays the new paths at Högsbo kyrka (T24).
+"""Leads a way through the yard of Kvillepiren round the houses instead of through them (T08), lays the new paths at Högsbo kyrka (T24),
+and takes the drives on top of two parking decks in Majorna off the ground (T39).
 
 Usage: python3 -I pipeline/yard_ways.py [DATA_DIR]   (default: public/data)
 The map draws it as one straight line, through a shed and two houses; people walk round them. Middle of the gaps
@@ -18,6 +19,11 @@ WAYS = {
         [-7889, 7877, -7895, 8100, -7930, 8215, -7955, 8270, -7935, 8345, -7915, 8400, -7892, 8470, -7850, 8545, -7826, 8620, -7826, 8790, -7872, 8915, -7824, 9080],
     (-21445, -39647, -21438, -39713, -21429, -39935, -21421, -40161, -21481, -40161):
         ALONG_WALL,
+    # On the parking decks of src/buildings/districts/parking-west.js: as ways on the ground they would be passages through a house.
+    (-28201, -17203, -28144, -17279, -28077, -17330, -28015, -17364, -27947, -17376, -27895, -17360, -27844, -17318):
+        [-28144, -17279, -28077, -17330, -28015, -17364, -27947, -17376, -27895, -17360, -27844, -17318],  # Seglaregatan: up to the wall
+    (-27799, -12385, -27614, -12229, -27308, -12025):
+        None,  # by Oscarsleden: all of it lies on the deck
 }
 SLABS = 2  # "s" of path_surfaces.py
 # The paths at the church: line, width in decimetres. The others are laid only where the first is.
@@ -31,8 +37,10 @@ CHURCH = [
 
 
 def fix(segs):
-    """Returns the number of ways changed or added."""
-    n = 0
+    """Returns the number of ways changed, added or taken away."""
+    n = len(segs)
+    segs[:] = [s for s in segs if WAYS.get(tuple(s["p"]), s) is not None]
+    n -= len(segs)
     for s in segs:
         to = WAYS.get(tuple(s["p"]))
         if to:
@@ -58,5 +66,5 @@ if __name__ == "__main__":
     import pack
     path = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "public/data") / "roads.json"
     layer = json.loads(path.read_text())
-    print("ways changed or added:", fix(layer["segments"]))
+    print("ways changed, added or taken away:", fix(layer["segments"]))
     pack.write_layer(path, layer)

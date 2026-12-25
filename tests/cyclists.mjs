@@ -126,6 +126,20 @@ function beside(r) {
   }
   check('nobody stops in a bend because of somebody who rides on', !stood, `${stood} of ${corners}`);
   check('nobody rides into somebody who waits round a corner', near > 0.6, `${near.toFixed(2)} m apart at least, limit 0.6`);
+  let tight = Infinity, rows = 0, touching = 0;
+  for (const [mid, half] of [[1, 1.3], [-1, 1.3], [0.6, 1], [1.5, 1.3], [-1.5, 1.3], [2, 1.3], [-2, 1.3]]) for (const behind of [0.5, 1.5, 3, 5]) for (const gap of [2, 3, 5]) for (const pace of [4.2, 5, 6]) { // a red light where a divided path runs on without a side for people on foot, so that the usual line jumps
+    const piece = (z0, z1, mid, half, to) => ({ xz: Float32Array.from([0, z0, 0, z1]), cum: Float32Array.from([0, z1 - z0]), len: z1 - z0, own: true, mid, half, base: mid + half / 2, to });
+    const on = piece(60, 900, 0, 1.3, []), row = [0, 1, 2].map((i) => Object.assign(newRider(piece(0, 60, mid, half, [on]), 40 - i * gap, () => 0.5), { v: pace, pace: pace + i * 0.5, seed: i }));
+    let least = Infinity;
+    for (let f = 0; f < 1800; f++) for (const r of row) {
+      if ((f + r.seed) % 6 === 0) think(r, others(row, r), [], () => false, (x, z) => (z > 60 + behind && z < 72 ? { green: false, phase: 0 } : null));
+      move(r, 1 / 60, r.pace, () => 0.5);
+      if (f > 1200) for (const o of row) if (o !== r) least = Math.min(least, Math.hypot(o.x - r.x, o.z - r.z));
+    }
+    rows++; tight = Math.min(tight, least);
+    if (least < 0.6) touching++;
+  }
+  check('nobody stops inside somebody else where the path gets another middle', !touching, `${touching} of ${rows}, ${tight.toFixed(2)} m apart at least, limit 0.6`);
   let stuck = 0, merges = 0, joined = 0;
   for (const deg of [20, 30, 40]) for (const n of [3, 4]) for (const off of [0.5, 1, 1.5, 2]) for (const pace of [4.2, 5.5]) { // from two paths into one, with a red light just behind that turns green
     const a = (deg / 360) * Math.PI, line = (x0, z0, z1, to) => ({ xz: Float32Array.from([x0, z0, 0, z1]), cum: Float32Array.from([0, Math.hypot(x0, z1 - z0)]), len: Math.hypot(x0, z1 - z0), own: true, mid: 0, half: 1, base: 0, to });
@@ -159,6 +173,21 @@ function beside(r) {
     met++;
     if (near < 0.4) through++;
   }
+  let trapped = 0, tried = 0;
+  for (const half of [0.9, 1.5]) for (const ahead of [1.5, 1.9, 2.3]) for (const dx of [-0.3, 0, 0.3]) for (const dz of [-0.8, -0.3, 0]) for (const pace of [4.2, 6]) { // behind somebody on foot, and somebody else has walked into r from behind
+    const r = Object.assign(newRider({ ...path, half, base: half / 2 }, 10, () => 0.5), { v: 1, seed: 1 }), feet = [[0, ahead], [dx, dz]].map(([x, z]) => ({ x: r.x + x, z: r.z + z, vx: 0, vz: 1, room: 0.55 }));
+    let long = 0, most = 0;
+    for (let f = 0; f < 1200; f++) {
+      for (const m of feet) m.z += 1 / 60;
+      if (f % 6 === 0) think(r, feet, [], () => false);
+      move(r, 1 / 60, pace, () => 0.5);
+      long = feet.some((m) => Math.hypot(m.x - r.x, m.z - r.z) < 0.4) ? long + 1 : 0;
+      most = Math.max(most, long);
+    }
+    tried++;
+    if (most > 180) trapped++;
+  }
+  check('nobody goes on riding inside somebody on foot', !trapped, `${trapped} of ${tried} for more than 3 s`);
   check('nobody rides through somebody on foot before the light', !through, `${through} of ${met}`);
   check('they queue at a red light', waited === 36 && close > 0.6, `${waited} of 36 wait, ${close.toFixed(1)} m apart at least, limit 0.6`);
 }

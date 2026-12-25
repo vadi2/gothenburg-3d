@@ -13,7 +13,7 @@ x is east, z is south, in metres. There you have every house, the named building
 ## What was there before you
 What is on `main` stays: improve it, don't rebuild it. Only two kinds of branches count as work that is about to land: those with an open pull request, and those named in the table below. See what they change with
 `git diff origin/main...origin/<branch>`, read their notes there (`git show origin/<branch>:docs/reference/<file>`), and don't do the same again. All other old branches are finished; ignore them.
-Nothing is on hold any more: #1366 and #1269, the two large ones, are on `main` since 25 December. `plot_edges.py` and `plot-edges.json` have a part for every district; the script's first lines say how to add one.
+Nothing is on hold any more: #1366 and #1269, the two large ones, are on `main` since 25 December. `plot_edges.py` and `plot-edges.json` have a part for every district; the script's first lines say how to add one. Doors under the base map's canopies, for houses without a number at the wall: `python3 -I pipeline/canopy_doors.py data-raw/city "<district>"` (T68).
 
 ## The new sessions of 25 December
 | Session | Houses | Read also | Had it before, and what still lands there |
