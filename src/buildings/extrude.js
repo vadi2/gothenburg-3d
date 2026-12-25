@@ -741,13 +741,14 @@ export const extruder = {
       }
 
       // ---- boxes of sheet on both sides of a roof: two with a window for every home of a row, or wider ones at the places `at`
+      const main = roof.planes ?? roof.wings?.[0].planes; // a roof read in words (gables.js): of its main part
       if (look?.boxes && roof.box) {
         const { cx, cy, ax, ay, hl, hw } = roof.box, { every, at: places, wide, to } = look.boxes, homesIn = Math.max(1, Math.round((hl * 2) / every)), step = (hl * 2) / homesIn, zinc = (look.boxes.col ? cap.set(look.boxes.col) : roofCol).clone();
         const along = places ? places.map((p) => (p * 2 - 1) * hl) : Array.from({ length: homesIn * 2 }, (_, q) => ((q >> 1) + 0.5) * step - hl + (q % 2 ? 1.05 : -1.05));
         for (const e of [-1, 1]) for (const u of along) {
           if (to && (ay * to[0] - ax * to[1]) * e < 0) continue;
           const at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
-          const slope = roofAt(roof.planes, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - look.boxes.sill / slope);
+          const slope = roofAt(main, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - look.boxes.sill / slope);
           dormer(t, x, y, yE + look.boxes.sill, ax * e, ay * e, slope, zinc, zinc, seed, 0, wide);
         }
       }
@@ -765,7 +766,7 @@ export const extruder = {
         const { cx, cy, ax, ay, hl, hw } = roof.box, wall = col.set(look.walls[Math.floor(j * look.walls.length)]).clone(), lead = roofCol.clone().multiplyScalar(0.8), sill = 0.4, count = look.dormers === 'gables' ? 0 : look.single ? 1 : look.dormers > 1 ? look.dormers : Math.max(1, Math.round(hl / 2.3));
         for (const e of [-1, 1]) for (let q = 0; q < count; q++) {
           const u = ((q + 0.5) / count * 2 - 1) * hl * 0.8, at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
-          const slope = roofAt(roof.planes, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - sill / slope);
+          const slope = roofAt(main, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - sill / slope);
           dormer(t, x, y, yE + sill, ax * e, ay * e, slope, wall, lead, seed);
         }
       }
@@ -775,7 +776,7 @@ export const extruder = {
         t.setColor(col.set(look.walls[Math.floor(j * look.walls.length)])); t.setFac(DORMER_FRONT, seed, 0, 0);
         for (const e of [-1, 1]) for (const v of [-0.7, 0.7]) {
           const at = (w) => [cx + ax * (hl + 0.05) * e - ay * (v + w) * e, cy + ay * (hl + 0.05) * e + ax * (v + w) * e], [px, py] = at(-W / 2), [qx, qy] = at(W / 2);
-          if (Math.min(roofAt(roof.planes, px, py), roofAt(roof.planes, qx, qy)) < 0.2 + H) continue; // a hipped end, or a low one
+          if (Math.min(roofAt(main, px, py), roofAt(main, qx, qy)) < 0.2 + H) continue; // a hipped end, or a low one
           if (look.loft && ![[px, py], [qx, qy]].every(([x, y]) => inside(outer, x - ax * e * 0.3, y - ay * e * 0.3))) continue; // the outline steps back here
           t.setNormal(ax * e, 0, -ay * e);
           const id = Math.abs(Math.round((px * 7 + py * 13) * 10)) % 97 + 1;
@@ -798,7 +799,7 @@ export const extruder = {
       } else if (look?.solar && roof.box) {
         const { cx, cy, ax, ay, hl, hw } = roof.box, e = Math.sign(ay * look.solar.to[0] - ax * look.solar.to[1]), [upper, lower] = look.solar.over ?? [0.14, 0.88], fields = Math.max(1, Math.round(hl / 7)), long = (2 * hl - 1.2) / fields;
         t.setColor(col.set('#263243')); t.setFac(ROOF_METAL, seed, 0, 0); t.setNormal(ay * e, 1, ax * e);
-        const put = (u, v) => { const x = cx + ax * u + ay * v * e, y = cy + ay * u - ax * v * e; t.vert(x, yE + roofAt(roof.planes, x, y) + 0.1, -y, u, v, 0, 0); };
+        const put = (u, v) => { const x = cx + ax * u + ay * v * e, y = cy + ay * u - ax * v * e; t.vert(x, yE + roofAt(main, x, y) + 0.1, -y, u, v, 0, 0); };
         for (let q = 0; q < fields; q++) {
           const u0 = 0.6 - hl + q * long + 0.25, u1 = u0 + long - 0.5, a = e > 0 ? u1 : u0, b = e > 0 ? u0 : u1;
           put(b, hw * lower); put(a, hw * lower); put(a, hw * upper); put(b, hw * upper); t.quad();
