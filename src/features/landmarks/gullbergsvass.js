@@ -1,5 +1,5 @@
 // The two office blocks east of Hisingsbron: the brick one of 1988 on Kämpegatan (rebuilt 2019, with a glazed top floor under deep thin roofs) and the
-// white one on Kilsgatan (2001 and 2013). Outlines from the map; floors, windows, roofs and colours read off photos. The sides that nobody
+// white one on Kilsgatan (2001 and 2013), whose south-west part is a dark house of its own. The brick house beside that is in kilsgatan-10.js. Outlines from the map; floors, windows, roofs and colours read off photos. The sides that nobody
 // photographed follow the fronts. Local frame of both: x along the quay to the north-east, z away from the river.
 import { ShapeUtils, Vector2 } from 'three';
 import { paint } from '../../core/landmark-kit.js';
@@ -118,7 +118,10 @@ function kampegatan(p, f) {
 
 // ---------- Kilsgatan 4
 const WHITE = paint('#d3d6d6', 'step'), JOINT = flat('#a9aeb0'), CLOTH = flat('#b4b9bb');
-const RK = [[0, 0], [0, 54.5], [-52.1, 54.5], [-52.1, 60.7], [-61.9, 60.7], [-61.9, 68.2], [-52.1, 68.2], [-52.1, 74.3], [0, 74.3], [0, 81], [-5.8, 86.8], [-68.3, 86.8], [-74.4, 80.6], [-74.2, 54.2], [-73.5, 54.2], [-73.5, 33.2], [-68.6, 33.2], [-68.6, 16.5], [-73.3, 16.5], [-73.3, 0]];
+const RK = [[0, 0], [0, 54.4], [-73.5, 54.4], [-73.5, 33.2], [-68.6, 33.2], [-68.6, 16.5], [-73.3, 16.5], [-73.3, 0]];
+const DARK = paint('#4b4f53', 'enamel'), PALE = paint('#b9bbb8', 'granite'), GATE = flat('#6b7073'), CELLS = flat('#2a3240');
+// Solar panels on its roof: [x0, x1, z0, z1]
+const SOLAR = [[-68.5, -59, 1, 10], [-50, -36, 9.6, 14], [-31, -10.5, 9.2, 11], [-63, -55, 14.5, 30], [-68.5, -58, 33, 50], [-11, -6.5, 20, 25], [-12, -7, 27.5, 31], [-29, -25, 27.5, 31.5], [-29, -24.5, 33, 47]];
 const ATRIUM = [[-17.7, 17.4], [-45.2, 17.4], [-52.1, 27.8], [-52.1, 33.1], [-45.3, 43.3], [-37.2, 43.3], [-37.2, 24.5], [-17.7, 24.5]];
 
 function kilsgatan(p, f) {
@@ -147,17 +150,33 @@ function kilsgatan(p, f) {
     for (let i = 1, q = Math.round(l / 5); i < q; i++) for (let k = 0; k < 3; k++) w.quad(JOINT, (l * i) / q - 0.012, (l * i) / q + 0.012, G0 + k * F0 - (k ? 0.95 : 0.2), G0 + k * F0 + 0.95, 0.012);
     return w;
   };
-  edges(RK).forEach((e, i) => front(e, { shade: i === 0 || i === 10, first: i === 0, last: i === 19, box: i === 0 || i === 19 ? 4.6 : 0, blank: (i > 1 && i < 8) || i === 15 || i === 16 }));
+  /** The dark house: a pale street floor with a gate for cars, four ribbons of windows. */
+  const dark = (e) => {
+    const w = onWall(f, e, 0, seed++), l = e.len, low = 3.75, high = (T - low) / 4;
+    w.quad(STONE, 0, l, -1.5, 0.3, 0.02);
+    w.grid(PALE, 0.3, low, [[1.2, 5.4], [6.6, 9.4], [10.2, 13], [13.8, 16.6], [17.6, 20]], [[0.35, 3]], (t0, t1, y0, y1, c) => (c ? w.pane(t0, t1, y0, y1, { ...slab, n: 2, lit: 0.8, blinds: 0 }) : w.quad(GATE, t0, t1, y0, y1, -0.2)));
+    for (let y = 0.8; y < 3; y += 0.45) w.quad(JOINT, 1.2, 5.4, y, y + 0.02, -0.19);
+    w.grid(DARK, low, T, [[0.5, l - 0.5]], [0, 1, 2, 3].map((k) => [low + k * high + 1, low + k * high + 2.65]), (t0, t1, y0, y1) => { w.pane(t0, t1, y0, y1, { ...slab, n: 12 }); w.box(PIPE, t0, t1, y0 - 0.06, y0, 0, 0.1); });
+  };
+  /** The south wall, bare since the house before it was pulled down: white slabs, and some windows in the middle. `out` = as far as nothing hides it. */
+  const blind = (e, out) => {
+    const w = onWall(f, e, 0, seed++), l = e.len, step = (T - 0.35) / 5;
+    w.quad(STONE, 0, l, -1.5, 0.35, 0.02);
+    w.grid(WHITE, 0.35, T, w.cols(6, 1.5, 19, 32), [1, 2, 3, 4].map((k) => [0.35 + k * step + 0.9, 0.35 + k * step + 2.4]), (t0, t1, y0, y1) => w.pane(t0, t1, y0, y1, { ...slab, n: 1 }));
+    for (let k = 1; k < 5; k++) w.quad(JOINT, 0, l, 0.35 + k * step - 0.015, 0.35 + k * step + 0.015, 0.012);
+    for (let t = 4.9; t < l; t += 4.9) if (t < 18.5 || t > 32.5) w.quad(JOINT, t - 0.015, t + 0.015, t > out ? 12 : 0.35, T, 0.012);
+  };
+  edges(RK).forEach((e, i) => (i === 1 ? blind(e, 52) : i === 2 ? dark(e) : front(e, { shade: i === 0, first: i === 0, last: i === 7, box: i === 0 || i === 7 ? 4.6 : 0, blank: i === 3 || i === 4 })));
   // The corner by the quay: a window of two panes round the top floor, in a frame that stands out
   const E = edges(RK), y0 = G0 + 2 * F0 + 0.5, y1 = T - 0.25;
-  for (const [e, a, b] of [[E[0], 0, 4.8], [E[19], E[19].len - 4.8, E[19].len]]) {
+  for (const [e, a, b] of [[E[0], 0, 4.8], [E[7], E[7].len - 4.8, E[7].len]]) {
     const w = onWall(f, e, 0, seed++); w.pane(a, b, y0, y1, { d: 0.14, depth: 0, n: 1, frame: FRAME, bar: 0.16, lit: 1, blinds: 0 }); w.ledge(FRAME, a, b, y1, 0, 0.14); w.ledge(FRAME, a, b, y0, 0, 0.14, DOWN);
     const end = a ? a : b, A = w.P(1, 0, 0), O = w.P(0, 0, 0), k = a ? -1 : 1; f.quad(FRAME, w.P(end, y0, 0), w.P(end, y0, 0.14), w.P(end, y1, 0.14), w.P(end, y1, 0), [(A[0] - O[0]) * k, 0, (A[2] - O[2]) * k]);
   }
   p.box(0.3, y1 - y0, 0.3, FRAME, 0, (y0 + y1) / 2, 0);
   // Two glass slots from the ground up, and the door
   const slot = (e, a, b) => { const w = onWall(f, e, 0, seed++); for (let k = 0; k < 4; k++) glazed(w, a, b, k ? G0 + (k - 1) * F0 + 0.35 : 0.3, G0 + k * F0 + 0.2, 1.5, FRAME, { d: 0.2, shop: !k, rails: k ? [] : [2.6] }); w.box(FRAME, a - 0.1, b + 0.1, T - 0.25, T, 0, 0.26); for (const t of [a - 0.1, b]) w.box(FRAME, t, t + 0.1, 0, T, 0, 0.26); return w; };
-  slot(E[0], 34, 38.6); const d = slot(E[19], 34.4, 40.2);
+  slot(E[0], 34, 38.6); const d = slot(E[7], 34.4, 40.2);
   d.box(PIPE, 34, 40.6, 3.1, 3.32, 0, 2.4); d.quad(STONE, 34.4, 40.2, -1, 0.3, 0.22);
   for (const t of [36, 37.3, 38.6]) d.box(ROOF, t - 0.05, t + 0.05, 0.3, 2.6, 0.2, 0.3);
   p.steps(-73.3 + 37.3, -0.3, 0, -1, 3.4, 0.3);
@@ -166,10 +185,11 @@ function kilsgatan(p, f) {
   over(f, RK, T, ROOF, UP);
   for (const e of edges(attic)) { const w = onWall(f, e, 0, seed++); glazed(w, 0, e.len, T, H, 1.6, FRAME); }
   plate(p, f, p.grow(RK, 1.5), H + 0.3, 0.3, 0.9);
+  for (const [x0, x1, z0, z1] of SOLAR) for (let z = z0; z < z1 - 0.8; z += 1.15) { const y = H + 0.22; f.quad(CELLS, [x0, y + 0.08, z + 1], [x1, y + 0.08, z + 1], [x1, y + 0.3, z], [x0, y + 0.3, z], [0, 1, 0.22]); }
   p.prism(ATRIUM, H, H + 1.7, FRAME, UNLIT); f.band(ATRIUM, H + 1.55, H + 1.75, 0.08, ROOF);
 }
 
 export default [
   { name: 'Kämpegatan 3', at: [345, -855], origin: [333.5, -893.7], heading: ANGLE, door: [14.7, -1], fine: true, solids: BEDS.map(([a, b, c, d]) => rect(a, b, c, d + 0.5)), build: kampegatan },
-  { name: 'Kilsgatan 4', at: [420, -815], also: [[380, -750]], origin: [401.8, -849.1], heading: ANGLE, door: [-36, -1], fine: true, build: kilsgatan },
+  { name: 'Kilsgatan 4', at: [420, -815], also: [[365, -785]], origin: [401.8, -849.1], heading: ANGLE, door: [-36, -1], fine: true, build: kilsgatan },
 ];
