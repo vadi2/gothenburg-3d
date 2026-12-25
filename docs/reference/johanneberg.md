@@ -145,6 +145,15 @@ its northern end; the southern wing white panels over its windows and a green co
 between close uprights, low parts of darker brick in front, the way in under a slab of concrete, a path of red brick, a bent bench, and the sculpture of two brick pillars that lean apart. **Measured:** outlines and roofs (61.5 to 63.9 m, the low ones 52.7 m). **Worked out:** the
 sculpture stands about 10 m from the wall (from the photograph's perspective) and is about 9 m high (its shadow against that of the house). **Guessed:** the northern and southern high parts, drawn like the middle one, and the walls towards the yard. Not drawn: the rings of setts round the sculpture.
 
+**Origo and Soliden** (540,1878; 486,1883; `src/features/landmarks/origo.js`). **Read off the owner's photograph of the court:** the old house of physics has four storeys of red-brown brick, arched panes in the lowest, above them white windows with
+eight small panes, in turn with a stone sill or a frame of brick; a hipped roof of slate with green copper along the eaves and small copper turrets on the ridge; in the inner corner a wooden door with an arch under a white curved canopy on two grey columns.
+Soliden beside it: brown brick, two rows of large square panes, a band of concrete, the top storey a strip of glass between white panels. **Measured:** outlines, eaves 83.0 and 82.0 m above the sea, the steps at both doors. **Seen from above:** where the turrets
+stand, Soliden's shallow roof. **Guessed:** the walls away from the court, the ridge (4.7 m above the eaves, by the photograph's perspective), the door over the steps in the southern wing. The map's low roof at 495,1868 is the canopy.
+
+**The power plant** (624,2000; `src/features/landmarks/campus-power-plant.js`). **Read off two photographs of the owners:** a tower of red brick between columns and beams of grey concrete, a band of panes in every storey, the northern end bare with a red box for a hoist
+at its top; a part in plates of silver-grey sheet, a stair behind glass between them; rails and chimneys on the roof; a steel silo on legs. **Measured:** the outline, the tower's eaves 82.1 m above the sea (25 m over the ground; the game had 15 m), the plated part 78.3 m.
+**Seen from above:** what stands on the roofs; the height of the north-eastern part by how far its walls lean. **Guessed:** the walls in the east and south, the silo's height. The map's outline lay up to 4 m too far west. The wing the map has at 606,1980 measures under 2 m: gone.
+
 **Photographs of every house on the campus** are on the two owners' sites: chalmersfastigheter.se/en/my-property and akademiskahus.se (Campus Johanneberg, buildings). For looking only; none is in the repository.
 
 # Doors

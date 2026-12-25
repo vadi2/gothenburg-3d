@@ -525,7 +525,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 51-12 | The car park, 715,2330 | #1503 | An open deck with cars on it, a ramp with planted beds on its eastern side, a stair house at each end; steel screens, green ones to the east. |
 | 51-13 | Johannebergskyrkan, 795,1790 | #1503 | Yellow brick, the tall slim tower in the south-west with its low green top, no turret; the south slope grey, the north slope and the apse green. |
 | 51-11 | The house at 1224,1920 | #1503 | Solar panels over the whole roof. |
-| 51-15 | The heat and power plant, 625,1990 | #1503 | Near-black roofs, the north-east taller, coolers in the middle, a strip of glass in the south. Left: the low pale part in the south-west stands as high as the rest. |
+| 51-15 | The heat and power plant, 625,1990 | #1503 | Near-black roofs, the north-east taller, coolers in the middle, a strip of glass in the south. In a later round a model: the brick tower in the west 25 m high, the pale part beside it in silver-grey plates, 21 m, a silo. |
 | 51-16 | The link between Kårhuset and its northern wing, 432,1988 | PRNUM | Pale green copper on the link and the box on it. The wing is a model of its own now, with roofs of grey felt. |
 | 51-19 | 745,2110 | PRNUM | Three fields of solar cells on the eastern wing. |
 | 51-21 | The car park beside 1224,1920 | PRNUM | Asphalt from the street to the garages, two rows of bays. |
