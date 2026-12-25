@@ -9,9 +9,15 @@ export const CENTRE_ROOF = [
 /** The plant room along the middle of the offices. */
 export const OFFICE_ROOF = [{ at: [3371.9, -1810, 3376.4, -1804.8, 3361.7, -1792.5, 3357.5, -1797.7], skin: 'dark', walls: 3 }];
 /** The store: a plant room with its fans, lights in pairs over the hall. */
-export const STORE_ROOF = [
+export const STORE_NORTH = [
   { at: [3299, -1817, 3305.4, -1812.8, 3296.3, -1805.7, 3291, -1810.2], skin: 'dark', walls: 3 },
   { at: [3305.8, -1822.3, 3307.7, -1823.4, 3311.4, -1817, 3309.5, -1815.9], skin: 'pale', walls: 1.2 },
+  { at: [3286.8, -1806.8, 3290.6, -1808.8, 3294.6, -1802.9, 3291.2, -1800.4], skin: 'dark', walls: 1.2 },
+];
+/** The southern hall: lights, plant by its northern edge, and the front that stands up above the roof on the side of the car park. */
+export const STORE_ROOF = [
+  { at: [3309, -1812, 3310.5, -1812.8, 3314, -1808, 3312.6, -1807], skin: 'dark', walls: 0.8 },
+  ...[[3323.4, -1759.6, 3327, -1755.4, 3327.5, -1755.8, 3323.9, -1760], [3327, -1755.4, 3347, -1771.7, 3346.5, -1772.3, 3326.5, -1756], [3347, -1771.7, 3344, -1776.2, 3343.5, -1775.9, 3346.5, -1771.4]].map((at) => ({ at, skin: 'pale', walls: 1.3 })),
   ...[[3304.5, -1800.8], [3312.2, -1791.6], [3316.3, -1795.1], [3319.8, -1782.3], [3323.7, -1785.6], [3328.2, -1772.2], [3332.1, -1775.5]].map(([x, z]) => light(x, z)),
 ];
 /** The garden on the roof of the shops at the south end of Nya Munkebäck: paved, with raised beds along its edges. */

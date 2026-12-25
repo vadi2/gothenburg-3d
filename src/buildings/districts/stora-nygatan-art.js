@@ -26,10 +26,10 @@ export const MOAT = {
       paint(trim); const q = [[u, low - 0.1], [m, tip - 0.1], [m, tip + 0.18], [u, low + 0.18]]; quad(e < 0 ? q : q.reverse(), O);
     }
   },
-  /** Dormers of sheet on the slope above this wall only, one every `every` metres, `back` metres in. */
-  lucarnes({ paint, pane, box }, { hex, every, w, h, back, y }, { L, eaves }) {
+  /** Dormers of sheet on the slope above this wall only, one every `every` metres, `back` metres in; `less`: how many are missing at the left end and at the right, where a hipped roof is too low for them. */
+  lucarnes({ paint, pane, box }, { hex, every, w, h, back, y, less: [first, last] = [0, 0] }, { L, eaves }) {
     const n = Math.round(L / every);
-    for (let i = 0; i < n; i++) { const m = ((i + 0.5) * L) / n, y0 = eaves + y; paint(hex); box(m - w / 2, m + w / 2, y0, y0 + h, -back, -back - 2.4); box(m - w / 2 - 0.1, m + w / 2 + 0.1, y0 + h, y0 + h + 0.1, -back + 0.12, -back - 2.6); pane(m - w / 2 + 0.16, m + w / 2 - 0.16, y0 + 0.3, y0 + h - 0.16, -back + 0.015); }
+    for (let i = first; i < n - last; i++) { const m = ((i + 0.5) * L) / n, y0 = eaves + y; paint(hex); box(m - w / 2, m + w / 2, y0, y0 + h, -back, -back - 2.4); box(m - w / 2 - 0.1, m + w / 2 + 0.1, y0 + h, y0 + h + 0.1, -back + 0.12, -back - 2.6); pane(m - w / 2 + 0.16, m + w / 2 - 0.16, y0 + 0.3, y0 + h - 0.16, -back + 0.015); }
   },
   /** A row of small brackets under a dark cornice. */
   brackets({ paint, box }, { hex, dark, every, h }, { L, eaves }) {

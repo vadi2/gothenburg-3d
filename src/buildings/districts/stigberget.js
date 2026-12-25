@@ -24,11 +24,11 @@ export const LOOKS = {
   bangatan20: { style: WOOD, walls: ['#5d3b30'], roof: 'gabled' }, // dark with white frames
 };
 
-const FLOORS = { 1: 41, 2: 72, 3: 103 }; // dm, as the map has it where somebody has counted them
 // Middle of each house on the map (x east, z south, metres), its look, its floors, the colour of its tiles where the photo doesn't show it.
 const HOUSES = [
   ...[[-1600, 1404], [-1616, 1459], [-1609, 1510], [-1595, 1456], [-1588, 1507], [-1547, 1451]].map((p) => [...p, 'backegatan', 3]),
-  ...[[-1717, 1432], [-1711, 1490], [-1686, 1483], [-1654, 1493], [-1684, 1538], [-1655, 1561], [-1686, 1601], [-1657, 1620]].map((p) => [...p, 'stigbergSlabs', 3]),
+  [-1717, 1432, 'stigbergSlabs'], [-1654, 1493, 'stigbergSlabs'], // measured over 12 m: a storey more, down the slope
+  ...[[-1711, 1490], [-1686, 1483], [-1684, 1538], [-1655, 1561], [-1686, 1601], [-1657, 1620]].map((p) => [...p, 'stigbergSlabs', 3]),
   [-1523, 1568, 'stigbergSlabs', 3], // Bethel
   // Blocks cut at the seams of the roofs on the aerial photo, with heights from the city's base map: Bockhornsgatan, Paradisgatan, Vattugatan.
   ...[[-1615.7, 1609.8], [-1580, 1617.7], [-1568.9, 1600], [-1569.3, 1590.6], [-1574.5, 1580.5], [-1590.4, 1566], [-1603, 1588], [-1627.8, 1577.2], [-1626, 1558.3]].map((p) => [...p, 'stigbergWest']),
@@ -43,5 +43,5 @@ const HOUSES = [
 ];
 
 export function settle(buildings) {
-  return settleHouses(buildings, HOUSES.map(([x, z, look, floors, tiles]) => [x, z, look, floors && FLOORS[floors], 1, tiles]), LOOKS);
+  return settleHouses(buildings, HOUSES.map(([x, z, look, floors, tiles]) => [x, z, look, undefined, undefined, tiles, floors]), LOOKS);
 }

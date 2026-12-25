@@ -1,14 +1,14 @@
 """Paved ground in the gardens of villas: drives, forecourts and patios, read off five of the city's aerial photos (T57). src/features/garden-paving.js lays it.
 
-Usage: python3 -I pipeline/garden_paving.py [RAW_DIR] [DATA_DIR] [DISTRICT ...]    (defaults: data-raw public/data, all districts; needs numpy, scipy, pillow, shapely, and for the scripts it imports pyarrow, pyproj, pyshp and tifffile; two minutes)
+Usage: python3 -I pipeline/garden_paving.py [RAW_DIR] [DATA_DIR] [DISTRICT ...] [--within=WEST,SOUTH,EAST,NORTH]    (defaults: data-raw public/data, all districts; needs numpy, scipy, pillow, shapely, and for the scripts it imports pyarrow, pyproj, pyshp and tifffile; two minutes)
 Source: Ortofoto 2017, 2019, 2021, 2023 and 2025 by Göteborgs Stad, CC0, all taken in spring, before the leaves came out.
 Writes garden-paving.json: {areas: [[x, y, x, y, ...]], paved: [[kind, outer ring, holes...]]} in decimetres; kind 0: asphalt, 1: slabs or concrete.
 A pixel counts as paved if it is neither green nor brown over the years: a lawn that is worn in one spring is green in another, and a car stands on a
 drive only now and then. The photos are too coarse for the edges, so rectangles square to the house are fitted to these pixels, as large as pays:
 each has to begin at a house, a street or a cycle path, or at another one. To add a district of src/ui/map/districts.js, put its name in DISTRICTS and run this
-with that name: the others then stay as they are. Always run toltorp_yards.py afterwards: it lays the gardens that are traced by eye, which this script does not know. If two pull requests that did so conflict, keep the names of both in DISTRICTS and PART, take the .json from main and do the same again.
+with that name: the others then stay as they are; with --within (m east and north) so does what lies outside that box. Always run toltorp_yards.py afterwards: it lays the gardens that are traced by eye, which this script does not know. If two pull requests that did so conflict, keep the names of both in DISTRICTS and PART, take the .json from main and do the same again.
 """
-import json, math, pathlib, re, sys, urllib.request
+import gzip, json, math, pathlib, sys, urllib.request
 
 import numpy as np
 import shapely
@@ -19,10 +19,12 @@ ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
 from car_park_ground import line, polygons, shape
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE
+from outlines import outlines
 from pack import in_lines
 
-DISTRICTS = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Skår"]
+DISTRICTS = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Skår", "West of Grimmered"]  # the last is in outlines.py
 PART = {"Skår": (1700, -1700, 3900, 0)}  # only what lies in this box, m east and north: west, south, east, north
+BARE = [(-4138, 3900), (-4096, 4518), (-4230, 4220), (-4131, 3937), (-4114, 3916), (-4108, 3933)]  # x, z in m: rock, undergrowth or shade that the pixels take for paving, seen in the photo of 2025
 YEARS = [2017, 2019, 2021, 2023, 2025]
 PHOTO = SITE + "/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_%d&styles=&crs=CRS:84&format=image/jpeg&width=1000&height=1000&bbox=%s"
 TILE, PX = 250, 4            # m; pixels per metre
@@ -37,6 +39,7 @@ PLOT, STEP = 16, 0.5         # m from the walls of a house that are looked at, a
 GAIN = {"paved": 1, "not": -1.7, "unknown": -0.35, "taken": -0.6, "never": -6}  # for each m2
 WORTH, NARROW, MOST = 9, 2, 6  # m2 of gain, m, and rectangles for each house, at least or at most
 TOUCH = 1.5                  # m
+PATH = 10                    # the kind of a path in outskirts.bin; those before it are streets for cars, those after it hedges and beds
 LEAST = 5                    # m2 of a piece
 
 
@@ -92,18 +95,35 @@ def best(gain):
     return sums[k, end], a[k], b[k], int(np.argmin(along[k, :end + 1])), end + least
 
 
+def ribbons(out):
+    """The streets beyond those of roads.json, which outskirts.js draws: the lines of outskirts.bin, see build_outskirts.py, as wide as they are drawn;
+    a path wider, for some are little streets in truth."""
+    data = gzip.decompress((out / "outskirts.bin").read_bytes())
+    text, columns = data.split(b"\n", 1)
+    head = json.loads(text)
+    streets, points = head["streets"], head["points"]
+    last = np.frombuffer(columns, np.uint8)[-2 * streets - 4 * points:]  # they come last in the file
+    kinds, many, rest = last[:streets] & 15, last[streets:2 * streets], last[2 * streets:].reshape(4, points).astype(np.uint16)
+    zigzag = rest[[0, 2]] | rest[[1, 3]] << 8
+    x, z = np.cumsum((zigzag >> 1).astype(np.int64) ^ -(zigzag & 1).astype(np.int64), 1) & 65535
+    xy = np.c_[head["x0"] + x * head["unit"], -head["z0"] - z * head["unit"]]
+    return [shapely.LineString(p).buffer(2.5 if k == PATH else head["widths"][k] / 2, cap_style="flat") for k, p in zip(kinds, np.split(xy, np.cumsum(many)[:-1])) if k <= PATH and len(p) > 1]
+
+
 def main(raw="data-raw", out="public/data", *names):
+    part = [shapely.box(*map(float, n.split("=")[1].split(","))) for n in names if n.startswith("--within=")]
+    names = [n for n in names if not n.startswith("--")]
     raw, out = pathlib.Path(raw), pathlib.Path(out)
     load = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
-    outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT.parent / "src/ui/map/districts.js").read_text(encoding="utf-8")))
     assert set(names) <= set(DISTRICTS), names
-    land = {n: shapely.Polygon(np.reshape([int(v) for v in outlines[n].split(",")], (-1, 2)) * [1, -1]) for n in DISTRICTS}
+    land = {n: g for n, g in outlines().items() if n in DISTRICTS}
+    land = {n: land[n] for n in DISTRICTS}
     for n, box in PART.items():
         land[n] &= shapely.box(*box)
-    areas = [land[n] for n in names or DISTRICTS]
+    areas = [a for a in (shapely.intersection_all([land[n], *part]) for n in names or DISTRICTS) if not a.is_empty]
     houses = [(b.get("c"), shape(b["r"])) for b in load("buildings", "buildings") if b.get("c") != "roof"]
     half = lambda s: s["w"] / 20 if s["c"] == "cycleway" and s.get("w") else WIDTH.get(s["c"])  # m; a cycle path has its own width, in decimetres
-    lanes = [line(s).buffer(half(s), cap_style="flat") for s in load("roads", "segments") if half(s) and not s.get("tu") and len(s["p"]) >= 4]
+    lanes = [line(s).buffer(half(s), cap_style="flat") for s in load("roads", "segments") if half(s) and not s.get("tu") and len(s["p"]) >= 4] + ribbons(out)
     other = [shape(a) for a in load("car-parks", "areas")] + [shape(a["r"]) for a in load("landuse", "landuse") if a["c"] in {"pitch", "playground", "cemetery", "grave_yard"}] + [shape(a["r"]) for a in load("rocks", "rocks")] + [shape(a["r"]) for a in load("trees", "woods")]
     found = []
     for area in areas:
@@ -144,6 +164,8 @@ def main(raw="data-raw", out="public/data", *names):
                 gain[py[a:b, c:d], px[a:b, c:d]] = GAIN["never"]  # not for the neighbours
                 found.append((p.difference(ways).intersection(area), *tone, ways.dwithin(p, TOUCH)))
                 laid.append(p)
+    bare = shapely.multipoints([(x, -z) for x, z in BARE])
+    found = [f for f in found if not f[0].intersects(bare)]
     dm = lambda g: [int(v) for v in np.round(np.array(g.coords)[:-1] * 10).ravel()]
     kind = lambda light, brown, street: 0 if street and light < 1.45 and brown < 0.12 else 1  # a guess: a photo shows the tone, not the stuff
     rows, over, within = [], shapely.Polygon(), shapely.union_all(areas)
@@ -155,8 +177,15 @@ def main(raw="data-raw", out="public/data", *names):
                 rows.append([k, dm(p.exterior), *(dm(r) for r in p.interiors if shapely.Polygon(r).area > 1)])
         over = over | of.buffer(0.1)
     ring = lambda r: np.reshape(r, (-1, 2))
-    if names:
-        rows += [r for r in load("garden-paving", "paved") if not within.contains(shapely.Polygon(ring(r[1]) / 10).representative_point())]
+    if names or part:
+        for r in load("garden-paving", "paved"):
+            old = shapely.Polygon(ring(r[1]) / 10, [ring(h) / 10 for h in r[2:]])
+            if old.intersection(within).area < 0.5:
+                rows.append(r)
+                continue
+            for p in polygons(shapely.set_precision(old - within, 0.1)):  # what lies on both sides keeps its outer part
+                if p.area > LEAST:
+                    rows.append([r[0], dm(p.exterior), *(dm(h) for h in p.interiors)])
     rows.sort()
     assert all(shapely.Polygon(ring(r[1]), [ring(h) for h in r[2:]]).is_valid for r in rows)  # not shape(): that repairs them
     print(len(rows), "areas,", [round(sum(shapely.Polygon(ring(r[1]) / 10).area for r in rows if r[0] == k)) for k in range(2)], "m2")
