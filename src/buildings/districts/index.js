@@ -52,6 +52,9 @@ import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
 import * as grimmeredTops from './grimmered-tops.js';
 import * as grimmeredFloors from './grimmered-floors.js';
+import * as grimmeredEstates from './grimmered-estates.js';
+import * as grimmeredWorks from './grimmered-works.js';
+import * as hisingenFloors from './hisingen-floors.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as guldhedenSingles from './guldheden-singles.js';
@@ -70,6 +73,7 @@ import * as hogsbohojd from './hogsbohojd.js';
 import * as harlanda from './harlanda.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
+import * as amiralitetsgatan from './amiralitetsgatan.js';
 import * as majornaForties from './majorna-forties.js';
 import * as majornaSlopes from './majorna-slopes.js';
 import * as stigbergstorget from './stigbergstorget.js';
@@ -183,8 +187,12 @@ import * as rangeltorp from './rangeltorp.js';
 import * as skarPairs from './skar-pairs.js';
 import * as skarNorth from './skar-north.js';
 import * as skarRoofs from './skar-roofs.js';
+import * as skarTins from './skar-tins.js';
 import * as skarVillas from './skar-villas.js';
 import * as skarClay from './skar-clay.js';
+import * as skarDoors from './skar-doors.js';
+import * as skarDormers from './skar-dormers.js';
+import * as skarFelt from './skar-felt.js';
 import * as skarFlats from './skar-flats.js';
 import * as skarPanels from './skar-panels.js';
 import * as slakthuset from './slakthuset.js';
@@ -247,6 +255,7 @@ const DISTRICTS = [
   westOddHouses,
   villaRoofsWest, // only roofs
   solarWest, // only solar panels
+  hisingenFloors, // only ground floors, and a few heights
   tolered,
   gamlaMasthugget,
   gamlestaden,
@@ -261,6 +270,8 @@ const DISTRICTS = [
   slattaDammVillas, // likewise, and it gives the villas their walls
   grimmeredAnnexes,
   grimmeredSolar,
+  grimmeredEstates,
+  grimmeredWorks,
   grimmeredTops,
   grimmeredFloors,
   gubbero,
@@ -281,7 +292,7 @@ const DISTRICTS = [
   kalltorp,
   bjorkekarrTops, // after Kålltorp, which sets what stands on its own roofs
   karlJohanstorget,
-  majornaForties,
+  amiralitetsgatan, majornaForties,
   majornaSlopes,
   stigbergstorget,
   jattesten,
@@ -360,6 +371,10 @@ const DISTRICTS = [
   skar,
   skarRoofs, // only roofs, and windows in the gables
   skarClay, // after the tables of Örgryte, Rangeltorp and Skår: more colour for their orange tiles
+  skarFelt, // after them too: which of their grey roofs are smooth, and how dark
+  skarDormers, // no looks, only what stands on roofs
+  skarTins, // no looks, only dormers and their colours
+  skarDoors, // no looks, only where doors are
   skarPanels, // only solar panels
   slakthuset,
   sahlgrenskaRoofs, // before the list for all of the hospital
