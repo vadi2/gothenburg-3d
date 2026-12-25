@@ -9,7 +9,7 @@ Shades are always (a): the register says "yellow brick", not which yellow.
 | House | Walls (r) | Roof |
 |---|---|---|
 | -146,861 | 1870, 4 floors: smooth pale yellow plaster over a grey ground floor, white corners and frames, corner parts with temple gables | Red, a row of long dormers to the park (o) |
-| -192,878 church house | 1941, 7 floors, smooth plaster without ornament; its colour is not told (a). Height by the number of floors (a) | The set-back top floor is clad in copper |
+| -192,878 church house | 1941, 7 floors, smooth plaster without ornament; its colour is not told (a). Height by the number of floors (a). Rows of balconies and a bay on its ends are missing in the game | The set-back top floor is clad in copper |
 | -204,882 and -176,873 | Glass front of 1981, brown mirror glass; the church hall to the east | Flat; red-brown sheet (o) |
 
 ## Storgatan to Bellmansgatan
@@ -27,11 +27,11 @@ Shades are always (a): the register says "yellow brick", not which yellow.
 ## Bellmansgatan to Vasagatan
 | House | Walls (r) | Roof (o) |
 |---|---|---|
-| -198,991; -182,992; -161,996 | Plaster in grey-beige, grey-green and yellow, the shades from (o); the last with a gable in the middle | Orange; brown |
+| -198,991; -182,992; -161,996 | Not in the register. Plaster in grey-beige, grey-green and yellow, the last with a gable in the middle (o); 4, 4 and 3 floors (a) | Orange; brown |
 | -143,980 | Narrow, smooth yellow plaster, 3 floors | Red |
 | -132,973 | Bare yellow brick, 3 floors | Red, four arched dormers, drawn square in the game |
 | -114,972 | Yellow plaster, 3 floors, a cut corner with balconies | Red, broken, dormers |
-| -125,997 | Plaster, 3 floors, a big bay on the first floor; colour not told (a) | Steep, broken, wavy dormers |
+| -125,997 | Plaster, 3 floors, a big bay on the first floor; colour not told (a) | Steep, broken, wavy dormers. Red on the photo (o), slate says the register |
 | -137,1005 | Smooth plaster, 3 floors; colour not told (a) | Red |
 | -152,1009; -167,1014 | A mirrored pair in plaster; colour not told (a) | Red, broken, six arched dormers |
 | -183,1020; -195,1023 | Plaster, corner parts with temple gables; a middle part with a low attic; colours not told (a) | Orange |
@@ -41,10 +41,10 @@ Shades are always (a): the register says "yellow brick", not which yellow.
 |---|---|---|
 | -195,1102 | Yellow brick, stone trims, 6 floors, middle gable | Grey |
 | -183,1097 | Yellow brick with red bands, 6 floors, two rows of iron balconies | Red |
-| -179,1118 | Red brick ground floor, yellow above, attic gable | Brown |
+| -179,1118 | Red brick ground floor, yellow above, 4 floors, attic gable | Brown |
 | -212,1121 | Yellow brick, two stepped gables, 4 floors. Its pointed windows are square in the game | Dark |
 | -222,1140 | Red ground floor with stone bands, yellow above, 4 floors | Red, broken |
-| -219,1153; -218,1173; -226,1189 | Red brick with plaster, 4 floors; the middle one with three balconies and a gable between round dormers | Red to pink, broken |
+| -219,1153; -218,1173; -226,1189 | Red brick with plaster, 4 floors; the second with three balconies and a gable between round dormers, the third with three balconies and arched dormers | Red to pink, broken; for the second the register says slate |
 | -176,1131 | Orange brick below, yellow with pale bands above, balconies in the middle | White |
 | -169,1142; -184,1153 | Bright red plaster below, red and yellow brick above | Orange |
 | -179,1174 | Castle of yellow brick on a high stone foot, 5 floors, two corner towers with pointed caps | Grey |
