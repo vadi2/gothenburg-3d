@@ -1,7 +1,7 @@
 // The parking deck of two storeys behind Silvermyntsgatan in Högsbotorp: 110 m long with a bend, the upper floor level with the yard, the lower one with the wood.
 // Outline, both floors (41.3 and 38.6 m above the sea), the walls, the gap in the fence where one drives in, and the stair are the city's survey (Baskarta);
 // the lamps, the wall across the deck and the higher wall at the south-east end are off its aerial photos of 2015 to 2025. That the lower floor is open between
-// pillars towards the wood is a guess. Its way in, from the drive at the end wall, is left out: the game's ground is too high there.
+// pillars towards the wood is a guess. Its way in, from the drive at the end wall, is left out: the game's ground is too high there. The cars: ../deck-cars.js.
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, wall } from './facade.js';
 

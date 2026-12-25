@@ -47,7 +47,7 @@ export const LOOKS = {
   // The low part round the end of a slab on Riksdalersgatan, and the wing of two floors behind the northern slab on Marklandsgatan: roofs off the aerial photo, walls a guess.
   torpLow: { style: MODERN, walls: ['#7c5d53'], brick: 1, roof: 'flat', cap: '#c9c6bc', felt: '#d9d6cb', board: 0.3, plain: 1 },
   marklandsRed: { style: LAMELLA, walls: ['#ab9875', '#a08d6c'], brick: 1, sheet: '#a0656a', skirt: [2.4, 0.9, '#72838f'], balcony: { cols: ['#c9ccc6'], every: 2, long: 1 } },
-  marklandsWing: { style: LAMELLA, walls: ['#ab9875'], brick: 1, roof: 'gabled', wings: 1, pitch: 0.08, sheet: '#c3ccb6', plain: 1 },
+  marklandsWing: { style: LAMELLA, walls: ['#ab9875'], brick: 1, roof: 'gabled', wings: 1, pitch: 0.08, sheet: '#a9b990', plain: 1 },
   torpGarage: garage('#8d6257', [-0.88, -0.48]),
   torpGarageGreen: garage('#9aa695', [0.5, -0.85]),
   torpGarageBlue: garage('#8795a0', [1, 0.06]),
