@@ -24,32 +24,32 @@ const STRIDE = 1.42;                    // as in people.js: metres per turn of g
 
 // What can be dyed without looking odd. look: [hair style, top, legs] of the built figure,
 // by the names in people-body.js. sporty: may go for a run. coat: colour of what is worn over a shirt; only that is dyed. boots: up to where they reach, m.
-// dress: one piece; how far down it goes in the picture of the legs. sleeved: cloth of the hue of skin, which its place in the picture tells apart.
-// long: hair down the back fills the lower half of the picture of the head. tail: a ponytail lies there. hair: may be dyed too; not where it is a scarf, shaved, grey, or black curls.
+// dress: one piece; how far down it goes in the picture of the legs. sleeved: cloth of the hue of skin, which its place in the picture tells apart; 2: with a bare chest.
+// hair: its place in hair.webp (see pipeline/hair_masks.py) and its colour; not where it is a scarf, shaved, grey, or black curls. male_03 keeps his jacket: its shirt has the same hue.
 const CAST = {
-  female_01: { top: 1, legs: 1, hair: 1, tail: 1, look: ['TAIL', 'TEE', 'JEANS'] },
-  female_04: { top: 1, legs: 1, boots: 0.34, sleeved: 1, hair: 1, look: ['BUN', 'OPEN', 'TROUSERS'] },
-  female_05: { top: 1, legs: 1, coat: '#d9a89e', sleeved: 1, hair: 1, look: ['BOB', 'OPEN', 'JEANS'] },
+  female_01: { top: 1, legs: 1, hair: [0, '#956d48'], look: ['TAIL', 'TEE', 'JEANS'] },
+  female_04: { top: 1, legs: 1, boots: 0.34, sleeved: 2, hair: [1, '#b99364'], look: ['BUN', 'OPEN', 'TROUSERS'] },
+  female_05: { top: 1, legs: 1, coat: '#d9a89e', sleeved: 1, hair: [2, '#18110e'], look: ['BOB', 'OPEN', 'JEANS'] },
   female_06: { top: 1, dress: 1, look: ['LONG', 'COAT', 'TROUSERS'] },
-  female_07: { top: 1, legs: 1, coat: '#34221b', boots: 0.34, hair: 1, look: ['TAIL', 'OPEN', 'JEANS'] },
-  female_09: { top: 1, legs: 1, coat: '#5e5142', hair: 1, look: ['BUN', 'COAT', 'TROUSERS'] },
-  female_11: { top: 1, dress: 0.68, boots: 0.34, hair: 1, look: ['BUN', 'SWEATER', 'SKIRT'] },
-  female_13: { top: 1, legs: 1, coat: '#51504a', hair: 1, look: ['CROPPED', 'TEE', 'JEANS'] },
-  female_14: { top: 1, legs: 1, coat: '#8b8070', hair: 1, look: ['BOB', 'SWEATER', 'JEANS'] },
-  female_15: { top: 1, hair: 1, long: 1, look: ['LONG', 'SWEATER', 'SKIRT'] },
-  female_17: { top: 1, legs: 1, hair: 1, sporty: 1, look: ['BUN', 'TEE', 'JEANS'] },
-  business_female_02: { top: 1, legs: 1, coat: '#4c2520', hair: 1, long: 1, look: ['BOB', 'OPEN', 'TROUSERS'] },
-  male_02: { top: 1, legs: 1, hair: 1, look: ['SWEPT', 'SWEATER', 'TROUSERS'] },
-  male_03: { top: 1, legs: 1, coat: '#4e483f', look: ['SHORT', 'COAT', 'TROUSERS'] },
+  female_07: { top: 1, legs: 1, coat: '#34221b', boots: 0.34, hair: [3, '#301e14'], look: ['TAIL', 'OPEN', 'JEANS'] },
+  female_09: { top: 1, legs: 1, coat: '#5e5142', hair: [4, '#3c281c'], look: ['BUN', 'COAT', 'TROUSERS'] },
+  female_11: { top: 1, dress: 0.68, boots: 0.34, hair: [5, '#1a130f'], look: ['BUN', 'SWEATER', 'SKIRT'] },
+  female_13: { top: 1, legs: 1, coat: '#51504a', hair: [6, '#b49066'], look: ['CROPPED', 'TEE', 'JEANS'] },
+  female_14: { top: 1, legs: 1, coat: '#8b8070', hair: [7, '#37261b'], look: ['BOB', 'SWEATER', 'JEANS'] },
+  female_15: { top: 1, hair: [8, '#5b3923'], look: ['LONG', 'SWEATER', 'SKIRT'] },
+  female_17: { top: 1, legs: 1, hair: [9, '#916b48'], sporty: 1, look: ['BUN', 'TEE', 'JEANS'] },
+  business_female_02: { top: 1, legs: 1, coat: '#4c2520', hair: [10, '#73563c'], look: ['BOB', 'OPEN', 'TROUSERS'] },
+  male_02: { top: 1, legs: 1, hair: [11, '#211812'], look: ['SWEPT', 'SWEATER', 'TROUSERS'] },
+  male_03: { legs: 1, look: ['SHORT', 'COAT', 'TROUSERS'] },
   male_04: { top: 1, legs: 1, coat: '#262723', look: ['SHORT', 'OPEN', 'TROUSERS'] },
-  male_06: { top: 1, legs: 1, hair: 1, sporty: 1, look: ['SWEPT', 'SWEATER', 'JEANS'] },
-  male_07: { top: 1, legs: 1, coat: '#40403b', hair: 1, look: ['SHORT', 'OPEN', 'JEANS'] },
-  male_08: { top: 1, legs: 1, hair: 1, look: ['SHORT', 'SWEATER', 'TROUSERS'] },
-  male_11: { top: 1, legs: 1, hair: 1, look: ['CROPPED', 'TEE', 'JEANS'] },
+  male_06: { top: 1, legs: 1, hair: [12, '#3b281a'], sporty: 1, look: ['SWEPT', 'SWEATER', 'JEANS'] },
+  male_07: { top: 1, legs: 1, coat: '#40403b', hair: [13, '#261a12'], look: ['SHORT', 'OPEN', 'JEANS'] },
+  male_08: { top: 1, legs: 1, hair: [14, '#483122'], look: ['SHORT', 'SWEATER', 'TROUSERS'] },
+  male_11: { top: 1, legs: 1, hair: [15, '#5d3c29'], look: ['CROPPED', 'TEE', 'JEANS'] },
   male_12: { top: 1, legs: 1, coat: '#373f4b', look: ['CROPPED', 'OPEN', 'JEANS'] },
   male_13: { top: 1, legs: 1, look: ['CROPPED', 'SWEATER', 'JEANS'] },
   male_14: { top: 1, legs: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
-  male_20: { top: 1, legs: 1, hair: 1, sporty: 1, look: ['SHORT', 'HOODIE', 'JEANS'] },
+  male_20: { top: 1, legs: 1, hair: [16, '#331f17'], sporty: 1, look: ['SHORT', 'HOODIE', 'JEANS'] },
   business_male_04: { top: 1, legs: 1, coat: '#626258', look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
   woman_01: { top: 1, legs: 1, look: ['BOB', 'SWEATER', 'JEANS'] },
   man_01: { top: 1, legs: 1, look: ['SHORT', 'SWEATER', 'TROUSERS'] },
@@ -63,8 +63,8 @@ const CAST = {
   man_04: { top: 1, legs: 1, look: ['SHORT', 'TEE', 'JEANS'] },
   man_05: { top: 1, legs: 1, look: ['SWEPT', 'TEE', 'TROUSERS'] },
   man_06: { top: 1, legs: 1, look: ['CROPPED', 'OPEN', 'TROUSERS'] },
-  female_child_01: { top: 1, legs: 1, hair: 1, tail: 1, always: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
-  male_child_01: { top: 1, legs: 1, hair: 1, always: 1, look: ['SHORT', 'SWEATER', 'JEANS'] },
+  female_child_01: { top: 1, legs: 1, hair: [17, '#856440'], always: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
+  male_child_01: { top: 1, legs: 1, hair: [18, '#22160f'], always: 1, look: ['SHORT', 'SWEATER', 'JEANS'] },
 };
 // Mostly quiet colours, now and then a strong one, as in a Swedish street.
 const TOP_DYES = ['#3a4252', '#5b6660', '#7a7468', '#6d4a44', '#a9a49a', '#4b4a4d', '#7f8b96', '#8c7a5e', '#c9c5bb', '#c9c5bb', '#262d3a', '#262d3a', '#26272a', '#26272a', '#7d2a2c', '#a8823a', '#566a7c', '#3f5a45', '#b58f8a', '#9fb0bd'];
@@ -159,9 +159,9 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
   const coat = linear(own.coat ?? person.top);
   const uniforms = { ...grips, uBones: bones, uNight: night, uWet: wet, uSkin: { value: new THREE.Vector2(skin.r / k, skin.g / k) },
     uLum: { value: new THREE.Vector3(lum(coat), lum(linear(person.legs)), lum(skin)) },
-    uCoat: { value: coat }, uCoatOnly: { value: own.coat ? 1 : 0 }, uBoots: { value: own.boots ?? 0 }, uDress: { value: own.dress ?? 0 }, uSleeved: { value: own.sleeved ?? 0 }, uLong: { value: own.long ?? 0 }, uTail: { value: own.tail ?? 0 },
+    uCoat: { value: coat }, uCoatOnly: { value: own.coat ? 1 : 0 }, uBoots: { value: own.boots ?? 0 }, uDress: { value: own.dress ?? 0 }, uSleeved: { value: own.sleeved ?? 0 },
     // Where the trousers lie in the picture of a Rocketbox person: left of x and right of y; below z for women and girls, above it for men and boys.
-    uLegs: { value: person.sex === 'f' ? new THREE.Vector4(0.215, 0.45, 0.545, 1) : new THREE.Vector4(0.2, 0.472, 0.43, -1) }, uHairLum: { value: lum(linear(person.hair)) }, uNape: { value: person.tall * 0.88 } };
+    uLegs: { value: person.sex === 'f' ? new THREE.Vector4(0.215, 0.45, 0.545, 1) : new THREE.Vector4(0.2, 0.472, 0.43, -1) }, uHips: { value: person.tall * 0.62 }, uHead: { value: own.hair ? own.hair[0] : 0 }, uHairLum: { value: own.hair ? lum(linear(own.hair[1])) : 1 } };
   const darkHands = !fine && lum(skin) < 0.2;
   photo ||= NO_PHOTO;
   const look = { name: 'people-scanned', map: texture.map, side: THREE.DoubleSide };
@@ -191,7 +191,7 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
       varying vec2 vEye; // is it an eye, and how high up on it
       ${darkHands ? 'varying float vHand; // 1 on hands and fingers' : ''}
       varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vHair;
-      uniform float uNight, uWet, uCoatOnly, uBoots, uDress, uSleeved, uLong, uTail, uHairLum, uNape; uniform vec2 uSkin; uniform vec3 uLum, uCoat; uniform vec4 uLegs;
+      uniform float uNight, uWet, uCoatOnly, uBoots, uDress, uSleeved, uHips, uHairLum, uHead; uniform sampler2D uHairs; uniform vec2 uSkin; uniform vec3 uLum, uCoat; uniform vec4 uLegs;
       ${photo.glsl}
       ${KIT_FRAGMENT}`)
       .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
@@ -210,17 +210,17 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
         ${fine ? `bareSkin = !kit && (fineIn(fineFace)${person.bare ? '' : ' && !fineIn(fineShirt)'} || fineIn(fineHands)) ? 1.0 : 0.0;` : `bareSkin = kit ? 0.0 : vMapUv.x > 0.6667 ? step(vMapUv.y, 0.5) : 1.0 - smoothstep(0.02, 0.05, distance(photo.rg / max(photo.r + photo.g + photo.b, 0.001), uSkin));
         bareSkin *= smoothstep(0.02, 0.08, photo.r); // eyebrows and beards are not skin`}
         if (!kit && vMapUv.x < 0.6667${fine ? ' && vMapUv.y < 0.625' : ''}) {
-          ${fine ? 'bool corner = false, upper = vMapUv.x < 0.4167;' : 'bool corner = (vMapUv.x < uLegs.x || vMapUv.x > uLegs.y) && (vMapUv.y - uLegs.z) * uLegs.w > 0.0, upper = !corner || vMapUv.y < uDress;'}
+          ${fine ? 'bool corner = false, upper = vMapUv.x < 0.4167;' : 'bool corner = (vMapUv.x < uLegs.x || vMapUv.x > uLegs.y) && (vMapUv.y - uLegs.z) * uLegs.w > 0.0 && vScan.x < uHips, upper = !corner || vMapUv.y < uDress;'}
           vec3 dye = upper ? vTop : vLegs;
           float s = photo.r + photo.g + photo.b, light = dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), l = light / (upper ? uLum.x : uLum.y);
           float cloth = smoothstep(0.035, 0.075, distance(photo.rg / max(s, 0.001), uSkin));
           cloth = max(cloth, 1.0 - smoothstep(0.12, 0.25, light / uLum.z)); // the hue of what is nearly black says little
           ${fine ? 'cloth = 1.0; // the place in the picture says it' : ''}
-          ${fine ? '' : 'if (uSleeved > 0.5 && (vMapUv.y > 0.28 || abs(vMapUv.x - 0.3333) < 0.13)) cloth = 1.0;'}
+          ${fine ? '' : 'if (uSleeved > 0.5 && (vMapUv.y > 0.28 || abs(vMapUv.x - 0.3333) < 0.13) && (uSleeved < 1.5 || length((vMapUv - vec2(0.3333, 0.43)) / vec2(0.035, 0.08)) > 1.0)) cloth = 1.0;'}
           cloth *= (upper ? vScan.z : vScan.w) < 0.0 || vScan.x < (corner ? uBoots : 0.13) ? 0.0 : 1.0; // shoes keep their colour
           ${fine ? '' : `if (upper && uCoatOnly > 0.5) { // the shirt under it is much brighter, or of another hue
             vec2 off = photo.rg / max(s, 0.001) - uCoat.rg / (uCoat.r + uCoat.g + uCoat.b);
-            cloth *= (1.0 - smoothstep(3.0, 5.0, l)) * (1.0 - smoothstep(0.1, 0.16, length(off)) * smoothstep(0.02, 0.05, light));
+            cloth *= (1.0 - smoothstep(4.5, 6.5, l)) * (1.0 - smoothstep(0.1, 0.16, length(off)) * smoothstep(0.02, 0.05, light));
           }`}
           vec3 dyedCloth = dye * min(l, 1.9);
           ${fine ? 'photo.rgb = mix(photo.rgb, dyedCloth, cloth * 0.9);' : `dyedCloth /= 1.0 + max(max(dyedCloth.r, dyedCloth.g), dyedCloth.b) * 0.25; // folds of white cloth are not lost in white
@@ -228,19 +228,8 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
         }
         ${fine ? '' : `if (!kit && vHair.r >= 0.0 && vMapUv.x > 0.6667 && vEye.x < 0.5) {
           vec2 at = vec2(vMapUv.x - 0.6667, vMapUv.y) * vec2(3.0, 2.0); // 0 to 1 in the picture of the head; the locks lie below it
-          float light = dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), sum = max(photo.r + photo.g + photo.b, 0.001), hair = 1.0, most = 1.0;
-          if (at.y < 1.0) {
-            float skin = uLum.z, dark = 1.0 - smoothstep(0.22, 0.45, light / skin), above = 1.0 - smoothstep(0.26, 0.3, at.y); // the ears
-            float yellow = smoothstep(0.02 - 0.03 * above, 0.05 - 0.03 * above, 1.0 - uSkin.x - uSkin.y - photo.b / sum);
-            float crown = 1.0 - smoothstep(0.1, 0.17, at.y), beside = smoothstep(0.95, 1.25, length((at - vec2(0.5, 0.31)) / vec2(0.2, 0.22)));
-            if (at.y < 0.62) {
-              hair = max(max(dark, yellow * beside * (1.0 - smoothstep(0.4, 0.46, at.y))), crown);
-              most = mix(light, 1.0, max(beside, crown)); // brows and beards take the hue; lashes and lips do not light up
-            } else if (at.x < 0.13 || (at.x < 0.35 && at.y > 0.83)) hair = 0.0; // mouth and eyes
-            else if (vScan.x < uNape) hair = uLong > 0.5 ? max(max(dark, yellow), step(0.82, at.y)) : uTail > 0.5 ? step(max(0.68, 0.86 - 0.9 * abs(at.x - 0.5)), at.y) : at.x > 0.7 ? max(dark, yellow) : 0.0; // not the throat, which ends in a point
-          }
-          vec3 dyed = vHair * min(pow(light / uHairLum, 0.8), 2.2);
-          photo.rgb = mix(photo.rgb, dyed * min(1.0, most / max(dot(dyed, vec3(0.2126, 0.7152, 0.0722)), 0.0001)), hair * 0.92);
+          float hair = at.y > 1.0 ? 1.0 : textureLod(uHairs, (vec2(mod(uHead, 5.0), floor(uHead / 5.0)) + clamp(at, 0.005, 0.995)) / vec2(5.0, 4.0), 0.0).g;
+          photo.rgb = mix(photo.rgb, vHair * min(pow(dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)) / uHairLum, 0.8), 2.2), hair * 0.92);
         }`}
         // The pictures have black clothes and shoes at 1% and less. Real black cloth sends back 3 to 5%, and its folds can be seen.
         cloth_ = !kit && vEye.x <= 0.5 && (vMapUv.x < 0.6667${fine ? ' || fineIn(fineShirt)' : ''}) ? (1.0 - bareSkin)${darkHands ? ' * (1.0 - smoothstep(0.3, 0.6, vHand) * smoothstep(1.15, 1.4, photo.r / max(photo.g, 0.001)))' : ''} : 0.0; // the back of a dark hand has the hue of brown cloth; a black cuff is less red
@@ -291,7 +280,8 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
 export async function createScanned(ctx, tools, { night, seconds, wet, photo, clearLens }) {
   const { THREE } = ctx, set = SETS[ctx.quality] ?? SETS.standard, { rows: ROWS, room: ROOM, shapes } = set;
   const info = await (await fetch(`${import.meta.env.BASE_URL}${set.dir}people.json`)).json();
-  const [{ scene: rig, animations }, ...models] = await Promise.all(['moves', ...info.people.map((p) => p.name)].map((n) => tools.model(`${set.dir}${n}.glb`)));
+  const [hairs, { scene: rig, animations }, ...models] = await Promise.all([new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}models/people/hair.webp`), ...['moves', ...info.people.map((p) => p.name)].map((n) => tools.model(`${set.dir}${n}.glb`))]);
+  hairs.flipY = hairs.generateMipmaps = false; hairs.minFilter = THREE.LinearFilter;
 
   // ---------- Joints, parents first, and the recorded movements as plain arrays.
   const joints = [];
@@ -331,7 +321,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const foot = { value: null }, joint = (name) => new THREE.Vector3().setFromMatrixPosition(rest.get(name)[1]);
     const limbs = { uLimbA: { value: LIMBS.map(([bone]) => new THREE.Vector4(...joint(bone), rest.get(bone)[0])) }, uLimbB: { value: LIMBS.map(([, end, r]) => new THREE.Vector4(...joint(end), r)) } };
     const lives = !!parts[0].geometry.attributes._ways;
-    const { mat, depth } = materials(ctx, person, lives, shapes[0][1], material, bones, night, wet, { ...limbs, uFoot: foot, uGripL: grip('L'), uGripR: grip('R') }, photo, joints);
+    const { mat, depth } = materials(ctx, person, lives, shapes[0][1], material, bones, night, wet, { ...limbs, uHairs: { value: hairs }, uFoot: foot, uGripL: grip('L'), uGripR: grip('R') }, photo, joints);
     if (photo) ctx.sky?.reflect?.(mat);
     clearLens(mat);
     const index = skeleton.bones.map((b) => order.get(b.name)), offset = new Float32Array(J * 3), inverse = new Float32Array(J * 16);
@@ -357,7 +347,8 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       group.add(mesh);
       levels.push({ mesh, who, dye, hair, n: 0 });
     }
-    everybody.push({ ...person, top: 0, legs: 0, hair: 0, photo: person, ...CAST[person.name], hairDyes: HAIR_DYES.filter((c) => lum(new THREE.Color(c)) < lum(new THREE.Color(person.hair)) * 5 + 0.01), offset, inverse, levels, lives });
+    const own = CAST[person.name];
+    everybody.push({ ...person, top: 0, legs: 0, hair: 0, photo: person, ...own, hairDyes: own?.hair && HAIR_DYES.filter((c) => lum(new THREE.Color(c)) < lum(new THREE.Color(own.hair[1])) * 5 + 0.01), offset, inverse, levels, lives });
     // To the graphics card, a few per frame.
     ctx.renderer.initTexture(material.map); if (photo) ctx.renderer.initTexture(material.normalMap);
     if (i % 3 === 2) await tools.frame();
