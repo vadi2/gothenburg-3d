@@ -152,6 +152,8 @@ try {
   check('and says what it does', told.includes('Asfalterar gatorna') && told.includes('Staden är klar'), told.join(' | '));
   const list = () => page.locator('#hud-help li').evaluateAll((all) => all.map((li) => `${[...li.querySelectorAll('kbd')].map((k) => k.textContent).join(' ')}: ${li.lastChild.textContent}`));
   await press(page, 'KeyH', 'h');
+  // The card comes 1.5 s after the start on the game's clock, on which a frame counts for 0.1 s at most: over a minute where drawing one takes 4 s.
+  await page.evaluate(() => { for (let i = 0; i < 20; i++) window.__game.ctx._update(0.1); });
   await page.waitForFunction(() => document.querySelector('#live-card') && document.querySelector('#map-open'), null, { timeout: 60_000 });
   await page.waitForTimeout(500);
   const riding = await list();
