@@ -115,7 +115,7 @@ RIVERSIDE += [(377.2, -248.2), (375.7, -261), (372.9, -273.8), (373.8, -285.5), 
               (380.8, -348.9), (379.2, -359.3), (353.8, -377.9), (341.9, -382.1)]
 CLIPPED = ("Linnégatan", 7.5, shapely.box(-960, -1790, -820, -860))  # limes cut to upright walls: the street, m from the middle of it, where (docs/reference/linnegatan.md)
 THICK_ROOM = 2.9  # m between the trees of a thicket
-BAY_ROOM = 4.5    # m from the middle of a row of parking bays to the bushes of a thicket
+BAY_ROOM = 6.8    # m from the middle of a row of parking bays to the bushes of a thicket
 PARK_ROOM = 5.6   # m from the next tree
 BELT_ROOM = 7.0   # m, the trees are larger there
 BANK_ROOM = 1.8   # m from the water to a tree of a belt

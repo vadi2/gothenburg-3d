@@ -37,6 +37,7 @@ const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]]
 const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false] };
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const BAYS = 8;          // m from the middle of a car park's lane to the back of its bays (parked.js)
+const BUSH_REACH = 4.4;  // m from the stem of a thicket's bush of size 1 to the tips of its crown
 const KERB = 0.9;        // m from the carriageway to the trunks of a clipped row
 const kerbed = (s) => KERBED.has(s.cls);
 const CELL = 2;          // raster cell, m
@@ -423,8 +424,8 @@ function* plant(mask, mapped, ctx, segments, tall) {
     if (kind === 'scrub') { // back from the pavement, and what is low so far that its leaves are not in people's way: smaller there, so that the thicket has no gaps
       const path = ctx.nearestRoad(x, z, 12), street = ctx.nearestRoad(x, z, 14, kerbed);
       const room = Math.min(path ? path.dist - (path.seg.way?.sc === 'parking_aisle' ? BAYS : (path.seg.width || 2) / 2) : 9, street ? street.dist - street.seg.width / 2 - PAVED : 9);
-      if (low) size = Math.min(size, room / 4.4); // as far as its crown reaches
-      if (room > 4) inside = 1.25;
+      if (low) size = Math.min(size, room / BUSH_REACH);
+      inside = Math.min(1.25, Math.max(1, room / (size * BUSH_REACH)));
       if (low ? size < 0.3 : room < 0.8) continue;
     }
     add(x, z, sp, size);
