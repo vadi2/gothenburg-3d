@@ -71,6 +71,7 @@ def read(raw, survey, name, area):
             b.update(h=28, g=1)
     box = (*edge.lonlat(area[0] // tile * tile, area[1]), *edge.lonlat(area[2] + edge.AROUND, area[3]))
     photo = roof_colours.Photo(roof_colours.fetch(raw / "orto", {"origin": ORIGIN, "bbox": box}))
+    roof_colours.XS = np.arange(area[0], area[2] + 1, 25)  # else no house here has a say in where the strips of the photo meet
     strip = roof_colours.strips(found, photo)
     for i, b in enumerate(found):
         col = roof_colours.dominant(roof_colours.roof_pixels(b, photo, strip[i]))

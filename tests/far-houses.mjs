@@ -2,11 +2,16 @@
 // Usage: node tests/far-houses.mjs
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
+import { createServer } from 'vite';
 
 globalThis.location = { search: '' }; // passages.js reads the address
 const { settleHeights } = await import('../src/buildings/classify.js');
 const { extruder } = await import('../src/buildings/extrude.js');
 const { HOUSES } = await import('../src/buildings/districts/eastern-estates.js');
+const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // terrain.js, which it imports, asks for import.meta.env
+const { read: unpack, placeHouses } = await vite.ssrLoadModule('/src/features/outskirts.js');
+const { inflate } = await import('../src/core/unpack.js');
+const { flatToXZArray, pointInRing } = await import('../src/core/geo.js');
 const { boxMiddle } = await import('../src/buildings/districts/settle.js');
 
 let bad = 0;
@@ -26,6 +31,25 @@ check(!odd.length, `${houses.length} houses from 1.8 to 42 m high${odd.map((b) =
 settleHeights({ stats: {} }, houses);
 const wrong = HOUSES.filter((h) => h[4] && houses.find((b) => near(boxMiddle(b.r[0]), h))?.h !== h[3]);
 check(!wrong.length && HOUSES.some((h) => h[4]), `heights set by hand are kept${wrong.map((h) => ` ${h[0]},${h[1]}`)}`);
+
+// The boxes that outskirts.js still sets down: none may stand in one of these houses
+const rings = houses.map((b) => flatToXZArray(b.r[0])).map((ring) => {
+  const xs = ring.filter((_, i) => !(i % 2)), zs = ring.filter((_, i) => i % 2);
+  return { ring, kind: 'building', minx: Math.min(...xs), maxx: Math.max(...xs), minz: Math.min(...zs), maxz: Math.max(...zs) };
+});
+const inside = (x, z) => rings.find((c) => x > c.minx && x < c.maxx && z > c.minz && z < c.maxz && pointInRing(x, z, c.ring)) ?? null;
+const cell = { flat: [], pitched: [], tanks: [] };
+const outskirts = unpack(await inflate(Uint8Array.from(readFileSync('public/data/outskirts.bin')).buffer));
+const [west, south, east, north] = JSON.parse(readFileSync('public/data/meta.json', 'utf8')).extent_m;
+const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
+await placeHouses({ blockedAt: inside }, outskirts, () => cell, out, () => {});
+const boxes = Object.values(cell).flat(), left = boxes.filter(([x, z, long, , , , turn, short]) => {
+  let hit = 0;
+  for (let u = -0.45; u < 0.5; u += 0.1) for (let v = -0.45; v < 0.5; v += 0.1) hit += !!inside(x + Math.cos(turn) * u * long + Math.sin(turn) * v * short, z - Math.sin(turn) * u * long + Math.cos(turn) * v * short);
+  return hit >= 5; // of 100 points
+});
+check(boxes.length > 1000 && !left.length, `none of the ${boxes.length} boxes round them reaches into one${left.map((b) => ` ${b.slice(0, 2).map(Math.round)}`)}`);
+
 const { tiles, stacks } = extruder.build({ THREE, heightAt: () => 0 }, houses, new Map());
 check(tiles.length > 5 && tiles.every((t) => t.position.every(Number.isFinite)), `${tiles.length} pieces of walls and roofs, every corner somewhere`);
 check(stacks.length > 1000, 'balconies on the long houses');

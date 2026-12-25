@@ -15,10 +15,14 @@ export default {
       for (const b of buildings) { b.rc = b.k; ctx.addCollider(flatToXZArray(b.r[0]), 'building', b); }
       return buildings;
     });
+    ctx.farHouses.catch(() => {}); // the job below says so
+    let failed = null; // the houses that nobody will see: one rides through them
+    ctx.addPassRule((x, z, c) => !!failed?.has(c.data));
     ctx.later('eastern-estates', async ({ add, until }) => {
       const houses = await ctx.farHouses;
       await until(() => !ctx.outskirtsBuilding);
-      if (!ctx.terrain?.beyond) throw new Error('no ground beyond the map');
+      if (!ctx.terrain?.beyond) failed = new Set(houses);
+      if (failed) throw new Error('no ground beyond the map');
       settleHeights({ stats: {} }, houses);
       const group = new ctx.THREE.Group();
       group.name = 'eastern-estates';

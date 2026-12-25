@@ -61,6 +61,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   // Six under orange tiles east of Spåntorget, two storeys by their shadows; a garage that was being built
   ...[[5451.9, -964.5], [5466.2, -951.1], [5479.6, -918.3], [5469.8, -895.5], [5498.1, -889.6], [5484.6, -854.7]].map(([x, z]) => [x, z, { style: LAMELLA, walls: ['#d8d2c2'], roof: 'gabled', felt: '#cc7a45', plain: 1 }, 60, 1]),
   [5435, -804.8, garages('#8f9391'), 30, 1],
+  // White houses with flat, dark roofs on the hill between Spåntorget and Robertshöjd; the walls that show in the photo are white, one end of the small ones is round
+  ...[[5533.7, -1082.2], [5514.7, -1072.2], [5498.0, -1054.9], [5543.2, -1047.2], [5513.1, -1037.5], [5534.5, -1033.6], [5485.4, -1033.8], [5526.0, -1019.2], [5475.0, -1016.6], [5500.4, -1013.1], [5551.8, -1012.2], [5517.9, -1004.8], [5509.9, -990.2], [5484.9, -988.4], [5535.2, -984.9], [5501.4, -975.2], [5501.5, -957.2]].map(([x, z]) => [x, z, flat(['#eceae4'], '#626f75', { noPlant: 1 })]),
   // North of Björkekärr: four more of its rows, the school with its curved nursery under tiles and its hall, a hotel, the works by the motorway
   ...[[4285.4, -1955.8], [4355.2, -1944], [4220.2, -1924.2], [4390.3, -1917.5]].map(([x, z]) => [x, z, ROSENDAL.rosRender]),
   [4216.8, -2076.5, flat(['#ddd6c4'], '#5c666d', { works: [box(4231, -2094, 11, 12, 2.4, 'slate')] })], [4188.8, -2031.5, flat(['#ddd6c4'], '#5c666d')],
