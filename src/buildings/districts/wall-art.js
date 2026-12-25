@@ -11,6 +11,7 @@ import { OPALEN } from './opalen-art.js';
 import { HEDEN_SIDE } from './engelbrektsgatan-art.js';
 import { SKANE } from './skanegatan-art.js';
 import { LORENS } from './lorensbergsgatan-art.js';
+import { STURE } from './stureplatsen-art.js';
 import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 import { french, front, loggia } from './tower-fronts.js';
@@ -64,7 +65,7 @@ const BLOOMS = [['#6b4a9c', '#8d6fc0', '#3f2f6e'], ['#3f62a8', '#6f93cf', '#2941
 
 const KINDS = {
   french, front, loggia,
-  ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...HEDEN_SIDE, ...SKANE, ...LORENS,
+  ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...HEDEN_SIDE, ...SKANE, ...LORENS, ...STURE,
   /** The whole wall in plaster, and from 2 m up a round field full of flowers. */
   flowers({ paint, plaster, quad, flat }, { wall, seed }, { L, eaves }) {
     const y0 = 2, y1 = eaves - 0.35, cy = (y0 + y1) / 2, ry = (y1 - y0) / 2, cx = L / 2, rx = Math.min(L / 2 - 0.4, ry * 1.25), H = (k) => hash01(seed * 97 + k);

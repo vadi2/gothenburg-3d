@@ -10,7 +10,7 @@ Looks: `src/buildings/districts/anggarden.js`.
 - **South part** (written). 1920s: rows and pairs of two floors in painted upright boards, hipped tiles, single small dormers in red sheet. 1930s: boards with battens, ridged tiles, sparse
   decoration. The two rows of 1939 have wooden fronts of 1989. Three white villas of 1938. Eight rendered slabs of 1944 to 1945.
 - **Photo:** the walls that show are white or pale, none is barn red. New orange tiles on most of the slabs.
-- **Guess:** which row has which colour. No source found names them; the game has white, pale yellow, grey, green and pink. Also the colours of garages.
+- **The rows and pairs home by home** are in `anggarden-rows.md`. **Guess:** the colours of the few rows further north and east that it leaves out, and of garages.
 - **Änggårdsplatsen** was one low block. Now three houses (`pipeline/blocks/anggarden.py`): the end houses under hips that stand across the row, and nine homes of 8.75 m under one ridge with a chimney on
   each wall between two and two red dormers a home towards the gardens (photo). Eaves 6.2 m (map). **Guess:** which windows and doors a home has, the pale yellow of the walls, the slope of the roof ("very steep").
 - **Missing:** the gabled door surrounds, the porches and verandas of Änggårdsplatsen, front gardens.

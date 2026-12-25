@@ -6,7 +6,7 @@ import { keepDecks, settleHouses } from './settle.js';
 const RED_SHEET = { col: '#9a5a4b', every: 7 }, GREY = '#7d868a', DARK = '#4c5861', BRICK = '#8f5d4c', YELLOW = '#b99f74', COPPER = '#8db5a6';
 const WHITE = '#e6e3da', CREAM = '#e0cf9f', STONE = '#c6cbca', MOSS = '#bfc9b3', PINK = '#dcbfae';
 const boarded = (walls, roof, pitch = 0.75) => ({ style: WOOD, walls, roof, dormers: RED_SHEET, pitch });
-/** A row or pair of the 1920s, hipped, or of the 1930s, ridged, each in one colour with small dormers in red sheet. */
+/** Rows and pairs not in anggarden-rows.js, each in one colour with small dormers in red sheet. */
 const row = (wall, roof) => boarded([wall], roof);
 const flat = (deck, cap = '#c9cbc8', more) => ({ roof: 'flat', deck: [deck], cap, board: 0.4, ...more });
 const brick = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, sober: 2, ...more });
@@ -20,8 +20,7 @@ export const LOOKS = {
   slotPavilion: { style: MODERN, walls: ['#c9914f'], seed: 60, roof: 'flat', sheet: '#c2c5bd', skirt: [4.6, 1.1, '#6f7273'] },
   slotDome: render(['#8f7d68'], flat('#3f464c', '#5b6166')),
   slotPale: render(['#d8d2c4'], flat('#c4c5bf', '#dcdad2')),
-  angRowWhite: row(WHITE, 'hipped'), angRowYellow: row(CREAM, 'hipped'), angRowGrey: row(STONE, 'hipped'), angRowGreen: row(MOSS, 'hipped'),
-  angBoardWhite: row(WHITE, 'gabled'), angBoardYellow: row(CREAM, 'gabled'), angBoardGrey: row(STONE, 'gabled'), angBoardGreen: row(MOSS, 'gabled'), angBoardPink: row(PINK, 'gabled'),
+  angRowWhite: row(WHITE, 'hipped'), angRowYellow: row(CREAM, 'hipped'), angBoardWhite: row(WHITE, 'gabled'),
   // Villas along the wood's edge and south of Apotekaregatan; the tarred ones, and no. 6 in grey-blue.
   angVilla: boarded([WHITE, CREAM, STONE, MOSS, WHITE, PINK], 'hipped', 0.7),
   angVillaTurned: { ...boarded([WHITE], 'hipped', 0.7), bend: 1 }, // round a corner
@@ -88,52 +87,12 @@ export const LOOKS = {
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
   [-851, 1962, 'slotPavilion'], [-1358, 2384, 'slotDome'], [-2036, 2181, 'slotPale'], [-1229, 1822, 'slotPale'],
-  [-973, 2976, 'angRowWhite'], [-975, 2993, 'angRowWhite'], [-974, 2984, 'angRowWhite'], [-976, 3001, 'angRowWhite'], [-977, 3009, 'angRowWhite'], [-977, 3017, 'angRowWhite'], [-978, 3025, 'angRowWhite'],
-  [-979, 3033, 'angRowWhite'],
-  [-1026, 2989, 'angRowWhite'], [-1027, 2995, 'angRowWhite'], [-1028, 3002, 'angRowWhite'], [-1029, 3009, 'angRowWhite'], [-1030, 3015, 'angRowWhite'], [-1030, 3022, 'angRowWhite'],
-  [-1048, 2957, 'angRowWhite'], [-1082, 2942, 'angRowWhite'], [-1073, 2946, 'angRowWhite'], [-1057, 2953, 'angRowWhite'], [-1065, 2950, 'angRowWhite'],
-  [-1139, 3023, 'angRowWhite'], [-1132, 3028, 'angRowWhite'], [-1110, 3044, 'angRowWhite'], [-1124, 3033, 'angRowWhite'], [-1117, 3039, 'angRowWhite'], [-1103, 3049, 'angRowWhite'], [-924, 2573, 'angRowWhite'],
+  [-924, 2573, 'angRowWhite'],
   [-1179, 2984, 'angRowWhite'],
-  [-1073, 3166, 'angRowWhite'], [-1082, 3168, 'angRowWhite'], [-1222, 3210, 'angRowWhite'], [-1214, 3207, 'angRowWhite'],
-  [-984, 3073, 'angRowYellow'], [-983, 3065, 'angRowYellow'], [-983, 3058, 'angRowYellow'], [-985, 3080, 'angRowYellow'], [-986, 3087, 'angRowYellow'],
-  [-1100, 3132, 'angRowYellow'], [-1087, 3114, 'angRowYellow'], [-1083, 3108, 'angRowYellow'], [-1091, 3120, 'angRowYellow'], [-1096, 3126, 'angRowYellow'],
-  [-1022, 2956, 'angRowYellow'], [-1023, 2964, 'angRowYellow'], [-1024, 2972, 'angRowYellow'],
-  [-1180, 3038, 'angRowYellow'], [-1189, 3032, 'angRowYellow'], [-1197, 3026, 'angRowYellow'], [-1206, 3020, 'angRowYellow'], [-1215, 3013, 'angRowYellow'], [-1228, 3013, 'angRowYellow'],
-  [-959, 2635, 'angRowYellow'], [-954, 2627, 'angRowYellow'], [-950, 2619, 'angRowYellow'], [-945, 2612, 'angRowYellow'], [-941, 2604, 'angRowYellow'], [-1113, 3177, 'angRowYellow'], [-1104, 3175, 'angRowYellow'],
-  [-1267, 3224, 'angRowYellow'], [-1276, 3227, 'angRowYellow'],
-  [-1059, 3076, 'angRowGrey'], [-1054, 3070, 'angRowGrey'], [-1049, 3063, 'angRowGrey'], [-1040, 3051, 'angRowGrey'], [-1045, 3057, 'angRowGrey'],
-  [-1059, 3154, 'angRowGrey'], [-1052, 3152, 'angRowGrey'], [-1031, 3145, 'angRowGrey'], [-1038, 3147, 'angRowGrey'], [-1045, 3150, 'angRowGrey'],
-  [-1294, 3192, 'angRowGrey'], [-1277, 3184, 'angRowGrey'], [-1286, 3188, 'angRowGrey'], [-1269, 3179, 'angRowGrey'], [-1252, 3170, 'angRowGrey'], [-1244, 3166, 'angRowGrey'], [-1235, 3162, 'angRowGrey'],
-  [-1261, 3175, 'angRowGrey'],
-  [-1191, 3201, 'angRowGrey'], [-1182, 3198, 'angRowGrey'], [-1014, 3145, 'angRowGrey'], [-1007, 3143, 'angRowGrey'],
-  [-1062, 2882, 'angRowGreen'], [-1077, 2899, 'angRowGreen'], [-1084, 2907, 'angRowGreen'], [-1069, 2891, 'angRowGreen'], [-1091, 2915, 'angRowGreen'],
-  [-1217, 3090, 'angBoardWhite'], [-1212, 3084, 'angBoardWhite'], [-1208, 3078, 'angBoardWhite'], [-1203, 3072, 'angBoardWhite'], [-1195, 3059, 'angBoardWhite'], [-1199, 3065, 'angBoardWhite'],
-  [-1119, 3002, 'angBoardWhite'], [-1115, 2996, 'angBoardWhite'], [-1110, 2990, 'angBoardWhite'], [-1106, 2984, 'angBoardWhite'], [-1093, 2965, 'angBoardWhite'], [-1097, 2971, 'angBoardWhite'], [-1102, 2978, 'angBoardWhite'],
-  [-987, 3103, 'angBoardWhite'], [-989, 3119, 'angBoardWhite'], [-990, 3127, 'angBoardWhite'], [-988, 3111, 'angBoardWhite'], [-991, 3135, 'angBoardWhite'],
+  [-959, 2635, 'angRowYellow'], [-954, 2627, 'angRowYellow'], [-950, 2619, 'angRowYellow'], [-945, 2612, 'angRowYellow'], [-941, 2604, 'angRowYellow'],
+  [-1062, 2882, 'angRowWhite'], [-1077, 2899, 'angRowWhite'], [-1069, 2891, 'angRowWhite'],
   [-1065, 2790, 'angBoardWhite'], [-1070, 2797, 'angBoardWhite'], [-1075, 2804, 'angBoardWhite'], [-1086, 2817, 'angBoardWhite'], [-1081, 2811, 'angBoardWhite'],
-  [-1167, 3154, 'angBoardWhite'], [-1172, 3156, 'angBoardWhite'], [-1178, 3158, 'angBoardWhite'], [-1190, 3161, 'angBoardWhite'], [-1184, 3159, 'angBoardWhite'], [-1202, 3165, 'angBoardWhite'], [-1196, 3163, 'angBoardWhite'],
-  [-1208, 3167, 'angBoardWhite'],
-  [-1040, 2753, 'angBoardWhite'], [-1045, 2760, 'angBoardWhite'], [-1050, 2767, 'angBoardWhite'], [-1055, 2774, 'angBoardWhite'], [-1093, 3200, 'angBoardWhite'], [-1100, 3202, 'angBoardWhite'], [-1108, 3235, 'angBoardWhite'],
-  [-1116, 3237, 'angBoardWhite'],
-  [-1238, 3243, 'angBoardWhite'], [-1230, 3241, 'angBoardWhite'], [-1163, 3125, 'angBoardWhite'], [-1138, 3121, 'angBoardWhite'],
-  [-1226, 3104, 'angBoardYellow'], [-1231, 3110, 'angBoardYellow'], [-1236, 3116, 'angBoardYellow'], [-1240, 3123, 'angBoardYellow'], [-1249, 3135, 'angBoardYellow'], [-1245, 3129, 'angBoardYellow'],
-  [-1054, 3129, 'angBoardYellow'], [-1049, 3121, 'angBoardYellow'], [-1031, 3097, 'angBoardYellow'], [-1037, 3105, 'angBoardYellow'], [-1043, 3113, 'angBoardYellow'],
-  [-1128, 2967, 'angBoardYellow'], [-1133, 2973, 'angBoardYellow'], [-1138, 2980, 'angBoardYellow'], [-1142, 2986, 'angBoardYellow'], [-1147, 3216, 'angBoardYellow'], [-1155, 3218, 'angBoardYellow'], [-1127, 3210, 'angBoardYellow'],
-  [-1120, 3208, 'angBoardYellow'],
-  [-1250, 3215, 'angBoardYellow'], [-1240, 3212, 'angBoardYellow'],
-  [-1181, 3084, 'angBoardGrey'], [-1186, 3090, 'angBoardGrey'], [-1191, 3096, 'angBoardGrey'], [-1177, 3077, 'angBoardGrey'], [-1172, 3071, 'angBoardGrey'],
-  [-1113, 3111, 'angBoardGrey'], [-1109, 3104, 'angBoardGrey'], [-1099, 3090, 'angBoardGrey'], [-1104, 3097, 'angBoardGrey'],
-  [-1152, 3150, 'angBoardGrey'], [-1146, 3148, 'angBoardGrey'], [-1139, 3146, 'angBoardGrey'], [-1133, 3144, 'angBoardGrey'], [-1126, 3142, 'angBoardGrey'], [-1119, 3140, 'angBoardGrey'],
-  [-1113, 2944, 'angBoardGrey'], [-1117, 2951, 'angBoardGrey'], [-1108, 2938, 'angBoardGrey'], [-1103, 2931, 'angBoardGrey'], [-1182, 3226, 'angBoardGrey'], [-1175, 3224, 'angBoardGrey'], [-1079, 3226, 'angBoardGrey'],
-  [-1086, 3228, 'angBoardGrey'],
-  [-1065, 3030, 'angBoardGrey'], [-1062, 3019, 'angBoardGrey'],
-  [-1133, 3173, 'angBoardGreen'], [-1140, 3175, 'angBoardGreen'], [-1147, 3177, 'angBoardGreen'], [-1169, 3184, 'angBoardGreen'], [-1162, 3182, 'angBoardGreen'], [-1154, 3180, 'angBoardGreen'],
-  [-1083, 3067, 'angBoardGreen'], [-1078, 3061, 'angBoardGreen'], [-1069, 3048, 'angBoardGreen'], [-1073, 3054, 'angBoardGreen'],
-  [-1189, 3133, 'angBoardGreen'], [-1194, 3127, 'angBoardGreen'], [-1198, 3121, 'angBoardGreen'], [-1202, 3115, 'angBoardGreen'], [-1202, 3232, 'angBoardGreen'], [-1209, 3235, 'angBoardGreen'], [-1267, 3252, 'angBoardGreen'],
-  [-1258, 3250, 'angBoardGreen'],
-  [-1018, 2936, 'angBoardGreen'], [-1012, 2930, 'angBoardGreen'],
-  [-1123, 3076, 'angBoardPink'], [-1137, 3066, 'angBoardPink'], [-1144, 3061, 'angBoardPink'], [-1150, 3056, 'angBoardPink'], [-1130, 3071, 'angBoardPink'], [-1157, 3051, 'angBoardPink'],
-  [-1053, 3001, 'angBoardPink'], [-1052, 2995, 'angBoardPink'], [-1051, 2988, 'angBoardPink'], [-1050, 2981, 'angBoardPink'],
+  [-1040, 2753, 'angBoardWhite'], [-1045, 2760, 'angBoardWhite'], [-1050, 2767, 'angBoardWhite'], [-1055, 2774, 'angBoardWhite'],
   [-951, 2985, 'angVilla'], [-1008, 3054, 'angVilla'], [-921, 3030, 'angVilla'], [-953, 3041, 'angVilla'], [-952, 3017, 'angVilla'], [-927, 3080, 'angVilla'], [-929, 3104, 'angVilla'],
   [-959, 3088, 'angVilla'], [-924, 3056, 'angVilla'], [-956, 3065, 'angVilla'], [-962, 3114, 'angVilla'], [-967, 3139, 'angVilla'], [-953, 2925, 'angVilla'], [-1001, 2873, 'angVilla'],
   [-970, 2906, 'angVilla'], [-986, 2889, 'angVilla'], [-917, 2962, 'angVilla'], [-920, 2999, 'angVilla'], [-1032, 3179, 'angVilla'], [-1013, 3173, 'angVilla'], [-994, 3173, 'angVillaTurned'],
