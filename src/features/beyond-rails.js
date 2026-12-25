@@ -5,11 +5,12 @@ import { distSqToSegment, flatToXZArray } from '../core/geo.js';
 import { railStrips, RAIL_COLOURS } from '../core/rail-look.js';
 import { bedMaterial, BED_PHOTOS } from './track-beds.js';
 
-const STEP = 12;           // m between two cross-sections
+const STEP = 12, FINE = 4; // m between two cross-sections, and where there are rails: humps of the ground must not come through between two
 const HALF = { tram: 1.5, standard_gauge: 2.25 }; // m; tracks of a railway lie 4.5 m apart, so that the beds of two touch
 const SHOULDER = 0.35, LIFT = 0.19, FOOT = 0.4; // m of sloping edge; its top above the ground, as in track-beds.js; how far its foot reaches into the ground
-const EVEN = 5;            // cross-sections before and after over which the height is evened out: the model of the land out there is rough
-const RAILS = 500, SEEN = 350; // m beyond the map up to which there are rails, and from the camera
+const EVEN = 60;           // m before and after over which the height is evened out: the model of the land out there is rough
+export const RAILS = 500;
+const SEEN = 350; // m beyond the map up to which there are rails, and from the camera
 const CELL = 1500;         // m, what is hidden or shown as a whole
 const CLEAR = 5;           // m beside a track without a tree
 
@@ -53,7 +54,7 @@ async function draw(ctx, tracks, out, pause) {
     return cells.get(key);
   };
   for (const [n, track] of tracks.entries()) {
-    const line = sections(track), half = HALF[track.c], H = ctx.terrain.drawnAt, lift = LIFT - (n % 4) * 0.006; // where two meet at a switch
+    const line = sections(track, out), half = HALF[track.c], H = ctx.terrain.drawnAt, lift = LIFT - (n % 4) * 0.006; // where two meet at a switch
     level(line, H);
     const across = (q, u) => [q.x + q.nx * u, q.z + q.nz * u];
     line.forEach((a, i) => {
@@ -100,13 +101,13 @@ async function draw(ctx, tracks, out, pause) {
   return group;
 }
 
-/** Points along a track, at most STEP apart: place, sideways direction, metres along it, and whether it is on a bridge there. */
-function sections({ p, br = [] }) {
+/** Points along a track, at most STEP (or FINE) apart: place, sideways direction, metres along it, and whether it is on a bridge there. */
+export function sections({ p, br = [] }, beyond) {
   const xz = flatToXZArray(p), out = [], last = xz.length / 2 - 1;
   const deck = (i) => br.some(([a, b]) => i > a && i < b);
   let d = 0;
   for (let i = 0; i <= last; i++) {
-    const x = xz[2 * i], z = xz[2 * i + 1], to = i < last ? [xz[2 * i + 2] - x, xz[2 * i + 3] - z] : null, l = to ? Math.hypot(...to) : 0, n = Math.max(1, Math.ceil(l / STEP));
+    const x = xz[2 * i], z = xz[2 * i + 1], to = i < last ? [xz[2 * i + 2] - x, xz[2 * i + 3] - z] : null, l = to ? Math.hypot(...to) : 0, n = Math.max(1, Math.ceil(l / (beyond(x, z) > RAILS ? STEP : FINE)));
     for (let k = 0; k < (to ? n : 1); k++) out.push({ x: to ? x + to[0] * k / n : x, z: to ? z + to[1] * k / n : z, d: d + l * k / n, deck: deck(i + k / n) });
     d += l;
   }
@@ -118,7 +119,7 @@ function sections({ p, br = [] }) {
 }
 
 /** Gives every section its height: that of the ground, evened out along the track but not at its ends; a bridge goes straight from one bank to the other. */
-function level(line, H) {
+export function level(line, H) {
   const ground = line.map((q) => H(q.x, q.z));
   for (let i = 0; i < line.length; i++) if (line[i].deck) {
     let j = i;
@@ -128,7 +129,11 @@ function level(line, H) {
     i = j;
   }
   line.forEach((q, i) => {
-    const r = Math.min(EVEN, i, line.length - 1 - i), near = ground.slice(i - r, i + r + 1);
-    q.y = near.reduce((a, b) => a + b, 0) / near.length;
+    const r = Math.min(EVEN, q.d - line[0].d, line.at(-1).d - q.d) + 0.01;
+    let from = i, to = i, sum = 0;
+    while (from > 0 && q.d - line[from - 1].d <= r) from--;
+    while (to < line.length - 1 && line[to + 1].d - q.d <= r) to++;
+    for (let k = from; k <= to; k++) sum += ground[k];
+    q.y = sum / (to - from + 1);
   });
 }

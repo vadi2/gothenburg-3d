@@ -66,6 +66,8 @@ async function build(ctx, { add, pause: rest }) {
   const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
   const inGrid = (x, z) => x >= inner.x0 && z >= inner.z0 && x <= inner.x0 + (inner.cols - 1) * inner.cell && z <= inner.z0 + (inner.rows - 1) * inner.cell;
   const heightAt = (x, z) => (inGrid(x, z) ? inner : ring).heightAt(x, z);
+  /** Height of the ground as it is drawn, here and there. */
+  const drawnAt = (x, z) => (inGrid(x, z) ? inner.heightAt(x, z) : drawnHeight(ring, x, z));
 
   const cells = new Map(); // key -> { x, z, broad: [], spruce: [], pitched: [], flat: [], tanks: [] }
   const cellAt = (x, z) => {
@@ -83,7 +85,7 @@ async function build(ctx, { add, pause: rest }) {
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
-  const streets = await streetGeometries(ctx, data, cityEnds(segments, out), (x, z) => (inGrid(x, z) ? inner : ring), out, pause);
+  const streets = await streetGeometries(ctx, data, cityEnds(segments, out), drawnAt, (x, z, up) => (inGrid(x, z) ? inner : ring).normalAt(x, z, up), out, pause);
 
   const group = new THREE.Group();
   group.name = 'outskirts';
@@ -141,8 +143,7 @@ async function build(ctx, { add, pause: rest }) {
   // From here on the ring is there: the ground beyond the height grid makes way, and the map colours what is left of it.
   foldApron(terrain, inner);
   inner.beyond = ring.heightAt;
-  /** Height of the ground as it is drawn, here and there. */
-  inner.drawnAt = (x, z) => (inGrid(x, z) ? inner.heightAt(x, z) : drawnHeight(ring, x, z));
+  inner.drawnAt = drawnAt;
   const { beyondMap, beyondArea } = beyondUniforms(THREE);
   beyondMap.value = map;
   beyondArea.value.set(data.x0, data.z0, 1 / (data.width * data.pixel), 1 / (data.height * data.pixel));
@@ -226,7 +227,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
 }
 
 /** Height of the ground as it is drawn: in triangles, cut along whichever diagonal lies higher. */
-function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
+export function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
   const u = (x - x0) / cell, v = (z - z0) / cell, c = Math.min(Math.max(u | 0, 0), cols - 2), r = Math.min(Math.max(v | 0, 0), rows - 2);
   const fu = u - c, fv = v - r, i = r * cols + c, a = h[i], b = h[i + 1], d = h[i + cols], e = h[i + cols + 1];
   return Math.max(fu + fv < 1 ? a + (b - a) * fu + (d - a) * fv : e + (d - e) * (1 - fu) + (b - e) * (1 - fv),
@@ -266,10 +267,23 @@ function dense(line, step) {
   });
 }
 
+/** Points added to a street halfway between two others where the ground there is not where a straight line would have it. */
+function onGround(line, level, half) {
+  const uneven = (a, b) => {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l * half, nz = (b[0] - a[0]) / l * half;
+    return l > 5 && [-1, 0, 1].some((k) => {
+      const at = (t) => level([a[0] + (b[0] - a[0]) * t + nx * k, a[1] + (b[1] - a[1]) * t + nz * k]);
+      return Math.abs(at(0.5) - (at(0) + at(1)) / 2) > 0.15;
+    });
+  };
+  for (let pass = 0; pass < 2; pass++) line = line.flatMap((p, i) => (i && uneven(line[i - 1], p) ? [[(line[i - 1][0] + p[0]) / 2, (line[i - 1][1] + p[1]) / 2], p] : [p]));
+  return line;
+}
+
 const LAP = 0.6;  // m that it goes on below the city's road
 const REACH = 15; // m between the end of a road of the city and the street that goes on from it
 /** The city's roads end where the map does, the streets out here begin a few metres on. Gives a function: the end that a street from `at` on towards `next` should start from, or null. */
-function cityEnds(segments, out) {
+export function cityEnds(segments, out) {
   const ends = [];
   for (const s of segments) {
     if (s.t !== 'road' || s.tu || s.br || WALK.has(s.c)) continue;
@@ -294,7 +308,7 @@ function cityEnds(segments, out) {
 
 /** Streets as ribbons on the ground and hedges as strips with two sides and a top, one geometry of each per eighth of the land around.
  * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed). */
-async function streetGeometries(ctx, { way, streets, widths, unit, x0, z0 }, cityEnd, gridAt, out, pause) {
+export async function streetGeometries(ctx, { way, streets, widths, unit, x0, z0 }, cityEnd, drawnAt, normalAt, out, pause) {
   const { THREE } = ctx, parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [];
   for (let s = 0, first = 0; s < streets; first += way.count[s++]) {
     const kind = way.kind[s] & 15, mapped = Array.from({ length: way.count[s] }, (_, i) => [x0 + way.x[first + i] * unit, z0 + way.z[first + i] * unit]);
@@ -306,8 +320,9 @@ async function streetGeometries(ctx, { way, streets, widths, unit, x0, z0 }, cit
     } else if (kind !== BED && !highway) kept = shown(line, inReal);
     for (const part of kept) if (part.length > 1) runs.push([s, part]);
   }
-  for (const [n, [s, line]] of runs.entries()) {
-    const kind = way.kind[s] & 15, half = widths[kind] / 2, bridge = way.kind[s] & 16;
+  const level = ([x, z]) => drawnAt(x, z);
+  for (const [n, [s, run]] of runs.entries()) {
+    const kind = way.kind[s] & 15, half = widths[kind] / 2, bridge = way.kind[s] & 16, line = bridge || kind === HEDGE ? run : onGround(run, level, half);
     const joined = [null, null]; // the end of the city's road that it goes on from, at either end
     if (kind < PATH) for (const end of [0, 1]) {
       const at = end ? line.at(-1) : line[0], e = cityEnd(at, end ? line.at(-2) : line[1], half);
@@ -317,10 +332,12 @@ async function streetGeometries(ctx, { way, streets, widths, unit, x0, z0 }, cit
       joined[end] = e;
     }
     const { pos, nor, lane, idx } = parts[Math.floor((Math.atan2(line[0][1], line[0][0]) / Math.PI + 1) * 4) % 8 + (kind === HEDGE ? 8 : 0)], last = line.length - 1;
-    const level = ([x, z]) => drawnHeight(gridAt(x, z), x, z), from = level(line[0]), to = level(line[last]);
+    const from = level(line[0]), to = level(line[last]);
+    let along = 0;
     line.forEach(([x, z], i) => {
       // Square to the street; at a corner, along the line that halves the angle.
       const [ax, az] = line[Math.max(i - 1, 0)], [bx, bz] = line[Math.min(i + 1, last)], meets = i === 0 ? joined[0] : i === last ? joined[1] : null, turn = i ? -1 : 1;
+      if (i) along += Math.hypot(x - ax, z - az);
       const wide = meets?.half ?? half, l = Math.hypot(bx - ax, bz - az) || 1, [ux, uz] = meets ? [meets.ux * turn, meets.uz * turn] : [(bx - ax) / l, (bz - az) / l], nx = -uz * wide, nz = ux * wide;
       if (kind === HEDGE) {
         // Some are kept low, others grow to eye level.
@@ -335,12 +352,12 @@ async function streetGeometries(ctx, { way, streets, widths, unit, x0, z0 }, cit
         return;
       }
       const lift = meets ? ROAD_Y - 0.03 : 0.25 + Math.min(out(x, z) / 2000, 1) * 0.6 - kind * 0.015, k = pos.length / 3; // where two meet, the larger one lies on top
-      gridAt(x, z).normalAt(x, z, up);
+      normalAt(x, z, up);
       for (const side of [-1, 1]) {
         const y = level([x + nx * side, z + nz * side]), middle = level([x, z]);
         pos.push(x + nx * side, (bridge ? Math.max(middle, y, from + (to - from) * i / last) : Math.max(y, middle - half * 0.08)) + lift, z + nz * side);
         nor.push(...up);
-        lane.push(side * wide, kind === BED ? s : i * STREET_STEP, kind < PAINTED ? wide : kind === PATH ? -1 : kind === BED ? -2 : 0);
+        lane.push(side * wide, kind === BED ? s : along, kind < PAINTED ? wide : kind === PATH ? -1 : kind === BED ? -2 : 0);
       }
       if (i) idx.push(k - 2, k - 1, k, k, k - 1, k + 1);
     });

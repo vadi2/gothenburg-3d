@@ -25,6 +25,7 @@ LAND = box(-6580, -6730, 6350, 5140)   # m, what outskirts.bin covers, y to the 
 CLASSES = ("standard_gauge", "tram")
 JOIN, EASE = 8.0, 60.0                 # m that the city's end of a track may lie beside ours (it was smoothed), and the length over which ours goes over to it
 SHORT = 15.0                           # m: a shorter piece that touches nothing is left out
+JOG = 1.0                              # m: points of a line that lie nearer together than this are one
 FINE = 0.1                             # m that a line may differ from the map's
 
 
@@ -105,7 +106,12 @@ def tracks(rows, segs):
             for cut in cuts:
                 for d in cut:
                     at.setdefault(round(d, 2), line.interpolate(d).coords[0])
-            order = sorted(at)
+            keep, order = {round(d, 2) for cut in cuts for d in cut}, []
+            for d in sorted(at):  # without the jogs of a few centimetres where two ways meet
+                if d in keep or not order or d - order[-1] > JOG or d == max(at):
+                    order.append(d)
+            if len(order) > 2 and order[-1] - order[-2] <= JOG and order[-2] not in keep:
+                del order[-2]
             t = {"c": cls, "p": dm([at[d] for d in order])}
             if len(t["p"]) != 2 * len(order):  # dm() drops points that fall together
                 order = [order[0], *(b for a, b in zip(order, order[1:]) if dm([at[a], at[b]])[:2] != dm([at[a], at[b]])[2:])]
