@@ -132,15 +132,16 @@ function boulder(THREE, kind) {
   return g;
 }
 
-/** The loose stones of drawStones(), in one mesh for each side of the bay. */
+/** The loose stones of drawStones() and of frihamnen-shore.js, in one mesh for each side of the bay and one for Frihamnen. The last number of a stone: how pale. */
 export function boulders(THREE, stones, material, kind) {
   const shape = boulder(THREE, kind), m = new THREE.Matrix4(), turn = new THREE.Quaternion(), way = new THREE.Euler(), pos = new THREE.Vector3(), size = new THREE.Vector3(), tint = new THREE.Color();
-  return [stones.filter((s) => s[0] < BAY), stones.filter((s) => s[0] >= BAY)].map((list) => {
+  const frihamnen = (s) => s[2] < -900;
+  return [stones.filter((s) => s[0] < BAY), stones.filter((s) => s[0] >= BAY && !frihamnen(s)), stones.filter(frihamnen)].map((list) => {
     const mesh = new THREE.InstancedMesh(shape, material, list.length);
-    list.forEach(([x, y, z, s, luck], i) => {
+    list.forEach(([x, y, z, s, luck, pale = 1], i) => {
       way.set(0.5 * (hash(i, 1, 21) - 0.5), 6.283 * hash(i, 2, 21), 0.5 * (hash(i, 3, 21) - 0.5));
       mesh.setMatrixAt(i, m.compose(pos.set(x, y, z), turn.setFromEuler(way), size.set(s, s * (0.8 + 0.4 * hash(i, 4, 21)), s)));
-      const k = 0.6 + 0.6 * luck;
+      const k = (0.6 + 0.6 * luck) * pale;
       mesh.setColorAt(i, tint.setRGB(k * (1 + 0.08 * hash(i, 5, 21)), k, k * 0.98));
     });
     mesh.name = 'shore-stones'; mesh.receiveShadow = true; mesh.userData.maxDist = 260;

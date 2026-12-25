@@ -200,7 +200,7 @@ export default {
     function lawnPoint(it) {
       for (let t = 0; t < 6; t++) {
         const x = it.x + between(-0.5, 0.5) * CELL, z = it.z + between(-0.5, 0.5) * CELL, y = ctx.heightAt(x, z);
-        if (!inPlaza(it, x, z) || EDGES.some(([i, j]) => hard.at(x + i, z + j).some((yard) => inPlaza(yard, x + i, z + j)) || ctx.baysAt?.(x + i, z + j)) || ctx.nearestRoad(x, z, 5) || nearTrunk(x, z, 2.2)) continue;
+        if (!inPlaza(it, x, z) || EDGES.some(([i, j]) => hard.at(x + i, z + j).some((yard) => inPlaza(yard, x + i, z + j)) || ctx.baysAt?.(x + i, z + j)) || ctx.nearestRoad(x, z, 5) || EDGES.some(([i, j]) => ctx.farLineAt?.(x + i, z + j)) || nearTrunk(x, z, 2.2)) continue;
         if (!roomy(x, z, 1.1) || [[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([i, j]) => solidAt(x + i, z + j) || Math.abs(ctx.heightAt(x + i, z + j) - y) > 0.15)) continue;
         return [x, z];
       }
@@ -282,7 +282,7 @@ export default {
       for (const s of segments) if (s.t === 'rail' && !s.tu) addRail(s);
       yield;
       for (let i = 0; i < stops.length; i += 2) addStop(i);
-      for (const l of landuse) if (l.c === 'plaza' || l.c === 'pedestrian') addPlaza(l);
+      for (const l of landuse) if (l.c === 'plaza' || l.c === 'pedestrian' || l.yard === 8) addPlaza(l);
       for (const p of SUN_SPOTS) { const c = cellAt(p.x, p.z), pop = 0.85; c.items.push({ ...p, kind: 'boards', pop }); c.pop += pop; }
       for (const p of MARKET_FOLK) { const c = cellAt(p.x, p.z); c.items.push({ ...p, kind: 'stall' }); c.pop += p.pop; }
       yield;

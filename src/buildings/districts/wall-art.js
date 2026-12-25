@@ -24,6 +24,7 @@ import { FAIR } from './fair-hall.js';
 import { BRUNNSPARKEN } from './brunnsparken-art.js';
 import { SODRA } from './sodra-vagen-art.js';
 import { TORPA_SCHOOL } from './torpa-school.js';
+import { BIFROST } from './bifrost-art.js';
 import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 import { french, front, loggia } from './tower-fronts.js';
@@ -31,7 +32,7 @@ import { gallery } from './eriksberg-fronts.js';
 import { DOOR_SHIFT } from '../styles.js';
 
 /** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `gates`: openings in it, [from, to, half width, top].
- * `ground(s)`: how high it lies at the part `s` of the wall, `deep(s)`: tells the shader; `hidden`: floors the shader is told of above the eaves (`sober: 2`); `turns`: does the house turn away at the start and at the end, or meet another part of itself. */
+ * `ground(s)`: how high it lies at the part `s` of the wall, `deep(s)`: tells the shader; `sober`: added to the floors where the house has no moulding (SOBER in styles.js); `turns`: does the house turn away at the start and at the end, or meet another part of itself. */
 export function wallArt(t, list, w) {
   const { ax, ay, ux, uy, L, col } = w, nx = uy, ny = -ux;
   for (const a of list) {
@@ -49,10 +50,10 @@ export function wallArt(t, list, w) {
   t.setNormal(nx, 0, -ny); t.setColor(col);
 }
 
-/** How high the floor of storey `k` lies on a wall of STONE, 0 for the ground floor: that one is higher than the others in facade-shader.js, which counts `hidden` more above the eaves. */
-const storeyOf = ({ eaves, floors, hidden }) => {
-  const rows = floors + hidden, all = (eaves * rows) / floors, first = Math.min(4, (all / rows) * 1.25);
-  return (k) => (k ? first + ((k - 1) * (all - first)) / (rows - 1) : 0);
+/** How high the floor of storey `k` lies on a wall of STONE, 0 for the ground floor: that one is higher than the others in facade-shader.js. */
+const storeyOf = ({ eaves, floors }) => {
+  const first = Math.min(4, (eaves / floors) * 1.25);
+  return (k) => (k ? first + ((k - 1) * (eaves - first)) / (floors - 1) : 0);
 };
 
 /** Pens for flat pieces on one wall, in metres along it and up. kiosks.js draws with them too. */
@@ -87,7 +88,7 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
 const BLOOMS = [['#6b4a9c', '#8d6fc0', '#3f2f6e'], ['#3f62a8', '#6f93cf', '#29417a'], ['#e9e6ee', '#cfcbe0', '#8a7fb0'], ['#9a5fae', '#c08fd0', '#5f3578']], LEAF = ['#4a6b4f', '#34563f', '#6d8a5c'];
 
 const KINDS = {
-  ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...HEDEN_SIDE, ...SKANE, ...TOLTORP_SCHOOL, ...BOSGARDEN, ...LORENS, ...STURE, ...HAMNKANAL, ...KRON, ...FAIR, ...BRUNNSPARKEN, ...SODRA, ...TORPA_SCHOOL,
+  ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...HEDEN_SIDE, ...SKANE, ...TOLTORP_SCHOOL, ...BOSGARDEN, ...LORENS, ...STURE, ...HAMNKANAL, ...KRON, ...FAIR, ...BRUNNSPARKEN, ...SODRA, ...TORPA_SCHOOL, ...BIFROST,
   /** The whole wall in plaster, and from 2 m up a round field full of flowers. */
   flowers({ paint, plaster, quad, flat }, { wall, seed }, { L, eaves }) {
     const y0 = 2, y1 = eaves - 0.35, cy = (y0 + y1) / 2, ry = (y1 - y0) / 2, cx = L / 2, rx = Math.min(L / 2 - 0.4, ry * 1.25), H = (k) => hash01(seed * 97 + k);

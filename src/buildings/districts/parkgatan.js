@@ -37,7 +37,8 @@ export const LOOKS = {
   parkIvoryJoined: block('#e6d9b4', ORANGE, { joined: [6, 0.55], dormers: 5 }),
   parkIvoryOrange: block('#e6d9b4', ORANGE, { roof: 'hipped' }),
   parkBeige: block('#cfae90', ROSE, { roof: 'hipped', dormers: 1, plain: 0, balcony: { cols: ['#e6e4dc'], every: 5, min: 9 } }),
-  parkYellow: block('#dfca98', ORANGE, { roof: 'hipped' }),
+  // Pale boxes for the air along the ridge and no windows in the roof, on the photo of 2021
+  parkYellow: block('#dfca98', ORANGE, { roof: 'hipped', lights: 0, stack: 0, chimneys: [[0.14, 0.6, [0.1, 0.29, 0.41, 0.675, 0.88]], [-0.14, 0.6, [0.21, 0.5]], [0, 0.6, [0.795]], [0.04, 0.45, [0.13, 0.2, 0.28, 0.57]]].map(([off, half, at]) => ({ at, off, size: [half, 0.45], up: 0.8, col: '#d4d3ce' })) }),
   parkRow: block('#dcdcd8', BROWN),
   parkRowOrange: block('#d5d5d1', ORANGE),
   // Offices, dealers and works.
@@ -50,7 +51,7 @@ export const LOOKS = {
   parkWorksRed: { style: INDUSTRY, hall: 1, walls: ['#9d917b'], roof: 'gabled', sheet: '#8d4540' },
   parkWorksDark: { style: INDUSTRY, hall: 2, walls: ['#3a3c40'], roof: 'flat', felt: '#b9bab8', cap: BLACK, board: 0.6 },
   parkGarage: { style: INDUSTRY, hall: 1, walls: ['#8f836c'], roof: 'gabled', sheet: '#874842' },
-  parkBrick: { style: MODERN, hall: 4, seed: 80, walls: ['#7d4335'], brick: 1, roof: 'hipped', felt: ORANGE, tiles: 1 },
+  parkBrick: { style: MODERN, hall: 4, seed: 80, walls: ['#7d4335'], brick: 1, roof: 'hipped', felt: '#bb8f74', tiles: 1, tower: { style: PLAIN, ring: [2443.5, -3692.5, 2451.9, -3690.1, 2460, -3718.3, 2453.5, -3720], h: 18.9, wall: '#bb8f74', cap: '#6f757b', top: '#6a7278', noPlant: 1 } }, // along the western wing a flat grey roof
   parkPavilion: { style: MODERN, hall: 1, walls: ['#5e4a44'], roof: 'flat', felt: '#c4d8d0', cap: '#d5e2dc', board: 0.6 },
   parkLongOffice: { style: LAMELLA, hall: 4, walls: ['#ab9c78'], tight: 1, plain: 1, roof: 'flat', felt: '#5f6462', cap: '#5d6064', board: 0.5 },
   parkLow: { style: LAMELLA, hall: 1, walls: ['#e0d8bf'], roof: 'flat', felt: '#5c5f62', cap: '#c9cbca', board: 0.4 },

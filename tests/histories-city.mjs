@@ -33,8 +33,8 @@ try {
       for (let i = 0; i < 200 && !document.getElementById('histories'); i++) await new Promise((r) => { setTimeout(r, 50); });
       canvas.addEventListener('click', stop, true);
       ctx.mode = 'fly';
-      const look = (x, z, pitch) => {
-        Object.assign(fly, { dist: 220, pitch, yaw: 0, still: true });
+      const look = (x, z, pitch, dist = 220) => {
+        Object.assign(fly, { dist, pitch, yaw: 0, still: true });
         fly.target.set(x, ctx.heightAt(x, z), z);
         fly.place();
         ctx._update(0.01); // what is far away or near is shown
@@ -56,11 +56,12 @@ try {
           owner.set(c, s.id);
           look(x, z, 0.95); // as one flies
           // The roof that is drawn there, whatever height the survey gives.
-          down.set(new THREE.Vector3(x, ctx.heightAt(x, z) + 120, z), new THREE.Vector3(0, -1, 0));
+          down.set(new THREE.Vector3(x, ctx.heightAt(x, z) + 300, z), new THREE.Vector3(0, -1, 0));
           const near = [];
           ctx.scene.traverseVisible((o) => { if (o.isMesh && o.geometry.attributes.position) near.push(o); });
           const roof = down.intersectObjects(near, false)[0]?.point.y ?? -Infinity;
           if (roof < ctx.heightAt(x, z) + 1) { lost.push(`${s.id} (${x}, ${z}) has no roof`); continue; }
+          if (roof > camera.position.y - 50) look(x, z, 0.95, 600); // Karlatornet, 246 m
           const opened = click(x, roof - 1, z);
           if (opened !== s.name) wrong.push(`${s.id} (${x}, ${z}), roof ${Math.round(roof - ctx.heightAt(x, z))} m, opens ${opened ?? 'nothing'}`);
           // The street behind it, wherever that can be seen: nothing of the house may be in the way of a landing there.
@@ -86,8 +87,13 @@ try {
         // Toleredskyrkan: the nearest street is 150 m away behind two houses, so from the open ground on this side of them.
         const { x: px, z: pz } = s.id === 'toleredskyrkan' ? { x: -2832, z: -2644 } : player.position;
         player.spawn(px, pz, Math.atan2(x - px, z - pz));
-        for (let i = 0; i < 14; i++) ctx._update(0.1);
-        if (![...document.querySelectorAll('#histories .sign:not([hidden])')].some((e) => e.dataset.name === s.name)) unseen.push(s.id);
+        // At any moment within 6 s: a car or tram behind the bike sends the camera up close over the rider, and the sign is gone until it has passed. From the third step on: by then no sign of the place before is left.
+        let seen = false;
+        for (let i = 0; i < 60 && !seen; i++) {
+          ctx._update(0.1);
+          seen = i > 1 && [...document.querySelectorAll('#histories .sign:not([hidden])')].some((e) => e.dataset.name === s.name);
+        }
+        if (!seen) unseen.push(s.id);
       }
     } finally {
       canvas.removeEventListener('click', stop, true);

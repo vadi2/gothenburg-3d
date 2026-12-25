@@ -13,6 +13,7 @@ Houses: `pipeline/lackareback.json` (put in by `pipeline/krokslatt_sheds.py`), l
 - **The waterworks** of the city of Göteborg, (3615, 4324), opened in 1968: two blocks of five bays, each with a shallow ridge from north to south, a flat hall at each end, a low part between them, a wing to the east, a round tank of
   5 m and a pump house with a white roof at (3605, 4435). The wall towards the tank shows on the photo: red brick. A small house on the rock stands at (3707, 4296), 9 m east of where the map has it.
 - **No houses**: seven of the map's outlines west of the waterworks and one south of it are parked vehicles, stores, trees or bare ground, and one box stood in the yard east of the northern bays. Their boxes are gone, and one half of a villa's (`GONE` in `outskirts.js`).
+- **The last villa at the edge of the photo**, (4703, 4756), west of Kristinedal: the photo shows the northern half of it, under a dark flat roof like those beside it. In `lackareback-rest.json` too.
 - **Colours of roofs**: the same photo, in the tones of that of 2025 as in `roof_colours_molndal.py`. Shape of the roof (flat, with a ridge, in steps): by eye, group by group. Dark tiles
   are a plain grey, darker than was read: the outlines take in pale walls.
 - **Five of the six towers on Larssons berg have 5 floors** (OpenStreetMap, `building:levels`); the sixth, no. 2 at (4220, 4559), looks the same and has as many. Flats are from 2018 and have balconies (estate agents' lists). In 2021 the terraces up the hill were being built.

@@ -30,6 +30,9 @@ KEEP = {(-5380, -7846), (-31752, -37641), (-31617, -36634), (-29711, -36370), (-
 
 # Not on that list, because the city's base map still has them, but gone in its photo of 2025.
 GONE = {(-3866, -15276),  # between Folkskolegatan and Brunnsgatan: a playground
+        (7059, -21529),  # Chalmers' "Linsen": an older outline of the glass house, over the paving of the court
+        (7197, -20354),  # a shed by the lecture halls: only the lane in 2025
+        (3878, -24445),  # a part of Guldhedskyrkan drawn a second time
         (2731, -18520), (2851, -18706), (3196, -19043),  # the car park of the old hospital in Landala, with trees between the rows
         (2313, -12124),  # on the street before Aschebergsgatan 23
         (8793, -21857),  # east of Kopparbunken: gravel with parked trailers
@@ -40,6 +43,7 @@ GONE = {(-3866, -15276),  # between Folkskolegatan and Brunnsgatan: a playground
         (-35927, -29875), (-36404, -29600),  # two long houses in Sanna: a building site
         (-28205, 8579), (-29052, 9262), (-27114, 8704),  # three small ones at Gropegårdsgatan, inside or between the works of today
         (-27282, 7900),  # and a box mostly inside one of them, where a bridge crosses the street
+        (-7170, -18875),  # by Slottsskogsledet: bare earth and two bushes
         (-11599, -26236),  # a small round house by the big pond in Slottsskogen: a path in 2021, tables in 2025
         (-19279, -27521), (-19133, -27484), (-19254, -27396), (-19199, -27508),  # four sheds in the park's work yard, gone in 2025: src/features/landmarks/park-yard.js has what stands there
         }

@@ -67,3 +67,28 @@ those where a lane of the game runs. The play yard at (2535, 4247) is as small a
 | Switchgear in four bays of three poles, two more places with bare foundations | place and number off the photo; what the apparatus looks like is a guess |
 | The house: outline, flat grey roof with 13 small roof lights | map and photo; 6 m by its shadow. Brick, windows and doors are a guess |
 | The lines from gantry to gantry | seen in the photo, how many is a guess. Those that leave across the street are left out |
+
+## The southern end, x 2560 to 3000, z 4130 to 4690
+
+| What | Seen | Guess |
+|---|---|---|
+| 68 rows of bays with cars, `pipeline/traced_bays.py` | place, direction and number off the photo of 2021 | which bays are full: the game decides. Left out where a lane of the game runs (2673, 4295 to 4337; 2560, 4487; 2908, 4520) or a house stands (2704, 4308) |
+| (2823, 4617) and (2826, 4646), a white house in two parts | white sheet, the southern part cut off askew; by its shadow about 8.5 m high | windows and doors |
+| (2801, 4636), (2784, 4626), (2792, 4662), long sheds | pale grey sheet with a ridge, the eastern slope darker; eaves at 4.5, 4 and 3 m by their shadows | walls, gates |
+| (2769, 4633) with a black part at (2775, 4654) | flat, pale parapet; about 5 and 4 m | what it is; walls and gates |
+| (2466, 3705), the brick office round a court | terracotta sheet; a flat grey strip lies on the western wing; the court is paved, bays before the southern front | height of the strip, 1 m above the ridge |
+
+The five are in `pipeline/molndal-edge-south.json`; where they stand the game had four plain boxes. Not done: the open store between the two long sheds (2790, 4648), the lorries.
+
+`src/buildings/districts/molndal-south-roofs.js`, off the same photo:
+
+| Roof | Seen | Guess |
+|---|---|---|
+| (2930, 4443), offices round a court | white roof over the hall in three pieces, four fields of solar panels, two rows of plant with a house between them, small vents | heights, 1 to 2.2 m. The low pale house in the court with nine boxes on it (2931, 4442) is missing |
+| (2947, 4522), works | some fifty square vents, a field of smaller things on dark ground, four ducts, three houses for plant, coolers, a passage that crosses the eastern part | heights, 0.5 to 3 m. The passage goes on across the yard and the street in truth, here it ends with the roof |
+| (2867, 4106), a hall in three parts | dark felt, ten long roof lights, vents; pale offices along its western end | the offices are 8 m higher than the hall by their shadow, to 2 m |
+| (2965, 4612), a deck for cars | nine gaps along the northern edge, two walls, four huts, 22 cars where they stood that day | the bays' lines are worn: how many; open sides between bands, four decks from the lower road, the roof 5 m above the upper one. The ramp along the south is part of the roof |
+
+The school in the wood (2133, 4016): asphalt from its eastern wall to the edge of the court, which stands on a wall with a fence (`src/yards/traced-fences.js`). In truth the court is level and the wall over 2 m high; the ground of the game slopes there.
+
+Smaller things, off the same photo: the white shelter in the car park at (2666, 3651) (its height of 4.2 m, the posts and the glass along one side are guesses); the sawtooth hall at (2922, 4366) is pale grey with six dark ridges; the long shed at (2801, 4636) has pale sheet to the west and grey to the east; the yellow house at (2415, 3745) has pale boxes along its ridge, no windows in its roof, and five lawns between the ways to its doors (`pipeline/front_lawns.py`).

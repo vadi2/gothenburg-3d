@@ -104,6 +104,6 @@ But the river is where one looks along 2 to 3 km of open water, so here it shows
 
 ## Far sides of the river
 - **Hugo Hammars kaj** (-850,-211, facing yaw 100): **a large plain car park**, dark smooth asphalt with thin white lines, wire fence along the water with weeds in it. On the right the long end wall of a hall in dark red brick with rust running down it, and the crane right against it. Next to it (seen from Elin Svenssons gata) flat gravel with yellow-green weeds behind a grey steel fence.
-  *Game*: pale setts, containers, a heap of sand.
+  *Game*: pale setts, containers, a heap of sand. Since #1660 asphalt behind a wire fence, still without white lines and paler than the real one (29f3a788).
 - **Stapelkajen's edge** (-772,-112): a concrete beam with a rusty crane rail behind it, seedling birches in the joints, **mushroom-shaped yellow bollards** 0.5 m high (a).
 - **The end of Frihamnen's pier** (-518,-626): cracked asphalt, a row of loose grey concrete blocks along the edge, high grass and yellow bollards between them.

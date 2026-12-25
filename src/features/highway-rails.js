@@ -84,6 +84,7 @@ function* build(ctx, segments, points, photo) {
   while ((furniture && !furniture.lamps) || (highwaySigns && !highwaySigns.poles) || (catenary && !catenary.masts) || (streetDetails && !streetDetails.done)) yield true;
   for (let i = 0; i < PATIENCE && 'feature:trees' in ctx.timings && !ctx.trees; i++) yield true;
   yield* makeWay(runs, [ctx.trees && { items: ctx.trees.list, parts: (t) => [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }, furniture?.lamps, highwaySigns?.poles, catenary?.masts, ctx.posts.find((l) => l.kind === 'signal')]);
+  streets.busy = streets.stopAt = null; // the index stays for others, these need not
   yield* draw(ctx, runs, photo);
 }
 
@@ -317,6 +318,7 @@ function* draw(ctx, runs, photo) {
     }
     yield;
   }
+  tiles.clear(); // or `parts`, which stays, would keep all these numbers with it: 75 MB
   ctx.scene.add(group);
   const parts = ({ bx, bz }) => [[0, 0, bx, bz, 0.1]];
   ctx.posts.push({ kind: 'rail', foot: groundY, items: solid, shade: [], parts }, { kind: 'barrier', items: above, shade: [], parts, onDeck: true });

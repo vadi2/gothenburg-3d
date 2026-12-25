@@ -26,6 +26,7 @@ export function houseFrame(outer) {
  * so up to 20 degrees west of north; U is left of it, D right, L behind. `a` and `b` count from the middle of the house, positive towards R, for gables on R or L towards U.
  * `u^@a:w`: this dormer stands on whichever wing is there, by its outer wall, not on the main roof.
  * `~0.4`: a pitch of its own, rise per metre. `U@a:w/0.3`: a gable that is not as steep as others.
+ * `X`: the top of a wall also bends where a gable runs up into the main roof (crossCuts): for a gable over the wall between two homes, where that wall would stick out of the tiles.
  * `raised`: gables that go up past the eaves, drawn by cross-gables.js: the main roof ends at the wall behind them, and a word for the same gable is left out.
  * Returns { wings, dormers: [[x, y, along x, along y, slope, sill, which small letter of the text it is, how steep its top is], …], box }, or null if the outline has no such wings.
  */
@@ -72,11 +73,12 @@ export function gabledRoof(outer, text, pitch, shape, most, raised) {
       if (side === side.toLowerCase()) {
         letter++;
         const sill = Math.min(SILL, main.rise - H - 0.1), n = Math.max(1, Math.round(wide / W));
-        const height = any ? (d) => wingsAt(wings, ...from(d)) : (d) => roofAt(main.planes, ...from(d));
+        const height = any ? (d, e) => wingsAt(wings, ...from(d, e)) : (d, e) => roofAt(main.planes, ...from(d, e));
         const reach = (z) => { let d = wall; while (d > 0 && height(d) < z) d -= STEP; return d; }; // how far out the roof is `z` high
-        const front = reach(sill), slope = H / (front - reach(sill + H)); // steady from its foot to where it closes, also on a gambrel roof
+        const front = reach(sill), back = reach(sill + H), slope = H / (front - back); // steady from its foot to where it closes, also on a gambrel roof
+        const closed = (e) => [-W / 2, W / 2].every((o) => height(back, e + o) > sill + H - 0.3); // not on the slope of a hipped end, over which its back would stand open
         // A wide one is a row of small ones, wall to wall.
-        if (sill > 0) for (let i = 0; i < n; i++) dormers.push([...from(front, (i - (n - 1) / 2) * W), -dy, dx, slope, sill, letter, +(steep ?? 0)]);
+        if (sill > 0) for (let i = 0; i < n; i++) { const e = (i - (n - 1) / 2) * W; if (closed(e)) dormers.push([...from(front, e), -dy, dx, slope, sill, letter, +(steep ?? 0)]); }
       } else if (wall > CLEAR + 1) {
         const [x, y] = from((CLEAR + wall) / 2), wing = { cx: x, cy: y, ax: dx, ay: dy, hl: (wall - CLEAR) / 2, hw: half, rise: Math.min(half * (steep ?? STEEP), main.rise) };
         wing.planes = roofPlanes('gabled', wing, wing.rise);
@@ -144,6 +146,18 @@ export function wingPlans(wings, edge, ov) {
     }
     return i || !ov ? plan : withoutEaves(plan, others);
   });
+}
+
+/** `cuts` along a wall from x, y, dx, dy long, and one more wherever a gable and the main roof cross between two of them. */
+export function crossCuts(cuts, [main, ...others], x, y, dx, dy) {
+  const out = [...cuts], EDGE = 1e-4;
+  for (const w of others) for (let i = 1; i < cuts.length; i++) {
+    const p = cuts[i - 1] + EDGE, q = cuts[i] - EDGE, m = (p + q) / 2;
+    if (q <= p || !coversAt([w], x + dx * m, y + dy * m, 0)) continue;
+    const above = (s) => roofAt(w.planes, x + dx * s, y + dy * s) - roofAt(main.planes, x + dx * s, y + dy * s), a = above(p), b = above(q);
+    if (a * b < 0) out.push(p + ((q - p) * a) / (a - b)); // both are straight between two cuts
+  }
+  return out.sort((p, q) => p - q);
 }
 
 /** `cuts` along a wall `L` metres long, and one more on both sides of each: the eaves of a gable end that close beside it, not at the next corner. */

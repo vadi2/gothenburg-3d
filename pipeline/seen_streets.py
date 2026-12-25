@@ -76,6 +76,35 @@ SEEN = [
     {"ends": [(-521.5, 2700.4), (-501.5, 2625.3)], "drop": True},
     {"ends": [(-501.5, 2625.3), (-535.1, 2638.3)], "drop": True},
     {"ends": [(-405.5, 2646.9), (-521.5, 2700.4)], "drop": True},
+    # the recycling works in Brunnsbo: containers stand in rows on three of the map's lanes and by the house; the way through is the open strip between them
+    {"ends": [(1055.3, -2038.3), (1035.1, -2017.5)], "drop": True},
+    {"ends": [(1013.1, -1994.8), (1035.1, -2017.5)], "drop": True},
+    {"ends": [(1035.1, -2017.5), (1013.1, -1994.8)], "drop": True},
+    {"ends": [(1055.3, -2038.3), (915.7, -2141.0)],
+     "line": [(1055.3, -2038.3), (1036.3, -2050.5), (1021.4, -2058.1), (1000.0, -2065.0), (984.0, -2067.5), (962.0, -2079.5), (950.0, -2092.0), (939.8, -2103.3), (934.2, -2107.9),
+              (927.9, -2116.0), (915.7, -2141.0)]},
+    {"ends": [(1037.2, -1974.1), (1013.1, -1994.8)],
+     "line": [(1037.2, -1974.1), (1025.7, -1991.0), (1017.5, -2004.0), (1017.1, -2032.9), (1020.0, -2050.0), (1021.4, -2058.1)]},
+    # through the restaurant at the foot of Skansberget and up from its balcony, between its tables (skansberget-terrace.js): the way of its guests
+    {"ends": [(-382.5, 1212.7), (-402.4, 1228.2)], "drop": True},
+    {"ends": [(-402.4, 1228.2), (-403.4, 1230.1)], "drop": True},
+    {"ends": [(-403.4, 1230.1), (-401.0, 1230.7)], "drop": True},
+    {"ends": [(-398.5, 1227.7), (-401.0, 1230.7)], "drop": True},
+    {"ends": [(-404.9, 1228.7), (-403.4, 1230.1)], "drop": True},
+    {"ends": [(-398.5, 1227.7), (-389.9, 1224.9)], "at": {(-398.5, 1227.7): (-396.6, 1226.2)}},
+    # and the steps and the path beside it, in the middle of the gap to the next house instead of along its wall
+    {"ends": [(-375.4, 1211.2), (-375.5, 1214.9)], "at": {(-375.4, 1211.2): (-373.0, 1211.2), (-375.5, 1214.9): (-372.7, 1214.9)}},
+    {"ends": [(-375.5, 1214.9), (-380.1, 1227.5)], "at": {(-375.7, 1223.9): (-373.4, 1223.9)}},
+    # the plot before the manor house at Klippan: bare stone and thin grass where the map's lane goes on; only the paved path does
+    {"ends": [(-3441.7, 1843.2), (-3395.7, 1959.1)], "split": (-3377.7, 1920.3)},
+    {"ends": [(-3377.7, 1920.3), (-3395.7, 1959.1)], "drop": True},
+    # Rambergsstaden: the lane bends round the halls' northern corner, between them and the parked cars
+    {"ends": [(-2818.4, -1074.1), (-2918.5, -1065.2)],
+     "line": [(-2818.4, -1074.1), (-2841.2, -1105.5), (-2851.3, -1117.6), (-2863.9, -1115.7), (-2891.0, -1095.0), (-2901.0, -1087.5), (-2910.0, -1081.0), (-2915.0, -1075.0), (-2918.5, -1065.2)]},
+    # Grafiska vägen: the lane along the southern wall of the northern hall leaves room for the cars that stand against it (traced_bays.py)
+    {"ends": [(2390.2, 3211.4), (2288.2, 3237.9)], "line": [(2390.7, 3215.3), (2358.0, 3223.9), (2350.0, 3221.9), (2288.2, 3237.9)]},
+    {"ends": [(2427.2, 3211.4), (2390.7, 3215.3)], "split": (2423.3, 3200.7)},
+    {"ends": [(2423.3, 3200.7), (2390.7, 3215.3)], "line": [(2425.0, 3206.3), (2390.7, 3215.3)]},
 ]
 
 
