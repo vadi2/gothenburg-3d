@@ -20,13 +20,19 @@ Built in `src/features/landmarks/harlanda-staff.js`.
 - **Second house** (2851,-1094): the same, smaller.
 - **Six warders' houses** of 1912-25 (3009 to 3090, -1177 to -1121): ochre roughcast on a pale grey foot, two floors, white windows, tall hipped roofs of verdigris green with green chimneys, the stairs in a bay under a segment on the north side (1.5 m above the other eaves).
 
-## The rest, still to be done
-- **Kålltorps egnahem** (3050 to 3420, -1200 to -480), 1923-30: mostly yellow, cream and white, upright boards or render, tiled roofs with dormers, white bargeboards and picket fences. The game paints about a third of them Falun red.
-- **Wooden flats of the 1940s**: L-shaped houses (3160 to 3320, -1200 to -1090) and slabs south of the football ground (3022,-917): yellow, two floors, white edges along the gables with a pair of attic windows, tiles, brick chimneys.
-- **Rows by Munkebäcksgatan** (3403 to 3436, -1078 to -818): long, nearly flat dark roofs, two floors. The game gives them pitched roofs.
+## The villas, flats and rows
+Colours in `src/buildings/districts/harlanda.js`, roofs in `harlanda-roofs.js` beside it, both house by house.
+- **Kålltorps egnahem** (3050 to 3420, -1200 to -480), 1923-30: about four villas in five white, the others cream, yellow, a few pale green, blue or red. Upright boards or render, orange and brown tiles on steep roofs, white bargeboards. Three in four have more than a plain ridge: a gable across, a wing, or a dormer three to five metres wide under a flat top.
+- **Wooden flats of the 1940s**: yellow, two floors, two wings side by side at a corner, each with a gable of its own (3160 to 3320, -1200 to -1090), and straight ones south of the football ground (3022,-917). White edges along the gables with a pair of attic windows, tiles, brick chimneys: two or more to a wing, the game has one to a house.
+- **Flats in cream** along Kålltorpsgatan and in the south (3054 to 3386, -908 to -671), and **three pale slabs** (3270 to 3347, -638 to -595).
+- **Rows by Munkebäcksgatan** (3403 to 3436, -1078 to -818): long, flat dark roofs with a pale edge, two floors, white.
+
+## Still to be done
 - **By Danska vägen** (2259 to 2345, -900 to -770): small workshops of stone cutters round a yard of gravel and asphalt, where the game has graves. The cemetery's chapel of 1861-62 (2417,-886) is neo-gothic, in the game a plain box.
+- **Gardens**: picket fences and hedges as in the city's survey.
 
 ## Guesses
+- Which villas have boards and which render; walls that no photo shows are taken to be like the one to the south. Pitches. Dormers in deep shade on north slopes may be missing.
 - How high the prison wall is (4.3 m), all ridges, towers and lanterns: off shadows and three photos. How many windows the cell building has in a row, and the backs of all houses.
 - The north sides of the staff houses, and everything on the smaller one but its outline, eaves and roof.
 - The survey and the game's map lie 1.1 m apart along the cell building. The prison stands where the map has it, so that streets and walls to ride into fit.
