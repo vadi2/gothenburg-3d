@@ -3,6 +3,7 @@
 // the ring, down the stair, under the walkway and back over the other bridge. Then in all directions from all decks, to see that nobody
 // ends up in the water or falls off the upper level.
 // Build first (npm run build). Usage: node tests/harbour-decks.mjs
+// run-all: 33 s, 1.6 GB
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { startUndrawn } from './lib/frames.mjs';

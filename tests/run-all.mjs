@@ -1,5 +1,5 @@
 // Runs every test in this folder, three at a time, and fails if one fails. New tests/*.mjs files are picked up by
-// themselves: exit 0 is a pass, results go to the folder given as the first argument.
+// themselves: exit 0 is a pass, results go to the folder given as the first argument. One that takes long, or more than 1 GB, says so at its top (GUESS below).
 // Usage: node tests/run-all.mjs [outDir] [--jobs=3] [--only=smoke,city] [--half=1] [--all]
 // Without --only and --half: every test on the last commit, which it builds in a folder of its own, so you can go on working. One half after the
 // other, because all at once is too much for 16 GB. Ends with one line that says what was tested and how it went.
@@ -18,65 +18,17 @@ import { gitIn, next, shortRun } from './lib/short-run.mjs';
 // Tools, not tests: they take arguments or run for minutes.
 const NOT_TESTS = ['run-all', 'load-compare', 'robot-rider'];
 const LIMIT = 10 * 60_000; // per test, for one that hangs; the longest take 3 minutes on a fast machine of GitHub's and 6 on a slow one
-// The most memory each takes at any moment, in GB, measured in a full run on 25 December: a test starts only if there is room for it beside what
-// runs. The whole city takes most while it loads. Tests on a shared city take next to nothing themselves. One that is missing here counts as LITTLE.
-const MEMORY = { cinematic: 7.2, 'touch-controls': 5.9, smoke: 5.4, loading: 5, 'ride-feel': 3.4, 'live-card': 3, 'houses-drawn': 2.2, 'wet-streets': 2.1, 'harbour-decks': 1.6, later: 1.4, quality: 1.4 }, LITTLE = 1, WITHOUT_BROWSER = 0.2;
+// Each test says in the comment at its top what it needs: `// run-all: 45 s, 3 GB`, both or one. So two branches with a new test do not meet here.
+// Seconds (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. Without: GUESS, for were a new, long one to
+// start last, the machine would wait for it alone. GB: the most memory it takes at any moment, measured in a full run: a test starts only if there is
+// room for it beside what runs. The whole city takes most while it loads. Tests on a shared city take next to nothing themselves. Without: LITTLE.
+const GUESS = 80, LITTLE = 1, WITHOUT_BROWSER = 0.2;
 const LOADING = 6.4, DRAWING = 6.2, LOADED = 5.4; // a shared city; DRAWING: for the tests that draw on it, see lib/city-page.mjs
 // Tests that draw many large pictures, on all processors at once: only one of these at a time. Beside both parts of houses-drawn, cinematic was
 // not even loaded after 400 s on GitHub (25 December), and alone with smoke it had passed in 140.
 const PAINTERS = ['cinematic', 'houses-drawn', 'smoke'];
 // Long tests that take --part=1/n: the parts run as tests of their own, and the test passes if every part does.
 const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, loading: 2, 'houses-drawn': 2 };
-// Seconds the long ones take (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. A test that is
-// missing here counts as GUESS: were a new, long one to start last, the machine would wait for it alone.
-const SECONDS = { // by name, one a line: two branches that each add a test rarely meet here
-  audio: 14,
-  'audio-ride': 103,
-  'bike-share-docks': 115,
-  'bike-wheels': 17,
-  'bridge-heights': 3,
-  'cars-and-trams': 45,
-  cinematic: 99,
-  city: 133,
-  'city-sense': 130,
-  clock: 18,
-  skyline: 30,
-  'closed-streets': 65,
-  'cross-gables': 1,
-  cyclists: 95,
-  gamepad: 36,
-  'harbour-decks': 33,
-  'hard-shoulder': 1,
-  heights: 1,
-  'first-draws': 1,
-  'scene-walks': 1,
-  'hip-roofs': 5,
-  'houses-drawn': 132,
-  keyboard: 15,
-  language: 40,
-  later: 70,
-  'live-card': 45,
-  loading: 175,
-  'look-around': 37,
-  map: 133,
-  'merge-layers': 3,
-  'people-feet': 27,
-  quality: 36,
-  queues: 75,
-  reflections: 47,
-  'ride-feel': 117,
-  'short-run': 2,
-  smoke: 148,
-  'solar-panels': 2,
-  'touch-controls': 121,
-  'tram-boarding': 40,
-  'tram-decks': 5,
-  'tunnel-rides': 45,
-  'tram-stop-lights': 5,
-  'updates-page': 15,
-  'wet-streets': 88,
-};
-const GUESS = 80, seconds = (t) => SECONDS[t] ?? GUESS;
 
 // Tests and shared cities that are running, and the folders they use. They are process groups of their own, so they would go on if this program were stopped.
 const running = new Set(), folders = new Set();
@@ -119,7 +71,14 @@ if (full) {
 const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileSync(join('tests', f), 'utf8').includes("from './lib/city-page.mjs'")).map((f) => f.slice(0, -4));
 const says = (words) => (t) => words.test(readFileSync(join('tests', `${t}.mjs`), 'utf8'));
 const DRAW = SHARE.filter(says(/cityPage\(\{[^}]*draws: true/)); // pictures of the shared city
-const memory = (t) => MEMORY[t] ?? (says(/playwright|-page\.mjs/)(t) ? LITTLE : WITHOUT_BROWSER);
+const needs = new Map(readdirSync('tests').filter((f) => f.endsWith('.mjs') && f !== 'run-all.mjs').map((f) => {
+  const line = /^\s*\/\/\s*run-all\b.*$/im.exec(readFileSync(join('tests', f), 'utf8'))?.[0].trim();
+  const [ok, s, gb] = /^\/\/ run-all: (?!,)(?:(\d+(?:\.\d+)?) s)?(?:(?:, |(?<=: ))(\d+(?:\.\d+)?) GB)?$/.exec(line ?? '') ?? [];
+  if (line && !(ok && (s || gb))) { console.error(`tests/${f}: "${line}" is not like "// run-all: 45 s, 3 GB"`); process.exit(1); }
+  return [f.slice(0, -4), { s: Number(s ?? GUESS), gb: gb && Number(gb) }];
+}));
+const seconds = (t) => needs.get(t).s;
+const memory = (t) => needs.get(t).gb ?? (says(/playwright|-page\.mjs/)(t) ? LITTLE : WITHOUT_BROWSER);
 // So that both halves take about as long: the tests on a shared city are in the first, except the longest, and to fill it up some of the others.
 const inFirst = (t) => (SHARE.includes(t) ? t !== 'bike-share-docks' : ['smoke', 'map', 'cinematic', 'houses-drawn'].includes(t));
 let tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4))
@@ -144,7 +103,7 @@ async function nextPort() {
 function copy(name) {
   const dir = mkdtempSync(join(tmpdir(), `test-${name}-`));
   folders.add(dir);
-  for (const f of ['dist', 'src', 'tests', 'public', 'scripts', 'package.json', 'vite.config.js']) cpSync(f, join(dir, f), { recursive: true });
+  for (const f of ['dist', 'src', 'tests', 'public', 'scripts', 'package.json', 'tsconfig.json', 'vite.config.js']) cpSync(f, join(dir, f), { recursive: true });
   symlinkSync(resolve('node_modules'), join(dir, 'node_modules'));
   return dir;
 }
