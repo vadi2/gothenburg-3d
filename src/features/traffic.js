@@ -19,7 +19,7 @@ import { clearOfWalls } from '../traffic/walls.js';
 import { LAMP_NORMAL, LAMP_VERTEX } from './cars/lamps.js';
 import { LIVERY_COLOUR, LIVERY_PARS, LIVERY_VERTEX, liveries } from './cars/liveries.js';
 import { PLATE_COLOUR, PLATE_PARS, PLATE_VERTEX, PLATE_VERTEX_PARS, plateSigns } from './cars/plates.js';
-import { buildCar } from './cars/body.js';
+import { carShapes } from '../traffic/car-shapes.js';
 import { CARS, PAINTS } from './cars/specs.js';
 import { RUBBER_COLOUR, RUBBER_PARS, RUBBER_VERTEX, RUBBER_VERTEX_PARS } from './cars/rubber.js';
 import { EVERYDAY, EVERYDAY_PAINT } from '../traffic/everyday.js';
@@ -1911,8 +1911,11 @@ function createFleet(ctx) {
   };
   const models = new Map(), reach = NEAR[ctx.quality] ?? NEAR.standard;
   const finish = (steps) => { for (;;) { const s = steps.next(); if (s.done) return s.value; } };
+  // In the order in which details() asks for them: the two simple ones of every type, then those for close by.
+  const own = TYPES.filter((t) => t.own).map((t) => t.name);
+  const carShape = carShapes([...own.flatMap((name) => [{ name, detail: 1 }, { name, detail: 0 }]), ...own.map((name) => ({ name, detail: 2 }))]);
   /** detail: 2 = close by, 1 = the usual, 0 = far away. */
-  const shape = (type, detail) => (type.own ? buildCar(THREE, type.spec, detail) : buildVehicle(THREE, type.spec, detail === 2, detail === 0));
+  const shape = (type, detail) => (type.own ? carShape(type.name, detail) : buildVehicle(THREE, type.spec, detail === 2, detail === 0));
   const lampPlaces = new Map(); // per type, where its lamps are: to the side, up, forward
   function* simple(type) {
     const one = (name, { body }) => mesh(name, body, paint, MAX_VEHICLES);

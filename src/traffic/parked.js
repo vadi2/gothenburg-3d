@@ -314,7 +314,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
   const near2 = NEAR[ctx.quality] ?? NEAR.standard, plain = PLAIN[ctx.quality] ?? PLAIN.standard, tiny = TINY[ctx.quality] ?? TINY.standard;
   let blocks = null, recorded, outlined, filled;
   kerbParking().then((at) => { recorded = at; }, (e) => { recorded = null; console.warn(e.message); });
-  carParks().then((at) => { outlined = at; }, (e) => { outlined = null; console.warn('car-parks.json:', e.message); });
+  carParks(landuse).then((at) => { outlined = at; }, (e) => { outlined = null; console.warn('car-parks.json:', e.message); });
   carParkFill().then((of) => { filled = of; }, (e) => { filled = () => undefined; console.warn(e.message); });
   const paved = [], moved = [];
   let work = build(), far = [], lines = null, paintGrid = null, around = [], last = new THREE.Vector3(Infinity, 0, 0), seen = '', clear = 0;
