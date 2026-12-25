@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T43, T51, T54, T55, T56, T57, T67, T68, T70, T74);
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T43, T51, T52, T54, T55, T56, T57, T67, T68, T70, T74);
 those of gravel go to public/data/landuse.json (T53, T67).
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
@@ -70,6 +70,8 @@ YARDS = {
     "bays below the pre-school": [[(1616, 3420), (1651, 3435), (1649, 3439), (1614, 3425)]],
     "bays by the school's annexe": [[(1591, 3406), (1605, 3412), (1602, 3417), (1589, 3411)]],
     "yard behind the shop at the crossing": [[(742, 3862), (768, 3840), (777, 3851), (757, 3868), (752, 3874), (745, 3871)]],
+    # Guldheden (T52)
+    "Doktor Forselius Backe, along the curved slab": [[(654.7, 3216.2), (662.2, 3217.2), (662.2, 3223.0), (665.7, 3223.0), (668.1, 3213.3), (671.6, 3206.0), (675.0, 3199.9), (680.2, 3191.7), (687.2, 3196.9), (680.7, 3215.0), (677.2, 3226.3), (676.8, 3248.0), (679.8, 3261.8), (685.4, 3274.0), (692.4, 3284.4), (682.0, 3293.9), (675.9, 3298.6), (670.3, 3299.8), (662.9, 3287.0), (656.9, 3274.0), (652.7, 3256.6), (651.3, 3244.5), (652.4, 3228.9), (654.3, 3221.1)]],
     # Guldheden (T59): from the car park in the west to the turning place before the doors
     "care home on Doktor Allards gata": [[(545.5, 2537), (554.5, 2524.5), (563, 2531), (571.5, 2539.5), (577, 2543), (584, 2546), (589, 2550), (597, 2556), (604, 2560), (607, 2554), (625, 2566), (630, 2576), (637, 2581), (633, 2586),
         (622, 2583.5), (600, 2571.5), (580, 2560), (560, 2548)]],

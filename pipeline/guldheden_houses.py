@@ -21,6 +21,7 @@ GONE = [
     (853, -18064), (-2498, -23604),  # a small square with bicycle stands at Raketgatan; bushes behind a shed at Medicinaregatan
     (9912, -32012),  # an open yard behind a wall at Doktor Forselius backe
     (202, -21638),  # where Guldhedsskolan's new hall stands
+    (6585, -32195),  # three open bays by the garages, Doktor Forselius Backe
 ]
 
 # x, y in dm of the middle, class, height in dm from the street up: low houses half in the slope that the map calls offices, flat-roofed, with paving or a drive in front.
