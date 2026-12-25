@@ -10,10 +10,11 @@ import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, STRIPES, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
-import { awning, CANVAS as PLAIN, claddingOf, crownOf, flushFloor, houseOf, houseFront } from './shops/house.js';
+import { awning, CANVAS as PLAIN, claddingOf, crownOf, flushFloor, houseOf, houseFront, modelFront } from './shops/house.js';
 import { onAsphalt, onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
 import { furnishYards, LONG, SIX, TOP, yardMaterial } from './shops/yard-cafes.js';
+import { foldingChair, foldingPaint, foldingTable } from './shops/folding.js';
 import { drawLongTable, longTablesOf } from './shops/long-tables.js';
 import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
 import { hangFlags } from './shops/street-flags.js';
@@ -35,7 +36,7 @@ const VILLAS = new Set(['detached', 'semidetached_house', 'terrace', 'house', 'b
 // What the list of places has inside these gets no shop, here or next door: firms run from home (`house` also stands for old town houses with shops), cafés and copy rooms of a faculty.
 const WITHIN = new Set(['detached', 'semidetached_house', 'terrace', 'religious', 'university', 'college', 'library']);
 const SIGHTS = new Set(['historic_site', 'christian_place_of_worship']);
-const OWN_FRONT = new Set(['shops', 'arches', 'portal']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind)); // ground floors that districts/*-art.js draw whole
+const OWN_FRONT = new Set(['shops', 'arches', 'portal']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
 const BARE = new Set(['oceanen', 'yardEnd']); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
 // Opening hours, in groups: [closes, opens]. Closing takes an hour, each shop at its own moment, and so does opening.
 const HOURS = [[20.5, 7.5], [22, 6.5], [23, 10.5], [1.5, 10.5]];
@@ -528,6 +529,11 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     index.insert({ b, slots: null, top: null }, ...measure(b).box);
   }
 
+  // Bays that landmark models offer: they have windows and doors of their own. One bay, one metre wide: `door` is then its distance from the middle.
+  for (const { x, z, nx, nz, w, door, eave, head, axes } of ctx.modelShops ?? []) {
+    index.insert({ b: null, top: eave, slots: [{ x, z, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null, clad: null, house: { n: 1, bw: 1, door, rise: 0, stone: false, model: { head, axes } } }] }, x, z, x, z);
+  }
+
   const byType = {}, shops = [];
   const opened = new Grid(20);
   // Shops on two walls of an inner corner would cut through each other: each stands in front of the other.
@@ -673,7 +679,7 @@ function facadeSlots(ctx, { b }, runs) {
         if (n > 1) {
           const s = (k + n / 2) * bw, own = door >= k && door < k + n ? door - k : hash01(ax + k) < 0.5 ? 0 : n - 1;
           out.push({ x: ax + tx * s, z: az + tz * s, nx, nz, w: n * bw - 0.3, y: 0, drop: 0, head: 0, taken: false, street: null,
-            house: { n, bw, door: side > 0 ? own : n - 1 - own, base: house.base, stone: house.stone, arched: house.arched }, clad });
+            house: { n, bw, door: side > 0 ? own : n - 1 - own, base: house.base, stone: house.stone, wood: house.wood, arched: house.arched }, clad });
         }
         k += n || 1;
       }
@@ -757,7 +763,7 @@ function streetSide(ctx, s, e) {
   const ha = ctx.heightAt(s.x - hx + s.nx, s.z - hz + s.nz), hb = ctx.heightAt(s.x + hx + s.nx, s.z + hz + s.nz);
   s.y = Math.max(ha, hb); s.drop = Math.abs(ha - hb); s.lean = hb - ha;
   s.head = (e.top ??= eavesOf(ctx, e.b)) - s.y;
-  if (s.house) { // its ground floor may lie a few steps up, never below the street
+  if (s.house && !s.house.model) { // its ground floor may lie a few steps up, never below the street
     const rise = s.house.base - s.y;
     if (rise > (s.house.arched ? -0.1 : -0.35) && rise < 0.8 && s.head > (s.house.stone ? 3.7 : 3.2) + rise) s.house.rise = Math.max(0, rise);
     else if (s.house.arched) return { ok: false }; // no wide front in a wall of arches
@@ -914,8 +920,8 @@ function buildShop(t, panes, s, atlas, clear, inside) {
   const light = `rgb(${lamp * (1 - 0.1 * cool * cool) | 0},${lamp * (0.89 + 0.09 * cool) | 0},${lamp * (0.7 + 0.3 * cool) | 0})`;
   const shuts = shutsOf(s); // when in the closing hour this one clears up
   if (s.house) {
-    const top = houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h });
-    if (h('b') < 0.5) hangingSign(t, s, atlas, T, late, night, h, Math.max(2.9, top - 0.3));
+    const own = s.house.model, top = own ? modelFront(t, s, { atlas, T, shuts, h }) : houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h });
+    if (own || h('b') < 0.5) hangingSign(t, s, atlas, T, late, night, h, Math.max(2.9, top - 0.3));
     if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: doorOf(s) });
     else pavement(t, s, atlas, T, shuts, h);
     return;
@@ -1185,12 +1191,17 @@ function pavement(t, s, atlas, T, shuts, h) {
       if (clear(from + i * 0.5, 0.15)) bouquet(t, from + i * 0.5, s.level(from + i * 0.5, 0.45), 0.45, FLOWERS[(i + s.seed) % FLOWERS.length], s.seed + i);
     }
   } else if (seating) {
-    const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch');
+    const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch'), mixed = h('mx') < (s.house ? 0.5 : 0.15); // mixed: each piece has a paint and shape of its own choice
     for (const { u, y, d, third, long } of tables) {
       if (long) { drawLongTable(t, s, { u, y, d }, KINDS); continue; }
-      cafeTable(t, u, y, d, wood);
-      for (const side of [-1, 1]) cafeChair(t, u + side * CHAIR, y, d, side, seat);
-      if (third) cafeChair(t, u, y, d + CHAIR, 1, seat, true);
+      const chairs = [[u - CHAIR, d, -1], [u + CHAIR, d, 1]];
+      if (third) chairs.push([u, d + CHAIR, 1, true]);
+      if (mixed && h('mt' + u + d) < 0.6) foldingTable(t, { u, y, d }, foldingPaint(s, `${u},${d}`), KINDS); else cafeTable(t, u, y, d, wood);
+      for (const [cu, cd, side, out] of chairs) {
+        const own = mixed ? foldingPaint(s, `${cu},${cd}`) : seat;
+        if (mixed && h('mc' + cu + cd) < 0.7) foldingChair(t, { u: cu, y, d: cd }, side, own, KINDS, out);
+        else cafeChair(t, cu, y, cd, side, own, out);
+      }
     }
   }
   t.t = 0;

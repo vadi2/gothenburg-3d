@@ -12,6 +12,7 @@ import { BRONZES, JOHANNA, johannaWater, buildJohanna } from './landmarks-city/j
 import { KARL, MASKS, RIDER, buildKarl } from './landmarks-city/karl.js';
 import { PARK, bowlAt, buildPark, buildReliefs, parkRows, parkSolids, parkWater, wrestlersAt } from './landmarks-city/baltespannarna.js';
 import { PARK_FOUNTAINS, buildParkFountain, hedgeCore, hedgeRows, parkFountainWater } from './landmarks-city/park-fountains.js';
+import { NAIAD, buildNaiad } from './landmarks-city/mirror-pool.js';
 import { buildMasthuggTower } from './landmarks-city/masthugg-tower.js';
 import { GOTA, buildGotaplatsen, gotaLocal, gotaWorld } from './landmarks-city/gotaplatsen.js';
 import { bronzes as terraceBronzes } from './landmarks-city/square-details.js';
@@ -105,6 +106,7 @@ export default {
       core.position.copy(basin.position);
       group.add(core);
     }
+    site('Mirror pool, bronze', NAIAD.x, NAIAD.z, NAIAD.rot, circle(NAIAD.x, NAIAD.z, 0.5, 8), buildNaiad);
     const jets = solid(PARK.x, PARK.z, PARK.solid, 20), middle = () => ctx.heightAt(PARK.x, PARK.z);
     const park = site('Bältespännarparken', PARK.x, PARK.z, PARK.rot, jets, (p) => buildPark(THREE, p), middle);
     const reliefs = site('Bältespännarparken, reliefs', PARK.x, PARK.z, PARK.rot, jets, (p) => buildReliefs(THREE, p), middle);
