@@ -51,7 +51,8 @@ export const SVANGATAN = {
     for (const e of [-1, 1]) box(m + e * (b - 0.03) - 0.03, m + e * (b - 0.03) + 0.03, y, y + 1, front - 0.06, out);
     paint(JOINT); for (let u = m - b + 0.14; u < m + b; u += 0.14) flat(u, u + 0.02, y, y + 0.94, front + 0.006);
     paint(TRIM); box(m - b - 0.04, m + b + 0.04, y + 0.98, y + 1.05, front + 0.03, front - 0.1);
-    paint(SHEET); behind(pens, gable.map(([u, y]) => [m + (u - m) * 1.08, y + 0.05]), out + 0.14, -4.5);
+    const roof = gable.map(([u, y]) => [m + (u - m) * 1.08, y + 0.05]);
+    paint(SHEET); behind(pens, roof, out + 0.14, -4.5); behind(pens, roof.reverse(), out + 0.14, -4.5); // from above and from below
   },
   /** The shaped gable of brick above the eaves, `half` metres to each side of `m`, with a round window. It stands on the edge of the roof, `front` metres before the wall, clear of the eaves. */
   brickGable(pens, { m, half, hex, roof }, { eaves: e }) {
