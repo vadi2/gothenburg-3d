@@ -1,4 +1,4 @@
-// Solar panels read off the aerial photo (src/buildings/panels.js, districts/solar-west.js, grimmered-solar.js and grimmered-panels.js): a field lies on one slope, every line of
+// Solar panels read off the aerial photo (src/buildings/panels.js, districts/solar-west.js, grimmered-solar.js, grimmered-panels.js and others): a field lies on one slope, every line of
 // the lists still finds its house, and every house in them gets its panels in the game. And how houses and their steps stand on a slope. Without a browser, in a few seconds.
 // Usage: node tests/solar-panels.mjs
 import { readFileSync } from 'node:fs';
@@ -12,10 +12,11 @@ import { TileBuffer } from '../src/buildings/tile-buffer.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as NORTH } from '../src/buildings/districts/grimmered-solar.js';
 import { PANELS as SOUTH } from '../src/buildings/districts/grimmered-panels.js';
+import { PANELS as BRUNNSBO } from '../src/buildings/districts/brunnsbo.js';
 import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
-const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SLATTA_DAMM, ...GULMAREVAGEN];
+const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SLATTA_DAMM, ...GULMAREVAGEN, ...BRUNNSBO];
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js');
