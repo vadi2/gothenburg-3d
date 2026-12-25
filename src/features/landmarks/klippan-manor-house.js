@@ -23,7 +23,6 @@ export default [
 ];
 
 const pane = (f, e, t, y, w, h) => framed(f, e, t, y, w, h, SASH, WHITE);
-const under = (z) => EAVE + (TOP - EAVE) * (1 - Math.abs(z) / Z); // underside of the roof over a point of the gable
 
 function manor(p, f, drop) {
   const house = rect(-X, X, -Z, Z), [yard, porchEnd, garden, gable] = edges(house);
@@ -85,7 +84,7 @@ function yardDoor(p, f, drop) {
 
 /** The north-west end: a low boarded porch, and a wooden deck with rails and steps down towards the yard. */
 function northWest(p, f, drop) {
-  const { x1, z0, z1, top } = PORCH, ring = rect(X, x1, z0, z1), [yardSide, end, gardenSide] = edges(ring), D = DECK;
+  const { x1, z0, z1, top } = PORCH, ring = rect(X, x1, z0, z1), [, end, gardenSide] = edges(ring), D = DECK;
   f.walls(ring, D.y, top, BOARDS); f.band(ring, D.y, D.y + 0.12, 0.05, WHITE);
   f.window(...at(end, end.len / 2), ...end.n, D.y + 0.05, 1, 2.2, leaf); pane(f, gardenSide, gardenSide.len / 2, SILL, 0.8, 1.4);
   const up = top + 0.35, roof = rect(X, x1 + 0.3, z0 - 0.25, z1 + 0.25), lip = top - (0.35 * 0.3) / (x1 - X), y = (x) => (x > X ? lip : up); // at the corners: high against the house, `top` over the end wall

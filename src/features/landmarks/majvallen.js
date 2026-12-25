@@ -2,7 +2,7 @@
 // Outlines from the map, what the map lacks from the air photo of 2025, materials and parts from the city museum's report of 2018 (docs/reference/majvallen.md).
 // Guesses: heights to about half a metre, everything on the backs, how many windows the hall has, what is behind the glass. The signs and the score board carry no names.
 import { paint } from '../../core/landmark-kit.js';
-import { at, edges, rect, wall, windows } from './facade.js';
+import { at, boarded, edges, rect, wall, windows } from './facade.js';
 
 const RED = paint('#a2453b', 0), RED_BOARDS = paint('#a2453c', 'battens'), RED_SHADE = paint('#83352d', 0), WHITE = paint('#e4e3dc', 0), YELLOW = paint('#d8d694', 'battens'), FOOT = paint('#a9a69e', 'step');
 const BLACK = paint('#33363a', 'copper'), FELT = paint('#5b5f61', 'roofing'), GREY_WOOD = paint('#857d70', 'wood'), GREY_SHADE = paint('#6b645a', 0), DOOR = paint('#4a302a', 'wood'), STEEL = paint('#80868a', 0), IRON = paint('#3c4043', 0);
@@ -50,9 +50,9 @@ function club(p, f, drop, ground) {
   // The score hut stands on steel beams: red sheet, one window to the west, the score board and blank signs towards the pitch.
   const x0 = -18.8, x1 = -11.3, z0 = 0.8, front = 4.2, y0 = 0, eaves = 2.2, hut = rect(x0, x1, z0, front), H = edges(hut);
   for (const x of [x0 + 0.5, (x0 + x1) / 2, x1 - 0.5]) for (const z of [z0 + 0.3, front - 0.3]) { const g = ground(x, z) - 0.3; if (g < y0) p.box(0.3, y0 - g, 0.3, FOOT, x, (y0 + g) / 2, z); }
-  f.walls(hut, y0, eaves, RED_BOARDS); f.quad(IRON, ...hut.map(([x, z]) => [x, y0, z]), [0, -1, 0]);
-  windows(f, H[1], [[1.7, 0.75, y0 + 1, 0.9, white]]);
-  ridged(f, x0 - 0.3, x1 + 0.3, z0 - 0.35, front + 0.35, eaves, eaves + 0.55, BLACK, RED_BOARDS);
+  f.walls(hut, y0, eaves, RED); f.quad(IRON, ...hut.map(([x, z]) => [x, y0, z]), [0, -1, 0]);
+  H.forEach((e, i) => boarded(f, e, y0, eaves, RED_SHADE, i === 1 ? [[1.7, 0.75, y0 + 1, 0.9, white]] : []));
+  ridged(f, x0 - 0.3, x1 + 0.3, z0 - 0.35, front + 0.35, eaves, eaves + 0.55, BLACK, RED);
   const sign = (t, w, h, y, hex) => f.block(...at(H[2], t), ...H[2].n, w, y, y + h, 0.09, hex);
   sign(2.3, 1.9, 1.15, 0.85, NIGHT); for (const [t, y, digits] of [[1.75, 1.45, 1], [2.55, 1.45, 1], [2.15, 1.05, 2]]) for (let i = 0; i < digits; i++) f.block(...at(H[2], t + i * 0.3), ...H[2].n, 0.18, y, y + 0.32, 0.1, OCHRE);
   sign(2.4, 1.3, 0.6, 0.15, WHITE); sign(4.1, 1.1, 1.3, 0.6, WHITE); for (let i = 0; i < 3; i++) f.block(...at(H[2], 4.1), ...H[2].n, 0.9, 0.7 + i * 0.4, 0.95 + i * 0.4, 0.1, [BLUE, OCHRE, RED][i]); sign(5.3, 0.9, 0.5, 0.75, WHITE);

@@ -83,10 +83,10 @@ function house(p, f, drop, ground) {
   // Ends: smooth boards, pilasters at the corners and in the middle.
   for (const e of [east, west]) for (const t of [0.31, e.len / 2, e.len - 0.31]) if (e === east || t !== e.len / 2) f.block(...on(e, t), ...e.n, 0.62, F - 0.02, EAVE - 0.34, 0.09, TRIM);
   light(f, -A, 1.4, -1, 0, GROUND); for (const z of [4, 0.15]) light(f, A, z, 1, 0, UPPER);
-  const joints = (e, step, hex, w, d, clear) => { for (let t = step / 2; t < e.len; t += step) { let y = F; for (const [c, half, y0, y1] of [...clear.filter(([c, h]) => Math.abs(t - c) < h).sort((a, b) => a[2] - b[2]), [0, 0, EAVE - 0.34, 0]]) { if (y0 > y + 0.05) f.fine.block(...on(e, t + (d < 0.02 ? (hash01(t * 7.7) - 0.5) * 0.1 : 0)), ...e.n, w, y, y0, d, hex); y = Math.max(y, y1); } } };
+  const joints = (e, clear) => { for (let t = 0.135; t < e.len; t += 0.27) { let y = F; for (const [c, half, y0, y1] of [...clear.filter(([c, h]) => Math.abs(t - c) < h).sort((a, b) => a[2] - b[2]), [0, 0, EAVE - 0.34, 0]]) { if (y0 > y + 0.05) f.fine.block(...on(e, t + (hash01(t * 7.7) - 0.5) * 0.1), ...e.n, 0.012, y, y0, 0.004, SEAM); y = Math.max(y, y1); } } };
   const clear = (e, l) => l.map(([v, [y, h]]) => [Math.abs(e.n[1]) > 0.5 ? Math.abs(v - e.a[0]) : Math.abs(v - e.a[1]), W / 2 + 0.3, y - 0.18, y + h + 0.56]);
-  joints(front, 0.27, SEAM, 0.012, 0.004, [...clear(front, xs.flatMap((x) => (x ? [[x, GROUND], [x, UPPER]] : [[x, UPPER]]))), [A, 1.05, 0, F + 4.2]]);
-  joints(east, 0.27, SEAM, 0.012, 0.004, clear(east, [[1.4, GROUND]])); joints(west, 0.27, SEAM, 0.012, 0.004, clear(west, [[4, UPPER], [0.15, UPPER]]));
+  joints(front, [...clear(front, xs.flatMap((x) => (x ? [[x, GROUND], [x, UPPER]] : [[x, UPPER]]))), [A, 1.05, 0, F + 4.2]]);
+  joints(east, clear(east, [[1.4, GROUND]])); joints(west, clear(west, [[4, UPPER], [0.15, UPPER]]));
   // Garden side: boards with battens, a glazed porch.
   const low = [-9.7, -8.1, -4.8, 3.1, 5, 9], up = [-9.7, -8.1, -4.8, -2.3, 0.3, 3.1, 5.6, 9]; for (const x of low) light(f, x, -B, 0, -1, GROUND); for (const x of up) light(f, x, -B, 0, -1, UPPER);
   for (const s of [-1, 1]) f.block(s * (A - 0.12), -B, 0, -1, 0.24, F - 0.02, EAVE - 0.34, 0.06, TRIM);
@@ -179,7 +179,7 @@ function sheds(p, f, drop, ground) {
   { const q = X(7, 1.05), h = g + 3.75; p.box(0.5, 0.7, 0.5, RED, q[0], h, q[1]); } // hatch in the roof
   part(10.4, len, 0.5, D - 0.4, g, g + 2.35); cover(10.4, len, 0.5, D - 0.4, g + 2.35, g + 4.1, 12.1, 12.6);
   // The kiosk's hatch towards the square, with its shutter down.
-  { const q = X(len, 2.5), n = t; f.block(...q, ...n, 2.1, g + 0.97, g + 2.15, 0.04, TRIM); f.block(...q, ...n, 1.9, g + 1.05, g + 2.05, 0.06, FALU); for (let i = 0; i < 9; i++) { const c = X(len, 2.5 + (i - 4) * 0.21); f.fine.block(...c, ...n, 0.02, g + 1.05, g + 2.05, 0.065, BATTEN); } f.block(...q, ...n, 2.3, g + 0.9, g + 0.97, 0.28, TRIM); }
+  { const q = X(len, 2.5), n = t; f.block(...q, ...n, 2.1, g + 0.97, g + 2.15, 0.04, TRIM); f.block(...q, ...n, 1.9, g + 1.05, g + 2.05, 0.06, FALU); f.block(...q, ...n, 2.3, g + 0.9, g + 0.97, 0.28, TRIM); }
 }
 
 const BUSHES = [[6.4, -13.2, 1.5], [4.4, -14, 1.3], [-5.8, -14.2, 1.4]], BOX = [[-7.6, 6.6], [5.6, 6]]; // [x, z, height]; [middle, length] along the back

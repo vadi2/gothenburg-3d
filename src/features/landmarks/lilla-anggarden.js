@@ -5,7 +5,7 @@
 // Guesses: every window that is not on the yard front, how steep the roofs are, the stone foot in the west, and what stands under the red roof in the north. docs/reference/anggarden.md
 import { paint } from '../../core/landmark-kit.js';
 import { board, DOWN, field, ledge, UP } from './boards.js';
-import { at, edges, rect, ROOM } from './facade.js';
+import { edges, rect, ROOM } from './facade.js';
 
 const WHITE = paint('#e9e8e1', 'battens'), TRIM = paint('#f3f2ee', 0), GREEN = paint('#6a7f73', 0), GROOVE = paint('#46574e', 0), STONE = paint('#8f8a80', 'rubble'), STEP = paint('#a29d92', 'step');
 const MOSSY = paint('#9a7355', 'tile'), RED_TILE = paint('#b9694a', 'tile'), BROWN_TILE = paint('#b07a50', 'tile'), SHEET = paint('#93352e', 'roofing'), GUTTER = paint('#3b2f2a', 0), BRICK = paint('#9a5a45', 'brick');
@@ -68,7 +68,7 @@ const under = ({ ridge: [m, top], sides }) => (v) => { const [e, y] = sides[v < 
 const GABLES = [ // the walls that go on up into a roof: x, z of one lower corner, of the other, outwards, the roof
   [[-13.65, 12.25], [-6.2, 12.25], [0, 1], ROOFS.west], [[-13.65, NORTH], [-6.2, NORTH], [0, -1], ROOFS.west], [[13.35, NORTH], [13.35, FRONT], [1, 0], ROOFS.east], [[-2.3, NORTH], [-2.3, FRONT], [-1, 0], ROOFS.east],
   [[3.4, NORTH], [9.4, NORTH], [0, -1], ROOFS.north],
-].map(([a, b, n, roof]) => ({ a, b, n, len: Math.hypot(b[0] - a[0], b[1] - a[1]), k: n[0] ? 1 : 0, top: under(roof), ridge: roof.ridge[0] }));
+].map(([a, b, n, roof]) => ({ a, b, n, k: n[0] ? 1 : 0, top: under(roof), ridge: roof.ridge[0] }));
 
 function windows(f) {
   const low = (x, z, nx, nz, o) => f.window(x, z, nx, nz, 0.62, 1, 1.7, { ...WIN, ...TALL, ...o }), high = (x, z, nx, nz, o) => f.window(x, z, nx, nz, 3.5, 1, 1.3, { ...WIN, ...SHORT, ...o });
@@ -146,7 +146,6 @@ function porch(p, f, drop) {
   f.walls(PORCH, -drop, 0.2, STONE); f.walls(PORCH, 0.2, eave, WHITE);
   f.tri(WHITE, [x0, eave, z], [x1, eave, z], [m, top - 0.06, z], [0, 0, 1]);
   sheetGable(f, (u, v, y) => [m + u, y, v], x1 - m + o, FRONT, z + o, eave - 0.12, top, [0, 0, 1], (s) => [s, 0, 0]);
-  const [, east, front, west] = edges(PORCH);
   doorway(f, P, w, h);
   const cy = 1.62, q = 0.24;
   slanting(f, P, w, h, D, [cy, q]);
