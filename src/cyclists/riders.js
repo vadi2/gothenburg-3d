@@ -14,6 +14,9 @@ const DRIFT = 1.1;                // m/s to the side, to pass somebody
 const SIDES = [0, 0.35, 0.7, 1.05, 1.4, 1.8, 2.3, -0.3, -0.6]; // m to the left of the usual line, the best first
 const CLOSE = 3;                  // m ahead that have to be clear for whoever walks the bike round something
 const YIELD = 2.4;                // s: a car that will be here sooner is waited for
+const SLOW = 1;                   // m/s: a car that creeps up to people, or stands
+const halted = (c) => c.waits && c.speed < SLOW;
+const JAM = 20;                   // times that somebody looks ahead, 10 a second: so long before a car that stands on the path, and the bike is walked round it
 const at = [0, 0, 0, 0];
 
 /** Where the route of r is, `d` metres on: [x, z, dx, dz], and in at.e the edge it is on. */
@@ -59,7 +62,7 @@ function lead(r, other) {
 
 /** open(edge): can that edge be ridden? r.on: the edge where r is, r.route and r.s begin a little behind. */
 export function newRider(edge, s, random, open = () => true) {
-  const r = { route: [edge], on: edge, open, s: Math.max(0, s - MID), x: 0, z: 0, h: 0, v: 0, shift: 0, to: 0, limit: 99, sharp: 99, wait: 0, past: 0, over: 0, phase: 0, held: 0, stand: 0, crank: random() * 6.28, wheel: 0, roll: 0, push: true, height: null };
+  const r = { route: [edge], on: edge, open, s: Math.max(0, s - MID), x: 0, z: 0, h: 0, v: 0, shift: 0, to: 0, limit: 99, sharp: 99, wait: 0, past: 0, over: 0, phase: 0, held: 0, jam: 0, stand: 0, crank: random() * 6.28, wheel: 0, roll: 0, push: true, height: null };
   extend(r, random);
   middle(r, ends);
   r.x = ends[0]; r.z = ends[1];
@@ -75,7 +78,7 @@ function extend(r, random) {
 
 /**
  * Looks ahead and sets r.to (metres to the left of the usual line) and r.limit (m/s).
- * movers: [{ x, z, vx, vz, room, who }] near r, everybody but r; cars: [{ x, z, dx, dz, half, room, speed }]; post(x, z, dx, dz, y): does something stand there? Only what is at r's height, not on a bridge above it.
+ * movers: [{ x, z, vx, vz, room, who }] near r, everybody but r; cars: [{ x, z, dx, dz, half, room, speed, waits }], waits: stops for whoever is in front, as trams do not; post(x, z, dx, dz, y): does something stand there? Only what is at r's height, not on a bridge above it.
  * light(x, z, dx, dz, later): { green, phase } of the light there in so many seconds, for who crosses towards (dx, dz). null: no crossing with lights.
  */
 export function think(r, movers, cars, post, light = () => null) {
@@ -188,19 +191,38 @@ export function think(r, movers, cars, post, light = () => null) {
       for (const m of passed) if (!m.who && m.on > (r.past ? 0.75 : 0.3) && Math.abs(m.a) < 1 && Math.abs(m.off + r.shift) < 0.5) r.limit = Math.min(r.limit, Math.max(0, m.on - 0.6));
     }
   }
+  // A car stands across the path and waits for r, who waits for it: r walks the bike round it, if there is a way.
+  let round;
+  if (r.jam > JAM) {
+    const covered = (x, z, spare) => cars.some((c) => halted(c) && Math.abs((x - c.x) * c.dx + (z - c.z) * c.dz) < c.half + spare && Math.abs((x - c.x) * c.dz - (z - c.z) * c.dx) < c.room - 0.55 + spare);
+    const open = (shift, far, spare) => {
+      const now = r.shift;
+      let ok = true;
+      r.shift = shift;
+      for (let a = 0.4; a < far && ok; a += 0.4) { ridden(r, a, ends); ok = !covered(ends[0], ends[1], spare) && !stands(a, shift); }
+      r.shift = now;
+      return ok;
+    };
+    // Up to 0.4 m beside the path if need be. The line r is on already may be a little closer to the car: or r would go to and fro between two that are only just free.
+    const fits = (w) => (r.jam > 5 * JAM || free(w)) && open(w, 8, w === r.shift ? 0.15 : 0.3);
+    round = [r.shift, ...SIDES.filter(inside), left + 0.4, e.base - e.mid - e.half - 0.05].find(fits);
+    if (round !== undefined) { r.to = round; r.held = 0; r.limit = Math.min(r.limit, open(r.shift, CLOSE, 0.15) ? 1.2 : 0); }
+  }
   // Cars and trams: stop before the first place that one covers now or will soon. Whoever is on the way of one already gets off it.
   onRoute(r, MID);
   // Whoever is on a crossing already gets off it, and over the tracks or the other half of the street behind it.
   const on = light(r.x, r.z, at[2], at[3], 0);
   if (on) { r.over = OVER; r.phase = on.phase; } else if (r.over) r.over--;
+  let stood = false;
   for (let d = 0.8; d < 4 + r.v * 2.2; d += 1.2) {
     onRoute(r, MID + d);
     const x = at[0] - at[3] * (at.e.base - r.shift), z = at[1] + at[2] * (at.e.base - r.shift);
     const lamp = on ? null : light(x, z, at[2], at[3], d / Math.max(r.v, 1)), red = !!lamp && !lamp.green && !(r.over && r.phase === lamp.phase);
     let hit = red;
     for (const c of cars) {
+      if (round !== undefined && halted(c)) continue;
       const f = (x - c.x) * c.dx + (z - c.z) * c.dz, b = Math.abs((x - c.x) * c.dz - (z - c.z) * c.dx);
-      if (b < c.room && f > -c.half - 0.4 && f < c.half + 0.5 + c.speed * YIELD) { hit = true; break; }
+      if (b < c.room && f > -c.half - 0.4 && f < c.half + 0.5 + c.speed * YIELD) { hit = true; stood = halted(c); break; }
     }
     if (!hit) continue;
     if (d < 1.5 && (red ? (r.v * r.v) / 7 > d : r.v > 1)) break; // too late to stop, or better out of the way of a car
@@ -208,6 +230,7 @@ export function think(r, movers, cars, post, light = () => null) {
     r.limit = Math.min(r.limit, d < 2.2 ? 0 : Math.sqrt(3.4 * (d - 2)));
     break;
   }
+  r.jam = stood ? r.jam + (r.v < 0.3) : round !== undefined && cars.some((c) => halted(c) && Math.hypot(c.x - r.x, c.z - r.z) < c.half + 4) ? r.jam : 0;
 }
 
 /** One step of dt seconds; pace: the speed r likes, m/s. */
