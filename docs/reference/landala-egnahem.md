@@ -18,6 +18,13 @@ sides of it (Höjdmodell 2022).
 `pipeline/plot_edges.py`); fences among the villas are of wood, elsewhere of iron.
 
 **Measured too.** How high the eaves of every house are, in the base map; until 24 December they were all 4.8 m, and 9 m at the two rows. The two halves of a double house get the same.
+**The roofs, house by house** (`src/buildings/districts/landala-roofs.js`). Every roof was looked at by itself in the aerial photo of 2025 (25 cm to a pixel), turned so that its ridge lies level.
+*Seen:* which side has dormers, how many and how wide; the chimneys on the ridge, one or two, three on the long rows; roof windows; the copper-green dormer at 416,2171 and those with moss at 338,2253, 481,2375 and 457,2392; the
+gable to the south at 333,2197; the wing under red sheet at 443,2413; on the long rows the small round dormers, red on one and dark on the other, also over the hipped ends. A dormer here is low and wide, two windows
+side by side under tiles that run up into the slope; many houses have them on one side only. *From the map:* which roofs are broken. *From photos in the heritage report of the city's south (WSP, for Kulturmiljöunderlag), used as reference only:* the
+five houses of 1917 on Skjutbanegatan have a high foot of rough stone with cellar windows, and before one gable a timber porch with a little tiled gable, stairs down its side and a green door.
+*Guessed:* the other porches look like those: the photo shows only their small tiled roofs. Dormers in deep shade or under a tree (371,2217 to 395,2219 and 450,2221 on one side, 418,2245, 461,2241, 434,2366, 513,2318) follow the other half of the house or its neighbours.
+All roofs but those of the two long rows (0.8) rise 1.05 m for each metre from the eaves to the ridge, judged from the photos taken in the street; the lean of the aerial photo is too small here to measure it.
 **Assumed.** The red of the strips at the corners of the long rows. **Still wrong in the game.** The row at 492,2333 has new orange tiles on its southern quarter, from z 2340.
 
 **The gardens.** In all five aerial photos of 2017 to 2025 they are mostly grown over: about 11,700 of 27,000 m2 is dark or rough in nearly all of them, tall evergreens with bushes below; lawns are small.

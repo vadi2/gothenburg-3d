@@ -12,6 +12,7 @@ function sunDeck(x0, z0, x1, z1) {
   const long = Math.hypot(x1 - x0, z1 - z0), ox = (z0 - z1) / long, oz = (x1 - x0) / long;
   return { ...mossen, felt: '#a4abb0', noPlant: 1, solar: { at: [-2.55, 0, 2.55].map((o) => [x0 + ox * o, z0 + oz * o, x1 + ox * o, z1 + oz * o, 2.4]) } };
 }
+const careCourt = { style: LAMELLA, walls: ['#93705f'], roof: 'gabled', tiles: 1, felt: '#b0704f', plain: 1, sheetBy: { col: '#8996a0', at: [[592, 2517], [600, 2526], [606, 2518]] } };
 
 export const LOOKS = {
   // Doktor Linds gata: four slabs in red sheet on a rock, a strip of windows up the end walls, balconies of raw concrete.
@@ -47,9 +48,15 @@ export const LOOKS = {
   // Doktor Allards gata: the care home (1993) in flamed, pale red render with tiled wings and lower parts under blue-grey sheet, the students' wedge of grey-green
   // panels under a white roof, and the long pale house of Teknikparken with its green roof.
   careTile: { style: LAMELLA, walls: ['#93705f'], roof: 'gabled', tiles: 1, felt: '#a8705a', plain: 1 },
+  // Round the court the slopes are sheet, and at its corner stands a low square tower of it.
+  careCourt,
+  careCourtTower: { ...careCourt, tower: { ring: [600.5, -2537, 594, -2545.5, 602.5, -2552, 609, -2543.5], h: 11.4, wall: '#93705f', cap: '#8996a0', tent: { rise: 1.8, sheet: '#8996a0' } } },
+  careOctagon: { style: LAMELLA, walls: ['#93705f'], roof: 'flat', cap: '#78858d', deck: ['#78858d'], plain: 1,
+    tower: { ring: [566.2, -2518.3, 566.2, -2521.7, 568.6, -2524.1, 572, -2524.1, 574.4, -2521.7, 574.4, -2518.3, 572, -2515.9, 568.6, -2515.9], h: 9.6, ground: 1, wall: '#93705f', cap: '#8996a0', top: '#8996a0' } },
   careSheet: { style: LAMELLA, walls: ['#93705f'], roof: 'flat', cap: '#78858d', deck: ['#78858d'], plain: 1 },
-  wedge: { style: LAMELLA, walls: ['#969f9a'], roof: 'flat', cap: '#e4e4df', board: 0.45, deck: ['#d6d7d3'], plain: 1 },
-  wedgeEnd: { style: LAMELLA, walls: ['#d9d8dc'], roof: 'flat', cap: '#e4e4df', board: 0.45, deck: ['#d6d7d3'], plain: 1 },
+  wedge: { style: LAMELLA, walls: ['#969f9a'], roof: 'flat', cap: '#cfd1cd', board: 0.45, deck: ['#d6d7d3'], plain: 1, noPlant: 1,
+    solar: { at: [[555, 2575.8, 551.2, 2581.2, 3], [558.7, 2577.9, 553.7, 2585.4, 3], [562, 2580.4, 556.2, 2588.3, 3], [565.4, 2582, 558.6, 2591.7, 3]] } },
+  wedgeEnd: { style: LAMELLA, walls: ['#d9d8dc'], roof: 'flat', cap: '#cfd1cd', board: 0.45, deck: ['#d6d7d3'], plain: 1 },
   teknikpark: { style: MODERN, walls: ['#cdd1cb'], seed: 60, roof: 'flat', cap: '#87a094', board: 0.7, deck: ['#7f978b'] },
   // Doktor Westrings gata 21, "Borgen", a closed hexagon of yellow brick under tiles, and the rows of red brick round it. Walls and roofs from the city's
   // aerial photo of 2025, where the south fronts show.
@@ -94,7 +101,7 @@ const HOUSES = [
   [372, 2664, 'oliveRow'], [396, 2709, 'oliveRow'], [415, 2760, 'oliveRow'], [428, 2814, 'oliveRow'], [438, 2875, 'oliveRow'],
   [338, 2664, 'oliveRow'], [362, 2709, 'oliveRow'], [382, 2757, 'oliveRow'], [397, 2807, 'oliveRow'], [408, 2856, 'oliveRow'], [415, 2906, 'oliveRow'],
   [485, 2825, 'oliveRow'],
-  [583, 2520, 'careTile', 90, 1], [570, 2527, 'careSheet', 75, 1], [606, 2537, 'careTile', 90, 1], [605, 2516, 'careSheet', 75, 1], [590, 2538, 'careSheet', 75, 1], [618, 2554, 'careTile', 90, 1], [634, 2563, 'careTile'],
+  [583, 2520, 'careCourt', 90, 1], [570, 2527, 'careOctagon', 75, 1], [606, 2537, 'careCourtTower', 90, 1], [605, 2516, 'careSheet', 75, 1], [590, 2538, 'careSheet', 75, 1], [618, 2554, 'careTile', 90, 1], [634, 2563, 'careTile'],
   [555, 2581, 'wedge'], [571, 2593, 'wedgeEnd'], [670, 2532, 'teknikpark'], [673, 2447, 'scienceDark', 192, 1], [713, 2431, 'scienceBrown', 196, 1], // measured 13 m, but the game's ground is 3 m too high at the street
   [706, 2684, 'mossenSunNorth'], [723, 2725, 'mossenSunMiddle'], [736, 2767, 'mossenSunSouth'], [727, 2695, 'mossenGreen'], [742, 2739, 'mossenGreen'], [758, 2781, 'mossenSunLow'], [696, 2721.3, 'mossenCarport'], [702.4, 2744.8, 'mossenCarport'], [718.2, 2784, 'mossenCarport'],
   [451, 3113, 'yellowRow'], [423, 3088, 'yellowRow'], [394, 3064, 'yellowRow'], [367, 3041, 'yellowRow'], [339, 3019, 'yellowRow'],
