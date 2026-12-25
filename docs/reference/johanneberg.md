@@ -61,7 +61,8 @@ doors in the third and the last one, a grey eave, six wedge-shaped lanterns of g
 
 Behind Kårhuset the map has a house at 476,1998. It is an open white frame, 25 m by 7 m in five bays. **Read off its shadow:** 6 m high. **Assumed:** where its posts stand.
 What looks like more of the frame to the north of it in the aerial photo is its shadow on the paving: dark lines there, white ones on the frame.
-The dark field in the copper roof of the link beside it (425,1990) is no open pit either: it is the shadow of the raised part of that roof, 5 m due north, as the 11.5 m hall beside it throws one of 19 m.
+The dark field in the copper roof of the link beside it (425,1990) is no open pit either: it is the shadow of the raised part of that roof, 5 m due north, as the 11.5 m hall beside it throws one of 19 m. That part begins 10 m behind the street and runs to the southern wall.
+The pale field south of the sand-coloured roof of the power plant (607,2011) is no low roof but the wall of plates under it, seen at a slant: its lower edge lies on the outline.
 Fribergsgatan's middle house (1164,1964) has two broad dormers under pale sheet towards the west; the corner of the EDIT block (764,2148) two fields of pale green copper. **Seen** in the aerial photo of 2025, with the lean of each roof taken out.
 The tall houses at 730,2740 have rows of solar panels, the two northern wings plants.
 
