@@ -28,6 +28,7 @@ const cuts = (h, rings) => rings.map((ring) => ({ ring, h, wall: '#e8e7e2', cap:
 const tentBay = (x, z, r, h, ground) => ({ ring: [x, -z + r, x - r, -z, x, -z - r, x + r, -z], h, ground, wall: '#ece7da', cap: '#e4e6e4', tent: { rise: r * 0.9, sheet: '#dfe3e3' }, ...(ground ? {} : { blind: 1 }) });
 const TORP = '#e0dac9', torp = (more) => ({ style: STONE, hall: 2, walls: [TORP], tiles: 1, sheet: '#4a545b', cap: '#66736f', shut: 1, ...more }), hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], ...more });
 
+const RIDING_FALLS = { West: [3500, -458], East: [3700, -453], North: [3609, -300], South: [3615, -600] };
 const threeRoofs = (more) => render(['#ded5c0'], { roof: 'hipped', felt: '#cd7a4c', stack: 0, ...more });
 const field = (rows, cols, ...at) => ({ at, rows, cols, fill: [0.96, 0.96] }); // of solar cells, by its corners
 const FELT = '#66737b', PLANTED = '#86733f';
@@ -165,6 +166,9 @@ export const LOOKS = {
   kaCabin: { style: WOOD, walls: ['#8a4434'], tiles: 1, roof: 'gabled', pitch: 0.4, ridge: [0, 1], felt: '#c08a74' },
   // The camp site: service houses with one ridge from end to end under orange tiles, the play barn with solar cells to the south. Their walls: a guess.
   kaCamp: { style: WOOD, walls: ['#ece7da'], tiles: 1, roof: 'gabled', pitch: 0.4, ridge: [0.97, 0.24], felt: '#c98663' },
+  // The large riding hall and the low roofs that lean on it, the eastern one under pale sheet (pipeline/blocks/karralund.py); its walls are a guess.
+  kaRiding: hall('#bdbab0', { roof: 'gabled', pitch: 0.155, span: 30, ridge: [0.09, -1], sheet: '#5d6b72', blind: 1, gable: '#bdbab0' }),
+  ...Object.fromEntries(Object.entries({ West: '#66767f', East: '#cfdad6', North: '#66767f', South: '#7c8b92' }).map(([side, sheet]) => ['kaRiding' + side, hall('#bdbab0', { roof: 'skillion', pitch: 0.6, steep: 1, falls: RIDING_FALLS[side], sheet })])),
   kaPlayBarn: render(['#ece7da'], { roof: 'pyramidal', pitch: 0.45, felt: '#c4735a', cells: [
     { at: [[3735.3, 453.3], [3738.3, 448.7], [3736.3, 445], [3733, 447.3]], rows: 3, cols: 5, fill: [0.92, 0.92] },
     { at: [[3741.7, 452.7], [3748.3, 445.7], [3746.6, 443.4], [3740.5, 451]], rows: 2, cols: 8, fill: [0.92, 0.92] },
@@ -517,6 +521,21 @@ const HOUSES = {
   ],
   kaCamp: [
     [3751, 346], [3757, 344], [3742, 348], [3737, 349], [3722, 352], [3728, 351],
+  ],
+  kaRiding: [
+    [3612, 454],
+  ],
+  kaRidingWest: [
+    [3582, 458],
+  ],
+  kaRidingEast: [
+    [3641, 453],
+  ],
+  kaRidingNorth: [
+    [3609, 418],
+  ],
+  kaRidingSouth: [
+    [3615, 491],
   ],
   kaPlayBarn: [
     [3740, 444],
