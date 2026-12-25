@@ -30,7 +30,7 @@ YARDS = {
     "in front of the psychology institute, Linnéplatsen": [[(-783, 1901), (-769.5, 1902), (-764, 1918), (-765, 1927.5), (-775, 1926), (-777.5, 1939.5), (-787, 1937.5), (-785.5, 1915)]],
     "court of the psychology institute, Linnéplatsen": [[(-784.6, 1938), (-743.3, 1948), (-745.8, 1983.3), (-757.5, 1988.3), (-760, 1998), (-787.5, 2004), (-795, 2001), (-794, 1987.5), (-788.3, 1980), (-787.5, 1970)]],  # T47, off the photo of 2025
     # the margarine works at Olskroken (T41)
-    "in front of the four gables, Svangatan": [[(2147.6, -1449.1), (2152.5, -1475.6), (2143, -1466), (2136, -1456), (2132, -1448), (2130, -1441), (2146, -1438.5)]],
+    "in front of the four gables, Svangatan": [[(2147.6, -1449.1), (2152.5, -1475.6), (2145, -1468), (2148.8, -1464.2), (2149, -1461.3), (2147, -1450)]],  # what the map's own asphalt leaves out
     "court of the block of 1987, Ånäsvägen": [[(2260, -1439.6), (2288.3, -1434.4), (2290.8, -1448.1), (2262.5, -1453.3)]],
     # Brunnsbo (T72); the northern ones lie beyond the edge of the map, among the houses that beyond_edge.py brings in
     "Brunnsboskolan, court of the old wings": [[(134, -2634), (177, -2617), (148, -2566), (145, -2572), (114, -2586)]],

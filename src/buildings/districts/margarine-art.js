@@ -30,8 +30,8 @@ export const MARGARINE = {
       paint('#4a231b'); flat(m - 0.02, m + 0.02, FLOOR, top, 0.15);
       // A landing before the door, steps down from it, and a railing of iron.
       const n = 7, rise = FLOOR / n, low = FLOOR - (n - 1) * rise, wide = 1.3, out = steps === 'out';
-      paint(STONE); box(m - 0.9, m + 0.9, foot, FLOOR, wide);
-      for (let k = 1; k < n; k++) if (out) box(m - 0.9, m + 0.9, foot, FLOOR - k * rise, wide + k * 0.3, wide + (k - 1) * 0.3); else box(m + 0.9 + (k - 1) * 0.3, m + 0.9 + k * 0.3, foot, FLOOR - k * rise, wide);
+      paint(STONE); box(m - 0.9, m + 0.9, foot, FLOOR, wide); // the ground falls outwards: one step more that way
+      for (let k = 1; k < n + out; k++) if (out) box(m - 0.9, m + 0.9, foot, FLOOR - k * rise, wide + k * 0.3, wide + (k - 1) * 0.3); else box(m + 0.9 + (k - 1) * 0.3, m + 0.9 + k * 0.3, foot, FLOOR - k * rise, wide);
       paint('#1f2122');
       const post = (u, y, o) => box(u - 0.025, u + 0.025, y, y + 0.95, o + 0.025, o - 0.025);
       if (out) for (const u of [m - 0.85, m + 0.85]) { for (let k = 0; k < n; k++) post(u, FLOOR - k * rise, wide + k * 0.3 - 0.15); box(u - 0.025, u + 0.025, FLOOR + 0.92, FLOOR + 0.97, wide, 0.1);
