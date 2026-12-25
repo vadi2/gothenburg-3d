@@ -741,7 +741,7 @@ def main(out):
     beds = pieces(gravel, hard)
     kept = [a for a in layer["landuse"] if a["c"] != "gravel" or a["r"] in beds or not loose.contains(shape(a["r"]))]
     there = [a["r"] for a in kept]
-    layer["landuse"] = [a for a in kept if a["c"] != "bare" or shape(a["r"]).difference(plots).area > 2]  # not contains(), see below
+    layer["landuse"] = [a for a in kept if a["c"] != "bare" or not shape(a["r"]).representative_point().within(plots)]  # also those of an older outline
     layer["landuse"] += [{"r": r, "c": "gravel", "new": 1} for r in beds if r not in there]
     layer["landuse"] += [{"r": r, "c": "bare", "yard": mark, "new": 1} for mark, of in cleared.items() for r in pieces(of, unary_union([hard, *(cleared[4].values() if mark == 5 else [])]))]  # both kinds lie equally high
     pack.write_layer(out / "landuse.json", layer)
