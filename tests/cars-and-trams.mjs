@@ -44,4 +44,4 @@ try {
   const errors = await city.errors();
   check('no errors', !errors.length, errors.slice(0, 5).join(' | ') || 'none');
 } finally { await city?.close(); }
-process.exitCode = failed ? 1 : 0;
+process.exit(failed ? 1 : 0); // the page that run-all.mjs lends would keep it waiting
