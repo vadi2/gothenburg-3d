@@ -84,9 +84,9 @@ export default {
   order: 21, // after the streets
   async init(ctx) {
     const { byBuilding } = await loadPassages(ctx);
-    // A landmark that stands in for a house has no gateway unless one was cut out of it (landmarks/gateways.js).
+    // A landmark that stands in for a house has no gateway unless one was cut out of it (landmarks/gateways.js); Nordstan's model has its own.
     const standing = new Set((await ctx.load('buildings')).buildings);
-    for (const b of byBuilding.keys()) if (!standing.has(b) && !b.carved) byBuilding.delete(b);
+    for (const b of byBuilding.keys()) if ((!standing.has(b) || b.modelled && b.n !== 'Nordstan') && !b.carved) byBuilding.delete(b);
     const holes = new Map();
     ctx.addPassRule((x, z, c) => {
       if (c.kind !== 'building' || !c.data) return false;
@@ -105,45 +105,56 @@ export default {
 
     // Nordstan's streets are far wider than these runs, and lit: nordstan-inside.js draws them, and knows their roof.
     const drawn = new Map([...byBuilding].filter(([b]) => b.n !== 'Nordstan'));
-    const mesh = buildInteriors(ctx, drawn);
-    ctx.scene.add(mesh);
-    ctx.passages = { byBuilding, mesh };
+    ctx.passages = { byBuilding };
+    // The ground may rise under a house, its roof does not: the ceilings wait for the extruder, which works out how high they may reach.
+    let tops = new Map();
+    const limitOf = (b) => tops.get(b) ?? Infinity; // landmarks have heights of their own
+    const draw = () => {
+      tops = ctx.buildings?.gateTops ?? tops;
+      ctx.scene.add(ctx.passages.mesh = buildInteriors(ctx, drawn, limitOf));
+    };
+    if (ctx.buildings) ctx.background('passages', ctx.buildings.ready.then(draw)); else draw();
 
     // The camera keeps below the ceilings, and landings keep out of the houses above.
     const roofs = new Grid(20);
     for (const [b, { runs }] of drawn) for (const { p, r, h } of runs) for (let i = 0; i + 3 < p.length; i += 2) {
       const [ax, az, bx, bz] = [p[i], p[i + 1], p[i + 2], p[i + 3]];
-      roofs.insert({ ax, az, bx, bz, r2: r * r, h: passageHeight(h, b.h / 10), top: b.h / 10 },
+      roofs.insert({ b, ax, az, bx, bz, r2: r * r, h: passageHeight(h, b.h / 10), top: b.h / 10 },
         Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r);
     }
     ctx.addRoof((x, z) => {
-      for (const q of roofs.at(x, z)) if (distSqToSegment(x, z, q.ax, q.az, q.bx, q.bz) < q.r2) { const y = ctx.heightAt(x, z); return { under: y + q.h, top: y + q.top }; }
+      for (const q of roofs.at(x, z)) if (distSqToSegment(x, z, q.ax, q.az, q.bx, q.bz) < q.r2) {
+        const y = ctx.heightAt(x, z), under = Math.min(y + q.h, limitOf(q.b));
+        return under - y < HEADROOM ? null : { under, top: y + q.top };
+      }
       return null;
     });
   },
 };
 
 const LAMP_EVERY = 7; // m between the ceiling lamps, as in passage-look.js
+const HEADROOM = 2.2; // m, a lower ceiling than this is left without lamps, and the camera stays above it
 const FLOOR_Y = 0.2; // clears the streets, see ROAD_Y in roads.js
 const UP = [0, 1, 0], DOWN = [0, -1, 0];
 const CEILING = 1, SIDE = 2, GLASS = 3, IRON = 4; // what a vertex belongs to, see `bits` in the shaders
 
 /**
- * Side walls, ceiling and lamps of every passage, facing inwards, and a thin layer over the floor that carries its shade
+ * Side walls, ceiling (not above `limitOf` the house) and lamps of every passage, facing inwards, and a thin layer over the floor that carries its shade
  * and the light of the lamps. The shaders draw the materials from two attributes:
  *   aAt  = m along the passage, and m above the floor (walls) or from the middle (ceiling, floor)
  *   aRun = length, height, half width (cm), bits (kind, 8: open at the start, 16: at the end, 32: modern, 64: left side, seed * 128)
  */
-function buildInteriors(ctx, byBuilding) {
+function buildInteriors(ctx, byBuilding, limitOf) {
   const { THREE } = ctx, inside = new Quads(1 << 16), floor = new Quads(1 << 14);
   let count = 0, lamps = 0;
   for (const [b, { runs }] of byBuilding) {
     let rings = null;
-    const modern = !isOldHouse(b);
+    const modern = !isOldHouse(b), limit = limitOf(b);
     for (const run of runs) {
       count++;
       const pts = resample(run.p, 2), m = pts.length;
       const h = passageHeight(run.h, b.h / 10), r = run.r;
+      const room = (y) => Math.max(-0.3, Math.min(h, limit - y)); // from the ground at height y to the ceiling
       let length = 0;
       const at = pts.map(([x, z], i) => {
         const a = pts[Math.max(0, i - 1)], c = pts[Math.min(m - 1, i + 1)];
@@ -170,7 +181,7 @@ function buildInteriors(ctx, byBuilding) {
       };
       const side = (x0, z0, y0, u0, x1, z1, y1, u1, n, k) => {
         const q = inside.quad(n, cm, bits + k);
-        q(x0, y0 - 0.3, z0, u0, -0.3); q(x1, y1 - 0.3, z1, u1, -0.3); q(x1, y1 + h, z1, u1, h); q(x0, y0 + h, z0, u0, h);
+        q(x0, y0 - 0.3, z0, u0, -0.3); q(x1, y1 - 0.3, z1, u1, -0.3); q(x1, y1 + room(y1), z1, u1, room(y1)); q(x0, y0 + room(y0), z0, u0, room(y0));
       };
       for (let i = 0; i < m - 1; i++) {
         const p = at[i], q = at[i + 1];
@@ -182,7 +193,7 @@ function buildInteriors(ctx, byBuilding) {
         }
         const c = [[edge(i, 1), p.y, r], [edge(i + 1, 1), q.y, r], [edge(i + 1, -1), q.y, -r], [edge(i, -1), p.y, -r]];
         const top = inside.quad(DOWN, cm, bits + CEILING), ground = floor.quad(UP, cm, bits);
-        for (const [[x, z, u], y, v] of c) { top(x, y + h, z, u, v); ground(x, ctx.heightAt(x, z) + FLOOR_Y, z, u, v); }
+        for (const [[x, z, u], y, v] of c) { top(x, y + room(y), z, u, v); ground(x, ctx.heightAt(x, z) + FLOOR_Y, z, u, v); }
       }
       // Streets that stop inside the building end at a wall.
       for (const [e, open, dir] of [[at[0], run.open0, 1], [at[m - 1], run.open1, -1]]) {
@@ -195,7 +206,9 @@ function buildInteriors(ctx, byBuilding) {
         const u = (k + 0.5) * length / n;
         while (i < m - 2 && at[i + 1].u < u) i++;
         const p = at[i], q = at[i + 1], t = Math.min(1, (u - p.u) / (q.u - p.u || 1));
-        lamp(inside, p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t + h, p.z + (q.z - p.z) * t, cm, bits);
+        const y = p.y + (q.y - p.y) * t;
+        if (room(y) < HEADROOM) continue;
+        lamp(inside, p.x + (q.x - p.x) * t, y + room(y), p.z + (q.z - p.z) * t, cm, bits);
         lamps++;
       }
     }
