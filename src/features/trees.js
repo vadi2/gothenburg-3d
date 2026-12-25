@@ -112,7 +112,7 @@ export default {
         if (i % 500 === 499) yield;
         if (ctx.blockedAt(t.x, t.z)?.kind !== 'outskirts' && !byPlanks(t.x, t.z) && !onSlipway(t.x, t.z) && (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed))) trees.push(t);
       }
-      ctx.stats.treesTrimmed = yield* trimByWalls(trees, buildings, [...(ctx.modelled ?? []), ...(ctx.treeWalls ?? [])]); // the last: landmarks whose walls are not those of the map
+      ctx.stats.treesTrimmed = yield* trimByWalls(trees, [...buildings, ...(ctx.edgeHouses ?? [])], [...(ctx.modelled ?? []), ...(ctx.treeWalls ?? [])]); // the last: landmarks whose walls are not those of the map
       const tiles = yield* buildTiles(ctx, trees);
       const shapes = yield* buildShapes(ctx.THREE, DETAIL[ctx.quality].close);
       createMeshes(ctx, tiles, trees.length, photo, shapes);
@@ -537,12 +537,13 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
   for (const [x, z, s] of ctx.gardenTrees ?? []) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: s * (0.92 + lot() * 0.16), sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in the garden of a landmark
   // Sown by outskirts.js right beyond the map, where one rides so close that its simple models would show. They come late on a slow line.
   while (ctx.outskirtsComing) yield true;
-  for (const [x, z, , tall, spruce, luck, a] of ctx.edgeTrees ?? []) {
+  for (const [x, z, across, tall, spruce, luck, a] of ctx.edgeTrees ?? []) {
     if (++n % 200 === 0) yield;
     const sp = spruce ? SPRUCE : luck < BIRCHES ? BIRCH : LINDEN;
     const known = x > mask.minx && x < mask.maxx && z > mask.minz && z < mask.maxz; // the raster ends before the last of them
-    if ((known && !free(x, z, streetsAt(x, z))) || crowded(x, z, 2.2) || ctx.farLineAt?.(x, z)) continue; // the last: streets and paths out there
-    const k = bucket(x, z), t = { x, z, sp, s: tall / TOP[sp], sunk: 0, a, tint: (luck * 7) % 1, wide: 1, next: taken.get(k) };
+    if (!(known ? free : clear)(x, z, streetsAt(x, z)) || crowded(x, z, 2.2) || ctx.farLineAt?.(x, z, true)) continue; // the last: streets and paths out there
+    const s = tall / TOP[sp], wide = spruce ? 1 : Math.max(0.9, Math.min(1.4, across / (2 * REACH[sp] * s))); // no broader or slimmer than such a crown can be
+    const k = bucket(x, z), t = { x, z, sp, s, sunk: 0, a, tint: (luck * 7) % 1, wide, next: taken.get(k) };
     trees.push(t);
     taken.set(k, t);
   }

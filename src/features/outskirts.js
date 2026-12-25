@@ -2,7 +2,7 @@
 // The city is cut out along a straight line; this ring (pipeline/build_outskirts.py) is only ever seen from some way off, so a
 // house is a box with a roof and windows drawn by its shader, a tree is a trunk and a crown, and streets are plain ribbons
 // (the smallest only pixels in a map of the ground, but for those close to the edge). Hedges are kept as streets are.
-// The trees of the first metres (BY_MAP) are only sown here: trees.js plants them with its own models.
+// The trees of the first metres (BY_MAP) and near real houses are only sown here: trees.js plants them with its own models.
 // It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
 import { inReal, REAL } from '../core/beyond-edge.js';
 import { inflate } from '../core/unpack.js';
@@ -41,7 +41,7 @@ const ACROSS = [[-4497, -2369, 2], [-4464.5, -2334, 2], [-1984.5, 4850.5, 2]]; /
 const inside = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
 const TOUCH = [-0.3, 0, 0.3].flatMap((along) => [0, -0.3, 0.3].map((across) => [along, across])); // where such a house may meet a box, in parts of its length and depth
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
-const BY_MAP = 60;                     // m beyond the map and its strips: up to there trees.js plants what is sown here, for one gets close to them
+const BY_MAP = 60;                     // m beyond the map and its strips: up to there, and near real houses farther out, trees.js plants what is sown here, for one gets close to them
 const TREES = {                        // spacing of trees in the woods, m, up to so far beyond the map (then the last); beyond `simple` m
                                        // a simpler model; `all` of them up to so far, then fewer and fewer, `least` the smallest share
   standard: { spacing: [[200, 9], [700, 13], [Infinity, 21]], simple: 300, all: 700, least: 0.3, end: 3000 },
@@ -102,17 +102,19 @@ async function build(ctx, { add, pause: rest }) {
   };
 
   const map = await groundMap(ctx, data, pause);
-  await ctx.farHouses?.catch(() => {}); // no tree in them; without them their boxes stay
+  const far = await ctx.farHouses?.catch(() => null) ?? []; // no tree in them; without them their boxes stay
+  ctx.edgeHouses = far;
+  const byHomes = nearHomes([...far, ...(await ctx.load('buildings')).buildings], out);
   const onTrack = await ctx.farTracks?.catch(() => null); // beyond-rails.js; without its lines there are no tracks to keep clear
   // Not on a car park or school yard: of 27 trees sown there, next to the photo of 2025, hardly one stood where a real one does.
   const parks = await carParks([]).catch((e) => { console.warn('car-parks.json, for the trees outside the city:', e.message); return null; });
   const gardens = await ctx.load('garden-paving').then(pavedGardens, () => null); // lanes, drives and car parks beside houses
-  const beside = (x, z) => inGrid(x, z) && (out(x, z) < BY_MAP || REAL.some(([x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)) < BY_MAP));
+  const beside = (x, z) => inGrid(x, z) && (out(x, z) < BY_MAP || byHomes(x, z) || REAL.some(([x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)) < BY_MAP));
   ctx.edgeTrees = [];
   await sowTrees(ctx, data, cellAt, out, beside, (x, z) => onTrack?.(x, z) || gardens?.on(x, z) || parks?.on(x, z), pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
-  ctx.farLineAt = await farLines(data, out, pause);
+  ctx.farLineAt = await farLines(data, out, byHomes, pause);
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
   const edges = await ctx.load('plot-edges').catch(() => ({})); // without it the hedges stay as they are made up
@@ -280,15 +282,27 @@ function* mappedLines({ way, streets, unit, x0, z0 }) {
 const NEARBY = 160; // m beyond the map: as far as the allotments of the city reach
 const GARDENS = [[-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
 const byGardens = (x, z) => GARDENS.some((area) => inside(area, x, z));
-/** Gives a function: does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them. */
-async function farLines(data, out, pause) {
-  const spots = new Grid(8), near = ([x, z]) => { const d = out(x, z); return d > 0 && (d < NEARBY || byGardens(x, z)) && !inRealStreets(x, z); };
+/** Gives a function: does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them.
+ * homes: also near the real houses farther out, for the trees there. */
+async function farLines(data, out, byHomes, pause) {
+  const spots = new Grid(8), near = ([x, z], homes) => { const d = out(x, z); return d > 0 && (d < NEARBY || byGardens(x, z) || (homes && byHomes(x, z))) && !inRealStreets(x, z); };
   for (const [s, kind, mapped] of mappedLines(data)) {
     if (s % 200 === 199) await pause();
-    if (!mapped.some(([x, z]) => out(x, z) < 3 * NEARBY || byGardens(x, z))) continue; // points of a straight road can be far apart
-    for (const p of dense(mapped, 1)) if (near(p)) spots.insert([...p, data.widths[kind] / 2 + 0.8], ...p, ...p);
+    if (!mapped.some(([x, z]) => out(x, z) < 3 * NEARBY || byGardens(x, z)) && !dense(mapped, HOMES).some(([x, z]) => byHomes(x, z))) continue; // points of a straight road can be far apart
+    for (const p of dense(mapped, 1)) if (near(p, true)) spots.insert([...p, data.widths[kind] / 2 + 0.8], ...p, ...p);
   }
-  return (x, z) => near([x, z]) && spots.near(x, z, 7).some(([a, b, r]) => Math.hypot(a - x, b - z) < r);
+  return (x, z, homes = false) => near([x, z], homes) && spots.near(x, z, 7).some(([a, b, r]) => Math.hypot(a - x, b - z) < r);
+}
+
+const HOMES = 32; // m, the side of the squares below
+/** Gives a function: does a real house stand near here beyond the map, within some 30 to 60 m? Such houses are in buildings.json and far-houses.json. */
+function nearHomes(houses, out) {
+  const squares = new Set(), key = (i, j) => i * 4096 + j, at = (v) => Math.floor(v / HOMES) + 2048;
+  for (const { r: [ring] } of houses) for (let k = 0; k < ring.length; k += 2) {
+    const x = ring[k] / 10, z = -ring[k + 1] / 10;
+    if (out(x, z) > 0) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) squares.add(key(at(x) + i, at(z) + j));
+  }
+  return (x, z) => squares.has(key(at(x), at(z)));
 }
 
 const inRealStreets = (x, z) => REAL_STREETS.some((area) => inside(area, x, z));

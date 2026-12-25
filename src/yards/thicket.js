@@ -55,16 +55,16 @@ const LILACS = [
   [-105, 317.5, -96, 320, -90, 322, -116, 329, -116, 319], // under the south wall
   [-85, 269, -74, 275, -66, 274, -58, 269, -62, 262], // by the choir
 ];
-const CLINGING = WOODS[0]; // Skansberget: here every other bush may stand on rock as well, mapped or steep, and on the BANKS and the EVERGREEN one all may. Elsewhere none does
+const CLINGING = WOODS[0]; // Skansberget: here every other bush may stand on rock as well, mapped or steep, and on BANKS and EVERGREEN all may. Elsewhere none does
 const LILAC = 2.7; // m between them
 const STEP = 3.4, LEN = 2.6; // m between places, and along a row of two bushes
 // Linear, dark: they stand in shade.
 const SORTS = [
   { tint: [0.13, 0.24, 0.07], h: 2.2, wide: 1.5 }, { tint: [0.17, 0.29, 0.085], h: 1.5, wide: 1.35 }, { tint: [0.11, 0.2, 0.065], h: 2.8, wide: 1.6 }, { tint: [0.2, 0.31, 0.1], h: 1.1, wide: 1.2 },
 ];
-const CLOSED = new Set([...WOODS.slice(1, 7), ...BANKS, ...EVERGREEN]); // no gaps to walk through: Eriksberg's thickets and the banks
+const CLOSED = new Set([...WOODS.slice(1, 7), ...BANKS]); // no gaps to walk through: Eriksberg's thickets and the banks
 const TIGHT = 2.3; // m between places there
-const IVY = [{ tint: [0.1, 0.19, 0.06], h: 1.1, wide: 1.6 }];
+const IVY = [0.11, 0.2, 0.07]; // dark, evergreen
 const SUNNY = SORTS.map((s) => ({ ...s, tint: s.tint.map((v) => v * 1.4), h: s.h * 0.8 })); // on an open bank
 const LOW = [{ ...SORTS[1], h: 0.9 }, { ...SORTS[3], h: 0.6 }];
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
@@ -85,8 +85,18 @@ export function* placeThickets({ free, crowded, add }) {
       yield;
     }
   }
-  for (const ring of [...WOODS, ...HOLLOWS, ...BANKS, ...EVERGREEN]) {
-    const sorts = HOLLOWS.includes(ring) ? LOW : EVERGREEN.includes(ring) ? IVY : BANKS.includes(ring) ? SUNNY : SORTS, closed = CLOSED.has(ring), steep = BANKS.includes(ring) || EVERGREEN.includes(ring), step = EVERGREEN.includes(ring) ? 1.8 : closed ? TIGHT : STEP;
+  for (const ring of EVERGREEN) {
+    const xs = ring.filter((_, i) => !(i % 2)), zs = ring.filter((_, i) => i % 2);
+    for (let z = Math.min(...zs); z < Math.max(...zs); z += 1.3) {
+      for (let x = Math.min(...xs); x < Math.max(...xs); x += 1.3) {
+        const px = x + hash(x, z, 91) * 0.6, pz = z + hash(x, z, 92) * 0.6, a = hash(x, z, 93) * Math.PI;
+        if (inside(ring, px, pz) && free(px, pz, 0.6, true) && !crowded(px, pz, 0.8)) add(px, pz, Math.sin(a), Math.cos(a), 1.4, 'shrubs', 'thicket', 0, 0.9 + 0.4 * hash(x, z, 94)).tint = IVY;
+      }
+    }
+    yield;
+  }
+  for (const ring of [...WOODS, ...HOLLOWS, ...BANKS]) {
+    const sorts = HOLLOWS.includes(ring) ? LOW : BANKS.includes(ring) ? SUNNY : SORTS, closed = CLOSED.has(ring), steep = BANKS.includes(ring), step = closed ? TIGHT : STEP;
     const xs = ring.filter((_, i) => !(i % 2)), zs = ring.filter((_, i) => i % 2);
     for (let z = Math.min(...zs); z < Math.max(...zs); z += step) {
       for (let x = Math.min(...xs); x < Math.max(...xs); x += step) {
