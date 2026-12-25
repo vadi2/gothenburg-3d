@@ -9,7 +9,7 @@ import { onWall, rod } from './on-wall.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0], DOWN = [0, -1, 0];
 const PALE = paint('#b9b6ad', 'step'), FOOT = paint('#8f8c85', 'step'), POST = paint('#a3a097', 'step'), COPING = flat('#c9c9c4'), STEEL = flat('#9da3a3'), WHITE = flat('#dcdad2');
-const CEIL = flat('#5b5a55'), VOID = flat('#292a29'), LAMP = paint('#e2dfd1', 'paneLit'), DOOR = flat('#5d686b'), HUT = flat('#5f6466'), INSIDE = flat('#6f6e69');
+const CEIL = flat('#b4b2aa'), VOID = flat('#292a29'), LAMP = paint('#e2dfd1', 'paneLit'), DOOR = flat('#5d686b'), HUT = flat('#5f6466'), INSIDE = flat('#6f6e69');
 const RIM = 1.05, SLAB = 0.35, IN = 5.4, BAY = 2.5; // m: the parapet over each floor, the floor's edge under it, how far in one sees, a parking bay
 
 /** One front: a low wall at the ground, a parapet for each floor and posts between, with parked cars behind the lowest ones.
@@ -43,6 +43,11 @@ function floor(p, f, hex, x0, x1, z0, z1, y) {
   f.quad(CEIL, [x0, y - SLAB, z0], [x1, y - SLAB, z0], [x1, y - SLAB, z1], [x0, y - SLAB, z1], DOWN);
 }
 
+/** Lamps under the ceiling at `y`, in rows along z. */
+function lamps(f, y, xs, z0, z1) {
+  for (const x of xs) for (let z = z0; z < z1; z += 6) f.quad(LAMP, [x - 0.08, y - 0.03, z - 0.7], [x + 0.08, y - 0.03, z - 0.7], [x + 0.08, y - 0.03, z + 0.7], [x - 0.08, y - 0.03, z + 0.7], DOWN);
+}
+
 /** Bays on the roof along z, driven into along x: `x` their middle, `cars` where one stands. */
 function row(f, y, x, z0, z1, cars) {
   for (let z = z0; z < z1 + 0.1; z += BAY) f.fine.quad(WHITE, [x - 2.45, y + 0.015, z - 0.05], [x + 2.45, y + 0.015, z - 0.05], [x + 2.45, y + 0.015, z + 0.05], [x - 2.45, y + 0.015, z + 0.05], UP);
@@ -63,25 +68,27 @@ const lamp = (p, x, y, z) => { p.cyl(0.05, 0.07, 5, 8, STEEL, x, y + 2.5, z); p.
 const footOf = (p, ring) => Math.min(0, ...ring.map((v) => p.ground(...v))) - 0.6;
 
 // Almedalsvägen: the strip along the west side is the ramp from the roof, so the wall there sinks a storey towards the south.
-const A = [[0, 0], [0, 55.5], [-32.95, 55.5], [-32.95, 53], [-40.5, 53], [-40.5, 0]], SA = 3.15, ROOF_A = 2 * SA, SAND = paint('#a79f92', 'roofing');
+const A = [[0, 0], [0, 55.5], [-32.95, 55.5], [-32.95, 53], [-40.5, 53], [-40.5, 0]], SA = 3.15, ROOF_A = 2 * SA, SAND = flat('#8d8679');
 const LOW = ROOF_A - SA + RIM, sink = (z) => ROOF_A + RIM - SA * Math.min(1, Math.max(0, (z - 6) / 42)); // the top of the wall beside the ramp
 function almedal(p, f) {
   const foot = footOf(p, A), sides = edges(A), o = { n: 2, s: SA, foot };
-  front(f, sides[0], 0, { ...o, ways: [[22, 28]] });
-  front(f, sides[1], 1, { ...o, ways: [[11.5, 17], [25.5, 31]] });
+  front(f, sides[0], 0, { ...o, ways: [[22, 28.5], [40, 46.5]] });
+  front(f, sides[1], 1, o);
   front(f, sides[2], 2, o);
   front(f, sides[3], 3, { ...o, n: 1 });
   front(f, sides[5], 5, o);
   // West: an open storey, and over it the wall beside the ramp
-  front(f, sides[4], 4, { ...o, n: 1 });
+  front(f, sides[4], 4, { ...o, n: 1, ways: [[2.5, 8.5], [23.5, 36.5]] }); // measured from the south
   const cut = [0, 6, 48, 53];
   for (let k = 1; k < cut.length; k++) {
     const a = cut[k - 1], b = cut[k], q = (x, n) => f.quad(PALE, [x, LOW - 0.1, a], [x, LOW - 0.1, b], [x, sink(b), b], [x, sink(a), a], n);
     q(-40.5, [-1, 0, 0]); q(-40.26, [1, 0, 0]); f.quad(COPING, [-40.54, sink(a) + 0.01, a], [-40.54, sink(b) + 0.01, b], [-40.24, sink(b) + 0.01, b], [-40.24, sink(a) + 0.01, a], UP);
   }
-  p.prism([[-IN, IN], [-IN, 50], [-35, 47.6], [-35, IN]], 0, ROOF_A - 0.1, VOID, VOID);
+  p.prism([[-IN, IN], [-IN, 50], [-32.7, 50], [-32.7, IN]], SA - 0.1, ROOF_A - 0.1, VOID, VOID); // the ground floor is open from side to side: lanes cross it
+  for (const z of [6, 11, 34, 39, 52]) p.box(0.4, SA - SLAB, 0.4, POST, -15.6, (SA - SLAB) / 2, z);
   floor(p, f, SAND, -40.4, -0.1, 0.1, 53, SA); floor(p, f, SAND, -32.95, -0.1, 53, 55.4, SA);
   floor(p, f, SAND, -32.95, -0.1, 0.1, 55.4, ROOF_A); floor(p, f, SAND, -40.4, -32.95, 0.1, 6, ROOF_A);
+  lamps(f, SA - SLAB, [-9, -22, -33], 8, 50);
   ramp(p, f, SAND, -40.4, -32.95, 6, 48, ROOF_A, SA);
   rail(p, -32.85, 6, 55.4, ROOF_A, PALE);
   row(f, ROOF_A, -30, 7, 52, [9.5, 12.8, 17.3, 22.2, 24.9, 27.6, 30.2, 37, 39.8, 42.4, 48.2, 51.4]);
@@ -89,11 +96,11 @@ function almedal(p, f) {
   row(f, ROOF_A, -13, 4.3, 49.3, [13.4, 20.3, 25, 30.4, 33, 37.6, 40.3, 43, 45.6, 48.3]);
   row(f, ROOF_A, -2.6, 1.5, 54, [2.8, 5.3, 10.1, 15.4, 18, 22.9, 27.8, 32.7, 37.6, 42.7, 45.4, 48, 50.6, 53.2]);
   lamp(p, -30, ROOF_A, 3); lamp(p, -14.5, ROOF_A, 2);
-  for (const [x0, x1] of [[-17, -11.5], [-31, -25.5]]) p.box(x1 - x0, 0.12, 1.3, COPING, (x0 + x1) / 2, SA - 0.5, 56.1); // white canopies over the ways in from the south
+  for (const [x0, x1] of [[-17, -11.5], [-31, -25.5]]) p.box(x1 - x0, 0.12, 1.3, COPING, (x0 + x1) / 2, SA - 0.5, 56.1); // white canopies on the south wall
 }
 
 // Grafiska vägen: a narrow half in the north and a broad one in the south, whose western strip is the ramp from the roof. The lane goes through the ground floor from end to end.
-const B = [[0, 0], [0, 106.65], [-26.7, 106.65], [-26.7, 55.7], [-17.45, 55.7], [-17.45, 0]], SB = 2.95, ROOF_B = 5 * SB, GREY = paint('#77777a', 'roofing');
+const B = [[0, 0], [0, 106.65], [-26.7, 106.65], [-26.7, 55.7], [-17.45, 55.7], [-17.45, 0]], SB = 2.95, ROOF_B = 5 * SB, GREY = flat('#66676a');
 function grafiska(p, f) {
   const foot = footOf(p, B), sides = edges(B), o = { n: 5, s: SB, foot }, closed = { ...o, shut: 4 * SB + 0.1 };
   front(f, sides[0], 10, o);
@@ -101,10 +108,11 @@ function grafiska(p, f) {
   front(f, sides[2], 12, closed); front(f, sides[3], 13, closed);
   front(f, sides[4], 14, o);
   front(f, sides[5], 15, { ...o, ways: [[7, 14]] });
-  for (const [x0, x1, z0, z1] of [[-12, -IN, IN, 101.2], [-21.3, -12, 61.1, 101.2]]) p.prism([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], SB - 0.1, ROOF_B - 0.1, VOID, VOID); // the ground floor is open from side to side
+  for (const [x0, x1, z0, z1, top] of [[-12, -IN, IN, 101.2, ROOF_B], [-21.3, -12, 61.1, 101.2, ROOF_B - SB]]) p.prism([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], SB - 0.1, top - 0.1, VOID, VOID); // as above; the second stays under the ramp
   for (let k = 1; k <= 5; k++) { floor(p, f, GREY, -17.35, -0.1, 0.1, 106.55, k * SB); if (k < 5) floor(p, f, GREY, -26.6, -17.35, 55.8, 106.55, k * SB); }
   floor(p, f, GREY, -26.6, -17.35, 55.8, 61, ROOF_B);
   for (let z = 6; z < 102; z += 7.5) for (const x of z > 58 ? [-5.2, -17.4] : [-5.2]) p.box(0.4, SB - SLAB, 0.4, POST, x, (SB - SLAB) / 2, z);
+  lamps(f, SB - SLAB, [-8, -14], 8, 102); lamps(f, SB - SLAB, [-22], 62, 102);
   ramp(p, f, GREY, -26.6, -17.45, 61, 98, ROOF_B, SB);
   rail(p, -17.35, 61, 106.5, ROOF_B, PALE);
   row(f, ROOF_B, -14.7, 4, 46.5, [25.9, 31.1, 35.9, 41]);
@@ -115,16 +123,16 @@ function grafiska(p, f) {
     q(0.08, z - 1.4, z + 1.4); f.fine.quad(WHITE, [x - 0.35, y, z + way * 0.9], [x + 0.35, y, z + way * 0.9], [x, y, z + way * 2.1], [x, y, z + way * 2.1], UP);
   }
   // The stair house, with its door to the south
-  const hut = [[-17.4, 47.7], [-11.9, 47.7], [-11.9, 54.7], [-17.4, 54.7]], top = ROOF_B + 2.9;
-  p.prism(hut, ROOF_B, top, PALE, HUT); f.band(hut, top - 0.1, top + 0.12, 0.08, COPING);
+  const hut = [[-17.4, 47.7], [-11.9, 47.7], [-11.9, 54.7], [-17.4, 54.7]], high = ROOF_B + 2.9;
+  p.prism(hut, ROOF_B, high, PALE, HUT); f.band(hut, high - 0.1, high + 0.12, 0.08, COPING);
   f.quad(DOOR, [-15.2, ROOF_B, 54.73], [-14.2, ROOF_B, 54.73], [-14.2, ROOF_B + 2.1, 54.73], [-15.2, ROOF_B + 2.1, 54.73], [0, 0, 1]);
-  p.box(0.7, 0.5, 0.7, STEEL, -13.6, top + 0.25, 49.6);
+  p.box(0.7, 0.5, 0.7, STEEL, -13.6, high + 0.25, 49.6);
   const e = edges(B)[0], w = onWall(f, e, 0, 1); // the railing on the parapet towards the railway
   for (let t = 0.2; t < e.len; t += 2.1) rod(f.fine, w.P(t, ROOF_B + RIM, -0.1), w.P(t, ROOF_B + RIM + 0.35, -0.1), 0.02, STEEL);
   rod(f.fine, w.P(0, ROOF_B + RIM + 0.35, -0.1), w.P(e.len, ROOF_B + RIM + 0.35, -0.1), 0.03, STEEL);
 }
 
 export default [
-  { name: 'Car park, Almedalsvägen', at: [2085, 2415], origin: [2090.5, 2383], heading: 24.72, door: [-14, 57], fine: true, gates: false, build: almedal },
+  { name: 'Car park, Almedalsvägen', at: [2085, 2415], origin: [2090.5, 2383], heading: 24.72, door: [-14, 57], fine: true, build: almedal },
   { name: 'Car park, Grafiska vägen', at: [2200, 2660], origin: [2188.3, 2607.3], heading: 20.47, door: [-11.5, 108.5], fine: true, build: grafiska },
 ];

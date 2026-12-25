@@ -12,10 +12,10 @@ Two open car parks in storeys, which the game drew as closed houses with windows
 | Roof | sand-coloured concrete, four rows of bays, 49 cars, two lamp posts | grey asphalt, three rows of bays, 7 cars, a stair house at 2193,2660, arrows on the lanes |
 
 Bays, cars and colours of the roofs are read off the city's aerial photo of 2025. The photo of the second leans: its roof lies 3 to 4 m too far to the east there.
-A lane goes through the ground floor of the second from end to end (OpenStreetMap: 2.1 m high), and one can ride it.
+A lane goes through the ground floor of the second from end to end (OpenStreetMap: 2.1 m high), and others cross that of the first from Almedalsvägen; one can ride them. The ways in are where they meet the walls.
 
-**Not known:** what the fronts look like. No photo with an open licence and no description was found. The game has parapets of pale concrete with posts between, the plainest form there is. Where the ways in
-of the first one are is a guess too: two in the south, under the white canopies that the aerial photo shows, one in the east from Almedalsvägen.
+**Not known:** what the fronts look like. No photo with an open licence and no description was found. The game has parapets of pale concrete with posts between, the plainest form there is. The white canopies
+on the south wall of the first are in the aerial photo; what is under them is not known.
 
 ## Beside them
 
