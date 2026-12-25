@@ -30,6 +30,7 @@ import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { DROP, lowWater, pileFoot } from '../core/low-water.js';
 import { atSteps, drawSteps } from '../bridges/water-steps.js';
 import { onNewEdge } from '../landmarks/flood-wall.js';
+import { drawFlushEdge, RISE } from '../bridges/flush-edge.js';
 import { drawBank, drawTownWall, planMoat } from '../bridges/moat.js';
 import { byStep, drawCorner, EDGE, HOLE, inCorner, lampsAbove, outside } from '../bridges/moat-steps.js';
 import { buildShore } from '../bridges/shore.js';
@@ -1348,15 +1349,12 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
       const planks = planksAt((ax + bx) / 2, (az + bz) / 2);
       if (planks !== null) { drawPlankEdge(structure, [ax, az], [bx, bz], [pa, qa], [pb, qb], ground, foot, planks, [IN, OUT, edgeTop]); continue; }
       const steps = atSteps((ax + bx) / 2, (az + bz) / 2), flush = onNewEdge((ax + bx) / 2, (az + bz) / 2);
-      const y = steps || flush ? e.g + 0.03 : edgeTop; // no raised stone at the head of steps
+      const y = steps ? e.g + 0.03 : flush ? e.g + RISE : edgeTop; // no raised stone at the head of steps
       if (steps) drawSteps(structure, [ax, az], [bx, bz], [e.nx, e.nz], { g: e.g, top: edgeTop, out: IN, foot }, posts);
       structure.quad(aix, foot, aiz, bix, foot, biz, bix, y, biz, aix, y, aiz, 'granite');
       if (flush) {
-        structure.quad(aix, y, aiz, bix, y, biz, box, ground(box, boz) + 0.005, boz, aox, ground(aox, aoz) + 0.005, aoz, 'dressed'); // falls 2.5 cm to the setts, without a rim
-        // Where the raised kerb goes on, it shows its end.
-        const raised = (o, x, z) => o ? !onNewEdge(o.mx, o.mz) : !onNewEdge(x, z);
-        if (raised(!k && ends.get(key(ax, az)), ax - dx / 2, az - dz / 2)) structure.quad(aox, e.g, aoz, aix, e.g, aiz, aix, edgeTop, aiz, aox, edgeTop, aoz, 'granite');
-        if (raised(k === n - 1 && starts.get(key(bx, bz)), bx + dx / 2, bz + dz / 2)) structure.quad(bix, e.g, biz, box, e.g, boz, box, edgeTop, boz, bix, edgeTop, biz, 'granite');
+        const beyond = [!k && ends.get(key(ax, az)), k === n - 1 && starts.get(key(bx, bz))];
+        drawFlushEdge(structure, { ai: [aix, aiz], bi: [bix, biz], ao: [aox, aoz], bo: [box, boz], street: e.g, kerb: edgeTop, raised: beyond.map((o) => o && !onNewEdge(o.mx, o.mz)) }, ground);
       } else {
         const ga = Math.min(e.g, ground(aox, aoz)) - 0.1, gb = Math.min(e.g, ground(box, boz)) - 0.1;
         structure.quad(aix, y, aiz, bix, y, biz, box, y, boz, aox, y, aoz, 'granite');
