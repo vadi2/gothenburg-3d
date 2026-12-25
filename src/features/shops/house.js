@@ -71,13 +71,13 @@ function stacksOf(b) {
     if (floors < 3 || floors > 13) return [];
     rows = [[null, balconySides(r).sides]];
   }
-  const out = [];
+  const out = [], spare = b.doors?.length ? 1.7 : 0; // m: beside a door that a map has, windows and balconies move by up to half a bay
   for (const [own, sides] of rows) {
     const every = own?.every ?? (j < 0.5 ? 3 : 4), from = own?.from ?? 1;
     for (const i of sides) {
       const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays;
       const only = own?.at?.map((p) => Math.floor(p * bays)) ?? (own?.pairs && pairBays(L, bays, own.pairs)), end = Math.max(2, from ? bays - 1 : bays);
-      for (let q = from; q < end; q += every) if (!only || only.includes(q)) out.push([r[i] + dx * (q + 0.5) / bays, -r[i + 1] - dy * (q + 0.5) / bays, (own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46)) + 0.1]);
+      for (let q = from; q < end; q += every) if (!only || only.includes(q)) out.push([r[i] + dx * (q + 0.5) / bays, -r[i + 1] - dy * (q + 0.5) / bays, (own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46)) + 0.1 + spare]);
     }
   }
   return out;

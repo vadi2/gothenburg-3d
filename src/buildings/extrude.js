@@ -355,7 +355,7 @@ export const extruder = {
           const blind = !ri && (look?.blind || isEnd(r, i, L)); // the windowless end of a slab
           const plain = blind && b.doors; // a door in it stands in a wall of one floor, so that no window comes over it
           const wall = { ax, ay, dx, dy, L, bays: plain ? Math.floor(L / BAY[LAMELLA] + 0.25) : bays, reach: office && !blind ? (span - 1) / 2 : 0, base, eaves, fh: eaves / floors, floors: plain ? 1 : floors, heightAt: ctx.heightAt, clear: (at) => clearIn(r)(i, at, plain ? Math.floor(L / BAY[LAMELLA] + 0.25) : bays),
-            exact: !gates.length && !look?.row && !look?.dress && !look?.stairwell && !look?.art }; // those are drawn over the wall in bays of their own
+            exact: !gates.length && style !== STONE && style !== LANDSHOVDING && style !== WOOD && !look?.row && !look?.dress && !look?.stairwell && !look?.art }; // shops (houseOf in shops/house.js) and those fronts are fitted to even bays
           const mapped = b.doors && wall.bays && !fire ? doorsOnWall(b.doors, wall).filter((o) => !gates.some((q) => o.s1 > q[0] && o.s0 < q[1])) : NO_GATES;
           const { place, bay: inBays } = mapped.length ? bayWarp(mapped) : EVEN;
           if (b.doors && bays && !fire && !blind && !gates.length) blanks = sunkBays(wall, place);
@@ -426,7 +426,7 @@ export const extruder = {
             if (atStreet(rise)) entrances.push(ax + dx * m, -ay - dy * m);
           }
           // Stretches in another colour: a strip of windows up a closed end wall, or pale parts at the bends of a long front.
-          const parts = !ri && !fire && (
+          let parts = !ri && !fire && (
             blind ? (L > 1.2 && L < look.stairs?.under ? look.stairs : look.strip)
             : look?.clad ? cladding(look.clad, outer, ax, ay, dx, dy, L)
             : look?.stairLine ? stairLine(look.stairLine, L)
@@ -434,6 +434,7 @@ export const extruder = {
             : look?.stretch ? stretchOf(look.stretch, dx, dy, L)
             : null
           );
+          if (parts && mapped.length && (blind || look.clad || look.stairLine) && !parts.at) parts = { ...parts, from: inBays(parts.from), to: inBays(parts.to) }; // those are measured on the wall itself
           const plainYard = look?.streetFoot === 2 && !!look.clad && !!parts; // no `foot` under what its walls towards the yard are clad in
           if (parts) cuts = [...new Set([...cuts, ...(parts.at?.flat() ?? [parts.from, parts.to])])].sort((p, q) => p - q);
           if (wells) cuts = [...new Set([...cuts, ...wells.flatMap((b) => [b / bays, (b + 1) / bays])])].sort((p, q) => p - q);
