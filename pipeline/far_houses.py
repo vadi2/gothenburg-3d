@@ -7,6 +7,7 @@ Everything else is as for the houses west of there, see beyond_edge.py: outlines
 A wide house whose roofs lie more than 3 m apart, as at the hospital, is cut along the roof outlines of the base map.
 Garages, sheds, annexes and what else Overture Maps lacks come off the base map as well, see small().
 One house a line: r, h, c, e, g, ro as in buildings.json, k the colour of the roof, d the way the doors of a garage face, towards its street, and that of a shed against a house, away from it (0 to 7, eighths of a turn from east over north).
+A home in a row of Robertshöjd has t, its place in the row from left to right seen from its front, and d for the way that front looks, see homes().
 """
 import json, pathlib, sys
 
@@ -39,6 +40,10 @@ ADDED = [[[50035, 14678, 50036, 14586, 50453, 14586, 50450, 14678]],  # outlines
          [[50923, 12995, 51045, 12995, 51045, 12905, 50923, 12905]]]  # and the dark one beside its western end, not on the base map either
 
 EXACT = (5465, 952, 5562, 1092)  # m east and north, a box: white houses in steps, each with a roof of one slope. The map has one outline for each group, the base map one for every roof, with the height of each corner
+ROWS = {7: [(5573.4, -955.4), (5599.7, -939.1), (5555.7, -899), (5585.9, -881), (5529.2, -814.6), (5577.1, -786.1), (5512.3, -758), (5626.6, -756), (5560.1, -729.5), (5609.9, -699.5), (5485.1, -672), (5542.5, -639.2), (5590.4, -610.4)],
+        3: [(5619.6, -927.4), (5605.6, -869.5), (5549.1, -802.6), (5596.9, -773.9), (5531.9, -746.1), (5646.4, -744.2), (5580.2, -717.3), (5629.7, -687.9), (5505.1, -660.1), (5562.3, -627.4), (5610.2, -598.6)],
+        1: [(5741.2, -1070), (5710.6, -1054.6), (5680.1, -1038.8), (5652.1, -1022.5), (5638.1, -996.2)]}  # x, z: the 29 rows of Robertshöjd by the way their fronts look, eighths of a turn from east over north: where the sheds are
+END, HOME = 7.8, 5.6  # m: how wide the homes at the ends of such a row are, and the six between them, by their chimneys and the steps in the roof
 HUT, SLIM = 8, 2.2  # m2 and m: the smallest roof of the base map that becomes a house of its own, and how wide it is at least
 BESIDE, ROOM = 0.4, 25  # m: a roof that near to a house is an annexe of it; m2: or a shed against its wall, if it is smaller than this
 GARAGE, DRIVE, LOW = (11, 70), 9, 45  # m2, m from the middle line of a street to its nearest wall, and dm: those are garages, the others sheds; none is higher
@@ -96,6 +101,26 @@ def exact(shapes, corners, tree):
     return out
 
 
+def homes(b):
+    """The eight homes of one of the ROWS, or the house as it is."""
+    d = next((way for way, places in ROWS.items() if named(b, places)), None)
+    if d is None:
+        return [b]
+    front, best = np.array([np.cos(d * np.pi / 4), np.sin(d * np.pi / 4)]), None
+    p = np.array(edge.outline(b).minimum_rotated_rectangle.exterior.coords[:4])
+    for i in range(4):  # the side that looks the way of the front, from left to right
+        q = np.roll(p, -i, axis=0)
+        along = q[1] - q[0]
+        score = float(np.dot(front, [along[1], -along[0]]))
+        if best is None or score > best[0]:
+            best = score, q
+    a, z, y, c = best[1]  # left and right end of the front, right and left end of the back
+    long = END * 2 + HOME * 6
+    cuts = [0, *((END + HOME * i) / long for i in range(7)), 1]
+    at = lambda s, e, k: [round(v * 10) for v in (s + (e - s) * k).tolist()]
+    return [{**b, "c": "terrace", "r": [at(a, z, k) + at(a, z, m) + at(c, y, m) + at(c, y, k)], "d": d, "t": i} for i, (k, m) in enumerate(zip(cuts, cuts[1:]))]
+
+
 def turn(a, b):
     """The way from one point to another, in eighths of a turn from east over north."""
     return round(np.arctan2(b.y - a.y, b.x - a.x) / (np.pi / 4)) % 8
@@ -123,6 +148,9 @@ def small(shapes, found, source, area):
             taken.append(p)
             away = lambda from_: turn(shapely.ops.nearest_points(p.centroid, from_)[1], p.centroid)
             if by.distance(p) < BESIDE:
+                row = next((h for h in found if "t" in h and edge.outline(h).distance(p) < BESIDE), None)
+                if row and p.area < ROOM and (away(by) - row["d"] + 1) % 8 < 3:
+                    continue  # the shed before a home of the ROWS: its look has one for each
                 b.update(d=away(by)) if p.area < ROOM else b.update(c="annexe")
             elif p.area > LEAST:
                 b["c"] = None
@@ -144,10 +172,15 @@ def read(raw, survey, name, area):
     tree = shapely.STRtree(shapes)
     ours = shapely.box(area[0], area[1], area[2], area[3])
     drawn = [{"r": r, "h": 28, "c": None, "g": 1} for r in ADDED if ours.contains(edge.outline({"r": r}))]
-    found = drawn + [p for b in edge.houses(source, area) if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in parts(b, shapes, corners, tree)]
+    found = drawn + [p for b in edge.houses(source, area) if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in parts(b, shapes, corners, tree) for p in homes(p)]
     for i, h in heights.measure(found, survey).items():
         found[i].update(h=round(h * 10), e=1)
         found[i].pop("g", None)
+    rows = [b for b in found if "t" in b]
+    for row in (rows[i:i + 8] for i in range(0, len(rows), 8)):  # one straight eaves on the base map, or with a step that the ground takes as well
+        level = round(float(np.median([b["h"] for b in row if "e" in b])))
+        for b in row:
+            b.update(h=level, e=1)
     for b in found:
         if "e" not in b and not b.get("c") and edge.outline(b).area < SHED:
             b.update(h=28, g=1)
