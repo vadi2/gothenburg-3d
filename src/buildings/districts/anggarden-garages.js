@@ -15,7 +15,7 @@ const GARAGES = [
   [-1284, 3208, garage(CREAM, [-0.88, -0.47]), 'V'],
   [-1276, 3150, garage(RED, [0.45, -0.89], { roof: 'hipped' })],
   [-1219, 3278, garage(WHITE, [0.15, -0.99], dark)],
-  [-965, 2948, garage(CREAM, [-0.77, -0.64], dark)],
+  [-965, 2948, garage(CREAM, [-0.77, -0.64], { ...dark, street: 1 })],
   [-1005, 3028, garage(WHITE, [-0.27, -0.96], flat('#b4c6ca', '#c3d2d6'))],
   // The map does not say what these are; each stands at the end of a drive or by a yard.
   [-1199, 3182, garage(WHITE, [-0.96, -0.27]), 'V'],
