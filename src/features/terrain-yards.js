@@ -15,8 +15,9 @@ import { DEPOTS } from '../yards/goods-rows.js';
 import { GOODS as BRUNNSBO_GOODS, PAINTS, WORKS as BRUNNSBO_WORKS } from '../yards/brunnsbo-works.js';
 import { GOODS as SLATTA_GOODS, WORKS as SLATTA_WORKS } from '../yards/slatta-damm-works-yard.js';
 import { GOODS as TUVE_GOODS, WORKS as TUVE_WORKS } from '../yards/tuve-works-yard.js';
+import { GOODS as TUVEVAGEN_GOODS, WORKS as TUVEVAGEN_WORKS } from '../yards/tuvevagen-works-yard.js';
 
-const GOODS = [...BRUNNSBO_GOODS, ...SLATTA_GOODS, ...TUVE_GOODS], WORKS = [...BRUNNSBO_WORKS, ...SLATTA_WORKS, ...TUVE_WORKS]; // where a photo says what stands there
+const GOODS = [...BRUNNSBO_GOODS, ...SLATTA_GOODS, ...TUVE_GOODS, ...TUVEVAGEN_GOODS], WORKS = [...BRUNNSBO_WORKS, ...SLATTA_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS]; // where a photo says what stands there
 const LEVELS = { standard: { large: 230, small: 100 }, cinematic: { large: 420, small: 190 } }; // m to which they are drawn
 const ROOM = 220;       // at most this many of each kind, or its own `room`
 const STEP = 6;         // m the camera may move before the nearest are chosen again
