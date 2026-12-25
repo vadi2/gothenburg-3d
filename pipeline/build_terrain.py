@@ -36,6 +36,7 @@ import highway_verges
 import level_roads
 import level_streets
 import real_ground
+import tram_banks
 
 BUCKET = "https://copernicus-dem-30m.s3.amazonaws.com"
 TILES = [f"Copernicus_DSM_COG_10_N57_00_E{lon:03d}_00_DEM" for lon in (11, 12)]
@@ -152,6 +153,28 @@ def poly(rings):
     return p if p.is_valid else p.buffer(0)
 
 
+def coverage(shapes, size, x0, ytop, sub=1, touched=False):
+    """Coverage 0..1 of shapes in the CELL square around every point of a grid of size (rows, cols)."""
+    rows, cols = size
+    shapes = [s for s in shapes if not s.is_empty]
+    if not shapes:
+        return np.zeros(size)
+    c = CELL / sub
+    tr = Affine(c, 0, x0 - CELL / 2, 0, -c, ytop + CELL / 2)
+    m = rasterize(shapes, (rows * sub, cols * sub), transform=tr, all_touched=touched, dtype="uint8")
+    return m.reshape(rows, sub, cols, sub).mean(axis=(1, 3))
+
+
+def paved_by_houses(cover):
+    """How paved the ground is (0..1) because houses stand close together. cover: share of each cell that is built on."""
+    return np.clip((ndi.gaussian_filter(cover, 50 / CELL) - PAVED_FROM) / (PAVED_TO - PAVED_FROM), 0, 1)
+
+
+def coarse(share):
+    """The paved layer's 4 bits, from shares of 0..1 on the grid of the heights."""
+    return np.round(ndi.gaussian_filter(share, 0.7)[::PAVED_STEP, ::PAVED_STEP] * 15).astype(np.uint8)
+
+
 def bare_ground(z, cover):
     """The ground under the roofs and trees of a surface model z on the CELL grid. cover: share of each cell that is built on."""
     # A 30 m radar pixel also sees the neighbours' roofs.
@@ -191,14 +214,7 @@ def main(raw, data, heights_only=False):
     X, Y = np.meshgrid(xs, ys)
 
     def raster(shapes, sub=1, touched=False):
-        """Coverage 0..1 of shapes in the CELL square around every grid point."""
-        shapes = [s for s in shapes if not s.is_empty]
-        if not shapes:
-            return np.zeros((rows, cols))
-        c = CELL / sub
-        tr = Affine(c, 0, x0 - CELL / 2, 0, -c, ytop + CELL / 2)
-        m = rasterize(shapes, (rows * sub, cols * sub), transform=tr, all_touched=touched, dtype="uint8")
-        return m.reshape(rows, sub, cols, sub).mean(axis=(1, 3))
+        return coverage(shapes, (rows, cols), x0, ytop, sub, touched)
 
     # ---- 1. DSM on our grid
     srcs = [rasterio.open(p) for p in fetch(raw)]
@@ -248,8 +264,8 @@ def main(raw, data, heights_only=False):
 
     # ---- 6. yards between city blocks, docks and rail yards are paved, not grass
     land = json.loads((data / "landuse.json").read_text())["landuse"]
-    paved = np.clip((ndi.gaussian_filter(cover, 50 / CELL) - PAVED_FROM) / (PAVED_TO - PAVED_FROM), 0, 1)
-    paved = np.maximum(paved, raster([poly(l["r"]) for l in land if l["c"] in PAVED_LAND]))
+    trams = tram_banks.banks(land, json.loads((data / "roads.json").read_text())["segments"])
+    paved = np.maximum(paved_by_houses(cover), raster([poly(l["r"]) for l in land if l["c"] in PAVED_LAND and l not in trams]))
     # The wide river and its basins only: small rivers have green banks, and so has the big one outside the play area.
     wide_water = ndi.binary_opening(raster(sea) > 0.5, iterations=2)
     left, bottom, right, top = json.loads((data / "meta.json").read_text())["extent_m"]
@@ -264,7 +280,6 @@ def main(raw, data, heights_only=False):
     wide = lambda a: ndi.gaussian_filter(a * 1.0, 160 / CELL)
     built = wide(cover) / np.maximum(wide(raster(sea) == 0), 0.15)  # share of the land around that is built on
     away *= np.clip((TOWN_TO - built) / (TOWN_TO - TOWN_FROM), 0, 1)
-    coarse = lambda a: np.round(ndi.gaussian_filter(a, 0.7)[::PAVED_STEP, ::PAVED_STEP] * 15).astype(np.uint8)
     paved = coarse(paved) * 16 + coarse(away)
 
     if heights_only:
