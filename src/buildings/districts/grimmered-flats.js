@@ -17,7 +17,7 @@ const plant = ([x, z, turn]) => {
   const a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
   return { ring: [[-2.6, -1.9], [2.6, -1.9], [2.6, 1.9], [-2.6, 1.9]].flatMap(([u, v]) => [x + u * c - v * s, -z + u * s + v * c]), h: 11.6, wall: '#5d6468', gable: '#5d6468', blind: 1, cap: '#5d6468', noPlant: 1 };
 };
-/** Their `floor` is set by hand in the list, on the level ground they stand on: the game's rises by 4 to 5 m at their south-eastern ends, where the city's survey has none. Once it is right, both can go.
+/** The `floor` of these, and of the eastern deck, is set by hand in the list: the game's ground rises by 4 to 5 m at their southern ends, where the city's survey has it level. Once it is right, `floor` and `exact` can go.
  * The houses that wind round their yards: hips at the ends too, and short balconies on all sides. */
 const court = (turn, felt, rooms) => ({ style: LAMELLA, walls: [CREAM], sober: 1, roof: 'gabled', hips: 1, pitch: 0.2, eaves: 0.45, felt, pasted: 1, lights: 0, stack: 0, turn, tower: rooms.map(plant), balcony: { cols: ['#eeede8'], every: 3, from: 1 } });
 

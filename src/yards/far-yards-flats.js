@@ -25,7 +25,7 @@ export const FLATS_ROWS = [
   [-4386, 5369.8, -4376.9, 5364.1, 5, -56.5, 0], [-4388.4, 5382.5, -4373.8, 5373.5, 7, -56.5, 15],
 ];
 
-/** Parking decks as DECK of far-yards-plan.js; their houses are in pipeline/grimmered-flats.json. */
+/** Parking decks as DECK of far-yards-plan.js, `floor`: where the house has one of its own; their houses are in pipeline/grimmered-flats.json. */
 export const FLATS_DECKS = [
   {
     ring: [[-4350.8, 5387.8], [-4380, 5407.1], [-4348.5, 5454.9], [-4319.2, 5435.6]], high: 3,
@@ -36,7 +36,7 @@ export const FLATS_DECKS = [
     rows: [[-4296.7, 5479.9, -4264.2, 5530.3, 24, 31, 25], [-4307.5, 5482.7, -4278.3, 5528.3, 22, 31, 14]],
   },
   {
-    ring: [[-4222.5, 5556.5], [-4251.4, 5575.6], [-4192.2, 5665.3], [-4163.3, 5646.2]], high: 2.2,
+    ring: [[-4222.5, 5556.5], [-4251.4, 5575.6], [-4192.2, 5665.3], [-4163.3, 5646.2]], high: 2.2, floor: 22.9,
     rows: [[-4246.8, 5575.9, -4196.9, 5653.1, 35, 31, 37], [-4231.6, 5577.5, -4186.2, 5647.5, 32, 31, 22], [-4227.2, 5574, -4180, 5646.2, 33, 31, 30], [-4223.2, 5560.6, -4167.2, 5645.8, 39, 31, 23]],
   },
 ];

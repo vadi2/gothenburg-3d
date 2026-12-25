@@ -178,7 +178,7 @@ List `pipeline/grimmered-flats.json`, looks `src/buildings/districts/grimmered-f
 - **Guldringen, known** (city museum, Moderna Göteborg, page 368): three storeys, open galleries towards the yards with winding stairs outside, a balcony along the whole other side, felt on the roofs, walls of aluminium and wooden panel. The stairs stand where the photo shows them.
   Yellow panels, white fronts and mauve screens at the ground floor are read off the museum's two photos; that every house has the same colours is a guess.
 - **The winding house and its neighbour, a guess:** cream walls, three storeys (from the 8.8 m to the eaves), where the balconies and doors are. No text about them was found.
-- **The ground of the game** climbs 4 to 5 m under the south-eastern ends of these two (-4277,5692: 25 m; -4381,5777: 25 m), where the height data has 21 to 22 m. So their floors are set by hand in the list, on the level part. Once the ground is right, take `floor` and `exact` out.
+- **The ground of the game** climbs 4 to 5 m under the southern ends of these two and of the eastern deck (-4277,5692: 25 m; -4381,5777: 25 m; -4192,5665: 24 m), where the height data has 21 to 22 m. So their floors are set by hand in the list: the two houses' on the level part, the deck's so high that its cars clear the hill. Once the ground is right, take `floor` and `exact` out, and `floor` in `far-yards-flats.js`.
 - **Yards:** asphalt, sand, the ball court, the bays and the motorhomes are traced. How many bays had a car is counted, which ones is a guess, and so are most of the play things. Missing: about 40 trees on the square north of the ball court, its fence, and the hedges.
 
 ## Three villas that were wrong
