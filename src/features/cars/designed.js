@@ -13,7 +13,7 @@ function electric({ lampY, lampH = 0.07, lampIn, lampBack, rise = 0.03, blades =
     strip(o.z(axles[0] - arch), o.z(axles[1] + arch), sill, sill + (clad ? 0.11 : 0.06), C.BLACK, { n: 8, k: 2, out: 0.01 });
     strip(t1, 1, (t) => k.bottom(t1 + (1 - t1) * t), low + 0.12, C.BLACK, { n: 24, k: 3, out: 0.012 });
     if (clad) k.arches(C.BLACK, 0.035, 0.012);
-    strip(0, o.front(0.52), low + 0.02, low + 0.12, C.GLOSS, { n: 6, out: 0.014 });
+    strip(0, o.front(0.52), low + 0.02, low + 0.12, C.NET, { n: 6, out: 0.014 });
     if (panel) strip(0, o.front(panel.w), panel.y0, panel.y1, C.GLOSS, { n: 8, k: 2, out: 0.008 });
     // Lamps: a dark housing round the corner with the bar of light in it, or two blades above each other.
     const l0 = o.front(lampIn), l1 = o.z(f - lampBack), at = (s) => l0 + (l1 - l0) * s, up = (s) => rise * s;

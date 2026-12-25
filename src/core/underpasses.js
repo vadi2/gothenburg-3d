@@ -125,10 +125,12 @@ export function digUnderpasses(segments, { ground, owns = () => false, length, c
     for (let k = STEP; k < Math.min(len, MORE); k += STEP) if (stays(w.s, w.first ? k : len - k, len, -k)) m = k + STEP;
     if (!m) return 0;
     if (m >= Math.min(len, MORE)) return null;
-    const bits = cut(segments, w.s, w.first ? [[0, m], [m, len]] : [[0, len - m], [len - m, len]], len), [taken, left] = w.first ? bits : [bits[1], bits[0]];
+    const bits = cut(segments, w.s, w.first ? [[0, m], [m, len]] : [[0, len - m], [len - m, len]], len), taken = bits[w.first ? 0 : 1];
+    let left = bits[w.first ? 1 : 0];
     const p = w.first === first ? turned(taken.p) : taken.p;
     s.p = first ? [...p.slice(0, -2), ...s.p] : [...s.p, ...p.slice(2)];
     segments.splice(segments.indexOf(taken), 1);
+    if (left === w.s) { left = { ...left }; segments[segments.indexOf(w.s)] = left; } // cut() keeps the first part in the old object, which is noted at its old length
     gone.add(w.s); note(left);
     const here = key(s.p, first ? 0 : s.p.length - 2);
     nodes.delete(at);
@@ -142,15 +144,17 @@ export function digUnderpasses(segments, { ground, owns = () => false, length, c
     const len = length(s), [a, b] = more.map((m) => m ?? 0), spans = [[0, a], [a, len - b], [len - b, len]].filter(([p, q]) => q - p > 0.05);
     cut(segments, s, spans, len).forEach((part, i) => { if (spans[i][0] !== a) for (const k of ['tu', 'lv', 'fl']) delete part[k]; });
   }
-  for (const s of tunnels) {
-    let len = length(s);
-    const [a, b] = s.fl, drawn = len, decks = !steps(len).some((m) => below(s, m, len, 0, false)); // only a bridge above: it does as well
+  const long = tunnels.map((s) => { // all of them first: what is planned below must not change any more
+    const len = length(s), decks = !steps(len).some((m) => below(s, m, len, 0, false)); // only a bridge above: it does as well
     const reach = [0, s.p.length - 2].map((i) => ways(key(s.p, i), 0));
     /** Whether the tunnel has to go on there: below a street, or below a path that crosses. */
     const stays = (e) => (w, m, l, d) => below(w, m, l, EDGE, decks) || blocked(across(w.p, roadWidth(w) / 2 + PIT, m, l), -d, reach[e], w);
     const more = [true, false].map((first, e) => lengthen(s, first, stays(e)));
+    return { s, drawn: len, decks, more };
+  });
+  for (const { s, drawn, decks, more } of long) {
+    const len = length(s), [a, b] = s.fl, reach = [0, s.p.length - 2].map((i) => ways(key(s.p, i), 0));
     if (more.includes(null) || !steps(len).some((m) => below(s, m, len, 0, decks))) { giveUp(s, more); continue; }
-    len = length(s);
     const covering = steps(len).filter((m) => below(s, m, len, EDGE, decks) || blocked(across(s.p, roadWidth(s) / 2 + PIT, m, len), 0, reach[m < len / 2 ? 0 : 1], s));
     const at = (m) => Math.min(...across(s.p, roadWidth(s) / 2 + PIT, m, len).map(([x, z]) => ground(x, z))); // the lowest ground across the path there
     const measured = (m) => (a + (b - a) * Math.max(0, Math.min(1, (m - more[0]) / drawn))) / 10;
@@ -198,7 +202,7 @@ export function digUnderpasses(segments, { ground, owns = () => false, length, c
   };
   for (const { s, more, len, from, to, floor, ups } of plans) {
     const climbs = ups.map((u) => { for (const slope of SLOPES) { const list = climb(u, slope); if (list) return { slope, list }; } return null; });
-    if (!climbs.every(Boolean) || climbs.some(({ list }) => list.some(([w]) => w.s.sunk))) { giveUp(s, more); continue; }
+    if (!climbs.every(Boolean) || climbs.some(({ list }) => list.some(([w]) => w.s.sunk || Math.abs(length(w.s) - w.len) > 0.1))) { giveUp(s, more); continue; }
     const lay = (part, d, y) => {
       const run = sample(part, () => ({ d: 1, depth: 0 }));
       let m = 0;

@@ -952,7 +952,7 @@ export default {
     ctx.onUpdate((dt) => {
       if (!indexed) {
         if (!indexing) return;
-        if (ctx.spare(() => indexing.next().done)) { indexed = true; ctx.mark('peopleIndexed'); }
+        if (ctx.spare(() => indexing.next().done)) { indexed = true; indexing = null; ctx.mark('peopleIndexed'); }
         return;
       }
       if (!warm) return;

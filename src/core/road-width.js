@@ -34,7 +34,7 @@ export const isHighway = (s) => HIGHWAY.has(s.c) && !isRamp(s);
 const INNER = 0.5; // m of asphalt outside the left edge line, where there is more to share
 /** Lanes of a highway carriageway: how many, how wide each is, and how far their middle lies right of the drawn line. The rest is asphalt outside the edge lines: on the right a shoulder. */
 export function highwayLanes(s) {
-  const w = roadWidth(s), lanes = w >= 11.5 ? 3 : 2, lane = Math.min(3.5, (w - 1) / lanes);
+  const w = roadWidth(s), lanes = w >= 11 ? 3 : 2, lane = Math.min(3.5, (w - 1) / lanes);
   return { lanes, lane, off: Math.min(0, INNER - (w - lanes * lane) / 2) };
 }
 
@@ -88,4 +88,11 @@ export function linesOf(s) {
     return [...Array.from({ length: lanes - 1 }, (_, i) => ({ ...DASH, w: LANE, off: off + (i + 1 - lanes / 2) * lane })), ...edges((lanes * lane) / 2, EDGE[s.c], off)];
   }
   return MAIN.has(s.c) ? laneLines(s) : [];
+}
+
+/** The sides of a street without a pavement, m metres along it: 1 left, 2 right, 3 both, 7 both and no kerb either. np: of roads.json, from pipeline/no_pavements.py. */
+export function noPavement(np, m) {
+  let sides = 0;
+  for (let i = 0; np && i < np.length && np[i] <= m * 10; i += 2) sides = np[i + 1];
+  return sides;
 }

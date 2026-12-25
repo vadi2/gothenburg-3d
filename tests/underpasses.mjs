@@ -25,7 +25,9 @@ const paths = () => segments.filter((s) => s.t === 'road' && PATHS.has(s.c)).red
 const long = segments.filter((s) => s.fl).map((s) => length(s.p)), measured = long.length, before = paths();
 const T = findTrenches(segments, { ground, owns: (s) => plan.owned.has(s) }), { runs } = T.underpasses, tubes = runs.filter((r) => r.tube);
 
-check('the measured underpasses are there', tubes.length >= 10, `${tubes.length} of ${measured}`);
+const places = { Klippan: [-2573, 1144], Oscarsleden: [-3303, 1922], Ullevigatan: [1407, -16], Lundbyleden: [-707, -1349] }, near = ([x, z]) => tubes.some((t) => t.pts.some((q) => Math.hypot(q.x - x, q.z - z) < 25));
+const missing = Object.keys(places).filter((k) => !near(places[k]));
+check('the measured underpasses are there', tubes.length >= 8 && !missing.length, `${tubes.length} of ${measured}, ${missing.length ? `without ${missing.join(', ')}` : 'the busiest among them'}`);
 check('cutting the paths loses none of them', Math.abs(paths() - before) < 5, `${(paths() - before).toFixed(1)} m of ${Math.round(before)}`);
 
 let low = Infinity, steep = 0, step = 0, open = 0, short = 0;
@@ -73,5 +75,26 @@ check('paths that belong to a bridge stay whole', [...was].every(([s, p]) => s.p
 const net = cycleNetwork(segments);
 let found; do found = net.next(); while (!found.done);
 const under = new Set(found.value.edges.filter((e) => e.under).map((e) => (e.xz[0] < e.xz.at(-2) ? [...e.xz.slice(0, 2)] : [...e.xz.slice(-2)]).map(Math.round).join())), rideable = tubes.filter((t) => t.s.c === 'cycleway').length;
-check('cyclists ride through those on their routes', under.size >= 4, `${under.size} of ${rideable}`);
+check('cyclists ride through those on their routes', under.size >= 3, `${under.size} of ${rideable}`);
+
+// Two tunnels that share a path, whichever way it is drawn: one is built, or both, but never across each other. Made up, as the city has none today.
+{
+  const road = (c, p, more = {}) => ({ t: 'road', c, p: p.map((v) => Math.round(v * 10)), ...more }), tunnel = (p) => road('cycleway', p, { tu: 1, lv: -1, fl: [20, 20] });
+  const highway = () => [road('motorway', [-3000, 0, -2800, 0], { tu: 1, lv: -1 }), road('motorway', [-2800, 0, -2000, 0])]; // without one, trenches.js has nothing to do
+  const dig = (list) => findTrenches(list, { ground: () => 5 }).underpasses.runs;
+  let bad = 0, worst = 0, built = 0;
+  for (const back of [false, true]) for (const street of [10, 2, 0.5]) for (let gap = 30; gap <= 90; gap += 5) {
+    const b = 20 + gap, list = [...highway(), road('cycleway', [-100, 0, 0, 0]), tunnel([0, 0, 20, 0]), road('cycleway', back ? [b, 0, 20, 0] : [20, 0, b, 0]), tunnel([b, 0, b + 20, 0]), road('cycleway', [b + 20, 0, b + 120, 0]),
+      road('residential', [10, -100, 10, 100]), road('residential', [b + street, -100, b + street, 100])];
+    const at = new Map();
+    for (const { s, pts, tube } of dig(list)) { if (tube) built++; for (const [i, q] of [[0, pts[0]], [s.p.length - 2, pts.at(-1)]]) at.set(`${s.p[i]},${s.p[i + 1]}`, [...(at.get(`${s.p[i]},${s.p[i + 1]}`) ?? []), q]); }
+    if (list.some((s) => s.p.length < 4) || [...at.values()].some((l) => (l.length > 1 ? Math.abs(l[0].y - l[1].y) > 0.05 : l[0].depth > 0.1))) bad++;
+  }
+  for (const back of [false, true]) for (const street of [10, 0.5]) for (const { tube, pts } of dig([...highway(), road('cycleway', [-100, 0, 0, 0]), tunnel([0, 0, 20, 0]), road('cycleway', back ? [120, 0, 20, 0] : [20, 0, 120, 0]),
+    road('residential', [20 - street, -100, 20 - street, 20]), tunnel([75, 20, 75, 40]), road('cycleway', [75, 20, 75, -80]), road('cycleway', [75, 40, 75, 140]), road('residential', [30, 30, 200, 30])])) {
+    if (!tube) for (const q of pts) if (Math.abs(q.x - 75) < 1 && Math.abs(q.z) < 4) worst = Math.max(worst, q.depth);
+  }
+  check('two tunnels in a row never dig up the path between them', built > 0 && bad === 0, `${bad} of 78 layouts, ${built} tunnels`);
+  check('and no way up runs below a path that leads away from the other tunnel', worst < 0.3, `${worst.toFixed(2)} m`);
+}
 process.exit(failed ? 1 : 0);

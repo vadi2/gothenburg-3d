@@ -22,6 +22,9 @@ const LIMIT = 10 * 60_000; // per test, for one that hangs; the longest take 3 m
 // runs. The whole city takes most while it loads. Tests on a shared city take next to nothing themselves. One that is missing here counts as LITTLE.
 const MEMORY = { cinematic: 7.2, 'touch-controls': 5.9, smoke: 5.4, loading: 5, 'ride-feel': 3.4, 'live-card': 3, 'houses-drawn': 2.2, 'wet-streets': 2.1, 'harbour-decks': 1.6, later: 1.4, quality: 1.4 }, LITTLE = 1, WITHOUT_BROWSER = 0.2;
 const LOADING = 6.4, DRAWING = 6.2, LOADED = 5.4; // a shared city; DRAWING: for the tests that draw on it, see lib/city-page.mjs
+// Tests that draw many large pictures, on all processors at once: only one of these at a time. Beside both parts of houses-drawn, cinematic was
+// not even loaded after 400 s on GitHub (25 December), and alone with smoke it had passed in 140.
+const PAINTERS = ['cinematic', 'houses-drawn', 'smoke'];
 // Long tests that take --part=1/n: the parts run as tests of their own, and the test passes if every part does.
 const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, loading: 2, 'houses-drawn': 2 };
 // Seconds the long ones take (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. A test that is
@@ -37,15 +40,19 @@ const SECONDS = { // by name, one a line: two branches that each add a test rare
   city: 133,
   'city-sense': 130,
   clock: 18,
+  skyline: 30,
   'closed-streets': 65,
   cyclists: 95,
   gamepad: 36,
   'harbour-decks': 33,
   'hard-shoulder': 1,
   heights: 1,
+  'first-draws': 1,
+  'scene-walks': 1,
   'hip-roofs': 5,
   'houses-drawn': 132,
   keyboard: 15,
+  language: 40,
   later: 70,
   'live-card': 45,
   loading: 175,
@@ -189,20 +196,21 @@ async function runAll(names, pages) {
   queue.sort((a, b) => seconds(b.test) - seconds(a.test));
   const drawing = queue.filter(({ test }) => DRAW.includes(test)), plain = queue.filter(({ test }) => SHARE.includes(test) && !DRAW.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
   const done = (result) => (result.memory ? again : results).push(result);
-  let taken = 0, wanted = 0; // GB: by what runs, and by a city that waits for its turn, before which nothing else starts
+  let painting = false, taken = 0, wanted = 0; // GB: by what runs, and by a city that waits for its turn, before which nothing else starts
   const fits = (gb) => taken < 0.01 || taken + gb <= room; // 0.01: adding and subtracting leaves a trace
   const pause = () => new Promise((r) => { setTimeout(r, 500); });
   /** The next test that fits beside what is running, or null when none is left. Its memory counts from here on, or two jobs would take the same room. */
   const take = async () => {
     for (; others.length; await pause()) {
-      const i = others.findIndex(({ test }) => fits(memory(test) + wanted));
-      if (i >= 0) { taken += memory(others[i].test); return others.splice(i, 1)[0]; }
+      const i = others.findIndex(({ test }) => fits(memory(test) + wanted) && !(painting && PAINTERS.includes(test)));
+      if (i >= 0) { taken += memory(others[i].test); painting ||= PAINTERS.includes(others[i].test); return others.splice(i, 1)[0]; }
     }
     return null;
   };
   const runOther = async (next) => {
     done(await run(next));
     taken -= memory(next.test);
+    if (PAINTERS.includes(next.test)) painting = false;
   };
   // A page that has let go of its graphics (lib/city-page.mjs) cannot draw again: one job has the tests that draw, and does them first. With two pages
   // that is the one that loads last, for a page that loads and one that draws do not fit side by side.
