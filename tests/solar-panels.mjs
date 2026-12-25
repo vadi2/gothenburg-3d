@@ -26,17 +26,17 @@ import { PANELS as SOUTH } from '../src/buildings/districts/grimmered-panels.js'
 import { SOUTH_PANELS as SOUTHERNMOST } from '../src/buildings/districts/grimmered-south.js';
 import { ESTATE_PANELS as ESTATES } from '../src/buildings/districts/grimmered-estates.js';
 import { NORTH_WEST_PANELS as NORTH_WEST } from '../src/buildings/districts/grimmered-north-west.js';
+import { VILLA_PANELS as VILLAS } from '../src/buildings/districts/grimmered-villas.js';
 import { CORNER_PANELS as CORNER } from '../src/buildings/districts/grimmered-corner.js';
 import { PANELS as SKAR } from '../src/buildings/districts/skar-panels.js';
 import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.js';
 import { PANELS as HAGEN } from '../src/buildings/districts/hagen-west.js';
-import { PANELS as CARNEGIE } from '../src/buildings/districts/carnegie-ang.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
 const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
 const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL];
 
-PANELS.push(...ESTATES, ...NORTH_WEST, ...CORNER, ...HAGEN, ...CARNEGIE); // west and south of Grimmered
+PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...CORNER, ...HAGEN); // west and south of Grimmered
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf, flushFloor } = await import('../src/features/shops/house.js');
