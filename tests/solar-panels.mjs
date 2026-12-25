@@ -27,6 +27,7 @@ import { PANELS as SOUTH } from '../src/buildings/districts/grimmered-panels.js'
 import { SOUTH_PANELS as SOUTHERNMOST } from '../src/buildings/districts/grimmered-south.js';
 import { ESTATE_PANELS as ESTATES } from '../src/buildings/districts/grimmered-estates.js';
 import { NORTH_WEST_PANELS as NORTH_WEST } from '../src/buildings/districts/grimmered-north-west.js';
+import { VILLA_PANELS as VILLAS } from '../src/buildings/districts/grimmered-villas.js';
 import { CORNER_PANELS as CORNER } from '../src/buildings/districts/grimmered-corner.js';
 import { PANELS as SKAR } from '../src/buildings/districts/skar-panels.js';
 import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.js';
@@ -35,12 +36,12 @@ import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-vi
 const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
 const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL];
 
-PANELS.push(...LONG_HOUSE); FLOORS.push(...FLOORS_SKAR); // Skår (T55)
-PANELS.push(...ESTATES, ...NORTH_WEST, ...CORNER); // west and south of Grimmered
+PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...CORNER); // west and south of Grimmered
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf, flushFloor } = await import('../src/features/shops/house.js');
 
+PANELS.push(...LONG_HOUSE); FLOORS.push(...FLOORS_SKAR); // Skår (T55)
 const EAVES = 0.6; // m
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
