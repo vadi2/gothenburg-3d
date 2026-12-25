@@ -490,7 +490,7 @@ try {
       });
     }
     // The lines people walk along: 8 m or more lengthways inside a carriageway, more than 1 m in from its edge. Crossings are fine.
-    const KERBED = ['primary', 'secondary', 'tertiary', 'residential', 'unclassified'], walkways = ctx.walkways ?? [];
+    const KERBED = ['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'layby'], walkways = ctx.walkways ?? [];
     let walked = 0; // km
     for (const e of walkways) {
       walked += e.len / 1000;
@@ -576,7 +576,7 @@ try {
     const huts = ctx.buildings.data.filter((b) => b.h < 30).map((b) => b.r[0].slice(0, 4).join()); // the game makes many a house without a known height lower
     const walls = ctx.treeWalls.filter((b) => b.h >= 30).map((b) => b.r[0]); // of landmarks that stand where the map has another house or none
     return JSON.stringify({ list, kinds, crowns, huts, walls, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, kerbside, looked: lookAt.length, doors: [...ctx.buildings.entrances] });
-  }, [[...STREETS], HOLES]));
+  }, [[...STREETS, 'layby'], HOLES]));
   for (const { type, text } of await game.said()) {
     if (type === 'error') errors.push(text);
     const lost = /no building at (-?[\d.]+),(-?[\d.]+)/.exec(text);

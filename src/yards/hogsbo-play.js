@@ -3,7 +3,7 @@ import { onGround } from './skar-play.js';
 
 const round = (x, z, r) => Array.from({ length: 20 }, (_, k) => [x + r * Math.cos((k * Math.PI) / 10), z + r * Math.sin((k * Math.PI) / 10)]);
 
-const box = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+export const box = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
 /** The rectangle x0..x1, z0..z1 cut into `n` wedges round (x, z) inside it. */
 function rays(x, z, [x0, z0, x1, z1], n) {

@@ -103,7 +103,7 @@ async function nextPort() {
 function copy(name) {
   const dir = mkdtempSync(join(tmpdir(), `test-${name}-`));
   folders.add(dir);
-  for (const f of ['dist', 'src', 'tests', 'public', 'scripts', 'package.json', 'vite.config.js']) cpSync(f, join(dir, f), { recursive: true });
+  for (const f of ['dist', 'src', 'tests', 'public', 'scripts', 'package.json', 'tsconfig.json', 'vite.config.js']) cpSync(f, join(dir, f), { recursive: true });
   symlinkSync(resolve('node_modules'), join(dir, 'node_modules'));
   return dir;
 }
