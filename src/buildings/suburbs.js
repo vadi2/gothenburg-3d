@@ -14,7 +14,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `balcony`: { cols, every, from, min, max, long, court, to, both, pairs, at, wide, round }, see lookSides(), `to`: only on walls that face this way, [east, north], `both`: with the entrances there too, `pairs`: metres from one stairwell to the next, balconies at both ends of each such part; `at`: at these parts of the wall, seen from outside left to right, with `every` 1 and `from` 0; `wide`: joined into one, `round`: with rounded corners.
  * `balcony` with { overDoors: 1 }: they also hang over the doors of `b.doors`, instead of a stairwell there.
  * `balcony` as a list: a row for each entry; the first says where the entrances are. `outer`: only on walls that look away from the middle, see lookSides().
- * `bands`: a level band in another colour on every floor above the first, { col, from, to, fronts, smooth }, parts of a floor's height, `fronts`: not on closed ends, `smooth`: concrete on a wall of brick.
+ * `bands`: a level band in another colour on every floor above the first, { col, from, to, fronts, smooth, ground, side, between }, parts of a floor's height, `fronts`: not on closed ends, `smooth`: concrete on a wall of brick, `ground`: on the ground floor too, `side`: only on walls that face this way, [east, north], `between`: render in this colour between the bands. Not in the stairwells of `wells`.
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js.
  * `bleached`: 1 for a flat roof of red sheet that the sun has turned pink: duller and a little paler than other red sheet.
  * `bend`: 1 for a house round a corner, whose ridge turns with its walls: a hip on the outside, no gable towards the street.
@@ -44,7 +44,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `eaves`: how far a pitched roof hangs out, in metres.
  * `ends`: which walls are ends, as a part of the longest.
  * `felt`: any roof but one of `sheet` in this colour, instead of the map's.
- * `fields`: upright stretches in another colour on every wall over 14 m, { col, at: [[from, to], …] }, parts of its length; or with `span`: [from, to] only on walls that long, with `to`: [east, north] only on those that face this way.
+ * `fields`: upright stretches in another colour on every wall over 14 m, { col, at: [[from, to], …] }, parts of its length; or `pairs`: at the bays where `balcony.pairs` puts its balconies; or with `span`: [from, to] only on walls that long, with `to`: [east, north] only on those that face this way.
  * `foot`: [height, colour, 1 for brick, 1 for a cellar floor with only a thin row of windows, 1 for one storey in exactly this colour on a STONE house too] of the floors at the bottom.
  * `footing`: doors only where the ground before them is within 0.4 m above and 1 m below their sill.
  * `fresh`: windows of after 2000, and no chimneys.
@@ -111,7 +111,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `villa`: 1 for a rendered house with doors as on a wooden one: a front door and one to the garden, not one on every wall, also where the map calls it a `house`, which a row can be.
  * `walls`: colours to pick from.
  * `well`: the walls round a closed yard, smooth and in this colour.
- * `wells`: { col, every }, the stairwells of a slab in a colour of their own, one about every so many metres; with `balcony.to` on the other side, or with `both` the same, else on both sides.
+ * `wells`: { col, every, brick, bare }, the stairwells of a slab in a colour of their own, in render or with `brick`, `bare`: without balconies, one about every so many metres; with `balcony.to` on the other side, or with `both` the same, else on both sides.
  * `wings`: 1 for a T, an L or a cross whose wings each have a ridge of their own, see wings.js; `pitch` is their slope, less where a side wing is wider than the main one; a plan that is no sum of rectangles gets a hipped roof instead, see hip-roof.js.
  * `works`: north-lights, plant and solar panels on a flat roof, piece by piece, in place of units put there by chance, see roof-works.js.
  * `yard`: smooth walls in this colour towards the yard of a bent house.
