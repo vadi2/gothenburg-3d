@@ -1,8 +1,9 @@
 // Kärralund: the villas and terraces round Aroseniusgatan and Anders Zornsgatan, the slabs of 1944 to 1948 down to Birkagatan and Iskällareliden, the
-// school, Broströmsgården, the farm of Stora Torp, and the new white quarter south of Bö. After the city museum's book and the city's aerial photo of
+// school, Broströmsgården, the farm of Stora Torp, and the new quarter of brick south of Bö. After the city museum's book and the city's aerial photo of
 // 2025, where a strip of wall shows beside most roofs; see docs/reference/karralund.md, also for what is a guess.
 import { INDUSTRY, LAMELLA, PLAIN, STONE, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
+import { NEW_ROOFS } from './karralund-roofs.js';
 
 const LIGHT = ['#e3e2dc', '#dfdcd1', '#e2d8c0', '#d2d5d3', '#e3e2dc', '#e8e6de'];
 const render = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, plain: 1, roof: 'gabled', pitch: 0.45, ...more });
@@ -25,14 +26,43 @@ const cuts = (h, rings) => rings.map((ring) => ({ ring, h, wall: '#e8e7e2', cap:
 const tentBay = (x, z, r, h, ground) => ({ ring: [x, -z + r, x - r, -z, x, -z - r, x + r, -z], h, ground, wall: '#ece7da', cap: '#e4e6e4', tent: { rise: r * 0.9, sheet: '#dfe3e3' }, ...(ground ? {} : { blind: 1 }) });
 const TORP = '#e0dac9', torp = (more) => ({ style: STONE, hall: 2, walls: [TORP], tiles: 1, sheet: '#4a545b', cap: '#66736f', shut: 1, ...more }), hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], ...more });
 
+const FELT = '#66737b', PLANTED = '#86733f';
+// The new quarter, on photos in sale adverts of 2025: terraces of cream brick whose roofs slope one way, and nine blocks of flats.
+const EAST = [4000, -830], WEST = [1700, -830], ALONG = [0.46, -0.89];
+const terrace = (more) => fresh('#dccfb8', '#e4dfd2', { brick: 1, plain: 1, roof: 'skillion', ridge: ALONG, sheet: '#e6e7e3', eaves: 0.25, lights: 0, ...more });
+const terraceDeck = (deck) => fresh('#dccfb8', '#e4dfd2', { brick: 1, plain: 1, felt: deck, noPlant: 1 });
+/** A storey over half of a home, with windows on to the terrace beside it. */
+const terraceBox = (pitch) => terrace({ falls: EAST, pitch, overlook: 1 });
+const BALCONY = { cols: ['#a3a9a8', '#8f9696'], every: 3, from: 1 };
+/** Light grey brick with a darker course at every floor, slate-coloured windows, balconies with bars; `felt` '#..' or planted. */
+const greyBrick = (felt, more) => fresh(['#a8a9a5'], '#737b7f', { brick: 1, seed: 120, bands: { col: '#7f7f7c', from: -0.05, to: 0.03 }, felt, balcony: BALCONY, ...more });
+/** The two of the housing association Synvillan, 2017: dark brick, pale frames, a thin edge of grey sheet that hangs far out. */
+const darkBrick = (more) => fresh(['#5c5a58'], '#7b868c', { brick: 1, seed: 30, balcony: BALCONY, ...more });
+const NEW_BLOCKS = Object.fromEntries(Object.entries(NEW_ROOFS).map(([name, works]) => [name,
+  name.startsWith('kaDark') ? darkBrick({ roof: 'gabled', pitch: 0.05, ridge: ALONG, eaves: 0.6, sheet: '#515e66', soffit: '#8d979c', lights: 0, works })
+    : greyBrick(name.startsWith('kaGreen') ? PLANTED : FELT, { works })]));
+/** Eaves in decimetres over the ground, base map: the lower side of the roofs that slope one way. */
+const LOW_EAVES = { kaTerraceW: 59, kaTerraceE: 59, kaTerraceWLow: 59, kaTerraceELow: 59, kaTerraceSolar: 59 };
+
 export const LOOKS = {
-  // The new quarter south of Bö, after 2010: terraces like white boxes, and blocks between them under dark, blue-grey or planted roofs.
-  kaWhite: fresh('#e8e7e2', '#e8e7e2', { plain: 1, felt: '#d5d5d1' }),
-  kaBlockDark: fresh(['#ddd8cc', '#c9c4b8', '#e2dfd6'], '#4a4c4f'),
-  // The sheds between their gardens, and two flat grey buildings elsewhere. Their walls hardly show: a guess.
+  // The new quarter south of Bö, after 2010. The roofs of the terraces fall west or east (measured), less steeply in the four eastern rows (`Low`).
+  kaTerraceW: terrace({ falls: WEST, pitch: 0.355 }),
+  kaTerraceE: terrace({ falls: EAST, pitch: 0.355 }),
+  kaTerraceWLow: terrace({ falls: WEST, pitch: 0.225 }),
+  kaTerraceELow: terrace({ falls: EAST, pitch: 0.225 }),
+  kaTerraceSolar: terrace({ falls: WEST, pitch: 0.355, cells: [{ at: [[2820.3, 820.8], [2823.0, 825.1], [2830.7, 821.4], [2828.3, 816.8]], rows: 5, cols: 3, fill: [0.96, 0.96] }] }),
+  kaTerraceBox: terraceBox(0.49),
+  kaTerraceBoxLow: terraceBox(0.15),
+  kaTerraceDeck: terraceDeck('#8b8d8c'),
+  kaTerraceSand: terraceDeck('#c9ae85'), // laid with boards
+  ...NEW_BLOCKS,
+  kaGreyDeck: greyBrick('#c9c8c2', { noPlant: 1, balcony: undefined }),
+  kaGreenDeck: greyBrick('#b5b1aa', { noPlant: 1, balcony: undefined }),
+  kaDarkDeck: darkBrick({ felt: '#c4c2bb', noPlant: 1, balcony: undefined }),
+  // The sheds between their gardens: upright grey boards on a photo; two flat grey buildings elsewhere.
   kaShed: { style: PLAIN, walls: ['#dedbd0', '#a8a49a', '#c9c6bc'] },
-  kaShedWhite: { style: PLAIN, walls: ['#e4e3de'], cap: '#e8e7e2', deck: ['#d9d9d5'] },
-  kaShedGrey: { style: PLAIN, roof: 'flat', walls: ['#d5d3cb'], cap: '#8c9296', felt: '#55616a' },
+  kaShedWhite: { style: PLAIN, walls: ['#959793'], cap: '#e8e7e2', deck: ['#d9d9d5'] },
+  kaShedGrey: { style: PLAIN, roof: 'flat', walls: ['#959793'], cap: '#8c9296', felt: '#55616a' },
   // Four houses in two lines: a low ridge under grey sheet, and south of them two in blue-grey. White terraces are cut into four of these roofs.
   kaGreyRidge: greyRidge(),
   kaGreyRidgeDark: greyRidge({ sheet: '#2c343a' }),
@@ -55,7 +85,6 @@ export const LOOKS = {
     [3112.3, -762.3, 3115.6, -761.0, 3114.1, -757.3, 3110.8, -758.6],
     [3131.6, -754.2, 3134.9, -752.9, 3133.4, -749.2, 3130.1, -750.5],
   ]) }),
-  kaSedum: fresh(['#cfc8b8', '#ddd8cc'], '#4a4c4f', { felt: '#574e39' }),
   kaVilla: render(LIGHT),
   // Terraces of 1945 to 1948: two floors, plain light render.
   kaRow: render(['#e2dfd5'], { ridge: [0, 1] }),
@@ -149,14 +178,95 @@ export const LOOKS = {
 
 // Middle of each house on the map (x east, z south, metres), by look.
 const HOUSES = {
-  kaWhite: [
-    [2779, 847], [2900, 781], [2875, 794], [2878, 800], [2881, 806], [2851, 807], [2884, 812], [2854, 813], [2888, 818], [2857, 819], [2891, 824], [2860, 825], [2829, 826], [2863, 831],
-    [2832, 832], [2804, 834], [2866, 837], [2835, 838], [2807, 840], [2838, 844], [2810, 846], [2842, 850], [2813, 852], [2782, 853], [2816, 859], [2785, 859], [2819, 865], [2789, 865],
-    [2792, 871], [2795, 877], [2946, 758], [2949, 764], [2952, 770], [2923, 772], [2955, 776], [2926, 778], [2958, 782], [2929, 784], [2903, 787], [2962, 788], [2932, 790], [2906, 793],
-    [2935, 796], [2909, 799], [2938, 802], [2912, 805], [2915, 811],
+  kaTerraceE: [
+    [2804, 834], [2807, 840], [2851, 807], [2854, 813],
   ],
-  kaBlockDark: [
-    [2976, 833], [2938, 855], [2902, 877], [3012, 891], [2978, 907], [2945, 930],
+  kaTerraceW: [
+    [2810, 846], [2813, 852], [2816, 859], [2819, 865], [2857, 819], [2860, 825], [2863, 831], [2866, 837], [2778, 849], [2781, 854], [2829, 827],
+  ],
+  kaTerraceELow: [
+    [2875, 794], [2915, 811], [2923, 772], [2935, 796],
+  ],
+  kaTerraceWLow: [
+    [2878, 800], [2884, 812], [2891, 824], [2900, 781], [2906, 793], [2912, 805], [2926, 778], [2932, 790], [2938, 802], [2947, 758], [2953, 771], [2960, 783],
+  ],
+  kaGreyAN: [
+    [2927, 845],
+  ],
+  kaGreyAS: [
+    [2945, 863],
+  ],
+  kaGreyBN: [
+    [2888, 864],
+  ],
+  kaGreyBS: [
+    [2909, 884],
+  ],
+  kaGreyCN: [
+    [2934, 920],
+  ],
+  kaGreyCS: [
+    [2951, 936],
+  ],
+  kaGreyDeck: [
+    [2960, 951], [2992, 930],
+  ],
+  kaGreyDN: [
+    [2967, 897],
+  ],
+  kaGreyDS: [
+    [2984, 914],
+  ],
+  kaDarkEN: [
+    [2967, 820],
+  ],
+  kaDarkDeck: [
+    [2970, 837], [2988, 856], [3006, 894], [3023, 913],
+  ],
+  kaDarkES: [
+    [2982, 841],
+  ],
+  kaDarkFN: [
+    [3004, 878],
+  ],
+  kaDarkFS: [
+    [3018, 898],
+  ],
+  kaGreenGN: [
+    [2850, 882],
+  ],
+  kaGreenGS: [
+    [2870, 903],
+  ],
+  kaGreenHN: [
+    [2815, 904],
+  ],
+  kaGreenHS: [
+    [2834, 928],
+  ],
+  kaGreenIN: [
+    [2895, 934],
+  ],
+  kaGreenIS: [
+    [2915, 953],
+  ],
+  kaGreenDeck: [
+    [2927, 972],
+  ],
+  kaTerraceBox: [
+    [2787, 859], [2790, 865], [2793, 871], [2796, 877], [2834, 832], [2837, 838], [2841, 843], [2844, 849],
+  ],
+  kaTerraceDeck: [
+    [2782, 862], [2785, 868], [2788, 874], [2791, 880], [2878, 808], [2884, 820], [2900, 789], [2906, 801], [2926, 785], [2947, 766], [2954, 778], [2960, 790],
+  ],
+  kaTerraceSolar: [
+    [2826, 821],
+  ],
+  kaTerraceSand: [
+    [2829, 834], [2833, 840], [2836, 846], [2839, 852],
+  ],
+  kaTerraceBoxLow: [
+    [2883, 805], [2889, 817], [2904, 786], [2911, 798], [2931, 783], [2952, 763], [2959, 776], [2965, 788],
   ],
   kaShed: [
     [2915, 289], [2920, 330], [2936, 292], [3031, 373], [3303, 88], [3720, 290],
@@ -186,9 +296,6 @@ const HOUSES = {
   ],
   kaBlueRidgeEast: [
     [3111, 764],
-  ],
-  kaSedum: [
-    [2862, 896], [2827, 919], [2909, 948],
   ],
   kaVilla: [
     [2869, 248], [2896, 255], [2848, 268], [2883, 276], [2848, 292], [2878, 298], [2847, 316], [2873, 322], [2899, 326], [2855, 343], [2876, 348], [2900, 352], [2924, 260], [2950, 265],
@@ -375,7 +482,7 @@ const HOUSES = {
 
 /** Sets the look of the houses above; their heights are the map's. Returns how many were found. */
 export function settle(buildings) {
-  const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look])), LOOKS);
+  const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look, LOW_EAVES[look]])), LOOKS);
   for (const b of buildings) if (/^kaTorp./.test(b.look)) b.c = 'office'; // the map gives no kind, and the yard of a block of flats would come to it
   return found;
 }
