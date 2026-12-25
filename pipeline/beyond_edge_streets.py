@@ -15,6 +15,7 @@ import pyarrow.fs as pafs
 import pyarrow.parquet as pq
 from shapely import wkb
 from shapely.geometry import LineString, Point, box
+from shapely.ops import unary_union
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import around_houses, beyond_edge, cycle_paths, extract_layout, future_roads, pack, path_room, path_surfaces, road_ends, road_widths, round_bends, street_access, street_middles, street_room, street_setts, street_widths
@@ -105,9 +106,9 @@ def mark_ends(new, city, strip):
             s["e"] = a + 2 * b
 
 
-def join(new, city, strip):
+def join(new, city, strip, before):
     """Brings the new streets to where those of the city, and of the strips before, end on the edge. Returns the ends for cars, on both sides, that have none there."""
-    edge = CLIP.exterior.union(strip.boundary)
+    edge = CLIP.exterior.union(strip.boundary.intersection(unary_union(before)))  # not the outer rim: nothing joins there
     ends = lambda segs, near: [(s, i) for s in segs if s["t"] == "road" for i in (0, len(s["p"]) - 2) if edge.distance(Point(s["p"][i] / 10, s["p"][i + 1] / 10)) < near]
     there, mine, alone = ends(city, 1), ends(new, 0.2), []
     for s, i in mine:
@@ -130,7 +131,7 @@ def join(new, city, strip):
 def main(raw, data):
     path, blds = data / "roads.json", json.loads((data / "buildings.json").read_text())["buildings"]
     city = without(json.loads(path.read_text())["segments"])
-    added = []
+    added, before = [], []  # streets and strips that are done
     for name, strip in STRIPS.items():
         folder, (x0, y0, x1, y1) = fetch(raw, name), (v * 10 for v in strip.buffer(AROUND).bounds)
         raws = [(r, proj_geom(wkb.loads(r["geometry"]))) for r in pq.read_table(folder / "segments.parquet").to_pylist()]
@@ -152,11 +153,12 @@ def main(raw, data):
         street_widths.lanes(new, layout[0])
         street_middles.fix(new, layout[1], solid)
         street_widths.fix(new, *layout, solid)
-        alone = join(new, city + added, strip)
+        alone = join(new, city + added, strip, before)
         mark_ends(new, city + added, strip)
         print(f"{name}: {len(new)} streets and paths, {sum(s['c'] in road_ends.CARS for s in new)} of them for cars, "
               f"{sum('w' in s for s in new)} with a width of their own. Without a street to join on the edge: {alone or 'none'}")
         added += new
+        before.append(strip)
     added.sort(key=beyond)  # the few short pieces first, but for one: without() finds them between two that are beyond the line
     pack.write_layer(path, {"segments": city + added[-1:] + added[:-1]})
 

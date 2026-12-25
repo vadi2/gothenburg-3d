@@ -33,6 +33,7 @@ const NAMED = [
   [[-4120.5, 3107.9, 'hagenRed'], 'W'],
   [[-4068.4, 3036.6, 'hagenRoundTower', 0, 0, '#a8605a'], 'Hip'],
 ];
+const NAMED_ROOFS = NAMED.map(([[x, z], roof]) => [x, z, roof]); // in the form of VILLAS
 
 // The villas: [x, z, roof, colour of the roof where the layer 'roofs' has read its shaded side, height in decimetres where that is only a guess and wrong].
 const VILLAS = [
@@ -55,12 +56,14 @@ export function settle(buildings, chance) {
   for (const b of buildings) {
     const [x, y] = b.r[0];
     if (x > -39400 || x < -41900 || y > -27800 || y < -31200) continue;
-    const read = b.look ? NAMED.find(([h]) => houseAt([h], b.r[0])) : null, villa = b.look ? null : houseAt(VILLAS, b.r[0]), roof = read ? read[1] : villa?.[2];
+    const house = houseAt(b.look ? NAMED_ROOFS : VILLAS, b.r[0]);
+    if (!house) continue;
+    const [, , roof, colour, height] = house;
     if (roof !== undefined) { b.gables = roof; b.rs = roof === 'flat' ? 'flat' : 'gabled'; b.attic = 1; }
-    if (!villa) continue;
+    if (b.look) continue; // a named house has its walls from its look
     b.fc = WALLS[Math.floor(chance(b) * WALLS.length)];
-    if (villa[3]) b.rc = villa[3];
-    if (villa[4]) b.h = villa[4];
+    if (colour) b.rc = colour;
+    if (height) b.h = height;
     villas++;
   }
   return found + villas;
