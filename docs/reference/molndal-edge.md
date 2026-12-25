@@ -18,6 +18,8 @@ Works, shops and offices are different: by the game's own rule their floor was l
 script begin at the middle height of the ground along their walls. Ten more are built into a bank (`BANKS`, `LOWER`): they begin at the lower street and are higher by what that takes, so their roofs stay where they were.
 That they have storeys down there is a guess; the photo shows roofs only.
 
+Since 25 December the same script does Gruvgatan, Bifrost and Bosgården (T62). There the garages beside villas have a floor level with the ground before their gates; where the slope is too steep for that, 0.7 m of the wall stays free uphill.
+
 ## The works round Flöjelbergsgatan, (2660, 3530) to (2855, 3865)
 
 Off the photo of 2021, `src/buildings/districts/flojelbergsgatan.js`:
