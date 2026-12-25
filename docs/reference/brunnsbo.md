@@ -1,0 +1,41 @@
+# Brunnsbo (T72)
+
+North of Backaplan, x -385 to 1465, z -2545 to -1775. Built from 1962 to 1965 on a plan of 1959, villas on the hill older. Places are x, z in metres.
+
+**Sources.** The city museum's conservation programme, volume 2 part 2, pages 242 and 243 (Backa 66:B and 66:C). The city's plan description for Brunnsbotorget,
+SBF-2023-00408, with an oblique photo from the south on page 6. Photos on Wikimedia Commons: `Brunnsbo_2013.jpg`, `Brunnsbotorget.jpg`, `Brunnsbokyrkan_2.jpg`, `Brunnsbokyrkan.JPG`.
+The city's aerial photo of 2025 (CC0). None of the photos is in the repository.
+
+## Berättelsegatan: six blocks round yards (-128 to 161, -2422 to -2268)
+Four floors, 1964, N E Eriksson and R Dahlberg for the city's housing company.
+- **Red brick.** Hipped roofs of orange-red tiles, grey with dirt on the north slopes, that stand out far, with a white edge.
+- **Balconies in pairs**, white fronts between white uprights as high as the house, on a pale stretch of wall. One pair is 7.7 m wide, and the next begins 15 to 15.5 m on
+  (measured on the aerial, north side of the yard at -60,-2400). They are on every long side towards the south, also in the yards, and on the outside to the west and east. Between them brick with one or two rows of windows.
+- North sides and the sides towards the yard in the east and west are brick with windows; entrances are recessed, with glazed doors of wood.
+- Chimneys of brick and one or two small vents for every flat. Patios with board fences on the outside to the east, hedges and low walls of natural stone.
+- In the yards four small houses: tiled and hipped at 126,-2354 (white walls), 17,-2329 and -90,-2332; brick under a low grey roof at 123,-2331. A fifth, 15 by 9 m under new orange tiles, at -93,-2385, is not in the map.
+- The garage at 88,-2228 is gone: marked parking places in the aerial of 2025. The one at 15,-2227 stands.
+
+## The slabs (268,-2342; 324,-2394; 364,-2483)
+Nine floors, the lowest with shops at the square. **Dark red-brown brick**, roof of dark grey sheet at a low pitch, a little wider in the middle than at the ends.
+- 268 and 324: on the west eight stacks of **three-cornered balconies** under small roofs of their own, 3, 9.4, 22.4, 29, 35.3, 48.5, 55.5 and 61.1 m from the north end (324, measured on the aerial), with straight stacks in the gaps.
+  364: straight stacks all along. The east sides have windows only, and patios on the ground.
+- **South ends in two halves:** a stack of white balconies at the west corner with a strip of windows beside it, and smooth dark red sheet to the east, up into the gable.
+
+## The point blocks (270,-2523; 314,-2530; 245,-2476; 271,-2436)
+Nine floors of the same brick under dark grey gabled roofs. The middle half of the south gable is white: **two stacks of balconies with a dark strip between them**, and a white triangle with windows above.
+One stack with three corners near the north end of both long sides.
+
+## Romangatan: 54 row houses in six rows (290 to 485, -2370 to -2170)
+1964, GAKO. One floor and an attic. **Upright boards stained dark brown**, steep tiled roofs that end at the gables, orange to the south-west and dark with dirt to the north-east.
+Dark box dormers: two small ones for every home to the south-west, one wider one to the north-east. Chimneys clad in black sheet. White panelled porches to the street in the north-east, large windows to the garden, hedges round the gardens.
+
+## By the square
+- **Brunnsbohallen** (214,-2378), 1964 to 1965, Sven Brolid. A low hall of red brick, black flat roof with a red edge and intakes of brick on it. A steep prism stands on it (214 to 240, -2370 to -2359): glass to the north, white with rows of solar cells to the south.
+- **Brunnsbokyrkan** (196,-2321), 1972, Rolf Bergh. The plan is a star with eight points under a steep pyramid of black sheet with a cross; walls of pale concrete with pebbles, a band of windows under the eaves, blue boards. A low wing of the 1980s with blue boards. A belfry of dark timber beside it.
+- The restaurant at 186,-2282 is low, dark, with a cut corner.
+
+## In the game
+Right since the first round: walls, roofs, balconies and ends of the blocks, slabs and point blocks, boards and dormers of the row houses.
+**Guesses:** which of the brick blocks' outer sides to the west carry balconies (seen for one of them, -128,-2385); how far balconies stand out; the colour of the brick, read off photos in sunlight.
+**Still different:** the row houses' porches, sheet on their chimneys, the wide dormer to the north-east (two small ones stand there); the hall; the church; shops under the slab at 268,-2342; the missing house in the yard and the garage that is gone; patios.
