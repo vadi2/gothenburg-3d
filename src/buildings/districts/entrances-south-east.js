@@ -4,7 +4,7 @@ import { giveDoors } from './entrances.js';
 // From OpenStreetMap (ODbL), 25 December 2026: nodes with the tag `entrance`. Nobody has mapped more of them here.
 const MAPPED = [
   [2668.0, 3618.8], [2709.5, 3640.1], [2730.0, 3695.3], [2718.9, 3653.8], // works on the slope at Flöjelbergsgatan
-  [2542.5, 3666.8], [2549.6, 3692.1], [2555.9, 3714.3], [2557.1, 3763.2], [2570.6, 3799.0], [2587.5, 3883.5], // and by the river
+  [2542.5, 3666.8], [2550.1, 3694.0], [2555.9, 3714.3], [2557.1, 3763.2], [2570.6, 3799.0], [2587.5, 3883.5], // and by the river
   [2879.9, 4021.7], [2868.2, 3978.5], [2831.5, 4131.6], [2948.0, 4154.3], [2946.9, 4133.9], // round the yard with the red shed
   [2918.3, 4181.5], [2964.5, 4222.8], [2975.1, 4287.3], [2970.2, 4434.5], [3011.5, 4518.0], // south of it
 ];

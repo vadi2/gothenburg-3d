@@ -155,7 +155,7 @@ export default {
     }
     const starts = dashStarts(segments);
     for (const d of decks) drawLines(d, lines, deckAt, starts.get(d.s));
-    for (const d of decks) if (d.land) closeEnds(d, structure, bars, deckAt);
+    for (const d of decks) if (d.land && !d.rail) closeEnds(d, structure, bars, deckAt);
     const old = drawStone(sides, structure);
     clearLamps(points.street_lamp, old.lamps);
     const iron = drawIron(ironSides, structure);
@@ -270,7 +270,7 @@ export default {
       humped: (x, z) => !!deckAt(x, z)?.piece.d.sides || byStep(x, z), // a flat pool of lamplight would cut into this deck and lie on the air beside it: sky-lamps.js
       overWater: decks.filter((d) => d.wet && !d.major && !d.land && d.profile !== PIER).map((d) => d.pts), // also the trams' own, that the map doesn't call bridges; no jetties: the river's waves mirror none
       list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts, rails: d.rails })),
-      trams: decks.filter((d) => d.rails && !d.land).map((d) => d.rails), // above water: track-beds.js lays the rails that one sees from near by
+      trams: decks.filter((d) => d.rails && !d.land).map(({ pts, rails }) => ({ pts, rails })), // above water: track-beds.js lays the rails that one sees from near by, and ballast
       railways: decks.filter((d) => d.s.t === 'rail' && d.s.c !== 'tram').map((d) => d.pts), // track-beds.js lays their ballast
     };
     ctx.stats.bridgeBuildMs = Math.round(performance.now() - t0); // without waiting for the data layers
@@ -756,7 +756,7 @@ export class Soup {
   }
 }
 
-/** Railing across the end of a footbridge that stops high up, at a corner or at the head of stairs. */
+/** Railing across the end of a footbridge that stops high up, at a corner or at the head of stairs. Tracks go on, beyond the edge of the map too (beyond-rails.js). */
 function closeEnds(d, structure, bars, deckAt) {
   for (const [p, q] of [[d.pts[0], d.pts[1]], [d.pts[d.pts.length - 1], d.pts[d.pts.length - 2]]]) {
     if (p.h < 0.6) continue;
