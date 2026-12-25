@@ -8,7 +8,7 @@ import {
 } from './styles.js';
 import {
   orient, clearOf, insetRing, insetFree, insetPastBays, insetPlain, withoutJogs, signedArea, perimeter, inside, toSegment, NO_RINGS, NO_GATES, NO_CUTS, outsideCorner, clipToPlane,
-  isConvex, orientedBox, longest,
+  isConvex, orientedBox, longest, nearestWall,
 } from './shapes.js';
 import { insetBeside } from './shapes.js';
 import { doorsOnWall, sunkBays, drawDoorway } from './mapped-doors.js';
@@ -149,7 +149,7 @@ export const extruder = {
       const roof = steeple ? { kind: 'flat', eaves: h } : (party && joins && joinedRoof(outer, party, look.joined, h)) || planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (b.hut ? 0.2 : 0.7), look?.skirt?.[3] ? party : null);
       if (roof.kind !== 'flat') pitched++;
       const planted = look?.planted ? 2 : look?.paved ? 3 : 0; // see the roofs in facade-shader.js. Round a top floor that is set back lies a terrace
-      const roofStyle = (roof.kind === 'flat' || planted) && !steeple ? ROOF_FLAT
+      const roofStyle = (roof.kind === 'flat' || planted || look?.pasted) && !steeple ? ROOF_FLAT
         : (roof.kind === 'inset' && !look?.tiles && !(roof.hip && (seen ? seen.tiles : clay(b.rc ?? TILE_ROOF[0]))))
           || look?.sheet
           || style === CHURCH
@@ -817,6 +817,12 @@ export const extruder = {
       if (roof.dormers?.length) {
         const sheet = look?.tin ? cap.set(look.tin).clone() : roofCol.clone().multiplyScalar(0.8);
         for (const [x, y, dx, dy, slope, sill] of roof.dormers) dormer(t, x, y, yE + sill, dx, dy, slope, sheet, sheet, seed);
+      }
+
+      // ---- dormers whose fronts somebody read off a photo, `b.perched`: [x, z, windows side by side, colour], each facing the nearest wall that is not a neighbour's
+      for (const [x, z, wide, colour] of (roof.kind !== 'flat' && b.perched) || []) {
+        const { d, dx, dy } = nearestWall(outer, x, -z, roof.joined), sill = roof.planes || roof.wings ? upAt(x, -z) : (d * roof.rise) / roof.inset;
+        dormer(t, x, -z, yE + sill, dx, dy, sill / d, cap.set(colour), cap, seed, 0, wide);
       }
 
       if (b.attic && (roof.box || roof.wings)) drawAttic(t, atticWindows(outer, roof.wings ?? [roof.box], upAt), yE, col, seed);

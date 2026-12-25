@@ -1,6 +1,7 @@
 // Single houses in Skår north of z 1700 whose roof or wall the tables of Örgryte and Skår have wrong. Roofs read off the city's aerial photo of 2025,
 // walls where the south side shows on it; the rest is a guess. See docs/reference/skar-north.md.
 import { LAMELLA, WOOD } from '../styles.js';
+import { LOOKS as SKAR } from './skar.js';
 import { houseAt, nameLooks, settleHouses } from './settle.js';
 
 const WHITE = '#e4e2da', PALE = '#dedbd0', YELLOW = '#dccf9f';
@@ -39,6 +40,13 @@ const { LOOKS, named } = nameLooks('skarOne', [
   [2131, 1094, boards({ walls: [YELLOW], roof: 'hipped', pitch: 0.7 })],
   // The house at the end of the lane: one flat roof of grey felt.
   [1927, 1556, { style: LAMELLA, walls: [WHITE], roof: 'flat', felt: '#868d8d', cap: '#7d8282', plain: 1 }],
+  // By the woods in the west, under smooth grey felt.
+  [1959, 1524, { ...SKAR.skarVilla, tiles: undefined, felt: '#535c66', pasted: 1 }],
+  // Along the street east of the rock: two of worn pale sheet, a white one, and a flat one of dark felt.
+  [2470, 1626, { ...SKAR.skarFunkis, sheet: '#98a2a8' }],
+  [2462, 1668, { ...SKAR.skarFunkis, sheet: '#98a2a8' }],
+  [2502, 1593, { ...SKAR.skarFunkis, sheet: '#e4e6e4', pitch: 0.12 }],
+  [2469, 1582, { ...SKAR.skarFunkisFlat, felt: '#5b6368', cap: '#565d63' }],
 ]);
 
 // Gables and dormers of some of them, in the words of gables.js.
