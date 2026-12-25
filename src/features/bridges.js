@@ -29,7 +29,7 @@ import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { DROP, lowWater, pileFoot } from '../core/low-water.js';
 import { atSteps, drawSteps } from '../bridges/water-steps.js';
 import { drawBank, drawTownWall, planMoat } from '../bridges/moat.js';
-import { drawCorner, EDGE, HOLE, inCorner, lampsAbove, outside } from '../bridges/moat-steps.js';
+import { byStep, drawCorner, EDGE, HOLE, inCorner, lampsAbove, outside } from '../bridges/moat-steps.js';
 import { buildShore } from '../bridges/shore.js';
 import { drawEdges, onPierDeck, PARAPET, planEdges } from '../bridges/edges.js';
 import { drawBikeDeck, widenBikeDeck } from '../bridges/bike-deck.js';
@@ -117,7 +117,9 @@ export default {
     // Water by kind, because it stops the bike but not the camera's view.
     const SHUT = { kind: 'water' }, solidAt = ctx.blockedAt;
     ctx.blockedAt = (x, z) => {
-      const hit = solidAt(x, z), p = !hit && ctx.mode === 'ride' && ctx.player?.position;
+      const hit = solidAt(x, z);
+      if (hit?.kind === 'sunk') return SHUT; // Kungstorget's low corner by the moat
+      const p = !hit && ctx.mode === 'ride' && ctx.player?.position;
       if (!p || Math.abs(p.x - x) > 3 || Math.abs(p.z - z) > 3) return hit;
       if (inPool(x, z)) return shutAt(x, z, p.y) ? SHUT : null;
       if (p.y - ground(p.x, p.z) < 1) return hit;
@@ -185,10 +187,13 @@ export default {
     drawEdges(shore, structure, chains, granitePosts, tubePosts, COPING, (x, z) => !!deckAt(x, z) || platforms.at(x, z) !== null || holeAt(x, z) !== null || byShed(x, z) || inCorner(x, z));
     const low = lowWater(ground(EDGE[0], EDGE[1] - 1));
     drawCorner(structure, ground, low, low - 0.45);
-    ctx.addCollider(Float64Array.from(EDGE), 'landmark');
+    ctx.addCollider(Float64Array.from(EDGE), 'sunk'); // to everyone else it is SHUT, see above
     // terrain-grass.js looks from above where grass may grow, and takes a hole for green: a sheet only it can see, in the blue of water, keeps it off.
-    const sheet = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0, 5, 6].flatMap((i) => [HOLE[2 * i], ground(HOLE[2 * i], HOLE[2 * i + 1]) + 1, HOLE[2 * i + 1]]), 3)), new THREE.MeshBasicMaterial({ color: new THREE.Color(0, 0, 9), side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
-    Object.assign(sheet, { name: 'stone-over-holes', renderOrder: 2.7, frustumCulled: false }); sheet.layers.set(2); sheet.userData.noTile = true;
+    const spots = [], corner = (i) => [HOLE[2 * i], ground(HOLE[2 * i], HOLE[2 * i + 1]) + 1, HOLE[2 * i + 1]];
+    for (let i = 2; i < HOLE.length / 2; i++) spots.push(...corner(0), ...corner(i - 1), ...corner(i));
+    const sheet = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: new THREE.Color(0, 0, 9), side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
+    sheet.geometry.setAttribute('position', new THREE.Float32BufferAttribute(spots, 3));
+    sheet.name = 'stone-over-holes'; sheet.layers.set(2); sheet.renderOrder = 2.7; sheet.frustumCulled = false; sheet.userData.noTile = true;
     ctx.scene.add(sheet);
 
     // The loop already renders behind the loading screen; don't make every later feature pay for drawing this.
@@ -239,7 +244,7 @@ export default {
       moatSide: (x, z) => { const near = shore.edgesNear(x, z, 8); return near.length ? near.reduce((a, b) => (Math.hypot(a.mx - x, a.mz - z) < Math.hypot(b.mx - x, b.mz - z) ? a : b)).side : undefined; },
       berths: pontoons.berths,
       ownMast: (x, z) => masts.some((p) => Math.hypot(p.x - x, p.z - z) < 1), // drawn with the bridge
-      humped: (x, z) => !!deckAt(x, z)?.piece.d.sides, // a flat pool of lamplight would cut into this deck and lie on the air beside it: sky-lamps.js
+      humped: (x, z) => !!deckAt(x, z)?.piece.d.sides || byStep(x, z), // a flat pool of lamplight would cut into this deck and lie on the air beside it: sky-lamps.js
       overWater: decks.filter((d) => d.wet && !d.major && !d.land && d.profile !== PIER).map((d) => d.pts), // also the trams' own, that the map doesn't call bridges; no jetties: the river's waves mirror none
       list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts, rails: d.rails })),
       trams: decks.filter((d) => d.rails && !d.land).map((d) => d.rails), // above water: track-beds.js lays the rails that one sees from near by

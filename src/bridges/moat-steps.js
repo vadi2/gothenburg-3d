@@ -24,6 +24,8 @@ const back = [step[1], -step[0]]; // from the step towards the square
 const [endE, endW] = [off(E, inE, 0.56), off(W, inW, 0.56)];
 /** What is cut out of the ground [x, z, ...], out over the water, so that no sliver is left, and below the slabs above the step, so that none shows through. */
 export const HOLE = [off(W, inW, -0.3), off(T, inT, -0.3), off(E, inE, -0.3), endE, off(endE, back, LEDGE - 0.1), off(endW, back, LEDGE - 0.1), endW].flat();
+/** Is it just above the high step? A flat pool of lamplight there would hang over the lower floor. */
+export const byStep = (x, z) => near(x, z) && beyond([x, z]) > -2;
 /** Moves lamps [east, north, ... in dm] that stand in the corner on to the slabs above the high step. */
 export function lampsAbove(flat = []) {
   for (let i = 0; i + 1 < flat.length; i += 2) {
@@ -59,6 +61,9 @@ export function drawCorner(structure, ground, water, foot) {
   shore(T, r, inT, nE);
   shore(s, E, nE, inE);
   level('setts', floor, off(W, inW, SLAB), off(T, inT, SLAB), off(E, inE, SLAB), off(E, inE, SLAB));
+  // The inner edge of the slabs, which stand a little above the setts.
+  const rim = [off(W, inW, SLAB), off(T, inT, SLAB), off(E, inE, SLAB)];
+  for (const i of [0, 1]) wall(rim[i], rim[i + 1], floor - 0.1, slabs);
   // The end of the lower slabs, where they stick out beside the wall that goes on.
   for (const [p, q] of [[W, inW], [E, inE]]) wall(off(p, q, -0.14), off(p, q, 0.1), slabs - THICK, floor);
   // The recess: a step, a landing at the water, and the walls round them.
