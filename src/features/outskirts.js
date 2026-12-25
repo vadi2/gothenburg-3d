@@ -8,7 +8,9 @@ import { heightField } from '../core/height-field.js';
 import { rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
+import { surveyedGround } from '../yards/surveyed-edges.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
+import { LEAF } from './trees/close-up.js';
 
 const CELL = 600;                      // m, what is hidden or shown as a whole
 const STINT = 8;                       // ms of work at a time
@@ -37,6 +39,7 @@ const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74',
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
 const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables
 const REAL = [[3759, -1910, 4640, 200], [-4180, 3034, -1600, 4480], [-4180, 2785, -3970, 3034]]; // x0, z0, x1, z1, m: here roads.json has the real streets, see pipeline/beyond_edge_streets.py ...
+const SURVEYED = ['Grimmered', 'West of Grimmered']; // districts of plot-edges.json with the real hedges: here none are made up
 const HIGHWAYS = 2, RAMP = 5, WEST = -3900; // ... but for the first two places in STREETS and their ramps, which are all west of this x
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']); // no street goes on from these
 const CLEAR = 1.2;                     // m between a trunk and a house
@@ -89,7 +92,8 @@ async function build(ctx, { add, pause: rest }) {
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
-  const streets = await streetGeometries(ctx, data, cityEnds(segments, out), drawnAt, (x, z, up) => (inGrid(x, z) ? inner : ring).normalAt(x, z, up), out, pause);
+  const edges = await ctx.load('plot-edges').catch(() => ({})); // without it the hedges stay as they are made up
+  const streets = await streetGeometries(ctx, data, cityEnds(segments, out), drawnAt, (x, z, up) => (inGrid(x, z) ? inner : ring).normalAt(x, z, up), out, pause, surveyedGround(SURVEYED.map((name) => edges[name] ?? {})));
 
   const group = new THREE.Group();
   group.name = 'outskirts';
@@ -324,15 +328,16 @@ export function cityEnds(segments, out) {
 
 /** Streets as ribbons on the ground and hedges as strips with two sides and a top, one geometry of each per eighth of the land around.
  * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed). */
-export async function streetGeometries(ctx, { way, streets, widths, unit, x0, z0 }, cityEnd, drawnAt, normalAt, out, pause) {
+export async function streetGeometries(ctx, { way, streets, widths, unit, x0, z0 }, cityEnd, drawnAt, normalAt, out, pause, surveyed = () => false) {
   const { THREE } = ctx, parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [];
   for (let s = 0, first = 0; s < streets; first += way.count[s++]) {
     const kind = way.kind[s] & 15, mapped = Array.from({ length: way.count[s] }, (_, i) => [x0 + way.x[first + i] * unit, z0 + way.z[first + i] * unit]);
     const line = dense(mapped, STREET_STEP), highway = kind < HIGHWAYS || (kind === RAMP && line[0][0] < WEST);
     let kept = [line];
     if (kind === HEDGE) {
-      const crossed = (x, z) => onStreet(ctx, x, z, 0.5), fine = inReal(...line[0]) ? dense(mapped, 1) : [];
-      if (fine.some((p) => crossed(...p))) kept = shown(fine, crossed);
+      // Not across a real street, nor in gardens whose hedges are surveyed.
+      const gone = (x, z) => surveyed(x, z) || onStreet(ctx, x, z, 0.5), fine = inReal(...line[0]) || line.some((p) => surveyed(...p)) ? dense(mapped, 1) : [];
+      if (fine.some((p) => gone(...p))) kept = shown(fine, gone);
     } else if (kind !== BED && !highway) kept = shown(line, inReal);
     for (const part of kept) if (part.length > 1) runs.push([s, part]);
   }
@@ -470,7 +475,7 @@ function place(mesh, i, [x, z, wide, tall, kind, luck, turn, deep], heightAt) {
   m[k + 12] = x; m[k + 13] = y; m[k + 14] = z; m[k + 15] = 1;
   spare ??= new mesh.material.color.constructor();
   if (deep) { const list = WALLS[kind]; spare.set(list[Math.floor(luck * list.length)]); } else {
-    spare.set(kind ? '#384e37' : luck < 0.6 ? '#4f6b38' : '#6b8149').multiplyScalar(0.8 + 0.4 * (luck * 7 % 1));
+    spare.set(LEAF[kind ? 2 : luck < 0.6 ? 0 : 1]).multiplyScalar(0.8 + 0.4 * (luck * 7 % 1));
   }
   mesh.setColorAt(i, spare);
 }
