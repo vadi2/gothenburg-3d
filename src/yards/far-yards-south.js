@@ -72,8 +72,7 @@ export const YARDS = [
 const TURF = '#3a5e36', RUBBER = '#3f6248', SLABS = '#77736b', SAND = '#a98a66';
 
 export const COURTS = [
-  // The hospital's forecourt, whose northern part is in hogsbo-play.js: its end, the way along the new building, and the terrace behind it
-  ['#a39f95', [[-2106, 4480], [-2095.3, 4480], [-2095, 4590], [-2098, 4590], [-2098, 4508], [-2100.5, 4498], [-2103.5, 4489]]],
+  // The terrace behind the hospital's new building
   ['#a39f95', [[-2059.5, 4480], [-2056, 4480], [-2055.5, 4502], [-2053.5, 4502], [-2053.5, 4514], [-2059.5, 4514]]],
   // The school yard: the small pitch, two fields of green rubber, and the sand between them
   [TURF, [[-2360, 4763], [-2341, 4762], [-2343, 4788], [-2363, 4786]]],
