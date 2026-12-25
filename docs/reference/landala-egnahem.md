@@ -20,6 +20,9 @@ sides of it (Höjdmodell 2022).
 **Measured too.** How high the eaves of every house are, in the base map; until 24 December they were all 4.8 m, and 9 m at the two rows. The two halves of a double house get the same.
 **Assumed.** The red of the strips at the corners of the long rows. **Still wrong in the game.** The row at 492,2333 has new orange tiles on its southern quarter, from z 2340.
 
+**The gardens.** In all five aerial photos of 2017 to 2025 they are mostly grown over: about 11,700 of 27,000 m2 is dark or rough in nearly all of them, tall evergreens with bushes below; lawns are small.
+`pipeline/garden_bushes.py` reads that off the photos and sets a bush every 3 to 4 m there. *Seen:* where it is overgrown. *Invented:* each bush, its width and its sort. **Still missing:** most of the evergreens (trees are not this list's).
+
 # Guldhedskyrkan (371,2445)
 
 1966, Helge Zimdal. From photos on Wikimedia Commons ("Guldhedskyrkan (2)", "Göteborg, Guldhedskyrkan RO-20260915-011") and the aerial photo. **Seen.** Plain walls of rough white render, copper
