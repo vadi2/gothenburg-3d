@@ -10,7 +10,8 @@ import { openPassages } from './passages.js';
 import { levelTracks } from './tram-decks.js';
 import { AS_IS, BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
 import { isLattice } from './lattice-place.js';
-import { findHoles } from './holes.js';
+import { findHoles, STREETS } from './holes.js';
+import { roadWidth } from '../core/road-width.js';
 
 const STEP = 3;          // m between deck samples
 export const HEADROOM = 1.2;    // a deck further than this above you is a ceiling, not a floor
@@ -601,7 +602,7 @@ export const fits = (a, segments, shore) => stamp(segments, shore).every((v, i) 
  *   per deck: street, profile, major, land 1 or lifted by a railway on land 2, length over water, number of samples;
  *   per sample its x, z, height above the ground and ground height, column by column, each as the change of the step from the one before;
  *   per sample: wet 1, up 2, shared 4, foot 8, gapL x 16, gapR x 256 (gaps in half metres, 0 for none), open 4096 (passages.js);
- *   number of cells over holes, per cell its place and the heights of its corners in cm (holes.js).
+ *   number of cells over holes, per cell its place, 1 for a traffic island, and the heights of its corners in cm (holes.js).
  */
 export function packPlan({ segments, shore, ground }) {
   const copy = segments.map((s) => ({ ...s })); // the streets themselves are cut by openPlan()
@@ -616,9 +617,10 @@ export function packPlan({ segments, shore, ground }) {
   for (const d of decks) out.push(number.get(d.s), PROFILES.indexOf(d.profile), +d.major, +d.land | !!d.raised << 1, Math.round(d.wet * UNITS), d.pts.length);
   for (const k of ['x', 'z', 'h', 'base']) { let last = 0, step = 0; for (const p of pts) { const v = Math.round(p[k] * UNITS), d = v - last; out.push(d - step); last = v; step = d; } }
   for (const { wet, up, piece: q, foot } of pts) out.push(wet | up << 1 | !!q?.shared << 2 | !!foot << 3 | (q?.gapL ?? 0) * 2 << 4 | (q?.gapR ?? 0) * 2 << 8 | !!q?.open << 12);
-  const cells = findHoles(decks.filter((d) => !isJetty(d)), shore.inWater, ground);
+  const raised = new Set(decks.map((d) => d.s)), onLand = copy.filter((s) => s.t === 'road' && !s.tu && !(s.lv < 0) && !raised.has(s) && STREETS.test(s.c));
+  const cells = findHoles(decks.filter((d) => !isJetty(d)), onLand.map((s) => ({ xz: flatToXZArray(s.p), half: roadWidth(s) / 2 })), shore.inWater, ground);
   out.push(cells.length);
-  for (const { i, j, y } of cells) out.push(i, j, ...y.map((v) => Math.round(v * 100)));
+  for (const { i, j, y, island } of cells) out.push(i, j, +!!island, ...y.map((v) => Math.round(v * 100)));
   return Int32Array.from(out);
 }
 
@@ -657,6 +659,6 @@ export function openPlan(a, segments) {
     q.gapL = (more >> 4 & 15) / 2 || null; q.gapR = (more >> 8 & 15) / 2 || null;
     q.l = d.hw + (q.gapL ?? 0.4); q.r = d.hw + (q.gapR ?? 0.4);
   }
-  const holes = Array.from({ length: a[F + n] }, (_, k) => { const [i, j, ...y] = a.subarray(F + n + 1 + 6 * k, F + n + 7 + 6 * k); return { i, j, y: y.map((v) => v / 100) }; });
+  const holes = Array.from({ length: a[F + n] }, (_, k) => { const [i, j, island, ...y] = a.subarray(F + n + 1 + 7 * k, F + n + 8 + 7 * k); return { i, j, island: !!island, y: y.map((v) => v / 100) }; });
   return { decks, owned, deckAt, heightOn, trackAt, holes };
 }
