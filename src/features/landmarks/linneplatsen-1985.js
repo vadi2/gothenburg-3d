@@ -34,7 +34,7 @@ export default [
     shops: [counter(T[1], [3.6, 7.9], 5.75, 2.9, 24.4, true), ...[3, 5].map((i) => counter(T[i], [2.3], 0.65, 2.9, 24.4)), counter(T[8], [5.6, 9.6], 7.6, 2.9, 24.4, true)] },
 ];
 
-const YELLOW = brick('#c2a270'), STONE = paint('#b9b09d', 'ochre'), CREAM = flat('#d3cbb8'), RED = sheet('#7e3b39'), RIM = flat('#6a302e'), BLACK = flat('#2b2726'), FRAME = flat('#2f3a34'), GREEN = flat('#4d6049'), BROWN = flat('#5a4a38'), PIPE = flat('#5a2b27'), RUST = flat('#a8492f'), GREY = sheet('#8f999e');
+const YELLOW = brick('#c2a270'), STONE = paint('#b9b09d', 'ochre'), CREAM = flat('#d3cbb8'), RED = sheet('#7e3b39'), RIM = flat('#6a302e'), SHUTTER = flat('#8f9592'), FLOOR_IN = paint('#7f7e7a', 'roofing'), LAMP = paint('#e2dfd1', 'paneLit'), BLACK = flat('#2b2726'), FRAME = flat('#2f3a34'), GREEN = flat('#4d6049'), BROWN = flat('#5a4a38'), PIPE = flat('#5a2b27'), RUST = flat('#a8492f'), GREY = sheet('#8f999e');
 const BASE = 6.4, FLOOR = 2.57, EAVE = BASE + 7 * FLOOR, SHORT = BASE + 6 * FLOOR;
 const o = { frame: FRAME, bar: FRAME, bars: [0, 1], thick: 0.025, fw: 0.05, out: 0.02, depth: 0.12, lit: 0.42 }, sill = (k) => BASE + k * FLOOR + 0.75;
 
@@ -101,8 +101,9 @@ function build(p, f, drop) {
   });
   const gaps = [[STEP, BRICK_BAYS[0]], [BRICK_BAYS[0], BRICK_BAYS[1]], [BRICK_BAYS[1], BRICK_BAYS[2]], [BRICK_BAYS[2], BRICK_BAYS[3]], [BRICK_BAYS[3], LONG.len + 2.4]];
   gaps.forEach(([a, b], i) => { for (const [k, t] of spread(a + (i ? 2.9 : 0.3), b - 2.9, i ? Math.round((b - a - 5.8) / 2.7) : 2).entries()) { for (let v = 0; v < 6; v++) H.window(t, sill(v), k % 3 ? 1.1 : 1.6, 1.42, { ...red, bars: [1, 0] }); if (i && k % 2 === 0 && t + 2.65 < b - 2.9) attic(LONG, t + 1.2, SHORT, 2); } });
-  // The way in under the first bay, dark and two floors high, with a parapet of sheet over it; shops from there on.
-  H.keep(28.2, 37.4, 0, 5.9); H.window(30.6, p.ground(...at(LONG, 30.6)) + 0.05, 4.4, 5 - p.ground(...at(LONG, 30.6)), { ...o, bars: [0, 0], frame: CREAM, fw: 0.2, depth: 0.5, glass: BLACK, door: false }); H.block(30.6, 3.3, BASE, BASE + 1.05, 1.45, GREY);
+  // The way in under the first bay, two floors high and lit, with a shutter four metres in, with a parapet of sheet over it; shops from there on.
+  H.keep(28.2, 37.4, 0, 5.9); H.window(30.6, p.ground(...at(LONG, 30.6)) + 0.05, 4.4, 5 - p.ground(...at(LONG, 30.6)), { ...o, bars: [0, 0], frame: CREAM, fw: 0.2, depth: 4, glass: SHUTTER, door: false }); for (const s of [-1.3, 1.3]) { const [x, z] = off(at(LONG, 30.6 + s), LONG.n, -2.2); p.box(0.5, 0.06, 0.5, LAMP, x, 4.93, z); }
+  f.quad(FLOOR_IN, ...[[-2.2, 0.1], [2.2, 0.1], [2.2, -4], [-2.2, -4]].map(([s, d]) => { const [x, z] = off(at(LONG, 30.6 + s), LONG.n, d); return [x, p.ground(x, z) + 0.05, z]; }), [0, 1, 0]); H.block(30.6, 3.3, BASE, BASE + 1.05, 1.45, GREY);
   for (const t of spread(39, LONG.len - 1, 17)) { H.window(t, 3.9, 1.9, 1.5, { ...o, bars: [1, 0], frame: BROWN }); const s = low(p, LONG, t, 0.4); if (2.9 - s > 0.9) H.window(t, s, 2.3, 2.9 - s, { ...o, bars: [1, 0], frame: BROWN, lit: 0.8, depth: 0.3 }); }
 
   // Yard: plain rows of windows, and four stacks of glazed balconies under grey sheet.
