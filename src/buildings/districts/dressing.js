@@ -1,10 +1,10 @@
 // What some post-war fronts carry on top of their wall: awnings and white panels at the windows (`sill`: also below them, metres high), a thin row of windows under the
 // edge of the roof, upright slats before a set-back ground floor, round awnings over a restaurant (`domes`), upright
-// piers of brick (`piers`, `from` a height), slits of light in a closed wall of `boards` (`slits`),
+// piers of brick (`piers`, `from` a height), slits of light in a closed wall of `boards` (`slits`), boards `between` two windows,
 // a sloping ledge of sheet along the first floor (`ledge`) and upright strips where two walls meet (`joints`), both only on walls that face `to`, long bands of windows instead of single ones
 // (`ribbon`: { wall: its colour round them, or none for the wall's own look, frame, from, to: metres up, every: bays to a band, rows: 1 for one in every storey, `from` and `to` above its floor, pier: metres of wall at each end }) and two columns under a small gable at the door (`columns`: their colour). A look asks for them with `dress`. All of it is a few flat
 // pieces in the mesh of the walls, so it costs no draw calls. Windows follow the shader's grid for offices of brick.
-import { LAMELLA, MODERN, PLAIN, WOOD, F_BRICK, F_RAISED, DOOR_SHIFT, HOME } from '../styles.js';
+import { ENTRANCES, LAMELLA, MODERN, PLAIN, WOOD, F_BRICK, F_RAISED, DOOR_SHIFT, HOME } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 import { dressKiosk } from './kiosks.js';
 import { dressTorpa } from './torpa-bays.js';
@@ -113,6 +113,15 @@ const [u0, u1, v0, v1, tl, te] = rows ? [k * 1.35, (k + 1) * 1.35, H, 2 * H, wid
       t.setNormal(nx * 0.7, 0.7, nz * 0.7); at(a, y0, out); at(c, y0, out); at(c, y1, 0.03); at(a, y1, 0.03); t.quad();
       t.setNormal(nx * 0.7, -0.7, nz * 0.7); at(c, y0, out - 0.01); at(a, y0, out - 0.01); at(a, y1, 0.02); at(c, y1, 0.02); t.quad(); // from below
       flat(a, c, y0 - 0.14, y0, out); // the cloth hangs over its front bar
+    }
+  }
+  if (d.between) {
+    // Boards that join two windows of a block of flats side by side; sizes as for LAMELLA in facade-shader.js.
+    // A stairwell has its windows between the floors, with the door below them: on a long wall there is one in every fifth bay.
+    const wells = L > 14 && floors > 2, stairs = (b, f) => door && (wells ? (b - door + 1) % ENTRANCES === 0 : !f && b === door - 1);
+    for (let f = 0; f < floors; f++) for (let b = 0; b < bays - 1; b += 3) {
+      if (stairs(b, f) || stairs(b + 1, f)) continue;
+      paint(d.between); flat((b + 0.5) * bw + 0.88, (b + 1.5) * bw - 0.88, f * cell + mid - 0.65, f * cell + mid + 0.65, 0.015);
     }
   }
   if (d.high) {
