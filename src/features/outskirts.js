@@ -36,9 +36,11 @@ const WOOD = 1;                        // as in KINDS of the pipeline
 const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
 const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables
-const REAL = [[3759, -1910, 4640, 200], [-4180, 3034, -1600, 4480]]; // x0, z0, x1, z1, m: here roads.json has the real streets, see pipeline/beyond_edge_streets.py ...
+const REAL = [[3759, -1910, 4640, 200], [-4180, 3034, -1600, 4480], [-4180, 2785, -3970, 3034]]; // x0, z0, x1, z1, m: here roads.json has the real streets, see pipeline/beyond_edge_streets.py ...
 const HIGHWAYS = 2, RAMP = 5, WEST = -3900; // ... but for the first two places in STREETS and their ramps, which are all west of this x
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']); // no street goes on from these
+const CLEAR = 1.2;                     // m between a trunk and a house
+const ROUND = [[0, 0], ...Array.from({ length: 8 }, (_, i) => [CLEAR * Math.cos(i * Math.PI / 4), CLEAR * Math.sin(i * Math.PI / 4)])]; // a trunk and round it
 const STREET_STEP = 12;                // m between two points of a street, so that it follows the ground
 const WALLS = [
   ['#e6e0d2', '#ddd0a8', '#8a3a2c', '#d8d4cb', '#a9aeac', '#7b3327', '#cbb98a', '#efece4', '#6f7c83'],  // villas
@@ -80,10 +82,10 @@ async function build(ctx, { add, pause: rest }) {
   };
 
   const map = await groundMap(ctx, data, pause);
+  await ctx.farHouses?.catch(() => {}); // no tree in them; without them their boxes stay
   const onTrack = await ctx.farTracks?.catch(() => null); // beyond-rails.js; without its lines there are no tracks to keep clear
   await sowTrees(ctx, data, cellAt, out, onTrack, pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
-  await ctx.farHouses?.catch(() => {}); // without them their boxes stay
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
@@ -208,6 +210,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     const spruce = wood && random() < 0.38 + grove * 0.5, tall = (spruce ? 11 : 9) * (0.7 + 0.6 * random());
     if (onStreet(ctx, x, z, 0.5)) return;
     const tree = [x, z, wide * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28];
+    if (ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building')) return; // houses of the city stand out here too
     if (!ctx.farPaved?.(x, z) && !onTrack?.(x, z)) cellAt(x, z)[spruce ? 'spruce' : 'broad'].push(tree); // far-yards.js. After the last random(): all other trees stay where they are
   };
   for (let r = 0; r < height; r++) {
