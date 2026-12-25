@@ -726,14 +726,15 @@ export const extruder = {
               } else t.setNormal((dy / L) * rise / sl, run / sl, (dx / L) * rise / sl);
               if (yardSide) paintSlope((r[i] + r[k]) / 2, (r[i + 1] + r[k + 1]) / 2, dy, -dx);
               const gable = look?.upright && roof.joined?.[i];
-              if (gable) { t.setColor(col.set(look.upright)); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK); }
+              if (gable) { t.setNormal(dy / L, 0, dx / L); t.setColor(col.set(look.upright)); t.setFac(LAMELLA | (15 << 4), seed, 1, F_RAISED); } // a wall of smooth render
+              const up = gable ? rise : sl;
               const along = (x, y) => ((x - x0) * dx + (y - y0n) * dy) / L; // from the same point as in slopeFace, so that tiles run on over the joint
               const u = [along(r[i], r[i + 1]), along(r[k], r[k + 1]), along(s[k], s[k + 1]), along(s[i], s[i + 1])];
               const [u0, wide, high] = (b.panes?.includes(sideOf(dy, dx)) && rowOfLights([u[0], 0, u[1], 0, u[2], sl, u[3], sl], 0.9)) || [0, 0, 0];
               t.vert(r[i], y0, -r[i + 1], u[0] - u0, 0, wide, high);
               t.vert(r[k], y0, -r[k + 1], u[1] - u0, 0, wide, high);
-              t.vert(s[k], yT, -s[k + 1], u[2] - u0, sl, wide, high);
-              t.vert(s[i], yT, -s[i + 1], u[3] - u0, sl, wide, high);
+              t.vert(s[k], yT, -s[k + 1], u[2] - u0, up, wide, high);
+              t.vert(s[i], yT, -s[i + 1], u[3] - u0, up, wide, high);
               t.quad();
               if (gable) { t.setColor(roofCol); t.setFac(roofStyle, seed, planted, 0); }
             }

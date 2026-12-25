@@ -1,6 +1,6 @@
 // Guldheden, 1947 to 1961: a mix of slabs, bent rows and point houses, each group in a look of its own. Floors, materials and roofs are written
 // in the city museum's books on the area; colours are read off an air photo in one of them. See docs/reference/chalmers-and-guldheden.md.
-import { LAMELLA, MODERN, PLAIN } from '../styles.js';
+import { LAMELLA, MODERN } from '../styles.js';
 import { houseAt, keepDecks, settleHouses } from './settle.js';
 import { groundAll } from './ground-doors.js';
 import NORTH from './floors-norra-guldheden.js';
@@ -114,7 +114,7 @@ export const LOOKS = {
     style: LAMELLA, walls: ['#e6e5df'], fresh: 1, roof: 'gabled', pitch: 0.14, sheet: '#bcc6cd', trim: 1, plain: 1, balcony: { cols: ['#8b9294'], every: 2, from: 0, long: 1, to: [0.05, -1] },
     tower: { ring: [x - 2.8, y - 2, x + 2.8, y - 1.6, x + 2.6, y + 2, x - 3, y + 1.6], h, wall: '#e6e5df', cap: '#bcc6cd', top: '#cdd5da', blind: 1, noPlant: 1 },
   }])),
-  estridTerrace: { style: PLAIN, walls: ['#8d8c86'], roof: 'flat', cap: '#d8d8d3', board: 0.3, deck: ['#9b968c'], noPlant: 1 },
+  estridTerrace: { style: LAMELLA, plain: 1, blind: 1, shut: 1, walls: ['#8d8c86'], roof: 'flat', cap: '#d8d8d3', board: 0.3, deck: ['#9b968c'], noPlant: 1 },
   // Two stair towers from the street up to that terrace, by which one gets to the houses: their place and height are surveyed, the render without windows is a guess.
   estridStairs: { style: LAMELLA, walls: ['#e6e5df'], fresh: 1, plain: 1, blind: 1, roof: 'flat', cap: '#5f7484', deck: ['#5c5a48'], noPlant: 1 },
   // Guldhedsskolan, read off the air photo of 2025: cream render under orange tiles, two white cubes under black felt (one plain box here), a low
