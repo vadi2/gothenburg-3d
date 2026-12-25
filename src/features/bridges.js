@@ -1324,12 +1324,20 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
       const steps = atSteps((ax + bx) / 2, (az + bz) / 2), flush = onNewEdge((ax + bx) / 2, (az + bz) / 2);
       const y = steps || flush ? e.g + 0.03 : edgeTop; // no raised stone at the head of steps
       if (steps) drawSteps(structure, [ax, az], [bx, bz], [e.nx, e.nz], { g: e.g, top: edgeTop, out: IN, foot }, posts);
-      structure.quad(aix, y, aiz, bix, y, biz, box, y, boz, aox, y, aoz, flush ? 'dressed' : 'granite');
       structure.quad(aix, foot, aiz, bix, foot, biz, bix, y, biz, aix, y, aiz, 'granite');
-      const ga = Math.min(e.g, ground(aox, aoz)) - 0.1, gb = Math.min(e.g, ground(box, boz)) - 0.1;
-      structure.quad(aox, ga, aoz, box, gb, boz, box, y, boz, aox, y, aoz, 'granite');
+      if (flush) {
+        structure.quad(aix, y, aiz, bix, y, biz, box, ground(box, boz) + 0.005, boz, aox, ground(aox, aoz) + 0.005, aoz, 'dressed'); // falls 2.5 cm to the setts, without a rim
+        // Where the raised kerb goes on, it shows its end.
+        const raised = (o, x, z) => o ? !onNewEdge(o.mx, o.mz) : !onNewEdge(x, z);
+        if (raised(!k && ends.get(key(ax, az)), ax - dx / 2, az - dz / 2)) structure.quad(aox, e.g, aoz, aix, e.g, aiz, aix, edgeTop, aiz, aox, edgeTop, aoz, 'granite');
+        if (raised(k === n - 1 && starts.get(key(bx, bz)), bx + dx / 2, bz + dz / 2)) structure.quad(bix, e.g, biz, box, e.g, boz, box, edgeTop, boz, bix, edgeTop, biz, 'granite');
+      } else {
+        const ga = Math.min(e.g, ground(aox, aoz)) - 0.1, gb = Math.min(e.g, ground(box, boz)) - 0.1;
+        structure.quad(aix, y, aiz, bix, y, biz, box, y, boz, aox, y, aoz, 'granite');
+        structure.quad(aox, ga, aoz, box, gb, boz, box, y, boz, aox, y, aoz, 'granite');
+      }
       run += l / n;
-      if (e.p.harbour && run > 20) { run = 0; bollards.push(ax + e.nx * 0.2, y, az + e.nz * 0.2, 1); }
+      if (e.p.harbour && run > 20) { run = 0; bollards.push(ax + e.nx * 0.2, flush ? y - 0.02 : y, az + e.nz * 0.2, 1); }
     }
   }
 }
