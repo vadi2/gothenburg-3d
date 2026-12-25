@@ -157,9 +157,17 @@ White Arkitekter, listed as 2015: two houses with rounded corners, joined by a b
 From the city's air photos: the house by the street is black-brown and steps in three times, each terrace about three metres deep, planted
 with rust-red sedum and edged with dark grey metal. The one by the football field is copper brown, with a single closed box on its roof.
 In the game (`scienceDark`, `scienceBrown`) the depth and height of the steps are read by eye. Missing: the bridge, the solar panel, rounded corners
-on the upper steps, and the closed walls of the top boxes, which have windows here. A Working Lab (2019) is another house, not built yet.
+on the upper steps, and the closed walls of the top boxes, which have windows here.
 Measured in the city's base map: both main roofs are 13.3 m above the ground, which is nearly level there. The game's ground rises 4 m
 across the dark house, so with that height its roof ended at the pavement; both have about 19 m until the ground is right (see `TASKS.md`, T44).
+
+### A Working Lab, Sven Hultins plats, 677,2380
+
+Tengbom, 2019: `src/features/landmarks/working-lab.js`. **Seen** (the architects' and the magazine Trä's photos and section): red glass in bands, 27 bays to the street, a hall of glass from the
+second to the fourth floor over bays 8 to 14, the entrance under it, three floors that step back, deep red `#b02308` in daylight. **Measured:** plan and roof edge of the front, 15.0 m above
+the ground, in the city's survey; the steps, 4.6, 3.5 and 4.5 m to the street and about 2.6 m at the ends, in the aerial photo of 2025 with its lean taken out, and against the section; sedum on the
+terraces, solar panels and roof lights in the photo. **Assumed:** the back, which rises five floors before the first step in the section; which panes are lit.
+The game's ground lies 2.4 m too low before the front and rises 3.7 m to the north-east corner, where the survey has it level at 47.0 m: the ground floor sinks into it there.
 
 ## Avenyn, two houses from 1960
 Not placed on the map: the book gives numbers 21 to 23 and 34, the data has none.
