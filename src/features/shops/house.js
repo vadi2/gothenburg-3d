@@ -6,7 +6,7 @@ import { doorBay } from '../../buildings/openings.js';
 import { inside, orient, signedArea, toSegment } from '../../buildings/shapes.js';
 import { LOOKS } from '../../buildings/suburbs.js';
 import { AVENYN, AVENYN_WIDTH, footAt, SEEN } from '../../buildings/colours.js';
-import { BAY, LAMELLA, LANDSHOVDING, MODERN, STONE, WOOD } from '../../buildings/styles.js';
+import { BAY, LAMELLA, LANDSHOVDING, MODERN, STONE, TIGHT_BAY, WOOD } from '../../buildings/styles.js';
 import { SIGN_ASPECT, STRIPES } from './atlas.js';
 import { letterGlass } from './lettering.js';
 
@@ -107,6 +107,12 @@ export function claddingOf(ctx, b) {
   if (style !== STONE) return { color: one(PANELS, roll), kind: 'metal', top: base + 3.45, canopy: (roll * 17.3) % 1 < 0.45, cloth };
   return roll < CLAD ? { color: one(CLADDING, roll / CLAD), kind: 'stone', top: base + 3.75, canopy: false, cloth }
     : { color: one(TIMBER, (roll - CLAD) / (1 - CLAD)), kind: 'timber', top: base + 3.75, canopy: false, cloth };
+}
+
+/** About how far apart the windows on the walls of a house are, or 0 for offices and halls without a grid; extrude.js fits a whole number of them to each wall. */
+export function bayOf(b) {
+  const look = LOOKS[b.look];
+  return look?.tight ? TIGHT_BAY : BAY[styleOf(b, b.r.map((r, i) => orient(r, i === 0)))] ?? 0;
 }
 
 /** How high above its floor such a front ends: on a level between two rows of windows of the house, which lie `ROW` apart, or up to a metre above it. */

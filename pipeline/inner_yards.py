@@ -2,7 +2,7 @@
 And the strips of grass outside them that the map does not know, along quays, streets and houses, where terrain.js would draw paving And the reverse: grey fields, forecourts and depots that terrain.js would draw as grass (T42).
 
 Usage: python3 -I pipeline/inner_yards.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, pyproj, pyshp, shapely, 11 GB of memory and six minutes)
-Run after build_city.py, split_blocks.py and car_park_ground.py. Running it twice changes nothing.
+Run after build_city.py, split_blocks.py, car_park_ground.py and level_streets.py, whose heights tell what is a bank. Running it twice changes nothing.
 
 Source: Ortofoto 2025 by Göteborgs Stad, CC0, taken before the leaves came out.
 What is a yard: ground from which one sees house walls, and no street, in most directions. The map knows few of them, and what it has mapped stays.
@@ -144,12 +144,32 @@ def shut_in(walls, streets):
     return np.repeat(np.repeat(seen, 2, 0), 2, 1) / RAYS
 
 
+def fine_beds(data):
+    """What terrain-fine.bin adds to the heights: at(points), in m. Its format is told in level_streets.py."""
+    head, buf = json.loads((data / "terrain.json").read_text()), gzip.decompress((data / "terrain-fine.bin").read_bytes())
+    count, n = (int(v) for v in np.frombuffer(buf, "<u4", 2))
+    patch = np.full(head["cols"] * head["rows"], -1)
+    patch[np.cumsum(np.frombuffer(buf, "<u4", count, 8))] = np.arange(count)
+    z = np.frombuffer(buf, np.uint8, offset=8 + 4 * count).astype(np.int32)
+    z = z[:len(z) // 2] | z[len(z) // 2:] << 8
+    fine = np.cumsum(np.cumsum(((z >> 1) ^ -(z & 1)).reshape(count, n + 1, n + 1), 1), 2) / 100
+
+    def at(p):
+        u, v = (p[:, 0] - head["x0"]) / head["cell"], (-p[:, 1] - head["z0"]) / head["cell"]
+        k = patch[v.astype(int) * head["cols"] + u.astype(int)]
+        u, v = u % 1 * n, v % 1 * n
+        i, j = u.astype(int), v.astype(int)
+        f, g = u - i, v - j
+        return np.where(k < 0, 0, (fine[k, j, i] * (1 - f) + fine[k, j, i + 1] * f) * (1 - g) + (fine[k, j + 1, i] * (1 - f) + fine[k, j + 1, i + 1] * f) * g)
+    return at
+
+
 def slopes(data):
-    """m of rise per m for every cell, over 8 m."""
-    x, y = np.meshgrid(np.arange(BOX[0], BOX[2], 8) + 4, np.arange(BOX[3], BOX[1], -8) - 4)
-    h = heights(data)[1](np.c_[x.ravel(), y.ravel()]).reshape(x.shape)
-    k = int(8 / CELL)
-    return np.repeat(np.repeat(np.hypot(*np.gradient(h, 8)), k, 0), k, 1)[:ROWS, :COLS]
+    """m of rise per m for every cell, over 8 m: with the beds of streets and the rock faces that the game digs into the 16 m grid, and of the grid alone."""
+    x, y = np.meshgrid(np.arange(BOX[0], BOX[2], 4) + 2, np.arange(BOX[3], BOX[1], -4) - 2)
+    p = np.c_[x.ravel(), y.ravel()]
+    grid, k = heights(data)[1](p), int(4 / CELL)
+    return (np.repeat(np.repeat(np.hypot(*np.gradient(h.reshape(x.shape), 4)), k, 0), k, 1)[:ROWS, :COLS] for h in (grid + fine_beds(data)(p), grid))
 
 
 def drawn_paved(data):
@@ -277,7 +297,7 @@ def laid(raw, data, kept):
     light = a.mean(2)
     hue = (a[..., 1] - (a[..., 0] + a[..., 2]) / 2) / (light + 0.02)
     dull = (light > LIT) & ((a[..., 0] - a[..., 2]) / (light + 0.02) < GREY)
-    slope = slopes(data)
+    slope, hill = slopes(data)
     paved, wild = drawn_paved(data)
     dm = lambda c: [int(v) for v in np.round(np.asarray(c.coords)[:-1] * 10).ravel()]
     item = lambda g, c, kind: {"r": [dm(g.exterior), *(dm(h) for h in g.interiors)], "c": c, "yard": kind}
@@ -335,7 +355,7 @@ def laid(raw, data, kept):
     small &= np.bincount(rim[hard], minlength=len(small)) > 0.6 * np.bincount(rim.ravel(), minlength=len(small))
     hard = (hard | small[parts]) & (slope < STEEP)
     hard = [g for g in outlines(hard, LEAST["hard"]) if would_be_other(g) and not any(g.distance(shapely.Point(p)) < 5 for p in DRY)]
-    strips = outlines(strip & drawn([shapely.box(*SOUTH)]) & (paved > DRAWN_PAVED) & (slope < STEEP) & ~drawn([g.buffer(CELL) for g in hard]), LEAST["strip"])
+    strips = outlines(strip & drawn([shapely.box(*SOUTH)]) & (paved > DRAWN_PAVED) & (hill < STEEP) & ~drawn([g.buffer(CELL) for g in hard]), LEAST["strip"])
     print(f"{len(hard)} pieces of hard ground, {sum(g.area for g in hard) / 1e4:.1f} ha")
     print(f"{len(strips)} strips of grass elsewhere, {sum(g.area for g in strips) / 1e4:.1f} ha")
     return ([item(g, "grass", 3) for g in strips] + [item(g, "asphalt", 3 if g.contains(shapely.Point(PORT)) else 1) for g in hard + quay]
