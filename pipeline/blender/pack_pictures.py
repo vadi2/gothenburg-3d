@@ -27,10 +27,12 @@ def spread(px, weight, steps=9):
 
 
 WIDE, HIGH, ROWS = 8.4, 12.6, [0, 0.12, 0.24, 0.36, 0.55, 0.75, 0.9, 1]  # as in cards.js
-GAIN = np.array([1.3, 1.22, 1.45])  # leaves only; towards the crowns in photos: lit #556e3b, in the shade #30451d (docs/reference/trees-and-planting.md)
+# Leaves only. From the colours that tree_pictures.py starts with to those of LEAF in trees.js, and lighter: towards the crowns in photos, see docs/blender.md
+LIGHTER = np.array([1.3, 1.22, 1.45]); GAINS = {'spruce': LIGHTER, 'birch': LIGHTER * [1.08, 0.97, 1], 'linden': LIGHTER * [1.2, 1, 1]}
 
 above = '--above' in sys.argv; names = [v for v in sys.argv[1:] if v != '--above']; names, NAME = names[1:], names[0]
 rows = [(np.load(p + '-sky.npy'), np.load(p + '-sun.npy')) for p in names]
+gains = [next(g for kind, g in GAINS.items() if kind in p) for p in names]
 if above:
     SQUARE, PIXELS, VIEWS = 13.6, 128, 8  # as in above.js
     boxes = []
@@ -49,7 +51,8 @@ sky, sun = join(0), join(1)
 cover = sky[..., 3]
 colour = sky[..., :3] / np.maximum(cover, 1e-4)[..., None]
 green = np.clip((colour[..., 1] / np.maximum(colour[..., 0], 1e-4) - 1.15) / 0.2, 0, 1)[..., None]
-colour = spread(colour * (1 + (GAIN - 1) * green), cover)
+gain = np.repeat(np.array(gains)[::-1], len(cover) // len(names), 0)[:, None]
+colour = spread(colour * (1 + (gain - 1) * green), cover)
 seen = np.where(cover > 0.3, cover, 0)
 sun = spread(sun, seen)
 print('sun: even', np.percentile(sun[seen > 0][:, 0], [1, 50, 99]).round(2), 'slope', np.percentile(sun[seen > 0][:, 1:], [1, 50, 99], 0).round(2).tolist())

@@ -10,9 +10,18 @@ const SHAPE = [
   null, // spruce, see below
   // A lime that forks low into thick limbs and carries its leaves in layers, with sky between them, as along Avenyn.
   { seed: 57, crown: [6.5, 3.3, 3.7], stem: [0.27, 6.4], limbs: [2.5, 5.4, 9], rise: 1.15, clusters: 128, card: [1.25, 1.95], bend: 0.2, droop: 0.32, limb: 0.62, gaps: 0.3, fork: 0.5 },
+  // A tree that had room, in a park or at the edge of a wood: taller than wide, widest low, and leaves down to where the deer reach.
+  { seed: 83, crown: [5.45, 3.3, 4.55], stem: [0.26, 8.8], limbs: [1.5, 8.6, 26], rise: 0.62, clusters: 250, card: [1.35, 2.0], bend: 0.14, droop: 0.15, limb: 0.4, gaps: 0.16, fork: 0.2, egg: 0.2, lobes: 13, down: 1.86 },
+  // An ash or a maple among others: a high oval of a few steep boughs.
+  { seed: 101, crown: [6.2, 2.75, 3.9], stem: [0.23, 9], limbs: [2.4, 8.9, 21], rise: 1.1, clusters: 185, card: [1.3, 1.9], bend: 0.18, droop: 0.12, limb: 0.46, gaps: 0.24, fork: 0.3, egg: 0.05, lobes: 11, down: 1.6 },
 ];
 /** How many different trees there are, and the species (row of leaves, colours) of each. */
-export const SPECIES = [0, 1, 2, 0];
+export const SPECIES = [0, 1, 2, 0, 0, 0];
+export const NAMES = ['linden', 'birch', 'spruce', 'linden-forked', 'linden-full', 'linden-oval'];
+/** iKind.x of the lindens that are not the first shape; all round to 0. A Scots pine (PINE in trees.js) has the first shape. */
+export const FORKED = 0.25, FULL = -0.25, OVAL = -0.375; // exact in 32 bits
+export const shapeOf = (kind) => (kind === FORKED ? 3 : kind === FULL ? 4 : kind === OVAL ? 5 : Math.round(kind));
+export const SHAPE_OF = '(iKind.x < -0.3 ? 5.0 : iKind.x < -0.1 ? 4.0 : abs(iKind.x - 0.25) < 0.1 ? 3.0 : floor(iKind.x + 0.5))';
 
 /**
  * Non-indexed geometry of shape no. shape, see SPECIES. aUv points into public/cinematic/leaves.webp, or is (-1, 0) on bark.
@@ -22,10 +31,12 @@ export const SPECIES = [0, 1, 2, 0];
 export function closeGeometry(THREE, shape) {
   const sp = SPECIES[shape];
   if (sp === 2) return spruceGeometry(THREE);
-  const { seed, crown: [cy, rx, ry], stem: [thick, top], limbs: [from, to, count], rise, clusters, card, bend, droop, limb = 0.42, gaps = 0, fork = 0 } = SHAPE[shape];
+  const { seed, crown: [cy, rx, ry], stem: [thick, top], limbs: [from, to, count], rise, clusters, card, bend, droop, limb = 0.42, gaps = 0, fork = 0, egg = 0, lobes: boughs = 7, down = 1.45 } = SHAPE[shape];
   const rand = rng(seed), pos = [], nor = [], col = [], uv = [], facing = [], V = (x, y, z) => new THREE.Vector3(x, y, z);
   const push = (p, n, shade, u, v, o = null) => { facing.push(o ? o.x : 0, o ? o.y : 0, o ? o.z : 0); pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); col.push(shade, shade, shade); uv.push(u, v); };
 
+  /** egg: by how much the crown is wider at its foot than in its middle, and narrower at its top. h: -1..1 */
+  const girth = (h) => 1 - egg * Math.max(-1, Math.min(1, h));
   /** Tapering tube through points; radii per point. */
   function tube(points, radii, sides) {
     const rings = points.map((p, i) => {
@@ -43,7 +54,7 @@ export function closeGeometry(THREE, shape) {
     }
   }
   /** 1 in the middle of the crown, 0 at its edge and outside. */
-  const inside = (p) => Math.max(0, 1 - Math.hypot(p.x / rx, (p.y - cy) / ry, p.z / rx));
+  const inside = (p) => { const r = rx * girth((p.y - cy) / ry); return Math.max(0, 1 - Math.hypot(p.x / r, (p.y - cy) / ry, p.z / r)); };
 
   // Stem: leans and bends a little, flares at the foot.
   const stem = (y) => V(bend * Math.sin(y * 0.55 + seed), y, bend * Math.sin(y * 0.43 + seed * 2)).sub(V(bend * Math.sin(seed), 0, bend * Math.sin(seed * 2)));
@@ -71,24 +82,24 @@ export function closeGeometry(THREE, shape) {
       const a = turn + (k - 1) * 0.9 + (rand() - 0.5) * 0.5, l = reach * (0.35 + rand() * 0.25);
       const tip = joint.clone().add(V(Math.cos(a) * l, l * (climb * 0.8 - droop), Math.sin(a) * l));
       tube([joint, tip], [r * 0.4, r * 0.12], 3);
-      if (tip.y > cy - ry * 0.62) ends.push(tip); // no tufts around the stem
+      if (tip.y > cy - ry * (down > 1.8 ? 0.9 : 0.62)) ends.push(tip); // no tufts around the stem
     }
   }
 
   // Leafy sprays: first at the twig ends, the rest over an uneven shell but drawn towards the nearest limb,
   // so that the crown falls into boughs with sky between them.
-  const centre = V(0, cy, 0), lobes = Array.from({ length: 7 }, () => V(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize());
+  const centre = V(0, cy, 0), lobes = Array.from({ length: boughs }, () => V(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize());
   const jitter = (k) => V(rand() - 0.5, rand() - 0.5, rand() - 0.5).multiplyScalar(k);
   for (let i = clusters - 1; i >= 0; i--) { // outer ones first, they hide the rest
     let p;
     if (i < ends.length) p = ends[i].clone();
     else {
-      const h = 1 - (1.45 * (i - ends.length + 0.5)) / (clusters - ends.length), // none around the stem below the crown
+      const h = 1 - (down * (i - ends.length + 0.5)) / (clusters - ends.length), // none around the stem below the crown
         a = i * 2.39996 + rand() * 0.5, w = Math.sqrt(1 - h * h);
       const d = V(Math.cos(a) * w, h, Math.sin(a) * w);
       const lobe = Math.max(...lobes.map((l) => l.dot(d)));
       const k = (0.62 - gaps + (0.36 + gaps) * lobe ** 3) * (0.86 + rand() * 0.2);
-      p = V(d.x * rx * k, cy + d.y * ry * k, d.z * rx * k);
+      p = V(d.x * rx * k * girth(h), cy + d.y * ry * k, d.z * rx * k * girth(h));
       p.lerp(ends.reduce((m, e) => (e.distanceToSquared(p) < m.distanceToSquared(p) ? e : m)), 0.5);
     }
     const out = V(p.x / rx, (p.y - cy) / ry, p.z / rx), far = Math.min(1, out.length());
