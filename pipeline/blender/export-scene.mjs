@@ -22,7 +22,7 @@ await inGame(`x=${(x0 + x1) / 2}&z=${(z0 + z1) / 2}&t=13`, 320, 180, async (page
     const { ctx } = window.__game, { THREE, scene } = ctx, counts = {};
     // By the name of the outermost object. Anything else is not solid, moves, or is too thin to hide any sky.
     const SOLID = /^(buildings|landmarks|passages|shops|canopies|roads|paths|terrain|street-details|house-kit|tunnel|yard|landuse|bridges|parapet|chimney|roof|ground|Group)/;
-    const NOT = /grass|depth-first|glass|bridge-bars|chains|posts|lamp|shadow|floors|wear|spill|Pariserhjul/;
+    const NOT = /grass|depth-first|glass|bridge-bars|chains|posts|lamp|shadow|floors|wear|spill|Park wheel/;
     let part = [];
     const flush = async () => {
       const bytes = new Uint8Array(new Float32Array(part).buffer);
