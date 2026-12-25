@@ -47,7 +47,7 @@ const HOUSES = [
   [-1457, 2136, 'twoPale'], [-1472, 2100, 'twoPale'], [-1429, 2101, 'twoPale'], [-1399, 2138, 'twoPale'], [-1372, 2098, 'twoPale'],
   [-1340, 2134, 'twoPale'], [-1343, 2164, 'twoPale'], [-1340, 2194, 'twoPale'], [-1391, 2200, 'twoPale'], [-1406, 2169, 'twoPale'],
   [-1456, 2206, 'twoPale'], [-1301, 2151, 'twoPale'], [-1346, 2058, 'twoPale'], [-1406, 2061, 'twoPale'], [-1582, 2306, 'twoPale'],
-  [-1536, 2301, 'twoPale'], [-1491, 2297, 'twoPale'], [-1399, 2288, 'twoPale'], [-1445, 2292, 'twoPale'],
+  [-1536, 2301, 'twoPale'], [-1399, 2288, 'twoPale'],
   [-1305, 2090, 'twoYellow'],
   // Row houses with a dark roof.
   [-1811, 1950, 'darkRow'], [-1763, 1958, 'darkRow'], [-1773, 2007, 'darkRow'], [-1722, 1994, 'darkRow'], [-1705, 1944, 'darkRow'],
