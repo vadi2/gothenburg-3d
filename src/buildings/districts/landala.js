@@ -15,7 +15,7 @@ const inShade = (hex) => parseInt(hex.slice(1, 3), 16) < 0x70;
 const flats = (wall) => ({ style: LAMELLA, walls: [wall], tiles: 1, roof: 'hipped', pitch: 0.5, foot: [0.9, '#8b8782'] });
 
 export const LOOKS = {
-  pondWhite: flats('#dedbd0'), pondCream: flats('#d9d1bb'),
+  pondWhite: flats('#dedbd0'), pondCream: flats('#d9d1bb'), pondRing: { ...flats('#d9d1bb'), roof: 'gabled', joined: [6.4, 0.5] },
   // Dormers, chimneys and porches of each are in landala-roofs.js, for all but two (`egnahemWings`); `egnahemPorch`: the door is in the porch; `egnahemHigh`: Skjutbanegatan.
   egnahem: asBuilt,
   egnahemHigh: { ...asBuilt, loft: 1, shut: 1 },
@@ -39,7 +39,7 @@ function shared(p, q) {
   return n;
 }
 
-const FLATS = [[538, 2506, 'scoutLodge'], [434, 2326, 'egnahemRow', 0, 0, '#c58a6a'], [492, 2333, 'egnahemRow', 0, 0, '#8f8560'], [239, 2017, 'pondCream'], [257, 2092, 'pondWhite'], [322, 2042, 'pondCream'], [358, 2128, 'pondWhite']];
+const FLATS = [[538, 2506, 'scoutLodge'], [434, 2326, 'egnahemRow', 0, 0, '#c58a6a'], [492, 2333, 'egnahemRow', 0, 0, '#8f8560'], [239, 2017, 'pondCream'], [257, 2092, 'pondWhite'], [293.9, 1995.7, 'pondRing', 0, 0, '#c4744f'], [327.9, 2015.0, 'pondRing', 0, 0, '#7d5a4c'], [350.5, 2058.8, 'pondRing', 0, 0, '#b0705a'], [336.8, 2077.1, 'pondRing', 0, 0, '#b5684a'], [316.1, 2086.8, 'pondRing', 0, 0, '#bd7a55'], [302.3, 2069.1, 'pondRing', 0, 0, '#b06f58'], [296.0, 2051.4, 'pondRing', 0, 0, '#a8715c'], [291.6, 2033.8, 'pondRing', 0, 0, '#b27460'], [288.8, 2015.8, 'pondRing', 0, 0, '#b9684c'], [358, 2128, 'pondWhite']];
 
 /** Sets look, height and tiles of the houses on the hill, and the walls of their sheds, whose roofs keep the colour read off the photo. Returns how many houses were found. */
 export function settle(buildings, chance) {

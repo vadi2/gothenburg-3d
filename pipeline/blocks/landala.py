@@ -1,5 +1,5 @@
-"""Landala, docs/reference/landala.md: two blocks that the map has as one house each, cut where the roofs change in the city's aerial picture of 2025.
-The heights of the first block are the eaves measured in the base map (cut_levels.py), the second keeps the height that it had. The form is that of BLOCKS in split_blocks.py."""
+"""Landala, docs/reference/landala.md: four blocks that the map has as one house each, cut where the roofs change in the city's aerial picture of 2025.
+The heights of the first block are the eaves measured in the base map (cut_levels.py), the others keep the height that they had. The form is that of BLOCKS in split_blocks.py."""
 BLOCKS = [
     # between Kapellplatsen, Aschebergsgatan and Erik Dahlbergsgatan: eleven houses round a yard, 1913 to 1923
     ((2994, -13502), 12, [
@@ -30,5 +30,22 @@ BLOCKS = [
         (10.4, [3687,-18172,3742,-18256,3649,-18311,3593,-18225]),  # 367,1824 109 m2
         (9.8, [3742,-18256,3844,-18412,3746,-18457,3649,-18311]),  # 375,1836 195 m2
         (9.8, [3844,-18412,3916,-18522,3906,-18624,3870,-18645,3746,-18457]),  # 383,1853 207 m2
+    ]),
+    # the block round a green yard by the pond: nine houses, by the colour of their tiles
+    ((2927, -20624), 6, [
+        (10.4, [2824,-20060,2943,-20062,2938,-19974,3070,-19972,3070,-19851,2809,-19852]),  # 294,1996 417 m2
+        (10.4, [3070,-19972,3146,-19971,3381,-20450,3487,-20400,3225,-19851,3070,-19851]),  # 328,2015 826 m2
+        (10.4, [3381,-20450,3478,-20648,3425,-20676,3478,-20776,3628,-20696,3487,-20400]),  # 350,2059 447 m2
+        (10.4, [3425,-20676,3257,-20766,3310,-20865,3478,-20776]),  # 337,2077 215 m2
+        (10.4, [3257,-20766,3150,-20822,3119,-20755,3011,-20805,3093,-20981,3310,-20865]),  # 316,2087 367 m2
+        (10.4, [3119,-20755,3037,-20577,2927,-20624,3011,-20805]),  # 302,2069 236 m2
+        (10.4, [3037,-20577,2995,-20405,2883,-20443,2927,-20624]),  # 296,2051 214 m2
+        (10.4, [2995,-20405,2952,-20233,2838,-20257,2883,-20443]),  # 292,2034 216 m2
+        (10.4, [2952,-20233,2943,-20062,2824,-20060,2838,-20257]),  # 289,2016 216 m2
+    ]),
+    # Landala torg: two wings side by side, each under a roof of its own
+    ((2852, -15552), 6, [
+        (13.6, [2288,-15359,1949,-15586,2081,-15786,2420,-15558]),
+        (13.6, [2722,-15357,2420,-15558,2081,-15786,2211,-15980,2852,-15552]),
     ]),
 ]
