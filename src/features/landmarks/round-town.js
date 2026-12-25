@@ -2,7 +2,7 @@
 // The plan follows the map outline. The shape and colour of the church's roofs and the height of its tower are read off the city's aerial photo of 2025, and that it is
 // whitewashed is in the city museum's book (docs/reference/skar.md). Everything else is an interpretation: windows, doors, all details.
 import { C, paint } from '../../core/landmark-kit.js';
-import { edges, rect } from './facade.js';
+import { at, edges, rect } from './facade.js';
 
 const metal = (hex) => paint(hex, 'copper'), plaster = (hex) => paint(hex, 'ochre');
 const CHALK = plaster('#edeae0'), CHALK_TRIM = plaster('#dcd6c6'), PANTILE = paint('#a85f45', 'tile'), COPPER = metal('#7fb09c'), DARK = paint('#3a3029', 'wood');
@@ -12,7 +12,6 @@ export default [
   { name: 'Örgryte gamla kyrka', at: [1789.8, 963.6], origin: [1789.8, 963.6], heading: -1.3, door: [-16.5, -1.5], hall: true, build: orgryte },
 ];
 
-const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
 const span = (e, t0, t1) => ({ a: at(e, t0), b: at(e, t1), n: e.n, len: t1 - t0 });
 
 /** Örgryte gamla kyrka: a small whitewashed country church, thick walls and small windows, now inside the city. */
