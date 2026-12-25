@@ -93,9 +93,11 @@ export default {
       ctx.scene.add(shrubs);
     }
 
-    const mesh = new Mesh(mergeGeometries(parts), new MeshLambertMaterial({ vertexColors: true }));
-    mesh.name = 'kalleback-site';
-    mesh.castShadow = mesh.receiveShadow = true;
-    ctx.scene.add(mesh);
+    for (const [name, here] of [['kalleback-site', (z) => z > 2400], ['skar-works-yard', (z) => z <= 2400]]) { // far apart, each drawn only when it is in sight
+      const mesh = new Mesh(mergeGeometries(parts.filter((g) => here(g.attributes.position.getZ(0)))), new MeshLambertMaterial({ vertexColors: true }));
+      mesh.name = name;
+      mesh.castShadow = mesh.receiveShadow = true;
+      ctx.scene.add(mesh);
+    }
   },
 };

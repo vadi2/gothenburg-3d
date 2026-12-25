@@ -14,7 +14,7 @@ const FIELDS = [
   { x: 3206.5, z: 2881.5, long: 27, deep: 21, along: 4, low: 7.6, across: 9, high: 5.8 },
   { x: 3185, z: 2867.5, long: 13, deep: 17, along: 3, low: 7.6, across: 5, high: 5.8 },
 ];
-const GANTRIES = [[3196.5, 2857.5, 3212, 2868], [3234.5, 2872, 3242.5, 2877.5], [3194.4, 2898.8, 3216.6, 2914.3]]; // x, z, x, z of the feet
+const GANTRIES = [[3198.4, 2858.8, 3212, 2868], [3234.5, 2872, 3242.5, 2877.5], [3193.7, 2899.8, 3215.9, 2915.3]]; // x, z, x, z of the feet
 const TOP = 11, STEP = 11; // m: a gantry's height, and between two insulators under one tube
 
 export default {

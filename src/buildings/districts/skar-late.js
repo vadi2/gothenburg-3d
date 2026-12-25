@@ -23,7 +23,7 @@ export const LOOKS = {
 };
 
 const HOUSES = [
-  [2169.8, 1813.8, 'lateStore'], [2165, 1767.3, 'lateBarrack'], [2179.9, 1780.9, 'lateBarrack'], [2200.8, 1782.5, 'lateRow'],
+  [2169.8, 1813.8, 'lateStore'], [2165, 1767.3, 'lateBarrack'], [2179.9, 1780.9, 'lateBarrack'], [2201.3, 1783.2, 'lateRow'],
   [2319.8, 1616.8, 'lateTerraceGreen'], [2319.3, 1625.2, 'lateTerrace'], [2317, 1647.9, 'lateTerrace'], [2567, 1999.2, 'lateTerrace'], [2562.7, 1904.2, 'lateTerrace'],
   [2565.5, 2023.5, 'lateTerracePale'], [2565.3, 2050, 'lateTerracePale'], [2568.7, 2074.4, 'lateTerracePale'], [2255.4, 996.4, 'lateTerraceEast'], [2700.8, 2082.9, 'lateGarage'],
   [3916.9, 3072.3, 'lateHall'], [3945.8, 3085.9, 'lateHall'], [3975, 3152.6, 'lateClub'], [3989.8, 3138.5, 'lateStand'], [4079.9, 3389.6, 'lateCabin'], [4279.1, 3305.1, 'lateCabin'], [4313.4, 3281.5, 'lateCabin'],
