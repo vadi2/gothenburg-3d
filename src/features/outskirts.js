@@ -3,6 +3,7 @@
 // house is a box with a roof and windows drawn by its shader, a tree is a trunk and a crown, and streets are plain ribbons
 // (the smallest only pixels in a map of the ground, but for those close to the edge). Hedges are kept as streets are.
 // It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
+import { inReal } from '../core/beyond-edge.js';
 import { inflate } from '../core/unpack.js';
 import { heightField } from '../core/height-field.js';
 import { rng } from '../core/geo.js';
@@ -29,8 +30,7 @@ const WOOD = 1;                        // as in KINDS of the pipeline
 const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
 const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables
-const REAL = [[3759, -1910, 4640, 200], [-4180, 3034, -1600, 4480]]; // x0, z0, x1, z1, m: here roads.json has the real streets, see pipeline/beyond_edge_streets.py ...
-const HIGHWAYS = 2, RAMP = 5, WEST = -3900; // ... but for the first two places in STREETS and their ramps, which are all west of this x
+const HIGHWAYS = 2, RAMP = 5, WEST = -3900; // in the strips of REAL roads.json has the real streets, but for the first two places in STREETS and their ramps, which are all west of this x
 const STREET_STEP = 12;                // m between two points of a street, so that it follows the ground
 const WALLS = [
   ['#e6e0d2', '#ddd0a8', '#8a3a2c', '#d8d4cb', '#a9aeac', '#7b3327', '#cbb98a', '#efece4', '#6f7c83'],  // villas
@@ -196,7 +196,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     // Woods here are oak and birch with spruce and pine between them, in groups.
     const grove = Math.sin(x * 0.011 + 2 * Math.sin(z * 0.007)) * Math.sin(z * 0.013 + 2 * Math.sin(x * 0.009));
     const spruce = wood && random() < 0.38 + grove * 0.5, tall = (spruce ? 11 : 9) * (0.7 + 0.6 * random());
-    if (onStreet(ctx, x, z, 0.5)) return;
+    if (inReal(x, z)) return; // trees.js plants the real ones there
     cellAt(x, z)[spruce ? 'spruce' : 'broad'].push([x, z, wide * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28]);
   };
   for (let r = 0; r < height; r++) {
@@ -224,8 +224,6 @@ function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
   return Math.max(fu + fv < 1 ? a + (b - a) * fu + (d - a) * fv : e + (d - e) * (1 - fu) + (b - e) * (1 - fv),
     fu > fv ? a + (b - a) * fu + (e - b) * fv : a + (e - d) * fu + (d - a) * fv);
 }
-
-const inReal = (x, z) => REAL.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
 
 /** Is there one of the real streets of REAL here, its pavement included, or a path? `more`: m beside a path that count too. */
 function onStreet(ctx, x, z, more) {

@@ -3,6 +3,7 @@
 // The solid things are placed once, a little per frame, as the bike bumps into them (ctx.posts). Ferns are
 // placed around the rider only. Each kind is one instanced mesh that holds what is near the camera.
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { withStrips } from '../core/beyond-edge.js';
 import { Grid } from '../core/spatial.js';
 import { waiting } from '../core/spare-time.js';
 import { likeMesh } from '../core/warm-programs.js';
@@ -139,7 +140,7 @@ export default {
 /** Chooses a place for every boulder, log and stump, not in the garden of a house; no dead wood in the pens of the animal park. Pauses after each row. */
 function* place(ctx, free, garden, post) {
   const out = Object.fromEntries(Object.keys(KINDS).map((k) => [k, []]));
-  const { extent_m: [x0, south, x1, north] } = yield* wait(ctx.load('meta')), z0 = -north, z1 = -south;
+  const [x0, south, x1, north] = withStrips((yield* wait(ctx.load('meta'))).extent_m), z0 = -north, z1 = -south;
   const trees = new Grid(8);
   const fenced = (x, z) => ctx.penAt && [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([u, v]) => ctx.penAt(x + u, z + v)); // the fences step aside for paths, this far
   let count = 0;

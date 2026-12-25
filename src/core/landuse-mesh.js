@@ -9,7 +9,7 @@ export const COLORS = {
   grass: '#7f9a5c', park: '#76935a', garden: '#7c9860', recreation_ground: '#7c9860', village_green: '#7f9a5c',
   meadow: '#8aa264', cemetery: '#71895a', allotments: '#86995f', playground: '#a39a72', pitch: '#6e8f55',
   golf_course: '#7fa35e', fairway: '#86ab63', green: '#8db968', tee: '#8db968', flowerbed: '#54452f',
-  plaza: '#b3aa98', pedestrian: '#b3aa98', bunker: '#d8cba0',
+  plaza: '#b3aa98', pedestrian: '#b3aa98', bunker: '#d8cba0', sand: '#d8cba0',
   gravel: '#e8c9ac', // yards; street-surfaces.js and roads.js know them by a red over 0.75; 0.95 is GARDEN_RED
   bare: '#f5c9ac', // crushed stone of building sites and cleared land, pipeline/building_sites.py: red 0.91, blue over 0.3 where it is reddish
   court: '#f8c9ac', // the ground of courtyards, pipeline/inner_yards.py: red 0.88 for gravel, 1 for setts, blue for how these run

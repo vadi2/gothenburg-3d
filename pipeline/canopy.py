@@ -27,19 +27,19 @@ CROWN = 0.3                     # radius of a crown as a share of the tree's hei
 APART = 0.33                    # of the height: nearer than this two tops are one tree
 
 
-def heights(raw, west, north, size, origin, m_lon, m_lat, remote):
-    """Canopy heights in m, one a metre, north up."""
+def heights(raw, west, north, size, origin, m_lon, m_lat, remote, name="heights"):
+    """Canopy heights in m, one a metre, north up. name: of the file that keeps them."""
     folder = raw / "canopy"
     folder.mkdir(parents=True, exist_ok=True)
-    kept = folder / "heights.npy"
+    kept = folder / f"{name}.npy"
     if kept.exists():
         return np.load(kept)
     at = np.arange(size) + 0.5
     x = np.radians(origin[0] + (west + at - EAST) / m_lon) * EARTH
     y = np.log(np.tan(np.pi / 4 + np.radians(origin[1] + (north - at - SOUTH) / m_lat) / 2)) * EARTH
     out, found = np.zeros((size, size), np.uint8), np.zeros((size, size), bool)
-    for name in TILES:
-        with tifffile.TiffFile(remote(f"{SITE}/{name}.tif")) as tif:
+    for tile in TILES:
+        with tifffile.TiffFile(remote(f"{SITE}/{tile}.tif")) as tif:
             page = tif.pages[0]
             scale, tie = page.tags["ModelPixelScaleTag"].value, page.tags["ModelTiepointTag"].value
             c, r = ((x - tie[3]) / scale[0]).astype(int), ((tie[4] - y) / scale[1]).astype(int)

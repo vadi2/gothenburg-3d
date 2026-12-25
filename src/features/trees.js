@@ -11,6 +11,7 @@
 //    stand in; after that they only cast the shadows, the far one from the air. The near geometry holds three models and the vertex
 //    shader collapses the two an instance is not; the far geometry is one 26-triangle shape that morphs into each
 //    species. Trees are stored per tile, and only tiles in view are copied into the instance buffers.
+import { REAL, withStrips } from '../core/beyond-edge.js';
 import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
 import { overGround } from '../core/sun-shadow.js';
@@ -62,8 +63,8 @@ const FIRM = 254;        // raster: water, tracks and street furniture, no tree 
 const BLOCKED = 255;     // raster: a building or road, or the margin that invented trees keep to one
 const MAX_GROVE = 1.25;  // how much denser than average a grove can get
 
-// The same as in pipeline/canopy.py
-const LETTERS = [0, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 25], SQUARE = 10, WEST = -4000, NORTH = -3000;
+// The same as in pipeline/canopy.py and beyond_edge_green.py
+const LETTERS = [0, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 25], SQUARE = 10, WEST = -4200, NORTH = -3000;
 const WOOD = 1;          // raster: a wood
 const PER_HA = 135, BIRCHES = 0.26; // trees filled in there, and the share of birches among them
 // A crown is as wide as its neighbours leave it. The widest are fitted to the canopy seen from space in six parks: with these, crowns cover
@@ -74,7 +75,7 @@ const FORK_REACH = 1.3;  // a forked linden's crown is up to this much wider
 const LOW_CROWN = 0.2;   // of what a tree is taller than TALL: so much of its stem is sunk, for the crowns of old trees begin at 4 or 5 m
 const TALL = 10;         // m
 const PATIENCE = 600;    // frames to wait for the tram masts, at most
-const NO_TREES = new Set(['pitch', 'playground', 'gravel', 'track', 'tee', 'green', 'bunker', 'fairway', 'flowerbed', 'plaza',
+const NO_TREES = new Set(['pitch', 'playground', 'gravel', 'track', 'tee', 'green', 'bunker', 'sand', 'fairway', 'flowerbed', 'plaza',
   'pedestrian', 'stadium', 'railway', 'construction', 'bare', 'marina', 'plant_nursery']);
 
 export default {
@@ -89,8 +90,8 @@ export default {
     ctx.treesComing = true; // until they stand, or it is certain that they won't: shops.js sets its tables out round them
     const job = (function* () {
       const [meta, { landuse }, { buildings }, { water }, { segments }, { points }, mapped, canopy] = data;
-      const mask = yield* paintMask(meta.extent_m, { landuse, woods: [...mapped.woods, ...mapped.groves], buildings: [...buildings, ...(ctx.modelled ?? [])], water, segments, points });
-      const planted = yield* plant(mask, mapped.trees, ctx, segments, heights(canopy));
+      const mask = yield* paintMask(withStrips(meta.extent_m), { landuse, woods: [...mapped.woods, ...mapped.groves], buildings: [...buildings, ...(ctx.modelled ?? [])], water, segments, points });
+      const planted = yield* plant(mask, mapped.trees, ctx, segments, heights(canopy), meta.extent_m);
       // Lamps, benches, tram masts and hire bikes stand where they are drawn by now, not quite where the raster has them: no trunk inside one.
       // Nor inside a house just beyond the map: those come while the trees are being planted.
       while ((ctx.furniture && !ctx.furniture.done) || ctx.outskirtsComing) yield true; // ends the turn
@@ -222,7 +223,7 @@ function heights({ rows }) {
 
 // ---------- Placement ----------
 
-function* plant(mask, mapped, ctx, segments, tall) {
+function* plant(mask, mapped, ctx, segments, tall, extent) {
   // Every tree starts its own numbers from where it stands, so that a house that comes or goes changes the trees
   // around it, and not every tree planted after them.
   const from = (a, b) => rng((Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ 1621) >>> 0); // the year Gothenburg was founded
@@ -438,12 +439,14 @@ function* plant(mask, mapped, ctx, segments, tall) {
 
   // In woods nobody has mapped them all: a jittered grid where crowns are seen, thinned a little by smooth noise.
   const share = (STEP * STEP) / 10000;
-  for (let z = mask.minz; z < mask.maxz; z += STEP) {
+  // The city first, with the lots it always had, then the strips beyond its edge
+  const [west, south, east, north] = extent, inCity = (x, z) => x >= west && x <= east && z >= -north && z <= -south;
+  for (const [x0, z0, x1, z1] of [[west, -north, west + Math.ceil((east - west) / CELL) * CELL, Math.ceil((north - south) / CELL) * CELL - north], ...REAL]) for (let z = z0; z < z1; z += STEP) {
     yield;
-    for (let x = mask.minx; x < mask.maxx; x += STEP) {
+    for (let x = x0; x < x1; x += STEP) {
       const px = x + grid() * STEP, pz = z + grid() * STEP, roll = grid();
       const h = mask.at(px, pz) === WOOD && !byArbour(px, pz) && tall(px, pz);
-      if (!h || roll > PER_HA * MAX_GROVE * share) continue; // cheap reject before the noise
+      if (!h || (x0 !== west && inCity(px, pz)) || roll > PER_HA * MAX_GROVE * share) continue; // cheap reject before the noise
       // Under a closed roof of leaves the trees stand evenly.
       const lump = noise(px / 38, pz / 38);
       const grove = Math.min(MAX_GROVE, Math.max(0.35, lump * 4));

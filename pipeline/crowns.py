@@ -95,7 +95,8 @@ ROSES = [
 ]
 
 
-def photo(raw):
+def photo(raw, tiles=[(i, j) for j in range(NORTH // 1000 - 1, NORTH // 1000 - 1 - KM, -1) for i in range(WEST // 1000, WEST // 1000 + KM)]):
+    """Files with the city's aerial photo, one for each tile of 1 km: km east and north."""
     folder = raw / "orto-jpg"
     folder.mkdir(parents=True, exist_ok=True)
 
@@ -110,7 +111,7 @@ def photo(raw):
             path.write_bytes(data)
         return path
     with ThreadPoolExecutor(3) as pool:
-        return list(pool.map(fetch, [(i, j) for j in range(NORTH // 1000 - 1, NORTH // 1000 - 1 - KM, -1) for i in range(WEST // 1000, WEST // 1000 + KM)]))
+        return list(pool.map(fetch, tiles))
 
 
 def look(path):
@@ -140,11 +141,14 @@ def colour(path):
     return np.stack(found, -1)[1::step, 1::step]
 
 
-def evergreen(F):
-    """True where a square of 2 m is evergreen, if it is wood at all: on lawns it means nothing."""
-    side, n = F.shape[0], F.shape[-1]
-    cut = lambda q: F[(NORTH - q[3]) // FINE:(NORTH - q[1]) // FINE, (q[0] - WEST) // FINE:(q[2] - WEST) // FINE].reshape(-1, n)
-    yes, no = [cut(q) for q in GREEN], [cut(q) for q in BROWN]
+def patch(F, q, west=WEST, north=NORTH):
+    """The squares of 2 m of one of the places below in F, a grid of them that begins at west and north."""
+    return F[(north - q[3]) // FINE:(north - q[1]) // FINE, (q[0] - west) // FINE:(q[2] - west) // FINE].reshape(-1, F.shape[-1])
+
+
+def evergreen(yes, no):
+    """Learns from patches (see patch()) what is evergreen: a function that is True where a square of 2 m is, if it is wood at all: on lawns it means nothing."""
+    n = yes[0].shape[-1]
     known, (a, b) = np.concatenate(yes + no), np.triu_indices(n)
     mid, width = known.mean(0), known.std(0)
 
@@ -164,7 +168,7 @@ def evergreen(F):
     seen = [(terms(yes[k]) @ fit(without(yes, k), no) > SURE).mean() for k in range(len(yes))], [(terms(no[k]) @ fit(yes, without(no, k)) > SURE).mean() for k in range(len(no))]
     print(f"evergreen, on patches not learnt from: {np.mean(seen[0]):.0%} of the green ones, {np.mean(seen[1]):.0%} of the bare ones", [f"{v:.0%}" for v in seen[0] + seen[1]])
     B = fit(yes, no)
-    return np.concatenate([terms(f) @ B > SURE for f in np.array_split(F.reshape(-1, n), 64)]).reshape(side, side)
+    return lambda F: np.concatenate([terms(f) @ B > SURE for f in np.array_split(F.reshape(-1, n), 64)]).reshape(F.shape[:2])
 
 
 def surveyed(raw):
@@ -260,7 +264,7 @@ def main(raw="data-raw", out="public/data"):
         return np.array(im)
 
     # Evergreens: in woods every green patch, elsewhere not the light ones: there grass shines through bare crowns.
-    green, bright = evergreen(C), C[..., 0] - 0.02 >= BRIGHT
+    green, bright = evergreen([patch(C, q) for q in GREEN], [patch(C, q) for q in BROWN])(C), C[..., 0] - 0.02 >= BRIGHT
     built = ndimage.binary_dilation(paint((b["r"] for b in layer("buildings")["buildings"]), False, FINE), iterations=3) | paint((w["r"] for w in layer("water")["water"] if "r" in w), True, FINE)
     green &= (paint((w["r"] for w in data["woods"]), True, FINE) | ~bright) & ~built
     green = ndimage.binary_opening(green, np.ones((2, 2)))
