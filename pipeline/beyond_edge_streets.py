@@ -5,8 +5,8 @@ Run after build_city.py and beyond_edge.py. Running it again changes nothing: it
 fetches the ways of OpenStreetMap and the city's survey of kerbs for each strip into RAW_DIR/streets-<strip>.
 
 build_city.py cuts the streets off along a straight line, and beyond it outskirts.js draws bare ribbons, without pavements. The strips that have
-real houses get the same streets as the city, from Overture Maps. Left out: the motorway with its ramps, the railway and the tram line, which
-the game brings to an end at the line. outskirts.js draws no ribbon where these streets are: see REAL there.
+real houses get the same streets as the city, from Overture Maps. Left out: the motorway with its ramps, which
+outskirts.js draws, and the railway and the tram line (beyond_rails.py). outskirts.js draws no ribbon where these streets are: see REAL there.
 """
 import collections, json, math, pathlib, sys, zipfile
 
