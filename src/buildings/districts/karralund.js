@@ -4,7 +4,7 @@
 import { INDUSTRY, LAMELLA, PLAIN, STONE, WOOD } from '../styles.js';
 import { houseAt, settleHouses } from './settle.js';
 import { NEW_ROOFS } from './karralund-roofs.js';
-import { STACKS } from './karralund-stacks.js';
+import { STACKS, topsOf } from './karralund-stacks.js';
 
 const LIGHT = ['#e3e2dc', '#dfdcd1', '#e2d8c0', '#d2d5d3', '#e3e2dc', '#e8e6de'];
 const render = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, plain: 1, roof: 'gabled', pitch: 0.45, ...more });
@@ -555,7 +555,7 @@ export function settle(buildings) {
     const stood = b.look?.startsWith('ka') && houseAt(STACKS, b.r[0]);
     const doors = b.look?.startsWith('ka') && houseAt(DOORS, b.r[0]);
     if (doors) b.doors = doors[2];
-    if (stood) b.stacks = { way: [stood[2], stood[3]], at: stood[4] };
+    if (stood) b.tops = topsOf(stood[2]);
   }
   return found;
 }
