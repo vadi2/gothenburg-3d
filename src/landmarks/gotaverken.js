@@ -1,11 +1,12 @@
 // The sheds, halls and the yellow office of the old Götaverken yard, behind the cranes: the far shore as seen from Stenpiren.
 // Outlines from the map data. Colours, roofs and which house is which: the aerial photo on p. 30 of the crane report (docs/reference/shipyard-cranes.md)
 // and photos from the south bank (docs/reference/harbour.md).
+// The plate shop in the middle of them is in features/landmarks/plate-works.js, after its own drawings.
 // Heights the data only guesses, doors and windows are interpreted. Company names on the walls are left out.
 // Drawn with the sculptor of landmarks-river.js: u runs along each house, v across it to its left.
 
-const RED = '#643537', RIB = '#552c2e', BRIGHT = '#98453d', BRIGHT_RIB = '#883c35', BRICK = '#9d6c50', PIER = '#865a43', YELLOW = '#e3ab33', FRAME = '#c79028';
-const ROOF = '#4b4a4d', SEAM = '#3f3e41', PALE_ROOF = '#8b8784', WHITE = '#dcd9d0', WHITE_RIB = '#cbc8bf', DOOR = '#4d5356', STEEL = '#777a7b', SKY = { hex: '#b9c2c4', g: 0.12, lit: 0 };
+const RED = '#643537', RIB = '#552c2e', BRIGHT = '#98453d', BRIGHT_RIB = '#883c35', YELLOW = '#e3ab33', FRAME = '#c79028';
+const ROOF = '#4b4a4d', SEAM = '#3f3e41', WHITE = '#dcd9d0', WHITE_RIB = '#cbc8bf', DOOR = '#4d5356', STEEL = '#777a7b', SKY = { hex: '#b9c2c4', g: 0.12, lit: 0 };
 const PANE = { hex: '#3d4a52', g: 0.9, lit: 0.12 }, OFFICE = { hex: '#3a4a56', g: 1, lit: 0.35 };
 const FOOT = -1.2; // walls start below the lowest ground
 
@@ -85,7 +86,7 @@ export function row(w, y0, y1, step, gap, k = PANE, from = 0.8, to = w.l - 0.8, 
   const n = Math.max(1, Math.round((to - from) / step)), d = (to - from) / n;
   for (let i = 0; i < n; i++) { const a = from + i * d + gap / 2, b = a + d - gap; if (frame) w.face(a - 0.12, b + 0.12, y0 - 0.12, y1 + 0.12, frame, 0.09); w.face(a, b, y0, y1, k, 0.13); }
 }
-const paint = (s) => { s.finish([RED, RIB, BRIGHT, BRIGHT_RIB, WHITE, WHITE_RIB, DOOR, YELLOW, FRAME], 0.72); s.finish([ROOF, SEAM, PALE_ROOF], 0.85); s.photo([BRICK, PIER], 'brick-red'); s.finish([STEEL], 0.5, true); };
+const paint = (s) => { s.finish([RED, RIB, BRIGHT, BRIGHT_RIB, WHITE, WHITE_RIB, DOOR, YELLOW, FRAME], 0.72); s.finish([ROOF, SEAM], 0.85); s.finish([STEEL], 0.5, true); };
 
 /** Shed nearest to the river: dark red sheet, a white line below the eaves, a shelf roof along the quay side. */
 function longShed(s, ring) {
@@ -112,38 +113,6 @@ function whiteShed(s, ring) {
   if (!ring) return; paint(s);
   const p = local(s, ring, -987.1, 113.8, 69), w = hall(s, p, 1, [[-14.2, 7, 0, 8.7], [0, 8.7, 14.2, 7]], { wall: WHITE, ribs: WHITE_RIB });
   for (const q of w) doors(q, q.l > 40 ? 3 : 1, 5, 4.6);
-}
-
-/** The large machine hall by the river: brick with rows of windows, a roof in low bays. */
-function machineHall(s, ring) {
-  if (!ring) return; paint(s);
-  const p = local(s, ring, -1131.2, 168.6, -21.1), bays = [];
-  for (let i = 0, d = 14.58; i < 10; i++) { const a = -39.1 + i * d; bays.push([a, 15.2, a + d / 2, 16.5], [a + d / 2, 16.5, a + d, 15.2]); }
-  const w = hall(s, p, 0, bays, { wall: BRICK });
-  for (const q of w) {
-    if (q.l < 20) continue;
-    const n = Math.round(q.l / 7.29), d = q.l / n;
-    for (let i = 0; i <= n; i++) q.face(Math.max(0, i * d - 0.4), Math.min(q.l, i * d + 0.4), FOOT, 14.6, PIER, 0.2);
-    for (let i = 0; i < n; i++) {
-      for (const [y0, y1] of [[5.6, 8.4], [9.4, 12.2]]) row(q, y0, y1, 1.2, 0.14, PANE, i * d + 0.9, (i + 1) * d - 0.9);
-      if (i % 4 === 1) { q.face(i * d + 1, (i + 1) * d - 1, 0, 4.6, DOOR, 0.12); q.face(i * d + 0.8, (i + 1) * d - 0.8, 4.65, 4.85, STEEL, 0.17); } else row(q, 1.6, 4.4, 1.2, 0.14, PANE, i * d + 0.9, (i + 1) * d - 0.9);
-    }
-  }
-  for (let i = 0; i < 10; i++) for (const v of [-28, -4]) s.box(-32.5 + i * 14.58, -31 + i * 14.58, v - 0.8, v + 0.8, 16, 17.4, STEEL);
-}
-
-/** The higher nave behind it, with its row of vents, and the dark extension further in. */
-function nave(s, ring, _, [more, low]) {
-  if (!ring) return; paint(s);
-  const p = local(s, ring, -1078.7, 176.5, -21.2), w = hall(s, p, 1, [[-13, 18, 0, 18.8], [0, 18.8, 13, 18]], { wall: RED, ribs: RIB, roof: PALE_ROOF });
-  for (const q of w) if (q.l < 30) { doors(q, 1, 11, 9); row(q, 12.4, 15.6, 1.5, 0.16, PANE, 3, q.l - 3); }
-  for (let u = -54; u < 60; u += 12) s.beam([u, 0, 18.6], [u, 0, 20], 0.7, 0.9, STEEL, 8, true);
-  for (const [b, e, n, deg, y] of [[more, -1043, 202, -21, 14.6], [low, -1078, 203, 69, 10.3]]) {
-    if (!b) continue;
-    const q = local(s, b.ring, e, n, deg), v = q.map((x) => x[1]), v0 = Math.min(...v) - 0.1, v1 = Math.max(...v) + 0.1, m = (v0 + v1) / 2;
-    for (const x of hall(s, q, 1, [[v0, y, m, y + 1.1], [m, y + 1.1, v1, y]], { wall: RED, ribs: RIB })) if (x.l > 30) { doors(x, 2, 7, 6); row(x, 8.5, 11, 1.5, 0.16, PANE, 3, x.l - 3); }
-  }
-  return [ring, more?.ring, low?.ring].filter(Boolean);
 }
 
 /** Three naves side by side under dark roofs with long roof lights. */
@@ -225,8 +194,6 @@ export const YARD_HOUSES = [
   { name: 'Yard, long shed', e: -879.8, n: 180.1, build: longShed, extra: GONE },
   { name: 'Yard, striped shed', e: -906.3, n: 113.5, build: stripedShed },
   { name: 'Yard, white shed', e: -987.1, n: 113.8, build: whiteShed },
-  { name: 'Yard, machine hall', e: -1131.2, n: 150, build: machineHall },
-  { name: 'Yard, nave', e: -1078.7, n: 176.5, build: nave, extra: [[-1035, 203], [-1078, 203]] },
   { name: 'Yard, red hall', e: -1160, n: 60, build: naves(-1157.3, 46.4, -60.1, -70, 55, [[-46.6, -21], [-21, 4.85], [4.85, 15.7, -3.4]], 10.6), extra: [[-1189, -3]] },
   { name: 'Yard, yellow office', e: -1085.7, n: 52.4, build: yellowOffice, extra: [[-1080, 90]] },
   { name: 'Yard, white house', e: -1018, n: 63, build: smallHouse(-1015.8, 61.2, 68.9, 7.2) },
