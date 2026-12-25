@@ -1,5 +1,5 @@
 // Corner houses along Järntorget's west side and Linnégatan: the long white house of 1861, the brown brick house with the cut-off corner, the
-// plastered one under a pale sheet roof beside it, and three with a corner turret (two at Fjärde Långgatan, one at Första Långgatan).
+// plastered one under a pale sheet roof beside it, and two with a corner turret (at Fjärde Långgatan and Första Långgatan). The one with the onion dome is in linneaborg.js.
 // Plans follow the map outlines, simplified in the yards. Fronts, colours and turrets are read off street photographs in the city's planning papers
 // of 2012, heights scaled in them. The plastered house is known from one strip of a photograph and from the air, so its rows of windows are guesses,
 // as are all yards and the parts of long fronts that no picture shows. Names and signs are left out.
@@ -13,13 +13,12 @@ const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), shee
 const RED = sheet('#8f5a53'), TILE = sheet('#9a6152'), LEAD = sheet('#6f7376'), PALE = sheet('#a9adae'), IRON = flat('#2b2e30'), DARK = flat('#17181a'), GREEN = flat('#29443a'), ORANGE = flat('#9a4128'), NAVY = flat('#2a3048'), CHIMNEY = brick('#93695d');
 const OAK = wood('#62452f'), BROWN = wood('#4a3a33'), UP = [0, 1, 0], DOWN = [0, -1, 0];
 
-const W = [-882.4, 851.6], B = [-884, 865], R = [-932, 1020], O = [-926, 1005], T = [-1045, 821]; // origins; every frame has the map's axes
+const W = [-882.4, 851.6], B = [-884, 865], R = [-932, 1020], T = [-1045, 821]; // origins; every frame has the map's axes
 const from = ([x, z], ring) => ring.map(([a, b]) => [a - x, b - z]);
 export default [
   { name: 'Järntorget, white house of 1861', at: [-887, 835], also: [[-905, 799]], origin: W, heading: 0, door: [0, 0], build: white },
   { name: 'Järntorget, brown brick corner house', at: [-893, 885], origin: B, heading: 0, door: [0, -1], build: brown },
   { name: 'Fjärde Långgatan, house with the spire', at: [-938, 1027], origin: R, heading: 0, door: [0, -3.5], build: spire },
-  { name: 'Fjärde Långgatan, house with the onion dome', at: [-925, 990], origin: O, heading: 0, door: [0.8, 0.8], build: onion },
   { name: 'Första Långgatan, corner house with the round tower', at: [-1036, 822], origin: T, heading: 0, door: [-2.4, -0.4], build: tower },
 ];
 
@@ -34,7 +33,7 @@ export function awning(f, [x, z], n, w, y0, y1, out, hex, drum = false) {
 /** Middle of a chamfered corner and the direction it looks in. */
 const nose = (e) => [at(e, e.len / 2), e.n];
 /** Direction out of the corner between two fronts, and `back` metres in from where their lines meet. */
-function corner(a, b, back) {
+export function corner(a, b, back) {
   const l = Math.hypot(a.n[0] + b.n[0], a.n[1] + b.n[1]), n = [(a.n[0] + b.n[0]) / l, (a.n[1] + b.n[1]) / l], c = a.n[0] * b.n[1] - a.n[1] * b.n[0], da = a.a[0] * a.n[0] + a.a[1] * a.n[1], db = b.a[0] * b.n[0] + b.a[1] * b.n[1];
   return { n, x: (da * b.n[1] - db * a.n[1]) / c - n[0] * back, z: (a.n[0] * db - b.n[0] * da) / c - n[1] * back };
 }
@@ -162,52 +161,6 @@ function spire(p, f, drop) {
   A.faces(0.66, -2, (e, q, m) => { const P = onto(...m, e.n); f.quad(DARK, P(-0.14, T1 + 2.4, 0.03), P(0.14, T1 + 2.4, 0.03), P(0.14, T1 + 3.05, 0.03), P(-0.14, T1 + 3.05, 0.03), [e.n[0], 0, e.n[1]]); });
   p.limb([c.x, T1 + 6, c.z], [c.x, T1 + 8.3, c.z], 0.04, 0.025, IRON, 5); p.ball(0.2, IRON, c.x, T1 + 6.9, c.z);
   for (const s of [1, -1]) f.tri(IRON, [c.x, T1 + 7.7, c.z], [c.x, T1 + 8.25, c.z], [c.x + 0.75, T1 + 7.85, c.z], [0, 0, s]);
-}
-
-/** Grey-yellow brick over shops: a round corner bay with three iron balconies, an attic of its own, a red bell roof and a grey onion on top. */
-function onion(p, f, drop) {
-  const WALL = brick('#aaa292'), TRIM = brick('#9a7f6e'), LIGHT = plaster('#c9bea6'), SASH = flat('#33302f'), FOOT = stone('#8e8880'), BASE = plaster('#a59e92'), WINE = flat('#5a2430');
-  const ring = from(O, [[-939.9, 1007.9], [-926.2, 1005.3], [-924.7, 1003.8], [-917, 978.3], [-929, 974.8], [-932.4, 984.5], [-934.8, 995], [-936.9, 995.3], [-940.6, 977.2], [-945.9, 977.8]]), all = edges(ring), [S, C, E] = all, EAVE = 17.7, TOP = 20.9, SILL = [4.85, 8.2, 11.55, 14.85];
-  const o = { frame: SASH, bar: SASH, bars: [1, 1], fw: 0.06, out: 0.015, depth: 0.22, lit: 0.4 };
-  f.walls(ring, -drop, 0.55, FOOT); f.walls(ring, 0.55, 3.9, BASE); f.walls(ring, 3.9, EAVE, WALL);
-  for (const [y0, y1, d, h] of [[3.75, 3.9, 0.12, LIGHT], [3.9, 4.12, 0.24, LIGHT], [7.45, 7.6, 0.07, TRIM], [10.85, 10.98, 0.05, TRIM], [14.1, 14.22, 0.08, LIGHT], [14.22, 14.4, 0.16, LIGHT], [16.95, 17.05, 0.08, LIGHT]]) f.band(ring, y0, y1, d, h);
-  const column = (F, t, w, tall = false) => SILL.forEach((y, k) => {
-    const h = k === 3 ? 1.75 : 2, arch = k === 0 ? 0.42 : k < 3 ? 0.16 : false, y0 = tall && k < 3 ? y - 0.5 : y;
-    F.window(t, y0, w, h + y - y0, { ...o, arch, bars: [1, tall && k < 3 ? 2 : 1] }); if (!tall || k > 2) F.block(t, w + 0.28, y - 0.14, y, 0.1, LIGHT);
-    if (k < 3) F.hood(t, y + h + 0.1, w + 0.42, TRIM, 'arc', k ? 0.22 : 0.3);
-  });
-  for (const [e, ts] of [[S, spread(0.5, S.len - 2.3, 4)], [E, spread(2.4, E.len - 0.4, 9)]]) {
-    const F = front(f, e); ts.forEach((t, i) => { column(F, t, 1.05); if (i === (e === E ? 4 : -1)) F.window(t, 0.1, 1.4, 3.2, { ...o, arch: true, frame: LIGHT, fw: 0.18, out: 0.08, glass: OAK, bar: OAK, bars: [1, 2], door: true }); else shop(p, F, t, 2, 3.1, o, 0.65); });
-    if (e === S) awning(f, at(e, (ts[0] + ts[1]) / 2), e.n, 5.4, 2.65, 3.3, 1.3, WINE);
-    F.lines(SILL.map((y) => y + 1.1), 0.07, TRIM); corbels(f, e, 17.08, LIGHT, { pitch: 0.34, w: 0.16, h: 0.3, d: 0.2 }); for (const t of e === S ? [0.25, S.len - 2.1] : [2.1, E.len - 0.25]) F.drain(t, -drop, 17, SASH, 0.24);
-  }
-  f.band(ring, 17.38, 17.54, 0.3, LIGHT); f.band(ring, 17.54, EAVE, 0.42, RED); roof(p, f, ring, 0.4, 1.35, EAVE - 0.02, TOP, RED); yard(f, all, [4, 5, 8, 9], [1.2, ...SILL], o);
-  for (const [x, z] of [[-923, 995], [-920.5, 984], [-932, 1002]]) f.chimney(x - O[0], z - O[1], TOP - 0.3, TOP + 1.8, 1.2, 0.8, CHIMNEY);
-  // Shop door under the bay, set between two panes.
-  { const F = front(f, C); F.window(C.len / 2, 0.1, 1.2, 2.8, { ...o, glass: BROWN, bar: BROWN, bars: [1, 1], door: true }); }
-  const c = corner(S, E, 3), r = 3.15, A = around(p, c, 16), H = 20.3;
-  A.stack([[2.1, 3.0], [r + 0.05, 3.75]], LIGHT); f.walls(A.ring(r), 3.75, H, WALL); for (const [y0, y1, d, h] of [[3.75, 4.12, 0.22, LIGHT], [7.45, 7.6, 0.07, TRIM], [10.85, 10.98, 0.05, TRIM], [14.1, 14.4, 0.16, LIGHT], [16.95, 17.08, 0.08, LIGHT], [17.38, 17.7, 0.34, LIGHT], [H - 0.35, H - 0.18, 0.14, LIGHT], [H - 0.18, H, 0.3, LIGHT]]) f.band(A.ring(r), y0, y1, d, h);
-  A.faces(r, 0.2, (e, q, m) => {
-    const F = front(f, e), t = e.len / 2; if (q > 0.98 || (q > 0.6 && q < 0.8)) column(F, t, q > 0.98 ? 1.02 : 0.92, true); corbels(f, e, 17.08, LIGHT, { pitch: 0.34, w: 0.16, h: 0.3, d: 0.2 });
-    f.block(...m, ...e.n, e.len, 17.7, H - 0.3, 0.05, LIGHT); if (q < 0.9 && q > 0.3) f.block(...m, ...e.n, 0.72, 18.3, 19.4, 0.1, BASE);
-  });
-  for (const y of SILL.slice(0, 3)) gallery(p, f, c, r, y - 0.55, 1.05, LIGHT);
-  // Attic window under a round gable, bell roof, onion and its long finial.
-  const [gx, gz] = [c.x + c.n[0] * r * 0.985, c.z + c.n[1] * r * 0.985], P = onto(gx, gz, c.n), K = 10, arc = (s, v) => Array.from({ length: K + 1 }, (_, i) => [Math.cos((i * Math.PI) / K) * s, 20.15 + Math.sin((i * Math.PI) / K) * v]), nn = [c.n[0], 0, c.n[1]];
-  f.block(gx, gz, ...c.n, 2.3, 17.7, 20.15, 0.24, LIGHT); for (const s of [-0.45, 0.45]) { const [x, , z] = P(s, 0); f.window(x, z, ...c.n, 18.15, 0.68, 1.6, { ...o, frame: LIGHT, bars: [0, 1], fw: 0.08, proud: 0.24, depth: 0.12 }); }
-  { const a = arc(1.35, 1.25), b = arc(1.0, 0.92); for (let i = 0; i < K; i++) { f.quad(LIGHT, P(...a[i], 0.34), P(...a[i + 1], 0.34), P(...b[i + 1], 0.34), P(...b[i], 0.34), nn); f.tri(RED, P(...b[i], 0.25), P(...b[i + 1], 0.25), P(0, 20.15, 0.25), nn); const u = a[i][0] + a[i + 1][0], up = [c.n[1] * u, 1.4, -c.n[0] * u]; f.quad(RED, P(...a[i], 0.34), P(...a[i + 1], 0.34), P(...a[i + 1], -1.6), P(...a[i], -1.6), up); } }
-  A.stack([[r + 0.32, H], [r + 0.1, H + 0.25], [r - 0.1, H + 1.1], [2.6, H + 2], [1.8, H + 2.65], [1.15, H + 2.95], [1.05, H + 3.2]], RED);
-  p.lathe([[1.0, 0], [1.28, 0.3], [1.42, 0.75], [1.34, 1.2], [1.05, 1.65], [0.6, 2.05], [0.3, 2.3], [0.2, 2.6], [0.34, 2.72], [0.3, 2.9], [0.1, 3.05], [0.08, 3.9], [0.2, 4.0], [0.06, 4.15], [0.02, 5.6]], 16, LEAD, c.x, H + 3.15, c.z);
-}
-
-/** Balcony bent round a bay of radius r: a slab with an iron railing, over the front third of the circle. */
-function gallery(p, f, { x, z, n }, r, y, deep, hex) {
-  const a0 = Math.atan2(n[1], n[0]), HALF = 1.12, K = 14, V = (i, q) => { const a = a0 - HALF + (2 * HALF * i) / K; return [x + Math.cos(a) * q, z + Math.sin(a) * q]; }, ro = r + deep, ids = Array.from({ length: K + 1 }, (_, i) => i);
-  p.prism([...ids.map((i) => V(i, ro)), ...ids.map((i) => V(K - i, r - 0.2))], y - 0.18, y, hex, hex);
-  for (const i of [1, 5, 9, 13]) { const a = V(i, r - 0.05), b = V(i, ro - 0.2); p.limb([a[0], y - 0.85, a[1]], [b[0], y - 0.2, b[1]], 0.06, 0.05, IRON, 5); }
-  const rail = (A, B, w) => p.limb(A, B, w, w, IRON, 4), Q = (i, q, v) => { const [a, b] = V(i, q); return [a, y + v, b]; };
-  for (const v of [0.1, 0.52, 1]) { for (let i = 0; i < K; i++) rail(Q(i, ro - 0.06, v), Q(i + 1, ro - 0.06, v), 0.02); for (const i of [0, K]) rail(Q(i, r, v), Q(i, ro - 0.06, v), 0.02); }
-  for (let i = 0; i <= K * 4; i++) rail(Q(i / 4, ro - 0.06, 0), Q(i / 4, ro - 0.06, 1), i % 8 ? 0.009 : 0.024); for (const i of [0, K]) for (let q = r + 0.2; q < ro - 0.1; q += 0.2) rail(Q(i, q, 0), Q(i, q, 1), 0.009);
 }
 
 /** Ochre brick with cream window frames over a white ground floor of striped joints; a slim round tower hangs on the corner. */
