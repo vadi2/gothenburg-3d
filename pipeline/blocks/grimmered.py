@@ -3,6 +3,7 @@ Outlines are the map's, cut where the city's aerial photos of 2015 to 2025 show 
 And three houses in steps on the western edge, their eaves measured on the city's survey (Baskarta). The form is that of BLOCKS in split_blocks.py."""
 FLAT = {"rs": "flat"}
 WING = {**FLAT, "fc": "#e3c98f"}  # as the house: `yellow` in src/buildings/districts/grimmered.js
+HOME = {"rs": "gabled", "e": 1, "rc": "#d09878"}
 PORCH = {"c": "annexe", "rs": None, "e": None, "g": 1, "rc": "#75858f"}
 BLOCKS = [
     ((-37925, -33154), 14, [
@@ -25,7 +26,8 @@ BLOCKS = [
     ((-36346, -33665), 4, [
         (4.4, [-36474,-33643,-36416,-33714,-36312,-33623,-36372,-33553], {"rs": "gabled", "rc": "#C4825F"}),  # -3639,3363
     ]),
-    # Two terraces of brick, -3433,3567 and -3453,3596: the flat porch of each home under the map's one outline. Seen in the aerial photo of 2025, their height is a guess
+    # Two terraces of brick, -3433,3567 and -3453,3596: the flat porch of each home under the map's one outline. Seen in the aerial photo of 2025, their height is a guess.
+    # The homes of the second stand on a slope: their eaves are from the city's survey
     ((-34254, -35529), 20, [
         (5.3, [-34254,-35529,-34256,-35568,-34258,-35604,-34260,-35634,-34262,-35671,-34264,-35705,-34267,-35742,-34269,-35774,-34271,-35811,-34271,-35816,-34404,-35808,-34387,-35521]),
         (2.6, [-34256,-35568,-34237,-35570,-34239,-35606,-34258,-35604], PORCH),
@@ -34,12 +36,24 @@ BLOCKS = [
         (2.6, [-34269,-35774,-34252,-35775,-34254,-35812,-34271,-35811], PORCH),
     ]),
     ((-34452, -35794), 22, [
-        (4.8, [-34452,-35794,-34455,-35835,-34457,-35868,-34459,-35904,-34460,-35936,-34462,-35969,-34464,-36004,-34466,-36040,-34468,-36076,-34470,-36110,-34472,-36142,-34605,-36135,-34584,-35786], {"rc": "#d09878"}),
+        (5.7, [-34452,-35794,-34456,-35864,-34588,-35856,-34584,-35786], HOME),
+        (5.3, [-34456,-35864,-34460,-35933,-34592,-35926,-34588,-35856], HOME),
+        (4.9, [-34460,-35933,-34464,-36003,-34597,-35995,-34592,-35926], HOME),
+        (4.8, [-34464,-36003,-34468,-36072,-34601,-36065,-34597,-35995], HOME),
+        (4.8, [-34468,-36072,-34472,-36142,-34605,-36135,-34601,-36065], HOME),
         (2.6, [-34455,-35835,-34416,-35837,-34418,-35870,-34457,-35868], PORCH),
         (2.6, [-34459,-35904,-34421,-35906,-34422,-35938,-34460,-35936], PORCH),
         (2.6, [-34462,-35969,-34425,-35972,-34427,-36007,-34464,-36004], PORCH),
         (2.6, [-34466,-36040,-34430,-36042,-34432,-36078,-34468,-36076], PORCH),
         (2.6, [-34470,-36110,-34435,-36112,-34437,-36142,-34472,-36142], PORCH),
+    ]),
+    # The third terrace, -3468,3637, as the second: five homes up the slope, their eaves from the city's survey, about half a metre from one to the next
+    ((-34607, -36195), 4, [
+        (4.1, [-34611,-36266,-34742,-36258,-34738,-36187,-34607,-36195], HOME),
+        (4.1, [-34616,-36337,-34747,-36329,-34742,-36258,-34611,-36266], HOME),
+        (3.9, [-34620,-36407,-34751,-36399,-34747,-36329,-34616,-36337], HOME),
+        (4.0, [-34625,-36478,-34756,-36470,-34751,-36399,-34620,-36407], HOME),
+        (4.1, [-34629,-36549,-34760,-36541,-34756,-36470,-34625,-36478], HOME),
     ]),
     # Two workshops end to end by the motorway, each under a low roof of its own, the eaves 1.5 m apart on the city's survey (Baskarta), and a flat store at the back
     ((-40392, -31883), 6, [
