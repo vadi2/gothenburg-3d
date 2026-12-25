@@ -9,9 +9,9 @@ Source: [smedjegatan-report], the city's report on the block between Packhusplat
 ## The block of flats, 1943 (-293,-26; x -310 to -276, z -50 to -2)
 - **Four floors** in an L, 13.3 m to the eaves on the map. Smooth **yellow brick**, `#aba38e` / `#807663`, with thin pale joints. Along the park and on Postgatan the **ground floor is smooth pale grey granite** in large slabs, and strips of the same stone run up at the stairs with an upright band of small panes in each.
 - **Windows**: single panes, slightly upright, thin white frames set close to the face of the wall, **no surround and no sill to speak of**, in quite even rows. On the ground floor towards the park wide shop windows with dark frames.
-- **Corners**: at Smedjegatan and Kronhusgatan the ground floor is cut back, closed by dark iron grilles with a pattern of triangles; next to it four plain garage openings in the granite.
+- **Corners**: at Smedjegatan and Kronhusgatan the ground floor is cut back, closed by dark iron grilles with a pattern of triangles; next to it on Kronhusgatan three plain garage openings in the granite.
 - **Roof**: low and hipped, brown-red tiles, eaves that stand well out, one wide studio window in the middle of the park side.
-- **West side, to the yard**: small balconies with white fronts, one pale blue, one above the other. The yard lies behind a granite wall, about 2.5 m high where the street falls (a), with cars nose to the house.
+- **West side, to the yard**: small balconies with white fronts, one pale blue, one above the other. The yard lies behind a granite wall, about 2.5 m high where the street falls (a); in front of the wall, on an open strip along Kronhusgatan, cars stand close side by side.
 - *Game*: ochre plaster, a rough grey stone ground floor with round arches, cream surrounds with corner stones, a green door.
 
 ## Packhusplatsen 3, 1942 (-331,-17)
@@ -26,19 +26,19 @@ A flagpole with a green bronze base stands in the small triangle in front. On th
 
 ## The corner towards the river, north side of Kronhusgatan
 - At Smedjegatan: **orange-yellow brick**, a half-round bay on a stone bracket over the corner, large round-arched windows and a corner door on the ground floor (a café), black lanterns beside the door.
-- At Packhusplatsen (Hertziahuset): two floors of **rough brown granite**, a red door with glass, then orange-brown brick with round arches. *Game*: right in kind, more pink.
+- At Packhusplatsen (Hertziahuset): **rough brown granite**, two floors high along Kronhusgatan and three at the corner itself, a red door with glass, then orange-brown brick with round arches. *Game*: right in kind, more pink.
 
 ## Smedjegatan's end at the canal (-255,87)
 Seen over Kämpebron from -223,165 facing yaw 342. This view settles which house is which on the north bank ([The river front](river-front.md)).
-- **Cream-grey plaster**, `#a29d92`, **four floors and a low fifth row of small windows under the eaves**, a rounded corner, grooves in the plaster on the ground floor. Low hipped roof in **pale grey-green sheet with a railing round the top** and a crowd of aerials.
+- **Cream-grey plaster**, `#a29d92`, **three floors and a low fourth row of small windows under the eaves**, a rounded corner, grooves in the plaster on the ground floor. Low hipped roof in **pale grey-green sheet with a railing round the top** and a crowd of aerials.
 - Left of it the house of 1960 with its brown balcony boxes; its bare **gable, yellow-ochre plaster**, shows above the corner house.
 - Across the street the city museum: dark **yellow-brown brick** `#64543d` with grey sills and hardly any white, green copper.
-- *Game*: the corner house is bright white, three floors, 11.5 m high, lower than the museum by far; the museum redder, each window in a white surround.
+- *Game*: the corner house is bright white, 11.5 m high, three floors without the low top row, lower than the museum by far; the museum redder, with white surrounds in its pale bays and under the pediment.
 - **Kämpebron** itself: setts from edge to edge with strips of large granite slabs along the tracks, dark grey-green iron rail with close upright bars between granite posts. *Game*: asphalt with one strip of setts, bright green rail.
 
 ## The streets
 - **Pavements are setts**, small, grey-brown, with a granite kerb; at the corners the setts run out to the kerb in a curve. The roadway is smooth grey asphalt, mended in darker squares. *Game*: pavements of pale slabs.
-- **Lamps hang on the houses**: a **white enamel bell on a black wrought-iron arm** of about 1 m with a curl, some 5 m up (a), one at nearly every second house. *Game*: modern grey posts.
+- **Lamps hang on the houses**: a **white enamel bell on a black wrought-iron arm** of about 1 m with a curl, some 5 m up (a), one at nearly every second house. *Game*: lamps on wires across the street, and modern grey posts.
 - **Postgatan**: cars parked nose to tail on both sides, one lane left free between them. Opposite the flats a yellow-brown brick front with stone pilasters along the shops.
 - Few signs: small blue street plates at the corners, a triangle for two-way traffic, a no-stopping disc.
 

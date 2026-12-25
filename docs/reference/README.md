@@ -263,7 +263,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Packhusplatsen, river front | -442,-49 to -407,162 | Hertziahuset and the court of appeal are right since #465. **Stora Tullhuset is a cream palace, real yellow-brown brick in steps**; Skeppsbrohuset is two buildings; Packhuskajen's paving and flood wall | river-front, houses |
 | Kämpebron, west end of Stora Hamnkanalen | -227,150 | Five houses wrong, among them a green dome where a round tower stands | river-front, kronhusparken-smedjegatan |
 | Kronhusparken, Smedjegatan, Kronhusgatan | -232,-40; -272,-60 | Two ornate plaster houses for plain yellow brick and dark red plaster; pale slabs for setts; small trees | kronhusparken-smedjegatan |
-| Lindholmen's slipway, quay houses, old dry dock | -1890,428; -2000,800; -2130,540, 40 m up | No slipway; three heights and colours for three equal houses; grey boxes for red sheds, no booms | lindholmen-dock-slipway |
+| Lindholmen's slipway, quay houses, old dry dock | -1898,428; -2000,800; -2130,540, 40 m up | No slipway; three colours and two heights for three equal houses; grey boxes for red sheds, no booms | lindholmen-dock-slipway |
 | Hisingsbron, view down the river | 24,-822 | Masthugget's hill is lost in haze, real dark and sharp at 2.6 km | river-front, sky-and-light |
 | Lunden, Gårda's hill, Kallebäck, Gamlestaden | 2420,120; 2005,-270; 3023,3048; 2584,-2200 | Walls and roofs right since #483; yards still open lawn | suburbs |
 | Gårda | 1571,864; 1507,850 | River bright blue without its parapet; everything freshly painted | houses, water |
