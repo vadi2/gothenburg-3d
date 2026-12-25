@@ -44,6 +44,9 @@ export const LOOKS = {
   torpPale: slab('#ab8870', { hall: 4 }),
   torpOrange: slab('#7c5d53', { felt: '#a8785f' }),
   torpShop: { style: MODERN, walls: ['#7c5d53'], brick: 1, roof: 'hipped', pitch: 0.3, felt: '#4b4d50', plain: 1 },
+  // The low part round the end of a slab on Riksdalersgatan, and the wing of two floors behind the northern slab on Marklandsgatan: roofs off the aerial photo, walls a guess.
+  torpLow: { style: MODERN, walls: ['#7c5d53'], brick: 1, roof: 'flat', cap: '#c9c6bc', felt: '#d9d6cb', board: 0.3, plain: 1 },
+  marklandsWing: { style: LAMELLA, walls: ['#ab9875'], brick: 1, roof: 'gabled', wings: 1, pitch: 0.08, sheet: '#c3ccb6', plain: 1 },
   torpGarage: garage('#8d6257', [-0.88, -0.48]),
   torpGarageGreen: garage('#9aa695', [0.5, -0.85]),
   torpGarageBlue: garage('#8795a0', [1, 0.06]),
@@ -74,18 +77,18 @@ export const LOOKS = {
 
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
-  [-1926, 3722, 'marklands'], [-2062, 3815, 'marklands'], [-1849, 3902, 'marklands'],
+  [-2062, 3815, 'marklands'], [-1849, 3902, 'marklands'],
   [-2077, 3482, 'marklands'], [-2030, 3531, 'marklands'], [-1987, 3584, 'marklands'], [-2122, 3543, 'marklandsFlat'], [-2036, 3625, 'marklandsFlat'],
   [-2084, 3599, 'marklandsSolar', 205, 1], // its roof lies as high as those of the others
   [-2044, 3927, 'torpCourt'], [-2039, 4049, 'torpCourt'],
-  [-2020, 3759, 'marklandsNew'], [-2001, 3847, 'marklandsNew'], [-1902, 3819, 'marklandsNew'], [-1809, 3987, 'marklandsNew'], [-1775, 4082, 'marklandsNew'],
+  [-2020, 3759, 'marklandsNew'], [-2001, 3847, 'marklandsNew'], [-1902, 3819, 'marklandsNew'], [-1912, 3722, 'marklandsNew'], [-1933, 3692, 'marklandsWing'], [-1809, 3987, 'marklandsNew'], [-1775, 4082, 'marklandsNew'],
   [-2375, 4006, 'axelWhite'], [-2295, 4032, 'axelCream'], [-2271, 4000, 'axelShop'], [-2308, 4073, 'axelStep'], [-2303, 4085, 'axelStep'], [-2297, 4097, 'axelStep'], [-2341, 4002, 'axelKiosk', 30],
   [-2377, 3964, 'hogsboGarage', 29], // trams cross it on their bridge: no higher
   [-1750, 3655, 'hogsboShed', 32], [-1762, 3674, 'hogsboShed', 27], // small sheds by the tram stop, which the map does not know the height of
   [-1924, 4045, 'hogsboSchool'],
   // Sterlinggatan, Dollargatan and Örtugsgatan, then Riksdalersgatan; in the parts that pipeline/blocks/hogsbotorp.py cuts them into.
   [-2703, 3698, 'torpRed'], [-2651, 3798, 'torpRed'], [-2622, 4172, 'torpRed'], [-2620, 3739, 'torpRed'], [-2615, 3924, 'torpRed'], [-2612, 4058, 'torpRed'],
-  [-2610, 3673, 'torpRed'], [-2601, 3992, 'torpRed'], [-2599, 3859, 'torpRed'], [-2597, 3924, 'torpRed'], [-2582, 3783, 'torpRed'], [-2577, 3922, 'torpRed'],
+  [-2610, 3673, 'torpRed'], [-2604, 3987, 'torpRed'], [-2593, 4018, 'torpLow'], [-2599, 3859, 'torpRed'], [-2597, 3924, 'torpRed'], [-2582, 3783, 'torpRed'], [-2577, 3922, 'torpRed'],
   [-2573, 4110, 'torpRed'], [-2552, 3644, 'torpRed'], [-2537, 3925, 'torpRed'], [-2554, 3980, 'torpRed'], [-2564, 4031, 'torpRed'], [-2512, 3654, 'torpRed'], [-2446, 3667, 'torpRed'],
   [-2715, 3646, 'torpOrange'], [-2659, 3666, 'torpOrange'], [-2419, 3611, 'torpOrange'], [-2373, 3614, 'torpOrange'], [-2328, 3616, 'torpOrange'], [-2301, 3636, 'torpOrange'], [-2351, 3683, 'torpOrange'], [-2384, 3702, 'torpOrange'],
   [-2379, 3780, 'torpPale'], [-2356, 3812, 'torpPale'], [-2336, 3837, 'torpPale'], [-2317, 3730, 'torpRed'],
