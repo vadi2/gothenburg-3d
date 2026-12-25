@@ -1,6 +1,6 @@
 // Krokslätt north of z 2300: houses by Utlandagatan and Mölndalsvägen and in Olofshöjd whose roofs are more than a colour. After the city's aerial photo of 2025;
 // the rise of the roofs is a guess from it. docs/reference/krokslatt-north.md
-import { LAMELLA } from '../styles.js';
+import { INDUSTRY, LAMELLA } from '../styles.js';
 import { LOOKS as EKLANDAGATAN } from './eklandagatan.js';
 import { settleHouses } from './settle.js';
 
@@ -89,6 +89,8 @@ const slab = (works) => flats('#ab7f55', '#6d6461', { brick: 1, balcony: { cols:
 const long = (works) => flats('#b99d68', '#6c7680', { brick: 1, balcony: { cols: ['#4a443c'], every: 2, min: 9 }, works });
 const white = (works) => flats('#e4e4e0', '#6e6d6c', { balcony: { cols: ['#5b6064'], every: 3, min: 7 }, works });
 
+const SHED = { style: INDUSTRY, walls: ['#a4a8a6'], plain: 1 };
+
 export const LOOKS = {
   krokNorthSolarStreet: slab([
     ...solarRoof(...STREET_SLAB, [1, 1]),
@@ -121,6 +123,10 @@ export const LOOKS = {
   krokNorthCorner: { ...bend('#a35f48', '#3a4048'), sheet: '#343a42', balcony: undefined, plain: 1 },
   // The clinic in the corner of Carlanderska's park, once a chapel: OpenStreetMap has its walls as brown brick, the photo a low pyramid of grey sheet.
   krokNorthClinic: { style: LAMELLA, walls: ['#6f4a3a'], brick: 1, plain: 1, roof: 'hipped', pitch: 0.35, sheet: '#7d8286' },
+  // Sheds at Södra vägen: a high one under grey sheet, a low one with pale strips across its dark roof, and a flat one behind the flats. Their walls are a guess.
+  krokNorthShed: { ...SHED, roof: 'gabled', sheet: '#9aa3ab', pitch: 0.12 },
+  krokNorthShedStrips: { ...SHED, roof: 'flat', felt: '#6f7780', cap: '#6f7780', board: 0.15, works: [4.4, 9, 13.6, 18.2].map((u) => ({ at: field([1384.6, 1511.2], [1396.2, 1532.5], [1403, 1528.5]).quad(u, 0.2, u + 0.6, 7.6), skin: 'pale', walls: 0.05 })) },
+  krokNorthShedFlat: { ...SHED, roof: 'flat', felt: '#6b6f6e', cap: '#6b6f6e', board: 0.15 },
   krokNorthPatio: { style: LAMELLA, walls: ['#ab7f55'], brick: 1, shut: 1, plain: 1, roof: 'flat', felt: '#808284', cap: '#8a6a55', board: 0.9, noPlant: 1 },
 };
 
@@ -129,6 +135,7 @@ const HOUSES = [
   [1515, 1809, 'krokNorthSolarStreet'], [1481, 1805, 'krokNorthSolarSlope'], [1487, 1763, 'krokNorthPatio'], [1399, 1964, 'krokNorthTwin'], [1408, 1995, 'krokNorthTwinSouth'],
   [1468, 1904, 'krokNorthPodium'], [1597, 1978, 'krokNorthLong'], [1635, 2044, 'krokNorthLongSouth'], [1468, 2190, 'krokNorthCommon'], [1243, 1349, 'krokNorthTip'], [1261, 1728, 'krokNorthClinic'],
   [1247, 1514, 'krokNorthBendCorner'], [1243, 1498, 'krokNorthBendWing'], [1268, 1511, 'krokNorthBendBrick'], [1287, 1503, 'krokNorthBendCream'], [1188, 1513, 'krokNorthCorner'],
+  [1384, 1500, 'krokNorthShed'], [1394, 1520, 'krokNorthShedStrips'], [1452, 1573, 'krokNorthShedFlat'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

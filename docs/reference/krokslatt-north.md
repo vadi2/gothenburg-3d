@@ -73,6 +73,23 @@ Read on 25 December: outlines and roof heights off the city's base map, roofs an
 
 **Not yet:** the white terrace along the northern office's top floor towards the yard, and the trellis on the tower's eastern side.
 
+## Södra vägen and the old works
+
+Read off the aerial photo of 2025 on 25 December, brought back by 1 to 4.5 m, which is how far roofs lean in it.
+
+| Place (x, z) | What the photo shows |
+|---|---|
+| Long row (1463, 1707) | brown tiles to the street and at the northern end, orange towards the hill and at the southern end. Three gabled dormers to the street and two to the hill, under pink sheet; a dormer in copper at the northern end. Towards the hill boxes in red, pink and grey on fields of copper and red sheet; chimneys along the ridge |
+| Old works (1803, 2158) | tiles on both slopes; on the northern one long sheds in copper with white plant between them. The game had the whole slope in copper |
+| South of the works' hall (1818, 2186) | a grey deck, about 14 by 6 m, where the game had tiles |
+| Sheds (1384, 1500), (1394, 1520) | two: one 14.2 m above the sea in the base map, under grey sheet, and a low one with pale strips, which only the photo has. The game had one house of 47 m |
+| Behind the flats (1452, 1573) | a flat grey shed, 12.5 to 12.8 m above the sea |
+| Four yards | asphalt: round the sheds, across the street (1372, 1573), north of Carlanderska (1308, 1567) and before its park (1257, 1556) |
+
+**Guessed:** the sheds' walls and doors, the height of the low one, how high the works' sheds stand, and the ground under the sheds, 9.2 m above the sea.
+
+**Not yet:** the shed and the open pen at (1390, 1468), and the brown slope to the north on the western half of (1818, 2186).
+
 ## Around Eklandagatan's blocks
 
 | Place (x, z) | What the sources show |
