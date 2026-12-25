@@ -536,13 +536,13 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
 
   for (const [x, z] of GIVEN.flatMap((b) => b.trees)) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: 0.5 + lot() * 0.16, sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in beds that are known
   for (const [x, z, s] of ctx.gardenTrees ?? []) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: s * (0.92 + lot() * 0.16), sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in the garden of a landmark
-  // Sown by outskirts.js right beyond the map, where one rides so close that its simple models would show. They come late on a slow line.
+  // Sown by outskirts.js right beyond the map and by the houses there, where one rides so close that its simple models would show. They come late on a slow line.
   while (ctx.outskirtsComing) yield true;
   for (const [x, z, , tall, evergreen, luck, a] of ctx.edgeTrees ?? []) {
     if (++n % 200 === 0) yield;
     const sp = !evergreen && luck < BIRCHES ? BIRCH : LINDEN; // the evergreens are pines, as those of crowns.py in the woods within
     const known = x > mask.minx && x < mask.maxx && z > mask.minz && z < mask.maxz; // the raster ends before the last of them
-    if ((known && !free(x, z, streetsAt(x, z))) || crowded(x, z, 2.2) || ctx.farLineAt?.(x, z)) continue; // the last: streets and paths out there
+    if (!(known ? free : clear)(x, z, streetsAt(x, z)) || crowded(x, z, 2.2) || ctx.farLineAt?.(x, z)) continue; // the last: streets and paths out there
     const k = bucket(x, z), t = { x, z, sp, s: tall / TOP[sp], sunk: 0, a, tint: (luck * 7) % 1, wide: evergreen ? 0.62 + luck * 0.2 : 1, next: taken.get(k) };
     if (evergreen) t.pine = true;
     trees.push(t);
