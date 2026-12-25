@@ -1,5 +1,5 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T43, T51, T54, T55, T56, T57, T68);
-those of gravel go to public/data/landuse.json (T53).
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T43, T51, T54, T55, T56, T57, T67, T68);
+those of gravel go to public/data/landuse.json (T53, T67).
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
 its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
@@ -220,8 +220,7 @@ YARDS = {
     "between the two ball courts of the school in Björkekärr": [[(3893, -889.5), (3908, -879), (3913.5, -882), (3912, -872), (3904, -870.5), (3890, -878), (3877, -868), (3884, -880)]],
     "hotel by the motorway, all round it": [[(3913, -2010), (3915, -2014), (3930, -2018.5), (3960, -2029), (3990, -2038), (4020, -2048), (4047, -2057), (4058, -2060), (4062, -2059), (4070, -2039.5), (4065, -2037), (4070.5, -2019), (4079, -2019), (4085, -2005), (4079, -2000), (4070, -1997),
         (4060, -1991), (4052, -1983.5), (4040, -1979), (4031, -1976), (4020, -1971.5), (4008, -1967.5), (3990, -1960), (3975, -1952.5), (3969, -1951), (3967, -1957), (3959, -1955), (3950, -1952), (3950, -1944), (3932, -1943), (3934, -1949), (3916, -1998.5)],
-        [(3962, -2007), (3994, -2019), (4055, -2039), (4063, -2013), (3999, -1991), (3972, -1982)],
-        [(3950.5, -1961), (3974.5, -1971), (3974.5, -1967), (3961, -1961)]],
+        [(3962, -2007), (3994, -2019), (4055, -2039), (4063, -2013), (3999, -1991), (3972, -1982)]],
     "home for the old by the tram, west and south": [[(3949, -1923), (3959, -1926), (3964, -1904), (3971, -1884), (3974, -1883), (3975, -1876), (3979, -1870), (3984, -1868), (4000, -1859.5), (3958, -1859.5), (3945, -1862), (3969.5, -1869), (3969.5, -1885), (3958, -1890)]],
     "the way along its eastern side": [[(4007, -1861), (4012, -1858.5), (4020, -1871), (4030, -1885), (4043, -1902), (4038, -1905), (4036, -1901), (4029, -1898), (4019, -1883), (4010, -1868)]],
     "car park east of it": [[(4016, -1948), (4022, -1953), (4027, -1941), (4034, -1945), (4047, -1922), (4050, -1918), (4050, -1912), (4038, -1912), (4033, -1916)]],
@@ -285,14 +284,15 @@ def main(out):
     hard = near(houses + [line(s).buffer(STREETS[s["c"]], cap_style="flat") for s in read("roads", "segments") if s["c"] in STREETS and not s.get("tu") and not s.get("br") and len(s["p"]) >= 4])
 
     layer = json.loads((out / "landuse.json").read_text(encoding="utf-8"))
-    kept = [a for a in layer["landuse"] if not (a["c"] == "gravel" and loose.contains(shape(a["r"])))]
     beds = pieces(gravel, hard)
-    layer["landuse"] = kept + [{"r": r, "c": "gravel"} for r in beds]
+    kept = [a for a in layer["landuse"] if a["c"] != "gravel" or a["r"] in beds or not loose.contains(shape(a["r"]))]
+    there = [a["r"] for a in kept]
+    layer["landuse"] = kept + [{"r": r, "c": "gravel", "new": 1} for r in beds if r not in there]
     pack.write_layer(out / "landuse.json", layer)
 
     kept = [a for a in read("car-parks", "areas") if shape(a).difference(ours).area > 2]  # not contains(): the outlines written here have small spikes
     added = pieces(asphalt, unary_union([hard, near([shape(a["r"]) for a in layer["landuse"] if a["c"] in GREEN])]))
-    areas = sorted(kept + added)
+    areas = sorted([a for a in kept if a not in added] + added)
     (out / "car-parks.json").write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in areas) + "\n]}\n", encoding="utf-8")
     print(f"{len(added)} areas of asphalt added, {len(areas)} in all; {len(beds)} of gravel")
 

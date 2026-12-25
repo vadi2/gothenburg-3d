@@ -24,15 +24,16 @@ export function roofWorks(t, col, works, y, seed) {
     };
     for (let i = 0; i < rows; i++) {
       const v0 = i / rows, v1 = (i + fill) / rows, vr = v0 + (v1 - v0) * ridge, mid = P(0.5, (v0 + v1) / 2, walls / 2), top = walls + rise;
+      const from = P(hip, vr, top), to = P(1 - hip, vr, top); // the ends of the ridge
       paint(one);
       if (rise) {
-        slab(t, [P(0, v0, walls), P(1, v0, walls), P(1 - hip, vr, top), P(hip, vr, top)], mid);
+        slab(t, [P(0, v0, walls), P(1, v0, walls), to, from], mid);
         if (two) paint(two);
-        slab(t, [P(1, v1, walls), P(0, v1, walls), P(hip, vr, top), P(1 - hip, vr, top)], mid);
+        slab(t, [P(1, v1, walls), P(0, v1, walls), from, to], mid);
         if (two) paint(one);
       } else slab(t, [P(0, v0, walls), P(1, v0, walls), P(1, v1, walls), P(0, v1, walls)], mid);
       for (const u of [0, 1]) {
-        if (rise) slab(t, [P(u, v0, walls), P(u, v1, walls), P(u ? 1 - hip : hip, vr, top)], mid);
+        if (rise) slab(t, [P(u, v0, walls), P(u, v1, walls), u ? to : from], mid);
         if (walls) slab(t, [P(u, v0, 0), P(u, v1, 0), P(u, v1, walls), P(u, v0, walls)], mid);
       }
       if (walls) for (const v of [v0, v1]) slab(t, [P(0, v, 0), P(1, v, 0), P(1, v, walls), P(0, v, walls)], mid);
