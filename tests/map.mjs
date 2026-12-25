@@ -109,6 +109,13 @@ async function touching() {
   await touch('touchStart', [150, 400], [240, 400]); await touch('touchMove', [105, 400], [285, 400]); await touch('touchEnd'); await wait();
   const b = await state();
   check('pinch zooms in 2x and stays put', b.open && Math.abs(b.view.px / a.view.px - 2) < 0.1, (b.view.px / a.view.px).toFixed(2));
+  await page.locator('#map-view [data-do=in]').tap(); await wait();
+  const c = await state(), at = () => page.evaluate(() => window.__game.player.position.toArray().map(Math.round).join());
+  check('the button zooms in, and the map stays open', c.open && c.view.px > b.view.px * 1.2, `${b.view.px} to ${c.view.px}`);
+  const stood = await at();
+  await page.locator('#map-view [data-do=close]').tap(); await wait();
+  check('the cross closes it, and nobody has moved', !(await state()).open && await at() === stood, `${stood} to ${await at()}`);
+  await page.locator('#map-open').tap(); await wait();
   const [x, y] = await spot(120, 60);
   await page.touchscreen.tap(x, y); await wait();
   check('a tap rides there', !(await state()).open);

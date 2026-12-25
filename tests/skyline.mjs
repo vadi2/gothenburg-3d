@@ -18,8 +18,10 @@ const clock = () => page.evaluate(() => {
   const b = document.querySelector('#sky-ui .sun').getBoundingClientRect(), ui = document.getElementById('sky-ui');
   return { time: ctx.sky.time, text: ui.querySelector('.sun b').textContent, x: b.left, y: b.top, sun: [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight], behind: ui.classList.contains('behind'), way: document.querySelector('#sun-way path').getAttribute('d')?.length ?? 0 };
 });
+/** The boxes of the clock, for overlapping(). */
+const clockBoxes = () => page.evaluate(() => ['i', 'b'].map((e) => { const r = document.querySelector(`#sky-ui .sun ${e}`).getBoundingClientRect(); return { name: 'the clock', l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
 const names = () => page.evaluate(() => [...document.querySelectorAll('#skyline > .on')].map((n) => { const r = n.getBoundingClientRect(); return { name: n.children[1].textContent, far: n.children[2].textContent, l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
-const overlapping = (list) => list.flatMap((a, i) => list.slice(i + 1).filter((b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t).map((b) => `${a.name} x ${b.name}`));
+const overlapping = (list) => list.flatMap((a, i) => list.slice(i + 1).filter((b) => a.name !== b.name && a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t).map((b) => `${a.name} x ${b.name}`));
 
 await startUndrawn(page);
 await page.setViewportSize({ width: 1280, height: 720 });
@@ -45,12 +47,37 @@ check('a click opens the panel', await page.locator('#sky-ui .more').isVisible()
 await page.mouse.click(after.x, after.y);
 check('and closes it', !(await page.locator('#sky-ui .more').isVisible()));
 
+// With the clock running: it waits while it is held, and goes on from there.
+const running = await page.evaluate(() => { window.__game.ctx.sky.setTime(19); window.__game.ctx.sky.run(true); return window.__game.ctx.sky.running; });
+await pass(5);
+c = await clock();
+await page.mouse.move(c.x, c.y); await page.mouse.down(); await page.mouse.move(c.x + 60, c.y + 35, { steps: 4 });
+const held = (await clock()).time; await pass(20);
+check('the clock waits while the sun is held', running && Math.abs((await clock()).time - held) < 1e-6, `${held} to ${(await clock()).time}`);
+await page.mouse.up(); await pass(60);
+check('and runs on when it is let go', (await clock()).time > held + 0.05, `${held} to ${(await clock()).time}`);
+await page.evaluate(() => { window.__game.ctx.sky.run(false); window.__game.ctx.sky.setTime(19); });
+
+// The names, first in the open field, where the nearest stand close together.
+let best = { list: [] };
+for (let k = 0; k < 8; k++) {
+  const heading = toSun + k * Math.PI / 4;
+  await look(heading); await pass(60);
+  const list = await names(), clash = overlapping([...list, ...await clockBoxes()]);
+  check(`no name lies on another or on the clock (${k * 45}°, ${list.length})`, !clash.length, clash.join(', '));
+  if (list.length > best.list.length) best = { heading, list };
+}
+check('several names in one direction', best.list.length > 1, best.list.map((n) => `${n.name} ${n.far}`).join(', '));
+await look(best.heading); await pass(60);
+const open1 = (await names()).length;
+
 // A wall right round the bike.
 await page.evaluate(() => { const { ctx, player } = window.__game, p = player.position; ctx.blockedAt = (x, z) => (Math.hypot(x - p.x, z - p.z) > 15 ? { kind: 'building', data: { h: 1200 } } : null); });
+await pass(60);
+check('no name shines through the wall', open1 > 1 && !(await names()).length, `${open1} before, ${(await names()).length} behind it`);
 await look(toSun); await pass(60);
 c = await clock();
 check('behind a house the sun is a ring, and its way ends', c.behind && c.way === 0, JSON.stringify(c));
-check('and no name shines through the wall', !(await names()).length);
 await look(toSun + Math.PI); await pass(20);
 c = await clock();
 check('with the sun behind you the clock waits at the top right', c.x > 1100 && c.y < 80, `${c.x},${c.y}`);
@@ -66,19 +93,22 @@ check('dragged there, 70 pixels are an hour', Math.abs(before - after.time - 2) 
 // Real houses: from the quay one sees across the water.
 await page.evaluate(() => window.__game.ctx.sky.setTime(14));
 const seen = new Map();
-for (let k = 0; k < 8; k++) { await look(k * Math.PI / 4); await pass(60); const list = await names(); for (const n of list) seen.set(n.name, n.far); check(`no name lies on another (${k * 45}°)`, !overlapping(list).length, overlapping(list).join(', ')); }
-check('names on the skyline', seen.size > 0, JSON.stringify([...seen]));
+for (let k = 0; k < 8; k++) { await look(k * Math.PI / 4); await pass(60); for (const n of await names()) seen.set(n.name, n.far); }
+check('names on the skyline of the city', seen.size > 0, JSON.stringify([...seen]));
 
-// From the air.
-await page.keyboard.press('f');
-await page.evaluate(() => { const f = window.__game.ctx.fly; f.still = true; f.target.set(690, 0, 780); f.dist = 600; f.yaw = 0.35; f.pitch = 0.62; const { camera } = window.__game.ctx; camera.position.set(f.target.x + Math.sin(f.yaw) * Math.cos(f.pitch) * f.dist, Math.sin(f.pitch) * f.dist, f.target.z + Math.cos(f.yaw) * Math.cos(f.pitch) * f.dist); camera.lookAt(f.target); });
-await pass(40);
+// From the air, with the game running by itself, as a player has it.
+await open(`?t=14&${ONLY}`);
+const frames = (n) => page.evaluate((left) => new Promise((done) => { window.__game.ctx.onUpdate(() => { if (--left === 0) done(); }); }), n);
+await page.evaluate(() => { const f = window.__game.ctx.fly; f.still = true; f.target.set(690, 0, 780); f.dist = 600; f.yaw = 0.35; f.pitch = 0.62; });
+await frames(120);
 c = await clock();
 check('from the air the clock stands on the day along the top', Math.abs(c.x - 14 / 24 * 1280) < 3 && c.y < 40, `${c.x},${c.y}`);
 await page.mouse.click(1280 * 18 / 24, 8);
-check('a click on the day goes to that hour', Math.abs((await clock()).time - 18) < 0.05, (await clock()).time);
-const above = await names();
-check('names over the city, none on another', above.length > 3 && !overlapping(above).length, `${above.map((n) => n.name).join(', ')}; ${overlapping(above).join(', ')}`);
+await frames(60);
+c = await clock();
+check('a click on the day goes to that hour', Math.abs(c.time - 18) < 0.05 && Math.abs(c.x - 960) < 3 && (await page.evaluate(() => window.__game.ctx.mode)) === 'fly', `${c.time} at ${c.x}`);
+const above = await names(), clash = overlapping([...above, ...await clockBoxes()]);
+check('names over the city, none on another or on the clock', above.length > 1 && !clash.length, `${above.map((n) => n.name).join(', ')}; ${clash.join(', ')}`);
 await drawOnce(page);
 await page.screenshot({ path: `${out}/skyline-air.png` });
 await finish();

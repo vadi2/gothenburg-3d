@@ -90,7 +90,6 @@ export function createPins(ctx) {
     if (on && !pin.node) {
       const n = pin.items.length, { title } = pin.items[0].update;
       pin.node = button(`pin${pin.items.some((i) => isHere(i.update)) ? '' : ' next'}`, n > 1 ? String(n) : '', n > 1 ? `${n} changes here, the latest: ${title}` : title, (e) => open(pin, !e.detail));
-      pin.node.dataset.words = `${title}\n${n > 1 ? `and ${n - 1} more, ` : ''}${short(pin.items[0].update.at)}`; // drawn by the style sheet
       pin.node.addEventListener('keydown', (e) => { if (e.code === 'Enter' || e.code === 'Space') e.stopPropagation(); }); // Enter would also land
       root.insertBefore(pin.node, note);
     }
@@ -116,7 +115,9 @@ export function createPins(ctx) {
     const others = taken.length;
     for (const p of drawn) taken.push([p.left - 12, p.top - LINE - 4, p.left + 12, p.top + 12, p]); // the lines come first: no words across one
     for (const p of drawn) {
-      const wide = Math.min(WIDEST, 14 + LETTER * Math.max(...p.node.dataset.words.split('\n').map((l) => l.length)));
+      const n = p.items.length, { title, at } = p.items[0].update, words = `${title}\n${n > 1 ? `and ${n - 1} more, ` : ''}${short(at)}`;
+      if (p.node.dataset.words !== words) p.node.dataset.words = words; // drawn by the style sheet
+      const wide = Math.min(WIDEST, 14 + LETTER * Math.max(...words.split('\n').map((l) => l.length)));
       const turned = p.left + wide > innerWidth - 12, l = turned ? p.left - wide : p.left, t = p.top - LINE - 4, box = [l, t, l + wide, t + 44];
       const free = t > top && l > 0 && !taken.some(([a, b, c, d, own]) => own !== p && box[0] < c && box[2] > a && box[1] < d && box[3] > b);
       p.node.classList.toggle('named', free);
@@ -236,6 +237,7 @@ export function createPins(ctx) {
     try { localStorage.setItem('gothenburg3d.hiddenPins', '1'); } catch { /* then until the next visit */ }
     leave();
     root.remove();
+    ctx.pinWords = [];
   }
   return { follow };
 }

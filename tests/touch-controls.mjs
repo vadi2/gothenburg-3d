@@ -164,7 +164,7 @@ const overlaps = (page) => page.evaluate(() => {
 /** The whole city with every feature: look at these screenshots. It is drawn for them only: a frame takes seconds on a
  *  busy machine, and touches and questions to the page have to wait for it. */
 async function fullCity() {
-  const { page, errors, W, H, stick: s, touch, play, state, shot, box } = await open('');
+  const { page, errors, W, H, stick: s, touch, play, state, shot, box } = await open('?t=19.25');
   const picture = async (name) => { await drawOnce(page); await shot(name); };
   await play(1.5); await picture('fly'); // by then the round map is filled in
   let clash = await overlaps(page); check('nothing overlaps (fly)', !clash, clash);
@@ -177,6 +177,14 @@ async function fullCity() {
   clash = await overlaps(page); check('nothing overlaps (ride)', !clash, clash);
   await page.setViewportSize({ width: H, height: W }); await play(0.2); await picture('landscape');
   clash = await overlaps(page); check('nothing overlaps (landscape)', !clash, clash);
+  // Turned to the evening sun, the clock keeps out of reach of the thumbs.
+  await page.evaluate(() => { const { ctx, player: p } = window.__game, s = ctx.sky.sunDir; p.spawn(p.position.x, p.position.z, Math.atan2(s.x, s.z)); });
+  await play(1.5);
+  const under = await page.evaluate(() => ['.fly', '.street', '.sprint', '.stick'].filter((sel) => {
+    const r = document.querySelector(`#touch ${sel}`).getBoundingClientRect();
+    return document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)?.closest('#sky-ui');
+  }).join(' '));
+  clash = await overlaps(page); check('nothing overlaps (landscape, towards the sun)', !clash && !under, `${clash} ${under}`);
   check('no page errors (full city)', !errors.length, errors.join('; '));
 }
 

@@ -300,6 +300,7 @@ async function pins() {
   check('back in the air: pins again', await page.locator('#change-pins .note').isVisible() && await onScreen.count() > 0);
   await page.locator('#change-pins .note button:last-child').click();
   await page.evaluate(() => new Promise(requestAnimationFrame));
+  same('and the names on the skyline may stand there again', await page.evaluate(() => window.__game.ctx.pinWords.length), 0);
   check('hidden for good', !(await page.locator('#change-pins').count()) && await page.evaluate(() => !!localStorage.getItem('gothenburg3d.hiddenPins')));
   await page.context().close();
   const quiet = await visit({ saves: { ...copy, updates: [placed(16, 'Doors', 90, 8, 5)] }, closed: [], only: 'roads,change-pins', reducedMotion: 'reduce' });
@@ -338,6 +339,10 @@ async function pins() {
   await both.page.evaluate(() => { Object.assign(window.__game.ctx.fly, { dist: 800, pitch: 1.4, yaw: 0, still: true }); });
   await played(both.page, 1);
   same('a dozen at most', await both.page.locator('#change-pins .pin:visible').count(), 12);
+  await both.page.waitForTimeout(700); // which have room for their words is looked at twice a second
+  const words = await both.page.evaluate(() => { const all = window.__game.ctx.pinWords.map((b) => b.slice(0, 4)), wide = all.filter(([l, , r]) => r - l > 30);
+    return { named: document.querySelectorAll('#change-pins .pin.named:not([hidden])').length, wide: wide.length, clash: wide.flatMap((a, i) => wide.slice(i + 1).filter((b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1])).length }; });
+  check('some have room for their words, and no words lie on others', words.named >= 2 && words.wide === words.named && !words.clash, JSON.stringify(words));
   same('card and pins ask once', [both.asked.filter((u) => u === 'updates.json').length, both.asked.filter((u) => u.startsWith(API)).length], [1, 1]);
   await both.page.locator('#live-card header button').last().click();
   await later(both.page, 4);

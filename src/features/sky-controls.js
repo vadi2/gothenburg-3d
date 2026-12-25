@@ -24,7 +24,7 @@ export function addControls(ctx, onOpen) {
   const way = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   way.id = 'sun-way';
   way.setAttribute('aria-hidden', 'true');
-  way.innerHTML = '<path/>';
+  way.innerHTML = '<path class="shade"/><path/>';
   const day = Object.assign(document.createElement('div'), { id: 'day-edge' });
   day.setAttribute('aria-hidden', 'true'); // the slider says the same
   document.body.append(way, day, ui);
@@ -55,6 +55,7 @@ export function addControls(ctx, onOpen) {
   button.addEventListener('pointerdown', (e) => {
     if (e.button) return;
     button.setPointerCapture(e.pointerId);
+    delete button.dataset.dragged; // a finger that dragged sends no click
     grab = { x: e.clientX, y: e.clientY, dx: at.x - e.clientX, dy: at.y - e.clientY, t0: sky.time, along: at.inSky, moved: false };
   });
   button.addEventListener('pointermove', (e) => {
@@ -66,7 +67,8 @@ export function addControls(ctx, onOpen) {
     else if (grab.along) turnTo(nearestHour(x, y));
     else turnTo(grab.t0 + (e.clientX - grab.x) / PER_HOUR);
   });
-  for (const e of ['pointerup', 'pointercancel']) button.addEventListener(e, () => { if (grab?.moved) button.dataset.dragged = '1'; grab = null; });
+  button.addEventListener('pointerup', () => { if (grab?.moved) button.dataset.dragged = '1'; grab = null; });
+  button.addEventListener('pointercancel', () => { grab = null; }); // no click follows
   button.addEventListener('click', (e) => {
     if (button.dataset.dragged && e.detail) { delete button.dataset.dragged; return; } // the end of a drag is no click
     delete button.dataset.dragged;
@@ -86,7 +88,7 @@ export function addControls(ctx, onOpen) {
     h.mark.innerHTML = `<circle r="4"/><text y="-13">${h.t}</text>`;
     way.append(h.mark);
   }
-  const path = way.firstElementChild;
+  const paths = [...way.querySelectorAll('path')];
   day.style.background = `linear-gradient(90deg, ${Array.from({ length: 49 }, (_, i) => `${light(sunAt(i / 2).elevation)} ${(i / 48 * 100).toFixed(1)}%`).join(', ')})`;
   day.innerHTML = [3, 6, 9, 12, 15, 18, 21].map((t) => `<span class="${sunAt(t).elevation > 3 ? 'light' : ''}" style="left: ${t / 24 * 100}%">${t}</span>`).join('');
 
@@ -108,6 +110,7 @@ export function addControls(ctx, onOpen) {
   const show = (node, on) => { if (node.hidden === on) node.hidden = !on; };
   /** Called in every frame. */
   function follow(dt) {
+    if (ctx.loading.active) return; // the picture stands still while a jump is prepared
     const { camera, mode } = ctx, flying = mode === 'fly', width = innerWidth;
     camera.updateMatrixWorld();
     show(day, flying);
@@ -129,11 +132,11 @@ export function addControls(ctx, onOpen) {
           if (shown) h.mark.setAttribute('transform', `translate(${h.x.toFixed(1)} ${h.y.toFixed(1)})`);
         }
       }
-      if (d !== drawn) path.setAttribute('d', drawn = d);
+      if (d !== drawn) { drawn = d; for (const p of paths) p.setAttribute('d', d); }
       if (sky.sunDir.y > 0 && !sky.rain) {
         const s = place(sky.sunDir, spot);
-        // Below the edge of the screen, above the street and clear of the corner of the clock.
-        if (s.on && s.x > 30 && s.x < width - 30 && s.y > 30 && s.y < innerHeight * 0.72) { ({ x, y } = s); inSky = true; }
+        // Below the edge of the screen, above the street and clear of the thumbs.
+        if (s.on && s.x > 30 && s.x < width - 30 && s.y > 30 && s.y < innerHeight * 0.72 && !underThumb(s, width)) { ({ x, y } = s); inSky = true; }
       }
       if ((wait -= dt) <= 0) { wait = 0.25; seen = !inSky || clearWay(ctx, camera.position, sky.sunDir, SIGHT); }
     }
@@ -143,9 +146,13 @@ export function addControls(ctx, onOpen) {
     const k = at.go * at.go * (3 - 2 * at.go), [fx, fy] = at.from ?? [x, y];
     at.x = fx + (x - fx) * k; at.y = fy + (y - fy) * k;
     button.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
+    if (!ui.classList.contains('closed')) more.style.top = `${at.y > 40 && at.y < 190 ? at.y + 38 : 84}px`; // not over the sun, which closes it
     ui.classList.toggle('left', at.x > width - 120); // no room for the time on its right
     ui.classList.toggle('behind', inSky && !seen);
   }
+  const touch = document.documentElement.classList;
+  /** Where the stick and the buttons are on a phone (src/features/touch-controls.js), with room for the time beside the sun. */
+  const underThumb = ({ x, y }, width) => touch.contains('touch') && y > innerHeight - 350 && (x < 200 || x > width - 260);
   const ahead = new THREE.Vector3();
   const facing = (dir) => ctx.camera.getWorldDirection(ahead).dot(dir) > 0.1;
   ctx.onUpdate(follow);

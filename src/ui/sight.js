@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 const TALL = 12; // m: a house whose height is not in the data
-const SOLID = new Set(['building', 'landmark', 'outskirts']);
+const SOLID = new Set(['building', 'outskirts']); // not 'landmark': mostly low things, chains and the rims of fountains
 
 /** Height of the roof over (x, z), or of the ground where no house stands. */
 export function topAt(ctx, x, z) {

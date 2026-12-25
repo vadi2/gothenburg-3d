@@ -72,8 +72,10 @@ export default {
     }
 
     ctx.onUpdate((dt) => {
+      if (ctx.loading.active) return; // the picture stands still while a jump is prepared
       const flying = ctx.mode === 'fly';
-      look(places[next = (next + 1) % places.length]); // one in each frame
+      if (!flying) look(places[next = (next + 1) % places.length]); // one in each frame
+      else for (const p of places) p.top ??= topAt(ctx, p.x, p.z) + 4;
       if (ctx.mode !== mode) { mode = ctx.mode; wait = 0; root.hidden = mode === 'landing'; }
       if (mode === 'landing') return;
       if ((wait -= dt) <= 0) { wait = 0.3; arrange(flying); }

@@ -13,7 +13,7 @@ const CSS = `
 #sky-ui .quality { display: none; }
 html.touch #quality-switch { display: none; }
 html.touch #sky-ui .quality { display: flex; }
-@media (max-width: 520px) { #quality-switch { display: none; } #sky-ui .quality { display: flex; } }
+@media (max-width: 660px) { #quality-switch { display: none; } #sky-ui .quality { display: flex; } }
 #slow-ui { position: fixed; left: 50%; top: 25%; transform: translateX(-50%); z-index: 6; box-sizing: border-box; width: max-content;
   max-width: calc(100vw - 32px); padding: 14px 18px; background: var(--hud-bg); color: var(--hud-ink);
   font-size: 16px; text-align: center; }
