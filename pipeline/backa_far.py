@@ -1,6 +1,6 @@
 """The houses of Backa that reach beyond the northern edge of the city's height grid, z -3568 (T72). In buildings.json they would get their ground from the edge of the grid, up to 24 m too high or too low.
 
-Usage: python3 -I pipeline/backa_far.py [DATA_DIR]   (default: public/data; twice changes nothing)
+Usage: python3 -I pipeline/backa_far.py [DATA_DIR]   (default: public/data; what the list has already stays in it)
 
 After beyond_edge.py ... selma, split_blocks.py and krokslatt_sheds.py ... backa-sheds.json: takes them out of buildings.json and roofs.json and lists them in pipeline/backa-far.json, one of the LISTS of
 far_houses.py. Then: python3 -I pipeline/far_houses.py data-raw public/data lists
@@ -32,7 +32,7 @@ def main(data):
     far = [b for b in houses["buildings"] if is_far(b)]
     if not far:
         sys.exit("none there: moved already")
-    colours, lines = {tuple(r["p"]): r for r in roofs["roofs"]}, []
+    colours, moved = {tuple(r["p"]): r for r in roofs["roofs"]}, []
     for b in far:
         ring, *holes = b["r"]
         row = colours.get(middle_m(b))
@@ -43,12 +43,16 @@ def main(data):
         if parts := CUT.get(tuple(ring[:2])):
             whole = {k: v for k, v in out.items() if k != "ro"}
             pieces = [{**whole, "r": r, "h": h, "k": k, "rs": rs} for r, h, k, rs in parts]
-        lines += [json.dumps(piece, separators=(",", ":")) for piece in pieces]
+        moved += pieces
     houses["buildings"] = [b for b in houses["buildings"] if not is_far(b)]
-    pathlib.Path(__file__).with_name("backa-far.json").write_text("[\n" + ",\n".join(lines) + "\n]\n")
+    path = pathlib.Path(__file__).with_name("backa-far.json")
+    listed = {tuple(b["r"]): b for b in json.loads(path.read_text())}
+    for b in moved:  # one that is there already keeps the colour of its roof: its row left roofs.json the first time
+        listed[tuple(b["r"])] = listed.get(tuple(b["r"]), {}) | b
+    path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in listed.values()) + "\n]\n")
     for name, layer in (("buildings", houses), ("roofs", roofs)):
         pack.write_layer(data / f"{name}.json", layer)
-    print(f"{len(far)} houses moved, {sum('\"k\"' in line for line in lines)} with the colour of their roof")
+    print(f"{len(far)} houses moved, {len(listed)} in the list, {sum('k' in b for b in listed.values())} with the colour of their roof")
 
 
 if __name__ == "__main__":

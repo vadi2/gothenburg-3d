@@ -30,7 +30,7 @@ const houses = read('far-houses'), near = ([x, z], [u, v]) => Math.hypot(x - u, 
 const middles = houses.map((b) => boxMiddle(b.r[0]));
 const lost = HOUSES.filter((h) => !middles.some((m) => near(m, h)));
 check(!lost.length, `each of the ${HOUSES.length} houses with a look of its own is there${lost.map((h) => ` ${h[0]},${h[1]}`)}`);
-const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800);
+const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800 || z < -3400);
 const twice = middles.filter((m) => city.some((c) => near(m, c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
 const odd = houses.filter((b) => !(b.h >= 18 && b.h < 420));
@@ -94,7 +94,8 @@ const strays = (bays, yards, inHouse) => [
 ].map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`);
 const sidesOf = (ring) => ring.map((p, i) => [p, ring[(i + 1) % ring.length]]);
 const leftOf = ([[ax, az], [bx, bz]], [x, z]) => (bx - ax) * (z - az) - (bz - az) * (x - ax) > 0, crosses = (p, q) => leftOf(p, q[0]) !== leftOf(p, q[1]) && leftOf(q, p[0]) !== leftOf(q, p[1]);
-const walled = WAYS.filter((way) => way.some((ring) => sidesOf(ring).some(([[x, z], [u, v]]) => { const n = Math.ceil(Math.hypot(u - x, v - z)); return Array.from({ length: n }, (_, k) => k / n).some((t) => inside(x + (u - x) * t, z + (v - z) * t)); }))); // every metre of their edges
+const touches = (ring, hit) => sidesOf(ring).some(([[x, z], [u, v]]) => { const n = Math.ceil(Math.hypot(u - x, v - z)); return Array.from({ length: n }, (_, k) => k / n).some((t) => hit(x + (u - x) * t, z + (v - z) * t)); }); // every metre of its edge
+const walled = WAYS.filter((way) => way.some((ring) => touches(ring, inside)));
 const twisted = WAYS.filter((way) => way.some((ring) => { const sides = sidesOf(ring); return sides.some((p, i) => sides.some((q, j) => j > i + 1 && !(i === 0 && j === sides.length - 1) && crosses(p, q))); }));
 check(WAYS.length > 40 && !walled.length, `none of the ${WAYS.length} walks, lanes and places at Spåntorget and Robertshöjd reaches into a house${walled.map(([[p]]) => ` ${p.map(Math.round)}`)}`);
 check(!twisted.length, `and none of their outlines crosses itself${twisted.map(([[p]]) => ` ${p.map(Math.round)}`)}`);
@@ -112,9 +113,12 @@ for (let s = 0, first = 0; s < outskirts.streets; first += way.count[s++]) {
 }
 const astray = strays(bays, farSouth.YARDS, (x, z) => southern.some((ring) => pointInRing(x, z, ring)));
 check(southern.length > 100 && bays.length > 700 && !astray.length, `${bays.length} bays on the car parks in the south${astray}`);
-const edges = farSouth.YARDS.flatMap((rings) => rings.flatMap((ring) => ring.map((p, i) => [...p, ...ring[(i + 1) % ring.length]])));
-const paved = (x, z) => farSouth.YARDS.some(([ring, ...holes]) => pointInRing(x, z, ring.flat()) && !holes.some((h) => pointInRing(x, z, h.flat()))) || edges.some((e) => distSqToSegment(x, z, ...e) < 0.3 ** 2);
-const over = bays.filter(({ x, z, ax, az }) => ENDS.some((d) => !paved(x + ax * d, z + az * d)));
+const overEdge = (bays, yards) => {
+  const edges = yards.flatMap((rings) => rings.flatMap((ring) => ring.map((p, i) => [...p, ...ring[(i + 1) % ring.length]])));
+  const paved = (x, z) => yards.some(([ring, ...holes]) => pointInRing(x, z, ring.flat()) && !holes.some((h) => pointInRing(x, z, h.flat()))) || edges.some((e) => distSqToSegment(x, z, ...e) < 0.3 ** 2);
+  return bays.filter(({ x, z, ax, az }) => ENDS.some((d) => !paved(x + ax * d, z + az * d)));
+};
+const over = overEdge(bays, farSouth.YARDS);
 check(!over.length, `none of them more than 0.3 m over the edge of its asphalt${over.map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
 const inLane = bays.filter(({ x, z, ax, az }) => ENDS.some((d) => lanes.some(([x0, z0, x1, z1, half]) => distSqToSegment(x + ax * d, z + az * d, x0, z0, x1, z1) < (half - 0.5) ** 2)));
 check(lanes.length > 1000 && !inLane.length, `none of them more than half a metre in a street${inLane.map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
@@ -122,9 +126,11 @@ check(lanes.length > 1000 && !inLane.length, `none of them more than half a metr
 const northern = [...read('buildings').filter((b) => b.r[0][1] > 34000), ...houses].map((b) => flatToXZArray(b.r[0])), covered = (x, z) => northern.some((ring) => pointInRing(x, z, ring));
 const backaBays = baysOf(backa.BACKA_ROWS), wild = strays(backaBays, backa.BACKA_YARDS, covered);
 check(backaBays.length > 350 && !wild.length, `${backaBays.length} bays on Backa's car parks${wild}`);
+const spill = overEdge(backaBays, backa.BACKA_YARDS);
+check(!spill.length, `none of them more than 0.3 m over the edge of its asphalt either${spill.map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
 const loose = backa.BACKA_PLAY.filter(([, x, z]) => covered(x, z) || !backa.BACKA_COURTS.some(([, ring]) => pointInRing(x, z, ring.flat())));
 check(backa.BACKA_PLAY.length > 10 && !loose.length, `its ${backa.BACKA_PLAY.length} swings and climbing frames stand on their sand${loose.map((p) => ` ${p.slice(0, 3)}`)}`);
-const under = backa.BACKA_COURTS.filter(([, ring]) => sidesOf(ring).some(([[x, z], [u, v]]) => [0, 0.25, 0.5, 0.75].some((t) => covered(x + (u - x) * t, z + (v - z) * t))));
+const under = backa.BACKA_COURTS.filter(([, ring]) => touches(ring, covered));
 check(!under.length, `no path or playground of the ${backa.BACKA_COURTS.length} runs into a house${under.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
 const decks = backa.BACKA_DECKS.filter(({ ring, rows }) => baysOf(rows).every(({ x, z, ax, az }) => ENDS.every((d) => pointInRing(x + ax * d, z + az * d, ring.flat()))));
 check(decks.length === 2, 'and every car on the two decks is within their edge');
