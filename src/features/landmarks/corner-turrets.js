@@ -9,9 +9,9 @@ import { front, roof, spread, yard } from './haga-corners.js';
 import { corbels } from './masonry.js';
 import { at, balcony, round } from './school-jarntorget.js';
 
-const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), stone = (h) => paint(h, 'step'), granite = (h) => paint(h, 'granite'), wood = (h) => paint(h, 'wood'), flat = (h) => paint(h, 0);
+const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), granite = (h) => paint(h, 'granite'), wood = (h) => paint(h, 'wood'), flat = (h) => paint(h, 0);
 const RED = sheet('#8f5a53'), TILE = sheet('#9a6152'), LEAD = sheet('#6f7376'), PALE = sheet('#a9adae'), IRON = flat('#2b2e30'), DARK = flat('#17181a'), GREEN = flat('#29443a'), ORANGE = flat('#9a4128'), NAVY = flat('#2a3048'), CHIMNEY = brick('#93695d');
-const OAK = wood('#62452f'), BROWN = wood('#4a3a33'), UP = [0, 1, 0], DOWN = [0, -1, 0];
+const OAK = wood('#62452f'), BROWN = wood('#4a3a33');
 
 const W = [-882.4, 851.6], B = [-884, 865], R = [-932, 1020], T = [-1045, 821]; // origins; every frame has the map's axes
 const from = ([x, z], ring) => ring.map(([a, b]) => [a - x, b - z]);
