@@ -120,7 +120,7 @@ def main(raw="data-raw", data="public/data"):
             south = next(i for i in range(0, len(s["p"]), 2) if s["p"][i + 1] < -LANES_END[1] * 10 and s["p"][i] < -15800)
             s = s | {"p": flat([LANES_END]) + s["p"][south:]}
         segments.append(s | {"p": flat(PATHS[key])} if key in PATHS else s)
-    ends = [{"t": "road", "c": "footway", "p": flat(p), "s": 1} for p in PAVED]
+    ends = [{"t": "road", "c": "footway", "p": flat(p), "s": 1, "new": 1} for p in PAVED]
     layer["segments"] = segments + [s for s in ends if s not in segments]
     pack.write_layer(data / "roads.json", layer)
 
