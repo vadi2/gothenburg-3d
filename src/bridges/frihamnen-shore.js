@@ -62,10 +62,10 @@ export function toWild(x, z) {
 /** Nobody moors by the stones or the bank. */
 export const wildShore = (x, z) => near(x, z) && z > -1102 && x < -592 && (z > -1015 || x < -606);
 
-/** The function m to the edge of the nearest path or street here (below 0 on it), from the segments of the roads layer. */
+/** The function m to the edge of the nearest path or street by the stones (below 0 on it), from the segments of the roads layer. */
 export function toPaths(segments) {
-  const lines = segments.filter((s) => s.t === 'road').flatMap((s) => s.p.flatMap((v, i) => (i % 2 || i + 3 >= s.p.length || !near(v / 10, -s.p[i + 1] / 10) ? [] : [[roadWidth(s) / 2, v / 10, -s.p[i + 1] / 10, s.p[i + 2] / 10, -s.p[i + 3] / 10]])));
-  return (x, z) => lines.reduce((d, [half, ...l]) => Math.min(d, Math.sqrt(distSqToSegment(x, z, ...l)) - half), Infinity);
+  const lines = segments.filter((s) => s.t === 'road').flatMap((s) => s.p.flatMap((v, i) => (i % 2 || i + 3 >= s.p.length || !near(v / 10, -s.p[i + 1] / 10) || s.p[i + 1] < 9500 ? [] : [[roadWidth(s) / 2, v / 10, -s.p[i + 1] / 10, s.p[i + 2] / 10, -s.p[i + 3] / 10]])));
+  return (x, z) => { let d = Infinity; for (const [half, ax, az, bx, bz] of lines) d = Math.min(d, Math.sqrt(distSqToSegment(x, z, ax, az, bx, bz)) - half); return d; };
 }
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };

@@ -15,4 +15,4 @@ Sources: the city's aerial photo of 2025 (Ortofoto, CC0, 0.05 m a pixel, before 
 **Built** (T08, `src/bridges/frihamnen-shore.js`, `pipeline/frihamnen_ground.py`, SAPLINGS in `pipeline/build_trees.py`): the stones on 160 m of shore and the fields behind them, the wild bank with high grass, bushes and young trees, the deck with its jetty,
 the two slopes and the way up, the green trusses. No boats moor by the stones any more.
 Guesses: the size of the stones, the height of the slopes (0.55 m; in reality the path above them lies higher, in the game the ground is level), what stands below the deck, which tree is a willow and which a birch.
-**Not built**: the steps to the water, the wooden seats and low walls by the deck, the reeds in the water, the huts, the red workboat.
+**Not built**: the steps to the water and the small platform (the old wall still stands there, and at the heads of the two bridges), the wooden seats and low walls by the deck, the reeds in the water, the huts, the red workboat.
