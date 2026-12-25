@@ -18,8 +18,8 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
   (`pipeline/toltorp-west.json`, added by `pipeline/krokslatt_sheds.py`). Their places are good to about a metre, their roof colours are the photo's. Vehicles, tents, dormers, open patios and beds were
   left out. Three outlines of the map had no house (a pool, a car park, a lawn), six lay 3 to 10 m beside theirs.
 - **101 more in the eastern half** (x 1000 to 2000), traced and added in the same way (`pipeline/toltorp-east.json`): 3 or 4 m wide, 2.2 to 2.8 m high (a guess, from
-  their use). Where one stands against its house, only the part beside the outline of the map is built. One house, (1770,3758), lay 4.5 m west of its roof. Three roofs had a wrong colour in the
-  data: (1935,3631) is white, (1178,3252) beige, (1001,3487) dark grey.
+  their use). Where one stands against its house, only the part beside the outline of the map is built. One house, (1770,3758), lay 4.5 m west of its roof. Four roofs had a wrong colour in the
+  data: (1935,3631) is white, (1178,3252) beige, (1001,3487) and (1921,3646) dark grey.
   Left out: the covered ramp to the garage under the slab at (1563,3621), which lies in the street of the map, and two sheds on footpaths, (1539,3529) and (1596,3552).
 
 ## Seen in street photos
@@ -37,11 +37,18 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
 - The heights of those garages and covered terraces (2.6 m), sheds (2.3 m) and conservatories (2.8 m). A pale roof on a house's wall is taken for an open one on posts, a dark one for a closed room.
 - Walls of every house not named here: the game's own choice.
 
+## Heights
+The city's base map ends at the border, so no house here has a surveyed height. 54 houses and 13 parts of houses now have one from the length of their shadow on the
+city's photo of 2021 (CC0), read by eye against lines drawn for 3, 6, 9 m and so on: all blocks, row houses, the school, the care home and the chapel. A metre of wall
+throws 1.68 m of shadow towards 51 degrees east of north, fitted to 215 measured houses just inside the city. Read that way, (1667,3048) comes to about 11 m,
+surveyed 10.7; on slopes the reading can be 2 m off. The slabs on Häradsgatan came out at 9 to 11.8 m, where four counted floors had given 13.4.
+The villas keep their guess: twelve picked at random were within about 2 m of their shadow, all but one, now set. A program that read the shadows by itself was 2.4 m off and is not used.
+The school, the care home and the new block at the crossing are cut into their parts (`pipeline/blocks/toltorp.py`). The floors of the school's corner block (three) are what its north wall looks like in that photo;
+the walls of the care home are a guess, seen from above only.
+
 ## Still wrong
-- **Heights are untouched.** Certainly wrong: the chapel (790,3798) is 13.6 m here, but is a low white wooden hall with a round window under a dark hipped roof; the school
-  (1661,3366) is 13.2 m, but has one or two low floors; (1638,3548) with 19.3 m and (1612,3540) with 15.1 m stand between neighbours of 10.6 to 13.4 m.
 - The block (747,3842) has boards on both ends, not only at the crossing.
-- Eleven roofs are still white: nine at the map's south edge, where houses are being changed in another pull request, (165,3373) and (1999,3848).
+- Nine roofs at the map's south edge are still white. That of the hut (165,3373) is pale grey in truth.
 - The wooded hill at Toltorp (x 900 to 1300, z 3650 to 4100) is bare grass: hardly any tree is mapped south of the border.
 - Toltorpsgatan's cycle path lies on the line of the southern fence, which therefore stands 1.4 to 2.5 m further out than in the photos.
 - Three street lamps stood in the northern fences, which stand 0.4 to 0.5 m further from the street there.

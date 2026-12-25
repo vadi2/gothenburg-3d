@@ -6,7 +6,7 @@ import { edges, rect } from './facade.js';
 import { course, piece, slopes, teeth } from './lyckholms.js';
 import { at } from './school-jarntorget.js';
 
-const TAN = paint('#a5967c', 'brick'), GOLD = paint('#ac9b7b', 'brick'), CONCRETE = paint('#a39f96', 'granite'), STONE = paint('#c9c5ba', 'granite'), STEEL = paint('#a9b0b3', 'copper'), DECK = paint('#a3a299', 0), FELT = paint('#5c6063', 0), SOOT = paint('#3d4043', 'wood');
+const TAN = paint('#a5967c', 'brick'), GOLD = paint('#ac9b7b', 'brick'), CONCRETE = paint('#a39f96', 'granite'), STONE = paint('#c9c5ba', 'granite'), STEEL = paint('#a9b0b3', 'copper'), BLUE = paint('#7f8c95', 'copper'), DECK = paint('#a3a299', 0), FELT = paint('#5c6063', 0), SOOT = paint('#3d4043', 'wood');
 const RUST = paint('#85594f', 0), PANE = paint('#8fa3ab', 0), PALE = paint('#c0b498', 'brick'), IRON = paint('#34373a', 0), WHITE = paint('#bcc1c2', 'copper'), MOSS = paint('#a9b3a8', 'copper'), DOOR = paint('#7d534b', 0), GREY = paint('#8d9498', 'copper');
 
 export default [
@@ -35,8 +35,8 @@ function weaving(p, f, drop) {
   f.window(...at(road, (7.5 * L) / 20), 0, -1, 0.1, 1.9, 3.2, { ...old, glass: DOOR, door: true, arch: true }); piece(p, road, (7.5 * L) / 20 - 1.4, (7.5 * L) / 20 + 1.4, 3.4, 3.7, 0, 0.12, TAN);
   for (const u of [0.3, 20.7, 41, L - 0.3]) f.drain(road, u, -drop, EAVE, { hex: STEEL });
   // The roof: steep to the road and at both ends, a gentle slope to the yard.
-  const lip = rect(-0.4, L + 0.4, -0.4, W + 0.4), ridge = rect(5, L - 5, 5.6, 6.2); f.slope(lip, ridge, EAVE + 0.1, TOP, STEEL); f.quad(STEEL, [5, TOP, 5.6], [L - 5, TOP, 5.6], [L - 5, TOP, 6.2], [5, TOP, 6.2], [0, 1, 0]);
-  for (let x = 1.5; x < L - 1; x += 0.95) { const k = Math.min(1, x / 5.4, (L - x) / 5.4); p.limb([x, EAVE + 0.12, -0.4], [x, EAVE + 0.12 + (TOP - EAVE) * k, -0.4 + 6 * k], 0.025, 0.025, STEEL, 3); }
+  const lip = rect(-0.4, L + 0.4, -0.4, W + 0.4), ridge = rect(5, L - 5, 5.6, 6.2); f.slope(lip, ridge, EAVE + 0.1, TOP, BLUE); f.quad(BLUE, [5, TOP, 5.6], [L - 5, TOP, 5.6], [L - 5, TOP, 6.2], [5, TOP, 6.2], [0, 1, 0]);
+  for (let x = 1.5; x < L - 1; x += 0.95) { const k = Math.min(1, x / 5.4, (L - x) / 5.4); p.limb([x, EAVE + 0.12, -0.4], [x, EAVE + 0.12 + (TOP - EAVE) * k, -0.4 + 6 * k], 0.025, 0.025, BLUE, 3); }
   for (let i = 0; i < 9; i++) { const x = 6.8 + i * 5.3, h = (z) => EAVE + 0.1 + ((TOP - EAVE) * (z + 0.4)) / 6; // boxes of glass let into the slope
     f.quad(PANE, [x, h(0.7) + 0.42, 0.7], [x + 4, h(0.7) + 0.42, 0.7], [x + 4, h(2.9) + 0.3, 2.9], [x, h(2.9) + 0.3, 2.9], [0, 1, -1]); f.quad(GREY, [x, h(0.7) - 0.05, 0.7], [x + 4, h(0.7) - 0.05, 0.7], [x + 4, h(0.7) + 0.42, 0.7], [x, h(0.7) + 0.42, 0.7], [0, 0, -1]);
     for (const q of [x, x + 4]) f.quad(GREY, [q, h(0.7) - 0.05, 0.7], [q, h(0.7) + 0.42, 0.7], [q, h(2.9) + 0.3, 2.9], [q, h(2.9), 2.9], [q === x ? -1 : 1, 0, 0]); for (let k = 0; k <= 4; k++) p.limb([x + k, h(0.7) + 0.44, 0.7], [x + k, h(2.9) + 0.32, 2.9], 0.035, 0.035, GREY, 4); }
