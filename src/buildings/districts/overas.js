@@ -14,14 +14,20 @@ const render = (more) => ({ style: LAMELLA, walls: LIGHT, tiles: 1, plain: 1, ro
 /** Render under a roof of sheet instead of tiles. */
 const sheeted = (sheet, more) => render({ tiles: undefined, sheet, ...more });
 /** A terrace: one colour from end to end. */
-const row = (wall, more) => render({ walls: [wall], ...more });
+const row = (wall, more) => render({ walls: [wall], footing: undefined, ...more });
 /** A block with balconies: not plain. */
 const slab = (wall, more) => row(wall, { plain: undefined, ...more });
 const flat = (wall, cap, more) => ({ style: LAMELLA, walls: [].concat(wall), roof: 'flat', cap, plain: 1, ...more });
 
 // Wide windows with dark frames flush with a smooth wall, one to a bay in every storey: Ingrid Wallberg's rows on the book's photos of 1937 and later.
 const WIDE = { ribbon: { frame: '#4b4742', from: 0.95, to: 2.2, every: 1, rows: 1, pier: 0.45 } };
-const PLASTER = '#ddd6c2', SLATE = '#8b9095';
+/** Terraces cut into a slope, `w` metres along the roof and 2.3 across it, up to `h` metres above the foot of the house. The roof runs towards (ax, ay), east and north. */
+const cutIn = (h, w, [ax, ay], at) => at.map(([x, z]) => ({
+  ring: [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([u, v]) => [x + (ax * u * w) / 2 - ay * v * 1.15, -z + (ay * u * w) / 2 + ax * v * 1.15]), h, wall: '#a8623f', cap: '#8f8a80', deck: ['#5a544d'], noPlant: 1, blind: 1, gable: '#a8623f',
+}));
+const EKMAN = '#ded6c0', PLASTER = '#ddd6c2', SLATE = '#8b9095';
+
+const yellowSlab = (more) => slab('#b8a57c', { stairwell: { sides: 12, stone: '#a39e93', teeth: 1 }, brick: 1, pitch: 0.5, eaves: 0, balcony: { cols: ['#cfcdc4', '#b9bdb6'], every: 7, min: 20 } , ...more });
 
 export const LOOKS = {
   // Prospect Hill, Bö villastad and Örgryte Trädgårdsstad, 1890s to 1930: timber villas in light boards; Skogshyddan.
@@ -82,7 +88,12 @@ export const LOOKS = {
   ovParishHouse: render({ walls: ['#ddd5c0'], roof: 'hipped', pitch: 0.9, sheet: '#50545a' }),
   ovParishGreen: sheeted('#668f82', { walls: ['#ddd5c0'], pitch: 0.4 }),
   ovParishLow: flat('#ddd5c0', '#6d7276', { felt: '#545f67' }),
-  ovHospital: sheeted('#4f5257', { walls: ['#ded6c0'], pitch: 0.7 }), // Ekmanska, 1910
+  // Ekmanska, 1910: wings under dark sheet, round towers to the north, a flat annexe, a red roof and a terrace between the ends of the front.
+  ovHospital: sheeted('#3f454b', { walls: [EKMAN], pitch: 0.6 }),
+  ovHospitalFront: sheeted('#3f454b', { walls: [EKMAN], pitch: 0.55, cap: '#3f454b', towers: [[2483.4, -741.6, 3.4, 'hat', 0.6, 0], [2513.1, -742.2, 3.3, 'hat', 0.6, 0]] }),
+  ovHospitalFlat: flat(EKMAN, '#4c5358', { felt: '#4c5358' }),
+  ovHospitalRed: sheeted('#b5442f', { walls: [EKMAN], roof: 'skillion', pitch: 0.12, falls: [0, -9000], shut: 1 }),
+  ovHospitalDeck: flat(EKMAN, '#e0ddd2', { deck: ['#d2ccbd'], shut: 1 }),
   ovNursing: sheeted('#54575b', { walls: ['#dcd3bd'], pitch: 0.35 }),
   ovNursingTent: sheeted('#75838a', { walls: ['#dcd3bd'], roof: 'pyramidal', pitch: 0.35 }), // its pavilions, under three pale tents each
   // The school at Lilla Danska Vägen: roofs of one slope on both sides of a flat white one, grey links across them, wings in the east.
@@ -118,11 +129,16 @@ export const LOOKS = {
   ovRow80: row('#e5e4de', { ridge: [1, 0] }),
   ovRow80Across: row('#e5e4de', { ridge: [0, 1] }),
   // Smaragdödlan, 1945 to 1948: three floors of yellow brick, tiled roofs that end at the wall, fronts of corrugated sheet on the balconies.
-  ovYellowSlab: slab('#b8a57c', { stairwell: { sides: 12, stone: '#a39e93', teeth: 1 }, brick: 1, pitch: 0.5, eaves: 0, balcony: { cols: ['#cfcdc4', '#b9bdb6'], every: 7, min: 20 } }),
+  ovYellowSlab: yellowSlab(),
+  ovYellowSlabEast: yellowSlab({ lights: 1, tower: cutIn(12.6, 2.4, [0.67, 0.74], [[2703.8, 728.5], [2692.6, 741.3], [2685.7, 748.9], [2682.8, 751.8], [2678.2, 756.7]]) }),
+  ovYellowSlabWest: yellowSlab({ lights: 1, tower: cutIn(12.5, 4, [0.62, 0.78], [[2646.5, 723.5], [2635, 738.3], [2629.8, 746.5]]) }),
   ovShops: row('#b8a57c', { brick: 1, pitch: 0.3 }), // Bö affärscentrum, and a low house by Smaragdödlan
-  ovPaleSlab: slab('#ddd7c8', { pitch: 0.4 }),
   ovGreySlab: slab('#ddd7c8', { tiles: undefined, sheet: '#585f64', pitch: 0.12 }), // north of Brödragatan, under felt
   ovWhiteSlab: slab('#e4e2da', { pitch: 0.4 }),
+  ovWhiteSlabCut: slab('#e4e2da', { pitch: 0.4, lights: 1, tower: cutIn(12.3, 2.2, [0.93, 0.36], [[2629, 800.4], [2636.1, 797.8], [2640.1, 796], [2650.1, 792.1], [2654.8, 790.1], [2664, 786.4]]) }),
+  ovPaleSlabRed: slab('#ddd7c8', { pitch: 0.4, roof: 'hipped', felt: '#a5523c' }),
+  ovPaleSlabPink: slab('#ddd7c8', { pitch: 0.4, felt: '#b59a90' }),
+  ovPaleSlabDark: slab('#ddd7c8', { tiles: undefined, sheet: '#565f67', pitch: 0.3, tower: cutIn(10.6, 4, [0.988, 0.153], [[2702.8, 425.6], [2711.2, 424.3], [2720.8, 422.8]]) }),
 };
 
 // Middle of each house on the map (x east, z south, metres), by look.
@@ -298,7 +314,19 @@ const HOUSES = {
     [2243, 545],
   ],
   ovHospital: [
-    [2495, 722],
+    [2499, 735], [2499, 716], [2502, 695], [2512, 708], [2523, 711],
+  ],
+  ovHospitalFront: [
+    [2498, 749],
+  ],
+  ovHospitalFlat: [
+    [2471, 742],
+  ],
+  ovHospitalRed: [
+    [2492, 753],
+  ],
+  ovHospitalDeck: [
+    [2503, 754],
   ],
   ovNursing: [
     [2437, 778],
@@ -398,19 +426,34 @@ const HOUSES = {
     [2725, 538], [2726, 545], [2727, 552], [2728, 559],
   ],
   ovYellowSlab: [
-    [2646, 654], [2567, 658], [2605, 659], [2563, 719], [2598, 731], [2640, 735], [2775, 610], [2689, 647], [2729, 649], [2767, 658], [2686, 740], [2845, 637], [2801, 672], [2836, 690],
+    [2646, 654], [2567, 658], [2605, 659], [2563, 719], [2598, 731], [2775, 610], [2689, 647], [2729, 649], [2767, 658], [2845, 637], [2801, 672], [2836, 690],
   ],
   ovShops: [
     [2558, 746], [2880, 658],
   ],
-  ovPaleSlab: [
-    [2696, 424],
+  ovPaleSlabRed: [
+    [2664, 429],
+  ],
+  ovPaleSlabPink: [
+    [2682, 426],
+  ],
+  ovPaleSlabDark: [
+    [2715, 421],
   ],
   ovGreySlab: [
     [2605, 437],
   ],
   ovWhiteSlab: [
-    [2577, 788], [2644, 789],
+    [2577, 788],
+  ],
+  ovWhiteSlabCut: [
+    [2644, 789],
+  ],
+  ovYellowSlabEast: [
+    [2686, 740],
+  ],
+  ovYellowSlabWest: [
+    [2640, 735],
   ],
 };
 
@@ -419,7 +462,7 @@ export function settle(buildings) {
   const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look])), LOOKS);
   // The map gives some of these villas no kind; gardens only come to houses that are villas (src/yards/plots.js).
   for (const b of buildings) {
-    if (!/^ov(Boards|Render|Steep|Flat|Semi|Glass)/.test(b.look)) continue;
+    if (!/^ov(Boards|Render|Steep|Flat|Semi|Glass|Hospital)/.test(b.look)) continue;
     if ((!b.c || b.c === 'roof') && !/Semi/.test(b.look)) b.c = 'detached'; // the wing by the glass pyramid is a carport on the map
     const roof = houseAt(ROOFS, b.r[0])?.[2];
     if (!roof) continue;

@@ -34,6 +34,9 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
 - **Smaragdödlan** (2563 to 2845, 610 to 746), 1945 to 1948. Written and seen in the book: three floors of **yellow brick**, tiled roofs **that end at the wall**, patterned brick under the eaves, round windows over the stairwells, varnished
   glazed doors framed in stone, balconies with fronts of corrugated sheet. The size of windows, frames and brick teeth in the game is read off the book's photo, by eye. Bö affärscentrum (2880,658): one floor of shops.
 
+- **Roof terraces and roof lights**, seen in 2025: on the slabs 2686,740 and 2644,789 in the southern slope, on 2640,735 in the northern. The long block 2696,424 is brick red for 6 m in the west, then pink for 31 m, then dark grey with terraces in the south.
+- **Eaves:** 49 villas stood 1 to 6 m too low or up to 2.5 m too high; they now follow the survey (base map, less 2.3 m; `[x, z, look, decimetres, 1]` in `overas.js`). Only where most of the surveyed points of a house agree.
+
 ## Large houses
 - **Överås** (2017,619), 1861, Boulnois. Written: English neo-renaissance in smooth pale plaster, an eight-sided tower with a low roof over the entrance at the south-west corner, wide eaves, glazed verandas.
   Seen: a pale green copper roof with a dark flat middle. **Measured** (base map, eaves above the sea, so that the parts fit each other): the house 33.7 m, tower 39.9, entrance 28.8, verandas 28.6, on ground between 23 and 25.5. The game counts from the uphill side: 8.6, 16.2, 5.4 and 5.3 m.
@@ -43,7 +46,9 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
 - **Böskolan** (2188,418; 2203,377; 2246,369), 1889 and 1941. Written: two and three floors, smooth plaster, tiled roofs. Seen: red tiles only on the southern wing (2192,425), north of it a flat dark roof and a grey link, a round stair tower at the end of the northern wing. **Measured:** the heights of all of them.
 - **The school at Lilla Danska Vägen** (2300,-95). Seen: roofs of one slope under orange tiles along both sides of a flat white band that follows the curve, grey links across them, a tent roof and dark flat parts in the east; the hall south of it (2276,-59) is flat and grey with solar panels.
   **Measured:** each part's outline and eaves. Guessed: how steep they are, and the plaster.
-- **Örgryte nya kyrka** (2298,480), 1889: red brick under a green copper roof, both seen. Skogshyddan (2337,-41): written: a timber house in the classicism of the 1920s. Parish hall (2244,548), seen: dark ridged roofs round a yard, a green one in the south-east, flat ones between them; each part 3.2 to 3.9 m high on the downhill side (measured), 2.9 to 3.2 above the uphill ground. Ekmanska (2495,722), 1910: dark roof; its walls are (a).
+- **Örgryte nya kyrka** (2298,480), 1889: red brick under a green copper roof, both seen. Skogshyddan (2337,-41): written: a timber house in the classicism of the 1920s. Parish hall (2244,548), seen: dark ridged roofs round a yard, a green one in the south-east, flat ones between them; each part 3.2 to 3.9 m high on the downhill side (measured), 2.9 to 3.2 above the uphill ground. 
+- **Ekmanska** (2495,722), 1910. Seen: wings under dark sheet, two round towers on the north side of the front, a gable across the middle wing, a flat annexe in the west, a red roof and a pale terrace low between the ends of the front. **Measured:** outlines and eaves: 34.7 m above the sea for the front and the
+  middle wing, 30 in the north-east, 33.9 for the annexe. The game had 16.5 m walls all over; the front has 9.8 now. Guessed: the walls, the slopes, and that red roof and terrace are 3 m up.
 
 - **The nursing home by Ekmanska**: its two pavilions (2484,781; 2512,786) have three pale blue-grey tent roofs each (seen). The walls between them are where the photo shows the valleys.
 
