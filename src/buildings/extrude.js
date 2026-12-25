@@ -638,7 +638,9 @@ export const extruder = {
       }
 
       // ---- underside of the eaves: from a little below the wall top out to the edge of the roof
-      if (ov) { t.setColor(look?.soffit ? cap.set(look.soffit) : style === WOOD && brick ? cap.copy(col).multiplyScalar(0.8) : soffitCol); t.setFac(PLAIN, seed, 1, F_RAISED); }
+      const beneath = look?.soffit ? new THREE.Color(look.soffit) : style === WOOD && brick ? col.clone().multiplyScalar(0.8) : soffitCol;
+      const underside = () => { t.setColor(beneath); t.setFac(PLAIN, seed, 1, F_RAISED); };
+      if (ov) underside();
       const lined = ov && toSegment(x0, y0n, ...HAGA_NYGATA) < 70;
       for (let ri = 0; ri < over.length; ri++) {
         const r = rings[ri], o = over[ri];
@@ -732,10 +734,11 @@ export const extruder = {
           }
           const tris = slopeFace(i, poly, uv, (v) => yE + a * poly[v] + c * poly[v + 1] + d, up && g < 1.3 ? (style === WOOD ? 0.45 : 0.9) : 0, sideOf(-a, c));
           if (roof.wings && !whole) { // the underside, seen where the wall steps back under the roof
-            t.setNormal(0, -1, 0);
+            t.setNormal(0, -1, 0); underside();
             const below = t.nv;
             for (let v = 0; v < poly.length; v += 2) t.vert(poly[v], yE + a * poly[v] + c * poly[v + 1] + d - 0.02, -poly[v + 1], uv[v], uv[v + 1], 0, 0);
             t.faces(below, tris, true);
+            t.setColor(roofCol); t.setFac(roofStyle, seed, planted, 0);
           }
         }
       } else if (stepped) {
