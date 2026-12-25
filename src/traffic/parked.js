@@ -16,6 +16,7 @@ import { kerbParking } from './kerb-parking.js';
 import { carParks, GROUND_LIFT } from './car-park-ground.js';
 import { carParkFill, fillKey } from './car-park-fill.js';
 import { boxes, createParkedFar, farReach, HAND_OVER } from './parked-far.js';
+import { groundY } from '../core/street-height.js';
 
 const BAY = 2.5, DEEP = 5, FRONT = 3;   // m: a bay, and from the middle of the aisle to where it begins
 const KERB = 3.2, GAP = 0.7;            // m kept free beside streets with a pavement, and beside other ones
@@ -464,7 +465,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     lines = paintedLines(ctx, ROOM_PAINT);
     ctx.scene.add(lines);
     const shade = found.cars.map((c) => ({ x: c.x, z: c.z, top: c.y + LIFT, w: c.type.width / 2 - 0.12, l: c.type.length / 2 - 0.1, turn: c.rot, dark: 0.88 })); // for sky-contact.js
-    ctx.posts.push({ kind: 'vehicle', shade, items: found.cars.filter((c) => !c.onRoof), parts: barOf });
+    ctx.posts.push({ kind: 'vehicle', foot: groundY, shade, items: found.cars.filter((c) => !c.onRoof), parts: barOf });
     const above = found.cars.filter((c) => c.onRoof); // roof-cars.js: the bike passes under them
     if (above.length) ctx.posts.push({ kind: 'vehicle', shade: [], items: above, parts: barOf, onDeck: true });
     ctx.stats.parked = found.cars.length;

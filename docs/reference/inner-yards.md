@@ -29,6 +29,8 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
   lawns end in ragged edges beside lawns the game already has. The dark ends of the yards are paved or gravel: brightened, the photo is
   blue-grey there, while lawn in the same shade is still green.
 
+- Wide grey ground is also laid on Hisingen north of y = 1600 and west of x = -3190, out to the edge of the map (`MORE`; 72 pieces, 12 ha). Beyond the edge the game has no real streets, so nothing is
+  laid there but the quay under Älvsborgsbron. The grey gravel over the tram tunnel at Eriksberg is left out too (`BARE`). Industrial land is left alone: terrain.js draws it as worn asphalt already.
 - Masthuggskajen from the terminal in Majorna to Stenabron: asphalt from the edge of the quay to Emigrantvägen, as in the photo (`QUAY`, one outline drawn by hand, 5.5 ha).
   Its surveyed fences are of steel (`TERMINAL` in `pipeline/plot_edges.py`), which is a guess from their thin line in the photo.
 
