@@ -29,7 +29,7 @@ const place = (x, z) => [x - O[0], z - O[1]];
 export default [
   { name: 'Haga Nygata/Sprängkullsgatan, south corner', at: [-376, 1006], origin: O, heading: 0, door: place(-369.4, 996), build: corner, fine: true },
   { name: 'Haga Nygata, south side by Husargatan', at: [-404, 997], origin: O, heading: 0, door: place(-393, 991.8), build: (p, f, drop) => { middle(p, f, drop); west(p, f, drop); },
-    shops: [counter(round(MIDDLE)[8], [13.6], 10.5, 3.45, 11.9), counter(round(WEST)[9], [12.4, 17.5], 14.9, 2.65, 9.1)] },
+    shops: [counter(round(MIDDLE)[8], [13.6], 10.5, 3.45, 11.9), counter(round(WEST)[9], [17.5, 20], 14.9, 2.65, 9.1)] },
 ];
 
 /** Walls: stone foot, brick with pale joints up to `band`, level boards above; plain boards on the yard walls. */
