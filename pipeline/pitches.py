@@ -19,14 +19,15 @@ SPORTS = {"soccer": "football", "football": "football", "basketball": "basketbal
 SURFACES = {"artificial_turf": "turf", "grass": "grass", "asphalt": "asphalt", "concrete": "concrete", "paved": "asphalt", "sand": "sand",
             "gravel": "gravel", "fine_gravel": "gravel", "pebblestone": "gravel", "clay": "clay", "tartan": "tartan", "rubber": "tartan"}
 
-# Football pitches whose surface the map does not give, seen on the city's aerial photos (Ortofoto 2025; 2021 for the two at 1905, 4056 and 1976, 4068).
+# Pitches whose surface the map does not give, or gives wrong, seen on the city's aerial photos (Ortofoto 2025; 2021 for the two at 1905, 4056 and 1976, 4068).
 # x east and z south of the middle, m. The rest of those above 600 m2 are lawns, but for (3715, 1183), which lies under a cover.
 SEEN = {(-3367, 456): "turf", (1905, 4056): "turf", (3085, -1083): "turf", (3660, 2944): "turf", (101, 2225): "turf", (1976, 4068): "turf", (3745, 1252): "turf",
         (2832, 2665): "turf", (3746, 3007): "turf", (2474, -1546): "gravel", (-3628, -1078): "gravel", (-3043, -2494): "gravel", (3684, -1069): "asphalt",
         (767, 749): "ballcourt",  # and a ball court on Heden
         (3872, 1342): "gravel", (3482, 800): "clay", (3478, 788): "clay", (3474, 775): "clay",
         (-3985, -2656): "turf", (304, -2569): "turf", (-4036, -2045): "turf",
-        (2464, 1837): "turf", (3911, -898): "turf", (3889, -855): "turf"}  # Skårsskolan's court; the two at the school east of the old edge of the map
+        (2464, 1837): "turf", (3911, -898): "turf", (3889, -855): "turf",  # Skårsskolan's court; the two at the school east of the old edge of the map
+        (-1714, 1916): "clay"}  # Majvallen's tennis court is brick-red; the map says gravel
 FOOTBALL = {(2464, 1837), (3911, -898)}  # by the lines in the same photo, where the map says something else or nothing
 GONE = [(2620, 107),  # a school stands there now
         (3899, -2417),  # a building site
@@ -59,7 +60,7 @@ def main(raw, out):
             if place in GONE:
                 continue
             x, z, half, side = MOVED.get(place, (box.centroid.x, -box.centroid.y, long / 2, short / 2))
-            item = [round(x * 10), round(-z * 10), round(half * 10), round(side * 10), round(angle, 2), "football" if place in FOOTBALL else sport, surface or SEEN.get(place, "")]
+            item = [round(x * 10), round(-z * 10), round(half * 10), round(side * 10), round(angle, 2), "football" if place in FOOTBALL else sport, SEEN.get(place, surface)]
             if p.area < 0.93 * box.area:
                 item.append(dm(p.exterior.coords[:-1]))
             found.append(item)
