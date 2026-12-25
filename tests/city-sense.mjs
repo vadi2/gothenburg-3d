@@ -386,7 +386,7 @@ try {
     });
     let footed = 0;
     for (const b of (await ctx.load('buildings')).buildings) {
-      if (b.mh) continue; // starts in the air
+      if (b.mh || b.open) continue; // starts in the air, or is a roof on posts: canopies.js draws it, and what stands at its corners is a neighbour's
       const corners = [];
       for (const r of b.r) for (let i = 0; i < r.length; i += 2) corners.push(feet.get(corner(r[i] / 10, -r[i + 1] / 10)));
       const drawn = corners.filter((y) => y !== undefined).sort((p, q) => p - q);
