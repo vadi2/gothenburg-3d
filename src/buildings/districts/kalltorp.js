@@ -43,6 +43,7 @@ export const LOOKS = {
   kallTorpaBrick: flats(['#c9ad74', '#c4a66b'], { brick: 1, ...sunny('#e2e1db') }), kallTorpaCream: flats(['#e5dcc2', '#e3d8bd'], sunny('#e2e1db')), kallTorpaBrown: flats(['#e7e5dd'], sunny('#7d5040')),
   ...NEW_ROOFS, kallNewSand: planted(MOSS), kallNewDeck: { ...planted('#a5a5a0', DECK), planted: 0 }, kallNewShed: { planted: 1, style: LAMELLA, walls: ['#6f6353'], blind: 1, gable: '#6f6353', roof: 'flat', felt: MOSS },
   kallTerrace: { style: LAMELLA, plain: 1, walls: ['#e9e7e0'], roof: 'flat', cap: '#d9d7d0', felt: '#8f989f' }, kallLong: { style: LAMELLA, walls: ['#e6e4dc'], roof: 'flat', cap: '#e4e2db', ...sunny('#e2e0d9') },
+  kallWalk: { style: LAMELLA, plain: 1, walls: ['#ddd3c0'], roof: 'flat', cap: '#a5524c', felt: '#a5524c', noPlant: 1 },
   kallCareBrick: flats(['#93533f'], { plain: 1, brick: 1 }), kallCarePlaster: flats(['#ddd3c0']),
   kallCentre: flats(['#d8cdb6', '#d3c5ab'], sunny('#dddbd4')), kallCentreShops: { ...hall('#d8cdb6'), cap: '#e4e2da', felt: '#66594f', works: CENTRE_ROOF },
   kallCentreHut: { style: LAMELLA, plain: 1, walls: ['#d8cdb6'], roof: 'hipped', tiles: 1, fresh: 1 },
@@ -118,7 +119,7 @@ const HOUSES = [
   [3711, -1220, 'kallTerrace'], [3704, -1220, 'kallTerrace'], [3717, -1220, 'kallTerrace'], [3724, -1220, 'kallTerraceSun'], [3635, -1225, 'kallLong'], [3685, -1221, 'kallTerrace'],
   [3698, -1220, 'kallTerrace'], [3691, -1221, 'kallTerrace'],
   // The care home of 1954. Härlanda church beside it is modelled by hand: src/features/landmarks/harlanda-terminal.js.
-  [3425, -1407, 'kallCareBrick'], [3420, -1412, 'kallCarePlaster'],
+  [3425, -1407, 'kallCareBrick'], [3411, -1410, 'kallCarePlaster'], [3404, -1424, 'kallWalk'], [3432, -1407, 'kallWalk'],
   // The centre at Munkebäckstorget.
   [3518, -1358, 'kallCentre'], [3550, -1321, 'kallCentre'], [3527, -1284, 'kallCentre'], [3526, -1278, 'kallCentre'], [3515, -1262, 'kallCentreHut', 0, 0, '#b4958a'], [3536, -1311, 'kallCentreShops'],
   // Supermarket, shops in boxes of sheet, petrol station.

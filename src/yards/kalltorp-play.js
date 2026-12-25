@@ -1,9 +1,11 @@
 // The yards of Kålltorp's schools, the nursery and the yards of Nya Munkebäck, and the playground by the terraces (T68), after the city's aerial photo of 2025, to about half a metre: pale gravel, sand, rubber, and what
 // stands on them. Where each thing stands is seen; from above it is often a guess which sort it is. See docs/reference/kalltorp.md.
+import { PATIO_GROUND } from './kalltorp-patios.js';
 import { onGround, thingsIn } from './skar-play.js';
 
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. They lie on one another, and the later is seen. */
 export const KALLTORP_GROUND = [
+  ...PATIO_GROUND,
   ['pale', [[3848.1, -418.2], [3865.5, -425.8], [3867.2, -432], [3871.4, -420.5], [3876.6, -421.4], [3877.3, -411.7], [3876.1, -411.4], [3880.1, -409.5], [3879, -406.3], [3886.3, -403.3], [3891.2, -403.8], [3891.7, -397.4], [3890.1, -390.9], [3888.5, -382.8], [3884.2, -380.2], [3884.7, -373.7], [3880.4, -369.9], [3871.8, -371.5], [3868.5, -373.2], [3860.5, -375.3], [3856.7, -375.3], [3855.6, -382.3], [3856.2, -389.8], [3855.6, -394.7], [3856.2, -402.2], [3851.8, -407.6], [3849.7, -416.8]]], // the southern school: yard in the south
   ['sand', [[3865.3, -387.7], [3868, -389.3], [3870.7, -389.3], [3873.9, -387.2], [3877.7, -386.1], [3879.8, -383.4], [3879.3, -379.1], [3875.5, -376.1], [3870.7, -376.7], [3864.8, -378], [3862.9, -382.3]]],
   ['sand', [[3838.1, -405.5], [3840.5, -407.3], [3844.8, -409], [3848.1, -408.4], [3850.8, -402.2], [3850.8, -397.4], [3849.2, -396.3], [3844.8, -398.5], [3839.5, -402.2]]],
