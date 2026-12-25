@@ -187,7 +187,7 @@ function* runsOf(ctx, wall, portals, doors) {
   let run = [];
   for (let i = 0; i <= nodes.length; i++) {
     const open = i === nodes.length || !shut[i], next = open ? [] : [nodes[i]];
-    if (!open && !(run.length && (parted(ctx, run.at(-1), nodes[i]) || (!wall.s && taken(ctx, doors, run.at(-1), nodes[i]))))) { run.push(nodes[i]); continue; }
+    if (!open && !(run.length && (parted(ctx, run.at(-1), nodes[i]) || taken(ctx, wall.s ? null : doors, run.at(-1), nodes[i], wall.s ? half : 0)))) { run.push(nodes[i]); continue; }
     for (const [o, q] of [[run[0], run[1]], [run.at(-1), run.at(-2)]]) { // a portal closes the gap
       const at = o && q && portals.find((p) => Math.hypot(p.x - o.x, p.z - o.z) < Math.min(5, Math.hypot(p.x - q.x, p.z - q.z)));
       if (at) { const d = Math.hypot(o.x - at.x, o.z - at.z), r = (at.open / 2 + 0.6) / d; o.x = at.x + (o.x - at.x) * r; o.z = at.z + (o.z - at.z) * r; }
@@ -205,12 +205,12 @@ function parted(ctx, a, b) {
   return side(a) * side(b) < 0;
 }
 
-/** Is there a door behind a fence between two places, or something in it that it could not bend round, a rack of bikes for instance? */
-function taken(ctx, doors, a, b) {
+/** Is there a door behind a fence between two places, or something in it, or in a wall, that it could not bend round: a rack of bikes, a lamp in a corner? */
+function taken(ctx, doors, a, b, half) {
   const many = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.15);
   for (let k = 0; k <= many; k++) {
     const x = a.x + ((b.x - a.x) * k) / many, z = a.z + ((b.z - a.z) * k) / many;
-    if (ctx.postAt?.(x, z, 0) || doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR)) return true;
+    if (ctx.postAt?.(x, z, half) || doors?.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR)) return true;
   }
   return false;
 }
