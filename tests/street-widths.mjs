@@ -4,6 +4,7 @@
 import { driveAt, laneCount, linesOf, ROAD_WIDTH, roadWidth, wornLanes } from '../src/core/road-width.js';
 import { OPEN_CLASSES } from '../src/core/passage-search.js';
 import { stoneStreet } from '../src/core/street-stone.js';
+import { EXTENT } from '../src/ui/map/kinds.js';
 import { openCity, readLayer } from './lib/sense.mjs';
 
 let bad = 0;
@@ -14,6 +15,10 @@ const metres = ({ p }) => { let l = 0; for (let i = 0; i + 3 < p.length; i += 2)
 const km = (list) => list.reduce((sum, s) => sum + metres(s), 0) / 1000;
 for (const [key, least] of [['w', 300], ['ln', 75]]) { const l = km(streets.filter((s) => s[key])); check(`streets with "${key}"`, l >= least, `${l.toFixed(0)} km, at least ${least}`); }
 { const l = km(segments.filter(stoneStreet)); check('streets of setts', l >= 8, `${l.toFixed(1)} km, at least 8 (pipeline/street_setts.py)`); } // 10.1 on 25 December
+{ // Where the houses go on beyond the old edge of the map, the streets do too (pipeline/beyond_edge_streets.py). 12.9 and 9.6 km on 25 December
+  const beyond = (s, x = s.p[0] / 10, z = -s.p[1] / 10) => (x > EXTENT.maxx + 1 ? 'east' : x < EXTENT.minx - 1 || z > EXTENT.maxz + 1 ? 'south-west' : '');
+  for (const [where, least] of [['east', 10], ['south-west', 7]]) { const l = km(streets.filter((s) => beyond(s) === where)); check(`streets beyond the edge in the ${where}`, l >= least, `${l.toFixed(1)} km, at least ${least}`); }
+}
 
 const bays = segments.filter((s) => s.c === 'layby'), LAY_BYS = 220; // 276 on 25 December
 check('lay-bys and bus bays (pipeline/lay_bys.py)', bays.length >= LAY_BYS && bays.every((s) => s.w > 25 && s.w < 55), `${bays.length}, at least ${LAY_BYS}`);

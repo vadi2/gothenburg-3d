@@ -524,7 +524,7 @@ try {
     }
     ctx.placing = false;
     // Things that stand on grass or bare ground, against the ground as it is drawn: some of it lies lower than ctx.heightAt.
-    const stands = /^(yard-(hedge|shrubs)|plot-fence|plot-wall|garden-(table|trampoline|barrel|letterbox|compost|shed|gate|border|roses)|grave-(low|hedge|arch|slab|rough|far|frame)|doorstep$|trees-near|furniture)/;
+    const stands = /^(yard-(hedge|shrubs)|plot-(?:fence|wall|blocks|plain|steel|railing)|garden-(table|trampoline|barrel|letterbox|compost|shed|gate|border|roses)|grave-(low|hedge|arch|slab|rough|far|frame)|doorstep$|trees-near|furniture)/;
     const down = new ctx.THREE.Raycaster(), top = new ctx.THREE.Vector3(), south = new ctx.THREE.Vector3(0, -1, 0), place = new ctx.THREE.Matrix4(), measured = new Set();
     down.far = 3;
     for (const [px, pz] of [[604, 3950], [-2129, 2639], [-3048, 2751], [1435, 1141], [300, 2450], [2700, -700]]) {
