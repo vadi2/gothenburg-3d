@@ -63,7 +63,7 @@ html.touch #hud[data-pad] ~ #touch { display: none; }
   #hud-street { font-size: 32px; }
   #hud-prompt { font-size: 24px; }
 }
-html.flying #hud-card { max-width: calc(100vw - 460px); }
+html.flying #hud-card { max-width: max(140px, 100vw - 540px); }
 html.touch #hud-menu { left: 3px; right: auto; top: 6px; bottom: auto; font-size: 16px; }
 html.touch #hud-menu button { min-height: 40px; }
 html.touch.flying #hud-menu { top: auto; bottom: 0; }
@@ -96,5 +96,7 @@ html.touch #hud-district { font-size: 13px; }
 #credits-link { right: var(--hud-gap); }
 #updates-link { right: calc(var(--hud-gap) + 116px); }
 @media (max-width: 1000px) { html:not(.flying) :is(#credits-link, #updates-link) { bottom: 14px; } }
+@media (max-width: 760px) { html:not(.touch) #hud { bottom: 50px; } } /* the street has the width to itself, above the links */
+@media (max-width: 480px) { html.flying:not(.touch) #hud { bottom: 84px; } } /* and above the badge */
 html.touch :is(#credits-link, #updates-link) { right: 14px; bottom: 10px; font-size: 12px; }
 html.touch #updates-link { bottom: 30px; } /* clear of the street */

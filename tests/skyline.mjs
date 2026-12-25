@@ -23,6 +23,22 @@ const clockBoxes = () => page.evaluate(() => ['i', 'b'].map((e) => { const r = d
 const names = () => page.evaluate(() => [...document.querySelectorAll('#skyline > .on')].map((n) => { const r = n.getBoundingClientRect(); return { name: n.children[1].textContent, far: n.children[2].textContent, l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
 const overlapping = (list) => list.flatMap((a, i) => list.slice(i + 1).filter((b) => a.name !== b.name && a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t).map((b) => `${a.name} x ${b.name}`));
 
+/** In windows of every width: words at the edges that lie on each other. `street` is one with a long name. */
+async function narrow(way, street = '') {
+  const found = [];
+  for (const width of [480, 600, 760, 770, 1000, 1010]) {
+    await page.setViewportSize({ width, height: 720 });
+    found.push(...await page.evaluate(([width, street]) => {
+      if (street) document.getElementById('hud-street').textContent = street;
+      const all = [...document.querySelectorAll('#hud-speed, #hud-street, #hud-prompt, #hud-menu button, #credits-link, #updates-link, #sky-ui .sun')].filter((e) => e.checkVisibility({ visibilityProperty: true }))
+        .map((e) => { const text = document.createRange(); text.selectNodeContents(e); return [e.id || e.textContent, text.getBoundingClientRect()]; });
+      return all.flatMap(([n, a], i) => all.slice(i + 1).filter(([, b]) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top).map(([m]) => `${width}: ${n} x ${m}`));
+    }, [width, street]));
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  check(`no words lie on others in narrower windows, ${way}`, !found.length, found.join(', '));
+}
+
 await startUndrawn(page);
 await page.setViewportSize({ width: 1280, height: 720 });
 
@@ -95,6 +111,7 @@ await page.evaluate(() => window.__game.ctx.sky.setTime(14));
 const seen = new Map();
 for (let k = 0; k < 8; k++) { await look(k * Math.PI / 4); await pass(60); for (const n of await names()) seen.set(n.name, n.far); }
 check('names on the skyline of the city', seen.size > 0, JSON.stringify([...seen]));
+await narrow('riding', 'Kungsportsavenyen');
 
 // From the air, with the game running by itself, as a player has it.
 await open(`?t=14&${ONLY}`);
@@ -111,4 +128,5 @@ const above = await names(), clash = overlapping([...above, ...await clockBoxes(
 check('names over the city, none on another or on the clock', above.length > 1 && !clash.length, `${above.map((n) => n.name).join(', ')}; ${clash.join(', ')}`);
 await drawOnce(page);
 await page.screenshot({ path: `${out}/skyline-air.png` });
+await narrow('flying');
 await finish();

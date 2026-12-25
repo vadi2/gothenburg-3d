@@ -114,8 +114,8 @@ export function createPins(ctx) {
       const n = p.items.length, { title, at } = p.items[0].update, words = `${title}\n${n > 1 ? `${t('and {n} more', { n: n - 1 })}, ` : ''}${short(at)}`;
       if (p.node.dataset.words !== words) p.node.dataset.words = words; // drawn by the style sheet
       const wide = Math.min(WIDEST, 14 + LETTER * Math.max(...words.split('\n').map((l) => l.length)));
-      const turned = p.left + wide > innerWidth - 12, l = turned ? p.left - wide : p.left, t = p.top - LINE - 4, box = [l, t, l + wide, t + 44];
-      const free = t > top && l > 0 && !taken.some(([a, b, c, d, own]) => own !== p && box[0] < c && box[2] > a && box[1] < d && box[3] > b);
+      const turned = p.left + wide > innerWidth - 12, l = turned ? p.left - wide : p.left, high = p.top - LINE - 4, box = [l, high, l + wide, high + 44];
+      const free = high > top && l > 0 && !taken.some(([a, b, c, d, own]) => own !== p && box[0] < c && box[2] > a && box[1] < d && box[3] > b);
       p.node.classList.toggle('named', free);
       p.node.classList.toggle('turned', turned);
       if (free) taken.push(box);
