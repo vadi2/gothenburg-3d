@@ -11,7 +11,7 @@ const STREET = [-0.56, 0.83], YARD = [0.56, -0.83]; // the way the long sides of
 const gable = { ...all, bare: 1, frame: '#77797a', panes: [...[1, 4.1, 7.1].flatMap((y) => [[0.43, y, 1.7, 1.2], [0.64, y, 0.5, 1.2], [0.78, y, 0.5, 1.2]]), [0.5, 10, 0.55, 1.1], [0.6, 12, 0.5, 1]] };
 /** Brown brick, three floors and an attic under pale sheet, grey balconies to the yard. */
 const row = (sheet, yard) => ({
-  style: LAMELLA, fresh: 1, plain: 1, walls: ['#7c7063'], brick: 1, roof: 'gabled', pitch: 0.88, steep: 1, eaves: 0.25, soffit: GREY, sheet, cap: GREY, lights: 1,
+  style: LAMELLA, fresh: 1, plain: 1, walls: ['#7c7063'], brick: 1, roof: 'gabled', pitch: 0.88, steep: 1, eaves: 0.25, soffit: GREY, sheet, cap: GREY, sober: 1, lights: 1,
   dress: { fronts: [{ to: yard, min: 15, parts: [{ ...all, boxes: GREY, every: 5.2 }] }, { max: 15, parts: [gable] }] },
 });
 
@@ -34,7 +34,7 @@ export const LOOKS = {
   },
   // Dark brick under steep blue-grey sheet: long balconies and strips of glass to the lawn, four pale boxes on the roof to the lane.
   klippanLawn: {
-    style: LAMELLA, fresh: 1, plain: 1, walls: ['#664f45'], brick: 1, roof: 'gabled', pitch: 1, steep: 1, eaves: 0.2, soffit: '#6d7b84', sheet: '#74858f', cap: '#6d7b84', lights: 0,
+    style: LAMELLA, fresh: 1, plain: 1, walls: ['#664f45'], brick: 1, roof: 'gabled', pitch: 1, steep: 1, eaves: 0.2, soffit: '#6d7b84', sheet: '#74858f', cap: '#6d7b84', sober: 1,
     boxes: [{ col: '#5f6a68', sill: 0.5, at: [0.2, 0.36, 0.6, 0.76], wide: 3, to: [-0.66, -0.76] }, { col: '#c3cbce', sill: 1.4, at: [0.1, 0.42, 0.58, 0.9], wide: 2, to: [0.66, 0.76] }],
     dress: { fronts: [
       { to: [-0.66, -0.76], parts: [
