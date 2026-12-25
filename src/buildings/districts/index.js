@@ -86,6 +86,7 @@ import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as slattaDamm from './slatta-damm.js';
+import * as gulmarevagen from './gulmarevagen.js';
 import * as nansensgatan from './nansensgatan.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
@@ -225,6 +226,7 @@ const DISTRICTS = [
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, tuve, // with Lundby and Bjurslätt
   slattaDamm,
   nansensgatan,
+  gulmarevagen,
   sannegard,
   landala,
   landalaTown,
