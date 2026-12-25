@@ -5,8 +5,8 @@
 import { C, paint } from '../../core/landmark-kit.js';
 import { LIT, UNLIT, at, edges, rect } from './facade.js';
 
-const STONE = paint('#9f8c82', 'rubble'), DRESSED = paint('#958379', 'ochre'), SHADE = paint('#6f625b', 'ochre');
-const GREEN = paint('#86a597', 'copper'), NEWER = paint('#6f7f7b', 'copper'), PIPE = paint('#6d9484', 0);
+const STONE = paint('#978f88', 'rubble'), DRESSED = paint('#8b847e', 'ochre'), SHADE = paint('#665f5a', 'ochre');
+const GREEN = paint('#7b9a8e', 'copper'), NEWER = paint('#68777a', 'copper'), PIPE = paint('#628879', 0);
 const DOOR = paint('#4a3423', 'wood'), LOUVRE = paint('#2d3130', 'wood'), DEEP = paint('#191a1a', 0);
 
 export default [
@@ -219,7 +219,7 @@ function tower(p, f, drop, foot) {
   f.walls(upper, BELFRY, TOP, STONE);
   for (const e of edges(upper)) {
     for (const t of [0.8, e.len - 0.8]) { const [x, z] = at(e, t); f.block(x, z, ...e.n, 1.6, BELFRY, TOP, 0.12, DRESSED); }
-    f.row(e, 5, 34.7, 0.68, 2.9, { arch: true, glass: DEEP, frame: DRESSED, fw: 0.14, out: 0.1, bars: [0, 0], depth: 0.7, margin: 2 });
+    f.row(e, 5, 34.7, 0.68, 2.9, { arch: true, glass: DEEP, frame: DRESSED, fw: 0.14, out: 0.1, bars: [0, 0], depth: 0.16, margin: 2 });
     const step = (e.len - 4) / 5;
     for (let i = 1; i < 5; i++) { const [x, z] = at(e, 2 + step * i, 0.05); p.cyl(0.12, 0.13, 1.9, 7, DRESSED, x, 35.8, z); f.block(x, z, ...e.n, 0.36, 36.75, 37, 0.17, DRESSED); f.block(x, z, ...e.n, 0.36, 34.65, 34.85, 0.17, DRESSED); }
     frieze(f, e, TOP - 0.2, 0.5);
