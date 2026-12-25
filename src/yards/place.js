@@ -151,17 +151,27 @@ export function* placeRows(ctx) {
     const road = anyRoad(x, z, 5), hit = post(x, z, 0.25);
     return !ctx.blockedAt(x, z) && !(road && road.dist < (road.seg.width || 2) / 2 + room) && !hit && !doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR);
   };
-  for (const [i, [x, z, dx, dz, len, hedge, narrow]] of [...GARDEN_ROWS, ...ROW_HEDGES, ...COURT_ROWS].entries()) {
+  const stones = new Grid(4); // the walls, fences and steps there by now
+  for (const { x, z, rot, len, kind, wide = 0.36 } of [...rows, ...steps.rows]) {
+    if (['hedge', 'shrubs', 'bush'].includes(kind)) continue;
+    const a = Math.max(0, len / 2 - 0.1), dx = a * Math.sin(rot), dz = a * Math.cos(rot);
+    stones.insert([x - dx, z - dz, x + dx, z + dz, wide / 2], x - a, z - a, x + a, z + a);
+  }
+  const byStone = (x, z, half) => stones.near(x, z, 2).some((s) => distSqToSegment(x, z, s[0], s[1], s[2], s[3]) < (s[4] + half) ** 2);
+  for (const [i, [x, z, dx, dz, len, hedge, wide]] of [...GARDEN_ROWS, ...ROW_HEDGES, ...COURT_ROWS].entries()) {
     const steps = Math.max(4, Math.ceil(len / 0.3)), at = (k) => (k / steps - 0.5) * len;
+    const court = i >= GARDEN_ROWS.length + ROW_HEDGES.length; // their beds have edges of stone
     let best = [0, 0], aside = 0;
-    for (const by of narrow ? [0, 0.25, -0.25] : [0]) { // in a narrow bed a little off the middle, if a path touches it
+    for (const by of wide ? [0, 0.1, -0.1] : [0]) { // small shrubs a little to the side, if a path touches their bed
       for (let k = 0, from = 0; k <= steps; k++) {
-        if (!(narrow ? [0] : [-0.45, 0, 0.45]).every((o) => bare(x + dx * at(k) - dz * (o + by), z + dz * at(k) + dx * (o + by), narrow ? 0.2 : 0.4))) from = k + 1;
+        if (!(wide ? [0] : [-0.45, 0, 0.45]).every((o) => bare(x + dx * at(k) - dz * (o + by), z + dz * at(k) + dx * (o + by), wide ? 0.05 : 0.4)) || (court && byStone(x + dx * at(k) - dz * by, z + dz * at(k) + dx * by, 0.38 * (wide ?? 1)))) from = k + 1;
         else if (k - from > best[1] - best[0]) [best, aside] = [[from, k], by];
       }
     }
     const mid = (at(best[0]) + at(best[1])) / 2, long = at(best[1]) - at(best[0]);
-    if (long > 0.6) add(x + dx * mid - dz * aside, z + dz * mid + dx * aside, dx, dz, long, hedge ? 'hedge' : 'shrubs', 'bed', hash(x, z, 5), hedge ?? 0.6 + 0.3 * (i % 3) / 2);
+    if (long <= 0.6) continue;
+    const row = add(x + dx * mid - dz * aside, z + dz * mid + dx * aside, dx, dz, long, hedge ? 'hedge' : 'shrubs', 'bed', hash(x, z, 5), hedge ?? 0.6 + 0.3 * (i % 3) / 2);
+    if (wide) row.wide = wide;
   }
 
   // Round the places to sit: a hedge or shrubs along the back, and often at one side.

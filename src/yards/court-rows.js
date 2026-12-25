@@ -1,4 +1,5 @@
-// What grows in the raised beds, the stepped park and the courtyard in Kallebäck, between the terraces in Skår and between the stepped homes in Mölndal (T55): rows of shrubs for place.js, [x, z, dx, dz, length, no hedge, in a narrow bed beside a path].
+// What grows in the raised beds, the stepped park and the courtyard in Kallebäck, between the terraces in Skår and between the stepped homes in Mölndal (T55): rows of shrubs for place.js, [x, z, dx, dz, length, no hedge, how wide against the usual].
+import { distSqToSegment, pointInRing } from '../core/geo.js';
 import { bedRows } from './karralund-gardens.js';
 import { RING_BEDS, RING_BOXES, RING_PLAY } from './kalleback-ring.js';
 import { BEDS } from './kalleback-site.js';
@@ -34,4 +35,26 @@ const raised = BEDS.flatMap(([line, wide]) => line.slice(1).flatMap(([bx, bz], i
   return Array.from({ length: n }, (_, k) => { const v = ((k + 0.5) / n - 0.5) * (wide - 0.4); return [(ax + bx) / 2 - dz * v, (az + bz) / 2 + dx * v, dx, dz, len - 0.6]; });
 }));
 
-export const COURT_ROWS = [...bedRows([...RING_BEDS, ...STEP_BEDS, ...WORKS_BEDS]).flatMap(cut), ...bedRows(TERRACE_BEDS, true).map((row) => [...row, undefined, true]), ...raised];
+/** Rows of small shrubs in a bed with an edge of stone, clear of that edge: along its longest side; one down the middle if it is narrow. */
+const edged = (bed) => {
+  const sides = bed.map(([ax, az], i) => { const [bx, bz] = bed[(i + 1) % bed.length]; return [ax, az, bx, bz, Math.hypot(bx - ax, bz - az)]; }), [ax, az, bx, bz, long] = sides.reduce((a, b) => (b[4] > a[4] ? b : a));
+  const dx = (bx - ax) / long, dz = (bz - az) / long, u = bed.map(([x, z]) => x * dx + z * dz), v = bed.map(([x, z]) => z * dx - x * dz), low = Math.min(...v), across = Math.max(...v) - low;
+  const narrow = across < 1.2, wide = narrow ? 0.45 : 0.62, ring = bed.flat(), rows = [];
+  const clear = (x, z) => pointInRing(x, z, ring) && sides.every(([px, pz, qx, qz]) => distSqToSegment(x, z, px, pz, qx, qz) > (0.38 * wide + 0.12) ** 2);
+  for (let w = narrow ? low + across / 2 : low + 0.4; w < low + across; w += narrow ? across : 0.1) {
+    const before = rows.length;
+    for (let a = Math.min(...u), from = null; from !== null || a < Math.max(...u); a += 0.1) {
+      const free = clear(a * dx - w * dz, a * dz + w * dx);
+      if (free) from ??= a;
+      else if (from !== null) {
+        const mid = (from + a - 0.1) / 2, len = a - 0.1 - from + 0.3; // the first and the last stand 0.4 m in from the ends of a row
+        if (len > 0.7) rows.push([mid * dx - w * dz, mid * dz + w * dx, dx, dz, len, undefined, wide]);
+        from = null;
+      }
+    }
+    if (rows.length > before) w += 0.55; // to the next row
+  }
+  return rows;
+};
+
+export const COURT_ROWS = [...bedRows([...RING_BEDS, ...STEP_BEDS, ...WORKS_BEDS]).flatMap(cut), ...TERRACE_BEDS.flatMap(edged), ...raised];
