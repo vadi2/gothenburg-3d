@@ -42,6 +42,13 @@ function deckOf(s, wet, profile, major, land = false) {
 /** Whether two lines of the map (dm) have an end in common. */
 const sharesEnd = (p, q) => [0, p.length - 2].some((i) => [0, q.length - 2].some((j) => p[i] === q[j] && p[i + 1] === q[j + 1]));
 
+/** Whether the bridge of path d keeps close to that of street o, all the way over the water. */
+function runsAlong({ xz, hw }, o) {
+  const reach = (hw + o.hw + 2) ** 2, n = xz.length;
+  const near = (x, z) => { for (let i = 0; i < o.xz.length - 2; i += 2) if (distSqToSegment(x, z, o.xz[i], o.xz[i + 1], o.xz[i + 2], o.xz[i + 3]) < reach) return true; return false; };
+  return near(xz[0], xz[1]) && near(xz[n - 2], xz[n - 1]) && near((xz[0] + xz[n - 2]) / 2, (xz[1] + xz[n - 1]) / 2);
+}
+
 function plan({ segments, shore, ground }) {
   // ---------- Which segments cross water?
   const { inWater } = shore, decks = [], owned = new Set(), railCuts = cutRailBridges(segments, inWater), viaducts = findViaducts(segments);
@@ -72,15 +79,17 @@ function plan({ segments, shore, ground }) {
     owned.add(s);
   }
 
-  // Gangways joined to a floating jetty stay as low as the jetty. A pavement with the name of the bridge beside it is no gangway.
+  // Gangways joined to a floating jetty stay as low as the jetty. A pavement is no gangway: it has the name of the bridge
+  // beside it, or the map leaves it without one, and it runs along that bridge.
   const named = new Set(decks.filter((d) => d.profile === CANAL && !PATHS.has(d.s.c) && d.s.n).map((d) => d.s.n));
-  const pavements = decks.filter((d) => d.profile === CANAL && PATHS.has(d.s.c) && named.has(d.s.n));
-  for (const d of decks) if (d.profile === PIER && d.wet < 8 && pavements.some((p) => endsOn(d.xz, p.xz))) d.profile = CANAL; // and the corner of the quay it ends on is no jetty
+  const streets = decks.filter((d) => d.profile === CANAL && !PATHS.has(d.s.c) && !d.rail);
+  const pavements = new Set(decks.filter((d) => d.profile === CANAL && PATHS.has(d.s.c) && (named.has(d.s.n) || streets.some((o) => runsAlong(d, o)))));
+  for (const d of decks) if (d.profile === PIER && d.wet < 8 && [...pavements].some((p) => endsOn(d.xz, p.xz))) { d.profile = CANAL; pavements.add(d); } // and the corner of the quay it ends on is no jetty
   for (let again = true; again;) {
     again = false;
     const jetties = decks.filter((d) => d.profile === PIER);
     for (const d of decks) {
-      if (d.profile !== CANAL || d.rail || !PATHS.has(d.s.c) || named.has(d.s.n)) continue;
+      if (d.profile !== CANAL || d.rail || !PATHS.has(d.s.c) || pavements.has(d)) continue;
       if (jetties.some((j) => j.box[0] < d.box[2] + 1 && j.box[2] > d.box[0] - 1 && j.box[1] < d.box[3] + 1 && j.box[3] > d.box[1] - 1 && (endsOn(d.xz, j.xz) || endsOn(j.xz, d.xz)))) { d.profile = PIER; again = true; }
     }
   }
