@@ -13,7 +13,8 @@ const EVEN = 60;           // m before and after over which the height is evened
 export const RAILS = 500;  // m beyond the map up to which there are rails, and sections FINE apart
 const SEEN = 350;          // m from the camera up to which the rails are drawn
 const CELL = 1500;         // m, what is hidden or shown as a whole
-const RAISED = 0.3;        // m above the ground at the edge of the map: a track that comes off a bridge so high stays up until the bank reaches it
+const RAISED = 0.3;        // m above the ground at the edge of the map: a track that comes off a bridge so high goes down from there only by FALL until it meets the ground
+const FALL = 0.015;        // m per m, about as steep as a railway may be
 const DECK = 0.12;         // m that the rails lie lower on a bridge than here
 const CONCRETE = '#85868a', COPING = 0.25; // the wall beside such a track; m it stands out
 const CLEAR = 5;           // m beside a track without a tree
@@ -70,16 +71,16 @@ async function draw(ctx, tracks, out, pause) {
   });
   for (const [n, track] of tracks.entries()) {
     const line = lines[n], half = HALF[track.c], lift = LIFT - (n % 4) * 0.006; // where two meet at a switch
-    line.forEach((b, i) => { if (i && line[i - 1].raised && b.raised) viaduct(line, line[i - 1], b, half, lift, i === 1 ? line[0] : i === line.length - 1 ? b : null); });
     line.slice(1).forEach((b, i) => {
-      const a = line[i], t = cell(beds, a), v = t.position.length / 3;
-      if (!(a.raised && b.raised)) for (const q of [a, b]) for (const u of [-half, SHOULDER - half, half - SHOULDER, half]) {
+      const a = line[i], t = cell(beds, a), v = t.position.length / 3, onDeck = a.raised && b.raised;
+      if (onDeck) viaduct(line, i, half, lift);
+      else for (const q of [a, b]) for (const u of [-half, SHOULDER - half, half - SHOULDER, half]) {
         const [x, z] = across(q, u), foot = Math.abs(u) === half, side = Math.sign(u) * (foot ? 0.35 : 0);
         t.position.push(x, foot ? (q.deck ? q.y : Math.min(q.y, H(x, z))) - FOOT : q.deck ? q.y + lift : Math.max(q.y, H(x, z)) + lift, z);
         t.normal.push(q.nx * side, 0.94, q.nz * side);
         t.bed.push(u, q.d, 0, foot ? 0 : SHOULDER);
       }
-      if (t.position.length / 3 > v) for (let k = 0; k < 3; k++) t.index.push(v + k, v + k + 1, v + k + 4, v + k + 1, v + k + 5, v + k + 4);
+      if (!onDeck) for (let k = 0; k < 3; k++) t.index.push(v + k, v + k + 1, v + k + 4, v + k + 1, v + k + 5, v + k + 4);
       if (out(a.x, a.z) > RAILS) return;
       const r = cell(rails, a);
       railStrips((off, w, up, colour) => {
@@ -95,9 +96,9 @@ async function draw(ctx, tracks, out, pause) {
     });
     if (n % 20 === 19) await pause();
   }
-  /** A track that is still as high as the bridge it comes from: ballast as far as half way to the next one, and a concrete wall where there is none. */
-  function viaduct(line, a, b, half, lift, end) {
-    const t = cell(beds, a), v = t.position.length / 3, top = (q) => q.y + lift;
+  /** A track that is still above the ground, coming from a bridge: ballast as far as half way to the next one, and a concrete wall where there is none. */
+  function viaduct(line, i, half, lift) {
+    const [a, b] = [line[i], line[i + 1]], t = cell(beds, a), v = t.position.length / 3, top = (q) => q.y + lift;
     const reach = [a, b].map((q) => [-1, 1].map((side) => { const next = trackBeside(raised, line, q, side, 1, YARD); return { side, wall: next === Infinity, u: side * (next === Infinity ? half + 0.4 : next / 2 + 0.2) }; }));
     [a, b].forEach((q, k) => { for (const { u } of reach[k]) {
       const [x, z] = across(q, u);
@@ -106,25 +107,25 @@ async function draw(ctx, tracks, out, pause) {
       t.bed.push(u, q.d, 0, 1);
     } });
     t.index.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
-    const face = (p, q, yp, yq, down) => { // from p to q, `down` metres deep, or to the ground
-      const w = cell(walls, a), k = w.position.length / 3, l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
-      for (const [[x, z], y] of [[p, yp], [q, yq]]) for (const low of [y, down ? y - down : H(x, z) - FOOT]) {
-        w.position.push(x, low, z);
-        w.normal.push((q[1] - p[1]) / l, 0, -(q[0] - p[0]) / l);
-        w.color.push(...grey);
-      }
-      w.index.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+    const quad = (corners, normal, colour) => {
+      const w = cell(walls, a), k = w.position.length / 3;
+      for (const at of corners) { w.position.push(...at); w.normal.push(...normal); w.color.push(...colour); }
+      w.index.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
     };
+    const face = (p, q, yp, yq, down) => { // from p to q, `down` metres deep, or to the ground
+      const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+      quad([[p, yp], [q, yq]].flatMap(([[x, z], y]) => [[x, y, z], [x, down ? y - down : H(x, z) - FOOT, z]]), [(q[1] - p[1]) / l, 0, -(q[0] - p[0]) / l], grey);
+    };
+    const crest = (q) => top(q) + 0.1, pale = grey.map((g) => g * 1.25);
     for (const k of [0, 1]) if (reach[0][k].wall) {
       const { side, u } = reach[0][k], o = reach[1][k].wall ? reach[1][k].u : u, [p, q] = [across(a, u), across(b, o)], [c, d] = [across(a, u + side * COPING), across(b, o + side * COPING)];
-      const [from, to, x, y] = side > 0 ? [q, p, b, a] : [p, q, a, b]; // so that its normal points outwards
-      face(from, to, top(x) + 0.1, top(y) + 0.1);
-      const w = cell(walls, a), m = w.position.length / 3;
-      for (const [[px, pz], h] of [[p, top(a)], [q, top(b)], [c, top(a)], [d, top(b)]]) { w.position.push(px, h + 0.1, pz); w.normal.push(0, 1, 0); w.color.push(...grey.map((g) => g * 1.25)); }
-      w.index.push(m, m + 1, m + 2, m + 1, m + 3, m + 2);
-      face(side > 0 ? d : c, side > 0 ? c : d, top(x) + 0.1, top(y) + 0.1, 0.35);
+      const outwards = (p, q, down) => (side > 0 ? face(q, p, crest(b), crest(a), down) : face(p, q, crest(a), crest(b), down)); // where its normal points
+      outwards(p, q);
+      quad((side > 0 ? [[p, a], [q, b], [c, a], [d, b]] : [[c, a], [d, b], [p, a], [q, b]]).map(([[x, z], at]) => [x, crest(at), z]), [0, 1, 0], pale);
+      outwards(c, d, 0.35);
     }
-    if (end) { const sides = reach[end === a ? 0 : 1]; face(across(end, sides[0].u), across(end, sides[1].u), top(end) - 0.1, top(end) - 0.1); } // seen between the decks that end here
+    const end = i === 0 ? 0 : i === line.length - 2 ? 1 : -1; // seen between the decks that end here
+    if (end >= 0) { const at = [a, b][end], [l, r] = reach[end]; face(across(at, l.u), across(at, r.u), top(at) - 0.1, top(at) - 0.1); }
   }
   const make = (cells, material, name) => {
     for (const { index, ...rest } of cells.values()) {
@@ -163,19 +164,20 @@ export function sections({ p, br = [] }, beyond) {
   return out;
 }
 
-/** (x, z) => how high the rails lie at the end of a railway or tram bridge there, or undefined. */
+/** (x, z) => how high the deck is at the end of a railway or tram bridge there, or undefined. */
 function bridgeEnds(bridges) {
   const ends = [...(bridges?.railways ?? []), ...(bridges?.list ?? []).filter((b) => b.cls === 'tram').map((b) => b.pts)].flatMap((pts) => [pts[0], pts.at(-1)]);
   return (x, z) => ends.find((p) => Math.hypot(p.x - x, p.z - z) < 0.5)?.y;
 }
 
 /** Gives every section its height: that of the ground, evened out along the track but not at its ends; a bridge goes straight from one bank to the other.
- *  Where a bridge ends in the air at the edge of the map (`ends`), the track stays that high until the bank reaches it. */
+ *  Where a bridge ends in the air at the edge of the map (`ends`), the track goes down gently from that height until it meets the ground. */
 export function level(line, H, ends) {
   const ground = line.map((q) => H(q.x, q.z));
   for (const way of [1, -1]) {
     const start = way > 0 ? 0 : line.length - 1, y = ends?.(line[start].x, line[start].z) - DECK;
-    if (y > ground[start] + RAISED) for (let i = start; line[i] && ground[i] < y; i += way) { ground[i] = y; line[i].raised = true; }
+    const height = (i) => y - Math.abs(line[i].d - line[start].d) * FALL;
+    if (y > ground[start] + RAISED) for (let i = start; line[i] && ground[i] < height(i); i += way) { ground[i] = height(i); line[i].raised = true; }
   }
   for (let i = 0; i < line.length; i++) if (line[i].deck) {
     let j = i;

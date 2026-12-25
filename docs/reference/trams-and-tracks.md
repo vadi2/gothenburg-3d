@@ -71,7 +71,7 @@ such curves in the data (T10 round 39), and `street-wear.js` bends the rails bet
 than the stones, and the rails are thin brown lines. The concrete edges of a railway bridge are 1.3 to 2 times as bright as its bed. Between two tracks up to 11 m apart lies ballast or grey gravel, never grass, and no bush.
 The game lays the bed and the ballast between the tracks in `src/features/track-beds.js` (railway up to `YARD`, trams up to `BESIDE`; not on a road, on a bank or over a track in its cutting), and `trees.js` plants nothing there.
 The tram's bridge over Slakthusgatan (2264, -2500) lies in ballast as well, from z -2360 on, unlike the other tram viaducts (`GRAVEL`).
-North of it all five tracks go on as high as the bridges, in one field of ballast between two concrete walls, until the bank is as high (about z -2590). The detailed map ends there; `src/features/beyond-rails.js` draws that part.
+The detailed map ends at z -2538, on that bridge. Beyond it `src/features/beyond-rails.js` lets all five tracks go down from the height of the bridge by 1.5 % until they meet the ground, in ballast between two concrete walls: the railways by about z -2600, the trams by z -2760. How the land out there really carries them has not been looked up.
 
 ## Pavement where streets cross the tracks
 A pavement is laid along each street wherever nothing else covers the ground, so scraps of it, raised and with kerbstones, were left between two tracks and in the middle of junctions (Järntorget, Lindholmsallén, Varbergsgatan). `pavedScraps` in `street-details.js` leaves out those shorter than 4 m that lie between two tracks, or within 3 m of a track where the ground is paved anyway. A corner of grass beside one track keeps its kerb. Test: `tests/track-scraps.mjs`.

@@ -1,7 +1,7 @@
 """Leaves out the tramways that the map already has, but the city does not, and one abandoned railway track, and puts right two tracks in a tunnel (T24).
 
 Usage: python3 -I pipeline/planned_tracks.py [DATA_DIR]   (default: public/data)
-The map draws them as railways without a gauge, right over the streets of today. None can be seen on the city's aerial photo of 2025, and none was in
+The map draws the tramways as railways without a gauge, right over the streets of today. None can be seen on the city's aerial photo of 2025, and none was in
 use in December 2026: Engelbrektsgatan was being built, to open in 2027 or 2028; Brunnsbo is planned for 2029, the tunnel from Lindholmen to
 Linnéplatsen for 2039. Other railways of the same class are real: sidings, tracks in quays, Västlänken. When one of these opens, take its line out here.
 build_city.py calls without(); running it twice changes nothing.
