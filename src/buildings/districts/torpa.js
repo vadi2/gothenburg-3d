@@ -23,7 +23,7 @@ export const LOOKS = {
   torpaEast: flat({ style: INDUSTRY, walls: ['#a98f7f'] }, '#6b7882', roofs.EAST_ROOF),
   torpaEdge: flat({ style: INDUSTRY, walls: ['#a98f7f'] }, GREY, roofs.EDGE_ROOF),
   torpaEdgeFront: flat({ style: MODERN, walls: ['#a98f7f'], cap: '#c9cbc6' }, '#c6cac4'), torpaNorthLights: flat({ style: INDUSTRY, walls: ['#d2c9b4'], hall: 1 }, GREY, roofs.NORTH_LIGHT_ROOF),
-  torpaPaleStore: flat({ style: INDUSTRY, walls: ['#cfcdbf'], noPlant: 1 }, '#c9cbbd'), torpaLoading: flat({ style: INDUSTRY, walls: ['#7f8783'], noPlant: 1, shut: 1 }, '#858d88'),
+  torpaPaleStore: flat({ style: INDUSTRY, walls: ['#cfcdbf'], noPlant: 1 }, '#c9cbbd'), torpaLoading: flat({ style: INDUSTRY, walls: ['#7f8783'], shut: 1 }, '#858d88'),
   torpaDepot: flat({ style: INDUSTRY, walls: ['#a48b82'], fields: { col: '#a9583c', at: [[0, 0.06], [0.13, 0.29], [0.36, 0.64], [0.72, 0.87], [0.94, 1]] } }, GREY, roofs.DEPOT_ROOF),
   torpaRoundhouse: flat({ style: INDUSTRY, walls: ['#8b5a48'], brick: 1 }, '#8a7f7b', roofs.ROUNDHOUSE_ROOF),
   torpaCrescent: flat({ style: MODERN, walls: ['#cbb98f'], noPlant: 1 }, GREY),

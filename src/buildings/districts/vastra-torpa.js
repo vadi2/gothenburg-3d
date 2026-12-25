@@ -18,11 +18,11 @@ const SCHOOL = metal('#8f5b48', '#565d64', { brick: 1, ridge: [1, 0], pitch: 0.4
 /** Pale flats of the 1960s under grey felt, balconies to the street. */
 const FLATS = { style: LAMELLA, walls: ['#dcd8cd'], roof: 'flat', felt: '#8c9091', cap: '#dadbd8', balcony: { cols: ['#dcd8cd'], every: 3, from: 1, min: 14, to: [0.6, -0.8] } };
 /** A villa under tiles, and the garage or passage beside it. The colours of the walls are a guess. */
-const villa = (felt, pitch) => ({ style: WOOD, walls: ['#e8e2d2'], roof: 'gabled', pitch, felt }), ANNEX = { style: WOOD, walls: ['#d9d4c6'], roof: 'flat', felt: '#5f686e', plain: 1, noPlant: 1 };
+const villa = (felt) => ({ style: WOOD, walls: ['#e8e2d2'], roof: 'gabled', felt }), ANNEX = { style: WOOD, walls: ['#d9d4c6'], roof: 'flat', felt: '#5f686e' };
 const VILLA = villa('#c08a58');
 const flat = (wall, felt, more) => ({ style: LAMELLA, plain: 1, walls: [wall], roof: 'flat', felt, cap: '#c9cdcb', ...more });
 /** One step of a house on a slope: its ground floor stands at the lower end. The top part alone has windows above the roof below it (`overlook`). */
-const STEP = flat('#e2d3ab', '#c8643a', { cap: '#b9582f', street: 1, noPlant: 1 });
+const STEP = flat('#e2d3ab', '#c8643a', { cap: '#b9582f', street: 1 });
 /** Flats under a roof of tiles without windows in it; with `balcony`, or plain. */
 const tiled = (wall, felt, balcony) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', tiles: 1, felt, lights: 0, ...(balcony ? { balcony } : { plain: 1 }) });
 /** Flats of five floors and more under red tiles; panels and balconies on the side that faces `to`. */
@@ -74,8 +74,8 @@ const HOUSES = [
   [4363.9, -1801, { style: WOOD, brick: 1, walls: ['#5d4637'], roof: 'flat', felt: '#7a5c48', shut: 1 }], [4442.3, -312, { ...VILLA, shut: 1 }], [4432.3, -314.3, VILLA],
   // Two tall blocks over the stepped house: solar panels on their sunny slopes, balconies all along below them.
   [4142, -784.1, tall([0.69, -0.72])], [4171.1, -753.9, tall([0.81, -0.59])],
-  // Six villas under steep tiles, each with a garage and a passage beside it under dark felt.
-  ...[[4477.3, -928.9, '#d2824c'], [4472.6, -906, '#c2a077'], [4503.2, -879.3, '#d2824c'], [4458.6, -884.3, '#d2824c'], [4436.9, -878.9, '#cf7a48'], [4501.2, -855, '#cb7c4b']].map(([x, z, felt]) => [x, z, villa(felt, 0.75)]),
+  // Six villas under tiles, each with a garage and a passage beside it under dark felt.
+  ...[[4477.3, -928.9, '#d2824c'], [4472.6, -906, '#c2a077'], [4503.2, -879.3, '#d2824c'], [4458.6, -884.3, '#d2824c'], [4436.9, -878.9, '#cf7a48'], [4501.2, -855, '#cb7c4b']].map(([x, z, felt]) => [x, z, villa(felt)]),
   ...[[4483.8, -934.9], [4473.4, -895.3], [4499, -888.9], [4456.1, -875.5], [4438.4, -870.4], [4494.2, -861.7]].map((at) => [...at, ANNEX]),
   // Two houses of flats with grey roofs and a low link; the brick house with a row of small dormers on both long sides; the arched hall by the railway.
   [4001.6, -1800.3, FLATS], [4010.3, -1810.8, { ...FLATS, balcony: undefined }], [4020.1, -1819.7, FLATS],
