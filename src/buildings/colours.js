@@ -113,7 +113,6 @@ export const SEEN = [
   // The climbing hall at Kristinedal, once SKF's offices: glass in a grid of red sheet
   { at: [2583, 2199], style: 5, wall: '#5e342d', seed: 60 },
   // The canal and the harbour
-  { at: [-336, -174], style: 2, wall: '#e6e3da', roof: '#9fb0a5', towers: [[-333.9, -158.6, 4.2, 'dome', 1.4, 0]] }, // Wijkska huset
   // Järntorget
   { at: [-830, -865], style: 2, wall: '#b98a76', brick: 1, roof: '#8f5a50', cap: '#66788e', towers: [[-848.2, -857.6, 2.4, 'onion', 2.2], [-828.4, -853.8, 2.6, 'onion', 2.8], [-807, -859.2, 2.4, 'onion', 2.2]] },
   { at: [-786, -872], style: 2, wall: '#ddd0c6', roof: '#96493c' },

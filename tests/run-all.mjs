@@ -42,6 +42,7 @@ const SECONDS = { // by name, one a line: two branches that each add a test rare
   clock: 18,
   skyline: 30,
   'closed-streets': 65,
+  'cross-gables': 1,
   cyclists: 95,
   gamepad: 36,
   'harbour-decks': 33,
