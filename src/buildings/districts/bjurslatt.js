@@ -102,13 +102,15 @@ const HOUSES = [
 ];
 
 const GABLED = ['stockholmHouse', 'gothenburgHouse', 'bjurLoft', 'bjurLofts'];
+const TOPPED = ['malmoHouse', 'bjurYard', 'bjurPoint']; // what stands on their roofs: bjurslatt-tops.js
 
 export function settle(buildings) {
   const placed = settlePostwar(buildings, HOUSES);
   for (const b of buildings) {
     if (GABLED.includes(b.look)) b.rs = 'gabled'; // the map says hipped, the aerial photo gabled
-    if (b.look === 'malmoHouse') b.tops = houseAt(TOPS, b.r[0])?.[2];
-    if (b.look === 'bjurYard' || b.look === 'bjurPoint') { b.tops = houseAt(TOPS, b.r[0])?.[2]; b.panes = ''; } // what the photo shows, nothing left to chance
+    if (b.look === 'malmoHouse') b.rc = LOOKS.malmoHouse.felt; // settlePostwar() leaves the colour of the map
+    if (TOPPED.includes(b.look)) b.tops = houseAt(TOPS, b.r[0])?.[2];
+    if (b.look === 'bjurYard' || b.look === 'bjurPoint') b.panes = ''; // what the photo shows, nothing left to chance
   }
   return placed;
 }
