@@ -1,15 +1,15 @@
 """Real houses just beyond the edge of the map. In the east Björcksgatan's rows, Torpa and Kålltorp's villas run on, and Rosendal (T56);
-in the south-west Högsbotorp, Högsbohöjd and Grimmered (T57); in the north the end of Brunnsbo (T72).
+in the south-west Högsbotorp, Högsbohöjd and Grimmered (T57); in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the end of Brunnsbo (T72).
 
-Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southwest|north]   (defaults: data-raw public/data east)
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southwest|west|southcorner|northwest|north]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 set_heights.py and set_roofs.py treat these houses like all others.
 
 build_city.py cuts the city off along a straight line, and beyond it outskirts.js draws every house as a plain box. One can ride on there for a
-kilometre, so the first 900 m east of the line and the first 200 to 340 m in the south-west and 170 m in the north get the same houses as the city: outlines from Overture Maps, eaves measured as in
+kilometre, so the first 900 m east of the line and the first 200 to 340 m in the south-west, 500 to 700 m in the north-west and 170 m in the north get the same houses as the city: outlines from Overture Maps, eaves measured as in
 measure_heights.py, roofs in the colour of the city's aerial photo of 2025. A house across the line is the city's or one of these: see in_city().
-Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js and brunnsbo.js. outskirts.js leaves out a box where such a house stands.
+Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, biskopsgarden.js and brunnsbo.js. outskirts.js leaves out a box where such a house stands.
 """
 import json, pathlib, sys, time
 
@@ -29,6 +29,10 @@ STRIPS = {
     "east": ((3700, -200, 4640, 1910), {"WEST": 151600, "EAST": 152900}),
     "southwest": ((-4180, -4480, -1600, -3034), {"WEST": 143700, "EAST": 146500, "SOUTH": 6394000, "MIDDLE": 6394900, "NORTH": 6395800}),
     "north": ((-860, 2480, 1700, 2712), {"WEST": 146800, "EAST": 149800, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
+    "northwest": ((-4500, -700, -2600, 3200), {"WEST": 143300, "EAST": 145700, "SOUTH": 6397700, "MIDDLE": 6399800, "NORTH": 6402100}),
+    # west and south of Grimmered (T70)
+    "west": ((-4330, -4700, -4180, -3034), {"WEST": 143500, "EAST": 144000, "SOUTH": 6393800, "MIDDLE": 6394700, "NORTH": 6395800}),
+    "southcorner": ((-4180, -4700, -4000, -4480), {"WEST": 143600, "EAST": 144100, "SOUTH": 6393800, "MIDDLE": 6394300, "NORTH": 6394700}),
 }
 AROUND = 90       # m: the biggest house reaches so far out of this
 LEAST = 12        # m2: smaller ones are left out
@@ -38,13 +42,20 @@ GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 49
         # south-west: vehicles on the motorway and in a car park, a yard, a plot without its house, a sandpit
         (-40023, -30853), (-40652, -31267), (-18260, -42676), (-18199, -42699), (-16347, -43083), (-20703, -43646), (-40486, -36727),
         # north: lorries and yards at a depot, a drive, a field, a football pitch, a lorry and stacks of containers among the works by the river
-        (12446, 26706), (12539, 26532), (13668, 26652), (-4097, 25948), (10567, 25645), (14864, 25417), (15059, 25523), (10099, 25483)}
+        (12446, 26706), (12539, 26532), (13668, 26652), (-4097, 25948), (10567, 25645), (14864, 25417), (15059, 25523), (10099, 25483),
+        # north-west: lawns, playgrounds, a school's pitches, car parks and yards
+        (-39281, 28565), (-42856, 30982), (-40593, -81), (-40742, 16867), (-44392, 9468), (-33672, 27312), (-35190, 30688), (-42465, 16459), (-32605, 27194),
+        (-30896, 27554), (-33874, 29416), (-27498, 27707), (-39065, 26463), (-41883, 16130), (-42392, 15340), (-42186, 9670), (-43781, 9273), (-43109, 5532),
+        (-40372, 2243), (-41377, -3873), (-41539, -5286), (-44541, -5933), (-44835, -6769), (-39871, 19929)}
 # Heights in dm, judged by the shadows in that photo, for low houses that got too much from their size: a parking deck, a sports hall, two of one storey, a garden on a deck.
 LOW = {(45652, 18724): 30, (42983, 8781): 85, (45252, 7852): 28, (45123, 7471): 35, (45046, 6941): 35,
        # south-west: three rows like the measured ones beside them
        (-40779, -36862): 41, (-40105, -37190): 41, (-41270, -37763): 41,
        # north: a canopy of white sheet, two villas
-       (10945, 25616): 45, (6926, 25986): 45, (6965, 25731): 45}
+       (10945, 25616): 45, (6926, 25986): 45, (6965, 25731): 45,
+       # north-west: three parking decks, an open steel frame, a gym, and small houses and annexes
+       (-42466, 31331): 30, (-43259, 26415): 30, (-41494, 14189): 30, (-40918, 14984): 28, (-35690, 30810): 28, (-43601, 9233): 30, (-41006, 7398): 45,
+       (-39620, 30695): 96, (-28513, 28603): 58, (-28573, 28584): 58, (-28639, 28570): 58, (-44060, 28799): 90}
 OPEN = {(10945, 25616)}  # a roof on posts that the map has as a house: canopies.js draws it
 TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
 
@@ -103,6 +114,12 @@ def beyond(b, area):
     return within(area, *middle(b)) and not in_city(outline(b))
 
 
+def behind(area, middles):
+    """The place in a list behind the last house of the city in the strip, or beside it if it has none."""
+    wide = (area[0] - AROUND, area[1] - AROUND, area[2] + AROUND, area[3] + AROUND)
+    return max([i for i, at in enumerate(middles) if within(area, *at)] or [i for i, at in enumerate(middles) if within(wide, *at)]) + 1
+
+
 def outline(b):
     """The outline of a house, m."""
     return shapely.Polygon([(x / 10, y / 10) for x, y in zip(b["r"][0][::2], b["r"][0][1::2])])
@@ -123,24 +140,27 @@ def place(raw, data, name):
         elif outline(b).area < heights.HUT:  # a shed is low, whatever its class says
             b["h"] = min(b["h"], 25)
         low = LOW.get(tuple(b["r"][0][:2]))
-        if low:
+        if low and i not in measured:  # two outlines can begin at one corner: a tower and its annex
             b["h"] = low
             b.pop("g", None)  # or set_heights.py would guess it anew
         b["new"] = 1  # so that no house of the city gets another number: see pack.py
 
     path = data / "buildings.json"
-    # split_blocks.py may have cut houses that stand across the edge. Their pieces go with the whole house, on whichever side of the line they lie.
+    # split_blocks.py may have cut houses that stand across the edge or across the line to the next strip. Their pieces go with the whole house, on whichever side they lie.
     whole = [proj_geom(shapely.from_wkb(g)) for g in pq.read_table(source, columns=["geometry"])["geometry"].to_pylist()]
-    whole = [g for g in whole if g.overlaps(CLIP)]
+    whole = [g for g in whole if g.overlaps(CLIP) or g.overlaps(shapely.box(*area))]
     across = shapely.STRtree(whole)
+
+    def is_mine(house):
+        return within(area, *house.centroid.coords[0]) and not in_city(house)
 
     def strip(b):
         house = across.query(outline(b).representative_point(), predicate="within")
-        return not in_city(whole[house[0]]) if len(house) else beyond(b, area)
+        return is_mine(whole[house[0]] if len(house) else outline(b))
 
     city = [b for b in json.loads(path.read_text())["buildings"] if not strip(b)]
     # Behind the last house by the edge, not at the end of the file, where others add theirs.
-    at = max(i for i, b in enumerate(city) if within(area, *middle(b))) + 1
+    at = behind(area, [middle(b) for b in city])
     pack.write_layer(path, {"buildings": city[:at] + new + city[at:]})
     print(f"{len(new)} houses, {len(measured)} measured")
 
@@ -152,8 +172,12 @@ def roofs(raw, data, name):
     bbox = (*lonlat(area[0] // tile * tile, area[1]), *lonlat(area[2] + AROUND, area[3]))
     photo = roof_colours.Photo(roof_colours.fetch(raw / "orto", {"origin": ORIGIN, "bbox": bbox}))
     known = {tuple(r["p"]) for r in colours["roofs"]}
-    # Those of the strip, and the pieces of a block by the edge that have no colour yet.
-    mine = [b for b in layer["buildings"] if beyond(b, area) or within(area, *middle(b)) and roof_colours.middle_m(b) not in known]
+
+    def uncoloured_by_edge(b):
+        """Whether this is a piece of a block by the edge that has no colour yet."""
+        return within(area, *middle(b)) and CLIP.exterior.distance(outline(b)) < AROUND and roof_colours.middle_m(b) not in known
+
+    mine = [b for b in layer["buildings"] if beyond(b, area) or uncoloured_by_edge(b)]
     strip = roof_colours.strips(mine, photo)
     old = {roof_colours.middle_m(b) for b in mine}
     city, new = [r for r in colours["roofs"] if tuple(r["p"]) not in old], []
@@ -165,7 +189,7 @@ def roofs(raw, data, name):
         if "rs" not in b and (beyond(b, area) or "ro" not in b):
             b["ro"] = "pitched" if b["c"] == "detached" or col[0] > col[2] * TILED else "flat"
     pack.write_layer(data / "buildings.json", layer)
-    at = max(i for i, r in enumerate(city) if within(area, *r["p"])) + 1
+    at = behind(area, [r["p"] for r in city])
     pack.write_layer(data / "roofs.json", {"roofs": city[:at] + new + city[at:]})
     print(f"{len(mine)} roofs")
 

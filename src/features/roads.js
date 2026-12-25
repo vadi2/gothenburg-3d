@@ -6,7 +6,7 @@ import { pathRise } from '../core/path-rise.js';
 import { COLORS } from '../core/landuse-mesh.js';
 import { ROAD_WIDTH, isHighway, isRamp, roadWidth } from '../core/road-width.js';
 import { halfAt, roadTapers, tapered } from '../core/road-taper.js';
-import { settStreet, squareRed, STONE_RED, stoneStreet, walkingArea, walkingOnly } from '../core/street-stone.js';
+import { carriagewayRed, settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
 import { EDGING, gardenPath, inGarden, seminaryPath } from '../core/garden.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
@@ -39,6 +39,8 @@ export default {
     const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns), rise = pathRise(segments, ctx.bridges?.owns);
     ctx.pathRise = rise.at; // how much higher a cycle path lies by a kerb
 
+    const onSquare = (x, z) => { const on = squares(x, z); return on?.r > 0.7 ? null : on; }; // not in a yard of gravel
+
     for (const s of segments) {
       if (s.tu) continue; // tunnels are underground (Götatunneln etc.)
       const drive = s.t === 'road' && s.e && !s.br && DRIVEWAYS.has(s.c), xz = flatToXZArray(s.p);
@@ -47,7 +49,7 @@ export default {
       const y = s.br && !deck && (s.t !== 'rail' || s.c === 'tram') && s.c !== 'cycleway' ? 0.25 : 0; // bridges: slight lift, but no step for bikes
       if (s.t === 'road') {
         const taper = tapers.has(s) ? tapered(s, xz, tapers.get(s)) : null; // never a deck: lines is just [xz]
-        const w = roadWidth(s), setts = settStreet(s), rows = !setts && stoneStreet(s);
+        const w = roadWidth(s), setts = settStreet(s), rows = setts ? 0 : carriagewayRed(s); // of a carriageway: 0 for asphalt
         const isPath = PATHS.has(s.c) || (setts && walkingOnly(s)); // ends where the asphalt of another street begins
         const climbs = !s.br && (s.c === 'cycleway' || (s.c === 'path' && !!s.w)); // a path of known width (for bikes, or measured in a park): by a kerb it lies ctx.pathRise higher
         const top = climbs && isPath ? SLAB_Y : isPath ? PATH_Y : (s.c === 'cycleway' ? CYCLE_Y : ROAD_Y) + y; // a path on a deck must not cover the streets there
@@ -63,7 +65,7 @@ export default {
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
             for (const run of splitRuns(line, onWalk)) if (!run.on) roads.push({ xz: run.xz, ...(!s.br && rise.shape(run.xz, w)), width: w, y: top, color, tips: s.e });
           } else if (setts) paths.push({ xz: line, width: w, y: isPath ? top : top - 0.004, colors: laid(line, squares, plaza, STONE_RED[setts]) }); // where it meets asphalt, that lies on top
-          else if (rows && !DRIVEWAYS.has(s.c)) paths.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top - 0.004, colors: laid(taper?.xz ?? line, nowhere, plaza, STONE_RED.rows), tips: s.e });
+          else if (rows && !DRIVEWAYS.has(s.c)) paths.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top - 0.004, colors: laid(taper?.xz ?? line, nowhere, plaza, rows), tips: s.e });
           else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });
           else if (isPath && s.br && squares((line[0] + line[line.length - 2]) / 2, (line[1] + line[line.length - 1]) / 2)?.r === STONE_RED.kuggen) continue; // Kuggen's closed footbridges (landmarks/kuggen.js) leave no path on the ground
           else if (s.c === 'steps' && !s.br) later.push(() => { // features/stairs.js puts the stones on it
@@ -77,8 +79,11 @@ export default {
             if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end) trodden(ctx, line, end, w, paths);
             if (rows) { // at heights that asphalt drives don't have
               const round = rounded(line);
-              paths.push({ xz: round, width: w, y: DRIVE_Y - 0.0025 - 0.005 * (paths.length % 3), colors: laid(round, nowhere, plaza, STONE_RED.rows), tips: s.e });
-            } else roads.push({ ...footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
+              paths.push({ xz: round, width: w, y: DRIVE_Y - 0.0025 - 0.005 * (paths.length % 3), colors: laid(round, rows === STONE_RED.rows ? nowhere : onSquare, plaza, rows), tips: s.e });
+            } else later.push(() => { // once all streets are known
+              const clear = offTheStones(ctx, s, line);
+              if (clear) roads.push({ ...footpath(ctx, clear, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
+            });
           }
           else {
             roads.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top, color, tips: s.e });
@@ -105,7 +110,7 @@ export default {
 
     for (const add of later) add();
     for (const { stone, ...b } of bends(ends)) { // just under the streets that meet there
-      if (stone) paths.push({ ...b, y: ROAD_Y - 0.008, colors: laid(b.xz, nowhere, plaza, STONE_RED.rows) });
+      if (stone) paths.push({ ...b, y: ROAD_Y - 0.008, colors: laid(b.xz, nowhere, plaza, stone) });
       else roads.push({ ...b, y: ROAD_Y - 0.008, color: asphalt });
     }
     for (const b of bends(cycleEnds)) if (!onWalk(b.xz[2], b.xz[3])) roads.push({ ...b, ...rise.shape(b.xz, b.width), y: CYCLE_Y - 0.004, color: cycle });
@@ -160,10 +165,48 @@ function bends(streets) {
     if (arms.some((c) => c !== a && c !== b && c.ux * ox + c.uz * oz > 0.3 * Math.hypot(ox, oz))) continue;
     const width = Math.min(a.width, b.width), l = width / 2 * Math.tan(turn / 2) + 0.3, s = 0.05 / Math.hypot(b.ux - a.ux, b.uz - a.uz);
     const mx = (b.ux - a.ux) * s, mz = (b.uz - a.uz) * s; // two half turns instead of one sharp corner
-    out.push({ xz: Float64Array.of(a.x + a.ux * l, a.z + a.uz * l, a.x - mx, a.z - mz, a.x + mx, a.z + mz, a.x + b.ux * l, a.z + b.uz * l), width, stone: a.stone && b.stone });
+    out.push({ xz: Float64Array.of(a.x + a.ux * l, a.z + a.uz * l, a.x - mx, a.z - mz, a.x + mx, a.z + mz, a.x + b.ux * l, a.z + b.uz * l), width, stone: b.stone && a.stone });
   }
   return out;
 }
+
+/** An asphalt drive s without the ends that lie on a street of setts or pavers, where they would show: they begin in its middle. Null if nothing is left. */
+function offTheStones(ctx, s, line) {
+  const on = (x, z) => { // the filter hook visits every road around
+    let hit = false;
+    ctx.nearestRoad(x, z, 12, (seg) => {
+      if (!hit && seg.way !== s && !seg.bridge && !PATHS.has(seg.cls) && (settStreet(seg.way) || carriagewayRed(seg.way))) hit = beside(seg.xz, seg.width / 2 - 0.05, x, z);
+      return false;
+    });
+    return hit;
+  };
+  for (const end of [1, 2]) {
+    if (s.e & end) continue; // loose: it leads to no street
+    const p = end === 1 ? line.slice() : backwards(line);
+    let i = 0, from = 0, to = 0; // the drive leaves the stones on piece i, between these shares of it
+    const at = (k) => on(p[i] + (p[i + 2] - p[i]) * k, p[i + 1] + (p[i + 3] - p[i + 1]) * k);
+    for (; i + 3 < p.length; i += 2, from = 0) {
+      const step = Math.min(1, 0.25 / Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]));
+      for (to = step / 2; to < 1 && at(to); to += step) from = to;
+      if (to < 1) break;
+    }
+    if (i + 3 >= p.length) return null;
+    if (!i && !from) continue; // the stones end where it begins
+    for (let k = 0; k < 5; k++) { const half = (from + to) / 2; if (at(half)) from = half; else to = half; }
+    p[i] += (p[i + 2] - p[i]) * from; p[i + 1] += (p[i + 3] - p[i + 1]) * from;
+    line = end === 1 ? p.slice(i) : backwards(p.slice(i));
+  }
+  return line;
+}
+/** Is x,z within r metres of the line, and not beyond its ends? Ribbons end square there. */
+function beside(xz, r, x, z) {
+  for (let i = 0; i + 3 < xz.length; i += 2) {
+    const dx = xz[i + 2] - xz[i], dz = xz[i + 3] - xz[i + 1], u = (x - xz[i]) * dx + (z - xz[i + 1]) * dz;
+    if ((i || u >= 0) && (i + 5 < xz.length || u <= dx * dx + dz * dz) && distSqToSegment(x, z, xz[i], xz[i + 1], xz[i + 2], xz[i + 3]) < r * r) return true;
+  }
+  return false;
+}
+const backwards = (xz) => { const out = xz.slice(); for (let i = 0, j = xz.length - 2; j >= 0; i += 2, j -= 2) { out[i] = xz[j]; out[i + 1] = xz[j + 1]; } return out; };
 
 const nowhere = () => null; // no square: a carriageway keeps its own stones across one
 /** A colour for every piece of a pedestrian street: its setts follow the street, or the square it crosses. */

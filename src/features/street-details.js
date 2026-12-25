@@ -4,10 +4,12 @@
 // Nothing here is visible from high up, so nothing is built at load time:
 //  - kerbs, pavements and painted markings are merged per TILE and built lazily around the camera;
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
+import { beforeWall } from '../landmarks/flood-wall.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { streetIndex, along, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
+import { streetIndex, along, bareSide, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
+import { streetY } from '../core/street-height.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
@@ -329,7 +331,7 @@ const OPEN = 4, STEP_W = 1.8, MAX_STEPS = 3, WIDE_STEPS = 8;
 const BACK_Y = 0.12, OPEN_Y = 0.05; // the back of a wide footway, just above the paths; and where the paving ends in the open
 const ROWS = 0.25; // m, two rows of setts
 const GRANITE = [0.7, 0.69, 0.66], PAVING = [0.74, 0.73, 0.7]; // tints of the pavement texture
-const SIDES = { haga: [0.78, 0.7, 0.6], dark: [0.62, 0.6, 0.58], slabs: [0.95, 0.9, 0.82], mixed: [0.66, 0.66, 0.66] }, GUTTER = [0.6, 0.55, 0.48], SMOOTH = [0.7, 0.68, 0.65], SLABS = [0.84, 0.81, 0.76]; // in streets of setts: up to the wall, the gutter, and lines of slabs
+const SIDES = { haga: [0.78, 0.7, 0.6], dark: [0.62, 0.6, 0.58], slabs: [0.95, 0.9, 0.82], mixed: [0.66, 0.66, 0.66], pavers: [0.8, 0.78, 0.76], paversRed: [0.82, 0.66, 0.6], paversSand: [0.92, 0.84, 0.72] }, GUTTER = [0.6, 0.55, 0.48], SMOOTH = [0.7, 0.68, 0.65], SLABS = [0.84, 0.81, 0.76]; // in streets of setts: up to the wall, the gutter, and lines of slabs
 
 // Avenyn from the kerb to the houses, after docs/reference/streets-and-paving.md: [stone, width in m, tint]
 const WIDE_STRIPS = [['setts', 4.2], ['slabs', 2.8, SLABS], ['setts', ROWS], ['granite', 0.9, SLABS], ['setts', 0.6], ['slabs', 99, SLABS]];
@@ -370,6 +372,8 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   if (walk && p.setts) return NONE;
   // Two carriageways that meet between a pair of tram tracks: one street, no kerb between the tracks.
   if ([near - 1.6, near + 1.6].every((d) => streets.covering(qx(d), qz(d), M_RAIL)) && streets.covering(qx(near + 1.6), qz(near + 1.6), CARS)) return NONE;
+  const bare = bareSide(p, x, z, ex, ez);
+  if (bare === 2) return NONE;
   let state = walk || crossings.near(x, z, 2) ? DROPPED : FULL;
   for (const d of [near, mid, far]) {
     if (streets.covering(qx(d), qz(d), M_CUT)) { state = KERB_ONLY; break; }
@@ -381,7 +385,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   }
   // Collision queries are the expensive part, so they come last.
   if (ctx.blockedAt(qx(near), qz(near))) return NONE;
-  if (ctx.bays?.bare(qx(near), qz(near))) return state === DROPPED ? NONE : KERB_ONLY; // a car park right behind the kerb, open where its lanes come out
+  if (bare || ctx.bays?.bare(qx(near), qz(near))) return state === DROPPED ? NONE : KERB_ONLY; // grass or a car park right behind the kerb, open where its lanes come out
   if (state === KERB_ONLY) return state;
   // A wide footway runs on to the houses, past trees and terraces, or as far as nothing else is paved.
   if (p.wide) {
@@ -518,13 +522,13 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
   }
   function ground(t) {
     const f = frame(t);
-    return ctx.heightAt(f[0] + f[2] * p.hw, f[1] + f[3] * p.hw);
+    return streetY(ctx, f[0] + f[2] * p.hw, f[1] + f[3] * p.hw);
   }
 
   function emitRun(t0, t1, st) {
     const A = frame(t0), B = frame(t1), va = (p.from + t0 * p.len) / PAVE.size, vb = (p.from + t1 * p.len) / PAVE.size;
     const { ky, py, width, from, fall, top } = profile(p, st), hw = p.hw, back = hw + KERB_W, edge = back + width;
-    const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, ctx.heightAt(x, z) + y, z]; };
+    const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, streetY(ctx, x, z) + y, z]; };
     const nx = -p.uz * side, nz = p.ux * side; // away from the road
     const strip = (d0, y0, d1, y1, nrm, c, u0, u1) =>
       quad(out, pt(A, d0, y0), pt(B, d0, y0), pt(B, d1, y1), pt(A, d1, y1), nrm, c, [u0, va, u0, vb, u1, vb, u1, va].map((q, i) => (i % 2 ? q : q / PAVE.size)));
@@ -550,7 +554,8 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
     } else if (p.setts === 'slabs') lay('granite', 0, width);
     else if (p.setts === 'mixed') { // slabs, with a band of two rows of setts between every two
       for (let d = 0; d < width; d += 1.12) { lay('granite', d, Math.min(width, d + 0.9), SLABS); if (d + 0.9 < width) lay('setts', d + 0.9, Math.min(width, d + 1.12)); }
-    } else if (p.setts) lay('setts', 0, width);
+    } else if (p.setts?.startsWith('pavers')) lay('slabs', 0, width);
+    else if (p.setts) lay('setts', 0, width);
     else if (p.granite ??= inInnerCity(p.ax, p.az) ? 1 : -1, p.granite > 0) {
       // The Gothenburg footway: lines of long granite slabs with small setts between them and on both sides.
       let done = 0;
@@ -605,7 +610,7 @@ function bend(ctx, streets, crossings, p, x, z, out) {
     const w = from + gap * k, hw = mix(a.hw, b.hw, k), width = mix(a.width, b.width, k), py = mix(a.py, b.py, k), low = mix(a.open ? Math.min(a.py, OPEN_Y) : a.py, b.open ? Math.min(b.py, OPEN_Y) : b.py, k);
     return { ex: Math.cos(w), ez: Math.sin(w), hw, width, ky: mix(a.ky, b.ky, k), top: (d) => mix(py, low, Math.min(1, Math.max(0, (d - 0.4) / Math.max(0.1, width - 0.4)))) };
   };
-  const pt = (c, d, y) => { const px = x + c.ex * d, pz = z + c.ez * d; return [px, ctx.heightAt(px, pz) + y, pz]; };
+  const pt = (c, d, y) => { const px = x + c.ex * d, pz = z + c.ez * d; return [px, streetY(ctx, px, pz) + y, pz]; };
   for (let i = 0; i < steps; i++) {
     const A = cut(i / steps), B = cut((i + 1) / steps), backA = A.hw + KERB_W, backB = B.hw + KERB_W, wide = Math.max(A.width, B.width);
     const long = (gap / steps) * (A.hw + wide / 2), va = 0, vb = long / size, outwards = [A.ex + B.ex, 0, A.ez + B.ez], inwards = [-outwards[0], 0, -outwards[2]], up = [0, 1, 0];
@@ -633,7 +638,7 @@ function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }
   const rise = (x, z) => riseOn(ctx, p, x, z);
   const offAt = (t) => o0 + ((to - o0) * t) / p.len;
   const stop = (t) => { const off = offAt(t); return streets.unpainted(p, p.ax + p.ux * t + rx * off, p.az + p.uz * t + rz * off, gap === 0); };
-  const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, ctx.heightAt(px, pz) + y + (p.kind === CYCLE ? rise(px, pz) : 0), pz]; };
+  const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, streetY(ctx, px, pz) + y + (p.kind === CYCLE ? rise(px, pz) : 0), pz]; };
   for (let k = Math.floor(p.from / step); k * step < p.from + p.len; k++) {
     const from = Math.max(0, k * step - p.from), end = Math.min(p.len, k * step + dash - p.from), tm = (from + end) / 2;
     if (end - from < (gap ? (p.newLanes && from === 0) || (p.lastLanes && end === p.len) ? 1 : 0.3 : 0.01)) continue; // no stub of a dash where the lanes change
@@ -660,7 +665,7 @@ function stopLines(ctx, streets, { x, z, p }, wear, flat) {
   const from = p.ow ? 0.25 - p.hw : 0.15, to = p.hw - 0.25;
   for (const dir of p.ow ? [p.ow === 1 ? 1 : -1] : [1, -1]) {
     const ux = p.ux * dir, uz = p.uz * dir;
-    const pt = (r, b) => { const px = x - uz * r - ux * b, pz = z + ux * r - uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + LIFT, pz]; };
+    const pt = (r, b) => { const px = x - uz * r - ux * b, pz = z + ux * r - uz * b; return [px, streetY(ctx, px, pz) + ROAD_Y + LIFT, pz]; };
     // Only for traffic coming towards the junction: the street must run straight on for a bit before the line.
     const straight = [3, 7, 11].every((b) => {
       const [qx, , qz] = pt((from + to) / 2, b), o = streets.covering(qx, qz, M_MAJOR);
@@ -725,6 +730,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
     for (let i = 0; i < flat.length; i += 2) {
       if (i % 300 === 298) yield;
       let x = flat[i] / 10, z = -flat[i + 1] / 10;
+      if (cls === 'waste_basket') [x, z] = beforeWall(x, z);
       const p = streets.nearest(x, z, 25, CARS);
       let rot = hash01(i) * Math.PI * 2;
       if (p) {
