@@ -38,6 +38,8 @@ import * as annedalSlabs from './annedalSlabs.js';
 import * as konstepidemin from './konstepidemin.js';
 import * as hangmattan from './hangmattan.js';
 import * as hogsbo from './hogsbo.js';
+import * as beyondHogsbo from './beyond-hogsbo.js';
+import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
@@ -144,6 +146,8 @@ const DISTRICTS = [
   gubbero,
   guldheden,
   hogsbo,
+  hogsbotorp,
+  beyondHogsbo,
   hogsbohojd,
   kalltorp,
   karlJohanstorget,
