@@ -19,8 +19,8 @@ Nygata 24 its golden brick and striped arches (it still lacks a floor, the corne
 - **Hertziahuset** (-392,-75 facing east): a flat-roofed box of dark red-brown brick, `#3f302d` with windows, no domes, no arcade.
 - **Court of appeal** (-425,40 facing east): five even floors, grey-white, green roof, no portico. The colour is close.
 - **Residenset** (-385,72 facing south): hand-built by the landmarks task with a pediment, but **yellow with a blue roof** instead of pale pink with a black-green one.
-- **Customs house** (-388,40 facing north-northwest): hand-built, yellow with stripes, pediment and clock. Close to the photo in kind.
-- **Norra Hamngatan** (-330,112 facing east): white and cream fronts, like the photos.
+- **Customs house** (-388,40 facing north-northwest): hand-built, yellow with stripes, pediment and clock. **Wrong**: the real one is yellow-brown brick in parts of three heights, without pediment or clock, see [The river front](river-front.md).
+- **Norra Hamngatan** (-330,112 facing east): white and cream fronts, like the photos; at the west end two houses differ, see [The river front](river-front.md).
 - **Vasagatan's corner** (-242,1070 facing southeast): beige plaster over a grey stone ground floor with arches, a good match in kind; the corner balconies are missing.
 - **Gårda, Fabriksgatan** (1638,893 facing north): yellow boards over red brick on the right side, as in the photo, but freshly painted, with a restaurant in the
   ground floor. The other side is a smooth grey plaster wall with hardly a window at street level.
@@ -70,17 +70,17 @@ Seen [vastlanken], summer and spring sun.
 | House | Centre x,z | Walls | Roof, details |
 |---|---|---|---|
 | Hertziahuset, Packhusplatsen 2, 1901 | -314,-74 | **Orange-brown brick** `#c79e88` sun over two floors of grey-brown granite `#7c6867`; five floors and an arcade of small arches under the eaves | Copper `#9daba7` to `#c1d5cf`: dome with lantern in the middle, a green dome on each corner, long skylights; six flagpoles |
-| Packhusplatsen 3, 1942 | -331,-17 | Smooth granite slabs, five floors, plain grid of windows | |
+| Packhusplatsen 3, 1942 | -331,-17 | Smooth pale grey granite slabs `#949494` cloud, five floors, plain grid of windows | Copper, low, hipped; long narrow balcony on the third floor; the yellow brick flats beside it: [Round Kronhusparken](kronhusparken-smedjegatan.md) |
 | Court of appeal, "Broströmia", Packhusplatsen 6, 1920s | -343,60 | **White plaster** `#e5dad3` over a ground floor of pink-grey stone `#b49b91` | Portico with columns and a balcony; row of small windows under the eaves; green copper vents on a low roof |
-| Customs and warehouse, 1864–66 | -442,-49 | Yellow brick `#dacaba` sun, `#95887a` shade, round-arched windows, low wing with large arches | Pale zinc `#eeefed`, hipped |
+| Customs and warehouse, 1864–66 | -442,-49 | Yellow brick `#dacaba` sun, `#95887a` shade, round-arched windows, low wing with large arches; part by part in [The river front](river-front.md) | Pale zinc `#eeefed`, hipped |
 | Residenset, Södra Hamngatan 1, 1650 | -407,162 | **Pale pink plaster** `#efe0d5` sun, the wing beside it light grey `#bab0b0`; three floors | Black-green sheet with chimneys, round-arched stone doorway, flag |
-| Wijkska huset, Lilla Torget, 1851 | -336,174 | White, five floors | **White round tower** on the corner |
+| Wijkska huset, Lilla Torget, 1851 | -336,174 | White, five floors | **White round tower** on the corner, flat brim, hardly a cone: [The river front](river-front.md) |
 | Sankt Eriksgatan 4, 1871 | -142,-260 (o) | Grey-white plaster `#777476` shade, three floors, four flat pilasters in the middle | Wine-red chimneys, low roof; four shop windows with dark awnings in arched openings |
 | Sankt Eriksgatan 3, 1871 | -179,-261 (o) | Yellow patterned brick `#837975` shade, two floors on a high cellar | Red roof with one long strip of dormers |
 | Kvarnberget, 1903–04 | -241,-200 (o) | Yellow brick with **red-brown bands** `#e7d2c5` sun, stacks of small dark balconies | Stands on **bare rock** `#95857a` with bushes, above a concrete retaining wall `#d2bfb1` with a white railing |
 | Navigation school, 1862 and 1916 | -262,-159 (o) | Red brick on granite | High tower with clocks, masts |
 
-Along Norra Hamngatan west of Smedjegatan nearly all fronts are white or cream, four to five floors, with even rows of windows.
+Along Norra Hamngatan west of Smedjegatan nearly all fronts are white or cream, four to five floors, with even rows of windows; next to the court of appeal one is yellow ochre, and one is of about 1960 ([The river front](river-front.md)).
 
 ## Gårda
 Seen [garda], cloudy, 2017.

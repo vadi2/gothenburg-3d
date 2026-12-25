@@ -222,7 +222,7 @@ export function* createWear(ctx, streets) {
       const s = (k / n) * p.len, e = ((k + 1) / n) * p.len;
       const under = [s + 0.05, e - 0.05].map((t) => [-1.1, 1.1].map((d) => streets.covering(...at(p, t, d), CARS))).flat();
       if (!under.every(Boolean)) continue;
-      const setts = !!under[0].setts || pointInRing(...at(p, (s + e) / 2, 0), OLD_TOWN);
+      const setts = under[0].stone || pointInRing(...at(p, (s + e) / 2, 0), OLD_TOWN);
       if (runs.at(-1)?.[1] === s) runs.at(-1)[1] = e; else runs.push([s, e]);
       if (beds.at(-1)?.[1] === s && beds.at(-1)[2] === setts) beds.at(-1)[1] = e; else beds.push([s, e, setts]);
       if (!setts) between(p, s, e, out, crossings);
@@ -309,7 +309,7 @@ export function* createWear(ctx, streets) {
   /** Wheel tracks, seams, patches, manholes on one piece of street. */
   function street(p, out) {
     if (p.kind !== MAJOR) return;
-    if (p.setts) return manholes(p, out);
+    if (p.stone) return manholes(p, out);
     const step = 6, highway = p.lanes, lanes = highway ? Array.from({ length: highway.lanes }, (_, i) => highway.off + (i + 0.5 - highway.lanes / 2) * highway.lane) : p.driven?.at ?? [0];
     // Every street has its age: a third are new enough to be whole, and some have had their cracks sealed with tar.
     const age = Math.max(0, hash01(`age${p.id}`) * 1.5 - 0.5), sealed = hash01(`tar${p.id}`) < 0.3;
