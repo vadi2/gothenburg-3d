@@ -5,8 +5,8 @@ Source: Ortofoto 2017, 2019, 2021, 2023 and 2025 by Göteborgs Stad, CC0, all ta
 Writes garden-paving.json: {areas: [[x, y, x, y, ...]], paved: [[kind, outer ring, holes...]]} in decimetres; kind 0: asphalt, 1: slabs or concrete.
 A pixel counts as paved if it is neither green nor brown over the years: a lawn that is worn in one spring is green in another, and a car stands on a
 drive only now and then. The photos are too coarse for the edges, so rectangles square to the house are fitted to these pixels, as large as pays:
-each has to begin at a house or a street, or at another one. To add a district of src/ui/map/districts.js, put its name in DISTRICTS and run this
-with that name: the others then stay as they are. If two pull requests that did so conflict in the .json, take the one from main and do the same again.
+each has to begin at a house, a street or a cycle path, or at another one. To add a district of src/ui/map/districts.js, put its name in DISTRICTS and run this
+with that name: the others then stay as they are. If two pull requests that did so conflict, keep the names of both in DISTRICTS and PART, take the .json from main and do the same again.
 """
 import json, math, pathlib, re, sys, urllib.request
 
@@ -97,11 +97,13 @@ def main(raw="data-raw", out="public/data", *names):
     load = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
     outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT.parent / "src/ui/map/districts.js").read_text(encoding="utf-8")))
     assert set(names) <= set(DISTRICTS), names
-    whole = {n: shapely.Polygon(np.reshape([int(v) for v in outlines[n].split(",")], (-1, 2)) * [1, -1]) for n in DISTRICTS}
-    land = {n: a.intersection(shapely.box(*PART[n])) if n in PART else a for n, a in whole.items()}
+    land = {n: shapely.Polygon(np.reshape([int(v) for v in outlines[n].split(",")], (-1, 2)) * [1, -1]) for n in DISTRICTS}
+    for n, box in PART.items():
+        land[n] &= shapely.box(*box)
     areas = [land[n] for n in names or DISTRICTS]
     houses = [(b.get("c"), shape(b["r"])) for b in load("buildings", "buildings") if b.get("c") != "roof"]
-    lanes = [line(s).buffer(WIDTH.get(s["c"]) or s["w"] / 20, cap_style="flat") for s in load("roads", "segments") if (s["c"] in WIDTH or s["c"] == "cycleway" and s.get("w")) and not s.get("tu") and len(s["p"]) >= 4]
+    half = lambda s: s["w"] / 20 if s["c"] == "cycleway" and s.get("w") else WIDTH.get(s["c"])  # m; a cycle path has its own width, in decimetres
+    lanes = [line(s).buffer(half(s), cap_style="flat") for s in load("roads", "segments") if half(s) and not s.get("tu") and len(s["p"]) >= 4]
     other = [shape(a) for a in load("car-parks", "areas")] + [shape(a["r"]) for a in load("landuse", "landuse") if a["c"] in {"pitch", "playground", "cemetery", "grave_yard"}] + [shape(a["r"]) for a in load("rocks", "rocks")] + [shape(a["r"]) for a in load("trees", "woods")]
     found = []
     for area in areas:
@@ -157,7 +159,7 @@ def main(raw="data-raw", out="public/data", *names):
         rows += [r for r in load("garden-paving", "paved") if not within.contains(shapely.Polygon(ring(r[1]) / 10).representative_point())]
     rows.sort()
     assert all(shapely.Polygon(ring(r[1]), [ring(h) for h in r[2:]]).is_valid for r in rows)  # not shape(): that repairs them
-    print(len(rows), "areas,", [round(sum(shapely.Polygon(np.reshape(r[1], (-1, 2)) / 10).area for r in rows if r[0] == k)) for k in range(2)], "m2")
+    print(len(rows), "areas,", [round(sum(shapely.Polygon(ring(r[1]) / 10).area for r in rows if r[0] == k)) for k in range(2)], "m2")
     (out / "garden-paving.json").write_text(in_lines({"areas": [dm(a.exterior) for a in land.values()], "paved": rows}))
 
 
