@@ -132,7 +132,7 @@ const HOUSES = {
 const WINGS = [[-3869, 3608, -3880, 3608], [-3957, 3295, -3960, 3287], [-3960, 3302, -3960, 3287]];
 
 const shapeOf = (roof) => { if (roof === 'flat') return 'flat'; return roof.startsWith('W Hip') ? 'hipped' : 'gabled'; };
-const readAt = (at, x, z) => { for (const dx of [0, -1, 1]) for (const dz of [0, -1, 1]) { const k = at.get(`${Math.round(x) + dx},${Math.round(z) + dz}`); if (k) return k; } };
+export const readAt = (at, x, z) => { for (const dx of [0, -1, 1]) for (const dz of [0, -1, 1]) { const k = at.get(`${Math.round(x) + dx},${Math.round(z) + dz}`); if (k) return k; } };
 
 const RING = DISTRICTS.find(([name]) => name === 'Grimmered')[1];
 const beyond = (x, z) => x < -3560 && z > 3029 && (x < -3971 || z > 4140); // the villas that pipeline/beyond_edge.py brings in: those that are not in grimmered-edge.js or grimmered-west.js get wings by the outline

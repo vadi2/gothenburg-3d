@@ -25,6 +25,10 @@ Book and photo are copyright: for reading only.
 - Garages take the colour of the nearest home: a guess.
 - **Ridges, gables and dormers:** read by eye, house by house, off the city's aerial photo of 2025, for every home without a flat roof: 285 have more than one ridge, a ridge
   across the house, dormers, or are hipped or a pyramid (`src/buildings/districts/grimmered-roofs.js`). Places and widths are good to about half a metre. **Guesses:** how steep they are, how high a dormer stands, and its colour.
+- **Chimneys and roof windows:** read by eye, house by house, off the city's aerial photo of 2025 for 458 of the 478 homes north of z 3650 (`src/buildings/districts/grimmered-tops.js`): 444 chimneys,
+  154 roof windows, 33 larger windows, sheets and roof terraces. On the photo the roofs lean about a metre away from their outlines; that was measured for each house and taken off, and places are good to about
+  half a metre. 50 roofs have nothing on them. A little over half of the chimneys are white or pale, a quarter is brick, the rest grey. **Guesses:** how high they stand, and small dark marks that could be a vent
+  or a narrow chimney. **Left out:** 20 homes: the rows, which have lists of their own, one under scaffolding, three under trees.
 - **Windows up in the gables:** a guess for every house, one or two as they fit. From above the gables are not seen, but nearly all of these roofs have an attic with rooms.
 
 ## Rows and groups
@@ -50,7 +54,7 @@ Every home of 45 m² or more, 549 of them, was compared with the aerial photo of
 - **Read by eye:** solar panels on 43 roofs. Tall houses lean over in the photo, by up to 2 m; each field is moved back by what its own roof has slid from the outline of the house. After that a field is good to about half a metre. How many panels a field has **was not counted**. Not drawn, because the shared tool has none for flat roofs: the garage at -3905,3452 and the house at -3766,3649.
 - **Colours put right:** 18 roofs that `roof_colours.py` had as grey, blue or cream because the cells, a white gable or a terrace were read with the tiles. The colour now is that of the tiles in the sun.
 - **One roof made flat:** the garage at -3757,3389, level sheet in the photo.
-- **Left out:** dark roofs where the photo does not tell felt from cells, at -3559,3384, -3610,3248, -3692,3638, -3517,3623, -3977,3639, -3949,3650, -3693,3608 and -3934,3568, and single roof windows.
+- **Left out:** dark roofs where the photo does not tell felt from cells, at -3559,3384, -3610,3248, -3692,3638, -3517,3623, -3977,3639, -3949,3650, -3693,3608 and -3934,3568.
 
 ## Houses on the slopes (north of z 3650)
 The game's ground has one height every 16 m, and beside a steep drop it lies up to 5 m lower than the city's laser scan, so houses sank to their eaves.
