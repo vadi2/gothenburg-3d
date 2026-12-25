@@ -70,7 +70,7 @@ function courses(f, e, t0, t1, ys, holes = []) {
 /** Corner pier of rough dark stone: a long block, two short ones, and so on. */
 function quoin(f, e, t, y0, y1) {
   const w = 1.05, n = Math.round((y1 - y0) / 0.41), h = (y1 - y0) / n;
-  f.block(...at(e, t), ...e.n, w, y0, y1, 0.08, JOINT);
+  f.block(...at(e, t), ...e.n, w - 0.06, y0, y1, 0.09, JOINT);
   for (let i = 0; i < n; i++) for (const [a, b] of i % 2 ? [[-w / 2, -0.03], [0.03, w / 2]] : [[-w / 2, w / 2]]) f.fine.block(...at(e, t + (a + b) / 2), ...e.n, b - a, y0 + i * h + 0.03, y0 + (i + 1) * h - 0.03, 0.14, QUOIN);
 }
 const corners = (f, e, y0, y1) => { quoin(f, e, 0.525, y0, y1); quoin(f, e, e.len - 0.525, y0, y1); };
@@ -138,7 +138,7 @@ function high(p, f, drop) {
   { const ring = rect(...MAIN), [yard, north, city, south] = edges(ring), bays = Array.from({ length: 13 }, (_, i) => -27.4 + 4.243 * i);
     plinth(f, ring, drop); f.walls(ring, -drop, HIGH, BRICK); eaves(f, ring, [north, city, south, yard], HIGH);
     const top = attic(f, city, bays, 3, 3.7), one = arches(f, city, bays, 5.5, 1.45, 2.9, 1.18), ground = arches(f, city, bays.filter((_, i) => i !== 6), 1.1, 1.45, 2.7, 1.18);
-    course(f, city, 4.86, 5.06, 0.14, BAND); course(f, city, 5.3, 5.4, 0.08, BAND);
+    course(f, city, 4.86, 5.06, 0.12, BAND); course(f, city, 5.3, 5.4, 0.08, BAND);
     slots(f, city, 1.1, metres(city, -0.4)); slots(f, city, metres(city, -3.5), city.len - 1.1);
     courses(f, city, 1.05, city.len - 1.05, [...FLOOR_1, ...FLOOR_2], [...one, ...ground, { t: metres(city, -1.94), y0: 0, spring: 3.35, half: 1.7, R: 1.75 }]);
     courses(f, city, 0.4, city.len - 0.4, [11, 11.75], top); portal(p, f, city, -1.94, true); corners(f, city, 0.45, HIGH - 1.2);
@@ -161,7 +161,7 @@ function high(p, f, drop) {
   { const ring = rect(...MID), [river, north, yard, south] = edges(ring);
     plinth(f, ring, drop); f.walls(ring, -drop, HIGH, BRICK); eaves(f, ring, [river, north, south, yard], HIGH);
     const top = attic(f, river, [3.35, -1.87, -7.1], 3, 4.55), one = arches(f, river, several([3.35, -1.87, -7.1], 2, 2.2), 5.5, 1.45, 2.9, 1.18, { group: 2.2 }), ground = arches(f, river, several([3.35, -7.1], 2, 2.2), 1.1, 1.45, 2.7, 1.18, { group: 2.2 });
-    course(f, river, 4.86, 5.06, 0.14, BAND);
+    course(f, river, 4.86, 5.06, 0.12, BAND);
     slots(f, river, 1.1, metres(river, -3.4)); slots(f, river, metres(river, -0.4), river.len - 1.1);
     courses(f, river, 1.05, river.len - 1.05, [...FLOOR_1, ...FLOOR_2], [...one, ...ground, { t: metres(river, -1.87), y0: 0, spring: 3.35, half: 1.7, R: 1.75 }]);
     courses(f, river, 0.4, river.len - 0.4, [11, 11.75], top); portal(p, f, river, -1.87, false); corners(f, river, 0.45, HIGH - 1.2);
@@ -221,7 +221,8 @@ function low(p, f, drop) {
     // The glass house on the slope towards the canal.
     { const g = [-54.1, -47.4, -12.8, 6.8], hi = 8.95, lo = 8.3, side = (z, s) => f.quad(GLASS, [g[0], 5.7, z], [g[1], 7.6, z], [g[1], lo, z], [g[0], hi - 0.2, z], [0, 0, s]);
       const out = edges(rect(...g))[3]; face(f, out, GLASS, 0, out.len, 5.7, hi - 0.2, 0); side(g[2], -1); side(g[3], 1);
-      f.quad(SHEET, [g[0] - 0.3, hi, g[2] - 0.2], [g[0] - 0.3, hi, g[3] + 0.2], [g[1], lo + 0.12, g[3] + 0.2], [g[1], lo + 0.12, g[2] - 0.2], [0, 1, 0]); f.quad(VENT, [g[0] - 0.3, hi - 0.2, g[2] - 0.2], [g[0] - 0.3, hi - 0.2, g[3] + 0.2], [g[0] - 0.3, hi, g[3] + 0.2], [g[0] - 0.3, hi, g[2] - 0.2], [-1, 0, 0]);
+      f.quad(SHEET, [g[0] - 0.3, hi, g[2] - 0.2], [g[0] - 0.3, hi, g[3] + 0.2], [g[1], lo + 0.12, g[3] + 0.2], [g[1], lo + 0.12, g[2] - 0.2], [0, 1, 0]); f.quad(VENT, [g[0] - 0.3, hi - 0.2, g[2] - 0.2], [g[0] - 0.3, hi - 0.2, g[3] + 0.2], [g[1], lo, g[3] + 0.2], [g[1], lo, g[2] - 0.2], [0, -1, 0]); f.quad(VENT, [g[1], 7.6, g[2] - 0.2], [g[1], 7.6, g[3] + 0.2], [g[1], lo + 0.12, g[3] + 0.2], [g[1], lo + 0.12, g[2] - 0.2], [1, 0, 0]);
+      f.quad(VENT, [g[0] - 0.3, hi - 0.2, g[2] - 0.2], [g[0] - 0.3, hi - 0.2, g[3] + 0.2], [g[0] - 0.3, hi, g[3] + 0.2], [g[0] - 0.3, hi, g[2] - 0.2], [-1, 0, 0]);
       for (let i = 0; i <= 5; i++) f.block(...at(out, (out.len * i) / 5), -1, 0, 0.14, 5.5, hi - 0.2, 0.05, VENT); f.block(...at(out, out.len / 2), -1, 0, out.len, 6, 6.15, 0.05, VENT); }
     for (const [x, z] of [[-38, 14.3], [-45.2, 12.5]]) vent(f, x, z, r, 0.55, 0.6);
     for (const t of [canal.len * 0.36, canal.len * 0.62]) f.drain(canal, t, -drop, LOW - 0.3, { out: 0.32 }); f.drain(city, metres(city, -39.15), -drop, LOW - 0.3, { out: 0.32 }); }
@@ -236,6 +237,7 @@ function low(p, f, drop) {
       const m = (x0 + x1) / 2, foot = 5.95, top = 8.15, z = RIVER, P = (x, y, o = 0) => [x, y, z - o];
       for (const [q, s] of [[0, -1], [0.35, 1]]) f.quad(BRICK, [x0, LOW, z + q], [x1, LOW, z + q], [x1, foot, z + q], [x0, foot, z + q], [0, 0, s]);
       for (const [q, s] of [[0, -1], [0.35, 1]]) f.quad(BRICK, [x0, foot, z + q], [x1, foot, z + q], [m + 0.95, top, z + q], [m - 0.95, top, z + q], [0, 0, s]);
+      for (const [x, k] of [[x0, -1], [x1, 1]]) f.quad(BRICK, [x, LOW, z], [x, LOW, z + 0.35], [x, foot, z + 0.35], [x, foot, z], [k, 0, 0]);
       for (const k of [-1, 1]) { const a = k < 0 ? x0 : x1, b = m + k * 0.95; f.quad(CORNICE, P(a, foot, 0.12), P(b, top, 0.12), P(b, top - 0.22, 0.12), P(a, foot - 0.22, 0.12), [0, 0, -1]); f.quad(CORNICE, P(a, foot, 0.12), P(b, top, 0.12), P(b, top, -0.4), P(a, foot, -0.4), [k, 3, 0]); f.quad(CORNICE, P(a, foot - 0.22, 0.12), P(b, top - 0.22, 0.12), P(b, top - 0.22), P(a, foot - 0.22), [-k, -3, 0]); }
       capped(f, rect(m - 0.95, m + 0.95, z - 0.12, z + 0.45), top - 0.22, 8.6, CORNICE);
       p.disc(1.02, CORNICE, m, 6.75, z, 0, -1, 0.07); p.disc(0.78, UNLIT, m, 6.75, z, 0, -1, 0.08);
@@ -250,7 +252,7 @@ function low(p, f, drop) {
     courses(f, city, 1.05, city.len, LOW_COURSES, [windows(city, [33.1, 37, 40.9, 45.1, 49, 53]), doors(city, [29.2])].flat()); quoin(f, city, metres(city, N - 0.52), 0.45, LOW - 0.42); courses(f, west, 0, west.len, LOW_COURSES);
     const y = LOW, r = LOW_RIDGE, a = [26.9, r, 14.2], b = [48, r, 14.2], z1 = CITY + over, x1 = N + over;
     f.quad(SHEET, [26.9, y, z1], [x1, y, z1], b, a, [0, 1, 0.4]); f.tri(SHEET, [x1, y, z1], [x1, y, 6.1], b, [0.4, 1, 0]); f.quad(SHEET, [26.9, y, 6.1], [x1, y, 6.1], b, a, [0, 1, -0.4]);
-    for (const x of [33, 45.2]) vent(f, x, 14.2, r, 0.55, 0.6); f.drain(city, metres(city, 35.05), -drop, LOW - 0.3, { out: 0.32 }); for (const v of [11.5, -9.6]) f.drain(end, metres(end, v), -drop, LOW - 0.3, { out: 0.32 }); }
+    for (const x of [33, 45.2]) vent(f, x, 14.2, r, 0.55, 0.6); f.drain(city, metres(city, 35.05), -drop, LOW - 0.3, { out: 0.32 }); for (const v of [13, -9.6]) f.drain(end, metres(end, v), -drop, LOW - 0.3, { out: 0.32 }); }
 
   // Gates in the gaps on the river side, and flat roofs behind them.
   for (const [x0, x1] of [[-33.9, -29], [25.3, 30.3]]) {
