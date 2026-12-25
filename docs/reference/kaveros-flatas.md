@@ -1,0 +1,24 @@
+# Kaverös and Flatås, beyond the southern edge (z 4660 to 5200)
+
+Read on 25 December 2025 for T60. Sources: the city's survey of the district's heritage, *Kulturmiljöunderlag Frölunda* (goteborg.se, pages 18 to 20 of the part on Kaverös), the city's aerial photos of 2021 and 2025 (CC0),
+the parish's page on Kaverös kyrka, and photos in advertisements for flats in Flatås (looked at only, none is in the repository). Places are x, z in metres.
+
+| Where | What | Walls | Roof |
+|---|---|---|---|
+| Musikvägen, towers (-3226,5164), (-3173,5140), (-3128,5094), (-3087,5136) | 1961 to 1962, Lars Sjölander for HSB: seven point houses of twelve floors, four of them on the map so far | red brick, pale bands at the windows | a skirt of sheet, copper green or grey, round a dark middle: "pagodas" |
+| the two long curved houses, (-3292,5172), (-3054,5089) | the same development; three and four floors | red brick, pale balconies in the bend | red sheet; tiles, dark on the side to the north |
+| Basungatan (-2930,4954), (-2807,5018) | 1953, HSB: eight floors, slightly bent | render, cream | orange tiles, solar cells on both slopes |
+| Flöjtgatan (-2720,4957), (-2669,4994), (-2720,5029), (-2700,5155) | 1953, HSB: three floors | red brick, blue balconies | tiles |
+| Barytongatan (-2864,4809), (-2789,4832), (-2850,4864) | 1964, HSB: four floors | red brick | dark, hipped |
+| Konsertgatan, fourteen parts round two yards | 1964, Riksbyggen; clad anew in 1982 | outside orange corrugated sheet with windows in long bands, to the yards white panels and open galleries, a grey foot | blue-grey sheet |
+| Kaverös kyrka (-2567,5016) | 1969, Torsten Hansson, Per Persson, Sven Jönsson | coarse upright dark boards | one slope of the hall falls to the west; the bell tower stands on three legs by the road |
+| Flatås, the blocks round yards, x -2480 to -1890 | 1963 to 1964; four floors | yellow brick to the streets, dark frames, red-brown lintels; to the yards level bands of pale sheet, long windows, red-brown boards between them, white glazed loggias | low hipped roofs of brown-grey tiles, one of orange ones |
+| their common houses | one in most yards | yellow brick, a white front | black sheet |
+| Nymilsgatan and Famngatan | about 2020 to 2024: four to five floors | red or yellow, the top floor white and set back | flat; three tiled rows, two houses under blue-green sheet |
+| Ruddalen (-3443,4987) | the skating oval got its roof in 2023 | | one grey roof, raised in the middle |
+
+**Measured:** outlines (Overture Maps), heights of the eaves (the city's laser scan), roofs and their colours, solar cells, the place and height of the bell tower (its shadow is 17 m long where a tower of 36 m throws one of 48 m), the chimney in Ruddalen (30 m, the same way).
+
+**Guesses:** the walls of works, sheds, club houses and the care home; which of the new houses is red and which yellow, but for one; that all yards of Flatås look like the four in the photos; whether the ice hall has walls.
+
+Left out, because the aerial photo has something else there: a building site, a slope with trees, a pavement, a lawn, a yard for lorries, a terrace in its wall, a bare rock, and a piece under the eaves of a tower (`GONE` in `pipeline/beyond_edge.py`).

@@ -70,6 +70,8 @@ import * as hangmattan from './hangmattan.js';
 import * as hogsbo from './hogsbo.js';
 import * as beyondHogsbo from './beyond-hogsbo.js';
 import * as southOfTheHospital from './south-of-the-hospital.js';
+import * as flatas from './flatas.js';
+import * as kaveros from './kaveros.js';
 import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as harlanda from './harlanda.js';
@@ -294,6 +296,8 @@ const DISTRICTS = [
   hogsbo,
   hogsbotorp,
   beyondHogsbo,
+  flatas,
+  kaveros,
   southOfTheHospital,
   biskopsgarden,
   hogsbohojd,
