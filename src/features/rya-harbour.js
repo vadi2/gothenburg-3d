@@ -39,7 +39,9 @@ const PIPES = [
 ];
 /** Steel frames on the quay south of the tanks, where cranes once ran: the outline of each half. */
 const FRAMES = [[[-4167.8, 1665.6], [-4181.7, 1673.1], [-4193.1, 1651.8], [-4179.2, 1644.3]], [[-4162.2, 1676.1], [-4176.1, 1683.6], [-4165.5, 1703.5], [-4151.6, 1696]]], HIGH = 7.6;
-const STEEL = paint('#7b8386', 'smooth'), PIPE = paint('#c9cdcb', 'smooth'), DARK = paint('#4a5054', 'smooth'), PALE = paint('#dfe0da', 'smooth'), CONCRETE = paint('#a19d94', 0);
+/** The tower of the house where firemen train: its middle, half its width, height, m; the way of its walls is that of the house. */
+const TOWER = { at: [-4064.3, 1525.2], half: 2, high: 17.5, way: [0.855, -0.52] };
+const STEEL = paint('#7b8386', 'smooth'), PIPE = paint('#c9cdcb', 'smooth'), DARK = paint('#4a5054', 'smooth'), PALE = paint('#dfe0da', 'smooth'), CONCRETE = paint('#a19d94', 0), BOARDS = paint('#a9a8a1', 0);
 const DETAIL = 700;         // m from which nobody sees a railing
 const CLIMB = 0.84;         // how steep a stair winds up a tank, as the shader in outskirts.js draws its shadow
 const turnOf = (i) => i * 2.4;
@@ -76,7 +78,7 @@ export default {
         mesh.receiveShadow = true;
         await add(Object.assign(mesh, more));
       };
-      await put('pipes', (p, to, ground) => { pipes(p, to, ground, posts); lying(p, to, ground); frames(p, to, ground); }, { castShadow: true });
+      await put('pipes', (p, to, ground) => { pipes(p, to, ground, posts); lying(p, to, ground); frames(p, to, ground); tower(p, to, ground); }, { castShadow: true });
       await put('rails', (p, to) => rails(p, to, feet), { userData: { maxDist: DETAIL } });
     }, { standard: true });
   },
@@ -156,6 +158,15 @@ function frames(p, to, ground) {
     }
     for (const s of [0, 1]) { bar(on(s, 0)(0), on(s, 1 / N)(HIGH), 0.06); bar(on(s, 1)(0), on(s, 1 - 1 / N)(HIGH), 0.06); }
   }
+}
+
+/** Pale boards of concrete, an open door over a balcony on two floors. */
+function tower(p, to, ground) {
+  const { at, half, high, way: [u, v] } = TOWER, foot = ground(...at), spot = (a, b, y) => to(at[0] + u * a - v * b, foot + y, at[1] + v * a + u * b);
+  const block = (a0, a1, b0, b1, y0, y1, hex) => p.prism([[a0, b0], [a1, b0], [a1, b1], [a0, b1]].map(([a, b]) => { const [x, , z] = spot(a, b, 0); return [x, z]; }), spot(0, 0, y0)[1], spot(0, 0, y1)[1], hex, hex);
+  block(-half, half, -half, half, 0, high, BOARDS);
+  for (const y of [9.4, 12.2, 15]) { block(-0.5, 0.5, half, half + 0.03, y, y + 2, DARK); block(-0.8, 0.8, half, half + 0.9, y - 0.12, y, STEEL); }
+  for (const [a, b, c, d] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) for (const y of [0.5, 1]) p.limb(spot(a * half, b * half, high + y), spot(c * half, d * half, high + y), 0.04, 0.04, STEEL, 4);
 }
 
 /** A railing round each rim, a stair winding up the wall, and gangways from roof to roof where two stand close. */
