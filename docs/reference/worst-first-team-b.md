@@ -78,13 +78,7 @@ One stands still: 1442,1959, a low house 55 m long (65-2, T65).
 | 51-10 | The tall houses at 730,2740 (six parts between 2680 and 2790) | The two northern low houses are planted since #1366. The four others are plain blue-grey sheet, bare rock between the houses. | Rows of solar panels over all four, a pale grey edge round them; the yards between the houses planted. | A seen | 699,2825, 67 m up, yaw 20 |
 | 59-2 | Two bent houses, 204,1450 and 75,1600 | Plain tiles. | 204: fields of solar cells along the south-western slope, on both sides of the bend. 75: three fields of solar cells towards the yard. | A seen | from above |
 | 59-1 | The nursery's yard, 370,1660 | Lawn with trees, a strip of paving along the block. | A yard of sand and rubber with climbing frames, sheds and a fence, right up to the block. | A seen | from above |
-| 51-14 | The large institute on the hill, 480,1790 | One flat pale blue roof with four strips of glass. | Folded roofs in several heights, solar cells on nearly all of them, between the northern and southern half a glazed street that bends, a long light well with plant in the south. | A seen | from above; 440,1870, 30 m up, yaw 0 |
-| 51-15 | The institute at 625,1990 | One block in brick under one flat pale blue roof. | Parts of several heights with near-black roofs: the largest in the north-east, open plant in the middle, a low pale part in the south-west. | A seen | 640,1950, 20 m up, yaw 200 |
 | 51-16 | The link between Kårhuset and its northern wing, 432,1988 | Dark grey roofs. | A copper-green roof in two heights, the south-eastern part higher than the strip along the square, both lower than Kårhuset. The wing north of it (442,1950) is grey-brown, not blue. | A seen | from above |
-| 51-17 | The yard inside the angular block, 1000,1770 | Lawn and paths. | Lawn only in the north. In the south asphalt, with two rows of small folded roofs in grey sheet, five to seven in each, 994,1755 and 1010,1780, probably garages or carports. | A and A21 seen | from above |
-| 51-18 | The school, 1077,1822, and its yard | The gym under an orange-red gabled roof; grey asphalt with one painted pitch. | The gym flat and mid grey, in two heights. The pitch is green turf, 1067,1845; a second, smaller one lies at 1032,1845. | A seen | from above |
-| 51-19 | Solar cells: 625,1805 and 575,1800; 645,2280 and 660,2340; 745,2110 | Plain red, black and grey roofs. | 625 and 575: long fields on the red roofs; the white lower roof south of 625 has green glass in it. 645 and 660: nearly the whole roof. 745: the eastern wing. | A seen | from above |
-| 51-11 | The yard at 1205,1920 and the house beside it, 1224,1920 | Lawn; plain grey roof. | Asphalt with about ten cars and containers; solar panels over the whole roof. | A seen | from above |
 
 ## T52: Norra Guldheden, Guldheden, Änggården
 
@@ -432,6 +426,10 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 51-8 | 883,2263 and 915,2250 | #1366 | Brown tiles with the bright red part in the middle. |
 | 51-12 | The car park, 715,2330 | (this one) | An open deck with cars on it, a ramp with planted beds on its eastern side, a stair house at each end; steel screens, green ones to the east. |
 | 51-13 | Johannebergskyrkan, 795,1790 | (this one) | Yellow brick, the tall slim tower in the south-west with its low green top, no turret; the south slope grey, the north slope and the apse green. |
+| 51-11 | The house at 1224,1920 | (this one) | Solar panels over the whole roof. The yard beside it: asphalt since the lawns of Johanneberg were drawn anew. |
+| 51-15 | The heat and power plant, 625,1990 | (this one) | Near-black roofs, the north-east taller, coolers in the middle, a strip of glass in the south. Left: the low pale part in the south-west stands as high as the rest. |
+| 51-17 | The yard by the water tower, 1000,1770 | (this one) | Asphalt in the south, twelve open carports in two rows. |
+| 51-18 | The gym of the school, 1081,1825 | (this one) | Flat and grey. Left: one height, in A two; the pitch in the yard is not green. |
 | 55-2 | Kvarteret Smaragdödlan, 2650 to 2800, 590 to 700 | #1366 | No board under the eaves, a round window over every stairwell. |
 | 55-11 | Iskällareliden, 3260 to 3430, 780 to 980 | #1366 | Eight-sided windows, doors with crossed bars in a stone frame, balconies of corrugated sheet, seen at 3301,869. Left: no bay windows seen. |
 | 55-13 | Broströmsgården, 3281,217 | #1366 | Bands of windows in red frames, green boards above. |
