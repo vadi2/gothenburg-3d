@@ -5,9 +5,9 @@ import { nameLooks, settleHouses } from './settle.js';
 import { atRoad, inYard } from './torpa-school.js';
 
 const PLASTER = { style: LAMELLA, fresh: 1 }, HALL = { style: INDUSTRY, roof: 'flat' };
-/** A part of the curved school, or half a house of the one with brick at its end: its gable faces the street, so the ridge runs across the row. `ridge`: [east, north]. */
+/** A part of the curved school: its gable faces the street, so the ridge runs across the row. `ridge`: [east, north]. */
 const curved = (ridge, ...art) => ({ ...PLASTER, walls: ['#dcd9d0'], roof: 'gabled', sheet: '#4d555d', ridge, plain: 1, art });
-/** One of the six parts of the straight school: the ridge runs along the row, wide boxes of sheet to the street in the west, gables to the lane in the east. The parts longer from east to west have two boxes and a small gable over the half that juts out, the others one box and a gable as wide as they are. */
+/** One of the six parts of the row with brick at its southern end: the ridge runs along the row, wide boxes of sheet to the street in the west, gables to the lane in the east. The parts longer from east to west have two boxes and a small gable over the half that juts out, the others one box and a gable as wide as they are. */
 const across = (two, wall, brick) => ({ ...PLASTER, walls: [wall], brick, roof: 'gabled', sheet: '#46515b', pitch: 0.7, gables: two ? 'V R@3:6' : 'D@0:13', boxes: { sill: 0.5, at: two ? [0.18, 0.82] : [0.5], wide: 4, to: [-0.973, 0.232] }, balcony: { cols: ['#4d5358'], every: 3, from: 1, min: 9, to: [0.973, -0.232] } });
 /** Pale sheet from gable to gable, box dormers on both slopes. */
 const pale = { ...PLASTER, walls: ['#b28f7c'], brick: 1, roof: 'gabled', sheet: '#98b0c0', pitch: 0.75, boxes: { col: '#98b0c0', every: 6, sill: 0.6 }, balcony: { cols: ['#c9cdcf'], every: 3, from: 1, min: 14 } };
