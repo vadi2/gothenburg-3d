@@ -9,7 +9,7 @@ const OUT = { trim: 0.02, frame: 0.04, pane: 0.055, bar: 0.07 }; // m off the bo
 /**
  * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres; up0, up1, upm: how far it rises above the eaves at its ends and in the middle. The look says with `casements`:
  * { frame: colour of the sashes, trim: of the wood round them, or that of the wall, door: colour, leaves: 1 or 2, every: metres from pair to pair, pair: half the way between the two, 0 for single windows,
- *   w, h: size, with w: 0 no windows, sill: metres over the floor, knee: metres of wall above the storeys for the low windows, lift: metres from the ground to the lowest floor, foot: colour of the wall below it,
+ *   w, h: size, with w: 0 no windows, sill: metres over the floor, knee: metres of wall above the storeys for the low windows, lift: metres from the ground to the lowest floor, foot: colour of the wall below it, at most 0.8 m of it,
  *   canopy: colour of the roof of a porch, with steps up to the door }.
  * `deep`: metres that a porch stands out; `solid` gets the outline [x, z, ...] of each with steps.
  */
@@ -38,7 +38,14 @@ export function dressCasements(t, { frame, trim, door: leaf = '#5a2023', leaves 
   const doors = mapped.map((o) => o.m * L);
   if (door) doors.push(((door - 0.5) / bays) * L);
   const clear = (u, r) => u - r > EDGE && u + r < L - EDGE;
-  if (foot) { const low = Math.min(...[0, 0.25, 0.5, 0.75, 1].map(ground)) - 0.3; paint(foot); flat(0, L, low, lift - 0.12, 0.015); }
+  if (foot) { // on a slope its top falls with the ground, and the boards go down to it
+    const n = Math.max(1, Math.round(L / 2)), top = (k) => Math.min(lift - 0.12, ground(k / n) + 0.8), low = Math.min(...Array.from({ length: n + 1 }, (_, k) => ground(k / n))) - 0.3;
+    const strip = (hex, from, to) => {
+      paint(hex); t.setNormal(nx, 0, nz);
+      for (let k = 0; k < n; k++) { const [u0, u1] = [(L * k) / n, (L * (k + 1)) / n]; if (to(k) - from(k) + to(k + 1) - from(k + 1) > 0.01) { P(u0, from(k), 0.015); P(u1, from(k + 1), 0.015); P(u1, to(k + 1), 0.015); P(u0, to(k), 0.015); t.quad(); } }
+    };
+    strip(foot, () => low, top); strip(wall, top, () => lift - 0.12);
+  }
   const middles = [];
   if (gable) middles.push(...(L > 5 ? [L * 0.3, L * 0.7] : [L / 2]));
   else if (L < 3.4) middles.push(L / 2);
