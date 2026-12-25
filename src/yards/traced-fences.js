@@ -11,6 +11,12 @@ export const TRACED = {
     look: { tall: 0.8, luck: 0.2 }, // 2 m high (a guess; the model is 1.3 m at 0.51), galvanised
     steel: [[-8778, 2877, -8894, 2600], [-8915, 2548, -8055, 2181, -8192, 1794, -7963, 1704]],
   },
+  // The court of the school in the wood in Mölndal (2170, 4015), off the photo of 2021: its eastern edge stands on a wall over the path. How high both are is a guess.
+  'The school in the wood': {
+    ...none, area: [21000, -39800, 22100, -39800, 22100, -40500, 21000, -40500],
+    look: { tall: 0.8, luck: 0.2 },
+    wall: [[8, 21825, -39972, 21892, -40303]], steel: [[21825, -39972, 21892, -40303]],
+  },
   // The low hedge on Stora Nygatan's little square, seen in the photo; the bench beside it is not there yet
   'Stora Nygatan': { ...none, look: { h: 0.8 }, area: [3130, -3160, 3210, -3160, 3210, -3310, 3130, -3310], hedge: [[3170, -3185, 3173, -3295]] },
   // Low hedges round the lawns on Arkivgatan's west side, towards the street
