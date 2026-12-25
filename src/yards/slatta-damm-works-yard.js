@@ -1,26 +1,18 @@
 // What stands in the yards of the works at -1250,-2449 and east of them, by Tuvevägen in Slätta Damm (T73): read off the city's aerial photo of 2025, to about half a metre. Metres, x east and z south.
 // Where things stand and how long they are is seen. What lies in the heaps along the western fence is a guess. Left out: three red lifting machines at -1205,-2467, for which there is no model.
 
-/** Inside these boxes features/terrain-yards.js invents nothing: x0, z0, x1, z1. */
-export const SEEN = [[-1306, -2502, -1224, -2425], [-1224, -2508, -1083, -2452]];
-
-/** For features/terrain-yards.js: kind, x, z, which way its long side points in radians from south to east, and its paint in linear colours. */
+/** Yards in which features/terrain-yards.js invents nothing, and the goods that stand there instead: both as in brunnsbo-works.js. */
+export const WORKS = [[-1306, -2502, -1224, -2502, -1224, -2425, -1306, -2425], [-1224, -2508, -1083, -2508, -1083, -2452, -1224, -2452]];
 export const GOODS = [
-  ['container', -1290.9, -2459.3, 2.07, [0.5, 0.48, 0.36]], ['container', -1285.5, -2462.3, 2.07, [0.52, 0.5, 0.38]], // one long pale thing in the photo
-  ['container', -1281.4, -2457.4, 3.08, [0.6, 0.6, 0.58]],
-  ['skip', -1296.3, -2463.6, 0.3, [0.22, 0.13, 0.045]], ['skip', -1236.6, -2466.4, 1.3, [0.26, 0.16, 0.04]],
-  ['pallets', -1298.6, -2460.6, 0.2], ['pallets', -1298.8, -2462.2, 0.1], ['pallets', -1300.2, -2466.4, 0.3], ['pallets', -1300.3, -2468, 0.2],
-  ['pipes', -1299, -2487.4, 0.8], ['pipes', -1301.2, -2485.2, 0.8], ['pallets', -1296.6, -2492.8, 0.6],
+  ['container', 2.07, ['pale'], 1, null, [-1290.9, -2459.3], [-1285.5, -2462.3]], // one long pale thing in the photo
+  ['container', 3.08, ['white'], 1, null, [-1281.4, -2457.4]],
+  ['skip', 0.3, ['rust'], 1, null, [-1296.3, -2463.6]], ['skip', 1.3, ['orange'], 1, null, [-1236.6, -2466.4]],
+  ['pallets', 0.2, null, 1, null, [-1298.6, -2460.6], [-1298.8, -2462.2], [-1300.2, -2466.4], [-1300.3, -2468]], ['pallets', 0.6, null, 1, null, [-1296.6, -2492.8]],
+  ['pipes', 0.8, null, 1, null, [-1299, -2487.4], [-1301.2, -2485.2]],
   // the yards east of there: three boxes of lorries, timber at -1144,-2471, pale stacks along the eastern wall
-  ['container', -1187.9, -2463.7, 0.03, [0.5, 0.48, 0.38]],
-  ['container', -1215.8, -2461.5, 0.25, [0.45, 0.45, 0.42]],
-  ['container', -1153.4, -2461.5, 0.05, [0.05, 0.16, 0.34]],
-  ['pallets', -1146.4, -2477, 0.1], ['pallets', -1145.2, -2477, 0.1], ['pallets', -1142.6, -2477, 0.1], ['pallets', -1141.4, -2477, 0.1], ['pallets', -1146.4, -2474.6, 0.1],
-  ['pallets', -1145.2, -2474.6, 0.1], ['pallets', -1142.6, -2474.6, 0.1], ['pallets', -1141.4, -2474.6, 0.1], ['pallets', -1146.4, -2470.6, 0.1], ['pallets', -1145.2, -2470.6, 0.1],
-  ['pallets', -1142.6, -2470.6, 0.1], ['pallets', -1141.4, -2470.6, 0.1], ['pallets', -1146.4, -2468.2, 0.1], ['pallets', -1145.2, -2468.2, 0.1], ['pallets', -1142.6, -2468.2, 0.1],
-  ['pallets', -1141.4, -2468.2, 0.1], ['pallets', -1146.4, -2464.6, 0.1], ['pallets', -1145.2, -2464.6, 0.1], ['pallets', -1142.6, -2464.6, 0.1], ['pallets', -1141.4, -2464.6, 0.1],
-  ['stones', -1091.6, -2476, 1.5], ['stones', -1091.6, -2474.2, 1.5], ['stones', -1091.6, -2471, 1.5], ['stones', -1091.6, -2469.2, 1.5], ['stones', -1091.6, -2467.4, 1.5],
-  ['stones', -1091.6, -2464, 1.5], ['stones', -1091.6, -2462.2, 1.5], ['stones', -1091.6, -2460.4, 1.5],
+  ['container', 0.03, ['pale'], 1, null, [-1187.9, -2463.7]], ['container', 0.25, ['pale'], 1, null, [-1215.8, -2461.5]], ['container', 0.05, ['blue'], 1, null, [-1153.4, -2461.5]],
+  ['pallets', 0.1, null, 1, null, ...[-2477, -2474.6, -2470.6, -2468.2, -2464.6].flatMap((z) => [-1146.4, -1145.2, -1142.6, -1141.4].map((x) => [x, z]))],
+  ['stones', 1.5, null, 1, null, ...[-2476, -2474.2, -2471, -2469.2, -2467.4, -2464, -2462.2, -2460.4].map((z) => [-1091.6, z])],
 ];
 
 /** Cars on the bare ground, without painted bays: x, z of the middle, the way they point in degrees from east to north, and the room each has: long and wide. */

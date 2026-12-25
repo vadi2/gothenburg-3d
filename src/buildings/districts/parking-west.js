@@ -18,7 +18,7 @@ export const LOOKS = {
 
 // [x east, y north, look, height in m where the map only guesses it], see settlePostwar()
 const HOUSES = [
-  [-2912, 790, 'parkFour'], [-3925, 2300, 'parkTwo'], [-3847, 2246, 'parkSmall', 2.4], [-2642, -400, 'parkMoss'],
+  [-2912, 790, 'parkFour'], [-3925, 2300, 'parkTwo'], [-3847, 2246, 'parkSmall'], [-2642, -400, 'parkMoss'],
   [-2820, -1720, 'parkSmall', 4], [-2755, -1222, 'parkSmall', 4.7], // Majorna: as high as the street behind the first, and as the slope to Oscarsleden behind the second
 ];
 
