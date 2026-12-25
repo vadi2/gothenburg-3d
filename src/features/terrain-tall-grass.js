@@ -12,7 +12,7 @@ const MOWN = 5, DEEP = 30; // m beside the asphalt that stay short, for the rail
 const BANK = 5;            // m from the water
 const TRACK = 2.6;         // m from the middle of a railway or tram track
 const CLEAR = 1.1;         // m beside every street, path and track that stay free
-const BESIDE = 0.25;       // m beside a garden's stair, wall or fence
+const BESIDE = 0.4;        // m beside a garden's stair, wall or fence
 const WIDTHS = [[0, 4], [4, 7], [7, 11], [11, 24]].map(([a, b]) => [b, (s) => !s.bridge && (s.width || 3.4) > a && (s.width || 3.4) <= b]);
 const BLOCK = 12, STEP = 0.7, MOVE = 4, MAX_ABOVE = 25; // m
 /** The rough shore west of the art hall at Röda Sten: along this line, and as far inland. */

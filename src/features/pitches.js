@@ -92,7 +92,7 @@ export default {
     ctx.onUpdate(() => {
       if (!pitches || !ctx.terrain) return;
       work ??= lay(ctx, pitches, material, ground, bare);
-      ctx.spare(() => { const step = work.next(); if (step.done) { pitches = null; ctx.groundLaid = (ctx.groundLaid ?? 0) + 1; } return step.done || step.value; });
+      ctx.spare(() => { const step = work.next(); if (step.done) pitches = null; return step.done || step.value; });
     });
   },
 };
@@ -179,6 +179,7 @@ function* lay(ctx, pitches, material, group, bare) {
     yield;
   }
   bare.geometry = mergeGeometries(all);
+  ctx.groundLaid = (ctx.groundLaid ?? 0) + 1; // terrain-grass.js looks again
   yield;
   while (ctx.treesComing) yield true;
   yield* clear(ctx, things);

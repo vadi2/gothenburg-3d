@@ -264,9 +264,10 @@ function grassMaterial(THREE, uniforms, flowers) {
         tall *= afloat ? 0.0 : 1.0 + wood * (0.5 + 0.9 * size * size);
         #endif
         if (max(abs(uv2.x - 0.5), abs(uv2.y - 0.5)) > 0.5) tall = 0.0;
-        // Beyond the height grid nothing tells how high the ground is, and the picture of it is empty.
+        // Beyond the height grid nothing tells how high the ground is, and the picture of it is empty. Half a metre less: colours are read beside the tuft.
         vec2 inGrid = (at - gGrid.xy) / gGrid.z;
-        if (min(inGrid.x, inGrid.y) < 0.0 || any(greaterThan(inGrid, vec2(textureSize(gHeights, 0) - 1)))) tall = 0.0;
+        float rim = 0.5 / gGrid.z;
+        if (min(inGrid.x, inGrid.y) < rim || any(greaterThan(inGrid, vec2(textureSize(gHeights, 0) - 1) - rim))) tall = 0.0;
         float tip = step(0.1, position.y);
         vec3 transformed = vec3(at.x, -1000.0, at.y);
         #ifdef FLOWERS
