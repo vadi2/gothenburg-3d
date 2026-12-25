@@ -3,7 +3,7 @@
 Source: [stig-report], the city's heritage report on the square, November 2025; about twenty photos from 2024 (a) and spring 2025, and an air photo. The seven viewpoints of pages 38 and 39 are marked on its map and good to about 5 m; the others are estimated.
 Places on the ground come from the game's house outlines laid over the air photo, good to about 3 m.
 Colours are what the pixel shows. (a) = assumed, (w) = written there, everything else seen. House numbers are those on a8e7f1d1.
-*Game* = Standard on a8e7f1d1 from the same positions. Not compared in Cinematic.
+*Game* = Standard on a8e7f1d1 from the same positions. Not compared in Cinematic. **Since #1402 the houses round the square, the cinema and the two kiosks are built after these photos** (looked at on 80e3921c); the column "In the game" is how it was before.
 The city plans an underground tram stop with its entrance where the kiosks stand (w). The photos show the square before that.
 
 ## The houses round it
