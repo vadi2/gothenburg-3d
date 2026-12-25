@@ -85,6 +85,7 @@ function laneLines(s) {
 export function linesOf(s) {
   const edges = (off, w, mid = 0) => [mid - off, mid + off].map((o) => ({ off: o, w, dash: 4, gap: 0 }));
   if (s.c === 'cycleway') return cycleLines(s);
+  if (s.c === 'service') return s.no === 2 && !s.ow && s.w >= 55 ? [{ ...DASH, off: 0 }] : []; // a busway for both directions, see pipeline/busways.py
   if (isRamp(s)) return HIGHWAY.has(s.c) ? edges(roadWidth(s) / 2 - 0.6, EDGE[s.c]) : [];
   if (HIGHWAY.has(s.c)) {
     const { lanes, lane, off } = highwayLanes(s);
