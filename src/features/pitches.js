@@ -189,6 +189,7 @@ function* lay(ctx, pitches, material, group, bare) {
     yield;
   }
   bare.geometry = mergeGeometries(all);
+  ctx.groundLaid = (ctx.groundLaid ?? 0) + 1; // terrain-grass.js looks again
   yield;
   while (ctx.treesComing) yield true;
   yield* clear(ctx, things);

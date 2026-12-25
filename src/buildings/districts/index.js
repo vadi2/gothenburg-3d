@@ -17,6 +17,7 @@ import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
 import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
+import * as bjorkekarrTops from './bjorkekarr-tops.js';
 import * as easternEdge from './eastern-edge.js';
 import * as easternEstates from './eastern-estates.js';
 import * as eklandagatan from './eklandagatan.js';
@@ -40,6 +41,7 @@ import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
 import * as grimmered from './grimmered.js';
+import * as hagen from './hagen.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
 import * as gubbero from './gubbero.js';
@@ -161,6 +163,8 @@ import * as stigberget from './stigberget.js';
 import * as toltorp from './toltorp.js';
 import * as toltorpWest from './toltorp-west.js';
 import * as toltorpWestSlopes from './toltorp-west-slopes.js';
+import * as toltorpEdge from './toltorp-edge.js';
+import * as toltorpWestDoors from './toltorp-west-doors.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as vastraTorpa from './vastra-torpa.js';
@@ -209,6 +213,7 @@ const DISTRICTS = [
   garda,
   graberget,
   grimmered,
+  hagen, // after grimmered
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
   slattaDammVillas, // likewise, and it gives the villas their walls
   grimmeredAnnexes,
@@ -227,6 +232,7 @@ const DISTRICTS = [
   easternEstates, // beyond the map, in a list of their own
   harlanda,
   kalltorp,
+  bjorkekarrTops, // after Kålltorp, which sets what stands on its own roofs
   karlJohanstorget,
   majornaSlopes,
   stigbergstorget,
@@ -312,6 +318,8 @@ const DISTRICTS = [
   toltorp,
   toltorpWest,
   toltorpWestSlopes, // only heights, for villas on slopes
+  toltorpEdge,
+  toltorpWestDoors, // only doors
   valhalla,
   parks,
   wieselgren,
