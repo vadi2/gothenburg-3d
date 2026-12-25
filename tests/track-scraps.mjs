@@ -18,11 +18,12 @@ try {
     const r = await city.page.evaluate(async ({ scraps, corner }) => {
       const { ctx } = window.__game, [x, z] = scraps[0];
       window.__game.land(x, z);
-      const { pavementAt } = ctx.streetDetails, all = () => scraps.filter((q) => pavementAt(...q));
-      for (let i = 0; i < 1500 && !pavementAt(...corner); i++) { ctx._update(0.02); if (i % 20 === 19) await new Promise((done) => { setTimeout(done, 0); }); }
-      return { left: all(), corner: !!pavementAt(...corner) };
+      // Every tile around here must be there: its pieces are laid one after the other.
+      const laid = () => { const at = ctx.scene.getObjectByName('street-details').userData.laid; return at && Math.hypot(at.x - x, at.z - z) < 30; }, { pavementAt } = ctx.streetDetails;
+      for (let i = 0; i < 3000 && !laid(); i++) { ctx._update(0.02); if (i % 20 === 19) await new Promise((done) => { setTimeout(done, 0); }); }
+      return { laid: laid(), left: scraps.filter((q) => pavementAt(...q)), corner: !!pavementAt(...corner) };
     }, { scraps, corner });
-    check(`${name}: the corner is paved`, r.corner, corner.join(' '));
+    check(`${name}: the corner is paved`, r.laid && r.corner, corner.join(' '));
     check(`${name}: nothing raised between the tracks`, !r.left.length, r.left.length ? r.left.join('; ') : `${scraps.length} places`);
   }
   const errors = await city.errors();
