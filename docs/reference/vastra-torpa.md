@@ -64,7 +64,7 @@ All from [A] of 2025, read off to about a metre, unless it says something else.
 - **The school's yard, 3925,-940.** Beside the ball court five running lanes, three squares in four for a ball game, a court for basketball at 3926,-924 and a half round of grass, all on asphalt [A].
 - **The stand beside that grass, 3932,-943** (`src/features/bjorkekarr-school-stand.js`). The city's survey has its outline, a half round of 22.5 by 8 m, and the height of its lowest step: level, 0.44 m above the ground
   at the western end, 0.26 m at the northern, nearly flush by the school. [A] of 2021 shows three steps by their shadows, [A] of 2025 a narrow pale roof over it, 9.3 m long, whose shadow lies apart from it.
-  Guessed: that the steps are of concrete and 0.24 m high, the four posts, the height of the roof (2.9 m, from the length of its shadow), the timber of the benches.
+  Guessed: that the steps are of concrete and 0.24 m high, the four posts, the height of the roof (2.9 m, from the length of its shadow), the timber of the benches, which stand where the surveyed wall round the grass has a recess.
 - **The nursery behind 4188,-1271:** the small house at 4198,-1236 has a ridge from north to south under grey-green sheet, paving to its west, asphalt with a patch of green rubber to the north, sand to the north-east [A]. Its brick is a guess, after the
   house in front.
 

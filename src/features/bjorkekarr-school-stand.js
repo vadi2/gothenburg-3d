@@ -1,5 +1,5 @@
-// The half-round stand in the school's yard in Björkekärr (T67): three low steps of concrete that rise from the grass, a narrow roof over the eastern half and timber benches at the
-// edge of the grass. The outline and the height of its top are the city's survey, the upper steps, the roof and the benches the aerial photos of 2021 and 2025. docs/reference/vastra-torpa.md
+// The half-round stand in the school's yard in Björkekärr (T67): three low steps of concrete that rise from the grass, a narrow roof over the eastern half and timber benches in the
+// recess of the wall round the grass. The outline and the height of its top are the city's survey, the upper steps, the roof and the benches the aerial photos of 2021 and 2025. docs/reference/vastra-torpa.md
 import * as THREE from 'three';
 import { createSites, paint } from '../core/landmark-kit.js';
 
@@ -10,7 +10,7 @@ const MIDDLE = [[3923.6, -938], [3938.2, -949.9], [3940.4, -948.2], [3941.7, -94
 const TOP = [[3931.7, -943.1], [3937.7, -948], [3939.3, -946.8], [3940.4, -945.1], [3940.5, -943.4], [3934.8, -938.8]];
 const RISE = 0.24, OVER = 0.06; // m: a step, by its shadow; the lowest above the highest ground at its edge, as surveyed
 const ROOF = [[3933, -941.9], [3941.6, -945.5]], WIDE = 1.3, HIGH = 2.9; // m: its middle line; how high is worked out from its shadow
-const BENCHES = [[3920.6, -943.1], [3925.4, -947.1]], SEATS = 6, LONG = 1.9; // along the grass, each across it
+const BENCHES = [[3921.3, -942.1], [3925.6, -945.6]], SEATS = 6, LONG = 1.6; // m: in the recess of the surveyed wall round the grass, each across it
 const FLOOR = paint('#8f8980', 'ochre'), EDGE = paint('#a39c91', 'ochre'), SHEET = paint('#b4ccd4', 0), POST = paint('#6f767a', 0), TIMBER = paint('#857662', 'wood');
 
 export default {
@@ -35,7 +35,7 @@ export default {
       }
     }, (mean, max) => max + OVER);
     ctx.addCollider(Float64Array.from(FOOT.flat()), 'landmark');
-    const [[ax, az], [bx, bz]] = BENCHES, long = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / long, uz = (bz - az) / long; // the benches as one: nobody rides between them
+    const [[ax, az], [bx, bz]] = BENCHES, long = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / long, uz = (bz - az) / long; // the benches as one: nobody rides between them; clear of the wall, which surveyed-edges.js leaves out where something solid stands
     ctx.addCollider(Float64Array.from([[-0.3, -1], [long + 0.3, -1], [long + 0.3, 1], [-0.3, 1]].flatMap(([u, v]) => [ax + ux * u - uz * v * (LONG / 2), az + uz * u + ux * v * (LONG / 2)])), 'landmark');
   },
 };
