@@ -1,8 +1,8 @@
 // Göteborgs synagoga on Stora Nygatan, 1855, by August Krüger: a brick box with a dome on each of its four corners, behind an iron fence.
-// Eaves and plan from the city's base map, roof, domes and the bays of the long sides from its aerial photos. The heritage register
+// Eaves and plan from the city's base map, roof, domes and the bays of the long sides from its aerial photos; its place from the map's outline. The heritage register
 // (raa.se) describes the yellow brick, the three doors, the plinth and the fence. The front was measured in a photo of 1902.
 // Guesses: the back, heights within the long sides, the roof's ridge, the colour of the metal, everything the hedge hid in 1902.
-import { C, paint } from '../../core/landmark-kit.js';
+import { paint } from '../../core/landmark-kit.js';
 import { at, edges, rect } from './facade.js';
 
 const BRICK = paint('#a3977b', 'brick'), BAND = paint('#887c64', 'brick'), MOULD = paint('#aea189', 0), STONE = paint('#b6ad9a', 'step');
@@ -11,11 +11,11 @@ const SHEET = paint('#8f9a97', 'copper'), PATINA = paint('#8a9b98', 'copper'), O
 const L = 14.6, W = 6.7, EAVE = 12.5; // half length, half width, height of the gutter
 const BAY = 3.1, SIDE_BAY = 4.4; // width of a corner bay on the front and on the long sides
 const BELT = 4.4, CORNICE = EAVE - 1.35; // string course; lower edge of the cornice
-const FENCE = 18.2, NORTH = -14.4, SOUTH = 12.9; // the neighbours' fronts, and the gap between them
+const FENCE = 17.4, NORTH = -14.7, SOUTH = 13.45; // the fence stands just behind the neighbours' fronts, from wall to wall
 
 export default [
   {
-    name: 'Göteborgs synagoga', at: [324.7, 177.2], origin: [324.4, 175.7], heading: -22.3, door: [17, 0], hall: true, fine: true, build,
+    name: 'Göteborgs synagoga', at: [324.7, 177.2], origin: [324.7, 177.2], heading: -22.3, door: [17, 0], hall: true, fine: true, build,
     fences: [rect(FENCE - 0.15, FENCE + 0.15, NORTH, SOUTH)],
   },
 ];
@@ -27,7 +27,8 @@ const part = (e, t0, t1) => ({ a: at(e, t0), b: at(e, t1), n: e.n, len: t1 - t0 
 function hoods(f, e, t, step, count, y, r, w, d, lift = 0) {
   const [nx, nz] = e.n, n = 9;
   for (let k = 0; k < count; k++) {
-    const mid = t + (k - (count - 1) / 2) * step, top = y + (lift && k === 1 ? lift : 0), R = r + w, meet = Math.acos(Math.min(1, step / 2 / R));
+    const mid = t + (k - (count - 1) / 2) * step, top = y + (k === 1 ? lift : 0), R = r + w, tilt = Math.atan(lift / step);
+    const meet = Math.max(0, Math.acos(Math.min(1, Math.hypot(step, lift) / 2 / R)) + (k === 1 ? -tilt : tilt));
     const from = k > 0 ? meet : 0, to = k < count - 1 ? meet : 0; // angles left free on the side of a neighbour
     const P = (q, s, o) => { const [x, z] = at(e, mid - Math.cos(q) * s, o); return [x, top + Math.sin(q) * s, z]; };
     for (let i = 0; i < n; i++) {
@@ -37,6 +38,10 @@ function hoods(f, e, t, step, count, y, r, w, d, lift = 0) {
       f.quad(MOULD, P(a, R, 0), P(b, R, 0), P(b, R, d), P(a, R, d), up);
       f.quad(MOULD, P(a, r, 0), P(b, r, 0), P(b, r, d), P(a, r, d), up.map((v) => -v));
     }
+    for (const [q, s] of [[from, -1], [Math.PI - to, 1]]) { // the two ends
+      const ux = ((e.b[0] - e.a[0]) / e.len) * Math.sin(q) * s, uz = ((e.b[1] - e.a[1]) / e.len) * Math.sin(q) * s;
+      f.quad(MOULD, P(q, r, 0), P(q, R, 0), P(q, R, d), P(q, r, d), [ux, Math.cos(q) * s, uz]);
+    }
   }
 }
 
@@ -45,7 +50,7 @@ function lights(f, e, t, count, y, w, h, gap, o = {}) {
   const step = w + gap, tall = o.lift ?? 0, d = 0.12;
   for (let k = 0; k < count; k++) {
     const [x, z] = at(e, t + (k - (count - 1) / 2) * step);
-    f.window(x, z, ...e.n, y, w, h + (count === 3 && k === 1 ? tall : 0), { arch: true, frame: MOULD, fw: 0.06, out: 0.05, depth: 0.28, lit: o.lit ?? 0.5, bars: o.bars ?? [1, 3], bar: LEAD, thick: 0.02 });
+    f.window(x, z, ...e.n, y, w, h + (k === 1 ? tall : 0), { arch: true, frame: MOULD, fw: 0.06, out: 0.05, depth: 0.28, lit: o.lit ?? 0.5, bars: o.bars ?? [1, 3], bar: LEAD, thick: 0.02 });
   }
   hoods(f, e, t, step, count, y + h - w / 2, w / 2 + gap * 0.42, Math.min(0.24, gap * 0.5), d, tall);
   for (let k = 1; k < count; k++) {
@@ -72,7 +77,7 @@ function door(f, e, t, w, h, frame, top) {
   f.window(x, z, ...n, 0.32, w, h, { arch: true, glass: OAK, frame: STONE, fw: 0.12, out: 0.1, bars: [1, 2], bar: LEAD, fan: true, depth: 0.45 });
 }
 
-/** A corner bay `t` metres along a wall: door or wall below, two lights, three lights, and darker upright stripes. */
+/** The upper part of a corner bay `t` metres along a wall: two lights, three above them, and darker upright stripes. */
 function corner(f, e, t) {
   lights(f, e, t, 2, 5.7, 0.42, 1.35, 0.2); lights(f, e, t, 3, 8.5, 0.36, 1.5, 0.17, { lift: 0.2 });
   for (const s of [-1, 0, 1]) f.block(...at(e, t + s * 0.45), ...e.n, 0.13, s ? 10.35 : 10.55, CORNICE, 0.012, BAND);
@@ -82,9 +87,9 @@ function build(p, f, drop) {
   const ring = rect(-L, L, -W, W), walls = edges(ring), [north, front, south, back] = walls;
   f.band(ring, -drop, 0.8, 0.14, STONE); f.walls(ring, 0.8, EAVE, BRICK);
 
-  // Cornice: teeth, a band of sunk squares, corbels, the gutter and a cast crest on it.
+  // Cornice: teeth, a band of raised squares, corbels, the gutter and a cast crest on it.
   for (const e of walls) {
-    teeth(f, e, CORNICE, CORNICE + 0.26, 0.24, 0.12, 0.13, MOULD);
+    teeth(f, e, CORNICE, CORNICE + 0.26, 0.24, 0.12, 0.17, MOULD);
     teeth(f, e, CORNICE + 0.44, CORNICE + 0.72, 0.42, 0.28, 0.2, MOULD);
     teeth(f, e, CORNICE + 0.84, CORNICE + 1.14, 0.38, 0.17, 0.36, MOULD);
     const D = 0.42, n = Math.round((e.len + 2 * D) / 0.26), y = EAVE + 0.06;
@@ -106,7 +111,7 @@ function build(p, f, drop) {
       f.block(...at(run, m), ...e.n, run.len, BELT, BELT + 0.14, 0.16, MOULD); teeth(f, run, BELT - 0.2, BELT, 0.2, 0.1, 0.1, MOULD);
     }
     lights(f, e, mid, 3, 6.5, 1.07, 3.25, 0.44, { bars: [3, 5], lit: 1 });
-    f.drains(e, BAY, -drop, CORNICE + 0.5, { out: 0.02 });
+    f.drains(e, BAY, -drop, CORNICE + 0.5, { out: 0.13 });
     for (const y of [5.1, 7.15, 7.85, 8.55, 9.25, 9.95, 10.6]) { // darker courses, either side of the great window
       const w = y > 6.4 && y < 10.3 ? 0.72 : 5.6, c = w < 1 ? [mid - 2.8, mid + 2.8] : [mid];
       for (const t of c) f.block(...at(e, t), ...e.n, w, y, y + 0.14, 0.012, BAND);
@@ -162,7 +167,7 @@ function fence(p, f) {
   for (let i = 0; i < n; i++) {
     const a = NORTH + i * step, b = a + step, y = foot[i], gate = i === (n - 1) / 2;
     const bar = (y0, y1, c0, c1) => { for (const s of [1, -1]) g.quad(IRON, [x + s * 0.02, y0, c0], [x + s * 0.02, y0, c1], [x + s * 0.02, y1, c1], [x + s * 0.02, y1, c0], [s, 0, 0]); };
-    if (!gate) f.band(rect(x - 0.14, x + 0.14, a, b), y - 0.7, y, 0.02, STONE);
+    if (!gate) { f.walls(rect(x - 0.16, x + 0.16, a, b), y - 0.7, y, STONE); f.quad(STONE, [x - 0.16, y, a], [x + 0.16, y, a], [x + 0.16, y, b], [x - 0.16, y, b], [0, 1, 0]); }
     for (const h of [0.12, H - 0.65, H - 0.4]) bar(y + h, y + h + 0.05, a, b);
     if (gate) bar(y + 0.17, y + H - 0.65, (a + b) / 2 - 0.05, (a + b) / 2 + 0.05); // where its two leaves meet
     const m = Math.round(step / 0.17);

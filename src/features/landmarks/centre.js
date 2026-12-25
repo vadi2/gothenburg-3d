@@ -1,7 +1,7 @@
 // Inside the moat: Hotel Eggers. The plan follows the map outline, and the mansard roof and pale front come from the map data as well.
 // Heights, windows and all details are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
-import { edges } from './facade.js';
+import { at, edges } from './facade.js';
 
 const metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre');
 const PEACH = plaster('#e6ccae'), PEACH_LOW = stone('#cdb99d'), CREAM = plaster('#f4ead8'), MANSARD = metal('#50565a'), COURT = plaster('#d8c8b0');
@@ -11,7 +11,6 @@ export default [
   { name: 'Hotel Eggers', at: [306, -98], origin: [319.6, -98.2], heading: 23.5, door: [0, 15.5], build: eggers },
 ];
 
-const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
 const bay = (e, n, i) => at(e, (e.len * (i + 0.5)) / n);
 
 /** Hotel Eggers, 1859: a pale hotel block on Drottningtorget, rusticated below, with dormers in a dark mansard roof. */
