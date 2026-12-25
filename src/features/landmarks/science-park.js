@@ -31,24 +31,29 @@ const upright = (y, ring) => ring.map(([x, z]) => [x + 0.016 * y, z + 0.118 * y]
 
 // From the ground up: the outline of each storey, then { from the foot of its glass to its head }; the metal between two of them belongs to the upper storey.
 const FLOORS = [[0.15, 3.9], [5.6, 7.5], [9.2, 11], [12.3, 14.6], [15.9, 18.2]], RIMS = [5.6, 9.2, 12.8, 16.4, 20], TOP = 23.4; // m; RIMS: top of the metal over the storeys 0 to 4
-const WEST = [
-  [[[655, 2445.4, 663.5, 2463.7], [666.9, 2464.3, 687.5, 2444.8], [687.5, 2441.8, 674.8, 2428.4], [672.4, 2427.9, 653.3, 2436.8]], 2],
-  [[[655.4, 2446.6, 664.3, 2465.6], [667.9, 2466.3, 690.4, 2445], [690.4, 2441.8, 676.8, 2427.4], [669.9, 2428.9, 653.3, 2436.7]], 2],
-  [[[652.2, 2439.7, 665.4, 2467.9], [668.7, 2468.3, 693.3, 2444.9], [693.4, 2442.1, 678.8, 2426.6], [676.5, 2425.9, 653.1, 2436.8]], 2],
-].map(([lines, r]) => rounded(corners(...lines), r)).concat([
+/** The outlines of a house: the surveyed lower storeys, by their lines, then the upper steps, read off the photo, as [height, lines, radius of the corners]. */
+const outlines = (surveyed, seen) => [
+  ...surveyed.map((lines) => rounded(corners(...lines), 2)),
+  ...seen.map(([y, lines, r]) => rounded(upright(y, corners(...lines)), r)),
+];
+const WEST = outlines([
+  [[655, 2445.4, 663.5, 2463.7], [666.9, 2464.3, 687.5, 2444.8], [687.5, 2441.8, 674.8, 2428.4], [672.4, 2427.9, 653.3, 2436.8]],
+  [[655.4, 2446.6, 664.3, 2465.6], [667.9, 2466.3, 690.4, 2445], [690.4, 2441.8, 676.8, 2427.4], [669.9, 2428.9, 653.3, 2436.7]],
+  [[652.2, 2439.7, 665.4, 2467.9], [668.7, 2468.3, 693.3, 2444.9], [693.4, 2442.1, 678.8, 2426.6], [676.5, 2425.9, 653.1, 2436.8]],
+], [
   [RIMS[3], [[653.9, 2437.5, 664.8, 2462.5], [668, 2464.5, 690.7, 2442.9], [690.7, 2441, 688.2, 2438], [654.8, 2436.8, 659.4, 2434.3]], 1.6],
   [RIMS[4], [[659.4, 2439, 666.6, 2455.7], [669.8, 2457.3, 686.6, 2441.6], [686.6, 2440, 677.6, 2430], [659.8, 2437.9, 663.9, 2436.2]], 1.6],
   [TOP, [[664.6, 2441, 668.4, 2451.4], [670.3, 2452.1, 682.1, 2441], [681.9, 2440, 677.6, 2435], [666.7, 2439.1, 675.9, 2434.6]], 1.2],
-].map(([y, lines, r]) => rounded(upright(y, corners(...lines)), r)));
-const EAST = [
-  [[[697.5, 2425.8, 703.7, 2449.5], [706.6, 2450.9, 733.9, 2438.1], [734.9, 2435.2, 726.9, 2418], [724.3, 2416.6, 699, 2423.2]], 2],
-  [[[694.9, 2424.4, 701.7, 2450.4], [704.8, 2451.9, 734, 2438.2], [735, 2435.2, 726, 2415.8], [723.4, 2414.6, 696.5, 2421.7]], 2],
-  [[[692.5, 2423, 700, 2451.4], [702.9, 2452.7, 734.1, 2438.2], [735, 2435.4, 725.2, 2414.3], [722.5, 2412.8, 694.1, 2420.3]], 2],
-].map(([lines, r]) => rounded(corners(...lines), r)).concat([
+]);
+const EAST = outlines([
+  [[697.5, 2425.8, 703.7, 2449.5], [706.6, 2450.9, 733.9, 2438.1], [734.9, 2435.2, 726.9, 2418], [724.3, 2416.6, 699, 2423.2]],
+  [[694.9, 2424.4, 701.7, 2450.4], [704.8, 2451.9, 734, 2438.2], [735, 2435.2, 726, 2415.8], [723.4, 2414.6, 696.5, 2421.7]],
+  [[692.5, 2423, 700, 2451.4], [702.9, 2452.7, 734.1, 2438.2], [735, 2435.4, 725.2, 2414.3], [722.5, 2412.8, 694.1, 2420.3]],
+], [
   [RIMS[3], [[696.9, 2424, 701.4, 2447.3], [703.4, 2448.9, 732.3, 2435.5], [733, 2433, 723.7, 2413.7], [721.9, 2413.2, 698, 2419.5]], 1.6],
   [RIMS[4], [[697.3, 2423.7, 702.3, 2442.6], [703.7, 2443.4, 726.9, 2432.6], [727.5, 2430.5, 720.9, 2416.2], [719.4, 2415.5, 698.7, 2421.2]], 1.6],
   [TOP, [[705.3, 2427.3, 707.1, 2435], [708.2, 2436.6, 721.5, 2430.2], [721.8, 2429.5, 719.6, 2423.9], [718.4, 2423.1, 706.5, 2426.2]], 0.8],
-].map(([y, lines, r]) => rounded(upright(y, corners(...lines)), r)));
+]);
 const local = (ring) => ring.map(([x, z]) => [x - ORIGIN[0], z - ORIGIN[1]]);
 const LOW_BRIDGE = local([[682.5, 2430.6], [686.4, 2434.7], [687.8, 2434.4], [695.3, 2427.2], [694.9, 2425.4]]), HIGH_BRIDGE = local([[686.4, 2434.7], [690.7, 2439.2], [697.2, 2433], [695.6, 2426.9]]); // both reach a little into the houses
 const SKYLIGHT = local(upright(RIMS[4] + 1.5, [[700.3, 2427.4], [705, 2426.2], [706.6, 2434.1], [702.6, 2436]]));
@@ -113,19 +118,22 @@ function terrace(p, f, ring, y, rim, floor) {
   p.prism(inner, y - 0.6, y - 0.35, floor, floor);
 }
 
+/** The metal of a storey that steps back, from y0 to `top`: sheets, a plain edge of 0.4 m, and the terrace behind it. */
+function setBack(p, f, ring, y0, top, look, seed, floor) {
+  metalBand(p, f, ring, y0, top - 0.4, look, seed);
+  edges(ring).forEach((e) => wall(f, e, top - 0.4, top, look.skin[0]));
+  terrace(p, f, ring, top, look.rim, floor);
+}
+
 function house(p, f, drop, rings, look, machines, seed) {
   p.prism(rings[0], -drop - 0.3, 0.15, CONCRETE, CONCRETE);
   FLOORS.forEach(([foot, head], k) => glass(f, rings[k], foot, head, look.line, seed + k));
-  RIMS.forEach((top, k) => { // over storey k, round the storey above it as long as those stand out
-    const ring = rings[k < 2 ? k + 1 : k];
-    metalBand(p, f, ring, FLOORS[k][1], k < 2 ? top : top - 0.4, look, seed + k);
-    if (k < 2) return;
-    edges(ring).forEach((e) => wall(f, e, top - 0.4, top, look.skin[0]));
-    terrace(p, f, ring, top, look.rim, k === 3 && look === GOLD ? PAVED : SEDUM);
+  RIMS.forEach((top, k) => { // over storey k
+    const head = FLOORS[k][1];
+    if (k < 2) metalBand(p, f, rings[k + 1], head, top, look, seed + k); // the storey above stands out: round that one
+    else setBack(p, f, rings[k], head, top, look, seed + k, k === 3 && look === GOLD ? PAVED : SEDUM);
   });
-  metalBand(p, f, rings[5], RIMS[4] - 0.4, TOP - 0.4, look, seed + 9);
-  edges(rings[5]).forEach((e) => wall(f, e, TOP - 0.4, TOP, look.skin[0]));
-  terrace(p, f, rings[5], TOP, look.rim, SEDUM);
+  setBack(p, f, rings[5], RIMS[4] - 0.4, TOP, look, seed + 9, SEDUM);
   machines.forEach((ring) => p.prism(ring, TOP - 0.4, TOP + 1, WHITE, WHITE));
 }
 

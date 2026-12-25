@@ -28,7 +28,8 @@ function build(p, f) {
   const low = (r) => Math.min(...r.map((v) => p.ground(...v))), high = (r) => Math.max(...r.map((v) => p.ground(...v)));
   const block = (r, tall, hex) => p.prism(r, low(r) - 0.1, high(r) + tall, hex, hex);
   block(CONTAINER, 2.6, SHEET);
-  for (const e of edges(CONTAINER)) for (let t = 0.2; t < e.len - 0.1; t += 0.3) f.block(...at(e, t), ...e.n, 0.14, high(CONTAINER) + 0.15, high(CONTAINER) + 2.48, 0.035, SHEET); // ribbed sides
+  const floor = high(CONTAINER);
+  for (const e of edges(CONTAINER)) for (let t = 0.2; t < e.len - 0.1; t += 0.3) f.block(...at(e, t), ...e.n, 0.14, floor + 0.15, floor + 2.48, 0.035, SHEET); // ribbed sides
   for (const { ring: [a, b, c, d], hex, r } of PIPES) { // two beams, and pipes across them in layers, each one pipe narrower
     const y = high([a, b, c, d]) + 0.1, mid = (u, v, k) => a[k] + (b[k] - a[k]) * u + (d[k] - a[k]) * v, across = Math.hypot(d[0] - a[0], d[1] - a[1]), n = Math.floor(across / (2 * r));
     for (const u of [0.15, 0.85]) p.limb([mid(u, 0, 0), y - 0.05, mid(u, 0, 1)], [mid(u, 1, 0), y - 0.05, mid(u, 1, 1)], 0.05, 0.05, PALLET, 4);
@@ -37,7 +38,10 @@ function build(p, f) {
       p.limb([mid(short, v, 0), h, mid(short, v, 1)], [mid(1 - short, v, 0), h, mid(1 - short, v, 1)], r, r, hex, 6);
     }
   }
-  for (const { ring, hex, high: tall } of PLANKS) for (let h = 0.08, k = 0; h < tall; h += 0.2, k++) { const r = p.grow(ring, -0.06 * hash01(k * 5 + tall * 10)); p.prism(r, (k ? high(ring) + h : low(ring)), high(ring) + h + 0.18, hex, hex); }
+  for (const { ring, hex, high: tall } of PLANKS) { // in layers, none quite as large as the next; the lowest reaches down to the ground
+    const y = high(ring);
+    for (let h = 0.08, k = 0; h < tall; h += 0.2, k++) p.prism(p.grow(ring, -0.06 * hash01(k * 5 + tall * 10)), k ? y + h : low(ring), y + h + 0.18, hex, hex);
+  }
   for (const { ring, hex, high: tall } of CRATES) block(ring, tall, hex);
   shelves(p, high(rack));
 }
