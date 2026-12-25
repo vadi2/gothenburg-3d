@@ -1,4 +1,4 @@
-// Beyond the north-eastern edge of the map, x 3759 to 4500, z north of -2360: the works at Sävenäs with the heating plant, the new estate at Kviberg, the barracks and the first villas of Utby (T68).
+// Beyond the north-eastern edge of the map, x 3759 to 4500, z -3950 to -2360: the works at Sävenäs with the heating plant, the new estate at Kviberg, the barracks, the arena and the first villas of Utby (T68). North of it: kortedala.js.
 // The houses are in public/data/far-houses.json, built by src/features/eastern-estates.js. Chimney, conveyors and pipes of the plant: src/features/savenas-heat.js.
 // Roofs, their colours and what stands on them are read off the city's aerial photo of 2025 (CC0), heights are surveyed; what is known of the walls and what is a guess: docs/reference/kviberg.md.
 import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
@@ -74,6 +74,28 @@ export const { LOOKS, named: HOUSES } = nameLooks('kviberg', [
   [4000.7, -3273.7, flat('#8d8f88', '#6b6144')], [4054.6, -3132.8, { style: MODERN, walls: ['#b98a5a'], roof: 'flat', felt: '#69757c', noPlant: 1 }], [4214.6, -3144.7, { style: MODERN, walls: ['#d5d6d2'], roof: 'flat', felt: '#b9c2c8', noPlant: 1 }],
   [4334.6, -3184.8, { style: MODERN, walls: ['#8f5c4a'], brick: 1, roof: 'flat', felt: '#59656d', noPlant: 1 }], [4341.4, -3253.6, flat('#8f5c4a', '#515a66')],
   ...['gabled', 'hipped'].map((roof, i) => [...[[4368.4, -2880.6], [4379.4, -2894]][i], { style: WOOD, walls: ['#9c4b3c'], roof, tiles: 1, sheet: '#5e5e58', pitch: 0.4 }]),
+  // The stables north of them, brick like the barracks: a high middle between two low sides, and what is built against two of them
+  ...all(barracks({ roof: 'gabled', pitch: 0.6 }), [[3777.4, -3376.2], [3843.1, -3378.1], [3908.1, -3380]]).map((h) => [...h, 52, 1]),
+  ...all(barracks({ roof: 'flat', felt: '#5a656c' }), [[3768.8, -3375.6], [3786.4, -3376.1], [3834.3, -3377.9], [3851.9, -3378.4], [3899.2, -3379.7], [3916.9, -3380.1]]),
+  [3792.1, -3364, flat('#5f666a', '#48555c')], [3854.7, -3408, flat('#5f666a', '#4f5a60')],
+  // For sport: a hall, the arena with its stepped front, the long hall behind it whose roof carries solar cells, and three naves with lights to the north
+  [3840, -3457.2, ridged('#8f9a9c', '#74808a', { pitch: 0.08 }), 50, 1],
+  [3966.3, -3480.9, plant('#5d6163', '#7f7e7d', { style: MODERN, blind: undefined, cap: '#6a6d6e', works: [
+    { at: [3975, -3527.2, 3996.5, -3525.4, 3988.6, -3436, 3967.5, -3437.8], skin: 'steel', walls: 1.6 }, { at: [3942.8, -3529, 3974.6, -3526.3, 3972.4, -3499.6, 3941.2, -3502.2], skin: 'steel', walls: 0.9 },
+    { at: [3950, -3519.6, 3977, -3517.4, 3976.2, -3508.8, 3949.2, -3511], skin: 'pale', walls: 1.3, rows: 2, fill: 0.4 }] }), 125, 1],
+  [4049, -3475.7, plant('#5d6163', '#7f7e7d', { style: MODERN, blind: undefined, cap: '#6a6d6e', works: [
+    { at: [3996.4, -3525, 4108.8, -3515.4, 4105.4, -3470, 3993, -3479.6], skin: 'steel', rise: 2.2, ridge: 1 }, { at: [3993, -3479.6, 4105.4, -3470, 4101.8, -3426.6, 3989.6, -3436], skin: 'steel', rise: 2.2, ridge: 0 },
+    { at: [3995, -3471.5, 4100.9, -3462.2, 4099.7, -3447.6, 3993.6, -3456.8], skin: 'panel', walls: 1.25, rise: 0.75, ridge: 0 }] })],
+  [4141.9, -3470.7, plant('#a9b6b8', '#aebabb', { style: MODERN, blind: undefined, works: [
+    { at: [4109.8, -3498.4, 4180, -3492.4, 4175.9, -3445, 4105.8, -3448.6], skin: ['slate', 'sheet'], walls: 0.3, rise: 1.9, ridge: 0.14, rows: 2 },
+    { at: [4105.8, -3448, 4151.6, -3444.2, 4149.8, -3423, 4104, -3426.8], skin: ['slate', 'sheet'], walls: 0.3, rise: 1.9, ridge: 0.14 }, { at: [4158.2, -3518.4, 4181.6, -3516.4, 4179.9, -3494, 4156.4, -3496], skin: ['slate', 'sheet'], walls: 0.3, rise: 1.9, ridge: 0.14 }] })],
+  [3950.8, -3447.4, flat('#4d5254', '#5b6970')], [3934.9, -3487.6, shop('#a9b6b8', '#b5c0c2')],
+  // The club house by the pitches, a pavilion, two long sheds by the field, and what stands in the wood
+  [4281.8, -3418.1, { style: WOOD, walls: ['#8f4a3a'], roof: 'hipped', tiles: 1, sheet: '#3f464b', pitch: 0.35 }], [4318.6, -3449.7, { style: WOOD, walls: ['#6b5344'], roof: 'hipped', tiles: 1, sheet: '#444b50', pitch: 0.35 }],
+  ...all({ style: WOOD, walls: ['#8a4a3a'], roof: 'gabled', tiles: 1, sheet: '#66727a', pitch: 0.4 }, [[4376.9, -3562.4], [4400.6, -3619.2]]),
+  ...all({ style: WOOD, walls: ['#8a4a3a'], roof: 'gabled', tiles: 1, sheet: '#55595c', pitch: 0.4 }, [[4302.6, -3617.8], [4293.8, -3709.8], [4320.7, -3767.5], [4346.3, -3821.6]]),
+  [3876.9, -3554.7, flat('#6b6f70', '#7b8a93')], [4226, -3557.1, flat('#6b6f70', '#b0a0a0')], [4022.8, -3763.8, flat('#a5795c', '#8fa2ae', { brick: 1 })], [4087.8, -3829.8, { style: LAMELLA, walls: ['#d8d3c6'], roof: 'flat', felt: '#56636b', cap: '#dfe3e2', noPlant: 1, plain: 1 }],
+  [4171.9, -3907.1, { style: MODERN, walls: ['#9a6a55'], brick: 1, roof: 'flat', felt: '#65727a', noPlant: 1 }],
 ]);
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
