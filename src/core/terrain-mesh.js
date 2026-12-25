@@ -169,7 +169,8 @@ export function terrainTiles(T, low, high, water = []) {
   const isTwisted = (r, c, a, b, n) => {
     if (a < 0) { c--; a += n; } else if (a >= n) { c++; a -= n; }
     if (b < 0) { r--; b += n; } else if (b >= n) { r++; b -= n; }
-    return twisted[r * cols + c] >> b * n + a & 1;
+    const t = twisted[r * cols + c];
+    return shores[spot(r, c)] && t ? 1 : t >> b * n + a & 1; // at a shore all are, as parts() does it
   };
   for (let r0 = -1; r0 < rows; r0 += TILE) for (let c0 = -1; c0 < cols; c0 += TILE) {
     const r1 = Math.min(r0 + TILE, rows), c1 = Math.min(c0 + TILE, cols);

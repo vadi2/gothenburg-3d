@@ -33,7 +33,7 @@ for (const { position: p, index } of tiles) for (let k = 0; k < index.length; k 
 
 // In cells with corrections, where one square is split and the one beside it is not, the edge between them must have the same paving and light on both sides.
 const side = cell / fine.N, onGrid = (v) => Math.abs(v / side - Math.round(v / side)) < 1e-3;
-let edges = 0, uneven = 0;
+let edges = 0, uneven = 0, pairs = 0, unlike = 0;
 for (const { position: p, normal, paved, index } of tiles) {
   const ends = new Map(), key = (x, z) => `${x.toFixed(2)},${z.toFixed(2)}`; // the middle of a whole side -> its two ends
   const isSide = (a, b) => Math.abs(Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 2] - p[b * 3 + 2]) - side) < 1e-3 && (p[a * 3] === p[b * 3] || p[a * 3 + 2] === p[b * 3 + 2]);
@@ -42,8 +42,14 @@ for (const { position: p, normal, paved, index } of tiles) {
     const a = index[k + j], b = index[k + (j + 1) % 3];
     if (isSide(a, b) && onGrid(p[a * 3] - x0) && onGrid(p[a * 3 + 2] - z0)) ends.set(key((p[a * 3] + p[b * 3]) / 2, (p[a * 3 + 2] + p[b * 3 + 2]) / 2), [a, b]);
   }
+  const met = new Map(); // where two split squares meet, the middle of the edge is there twice
   for (let m = 0; m < p.length / 3; m++) {
-    const [a, b] = ends.get(key(p[m * 3], p[m * 3 + 2])) ?? [];
+    const here = key(p[m * 3], p[m * 3 + 2]), [a, b] = ends.get(here) ?? [], other = met.get(here);
+    met.set(here, m);
+    if (other !== undefined && isFine(m) && onGrid(p[m * 3] - x0) !== onGrid(p[m * 3 + 2] - z0)) {
+      pairs++;
+      if ([0, 1, 2].some((j) => Math.abs(normal[m * 3 + j] - normal[other * 3 + j]) > 0.01) || [0, 1].some((j) => Math.abs(paved[m * 2 + j] - paved[other * 2 + j]) > 0.01)) unlike++;
+    }
     if (a === undefined || !isFine(m)) continue;
     edges++;
     const off = (list, n) => Math.max(...Array.from({ length: n }, (_, j) => Math.abs(list[m * n + j] - (list[a * n + j] + list[b * n + j]) / 2)));
@@ -51,6 +57,7 @@ for (const { position: p, normal, paved, index } of tiles) {
   }
 }
 check('no edge shows between a split square and a whole one', edges > 50000 && !uneven, `${uneven} of ${edges}`);
+check('nor between two split ones', pairs > 50000 && !unlike, `${unlike} of ${pairs}`);
 
 // How the light falls on it: the true slope in every corner, only a little off where an edge is evened out as above. The sum over a corner's three numbers.
 let slope = 0;
