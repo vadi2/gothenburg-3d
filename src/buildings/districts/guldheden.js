@@ -37,7 +37,7 @@ const schoolSun = (panels, dormers) => ({ ...SCHOOL_TILED, solar: { parts: panel
 
 const RED_ROW = { style: LAMELLA, walls: ['#875c50'], brick: 1, felt: '#b98f78', roof: 'hipped', tiles: 1, balcony: seen(DARK, YARD, [0.04, 0.4, 0.6, 0.95]) };
 const OLIVE_ROW = { style: LAMELLA, walls: ['#a59a7e', '#a0967c'], brick: 1, felt: '#cf9c84', roof: 'hipped', tiles: 1, balcony: [{ cols: OLIVE, every: 2, from: 0, min: 20, to: YARD }, { cols: OLIVE, every: 2, from: 0, min: 20, to: [0.4, -0.92] }] };
-const HEYMAN = [seen(WHITE, [-0.75, -0.75], [], { from: 99, min: 7 }), seen(WHITE, [-1, 0], [0.42, 0.6], { min: 7, wide: 1 }), seen(WHITE, [0, -1], [0.7, 0.85], { min: 15, wide: 1 })]; // the first: no doors to the west and south
+const HEYMAN = [seen(WHITE, [-0.75, -0.75], [], { from: 99, min: 6 }), seen(WHITE, [-1, 0], [0.42, 0.6], { min: 7, wide: 1 }), seen(WHITE, [0, -1], [0.7, 0.85], { min: 15, wide: 1 })]; // the first: no doors to the west and south
 const WENGBERG = { style: LAMELLA, walls: ['#ab745b'], brick: 1, seed: 40, roof: 'hipped', pitch: 0.14, sheet: '#b4bdc2', balcony: { cols: ['#e2e2de'], every: 2, min: 12 } };
 const BENT_TILED = { style: LAMELLA, walls: ['#dfddd3'], roof: 'hipped', tiles: 1, felt: '#d9a283', balcony: seen(WHITE, [-0.71, -0.71], [0.06, 0.2, 0.5, 0.94], { min: 20 }), stacks: { every: 8.5, rows: [1.6], to: [0.6, 0.8] } };
 export const LOOKS = {
@@ -97,7 +97,7 @@ export const LOOKS = {
   teknikpark: { style: MODERN, walls: ['#cdd1cb'], seed: 60, roof: 'flat', cap: '#87a094', board: 0.7, deck: ['#7f978b'] },
   // Doktor Westrings gata 21, "Borgen", a closed hexagon of yellow brick under tiles, and the rows of red brick round it. Walls and roofs from the city's
   // aerial photo of 2025, where the south fronts show.
-  borgen: { style: LAMELLA, walls: ['#c3a87c'], brick: 1, roof: 'hipped', tiles: 1, felt: '#d9a283', balcony: seen(['#d8d4c8'], null, [0.02, 0.08, 0.92, 0.98], { min: 40 }), wells: { col: '#c3a87c', every: 21 }, stacks: { every: 14, rows: [1.5] } },
+  borgen: { style: LAMELLA, walls: ['#c3a87c'], brick: 1, roof: 'hipped', tiles: 1, felt: '#d9a283', balcony: seen(['#d8d4c8'], null, [0.02, 0.08, 0.92, 0.98], { min: 40 }), stacks: { every: 14, rows: [1.5] } },
   emma: { style: LAMELLA, walls: ['#ab745b'], brick: 1, roof: 'gabled', tiles: 1, felt: '#d9a283', balcony: { cols: ['#d5cfc4'], every: 4, min: 20, to: [-0.65, 0.76] }, stacks: { every: 13.5, rows: [0.6], to: [-0.6, 0.8] } },
   westringRed: { style: LAMELLA, walls: ['#94655a'], brick: 1, roof: 'gabled', pitch: 0.42, tiles: 1, felt: '#c5937e', balcony: seen(WHITE, [-0.71, 0.7], [0.1, 0.3, 0.5, 0.7, 0.9]), stacks: { every: 11, rows: [1.4], to: [-0.6, 0.8] } },
   westringLong: { style: LAMELLA, walls: ['#ab745b'], brick: 1, roof: 'hipped', tiles: 1, felt: '#cd9676', balcony: { cols: ['#d5cfc4'], every: 4, min: 20, to: [0.9, 0.42] }, stacks: { every: 13.5, to: [1, 0.2] } },
@@ -110,7 +110,7 @@ export const LOOKS = {
   // Doktor Weltzins and Doktor Hjorts gata: white render under orange tiles in a long bend round a wood, one row of red brick.
   bentTiled: BENT_TILED,
   bentYard: { ...BENT_TILED, balcony: [seen(WHITE, [-0.7, -0.72], [0.15, 0.42, 0.68, 0.93], { min: 100, both: 1 }), seen(WHITE, [0.33, -0.94], [0.1, 0.6], { min: 40, max: 60 })] }, // the long one round the yard
-  bentCourt: { ...BENT_TILED, balcony: seen(WHITE, [-0.95, 0.31], [0.15, 0.7], { min: 12, both: 1 }) },
+  bentCourt: { ...BENT_TILED, balcony: seen(WHITE, [-0.95, 0.31], [0.15, 0.8], { min: 12, both: 1 }) },
   bentBrick: { ...BENT_TILED, walls: ['#ab745b'], brick: 1, stacks: { every: 13.5, rows: [0.6], to: [-0.6, 0.8] } },
   // Doktor Bex gata, the long slab north of the rows: dull tiles, broad stacks on the ridge.
   bexSlab: { style: LAMELLA, walls: ['#dfddd3'], roof: 'hipped', tiles: 1, felt: '#c59a82', balcony: { cols: ['#d9d7cf'], every: 3, min: 12, to: [0.89, 0.46] }, stacks: { ...WIDE, to: [0.9, 0.45] } },
