@@ -23,7 +23,7 @@ const CAFE = [545, 800], SEEDS = 24, REACH = 0.2; // Avenyn; so many ways to sit
 const ANKLE = [0.05, 0.16], LEAN = 0.15; // m from the ground to the lower ankle; m between the neck of who leans back most and who leans forward most
 const LIPS = [0.147, 0.165]; // m from the head joint, inside the neck, forwards to the glass at the lips
 const PICNICS = [[-1300, 1900], [-1862, 2690]], RUGS = 40; // Slottsskogen with its playgrounds; asphalt yards between lawns; so many rugs at least for the result to mean something
-const WAITING = [545, 800], SLID = 0.7; // Avenyn: many walk; m that somebody may move while standing still
+const WAITING = [545, 800], SLID = 0.35; // Avenyn: many walk; m that somebody may move while standing still
 const DRIVERS = [423, -100]; // Drottningtorget: cars drive all round it
 const ENOUGH = 20, SLABS = 10; // people measured per place, and on slabs over all places, for the result to mean something
 
