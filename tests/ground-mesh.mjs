@@ -13,7 +13,9 @@ const T = terrainField(JSON.parse(readFileSync(new URL('terrain.json', data))), 
 const { cols, rows, cell, x0, z0, fine } = T, sink = groundSink(T), tiles = terrainTiles(T, [0, 0, 0], [1, 1, 1]);
 
 const triangles = tiles.reduce((n, t) => n + t.index.length / 3, 0);
-check('few triangles', triangles < 4.5e6, `${(triangles / 1e6).toFixed(2)} million, less than 4.5; 5.3 with all squares of a cell split where one is twisted`);
+// A square split once more has 8 triangles, not 2. How many would there be with every square of a cell split where one is? The ground gets finer all the time, so no limit for the number itself.
+const whole = fine.fits.reduce((n, { twisted }) => { if (twisted) for (let j = 0; j < fine.N ** 2; j++) if (!(twisted >> j & 1)) n++; return n; }, 0), every = triangles + 6 * whole;
+check('few triangles', triangles < 0.85 * every, `${(triangles / 1e6).toFixed(2)} million, ${Math.round(100 * triangles / every)}% of the ${(every / 1e6).toFixed(2)} with every square of a cell split where one is twisted, less than 85%`);
 check('no triangle has a corner that is not there', tiles.every(({ position, index }) => index.every((i) => i < position.length / 3)), `${tiles.length} tiles`);
 
 // The area of every triangle, and in every seventh the height in its middle and near two of its corners.
