@@ -3,10 +3,10 @@
 Source: the City of Gothenburg's aerial photo of 2025 (CC0). Every house of 45 to 300 m² with a sloping roof north of z 3285, about 1,075 of them, was looked at one by one, on crops turned so that its long side lies level
 and with the game's ridge drawn on them. The sun stood in the south, 37° up, so the two slopes of a roof differ clearly in brightness: that shows which way the ridge runs.
 
-`src/buildings/districts/skar-roofs.js` has the 404 houses that were wrong or that lacked something, in the words of `gables.js`:
+`src/buildings/districts/skar-roofs.js` has the 408 houses that were wrong or that lacked something, in the words of `gables.js`:
 
-- 304 with a ridge other than the plain one along the longest side: most run across it, the others go over a part of the house, follow its wings, or are hipped at both ends.
-- 65 with a gable of their own over a wall, 249 with small dormers. The numbers overlap.
+- 307 with a ridge other than the plain one along the longest side: most run across it, the others go over a part of the house, follow its wings, or are hipped at both ends.
+- 66 with a gable of their own over a wall, 252 with small dormers. The numbers overlap.
 - Three rows of which one end slopes as well (`HIPPED`).
 - The house with a shop at (2158, 1442): five white dormers towards the street.
 
