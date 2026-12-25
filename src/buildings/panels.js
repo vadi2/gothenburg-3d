@@ -7,7 +7,7 @@ import { roofAt, roofPlanes } from './roofs.js';
 import { clipToPlane } from './shapes.js';
 
 const PANEL = '#20272f', OVER = 0.1, CLEAR = 0.1; // colour; m above the roof; m below the next slope where a field ends
-const SEAM = [0.6 / 1.05, 2.2 / 1.75]; // the lines that the shader draws on sheet, 0.6 and 2.2 m apart, become the edges of panels of 1.05 by 1.75 m
+const SEAM = [0.6 / 1.05, 2.2 / 1.75]; // the lines that the shader draws on sheet, 0.6 and 2.2 m apart, become the edges of panels of 1.05 by 1.75 m, each column at a height of its own
 const SAMPLES = [0.1, 0.3, 0.5, 0.7, 0.9];
 
 /** Each field on the one slope that most of it lies on, without what would hang over the edge of that: [{ ring: [x, y, …], plane }, …]. `roof`: see planRoof. */

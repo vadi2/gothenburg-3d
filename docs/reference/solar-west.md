@@ -7,7 +7,7 @@ at about 6 cm to the pixel (the photo itself is coarser), with the outline of th
 
 - Panels are near black. On tiles they stand out at once, most often one field over nearly the whole sunny slope, or two on either side of a window or a dormer. Many also lie to the east and west.
 - A field was noted as a rectangle, to about 0.3 m. The photo leans: a roof lies up to 3 m beside the walls it stands on. The fields were moved back by what the roof was seen to be off.
-- Where the game's ridge is not quite where the real one is, a field ends at the game's ridge. On about ten houses more than a quarter of it is lost this way.
+- Where the game's roof is not quite the real one, a field ends at the ridge or at the edge of its wing. Eleven houses lose more than a quarter of their panels this way.
 
 Left out:
 - About 90 dark roofs where panels and dark felt, sheet or shade look the same. Some of them surely have panels.
