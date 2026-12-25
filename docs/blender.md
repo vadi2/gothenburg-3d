@@ -88,7 +88,7 @@ So the gain is in how the trees look, not in how soon they are there.
 
 What to know before making more:
 - The colour is raised a little for leaves (`GAINS` in `pack_pictures.py`), and since T36's third round it has more red. In five photos of the city's
-  parks and hills by day, leaves of middle brightness have 1.03 to 1.10 times as much green as red; the game had 1.2 to 1.5. Change `LEAF` in `trees.js` with it.
+  parks and hills by day, leaves of middle brightness have 1.03 to 1.10 times as much green as red; the game had 1.2 to 1.5. Change `LEAF` in `trees/close-up.js` with it.
 - WebP below quality 80 smears the leaves.
 - When `SHAPE` in `close-up.js` or the wood of the lime changes, make them again, or a tree changes shape as one rides up to it. Those from the air, too.
 

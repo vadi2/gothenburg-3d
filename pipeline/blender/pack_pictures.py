@@ -27,7 +27,7 @@ def spread(px, weight, steps=9):
 
 
 WIDE, HIGH, ROWS = 8.4, 12.6, [0, 0.12, 0.24, 0.36, 0.55, 0.75, 0.9, 1]  # as in cards.js
-# Leaves only. From the colours that tree_pictures.py starts with to those of LEAF in trees.js, and lighter: towards the crowns in photos, see docs/blender.md
+# Leaves only. From the colours that tree_pictures.py starts with to those of LEAF in close-up.js, and lighter: towards the crowns in photos, see docs/blender.md
 LIGHTER = np.array([1.3, 1.22, 1.45]); GAINS = {'spruce': LIGHTER, 'birch': LIGHTER * [1.08, 0.97, 1], 'linden': LIGHTER * [1.2, 1, 1]}
 
 above = '--above' in sys.argv; names = [v for v in sys.argv[1:] if v != '--above']; names, NAME = names[1:], names[0]
