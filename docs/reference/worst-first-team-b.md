@@ -27,7 +27,7 @@ Numbers such as 53-2 stay with their row.
 - **T55:** none open · **T66:** 55-9, 66-1
 - **T56:** 56-23, 56-24 · **T67:** 56-7, 56-16, 56-20 · **T68:** 68-1 to 68-9, 56-3, 56-21, 56-22; T67's are 3926,-1573 in 68-1, and in 68-6 the northern court and the asphalt yard
 - **T57:** 57-5, 57-14, 57-16, 57-17, 57-15, 57-18 without the school · **T69:** 69-1 to 69-5, 57-12, the school in 57-18 (-3885,3210) · **T70:** 70-1 to 70-5; south of z 4480 and east of x -4000 the edge of 70-1 is T57's
-- **T72:** 72-1 to 72-8 · **T73:** 73-1 to 73-5 · **T74:** 74-1 to 74-4
+- **T72:** 72-1 to 72-12 · **T73:** 73-1 to 73-9 · **T74:** 74-1 to 74-4
 
 ## The ten to start with
 
@@ -36,11 +36,11 @@ Numbers such as 53-2 stay with their row.
 3. **68-1** Kålltorp's flats without their dormers and terraces, 3659,-1673 and others (T68)
 4. **63-3** The estate in Toltorp, x 1430 to 1530, z 3250 to 3350 (T63)
 5. **70-1** The streets west of Grimmered, where the real houses stop, x -4180 and z 4480 (T70)
-6. **54-22** Four slabs in Kallebäck, 2508,2522 to 2560,2661 (T54)
-7. **51-2** Landala Egnahem, 270 to 560, 2180 to 2480 (T59)
-8. **52-11** Odontologen, -484,2498 (T60)
-9. **53-19** The school at 1661,3366 (T63)
-10. **61-1** The long row with the saw roof, Änggården, -1156,2917 (T61)
+6. **73-4** and 73-6 to 73-8: the north of Slätta Damm, still boxes, x -2700 to -1400, z -2700 to -2545 (T73)
+7. **54-22** Four slabs in Kallebäck, 2508,2522 to 2560,2661 (T54)
+8. **51-2** Landala Egnahem, 270 to 560, 2180 to 2480 (T59)
+9. **52-11** Odontologen, -484,2498 (T60)
+10. **53-19** The school at 1661,3366 (T63)
 
 ## Everywhere in Team B's districts
 
@@ -187,7 +187,7 @@ Compared in `12a0ba5d`, tile by tile. Outlines and the colour of the tiles are r
 | 61-4 | The villas by the wood, x -960 to -915, z 2980 to 3130, for example -952,3017 | Every roof a plain pyramid. | Most have a wide gable breaking through the hipped roof on one or two sides, so that the ridges cross; several have a terrace or red dormers in the slope. | A seen | -985,3030, 18 m up, yaw 90 |
 | 61-5 | The hospital's parking house, -24,3045, and the goods yard at -150,2980 | A closed roof of pale sheet with five rows of roof lights. The goods yard is lawn. | An open deck: the northern half under a roof of solar panels, the southern half open, with some 35 cars. The goods yard is concrete, lorries stand in it. | A seen | -20,3110, 35 m up, yaw 330 |
 | 61-6 | The halls and stands at Slottsskogsvallen: -1723,3377; -1818,3398; -1850,3294; -1688,3280; -1625,3398 | Flat roofs with pale boxes scattered over them, the first over yellow brick with rows of windows like flats. The stands are closed houses. | -1723,3377: a low vault of smooth dark sheet, its southern half covered with solar panels. -1818,3398: a white vault with two straight rows of small roof lights. -1850,3294: blue-grey, slightly vaulted, one row of vents, no roof lights. The stands (at -1625,3398 only the narrow strip in the north) have open rows of seats towards the track, a narrow roof behind them. Walls not known. | A seen | -1700,3440, 35 m up, yaw 330; -1625,3460, 25 m up, yaw 0 |
-| 61-7 | The dark-roofed houses at -1409,3965 | One long house with one wing on lawn, which is right. | Two thin walls or fences east of the house close two green courts. North of the wing a yard of bare gravel with timber frames, west of the house a gravel yard with cars. | A seen | -1420,4030, 30 m up, yaw 0 |
+| 61-7 | The dark-roofed houses at -1409,3965 | One long house with one wing, which is right; lawn all round. | Two thin walls or fences east of the house close two green courts. North of the wing a yard of bare gravel with timber frames, west of the house a gravel yard with cars. | A seen | -1420,4030, 30 m up, yaw 0 |
 | 61-8 | The works by the tram line, -1365,3009 | One pale blue-grey roof, patches of paving in the lawn round it. | The northern third dark grey, the rest pale green, a seam between them. Asphalt and tracks all round. | A seen | -1340,3070, 25 m up, yaw 330 |
 | 61-2 | Single roofs: -1181,3415; -1569,3554 | Pale grey; violet-blue and flat. | -1181,3415: dark brown gabled tiles over white walls, a flat white part in the south, a low wing at either end. -1569,3554: dark grey, gables crossing. | A seen | from above |
 
@@ -253,28 +253,40 @@ The villas inside the outline are as good as in T69's part. The largest differen
 
 Compared in `7c796217`, tile by tile from above. The villas, the terraces, the slabs by the square and the red blocks stand right, and their roofs have about the right colours.
 
+North of z -2545 no house comes from `buildings.json`, although the outline goes on to z -2700: what stands there are the boxes of `outskirts.js`, roughly in the right places, with flat roofs or colours by chance. `pipeline/far_houses.py` (#1368) made real houses out of such boxes at Stabbegatan. Rows 72-2 and 72-9 to 72-12 lie in that strip.
+
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
 | 72-1 | Brunnsboskolan, 78,-2518, and its yard | Lawn with a few trees on all sides. A yellow brick house under one pale blue-grey roof. | Asphalt yard with a round sand pit and climbing frames, green rubber circles, a green football pitch in the west, a running track along the road. The roof is dark grey with rows of solar panels on its western side, a white gable part in the north. | A seen; walls not known | 80,-2430, 30 m up, yaw 0 |
-| 72-2 | The rest of the school, x 90 to 210, z -2650 to -2500 | Loose grey boxes of `outskirts.js` on lawn. | A slab about 130 m long from 145,-2500 to 200,-2620, a hall at 130,-2555 and two more in the north-west, all with dark grey roofs, round an asphalt yard with painted games. | A seen | from above |
+| 72-2 | The rest of the school, x 90 to 210, z -2650 to -2500 | Loose grey boxes of `outskirts.js` on lawn. | A slab about 130 m long from 145,-2500 to 200,-2620, a hall at 125,-2566 and two more in the north, 105,-2640 and 155,-2650, all with dark grey roofs, round an asphalt yard with painted games. | A seen | from above |
 | 72-3 | The works at 1300,-2157 | One hall of 1770 m², 9 m high. | No hall: stacks of grey-roofed site cabins in blue frames, about 25, round three sides of an open paved court. | A seen | from above |
 | 72-4 | 1228,-2295; 1218,-2328; and the small one at 1262,-2328 | Three sheds, one in brick under a red roof. | None of them: a cleared site of gravel. | A seen; not known whether something has been built since | 1220,-2260, 20 m up, yaw 0 |
 | 72-5 | The long house by the river, 1247,-1982 | Red boards all round, one pale blue-grey roof with long roof lights. | White walls. Dark grey roof with a blue-grey storey set back on it in the north; in the south three parts in steps, a broad white edge round each. | A seen (walls where they show on the south-west side) | 1230,-1920, 25 m up, yaw 10 |
 | 72-6 | 1161,-1906 | All white roof. | The large middle part dark grey; only the north-western and the south-eastern wing are white. | A seen | from above |
 | 72-7 | The recycling works, 1068,-2080, and the ground x 900 to 1200, z -2200 to -2040 | The hall ends at 1090 and a gap follows. Bare, cracked paving with tufts of grass, almost nothing on it. | The hall goes on, black and then grey, to the lower houses at 1140,-2050. Brown gravel; heaps of scrap and wood between concrete walls, many rows of blue and rust-red containers. | A seen | from above |
-| 72-8 | The yards inside the red blocks, for example -91,-2304 and 122,-2302 | Lawn with paths; two or three chimneys on a whole block. | A sand pit with play things and seats in the yards; a chimney every ten metres or so along the roofs. | A seen | -90,-2220, 35 m up, yaw 0 |
+| 72-8 | The yards inside the red blocks, for example -91,-2304 and 122,-2302 | Lawn with paths; three or four chimneys on a whole block. | A sand pit with play things and seats in the yards; a chimney every ten metres or so along the roofs. | A seen | -90,-2220, 35 m up, yaw 0 |
+| 72-9 | The tower blocks at 330,-2690; 325,-2650; 355,-2610; 380,-2690, and the low house at 235,-2550 | Pale and mid grey boxes on open lawn. | Dark grey roofs on all. Between the towers planted courts, a green pitch and play yards; the low house has a roof in several parts and a sand play yard in front. | A seen | from above |
+| 72-10 | The long slabs 423,-2665 and 397,-2560 and the garages east of them, 465,-2700; 465,-2655; 440,-2580 | The first slab grey, the second orange-red; garages with orange-red gable roofs on lawn. | Both slabs mid grey. Garages with flat dark roofs, and asphalt between them with about 100 parked cars. | A seen | from above |
+| 72-11 | 820 to 860,-2580 | Three pale boxes on lawn. | One large dark grey building with wings round a small green court; an asphalt car park north of it at 840,-2635. | A seen | from above |
+| 72-12 | The works in the west, -770,-2630 and -545,-2620, and by the river, 1405,-2650; 1385,-2700; 1560,-2660 | Pale grey boxes; a red end on -545,-2620. The ground is patchy grass and gravel, nearly empty. | Mid to dark grey roofs, stepped on -770,-2630; a white end on -545,-2620, a white front on 1560,-2660. Asphalt yards with bays, cars and lorries. | A seen | from above |
 
 ## T73: Slätta Damm
 
 Compared in `7c796217`, tile by tile from above. The red blocks, the villas and the terraces are right in place, shape and colour.
 
+North of z -2545 no house comes from `buildings.json`, although the outline goes on to z -2700: what stands there are the boxes of `outskirts.js`, roughly in the right places, with flat roofs or colours by chance. `pipeline/far_houses.py` (#1368) made real houses out of such boxes at Stabbegatan. Rows 73-4 and 73-6 to 73-9 lie in that strip, about 1.3 km of streets, and are the largest thing to do here.
+
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 73-1 | The stepped slab, -2114,-2365 | Rows of dormers hang in the air: they stand up to 5 m outside the roof, over the lawn, on the south side of the eastern half and on the north side of the western half. | No such rows. Orange-red tiles, four or five small narrow dormers near the ridge of each half; on the south side six or seven stacks of balconies. | A seen | -2090,-2320, 14 m up, yaw 0; and from above |
+| 73-1 | The stepped slab, -2114,-2365 | Rows of dormers stand outside the wall, at the height of the top floor and below the eaves: on the south side of the eastern half and on the north side of the western half. From above they lie up to 5 m outside the roof. | No such rows. Orange-red tiles, four small dormers near the ridge of each half, on the north side; six stacks of balconies on the south side of each half. | A seen | -2090,-2320, 14 m up, yaw 0; and from above |
 | 73-2 | -2522,-2462 | Pale grey-green roof with roof windows. | Orange-red tiles; six broad blue-grey dormers or terraces on the north slope and as many on the south slope. | A seen | -2510,-2410, 25 m up, yaw 0 |
 | 73-3 | -1445,-2292 and its western neighbour -1492,-2297 | Blue-grey roof with roof windows; plain orange roof. | -1445: orange-red tiles, a long dormer on the south side and solar panels along the eaves. -1492: orange tiles, five or six deep dormers with terraces between them. | A seen | -1450,-2260, 18 m up, yaw 0 |
-| 73-4 | The edge at z -2545: the zigzag block at -2560,-2560 | Loose grey boxes of `outskirts.js`. | Red-tiled blocks in a zigzag like the one at -2480,-2510, with a round play yard in every bend. The next ones, north and west, lie outside the district. | A seen | -2500,-2560, 30 m up, yaw 330 |
-| 73-5 | The works at -1151,-2434; -1172,-2455; -1134,-2429; -1109,-2463 | Nearly black roofs, all the same. | Mid grey, for -1151 and -1134 with a long roof light along the ridge, and a white roof on the low front at -1135,-2415. The yard in the north is full of cars. | A seen | from above |
+| 73-4 | The zigzag blocks from -2560,-2560 on to the north and west, to about -2700,-2700; and the two slabs south of them, -2700,-2600 and -2660,-2565 | Loose boxes in grey, black and salmon; the zigzag cannot be made out. The first slab grey-brown. | Red-tiled blocks in one unbroken zigzag like the one at -2480,-2510, a play yard in every bend. Both slabs have orange-red tiles; along the road south of them a long car park. | A seen | -2500,-2510, 30 m up, yaw 300 |
+| 73-5 | The works at -1151,-2434; -1172,-2455; -1134,-2429 | Nearly black roofs, all the same. | Mid grey, for -1151 and -1134 with a long roof light along the ridge, and a white roof on the low front at -1135,-2415. The yard in the north is full of cars. | A seen | from above |
+| 73-6 | The long rows -1990,-2690; -2020,-2650; -2040,-2608 and the square houses east of them, -1910,-2690; -1935,-2650; -1955,-2610; -1980,-2575 | Long roofs in grey-brown and black; flat grey boxes for the square ones. | Orange-red tiles on the long rows, solar panels on the middle one, play yards between them. The square houses have hipped roofs of orange tiles. | A seen | from above |
+| 73-7 | The estate round -1810,-2620: -1785,-2625; -1840,-2590; -1835,-2550; -1855,-2625; -1830,-2680; -1790,-2680 | Three orange-red gabled roofs, three flat pale boxes, on lawn. | All dark grey to mid grey, and alike; the first is about 110 m long. Asphalt with parked cars between them. | A seen | from above |
+| 73-8 | The terraces x -1660 to -1400, z -2700 to -2550, and the school at -1685,-2610 | Red, black and grey pieces side by side in one row; four flat boxes for the long block at -1420,-2590. The school red and grey, on lawn. | Every row in one colour or two, dark grey or pale grey-brown; the long block stepped and grey-blue. Hedged gardens with sheds. The school has white roofs round a yard with sand and play things. | A seen | from above |
+| 73-9 | -2280,-2680 and -2285,-2615, and the ground west of them | One black, one red roof; lawn. | Brown tiles on both. A car park for about 100 cars at -2320,-2650. | A seen | from above |
 
 ## T74: Härlanda
 
@@ -282,8 +294,8 @@ Compared in `7c796217`, tile by tile from above. The villa streets, the red bloc
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 74-1 | The old prison (Härlanda park), 2943,-1067, with 2921,-1062; 2961,-1077; 2928,-1120; 2881,-1089 | Blocks of flats: a slab of four floors in red brick, a yellow one with balconies, all on lawn. | A prison of 1907, listed: cross-shaped, three floors with the ground floor half in the earth, cream walls. A square tower-like part with a pyramid roof in the middle; low links from it to a house on either side, each with a roof of many hips. Dark sheet roofs, a double row of small vents along the ridge of the long wing. Paved courts all round, a wall about them, a half round of wedge-shaped walled yards at the south end (2945,-1010). The governor's house, 2881,-1089, has a hipped roof with gables and dormers. | A seen; form and floors from [Swedish Wikipedia](https://sv.wikipedia.org/wiki/H%C3%A4rlanda_f%C3%A4ngelse) (CC BY-SA, read 25 December) | 2870,-1060, 20 m up, yaw 60 |
-| 74-2 | The long rows by the tram: 3436,-1078; 3434,-993; 3423,-910 and those south of them | Nearly black mossy tiles; open lawn on both sides. | One even dark grey, smooth, one narrow roof window or vent for every home. Small fenced gardens with sheds side by side along the east side, a paved lane on the west side. | A seen | 3470,-1000, 14 m up, yaw 270 |
+| 74-1 | The old prison (Härlanda park), 2943,-1067, with 2921,-1062; 2961,-1077; 2928,-1120; 2881,-1089 | Blocks of flats: a slab of four floors in red brick, a yellow one with balconies, all on lawn. | A prison of 1907, listed: cross-shaped, three floors with the ground floor half in the earth, cream walls. A square tower-like part with a pyramid roof in the middle; low links from it to a house on either side, each with a roof of many hips. Dark sheet roofs, a double row of small vents along the ridge of the long wing. Paved courts all round, a wall about them, a half round garden with wedge-shaped beds and hedges inside a curved wall at the south end (2963,-1009). The governor's house, 2881,-1089, has a hipped roof with gables and dormers. | A seen; form and floors from [Swedish Wikipedia](https://sv.wikipedia.org/wiki/H%C3%A4rlanda_f%C3%A4ngelse) (CC BY-SA, read 25 December) | 2870,-1060, 20 m up, yaw 60 |
+| 74-2 | The long rows by the tram: 3434,-993; 3423,-910; and 3436,-1078 | Nearly black mossy tiles on the first two; 3436,-1078 is smooth dark grey, which is right. Open lawn along all of them. | One even dark grey, smooth, one narrow roof window or vent for every home, also on 3436,-1078. Small fenced gardens with sheds side by side along the east side; at 3436,-1078 along both sides. | A seen | 3470,-1000, 14 m up, yaw 270 |
 | 74-3 | 3129,-1172 | A plain roof of grey-brown tiles. | Orange tiles, and on both slopes four or five deep dormers with blue-grey roofs, one behind the other like saw teeth. | A seen | 3150,-1130, 18 m up, yaw 320 |
 | 74-4 | Six houses at 3017,-1152; 3037,-1130; 3039,-1160; 3060,-1138; 3061,-1168; 3082,-1146 | A plain pale mint pyramid on each; walls yellow, tan, white, and one of red boards. | Copper green, clearly stronger. The ridges cross: a gable or a round-topped dormer in the middle of every side. All six alike. | A seen; walls not known | 3050,-1080, 25 m up, yaw 0 |
 
@@ -353,19 +365,19 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 56-8 | Stabbegatan and Stabbetorget, 4800,-1050 | #1368 | Long houses joined at angles round the loop, red or yellow brick under red tiles; the slab with yellow and brown balconies. Left: the slab's roof is nearly white, in A copper green; the row of shops has a flat black roof with a pale edge, in the book a curved one; the ground (56-24). |
 | 56-9 | Spåntorget, 5330,-1030 | #1368 | One block round a yard, red brick, balconies to the yard, dark low roof. Left: no arcades in front of the shops; the southern ones, 5335,-920, are pale violet-grey, in A dark grey; the ground (56-24). |
 | 55-10 | Stora Torp, 3110,905 | #1366 | A dark roof with gables and dormers, a second small tower, a wing at several heights with white edges, a drive up to the door in the north. Left: the round tower still ends in a pointed cone, in the book it has a rounded cap; the southern half of the wing is one plain grey roof, in A several heights with white edges and a round white stair tower. |
-| 51-1 | Övre Johanneberg, the rows between 840,1890 and 1190,2340 | #1366 | Roofs that change from stairwell to stairwell, brick red, copper green, pale and mid grey, in the right order at the places compared (976,2130; 923,2145; 1033,2210; 1088,2283); orange tiles on the two rows by Fribergsgatan. Left: pale terraces cut into the middle of the eastern one, 1165,1960. |
+| 51-1 | Övre Johanneberg, the rows between 840,1890 and 1190,2340 | #1366 | Roofs that change from stairwell to stairwell, brick red, copper green, pale and mid grey, in the right order at the places compared (976,2130; 923,2145; 1033,2210; 1088,2283); orange tiles on the two rows by Fribergsgatan. Left: pale terraces cut into the middle of the eastern one, 1165,1960; and the hipped end at 977,2057, bright orange-red in A, brick red in the game. |
 | 51-9 | Guldhedskyrkan, 371,2445 | #1366 | Copper green on the church and the hall, grey on the low part. |
 | 51-3 | Four houses at 274,1863; 286,1882; 309,1888; 251,1871 | #1366 | Two are gone, a car park lies there. The other two were never wrong: a brown roof under the trees at 251,1871 and a pale one against the house at 293,1864 do stand in A. |
 | 51-4 | Behind Kårhuset, 476,1998 | #1366 | An open white frame. Left: only its southern half; in A it reaches about 12 m further north. |
 | 51-5 | Kårhuset, 459,2045 | #1366 | Two strips of moss, glass between them. |
 | 51-6 | The eight-sided hall, 810,2180 | #1366 | A dark red-brown star with a green edge. |
-| 51-7 | The lane above Eklandagatan, 1198,1822 to 1203,1892 | #1366 | Copper green, the third one grey. |
+| 51-7 | The lane above Eklandagatan, 1198,1822 to 1203,1892 | #1366 | Copper green, the one at 1200,1846 grey. |
 | 51-8 | 883,2263 and 915,2250 | #1366 | Brown tiles with the bright red part in the middle. |
 | 55-2 | Kvarteret Smaragdödlan, 2650 to 2800, 590 to 700 | #1366 | No board under the eaves, a round window over every stairwell. |
 | 55-11 | Iskällareliden, 3260 to 3430, 780 to 980 | #1366 | Eight-sided windows, doors with crossed bars in a stone frame, balconies of corrugated sheet, seen at 3301,869. Left: no bay windows seen. |
 | 55-13 | Broströmsgården, 3281,217 | #1366 | Bands of windows in red frames, green boards above. |
 | 55-4 | Brödragatan, 2374 to 2778, 454 to 598 | #1366 | Grey flat roofs, a terrace along the top floor, wide windows, hedged gardens. |
-| 55-7 | Överåsgatan, 1789 to 2008, 644 to 892 | #1366 | Steep tiled roofs over one floor, board fences in the gaps. |
+| 55-7 | Överåsgatan, 1789 to 2008, 644 to 892 | #1366 | Steep tiled roofs over one floor, board fences in the gaps. Left: the long row on the east side, x 1820 to 1850, z 810 to 880, still has a shallow roof; the book says very steep. |
 | 55-8 | Kärralundsskolan, 3265,405 | #1366 | Three rows of windows in the long wing. |
 | 53-1, eastern part | Mölndal east of x 2000, for example 2110,3795 | #1148 | Villas in orange, red-brown, grey and black, house by house as in A21; slightly darker and redder than the photo. What is left there is 54-16 and 54-17. |
 | 52-17 | Guldhedstorget, 15,1975, and the houses round it | #1146 | Paved in red with pale stone fields; the old restaurant with steep slate roof, six dormers and veranda, and its pavilion; pale house with orange tiles and shops on the east side. Left: the east house has small windows instead of French windows, and separate shops instead of glass from end to end. Between square and street A shows a row of parked cars, in the game lawn and trees. |
