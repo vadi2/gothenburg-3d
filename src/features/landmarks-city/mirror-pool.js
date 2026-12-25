@@ -1,9 +1,9 @@
 // The bronze in the mirror pool of the Botanical garden: a woman in a long dress who pours water from a jar on her shoulder. The place is real,
 // off the aerial photo of 2025: on the middle line, 7 m from the far end. The figure is our own; about 1.2 m tall, looking down the pool to the gate.
-import { paint } from '../../core/landmark-kit.js';
+import { KIND, paint } from '../../core/landmark-kit.js';
 
 export const NAIAD = { x: -945.7, z: 2732.6, rot: -2.2 };
-const BRONZE = paint('#7b8579', 'copper'), STONE = paint('#6d6a62', 'granite');
+const BRONZE = paint('#7ba394', KIND.bronze + 64), STONE = paint('#6d6a62', 'granite');
 
 export function buildNaiad(p, drop) {
   p.cyl(0.3, 0.36, drop + 0.14, 9, STONE, 0, (0.14 - drop) / 2, 0);

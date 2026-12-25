@@ -33,9 +33,10 @@ check('The hill at 1480, 2510 is long grass with outcrops', !rocks.some((r) => o
 const { landuse } = readLayer('landuse');
 for (const [x, y, c] of [[9654, -5625, 'flowerbed'], [9660, -5760, 'grass'], [10120, -5300, 'playground']]) check(`Öster om Heden has its ${c} at ${x / 10}, ${-y / 10}`, landuse.some((l) => l.new && l.c === c && on(x, y, l)), 'landuse.json');
 const paths = readLayer('roads').segments.filter((s) => s.t === 'road');
-for (const [x, y] of [[-9788, -27041], [-9340, -27411], [-9270, -27460]]) {
+for (const [x, y] of [[-9883, -27076], [-9340, -27411], [-9270, -27460]]) {
   check(`The mirror pool has its bed at ${x / 10}, ${-y / 10}, and paving round it, not under it`, landuse.some((l) => l.c === 'flowerbed' && on(x, y, l)) && !landuse.some((l) => l.c === 'plaza' && on(x, y, l)), 'landuse.json');
 }
+check('The mirror pool is a pool with a rim, not a pond with reeds', readLayer('water').water.some((w) => w.n === 'Spegeldammen' && w.c === 'reflecting_pool'), 'water.json');
 check('No path crosses the largest round bed by the mirror pool', !paths.some(({ p }) => p.some((v, i) => i % 2 === 0 && i + 3 < p.length && distSqToSegment(-9788, -27041, v, p[i + 1], p[i + 2], p[i + 3]) < 42 ** 2)), 'roads.json');
 const [bed, lawn] = ['flowerbed', 'garden'].map((c) => landuse.find((l) => l.c === c && on(-9750, -26790, l)));
 const last = landuseMesh([bed, lawn].filter(Boolean)).position.slice(-9); // the triangle drawn last, m, z south

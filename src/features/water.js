@@ -13,7 +13,7 @@ import { MIRROR_GLSL, mirrorScene } from '../core/water-mirror.js';
 // Sheltered water, and painted pools. The rest is river, canal or stream.
 const SHALLOW = 0.8; // between that and 1 the shader mixes from pale to deep turquoise
 const STILL = new Set(['pond', 'lake', 'reservoir', 'water', 'reflecting_pool', 'swimming_pool']);
-const BLACK = 0.2; // g of a mirror pool with a black floor
+const MIRROR = 'Spegeldammen', BLACK = 0.2; // a pool with a black floor, and its g
 const LAMPS = 16, LAMP_REACH = 420; // street lamps mirrored at once, and how far away (m)
 
 export default {
@@ -24,7 +24,7 @@ export default {
     const { water } = await ctx.load('water');
     const pos = [], kinds = [], lines = [];
     const deep = new THREE.Color('#38443a'); // the river carries clay: bottle green where you look down into it
-    // The vertex colour is not a colour: r = still water (between 0 and 1: a canal or small river, half sheltered), g = a pool with painted walls (SHALLOW: a pale one, a hand deep),
+    // The vertex colour is not a colour: r = still water (between 0 and 1: a canal or small river, half sheltered), g = a pool with painted walls (SHALLOW: a pale one, a hand deep; BLACK: a black floor),
     // b = lies lower than the streets (low-water.js). Draping to the hills keeps it.
     const flowing = new THREE.Color(0, 0, 0);
     for (const w of water) {
@@ -32,7 +32,7 @@ export default {
       if (pool === 'river' || gardenPool(w)) continue; // garden-pools.js
       if (w.r) {
         triangulateRings(w.r, 0.05, pos);
-        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : w.c === 'reflecting_pool' ? BLACK : 0, isLow(w) || pool ? 1 : 0);
+        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : w.n === MIRROR ? BLACK : 0, isLow(w) || pool ? 1 : 0);
         ctx.addCollider(flatToXZArray(w.r[0]), 'water', w);
       } else if (w.l) {
         lines.push({ xz: flatToXZArray(w.l), width: 2, y: 0.05, color: flowing });

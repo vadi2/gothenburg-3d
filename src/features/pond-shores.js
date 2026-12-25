@@ -7,7 +7,7 @@ import { gardenPool } from '../yards/pools.js';
 
 const NATURAL = new Set(['pond', 'lake', 'reservoir']), BUILT = new Set(['reflecting_pool', 'swimming_pool']);
 const STEP = 2.2;       // m between points along the shore
-const RIM = 0.35, RIM_UP = { swimming_pool: 0.1, reflecting_pool: 0.2 }; // m, width and height of a stone rim
+const RIM = 0.35, RIM_UP = 0.1, HIGH_RIM = { Spegeldammen: 0.2 }; // m, width and height of a stone rim
 // Across the wet edge, from the water to the land: [m outwards, how much it hides, brightness].
 const ACROSS = [[-0.8, 0, 0.55], [-0.08, 0.6, 0.6], [0.16, 0.7, 0.95], [0.7, 0, 1.25]];
 const PLANTS = [
@@ -28,7 +28,7 @@ export default {
       if (w.n === PLASKIS || gardenPool(w)) continue; // have a rim of their own
       w.r.forEach((ring, hole) => {
         const shore = walk(flatToXZArray(ring), hole > 0);
-        if (BUILT.has(w.c)) rim(ctx, shore, RIM_UP[w.c], stone);
+        if (BUILT.has(w.c)) rim(ctx, shore, HIGH_RIM[w.n] ?? RIM_UP, stone);
         else {
           for (const p of shore) p.path = pathNear(ctx, p.x, p.z);
           wetEdge(ctx, shore, wet, rnd);

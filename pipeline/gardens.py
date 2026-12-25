@@ -39,51 +39,68 @@ MIRROR_POOL = [
     ("gravel", [(-996, 2710), (-992, 2699), (-988, 2694), (-980.3, 2684.5), (-971, 2692.5), (-960.5, 2701.3), (-964.7, 2708.7), (-974.3, 2721.7), (-984.9, 2734.4), (-998, 2725.5), (-1002, 2717)]),
     ("plaza", [(-984.1, 2696.8), (-977.1, 2701.1), (-966.6, 2710.5), (-964.7, 2708.7), (-961.1, 2711.3), (-933.5, 2734.1), (-921.5, 2743.9), (-927.5, 2751.2), (-942.3, 2741.8), (-971.1, 2724.2),
                (-974.7, 2721.8), (-976.1, 2718.7), (-976.6, 2717.4), (-984.7, 2712.6), (-990.5, 2709), (-987.4, 2703.4)], POOL),  # pale stone, up both flights of steps
-    *(("flowerbed", disc(*bed)) for bed in [(-985.5, 2701.7, 2.5), (-978.8, 2704.1, 3), (-988.3, 2707.6, 2.4), (-979.5, 2711.3, 2), (-969.5, 2711.3, 2), (-974.8, 2715.3, 2.5)]),
+    *(("flowerbed", disc(*bed)) for bed in [(-985.5, 2701.7, 2.5), (-988.3, 2707.6, 2.4), (-979.5, 2711.3, 2), (-969.5, 2711.3, 2), (-974.8, 2715.3, 2.5)]),  # and the largest, which the map has
     ("flowerbed", [(-934.2, 2736.8), (-929.4, 2740.8), (-933.1, 2745.5), (-938, 2741.8)]),  # on the bank between the steps
     ("flowerbed", [(-926.6, 2742.6), (-923.9, 2745.2), (-927.3, 2749.3), (-930.3, 2746.9)]),
 ]
-GARDENS = [(shapely.box(954, -590, 1030, -518), HEDEN), (shapely.box(-1004, -2752, -920, -2684), MIRROR_POOL)]  # m, north up: what of ours lies in the box is made anew
+GARDENS = [(shapely.box(954, 518, 1030, 590), HEDEN), (shapely.box(-1004, 2684, -920, 2752), MIRROR_POOL)]  # m: what of ours lies in the box is made anew
 POOLS = {"Spegeldammen": "reflecting_pool"}  # a basin with a rim of stone, on the map a pond
 
-# Paths of the map that would cut into the beds, dm, north up: a point that moves, and one that comes in between two others.
-MOVED = {(-9324, -27480): (-9329, -27477)}
+# Paths of the map that would cut into the beds, dm, north up: points that move, and one that comes in between two others.
+MOVED = {(-9324, -27480): (-9329, -27477), (-9890, -27011): (-9906, -27003)}
 BETWEEN = {((-9851, -26959), (-9670, -27087)): (-9750, -27002)}
 
 
-def rings_of(p):
-    return [p.exterior, *p.interiors]
+def without(rings, beds):
+    """Paving with the beds cut out of it. On a slope it would hide them: the game draws squares into the depth buffer once more."""
+    left = shapely.Polygon(rings[0], rings[1:]) - shapely.union_all(beds).buffer(-0.1)
+    return [r.coords[:-1] for r in (left.exterior, *left.interiors)]
+
+
+def lay_out(items, box, areas):
+    """The items of the landuse layer with this garden behind the mapped lawns in its box, marked "new": see pack.py."""
+    outline = lambda item: shapely.Polygon(np.reshape(item["r"][0], (-1, 2)) / 10 * (1, -1))
+    inside = lambda item: box.contains(outline(item).representative_point())
+    items = [a for a in items if not ("new" in a and inside(a))]
+    last = max(k for k, a in enumerate(items) if a["c"] == "grass" and inside(a))
+    beds = [shapely.Polygon(rings[0]) for kind, *rings in areas if kind == "flowerbed"] + [outline(a) for a in items if a["c"] == "flowerbed" and inside(a)]
+    ours = []
+    for kind, *rings in areas:
+        rings = without(rings, beds) if kind == "plaza" else rings
+        ours.append({"r": [dm([(x, -z) for x, z in ring]) for ring in rings], "c": kind, "new": 1})
+    return items[:last + 1] + ours + items[last + 1:]
+
+
+def round_the_beds(path):
+    points = [MOVED.get(p, p) for p in zip(path[::2], path[1::2])]
+    for k in range(len(points) - 1, 0, -1):
+        if (points[k - 1], points[k]) in BETWEEN:
+            points.insert(k, BETWEEN[points[k - 1], points[k]])
+    return [v for p in points for v in p]
 
 
 def main(data):
-    path = data / "landuse.json"
-    layer = json.loads(path.read_text())
-    for box, areas in GARDENS:
-        beds = shapely.union_all([shapely.Polygon(rings[0]) for kind, *rings in areas if kind == "flowerbed"]).buffer(-0.1)
-        areas = [(kind, *(r.coords[:-1] for r in rings_of(shapely.Polygon(rings[0], rings[1:]) - beds))) if kind == "plaza" else (kind, *rings) for kind, *rings in areas]
-        inside = lambda item: box.contains(shapely.Polygon(np.reshape(item["r"][0], (-1, 2)) / 10).representative_point())
-        items = [a for a in layer["landuse"] if not ("new" in a and inside(a))]
-        last = max(k for k, a in enumerate(items) if a["c"] == "grass" and inside(a))
-        items[last + 1:last + 1] = [{"r": [dm([(x, -z) for x, z in ring]) for ring in rings], "c": kind, "new": 1} for kind, *rings in areas]  # behind the mapped lawns, marked "new": see pack.py
-        layer["landuse"] = items
-        print(len(areas), "areas")
-    pack.write_layer(path, layer)
+    def change(name, edit):
+        layer = json.loads((data / f"{name}.json").read_text())
+        edit(layer)
+        pack.write_layer(data / f"{name}.json", layer)
 
-    path = data / "water.json"
-    layer = json.loads(path.read_text())
-    for w in layer["water"]:
-        w["c"] = POOLS.get(w.get("n"), w["c"])
-    pack.write_layer(path, layer)
+    def landuse(layer):
+        for box, areas in GARDENS:
+            layer["landuse"] = lay_out(layer["landuse"], box, areas)
 
-    path = data / "roads.json"
-    layer = json.loads(path.read_text())
-    for s in layer["segments"]:
-        points = [MOVED.get(p, p) for p in zip(s["p"][::2], s["p"][1::2])]
-        for k in range(len(points) - 1, 0, -1):
-            if (points[k - 1], points[k]) in BETWEEN:
-                points.insert(k, BETWEEN[points[k - 1], points[k]])
-        s["p"] = [v for p in points for v in p]
-    pack.write_layer(path, layer)
+    def water(layer):
+        for w in layer["water"]:
+            w["c"] = POOLS.get(w.get("n"), w["c"])
+
+    def roads(layer):
+        for s in layer["segments"]:
+            s["p"] = round_the_beds(s["p"])
+
+    change("landuse", landuse)
+    change("water", water)
+    change("roads", roads)
+    print(sum(len(areas) for _, areas in GARDENS), "areas")
 
 
 if __name__ == "__main__":
