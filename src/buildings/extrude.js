@@ -25,6 +25,7 @@ import {
   rowOfLights, dormer, stackTop, cornerTower, gabledBay,
   roofPlanes, hipEnd,
 } from './roofs.js';
+import { roofWorks } from './roof-works.js';
 import { dress } from './districts/dressing.js';
 import { fronton } from './districts/fronton.js';
 import { wallArt } from './districts/wall-art.js';
@@ -549,8 +550,8 @@ export const extruder = {
       // Roof windows on the share `lights` of the slopes, dormers along the steep ones of the stone town.
       const rounded = seen ? seen.round : quarter?.round; // a close row of dormers with round tops
       const chance2 = (i) => (j * 53 + i * 0.618034) % 1, homes = style === STONE || style === LANDSHOVDING;
-      const lights =
-        steeple
+      const lights = look?.lights ??
+        (steeple
         || mh
         || low
         || area < 70
@@ -558,7 +559,7 @@ export const extruder = {
         || look?.row
         || look?.sober
         || look?.terrace
-        ? 0 : homes ? 0.55 : style === LAMELLA ? 0.2 : style === WOOD ? 0.3 : 0;
+        ? 0 : homes ? 0.55 : style === LAMELLA ? 0.2 : style === WOOD ? 0.3 : 0);
       const stepped = look?.attic && roof.kind === 'flat' && dressAttic(t, { ring: outer, next, y: yE, seed, sheet: roofCol, soffit: soffitCol, triangulate });
       if (!stepped) { t.setColor(roofCol); t.setFac(seen?.tiles && roof.kind === 'inset' ? ROOF_TILE : roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0); }
       /** One slope: a flat outline, its texture coordinates and the height of its corners; `share` as in rowOfLights, 0 for no windows. */
@@ -662,6 +663,7 @@ export const extruder = {
             && !seen?.steps
             && !look?.noPlant
             && !look?.set
+            && !look?.works
           ) plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
           t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }
@@ -684,6 +686,7 @@ export const extruder = {
       }
 
       if (seen?.steps) setBack(seen.steps, seen.wall);
+      if (look?.works) roofWorks(t, col, look.works, yE - PARAPET, seed);
       if (look?.pyramid) { const o = look.pyramid; t.setColor(col.set(GLASS)); t.setFac(ROOF_GLASS, seed, 0, 0); pyramid(t, o.at[0], -o.at[1], ...o.way, o.half, yE + (look.skirt?.[1] ?? -PARAPET), o.rise); }
       if (look?.set) { const [up, back, wall, n = 1] = look.set; setBack(Array.from({ length: n + 1 }, (_, q) => [h + up * q / n, back * q / n]), wall); }
       for (const o of look?.tower ? [look.tower].flat() : []) {
