@@ -466,11 +466,11 @@ const HOUSES = {
   ],
 };
 
-// A door each, [x, z of the house, x, z on its wall], for houses on slopes so steep that the game finds no place for one: where the ground is
-// nearest to the floor, but in the last two on Prospect Hillgatan, five metres above their lowest corner. Which wall it is in is a guess.
+// A door each, [x, z of the house, x, z on its wall], for houses on slopes so steep that the game finds no place for one: where the ground along the wall
+// is level, towards the street if it can be, upstairs or in the cellar as the slope has it. Which wall it is in is a guess.
 const DOORS = [
-  [1734, 861, 1733.1, 867.2], [1877, 480, 1874.5, 472.5], [1788, 768, 1786.1, 762.3], [2277, 168, 2282.4, 163.3], [2297, 155, 2301.8, 149.2], [1848, 383, 1849.1, 378.4],
-  [1888, 531, 1885.6, 535.2], [1877, 518, 1881.7, 525.1], [1825, 580, 1825.6, 573.2], [1856, 542, 1863.8, 544.9], [1855, 551, 1863.4, 549.2],
+  [1734, 861, 1733.9, 854.2], [1877, 480, 1883.3, 471.2], [1788, 768, 1780.2, 766.2], [2277, 168, 2282.5, 171.3], [2297, 155, 2296.2, 147], [1848, 383, 1849.1, 378.4],
+  [1888, 531, 1891.3, 534.8], [1877, 518, 1871.5, 518.9], [1825, 580, 1828.5, 572.8], [1856, 542, 1863.8, 544.9], [1855, 551, 1863.4, 549.2],
 ];
 
 /** Sets the look of the houses above, and the height of those that have one there. Returns how many were found. */
