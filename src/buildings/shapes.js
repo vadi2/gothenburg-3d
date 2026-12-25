@@ -120,13 +120,18 @@ export function insetRing(r, d) {
   return flips(r, out) ? null : out;
 }
 
-/** insetRing() where the walls with `fixed[i]` stay where they are. Null if an edge would flip or a corner is nearly straight. */
+/** insetRing() where the walls with `fixed[i]` stay where they are. Null if an edge would flip, or a corner between a fixed wall and a free one is nearly straight. */
 export function insetFree(r, d, fixed) {
   const n = r.length, out = new Array(n);
   for (let i = 0; i < n; i += 2) {
     const h = (i + n - 2) % n, k = (i + 2) % n, ax = r[i] - r[h], ay = r[i + 1] - r[h + 1], bx = r[k] - r[i], by = r[k + 1] - r[i + 1];
     const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by), turn = (ax * by - ay * bx) / (la * lb), da = fixed[h] ? 0 : d, db = fixed[i] ? 0 : d;
-    if (!(Math.abs(turn) > 0.2)) return null;
+    if (!(Math.abs(turn) > 0.2)) {
+      const m = 1 + (ax * bx + ay * by) / (la * lb);
+      if (da !== db || !(m > 0.35)) return null;
+      out[i] = r[i] - ((ay / la + by / lb) / m) * da; out[i + 1] = r[i + 1] + ((ax / la + bx / lb) / m) * da;
+      continue;
+    }
     out[i] = r[i] + ((bx / lb) * da - (ax / la) * db) / turn;
     out[i + 1] = r[i + 1] + ((by / lb) * da - (ay / la) * db) / turn;
   }

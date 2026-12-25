@@ -1,4 +1,4 @@
-// Makes public/models/people/, the photographed people for Standard, out of public/cinematic/people/ (pipeline/build_people.mjs):
+// Makes public/models/people/, the photographed people for Standard, out of public/cinematic/people/ (pipeline/build_people.mjs, then pipeline/photographed_faces.mjs):
 // fewer people, the finest shape made simpler without spoiling the face, no normal map, with smaller pictures, and the movements that are seen most.
 //   npm i --no-save sharp @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer
 //   node scripts/people-standard.mjs
@@ -36,7 +36,7 @@ function lighter(doc) {
   const others = idx.length / 3 - faces();
   idx = MeshoptSimplifier.simplifyWithAttributes(idx, pos, 3, attrs, 5, [0.3, 0.3, 0.3, 1.5, 1.5], rest, (others + FACE) * 3, 0.1, [])[0];
   to.setIndices(from.getIndices().clone().setArray(idx));
-  for (const key of to.listSemantics()) to.setAttribute(key, from.getAttribute(key));
+  for (const key of from.listSemantics()) to.setAttribute(key, from.getAttribute(key));
   compactPrimitive(to);
   return `${idx.length / 3} triangles, ${faces()} of them the head`;
 }

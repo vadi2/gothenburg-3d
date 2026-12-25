@@ -5,7 +5,6 @@ import { settlePostwar } from '../postwar.js';
 
 // Windows that several walls share, see grid() in wall-art.js.
 const ARKADEN = { kind: 'grid', wall: '#b8ad92', every: 2.7, w: 1.15, h: 1.95, frame: '#3d3a37' };
-const STORE = { kind: 'grid', wall: '#857d77', every: 8.4, pair: 1.9, w: 1.05, h: 2.6, frame: '#3b3835', glass: '#cfd6d8' };
 
 const EAST = [0.96, 0.28], SLATE = '#5d5a55', shops = (more) => ({ style: MODERN, walls: ['#4a4643'], seed: 220, ...more });
 
@@ -33,9 +32,6 @@ export const LOOKS = {
     { ...ARKADEN, to: [-0.96, -0.28], every: 2.86, w: 1.7 }, { kind: 'boxes', to: [-0.96, -0.28], hex: '#33302f', n: 5, w: 4.6, out: 1.5 }] },
   arkadenBack: { style: STONE, walls: ['#cdc2aa'], seed: 76, hall: 4, sheet: '#86aa99' },
   arkadenLow: { style: STONE, walls: ['#cdc2aa'], seed: 76, hall: 3, sheet: '#86aa99' },
-  // The department store, 1960s: closed and dark, with a few tall white windows in pairs, and a copper canopy over the entrance.
-  storeFront: { style: MODERN, walls: ['#5b5550'], seed: 220, hall: 4, roof: 'flat', cap: '#6b645f', board: 0.5, art: [{ ...STORE, canopy: { to: [-0.96, -0.28], w: 14, hex: '#7fae9c' } }] },
-  storeBack: { style: MODERN, walls: ['#5b5550'], seed: 220, hall: 3, roof: 'hipped', sheet: '#86aa99', art: [STORE] },
   // White with mouldings, red roof; beside it a small grey house under green copper, its white gable off centre.
   whiteRow: { style: STONE, walls: ['#dcd8d0'], seed: 85, hall: 4, sheet: '#74453f' },
   greyGable: { style: STONE, walls: ['#89939a'], seed: 76, hall: 2, foot: [4, '#dcdad4'], roof: 'mansard', ridge: [0.27, -0.96], sheet: '#7eab98', dormers: 1, art: [{ kind: 'gable', to: [-0.96, -0.28], hex: '#dedcd6', from: 0.2, w: 2.9, up: 3.4 }] },
@@ -75,7 +71,7 @@ const HOUSES = [
   [-68, -392, 'victoria'], [-90, -399, 'victoriaNext'],
   [-460, -704, 'barredGlass'],
   [120, -115, 'arkaden', 16.7, 2], [185, -80, 'arkadenBack', 16.2, 2], [185, -110, 'arkadenLow', 11.3, 2],
-  [130, -170, 'storeFront', 16.7, 2], [185, -155, 'storeBack', 12.2, 2], [150, -212, 'whiteRow'],
+  [150, -212, 'whiteRow'],
   [152, -234, 'greyGable', 8.2, 2], [155, -245, 'cornerCafe', 14.6, 2], [178, -235, 'besideCafe', 14, 2],
   [43, -376, 'squareYellow'], [46, -361, 'squareYellowBack'],
   [215, -205, 'kompassen', 13.1, 2], [250, -190, 'kompassen', 13.1, 2], [255, -135, 'carPark', 12.5, 2],
