@@ -47,8 +47,8 @@ export function crate() {
   return made;
 }
 
-/** Generator: cars: [{ x, z, matrix, type, paint, farPaint }], sizeOf(type): how much larger than the shape. Returns the meshes, one a tile; parked.js shows those within farReach. */
-export function* createParkedFar(ctx, cars, sizeOf) {
+/** Generator: cars: [{ x, z, at, type, paint, farPaint }], matrices: 16 numbers from `at` on for each, sizeOf(type): how much larger than the shape. Returns the meshes, one a tile; parked.js shows those within farReach. */
+export function* createParkedFar(ctx, cars, matrices, sizeOf) {
   const { THREE } = ctx, geos = [shape(THREE, car()), shape(THREE, crate())], tiles = new Map();
   const mat = new THREE.MeshLambertMaterial({ name: 'parked-far', vertexColors: true });
   mat.onBeforeCompile = (sh) => {
@@ -66,7 +66,7 @@ export function* createParkedFar(ctx, cars, sizeOf) {
     const m = new THREE.InstancedMesh(geos[list[0].type.spec.tall ? 1 : 0], mat, list.length), to = m.instanceMatrix.array;
     list.forEach((c, i) => {
       const size = sizeOf(c.type);
-      for (let k = 0; k < 16; k++) to[i * 16 + k] = c.matrix[k] * (k < 12 ? size[k >> 2] : 1);
+      for (let k = 0; k < 16; k++) to[i * 16 + k] = matrices[c.at + k] * (k < 12 ? size[k >> 2] : 1);
       m.setColorAt(i, c.farPaint ?? c.paint);
     });
     m.computeBoundingSphere();
