@@ -19,10 +19,12 @@ export const LOOKS = {
   // the works yard at 2170, 1800
   lateStore: { style: INDUSTRY, walls: ['#d9dad6'], roof: 'gabled', sheet: '#e4e4e0', pitch: 0.2, noPlant: 1 },
   lateBarrack: { style: PLAIN, walls: ['#a9b0b2'], roof: 'gabled', sheet: '#c4c8ca', pitch: 0.2, noPlant: 1 },
+  lateBarn: { style: INDUSTRY, walls: ['#8f8c84'], roof: 'flat', felt: '#b4b2ab', cap: '#8f8c84', noPlant: 1 }, // by the wood at 3650, 2489; height and walls are guesses
   lateRow: { style: PLAIN, walls: ['#8b9194'], roof: 'flat', felt: '#6c757c', cap: '#565d62', gates: [0.24, -0.97], noPlant: 1 },
 };
 
 const HOUSES = [
+  [3649.8, 2489.1, 'lateBarn'],
   [2169.8, 1813.8, 'lateStore'], [2165, 1767.3, 'lateBarrack'], [2179.9, 1780.9, 'lateBarrack'], [2201.3, 1783.2, 'lateRow'],
   [2319.8, 1616.8, 'lateTerraceGreen'], [2319.3, 1625.2, 'lateTerrace'], [2317, 1647.9, 'lateTerrace'], [2567, 1999.2, 'lateTerrace'], [2562.7, 1904.2, 'lateTerrace'],
   [2565.5, 2023.5, 'lateTerracePale'], [2565.3, 2050, 'lateTerracePale'], [2568.7, 2074.4, 'lateTerracePale'], [2255.4, 996.4, 'lateTerraceEast'], [2700.8, 2082.9, 'lateGarage'],
