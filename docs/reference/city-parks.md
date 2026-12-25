@@ -1,0 +1,89 @@
+# Parks and churchyards in the inner city, one by one
+
+From the colour photos in [parks-report] (taken in autumn, by the leaves; report of February 2016) and its text; stem widths and kinds of trees also from [parks-plan].
+**Seen** unless marked (a) = assumed or (w) = in the text of one of the two. Colours are the middle of a patch in the photo, `#rrggbb`. The game: 8a4ebb31d, Standard, 13:00; the numbers of its trees are counted in the running game.
+**The photos show about 2015.** By Haga Kyrkoplan and in Kungsparken work on the railway tunnel came later; where a newer photo differs, it wins.
+
+| Look from | Yaw | What |
+|---|---|---|
+| 1269,284 | 172 | Stora Katrinelund: the eastern lime avenue and the manor |
+| 1269,383 | 358 | the manor from its garden |
+| -121,1268 | 348 | Fogelbergsparken's path and fence |
+| -150,1262 | 30 | its bare western part |
+| -111,1235 | 40 | where the lookout tower stands |
+| 222,1112 | 115 | Molinsparken from Aschebergsgatan |
+| 330,1104 | 95 | Vasakyrkan's north side |
+| 285,861 | 233 | Vasagatan's avenue |
+| -262,1000 | 342 | Haga Kyrkoplan's gravel plan |
+| 501,1212 | 160 | Hvitfeldtsparken's whitebeams |
+| 1120,1292 | 5 | Johannebergs landeri, upper terrace |
+| 1152,1292 | 350 | its lower terrace by Korsvägen |
+
+## What the parks share
+- **A few big old trees far apart on mown grass.** Trunks 50–80 cm at chest height, some over 1 m (w); the thickest spread at the foot like a skirt. The first limbs at 2–4 m in the lawns, higher in the avenues.
+- **Mixed kinds**: each neighbour has its own green, and in October its own yellow, orange or rust. Only the avenues are of one kind.
+- **Paths are smooth asphalt or fine grey gravel, 2.5–3 m wide (a), nearly always without kerbs**, the grass right up to them, leaves collected along both edges. They wind, and fork in soft triangles.
+- **Lamps**: a black or grey post, about 4 m (a), with one white globe; in Kungsparken a black post with a lantern that widens upwards.
+- Ivy or shoots clothe the foot of many limes: a green pillar up to 2–4 m instead of a trunk.
+- Birches are the exception: the text names them only by Vasakyrkan and in Fogelbergsparken among the parks counted here.
+
+| Park | Kinds (w) | Trunks (w) | In the game (median) |
+|---|---|---|---|
+| Kungsparken | elm, beech, lime, horse chestnut, oak, maple, ash, alder; conifers and beeches in groups; false acacia | 50–100 cm | 73 cm, right (west part) |
+| Haga Kyrkoplan | elm, horse chestnut, maple, ash, beech, lime, whitebeam | 50–80 cm, the thickest 1.6 m | **37 cm, too thin** |
+| Vasaparken | beech, elm, maple, lime; black pine, Scots pine and spruce in small groups; laburnum | | 65 cm |
+| Molinsparken | elm, maple, horse chestnut, lime | | 48 cm |
+| Vasakyrkan | horse chestnut, birch, lime, maple, elm, hawthorn | | 50 cm |
+| Fogelbergsparken | black pine, ash, maple, oak, birch; cherries in the south | mostly thin | 41 cm |
+| Renströmsparken, west | elm most of all, ash, lime, oak, maple; big rhododendrons | 50–80 cm, some 1 m | **39 cm, too thin**; 15 birches of 94 |
+| Johannebergs landeri | limes, beeches and ash north of the house; ash and horse chestnut to the east | limes 40–50 cm, the wood round it 50–80 | 57 cm, but **19 birches of 35** |
+| Stora Katrinelund, the hill | lime, ash, oak, horse chestnut | | 49 cm, but **25 birches of 123** |
+
+## Stora Katrinelund (manor 1278,331)
+*Real*: **a white wooden manor** of upright boards at the end of an avenue. Two floors on a foot of pale stone, flat pilasters, small-paned windows in pairs with pale grey-green frames, dark roof (its shape does not show); in the shade its white is `#bacbdd`.
+- Before it **two avenues of lime**. The eastern one: seven or eight tall trees on each side (a), bare trunks up to about 4 m (a), narrow upright crowns that touch overhead, trunks `#5d5540` in the sun. The western one: six old pollarded limes (w), the trunks thick with shoots.
+- The path in the eastern avenue is **brown gravel** `#534846`, no edging, the leaves lying up to the trunks. The western one is asphalt. A round flower bed between them; at the street iron gates between big stone gateposts (w).
+- South of the house a yard of gravel with a round bed (w), an old stone stair up to a small garden behind a lilac hedge (w). Then the English park on **a steep little hill**: mounds of rough grass, trodden earth paths, short stairs of six or so slabs of natural stone, a stone table on the top (w).
+
+*Game*: the avenues, the round bed's ring of path and the small houses beside the yard are there, but the manor is **a slab of yellow-ochre brick with even modern windows and a low grey roof**. The limes fork low, at 2 to 3 m, into wide crowns; the path is pale grey and narrower; the yard to the south is lawn. The hill is an even slope with ferns and grass, no mounds or stairs.
+
+## Fogelbergsparken (-170 to -60, 1170 to 1290)
+Hidden on a hill between tall houses; neglected and wild (w). *Real*:
+- An asphalt path `#92909d` runs from one Fogelbergsgatan to the other between **old black iron fences** `#34352f`: upright bars with points, about 1 m (a), rusty, some bent, an open gate. Thick shrubs hang over them on the east side.
+- West of the path **bare rounded rock** `#7a766a`, **sand** `#aca4a2` and gravel `#928d8a` with worn grass between, thin self-sown oaks, birches and maples, a fallen trunk to climb on, a sandbox.
+- On the highest rock in the east **a square lookout tower of rough natural stone** `#4f545a`, with graffiti, a railing of two iron bars on top, and the rest of an old wall beside it.
+- A long steep stone stair with a cast-iron railing down to Nedre Fogelbergsgatan, and old stairs to the houses on Viktoriagatan (w). Lamps: grey posts with white globes.
+
+*Game*: **light grey wire-mesh fences on steel tubes** along a pale path (still so on df8c4ac4f), green lawn with tall grass, big white birches (61 of the 148 trees), black lantern lamps; no bare rock or sand, although the map has the whole hill as rock; no tower.
+
+## Molinsparken (255,1145) and Vasakyrkan (400,1115)
+*Real*: from the crossing on Aschebergsgatan Molinsparken is **one closed mass of tall old trees**, wider than high, about 20 m (a); dusk below it, a few round shrubs, and in the middle a clipped round hedge with benches (w).
+*Game*: three thin clumps of 15 trees in all on an open lawn; the church and the houses show between them.
+
+*Real*: Vasakyrkan is **brown-red rough granite** (`#352f2f` to `#584d47` in dull light) under green copper. Along its terrace runs a row of **rounded stone posts with an iron rail** between them, over a lawn that slopes to the street, with hawthorns and shrubs as tall as a house door; the pavement is strips of slabs between strips of setts.
+*Game*: walls of pale grey upright planks (T23 has that already), no terrace edge with posts, one round tree.
+
+## Vasagatan's avenue
+*Real*: two rows of old limes, trunks nearly black `#141011`, lumpy, bare up to 4–5 m (a), a closed roof above. Between them **two lanes of dark asphalt `#4a494f` for walking and cycling with a line of setts down the middle**, whole fields of setts at every crossing, low kerbs; under the trees brown earth and gravel, not lawn, with leaves; granite bollards.
+*Game*: two rows are there, but with gaps, and the crowns do not meet; the walk is **pale grey with a painted white line and symbols**, slabs and setts beside it instead of earth and leaves, no bollards at the trees. (Part of the difference in tone is light: the photo is taken in shade against the sun.)
+
+## Haga Kyrkoplan
+*Real*: south of the church **a wide plan of pale grey gravel** `#908a8e` that flows into the paths `#9d9ca2` without any edge, clipped hedges at its rim, beds of tall ornamental grass and orange flowers, white globe lamps. Two very tall old trees stand close to the church's south wall; four old horse chestnuts line the way up to it from the north (w).
+*Game*: narrow beige paths that cross on a lawn, a playground beside them, no gravel plan; low trees that leave the church free, one of them a birch; black lanterns. **Hagakyrkan's roof and spire are dark slate; in both photos they are pale green copper**, `#a8c1b2` to `#bed6cf`, and the spire is slimmer (a). ([houses-by-address.md](houses-by-address.md) has said so for a while.) How much of the plan the works for the railway tunnel have left is not known; the roof does not depend on it.
+
+## Hvitfeldtsparken and Renströmsparken
+*Real*: Hvitfeldtsparken is a rolling lawn with a few thick old trees; on its west side **the crooked old whitebeams of a manor's avenue** lean over an asphalt path between grass banks.
+*Game*: a wide straight path over open lawn, with separate white birches where the dark crooked avenue stands.
+
+*Real*: Renströmsparken's east is an open lawn with one wide round horse chestnut and two orange maples, beside an asphalt cycle path with white dashes. In the west, the pond Näckrosdammen lies covered with water lilies and edged with reeds and boulders, rhododendrons 2–4 m high (a) in the grass, paths of grey asphalt `#656162`, pale grey iron benches. *Game*: only the trees were compared, see the table.
+
+## Johannebergs landeri (1133,1220)
+*Real*: two terraces. **The upper one**: mown lawn with young fruit trees in stakes, in straight rows (w), a gravel path, and along the wood **a wall of rough grey-brown stone** `#575155` about 2 m high (a) with a small white door in it; the white wooden houses at its end. **The lower one**, by Södra Vägen: a dark asphalt path between lawns, young limes in stakes, a broad stone stair up the bank.
+*Game*: **not a place to build from these photos.** The map has a building site on the lower terrace (the railway tunnel) and the new university building beside the upper one. The game shows bare rock and grass on the slope and the white houses; how it looks today needs a newer photo.
+
+## The others, shortly
+- **Kungsparken**: open lawn under oaks and elms with wide crowns; a dark asphalt path `#4d4e53` a few metres from the moat; low spreading bushes and hedges only towards Parkgatan and the water.
+- **Nya Allén**: rows of limes on strips of grass, the crowns `#43511e` in shade, `#858e71` where the sun shines through; the road worn pale grey `#888689`.
+- **Vasaparken**: reddish asphalt `#6a6176`, lawns that rise to a wood, a trunk wrapped in ivy, a low stone wall; shrubs only along the street.
+- **Örgryte's old churchyard**: graves close together, slabs, broken columns and low cast-iron fences round family graves, under birches and elms; a path of setts. A row of limes outside the wall (w).
+- **Slottsskogen in November**: orange and rust-brown oaks and beeches round a lawn that is still green, leaves so thick that they hide the ground.
