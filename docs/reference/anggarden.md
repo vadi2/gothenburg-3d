@@ -106,7 +106,7 @@ and the main building at the southern end (-1623,3379) with the hall behind it (
 The railings are in `pipeline/plot_edges.py` (the box `IRON`), the walk in `pipeline/guldheden_yards.py`.
 
 ## Villas west and south of the rows
-Thirteen houses that stand by themselves (x -1577 to -1401, z 3489 to 3682, and -743,3172; -1203,3279), in `src/buildings/districts/anggarden-west.js`. The map has plain boxes for them.
+Thirteen houses that stand by themselves (x -1577 to -1401, z 3489 to 3682, and -743,3172; -1203,3279), in `src/buildings/districts/anggarden-west.js`. The map's outlines say nothing of their roofs.
 - **Read off the city's photos of 2021 and 2025**, with the survey's lines over them: which way each ridge runs, where the gables and dormers are and how wide. The pale parts in the south-east of -1569,3555 are sunlit slopes and a dormer.
-- **Survey:** -1203,3279 has one slope, 4.8 m lower in the west than in the east.
-- **Guess:** pitch, the colour of the walls, and the pair of attic windows in each gable (here and on the white villas among the rows). The door of -920,2999 is on its eastern side because a shed stands in front of the northern part of its yard; where the real one is does not show from above.
+- **Survey:** -1203,3279 has one slope, 4.8 m lower in the west than in the east. The storey under its high side is a guess (windows a bay apart), but the wall is 9 m high there.
+- **Guess:** pitch, the colour of the walls, and the attic windows in the gables, one or two where there is room (here and on the white villas among the rows). The door of -920,2999 is on its eastern side because a shed stands in front of the northern part of its yard; where the real one is does not show from above.

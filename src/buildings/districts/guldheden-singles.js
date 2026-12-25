@@ -12,7 +12,7 @@ const metal = (shape, wall, sheet, more) => ({ ...shape, walls: [wall], sheet, .
 const flat = (wall, deck, cap = '#5b6064', more) => ({ ...SHED, walls: [wall], deck: [deck], cap, ...more });
 
 export const LOOKS = {
-  // Villas under tiles, brown to orange, or dark roofing; two are under red sheet.
+  // Villas under tiles, brown to orange, or dark roofing.
   gsDarkHipped: tiled({ ...HIPPED, wings: 1 }, WHITE, '#5d6166'),
   gsDarkGabled: tiled(VILLA, PALE, '#3f4a54'),
   gsAllotmentHall: tiled(VILLA, PALE, '#3f4a54', { solar: { to: [0.54, -0.84] } }), // solar panels all over its southern side
