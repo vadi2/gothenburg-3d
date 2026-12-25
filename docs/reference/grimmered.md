@@ -133,6 +133,9 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
   The northern estate's pitch, 22 degrees, is from how far the ridges lean in the photo, and its white walls from the strips of gable one sees there. The walls of the southern one are a guess. Some of its homes have a long
   southern slope and a short northern one; the game gives both the same length. Doors and windows are a guess in both. Lanes, garage yards, squares and playgrounds are traced as in the estate above; no hedges, and
   the patios behind the homes are lawn.
+- **The north-west corner** (row 70-9; `pipeline/grimmered-north-west.json`, `districts/grimmered-north-west.js`): the school, the flats beside it and the villas up the hill, x -4480 to -4176, z 2850 to 3130. 70 houses, wings and
+  sheds, made in the same way: outlines and eaves measured, roofs by eye. That the walls are white, cream or red, and the doors and windows, is mostly a guess. The school's yard, sand, ball court and car park, the turning place and the
+  forecourt of the house at -4465, 2860 are traced off the photo.
 - **Terraces by eye** (`TERRACES` there): -3605, 4205; -3943, 4122; and the concrete yard with its shed at -3478, 3903.
 
 ## Compared with the city's survey, south of z 3650 and west of x -4180
