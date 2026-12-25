@@ -15,7 +15,8 @@ html.flying #sky-ui .sun b { top: 21px; } /* below the hours of the day */
 #sky-ui.rain .sun i { background: #c9d2d9; box-shadow: none; }
 #sky-ui.stopped .sun i::after { content: ''; position: absolute; inset: 0; margin: auto; box-sizing: border-box; width: 13px; height: 15px; border: solid #33424f; border-width: 0 4.5px; }
 #sky-ui.stopped:is(.night, .behind):not(.rain) .sun i::after { border-color: var(--sky-ink); }
-#sky-ui.stopped.night:not(.rain) .sun i { box-shadow: inset 0 0 0 2.5px #dfe9ff; transform: none; }
+#sky-ui.stopped.night .sun i { transform: none; }
+#sky-ui.stopped.night:not(.rain) .sun i { box-shadow: inset 0 0 0 2.5px #dfe9ff; }
 #weather-open { order: -1; } /* after the map */
 #sky-ui.left .sun::before { left: -100px; }
 #sky-ui.left .sun b { left: auto; right: 27px; }
