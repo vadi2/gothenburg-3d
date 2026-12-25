@@ -378,7 +378,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   // The way down to an underpass is open to the sky: the pavement does not run on over it.
   const pit = (d) => { const q = ctx.trenches?.at(qx(d), qz(d), false, null, 0.3); return !!q?.run.path && q.base - q.y > 0.3; };
   if (pit(near)) return NONE;
-  if (pit(mid) || pit(far) || onOldSlope(qx(far), qz(far))) return KERB_ONLY; // or down Eriksberg's slipway
+  if (pit(mid) || pit(far) || onOldSlope(qx(far + 0.2), qz(far + 0.2))) return KERB_ONLY; // or down Eriksberg's slipway
   // Across the mouth of a pedestrian street: no kerb, and two such streets share the paving where they cross.
   const walk = streets.walkAt(qx(near), qz(near), p);
   if (walk && p.setts) return NONE;

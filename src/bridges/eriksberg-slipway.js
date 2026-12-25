@@ -22,7 +22,7 @@ const BESIDE = at([-3327.6, -969], [-3327, -977.8], [-3326.4, -981.7], [-3325.8,
 const ACROSS = at([-3333.8, -1013.4], [-3324.2, -1012.3], [-3313.4, -1011.2], [-3303.9, -1010.2]); // low walls across the slope
 const RED = at([-3337, -967.2], [-3333.2, -1007.8]);
 const PANELS = Array.from({ length: 10 }, (_, i) => [-3303.3 + (i * 5) / 9, 962.4 + (i * 49.2) / 9]);
-const NARROW = 985, TO_KERB = 1.94; // from this z on there is no room for a whole pavement (street-details.js): the top of the wall reaches to the kerb, so far there, less further on
+const NARROW = 976, TO_KERB = 1.94; // about from this z on there is no room for a whole pavement (street-details.js): the top of the wall reaches to the kerb, so far at z 985, less further on
 const COPED = 0.35; // m: top of the quay beside it (features/bridges.js)
 const LOW = 0.45, PANEL = { half: 0.7, high: 1.5 }, RAIL = 1.05; // m
 
