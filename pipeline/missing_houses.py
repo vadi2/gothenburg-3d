@@ -6,7 +6,9 @@ missing_houses.json, all in decimetres. "houses": outline, height up to the eave
 of the map that stood for it: the house takes the place of the first in the file, the others go. "gone": first corners of outlines with nothing there now.
 Outlines and eaves are the roof edges of the city's base map (Baskarta, CC0), less the ground under them, see measure_heights.py. Those of 60 m2 and
 2 m up that no house of the map covers were compared one by one with the city's aerial photo of 2025: decks, walls, canopies, building sites and
-site cabins were left out. The kind is what it looks like from the air, not a fact from a register.
+site cabins were left out. In Johanneberg, Landala and Landala Egnahem (T51)
+those of 9 m2 and up as well: sheds, pavilions and bicycle stores in the yards. The game's ground is smoother than the real one, so sheds are at most 3.4 m high.
+The kind is what it looks like from the air, not a fact from a register.
 """
 import json, pathlib, sys
 

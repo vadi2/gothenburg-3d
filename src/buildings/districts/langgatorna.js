@@ -41,7 +41,6 @@ export const LOOKS = {
   laGreyBrick: brick(['#aa9d86', '#a39781']),
   laBrick: brick(['#9a6652']),
   laPink: brick(['#9f7a68']),
-  laPinkFoot: brick(['#a88672'], { foot: [7.6, '#8f4d3b'] }),
   laPlum: brick(['#96705a'], { sheet: PLUM }),
   laStriped: brick(['#8a5548'], { seed: 143, foot: [4.4, '#cdbb91'] }),
   laNational: brick(['#7a5143'], { seed: 100, sheet: null, tiles: 1, felt: '#a9634c' }),
@@ -86,7 +85,7 @@ const HOUSES = [
   [-1170, 1005, 'laBrick'], [-1146, 999, 'laLight'], [-1129, 989, 'laNational'], [-1166, 1035, 'laJugend'], [-1138, 1034, 'laTelegraph'], [-1112, 1024, 'laRedFoot'],
   // Block 3, Briggen, and block 2, Skonaren: Fjärde Långgatan 4 to 6 of 1898, brick set in cream plaster; the corner to Plantagegatan of 1985, and
   // the south half of Linnégatan 9 to 11, red brick of 1898 (its north half is a model).
-  [-956, 964, 'laPink'], [-943, 962, 'laPink'], [-922, 960, 'laPinkFoot'], [-948, 994, 'laGreyBrick'], [-982, 1042, 'laStriped'], [-983, 1074, 'la1985'], [-957, 1069, 'laRed'],
+  [-956, 964, 'laPink'], [-943, 962, 'laPink'], [-948, 994, 'laGreyBrick'], [-982, 1042, 'laStriped'], [-983, 1074, 'la1985'], [-957, 1069, 'laRed'],
   // Block 1, Fregatten: patterned brick of 1893 to 1905, new houses of the 1990s at both corners of Fjärde Långgatan.
   [-1129, 1082, 'laNewWhite'], [-1029, 1049, 'laNewBrick'], [-1088, 1062, 'laOchre'], [-1071, 1059, 'laDarkRoof'], [-1055, 1056, 'laDarkRoof'], [-1023, 1080, 'laPlum'],
   [-1045, 1092, 'laYellow'], [-1062, 1094, 'laYellow'], [-1082, 1091, 'laOchreBrown'], [-1096, 1103, 'laYellow'], [-1111, 1103, 'laYellow'], [-1048, 1072, 'laOchreBrown'],

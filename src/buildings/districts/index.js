@@ -51,10 +51,13 @@ import * as karlJohanstorget from './karl-johanstorget.js';
 import * as majornaSlopes from './majorna-slopes.js';
 import * as kyrkbyn from './kyrkbyn.js';
 import * as landala from './landala.js';
+import * as landalaTown from './landala-town.js';
 import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslattNorth from './krokslatt-north.js';
 import * as krokslattNorthRoofs from './krokslatt-north-roofs.js';
+import * as johannebergNorth from './johanneberg-north.js';
+import * as johannebergRoofs from './johanneberg-roofs.js';
 import * as krokslatt from './krokslatt.js';
 import * as langangen from './langangen.js';
 import * as kungSverre from './kung-sverre.js';
@@ -66,6 +69,7 @@ import * as storaNygatan from './stora-nygatan.js';
 import * as opalen from './opalen.js';
 import * as engelbrektsgatan from './engelbrektsgatan.js';
 import * as hotelHeden from './hotel-heden.js';
+import * as skanegatan from './skanegatan.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -90,6 +94,7 @@ import * as lundenPark from './lundenPark.js';
 import * as newTown from './new-town.js';
 import * as fiskhamnen from './fiskhamnen.js';
 import * as masthugget from './masthugget.js';
+import * as masthuggskajen from './masthuggskajen.js';
 import * as norraGuldheden from './norra-guldheden.js';
 import * as olofshojd from './olofshojd.js';
 import * as orgryte from './orgryte.js';
@@ -172,6 +177,8 @@ const DISTRICTS = [
   majornaSlopes,
   jattesten,
   johanneberg,
+  johannebergNorth,
+  johannebergRoofs,
   kalleback,
   kallebackOffice,
   kallebackHill,
@@ -183,11 +190,12 @@ const DISTRICTS = [
   kiosks,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
   sannegard,
   landala,
+  landalaTown,
   langangen,
   langgatorna,
   pustervik,
@@ -201,6 +209,7 @@ const DISTRICTS = [
   olivedal,
   fiskhamnen,
   masthugget,
+  masthuggskajen,
   norraGuldheden,
   olofshojd,
   jakobsdal,

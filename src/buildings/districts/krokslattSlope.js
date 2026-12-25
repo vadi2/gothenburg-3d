@@ -1,6 +1,6 @@
 // The slope between Olofshöjd and Burås in Krokslätt, villa by villa, and the works by Mölndalsån below it that are not built by hand (almedal.js, lyckholms.js).
 // Colours, floors and roofs after an air photo of 2013; see docs/reference/krokslatt-slope.md, also for what is a guess.
-import { LAMELLA, MODERN, WOOD } from '../styles.js';
+import { LAMELLA, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const ORANGE = '#cd8672', BROWN = '#83594f', RED = '#a4615a', DARK = '#4b4d52'; // roofs, before the game darkens them
