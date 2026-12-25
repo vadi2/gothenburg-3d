@@ -10,6 +10,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | haga-roofs | [visitsweden.com](https://visitsweden.com/where-to-go/southern-sweden/goteborg/five-shopping-streets-gothenburg/) | Per Pixel Petersson, © | 2018 (a, file name) | Haga roofs and Skansen Kronan | above Haga |
 | magasin-air | [goteborg.com, Magasinsgatan](https://www.goteborg.com/en/guides/magasinsgatan) (`Magasinsgatan_Houseofvision_23_11`) | House of Vision, © | Nov 2023 (a) | Magasinsgatan from above, evening | -205,560, 48 m up / 342 |
 | magasin-yard | same page (`Magasinsgatan_Peter-Kvarnstrom_2304_01`, `_03`) | Peter Kvarnström/Göteborg & Co, © | Apr 2023 (a) | Courtyard cafés | near -250,430 (a) |
+| magasin-roofs | same page (`Magasinsgatan_Houseofvision_23_11_7`) | House of Vision, © | Nov 2023 (a) | The street between roofs and the green dome, from above | not matched |
 | tredje-lang | goteborg.com guides (`Tredje-langgatan_Happy-Visuals_2306_02`) | Happy Visuals, © | Jun 2023 (a) | Tredje Långgatan, evening | about -1000,955 (a) |
 | canal | goteborg.com guides (`Paddan_Klara-Hammerth_2507-3`) | Klara Hammerth, © | Jul 2025 (a) | Tour boat in the canal, from a bridge; probably between Brunnsparken and Drottningtorget (a) | not placed; game water compared at 60,60 / 80 |
 | moat | goteborg.com guides (`Vallgraven_Peter-Kvarnstrom_2305_02`) | Peter Kvarnström, © | May 2023 (a) | Vallgraven, grass banks | not placed |

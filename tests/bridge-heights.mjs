@@ -3,10 +3,17 @@
 import { readFileSync } from 'node:fs';
 import { findRaised } from '../src/bridges/raised.js';
 import { openPlan, packPlan } from '../src/bridges/plan.js';
+import { isLattice } from '../src/bridges/lattice-place.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
+import { distSqToSegment } from '../src/core/geo.js';
+import { roadWidth } from '../src/core/road-width.js';
+import { LEGS, isLisebergBridge, out, world } from '../src/landmarks/liseberg-bridge-plan.js';
 import { readLayer } from './lib/sense.mjs';
+
+/** Square of the distance from (x, z), m, to the line p of the map, which is in dm. */
+const distSqToLine = (x, z, p) => { let d = Infinity; for (let i = 2; i < p.length; i += 2) d = Math.min(d, distSqToSegment(x, z, p[i - 2] / 10, -p[i - 1] / 10, p[i] / 10, -p[i + 1] / 10)); return d; };
 
 const STEPS = 15; // 5 now, of 21 to 59 cm
 let failed = 0;
@@ -60,6 +67,11 @@ const deckAt = (c, x, z) => {
   for (const d of decks) if (d.s.c === c) for (const p of d.pts) { const l = Math.hypot(p.x - x, p.z - z); if (l < best) { best = l; y = p.y; } }
   return y;
 };
+{
+  const own = decks.filter(isLattice), y = own.flatMap((d) => d.pts.map((p) => p.y)), gaps = own.flatMap((d) => d.pts).filter((p) => p.piece?.gapL || p.piece?.gapR).length;
+  check('the lattice footbridge by Liseberg is there, with open water beside it', own.length === 1 && !gaps, `${own.length} deck, ${gaps} pieces with asphalt beside them`);
+  check('and it runs straight from bank to bank', Math.max(...y) - Math.min(...y) < 0.2, `${Math.min(...y).toFixed(2)} to ${Math.max(...y).toFixed(2)} m`);
+}
 for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
   const y = deckAt('motorway', x, z);
   check(`the ramp south of Örgrytemotet is up on its bridge at (${x}, ${z})`, y !== null && y > 8.5, y === null ? 'no deck' : `${y.toFixed(1)} m, the ground ${heightAt(x, z).toFixed(1)} m`);
@@ -94,5 +106,14 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   high.sort((a, b) => b[0] - a[0]);
   check('the footway meets the end of the bridge at (-1152, 1473)', !high.some(([, p]) => Math.hypot(p.x + 1152, p.z - 1473) < 3), 'by 20 cm');
   check('paths on decks meet without a step of more than 20 cm', high.length <= STEPS, `${high.length}, at most ${STEPS}: ${high.map(([h, p]) => `${h.toFixed(2)} at (${p.x.toFixed(0)}, ${p.z.toFixed(0)})`).join(', ')}`);
+}
+{ // Lisebergsbron is a closed tube of its own (landmarks/liseberg-bridge.js): no open deck there, no stair or ramp up to it, and its legs stand beside the lanes.
+  const up = [[1475, 1098], [1469, 1045], [1477, 1130], [1470, 1130]].map(([x, z]) => Math.max(...['footway', 'steps', 'pedestrian'].map((c) => lifted(c, x, z))));
+  check('no open deck or stair at the covered bridge to Liseberg', Math.max(...up) < 0.5, `${up.map((h) => h.toFixed(1)).join(', ')} m`);
+  check('its street is on the map, and no deck', segments.some(isLisebergBridge) && !decks.some((d) => isLisebergBridge(d.s)), `${segments.filter(isLisebergBridge).length} pieces`);
+  const lanes = segments.filter((s) => (s.t === 'road' && !isLisebergBridge(s)) || s.c === 'tram');
+  const free = (x, z) => lanes.reduce((least, s) => Math.min(least, Math.sqrt(distSqToLine(x, z, s.p)) - (s.t === 'rail' ? 1.6 : roadWidth(s) / 2)), Infinity);
+  const room = LEGS.flatMap(([x, r]) => [-1, 1].map((side) => Math.min(...[[-r, -r], [r, -r], [r, r], [-r, r]].map(([u, v]) => free(...world(x + u, side * out(r) + v)))))); // from their corners
+  check('the legs of the bridge to Liseberg stand clear of every street and track', Math.min(...room) > 0, `${room.map((v) => v.toFixed(2)).join(', ')} m`);
 }
 if (failed) process.exit(1);
