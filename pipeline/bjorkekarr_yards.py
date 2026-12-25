@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/bjorkekarr_yards.py [DATA_DIR]    (default: public/data; after build_city.py and pitches.py, before asphalt_yards.py, which cuts these places out, and park_fences.py; it only adds what is missing: after a change in PLACES take the old ones out first)
 Source: the city's aerial photo of 2025 (Ortofoto, CC0), read by eye to about a metre. Asphalt and gravel are in asphalt_yards.py; what stands on the play yards is invented by src/yards/play.js.
 """
-import json, pathlib, sys
+import json, math, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
@@ -30,7 +30,33 @@ PLACES = [
     ("grass", [(4006, -1855), (4010, -1852), (4030, -1880), (4050, -1905), (4043, -1902), (4030, -1885), (4020, -1871), (4012, -1858.5)]),
 ]
 POOL = [(3977, -2004.5), (3991.5, -2009.5), (3994, -2002), (3979.5, -1997)]
-COURT = [39101, 8990, 172, 92, 57, "football", "turf"]  # the ball court, as in pitches.json
+COURTS = [[39101, 8990, 172, 92, 57, "football", "turf"], [39261, 9244, 86, 56, -30, "basketball", "asphalt"]]  # the ball court and the one south of it, as in pitches.json
+# the half round of grass in the school's yard, whose steps the game leaves out
+MOUND = [(3918.5, -938.8), (3914.8, -942), (3913.6, -946), (3914.2, -949), (3916.5, -951.6), (3920, -953.5), (3925, -954.3), (3930, -953.9), (3935.5, -953), (3934, -951.3), (3926, -945.5), (3920.5, -941)]
+LANES = [((3916.8 + i * 0.75, -936 + i * 0.4), (3890.6 + i * 0.75, -893 + i * 0.4)) for i in range(5)]  # running lanes
+SQUARES = [((3927.3, -963), 2.4), ((3909.3, -929.8), 2.6), ((3941.5, -952.7), 2.1)]  # squares in four for a ball game: middle and half a side
+LINE = 0.1  # m: how wide a painted line is
+
+
+def ground(kind, place):
+    """A piece of ground of any shape as in pitches.json: middle and half its box in decimetres, no turn and no game, then what lies there and its corners."""
+    r = [round(v * 10, 1) for x, z in place for v in (x, -z)]
+    (x0, x1), (y0, y1) = ((min(r[k::2]), max(r[k::2])) for k in (0, 1))
+    return [round((x0 + x1) / 2, 1), round((y0 + y1) / 2, 1), round((x1 - x0) / 2, 1), round((y1 - y0) / 2, 1), 0, "", kind, r]
+
+
+def line(a, b):
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    k = LINE / 2 / math.hypot(dx, dz)
+    ox, oz = -dz * k, dx * k
+    return ground("painted", [(a[0] + ox, a[1] + oz), (b[0] + ox, b[1] + oz), (b[0] - ox, b[1] - oz), (a[0] - ox, a[1] - oz)])
+
+
+def square(middle, half):
+    """The outline of a square along the school's walls and the cross in it."""
+    (x, z), u, v = middle, (0.86 * half, 0.51 * half), (-0.51 * half, 0.86 * half)
+    at = lambda i, k: (x + i * u[0] + k * v[0], z + i * u[1] + k * v[1])
+    return [line(at(i, -1), at(i, 1)) for i in (-1, 0, 1)] + [line(at(-1, k), at(1, k)) for k in (-1, 0, 1)]
 
 
 def add(path, layer, places):
@@ -48,8 +74,9 @@ def main(out="public/data"):
     add(pathlib.Path(out) / "water.json", "water", [("swimming_pool", POOL)])
     path = pathlib.Path(out) / "pitches.json"
     pitches = json.loads(path.read_text(encoding="utf-8"))["pitches"]
-    if COURT not in pitches:
-        path.write_text('{"pitches":[\n' + ",\n".join(json.dumps(i, separators=(",", ":")) for i in [*pitches, COURT]) + "\n]}\n", encoding="utf-8")
+    new = [i for i in [*COURTS, ground("grass", MOUND), *(line(*ends) for ends in LANES), *(i for place in SQUARES for i in square(*place))] if i not in pitches]
+    if new:
+        path.write_text('{"pitches":[\n' + ",\n".join(json.dumps(i, separators=(",", ":")) for i in [*pitches, *new]) + "\n]}\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

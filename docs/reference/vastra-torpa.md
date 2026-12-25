@@ -61,6 +61,8 @@ All from [A] of 2025, read off to about a metre, unless it says something else.
 - **The hotel's pool, 3985,-2003:** 15.3 by 7.9 m, slabs round it and a lawn in the east.
 - **The ball court behind the school, 3910,-899:** 34.4 by 18.4 m of artificial grass. Its wire fence is where the city's survey has one; that it is 3 m high is the game's rule for ball courts.
 - **Walls, fences and hedges from x 3901 to 4499, z -1740 to -270:** the city's survey (532 walls, 185 fences, 315 hedges). It gives the walls' heights; what the fences look like is the game's.
+- **The school's yard, 3925,-940.** Beside the ball court five running lanes, three squares in four for a ball game, a court for basketball at 3926,-924 and a half round of grass, all on asphalt [A]. Left out:
+  the long steps of timber on the straight side of the grass, and the frame with a net beside them, because their height is not known.
 
 ## Doors, and dormers on three blocks of flats
 - **Doors under canopies.** The base map has the canopies ("Skärmtak") with their height above the ground. Those 1.8 to 4.4 m up and 1 to 6 m wide are over entrances, the higher ones over balconies. On this
