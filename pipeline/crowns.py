@@ -247,7 +247,9 @@ def city_only(trees, land):
     for name, v in trees["trees"].items():
         q = np.reshape(v, (-1, 2))
         trees["trees"][name] = [int(k) for k in q[shapely.contains_xy(margin, q / 10)].ravel()]
-    inside = lambda item: CLIP.buffer(0.2).contains(shapely.make_valid(shapely.Polygon(np.reshape(item["r"][0], (-1, 2)) / 10, [np.reshape(h, (-1, 2)) / 10 for h in item["r"][1:]])).representative_point())
+    def inside(item):
+        g = shapely.make_valid(shapely.Polygon(np.reshape(item["r"][0], (-1, 2)) / 10, [np.reshape(h, (-1, 2)) / 10 for h in item["r"][1:]]))
+        return CLIP.buffer(0.2).contains(g.representative_point()) or g.intersects(CLIP.buffer(-1))  # the latter: drawn whole by hand, across the line
     trees["woods"] = [w for w in trees["woods"] if inside(w)]
     return trees, [l for l in land if inside(l)]
 

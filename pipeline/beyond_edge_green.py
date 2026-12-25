@@ -54,7 +54,8 @@ def shape(ring_list):
     return shapely.make_valid(shapely.Polygon(np.reshape(ring_list[0], (-1, 2)) / 10, [np.reshape(h, (-1, 2)) / 10 for h in ring_list[1:]]))
 
 
-def lawns(raw):
+def lawns(raw, land):
+    across = shapely.union_all([shape(l["r"]) for l in land if l["c"] == "pitch"]).difference(CLIP)  # pitches drawn whole by hand, across the line
     dug = shapely.union_all([shapely.Polygon(p) for p in DUG])
     out, asphalt = [], shapely.union_all([asphalt_yards.outline(yard) for yard in asphalt_yards.YARDS.values()])
     for r in fetch(raw, "land_use"):
@@ -62,7 +63,11 @@ def lawns(raw):
         if r["class"] == "allotments" and ground.intersects(dug):
             ground = ground.intersection(dug)
         # The yards were traced from the photo, so they know better than the map where a lawn ends; asphalt_yards.py would cut the lawn out of them
-        for p in polys(ground if r["class"] in ("pitch", "playground") else ground.difference(asphalt)):
+        if r["class"] not in ("pitch", "playground"):
+            ground = ground.difference(asphalt)
+        elif ground.intersects(across):
+            ground = ground.difference(across)
+        for p in polys(ground):
             if p.area >= SMALL and (rg := rings(p)):
                 out.append({"r": rg, "c": r["class"], "new": 1})
     return out + [{"r": rings(shapely.Polygon(p)), "c": "sand", "new": 1} for p in SAND]
@@ -121,7 +126,7 @@ def main(raw="data-raw", out="public/data"):
     raw, out, t0 = pathlib.Path(raw), pathlib.Path(out), time.time()
     layer = lambda name: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))
     data, land = crowns.city_only(layer("trees"), layer("landuse")["landuse"])
-    beyond = lawns(raw)
+    beyond = lawns(raw, land)
     pack.write_layer(out / "landuse.json", {"landuse": land + beyond})
     margin = CLIP.buffer(0.3)  # places are stored to 4 dm
     young = data["trees"].pop("young", None)
