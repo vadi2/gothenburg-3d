@@ -10,10 +10,12 @@ window.__inSwedish(sv);
 const STEP = 10;
 const $ = (id) => document.getElementById(id);
 
-let shownTo = Infinity; // later ones wait behind the "new updates" button, so that nothing moves while you read
+let shownTo = Infinity; // later ones wait behind the "new improvements" button, so that nothing moves while you read
 let room = STEP, touched = false;
 let only = /^\w+$/.exec(new URLSearchParams(location.search).get('agent') ?? '')?.[0] ?? '';
-let wantedId = /^#u(\d+)$/.exec(location.hash)?.[1]; // the card in the game links to one update
+const wantedId = Number(/^#u(\d+)$/.exec(location.hash)?.[1]); // the game links to one entry; NaN without one
+const isWanted = (u) => u.id === wantedId;
+let seeking = false;
 
 const feed = createFeed('', { onChange({ restarted }) {
   if (restarted || (!touched && scrollY < 80)) shownTo = Infinity;
@@ -86,6 +88,7 @@ function small(list) {
   box.append(el('h2', '', t('Without pictures')), ul);
   for (const u of list) {
     const li = el('li');
+    li.id = `u${u.id}`;
     li.append(titleOf('span', u), agentButton(u.agent), time(u.at));
     ul.append(li);
   }
@@ -119,20 +122,20 @@ function render() {
 
   const waiting = mine.length - list.length;
   $('fresh').hidden = !waiting;
-  if (waiting) $('fresh').textContent = t('Show {updates}', { updates: plural(waiting, 'new update', 'new updates') });
+  if (waiting) $('fresh').textContent = t('Show {improvements}', { improvements: plural(waiting, 'new improvement', 'new improvements') });
   $('more').hidden = !all.length || (i >= list.length && from === 0);
   $('end').textContent = all.length && i >= list.length && from === 0 ? (list.length ? t('That is where it began.') : t('Nothing by this agent yet.'))
     : all.length && !list.length ? t('Nothing by this agent lately.') : '';
 
   const summary = $('summary');
   if (all.length) {
-    const { count, more } = today(feed), changes = plural(count, 'update', 'updates');
-    summary.replaceChildren(el('strong', '', more ? t('More than {changes} today', { changes }) : t('{changes} today', { changes })), t(', the latest '), time(all[0].at), '.');
-  } else if (feed.checked && !feed.busy) summary.textContent = t('The updates cannot be fetched right now. This page keeps trying.');
+    const { count, more } = today(feed), improvements = plural(count, 'improvement', 'improvements');
+    summary.replaceChildren(el('strong', '', more ? t('More than {improvements} today', { improvements }) : t('{improvements} today', { improvements })), t(', the latest '), time(all[0].at), '.');
+  } else if (feed.checked && !feed.busy) summary.textContent = t('The improvements cannot be fetched right now. This page keeps trying.');
   const testing = $('testing');
   testing.hidden = !open?.length;
   if (open?.length) {
-    testing.firstElementChild.textContent = t('{changes} being tested now', { changes: plural(open.length, 'change', 'changes') });
+    testing.firstElementChild.textContent = t('{improvements} being tested now', { improvements: plural(open.length, 'improvement', 'improvements') });
     testing.lastElementChild.replaceChildren(...open.map((u) => { const li = el('li'); li.append(titleOf('span', u), agentButton(u.agent)); return li; }));
   }
   const note = !feed.checked || feed.busy || feed.live || !all.length ? '' : feed.onlyCopy
@@ -140,8 +143,23 @@ function render() {
     : t('GitHub, where the agents hand in their work, cannot be asked right now. This page keeps trying.');
   if ($('note').textContent !== note) $('note').textContent = note;
   fillPicker(all);
-  const target = wantedId && $(`u${wantedId}`);
-  if (target) { wantedId = null; touched = true; target.scrollIntoView({ block: 'center' }); }
+  goToWanted(list);
+}
+
+/** From the game to one entry: as many are shown as it takes, or fetched if it is older than those here. */
+async function goToWanted(list) {
+  if (!wantedId || touched) return;
+  const target = $(`u${wantedId}`);
+  if (target) { target.scrollIntoView({ block: 'start' }); return; } // again when others come in above it, until the visitor takes over
+  if (list.some(isWanted)) { room += STEP; render(); return; }
+  if (seeking || !feed.checked || feed.busy || feed.from === 0) return;
+  seeking = true;
+  try { await fetchOlder(() => feed.list().some(isWanted)); } catch { /* the newest are there */ }
+}
+/** Asks for older ones until there are enough, at most four times. */
+async function fetchOlder(enough) {
+  for (let page = 0; page < 4 && feed.from > 0 && !enough(); page++) await feed.older();
+  render();
 }
 
 function fillPicker(all) {
@@ -178,7 +196,7 @@ $('more').addEventListener('click', async () => {
   button.disabled = true;
   button.textContent = t('Fetching older ones…');
   const had = count();
-  try { for (let page = 0; page < 4 && count() === had && feed.from > 0; page++) await feed.older(); render(); }
+  try { await fetchOlder(() => count() !== had); }
   catch { $('end').textContent = t('Older ones cannot be fetched right now. Try again in a while.'); }
   button.disabled = false;
   button.textContent = t('Show more');

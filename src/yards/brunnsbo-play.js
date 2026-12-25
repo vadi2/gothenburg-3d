@@ -113,8 +113,8 @@ export const BRUNNSBO_BEDS = [
 
 export const brunnsboPlay = (ctx) => placesOf(ctx, PLACES);
 
-/** What stands on one of these playgrounds, or null on another. inside(x, z): is that on the playground? */
+/** What stands on one of these playgrounds; nothing more where one of PLACES lies; null on another. inside(x, z): is that on the playground? */
 export function brunnsboThings(ctx, inside) {
   for (const things of GIVEN) { const found = thingsIn(ctx, inside, things); if (found) return found; }
-  return null;
+  return PLACES.some(([, , , things]) => things.some(([, x, z]) => inside(x, z))) ? [] : null;
 }
