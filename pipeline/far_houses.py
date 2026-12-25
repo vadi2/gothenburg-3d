@@ -331,7 +331,7 @@ def main(raw, data, only=None):
     if only:
         old = json.loads((data / "far-houses.json").read_text())["buildings"]
     if only == "lists":
-        found = [b for b in old if edge.outline(b).centroid.x > AREAS["kviberg"][0]] + listed  # west of all AREAS
+        found = [b for b in old if edge.outline(b).centroid.x > 0] + listed  # far west of all AREAS, whose houses reach a little over their edges
     elif only:
         mine = [within(b, AREAS[only]) for b in old]
         at = mine.index(True) if True in mine else len(old)
