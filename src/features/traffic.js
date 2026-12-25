@@ -358,7 +358,6 @@ export default {
         return false;
       }
       x.waiting.delete(v);
-      if (v.behindBike && v.speed < 0.2) return false; // the rider stands in front of it: it would keep the crossing from the others
       if (red) return false;
       if (v.wait > 0) return false;
       const q = lane.vehicles, ahead = lane === v.lane ? q[q.indexOf(v) - 1] : q[q.length - 1];
@@ -471,7 +470,6 @@ export default {
 
       // The bike.
       let forBike = false;
-      v.behindBike = false;
       if (ctx.mode === 'ride' && v.heading !== null) {
         const p = ctx.player.position, dx = p.x - v.x, dz = p.z - v.z;
         if (dx * dx + dz * dz < 2500 && Math.abs(p.y - v.y) < 3) { // not above or below it
@@ -487,7 +485,6 @@ export default {
             } else {
               const bikeSpeed = Math.max(0, ctx.player.speed * Math.cos(ctx.player.heading - v.heading));
               a = Math.min(a, follow(v, f - 0.6, bikeSpeed, desired));
-              v.behindBike = true;
             }
           } else if (v.dodge && f > -v.type.length - 1.5 && f < 8) { // passing it
             forBike = true;
@@ -534,8 +531,9 @@ export default {
 
       for (let i = v.held.length - 1; i >= 0; i--) {
         const h = v.held[i];
-        // Queued up after all: let others go first. The crossing may also be the one after the end of this lane.
-        if (!h.entered && v.speed < 0.2 && (line > -1 || h.crossing !== v.lane.to.crossing)) { h.crossing.holders.delete(v); v.held.splice(i, 1); continue; }
+        // It cannot go after all (a queue, the bike, a tram, people): let others go first, and do not ask again at once, or it would keep the crossing from
+        // them all the time it stands. The crossing may also be the one after the end of this lane.
+        if (!h.entered && v.speed < 0.2 && a < 0.1 && (forBike || line > -v.type.length / 2 - 2 || h.crossing !== v.lane.to.crossing)) { h.crossing.holders.delete(v); v.held.splice(i, 1); v.wait = 1; continue; }
         if (h.entered && !(v.lane.internal && v.lane.to.crossing === h.crossing)) h.cleared += v.speed * dt;
         if (h.cleared > v.type.length / 2 + 0.3) { h.crossing.holders.delete(v); v.held.splice(i, 1); }
       }
