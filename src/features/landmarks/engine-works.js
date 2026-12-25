@@ -1,0 +1,129 @@
+// Nya maskinverkstaden (M2) of the Götaverken shipyard, 1958, offices and a car park since 2004: three halls side by side, 122 m long, the middle one higher.
+// Plan: the city's base map. Heights: the section drawn in 1958. Roofs: the city's aerial photo of 2025. Walls: the photos of all four sides in the city's heritage
+// study of Lundbyvassen (docs/reference/gotaverken-halls.md), used as reference only.
+// Guesses: the north-western hall's end towards the south-west, how many windows stand in the far half of the long sides, and the gate of the car park.
+import { paint } from '../../core/landmark-kit.js';
+import { beam, edges, rect, wall } from './facade.js';
+import { DOWN, UP, board, field, ledge, range, worldOf } from './boards.js';
+import { slab, win } from './plate-works.js';
+
+const BRICK = paint('#957563', 'brick'), RED = paint('#8d3a35', 0), GATE = paint('#a85a45', 0), YELLOW = paint('#d99a3c', 0), DARK = paint('#4a5054', 0), PLINTH = paint('#a19c94', 0);
+const FELT = paint('#727b7f', 'roofing'), LID = paint('#7c8487', 'roofing'), SKY = paint('#5a6b7c', 'pane'), STEEL = paint('#8f9695', 0), BLIND = paint('#50555a', 0);
+const BLUE = [paint('#5c7388', 'pane'), paint('#647b8f', 'pane')], PANE = [paint('#4b5a63', 'pane'), paint('#505f67', 'paneRoom')];
+
+// Local frame: x along the halls (north-east, towards Regnbågsgatan), z across them (south-east, away from Lindholmsallén), y = 0 on the street.
+const END = 61.1, N = -36.9, A = -13.3, B = 13.5, SOUTH = 37.2, OFFICE = 53.3, OFFICE_S = 36.6, BAY = (2 * END) / 8;
+const ORIGIN = [-1390.65, -323.9], TURN = 46.89, spot = worldOf(ORIGIN, TURN);
+const northTop = (x, z) => 15.2 + (z - N) * 0.068, naveTop = (x, z) => 20.9 - Math.abs(z - 0.1) * 0.06, southTop = (x, z) => 15.2 + (SOUTH - z) * 0.0675, officeTop = (x, z) => 14.5 + (OFFICE_S - z) * 0.03;
+
+const TOWERS = [[-28.7, -23.4], [23.7, 29.1]].map(([a, b]) => rect(a, b, -42.7, N)); // glass stairs towards Lindholmsallén
+const LOW = [[-20.5, -7.1], [7.4, 21]].map(([a, b]) => rect(-66.4, -END, a, b)); // two floors before the south-western end
+
+export default [
+  { name: 'Nya maskinverkstaden', at: ORIGIN, also: [[0, 25], [0, -25]].map(spot), origin: ORIGIN, heading: TURN, door: [62, 0], build: works, solids: [...TOWERS, ...LOW] },
+];
+
+/** A canopy of heavy yellow steel before a door, open to the wall. */
+function canopy(f, p, P, t0, t1, out, h) {
+  field(f, P, RED, t0 + 0.3, t1 - 0.3, 0, h - 0.9, 0.05); field(f, P, PANE[1], t0 + 0.5, t1 - 0.5, 0.15, h - 1.1, 0.08); field(f, P, RED, (t0 + t1) / 2 - 0.05, (t0 + t1) / 2 + 0.05, 0.15, h - 1.1, 0.1);
+  ledge(f, P, YELLOW, t0, t1, h - 0.12, h, out);
+  for (const t of [t0, t1]) { ledge(f, P, YELLOW, t - 0.16, t + 0.16, h - 0.75, h - 0.12, out); beam(p, P(t, 0, out - 0.35), P(t, h - 0.7, out - 0.35), 0.36, YELLOW); }
+  ledge(f, P, YELLOW, t0, t1, h - 0.75, h - 0.12, out, out - 0.2);
+}
+/** Slats of dark red wood on a steel frame before a window high up. */
+function screen(f, P, t0, t1, y0, top) {
+  const n = 9, y1 = Math.min(top(t0), top(t1)) - 0.5;
+  for (const i of range(n)) { const y = y0 + ((y1 - y0) * i) / n; ledge(f, P, RED, t0, t1, y, y + 0.24, 1.35, 1.2); }
+  for (const i of range(6)) { const t = t0 + ((t1 - t0) * i) / 5; ledge(f, P, DARK, t - 0.06, t + 0.06, y0, y1, 1.2, 1.08); ledge(f, P, DARK, t - 0.05, t + 0.05, y0, y0 + 0.1, 1.2); }
+}
+
+function works(p, f, drop) {
+  const foot = -drop - 0.5;
+  const alongX = (z, s) => board([0, z], [1, 0], [0, s]), alongZ = (x, s) => board([x, 0], [0, 1], [s, 0]);
+  const wallX = (z, s, x0, x1, y0, y1, hex = BRICK) => wall(f, { a: [x0, z], b: [x1, z], n: [0, s], len: x1 - x0 }, y0, y1, hex);
+  const wallZ = (x, s, cuts, y0, y1, hex = BRICK) => { for (const i of range(cuts.length - 1)) wall(f, { a: [x, cuts[i]], b: [x, cuts[i + 1]], n: [s, 0], len: cuts[i + 1] - cuts[i] }, y0, y1, hex); };
+
+  wallX(N, -1, -END, END, foot, northTop); wallX(SOUTH, 1, -END, OFFICE, foot, southTop); wallX(OFFICE_S, 1, OFFICE, END, foot, officeTop);
+  for (const [x, s] of [[-END, -1], [END, 1]]) { wallZ(x, s, [N, A], foot, northTop); wallZ(x, s, [A, 0.1, B], foot, naveTop); }
+  wallZ(-END, -1, [B, SOUTH], foot, southTop); wallZ(END, 1, [B, OFFICE_S], foot, officeTop); wallZ(OFFICE, 1, [B, SOUTH], 14, southTop); wallZ(OFFICE, 1, [OFFICE_S, SOUTH], foot, 14);
+  wallX(A, -1, -END, END, 16.4, naveTop); wallX(B, 1, -END, END, 14.5, naveTop);
+
+  slab(f, -END, END, N, A, null, northTop, FELT, [0.3, 0.3, 0.4, 0], RED); slab(f, -END, END, A, B, 0.1, naveTop, FELT, [0.3, 0.3, 0.4, 0.4], RED);
+  slab(f, -END, OFFICE, B, SOUTH, null, southTop, FELT, [0.3, 0.1, 0, 0.4], RED); slab(f, OFFICE, END, B, OFFICE_S, null, officeTop, FELT, [0, 0.3, 0, 0.4], RED);
+  // Lanterns across every hall, one in each bay: glass towards the south-west, a steep closed side behind it.
+  for (const i of range(8)) for (const [z0, z1, top, rise] of [[-35, -15.4, northTop, 1.5], [-11, 11.4, naveTop, 1.6], [17.6, 35.6, southTop, 1.5]]) {
+    const x0 = -59.6 + i * 15.15, x1 = x0 + 2.4, x2 = x0 + 3.2, y = (z) => top(0, z) + 0.12, cuts = top === naveTop ? [z0, 0.1, z1] : [z0, z1];
+    for (const k of range(cuts.length - 1)) {
+      const [a, b] = [cuts[k], cuts[k + 1]];
+      f.quad(SKY, [x0, y(a), a], [x0, y(b), b], [x1, y(b) + rise, b], [x1, y(a) + rise, a], UP); f.quad(LID, [x1, y(a) + rise, a], [x1, y(b) + rise, b], [x2, y(b), b], [x2, y(a), a], [1, 0, 0]);
+    }
+    for (const [z, s] of [[z0, -1], [z1, 1]]) f.quad(DARK, [x0, y(z), z], [x2, y(z), z], [x1, y(z) + rise, z], [x1, y(z) + rise, z], [0, 0, s]);
+  }
+  // Round ventilators at the edges of the middle hall.
+  for (const i of range(7)) for (const [z, top] of i ? [[-15.4, northTop], [18, southTop]] : [[18, southTop]]) { const x = 45.6 - i * 15.15; beam(p, [x, top(0, z), z], [x, top(0, z) + 1.5, z], 1.5, STEEL); }
+  p.block(51.5, 56.8, 20, 22, -7.5, -4.3, STEEL);
+  // The band of glass above the lower roofs.
+  for (const [z, s] of [[A, -1], [B, 1]]) for (const i of range(16)) win(f, alongX(z, s), -END + 3.82 + i * 7.64, 17.5, 6.9, 1.7, 5, 1, RED, BLUE);
+
+  /** The glass under a hall's sloping roof, from t0 to t1, in panes `step` wide. */
+  const gable = (P, t0, t1, y0, top, cols, rows) => {
+    field(f, P, RED, t0 - 0.12, t1 + 0.12, y0 - 0.25, y0, 0.12);
+    const k = (t1 - t0) / cols, x = P(0, 0)[0];
+    for (const i of range(cols)) {
+      const a = t0 + i * k, b = a + k, ta = top(x, a) - 0.35, tb = top(x, b) - 0.35, h = (Math.min(ta, tb) - y0) / rows;
+      f.quad(RED, P(a, y0, 0.03), P(b, y0, 0.03), P(b, tb, 0.03), P(a, ta, 0.03), P.n);
+      for (const r of range(rows)) f.quad(BLUE[(i * 5 + r * 3) % 7 < 4 ? 0 : 1], P(a + 0.04, y0 + r * h + 0.04, 0.05), P(b - 0.04, y0 + r * h + 0.04, 0.05), P(b - 0.04, (r === rows - 1 ? tb : y0 + (r + 1) * h) - 0.04, 0.05), P(a + 0.04, (r === rows - 1 ? ta : y0 + (r + 1) * h) - 0.04, 0.05), P.n);
+    }
+  };
+  const door = (P, t, w = 1, h = 2.2) => field(f, P, RED, t - w / 2, t + w / 2, 0, h, 0.05);
+
+  // The end towards Regnbågsgatan.
+  const E = alongZ(END, 1);
+  gable(E, -35.4, A - 0.1, 11.4, northTop, 14, 2); for (const i of range(4)) win(f, E, -15.6 - i * 5.2, 8.1, 4.6, 1.7, 5, 1, RED, BLUE);
+  field(f, E, GATE, -29.5, -24.5, 0, 3.6, 0.06); door(E, -32);
+  gable(E, -5.9, 0.1, 8.2, naveTop, 6, 5); gable(E, 0.1, 6.1, 8.2, naveTop, 6, 5);
+  win(f, E, -2.4, 3.5, 3.3, 4, 4, 3, RED); field(f, E, RED, -4.05, -0.75, 0, 3.1, 0.06);
+  for (const i of range(5)) win(f, E, -8.6, 5.4 + i * 2.75, 2.2, 0.8, 2, 1, RED, BLUE);
+  canopy(f, p, E, -11, -7.5, 2.9, 5); for (const t of [-5.2, 3.6, 7.4, 11.2]) door(E, t);
+  for (const i of range(7)) for (const k of range(5)) if (k || i > 3 || i < 1) win(f, E, OFFICE_S - 2.1 - i * 3.05, 1.2 + k * 2.75, 1.9, 1.45, 2, 1, RED);
+  canopy(f, p, E, 24.6, 30.4, 2.9, 3.4);
+  const O = alongX(OFFICE_S, 1); win(f, O, 55.6, 12.2, 1, 1.45, 2, 1, RED); win(f, O, 55.6, 4, 1, 2.6, 2, 2, RED);
+
+  // Towards Lindholmsallén: ribbons above, tall windows below, two stairs of glass between dark walls, a great window over the entrance at the end.
+  const L = alongX(N, -1), taken = (x, w) => [[-28.7, -23.4], [23.7, 29.1]].some(([a, b]) => x + w / 2 > a - 0.2 && x - w / 2 < b + 0.2);
+  for (const i of range(9)) ledge(f, L, RED, Math.max(-END + 0.1, Math.min(END - 0.2, -END + i * BAY)) - 0.07, Math.max(-END + 0.1, Math.min(END - 0.2, -END + i * BAY)) + 0.07, 0, 15, 0.14);
+  win(f, L, -50.2, 6.2, 7.6, 7, 5, 4, RED, BLUE); canopy(f, p, L, -52, -46.9, 2.9, 5);
+  for (const i of range(7)) for (const d of [0.27, 0.73]) { const x = -END + (i + 1 + d) * BAY; if (!taken(x, 5.2)) { win(f, L, x, 8.6, 5.2, 2.1, 6, 1, RED, BLUE); win(f, L, x, 1, 4.6, 3.4, 5, 2, RED); } }
+  for (const ring of TOWERS) {
+    const [x0, x1] = [ring[0][0], ring[1][0]], z = ring[0][1];
+    for (const e of edges(ring)) if (e.n[1] !== 1) wall(f, e, foot, 12.9, DARK);
+    p.block(x0 - 0.1, x1 + 0.1, 12.9, 13.1, z - 0.1, N, DARK);
+    win(f, alongX(z, -1), x0 + 1.9, 0.3, 3, 12.2, 3, 9, DARK, BLUE); win(f, alongZ(x0, -1), z + 1.9, 0.3, 3, 12.2, 3, 9, DARK, BLUE);
+    p.block(x1, x1 + 3, 5.4, 5.7, -39.8, N, YELLOW); beam(p, [x1 + 2.8, 0, -39.6], [x1 + 2.8, 5.4, -39.6], 0.3, YELLOW); door(L, x1 + 1.5, 1.8, 2.6);
+  }
+
+  // Away from it: the same bays, two grey stairs flush with the wall, each with an entrance beside it.
+  const Q = alongX(SOUTH, 1), stairs = [[-18.7, -13.9], [37.4, 42.2]], busy = (x, w) => stairs.some(([a, b]) => x + w / 2 > a - 4 && x - w / 2 < b + 0.2);
+  for (const i of range(8)) ledge(f, Q, RED, Math.max(-END + 0.1, -END + i * BAY) - 0.07, Math.max(-END + 0.1, -END + i * BAY) + 0.07, 0, 15, 0.14);
+  for (const [a, b] of stairs) { field(f, Q, DARK, a, b, 0, 11.9, 0.02); win(f, Q, b - 1, 5.4, 1.1, 5.2, 1, 3, DARK, BLUE); canopy(f, p, Q, a - 3.4, a, 2.5, 5.2); }
+  for (const i of range(7)) for (const d of [0.27, 0.73]) { const x = -END + (i + d) * BAY; if (busy(x, 5)) continue; win(f, Q, x, 9.6, 5, 1.5, 4, 1, RED); field(f, Q, BLIND, x - 2.4, x + 2.4, 10.5, 11.05, 0.07); win(f, Q, x, 1, 3.6, 3.6, 4, 3, RED); field(f, Q, BLIND, x - 1.7, x + 1.7, 3.7, 4.55, 0.07); }
+  win(f, Q, 49.6, 9.8, 6, 1.6, 6, 1, RED); field(f, Q, BLIND, 46.7, 52.5, 10.7, 11.35, 0.07);
+  for (const y of [0.9, 4.6]) { win(f, Q, 49.6, y, 6, 3, 8, 2, RED); field(f, Q, BLIND, 46.7, 52.5, y + 1.7, y + 2.95, 0.07); }
+
+  // The end towards the canal: slats before the glass, and two low houses with the entrance between them.
+  const W = alongZ(-END, -1);
+  for (const [t0, t1, y, top, cols] of [[-35.4, A - 0.1, 11.4, northTop, 14], [B + 0.1, 35.6, 11.4, southTop, 14]]) { gable(W, t0, t1, y, top, cols, 2); screen(f, W, t0, t1, y, (t) => top(0, t)); }
+  gable(W, -5.9, 0.1, 8.2, naveTop, 6, 5); gable(W, 0.1, 6.1, 8.2, naveTop, 6, 5); screen(f, W, -6.4, 6.6, 8.2, (t) => naveTop(0, t));
+  for (const s of [-1, 1]) {
+    for (const [t, w, c] of [[17, 4.6, 4], [23.8, 5.6, 5], [31.5, 7, 6]]) win(f, W, s * t, 8.7, w, 1.6, c, 1, RED);
+    win(f, W, s * 31.8, 3.4, 5.6, 2.8, 5, 2, RED); field(f, W, STEEL, s * 25.6 - 2.45, s * 25.6 + 2.45, 0, 5.75, 0.04); field(f, W, GATE, s * 25.6 - 2.2, s * 25.6 + 2.2, 0, 5.5, 0.07); door(W, s * 22);
+  }
+  for (const ring of LOW) {
+    for (const e of edges(ring)) if (e.n[0] !== 1) wall(f, e, foot, 5.8, BRICK);
+    const z0 = ring[0][1], z1 = ring[2][1]; p.block(-66.7, -END, 5.8, 6.05, z0 - 0.3, z1 + 0.3, RED);
+    for (const i of range(6)) for (const y of [0.9, 3.6]) win(f, alongZ(-66.4, -1), z0 + 1.2 + (i * (z1 - z0 - 2.4)) / 5, y, 1.6, 1.4, 2, 1, RED);
+  }
+  canopy(f, p, W, -5.9, 0.6, 2.7, 5);
+
+  for (const [P, t0, t1] of [[E, N, OFFICE_S], [W, N, SOUTH], [L, -END, END], [Q, -END, OFFICE]]) field(f, P, PLINTH, t0, t1, foot, 0.35, 0.03);
+}

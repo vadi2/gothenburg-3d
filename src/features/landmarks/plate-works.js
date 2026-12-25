@@ -25,7 +25,7 @@ export default [
 
 let count = 0;
 /** A window in small panes, `t` its middle: `cols` by `rows` of them in a thin frame, with a sill. */
-function win(f, P, t, y, w, h, cols, rows, frame = FRAME, glass = PANE) {
+export function win(f, P, t, y, w, h, cols, rows, frame = FRAME, glass = PANE) {
   const a = t - w / 2, b = t + w / 2, m = 0.035;
   field(f, P, frame, a - 0.07, b + 0.07, y - 0.07, y + h + 0.07, 0.03);
   const g = glass === HALL ? HALL : glass[hash01(++count * 7.13) < 0.4 ? 1 : 0];
@@ -56,14 +56,14 @@ function lantern(f, [x0, x1, z0, z1], along, top, rise, a, b, end) {
   }
 }
 /** A roof with two slopes (or one) between z0 and z1, with a red edge over the walls that stand free. */
-function slab(f, x0, x1, z0, z1, mid, top, hex, over) {
+export function slab(f, x0, x1, z0, z1, mid, top, hex, over, edge = EDGE) {
   const [w, e, n, s] = over, X0 = x0 - w, X1 = x1 + e, Z0 = z0 - n, Z1 = z1 + s, y = (z) => top(0, z) + 0.12;
   for (const [a, b] of mid === null ? [[Z0, Z1]] : [[Z0, mid], [mid, Z1]]) {
     f.quad(hex, [X0, y(a), a], [X1, y(a), a], [X1, y(b), b], [X0, y(b), b], UP);
-    f.quad(EDGE, [X0, y(a) - 0.4, a], [X1, y(a) - 0.4, a], [X1, y(b) - 0.4, b], [X0, y(b) - 0.4, b], DOWN);
-    for (const [x, o] of [[X0, -1], [X1, 1]]) f.quad(EDGE, [x, y(a) - 0.4, a], [x, y(b) - 0.4, b], [x, y(b), b], [x, y(a), a], [o, 0, 0]);
+    f.quad(edge, [X0, y(a) - 0.4, a], [X1, y(a) - 0.4, a], [X1, y(b) - 0.4, b], [X0, y(b) - 0.4, b], DOWN);
+    for (const [x, o] of [[X0, -1], [X1, 1]]) f.quad(edge, [x, y(a) - 0.4, a], [x, y(b) - 0.4, b], [x, y(b), b], [x, y(a), a], [o, 0, 0]);
   }
-  for (const [z, o] of [[Z0, -1], [Z1, 1]]) f.quad(EDGE, [X0, y(z) - 0.4, z], [X1, y(z) - 0.4, z], [X1, y(z), z], [X0, y(z), z], [0, 0, o]);
+  for (const [z, o] of [[Z0, -1], [Z1, 1]]) f.quad(edge, [X0, y(z) - 0.4, z], [X1, y(z) - 0.4, z], [X1, y(z), z], [X0, y(z), z], [0, 0, o]);
 }
 
 function works(p, f, drop) {
