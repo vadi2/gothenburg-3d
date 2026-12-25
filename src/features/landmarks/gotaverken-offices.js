@@ -7,32 +7,15 @@
 import { paint } from '../../core/landmark-kit.js';
 import { beam, curtain, edges, lid, rect } from './facade.js';
 import { slidingDoors } from './glass-doors.js';
+import { UP, DOWN, along, board, field, ledge, moved, range, worldOf } from './boards.js';
 import { hash01 } from '../../core/geo.js';
 
 const OCHRE = paint('#b98d5e', 'ochre'), APRICOT = paint('#dfad78', 'ochre'), WHITE = paint('#dddcd4', 'ochre'), PALE = paint('#e2dfd6', 0), JOINT = paint('#a9a79f', 0), GUTTER = paint('#45403f', 0), SHEET = paint('#55585a', 0), DARKSHEET = paint('#4a4749', 0);
 const PANE = paint('#46565f', 'pane'), PANE_LIT = paint('#475861', 'paneRoom'), HALL = paint('#5b7079', 'pane'), HALL_LIT = paint('#5f757e', 'paneLit');
 const STEEL = paint('#b9bfc0', 0), SILVER = paint('#c2c5c4', 0), FOOT = paint('#8d7d72', 'granite'), GREEN = paint('#8fb9a4', 'copper'), GATE = paint('#b4b8b8', 0), PLASTER = paint('#d8d4c8', 'ochre'), DOOR = paint('#2d3234', 0);
 const YELLOW = paint('#e2d5ae', 'ochre'), BLIND = paint('#e4dcc4', 0), LIME = paint('#c6c0b0', 'granite'), BROWN = paint('#5e413b', 0), RUST = paint('#a4573c', 0), POST = paint('#d6cdb8', 0), FRAME = paint('#5c6b68', 0), SEDUM = paint('#75704e', 'roofing');
-const UP = [0, 1, 0], DOWN = [0, -1, 0], range = (n) => Array.from({ length: n }, (_, i) => i);
-const TURN = -(Math.PI * 46.8) / 180, turned = ([x, z], [lx, lz]) => [x + lx * Math.cos(TURN) - lz * Math.sin(TURN), z + lx * Math.sin(TURN) + lz * Math.cos(TURN)];
+const turned = (origin, v) => worldOf(origin, 46.8)(v);
 
-/** A wall as a drawing board: P(metres along, height, metres out). `u` runs along the wall, `n` points out of it. */
-function board([x, z], [ux, uz], [nx, nz]) {
-  const P = (t, y, d = 0) => [x + ux * t + nx * d, y, z + uz * t + nz * d];
-  P.n = [nx, 0, nz]; P.u = [ux, 0, uz];
-  return P;
-}
-/** The board of a wall as edges() gives it. */
-const along = (e) => board(e.a, [(e.b[0] - e.a[0]) / e.len, (e.b[1] - e.a[1]) / e.len], e.n);
-/** The same board, `d` metres further out. */
-const moved = (P, d) => { const o = P(0, 0, d); return board([o[0], o[2]], [P.u[0], P.u[2]], [P.n[0], P.n[2]]); };
-const field = (f, P, hex, t0, t1, y0, y1, d = 0) => f.quad(hex, P(t0, y0, d), P(t1, y0, d), P(t1, y1, d), P(t0, y1, d), P.n);
-/** Something that stands out from the wall, from depth d0 to d1. */
-function ledge(f, P, hex, t0, t1, y0, y1, d1, d0 = 0) {
-  field(f, P, hex, t0, t1, y0, y1, d1);
-  f.quad(hex, P(t0, y1, d0), P(t1, y1, d0), P(t1, y1, d1), P(t0, y1, d1), UP); f.quad(hex, P(t0, y0, d0), P(t1, y0, d0), P(t1, y0, d1), P(t0, y0, d1), DOWN);
-  for (const [t, s] of [[t0, -1], [t1, 1]]) f.quad(hex, P(t, y0, d0), P(t, y0, d1), P(t, y1, d1), P(t, y1, d0), P.u.map((v) => v * s));
-}
 let count = 0; // of windows in the house being built: which of them are lit
 const pane = () => (hash01(++count * 7.13) < 0.4 ? PANE_LIT : PANE);
 
