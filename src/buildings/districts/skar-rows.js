@@ -5,7 +5,7 @@ import { houseAt } from './settle.js';
 
 const WORN = '#9f8b7d', RUST = '#b68a74', BROWN = '#9a7c75', ROSE = '#b59086', SALMON = '#be8b74', CLAY = '#b88d75', MAUVE = '#706368', PINK = '#8a6b67';
 
-// [x, z of the home's middle, tiles, colour of each dormer in the order of skar-roofs.js or one for all; 0: like the tiles]
+// [x, z of the home's middle, tiles, colour of each dormer in the order of skar-roofs.js or one for all; 0: like the tiles]. Homes of these rows that are not here are plainly orange there, and had that colour already
 const HOMES = [
   // 2380, 1980
   [2362, 1944, WORN], [2366, 1951, WORN], [2369, 1958, RUST], [2372, 1965, RUST], [2376, 1972, WORN], [2379, 1979, WORN], [2383, 1986, WORN], [2386, 1993, '#a58a78'],
@@ -32,6 +32,7 @@ export function settle(buildings) {
     const [, , tiles, tin] = houseAt(HOMES, b.r[0]) ?? [];
     if (tiles) b.rc = tiles;
     if (tin) b.tin = tin;
+    if (b.gables?.includes('X')) b.panes = ''; // a roof window by lot came out half buried in the gable
   }
   return 0; // counted where they got their look
 }

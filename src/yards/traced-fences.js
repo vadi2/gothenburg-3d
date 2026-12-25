@@ -8,6 +8,4 @@ export const TRACED = {
     look: { tall: 0.8, luck: 0.2 }, // 2 m high (a guess; the model is 1.3 m at 0.51), galvanised
     steel: [[-8778, 2877, -8894, 2600], [-8915, 2548, -8055, 2181, -8192, 1794, -7963, 1704]],
   },
-  // The northern of the two walls before the shooting range east of Kallebäck; the survey has the southern one.
-  'Kallebäck range': { ...none, area: [36830, -28420, 37090, -28420, 37090, -28300, 36830, -28300], steel: [], wall: [[36834, -28382, 37080, -28324]] },
 };
