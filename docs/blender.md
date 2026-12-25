@@ -70,7 +70,7 @@ still easy to tell apart. What is left, in this order, by eye:
 ## Trees in the middle distance
 
 From 16 to 22 m on, a tree in Standard is one upright card with a picture of it (`src/features/trees/cards.js`). The game used to draw these
-pictures itself, from its close-up model: about 230 flat cards with leaves on them. They now come from Blender, where 23 000 to 29 000 single scanned
+pictures itself, from its close-up model: about 230 flat cards with leaves on them. They now come from Blender, where 23 000 to 62 000 single scanned
 leaves grow on the same twigs. Two files hold six trees from eight sides:
 
 - `trees-colour.webp`: the colour under an even sky. It is dark inside the crown because little sky reaches there.
@@ -82,7 +82,7 @@ leaves grow on the same twigs. Two files hold six trees from eight sides:
 | Real crowns appear, after the game is playable (Standard, no graphics card, two runs) | 35 and 38 s | 32 and 33 s |
 | Download | 0 beyond the leaves for close trees | 0.77 MB for four trees, 1.3 MB for six |
 | Draw calls, frame time | | the same, within the scatter |
-| Making them | in the game, every time | 16 min, once |
+| Making them | in the game, every time | 33 min for six, once |
 
 So the gain is in how the trees look, not in how soon they are there.
 

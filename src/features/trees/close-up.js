@@ -11,13 +11,15 @@ const SHAPE = [
   // A lime that forks low into thick limbs and carries its leaves in layers, with sky between them, as along Avenyn.
   { seed: 57, crown: [6.5, 3.3, 3.7], stem: [0.27, 6.4], limbs: [2.5, 5.4, 9], rise: 1.15, clusters: 128, card: [1.25, 1.95], bend: 0.2, droop: 0.32, limb: 0.62, gaps: 0.3, fork: 0.5 },
   // A tree that had room, in a park or at the edge of a wood: taller than wide, widest low, and leaves down to where the deer reach.
-  { seed: 83, crown: [5.45, 3.3, 4.55], stem: [0.26, 8.8], limbs: [1.5, 8.6, 26], rise: 0.62, clusters: 250, card: [1.35, 2.0], bend: 0.14, droop: 0.15, limb: 0.4, gaps: 0.16, fork: 0.2, egg: 0.2, lobes: 13, down: 1.86 },
+  { seed: 83, crown: [5.45, 3.3, 4.55], stem: [0.26, 8.8], limbs: [1.5, 8.6, 26], rise: 0.62, clusters: 250, card: [1.35, 2.0], bend: 0.14, droop: 0.15, limb: 0.4, gaps: 0.16, fork: 0.2, egg: 0.2, lobes: 13, down: 1.86, tufts: 0.9 },
   // An ash or a maple among others: a high oval of a few steep boughs.
   { seed: 101, crown: [6.2, 2.75, 3.9], stem: [0.23, 9], limbs: [2.4, 8.9, 21], rise: 1.1, clusters: 185, card: [1.3, 1.9], bend: 0.18, droop: 0.12, limb: 0.46, gaps: 0.24, fork: 0.3, egg: 0.05, lobes: 11, down: 1.6 },
 ];
 /** How many different trees there are, and the species (row of leaves, colours) of each. */
 export const SPECIES = [0, 1, 2, 0, 0, 0];
 export const NAMES = ['linden', 'birch', 'spruce', 'linden-forked', 'linden-full', 'linden-oval'];
+// Darker and greyer than one expects of leaves: the sun does the rest.
+export const LEAF = ['#566b38', '#6f7f49', '#384e37']; // olive: in photos of the city's parks in the sun, leaves have hardly more green than red
 /** iKind.x of the lindens that are not the first shape; all round to 0. A Scots pine (PINE in trees.js) has the first shape. */
 export const FORKED = 0.25, FULL = -0.25, OVAL = -0.375; // exact in 32 bits
 export const shapeOf = (kind) => (kind === FORKED ? 3 : kind === FULL ? 4 : kind === OVAL ? 5 : Math.round(kind));
@@ -31,7 +33,7 @@ export const SHAPE_OF = '(iKind.x < -0.3 ? 5.0 : iKind.x < -0.1 ? 4.0 : abs(iKin
 export function closeGeometry(THREE, shape) {
   const sp = SPECIES[shape];
   if (sp === 2) return spruceGeometry(THREE);
-  const { seed, crown: [cy, rx, ry], stem: [thick, top], limbs: [from, to, count], rise, clusters, card, bend, droop, limb = 0.42, gaps = 0, fork = 0, egg = 0, lobes: boughs = 7, down = 1.45 } = SHAPE[shape];
+  const { seed, crown: [cy, rx, ry], stem: [thick, top], limbs: [from, to, count], rise, clusters, card, bend, droop, limb = 0.42, gaps = 0, fork = 0, egg = 0, lobes: boughs = 7, down = 1.45, tufts = 0.62 } = SHAPE[shape];
   const rand = rng(seed), pos = [], nor = [], col = [], uv = [], facing = [], V = (x, y, z) => new THREE.Vector3(x, y, z);
   const push = (p, n, shade, u, v, o = null) => { facing.push(o ? o.x : 0, o ? o.y : 0, o ? o.z : 0); pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); col.push(shade, shade, shade); uv.push(u, v); };
 
@@ -82,7 +84,7 @@ export function closeGeometry(THREE, shape) {
       const a = turn + (k - 1) * 0.9 + (rand() - 0.5) * 0.5, l = reach * (0.35 + rand() * 0.25);
       const tip = joint.clone().add(V(Math.cos(a) * l, l * (climb * 0.8 - droop), Math.sin(a) * l));
       tube([joint, tip], [r * 0.4, r * 0.12], 3);
-      if (tip.y > cy - ry * (down > 1.8 ? 0.9 : 0.62)) ends.push(tip); // no tufts around the stem
+      if (tip.y > cy - ry * tufts) ends.push(tip); // no tufts around the stem
     }
   }
 

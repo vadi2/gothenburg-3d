@@ -18,7 +18,7 @@ import { CLEAR } from '../core/tall-fog.js';
 import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
-import { closeGeometry, FORKED, FULL, growWood, NAMES, OVAL, shapeOf, SPECIES } from './trees/close-up.js';
+import { closeGeometry, FORKED, FULL, growWood, LEAF, NAMES, OVAL, shapeOf, SPECIES } from './trees/close-up.js';
 import { plantVerges } from './trees/verges.js';
 import { trimByWalls } from './trees/by-walls.js';
 import { TRUNK as STEM } from './posts.js';
@@ -69,7 +69,7 @@ const PER_HA = 135, BIRCHES = 0.26; // trees filled in there, and the share of b
 // about two thirds of it, and little of the open ground. Along streets crowns are cut back; in a closed belt they spread.
 const REACH = [3.7, 2.4, 2.4], WIDEST = [1.1, 1.6, 1], NARROWEST = 0.55, CUT_BACK = 0.8, SPREADING = 1.25; // m at size 1, and times that: linden, birch, spruce
 const TOP = [9.95, 11.2, 11.6]; // m, height at size 1
-const ROOMY = [0.6, 0.85]; // outside and in a wood; share of its full width: with less, neighbours take the light from its lower boughs
+const ROOMY = [0.6, 1.6]; // outside and in a wood: how near neighbours may be, in crown radii, before they take the light from the lower boughs
 const FORK_REACH = 1.3;  // a forked linden's crown is up to this much wider
 const LOW_CROWN = 0.2;   // of what a tree is taller than TALL: so much of its stem is sunk, for the crowns of old trees begin at 4 or 5 m
 const TALL = 10;         // m
@@ -291,18 +291,21 @@ function* plant(mask, mapped, ctx, segments, tall) {
       if (o === t || d >= c) continue;
       if (d < a) { c = b; b = a; a = d; } else if (d < b) { c = b; b = d; } else c = d;
     }
-    t.wide = Math.max(NARROWEST, Math.min(WIDEST[t.sp] * (t.street ? CUT_BACK : t.closed ? SPREADING : 1), (0.9 * Math.sqrt(c)) / own));
+    t.room = (0.9 * Math.sqrt(c)) / own; // at most 1.8
+    t.wide = Math.max(NARROWEST, Math.min(WIDEST[t.sp] * (t.street ? CUT_BACK : t.closed ? SPREADING : 1), t.room));
   }
   /**
    * Which of the broad-leaved shapes it has. A tree with room around it, or at the edge of a wood, has leaves almost to the ground; inside a wood
-   * stems are bare. Not over a path: further out than half its radius, a crown begins higher than a rider.
+   * stems are bare. Not where a path runs below the crown.
    */
   function shape(t) {
     if (t.sp !== LINDEN || t.street || t.pine) return;
     const lot = (t.tint * 53) % 1;
     const around = (r, is) => { for (let k = 0; k < 8; k++) if (is(mask.at(t.x + Math.cos(k * Math.PI / 4) * r, t.z + Math.sin(k * Math.PI / 4) * r))) return true; return false; };
-    const wood = mask.at(t.x, t.z) === WOOD, light = t.wide > ROOMY[+wood] || (wood && around(9, (v) => v === 0));
-    if (light && lot < 0.8 && !around(REACH[LINDEN] * t.s * t.wide * 0.5, (v) => v > WOOD)) t.form = FULL; else if (lot > 0.7) t.form = OVAL; // the others: see buildTiles
+    const wood = mask.at(t.x, t.z) === WOOD, light = (t.room ?? 1) > ROOMY[+wood] || (wood && around(9, (v) => v === 0));
+    const r = REACH[LINDEN] * t.s * t.wide, overPath = () => around(r * 0.4, (v) => v > WOOD) || around(r * 0.8, (v) => v > WOOD);
+    if (light && lot < 0.8 && !overPath()) t.form = FULL;
+    else if (lot > 0.7) t.form = OVAL; // the others: see buildTiles
   }
   /** Off these streets and paths? stem: its radius, m, where it is known. */
   function clear(x, z, streets, stem = 0) {
@@ -885,8 +888,6 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
   });
 }
 
-// Darker and greyer than one expects of leaves: the sun does the rest.
-const LEAF = ['#566b38', '#6f7f49', '#384e37']; // olive: in photos of the city's parks in the sun, leaves have hardly more green than red
 const BARK = ['#5d574e', '#d2cfc6', '#54483c'];
 /** Darker towards the bottom of the crown, as if shaded by the leaves above. */
 const crownShade = (y, y0, y1) => 0.8 + 0.34 * Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
