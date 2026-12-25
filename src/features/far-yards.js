@@ -5,6 +5,7 @@ import { fillBays, paintLine } from '../traffic/car-park.js';
 import { BEDS, BLOCKS as EAST_BLOCKS, COURTS as EAST_COURTS, DECK, PLAY, RINGS, ROWS, YARDS as EAST_YARDS } from '../yards/far-yards-plan.js';
 import { BLOCKS as SOUTH_BLOCKS, COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
 import { GAMLESTADEN_GRAVEL, GAMLESTADEN_LINES, GAMLESTADEN_ROWS } from '../yards/gamlestaden-north-yards.js';
+import { KVIBERG_WEST_ROWS } from '../yards/kviberg-west-yards.js';
 import { GRAVEL as KVIBERG_GRAVEL, KVIBERG_ROWS } from '../yards/kviberg-yards.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -58,7 +59,7 @@ export default {
         const roof = Object.create(ctx, { groundAt: { value: () => level - LIFT + 0.02 }, blockedAt: { value: () => false }, postAt: { value: null }, trees: { value: null } }); // the house under it is no obstacle
         for (const row of DECK.rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, deck)]);
       }
-      for (const row of [...SOUTH_ROWS, ...KVIBERG_ROWS, ...GAMLESTADEN_ROWS]) jobs.push([ground, row, on]); // last, new ones at the very end: so all others keep their cars
+      for (const row of [...SOUTH_ROWS, ...KVIBERG_ROWS, ...GAMLESTADEN_ROWS, ...KVIBERG_WEST_ROWS]) jobs.push([ground, row, on]); // last, new ones at the very end: so all others keep their cars
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
         const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel

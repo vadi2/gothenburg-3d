@@ -2,6 +2,7 @@
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. Drawn by src/features/far-yards.js, as the height grid and the car parks of the city end at x 4784 (T56).
 import { GAMLESTADEN, GAMLESTADEN_COURTS, GAMLESTADEN_PLAY, GAMLESTADEN_RINGS } from './gamlestaden-north-yards.js';
 import { KVIBERG } from './kviberg-yards.js';
+import { KVIBERG_WEST } from './kviberg-west-yards.js';
 import { LANES as RING_LANES, PLACES } from './robertshojd-lanes.js';
 import { APRON, HEDGE, ROUND, WALKS } from './spantorget-walks.js';
 
@@ -38,6 +39,7 @@ const drives = ([, , , , [x0, z0], [x1, z1], porches], i) => {
 export const YARDS = [
   ...KVIBERG,
   ...GAMLESTADEN,
+  ...KVIBERG_WEST,
   ...WAYS,
   // The way between the white houses on the hill east of Spåntorget, out in the west and back in the east, with two drives
   [way(5, [[5472.5, -998.7], [5481, -1005], [5488, -1013.7], [5496, -1030], [5506, -1045], [5514, -1056], [5525, -1062], [5540, -1064.2], [5550.5, -1062], [5555, -1056], [5553.2, -1045], [5546.6, -1035.5], [5536.7, -1018.3], [5528.6, -1003], [5520.4, -986.5], [5515.3, -975], [5513.9, -965], [5517.8, -956], [5523.7, -947.5]])],
