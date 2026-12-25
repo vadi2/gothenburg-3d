@@ -2,14 +2,18 @@
 // Plan: the city's base map. Heights: the section drawn in 1958. Roofs: the city's aerial photo of 2025. Walls: the photos of all four sides in the city's heritage
 // study of Lundbyvassen (docs/reference/gotaverken-halls.md), used as reference only.
 // Härderiet beside it, the hardening shop of 1962, after the same study: brick ends, long sides behind red sheet, one slope. Guesses there: how far the windows of the long side go.
+// Transformatorstationen, 1945, after the same study: a closed box of brick, a spiral stair of steel, a creeper. The board on it carries an invented name.
 // Guesses: the north-western hall's end towards the south-west, how many windows stand in the far half of the long sides, and the gate of the car park.
 import { paint } from '../../core/landmark-kit.js';
 import { beam, edges, rect, wall } from './facade.js';
 import { DOWN, UP, board, field, ledge, range, worldOf } from './boards.js';
 import { slab, win } from './plate-works.js';
+import { hash01 } from '../../core/geo.js';
+import { capitals } from './stroke-letters.js';
 
 const BRICK = paint('#957563', 'brick'), RED = paint('#8d3a35', 0), GATE = paint('#a85a45', 0), YELLOW = paint('#d99a3c', 0), DARK = paint('#4a5054', 0), PLINTH = paint('#a19c94', 0);
 const FELT = paint('#727b7f', 'roofing'), LID = paint('#7c8487', 'roofing'), SKY = paint('#5a6b7c', 'pane'), STEEL = paint('#8f9695', 0), SHEET = paint('#a23a38', 0), BLIND = paint('#50555a', 0);
+const DEEP = paint('#7a5c50', 'brick'), PALE = paint('#c9c6be', 0), ZINC = paint('#a4abad', 0), INK = paint('#2b2c2e', 0), LEAVES = [paint('#5b7347', 0), paint('#6f7f4a', 0), paint('#8a4a3c', 0)];
 const BLUE = [paint('#5c7388', 'pane'), paint('#647b8f', 'pane')], PANE = [paint('#4b5a63', 'pane'), paint('#505f67', 'paneRoom')];
 
 // Local frame: x along the halls (north-east, towards Regnbågsgatan), z across them (south-east, away from Lindholmsallén), y = 0 on the street.
@@ -17,12 +21,14 @@ const END = 61.1, N = -36.9, A = -13.3, B = 13.5, SOUTH = 37.2, OFFICE = 53.3, O
 const ORIGIN = [-1390.65, -323.9], TURN = 46.89, spot = worldOf(ORIGIN, TURN);
 const northTop = (x, z) => 15.2 + (z - N) * 0.068, naveTop = (x, z) => 20.9 - Math.abs(z - 0.1) * 0.06, southTop = (x, z) => 15.2 + (SOUTH - z) * 0.0675, officeTop = (x, z) => 14.5 + (OFFICE_S - z) * 0.03;
 
+const SWITCH = [-1210.6, -163.6];
 const TOWERS = [[-28.7, -23.4], [23.7, 29.1]].map(([a, b]) => rect(a, b, -42.7, N)); // glass stairs towards Lindholmsallén
 const LOW = [[-20.5, -7.1], [7.4, 21]].map(([a, b]) => rect(-66.4, -END, a, b)); // two floors before the south-western end
 
 export default [
   { name: 'Nya maskinverkstaden', at: ORIGIN, also: [[0, 25], [0, -25]].map(spot), origin: ORIGIN, heading: TURN, door: [62, 0], build: works, solids: [...TOWERS, ...LOW] },
   { name: 'Härderiet', at: [-1282.85, -274], origin: [-1282.85, -274], heading: -43.1, door: [14, 0], build: hardening },
+  { name: 'Transformatorstationen', at: SWITCH, origin: SWITCH, heading: 30.5, door: [-14, 2], build: transformers, solids: [rect(-16.2, -13.1, -4.6, 1.9)] },
 ];
 
 /** A canopy of heavy yellow steel before a door, open to the wall. */
@@ -148,4 +154,45 @@ function hardening(p, f, drop) {
   field(f, G, SHEET, -0.9, 4.6, 0, 4.7, 0.04); field(f, G, BRICK, 3, 4.6, 2.4, 4.7, 0.05); field(f, G, STEEL, -0.4, 2.9, 0.05, 4.4, 0.06);
   for (const t of [0.05, 1.35]) win(f, G, t + 0.55, 2.2, 1, 0.9, 1, 2, STEEL); win(f, G, -2.6, 3.5, 0.8, 0.6, 1, 1, SHEET);
   for (const [x, z] of [[-8.6, -5.8], [-3.4, -6.1], [3.6, -5.4]]) beam(p, [x, top(0, z), z], [x, top(0, z) + 1.5, z], 0.9, STEEL);
+}
+
+/** The transformer house. x towards the east-north-east, where the creeper is; z towards the south; its stair stands at the western end. */
+function transformers(p, f, drop) {
+  const foot = -drop - 0.5, X = 13.1, Z = 6.1, EAVES = 11.6, body = rect(-X, X, -Z, Z), top = (x, z) => EAVES + (Z - Math.abs(z)) * 0.09;
+  for (const e of edges(body)) { wall(f, e, foot, 1.5, PLINTH); wall(f, e, 1.5, EAVES, DEEP); }
+  for (const x of [-X, X]) for (const z of [-Z, Z]) f.quad(DEEP, [x, EAVES, z], [x, EAVES, 0], [x, top(0, 0), 0], [x, EAVES, z], [Math.sign(x), 0, 0]);
+  slab(f, -X, X, -Z, Z, 0, top, FELT, [0.4, 0.4, 0.4, 0.4], STEEL);
+  const W = board([-X, 0], [0, 1], [-1, 0]), E = board([X, 0], [0, 1], [1, 0]), Q = board([0, Z], [1, 0], [0, 1]), L = board([0, -Z], [1, 0], [0, -1]);
+  const panel = (P, t0, t1, y0, y1, hex = PALE) => field(f, P, hex, t0, t1, y0, y1, 0.05);
+
+  // The western end: four tall openings, a landing with steps, the spiral stair to a door above, a balcony, the board.
+  for (const [a, b, glass] of [[-5.6, -3.85], [-2.5, -0.85, 1], [0.25, 2.1], [3.3, 5.3, 1]]) { panel(W, a, b, 1.5, 5.4); field(f, W, BLIND, a + 0.12, b - 0.12, 4.85, 5.25, 0.07); if (glass) field(f, W, PANE[0], a + 0.15, b - 0.15, glass && a < 0 ? 3.9 : 1.8, 4.7, 0.07); }
+  panel(W, -1, 0.1, 7, 9.1); panel(W, 4, 5, 7.1, 9.2);
+  const x0 = -X - 1.5, z0 = 0.4, y = (i) => 1.6 + i * 0.18, turn = (i) => 0.6 + i * 0.31, R = 1.05;
+  const rim = (i, h) => [x0 + R * Math.cos(turn(i)), y(i) + h, z0 + R * Math.sin(turn(i))];
+  beam(p, [x0, foot, z0], [x0, 8.2, z0], 0.16, STEEL);
+  for (const i of range(30)) {
+    for (const n of [UP, DOWN]) f.quad(STEEL, [x0, y(i), z0], rim(i, 0), [rim(i + 1, 0)[0], y(i), rim(i + 1, 0)[2]], [x0, y(i), z0], n);
+    for (const s of [1, -1]) f.quad(ZINC, rim(i, -0.15), rim(i + 1, -0.15), rim(i + 1, 0.95), rim(i, 0.95), [s * Math.cos(turn(i + 0.5)), 0, s * Math.sin(turn(i + 0.5))]);
+  }
+  p.block(-X - 1.5, -X, 6.9, 7, -1.2, 0.6, STEEL); p.block(-X - 1.6, -X, 1.4, 1.5, -2.7, 1.4, STEEL);
+  for (const i of range(7)) p.block(-X - 1.4, -X - 0.3, 0.15 + i * 0.19, 0.2 + i * 0.19, -4.5 + i * 0.26, -4.25 + i * 0.26, STEEL);
+  p.block(-X - 1.1, -X, 7, 7.1, 3.6, 5.5, STEEL); ledge(f, W, ZINC, 3.6, 5.5, 7.1, 8.1, 1.1, 1.05); for (const z of [3.6, 5.45]) ledge(f, W, ZINC, z, z + 0.05, 7.1, 8.1, 1.1);
+  panel(W, -5.3, 1, 9.3, 10.4); capitals(f, (u, v, d) => [-X - 0.07 - d, 9.5 + v, -2.15 + u], 'MUSIKHUSET', 0.11, 0.05, INK);
+
+  // Towards the street: a door under a flat canopy, one at the top of some steps, two boards.
+  panel(Q, -11.8, -9.7, 5.2, 6.8); panel(Q, 5.3, 11.8, 9.4, 10.2);
+  panel(Q, 1.5, 4, 0.4, 3.6); field(f, Q, PANE[0], 1.7, 3.8, 0.5, 3.4, 0.07); p.block(-1, 4.9, 4.25, 4.4, Z, Z + 1.8, INK);
+  panel(Q, 7, 9.6, 1.5, 4.7); field(f, Q, ZINC, 7.3, 9.3, 1.5, 4.4, 0.07); p.block(6.8, 9.8, 0, 1.5, Z, Z + 1.3, PLINTH); for (const i of range(5)) p.block(6.8, 9.8, 0, 1.25 - i * 0.25, Z + 1.3 + i * 0.3, Z + 1.6 + i * 0.3, PLINTH);
+  // Towards M1: the old windows, shut with boards.
+  for (const [a, b, y0, y1] of [[5.8, 8.9, 2.6, 5], [0.8, 3.7, 2.6, 5], [10.7, 12, 6.4, 8], [10.7, 12, 3.2, 4.7], [-10, -7, 7, 8.6]]) panel(L, a, b, y0, y1);
+  field(f, L, RED, 10.8, 11.9, 0.2, 2.4, 0.05);
+
+  // The eastern end: one window in a creeper that leaves only the northern corner free.
+  panel(E, 1.2, 3.7, 1.7, 4.6); field(f, E, PANE[0], 1.35, 3.55, 1.85, 4.45, 0.07);
+  for (const i of range(420)) {
+    const z = Z - 0.2 - hash01(i * 3.7) * 11.6, h = 0.3 + hash01(i * 5.3 + 1) * 11, s = 0.32 + hash01(i * 1.9) * 0.3;
+    if ((z > 0.8 && z < 4.1 && h > 1.3 && h < 5) || z < -1.5 - (h - 3) * 0.5) continue;
+    f.quad(LEAVES[Math.floor(hash01(i * 7.1) * 2.5)], E(z, h - s, 0.1), E(z + s, h, 0.16), E(z, h + s, 0.06), E(z - s, h, 0.12), E.n);
+  }
 }
