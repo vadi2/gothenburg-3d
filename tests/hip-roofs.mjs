@@ -5,7 +5,6 @@ import { hipRoof } from '../src/buildings/hip-roof.js';
 import { inside, orient, signedArea } from '../src/buildings/shapes.js';
 
 const DECKS = 110; // 97 on 24 December, most of them wider than a ridge may be
-const LEAST = 2851; // 2862 on 25 December
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 
@@ -63,9 +62,9 @@ const THREE = await import('three'), { settleHeights } = await import('../src/bu
 settleHeights({ stats: {} }, buildings);
 const { stats } = extruder.build({ THREE, heightAt: () => 0, stats: {} }, buildings, new Map(), []);
 // A block round its yard has one hipped roof; cut into its houses, each has a piece that runs on over the next one (`joined` in suburbs.js). Both slope up to a ridge.
-// So do the houses whose wings were given a ridge each, off an aerial photo (gables.js, wings.js): a villa that changes from a hipped roof to those is not lost.
+// Or it is cut into wings, each with a ridge and gables of its own. (Until 25 December those were not counted and the limit was 2167; `main` had 3108 of them then.)
 const sloping = stats.hippedRoofs + stats.joinedRoofs + stats.wingedRoofs;
-check(sloping > LEAST, `${sloping} houses with a sloping roof over a bent outline (more than ${LEAST}): ${stats.hippedRoofs} hipped, ${stats.joinedRoofs} that run on over the next house, ${stats.wingedRoofs} with a ridge for every wing`);
+check(sloping > 5275, `${sloping} houses with a sloping roof over a bent outline (at least 5275): ${stats.hippedRoofs} hipped, ${stats.joinedRoofs} that run on over the next house, ${stats.wingedRoofs} with ridges and gables`);
 check(stats.joinedRoofs > 299, `${stats.joinedRoofs} of them run on over the next house (at least 299)`); // a block that is cut must not hide that these get lost
 check(stats.roofsWithDeck <= DECKS, `${stats.roofsWithDeck} with a sloping foot round a flat deck (at most ${DECKS})`);
 process.exit(bad ? 1 : 0);
