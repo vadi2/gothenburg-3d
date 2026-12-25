@@ -32,6 +32,7 @@ const south = (rail, to = SOUTH) => brick('#b99c62', balcony(rail, to));
 
 // Middle of each house (x east, z south, metres), its look and the colour of its roof; the heights are in the data. The fourth number: the height
 // from the lowest ground to the eaves, in decimetres, where the entrances are there (`downhill`); the roof is as high as with the height in the data.
+// The fifth: the floors on that side, where the height alone would give one less.
 const { LOOKS, named } = nameLooks('hokegardsgatan', [
   // On the slope north of Krokslätts Parkgata
   [1599, 3323, paleBrick, '#a38e78'], [1576, 3352, middle(paleBrick), '#a3907c'], [1554, 3380, paleBrick, '#a28f7a'],
@@ -46,7 +47,7 @@ const { LOOKS, named } = nameLooks('hokegardsgatan', [
   [1501, 3413, white, '#b5967e'], [1494, 3431, white, '#bd9b80'],
   [1497, 3496, redRails('#c69f88'), '#b6937a'],
   [1530, 3418, grey, '#9b8471'], [1519, 3443, grey, '#9c8776'], [1531, 3511, tipped('#c9b590', two), '#ba957f'],
-  [1567, 3426, downhill(yellow), '#d6ae91', 112], [1560, 3444, downhill(middle(white)), '#a48371', 111], [1552, 3462, downhill(white), '#a28270', 103],
+  [1567, 3426, downhill(yellow), '#d6ae91', 112, 4], [1560, 3444, downhill(middle(white)), '#a48371', 111, 4], [1552, 3462, downhill(white), '#a28270', 103],
   [1557, 3522, tipped('#c9ae84', two), '#be9e88'],
   [1593, 3439, paleYellow, '#bb9981'], [1582, 3466, paleYellow, '#cda58c'], [1620, 3451, lemon, '#aa8b78'], [1608, 3477, lemon, NEW],
   [1640, 3472, white, '#c09b83'], [1631, 3494, white, '#c6a28b'],
@@ -55,9 +56,14 @@ const { LOOKS, named } = nameLooks('hokegardsgatan', [
   [1505, 3565, downhill(south('#8f3a33')), CLAY, 120], [1528, 3562, downhill(middle(south('#8f3a33'))), CLAY, 120], [1557, 3570, downhill(middle(south('#d8d5cc'))), CLAY, 120],
   [1587, 3579, downhill(south('#8f3a33')), CLAY, 119],
   [1562, 3607, south('#a8322b'), CLAY],
-  [1628, 3584, downhill(south('#b5705f', [0, -1])), '#b08c79', 113], [1653, 3582, downhill(middle(south('#b5705f', [0, -1]))), '#b08c79', 112], [1677, 3598, downhill(brick('#b99c62', plain)), '#b08c79', 113],
+  [1628, 3584, downhill(south('#b5705f', [0, -1])), '#b08c79', 113, 4], [1653, 3582, downhill(middle(south('#b5705f', [0, -1]))), '#b08c79', 112, 4], [1677, 3598, downhill(brick('#b99c62', plain)), '#b08c79', 113, 4],
   [1625, 3625, south('#5f8a55', [-0.18, -0.98]), NEW], [1663, 3635, south('#5f8a55', [-0.18, -0.98]), NEW],
-].map(([x, z, look, roof, h = 0]) => [x, z, look, h, 1, roof]));
+].map(([x, z, look, roof, h = 0, floors]) => [x, z, look, h, 1, roof, floors]));
 
 export { LOOKS };
-export const settle = (buildings) => settleHouses(buildings, named, LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, named, LOOKS);
+  // The new heights stand for measured eaves, as those in the data do: else the roof would come down by a part of its own height (isMeasured in classify.js).
+  for (const b of buildings) if (b.look?.startsWith('hokegardsgatan') && LOOKS[b.look].street) b.e = b.h;
+  return found;
+}

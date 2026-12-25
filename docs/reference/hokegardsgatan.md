@@ -34,7 +34,7 @@ Sources: street photos of September 2024 and April 2025 along both streets on Ka
 ## Entrances and slope
 - From the air, footpaths lead across the lawn to the north side of (1528,3562), (1557,3570) and (1587,3579): the entrances are there, opposite the balconies. The ground on that side is about 2 m lower.
 - The game measures a house from the ground near its uphill side, and gives no door to a wall whose ground is more than 0.7 m from there. The ten houses marked `downhill` are therefore measured
-  from their lowest corner, and their height is larger by what that takes away: the eaves are where they were. Uphill the lowest floor stands partly in the slope.
+  from their lowest corner, and their height is larger by what that takes away: the eaves are where they were. Nine of them show four floors from below, (1552,3462) three. Uphill the lowest floor stands partly in the slope.
 - (1332,3530), (1307,3524), (1358,3539), (1383,3544) and (1818,4065) are in `toltorp-slope.js`: a garage wing or a drive uphill, and a terrace or a balcony over a full floor on the other side.
 
 ## Guessed
