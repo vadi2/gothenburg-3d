@@ -61,8 +61,9 @@ function lattice(f, F, t, w, y0, y1, hex, dark, d = 0) {
 function mansard(p, f, ring, gables, [eave, knee, ridge], mid, up, hex, side) {
   const E = edges(ring), own = (d) => inner(E, d.map((v, i) => (gables.includes(i) ? 0 : v))), rings = [own(mid.map(() => -0.05)), own(mid), own(up)], ys = [eave, knee, ridge];
   for (const k of [0, 1]) E.forEach(({ n }, i) => {
-    const j = (i + 1) % E.length, gone = gables.includes(i), [a, b] = [rings[k], rings[k + 1]], y = ys[k + 1] - (gone && k ? 0.05 : 0); // the lid has an edge of its own
-    f.quad(gone ? side : hex, V(a[i], ys[k]), V(a[j], ys[k]), V(b[j], y), V(b[i], y), [n[0], gone ? 0 : 1, n[1]]);
+    const j = (i + 1) % E.length, gone = gables.includes(i), [a, b] = [rings[k], rings[k + 1]], cut = gone && k ? 0.05 : 0, y = ys[k + 1] - cut; // the lid has an edge of its own: a party wall ends below it, its corners on the slopes
+    const down = (m) => b[m].map((v, c) => v + ((a[m][c] - v) * cut) / (ys[k + 1] - ys[k]));
+    f.quad(gone ? side : hex, V(a[i], ys[k]), V(a[j], ys[k]), V(down(j), y), V(down(i), y), [n[0], gone ? 0 : 1, n[1]]);
   });
   p.prism(rings[2], ridge - 0.05, ridge, hex, hex);
 }
