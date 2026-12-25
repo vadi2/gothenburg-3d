@@ -60,7 +60,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `highest`: with `steep`, how many metres the ridge may rise over the eaves.
  * `higher`: with a gabled roof and `falls`, how many metres higher the eaves are on the side away from that point: the ridge moves that way.
  * `hipAt`: [east, north], the end of the ridge towards this point is hipped; with `wings`: of the main one.
- * `hips`: 1 for hips instead of gables at the ends of a roof with `turn`.
+ * `hips`: 1 for hips instead of gables at the ends of a roof with `turn`, [1, 0] or [0, 1] for one only at its first or its last end.
  * `hood`: a low box with a ridged roof in the middle of the ridge, [half its length, half its width, height, wall, 1 for brick, roof in another colour, colour of a row of windows round it].
  * `hues`: { cols, every }, a long front painted as several houses side by side, a new colour about every so many metres.
  * `iron`: 1 for stacks of iron balconies on a STONE house.

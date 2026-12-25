@@ -76,7 +76,7 @@ export function wingsOf(outer, pitch, shape) {
 
 /**
  * Wings that meet at corners of any angle: the free end of the first ridge, the points where one ridge meets the next, the free end of the last, [x, y] each; and half their width.
- * Each runs on past the corner and ends there under the outer slope of the other: a hip on the outside, a valley in the yard, plain gables at the free ends, or with `hips` hips there too.
+ * Each runs on past the corner and ends there under the outer slope of the other: a hip on the outside, a valley in the yard, plain gables at the free ends, or with `hips` hips there too, [0, 1]: only at the last.
  */
 export function turnedWings(turn, pitch, hips) {
   const points = turn.slice(0, -1), hw = turn.at(-1), rise = hw * pitch, last = points.length - 2;
@@ -93,7 +93,8 @@ export function turnedWings(turn, pitch, hips) {
   const end = (w, way, next) => { const [x, y, up] = next.planes.find((p) => (p[0] * w.ax + p[1] * w.ay) * way < 0); return [x, y, up - 0.02]; };
   const ends = wings.map((w, i) => [i < last && end(w, 1, wings[i + 1]), i && end(w, i === last ? 1 : -1, wings[i - 1])].filter(Boolean));
   wings.forEach((w, i) => w.planes.push(...ends[i]));
-  if (hips) for (const [w, tip] of [[wings[0], points[0]], [wings[last], points[last + 1]]]) w.planes.push(hipEnd(w, rise, tip));
+  const [first, final] = Array.isArray(hips) ? hips : [hips, hips];
+  for (const [w, tip, hip] of [[wings[0], points[0], first], [wings[last], points[last + 1], final]]) if (hip) w.planes.push(hipEnd(w, rise, tip));
   return wings;
 }
 

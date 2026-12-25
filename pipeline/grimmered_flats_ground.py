@@ -1,4 +1,4 @@
-"""Asphalt between the flats south-west of Grimmered, x -4520 to -4160, z 5300 to 5780, traced off the city's aerial photo of 2025 (CC0). Writes src/yards/far-yards-flats-ground.js for src/features/far-yards.js, as the height grid of the city ends at z 5168 (T70).
+"""Asphalt, and on the hill gravel, between the flats south-west of Grimmered, x -4520 to -3990, z 5300 to 6000, traced off the city's aerial photo of 2025 (CC0). Writes src/yards/far-yards-flats-ground.js for src/features/far-yards.js, as the height grid of the city ends at z 5168 (T70).
 
 Usage: python3 -I pipeline/grimmered_flats_ground.py
 """
@@ -34,6 +34,14 @@ PAVED = [
     [(-4283.3, 5540.0), (-4275.8, 5535.8), (-4269.2, 5548.3), (-4270.8, 5554.2), (-4275.0, 5554.2)],
     [(-4250.0, 5590.0), (-4243.8, 5588.8), (-4240.6, 5591.9), (-4244.4, 5598.8)],
     [(-4206.2, 5660.0), (-4195.0, 5658.1), (-4191.9, 5665.0), (-4187.5, 5672.5), (-4182.5, 5675.0), (-4200.0, 5678.8), (-4206.2, 5672.5)],
+    # The hill south of them: the street up to the parking deck and past it, the car park, the drives beside the long houses
+    [(-4180.5, 5713.8), (-4138.2, 5690.5), (-4119, 5709.5), (-4104.5, 5722.5), (-4076.4, 5748.2), (-4060, 5763.6), (-4023, 5803), (-4003, 5825), (-4010, 5832), (-4036, 5806), (-4063.6, 5779.5), (-4088, 5753.6), (-4113.6, 5730.5), (-4118, 5727.5), (-4127, 5736), (-4128.5, 5733.5), (-4118.5, 5723), (-4118, 5714), (-4134, 5703), (-4142, 5697.5), (-4146.3, 5701), (-4168, 5714.7), (-4148, 5750), (-4152, 5754), (-4158.2, 5757), (-4161, 5759), (-4177.5, 5732.5), (-4187, 5718.5)],
+    [(-4087, 5806.7), (-4066, 5783), (-4057, 5786), (-4066.7, 5800.8), (-4060.8, 5804), (-4048.5, 5823.3), (-4048, 5838), (-4060, 5845), (-4070.8, 5847.5), (-4073.7, 5849), (-4078, 5837.5), (-4085.8, 5820)],
+    [(-4094.2, 5810.0), (-4087.1, 5805.0), (-4086.2, 5820.0), (-4087.9, 5828.3), (-4081.7, 5840.0), (-4073.8, 5854.2), (-4076.7, 5856.7), (-4090.8, 5830.0), (-4092.5, 5820.0)],
+    [(-4072.9, 5855.0), (-4068.3, 5854.2), (-4065.0, 5864.2), (-4060.8, 5874.2), (-4065.8, 5880.0), (-4070.0, 5870.8)],
+    [(-4284.7, 5810.5), (-4280.6, 5807.3), (-4264.7, 5837.3), (-4253.8, 5852.7), (-4261.1, 5852.7)],
+    [(-4016.7, 5963.3), (-4012.5, 5970.0), (-4003.3, 5970.8), (-4015.8, 5980.4), (-4018.3, 5971.7)],
+    [(-4013.3, 5910.8), (-4000.8, 5901.7), (-4000.3, 5906.7), (-4008.3, 5912.1), (-4005.0, 5929.2), (-3991.7, 5950.0), (-3993.3, 5951.7), (-4006.7, 5930.0)],
 ]
 PATHS = [  # width in metres and middle line
     (4, [(-4460.0, 5355.5), (-4454.5, 5362.7), (-4449.1, 5371.8), (-4443.6, 5380.9), (-4438.2, 5387.3), (-4433.6, 5392.7), (-4429.1, 5400.0)]),
@@ -65,6 +73,37 @@ LAWNS = [  # and beds, kept free
     [(-4292.0, 5639.0), (-4281.0, 5632.0), (-4274.0, 5639.0), (-4270.0, 5654.0), (-4273.0, 5658.0), (-4280.0, 5660.0), (-4282.0, 5667.0), (-4287.0, 5663.0), (-4293.0, 5653.0)],
     [(-4300.0, 5629.0), (-4290.0, 5623.0), (-4284.0, 5626.0), (-4294.0, 5635.0), (-4298.0, 5634.0)],
 ]
+GRAVEL = [  # paths on the hill, as PATHS: pale gravel
+    (4.5, [(-4191.1, 5765.9), (-4213.8, 5778.6), (-4234.7, 5790.5), (-4249.3, 5799.1), (-4256.5, 5805.5), (-4264.7, 5811.8), (-4269.3, 5817.3), (-4270.6, 5821.8), (-4267.5, 5830.9), (-4261.1, 5841.8), (-4254.7, 5851.8)]),
+    (6, [(-4193.8, 5756.4), (-4189.3, 5765.9)]),
+    (2.8, [(-4207.0, 5765.0), (-4203.4, 5771.8)]),
+    (2.5, [(-4219.1, 5772.7), (-4216.1, 5779.5)]),
+    (2.5, [(-4233.8, 5780.9), (-4231.1, 5788.2)]),
+    (3, [(-4247.9, 5789.1), (-4246.1, 5797.3)]),
+    (3.5, [(-4262.9, 5796.4), (-4256.5, 5805.5)]),
+    (3.2, [(-4276.1, 5804.1), (-4272.0, 5810.0), (-4266.5, 5814.5)]),
+    (6, [(-4191.1, 5764.5), (-4182.9, 5770.0), (-4181.1, 5780.9)]),
+    (3.5, [(-4181.1, 5774.5), (-4166.5, 5777.7), (-4154.7, 5775.5), (-4152.0, 5766.4)]),
+    (1.6, [(-4263.8, 5830.9), (-4254.7, 5828.6)]),
+    (2, [(-4262.5, 5838.2), (-4242.0, 5825.9)]),
+    (2, [(-4249.4, 5832.5), (-4246.2, 5837.5), (-4238.8, 5850.0), (-4235.4, 5866.2), (-4237.5, 5875.0), (-4248.1, 5877.8)]),
+    (2.2, [(-4180.2, 5781.8), (-4175.6, 5788.2), (-4166.5, 5789.5), (-4150.0, 5794.5), (-4145.6, 5800.0)]),
+    (4, [(-4156.4, 5757.3), (-4150.9, 5768.2), (-4149.1, 5777.3), (-4145.5, 5786.4), (-4140.0, 5796.4), (-4134.5, 5800.0)]),
+    (3.2, [(-4150.8, 5785.0), (-4142.5, 5795.0), (-4137.5, 5799.2), (-4131.7, 5805.0), (-4128.3, 5815.0), (-4125.0, 5823.3)]),
+    (5, [(-4165.0, 5806.7), (-4150.0, 5797.9), (-4141.7, 5794.2)]),
+    (5.5, [(-4130.8, 5823.3), (-4118.3, 5843.3), (-4106.7, 5860.0), (-4099.2, 5871.7)]),
+    (2.5, [(-4100.0, 5871.7), (-4087.5, 5872.7), (-4073.3, 5870.0)]),
+    (1.5, [(-4103.3, 5863.3), (-4095.0, 5858.8)]),
+    (3.4, [(-4100.0, 5870.8), (-4095.8, 5879.2), (-4089.2, 5888.3)]),
+    (1.6, [(-4125.0, 5892.9), (-4105.0, 5892.5)]),
+    (4.5, [(-4064.2, 5879.2), (-4057.1, 5890.0), (-4050.8, 5904.2), (-4045.0, 5916.7), (-4035.8, 5931.7), (-4025.0, 5950.0), (-4015.0, 5964.2)]),
+    (4, [(-4054.2, 5895.0), (-4065.0, 5897.5), (-4073.3, 5900.8), (-4093.3, 5912.9)]),
+    (3, [(-4016.7, 5963.3), (-4006.7, 5967.5), (-3997.5, 5967.5), (-3985.0, 5973.3)]),
+    (1.6, [(-4015.0, 5980.0), (-3997.5, 5982.1)]),
+    (1.6, [(-4130.9, 5745.5), (-4116.4, 5751.8)]),
+    (1.6, [(-4106.4, 5789.1), (-4097.3, 5784.5)]),
+    (1.6, [(-4082.7, 5780.5), (-4065.5, 5781.4)]),
+]
 LEAST, THIN = 4, 0.4  # m2, and half the width in metres: what is smaller or thinner between a wall and a path is left out
 
 
@@ -72,16 +111,24 @@ def area(points):
     return shapely.Polygon(points).buffer(0)
 
 
+def lines(paths):
+    return shapely.union_all([shapely.LineString(p).buffer(w / 2, cap_style="flat", join_style="mitre") for w, p in paths])
+
+
+def rows(shape):
+    """One line for each piece: its outline and its holes."""
+    shape = shapely.set_precision(shape.buffer(-THIN, join_style="mitre").buffer(THIN, join_style="mitre").simplify(0.15), 0.1)
+    return "".join(f"  {json.dumps([[[round(x, 1), round(z, 1)] for x, z in r.coords[:-1]] for r in (p.exterior, *p.interiors)])},\n" for p in shapely.get_parts(shape) if p.area >= LEAST)
+
+
 def main():
-    asphalt = shapely.union_all([area(p) for p in PAVED] + [shapely.LineString(p).buffer(w / 2, cap_style="flat", join_style="mitre") for w, p in PATHS])
-    houses = [area([(x / 10, -y / 10) for x, y in zip(h["r"][::2], h["r"][1::2])]) for h in json.loads((HERE / "grimmered-flats.json").read_text(encoding="utf-8")) if h["c"] != "shed"]
-    asphalt -= shapely.union_all([area(p) for p in LAWNS] + houses)
-    asphalt = shapely.set_precision(asphalt.buffer(-THIN, join_style="mitre").buffer(THIN, join_style="mitre").simplify(0.15), 0.1)
-    rows = [[[[round(x, 1), round(z, 1)] for x, z in r.coords[:-1]] for r in (p.exterior, *p.interiors)] for p in shapely.get_parts(asphalt) if p.area >= LEAST]
+    houses = [area([(x / 10, -y / 10) for x, y in zip(h["r"][::2], h["r"][1::2])]) for name in ("flats", "hill") for h in json.loads((HERE / f"grimmered-{name}.json").read_text(encoding="utf-8")) if h["c"] != "shed"]
+    asphalt = shapely.union_all([area(p) for p in PAVED] + [lines(PATHS)]) - shapely.union_all([area(p) for p in LAWNS] + houses)
+    gravel = lines(GRAVEL) - shapely.union_all([asphalt, *houses])
     (HERE.parent / "src/yards/far-yards-flats-ground.js").write_text(
-        "// Asphalt between the flats south-west of Grimmered. Written by pipeline/grimmered_flats_ground.py: change it there.\nexport const FLATS_YARDS = [\n"
-        + "".join(f"  {json.dumps(r)},\n" for r in rows) + "];\n", encoding="utf-8")
-    print(len(rows), "places,", round(asphalt.area), "m2")
+        "// Asphalt between the flats south-west of Grimmered, and gravel on the hill. Written by pipeline/grimmered_flats_ground.py: change it there.\n"
+        + f"export const FLATS_YARDS = [\n{rows(asphalt)}];\nexport const HILL_GRAVEL = [\n{rows(gravel)}];\n", encoding="utf-8")
+    print(round(asphalt.area), "m2 of asphalt,", round(gravel.area), "of gravel")
 
 
 main()

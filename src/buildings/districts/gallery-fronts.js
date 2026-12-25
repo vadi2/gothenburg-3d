@@ -4,6 +4,7 @@ import { LAMELLA, WOOD, MODERN, PLAIN, F_BRICK, F_RAISED, DOOR_SHIFT, HOME } fro
 import { hash01 } from '../../core/geo.js';
 
 const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT), SLAB = '#b9b6ae', PARAPET = 1.05, PANE = 1.35; // PANE: width of a bay in the shader's offices
+const WALL_WHITE = '#ece8df';
 const WAY = 1.2; // m, the gap in a gallery's front where stairs end
 
 const DEEP = 1.5, BOX = 1.25, LOGGIA = 0.7, TOWER = 2.5, STRIP = 1.7, BACK = -5; // m before the wall: galleries, balcony boxes, loggias, stairs; width of the tower's strips; how far its lift house goes back over the roof
@@ -15,6 +16,7 @@ const DEEP = 1.5, BOX = 1.25, LOGGIA = 0.7, TOWER = 2.5, STRIP = 1.7, BACK = -5;
  * `gallery`: colour of the fronts of open galleries on every floor above the ground, with uprights in `post` about every 6 metres, and brown doors, or with `doors: 0` without: long balconies.
  * With `screen`, a colour, every other stretch between them has a screen before the ground floor, as high as a man's chest, but not by the stairs. `ways`: where winding stairs end at it, parts of the stretch: gaps in the fronts.
  * `spiral`: winding stairs before a gallery, with a front of sheet in this colour that winds along and a round roof, one at each of `at`, parts of the stretch.
+ * `hood`: colour of round hoods on the eaves, half a barrel that runs back into a roof which rises `slope` per metre, 5.5 m wide, one at each of `at`, as over stairs.
  * `bands`: a band of windows on every floor in `frame`, without it none, about `every` metres long and `gap` from the ends of its stretch, on a wall in this colour or, where it is 1, the house's own brick, 2 its own dark boards;
  * `line`: a thin level line at each floor; `only`: just on these floors, counted from 0 at the ground, and nothing on the others.
  * `loggias`: colour of the fronts of `n` stacks of loggias side by side.
@@ -128,6 +130,20 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
           ring(th0, th1, LID, y0, y0, 0.22);
           t.setNormal(0, 1, 0); spot(th0, 0, y0 + 0.3); spot(th0, LID, y0 + 0.22); spot(th1, LID, y0 + 0.22); spot(th1, 0, y0 + 0.3); t.quad();
           t.setNormal(0, -1, 0); spot(th1, 0, y0); spot(th1, LID, y0); spot(th0, LID, y0); spot(th0, 0, y0); t.quad();
+        }
+      }
+    },
+    hood(p, a, b) {
+      const N = 10, R = 2.75, OUT = 0.5, at = (k) => [-Math.cos((k * Math.PI) / N) * R, Math.sin((k * Math.PI) / N) * R];
+      for (const m of p.at) {
+        const cu = a + m * (b - a), y = eaves - 0.3, spot = ([u, h], o) => P(cu + u, y + h, o), back = ([, h]) => -h / p.slope - 0.6;
+        paint(WALL_WHITE, 0); t.setNormal(nx, 0, -ny); // its front, a half round, in fans of two pieces each
+        for (let k = 0; k < N; k += 2) { spot([0, 0], OUT); spot(at(k + 2), OUT); spot(at(k + 1), OUT); spot(at(k), OUT); t.quad(); }
+        level(cu - R, cu + R, y, OUT, -1);
+        paint(p.hood, 0);
+        for (let k = 0; k < N; k++) {
+          const [l, r] = [at(k), at(k + 1)], [c, s] = [Math.cos(((k + 0.5) * Math.PI) / N), Math.sin(((k + 0.5) * Math.PI) / N)];
+          t.setNormal(-ux * c, s, uy * c); spot(l, OUT + 0.15); spot(r, OUT + 0.15); spot(r, back(r)); spot(l, back(l)); t.quad();
         }
       }
     },

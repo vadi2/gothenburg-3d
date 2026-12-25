@@ -181,6 +181,16 @@ List `pipeline/grimmered-flats.json`, looks `src/buildings/districts/grimmered-f
 - **The ground of the game** is 2 to 4 m too high under the southern ends of these two and of the eastern deck (-4277,5692: 25 m; -4381,5777: 25 m; -4192,5665: 24 m), where the height data has 21 to 22 m. So their floors are set by hand in the list: the two houses' on the level part, the deck's so high that its cars clear the hill. Once the ground is right, take `floor` and `exact` out, and `floor` in `far-yards-flats.js`.
 - **Yards:** asphalt, sand, the ball court, the bays and the motorhomes are traced. How many bays had a car is counted, which ones is a guess, and so are most of the play things. Missing: about 40 trees on the square north of the ball court, its fence, and the hedges.
 
+## The nine blocks on the hill, x -4310 to -4000, z 5690 to 5990 (T70, 25 December)
+List `pipeline/grimmered-hill.json`, looks `src/buildings/districts/grimmered-hill.js`, ground `pipeline/grimmered_flats_ground.py` and `src/yards/far-yards-hill.js`.
+
+- **Measured:** outlines and eaves, 8.7 to 14.4 m above the ground: three to five storeys. The longest block bends twice and its roof steps where it is cut in two here.
+- **Seen in the aerial photo of 2025:** hipped roofs of orange-red tiles, pointed cross gables on four blocks, round hoods on the eaves of three others (red on the bent one), chimneys, solar panels, balconies, paths, bays and the parking deck.
+  The tiles are lighter in the photo, which is taken in full sun.
+- **A guess:** cream plaster (the photo shows only the edge of the walls), doors, plinths, heights of sheds, which play things stand where. When they were built and by whom was not found.
+- **Simpler than it is:** the north-western end of the block at -4130,5790 is a gable; here it is a hip.
+- **The ground of the game** is 2 to 6 m lower than the survey's in the yards (-4180,5761: 30 for 36 m; -4286,5837: 31 for 36) and 2 to 5 m higher at -4117,5879 (38 for 34) and -4096,5918 (37 for 32). So the floors are set by hand (`floor`, `exact`). The street over the hill, -4138,5690 to -4003,5825, is missing.
+
 ## Three villas that were wrong
 -3797,3318: a green curved roof with a flat wing on either side and a garage of its own; -3934,3564: a dark roof with a lower, flat part at the back; -3633,3209: orange and pink-red slopes in stepped parts.
 The first two are cut at the seams the aerial photos show (`pipeline/blocks/grimmered.py`), their heights guessed from the shadows; the third got its roof in `grimmered-roofs.js`. The walls are a guess. The preschool's court on Järnbrottsgatan is paved as in the photo (`pipeline/asphalt_yards.py`).
