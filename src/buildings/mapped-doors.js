@@ -1,0 +1,52 @@
+// Doors where a map has them, for houses with `doors`: [x, z, ...] in metres, on their walls (see districts/entrances.js). Such a house has these doors and no others.
+// Each stands on the ground in front of it, in a stretch of wall of its own whose windows sit higher or lower than their neighbours', as they do on a stairwell.
+import { DOOR_SHIFT, F_BRICK } from './styles.js';
+
+const NEAR = 1; // m from the wall
+const LEAST = 2.6; // m of wall that a door needs above its threshold
+const SILL = 0.6; // m over the floor: where the ground is higher, the windows of that floor would stand in it
+const LAST = 61; // the last bay that the shader can give a door
+
+/** The doors of the wall from (ax, ay) along (dx, dy), `L` metres in `bays`: [{ s0, s1: the stretch as parts of L, bay, m: its middle, rise: how far its threshold lies over `base` }]. `reach`: bays that a door takes on each side of its own. */
+export function doorsOnWall(points, { ax, ay, dx, dy, L, bays, reach, base, eaves, heightAt }) {
+  const at = new Set();
+  for (let i = 0; i < points.length; i += 2) {
+    const px = points[i] - ax, py = -points[i + 1] - ay, m = (px * dx + py * dy) / (L * L);
+    if (m < 0 || m > 1 || Math.abs(px * dy - py * dx) / L > NEAR) continue;
+    const bay = Math.min(Math.max(Math.floor(m * bays), reach), bays - 1 - reach, LAST);
+    if (bay >= reach && ![...at].some((b) => Math.abs(b - bay) <= 2 * reach)) at.add(bay);
+  }
+  return [...at].sort((p, q) => p - q).map((bay) => {
+    const m = (bay + 0.5) / bays, half = 0.6 / L;
+    const rise = Math.max(...[m - half, m, m + half].map((s) => heightAt(ax + dx * s, -ay - dy * s))) - base;
+    return { s0: (bay - reach) / bays, s1: (bay + reach + 1) / bays, bay, m, rise };
+  }).filter((o) => eaves - o.rise > LEAST);
+}
+
+/** Where the ground covers windows: [s0, s1, floors to leave without], disjoint and in order, as blankBays() gives them. */
+export function sunkBays({ ax, ay, dx, dy, bays, base, fh, floors, heightAt }) {
+  const out = [];
+  for (let b = 0; b < bays; b++) {
+    const up = Math.max(...[0.2, 0.8].map((f) => heightAt(ax + (dx * (b + f)) / bays, -ay - (dy * (b + f)) / bays))) - base;
+    const n = up > SILL ? Math.min(floors - 1, 14, 1 + Math.floor((up - SILL) / fh)) : 0;
+    if (n < 1) continue;
+    const last = out[out.length - 1];
+    if (last && last[2] === n && last[1] === b / bays) last[1] = (b + 1) / bays; else out.push([b / bays, (b + 1) / bays, n]);
+  }
+  return out;
+}
+
+/** One such stretch. `pieces`: from the ground up, [from, to (none: the roof), colour (none: as set), brick]; heights over `base`. `up0`, `up1`: the roof over the eaves at its ends. */
+export function drawDoorway(t, o, { ax, ay, dx, dy, L, base, eaves, crown, floors, count, kind, seed, bits, pieces, up0, up1, col, cap, heightAt }) {
+  const fh = eaves / floors, fewer = Math.round(o.rise / fh), n = count - Math.min(fewer, floors - 1), H = crown - o.rise;
+  const vert = (s, y) => {
+    const x = ax + dx * s, z = -ay - dy * s;
+    t.setDepth(base + o.rise - heightAt(x, z)); t.vert(x, base + y, z, L * s, y - o.rise, L, H);
+  };
+  for (const [from, to, hex, brick] of pieces) {
+    t.setColor(hex ? cap.set(hex) : col);
+    t.setFac(kind, seed, n, ((brick ?? 1) ? bits : bits & ~F_BRICK) | (brick === 1 ? F_BRICK : 0) | ((o.bay + 1) << DOOR_SHIFT));
+    vert(o.s0, from); vert(o.s1, from); vert(o.s1, to ?? eaves + up1); vert(o.s0, to ?? eaves + up0); t.quad();
+  }
+  t.setColor(col); t.setFac(kind, seed, count, bits);
+}

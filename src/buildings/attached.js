@@ -5,7 +5,7 @@ export const LOWER_TIER = 8; // m, top of the lower stands at Ullevi
 
 /** The long walls of a post-war block that get balconies, those that want sun. `backs`: another long side is left for the doors. */
 export function balconySides(r) {
-  const out = { sides: [], backs: false, doors: {} }, n = r?.length ?? 0;
+  const out = { sides: [], backs: false, doors: {}, mapped: {} }, n = r?.length ?? 0;
   const len = (i) => Math.hypot(r[(i + 2) % n] - r[i], r[(i + 3) % n] - r[i + 1]);
   let best = 0;
   for (let i = 0; i < n; i += 2) best = Math.max(best, len(i));
@@ -28,7 +28,7 @@ export function balconySides(r) {
  * `to`: only walls that face this way, and the entrances are on the other side.
  */
 export function lookSides(r, { min = 9, max = Infinity, long, court, to, both }) {
-  const out = { sides: [], backs: !!to && !both, doors: {} }, n = r.length, xs = r.filter((_, i) => !(i % 2)), ys = r.filter((_, i) => i % 2);
+  const out = { sides: [], backs: !!to && !both, doors: {}, mapped: {} }, n = r.length, xs = r.filter((_, i) => !(i % 2)), ys = r.filter((_, i) => i % 2);
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
   const len = (i) => Math.hypot(r[(i + 2) % n] - r[i], r[(i + 3) % n] - r[i + 1]);
   let best = 0;

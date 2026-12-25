@@ -108,3 +108,11 @@ game's ground, which is smoother than the real one; sheds are held to 2.4 to 3.4
 **Two building sites that are none.** The map marks the wood west of Eklandagatan (1143,1573) and the ground by the old Holtermanska hospital (298,1885) as building sites, so the game paved them and set out
 containers and huts. **Seen** in the aerial photo of 2025: untouched wood; a car park with a grove and lawns. `pipeline/johanneberg_ground.py` takes both away and draws the hospital's lawns and the one in the court at 305,2035.
 **Guessed:** how far that court's lawn goes on in the shade of its southern house.
+
+# Doors
+OpenStreetMap has 224 doors on 100 houses in the outline of Johanneberg (state of 24 December 2026), nearly all exactly on the walls the game draws. `pipeline/entrances.py` takes them over; exits for
+emergencies and doors for goods are left out. A house with such doors has these and no others (`src/buildings/mapped-doors.js`). Each stands on the ground in front of it, in a stretch
+of wall whose windows sit higher or lower than their neighbours', as on a stairwell; where the slope covers windows of the lowest floors, there are none.
+**Measured** (by the mappers): where the doors are, to about half a window bay. **Guessed:** twelve doors on ten houses that nobody has mapped (`BY_HAND` in `districts/entrances.js`), in the middle of the wall
+towards the street or path in the aerial photo; and how high the ground floor lies inside. Houses without a mapped door keep those the game invents.
+To do the same for another district: `python3 -I pipeline/entrances.py RAW_DIR "Its Name"`.
