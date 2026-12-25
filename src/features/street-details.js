@@ -4,6 +4,7 @@
 // Nothing here is visible from high up, so nothing is built at load time:
 //  - kerbs, pavements and painted markings are merged per TILE and built lazily around the camera;
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
+import { beforeWall } from '../landmarks/flood-wall.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
@@ -728,6 +729,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
     for (let i = 0; i < flat.length; i += 2) {
       if (i % 300 === 298) yield;
       let x = flat[i] / 10, z = -flat[i + 1] / 10;
+      if (cls === 'waste_basket') [x, z] = beforeWall(x, z);
       const p = streets.nearest(x, z, 25, CARS);
       let rot = hash01(i) * Math.PI * 2;
       if (p) {
