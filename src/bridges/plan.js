@@ -7,6 +7,7 @@ import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
 import { poolStreet } from './harbour-pool.js';
 import { levelTracks } from './tram-decks.js';
 import { BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
+import { isLattice } from './lattice.js';
 
 const STEP = 3;          // m between deck samples
 export const HEADROOM = 1.2;    // a deck further than this above you is a ceiling, not a floor
@@ -142,7 +143,7 @@ function plan({ segments, shore, ground }) {
       if (!alone) q.shared = true;
       if (!alone) for (let g = 0.5; g <= 4.5; g += 0.5) {
         const o = (d.hw + g) * side, n = deckAt(mx + a.nx * o, mz + a.nz * o, my, d);
-        if (n && Math.abs(n.y - my) < 1 && !onwards(n, a, b)) { gap = g; break; }
+        if (n && Math.abs(n.y - my) < 1 && !onwards(n, a, b) && !isLattice(d) && !isLattice(n.piece.d)) { gap = g; break; } // the water shows beside that one
       }
       q[side > 0 ? 'gapL' : 'gapR'] = gap;
     }

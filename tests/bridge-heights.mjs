@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { findRaised } from '../src/bridges/raised.js';
 import { openPlan, packPlan } from '../src/bridges/plan.js';
+import { isLattice } from '../src/bridges/lattice.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
@@ -66,6 +67,10 @@ const deckAt = (c, x, z) => {
   for (const d of decks) if (d.s.c === c) for (const p of d.pts) { const l = Math.hypot(p.x - x, p.z - z); if (l < best) { best = l; y = p.y; } }
   return y;
 };
+{
+  const own = decks.filter(isLattice), gaps = own.flatMap((d) => d.pts).filter((p) => p.piece?.gapL || p.piece?.gapR).length;
+  check('the lattice footbridge by Liseberg is there, with open water beside it', own.length === 1 && !gaps, `${own.length} deck, ${gaps} pieces with asphalt beside them`);
+}
 for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
   const y = deckAt('motorway', x, z);
   check(`the ramp south of Örgrytemotet is up on its bridge at (${x}, ${z})`, y !== null && y > 8.5, y === null ? 'no deck' : `${y.toFixed(1)} m, the ground ${heightAt(x, z).toFixed(1)} m`);
