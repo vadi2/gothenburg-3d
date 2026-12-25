@@ -62,7 +62,11 @@ function kiosks(p, f, drop, ground) {
     for (const x of [x0 + 0.2, x1 - 0.2]) for (const z of [-0.9, 0.9]) { const g = ground(x, z) - 0.2; if (g < base) p.box(0.35, base - g, 0.35, FOOT, x, (base + g) / 2, z); }
     f.walls(ring, base, top, RED); f.quad(IRON, ...ring.map(([x, z]) => [x, base, z]), [0, -1, 0]);
     for (const [i, e] of edges(ring).entries()) {
-      for (let y = base + 0.16; y < top; y += 0.16) f.block(...at(e, e.len / 2), ...e.n, e.len, y, y + 0.02, 0.02, RED_SHADE); // the seams between the logs
+      const holes = i % 2 === 0 ? [[e.len / 2, 0.99, 0.83, 1.82]] : i === (s < 0 ? 3 : 1) ? [[0.55, 0.65, 0.65, 1.9], [1.52, 1, 0, 1.98]] : []; // middle, width, and from where to where up
+      for (let h = 0.16; h < top - base; h += 0.16) { // the seams between the logs, broken by windows and doors
+        let from = 0;
+        for (const [m, w] of [...holes.filter((o) => h > o[2] - 0.02 && h < o[3]), [e.len, 0]]) { const to = m - w / 2; if (to > from) f.block(...at(e, (from + to) / 2), ...e.n, to - from, base + h, base + h + 0.02, 0.02, RED_SHADE); from = m + w / 2; }
+      }
       if (i % 2 === 0) f.window(...at(e, e.len / 2), ...e.n, base + 0.95, 0.75, 0.75, { ...white, fw: 0.12, out: 0.06, bars: i ? [0, 0] : [3, 0] });
       for (const t of [0.05, e.len - 0.05]) f.block(...at(e, t), ...e.n, 0.16, base, top, 0.05, WHITE);
     }
@@ -133,7 +137,7 @@ function hall(p, f, drop, ground) {
   // Narrow windows between the bands, one step up, one step down.
   const pane = { frame: IRON, bar: IRON, fw: 0.03, out: 0.03, depth: 0.05, bars: [0, 0] };
   for (let i = 0; i < 17; i++) { const row = [2, 3, 2, 1][i % 4]; if (i !== 8) f.window(-18.6 + i * 2.3, 0, 0, 1, TOP - row * STEP + 0.14, 2.1, STEP - 0.16, pane); }
-  const west = E.find((e) => e.n[0] > 0.5), port = ground(21, -3); f.window(...at(west, west.a[1] > west.b[1] ? 3 : west.len - 3), ...west.n, port + 0.05, 1.8, 2.5, { ...closed(BROWN, BROWN), frame: BROWN });
+  const west = E.find((e) => e.n[0] > 0.5), port = ground(21, -3); f.window(...at(west, west.a[1] > west.b[1] ? 3 : west.len - 3), ...west.n, port + 0.05, 1.8, 2.5, { frame: BROWN, bar: BROWN, glass: BROWN, fw: 0.08, bars: [1, 0] });
   f.window(...at(west, west.a[1] > west.b[1] ? 2.6 : west.len - 2.6), ...west.n, TOP - 2 * STEP + 0.14, 1.6, STEP - 0.16, pane);
 
   // The low part in brown boards, to the pitch and round the east end. Its roof falls from west to east and runs out over the stand.
