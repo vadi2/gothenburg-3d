@@ -1049,7 +1049,7 @@ export default {
           if (g.table && Math.hypot(x - cp.x, z - cp.z) > 3.2) tableware.add(g, p, x, z, d); // goes with its owner, whom lens-fade.js hides from there on
           let y = ground + (p.lift ?? g.y);
           if (g.rise) y += (g.deckY - y) * g.rise; // on the step of a tram
-          if (p.pram || p.luggage) (p.pram ? prams : luggage).add(g, p, x, y, z, g.h + p.yaw, d, dt, (px, pz) => { const at = c === far && !feet ? gy : ctx.heightAt(px, pz, gy); return at + (feet ? floor.above(px, pz, at) : g.y); });
+          if (p.pram || p.luggage) (p.pram ? prams : luggage).add(g, p, x, y, z, g.h + p.yaw, d, dt, (px, pz) => { const at = c === far && !feet ? gy : ctx.heightAt(px, pz, gy); return at + (feet ? floor.above(px, pz, at) : g.y); }, solidAt);
           if (p.scan && d < scanReach && scanned.draw(g, p, x, y, z, g.h + p.yaw, d)) continue;
           const step = g.run ? 1 : 1 - 0.24 * ((p.seed * 27.1) % 1); // some take shorter steps, and more of them
           draw(c, g, p, x, y, z, g.h + p.yaw, g.phase / (p.size * step) + p.seed, g.run ? Math.max(0, g.v / 2.1) : step * Math.min(1, g.v / 1.2),

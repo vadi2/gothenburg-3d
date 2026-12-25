@@ -8,6 +8,8 @@ import { part, tube, wheeled, GRIP } from './pram.js';
 export const POSE_PULL = 2.82;           // right hand on the handle, + 0.06 for one who stands: see pplPose in people-body.js
 export const HAND = { x: -0.27, pull: [0.9, -0.19], stand: [1.0, 0.28] }; // of somebody of size 1: to the right, height and distance ahead
 const LONG = [1.1, 1.0], REACH = 80, MOST = 48; // length up to the handle, pulled and standing; m from the camera; at once
+const SWING = 0.7; // rad between the owner's way and that of the case, at most: the wrist turns no further, except round a corner
+const DODGE = [0, 0.1, -0.1, 0.2, -0.2, 0.35, -0.35, 0.5, -0.5, 0.7, -0.7, 0.9, -0.9], SPACE = 0.2; // rad to try beside that until nothing is in the way; m between the wheels and a wall
 const WHEEL = 0.03, SHELLS = ['#1c1d20', '#1c1d20', '#232c42', '#5b6166', '#8d9396', '#6d2329', '#2f5a5c', '#a2875f'];
 
 function suitcase() {
@@ -31,7 +33,7 @@ function suitcase() {
 }
 
 export function chooseCase(p) {
-  return { dye: new THREE.Color(SHELLS[(((p.seed * 31.1) % 1) * SHELLS.length) | 0]), stand: 0, ground: null };
+  return { x: 0, z: 0, dye: new THREE.Color(SHELLS[(((p.seed * 31.1) % 1) * SHELLS.length) | 0]), stand: 0, ground: null };
 }
 
 export function createLuggage(ctx, night) {
@@ -39,28 +41,38 @@ export function createLuggage(ctx, night) {
   let turn = 0;
   return {
     mesh: all.mesh, begin() { all.begin(); turn++; }, end: all.end,
-    /** The suitcase of p, who stands at (x, y, z) facing h, d metres from the camera. ground(x, z): height of what is drawn there. */
-    add(g, p, x, y, z, h, d, dt, ground) {
+    /** The suitcase of p, who stands at (x, y, z) facing h, d metres from the camera. ground(x, z): height of what is drawn there. solid(x, z): is there a wall? */
+    add(g, p, x, y, z, h, d, dt, ground, solid) {
       const n = all.n(), c = p.luggage;
       if (d > REACH || n === MOST) return;
       if (c.turn !== turn - 1) c.ground = null; // out of view until now, as in pram.js
       c.turn = turn;
       c.stand += Math.max(-dt * 1.8, Math.min(dt * 1.8, (g.v < 0.25 ? 1 : 0) - c.stand));
       const t = c.stand * c.stand * (3 - 2 * c.stand), mix = (i) => (HAND.pull[i] + (HAND.stand[i] - HAND.pull[i]) * t) * p.size;
-      const sin = Math.sin(h), cos = Math.cos(h), side = HAND.x * p.size, hand = mix(1), long = (LONG[0] + (LONG[1] - LONG[0]) * t) * p.size;
-      const at = (ahead) => [x + cos * side + sin * ahead, z - sin * side + cos * ahead];
+      const side = HAND.x * p.size, hand = mix(1), hx = x + Math.cos(h) * side + Math.sin(h) * hand, hz = z - Math.sin(h) * side + Math.cos(h) * hand;
+      // In a turn it trails: the wheels roll to where the hand is, and do not swing out through the wall behind. One that stands is parallel to its owner.
+      let off = c.ground === null ? 0 : Math.atan2(hx - c.x, hz - c.z) - h;
+      off = Math.max(-SWING, Math.min(SWING, off - Math.round(off / (2 * Math.PI)) * 2 * Math.PI)) * (1 - t);
+      const long = (LONG[0] + (LONG[1] - LONG[0]) * t) * p.size;
       let a = c.tilt ?? 0.6;
-      const high = ground(...at(hand - long * Math.sin(a)));
+      if (t < 0.5) {
+        const far = long * Math.sin(a) + SPACE, free = (u) => { const i = hx - Math.sin(u) * far, j = hz - Math.cos(u) * far, l = Math.cos(u) * SPACE, w = Math.sin(u) * SPACE; return !solid(i + l, j - w) && !solid(i - l, j + w); };
+        off += DODGE.find((v) => free(h + off + v)) ?? 0;
+      }
+      const way = h + off, sin = Math.sin(way), cos = Math.cos(way);
+      const at = (ahead) => [hx + sin * ahead, hz + cos * ahead];
+      const high = ground(...at(-long * Math.sin(a)));
       c.ground = c.ground === null ? high : c.ground + (high - c.ground) * Math.min(1, dt * 12); // bumps over the kerb
       a = c.tilt = Math.acos(Math.max(0.5, Math.min(1, (y + mix(0) - c.ground) / long)));
-      const s = Math.sin(a), k = Math.cos(a), [px, pz] = at(hand - long * s + 0.03 * k), o = n * 16; // the handle is 3 cm behind the wheels
+      const s = Math.sin(a), k = Math.cos(a), [px, pz] = at(0.03 * k - long * s), o = n * 16; // the handle is 3 cm behind the wheels
+      c.x = px; c.z = pz;
       m[o] = cos; m[o + 1] = 0; m[o + 2] = -sin; m[o + 3] = 0;
       m[o + 4] = sin * s; m[o + 5] = k; m[o + 6] = cos * s; m[o + 7] = 0;
       m[o + 8] = sin * k; m[o + 9] = -s; m[o + 10] = cos * k; m[o + 11] = 0;
       m[o + 12] = px; m[o + 13] = c.ground; m[o + 14] = pz; m[o + 15] = 1;
       if (g.shown > 0.5 && p.gone < 0.5) {
         const spot = (spots[n] ??= {});
-        spot.x = px - sin * 0.1; spot.y = c.ground; spot.z = pz - cos * 0.1; spot.h = h;
+        spot.x = px - sin * 0.1; spot.y = c.ground; spot.z = pz - cos * 0.1; spot.h = way;
         ctx.pramSpots.push(spot);
       }
       all.put(0, (g.phase / (Math.PI * 2)) * 1.42, 1 - g.shown * (1 - p.gone), long, c.dye, g.lx - x, g.lz - z);
