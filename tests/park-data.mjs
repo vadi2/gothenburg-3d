@@ -126,6 +126,9 @@ const top = (x, z) => { const here = landuse.filter((l) => !['flowerbed', 'dog_p
 for (const [name, x, z, c] of [['The triangle at Slottsskogsvallen', -1610, 3070, 'gravel'], ['The basin in it', -1650, 3091, 'grass'], ['The pitch beyond the eastern edge', 4304, -290, 'gravel']]) check(`${name}: ${c}`, top(x, z) === c, `${top(x, z)}`);
 const tall = (x, z) => readLayer('canopy').rows[Math.floor((z + 3000) / 10)].h[Math.floor((x + 4200) / 10)] !== '0';
 for (const [name, x, z] of [['by Eklandagatan', 1145, 1555], ['in Sanna', -3930, 2660]]) check(`There is a wood ${name}, with trees`, forest.woods.some((w) => on(10 * x, -10 * z, w)) && tall(x, z), 'trees.json, canopy.json');
+// Trees behind the outlines of the woods, and a grove beside a building site that is not one itself (wood_edges.py).
+const grove = stems.filter(([x, z]) => Math.hypot(x - 1008, z - 1182) < 18).length;
+check('The grove east of Götaplatsen stands', grove >= 15, `${grove} trees`);
 // A fence on the line of a park's wall stands on the wall (park_walls.py), not at its foot.
 const spots = readLayer('park-walls').walls.filter((w) => w.f).flatMap(({ p }) => p.flatMap((_, i) => (i % 5 || i + 5 >= p.length ? [] : [[(p[i] + p[i + 5]) / 2, (p[i + 1] + p[i + 6]) / 2]])));
 const alongside = spots.filter(([x, y]) => readLayer('park-fences').fences.some(({ p }) => p.some((_, i) => {
