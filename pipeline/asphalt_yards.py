@@ -1,5 +1,5 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T51, T52, T54, T55, T56, T57, T65, T66, T67, T68, T70, T73, T74);
-those of gravel go to public/data/landuse.json (T53, T67).
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T51, T52, T54, T55, T56, T57, T64, T65, T66, T67, T68, T70, T73, T74);
+those of gravel go to public/data/landuse.json (T53, T64, T67).
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
 its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
@@ -51,6 +51,7 @@ YARDS = {
     "Skårsskolan, by the road": [[(2376, 1919), (2386, 1910), (2407, 1937), (2404, 1943), (2398, 1948), (2390, 1940)]],
     "Skårsskolan, by the sports hall": [[(2441.4, 1850.9), (2451.3, 1853), (2458.3, 1858.5), (2465.9, 1858.5), (2463.6, 1863.2), (2470, 1874.3), (2470, 1885.3), (2460.7, 1890), (2456.6, 1880.7), (2463.9, 1873.9),
         (2458.3, 1867.3), (2448.4, 1854.4), (2443.2, 1853.5)]],
+    "before the shops at the crossing in Skår": [[(2146, 1434), (2159.2, 1455.4), (2157.2, 1459.5), (2154, 1455.5), (2149, 1447), (2143, 1440), (2140.5, 1437.5)]],  # T64
     "in front of Skårs kyrka": [[(2334, 1829), (2347, 1827), (2350.5, 1838), (2344, 1842.5), (2338, 1843)]],
     # Skår south of z 1700, and Kallebäck (T55)
     "Skår, in front of the shop by Sankt Sigfridsgatan": [[(2191.3, 1905.3), (2214, 1857.3), (2222.7, 1851.3), (2226.7, 1842.7), (2234.7, 1841.3), (2243.3, 1848), (2243.3, 1854), (2230.7, 1878.7), (2222.7, 1891.3), (2223.3, 1898.7), (2230.7, 1902.4), (2234.7, 1907.3), (2216, 1907.3), (2212, 1906.7), (2204, 1907.3), (2191.3, 1906.7)]],
@@ -550,6 +551,7 @@ YARDS = {
 }
 # The same, for yards of gravel: they go to public/data/landuse.json
 GRAVEL = {
+    "beside the house at 2400,985 in Skår": [[(2392, 966), (2401, 967), (2406, 965), (2408.5, 974), (2411.5, 985), (2413, 993), (2413.5, 1000), (2408, 999), (2405, 989), (2401, 983), (2403, 975), (2398, 972)]],  # T64
     # Skår (T55): dusty ground between containers, a hall and a row of garages
     "works yard by the wood": [[(2124.5, 1774.6), (2124.1, 1768.3), (2128.1, 1762.0), (2143.0, 1765.9), (2160.3, 1758.9), (2175.2, 1767.5), (2176.8, 1776.9), (2184.6, 1780.9), (2187.8, 1790.3), (2216.1, 1783.6), (2219.2, 1790.3), (2219.2, 1808.4), (2183.5, 1818.2), (2180.7, 1804.4), (2156.0, 1810.7), (2154.0, 1802.9), (2148.5, 1786.4)]],
     # Överås (T55): the round terrace garden between the wings; pale paving on the photo, of what is not known
