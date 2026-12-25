@@ -36,7 +36,7 @@ const BY_HAND = [
   [1250.5, 3174.5], [1061.8, 3167.7], [1638.2, 3126.7], [1872.8, 2999.2], [1353.7, 2561.4], // villas: the free wall nearest to the street or the drive
   [3549.2, -789.8], [3742.0, -757.9], [3593.0, -570.8], [3577.6, -554.2], // villas in Kålltorp whose door opened onto a shed
   [3319.2, -699.3], [3334.2, -699.7], [3341.7, -700.0], [3346.4, -700.1], // a row in Härlanda (T74), under canopies too large and too high for canopy_doors.py to be sure of
-  [3272.1, -624.5], // the slab's side to the street; the canopy is over a door in its end
+  [3272.1, -624.5], // the white villa behind the slab in Härlanda: its side to the street; the canopy is over a door in its end
   [3139.6, -722.2], // flats in Härlanda, towards the street only: the door in the back opened onto a neighbour's fence
   [3463.0, -473.0], // at its steps and the gap in its fence
   [3873.0, -534.4], // the long flats behind the school: from the paved yard, not from the rock behind it

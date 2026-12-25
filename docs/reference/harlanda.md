@@ -35,7 +35,7 @@ Colours in `src/buildings/districts/harlanda.js`, roofs in `harlanda-roofs.js` a
 - **The cemetery's works yard** by Danska vägen (2265 to 2382, -875 to -750): grey asphalt and gravel, four low halls with two ridged roofs side by side, pale plaster and brown-grey sheets, a long store under a red roof with pale plaster (2277,-861), a garage under orange tiles, a car park with two rows, and the flat kiosk with its own. Bays of soil and gravel between low walls, heaps of sand, a dark lean-to at (2357,-857) and open containers: two at the north-east edge, two in the middle of the yard.
 - **Offices of the cemetery** (2418,-780): flat roofs in steps, overgrown brown and green.
 
-**Doors** of 76 houses are where the city's base map has a canopy or steps at the wall (`pipeline/canopy_doors.py`), and so are four of the row at 3333,-705. The other villas have a front door on their longest free wall and one to the garden: a guess.
+**Doors** of 72 houses are where the city's base map has a canopy or steps at the wall (`pipeline/canopy_doors.py`), and so are four of the row at 3333,-705. The other villas have a front door on their longest free wall and one to the garden: a guess.
 
 ## Still to be done
 - **The works yard**: small lorries, the wall towards the road. The trees between the yard and the car park, where the game has only lawn.
