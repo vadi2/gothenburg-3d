@@ -1,13 +1,14 @@
 // Stampen between Svingeln and Gullbergsån: Lilla Bält, a ring of brick houses of 1910 to 1929 round one yard, the offices of Stora Bält, the old
 // secondary school, and the brick homes on Norra Ågatan. Sources: docs/reference/stampen.md.
-import { LAMELLA, MODERN, STONE } from '../styles.js';
+import { LAMELLA, LANDSHOVDING, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const RED = '#a5524a', ORANGE = '#c26a42', DARK = '#4d4644', BROWN = '#75645f', STEEL = '#8ba0ac';
-const old = (wall, sheet, more) => ({ style: STONE, walls: [wall], brick: 1, seed: 91, hall: 5, sheet, ...more });
-const office = (more) => ({ style: LAMELLA, plain: 1, walls: ['#744a3e'], brick: 1, foot: [1.2, '#8d8f8f'], roof: 'hipped', sheet: BROWN, sober: 1, ...more });
+// Plain brick with upright windows and no hoods over them, as on the neighbour of Ranängsgatan 8.
+const old = (wall, sheet, more) => ({ style: LANDSHOVDING, plain: 1, walls: [wall], brick: 1, foot: [0.9, '#9b958a'], hall: 5, sheet, ...more });
+const office = (more) => ({ style: LAMELLA, plain: 1, walls: ['#6c4a40'], brick: 1, foot: [3, '#8d8f8f'], roof: 'hipped', sheet: BROWN, sober: 1, ...more });
 // Red brick under a glazed floor that stands in from the edge, with balconies behind glass.
-const homes = (hall, more) => ({ style: LAMELLA, fresh: 1, walls: ['#ad6549'], brick: 1, hall, roof: 'flat', cap: '#cdb9a2', deck: [STEEL], set: [2.7, 1.8, '#73868f'], glazed: 1, ...more });
+const homes = (hall, more) => ({ style: LAMELLA, fresh: 1, walls: ['#9f6a50'], brick: 1, hall, roof: 'flat', cap: '#cdb9a2', deck: [STEEL], set: [2.7, 1.8, '#73868f'], glazed: 1, ...more });
 
 /** A round stair tower of glass from the street to above the roof, x east and z south of its middle, in metres. */
 const stair = (x, z) => ({ ring: Array.from({ length: 8 }, (_, i) => (i + 0.5) * Math.PI / 4).flatMap((a) => [x + 2.4 * Math.cos(a), -z + 2.4 * Math.sin(a)]),
@@ -19,7 +20,7 @@ export const LOOKS = {
   stOffice: { style: LAMELLA, plain: 1, walls: ['#7d5446'], brick: 1, hall: 6, roof: 'hipped', sheet: '#6f7c7e', sober: 1 },
   stOfficeLow: office({ hall: 3 }), stOfficeCanopy: office({ hall: 3, soffit: '#e4e4e0', bands: { col: '#e4e4e0', from: 0, to: 0.1 } }),
   stHall: { style: LAMELLA, blind: 1, plain: 1, walls: ['#d9dad8'], roof: 'flat', deck: ['#e3e4e2'], cap: '#e3e4e2', noPlant: 1 },
-  ostraReal: { style: STONE, walls: ['#8f5546'], brick: 1, seed: 91, hall: 4, sheet: '#8fa8b2' },
+  ostraReal: old('#8f5546', '#8fa8b2', { foot: [1.6, '#a59f94'], hall: 4 }),
   agatanLong: homes(7, { foot: [3, '#8f9496'], balcony: { cols: ['#8d999e'], every: 3, min: 9, to: [-0.5, -0.86] },
     tower: [[1382.5, -447.6], [1399.9, -437.4], [1417.2, -427.3], [1434.3, -417.2], [1451.5, -407.2], [1469.1, -396.9]].map((p) => stair(...p)) }),
   agatanPoint: homes(6, { balcony: { cols: ['#8d999e'], every: 2, min: 9 } }),
