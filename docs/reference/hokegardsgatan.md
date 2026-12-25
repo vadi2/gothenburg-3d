@@ -52,7 +52,7 @@ Sources: street photos of September 2024 and April 2025 along both streets on Ka
   sides of the street; asphalt and bays below the southern ends and by the pre-school; a paved way along the second slab. In the middle there is lawn. The asphalt is in `pipeline/asphalt_yards.py`, eleven rows of bays that the map lacks,
   with as many cars as in one of the two photos, in `pipeline/toltorp_bays.py`. Good to about half a metre.
 - **Between the long slabs south of Hökegårdsgatan** (x 1500 to 1612, z 3563 to 3634), off the same photos: a wide paved court behind the slab with the corner house, a lane along the northern side of the second slab to ten bays and out to the street, three bays at its western
-  end, and a small paved place with seats on the lawn. The map's lawn ran across all of it: `pipeline/toltorp_lawns.py` cuts it. The game lays all of it as asphalt; the photo shows the court paler and a little red, of what is **not known**.
+  end, and a small paved place with seats on the lawn. The ten bays stand 1 to 2 m further north than in the photo, because the map's lane runs too close to them. The map's lawn ran across all of it: `pipeline/toltorp_lawns.py` cuts it. The game lays all of it as asphalt; the photo shows the court paler and a little red, of what is **not known**.
 
 ## Chimneys
 Where the chimneys and vents stand on each of the 50 houses is read by eye off the city's aerial photo of 2021 (CC0), roof by roof, to about half a metre (`src/buildings/districts/hokegardsgatan-stacks.js`). Pale plaster or sheet on most of them, red brick on the others. Their height (0.9 to 1 m) and exact size are guesses.
