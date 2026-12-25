@@ -84,7 +84,7 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     # T70
     "West of Grimmered": CLEARED,
     # T65
-    "Skälltorp": CLEARED,
+    "Skälltorp": CLEARED, "Skälltorp north": CLEARED,
 }
 TRACED = {"Toltorp west", "Toltorp terraces", "Toltorp under the rock"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
@@ -119,7 +119,7 @@ STRIP = 600  # m, of it at once
 KINDS = {"wall": "Mur", "fence": "Staket", "hedge": "Häck"}
 SHORTEST = 1.0  # m
 BY_STREET, CROSSES = 0.35, 2.4  # m: from the edge of a street of outskirts.js to a line beside it; how far a line that lies on one is moved at most
-RIBBONS = {"Skälltorp"}  # districts whose streets are those ribbons
+RIBBONS = {"Skälltorp", "Skälltorp north"}  # districts whose streets are those ribbons
 VILLA_KINDS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
 HOME_KINDS = VILLA_KINDS | {"apartments", "residential", "dormitory"}
 OWN = [(-655, -954, 25), (-814, -833, 20), (-130, -876, 20)]  # x, y, m: Dickson's house, the fountain on Järntorget and a café draw their own

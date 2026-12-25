@@ -16,7 +16,12 @@ const row = (x, z) => [x, z, { ...low, pitch: 0.12, sheet: '#757b7a' }, 0, 0, '#
 /** A room or a wing of one floor built onto a house, which the map does not have: pipeline/skalltorp-sheds.json. */
 const wing = (x, z, sheet, more = { roof: 'flat', felt: sheet, cap: sheet }) => [x, z, { style: PLAIN, plain: 1, walls: [PALE], sheet, stack: 0, noPlant: 1, ...more }, 0, 0, sheet];
 const LOW_GABLE = { roof: 'gabled', pitch: 0.3, eaves: 0.25 };
-const garages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: [PALE], roof: 'flat', felt: DARK, cap: DARK, gates: LANE }];
+const garages = (x, z, gates = LANE) => [x, z, { style: PLAIN, plain: 1, walls: [PALE], roof: 'flat', felt: DARK, cap: DARK, gates }];
+/** Terraces of one floor in the north, some with orange boards on the end wall that the photo shows. */
+const terrace = (x, z, end) => [x, z, { ...low, pitch: 0.3, sheet: '#56616a', ...end }, 0, 0, '#56616a', 1];
+const ORANGE = { gable: '#c2603a', ends: 0.6 };
+/** Houses of one floor round a small yard each, under grey felt. */
+const yardHouse = (x, z, felt = '#79828a') => [x, z, { style: LAMELLA, walls: [PALE], brick: 0, roof: 'flat', felt, cap: DARK, plain: 1, stack: 0, lights: 0 }, 0, 0, felt, 1];
 
 const { LOOKS, named: HOUSES } = nameLooks('skalltorp', [
   ...[[-519, -3096], [-513, -3073], [-503, -3035], [-497, -3011], [-491, -2988]].map((p) => twin(...p)),
@@ -30,6 +35,18 @@ const { LOOKS, named: HOUSES } = nameLooks('skalltorp', [
   [-424, -3056, { ...low, pitch: 0.45, sheet: '#77787a' }, 0, 0, '#77787a'], // the photo shows sun on it, not its colour
   [-303, -2778, { style: PLAIN, plain: 1, walls: ['#c9cdcc'], roof: 'pyramidal', pitch: 0.3, sheet: '#c3cbd0', stack: 0, noPlant: 1 }], // a round tent of pale sheets
   [-486, -2924, { style: MODERN, walls: ['#d9c9a0'], brick: 0, roof: 'hipped', pitch: 0.35, eaves: 0.6, sheet: '#7a7470', stack: 0 }],
+  // north of z -3120
+  ...[[-546, -3266], [-524, -3249], [-555, -3243], [-536, -3226], [-543, -3191], [-537, -3167], [-531, -3144], [-525, -3120]].map((p) => twin(...p)),
+  ...[[-522, -3203], [-518, -3187], [-513, -3168], [-508, -3149], [-504, -3131]].map((p) => single(...p)),
+  ...[[-509, -3155.2], [-518.6, -3192.5], [-504.3, -3136.6], [-513.8, -3173.8], [-522.5, -3208.9]].map((p) => wing(...p, '#485860')),
+  ...[[-558, -3175], [-552, -3151], [-546, -3127], [-563, -3194]].map((p) => garages(...p)),
+  garages(-552, -3226, [-0.24, 0.97]), garages(-522, -3231, [-0.24, 0.97]), garages(-561, -3259, [0.24, -0.97]), garages(-528, -3268, [0.24, -0.97]), // round the square between the houses
+  terrace(-324, -3271, ORANGE), terrace(-288, -3239, ORANGE), terrace(-348, -3267), terrace(-308, -3246), terrace(-268, -3231),
+  ...[[-494, -3236], [-476, -3236], [-458, -3237], [-440, -3237], [-422, -3237], [-404, -3238]].map((p) => yardHouse(...p)),
+  ...[[-496, -3275], [-495, -3259]].map((p) => yardHouse(...p, '#5a656e')), ...[[-471, -3200], [-491, -3194]].map((p) => yardHouse(...p, '#525c65')),
+  [-478, -3144, { ...low, pitch: 0.35, sheet: '#7b8794' }, 0, 0, '#7b8794', 2],
+  ...[[-304.7, -3181.6, '#a0a0a0'], [-600.2, -3168.1, '#384050'], [-533, -3175, '#e8f0f0'], [-471.7, -3132.8, '#708090'], [-309.6, -3159.3, '#e0e0da']].map((p) => wing(...p)),
+  wing(-275.8, -3274.2, '#b8663a', LOW_GABLE),
 ]);
 export { LOOKS };
 
@@ -53,12 +70,17 @@ const ROOFS = [
   [-300, -2817, ''], [-358, -2808, 'u@-1.3:3.6'], [-319, -2805, 'U@-0.5:2.5'], [-377, -2804, ''], [-400, -2799, '', '-5.2:-1.6,-3.8:-0.6 -5.2:-3.8,0.5:3.8 2.2:5.1,0.5:3.8'], [-423, -2795, ''], [-445, -2791, '', '-5.5:5.5,0.6:4'],
   [-309, -2766, ''], [-435, -2763, ''], [-331, -2760, ''], [-352, -2756, ''], [-446, -2756, 'D@-1.6:3 D@2.4:3'], [-373, -2754, 'W'], [-395, -2751, 'D@0:5'], [-417, -2747, 'UD@-1:4'], [-330, -2728, ''], [-463, -2827, ''],
   [-351, -2727, 'Hip U@0.5:3.6 D@2.5:3.6'], [-372, -2725, ''], [-392, -2722, 'd@-1:2'], [-413, -2720, 'u@-0.2:3'],
+  // north of z -3120
+  [-626, -3287, 'u@-1.5:7.5'], [-269, -3277, '', '-5:4.8,0.5:3.7 -5:-0.4,-3.7:-0.6 0.3:5,-3.7:-0.6'], [-463, -3273, 'U@-1.5:3.5'], [-245, -3272, ''], [-442, -3270, ''], [-431, -3267, ''], [-411, -3267, 'U@0:3.2', '-5.2:6.6,-4.2:-1'],
+  [-376, -3265, ''], [-317, -3218, ''], [-292, -3209, ''], [-367, -3205, ''], [-332, -3197, ''], [-298, -3187, ''], [-306, -3165, ''], [-381, -3158, ''], [-426, -3145, ''], [-349, -3139, ''], [-604, -3138, ''],
+  [-592, -3168, ''], [-366, -3237, ''], [-598, -3178, '', '-3:5,0.6:5 -3:5,-5.2:-0.8'], [-356, -3176, 'V'], [-474, -3170, 'UD@1:5'], [-461, -3167, 'V'], [-592, -3157, '', '-2.5:5,0.8:4.4 -2.5:5,-4.8:-1'],
+  [-457, -3147, '', '-2.6:6.3,0.8:4.2 -3.8:5.6,-4.4:-0.6'], [-314, -3145, '', '-6:5.5,-3.9:-0.4'], [-375, -3138, 'V'], [-586, -3135, '', '-1.8:5,-4.6:-2'],
 ];
 
 /** The panels alone, for tests/solar-panels.mjs. */
 export const PANELS = ROOFS.filter((r) => r[3]).map(([x, z, , solar]) => [x, z, solar]);
 
-const AREA = [-620, -3130, 0, -2712], HOME = 45, WEST = [-505, -3040]; // m: x0, z0, x1, z1; m2; west of this and south of it are the works of railway-works.js
+const AREA = [-645, -3290, 0, -2712], HOME = 45, WEST = [-505, -3040]; // m: x0, z0, x1, z1; m2; west of this and south of it are the works of railway-works.js
 const CREAM = ['#e6d9b8', '#e3d4b4'];
 
 /** Sets the looks of the listed houses, and roofs, panels and walls of the villas. Nearly every wall that the photo shows is white or cream. */

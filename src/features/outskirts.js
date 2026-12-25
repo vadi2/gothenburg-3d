@@ -40,7 +40,7 @@ const BUILT = [
   [-4960, 2930, -4766, 3560], [-5000, 3400, -4960, 3560], [-5005, 3178, -4960, 3214], // hagen-church.json
   [-5005, 2500, -4500, 2950], [-4766, 2930, -4500, 3130], // nya-varvet.json
   [-4500, -3200, -2600, 700], [-4000, 4480, -1480, 4860],
-  [-1000, -3119.5, -505, -2695], [-1000, -2695, -860, -2538], [-505, -3130, 0, -2712], // the works along the railway and the villas east of them, pipeline/beyond_edge.py
+  [-1000, -3119.5, -505, -2695], [-1000, -2695, -860, -2538], [-505, -3290, 0, -2712], [-645, -3290, -505, -3119.5], // the works along the railway and the villas east of them, pipeline/beyond_edge.py
   [3700, 200, 4760, 2500]]; // x0, z0, x1, z1, m: here every house is in buildings.json, see STRIPS in pipeline/beyond_edge.py ...
 const ACROSS = [[-4497, -2369, 2], [-4464.5, -2334, 2], [-1984.5, 4850.5, 2]]; // ... but two that stand across an edge: x, z, m around, of the boxes of theirs in there
 const inside = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
@@ -61,7 +61,7 @@ const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74',
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
 const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables
 const REAL_STREETS = [...REAL, [-4180, 2785, -3970, 3034]]; // x0, z0, x1, z1, m: here roads.json has the real streets, see pipeline/beyond_edge_streets.py ... The last has no real trees and lawns yet
-const SURVEYED = ['Grimmered', 'West of Grimmered', 'Toltorp west', 'Toltorp under the rock', 'Skälltorp']; // districts of plot-edges.json with the real hedges: here none are made up
+const SURVEYED = ['Grimmered', 'West of Grimmered', 'Toltorp west', 'Toltorp under the rock', 'Skälltorp', 'Skälltorp north']; // districts of plot-edges.json with the real hedges: here none are made up
 const HIGHWAYS = 2, RAMP = 5, WEST = -3900; // ... but for the first two places in STREETS and their ramps, which are all west of this x
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']); // no street goes on from these
 const CLEAR = 1.2;                     // m between a trunk and a house
@@ -286,7 +286,7 @@ function* mappedLines({ way, streets, unit, x0, z0 }) {
 }
 
 const NEARBY = 210; // m beyond the map: as far as the trees of BY_MAP reach, and the allotments of the city, 160 m
-const GARDENS = [[-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715], [-505, -3135, -230, -2690]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
+const GARDENS = [[-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715], [-505, -3135, -230, -2690], [-645, -3295, -230, -3135]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
 const byGardens = (x, z) => GARDENS.some((area) => inside(area, x, z));
 /** Gives a function: does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? In GARDENS the hedges that the city's survey replaces don't count, for they are not drawn. The city's own index of roads does not know them. */
 async function farLines(data, out, pause, surveyed) {

@@ -9,6 +9,7 @@ BEYOND = {
     "Torpa and Björkekärr, east of the outlines": (3901, 270, 4499, 1740),  # T67
     "West of Grimmered": (-4340, -4710, -4000, -3030),  # T70
     "Skälltorp": (-505, 2540, -235, 3130),  # T65
+    "Skälltorp north": (-645, 3130, -235, 3290),  # T65
 }
 
 

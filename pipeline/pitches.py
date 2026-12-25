@@ -47,6 +47,7 @@ ADDED = [# South of z 4480, on the asphalt of src/features/far-yards.js: no outl
          [38898, 8549, 207, 89, 69.7, "football", "turf"],  # behind the school in Kålltorp
          [38839, 4870, 100, 47, 0, "multi", "turf"],  # and by the southern one
          [168, 24867, 146, 95, 25.1, "football", "turf"],  # by Brunnsboskolan
+         [-4346, 31841, 200, 98, 105.2, "football", "redgravel"],  # in the north of Skälltorp
          [9124, -41309, 85, 47, 46, "football", "turf"]]  # the ball court of Toltorpsskolan, off the photo of 2021, so short that its goals stand inside the cage (pipeline/toltorp-yards.json, steel)
 
 
