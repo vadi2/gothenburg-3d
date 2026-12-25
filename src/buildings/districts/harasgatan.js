@@ -1,7 +1,7 @@
 // Haråsgatan 3 to 27 in Majorna, the houses of HSB:s brf Ankaret of 1960 on the rock above Karl Johansskolan: yellow brick, low roofs of dark sheet, blue balconies before white walls.
 // docs/reference/harasgatan.md says what is seen and what is assumed.
 import { LAMELLA } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { houseAt, settleHouses } from './settle.js';
 
 const ANKARET = { style: LAMELLA, walls: ['#bfa780'], brick: 1, street: 1, plain: 1, stack: 0, roof: 'hipped', pitch: 0.24, sheet: '#5b5c5b', eaves: 0.35 };
 /** Balconies between these parts of a wall, seen from outside left to right, read off the association's photos from the air. */
@@ -24,8 +24,17 @@ const HOUSES = [
   [-2089.7, 1459.4, 'ankaretEast', [-2112.5, 1453.1, -2092.5, 1449.3, -2073.2, 1442.2, -2067.4, 1456.4, -2061.5, 1470.6]],
 ];
 
+/** The slab's lowest corner is rock, its floors begin above it: the middle of the house and the height of its floor, metres. */
+export const FLOORS = [[-2154.6, 1485.5, 26.5]];
+
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES.map(([x, z, look]) => [x, z, look, look === 'ankaretEast' ? 183 : 0, 1, undefined, 6]), LOOKS);
-  for (const b of buildings) { const house = HOUSES.find((h) => h[2] === b.look); if (house) b.doors = house[3]; if (b.look === 'ankaretSlab') b.floor = 26.5; } // the slab's lowest corner is rock, its floors begin above it
+  for (const b of buildings) {
+    const house = HOUSES.find((h) => h[2] === b.look);
+    if (!house) continue;
+    b.doors = house[3];
+    const floor = houseAt(FLOORS, b.r[0]);
+    if (floor) b.floor = floor[2];
+  }
   return found;
 }
