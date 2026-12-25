@@ -5,6 +5,7 @@
 // Usage, with the library checked out at LIB (only the files named below are needed):
 //   npm i --no-save meshoptimizer sharp @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions
 //   node pipeline/build_people.mjs LIB [name ...]
+// Then pipeline/photographed_faces.mjs, which gives the new files faces that move, and scripts/people-standard.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
 globalThis.window = globalThis.self = globalThis; // FBXLoader asks for a browser, but only to load textures
@@ -39,7 +40,7 @@ const MOVES = { walk1: ['xy/$_walk_neutral'], walk2: ['xy/$_walk_neutral_01'], w
 const read = (f) => { const b = fs.readFileSync(path.join(LIB, 'Assets', f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 const fbx = (f) => { const g = new FBXLoader().parse(read(f), ''); g.traverse((o) => { o.name = o.name.replace(/^Bip02/, 'Bip01'); }); g.updateMatrixWorld(true); return g; }; // children are Bip02
 
-// ---------- Skeleton: faces do not move, and the last joint of a finger follows the one before.
+// ---------- Skeleton: no bones for the face (see photographed_faces.mjs), and the last joint of a finger follows the one before.
 const FACE = /Eye|Jaw|Tongue|Lip|Mouth|Masseter|Caninus|lip$|Cheek|Nose/;
 const keeps = (n) => /^Bip01/.test(n) && !FACE.test(n) && !/Finger\d2$|Footsteps|Nub$/.test(n);
 const PARENT = (o) => { let p = o.parent; while (p && !keeps(p.name)) p = p.parent; return p; };
