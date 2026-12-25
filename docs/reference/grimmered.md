@@ -40,7 +40,7 @@ Book and photo are copyright: for reading only.
 Overture's map has the villas but few of the parts built onto them. The city's base map (Baskarta, buildings) and its height model have more. Of 394 outlines that the game lacked, 245 were looked at in the
 aerial photo of 2025, and what shows a roof there came in: 106 parts of houses, 4 glazed ones, 18 sheds and 2 garages (`pipeline/grimmered-sheds.json`, `src/buildings/districts/grimmered-annexes.js`).
 - **Measured:** outline and height. 19 measured lower than 2.1 m and stand at 2.2 m, **a guess**; so are the heights of the two with a roof of their own below. Colour of the roof: the middle value of its brighter half in the photo of 2025.
-- **Read by eye:** which 15 have tiles on one slope and which way it falls; a turret at -3632,3381 and a wing of two floors under a ridge at -3872,3588. The other parts are flat. Which 4 are of glass.
+- **Read by eye:** which 15 have tiles on one slope and which way it falls; a turret at -3632,3381, whose eaves the survey has 4.6 m above those of the house (its shadow in the photo is 12.3 m long, that of the ridge 9.5 m: the same answer; its windows are missing here, the sides are too narrow for them), and a wing of two floors under a ridge at -3872,3588. The other parts are flat. Which 4 are of glass.
 - **A guess:** the walls, painted or bricked like the house they stand against; where doors and windows are.
 - **Taken away:** 10 outlines where the photo of 2025 shows no house.
 - **Left out:** 119 of the 245 outlines: balconies, decks, or hidden by a tree or shade in the photo. The numbers do not add up to 245 because a few outlines came in as two pieces. Not looked at: 149 smaller than 6 m², or smaller than 10 m² and lower than 1.8 m. One red shed, -3253,3323, is real too, but the game's street is wider there and would run through it.
@@ -59,7 +59,7 @@ The game's ground has one height every 16 m, and beside a steep drop it lies up 
 - Half of them stood too low for another reason: `measure_heights.py` counts from the high corner when a house is under 3 m, `extrude.js` did not.
 - **Seen in the photo of 2025:** the house at -3639,3363 has been lengthened to the north-east since the survey, and the one at -3676,3356 has a low dark wing on its west side (its height of 2.8 m is a guess).
 - **Two terraces of brick**, -3433,3567 and -3453,3596: the flat porch of each home stood under the main roof, as part of the map's one outline. It is now a part of its own, its height of 2.6 m a guess. These two and
-  -3468,3637 have one dormer about 3 m wide for each home, 4 or 5 a row, as in the photo of 2025. The small balcony in front of each dormer is not there yet.
+  -3468,3637 have one dormer about 3 m wide for each home, 4 or 5 a row, as in the photo of 2025. In front of each lies a balcony about 1.5 by 3 m, cut into the slope behind a low white wall (`grimmered-brick-rows.js`). How high that wall and the dormers stand is a guess.
 - **Building site:** the house at -3496,3155 was under tarpaulins in 2025. It stays as the survey has it.
 
 ## Gables that go up past the eaves, north of z 3650 (T69, 25 December)
@@ -69,7 +69,8 @@ The game's ground has one height every 16 m, and beside a steep drop it lies up 
 - **Seen** in the aerial photo of 2025: the ridges of such gables run into the main ridge. So the main roof is as steep as it takes to reach them, at most 50 degrees; the survey has no ridges. The windows in them are a guess.
 - **Left out**, as the photo shows something else: a glazed veranda, a porch of eight sides, a flat extension, Dalaskolan, a bay below a tree, three crosses of two equal roofs, and roofs in steps.
 - **Two rows of brick**, -3453,3596 and -3468,3637: the survey has their eaves rise 2.4 m from north to south, the photo shows five homes with a step at each. Half a metre a step is the 2.4 m shared out evenly.
-  Missing: the white balcony before each dormer.
+- **Lower wings**, eaves from the survey: the villa at -3873,3607 has a wing to the east 2.9 m lower than the house, the one at -3959,3291 has two to the south, 1.3 and 1.6 m lower than the house. Their grey roofs are seen, which way the ridges run in the parts is read by eye.
+- **One wrong height:** the villa at -3854,3474 stood 10.3 m to the eaves; the survey has 4.1 m.
 
 ## Workshops by the motorway, and Dalaskolan's sports hall
 - **Workshops round -4059,3190:** two units end to end, each under a low roof of grey sheet with its ridge along the house. The eaves of the south-western one lie 1.5 m higher (**measured**, Baskarta), and a flat store
