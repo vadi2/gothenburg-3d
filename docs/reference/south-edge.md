@@ -24,3 +24,9 @@ footbridge over the street, not a house.
 **Not done**
 - The footbridge at (2981, 4523), the cars in the car parks, the gravel car park east of the railway (3340, 4460), the gardens between the office wings (3080, 4460).
 - The villas and the long house with a red roof at (3386 to 3487, 4600), and everything south of z 4640.
+
+## In the woods to the east (`eastern-woods.js`)
+
+Off the photo of 2021, seen: two clubhouses under brown sheet by the football pitches, 3640,3590 and 3649,3633, and a small white roof between them; east of them a works, 3714,3662: a hall with a pale roof, its northern
+end red and a brown part along the south, two red-roofed houses beside it, one with round ends south of it, and a yard of asphalt. Off the photo of 2025: a cottage with a flat pale roof, 3489,2555.
+Guessed: every wall, that the red end is 1.1 m higher, and the cottage's 5.2 m; the data has 2.9 m, and the slope covered 2 m of that. Not done: containers and cars in the yard, the canopy along the pitch.

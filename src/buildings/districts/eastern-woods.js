@@ -1,9 +1,9 @@
 // East of Kallebäck and Mölndal, in the woods: two clubhouses by the football pitches, a works beside them, and a cottage. Outlines and heights from the map, roofs off the
 // city's aerial photos of 2021 and 2025. Every wall is a guess, nobody can see them from the air.
-import { LAMELLA, WOOD } from '../styles.js';
+import { INDUSTRY, LAMELLA, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const RED = '#8f3e39', CLUB = '#7c5b50';
+const RED = '#7d3a35', CLUB = '#7c5b50';
 const tin = (walls, sheet, more) => ({ style: LAMELLA, walls, roof: 'gabled', sheet, pitch: 0.12, plain: 1, stack: 0, grounded: 1, ...more });
 
 export const LOOKS = {
@@ -12,11 +12,11 @@ export const LOOKS = {
   woodsRed: tin(['#d5cdb4'], RED),
   woodsTank: tin(['#d5cdb4'], RED, { roof: 'flat', felt: RED, cap: RED, blind: 1, gable: '#d5cdb4', noPlant: 1 }), // round at both ends
   // A pale hall whose northern end is a little higher, under red sheet; a low brown part along its southern side.
-  woodsWorks: tin(['#d5cdb4'], undefined, {
-    roof: 'flat', felt: '#b9aca4', cap: '#c9bfae', noPlant: 1,
+  woodsWorks: {
+    style: INDUSTRY, walls: ['#d5cdb4'], roof: 'flat', felt: '#b9aca4', cap: '#c9bfae', noPlant: 1,
     tower: [{ ring: [3695.6, -3635.1, 3717.9, -3636.6, 3716.8, -3654.6, 3694.4, -3653.2], h: 7.6, wall: '#d5cdb4', gable: '#d5cdb4', blind: 1, cap: RED, top: RED, noPlant: 1 }],
     works: [{ at: [3702.6, 3674.6, 3732.6, 3676.6, 3731.9, 3685.9, 3702, 3682], skin: 'brown', walls: 0.3 }],
-  }),
+  },
   woodsCottage: { style: WOOD, walls: ['#8b857a'], roof: 'flat', felt: '#a59b93', cap: '#a59b93', noPlant: 1, stack: 0 },
 };
 

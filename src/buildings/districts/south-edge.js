@@ -1,7 +1,7 @@
 // Beyond the southern edge of the map in Mölndal, up to z 4620: offices, halls and shops on both sides of the river and the motorway, the houses on the slope behind Krokslätts Fabriker, and
 // the hotel tower. Outlines, roofs and heights: pipeline/south-edge.json. What is measured and what is a guess: docs/reference/south-edge.md.
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { keepDecks, settleHouses } from './settle.js';
 
 const PALE = ['#cfcfca', '#c4c5c1', '#d8d6cd'], GREY = '#62666a', DARK = '#565b5a', SEDUM = '#6d4337';
 const hall = (walls, more) => ({ style: INDUSTRY, walls, roof: 'flat', ...more });
@@ -141,6 +141,6 @@ const HOUSES = {
 
 export function settle(buildings) {
   const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z, ...height]) => [x, z, look, ...height])), LOOKS);
-  for (const b of buildings) if (b.look === 'seDeckOpen') b.rc = undefined; // `deck` instead of the colour in the layer 'roofs'
+  keepDecks(buildings, LOOKS);
   return found;
 }
