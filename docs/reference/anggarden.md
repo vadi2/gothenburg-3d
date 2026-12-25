@@ -120,3 +120,10 @@ Built by hand in `src/features/landmarks/lilla-anggarden.js` (-1172,3345): the w
 - **Read off photos** (the museum's own page, one on Wikimedia Commons, looked at only): white boards and battens, two floors, tall windows below and lower ones above, grey-green doors of boards in chevrons, the porch under red sheet, the bell under
   its small roof, the bench. A person beside the porch gives the scale: door 2.1 m, eaves 5.7 m. From the air, 2021 to 2025: the ridges, white boards on the gables, the gable to the north, red sheet below it, two dormers in the west, the mossy eastern roof.
 - **Guess:** all windows away from the yard front, the pitch of the roofs, the stone foot where the ground falls to the west, the rooms under the red sheet, which chimney is how large.
+
+## Glazed porches and open roofs
+The city's survey draws 134 open roofs ("Skärmtak") between z 2900 and 4010 west of x 65; the map had none of these. Those of 2.2 m² or more, 2 to 4.6 m high and not inside a house were looked up in the photo of 2025.
+- **Glazed porches** behind four rows of homes (x -1100 to -990, z 3050 to 3180), twelve of them, in `src/features/anggarden-porches.js`. Measured: outline, height and slope of the roof. Seen from above: glass with white bars, one under a
+  white sheet. Guess: the white boards below the panes, the floor at the height of the garden doors beside, the door in the first bay with its steps.
+- **Open roofs on posts**, nineteen, in `pipeline/anggarden-canopies.json`: verandas of villas, a carport, one in the Slottsskogen park, one in the play park. The game draws those under 15 m² with dark felt; six of them are white in the photo.
+- **Left out:** what the photo hides or no longer shows, slivers along eaves, the roofs of tram stops, and what a landmark has already.
