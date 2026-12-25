@@ -29,7 +29,11 @@ def without(segs):
     """The segments that are there today. A tunnel is cut off from the tracks before and after it, so each of the three is listed."""
     ends = lambda s: (*s["p"][:2], *s["p"][-2:])
     near = lambda a, b: math.dist(a[:2], b[:2]) <= NEAR and math.dist(a[2:], b[2:]) <= NEAR
-    return [s for s in segs if not (s["t"] == "rail" and s["c"] == "unknown" and any(near(ends(s), p) for p in PLANNED))]
+    kept = [s for s in segs if not (s["t"] == "rail" and s["c"] == "unknown" and any(near(ends(s), p) for p in PLANNED))]
+    gone = len(segs) - len(kept)
+    if 0 < gone < len(PLANNED):
+        print(f"planned_tracks: only {gone} of {len(PLANNED)} tracks are where they were; look for the others")
+    return kept
 
 
 if __name__ == "__main__":
