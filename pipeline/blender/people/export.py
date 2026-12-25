@@ -149,11 +149,12 @@ def paste(img, spot, window=(0, 0, 1, 1), on=None, box=Image.LANCZOS):
     x, y, w, h = SPOT[spot]; a, b = img.size; u0, v0, u1, v1 = window
     (on or colour).paste(img.crop((int(u0 * a), int((1 - v1) * b), int(u1 * a), int((1 - v0) * b))).resize((w, h), box), (x, y))
 
-def under(P, S, T, U):
+def under(whole, S, T, U):
     """Which triangles of the trousers stay: not those covered by what hangs over them, which would shine through where it lies close."""
     P = posed['legs']; K = next(p[3] for p in parts if p[0] == 'top'); top = BVHTree.FromPolygons(posed['top'].tolist(), K.tolist()); mid = P[:, :2].mean(0); hid = np.zeros(len(P), bool)
     for i, p in enumerate(P):
-        way = Vector((*(p[:2] - mid), 0)).normalized(); hid[i] = all(top.ray_cast(Vector(p) - way * .035 - Vector((0, 0, low)), way, .1)[0] for low in (0, .012, .025))
+        way = Vector((*(p[:2] - mid), 0)).normalized(); over = [bool(top.ray_cast(Vector(p) - way * .035 - Vector((0, 0, low)), way, .1)[0]) for low in (0, .012, .025)]; hid[i] = all(over)
+        if over[0]: back = .02 * np.array(way); posed['legs'][i] -= back; whole[i] -= back # what stays at the hem lies behind it, also while walking
     return ~hid[T].all(1)
 trousers = lambda o: any(k in o.name for k in ('jean', 'pants', 'trouser'))
 drapes = sorted((o for o in O if o.name.endswith('-drape')), key=trousers) # the top first
@@ -174,6 +175,8 @@ def vest():
     neck = rig.pose.bones['mixamorig:Neck'].head; bm = bmesh.new(); bm.from_mesh(me); own = bm.verts.layers.deform.active
     skin_ = {g.index for g in body.vertex_groups if g.name == 'body'}
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if (skin_ and not skin_ & set(v[own].keys())) or v.co.z < neck.z - more.get('bib', .3) or sum(w for g, w in v[own].items() if g in far and groups[g].startswith('mixamorig')) > .75], context='VERTS')
+    K = next(p[3] for p in parts if p[0] == 'top'); top = BVHTree.FromPolygons(posed['top'].tolist(), K.tolist()); bm.normal_update()
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if ((v.co - neck).length > .08 if v.co.y > neck.y else abs(v.co.x) > .13) and top.ray_cast(v.co - v.normal * .02, v.normal, .1)[0]], context='VERTS') # covered: an arm that swings would push it out at the shoulder
     bm.normal_update()
     for v in bm.verts: # away from the collar it sinks into the body, or it shows through what is worn over it
         deep = max(0, min(1, ((v.co - neck).length - .08) / .05)) * max(0, min(1, (abs(v.co.x) - .04) / .03) if v.co.y < neck.y else 1); v.co += v.normal * (.0006 - .0126 * deep if bare else .004 - .016 * deep)
