@@ -17,6 +17,14 @@
     });
   };
 
+  // data-words: the module that puts the page into Swedish. Nothing is painted before it has, but the English page waits for nothing.
+  var words = document.currentScript && document.currentScript.dataset.words;
+  if (words && document.documentElement.lang === 'sv') {
+    var wait = document.createElement('script');
+    wait.type = 'module'; wait.src = words; wait.setAttribute('blocking', 'render');
+    document.head.append(wait);
+  }
+
   // Whoever chose a language in the address keeps it on the other pages.
   if (asked) ['click', 'auxclick'].forEach(function (type) {
     addEventListener(type, function (e) {

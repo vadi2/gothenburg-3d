@@ -181,7 +181,7 @@ export default {
 
   'How the city is built — Gothenburg 3D': 'Så byggs staden — Göteborg 3D',
   'Agents rebuild Gothenburg in 3D, side by side. The latest changes, with pictures before and after.':
-    'agenter bygger Göteborg i 3D, sida vid sida. De senaste ändringarna, med bilder före och efter.',
+    'Agenter bygger Göteborg i 3D, sida vid sida. De senaste ändringarna, med bilder före och efter.',
   'Ride through the city': 'Cykla genom staden',
   'How the city is built': 'Så byggs staden',
   'Dozens of agents are rebuilding Gothenburg in 3D, all at the same time. Each has its own subject: trees, trams, bike paths, the houses of one district. This is what they finished most recently, before and after.':

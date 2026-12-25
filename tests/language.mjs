@@ -204,7 +204,17 @@ try {
     await context.close();
   }
 
-  // ---------- The page about the changes
+  // ---------- The page about the changes: the words come late, English is painted without them, Swedish waits
+  for (const [languages, early] of [[['en-US'], true], [['sv-SE'], false]]) {
+    let go;
+    const late = new Promise((r) => { go = r; });
+    const { page, context } = await visit('updates.html', { languages, before: (c) => c.route('**/language/sv.js', async (route) => { await late; await route.continue(); }) });
+    const painted = (timeout) => page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length, null, { timeout, polling: 50 }).then(() => true, () => false);
+    same(`updates.html is painted before the Swedish words are there, ${languages[0]}`, await painted(early ? 20_000 : 1500), early);
+    go();
+    same(`and then has its heading, ${languages[0]}`, [await painted(20_000), await page.locator('h1').textContent()], [true, early ? 'How the city is built' : 'Så byggs staden']);
+    await context.close();
+  }
   const { page: news, said: complaints } = await visit('updates.html');
   await news.waitForSelector('#list article');
   await news.waitForFunction(() => document.querySelector('#note').textContent);
