@@ -34,6 +34,11 @@ Orange tiles: Neptun, Tomten, Hästskosömfabriken, the two old houses at Apotek
 copper: Drivhuset, 1620,208, the front of Gårda Fabriker, Tomten's corner at the river, 1521,810. White: 1559,265 and 1563,310. Stonecrop: 1609,310. Pale sheet sloping on all sides:
 the offices on Johan Willins gata. The program behind `pipeline/roofs.json` calls 1510,597 flat; it is an old hipped roof.
 
+## Towers
+- The spinning mill's stands in the yard at 1557,605, 6 m square [aerial photo]: brick to a little over the eaves, then a curved skirt of red sheet, a lantern and a cap with a pole [study, p. 38].
+- Tomten's is at 1530,722, about 4.5 m square [aerial photo]. Its shadow is 2.2 times as long as that of the 12.5 m eaves, so the brick ends at about 27 m; two green skirts and a needle bring it
+  to about 46 m, by the proportions in the study's photo from the south (p. 43).
+
 ## Assumed
 The homes at 1563,-287 to 1627,-378 and at 1582,-437 and 1598,-463 are white because the study calls the riverside there "white and red"; which is which was not
 seen. The tram depot's walls are brown from the air; its roof is at about 6 m [map].
@@ -41,7 +46,6 @@ seen. The tram depot's walls are brown from the air; its roof is at about 6 m [m
 ## Still missing
 - Sloping roofs on the mill's main building (1563,576) and on 1745,-461: the program finds none that fits their outlines, so both are flat. The green edge
   of the roof at 1521,810.
-- Three towers: the spinning mill's in the yard (red sheet dome, about 1557,625), Tomten's clock tower with a green copper pagoda roof (by 1526,728),
-  and Remfabriken's white gable with the firm's name.
+- The clock faces on Tomten's tower and the firm's name on Remfabriken's white gable.
 - The mill's pale bands, the car park's lattice, glazed balconies on Vestagatan, stepped gables on Gårdahallen.
 - The house of 2,800 m2 at 1660,-275 in the base map is gone: the aerial photo of 2025 shows a cleared plot full of rubble. In the game it is bare ground.

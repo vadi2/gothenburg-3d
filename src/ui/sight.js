@@ -1,4 +1,4 @@
-// What can be seen from where the camera is, and where on the screen: for the names on the skyline, the way of the sun and the pins.
+// What can be seen from where the camera is, and where on the screen: for the names on the skyline, the clock and the pins.
 import * as THREE from 'three';
 
 const TALL = 12; // m: a house whose height is not in the data

@@ -37,6 +37,10 @@ export function* placeSteps(ctx, districts, { doors, occupy, onTrack, post, edge
     const foot = ground(lower.x0, lower.z0), slope = ground(...spot(upper, upper.L)) - foot;
     const spots = flights.flatMap((f) => [0.1, 0.5, 0.9].flatMap((u) => [-0.4, 0, 0.4].map((v) => spot(f, f.L * u, f.width * v))));
     const across = (f, m) => [-0.5, 0, 0.5].map((v) => ground(...spot(f, m, f.width * v))), tilted = (f) => [0.1, 0.5, 0.9].some((u) => { const g = across(f, f.L * u); return Math.max(...g) - Math.min(...g) > TILT; });
+    const stoodOn = (f) => { // a bin or a swing between those spots: discs of 0.35 m that cover the flight
+      const rows = (l) => { const n = Math.max(1, Math.ceil((l - 0.6) / 0.5)); return Array.from({ length: n + 1 }, (_, i) => (l < 0.6 ? l / 2 : 0.3 + ((l - 0.6) * i) / n)); };
+      return rows(f.L).some((m) => rows(f.width).some((v) => post(...spot(f, m, v - f.width / 2), 0.35)));
+    };
     const walled = (f) => walls.near(...spot(f, f.L / 2), Math.hypot(f.L, f.width) / 2 + LEAVES).some((e) => {
       const green = e.kind === 'hedge' || e.kind === 'shrubs', room = green ? -LEAVES : INSIDE;
       let m = 0;
@@ -46,7 +50,7 @@ export function* placeSteps(ctx, districts, { doors, occupy, onTrack, post, edge
       }
       return m > (green ? 0 : CROSSES);
     });
-    if (slope < -FALLS || spots.some(([x, z]) => taken(x, z)) || flights.some((f) => tilted(f) || walled(f))) { count.left++; continue; }
+    if (slope < -FALLS || spots.some(([x, z]) => taken(x, z)) || flights.some((f) => tilted(f) || walled(f) || stoodOn(f))) { count.left++; continue; }
     const real = upper.to, hill = Math.max(0, slope), climb = hill + Math.min(PROUD, Math.max(0, real - hill) / 2);
     for (const f of flights) {
       const { dx, dz, L, width } = f, rise = ((f.to - f.from) / real) * climb, many = Math.max(1, Math.min(Math.floor(L / TREAD), Math.round(rise / RISER))), deep = L / many;

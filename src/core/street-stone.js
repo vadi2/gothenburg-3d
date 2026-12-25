@@ -6,7 +6,7 @@ import { PIER_MIDDLE } from './pier-paving.js';
 import { roadWidth } from './road-width.js';
 import { Grid } from './spatial.js';
 
-const HAGA = new Set(['Haga Nygata', 'Haga Östergata', 'Kaponjärgatan', 'Frigångsgatan', 'Bergsgatan', 'Mellangatan', 'Västra Skansgatan', 'Östra Skansgatan']);
+const HAGA = new Set(['Haga Nygata', 'Haga Östergata', 'Kaponjärgatan', 'Frigångsgatan', 'Bergsgatan', 'Mellangatan', 'Västra Skansgatan', 'Östra Skansgatan', 'Skolgatan']);
 const SQUARES = new Set(['Kungstorget']); // seen in the photo that the setts in arcs are made from
 const DARK = new Set(['Magasinsgatan', 'Vallgatan']);
 const SLABS = new Set(['Kungsgatan', 'Postgatan', 'Köpmansgatan']); // large slabs in rows, where they are for walking only

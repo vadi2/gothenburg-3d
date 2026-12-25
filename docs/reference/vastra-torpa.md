@@ -41,7 +41,7 @@ For `torpa_slope.py`, `torpa_two_houses.py` and `missing_houses.json`.
   The game's ground climbs only about 6 m there, so the steps in the game are lower than the real ones.
 - **Two houses with a link, 4001,-1800 and 4020,-1820.** Base map: outlines and eaves. [A]: flat grey roofs.
 - **The school, 4180,-980.** Base map: outline and eaves. [A]: three roofs with valleys between them.
-- **The red brick house, 2498,-1930.** [A]: a hipped red roof, small dormers in a row.
+- **The red brick house, 2498,-1930.** [A]: a hipped roof of dull red sheet, seven small pointed dormers towards the street and none to the yard, a red stair hall on the slope to the street, three chimneys, a few solar panels. How high these stand is a guess.
 - **The arched hall, 3586,-2131.** [A]: its outline, 30 by 11 m, and its round pale roof. Its height is a guess.
 
 ## The works' northern halls, the curved house, six villas and two tall blocks
@@ -81,6 +81,16 @@ All from [A] of 2025, read off to about a metre, unless it says something else.
 - **4488,-669 and the low house behind it.** Base map: eaves 7.1 and 3.9 m above the ground. [A]: orange tiles from gable to gable, pale grey-green hips on the low one. White walls: the gables look white in [A].
 
 
+## The hospital's villas and garden, more yards and rows of cars
+[A] of 2025, from above, unless it says otherwise.
+- **Villas in the hospital's park:** 3966,-773; 4125,-741; 3963,-732; 4080,-706; 4092,-636; 4086,-583; 3907,-582. Tiles from orange to pink-brown, gabled or hipped, most with a cross gable or two. The width of the
+  gables is read off to about half a metre; how high they reach, how steep the roofs are and the white of the walls are guesses.
+- **The three white rows at 3978,-1135; 4013,-1133; 4046,-1131:** orange, brown and pink-brown tiles; the third has eight pale boxed dormers to the south-east, whose height is a guess.
+- **The old garden, 4058,-540.** Two glasshouses with glass gables on a low sill, reddish slabs between them, plots and beds round three sides. What grows there is invented.
+- **Yards of asphalt with counted cars:** the rows by the wood (4430,-645), Torpagatan (4342,-1021), behind the round block (4326,-985), between the white rows (4061,-1132 and 3962,-1145). The last two lie partly in
+  deep shadow: how many cars stand between the third and the fourth row is an estimate, and what stands against the first is left out. Smaller ones without marked bays: three cars at 3990,-1116, the two nurseries, the villa at 4086,-583.
+- **The low hall, 4246,-883.** The survey has its foot at 56.3 m in a pit, the street round it at 59 to 63 m, and a stair outside at 4251,-848. The game's ground has no pit, so the gate stands where the ground is lowest, in the south-west.
+
 ## Guessed
 - Which windows of a row have bays: the drawings in [B] give one to each living room, the game puts them at two of every four windows on the southern long side (the western one of a row that runs due north and south). None on the gables yet.
 - Red brick on the schools, homes and nurseries at 4134,-1291; 4130,-1247; 4188,-1271; 4373,-1263; 4387,-1226; 4348,-1200; 4410,-1198; 4178,-980: no photo found, their walls are in shade from above.
@@ -96,3 +106,6 @@ Both seen from above in the city's photo of 2025: the bent home at 4316,-1246 ha
 ## Not done
 - The solar panels on the bent home, 3972,-1520: the game lays them only on a straight roof.
 - Yellow-brown chimneys instead of red ones, the course of slanted bricks under the eaves, the stone round the shops and the arcade on the square.
+
+## Asphalt round the works and the flats by the railway (4000 to 4250, -1995 to -1850)
+[A]: asphalt round both works (4060,-1940; 4095,-1965) with bays on the south side of the first, the northern half of the long car park beside the rails, and a car park before the flats at 4215,-1930. How many cars stand there is by eye.

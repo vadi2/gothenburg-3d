@@ -60,6 +60,7 @@ The plan in the study fits the game's outlines, so the place of each house is su
 ## Homes at Holländareplatsen and SKF's old factory (T41)
 The city's map in the game ends at z = -2538, just north of Holländareplatsen. Looks: `src/buildings/districts/gamlestaden.js`; heights are measured and in the map.
 Sources: air photos of 2021 in the city's plan for Hornsgatan (planbeskrivning 0707/20, pp. 1, 5, 11, 18); the plan for kvarteret Gösen (2017), pp. 16 to 25; the city museum's programme, Gamlestaden (area 40): https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_2_del_1.pdf
+For the factory also: the design programme for Gösen (2023), pp. 5 to 8, and the city's base map (heights of the roof edges).
 
 | House | Place x,z | Real |
 |---|---|---|
@@ -69,17 +70,19 @@ Sources: air photos of 2021 in the city's plan for Hornsgatan (planbeskrivning 0
 | Slabs | 2778,-2502; 2606,-2517 | Cream under orange tiles; yellow under brown tiles (seen) |
 | New house on the square | 2648,-2517 | Brown-grey, flat roof, balconies all round (seen). It took the place of the parish hall of 1957 |
 | Former pharmacy Måsen, 1925 | 2496,-2291 | Two floors of wood, steep hipped roof (w), white (photo). That this is the house is read off its place by the river (a) |
-| **SKF, A-fabriken**, 1909 to 1917 | 2734,-2378 | Four floors, red-brown brick with patterns in light brick (w), 17.6 m. Rounded corner at Hornsgatan. The middle on Artillerigatan is a floor higher, with a **clock tower** and two side towers |
-| SKF, K-fabriken, 1937 to 1943 | 2813,-2440 | Taller, 20.7 m: upright stripes in white and red (seen) |
-| SKF, C-fabriken, 1935 to 1960 | 2974,-2495 | Red brick, close rows of windows (seen), 16.3 m |
-| Offices of 1913 and 1954 | 2797,-2389; 2754,-2376 | Brick, four floors under a steep hipped tile roof (w); yellow-brown brick, flat (seen) |
+| **SKF, A-fabriken**, 1909 to 1917, west | 2732,-2377 | Four floors, 17.6 m, red-brown brick with patterns of pale brick under the windows, windows in pairs between piers (seen). The corner at Hornsgatan and a stretch of the front stand up over the roof (seen) |
+| The same, middle | 2783,-2428 | A floor higher, 20.8 m, with a **clock tower** behind the front (seen), about 31 m high (a, from its shadow) |
+| The same, east | 2840,-2450 | Lighter brick, about 20 m (a, from its shadow) |
+| SKF, K-fabriken, 1937 to 1943 | 2911,-2478 | The tallest, about 26 m (a, from its shadow). Red piers and wide windows to the street; **white with upright red stripes to the yard** (seen). Until December 2026 the game had this look on the A-works |
+| SKF, C-fabriken, 1935 to 1960 | 3034,-2526 | Red brick, close rows of windows (seen), 16.3 m |
+| Offices of 1913 and 1954 | 2796,-2393; 2754,-2376 | Brick, four floors under a steep hipped tile roof (w), and along its south side a strip of only 2.8 m (base map); yellow-brown brick, flat (seen) |
 | Laboratory, 1915 | 2866,-2311 | Two floors and an attic in a broken tiled roof, brown brick (seen) |
 | M-verkstad 1913, R-fabrik 1929 to 1932, Härden | 2873,-2391; 2937,-2410; 2989,-2425 | One and two floors of red brick. M: long halls under orange tiles; R: a **saw-tooth roof** in grey (seen) |
 | South of the river | 2680,-2212; 2662,-2122 | Health centre 1949, red brick under green sheet; a dark brown office (seen). The large works and the head office are in [Torpa](torpa.md) |
 
-Roofs checked against Göteborgs Stad's aerial photo of 2025 (CC0, `orto_2025` at https://opengeodata.goteborg.se): SKF's flat ones are slate to pale grey, 2603,-2465 and 2606,-2517 have brown tiles, the other homes orange.
+Roofs checked against Göteborgs Stad's aerial photo of 2025 (CC0, `orto_2025` at https://opengeodata.goteborg.se): SKF's flat ones are slate to pale grey, with the huts, north-lights and orange halls of `districts/skf-roofs.js` (heights judged by the shadows), 2603,-2465 and 2606,-2517 have brown tiles, the other homes orange.
 
-Still missing: sloping roofs on 2474,-2515 and the office of 1913 (no roof fits their outlines, so they are flat), the clock tower and the round corner, K-fabriken's red stripes, the saw-tooth roof and M-verkstaden's tiles, the arched gables, shop fronts at the square. Not found in a photo: 2542,-2421.
+Still missing: sloping roofs on 2474,-2515 (no roof fits its outline, so it is flat), the round corner of A-fabriken (cut off straight in the game), the north-lights of the halls at 2989,-2425, the arched gables, shop fronts at the square. Not found in a photo: 2542,-2421.
 
 ## Order of work
 1. The tower, its wing and the library: seen from the motorway, the railway and all of the river's east side. One model.

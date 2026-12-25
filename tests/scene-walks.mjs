@@ -172,7 +172,7 @@ check('and it is worth it', visited < there * 0.65, `visits ${(100 * visited / t
     capabilities: { maxTextureSize: 8192 },
     shadowMap: { render() { light.shadow.onCascade(0, new THREE.Frustum()); counts = { list: blocks.children.length, shadow: walk(scene, casts) }; } }, // as three.js calls it, also as a method
   };
-  const ctx = { scene, camera: eye, renderer, sun, quality: 'cinematic', mode: 'ride', stats: {}, timings: {}, heightAt: () => 0, groundAt: () => 0, player: { position: new THREE.Vector3() }, onUpdate: (f) => updates.push(f), spare: (f) => f(), background() {} };
+  const ctx = { scene, camera: eye, renderer, sun, quality: 'cinematic', mode: 'ride', stats: {}, timings: {}, heightAt: () => 0, groundAt: () => 0, player: { position: new THREE.Vector3() }, loading: { active: false }, onUpdate: (f) => updates.push(f), spare: (f) => f(), background() {} };
   updates.push(() => { for (const m of all) m.castShadow = m.position.distanceTo(eye.position) < 40; });
   optimiseScene(ctx, { add() {}, step() {} });
   light = scene.children.find((o) => o.name === 'sun');

@@ -1,0 +1,66 @@
+// While riding, the far half of the shadow map is drawn in every other frame (sun-shadow.js): never more seldom, and in every frame when the camera turns or jumps, when frames
+// take long, from the air, and while the city is being built. The half that is kept must not be cleared, and the shaders always need both.
+// run-all: 1 s
+import * as THREE from 'three';
+
+let failed = 0;
+const check = (what, ok, more = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what} (${more})`); if (!ok) failed++; };
+globalThis.location ??= { search: '' };
+const { installSunShadow, swapSun } = await import('../src/core/sun-shadow.js');
+
+let now = 1000;
+performance.now = () => now;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.3, 5000), src = new THREE.DirectionalLight(), updates = [], frames = [];
+src.position.set(50, 100, 30); src.castShadow = true;
+scene.add(src, src.target);
+let broken = false;
+const renderer = {
+  capabilities: { maxTextureSize: 8192 },
+  shadowMap: {
+    render(lights, s, view) { // as three.js does it
+      const { shadow } = lights[0];
+      shadow.map ??= new THREE.WebGLRenderTarget(shadow.mapSize.x * 2, shadow.mapSize.y);
+      const count = shadow.getViewportCount(), { map } = shadow;
+      if (broken) throw new Error('on purpose');
+      shadow.updateMatrices(lights[0], view);
+      frames.push({ count, cleared: map.scissorTest ? map.scissor.toArray().join() : 'all', far: shadow.getMatrix(1).elements.join(), near: shadow.getMatrix(0).elements.join(), asked: shadow.needsUpdate });
+    },
+  },
+};
+const ctx = { scene, camera, renderer, sun: src, quality: 'standard', mode: 'ride', heightAt: () => 0, loading: { active: false }, player: { position: new THREE.Vector3() }, onUpdate: (f) => updates.push(f) };
+swapSun(ctx);
+const shadow = installSunShadow(ctx), sun = scene.children.find((o) => o.name === 'sun');
+let turn = 0;
+/** Frames of `ms`: what each drew. */
+function ride(n, ms, { step = 0.13, angle = 0, high = 2 } = {}) {
+  frames.length = 0;
+  for (let i = 0; i < n; i++) {
+    now += ms; turn += angle;
+    camera.position.x += step; camera.position.y = high; camera.rotation.y = turn;
+    updates.forEach((u) => u(ms / 1000));
+    camera.updateMatrixWorld(); sun.updateMatrixWorld();
+    renderer.shadowMap.render([sun], scene, camera);
+    if (shadow.getViewportCount() !== 2) failed++;
+  }
+  return frames.map((f) => f.count).join('');
+}
+ride(4, 16);
+const steady = ride(8, 16);
+check('every other frame', steady === '12121212' || steady === '21212121', steady);
+check('only the near half is cleared then', frames.every((f) => f.cleared === (f.count === 1 ? `0,0,${shadow.map.width / 2},${shadow.map.height}` : 'all')), frames.slice(0, 2).map((f) => f.cleared).join(' | '));
+check('and the matrix of the far half stays the one it was drawn with', frames.every((f, i) => !i || (f.count === 1) === (f.far === frames[i - 1].far)), 'compared from frame to frame');
+check('the near half follows in every frame', frames.every((f, i) => f.asked && (!i || f.near !== frames[i - 1].near)), 'its matrix, from frame to frame');
+if (frames.at(-1).count !== 2) ride(1, 16);
+const spare = shadow._cascadeData[0].z - shadow._frustums[1].used.begin;
+check('the far half begins early enough for the way it may be kept', frames.at(-1).count === 2 && spare >= 1.5, `${spare.toFixed(2)} m before it is seen, 1.5 needed`);
+const all = '22222222';
+for (const [what, got] of [
+  ['a turn of 3° a frame', ride(8, 16, { angle: 0.052 })], ['jumps of 5 m', ride(8, 16, { step: 5 })], ['frames of 70 ms', ride(8, 70)], ['from 40 m up', ride(8, 16, { high: 40 })],
+  ['while the city is being built', (ctx.loading.active = true, ride(8, 16))],
+]) check(`always all: ${what}`, got.slice(1) === all.slice(1), got);
+ctx.loading.active = false;
+ride(4, 16);
+broken = true;
+for (let i = 0; i < 2; i++) try { ride(1, 16); } catch { /* on purpose */ }
+check('all is as before when drawing fails', shadow.getViewportCount() === 2 && !shadow.map.scissorTest, `${shadow.getViewportCount()} halves`);
+process.exit(failed ? 1 : 0);
