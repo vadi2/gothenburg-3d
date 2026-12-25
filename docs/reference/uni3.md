@@ -13,7 +13,8 @@ that the green and the blue house were one grey block of 30 m, and all five were
 | **Brass house** | -1142,-348 | About **47.5 m** by its shadow (the base map still has the building site): two floors of piers, eleven rows of windows between brass-coloured panels 0.8 m wide, two ribbed boxes with solar panels on top |
 | **Red hotel** | -1087,-378 | **37.5 m**: pale brick piers, nine rows of nearly square windows in dark red glass, eight in a row towards the basin; one more storey in bright red, set back |
 
-Guesses in the game: the sides no photo shows, how the feet are divided, where the doors are, and how far the red top storey reaches to the west. Left out: all signs, the small bridge between the
-brass and the red house, and the plants on the forecourt.
+Guesses in the game: the sides no photo shows, how the feet are divided, where the doors are, and how far the red top storey reaches to the west. Left out: all signs and the plants on the forecourt.
+
+**The golden footbridge** leads from the brass house's terrace down to the red one's roof: 23 m long, two flat ends and steps between them, brass-coloured mesh between tall posts. Its place is from the aerial photo; how steep it is follows from the two roofs.
 
 Sources, looked at on 25 December 2026, for reference only: the campus' own pages (`photos.md`, uni3), the builder's page on the brass house, an air photo from the north in the city's design programme for Regnbågsgatan.
