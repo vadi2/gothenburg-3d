@@ -1,6 +1,8 @@
 // Car parks and yards of asphalt at and south of Högsbo hospital, where roads.json ends (z 4480, REAL in ../core/beyond-edge.js): the hospital, the school and its neighbours, the works by the railway, the slabs on the hill and the sports ground in the wood; and the works south-west of Grimmered (T70), where the height grid ends (z 5168).
 // Traced on the city's aerial photo of 2025 (CC0); format and drawing as far-yards-plan.js. North of z 4480: pipeline/asphalt_yards.py (T57).
 
+import { FLATS_BLOCKS, FLATS_COURTS, FLATS_ROWS } from './far-yards-flats.js';
+import { FLATS_YARDS } from './far-yards-flats-ground.js';
 import { WORKS_YARDS } from './far-yards-grimmered.js';
 import { SCHOOL_TURF, SPORTS_ROW, SPORTS_YARD } from './sports-ground.js';
 
@@ -66,12 +68,14 @@ export const YARDS = [
   // Under the pitch east of the school, which is in ADDED of pipeline/pitches.py
   [SCHOOL_TURF],
   ...WORKS_YARDS, // south-west of Grimmered
+  ...FLATS_YARDS, // ... and the flats south of them
   [SPORTS_YARD],
 ];
 
 const TURF = '#3a5e36', RUBBER = '#3f6248', SLABS = '#77736b', SAND = '#a98a66';
 
 export const COURTS = [
+  ...FLATS_COURTS,
   // The school yard: the small pitch, two fields of green rubber, and the sand between them
   [TURF, [[-2360, 4763], [-2341, 4762], [-2343, 4788], [-2363, 4786]]],
   [RUBBER, [[-2333, 4755], [-2330, 4746], [-2326, 4743.5], [-2313, 4744], [-2306, 4748], [-2303, 4752], [-2314, 4763], [-2322, 4770], [-2328, 4773], [-2333, 4769]]],
@@ -129,10 +133,12 @@ export const ROWS = [
   [-4130.7, 5441, -4123.2, 5464, 10, 15, 97], [-4125.1, 5441, -4118.2, 5462, 9, 15, 97], [-4119.5, 5441, -4112.7, 5462, 9, 15, 97], [-4101, 5419, -4084, 5413, 7, 107, 70], [-4112.3, 5425, -4105.3, 5422.8, 4, 107, 100], [-4127, 5434.5, -4113.5, 5429, 6, 107, 85],
   [-4101, 5434, -4092.5, 5426.5, 5, -30, 95], [-4096.5, 5437, -4083.5, 5425.5, 7, -30, 97], [-4092, 5440, -4081, 5430, 6, -30, 97],
   SPORTS_ROW,
+  ...FLATS_ROWS,
 ];
 
 /** What stands in those yards, as BLOCKS of far-yards-plan.js: containers, skips and piles, and the blue lifts of the hire firm. All heights are a guess. */
 export const BLOCKS = [
+  ...FLATS_BLOCKS,
   [-4271.5, 5205.5, 6, 2.5, 2.6, 110, '#cfc9ba'], [-4268.3, 5204.3, 6, 2.5, 2.6, 110, '#9db4c0'], [-4304, 5251.7, 4.5, 2.2, 1.5, -65, '#8a7f74'], [-4188, 5263.5, 6, 2.5, 1.6, 20, '#7a6a58'], [-4196, 5268, 4, 3, 2.4, 20, '#2d6f94'],
   [-4214.5, 5290, 6, 2.4, 2, 15, '#5c6470'], [-4222.5, 5316, 6, 2.4, 1.5, -70, '#c0903c'], [-4214, 5311, 6, 2.4, 1.5, -70, '#6b5648'], [-4209, 5310, 6, 2.4, 2, -70, '#3f5a48'], [-4228.5, 5323.5, 7, 2.4, 1.6, -65, '#8e959a'],
   [-4130.3, 5458.4, 4, 3, 2.4, 15, '#3c6f91'], [-4126.5, 5466.5, 5, 2.5, 2.4, -75, '#b9bfc2'], [-4138.5, 5483.5, 6, 2.5, 2.6, 30, '#34708f'], [-4146, 5486.5, 6, 2.5, 2.6, 30, '#34708f'],

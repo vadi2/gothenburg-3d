@@ -2,8 +2,9 @@
 import { flatToXZArray, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
-import { BEDS, BLOCKS as EAST_BLOCKS, COURTS as EAST_COURTS, DECK, PLAY, RINGS, ROWS, YARDS as EAST_YARDS } from '../yards/far-yards-plan.js';
+import { BEDS, BLOCKS as EAST_BLOCKS, COURTS as EAST_COURTS, DECK, PLAY as EAST_PLAY, RINGS, ROWS, YARDS as EAST_YARDS } from '../yards/far-yards-plan.js';
 import { BLOCKS as SOUTH_BLOCKS, COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
+import { FLATS_DECKS, FLATS_PLAY } from '../yards/far-yards-flats.js';
 import { GRAVEL, KVIBERG_ROWS } from '../yards/kviberg-yards.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -20,7 +21,7 @@ const STEP = 0.5;                // m: what a bike does not get over
 const THIN = 0.3;                // m: a post, which does not stop the camera
 const PIECES = 3, FLAT = 0.02;   // of a line of 5 m, where the ground bends by more than FLAT m: in one piece its middle sinks into the asphalt on a crest
 const CLEAR = 2.5;               // m beside a yard without a tree
-const YARDS = [...EAST_YARDS, ...SOUTH_YARDS], COURTS = [...EAST_COURTS, ...SOUTH_COURTS];
+const YARDS = [...EAST_YARDS, ...SOUTH_YARDS], COURTS = [...EAST_COURTS, ...SOUTH_COURTS], PLAY = [...EAST_PLAY, ...FLATS_PLAY];
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
 
 export default {
@@ -44,19 +45,22 @@ export default {
       await add(draw(ctx, boards, gravel));
       ctx.stats.farYards = YARDS.length;
     }, { standard: true });
-    let deck = null; // the ring of the hospital's, once its house has come
-    ctx.farHouses?.then(() => { deck = flatToXZArray(flat(DECK.ring)); }, () => {}); // eastern-estates.js says so
+    let housed = false; // the houses under the decks have come
+    ctx.farHouses?.then(() => { housed = true; }, () => {}); // eastern-estates.js says so
     ctx.parking?.push(function* (cars, pick, found) {
       while (ctx.outskirtsBuilding) yield 'wait';
       if (!ctx.terrain?.drawnAt) return; // the job above says so
       const ground = Object.create(ctx, { groundAt: { value: ctx.terrain.drawnAt } }), stats = { bays: 0, cars: 0 };
       const jobs = ROWS.map((row) => [ground, row, on]);
-      if (deck) {
-        const level = Math.min(...DECK.ring.map(([x, z]) => ctx.heightAt(x, z))) + DECK.high - PARAPET;
+      const cover = (deck) => { // a house of cars, with more of them on its roof
+        if (!housed) return;
+        const ring = flatToXZArray(flat(deck.ring)), level = Math.min(...deck.ring.map(([x, z]) => ctx.heightAt(x, z))) + deck.high - PARAPET;
         const roof = Object.create(ctx, { groundAt: { value: () => level - LIFT + 0.02 }, blockedAt: { value: () => false }, postAt: { value: null }, trees: { value: null } }); // the house under it is no obstacle
-        for (const row of DECK.rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, deck)]);
-      }
+        for (const row of deck.rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, ring)]);
+      };
+      cover(DECK);
       for (const row of [...SOUTH_ROWS, ...KVIBERG_ROWS]) jobs.push([ground, row, on]); // last, new ones at the very end: so all others keep their cars
+      FLATS_DECKS.forEach(cover);
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
         const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel

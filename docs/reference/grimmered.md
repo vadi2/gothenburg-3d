@@ -170,6 +170,17 @@ Every roof of the city's base map that the game lacked was looked at in the aeri
 - **Left out:** 58, where the photo shows a terrace, a balcony, a pergola, the edge of a roof the game already has, or trees over it.
 - The house at -4322,3741 has a new outline: a third of it was missing.
 
+## The flats south of the works, x -4500 to -4160, z 5300 to 5790 (T70, 25 December)
+29 houses: the eastern half of Guldringen, the long house that winds round its yards south-east of it with another round a yard of its own, three parking decks, a preschool and sheds.
+List `pipeline/grimmered-flats.json`, looks `src/buildings/districts/grimmered-flats.js`, ground `pipeline/grimmered_flats_ground.py` and `src/yards/far-yards-flats.js`.
+
+- **Measured:** outlines and eaves of the seven blocks and the heights of the decks (the city's height data); the ridges run where the photo of 2025 shows them. The outline of the winding house was in five pieces in the survey: they are put together, everywhere 12.9 m deep.
+- **Guldringen, known** (city museum, Moderna Göteborg, page 368): three storeys, open galleries towards the yards with winding stairs outside, a balcony along the whole other side, felt on the roofs, walls of aluminium and wooden panel. The stairs stand where the photo shows them.
+  Yellow panels, white fronts and mauve screens at the ground floor are read off the museum's two photos; that every house has the same colours is a guess.
+- **The winding house and its neighbour, a guess:** cream walls, three storeys (from the 8.8 m to the eaves), where the balconies and doors are. No text about them was found.
+- **The ground of the game** climbs 4 to 5 m under the south-eastern ends of these two (-4277,5692: 25 m; -4381,5777: 25 m), where the height data has 21 to 22 m. So their floors are set by hand in the list, on the level part. Once the ground is right, take `floor` and `exact` out.
+- **Yards:** asphalt, sand, the ball court, the bays and the motorhomes are traced. How many bays had a car is counted, which ones is a guess, and so are most of the play things. Missing: about 40 trees on the square north of the ball court, its fence, and the hedges.
+
 ## Three villas that were wrong
 -3797,3318: a green curved roof with a flat wing on either side and a garage of its own; -3934,3564: a dark roof with a lower, flat part at the back; -3633,3209: orange and pink-red slopes in stepped parts.
 The first two are cut at the seams the aerial photos show (`pipeline/blocks/grimmered.py`), their heights guessed from the shadows; the third got its roof in `grimmered-roofs.js`. The walls are a guess. The preschool's court on Järnbrottsgatan is paved as in the photo (`pipeline/asphalt_yards.py`).
