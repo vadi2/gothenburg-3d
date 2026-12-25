@@ -123,6 +123,7 @@ const RING = DISTRICTS.find(([name]) => name === 'Grimmered')[1];
 const beyond = (x, z) => x < -3560 && z > 3029 && (x < -3971 || z > 4140); // the villas that pipeline/beyond_edge.py brings in: those that are not in grimmered-edge.js get wings by the outline
 const HOMES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'bungalow', 'apartments', 'residential', 'office', 'school', undefined, null]);
 const GARAGES = new Set(['garage', 'garages', 'carport']);
+const ROOM = 2.5; // metres free in front of a door, where a wall of the house has them
 const NEAR = 25; // metres from a garage to the house whose colour it has
 
 /** Sets the looks and the colours of the walls. Heights stay as the map has them. Returns how many houses it found. */
@@ -144,6 +145,7 @@ export function settle(buildings, chance) {
     if (seen) b.rs = shapeOf(seen.roof); // the photo goes before what a program made of the roof
     b.gables = seen?.roof ?? readAt(roofs, x, z) ?? (beyond(x, z) && r.length > 8 && b.ro === 'pitched' ? 'W' : undefined);
     b.attic = 1;
+    if (z > 3650 || beyond(x, z) && x < -4000) b.room = ROOM;
     let k = seen?.wall ?? readAt(colours, x, z) ?? (beyond(x, z) ? 'unseen' : 'white');
     const j = chance(b);
     if (k === 'unseen') k = j < 0.72 ? 'white' : j < 0.83 ? 'cream' : j < 0.88 ? 'yellow' : j < 0.94 ? 'red' : 'grey'; // about as many of each as among the others; no brick, and grey for the rarer ones

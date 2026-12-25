@@ -214,12 +214,15 @@ export const extruder = {
       const runs = gateways.get(bi);
       t.setColor(col);
       // Row houses keep a door on every wall: their longest ones are shared, so those doors are never seen.
-      const wallBefore = (r, i, at, bays) => {
+      const wallBefore = (r, i, at, bays, room) => {
         const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), m = (at + 0.5) / bays;
-        return ahead(r[i] + dx * m, r[i + 1] + dy * m, dy / L, -dx / L);
+        return ahead(r[i] + dx * m, r[i + 1] + dy * m, dy / L, -dx / L, room);
       };
-      const clearIn = (r) => (i, at, bays) => !wallBefore(r, i, at, bays);
-      const small = style === WOOD && area < 400 && !ROWS.has(b.c) ? houseDoors(outer, ground[0], base, BAY[WOOD], j, clearIn(outer)) : null;
+      let room = b.room ?? 0; // metres that a house wants free in front of its doors; one that has them nowhere makes do with less. It gets a front and a garden door, whatever its walls are made of
+      const clearIn = (r) => (i, at, bays) => !wallBefore(r, i, at, bays, room);
+      const pick = () => houseDoors(outer, ground[0], base, BAY[style], j, clearIn(outer));
+      let small = (style === WOOD || room) && area < 400 && !ROWS.has(b.c) ? pick() : null;
+      if (room && !small?.length) { room = 0; small &&= pick(); }
       const doors = !low ? null : look?.gates ? [facing(outer, look.gates)] : look?.doors ? lookSides(outer, { to: look.doors }).sides : shedDoors(outer, garage, area, j2);
       const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), office = style === MODERN && !mh && area > 150;
       // Offices: bays as the shader draws them, and an entrance as wide as `span` bays on the front and the back.
