@@ -20,7 +20,7 @@ import { LEAF } from './trees/close-up.js';
 
 const CELL = 600;                      // m, what is hidden or shown as a whole
 const STINT = 8;                       // ms of work at a time
-const CITY = 2100;                     // m beyond the map up to which a house may already stand in buildings.json, or in far-houses.json (eastern-estates.js)
+const CITY = 2600;                     // m beyond the map up to which a house may already stand in buildings.json, or in far-houses.json (eastern-estates.js)
 const GONE = [[4059, -1739, 6], [4020, -1238, 6], [3884, -848, 26], [3789, -494, 6], [3868, -487, 6], [4513, -1781, 6], [4516, -1767, 6], [4515, -1696, 6], [4345, -453, 6],
   [-4017.6, 3668.9, 4], [-4028.9, 3728.4, 4], [-4199, 4913, 4], [-4128.5, 4961.5, 4], [-4685.5, 3693.5, 4], // Grimmered
   [-1706, -2731, 6], // Slätta Damm, north
@@ -30,6 +30,7 @@ const GONE = [[4059, -1739, 6], [4020, -1238, 6], [3884, -848, 26], [3789, -494,
   [-3466.5, 4875, 3], // a low annexe of the football hall in Högsbo
   [-1040, -2605, 3], [-1041, -2583, 3], [-1044, -2621, 3], [-4009, 3088, 5], [-4062, 3126, 4], [-1823, 4268, 4], [-1822, 4272, 4], [-1634, 4312, 4], [-2076, 4370, 5], [-2516, 4144, 4], [3990, 3139, 9],
   [4152, 4611, 12], [4117, 4631, 12], [4172, 4642, 12], [4192, 4654, 6], [4174, 4667, 6], [4198, 4679, 12], [3748, 4739.5, 3], // see docs/reference/lackareback.md
+  [4070.5, -4807, 6], [4261.5, -4984.5, 6], [3806.5, -4250, 4], [4249.5, -4439, 4], [3807.5, -3349.5, 4], [4195, -3455.5, 6], [4132.5, -2658.5, 4], [4499.5, -2566, 4], [3834.5, -1967.5, 4],
   [4083, -2456.5, 6], [4128, -2492, 6], [4136, -2483, 6], [4050, -2487, 6], [3838, -2481, 6], [3885, -2496, 6], [4137, -3101, 6], [3960, -2888, 6], [4091.5, -2530, 5], [4079, -3048, 5], [4004.5, -2679.5, 4], // see docs/reference/kviberg.md
   [2987, 4175, 8], [2644, 4192, 8], [3137, 4378, 8], [2585, 4381, 8], [3000, 4396, 8], [3053, 4401, 8], [2981, 4523, 12], [2997.5, 4520.5, 5], [2902, 4257, 4], [-4052, 3668, 4], [936, 4200, 5], [1074, 4172.5, 3], [1111, 4192, 3], [1238.5, 4227.5, 3], [1249, 4267.5, 3],
   [1574, 4981.5, 5], [1621, 4942, 5], [1651.5, 4979.5, 5], [1701, 5039.5, 5], [1731.5, 5076.5, 5], [1684.5, 5116, 5]]; // the last six: the yards of Bifrost, see docs/reference/bifrost.md
@@ -115,7 +116,7 @@ async function build(ctx, { add, pause: rest }) {
   const gardens = await ctx.load('garden-paving').then(pavedGardens, () => null); // lanes, drives and car parks beside houses
   const homes = await byHouses([...(await ctx.load('buildings')).buildings, ...estates ?? []], out, pause);
   const beside = (x, z) => inGrid(x, z) && (out(x, z) < BY_MAP || byGardens(x, z) || homes(x, z) || REAL.some(([x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)) < BY_MAP));
-  ctx.farLineAt = await farLines(data, out, beside, pause);
+  ctx.farLineAt = await farLines(data, out, (x, z) => homes(x, z) || beside(x, z), pause);
   ctx.edgeTrees = [];
   await sowTrees(ctx, data, cellAt, out, beside, (x, z) => ctx.farLineAt(x, z) || onTrack?.(x, z) || gardens?.on(x, z) || parks?.on(x, z), pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
@@ -300,14 +301,16 @@ export function* mappedLines({ way, streets, unit, x0, z0 }) {
 
 const NEARBY = 210; // m beyond the map: as far as the trees of BY_MAP reach, and the allotments of the city, 160 m
 const GARDENS = [[-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
+const RIM = [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6]]; // m: a street that runs just outside such an area reaches into it
 const byGardens = (x, z) => GARDENS.some((area) => inside(area, x, z));
 /** Gives a function: does a street, path, hedge or bed of this file cover this spot just beyond the map or by the houses there, or come within 0.8 m? The city's own index of roads does not know them. */
 async function farLines(data, out, planted, pause) {
   const spots = new Table(8, 3), near = ([x, z]) => { const d = out(x, z); return d > 0 && (d < NEARBY || planted(x, z)) && !inRealStreets(x, z); };
+  const reaches = ([x, z]) => RIM.some(([i, j]) => near([x + i, z + j]));
   for (const [s, kind, mapped] of mappedLines(data)) {
     if (s % 200 === 199) await pause();
-    if (!dense(mapped, 8).some(near)) continue;
-    for (const p of dense(mapped, 1)) if (near(p)) spots.add(...p, data.widths[kind] / 2 + 0.8);
+    if (!dense(mapped, 6).some(reaches)) continue;
+    for (const p of dense(mapped, 1)) if (reaches(p)) spots.add(...p, data.widths[kind] / 2 + 0.8);
   }
   const { data: d } = spots;
   return (x, z) => near([x, z]) && spots.near(x, z, 7).some((o) => Math.hypot(d[o] - x, d[o + 1] - z) < d[o + 2]);

@@ -3,6 +3,7 @@
 // walls that catch the sun in it; the walls on a side that shows in no photo have the same colour, and that brick is brick is a guess by its colour. docs/reference/biskopsgarden.md.
 import { INDUSTRY, LAMELLA } from '../styles.js';
 import { LOOKS as DECKS } from './parking-west.js';
+import { withPanels } from './flat-roof-panels.js';
 import { nameLooks, settleHouses } from './settle.js';
 
 const EAST = [1, 0], WEST = [-1, 0], SOUTH = [0, -1];
@@ -21,6 +22,8 @@ const lifts = (x, z, way, n, step, skin = 'dark') => Array.from({ length: n }, (
 const high = (walls, felt, more) => home(walls, { roof: 'flat', felt, noPlant: 1, ...more });
 /** A high slab at x, z with `n` lift houses, `step` metres apart, along `way`; balconies on both sides, or only where they face `to`. */
 const lifted = (x, z, walls, felt, way, n, step, to) => [x, z, high(walls, felt, { to, works: lifts(x, z, way, n, step) })];
+/** A house with the panels listed for it. */
+const sunlit = ([x, z, look]) => [x, z, withPanels(x, z, look)];
 /** A tower: narrow windows, on the ochre ones in two pale upright bands, and a long lift house; `sun`: solar cells on both sides of it. */
 const tower = (wall, x, z, sun) => ({ style: LAMELLA, walls: [wall], plain: 1, tight: 1, roof: 'flat', felt: '#5b666a', cap: '#dfe2e0', noPlant: 1, works: [box(x, z, [-0.4, 0.92], 12, 5, 2.6, 'dark')],
   ...(wall === OCHRE && { fields: { col: '#ded7c2', at: [[0.2, 0.42], [0.58, 0.8]] } }), ...(sun && { solar: { at: [-7, 7].map((a) => [x + a * 0.92 + 3, z + a * 0.4 - 7, x + a * 0.92 - 3, z + a * 0.4 + 7, 5].map(Math.round)) } }) });
@@ -71,9 +74,9 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   ...of(slab(CREAM, '#c17f84', { to: EAST }), [[-4066, -3074.2], [-4062, -2984.8]]),
   ...of(slab(CREAM, RUST, { to: EAST }), [[-4058.5, -2896.8], [-4086.2, -2806.4]]),
   ...of(slab(CREAM, '#cfc9b6', { to: WEST }), [[-4217.7, -2145.8], [-4176, -2330.5], [-4197.6, -2240.4]]),
-  lifted(-4152.8, -2514.9, WHITE, '#6d7577', [-0.19, 0.98], 3, 20),
-  lifted(-4130.6, -2608.2, WHITE, '#6d7577', [-0.19, 0.98], 3, 20),
-  lifted(-4140.4, -2434.1, WHITE, '#6d7577', [-0.21, 0.98], 3, 20),
+  sunlit(lifted(-4152.8, -2514.9, WHITE, '#6d7577', [-0.19, 0.98], 3, 23)),
+  sunlit(lifted(-4130.6, -2608.2, WHITE, '#6d7577', [-0.19, 0.98], 3, 23)),
+  sunlit(lifted(-4140.4, -2434.1, WHITE, '#6d7577', [-0.21, 0.98], 3, 23)),
   lifted(-4108, -2185.2, PEACH, '#6f796f', [-0.21, 0.98], 4, 26, WEST),
   lifted(-4057.2, -2285.2, PEACH, '#6f796f', [-0.2, 0.98], 3, 22, WEST),
   lifted(-4173.4, -2074.2, PEACH, '#6f796f', [-0.07, 1], 2, 24, WEST),
@@ -96,7 +99,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   lifted(-4274.8, -1660.2, WHITE, '#727b7c', [-0.99, 0.16], 3, 19, SOUTH), [-4305.5, -1622.9, tiled(WHITE, '#cf7748', { roof: 'gabled', to: WEST })],
   // Since 2015: white houses, rows and wings under pale or dark sheet
   ...of(modern(WHITE, '#565d61', { to: SOUTH }), [[-4089.1, -3182.1], [-4036.1, -3183], [-4033.5, -3153.7]]),
-  [-2730.6, -2738, modern(WHITE, '#d5dadb')], [-2772.9, -2706.7, modern(WHITE, '#d5dadb', { plain: 1 })], // a school and its hall
+  sunlit([-2730.6, -2738, modern(WHITE, '#d5dadb')]), sunlit([-2772.9, -2706.7, modern(WHITE, '#d5dadb', { plain: 1 })]), // a school and its hall
   ...of(row, [[-4019.8, -1770.7], [-4019.7, -1742.8], [-4069, -1636.4], [-4005.1, -1584.8], [-4009.6, -1667.8], [-3987.6, -1637.3]]),
   ...of(slab(WHITE, '#6d7f8d', { fresh: 1, tiles: 1, to: SOUTH }), [[-4016.4, -14.8], [-3977.8, -22.8]]),
   [-4034.1, -1619.4, low(WHITE, '#53616c', 'hipped')],
