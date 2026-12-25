@@ -19,6 +19,7 @@ const MAX_GROUND = 0.02;   // share of the grid that may be wrong: a café chair
 const ORIGIN = [6, 12], HEAP = 8; // Gustaf Adolfs torg, beside x = z = 0; more people than this in one square metre is a heap
 const CAFE = [545, 800], SEEDS = 24, REACH = 0.2; // Avenyn; so many ways to sit for each guest; m from the wrist to the glass at most
 const ANKLE = [0.05, 0.16], LEAN = 0.15; // m from the ground to the lower ankle; m between the neck of who leans back most and who leans forward most
+const LIPS = [0.147, 0.165]; // m from the head joint, inside the neck, forwards to the glass at the lips
 const DRIVERS = [423, -100]; // Drottningtorget: cars drive all round it
 const ENOUGH = 20, SLABS = 10; // people measured per place, and on slabs over all places, for the result to mean something
 
@@ -188,7 +189,7 @@ try {
           const hit = drawn(px, py, pz);
           if (!hit) continue;
           people++;
-          if (hit.point.y - ctx.heightAt(px, pz) > 0.15) slabs++;
+          if (hit.point.y - ctx.heightAt(px, pz) > 0.15 && !ctx.indoors?.(px, pz)) slabs++; // Nordstan's floor is no pavement
           const off = hit.point.y - py;
           if (Math.abs(off) > OFF) wrong.push([Math.round(px), Math.round(pz), +off.toFixed(2)]);
         }
@@ -258,7 +259,7 @@ try {
       const j = joints.indexOf(`Bip01_${name}`), o = scan.row * stride + j * 12, v = new THREE.Vector3().setFromMatrixPosition(bind.fromArray(scan.e.inverse, j * 16).invert());
       return new THREE.Vector3(...[0, 4, 8].map((r) => data[o + r] * v.x + data[o + r + 1] * v.y + data[o + r + 2] * v.z + data[o + r + 3])).applyMatrix4(body);
     };
-    const some = guests().slice(0, 8), seeds = some.map(({ p }) => p.seed), broken = [], sunk = [], far = [], leans = [];
+    const some = guests().slice(0, 8), seeds = some.map(({ p }) => p.seed), broken = [], sunk = [], far = [], leans = [], sips = [];
     let seen = 0, hands = 0, most = 0;
     for (let k = 0; k < SEEDS; k++) {
       some.forEach(({ p }, i) => { p.seed = (k + 0.5 + i / 8) / SEEDS; });
@@ -279,9 +280,21 @@ try {
           if (off > REACH) far.push([who, +off.toFixed(2)]);
         }
       }
+      if (k % 3) continue;
+      // All of them take a sip: is the glass at the mouth, half way through?
+      const drinks = some.filter(({ g, p }) => p.scan.row >= 0 && !g.up && !p.scan.say && (p.seed * 29.3) % 1 >= 0.15 && !(g.members.length < 2 && p.glass.hand > 0));
+      for (const { p } of drinks) p.scan.sip = 1.3;
+      await step(20); // who looked at the rider looks ahead again
+      for (const { g, p, i } of drinks) {
+        const [x, z] = ctx.crowd.placesOf(g)[i], a = layer.instanceMatrix.array, n = Array.from({ length: layer.count }, (_, n) => n).find((n) => Math.hypot(a[n * 16 + 12] - x, a[n * 16 + 14] - z) < 0.02);
+        if (n === undefined || p.scan.row < 0 || !p.scan.sip || !p.glass.up) continue;
+        body.fromArray(a, n * 16);
+        const head = where(p, 'Head'), ahead = Math.hypot(p.glass.up[0] - head.x, p.glass.up[2] - head.z);
+        sips.push([`${p.scan.e.name}, seed ${p.seed.toFixed(3)}, ${g.members.length} at the table`, +ahead.toFixed(3)]);
+      }
     }
     some.forEach(({ p }, i) => { p.seed = seeds[i]; });
-    return { guests: some.length, seen, hands, most, broken, sunk, far, leans: [Math.min(...leans), Math.max(...leans)] };
+    return { guests: some.length, seen, hands, most, broken, sunk, far, sips, leans: [Math.min(...leans), Math.max(...leans)] };
   }, [CAFE, SEEDS, REACH, ANKLE]);
   // Drivers see the photographed people too: one of them, put on the road ahead of a car, is seen by its driver. Not always: some are about to turn off.
   const drivers = await page.evaluate(async ([x, z]) => {
@@ -330,7 +343,10 @@ try {
   if (cafe.broken.length) failures.push(`guests with bones that are no numbers: ${JSON.stringify(cafe.broken.slice(0, 8))}`);
   if (cafe.sunk.length) failures.push(`${cafe.sunk.length} of ${cafe.seen} guests have their feet in the ground or in the air: [who, lower ankle (m)] ${JSON.stringify(cafe.sunk.slice(0, 8))}`);
   if (cafe.far.length) failures.push(`${cafe.far.length} of ${cafe.hands} guests have no hand by their glass: [who, wrist to glass (m)] ${JSON.stringify(cafe.far.slice(0, 8))}`);
-  if (!(cafe.leans[1] - cafe.leans[0] > LEAN)) failures.push(`all guests sit alike: the neck is ${cafe.leans} m before the hips`);
+  const missed = cafe.sips.filter(([, ahead]) => ahead < LIPS[0] || ahead > LIPS[1]);
+  if (cafe.sips.length < 10) failures.push(`only ${cafe.sips.length} sips to measure`);
+  if (missed.length) failures.push(`${missed.length} of ${cafe.sips.length} sips miss the mouth: [who, glass before the head joint (m)] ${JSON.stringify(missed.slice(0, 8))}`);
+  if (!(cafe.leans[1] - cafe.leans[0] > LEAN)) failures.push(`all guests sit alike: the neck is ${cafe.leans} m before the hips; ${cafe.sips.length} sips, ${Math.min(...cafe.sips.map((s) => s[1]))} to ${Math.max(...cafe.sips.map((s) => s[1]))} m before the head`);
   if (heap[1] > HEAP) failures.push(`Gustaf Adolfs torg: ${heap[1]} people in one square metre at x, z = ${heap[0]}`);
   if (places.reduce((n, p) => n + p.slabs, 0) < SLABS) failures.push('hardly anyone on a pavement: has street-details changed?');
   if (drivers.asked < 10 || drivers.braked < 5) failures.push(`${drivers.braked} of ${drivers.asked} drivers saw a photographed person ahead of them`);

@@ -506,7 +506,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   const LEAN = { back: [-0.05, -0.09], folded: [0.08, 0.16], chin: [0.36, 0.16], upright: [0.08, 0.16] }, TAKE = 0.8, SLIDE = 0.08; // forwards at least, and up to so much more (radians); seconds from the lap to the glass; m
   function atTable(q, h, g, p, e, x, y, z, turn, step, alone) {
     const s = p.scan, { glass } = p, sin = Math.sin(turn), cos = Math.cos(turn), dx = glass.x - x, dz = glass.z - z;
-    palms[0] = palms[1] = 0;
+    palms[0] = palms[1] = s.lift = 0;
     for (const i of [0, 1]) { for (const j of lineage[i]) locate(j, q, h, e.offset); lap[i].copy(at[LIMB[i].list[2]]); }
     if (chance(p, 29.3) < 0.15) return; // hands in the lap
     const m = chance(p, 47.9), manner = m < 0.3 ? 'back' : m < 0.45 ? 'folded' : m < 0.6 && !alone ? 'chin' : 'upright', back = manner === 'back', chin = manner === 'chin'; // who is alone looks at a phone
@@ -515,6 +515,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     if (s.sip > 0) { s.sip += step; if (s.sip > end) s.sip = 0; }
     else if (s.say === 0 && !(alone && i) && speaker(g) !== p && (seconds.value + p.seed * 97) % every < 0.4) s.sip = 0.001;
     const w = ease(Math.max(0, Math.min(1, (s.sip - early) / 1.1, (end - early - s.sip) / 1.1))); // how far the glass is on its way to the lips
+    s.lift = w;
     const near = back ? ease(Math.max(0, Math.min(1, s.sip / TAKE, (end - s.sip) / TAKE))) : 1; // who leans back has the hands in the lap, and comes forward for a sip
     const [least, more] = LEAN[manner], lean = (least + more * chance(p, 9.1)) * (back ? 1 - near : 1) + (back ? 0.2 * near : 0);
     if (chin) { // from the hips up; the thighs hang from the spine, but stay on the chair
@@ -550,7 +551,11 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       const [shoulder, elbow, hand] = LIMB[i].list;
       for (const j of lineage[i]) locate(j, q, h, e.offset);
       const short = at[shoulder].distanceTo(lap[i]) - 0.99 * (at[shoulder].distanceTo(at[elbow]) + at[elbow].distanceTo(at[hand]));
-      if (short > 0) bend(q, h, e, 0, X, Math.min(0.4, short / 0.4) * near);
+      if (short > 0) {
+        const extra = Math.min(0.4, short / 0.4) * near;
+        bend(q, h, e, 0, X, extra);
+        if (!alone) bend(q, h, e, 1, X, -extra);
+      }
     }
     for (const k of [0, 1]) rest(q, h, e, k, 1, palms[k]);
     if (near > 0) { C.set(q); curl(C, LIMB[i].s, 0.55); take(q, C, GRASP[i], near); } // round the glass
@@ -650,6 +655,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         }
         // At a café table or on a bench: the arms talk while the rest sits; whoever is alone looks at a phone, on a bench not everybody.
         const talks = (g.table || (g.bench && up === 0)) && g.members.length > 1 && speaker(g) === p && !s.sip, texts = g.table ? g.members.length < 2 : g.bench && up < 0.5 && texting(g, p);
+        const lift = (g.table && s.lift) || 0;
         s.say = Math.max(0, Math.min(1, s.say + step * (talks ? 1.6 : -1.6)));
         if (s.say > 0) {
           const k = s.say * s.say * (3 - 2 * s.say);
@@ -668,7 +674,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
             if (low) rest(A, ha, e, i, low * low * (3 - 2 * low) * (1 - up) * Math.min(1, 3 * k), 0);
           }
         }
-        if (texts) { const k = g.table ? 1 : 1 - 2 * up; sample(clips[`${e.sex}_phone1`], t, B, hb, leg); take(A, B, ARM.R, k); take(A, B, LOOK, 0.8 * k); }
+        if (texts) { const k = g.table ? 1 : 1 - 2 * up; sample(clips[`${e.sex}_phone1`], t, B, hb, leg); take(A, B, ARM.R, k); take(A, B, LOOK, 0.8 * k * (1 - lift)); } // the head comes up for a sip
         // Whoever stands and listens or waits.
         const idle = g.mode !== 'sit' && go < 0.3 && !p.pram && !p.luggage && s.bag !== TOTE && /_(idle|listen)/.test(s.clip);
         s.idle = Math.max(0, Math.min(1, s.idle + step * (idle ? 1.1 : -1.8)));
@@ -684,7 +690,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         // The arms hang from the neck: who has turned it to the phone or the rider puts the hands back on the table.
         if (g.table && p.glass && up < 1) for (const i of [0, 1]) if (palms[i] && !(texts && i)) rest(A, ha, e, i, 1 - up, 0);
         write(s.row, A, ha, e); moved = true;
-        if (e.lives && d < shapes[0][1] + 1) express(s, g, p, x, y, z, h, step, phone);
+        if (e.lives && d < shapes[0][1] + 1) express(s, g, p, x, y, z, h, step, phone && lift < 0.5);
       }
       const m = level.mesh.instanceMatrix.array, i = level.n++, o = i * 16, sin = Math.sin(h) * s.scale, cos = Math.cos(h) * s.scale;
       m[o] = cos; m[o + 1] = 0; m[o + 2] = -sin; m[o + 3] = 0; m[o + 4] = 0; m[o + 5] = s.scale; m[o + 6] = 0; m[o + 7] = 0;
