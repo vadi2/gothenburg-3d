@@ -435,11 +435,13 @@ try {
         const ahead = line.filter((c) => (c.x - at.x) * Math.sin(player.heading) + (c.z - at.z) * Math.cos(player.heading) > 0).length;
         if ((ahead && ahead < line.length) || near.some((c) => inCar(c, at))) list.push(['landing between parked cars', at.x, at.z]);
         player.chaseView(eye, aim); // where the camera comes to rest
-        // Along the street, whichever way: of those that meet here, one has to go where the bike faces.
-        const passed = new Set();
-        let along = false;
-        for (let q; !along && passed.size < 6 && (q = ctx.nearestRoad(at.x, at.z, 12, (o) => !passed.has(o))); passed.add(q.seg)) along = Math.abs(Math.cos(player.heading - q.dir)) > 0.5; // 60 degrees: on a sharp bend
-        if (!along && ctx.nearestRoad(at.x, at.z, 12)) list.push(['landing across the street', at.x, at.z]);
+        // Along the street, whichever way: of those that meet here, one has to go where the bike faces. Right at a sharp bend that is the leg 3 m ahead or behind.
+        const h = player.heading, goes = (d) => {
+          const passed = new Set(), px = at.x + Math.sin(h) * d, pz = at.z + Math.cos(h) * d;
+          for (let q; passed.size < 6 && (q = ctx.nearestRoad(px, pz, d ? 3 : 12, (o) => !passed.has(o))); passed.add(q.seg)) if (Math.abs(Math.cos(h - q.dir)) > 0.5) return true; // 60 degrees
+          return false;
+        };
+        if (ctx.nearestRoad(at.x, at.z, 12) && ![0, 3, -3].some(goes)) list.push(['landing across the street', at.x, at.z]);
         if (carsBy(eye).some((c) => inCar(c, eye))) list.push(['camera in a parked car', eye.x, eye.z]);
         if (!ctx.nearestRoad(x, z, 400)) { // no street to go by: still on the floor you asked for, and not against its wall
           if (Math.abs(at.y - ctx.heightAt(x + 3 * k, z - 3 * s)) > 1.05) list.push(['landing off the deck', at.x, at.z]);
