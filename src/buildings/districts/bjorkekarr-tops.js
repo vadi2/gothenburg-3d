@@ -7,6 +7,19 @@ export const LOOKS = {};
 const RED = '#b0635a', BRICK = '#8d5a49', WHITE = '#b6b3ab';
 // The long row at 4100,-1103 is measured along its street side from the northern corner: metres along it, metres in from the eaves (the ridge is at 5.9).
 const inRow = (...at) => at.flatMap(([a, d]) => [4118.7 - 0.5483 * a + 0.8363 * d, -1142.6 + 0.8363 * a + 0.5483 * d].map((v) => Math.round(v * 10) / 10));
+/** Turns pairs of metres along the eaves from their corner x0, z0 and metres in from them into places. */
+const alongEaves = (x0, z0, x1, z1) => (...at) => {
+  const long = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / long, uz = (z1 - z0) / long;
+  return at.flatMap(([a, d]) => [x0 + ux * a + uz * d, z0 + uz * a - ux * d]);
+};
+const tallRoof = (place, fields, bays, long) => {
+  const step = (long - 0.6) / bays, row = (from) => place(...Array.from({ length: bays }, (_, i) => [0.3 + (i + from) * step, 1.4]));
+  return [
+    { kind: 'solar', w: 6, d: 4.2, at: place(...fields.map((a) => [a, 4.7])) },
+    { kind: 'solar', w: step * 0.56, d: 2.3, at: row(0.3) },
+    { kind: 'pane', w: step * 0.36, d: 2.3, col: '#dcc7a2', at: row(0.8) },
+  ];
+};
 const TOPS = [
   [4454.4, -1253.1, [{ kind: 'solar', w: 10, d: 3.6, at: [4452.5, -1251.7] }]],
   [4409.4, -1198.3, [{ kind: 'solar', w: 22, d: 4.6, at: [4413.9, -1193.6] }]],
@@ -46,6 +59,9 @@ const TOPS = [
     { kind: 'stack', w: 0.9, d: 1.2, col: BRICK, at: [2491, -1955.4, 2501.1, -1917.4] },
     { kind: 'solar', w: 2.4, d: 3.4, at: [2495.5, -1918.8] },
   ]],
+  // The two tall blocks at 4155,-770: fields of solar panels, and along the eaves small ones between pale sheets over the top balconies.
+  [4142, -784.1, tallRoof(alongEaves(4136.8, -768.6, 4157.8, -788.4), [4.9, 14.7, 24.4], 10, 28.9)],
+  [4171.1, -753.9, tallRoof(alongEaves(4166, -733.8, 4188.7, -764.8), [4.7, 14.8, 24.6, 34.4], 13, 38.4)],
   // The terraces at Sågmästaregatan: one chimney for two homes.
   [4367.6, -641.7, [{ kind: 'stack', w: 1.7, d: 0.9, col: BRICK, at: [4377.3, -664.6, 4370, -644.6, 4363.6, -632.4, 4357.4, -619.6] }]],
   [4393.2, -615.5, [{ kind: 'stack', w: 1.7, d: 0.9, col: BRICK, at: [4399.8, -629.6, 4393.5, -616.6, 4387.2, -604] }]],
