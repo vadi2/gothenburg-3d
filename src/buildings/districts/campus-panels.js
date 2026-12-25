@@ -1,8 +1,8 @@
 // Solar panels on the roofs of Chalmers, and the rows of roof lights over the hall between the old wings of Vasa hospital, read off the city's aerial
 // photo of 2025: [x, z, x, z, width], from the middle of one end of a field to the middle of the other, where they lie in the picture.
-// `lean`: how far that house leans in the picture, metres east and south at its roof, read off its edge against the city's survey.
+// `lean`: how far that house leans in the picture, metres east and south at its roof, read off its edge against the city's survey. `up`: how high they lie over the roof.
 const FIELDS = {
-  campusWest: { lean: [2.5, 5.5], at: [[565.5, 1800, 578.5, 1829.5, 9], [581.5, 1831, 589, 1844.5, 8.5]] },
+  campusWest: { lean: [2.5, 5.5], up: 3.1, at: [[553.7, 1774.4, 557.6, 1782.2, 8], [560.5, 1788.5, 578.5, 1829.5, 9], [581.5, 1831, 589, 1844.5, 8.5]] },
   campusEast: { lean: [1.5, 3.5], at: [[602.5, 1824, 655, 1801, 6]] },
   schoolNorth: { lean: [-1.5, -3], at: [[631.5, 2263, 646.5, 2300, 10.5], [643, 2258, 657.5, 2293.5, 10.5]] },
   schoolSouth: { lean: [-1.5, -3.5], at: [[655.5, 2317, 670.5, 2350, 10.5], [668.5, 2313, 682, 2346, 13]] },
@@ -12,8 +12,8 @@ const FIELDS = {
 };
 /** A look with its panels, moved back by the lean. */
 export function withPanels(look, name) {
-  const { lean: [dx, dz], at } = FIELDS[name];
-  return { ...look, noPlant: 1, solar: { at: at.map(([x0, z0, x1, z1, wide]) => [x0 - dx, z0 - dz, x1 - dx, z1 - dz, wide]) } };
+  const { lean: [dx, dz], up = 0, at } = FIELDS[name];
+  return { ...look, noPlant: 1, solar: { at: at.map(([x0, z0, x1, z1, wide]) => [x0 - dx, z0 - dz, x1 - dx, z1 - dz, wide, up]) } };
 }
 
 // Ten bands of glass between pale blinds, six metres apart, with a closed roof across the middle.
