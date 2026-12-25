@@ -13,6 +13,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `balcony`: { cols, every, from, min, max, long, court, to, both, pairs, wide }, see lookSides(), `to`: only on walls that face this way, [east, north], `both`: with the entrances there too, `pairs`: metres from one stairwell to the next, balconies at both ends of each such part; `wide`: joined into one.
  * `bands`: a level band in another colour on every floor above the first, { col, from, to, fronts, smooth }, parts of a floor's height, `fronts`: not on closed ends, `smooth`: concrete on a wall of brick.
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js.
+ * `bend`: 1 for a house round a corner, whose ridge turns with its walls: a hip on the outside, no gable towards the street.
  * `blind`: all walls without windows, in the colour of `gable`.
  * `board`: height of the roof edge in metres.
  * `boxes`: { col, every, sill, to }, two box dormers of sheet for every home of a row, or with { at, wide } instead of `every` boxes of `wide` windows at these parts of the length; its `pitch` then holds however low the walls; without `col` in the colour of the roof; `to`: only on the slope that faces this way, [east, north].

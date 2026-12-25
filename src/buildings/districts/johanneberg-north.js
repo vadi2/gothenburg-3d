@@ -1,6 +1,7 @@
 // Nedre Johanneberg, 1924 to 1938: whole blocks of five to seven floors in dark red-brown hand-made brick on a foot of granite, under tiles. And the slabs in
 // pale render of 1937 to 1939 east of them, and those of 1942 to 1944 between Engdahlsgatan and Eklandagatan. From the city museum's book, photos and the
 // city's aerial picture of 2025, see docs/reference/johanneberg.md, which also says what is a guess.
+import { orient, orientedBox, signedArea } from '../shapes.js';
 import { LAMELLA, MODERN, STONE } from '../styles.js';
 import { settleHouses } from './settle.js';
 
@@ -12,7 +13,7 @@ const slab = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], balcony:
 const COPPER = '#9fb9ab';
 const flat = { roof: 'flat', attic: 1 };
 
-export const LOOKS = {
+const BRICKS = {
   njOld: { ...plain, dormers: 1, balcony: iron(6, 16) },
   njPlain: { ...plain, plain: 1 },
   // Round Terrassgatan, 1924 to 1928: orange tiles, no balconies towards the streets, dormers in the east and south only.
@@ -20,6 +21,16 @@ export const LOOKS = {
   njBays: { ...plain, balcony: iron(5, 12) },
   // Kvarteret Entitan, 1935 to 1938: functionalist, wide windows and balconies.
   njEntitan: { ...plain, walls: ['#785543', '#805b48'], balcony: iron(4, 12) },
+};
+// Where a block turns a corner its ridge turns too, with a hip on the outside: seen in the aerial photo.
+const CORNER = 'Corner', corners = Object.fromEntries(Object.entries(BRICKS).map(([name, look]) => [name + CORNER, { ...look, bend: 1 }]));
+const turns = ({ r }) => {
+  const outer = orient(r[0], true), { hl, hw } = orientedBox(outer), full = signedArea(outer) / (4 * hl * hw);
+  return full < 0.84 || (full < 0.92 && outer.length > 10);
+};
+
+export const LOOKS = {
+  ...BRICKS, ...corners,
   njCream: slab('#d9d0b8', '#d8d1be', flat), njWhite: slab('#dcd8cc', '#d8d3c5', flat), njSand: slab('#cdbfa0', '#d2c8ae', flat),
   njSaddle: slab('#dbd6c8', '#d8d3c5', { roof: 'gabled', tiles: 1 }), njSaddleWarm: slab('#d8cdb2', '#d8d1be', { roof: 'gabled', tiles: 1 }),
   // In the middle of the western slope a wide dormer under bright red sheet.
@@ -76,5 +87,6 @@ export function settle(buildings, chance) {
     b.look = block[4] === 'njPlain' && (chance(b) * 173) % 1 < 0.35 ? 'njBays' : block[4];
     n++;
   }
+  for (const b of buildings) if (BRICKS[b.look] && turns(b)) b.look += CORNER;
   return n;
 }

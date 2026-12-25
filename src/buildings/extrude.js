@@ -1056,7 +1056,7 @@ export const extruder = {
         const read = gabledRoof(outer, b.gables, own ?? (style === LAMELLA ? 0.42 : 0.72), rs || 'gabled', Math.min(5, h * 0.8));
         if (read) return { kind: 'wings', ...read, eaves: eavesFor(read.box.rise) };
       }
-      const box = rings.length === 1 && outer.length <= 48 ? orientedBox(outer) : null;
+      const box = rings.length === 1 && outer.length <= 48 && !look?.bend ? orientedBox(outer) : null; // `bend`: the ridge follows the walls round the corner
       if (box && area / (4 * box.hl * box.hw) > (own && !look?.wings ? 0.5 : rs || pitched && style === WOOD ? 0.72 : 0.84) && box.hw < (look?.span ?? (style === INDUSTRY ? 22 : 13))) {
         const way = b.way ?? LOOKS[b.look]?.ridge; // the direction its ridge runs in, for a row of houses under one roof
         // `rx`: houses in a row have their ridge along the street, though they are deeper than they are wide (pipeline/set_roofs.py).
@@ -1074,7 +1074,7 @@ export const extruder = {
       const width = (2 * area) / perim;
       const inset = Math.min(style === STONE ? 1.7 : 2.6, width * 0.33);
       if (inset < 0.8) return flat;
-      const slope = LOOKS[b.look]?.tiles && own ? own : style === STONE ? 1.5 : style === LAMELLA ? 0.45 : 0.8;
+      const slope = (LOOKS[b.look]?.tiles || look?.bend) && own ? own : style === STONE ? 1.5 : style === LAMELLA ? 0.45 : 0.8;
       // The slopes run on to their ridges, less steep if they would get too high. Stone houses have a steep foot and a low upper roof ("brutet tak").
       const ridged = (rise, { top, tris, inset: run }, steep) => {
         const hip = look?.set || look?.planted || run >= WIDEST ? null : hipRoof(top, WIDEST - run);
