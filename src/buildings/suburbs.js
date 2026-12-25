@@ -8,9 +8,10 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
 /**
  * Looks a building can be given as `b.look`. One option to a line, in alphabetical order, so that two branches that each add one seldom meet:
  * `across`: { to, brick }, the end walls (see `ends`) are the ones that face along `to` instead, 1 for brick.
+ * `arch`: the dormers of a ridged roof have round tops that rise so many metres.
  * `art`: what single walls carry, as paintings or a stair, see districts/wall-art.js.
  * `attic`: a flat roof of sheet in two steps, see districts/attic.js; its colour is `felt`.
- * `balcony`: { cols, every, from, min, max, long, court, to, both, pairs, wide }, see lookSides(), `to`: only on walls that face this way, [east, north], `both`: with the entrances there too, `pairs`: metres from one stairwell to the next, balconies at both ends of each such part; `wide`: joined into one.
+ * `balcony`: { cols, every, from, min, max, long, court, to, both, pairs, wide, round }, see lookSides(), `to`: only on walls that face this way, [east, north], `both`: with the entrances there too, `pairs`: metres from one stairwell to the next, balconies at both ends of each such part; `wide`: joined into one, `round`: with rounded corners.
  * `balcony` as a list: a row for each entry; the first says where the entrances are. `outer`: only on walls that look away from the middle, see lookSides().
  * `bands`: a level band in another colour on every floor above the first, { col, from, to, fronts, smooth }, parts of a floor's height, `fronts`: not on closed ends, `smooth`: concrete on a wall of brick.
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js.
@@ -22,9 +23,11 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `boxes` with { bay }: one every so many metres, with `ends` also half a one at each end of the roof; `lid`: colour of their tops. A list has a row for each entry.
  * `brick`: laid in brick; with WOOD: dark stained boards without white trim.
  * `cap`: colour of the roof edge, on small houses too.
+ * `cheeks`: the colour of the dormers along a ridged roof, where they are clad in sheet and not in the colour of the walls.
  * `cells`: fields of solar cells on part of a slope, each given by its four corners, see districts/solar.js; `solar` is simpler for a whole side or a flat roof.
  * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }.
  * `clay`: [lightness, saturation] to keep of the measured colour of a tiled roof, for one that is paler than the city's usual.
+ * `corners`: colour of an upright board at each end of every wall.
  * `deck`: colours of a flat roof, or of a pitched one with `planted`.
  * `paved`: a flat roof of asphalt, for cars to stand on.
  * `doors`: the way the doors of a row of garages face, [east, north].
