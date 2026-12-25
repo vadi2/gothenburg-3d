@@ -1,0 +1,24 @@
+# Mölndal beyond the southern edge of the map (x 2340 to 3300, z 4140 to 4640), T54
+
+Offices, halls and shops on both sides of the river and the motorway, the square houses on the slope behind Krokslätts Fabriker, and the hotel tower. The game drew these as plain
+boxes (`src/features/outskirts.js`). They are 108 houses of their own now: `pipeline/south-edge.json` (added with `krokslatt_sheds.py`), looks in `src/buildings/districts/south-edge.js`.
+
+**Measured**
+- Outlines: Overture Maps. Where the city's aerial photo of 2021 shows parts of different height or with different roofs, the outline is cut there. One office has its court as a hole.
+- Roofs: colour, rooflights, plant, solar panels and set-back floors off the same photo. The photo of 2025 ends at z 3290, so `roof_colours.py` cannot read these; the looks carry the colours.
+- Heights: from the length of the shadows in that photo, checked on houses in Kallebäck with a measured height (a house of 10 m throws its shadow 13 m east and 9 m north). Right to about a metre where the
+  shadow falls on level asphalt, less so on the slope and where it falls on another house.
+- The hotel tower: 21 storeys, by what is published about it; that makes 71 m. Its walls: tall narrow strips of glass and of sheet, from dark copper to bare metal.
+- The long office by the street (K21): green roof, white plant rooms, solar panels along the eastern edge.
+- What the ground is: asphalt everywhere between the halls (`YARDS` in `pipeline/asphalt_yards.py`), except the garden round the villa at (2938, 4264).
+
+**No house there** on the photo, so the boxes are gone (`GONE` in `outskirts.js`): (2987, 4175), (2644, 4192), (3137, 4378), (2585, 4381), (3000, 4396), (3053, 4401). From (2965, 4522) to (3008, 4520) there is a
+footbridge over the street, not a house.
+
+**Guessed**
+- Every wall: the photo looks straight down. Halls have pale sheet, offices bands of windows, the square houses white plaster, K21 brick red.
+- Storeys: from the height. Doors, gates and signs.
+
+**Not done**
+- The footbridge at (2981, 4523), the cars in the car parks, the gravel car park east of the railway (3340, 4460), the gardens between the office wings (3080, 4460).
+- The villas and the long house with a red roof at (3386 to 3487, 4600), and everything south of z 4640.

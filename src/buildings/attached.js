@@ -73,7 +73,7 @@ export function stepModel(t) {
   };
   for (const [i, [z0, z1, y]] of [[0, 0.7, 0], [0.7, 1.05, -0.18], [1.05, 1.38, -0.36]].entries()) {
     t.setFac(PLAIN, i, STEPS, F_RAISED);
-    const low = -1.1;
+    const low = -1.9;
     top = y; front = z1; corner = z0; tall = i < 2 ? 0.18 : 9;
     quad(0, 0, 1, [[-1, low, z1], [1, low, z1], [1, y, z1], [-1, y, z1]]);
     quad(-1, 0, 0, [[-1, low, z0], [-1, low, z1], [-1, y, z1], [-1, y, z0]]);
