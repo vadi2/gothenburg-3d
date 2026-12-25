@@ -18,6 +18,7 @@ const STAIRS = 3;                       // steps climb this much faster,
 const STEEP = 0.62;                     // and up to this steep to reach the ground at their foot
 const JOINT = 0.6;                      // m above the ground from which a path that joins a bridge gets a ramp
 const STAYS = new Set(['Vegagatan']);   // streets that lie on the ground on the city's aerial photo: a ramp comes down where it meets one, steeper if need be
+const JUNCTION = 5;                     // m along the streets from there that lie on the ground as well: the joints of the crossing
 const SWITCH = 150, BESIDE = 5.5;         // m along the rails from a switch on a bridge over water, and from that bridge's track, within which another track on a bridge is as high
 const UNDER = 3;                        // m under a road bridge from which a path that carries straight on passes below it
 const RIM = 0.9, GAP = 4.5;             // m a deck reaches beyond its street, and to a neighbour that it closes up with
@@ -490,7 +491,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
 
   if (on === DRIVE) {
     for (const s of viaducts) for (const n of paths.get(s)?.at ?? []) n.street = false;
-    for (const { s, at } of paths.values()) if (STAYS.has(s.n)) for (const n of at) n.street = true;
+    for (const { s, at } of paths.values()) if (STAYS.has(s.n)) for (const n of at) for (const m of [n, ...n.links.filter((q) => q[1] < JUNCTION).map((q) => q[0])]) m.street = true;
   }
 
   /** Distances (m of ramp) from a spot between vertices to all vertices around it, over this network only, up to the first beyond reach. Steps count `tall` times. */
