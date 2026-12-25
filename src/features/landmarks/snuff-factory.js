@@ -1,6 +1,6 @@
 // The factory of 1981 beside Pagoden, between Gullbergs Strandgata and Trollhättegatan: silver corrugated sheet hung over brown brick, on both long sides
 // cut along a slanting line, a rounded stair tower of glass with a steel flue beside it, round windows one above the other, and towards the river a low
-// canteen under a wide tiled roof round a court. Colours, windows and fronts from the photos in the city's study of Gullbergsvass (2020), outlines and heights
+// canteen under a wide tiled roof round a court. Colours, windows and fronts from the photos in the city's study of Gullbergsvass (2022), outlines and heights
 // from the base map, the roof from the air photo of 2025. The front to the west is not in the photos: only that the slanting line returns there.
 // Local frame: x along the quay to the north-east, z away from the river, zero at the corner towards Pagoden.
 import { paint } from '../../core/landmark-kit.js';

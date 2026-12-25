@@ -24,7 +24,10 @@ A landshövdingehus of 1929 (w), "the only one in the area that never got added 
 *Game*: bright red brick, then **one** tall floor of near-white boards; the arms end in hipped roofs of red tiles, with windows and doors in both gables, and a tall grey foot of cut stone. The outline and the total height (10.1 m) can stay (a).
 
 ## The block between Kilsgatan and Kämpegatan (395,-784)
-On the map this is two outlines: a northern one round (402,-816), and a southern one that takes in everything along Kilsgatan (25065 in this build). **The game draws one white office over both**
+**Put right on 25 December (T36)** from the city's air photo of 2025, which the plan's older photos do not show: Kilsgatan 10 stands at 372,-763 to 360,-780, the dark grey office north of it, and the strip along the south
+is a car park and gravel behind a low fence. The game now has 1 and 2 as two houses of their own (`kilsgatan-10.js`, `gullbergsvass.js`), and nothing on the strip.
+
+On the map this is two outlines: a northern one round (402,-816), and a southern one that takes in everything along Kilsgatan (25065 in this build). **The game drew one white office over both**
 (`Kilsgatan 4` in `src/features/landmarks/gullbergsvass.js`), with ribbons of glass, white blinds and one flat roof. That white house is real, but it is only the northern one.
 **The photos are older than the plan's text: the strip along the south is gone.** The house of the 1970s on it was pulled down, done in the first quarter of 2024 (w); by the plan's property map the strip runs from the west corner to Kämpegatan, and there was a car park in the block too (w), probably behind number 10 (a).
 A house of 5 to 18 floors is planned there (w); whether it has been begun is not known. So of what follows, **build 1 and 2; 3 and 4 only say what stood on the cleared strip**:

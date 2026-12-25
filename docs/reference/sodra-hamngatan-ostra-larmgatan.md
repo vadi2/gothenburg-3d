@@ -64,7 +64,7 @@ How found: height minus its opening with a disc of 30 m, kept where no house sta
 real slopes and stairs (Kungshöjd, Otterhällan), so look at each one before levelling it.
 
 ## The factory beside Pagoden, 540,-980
-Built in the 1980s, two parts (w). From 470,-985 facing yaw 166 and from the river. *Game*: one block of rust-red ribbed sheet, 17 m high, with garage doors.
+**Rebuilt on 25 December (T36, `snuff-factory.js`)**; *Game* below is how it was. Opened in 1981, two parts (w). From 470,-985 facing yaw 166 and from the river. *Game*: one block of rust-red ribbed sheet, 17 m high, with garage doors.
 - **Silver-grey corrugated sheet above, dark brown-red brick below** (w: dark red); on both long sides the two meet along a **slanting line** across the whole wall. Upright row of **round, bulging windows** towards Trollhättegatan (w).
 - North-west corner: a **softly rounded stair tower, mostly glass**, beside it a thick steel chimney pipe.
 - Towards the river a **low part of one floor** with a red hipped roof, wide eaves and dark wooden boards (w), a clear kinship with Pagoden (w).
