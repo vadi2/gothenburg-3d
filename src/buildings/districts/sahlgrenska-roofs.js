@@ -1,4 +1,4 @@
-// Roofs of the hospital, of Zoologen and round them that stand out from the air, read off the city's aerial photo of 2025: dormers, turrets, sunk decks with machines, and the many levels
+// Roofs of the hospital, of Zoologen and round them that stand out from the air, read off the city's aerial photo of 2025: dormers, turrets, decks with machines, and the many levels
 // between the wings of the cancer clinic. The other houses there: sahlgrenska.js. docs/reference/sahlgrenska.md.
 import { LAMELLA } from '../styles.js';
 import { GREEN as COPPER } from './sahlgrenska.js';
@@ -13,10 +13,11 @@ const step = (corners, h, wall, deck, cap = deck) => ({ ring: corners.flatMap(([
 // Zoologen's low hall: three rows of eleven square skylights with pale sides, and two white rooms for machines. `x`, `z`: the first of a row; the others follow 5.4 m apart along the hall.
 const row = (x, z) => Array.from({ length: 11 }, (_, i) => [x + 3.71 * i, z + 3.95 * i]);
 const skylight = ([x, z]) => step([[x - 1.1, z], [x, z - 1.1], [x + 1.1, z], [x, z + 1.1]], 7.1, '#a9a69b', '#23282c', '#a9a69b');
-const WHITE = '#dfe0db', ROOMS = [
-  step([[-425.7, 2085.9], [-414.4, 2098.5], [-418.4, 2102.3], [-429.8, 2089.7]], 8.9, WHITE, '#cfd0c8', WHITE),
-  step([[-437.7, 2075.5], [-434.5, 2078.9], [-436.7, 2081.9], [-440, 2078]], 7.9, WHITE, '#cfd0c8', WHITE),
+const WHITE = ['#dfe0db', '#cfd0c8', '#dfe0db'], ROOMS = [
+  step([[-425.7, 2085.9], [-414.4, 2098.5], [-418.4, 2102.3], [-429.8, 2089.7]], 8.9, ...WHITE),
+  step([[-437.7, 2075.5], [-434.5, 2078.9], [-436.7, 2081.9], [-440, 2078]], 7.9, ...WHITE),
 ];
+const DECK = [COPPER, '#8b9295', COPPER], MACHINE = ['#a3a8aa', '#8b9295']; // wall, roof, its edge
 
 export const LOOKS = {
   zooHall: { style: LAMELLA, walls: ['#cfc6b2'], plain: 1, sober: 2, roof: 'flat', deck: ['#4e5357'], cap: '#6a7176', board: 0.4, noPlant: 1, tower: [...[[-466.3, 2072.3], [-461.7, 2068], [-457.3, 2063.3]].flatMap(([x, z]) => row(x, z)).map(skylight), ...ROOMS] },
@@ -37,12 +38,12 @@ export const LOOKS = {
   shRow: brick({ roof: 'gabled', pitch: 0.7, felt: '#a37560', dormers: { col: '#8a6a5a', every: 4.4 } }),
   // The institute's southern house.
   shBrown: brick({ roof: 'hipped', pitch: 0.8, felt: '#9c7461' }),
-  // Two decks sunk in the copper of the laboratory, a grey machine on each.
-  shLab: brick({ roof: 'hipped', pitch: 0.28, sheet: COPPER, tower: [
-    step([[-479.2, 2570.6], [-475.2, 2571.5], [-476.8, 2581], [-480.9, 2580.1]], 19.3, COPPER, '#8b9295', COPPER),
-    step([[-478.2, 2572.3], [-476.6, 2572.7], [-477.8, 2579.2], [-479.4, 2578.8]], 20.1, '#a3a8aa', '#8b9295'),
-    step([[-471, 2571.2], [-467, 2572.1], [-469, 2582.8], [-473, 2581.9]], 19.3, COPPER, '#8b9295', COPPER),
-    step([[-470, 2573], [-468.4, 2573.4], [-469.8, 2580.4], [-471.4, 2580]], 20.1, '#a3a8aa', '#8b9295'),
+  // Two decks just over the copper of the laboratory, a grey machine on each.
+  shLab: brick({ roof: 'hipped', pitch: 0.28, sheet: COPPER, grounded: 2, tower: [
+    step([[-479.2, 2570.6], [-475.2, 2571.5], [-476.8, 2581], [-480.9, 2580.1]], 19.3, ...DECK),
+    step([[-478.2, 2572.3], [-476.6, 2572.7], [-477.8, 2579.2], [-479.4, 2578.8]], 20.1, ...MACHINE),
+    step([[-471, 2571.2], [-467, 2572.1], [-469, 2582.8], [-473, 2581.9]], 19.3, ...DECK),
+    step([[-470, 2573], [-468.4, 2573.4], [-469.8, 2580.4], [-471.4, 2580]], 20.1, ...MACHINE),
   ] }),
   // The home of 1903: blue-grey sheet, two turrets to the road, which start below the ground of the house because the slope falls there. The house by its corner under paler sheet, and the two long ones to the north.
   shWard: WARD,
@@ -65,7 +66,7 @@ const HOUSES = [
 export function settle(buildings) {
   const n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
-    if (b.look === 'shBrown') b.gables = 'W u@-14.5:1.1 u@-10.9:1.1 u@3.5:1.1 u@6.5:1.1'; // dormers to the yard
+    if (b.look === 'shBrown') b.gables = 'W u@-13:1.1 u@-10.9:1.1 u@3.5:1.1 u@6.5:1.1'; // dormers to the yard
     if (/^shWard/.test(b.look)) b.c = 'hospital'; // a home for the old: its dining room is no shop on the street
   }
   keepDecks(buildings, LOOKS);
