@@ -1,14 +1,17 @@
-// Gives houses the doors that OpenStreetMap knows on their walls (pipeline/entrances.py); where nobody has mapped any, some are set by hand.
+// Gives houses the doors that OpenStreetMap knows on their walls (pipeline/entrances.py), and those under the canopies of the city's base map (pipeline/canopy_doors.py); where neither has any, some are set by hand.
+import CANOPY from './entrances-canopy.js';
 import MAPPED from './entrances-mapped.js';
 import { inside } from '../shapes.js';
 
 const NEAR = 0.8; // m between a mapped door and the wall
+const UNDER = 4.5; // m: the nearest mapped door within this of a canopy is the door under it, and the canopy was measured
 const SHORT = 5; // m of wall: a shorter one often has no room for a door. A house whose doors all are in such walls keeps the ones it had.
 const NO_HOUSE = new Set(['garage', 'shed', 'service']); // these have doors or openings of their own kind
 const STAIRWELLS = new Set(['ltDark', 'ltDarkSolar']); // slabs with a door in every stairwell, of which the map knows only those in one end
 // [x, z] on a wall. Guesses, because nobody has mapped these: in the middle of the wall towards the street or the path, which the city's aerial photo of 2025 shows.
 const BY_HAND = [
-  [848.7, 2007.0], [1158.4, 1967.2], [1169.6, 1986.0], // Gibraltargatan and Meijerbergsgatan
+  [848.7, 2007.0], [1158.4, 1967.2], [1169.6, 1986.0], [889.5, 2091.6], [898.5, 2110.4], [907.6, 2129.2], // Gibraltargatan and Meijerbergsgatan
+  [1206.7, 1667.5], [1211.5, 1682.1], [1215.4, 1694.1], // Eklandagatan 23 to 27, one for each of the three stairs that the roof shows
   [776.0, 1739.0], [744.1, 1759.1], [659.5, 1581.6], [677.0, 1414.5], [744.0, 1447.5], [747.6, 1426.0], [684.5, 1402.0], // brick blocks in Nedre Johanneberg
   [551.6, 1800.2], [575.5, 1787.3], [627.8, 1770.2], // physics and the low wing behind it
   [621.1, 2266.7], [662.1, 2362.2], // the glazed passage through the school of architecture
@@ -18,7 +21,7 @@ const BY_HAND = [
   [2005.1, 3154.0], // on the yard side, under the stairs' own roof
   [1626.4, 3223.8], // the hut on Mäster Bengtsgatan, from its yard
   [1250.5, 3174.5], [1061.8, 3167.7], [1638.2, 3126.7], [1872.8, 2999.2], [1353.7, 2561.4], // villas: the free wall nearest to the street or the drive
-  [3549.2, -789.8], [3742.0, -757.9], [3609.0, -570.6], [3593.0, -570.8], [3577.6, -554.2], // villas in Kålltorp whose door opened onto a shed
+  [3549.2, -789.8], [3742.0, -757.9], [3593.0, -570.8], [3577.6, -554.2], // villas in Kålltorp whose door opened onto a shed
   [3463.0, -473.0], // at its steps and the gap in its fence
   [3873.0, -534.4], // the long flats behind the school: from the paved yard, not from the rock behind it
   [-3411.3, 1880.5], // Klippan's flats by the empty yard: from the lane, where no photo shows it; their gable is closed
@@ -31,7 +34,16 @@ const BY_HAND = [
 const TOO_LOW = [[1212.7, 2180.1], [1012.1, 2755], [1028, 2750.3]];
 
 export const LOOKS = {};
-export const settle = (buildings) => giveDoors(buildings, [...Object.values(MAPPED).flat().map((v) => v / 10), ...BY_HAND.flat()]);
+export function settle(buildings) {
+  const pairs = (lists) => Object.values(lists).flatMap((v) => v.flatMap((_, i) => (i % 2 ? [] : [[v[i] / 10, v[i + 1] / 10]])));
+  const measured = pairs(CANOPY), mapped = new Set(pairs(MAPPED));
+  for (const [x, z] of measured) {
+    let twin = null, least = UNDER;
+    for (const m of mapped) { const far = Math.hypot(m[0] - x, m[1] - z); if (far < least) { least = far; twin = m; } }
+    mapped.delete(twin);
+  }
+  return giveDoors(buildings, [...mapped, ...measured, ...BY_HAND].flat());
+}
 
 /** `doors`: [x, z, x, z, ...] in metres, each on a wall. Every house that gets one has these doors and no others. */
 export function giveDoors(buildings, doors) {
