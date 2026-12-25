@@ -9,6 +9,7 @@ import { likeMesh } from '../core/warm-programs.js';
 import { model, box, cyl } from './street-models.js';
 import { GRAVEL_TRACK, LANE, OVALS, TRACKS } from './pitches/tracks.js';
 import { COURT_GROUND } from '../yards/kalleback-court.js';
+import { LUNDEN_GROUND } from '../yards/lunden-play.js';
 import { RING_GROUND } from '../yards/kalleback-ring.js';
 import { STEP_GROUND } from '../yards/kalleback-steps.js';
 import { SITE, SITE_GROUND } from '../yards/kalleback-site.js';
@@ -21,7 +22,9 @@ import { PRISON_GROUND } from '../yards/harlanda-prison-yard.js';
 import { HEDEN_GROUND } from '../yards/heden-play.js';
 import { TERRACE_GROUND } from '../yards/skar-terraces.js';
 import { ROW_GROUND } from '../yards/harlanda-rows.js';
+import { PLACE_GROUND, PLACES } from '../yards/harlanda-places.js';
 import { TOLTORP_GROUND } from '../yards/toltorp-school-yard.js';
+import { TOLTORP_WEST_GROUND } from '../yards/toltorp-west-play.js';
 import { GARDEN_GROUND } from '../yards/karralund-gardens.js';
 import { KARRALUND_GROUND } from '../yards/karralund-grounds.js';
 import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
@@ -61,9 +64,11 @@ const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 5
   ['blue', [[2636.3, 2559.1], [2641.8, 2564.4], [2646.2, 2566.2], [2644.0, 2573.3], [2642.5, 2581.8], [2633.3, 2577.3]]],
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
+  ...LUNDEN_GROUND,
   ['mint', TORPA_COURT],
+  ...TOLTORP_WEST_GROUND,
   ...GARDEN_GROUND,
-  ...ROW_GROUND,
+  ...ROW_GROUND, ...PLACE_GROUND,
   ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND, ...SPORTS_GROUND,
 ];
 const UNDER = ['turf', 'grass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines, but not over a running track
@@ -115,8 +120,8 @@ export default {
   },
 };
 
-const KEPT = [SITE, ...HOGSBO_YARDS, TORPA_COURT, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...ROW_GROUND].map(([, ring]) => ring)].map((ring) => ring.flat());
-/** (x, z) => whether that is on a pitch, on Kallebäck's building site, on what Högsbo's play yards are laid out on, on Torpa's ball court, on a patio in Kålltorp or in a bed or on the paving of Kärralund's new gardens or of Härlanda's long rows: for what is planted or set out by chance. */
+const KEPT = [SITE, ...HOGSBO_YARDS, TORPA_COURT, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...ROW_GROUND].map(([, ring]) => ring), ...PLACES].map((ring) => ring.flat());
+/** (x, z) => whether that is on a pitch, on Kallebäck's building site, on what Högsbo's play yards are laid out on, on Torpa's ball court, on a patio in Kålltorp or in a bed or on the paving of Kärralund's new gardens or of Härlanda's long rows, or on its two small places: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);
   for (const [x10, y10, hl10, hw10, deg, , , outline] of pitches) {
