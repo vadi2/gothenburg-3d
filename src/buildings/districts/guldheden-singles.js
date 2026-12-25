@@ -2,6 +2,7 @@
 // read off the city's aerial photo of 2025. The walls hardly show from above: where no comment says otherwise, their material and colour are a guess. See docs/reference/anggarden.md.
 import { LAMELLA, MODERN, WOOD } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
+import { groundAll } from './ground-doors.js';
 
 const VILLA = { style: WOOD, roof: 'gabled' }, CROSS = { ...VILLA, wings: 1 }, HIPPED = { ...VILLA, roof: 'hipped' };
 const SHED = { style: LAMELLA, roof: 'flat', board: 0.25, plain: 1, sober: 2 };
@@ -50,8 +51,7 @@ export const LOOKS = {
   gsRound: flat('#e2e4e4', '#474c50', '#e2e4e4', { board: 0.6, sober: 0 }),
   gsShell: { style: MODERN, walls: ['#a3b1b8'], seed: 80, roof: 'flat', deck: ['#7d888f'], cap: '#dfe2e2', board: 0.4 },
 };
-// Their doors stand on the real ground in front of them, also on a slope or across a hollow.
-for (const look of Object.values(LOOKS)) if (look.style === LAMELLA || look.style === MODERN) look.grounded = 2;
+groundAll(LOOKS);
 
 const HOUSES = [
   [-1572, 3580, 'gsDark'], [-1525, 3682, 'gsOrange'], [-1553, 3595, 'gsBrick'], [-1565, 3533, 'gsGrey'], [-1502, 3031, 'gsBrick'], [-1569, 3555, 'gsDark'], [-1544, 3617, 'gsRedSheet'], [-1569, 3676, 'gsGrey'],

@@ -1,7 +1,7 @@
 // Doors for looks with `grounded`: a long wall can cross a hollow between its corners, and then a door at the height of the ground floor hangs in the air.
 // The wall is told the real ground at every bay, so the shader draws a door only where a few steps lead up to it. The other stairwells get their door here,
-// down at the ground with at most a flight of stairs up or down behind it, as in most blocks of the 1950s and 1960s on a slope.
-import { DOOR_SHIFT, ENTRANCES, F_BRICK, F_RAISED, LAMELLA } from '../styles.js';
+// down at the ground with stairs up or down behind it (at most a flight, unless `grounded` is 2), as in most blocks of the 1950s and 1960s on a slope.
+import { DOOR_SHIFT, ENTRANCES, F_BRICK, F_RAISED, LAMELLA, MODERN } from '../styles.js';
 
 const STEPS = [-0.13, 0.66]; // m the ground may lie below the ground floor at a door of the shader's, see `stairs` there
 const REACH = [-1.2, 2.7];   // and at one of these; at any height with `steep`
@@ -18,6 +18,11 @@ export function groundDoors(want, bays, row, rise, clear, steep = false) {
   if (!row) return { door: level + 1, low: level < 0 ? [first] : low };
   for (let b = first % ENTRANCES || ENTRANCES; b < bays - 1; b += ENTRANCES) if (within(b, reach) && !(level >= 0 && within(b, STEPS))) low.push(b);
   return { door: level + 1, low };
+}
+
+/** `grounded: 2` for all houses of a table that get their doors from extrude.js: the doors stand on the real ground in front of them, also on a slope. */
+export function groundAll(looks) {
+  for (const look of Object.values(looks)) if ((look.style === LAMELLA || look.style === MODERN) && !look.slab && !look.row && !look.terrace && !look.wells) look.grounded = 2;
 }
 
 /** The bay of a wide entrance, from 1: the nearest to `door` with a few steps at most, or else the one with the fewest. */

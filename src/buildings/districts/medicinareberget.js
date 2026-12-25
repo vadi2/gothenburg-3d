@@ -2,6 +2,7 @@
 // lean into the picture, are read off the city's aerial photos of 2021 and 2025. See docs/reference/medicinareberget.md.
 import { LAMELLA, MODERN, PLAIN } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
+import { groundAll } from './ground-doors.js';
 
 const COPPER = '#8db5a6', FELT = '#5b605f';
 const render = (wall, deck, cap, more) => ({ style: LAMELLA, walls: [wall], plain: 1, sober: 2, roof: 'flat', deck: [deck], cap, board: 0.4, ...more });
@@ -85,8 +86,7 @@ export const LOOKS = {
   mbWhiteRoof: render('#cfc9bb', '#e6e7e5', '#e9eae8', { noPlant: 1, solar: { at: [[-411.8, 2456.1, -409.6, 2461.1, 3.2], [-420.5, 2453.4, -418.3, 2458.4, 3.2]] } }),
   mbHut: render('#6a6f70', '#3d4144', '#c9cbc8', { board: 0.3 }),
 };
-// Their doors stand on the real ground in front of them, also on a slope or across a hollow.
-for (const look of Object.values(LOOKS)) if (look.style === LAMELLA || look.style === MODERN) look.grounded = 2;
+groundAll(LOOKS);
 
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [

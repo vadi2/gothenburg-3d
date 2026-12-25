@@ -3,6 +3,7 @@
 // photos of 2021 (which shows the south fronts in the sun) and 2025. See docs/reference/norra-guldheden.md.
 import { LAMELLA, MODERN, PLAIN } from '../styles.js';
 import { settleHouses } from './settle.js';
+import { groundAll } from './ground-doors.js';
 
 const ORANGE = '#d9a07c', BROWN = '#a58a80', RED = '#c5937e', WHITE = ['#e4e3de'];
 const EAST = [1, 0], ACROSS = { every: 10, rows: [3, -3], to: [-0.49, -0.87], from: 7, col: '#c9c1b4' }, TOP = { every: 7.6, rows: [1.2], to: EAST, from: 6 }, SHEET = { every: 9, rows: [1.4], to: EAST, from: 6, col: '#b5b1a8' };
@@ -69,8 +70,7 @@ export const LOOKS = {
   ngAnnexe: { style: PLAIN, walls: ['#c3bcae'], roof: 'flat', cap: '#6c7072', board: 0.25, deck: ['#7f868d'], street: 1, gates: [-0.8, -0.6] },
   ngDugIn: { style: PLAIN, walls: ['#b9ae9a'], roof: 'flat', cap: '#5f5f5c', board: 0.25, deck: ['#6b6862'], street: 1, gates: [0.5, -0.87] },
 };
-// Their doors stand on the real ground in front of them, also on a slope or across a hollow.
-for (const look of Object.values(LOOKS)) if (look.style === LAMELLA || look.style === MODERN) look.grounded = 2;
+groundAll(LOOKS);
 
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
