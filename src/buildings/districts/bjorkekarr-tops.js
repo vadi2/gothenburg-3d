@@ -1,5 +1,5 @@
-// What stands on the roofs of three blocks of flats in Björkekärr: dormers under red sheet, chimneys, roof windows (T67).
-// Read by eye off the city's aerial photo of 2025, to about half a metre, less how far the roofs lean in it. Heights are guesses.
+// Björkekärr: where a few houses have their doors, and what stands on the roofs of three blocks of flats: dormers under red sheet, chimneys, roof windows (T67).
+// The roofs are read by eye off the city's aerial photo of 2025, to about half a metre, less how far the roofs lean in it. Heights are guesses.
 // Each row: middle of the house, then its rows for ../slope-works.js.
 import { houseAt } from './settle.js';
 
@@ -25,8 +25,20 @@ const TOPS = [
   ]],
 ];
 
+// Middle of the house, then its doors on its walls, all x east and z south. The first three have them under the canopies of the city's base map;
+// the two others are guesses: the ends where the game had a door stand against a shed and a garage.
+const DOORS = [
+  [3926, -1573, [3933.5, -1594.7, 3926.3, -1585.1, 3919.2, -1575.8, 3912.7, -1567.2, 3905.5, -1557.8]],
+  [3945, -969, [3934.7, -966.1, 3943, -960.6, 3951.3, -955.1]],
+  [4212.6, -712.7, [4224.2, -712.3, 4226.5, -699.9, 4223.2, -717.7]],
+  [4338.1, -1795.9, [4352.8, -1803.2, 4337.6, -1801.7, 4322.5, -1799.4]],
+  [4432.3, -314.3, [4432.5, -309.9]],
+];
+
 export function settle(buildings) {
   for (const b of buildings) {
+    const doors = houseAt(DOORS, b.r[0])?.[2];
+    if (doors) b.doors = doors;
     const tops = houseAt(TOPS, b.r[0])?.[2];
     if (tops) { b.tops = tops; b.panes = ''; } // no other roof windows than those above
   }
