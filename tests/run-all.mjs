@@ -1,18 +1,22 @@
 // Runs every test in this folder, three at a time, and fails if one fails. New tests/*.mjs files are picked up by
 // themselves: exit 0 is a pass, results go to the folder given as the first argument. One that takes long, or more than 1 GB, says so at its top (GUESS below).
-// Usage: node tests/run-all.mjs [outDir] [--jobs=3] [--only=smoke,city] [--half=1] [--all]
+// Usage: node tests/run-all.mjs [outDir] [--jobs=3] [--only=smoke,city] [--half=1] [--all] [--slow]
 // Without --only and --half: every test on the last commit, which it builds in a folder of its own, so you can go on working. One half after the
 // other, because all at once is too much for 16 GB. Ends with one line that says what was tested and how it went.
 // Did all tests pass here on an earlier commit, and has only main been merged in since? Then a short run is enough (lib/short-run.mjs says when,
 // and which tests): on main all of them run again. --all runs them all the same.
-// --half=1 and --half=2 together run every test once: CI does both at the same time, on two machines. With --half or --only, build first (npm run build).
+// --half=1 and --half=2 together run every test once: CI does both at the same time, on two machines. With --half, --only or --slow, build first (npm run build).
+// A few tests failed? Each runs once more, alone, when the others are done (lib/second-chance.mjs says which). If it passes, that counts, and it is named at the end as unstable. (Not with --slow, nor by hand with --only or --half.)
+// --slow: the tests that open the game themselves, with a browser as slow as GitHub's worst (lib/slow-machine.mjs). slow-tests.yml does this every night, so no pull request waits for it.
 import { execFileSync, spawn } from 'node:child_process';
 import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { freeMemory } from './lib/memory.mjs';
 import { NEAR } from './lib/near.mjs';
+import { secondChance, why } from './lib/second-chance.mjs';
 import { gitIn, next, shortRun } from './lib/short-run.mjs';
 
 // Tools, not tests: they take arguments or run for minutes.
@@ -42,10 +46,10 @@ const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('='
 const out = resolve(args.find((a) => !a.startsWith('--')) || 'test-results');
 const jobs = Number(option('jobs') ?? 3); // more would slow down software rendering until tests time out
 if (!Number.isInteger(jobs) || jobs < 1) { console.error('--jobs is a whole number from 1'); process.exit(1); }
-const only = option('only')?.split(','), half = option('half');
+const only = option('only')?.split(','), half = option('half'), slow = args.includes('--slow');
 if (half && !['1', '2'].includes(half)) { console.error('--half is 1 or 2'); process.exit(1); }
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim();
-const full = !half && !only, repo = gitIn(process.cwd());
+const full = !half && !only && !slow, repo = gitIn(process.cwd());
 let commit, main, passes = [], passesFile; // the full passes on this machine
 if (full) {
   if (git('status', '--porcelain')) { console.error('Commit first: a full run tests the last commit. For what is not committed yet: npm run build, then --only=...'); process.exit(1); }
@@ -82,7 +86,8 @@ const memory = (t) => needs.get(t).gb ?? (says(/playwright|-page\.mjs/)(t) ? LIT
 // So that both halves take about as long: the tests on a shared city are in the first, except the longest, and to fill it up some of the others.
 const inFirst = (t) => (SHARE.includes(t) ? t !== 'bike-share-docks' : ['smoke', 'map', 'cinematic', 'houses-drawn'].includes(t));
 let tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4))
-  .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)) && (!half || (half === '1') === inFirst(t)));
+  .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)) && (!half || (half === '1') === inFirst(t)) && (!slow || only || (!SHARE.includes(t) && says(/\.launch\(|quality-page\.mjs/)(t))));
+if (slow && tests.some((t) => SHARE.includes(t))) { console.error('--slow is not for tests on the shared city: they step the game themselves, however long a picture takes'); process.exit(1); }
 if (!tests.length || only?.some((t) => !tests.includes(t))) { console.error('No such test:', only ?? 'none found'); process.exit(1); }
 const count = tests.length, short = full && !args.includes('--all') ? shortRun(repo, passes, commit, 'origin/main', tests) : {};
 if (short.tests) {
@@ -127,13 +132,13 @@ async function openCity() {
   return { page: city, kills, close() { kill(child); if (city) remove(profile); remove(dir); } };
 }
 
-async function run({ test, part, parts }, city) {
-  const name = parts > 1 ? `${test}-${part}` : test;
+async function run({ test, part, parts }, city, suffix = '') {
+  const name = parts > 1 ? `${test}-${part}` : test, folder = join(out, name + suffix);
   const dir = copy(name);
-  mkdirSync(join(out, name), { recursive: true });
+  mkdirSync(folder, { recursive: true });
   const t0 = Date.now(), kills = city?.kills ?? memoryKills(); // the page of a shared city may have been killed before this test began
   let log = '', late = false;
-  const child = spawn(process.execPath, [`tests/${test}.mjs`, join(out, name), ...(parts > 1 ? [`--part=${part}/${parts}`] : [])], { cwd: dir, env: { ...process.env, PIPELINE: resolve('pipeline'), TEST_PORT: await nextPort(), ...(city?.page ? { CITY_PAGE: city.page } : {}) }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+  const child = spawn(process.execPath, [`tests/${test}.mjs`, folder, ...(parts > 1 ? [`--part=${part}/${parts}`] : [])], { cwd: dir, env: { ...process.env, ...(slow ? { NODE_OPTIONS: `--import=${pathToFileURL(resolve('tests/lib/slow-machine.mjs'))}` } : {}), PIPELINE: resolve('pipeline'), TEST_PORT: await nextPort(), ...(city?.page ? { CITY_PAGE: city.page } : {}) }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
   running.add(child);
   // Every line gets the second it came in, to see in CI what a slow test spends its time on.
   for (const s of [child.stdout, child.stderr]) s.on('data', (d) => { log += String(d).replace(/^(?=.)/gm, `${String(Math.round((Date.now() - t0) / 1000)).padStart(3)}s `); });
@@ -142,11 +147,11 @@ async function run({ test, part, parts }, city) {
   clearTimeout(timer);
   kill(child);
   remove(dir);
-  const result = { test, part, parts, name, ok: code === 0 && !late, near: [...log.matchAll(new RegExp(`^ *\\d+s ${NEAR}(.*)$`, 'gm'))].map((m) => m[1]), seconds: Math.round((Date.now() - t0) / 1000) };
-  if (full && !result.ok) result.memory = memoryKills() > kills; // CI stays strict: there the memory is part of the test
+  const result = { test, part, parts, name, ok: code === 0 && !late, late, shared: Boolean(city?.page), near: [...log.matchAll(new RegExp(`^ *\\d+s ${NEAR}(.*)$`, 'gm'))].map((m) => m[1]), seconds: Math.round((Date.now() - t0) / 1000) };
+  if (!result.ok) result.memory = memoryKills() > kills;
   if (city) city.kills = memoryKills();
   console.log(`\n===== ${name}: ${result.ok ? 'passed' : 'FAILED'} in ${result.seconds} s${result.memory ? ', and Linux killed a program meanwhile because the memory was full' : ''}\n${log.trimEnd()}`);
-  if (!result.ok && process.env.GITHUB_ACTIONS) console.log(`::error title=Test ${name} failed::See the end of its section in this log.`);
+  if (!result.ok) result.why = why(log);
   return result;
 }
 
@@ -156,7 +161,7 @@ async function runAll(names, pages) {
   const queue = names.flatMap((test) => Array.from({ length: PARTS[test] ?? 1 }, (_, i) => ({ test, part: i + 1, parts: PARTS[test] ?? 1 })));
   queue.sort((a, b) => seconds(b.test) - seconds(a.test));
   const drawing = queue.filter(({ test }) => DRAW.includes(test)), plain = queue.filter(({ test }) => SHARE.includes(test) && !DRAW.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
-  const done = (result) => (result.memory ? again : results).push(result);
+  const done = (result) => (full && result.memory ? again : results).push(result); // CI stays strict: there the memory is part of the test
   let painting = false, taken = 0, wanted = 0; // GB: by what runs, and by a city that waits for its turn, before which nothing else starts
   const fits = (gb) => taken < 0.01 || taken + gb <= room; // 0.01: adding and subtracting leaves a trace
   const pause = () => new Promise((r) => { setTimeout(r, 500); });
@@ -212,23 +217,36 @@ const watch = setInterval(() => { least = Math.min(least, freeMemory()); }, 1000
 // One shared page is enough for the second half: only bike-share-docks uses it there.
 await runAll(tests, half === '2' ? 1 : 2);
 // If Linux killed a program for lack of memory while a test ran, its failure says nothing certain about the game: once more, with the machine to itself, and that counts.
-for (const next of again) results.push({ ...await run(next), again: true });
+for (const next of again) results.push({ ...await run(next), again: 'alone after the memory ran out' });
+// What this branch changes; main is no branch. Not for a run by hand of a few tests: who repairs one wants to see it fail.
+const unstable = [], ci = process.env.GITHUB_ACTIONS, onMain = process.env.GITHUB_REF === 'refs/heads/main';
+const changes = full ? repo('diff', '--name-only', `${main}...${commit}`) : ci && !onMain ? repo('diff', '--name-only', 'HEAD^1', 'HEAD') : { ok: ci && !slow, lines: [] };
+for (const first of secondChance(results, changes.ok ? changes.lines : null)) {
+  // The machine is GitHub's for 50 minutes, with building before and after: if they run out, all that this run knows is lost.
+  const longest = Math.min(LIMIT, (2 * first.seconds + 180) * 1000);
+  if (ci && Date.now() - t0 + longest > 43 * 60_000) { console.log(`\nNo time left to run ${first.name} again.`); continue; }
+  const second = { ...await run(first, null, '-again'), again: 'alone, after it had failed' };
+  results[results.indexOf(first)] = second;
+  if (second.ok) unstable.push(`${first.name}${first.shared ? ' (on the shared city, and passed on one of its own)' : ''}: ${first.why}`);
+}
 clearInterval(watch);
 results.sort((a, b) => a.ok - b.ok || b.seconds - a.seconds);
-console.log(`\n${results.map((r) => `${r.ok ? 'ok  ' : 'FAIL'} ${r.name} (${r.seconds} s${r.again ? ', alone after the memory ran out' : ''})`).join('\n')}`);
+console.log(`\n${results.map((r) => `${r.ok ? 'ok  ' : 'FAIL'} ${r.name} (${r.seconds} s${r.again ? `, ${r.again}` : ''})`).join('\n')}`);
 if (process.env.GITHUB_STEP_SUMMARY) {
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Tests\n\n| Test | Result | Seconds |\n|---|---|--:|\n${results.map((r) => `| ${r.name} | ${r.ok ? 'passed' : '**failed**'} | ${r.seconds} |`).join('\n')}\n\n`);
 }
 // A test without a result, or with one for only some of its parts, has not passed.
 const passed = tests.filter((t) => results.filter((r) => r.test === t && r.ok).length === (PARTS[t] ?? 1)), failed = tests.filter((t) => !passed.includes(t));
 // Read by the workflow's report jobs.
-if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed${half ? `_${half}` : ''}=${passed.join(' ')}\n`);
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed${half ? `_${half}` : ''}=${passed.join(' ')}\nunstable${half ? `_${half}` : ''}=${unstable.join(' | ')}\nfailed=${results.filter((r) => !r.ok).map((r) => `${r.name}: ${r.why}`).join(' | ')}\n`);
+if (process.env.GITHUB_ACTIONS) for (const r of results.filter((x) => !x.ok)) console.log(`::error title=Test ${r.name} failed::${r.why}`);
+if (unstable.length) console.log(`\nUnstable: failed, and passed when they ran again alone. Something in them depends on luck or on how fast the machine is:\n  ${unstable.join('\n  ')}`);
 if (least >= 0) console.log(`Least memory free: ${least.toFixed(1)} GB`);
 const close = results.flatMap((r) => r.near.map((n) => `  ${r.test}: ${n}`));
 if (close.length) console.log(`\nClose to a limit. The next change may turn the test red: repair some of it first, if your change adds to it.\n${close.join('\n')}`);
 if (full) {
-  const repeated = results.filter((r) => r.again).map((r) => r.name);
-  console.log(`\nFor the pull request:\nTests: ${failed.length ? `**${failed.length} of ${tests.length} FAILED** (${failed.join(', ')})` : `all ${tests.length} passed`} on ${commit}, with main up to ${main}, in ${Math.round((Date.now() - t0) / 60_000)} minutes${repeated.length ? `; run again alone after the memory ran out: ${repeated.join(', ')}` : ''}${short.tests ? `; a short run, because all ${count} passed on ${short.commit} and only main was merged in since` : ''}`);
+  const repeated = results.filter((r) => r.ok && r.again).map((r) => `${r.name} (${r.again})`);
+  console.log(`\nFor the pull request:\nTests: ${failed.length ? `**${failed.length} of ${tests.length} FAILED** (${failed.join(', ')})` : `all ${tests.length} passed`} on ${commit}, with main up to ${main}, in ${Math.round((Date.now() - t0) / 60_000)} minutes${repeated.length ? `; run again: ${repeated.join(', ')}` : ''}${short.tests ? `; a short run, because all ${count} passed on ${short.commit} and only main was merged in since` : ''}`);
   if (!failed.length) {
     if (!short.tests) {
       const took = {};

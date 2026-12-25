@@ -26,14 +26,16 @@ AREAS = {"far": (4640, 300, 5800, 1910), "north": (3760, 1910, 4640, 2360)}  # m
 GROUND = {"WEST": 151600, "EAST": 154400}  # EPSG:3007
 # The valley of Säveån north of the yards of the railway: the works at Sävenäs, the estate and the barracks at Kviberg, villas in Utby (T68). It has a piece of ground of its own, as heights() keeps only one.
 AREAS["kviberg"] = (3759, 2360, 4500, 3330)
-GROUNDS = {"kviberg": {"WEST": 151600, "EAST": 153600, "SOUTH": 6400800, "MIDDLE": 6401500, "NORTH": 6402400}}
+AREAS["kortedala"] = (3759, 3330, 4500, 5090)  # the stables and sports halls north of the barracks, and behind the wood the south of Kortedala (T68)
+GROUNDS = {"kviberg": {"WEST": 151600, "EAST": 153600, "SOUTH": 6400800, "MIDDLE": 6401500, "NORTH": 6402400},
+           "kortedala": {"WEST": 151600, "EAST": 153600, "SOUTH": 6401800, "MIDDLE": 6403000, "NORTH": 6404400}}
 LISTS = ["grimmered-far-south.json", "backa-far.json"]  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the southern edge of the height grid, z 5168, and the northern, z -3568 (backa_far.py)
 LEAST = 60  # m2: smaller ones are sheds, which small() takes off the base map in "far"
 COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along the edge of the map; all but a few have a ridge, whatever the colour of their roofs
 WIDE, PART, STEP = 1500, 200, 3  # m2: houses that may be cut, and the smallest part; m between the roofs of two parts
 APART = {(4846.9, -786.7): 100, (4196.1, -2598.6): 150, (4376.6, -2892.2): 60}  # x, z and smallest part, m2: cut whatever the heights, because the photo shows another roof on each: the school, with a wing under tiles between two flat ones; the works with saw teeth and a low wing; two stables at Kviberg under one outline
 SHED = 400  # m2: a smaller house that nobody measured and the map has no word for is taken for a shed or a row of garages
-GONE = [(4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (4860.4, -1519), (5538.4, -1453.9), (5350.8, -876.5),  # x, z: not there in the photo: an old wing of the hospital, a patch of ground by the school, sheds that made way for lawn, bays and a building site
+GONE = [(4132.4, -2658.7), (4417.7, -2829.6), (4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (4860.4, -1519), (5538.4, -1453.9), (5350.8, -876.5),  # x, z: not there in the photo: an old wing of the hospital, a patch of ground by the school, sheds that made way for lawn, bays and a building site
         (5066.2, -542.9), (5066, -544.6),  # the water tower: src/features/bjorkekarr-tower.js
         (3774.5, -2269.6),  # a shed by the railway where cars are parked
         (4764.7, -757.2),  # Björkekärrs kyrka, one outline for five roofs: in ADDED
@@ -43,7 +45,9 @@ GONE = [(4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (
         (5156, -1455.7), (4745.2, -867), (4833.2, -895.5), (4973.9, -1424.6), (4990.8, -1338.7), (5062.6, -1869),  # "roofs" of the base map that the photo does not show: a car park, a fringe, spots under trees and in a flower bed
         (4714.5, -681.8), (5320.9, -1466.7), (5334.3, -1502.4), (5413.8, -1386.3), (5579.1, -1322.4), (5594.4, -1323.4), (5732.6, -966.2), (5655.6, -994.8),  # ... and pieces of balconies, bays and a ridge, and two sheds as one that the look of the homes has
         (4082.8, -2456.5), (4128.2, -2491.8), (4135.9, -2482.8), (4139.9, -2474.3), (4092.7, -2530.2), (4075.3, -2518.0), (4050.3, -2487.0),  # the heating plant: a slab and bunkers without a roof, a bridge, and what src/features/savenas-heat.js builds: tanks and the chimney
-        (3838.3, -2481.2), (3978.3, -2492.8), (3884.9, -2495.8), (4136.6, -3101.3), (3960.4, -2887.6), (3981.7, -3100.1), (4210.3, -2504), (4205.7, -2502.2)]  # two houses pulled down, a lorry, a playground, a row of patios, a house in two parts that ADDED has, and the foot of the conveyor
+        (3838.3, -2481.2), (3978.3, -2492.8), (3884.9, -2495.8), (4136.6, -3101.3), (3960.4, -2887.6), (3981.7, -3100.1), (4210.3, -2504), (4205.7, -2502.2),
+        (4194.75, -3455.6), (4070.4, -4807.05), (3781.4, -3376.2), (3844.1, -3378.2), (3908.1, -3380.0), (4323.4, -3766.2), (4318.2, -3769.4), (4348.4, -3820.3), (4344.1, -3823.1),
+        (3759.3, -4578.9)]  # two houses pulled down, a lorry, a playground, a row of patios, a house in two parts that ADDED has, the foot of the conveyor, a beach for volleyball, a playground, houses that ADDED has in parts or as one, and one that a box across the edge of this area has already
 
 ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärrs kyrka, roof by roof off the base map: the bell tower, the church, its higher northern end, the parish hall, and the low part by the door
          [[47543, 7486, 47779, 7564, 47745, 7653, 47602, 7606, 47583, 7665, 47491, 7634]], [[47491, 7634, 47592, 7668, 47566, 7756, 47539, 7747, 47528, 7783, 47463, 7763]],
@@ -54,8 +58,19 @@ ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärr
          [[50035, 14678, 50036, 14586, 50453, 14586, 50450, 14678]],  # outlines as in the file: in the photo, but not in the map; the long low house north of the children's hospital
          [[51119, 13117, 51119, 13001, 51188, 13001, 51184, 12715, 51438, 12711, 51438, 12687, 51552, 12685, 51557, 13112], [51303, 12998, 51441, 12998, 51439, 12824, 51301, 12826]],  # the one round a yard south-east of it, off the base map
          [[50923, 12995, 51045, 12995, 51045, 12905, 50923, 12905]],  # and the dark one beside its western end, not on the base map either
+         [[44595, 22409, 44672, 22462, 44697, 22424, 44615, 22369]], [[44589, 22084, 44689, 22139, 44739, 22039, 44649, 21974]], [[38654, 19728, 38692, 19735, 38707, 19665, 38670, 19650]], [[40830, 20690, 40875, 20720, 40915, 20630, 40867, 20600]], [[41172, 19680, 41264, 19760, 41299, 19710, 41214, 19635]],  # sheds and a house south of the railway, off the photo
+         [[44077, 28330, 44235, 28375, 44259, 28274, 44104, 28231]], [[44236, 28365, 44267, 28375, 44278, 28343, 44244, 28333]],  # the manor at Kvibergsnäs without its porches, and the low part beside it
+         [[41379, 26545, 41409, 26558, 41506, 26334, 41474, 26317]],  # a long white shed at the works by Säveån, where a house on the map is gone
          [[39801, 25070, 39947, 24974, 39899, 24913, 39755, 24995]],  # a new hall by the siding west of the heating plant
-         [[39819, 31152, 39940, 31164, 39969, 30891, 39850, 30878]], [[39664, 30950, 39839, 30969, 39851, 30856, 39676, 30838]]]  # a house at the barracks, one part under tiles and one under felt
+         [[39819, 31152, 39940, 31164, 39969, 30891, 39850, 30878]], [[39664, 30950, 39839, 30969, 39851, 30856, 39676, 30838]],  # a house at the barracks, one part under tiles and one under felt
+         [[37691, 34129, 37837, 34133, 37856, 33394, 37709, 33390]], [[37667, 34105, 37692, 34105, 37709, 33408, 37685, 33407]],
+         [[37838, 34112, 37873, 34112, 37890, 33411, 37856, 33410]], [[37880, 33823, 37952, 33824, 37961, 33457, 37889, 33456]],
+         [[38349, 34129, 38496, 34133, 38512, 33433, 38369, 33429]], [[38316, 34128, 38349, 34129, 38369, 33429, 38335, 33428]],
+         [[38496, 34133, 38528, 34134, 38542, 33434, 38512, 33433]], [[38528, 34134, 38562, 34135, 38565, 34025, 38528, 34024]],
+         [[38996, 34169, 39144, 34173, 39165, 33431, 39015, 33427]], [[38968, 34147, 38997, 34148, 39015, 33446, 38988, 33446]],
+         [[39144, 34149, 39174, 34150, 39194, 33452, 39165, 33451]],  # the three stables north of the barracks: a high middle between two low sides, and what is built against them
+         [[43186, 37777, 43302, 37717, 43228, 37573, 43112, 37633]],
+         [[43546, 38265, 43481, 38121, 43380, 38167, 43445, 38311]]]  # two houses in the wood, which the map has as two halves, one for each side of the roof
 
 EXACT = (5465, 952, 5562, 1092)  # m east and north, a box: white houses in steps, each with a roof of one slope. The map has one outline for each group, the base map one for every roof, with the height of each corner
 ROWS = {7: [(5573.4, -955.4), (5599.7, -939.1), (5555.7, -899), (5585.9, -881), (5529.2, -814.6), (5577.1, -786.1), (5512.3, -758), (5626.6, -756), (5560.1, -729.5), (5609.9, -699.5), (5485.1, -672), (5542.5, -639.2), (5590.4, -610.4)],
@@ -316,12 +331,14 @@ def main(raw, data, only=None):
     if only:
         old = json.loads((data / "far-houses.json").read_text())["buildings"]
     if only == "lists":
-        found = [b for b in old if edge.outline(b).centroid.x > AREAS["kviberg"][0]] + listed  # west of all AREAS
+        found = [b for b in old if edge.outline(b).centroid.x > 2000] + listed  # in m: LISTS end at 1003, and the AREAS, whose houses reach a little over their edges, begin at 3759
     elif only:
         mine = [within(b, AREAS[only]) for b in old]
         at = mine.index(True) if True in mine else len(old)
-        rest = [b for b, m in zip(old, mine) if not m]
-        found = rest[:at] + read(raw, survey(only), only, AREAS[only]) + rest[at:]
+        new = read(raw, survey(only), only, AREAS[only])
+        again = {str(b["r"]) for b in new}  # a part of a house on the edge may have its own middle outside
+        first, last = ([b for b, m in part if not m and str(b["r"]) not in again] for part in (list(zip(old, mine))[:at], list(zip(old, mine))[at:]))
+        found = first + new + last
     else:
         found = [b for name, area in AREAS.items() for b in read(raw, survey(name), name, area)] + listed
     lines = ",\n".join(json.dumps(b, separators=(",", ":"), ensure_ascii=False) for b in found)
