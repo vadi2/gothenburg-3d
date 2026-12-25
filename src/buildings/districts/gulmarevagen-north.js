@@ -33,7 +33,7 @@ const shed = { style: PLAIN, plain: 1, walls: ['#bfb7a4'], roof: 'flat', noPlant
 const link = { ...shed, style: LAMELLA, walls: [ROW], shut: 1 };
 const long = { style: LAMELLA, plain: 1, walls: ['#ddd4bc'], roof: 'hipped', tiles: 1, pitch: 0.5, felt: '#cf7a4d', foot: [0.7, '#a39e92'], lights: 0,
   balcony: { cols: ['#dfdfda'], every: 3, from: 0, to: [-0.99, 0.1] } };
-const school = { style: LAMELLA, plain: 1, stack: 0, walls: ['#a8705a'], brick: 1, roof: 'flat', cap: '#59656d', deck: ['#54626b'], solar: { at: [
+const office = { style: LAMELLA, plain: 1, stack: 0, walls: ['#a8705a'], brick: 1, roof: 'flat', cap: '#59656d', deck: ['#54626b'], solar: { at: [
   [-1427.4, -2857.7, -1427.4, -2841.3, 7], [-1408.7, -2850.5, -1389.4, -2850.5, 12], [-1381.5, -2850.1, -1364.7, -2850.1, 12.5], [-1414.5, -2831.9, -1389, -2831.9, 8], [-1420.5, -2834.4, -1420.5, -2814.1, 9.4], [-1383.4, -2834.4, -1383.4, -2812.5, 9.4]] } };
 
 // The middle of the box round each house, x east and z south in metres; for the homes the height of the low edge in decimetres.
@@ -56,7 +56,7 @@ const HOUSES = [
   ...all(garage([0, -1]), [[-1583.8, -2830.2], [-1576.0, -2827.8], [-1627.2, -2732.4], [-1607.0, -2727.0], [-1585.9, -2723.6], [-1882.8, -2811.8]]),
   ...all(shed, [[-1473.5, -2827.2], [-1513.2, -2787.7], [-1513.2, -2783.8], [-1866.8, -2806.3]]),
   ...all(long, [[-1872.2, -2746.8]]),
-  ...all(school, [[-1388.1, -2839.8]]),
+  ...all(office, [[-1388.1, -2839.8]]),
 ];
 
 const { LOOKS, named } = nameLooks('solslattNorth', HOUSES);

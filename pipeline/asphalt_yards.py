@@ -642,6 +642,14 @@ YARDS = {
     # Bosgården in Mölndal, beyond the southern edge too: the car parks of OpenStreetMap, and a guess: the pavement before shops and garages (T62)
     **{f"Bosgården, {kind} {i}": [ring] for kind, rings in json.loads(pathlib.Path(__file__).with_name("bosgarden-yards.json").read_text()).items() if kind != "playground" for i, ring in enumerate(rings, 1)},
 }
+# North of Gulmårevägen, beyond the edge of the map (T73): three car parks between the homes, and the asphalt round the large building across the main road
+YARDS |= {
+    "Gulmårevägen, east of the northern garages": [[(-1592.5, -2824), (-1573.5, -2822.5), (-1576.5, -2805.5), (-1585, -2806.5), (-1593.5, -2811)]],
+    "Gulmårevägen, south of the crossing": [[(-1598, -2800), (-1579.5, -2796.5), (-1583, -2776.8), (-1593.5, -2779.6), (-1604, -2782)]],
+    "Gulmårevägen, by the end of the row": [[(-1511.5, -2745.5), (-1498, -2750.5), (-1491, -2735.5), (-1505.5, -2730)]],
+    "across the main road, north of the building": [[(-1396, -2873.8), (-1362.5, -2884.4), (-1344.4, -2884.4), (-1344.4, -2846.9), (-1362.5, -2846.9), (-1362.5, -2858.1), (-1396, -2858.8)]],
+    "across the main road, south of the building": [[(-1427.5, -2809), (-1414, -2809), (-1414, -2824.8), (-1390, -2824.8), (-1390, -2809), (-1376, -2809), (-1376, -2825.2), (-1342.5, -2825.2), (-1342.5, -2788), (-1356, -2788), (-1356, -2783), (-1364, -2783), (-1364, -2791.5), (-1427, -2791.5)]],
+}
 # Annedalsskolan (T42): worn asphalt on both sides of the school, round the beds before the side house; the lawn with trees in the south stays
 YARDS |= {
     "Annedalsskolan, yard in the east": [[(-333, 1478), (-326, 1481), (-324, 1492), (-328, 1500), (-309, 1511), (-316, 1520), (-339, 1518), (-346, 1523), (-352, 1530), (-357, 1524), (-345, 1500), (-338, 1486)],
