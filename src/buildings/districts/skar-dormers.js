@@ -25,9 +25,16 @@ const HOUSES = [
   [2556, 1344, [2561.4, 1338.6, 2, '#8f7a6c'], [2561, 1348, 2, PALE], [2556.6, 1326.6, 2, PALE], [2555.2, 1361.4, 2, PALE]],
 ];
 
+const PANES = [[2556, 1344, 'W']]; // roof windows in a row: the slopes that have them, no others
+
 export const LOOKS = {}; // each keeps the look that its table gave it
 
 export function settle(buildings) {
-  for (const b of buildings) if (!b.mh) b.perched = houseAt(HOUSES, b.r[0])?.slice(2);
+  for (const b of buildings) {
+    if (b.mh) continue;
+    b.perched = houseAt(HOUSES, b.r[0])?.slice(2);
+    const panes = houseAt(PANES, b.r[0]);
+    if (panes) b.panes = panes[2];
+  }
   return 0; // counted where they got their look
 }

@@ -38,8 +38,8 @@ const { LOOKS, named } = nameLooks('skarOne', [
   [2220, 1083, plaster({ felt: '#8a7667', pitch: 0.5 })],
   // Yellow walls, the roof as it was.
   [2131, 1094, boards({ walls: [YELLOW], roof: 'hipped', pitch: 0.7 })],
-  // The house at the end of the lane: one flat roof of grey felt.
-  [1927, 1556, { style: LAMELLA, walls: [WHITE], roof: 'flat', felt: '#868d8d', cap: '#7d8282', plain: 1 }],
+  // The house at the end of the lane: one flat roof of grey felt, a strip of glass along its west side.
+  [1927, 1556, { style: LAMELLA, walls: [WHITE], roof: 'flat', felt: '#868d8d', cap: '#7d8282', plain: 1, works: [{ at: [1920.3, 1548.4, 1922, 1548.6, 1920.6, 1562, 1918.9, 1561.8], skin: 'glass', walls: 0.35 }] }],
   // By the woods in the west, under smooth grey felt.
   [1959, 1524, { ...SKAR.skarVilla, tiles: undefined, felt: '#535c66', pasted: 1 }],
   // Along the street east of the rock: two of worn pale sheet, a white one, and a flat one of dark felt.
