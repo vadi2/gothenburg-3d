@@ -201,6 +201,8 @@ YARDS = {
     "Doktor Forselius Backe, along the curved slab": [[(654.7, 3216.2), (662.2, 3217.2), (662.2, 3223.0), (665.7, 3223.0), (668.1, 3213.3), (671.6, 3206.0), (675.0, 3199.9), (680.2, 3191.7), (687.2, 3196.9), (680.7, 3215.0), (677.2, 3226.3), (676.8, 3248.0), (679.8, 3261.8), (685.4, 3274.0), (692.4, 3284.4), (682.0, 3293.9), (675.9, 3298.6), (670.3, 3299.8), (662.9, 3287.0), (656.9, 3274.0), (652.7, 3256.6), (651.3, 3244.5), (652.4, 3228.9), (654.3, 3221.1)]],
     "between the two lanes of Doktor Bondesons gata": [[(241.4, 2589), (275.5, 2553.6), (284.9, 2563.1), (290, 2566), (244.9, 2613.5), (240, 2612.2), (233.4, 2617.5), (228.5, 2618.2), (223.8, 2614.4), (222.7, 2610.7), (224.6, 2606)]],  # guldheden_yards.py paves the strips along its kerbs that streets cut off here
     "court of microbiology, Guldhedsgatan": [[(-93.3, 2432.7), (-85.0, 2432.7), (-82.7, 2436.7), (-77.7, 2438.7), (-76.3, 2444.0), (-76.3, 2459.3), (-86.7, 2459.3), (-88.3, 2463.3), (-81.7, 2468.7), (-80.3, 2496.0), (-112.7, 2478.7), (-107.3, 2468.7), (-99.3, 2458.7), (-92.0, 2440.0)]],
+    "behind the shops on Doktor Bex gata": [[(473, 2866), (518, 2864), (519, 2902), (496.2, 2902), (495.4, 2908), (496.5, 2914), (500, 2929), (497, 2935), (479, 2936), (478, 2930), (490, 2928), (485, 2874), (473.5, 2875.5)]],
+    "car park south of the hall on Lövskogsgatan": [[(-323.9, 1927.9), (-306.9, 1939.9), (-306.9, 1945), (-311.6, 1948), (-316.1, 1954.2), (-321.9, 1958.7), (-334.9, 1957.3), (-335.9, 1949.4), (-333.2, 1944.6), (-328.7, 1937.1), (-325.3, 1929.6)]],
     # Guldheden (T59): from the car park in the west to the turning place before the doors
     "care home on Doktor Allards gata": [[(545.5, 2537), (554.5, 2524.5), (563, 2531), (571.5, 2539.5), (577, 2543), (584, 2546), (589, 2550), (597, 2556), (604, 2560), (607, 2554), (625, 2566), (630, 2576), (637, 2581), (633, 2586),
         (622, 2583.5), (600, 2571.5), (580, 2560), (560, 2548)]],
@@ -641,8 +643,9 @@ YARDS = {
     # Hugo Hammars kaj (T08). Behind the fence it is old asphalt or gravel, as grey as asphalt; along the water runs a strip of concrete. The yard by the crane was like that in 2025, and has new asphalt on a photo of May 2026
     "Hugo Hammars kaj, behind the fence": [[(-898.9, -256), (-890.8, -257.8), (-880, -283), (-805, -254.8), (-775, -241), (-777, -230), (-789, -201.5), (-797, -175), (-819.2, -179.2), (-805.9, -217.7), (-841.3, -231.6)]],
     "between the car park, the hall and crane 10": [[(-841.3, -231.6), (-805.9, -217.7), (-819.2, -179.2), (-820, -172), (-838, -172), (-911.7, -207.4), (-916.1, -219.9), (-856.9, -194.8)]],
-    # Bosgården in Mölndal, beyond the southern edge too: the car parks of OpenStreetMap, and a guess: the pavement before shops and garages (T62)
-    **{f"Bosgården, {kind} {i}": [ring] for kind, rings in json.loads(pathlib.Path(__file__).with_name("bosgarden-yards.json").read_text()).items() if kind != "playground" for i, ring in enumerate(rings, 1)},
+    # Bosgården and Bifrost in Mölndal, beyond the southern edge too: the car parks of OpenStreetMap, the asphalt of the photo of 2021, and a guess: the pavement before shops and garages (T62)
+    **{f"{place}, {kind} {i}": [ring] for place, file in (("Bosgården", "bosgarden-yards.json"), ("Bifrost", "bifrost-yards.json"))
+       for kind, rings in json.loads(pathlib.Path(__file__).with_name(file).read_text()).items() if kind != "playground" for i, ring in enumerate(rings, 1)},
 }
 # Annedalsskolan (T42): worn asphalt on both sides of the school, round the beds before the side house; the lawn with trees in the south stays
 YARDS |= {
