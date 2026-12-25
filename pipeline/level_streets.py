@@ -74,7 +74,9 @@ FACE = 60.0       # m2 off by that much, or it is a boulder and no face
 RIM = 25.0        # m from the end of the scan where that begins
 MEET = 2.5        # m from the edge of a street over which a yard gets there, for every metre between its measured height and that of the ground it comes from
 CLIMB = 18.0      # m that a rock face may differ from the big grid: the walls of the old dry dock at Lindholmen do by 17
-GENTLY = (6.0, 4.0, 10.0)  # m instead of that under a house, whose roof the rock would cover, and beside a stair, which finds no steps on a wall; m from a stair to where that ends, and to where CLIMB holds in full
+GENTLY = 6.0      # m instead of that under a house that would come to stand less level, for then the rock covers its roof, and beside a stair that would get too steep for steps
+BY_STAIR = (4.0, 10.0)  # m from such a stair to where that ends, and to where CLIMB holds in full
+STEPS = 0.9       # slope of a stair, over 2 m, that is too steep
 EDGE = 100.0      # m round the play area that is done too
 WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_street": 5, "service": 4}  # as src/core/road-width.js
 
@@ -227,10 +229,10 @@ def courts(x, y):
     return np.max([smooth(np.minimum.reduce([x - w, e - x, y - s, n - y]) / SOFT) for w, s, e, n in COURTS], axis=0)
 
 
-def crags(head, ground, data, raw, right, stairs):
+def crags(head, ground, data, raw, right):
     """How much each point of the fine grid belongs to a rock face that the big grid rounds off, or to one of COURTS, 0..1; how much to a yard that the
     big grid is far off in; how much higher the real ground is there; and in what steps, cm, it is kept.
-    right: the places of streets that get their measured height. stairs: their lines."""
+    right: the places of streets that get their measured height."""
     from real_ground import Ground
     fine, meta = head["cell"] / N, json.loads((data / "meta.json").read_text())
     west, south, east, north = meta["extent_m"]
@@ -248,10 +250,13 @@ def crags(head, ground, data, raw, right, stairs):
     much = ndi.gaussian_filter(ndi.grey_dilation(much, footprint=np.hypot(*np.mgrid[-3:4, -3:4]) <= 3.2), 1.0) * inner
     court = courts(X, Y)
     much = np.maximum(much, court * known)
-    houses = Image.new("1", X.shape[::-1])
+    grid, houses, tilted = z - off, Image.new("1", X.shape[::-1]), Image.new("1", X.shape[::-1])
     for b in json.loads((data / "buildings.json").read_text())["buildings"]:
         q = np.reshape(b["r"][0], (-1, 2)) / 10
-        ImageDraw.Draw(houses).polygon([(u, v) for u, v in zip((q[:, 0] - X[0, 0]) / fine, (Y[0, 0] - q[:, 1]) / fine)], fill=1, outline=1)
+        q = np.stack([(q[:, 0] - X[0, 0]) / fine, (Y[0, 0] - q[:, 1]) / fine], axis=1)
+        real, was = (np.ptp(ndi.map_coordinates(a, q.T[::-1], order=1, mode="nearest")) for a in (z, grid))
+        for image in (houses, tilted) if real > was + 1 else (houses,):
+            ImageDraw.Draw(image).polygon([tuple(a) for a in q], fill=1, outline=1)
     far = ndi.gaussian_filter(np.abs(off), 0.8)
     flat = 2 * round(LEVEL[0] / fine) + 1
     level = known & (z > 0.1) & (ndi.maximum_filter(z, flat) - ndi.minimum_filter(z, flat) < LEVEL[1])
@@ -268,8 +273,7 @@ def crags(head, ground, data, raw, right, stairs):
     level = large((level | beside) & (far > BUMP[0]), SQUARE)
     wrong = large(known & (ndi.distance_transform_edt(~np.array(houses)) * fine < YARD) & (far > OFF), LAWN) | level
     yard = smooth(1 - ndi.distance_transform_edt(~wrong) * fine / FADE) * inner
-    most = GENTLY[0] + (CLIMB - GENTLY[0]) * smooth((shapely.STRtree(stairs).query_nearest(shapely.points(X.ravel(), Y.ravel()), return_distance=True, all_matches=False)[1].reshape(X.shape) - GENTLY[1]) / (GENTLY[2] - GENTLY[1]))
-    most[np.array(houses)] = GENTLY[0]
+    most = np.where(np.array(tilted), GENTLY, CLIMB)
     return c0, r0, np.where(much > 0.02, much, 0), np.where(yard > 0.02, yard, 0), np.clip(off, -most, most), np.where((court > 0) | ndi.binary_dilation(level, iterations=2), FINE, COARSE)
 
 
@@ -360,8 +364,7 @@ def main(data, raw):
         for b in range(-span, span + 1):
             if a * a + b * b <= (span + 1) ** 2:
                 lattice.update(map(tuple, np.unique(base + (a, b), axis=0)))
-    stairs = [LineString(np.reshape(s["p"], (-1, 2)) / 10) for s in segments if s["t"] == "road" and s["c"] == "steps" and not s.get("br") and not s.get("tu")]
-    c0, r0, much, yard, off, steps = crags(head, ground, data, raw, P[under > 0.5], stairs)
+    c0, r0, much, yard, off, steps = crags(head, ground, data, raw, P[under > 0.5])
     lattice.update(map(tuple, np.argwhere(np.maximum(much, yard) > 0)[:, ::-1] + (c0, r0)))
     L = np.array(sorted(lattice))
     Q = np.stack([head["x0"] + L[:, 0] * fine, -(head["z0"] + L[:, 1] * fine)], axis=1)
@@ -385,7 +388,19 @@ def main(data, raw):
     clear = smooth((shapely.STRtree(paths).query_nearest(shapely.points(Q), return_distance=True, all_matches=False)[1] - BESIDE[0]) / (BESIDE[1] - BESIDE[0]))
     rock *= np.maximum(free(Q), free(Q, {**KEEP, "water": SHORE}) * clear)
     rock *= smooth((shapely.STRtree(decks).query_nearest(shapely.points(Q), return_distance=True, all_matches=False)[1] - DECKS[0]) / (DECKS[1] - DECKS[0]))
-    move += rock * (off[row, col] - move)
+    stairs = [LineString(np.reshape(s["p"], (-1, 2)) / 10) for s in segments if s["t"] == "road" and s["c"] == "steps" and not s.get("br") and not s.get("tu")]
+    low, new = np.zeros((2, *much.shape))
+    low[row, col], new[row, col] = old, old + move + rock * (off[row, col] - move)
+
+    def slope(line, field):
+        p = shapely.get_coordinates(shapely.line_interpolate_point(line, np.arange(0, line.length + 1)))
+        y = ndi.map_coordinates(field, [(-p[:, 1] - head["z0"]) / fine - r0, (p[:, 0] - head["x0"]) / fine - c0], order=1, mode="nearest")
+        return np.abs(y[2:] - y[:-2]).max(initial=0) / 2
+
+    walls = [s for s in stairs if slope(s, new) > max(STEPS, slope(s, low) + 0.1)]
+    print(f"{len(walls)} stairs would get too steep:", [tuple(int(v) for v in s.coords[0]) for s in walls])
+    most = GENTLY + (CLIMB - GENTLY) * smooth((shapely.STRtree(walls).query_nearest(shapely.points(Q), return_distance=True, all_matches=False)[1] - BY_STAIR[0]) / (BY_STAIR[1] - BY_STAIR[0])) if walls else CLIMB
+    move += rock * (np.clip(off[row, col], -most, most) - move)
     print(f"{(rock > 0.5).sum() * fine * fine / 1e4:.1f} ha of rock faces and yards")
     steps = np.where((rock > 0.02) & (least > BESIDE[0] + fine), steps[row, col], 1)
     cm = (np.round(move * 100 / steps) * steps).astype(int)
