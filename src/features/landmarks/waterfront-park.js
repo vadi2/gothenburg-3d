@@ -1,19 +1,18 @@
-// Skeppsbrohuset, Dicksonska palatset and Kristus Konungens katolska kyrka.
-// Plans follow the map outlines, slightly simplified; brown walls and a grey-green roof (Skeppsbrohuset) and white walls
-// (Dicksonska palatset) come from the map data. Everything else is an interpretation.
+// Skeppsbrohuset and Kristus Konungens katolska kyrka.
+// Plans follow the map outlines, slightly simplified; brown walls and a grey-green roof (Skeppsbrohuset)
+// come from the map data. Everything else is an interpretation.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 import { buttress, corbels, feet, gableCorbels, lantern, niches } from './masonry.js';
 
-const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre');
+const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step');
 const QUAY = brick('#80604c'), QUAY_TRIM = stone('#c6baa2'), QUAY_ROOF = metal('#9fadad'), QUAY_DARK = brick('#66503f'), QUAY_BASE = paint('#8d877d', 'granite');
-const VILLA = plaster('#ebe7dc'), VILLA_TRIM = plaster('#f6f3ea'), VILLA_LOW = stone('#d8d1c1'), TIN = metal('#4c5254');
+const TIN = metal('#4c5254');
 const CLINKER = brick('#b09a78'), CLINKER_TRIM = stone('#d6ccb6'), CLINKER_DARK = brick('#8f7c60'), VERDIGRIS = metal('#8ab09f');
 const OAK = paint('#4a3424', 'wood'), OAK_BAR = paint('#694a31', 'wood'), LOUVRE = paint('#2c2a27', 'wood'), IRON = '#26282a', ROSE = paint('#c9a765', 'paneLit');
 
 export default [
   { name: 'Skeppsbrohuset', at: [-517.1, 173.9], origin: [-490.9, 174.8], heading: -132.3, door: [17, 30], build: quay },
-  { name: 'Dicksonska palatset', at: [434.6, 482.6], origin: [434.6, 482.6], heading: 39, door: [0, 15], build: villa },
   { name: 'Kristus Konungens katolska kyrka', at: [657.2, 322], origin: [657.2, 322], heading: -143.7, door: [-22, 0], hall: true, build: catholic },
 ];
 
@@ -58,34 +57,6 @@ function quay(p, f, drop) {
   f.walls(yard, -drop, EAVE, QUAY, true);
   for (const e of edges(yard)) if (e.len > 5) { const c = { ...e, n: [-e.n[0], -e.n[1]] }; for (let s = 1; s < 5; s++) f.row(c, Math.round(e.len / 3.6), LOW + 0.95 + s * H, 1.5, 1.7, { ...w, sill: 0 }); }
   for (const [x, z] of [[10, -19.5], [34, 0], [-22, 11], [8, 19]]) f.chimney(x, z, 24, 27.4, 1.9, 1.1, QUAY_DARK);
-}
-
-/** Dicksonska palatset, 1862: a white villa in renaissance style between the avenue and the park. */
-function villa(p, f, drop) {
-  const R = rect(-15.6, 15.6, -12.7, 12.7), B = 1.4, F1 = 5.6, EAVE = 12.6, w = { frame: VILLA_TRIM, fw: 0.2, out: 0.12, bars: [1, 2], sill: 0.2, lit: 0.6 };
-  f.band(R, -drop, B, 0.2, C.granite); f.walls(R, B, F1, VILLA_LOW); f.band(R, F1 - 0.05, F1 + 0.35, 0.24, VILLA_TRIM);
-  for (let y = B + 0.55; y < F1 - 0.4; y += 0.6) f.band(R, y, y + 0.05, 0.03, VILLA_TRIM);
-  f.walls(R, F1 + 0.35, EAVE, VILLA); f.band(R, EAVE - 1, EAVE - 0.8, 0.12, VILLA_TRIM); f.band(R, EAVE - 0.4, EAVE, 0.65, VILLA_TRIM);
-  f.hip(-15.6, 15.6, -12.7, 12.7, EAVE, 15.4, TIN, { over: 0.6, end: 11 });
-  edges(R).forEach((e, i) => {
-    const front = i === 0 || i === 2, n = front ? 9 : 7, mid = n >> 1, porch = i === 2 || i === 0;
-    f.row(e, n, 2.2, 1.25, 2.3, { ...w, arch: true, margin: 0.8, skip: (k) => porch && k === mid });
-    f.row(e, n, 6.9, 1.25, 2.7, { ...w, margin: 0.8, hood: 0.35, skip: (k) => porch && Math.abs(k - mid) < 2 });
-    f.row(e, n, 10.55, 0.95, 0.75, { ...w, margin: 0.8, bars: [1, 0], sill: 0, lit: 0.3 });
-    for (const t of [0.45, e.len - 0.45]) f.pilaster(e, t, F1 + 0.35, EAVE - 1, 0.8, 0.16, VILLA_TRIM);
-    f.drains(e, 1.12, -drop, EAVE - 1, { out: 0.25 });
-    for (let k = 1; k * 0.75 < e.len; k++) f.block(...at(e, k * 0.75), e.n[0], e.n[1], 0.22, EAVE - 0.66, EAVE - 0.4, 0.4, VILLA_TRIM);
-    if (!porch) return;
-    // Middle bays: tall arched windows over a balcony, half columns and a pediment.
-    const [x, z] = at(e, e.len / 2), [nx, nz] = e.n, P = (u, d = 0) => [x + nz * u + nx * d, z - nx * u + nz * d];
-    for (const u of [-3.2, 0, 3.2]) f.window(...P(u), nx, nz, 6.6, 1.5, 3.1, { ...w, arch: true, lit: 1, bars: [1, 3] });
-    for (const u of [-4.8, -1.6, 1.6, 4.8]) { p.cyl(0.24, 0.28, 4.7, 12, VILLA_TRIM, ...((q) => [q[0], 8.5, q[1]])(P(u, 0.3))); f.block(...P(u), nx, nz, 0.8, 10.8, 11.1, 0.68, VILLA_TRIM); f.block(...P(u), nx, nz, 0.8, F1 + 0.35, 6.25, 0.68, VILLA_TRIM); }
-    f.block(x, z, nx, nz, 10.6, 11.1, 11.7, 0.6, VILLA_TRIM); f.pediment(x, z, nx, nz, 10.4, EAVE, 2, 5, VILLA, VILLA_TRIM, TIN, 0.65);
-    f.block(x, z, nx, nz, 10.4, F1 - 0.05, F1 + 0.3, 1.3, VILLA_TRIM); for (const u of [-4.8, -1.6, 1.6, 4.8]) f.block(...P(u), nx, nz, 0.4, F1 - 0.75, F1 - 0.05, 0.9, VILLA_TRIM);
-    const y = F1 + 0.3; f.balustrade(P(-5.1, 1), P(5.1, 1), y, VILLA_TRIM); f.balustrade(P(-5.1, 0), P(-5.1, 1), y, VILLA_TRIM); f.balustrade(P(5.1, 1), P(5.1, 0), y, VILLA_TRIM);
-    f.window(...P(0), nx, nz, B, 1.9, 3.1, { arch: true, glass: OAK, frame: VILLA_TRIM, fw: 0.3, out: 0.22, bars: [1, 2], bar: OAK_BAR }); p.steps(...P(0, 0.2), nx, nz, 3.4, B, 1.1);
-  });
-  for (const [x, z] of [[-8, -4], [8, -4], [-8, 4], [8, 4]]) f.chimney(x, z, 13.4, 16.8, 1.3, 0.9, VILLA);
 }
 
 /** Kristus Konungens katolska kyrka: plain light brick, narrow windows, a tower at the street corner and a parish house behind. */

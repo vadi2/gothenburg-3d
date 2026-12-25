@@ -18,7 +18,7 @@ const RADIUS = { bench: 1, seat: 1, dock: 3.4, shelter: 2.2 };
 export function* placeGates(ctx, streets, mapped) {
   const stones = [], signs = [], old = new Grid(8);
   for (const b of mapped) old.insert(b, b.x, b.z, b.x, b.z);
-  const cars = (x, z) => { const p = streets.covering(x, z, M_MAJOR); return !!p && !p.setts; };
+  const cars = (x, z) => { const p = streets.covering(x, z, M_MAJOR); return !!p && (!p.setts || p.shared); };
   const open = (x, z) => !ctx.blockedAt(x, z) && !streets.covering(x, z, M_ALL);
   for (const xz of new Set(streets.kerbed.filter((p) => p.kind === undefined).map((p) => p.xz))) {
     yield;
@@ -56,8 +56,9 @@ export function* placeSeats(ctx, streets) {
   const seats = [], pots = [], things = new Grid(8);
   let n = 0;
   const lines = streets.kerbed.filter((p) => p.kind === undefined && (p.setts === 'slabs' || p.setts === 'mixed') && p.len > 6);
-  const reach = lines.map((p) => [Math.min(p.ax, p.bx) - 12, Math.min(p.az, p.bz) - 12, Math.max(p.ax, p.bx) + 12, Math.max(p.az, p.bz) + 12]);
-  const near = (x, z) => reach.some(([a, b, c, d]) => x > a && x < c && z > b && z < d);
+  const reach = new Grid(40);
+  for (const p of lines) { const box = [Math.min(p.ax, p.bx) - 12, Math.min(p.az, p.bz) - 12, Math.max(p.ax, p.bx) + 12, Math.max(p.az, p.bz) + 12]; reach.insert(box, ...box); }
+  const near = (x, z) => reach.at(x, z).some(([a, b, c, d]) => x > a && x < c && z > b && z < d);
   for (const { kind, items } of [...ctx.posts, { kind: 'tree', items: ctx.trees?.list || [] }]) for (const { x, z } of items) {
     if (++n % 3000 === 0) yield;
     if (!near(x, z)) continue;

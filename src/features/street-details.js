@@ -5,9 +5,9 @@
 //  - kerbs, pavements and painted markings are merged per TILE and built lazily around the camera;
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { hash01 } from '../core/geo.js';
+import { hash01, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { streetIndex, along, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
+import { streetIndex, along, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
@@ -26,6 +26,7 @@ import { pathSign, pathSignFine, placePathSigns } from './street-path-signs.js';
 import { crossingLights, crossSignal, lampFigure, lampsOf, mayCross, phaseOf, placeCrossSignals } from './street-cross-signals.js';
 import { bollardStone, placeGates, placeSeats, potGeo, crownGeo, ivyGeo, seatGeo, tubGeo, TUBS, walkSign, walkSignFine } from './street-walks.js';
 import { ARSENAL, inInnerCity, onTorget } from '../core/street-stone.js';
+import { typeFor } from './shops/catalog.js';
 import { clearLens, dissolve } from '../core/lens-fade.js';
 import { likeMesh } from '../core/warm-programs.js';
 
@@ -45,7 +46,7 @@ export default {
   name: 'street-details',
   order: 50,
   async init(ctx) {
-    const [{ segments }, { points }] = await Promise.all([ctx.load('roads'), ctx.load('furniture')]);
+    const [{ segments }, { points }, { places }, { walls }] = await Promise.all([ctx.load('roads'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls')]);
     const group = new ctx.THREE.Group();
     group.name = 'street-details';
     ctx.scene.add(group);
@@ -58,6 +59,8 @@ export default {
     const state = (ctx.streetDetails = { done: false, laid: 0 }); // tram-platforms.js waits for this
     function* setup() {
       const streets = yield* streetIndex(ctx, segments);
+      streets.shops = new Grid(16); // from the map: ctx.shops comes later, and the paving may not change once tables stand on it
+      for (const [x, y, category] of places) if (typeFor(category, 0)) streets.shops.insert([x / 10, -y / 10], x / 10, -y / 10, x / 10, -y / 10);
       /** For tests: the lines of the street at x,z and its bike lanes, see bike-lanes.js. */
       state.paintAt = (x, z) => { const p = streets.nearest(x, z, 12, M_MAJOR); return p && { half: p.hw, lines: p.lines, bikes: p.bikes ?? [] }; };
       const crossings = yield* findCrossings(crossingPoints(points), streets, points.traffic_signals);
@@ -88,7 +91,7 @@ export default {
       yield;
       while (ctx.furniture && !ctx.furniture.done) yield true; // lamps and benches first: see elbow-room.js
       while (ctx.seating && !ctx.seating.done) yield true; // then the tables outside cafés
-      props = yield* createProps(ctx, group, streets, crossings, points, stone);
+      props = yield* createProps(ctx, group, streets, crossings, points, walls, stone);
       state.lightAt = props.lightAt; // for cyclists.js
       state.done = true;
     }
@@ -346,9 +349,16 @@ function wallAt(ctx, [x, z, ex, ez], from, to) {
   return best;
 }
 
-/** A house in the suburbs with a front garden: the pavement ends at its usual width and does not run on to the wall. */
 const GARDENS = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'bungalow']), SUBURBS = 1500; // m from Gustaf Adolfs torg, as in yards/plots.js
-const hasGarden = ({ ring, data }) => GARDENS.has(data?.c) && Math.hypot(ring[0], ring[1]) > SUBURBS;
+const SIDE_STREETS = new Set(['residential', 'unclassified']), FLATS = new Set(['apartments', 'residential', 'dormitory', null]), SHOP = 12; // m: the map puts a shop somewhere in its house
+/**
+ * A house in the suburbs with a front garden: the pavement ends at its usual width and does not run on to the wall. Villas always have one,
+ * flats in a side street if they stand further back than one strip of slabs (k) and the map has no shop there, by the wall at x,z.
+ */
+function hasGarden(streets, { ring, data }, p, k, x, z) {
+  if (Math.hypot(ring[0], ring[1]) <= SUBURBS) return false;
+  return GARDENS.has(data?.c) || (SIDE_STREETS.has(p.cls) && k > 1 && FLATS.has(data?.c) && !streets.shops.near(x, z, SHOP).some((s) => Math.hypot(s[0] - x, s[1] - z) < SHOP));
+}
 
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
@@ -390,7 +400,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
     const x1 = qx(far + k * STEP_W), z1 = qz(far + k * STEP_W);
     if (streets.covering(x1, z1, M_ALL)) break;
     const wall = ctx.blockedAt(x1, z1);
-    if (wall) return wall.kind === 'building' && !hasGarden(wall) ? state | (k << 3) : state | OPEN;
+    if (wall) return wall.kind === 'building' && !hasGarden(streets, wall, p, k, x1, z1) ? state | (k << 3) : state | OPEN;
   }
   return state | OPEN;
 }
@@ -642,19 +652,20 @@ function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }
 }
 const SHORT = 0.8; // m
 
-/** Stop lines before a crossing with lights: across the right-hand half, on both approaches. */
+/** Stop lines before a crossing with lights: across the right-hand half on both approaches, or the whole of a one-way street on the one that it has. */
 function stopLines(ctx, streets, { x, z, p }, wear, flat) {
-  if (p.hw < 3) return;
-  for (const dir of [1, -1]) {
+  if (p.hw < 3 && !KERBED.has(p.cls)) return;
+  const from = p.ow ? 0.25 - p.hw : 0.15, to = p.hw - 0.25;
+  for (const dir of p.ow ? [p.ow === 1 ? 1 : -1] : [1, -1]) {
     const ux = p.ux * dir, uz = p.uz * dir;
     const pt = (r, b) => { const px = x - uz * r - ux * b, pz = z + ux * r - uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + LIFT, pz]; };
     // Only for traffic coming towards the junction: the street must run straight on for a bit before the line.
     const straight = [3, 7, 11].every((b) => {
-      const [qx, , qz] = pt(p.hw / 2, b), o = streets.covering(qx, qz, M_MAJOR);
+      const [qx, , qz] = pt((from + to) / 2, b), o = streets.covering(qx, qz, M_MAJOR);
       return o && Math.abs(o.ux * p.ux + o.uz * p.uz) > 0.95 && !streets.unpainted(o, qx - ux * 0.01, qz - uz * 0.01);
     });
     if (!straight) continue;
-    wear.paint(flat, pt(0.15, 2.8), pt(p.hw - 0.25, 2.8), pt(p.hw - 0.25, 3.2), pt(0.15, 3.2), p.hw - 0.4, hash01(x));
+    wear.paint(flat, pt(from, 2.8), pt(to, 2.8), pt(to, 3.2), pt(from, 3.2), to - from, hash01(x));
   }
 }
 const MID_UV = Array(8).fill(PAVE.kerb[0] * 1.5 / PAVE.size);
@@ -673,7 +684,7 @@ function quad(out, a, b, c, d, nrm, col, uv) {
 }
 
 // ---------- Instanced furniture.
-function* createProps(ctx, group, streets, crossings, points, stone) {
+function* createProps(ctx, group, streets, crossings, points, walls, stone) {
   const { THREE } = ctx;
   const lambert = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const SHELTER = { gone: 1.6, half: [2, 0.8] }; // a shelter is in the way when the camera is nearly under its roof
@@ -838,6 +849,13 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
 
   // Stops: a pole everywhere, and a shelter where its footprint fits beside the street or track.
   const stops = [], shelters = [];
+  // The walls round the cemeteries are built later, up to a metre beside their line where a path runs along them. Five numbers a point, see cemetery-walls.js.
+  const wallLines = new Grid(20), WALL_ROOM = 1;
+  for (const { p } of walls) for (let i = 0; i + 5 < p.length; i += 5) {
+    const l = [p[i] / 10, -p[i + 1] / 10, p[i + 5] / 10, -p[i + 6] / 10];
+    wallLines.insert(l, Math.min(l[0], l[2]), Math.min(l[1], l[3]), Math.max(l[0], l[2]), Math.max(l[1], l[3]));
+  }
+  const atWall = (x, z) => wallLines.near(x, z, WALL_ROOM).some((l) => distSqToSegment(x, z, ...l) < WALL_ROOM ** 2);
   const bus = points.bus_stop || [];
   for (let i = 0; i < bus.length; i += 2) {
     if (i % 100 === 0) yield;
@@ -856,7 +874,7 @@ function* createProps(ctx, group, streets, crossings, points, stone) {
     for (const back of [0, 1.2, 2.4]) for (const a of [3, -3, 6, -6, 9, -9]) {
       if (open) break;
       const [sx, sz] = at(a, o + back), corners = [-2, -1, 0, 1, 2].flatMap((da) => [-0.8, 0.8].map((dd) => at(a + da, o + back + dd)));
-      if (!corners.every((q) => free(...q)) || !room.fits({ x: sx, z: sz, rot }, GLASS) || shelters.some((s) => Math.hypot(s.x - sx, s.z - sz) < 6)) continue;
+      if (!corners.every((q) => free(...q) && !atWall(...q)) || !room.fits({ x: sx, z: sz, rot }, GLASS) || shelters.some((s) => Math.hypot(s.x - sx, s.z - sz) < 6)) continue;
       open = [...corners, [sx, sz]].every((q) => !ctx.nearestRoad(...q, 0.75, WALKED));
       if (open || !spot) spot = { x: sx, z: sz, rot };
     }

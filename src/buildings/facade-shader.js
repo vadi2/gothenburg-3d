@@ -5,6 +5,7 @@
 //           on roofs: (metres along the eaves, metres up the slope, length and height of a row of roof windows or 0, 0)
 //   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors + 128 for windows close together, flags)
 import { ENTRANCES, DORMER, STEPS, FRESH, TIGHT, TIGHT_BAY, HOME } from './styles.js';
+import { ACROSS, BASICS } from './houses-across.js';
 
 const BOARD = (2.4 / 21).toFixed(5); // m, a board in the photo 'wood-panel'
 export const FACADE_PARS = /* glsl */ `
@@ -25,20 +26,10 @@ float fNook = 1.0;      // and how much of the sky reaches into it
 vec2 fCut = vec2(0.0);   // the same for the shape of the wall itself: joints cut into render
 float fSun = 1.0;       // how much of the wall's sunlight gets here: 0 in the shade of a lintel, over 1 on a jamb that faces the sun
 
-float fHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
-float fNoise(vec2 p) {
-  vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);
-  // fHash() of the four corners in one go, with the shared part worked out once: two thirds of the steps, the same numbers.
-  vec4 q = fract(vec4(i, i + 1.0) * vec4(0.1031, 0.1030, 0.1031, 0.1030)), x = q.xzxz, y = q.yyww, s = x + y, d = 2.0 * x * y + 33.33 * s;
-  vec4 c = fract((s + 2.0 * d) * (x + d));
-  vec2 row = mix(c.xz, c.yw, f.x);
-  return mix(row.x, row.y, f.y);
-}
-// The ragged edge of render that has come off, -0.18 to 0.18.
+${BASICS}// The ragged edge of render that has come off, -0.18 to 0.18.
 float fRagged(vec2 q) { return 0.2 * fNoise(q * vec2(2.3, 3.1)) + 0.1 * fNoise(q * 8.7) + 0.06 * fNoise(q * 27.0) - 0.18; }
 // Signed distance to a box and its anti-aliased coverage, where px is the size of a pixel in metres.
 float fBox(vec2 p, vec2 h) { vec2 d = abs(p) - h; return max(d.x, d.y); }
-float fCov(float d, float px) { return clamp(0.5 - d / px, 0.0, 1.0); }
 // A thin line, d from its middle and w half its width: thinner than a pixel, it covers only its share of it.
 float fHair(float d, float w, float px) { return fCov(abs(d) - w, px) * min(1.0, 2.0 * w / px); }
 // Roof windows in a row along the slope: vWall.z is the length of the row, which starts at u = 0, and vWall.w its height
@@ -205,47 +196,7 @@ vec3 fRoom(vec2 p, vec2 into, vec4 box, float id, bool office, float px, out flo
   return c * 1.5 / (1.0 + 0.45 * dot(away, away));
 }
 
-// The houses across the street, as a pane sees them: 17 m away, photographed fronts of 19 m (houses-across.js) in any order,
-// some the other way round, each with its own height and paint. a: 1 = house, 0 = the sky above it. px: metres to a pixel.
-vec4 fAcross(vec2 hit, float seed, float px) {
-  float at = hit.x / 19.0, k = floor(at), own = fHash(vec2(k, seed * 71.0)), x = at - k, lod = max(log2(px * 27.0), 0.0), edge = 0.5 * exp2(min(lod, 6.0)) / 512.0;
-  if (fract(own * 7.0) < 0.5) x = 1.0 - x;
-  float y = hit.y / (9.5 + 5.5 * fract(own * 13.0));
-  vec4 c = textureLod(uAcross, vec2((floor(own * 2.999) + clamp(x, edge, 1.0 - edge)) / 3.0, mix(1152.0 / 1584.0 + edge, 1.0, clamp(y, 0.0, 1.0))), lod);
-  vec3 paint = mix(vec3(1.08, 1.0, 0.84), vec3(1.0, 0.94, 0.92), fract(own * 29.0)) * (0.8 + 0.4 * fract(own * 41.0));
-  return vec4(c.rgb * paint, max(clamp(c.a * 2.0 - 1.0, 0.0, 1.0) * step(y, 1.0), step(hit.y, 0.0)));
-}
-
-// The street in front of them: pavement, asphalt, and cars parked on the far side. from: on the pane, high its height above the street.
-vec3 fStreet(vec3 front, vec2 from, vec2 hit, float high, float seed, float px) {
-  float down = hit.y - from.y;                                    // how far the line of sight falls on its way across
-  if (hit.y < 0.0) {
-    float out_ = 17.0 * high / max(-down, 0.01), along = mix(from.x, hit.x, out_ / 17.0), soft = px * 17.0 / max(high, 0.3) + 0.03;
-    float road = smoothstep(2.6 - soft, 2.6 + soft, out_) * (1.0 - smoothstep(14.4 - soft, 14.4 + soft, out_)), kerb = (1.0 - smoothstep(0.1, 0.1 + soft, abs(out_ - 2.5))) + (1.0 - smoothstep(0.1, 0.1 + soft, abs(out_ - 14.5)));
-    float worn = fNoise(vec2(along * 0.5, out_ * 1.3) + seed * 40.0);
-    front = mix(vec3(0.2, 0.195, 0.185), vec3(0.12, 0.122, 0.126), road) * (0.8 + 0.4 * worn) + 0.09 * min(kerb, 1.0);
-  }
-  vec2 p = mix(from, hit, 12.4 / 17.0); p.y += high - from.y;     // where it passes the sides of the cars
-  if (p.y < 1.6) {
-    float slot = p.x / 5.7 + seed * 9.0, own = fHash(vec2(floor(slot), seed * 53.0 + 2.0)), x = (fract(slot) - 0.5) * 5.7;
-    if (own < 0.62) {
-      px += 0.02; x *= fract(own * 57.0) < 0.5 ? 1.0 : -1.0;
-      float tall = 1.42 + 0.14 * fract(own * 23.0), pick = fract(own * 131.0), up = p.y / tall;
-      vec3 paint = pick < 0.3 ? vec3(0.03, 0.032, 0.036) : pick < 0.55 ? vec3(0.2, 0.21, 0.22) : pick < 0.75 ? vec3(0.34) : pick < 0.87 ? vec3(0.17, 0.025, 0.02) : vec3(0.03, 0.06, 0.13);
-      float bonnet = max(abs(x) - 2.15 + 0.5 * max(up - 0.45, 0.0), max(p.y - tall * (0.62 - 0.03 * x), 0.24 - p.y));
-      float cabin = max(max(x - 1.05 + 1.5 * (p.y - 0.8), -x - 1.95 + 0.7 * (p.y - 0.8)), max(p.y - tall + 0.03 * x * x, 0.7 - p.y));
-      float panes = max(max(x - 0.92 + 1.5 * (p.y - 0.8), -x - 1.75 + 0.7 * (p.y - 0.8)), max(p.y - tall + 0.12, 0.9 - p.y));
-      float wheel = length(vec2(abs(x + 0.05) - 1.32, p.y - 0.32));
-      front *= 1.0 - 0.6 * (1.0 - smoothstep(0.05, 0.35, p.y)) * smoothstep(-0.12, 0.0, p.y) * fCov(abs(x) - 2.1, 0.3);  // the shade under it
-      vec3 car = paint * (0.55 + 0.75 * smoothstep(0.3, 1.0, up)) + 0.06 * smoothstep(0.5, 0.62, up);
-      car = mix(car, vec3(0.035, 0.04, 0.045) + 0.1 * smoothstep(0.9, tall, p.y), fCov(panes, px) * (1.0 - fCov(abs(x + 0.35) - 0.04, px)));
-      front = mix(front, car, max(fCov(bonnet, px), fCov(cabin, px)));
-      front = mix(front, mix(vec3(0.015), vec3(0.2), fCov(wheel - 0.2, px)), fCov(wheel - 0.32, px));
-    }
-  }
-  return front;
-}
-
+${ACROSS}
 // What a pane mirrors along \`back\`: the sky, or the houses across the street with the road and parked cars before them.
 vec3 fMirror(vec3 back, vec3 nrm, vec2 at, float seed, float far, float px1, float bend) {
   #ifdef SKY_IN_GLASS
@@ -622,6 +573,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (style == 0 && doorBay > ${HOME - 1.5}) fGlow += vec3(1.0, 0.72, 0.42) * uNight * (luck > 0.99 ? vec3(min(1.3, base.g * 4.0)) : base * 0.24);
   bool tight = vFac.z > ${TIGHT - 0.5};
   float floors = max(vFac.z - (tight ? ${TIGHT}.0 : 0.0), 1.0);
+  bool piece = raised && style == 3 && blank == 15 && floors < 1.5; // a closed piece of wall, as districts/wall-art.js lays them: the cornice and the pipe are the house's
   vec2 p = vec2(u, v);
 
   // The wall's own axes: right, up, out. \`into\` is how far the line of sight moves along the wall for each metre it goes
@@ -794,6 +746,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   float shallow = 0.0, storey = 0.0;           // the ground at the uphill edge of this bay
   float lift = 0.0;                            // how far it stands above the door's floor there
   bool under = false, plinth = false;
+  float dressed_ = 0.0;                        // the cut stone round a cellar window
   if (v < 0.0 ? below > 0.0 : below < bw * 0.5 && below != 0.0 && v < 9.0 && style >= 1 && style <= 5) {
     float slope = abs(dFdx(u)) > abs(dFdy(u)) ? dFdx(below) / dFdx(u) : dFdy(below) / dFdy(u);
     shallow = below + slope * ((floor(u / bw) + 0.5) * bw - u) - abs(slope) * bw * 0.5;
@@ -817,7 +770,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     // cast concrete under halls; sawn slabs only in town, under new flats, and where the wall above is rough blocks itself.
     float own = fract(seed * 97.3);
     int foot = fresh || hewn || lower == 3 ? 7 : style == 5 || style == 6 ? 6 : style == 2 ? (own < 0.55 ? 5 : 7) : style == 3 || style == 7 ? (own < 0.85 ? 3 : 7) : own < (floors < 1.5 ? 0.2 : 0.6) ? 5 : 3;
-    vec3 granite = (foot == 3 ? vec3(0.215, 0.205, 0.185) * (0.7 + 0.6 * fract(seed * 29.0)) : vec3(0.27, 0.26, 0.24) * (0.9 + 0.2 * fract(seed * 29.0)));
+    vec3 granite = (foot == 3 ? vec3(0.235, 0.224, 0.202) * (0.75 + 0.6 * fract(seed * 29.0)) : vec3(0.27, 0.26, 0.24) * (0.9 + 0.2 * fract(seed * 29.0)));
     fRelief = 1.0;
     vec3 stone = v < 0.42 && photoOn < 1.0 && !fresh && (foot == 5 || foot == 7) ? fBricks(granite, vec2(u, v - 0.42), vec2(foot == 5 ? 0.75 : 1.15, v < 0.0 ? 0.42 : 0.84), 0.02, px) : granite;
     if (photoOn > 0.0) { stone = mix(stone, granite, photoOn); fRelief = mix(fRelief, 1.0, photoOn); }
@@ -877,6 +830,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         c = mix(c, inside, hole);
         shown *= 1.0 - hole * (1.0 - side); // the reveal is the same stone
       }
+      dressed_ = rim;
     }
   }
 
@@ -921,6 +875,37 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
           fTilt = mix(fTilt, bare.tilt * shown, gone); fNook = mix(fNook, mix(1.0, bare.occlusion, shown), gone);
         }
       }
+    }
+    // A rendered plinth takes the most of all: patchy paint, damp that climbs out of the pavement and leaves a pale edge of salt,
+    // splashed soil at the bottom, moss in some places. On every fifth house the render has come off in places, down to the stones,
+    // or to cast concrete under post-war ones.
+    if (plinth && kind == 3 && px1 < 0.2) {
+      float up = max(0.0, v + below), worn = fract(seed * 71.3), seen = shown * (1.0 - dressed_) * (1.0 - smoothstep(0.1, 0.2, px1)), foul = 0.6 * seen * smoothstep(-0.3, -0.05, v + below); // the ground may lie lower than the wall knows
+      vec2 q = vec2(u, v) + seed * 83.0; // not p, which jumps where the plinth climbs a step
+      float big = fNoise(q * vec2(0.7, 1.1)), small = fNoise(q * vec2(3.7, 5.3)), grit = px1 < 0.03 ? mix(fNoise(q * 34.0), 0.5, smoothstep(0.01, 0.03, px1)) : 0.5;
+      c *= 1.0 + seen * (0.3 * (big - 0.5) + 0.2 * (small - 0.5) + 0.35 * (grit - 0.5));
+      fTilt *= 1.0 + 0.9 * seen;
+      float loose = 0.62 * fNoise(q * vec2(0.55, 1.2) + 7.0) + 0.6 * worn + 0.12 * exp(-4.0 * up) - 0.05 * min(up, 4.0) - 0.99, gone = 0.0;
+      float edge = fRagged(q);
+      if (loose > -0.18) {
+        float soft = 0.005 + 0.4 * px1;
+        loose += edge;
+        float coat = smoothstep(-soft, soft, loose);
+        if (coat > 0.0) {
+          gone = smoothstep(-soft, soft, loose - 0.09) * seen;
+          float shade = clamp((edge - fRagged(q + vec2(0.0, 0.018))) * 45.0, 0.0, 1.0) * (1.0 - smoothstep(0.02, 0.05, px1));
+          vec3 cement = vec3(0.3, 0.285, 0.255) * photo.tint * (0.75 + 0.4 * small) * (1.0 - 0.5 * shade * (1.0 - smoothstep(0.015, 0.035, loose)));
+          Photo stones = photoFixed(style == 3 ? 6 : 5, q, dx, dy);
+          vec3 rubble = vec3(0.25, 0.235, 0.21) * stones.tint * (1.0 - (0.2 + 0.4 * shade) * (1.0 - smoothstep(0.1, 0.14, loose)));
+          c = mix(c, mix(cement, rubble, gone), coat * seen);
+          fTilt = mix(fTilt, stones.tilt * shown, gone); fNook = mix(fNook, mix(1.0, stones.occlusion, shown), gone);
+        }
+      }
+      float dry = up - 0.05 - 0.36 * big - 0.7 * edge; // metres above where the damp ends
+      c *= 1.0 - 0.3 * seen * (1.0 - smoothstep(-0.06, 0.02, dry));
+      c = mix(c, vec3(0.42, 0.41, 0.385), seen * (1.0 - gone) * 0.5 * smoothstep(0.42, 0.7, 0.55 * small + 0.45 * grit) * smoothstep(-0.03, 0.02, dry) * (1.0 - smoothstep(0.02, 0.16, dry)));
+      c = mix(c, vec3(0.085, 0.1, 0.035), foul * step(0.45, fract(seed * 19.7)) * smoothstep(0.5, 0.68, big + 0.25 * (small - 0.5)) * exp(-7.0 * up));
+      c = mix(c, vec3(0.13, 0.115, 0.09), foul * (1.0 - smoothstep(0.0, 0.07 + 0.12 * small, up)));
     }
     // Old paint comes off the boards in flakes, down to grey wood: on most houses hardly, on a few in whole patches, board by
     // board and most near the ground. The photo says in which order: the more orange its wood, the sooner it is bare.
@@ -1006,7 +991,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
 
     vec2 q = vec2(x, y - mid);
-    bool arched = half_.y > half_.x && (style == 7 || (oldHall && !door) || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5));
+    bool arched = half_.y > half_.x && (style == 7 || (oldHall && !door) || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5)
+      || (lower == 2 && ground && !door && abs(seed * 255.0 - 116.0) < 0.5)); // round tops in the brick under the boards, for the one look with this seed (ROUND in extrude.js)
     float d = fHole(q, half_, arched);
     float frameW = banded && !ground ? 0.015 : style == 5 ? (brick ? 0.07 : 0.04) : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : fresh ? 0.03 : 0.07;
     float far = smoothstep(0.35, 1.3, px1), bandNear = 1.0 - smoothstep(0.15, 0.5, px1);
@@ -1260,7 +1246,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (style == 1 || (style == 2 && floors > 2.5)) fMould(c, v, g0 - 0.11, g0 + 0.11, 0.09, trim, px.y, near);
     float cw = style == 2 ? 0.56 : 0.26;
     vec3 paint = stained ? base * 0.85 : style == 4 || style == 1 ? vec3(0.78, 0.76, 0.7) : trim;
-    if (v > H - 1.6 && !fresh) { // no cornice on houses drawn as new ones
+    if (v > H - 1.6 && !fresh && !piece) { // no cornice on houses drawn as new ones
       fMould(c, v, H - cw, H + 0.5, style == 2 ? 0.16 : 0.05, paint, px.y, near);
       if (style == 2) fMould(c, v, H - cw * 0.45, H + 0.5, 0.07, paint, px.y, near);
     }
@@ -1333,7 +1319,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
   }
   // ---- rainwater pipe down one corner, in sheet metal, with a bracket every other metre
-  if (style >= 1 && style <= 4 && u < 0.8 && L > 9.0 && near > 0.0 && v > 0.15 - below && v < H - 0.1) {
+  if (style >= 1 && style <= 4 && !piece && u < 0.8 && L > 9.0 && near > 0.0 && v > 0.15 - below && v < H - 0.1) {
     float a = (u - 0.24) / 0.055, r0 = 0.055;
     float body = fCov(abs(u - 0.24) - r0, px.x) * near;
     // Leaking joints and splashes at the foot have left the wall beside it dark.

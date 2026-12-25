@@ -1,0 +1,49 @@
+// The streets are as wide as measured (pipeline/street_widths.py), and nothing has taken that away again: the widths, the lanes and the setts are in the data, no
+// street changes its width in a square step where nothing joins it, none that is wider than usual runs into a house, and the lines
+// and the traffic agree about the lanes. No browser, a second. Usage: node tests/street-widths.mjs
+import { driveAt, laneCount, linesOf, ROAD_WIDTH, roadWidth, wornLanes } from '../src/core/road-width.js';
+import { OPEN_CLASSES } from '../src/core/passage-search.js';
+import { stoneStreet } from '../src/core/street-stone.js';
+import { openCity, readLayer } from './lib/sense.mjs';
+
+let bad = 0;
+const check = (what, ok, more = '') => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what} ${more}`); };
+const STREET = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
+const { segments } = readLayer('roads'), streets = segments.filter((s) => s.t === 'road' && STREET.has(s.c) && s.sc !== 'link' && !s.tu);
+const metres = ({ p }) => { let l = 0; for (let i = 0; i + 3 < p.length; i += 2) l += Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 10; return l; };
+const km = (list) => list.reduce((sum, s) => sum + metres(s), 0) / 1000;
+for (const [key, least] of [['w', 300], ['ln', 75]]) { const l = km(streets.filter((s) => s[key])); check(`streets with "${key}"`, l >= least, `${l.toFixed(0)} km, at least ${least}`); }
+{ const l = km(segments.filter(stoneStreet)); check('streets of setts', l >= 8, `${l.toFixed(1)} km, at least 8 (pipeline/street_setts.py)`); } // 10.1 on 25 December
+
+// Highways have slopes there (road-taper.js), other streets have not.
+const ends = new Map(), steps = [], STEPS = 25; // 15 on 24 December, most where a lane ends; 48 when bridges kept the usual width
+for (const s of segments) if (s.t === 'road' && ROAD_WIDTH[s.c] >= 5) for (const e of [0, s.p.length - 2]) { const k = `${s.p[e]},${s.p[e + 1]}`; if (!ends.has(k)) ends.set(k, []); ends.get(k).push(s); }
+for (const [k, [a, b, more]] of ends) {
+  if (!b || more || a === b || !STREET.has(a.c) || a.c !== b.c || !a.ow !== !b.ow || Math.abs(roadWidth(a) - roadWidth(b)) <= 2) continue;
+  const [x, y] = k.split(',');
+  steps.push(`${x / 10} ${-y / 10} ${a.n ?? a.c}: ${roadWidth(a)} and ${roadWidth(b)} m`);
+}
+check('square steps of more than 2 m in the kerb', steps.length <= STEPS, `${steps.length}, at most ${STEPS}: ${steps.join('; ')}`);
+
+const city = openCity({ buildings: readLayer('buildings').buildings, segments, water: readLayer('water').water }), hits = new Map();
+for (const s of streets) {
+  if (s.br || s.lv || !(s.w / 10 > ROAD_WIDTH[s.c])) continue;
+  for (let i = 0; i + 3 < s.p.length; i += 2) {
+    const ax = s.p[i] / 10, az = -s.p[i + 1] / 10, dx = s.p[i + 2] / 10 - ax, dz = -s.p[i + 3] / 10 - az, l = Math.hypot(dx, dz), off = s.w / 20 - 0.1;
+    for (let d = 0; d <= l; d += 2) for (const side of [-1, 1]) {
+      const x = ax + (dx * d - dz * off * side) / l, z = az + (dz * d + dx * off * side) / l;
+      for (const h of city.buildingsAt(x, z)) if (!h.b.mh && !OPEN_CLASSES.has(h.b.c) && !city.passages.has(h.i)) hits.set(h, `${x.toFixed(0)} ${z.toFixed(0)} ${s.n ?? s.c}`);
+    }
+  }
+}
+check('wide streets that run into a house', !hits.size, `${hits.size}: ${[...hits.values()].slice(0, 8).join('; ')}`);
+
+const lines = (s) => linesOf(s).map((l) => +l.off.toFixed(2)).join(), wide = (w, more) => ({ t: 'road', c: 'secondary', p: [0, 0, 1000, 0], w: w * 10, ...more });
+check('one lane has no line down its middle', lines(wide(5.5, { ow: 1 })) === '');
+check('two lanes one way have one line', lines(wide(7.8, { ow: 1, ln: 2 })) === '0');
+check('no more lanes than fit', laneCount(wide(5.5, { ln: 3 })) === 2);
+const onPaint = streets.filter((s) => (s.ow ? wornLanes(s).at : [driveAt(s)]).some((at) => linesOf(s).some((l) => Math.abs(l.off - at) < 0.9)));
+check('nobody drives on the line between two lanes', !onPaint.length, onPaint.slice(0, 5).map((s) => s.n ?? s.c).join('; '));
+const over = streets.filter((s) => s.w && !s.ow && driveAt(s) + 0.9 > roadWidth(s) / 2 + 0.2);
+check('cars keep off the pavement', !over.length, over.slice(0, 5).map((s) => s.n ?? s.c).join('; '));
+process.exit(bad ? 1 : 0);

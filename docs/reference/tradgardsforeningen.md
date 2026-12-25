@@ -3,6 +3,8 @@
 A clipped, flowery Victorian garden of 1842 between the moat and Nya Allén. **Since 24 December the game has the villa, the greenhouse, the fountains, the entrance houses and the restaurant. Left: dense trees, shrubs and beds.**
 Sources: [tradgard-air], [tradgard-fountain], [tradgard-gate], 2023 and 2026, and [tradgard] in [photos.md](photos.md), the county's care plan for the park, 2006, colour photos of 2005. The park has been worked on since, so beds and benches may stand differently. **Seen** = in a photo, (w) = written, (a) = assumed. Game: 5c85652, and e7b0a16 where it says so.
 
+**On a254ae0f, after #1300:** the belts by the moat and in the middle of the park are closed; along Nya Allén lawn still shows between the trees, and east of the Palm House stand single small trees.
+
 **Looked at again in Standard on 75996bf, after #759:** round the fountain at 497,260 a clipped hedge and a ring of round flower beds; loose groups of trees on the lawn and a double row along Nya Allén. Left: the ground still shows between the trees where the photo has closed belts, the web of thin paths east of the Palm House is still there, and the restaurant is still a tall slab, now under a pale green roof.
 
 **Built since, looked at in Standard on e7b0a16:** the villa (#715: ochre, porches, trained pears), the greenhouse (#715: white frames), fountains with jets (#718), entrance houses (#719). The table below keeps the older state in its last column.
@@ -30,7 +32,7 @@ Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with 
 - **A mixed border** along the lawn, knee to waist-high: dark red and pink flowers, some yellow, dark leaves.
 - **The gate** [tradgard-gate]: brick piers about 2 m high with **thick grey stone caps**, black iron gates with scrolls and gold-coloured details, over them an **arch of large pale grey single letters on two dark curved posts**, about 5 m up. To the left the gatehouse: ochre-brown planks laid lengthwise, orange tile roof. A white globe lamp on the low pier. Weeping trees right behind the gate, clipped round bushes in tubs.
 
-**Looked at again in Standard on 43847963**, from 655,335 at 45 m: a belt of trees along Nya Allén, another along the moat, dense groups on the lawns, the middle open, as in the photo. Left: the belts are one or two trees deep with ground showing between them, real 30 to 50 m and closed; east of the Palm House a web of thin paths with small single trees.
+**Looked at again in Standard on 43847963**, from 655,335 at 45 m: a belt of trees along Nya Allén, another along the moat, dense groups on the lawns, the middle open, as in the photo. Left: the belts are one or two trees deep with ground showing between them, real 30 to 50 m and closed; east of the Palm House a web of thin paths with small single trees. The same on 68a64dd1; the group south-east of the Palm House is the densest.
 
 ## What holds everywhere in the park
 - **Paths: fine crushed stone, pink-grey** `#c3a297` in sun, hard and even; in the game pale beige. The **grass edge is cut sharp** and stands a few cm higher (5 cm in old days, w).

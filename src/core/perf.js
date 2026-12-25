@@ -19,11 +19,11 @@
 import * as THREE from 'three';
 import { installSunShadow, swapSun } from './sun-shadow.js';
 import { SHADOW_LAYER, apparentSize, canCompact, compactInstances } from './perf-instances.js';
-import { skipHidden } from './skip-hidden.js';
+import { isIn, skipHidden } from './skip-hidden.js';
 import { splitTiles } from './tile-split.js';
 import { createSharpness } from './sharpness.js';
 import { depthFirst } from './depth-first.js';
-import { FAR, coarsen } from './far-models.js';
+import { FAR, coarse } from './far-models.js';
 import { HANDOVER, SIGHT, markTall } from './tall-fog.js';
 
 const TILE = 250;            // m, instances (merged geometry: tile-split.js)
@@ -51,10 +51,10 @@ export function optimiseScene(ctx, warm) {
 
   const tiled = [];  // {mesh, tiles, mask, same()}
   const culled = []; // {object, sphere, maxDist, mask, minDist}
-  const fine = [];   // meshes with userData.farVersion that wait for their far version
+  const fine = [];   // meshes with userData.farVersion whose far version has not been asked for yet
   const unmeasured = []; // of `culled`, those that may be tall
   const compacted = [];
-  const hidden = skipHidden();
+  const hidden = skipHidden(scene);
   const walls = depthFirst();
   const seen = new WeakSet();
   if (shadow) shadow.onCascade = (i, frustum) => { for (const c of compacted) c.cascade(i, frustum); };
@@ -99,23 +99,30 @@ export function optimiseScene(ctx, warm) {
       }
     }
   }
-  /** Makes the far versions, a little per frame. */
-  function* farVersions() {
-    while (fine.length) {
-      // The largest first: until then a tower beyond the fog is a pale patch in the sky.
-      const size = (o) => o.geometry.boundingSphere?.radius ?? 0;
-      const mesh = fine.splice(fine.reduce((best, o, i) => (size(o) > size(fine[best]) ? i : best), 0), 1)[0];
+  const made = []; // [family, its far versions]: from the worker, not yet in the scene
+  /** Has the far versions of all in `fine` made. */
+  function askForFar() {
+    // The largest first: until then a tower beyond the fog is a pale patch in the sky.
+    const size = (o) => o.geometry.boundingSphere?.radius ?? 0;
+    for (const mesh of fine.splice(0).sort((a, b) => size(b) - size(a))) {
       if (!mesh.parent || mesh.parent.userData.farVersion) continue; // window frames go together with their house
       const family = [mesh, ...mesh.children.filter((o) => o.userData.farVersion)];
       for (const { geometry: g } of family) if (!g.boundingSphere) g.computeBoundingSphere();
-      const made = yield* coarsen(family.map((o) => o.geometry));
+      ctx.background('far-models', coarse(family.map((o) => o.geometry)).then((far) => { made.push([family, far]); }));
+    }
+  }
+  /** Puts them into the scene, a little per frame. */
+  function* farVersions() {
+    while (made.length) {
+      const [family, versions] = made.shift();
+      if (!family[0].parent) continue; // taken away meanwhile
       const tall = new Set();
-      for (const [i, o] of family.entries()) if (yield* markTall(made[i] ?? o.geometry, o.matrixWorld, ctx.heightAt)) tall.add(o);
+      for (const [i, o] of family.entries()) if (yield* markTall(versions[i] ?? o.geometry, o.matrixWorld, ctx.heightAt)) tall.add(o);
       family.forEach((o, i) => {
         const entry = culled.find((c) => c.object === o);
-        if (entry && !made[i]) entry.tall = tall.has(o);
-        if (!made[i] || !entry) return; // no entry: cut into tiles, or without fog
-        const far = new THREE.Mesh(made[i], o.material), reach = FAR[ctx.quality];
+        if (entry && !versions[i]) entry.tall = tall.has(o);
+        if (!versions[i] || !entry) return; // no entry: cut into tiles, or without fog
+        const far = new THREE.Mesh(versions[i], o.material), reach = FAR[ctx.quality];
         far.name = 'far version';
         far.raycast = () => {};
         mirror(far, o);
@@ -171,7 +178,14 @@ export function optimiseScene(ctx, warm) {
     let changed = false;
     for (let i = culled.length; i-- > 0;) {
       const { object, sphere: { center, radius }, maxDist, mask, minDist = -Infinity, tall, early } = culled[i];
-      if (!object.parent) { culled.splice(i, 1); continue; }
+      if (!isIn(scene, object)) { // let go of it, or the memory fills up as one rides. As it was, in case it comes back
+        culled.splice(i, 1);
+        object.layers.mask = mask;
+        seen.delete(object);
+        if (object.name === 'far version') object.removeFromParent();
+        changed = true;
+        continue;
+      }
       const m = object.matrixWorld.elements, { x, y, z } = center; // written out, as this runs for thousands of tiles
       const dx = m[0] * x + m[4] * y + m[8] * z + m[12] - last.x, dy = m[1] * x + m[5] * y + m[9] * z + m[13] - last.y, dz = m[2] * x + m[6] * y + m[10] * z + m[14] - last.z;
       const scale = Math.sqrt(Math.max(m[0] * m[0] + m[1] * m[1] + m[2] * m[2], m[4] * m[4] + m[5] * m[5] + m[6] * m[6], m[8] * m[8] + m[9] * m[9] + m[10] * m[10]));
@@ -197,7 +211,14 @@ export function optimiseScene(ctx, warm) {
   let turn = 0; // the scene is looked through a little per frame, all of it about once a second
   ctx.onUpdate(() => {
     hidden.end(); // only if drawing the last frame failed
-    for (let i = tiled.length - 1; i >= 0; i--) if (!tiled[i].same()) untile(i);
+    for (let i = tiled.length - 1; i >= 0; i--) {
+      const { mesh, tiles, same } = tiled[i], gone = !isIn(scene, mesh);
+      if (same() && !gone) continue;
+      untile(i);
+      if (!gone) continue;
+      seen.delete(mesh);
+      for (const { object: t } of tiles) if (t.isInstancedMesh) t.dispose(); else t.geometry.dispose(); // what the graphics card has of it
+    }
     const roots = scene.children, some = Math.ceil(roots.length / 60);
     if (turn >= roots.length) turn = 0;
     const look = roots.slice(turn, turn + some);
@@ -206,7 +227,8 @@ export function optimiseScene(ctx, warm) {
     for (const o of roots) if (!known.has(o)) { known.add(o); look.push(o); }
     if (scan(look)) lastFog = -1;
     warm.step();
-    if (fine.length) making ??= farVersions();
+    if (fine.length) askForFar();
+    if (made.length) making ??= farVersions();
     if (unmeasured.length) measuring ??= tallOnes();
     even = !even && stats.farModels > 3; // the largest, then turn and turn about
     if (measuring && (even || !making)) { if (ctx.spare(() => measuring.next().done)) measuring = null; }

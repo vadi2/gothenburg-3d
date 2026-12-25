@@ -8,12 +8,12 @@ Photo [lindholmen-dock], April 2025 (a), and [lindholmen-air]. Karlatornet, the 
 
 | House | Real | In the game |
 |---|---|---|
-| **14829**, long side to the dock (69 m of zigzag) | **Four or five tall blocks of blue-green glass**, `#355972` to `#28475c`, each a step lower than the one before, all with a slightly sloping top. The upper floors hang out over **two darker floors set back**; a car road and parked cars in front. A dark, smooth house that mirrors the sky | Blue-green glass over two dark floors since T43's round on Lindholmen; still one height, a flat top and no overhang |
+| Navet, **14829**, long side to the dock (69 m of zigzag) | **Four pointed bays of blue-green glass**, `#355972` to `#28475c`, all of one height (26.0 to 26.2 m in the base map; they step down in the photo only because of the perspective). They hang out over **two darker floors set back**; a car road and parked cars in front | Built by hand (T43): `src/features/landmarks/navet.js` |
 | **14834**, south of it | Glass in a pale frame, green and brown planting on the roof (from the air) | Done: dark green glass, pale frame, planted roof |
-| **Hotel 14825** | Right: glass on the narrow side; the long side in **silvery panels with small windows spread unevenly**, `#637f9e` in blue shade | Level grey bands of windows; from the water the patchwork, the leaning end and the legs are missing: [more](klippan-karl-johansgatan-hotel.md) |
+| **Hotel 14825** | Right: glass on the narrow side; the long side in **silvery panels with small windows spread unevenly**, `#637f9e` in blue shade | Done (`src/features/landmarks/lindholmen-hotel.js`); the shore below it is left: [more](klippan-karl-johansgatan-hotel.md) |
 | Between the two | A **low brown house with bands of windows**, four floors | A red block |
 
-- **A wooden church in the water.** In the middle of the dock stands a sculpture: a small house with a pointed roof that grows into a **thin spire**, all in grey weathered planks, `#80786d`, no windows, about 4 m wide and 12 m high (a). About -1485,60 (a). Nothing in the game.
+- **A church of metal in the water.** In the dock near its western quay stands Kent Karlsson's "Tempel för tvivel och hopp" (1994): a small house with a pointed roof and, behind it, a **thin spire** you can see the sky through, all of expanded metal, grey-brown `#80786d`, 19 m high (goteborg.com, "Art along the river"). At -1529,1 (aerial photo of 2025). In the game: `src/features/dock-temple.js`.
 - **The north end of the dock is a deck of pale planks**, `#f0c98a` in sun, two low steps down to the water, over the whole width, with people sitting. In the game a stone quay with a green railing.
 - The east quay is concrete with a **row of timber benches**, no railing.
 
