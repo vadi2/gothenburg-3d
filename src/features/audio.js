@@ -346,6 +346,7 @@ function createCity(ctx) {
 
   let ground = { surface: 'asphalt', kerbed: true }, groundAge = Infinity;
   const isPath = (s) => PATHS.has(s.cls), isRoad = (s) => !PATHS.has(s.cls);
+  const ofSetts = (s) => stoneStreet(s) || !(settStreet(s) ?? 'pavers').startsWith('pavers'); // concrete pavers are smooth
   function look(x, z) {
     // Same stacking as roads.js: roads are drawn on top of paths, paths on top of plazas and grass.
     const on = (filter) => {
@@ -353,7 +354,7 @@ function createCity(ctx) {
       return r && r.dist <= r.seg.width / 2 + 0.3 ? r.seg : null;
     };
     const road = on(isRoad);
-    if (road) return { surface: road.bridge ? 'deck' : settStreet(road.way) || stoneStreet(road.way) ? 'sett' : 'asphalt', kerbed: road.cls !== 'cycleway' && road.cls !== 'service' };
+    if (road) return { surface: road.bridge ? 'deck' : ofSetts(road.way) ? 'sett' : 'asphalt', kerbed: road.cls !== 'cycleway' && road.cls !== 'service' };
     const path = on(isPath);
     if (path?.bridge) return { surface: 'deck', kerbed: false };
     if (path?.cls === 'pedestrian' || path?.cls === 'steps') return { surface: 'sett', kerbed: false };

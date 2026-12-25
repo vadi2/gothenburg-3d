@@ -39,6 +39,7 @@ check('comes back to the same place', b.mode === 'ride' && Math.hypot(a.x - b.x,
 check('keeps time and weather', Math.abs(b.time - 21.5) < 0.1 && !!b.rain);
 
 await page.evaluate(() => { const { ctx } = window.__game; ctx.mode = 'fly'; ctx.fly.dist = 420; ctx.fly.still = true; });
+await page.waitForFunction(() => document.documentElement.classList.contains('flying')); // then the words stand elsewhere: a click on its way there would miss
 await Promise.all([page.waitForNavigation(), page.click('#quality-switch button:has-text("Standard")')]);
 await ready();
 const c = await state();
