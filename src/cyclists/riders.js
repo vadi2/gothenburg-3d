@@ -38,6 +38,23 @@ function middle(r, out) {
   out[0] = x / LOOKS; out[1] = z / LOOKS;
 }
 
+/** The same `d` metres on: in a bend that is inside of the path's own line. */
+function ridden(r, d, out) {
+  let x = 0, z = 0;
+  for (let k = 0; k < 5; k++) { side(r, d + (BEND * k) / 4, out); x += out[0]; z += out[1]; }
+  out[0] = x / 5; out[1] = z / 5;
+}
+
+/** Metres that other is ahead of r on the way r takes, less than 0 behind; -Infinity on another path. Less than 8 both ways only on a loop of 16 m. */
+function lead(r, other) {
+  const i = r.route.indexOf(other.on);
+  if (i < 0) return -Infinity;
+  let d = other.s - r.s;
+  for (let k = 0; k < i; k++) d += r.route[k].len;
+  for (const e of other.route) { if (e === other.on) break; d -= e.len; }
+  return d;
+}
+
 /** open(edge): can that edge be ridden? r.on: the edge where r is, r.route and r.s begin a little behind. */
 export function newRider(edge, s, random, open = () => true) {
   const r = { route: [edge], on: edge, open, s: Math.max(0, s - MID), x: 0, z: 0, h: 0, v: 0, shift: 0, to: 0, limit: 99, sharp: 99, wait: 0, past: 0, over: 0, phase: 0, held: 0, stand: 0, crank: random() * 6.28, wheel: 0, roll: 0, push: true, height: null };
@@ -75,22 +92,35 @@ export function think(r, movers, cars, post, light = () => null) {
   }
   // Whoever and whatever is on the way, in metres ahead and to the right of the line that is ridden there: where paths join, that may lie elsewhere on the path than here.
   const same = r.route.every((e) => e.base === r.on.base);
-  const aside = (x, z, d) => { // d: metres ahead
+  const beside = (x, z, d) => { // d: metres ahead
     let base = same ? r.on.base * LOOKS : 0;
     if (!same) for (let k = 0; k < LOOKS; k++) { onRoute(r, d + (BEND * k) / (LOOKS - 1)); base += at.e.base; } // as in middle()
     onRoute(r, MID + d);
     return (at[0] - x) * at[3] - (at[1] - z) * at[2] - base / LOOKS;
   };
-  const sin = Math.sin(r.h), cos = Math.cos(r.h), met = [], passed = []; // passed: beside r or just behind, in the way of whoever moves over
+  const sin = Math.sin(r.h), cos = Math.cos(r.h), bend = r.limit < 99 || dx * sin + dz * cos < 0.7, met = [], passed = []; // bend: ahead, or r still has 45° to turn. passed: beside r or just behind, in the way of whoever moves over
   for (const m of movers) {
     let a = (m.x - r.x) * sin + (m.z - r.z) * cos;
     if (a > 26 || a < (m.who ? -2.4 : -1.4)) continue;
+    let aside = null; // m to the right of the line r rides, where that is in a bend
+    const ahead = bend && m.who ? lead(r, m.who) : 0;
+    if (a < 8 && ahead > LEVEL && ahead < 8) { // on the same way, also if they are beside r now
+      let least = Infinity;
+      ridden(r, 0, ends);
+      for (let d = 0, end = Math.max(a, 0) + 5; d < end; d += 0.7) {
+        const [x, z] = ends;
+        ridden(r, d + 0.7, ends);
+        const dx = ends[0] - x, dz = ends[1] - z, l = Math.hypot(dx, dz) || 1, far = Math.hypot(x - m.x, z - m.z);
+        if (far < least) { least = far; aside = ((x - m.x) * dz - (z - m.z) * dx) / l; }
+      }
+      if (least < 1.5) a = Math.hypot(m.x - r.x, m.z - r.z); else aside = null; // the way there is longer, but in a hairpin they touch long before its end
+    }
     if (a < (m.who ? (m.who.seed > r.seed ? -LEVEL : LEVEL) : 0.3)) { // side by side where paths meet: one of the two drops back, never both
-      const off = aside(m.x, m.z, a);
+      const off = beside(m.x, m.z, a);
       passed.push({ off, soon: off, room: m.room + ELBOW });
       continue;
     }
-    if (r.limit < 99 && a < 8) { // a bend ahead: whoever is behind it is as far away as the way there is long
+    if (aside === null && r.limit < 99 && a < 8) { // a bend ahead: whoever is behind it is as far away as the way there is long
       let least = Infinity;
       for (let d = 0, end = a + 3; d < end; d += 0.7) {
         side(r, MID + d, ends);
@@ -98,12 +128,14 @@ export function think(r, movers, cars, post, light = () => null) {
         if (far < least) { least = far; a = d; }
       }
     }
-    const off = aside(m.x, m.z, a), on = m.vx * at[2] + m.vz * at[3];
+    let off = beside(m.x, m.z, a);
+    const on = aside === null ? m.vx * at[2] + m.vz * at[3] : m.who.v; // m/s on the way r takes
+    if (aside !== null && Math.abs(aside) < Math.abs(off + r.shift)) off = aside - r.shift;
     if (a > 2.5 + Math.max(1, r.v - on) * 2.6) continue;
     const together = m.who && Math.cos(m.who.h - r.h) > 0.5;
     let soon = off; // where two paths run into one, whoever is level with r now is in its way a moment later
-    if (together && a < 3) soon = aside(m.x + m.vx * SOON, m.z + m.vz * SOON, a + on * SOON);
-    met.push({ a, off, soon, on, room: m.room + ELBOW, who: m.who, queues: together && m.who.held > 1 });
+    if (together && a < 3) soon = beside(m.x + m.vx * SOON, m.z + m.vz * SOON, a + on * SOON);
+    met.push({ a, off, soon, on, room: m.room + ELBOW, who: m.who, queues: (together || aside !== null) && m.who.held > 1 });
   }
   const stands = (a, shift) => { // is there a post or a wall `a` metres on, that far to the left?
     onRoute(r, MID + a);

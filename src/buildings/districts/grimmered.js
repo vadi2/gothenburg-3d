@@ -5,6 +5,7 @@ import { inside } from '../shapes.js';
 import { DISTRICTS } from '../../ui/map/districts.js';
 import { ROOFS } from './grimmered-roofs.js';
 import { EDGE } from './grimmered-edge.js';
+import { PANELS } from './grimmered-panels.js';
 import { CLOSED } from './rows.js';
 import { settleHouses } from './settle.js';
 import { LAMELLA, STONE, WOOD } from '../styles.js';
@@ -63,9 +64,9 @@ const NAMED = [
   [-3640, 3798, 'grimmeredPreschool'], [-3660, 3814, 'grimmeredPreschool'], [-3636, 3815, 'grimmeredPreschool'], [-3588, 3770, 'grimmeredPreschoolNew'],
 ];
 
-const WHITE = ['#eae7de', '#e6e4dc', '#ebe6d8', '#e3e2dd'];
+export const WHITE = ['#eae7de', '#e6e4dc', '#ebe6d8', '#e3e2dd'];
 // extrude.js mutes them, and turns a yellow greener than these into cream.
-const PAINT = {
+export const PAINT = {
   cream: ['#e6d9b8', '#e3d4b4'], yellow: ['#dfc182', '#e3c98f'], apricot: ['#d9a98a'], red: ['#8c4236', '#944a3c'], brown: ['#6f5442'], grey: ['#a9afb0', '#9ca3a5'],
   blue: ['#8fa3b5'], green: ['#4f6350'],
 };
@@ -131,6 +132,7 @@ export function settle(buildings, chance) {
   const colours = new Map(Object.entries(HOUSES).flatMap(([k, at]) => at.flatMap((x, i) => (i % 2 ? [] : [[`${x},${at[i + 1]}`, k]]))));
   const roofs = new Map(ROOFS.map(([x, z, text]) => [`${x},${z}`, text]));
   const edge = new Map(EDGE.map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
+  const panels = new Map(PANELS.map(([x, z, fields]) => [`${x},${z}`, fields]));
   const homes = [], garages = [];
   for (const b of buildings) {
     const r = b.r[0];
@@ -144,6 +146,7 @@ export function settle(buildings, chance) {
     if (seen) b.rs = shapeOf(seen.roof); // the photo goes before what a program made of the roof
     b.gables = seen?.roof ?? readAt(roofs, x, z) ?? (beyond(x, z) && r.length > 8 && b.ro === 'pitched' ? 'W' : undefined);
     b.attic = 1;
+    b.solar = readAt(panels, x, z);
     let k = seen?.wall ?? readAt(colours, x, z) ?? (beyond(x, z) ? 'unseen' : 'white');
     const j = chance(b);
     if (k === 'unseen') k = j < 0.72 ? 'white' : j < 0.83 ? 'cream' : j < 0.88 ? 'yellow' : j < 0.94 ? 'red' : 'grey'; // about as many of each as among the others; no brick, and grey for the rarer ones

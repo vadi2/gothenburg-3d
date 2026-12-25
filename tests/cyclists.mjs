@@ -101,9 +101,9 @@ function beside(r) {
   }
   check('of two side by side one falls back', !level, `${level} of ${pairs} are still inside each other after 3 s`);
   let near = Infinity;
-  for (const deg of [50, 80, 100]) for (const side of [1, -1]) for (const behind of [1, 2, 3]) for (const pace of [4.2, 5, 6]) { // somebody waits at a red light just round a corner
+  for (const deg of [50, 80, 100, 120]) for (const side of [1, -1]) for (const behind of [0, 1, 2, 3]) for (const pace of [4.2, 5, 6]) for (const from of [[59, 25], [50, 40], [40, 50]]) { // somebody waits at a red light just round a corner, or gets there just before
     const w = (deg * Math.PI) / 180, ex = side * Math.sin(w), ez = Math.cos(w), corner = { xz: Float32Array.from([0, 0, 0, 60, 600 * ex, 60 + 600 * ez]), cum: Float32Array.from([0, 60, 660]), len: 660, own: true, mid: 0, half: 1.3, base: 0.65, to: [] };
-    const beyond = (x, z) => x * ex + (z - 60) * ez, row = [59, 25].map((s, i) => Object.assign(newRider(corner, s, () => 0.5), { v: i * pace, seed: i }));
+    const beyond = (x, z) => x * ex + (z - 60) * ez, row = from.map((s, i) => Object.assign(newRider(corner, s, () => 0.5), { v: s === 59 ? 0 : pace, seed: i }));
     for (let f = 0; f < 1200; f++) {
       for (const r of row) {
         if ((f + 3 * r.seed) % 6 === 0) think(r, others(row, r), [], () => false, (x, z, dx, dz) => (beyond(x, z) > behind + 2 && dx * ex + dz * ez > 0.9 ? { green: false, phase: 0 } : null));
@@ -112,6 +112,19 @@ function beside(r) {
       near = Math.min(near, Math.hypot(row[0].x - row[1].x, row[0].z - row[1].z));
     }
   }
+  let stood = 0, corners = 0;
+  for (const deg of [80, 100, 110]) for (const side of [1, -1]) for (const gap of [3, 5, 7]) for (const half of [1, 2]) for (const first of [0, 1]) for (const pace of [4.2, 5, 6]) { // no light, and somebody ahead who rides on: no reason to stop
+    const w = (deg * Math.PI) / 180, corner = { xz: Float32Array.from([0, 0, 0, 60, side * 600 * Math.sin(w), 60 + 600 * Math.cos(w)]), cum: Float32Array.from([0, 60, 660]), len: 660, own: true, mid: 0, half, base: half / 2, to: [] };
+    const row = [45, 45 - gap].map((s, i) => Object.assign(newRider(corner, s, () => 0.5), { v: pace, seed: i ^ first }));
+    let least = pace;
+    for (let f = 0; f < 900; f++) {
+      for (const r of row) { if ((f + 3 * r.seed) % 6 === 0) think(r, others(row, r), [], () => false); move(r, 1 / 60, pace, () => 0.5); }
+      least = Math.min(least, row[1].v);
+    }
+    corners++;
+    if (least < 0.5) stood++;
+  }
+  check('nobody stops in a bend because of somebody who rides on', !stood, `${stood} of ${corners}`);
   check('nobody rides into somebody who waits round a corner', near > 0.6, `${near.toFixed(2)} m apart at least, limit 0.6`);
   let tight = Infinity, rows = 0, touching = 0;
   for (const [mid, half] of [[1, 1.3], [-1, 1.3], [0.6, 1], [1.5, 1.3], [-1.5, 1.3], [2, 1.3], [-2, 1.3]]) for (const behind of [0.5, 1.5, 3, 5]) for (const gap of [2, 3, 5]) for (const pace of [4.2, 5, 6]) { // a red light where a divided path runs on without a side for people on foot, so that the usual line jumps
