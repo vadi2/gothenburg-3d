@@ -124,6 +124,6 @@ python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and 
 ```
 The game loads small binary copies (`public/data/*.bin`); `npm run build` and `npm run dev` make those of the map layers when they start, with `pipeline/pack.py`.
 
-Controls — fly: WASD/QE/wheel, click a street to land. Ride: W/S, A/D, Shift sprint, drag or Q/E to look around, R reset to street, F fly.
+Controls — fly: WASD/QE/wheel, click a street to land. Ride: W/S, A/D, Shift sprint, drag or Q/E to look around, R reset to street, F or Esc fly. Click the clock to stop time, drag it to change the time.
 
 Data © Overture Maps Foundation and OpenStreetMap contributors (ODbL). See `public/credits.html` and `credits/`.

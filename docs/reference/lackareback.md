@@ -10,12 +10,14 @@ Houses: `pipeline/lackareback.json` (put in by `pipeline/krokslatt_sheds.py`), l
 - **Colours of roofs**: the same photo, in the tones of that of 2025 as in `roof_colours_molndal.py`. Shape of the roof (flat, with a ridge, in steps): by eye, group by group. Dark tiles
   are a plain grey, darker than was read: the outlines take in pale walls.
 - **Five of the six towers on Larssons berg have 5 floors** (OpenStreetMap, `building:levels`); the sixth, no. 2 at (4220, 4559), looks the same and has as many. Flats are from 2018 and have balconies (estate agents' lists). In 2021 the terraces up the hill were being built.
-- **Asphalt** by the towers, the small blocks, the school, the nursery and the home for the old: off the photo, `YARDS` in `pipeline/asphalt_yards.py`.
+- **Asphalt** by the towers, the small blocks, the school, the nursery and the home for the old: off the photo, `YARDS` in `pipeline/asphalt_yards.py`. The car parks at the four terraces, and the drive and yard of the
+  house in the wood at (3585, 4719), too. Between the terraces lies a playground of sand: its outline is off the photo, what stands on it is the game's.
 - Names and uses of streets and houses, OpenStreetMap: the villas stand on streets named after the post (Postmästaregatan, Brevbäraregatan, Vykortsgatan), Lackarebäckshemmet at (3430, 4620) is a
   home for the old, the long roofs round (4060, 4700) are Lackarebäcksskolan, (4133, 4565) is Stensjöns förskola, and the round roof at (4368, 4447) is a water reservoir.
 
 ## Guesses
 - **All heights except the five towers'**: from the kind of house and the length of its shadow. No height was measured: the city's survey ends at its border.
+- **The long house in the wood**, (3585, 4719), is set to 6.2 m: the ground rises by about 8 m across it, and at 5 m the hill hid nearly 2 m of its wall.
 - **All walls**: colour and material. No free photo from the street was found. The city of Mölndal has a guide to the terraces of Kristinedal (red brick, blue and white boards, 1964), but the
   map puts that name farther east, at (4527, 4577) and beyond the photo.
 - Doors stand where the game puts them, not where they are.
