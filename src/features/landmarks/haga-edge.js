@@ -140,9 +140,9 @@ function low(p, f, drop) {
   for (const t of [0.25, front.len - 0.25]) f.drains(front, t, -drop, EAVE - 0.2, { out: 0.1, hex: TRIM });
 }
 
-/** Sprängkullsgatan 7-13, 1886-89: one long red roof over four wooden houses, a bay window and a shingled hood at both ends. */
+/** Sprängkullsgatan 7-13, 1886-89: one long red roof over four wooden houses, a bay window under a steep hood of red sheet at both ends. */
 function row(p, f, drop) {
-  const RED = metal('#b0665a'), LOW = plaster('#bfae98'), JOINT = plaster('#9f8e79'), BOARDS = wood('#d3c8b2'), TRIM = wood('#c2b59d'), SASH = wood('#6a3029'), GREEN = wood('#a9aa94'), GTRIM = wood('#94907a'), SHINGLE = paint('#c9ae92', 'tile'), DOOR = wood('#5b2126'), ORANGE = paint('#d98a2b', 0), EAVE = 9.9, Z = 6;
+  const RED = metal('#b0665a'), LOW = plaster('#bfae98'), JOINT = plaster('#9f8e79'), BOARDS = wood('#d3c8b2'), TRIM = wood('#c2b59d'), SASH = wood('#6a3029'), GREEN = wood('#a9aa94'), GTRIM = wood('#94907a'), HOOD = metal('#a85f54'), DOOR = wood('#5b2126'), ORANGE = paint('#d98a2b', 0), EAVE = 9.9, Z = 6;
   const ring = [[-31.1, -20.6], [-20.9, -20.6], [-20.9, -4.4], [15.1, -5], [14.9, -20.9], [31, -21.2], [31, 3.7], [28.4, 6], [-28.4, 6], [-31, 3.7]], E = edges(ring), [, , , , northBack, north, , front, , south] = E;
   const wing = [[-4.3, -25.5], [14.8, -25.6], [14.9, -15.5], [5.3, -15.5], [5.5, -4.8], [-4.6, -4.8]];
   // The boards change colour towards the north end; everything below the band is plaster.
@@ -192,8 +192,8 @@ function row(p, f, drop) {
     if (door) f.window(cx, cz, ...n, 0.1, 1.3, 2.75, { ...o, glass: DOOR, bar: DOOR, bars: [1, 0], panes: true }); else f.window(cx, cz, ...n, 1.1, 1.2, 1.7, { ...o, sill: 0.12, bars: [2, 1] });
     for (const s of [-1.35, 1.35]) f.block(cx + n[1] * s, cz - n[0] * s, ...n, 0.4, -drop, 2.95, 0.12, LOW);
     const base = corner(cx, cz, n, [[-1.85, -2.6], [1.85, -2.6], [1.85, 0.75], [-1.85, 0.75]]);
-    hood(p, base, EAVE + 0.12, [[1, 0], [0.92, 0.25], [0.42, 4.1]], SHINGLE); hood(p, base, EAVE + 4.2, [[0.4, 0], [0.5, 0.12], [0.5, 0.4], [0.42, 0.5], [0.42, 0.62], [0.01, 0.66]], metal('#b98468'));
-    f.dormer(cx + n[0] * 0.55, cz + n[1] * 0.55, ...n, EAVE + 0.35, 1.35, 1.1, 1.5, o.frame, SHINGLE, { arch: 0.4, sill: 0.1, trim: 0.55, rise: 0.4, bar: SASH, frame: o.frame });
+    hood(p, base, EAVE + 0.12, [[1, 0], [0.92, 0.25], [0.42, 4.1]], HOOD); hood(p, base, EAVE + 4.2, [[0.4, 0], [0.5, 0.12], [0.5, 0.4], [0.42, 0.5], [0.42, 0.62], [0.01, 0.66]], metal('#7f453e'));
+    f.dormer(cx + n[0] * 0.55, cz + n[1] * 0.55, ...n, EAVE + 0.35, 1.35, 1.1, 1.5, o.frame, HOOD, { arch: 0.4, sill: 0.1, trim: 0.55, rise: 0.4, bar: SASH, frame: o.frame });
   };
   tower(E[8], south1, BOARDS, true); tower(E[6], north1, GREEN, false);
 }
