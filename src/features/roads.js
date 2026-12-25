@@ -51,7 +51,7 @@ export default {
         const taper = tapers.has(s) ? tapered(s, xz, tapers.get(s)) : null; // never a deck: lines is just [xz]
         const w = roadWidth(s), setts = settStreet(s), rows = setts ? 0 : carriagewayRed(s); // of a carriageway: 0 for asphalt
         const isPath = PATHS.has(s.c) || (setts && walkingOnly(s)); // ends where the asphalt of another street begins
-        const climbs = !s.br && (s.c === 'cycleway' || (s.c === 'path' && !!s.w)); // a path for bikes, also one of slabs or gravel: by a kerb it lies ctx.pathRise higher
+        const climbs = !s.br && (s.c === 'cycleway' || (s.c === 'path' && !!s.w)); // a path of known width (for bikes, or measured in a park): by a kerb it lies ctx.pathRise higher
         const top = climbs && isPath ? SLAB_Y : isPath ? PATH_Y : (s.c === 'cycleway' ? CYCLE_Y : ROAD_Y) + y; // a path on a deck must not cover the streets there
         const color = s.c === 'cycleway' ? cycle : s.c === 'pedestrian' ? plaza : asphalt;
         for (const line of lines) {

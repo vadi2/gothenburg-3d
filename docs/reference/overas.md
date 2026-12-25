@@ -50,7 +50,7 @@ A fence more than 25 m from any villa (along the tramway, schools, sports ground
 
 ## Garages, sheds and heights
 82 garages, sheds and parts of houses that the map lacks are in `pipeline/missing_houses.json` for the two districts: outline and roof edge measured (base map), each one looked up on the photo of 2025; those under trees that do not show were left out. Their walls hardly show: colours guessed, and that low ones are at least 2 m
-and garages at most 3.2 m high. Most of them stand in the gardens of the white quarter in Kärralund. 54 roofs over a patio, a door or cars (the map's "Skärmtak", 2 to 4.4 m over the scanned ground) stand on posts; what they are made of is a guess. The row at 3319,369, 145 m² and 2.9 m high,
+and garages at most 3.2 m high. Most of them stand in the gardens of the new quarter in Kärralund. 54 roofs over a patio, a door or cars (the map's "Skärmtak", 2 to 4.4 m over the scanned ground) stand on posts; what they are made of is a guess. The row at 3319,369, 145 m² and 2.9 m high,
 has a flat grey roof and parking places in front of its south side (seen): garages (a). Three plots that are empty in 2025 (2228,182; 2346,27; 2945,609) no longer have a house.
 **Heights** of the 1,109 houses with one clear outline in the base map: the game's eaves differ from the measured ones by 0.1 m in the middle case. Where they differ by more than 1.5 m, mostly on Prospect Hill's west slope, it is the ground of the game that lies too low (5 m at 1740,860 and 1820,620), not the house.
 
