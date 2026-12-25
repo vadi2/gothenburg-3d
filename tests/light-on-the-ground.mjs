@@ -1,5 +1,5 @@
 // At night light falls on whatever is there: also on what rises above the ground, such as a step. It was a sheet over the ground, cut off in a straight line there.
-// A pale board, lying higher than those sheets did, in the beam of the bike and under a street lamp, against the same board in the dark, as they end up on the screen.
+// A pale board, lying higher than those sheets did, in the beam of the bike (tilted) and under a street lamp (flat), against the same board in the dark, as they end up on the screen.
 // Build first (npm run build). Usage: node tests/light-on-the-ground.mjs
 import { cityPage } from './lib/city-page.mjs';
 
@@ -18,7 +18,8 @@ try {
     scene.add(board);
     // Most things in Standard are the first, the streets of Cinematic the second. What counts is the darker of the two.
     const materials = [new THREE.MeshLambertMaterial({ color: '#a8a49c' }), new THREE.MeshStandardMaterial({ color: '#a8a49c', roughness: 1 })];
-    const at = (x, z) => Math.min(...materials.map((m) => { board.material = m; return seen(x, z); }));
+    // tilt: towards a rider south of it, like the slope or the step that is lit. Lying flat 0.6 m up it may be higher than the lamp, which is 0.4 m above a lawn.
+    const at = (x, z, tilt = 0) => { board.rotation.x = tilt; return Math.min(...materials.map((m) => { board.material = m; return seen(x, z); })); }, TILT = Math.PI / 4;
     const seen = (x, z) => {
       board.position.set(x, ctx.heightAt(x, z) + STEP, z); board.updateMatrixWorld();
       eye.position.copy(board.position).setY(board.position.y + 1); eye.up.set(0, 0, -1); eye.lookAt(board.position); eye.updateMatrixWorld();
@@ -37,21 +38,22 @@ try {
     for (let i = 0; i < heads.length && rows.length < 3; i += 3) {
       const x = heads[i], z = heads[i + 2], away = 55;
       if (Math.hypot(x - 480, z - 760) > 1500 || lampsWithin(x, z, 20) > 1 || heads[i + 1] - ctx.heightAt(x, z) > 9) continue;
-      if (!level(x, z) || !level(x, z + away) || lampsWithin(x, z + away, 22) || ctx.blockedAt(x, z + away)) continue;
+      if (!level(x, z) || !level(x, z + away) || lampsWithin(x, z + away, 22)) continue;
+      if ([[1.5, 1.5], [0, away - 4], [0, away], [0, away + 4]].some(([dx, dz]) => ctx.blockedAt(x + dx, z + dz))) continue; // the bike and the board, not in a house
       if (rows.some((r) => Math.hypot(r.x - x, r.z - z) < 200)) continue;
       player.spawn(x, z + away, Math.PI); // the lamp is ahead, north
       step(20);
       const { position: p, heading: h } = player, on = (d) => [p.x + Math.sin(h) * d, p.z + Math.cos(h) * d];
-      rows.push({ x: Math.round(x), z: Math.round(z), lit: at(x + 1.5, z + 1.5), beam: at(...on(4)), behind: at(...on(-4)) });
+      rows.push({ x: Math.round(x), z: Math.round(z), lit: at(x + 1.5, z + 1.5), dark: at(...on(-4)), beam: at(...on(4), TILT), behind: at(...on(-4), TILT) });
     }
     ctx.mode = 'fly'; player.model.visible = false; step(2);
-    const off = at(player.position.x + Math.sin(player.heading) * 4, player.position.z + Math.cos(player.heading) * 4);
+    const off = at(player.position.x + Math.sin(player.heading) * 4, player.position.z + Math.cos(player.heading) * 4, TILT);
     scene.remove(board); board.geometry.dispose(); materials.forEach((m) => m.dispose());
     sky.setTime(was.time); player.spawn(was.x, was.z, was.heading); ctx.mode = was.mode; player.model.visible = was.mode === 'ride'; step(2);
     return { rows, off };
   }, STEP);
   check('there are three lamps to look at', rows.length === 3, rows.map((r) => `${r.x} ${r.z}`).join(', '));
-  check(`a step under a street lamp is lit`, rows.every((r) => r.lit >= r.behind + BRIGHTER), rows.map((r) => `${r.lit} of 255, in the dark ${r.behind}, at ${r.x} ${r.z}`).join('; '));
+  check(`a step under a street lamp is lit`, rows.every((r) => r.lit >= r.dark + BRIGHTER), rows.map((r) => `${r.lit} of 255, in the dark ${r.dark}, at ${r.x} ${r.z}`).join('; '));
   check(`a step in the beam of the bike is lit`, rows.every((r) => r.beam >= r.behind + BRIGHTER), rows.map((r) => `${r.beam} of 255, behind the bike ${r.behind}`).join('; '));
   check('from the air there is no beam where the bike was', off <= rows.at(-1).behind + 5, `${off} of 255, behind the bike ${rows.at(-1).behind}`);
   const errors = await city.errors();
