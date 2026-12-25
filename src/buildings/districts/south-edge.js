@@ -29,6 +29,16 @@ const TOWER_TOP = [{ at: [2594.7, 4372.9, 2614, 4371.6, 2614.7, 4388.2, 2595.6, 
 const SKYLIGHTS = [{ at: [3016.8, 4332.4, 3020.9, 4331.7, 3025.4, 4362.1, 3021.3, 4362.8], skin: 'glass', rise: 1, walls: 0.4 }, { at: [3026.8, 4330.2, 3030.8, 4329.5, 3035.1, 4360.1, 3031.2, 4360.8], skin: 'glass', rise: 1, walls: 0.4 }, { at: [3036.6, 4328.3, 3040.2, 4327.5, 3044.7, 4358, 3041.1, 4358.7], skin: 'glass', rise: 1, walls: 0.4 }];
 const SHOP_LIGHTS = [{ at: [2582.1, 4502.8, 2610, 4500.9, 2610.4, 4504.3, 2582.5, 4506.3], skin: 'glass', rise: 0.6, walls: 0.3 }, { at: [2583, 4513.1, 2610, 4511.1, 2610.4, 4514.2, 2583.4, 4516.2], skin: 'glass', rise: 0.6, walls: 0.3 }];
 
+// The deck for cars on the roof at 2535, 4360: lines of its bays, by the photo of 2021 moved back to the walls by how far that leans. A row: where it begins and ends on one side, then on the other; how many bays.
+const BAYS = [[2547.8, 4320.4, 2552.9, 4388, 2557.1, 4387.7, 2552.2, 4320.1, 28], [2531.5, 4327.4, 2536, 4393, 2540.6, 4392.6, 2536.3, 4327.4, 26], [2537, 4327.2, 2541.3, 4392.5, 2545.9, 4392.2, 2541.5, 4327.2, 26], [2519.4, 4331.5, 2522.4, 4371, 2527, 4370.7, 2524.6, 4331.2, 16], [2524, 4394.3, 2524.4, 4399.2, 2529, 4399, 2528.7, 4394.1, 2]];
+const DECK = [
+  ...BAYS.map(([ax, az, dx, dz, cx, cz, bx, bz, rows]) => ({ at: [ax, az, bx, bz, cx, cz, dx, dz], skin: 'white', walls: 0.03, rows, fill: 0.04 })),
+  { at: [2518.5, 4336.5, 2519, 4336.5, 2522.6, 4394.5, 2522.1, 4394.5], skin: 'light', walls: 1 }, // the edge of the strip along the west side
+  { at: [2522.7, 4372.3, 2526.8, 4372, 2527.6, 4384.6, 2523.4, 4384.9], skin: 'tarred', walls: 1.8 }, // plant
+  { at: [2523.6, 4373.2, 2526, 4373, 2526.7, 4383.8, 2524.3, 4384], skin: 'dark', walls: 2.1, rows: 9, fill: 0.7 },
+];
+const stairs = (h, ring) => ({ ring, h, wall: '#8f969b', gable: '#8f969b', blind: 1, cap: '#8f969b', noPlant: 1 });
+
 export const LOOKS = {
   // On the slope: square houses of five or six floors under green roofs, turned to the corner, and the long house at its foot with balconies to the west.
   sePoint: { style: LAMELLA, walls: ['#d9d8d2'], roof: 'flat', fresh: 1, felt: SEDUM, cap: '#4a4744', noPlant: 1 },
@@ -63,6 +73,11 @@ export const LOOKS = {
   seGreen: office(['#d5d8cd'], { felt: '#a9bba6', cap: '#c6d2c2', noPlant: 1 }),
   seCanopy: { style: INDUSTRY, walls: ['#d5d1c0'], blind: 1, gable: '#d5d1c0', roof: 'flat', felt: '#c9c4b2', cap: '#d5d1c0', noPlant: 1 },
   seDeck: hall(['#a9aaa6'], { felt: '#a3a19d', cap: '#b9bab6', noPlant: 1 }),
+  // Its open sides as in parking-west.js: dark between bands of concrete.
+  seDeckOpen: {
+    style: INDUSTRY, plain: 1, blind: 1, paved: 1, street: 1, hall: 4, walls: ['#3b3c3c'], gable: '#3b3c3c', bands: { col: '#a9aaa6', from: 0, to: 0.4 }, roof: 'flat', deck: ['#a3a19d'], cap: '#b9bab6', board: 1, noPlant: 1, works: DECK,
+    tower: [stairs(14.8, [2518.6, -4322.6, 2523.9, -4322.3, 2524.4, -4329.8, 2518.9, -4330]), stairs(14.8, [2553.3, -4392.4, 2556.7, -4392.2, 2557.1, -4399, 2553.7, -4399.2])],
+  },
 
   seShop: hall(['#b4b5b2'], { felt: GREY }),
   seShopEast: hall(['#c9c4b8'], { felt: GREY }),
@@ -90,7 +105,8 @@ const HOUSES = {
   seTiled: [[2648.3, 4201.9], [3142.8, 4335.4]],
   seLong: [[2557.9, 4254.6]],
   seK21: [[2591.6, 4253.8]],
-  seDeck: [[2534.9, 4360], [2964.6, 4611.9]],
+  seDeck: [[2964.6, 4611.9]],
+  seDeckOpen: [[2534.9, 4360]],
   seHotelMid: [[2601.6, 4345.9]],
   seHotelLow: [[2587.2, 4352.4]],
   seTower: [[2604.1, 4381.2]],
@@ -123,4 +139,8 @@ const HOUSES = {
   seBlock: [[3109.3, 4490.4], [3018.7, 4516.4], [3048.3, 4513.3], [3076.7, 4514], [3033.8, 4519.2], [3061.9, 4517.4]],
 };
 
-export const settle = (buildings) => settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look])), LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look])), LOOKS);
+  for (const b of buildings) if (b.look === 'seDeckOpen') b.rc = undefined; // `deck` instead of the colour in the layer 'roofs'
+  return found;
+}

@@ -12,6 +12,10 @@ const MAPPED = [
 const BY_HAND = [
   [2699.3, 2118.7], [2804.6, 2232.3], [2580.2, 2099.8], [2648.2, 1798.7], // villas in Skår
   [2498.9, 2982.8], [2744.8, 3676.9], // the office by the motorway, a hall at Flöjelbergsgatan
+  [2569, 4431.1], [2561, 4492.5], [2545, 4400.2], // shops and the parking deck at the southern edge: where they were, now on the ground
+  [2746.3, 4382.9], [2754, 4413.4], [3045.9, 4444.2], // a white hall and an office there: the same
+  [2121.9, 3849.7], // a villa at Krokslätt: past the shed that stood before its door
+  [2542.8, 4080.4], [2516.6, 4046.8], [2523.8, 4025.1], // the school at Krokslätts Fabriker: three free walls, not the one behind the glazed restaurant
 ];
 
 export const LOOKS = {};
