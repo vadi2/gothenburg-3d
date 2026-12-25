@@ -25,23 +25,23 @@ const SIDES = [
   [[2940.5, 758.2], [2959.9, 794.4], 9.3, [[0, 1.8], [12.3, 15.1], [25.9, 28.6], [39.1, 41.1]], 'bed'],
   [[2969.6, 789.3], [2950.2, 752.8], 4.5, [[0, 1.2], [6.1, 8], [12.8, 14.8], [19.6, 21.6], [26.4, 28.4], [33.2, 35.2], [39.7, 41.3]], 'paved'],
 ];
-const LEAST = 1.5, SHARED = 7.4, HIGH = 1.8, INSIDE = 0.3; // m: the narrowest court; from here on it is two homes' and has a wall in the middle; how high that is; how far in front of the house it begins
+const LEAST = 1.5, HOMES = 6, HIGH = 1.8, INSIDE = 0.3; // m: the narrowest court; homes in every row, all as wide; m: how high the walls between them are, how far in front of the house they begin
 const LAWN_FROM = 0.52, BED = [1.1, 0.6]; // of the depth: where the grass begins; a bed's least radius (m), and how far out its middle lies (of the depth)
 
 const paving = [], beds = [], walls = [];
 for (const [[ax, az], [bx, bz], deep, sheds, kind] of SIDES) {
   const long = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / long, uz = (bz - az) / long;
   const at = (u, v) => [ax + ux * u - uz * v, az + uz * u + ux * v];
-  const out = kind === 'lawn' ? deep * LAWN_FROM : deep;
+  const out = kind === 'lawn' ? deep * LAWN_FROM : deep, borders = Array.from({ length: HOMES - 1 }, (_, i) => ((i + 1) * long) / HOMES);
   let from = 0;
   for (const [start, end] of [...sheds, [long, long]]) {
     if (start - from > LEAST) {
       paving.push([at(from, 0), at(start, 0), at(start, out), at(from, out)]);
-      const homes = start - from > SHARED ? 2 : 1, wide = (start - from) / homes;
-      if (homes === 2) walls.push([HIGH * 10, ...[at(from + wide, INSIDE), at(from + wide, deep)].flatMap(([x, z]) => [x * 10, -z * 10])]);
-      if (kind === 'bed') for (let i = 0; i < homes; i++) {
-        const r = BED[0] + 0.15 * (beds.length % 3);
-        beds.push(Array.from({ length: 12 }, (_, k) => at(from + (i + 0.5) * wide + r * Math.cos((k * Math.PI) / 6), deep * BED[1] + r * Math.sin((k * Math.PI) / 6))));
+      const own = borders.filter((u) => u > from + LEAST && u < start - LEAST), ends = [from, ...own, start];
+      for (const u of own) walls.push([HIGH * 10, ...[at(u, INSIDE), at(u, deep)].flatMap(([x, z]) => [x * 10, -z * 10])]);
+      if (kind === 'bed') for (let i = 0; i + 1 < ends.length; i++) {
+        const r = BED[0] + 0.15 * (beds.length % 3), mid = (ends[i] + ends[i + 1]) / 2;
+        beds.push(Array.from({ length: 12 }, (_, k) => at(mid + r * Math.cos((k * Math.PI) / 6), deep * BED[1] + r * Math.sin((k * Math.PI) / 6))));
       }
     }
     from = end;
