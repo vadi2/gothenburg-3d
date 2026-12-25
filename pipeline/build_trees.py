@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/extract_overture.py data-raw land land_cover land_use
        python3 -I pipeline/build_trees.py data-raw public/data
 
 Writes trees.json and its packed twin trees.bin:
-  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple", "poplar" (by hand: HORNBEAMS, MAPLES, POPLARS) | "pollard", "low" (ROWS) | "old" (ANCIENT) | "alder" (at the very edge of water: alders(), RIVERSIDE) | "any" (not mapped)
+  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple", "poplar" (by hand: HORNBEAMS, MAPLES, POPLARS) | "pollard", "low", "gean", "lime" (ROWS) | "old" (ANCIENT) | "alder" (at the very edge of water: alders(), RIVERSIDE) | "any" (not mapped)
   woods: [{r: rings}]               forest and wood, which are only partly mapped tree by tree. After the mapped ones come
                                     those that only satellites have seen (ESA WorldCover 2021, 10 m), see seen_from_space()
 Mapped tree rows become single trees where nobody has drawn those one by one.
@@ -108,9 +108,12 @@ MAPLES = [(-909.6, -2752.0), (-918.5, -2751.0)]
 # Bjurslätts Torg: tall and as narrow as poplars, some 5 m wide, by their shadows in the city's aerial photo of 2025; mapped, but not as what they are
 POPLARS = [(-2394.4, 2484), (-2394.8, 2479.2), (-2392.8, 2473.6), (-2390.4, 2468.8), (-2378.8, 2462.4), (-2367.2, 2464.4), (-2358.8, 2485.6), (-2357.6, 2479.6)]
 # Rows of one shape (y north): Östra Hamngatan's limes, cut back to the same knots (docs/reference/stora-nygatan-ostra-hamngatan.md), and the low, broad
-# trees before the ground floors on both sides of the stops at Kungsportsplatsen
+# trees before the ground floors on both sides of the stops at Kungsportsplatsen. Olskroken, from the city's aerial photo of 2025 and docs/reference/margarine-works.md:
+# the cherries on the north side of Ejdergatan, crown to crown, and the six large ones of Svangatan's limes. The canopy map has the cherries uneven and mostly too low, and hardly sees the limes.
 ROWS = [("pollard", shapely.Polygon([(74, -100), (104, -98), (155, -290), (140, -320), (130, -320)])),
-        ("low", shapely.Polygon([(168, -312), (194, -302), (204, -358), (192, -362), (168, -330)])), ("low", shapely.Polygon([(143, -344), (152, -342), (178, -380), (168, -386)]))]
+        ("low", shapely.Polygon([(168, -312), (194, -302), (204, -358), (192, -362), (168, -330)])), ("low", shapely.Polygon([(143, -344), (152, -342), (178, -380), (168, -386)])),
+        ("gean", shapely.LineString([(2193, 1515), (2302, 1496.3)]).buffer(3)),
+        *(("lime", shapely.LineString(p).buffer(2.5)) for p in ([(2223, 1428), (2232, 1426.5)], [(2246, 1424), (2256, 1422.5)], [(2271, 1420), (2272, 1419.5)], [(2287, 1418), (2288.5, 1417.5)]))]
 OLD = [(-2880, -381), (-2884, -389), (-2893, -369), (-2894, -380), (-2953, -282), (-2956, -276), (-2955, -266)]
 # Plikta, the playground in Slottsskogen (docs/reference/playgrounds-and-small-places.md): the closed wood on the slope behind it, south and north of
 # the steps, the same outlines as in src/yards/thicket.js, and the old ash and maple between the things to play on
