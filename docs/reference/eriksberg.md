@@ -57,7 +57,7 @@ Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m 
 | **13714**, -3157,692 (64 x 144 m) the long hall to the left | Dark: a long sheet roof `#293b51`, an upper storey with open steel frames, red-brown brick below, a front of dark glass towards the water with a terrace before it | A white palace |
 | **14000**, -3111,657 (61 x 116 m) Eriksbergshallen | One broad gable towards the water in **apricot to red-brown plaster**, `#634945` in evening shade, with a **window grid nearly as wide as the gable** and large letters above (leave out or invent). Shallow gabled roof in grey-blue sheet `#617186`, long side lanterns, a row of round vents | A cream palace with a green roof |
 | **14004**, -3071,669 the villa hotel | Two floors in **grey-blue boards** `#5e707b`, white corners and window frames, hipped and gabled **orange tile roof** (`#7c3e27` in shade) | Pale turquoise; shape nearly right |
-| **14024**, -3129,512 Kronjuvelen, 84.7 m | Finished. **Red-brown brick** `#54454c` in shade, an even grid of equal windows with pale frames, the top floors in bluish glass, set back | Grey with bands |
+| **14024**, -3129,512 Kronjuvelen, 84.7 m | Finished. **Red-brown brick** `#54454c` in shade, an even grid of equal windows with pale frames, the top floors in bluish glass, set back (the architect's text and pictures give brick piers up to the rim instead, see [the mill](#the-old-flour-mill-and-kronjuvelen-close-up)) | Grey with bands |
 | Blocks behind | Red-brown and dark red brick, white balconies in unbroken bands, some white houses, flat roofs | White blocks |
 
 **The hall once more**, photo [eriksberg-hall] (a drone photo, year not known) from -3076,851, 45 m up, yaw 351, field of view 23° (seven corners within 2 pixels, the roof's top within 10): on a42af9c9 the hall, its lettering, roof lights and ventilators, the two sails and the villa all fit. Left: low hedges in long boxes round the tables in front of the gable, and dense round trees.
@@ -72,3 +72,19 @@ Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m 
 - **Quay**: pale paving, small trees in rows, parked cars along the halls, flagpoles; a floating stop with a white passenger ferry; sailing boats at piers on the east side; the red gantry crane to the right ([cranes](shipyard-cranes.md)).
 
 **Order by effect:** the halls, the villa (#847) and Kronjuvelen are right on 3fb5b058. The brick block right of the villa is built (T48). Left: the hill as one closed wood; the car park and the white ferry at the stop.
+
+# The old flour mill and Kronjuvelen, close up
+For T48. Sources: [valskvarn-plan], real photos in a plan of the city, taken by early 2016; [kronjuvelen-renderings], **the architect's drawings, not photos**, one of them drawn into a real drone photo. (r) = only in a drawing.
+Compared in Standard on 88cd7bfe; not in Cinematic. From the hill -3085,350, 95 m up, yaw 195; -3248,596 yaw 62; -3122,572 yaw 52; -3085,430, 14 m up, yaw 122. **In the game place, height and brick are right; the mill has lost its landmark, a green copper tower.**
+
+- **The mill of 1914 (w), now homes**: long house at -3063,533 (28 m) with wings behind it (-3041,545; -3026,474; -3012,463; -3020,511). Red-brown brick, about eight floors.
+  - **A tower clad in bright green copper**, in two steps, stands by the southern half (about -3045,530, ±15 m, a) and rises 10 to 12 m (a) above the brick. It shows in the photo of the plan, in the drone photo and in the drawings. In the game: nothing.
+  - Windows upright, dark, in small panes. **Balconies small, single, in dark steel**, not on every window. In the game white balconies in unbroken stacks.
+  - A closed brick shaft like a wide chimney on the long side; a foot of pale stone at the street end; a storey of grey sheet and glass set back on the roof. In the game plain flat grey roofs.
+- **The mill's white silo of 1951 is gone**: it is in the plan's photo, Kronjuvelen stands in its place (-3129,512). Don't build it.
+- **Kronjuvelen**: 26 floors, red with a pattern of dark brick, the three lowest floors plain brick (w). **At the top windows three floors high between brick piers, like a crown** (w, r), a flat dark roof behind the rim. In the game the grid of small windows goes on to a top storey in pale blue-grey.
+- **The mill's old office** (-3098,537): two floors in dark red brick under a **pale grey** hipped roof with dormers and a cross gable. In the game a plain gabled roof on a high plaster foot.
+- **Bratteråsberget, west of the mill**: a steep face of dark rock with trees and scrub in every crack, on top one closed wood with a little bare rock (photo of the plan and the drone photo). In the game an open grass hill with single trees and pale rock (T02, T46).
+- The hall by the roundabout north of it is dull salmon red with green gates and a roof in two steps; in the game bright orange-red.
+
+**Order by effect:** the green tower; the wood on Bratteråsberget; dark single balconies; Kronjuvelen's crown; the office's roof.
