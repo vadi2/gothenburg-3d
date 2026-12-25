@@ -1,6 +1,7 @@
 // The roofs of Landala Egnahem, house by house: where each has dormers, on which side, how wide, where its chimneys and roof windows are and where a
 // porch stands before a wall. Read off the city's aerial photo of 2025 (docs/reference/landala-egnahem.md says what is seen and what is guessed).
 import { houseFrame, trimmed } from './dressed-roof.js';
+import { isConvex, orient } from '../shapes.js';
 
 // [x, z of the middle of a house or a pair under one roof, degrees from east to south of its ridge, then in metres along that ridge from the middle:
 //  dormers on the slope to its left, looking along it (that is the north or east side here) and to its right: [middle, width, colour if it is sheet], …
@@ -86,12 +87,13 @@ export function settleRoofs(homes) {
     if (Math.abs(across) > 2 || Math.abs(from + to) > 10) continue;
     const mine = (u) => u >= from && u < to; // of a pair each house has its own part
     const porches = (more.porches ?? []).filter(([side, u]) => (side === 'A' ? from < -1 : side === 'B' ? to > 1 : mine(u)));
+    const bent = !!more.body && !isConvex(orient(b.r[0], true)); // on the map: the count of such houses in extrude.js goes by that
     if (more.body) b.r = [trimmed(frame, more.body, from, to)];
     b.way = [frame.ux, -frame.uz];
     if (!more.row) b.look = more.high ? 'egnahemHigh' : porches.length ? 'egnahemPorch' : 'egnahem';
     delete b.gables; delete b.attic;
     b.dressed = {
-      place: [x, z, angle],
+      bent, place: [x, z, angle],
       dormers: [...left.map((d) => [-1, ...d]), ...right.map((d) => [1, ...d])].flatMap((d) => part(d, from, to)),
       chimneys: more.chimneys.filter(mine), lights: (more.lights ?? []).filter(mine), porches,
       eyes: more.eyes, annexe: more.annexe, corners: more.row && '#9a4a3c', deep: more.high ? 1.3 : 0.9,
