@@ -11,7 +11,7 @@ import { edge } from './linne-row.js';
 
 const flat = (h) => paint(h, 0);
 const YELLOW = paint('#b3a27d', 'brick'), BROWN = paint('#6f5f5e', 'brick'), TAN = paint('#a59377', 'brick'), DARK = paint('#5d4a45', 'brick'), PLAIN = paint('#ad9b73', 'brick');
-const FRAME = flat('#4a3a36'), WHITE = flat('#dcdedb'), SOFFIT = flat('#b9bbb6'), CONCRETE = flat('#9c9a92'), POST = flat('#3d3230'), CAP = flat('#3f3a38'), BOARD = flat('#553a30'), RAIL = flat('#c8ccc9');
+const FRAME = flat('#4a3a36'), WHITE = flat('#dcdedb'), SOFFIT = flat('#b9bbb6'), CONCRETE = flat('#9c9a92'), POST = flat('#3d3230'), CAP = flat('#3f3a38'), BOARD = flat('#553a30'), RAIL = flat('#c7cbc8');
 const ATTIC = flat('#c3c7c6'), SHEET = flat('#a9b4b7'), CELLS = flat('#1f2c44'), DECK = flat('#8d8a85'), RED = flat('#b8382c'), PIPE = flat('#7d4238'), CREAM = flat('#c8b684'), ROOF = paint('#7d504a', 'copper'), NAVY = flat('#26376b'), BLACK = flat('#1c1a19'), PANEL = flat('#bda578'), SEAM = flat('#9a8560'), STEEL = flat('#b4babd');
 const UP = [0, 1, 0], N3 = (n) => [n[0], 0, n[1]], V = ([x, z], y) => [x, y, z], SEA = 2; // y is the game's own height: metres above the sea, less 2
 const from = (o) => (...list) => list.map(([x, z]) => [x - o[0], z - o[1]]);
