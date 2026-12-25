@@ -1,17 +1,19 @@
 // The play yard of the pre-school on Scholandersgatan (-1986,-2487), after the city's aerial photo of 2025, to about half a metre: green and blue rubber, sand, artificial grass and slabs.
 // Where each thing stands is seen; which sort it is, is a guess from above for all but the tower and the swings.
+import { box } from './hogsbo-play.js';
 import { onGround } from './skar-play.js';
 
-const box = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 /** A soft island `w` by `d` metres round (x, z). */
 const island = (x, z, w, d) => Array.from({ length: 24 }, (_, k) => { const a = (k * Math.PI) / 12; return [x + (w / 2) * Math.cos(a) * (1 + 0.07 * Math.cos(3 * a)), z + (d / 2) * Math.sin(a)]; });
 
 /** The rubber: a green box with a blue island in it, in two halves round it, because nothing here may lie on another. */
 function rubber(x0, z0, x1, z1, blue) {
-  const north = blue.slice(12), south = blue.slice(1, 12); // from its west end to the east, and back
-  const west = blue[12], east = blue[0];
-  return [['blue', blue], ['teal', [[x0, z0], [x1, z0], [x1, east[1]], east, ...north.slice(1).reverse(), west, [x0, west[1]]]],
-    ['teal', [[x0, z1], [x1, z1], [x1, east[1]], east, ...south, west, [x0, west[1]]]]];
+  const east = blue[0], west = blue[12];
+  return [
+    ['blue', blue],
+    ['teal', [[x0, z0], [x1, z0], [x1, east[1]], east, ...blue.slice(12).reverse(), [x0, west[1]]]], // round its north side
+    ['teal', [[x0, z1], [x1, z1], [x1, east[1]], ...blue.slice(0, 13), [x0, west[1]]]], // round its south side
+  ];
 }
 
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. */
