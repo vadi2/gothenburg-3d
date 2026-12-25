@@ -219,7 +219,7 @@ def main(raw, data, only):
         as_wide_as_the_rest(new, city + added)
         mark_ends(new, city + added + over, strip)
         stop_short(new, STRtree([Polygon(zip(r[::2], r[1::2])) for r in solid]))
-        no_pavements.fix(new, layout[0])
+        no_pavements.fix(new, *layout, no_pavements.plots(data))
         print(f"{name}: {len(new)} streets and paths, {sum(s['c'] in road_ends.CARS for s in new)} of them for cars, "
               f"{sum('w' in s for s in new)} with a width of their own. Without a street to join on the edge: {alone or 'none'}")
         marked = lambda items: [{**s, "new": 1} for s in items] if only else items

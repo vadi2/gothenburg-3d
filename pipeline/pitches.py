@@ -22,7 +22,7 @@ SURFACES = {"artificial_turf": "turf", "grass": "grass", "asphalt": "asphalt", "
 # Pitches whose surface the map does not give, or gives wrong, seen on the city's aerial photos (Ortofoto 2025; 2021 for the two at 1905, 4056 and 1976, 4068).
 # x east and z south of the middle, m. The rest of those above 600 m2 are lawns, but for (3715, 1183), which lies under a cover.
 SEEN = {(-3367, 456): "turf", (1905, 4056): "turf", (3085, -1083): "turf", (3660, 2944): "turf", (101, 2225): "turf", (1976, 4068): "turf", (3745, 1252): "turf",
-        (2832, 2665): "turf", (3746, 3007): "turf", (2474, -1546): "gravel", (-3628, -1078): "gravel", (-3043, -2494): "gravel", (3684, -1069): "asphalt",
+        (2832, 2665): "turf", (1066, 1845): "turf", (3746, 3007): "turf", (2474, -1546): "gravel", (-3628, -1078): "gravel", (-3043, -2494): "gravel", (3684, -1069): "asphalt",
         (1176, 4251): "gravel",  # beside the preschool in Toltorp, in 2017 and 2021
         (1694, 3506): "concrete",  # the school in Toltorp, in 2021: pale asphalt without lines
         (767, 749): "ballcourt",  # and a ball court on Heden
@@ -42,6 +42,7 @@ MOVED = {(-1619, 3277): (-1615.2, 3274.3, 50.3, 31),  # Slottsskogsvallen's gras
 # Not in the map at all: x, y, half length, half width (dm), angle, sport, surface as in pitches.json, off the city's aerial photos.
 ADDED = [[38898, 8549, 207, 89, 69.7, "football", "turf"],  # behind the school in Kålltorp
          [38839, 4870, 100, 47, 0, "multi", "turf"],  # and by the southern one
+         [168, 24867, 146, 95, 25.1, "football", "turf"],  # by Brunnsboskolan
          [9124, -41309, 85, 47, 46, "football", "turf"]]  # the ball court of Toltorpsskolan, off the photo of 2021, so short that its goals stand inside the cage (pipeline/toltorp-yards.json, steel)
 
 
