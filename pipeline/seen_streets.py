@@ -127,7 +127,13 @@ def fix(segs):
             if not seen.get("cut"):
                 move = {old[0]: line[0], old[-1]: line[-1]}
         for was, now in seen.get("at", {}).items():
-            move.update({p: dm(now) for p in old if math.dist(p, dm(was)) <= 5})
+            p = min(old, key=lambda p: math.dist(p, dm(was)))
+            if dm(now) in old:  # done already
+                continue
+            if math.dist(p, dm(was)) <= NEAR * 10:
+                move[p] = dm(now)
+            else:
+                print("no point to move any more:", was, "of", seen["ends"])
         for t in roads if move else []:
             t["p"] = [v for p in points(t) for v in move.get(p, p)]
         s.update({k: seen[k] for k in ("c", "w") if k in seen})
