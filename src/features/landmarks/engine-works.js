@@ -1,6 +1,7 @@
 // Nya maskinverkstaden (M2) of the Götaverken shipyard, 1958, offices and a car park since 2004: three halls side by side, 122 m long, the middle one higher.
 // Plan: the city's base map. Heights: the section drawn in 1958. Roofs: the city's aerial photo of 2025. Walls: the photos of all four sides in the city's heritage
 // study of Lundbyvassen (docs/reference/gotaverken-halls.md), used as reference only.
+// Härderiet beside it, the hardening shop of 1962, after the same study: brick ends, long sides behind red sheet, one slope. Guesses there: how far the windows of the long side go.
 // Guesses: the north-western hall's end towards the south-west, how many windows stand in the far half of the long sides, and the gate of the car park.
 import { paint } from '../../core/landmark-kit.js';
 import { beam, edges, rect, wall } from './facade.js';
@@ -8,7 +9,7 @@ import { DOWN, UP, board, field, ledge, range, worldOf } from './boards.js';
 import { slab, win } from './plate-works.js';
 
 const BRICK = paint('#957563', 'brick'), RED = paint('#8d3a35', 0), GATE = paint('#a85a45', 0), YELLOW = paint('#d99a3c', 0), DARK = paint('#4a5054', 0), PLINTH = paint('#a19c94', 0);
-const FELT = paint('#727b7f', 'roofing'), LID = paint('#7c8487', 'roofing'), SKY = paint('#5a6b7c', 'pane'), STEEL = paint('#8f9695', 0), BLIND = paint('#50555a', 0);
+const FELT = paint('#727b7f', 'roofing'), LID = paint('#7c8487', 'roofing'), SKY = paint('#5a6b7c', 'pane'), STEEL = paint('#8f9695', 0), SHEET = paint('#a23a38', 0), BLIND = paint('#50555a', 0);
 const BLUE = [paint('#5c7388', 'pane'), paint('#647b8f', 'pane')], PANE = [paint('#4b5a63', 'pane'), paint('#505f67', 'paneRoom')];
 
 // Local frame: x along the halls (north-east, towards Regnbågsgatan), z across them (south-east, away from Lindholmsallén), y = 0 on the street.
@@ -21,6 +22,7 @@ const LOW = [[-20.5, -7.1], [7.4, 21]].map(([a, b]) => rect(-66.4, -END, a, b));
 
 export default [
   { name: 'Nya maskinverkstaden', at: ORIGIN, also: [[0, 25], [0, -25]].map(spot), origin: ORIGIN, heading: TURN, door: [62, 0], build: works, solids: [...TOWERS, ...LOW] },
+  { name: 'Härderiet', at: [-1282.85, -274], origin: [-1282.85, -274], heading: -43.1, door: [14, 0], build: hardening },
 ];
 
 /** A canopy of heavy yellow steel before a door, open to the wall. */
@@ -126,4 +128,24 @@ function works(p, f, drop) {
   canopy(f, p, W, -5.9, 0.6, 2.7, 5);
 
   for (const [P, t0, t1] of [[E, N, OFFICE_S], [W, N, SOUTH], [L, -END, END], [Q, -END, OFFICE]]) field(f, P, PLINTH, t0, t1, foot, 0.35, 0.03);
+}
+
+/** The hardening shop. x towards the south-east, where its gate is; z towards the south-west, where the roof is lowest. */
+function hardening(p, f, drop) {
+  const foot = -drop - 0.5, X = 12.65, Z = 8.45, top = (x, z) => 8.45 - z * 0.077, G = board([X, 0], [0, 1], [1, 0]), S = board([0, Z], [1, 0], [0, 1]);
+  for (const s of [-1, 1]) {
+    wall(f, { a: [s * X, -Z], b: [s * X, Z], n: [s, 0], len: 2 * Z }, foot, top, BRICK); wall(f, { a: [-X, s * Z], b: [X, s * Z], n: [0, s], len: 2 * X }, foot, top, SHEET);
+    const P = board([0, s * Z], [1, 0], [0, s]), end = board([s * X, 0], [0, 1], [s, 0]);
+    for (const i of range(60)) ledge(f, P, SHEET, -X + 0.1 + i * 0.42, -X + 0.27 + i * 0.42, 0.5, top(0, s * Z) - 0.3, 0.06);
+    for (const [Q, w] of [[P, X], [end, Z]]) field(f, Q, PLINTH, -w, w, foot, 0.5, 0.07);
+    for (const t of [-Z, Z]) ledge(f, end, SHEET, t - 0.1, t + 0.1, 0.5, top(0, t) - 0.1, 0.1);
+  }
+  slab(f, -X, X, -Z, Z, null, top, FELT, [0.3, 0.3, 0.3, 0.4], DARK);
+  // The band of windows under the roof, on the end as slanting as the roof.
+  field(f, G, SHEET, -8, 7, 5.55, 5.7, 0.08);
+  for (const i of range(14)) { const a = -7.9 + i * 1.05, b = a + 1.05; f.quad(DARK, G(a, 5.7, 0.03), G(b, 5.7, 0.03), G(b, top(0, b) - 0.55, 0.03), G(a, top(0, a) - 0.55, 0.03), G.n); f.quad(PANE[0], G(a + 0.04, 5.75, 0.05), G(b - 0.04, 5.75, 0.05), G(b - 0.04, top(0, b) - 0.6, 0.05), G(a + 0.04, top(0, a) - 0.6, 0.05), G.n); }
+  for (const i of range(5)) win(f, S, -10 + i * 5, 5.7, 4.6, 1.5, 5, 1, SHEET);
+  field(f, G, SHEET, -0.9, 4.6, 0, 4.7, 0.04); field(f, G, BRICK, 3, 4.6, 2.4, 4.7, 0.05); field(f, G, STEEL, -0.4, 2.9, 0.05, 4.4, 0.06);
+  for (const t of [0.05, 1.35]) win(f, G, t + 0.55, 2.2, 1, 0.9, 1, 2, STEEL); win(f, G, -2.6, 3.5, 0.8, 0.6, 1, 1, SHEET);
+  for (const [x, z] of [[-8.6, -5.8], [-3.4, -6.1], [3.6, -5.4]]) beam(p, [x, top(0, z), z], [x, top(0, z) + 1.5, z], 0.9, STEEL);
 }
