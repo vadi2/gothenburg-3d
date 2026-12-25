@@ -1,6 +1,7 @@
 // The walls, fences and hedges round the plots where the city has surveyed them (pipeline/plot_edges.py): there no edges of villa plots are invented.
 // What a fence looks like, how high a fence or a hedge is, and the stone of the walls, still are.
 import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
+import { byPlanks } from '../bridges/plank-shore.js';
 import { Grid } from '../core/spatial.js';
 import { STACK } from '../buildings/roofs.js';
 
@@ -54,7 +55,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
     feet.insert([x, z], x, z, x, z);
   }
   yield;
-  const onDeck = (x, z) => ctx.terraceAt && ROUND.some(([dx, dz]) => ctx.terraceAt(x + dx, z + dz)); // a landmark with a floor of its own draws its own railings
+  const onDeck = (x, z) => byPlanks(x, z, 1) || (ctx.terraceAt && ROUND.some(([dx, dz]) => ctx.terraceAt(x + dx, z + dz))); // a landmark with a floor of its own draws its own railings; the planks at Lindholmen's dock are newer than the survey
   const ways = WAYS.map((which) => ctx.roadsNearby(which));
   /** May a piece stand here? Asked every 0.4 m (STEP / 2), so whatever is thinner has to be found from a quarter of a metre away: the glass of a shelter. */
   const open = (x, z, kind) => {

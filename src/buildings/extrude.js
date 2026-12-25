@@ -33,6 +33,7 @@ import { wallArt } from './districts/wall-art.js';
 import { dressPairs } from './districts/pairs.js';
 import { dressSlab, SLAB } from './districts/slabs.js';
 import { solarCells } from './districts/solar.js';
+import { drawSolar, solarFields } from './panels.js';
 import { dressStairwells, STAIRS_FROM } from './districts/stairwells.js';
 import { dressRow, pairedWall, CLOSED } from './districts/rows.js';
 import { dressTerrace } from './districts/terrace.js';
@@ -738,7 +739,7 @@ export const extruder = {
       if (seen?.steps) setBack(seen.steps, seen.wall);
       if (look?.works) roofWorks(t, col, look.works, yE - PARAPET, seed);
       if (look?.pyramid) { const o = look.pyramid; t.setColor(col.set(GLASS)); t.setFac(ROOF_GLASS, seed, 0, 0); pyramid(t, o.at[0], -o.at[1], ...o.way, o.half, o.from ? base + o.from : yE + (look.skirt?.[1] ?? -PARAPET), o.rise); }
-      if (b.cells ? roof.kind !== 'inset' : look?.cells && roof.planes) solarCells(t, b.cells ?? look.cells, (x, y) => upAt(x, y, 0), yE, seed, cap);
+      if (look?.cells && (roof.planes || roof.wings)) solarCells(t, look.cells, upAt, yE, seed, cap);
       if (look?.set) { const [up, back, wall, n = 1] = look.set; setBack(Array.from({ length: n + 1 }, (_, q) => [h + up * q / n, back * q / n]), wall); }
       for (const o of look?.tower ? [look.tower].flat() : []) {
         const edge = cap.set(o.cap).clone(), ring = orient(o.ring.map((v) => v * 10), true); // orient() takes decimetres
@@ -836,6 +837,8 @@ export const extruder = {
           put(b, hw * 0.88); put(a, hw * 0.88); put(a, hw * 0.14); put(b, hw * 0.14); t.quad();
         }
       }
+
+      if (b.solar) drawSolar(t, solarFields(outer, b.solar, roof), yE, seed, col);
 
       // ---- the low box with a roof of its own on top of the ridge
       if (look?.hood && (roof.box || roof.wings)) {
