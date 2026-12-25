@@ -416,7 +416,7 @@ export const extruder = {
             const e0 = upAt(px, py, 0), e1 = upAt(qx, qy, 0);
             const gate = gateAt(s0, s1), y0 = gate ? gate[3] : bottom, v0 = y0 - base;
             if (hues) t.setColor(col.set(look.hues.cols[(hue + hues.findLastIndex((b) => b / bays <= s0 + 1e-9)) % look.hues.cols.length]));
-            const way = mapped.find((o) => s0 >= o.s0 - 1e-9 && s1 <= o.s1 + 1e-9);
+            const way = !look?.pairs && mapped.find((o) => s0 >= o.s0 - 1e-9 && s1 <= o.s1 + 1e-9);
             if (way) {
               const foot = ri ? null : look?.foot ?? footed, low = bottom - base, pale = look?.wells?.col;
               const pieces = bands ? bands.map(([from, to, on]) => [from ?? low, to, on ? look.bands.col : pale, on && look.bands.smooth ? 0 : undefined])
@@ -461,7 +461,7 @@ export const extruder = {
               || look?.sober
               || look?.terrace
               || look?.tip
-              ? eaves + 3 : eaves;
+              ? eaves + Math.max(3, look.pairs && look.highest ? look.highest + 0.6 : 0) : eaves; // above the high edge of a roof with one slope too
             const foot =
               look?.streetFoot && (ri || inward) ? null
               : look?.foot
@@ -539,7 +539,7 @@ export const extruder = {
           if (look?.penny && !fire) dressPenny(t, look.penny, { ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, eaves, floors, bays, door, seed, col, cap, ways, yard, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (look?.pairs && !ri) {
             const up = (x, y) => (roof.planes ? roofAt(roof.planes, x, y) : 0);
-            dressPairs(t, look.pairs, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, seed, col, cap, up0: up(ax, ay), up1: up(r[k], r[k + 1]), ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
+            dressPairs(t, look.pairs, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, mapped, seed, col, cap, up0: up(ax, ay), up1: up(r[k], r[k + 1]), ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           }
           if (look?.row && !ri) dressRow(t, look.row, { gates, bays, door, ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, eaves, floors, seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (look?.slab && !ri) {
