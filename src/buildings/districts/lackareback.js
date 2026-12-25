@@ -11,7 +11,7 @@ const ridged = (walls, more) => ({ style: LAMELLA, walls, roof: 'gabled', tiles:
 export const LOOKS = {
   // The streets named after the post: low houses with dark, shallow roofs, and four terraces with a step between the homes.
   lackDark: ridged(BRICK, { brick: 1, pitch: 0.3 }),
-  lackRow: ridged(['#a5795c'], { brick: 1, tiles: undefined, sheet: '#7d8286', pitch: 0.16 }),
+  lackRow: ridged(['#a5795c'], { brick: 1, tiles: undefined, sheet: '#474c50', pitch: 0.16 }),
   lackVilla: ridged(LIGHT, { pitch: 0.55 }),
   lackVillaDark: ridged(LIGHT, { pitch: 0.42 }),
   lackShed: { style: WOOD, walls: ['#6b5344', '#7c3f31', '#5a5c5b'], roof: 'flat', felt: '#5d6163', cap: '#5d6163', noPlant: 1, stack: 0 },
@@ -79,9 +79,9 @@ const HOUSES = {
   lackHospGreen: [[3475.4, 4692.9]],
   lackHospBrown: [[3494.2, 4702.6]],
   lackSchoolWhite: [[4075.7, 4713.4]],
-  lackNursery: [[3585.3, 4719.3]],
+  lackNursery: [[3585.3, 4719.3, 62, 1]],
   lackSchoolLow: [[4042.7, 4745.5]],
   lackSchoolLong: [[4125.8, 4741.2]],
 };
 
-export const settle = (buildings) => settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look])), LOOKS);
+export const settle = (buildings) => settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z, ...more]) => [x, z, look, ...more])), LOOKS);
