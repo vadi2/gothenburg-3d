@@ -29,7 +29,7 @@ export const LOOKS = {
   koCorner64: { style: LAMELLA, plain: 1, walls: [PALE_BRICK], brick: 1, roof: 'gabled', ridge: [-0.205, 0.979], hipAt: [-791.4, -1403], pitch: 0.45, sheet: '#b57a56', sheetBy: { col: '#5a5049', at: [[-791.4, 1403]] } },
   koYellow: { style: LAMELLA, plain: 1, walls: ['#ab9166'], brick: 1, foot: [3.3, '#cfc6b0'], roof: 'gabled', sheet: RED },
   koRed13: town(['#8f5c49'], { seed: 100, sheet: RED }),
-  // Block 5, Utanverket, each roof in its colour on the aerial photo of 2025. On Sveagatan, nos. 12 to 22, stacks of iron balconies (seen on a photo; which bays is a guess).
+  // Block 5, Utanverket, each roof in its colour on the aerial photo of 2025. The pale houses on Sveagatan, nos. 14 to 22, have a stack of iron balconies each (seen on a photo; which bay is a guess).
   utRed: pale(RED), utOrange: pale('#a9674f'), utBrown: pale('#8d665a'), utMint: pale('#a9c2b8'), utSand: pale('#c4b093'),
   utIronRed: pale(RED, 1), utIronOrange: pale('#a9674f', 1), utIronTan: pale('#a67a5c', 1), utIronSlate: pale('#56595c', 1),
   koTan: town(['#a98a5f', '#b0946a', '#9c7c58'], { sheet: [RED, '#a5603f'] }),
@@ -59,7 +59,7 @@ const HOUSES = [
   // Block 5, Utanverket: red brick of 1913 on the corner, the rest pale facing brick, 1899 to 1924.
   [-738, 1492, 'koRed13'], [-719, 1481, 'utRed'], [-697, 1483, 'utOrange'], [-696, 1507, 'utMint'], [-694, 1522, 'utRed'], [-689, 1540, 'utRed'], [-687, 1556, 'utRed'],
   [-694, 1575.5, 'utSand'], [-675, 1571, 'utSand'], [-702, 1587, 'utOrange'], [-696, 1608, 'utBrown'], [-675, 1598, 'utOrange'],
-  [-728, 1515, 'utIronTan'], [-725, 1530, 'utIronRed'], [-721, 1548, 'utIronSlate'], [-718, 1563, 'utIronOrange'], [-714, 1579, 'utIronRed'], [-716, 1602, 'utIronRed'],
+  [-728, 1515, 'utIronTan'], [-725, 1530, 'utIronRed'], [-721, 1548, 'utIronSlate'], [-718, 1563, 'utIronOrange'], [-714, 1579, 'utIronRed'], [-716, 1602, 'utRed'],
   // Block 6, Kastellanen, 1905 to 1907: brick; the steam bakery of 1900 with its dressed stone.
   [-652, 1433, 'koTan'], [-630, 1445, 'koTan'], [-653, 1481, 'koTan'], [-653, 1500, 'koTan'], [-640, 1519, 'koTan'], [-622, 1509, 'koTan'],
   [-642, 1545, 'koTan'], [-609, 1495, 'koTan'], [-665, 1458, 'koTower'], [-606, 1465, 'koBakery'],
