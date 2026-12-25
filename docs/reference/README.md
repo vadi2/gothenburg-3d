@@ -83,13 +83,16 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [krokslatts-parkgata.md](krokslatts-parkgata.md) | Which house is which in a photo over the valley: a black office, a car hall, white towers with pink fields, five brick towers in a white row |
 | [molndal-krokslatt.md](molndal-krokslatt.md) | The old mill at the map's south edge: red brick, white bands and panels, a yellow chimney; every villa roof in its own colour from the photo of 2021 |
 | [south-edge.md](south-edge.md) | Mölndal beyond the southern edge of the map: halls, offices, the hotel tower; outlines from open data, roofs and heights off the photo of 2021 |
+| [lackareback.md](lackareback.md) | Mölndal beyond the south-eastern corner: villas, terraces, the new towers and cubes on the hills; outlines from open data, roofs off the photo of 2021, heights and walls mostly guesses |
 | [korsvagen-liseberg-orgryte.md](korsvagen-liseberg-orgryte.md) | Red-brown brick round Korsvägen, Liseberg from outside, the cottages in the park (low since #634); Eklandagatan's brick |
 | [olskroken.md](olskroken.md) | Yellow boards on Svangatan, six floors of red brick opposite, the margarine works with its four gables; what is still missing |
 | [margarine-works.md](margarine-works.md) | The margarine works window by window: four white-edged gables, a clock tower, stone stairs; carved and worn wooden houses round it |
 | [gubbero.md](gubbero.md) | Gubberoparken: one of the city's largest groups of yellow brick, six floors under tiles, and the cinema Flamman |
 | [eklandagatan.md](eklandagatan.md) | House by house: red brick blocks of six floors, pale slabs under red tiles, black student slabs with white windows |
+| [krokslatt-car-parks.md](krokslatt-car-parks.md) | Two open car parks by the railway: levels, ramps, bays and cars on the roof; their fronts are not known |
 | [krokslatt-slope.md](krokslatt-slope.md) | Villa by villa on the slope at Olofshöjd, the yellow-brick mill and the brewery with its red sheet roofs |
 | [kalleback.md](kalleback.md) | Kallebäck: red-brown slabs with wide pale balconies, towers in fields of red and grey, Smörgatan's white, green and black towers with gold balconies, Kallebäcks Terrasser |
+| [buraskyrkan.md](buraskyrkan.md) | Buråskyrkan: brick hall, porch with a curved canopy and slim tower, with measured heights |
 | [buras.md](buras.md) | Buråsskolan, Kvarteret Rusken, the epidemic hospital and the slabs from Fridkullagatan to Fredriksdalsgatan |
 | [hokegardsgatan.md](hokegardsgatan.md) | The slabs on Krokslätts Parkgata and Hökegårdsgatan house by house, and the blocks of yellow brick south of them |
 | [toltorp-terraces.md](toltorp-terraces.md) | The five terraced rows on the hill at Toltorp, home by home |
@@ -148,7 +151,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [frihamnen.md](frihamnen.md) | The church of 2023, Magasin D, E and 113, the banana shed and the pavilions on the pier |
 | [klippan.md](klippan.md) | The brewery that became a hotel, its tower and the houses on the quay; the sugar works, the office of 1913 and the kiln; Sjömagasinet with its terrace |
 | [klippan-manor.md](klippan-manor.md) | Kungsladugården's manor house in cream-yellow boards, the empty gravel yard, an office in oiled wood and brick flats under blue-grey sheet |
-| [graberget.md](graberget.md) | Gråberget's slabs have open galleries from end to end; Kabelgatan's row is grey-beige boards; two yellow wooden houses |
+| [graberget.md](graberget.md) | What is left of Gråberget after its galleries, boards and wooden houses were built: details of fronts, the cemetery's path |
 | [kvillepiren.md](kvillepiren.md) | The wooden homes on the pier: six blocks and their colours, which house is which, floors and storey heights |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 | [langgatorna.md](langgatorna.md) | The four Långgatorna: landmarks built on 23 December; left is the banded brick on Tredje Långgatan |
@@ -275,7 +278,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Bangatan, the ferry quay | -1890,1010, 230 m up; -1700,560, 60 m up | Right since #1400 and #1384; no lorries on the quay | stigbergstorget |
 | Olskroken's margarine works, Ejdergatan, Svangatan | 2112,-1455; 2328,-1480; 2331,-1472 | Brick and roofs right, every front flat with one kind of window; low, separate trees | margarine-works, olskroken |
 | Kastellgatan, Skolgatan, Östra Skansgatan | -624,1360; -530,1124; -564,982 | Kastellgatan done (T47, 25 December); Skolgatan's houses by the square and by Haga Nygata done too, its setts and lamps not; Östra Skansgatan mostly right | kastellgatan-haga |
-| Gråberget: Seglaregatan, Kabelgatan | -2855,1850; -2553,1795; -2718,1543 | Point houses, hill and cemetery right; slabs without galleries, yellow brick for grey boards, two old wooden houses in the wrong colour | graberget |
+| Gråberget: Seglaregatan, Kabelgatan | -2855,1850; -2553,1795; -2718,1543 | Built since from these photos (T39) | graberget |
 | Klippan: the manor house and the yard | -3328,1868; -3400,1935 | A white box for cream-yellow boards, lawn for gravel, old plaster and brick houses for new ones | klippan-manor |
 | Eriksberg's slope from the south | -3043,1002, 432 m up | Place and heights right; no balconies to the south, a brown office for a beige one | eriksberg |
 | Kvarteret Barken's corners on Värmlandsgatan | -1198,975; -1180,1066 | Right since #1413 | langgatorna |
