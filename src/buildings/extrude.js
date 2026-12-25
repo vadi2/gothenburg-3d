@@ -44,8 +44,6 @@ const LOW_ROW = 1.05; // m, a storey of cellar windows
 const ROUND = 116; // the seed that rounds windows in facade-shader.js (districts/farjenas.js); a landshövdingehus that draws it by lot gets the next one
 const WIDEST = 13, HIGHEST = 5, HIGHEST_TOP = 2.6; // m from a wall to its ridge; of a roof, and of its upper part on a stone house
 
-const CAR_PAINT = ['#d9dadb', '#24272a', '#6d7377', '#a5281f', '#3c566f']; // look.cars: white, black, grey, red, blue
-
 export const extruder = {
   /** The geometry of all buildings as plain arrays. `ctx` is { THREE, heightAt }: this also runs in a worker. */
   build(ctx, buildings, gateways, landmarks = []) {
@@ -782,15 +780,6 @@ export const extruder = {
           const u0 = 0.6 - hl + q * long + 0.25, u1 = u0 + long - 0.5, a = e > 0 ? u1 : u0, b = e > 0 ? u0 : u1;
           put(b, hw * 0.88); put(a, hw * 0.88); put(a, hw * 0.14); put(b, hw * 0.14); t.quad();
         }
-      }
-
-      // ---- a deck full of cars, seen from the air only: a body, windows and a roof each
-      for (const [x, z, turn, paint] of look?.cars ?? []) {
-        const y = yE - PARAPET, ax = Math.cos(turn), ay = -Math.sin(turn);
-        const part = (shade, along, half, wide, from, to) => { t.setColor(col.set(shade)); t.setFac(PLAIN, seed, 1, F_RAISED); chimney(t, x + ax * along, ay * along - z, ax, ay, half, wide, y + from, y + to); };
-        part(CAR_PAINT[paint], 0, 2.2, 0.88, 0.25, 0.92);
-        part('#1d2226', -0.25, 1.3, 0.74, 0.92, 1.36);
-        part(CAR_PAINT[paint], -0.3, 0.95, 0.68, 1.36, 1.44);
       }
 
       // ---- the low box with a roof of its own on top of the ridge

@@ -34,7 +34,6 @@ Outlines cut in `pipeline/blocks/molndal_edge.py`, lines good to about 1 m; the 
 ## Third round, off the same photo (T54)
 - **A house beside the motorway** (2703, 3752): half under pale sheet, half under orange, and a low flat annexe. **Four halls round a yard** by the river (2667, 4096): black, dark grey, pale, black.
 - **Tones** by eye, neutral where the program had read the sky's violet: the works round 2230, 3730 dark green-grey, the one at 2223, 3738 mid grey; the slabs at 2321, 4035 and 2335, 4098 dark, their three neighbours brown; the black hall.
-- **57 cars on the deck of the black hall** (`cars` in `districts/molndal.js`), as they stood in 2021: plain shapes, no lines painted. The ramp through the deck at 2599, 3796 is not built.
 - **The ball court** (2170, 4012): the photo shows a solid edge with a shadow in the east, no fence; nothing is built.
 
 ## Guessed
@@ -50,6 +49,7 @@ Outlines cut in `pipeline/blocks/molndal_edge.py`, lines good to about 1 m; the 
 - Glazing bars in the mill's windows, the small brick crosses in the white panels, the glass stairwell on the weaving mill. The wall has faint joints of panels where old brick has none.
 - The glass doors of a block of flats on rendered villas.
 - Houses cut by the edge of the map.
+- The cars on the deck of the black hall, and the ramp through it at 2599, 3796.
 - The cars in the car park by the motorway, and the green island in it.
 - Cars and containers that the map holds for houses.
 - Lantmäteriet's photo of 2026 (16 cm, CC BY 4.0) would show more, but needs an account.
