@@ -112,6 +112,7 @@ python3 -I pipeline/hotel_yards.py public/data              # lawns in and besid
 python3 -I pipeline/square_shelters.py public/data           # no grass under the shelters on squares
 python3 -I pipeline/cemetery_works.py public/data            # the works yard of Östra kyrkogården is not cemetery; before car_park_ground.py and asphalt_yards.py
 python3 -I pipeline/car_park_ground.py data-raw public/data  # the asphalt of car parks; needs the layer infrastructure, and runs after all that changes houses, lawns, roads
+python3 -I pipeline/toltorp_lawns.py public/data            # cuts a lane and yards out of a lawn of the map in Toltorp; before asphalt_yards.py
 python3 -I pipeline/asphalt_yards.py public/data            # yards of asphalt that no map outlines; always after car_park_ground.py
 python3 -I pipeline/garden_paving.py data-raw public/data    # drives and patios in the gardens of Grimmered, Högsbohöjd, Högsbotorp and Skår north of z 1700, from five aerial photos; after asphalt_yards.py
 python3 -I pipeline/toltorp_yards.py public/data            # hedges, fences, walls, drives, patios and pools in the gardens of western Toltorp, traced off one photo; after plot_edges.py too
@@ -124,6 +125,7 @@ python3 -I pipeline/small_parks.py data-raw public/data       # the entrance par
 python3 -I pipeline/park_walls.py data-raw public/data       # the walls in parks; after cemetery_walls.py, small_parks.py, stigberg_square.py, plot_edges.py and park_fences.py
 python3 -I pipeline/entrances.py data-raw                    # doors that OpenStreetMap has mapped, for the districts in src/buildings/districts/entrances-mapped.js
 python3 -I pipeline/yards_east.py public/data               # gardens and school yards in Överås and Kärralund; after build_terrain.py and car_park_ground.py
+python3 -I pipeline/gravel_tone.py data-raw public/data      # which gravel yards are grey, from the city's aerial photo of 2025; after every script that lays gravel
 python3 -I pipeline/wood_edges.py data-raw public/data       # trees no map has at the edges of woods, where heights from space and the photo agree; last of all that changes trees, lawns, houses or streets
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
 python3 -I pipeline/outer_woods.py data-raw public/data      # which of those woods are pine and spruce and which oak and birch, from the city's aerial photo; after build_outskirts.py
