@@ -39,6 +39,8 @@ Colours in `src/buildings/districts/harlanda.js`, roofs in `harlanda-roofs.js` a
 - **The works yard**: small lorries, the wall towards the road. The trees between the yard and the car park, where the game has only lawn.
 - **Gardens**: picket fences and hedges as in the city's survey.
 
+**Doors** of 24 houses stand under the canopies of the city's base map (`pipeline/canopy_doors.py`), and so do four of the row at 3333,-705.
+
 ## Guesses
 - What the dormers of the flats look like from the front, how high they and the chimneys are.
 - The chapel's east window, and the houses' sides to the north and east; the colour of the halls' walls and which way their doors face (the yard); all heights in the works yard but the eaves of the halls, the garage, the kiosk and the store; the store's doors, and the kiosk's front of glass.
