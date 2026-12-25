@@ -394,6 +394,7 @@ async function pins() {
     same('no button that would do nothing', [await line(), await toNearest.isVisible()], ['2 places changed in the last hour', false]);
     await hid.evaluate(() => { document.querySelector('#live-card').removeAttribute('style'); });
     const under = await hid.evaluate(() => { // the HUD's own card lets clicks through
+      Object.assign(document.querySelector('#hud-card').style, { minWidth: '200px', minHeight: '60px' }); // as with the name of a long district
       const { fly, camera } = window.__game.ctx, r = document.querySelector('#hud-card').getBoundingClientRect(), metres = 2 * 650 * Math.tan(camera.fov * Math.PI / 360) / innerHeight;
       fly.target.set((innerWidth / 2 - r.left - r.width / 2) * metres, 0, (innerHeight / 2 - r.top - r.height / 2) * metres);
       return r.width;

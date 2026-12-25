@@ -130,8 +130,8 @@ export function addControls(ctx, onOpen) {
       if (d !== drawn) { drawn = d; for (const p of paths) p.setAttribute('d', d); }
       if (sky.sunDir.y > 0 && !sky.rain) {
         const s = place(sky.sunDir, spot);
-        // Below the edge of the screen, above the street and clear of the thumbs.
-        if (s.on && s.x > 30 && s.x < width - 30 && s.y > 30 && s.y < innerHeight * 0.72 && !underThumb(s, width)) { ({ x, y } = s); inSky = true; }
+        // Below the edge of the screen, above the street, clear of the thumbs and of the menu.
+        if (s.on && s.x > 30 && s.x < width - 30 && s.y > 30 && s.y < innerHeight * 0.72 && !underThumb(s, width) && !onMenu(s, width)) { ({ x, y } = s); inSky = true; }
       }
       if ((wait -= dt) <= 0) { wait = 0.25; seen = !inSky || clearWay(ctx, camera.position, sky.sunDir, SIGHT); }
     }
@@ -148,6 +148,8 @@ export function addControls(ctx, onOpen) {
   const touch = document.documentElement.classList;
   /** Where the stick and the buttons are on a phone (src/features/touch-controls.js), with room for the time beside the sun. */
   const underThumb = ({ x, y }, width) => touch.contains('touch') && y > innerHeight - 350 && (x < 200 || x > width - 260);
+  /** The menu stands at the top left in narrow windows and on phones, there with the changes of today below it. */
+  const onMenu = ({ x, y }, width) => (touch.contains('touch') ? y < 115 : width <= 1000 && y < 72) && (x < 330 || width <= 600);
   const ahead = new THREE.Vector3();
   const facing = (dir) => ctx.camera.getWorldDirection(ahead).dot(dir) > 0.1;
   ctx.onUpdate(follow);

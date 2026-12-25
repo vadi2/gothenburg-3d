@@ -23,11 +23,11 @@ const clockBoxes = () => page.evaluate(() => ['i', 'b'].map((e) => { const r = d
 const names = () => page.evaluate(() => [...document.querySelectorAll('#skyline > .on')].map((n) => { const r = n.getBoundingClientRect(); return { name: n.children[1].textContent, far: n.children[2].textContent, l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
 const overlapping = (list) => list.flatMap((a, i) => list.slice(i + 1).filter((b) => a.name !== b.name && a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t).map((b) => `${a.name} x ${b.name}`));
 
-/** In windows of every width: words at the edges that lie on each other. `street` is one with a long name. */
+/** In windows of several sizes: words at the edges that lie on each other. `street` is one with a long name. */
 async function narrow(way, street = '') {
   const found = [];
-  for (const width of [480, 600, 760, 770, 1000, 1010]) {
-    await page.setViewportSize({ width, height: 720 });
+  for (const [width, height] of [[480, 720], [600, 720], [760, 720], [770, 720], [1000, 720], [1010, 720], [1600, 1200]]) {
+    await page.setViewportSize({ width, height });
     found.push(...await page.evaluate(([width, street]) => {
       if (street) document.getElementById('hud-street').textContent = street;
       const all = [...document.querySelectorAll('#hud-speed, #hud-street, #hud-menu button, #credits-link, #updates-link, #sky-ui .sun')].filter((e) => e.checkVisibility({ visibilityProperty: true }))
@@ -36,7 +36,7 @@ async function narrow(way, street = '') {
     }, [width, street]));
   }
   await page.setViewportSize({ width: 1280, height: 720 });
-  check(`no words lie on others in narrower windows, ${way}`, !found.length, found.join(', '));
+  check(`no words lie on others in windows of other sizes, ${way}`, !found.length, found.join(', '));
 }
 
 await startUndrawn(page);
@@ -112,6 +112,20 @@ const seen = new Map();
 for (let k = 0; k < 8; k++) { await look(k * Math.PI / 4); await pass(60); for (const n of await names()) seen.set(n.name, n.far); }
 check('names on the skyline of the city', seen.size > 0, JSON.stringify([...seen]));
 await narrow('riding', 'Kungsportsavenyen');
+{
+  await page.setViewportSize({ width: 900, height: 700 });
+  await page.evaluate(() => { const { ctx } = window.__game; ctx.blockedAt = () => null; ctx.sky.setTime(18); });
+  const s = await page.evaluate(() => { const d = window.__game.ctx.sky.sunDir; return Math.atan2(d.x, d.z); }), under = new Set();
+  let inSky = 0;
+  for (let k = -12; k <= 12; k++) {
+    await look(s + k / 20); await pass(8);
+    const c = await clock();
+    if (Math.hypot(c.x - c.sun[0], c.y - c.sun[1]) < 2) inSky++;
+    for (const n of await page.evaluate(() => [...document.querySelectorAll('#hud-menu button')].filter((b) => { const r = b.getBoundingClientRect(); return b.checkVisibility() && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('#sky-ui'); }).map((b) => b.textContent))) under.add(n);
+  }
+  check('the sun never takes the clicks of the menu', !under.size && inSky > 3, `${[...under].join(', ')}; ${inSky} times in the sky`);
+  await page.setViewportSize({ width: 1280, height: 720 });
+}
 
 // From the air, with the game running by itself, as a player has it.
 await open(`?t=14&${ONLY}`);
@@ -129,5 +143,17 @@ check('names over the city, none on another or on the clock', above.length > 1 &
 await drawOnce(page);
 await page.screenshot({ path: `${out}/skyline-air.png` });
 await narrow('flying');
+{
+  const off = []; let all = 0;
+  for (const size of [{ width: 390, height: 844 }, { width: 1280, height: 720 }]) {
+    await page.setViewportSize(size);
+    await frames(2); // the camera takes the new shape
+    for (const [dist, pitch] of [[300, 0.4], [600, 0.5], [1200, 0.6]]) for (let k = 0; k < 8; k++) {
+      await page.evaluate(([d, p, y]) => { const f = window.__game.ctx.fly; Object.assign(f, { still: true, dist: d, pitch: p, yaw: y }); f.place(); for (let i = 0; i < 40; i++) window.__game.ctx._update(0.05); }, [dist, pitch, k * Math.PI / 4]);
+      for (const n of await names()) { all++; if (n.t < 26 || n.l < 0 || n.r > size.width) off.push(`${n.name} at ${Math.round(n.l)},${Math.round(n.t)} to ${Math.round(n.r)} of ${size.width}`); }
+    }
+  }
+  check('every name is wholly in the picture, below the day', all > 40 && !off.length, `${off.length} of ${all}: ${off.slice(0, 5).join('; ')}`);
+}
 check('nothing says that a street can be clicked', !(await page.locator('#hud-prompt').isVisible()) && await page.locator('#hud-district').isVisible());
 await finish();

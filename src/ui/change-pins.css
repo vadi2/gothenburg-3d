@@ -37,6 +37,7 @@
 #change-pins footer a { flex: none; color: var(--hud-accent); font-weight: 600; text-underline-offset: 2px; }
 #change-pins:has(.panel:not([hidden])) { z-index: 7; } /* what someone opened lies over the rest */
 @media (max-width: 1000px) { #change-pins .note { font-size: 15px; } }
+@media (max-width: 760px) { html:has(#sky-ui:not(.closed)) #change-pins .note { visibility: hidden; } } /* the panel of the clock lies there */
 html.touch #change-pins .note { left: 12px; font-size: 15px; }
 /* Held sideways: left of the middle, where Show brings a pin. */
 @media (max-width: 860px) and (max-height: 520px) { #change-pins .note { max-width: calc(50vw - 40px); } }

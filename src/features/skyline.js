@@ -33,7 +33,7 @@ export default {
       if (p.top === null) return false;
       const { x, y, on } = onScreen(ctx.camera, p.x, p.top, p.z, spot);
       p.sx = x; p.sy = y;
-      return on && x > 40 && x < innerWidth - 60 && y > 40 && y < innerHeight * 0.86;
+      return on && x > 14 && x < innerWidth - 14 && y > 40 && y < innerHeight * 0.86;
     }
     /** Which names, and which row each stands in, so that none lies on another or on the clock. */
     function arrange(flying) {
@@ -44,14 +44,16 @@ export default {
       for (const p of wanted) {
         p.node ??= make(p);
         const width = p.node.offsetWidth + 14, base = p.sy - RAISE[mode];
-        const free = (up) => !boxes.some(([l, t, r, b]) => p.sx < r && p.sx + width > l && base - up < b && base - up + ROW > t);
+        const turned = p.sx + width > innerWidth - 12, left = turned ? p.sx - width : p.sx; // at the right edge the words stand left of their line
+        const free = (up) => !boxes.some(([l, t, r, b]) => left < r && left + width > l && base - up < b && base - up + ROW > t);
         let up = Math.min(0, base - TOP); // never above the edge
         while (base - up >= TOP && !free(up)) up += 10;
-        if (base - up < TOP) for (up = 0; base - up < p.sy - 20 && !free(up);) up -= 10; // no room above: a shorter line
-        if (!free(up)) { p.full = true; continue; }
+        if (base - up < TOP) for (up = Math.min(0, base - TOP); base - up < p.sy - 20 && !free(up);) up -= 10; // no room above: a shorter line
+        if (left < 12 || !free(up)) { p.full = true; continue; }
         p.full = false;
         p.row = up;
-        boxes.push([p.sx, base - p.row, p.sx + width, base - p.row + ROW]);
+        boxes.push([left, base - p.row, left + width, base - p.row + ROW]);
+        p.node.classList.toggle('turned', turned);
         p.node.lastChild.textContent = distance(p.d);
       }
       for (const p of places) {
