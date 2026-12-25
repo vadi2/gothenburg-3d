@@ -54,8 +54,8 @@ Every home of 45 m² or more, 549 of them, was compared with the aerial photo of
 
 ## Houses on the slopes (north of z 3650)
 The game's ground has one height every 16 m, and beside a steep drop it lies up to 5 m lower than the city's laser scan, so houses sank to their eaves.
-- **Measured:** 95 houses that stood 0.5 to 3 m too low now begin where the survey has them: the eaves above the sea (Baskarta) less the height of the walls (`pipeline/house_floors.py`, `floors-grimmered.js`), but no
-  higher than the ground on their high side. Where the game's ground is too high, a house stays on that ground.
+- **Measured:** 93 houses that stood 0.5 to 3 m too low, and 18 parts built onto houses, now begin where the survey has them: the eaves above the sea (Baskarta) less the height of the walls (`pipeline/house_floors.py`, `floors-grimmered.js`), but no
+  higher than the game's ground on their high side. About 20 of them stay 0.3 to 2 m low for that reason. Where the game's ground is too high, a house stays on that ground.
 - Half of them stood too low for another reason: `measure_heights.py` counts from the high corner when a house is under 3 m, `extrude.js` did not.
 - **Seen in the photo of 2025:** the house at -3639,3363 has been lengthened to the north-east since the survey, and the one at -3676,3356 has a low dark wing on its west side (its height of 2.8 m is a guess).
 - **Two terraces of brick**, -3433,3567 and -3453,3596: the flat porch of each home stood under the main roof, as part of the map's one outline. It is now a part of its own, its height of 2.6 m a guess. These two and

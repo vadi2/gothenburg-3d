@@ -2,12 +2,13 @@
 // still finds its house, and every house in the list gets its panels in the game. And how houses and their steps stand on a slope. Without a browser, in a few seconds.
 // Usage: node tests/solar-panels.mjs
 import { readFileSync } from 'node:fs';
+import FLOORS from '../src/buildings/districts/floors-grimmered.js';
+import { boxMiddle } from '../src/buildings/districts/settle.js';
 import { gabledRoof, houseFrame } from '../src/buildings/gables.js';
 import { drawSolar, solarFields } from '../src/buildings/panels.js';
 import { roofAt, roofPlanes } from '../src/buildings/roofs.js';
 import { orient, signedArea } from '../src/buildings/shapes.js';
 import { TileBuffer } from '../src/buildings/tile-buffer.js';
-import { boxMiddle } from '../src/buildings/districts/settle.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as GRIMMERED } from '../src/buildings/districts/grimmered-solar.js';
 
@@ -65,10 +66,12 @@ const steps = (b) => {
 };
 const villas = buildings.filter((b) => b.dips && b.floor === undefined && b.c === 'detached').slice(0, 50);
 check(villas.some(steps) && !villas.some((b) => steps({ ...b, dips: undefined })), 'a door over a hollow between two corners gets steps');
-// A house on a hillside: `floor`, from the survey, lifts it out of a hollow of the game's ground, but never above the ground on its high side.
+// A house on a hillside: `floor`, from the survey, lifts it out of a hollow of the game's ground and never lowers it.
 const eaves = (floor) => {
   const b = { r: [[0, 0, 120, 0, 120, 80, 0, 80]], h: 40, c: 'detached', e: 1, rs: 'flat', floor };
   return Math.max(...extruder.build({ THREE, heightAt: (x) => x / 2, stats: {} }, [b], new Map(), []).tiles.flatMap((o) => [...o.position].filter((v, i) => i % 3 === 1)));
 };
-check(Math.abs(eaves(5) - eaves() - 1.4) < 0.05 && Math.abs(eaves(20) - eaves(6.2)) < 0.05 && eaves(1) === eaves(), 'a surveyed floor lifts a house, up to the ground on its high side');
+check(Math.abs(eaves(5) - eaves() - 1.4) < 0.05 && eaves(1) === eaves(), 'a surveyed floor lifts a house');
+const unset = FLOORS.filter(([x, z, floor]) => buildings.filter((b) => b.floor === floor && Math.hypot(boxMiddle(b.r[0])[0] - x, boxMiddle(b.r[0])[1] - z) < 1).length !== 1);
+check(!unset.length && buildings.filter((b) => b.floor !== undefined).length === FLOORS.length, `${FLOORS.length} surveyed floors each on a house of their own ${unset.join(' ')}`);
 process.exit(bad ? 1 : 0);
