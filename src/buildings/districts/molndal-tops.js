@@ -31,6 +31,7 @@ export const LOOKS = {
   }),
   topsShop: flat(INDUSTRY, 1, '#55575a', {
     felt: '#4b4d51', cap: '#a7a8a6', board: 0.5,
+    solar: { at: [[2467.9, 3422.6, 2473.4, 3440.7, 9, -4.95], [2473.8, 3442, 2476.3, 3450.2, 9, -4.95]] }, // on the open roof beside it, 3.4 m high
     tower: SHOP.map(([x, z]) => box(8.6, PALE, PALE, x - 1.9, z - 3, x - 0.1, z - 3.6, x + 1.9, z + 3, x + 0.1, z + 3.6)),
   }),
   // Sheet of two greys, and a long low store in pale and dark salmon.
