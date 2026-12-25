@@ -1,0 +1,82 @@
+# Wooden Lindholmen: Slottsberget's lanes, Förmansgatan, Aftonstjärnan (T43, T16, T01)
+
+Source: [lindholmsplatsen-report], the city's report on what new offices would do to the view of old Lindholmen, 18 June 2024. Fifteen of its photos, all from January 2024, thin snow and low sun, with a map of the viewpoints (its page 36).
+The map was laid over the outlines in the game's data and fits to about 5 m. **Seen** unless marked: (w) = written there, (a) = assumed. White transparent towers in some views are only planned: leave them out.
+*Game* = Standard on 7d0ab112, at 13:00. Colours in shade are bluish; those in sun are marked.
+
+**The three largest findings: Slottsberget's lane has no pavement and no kerb, the picket fences stand right at the asphalt; the workers' houses have a third row of small windows close under the eaves, which is missing from all of them in the game;
+and there is a fence before nearly every house, while the game has none.**
+
+## Slottsberget, the lane on top (z about 312, x -2230 to -2155)
+Two views along it: from -2154,312 facing yaw 271 and from -2232,311 facing yaw 90 (each within some metres).
+- **The lane**: one strip of old black asphalt, 3.5 to 4 m wide (a), patched, wet and dark `#1a1c25`, dry `#7c828a`. **No pavement, no kerb, no markings, no parked car.** It climbs, so that one sees sky at its end. Beside it a hand's breadth of gravel and grass, low walls of rough stone, bushes.
+  *Game*: right in width and slope, but with a raised pavement of pale slabs on both sides and a white car.
+- **Fences**, 1 to 1.2 m high, close boards with pointed tops, straight along the asphalt: **dark green** `#272d26`, **white**, **dark red** `#1b0808` in deep shade; the green one stands on a low rough stone wall. *Game*: none.
+- **Poles**: old round wooden poles, grey-brown `#4f4040`, about 7 m (a), leaning a little, wires in all directions between them and to the houses. On a short arm a **grey bell-shaped lamp**; on one pole a flat modern lamp. *Game*: green-grey steel posts, no wires.
+- **Houses**, closely spaced, each its own colour, all pale but for one:
+
+| Place (a) | Real | In the game |
+|---|---|---|
+| South side, east end (-2165,320) | One low floor, white upright boards with cover strips, a **row of three tall windows of twelve small panes** side by side, white frames, dark roof | Pale green boards, single windows |
+| Next, (-2188,319) | **Two shades of green**: pale blue-green level boards `#99ada2` above, darker olive green upright boards `#828679` on the built-out entrance; white corners | Yellow, before it a closed grey box with a flat top |
+| North side, opposite (-2185,304) | Pale grey boards, broad low gable to the east, small square windows in the attic; a lean-to at the side | Yellow |
+| North side, west end (-2222,303) | White level boards, two floors, **dark red window frames** in white surrounds, white picket fence | Pale green, one floor |
+| Next, (-2203,303) | White, two floors, roof far out over the wall | Yellow, **flat top** |
+| South side, west end (-2223,319) | **Pale pink** boards `#817f8b` in shade, and before it a **glazed veranda** with windows of small panes on three sides, a thin dark roof with wide eaves | Dark red, high grey stone foot |
+
+- Common to them: eaves 40 to 60 cm out (a), white barge boards, a foot of rough dark stone, seldom more than 0.5 m high on this lane; brick chimneys, black or red. *Game*: feet of smooth grey concrete or big blocks, up to 1.5 m.
+- **No blank sheds on the lane**: the outbuildings have boards, a door and small windows like the houses. The game's closed grey boxes are what one sees first.
+
+## Slottsberget, the lane down to the river (-2237,375 facing yaw 15)
+Wet, grey day.
+- The lane bends between a dark red shed on the left, white eaves boards, and on the right a **retaining wall of big dark rough stones** `#252728`, about 1 m high, moss in the joints, with a white fence on top and a thick leafless hedge `#3b2f26` hanging over it.
+- Above it (-2222,353, a) a low **dark red** house, `#4f271f`, with a nearly flat black roof, white corners and windows. *Game*: a long closed dark grey box.
+- Farther up a low white shed with one small window, white houses with red tiles, a white two-storey house on the top with two chimneys. Seven or eight wires cross the sky.
+- *Game*: pavement of slabs on both sides, lawn with bare rock on the right.
+
+From the bend above (-2244,327 facing south-west): the river, Älvsborgsbron and Eriksberg's red crane, against the light; brown weathered pickets, a dark brown shed, a flagpole.
+
+## Förmansgatan: the houses for eight families (north side, from -2136,149 to -2051,190)
+Seen from -2141,160 facing yaw 117, and across Lindholmstorget from about -2128,247 facing yaw 43. Built 1870 to 1890 (w).
+- **Two to three floors** (w). The ones in the row have two full floors **and a third row of small windows, about half as high, close under the eaves**. The first one, by the corner, has three full floors (a: rebuilt, red mansard roof). *Game*: two rows of windows, the wall above them empty.
+- **Windows in pairs**, tall, two sashes of three panes each, **dull red frames**, simple surrounds in the wall's colour. *Game*: single small windows with white surrounds, wide apart.
+- **Upright boards with cover strips**, cream `#f8dbb5` in sun; next house `#d5b89f`; one in the middle ochre yellow. The strips throw thin upright shadows. *Game*: all three the same yellow.
+- One house has a **small gable in the middle of its long side** (a: -2094,169). Roofs of red tiles; two or three brick chimneys on the ridge, whitened by snow here.
+- **Along the pavement a fence of pale green pickets** `#a7b198`, 1.1 m high (a), the same for the whole row, behind it a strip of garden 1 to 2 m deep with cut bushes. Electric cabinets in the same green. *Game*: none; the houses stand on the pavement and cars are parked along it.
+- Road of brown-grey asphalt, a narrow pavement, one car. Tall thin steel posts with a bell-shaped lamp on a curved arm.
+
+**The yard side** (one view, Förmansgatan): that is where the doors are.
+- At every second or third bay a **porch**: seven wooden steps to a landing 1.2 m up (a), side walls and rails of cream boards, two square posts, a small black hipped sheet roof, a black downpipe; a **double door in dark red** with two small panes. The porches stand in line, one behind the other.
+- Foot of the wall smooth, painted white (pale blue in shade).
+- A path of dark gravel; opposite, a long low row of **sheds in dark red boards** with a dark roof and white-edged grey doors; small lawns, fruit trees.
+- *Game*: not looked at.
+
+**Lindholmstorget** is a playground and garden, not a lawn: reddish brown gravel `#846e60`, a climbing tower of brown wood, stumps and logs to walk on, tables with benches, tall clumps of ornamental grass, a bench with red-brown slats, thick bushes all round. East of it the block of flats (-2065,215): pale boards, and a **high mansard roof that comes down on the short side too**, dark red sheet `#532125`.
+*Game*: open lawn with daisies, a swing, a few small trees; the block has a low roof.
+
+## Bonnabacken (-2110,69 facing yaw 52)
+- In the fork of the two streets a **triangle of grass** with a young tree, a round bench round a tree, a trodden path across it, red fence behind. *Game*: paved with slabs, cars.
+- Left (-2096,26, a): cream boards, two floors, two brick chimneys, small porch. *Game*: dark red.
+- Middle (-2067,25, a): cream-grey boards, `#a89e8c` in half shade, gable to the square with a **mansard roof** (steep below, flat above), two small windows in the top of the gable, white corners. *Game*: white, plain gable.
+- Right a long low house with cream boards and two chimneys, and nearest a pale grey one; clipped lime trees, dark green and red fences.
+- Karlatornet stands just over the mansard house. In the game too.
+
+## Gjutaregatan and Aftonstjärnan (-2042,-28 facing yaw 163)
+- **Aftonstjärnan** (-2022,28), the workers' own hall of 1902 (w): **ochre-yellow plaster**, four rows of windows on the corner with the ground floor, dark red frames. Its cut-off corner is a **narrow tower bay under a red onion-shaped cap with a point**; under it a dark red double door with a small balcony on top. Steep red mansard roof with small round-topped dormers, red chimneys. Red notice case beside the door.
+  *Game*: cream, right height, flat pale gable over the corner, no tower, no mansard, a grey foot.
+- Right, below it (-2046,-4): ochre-brown upright boards, gable to the street, brick chimney. *Game*: white.
+- Right, near (-2055,-27): cream upright boards, gable to the street; on the long side two rows of tall windows with **grey-green frames** and the third row of small ones under the eaves. *Game*: dark red, two rows, on a stone foot 1.5 m high.
+- Along the whole right side a **dark red picket fence** `#3f1418`, partly closed boards, on a low granite wall.
+- Left of the road no pavement: granite kerb, then a **grass slope with big rounded stones along its edge**, and a grove of tall birches and old trees with many stems. Right a pavement of dark red-brown asphalt. *Game*: slabs on both sides, two round trees.
+
+## The stair at Plejadgatan (-1936,210 to -1954,201), from -1922,218 facing yaw 299 (a)
+- A **bank as high as about 30 steps** (a: 4.5 to 5 m), overgrown with bushes; straight up it a stair of grey concrete between two steel rails. Right of it a dense dark evergreen hedge over a low concrete wall. *Game*: the stair is there with about ten steps, the ground nearly flat, lawn and small trees.
+- At the top left the oldest house there (-1978,204, a): **dark red boards**, a steep dark roof with its gable cut off at the top, wide low window with many small panes and pale yellow surround, a **square window standing on its corner**. *Game*: a low cream house.
+- Behind it a long yellow house with a row of dormers and a grey-white gable with a mansard roof and orange-brown window bands.
+- Right of the stair (-1985,161) a block from the early 1900s: **white level boards over a floor of pale brown plaster or brick**, tall pairs of windows with grey-green frames, a cut-off corner, **bright red sheet mansard roof** `#561e21` in shade with small dormers and a rail along the top. *Game*: cream plaster, six rows of windows, a low red roof.
+
+## The panoramas
+- **From Sörhallsberget** (-2578,478 facing yaw 73; from the report's map): the whole of Slottsberget reads as **white houses with red roofs on a hill of brown scrub**, one or two pale yellow; grey stones along the water, a wooden pier. Masthugget's shore behind it is clear, with the white ferry at its quay and the hotel tower, hardly any haze at 2 km.
+  In front low rock with dry yellow grass and birch scrub. *Game*: dark red and stone-grey houses in front, green lawns between them, large round trees on the slope, the far shore pale in mist.
+- **From Skeppsbron** (-678,337 facing yaw 278): blue-black water; the orange-red crane, its legs in sun; Karlatornet; low offices; the smoke of a chimney far down the river. *Game*: the same things in the same places, but pale green water.
+- **From the slipway's car park** (-1869,436 facing yaw 293): confirms [the river side](lindholmen-dock-slipway.md): the long shed is pale cream-grey boards, two floors, with a pale roof in snow; the quay house stands clear on its deck of piles. Rows of white concrete blocks on the car park.
