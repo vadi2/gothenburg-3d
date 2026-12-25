@@ -43,7 +43,7 @@ aerial photo of 2025, and what shows a roof there came in: 105 parts of houses, 
 - **Read by eye:** which 15 have tiles on one slope and which way it falls; a turret at -3632,3381 and a wing of two floors under a ridge at -3872,3588. The other parts are flat. Which 4 are of glass.
 - **A guess:** the walls, painted or bricked like the house they stand against; where doors and windows are.
 - **Taken away:** 10 outlines where the photo of 2025 shows no house.
-- **Left out:** 119 of the 245 outlines: balconies, decks, or hidden by a tree or shade in the photo. Not looked at: 149 smaller than 6 m², or smaller than 10 m² and lower than 1.8 m. One red shed, -3253,3323, is real too, but the game's street is wider there and would run through it.
+- **Left out:** 119 of the 245 outlines: balconies, decks, or hidden by a tree or shade in the photo. The numbers do not add up to 245 because a few outlines came in as two pieces. Not looked at: 149 smaller than 6 m², or smaller than 10 m² and lower than 1.8 m. One red shed, -3253,3323, is real too, but the game's street is wider there and would run through it.
 
 ## Between the houses
 Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the plots, and the lines lie on the aerial photo to within a few decimetres: 39 km of fences,
