@@ -24,6 +24,6 @@ Beyond the southern edge of the map, x -1500 to -1230, z 4555 to 5055, and x -17
 | -1312, 5000 and -1317, 5049 | stores | dark roofs | the walls |
 | -137, 4655 and round it | the houses by the pond | roofs of red clay tiles, a grey flat garage | the walls |
 
-Overture also has "houses" at (-1337, 4849), (-1373, 4852), (-1366, 4858) and round (-1328, 4875): these are stacks of open containers in the yard under the old quarry. They are left out, and so are the boxes that stood for them.
+Overture also has "houses" at (-1337, 4849), (-1373, 4852), (-1366, 4858) and round (-1328, 4875): these are stacks of open containers in the yard under the old quarry. They are left out, and so are the boxes that stood for them. At (-1301, 4812) and (-1325, 4810) the photo shows only the edge of the wood, so nothing stands there either.
 
 Left: the containers themselves; the shelters for bicycles by the car parks.

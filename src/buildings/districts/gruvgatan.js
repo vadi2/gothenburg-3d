@@ -18,8 +18,8 @@ export const LOOKS = {
   gruvBrick: office([BRICK], {
     brick: 1, skirt: [4.5, 2.6, '#d5dcda'], sheet: PALE, dormers: 2, cheeks: PALE, noPlant: 1,
     tower: [bay([-1286.3, 4673.6], [-0.86, -0.51], 3.4, 2.2, 16.6), bay([-1268.5, 4668.7], [-0.21, -0.98], 2.6, 1.8, 16), bay([-1281, 4702.4], [-0.87, 0.5], 2.6, 1.8, 16),
-      porch([-1268.5, 4668.7], [-0.21, -0.98]), porch([-1281, 4702.4], [-0.87, 0.5])],
-    works: [{ at: [-1265, 4680, -1243.8, 4676.2, -1249.5, 4694, -1253.5, 4694.5], skin: 'glass', walls: 2.4, rise: 0.8 }],
+      bay([-1247.3, 4689.4], [0.943, 0.333], 7, 0.5, 15.6), porch([-1268.5, 4668.7], [-0.21, -0.98]), porch([-1281, 4702.4], [-0.87, 0.5])],
+    works: [{ at: [-1261.5, 4680, -1244.6, 4680.4, -1250, 4695.6, -1253.5, 4695], skin: 'glass', walls: 4.1, rise: 1.6, ridge: 0 }],
     pyramid: { at: [-1267, 4681], half: 3.2, rise: 4.2, way: [0.98, 0.21] },
   }),
   // No. 33: brick below, beige boards above, a red roof of sheet; its shed.
@@ -29,7 +29,7 @@ export const LOOKS = {
   gruvGreen: office(['#647d68'], {
     cap: '#5f7a66', board: 0.6, felt: '#8f8a84', noPlant: 1,
     works: [[-1331, 4616.5, -1301.5, 4610.2], [-1286, 4607, -1264, 4602.3]].map(([ax, az, bx, bz]) => ({ at: [ax, az, bx, bz, bx + 0.5, bz + 2.2, ax + 0.5, az + 2.2], skin: ['glass', 'white'], walls: 0.4, rise: 0.9 }))
-      .concat([[-1318, 4613.5], [-1296, 4616], [-1275, 4597], [-1262, 4612]].map(([x, z]) => ({ at: [x, z, x + 3.4, z - 0.7, x + 4, z + 2.1, x + 0.6, z + 2.8], skin: 'sheet', walls: 1.5 }))),
+      .concat([[-1318, 4620], [-1296, 4616], [-1275, 4597], [-1262, 4612]].map(([x, z]) => ({ at: [x, z, x + 3.4, z - 0.7, x + 4, z + 2.1, x + 0.6, z + 2.8], skin: 'sheet', walls: 1.5 }))),
   }),
   gruvWhite: { style: PLAIN, walls: ['#c9cfca'], roof: 'flat', felt: '#d3d5d3', cap: '#7c8f82', gates: [-0.23, -0.97] },
   gruvPorch: { style: PLAIN, walls: ['#9aa19b'], roof: 'flat', cap: '#6d7673' },
@@ -38,11 +38,11 @@ export const LOOKS = {
   // The stepped block of ochre slabs with a rim of green copper round every roof.
   gruvOchre: office([OCHRE], {
     cap: COPPER, board: 0.9, felt: '#b9c4b8', noPlant: 1,
-    works: [[-1421, 4727, 5, 3], [-1424, 4778, 6, 3], [-1412, 4745, 6, 4], [-1436, 4785, 4, 3]].map(([x, z, w, d]) => ({ at: [x, z, x + w * 0.92, z + w * 0.39, x + w * 0.92 - d * 0.39, z + w * 0.39 + d * 0.92, x - d * 0.39, z + d * 0.92], skin: 'pale', walls: 1.9 })),
+    works: [[-1421, 4727, 5, 3], [-1424, 4778, 6, 3], [-1415, 4744, 6, 4], [-1436, 4785, 4, 3]].map(([x, z, w, d]) => ({ at: [x, z, x + w * 0.92, z + w * 0.39, x + w * 0.92 - d * 0.39, z + w * 0.39 + d * 0.92, x - d * 0.39, z + d * 0.92], skin: 'pale', walls: 1.9 })),
   }),
   // The hall and the round house under the rock.
   gruvHall: office(['#9b5f4a'], { brick: 1, felt: '#5b5d5f', cap: '#6b6e70', board: 0.5 }),
-  gruvRound: office(['#d3c5a8'], { bands: { col: '#a5654c', from: 0.05, to: 0.24, ground: 1 }, cap: COPPER, felt: PALE, noPlant: 1, towers: [[-1279.8, -4733, 13.9, 'plate', 0.1, 9, PALE, COPPER], [-1279.8, -4733, 1.9, 'hat', 4.6, 9, COPPER, '#dfe5e2']] }),
+  gruvRound: office(['#d3c5a8'], { shut: 1, bands: { col: '#a5654c', from: 0.05, to: 0.24, ground: 1 }, cap: COPPER, felt: PALE, noPlant: 1, towers: [[-1279.8, -4733, 13.9, 'plate', 0.1, 9, PALE, COPPER], [-1279.8, -4733, 1.9, 'hat', 4.6, 9, COPPER, '#dfe5e2']] }),
   // South of the bend: black boards under a black hipped roof; grey sheet; blue sheet; the row of green works.
   gruvBlack: office(['#33363a'], { roof: 'hipped', sheet: '#3b3e42', pitch: 0.24, eaves: 0.5, soffit: '#2c2e31' }),
   gruvGrey: office(['#a9adae'], { cap: '#6d7173', felt: FELT, bands: { col: '#c9cccb', from: 0.28, to: 0.78, ground: 1 } }),
@@ -53,7 +53,7 @@ export const LOOKS = {
   gruvHut: { style: PLAIN, walls: ['#c3c5c2', '#a9a59a'], roof: 'flat', cap: '#6d7173' },
   // By the pond in the woods: roofs of red clay tiles off the photo, walls a guess.
   gruvVilla: { style: WOOD, roof: 'hipped', walls: ['#e4e2da'], tiles: 2, pitch: 0.5 },
-  gruvCottage: { style: WOOD, roof: 'gabled', walls: ['#8c4a3a', '#dfdccf'] },
+  gruvCottage: { style: WOOD, villa: 1, roof: 'gabled', walls: ['#8c4a3a', '#dfdccf'] },
   gruvGarage: { style: PLAIN, walls: ['#d2cec2'], roof: 'flat', cap: '#dcdcd8' },
 };
 
