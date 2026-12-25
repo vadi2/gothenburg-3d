@@ -32,7 +32,7 @@ export default [
 ];
 
 /** Walls: stone foot, brick with pale joints up to `band`, level boards above; plain boards on the yard walls. */
-function walls(p, f, E, drop, { band, eave, boards, trim, clay, party, streets }) {
+export function walls(p, f, E, drop, { band, eave, boards, trim, clay, party, streets }) {
   E.forEach((e, i) => {
     const N = N3(e.n), q = (hex, y0, y1) => f.quad(hex, V(e.a, y0), V(e.b, y0), V(e.b, y1), V(e.a, y1), N);
     if (party.includes(i)) return void q(boards, -drop, eave);
@@ -41,9 +41,9 @@ function walls(p, f, E, drop, { band, eave, boards, trim, clay, party, streets }
   });
 }
 /** What is only drawn once the windows of a street front are known: joints, boards and foot. */
-function skin(p, f, F, { band, eave, shade }) {
+export function skin(p, f, F, { band, eave, shade, joint = JOINT }) {
   const e = F.e, rows = (y0, y1, s) => Array.from({ length: Math.floor((y1 - y0) / s) }, (_, i) => y0 + (i + 1) * s);
-  F.lines(rows(0.2, band - 0.2, 0.42), 0.05, JOINT); F.lines(rows(band + 0.2, eave - 0.6, 0.21), 0.025, shade);
+  F.lines(rows(0.2, band - 0.2, 0.42), 0.05, joint); F.lines(rows(band + 0.2, eave - 0.6, 0.21), 0.025, shade);
   let from = 0; // the foot, in pieces that follow the ground, open at doors and gateways
   for (const [t, w] of [...(F.gaps ?? [])].sort((a, b) => a[0] - b[0]).concat([[e.len, 0]])) {
     const to = t - w / 2, n = Math.max(1, Math.round((to - from) / 3)), l = (to - from) / n;
@@ -52,14 +52,14 @@ function skin(p, f, F, { band, eave, shade }) {
   }
 }
 /** Two floors of windows at the distances `ts`; [t, width] for a wide one. */
-function floors(F, ts, sills, { trim }, h = 1.8) {
+export function floors(F, ts, sills, { trim }, h = 1.8) {
   for (const [t, w = 1.1] of ts.map((q) => [q].flat())) for (const y of sills) { F.window(t, y, w, h, { frame: trim, bar: SASH, bars: [w > 1.5 ? 3 : 1, 1], fw: 0.13, out: 0.05, depth: 0.12, lit: 0.42 }); F.hood(t, y + h + 0.14, w + 0.5, trim); F.block(t, w + 0.4, y - 0.25, y - 0.13, 0.14, trim); }
 }
-const SHOP = (clay, w) => ({ frame: clay, bar: SASH, bars: [w > 1.5 ? 2 : 1, 1], fw: 0.14, out: 0.04, arch: 0.22, lit: 0.85 });
+export const SHOP = (clay, w) => ({ frame: clay, bar: SASH, bars: [w > 1.5 ? 2 : 1, 1], fw: 0.14, out: 0.04, arch: 0.22, lit: 0.85 });
 /** Where the edges of the eaves, `d` out from two walls that follow each other, meet. */
-const meet = (a, b, d) => { const k = a.n[0] * b.n[1] - a.n[1] * b.n[0], u = a.a[0] * a.n[0] + a.a[1] * a.n[1] + d, w = b.a[0] * b.n[0] + b.a[1] * b.n[1] + d; return [(u * b.n[1] - w * a.n[1]) / k, (a.n[0] * w - b.n[0] * u) / k]; };
+export const meet = (a, b, d) => { const k = a.n[0] * b.n[1] - a.n[1] * b.n[0], u = a.a[0] * a.n[0] + a.a[1] * a.n[1] + d, w = b.a[0] * b.n[0] + b.a[1] * b.n[1] + d; return [(u * b.n[1] - w * a.n[1]) / k, (a.n[0] * w - b.n[0] * u) / k]; };
 /** Eaves along the street fronts `list` (in order): soffit, gutter board and brackets. Returns their outer edge, one [from, to] for each front. */
-function eaves(f, E, list, y, d, trim, pitch = 1.25) {
+export function eaves(f, E, list, y, d, trim, pitch = 1.25) {
   const pts = [off(E[list[0]].a, E[list[0]].n, d), ...list.slice(1).map((k, i) => meet(E[list[i]], E[k], d)), off(E[list.at(-1)].b, E[list.at(-1)].n, d)];
   return list.map((k, i) => {
     const e = E[k], g = edge(pts[i], pts[i + 1]);
@@ -69,14 +69,14 @@ function eaves(f, E, list, y, d, trim, pitch = 1.25) {
 }
 const chimneys = (f, list) => { for (const [x, z, y0, y1, w, d] of list) f.chimney(...place(x, z), y0, y1, w, d, CHIM); };
 /** Shop door with its steps. */
-const way = (p, F, t, w, top) => { (F.gaps ??= []).push([t, w + 0.3]); F.keep(t - w / 2 - 0.35, t + w / 2 + 0.35, -9, top + 0.1); door(p, F, t, w, top, { frame: F.trim, fw: 0.14, out: 0.05, glass: OAK, bar: SASH }); };
+export const way = (p, F, t, w, top) => { (F.gaps ??= []).push([t, w + 0.3]); F.keep(t - w / 2 - 0.35, t + w / 2 + 0.35, -9, top + 0.1); door(p, F, t, w, top, { frame: F.trim, fw: 0.14, out: 0.05, glass: OAK, bar: SASH }); };
 
 /** The map's footway into the yard: `passages.js` cuts a gateway here, so the ground floor has no window, joint or foot at it. */
-const gateway = (F, t) => { (F.gaps ??= []).push([t, 2.5]); F.keep(t - 1.25, t + 1.25, -9, 3.05); };
+export const gateway = (F, t) => { (F.gaps ??= []).push([t, 2.5]); F.keep(t - 1.25, t + 1.25, -9, 3.05); };
 /** Gable from outer eave edge to outer eave edge `a`, `b` under the ridge end `r`; `ends` = [wall corner, eave edge] of eaves whose open end it closes. */
-const gable = (f, hex, a, b, y, r, H, n, ...ends) => { f.tri(hex, V(a, y), V(b, y), V(r, H), N3(n)); for (const [w, o] of ends) f.quad(hex, V(w, y - 0.17), V(o, y - 0.17), V(o, y), V(w, y), N3(n)); };
+export const gable = (f, hex, a, b, y, r, H, n, ...ends) => { f.tri(hex, V(a, y), V(b, y), V(r, H), N3(n)); for (const [w, o] of ends) f.quad(hex, V(w, y - 0.17), V(o, y - 0.17), V(o, y), V(w, y), N3(n)); };
 /** Underside of the eaves towards the yard, any convex outline. */
-const under = (f, hex, y, ...q) => { for (let i = 1; i + 1 < q.length; i++) f.tri(hex, V(q[0], y), V(q[i], y), V(q[i + 1], y), [0, -1, 0]); };
+export const under = (f, hex, y, ...q) => { for (let i = 1; i + 1 < q.length; i++) f.tri(hex, V(q[0], y), V(q[i], y), V(q[i + 1], y), [0, -1, 0]); };
 
 /* ---------- the corner of Sprängkullsgatan, 1880 ---------- */
 function corner(p, f, drop) {
