@@ -15,7 +15,7 @@ const brick = (wall, more) => slab(wall, { brick: 1, stairwell: { stone: '#a39e9
 /** One of the tennis halls, `at` and `rows` as in districts/solar.js. */
 const tennis = (at, rows) => hall('#6f7a83', { roof: 'gabled', pitch: 0.14, sheet: '#4f5962', ridge: [0.96, 0.28], cells: [{ at, rows, cols: 4, fill: [0.6, 0.97] }] });
 /** Iskällareliden: under a tent roof, with crossed bars over the glass of the doors; `oriel`: its bay window. */
-const tent = (oriel) => brick('#b9a880', { stairwell: { sides: 8, stone: '#a39e93', cross: 1, oriel }, roof: 'hipped' });
+const tent = (oriel, more) => brick('#b9a880', { stairwell: { sides: 8, stone: '#a39e93', cross: 1, oriel }, roof: 'hipped', ...more });
 const fresh = (wall, cap, more) => ({ style: LAMELLA, walls: [].concat(wall), roof: 'flat', cap, fresh: 1, ...more });
 
 const greyRidge = (more) => fresh(['#ddd8cc', '#e2dfd6'], undefined, { roof: 'gabled', pitch: 0.18, sheet: '#444c53', ...more });
@@ -106,7 +106,7 @@ export const LOOKS = {
     { to: [0, 1], at: 0.5, w: 3.6, deep: 0.9, cut: [0.8, 0.9], roof: '#b9603f' },
     { to: [1, 0], at: 0.146, w: 3.3, front: [[-1.3, 1.05]], roof: '#b9603f' },
     { to: [-1, 0], at: 0.859, w: 3.3, front: [[1.3, 1.05]], roof: '#b9603f' },
-  ]),
+  ], { balcony: { cols: ['#d2d0c8', '#b9bdb6'], every: 1, from: 0, to: [-1, 0], at: [0.09, 0.36, 0.565, 0.94] } }), // as on the photo; left out: one more on the east side, south of the bay
   kaTentWest: tent({ to: [-1, 0], at: 0.27, w: 2.1, deep: 1.5, cut: [0.5, 0.4], garages: [0.12, 0.34, 0.62] }), // the bays of these two: size and place from the base map; the garages: a guess after a photo
   kaTentSouth: tent({ to: [0, -1], at: 0.5, w: 3.6, deep: 1.2 }),
   kaTentShops: render(['#b9a880'], { brick: 1, roof: 'hipped', pitch: 0.3 }),
@@ -154,7 +154,6 @@ export const LOOKS = {
   kaPassage: { style: PLAIN, roof: 'flat', walls: ['#c9cdcb'], deck: ['#5d666d'] }, // the covered passage by Lilla Torp's gardener's house; its walls are a guess
   // The houses in the park at Töpelsgatan, under orange tiles.
   kaPark: render(['#e2dccb'], { dormers: 1 }),
-  kaParkHome: render(['#e2dccb'], { roof: 'hipped' }),
   // Lilla Torp's gardener's house, after 1800: boards with white trim over a white cellar, on the book's photo; dark there, red is a guess.
   kaTorpGardener: { style: WOOD, walls: ['#7f3a2c'], tiles: 1, roof: 'gabled', pitch: 0.75, foot: [0.9, '#e4e1d8'], felt: '#b9693f' },
   kaFlatPale: { style: LAMELLA, walls: ['#e2dccb'], roof: 'flat', cap: '#6d6f70', felt: '#37393d', plain: 1 }, // Skillnadsgatan, between two gables
@@ -494,9 +493,6 @@ const HOUSES = {
   kaPark: [
     [3571, 559], [3559, 587], [3546, 611],
   ],
-  kaParkHome: [
-    [3513, 559],
-  ],
   kaTorpGardener: [
     [3446, 856],
   ],
@@ -542,6 +538,7 @@ const HOUSES = {
 // Entrances where the aerial photo shows the way to them: [middle of the house, doors on its walls]. x, z, metres.
 const DOORS = [
   [3312, 638, [3323.8, 629.1, 3314.4, 648.6]], // from the street in the east; in the west the garden lies two metres lower at one end
+  [3221, 700, [3226.9, 687, 3226.6, 706.3]], [3242, 742, [3248.2, 729.3, 3247.9, 748.6]], [3264, 784, [3270, 771.2, 3269.6, 791]], // one plan: 10 and 29 m from the northern end
 ];
 
 /** Sets the look of the houses above; their heights are the map's. Returns how many were found. */

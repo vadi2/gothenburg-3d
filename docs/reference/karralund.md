@@ -43,7 +43,7 @@ Sources and words as in [overas.md](overas.md): the city museum's book, "Moderna
 - **The tennis halls** (3492,767). Seen: a grey hall in the west under one low gable, two with ridges side by side in the east, a white flat one in the north, solar panels, low grey houses between; in the middle a clay court for tennis and three for padel, red with green between them.
   **Measured:** their eaves lie at the same level, about 7 m over the floor of the courts; the ground rises to the east, so the game's heights are 3.5 to 5.8 m. Their walls are not known: pale sheet (a).
 
-- **The house at 3505,550.** Measured: three hipped roofs in a row, at one height (6.3 m) and shifted sideways, a round pavilion (3531,567) 3 m lower, and a link to it. Seen: solar cells on the southern slopes, orange tiles,
+- **The house at 3505,550.** Measured: three hipped roofs in a row, their eaves at one height (6.3 m; the southern one stands on higher ground, so 5.6) and shifted sideways, a round pavilion (3531,567) 3 m lower, and a link to it. Seen: solar cells on the southern slopes, orange tiles,
   the pavilion paler red. Its walls and the slope of the roofs: a guess.
 - **The ground between the houses**, seen, in `pipeline/asphalt_yards.py`: asphalt round 3310,715, in the parking bays along the streets between the slabs, at the riding school and in the car park at 2990,840; gravel round the
   two halls in the wood (3610,450; 3605,383) and at Stora Torp.

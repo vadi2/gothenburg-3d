@@ -177,12 +177,12 @@ BLOCKS = [
         (8.7, [29605,-7863,29665,-7832,29697,-7893,29638,-7924]),  # 2965,788
         (6.9, [29566,-7884,29605,-7863,29638,-7924,29599,-7945]),  # 2960,790
     ]),
-    # The house by Töpelsgatan's end with three hipped roofs of one height that run into each other: whole rectangles, so the roofs meet in valleys
+    # The house by Töpelsgatan's end with three hipped roofs with eaves at one height, the southern one on higher ground, that run into each other: whole rectangles, so the roofs meet in valleys
     # as on the photo; then the round pavilion under a roof of its own and the link to it. Eaves: base map (CC0) over the ground.
     ((35316, -5599), 21, [
         (6.3, [34915,-5470,35027,-5327,35183,-5449,35071,-5593], {"rs": "hipped"}),  # 3505,546
         (6.3, [34954,-5573,35034,-5470,35222,-5615,35140,-5719], {"rs": "hipped"}),  # 3509,559
-        (6.3, [35036,-5708,35116,-5604,35311,-5756,35231,-5860], {"rs": "hipped"}),  # 3517,573
+        (5.6, [35036,-5708,35116,-5604,35311,-5756,35231,-5860], {"rs": "hipped"}),  # 3517,573
         (3.4, [35263,-5694,35253,-5664,35266,-5629,35296,-5609,35333,-5610,35360,-5632,35370,-5666,35358,-5700,35327,-5722], {"rs": "pyramidal"}),  # 3531,567
         (3.4, [35251,-5709,35263,-5694,35327,-5722,35304,-5750], {"rs": "gabled"}),  # 3529,572 the link
     ]),
