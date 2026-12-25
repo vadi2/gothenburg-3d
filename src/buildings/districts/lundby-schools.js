@@ -10,15 +10,25 @@ export const LOOKS = {
   // Bjurslättsskolan, 1949: long houses of pale plaster under orange tiles.
   bjurslattSchool: { style: LAMELLA, hall: 2, plain: 1, walls: ['#e0d6bb'], roof: 'gabled', pitch: 0.45, felt: '#c9764f', ...PLAIN_ROOF },
   bjurslattHip: { style: LAMELLA, hall: 2, plain: 1, walls: ['#e0d6bb'], roof: 'hipped', pitch: 0.45, felt: '#c9764f', ...PLAIN_ROOF },
-  // The clinic at Virvelvindsgatan: since 2021 with new orange sheet on its hipped roof.
-  virvelClinic: { style: LAMELLA, hall: 2, plain: 1, walls: ['#d9d2c0'], roof: 'hipped', tiles: 1, pitch: 0.32, sheet: ['#c8642e'], ...PLAIN_ROOF },
-  // Sockenvägen: wings with low ridges of grey sheet.
-  sockenHome: { style: LAMELLA, hall: 2, plain: 1, walls: ['#ddd0b4'], roof: 'gabled', wings: 1, pitch: 0.26, sheet: GREY, ...PLAIN_ROOF },
+  // The clinic at Virvelvindsgatan: since 2021 with new orange sheet and solar cells on its hipped roof.
+  virvelClinic: { style: LAMELLA, hall: 2, plain: 1, walls: ['#d9d2c0'], roof: 'hipped', tiles: 1, pitch: 0.32, sheet: ['#c8642e'], ...PLAIN_ROOF, cells: [
+    { at: [[-1581.1, -1460.5], [-1567.2, -1460.2], [-1567.2, -1467.7], [-1581.1, -1467.7]], rows: 9, cols: 1, fill: [0.72, 1] },
+    { at: [[-1592.5, -1461.2], [-1582.1, -1461.0], [-1582.1, -1464.2], [-1592.5, -1464.5]], rows: 4, cols: 1, fill: [0.72, 1] },
+  ] },
+  // Sockenvägen: wings with low ridges of grey sheet, on the home full of solar cells since 2021.
+  sockenHome: { style: LAMELLA, hall: 2, plain: 1, walls: ['#ddd0b4'], roof: 'gabled', wings: 1, pitch: 0.26, sheet: GREY, ...PLAIN_ROOF, cells: [
+    { at: [[-2218.0, -1930.0], [-2218.9, -1911.7], [-2212.1, -1911.6], [-2211.3, -1930.0]], rows: 7, cols: 2, fill: [0.94, 0.97] },
+    { at: [[-2204.5, -1910.7], [-2203.1, -1929.5], [-2210.0, -1930.0], [-2211.0, -1911.3]], rows: 7, cols: 2, fill: [0.94, 0.97] },
+    { at: [[-2189.0, -1927.9], [-2190.0, -1909.4], [-2183.4, -1909.3], [-2182.3, -1927.8]], rows: 7, cols: 2, fill: [0.94, 0.97] },
+    { at: [[-2175.4, -1908.4], [-2174.4, -1926.9], [-2181.1, -1927.4], [-2182.2, -1909.1]], rows: 7, cols: 2, fill: [0.94, 0.97] },
+    { at: [[-2239.2, -1898.0], [-2227.0, -1897.1], [-2224.6, -1903.9], [-2238.8, -1904.9]], rows: 7, cols: 2, fill: [0.94, 0.97] },
+    { at: [[-2175.7, -1893.2], [-2157.6, -1892.2], [-2157.2, -1899.1], [-2177.7, -1900.6], [0.94, 0.97]], rows: 7, cols: 2, fill: [0.94, 0.97] },
+  ] },
   sockenNursery: { style: LAMELLA, hall: 1, plain: 1, walls: ['#cfc8b6'], roof: 'gabled', wings: 1, pitch: 0.24, sheet: GREY, ...PLAIN_ROOF },
   // White, two floors, under nearly flat grey sheet.
   whiteNursery: { style: MODERN, hall: 2, walls: ['#e6e5df'], seed: 60, roof: 'flat', cap: '#d9dad7', board: 0.25, deck: ['#7f888c'], noPlant: 1 },
   // Fjärdingsgatan: moss on the northern half of the roof; the panels on the southern half are drawn as such.
-  mossNursery: { style: MODERN, hall: 2, walls: ['#c9ccc8'], seed: 60, roof: 'flat', cap: '#7f9298', board: 0.25, deck: ['#6d5f45'], noPlant: 1, solar: { at: [[-1419.2, -1776.4, -1366, -1776.8, 7.4, 0.15]] } },
+  mossNursery: { style: MODERN, hall: 2, walls: ['#c9ccc8'], seed: 60, roof: 'flat', cap: '#7f9298', board: 0.25, deck: ['#6d5f45'], noPlant: 1, solar: { at: [[-1419.2, -1777.7, -1383, -1776.8, 6, 0.15], [-1381.5, -1778, -1367, -1778.2, 4.6, 0.15]] } },
   // The older half of Lundbyskolan, and the nursery behind it: grey sheet laid nearly flat. Red brick like the piers of the new half is a guess.
   lundbyOld: { style: MODERN, hall: 2, walls: ['#83503f'], brick: 1, seed: 60, roof: 'flat', cap: '#4a5056', board: 0.3, deck: ['#6d767c'], noPlant: 1 },
   // Shops and a dentist at Wieselgrensplatsen: one floor under black felt.
