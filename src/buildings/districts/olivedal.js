@@ -27,7 +27,6 @@ export const LOOKS = {
   ol1956: later('#a98a5f'),
   ol1971: later('#96705a', { roof: 'flat', felt: '#7d8184' }),
   ol1981: later('#9a6652', { sheet: '#a5604a' }),
-  olSchool: later('#85594a', { sheet: null, tiles: 1, felt: '#c9774f' }),
   olSlab: later('#cdbf98', { brick: 0, sheet: '#5f6a70' }),
 };
 
@@ -52,8 +51,8 @@ const HOUSES = [
   [-1010, 1227, 'olPrinsgatan'], [-1043, 1234, 'olPrinsgatan'], [-978, 1260, 'olMixDark'], [-974, 1282, 'olPlaster'], [-970, 1303, 'olBrick'], [-967, 1326, 'olMixGrey'],
   [-963, 1351, 'olPlaster'], [-977, 1357, 'olBrick'], [-991, 1350, 'olPaleRoof'], [-1010, 1356, 'olPlaster'], [-1039, 1352, 'olBrick'], [-1014, 1246, 'olYard'],
   [-1008, 1266, 'olYard'], [-994, 1291, 'olYard'], [-986, 1321, 'olYard'], [-1045, 1327, 'olYard'], [-1014, 1330, 'olYard'],
-  // Nordhemsskolan, 1917, and the slab of the 1960s along Vegagatan.
-  [-1004, 1422, 'olSchool'], [-1077, 1277, 'olSlab'], [-1082, 1430, 'olSlab'],
+  // The slab of the 1960s along Vegagatan; Nordhemsskolan beside it is a model, landmarks/nordhemsskolan.js.
+  [-1077, 1277, 'olSlab'], [-1082, 1430, 'olSlab'],
 ];
 
 /** Sets the look of the houses above. Returns how many were found. */
