@@ -75,7 +75,7 @@ const LOW_CROWN = 0.2;   // of what a tree is taller than TALL: so much of its s
 const TALL = 10;         // m
 const PATIENCE = 600;    // frames to wait for the tram masts, at most
 const NO_TREES = new Set(['pitch', 'playground', 'gravel', 'track', 'tee', 'green', 'bunker', 'fairway', 'flowerbed', 'plaza',
-  'pedestrian', 'stadium', 'railway', 'construction', 'marina', 'plant_nursery']);
+  'pedestrian', 'stadium', 'railway', 'construction', 'bare', 'marina', 'plant_nursery']);
 
 export default {
   name: 'trees',

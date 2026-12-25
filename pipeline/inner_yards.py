@@ -168,7 +168,7 @@ def outlines(mask, least, rough=0.45):
 def main(raw, data):
     load = lambda name: json.loads((data / f"{name}.json").read_text())
     land = load("landuse")
-    kept = [o for o in land["landuse"] if not o.get("yard")]
+    kept = [o for o in land["landuse"] if o.get("yard", 4) >= 4]  # 4 and 5: building_sites.py
     region = shapely.box(*BOX)
     houses = [g for b in load("buildings")["buildings"] if (g := shape(b)).intersects(region)]
     segments = [(s, shapely.LineString(ring(s["p"]))) for s in load("roads")["segments"] if len(s["p"]) >= 4 and s["t"] != "water" and not s.get("tu")]

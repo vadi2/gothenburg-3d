@@ -333,7 +333,7 @@ function createCity(ctx) {
     }
     for (const l of landuse) {
       if (++n % 50 === 0) yield;
-      const grid = GREEN.has(l.c) ? green : PLAZA.has(l.c) || l.yard === 2 ? plaza : l.c === 'court' || l.c === 'gravel' ? yards : null;
+      const grid = GREEN.has(l.c) ? green : PLAZA.has(l.c) || l.yard === 2 ? plaza : l.c === 'court' || l.c === 'gravel' || l.c === 'bare' ? yards : null;
       if (!grid) continue;
       const rings = l.r.map(flatToXZArray), b = ringBounds(rings[0]);
       grid.insert({ rings, ...b }, b.minx, b.minz, b.maxx, b.maxz);

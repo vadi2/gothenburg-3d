@@ -19,7 +19,12 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna and
   Left out: lines more than 25 m from a home, and what the game already draws from another source (bridges, highways, quays, cemeteries, preschools, pitches).
   Where the survey shows a yard closed all round, it can't be entered by bike: a dozen small ones, the largest 460 m² at (-943, 1533).
 
+- Building sites and cleared land (`pipeline/building_sites.py`): the map knows where they are, and the game laid them with slabs. 74 areas, 66 ha, in the whole city
+  but Team B's districts, have what the photo shows: grey crushed stone (32 ha: Packhusplatsen, Skeppsbron, Frihamnen), reddish stone (28 ha: Gullbergsvass) or grass (6 ha).
+  Scrub looks straw-coloured in the photo, before the leaves came out, and is grass here. The containers, huts and heaps on them are invented, as before.
+
 **Assumed**
+- Asphalt that is left on a building site looks like grey stone in the photo and is drawn as that. A patch of one stone under 2000 m² takes the colour of the stone round it.
 - Grey gravel and asphalt look the same in the photo. The field on Heden may be gravel in part.
 - About a tenth of the yards' ground is too dark in the photo to tell: gravel there, unless it lies on a hillside, which keeps its grass and rock.
 - Setts or gravel: the photo cannot tell. About a third of the level pieces have setts.
