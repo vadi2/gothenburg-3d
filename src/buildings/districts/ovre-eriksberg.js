@@ -27,6 +27,7 @@ const HOUSES = [
   [-3254, 207, slab(YELLOW, railed(['#d8cba4'], { court: 1 }))], [-3328, 275, slab(YELLOW, railed(['#d8cba4'], { to: [0.84, -0.54], min: 16 }))],
   [-3268, 247, slab(YELLOW, { ...railed(['#d8cba4'], { to: [0.65, -0.76] }), pitch: 0.35 })],
   // North of Biskopsgatan's bend.
+  [-3574, -64, slab(WHITE, { felt: '#b67d63', boxes: { col: RED, sill: 0.8, at: [0.3, 0.58, 0.85], wide: 2, to: [-0.97, 0.24] } })],
   [-3564, -23, slab(WHITE, { ...boxed([0.28, 0.78], 3), felt: '#b67d63' })], [-3530, -33, slab(CREAM, boxed([0.1, 0.32, 0.5, 0.68, 0.9], 2))],
   [-3541, -80, slab(YELLOW, boxed([0.2, 0.4, 0.6, 0.8], 3))], [-3494, -45, slab(CREAM, boxed([0.1, 0.4, 0.62, 0.9], 3))],
   [-3506, -91, slab(YELLOW)], [-3471, -103, slab(YELLOW)], [-3437, -121, slab(YELLOW)], [-3459, -55, slab(WHITE)],
