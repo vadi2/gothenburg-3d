@@ -5,12 +5,18 @@ its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
 Without them the ground between houses and lanes there shows as lawn. Houses, lawns and wide streets are cut out, as car_park_ground.py does.
 """
 import json, pathlib, sys
-from shapely.geometry import Polygon
+from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from build_city import dm
 from car_park_ground import GREEN, LEAST, STREETS, THIN, line, polygons, shape
+
+
+def way(wide, *points):
+    """A lane or a path through a yard, `wide` metres, by the points of its middle."""
+    return [list(LineString(points).buffer(wide / 2, cap_style="flat", join_style="mitre", mitre_limit=2).exterior.coords)[:-1]]
+
 
 # x east, z south, in metres; the second ring and on are holes
 YARDS = {
@@ -81,6 +87,32 @@ YARDS = {
         (4651.1, -776.1)]],
     "car park of the houses east of it": [[(4682.2, -810), (4694.4, -817.2), (4699.4, -813.3), (4702.8, -803.3), (4698.9, -800.6), (4699.4, -791.7), (4694.4, -793.3), (4686.7, -799.4), (4683.3, -806.7)]],
     "home for the old, its way in": [[(4641.1, -799.4), (4645.6, -799.4), (4652.8, -779.4), (4651.1, -776.1), (4646.7, -783.3)]],
+    # the students' courts of Rosendal: what lies in the shadow of a house is followed from one lit end to the other
+    "Rosendal, along the east": way(3.6, (4274, -806), (4278, -780), (4281, -762), (4284.5, -745), (4287.5, -725), (4290, -706), (4299, -701), (4303, -690), (4307, -670), (4311, -655), (4313.5, -640), (4316.5, -620), (4319.5, -600),
+        (4325, -580), (4328, -560), (4330.5, -545), (4333, -532), (4333, -522), (4331, -505), (4326, -488), (4321, -476), (4318, -465), (4313.5, -452)),
+    "Rosendal, slanting to the north-east": way(4, (4313, -646), (4321, -655), (4330, -672), (4337, -690)),
+    "Rosendal, west of the first court": way(4, (4206, -802), (4210, -775), (4213, -757), (4217, -741)),
+    "Rosendal, south of the first court": way(5.5, (4213, -739.6), (4231, -740), (4243, -742.5), (4262, -746), (4286, -749.5)),
+    "Rosendal, second court, east": way(3, (4246, -743), (4249, -735), (4250.5, -724), (4253, -711), (4256.5, -699)),
+    "Rosendal, second court, south": [[(4229, -692.5), (4235, -690.4), (4246.5, -692.7), (4247, -700.5), (4270, -703), (4290, -707.5), (4291, -699), (4270, -696.4), (4248, -689.5), (4237, -681.5), (4231.5, -681.5), (4231, -685.5)]],
+    "Rosendal, round the benches": way(1.8, (4280, -699), (4279, -703), (4275, -705), (4274, -710), (4276, -714), (4281, -715.5), (4286, -713), (4287.5, -708.5), (4284.5, -704.5), (4280, -703)),
+    "Rosendal, second court, west": way(2.6, (4203, -721), (4205.5, -701), (4208.5, -686), (4219, -682), (4233, -684)),
+    "Rosendal, third court, west": way(3, (4233, -683), (4235, -665), (4237.5, -646), (4241, -629)),
+    "Rosendal, south of the third court": way(6.5, (4209, -621.5), (4240, -628), (4262, -629), (4280, -631.5), (4312, -637.5)),
+    "Rosendal, under the pines": [[(4281, -633), (4311, -638), (4316, -618), (4318.5, -598), (4310, -598), (4308.5, -612), (4299, -614), (4290, -613), (4283.5, -617)]],
+    "Rosendal, along the fourth double house": way(2.6, (4278, -630), (4280.5, -612), (4280.5, -588)),
+    "Rosendal, south of the fourth court": way(7, (4264, -575.5), (4280, -579.5), (4300, -586), (4322, -590)),
+    "Rosendal, west of the fourth court": way(3, (4214, -596), (4217.5, -581), (4221, -571)),
+    "Rosendal, along the single house": way(3, (4240.5, -570), (4243, -551), (4246.5, -534), (4249, -524), (4254, -519)),
+    "Rosendal, yard round the caretakers' house": [[(4246, -526), (4254, -523), (4262, -519.5), (4276, -519.5), (4281, -510), (4279, -500), (4270, -504), (4270.5, -494), (4260, -490), (4252.5, -490), (4249, -508)]],
+    "Rosendal, south of the fifth court": way(5, (4262, -518), (4284, -518), (4300, -517), (4320, -520.5), (4333, -522)),
+    "Rosendal, along the last double house": way(2.4, (4299, -516), (4303, -498), (4307, -478), (4310, -472)),
+    "Rosendal, south of the last court": way(6, (4286, -466), (4295, -465), (4308, -471), (4322, -474)),
+    "Östra Torpa, between the long houses": way(3, (4440, -1787), (4434, -1770), (4424, -1752), (4413.5, -1735), (4404, -1719), (4392, -1703), (4380, -1689), (4368, -1674), (4357, -1658), (4350.5, -1645), (4350, -1625), (4352, -1603), (4356, -1580)),
+    "Östra Torpa, round the lawn": way(2.4, (4350.5, -1631), (4362, -1630), (4371, -1628.5), (4379, -1621.5), (4391, -1617)),
+    "Östra Torpa, by the shop": way(2.6, (4365, -1577), (4379, -1588), (4389, -1596), (4390, -1610)),
+    "Östra Torpa, north of the last long house": way(4.5, (4322, -1581), (4336, -1571.5), (4352, -1577), (4380, -1573), (4418, -1570), (4426, -1573), (4431, -1583), (4437, -1592), (4460, -1605), (4484, -1619)),
+    "Östra Torpa, east": way(2.6, (4446, -1638), (4460, -1631.5), (4470, -1621), (4479, -1615)),
     # these two off the photo of 2021
     "car park by the motorway in Mölndal": [[(2653.5, 3619.5), (2696, 3611), (2703, 3633), (2716, 3637), (2719, 3648), (2700, 3657), (2709, 3684), (2721, 3705), (2683, 3708), (2679, 3692.5), (2672, 3673), (2666, 3661.5)],
         [(2695, 3689.7), (2698.9, 3695.7), (2707, 3695.7), (2708.8, 3700.7), (2702.7, 3704), (2699.4, 3701.2), (2696, 3694.6)]],
