@@ -11,4 +11,4 @@ survey "Kulturhistoriskt värdefull bebyggelse", volume 1, pages 237 to 239 (tex
 | Glass roof "Lökträdgården", -853,2791 | Outline 16 by 13.5 m, 4.1 m high along the south-west and 2.5 m along the north-east, over the floor | Only a roof: the sun shines through and its bars lie as a net on the lawn. The ridge is nearer the south-western side | Ridge height, the posts |
 | Villa by the seal pond, -1780,2536 | Outline 16 by 11 m, eaves 4.6 m, the northern gable higher, a low roof in the south | Orange tiles, a crossing ridge with a gable to the north and one to the south | Every wall, window and colour; the veranda under the low roof |
 
-The survey's "Lusthuset", a white garden house of the 1750s with a tent roof, stands south-east of the university's houses; the base map and the game do not have it. "Båtsmanshuset" lies south of z 2900.
+The survey's "Lusthuset", a white garden house of the 1750s with a tent roof, stood east of the university's houses on the survey's map; the photo of 2025 shows no roof there, so it is not in the game. "Båtsmanshuset" lies south of z 2900.
