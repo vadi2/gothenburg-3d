@@ -24,7 +24,7 @@ Built in `src/features/landmarks/harlanda-staff.js`.
 Colours in `src/buildings/districts/harlanda.js`, roofs in `harlanda-roofs.js` and what stands on those of the flats in `harlanda-tops.js` beside it, all house by house.
 - **Kålltorps egnahem** (3050 to 3420, -1200 to -480), 1923-30: about four villas in five white, the others cream, yellow, a few pale green, blue or red. Upright boards or render, orange and brown tiles on steep roofs, white bargeboards. Three in four have more than a plain ridge: a gable across, a wing, or a dormer three to five metres wide under a flat top.
 - **Wooden flats of the 1940s**: yellow, two floors, two wings side by side at a corner, each with a gable of its own (3160 to 3320, -1200 to -1090), and straight ones south of the football ground (3022,-917). White edges along the gables with a pair of attic windows, tiles, one to five chimneys to a wing, of brick or rendered. On seven of them dormers (3022,-917; 3049,-929; 3076,-940; 3227,-1121; 3270,-1142; 3103,-952; 3130,-963), on one solar panels (3173,-1105). Where the long wing's gable stands free for a few metres the map's outline is cut in two (`pipeline/blocks/harlanda.py`).
-- **The long house by the football ground** (3032,-985), 55 by 10 m: cream walls, a low ridged roof of blue-grey sheet, no chimney, a flat canopy along part of its east side (not in the game).
+- **The long house by the football ground** (3032,-985), 55 by 10 m: cream walls, a low ridged roof of blue-grey sheet, no chimney.
 - **Flats with eight dormers** (3129,-1172): cream walls, orange tiles, four wide dormers under grey-blue sheet on each slope.
 - **Three yellow flats by the old prison** (3022,-917; 3049,-929; 3076,-940): two broad dormers side by side on each slope, sand-coloured on the first, on the second sand-coloured to the west and red to the east, red on the third. North of the small garages between them grey ground with parked cars, not lawn.
 - **Flats in cream** along Kålltorpsgatan and in the south (3054 to 3386, -908 to -671): red dormers on three of them (3054,-862 and the two round a corner). The two round a corner (3213,-900; 3252,-908) are hipped at every end, and their tiles change from one stair to the next: the first brown, orange and sand-coloured from north to south, the second pinkish brown but for an orange stretch, the second from the north. And **three pale slabs** (3270 to 3347, -638 to -595).
@@ -38,16 +38,24 @@ Colours in `src/buildings/districts/harlanda.js`, roofs in `harlanda-roofs.js` a
 
 **Doors** of 72 houses are where the city's base map has a canopy or steps at the wall (`pipeline/canopy_doors.py`), and so are four of the row at 3333,-705. The other villas have a front door on their longest free wall and one to the garden: a guess.
 
+**Sheds, garages and annexes**: 37 small roofs of the base map (6 to 55 m², 1.6 m and higher) stood in no house of the game, `pipeline/harlanda-sheds.json`; ten on posts (carports, roofs over patios) are in `harlanda-canopies.json`. `pipeline/krokslatt_sheds.py` puts both into the city.
+Each was looked at on the photo of 2025, colours are read off it. The orange garage between two of the yellow flats (3062,-940) lay 2 m too far south on the map. Left out: terraces and decks, what lies in deep shade or under trees, team benches by the football ground, tram stops (they are built with the trams), the small columbarium with the copper roof in the cemetery (2440,-873).
+
+**Yards**, off the photo of 2025: the car park beside the warders' houses (3093,-1178), two rows of nine; the street corner at (3184,-744) is one fan of asphalt with parked cars; between the slabs at (3308,-616) and (3347,-638) asphalt leads to a long carport under grey sheet.
+Flat garages stand between the slabs, towards the street. Behind the westernmost (3270,-595) lies the yard of a nursery school: pale gravel, green rubber at both ends, sandpits; behind the next (3308,-616) a paved yard with a play tower and a climbing net.
+The wing of the shop in the south (3341,-666) is one floor lower than its house and has a white flat roof.
+
 ## Still to be done
 - **The works yard**: small lorries, the wall towards the road. The trees between the yard and the car park, where the game has only lawn.
 - **Gardens**: picket fences and hedges as in the city's survey.
 
 ## Guesses
+- What kind of thing each small roof covers, all walls and doors of the sheds and garages, and the posts of the canopies.
 - What the dormers of the flats look like from the front, how high they and the chimneys are.
 - The chapel's east window, and the houses' sides to the north and east; the colour of the halls' walls and which way their doors face (the yard); all heights in the works yard but the eaves of the halls, the garage, the kiosk and the store; the store's doors, and the kiosk's front of glass.
 - Which villas have boards and which render; walls that no photo shows are taken to be like the one to the south. Pitches. Dormers in deep shade on north slopes may be missing.
 - The rows by Munkebäcksgatan: their doors and windows, how high the boards between the gardens are, and where tables stand. No photo from the street was found. The gardens are up to 1.5 m less deep than in the photo where the game's path is wider or nearer.
-- The two small places: which play thing stands where one is seen, how high hedges, thicket and the low wall are.
+- The small places and the yards behind the slabs: which play thing stands where one is seen, how high hedges, thicket and the low wall are.
 - How high the prison wall is (4.3 m), all ridges, towers and lanterns: off shadows and three photos. How many windows the cell building has in a row, and the backs of all houses.
 - The north sides of the staff houses, and everything on the smaller one but its outline, eaves and roof.
 - The survey and the game's map lie 1.1 m apart along the cell building. The prison stands where the map has it, so that streets and walls to ride into fit.

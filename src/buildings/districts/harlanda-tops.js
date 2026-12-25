@@ -1,4 +1,4 @@
-// What stands on the roofs of Härlanda's flats and of two houses by the old prison, house by house: dormers under sheet, chimneys, roof windows, solar panels, tiles of another colour.
+// What stands on the roofs of Härlanda's flats and of a few other houses, house by house: dormers under sheet, chimneys, roof windows, solar panels, tiles of another colour.
 // Read by eye off the city's aerial photo of 2025: places to about half a metre. Heights are guesses: a photo from above does not show them.
 // Each row: middle of the house, then its rows for ../slope-works.js.
 const RED = '#8a4c42', TILE = '#8f6a60', PALE = '#c4c1b8', GREY = '#5c5a58', SAND = '#b89c80';
@@ -38,6 +38,17 @@ export const TOPS = [
     { kind: 'box', w: 1.7, d: 2.2, col: TILE, at: [3259.5, -905.3, 3259.4, -898.8, 3253.4, -908.6, 3253.3, -901.4, 3244.1, -891.4] },
     { kind: 'stack', w: 1.2, d: 1.2, col: GREY, at: [3256.3, -921.6, 3256.4, -901.1] },
     { kind: 'pane', w: 1, d: 1.3, at: [3259.3, -913.8, 3259.0, -902.7, 3256.7, -890.6] },
+  ]],
+  [3386, -737, [
+    { kind: 'box', w: 2.6, d: 2.7, col: PALE, at: [3391.8, -744.4, 3390.5, -739.6, 3389.2, -733.2, 3388.1, -728.4] },
+    { kind: 'box', w: 3.4, d: 2.9, col: SAND, at: [3385.2, -746.4, 3381.3, -729.2] },
+    { kind: 'box', w: 1.6, d: 2, col: RED, at: [3385.2, -743.1] },
+    { kind: 'stack', w: 1, d: 1, col: PALE, at: [3386.1, -737.6, 3383.8, -733.6] },
+    { kind: 'pane', w: 1, d: 1.3, at: [3384.7, -740.4, 3389.4, -736.8] },
+  ]],
+  [3334, -675, [ // the long house with the shop
+    { kind: 'pane', w: 1, d: 1.3, at: [3321.9, -673, 3326.9, -673, 3332.1, -673, 3336.3, -673, 3338.6, -673, 3341.9, -673, 3346.1, -673, 3321.7, -678.5, 3324.3, -678.5, 3327.8, -678.5, 3330, -678.5, 3333.3, -678.5, 3341.8, -678.5] },
+    { kind: 'stack', w: 1, d: 1, col: PALE, at: [3326.7, -675.6, 3332.1, -676] },
   ]],
   [2988, -1038, [ // the house by the prison's south gate
     { kind: 'pane', w: 1, d: 1.1, at: [2983.1, -1042.2, 2984.8, -1037.9, 2985.8, -1035.6, 2986.6, -1033.4, 2987.4, -1031.0, 2989.1, -1044.6, 2990.3, -1041.3, 2991.5, -1038.1, 2992.4, -1035.8, 2993.5, -1033.5] },
