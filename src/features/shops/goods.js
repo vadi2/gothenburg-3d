@@ -1,5 +1,5 @@
 // Goods a shop puts out by its wall: crates of fruit, rails of clothes, boxes of books, tables with crockery, toys or baskets.
-// Where they stand is decided once (goodsOf); drawing is part of the shop's own mesh and is cleared away at closing time.
+// Where they stand is decided once (goodsOf); drawing is part of the mesh of what stands on the pavement and is cleared away at closing time.
 import { hash01 } from '../../core/geo.js';
 
 /** What each type of shop puts out, and how many of them do: in an old house, and elsewhere. */
