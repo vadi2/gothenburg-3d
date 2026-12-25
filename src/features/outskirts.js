@@ -8,6 +8,7 @@ import { heightField } from '../core/height-field.js';
 import { rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
+import { surveyedGround } from '../yards/surveyed-edges.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
 
 const CELL = 600;                      // m, what is hidden or shown as a whole
@@ -83,7 +84,7 @@ async function build(ctx, { add, pause: rest }) {
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
-  const streets = await streetGeometries(ctx, data, cityEnds(segments, out), (x, z) => (inGrid(x, z) ? inner : ring), out, pause);
+  const streets = await streetGeometries(ctx, data, cityEnds(segments, out), (x, z) => (inGrid(x, z) ? inner : ring), out, pause, surveyedGround(await ctx.load('plot-edges')));
 
   const group = new THREE.Group();
   group.name = 'outskirts';
@@ -294,15 +295,16 @@ function cityEnds(segments, out) {
 
 /** Streets as ribbons on the ground and hedges as strips with two sides and a top, one geometry of each per eighth of the land around.
  * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed). */
-async function streetGeometries(ctx, { way, streets, widths, unit, x0, z0 }, cityEnd, gridAt, out, pause) {
+async function streetGeometries(ctx, { way, streets, widths, unit, x0, z0 }, cityEnd, gridAt, out, pause, surveyed) {
   const { THREE } = ctx, parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [];
   for (let s = 0, first = 0; s < streets; first += way.count[s++]) {
     const kind = way.kind[s] & 15, mapped = Array.from({ length: way.count[s] }, (_, i) => [x0 + way.x[first + i] * unit, z0 + way.z[first + i] * unit]);
     const line = dense(mapped, STREET_STEP), highway = kind < HIGHWAYS || (kind === RAMP && line[0][0] < WEST);
     let kept = [line];
     if (kind === HEDGE) {
-      const crossed = (x, z) => onStreet(ctx, x, z, 0.5), fine = inReal(...line[0]) ? dense(mapped, 1) : [];
-      if (fine.some((p) => crossed(...p))) kept = shown(fine, crossed);
+      // Not across a real street, nor in gardens whose hedges are surveyed.
+      const gone = (x, z) => surveyed(x, z) || onStreet(ctx, x, z, 0.5), fine = inReal(...line[0]) || line.some((p) => surveyed(...p)) ? dense(mapped, 1) : [];
+      if (fine.some((p) => gone(...p))) kept = shown(fine, gone);
     } else if (kind !== BED && !highway) kept = shown(line, inReal);
     for (const part of kept) if (part.length > 1) runs.push([s, part]);
   }

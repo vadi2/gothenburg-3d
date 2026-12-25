@@ -8,7 +8,7 @@ drive only now and then. The photos are too coarse for the edges, so rectangles 
 each has to begin at a house, a street or a cycle path, or at another one. To add a district of src/ui/map/districts.js, put its name in DISTRICTS and run this
 with that name: the others then stay as they are. Always run toltorp_yards.py afterwards: it lays the gardens that are traced by eye, which this script does not know. If two pull requests that did so conflict, keep the names of both in DISTRICTS and PART, take the .json from main and do the same again.
 """
-import json, math, pathlib, re, sys, urllib.request
+import gzip, json, math, pathlib, sys, urllib.request
 
 import numpy as np
 import shapely
@@ -19,9 +19,10 @@ ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
 from car_park_ground import line, polygons, shape
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE
+from outlines import outlines
 from pack import in_lines
 
-DISTRICTS = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Skår"]
+DISTRICTS = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Skår", "West of Grimmered"]  # the last is in outlines.py
 PART = {"Skår": (1700, -1700, 3900, 0)}  # only what lies in this box, m east and north: west, south, east, north
 YEARS = [2017, 2019, 2021, 2023, 2025]
 PHOTO = SITE + "/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_%d&styles=&crs=CRS:84&format=image/jpeg&width=1000&height=1000&bbox=%s"
@@ -37,6 +38,7 @@ PLOT, STEP = 16, 0.5         # m from the walls of a house that are looked at, a
 GAIN = {"paved": 1, "not": -1.7, "unknown": -0.35, "taken": -0.6, "never": -6}  # for each m2
 WORTH, NARROW, MOST = 9, 2, 6  # m2 of gain, m, and rectangles for each house, at least or at most
 TOUCH = 1.5                  # m
+RIBBONS = 10                 # of the kinds in outskirts.bin, so many are streets for cars
 LEAST = 5                    # m2 of a piece
 
 
@@ -92,18 +94,32 @@ def best(gain):
     return sums[k, end], a[k], b[k], int(np.argmin(along[k, :end + 1])), end + least
 
 
+def ribbons(out):
+    """The streets beyond those of roads.json, which outskirts.js draws: the lines of outskirts.bin, see build_outskirts.py, as wide as they are drawn."""
+    data = gzip.decompress((out / "outskirts.bin").read_bytes())
+    text, columns = data.split(b"\n", 1)
+    head = json.loads(text)
+    streets, points = head["streets"], head["points"]
+    last = np.frombuffer(columns, np.uint8)[-2 * streets - 4 * points:]  # they come last in the file
+    kinds, many, rest = last[:streets] & 15, last[streets:2 * streets], last[2 * streets:].reshape(4, points).astype(np.uint16)
+    zigzag = rest[[0, 2]] | rest[[1, 3]] << 8
+    x, z = np.cumsum((zigzag >> 1).astype(np.int64) ^ -(zigzag & 1).astype(np.int64), 1) & 65535
+    xy = np.c_[head["x0"] + x * head["unit"], -head["z0"] - z * head["unit"]]
+    return [shapely.LineString(p).buffer(head["widths"][k] / 2, cap_style="flat") for k, p in zip(kinds, np.split(xy, np.cumsum(many)[:-1])) if k < RIBBONS and len(p) > 1]
+
+
 def main(raw="data-raw", out="public/data", *names):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
     load = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
-    outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT.parent / "src/ui/map/districts.js").read_text(encoding="utf-8")))
     assert set(names) <= set(DISTRICTS), names
-    land = {n: shapely.Polygon(np.reshape([int(v) for v in outlines[n].split(",")], (-1, 2)) * [1, -1]) for n in DISTRICTS}
+    land = {n: g for n, g in outlines().items() if n in DISTRICTS}
+    land = {n: land[n] for n in DISTRICTS}
     for n, box in PART.items():
         land[n] &= shapely.box(*box)
     areas = [land[n] for n in names or DISTRICTS]
     houses = [(b.get("c"), shape(b["r"])) for b in load("buildings", "buildings") if b.get("c") != "roof"]
     half = lambda s: s["w"] / 20 if s["c"] == "cycleway" and s.get("w") else WIDTH.get(s["c"])  # m; a cycle path has its own width, in decimetres
-    lanes = [line(s).buffer(half(s), cap_style="flat") for s in load("roads", "segments") if half(s) and not s.get("tu") and len(s["p"]) >= 4]
+    lanes = [line(s).buffer(half(s), cap_style="flat") for s in load("roads", "segments") if half(s) and not s.get("tu") and len(s["p"]) >= 4] + ribbons(out)
     other = [shape(a) for a in load("car-parks", "areas")] + [shape(a["r"]) for a in load("landuse", "landuse") if a["c"] in {"pitch", "playground", "cemetery", "grave_yard"}] + [shape(a["r"]) for a in load("rocks", "rocks")] + [shape(a["r"]) for a in load("trees", "woods")]
     found = []
     for area in areas:
