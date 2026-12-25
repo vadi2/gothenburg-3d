@@ -114,4 +114,4 @@ Read off the city's aerial photo of 2025 for each house in its own frame, in `sr
   that row and its western neighbour, passages between the homes at -1660,-2526, the play area's awning at -1697,-2605, the supermarket's (-1228,-2372 and -1216,-2338) and four benches under a roof by the pitches at -2347,-2646 and -2392,-2545.
 - **Moved with the house:** most outlines here lie 0.5 to 1.5 m beside the survey's, in every direction. A roof is moved as far as its house, or it would stand free of the wall.
 - **Colours:** read off the photo from 15 m² up, and for smaller ones that are plainly white. Those in the shade of the rows get the grey of `src/features/canopies.js`. The awnings of the pre-school and one of the supermarket look like glass; they are sheet here.
-- **Solar panels** on eight pieces of the chains (`PANELS` in `slatta-damm.js`), place and size off the same photo.
+- **Solar panels** on eight pieces of the chains (`PANELS` in `slatta-damm.js`), place and size off the same photo, and there the chimneys too; how high these are is a guess.
