@@ -33,21 +33,60 @@ const f = (n) => n.toFixed(4);
 export const PHOTO = `uniform sampler2D shopPhotos; uniform float shopPhotoOn;
 const int PHOTO_OF[${FRONTS.length}] = int[${FRONTS.length}](${FRONTS.map((n) => names.indexOf(BORROWED[n]?.[0] ?? n)).join(', ')});
 const vec4 SPACE_OF[${names.length}] = vec4[${names.length}](${names.map((n) => `vec4(${SPACES[n].map(f).join(', ')})`).join(', ')});
+#ifdef SHOP_SHARP
+  #define SHOP_STEPS 48
+#else
+  #define SHOP_STEPS 24
+#endif
+const vec2 SHEET = vec2(${f(COLUMNS)}, ${f(ROWS)}); // cells across and down
+/** Where in the cell of a room the camera saw the point h, given from the lens. */
+vec2 shopCell(int room, vec3 h) {
+  vec2 at = vec2(0.5 + 0.5 * h.x / max(length(h.xz), 1e-3), (h.y / max(length(h), 1e-3) + ${f(LOW)}) / ${f(SPAN)}); // sines, as in the picture
+  if ((${bits(MIRRORED)} >> room & 1) > 0) at.x = 1.0 - at.x;
+  return clamp(at, vec2(0.006, 0.01), vec2(0.994, 0.99));
+}
+/** How far what the camera saw there is, as a share of the way to the walls: the alpha of the picture (0.2: NEAREST in room_depth.py). */
+float shopSeen(vec2 cell, vec2 at) { return 0.2 + 0.8 * (textureLod(shopPhotos, (cell + at) / SHEET, 0.0).a * 255.0 - 128.0) / 127.0; }
+/** Is the point h behind what the camera saw in that direction? solid: 1 near by, where things stand at their own distance, 0 far away, where all of it lies on the walls. */
+bool shopBehind(int room, vec2 cell, vec4 s, float solid, vec3 h) {
+  float seen = mix(1.0, shopSeen(cell, shopCell(room, h)), solid);
+  return seen < 0.985 && // nearer than the walls by more than a step of the alpha
+    max(abs(h.x) / s.x, max(h.y < 0.0 ? -h.y / s.z : h.y / s.w, h.z / s.y)) > seen;
+}
 bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
   int k = PHOTO_OF[room];
   c = vec3(0.0);
   if (k < 0 || shopPhotoOn < 0.5) return false;
   vec4 s = SPACE_OF[k];
   vec3 p = vec3(o.x - 0.5 * w, o.y - 0.44 - s.z, 0.0); // from the lens, which stood in the middle just behind the glass
-  p = vec3(p.xy * 0.45, 0.0); // the walls are a plain box, so furniture smears when seen from far beside the lens: go only part of the way
+  p.xy *= 0.45; // from far beside the lens one would look behind things, where the camera saw nothing: go only part of the way
   p.y = max(p.y, 0.02 - s.z);
   vec3 away = vec3(d.x < 0.0 ? min(d.x, -1e-4) : max(d.x, 1e-4), d.y < 0.0 ? min(d.y, -1e-4) : max(d.y, 1e-4), d.z);
-  vec3 t = (vec3(away.x > 0.0 ? s.x : -s.x, away.y > 0.0 ? s.w : -s.z, s.y) - p) / away;
-  vec3 h = p + away * min(t.x, min(t.y, t.z));
-  vec2 at = vec2(0.5 + 0.5 * h.x / max(length(h.xz), 1e-3), (h.y / max(length(h), 1e-3) + ${f(LOW)}) / ${f(SPAN)}); // sines, as in the picture
-  if ((${bits(MIRRORED)} >> room & 1) > 0) at.x = 1.0 - at.x;
-  at = clamp(at, vec2(0.006, 0.01), vec2(0.994, 0.99));
-  c = textureGrad(shopPhotos, (vec2(float(k % ${COLUMNS}), float(${ROWS - 1} - k / ${COLUMNS})) + at) / vec2(${f(COLUMNS)}, ${f(ROWS)}), dFdx(at) / vec2(${f(COLUMNS)}, ${f(ROWS)}), dFdy(at) / vec2(${f(COLUMNS)}, ${f(ROWS)})).rgb;
+  vec3 walls = vec3(away.x > 0.0 ? s.x : -s.x, away.y > 0.0 ? s.w : -s.z, s.y), t = (walls - p) / away;
+  float far = min(t.x, min(t.y, t.z));
+  vec2 cell = vec2(float(k % ${COLUMNS}), float(${ROWS - 1} - k / ${COLUMNS})), at = shopCell(room, p + away * far);
+  vec2 gx = dFdx(at) / SHEET, gy = dFdy(at) / SHEET; // on the walls, for at the edge of a thing the place jumps
+  float solid = 1.0 - smoothstep(0.02, 0.03, fwidth(o.y)); // things come away from the wall as one gets nearer, without a jump
+  if (solid > 0.0) { // go along the ray until something in the room is in the way
+    t = (0.2 * walls - p) / away; // nothing is nearer than that (from beside this box, in windows wider than 9 m, a ray may skip a little of it)
+    float from = max(0.0, min(t.x, min(t.y, t.z))), every = (far - from) / float(SHOP_STEPS);
+    for (int i = 0; i < SHOP_STEPS; i++) {
+      float to = from + every;
+      if (shopBehind(room, cell, s, solid, p + away * to)) {
+        for (int j = 0; j < 5; j++) { // halve the step to find the place
+          float mid = 0.5 * (from + to);
+          if (shopBehind(room, cell, s, solid, p + away * mid)) to = mid; else from = mid;
+        }
+        // Did the ray slip behind an outline? What is there the camera did not see: go on with what is beside it, instead of with the thing itself.
+        vec2 there = shopCell(room, p + away * to), along = there - shopCell(room, p + away * max(to - 0.05 * far, 0.0));
+        along *= 0.006 / max(length(along), 1e-5);
+        at = shopSeen(cell, there - along) - shopSeen(cell, there + along) > 0.06 ? there - along : there;
+        break;
+      }
+      from = to;
+    }
+  }
+  c = textureGrad(shopPhotos, (cell + at) / SHEET, gx, gy).rgb;
   return true;
 }
 /** The low stage behind the glass on which that stands: c, or its colour where the ray lands on it. There is none in the doorway (door: from, to). */

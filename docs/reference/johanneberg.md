@@ -28,7 +28,8 @@ Meijerbergsgatan have tiles with a hip at each end of the row.
 **Assumed.** The colours of houses that no photo shows (Stuartsgatan, Palmstedtsgatan, Gibraltargatan 64 and 66, the far ends of some rows), and seven floors
 on Stuartsgatan and Palmstedtsgatan.
 
-**Still wrong in the game.** Balconies have square corners everywhere; the strips of glass at the stairs are missing.
+**Still wrong in the game.** The strips of glass at the stairs are missing.
+**Assumed.** Rounded corners on Meijerbergsgatan's white houses, Gibraltargatan 54 and 68 and the three tall point houses are from the photos; the size of the corner, 0.6 m, is a guess.
 
 **From the aerial photo of 2025.** The slabs at 883,2263 and 918,2249 have a dormer 15 m wide under bright red sheet on the western slope; its height is a guess.
 
@@ -50,6 +51,8 @@ map: 59.0 m above the sea in the north-west, 62.4 m in the east, 65.3 m in the s
 
 From the aerial photo of 2025. **Seen.** Kårhuset (456,2042): moss on both sides of a long glazed strip, a paved terrace in the south-west, black sheet over the eastern part, a pale slab in the south with
 six rooflights in the felt before it. Kopparbunken (812,2195): the walls are green, but the roof is dark red-brown, six slopes that meet in a point, with a rib up the middle of each.
+**Measured,** roof edges of the city's survey, metres above the ground beside them: the main house and the assembly hall 12.2; the passages round the yard and the terrace 4.6 to 4.8; the house of 1952 has its eaves at 7.1 to the yard and 4.3 (north) or 6.5 (south) to the east; the southern hall falls in one slope from 10.7 at the yard to 4.0 at the terrace. The tall brick front with the glass balcony looks on the square with the white frame, from 445,1998 to 466,2032: the shadow of its glass roofs shows there. **Read off a shadow:** the ridge of 1952, about 12.5. **Assumed:** the windows on the backs, the glass of the southern hall, the brick of its walls.
+
 Behind Kårhuset the map has a house at 476,1998. It is an open white frame, 25 m by 7 m in five bays. **Read off its shadow:** 6 m high. **Assumed:** where its posts stand.
 The tall houses at 730,2740 have rows of solar panels, the two northern wings plants.
 
@@ -76,7 +79,7 @@ living lab (reference only).
 walls of 14.4, 22.8 and 32.5 m above the city's laser ground.
 
 **Corner houses.** In the aerial photo the ridge turns with the walls on every corner of the brick blocks, with a hip on the outside; so it does on the corner of Johannebergsskolan (1001,1842), the wing at 470,1856 and the
-C round a yard at 197,1327. They have `bend` in their look (`CORNERS` in `johanneberg-north.js`): without it a house that fills most of its box got one saddle roof over the whole box, a gable towards the street, and at 197,1327 a bare wall over the yard.
+C round a yard at 197,1327. They have `bend` in their look (the brick blocks through `CORNERS` in `johanneberg-north.js`): without it a house that fills most of its box got one saddle roof over the whole box, a gable towards the street, and at 197,1327 a bare wall over the yard.
 **Still wrong:** the wedge-shaped halves of the corners at 659,1575 and 583,1505 are flat, because their outlines are too pointed for a sloping roof.
 
 **Every height in Johanneberg, Landala and Landala Egnahem was compared again** with the roof edges of the base map and the laser ground at half a metre (428 houses). 382 were within 1.2 m.
@@ -101,3 +104,15 @@ The base map has roofs of 9 m2 and up that the game lacked. 27 of them are in th
 sheds with red tiles in Sångsvanen, stores for bicycles with planted roofs. **Measured:** outline and place. **Read off the photo:** the colour of the roof. **Worked out:** the height, the roof edge in the base map less the
 game's ground, which is smoother than the real one; sheds are held to 2.4 to 3.4 m, pavilions to 5.4 m. **Guessed:** every wall. Left out: canopies, balcony roofs, and outlines where the photo shows nothing or only shade, such as
 518,2416, 115,1399 and 300,1455. A roof the base map still has at 876,2197 is gone: gravel with trailers.
+
+**Two building sites that are none.** The map marks the wood west of Eklandagatan (1143,1573) and the ground by the old Holtermanska hospital (298,1885) as building sites, so the game paved them and set out
+containers and huts. **Seen** in the aerial photo of 2025: untouched wood; a car park with a grove and lawns. `pipeline/johanneberg_ground.py` takes both away and draws the hospital's lawns and the one in the court at 305,2035.
+**Guessed:** how far that court's lawn goes on in the shade of its southern house.
+
+# Doors
+OpenStreetMap has 226 doors on 99 houses in the outline of Johanneberg (state of 24 December 2026), nearly all exactly on the walls the game draws. `pipeline/entrances.py` takes them over; exits for
+emergencies and doors for goods are left out. A house with such doors has these and no others (`src/buildings/mapped-doors.js`); two that are closer together than an entrance is wide become one, and doors from one house into the next are left out. Each stands on the ground in front of it, in a stretch
+of wall whose windows sit higher or lower than their neighbours', as on a stairwell; where the slope covers windows of the lowest floors, there are none.
+**Measured** (by the mappers): where the doors are, to about half a window bay. **Guessed:** seventeen doors on thirteen houses that nobody has mapped (`BY_HAND` in `districts/entrances.js`), in the middle of the wall
+towards the street or path in the aerial photo; and how high the ground floor lies inside. Houses without a mapped door keep those the game invents.
+To do the same for another district: `python3 -I pipeline/entrances.py RAW_DIR "Its Name"`.
