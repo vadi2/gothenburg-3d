@@ -66,8 +66,9 @@ const TOPS = [
   [4171.1, -753.9, tallRoof(alongEaves(4166, -733.8, 4188.7, -764.8), [4.7, 14.8, 24.6, 34.4], [9.4, 29.3], 13, 38.4)],
   // Solar panels along the bent home and the straight one beside it, and on four wings of the home west of 4387,-1226.
   [3973.1, -1522, [
-    { kind: 'solar', w: 6.1, d: 4.6, at: [3976, -1542.6, 3975, -1535.9, 3974, -1529.6, 3972.8, -1523.3] },
-    { kind: 'solar', w: 10.5, d: 4.6, at: [3970.8, -1512.5] },
+    { kind: 'solar', w: 5, d: 2.6, at: [3977.6, -1541.6] },
+    { kind: 'solar', w: 6.1, d: 4.2, at: [3975.9, -1535.8, 3974.2, -1529.6, 3973, -1522.8] },
+    { kind: 'solar', w: 8, d: 4.2, at: [3971.2, -1513.7] },
   ]],
   [4000.5, -1515.3, [{ kind: 'solar', w: 24.5, d: 3.4, at: [4002.4, -1514.2] }]],
   [4348.8, -1198.5, [
@@ -82,9 +83,9 @@ const TOPS = [
     { kind: 'stack', w: 1.1, d: 0.8, col: BRICK, at: [4092.4, -1411.2] },
   ]],
   [4081, -1376.6, [
-    { kind: 'solar', w: 9, d: 3.6, at: [4080.3, -1378.1] },
+    { kind: 'solar', w: 9, d: 3.6, at: [4079.8, -1378.4] },
     { kind: 'solar', w: 9, d: 2.6, at: [4087.3, -1376] },
-    { kind: 'stack', w: 1.1, d: 0.8, col: BRICK, at: [4083.8, -1377.6] },
+    { kind: 'stack', w: 1.1, d: 0.8, up: 2.2, col: BRICK, at: [4083.8, -1377.6] },
   ]],
   // The terraces at Sågmästaregatan: one chimney for two homes.
   [4367.6, -641.7, [{ kind: 'stack', w: 1.7, d: 0.9, col: BRICK, at: [4377.3, -664.6, 4370, -644.6, 4363.6, -632.4, 4357.4, -619.6] }]],
