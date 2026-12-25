@@ -27,6 +27,7 @@ import { placeCourtPlants } from './court-plants.js';
 import { placeAllotments } from './allotments.js';
 import { placeRocks } from './rocks.js';
 import { GARDEN_ROWS } from './karralund-gardens.js';
+import { PLACE_ROWS } from './harlanda-places.js';
 import { ROW_BOARDS, ROW_HEDGES, ROW_TABLES } from './harlanda-rows.js';
 import { layersOf } from '../core/spare-time.js';
 
@@ -141,12 +142,12 @@ export function* placeRows(ctx) {
   for (const [, , [ax, az, bx, bz]] of ROW_BOARDS) for (const t of [0, 0.5, 1]) occupy(ax + (bx - ax) * t, az + (bz - az) * t);
   for (const [x, z] of ROW_TABLES) occupy(x, z);
 
-  // The beds in the gardens of Kärralund's new quarter, and the hedges between those of Härlanda's long rows: of every one the longest part that is clear of paths, doors, walls, tables and trunks.
+  // The beds in the gardens of Kärralund's new quarter, the hedges between those of Härlanda's long rows and what grows on its two small places: of every one the longest part that is clear of paths, doors, walls, tables and trunks.
   const bare = (x, z) => {
     const road = anyRoad(x, z, 5), hit = post(x, z, 0.25);
     return !ctx.blockedAt(x, z) && !(road && road.dist < (road.seg.width || 2) / 2 + 0.4) && !hit && !doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR);
   };
-  for (const [i, [x, z, dx, dz, len, hedge]] of [...GARDEN_ROWS, ...ROW_HEDGES].entries()) {
+  for (const [i, [x, z, dx, dz, len, high, kind = high ? 'hedge' : 'shrubs']] of [...GARDEN_ROWS, ...ROW_HEDGES, ...PLACE_ROWS].entries()) {
     const steps = Math.max(4, Math.ceil(len / 0.3)), at = (k) => (k / steps - 0.5) * len;
     let from = 0, best = [0, 0];
     for (let k = 0; k <= steps; k++) {
@@ -154,7 +155,7 @@ export function* placeRows(ctx) {
       else if (k - from > best[1] - best[0]) best = [from, k];
     }
     const mid = (at(best[0]) + at(best[1])) / 2, long = at(best[1]) - at(best[0]);
-    if (long > 0.6) add(x + dx * mid, z + dz * mid, dx, dz, long, hedge ? 'hedge' : 'shrubs', 'bed', hash(x, z, 5), hedge ?? 0.6 + 0.3 * (i % 3) / 2);
+    if (long > 0.6) add(x + dx * mid, z + dz * mid, dx, dz, long, kind, 'bed', hash(x, z, 5), high ?? 0.6 + 0.3 * (i % 3) / 2);
   }
 
   // Round the places to sit: a hedge or shrubs along the back, and often at one side.
