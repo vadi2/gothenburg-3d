@@ -1,7 +1,7 @@
 # South of Stensjön (Mölndal, beyond the height grid of the city)
 
-x 3400 to 4400, z 5150 to 5415: the south of Enerbacken, Ormås, Stensjöhöjd and the new houses at Kvarnbyvallen, taken over from T64 by T55 on 25 December. Until then every house here was one of the plain boxes of `outskirts.js`.
-Houses: `pipeline/stensjon-far.json` (284, of which 88 garages and sheds), put into `public/data/far-houses.json` by `python3 -I pipeline/far_houses.py data-raw public/data lists`; looks: `src/buildings/districts/stensjon-far.js`. What lies north of them is T64's.
+x 3375 to 4400, z 5150 to 5420, and two villas at (3422, 5061) and (3423, 5076): the south of Enerbacken, Ormås, Stensjöhöjd and the new houses at Kvarnbyvallen, taken over from T64 by T55 on 25 December. Until then every house here was one of the plain boxes of `outskirts.js`.
+Houses: `pipeline/stensjon-far.json` (287, of which 88 garages and sheds), put into `public/data/far-houses.json` by `python3 -I pipeline/far_houses.py data-raw public/data lists`; looks: `src/buildings/districts/stensjon-far.js`. What lies north of them is T64's.
 
 ## Read off sources
 - **Outlines and places**: Overture Maps (OpenStreetMap, and for most sheds Microsoft's outlines from satellite pictures). Under 12 m2 left out. No free aerial photo reaches here: the city's end at z 4750. No survey either.
@@ -13,12 +13,12 @@ Houses: `pipeline/stensjon-far.json` (284, of which 88 garages and sheds), put i
 
 ## Guesses
 - **All colours and materials** but the yellow brick of the slab, and all heights: from age, size and number of floors.
-- Roofs: gabled everywhere, but flat at Kvarnbyvallen and on rows of garages.
+- Roofs: gabled everywhere, but flat at Kvarnbyvallen on rows of garages, and on a good third of the single garages and sheds, by lot.
 - Kvarnbyvallen's two rows are cut into homes of about 6 m, six and nine, each a step up the slope; white, a field of boards round the door.
-- The flats of 1949 at (4189, 5156): like their neighbour. The long house at (3673, 5288): one high floor, render.
+- The flats of 1949 at (4189, 5156): like their neighbour. The block of 94 m at (3661, 5419): like the slab of 1964, but nothing read about it. The long house at (3673, 5288): one high floor, render.
 - The rows of garages open towards the lane beside them.
 
 ## The ground
-Out here it is one height every 48 m, from a satellite. It is drawn as flat triangles, up to 1.7 m lower than `ctx.heightAt` says. These houses stand on what is drawn (`ctx.terrain.surfaceAt`).
+Out here it is one height every 48 m, from a satellite. It is drawn as flat triangles, under these houses up to 1.7 m lower and up to 1.1 m higher than `ctx.heightAt` says. These houses stand on what is drawn (`ctx.terrain.surfaceAt`).
 Where the slope would cover an uphill wall, the house is higher: 42 of them, by up to 1.7 m.
-The streets, paths, trees and the ground are Team A's. South of z 5415 the boxes stay.
+The streets, paths, trees and the ground are Team A's. South of z 5420 the boxes stay.

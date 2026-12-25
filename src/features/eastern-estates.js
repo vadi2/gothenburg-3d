@@ -14,7 +14,11 @@ export default {
     if (!ctx.outskirtsComing || !ctx.buildings) return; // no ground there
     /** Outskirts waits for this before it sets down its boxes: none where one of these houses stands. */
     ctx.farHouses = ctx.load('far-houses').then(({ buildings }) => {
-      for (const b of buildings) { b.rc = b.k; ctx.addCollider(flatToXZArray(b.r[0]), 'building', b); }
+      for (const b of buildings) {
+        b.rc = b.k;
+        b.open = b.c === 'carport' && !!ctx.addCanopies; // a roof on posts, see canopies.js; without that feature a box
+        ctx.addCollider(flatToXZArray(b.r[0]), b.open ? 'canopy' : 'building', b);
+      }
       return buildings;
     });
     ctx.farHouses.catch(() => {}); // the job below says so
@@ -30,6 +34,7 @@ export default {
       const group = new ctx.THREE.Group();
       group.name = 'eastern-estates';
       ctx.buildings.draw(group, extruder.build({ THREE: ctx.THREE, heightAt: ground }, houses, new Map()));
+      ctx.addCanopies?.(houses.filter((b) => b.open));
       await add(group);
       ctx.stats.easternEstates = houses.length;
     }, { standard: true });
