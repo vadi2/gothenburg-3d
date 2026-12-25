@@ -1,4 +1,4 @@
-// The house of 1985 on Linnéplatsen, block Slottsskogsledet: nine floors in yellow brick over two in pale stone, a front that bends inwards round the square, black glazed bays through all floors and a steep red
+// The house of 1985 on Linnéplatsen, block Slottsskogsledet: nine floors, seven in yellow brick over two in pale stone, a front that bends inwards round the square, black glazed bays through all floors and a steep red
 // storey of sheet; along Övre Husargatan a longer part, one floor lower, with brick bays under red gables.
 // Read off the photos in the city's report on the new tramway (linne-tram-report in docs/reference/photos.md): floors, the order of windows and bays, colours, the step between the two parts. Read off the city's
 // aerial photo: where the bays stand along Övre Husargatan, chimneys, the glazed stacks in the yard. Heights are the map's and the number of floors. Guesses: exact distances between windows,
@@ -24,11 +24,14 @@ const TIP = place(-832.7, 1847.4), LONG = edge(TIP, place(-773.5, 1764.3)), STEP
 // Both plans run with the house on their left, from the north end of their western wall.
 const TALL = [place(-857.5, 1804.8), ...PIECES.map(along), TIP, CUT, CUT1, ...[[-834.3, 1829.6], [-838.6, 1826], [-843, 1818.5], [-846.3, 1807.7]].map((q) => place(...q))];
 const LOW = [CUT1, CUT, LONG.b, off(LONG.b, LONG.n, -DEEP)], T = round(TALL), L = round(LOW);
-const BLACK_BAY = 12.9, BRICK_BAYS = [35.1, 52.6, 72.2, 90.7]; // distances along Övre Husargatan from the corner
+const BLACK_BAY = 12.9, CORNERS = [[nook(T[0], T[1], 1.7), 2.6], [nook(T[7], T[8], 2.3), 3], [nook(T[8], LONG, 3.3), 3.9], [{ ...middle(off(at(LONG, BLACK_BAY), LONG.n, -0.9)), n: LONG.n }, 2.55]]; // the black bays: middle and radius; they stand outside the outline down to the pavement
+const BRICK_BAYS = [35.1, 52.6, 72.2, 90.7]; // distances along Övre Husargatan from the corner
+
+function middle([x, z]) { return { x, z }; }
 
 export default [
-  { name: 'Linnéplatsen, the curved house of 1985', at: [-843, 1840], also: [[-798, 1791]], origin: O, heading: 0, door: place(-852, 1840), build, fine: true,
-    shops: [counter(T[1], [4.6, 7.4], 6, 2.9, 24.4, true), counter(T[3], [1.75], 0.6, 2.9, 24.4), counter(T[5], [1.75], 0.6, 2.9, 24.4), counter(T[8], [6.2, 9.4], 7.8, 2.9, 24.4, true)] },
+  { name: 'Linnéplatsen, the curved house of 1985', at: [-843, 1840], also: [[-798, 1791]], origin: O, heading: 0, door: place(-852, 1840), build, solids: CORNERS.map(([c, r]) => around(null, c, 8).ring(r)),
+    shops: [counter(T[1], [3.6, 7.9], 5.75, 2.9, 24.4, true), ...[3, 5].map((i) => counter(T[i], [2.3], 0.65, 2.9, 24.4)), counter(T[8], [5.6, 9.6], 7.6, 2.9, 24.4, true)] },
 ];
 
 const YELLOW = brick('#c2a270'), STONE = paint('#b9b09d', 'ochre'), CREAM = flat('#d3cbb8'), RED = sheet('#7e3b39'), RIM = flat('#6a302e'), BLACK = flat('#2b2726'), FRAME = flat('#2f3a34'), GREEN = flat('#4d6049'), BROWN = flat('#5a4a38'), PIPE = flat('#5a2b27'), RUST = flat('#a8492f'), GREY = sheet('#8f999e');
@@ -62,17 +65,17 @@ function build(p, f, drop) {
   const skylight = (e, t, y) => { const w = 0.62, P = (u, h) => { const d = 0.3 - (1.4 * (h - 0.25)) / 2.65 + 0.04, q = off(at(e, t + u), e.n, d); return [q[0], y + h, q[1]]; }; for (const u of [-0.68, 0.68]) f.quad(UNLIT, P(u - w, 0.75), P(u + w, 0.75), P(u + w, 2.3), P(u - w, 2.3), [e.n[0], 0.5, e.n[1]]); };
 
   // The two stone floors: windows over brown panels upstairs, cafés below, a broad ledge above and a narrow one between.
-  const stone = (G, ts, { w = 2, door = [] } = {}) => { for (const t of ts) { G.window(t, 4.3, w, 1.35, { ...o, bars: [w > 1.5 ? 2 : 1, 0], frame: BROWN }); G.block(t, w + 0.1, 3.62, 4.25, 0.04, BROWN); if (door.includes(t)) way(p, G, t, 1.3, 2.7); else { const s = low(p, G.e, t, 0.4); G.window(t, s, w, 2.9 - s, { ...o, bars: [w > 1.5 ? 2 : 1, 0], frame: BROWN, lit: 0.85, depth: 0.3 }); } } };
+  const stone = (G, ts, { w = 2, door = false, shop } = {}) => { if (shop) way(p, G, shop, 1, 2.7); for (const t of ts) { G.window(t, 4.3, w, 1.35, { ...o, bars: [w > 1.5 ? 2 : 1, 0], frame: BROWN }); G.block(t, w + 0.1, 3.62, 4.25, 0.04, BROWN); if (door) way(p, G, t, 1.3, 2.7); else { const s = low(p, G.e, t, 0.4), c = shop < 1 ? 2.3 : t; G.window(c, s, c === t ? w : 1.7, 2.9 - s, { ...o, bars: [w > 1.5 ? 2 : 1, 0], frame: BROWN, lit: 0.85, depth: 0.3 }); } } };
   const trim = (G, t0 = 0, t1 = G.e.len) => { const c = (t0 + t1) / 2, w = t1 - t0; G.block(c, w, 5.95, BASE, 0.2, CREAM); G.block(c, w, 3.18, 3.42, 0.12, CREAM); G.lines([0.55, 1.1, 1.65, 2.2, 2.75, 3.8, 4.35, 4.9, 5.45], 0.03, BROWN, t0, t1); };
 
   trio(F.get(0), 5, 7); attic(T[0], 5, EAVE); stone(F.get(0), [3.4, 6.6]);
-  trio(F.get(1), 5.8, 7); attic(T[1], 5.8, EAVE); stone(F.get(1), [4.4, 7.4]);
-  for (const i of [2, 3, 4, 5, 6]) { const G = F.get(i), t = G.e.len / 2; if (i === 2 || i === 6) loggia(G, t); else pane(G, t, 1.45, 7); skylight(T[i], t, EAVE); stone(G, [t], { door: i === 4 ? [t] : [] }); }
+  trio(F.get(1), 5.8, 7); attic(T[1], 5.8, EAVE); stone(F.get(1), [3.6, 7.9], { shop: 5.75 });
+  for (const i of [2, 3, 4, 5, 6]) { const G = F.get(i), t = G.e.len / 2; if (i === 2 || i === 6) loggia(G, t); else pane(G, t, 1.45, 7); skylight(T[i], t, EAVE); stone(G, [t], { door: i === 4, shop: i === 3 || i === 5 ? 0.65 : 0 }); }
   trio(F.get(7), 2.6, 7); attic(T[7], 2.6, EAVE); stone(F.get(7), [2.4]);
-  trio(F.get(8), 9.6, 7); attic(T[8], 9.6, EAVE); stone(F.get(8), [5.6, 9.6]);
-  for (const t of [6.1, 20.8]) { trio(H, t, 7); attic(LONG, t, EAVE); } for (const t of [9.2, 16.6]) pane(H, t, 1.35, 7); attic(LONG, 16, EAVE, 2); for (const t of [6.1, 9.2]) stone(H, [t], { w: 1.8 }); stone(H, [16.6, 20.8], { w: 1.8, door: [16.6] });
+  trio(F.get(8), 9.6, 7); attic(T[8], 9.6, EAVE); stone(F.get(8), [5.6, 9.6], { shop: 7.6 });
+  for (const t of [6.1, 20.8]) { trio(H, t, 7); attic(LONG, t, EAVE); } for (const t of [9.2, 16.6]) pane(H, t, 1.35, 7); attic(LONG, 17.4, EAVE, 2); for (const t of [6.1, 9.2]) stone(H, [t], { w: 1.8 }); stone(H, [16.6], { w: 1.8, door: true }); stone(H, [20.8], { w: 1.8 });
   for (const i of F.keys()) trim(F.get(i)); trim(H);
-  awning(f, at(T[2], T[2].len / 2), T[2].n, 3.2, 2.5, 3.1, 1.6, flat('#6b2a2a')); awning(f, at(T[1], 7.4), T[1].n, 2.6, 2.5, 3.1, 1.6, flat('#6b2a2a'));
+  awning(f, at(T[2], T[2].len / 2), T[2].n, 3.2, 2.5, 3.1, 1.6, flat('#6b2a2a')); awning(f, at(T[1], 7.9), T[1].n, 2.6, 2.5, 3.1, 1.6, flat('#6b2a2a'));
 
   /** Black glazed bay from the first brick floor through the eaves, `up` floors into the roof, on two floors of dark glass between pale ledges. */
   const glazed = (c, r, up, { arch = false, open = -0.35 } = {}) => {
@@ -83,8 +86,7 @@ function build(p, f, drop) {
     f.band(A.ring(r), EAVE - 0.1, EAVE + 0.3, 0.12, RIM); A.stack([[r + 0.05, top - 0.1], [r + 0.3, top + 0.05], [r + 0.12, top + 1.35]], RED); p.prism(A.ring(r + 0.1), top + 1.2, top + 1.36, RED);
     if (arch) A.faces(r + 0.14, 0.95, (e) => { const G = front(f, e); G.window(e.len / 2, top + 0.25, 1.7, 0.95, { ...o, arch: 0.8, bars: [2, 0], frame: RED, fw: 0.3, depth: 0.05 }); });
   };
-  glazed(nook(T[0], T[1], 1.7), 2.6, 1); glazed(nook(T[7], T[8], 2.3), 3, 1); glazed(nook(T[8], LONG, 3.3), 3.9, 2, { arch: true });
-  { const [x, z] = off(at(LONG, BLACK_BAY), LONG.n, -0.9); glazed({ x, z, n: LONG.n }, 2.55, 0, { open: 0.2 }); }
+  [[1], [1], [2, { arch: true }], [0, { open: 0.2 }]].forEach((rest, i) => glazed(...CORNERS[i], ...rest));
 
   // Övre Husargatan beyond the step: four brick bays, columns of windows with red frames between them, dark shops under a pale ledge.
   const red = { ...o, frame: RUST, bar: RUST };
@@ -98,18 +100,18 @@ function build(p, f, drop) {
     if (i) upright(f, YELLOW, N, V(a, top), V(b, top), V(m, h)); else slab(f, RED, V(a, top), V(b, top), V(m, h)); under(f, RIM, top, l, a, b, r);
   });
   const gaps = [[STEP, BRICK_BAYS[0]], [BRICK_BAYS[0], BRICK_BAYS[1]], [BRICK_BAYS[1], BRICK_BAYS[2]], [BRICK_BAYS[2], BRICK_BAYS[3]], [BRICK_BAYS[3], LONG.len + 2.4]];
-  gaps.forEach(([a, b], i) => { for (const [k, t] of spread(a + (i ? 2.9 : 0.3), b - 2.9, i ? Math.round((b - a - 5.8) / 2.7) : 2).entries()) { for (let v = 0; v < 6; v++) H.window(t, sill(v), k % 3 ? 1.1 : 1.6, 1.42, { ...red, bars: [1, 0] }); if (i && k % 2 === 0) attic(LONG, t + 1.2, SHORT, 2); } });
-  // The way in under the first bay, dark and two floors high, with a glass rail over it; shops from there on.
-  H.keep(28.2, 37.4, 0, 5.9); H.window(30.6, p.ground(...at(LONG, 30.6)) + 0.05, 4.4, 5 - p.ground(...at(LONG, 30.6)), { ...o, bars: [0, 0], frame: CREAM, fw: 0.2, depth: 0.5, glass: BLACK, door: false }); H.block(32.6, 9, BASE, BASE + 1.05, 1.45, GREY);
+  gaps.forEach(([a, b], i) => { for (const [k, t] of spread(a + (i ? 2.9 : 0.3), b - 2.9, i ? Math.round((b - a - 5.8) / 2.7) : 2).entries()) { for (let v = 0; v < 6; v++) H.window(t, sill(v), k % 3 ? 1.1 : 1.6, 1.42, { ...red, bars: [1, 0] }); if (i && k % 2 === 0 && t + 2.65 < b - 2.9) attic(LONG, t + 1.2, SHORT, 2); } });
+  // The way in under the first bay, dark and two floors high, with a parapet of sheet over it; shops from there on.
+  H.keep(28.2, 37.4, 0, 5.9); H.window(30.6, p.ground(...at(LONG, 30.6)) + 0.05, 4.4, 5 - p.ground(...at(LONG, 30.6)), { ...o, bars: [0, 0], frame: CREAM, fw: 0.2, depth: 0.5, glass: BLACK, door: false }); H.block(30.6, 3.3, BASE, BASE + 1.05, 1.45, GREY);
   for (const t of spread(39, LONG.len - 1, 17)) { H.window(t, 3.9, 1.9, 1.5, { ...o, bars: [1, 0], frame: BROWN }); const s = low(p, LONG, t, 0.4); if (2.9 - s > 0.9) H.window(t, s, 2.3, 2.9 - s, { ...o, bars: [1, 0], frame: BROWN, lit: 0.8, depth: 0.3 }); }
 
   // Yard: plain rows of windows, and four stacks of glazed balconies under grey sheet.
-  back(f, T, [11, 12, 13, 14], [1.3, 4.2, ...[0, 1, 2, 3, 4, 5, 6].map(sill)], { ...o, bars: [1, 0] });
-  const Y = L[3]; for (const t of [11, 30, 49, 68]) if (t < Y.len - 3) { const B = bay(f, Y, t - 2.7, t + 2.7, 1.5); f.walls(B.ring, 2.8, SHORT - 0.4, GREY); p.prism(p.grow(B.ring, 0.1), SHORT - 0.4, SHORT - 0.25, GREY); under(f, GREY, 2.8, ...B.ring); for (let k = 0; k < 6; k++) front(f, B.face).window(2.7, sill(k) - 0.1, 5, 1.6, { ...o, bars: [4, 0] }); }
-  back(f, L, [3], [1.3, 4.2, ...[0, 1, 2, 3, 4, 5].map(sill)], { ...o, bars: [1, 0] });
-  for (const [i, t] of [[1, 9.4], [6, 0.3], [6, 3.3], [8, 6.6]]) F.get(i).drain(t, -drop, EAVE, PIPE, 0.1); for (const t of [18.8, 25.8, 44, 63, 82]) H.drain(t, -drop, t < STEP ? EAVE : SHORT, PIPE, 0.1);
+  back(f, T, [11, 12, 13, 14], [4.2, ...[0, 1, 2, 3, 4, 5, 6].map(sill)], { ...o, bars: [1, 0] });
+  const Y = L[3], G3 = front(f, Y), STACKS = [11, 30, 49, 68]; for (const t of STACKS) { const B = bay(f, Y, t - 2.7, t + 2.7, 1.5); f.walls(B.ring, 2.8, SHORT - 0.4, GREY); p.prism(p.grow(B.ring, 0.1), SHORT - 0.4, SHORT - 0.25, GREY); under(f, GREY, 2.8, ...B.ring); for (let k = 0; k < 6; k++) front(f, B.face).window(2.7, sill(k) - 0.1, 5, 1.6, { ...o, bars: [4, 0] }); }
+  for (const t of spread(0, Y.len, Math.round(Y.len / 2.9))) if (STACKS.every((u) => Math.abs(u - t) > 3.3)) for (const v of [4.2, ...[0, 1, 2, 3, 4, 5].map(sill)]) G3.window(t, v, 1.05, 1.65, { ...o, bars: [1, 0], depth: 0 });
+  for (const [i, t] of [[1, 9.4], [6, 0.3], [6, 3.3], [8, 12]]) F.get(i).drain(t, -drop, EAVE, PIPE, 0.1); for (const t of [18.8, 25.8, 46.3, 60.9, 82.8]) H.drain(t, -drop, t < STEP ? EAVE : SHORT, PIPE, 0.1);
   // Chimneys, and the thin red masts for antennas.
   for (const [x, z] of [[-853, 1812], [-845, 1826], [-843, 1833.5], [-838, 1838]]) f.chimney(...place(x, z), EAVE + 3.6, EAVE + 6.4, 1, 1, RED);
   for (const t of [40, 58, 77, 94]) f.chimney(...off(at(LONG, t), LONG.n, -7), SHORT + 3.4, SHORT + 6, 1.1, 0.9, RED);
-  for (const [x, z] of [[-856.5, 1813.5], [-847, 1841.5], [-834, 1838]]) { const [a, b] = place(x, z); p.limb([a, EAVE + 3, b], [a, EAVE + 7.6, b], 0.06, 0.06, RIM, 6); p.box(0.3, 1.6, 0.18, RIM, a + 0.3, EAVE + 6.6, b); }
+  for (const [x, z] of [[-856.5, 1813.5], [-847, 1841.5], [-834, 1838]]) { const [a, b] = place(x, z); p.limb([a, EAVE + 3, b], [a, EAVE + 7.6, b], 0.06, 0.06, RIM, 6); p.box(0.3, 1.6, 0.18, RIM, a + 0.2, EAVE + 6.6, b); }
 }
