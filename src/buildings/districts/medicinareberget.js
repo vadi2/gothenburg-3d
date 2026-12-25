@@ -37,7 +37,8 @@ export const LOOKS = {
   // Microbiology: yellow brick under dark felt, a lift house in copper where the wings meet, a terrace and a low copper roof on a white house below it.
   mbYellow: brick('#bfa77c', FELT, '#c9c5b8'),
   mbYellowMain: brick('#bfa77c', FELT, '#c9c5b8', { tower: box([[-119.5, 2472], [-111.5, 2476.5], [-116.5, 2486], [-124.5, 2482]], 26.5, COPPER, COPPER) }),
-  mbNorth: brick('#bfa77c', '#5f6562', COPPER, { board: 0.9 }),
+  // Its northern end: copper slopes round a flat middle of felt, on which five white exhausts stand in a row.
+  mbNorth: brick('#bfa77c', '#5f6562', COPPER, { skirt: [2.3, 2.2, '#5f6562', 1], sheet: COPPER, noPlant: 1, tower: [0, 1, 2, 3, 4].map((i) => box([[-89.9, 2418.2], [-88.8, 2418.7], [-89.3, 2419.8], [-90.4, 2419.3]].map(([x, z]) => [x - 1.03 * i, z + 2.4 * i]), 18, '#dfe1e0', '#dfe1e0', { style: PLAIN })) }),
   mbLow: render('#dcdad2', '#93baab', '#dcdad2'),
   mbSheds: brick('#a9926c', '#596067', '#4b5055'),
   // Natrium, 2023: seven floors behind a pale screen with a pattern of slanting lines, a dark floor for the machines set in from the edge, a glass roof over the court.

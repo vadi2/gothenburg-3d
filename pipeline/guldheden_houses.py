@@ -26,7 +26,8 @@ GONE = [
 
 # x, y in dm of the middle, class, height in dm: low houses half in the slope whose class or height the map has wrong.
 RENAMED = [(-692, -17761, "shed", 30), (249, -18931, "garages", 44),
-    (7570, -29295, "garages", 23)]  # its roof lies level with the cars behind it, a storey above the street
+    (7570, -29295, "garages", 23),  # its roof lies level with the cars behind it, a storey above the street
+    (-877, -24174, "university", 121)]  # the northern end of microbiology, up to the foot of its copper slopes
 
 MISSING = [
     (61, "service", [-9948,-27165,-9806,-27267,-9855,-27335,-9997,-27233]),  # in the walled yard of the Botanical Garden
