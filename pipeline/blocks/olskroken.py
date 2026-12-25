@@ -2,7 +2,7 @@
 
 BLOCKS = [
     # The margarine works at Svangatan, cut once more (first in ../split_blocks.py): the edges of the roofs in the city's aerial photo of 2025.
-    # The height of the low wing is from the shadow on its roof, that of the tower against its neighbour in a photo; the others are the city's, measured
+    # The height of the low wing is from the shadow on its roof, that of the tower against its neighbour in a photo, the flat roof behind the two middle gables is as high as they are (a guess); the others are the city's, measured
     # the southern roof, over the whole old works
     ((21767, 14437), 4, [
         (11.7, [21476,14491,21488,14557,22186,14428,22174,14362]),  # 2183,-1446
