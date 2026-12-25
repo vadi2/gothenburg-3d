@@ -503,9 +503,9 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 51-13 | Johannebergskyrkan, 795,1790 | #1503 | Yellow brick, the tall slim tower in the south-west with its low green top, no turret; the south slope grey, the north slope and the apse green. |
 | 51-11 | The house at 1224,1920 | #1503 | Solar panels over the whole roof. |
 | 51-15 | The heat and power plant, 625,1990 | #1503 | Near-black roofs, the north-east taller, coolers in the middle, a strip of glass in the south. In a later round a model: the brick tower in the west 25 m high, the pale part beside it in silver-grey plates, 21 m, a silo. |
-| 51-16 | The link between Kårhuset and its northern wing, 432,1988 | PRNUM | Pale green copper on the link and the box on it. The wing is a model of its own now, with roofs of grey felt. |
-| 51-19 | 745,2110 | PRNUM | Three fields of solar cells on the eastern wing. |
-| 51-21 | The car park beside 1224,1920 | PRNUM | Asphalt from the street to the garages, two rows of bays. |
+| 51-16 | The link between Kårhuset and its northern wing, 432,1988 | this round | Pale green copper on the link and the box on it. The wing is a model of its own now, with roofs of grey felt. |
+| 51-19 | 745,2110 | this round | Three fields of solar cells on the eastern wing. |
+| 51-21 | The car park beside 1224,1920 | this round | Asphalt from the street to the garages, two rows of bays. |
 | 51-17 | The yard by the water tower, 1000,1770 | #1503 | Asphalt in the south, twelve open carports in two rows. |
 | 51-18 | The gym of the school, 1081,1825 | #1503 | Flat and grey. Left: one height, in A two; the pitch in the yard is not green. |
 | 51-19, four | Solar cells: 625,1805; 575,1800; 645,2280; 660,2340 | #1463, #1503 | Fields of cells where A has them. |

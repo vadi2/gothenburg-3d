@@ -12,11 +12,16 @@ const AT = [628.9, 2319.8], local = (list) => list.map(([x, z]) => [x - AT[0], z
 const MIDDLE = { ring: local([[624.4, 2332.5], [616.5, 2314.3], [633.4, 2307.1], [641.2, 2325.2]]), top: 16.6, front: 0 }, NORTH = { ring: local([[608.8, 2293.3], [601, 2275], [616.9, 2268.5], [624.6, 2286.5]]), top: 15.4, front: 0 };
 const SOUTH = { ring: local([[634.4, 2352.6], [650.1, 2345.8], [657.9, 2364], [642.3, 2370.8]]), top: 16.6, front: 3 };
 const BACK = [{ ring: local([[614.4, 2290.9], [624.6, 2286.5], [633.4, 2307.1], [623.2, 2311.5]]), top: 14.2, front: 3 }, { ring: local([[631.5, 2329.4], [641.2, 2325.2], [650.1, 2345.8], [640.3, 2350]]), top: 14.2, front: 3 }];
-const LOW = [local([[604.6, 2294.6], [608.8, 2293.4], [614.4, 2290.9], [623.2, 2311.5], [616.5, 2314.3], [613.8, 2316]]), local([[621.3, 2333.4], [624.2, 2332.2], [631.5, 2329.4], [640.3, 2350], [634.3, 2352.6], [630.7, 2354.7]])], LOW_TOP = 5.7;
+const LOW = [local([[604.6, 2294.6], [608.8, 2293.4], [614.4, 2290.9], [623.2, 2311.5], [616.65, 2314.65], [613.95, 2316.35]]), local([[621.3, 2333.4], [624.2, 2332.2], [631.5, 2329.4], [640.3, 2350], [634.3, 2352.6], [630.7, 2354.7]])], LOW_TOP = 5.7;
 const [SPOT] = local([[611.5, 2327.6]]), SQUARE = local([[614.5, 2325]])[0];
+/** The bench before the middle part: from the bend to both ends, metres along its wall from the northern corner and out of it. */
+const BENCH = [[[4.6, 11.7], [5.8, 10.3]], [[5.8, 10.3], [7.3, 9.5]]].map((ends) => {
+  const e = edges(MIDDLE.ring)[0], [q, r] = ends.map(([t, d]) => at(e, e.len - t, d)), l = Math.hypot(r[0] - q[0], r[1] - q[1]), w = [(-(r[1] - q[1]) / l) * 0.25, ((r[0] - q[0]) / l) * 0.25];
+  return [[q[0] + w[0], q[1] + w[1]], [q[0] - w[0], q[1] - w[1]], [r[0] - w[0], r[1] - w[1]], [r[0] + w[0], r[1] + w[1]]];
+});
 
-export default [{ name: 'Sven Hultins gata 8', at: AT, gone: [[612.8, 2280.8], [623.9, 2299], [632.6, 2341.2], [646.2, 2358.3]], origin: AT, heading: 0, door: SQUARE,
-  solids: [NORTH, SOUTH, ...BACK].map((b) => b.ring).concat(LOW, [[[-1.2, -0.7], [1.4, -0.7], [1.4, 0.7], [-1.2, 0.7]].map(([u, v]) => [SPOT[0] + u * 0.4 - v * 0.92, SPOT[1] + u * 0.92 + v * 0.4])]), build }];
+export default [{ name: 'Sven Hultins gata 8', at: AT, gone: [[614.0, 2303.3], [612.8, 2280.8], [623.9, 2299], [632.6, 2341.2], [646.2, 2358.3]], origin: AT, heading: 0, door: SQUARE,
+  solids: [NORTH, SOUTH, ...BACK].map((b) => b.ring).concat(LOW, BENCH, [[[-1.2, -0.7], [1.4, -0.7], [1.4, 0.7], [-1.2, 0.7]].map(([u, v]) => [SPOT[0] + u * 0.4 - v * 0.92, SPOT[1] + u * 0.92 + v * 0.4])]), build }];
 
 function build(p, f, drop) {
   const zero = p.ground(...SQUARE), foot = -drop - 0.5, broad = { frame: DARK, fw: 0.08, out: 0.05, bars: [0, 0], lit: 0.4 };
@@ -49,8 +54,9 @@ function build(p, f, drop) {
   for (const b of [NORTH, SOUTH]) { const e = edges(b.ring)[b.front]; glazed(e, 0.7, e.len - 0.7, 0.75, 4.9); }
   LOW.forEach((ring, i) => {
     const e = edges(ring)[5], top = zero + LOW_TOP; p.bare(...ring); f.walls(ring, foot, top, PLUM); roof(ring, top, local([i ? [631.6, 2343] : [614.6, 2304.5]])[0]); f.band(ring, top - 0.6, top + 0.04, 0.08, COPPER);
-    glazed(e, 0.9, e.len - 0.9, 2.9, 4.85); const n = Math.round((e.len - 2) / 2.7);
-    for (let k = 0; k < n; k++) f.window(...at(e, 1 + ((k + 0.5) * (e.len - 2)) / n), ...e.n, zero + 0.75, 2.1, 1.05, { ...broad, bars: [2, 0], bar: DARK });
+    glazed(e, 0.9, e.len - 0.9, 2.9, 4.85); const n = Math.round((e.len - 2) / 2.7), way = i ? -9 : 14.7; // the northern one has a door, as on OpenStreetMap
+    for (let k = 0; k < n; k++) { const t = 1 + ((k + 0.5) * (e.len - 2)) / n; if (Math.abs(t - way) > 1.9) f.window(...at(e, t), ...e.n, zero + 0.75, 2.1, 1.05, { ...broad, bars: [2, 0], bar: DARK }); }
+    if (!i) f.window(...at(e, way), ...e.n, p.ground(...at(e, way, 0.5)) + 0.05, 1.3, 2.2, { frame: BRONZE, fw: 0.1, bars: [1, 1], bar: BRONZE, glass: ROOM });
   });
   { // the way in: glass on both sides, a wall of dark brick with two bronze doors under a slab of concrete with a green edge
     const e = edges(MIDDLE.ring)[0], n = e.n, from = (t) => e.len - t, M = from(6.4), s = [(e.a[0] - e.b[0]) / e.len, (e.a[1] - e.b[1]) / e.len]; // `from`: metres from the northern corner; `s`: towards the south
@@ -76,9 +82,9 @@ function build(p, f, drop) {
       const [y, a, b] = list[list.length - 1]; f.quad(hex, R(a, d0, y), R(b, d0, y), R(b, d1, y), R(a, d1, y), [0, 1, 0]);
     }
     // The low bench of brick with a stone top, bent round the square.
-    for (const [a, b] of [[[-3.8, 11.7], [-2.6, 10.3]], [[-2.6, 10.3], [-1.1, 9.5]]]) {
-      const [q, r] = [a, b].map(([u, d]) => at(e, from(8.4 + u), d)), l = Math.hypot(r[0] - q[0], r[1] - q[1]), w = [(-(r[1] - q[1]) / l) * 0.25, ((r[0] - q[0]) / l) * 0.25], ring = [[q[0] + w[0], q[1] + w[1]], [q[0] - w[0], q[1] - w[1]], [r[0] - w[0], r[1] - w[1]], [r[0] + w[0], r[1] + w[1]]];
-      p.prism(ring, p.ground(...q) - 0.3, p.ground(...q) + 0.42, FIRED, CAP); f.band(ring, p.ground(...q) + 0.42, p.ground(...q) + 0.52, 0.05, CAP); lid(f, p.grow(ring, 0.05), q.map((v, i) => (v + r[i]) / 2), p.ground(...q) + 0.525, CAP);
+    for (const ring of BENCH) {
+      const [x, z] = [0, 1].map((i) => ring.reduce((s, v) => s + v[i] / 4, 0)), y = p.ground(x, z);
+      p.prism(ring, y - 0.3, y + 0.42, FIRED, CAP); f.band(ring, y + 0.42, y + 0.52, 0.05, CAP); lid(f, p.grow(ring, 0.05), [x, z], y + 0.525, CAP);
     }
   }
 }

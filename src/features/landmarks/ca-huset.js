@@ -11,9 +11,10 @@ const MAIN = local([[435.6, 1946], [424.6, 1927.8], [433.2, 1922.7], [443.4, 193
 const WING = local([[449, 1981.1], [429.9, 1949.6], [435.6, 1946], [440.8, 1944.3], [458.5, 1973.6], [454.5, 1976.2], [455.2, 1977.2]]);
 const NORTH = local([[429.3, 1925], [423.1, 1914.6], [428.8, 1911.2], [429.6, 1912.6], [432.9, 1910.6], [448.3, 1935.8], [443.4, 1938.7], [433.2, 1922.7]]);
 const HALL = local([[435.6, 1946], [429.9, 1949.6], [427.8, 1946.1], [433.5, 1942.6]]), PORCH = local([[430, 1949.4], [427.2, 1951.1], [425.1, 1947.7], [427.9, 1946]]);
-const [TOWER, SQUARE] = local([[428.3, 1925.5], [424, 1946]]), FLOOR = 0.12, STOREY = 3.2, HIGH = 10.3; // heights above the square
+const [STAIR, SQUARE] = local([[428.3, 1925.5], [424, 1946]]), FLOOR = 0.12, STOREY = 3.2, HIGH = 10.3; // heights above the square
+const TOWER = Array.from({ length: 16 }, (_, i) => [STAIR[0] + Math.cos((i * Math.PI) / 8) * 1.5, STAIR[1] + Math.sin((i * Math.PI) / 8) * 1.5]);
 
-export default [{ name: 'CA-huset', at: AT, gone: [[431.1, 1946.5]], origin: AT, heading: 0, door: SQUARE, solids: [HALL, PORCH], build }];
+export default [{ name: 'CA-huset', at: AT, gone: [[431.1, 1946.5]], origin: AT, heading: 0, door: SQUARE, solids: [HALL, PORCH, TOWER], build }];
 
 function build(p, f, drop) {
   const zero = p.ground(...SQUARE), floor = zero + FLOOR, top = zero + HIGH, low = top - STOREY - 0.2, foot = -drop - 0.5, ground = (e, t) => p.ground(...at(e, Math.max(0, Math.min(e.len, t)), 0.4));
@@ -49,13 +50,12 @@ function build(p, f, drop) {
     }
   };
   const M = edges(MAIN), W = edges(WING), N = edges(NORTH);
-  front(M[0], top, 3, { piers: true, ends: [0.9, 1], shades: 30 }); front(W[0], top, 3, { white: true, ends: [3.4, 0.7], shades: 25 }); front(N[0], low, 2, { piers: true, ends: [0.8, 1.8], step: 1.9, w: 1.2, shades: 12 });
+  front(M[0], top, 3, { piers: true, ends: [0.9, 1], shades: 30 }); front(W[0], top, 3, { white: true, ends: [3.4, 0.7], shades: 25 }); front(N[0], low, 2, { piers: true, ends: [1.6, 1.8], step: 1.9, w: 1.2, shades: 12 });
   front(W[3], top, 3, { ends: [1.5, 1.5], step: 2.4, w: 1.2 }); front(N[4], low, 2, { ends: [1.5, 1.5], step: 2.4, w: 1.2 }); front(N[1], low, 2, { ends: [1.2, 1], step: 2.2 });
   front(M[2], top, 1, { ends: [1, 2], step: 2.4, w: 1.2 }); // above the roof of the northern part
   for (const y of [top - 3.6, top - 6.8, top - 10]) for (const t of [2.2, 4.4]) f.window(...at(W[6], t), ...W[6].n, y, 1.1, y > top - 9 ? 1.6 : 2.2, pane); // the southern end
   { // the round stair of brick in the corner between the northern part and the main one
-    const [x, z] = TOWER, ring = Array.from({ length: 16 }, (_, i) => [x + Math.cos((i * Math.PI) / 8) * 1.5, z + Math.sin((i * Math.PI) / 8) * 1.5]);
-    f.walls(ring, foot, low + 0.35, BRICK); f.band(ring, low + 0.3, low + 0.45, 0.08, EDGE); lid(f, ring, [x, z], low + 0.45, DECK);
+    f.walls(TOWER, foot, low + 0.35, BRICK); f.band(TOWER, low + 0.3, low + 0.45, 0.08, EDGE); lid(f, TOWER, STAIR, low + 0.45, DECK);
   }
   { // glazed hall under a dark edge, and the porch at its end with the doors
     const h = zero + 3.1, glass = (ring, y) => edges(ring).forEach((e, i) => {
