@@ -3,11 +3,11 @@
 // aerial photographs. No picture of the south and west walls was found: their windows and the doors are guesses.
 // +x is east along the nave, +z south, y = 0 the ground at the north wall.
 import { C, paint } from '../../core/landmark-kit.js';
-import { at, edges, rect } from './facade.js';
+import { LIT, UNLIT, at, edges, rect } from './facade.js';
 
-const STONE = paint('#b09384', 'rubble'), DRESSED = paint('#a48b7d', 'ochre'), SHADE = paint('#7f6a5f', 'ochre');
-const GREEN = paint('#7fae9b', 'copper'), NEWER = paint('#6f7f7b', 'copper'), PIPE = paint('#6fa08e', 0);
-const DOOR = paint('#4a3423', 'wood'), LOUVRE = paint('#2d3130', 'wood'), DEEP = '#1d1c1b';
+const STONE = paint('#9f8c82', 'rubble'), DRESSED = paint('#958379', 'ochre'), SHADE = paint('#6f625b', 'ochre');
+const GREEN = paint('#86a597', 'copper'), NEWER = paint('#6f7f7b', 'copper'), PIPE = paint('#6d9484', 0);
+const DOOR = paint('#4a3423', 'wood'), LOUVRE = paint('#2d3130', 'wood'), DEEP = paint('#191a1a', 0);
 
 export default [
   { name: 'Vasakyrkan', at: [390, 1140], origin: [396, 1139], heading: 7, door: [2, -10.5], hall: true, build, fine: true },
@@ -21,6 +21,9 @@ const north = (z, x0, x1) => wallOf(x0, z, x1, z, [0, -1]), south = (z, x0, x1) 
 
 /** A pair of windows side by side in the middle of a wall. */
 function pair(f, e, y, w, h, gap, o) { for (const s of [-1, 1]) { const [x, z] = at(e, e.len / 2 + s * gap); f.window(x, z, ...e.n, y, w, h, o); } }
+
+/** Round window in a stone ring, `y` = its middle. */
+function round(p, e, t, y, r, glass) { const [x, z] = at(e, t); p.disc(r + 0.24, DRESSED, x, y, z, ...e.n, 0.1); p.disc(r, glass, x, y, z, ...e.n, 0.12); }
 
 /** The row of small round arches under every eave, as a band on corbels with a dark hollow between each two. */
 function frieze(f, e, y, step = 0.62) {
@@ -136,11 +139,11 @@ function southSide(p, f, drop, foot) {
   f.quad(GREEN, [-15.3, eave - 0.3, z1 + 0.3], [13.4, eave - 0.3, z1 + 0.3], [13.4, EAVE, SOUTH], [-15.3, EAVE, SOUTH], UP);
   f.quad(DRESSED, [-15.3, eave - 0.3, z1 + 0.3], [13.4, eave - 0.3, z1 + 0.3], [13.4, eave - 0.3, z1], [-15.3, eave - 0.3, z1], [0, -1, 0]);
   for (let i = 0; i < 3; i++) {
-    const a = at3[i], b = at3[i + 1], m = (a + b) / 2, top = [m, 18.6, 10.2], e0 = eave - 0.3, z = z1 + 0.3;
+    const a = at3[i], b = at3[i + 1], m = (a + b) / 2, top = [m, 19.6, 11.6], e0 = eave - 0.3, z = z1 + 0.3;
     f.tri(GREEN, [a, e0, z], [b, e0, z], top, [0, 1, 1]);
-    f.tri(GREEN, [a, e0, z], [a, e0, 6], top, [-1, 1, 0]); f.tri(GREEN, [b, e0, z], [b, e0, 6], top, [1, 1, 0]);
-    f.tri(GREEN, [a, e0, 6], [b, e0, 6], top, [0, 1, -1]);
-    p.cyl(0.03, 0.09, 1, 6, PIPE, m, 19, 10.2);
+    f.tri(GREEN, [a, e0, z], [a, e0, 5], top, [-1, 1, 0]); f.tri(GREEN, [b, e0, z], [b, e0, 5], top, [1, 1, 0]);
+    f.tri(GREEN, [a, e0, 5], [b, e0, 5], top, [0, 1, -1]);
+    p.cyl(0.03, 0.09, 1, 6, PIPE, m, 20, 11.6);
     pair(f, south(z1, a, b), 7.3, 1, 2.8, 1.3, { ...WINDOW, bars: [1, 2] });
     f.row(south(z2, a, b), 3, 1.6, 0.8, 2.1, { ...LOW, margin: 1.2 });
     if (i) buttress(f, a, z1, [0, 1], 0.95, [[0, 10.6], [0.5, 10.6], [0.9, 9.2], [0.9, 8.4], [2.3, 5.4], [2.3, -drop]]);
@@ -162,13 +165,13 @@ function southSide(p, f, drop, foot) {
 /** Gables and apses at both ends. */
 function ends(p, f, drop, block) {
   const half = (SOUTH - NORTH) / 2 + 0.05;
-  f.quad(STONE, [X0, -drop, NORTH], [X0, -drop, SOUTH], [X0, EAVE, SOUTH], [X0, EAVE, NORTH], [-1, 0, 0]);
+  f.quad(STONE, [X0, -drop, NORTH], [X0, -drop, SOUTH], [X0, EAVE + 0.1, SOUTH], [X0, EAVE + 0.1, NORTH], [-1, 0, 0]);
   gable(f, X0, MID, [-1, 0], half, EAVE + 0.1, RIDGE + 0.7); ringCross(p, X0 + 0.2, RIDGE + 0.8, MID, true);
   lancets(f, X0, MID, [-1, 0], 11.4, 1.2, 4.6, 2, 1.8);
   // The nave ends in a gable that stands above the lower roof of the choir.
   gable(f, CHOIR, MID, [1, 0], half, EAVE + 0.1, RIDGE + 0.7); ringCross(p, CHOIR - 0.2, RIDGE + 0.8, MID, true);
   f.quad(STONE, [X1, -drop, NORTH - 0.6], [X1, -drop, SOUTH], [X1, EAVE, SOUTH], [X1, EAVE, NORTH - 0.6], [1, 0, 0]);
-  gable(f, X1, MID, [1, 0], half, EAVE, RIDGE); f.window(X1, MID, 1, 0, 18.6, 1.7, 1.7, { ...WINDOW, bars: [1, 1] });
+  gable(f, X1, MID, [1, 0], half, EAVE, RIDGE); round(p, wallOf(X1, SOUTH, X1, NORTH, [1, 0]), SOUTH - MID, 19.6, 0.95, LIT);
   const east = f.apse(X1 - 0.3, 2.3, 1, 0, 5.4, 0.9, 12.9, 17.4, STONE, GREEN, 10, DRESSED);
   f.band(east, -drop, 0.9, 0.18, DRESSED);
   edges(east).slice(0, 10).forEach((e, i) => { frieze(f, e, 12.5); if (i % 3 === 0) f.window(...at(e, e.len / 2), ...e.n, 5.4, 0.85, 3.6, { ...WINDOW, bars: [1, 3] }); });
@@ -198,10 +201,14 @@ function tower(p, f, drop, foot) {
       f.fine.quad(DRESSED, q(a, 3.05, 0.08), q(b, 3.05, 0.08), q(b, 2.62, 0.08), q(a, 2.62, 0.08), N);
     }
     f.clock(x, z, ...e.n, 30.4, 1);
+    for (let k = 0; k < 12; k++) { // the marks of the hours
+      const c = Math.cos((k * Math.PI) / 6), v = Math.sin((k * Math.PI) / 6), q = (l, w) => T(c * l - v * w, 30.4 + v * l + c * w, 0.15);
+      f.fine.quad(DEEP, q(0.68, -0.045), q(0.92, -0.045), q(0.92, 0.045), q(0.68, 0.045), N);
+    }
     f.row(e, 5, 32.15, 0.5, 0.62, { ...LOW, fw: 0.1, bars: [0, 0], margin: 2.2, lit: 0 });
-    for (const s of [-1, 1]) f.window(...at(e, e.len / 2 + s * 1.9), ...e.n, 22.4, 0.62, 0.62, { arch: 0.31, frame: DRESSED, fw: 0.16, bars: [0, 0], lit: 0 });
-    f.window(x, z, ...e.n, 18.9, 2.5, 2.5, { ...WINDOW, arch: 1.25, fw: 0.3, bars: [0, 0], lit: 0.6 });
-    for (const [u, y0, y1] of [[0.24, 15.4, 22.3], [1.75, 19.95, 20.4]]) f.fine.quad(DRESSED, T(-u, y0, 0.13), T(u, y0, 0.13), T(u, y1, 0.13), T(-u, y1, 0.13), N); // a cross lies over the round window
+    for (const s of [-1, 1]) round(p, e, e.len / 2 + s * 1.9, 22.7, 0.32, UNLIT);
+    round(p, e, e.len / 2, 20.2, 1.25, LIT);
+    for (const [u, y0, y1] of [[0.24, 15.4, 22.3], [1.75, 19.95, 20.4]]) f.fine.quad(DRESSED, T(-u, y0, 0.15), T(u, y0, 0.15), T(u, y1, 0.15), T(-u, y1, 0.15), N); // a cross lies over the round window
     f.block(x, z, ...e.n, 1.1, 15, 15.4, 0.2, DRESSED);
     if (i !== 2) f.window(x, z, ...e.n, 13, 0.4, 1.3, { ...LOW, fw: 0.12, bars: [0, 0], lit: 0 });
     if (i === 1) pair(f, e, 9, 0.65, 1.9, 0.6, LOW);
