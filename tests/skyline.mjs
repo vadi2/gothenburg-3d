@@ -1,5 +1,6 @@
 // The sun as the clock, its way across the sky, and the names on the skyline: they stand where the thing itself is, a house hides them, and
 // dragging the sun changes the time. Build first (npm run build).
+// run-all: 30 s
 import { drawOnce, startUndrawn } from './lib/frames.mjs';
 import { check, finish, open, out, page } from './lib/quality-page.mjs';
 
