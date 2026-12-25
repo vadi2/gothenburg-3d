@@ -2,6 +2,7 @@
 import { POSTWAR } from '../postwar.js';
 import * as anggardenNew from './anggarden-new.js';
 import * as anggardenRows from './anggarden-rows.js';
+import * as anggarden from './anggarden.js';
 import * as anggardenVillas from './anggarden-villas.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
@@ -41,6 +42,7 @@ import * as grimmered from './grimmered.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
+import * as guldhedenSingles from './guldheden-singles.js';
 import * as haga from './haga.js';
 import * as handelshogskolan from './handelshogskolan.js';
 import * as kommendantsangen from './kommendantsangen.js';
@@ -140,6 +142,8 @@ import * as skarNorth from './skar-north.js';
 import * as skarVillas from './skar-villas.js';
 import * as skarClay from './skar-clay.js';
 import * as slakthuset from './slakthuset.js';
+import * as sahlgrenska from './sahlgrenska.js';
+import * as medicinareberget from './medicinareberget.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
 import * as skeppsbron from './skeppsbron.js';
@@ -158,6 +162,7 @@ const DISTRICTS = [
   anggardenNew,
   anggardenRows, // before a list for all of Änggården
   anggardenVillas, // and this one
+  anggarden,
   avenyn,
   bagaregarden,
   stampen,
@@ -196,6 +201,7 @@ const DISTRICTS = [
   grimmeredAnnexes,
   gubbero,
   guldheden,
+  guldhedenSingles,
   hogsbo,
   hogsbotorp,
   beyondHogsbo,
@@ -273,6 +279,8 @@ const DISTRICTS = [
   skar,
   skarClay, // after the tables of Örgryte, Rangeltorp and Skår: more colour for their orange tiles
   slakthuset,
+  sahlgrenska,
+  medicinareberget,
   skanstorget,
   skatberget,
   skeppsbron,
