@@ -1,12 +1,14 @@
 // The two shop halls at Eriksberg, north of the railway: low roofs of grey sheet, closed pale walls towards the streets (but for the one shop the map has on the eastern hall's north side), glass towards the car park and
 // wide white roofs before it, and one long oval lantern on the western hall. Outlines from the map, the white roofs and the lantern after the
 // city's aerial photos of 2017 and 2021 (looked at only), heights as measured. Guesses: every wall, as no photo shows them, the posts, and how
-// thick and high the white roofs are. Local frames: x = east, z = south, y = 0 at the front.
+// thick and high the white roofs are. Two paved drives end at the walls of the eastern hall (the photo of 2025), where the map lets a street run through it: a closed goods door stands there, how it looks is a guess too. Local frames: x = east, z = south, y = 0 at the front.
 import { paint } from '../../core/landmark-kit.js';
-import { curtain, edges, lid, rect, UNLIT, wall } from './facade.js';
+import { at as along, curtain, edges, lid, rect, UNLIT, wall } from './facade.js';
 
 const SIDE = paint('#c9ccca', 'copper'), ROOF = paint('#5a6062', 'copper'), TRIM = paint('#d6d8d6', 0), WHITE = paint('#d9dbd9', 'copper'), UNDER = paint('#c3c5c3', 0);
 const SHOW = paint('#3a4850', 'paneLit'), POST = paint('#b9bcbb', 0), BASE = paint('#77797a', 'step'), LANTERN = paint('#8fa3ad', 'paneLit');
+
+const DOOR = paint('#8b9396', 'copper'), DOOR_WIDE = 5; // m
 
 const from = ([ox, oz], list) => list.map(([x, z]) => [x - ox, z - oz]);
 const WEST = [-2840, -160], EAST = [-2735, -238];
@@ -33,13 +35,18 @@ export default [
   { name: 'Shop hall, Eriksberg east', at: EAST, origin: EAST, heading: 0, door: [24, 14], keep: 58, solids: EAST_POSTS.map(solid),
     build: (p, f, drop) => hall(p, f, drop, 5.8, [5, 3],
       from(EAST, [[-2768.3, -264.4], [-2731.8, -269.7], [-2726.8, -265.9], [-2717.5, -260.9], [-2675.5, -266.5], [-2684.2, -256.9], [-2723.8, -217.2], [-2778.9, -209.1], [-2783.2, -249.6], [-2779.6, -249.4]]),
-      EAST_ROOF, EAST_HEART, EAST_POSTS) },
+      EAST_ROOF, EAST_HEART, EAST_POSTS, null, [[2, 0.3], [9, 10.8]]) },
 ];
 
-/** `mid`: a point from which the whole outline can be seen. */
-function hall(p, f, drop, H, mid, ring, roof, heart, posts, lantern) {
-  const foot = -drop - 0.5;
-  for (const e of edges(ring)) {
+/** `mid`: a point from which the whole outline can be seen. `doors`: the wall each goods door is in, and how many metres along it starts. */
+function hall(p, f, drop, H, mid, ring, roof, heart, posts, lantern, doors = []) {
+  const foot = -drop - 0.5, walls = edges(ring);
+  for (const [i, from] of doors) {
+    const e = walls[i], piece = (t0, t1, d) => ({ ...e, a: along(e, t0, d), b: along(e, t1, d) }), low = p.ground(...along(e, from + DOOR_WIDE / 2, 1));
+    wall(f, piece(from - 0.2, from + DOOR_WIDE + 0.2, 0.05), foot, low + 4.4, TRIM);
+    for (let y = 0; y < 4.2; y += 0.6) wall(f, piece(from, from + DOOR_WIDE, 0.08), y ? low + y : foot, low + y + 0.56, DOOR); // slats, the frame shows between them
+  }
+  for (const e of walls) {
     if (e.n[0] + e.n[1] < 0.95 || e.n[1] < -0.1) { wall(f, e, foot, H, SIDE); continue; }
     // Towards the car park: glass, in pieces that each stand on their own ground.
     const n = Math.max(1, Math.round(e.len / 8)), at = (t) => [e.a[0] + (e.b[0] - e.a[0]) * t, e.a[1] + (e.b[1] - e.a[1]) * t];
