@@ -27,6 +27,7 @@ import { placeCourtPlants } from './court-plants.js';
 import { placeAllotments } from './allotments.js';
 import { placeRocks } from './rocks.js';
 import { GARDEN_ROWS } from './karralund-gardens.js';
+import { FLATS_ROWS } from './motorway-flats-gardens.js';
 import { ROW_BOARDS, ROW_HEDGES, ROW_TABLES } from './harlanda-rows.js';
 import { layersOf } from '../core/spare-time.js';
 import { DEEPEST, nearKerb } from '../core/near-kerb.js';
@@ -150,7 +151,7 @@ export function* placeRows(ctx) {
     const road = anyRoad(x, z, 5), hit = post(x, z, 0.25);
     return !ctx.blockedAt(x, z) && !(road && road.dist < (road.seg.width || 2) / 2 + 0.4) && !hit && !doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR);
   };
-  for (const [i, [x, z, dx, dz, len, hedge]] of [...GARDEN_ROWS, ...ROW_HEDGES].entries()) {
+  for (const [i, [x, z, dx, dz, len, hedge]] of [...GARDEN_ROWS, ...ROW_HEDGES, ...FLATS_ROWS].entries()) {
     const steps = Math.max(4, Math.ceil(len / 0.3)), at = (k) => (k / steps - 0.5) * len;
     let from = 0, best = [0, 0];
     for (let k = 0; k <= steps; k++) {

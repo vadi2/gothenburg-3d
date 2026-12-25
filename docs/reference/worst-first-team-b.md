@@ -422,7 +422,6 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 73-8 | The terraces x -1660 to -1410 and the school at -1685,-2610 | #1551 | Homes with garages and sheds, stepped flat rows, the long stepped block, a white school. Left: homes with solar panels have orange tiles round them, for example -1619,-2643, in A brown to nearly black; the school's yard, 73-15. |
 | 73-9 | -2280,-2680 and -2285,-2615 | #1551 | Brown hipped roofs. Left: the car park, 73-15. |
 | 63-11 | The group at 1270 to 1300, 3645 to 3665 | #1553 | One closed chain with garage and paved yard. Left: all dark red, in A21 orange, pink-brown and bright red; the ridges are higher than one another as built, in A21 more even. |
-| 61-1 | The long row by the motorway, -1156,2917 | #1558 | One house under one low roof of dark sheet, with a door, stair, terrace and balcony for every home on the garden side. Left: the gardens before it are open lawn, in A small plots with hedges. |
 | 61-5 | The hospital's goods yard, -150,2980, and the car park beside it, -95,2965 | #1558 | Asphalt from wall to wall and round the car park. Left: the low wing in the north, -135,2952, has blue-grey sheet, in A a brown flat roof. |
 | 61-7 | The dark-roofed houses at -1409,3965 | #1558 | Two board walls, the timber frames, gravel on both sides. Left: the gravel is sand-coloured, in A grey. |
 | 61-10 | The hospital's garden, -190,2965 | #1558 | Paved, with round beds, a white tent and rails where it drops. |

@@ -19,6 +19,8 @@ Looks: `src/buildings/districts/anggarden.js`.
 - **The long house of 1939 by the main road**, -1156,2917, `src/features/landmarks/motorway-flats.js`; the map draws it as twenty narrow houses. **Map:** one outline of 85 x 11.7 m, eaves 24.9 m above the sea, twenty stairs on
   the garden side, four canopies towards the road. **Photo:** one low roof of dark grey sheet, its ridge nearer to the garden, with a pale strip, vents, balconies and board fences between terraces. **Guess:** pale boards, windows and
   doors, what is below the canopies, how steep the roof is, so also that each floor has its own flats.
+- **The small gardens before it**, `src/yards/motorway-flats-gardens.js`: one for each home, about 3 m deep, between the terraces and the path. **Photo (2021, 2025):** their depth, that most are full of shrubs, one paved
+  in the middle, a round of sand in the lawn. **Guess:** what grows in each, the hedges, the slabs before the stairs.
 - **The garden on the hospital's roof**, -189,2973, and **the coolers**, -80,3029: `goods-yard.js` in the same folder. **Map:** the outline of the garden and that its edge lies 46.3 m above the sea; the coolers' outlines and height. **Photo:** the bare
   strip in the north, paving, three round beds, a white tent, a pergola, two roof lights; ten pairs of fans in each of two rows, a blue cover. **Guess:** plants, rail, the walls and windows below, all heights of tent and pergola.
 - **The low wing by the goods yard**, -123,3010 (`shGoods` in `sahlgrenska.js`). **Photo:** three felted roofs with pale rims, the middle one higher, plant at the eastern end. **Guess:** how much higher (1.4 m), the walls.
