@@ -112,7 +112,7 @@ function build(p, f, drop) {
       else ringOf(f, G.e, t, 14.3, 0.58, 0, -0.075);
       if (b < 3) G.window(t, 16, 0.95, 1.35, { ...o, arch: 0.2, bars: [3, 2], proud: -0.09, out: 0.03, depth: 0 });
     }
-    const H = rise(side(h.pt(0, 0), h.pt(0, W), mid), EAVE); gable(H.e, EAVE, TOP); rows(H, [2.2, 5.2, 14.4, 17.4], [-2, ...Y], 1.55, 1.95); for (let i = -3; i <= 3; i++) twin(H, m + i * 2.1, 14.4 - 1.4 * (Math.abs(i) > 2), 22.3 - Math.abs(i) * 2.1 * k, 1.75);
+    const H = rise(side(h.pt(0, 0), h.pt(0, W), mid), EAVE); gable(H.e, EAVE, TOP); rows(H, [14.4, 17.4], [-2, ...Y], 1.55, 1.95); rows(H, [2.2, 5.2], [Y[2]], 1.55, 1.95); for (let i = -3; i <= 3; i++) twin(H, m + i * 2.1, 14.4 - 1.4 * (Math.abs(i) > 2), 22.3 - Math.abs(i) * 2.1 * k, 1.75);
     stacks(h, [[10.5, 3.4], [25.5, 3.4], [38, 2.6], [45, 2.6], [51, 3], [64.5, 3.4]], 22.5, 25.3);
   }
 
@@ -120,7 +120,9 @@ function build(p, f, drop) {
   {
     const h = EAST, { L, W } = h, EAVE = 9.3, TOP = 19.5, k = (TOP - EAVE) / (W / 2), mid = h.pt(L / 2, W / 2), Y = [2.2, 6.2], roof = (s0, s1, t0, lip) => slope(h, s0, s1, t0, W / 2, EAVE + t0 * k, TOP, lip);
     const N1 = rise(side(h.pt(0, 0), h.pt(T1[0], 0), mid), EAVE), S1 = rise(side(h.pt(T2[1], 0), h.pt(L, 0), mid), EAVE), R = rise(side(h.pt(T1[1], BACK), h.pt(T2[0], BACK), h.pt(20, W)), EAVE + BACK * k);
-    for (const F of [N1, S1]) rows(F, spread(0.5, F.e.len - 0.5, 3), Y, 1.75, 2); for (const t of spread(0.6, R.e.len - 0.6, 3)) for (const y of [2.2, 6.2, 10.6]) pane(R, t, y, 1.75, 2);
+    rows(N1, spread(0.5, N1.e.len - 0.5, 3), Y, 1.75, 2);
+    for (const t of spread(0.5, S1.e.len - 0.5, 3)) { const z = at(S1.e, t)[1]; if (z < 5) pane(S1, t, Y[0], 1.75, 2); if (z > 7.5 && z < 13) pane(S1, t, 7.4, 1.75, 1.4); else pane(S1, t, Y[1], 1.75, 2); } // the arcade stands before this wall, up to 7 m
+    for (const t of spread(0.6, R.e.len - 0.6, 3)) for (const y of [2.2, 6.2, 10.6]) pane(R, t, y, 1.75, 2);
     roof(-0.1, T1[0], 0); roof(T2[1], L + 0.1, 0); roof(T1[1], T2[0], BACK, 0.3); roof(T1[0], T1[1], 3.5, 0); roof(T2[0], T2[1], 3.5, 0); dormers(S1.e, [4], 1, EAVE + 1.35, 1.4, 1.75); dormers(R.e, spread(0.5, R.e.len - 0.5, 3), 1.7, EAVE + (BACK + 1.7) * k + 0.25, 0.6, 0.6);
     // The towers: gables to the north and south, eaves to the yard, a slit of a window.
     for (const [s0, s1] of [T1, T2]) {
@@ -147,7 +149,7 @@ function build(p, f, drop) {
     slope(h, -0.1, L + 0.1, 0, W / 2, EAVE, TOP); slope(h, -0.1, 6, W, W / 2, EAVE, TOP, 0); slope(h, 6, L + 0.1, W, W / 2, EAVE, TOP);
     rows(S, spread(0.8, L - 7, 3.1), [-10.2, -6.3, -2.4, 1.5], 1.75, 2.1); for (const [e, ts] of [[G, [2.6, 5.7, 11, 14]], [Q, [11, 14]]]) rows(e, ts.filter((t) => t < e.e.len - 1.5), [-10.2, -6.3, -2.4, 1.5], 1.6, 2.1); for (const i of [-1, 0, 1]) twin(G, G.e.len / 2 + i * 2.1, 5, 9 - Math.abs(i) * 1.4, 1.7);
     // The tower's walls rise clear of the long roof behind them; windows only in the two that are free.
-    const T = quad(h, -0.25, 6, W - 6, W + 0.25), c = h.pt(3, W - 3); T.forEach((a, i) => { const e = side(a, T[(i + 1) % 4], c); if (i < 2) return wall(f, e, 3, 9, WALL); const b = rise(e, 9); rows(b, [1.7, 4.4], [-6.3, -2.4, 1.5], 1.4, 2.1); for (const t of [1.6, 3.1, 4.6]) pane(b, t, 6.6, 0.7, 1.4, true); });
+    const T = quad(h, -0.25, 6, W - 6, W + 0.25), c = h.pt(3, W - 3); T.forEach((a, i) => { const e = side(a, T[(i + 1) % 4], c); if (i < 2) return wall(f, e, -drop, 9, WALL); const b = rise(e, 9); rows(b, [1.7, 4.4], [-6.3, -2.4, 1.5], 1.4, 2.1); for (const t of [1.6, 3.1, 4.6]) pane(b, t, 6.6, 0.7, 1.4, true); });
     const lip = p.grow(T, 0.4); p.prism(lip, 8.95, 9.1, RED, RED); p.walls(lip, 9.1, 11.9, RED, p.grow(T, -3)); stacks(h, [[9, 1.4], [37, 1.4]], 9, 11.4, 1);
   }
 
