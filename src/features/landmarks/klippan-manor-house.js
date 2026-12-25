@@ -1,6 +1,6 @@
 // Kungsladugården's manor house of 1868 in Klippan: one long low floor in cream-yellow upright boards, white surrounds round green-grey sashes, a plain
 // saddle roof of orange tiles that moss has turned dark towards the garden, two broad black chimneys.
-// Outline from the map; fronts, the south-east gable, roof and colours read off four photos in a heritage report and an aerial photo
+// Outline from the map; fronts, the south-east gable, roof and colours read off five photos in a heritage report and an aerial photo
 // (docs/reference/klippan-manor.md), heights from the city's base map and the photos. Guesses: the north-west gable's porch, deck and stair in detail.
 // Local frame: +z = the front to the garden, x along it towards the north-west, y = 0 on the ground at the garden door.
 import { paint } from '../../core/landmark-kit.js';
