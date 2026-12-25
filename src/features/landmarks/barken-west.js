@@ -61,16 +61,16 @@ function lattice(f, F, t, w, y0, y1, hex, dark, d = 0) {
 function mansard(p, f, ring, gables, [eave, knee, ridge], mid, up, hex, side) {
   const E = edges(ring), own = (d) => inner(E, d.map((v, i) => (gables.includes(i) ? 0 : v))), rings = [own(mid.map(() => -0.05)), own(mid), own(up)], ys = [eave, knee, ridge];
   for (const k of [0, 1]) E.forEach(({ n }, i) => {
-    const j = (i + 1) % E.length, gone = gables.includes(i), [a, b] = [rings[k], rings[k + 1]];
-    f.quad(gone ? side : hex, V(a[i], ys[k]), V(a[j], ys[k]), V(b[j], ys[k + 1]), V(b[i], ys[k + 1]), [n[0], gone ? 0 : 1, n[1]]);
+    const j = (i + 1) % E.length, gone = gables.includes(i), [a, b] = [rings[k], rings[k + 1]], y = ys[k + 1] - (gone && k ? 0.05 : 0); // the lid has an edge of its own
+    f.quad(gone ? side : hex, V(a[i], ys[k]), V(a[j], ys[k]), V(b[j], y), V(b[i], y), [n[0], gone ? 0 : 1, n[1]]);
   });
   p.prism(rings[2], ridge - 0.05, ridge, hex, hex);
 }
 /** The low wing along the neighbour: roof from the party wall a-b down to the yard wall c-d; the four points go round like the plan. */
 function lean(f, [a, b, c, d], eave, top, hex, side) {
-  const e = edge(c, d), n = [e.n[0], 0, e.n[1]], [c1, d1] = [off(c, e.n, 0.3), off(d, e.n, 0.3)], y = eave - 0.12;
+  const e = edge(c, d), n = [e.n[0], 0, e.n[1]], [c1, d1] = [off(c, e.n, 0.3), off(d, e.n, 0.3)], y = eave - 0.12, run = (b[0] - c[0]) * e.n[0] + (b[1] - c[1]) * e.n[1], low = y + ((top - y) * 0.3) / (0.3 - run); // low: the roof right above the yard wall
   f.quad(hex, V(a, top), V(b, top), V(c1, y), V(d1, y), [n[0], 2, n[2]]); f.quad(side, V(a, eave - 0.1), V(b, eave - 0.1), V(b, top), V(a, top), [-n[0], 0, -n[2]]);
-  f.quad(hex, V(c, y - 0.1), V(d, y - 0.1), V(d1, y), V(c1, y), [n[0], -1, n[2]]); for (const [v, w, q] of [[b, c, b], [d, a, a]]) { const m = edge(v, w).n; f.tri(side, V(v, eave - 0.1), V(w, eave - 0.1), V(q, top), [m[0], 0, m[1]]); }
+  f.quad(hex, V(c, y - 0.1), V(d, y - 0.1), V(d1, y), V(c1, y), [n[0], -1, n[2]]); for (const [v, w, q] of [[b, c, b], [d, a, a]]) { const m = edge(v, w).n; for (const g of [[V(v, eave - 0.1), V(w, eave - 0.1), V(q, top)], [V(q === v ? w : v, eave - 0.1), V(q === v ? w : v, low), V(q, top)]]) f.tri(side, ...g, [m[0], 0, m[1]]); }
 }
 /** Round stair tower in a yard under a low cone. */
 function stairs(p, f, x, z, r, y0, y1, side, o) {
@@ -129,16 +129,18 @@ function north(p, f, drop) {
     K.window(m, y, 1.3, y > 11 ? 2.25 : 2.55, { ...o, bars: [1, 2] }); balcony(f, ...at(C, m), C.n, y - 0.02, 1.38, 1.15, IRON, IRON, IRON, false);
     for (const s of [-1.25, 1.25]) { const q = at(C, m + s), r = off(q, C.n, 1); p.limb(V(off(q, C.n, 0.05), y - 1.9), V(r, y - 0.28), 0.035, 0.035, IRON, 5); }
   }
-  K.lines([10.36], 0.14, BAND); K.block(m, C.len, 4.08, 4.35, 0.12, RIM); corbels(f, C, 13.4, RIM, { pitch: 0.42, w: 0.2, h: 0.26, d: 0.14 }); K.block(m, C.len, 13.4, 13.55, 0.2, RIM); K.block(m, C.len, 13.55, 13.74, 0.36, RED);
+  K.lines([10.36], 0.14, BAND); K.block(m, C.len, 4.08, 4.35, 0.12, RIM); for (const q of [part(C, 0, m - 0.8), part(C, m + 0.8, C.len)]) corbels(f, q, 13.4, RIM, { pitch: 0.42, w: 0.2, h: 0.26, d: 0.14 }); K.block(m, C.len, 13.4, 13.55, 0.2, RIM); K.block(m, C.len, 13.55, 13.74, 0.36, RED);
   // Roofs, dormers, chimneys, yard.
-  const L = [NORTH[0], NORTH[1], ...from([[-1169.5, 1020.01]]), NORTH[5], NORTH[6], NORTH[7], NORTH[8]];
+  const L = [NORTH[0], NORTH[1], ...from([[-1169.1, 1019.93]]), NORTH[5], NORTH[6], NORTH[7], NORTH[8]];
   mansard(p, f, L, [1, 4], [EAVE, 16, 17.5], [1.6, 0, 1.6, 1.6, 0, 1.6, 1.6], [5.2, 0, 5.2, 5.2, 0, 5.2, 6.2], RED, CREAM);
   lean(f, [...from([[-1171, 1020.29]]), NORTH[2], NORTH[3], NORTH[4]], EAVE, 16.6, RED, CREAM);
   for (const [e, ts] of [[W, [6, 9.8, 13.75, 17.65, 21.4]], [N, [7.1, 11.9, 16.7, 20.2]], [C, [m]]]) for (const t of ts) {
     crown(f, e, t, [[0.58, 14.3], [0.58, 15.35], [0, 15.85]], -0.4, 2.6, RED, RED, RED); f.window(...off(at(e, t), e.n, -0.4), ...e.n, 14.5, 0.66, 0.8, { ...o, out: 0.03, depth: 0.08 });
   }
   for (const [x, z, w] of [[-1179.5, 1003.5, 1.1], [-1178, 1010.5, 0.9], [-1176.5, 1018, 1.3], [-1173.5, 996.8, 1], [-1167.5, 995.6, 0.9], [-1160.7, 995, 0.9]]) f.chimney(x - O[0], z - O[1], 16.8, 18.7, w, 0.7, CHIMNEY);
-  yard(f, all, [3, 4, 5], [1.7, 5.1, 8.4, 11.5], YARD); stairs(p, f, -1162.5, 1012.3, 1.8, -drop, 12.9, CREAM, YARD); stairs(p, f, -1171.2, 1008.6, 1.8, -drop, 12.9, CREAM, YARD);
+  yard(f, all, [3, 5], [1.7, 5.1, 8.4, 11.5], YARD);
+  yard(f, [part(all[4], 0, 3.7), part(all[4], 7.6, all[4].len)], [0, 1], [1.7, 5.1, 8.4, 11.5], YARD); // beside the stair tower
+  stairs(p, f, -1162.5, 1012.3, 1.8, -drop, 12.9, CREAM, YARD); stairs(p, f, -1171.2, 1008.6, 1.8, -drop, 12.9, CREAM, YARD);
 }
 
 /** 1904: an eight-sided tower with three curved balconies on the corner, two flat bays with rounded tops on each front. */
@@ -177,11 +179,14 @@ function south(p, f, drop) {
   f.walls(ring, -drop, FOOTTOP, FOOT); f.walls(ring, FOOTTOP, 16.75, WALL); for (const y of [4.3, 10.85]) { f.band(ring, y, y + 0.12, 0.07, RIM); f.band(ring, y + 0.12, y + 0.22, 0.13, RIM); }
   f.band(ring, 14.42, 14.6, 0.1, RIM); f.band(ring, 16.4, 16.6, 0.14, RIM); f.band(ring, 16.6, 16.8, 0.42, RED);
   T.faces(r, -0.1, (e, q) => {
-    const G = front(f, e), m = e.len / 2; for (const s of [-0.38, 0.38]) { G.window(m + s, 14.85, 0.5, 1.2, { ...o, arch: true, bars: [1, 0], thick: 0.02 }); bow(f, e, m + s, 15.8, 0.3, 0.3, 0.1, RIM, 0.04, 6); }
+    const G = front(f, e), m = e.len / 2, out = e.b.map((v, i) => v - e.a[i]).reduce((v, d, i) => v + d * (W.n[i] + S.n[i]), 0);
+    for (const s of [-0.38, 0.38]) if (q > 0.5 || s * out > 0) { // beside the roof only the outer one is clear
+      G.window(m + s, 14.85, 0.5, 1.2, { ...o, arch: true, bars: [1, 0], thick: 0.02 }); bow(f, e, m + s, 15.8, 0.3, 0.3, 0.1, RIM, 0.04, 6);
+    }
     if (q > 0.5) lattice(f, G, m, 1.6, 13.72, 14.24, WALL, DEEP);
     if (q > 0.98) { pane(G, m, 1.35, 1.1, 1.95); for (const y of [4.65, 7.85, 11.05]) { G.window(m, y, 1.15, 2.3, { ...o, arch: y < 11 ? 0.16 : false, bars: [1, 2] }); if (y < 11) bow(f, e, m, y + 2.14, 0.65, 0.21, 0.2, RIM); } }
   });
-  for (const y of [4.6, 7.8, 11]) gallery(p, f, c, FLUSH, y, 1.1, IRON);
+  for (const y of [4.56, 7.8, 11]) gallery(p, f, c, FLUSH, y, 1.1, IRON);
   T.stack([[r + 0.42, 16.8], [r + 0.12, 17.05], [r + 0.02, 17.9], [r - 0.3, 18.5], [1.25, 19.05]], HOOD); T.stack([[1.3, 18.95], [1.3, 19.15], [1.05, 19.2], [1.05, 20.6], [1.35, 20.65], [1.3, 20.8], [0.85, 21.1], [0.35, 21.4], [0.1, 21.55]], LEAD);
   for (const e of edges(T.ring(1.05))) f.window(...at(e, e.len / 2), ...e.n, 19.4, 0.42, 1, { frame: LEAD, bar: LEAD, arch: true, bars: [0, 0], fw: 0.05, out: 0.03, depth: 0.05, lit: 0 });
   p.limb([c.x, 21.4, c.z], [c.x, 22.5, c.z], 0.05, 0.03, IRON, 5); p.ball(0.17, LEAD, c.x, 22.1, c.z);
