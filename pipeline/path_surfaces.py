@@ -39,9 +39,9 @@ def fix(segs, raws):
 
     count = collections.Counter()
     for s in segs:
-        s.pop("s", None)
         if s["t"] != "road" or s["c"] not in WHICH:
-            continue
+            continue  # streets for cars get theirs from street_setts.py
+        s.pop("s", None)
         line = LineString([(x / 10, y / 10) for x, y in zip(s["p"][::2], s["p"][1::2])])
         votes = collections.Counter(at(line.interpolate(f, normalized=True), s["c"]) for f in (0.1, 0.3, 0.5, 0.7, 0.9))
         kind, most = votes.most_common(1)[0]
