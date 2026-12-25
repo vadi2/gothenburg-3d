@@ -10,7 +10,7 @@ House numbers are those on 62f6bc7f and shift ([README](README.md)); **the coord
 
 Compared from the same positions in Standard. In Cinematic, with the same differences: rows 2 and 6 on 9d51c52f, row 15 on a23feb97. For the other rows it is still to be done.
 
-**By session**, each in the order to take them: **T40** 1, 3, 17, 9, 18, 8, 14, 19, 20, 12 (the hall, a) · **T47** 21, 27, 31 · **T41** 24, 28, 30 · **T43** 7, 22, 32 · **T48** 23, 33, 34 (the last two are small) · **T39** 16, 25, 29 · **T23** 5, 9, 11, 15, 26 · **T09** 20, 22 · **T08** 6, 7, 22 · **T01** 4 · **T02** 2, 10, 12, 26 · **T46** 2, 5, 10, 19 · **T10** 12 · **T36** 13 · **T16** 9, 16 · **T14** 4 · **T49** 11.
+**By session**, each in the order to take them: **T40** 1, 3, 17, 9, 18, 8, 14, 19, 20, 12 (the hall, a) · **T47** 21, 27, 31 · **T41** 24, 28, 30 · **T43** 32 · **T48** 23, 33, 34 (the last two are small) · **T39** 16, 25, 29 · **T23** 5, 9, 11, 15, 26 · **T09** 20, 22 · **T08** 6, 7, 22 · **T01** 4 · **T02** 2, 10, 12, 26 · **T46** 2, 5, 10, 19 · **T10** 12 · **T36** 13 · **T16** 9, 16 · **T14** 4 · **T49** 11.
 
 | # | Difference | Area | Where to see it | Photo, details |
 |---|---|---|---|---|

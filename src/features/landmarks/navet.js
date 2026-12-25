@@ -10,10 +10,10 @@ import { along, board, DOWN, field, ledge, range, UP, worldOf } from './boards.j
 import { curtain, edges, lid, rect } from './facade.js';
 import { slidingDoors } from './glass-doors.js';
 
-const TILES = [['#5d7c8c', 'pane'], ['#7595a3', 'pane'], ['#89a2ae', 'pane'], ['#456270', 'pane'], ['#55828a', 'paneRoom'], ['#6b8f9c', 'paneLit']].map(([hex, kind]) => paint(hex, kind));
+const TILES = [['#2f5a70', 'pane'], ['#45758c', 'pane'], ['#73a0b3', 'pane'], ['#1f3f50', 'pane'], ['#24686f', 'paneRoom'], ['#3a6c7e', 'paneLit']].map(([hex, kind]) => paint(hex, kind));
 const DARK = paint('#26323a', 'pane'), DARK_LIT = paint('#2a363e', 'paneLit'), CLEAR = paint('#41555c', 'pane'), CLEAR_LIT = paint('#45595f', 'paneLit'), TEAL = paint('#3f8d93', 'pane');
-const LINE = paint('#1d252b', 0), EAVE = paint('#262d33', 0), ROOF = paint('#474d55', 'roofing'), FIN = paint('#a9b7ba', 0), SHEET = paint('#868d94', 0), BOX = paint('#c3c8cb', 0), LIGHTS = paint('#9fb2c4', 'pane');
-const PLASTER = paint('#cfc4a4', 'ochre'), WOOD = paint('#d9c593', 0), BOTTLE = paint('#24543f', 0), MINT = paint('#a9c9b4', 0), GREEN = paint('#3c7a5c', 0), RED = paint('#b0483c', 0);
+const LINE = paint('#1d252b', 0), EAVE = paint('#262d33', 0), ROOF = paint('#474d55', 'roofing'), FIN = paint('#98a5a9', 0), SHEET = paint('#6a747d', 0), BOX = paint('#8f979d', 0), LIGHTS = paint('#9fb2c4', 'pane');
+const PLASTER = paint('#cfc4a4', 'ochre'), WOOD = paint('#d9c593', 0), BOTTLE = paint('#35604c', 0), MINT = paint('#a9c9b4', 0), GREEN = paint('#3c7a5c', 0), RED = paint('#b0483c', 0);
 
 const FLOOR = 7.6, TOP = 24.7, WEST = -38.3, WIDE = -47.9; // the glass floors begin at 7.6 m; the indoor street lies between WEST and WIDE
 const BAYS = [11, 32.6, 64.9, 86.4], DEEP = 11.6; // where the four bays begin, and how far their points stand out

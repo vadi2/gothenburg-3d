@@ -45,6 +45,7 @@ export const LOOKS = {
   paleSlab: { style: LAMELLA, fresh: 1, walls: ['#d3cfc6'], roof: 'flat', cap: '#55595c', deck: ['#4d5154'] },
   // The pier: glass on the side of the dock, white bands elsewhere.
   dockGlass: { style: MODERN, walls: ['#5d7f7a'], seed: 220, roof: 'flat', cap: '#dfe1e0', deck: ['#76684f'], planted: 1 },
+  dockTerrace: { style: MODERN, walls: ['#5d7f7a'], seed: 220, roof: 'flat', cap: '#dfe1e0', deck: ['#a39a8c'] },
   whiteDark: { style: MODERN, walls: ['#d5d8d8'], seed: 45, roof: 'flat', cap: '#6b6f71', deck: ['#575b5d'] },
   ericsson: { style: MODERN, walls: ['#dcdedd'], seed: 62, roof: 'flat', cap: '#e4e6e6', deck: ['#dfe1e2'] },
   blackPlanted: { style: MODERN, walls: ['#26282a'], seed: 62, roof: 'flat', cap: '#2b2c2e', deck: ['#6f6748'], planted: 1 },
@@ -91,7 +92,7 @@ const HOUSES = [
   [-1718, -194, 'studentSheet'], [-1738, -184, 'studentSheet'], [-1764, -172, 'studentSheet'], [-1784, -162, 'studentSheet'],
   [-1863, -15, 'parkDeck'], [-1803, 84, 'pointBrick'], [-1833, 84, 'pointBrick'], [-1840, 121, 'paleSlab'],
   // The pier, and Theres Svenssons gata and Bror Nilssons gata east of the dock
-  [-1533, -89, 'dockGlass'], [-1584, -116, 'whiteDark'], [-1511, -211, 'ericsson'],
+  [-1533, -89, 'dockGlass'], [-1513, -89, 'dockTerrace'], [-1584, -116, 'whiteDark'], [-1511, -211, 'ericsson'],
   [-1358, -58, 'blackPlanted'], [-1331, -121, 'brownWhite'], [-1255, -50, 'yardWhite'], [-1280, -9, 'yardWhite'],
   [-1293, -53, 'yardBrick'], [-1205, -32, 'longHall'],
 ];
