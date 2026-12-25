@@ -104,6 +104,10 @@ def add(o, spot, faces=None, window=None):
         for g in v.groups:
             if g.group in group: S[v.index, group[g.group]] += g.weight
     empty = S.sum(1) < 1e-4; S[empty, names.index('mixamorig:Head')] = 1; S /= S.sum(1, keepdims=True)
+    if spot in ('legs', 'top'): # a point that goes with other bones than all around it would stick out as a spike when they sit down
+        near = np.zeros_like(S); count = np.zeros(len(P)); E = np.array([e.vertices[:] for e in me.edges])
+        for a, b in (E.T, E.T[::-1]): np.add.at(near, a, S[b]); np.add.at(count, a, 1)
+        near /= np.maximum(count, 1)[:, None]; odd = np.abs(S - near).sum(1) > .6; S[odd] = near[odd]; print(spot, 'odd weights', odd.sum())
     posed[spot] = P
     if rig.data.pose_position == 'POSE':
         M = np.array([np.array(rig.matrix_world @ rig.pose.bones[n].matrix @ rig.data.bones[n].matrix_local.inverted() @ rig.matrix_world.inverted()) for n in names])

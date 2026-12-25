@@ -173,7 +173,7 @@ function materials(ctx, person, lives, texture, bones, night, wet, grips, photo,
           float cloth = smoothstep(0.035, 0.075, distance(photo.rg / max(s, 0.001), uSkin));
           cloth = max(cloth, 1.0 - smoothstep(0.12, 0.25, light / uLum.z)); // the hue of what is nearly black says little
           ${fine ? 'cloth = 1.0; // the place in the picture says it' : ''}
-          cloth *= (upper ? vScan.z : vScan.w) < 0.0 || vScan.x < 0.13 ? 0.0 : 1.0; // shoes keep their colour
+          cloth *= (upper ? vScan.z : vScan.w) < 0.0${fine ? '' : ' || vScan.x < 0.13'} ? 0.0 : 1.0; // shoes keep their colour
           photo.rgb = mix(photo.rgb, dye * min(l, 1.9), cloth * 0.9);
         }
         #endif
@@ -410,9 +410,9 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     for (const [j, half] of fist[s]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half); q[j * 4 + 3] = Math.cos(half); }
   }
   // How somebody sits on a bench, made from the recorded ways of sitting: hands on the thighs in all of them, which gives a row of benches away.
-  const joint = (name) => joints.indexOf(`Bip01_${name}`), BACK = joint('Spine1'), NECK = joint('Neck'), KNEE = [joint('L_Calf'), joint('R_Calf')], THIGH = joint('R_Thigh'), HIP = [joint('L_Thigh'), THIGH], FOOT = joint('R_Foot');
-  const ancestry = (j) => { const up = []; for (; j >= 0; j = parent[j]) up.unshift(j); return up; }, SPINE = [BACK, NECK].map(ancestry), LEGS = [...new Set([KNEE[0], FOOT].flatMap(ancestry))], X = V().set(1, 0, 0), Y = V().set(0, 1, 0);
-  /** Turns the upper body (i: 0) or the head (1) about an axis of the body; everything above goes along. */
+  const joint = (name) => joints.indexOf(`Bip01_${name}`), BACK = joint('Spine1'), NECK = joint('Neck'), KNEE = [joint('L_Calf'), joint('R_Calf')], THIGH = joint('R_Thigh'), HIP = [joint('L_Thigh'), THIGH], FEET = [joint('L_Foot'), joint('R_Foot')], FOOT = FEET[1];
+  const ancestry = (j) => { const up = []; for (; j >= 0; j = parent[j]) up.unshift(j); return up; }, SPINE = [BACK, NECK, joint('Spine')].map(ancestry), LEGS = [...new Set(KNEE.flatMap(ancestry))], X = V().set(1, 0, 0), Y = V().set(0, 1, 0);
+  /** Turns the upper body (i: 0), the head (1) or all from the hips up (2) about an axis of the body; everything above goes along. */
   function bend(q, h, { offset }, i, axis, angle) {
     for (const j of SPINE[i]) locate(j, q, h, offset);
     swing.setFromAxisAngle(axis, angle); settle(SPINE[i].at(-1), q);
@@ -424,6 +424,10 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   /** Lays hand i in the lap, or only partly. */
   function rest(q, h, e, i, share, palm) {
     C.set(q); reach(C, h, e, i, () => goal.copy(lap[i]), palm); take(q, C, ARM[LIMB[i].s], share);
+  }
+  /** Bends the fingers of hand i: 0 straight, 1 a fist. */
+  function curl(q, i, share) {
+    for (const [j, half] of fist[LIMB[i].s]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half * share); q[j * 4 + 3] = Math.cos(half * share); }
   }
   function sitting(q, h, g, p, e) {
     const { offset } = e;
@@ -449,12 +453,22 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   }
   // At a table: a forearm on it, a hand by the glass, and now and then a sip. Tableware.js notes in p.glass where the glass stands, in the world.
   const palms = [0, 0], HEAD = joint('Head'), SKULL = ancestry(HEAD), cup = V(), lips = V(), ease = (k) => k * k * (3 - 2 * k), SIP = 3.6;
+  const MANNERS = [['back', 0.3], ['folded', 0.45], ['chin', 0.6], ['upright', 1]]; // how people sit, and up to which share of them
   function atTable(q, h, g, p, e, x, y, z, turn, step, alone) {
     const s = p.scan, { glass } = p, sin = Math.sin(turn), cos = Math.cos(turn), dx = glass.x - x, dz = glass.z - z;
     palms[0] = palms[1] = 0;
     for (const i of [0, 1]) { for (const j of lineage[i]) locate(j, q, h, e.offset); lap[i].copy(at[LIMB[i].list[2]]); }
     if (chance(p, 29.3) < 0.15) return; // hands in the lap
-    bend(q, h, e, 0, X, 0.08 + 0.16 * chance(p, 9.1));
+    const manner = MANNERS.find(([, share]) => chance(p, 47.9) < share)[0], back = manner === 'back', lean = (back ? -0.05 : manner === 'chin' ? 0.36 : 0.08) + (back ? -0.09 : 0.16) * chance(p, 9.1);
+    bend(q, h, e, manner === 'chin' ? 2 : 0, X, lean);
+    if (manner === 'chin') for (const j of HIP) { for (const l of LEGS) locate(l, q, h, e.offset); swing.setFromAxisAngle(X, -lean); settle(j, q); } // the thighs hang from the spine: they stay on the chair
+    if (!alone) bend(q, h, e, 1, X, -0.12 - Math.max(0, lean)); // eyes on the others, not on the table
+    const tucked = chance(p, 53.1) < 0.35 ? 0.3 : chance(p, 53.1) < 0.6 ? -0.22 : 0; // feet under the chair, or stretched out
+    if (tucked) for (const i of [0, 1]) {
+      for (const l of LEGS) locate(l, q, h, e.offset);
+      swing.setFromAxisAngle(X, tucked); settle(KNEE[i], q); // the soles stay level
+      locate(FEET[i], q, h, e.offset); swing.setFromAxisAngle(X, -tucked); settle(FEET[i], q);
+    }
     cup.set(dx * cos - dz * sin, glass.y - y, dx * sin + dz * cos).divideScalar(s.scale);
     const i = cup.x < 0 ? 1 : 0, out = i ? -1 : 1, tall = DRINK_TALL[p.meal.drink] / s.scale, every = 24 + 22 * chance(p, 5.7);
     if (s.sip > 0) { s.sip += step; if (s.sip > SIP) s.sip = 0; }
@@ -468,8 +482,17 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       up[0] = x + (cup.x * cos + cup.z * sin) * s.scale; up[1] = y + cup.y * s.scale; up[2] = z + (cup.z * cos - cup.x * sin) * s.scale;
     }
     lap[i].set(cup.x + out * (0.05 + 0.03 * w), cup.y + Math.min(0.07, tall * 0.6) * (1 - w) + (tall * 0.5 - 0.12) * w, cup.z - 0.09 + 0.12 * w); palms[i] = 0.3; // raised, the hand points up from the wrist
-    lap[1 - i].set(-out * (0.05 + 0.06 * chance(p, 3.3)), (glass.y - y) / s.scale + 0.035, glass.far / s.scale - 0.27); palms[1 - i] = 1.2;
+    if (!back) { // the other hand
+      lap[1 - i].set(-out * (0.05 + 0.06 * chance(p, 3.3)), (glass.y - y) / s.scale + 0.035, glass.far / s.scale - 0.27); palms[1 - i] = 1.2;
+      if (manner === 'folded') lap[1 - i].x = out * 0.06; // across, before the arm with the glass
+      else if (manner === 'chin') { // on the elbow, the fist under the chin; it comes down for a sip
+        for (const j of SKULL) locate(j, q, h, e.offset);
+        lips.copy(at[HEAD]); lips.x -= out * 0.02; lips.y -= 0.14; lips.z += 0.05; lap[1 - i].lerp(lips, 1 - w); palms[1 - i] = -0.6;
+      }
+    }
     for (const k of [0, 1]) rest(q, h, e, k, 1, palms[k]);
+    curl(q, i, 0.55); // round the glass
+    if (manner === 'chin') curl(q, 1 - i, 0.9 * (1 - w));
   }
   /** Hand i in the trouser pocket: the wrist at the opening, the hand down inside the leg, where the cloth hides it. */
   function pocket(q, h, e, i, share, k) {
