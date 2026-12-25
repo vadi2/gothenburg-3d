@@ -329,7 +329,7 @@ const OPEN = 4, STEP_W = 1.8, MAX_STEPS = 3, WIDE_STEPS = 8;
 const BACK_Y = 0.12, OPEN_Y = 0.05; // the back of a wide footway, just above the paths; and where the paving ends in the open
 const ROWS = 0.25; // m, two rows of setts
 const GRANITE = [0.7, 0.69, 0.66], PAVING = [0.74, 0.73, 0.7]; // tints of the pavement texture
-const SIDES = { haga: [0.78, 0.7, 0.6], dark: [0.62, 0.6, 0.58], slabs: [0.95, 0.9, 0.82], mixed: [0.66, 0.66, 0.66] }, GUTTER = [0.6, 0.55, 0.48], SMOOTH = [0.7, 0.68, 0.65], SLABS = [0.84, 0.81, 0.76]; // in streets of setts: up to the wall, the gutter, and lines of slabs
+const SIDES = { haga: [0.78, 0.7, 0.6], dark: [0.62, 0.6, 0.58], slabs: [0.95, 0.9, 0.82], mixed: [0.66, 0.66, 0.66], pavers: [0.8, 0.78, 0.76], paversRed: [0.82, 0.66, 0.6], paversSand: [0.92, 0.84, 0.72] }, GUTTER = [0.6, 0.55, 0.48], SMOOTH = [0.7, 0.68, 0.65], SLABS = [0.84, 0.81, 0.76]; // in streets of setts: up to the wall, the gutter, and lines of slabs
 
 // Avenyn from the kerb to the houses, after docs/reference/streets-and-paving.md: [stone, width in m, tint]
 const WIDE_STRIPS = [['setts', 4.2], ['slabs', 2.8, SLABS], ['setts', ROWS], ['granite', 0.9, SLABS], ['setts', 0.6], ['slabs', 99, SLABS]];
@@ -550,7 +550,8 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
     } else if (p.setts === 'slabs') lay('granite', 0, width);
     else if (p.setts === 'mixed') { // slabs, with a band of two rows of setts between every two
       for (let d = 0; d < width; d += 1.12) { lay('granite', d, Math.min(width, d + 0.9), SLABS); if (d + 0.9 < width) lay('setts', d + 0.9, Math.min(width, d + 1.12)); }
-    } else if (p.setts) lay('setts', 0, width);
+    } else if (p.setts?.startsWith('pavers')) lay('slabs', 0, width);
+    else if (p.setts) lay('setts', 0, width);
     else if (p.granite ??= inInnerCity(p.ax, p.az) ? 1 : -1, p.granite > 0) {
       // The Gothenburg footway: lines of long granite slabs with small setts between them and on both sides.
       let done = 0;

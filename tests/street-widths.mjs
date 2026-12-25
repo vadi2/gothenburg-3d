@@ -3,7 +3,7 @@
 // and the traffic agree about the lanes. No browser, a second. Usage: node tests/street-widths.mjs
 import { driveAt, laneCount, linesOf, ROAD_WIDTH, roadWidth, wornLanes } from '../src/core/road-width.js';
 import { OPEN_CLASSES } from '../src/core/passage-search.js';
-import { stoneStreet } from '../src/core/street-stone.js';
+import { paverStreet, stoneStreet } from '../src/core/street-stone.js';
 import { openCity, readLayer } from './lib/sense.mjs';
 
 let bad = 0;
@@ -14,6 +14,7 @@ const metres = ({ p }) => { let l = 0; for (let i = 0; i + 3 < p.length; i += 2)
 const km = (list) => list.reduce((sum, s) => sum + metres(s), 0) / 1000;
 for (const [key, least] of [['w', 300], ['ln', 75]]) { const l = km(streets.filter((s) => s[key])); check(`streets with "${key}"`, l >= least, `${l.toFixed(0)} km, at least ${least}`); }
 { const l = km(segments.filter(stoneStreet)); check('streets of setts', l >= 8, `${l.toFixed(1)} km, at least 8 (pipeline/street_setts.py)`); } // 10.1 on 25 December
+{ const l = km(segments.filter(paverStreet)); check('streets of concrete pavers', l >= 6.5, `${l.toFixed(1)} km, at least 6.5 (pipeline/street_setts.py)`); } // 8.6 on 25 December
 
 // Highways have slopes there (road-taper.js), other streets have not.
 const ends = new Map(), steps = [], STEPS = 25; // 15 on 24 December, most where a lane ends; 48 when bridges kept the usual width

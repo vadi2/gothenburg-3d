@@ -226,6 +226,25 @@ const COMMON = (deep) => /* glsl */`
     at.y += 0.05 * sin(at.x * 0.7 + 2.0 * sin(at.y * 0.1)) + 0.03 * sin(at.x * 1.3 + at.y * 0.17); // laid by hand
     return settsOrCobbles(false, at * 0.75, dir, at * 0.75) * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
   }
+  // Concrete pavers of 21 x 14 cm, every second row half a stone further. at: across the street and along it, m
+  vec3 pavers(inout vec3 colour, vec2 at, vec2 dir, float trodden) {
+    colour = colour.r < 0.5095 ? vec3(0.262, 0.248, 0.238) : colour.r < 0.5125 ? vec3(0.262, 0.187, 0.158) : vec3(0.375, 0.318, 0.245);
+    const vec2 size = vec2(0.21, 0.14);
+    at.x += 0.105 * mod(floor(at.y / size.y), 2.0);
+    vec2 cell = floor(at / size), in_ = (at / size - cell) * size, wide = abs(px_) + abs(py_), f = min(in_, size - in_);
+    float soft = 0.5 * (wide.x + wide.y), near = 1.0 - smoothstep(0.05, 0.16, soft);
+    float pick = pierDice(cell);
+    // Far away a joint is thinner than a pixel: what is left of it is its share of the ground.
+    float joint = mix(0.93, 1.0 - 0.55 * (1.0 - smoothstep(0.002, 0.007 + soft, min(f.x, f.y))), near);
+    vec3 tone = vec3(0.9 + 0.2 * texture2D(pattern, at * 1.3).r);
+    slope = vec2(0.0); rough = 0.85;
+    float on = photoOn * photoReady(1);
+    if (on > 0.0) { // the grain of fine asphalt, for that of concrete
+      vec3 grain = ASPHALT * lay(1, at, dir);
+      tone = mix(tone, mix(vec3(1.0), grain, 0.45), on); slope *= 0.5; rough = mix(rough, 0.85, 0.5);
+    }
+    return tone * joint * mix(1.0, 0.86 + 0.28 * pick, near) * (0.55 + 0.45 * trodden);
+  }
   vec3 laid(inout vec3 colour) {
     vec2 field = vec2(dot(vStreet - vec2(805.49, 1173.34), vec2(-0.7913, 0.6114)), dot(vStreet - vec2(805.49, 1173.34), vec2(-0.6114, -0.7913)));
     if (abs(field.x) < 13.5 && abs(field.y - 67.0) < 18.5) return darkField(colour, field, vec2(-0.6114, -0.7913));
@@ -247,6 +266,7 @@ const COMMON = (deep) => /* glsl */`
       return tone;
     }
     if (colour.r > 0.4975 && colour.r < 0.505) return carriageway(colour, at * 2.4, dir, blotch);
+    if (colour.r > 0.505 && colour.r < 0.517) return pavers(colour, at * 2.4, dir, trodden);
     bool dark = false, broken = colour.r > 0.575, quay = colour.r > 0.565 && !broken; vec3 slabs = colour; // broken: Gustaf Adolfs torg; quay: Packhuskajen
     float size = quay ? 0.55 : 1.0; // its stones are nearly twice as large
     if (colour.r > 0.505) {
