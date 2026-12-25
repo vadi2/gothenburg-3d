@@ -60,7 +60,7 @@ export const LOOKS = {
   parkWorkshopRibs: { ...WORKSHOP_GREY, works: RIBS },
   parkLantern: tooth('#646a6d', [1281, -4072]),
   // The estate of the 1960s: slabs with bands of white balconies, towers with pink fields between white ones and end walls of yellow-brown brick.
-  parkBand: { style: LAMELLA, walls: ['#b98e60'], brick: 1, roof: 'hipped', pitch: 0.36, sheet: '#4c4e51', plain: 1, gable: '#b98e60', bands: { col: '#dddbcf', from: 0.02, to: 0.36, fronts: 1 } },
+  parkBand: { style: LAMELLA, walls: ['#b98e60'], brick: 1, roof: 'hipped', pitch: 0.36, sheet: '#4c4e51', plain: 1, gable: '#b98e60', bands: { col: '#dddbcf', from: 0.02, to: 0.36, fronts: 1 }, boxes: { col: '#7d929f', at: [0.52], wide: 14, sill: 0.9, to: [-0.27, -0.96] } }, // one wide raised piece of blue-grey sheet
   parkPoint: { style: LAMELLA, walls: ['#dcd9cb'], roof: 'flat', felt: '#858b8e', cap: '#dcdcd6', board: 0.5, plain: 1, gable: '#b48b62', ends: 0.45, fields: { col: '#c99c8d', at: [[0.02, 0.32], [0.61, 0.87]] } },
   parkHipped: { style: LAMELLA, walls: ['#b8a078'], brick: 1, roof: 'hipped', tiles: 1, pitch: 0.36, sheet: '#686e71', balcony: { cols: ['#e2e0d2'], every: 3, min: 9 } },
   parkNursery: { style: LAMELLA, walls: ['#b8a078'], brick: 1, roof: 'hipped', pitch: 0.4, felt: '#8a7a6c', tiles: 1, plain: 1 },

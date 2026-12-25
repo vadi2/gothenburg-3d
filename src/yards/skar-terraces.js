@@ -27,8 +27,16 @@ export const TERRACE_BEDS = [
 const COURTS = [[2374.6, 1107.8], [2417, 1054], [2427.2, 1094.1]], SOUTH = [0.245, 0.97];
 const PAVED = [[-9.3, -10.6], [-5.6, -10.6], [-5.6, -29], [5.6, -29], [5.6, -10.6], [9.3, -10.6], [9.3, 12.4], [5.6, 12.4], [5.6, 22], [-5.6, 22], [-5.6, 12.4], [-9.3, 12.4]]; // side, along
 
+// Paving and decks behind single homes of three rows, by the garden door, off the same photo: middle, length along the row, depth. First the row at 2360, 1970, then those at 2545, 2180 and 2575, 2215.
+const behind = (kind, [ux, uz], list) => list.map(([x, z, long, deep]) => [kind, [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + (a * long * ux - b * deep * uz) / 2, z + (a * long * uz + b * deep * ux) / 2])]);
+const BEHIND = [
+  ...behind('concrete', [0.447, 0.894], [[2357.9, 1953, 5, 4], [2360, 1958.8, 4.5, 5], [2361.6, 1966.8, 7.5, 7]]), ...behind('slab', [0.447, 0.894], [[2367, 1974, 5.5, 4.5], [2370.2, 1982.4, 6.5, 4.5]]),
+  ...behind('slab', [0.227, 0.974], [[2531, 2165.4, 8.5, 5], [2534.3, 2175.6, 7.5, 4.5], [2537.7, 2191.7, 8, 4], [2540.2, 2200.7, 8, 4], [2572, 2207, 7.5, 6.5], [2575.3, 2216.8, 7.5, 5], [2578.1, 2227, 8.5, 5]]),
+];
+
 /** For BESIDE in features/pitches.js; the later is seen. */
 export const TERRACE_GROUND = [
+  ...BEHIND,
   ...COURTS.map(([x, z]) => ['slab', PAVED.map(([side, along]) => [x + side * SOUTH[1] + along * SOUTH[0], z - side * SOUTH[0] + along * SOUTH[1]])]),
   ...TERRACE_BEDS.map((ring) => ['mud', ring]),
 ];
