@@ -10,8 +10,7 @@ const MAPPED = [
 ];
 // Guesses. These houses had a door against a garage, a shed or a garden wall, or none at all; now it is in the middle of the wall towards the street or the yard.
 const BY_HAND = [
-  [2699.3, 2118.7], [2804.6, 2232.3], [2702.7, 2086.9], [2580.2, 2099.8], [2648.2, 1798.7], // villas and a store in Skår
-  [2542.8, 4080.4], [2533.1, 4151.5], [2516.6, 4046.8], [2523.8, 4025.1], // the school in Krokslätts Fabriker
+  [2699.3, 2118.7], [2804.6, 2232.3], [2580.2, 2099.8], [2648.2, 1798.7], // villas in Skår
   [2498.9, 2982.8], [2744.8, 3676.9], // the office by the motorway, a hall at Flöjelbergsgatan
 ];
 
