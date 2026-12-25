@@ -1,4 +1,4 @@
-// Opens the ground above the cuttings of tunnel-mouths.js and the low stone of Götaplatsen (ctx.groundHoles): the terrain, parks and streets lie across them like a lid.
+// Opens the ground above the cuttings of tunnel-mouths.js the low stone of Götaplatsen and the pit of the turntable in Sävenäs (ctx.groundHoles): the terrain, parks and streets lie across them like a lid.
 // Waits for the workers that make those meshes; the scene is cut into tiles after that.
 import { cutHoles } from '../core/trenches.js';
 import { sink } from '../core/tram-courts.js';
@@ -9,7 +9,7 @@ export default {
   name: 'terrain-trenches',
   order: 97, // after everything that lies on the ground has been asked for
   init(ctx) {
-    const holes = [...(ctx.trenches?.holes ?? []), ...(ctx.groundHoles ?? [])]; // the second: stone that lies below our smooth ground
+    const holes = [...(ctx.trenches?.holes ?? []), ...(ctx.groundHoles ?? [])]; // the second: stone or a pit that lies below our smooth ground
     const courts = ctx.tramCourts ?? []; // the ground in front of the trams' tunnel, which lies lower than the hill
     if (!holes.length && !courts.length) return;
     const { THREE, scene } = ctx, before = ctx._background.map(([, work]) => work.catch(() => {}));

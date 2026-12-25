@@ -1,12 +1,14 @@
 // The turntable in front of the railway's roundhouse in Sävenäs (T10): a round pit with a bridge that carries one track across it, and turns.
-// Middle, size, walkways and the way the bridge lies are read off the city's aerial photo of 2025 (docs/reference/trams-and-tracks.md); how deep the
+// Middle, size and walkways are read off the city's aerial photo of 2025 (docs/reference/trams-and-tracks.md); how deep the
 // pit is, off the shadow of its wall, and the city's survey of the ground says the same. The girders under the bridge, the railings and what the hut looks like are guesses.
+import { flatToXZArray } from '../core/geo.js';
 import { createSites, paint } from '../core/landmark-kit.js';
 
-const X = 3086.1, Z = -2022.6, TURN = (14.5 * Math.PI) / 180; // the bridge points this far north of east
+const X = 3086.1, Z = -2022.6, TURN = (8 * Math.PI) / 180; // the bridge points this far north of east: about 11 degrees on the photo, but so it meets a track of the map at either end
 const R = 9.9, RIM = 0.75, DEEP = 1.5, TOP = 0.12, BANK = 2.6; // m: the pit, the concrete round it, the floor below the yard, the concrete above it, the bank beside it
 const SIDES = 48, ENDS = 40;           // of the ring; m from the middle in which tracks end at the pit or at a gate, not at a buffer stop
-const RAIL = 0.24, GAUGE = 0.7535;     // m above the ground, as every railway track (rail-curve.js); middle of the bridge to the middle of a rail
+const LONG = 9.42;                     // m from the middle to an end of the bridge: the track from the west ends there
+const RAIL = 0.27, GAUGE = 0.72;       // m above the ground; middle of the bridge to the middle of a rail: as railway tracks have them (core/rail-look.js)
 // Where the wall of the roundhouse stands before each track that ends there: two points of it, x and z, as far apart as the gate is wide.
 // The other gates, without a track, are doors of the house itself (buildings/districts/entrances.js).
 const GATES = [
@@ -17,7 +19,7 @@ const GATES = [
 const HIGH = 4.3; // m
 
 const CONCRETE = paint('#a9a498', 'step'), WALL = paint('#8d887d', 'step'), RUST = paint('#5a4638', 0), SHINE = paint('#a5a19b', 0);
-const STEEL = paint('#565b5c', 0), PLATE = paint('#7f8789', 0), PALE = paint('#b4aa9a', 0), TIMBER = paint('#5d4c3e', 'wood'), HUT = paint('#7c8482', 0), PANE = paint('#33424d', 'pane'), ZINC = paint('#a3a8a6', 0), LEAF = paint('#737a7c', 0), JOINT = paint('#565c5e', 0), FRAME = paint('#3f4648', 0);
+const STEEL = paint('#565b5c', 0), PLATE = paint('#7f8789', 0), PALE = paint('#b4aa9a', 0), TIMBER = paint('#5d4c3e', 'wood'), HUT = paint('#7c8482', 0), PANE = paint('#36444f', 'pane'), ZINC = paint('#a3a8a6', 0), LEAF = paint('#737a7c', 0), JOINT = paint('#565c5e', 0), FRAME = paint('#3f4648', 0);
 
 export default {
   name: 'turntable',
@@ -25,10 +27,10 @@ export default {
   async init(ctx) {
     if (!ctx.terrain) return;
     (ctx.trackEnds ??= []).push({ x: X, z: Z, r: ENDS });
+    const { segments } = await ctx.load('roads'), tracks = tracksToPit(segments);
     const { site, solid, circle, noGrass } = await createSites(ctx, 'turntable', { flood: 0.3 });
-    const edge = circle(X, Z, R + 0.1, 32), corner = (i) => [edge[2 * i], edge[2 * i + 1]];
-    for (let i = 0; i < 16; i++) (ctx.groundHoles ??= []).push([...corner(i), ...corner(i + 1), ...corner(31 - i), ...corner((32 - i) % 32)]);
-    const model = site('The turntable in Sävenäs', X, Z, TURN, circle(X, Z, R + RIM, 32), build);
+    (ctx.groundHoles ??= []).push(...strips(R + RIM - 0.05).map((q) => q.flatMap(([x, z]) => [X + x, Z + z])));
+    const model = site('The turntable in Sävenäs', X, Z, TURN, circle(X, Z, R + RIM, 32), (p) => build(p, tracks));
     const earth = new ctx.THREE.Mesh(floor(ctx, model.position.y), ctx.materials.cover(new ctx.THREE.MeshLambertMaterial({ color: '#85776a' }), 'gravel'));
     earth.name = 'turntable-earth';
     earth.receiveShadow = true;
@@ -39,10 +41,28 @@ export default {
   },
 };
 
+/** A disc round the middle in strips of four corners. */
+const strips = (r) => Array.from({ length: SIDES / 2 }, (_, i) => [[i, 1], [i + 1, 1], [i + 1, -1], [i, -1]].map(([k, side]) => { const a = (k / SIDES) * 2 * Math.PI; return [Math.cos(a) * r, side * Math.sin(a) * r]; }));
+
+/** The tracks of the map that end at the pit: [x, z of the end, x, z of the point before it]. */
+function tracksToPit(segments) {
+  const out = [];
+  for (const s of segments) {
+    if (s.t !== 'rail' || s.tu) continue;
+    const p = flatToXZArray(s.p), n = p.length;
+    for (const end of [[p[0], p[1], p[2], p[3]], [p[n - 2], p[n - 1], p[n - 4], p[n - 3]]]) if (Math.hypot(end[0] - X, end[1] - Z) < R + 2) out.push(end);
+  }
+  return out;
+}
+
+/** From the world to the model's own metres. */
+const local = (x, z) => [(x - X) * Math.cos(TURN) - (z - Z) * Math.sin(TURN), (x - X) * Math.sin(TURN) + (z - Z) * Math.cos(TURN)];
+
 /** The bottom of the pit, which falls a little towards the drain in the middle, and a bank up to the rim where the ground beside it lies lower. */
 function floor({ THREE, heightAt }, level) {
   const pos = [], at = (r, i) => { const a = (i / SIDES) * 2 * Math.PI; return [X + Math.cos(a) * r, Z + Math.sin(a) * r]; };
-  const foot = (i) => { const [x, z] = at(R + RIM + BANK, i); return [x, heightAt(x, z) - 0.02, z]; }, rim = (i) => { const [x, z] = at(R + RIM - 0.05, i); return [x, level + TOP - 0.03, z]; };
+  const foot = (i) => { const [x, z] = at(R + RIM + BANK, i); return [x, heightAt(x, z) - 0.02, z]; };
+  const rim = (i) => { const [x, z] = at(R + RIM - 0.05, i); return [x, level + TOP - 0.03, z]; };
   const low = (i) => level + TOP - Math.min(...[0, 1, 2].map((k) => heightAt(...at(R + RIM + (BANK * k) / 2, i)))) > 0.2;
   for (let i = 0; i < SIDES; i++) {
     const [ax, az] = at(R, i), [bx, bz] = at(R, i + 1);
@@ -54,7 +74,7 @@ function floor({ THREE, heightAt }, level) {
   return g;
 }
 
-function build(p) {
+function build(p, tracks) {
   const ring = (r, y, i) => { const a = (i / SIDES) * 2 * Math.PI; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
   /** A band round the middle, from radius a at height ya to radius b at height yb; level ones face up if a is the outer one, upright ones face the middle if ya is the upper one. */
   const band = (hex, a, ya, b, yb) => {
@@ -62,20 +82,36 @@ function build(p) {
     for (let i = 0; i < SIDES; i++) { const A = ring(a, ya, i), B = ring(a, ya, i + 1), C = ring(b, yb, i + 1), D = ring(b, yb, i); out.push(...A, ...C, ...B, ...A, ...D, ...C); }
     p.tris(out, hex);
   };
-  const ground = Array.from({ length: SIDES }, (_, i) => { const [x, , z] = ring(R + RIM, 0, i); return p.ground(x, z); });
+  // The concrete round the pit is level towards it, and rises to the ground outside where that is higher.
+  const outer = Array.from({ length: SIDES }, (_, i) => { const [x, , z] = ring(R + RIM, 0, i); return [x, Math.max(TOP, p.ground(x, z) + 0.04), z, p.ground(x, z) - 0.3]; });
+  for (let i = 0; i < SIDES; i++) {
+    const [a, b] = [outer[i], outer[(i + 1) % SIDES]], [A, B] = [a.slice(0, 3), b.slice(0, 3)], [C, D] = [ring(R, TOP, i + 1), ring(R, TOP, i)], [E, F] = [[a[0], a[3], a[2]], [b[0], b[3], b[2]]];
+    p.tris([...A, ...C, ...B, ...A, ...D, ...C, ...E, ...A, ...B, ...E, ...B, ...F], CONCRETE);
+  }
   band(WALL, R, TOP, R, -DEEP);
-  band(CONCRETE, R + RIM, TOP, R, TOP);
-  band(CONCRETE, R + RIM, Math.min(...ground) - 0.3, R + RIM, TOP);
   band(CONCRETE, R - 0.35, -DEEP + 0.12, R - 1.15, -DEEP + 0.12); // the ledge under the ring of rail on which the ends of the bridge run
   band(CONCRETE, R - 1.15, -DEEP + 0.12, R - 1.15, -DEEP - 0.1);
   band(RUST, R - 0.7, -DEEP + 0.12, R - 0.7, -DEEP + 0.26);
   band(SHINE, R - 0.7, -DEEP + 0.26, R - 0.77, -DEEP + 0.26);
   band(RUST, R - 0.77, -DEEP + 0.26, R - 0.77, -DEEP + 0.12);
 
-  for (let i = 0; i < 16; i++) p.bare(...[[i, 1], [i + 1, 1], [i + 1, -1], [i, -1]].map(([k, side]) => { const a = (k / 16) * Math.PI; return [Math.cos(a) * (R + RIM), side * Math.sin(a) * (R + RIM)]; })); // no grass
+  for (const q of strips(R + RIM)) p.bare(...q); // no grass
+
+  // The map ends the tracks a little before the pit: their rails go on over the concrete, to the bridge or to the wall.
+  for (const [ax, az, bx, bz] of tracks) {
+    const a = local(ax, az), b = local(bx, bz), l = Math.hypot(a[0] - b[0], a[1] - b[1]), u = [(a[0] - b[0]) / l, (a[1] - b[1]) / l], y = p.ground(...a) + RAIL;
+    for (const s of [-GAUGE, GAUGE]) {
+      const from = [a[0] - u[1] * s, a[1] + u[0] * s], stop = Math.abs(from[1]) < 2.3 ? LONG + 0.04 : R;
+      let d = 0;
+      while (d < 2 && (stop === R ? Math.hypot(from[0] + u[0] * d, from[1] + u[1] * d) : Math.abs(from[0] + u[0] * d)) > stop) d += 0.02;
+      const bar = (w) => [[0, -w], [d, -w], [d, w], [0, w]].map(([q, o]) => [from[0] + u[0] * q - u[1] * o, from[1] + u[1] * q + u[0] * o]);
+      if (d) { p.prism(bar(0.03), 0, y - 0.012, RUST, RUST); p.prism(bar(0.034), y - 0.012, y, SHINE, SHINE); }
+    }
+  }
 
   // The bridge: two girders, deeper in the middle, on a pivot, with the track between two walkways.
-  const L = R - 0.12, box = (x0, x1, y0, y1, z0, z1, hex) => p.block(x0, x1, y0, y1, z0, z1, hex);
+  const L = LONG, box = p.block;
+  for (const s of [-1, 1]) box(Math.min(s * (L + 0.03), s * R), Math.max(s * (L + 0.03), s * R), -DEEP, TOP - 0.02, -2.3, 2.3, CONCRETE); // where the tracks end, the wall stands closer
   p.cyl(0.8, 1, 0.4, 20, CONCRETE, 0, -DEEP + 0.08, 0);
   p.cyl(0.45, 0.5, 0.35, 16, STEEL, 0, -DEEP + 0.42, 0);
   for (const z of [-0.95, 0.95]) {
@@ -121,16 +157,16 @@ function build(p) {
 
 /** A gate of two leaves of sheet in a frame of steel, flat before the wall, which may bend behind it. */
 function gate(p, [ax, az, bx, bz]) {
-  const local = (x, z) => [(x - X) * Math.cos(TURN) - (z - Z) * Math.sin(TURN), (x - X) * Math.sin(TURN) + (z - Z) * Math.cos(TURN)];
   const a = local(ax, az), b = local(bx, bz), w = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / w, (b[1] - a[1]) / w], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const n = -u[1] * m[0] + u[0] * m[1] < 0 ? [-u[1], u[0]] : [u[1], -u[0]]; // towards the turntable
   const y = Math.min(p.ground(...a), p.ground(...b)), half = w / 2;
   const slab = (s0, s1, y0, y1, out, hex) => p.prism([[s0, -0.1], [s1, -0.1], [s1, out], [s0, out]].map(([s, o]) => [m[0] + u[0] * s + n[0] * o, m[1] + u[1] * s + n[1] * o]), y + y0, y + y1, hex, hex);
   slab(-half + 0.1, half - 0.1, 0, HIGH - 0.1, 0.05, JOINT); // what shows between the leaves, not the wall
   for (const s of [-1, 1]) {
-    slab(Math.min(s * half, s * (half - 0.14)), Math.max(s * half, s * (half - 0.14)), -0.2, HIGH, 0.16, FRAME);
-    slab(s < 0 ? -half + 0.14 : 0.015, s < 0 ? -0.015 : half - 0.14, 0.04, HIGH - 0.16, 0.08, LEAF);
-    for (const h of [1.1, 2.15, 3.2]) slab(s < 0 ? -half + 0.14 : 0.015, s < 0 ? -0.015 : half - 0.14, h, h + 0.05, 0.1, JOINT);
+    const [from, to] = s < 0 ? [-half + 0.14, -0.015] : [0.015, half - 0.14];
+    slab(...(s < 0 ? [-half, from] : [to, half]), -0.2, HIGH, 0.16, FRAME);
+    slab(from, to, 0.04, HIGH - 0.16, 0.08, LEAF);
+    for (const h of [1.1, 2.15, 3.2]) slab(from, to, h, h + 0.05, 0.1, JOINT);
   }
   slab(-half - 0.05, half + 0.05, HIGH - 0.16, HIGH + 0.06, 0.2, FRAME);
 }
