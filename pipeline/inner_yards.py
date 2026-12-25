@@ -33,6 +33,7 @@ OPEN = (-3200, -2800, 2900, 1600)  # wide hard ground, up to Frihamnen; the stri
 MORE = [(-3980, 1590, 3900, 2536), (-3980, -2800, -3190, 1600), (-4100, -1760, -3970, -1480)]  # the same north and west of that, in pieces for the memory; they lap over a little, so that no joint shows.
 # Only to the edge of the map: beyond it roads.json has no streets, and they would be paved over. The last is the quay under Älvsborgsbron (T28)
 BARE = (-3680, -710, -3430, -600)     # x0, y0, x1, y1: gravel left by the builders of the tram tunnel at Eriksberg, as grey as asphalt in the photo (T28)
+SLOPE = [(-3150, -407), (-3104, -414), (-3064, -426), (-3040, -426), (-3030, -370), (-3150, -370)]  # x, y: rough ground and diggings at Eriksberg in the shade of a tower, as blue as the car park south of it
 BROAD = [OPEN, *MORE]
 NOT = [(-500, -2700, 1500, -1400), (-200, -700, 980, 700), (980, -700, 1500, 60)]  # Chalmers and Guldheden (T35); Heden, Ullevi and the streets of offices inside the moat, whose yards are paved
 CELL = 0.5                         # m
@@ -313,7 +314,7 @@ def laid(raw, data, kept):
     # Hard ground on what would be grass. Parked cars leave holes in it; roadsides are too narrow to count.
     lanes = drawn([g.buffer(2 if s["t"] != "road" else 1.6 if s["c"] in ("service", "unknown") else half(s)) for s, g in segments if not walk(s) and s["c"] != "layby"]
                   + [(g & sunk).buffer((half(s) if s["t"] == "road" else 2.5) + CUTTING) for s, g in segments if sinks(s)])
-    fixed = lanes | drawn(quay) | known("track", *["industrial"] * (BOX == MORE[2])) | drawn([g.buffer(0.3) for g in houses]) | yards | theirs | drawn([shapely.box(*BARE)])
+    fixed = lanes | drawn(quay) | known("track", *["industrial"] * (BOX == MORE[2])) | drawn([g.buffer(0.3) for g in houses]) | yards | theirs | drawn([shapely.box(*BARE), shapely.Polygon(SLOPE)])
     cold = (light > COLD[0]) & (light < COLD[1]) & (a[..., 0] - a[..., 2] < COLD[2] * light)
     hard = ~fixed & ((hue < GREEN / 2) & dull | cold)
     hard = ndimage.binary_closing(ndimage.binary_opening(hard, iterations=3), iterations=5) & ~fixed

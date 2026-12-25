@@ -36,7 +36,8 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
 
 **Assumed**
 - Building sites east of x = 3900 are left to who added them (`EDGE` in `pipeline/building_sites.py`).
-- Dark shrubs in the shade are as blue as asphalt there and count as that: a bed of about 140 m² at (-2428, -1323) is drawn as asphalt.
+- Dark shrubs in the shade are as blue as asphalt there and count as that: a bed of about 140 m² at (-2428, -1323) is drawn as asphalt, and perhaps
+  some rough ground below Karlatornet (-1655, -360). Such a slope at Eriksberg is left out by hand (`SLOPE`).
 - On the quay west of Masthugget (-2868, 1154) the photo shows some fifty containers and trailers in rows. The game puts rows of containers there: how many and where is invented. The surveyed fences there are left out, as the game would make garden fences of them.
 - Asphalt that is left on a building site looks like grey stone in the photo and is drawn as that. A patch of one stone under 2000 m² takes the colour of the stone round it.
 - Grey gravel and asphalt look the same in the photo. The field on Heden may be gravel in part.
