@@ -1,7 +1,7 @@
 // The west front of the margarine works at Olskroken and the clock on the block of 1987, drawn with the pens of wall-art.js: docs/reference/margarine-works.md.
 import { clockFace } from './skf-art.js';
 
-const FRAME = '#d9cfb8', STONE = '#a79f90', DOOR = '#6a3428';
+const FRAME = '#d9cfb8', STONE = '#8f897d', DOOR = '#6a3428';
 
 export const MARGARINE = {
   /** One gable, from the ground to the ridge. `upper` and `ground`: middles of the windows as parts of the width; `door`: that of a door in an arch of stone; `steps`: how the way up to it runs, 'out' or 'along' the wall;
