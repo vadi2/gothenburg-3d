@@ -20,7 +20,7 @@ const { LOOKS, named } = nameLooks('skarOne', [
   [1925, 1504, plaster({ sheet: '#59646a' })],
   [2507, 1532, plaster({ sheet: '#5c676b' })],
   [2144, 1042, plaster({ sheet: '#717b82' })],
-  [2143, 1001, plaster({ sheet: '#7b8a94' })],
+  [2141, 1004, plaster({ sheet: '#7b8a94' })],
   [2467, 1064, boards({ sheet: '#7f8785', pitch: 0.4 })],
   [2532, 1520, plaster({ sheet: '#4f585d' })],
   [2649, 1583, plaster({ sheet: '#5b656b' })],
@@ -28,7 +28,7 @@ const { LOOKS, named } = nameLooks('skarOne', [
   // Green and brown.
   [2198, 1007, plaster({ sheet: '#669a8b' })],
   [2285, 1035, boards({ walls: [YELLOW], sheet: '#54443f', pitch: 0.7 })],
-  [2379, 1275, boards({ sheet: '#4f6256', roof: 'gambrel' })],
+  [2379, 1275, boards({ sheet: '#76887d', roof: 'gambrel' })],
   [2241, 1319, boards({ sheet: '#4b5e4b', pitch: 0.5 })],
   [2263, 951, boards({ sheet: '#76735a', pitch: 0.5 })],
   [2482, 1193, plaster({ roof: 'gabled', felt: '#6f6058', pitch: 0.6 })],
@@ -38,8 +38,8 @@ const { LOOKS, named } = nameLooks('skarOne', [
   [2220, 1083, plaster({ felt: '#8a7667', pitch: 0.5 })],
   // Yellow walls, the roof as it was.
   [2131, 1094, boards({ walls: [YELLOW], roof: 'hipped', pitch: 0.7 })],
-  // The house at the end of the lane: one flat roof of grey felt.
-  [1927, 1556, { style: LAMELLA, walls: [WHITE], roof: 'flat', felt: '#868d8d', cap: '#7d8282', plain: 1 }],
+  // The house at the end of the lane: one flat roof of grey felt, a strip of glass along its west side.
+  [1927, 1556, { style: LAMELLA, walls: [WHITE], roof: 'flat', felt: '#868d8d', cap: '#7d8282', plain: 1, works: [{ at: [1920.3, 1548.4, 1922, 1548.6, 1920.6, 1562, 1918.9, 1561.8], skin: 'glass', walls: 0.35 }] }],
   // By the woods in the west, under smooth grey felt.
   [1959, 1524, { ...SKAR.skarVilla, tiles: undefined, felt: '#535c66', pasted: 1 }],
   // Along the street east of the rock: two of worn pale sheet, a white one, and a flat one of dark felt.

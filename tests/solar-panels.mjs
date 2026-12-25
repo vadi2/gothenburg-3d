@@ -1,4 +1,4 @@
-// Solar panels read off the aerial photo (src/buildings/panels.js, districts/solar-west.js and grimmered-panels.js): a field lies on one slope, every line of the lists
+// Solar panels read off the aerial photo (src/buildings/panels.js, districts/solar-west.js, grimmered-panels.js and skar-panels.js): a field lies on one slope, every line of the lists
 // still finds its house, and every house in them gets its panels in the game. Without a browser, in a few seconds.
 // Usage: node tests/solar-panels.mjs
 import { readFileSync } from 'node:fs';
@@ -10,8 +10,9 @@ import { TileBuffer } from '../src/buildings/tile-buffer.js';
 import { boxMiddle } from '../src/buildings/districts/settle.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as GRIMMERED } from '../src/buildings/districts/grimmered-panels.js';
+import { PANELS as SKAR } from '../src/buildings/districts/skar-panels.js';
 
-const PANELS = [...WEST, ...GRIMMERED];
+const PANELS = [...WEST, ...GRIMMERED, ...SKAR];
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js');
