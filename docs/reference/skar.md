@@ -61,3 +61,5 @@ the garages (only their roofs are seen from the air); all heights there are the 
 
 The playground between the houses at 2485, 2330, off the photo of 2025: asphalt with a tower over sand in the north, a corner for small children, a square for swings. Seen: where each surface and thing is; a guess: which sort of thing it is.
 Behind the rows at 2360, 1970; 2545, 2180 and 2575, 2215 some homes have paved the ground by the garden door, pale slabs or concrete, 4 to 8 m long; twelve of them are in `src/yards/skar-terraces.js`. Whether one is stone or a wooden deck cannot be told from above.
+
+The small house at 2701, 2083 is a garage: a drive ends at its south wall with a car in front (photo of 2025), under a hipped grey roof. Two gates are a guess.
