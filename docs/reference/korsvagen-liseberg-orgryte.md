@@ -40,11 +40,12 @@ Three of the viewpoints are marked on its map, good to about 20 m; the one at th
   Along that side the tracks lie in grass at the edge of a broad lawn, with a clipped hedge beside them and large dense trees (T02, T46); the game has a row of much smaller trees before the houses, and less lawn.
 
 ### The hotel towers from the east, about 1575,1092 facing yaw 278 (T23)
+**The towers are built since #1287**, looked at in Standard on 68a64dd1: dark mirror glass in small panes under a thin black grid with heavier uprights, flat tops, the glazed lift shaft one storey higher, the pool. Left: by day the lift shaft mirrors the sky grey-blue like the walls, only with larger panes and pale edges, real green glass. The footbridge and the hall are as described here.
 Heights 75, 82 and 96 m (w), from west to east (a, as in the map data); in the game 77, 82 and 100.
 - **By day the glass is a mirror**: the sky in it `#5177a5`, a cloud with sharp edges. Over it a **close, thin, dark grid**, every pane outlined, and three or four heavier dark uprights from top to bottom. Seen in evening light the same glass is nearly black ([tower-pool]).
 - **Flat top.** The eastern tower's north-east end has two plain blue-grey faces, `#3e556d` and `#596c85` in shade, with only faint joints; dark glass on the top two or three floors there.
 - A **green glass lift shaft** runs up the corner towards the street, **all the way to the roof**. The lower green edges beside it in the photo are the middle and western towers behind. The middle tower's pool hangs about 50 m up on its street side (a), as in [Haga café, Frihamnen](haga-cafe-frihamnen-bjorngardsvillan.md).
-- *Game*: pale blue-grey sheets with white uprights far apart, no single panes; the roofs cut at a steep slant.
+- *Game before #1287*: pale blue-grey sheets with white uprights far apart, no single panes; the roofs cut at a steep slant.
 - **The covered footbridge over Örgrytevägen**, from the towers' foot to Liseberg: a **level tube of green glass in a grey-green steel lattice**, flat roof, on a square post beside the road. *Game*: an open, arched concrete bridge with a railing (T10).
 - **The hall by the river** (x 1415 to 1470, z 930 to 1070) has a yellow-brown wall under a **roof line that falls in a curve to the north**, about as high as in the game, 22 m (a); before it stand large old trees that hide nearly all of it. *Game*: a white box with grey streaks behind some birches and small trees, so that most of it shows (just outside T40's box, so T42 or T40 (a); trees T02).
 - Beside the road a **white steel footbridge** over Mölndalsån, its sides a lattice of slanting bars (T10).
