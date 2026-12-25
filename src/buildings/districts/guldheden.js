@@ -3,6 +3,7 @@
 import { LAMELLA, MODERN } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 import { groundAll } from './ground-doors.js';
+import { ROUNDABOUT } from './guldheden-roofs.js';
 
 const WHITE = ['#e4e3de'];
 // Rows of chimneys, read off the city's aerial photo of 2025: see stacks.js.
@@ -184,6 +185,7 @@ const HOUSES = [
 
 export function settle(buildings) {
   const n = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (b.look === 'roundabout') Object.assign(b, { tops: ROUNDABOUT, panes: '' });
   keepDecks(buildings, LOOKS, /^(estrid|school|geo|slab)/);
   return n;
 }
