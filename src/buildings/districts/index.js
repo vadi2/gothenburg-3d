@@ -128,6 +128,7 @@ import * as kalleback from './kalleback.js';
 import * as kallebackOffice from './kalleback-office.js';
 import * as kallebackHill from './kalleback-hill.js';
 import * as krokslattSlope from './krokslattSlope.js';
+import * as krokslattGround from './krokslatt-ground.js';
 import * as krokslattRoofs from './krokslatt-roofs.js';
 import * as molndalsvagen from './molndalsvagen.js';
 import * as molndal from './molndal.js';
@@ -272,6 +273,7 @@ const DISTRICTS = [
   kalleback,
   kallebackOffice,
   kallebackHill,
+  krokslattGround, // only where the ground floor stands
   krokslattSlope,
   molndalsvagen,
   krokslatt,
