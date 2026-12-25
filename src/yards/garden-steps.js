@@ -8,6 +8,7 @@ const OVER = 0.05;   // m that a step stands over the ground at least
 const FALLS = 0.15;  // m: where the game's ground falls more than that the way a stair climbs, it is left out
 const TILT = 0.6;    // m: where the game's ground rises more than that across a stair, it is left out
 const INSIDE = 0.25, CROSSES = 0.6; // m: a wall that far inside a stair for more than that does not go with it; one that ends at its side does
+const LEAVES = 0.4;  // m: none this close to the middle of a hedge
 const AT_DOOR = 1.3; // m
 const STONE = [[0.4, 0.4, 0.39], [0.34, 0.335, 0.33], [0.46, 0.45, 0.43]]; // granite, older granite, concrete. Linear.
 export const DEEP = 0.34, DOWN = 0.5; // m: the step that is scaled, and how far down it goes
@@ -36,13 +37,14 @@ export function* placeSteps(ctx, districts, { doors, occupy, onTrack, post, edge
     const foot = ground(lower.x0, lower.z0), slope = ground(...spot(upper, upper.L)) - foot;
     const spots = flights.flatMap((f) => [0.1, 0.5, 0.9].flatMap((u) => [-0.4, 0, 0.4].map((v) => spot(f, f.L * u, f.width * v))));
     const across = (f, m) => [-0.5, 0, 0.5].map((v) => ground(...spot(f, m, f.width * v))), tilted = (f) => [0.1, 0.5, 0.9].some((u) => { const g = across(f, f.L * u); return Math.max(...g) - Math.min(...g) > TILT; });
-    const walled = (f) => walls.near(...spot(f, f.L / 2), Math.hypot(f.L, f.width) / 2).some((e) => {
+    const walled = (f) => walls.near(...spot(f, f.L / 2), Math.hypot(f.L, f.width) / 2 + LEAVES).some((e) => {
+      const green = e.kind === 'hedge' || e.kind === 'shrubs', room = green ? -LEAVES : INSIDE;
       let m = 0;
       for (let a = -e.len / 2; a <= e.len / 2; a += 0.1) {
         const x = e.x + Math.sin(e.rot) * a - f.x0, z = e.z + Math.cos(e.rot) * a - f.z0, u = x * f.dx + z * f.dz;
-        if (u > INSIDE && u < f.L - INSIDE && Math.abs(z * f.dx - x * f.dz) < f.width / 2 - INSIDE) m += 0.1;
+        if (u > room && u < f.L - room && Math.abs(z * f.dx - x * f.dz) < f.width / 2 - room) m += 0.1;
       }
-      return m > CROSSES;
+      return m > (green ? 0 : CROSSES);
     });
     if (slope < -FALLS || spots.some(([x, z]) => taken(x, z)) || flights.some((f) => tilted(f) || walled(f))) { count.left++; continue; }
     const real = upper.to, hill = Math.max(0, slope), climb = hill + Math.min(PROUD, Math.max(0, real - hill) / 2);

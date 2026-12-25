@@ -48,7 +48,7 @@ pieces under 1 m, what touches a house, and what would stand on a carriageway. *
 are only 0.3 m, an edge of a terrace; one in twelve is over a metre. **Guessed:** the height of fences and hedges, what a wall is built of (rough granite in the game) and the paint of a fence.
 A fence more than 25 m from any villa (along the tramway, schools, sports grounds) is one of steel mesh in the game: a guess, the survey does not say. Villas the map has without a kind get gardens like the others.
 **Stairs** in the gardens and down to the streets: 296 from the same survey (`pipeline/garden_steps.py`, drawn by `src/yards/garden-steps.js`). **Measured:** where they are, how wide and long, which way and how far they climb. **Guessed:** how many steps (one for each 16 cm or so)
-and that they are of stone. The game's hill is smoother than the real one, so many climb less than they should. 57 are left out in the game: at its doors, in its lanes, across a surveyed wall, where its ground falls the other way or 60 cm or more to one side. Not taken from the survey: stairs under 30 cm, five of which only parts could be read, those that end at a wall (the
+and that they are of stone. The game's hill is smoother than the real one, so many climb less than they should. 62 are left out in the game: at its doors, in its lanes, across a surveyed wall, in a surveyed hedge, where its ground falls the other way or 60 cm or more to one side. Not taken from the survey: stairs under 30 cm, five of which only parts could be read, those that end at a wall (the
 game's doors are not where the real ones are) and those the map has as a path. Not known: which have a handrail; none has one in the game.
 
 ## Garages, sheds and heights
