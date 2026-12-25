@@ -11,15 +11,34 @@ const fresh = (walls, more) => ({ style: LAMELLA, fresh: 1, walls, foot: [3.3, '
 const slab = (walls, more) => ({ style: LAMELLA, walls, foot: [0.6, '#8f8d88'], roof: 'gabled', pitch: 0.5, tiles: 1, ...more });
 const row = (walls, more) => ({ style: LAMELLA, plain: 1, walls, roof: 'gabled', pitch: 0.16, stack: 0, sheet: '#59626a', ...more });
 
+const REBUILT = { style: LAMELLA, walls: ['#d3d1c8', '#d6d5cf'], gable: '#dcdbd6', ends: 0.5, foot: 0, roof: 'gabled', pitch: 0.16, tiles: 1, sheet: '#4c545c', stack: 0, balcony: { cols: ['#c9cbc8', '#c9cbc8', '#c9cbc8', '#98594e'], every: 4, min: 20 } };
+// The open top floor of the car park, off the photo: the lines between the bays, and the ramp down between low walls with the dark way in under it. Metres east and south.
+const strip = (skin, walls, wide, [ax, az, bx, bz]) => {
+  const l = Math.hypot(bx - ax, bz - az), x = (-(bz - az) / l) * wide / 2, z = ((bx - ax) / l) * wide / 2;
+  return { at: [ax - x, az - z, bx - x, bz - z, bx + x, bz + z, ax + x, az + z], skin, walls };
+};
+const bays = (n, [ax, az, bx, bz], deep) => Array.from({ length: n + 1 }, (_, i) => { const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n; return strip('white', 0.03, 0.1, [x, z, x + deep, z + deep * 0.08]); });
+const DECK = [
+  ...bays(10, [-1967, -2272.6, -1970.2, -2247.6], 5), ...bays(6, [-1956.4, -2266, -1958.1, -2250.6], 4.6),
+  strip('dark', 0.04, 5.4, [-1948.4, -2249, -1949.8, -2243.4]),
+  { at: [-1951.3, -2264.2, -1945.6, -2263.7, -1947.1, -2249, -1953, -2249.4], skin: 'pale', walls: 0.05, rise: 0.7, ridge: 0 },
+  ...[[-1951.4, -2264.2, -1953.2, -2243.4], [-1945.3, -2268.6, -1946.6, -2243.2], [-1953.2, -2243.4, -1946.6, -2243.2]].map((side) => strip('cream', 1, 0.25, side)),
+];
+/** The cars on it, for features/roof-cars.js. */
+export const DECK_CARS = [{ on: [-1960, 2258], way: [1, -0.08], cars: [
+  [-1963.9, 2271], [-1964.8, 2266.6], [-1965.1, 2264], [-1965.5, 2261.5], [-1966.8, 2253.9], [-1967.1, 2251.3], [-1953.9, 2264.1], [-1955.4, 2253.9], [-1955.5, 2251.3],
+] }];
+
 export const LOOKS = {
   kvilleredOchre: fresh(['#c4902f']),
   kvilleredOchreStripe: fresh(['#a68d50'], { brick: 1 }),
   kvilleredRust: fresh(['#b36a4c']),
   kvilleredRustStripe: fresh(['#907468'], { brick: 1 }),
   kvilleredCorner: { style: LAMELLA, fresh: 1, walls: ['#c4902f'], foot: [3.6, '#4b4749'], roof: 'flat', cap: '#5f676d', deck: ['#6f7a83'], rail: '#2f3033' },
-  kvilleredCars: { style: LAMELLA, plain: 1, blind: 1, walls: ['#9a9f9b'], gable: '#9a9f9b', roof: 'flat', cap: '#d8d6b8', deck: ['#8f8a86'] },
+  kvilleredCars: { style: LAMELLA, plain: 1, blind: 1, street: 1, paved: 1, noPlant: 1, walls: ['#9a9f9b'], gable: '#9a9f9b', roof: 'flat', cap: '#d8d6b8', board: 1, deck: ['#958d88'], works: DECK },
   // 1959 and 1960, built of finished panels; since then rebuilt with new balconies and a low roof of dark sheet.
-  fyrkloverSlab: { style: LAMELLA, walls: ['#d3d1c8', '#d6d5cf'], gable: '#dcdbd6', ends: 0.5, foot: 0, roof: 'gabled', pitch: 0.16, tiles: 1, sheet: '#4c545c', stack: 0, balcony: { cols: ['#c9cbc8', '#c9cbc8', '#c9cbc8', '#98594e'], every: 4, min: 20 } },
+  fyrkloverSlab: REBUILT,
+  fyrkloverSolar: { ...REBUILT, solar: { parts: [[0.193, 0.283], [0.302, 0.395], [0.414, 0.502], [0.52, 0.614], [0.629, 0.69]].map(([from, to]) => [0, -1, from, to, 0.24, 0.8]) } },
   fyrkloverShed: { style: LAMELLA, plain: 1, walls: ['#cfcdc4'], roof: 'flat', cap: '#6d7479', deck: ['#6d757c'] },
   // Seven houses of four and five floors in a park, their roofs in two steps.
   svenAgne: { style: LAMELLA, walls: ['#ece2bb'], foot: [0.5, '#a5a198'], roof: 'gabled', pitch: 0.3, tiles: 1, stack: 0, sheet: '#9aa0a3', rail: '#e6e2d2' },
@@ -43,7 +62,7 @@ const HOUSES = [
   [-2386, 2319, 'toleredYard', 18.6, 2], [-2409, 2299, 'toleredYard', 14.2, 2], [-2372, 2291, 'toleredYard', 12.8, 2],
   [-2083, 2177, 'fyrkloverSlab', 11.5, 2], [-2103, 2135, 'fyrkloverShed', 3.7, 2],
   // Slabs of four floors, 1959 to 1960.
-  [-2126, 2243, 'fyrkloverSlab', 11.8, 2], [-1975, 2228, 'fyrkloverSlab', 11.5, 2], [-1908, 2173, 'fyrkloverSlab', 11.6, 2], [-2230, 2204, 'fyrkloverSlab', 11.6, 2], [-2204, 2190, 'fyrkloverSlab', 11.7, 2],
+  [-2126, 2243, 'fyrkloverSolar', 11.8, 2], [-1975, 2228, 'fyrkloverSlab', 11.5, 2], [-1908, 2173, 'fyrkloverSlab', 11.6, 2], [-2230, 2204, 'fyrkloverSlab', 11.6, 2], [-2204, 2190, 'fyrkloverSlab', 11.7, 2],
   [-2157, 2186, 'fyrkloverSlab', 11.6, 2], [-2130, 2183, 'fyrkloverSlab', 11.9, 2], [-2056, 2174, 'fyrkloverSlab', 11.8, 2], [-2011, 2170, 'fyrkloverSlab', 11.6, 2], [-1983, 2169, 'fyrkloverSlab', 11.7, 2],
   [-1937, 2164, 'fyrkloverSlab', 11.6, 2],
   [-2102, 2218, 'fyrkloverShed'], [-1955, 2204, 'fyrkloverShed'],
@@ -65,6 +84,9 @@ const HOUSES = [
 /** Gives every listed house its look. Returns how many were found. */
 export function settle(buildings) {
   const found = settlePostwar(buildings, HOUSES);
-  for (const b of buildings) if (HOUSES.some(([, , l]) => l === b.look) && (LOOKS[b.look].deck || LOOKS[b.look].sheet)) b.rc = undefined; // known better than their colour in the sun
+  for (const b of buildings) if (HOUSES.some(([, , l]) => l === b.look)) {
+    if (LOOKS[b.look].deck || LOOKS[b.look].sheet) b.rc = undefined; // known better than their colour in the sun
+    if (b.look === 'kvilleredCars') b.c = 'parking'; // the map has it as homes
+  }
   return found;
 }

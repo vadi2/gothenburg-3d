@@ -7,6 +7,25 @@ import { settlePostwar } from '../postwar.js';
 
 const slab = (walls, more) => ({ style: LAMELLA, walls, foot: [0.7, '#a39e92'], roof: 'gabled', pitch: 0.5, tiles: 1, ...more });
 
+// The care home round two courts: low sheet roofs, five wings of them, with solar cells on the slopes that face south or east. Off the photo; how steep is a guess.
+// A wing: [ridge or upper edge from, to, lower edge there and here], metres east and south; one slope each, `high` at the ridge.
+const HIGH = 1.7, LOW = 0.15;
+const slope = ([ax, az, bx, bz, cx, cz, dx, dz], cells = []) => {
+  const at = (u, v) => [0, 1].map((i) => ([ax, az][i] * (1 - u) + [bx, bz][i] * u) * (1 - v) + ([dx, dz][i] * (1 - u) + [cx, cz][i] * u) * v), h = (v) => HIGH + (LOW - HIGH) * v;
+  const piece = (skin, u0, u1, v0, v1, up) => ({ at: [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)].flat(), skin, walls: h(v1) + up, rise: h(v0) - h(v1), ridge: 0 });
+  return [piece('light', 0, 1, 0, 1, 0), ...cells.map(([u0, u1, v0, v1]) => piece('panel', u0, u1, v0, v1, 0.1))];
+};
+const CARE_ROOF = [
+  slope([-1696.4, -2227.6, -1624.6, -2221.2, -1623.8, -2228.4, -1696.4, -2235.7]),
+  slope([-1697, -2227.6, -1624.6, -2221.2, -1626, -2213, -1698, -2219.6], [[0.09, 0.45, 0.08, 0.45], [0.15, 0.38, 0.5, 0.88], [0.55, 0.91, 0.08, 0.45], [0.62, 0.85, 0.5, 0.88]]),
+  slope([-1699.6, -2196.2, -1627.2, -2189.7, -1626.2, -2198.4, -1699, -2204.8]),
+  slope([-1699.8, -2196.2, -1627.2, -2189.7, -1628.8, -2181, -1701.2, -2188.2], [[0.02, 0.34, 0.12, 0.88], [0.38, 0.62, 0.12, 0.88], [0.66, 0.98, 0.12, 0.88]]),
+  slope([-1660.6, -2222, -1662.6, -2194, -1673.8, -2194, -1671.8, -2222]),
+  slope([-1660.6, -2222, -1662.6, -2194, -1651.4, -2194, -1649.4, -2222], [[0.12, 0.42, 0.12, 0.55], [0.24, 0.88, 0.6, 0.9], [0.5, 0.92, 0.12, 0.55]]),
+  slope([-1695.8, -2225, -1698.8, -2194, -1688.6, -2194, -1686.4, -2225], [[0.18, 0.88, 0.5, 0.9], [0.08, 0.36, 0.1, 0.45]]),
+  slope([-1625.4, -2217, -1627.4, -2192, -1638, -2192, -1636.2, -2217]),
+].flat();
+
 export const LOOKS = {
   langBlock: slab(['#dccb93'], { plain: 1 }),
   langBlockPale: slab(['#ddd3b6', '#d9cfae', '#e0d9c6'], { plain: 1 }),
@@ -23,7 +42,7 @@ export const LOOKS = {
   copperL: { style: MODERN, walls: ['#b0714d'], seed: 62, roof: 'flat', cap: '#7fae97', board: 0.9 },
   darkHall: { style: MODERN, walls: ['#4c5055'], seed: 62, roof: 'flat', cap: '#34373a', board: 1.2 },
   lowWorks: { style: MODERN, walls: ['#a9a59b'], seed: 62, roof: 'flat', cap: '#5b5e60', board: 0.6 },
-  careHome: { style: MODERN, walls: ['#d9d5c9'], seed: 150, roof: 'flat', cap: '#c9cccb', board: 0.6 },
+  careHome: { style: MODERN, walls: ['#d9d5c9'], seed: 150, roof: 'flat', cap: '#d9dad5', felt: '#d9dad5', board: 0.4, works: CARE_ROOF },
 };
 
 // A point inside each house, metres east and north, and its look.
