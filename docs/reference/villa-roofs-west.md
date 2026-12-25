@@ -10,6 +10,14 @@ crooked outline gave them a flat roof or hips on all sides. **535 have a new roo
 - 257 of them have a gable or a wide dormer across, 81 of these more than one. Within about 120 m of (-3000,-1200) half of the villas have one to each side.
 - Nearly all of the crooked ones have ridged roofs with wings, not hips.
 
+**The houses without a type** (the same day): 210 of 70 m² and more, and the 112 largest of the 169 from 45 to 69 m², that the map draws without saying what they are, or
+that the first round had left out. Nearly all are villas too. **104 of these have a new roof**: 32 with a gable or dormer across, 29 with the ridge at right angles to
+the one in the game, 14 nearly flat ones (felt or stonecrop), 8 hipped, the others with wings or a low pitch.
+Below 45 m², and the 57 smallest up to 69 m², nobody has looked: mostly garages and sheds.
+
+**Four pairs of homes by the road to Älvsborgsbron** (about (-3695,-2510)) were one outline each, under one roof. In the photo each home stands a few metres back from the next,
+with a ridge of its own: `pipeline/blocks/farjenas_pairs.py` cuts them.
+
 What it does not tell:
 - **Where a gable sits and how wide it is** was noted roughly: in the middle or towards one end. The table then has it a quarter of the ridge from the middle, and 0.42 of the ridge
   wide, from 3.4 to 6.5 m. Small ones are narrower.
