@@ -50,7 +50,7 @@ const PAVED = 2.1, TO_WALL = 5.4; // m wide with their kerb, and as much wider w
 const STREET = 18;        // m to look for a wide street
 const PLOT = 15;          // m; at most one bed on the lawn in each square of this size
 const BEHIND = 0.85, BESIDE = 1.1, EDGE = 3; // m from parking bays to the middle of the hedge; how much further out the edge of the asphalt may lie
-const HOGSBO_SOUTH = [-4000, 4200, -1480, 4860], WAY_IN = 5; // [x0, z0, x1, z1]: here also the hedges along paths and parking bays leave a gap before a door, up to so many metres from it
+const HOGSBO_SOUTH = [-4000, 4200, -1480, 5000], WAY_IN = 5; // [x0, z0, x1, z1]: here also the hedges along paths and parking bays leave a gap before a door, up to so many metres from it
 const LONGEST = 12;       // m, of one row: the ground bends
 const MARKET = [-2395, 3945, -2275, 4065]; // Axel Dahlströms torg: a square with shops, no beds of a yard. [x0, z0, x1, z1]
 

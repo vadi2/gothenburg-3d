@@ -1,11 +1,12 @@
-// Beyond the southern edge of the map, z 4480 to 4860 (pipeline/beyond_edge.py ... south): the south of Högsbohöjd and Högsbotorp, the old hospital and the works by the motorway.
-// Roofs, floors and the walls that face south were read by eye off the city's aerial photo of 2025; the other walls are taken to be like them. docs/reference/suburbs.md
+// Beyond the southern edge of the map, z 4480 to 5000 (pipeline/beyond_edge.py ... south and kaveros): Kaverös and Flatås, the old hospital, the halls of Ruddalen and the works by the motorway.
+// Roofs, floors and the walls that face south were read by eye off the city's aerial photo of 2025; the walls of brick come from the city museum's book on the area, with an oblique photo of it;
+// the other walls are taken to be like them. docs/reference/suburbs.md
 import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
-import { LOOKS as BEYOND } from './beyond-hogsbo.js';
+import { FLATAS, LOOKS as BEYOND } from './beyond-hogsbo.js';
 import SURVEYED from './floors-south-of-the-hospital.js';
 import { houseAt, keepDecks, settleHouses } from './settle.js';
 
-const { southDark, southNew, southTower } = BEYOND;
+const { southDark, southFlatas, southNew, southTower } = BEYOND;
 const flat = (walls, felt, more) => ({ style: LAMELLA, walls: [walls], roof: 'flat', felt, cap: '#6d767d', board: 0.3, plain: 1, ...more });
 const works = (walls, felt, more) => ({ style: INDUSTRY, walls: [walls], roof: 'flat', felt, cap: felt, ...more });
 /** An open parking deck as in parking-west.js, for the cars of ../../features/roof-cars.js. */
@@ -14,15 +15,19 @@ const RED = '#8c4635', TILES = '#b0623e'; // the old hospital: its brick stands 
 const ward = (more) => ({ style: LAMELLA, walls: [RED], brick: 1, soffit: '#7a4233', roof: 'gabled', plain: 1, ...more });
 /** The sheds where the tenants sort their waste, with rounded ends under a planted roof; `to`: the side of the door, [east, north], where the paving is in the photo. Walls of boards are a guess. */
 const wasteShed = (to) => ({ style: PLAIN, walls: ['#6f5a47'], roof: 'flat', cap: '#4a4f50', board: 0.25, planted: 1, noPlant: 1, doors: [to] });
-const DALE = { ...southDark, sheet: '#606e79', pitch: 0.22, roof: 'gabled' };
+const DALE = { ...southDark, walls: ['#bd7256'], balcony: { cols: ['#e0cfc2'], every: 2, long: 1 }, sheet: '#606e79', pitch: 0.22, roof: 'gabled' };
 /** A block of sheet on a roof, m: from its north-western corner to its south-eastern one. */
 const box = (x0, z0, x1, z1) => ({ at: [x0, z0, x1, z0, x1, z1, x0, z1], skin: 'orange', walls: 2 });
 
+const glassTent = (x0, z0, x1, z1) => ({ at: [x0, z0, x1, z0, x1, z1, x0, z1], skin: 'glass', walls: 0.8, rise: 2.5 });
+
 export const LOOKS = {
-  // Three floors under low roofs of sheet, blue-grey or brown. `daleSlopeDale`: the long house in fourteen parts, set off against each other; those with `Sun` have solar cells to the south.
+  // Three and four floors under low roofs, blue-grey or brown: Kaverös (1963 to 1966) in yellow brick by Lantmilsgatan and in red round the yards south of it, Flatås in red brick.
+  // `daleSlopeDale`: the long house in fourteen parts of orange brick, set off against each other; those with `Sun` have solar cells to the south.
   daleSlopeSlab: { ...southDark, sheet: '#525f61' },
-  daleSlopeBlue: { ...southDark, sheet: '#56646e' },
-  daleSlopeBrown: { ...southDark, sheet: '#6d6966' },
+  daleSlopeRed: { ...southFlatas, walls: ['#a3563f'], sheet: '#47535d', balcony: { cols: ['#8fa0aa', '#c4594a'], every: 2, long: 1 } },
+  daleSlopeBlue: { ...southFlatas, sheet: '#56646e' },
+  daleSlopeBrown: { ...southFlatas, sheet: '#6d6966' },
   daleSlopeDale: DALE,
   daleSlopeDaleSun: { ...DALE, solar: { to: [0, -1] } },
   daleOldHospital: ward({ pitch: 0.42, felt: TILES, tiles: 1, eaves: 0.3 }),
@@ -52,6 +57,22 @@ export const LOOKS = {
   daleWorksDark: works('#8f9294', '#57626a'), daleWorksPale: works('#b9bab6', '#66717a'), daleWorksPlum: works('#8c3f3a', '#7a5f70'), daleWorksTiled: works('#b9a98c', '#b5714f'),
   daleWasteSouth: wasteShed([0, -1]), daleWasteWest: wasteShed([-1, 0]), daleWasteEast: wasteShed([1, 0]),
   southDeck: deck('#8f8d88'), southDeckPale: deck('#aeb0aa'),
+  // Kaverös, z 4860 to 5000. HSB's two long houses of 1955 on Basungatan bend a little: eight floors of pale pink plaster (the national register of buildings), under orange tiles
+  daleLongHouse: { ...southDark, walls: ['#dfc0b0'], brick: undefined, sheet: undefined, felt: '#b5623c', tiles: 1, pitch: 0.4, balcony: { cols: ['#e8e4dc'], every: 2, long: 1 } },
+  // Three floors under brown-red tiles, and a home for the old in four wings; what their walls are of is a guess
+  daleRust: { ...southDark, walls: ['#ddd2b8'], brick: undefined, sheet: undefined, felt: '#8a5544', tiles: 1, pitch: 0.35 },
+  daleCare: ward({ walls: ['#d8c9a8'], brick: undefined, soffit: undefined, pitch: 0.35, felt: '#8f4a3f', tiles: 1, eaves: 0.4 }),
+  // Three houses of five floors with solar cells on blue-grey sheet
+  daleNewSun: { ...southNew, walls: ['#cfcabd'], roof: 'gabled', pitch: 0.12, sheet: '#7f929d', fresh: 1, solar: { to: [-1, 0] }, balcony: { cols: ['#c9cccb'], every: 2 } },
+  // Ruddalen: the hall over the skating rink of 400 m, the pale house beside it with changing rooms, and four low old houses in the wood
+  daleRinkHall: { ...works('#7d8a93', '#64727c'), roof: 'hipped', pitch: 0.2, sheet: '#64727c', plain: 1, blind: 1, gable: '#7d8a93' },
+  daleRinkHouse: flat('#d9d6cb', '#cfcec4', { roof: 'hipped', pitch: 0.12, sheet: '#cfcec4' }),
+  daleContainers: works('#c4c8c8', '#8d9294', { plain: 1, blind: 1, gable: '#c4c8c8' }),
+  daleWoodBlack: { style: LAMELLA, walls: ['#d8d2c2'], plain: 1, roof: 'gabled', pitch: 0.3, felt: '#3a4044', tiles: 1, eaves: 0.4 },
+  daleWoodBrown: { style: LAMELLA, walls: ['#d8d2c2'], plain: 1, roof: 'gabled', pitch: 0.3, felt: '#6e564a', tiles: 1, eaves: 0.4 },
+  daleWoodRed: { style: LAMELLA, walls: ['#d8d2c2'], plain: 1, roof: 'gabled', pitch: 0.3, felt: '#b06a4a', tiles: 1, eaves: 0.4 },
+  // Two offices joined by a glazed hall, under green sheet, each with a pyramid of glass
+  daleGreenOffice: flat('#b27a5e', '#7b917e', { brick: 1, cap: '#a35a44', works: [glassTent(-1628, 4884.5, -1617, 4896), glassTent(-1662, 4909.5, -1651, 4920.5)] }),
   daleOffice: flat('#cfd0cc', '#5f6c77', { seed: 255 }),
 };
 for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.grounded = 1;
@@ -59,7 +80,7 @@ for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.ground
 const HOUSES = [
   // Lamellas along Lantmilsgatan, and the yards on both sides of the tram line
   [-2836.6, 4526.8, 'daleSlopeSlab'], [-2624.3, 4539.8, 'daleSlopeSlab'], [-2707.3, 4564.5, 'daleSlopeSlab'], [-2792.4, 4580, 'daleSlopeSlab'], [-2579.6, 4589.1, 'daleSlopeSlab'], [-2661.8, 4595.7, 'daleSlopeSlab'], [-2752.7, 4603.9, 'daleSlopeSlab'],
-  [-2869.6, 4580.9, 'daleSlopeSlab'], [-2864.1, 4809.1, 'daleSlopeBlue'], [-2788.7, 4831.8, 'daleSlopeBlue'], [-2423.9, 4501.9, 'daleSlopeBlue'], [-2366.3, 4551.8, 'daleSlopeSlab'], [-2432.6, 4657.1, 'daleSlopeBlue'], [-2447.4, 4721.6, 'daleSlopeBlue'],
+  [-2869.6, 4580.9, 'daleSlopeSlab'], [-2864.1, 4809.1, 'daleSlopeRed'], [-2788.7, 4831.8, 'daleSlopeRed'], [-2423.9, 4501.9, 'daleSlopeBlue'], [-2366.3, 4551.8, 'daleSlopeSlab'], [-2432.6, 4657.1, 'daleSlopeBlue'], [-2447.4, 4721.6, 'daleSlopeBlue'],
   [-1938.9, 4557.3, 'daleSlopeBlue'], [-1947, 4660.8, 'daleSlopeBrown'], [-2013.5, 4686.2, 'daleSlopeBrown'], [-2033.2, 4763.1, 'daleSlopeBrown'], [-2121, 4808.6, 'daleSlopeBlue'],
   [-2696.1, 4682.4, 'daleSlopeDaleSun'], [-2646.3, 4679.9, 'daleSlopeDale'], [-2617.1, 4701.4, 'daleSlopeDale'], [-2614.3, 4745.8, 'daleSlopeDale'], [-2611.7, 4792, 'daleSlopeDale'], [-2584.4, 4817.1, 'daleSlopeDaleSun'], [-2557.3, 4838.3, 'daleSlopeDale'],
   [-2559.5, 4890.9, 'daleSlopeDale'], [-2593.6, 4917, 'daleSlopeDaleSun'], [-2627.7, 4886.5, 'daleSlopeDale'], [-2655.8, 4857.6, 'daleSlopeDaleSun'], [-2690.2, 4831.1, 'daleSlopeDale'], [-2717.2, 4716.9, 'daleSlopeDale'], [-2696.3, 4751.4, 'daleSlopeDaleSun'],
@@ -77,6 +98,15 @@ const HOUSES = [
   // East of the motorway
   [-1669.5, 4484.4, 'daleWorksPlum'], [-1580.7, 4509.6, 'daleWorksDark'], [-1652.3, 4533.4, 'daleOffice'], [-1641.3, 4595.9, 'daleOffice'], [-1671.1, 4548.2, 'daleWorksDark'], [-1549.5, 4593.9, 'daleWorksPale'], [-1627.4, 4667.4, 'daleWorksDark'],
   [-1516.4, 4678.8, 'daleWorksTiled'], [-1669.2, 4738.4, 'daleWorksPale'], [-1508.2, 4800.2, 'daleWorksDark'], [-1616.2, 4817.6, 'daleWorksPale'], [-1702.2, 4841.7, 'daleWorksDark'], [-1555.8, 4799, 'daleWorksPale'], [-1499.4, 4858.6, 'daleWorksDark'],
+  // South of z 4860
+  [-2849.9, 4864.2, 'daleSlopeRed'], [-2929.6, 4954.4, 'daleLongHouse'], [-2806.8, 5017.7, 'daleLongHouse'], [-2720.5, 4957.3, 'daleRust'], [-2669, 4993.5, 'daleRust'], [-2950.5, 4984.4, 'daleCare'], [-2984.3, 5003, 'daleCare'],
+  [-1961.1, 4883.6, 'daleSlopeBrown'], [-2069.7, 4913.5, 'daleSlopeBrown'], [-1972.8, 4984.2, 'daleSlopeBrown'], [-2077.9, 5004.3, 'daleSlopeBrown'], [-2180, 5024.7, 'daleSlopeBrown'], [-2301.2, 5033.2, 'daleSlopeBrown'], [-2413.5, 5069.1, 'daleSlopeBrown'],
+  [-2290.8, 4866, 'daleNewTiled'], [-2274.3, 4900.7, 'daleNewTiled'], [-2278.6, 4942.7, 'daleNewTiled'], [-2444.2, 4879.6, 'daleNewTeal'], [-2449.4, 4926.2, 'daleNewTeal'],
+  [-2384.3, 4893, 'daleNewGrey'], [-2359.7, 4904.8, 'daleNewGrey'], [-2413.5, 4914.9, 'daleNewGrey'], [-2380.6, 4937.8, 'daleNewGrey'], [-2326.9, 4906.2, 'daleNewSun'], [-2333.9, 4940.5, 'daleNewSun'], [-2304.2, 4944.4, 'daleNewSun'],
+  [-2093.0, 4863, 'daleShops'], [-2225.8, 4993.9, 'daleShops'], [-2846.7, 4980.6, 'daleWasteWest'],
+  [-3443, 4986.5, 'daleRinkHall'], [-3367.1, 4894.8, 'daleRinkHouse'], [-3467.2, 4875.0, 'daleWorksDark'], [-3390.7, 4933.7, 'daleWorksDark'], [-3393.8, 4945.4, 'daleWorksDark'], [-3390.1, 4952.9, 'daleWorksDark'], [-3396, 4958, 'daleWorksDark'], [-3398.3, 4980.7, 'daleContainers'],
+  [-3297.7, 4866.8, 'daleWoodRed'], [-3252.4, 4892.0, 'daleWoodBrown'], [-3285.9, 4892.6, 'daleWoodBlack'], [-3272.3, 4906, 'daleWoodBlack'], [-3223.6, 4981.1, 'daleWorksPale'],
+  [-1638.5, 4902.0, 'daleGreenOffice'], [-1609.7, 5001.2, 'daleWorksDark'], [-1516.7, 5030.2, 'daleWorksDark'],
 ];
 
 /** Where the ground floors of houses on the slope stand, by the city's survey. Not of the decks: those have their height above. */
