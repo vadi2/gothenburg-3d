@@ -71,6 +71,9 @@ From -227,150 facing yaw 292, cloud. Karlatornet stands in the middle between th
 | Beside the court of appeal, front at about -328,90 | **The richest front of the row: yellow-ochre plaster**, `#b79976`, a carved bay over two floors carried by a figure, pointed gables over the windows, corners topped by a small green roof | **Orange-red brick** |
 | Court of appeal | White over a pink-grey stone floor | Right |
 
+**Built since** (T40, `src/buildings/districts/stora-hamnkanalen.js`): the four houses of the north bank, Wijkska huset with its tower and the grey house at Lilla Torget. What stands above describes the game before.
+Still guesses: which outline is the cream and which the ochre house; seventeen small windows under the cream house's eaves (counted off a small picture); the figure under the ochre house's bay is left out; the grey house's lantern and dormers follow the description, its door is not known.
+
 - **The quay walls are nearly black**, `#373630`, old uneven blocks with white streaks where water seeps out. *Game*: pale brown.
 - **Granite posts with a chain hanging between them stand along both banks.** *Game*: on the north bank; the south bank and the stretch at Lilla Torget have a green iron rail.
 - **Lamps**: grey-green posts with a curved arm and a white globe hanging from it, on some a pair of narrow banners. *Game*: modern flat heads.
