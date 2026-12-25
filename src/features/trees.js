@@ -68,7 +68,7 @@ const WOOD = 1;          // raster: a wood
 const PER_HA = 135, BIRCHES = 0.26; // trees filled in there, and the share of birches among them
 // A crown is as wide as its neighbours leave it. The widest are fitted to the canopy seen from space in six parks: with these, crowns cover
 // about two thirds of it, and little of the open ground. Along streets crowns are cut back.
-const REACH = [3.7, 2.4, 2.4], WIDEST = [1.1, 1.6, 1], NARROWEST = 0.55, CUT_BACK = 0.8; // m at size 1, and times that: linden, birch, spruce
+const REACH = [3.7, 2.4, 2.4], WIDEST = [1.1, 1.6, 1], NARROWEST = 0.55, CUT_BACK = 0.8, SPREADING = 1.25; // m at size 1, and times that: linden, birch, spruce
 const TOP = [9.95, 11.2, 11.6]; // m, height at size 1
 const FORK_REACH = 1.3;  // a forked linden's crown is up to this much wider
 const LOW_CROWN = 0.2;   // of what a tree is taller than TALL: so much of its stem is sunk, for the crowns of old trees begin at 4 or 5 m
@@ -275,6 +275,13 @@ function* plant(mask, mapped, ctx, segments, tall) {
     t.sunk = Math.max(0, t.high - TALL) * LOW_CROWN;
     t.s = (t.high + t.sunk) / TOP[t.sp];
   }
+  /** In a closed belt a low square is often a gap between old crowns or the edge of one: halfway from its height to the tallest one beside it. */
+  function closed(x, z) {
+    const own = tall(x, z);
+    let h = own;
+    if (own) for (let i = -8; i <= 8; i += 8) for (let j = -8; j <= 8; j += 8) h = Math.max(h, tall(x + i, z + j));
+    return (own + h) / 2;
+  }
   /** Makes a crown as wide as the third nearest tree lets it. */
   function spread(t) {
     const own = REACH[t.sp] * t.s, far = own * 2, n = Math.ceil(far / B), k = bucket(t.x, t.z);
@@ -284,7 +291,7 @@ function* plant(mask, mapped, ctx, segments, tall) {
       if (o === t || d >= c) continue;
       if (d < a) { c = b; b = a; a = d; } else if (d < b) { c = b; b = d; } else c = d;
     }
-    t.wide = Math.max(NARROWEST, Math.min(WIDEST[t.sp] * (t.street ? CUT_BACK : 1), (0.9 * Math.sqrt(c)) / own));
+    t.wide = Math.max(NARROWEST, Math.min(WIDEST[t.sp] * (t.street ? CUT_BACK : t.closed ? SPREADING : 1), (0.9 * Math.sqrt(c)) / own));
   }
   /** Off these streets and paths? stem: its radius, m, where it is known. */
   function clear(x, z, streets, stem = 0) {
@@ -420,7 +427,8 @@ function* plant(mask, mapped, ctx, segments, tall) {
     if (kind === 'scotspine') { t.pine = true; t.wide = 0.62 + rand() * 0.2; }
     if (kind === 'scrub' || kind === 'pine') continue;
     t.street = kind === 'broad';
-    const h = tall(mx, mz);
+    t.closed = kind === 'leafy' || kind === 'belt';
+    const h = t.closed ? closed(mx, mz) : tall(mx, mz);
     if (h && (kind !== 'old' || h > 8)) grow(t, h); // the canopy map misses some old ones: what stands low there has grown over 13 m all the same
   }
   ctx.stats.treesMapped = trees.length;
