@@ -154,10 +154,10 @@ function block(p, f, drop) {
   const skirt = (e, a, b, y1 = EAVE) => f.quad(SLATE, V(e.a, VALLEY), V(e.b, VALLEY), V(b, y1), V(a, y1), [e.n[0] * 2, 1, e.n[1] * 2]);
   const T = NORTH.len, lan = (t, d) => at(NORTH, T - t, -d), HIGH = 16.2; // distances from the west here
   {
-    const a0 = mitre(NORTH, NWC, BACK), a1 = mitre(NWC, WEST, BACK), b1 = mitre(EAST, NEC, BACK), b0 = mitre(NEC, NORTH, BACK), wS = at(WEST, WEST.len, -BACK), eS = at(EAST, 0, -BACK), yard = at(EAST, 0, -5.7), [A, B, C, D] = [lan(8.4, 10), lan(46.4, 10), lan(46.4, 17), lan(8.4, 17)];
+    const a0 = mitre(NORTH, NWC, BACK), a1 = mitre(NWC, WEST, BACK), b1 = mitre(EAST, NEC, BACK), b0 = mitre(NEC, NORTH, BACK), wS = at(WEST, WEST.len, -BACK), eS = at(EAST, 0, -BACK), yard = at(EAST, 0.15, -5.7), [A, B, C, D] = [lan(8.4, 10), lan(46.4, 10), lan(46.4, 17), lan(8.4, 17)], eT = C.map((v, i) => v + (eS[i] - v) * 0.496);
     skirt(NORTH, b0, a0); skirt(NWC, a0, a1); skirt(WEST, a1, wS); skirt(EAST, eS, b1); skirt(NEC, b1, b0);
     f.quad(SLATE, V(b0, EAVE), V(a0, EAVE), V(A, HIGH), V(B, HIGH), UP); f.tri(SLATE, V(a0, EAVE), V(a1, EAVE), V(A, HIGH), UP); f.quad(SLATE, V(a1, EAVE), V(wS, EAVE), V(D, HIGH), V(A, HIGH), UP); f.quad(SLATE, V(b1, EAVE), V(B, HIGH), V(C, HIGH), V(eS, EAVE), UP); f.tri(SLATE, V(b0, EAVE), V(b1, EAVE), V(B, HIGH), UP);
-    f.quad(SLATE, V(A, HIGH), V(B, HIGH), V(C, HIGH), V(D, HIGH), UP); f.tri(SLATE, V(C, HIGH), V(eS, EAVE), V(yard, 15.6), UP);
+    f.quad(SLATE, V(A, HIGH), V(B, HIGH), V(C, HIGH), V(D, HIGH), UP); f.tri(SLATE, V(C, HIGH), V(eT, HIGH + (EAVE - HIGH) * 0.496), V(yard, 15.6), UP); // up to the stair tower
     // its walls towards the decks, with a pale coping on the slope, and the low roof below the lantern
     for (const [q, w, y0, y1] of [[WE, wS, VALLEY, EAVE], [wS, D, EAVE, HIGH], [C, yard, HIGH, 15.6]]) { f.quad(RED, V(q, LOWER), V(w, LOWER), V(w, y1), V(q, y0), [0, 0, 1]); const g = ([x, z], d) => [x, z + d]; f.quad(VERD, V(g(q, 0.05), y0 - 0.1), V(g(w, 0.05), y1 - 0.1), V(g(w, 0.05), y1 + 0.15), V(g(q, 0.05), y0 + 0.15), [0, 0, 1]); f.quad(VERD, V(g(q, 0.05), y0 + 0.15), V(g(w, 0.05), y1 + 0.15), V(g(w, -0.4), y1 + 0.15), V(g(q, -0.4), y0 + 0.15), UP); }
     const S = edge(D, C), P = on(S); wall(S, 0, S.len, 12, HIGH, SLATE); f.quad(SLATE, P(0, 13, 0), P(S.len, 13, 0), P(S.len, 12.5, 2.3), P(0, 12.5, 2.3), UP); wall(S, 0, S.len, LOWER, 12.5, RED, 2.3); for (const [t, s] of [[0, -1], [S.len, 1]]) f.quad(RED, P(t, LOWER, 0), P(t, LOWER, 2.3), P(t, 12.5, 2.3), P(t, 13, 0), along(S, s));
