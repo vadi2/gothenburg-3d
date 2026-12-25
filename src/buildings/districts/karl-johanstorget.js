@@ -88,7 +88,6 @@ const ENDS = [[-2194.4, 1878.1], [-2271.6, 1810.4], [-2270.2, 1760.4], [-2103.3,
   [-2147, 2193.7], [-2014.7, 1297.2]];
 for (const look of ['standarBlock', 'standarRow', 'klareborgOrangeRow', 'slopeDormers']) LOOKS[`${look}End`] = { ...LOOKS[look], joined: 0 };
 
-const THREE_FLOORS = 103; // dm, as the map has it where somebody has counted the floors
 // Middle of each block on the map (x east, z south, metres).
 const TILE = [[-2434, 1596], [-2201, 1472], [-2169, 1889], [-2160, 1664], [-2249, 1870]];
 const PLUTO_SOUTH = [[-2018.5, 1416.95], [-2005.35, 1438], [-2026.2, 1442.65], [-2040.4, 1424.9]];
@@ -124,6 +123,6 @@ const ORANGE_ROW = [[-2065.3, 1323.5], [-2082.8, 1343.6]];
 const ORANGE_CORNER = [[-2060.6, 1338]];
 
 export function settle(buildings) {
-  const all = (list, look) => list.map(([x, z]) => [x, z, ENDS.some(([a, b]) => a === x && b === z) ? `${look}End` : look, THREE_FLOORS, 1]);
+  const all = (list, look) => list.map(([x, z]) => [x, z, ENDS.some(([a, b]) => a === x && b === z) ? `${look}End` : look, undefined, undefined, undefined, 3]);
   return settleHouses(buildings, [...all(TILE, 'majornaTile'), ...all(YARD_ROW, 'yardRow'), ...all(YARD_CORNER, 'yardCorner'), ...all(YARD_ORANGE_ROW, 'yardOrangeRow'), ...all(YARD_ORANGE_CORNER, 'yardOrangeCorner'), ...all([[-2468, 1449]], 'vagnborgen'), ...all([[-2433, 1440]], 'vagnborgenOld'), ...all([[-2314, 1478]], 'standaret'), ...all(KABYSSEN_REST, 'kabyssen'), ...all([[-2537, 1542]], 'kabyssenYard'), ...all([[-2513, 1575]], 'kabyssenLong'), ...all(KLAREBORG_BROWN, 'klareborg'), ...all(KLAREBORG_BROWN_ROW, 'klareborgRow'), ...all([[-2351.3, 1591.8]], 'klareborgOrange'), ...all([[-2321.3, 1639.7]], 'klareborgLink'), ...all([[-2371.1, 1535.5]], 'klareborgNorth'), ...all([[-2324.2, 1628.3], [-2335.5, 1611.5]], 'klareborgOrangeRow'), ...all([[-2287.1, 1648.5]], 'klareborgBrick'), ...all([[-2288.2, 1628.5]], 'klareborgOrangeBrick'), ...all([...STANDAR_BLOCK, ...SLOPE_ROW, ...PINK_ROW], 'standarBlock'), ...all([...SLOPE_ROW_BROWN, ...BROWN], 'standarRow'), ...all([...SLOPE_CORNER, ...PINK_CORNER], 'slopeCorner'), ...all(SLOPE_CORNER_BROWN, 'slopeCornerBrown'), ...all([...SLOPE_ORANGE, ...ORANGE_ROW], 'klareborgOrangeRow'), ...all([...SLOPE_ORANGE_CORNER, ...ORANGE_CORNER], 'klareborgOrange'), ...all([[-2228, 1755.1], [-2096.1, 1753], [-2090.9, 1771.5]], 'slopeDormers'), ...all([[-2136.2, 1823.4], [-2126.6, 1801.3]], 'slopeDormersCorner'), ...all([[-2199.9, 1771.6]], 'slopeDormersRedCorner'), ...all([[-2070.4, 1824]], 'slopeWing'), ...all([[-2284.8, 1531.2], [-2228.7, 1515.6]], 'standarCross'), ...all([[-2285.1, 1513.2], [-2238.8, 1499.1]], 'standarNorth'), ...all(STANDAR_ROW, 'standarRow'), ...all(HAMNESKAR_ROW, 'hamneskarRow'), ...all([[-2211.6, 1626.3]], 'hamneskar'), ...PLUTO_SOUTH.map((p) => [...p, 'plutoSouth']), ...PLUTO_NORTH.map((p) => [...p, 'plutoNorth']), [-2386.5, 1299.5, 'bakery']], LOOKS);
 }

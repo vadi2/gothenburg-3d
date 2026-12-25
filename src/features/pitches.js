@@ -14,13 +14,16 @@ import { STEP_GROUND } from '../yards/kalleback-steps.js';
 import { SITE, SITE_GROUND } from '../yards/kalleback-site.js';
 import { HOGSBO_GROUND, HOGSBO_YARD } from '../yards/hogsbo-play.js';
 import { SKAR_GROUND } from '../yards/skar-play.js';
+import { SLATTA_GROUND } from '../yards/slatta-damm-play.js';
 import { KALLTORP_GROUND } from '../yards/kalltorp-play.js';
+import { PATIO_GROUND } from '../yards/kalltorp-patios.js';
 import { PRISON_GROUND } from '../yards/harlanda-prison-yard.js';
 import { HEDEN_GROUND } from '../yards/heden-play.js';
 import { TERRACE_GROUND } from '../yards/skar-terraces.js';
 import { ROW_GROUND } from '../yards/harlanda-rows.js';
 import { TOLTORP_GROUND } from '../yards/toltorp-school-yard.js';
 import { GARDEN_GROUND } from '../yards/karralund-gardens.js';
+import { KARRALUND_GROUND } from '../yards/karralund-grounds.js';
 import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
 
 const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that. What lies on a yard of asphalt says its own height, in dm, after its outline: that ground is higher (car-park-ground.js)
@@ -32,16 +35,20 @@ const NONE = 0, FOOTBALL = 1, SMALL_FOOTBALL = 2, BASKETBALL = 3, TENNIS = 4, BE
 // The ball court on Heden (ballcourt) shows none from the air.
 const SURFACES = {
   turf: ['#5c7040', LAWN, '#e4e6de', 0.9], grass: ['#667a3c', LAWN, '#dfe2d8', 0.75], asphalt: ['#6a6a68', ASPHALT, '#d6d5cd', 0.75], concrete: ['#8f8d86', ASPHALT, '#e0dfd8', 0.7],
+  mint: ['#577a56', ASPHALT, '#ffffff', 0],
   paved: ['#b5a78f', ASPHALT, '#e0dfd8', 0.7], // school yards: pipeline/guldheden_yards.py
+  paddock: ['#a99e8e', SOIL, '#ffffff', 0], // a riding ground: yards/karralund-grounds.js
   painted: ['#cfcec6', ASPHALT, '#ffffff', 0], // the lines of a game, there too
   tartan: ['#8a4a3b', ASPHALT, '#e6e2da', 0.9], clay: ['#94674f', SOIL, '#ece6dc', 0.9], sand: ['#c0aa82', SOIL, '#3f62a0', 0.95], gravel: ['#a8998d', GRAVEL, '#d6d2c8', 0.35], redgravel: ['#958177', GRAVEL, '#ffffff', 0],
   ballcourt: ['#5088a6', ASPHALT, '#ffffff', 0], pink: ['#ae7b71', ASPHALT, '#ffffff', 0], teal: ['#3f9a82', ASPHALT, '#ffffff', 0], blue: ['#2b78ab', ASPHALT, '#ffffff', 0], sea: ['#4f8a80', ASPHALT, '#ffffff', 0], sky: ['#86a9b5', ASPHALT, '#ffffff', 0], lime: ['#95ad4d', ASPHALT, '#ffffff', 0], orange: ['#c98b50', ASPHALT, '#ffffff', 0], rubber: ['#50664f', ASPHALT, '#ffffff', 0], court: ['#968a79', ASPHALT, '#ffffff', 0], slab: ['#77766f', ASPHALT, '#ffffff', 0], rubble: ['#6e6b62', GRAVEL, '#ffffff', 0], mud: ['#6b6153', GRAVEL, '#ffffff', 0], grit: ['#5f6061', GRAVEL, '#ffffff', 0], straw: ['#85754c', LAWN, '#ffffff', 0],
-  pale: ['#b5a98f', GRAVEL, '#ffffff', 0], red: ['#8e4735', ASPHALT, '#ecdfd4', 0.8], faded: ['#785652', ASPHALT, '#d9cfca', 0.6],
+  pale: ['#b5a98f', GRAVEL, '#ffffff', 0], stone: ['#98958a', ASPHALT, '#ffffff', 0], bark: ['#8a6a45', SOIL, '#ffffff', 0], red: ['#8e4735', ASPHALT, '#ecdfd4', 0.8], faded: ['#785652', ASPHALT, '#d9cfca', 0.6],
 };
 // What the map does not say.
 const USUAL = { football: 'grass', basketball: 'asphalt', tennis: 'clay', beach: 'sand', hockey: 'turf', multi: 'asphalt', boules: 'gravel', skate: 'concrete', athletics: 'gravel', padel: 'turf' };
+const TORPA_COURT = [[4435.3, -1750.6], [4442.8, -1746.9], [4433.4, -1732.8], [4427.4, -1736.9]]; // the ball court between the long houses of Östra Torpa (pipeline/torpa_play.py)
 // Ground that the map does not have as what it is, seen on photos. World metres. First the gravel between Valhalla IP and Ullevi (docs/reference/valhalla.md).
 const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], [1360, 583], [1352, 540]]],
+  ...KARRALUND_GROUND,
   // The painted ball court south of Björkekärr's slabs, after the aerial photo of 2025 (pipeline/painted_court.py), without its butterflies.
   ['teal', [[2636.9, 2545.3], [2638.2, 2544.9], [2636.6, 2554.7], [2634.3, 2554.8]]],
   ['lime', [[2634.3, 2554.8], [2636.6, 2554.7], [2635.9, 2559.1], [2633.7, 2559.1]]],
@@ -53,8 +60,10 @@ const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 5
   ['blue', [[2636.3, 2559.1], [2641.8, 2564.4], [2646.2, 2566.2], [2644.0, 2573.3], [2642.5, 2581.8], [2633.3, 2577.3]]],
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
+  ['mint', TORPA_COURT],
   ...GARDEN_GROUND,
-  ...TRACKS, ...SKAR_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...ROW_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND,
+  ...ROW_GROUND,
+  ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND,
 ];
 const UNDER = ['turf', 'grass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines, but not over a running track
 
@@ -105,8 +114,8 @@ export default {
   },
 };
 
-const KEPT = [SITE, HOGSBO_YARD, ...[...GARDEN_GROUND, ...ROW_GROUND].map(([, ring]) => ring)].map((ring) => ring.flat());
-/** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard or in a bed or on the paving of Kärralund's new gardens or of Härlanda's long rows: for what is planted or set out by chance. */
+const KEPT = [SITE, HOGSBO_YARD, TORPA_COURT, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...ROW_GROUND].map(([, ring]) => ring)].map((ring) => ring.flat());
+/** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard, on Torpa's ball court, on a patio in Kålltorp or in a bed or on the paving of Kärralund's new gardens or of Härlanda's long rows: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);
   for (const [x10, y10, hl10, hw10, deg, , , outline] of pitches) {
@@ -129,7 +138,7 @@ function finder(pitches) {
 function* lay(ctx, pitches, material, group, bare) {
   const { THREE } = ctx, tiles = new Map(), things = { goal: [], goal5: [], goal3: [], basket: [], tennis: [], beach: [] }, c = new THREE.Color(), l = new THREE.Color();
   const kinds = {};
-  const beside = BESIDE.map(([surface, ring, oval]) => [(oval?.x ?? ring[0][0]) * 10, -(oval?.z ?? ring[0][1]) * 10, 1, 1, -(oval?.turn ?? 0), '', surface, ring.flatMap(([x, z]) => [x * 10, -z * 10]), LIFT * 10, oval]);
+  const beside = BESIDE.map(([surface, ring, oval, above = LIFT * 10]) => [(oval?.x ?? ring[0][0]) * 10, -(oval?.z ?? ring[0][1]) * 10, 1, 1, -(oval?.turn ?? 0), '', surface, ring.flatMap(([x, z]) => [x * 10, -z * 10]), above, oval]);
   for (const [x10, y10, hl10, hw10, deg, sport, given, outline, above = LIFT * 10, oval] of [...beside, ...pitches]) {
     const surface = given || USUAL[sport] || 'grass', [hex, photo, line, left] = SURFACES[surface];
     const x = x10 / 10, z = -y10 / 10, hl = hl10 / 10, hw = hw10 / 10, a = (deg * Math.PI) / 180, ux = Math.cos(a), uz = -Math.sin(a); // u along, v = (-uz, ux) across

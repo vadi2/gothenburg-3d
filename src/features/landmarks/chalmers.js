@@ -7,7 +7,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { LIT, at, edges, wall } from './facade.js';
 import { hash01 } from '../../core/geo.js';
 
-const BRICK = paint('#87604f', 'brick'), OLD_BRICK = paint('#7c4832', 'brick'), FRAME = paint('#aaaba8', 'step'), EDGE = paint('#8aa595', 'copper'), FELT = paint('#5c5f61', 'roofing'), SLATE = paint('#33363a', 'slate'), GLAZED = paint('#4b4e54', 'slate');
+const BRICK = paint('#87604f', 'brick'), OLD_BRICK = paint('#7c4832', 'brick'), FRAME = paint('#aaaba8', 'step'), EDGE = paint('#8aa595', 'copper'), VERDIGRIS = paint('#a3bfae', 'copper'), FELT = paint('#5c5f61', 'roofing'), SLATE = paint('#33363a', 'slate'), GLAZED = paint('#4b4e54', 'slate');
 const IRON = paint('#24282b', 0), SASH = paint('#d9d9d3', 0), STONE = paint('#cbc7bb', 'step'), CURTAIN = paint('#7e2320', 0), DARK = paint('#1d1f21', 0), SHEET = paint('#8f9698', 0), GREEN_GLASS = paint('#7f9d98', 0), CUBE = paint('#efede6', 'step'), POLE = paint('#e4e3dd', 0), ROUGH = paint('#8c8780', 'step'), PLANK = paint('#8d7252', 'wood');
 const STRIPS = ['#67806f', '#60796a', '#6d8778', '#5a6e61', '#647d71', '#66705f'].map((c) => paint(c, 0)), RIB = paint('#5c7567', 0), DOME = paint('#6d5650', 'copper'), DOME_RIB = paint('#83605a', 'copper'), MOSS = paint('#6b6143', 'step'), PALE = paint('#b9b7ae', 'copper'), TERRACE = paint('#c9c5b8', 'paving'), SKYLIGHT = paint('#5f7f88', 'glass'), TIMBER = paint('#e8e6df', 0), PORCH = paint('#30241f', 'wood');
 
@@ -79,7 +79,7 @@ function entrance(p, f, drop) {
   const LOW = 5.6, low = edges(LINK), street = low[0], G = 11.5; // the gate takes the left end
   for (const e of low.slice(1, 6)) wall(f, e, -drop, LOW, BRICK);
   wall(f, part(street, G, street.len), -drop, LOW, BRICK);
-  flatRoof(f, LINK, [], LOW + 0.02, FELT); copperEdge(p, f, LINK, LOW, 0.55);
+  flatRoof(f, LINK, [], LOW + 0.02, VERDIGRIS); copperEdge(p, f, LINK, LOW, 0.55);
   { // gate
     const g = part(street, 0, G), deep = part(street, 0, G, -4);
     wall(f, deep, -drop, 3.1, LIT);
@@ -96,7 +96,7 @@ function entrance(p, f, drop) {
       wall(f, e, LOW, Y, e.len > 9 ? GREEN_GLASS : BRICK);
       if (e.len > 9) { f.row(e, Math.round(e.len / 1.6), LOW + 0.75, 1.35, 1.75, { frame: SASH, fw: 0.07, out: 0.05, bars: [0, 0], lit: 0.5 }); }
     }
-    flatRoof(f, ring, [], Y + 0.02, FELT); copperEdge(p, f, ring, Y, 0.35);
+    flatRoof(f, ring, [], Y + 0.02, VERDIGRIS); copperEdge(p, f, ring, Y, 0.35);
   }
 
   // ---- students' union: a main house as high as the hall, and low houses round a yard behind it
