@@ -227,6 +227,7 @@ export function houseFront(t, panes, s, o) {
     }
     if (h('la') < 0.6) { // a lamp beside the door
       const u = c + (door ? -1 : 1) * bw / 2, y = rise + 2.3;
+      s.lamp = [u, y - 0.14];
       t.k = METAL; t.box(u - 0.03, u + 0.03, y - 0.02, y + 0.04, 0, 0.2, '#232323', true); t.box(u - 0.09, u + 0.09, y - 0.06, y - 0.02, 0.09, 0.27, '#232323', true);
       t.k = 0; t.box(u - 0.06, u + 0.06, y - 0.22, y - 0.06, 0.12, 0.24, '#ffdca8', true, 1.1);
     }
