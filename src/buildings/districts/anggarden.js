@@ -39,7 +39,7 @@ export const LOOKS = {
   angTramsPale: { style: INDUSTRY, walls: ['#c98d68'], brick: 1, ...flat('#a4b3b2', '#b9c3c2') },
   angBrown: { style: WOOD, walls: ['#8b7f70'], roof: 'gabled', pitch: 0.55 },
   // The three villas of 1938: white cubes, a terrace round the top floor (its shadow is in the photo, its width a guess).
-  angCube: render(['#eceae4'], flat('#c4c8c8', '#e6e5e0', { fresh: 1, set: [2.7, 2.4, '#eceae4'] })),
+  angCube: render(['#eceae4'], flat('#c4c8c8', '#e6e5e0', { fresh: 1, set: [2.7, 2.4, '#eceae4'], hall: 2 })),
   // PLAIN, or a garage gets the windows of a house instead of its doors.
   angGarage: { style: PLAIN, walls: [WHITE, '#8c4336', CREAM], roof: 'gabled', pitch: 0.45 },
   angStoreRed: { style: PLAIN, walls: [WHITE], roof: 'gabled', sheet: '#b0605c', pitch: 0.45 },
