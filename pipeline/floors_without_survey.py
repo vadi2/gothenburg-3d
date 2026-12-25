@@ -3,6 +3,7 @@
 South of the border neither the city's survey (house_floors.py) nor its height model reaches: the ground comes from a satellite, one height every 30 m, and is one even slope
 where the photo of 2021 shows terraces cut into the hill, level from wall to wall. A house then belongs at the middle height of the ground below it: that also stays right if
 the ground is made level one day. Where the slope would still cover most of a wall, it stands so high that LEFT of it is free at the highest corner.
+Works built into the bank between two streets begin at the lower one, where their gates are: no floor for them (LOWER).
 Parts of one house of a single storey, wall to wall and equally high, share the highest of their floors; taller rows may step down a slope.
 
 Usage: python3 -I pipeline/floors_without_survey.py [DATA_DIR]   (default public/data; run it again after a change of the ground or the houses). Writes src/buildings/districts/floors-molndal.js.
@@ -20,6 +21,7 @@ BOX = (2000, 2500, 3000, 4700)  # m, west, north, east, south (z), without the h
 LEFT, LOW, LEFT_LOW = 0.3, 5.0, 0.65  # of the height of a wall; for a house lower than LOW m more
 SMALL = 60    # m2: sheds stand by a rule of their own
 LOOKS = ("molndal", "parkgatan", "flojelbergsgatan")  # files in src/buildings/districts/ whose rows [x, z, 'look', height in dm] change what the data says
+LOWER = {(2746, 3646), (2745, 3659), (2785, 3724), (2821, 3790)}  # their middles, m; the looks have `street`
 LEAST = 0.5   # m that a house has to stand too low
 
 
@@ -49,7 +51,7 @@ def main(data="public/data"):
             more = [int(j) for j in near.query(houses[k][0].buffer(0.2)) if h < LOW and j not in whole and houses[j][1] == h and houses[k][0].buffer(0.2).intersection(houses[j][0]).area > 0.4]  # 0.4 m2: 2 m of wall
             whole.update(more), look.extend(more)
         floor = max(houses[k][4] for k in whole)
-        if floor > base + LEAST:
+        if floor > base + LEAST and (round(x), round(-y)) not in LOWER:
             rows.append(f"[{round(x)}, {round(-y)}, {floor:.1f}]")
     lines = [", ".join(rows[k:k + 8]) for k in range(0, len(rows), 8)]
     (HERE.parent / "src/buildings/districts/floors-molndal.js").write_text(
