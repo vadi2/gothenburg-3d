@@ -1,11 +1,14 @@
-// Kallebäck's building site: hoarding, heaps of gravel, containers and cabins, and the long planted beds on the paving east of it.
+// Kallebäck's building site: hoarding, heaps of gravel, containers and cabins, the long planted beds on the paving east of it, and what grows in the
+// courtyard behind them.
 // Places off the aerial photo of 2025, heights and colours of the walls guessed. Its ground is in yards/kalleback-site.js, drawn by pitches.js.
 import { BoxGeometry, Color, ConeGeometry, Float32BufferAttribute, IcosahedronGeometry, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { pointInRing } from '../core/geo.js';
 import { corners } from '../yards/kalleback-court.js';
+import { RING_BEDS, RING_BOXES, RING_PLAY } from '../yards/kalleback-ring.js';
 import { BEDS, CABINS, CONTAINERS, HEAPS, SITE } from '../yards/kalleback-site.js';
 
-const BOARDS = '#b3a88f', GRAVEL = ['#7c776b', '#756c5d'], CABIN = '#a9aba6', FELT = '#5d6266', PANE = '#23282c', RUST = '#7a4a35', SOIL = '#5f5143', LEAVES = ['#55703c', '#647f45'];
+const BOARDS = '#b3a88f', GRAVEL = ['#7c776b', '#756c5d'], CABIN = '#a9aba6', FELT = '#5d6266', PANE = '#23282c', RUST = '#7a4a35', SOIL = '#5f5143', PLANKS = '#a08a68', LEAVES = ['#55703c', '#647f45'];
 const PIECE = 2.4, HIGH = 2; // m, of the hoarding
 
 export default {
@@ -55,6 +58,20 @@ export default {
       const foot = block(x, z, rot, long, 2, 0.4, RUST), c = Math.cos(rot), s = Math.sin(rot);
       add(new BoxGeometry(long - 0.1, 0.1, 1.9), SOIL, x, foot + 0.4, z, rot);
       for (let u = 0.7 - long / 2, k = 0; u < long / 2; u += 0.9, k++) add(new IcosahedronGeometry(0.4 + 0.07 * (k % 4), 1), LEAVES[k % 2], x + u * c, foot + 0.6, z - u * s, k);
+    }
+
+    for (const [i, bed] of RING_BEDS.entries()) {
+      const xs = bed.map((p) => p[0]), zs = bed.map((p) => p[1]);
+      for (let x = Math.min(...xs) + 0.5, k = i; x < Math.max(...xs); x += 1.1) for (let z = Math.min(...zs) + 0.5; z < Math.max(...zs); z += 1.1, k++) {
+        const px = x + 0.3 * Math.sin(7 * k), pz = z + 0.3 * Math.cos(5 * k); // no straight rows
+        if (!pointInRing(px, pz, bed.flat()) || Math.hypot(px - RING_PLAY[0], pz - RING_PLAY[1]) < RING_PLAY[2] + 0.4 || ctx.blockedAt(px, pz)) continue;
+        add(new IcosahedronGeometry(0.32 + 0.09 * (k % 4), 1), LEAVES[k % 2], px, ctx.heightAt(px, pz) + 0.2, pz, k);
+      }
+    }
+    for (const [ax, az, bx, bz, n] of RING_BOXES) for (let k = 0; k < n; k++) {
+      const x = ax + ((bx - ax) * k) / (n - 1), z = az + ((bz - az) * k) / (n - 1), rot = -Math.atan2(bz - az, bx - ax), y = ctx.heightAt(x, z);
+      add(new BoxGeometry(0.8, 0.7, 1.2), PLANKS, x, y + 0.1, z, rot);
+      add(new BoxGeometry(0.7, 0.1, 1.1), SOIL, x, y + 0.42, z, rot);
     }
 
     const mesh = new Mesh(mergeGeometries(parts), new MeshLambertMaterial({ vertexColors: true }));
