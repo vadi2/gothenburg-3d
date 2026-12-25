@@ -146,6 +146,7 @@ import * as stigberget from './stigberget.js';
 import * as toltorp from './toltorp.js';
 import * as toltorpWest from './toltorp-west.js';
 import * as toltorpWestSlopes from './toltorp-west-slopes.js';
+import * as toltorpEdge from './toltorp-edge.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as vastraTorpa from './vastra-torpa.js';
@@ -282,6 +283,7 @@ const DISTRICTS = [
   toltorp,
   toltorpWest,
   toltorpWestSlopes, // heights and doors only, for the houses of the table above
+  toltorpEdge,
   valhalla,
   parks,
   wieselgren,

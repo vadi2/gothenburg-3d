@@ -50,7 +50,7 @@ def main(data="public/data"):
     for kind, name in enumerate(("asphalt", "slabs")):
         whole = shapely.union_all([shape(r) for r in traced[name]]) - taken
         taken |= whole.buffer(HOUSE)
-        for p in shapely.get_parts(shapely.simplify(whole.buffer(-1, join_style="mitre").buffer(1, join_style="mitre"), 1.5)):
+        for p in shapely.get_parts(shapely.normalize(shapely.simplify(whole.buffer(-1, join_style="mitre").buffer(1, join_style="mitre"), 1.5))):  # normal: else every piece begins at another corner after a change to one
             if p.geom_type == "Polygon" and p.area > LEAST:
                 row = [kind, dm(p.exterior), *(dm(r) for r in p.interiors if shapely.Polygon(r).area > 100)]
                 if all(shape(r).geom_type == "Polygon" for r in row[1:]):
