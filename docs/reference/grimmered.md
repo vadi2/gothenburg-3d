@@ -54,7 +54,7 @@ Every home of 45 m² or more, 549 of them, was compared with the aerial photo of
 
 ## Houses on the slopes (north of z 3650)
 The game's ground has one height every 16 m, and beside a steep drop it lies up to 5 m lower than the city's laser scan, so houses sank to their eaves.
-- **Measured:** 93 houses that stood 0.5 to 3 m too low, and 18 parts built onto houses, now begin where the survey has them: the eaves above the sea (Baskarta) less the height of the walls (`pipeline/house_floors.py`, `floors-grimmered.js`), but no
+- **Measured:** 89 houses that stood 0.5 to 3 m too low, and 18 parts built onto houses, now begin where the survey has them: the eaves above the sea (Baskarta) less the height of the walls (`pipeline/house_floors.py`, `floors-grimmered.js`), but no
   higher than the game's ground on their high side. About 20 of them stay 0.3 to 2 m low for that reason. Where the game's ground is too high, a house stays on that ground.
 - Half of them stood too low for another reason: `measure_heights.py` counts from the high corner when a house is under 3 m, `extrude.js` did not.
 - **Seen in the photo of 2025:** the house at -3639,3363 has been lengthened to the north-east since the survey, and the one at -3676,3356 has a low dark wing on its west side (its height of 2.8 m is a guess).
@@ -66,8 +66,8 @@ The game's ground has one height every 16 m, and beside a steep drop it lies up 
 - **Workshops round -4059,3190:** two units end to end, each under a low roof of grey sheet with its ridge along the house. The eaves of the south-western one lie 1.5 m higher (**measured**, Baskarta), and a flat store
   stands at the north end (its height a guess). The long house at -4099,3240 has a low purple-brown roof. The one at -4016,3159 is as before, but its walls were an office's glass. The slopes and the colours of all walls are **guesses**.
 - **Asphalt** from house to house, traced off the photo of 2025. West of x -4100 it is a guess: no picture was fetched there. The vans on gravel south of the long workshop at -4020,3155 are not there yet.
-- **Sports hall, -3851,3265:** a wide low roof planted with moss or stonecrop, the ridge north to south, and lower flat rooms on its west side, the eaves 0.5 m lower (**measured**).
-- **Dark roofs:** 191 roofs of dark grey tiles, slate or felt, 63 of them on villas, were nearly black in the game, because `extrude.js` takes a quarter off every grey. They get a paler grey here (`paler` in `grimmered-solar.js`).
+- **Sports hall, -3851,3265:** a wide low roof planted with moss or stonecrop, the ridge north to south, and flat rooms on its west side whose eaves lie about 3 m lower (**measured**, Baskarta).
+- **Dark roofs:** 172 roofs of dark grey tiles, slate or felt, 62 of them on villas, were nearly black in the game, because `extrude.js` takes a quarter off every grey. They get a paler grey here (`paler` in `grimmered-solar.js`).
 
 ## Between the houses
 Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the plots, and the lines lie on the aerial photo to within a few decimetres: 39 km of fences,

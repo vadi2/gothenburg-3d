@@ -1,6 +1,8 @@
 // Solar panels on the roofs of Grimmered north of z 3650, and the roofs whose colour roof_colours.py read wrong, because panels, a white gable or a terrace were read with the tiles.
 // Both seen in the city's aerial photo of 2025, tile by tile (docs/reference/grimmered.md).
 import FLOORS from './floors-grimmered.js';
+import { inside } from '../shapes.js';
+import { DISTRICTS } from '../../ui/map/districts.js';
 import { boxMiddle, houseAt } from './settle.js';
 
 export const LOOKS = {};
@@ -40,6 +42,8 @@ const COLOURS = [
 
 const FLAT = [-3757, 3389]; // the garage beside a front door; the photo shows level sheet, and a gabled roof would cut through that door
 
+const RING = DISTRICTS.find(([name]) => name === 'Grimmered')[1];
+
 /** A dark grey roof, paler: extrude.js takes a quarter off every grey, which is right for sheet in full sun and turns slate and black tiles black. Other colours stay. */
 export function paler(hex) {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), most = Math.max(...c), l = (most + Math.min(...c)) / 510;
@@ -51,9 +55,9 @@ export function paler(hex) {
 export function settle(buildings) {
   const panels = new Map(PANELS.map(([x, z, text]) => [`${x},${z}`, text]));
   for (const b of buildings) {
-    const x = b.r[0][0] / 10, z = -b.r[0][1] / 10;
-    if (x < -4120 || x > -3080 || z < 3020 || z > 3660) continue;
-    const text = panels.get(boxMiddle(b.r[0]).map(Math.round).join()), floor = houseAt(FLOORS, b.r[0]), colour = houseAt(COLOURS, b.r[0]);
+    const [x, z] = boxMiddle(b.r[0]);
+    if (z > 3650 || !inside(RING, x, z)) continue;
+    const text = panels.get(`${Math.round(x)},${Math.round(z)}`), floor = houseAt(FLOORS, b.r[0]), colour = houseAt(COLOURS, b.r[0]);
     b.dips = 1; // the villas stand on slopes
     if (floor) b.floor = floor[2];
     if (text) b.solar = text;

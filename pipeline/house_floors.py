@@ -4,7 +4,7 @@ The game's ground has one height every 16 m, so beside a steep drop it can lie m
 eaves in metres above the sea: less the height of the walls, that is where the walls begin, but no higher than the game's ground on the high side of the house. Read by the code of a district, which sets `b.floor` (see extrude.js).
 Usage: python3 -I pipeline/house_floors.py data-raw public/data   (downloads as measure_heights.py does; run it again after a change of heights.json or the ground)
 """
-import json, pathlib, sys
+import json, pathlib, re, sys
 
 import shapely
 
@@ -12,10 +12,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import measure_heights
 from build_rocks import ground
 
-AREAS = {"grimmered": (-4120, 3020, -3080, 3660)}  # x and z, from and to, m: the first corner of a house decides. Each area gets a file floors-<name>.js
+AREAS = {"grimmered": ("Grimmered", 3020, 3650)}  # the district in src/ui/map/districts.js and z from and to, m: the middle of a house decides. Each area gets a file floors-<name>.js
 QUAY = 2.0   # m above the sea that is y = 0 in the game, as in build_terrain.py
 LEAST = 0.5  # m that a house has to stand too low
-RAISED = {(-3130, 3539), (-3155, 3640)}  # houses that a table in src/buildings/districts/ gives another height than buildings.json: they stand well
 
 
 def begins(h, lo, hi):
@@ -29,8 +28,11 @@ def begins(h, lo, hi):
 def main(raw, data):
     data = pathlib.Path(data)
     at, every = ground(data), json.loads((data / "buildings.json").read_text())["buildings"]
-    for name, (x0, z0, x1, z1) in AREAS.items():
-        houses = [b for b in every if b.get("e") and x0 < b["r"][0][0] / 10 < x1 and z0 < -b["r"][0][1] / 10 < z1]
+    outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", pathlib.Path("src/ui/map/districts.js").read_text()))
+    for name, (district, north, south) in AREAS.items():
+        v = [int(n) for n in outlines[district].split(",")]
+        land = shapely.Polygon([(x, -z) for x, z in zip(v[::2], v[1::2])]) & shapely.box(min(v), -south, max(v), -north)
+        houses = [b for b in every if b.get("e") and land.contains(shapely.Point(*(v / 10 for v in measure_heights.middle(b))))]
         shapes = [measure_heights.outline(b) for b in houses]
         ends = []  # the lowest and the highest ground at the corners of each
         for b in houses:
@@ -43,7 +45,7 @@ def main(raw, data):
             b, (lo, hi), annexe = houses[i], ends[i], houses[i].get("c") == "annexe"
             x, y = measure_heights.middle(b)
             place = round(x / 10), round(-y / 10)
-            if place in RAISED or shapes[i].area < measure_heights.HUT and not annexe:  # small sheds stand by a rule of their own
+            if shapes[i].area < measure_heights.HUT and not annexe:  # small sheds stand by a rule of their own
                 continue
             if annexe:  # a part of a house goes up as far as the house does
                 hi = max(ends[k][1] for k in near.query(shapes[i], "dwithin", 0.3))
