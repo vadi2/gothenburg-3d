@@ -17,6 +17,8 @@ function chess(x, z, turn) {
 
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. What comes later lies on top. */
 export const BRUNNSBO_GROUND = [
+  ['asphalt', [[430.3, -2369.9], [388.1, -2320.5], [391, -2318], [412.5, -2342.4], [434.6, -2366.2]]], // before the garages by Romangatan, to the kerb
+  ['asphalt', [[385, -2316.7], [341, -2264.3], [343.5, -2262.1], [387.5, -2314.4]]],
   ['mud', disc(50.2, -2507.4, 11.8)], // Brunnsboskolan: the round pit, bushes round it
   ['sand', disc(50.2, -2507.4, 9.5)],
   ['concrete', [[38.8, -2504.4], [49, -2508.4], [52.5, -2519.2], [53.7, -2519], [50.1, -2508], [48.6, -2494.6], [47.3, -2494.8], [48.6, -2507.1], [39, -2503.5]]], // the ways through it
