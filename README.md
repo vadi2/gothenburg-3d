@@ -35,6 +35,7 @@ python3 -I pipeline/extract_overture.py data-raw
 python3 -I pipeline/extract_layout.py data-raw                # tags of streets from OpenStreetMap, kerbs from the city's base map
 python3 -I pipeline/build_city.py data-raw public/data
 python3 -I pipeline/street_setts.py data-raw public/data     # which streets are of granite setts or concrete pavers, from OpenStreetMap; build_city.py does it too
+python3 -I pipeline/busways.py data-raw public/data         # which service roads only buses use, and how wide they are; build_city.py does it too
 python3 -I pipeline/no_pavements.py data-raw public/data    # which streets have no pavement, on which side, from OpenStreetMap; build_city.py does it too
 python3 -I pipeline/wire_poles.py data-raw                  # wooden poles with electric wires from the city's base map, for the places listed in the script
 python3 -I pipeline/build_rocks.py data-raw public/data
@@ -121,6 +122,7 @@ python3 -I pipeline/garden_ground.py data-raw public/data   # lawn in place of p
 python3 -I pipeline/johanneberg_ground.py public/data        # three places in Landala and Johanneberg it cannot see: two building sites that are none, a court
 python3 -I pipeline/entrances.py data-raw                    # doors that OpenStreetMap has mapped, for the districts in src/buildings/districts/entrances-mapped.js
 python3 -I pipeline/yards_east.py public/data               # gardens and school yards in Överås and Kärralund; after build_terrain.py and car_park_ground.py
+python3 -I pipeline/gravel_tone.py data-raw public/data      # which gravel yards are grey, from the city's aerial photo of 2025; after every script that lays gravel
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
 ```
 The game loads small binary copies (`public/data/*.bin`); `npm run build` and `npm run dev` make those of the map layers when they start, with `pipeline/pack.py`.
