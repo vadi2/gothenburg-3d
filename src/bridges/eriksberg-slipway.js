@@ -63,6 +63,7 @@ export function drawOldSlope(structure, bar, ground) {
     const P = (j, l) => on(mix(west(j / ROWS), east(j / ROWS), l / STRIPS)), run = Math.floor((i + 3 * hash(k, 1, 1)) / 4); // cast in long strips, each piece in its own grey
     put([P(i, k), P(i, k + 1), P(i + 1, k + 1), P(i + 1, k)], ['slip', 'worn', 'pier', 'concrete', 'worn', 'slip'][Math.floor(6 * hash(run, k, 2))]);
   }
+  for (let k = 0; k < STRIPS; k++) { const [a, b] = [mix(NW, NE, k / STRIPS), mix(NW, NE, (k + 1) / STRIPS)]; put([on(a, -0.4), on(b, -0.4), on(b), on(a)], 'worn'); } // its upper edge: the drawn ground lies a little lower
   bar(structure, deep, ...RED, 2.8, 0, 0.05, 'red');
   for (const [a, b, c] of BEAMS) { bar(structure, deep, a, b, 1.4, 0, 0.32, 'concrete'); bar(structure, deep, b, c, 1.8, 0, 0.5, 'pier'); }
   for (const [a, b] of [...pairs(BESIDE), ...pairs(ACROSS)]) bar(structure, deep, a, b, 0.5, 0, LOW, 'worn');
@@ -74,7 +75,7 @@ export function drawOldSlope(structure, bar, ground) {
     put([on(a, -0.2), on(b, -0.2), top(b, UP), top(a, UP)], 'slip');
     put([top(away(a, -IN), UP), top(away(b, -IN), UP), top(b, UP), top(a, UP)], 'slab');
     put([top(away(a, -IN), -0.1), top(away(b, -IN), -0.1), top(away(b, -IN), UP), top(away(a, -IN), UP)], 'slab');
-    put([top(c, -UNDER), top(d, -UNDER), top(d, UP), top(c, UP)], 'slab');
+    put([top(c, -UNDER), top(d, -UNDER), top(d, UP), top(c, UP)], 'concrete');
     put([top(away(c, BACK), -UNDER), top(away(d, BACK), -UNDER), top(d, -UNDER), top(c, -UNDER)], 'shade');
     put([on(away(c, BACK), -0.3), on(away(d, BACK), -0.3), top(away(d, BACK), -UNDER), top(away(c, BACK), -UNDER)], 'shade');
     put([on(c), on(d), on(away(d, BACK)), on(away(c, BACK))], 'shade');
@@ -89,12 +90,12 @@ export function drawOldSlope(structure, bar, ground) {
   // The pier: pale slabs, and ten upright panels in a row.
   for (let r = 0; r + 1 < PIER.length; r++) for (let j = 0, n = r ? 11 : 6; j < n; j++) for (let k = 0; k < 3; k++) {
     const P = (s, t) => top(mix(mix(PIER[r][0], PIER[r + 1][0], s), mix(PIER[r][1], PIER[r + 1][1], s), t), 0.06);
-    put([P(j / n, k / 3), P(j / n, (k + 1) / 3), P((j + 1) / n, (k + 1) / 3), P((j + 1) / n, k / 3)], 'slab');
+    put([P(j / n, k / 3), P(j / n, (k + 1) / 3), P((j + 1) / n, (k + 1) / 3), P((j + 1) / n, k / 3)], 'concrete');
   }
   for (const [x, z] of PANELS) {
     const h = PANEL.half, a = [x - h, z], b = [x + h, z];
     bar(structure, ground, [x - h - 0.1, z], [x + h + 0.1, z], 0.45, 0, 0.2, 'concrete');
-    bar(structure, ground, a, b, 0.07, 0.2, PANEL.high, 'steel');
+    bar(structure, ground, a, b, 0.07, 0.2, PANEL.high, 'pier');
   }
 }
 /** Where terrain-grass.js must not see green: triangles over the slope and the pier, [x, y, z, ...]. */

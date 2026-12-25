@@ -4,7 +4,7 @@ From the city's aerial photos of 2019, 2021, 2023 and 2025 (Ortofoto) and its la
 No photo from street level was found. `src/bridges/eriksberg-slipway.js`; cameras: -3322,955 looking south; -3318,1060 from the water; -3280,965 the pocket.
 
 - **The slope** is about 33 m wide and 60 m long, bare worn concrete cast in long strips along the fall, in greys from dark to nearly white. It falls from
-  2.5 m above the sea by the path to 1.2 m after 25 m, then hardly at all (0.8 m), and steeply again at the shore. No railing stands on it.
+  2.5 m above the sea by the path to 1.2 m after 25 m, then hardly at all (0.8 m), and steeply again at the shore.
 - **Two raised beams** run down its middle, 6 m apart, 1.4 m wide and wider further down; short low walls stand beside their upper halves. Two low walls lie across the
   slope 10 m from the water. How high all these are is a guess (a).
 - **A red strip**, 3 m wide and 40 m long, lies along the street. What it is could not be seen; in the game it is a flat red floor (a). The city's survey has three low fences on it.
