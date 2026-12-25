@@ -26,7 +26,7 @@ const HOUSES = {
 
 // Roofs of more than one ridge, in the words of ../gables.js: x, z, words.
 const ROOFS = [
-  [1102.95, 4176, '~0.42 Hip W'],
+  [1102.95, 4176, '~0.42 W'],
   [1318.05, 4311.2, 'W'], [1336.5, 4328.15, 'W'], // a wing towards the rock
 ];
 

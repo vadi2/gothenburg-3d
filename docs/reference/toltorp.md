@@ -44,11 +44,11 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
 - **The villas (385,3805), (820,3613) and (926,3320)** are cut along the edges of their roofs (`pipeline/blocks/toltorp_villas.py`).
 - **Beyond the southern edge** (x 690 to 1010, z 4140 to 4330): 64 houses in place of the plain boxes of `outskirts.js`, outlines off the map and the photo of 2021 (`pipeline/toltorp-edge.json`, looks in
   `src/buildings/districts/toltorp-edge.js`): five rows of terraces with flat grey roofs and white edges, their stores between the front yards, ten brick houses with a wing round a garden, their roof
-  edges and canopies green as copper, and fifteen villas with six sheds and garages. South of about z 4305 six plain boxes
+  edges and canopies green as copper, and fifteen villas with six sheds and garages. South of about z 4305 five plain boxes
   are left west of x 1000.
 - **The same east of x 1000** (x 1000 to 1400, z 4140 to 4405): 35 houses (`pipeline/toltorp-south-edge.json`, looks in `src/buildings/districts/toltorp-south-edge.js`), outlines, wings and roof colours off the photos of
-  2017 and 2021: the preschool south-east of the brick school, three wings side by side under hipped roofs of orange tiles, with its three stores; eight more of the brick houses round a garden, with three sheds; and 18 villas
-  along the road under the rock and south of it, with their garages and sheds. The photo of 2021 goes on beyond z 4400, so the boxes left east of x 1000 (twelve, from z 4316) could still be drawn from it.
+  2017 and 2021: the preschool south-east of the brick school, three wings side by side under hipped roofs of orange tiles, with its three stores; eight more of the brick houses round a garden, with three sheds; and 16 villas
+  along the road under the rock and south of it, with their garages and sheds. The photo of 2021 goes on beyond z 4400, so the seven boxes left there (from z 4316) could still be drawn from it.
 - **The gardens of the western half** (x 0 to 1000, less Guldheden and Änggården), traced by eye off the photo of 2021 (`pipeline/toltorp-yards.json`, laid by `pipeline/toltorp_yards.py`): 159 walls, 263 fences,
   219 hedges, 318 pieces of asphalt (drives and yards), 263 of slabs, 15 pools. Good to about a metre. Under trees and in the shade of houses there may be more. Toltorpsskolan's
   schoolyard and the sand of its playground are in `pipeline/asphalt_yards.py`, its caged ball court of green turf (912,4131) in `pipeline/pitches.py`.
@@ -80,7 +80,7 @@ shows those; where on the wall is a guess.
 - The heights of 48 villas on slopes (`src/buildings/districts/toltorp-west-slopes.js`): the map's one floor, or little more, left them less than 2.2 m of wall on the upper side; they have about 2.5 m there now.
   From the air each shows a full floor on that side, how high it is does not show.
 - Beyond the edge: every height, the roof colours south of z 4300, the walls of the terraces (pale render) and of the villas (white), and where the brick houses have their doors. The red-brown brick shows on their ends in the photo.
-- East of x 1000 beyond the edge: every height (the preschool 3.2 m to the eaves, villas 4.6 to 5.4 m), and every wall: the preschool's pale beige, the villas' white wood, the brick of the eight houses as on their neighbours to the west.
+- East of x 1000 beyond the edge: every height (the preschool 3.2 m to the eaves, villas 4.2 to 5.4 m), and every wall: the preschool's pale beige, the villas' white wood, the brick of the eight houses as on their neighbours to the west.
 - Toltorp's gardens: the walls' height (0.6 m), the look of every fence (the game's own choice), and which pale paving is of slabs and which of asphalt.
 
 ## Heights
