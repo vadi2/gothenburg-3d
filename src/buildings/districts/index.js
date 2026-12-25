@@ -17,6 +17,7 @@ import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
 import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
+import * as bjorkekarrTops from './bjorkekarr-tops.js';
 import * as easternEdge from './eastern-edge.js';
 import * as bjorkekarrVillasEast from './bjorkekarr-villas-east.js';
 import * as easternEstates from './eastern-estates.js';
@@ -83,6 +84,7 @@ import * as engelbrektsgatan from './engelbrektsgatan.js';
 import * as hokegardsgatan from './hokegardsgatan.js';
 import * as toltorpTerraces from './toltorp-terraces.js';
 import * as poolRing from './pool-ring.js';
+import * as toltorpSlope from './toltorp-slope.js';
 import * as hotelHeden from './hotel-heden.js';
 import * as skanegatan from './skanegatan.js';
 import * as lorensbergsgatan from './lorensbergsgatan.js';
@@ -228,6 +230,7 @@ const DISTRICTS = [
   easternEstates, // beyond the map, in a list of their own
   harlanda,
   kalltorp,
+  bjorkekarrTops, // after Kålltorp, which sets what stands on its own roofs
   karlJohanstorget,
   majornaSlopes,
   stigbergstorget,
@@ -309,6 +312,7 @@ const DISTRICTS = [
   hokegardsgatan,
   toltorpTerraces,
   poolRing,
+  toltorpSlope,
   toltorp,
   toltorpWest,
   toltorpWestSlopes, // only heights, for villas on slopes

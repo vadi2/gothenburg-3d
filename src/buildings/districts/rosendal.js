@@ -6,6 +6,7 @@ import { settleHouses } from './settle.js';
 
 const YELLOWS = ['#d9942c', '#dfa03c', '#cf8a28', '#e3a94a'], GREY = '#646b70'; // enamelled panels, each a little different; galleries and balconies of planks
 /** Flats in render or brick under tiles. */
+const BROWN = '#927b5c';
 const flats = (walls, more) => ({ style: LAMELLA, walls, roof: 'gabled', tiles: 1, ...more });
 /** The long houses of Östra Torpa: red brick. `glass`: [east, north], the side with the balconies, two and two beside each other about every 11 m, one at each end, and glass over the topmost.
  * On the other slope small white dormers, about every 3.3 m. */
@@ -58,10 +59,9 @@ export const LOOKS = {
   rosDark: { style: MODERN, walls: ['#8b8f90'], roof: 'flat', hall: 1 }, rosNursery: { style: LAMELLA, plain: 1, walls: ['#8f5a48'], brick: 1, roof: 'flat', cap: '#4d5458' },
   rosWestern: flats(['#c9ad74', '#c4a66b'], { brick: 1, balcony: { cols: ['#e2e1db'], every: 3, from: 1, min: 12, to: [0, -1] } }),
   rosRender: flats(['#e5dcc2', '#e3d8bd', '#e7e5dd', '#dccfae'], { balcony: { cols: ['#e2e1db'], every: 3, from: 1, min: 12, to: [0, -1] } }),
-  // The slope west of the students: two houses unfinished in the photo of 2025, and an older bent one. The rest is in eastern-edge.js
+  // The slope west of the students: two houses unfinished in the photo of 2025. The rest is in eastern-edge.js
   rosUnfinished: { style: LAMELLA, walls: ['#cdc5b6'], brick: 1, roof: 'flat', balcony: { cols: ['#c9cdcf'], every: 3, from: 1, min: 14 } },
-  rosBend: { style: LAMELLA, walls: ['#e4d3a3'], roof: 'gabled', tiles: 1, wings: 1, pitch: 0.3, felt: '#454d55', balcony: { cols: ['#d8d6cd'], every: 3, from: 1, min: 14, to: [1, -1] } },
-  rosTerrace: flats(['#e6e3da', '#e2d9c2'], { plain: 1 }),
+  rosTerrace: flats(['#e6e3da', '#e2d9c2'], { plain: 1, lights: 0 }),
   rosBoardsWhite: { style: WOOD, walls: ['#e9e7df', '#e4e2da'], roof: 'gabled' }, rosBoardsYellow: { style: WOOD, walls: ['#e3cf98', '#dcc58a'], roof: 'gabled' }, rosBoardsRed: { style: WOOD, walls: ['#8d4a3d', '#844437'], roof: 'gabled' },
   rosBoardsGrey: { style: WOOD, walls: ['#a9afad', '#8ea3b4'], roof: 'gabled' }, rosBoardsGreen: { style: WOOD, walls: ['#7b8a72', '#6d5646'], roof: 'gabled' },
   rosWhite: { style: LAMELLA, plain: 1, walls: ['#e9e7df', '#e4e2da', '#ecebe4', '#e0ddd2'], roof: 'gabled', eaves: 0.4 },
@@ -85,9 +85,9 @@ const HOUSES = [
   [4203, -829, 'rosDark'], [4299, -782, 'rosNursery'],
   // Two that were not finished in the photo of 2025: their heights are a guess from the house opposite; the finished ones are in eastern-edge.js. The two rendered ones under tiles and the bent one are older.
   [4100, -1012, 'rosUnfinished', 140], [4081, -964, 'rosUnfinished', 140],
-  [4142, -784, 'rosRender'], [4171, -754, 'rosRender'], [4183, -893, 'rosBend'],
-  // Terraces at Sågmästaregatan, 1954.
-  [4368, -642, 'rosTerrace'], [4393, -616, 'rosTerrace'], [4423, -599, 'rosTerrace'], [4453, -584, 'rosTerrace'],
+  [4142, -784, 'rosRender'], [4171, -754, 'rosRender'],
+  // Terraces at Sågmästaregatan, 1954. The last is one house under brown and orange tiles.
+  [4368, -642, 'rosTerrace', 0, 0, BROWN], [4393, -616, 'rosTerrace', 0, 0, BROWN], [4423, -599, 'rosTerrace', 0, 0, BROWN], [4457.5, -591.8, 'rosTerrace', 0, 0, BROWN], [4447.1, -571.4, 'rosTerrace', 0, 0, '#c4744a'],
 ];
 
 const STRIP = [4060, 1910, 4640, 1910, 4640, -200, 4060, -200], SMALL = 260, HIGHEST = 95; // metres east and north; m2, dm
