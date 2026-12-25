@@ -37,7 +37,7 @@ export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, fa
   const e = ctx.buildings.entrances;
   for (let i = 0; i < e.length; i += 2) { if (!(i % 4000)) yield; if (Math.hypot(e[i], e[i + 1]) > far) doors.insert([e[i], e[i + 1]], e[i], e[i + 1], e[i], e[i + 1]); }
 
-  const toBox = ([a, b, c, d], x, z) => Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - z, 0, z - d));
+  const toBox = (b, x, z) => { const u = Math.max(b[0] - x, 0, x - b[2]), v = Math.max(b[1] - z, 0, z - b[3]); return Math.sqrt(u * u + v * v); };
   /** The house whose plot x, z lies on, seen from a street with the plots in direction nx, nz. */
   const owner = (x, z, nx, nz) => {
     let best = null, least = DEPTH;
@@ -48,7 +48,7 @@ export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, fa
     return best && least > FRONT && paved(x + nx, z + nz) ? null : best;
   };
   /** Is there something to walk or drive to straight behind x, z? */
-  const opening = (grid, x, z, nx, nz, half) => grid.near(x, z, DEPTH).some(([a, b]) => { const u = (a - x) * nx + (b - z) * nz; return u > -1 && u < DEPTH && Math.abs((b - z) * nx - (a - x) * nz) < half; });
+  const opening = (grid, x, z, nx, nz, half) => grid.near(x, z, DEPTH).some((q) => { const a = q[0] - x, b = q[1] - z, u = a * nx + b * nz; return u > -1 && u < DEPTH && Math.abs(b * nx - a * nz) < half; });
 
   /** One row after the other wherever what(m) names a house, from 0 to L metres along a line. */
   const along = (ax, az, dx, dz, L, what, sort, turn = 1) => {
@@ -82,7 +82,7 @@ export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, fa
           const v = owner(x, z, nx, nz);
           if (v && last && v !== last) borders.push([x, z, hash(v.x + last.x, v.z + last.z, 35) < 0.5 ? v : last]);
           last = v;
-          if (!v?.kind || !free(x, z) || crowded(x, z, 0.9) || ctx.blockedAt(x + nx * 0.9, z + nz * 0.9)) return null;
+          if (!v?.kind || !free(x, z) || (v.kind !== 'surveyed' && crowded(x, z, 0.9)) || ctx.blockedAt(x + nx * 0.9, z + nz * 0.9)) return null;
           const beside = Math.abs(((x - v.x) * dx + (z - v.z) * dz) * v.drive - v.half - DRIVE);
           if (beside < STEP && !(v.way?.off <= beside)) v.way = { x, z, nx, nz, off: beside }; // gardens.js lays a drive there
           if (beside < DRIVE) return null;

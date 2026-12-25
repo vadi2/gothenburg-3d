@@ -13,6 +13,15 @@ import * as egnahem from './egnahem.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
+import * as danaplatsen from './danaplatsen.js';
+import * as kubhusen from './kubhusen.js';
+import * as oddHouses from './odd-houses.js';
+import * as ovreEriksberg from './ovre-eriksberg.js';
+import * as farjenas from './farjenas.js';
+import * as sannegardSlabs from './sannegard-slabs.js';
+import * as schoolsWest from './schools-west.js';
+import * as smallRows from './small-rows.js';
+import * as tolered from './tolered.js';
 import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
@@ -32,13 +41,17 @@ import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as kyrkbyn from './kyrkbyn.js';
 import * as landala from './landala.js';
+import * as landalaTown from './landala-town.js';
 import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
+import * as johannebergNorth from './johanneberg-north.js';
+import * as johannebergRoofs from './johanneberg-roofs.js';
 import * as krokslatt from './krokslatt.js';
 import * as langangen from './langangen.js';
 import * as kungSverre from './kung-sverre.js';
 import * as kiosks from './kiosks.js';
 import * as vallgraven from './vallgraven.js';
+import * as kvarteretJohanna from './johanna.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -58,6 +71,7 @@ import * as molndal from './molndal.js';
 import * as majorna from './majorna.js';
 import * as majornaParts from './majorna-parts.js';
 import * as lunden from './lunden.js';
+import * as lundenHill from './lundenHill.js';
 import * as lundenPark from './lundenPark.js';
 import * as newTown from './new-town.js';
 import * as fiskhamnen from './fiskhamnen.js';
@@ -75,6 +89,7 @@ import * as karralund from './karralund.js';
 import * as parkgatan from './parkgatan.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
+import * as rosendal from './rosendal.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
@@ -110,6 +125,16 @@ const DISTRICTS = [
   eklandagatan,
   eriksberg,
   eriksbergDocks,
+  torpa, // before Gamlestaden, which also has a look for two of its houses
+  danaplatsen,
+  kubhusen,
+  oddHouses,
+  ovreEriksberg,
+  farjenas,
+  sannegardSlabs,
+  schoolsWest,
+  smallRows,
+  tolered,
   gamlestaden,
   garda,
   graberget,
@@ -122,6 +147,8 @@ const DISTRICTS = [
   karlJohanstorget,
   jattesten,
   johanneberg,
+  johannebergNorth,
+  johannebergRoofs,
   kalleback,
   kallebackOffice,
   kallebackHill,
@@ -132,10 +159,12 @@ const DISTRICTS = [
   kyrkbyn,
   kiosks,
   vallgraven,
+  kvarteretJohanna,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
   sannegard,
   landala,
+  landalaTown,
   langangen,
   langgatorna,
   pustervik,
@@ -144,6 +173,7 @@ const DISTRICTS = [
   majornaParts,
   linnegatan,
   lunden,
+  lundenHill,
   lundenPark,
   olivedal,
   fiskhamnen,
@@ -163,6 +193,7 @@ const DISTRICTS = [
   parkgatan,
   molndal,
   ringon,
+  rosendal,
   sandarna,
   skarPairs, // only turns ridges
   skarSouth,
@@ -173,7 +204,6 @@ const DISTRICTS = [
   skeppsbron,
   stigberget,
   toltorp,
-  torpa,
   valhalla,
   parks,
   wieselgren,

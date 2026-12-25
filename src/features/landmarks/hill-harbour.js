@@ -1,4 +1,4 @@
-// Göteborgs Lagerhus, Johannebergskyrkan and Landala kapell.
+// Göteborgs Lagerhus and Johannebergskyrkan. Landala kapell is in landala.js.
 // Plans follow the map outlines; the pale walls and the brown-red roof of the warehouse come from the map data.
 // Everything else (heights, roofs, materials of the churches, windows, doors, ornament) is an interpretation.
 import { C, paint } from '../../core/landmark-kit.js';
@@ -7,13 +7,11 @@ import { edges, rect } from './facade.js';
 const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre'), wood = (hex) => paint(hex, 'wood');
 const STORE = plaster('#e2cfa6'), STORE_RIB = plaster('#ead9b6'), STORE_LOW = stone('#a99f8c'), STORE_ROOF = paint('#8c6a5c', 'tile'), HATCH = wood('#3f5a4a'), HATCH_BAR = wood('#567262');
 const CLAY = brick('#9a7462'), CLAY_TRIM = stone('#d3c7b0'), PATINA = metal('#84a897');
-const RUST = brick('#94644f'), RUST_DARK = brick('#744d3d'), RUST_TRIM = stone('#cfc0a4'), SLATE = paint('#474a50', 'slate');
 const OAK = wood('#4a3424'), OAK_BAR = wood('#694a31'), LOUVRE = wood('#2c2a27'), TIN = metal('#4c5254'), IRON = '#26282a';
 
 export default [
   { name: 'Göteborgs Lagerhus', at: [-783, 562.5], origin: [-783, 562.5], heading: 128.3, door: [0, -13], build: warehouse },
   { name: 'Johannebergskyrkan', at: [810, 1793], origin: [810, 1793], heading: 22.7, door: [29, -1], hall: true, build: johanneberg },
-  { name: 'Landala kapell', at: [390.8, 1702.3], origin: [390.8, 1702.3], heading: -147, door: [15.5, 0], hall: true, build: landala },
 ];
 
 const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
@@ -79,31 +77,4 @@ function johanneberg(p, f, drop) {
   // Turret on the ridge near the entrance.
   const T = rect(16.6, 19.6, -1.4, 1.6); f.walls(T, 14.4, 20.4, PATINA); f.band(T, 20.1, 20.4, 0.25, PATINA); for (const e of edges(T)) f.row(e, 2, 17.2, 0.7, 2.3, { arch: true, glass: LOUVRE, frame: PATINA, fw: 0.1, bars: [0, 5], margin: 0.3 });
   p.lathe([[2.05, 20.4], [1.3, 21.4], [0.5, 22.4], [0.28, 25.4], [0.04, 27.4]], 8, PATINA, 18.1, 0, 0.1); p.ball(0.2, C.gold, 18.1, 27.5, 0.1); p.box(0.1, 1.3, 0.1, C.gold, 18.1, 28.2, 0.1); p.box(0.1, 0.1, 0.75, C.gold, 18.1, 28.4, 0.1);
-}
-
-/** Landala kapell: a small red brick chapel in Gothic style with stepped buttresses, pointed windows and a ridge turret. */
-function landala(p, f, drop) {
-  const hall = rect(-9.3, 10.7, -7, 7), porch = rect(10.5, 14, -3.55, 3.6), E = 7, w = { point: true, frame: RUST_TRIM, fw: 0.16, bars: [1, 4], sill: 0.18, lit: 1 };
-  const dress = (r, eave) => { f.band(r, -drop, 0.7, 0.16, C.granite); f.walls(r, 0.7, eave, RUST); f.band(r, 1.7, 1.86, 0.06, RUST_DARK); f.band(r, eave - 0.3, eave, 0.2, RUST_DARK); };
-  dress(hall, E); f.hip(-9.3, 10.7, -7, 7, E, 15.2, SLATE, { over: 0.35, end: 0, wall: RUST });
-  const [n, , s] = edges(hall);
-  for (const e of [n, s]) { f.row(e, 5, 2.4, 1.3, 3.8, w); for (let i = 0; i <= 5; i++) { const t = Math.min(Math.max((e.len * i) / 5, 0.4), e.len - 0.4), q = at(e, t); f.block(...q, 0, e.n[1], 0.84, -drop, 0.7, 0.86, C.granite); f.block(...q, 0, e.n[1], 0.7, 0.7, 3.4, 0.75, RUST); f.block(...q, 0, e.n[1], 0.8, 3.4, 3.55, 0.85, RUST_TRIM); f.block(...q, 0, e.n[1], 0.6, 3.55, 5.9, 0.42, RUST); f.block(...q, 0, e.n[1], 0.7, 5.9, 6.05, 0.5, RUST_TRIM); } }
-  // Gables: a row of blind niches climbing with the roof, corner pinnacles, a cross.
-  for (const [x, sg] of [[10.7, 1], [-9.3, -1]]) {
-    for (const z of [-5.2, 5.2]) f.window(x, z, sg, 0, 2.4, 1, 3.6, { ...w, bars: [0, 4] });
-    f.window(x, 0, sg, 0, 8.2, 1.7, 4, { ...w, bars: [2, 3] }); for (const z of [-3, 3]) f.window(x, z, sg, 0, 8, 0.7, 2, { ...w, glass: RUST_DARK, bars: [0, 0], depth: 0.12 });
-    for (const z of [-7, 7]) { p.box(0.9, 2.6, 0.9, RUST, x - sg * 0.3, 7.6, z); p.cyl(0.03, 0.72, 1.8, 4, SLATE, x - sg * 0.3, 9.8, z); }
-  }
-  p.box(0.12, 1.6, 0.12, C.gold, 10.9, 16, 0); p.box(0.12, 0.12, 0.9, C.gold, 10.9, 16.25, 0);
-  // Porch.
-  dress(porch, 4.4); f.hip(10.5, 14, -3.55, 3.6, 4.4, 8, SLATE, { over: 0.3, end: 0, wall: RUST });
-  f.window(14, 0, 1, 0, 0.4, 1.9, 3.7, { point: true, glass: OAK, frame: RUST_TRIM, fw: 0.34, out: 0.2, bars: [1, 2], bar: OAK_BAR }); p.steps(14.2, 0, 1, 0, 3.4, 0.4, 0.8);
-  for (const i of [0, 2]) f.row(edges(porch)[i], 1, 1.9, 0.8, 1.9, { ...w, bars: [1, 2] });
-  // Choir with a many-sided end.
-  const choir = [[-9.1, -3.7], [-11.7, -3.7], [-14, -1.6], [-14, 1.5], [-11.7, 3.6], [-9.1, 3.6]], g = p.grow(choir, 0.3), top = [-10.6, 10.6, 0], root = [-9.1, 10.6, 0];
-  dress(choir, 6); edges(choir).slice(0, 5).forEach((e) => f.row(e, 1, 2.3, 0.95, 2.9, { ...w, bars: [1, 3] }));
-  for (let i = 0; i < 5; i++) { const a = [g[i][0], 6, g[i][1]], b = [g[i + 1][0], 6, g[i + 1][1]]; if (i === 0) f.quad(SLATE, a, b, top, root, [0, 1, 0]); else if (i === 4) f.quad(SLATE, a, b, root, top, [0, 1, 0]); else f.tri(SLATE, a, b, top, [0, 1, 0]); }
-  // Open wooden turret on the ridge.
-  const T = rect(6, 8.2, -1.1, 1.1); f.walls(T, 13.6, 18, SLATE); f.band(T, 17.8, 18, 0.2, SLATE); for (const e of edges(T)) f.row(e, 1, 15.6, 0.9, 1.9, { point: true, glass: LOUVRE, frame: SLATE, fw: 0.1, bars: [0, 4] });
-  p.cyl(0.04, 1.75, 5.4, 4, SLATE, 7.1, 20.7, 0); p.ball(0.16, C.gold, 7.1, 23.4, 0); p.box(0.08, 1.1, 0.08, C.gold, 7.1, 24, 0); p.box(0.08, 0.08, 0.65, C.gold, 7.1, 24.15, 0);
 }

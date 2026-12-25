@@ -1,4 +1,4 @@
-// Shapes for the edges of villa plots: a picket fence and a low wall of split granite. Each piece is one metre long along z, so that
+// Shapes for the edges of plots: a picket fence, an iron railing, and low walls of split granite and of smooth blocks. Each piece is one metre long along z, so that
 // the feature can stretch it a little; colours are multiplied with that of the instance.
 import { model, box } from '../features/street-models.js';
 import { pieces, without } from './plot-look.js';
@@ -19,6 +19,19 @@ export function picketFence(THREE) {
   }
   for (const [g] of parts) without(g, ['-y']);
   return pieces(THREE, model(THREE, parts), parts, (i) => -1 - i);
+}
+
+/** An iron railing: thin uprights between two rails, and a post at the start. */
+export function railing(THREE) {
+  const iron = '#1c1e1f', parts = [[box(THREE, 0.03, 0.035, 1, 0, 0.14, 0), iron], [box(THREE, 0.03, 0.035, 1, 0, 0.94, 0), iron], [box(THREE, 0.05, 1.1, 0.05, 0, 0.45, -0.475), iron]];
+  for (let i = 1; i < 8; i++) parts.push([without(box(THREE, 0.014, 0.8, 0.014, 0, 0.54, -0.475 + i / 8), ['y']), iron]);
+  return pieces(THREE, model(THREE, parts), parts, () => 0);
+}
+
+/** A low wall of smooth grey blocks, one a metre, under flat slabs that stand out a little. */
+export function smoothWall(THREE) {
+  const parts = [[without(box(THREE, 0.28, 0.58, 0.99, 0, 0.17, 0), ['y']), '#a3a19b'], [box(THREE, 0.36, 0.08, 0.994, 0, 0.5, 0), '#b4b2ac']];
+  return pieces(THREE, model(THREE, parts), parts, (i) => i + 1);
 }
 
 /** Three courses of rough stones, no two the same, with flat ones on top. */

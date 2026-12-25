@@ -93,19 +93,44 @@ export function canopy(t) {
   quad(0, 1, 0, [[-1, h, d], [1, h, d], [1, h, 0], [-1, h, 0]]);
 }
 
-/** Floor slab with a sheet-metal front, from x = -1 to 1 along the wall and z = 0 to `d` out of it. */
+/** The sheet front of a balcony, hung clear of the slab in balconySlab(), and its floor; from x = -1 to 1 along the wall and z = 0 to `d` out of it. */
 export function balcony(t, d) {
-  const y0 = -0.15, y1 = 1, W = 2.9;
+  const y0 = 0.07, y1 = 0.93, W = 2.9, e = 0.015;
   const quad = (nx, ny, nz, L, pts) => {
     t.setNormal(nx, ny, nz);
     pts.forEach(([x, y, z], i) => t.vert(x, y, z, i === 1 || i === 2 ? L : 0, i < 2 ? 4 : 5.15, L, 9));
     t.quad();
   };
-  quad(0, 0, 1, W, [[-1, y0, d], [1, y0, d], [1, y1, d], [-1, y1, d]]);
-  quad(-1, 0, 0, d, [[-1, y0, 0], [-1, y0, d], [-1, y1, d], [-1, y1, 0]]);
-  quad(1, 0, 0, d, [[1, y0, d], [1, y0, 0], [1, y1, 0], [1, y1, d]]);
-  quad(0, -1, 0, W, [[-1, y0, 0], [1, y0, 0], [1, y0, d], [-1, y0, d]]);
-  quad(0, 1, 0, W, [[-1, 0, d], [1, 0, d], [1, 0, 0], [-1, 0, 0]]);
+  const sheet = (nx, nz, L, a, b) => quad(nx, 0, nz, L, [[a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]]);
+  sheet(0, 1, W, [-1, d], [1, d]);
+  sheet(-1, 0, d, [-1, 0], [-1, d]);
+  sheet(1, 0, d, [1, d], [1, 0]);
+  // the inside
+  sheet(0, -1, W, [1 - e, d - e], [e - 1, d - e]);
+  sheet(1, 0, d, [e - 1, d - e], [e - 1, 0]);
+  sheet(-1, 0, d, [1 - e, 0], [1 - e, d - e]);
+  quad(0, -1, 0, W, [[-1, -0.01, 0], [1, -0.01, 0], [1, -0.01, d], [-1, -0.01, d]]);
+  quad(0, 1, 0, W, [[-1, -0.01, d], [1, -0.01, d], [1, -0.01, 0], [-1, -0.01, 0]]);
+}
+
+/** What holds that front, for balconies nearby: the edge and underside of a concrete slab, posts and a handrail. */
+export function balconySlab(t, d, concrete, steel) {
+  const X = 1.45; // m, half the usual width
+  const box = (x0, x1, y0, y1, z0, z1, ends = true) => {
+    const quad = (nx, ny, nz, pts) => { t.setNormal(nx, ny, nz); for (const [x, y, z] of pts) t.vert(x / X, y, z, 0.1, 4, 0, 5); t.quad(); };
+    quad(0, 0, 1, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]]);
+    quad(-1, 0, 0, [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]]);
+    quad(1, 0, 0, [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]]);
+    if (!ends) return;
+    quad(0, -1, 0, [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]]);
+    quad(0, 1, 0, [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]]);
+  };
+  t.setColor(concrete);
+  box(-X, X, -0.16, 0, 0, d - 0.03);
+  t.setColor(steel);
+  box(-X, X, 1.01, 1.05, d - 0.045, d);
+  for (const x of [-X, X - 0.045]) box(x, x + 0.045, 1.01, 1.05, 0, d - 0.045);
+  for (const x of [-X + 0.01, -0.36 * X, 0.36 * X - 0.03, X - 0.04]) box(x, x + 0.03, -0.1, 1.01, d - 0.036, d - 0.006, false); // just inside the sheet
 }
 
 /** Iron balcony of about 1890: a thin slab on two slanting struts, thin bars between two rails. */
@@ -235,4 +260,17 @@ export function floorBands({ from, to }, eaves, floors) {
     low = (f + to) * fh;
   }
   return [...slices, [low, null, false]];
+}
+
+/** Uprights before a wall with balconies all along it, from one floor above the street up to the eaves: see `piers` in suburbs.js. */
+export function piers(t, d, { ax, ay, ux, uy, L, base, eaves, floors, seed, col, cap }) {
+  const n = Math.max(1, Math.round(L / d.every)), w = 0.16, y0 = base + (eaves / floors) * (d.from ?? 0) - 0.15, y1 = base + eaves, nx = uy, nz = ux;
+  t.setColor(cap.set(d.col)); t.setFac(PLAIN, seed, 1, F_RAISED); t.setDepth(0);
+  const at = (u, out, y) => t.vert(ax + ux * u + nx * out, y, -ay - uy * u + nz * out, out, y, 9, 99);
+  const side = (a, b, vx, vz) => { t.setNormal(vx, 0, vz); at(...a, y0); at(...b, y0); at(...b, y1); at(...a, y1); t.quad(); };
+  for (let i = 0; i <= n; i++) {
+    const u = w + ((L - 2 * w) * i) / n, a = u - w, b = u + w, o = d.out;
+    side([a, o], [b, o], nx, nz); side([a, 0], [a, o], -ux, uy); side([b, o], [b, 0], ux, -uy);
+  }
+  t.setNormal(nx, 0, nz); t.setColor(col);
 }
