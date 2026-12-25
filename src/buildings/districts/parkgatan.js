@@ -89,7 +89,6 @@ export const LOOKS = {
   parkVillaWhiteFlat: flat(LAMELLA, '#e4e4df', DARK, { cap: '#e4e4df' }),
   parkVillaRustBrown: villa('#7b4d40', BROWN),
   parkVillaRustBrownGambrel: villa('#7b4d40', BROWN, 1),
-  parkRowOlive: block('#b3a27e', BROWN),
 };
 
 // The five towers, all of one plan: a strip along the middle of the roof stands higher. Four have panels on it, and a field of them to the south. After the photo of 2021.
@@ -146,8 +145,6 @@ const HOUSES = [
   [2074, 3645, 'parkVillaGreyDark'], [2095, 3633, 'parkVillaGreyBrown'], [2118, 3624, 'parkVillaRustDark'], [1924, 3523, 'parkVillaGreyDark'], [1850, 3579, 'parkVillaGreyOrange'],
   [2316, 3524, 'parkVillaSlateDark'], [2035, 3526, 'parkVillaSlateDarkGambrel', 66, 1], [2074, 3479, 'parkVillaSlateDark'], [2087, 3699, 'parkVillaRustDark'], [1946, 3438, 'parkVillaRustBrown', 66, 1],
   [1886, 3537, 'parkVillaRustBrownGambrel'],
-  // The long rows at the top of the slope.
-  [1647, 3630, 'parkRowOlive', 118], [1653, 3595, 'parkRowOlive', 118], [1562, 3607, 'parkRowOlive', 118], [1550, 3570, 'parkRowOlive', 118],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
