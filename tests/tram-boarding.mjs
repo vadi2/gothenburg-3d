@@ -3,6 +3,7 @@
 // Fails if nobody gets on, nobody gets off, a tram is held at a stop for too long, somebody is left standing on the way,
 // no pair gets on together, a passenger ends up outside the tram or in a place that is taken, or two share a place on a platform.
 // Build first (npm run build). Usage: node tests/tram-boarding.mjs [outDir]. Writes tram-boarding-report.json.
+// run-all: 40 s
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 
