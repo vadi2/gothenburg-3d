@@ -6,7 +6,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { UNLIT, at, edges, rect } from './facade.js';
 
-const BRICK = paint('#cda873', 'brick'), FELT = paint('#565d60', 'roofing'), EDGE = paint('#3d4346', 'enamel'), SHEET = paint('#aab3b7', 'enamel'), VENT = paint('#8f979a', 'enamel');
+const BRICK = paint('#c8b190', 'brick'), FELT = paint('#565d60', 'roofing'), EDGE = paint('#3d4346', 'enamel'), SHEET = paint('#8b969b', 'enamel'), VENT = paint('#7d868a', 'enamel');
 const GREEN = '#3f6a5c', DARK = '#33403d', STONE = paint('#a9a59b', 'step'), DOOR = paint('#3f6a5c', 'wood');
 const SEA = 48.8, STOREY = 3.7;
 const WIDE = 32.9, LONG = 37.4, YARD = [11.4, 21.5, 10.9, 25.9], EAST = 44.6; // m; a square, the yard in it, and where the eastern square begins
@@ -94,15 +94,15 @@ function between(p, f, foot) {
   const [back, , front] = edges(rect(...LINK));
   brick(f, front, foot, [16.8, 16.8]); brick(f, back, foot, [15.8, 15.8]);
   slope(f, [[LINK[0], LINK[2], 15.8], [LINK[1], LINK[2], 15.8], [LINK[1], LONG, 16.8], [LINK[0], LONG, 16.8]], [0, 2], 0.2);
-  windows(f, front, 4, 1, 3); windows(f, back, 3, 2, 3);
-  // The doors under a red canopy, on both sides of the house
+  windows(f, front, 4, 1, 3); windows(f, back, 3, 3, 3);
+  // The doors to the lawn under a red canopy, and those to the street in the porch
   const [x, z] = at(front, front.len / 2);
   f.window(x, z, 0, 1, 0.05, 3, 2.7, { glass: UNLIT, frame: GREEN, fw: 0.1, bars: [3, 0], depth: 0.1 });
   p.prism(rect(x - 2.4, x + 2.4, z, z + 1.8), 3.1, 3.3, paint('#8d3f38', 'enamel'));
   p.prism(rect(x - 2.4, x + 2.4, z, z + 1.8), foot, 0.05, STONE);
   p.prism(rect(...HALL), foot, 8.9, BRICK, FELT); p.prism(rect(...PORCH), foot, 6.5, BRICK, FELT);
   const street = edges(rect(...PORCH))[0], [u, v] = at(street, street.len / 2);
-  f.window(u, v, 0, -1, 2.4, 2, 2.3, { glass: DOOR, frame: GREEN, fw: 0.1, bars: [1, 1], door: true });
+  f.window(u, v, 0, -1, 1.75, 2, 2.4, { glass: DOOR, frame: GREEN, fw: 0.1, bars: [1, 1], door: true });
   p.prism(rect(...BRIDGE), foot, 13.4, BRICK, FELT);
   for (const e of edges(rect(...BRIDGE)).filter((_, i) => i % 2 === 0)) windows(f, e, 3, 1, 2);
 }
