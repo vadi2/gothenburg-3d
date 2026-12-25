@@ -19,6 +19,7 @@ import { lampWallMaterial, lampWalls } from './shops/door-lamps.js';
 import { foldingChair, foldingPaint, foldingTable } from './shops/folding.js';
 import { drawLongTable, longTablesOf } from './shops/long-tables.js';
 import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
+import { LETTERS, letterGlass, letterMaterial, letterSheet } from './shops/lettering.js';
 import { hangFlags } from './shops/street-flags.js';
 import { hangLights } from './shops/eaves-lights.js';
 import { LAMPLIGHT, overLamplight } from '../core/over-lamplight.js';
@@ -245,6 +246,7 @@ export default {
       yield* planTerraces(ctx, shops, mapped);
       seating.placed = true; // people.js looks again at which footways are free
       atlas = yield* buildAtlas(THREE, ctx.renderer, ctx.quality === 'cinematic');
+      atlas.letters = yield* letterSheet(THREE, ctx.renderer, ctx.quality === 'cinematic');
       // Tables go between the lamps, benches and trees: see elbow-room.js. However long a slow machine takes for them.
       while (ctx.furniture && !ctx.furniture.done) yield true;
       while (ctx.treesComing) yield true;
@@ -272,15 +274,16 @@ export default {
       }
       vacant.value = atlas.vacant;
       if (ctx.quality === 'cinematic') { paneMat.defines = { ...paneMat.defines, SHOP_SHARP: '' }; paneMat.needsUpdate = true; }
-      mat.map = standMat.map = atlas.texture; paneMat.map = atlas.rooms;
+      mat.map = standMat.map = atlas.texture; letterMat.map = atlas.letters.texture; paneMat.map = atlas.rooms;
       ctx.sky?.reflect?.(mat); ctx.sky?.reflect?.(standMat);
       const mirror = new THREE.MeshStandardMaterial(); // only to borrow the sky from, as buildings.js does
       ctx.sky?.reflect?.(mirror);
       if (mirror.envMap) { paneMat.defines = { ...paneMat.defines, SHOP_REFLECT: '' }; env.value = mirror.envMap; paneMat.needsUpdate = true; }
       const front = likeMesh(mat), stand = overLamplight(likeMesh(standMat));
+      const lettered = likeMesh(letterMat); lettered.receiveShadow = true;
       front.castShadow = stand.castShadow = true;
       front.customDepthMaterial = stand.customDepthMaterial = depth;
-      for (const m of [front, stand, likeMesh(paneMat), likeMesh(clearMat), likeMesh(lampMat)]) ctx.prepare(m);
+      for (const m of [front, stand, likeMesh(paneMat), likeMesh(clearMat), likeMesh(lampMat), lettered]) ctx.prepare(m);
       ctx.stats.shops = shops.length;
       ctx.stats.shopTiles = tiles.size;
       ctx.stats.shopTypes = count;
@@ -362,7 +365,7 @@ vHall = step(1000.0, abs(room));
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float hours;\nattribute float stays;\n' + AWAY_PARS)
         .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= mix(1.0, stays, shutNow(hours));');
     };
-    const clearMat = terraceGlass(THREE, sky), lampMat = lampWallMaterial(THREE);
+    const clearMat = terraceGlass(THREE, sky), letterMat = letterMaterial(THREE, { shuts, glow, pars: AWAY_PARS, lit: LIT, litMain: LIT_MAIN }), lampMat = lampWallMaterial(THREE);
     const group = new THREE.Group();
     group.name = 'shops';
     ctx.scene.add(group);
@@ -371,18 +374,18 @@ vHall = step(1000.0, abs(room));
     // time nor memory. A busy tile takes 40 ms, so it is made in steps over several frames and shown when complete.
     let job = null;
     function* build(t) {
-      const b = new Builder(THREE, atlas.white), p = new Builder(THREE, atlas.white), clear = new Builder(THREE, atlas.white), stand = new Builder(THREE, atlas.white);
+      const b = new Builder(THREE, atlas.white), p = new Builder(THREE, atlas.white), clear = new Builder(THREE, atlas.white), stand = new Builder(THREE, atlas.white), letters = new Builder(THREE, atlas.letters.white);
       t.inside = [];
       for (const s of t.shops) {
         const inside = s.terrace && new Builder(THREE, atlas.white);
-        buildShop(b, p, s, atlas, clear, inside, stand);
+        buildShop(b, p, s, atlas, clear, inside, stand, letters);
         yield;
         if (!inside) continue;
         const m = new THREE.Mesh(yield* inside.geometry(), mat);
         m.receiveShadow = true; m.customDepthMaterial = depth; m.matrixAutoUpdate = false; m.userData.at = s;
         t.inside.push(m);
       }
-      const front = yield* b.geometry(), glass = yield* p.geometry(true), light = yield* spillGeometry(ctx, t.shops), panes = clear.pos.length ? yield* clear.geometry() : null, standing = stand.pos.length ? yield* stand.geometry() : null;
+      const front = yield* b.geometry(), glass = yield* p.geometry(true), light = yield* spillGeometry(ctx, t.shops), panes = clear.pos.length ? yield* clear.geometry() : null, standing = stand.pos.length ? yield* stand.geometry() : null, lettering = letters.pos.length ? yield* letters.geometry() : null;
       yield;
       // From here on without a pause: the loop below takes a tile with a mesh for a finished one.
       t.mesh = new THREE.Mesh(front, mat);
@@ -394,6 +397,12 @@ vHall = step(1000.0, abs(room));
       t.panes = new THREE.Mesh(glass, paneMat);
       t.panes.matrixAutoUpdate = false;
       group.add(t.panes);
+      if (lettering) { // before the clear glass of the terraces, which stands in front of it
+        t.letters = new THREE.Mesh(lettering, letterMat);
+        t.letters.name = 'shops-lettering';
+        t.letters.receiveShadow = true; t.letters.matrixAutoUpdate = false;
+        group.add(t.letters);
+      }
       if (panes) {
         group.add(...t.inside);
         t.clear = new THREE.Mesh(panes, clearMat);
@@ -445,6 +454,7 @@ vHall = step(1000.0, abs(room));
             m.visible = e < INSIDE; m.castShadow = e < INSIDE / 2;
           }
           t.mesh.castShadow = d < DETAIL;
+          if (t.letters) t.letters.visible = d < LETTERS;
           if (t.stand) { t.stand.visible = d < fine; t.stand.castShadow = t.mesh.castShadow; }
           t.spill.visible = lamps > 0.05 && d < DETAIL;
           t.mesh.geometry.setDrawRange(0, d < fine ? Infinity : t.mesh.userData.coarse);
@@ -931,15 +941,15 @@ function afterHours(s) {
 }
 
 /** `stand` takes what stands on the pavement, `inside` what only shows close to a terrace. */
-function buildShop(t, panes, s, atlas, clear, inside, stand) {
+function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
   const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
-  t.frame(s); panes.frame(s); clear.frame(s); inside?.frame(s); stand.frame(s);
+  t.frame(s); panes.frame(s); clear.frame(s); inside?.frame(s); stand.frame(s); letters.frame(s);
   const group = hoursOf(s.type), late = group > 3 ? 1 : -1, stays = late < 0 ? afterHours(s) : 0, night = stays && -1.01 - 0.48 * stays; // negative glow: goes out at closing time
   const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer (bulbs) or cooler (tubes)
   const light = `rgb(${lamp * (1 - 0.1 * cool * cool) | 0},${lamp * (0.89 + 0.09 * cool) | 0},${lamp * (0.7 + 0.3 * cool) | 0})`;
   const shuts = shutsOf(s); // when in the closing hour this one clears up
   if (s.house) {
-    const own = s.house.model, top = own ? modelFront(t, s, { atlas, T, shuts, h }) : houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h });
+    const own = s.house.model, top = own ? modelFront(t, s, { atlas, T, shuts, h }) : houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h, letters });
     if (own || h('b') < 0.5) hangingSign(t, s, atlas, T, late, night, h, Math.max(2.9, top - 0.3));
     if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: doorOf(s) });
     else pavement(stand, s, atlas, T, shuts, h);
@@ -963,7 +973,8 @@ function buildShop(t, panes, s, atlas, clear, inside, stand) {
   t.k = slim ? 0 : BOARD;
   t.bar(...at(0, door), 0.46, slim ? 0.49 : 0.53, 0.07, slim ? 0.17 : 0.24, dark);                               // sill
   t.k = paint;
-  for (const x of slim && h('mu') < 0.4 ? [m, door] : [m, h('mu') < 0.5 ? door / 2 : door * 0.64, door]) t.bar(...at(x - m, x + m), 0.53, 2.72, 0.07, 0.15, frame);
+  const posts = slim && h('mu') < 0.4 ? [m, door] : [m, h('mu') < 0.5 ? door / 2 : door * 0.64, door];
+  for (const x of posts) t.bar(...at(x - m, x + m), 0.53, 2.72, 0.07, 0.15, frame);
   t.bar(...at(1 - 2 * m, 1), 0, 2.72, 0.07, 0.15, frame);
   t.bar(...at(0, 1), 2.7, 2.8, 0.07, 0.17, frame);
   if (slim) t.bar(...at(door, 1), 2.28, 2.32, 0.07, 0.14, frame);
@@ -980,6 +991,9 @@ function buildShop(t, panes, s, atlas, clear, inside, stand) {
   const [u0, u1] = at(0.885, 0.885), u = (u0 + u1) / 2, card = (y0, d, uv, glow) => t.quad([[u - 0.15, y0, d], [u + 0.15, y0, d], [u + 0.15, y0 + 0.15, d], [u - 0.15, y0 + 0.15, d]], '#ffffff', uv, glow);
   card(1.55, 0.1, atlas.cards[0], 0.3);
   if (late < 0) card(1.55, 0.11, atlas.cards[1], -2);
+  letterGlass(letters, atlas.letters, s, { h, group, glow: night || 0.8 * late, out: 0.075, y0: slim ? 0.49 : 0.53, y1: 2.28,
+    door: { c: u, half: (1 - door - 5 * m) * s.w / 2, handle: plain ? -1 : 1 },
+    panes: posts.slice(1).map((x, i) => at(posts[i] + m, x - (clad && !metal && i === posts.length - 2 ? 0.17 / s.w : m))) });
   // Pilasters, and a plinth that reaches down to the pavement on a slope.
   t.k = clad ? SKIN : style === PIERS ? STONE : paint;
   if (style === CARVED) {
