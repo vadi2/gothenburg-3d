@@ -2,6 +2,7 @@
 
 Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: public/data krokslatt-sheds.json; twice changes nothing)
        python3 -I pipeline/krokslatt_sheds.py public/data skar-sheds.json   (Skår and Kallebäck, docs/reference/skar.md)
+       python3 -I pipeline/krokslatt_sheds.py public/data grimmered-sheds.json   (Grimmered north of z 3650, docs/reference/grimmered.md)
 
 A list has one house a line: r: outline in dm, x east and y north; h: height in dm; c: class; k: roof colour, if it could be read; e: 1 if the height is measured.
 Or gone: the first corner of an outline of the map with no house there now.
@@ -37,8 +38,11 @@ def main(data, name="krokslatt-sheds.json"):
         if "k" in s:
             roofs[middle_m(new)] = s["k"]
     city["buildings"] = [b for i, o in enumerate(old) for b in (o, *behind.get(i, []))]
-    kept = [r for r in colours["roofs"] if tuple(r["p"]) not in roofs]
-    colours["roofs"] = sorted(kept + [{"p": list(p), "k": k} for p, k in roofs.items()], key=lambda r: (r["p"][0] // 256, r["p"][1], r["p"][0]))
+    rows, order = colours["roofs"], lambda p: (p[0] // 256, p[1], p[0])  # as roof_colours.py; the other lines stay where they are
+    for r in rows:
+        r["k"] = roofs.pop(tuple(r["p"]), r["k"])
+    for p, k in roofs.items():
+        rows.insert(next((i for i, r in enumerate(rows) if order(r["p"]) > order(p)), len(rows)), {"p": list(p), "k": k})
     pack.write_layer(data / "buildings.json", city)
     pack.write_layer(data / "roofs.json", colours)
     print(f"{sum(map(len, behind.values()))} of {len(sheds)} houses added")
