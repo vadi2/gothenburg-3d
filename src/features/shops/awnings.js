@@ -1,4 +1,4 @@
-// The awning over a shopfront of its own (those over the windows of an old house: awning() in house.js). Most real ones are plain and
+// The awning over a shopfront of its own (those over single windows, of old houses and clad fronts: awning() in house.js). Most real ones are plain and
 // faded, some striped; on a street some are out, some half out and some wound in.
 import { STRIPES } from './atlas.js';
 
@@ -8,12 +8,13 @@ const PLAIN = ['#205046', '#5e2529', '#26282a', '#2c3a50', '#77705f', '#a39a85',
 
 /** Over the whole front, `hw` to either side, from `root` metres off the wall. Returns its lower edge, { y, d }, or null when it is wound in. */
 export function frontAwning(t, atlas, hw, root, shuts, h) {
-  const striped = h('st') < 0.35, k = Math.floor(h('s') * STRIPES.length), uv = striped ? atlas.stripes[k] : t.white;
+  const striped = h('aw') < 0.35, k = Math.floor(h('s') * STRIPES.length), uv = striped ? atlas.stripes[k] : t.white;
   const faded = (col, much) => '#' + t.c.set(col).lerp(t.dust ??= new t.THREE.Color(DUST), much * h('fa')).getHexString();
-  const cloth = striped ? faded('#ffffff', 0.45) : faded(PLAIN[Math.floor(h('s') * PLAIN.length)], 0.4), pose = h('ro');
+  const white = new t.THREE.Color(faded('#ffffff', 0.45)), dull = (col) => '#' + t.c.set(col).multiply(white).getHexString(); // a stripe, as its drawing looks under the faded white
+  const cloth = striped ? '#' + white.getHexString() : faded(PLAIN[Math.floor(h('s') * PLAIN.length)], 0.4), pose = h('ro');
   const yt = 2.82;
   if (pose < 0.22) { // wound in: the roll under its cap, with the edge of the cloth hanging out
-    const col = striped ? faded(STRIPES[k], 0.4) : cloth;
+    const col = striped ? dull(STRIPES[k]) : cloth;
     t.k = CLOTH; t.box(-hw + 0.03, hw - 0.03, yt - 0.13, yt, root, root + 0.13, col);
     t.quad([[-hw + 0.05, yt - 0.27, root + 0.125], [hw - 0.05, yt - 0.27, root + 0.125], [hw - 0.05, yt - 0.1, root + 0.125], [-hw + 0.05, yt - 0.1, root + 0.125]], col);
     t.k = METAL; t.box(-hw, hw, yt, yt + 0.025, 0.05, root + 0.16, '#5a5d5e');
@@ -31,7 +32,7 @@ export function frontAwning(t, atlas, hw, root, shuts, h) {
     t.quad([[hw, y0 - 0.01, d0], [-hw, y0 - 0.01, d0], [-hw, y1 - 0.01, d1], [hw, y1 - 0.01, d1]], under, [uv[2], v0, uv[0], v1]);
   }
   if (striped) { // its edge hangs down in tongues, one per stripe
-    const cols = [faded(STRIPES[k], 0.45), faded(PALE, 0.45)];
+    const cols = [dull(STRIPES[k]), dull(PALE)];
     for (let i = 0; i < 8; i++) {
       const a = -hw + (hw * i) / 4, b = a + hw / 4, e = hw * 0.044, col = cols[i % 2];
       t.quad([[a + e, yv, out], [b - e, yv, out], [b, yv + 0.08, out], [a, yv + 0.08, out]], col);

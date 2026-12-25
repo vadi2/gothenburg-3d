@@ -1066,13 +1066,14 @@ function hangingSign(t, s, atlas, T, late, night, h, y0) {
 }
 
 const ROUND = 20, TURN = Array.from({ length: ROUND }, (_, i) => [Math.cos((i * 2 * Math.PI) / ROUND), Math.sin((i * 2 * Math.PI) / ROUND)]);
-/** A round sign, on old houses often an oval lying down, painted on a disc with a rim, on two short chains. */
+const TALL = new Set(['leaf', 'cup', 'cutlery', 'hammer', 'book', 'note', 'bed']); // pictures that an oval lying down would cut
+/** A round sign, on old houses often an oval, painted on a disc with a rim, on two short chains. */
 function roundSign(t, u, y, d0, size, old, ic, glow) {
-  const b = size * 0.46, a = old && t.s.seed % 2 < 1 ? b * 1.25 : b, d = d0 + a, top = y + size / 2 + 0.03;
+  const b = size * 0.46, a = old && t.s.seed % 2 < 1 && !TALL.has(TYPES[t.s.type].icon) ? b * 1.25 : b, d = d0 + a, top = y + size / 2 + 0.03;
   t.k = METAL; t.box(u - 0.02, u + 0.02, top, top + 0.05, 0, d + a + 0.08, '#232323');
   for (const o of [-1, 1]) t.box(u - 0.008, u + 0.008, y + b * 0.75, top, d + o * a * 0.6 - 0.008, d + o * a * 0.6 + 0.008, '#232323');
-  // The picture as it is, cut to the shape: the frame drawn in it lies outside.
-  const [cu, cv] = [(ic[0] + ic[2]) / 2, (ic[1] + ic[3]) / 2], [su, sv] = [((ic[2] - ic[0]) * 53) / 128 / a, ((ic[3] - ic[1]) * 53) / 128 / a];
+  // The picture as it is, cut to the shape 53 px from its middle (rect() in atlas.js leaves 122 of 128): the frame drawn in it lies outside.
+  const [cu, cv] = [(ic[0] + ic[2]) / 2, (ic[1] + ic[3]) / 2], [su, sv] = [((ic[2] - ic[0]) * 53) / 122 / a, ((ic[3] - ic[1]) * 53) / 122 / a];
   for (const o of [1, -1]) for (const [rim, e] of [[0.025, 0.012], [0, 0.016]]) for (let i = 1; i < ROUND - 1; i += 2) {
     const at = [0, i, i + 1, i + 2].map((k) => TURN[(o > 0 ? ROUND - k : k) % ROUND]), first = t.kind.length;
     t.k = rim ? METAL : 0;
@@ -1135,7 +1136,7 @@ function* publishTables(ctx, shops, atlas) {
     });
   }
   yield;
-  const boards = shops.map((s) => placeBoard(s, atlas, room)).filter(Boolean);
+  const boards = shops.map((s) => placeBoard(s, atlas, room, (x, z) => ctx.blockedAt(x, z) || inTree(x, z) || onAsphalt(ctx, x, z) || (streets && onTrack(streets, x, z, 0.6)))).filter(Boolean);
   yield;
   const goods = [];
   for (const s of shops) {
@@ -1159,18 +1160,19 @@ function* publishTables(ctx, shops, atlas) {
   const near = new Grid(8);
   for (const t of items) near.insert(t, t.x - 1.5, t.z - 1.5, t.x + 1.5, t.z + 1.5);
   for (const g of [...goods, ...boards]) near.insert(g, g.x - 1.5, g.z - 1.5, g.x + 1.5, g.z + 1.5);
-  const cleared = (x, z) => { let best = 9, at = null; for (const t of near.at(x, z)) { const d = (t.x - x) ** 2 + (t.z - z) ** 2; if (d < best) { best = d; at = t; } } return !!at && away(at); };
-  ctx.posts.push({ kind: 'table', items, parts, away: cleared }, { kind: 'goods', items: goods, parts: FOOT, away: cleared }, { kind: 'board', items: boards, parts: STAND, away: cleared }); // yards.js keeps its hedges off them
+  // While the city is built nothing counts as away: what is placed then, a hedge or a parked car, stays where it is all day.
+  const cleared = (x, z) => { if (ctx.loading.active) return false; let best = 9, at = null; for (const t of near.at(x, z)) { const d = (t.x - x) ** 2 + (t.z - z) ** 2; if (d < best) { best = d; at = t; } } return !!at && away(at); };
+  ctx.posts.push({ kind: 'table', items, parts, away: cleared }, { kind: 'goods', items: goods, parts: FOOT, away: cleared }, { kind: 'board', items: boards, parts: STAND, away: cleared });
 }
 const STAND = [[-0.17, 0, 0.17, 0, 0.28]]; // the foot of an A-board
 /** Where the A-board stands, facing riders in both directions: `s.board`, if there is a spot clear of lamps, bins and tables. Returns it as a thing on the ground, for ctx.posts. */
-function placeBoard(s, atlas, room) {
+function placeBoard(s, atlas, room, taken) {
   const h = (k) => hash01(k + s.seed);
   if (s.terrace || s.drop > SLOPE || s.room <= 1.9 || !atlas.boards[s.type] || h('p') >= 0.55) return;
   const u0 = s.tables.length ? -0.1 : (h('pu') - 0.5) * (s.w - 1.5), d = s.house?.rise > 0.3 ? 1.75 : 1.45;
   for (const u of [u0, u0 + 0.8, u0 - 0.8]) {
     const it = { x: s.x + s.nz * u + s.nx * d, z: s.z - s.nx * u + s.nz * d, rot: Math.atan2(s.nx, s.nz), group: hoursOf(s.type), shuts: shutsOf(s) };
-    if (Math.abs(u) > s.w / 2 || room?.fits(it, STAND) === false) continue;
+    if (Math.abs(u) > s.w / 2 || taken(it.x, it.z) || room?.fits(it, STAND) === false) continue;
     room?.add(it, STAND);
     s.board = { u, d, y: s.level(u, d) };
     return Object.assign(it, { y: s.y + s.board.y });
