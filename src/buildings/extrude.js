@@ -421,7 +421,11 @@ export const extruder = {
               const foot = ri ? null : look?.foot ?? footed, low = bottom - base, pale = look?.wells?.col;
               const pieces = bands ? bands.map(([from, to, on]) => [from ?? low, to, on ? look.bands.col : pale, on && look.bands.smooth ? 0 : undefined])
                 : foot && foot[0] > low ? [[low, foot[0], foot[1], foot[2] ? 1 : 0], [foot[0], undefined, pale]] : [[low, undefined, pale]];
-              drawDoorway(t, { ...way, s0, s1 }, { ...wall, crown: look?.sober ? eaves + 3 : eaves, count: plain ? 1 : count, kind: plain ? LAMELLA : kind, seed, bits: plain ? bare : bits, pieces, up0: e0, up1: e1, col, cap });
+              const wide = { ...wall, crown: look?.sober ? eaves + 3 : eaves, count: plain ? 1 : count, kind: plain ? LAMELLA : kind, seed, bits: plain ? bare : bits, pieces, up0: e0, up1: e1, col, cap };
+              if (look?.evenRows) { // the storeys over the door keep the height they have beside it
+                drawDoorway(t, { ...way, s0, s1 }, { ...wide, pieces: [[low, eaves / floors, pale]] });
+                drawDoorway(t, { ...way, s0, s1, rise: 0, floors }, { ...wide, pieces: [[eaves / floors, undefined, pale]] });
+              } else drawDoorway(t, { ...way, s0, s1 }, wide);
               t.setColor(col); if (blind) t.setFac(LAMELLA | (15 << 4), seed, count, bare); else t.setFac(kind, seed, count, bits);
               continue;
             }
@@ -560,7 +564,7 @@ export const extruder = {
             const at = dressStair(t, look.stair, { r, k, ux: dx / L, uy: dy / L, base, eaves, floors, seed, col, cap, heightAt: ctx.heightAt });
             if (at) entrances.push(...at);
           }
-          if (look?.dress && (!ri || look.dress.ribbon) && !blind && !(fire && look.dress.ribbon)) dress(t, look.dress, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, doors: door ? [(door - 0.5) / bays, ...more] : [], seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base, closed: () => { t.setColor(col); t.setFac(kind | (15 << 4), seed, count, bits); } });
+          if (look?.dress && (!ri || look.dress.ribbon) && !blind && !(fire && look.dress.ribbon)) dress(t, look.dress, { mapped, ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, doors: door ? [(door - 0.5) / bays, ...more] : [], seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base, closed: () => { t.setColor(col); t.setFac(kind | (15 << 4), seed, count, bits); } });
           if (look?.art && !ri && !fire) wallArt(t, look.art, { ax, ay, ux: dx / L, uy: dy / L, L, base, foot: bottom - base, eaves, floors, bays, gates, col, cap, seed, deep, hidden: look.sober === 2 ? HIDDEN : 0, turns: [outsideCorner(r, i), outsideCorner(r, k)], ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (look?.shop && !ri && !fire) dressShop(t, look.shop, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (blind) { col.set(look.walls[Math.floor(j * look.walls.length)]); t.setColor(col); }

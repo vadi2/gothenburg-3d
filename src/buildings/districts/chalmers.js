@@ -15,7 +15,7 @@ export const LOOKS = {
   // Parts of the large blocks, with roofs as in the city's aerial photo of 2025.
   schoolTower: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 140, roof: 'flat', cap: COPPER, board: 0.9, deck: ['#4a4e53'] },
   // The school of architecture: square windows, a thin row under the copper, green slats before the ground floor, a glass pyramid.
-  schoolGlass: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 140, roof: 'flat', cap: COPPER, board: 0.9, dress: { high: 0.95, slats: '#75897a', min: 9 }, deck: ['#4a4e53'], noPlant: 1, pyramid: { at: [577, 2153], half: 13.5, rise: 8, way: [0.924, 0.382] } },
+  schoolGlass: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: COPPER, board: 0.9, evenRows: 1, dress: { high: 0.95, slats: '#75897a', min: 9, sock: '#5a443c' }, deck: ['#4a4e53'], noPlant: 1, pyramid: { at: [577, 2153], half: 13.5, rise: 8, way: [0.924, 0.382] } },
   schoolCopper: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: COPPER, board: 0.7, deck: ['#7c9c8d'] },
   schoolLow: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: '#4a4e53', board: 0.5, deck: ['#4a4e53'] },
   tankHall: { style: INDUSTRY, walls: ['#b3b5b0'], roof: 'gabled', pitch: 0.07, sheet: '#c6cbcd' },

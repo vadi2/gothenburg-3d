@@ -51,7 +51,18 @@ map: 59.0 m above the sea in the north-west, 62.4 m in the east, 65.3 m in the s
 
 From the aerial photo of 2025. **Seen.** Kårhuset (456,2042): moss on both sides of a long glazed strip, a paved terrace in the south-west, black sheet over the eastern part, a pale slab in the south with
 six rooflights in the felt before it. Kopparbunken (812,2195): the walls are green, but the roof is dark red-brown, six slopes that meet in a point, with a rib up the middle of each.
-**Measured,** roof edges of the city's survey, metres above the ground beside them: the main house and the assembly hall 12.2; the passages round the yard and the terrace 4.6 to 4.8; the house of 1952 has its eaves at 7.1 to the yard and 4.3 (north) or 6.5 (south) to the east; the southern hall falls in one slope from 10.7 at the yard to 4.0 at the terrace. The tall brick front with the glass balcony looks on the square with the white frame, from 445,1998 to 466,2032: the shadow of its glass roofs shows there. **Read off a shadow:** the ridge of 1952, about 12.5. **Assumed:** the windows on the backs, the glass of the southern hall, the brick of its walls.
+**Measured,** roof edges of the city's survey, metres above the ground beside them: the main house and the assembly hall 12.2; the passages round the yard and the terrace 4.6 to 4.8; the house of 1952 has its eaves at 7.1 to the yard and 4.3 (north) or 6.5 (south) to the east; the southern hall falls in one slope from 10.7 at the yard to 4.0 at the terrace. The tall brick front with the glass balcony looks on the square with the white frame, from 445,1998 to 466,2032: the shadow of its glass roofs shows there. **Read off a shadow:** the ridge of 1952, about 12.5. **Assumed:** the windows on the backs, the glass of the southern hall towards the yard, the brick of its walls.
+
+From the owner's photographs (reference only), `src/features/landmarks/union-fronts.js`. **Seen.** The gable of 1952 on the square: closed dark brick, wine-red verges that stand out a metre on small brackets, a balcony with a railing of
+upright bars and one glazed door, a black double door below it, a low window near the western corner, a round disc under the ridge. The restaurant on the terrace: nine bays of dark panes in grey frames between brick piers on a brick parapet, double
+doors in the third and the last one, a grey eave, six wedge-shaped lanterns of glass and zinc on the felt. **Left out:** the names, and the steps before both, because the ground there is even in the game. **Read to about half a metre:** where things stand along the walls.
+
+**The school of architecture** (578,2155), from the owner's photograph. Upright windows close together in even rows, a thin row under the copper, dark brick under the green slats. The dark slanted awnings on its eastern side are left out.
+
+# Johannebergsskolan's yard
+
+`src/yards/johannebergsskolan-yard.js`, from the aerial photo of 2025, to about half a metre. **Seen.** A green ball court of 20 by 11 m, a small one of 12 by 4 m where the base map still has a shed, curved walls with places inside them, a long planted bed with bicycles in the
+middle, benches, two frames with swings on grey ground in the west. **Assumed:** how high the fences are (3 m behind the goals, 1.1 m along the sides), where one walks through them, the lines on the large court, which shrubs grow in the bed, that the frames are swings.
 
 Behind Kårhuset the map has a house at 476,1998. It is an open white frame, 25 m by 7 m in five bays. **Read off its shadow:** 6 m high. **Assumed:** where its posts stand.
 The tall houses at 730,2740 have rows of solar panels, the two northern wings plants.

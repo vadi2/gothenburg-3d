@@ -11,6 +11,7 @@ import { slattaPlay } from './slatta-damm-play.js';
 import { kalltorpNursery, kalltorpPlay } from './kalltorp-play.js';
 import { hedenPlay, hedenYard, isHeden } from './heden-play.js';
 import { toltorpYard } from './toltorp-school-yard.js';
+import { johannebergYard } from './johannebergsskolan-yard.js';
 import { fenceRound, fenceBars } from './preschool.js';
 import { softGround, SOFT } from './soft-ground.js';
 import { COLORS } from '../core/landuse-mesh.js';
@@ -76,7 +77,7 @@ export function* placePlay(ctx, landuse) {
     const all = [...things, ...posts], x = all.reduce((s, t) => s + t.x, 0) / all.length, z = all.reduce((s, t) => s + t.z, 0) / all.length;
     places.push({ x, z, r: Math.max(...all.map((t) => Math.hypot(t.x - x, t.z - z))) + 4, things, edge, soft: bed, fence, posts });
   }
-  places.push(...skarPlay(ctx), ...hogsboPlay(ctx), ...slattaPlay(ctx), ...kalltorpPlay(ctx), ...toltorpYard(ctx));
+  places.push(...skarPlay(ctx), ...hogsboPlay(ctx), ...slattaPlay(ctx), ...kalltorpPlay(ctx), ...toltorpYard(ctx), ...johannebergYard(ctx));
   return places;
 }
 

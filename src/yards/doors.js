@@ -6,6 +6,7 @@ import { indexGreen } from '../features/terrain-tree-beds.js';
 import { orient } from '../buildings/shapes.js';
 import { estates, OTHERS } from './estates.js';
 import { placeCourts } from './courts.js';
+import { SCHOOL_STANDS, SCHOOL_BENCHES } from './johannebergsskolan-yard.js';
 import { roadWidth } from '../core/road-width.js';
 import { layersOf } from '../core/spare-time.js';
 
@@ -113,6 +114,10 @@ export function* placeDoorThings(ctx) {
     const { x, z, rot } = first, s = Math.sin(rot), c = Math.cos(rot), us = [0, ...more.map((h) => (h.x - x) * c - (h.z - z) * s)], a = Math.min(...us) - 0.3, b = Math.max(...us) + 0.3, mid = (a + b) / 2;
     pave(x + c * mid, z - s * mid, rot, Math.ceil((b - a) / SLAB), 2, -SLAB, offPath);
   }
+
+  // Known from a photo.
+  for (const [x, z, rot, full] of SCHOOL_STANDS) park(x, z, rot, full);
+  for (const [x, z, rot] of SCHOOL_BENCHES) add('bench', x, z, rot, 0.95);
 
   // At the doors. One landlord per house: stands beside every door or none.
   const houses = [];

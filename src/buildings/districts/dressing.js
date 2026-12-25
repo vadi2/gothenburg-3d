@@ -18,10 +18,10 @@ const HIGH_ROW = 0.95, CLOSED = LAMELLA | (15 << 4); // m, height of the thin ro
 const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT); // a window of a home
 
 /**
- * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `door` counts from 1, 0 for none; `doors`: the middles of all its entrances, as parts of the wall; `col` is the wall's colour,
+ * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `door` counts from 1, 0 for none; `doors`: the middles of all its entrances, as parts of the wall; `mapped`: the doors of the map, from s0 to s1, in the same parts; `col` is the wall's colour,
  * `cap` a colour to work with, `closed()` sets the wall's own look without its windows.
  */
-export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, doors, seed, col, cap, ground, closed }) {
+export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, doors, seed, col, cap, ground, closed, mapped = [] }) {
   if (d.kiosk) { dressKiosk(t, d.kiosk, { ax, ay, ux, uy, L, base, eaves, cap }); t.setNormal(uy, 0, ux); t.setColor(col); return; }
   if (d.stacks) { dressStacks(t, d.stacks, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap }); return; }
   if (d.fronts) { dressFronts(t, d.fronts, { ax, ay, ux, uy, L, base, eaves, floors, bays, doors, seed, col, cap, ground }); return; }
@@ -167,6 +167,13 @@ const [u0, u1, v0, v1, tl, te] = rows ? [k * 1.35, (k + 1) * 1.35, H, 2 * H, wid
       paint(d.slats);
       for (let u = a + 0.1, n = Math.floor((c - a) / 0.42), i = 0; i < n; i++) flat(u + i * 0.42, u + i * 0.42 + 0.15, 0.05, top, 0.1);
       flat(a, c, top - 0.02, top + 0.14, 0.12);
+    }
+    // `sock`: brick below them, down to the ground, beside the doors of the map.
+    const cuts = [0, ...mapped.flatMap((o) => [o.s0, o.s1]), 1];
+    for (let i = 0; d.sock && i < cuts.length; i += 2) {
+      const low = [cuts[i], cuts[i + 1]].map((s) => ground(s) - 0.4), [a, c] = [cuts[i] * L, cuts[i + 1] * L];
+      closed(); t.setColor(cap.set(d.sock)); t.setNormal(nx, 0, nz);
+      at(a, low[0], 0.03, a, low[0] + 9, L, 30); at(c, low[1], 0.03, c, low[1] + 9, L, 30); at(c, 0.05, 0.03, c, 9.05, L, 30); at(a, 0.05, 0.03, a, 9.05, L, 30); t.quad();
     }
   }
   t.setNormal(nx, 0, nz); t.setColor(col);
