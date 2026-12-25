@@ -58,8 +58,8 @@ export function sunkBays({ ax, ay, dx, dy, bays, base, fh, floors, heightAt }) {
 }
 
 /** One such stretch; it leaves colour and flags for the caller to set again. `pieces`: from the ground up, [from, to (none: the roof), colour (none: as set), brick]; heights over `base`. `up0`, `up1`: the roof over the eaves at its ends. */
-export function drawDoorway(t, o, { ax, ay, dx, dy, L, base, eaves, crown, floors, count, kind, seed, bits, pieces, up0, up1, col, cap, heightAt }) {
-  const n = count - floors + o.floors, H = crown - o.rise;
+export function drawDoorway(t, o, { ax, ay, dx, dy, L, base, eaves, floors, count, kind, seed, bits, pieces, up0, up1, col, cap, heightAt }) {
+  const n = count - floors + o.floors, H = eaves - o.rise;
   const vert = (s, y) => {
     const x = ax + dx * s, z = -ay - dy * s;
     t.setDepth(base + o.rise - heightAt(x, z)); t.vert(x, base + y, z, L * s, y - o.rise, L, H);
