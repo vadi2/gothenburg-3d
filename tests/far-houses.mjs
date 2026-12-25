@@ -13,6 +13,8 @@ const { read: unpack, placeHouses } = await vite.ssrLoadModule('/src/features/ou
 const { inflate } = await import('../src/core/unpack.js');
 const { flatToXZArray, pointInRing } = await import('../src/core/geo.js');
 const { DECK, ROWS, YARDS } = await import('../src/yards/far-yards-plan.js');
+const { turnedWings, wingsAt } = await import('../src/buildings/wings.js');
+const { HOUSES: BRICK } = await import('../src/buildings/districts/brick-estate.js');
 const { boxMiddle } = await import('../src/buildings/districts/settle.js');
 
 let bad = 0;
@@ -28,6 +30,14 @@ const twice = middles.filter((m) => city.some((c) => near(m, c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
 const odd = houses.filter((b) => !(b.h >= 18 && b.h < 420));
 check(!odd.length, `${houses.length} houses from 1.8 to 42 m high${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`);
+
+// A ridge that turns with a house: over the middle of each stretch it is as high as the pitch makes it, over most corners of the house, all but those at the gables and in small steps of a wall, it comes down to the eaves
+const steep = 0.42, bent = BRICK.filter((h) => h[2].turn), slipped = bent.filter(([x, z, { turn }]) => {
+  const ring = houses.find((b) => near(boxMiddle(b.r[0]), [x, z])).r[0], wings = turnedWings(turn, steep), points = turn.slice(0, -1), half = turn.at(-1);
+  const corners = ring.filter((_, i) => !(i % 2)).map((east, i) => wingsAt(wings, east / 10, ring[2 * i + 1] / 10));
+  return points.slice(1).some((p, i) => Math.abs(wingsAt(wings, (p[0] + points[i][0]) / 2, (p[1] + points[i][1]) / 2) - half * steep) > 0.05) || corners.filter((h) => h > 0.3).length > corners.length / 3;
+});
+check(bent.length > 15 && !slipped.length, `the ridges of ${bent.length} bent houses lie over their middle${slipped.map((h) => ` ${h[0]},${h[1]}`)}`);
 
 settleHeights({ stats: {} }, houses);
 const wrong = HOUSES.filter((h) => h[4] && houses.find((b) => near(boxMiddle(b.r[0]), h))?.h !== h[3]);
