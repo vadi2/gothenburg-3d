@@ -13,7 +13,7 @@ const { read: unpack, placeHouses } = await vite.ssrLoadModule('/src/features/ou
 const { inflate } = await import('../src/core/unpack.js');
 const { distSqToSegment, flatToXZArray, pointInRing } = await import('../src/core/geo.js');
 const { DECK, ROWS, YARDS } = await import('../src/yards/far-yards-plan.js');
-const { GRAVEL } = await import('../src/yards/kviberg-yards.js');
+const { GRAVEL, KVIBERG_ROWS } = await import('../src/yards/kviberg-yards.js');
 const { turnedWings, wingsAt } = await import('../src/buildings/wings.js');
 const { HOUSES: BRICK } = await import('../src/buildings/districts/brick-estate.js');
 const { insetRing, orient } = await import('../src/buildings/shapes.js');
@@ -91,7 +91,7 @@ const strays = (bays, yards, inHouse) => [
   ...bays.filter(({ x, z, ax, az }) => !yards.some(([ring]) => pointInRing(x, z, ring.flat())) || [0, ...ENDS].some((d) => inHouse(x + ax * d, z + az * d))),
   ...bays.filter((a, i) => bays.some((b, j) => j > i && Math.hypot(a.x - b.x, a.z - b.z) < 2.2)),
 ].map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`);
-const middle = baysOf(ROWS), onDeck = baysOf(DECK.rows), deck = DECK.ring.flat(), off = strays(middle, [...YARDS, ...GRAVEL], inside);
+const middle = baysOf([...ROWS, ...KVIBERG_ROWS]), onDeck = baysOf(DECK.rows), deck = DECK.ring.flat(), off = strays(middle, [...YARDS, ...GRAVEL], inside);
 check(middle.length > 600 && !off.length, `${middle.length} bays on their car parks${off}`);
 check(onDeck.length > 100 && onDeck.every(({ x, z }) => [-2.7, 2.7].every((d) => pointInRing(x + d, z, deck))) && DECK.ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))), `${onDeck.length} bays on the hospital's deck from end to end, which has the outline of its house`);
 // Those at Högsbo hospital and south of it, far-yards-south.js, among the houses of buildings.json and the streets of outskirts.bin
