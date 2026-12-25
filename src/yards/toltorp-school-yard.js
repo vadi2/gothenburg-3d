@@ -53,12 +53,15 @@ const bays = ([[x0, z0], [x1, z1]]) => {
   return Array.from({ length: n }, (_, i) => [...at(i), ...at(i + 1)]);
 };
 
+/** Fences of one height, as in FENCES, as a place for placePlay(): its middle and how far it reaches. */
+export function fencePlace(x, z, r, [high, lines]) {
+  const fence = { colour: '#83898a', high, bays: lines.flatMap(bays), leaves: [] };
+  return { x, z, r, edge: [], things: [], fence, posts: fenceBars(fence) };
+}
+
 /** The yard as places for placePlay(). */
 export const toltorpYard = (ctx) => [
   { x: 1738, z: 3522, r: 32, edge: [], things: onGround(ctx, THINGS) },
   { x: 1112, z: 4180, r: 40, edge: [], things: onGround(ctx, PRESCHOOL) },
-  ...FENCES.map(([high, lines]) => {
-    const fence = { colour: '#83898a', high, bays: lines.flatMap(bays), leaves: [] };
-    return { x: 1693.7, z: 3505.9, r: 26, edge: [], things: [], fence, posts: fenceBars(fence) };
-  }),
+  ...FENCES.map((f) => fencePlace(1693.7, 3505.9, 26, f)),
 ];
