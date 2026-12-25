@@ -106,6 +106,7 @@ function corner(s, deep) {
     Q(WHITE, [R, T - 0.15, -R], [tx, T - 0.15, -R], [tx, rail, -R], [R, rail, -R], [0, 0, 1]); Q(WHITE, [R, deck, -R - 0.2], [tx, deck, -R - 0.2], [tx, rail, -R - 0.2], [R, rail, -R - 0.2], [0, 0, -1]); Q(BAND, [R, rail, -R], [tx, rail, -R], [tx, rail, -R - 0.2], [R, rail, -R - 0.2], UP);
     Q(WHITE, [tx, EAVE, -R], [tx, EAVE, z0], [tx, rail, z0], [tx, rail, -R], [1, 0, 0]); Q(WHITE, [tx - 0.2, deck, -R], [tx - 0.2, deck, z0], [tx - 0.2, rail, z0], [tx - 0.2, rail, -R], [-1, 0, 0]); Q(BAND, [tx - 0.2, rail, -R], [tx, rail, -R], [tx, rail, z0], [tx - 0.2, rail, z0], UP);
     Q(WHITE, [R, T - 0.15, -R], [R, T - 0.15, z0], [R, rail, z0], [R, rail, -R], [-1, 0, 0]);
+    Q(WHITE, [R + 0.2, deck, -R], [R + 0.2, deck, z0], [R + 0.2, rail, z0], [R + 0.2, rail, -R], [1, 0, 0]); Q(BAND, [R, rail, -R], [R + 0.2, rail, -R], [R + 0.2, rail, z0], [R, rail, z0], UP);
     Q(WHITE, [10.4, deck, z0], [tx, deck, z0], [tx, y0, z0], [10.4, y0, z0], [0, 0, 1]);
     // The round roof, white in front, with two half-round windows.
     const mid = (R + 10.4 + OVER) / 2, half = (10.4 + OVER - R) / 2, spring = T;
