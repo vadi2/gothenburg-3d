@@ -3,7 +3,7 @@
 import { box } from './hogsbo-play.js';
 
 /** For BESIDE in features/pitches.js: the paving under them. */
-export const WASTE_GROUND = [box(-2294, -2418.6, -2284.6, -2411.6), box(-2211.4, -2411, -2202, -2403.9), box(-2130.5, -2402.8, -2121.2, -2396)].map((ring) => ['stone', ring]);
+export const WASTE_GROUND = [box(-2294, -2418.6, -2284.6, -2411.6), box(-2211.4, -2411, -2202, -2402.6), box(-2130.5, -2402.8, -2121.2, -2394.7)].map((ring) => ['stone', ring]);
 
 /** The columns, [x, z] on their middle in metres; their hatches face the street, south. */
 export const NARROW = [
