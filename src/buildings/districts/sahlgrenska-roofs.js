@@ -38,6 +38,9 @@ export const LOOKS = {
   shRow: brick({ roof: 'gabled', pitch: 0.7, felt: '#a37560', dormers: { col: '#8a6a5a', every: 4.4 } }),
   // The institute's southern house.
   shBrown: brick({ roof: 'hipped', pitch: 0.8, felt: '#9c7461' }),
+  // The wing on the slope over Per Dubbsgatan: orange tiles, on the ridge four copper vents and a wider one over the gable to the street.
+  shVents: brick({ roof: 'hipped', pitch: 0.8, stack: 0, felt: '#c58a6b', tower: [[-551.5, 2567.4], [-543, 2569.3, 1.1, 19.3], [-538.5, 2570.2], [-532, 2571.6], [-520, 2574.1]].map(([x, z, r = 0.6, h = 18.9]) =>
+    step([[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]], h, COPPER, COPPER)) }),
   // Two decks just over the copper of the laboratory, a grey machine on each.
   shLab: brick({ roof: 'hipped', pitch: 0.28, sheet: COPPER, grounded: 2, tower: [
     step([[-479.2, 2570.6], [-475.2, 2571.5], [-476.8, 2581], [-480.9, 2580.1]], 19.3, ...DECK),
@@ -50,6 +53,9 @@ export const LOOKS = {
   shWardTurrets: { ...WARD, cap: SLATE, towers: [[-643.2, -2471.3, 1.7, 'swept', 0.8, -0.75], [-631.4, -2485.7, 1.7, 'swept', 0.8, -0.75]] },
   shWardPale: brick({ roof: 'hipped', wings: 1, pitch: 0.3, sheet: '#8b9899' }),
   shPaleSheet: { style: LAMELLA, walls: ['#cfc9bb'], roof: 'gabled', wings: 1, pitch: 0.12, eaves: 0.35, sheet: '#93a19f', plain: 1, sober: 2, grounded: 2 },
+  // The two angled houses: salmon walls, as far as the photo shows their south-western ends.
+  shAngled: { style: LAMELLA, walls: ['#d2a785'], roof: 'gabled', pitch: 0.12, eaves: 0.35, sheet: '#93a19f', stack: 0, plain: 1, sober: 2, grounded: 2 },
+  shAngledBay: { style: LAMELLA, walls: ['#d2a785'], roof: 'flat', deck: ['#93a19f'], cap: '#93a19f', plain: 1, sober: 2, noPlant: 1 },
   // The old pavilion on the hill: red sheet.
   shRedSheet: brick({ roof: 'hipped', wings: 1, pitch: 0.6, sheet: '#8e5b51' }),
 };
@@ -57,16 +63,19 @@ export const LOOKS = {
 // Middle of each on the map (x east, z south, metres) and its look.
 const HOUSES = [
   [-442, 2086, 'zooHall'],
-  [-246, 2620, 'jkTiled'], [-243, 2660, 'jkYard'], [-655, 2695, 'shRow'], [-411, 2597, 'shBrown'], [-475, 2578, 'shLab'],
+  [-246, 2620, 'jkTiled'], [-243, 2660, 'jkYard'], [-655, 2695, 'shRow'], [-531, 2564, 'shVents'], [-411, 2597, 'shBrown'], [-475, 2578, 'shLab'],
   [-650, 2450, 'shWard'], [-629, 2473, 'shWardTurrets'], [-616, 2462, 'shWard'], [-613, 2491, 'shWard'], [-592, 2485, 'shWardPale'],
-  [-608, 2454, 'shPaleSheet'], [-569, 2446, 'shPaleSheet'], [-609, 2405, 'shPaleSheet'], [-554, 2725, 'shRedSheet'], [-538, 2731, 'shRedSheet'], [-570, 2729, 'shRedSheet'],
+  // The two angled houses, in the pieces of pipeline/blocks/guldhedens_terraces.py, and their bays.
+  [-622, 2414, 'shAngled'], [-605, 2396, 'shAngled'], [-590, 2400, 'shAngled'], [-605, 2409, 'shAngledBay'], [-579, 2460, 'shAngled'], [-562, 2443, 'shAngled'], [-565, 2426, 'shAngled'], [-558, 2424, 'shAngledBay'], [-588, 2394, 'shAngledBay'], [-629, 2407, 'shAngledBay'],
+  [-608, 2454, 'shPaleSheet'], [-554, 2725, 'shRedSheet'], [-538, 2731, 'shRedSheet'], [-570, 2729, 'shRedSheet'],
 ];
 
 /** Sets the look of the houses above. Returns how many were found. */
 export function settle(buildings) {
   const n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
-    if (b.look === 'shBrown') b.gables = 'W u@-13:1.1 u@-10.9:1.1 u@3.5:1.1 u@6.5:1.1'; // dormers to the yard
+    if (b.look === 'shBrown') b.gables = 'W U@-2.2:6.5/0.7 u@-13:1.1 u@-10.9:1.1 u@3.5:1.1 u@6.5:1.1 u^@-19.3:1.1 u^@16:1.1 r^@8.6:1.1 r^@2.4:1.1 r^@-4.3:1.1 l^@6.7:1.1 l^@1.2:1.1 l^@-4.5:1.1'; // a wing and dormers to the yard, dormers on both side wings
+    if (b.look === 'shVents') b.gables = 'W D@-10.6:10.5/0.8 d@-19.4:3.2 d@-3.6:3.2 d@1:3.2 d@7.9:3.2 d@14.4:3.2 l^@-9.8:2.2'; // to the street, and one in the western end
     if (/^shWard/.test(b.look)) b.c = 'hospital'; // a home for the old: its dining room is no shop on the street
   }
   keepDecks(buildings, LOOKS);

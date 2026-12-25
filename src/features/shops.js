@@ -12,7 +12,7 @@ import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.j
 import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
 import { frontAwning } from './shops/awnings.js';
-import { awning, balconiesOf, bayOf, claddingOf, crownOf, flushFloor, houseOf, houseFront, modelFront } from './shops/house.js';
+import { awning, balconiesOf, bayOf, claddingOf, crownOf, floorOf, flushFloor, houseOf, houseFront, modelFront } from './shops/house.js';
 import { onAsphalt, onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
 import { carParks } from '../traffic/car-park-ground.js';
@@ -293,7 +293,8 @@ export default {
       ctx.stats.shops = shops.length;
       ctx.stats.shopTiles = tiles.size;
       ctx.stats.shopTypes = count;
-      ctx.shops = shops; // [{x, y, z, nx, nz, w, type, name}] for tests and other features
+      for (const s of shops) s.door = doorOf(s);
+      ctx.shops = shops; // [{x, y, z, nx, nz, w, type, name, door}] for tests and other features; door: metres along the front from its middle, (nz, -nx) is that way
       ctx.buildings?.ready?.then(() => clearSteps(ctx.buildings.group, shops));
       loadPhotos(ctx, { photos, on: photosOn });
       ctx.mark('shopsOpen');
@@ -789,7 +790,7 @@ function eavesOf(ctx, b) {
     }
     area += r === f ? Math.abs(a) : -Math.abs(a);
   }
-  const drop = hi - lo, base = lo + (drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5));
+  const base = floorOf(b, lo, hi);
   if (b.rs === 'flat' || (!b.rs && (b.ro === 'flat' || h > 27 || area > 6000))) return base + h;
   if (isMeasured(b)) return base + h;
   if (b.g || Math.abs(((b.h - 10) / 31) % 1) < 0.02) return base + h - 0.9; // height counted in floors: the roof comes on top
