@@ -21,6 +21,25 @@ export const LOOKS = {
   sannSix: slab({ walls: [WHITE], felt: '#a37468', pitch: 0.5, hall: 2, boxes: { col: '#85797a', sill: 0.7, at: [0.09, 0.25, 0.41, 0.58, 0.74, 0.91], wide: 3, to: [0.08, -1] } }),
   jattestenNew: { style: LAMELLA, walls: [LIGHT], roof: 'gabled', wings: 1, pitch: 0.25, sheet: '#4d565b', fresh: 1, seed: 6 },
   biskopNew: { style: LAMELLA, walls: [LIGHT], roof: 'gabled', pitch: 0.3, sheet: '#8ba1ab', fresh: 1, seed: 6 },
+  // Homes, two buildings of a school, two clubhouses, a hall and a villa with a tower.
+  redAngle: { style: LAMELLA, walls: [WHITE], roof: 'hipped', wings: 1, pitch: 0.5, felt: '#d67862', plain: 1, lights: 0, seed: 6 },
+  fieldSlabEast: slab({ walls: [WHITE], felt: '#b09088', plain: 1, boxes: { col: '#b0564a', sill: 0.7, at: [0.22, 0.44, 0.56, 0.76], wide: 2, to: [0, 1] } }),
+  fieldSlabWest: slab({ walls: [WHITE], felt: '#d9936f', plain: 1, boxes: { col: '#b0564a', sill: 0.9, at: [0.28, 0.5, 0.73], wide: 1, to: [0, -1] } }),
+  creamRow: slab({ plain: 1, felt: '#c98c68' }), creamRowOrange: slab({ plain: 1, felt: '#dd9868' }), creamRowBrown: slab({ plain: 1, felt: '#b58670' }),
+  gableRow: { style: LAMELLA, walls: [WHITE], roof: 'gabled', pitch: 0.6, felt: '#d58a5a', tiles: 2, plain: 1, seed: 6, boxes: { col: '#a86552', sill: 0.6, at: [0.05, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95], wide: 2, to: [-0.95, -0.31] } },
+  schoolModules: { style: LAMELLA, walls: ['#c8cac7'], roof: 'flat', cap: '#b4babb', deck: ['#8f9797'], noPlant: 1, plain: 1, fresh: 1, seed: 6 },
+  schoolLong: { style: LAMELLA, walls: ['#7d4f43'], roof: 'gabled', pitch: 0.12, sheet: '#5f6a6f', plain: 1, lights: 0, fresh: 1, seed: 6 },
+  greyHips: { style: LAMELLA, walls: [WHITE], roof: 'hipped', wings: 1, pitch: 0.35, sheet: '#8b9091', plain: 1, lights: 0, seed: 6 },
+  greenHips: { style: LAMELLA, walls: [LIGHT], roof: 'hipped', pitch: 0.55, sheet: '#77827c', plain: 1, lights: 0, seed: 6 },
+  whiteThree: slab({ walls: [WHITE], pitch: 0.3, felt: '#a59891', balcony: { cols: ['#c9ccca'], every: 3, from: 0, to: [-0.23, -0.97] } }),
+  hoodHall: { style: LAMELLA, walls: [LIGHT], roof: 'gabled', pitch: 0.08, sheet: '#868d8c', plain: 1, lights: 0, fresh: 1, seed: 6, hood: [16, 2.8, 1.1, '#868d8c', 0, '#9cacb4'] },
+  whiteCourt: { style: LAMELLA, walls: [WHITE], roof: 'flat', cap: '#e2e1da', board: 0.6, deck: ['#9c8272'], noPlant: 1, plain: 1, seed: 6,
+    solar: { at: [[-3787.4, 387.6, -3795.6, 401, 7], [-3792.6, 407.4, -3780, 414.4, 4.8]] } },
+  clubCream: { style: LAMELLA, walls: [CREAM], roof: 'flat', cap: '#5a5f61', deck: ['#5b6162'], noPlant: 1, plain: 1, seed: 6,
+    solar: { at: [[-3797, -616, -3793.8, -603.6, 8.6], [-3781.9, -617.5, -3779.4, -608, 7]] } },
+  clubDark: { style: LAMELLA, walls: [LIGHT], roof: 'flat', cap: '#4f5a62', deck: ['#56636c'], noPlant: 1, plain: 1, fresh: 1, seed: 6 },
+  brickLow: { style: LAMELLA, walls: ['#8a5a4a'], brick: 1, roof: 'gabled', pitch: 0.1, sheet: '#686b6b', span: 15, plain: 1, lights: 0, fresh: 1, seed: 6 },
+  copperVilla: { style: LAMELLA, walls: [WHITE], roof: 'hipped', wings: 1, pitch: 0.6, sheet: '#8ec4b2', cap: '#8ec4b2', plain: 1, lights: 0, seed: 6, towers: [[-3033.8, 429.2, 3.4, 'hat', 2.8, 0]] },
   // Fields of panels and the glass roof lie where the photo of 2025 has them, 6.5 m further north: up there the photo leans that much.
   quarterRound: { style: MODERN, walls: ['#a9b7bf'], seed: 140, roof: 'flat', cap: '#8f7a68', deck: ['#7f5a47'], planted: 1, noPlant: 1,
     pyramid: { at: [-2611.5, -1041.5], half: 10, rise: 1.6, way: [0.67, 0.74] },
@@ -34,6 +53,11 @@ const HOUSES = [
   [-2633.6, -2524.9, 'lansmanSlab'], [-2580.2, -2491.3, 'lansmanSlab'],
   [-3897.8, -870.6, 'brackeRow'], [-3895.8, -839.4, 'brackeRow'], [-3892.6, -808.6, 'brackeRow'],
   [-3001.4, -695.2, 'sannSix'], [-3736.3, -1359.3, 'jattestenNew'], [-3945.1, -32.9, 'biskopNew'], [-2606.8, -1040.9, 'quarterRound'],
+  [-2958.6, -803, 'redAngle'], [-2836.2, -1326.3, 'fieldSlabWest'], [-2796.4, -1326, 'fieldSlabEast'],
+  [-3153.2, -1719.3, 'creamRow'], [-3165.4, -1756.8, 'creamRow'], [-3129.4, -1745.8, 'creamRowOrange'], [-3141.8, -1783.2, 'creamRowBrown'], [-3162.6, -1640, 'gableRow'],
+  [-2923.1, -2379.4, 'schoolModules'], [-3069.7, -2425.1, 'schoolLong'], [-3534.8, -1939.8, 'greyHips'], [-3397.2, -843.5, 'greenHips'],
+  [-3213.6, -441.1, 'whiteThree'], [-3231.2, -445.4, 'whiteThree'], [-3248.8, -449.7, 'whiteThree'], [-3525.9, -225.3, 'hoodHall'],
+  [-3783.9, 397.7, 'whiteCourt'], [-3788.2, -610.5, 'clubCream'], [-3359, 382.7, 'clubDark'], [-3033.8, -541.8, 'brickLow'], [-3030.8, -423.4, 'copperVilla'],
 ];
 
 export const settle = (buildings) => {
