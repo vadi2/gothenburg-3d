@@ -33,7 +33,7 @@ Rebuilt between 2019 and 2021 over 140 m from Stora Tullhuset towards the museum
 4. A strip of setts, then a **wall of smooth pink-grey granite**, about 0.8 m high (a), `#816f65`: the river's flood guard. Benches of dark slats are let into it, and **black steel stairs** go over it to the lower car park behind. Cars stand close behind it.
 - **Lamps**: tall black posts with a cross arm and **two black bell lanterns** hanging from it, one every 14 m (survey), most of them on the wall.
 - *Game*: built after this and the aerial photo of 2025 (T16): greyer setts, the path of slabs (`street-surfaces.js`), the wall with its gaps, 17 lamps with two bells standing on it and four beside it, at the corner and towards the canal, all where the city's survey has them, five benches (boxes of slats, 5.4 m long, round the wall's front and top) and two flights of steps, by the corner and near -387,-207
-  (`src/landmarks/flood-wall.js` says where, `src/features/flood-wall.js` builds them). Still different: the passage behind the gap near -480,-60 is level, really a ramp goes up and down there; the edge stands up as a kerb of rough blocks where it should be flush, smooth and pale (T08).
+  (`src/landmarks/flood-wall.js` says where, `src/features/flood-wall.js` builds them). Still different: the passage behind the gap near -480,-60 is level, really a ramp goes up and down there. The edge along the wall is one row of smooth pale stones, flush with the setts (T08, `onNewEdge`); its bollards are kept, although no photo settles whether they are still there, and the iron rings and the yellow hook are not built.
 - The last part by the canal is **older and lower** (w): worn setts with weeds, round granite posts with chains, thick black mooring posts in the water in groups of three, wooden steps, a plank rail, scores of parked bicycles.
 - **Ships**: at the quay a white passenger steamer with a black and red funnel; at the south corner two **white archipelago ferries of 30 m or more** (a), one with blue funnels, with rows of small windows. *Game*: small tugs.
 
@@ -43,6 +43,8 @@ Rebuilt between 2019 and 2021 over 140 m from Stora Tullhuset towards the museum
 ## Kvarnberget above it
 - **The navigation school**: **dark red-brown brick**, `#725146` cloud, orange tiles, a square tower with clocks, a green copper lantern and a long pole with a crossbar; a green dome on the right wing. *Game*: right in shape, but **salmon orange**, the brightest house in the picture.
 - Right of it (about -234,-123): **a long low house of three floors in dark glass and black sheet**, flat roof. *Game*: five floors of beige plaster under a dark mansard. (Which outline it is, is assumed.)
+  **Built since** (T40): outline and photo agree with the aerial photo of 2025: an L with terraces of slabs round a top floor in grey felt, a glass roof 33 m long on that. The base map puts the roof edge 8 m over the school's yard, about 13 m over the rock below;
+  the game had it 8 m higher. Guesses: the top floor's height (3 m), the walls to the yard and the street, how the west end's top floor stands back.
 - **The hill**: a steep dark rock face and walls of rough stone with dense dark green scrub, trees at the foot. *Game*: pale rock with light grass, like a mountain meadow (T46, T01).
 - When the photos were taken there was a building pit for the railway tunnel below it, and Hertziahuset stood behind scaffolding. Leave both out.
 
