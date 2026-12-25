@@ -8,7 +8,7 @@ Photo [slottsskogen-walpurgis], from the air at dusk, a spring evening; game -11
 - **The whole front to the east, 31 m, is an open white veranda in two storeys**: slim white posts, a glazed upper floor with a balcony along it, a lit hall behind the lower one. Low dark roof. *Game*: a closed white box with a few small windows and a grey foot.
 - **A straight paved walk, about 5 m wide (a), runs from the road up to the middle of the front**, with a cross path half way, lamps in pairs and clipped lawn on both sides. *Game*: thin paths that come in at a slant and end beside the house, and single trees on the lawn in front.
 - **Three tall, very narrow dark trees** stand along the road, two left of the walk and one right of it, about 12 m high (a).
-- The road in front widens to a yard of pale gravel or asphalt; the meadow below it is **one open lawn without a path across**. *Game*: two thin paths cross it.
+- The road in front widens to a yard of pale gravel or asphalt; the meadow below it is an open lawn, crossed by **two paths of grey gravel, 3 to 3.5 m wide** (city's aerial photos of 2021 and 2025; the photos from the ground hide them).
 - Beside the house to the north a roof like a pale blue sail over an open-air stage (a). *Game*: a red wooden house.
 - **The wood behind is closed**: crowns touch, different greens, no ground to be seen. *Game*: right from the air; what I wrote here before, single trees on brown ground, was a fault of my camera.
 
