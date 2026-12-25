@@ -60,14 +60,15 @@ export function* placeGraves(ctx) {
   lines.forEach((p, line) => {
     for (let i = 0; i + 3 < p.length; i += 2) { const [ax, az, bx, bz] = p.slice(i, i + 4); green.insert([ax, az, bx, bz, line], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz)); }
   });
-  const hedgeWithin = (x, z, r, not) => green.near(x, z, r).find(([ax, az, bx, bz, line]) => line !== not && distSqToSegment(x, z, ax, az, bx, bz) < r * r)?.[4];
+  /** The number of a hedge within r metres, or undefined. */
+  const hedgeWithin = (x, z, r, not) => { for (const h of green.near(x, z, r)) if (h[4] !== not && distSqToSegment(x, z, h[0], h[1], h[2], h[3]) < r * r) return h[4]; return undefined; };
   yield;
 
   const inDoorway = yield* doorways(ctx); // the way out of a chapel
   const last = { x: 0, z: 0, dist: Infinity }; // the path nearest to the spot asked about before
   const free = (x, z, off, yard) => {
     if (off && last.dist + Math.hypot(x - last.x, z - last.z) < off - 0.26) return false; // it is still too near
-    if (![[EDGE, 0], [-EDGE, 0], [0, EDGE], [0, -EDGE]].every(([a, b]) => yard.has(x + a, z + b))) return false;
+    if (!yard.has(x + EDGE, z) || !yard.has(x - EDGE, z) || !yard.has(x, z + EDGE) || !yard.has(x, z - EDGE)) return false;
     if (taken.near(x, z, 1.1).some((q) => Math.hypot(q.x - x, q.z - z) < 1.1) || trees.at(x, z).some((t) => Math.hypot(t.x - x, t.z - z) < 1)) return false;
     if (!off) { const path = ctx.nearestRoad(x, z, 4); if (path && path.dist < path.seg.width / 2 + 0.7) return false; } // a row along a hedge
     const road = off && ctx.nearestRoad(x, z, off + 1);
@@ -99,7 +100,7 @@ export function* placeGraves(ctx) {
         const px = p[i] + (p[i + 2] - p[i]) * t, pz = p[i + 1] + (p[i + 3] - p[i + 1]) * t, o = typeof off === 'number' ? off : off(px, pz, nx, nz);
         if (!o) continue;
         const x = px + nx * o, z = pz + nz * o;
-        if (Math.hypot(x - lastX, z - lastZ) < APART) continue;
+        if ((x - lastX) ** 2 + (z - lastZ) ** 2 < APART * APART) continue;
         const yard = yardAt(x, z);
         lastX = x; lastZ = z;
         // Glades that were never used, and single places left open.
@@ -163,6 +164,7 @@ export function* placeGraves(ctx) {
   };
   const laid = new Grid(4), lyingOver = (x, z) => laid.near(x, z, 1.6).some((o) => within(o, o.frame, o.back, x, z, 0.06));
   const lying = new Grid(4); // points of the frames that lie already
+  const roadAt = ctx.roadsNearby(); // the graves of a row are close together
   n = 0;
   for (const g of graves) {
     if (!(++n % 100)) yield;
@@ -177,8 +179,7 @@ export function* placeGraves(ctx) {
       if (taken.near(mx, mz, 2).some((o) => o !== g && here(o.x, o.z, 0.45)) || lying.near(mx, mz, 2).some((o) => here(o[0], o[1], 0.06))) continue;
       if (trees.near(mx, mz, 2).some((t) => here(t.x, t.z, 0.35))) continue;
       if (points.some(([x, z]) => lyingOver(x, z) || hedgeWithin(x, z, 0.45) !== undefined || !yard?.has(x, z) || ctx.blockedAt(x, z) || ctx.postAt?.(x, z, 0.2))) continue;
-      const path = ctx.nearestRoad(mx, mz, 5);
-      if (path && points.some(([x, z]) => { const at = ctx.nearestRoad(x, z, 4); return at && at.dist < at.seg.width / 2 + 0.15; })) continue;
+      if (roadAt(mx, mz, 5) && points.some(([x, z]) => { const at = roadAt(x, z, 4); return at && at.dist < at.seg.width / 2 + 0.15; })) continue;
       g.frame = [long, wide];
       g.back = back;
       for (const q of points) lying.insert(q, q[0], q[1], q[0], q[1]);
