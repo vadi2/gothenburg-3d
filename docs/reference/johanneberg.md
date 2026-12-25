@@ -212,3 +212,8 @@ a white tarpaulin over the yard side at 723,1541 in the photo is building work a
 with a hip at either end; there the photo leans, and the true place is 2 m further east and 4 m further north than it shows. The black house at 760,1957 has white ducts and coolers over its whole roof (1.7 m west, 8 m south of where the photo shows them).
 The ground between the slabs: asphalt with marked bays along the streets, listed in `pipeline/asphalt_yards.py`. On the lawns: a pavilion with a terrace (1012,2083), a round place to grill (1012,2225), a small playground in the wood (1152,2005).
 Johannebergsskolan's southern yard: a round red court with a low wall round half of it, paint on the asphalt, earth under the trees. **Guesses:** the height of ducts, walls and pavilion; what the climbing net looks like from the side.
+
+**Roofs and yards of the southern campus, from above** (the city's aerial photo of 2025). The three student houses round the lawn north of chemistry have an upper floor set back on their roofs; the
+tower has a terrace of planks with small coloured houses in its north-western corner. The copper-roofed house beside them rises in its middle, up to the southern edge. Chemistry's western wing carries a
+block in three parts under solar panels, with coolers east of it. Maskin's long slab has two blocks for plant with solar panels between them, and the workshop nine roof lights. How high all this is comes from the
+shadows. West of the school of architecture lie grey-pink setts between two rows of trees and red ones south of them. Johannebergsskolan has orange tiles, its western house duller brown ones.
