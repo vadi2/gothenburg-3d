@@ -25,11 +25,12 @@ const SURFACES = {
   turf: ['#5c7040', LAWN, '#e4e6de', 0.9], grass: ['#667a3c', LAWN, '#dfe2d8', 0.75], asphalt: ['#6a6a68', ASPHALT, '#d6d5cd', 0.75], concrete: ['#8f8d86', ASPHALT, '#e0dfd8', 0.7],
   tartan: ['#8a4a3b', ASPHALT, '#e6e2da', 0.9], clay: ['#94674f', SOIL, '#ece6dc', 0.9], sand: ['#c0aa82', SOIL, '#3f62a0', 0.95], gravel: ['#a8998d', GRAVEL, '#d6d2c8', 0.35],
   teal: ['#3f9a82', ASPHALT, '#ffffff', 0], blue: ['#2b78ab', ASPHALT, '#ffffff', 0], lime: ['#95ad4d', ASPHALT, '#ffffff', 0], orange: ['#c98b50', ASPHALT, '#ffffff', 0], rubber: ['#50664f', ASPHALT, '#ffffff', 0], court: ['#968a79', ASPHALT, '#ffffff', 0], slab: ['#77766f', ASPHALT, '#ffffff', 0], rubble: ['#6e6b62', GRAVEL, '#ffffff', 0], mud: ['#6b6153', GRAVEL, '#ffffff', 0], grit: ['#5f6061', GRAVEL, '#ffffff', 0], straw: ['#85754c', LAWN, '#ffffff', 0],
-  mint: ['#5f8a5e', ASPHALT, '#ffffff', 0],
+  mint: ['#628a66', ASPHALT, '#ffffff', 0],
   red: ['#8e4735', ASPHALT, '#ecdfd4', 0.8], faded: ['#785652', ASPHALT, '#d9cfca', 0.6],
 };
 // What the map does not say.
 const USUAL = { football: 'grass', basketball: 'asphalt', tennis: 'clay', beach: 'sand', hockey: 'turf', multi: 'asphalt', boules: 'gravel', skate: 'concrete', athletics: 'gravel', padel: 'turf' };
+const TORPA_COURT = [[4435.3, -1750.6], [4442.8, -1746.9], [4433.4, -1732.8], [4427.4, -1736.9]]; // the ball court between the long houses of Östra Torpa (pipeline/torpa_play.py)
 // Ground that the map does not have as what it is, seen on photos. World metres. First the gravel between Valhalla IP and Ullevi (docs/reference/valhalla.md).
 const BESIDE = [['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], [1360, 583], [1352, 540]]],
   // The painted ball court south of Björkekärr's slabs, after the aerial photo of 2025 (pipeline/painted_court.py), without its butterflies.
@@ -43,7 +44,7 @@ const BESIDE = [['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], 
   ['blue', [[2636.3, 2559.1], [2641.8, 2564.4], [2646.2, 2566.2], [2644.0, 2573.3], [2642.5, 2581.8], [2633.3, 2577.3]]],
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
-  ['mint', [[4435.3, -1750.6], [4442.8, -1746.9], [4433.4, -1732.8], [4427.4, -1736.9]]], // between the long houses of Östra Torpa (pipeline/torpa_play.py)
+  ['mint', TORPA_COURT],
   ...TRACKS, ...SKAR_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND,
 ];
 const UNDER = ['turf', 'grass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines, but not over a running track
@@ -95,8 +96,8 @@ export default {
   },
 };
 
-const BUILDING_SITE = SITE.flat();
-/** (x, z) => whether that is on a pitch, or on Kallebäck's building site: for what is planted or set out by chance. */
+const NOTHING_GROWS = [SITE.flat(), TORPA_COURT.flat()];
+/** (x, z) => whether that is on a pitch, on Kallebäck's building site or on Torpa's ball court: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);
   for (const [x10, y10, hl10, hw10, deg, , , outline] of pitches) {
@@ -108,7 +109,7 @@ function finder(pitches) {
     const a = (-turn * Math.PI) / 180, wide = radius + (lanes ? lanes * LANE : GRAVEL_TRACK), r = straight + wide;
     grid.insert({ x, z, hl: straight, hw: 0, wide, c: Math.cos(a), s: Math.sin(a) }, x - r, z - r, x + r, z + r);
   }
-  return (px, pz) => pointInRing(px, pz, BUILDING_SITE) || grid.at(px, pz).some(({ x, z, hl, hw, wide, c, s }) => {
+  return (px, pz) => NOTHING_GROWS.some((ring) => pointInRing(px, pz, ring)) || grid.at(px, pz).some(({ x, z, hl, hw, wide, c, s }) => {
     const dx = px - x, dz = pz - z, u = Math.abs(dx * c - dz * s) - hl, v = Math.abs(dx * s + dz * c) - hw;
     return wide ? Math.hypot(Math.max(u, 0), v) < wide : u < 0 && v < 0;
   });
