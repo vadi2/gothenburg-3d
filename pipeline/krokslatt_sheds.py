@@ -6,10 +6,13 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... krokslatt-north-canopies.json   (open roofs on posts there, same page)
        ... krokslatt-north-porch-roofs.json   (tall roofs over the doors of Olofshöjd, same page)
        python3 -I pipeline/krokslatt_sheds.py public/data south-edge.json   (beyond the map's edge in Mölndal, docs/reference/south-edge.md)
+       ... karralund-sheds.json   (docs/reference/karralund.md)
        ... grimmered-west-sheds.json   (Grimmered south of z 3650 and west of it, docs/reference/grimmered.md)
-       ... grimmered-estates.json, grimmered-north-west.json, grimmered-works.json, grimmered-villas.json   (west and south of that, same page)
+       ... grimmered-estates.json, grimmered-north-west.json, grimmered-works.json, grimmered-villas.json, grimmered-black-rows.json   (west and south of that, same page)
        ... hagen-west.json   (Hagen west of that, after grimmered-villas.json, whose five rows of terraces it replaces; docs/reference/hagen.md)
+       ... hagen-church.json   (Hagen's hill, church and school, docs/reference/hagen.md)
        ... kalltorp-sheds.json, kalltorp-canopies.json   (docs/reference/kalltorp.md)
+       ... harlanda-sheds.json, harlanda-canopies.json   (docs/reference/harlanda.md)
        ... anggarden-canopies.json   (open roofs in Änggården, docs/reference/anggarden.md)
        ... toltorp-west.json, toltorp-east.json   (the halves of Toltorp, docs/reference/toltorp.md)
        ... toltorp-edge.json, toltorp-south-edge.json, toltorp-far-villas.json   (Toltorp beyond the southern edge, the same document)
@@ -23,7 +26,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
 
 A list has one house a line: r: outline in dm, x east and y north; h: height in dm; c: class; k: roof colour, if it could be read; e: 1 if the height is measured;
 g: 1 if it is a guess; rs: form of the roof, if it is not flat; holes: outlines of its yards, the other way round. Or gone: the first corner of an outline of the map with no house there now.
-Or moved: the first corner of an outline of the map that lies beside its house, and by: how far it has to go, east and north.
+Or moved: the first corner of an outline of the map that lies beside its house, and by: how far it has to go, east and north; c: its class, if the map has none or a wrong one.
 """
 import json, pathlib, sys
 
@@ -43,7 +46,10 @@ def shift_houses(houses, roofs, moved):
     """Puts each outline over its house, and the row with its roof colour with it."""
     colours = {tuple(r["p"]): r for r in roofs}
     for b in houses:
-        if by := moved.get(tuple(b["r"][0][:2])):
+        if row := moved.get(tuple(b["r"][0][:2])):
+            by = row["by"]
+            if "c" in row:
+                b["c"] = row["c"]
             colour = colours.get(middle_m(b))
             b["r"] = [[v + by[i % 2] for i, v in enumerate(ring)] for ring in b["r"]]
             if colour:
@@ -54,7 +60,7 @@ def main(data, name="krokslatt-sheds.json"):
     rows = json.loads(pathlib.Path(__file__).with_name(name).read_text())
     sheds, gone = [s for s in rows if "r" in s], {tuple(s["gone"]) for s in rows if "gone" in s}
     city, colours = (json.loads((data / f"{layer}.json").read_text()) for layer in ("buildings", "roofs"))
-    shift_houses(city["buildings"], colours["roofs"], {tuple(s["moved"]): s["by"] for s in rows if "moved" in s})
+    shift_houses(city["buildings"], colours["roofs"], {tuple(s["moved"]): s for s in rows if "moved" in s})
     old = [b for b in city["buildings"] if tuple(b["r"][0][:2]) not in gone]
     tree = shapely.STRtree([shape(b) for b in old])
     behind, roofs = {}, {}  # behind: number of the nearest house -> the new ones that follow it in the file

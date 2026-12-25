@@ -1,5 +1,5 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T51, T52, T54, T55, T56, T57, T64, T65, T66, T67, T68, T70, T73, T74);
-those of gravel go to public/data/landuse.json (T53, T64, T67).
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T51, T52, T54, T55, T56, T57, T61, T64, T65, T66, T67, T68, T70, T73, T74);
+those of gravel (T53, T64, T67) and cleared plots (T42) go to public/data/landuse.json.
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
 its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
@@ -458,6 +458,10 @@ YARDS = {
     "way in to its lower level": [[(-2579, 3907.5), (-2569, 3908.2), (-2568.5, 3911), (-2558, 3912), (-2555, 3918), (-2567, 3917.5), (-2571, 3914), (-2579, 3913.5)]],
     # T74. Behind the flats with eight dormers at Ängsvaktaregatan: the way in from Balsamingatan and the row of cars
     "Ängsvaktaregatan, behind the flats": [[(3126.6, -1191.6), (3132.5, -1192.5), (3136.4, -1187.1), (3142.1, -1178.6), (3146.5, -1171), (3149.8, -1165.4), (3150.6, -1162.4), (3146.4, -1154.8), (3141.8, -1152.6), (3138.6, -1158.5), (3140.9, -1161.2), (3127.6, -1189.1)]],
+    # T74. The car park beside the old prison's staff houses, a street corner full of cars, and the way in between two slabs
+    "beside the staff houses at 3060,-1150": [[(3079.4, -1188.1), (3084.7, -1190.5), (3095, -1193.6), (3098.4, -1184.4), (3103.8, -1170), (3110, -1172.4), (3113.1, -1169.4), (3108.8, -1168), (3104.1, -1165.6), (3085, -1160.1), (3084.1, -1161.8), (3088.1, -1163.6), (3086.1, -1169.2), (3082.8, -1175), (3080.3, -1183.8)]],
+    "street corner at 3184,-746": [[(3163.6, -744.6), (3166.6, -751), (3173.8, -752.8), (3179.7, -753.1), (3184.4, -752.2), (3190, -749.4), (3194.1, -745), (3198.1, -738.4), (3190.6, -733.6), (3181.2, -730.7), (3169.4, -729.4), (3168.2, -735.6)]],
+    "between the slabs at 3308,-616 and 3347,-638": [[(3318.3, -639.2), (3322.9, -635), (3325, -628.2), (3330.8, -629.2), (3333.5, -625.8), (3340, -617.5), (3328.3, -610.8), (3323.3, -622.5), (3320.4, -630)]],
     # T74. Between the three flats by the old prison, in front of their garages, down from the path in the north
     "garages west of 3048,-935": [[(3028.4, -940.5), (3041, -945), (3041, -931.8), (3028.4, -931.8)]],
     "garages west of 3075,-945": [[(3054, -949.5), (3068, -955), (3068, -943), (3054, -943)]],
@@ -591,6 +595,9 @@ YARDS = {
     "works yard behind the sports halls": [[(-1746.9, 3441.3), (-1745, 3438), (-1733.8, 3435.6), (-1723.8, 3435), (-1720.6, 3443.8), (-1718.8, 3452.5), (-1715, 3470), (-1713, 3482.5), (-1726.9, 3483.8), (-1722.5, 3500), (-1720, 3510), (-1733, 3510), (-1740, 3496), (-1740, 3481), (-1741, 3465), (-1745, 3455)]],
     "car park of the works yard": [[(-1775, 3419.4), (-1770, 3419), (-1758.8, 3427.5), (-1752.5, 3443.8), (-1751.3, 3453.8), (-1745, 3455), (-1745.6, 3460), (-1765, 3461.9), (-1763, 3456), (-1764.4, 3443.8), (-1770, 3437.5), (-1773, 3427.5)]],
     # Between the sports halls west of Slottsskogsvallen, and yards beside the long slab in Änggården (T61)
+    "before the garage with red tiles by the slabs, Änggården": [[(-1297.7, 3207), (-1289.6, 3206.5), (-1285.5, 3214.1), (-1293.7, 3217)]],
+    "between the villas on the slope and the lane south of them, Änggården": [[(-1222.3, 3282.5), (-1217.3, 3283.3), (-1209.2, 3284.5), (-1208.2, 3292.8), (-1225.9, 3291.5), (-1223.8, 3287.3)]],
+    "before the dark garage on Thorild Wulffsgatan": [[(-977.4, 2947.2), (-973.9, 2944.2), (-969.8, 2947.2), (-964.5, 2952.7), (-964.8, 2958.3), (-967.8, 2959.3)]],
     "round Frölundaborg": [[(-1890.7, 3225.7), (-1882.9, 3220), (-1872.9, 3220.7), (-1867.1, 3222.1), (-1850, 3230), (-1832.9, 3235.7), (-1817.1, 3241.4), (-1811.4, 3248.6), (-1800.7, 3261.4), (-1792.9, 3272.9), (-1781.4, 3287.1), (-1774.3, 3290.7),
         (-1758.6, 3295.4), (-1730, 3294.3), (-1707.9, 3291.4), (-1707.1, 3278.6), (-1704.3, 3250), (-1701.4, 3230), (-1694.3, 3220), (-1690, 3235.7), (-1694.3, 3255.7), (-1695, 3278.6), (-1694, 3300), (-1690, 3318.6), (-1698.6, 3314.3), (-1722, 3315),
         (-1751.4, 3316.4), (-1758.6, 3322.9), (-1762.1, 3337.1), (-1762.1, 3349.3), (-1765, 3351.4), (-1765, 3362.1), (-1750.7, 3413.6), (-1760, 3411.4), (-1777, 3353), (-1833.6, 3368), (-1833.6, 3352.9), (-1835.7, 3350.7), (-1845.7, 3350), (-1851.4, 3342),
@@ -637,6 +644,12 @@ YARDS = {
        for kind, rings in json.loads(pathlib.Path(__file__).with_name(file).read_text()).items() if kind != "playground" for i, ring in enumerate(rings, 1)},
     # Gruvgatan in Högsbo, there too: read off the photo of 2021 (T62)
     **{f"Gruvgatan, asphalt {i}": rings for i, rings in enumerate(json.loads(pathlib.Path(__file__).with_name("gruvgatan-yards.json").read_text())["asphalt"], 1)},
+}
+# Annedalsskolan (T42): worn asphalt on both sides of the school, round the beds before the side house; the lawn with trees in the south stays
+YARDS |= {
+    "Annedalsskolan, yard in the east": [[(-333, 1478), (-326, 1481), (-324, 1492), (-328, 1500), (-309, 1511), (-316, 1520), (-339, 1518), (-346, 1523), (-352, 1530), (-357, 1524), (-345, 1500), (-338, 1486)],
+        [(-328, 1503), (-319, 1507), (-314, 1510), (-317, 1512), (-324, 1511), (-328, 1507)]],
+    "Annedalsskolan, yard in the west": [[(-350, 1451), (-331, 1462), (-331, 1478), (-340, 1486), (-360, 1520), (-377, 1513), (-379, 1500), (-378, 1486), (-393, 1493), (-392, 1490), (-376, 1481), (-363, 1473), (-357, 1466)]],
 }
 # The same, for yards of gravel: they go to public/data/landuse.json
 GRAVEL = {
@@ -695,6 +708,15 @@ GRAVEL = {
     # Toltorp, off the photo of 2021 (T62)
     "playground of Toltorpsskolan": [[(890, 4120.5), (897.5, 4112.5), (903.5, 4110), (909.5, 4100.5), (919.5, 4111.5), (900, 4130)]],
 }
+# Where houses were pulled down and nothing was built: crushed stone, 4 reddish or 5 grey (landuse-mesh.js), as on building sites
+CLEARED = {
+    # In front of Kungsladugården's manor house at Klippan (T42): what the photo shows bare or under a thin growth
+    "Klippan, the plot before the manor, red": (4, [[(-3428, 1938), (-3429, 1934), (-3417, 1926), (-3414, 1923), (-3418, 1918), (-3410, 1909), (-3404, 1903), (-3399, 1901), (-3394, 1902), (-3391, 1909), (-3386, 1913), (-3391, 1918), (-3389, 1923), (-3393, 1931), (-3393, 1940), (-3385, 1944), (-3377, 1945), (-3374, 1950), (-3380, 1957), (-3388, 1966), (-3395, 1970), (-3401, 1962), (-3410, 1954), (-3421, 1946)],
+        [(-3422, 1939.5), (-3413, 1939), (-3406, 1942), (-3408, 1945), (-3416, 1943)], [(-3395, 1951), (-3389, 1949), (-3386, 1953), (-3391, 1956)],
+        [(-3422, 1932), (-3416, 1928), (-3411, 1929), (-3404, 1927), (-3407, 1931), (-3415, 1934)], [(-3411, 1917), (-3408, 1911), (-3401, 1909), (-3400, 1914), (-3405, 1919)], [(-3399, 1906), (-3395, 1905), (-3395, 1910), (-3398, 1910)]]),
+    "Klippan, the plot before the manor, grey": (5, [[(-3392, 1914), (-3382, 1912), (-3376, 1919), (-3368, 1928), (-3360, 1930), (-3360, 1936), (-3366, 1942), (-3374, 1946), (-3385, 1944), (-3394, 1939), (-3395, 1930), (-3390, 1922)],
+        [(-3388, 1937), (-3386, 1938), (-3380, 1931), (-3378, 1927), (-3382, 1929)], [(-3373, 1929), (-3365, 1931), (-3367, 1933), (-3373, 1932)]]),
+}
 
 
 # Houses whose outline the game takes away, to build them a little farther on or because there are none: the ground under the outline is asphalt too.
@@ -707,6 +729,14 @@ MOVED = [(-1931.6, 2735.1), (-1877.8, 2655.6),  # two sheds in the work yards by
 def outline(rings):
     outer, *holes = [[(x, -z) for x, z in ring] for ring in rings]
     return Polygon(outer).difference(unary_union([Polygon(h) for h in holes])) if holes else Polygon(outer)  # a hole may reach over the edge
+
+
+def frayed(ring):
+    """The ring with a corner every metre and a half, up to 0.9 m aside: grass grows in from the edge."""
+    edge = LineString([*ring, ring[0]])
+    at = [edge.interpolate(1.5 * k) for k in range(int(edge.length / 1.5))]
+    off = lambda p, k: 0.9 * math.sin(p.x * 1.7 + p.y * 2.3 + k) * math.cos(p.x * 0.61 - p.y * 0.83 + 2 * k)
+    return [(p.x + off(p, 0), p.y + off(p, 1.9)) for p in at]
 
 
 def pieces(yards, cut):
@@ -725,8 +755,10 @@ def main(out):
     out = pathlib.Path(out)
     read = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
     asphalt, gravel = ({name: outline(rings) for name, rings in yards.items()} for yards in (YARDS, GRAVEL))
+    cleared = {mark: {name: outline([frayed(ring) for ring in rings]) for name, (m, rings) in CLEARED.items() if m == mark} for mark in (4, 5)}
     ours, loose = (unary_union(list(yards.values())).buffer(0.5) for yards in (asphalt, gravel))
-    near = lambda shapes: unary_union([g for g in shapes if g.intersects(ours) or g.intersects(loose)])
+    plots = unary_union([g for of in cleared.values() for g in of.values()]).buffer(0.5)
+    near = lambda shapes: unary_union([g for g in shapes if any(g.intersects(a) for a in (ours, loose, plots))])
     houses = [shape(b["r"]) for b in read("buildings", "buildings") if b.get("c") != "roof"]
     houses = [h for h in houses if not any(h.contains(Point(x, -z)) for x, z in MOVED)]
     hard = near(houses + [line(s).buffer(STREETS[s["c"]], cap_style="flat") for s in read("roads", "segments") if s["c"] in STREETS and not s.get("tu") and not s.get("br") and len(s["p"]) >= 4])
@@ -735,7 +767,9 @@ def main(out):
     beds = pieces(gravel, hard)
     kept = [a for a in layer["landuse"] if a["c"] != "gravel" or a["r"] in beds or not loose.contains(shape(a["r"]))]
     there = [a["r"] for a in kept]
-    layer["landuse"] = kept + [{"r": r, "c": "gravel", "new": 1} for r in beds if r not in there]
+    layer["landuse"] = [a for a in kept if a["c"] != "bare" or not shape(a["r"]).representative_point().within(plots)]  # also those of an older outline
+    layer["landuse"] += [{"r": r, "c": "gravel", "new": 1} for r in beds if r not in there]
+    layer["landuse"] += [{"r": r, "c": "bare", "yard": mark, "new": 1} for mark, of in cleared.items() for r in pieces(of, unary_union([hard, *(cleared[4].values() if mark == 5 else [])]))]  # both kinds lie equally high
     pack.write_layer(out / "landuse.json", layer)
 
     kept = [a for a in read("car-parks", "areas") if shape(a).difference(ours).area > 2]  # not contains(): the outlines written here have small spikes

@@ -5,6 +5,7 @@ import * as anggardenRows from './anggarden-rows.js';
 import * as anggarden from './anggarden.js';
 import * as anggardenWest from './anggarden-west.js';
 import * as anggardenVillas from './anggarden-villas.js';
+import * as anggardenGarages from './anggarden-garages.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
 import * as stampen from './stampen.js';
@@ -47,6 +48,7 @@ import * as graberget from './graberget.js';
 import * as grimmered from './grimmered.js';
 import * as hagen from './hagen.js';
 import * as hagenWest from './hagen-west.js';
+import * as hagenChurch from './hagen-church.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
@@ -235,6 +237,7 @@ const DISTRICTS = [
   anggardenNew, // before the two lists for all of its ground
   anggardenRows, // before a list for all of Änggården
   anggardenVillas, // and this one
+  anggardenGarages, // and this one
   anggardenWest,
   anggarden,
   avenyn,
@@ -275,6 +278,7 @@ const DISTRICTS = [
   graberget,
   grimmered,
   hagen, // after grimmered
+  hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
   hagenWest, // likewise
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
@@ -380,7 +384,7 @@ const DISTRICTS = [
   skarLate,
   skarShallow,
   southEdge,
-  molndalFloors, // after the looks: only floors
+  molndalFloors, // after the looks: floors
   lackareback,
   delsjon,
   bosgarden,
