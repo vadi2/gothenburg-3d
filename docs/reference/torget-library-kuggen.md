@@ -62,7 +62,8 @@ Photo [gothia-dusk], after sunset, year not known; the position was worked out f
 - **Glass nearly black**, with few lit windows, about one in ten, in short rows; whole floors lit near the top. In the game strong navy blue with about a third lit.
 - The edges are lit in **blue** here, in green in the older photo: the light changes, so either is right. The narrow side walls are pale and take the colour.
 - **Two glazed bridges** between the first and second tower and one between the second and third, about two thirds up. *Game* since #1287: one in each gap.
-- **At the foot on the left, a white office of six floors** with rows of windows, a dark sloped top floor and a tall white pillar with a screen. In the game the whole block is one low hall with three floors of windows.
+- **At the foot on the left, a white office of six floors** with rows of windows, a dark sloped top floor and a tall white pillar with a screen. In the game the whole block is one low hall with three floors of windows. **Built since #1212** (`src/features/landmarks/trade-fair.js`): two offices round a yard each, atrium, pillar and entrance.
+  The north office's street front follows, since T40's round of 25 December, the drawing on p. 40 of the city's plan for a tower at Korsvägen (SBF-2023-00138): thirteen bays, three floors of high openings, a row of round windows, two bands of four, a top floor set back, the corner by the arena open on one round column. The long balcony in that drawing is only proposed.
 - A row of about ten white flagpoles in front.
 
 ## The museum ships' quay, Packhuskajen

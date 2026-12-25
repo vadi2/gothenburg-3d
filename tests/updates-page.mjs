@@ -1,6 +1,7 @@
 // The page updates.html (public/updates/), with saved answers instead of GitHub: titles, agents, pictures, and text that tries to be HTML.
 // Build first (npm run build).
 // Usage: node tests/updates-page.mjs [outDir]
+// run-all: 15 s
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';

@@ -1,5 +1,6 @@
 // After a merge of main run-all.mjs repeats only some of the tests (lib/short-run.mjs): never after any other change.
 // Usage: node tests/short-run.mjs. No browser and no build: a small repository of its own, a few seconds.
+// run-all: 2 s
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
