@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/tram_banks.py [DATA_DIR]    (default: public/data; ne
 Run after build_terrain.py. Running it twice changes nothing.
 
 The map calls the land of such a tramway "railway", like the big yards of the trains, and build_terrain.py paves those: that put grey patches into the
-grass and the woods along the tracks to Härlanda, Frölunda, Mölndal and Angered. build_terrain.py now leaves the banks out itself; this takes them out of the
+grass and the woods along Delsjövägen, Kungsladugårdsgatan and through Guldheden. build_terrain.py now leaves the banks out itself; this takes them out of the
 terrain.bin that is there. Only the "how paved" half of its map changes, and it only gets greener: see build_terrain.py for the format.
 """
 import gzip, json, pathlib, sys
@@ -15,10 +15,11 @@ import shapely
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 
 WIDE = 40.0  # m: a tramway's own land is narrower than this everywhere; where it is wider, it is a depot, and that is paved
+SQUARES = [(2360, 2287)]  # m east and north, a point on tramway land that is a paved square in the city's aerial photo of 2025: Gamlestads torg
 
 
 def banks(land, segments):
-    """The pieces of railway land that hold trams, but no trains and no depot."""
+    """The pieces of railway land that hold trams, but no trains, no depot and no square."""
     from build_terrain import poly, ring
     tracks = [(s.get("c"), shapely.LineString(ring(s["p"]))) for s in segments if s["t"] == "rail" and len(s["p"]) >= 4]
     found = []
@@ -26,7 +27,7 @@ def banks(land, segments):
         if item["c"] == "railway":
             shape = poly(item["r"])
             kinds = {kind for kind, line in tracks if line.intersects(shape)}
-            if kinds == {"tram"} and shape.buffer(-WIDE / 2).is_empty:
+            if kinds == {"tram"} and shape.buffer(-WIDE / 2).is_empty and not any(shape.distance(shapely.Point(at)) < 5 for at in SQUARES):
                 found.append(item)
     return found
 
