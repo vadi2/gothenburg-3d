@@ -18,6 +18,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `boxes`: { col, every, sill, to }, two box dormers of sheet for every home of a row, or with { at, wide } instead of `every` boxes of `wide` windows at these parts of the length; its `pitch` then holds however low the walls; without `col` in the colour of the roof; `to`: only on the slope that faces this way, [east, north].
  * `brick`: laid in brick; with WOOD: dark stained boards without white trim.
  * `cap`: colour of the roof edge, on small houses too.
+ * `cells`: fields of solar cells on part of a slope, each given by its four corners, see districts/solar.js; `solar` is simpler for a whole side or a flat roof.
  * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }.
  * `clay`: [lightness, saturation] to keep of the measured colour of a tiled roof, for one that is paler than the city's usual.
  * `cross`: 1 for two gabled roofs that cross, one from side to side and one from front to back, both as high, the narrower one as steep as `pitch`.
@@ -49,11 +50,12 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `lights`: 1 for a row of roof windows on every slope with room for one, 0 for none, instead of by lot.
  * `loft`: metres of cellar above the ground, below the lowest windows but not at the door; two windows up in each gable, and the `pitch` holds as well.
  * `modernTiles`: 1 for tiles on the roof of a MODERN house, with `tiles`.
- * `panels`: a stretch in another colour, { col, width }, at the bends of a long front to the west.
+ * `noPlant`: 1 for no ventilation boxes on the flat roof.
+ * `overlook`: windows in a wall that rises over a metre above the house against it, whose roof is its terrace; without it that wall is bare.
  * `penny`: the fronts of Pennygången, see districts/penny.js.
  * `piers`: { col, every, out, from }, dark uprights before a wall with balconies, one about every so many metres, from floor `from` up to the eaves.
  * `plain`: no balconies.
- * `pyramid`: a square glass roof standing on a flat one or inside a `skirt`, { at: [x, z], half, rise, way: [east, north] }.
+ * `pyramid`: a square glass roof standing on a flat one or inside a `skirt`, { at: [x, z], half, rise, way: [east, north] }; `half`: [along `way`, across] for a long one, `from`: metres above the ground where it starts.
  * `rail`: colour of the balconies.
  * `roof`: its shape where the map has none.
  * `seed`: the details the shader makes up, 255 on MODERN: dark glass from edge to edge, never a blind.
@@ -68,6 +70,8 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `stack`: one brick chimney on the flat roof, 0: none on a ridged one.
  * `stacks`: rows of chimneys along the ridge, { every, rows, to, from, size, high, col }, see districts/stacks.js, and no windows in the roof.
  * `stairLine`: a dark line of windows up the middle, see clad.js.
+ * `stairwell`: small windows above the stairwells, stone round the doors, teeth of brick under the eaves, a bay window, see districts/stairwells.js.
+ * `steep`: the roof is as steep as `pitch` over low walls too, where its height otherwise stops at 0.8 of theirs, and up to 7 m high instead of 5.
  * `street`: its ground floor stands at the lowest corner, by the street, with the slope behind it, instead of on a high foot.
  * `streetFoot`: 1 for a `foot` only on the outside, not round the yard.
  * `stretch`: [{ to, from, upto, col }], another colour, smooth, on the walls over 12 m that face `to`, between parts of their length seen from the street left to right; not with `foot`.
@@ -76,7 +80,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `tight`: narrow windows side by side.
  * `tiles`: one slope from the eaves to the ridge over a bent plan as well, as steep as `pitch`; 2: small jogs in the outline left out if it needs that.
  * `tip`: the gable above the eaves in boards of this colour.
- * `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap }, or beside it with `ground`, or on another one with `from`, the height of that one's roof; `style`, `seed`, `gable` and `blind` as for a house, `deck`: colour of its roof, `top`: the same for a roof of sheet, `noPlant`: no machines on it.
+ * `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap, top: colour of a roof of sheet }, or beside it with `ground`, or on another one with `from`, the height of that one's roof; `style`, `seed`, `gable`, `blind` and `noPlant` as for a house; `deck`: colour of its roof; `tent`: { rise, sheet }, a pointed roof on a square one.
  * `towers`: round bays or towers on corners in the colour of the walls, roofed in `cap`, see cornerTower() in roofs.js.
  * `walls`: colours to pick from.
  * `well`: the walls round a closed yard, smooth and in this colour.

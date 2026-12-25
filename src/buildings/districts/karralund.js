@@ -1,24 +1,61 @@
 // Kärralund: the villas and terraces round Aroseniusgatan and Anders Zornsgatan, the slabs of 1944 to 1948 down to Birkagatan and Iskällareliden, the
 // school, Broströmsgården, the farm of Stora Torp, and the new white quarter south of Bö. After the city museum's book and the city's aerial photo of
 // 2025, where a strip of wall shows beside most roofs; see docs/reference/karralund.md, also for what is a guess.
-import { INDUSTRY, LAMELLA, STONE, WOOD } from '../styles.js';
+import { INDUSTRY, LAMELLA, PLAIN, STONE, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const LIGHT = ['#e3e2dc', '#dfdcd1', '#e2d8c0', '#d2d5d3', '#e3e2dc', '#e8e6de'];
 const render = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, plain: 1, roof: 'gabled', pitch: 0.45, ...more });
 /** Three floors with balconies, whose fronts are of corrugated sheet. */
 const slab = (wall, more) => render([wall], { plain: undefined, balcony: { cols: ['#d2d0c8', '#b9bdb6'], every: 7, min: 20 }, ...more });
-const brick = (wall, more) => slab(wall, { brick: 1, ...more });
+/** The same in brick, with doors framed in stone. */
+const brick = (wall, more) => slab(wall, { brick: 1, stairwell: { stone: '#a39e93' }, ...more });
+/** One of the tennis halls, `at` and `rows` as in districts/solar.js. */
+const tennis = (at, rows) => hall('#6f7a83', { roof: 'gabled', pitch: 0.14, sheet: '#4f5962', ridge: [0.96, 0.28], cells: [{ at, rows, cols: 4, fill: [0.6, 0.97] }] });
+/** Iskällareliden: under a tent roof, with crossed bars over the glass of the doors; `oriel`: its bay window. */
+const tent = (oriel) => brick('#b9a880', { stairwell: { sides: 8, stone: '#a39e93', cross: 1, oriel }, roof: 'hipped' });
 const fresh = (wall, cap, more) => ({ style: LAMELLA, walls: [].concat(wall), roof: 'flat', cap, fresh: 1, ...more });
 
-const TORP = '#e0dac9', hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], ...more });
+const greyRidge = (more) => fresh(['#ddd8cc', '#e2dfd6'], undefined, { roof: 'gabled', pitch: 0.18, sheet: '#565d63', ...more });
+const blueRidge = (more) => fresh(['#e0dcd1'], undefined, { roof: 'gabled', pitch: 0.25, sheet: '#8fa6b5', ...more });
+/** Terraces cut into a ridged roof, as low white boxes that end `h` metres up. */
+const cuts = (h, rings) => rings.map((ring) => ({ ring, h, wall: '#e8e7e2', cap: '#e8e7e2' }));
+
+/** A square bay set on its corner, `r` metres from the middle to each, `h` high under a white tent. */
+const tentBay = (x, z, r, h, ground) => ({ ring: [x, -z + r, x - r, -z, x, -z - r, x + r, -z], h, ground, wall: '#ece7da', cap: '#e4e6e4', tent: { rise: r * 0.9, sheet: '#dfe3e3' }, ...(ground ? {} : { blind: 1 }) });
+const TORP = '#e0dac9', torp = (more) => ({ style: STONE, hall: 2, walls: [TORP], tiles: 1, sheet: '#33404a', cap: '#66736f', shut: 1, ...more }), hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], ...more });
 
 export const LOOKS = {
-  // The new quarter south of Bö, after 2010: terraces like white boxes, and blocks between them under dark, pale or planted roofs.
+  // The new quarter south of Bö, after 2010: terraces like white boxes, and blocks between them under dark, blue-grey or planted roofs.
   kaWhite: fresh('#e8e7e2', '#e8e7e2', { plain: 1, felt: '#d5d5d1' }),
   kaBlockDark: fresh(['#ddd8cc', '#c9c4b8', '#e2dfd6'], '#4a4c4f'),
-  kaBlockPale: fresh(['#e0dcd1'], '#b9bcbd'),
-  kaSedum: fresh(['#cfc8b8', '#ddd8cc'], '#4a4c4f', { felt: '#6f7a4e' }),
+  // The sheds between their gardens, and two flat grey buildings elsewhere. Their walls hardly show: a guess.
+  kaShed: { style: PLAIN, walls: ['#dedbd0', '#a8a49a', '#c9c6bc'] },
+  kaShedWhite: { style: PLAIN, walls: ['#e4e3de'], cap: '#e8e7e2', deck: ['#d9d9d5'] },
+  kaShedGrey: { style: PLAIN, roof: 'flat', walls: ['#d5d3cb'], cap: '#8c9296', felt: '#55616a' },
+  // Four houses in two lines: a low ridge under grey sheet, and south of them two in blue-grey. White terraces are cut into four of these roofs.
+  kaGreyRidge: greyRidge(),
+  kaGreyRidgeDark: greyRidge({ sheet: '#2c343a' }),
+  kaGreyRidgeNorth: greyRidge({ tower: cuts(15, [
+    [3029.5, -721.8, 3025.9, -724.8, 3028.9, -728.3, 3032.4, -725.4],
+    [3020.1, -729.6, 3016.5, -732.6, 3019.5, -736.1, 3023.0, -733.2],
+    [3016.0, -733.0, 3012.5, -735.9, 3015.4, -739.5, 3018.9, -736.5],
+  ]) }),
+  kaGreyRidgeSouth: greyRidge({ sheet: '#2c343a', tower: cuts(16.2, [
+    [3053.6, -747.5, 3049.6, -749.7, 3051.8, -753.7, 3055.8, -751.5],
+    [3043.8, -752.8, 3039.7, -755.0, 3041.9, -759.0, 3046.0, -756.9],
+    [3039.0, -755.4, 3035.0, -757.6, 3037.2, -761.6, 3041.2, -759.4],
+  ]) }),
+  kaBlueRidgeWest: blueRidge({ tower: cuts(16.2, [
+    [3052.6, -787.9, 3055.9, -786.6, 3054.4, -782.9, 3051.1, -784.2],
+    [3070.8, -780.1, 3074.1, -778.8, 3072.6, -775.1, 3069.3, -776.4],
+  ]) }),
+  kaBlueRidgeEast: blueRidge({ sheet: '#4b5963', tower: cuts(15.3, [
+    [3093.0, -770.5, 3096.3, -769.2, 3094.8, -765.5, 3091.5, -766.8],
+    [3112.3, -762.3, 3115.6, -761.0, 3114.1, -757.3, 3110.8, -758.6],
+    [3131.6, -754.2, 3134.9, -752.9, 3133.4, -749.2, 3130.1, -750.5],
+  ]) }),
+  kaSedum: fresh(['#cfc8b8', '#ddd8cc'], '#4a4c4f', { felt: '#574e39' }),
   kaVilla: render(LIGHT),
   // Terraces of 1945 to 1948: two floors, plain light render.
   kaRow: render(['#e2dfd5'], { ridge: [0, 1] }),
@@ -29,7 +66,9 @@ export const LOOKS = {
   kaRedAngle: brick('#8f5a47', { roof: undefined }), // two wings: not a gabled roof but slopes all round
   kaStreetSlab: slab('#ddd6c4'), // Skillnadsgatan
   // Iskällareliden, 1946 to 1948: yellow brick under tent roofs.
-  kaTent: brick('#b9a880', { roof: 'hipped' }),
+  kaTent: tent(),
+  kaTentWest: tent({ to: [-1, 0], at: 0.27, w: 2.1, deep: 1.5, cut: [0.5, 0.4], garages: [0.12, 0.34, 0.62] }), // the bays of these two: size and place from the base map; the garages: a guess after a photo
+  kaTentSouth: tent({ to: [0, -1], at: 0.5, w: 3.6, deep: 1.2 }),
   kaTentShops: render(['#b9a880'], { brick: 1, roof: 'hipped', pitch: 0.3 }),
   // Birkagatan, Göketorpsgatan, Lillatorpsgatan: light render today.
   kaYellowRender: slab('#d9c07e'),
@@ -38,33 +77,74 @@ export const LOOKS = {
   kaWhiteRender: slab('#e4e2da'),
   kaRoseRender: slab('#e3d5ca'),
   kaPaleCream: slab('#e0d8c2'),
+  kaPaleCreamBrown: slab('#e0d8c2', { felt: '#9a7355' }),
   // Kärralundsskolan, 1949: red brick, a roof that hangs far out; its hall has a roof of green copper.
   kaSchool: render(['#8a5443'], { brick: 1, eaves: 1, tight: 1 }),
-  kaSchoolHall: { style: LAMELLA, walls: ['#8a5443'], brick: 1, plain: 1, shut: 1, blind: 1, gable: '#8a5443', across: { brick: 1 }, sheet: '#8fc4ab', skirt: [1.6, 0.7, '#8fc4ab'] },
-  kaSchoolDoor: { style: LAMELLA, walls: ['#8a5443'], brick: 1, plain: 1, roof: 'flat', cap: '#8fc4ab' },
+  kaSchoolWing: render(['#8a5443'], { brick: 1, eaves: 1, tight: 1, hall: 3 }), // the long one
+  kaSchoolHall: { style: LAMELLA, walls: ['#8a5443'], brick: 1, plain: 1, shut: 1, blind: 1, gable: '#8a5443', across: { brick: 1 }, sheet: '#7cc0a2', skirt: [1.6, 0.7, '#7cc0a2'] },
+  kaSchoolDoor: { style: LAMELLA, walls: ['#8a5443'], brick: 1, plain: 1, roof: 'flat', cap: '#7cc0a2' },
   // The farm of Stora Torp.
   kaFarm: { style: WOOD, walls: ['#7a3529', '#82392c'], tiles: 1, roof: 'gabled', pitch: 0.7 },
+  kaGardener: { style: WOOD, walls: ['#e6e3d8'], tiles: 1, roof: 'gabled', pitch: 0.6 }, // the gardener's house in white boards
+  kaStore: render(['#7f7a70'], { brick: 1, hall: 1 }), // the oldest: a storehouse of rough grey stone, here laid in courses
   // Lilla Torp, round its yard; the riding hall beside it, red under pale sheet.
   kaTorp: render(['#ddd3bd']),
   kaRiding: { style: WOOD, walls: ['#7a3529'], roof: 'gabled', pitch: 0.2, sheet: '#d3d5d4' },
-  // Stora Torp, 1873: a house of stone in smooth pale plaster, slate, a round tower and a square one under steep caps; a white house of 1987 beside it.
-  kaTorpCastle: { style: STONE, walls: [TORP], tiles: 1, roof: 'hipped', pitch: 0.9, sheet: '#59606a', cap: '#66736f', towers: [[3099.9, -899.9, 3.5, 'hood', 4.6, 0]] },
-  kaTorpTower: { style: STONE, walls: [TORP], roof: 'pyramidal', pitch: 2.4, sheet: '#59606a' },
-  kaTorpLow: { style: STONE, walls: [TORP], roof: 'flat', cap: '#e9e4d6' },
-  kaTorpNew: fresh('#e3e1d8', '#f0eee6', { deck: ['#8b8a86'] }),
+  // Stora Torp, 1873: a house of stone in smooth pale plaster under slate, each part with a roof of its own: the middle with its round tower, a pavilion under a
+  // cut-off roof, one like a tent, the front in the south, a square tower; a white house of 1987 beside it.
+  kaTorpCastle: torp({ roof: 'hipped', pitch: 0.85, dormers: 1, shut: undefined, towers: [[3099.9, -899.9, 3.5, 'cone', 4.6, 0]] }),
+  kaTorpPavilion: torp({ skirt: [2.9, 4, '#434f55'], dormers: 0 }),
+  kaTorpTent: torp({ roof: 'pyramidal', pitch: 1 }),
+  kaTorpFront: torp({ roof: 'hipped', pitch: 0.9 }),
+  kaTorpDeck: torp({ roof: 'flat', deck: ['#a9aca4'], sheet: undefined }),
+  kaTorpTower: torp({ hall: 3, roof: 'pyramidal', pitch: 2.4 }),
+  kaTorpLow: { style: STONE, hall: 1, walls: [TORP], roof: 'flat', cap: '#e9e4d6' },
+  kaTorpNew: fresh('#e3e1d8', '#f0eee6', { felt: '#7a7772' }),
   // The tennis halls: sheet all over, the large one with two ridges.
-  kaTennisHall: hall('#6f7a83', { roof: 'gabled', pitch: 0.14, sheet: '#66717b', ridge: [0.96, 0.28] }),
-  kaTennisWest: hall('#7b868d', { roof: 'gabled', pitch: 0.06, sheet: '#75838c' }),
+  // The two halls under one gable each, dark, with solar cells on both southern slopes; those and the darker roofs around: seen.
+  kaTennisHall: tennis([[3507.3, 776.4], [3553.9, 762.2], [3551, 749.9], [3503, 764.4]], 9),
+  kaTennisHallSouth: tennis([[3517.4, 805.6], [3562.5, 792.2], [3560.4, 786.2], [3515.5, 799.6]], 5),
+  kaTennisWest: hall('#7b868d', { roof: 'gabled', pitch: 0.06, sheet: '#4e5a62' }),
   kaTennisWhite: hall('#dfe3e1', { roof: 'flat', cap: '#e4e8e6', deck: ['#d5dedb'] }),
-  kaTennisLow: hall('#8d979c', { roof: 'flat', cap: '#7d878c', deck: ['#7f8a90'] }),
+  kaTennisLow: hall('#8d979c', { roof: 'flat', cap: '#7d878c', deck: ['#566066'] }),
+  kaTennisCells: hall('#8d979c', { roof: 'flat', cap: '#7d878c', deck: ['#5d666d'], solar: { at: [[3484.3, 748.3, 3479.9, 732.7, 7.6]] } }),
   kaTennisLink: hall('#c9cdcb', { roof: 'flat', cap: '#6b747a', deck: ['#5d666d'] }),
+  kaPassage: { style: PLAIN, roof: 'flat', walls: ['#c9cdcb'], deck: ['#5d666d'] }, // the covered passage by Lilla Torp's gardener's house; its walls are a guess
   // The houses in the park at Töpelsgatan, under orange tiles.
   kaPark: render(['#e2dccb'], { dormers: 1 }),
   kaParkHome: render(['#e2dccb'], { roof: 'hipped' }),
+  // Lilla Torp's gardener's house, after 1800: boards with white trim over a white cellar, on the book's photo; dark there, red is a guess.
+  kaTorpGardener: { style: WOOD, walls: ['#7f3a2c'], tiles: 1, roof: 'gabled', pitch: 0.75, foot: [0.9, '#e4e1d8'], felt: '#b9693f' },
+  kaFlatPale: { style: LAMELLA, walls: ['#e2dccb'], roof: 'flat', cap: '#6d6f70', felt: '#37393d', plain: 1 }, // Skillnadsgatan, between two gables
+  kaGreySheet: render(['#d9d5c9'], { tiles: undefined, sheet: '#3f484d', pitch: 0.2 }), // the long low house by Lilla Torp; its walls are a guess
+  // The holiday village by the pond: cottages all alike under pale red tiles, two homes in each. Red boards are a guess.
+  kaCabin: { style: WOOD, walls: ['#8a4434'], tiles: 1, roof: 'gabled', pitch: 0.4, ridge: [0, 1], felt: '#c08a74' },
+  // The camp site: service houses with one ridge from end to end under orange tiles, the play barn with solar cells to the south. Their walls: a guess.
+  kaCamp: { style: WOOD, walls: ['#ece7da'], tiles: 1, roof: 'gabled', pitch: 0.4, ridge: [0.97, 0.24], felt: '#c98663' },
+  kaPlayBarn: render(['#ece7da'], { roof: 'pyramidal', pitch: 0.45, felt: '#c4735a', cells: [
+    { at: [[3735.3, 453.3], [3738.3, 448.7], [3736.3, 445], [3733, 447.3]], rows: 3, cols: 5, fill: [0.92, 0.92] },
+    { at: [[3741.7, 452.7], [3748.3, 445.7], [3746.6, 443.4], [3740.5, 451]], rows: 2, cols: 8, fill: [0.92, 0.92] },
+    { at: [[3741.3, 448.7], [3744.3, 446], [3743, 444.3], [3740.5, 447.3]], rows: 1, cols: 4, fill: [0.92, 0.92] },
+  ] }),
+  // A house of two storeys with sheet in blue-grey to the north and white to the south, fields of glass or solar cells and two glass ridges across it. Walls: a guess.
+  kaSolar: render(['#d9dad6'], { tiles: undefined, fresh: 1, ridge: [1, 0], pitch: 0.25, sheet: '#9aa6ad', cells: [
+    { at: [[3378.5, 694], [3368, 694], [3368, 699], [3378.5, 699]], rows: 3, cols: 7, fill: [0.92, 0.94] },
+    { at: [[3414.5, 695], [3404, 695], [3404, 699.5], [3414.5, 699.5]], rows: 3, cols: 9, fill: [0.92, 0.94] },
+    { at: [[3384, 692.5], [3380.5, 692.5], [3380.5, 700.5], [3384, 700.5]], rows: 6, cols: 3, fill: [0.96, 0.96] },
+    { at: [[3402, 692.5], [3398.5, 692.5], [3398.5, 700.5], [3402, 700.5]], rows: 6, cols: 3, fill: [0.96, 0.96] },
+  ] }),
+  // The hostel at the camp site: white tents on square bays along both sides and three on the ridge. Place and size of the bays: base map; the height of the tents: from their shadows.
+  kaHostelEnd: render(['#ece7da'], { roof: 'hipped', pitch: 0.4, felt: '#c98663' }),
+  kaHostel: render(['#ece7da'], { roof: 'hipped', pitch: 0.4, felt: '#c98663', tower: [
+    ...[[3719.4, 307.9], [3727.5, 308.1], [3735.7, 308.5], [3718.6, 320.2], [3735, 320.9]].map(([x, z]) => tentBay(x, z, 3.4, 3.4, 1)),
+    ...[[3719, 314], [3727, 314.2], [3735.2, 314.5]].map(([x, z]) => tentBay(x, z, 2.2, 5.6)),
+  ] }),
+  kaWalker: { style: PLAIN, walls: ['#6b5a47'], roof: 'pyramidal', pitch: 0.2, sheet: '#7f888e' }, // where the horses of the riding school walk in a ring; its walls are a guess
   kaCorner: render(['#b8a57c'], { brick: 1 }), // between two slabs of yellow brick
   kaFlat: { style: LAMELLA, walls: ['#b09a78'], brick: 1, roof: 'flat', cap: '#6d6f70', plain: 1 }, // the gym of the school, and the nursing home at Töpelsgatan
   // Broströmsgården, 1972: one floor round a yard, white brick that was rendered after 2000, a low saddle roof of black felt.
-  kaAtrium: render(['#e0dbce'], { tight: 1, pitch: 0.15, sheet: '#3b3c3e' }),
+  // Green boards above the windows: the wall is green, its lower part rendered. The windows in bands with red frames; how long each band is: a guess.
+  kaAtrium: render(['#5b7359'], { sober: 1, fresh: 1, pitch: 0.15, sheet: '#4a5055', foot: [2.45, '#e0dbce'], seed: 48, dress: { ribbon: { wall: '#e0dbce', frame: '#96382f', from: 0.95, to: 2.35, every: 3 } } }),
 };
 
 // Middle of each house on the map (x east, z south, metres), by look.
@@ -76,10 +156,36 @@ const HOUSES = {
     [2935, 796], [2909, 799], [2938, 802], [2912, 805], [2915, 811],
   ],
   kaBlockDark: [
-    [3014, 732], [2976, 833], [2938, 855], [2902, 877], [3012, 891], [2978, 907], [2945, 930], [3052, 702], [3080, 730], [3037, 754],
+    [2976, 833], [2938, 855], [2902, 877], [3012, 891], [2978, 907], [2945, 930],
   ],
-  kaBlockPale: [
-    [3111, 764], [3062, 784],
+  kaShed: [
+    [2915, 289], [2920, 330], [2936, 292], [3031, 373], [3303, 88], [3720, 290],
+  ],
+  kaShedWhite: [
+    [2866, 797], [2869, 802], [2872, 808], [2913, 774], [2916, 779], [2889, 784], [2919, 785], [2922, 791], [2895, 796], [2887, 800], [2902, 808], [2875, 814], [2908, 819], [2878, 820],
+    [2882, 826], [2937, 761], [2943, 772], [2934, 777], [2949, 784], [2941, 789], [2955, 796], [2926, 797], [2929, 803],
+  ],
+  kaShedGrey: [
+    [2794, 838], [2797, 844], [2818, 846], [2803, 854], [2824, 858], [2794, 859], [2809, 866], [2800, 871], [2842, 810], [2832, 815], [2845, 816], [2865, 819], [2835, 821], [2850, 827],
+    [2871, 830], [2841, 832], [2856, 838], [2826, 840], [2848, 843], [2832, 851], [3319, 369], [3375, 832],
+  ],
+  kaGreyRidge: [
+    [3052, 702],
+  ],
+  kaGreyRidgeDark: [
+    [3080, 730],
+  ],
+  kaGreyRidgeNorth: [
+    [3014, 732],
+  ],
+  kaGreyRidgeSouth: [
+    [3037, 754],
+  ],
+  kaBlueRidgeWest: [
+    [3062, 784],
+  ],
+  kaBlueRidgeEast: [
+    [3111, 764],
   ],
   kaSedum: [
     [2862, 896], [2827, 919], [2909, 948],
@@ -87,7 +193,7 @@ const HOUSES = {
   kaVilla: [
     [2869, 248], [2896, 255], [2848, 268], [2883, 276], [2848, 292], [2878, 298], [2847, 316], [2873, 322], [2899, 326], [2855, 343], [2876, 348], [2900, 352], [2924, 260], [2950, 265],
     [2975, 265], [3003, 272], [2907, 281], [2937, 285], [2962, 290], [2990, 295], [3016, 302], [2903, 303], [2933, 309], [2957, 313], [2986, 318], [3011, 323], [2928, 330], [2953, 336],
-    [2981, 342], [3008, 346], [2971, 366], [2989, 369], [3034, 273],
+    [2981, 342], [3008, 346], [2971, 366], [2989, 369], [3034, 273], [2893, 350], [2849, 346], [3253, 477],
   ],
   kaRow: [
     [2869, 373], [2870, 380], [2871, 388], [2871, 395], [2907, 381], [2908, 388], [2945, 388], [2982, 395], [2946, 395], [2908, 395], [2946, 402], [2983, 402], [2909, 402], [2947, 409],
@@ -111,7 +217,13 @@ const HOUSES = {
     [2870, 423], [2850, 457], [2847, 540], [2898, 620],
   ],
   kaTent: [
-    [3221, 700], [3242, 742], [3269, 682], [3264, 784], [3286, 835], [3337, 839], [3301, 869], [3358, 887], [3316, 903], [3337, 948], [3401, 911], [3428, 944], [3399, 979],
+    [3221, 700], [3242, 742], [3269, 682], [3264, 784], [3286, 835], [3337, 839], [3301, 869], [3358, 887], [3316, 903], [3337, 948], [3399, 979],
+  ],
+  kaTentWest: [
+    [3401, 911],
+  ],
+  kaTentSouth: [
+    [3428, 944],
   ],
   kaTentShops: [
     [3301, 715],
@@ -133,10 +245,16 @@ const HOUSES = {
   ],
   kaPaleCream: [
     [3375, 213], [3336, 216], [3345, 267], [3379, 271], [3295, 286], [3369, 322], [3303, 323], [3299, 358], [3361, 366], [3377, 581], [3312, 638], [3489, 214], [3491, 266], [3486, 325],
-    [3478, 384], [3476, 443], [3447, 532], [3412, 557], [3484, 616], [3444, 626], [3405, 634], [3530, 228], [3523, 289],
+    [3478, 384], [3476, 443], [3447, 532], [3412, 557], [3484, 616], [3444, 626], [3530, 228], [3523, 289],
+  ],
+  kaPaleCreamBrown: [
+    [3405, 634],
   ],
   kaSchool: [
-    [3256, 417], [3233, 436], [3295, 409],
+    [3233, 436], [3295, 409],
+  ],
+  kaSchoolWing: [
+    [3256, 417],
   ],
   kaSchoolHall: [
     [3314, 403],
@@ -145,7 +263,13 @@ const HOUSES = {
     [3316, 415],
   ],
   kaFarm: [
-    [3195, 918], [3206, 987], [3253, 1018], [3286, 1011], [3288, 1031],
+    [3206, 987], [3253, 1018], [3286, 1011], [3288, 1031],
+  ],
+  kaGardener: [
+    [3195, 918],
+  ],
+  kaStore: [
+    [3225, 1044],
   ],
   kaTorp: [
     [3576, 835], [3528, 846],
@@ -154,7 +278,19 @@ const HOUSES = {
     [3482, 871],
   ],
   kaTorpCastle: [
-    [3113, 904],
+    [3108, 902],
+  ],
+  kaTorpPavilion: [
+    [3120, 899],
+  ],
+  kaTorpTent: [
+    [3104, 911],
+  ],
+  kaTorpFront: [
+    [3113, 910],
+  ],
+  kaTorpDeck: [
+    [3122, 909],
   ],
   kaTorpTower: [
     [3125, 911],
@@ -166,7 +302,10 @@ const HOUSES = {
     [3135, 904],
   ],
   kaTennisHall: [
-    [3527, 753], [3538, 790],
+    [3527, 753],
+  ],
+  kaTennisHallSouth: [
+    [3538, 790],
   ],
   kaTennisWest: [
     [3445, 780],
@@ -175,16 +314,53 @@ const HOUSES = {
     [3514, 717],
   ],
   kaTennisLow: [
-    [3451, 734], [3482, 740], [3480, 819],
+    [3451, 734], [3480, 819],
+  ],
+  kaTennisCells: [
+    [3482, 740],
   ],
   kaTennisLink: [
     [3498, 763],
+  ],
+  kaPassage: [
+    [3468, 855], [3461, 844], [3456, 842], [3452, 839],
   ],
   kaPark: [
     [3571, 559], [3559, 587], [3546, 611],
   ],
   kaParkHome: [
     [3513, 559],
+  ],
+  kaTorpGardener: [
+    [3446, 856],
+  ],
+  kaFlatPale: [
+    [2851, 429],
+  ],
+  kaGreySheet: [
+    [3388, 804],
+  ],
+  kaCabin: [
+    [3670, 289], [3670, 294], [3658, 296], [3658, 291], [3660, 281], [3649, 274], [3650, 270], [3663, 268], [3664, 263], [3660, 276], [3684, 276], [3683, 281], [3686, 262], [3685, 267],
+    [3674, 252], [3674, 247], [3686, 248], [3686, 253], [3637, 250], [3648, 242],
+  ],
+  kaCamp: [
+    [3751, 346], [3757, 344], [3742, 348], [3737, 349], [3722, 352], [3728, 351],
+  ],
+  kaPlayBarn: [
+    [3740, 444],
+  ],
+  kaSolar: [
+    [3391, 701],
+  ],
+  kaHostelEnd: [
+    [3749, 322],
+  ],
+  kaHostel: [
+    [3728, 316],
+  ],
+  kaWalker: [
+    [3534, 891],
   ],
   kaCorner: [
     [2971, 450],
@@ -198,4 +374,8 @@ const HOUSES = {
 };
 
 /** Sets the look of the houses above; their heights are the map's. Returns how many were found. */
-export const settle = (buildings) => settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look])), LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look])), LOOKS);
+  for (const b of buildings) if (/^kaTorp./.test(b.look)) b.c = 'office'; // the map gives no kind, and the yard of a block of flats would come to it
+  return found;
+}

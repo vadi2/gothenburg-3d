@@ -8,6 +8,12 @@ export function boxMiddle(r) {
   return [(x0 + x1) / 20, -(y0 + y1) / 20];
 }
 
+/** The line of `list`, [x, z, ...], that means the house with the ring `r`: its middle to within 2 m. */
+export function houseAt(list, r) {
+  const [cx, cz] = boxMiddle(r);
+  return list.find(([x, z]) => Math.abs(cx - x) < 2 && Math.abs(cz - z) < 2);
+}
+
 /** For a list with the look itself in each line: the table of looks (equal ones share a name: `prefix0`, `prefix1` ...) and the list with names. */
 export function nameLooks(prefix, houses) {
   const kinds = [...new Set(houses.map((h) => JSON.stringify(h[2])))];
@@ -26,7 +32,7 @@ export function settleHouses(buildings, houses, looks) {
     if (b.mh || b.look) continue;
     const r = b.r[0], x = r[0] / 10, z = -r[1] / 10;
     if (x < west || x > east || z < north || z > south) continue;
-    const [cx, cz] = boxMiddle(r), house = houses.find(([hx, hz]) => Math.abs(cx - hx) < 2 && Math.abs(cz - hz) < 2);
+    const house = houseAt(houses, r);
     if (!house) continue;
     const look = looks[house[2]];
     b.look = house[2]; found++;
