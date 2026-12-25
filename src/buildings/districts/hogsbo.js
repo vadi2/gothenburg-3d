@@ -7,7 +7,8 @@ const COPPER = '#8ba494';
 
 // Högsbotorp's three-floor slabs of 1951 to 1955: brick (the city's culture office), under gabled roofs of brown tiles (aerial photo), which hardly hang out over the ends.
 const slab = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, hall: 3, roof: 'gabled', pitch: 0.4, tiles: 1, felt: '#7f655e', eaves: 0.35, balcony: { cols: ['#cfcabb'], every: 3, to: [-0.5, -0.85] }, ...more });
-const point = (wall) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'hipped', wings: 1, pitch: 0.36, tiles: 1, felt: '#84604f', balcony: { cols: ['#8e6e58'], every: 2, min: 6 } });
+const STAIR = { to: [0.71, 0.71], wall: '#d2c8b2', frame: '#e6e2d6', stone: '#a7a39a', door: '#6b4a33' }; // colours: guesses
+const point = (wall) => ({ style: LAMELLA, stair: STAIR, shut: 1, walls: [wall], brick: 1, roof: 'hipped', wings: 1, pitch: 0.36, tiles: 1, felt: '#84604f', balcony: { cols: ['#8e6e58'], every: 2, min: 6 } });
 const garage = (roof, gates) => ({ style: PLAIN, gates, walls: ['#7c5d53'], brick: 1, roof: 'gabled', pitch: 0.12, felt: roof, plain: 1 });
 const mint = (wall, roof, cap) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'flat', felt: roof, cap, board: 0.3, balcony: { cols: ['#5b6063'], every: 3, min: 9 } });
 
