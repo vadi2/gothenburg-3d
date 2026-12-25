@@ -18,7 +18,7 @@ export const GOODS = [
   ['container', EAST, ['pale'], 1, null, [-1195.8, -2840.6], [-1189.8, -2840.6]],
   ['container', EAST, ['rust'], 1, null, [-1147.9, -2958.2], [-1141.8, -2958.2]],
   // the row between two yards at -1072
-  ['container', 0, ['rust', 'orange', 'pale', 'pale', 'grey'], 1, null, ...[-2882.4, -2874.6, -2868, -2861.6, -2854.6].map((z) => [-1071.7, z])],
+  ['container', 0, ['rust', 'orange', 'pale', 'pale', 'grey'], 1, null, ...spots([-1071.7], [-2882.4, -2874.6, -2868, -2861.6, -2854.6])],
   ['container', EAST, ['orange'], 1, null, [-1034.4, -2816.4]], ['container', 0, ['rust'], 1, null, [-1033.4, -2824.6]],
   ['container', 0, ['sky'], 1, null, [-1067.8, -2958.4], [-1065, -2958.4]],
   ['container', EAST, ['green', 'blue'], 1, null, [-1064, -2985.6], [-1064, -2982.6]],
@@ -38,7 +38,7 @@ export const GOODS = [
 ];
 
 /** `n` cars from (x0, z0) to (x1, z1), which point `turn` degrees from east to north, and the room each has: long and wide. */
-const row = (n, x0, z0, x1, z1, turn, long = 4.9, wide = 2.4) => Array.from({ length: n }, (_, i) => { const t = n > 1 ? i / (n - 1) : 0; return [x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, turn, long, wide]; });
+const row = (n, x0, z0, x1, z1, turn, long, wide) => Array.from({ length: n }, (_, i) => { const t = i / (n - 1); return [x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, turn, long, wide]; });
 const down = (x, turn, ...zs) => zs.map((z) => [x, -z, turn, 4.9, 2.4]), along = (y, turn, ...xs) => xs.map((x) => [x, -y, turn, 4.9, 2.4]);
 
 /** Cars on the bare ground, without painted bays, as in slatta-damm-works-yard.js. */
