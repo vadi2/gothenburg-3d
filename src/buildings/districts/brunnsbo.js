@@ -34,6 +34,7 @@ const point = (x, z, ne, nw) => {
     { to: [0.94, -0.33], at: down(ne), w: 3.2, deep: 1.9, tooth: -1, top: SHEET }, { to: [-0.94, 0.33], at: down(nw), w: 3.2, deep: 1.9, tooth: 1, top: SHEET }] } }, 0, 0, SHEET, 9];
 };
 const hut = (walls, more) => ({ style: LAMELLA, walls: [walls], brick: 1, plain: 1, roof: 'hipped', pitch: 0.45, ...more });
+const CABINS = { style: LAMELLA, walls: ['#3f6187'], brick: 0, plain: 1, roof: 'flat' };
 
 const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   yard(102, -2380), yard(-25, -2368), yard(-63, -2387), yard(-91, -2304), yard(15, -2303), yard(122, -2302), // Berättelsegatan
@@ -41,6 +42,8 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   toothed(324, -2394, 318, -2432), toothed(268, -2342, 262, -2380),
   [364, -2483, { ...tower, pitch: 0.4, tip: RED, ...noDoors([-1, 0]), dress: { stacks: [{ to: [-1, 0], every: 8, w: 2.9, deep: 1.2 }, slabEnd] } }, 0, 0, SHEET, 9],
   point(270, -2523, [282, -2532], [267, -2538]), point(314, -2530, [326, -2540], [311, -2545]), point(245, -2476, [257, -2487], [242, -2492]), point(271, -2436, [283, -2446], [268, -2451]),
+  // stacks of site cabins in blue steel frames round a yard by the river, two storeys and one
+  ...[[1310, -2109], [1284, -2175], [1292, -2171], [1301, -2167], [1310, -2164], [1316, -2156], [1330, -2158], [1326, -2149], [1315, -2123], [1321, -2132], [1274, -2141], [1270, -2131], [1282, -2109]].map(([x, z]) => [x, z, CABINS, 0, 0, '#50585c']),
 ]);
 
 export const LOOKS = {

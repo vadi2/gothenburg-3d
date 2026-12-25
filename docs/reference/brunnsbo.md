@@ -35,6 +35,10 @@ Dark box dormers: two small ones for every home to the south-west, one wider one
 - **Brunnsbokyrkan** (196,-2321), 1972, Rolf Bergh. A square of 12.7 m with a low point on each free side, under a steep pyramid of corrugated black sheet with a cross; walls of pale concrete with pebbles, a band of windows under the eaves, blue boards. A low wing of the 1980s with blue boards. An open belfry of dark timber to the south-east, about 5.5 m high.
 - The restaurant at 186,-2282 is low, dark, with a cut corner.
 
+## By the river
+- At 1300,-2157 no hall but 13 stacks of site cabins, dark roofs over blue steel frames, two storeys high, round three sides of a paved yard (aerial of 2025; the height is judged from the shadows).
+- The three sheds at 1218,-2328, 1228,-2295 and 1265,-2326 are gone, a cleared site of gravel; marked parking places where the map has a hut at 1299,-1961.
+
 ## In the game
 Right since the first round: walls, roofs, balconies and ends of the blocks, slabs and point blocks, boards and dormers of the row houses.
 Since the second: the church with its belfry and the hall, `src/features/landmarks/brunnsbo.js`; the garage that is gone.
