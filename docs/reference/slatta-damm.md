@@ -18,7 +18,7 @@ Twenty chains with 57 homes. One floor, no cellar, about 97 m² a home. In the g
 | Colours | Each home has its own: dark grey, blue-grey, grey-brown, orange. The colour changes in the middle of a double link |
 | Kinds | Thirteen pairs run north to south: main house, two links, main house. Seven rows run east to west: main house, link, main house, link. The longest (-1652,-2442) has two main houses back to back |
 | Walls | The southern gables of 2021: nearly all white, some cream; the northern home at (-1750,-2374) red brick below a white gable |
-| Additions | One at (-1824,-2365) and one at (-1809,-2364) in front of a link, on the drive; a room under its own ridge at (-1737,-2404); flat extensions at (-1764,-2377), (-1648,-2391), (-1682,-2422); a gabled one at (-1831,-2441); solar panels over the slope to the drive at (-1804,-2430) |
+| Additions | One at (-1824,-2365) and one at (-1809,-2364) in front of a link, on the drive; a room under its own ridge at (-1737,-2404); flat extensions at (-1764,-2377), (-1648,-2391), (-1682,-2422); a gabled one at (-1831,-2441); solar panels over the slope to the drive at (-1804,-2430); none at (-1707,-2427), as an earlier version of this list said: the photo of 2025 shows bare tiles there |
 
 Assumed: windows, doors, which part of a link is garage and which entrance, the cream tone of a chain.
 

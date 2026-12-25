@@ -1,16 +1,17 @@
 // Slätta Damm on Hisingen: the villas on Ibsensgatan, Björnsonsgatan, Nansensgatan and round them whose roofs are more than one plain ridge along the house, and
 // the solar panels on them. Read one by one off the city's aerial photo of 2025, docs/reference/slatta-damm.md. Villas that are not here have a plain ridge there too.
-// Also what colour their walls have, and the four annexes with a tiled roof (pipeline/slatta-damm-sheds.json); grimmered-annexes.js gives the others a flat one.
+// Also what colour their walls have, and the four annexes and two outbuildings with a tiled roof (pipeline/slatta-damm-sheds.json); grimmered-annexes.js gives the others a flat one.
 import { WOOD } from '../styles.js';
 import { PAINT, WHITE } from './grimmered.js';
 import { muted } from './grimmered-annexes.js';
 import { boxMiddle } from './settle.js';
 
-// What is built onto a house and has its roof under tiles: x, z of the middle, the roof, and x, z of the house, unless that has walls of its own (slatta-damm.js). A lean-to falls towards the point `falls`, x east and y north.
+// What is built onto a house, or stands beside it, and has its roof under tiles: x, z of the middle, the roof, and x, z of the house, unless that has walls of its own (slatta-damm.js). A lean-to falls towards the point `falls`, x east and y north.
 // White boards in the paint of the house are an assumption, and so is how steep they are.
 const UNDER_TILES = [
   [-1421, -2443, { roof: 'skillion', pitch: 0.3, falls: [-1300, 2443] }, [-1428, -2443]], [-1456, -2392, { roof: 'skillion', pitch: 0.3, falls: [-1600, 2392] }, [-1449, -2389]],
   [-1441, -2316, { roof: 'skillion', pitch: 0.4, falls: [-1441, 2200] }, [-1439, -2321]], [-1831, -2441, { roof: 'gabled', pitch: 0.4 }],
+  [-1973, -2518, { roof: 'hipped', pitch: 0.6, felt: '#a5573f' }], [-2010, -2513, { roof: 'pyramidal', pitch: 0.6, felt: '#a5573f' }], // outbuildings of the kindergarten
 ];
 
 // Light walls, seen from the north at a slant in the photo.
@@ -43,8 +44,8 @@ const ROOFS = [
   [-1469, -2476, 'V'], [-1472, -2448, 'V'], [-1495, -2449, 'u@2.6:3.6'], [-1524, -2427, 'u@0.3:2.4'],
   // Tuvevägen in the east
   [-1150, -2393, 'u@-1.4:4.8'], [-1185, -2394, 'Hip'],
-  // The kindergarten on Björlandavägen and its two outbuildings
-  [-1987, -2487, 'Hip'], [-1973, -2518, 'Hip ~0.6'], [-2010, -2513, 'P ~0.6'],
+  // The kindergarten on Björlandavägen
+  [-1987, -2487, 'Hip'],
   // A chained bungalow on Rödklintsgatan: the whole slope to the drive
   [-1804, -2430, '', '-4.9:-0.3,-4.6:4.6'],
   // The older houses further west
@@ -57,7 +58,7 @@ export const PANELS = ROOFS.filter((r) => r[3]).map(([x, z, , solar]) => [x, z, 
 
 const byPlace = (rows) => new Map(rows.map((r) => [`${r[0]},${r[1]}`, r]));
 
-/** Sets the roofs, their panels and the walls. Runs before grimmered-annexes.js, which gives an annexe the walls of its house. Returns how many houses got a look: only the annexes under tiles do. */
+/** Sets the roofs, their panels and the walls. Runs before grimmered-annexes.js, which gives an annexe the walls of its house. Returns how many houses got a look: only what is in UNDER_TILES does. */
 export function settle(buildings) {
   const roofs = byPlace(ROOFS), walls = byPlace(WALLS), tiled = byPlace(UNDER_TILES);
   let found = 0;
