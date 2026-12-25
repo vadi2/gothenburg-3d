@@ -1,4 +1,5 @@
 """Paves the terraces of the restaurant by the big pond in Slottsskogen (T60), where the map has nothing but the park: round the house in the west and south as far as the shore, and by the path in the north.
+The Botanical Garden's work yard too: the map has one lawn there, and asphalt_yards.py leaves lawns alone.
 
 Usage: python3 -I pipeline/pond_terraces.py public/data          after garden_paving.py; twice changes nothing
 Traced on the city's aerial photo of 2025 (CC0). The tables that stand there: src/yards/pond-terraces.js.
@@ -12,11 +13,15 @@ import pack
 from build_city import dm
 from car_park_ground import polygons, shape
 
-RED = 2  # their kind in src/features/garden-paving.js: reddish slabs
+ASPHALT, RED = 0, 2  # their kind in src/features/garden-paving.js: asphalt, reddish slabs
 CANOPY = (-1179.8, 2697.4)  # was a grey hall in the map: a roof on posts, src/features/landmarks/pond-canopy.js, with the slabs going on under it
 SHORE = 0.4  # m of grass and stones left along the water
 
 # x east, z south, in metres; the second ring and on are holes: planted beds
+YARDS = [
+    [[(-954.3, 2652), (-947.4, 2649.9), (-946, 2651), (-936, 2640), (-925, 2629.5), (-914, 2618), (-908, 2611), (-905, 2606), (-901, 2607), (-903, 2614), (-902, 2620), (-898, 2628), (-892, 2635), (-888, 2641), (-889, 2646), (-891.5, 2650), (-891.5, 2657), (-903, 2658.5), (-904, 2666), (-908, 2670), (-911, 2672), (-918, 2665), (-935, 2665), (-941, 2664.3), (-956.4, 2654.5)]],  # behind the garden's office
+    [[(-908, 2670), (-904, 2666), (-903, 2658.5), (-891.5, 2657), (-869.5, 2658.9), (-857, 2659.6), (-856.5, 2671.5), (-859.6, 2673), (-861.3, 2694), (-873, 2693), (-910.3, 2690.8)]],  # between the old glasshouses
+]
 TERRACES = [
     [[(-1176, 2624), (-1184, 2627), (-1196, 2628.5), (-1205, 2633), (-1218, 2641), (-1217, 2658), (-1210, 2670), (-1206, 2670.5), (-1201.5, 2672.5), (-1201.3, 2680), (-1204.5, 2683), (-1205, 2690), (-1210.5, 2697), (-1214.5, 2704), (-1213, 2709), (-1205, 2709.5),
       (-1200, 2712), (-1191, 2712.3), (-1185, 2710.8), (-1183.3, 2707.3), (-1179.3, 2702.6), (-1175.5, 2694.5), (-1176.8, 2692.8), (-1186.5, 2686.3), (-1183.5, 2679.7), (-1189.8, 2672), (-1190, 2665), (-1183.5, 2651), (-1188, 2649.8), (-1183, 2643), (-1175, 2645), (-1172.5, 2641), (-1180, 2637.8), (-1181, 2634)],
@@ -28,16 +33,16 @@ TERRACES = [
 def main(out):
     out = pathlib.Path(out)
     read = lambda name: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))
-    plan = [Polygon([(x, -z) for x, z in outer], [[(x, -z) for x, z in h] for h in holes]) for outer, *holes in TERRACES]
+    plan = [Polygon([(x, -z) for x, z in outer], [[(x, -z) for x, z in h] for h in holes]) for outer, *holes in YARDS + TERRACES]
     ours = unary_union(plan).buffer(0.5)
     houses = [h for h in (shape(b["r"]) for b in read("buildings")["buildings"]) if h.intersects(ours) and not h.contains(Point(CANOPY[0], -CANOPY[1]))]
     pond = [shape(a["r"]) for a in read("water")["water"] if a.get("n") == "Stora dammen"]
     cut = unary_union([*(h.buffer(0.1, join_style="mitre") for h in houses), *(w.buffer(SHORE) for w in pond)])
-    paved = [p.normalize() for t in plan for p in polygons(t.difference(cut).simplify(0.1)) if p.area > 5]
+    paved = [(ASPHALT if i < len(YARDS) else RED, p.normalize()) for i, t in enumerate(plan) for p in polygons(t.difference(cut).simplify(0.1)) if p.area > 5]
     paving = read("garden-paving")
-    paving["paved"] = [r for r in paving["paved"] if not ours.contains(shape(r[1:]))] + [[RED, *(dm(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors))] for p in paved]
+    paving["paved"] = [r for r in paving["paved"] if not ours.contains(shape(r[1:]))] + [[kind, *(dm(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors))] for kind, p in paved]
     (out / "garden-paving.json").write_text(pack.in_lines(paving), encoding="utf-8")
-    print(f"{len(paved)} terraces, {sum(p.area for p in paved):.0f} m2")
+    print(f"{len(paved)} areas, {sum(p.area for _, p in paved):.0f} m2")
 
 
 if __name__ == "__main__":

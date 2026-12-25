@@ -66,7 +66,7 @@ const HOUSES = [
 export function settle(buildings) {
   const n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
-    if (b.look === 'shBrown') b.gables = 'W u@-13:1.1 u@-10.9:1.1 u@3.5:1.1 u@6.5:1.1'; // dormers to the yard
+    if (b.look === 'shBrown') b.gables = 'W U@-2.2:6.5/0.7 u@-13:1.1 u@-10.9:1.1 u@3.5:1.1 u@6.5:1.1 u@-19.3:1.4 u@16:1.4 r@8.6:1.4 r@2.4:1.4 r@-4.3:1.4 l@6.7:1.4 l@1.2:1.4 l@-4.5:1.4'; // a wing and dormers to the yard, dormers on both side wings
     if (/^shWard/.test(b.look)) b.c = 'hospital'; // a home for the old: its dining room is no shop on the street
   }
   keepDecks(buildings, LOOKS);

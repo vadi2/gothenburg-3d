@@ -61,8 +61,9 @@ export const LOOKS = {
       { to: [-0.18, -0.98], parts: [{ door: '#5c4a3a', u: 5.6, w: 1.1, over: 1 }, panes(1.2, 2.4, [0.9, 2.4]), panes(1.4, 1.6, [3.9, 5.2]), panes(5.4, 1.6, [3.9, 5.2])] },
     ] } },
   angPlatsEnd: { style: LAMELLA, walls: ['#e6dcb8'], plain: 1, roof: 'hipped', pitch: 1.25, eaves: 0.3, felt: '#dc9c76', dormers: { col: '#a85c43', every: 5 } },
-  // The Botanical Garden's old glasshouses, low and ridged.
-  botGlass: { style: MODERN, walls: ['#a9b9b8'], roof: 'gabled', sheet: '#b3c1c3', pitch: 0.3, sober: 2 },
+  // By the Botanical Garden's old glasshouses (landmarks/botanical-old-glasshouses.js): one under green shade cloth, a brick lodge under tiles.
+  botShade: { style: MODERN, walls: ['#7c8a82'], roof: 'gabled', sheet: '#6f7f74', pitch: 0.3, sober: 2, stack: 0 },
+  botLodge: brick(BRICK, { roof: 'gabled', pitch: 0.75, felt: '#c07a55' }),
   // The Botanical Garden: office, gatehouses and marine botany in red brick under high hips of tiles, the office's older wing in copper, its end in
   // sheet; sheds and stores in sheet.
   botOffice: brick(BRICK, { roof: 'hipped', pitch: 0.85, eaves: 0.4, felt: '#c9805a' }),
@@ -71,11 +72,12 @@ export const LOOKS = {
   botGate: brick(BRICK, { roof: 'hipped', pitch: 0.9, eaves: 0.4, felt: '#b87455' }),
   botWorkshop: brick(BRICK, flat('#505c63', '#8b9398')),
   botMarine: brick(BRICK, { roof: 'hipped', pitch: 0.7, eaves: 0.4, felt: '#b87a58', dormers: { col: COPPER, every: 5.5 } }),
-  botShed: { style: WOOD, walls: ['#7a3a30'], roof: 'gabled', sheet: '#55616a', pitch: 0.3 },
-  botPlanted: brick(BRICK, flat('#7d7a4e', '#5b5f61')),
+  botShed: { style: WOOD, walls: ['#7a3a30'], roof: 'gabled', sheet: '#4a545d', pitch: 0.2, sober: 2, stack: 0 },
+  botPlanted: brick(BRICK, flat('#6f6c58', '#5b5f61')),
   botStore: { style: WOOD, walls: ['#8a3a2e'], roof: 'gabled', pitch: 0.8 },
   botHouse: brick('#a08c78', flat('#7f8c92', '#8b979d')),
   botWing: brick('#a08c78', flat('#4c565c', '#6c777c')),
+  botStaff: brick(BRICK, { roof: 'gabled', pitch: 0.25, sheet: '#7f8d98', stack: 0 }),
   botInstitute: brick('#a08c78', flat('#98a5a8', '#a9b0b3')),
   // The children's hospital of 1909, brownish yellow brick under tiled hips; the university's houses round it.
   uniChildren: brick('#a08d72', { roof: 'hipped', wings: 1, tiles: 1, pitch: 0.75, felt: '#c47c5a', eaves: 0.5 }),
@@ -119,12 +121,12 @@ const HOUSES = [
   [-1107, 2860, 'angTeachers'],
   [-1402, 3255, 'angSlab'], [-1431, 3286, 'angSlab'], [-1334, 3308, 'angSlab'], [-1304, 3275, 'angSlab'], [-1356, 3266, 'angSlab'], [-1373, 3223, 'angSlab'], [-1324, 3234, 'angSlab', undefined, undefined, '#6b625c'],
   [-1343, 3192, 'angSlab'],
-  [-852, 2485, 'angPlatsEnd'], [-764, 2501, 'angPlatsEnd'], [-808, 2494, 'angPlats'], [-879, 2683, 'botGlass'], [-870, 2665, 'botGlass'], [-855, 2655, 'botGlass'], [-835, 2665, 'botGlass'], [-868, 2696, 'botGlass'], [-894, 2663, 'botGlass'], [-904, 2680, 'botGlass'],
+  [-852, 2485, 'angPlatsEnd'], [-764, 2501, 'angPlatsEnd'], [-808, 2494, 'angPlats'], [-835, 2665, 'botShed'], [-868, 2696, 'botLodge'], [-894, 2663, 'botShade'], 
   // Lilla Änggården, 1780 and later; the depot by the tramway; Stora Änggården's store with its bell.
   [-1172, 3345, 'angVillaOld'], [-1361, 2989, 'angTrams'], [-1368, 3020, 'angTramsPale'], [-1262, 2843, 'angVilla'], [-739, 2848, 'botStore'], [-768, 2797, 'botStore'],
   // The Botanical Garden.
   [-951, 2664, 'botOffice'], [-968, 2659, 'botCopper'], [-982, 2675, 'botEnd'], [-994, 2687, 'botGate'], [-1004, 2701, 'botGate'], [-1018, 2727, 'botMarine'], [-1008, 2713, 'botPlanted'], [-990, 2725, 'botWorkshop'], [-909, 2646, 'botPlanted'],
-  [-920, 2634, 'botShed'], [-881, 2652, 'botShed'], [-927, 2663, 'botInstitute'], [-770, 2435, 'uniWhite'],
+  [-920, 2634, 'botShed'], [-881, 2652, 'botShed'], [-927, 2663, 'botStaff'], [-770, 2435, 'uniWhite'],
   // Botanhuset, cut by the edges of its roofs: pipeline/blocks/anggarden.py.
   [-949, 2854, 'botHouse'], [-967, 2837, 'botHouse'], [-986, 2817, 'botHouse'], [-965, 2810, 'botHouse'], [-944, 2824, 'botHouse'], [-932, 2838, 'botHouse'], [-1021, 2789, 'botWing'], [-1012, 2805, 'botInstitute'], [-959, 2869, 'botInstitute'], [-983, 2842, 'botInstitute'],
   // The park's work yard.
