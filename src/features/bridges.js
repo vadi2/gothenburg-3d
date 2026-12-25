@@ -930,7 +930,7 @@ const FLUSH = 0.6; // m of height between a path and the tram's deck of a bridge
 /** The tram's deck of a bridge over water; on a ramp on land track-beds.js lays the asphalt between the rails, above any path. */
 const isTramBridge = (d) => d.s.c === 'tram' && !d.land;
 const AROUND = [0.5, 1, 1.5].flatMap((r) => Array.from({ length: 8 }, (_, i) => [r * Math.cos(i * Math.PI / 4), r * Math.sin(i * Math.PI / 4), 1 - r / 2]));
-/** How far a path at height y has to rise to lie on a tram's deck at x, z. Beside the deck it comes down within 2 m: no step for a wheel. */
+/** How far a path at height y has to rise to lie on a tram's deck at x, z. Beside the deck it comes down within 2 m, for a wheel. */
 function riseOver(d, x, z, y, deckAt) {
   const on = (px, pz) => {
     const n = deckAt(px, pz, y + FLUSH, d), up = n && isTramBridge(n.piece.d) ? n.y + 0.02 - y : 0; // with the asphalt that joins two tracks
@@ -942,19 +942,27 @@ function riseOver(d, x, z, y, deckAt) {
 const crossesTram = (d, a, b, deckAt) => [0, 0.5, 1].some((t) => { const m = mix(a, b, t); return [-1, -0.5, 0, 0.5, 1].some((o) => riseOver(d, m.x + m.nx * o * d.hw, m.z + m.nz * o * d.hw, m.y, deckAt)); });
 /** Marks the pieces of paths on land that cross a tram's deck so: they are drawn on it, and carry a wheel at that height. */
 function markCrossings(decks, deckAt) {
-  const trams = decks.filter(isTramBridge);
-  for (const d of decks) if (d.land && !d.rail && (PATHS.has(d.s.c) || d.s.c === 'cycleway')) {
-    const near = trams.filter(({ box: t }) => t[0] < d.box[2] + 6 && t[2] > d.box[0] - 6 && t[1] < d.box[3] + 6 && t[3] > d.box[1] - 6);
-    if (near.length) for (const { piece: q } of d.pts) if (q) q.overTram = crossesTram(d, q.a, q.b, deckAt);
+  const pieces = (d) => d.pts.flatMap(({ piece }) => piece ?? []), trams = decks.filter(isTramBridge).flatMap(pieces);
+  const apart = (a, b, c, e) => Math.max(Math.min(a, b) - Math.max(c, e), Math.min(c, e) - Math.max(a, b));
+  for (const d of decks) if (d.land && !d.rail && (PATHS.has(d.s.c) || d.s.c === 'cycleway')) for (const q of pieces(d)) {
+    const { a, b } = q, r = d.hw + 5; // half a tram's deck, the asphalt beside it and AROUND
+    if (trams.some(({ a: c, b: e }) => apart(a.x, b.x, c.x, e.x) < r && apart(a.z, b.z, c.z, e.z) < r)) q.overTram = crossesTram(d, a, b, deckAt);
   }
 }
-/** That piece of the path, in squares of half a metre that rest on the tram's deck: it came through in patches. */
-function overTram(surface, d, a, b, colour, deckAt) {
+/** That piece of the path, in squares of half a metre that rest on the tram's deck, which came through in patches. A side closes the edge where it is raised. */
+function overTram(surface, structure, d, a, b, colour, deckAt) {
   const along = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.5)), across = Math.ceil(2 * d.hw / 0.5);
-  const row = (k) => { const m = mix(a, b, k / along), tilt = (a.tilt || 0) + ((b.tilt || 0) - (a.tilt || 0)) * k / along; return Array.from({ length: across + 1 }, (_, j) => { const o = d.hw - (2 * d.hw * j) / across, x = m.x + m.nx * o, z = m.z + m.nz * o, y = m.y + o * tilt; return [x, y + riseOver(d, x, z, y, deckAt), z]; }); };
+  const row = (k) => {
+    const m = mix(a, b, k / along), tilt = (a.tilt || 0) + ((b.tilt || 0) - (a.tilt || 0)) * k / along;
+    return Array.from({ length: across + 1 }, (_, j) => {
+      const o = d.hw - (2 * d.hw * j) / across, x = m.x + m.nx * o, z = m.z + m.nz * o, y = m.y + o * tilt, up = riseOver(d, x, z, y, deckAt);
+      return { top: [x, y + up, z], foot: [x, y - 0.15, z], up };
+    });
+  };
   for (let k = 0, p = row(0); k < along; k++) {
     const q = row(k + 1);
-    for (let j = 0; j < across; j++) surface.quad(...p[j], ...q[j], ...q[j + 1], ...p[j + 1], colour);
+    for (let j = 0; j < across; j++) surface.quad(...p[j].top, ...q[j].top, ...q[j + 1].top, ...p[j + 1].top, colour);
+    for (const j of [0, across]) if (p[j].up + q[j].up > 0.02) structure.quad(...p[j].foot, ...q[j].foot, ...q[j].top, ...p[j].top, 'concrete');
     p = q;
   }
 }
@@ -1018,7 +1026,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
         surface.slant(p, e, Math.max(o0, m), Math.min(o0, m), Math.max(o1, n), Math.min(o1, n), up + 0.012, 'granite');
         structure.slantWall(p, e, o0, o1, -SAME_FLOOR, up + 0.012, 'granite');
       }
-    } else if (q.overTram) overTram(surface, d, a, b, colour, deckAt);
+    } else if (q.overTram) overTram(surface, structure, d, a, b, colour, deckAt);
     else {
       for (const [p, e] of untwisted(a, b, 2 * hw)) {
         surface.strip(p, e, hw, -hw, 0, colour);
