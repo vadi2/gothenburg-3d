@@ -5,7 +5,7 @@ import { ROOFS } from './harlanda-roofs.js';
 import { houseAt, settleHouses } from './settle.js';
 
 const WHITES = ['#e9e7df', '#e4e2da', '#ecebe4', '#e0ddd2'], CREAMS = ['#e8dfc6', '#e6dabb', '#e4d9c5'], YELLOWS = ['#dcc585', '#e0cc92', '#e3cf98'];
-const render = (walls) => ({ style: LAMELLA, plain: 1, walls, roof: 'gabled', pitch: 0.75, eaves: 0.4 });
+const render = (walls) => ({ style: LAMELLA, plain: 1, villa: 1, walls, roof: 'gabled', pitch: 0.75, eaves: 0.4 });
 const boards = (walls) => ({ style: WOOD, walls, roof: 'gabled' });
 const flats = (walls, more) => ({ style: LAMELLA, plain: 1, walls, roof: 'gabled', ...more });
 
@@ -14,12 +14,13 @@ export const LOOKS = {
   hrlRed: boards(['#8d4a3d']), hrlGreen: boards(['#d0d9c8']), hrlBlue: boards(['#c9d3da']),
   hrlFlatsYellow: boards(['#e0cc92', '#e3d3a0']), hrlFlatsCream: flats(['#e8e0cb', '#e5dbc2', '#e9e7df'], { tiles: 1 }),
   hrlSlab: flats(['#e6e3da', '#e2dfd4']), hrlRow: { style: LAMELLA, plain: 1, walls: ['#e9e7e0'], roof: 'flat', cap: '#d9d7d0' },
-  hrlWorkshop: flats(['#e9cfae']), // by the south gate of the old prison, in the plaster of the prison; its gable carries a painting (landmarks/wall-paintings.js)
+  hrlWorkshop: flats(['#e9cfae'], { villa: 1, pitch: 0.72 }), // by the south gate of the old prison, in the plaster of the prison; the painting on its gable is as steep (landmarks/wall-paintings.js)
 };
 
 // Middle of each house on the map (x east, z south, metres), by look.
 const HOUSES = {
   hrlWhite: [
+    [3187, -648], [3286, -672], [3305, -673], [3026, -889],
     [3341, -1142], [3348, -1127], [3366, -1149], [3373, -1135], [3234, -1082], [3324, -1095], [3392, -1088], [3392, -1109], [3411, -1110], [3201, -1065],
     [3215, -1073], [3250, -1041], [3258, -1066], [3271, -1074], [3311, -1067], [3318, -1052], [3334, -1080], [3348, -1049], [3371, -1047], [3204, -1010],
     [3233, -1033], [3238, -1017], [3270, -1005], [3376, -1001], [3183, -996], [3192, -975], [3232, -994], [3255, -996], [3374, -970], [3400, -996],
@@ -84,7 +85,7 @@ const HOUSES = {
 };
 // These also have a height, a colour of the roof or a number of floors: the fields of ./settle.js.
 const MORE = [
-  ...[[3436, -1078], [3437, -1038], [3434, -993], [3423, -910], [3403, -818]].map(([x, z]) => [x, z, 'hrlRow', 60, 1, '#3f474e', 2]),
+  ...[[3436, -1078], [3437, -1038], [3434, -993], [3423, -910], [3403, -818]].map(([x, z]) => [x, z, 'hrlRow', 60, 0, '#3f474e', 2]),
   [3129, -1172, 'hrlFlatsCream', 0, 0, '#e0a878'], // the map's colour mixes its orange tiles with the grey sheet of its dormers
 ];
 
