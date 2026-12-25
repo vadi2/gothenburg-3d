@@ -114,6 +114,10 @@ Both seen from above in the city's photo of 2025: the bent home at 4316,-1246 ha
 - Solar panels on that villa, on 4236,-1399 and on the long house 4409,-1198: from the photo of 2025, to about half a metre.
 - The red offices at 2498,-1930 have a red roof on the yard side at 2504,-1944, 15 m long. The survey has it as a canopy, 4.6 m up; that it stands on plain posts is a guess.
 - The felt of the pair of flats at 4300,-985 is lighter now, by the photo.
+## Asphalt between the white rows (3846 to 4070, -1107 to -970) and the small car park at 4066,-885
+Photo of 2025: asphalt from wall to wall between three pairs of rows, with 116 bays along the eastern walls, some of them between beds. The low walls and hedges of those beds are the survey's. At the northern end of Qvidingsgatan (4064,-1090) the game's street is 6.5 m wide,
+so the bays there are 4.4 m deep and stand at the wall. Two rows of six bays below the bend at 4066,-885. How many cars stand there is by chance.
+Left out: cars along the kerb on the other side between the trees (3995,-1090 to 3955,-1028), and the lines of the crossed-out bays at 3855,-980.
 
 ## Not done
 - The solar panels on the bent home, 3972,-1520: the game lays them only on a straight roof.
