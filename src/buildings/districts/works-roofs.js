@@ -52,7 +52,7 @@ const HALL_WEST = [
   strip('tarred', [2790.2, 3973.8, 2805.8, 3970.1, 2809.3, 3984, 2793.6, 3987.6], { walls: 0.35 }), strip('tarred', [2795.8, 3987.2, 2809.3, 3984, 2814.6, 4007.6, 2800.6, 4010.4], { walls: 0.35 }),
 ];
 const HALL_EAST = [
-  strip('tarred', [2829.1, 3967.8, 2849, 4049.1, 2865.3, 4045.1, 2843.8, 3964.2], { walls: 0.5, rise: 0.9 }), strip('tarred', [2843.8, 3964.2, 2865.3, 4045.1, 2881.3, 4041.1, 2858.2, 3960.7], { walls: 0.5, rise: 0.9 }),
+  strip('tarred', [2829.1, 3967.8, 2849, 4049.1, 2865.3, 4045.1, 2843.8, 3964.2], { walls: 0.5, rise: 0.9 }), strip('tarred', [2843.8, 3964.2, 2865.3, 4045.1, 2878.2, 4041.9, 2857.9, 3960.8], { walls: 0.5, rise: 0.9 }),
 ];
 
 // 2432, 3974: a deck for cars, its bays in four rows: where a row begins and ends at the wall, then at the lane; how many.

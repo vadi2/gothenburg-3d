@@ -72,7 +72,7 @@ those where a lane of the game runs. The play yard at (2535, 4247) is as small a
 
 | What | Seen | Guess |
 |---|---|---|
-| 70 rows of bays with cars, `pipeline/traced_bays.py` | place, direction and number off the photo of 2021 | which bays are full: the game decides |
+| 68 rows of bays with cars, `pipeline/traced_bays.py` | place, direction and number off the photo of 2021 | which bays are full: the game decides. Left out where a lane of the game runs (2673, 4295 to 4337; 2560, 4487; 2908, 4520) or a house stands (2704, 4308) |
 | (2823, 4617) and (2826, 4646), a white house in two parts | white sheet, the southern part cut off askew; by its shadow about 8.5 m high | windows and doors |
 | (2801, 4636), (2784, 4626), (2792, 4662), long sheds | pale grey sheet with a ridge, the eastern slope darker; eaves at 4.5, 4 and 3 m by their shadows | walls, gates |
 | (2769, 4633) with a black part at (2775, 4654) | flat, pale parapet; about 5 and 4 m | what it is; walls and gates |

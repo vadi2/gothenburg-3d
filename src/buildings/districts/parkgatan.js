@@ -50,7 +50,7 @@ export const LOOKS = {
   parkWorksRed: { style: INDUSTRY, hall: 1, walls: ['#9d917b'], roof: 'gabled', sheet: '#8d4540' },
   parkWorksDark: { style: INDUSTRY, hall: 2, walls: ['#3a3c40'], roof: 'flat', felt: '#b9bab8', cap: BLACK, board: 0.6 },
   parkGarage: { style: INDUSTRY, hall: 1, walls: ['#8f836c'], roof: 'gabled', sheet: '#874842' },
-  parkBrick: { style: MODERN, hall: 4, seed: 80, walls: ['#7d4335'], brick: 1, roof: 'hipped', felt: '#bb8f74', tiles: 1, tower: { style: PLAIN, ring: [2443.5, -3692.5, 2451.9, -3690.1, 2460, -3718.3, 2453.5, -3720], h: 18.9, wall: '#767c81', cap: '#6f757b', top: '#6a7278', noPlant: 1 } }, // along the western wing a flat grey roof
+  parkBrick: { style: MODERN, hall: 4, seed: 80, walls: ['#7d4335'], brick: 1, roof: 'hipped', felt: '#bb8f74', tiles: 1, tower: { style: PLAIN, ring: [2443.5, -3692.5, 2451.9, -3690.1, 2460, -3718.3, 2453.5, -3720], h: 18.9, wall: '#bb8f74', cap: '#6f757b', top: '#6a7278', noPlant: 1 } }, // along the western wing a flat grey roof
   parkPavilion: { style: MODERN, hall: 1, walls: ['#5e4a44'], roof: 'flat', felt: '#c4d8d0', cap: '#d5e2dc', board: 0.6 },
   parkLongOffice: { style: LAMELLA, hall: 4, walls: ['#ab9c78'], tight: 1, plain: 1, roof: 'flat', felt: '#5f6462', cap: '#5d6064', board: 0.5 },
   parkLow: { style: LAMELLA, hall: 1, walls: ['#e0d8bf'], roof: 'flat', felt: '#5c5f62', cap: '#c9cbca', board: 0.4 },
