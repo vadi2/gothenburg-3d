@@ -263,3 +263,16 @@ export function floorBands({ from, to }, eaves, floors) {
   }
   return [...slices, [low, null, false]];
 }
+
+/** Uprights before a wall with balconies all along it, from one floor above the street up to the eaves: see `piers` in suburbs.js. */
+export function piers(t, d, { ax, ay, ux, uy, L, base, eaves, floors, seed, col, cap }) {
+  const n = Math.max(1, Math.round(L / d.every)), w = 0.16, y0 = base + (eaves / floors) * (d.from ?? 0) - 0.15, y1 = base + eaves, nx = uy, nz = ux;
+  t.setColor(cap.set(d.col)); t.setFac(PLAIN, seed, 1, F_RAISED); t.setDepth(0);
+  const at = (u, out, y) => t.vert(ax + ux * u + nx * out, y, -ay - uy * u + nz * out, out, y, 9, 99);
+  const side = (a, b, vx, vz) => { t.setNormal(vx, 0, vz); at(...a, y0); at(...b, y0); at(...b, y1); at(...a, y1); t.quad(); };
+  for (let i = 0; i <= n; i++) {
+    const u = w + ((L - 2 * w) * i) / n, a = u - w, b = u + w, o = d.out;
+    side([a, o], [b, o], nx, nz); side([a, 0], [a, o], -ux, uy); side([b, o], [b, 0], ux, -uy);
+  }
+  t.setNormal(nx, 0, nz); t.setColor(col);
+}
