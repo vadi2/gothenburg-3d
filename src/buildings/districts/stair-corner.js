@@ -6,6 +6,7 @@ import { DOOR_SHIFT, F_RAISED, HOME, LAMELLA, PLAIN } from '../styles.js';
 const CUT = 1.1;     // m along either wall, surveyed
 const PANE = 0.5;    // m from the middle of a window to its sides: a guess, as the height and the colours of the door
 const PORTAL = 2.75; // m
+const UNDER = 0.15;  // m below the top of the walls: there the overhang of the roof meets it
 const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT);
 const EIGHT = Array.from({ length: 8 }, (_, i) => { const a = (i + 0.5) * Math.PI / 4, k = 1 / Math.cos(Math.PI / 8); return [k * Math.cos(a), k * Math.sin(a)]; });
 
@@ -31,7 +32,7 @@ export function dressStair(t, d, { r, k, ux, uy, base, eaves, floors, seed, col,
   t.setDepth(0);
   t.setNormal(ey, 0, ex);
   t.setColor(cap.set(d.wall)); t.setFac(LAMELLA | (15 << 4), seed, floors, 0);
-  for (const [u, y] of [[0, low], [wide, low], [wide, eaves], [0, eaves]]) P(u, y, 0, u, y, wide, eaves);
+  for (const [u, y] of [[0, low], [wide, low], [wide, eaves - UNDER], [0, eaves - UNDER]]) P(u, y, 0, u, y, wide, eaves);
   t.quad();
   for (let f = 1; f < floors; f++) {
     const y = f * fh + 0.1;
@@ -45,8 +46,6 @@ export function dressStair(t, d, { r, k, ux, uy, base, eaves, floors, seed, col,
   paint(d.door); flat(mid - half + 0.16, mid + half - 0.16, g, g + PORTAL - 0.2, 0.05);
   glass();
   for (const s of [-1, 1]) { const c = mid + s * (half - 0.16) / 2, w = (half - 0.16) / 2 - 0.09; flat(c - w, c + w, g + 0.3, g + 2.05, 0.06); flat(c - w, c + w, g + 2.15, g + PORTAL - 0.28, 0.06); }
-  // What of the corner's top the eaves leave open.
-  paint(d.wall); t.setNormal(0, 1, 0); { const at = t.nv; P(0, eaves, 0); P(wide, eaves, 0); t.vert(r[k], base + eaves, -r[k + 1], 1, 1, 2, 9); t.tri(at, at + 1, at + 2); }
   t.setNormal(uy, 0, ux); t.setColor(col);
   return [x + ey * 0.1, z + ex * 0.1];
 }

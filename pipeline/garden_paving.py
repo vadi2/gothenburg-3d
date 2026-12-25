@@ -147,7 +147,8 @@ def main(raw="data-raw", out="public/data"):
                 rows.append([k, dm(p.exterior), *(dm(r) for r in p.interiors if shapely.Polygon(r).area > 1)])
         over = over | of.buffer(0.1)
     rows.sort()
-    assert all(shape(r[1:]).is_valid for r in rows)
+    ring = lambda r: np.reshape(r, (-1, 2))
+    assert all(shapely.Polygon(ring(r[1]), [ring(h) for h in r[2:]]).is_valid for r in rows)  # not shape(): that repairs them
     print(len(rows), "areas,", [round(sum(shapely.Polygon(np.reshape(r[1], (-1, 2)) / 10).area for r in rows if r[0] == k)) for k in range(2)], "m2")
     (out / "garden-paving.json").write_text(in_lines({"areas": [dm(a.exterior) for a in areas], "paved": rows}))
 
