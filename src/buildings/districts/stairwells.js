@@ -49,11 +49,12 @@ export function dressStairwells(t, d, { ax, ay, ux, uy, L, base, eaves, floors, 
       }
     }
   }
-  // Bay windows begin at FOOT and reach up to the eaves: { to: [east, north] the wall faces, at: its middle as a part of the wall, w, deep, cut: [along, out] of its corners }.
-  const o = d.oriel;
-  if (o && nx * o.to[0] - nz * o.to[1] > 0.9) {
+  // Bay windows begin at FOOT and reach up to the eaves: { to: [east, north] the wall faces, at: its middle as a part of the wall, w, deep, cut: [along, out] of its corners }, or with
+  // `front` instead of `deep`: its corners, [[along from its middle, out], …]; `roof`: a small one of its own in this colour. One of them, or a list.
+  for (const o of [d.oriel ?? []].flat()) {
+    if (nx * o.to[0] - nz * o.to[1] < 0.9) continue;
     const m = o.at * L, h = o.w / 2, top = eaves - 0.05;
-    const front = o.cut
+    const front = o.front ? o.front.map(([u, out]) => [m + u, out]) : o.cut
       ? [[m - h, o.deep - o.cut[1]], [m - h + o.cut[0], o.deep], [m + h - o.cut[0], o.deep], [m + h, o.deep - o.cut[1]]]
       : [[m - h, o.deep], [m + h, o.deep]];
     const plan = [[m - h, 0], ...front, [m + h, 0]];
@@ -64,13 +65,23 @@ export function dressStairwells(t, d, { ax, ay, ux, uy, L, base, eaves, floors, 
     for (let i = 0; i + 1 < plan.length; i++) {
       const a = plan[i], b = plan[i + 1], w = Math.hypot(b[0] - a[0], b[1] - a[1]), along = (a[1] - b[1]) / w, out = (b[0] - a[0]) / w;
       t.setNormal(ux * along + nx * out, 0, -uy * along + nz * out);
-      t.setColor(cap.set(wall)); t.setFac(i && i + 2 < plan.length ? LAMELLA : LAMELLA | (15 << 4), seed, floors, F_RAISED | F_BRICK); face(a, b, FOOT, top - 0.18); // no windows in its cheeks
+      t.setColor(cap.set(wall)); t.setFac((o.front ? w > 1.5 : i && i + 2 < plan.length) ? LAMELLA : LAMELLA | (15 << 4), seed, floors, F_RAISED | F_BRICK); face(a, b, FOOT, top - 0.18); // no windows in its cheeks
       paint(SHEET); face(a, b, top - 0.18, top);
     }
     for (const [up, y, hex] of [[1, top, SHEET], [-1, FOOT, '#b8b2a4']]) {
       paint(hex); t.setNormal(0, up, 0);
       const start = t.nv; for (const [u, out] of plan) at(u, y, out);
       t.faces(start, Array.from({ length: plan.length - 2 }, (_, i) => [0, i + 1, i + 2]), up < 0);
+    }
+    if (o.roof) { // tiled slopes from its eaves up on to the roof behind
+      paint(o.roof);
+      const eave = plan.map(([u, out]) => [m + (u - m) * 1.12, out && out + 0.15]), peak = [m, -0.7, top + 0.75];
+      for (let i = 0; i + 1 < eave.length; i++) {
+        const [a, b] = [eave[i], eave[i + 1]], e = [b[0] - a[0], 0, b[1] - a[1]], f = [peak[0] - a[0], peak[2] - top, peak[1] - a[1]]; // along, up, out: n stands on both
+const n = [-e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1]], l = Math.hypot(...n);
+        t.setNormal((ux * n[0] + nx * n[2]) / l, n[1] / l, (-uy * n[0] + nz * n[2]) / l);
+        const start = t.nv; at(a[0], top, a[1]); at(b[0], top, b[1]); at(peak[0], peak[2], peak[1]); t.tri(start, start + 1, start + 2);
+      }
     }
     t.setNormal(nx, 0, nz);
     for (const g of o.garages ?? []) {

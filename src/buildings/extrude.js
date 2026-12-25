@@ -33,6 +33,7 @@ import { wallArt } from './districts/wall-art.js';
 import { dressPairs } from './districts/pairs.js';
 import { dressSlab, SLAB } from './districts/slabs.js';
 import { solarCells } from './districts/solar.js';
+import { placedStacks, slopeAt } from './districts/stacks.js';
 import { drawSolar, solarFields } from './panels.js';
 import { dressStairwells, STAIRS_FROM } from './districts/stairwells.js';
 import { dressRow, pairedWall, CLOSED } from './districts/rows.js';
@@ -853,7 +854,8 @@ export const extruder = {
       if (steeple) raise(steeple, base, bottom, yE, col, roofCol, brick, seed);
 
       // ---- chimneys along the ridge
-      if (
+      if (b.stacks) placedStacks(t, b.stacks, roof.kind === 'inset' ? slopeAt(outer, roof) : upAt, yE, seed, col, BRICK[Math.floor(j3 * 3)]);
+      else if (
         roof.box
         && !mh
         && !look?.fresh
@@ -916,7 +918,7 @@ export const extruder = {
 
       /** Chimneys a little way in from the edge of `rs`, the flat middle of a roof or the upper roof over a foot: there they stand `lift` higher; on a joined roof, which has next to no flat middle, on the ridge itself. */
       function addStacks(rs, y, area, lift = 0) {
-        if (look?.fresh) return []; // flats of after 2000 have no chimneys
+        if (look?.fresh || b.stacks) return []; // flats of after 2000 have no chimneys
         const r = rs[0], n = r.length, ridge = roof.joined, off = ridge ? 0 : 1.1, most = Math.min(style === STONE ? 7 : 4, Math.ceil(area / 180)), put = [];
         stackLook();
         for (let i = 0; i < n && put.length < most; i += 2) {

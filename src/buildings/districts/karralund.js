@@ -2,8 +2,9 @@
 // school, Broströmsgården, the farm of Stora Torp, and the new quarter of brick south of Bö. After the city museum's book and the city's aerial photo of
 // 2025, where a strip of wall shows beside most roofs; see docs/reference/karralund.md, also for what is a guess.
 import { INDUSTRY, LAMELLA, PLAIN, STONE, WOOD } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { houseAt, settleHouses } from './settle.js';
 import { NEW_ROOFS } from './karralund-roofs.js';
+import { STACKS } from './karralund-stacks.js';
 
 const LIGHT = ['#e3e2dc', '#dfdcd1', '#e2d8c0', '#d2d5d3', '#e3e2dc', '#e8e6de'];
 const render = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, plain: 1, roof: 'gabled', pitch: 0.45, ...more });
@@ -26,6 +27,7 @@ const cuts = (h, rings) => rings.map((ring) => ({ ring, h, wall: '#e8e7e2', cap:
 const tentBay = (x, z, r, h, ground) => ({ ring: [x, -z + r, x - r, -z, x, -z - r, x + r, -z], h, ground, wall: '#ece7da', cap: '#e4e6e4', tent: { rise: r * 0.9, sheet: '#dfe3e3' }, ...(ground ? {} : { blind: 1 }) });
 const TORP = '#e0dac9', torp = (more) => ({ style: STONE, hall: 2, walls: [TORP], tiles: 1, sheet: '#4a545b', cap: '#66736f', shut: 1, ...more }), hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], ...more });
 
+const CELLS = { rows: 3, cols: 4, fill: [0.96, 0.96] }; // a field of solar cells
 const FELT = '#66737b', PLANTED = '#86733f';
 // The new quarter, on photos in sale adverts of 2025: terraces of cream brick whose roofs slope one way, and nine blocks of flats.
 const EAST = [4000, -830], WEST = [1700, -830], ALONG = [0.46, -0.89];
@@ -93,9 +95,18 @@ export const LOOKS = {
   kaYellowSlab: brick('#b8a57c'),
   kaRedSlab: brick('#8f5a47'),
   kaRedAngle: brick('#8f5a47', { roof: undefined }), // two wings: not a gabled roof but slopes all round
-  kaStreetSlab: slab('#ddd6c4'), // Skillnadsgatan
+  kaStreetSlab: slab('#ddd6c4'), // Skillnadsgatan; three have dormers, white or red, on the slopes where the photo shows them
+  kaStreetWhite: slab('#ddd6c4', { boxes: { col: '#ddd2c4', sill: 0.6, at: [0.11, 0.445, 0.593, 0.89], wide: 2, to: [0, -1] } }),
+  kaStreetRed: slab('#ddd6c4', { boxes: { col: '#a34a3a', sill: 0.6, at: [0.165, 0.36, 0.62, 0.825], wide: 2 } }),
+  kaStreetRedWest: slab('#ddd6c4', { boxes: { col: '#a34a3a', sill: 0.6, at: [0.21, 0.32, 0.44, 0.55, 0.665, 0.79], wide: 1, to: [-1, 0] } }),
   // Iskällareliden, 1946 to 1948: yellow brick under tent roofs.
   kaTent: tent(),
+  // The three in the north-west: bays under small roofs of their own, one in the north and one with a slanting front on either long side, next to the balconies (measured).
+  kaTentBays: tent([
+    { to: [0, 1], at: 0.5, w: 3.6, deep: 0.9, cut: [0.8, 0.9], roof: '#b9603f' },
+    { to: [1, 0], at: 0.146, w: 3.3, front: [[-1.3, 1.05]], roof: '#b9603f' },
+    { to: [-1, 0], at: 0.859, w: 3.3, front: [[1.3, 1.05]], roof: '#b9603f' },
+  ]),
   kaTentWest: tent({ to: [-1, 0], at: 0.27, w: 2.1, deep: 1.5, cut: [0.5, 0.4], garages: [0.12, 0.34, 0.62] }), // the bays of these two: size and place from the base map; the garages: a guess after a photo
   kaTentSouth: tent({ to: [0, -1], at: 0.5, w: 3.6, deep: 1.2 }),
   kaTentShops: render(['#b9a880'], { brick: 1, roof: 'hipped', pitch: 0.3 }),
@@ -106,6 +117,8 @@ export const LOOKS = {
   kaWhiteRender: slab('#e4e2da'),
   kaRoseRender: slab('#e3d5ca'),
   kaPaleCream: slab('#e0d8c2'),
+  kaPaleCells: slab('#e0d8c2', { cells: [{ at: [[3296.1, 291], [3301.6, 291.5], [3301.9, 287.5], [3296.4, 287]], ...CELLS }] }),
+  kaPaleTwoCells: slab('#e0d8c2', { cells: [{ at: [[3276.3, 325], [3279.9, 325.4], [3280.2, 321.8], [3276.7, 321.5]], ...CELLS }, { at: [[3325.7, 330.1], [3329.3, 330.5], [3329.6, 326.8], [3326, 326.5]], ...CELLS }] }),
   kaPaleCreamBrown: slab('#e0d8c2', { felt: '#9a7355' }),
   // Kärralundsskolan, 1949: red brick, a roof that hangs far out; its hall has a roof of green copper.
   kaSchool: render(['#8a5443'], { brick: 1, eaves: 1, tight: 1 }),
@@ -321,10 +334,22 @@ const HOUSES = {
     [2928, 486],
   ],
   kaStreetSlab: [
-    [2870, 423], [2850, 457], [2847, 540], [2898, 620],
+    [2847, 540],
+  ],
+  kaStreetWhite: [
+    [2870, 423],
+  ],
+  kaStreetRed: [
+    [2898, 620],
+  ],
+  kaStreetRedWest: [
+    [2850, 457],
+  ],
+  kaTentBays: [
+    [3221, 700], [3242, 742], [3264, 784],
   ],
   kaTent: [
-    [3221, 700], [3242, 742], [3269, 682], [3264, 784], [3286, 835], [3337, 839], [3301, 869], [3358, 887], [3316, 903], [3337, 948], [3399, 979],
+    [3269, 682], [3286, 835], [3337, 839], [3301, 869], [3358, 887], [3316, 903], [3337, 948], [3399, 979],
   ],
   kaTentWest: [
     [3401, 911],
@@ -351,8 +376,14 @@ const HOUSES = {
     [3254, 73], [3259, 112], [3261, 148],
   ],
   kaPaleCream: [
-    [3375, 213], [3336, 216], [3345, 267], [3379, 271], [3295, 286], [3369, 322], [3303, 323], [3299, 358], [3361, 366], [3377, 581], [3312, 638], [3489, 214], [3491, 266], [3486, 325],
+    [3375, 213], [3336, 216], [3345, 267], [3379, 271], [3369, 322], [3299, 358], [3361, 366], [3377, 581], [3312, 638], [3489, 214], [3491, 266], [3486, 325],
     [3478, 384], [3476, 443], [3447, 532], [3412, 557], [3484, 616], [3444, 626], [3530, 228], [3523, 289],
+  ],
+  kaPaleCells: [
+    [3295, 286],
+  ],
+  kaPaleTwoCells: [
+    [3303, 323],
   ],
   kaPaleCreamBrown: [
     [3405, 634],
@@ -483,6 +514,10 @@ const HOUSES = {
 /** Sets the look of the houses above; their heights are the map's. Returns how many were found. */
 export function settle(buildings) {
   const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look, /^kaTerrace[WE]/.test(look) ? LOW_EAVES : undefined])), LOOKS);
-  for (const b of buildings) if (/^kaTorp./.test(b.look)) b.c = 'office'; // the map gives no kind, and the yard of a block of flats would come to it
+  for (const b of buildings) {
+    if (/^kaTorp./.test(b.look)) b.c = 'office'; // the map gives no kind, and the yard of a block of flats would come to it
+    const stood = b.look?.startsWith('ka') && houseAt(STACKS, b.r[0]);
+    if (stood) b.stacks = { way: [stood[2], stood[3]], at: stood[4] };
+  }
   return found;
 }
