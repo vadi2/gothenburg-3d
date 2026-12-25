@@ -4,7 +4,7 @@
 // moved to the closest kerb spot that is clear. Checked by tests/bike-share-docks.mjs.
 import { distSqToSegment, flatToXZArray, hash01, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { alsoWalked } from '../core/road-width.js';
+import { alsoWalked, KERBED } from '../core/road-width.js';
 import { crossingPoints } from '../core/crossings.js';
 import { mergeGeos } from './furniture.js';
 import { closeUps } from '../bike/share-close-ups.js';
@@ -20,12 +20,10 @@ const SEARCH = 45;                            // metres a station may move
 const RAIL_CLEAR = 1.7;                       // from track centreline
 const ESCAPE = 22;                            // the bike must be able to get this far away
 const PATHS = new Set(['footway', 'path', 'steps', 'bridleway', 'track']);
-// Streets that street-details.js gives a raised pavement (22 cm above the terrain, kerb 24 cm).
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
-const PAVEMENT = 2.1; // width, with its kerb
+const PAVEMENT = 2.1; // width of the raised pavement of street-details.js (22 cm above the terrain), with its kerb (24 cm)
 const SLAB_KERBED = 0.27, SLAB_FLAT = 0.16, SLAB_DEPTH = 2; // deep: the drawn terrain can lie >1 m below heightAt
 const CLEAR = 0.07;                           // how far a slab stands above the highest ground under it, once that is known
-const NO_BIKE = new Set(['motorway', 'trunk', 'steps']);
+const NO_BIKE = new Set(['layby', 'motorway', 'trunk', 'steps']);
 const ZEBRA = 1.9;                            // half a crossing's width, plus a little
 const TREE_FREE = 7;                          // trees.js plants nothing within 9 m of a data point
 const OBSTACLES = { street_lamp: 0.3, bench: 0.9, bollard: 0.2, traffic_signals: 0.4, bus_stop: 1.5, catenary_mast: 0.4, waste_basket: 0.4, post_box: 0.4 };
@@ -184,11 +182,13 @@ function createPlacer(ctx, points, segments) {
     const raised = [...roads].some((r) => KERBED.has(r.cls) && spots.some(([x, z]) => within(x, z, r.xz, r.width / 2 + PAVEMENT)))
       || [...paths].some((p) => p.bridge && spots.some(([x, z]) => within(x, z, p.xz, p.width / 2 + 0.2)));
     const { slope, tilt, base } = lie(best);
+    // Where a path climbs the bank beside it, the paving there does too: the slab clears that.
+    const bank = raised ? Math.max(0, ...[...paths].filter((p) => !p.bridge && within(best.x, best.z, p.xz, p.width / 2 + HALF_LEN + HALF_DEPTH)).map((p) => above(best, p))) : 0;
     // Along the kerb with the street on the right hand (+x of the slab), so that its bank is always on the other side.
     const way = best.ux * best.vz - best.uz * best.vx > 0 ? -1 : 1;
     return {
       ok: true, x: best.x, z: best.z, heading: Math.atan2(way * best.ux, way * best.uz), facing: Math.atan2(best.vx, best.vz), street: best.street,
-      slope: way * slope, tilt, base, raised,
+      slope: way * slope, tilt, base: base + bank, raised,
     };
   };
 
