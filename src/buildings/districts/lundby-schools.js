@@ -18,7 +18,7 @@ export const LOOKS = {
   // White, two floors, under nearly flat grey sheet.
   whiteNursery: { style: MODERN, hall: 2, walls: ['#e6e5df'], seed: 60, roof: 'flat', cap: '#d9dad7', board: 0.25, deck: ['#7f888c'], noPlant: 1 },
   // Fjärdingsgatan: moss on the northern half of the roof; the panels on the southern half are drawn as such.
-  mossNursery: { style: MODERN, hall: 2, walls: ['#c9ccc8'], seed: 60, roof: 'flat', cap: '#7f9298', board: 0.25, deck: ['#6d5f45'], noPlant: 1, solar: { at: [[-1421.5, -1776.4, -1366, -1776.8, 7.4, 0.15]] } },
+  mossNursery: { style: MODERN, hall: 2, walls: ['#c9ccc8'], seed: 60, roof: 'flat', cap: '#7f9298', board: 0.25, deck: ['#6d5f45'], noPlant: 1, solar: { at: [[-1419.2, -1776.4, -1366, -1776.8, 7.4, 0.15]] } },
   // The older half of Lundbyskolan, and the nursery behind it: grey sheet laid nearly flat. Red brick like the piers of the new half is a guess.
   lundbyOld: { style: MODERN, hall: 2, walls: ['#83503f'], brick: 1, seed: 60, roof: 'flat', cap: '#4a5056', board: 0.3, deck: ['#6d767c'], noPlant: 1 },
   // Shops and a dentist at Wieselgrensplatsen: one floor under black felt.
