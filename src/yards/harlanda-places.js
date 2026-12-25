@@ -75,7 +75,7 @@ const YARD = [
   ['swings', 3218.8, -926.8, 0.4, 0.3, 3], ['swings', 3222.6, -925.6, 0.4, 0.7, 3], ['pyramid', 3225.4, -921.4, 0.3, 0.3, 1],
 ];
 /** The nursery school's yard and nook, and the yard of the slab beside them. */
-const NURSERY = [['sandpit', 3272.3, -585, 0.5, 0.4, 1], ['tower', 3264.2, -577.6, 2.6, 0.6, 2], ['rocker', 3284, -587.8, 0.4, 0.3, 0], ['rocker', 3281.8, -586.2, 1.3, 0.7, 2], ['logs', 3257.6, -580.6, 0.7, 0.5, 3]];
+const NURSERY = [['sandpit', 3277.2, -587, 0.5, 0.4, 1], ['tower', 3264.2, -577.6, 2.6, 0.6, 2], ['rocker', 3284, -587.8, 0.4, 0.3, 0], ['rocker', 3281.8, -586.2, 1.3, 0.7, 2], ['logs', 3257.6, -580.6, 0.7, 0.5, 3]];
 const NOOK = [['sandpit', 3287.8, -601.6, 0.5, 0.7, 3]];
 const SLAB_YARD = [['tower', 3315.6, -605.4, 0.5, 0.2, 0], ['pyramid', 3323, -610.9, 0.5, 0.3, 1]];
 /** Low, of rough granite, in front of the place to sit. */
