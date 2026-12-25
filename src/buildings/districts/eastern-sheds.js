@@ -1,12 +1,13 @@
 // The small buildings that pipeline/gamlestaden-lunden-sheds.json adds from Stampen to Bagaregården and Lunden, where the map had none.
-// Outlines are the city's; most roof colours are read off its aerial photo of 2025. Guesses: that a grey roof is a flat lid of felt or sheet (one in
-// the colour of tiles keeps its ridge and has no line here), all walls, and that what is built onto a house has the colour of the house.
+// Outlines are the city's; most roof colours are read off its aerial photo of 2025. Guesses: that a roof in the colour of tiles has a
+// ridge, on an addition one slope, and every other one is a flat lid of felt or sheet; all walls; and that what is built onto a house has its colour.
 import { LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { SHED_WALLS } from '../colours.js';
 import { all, nameLooks, settleHouses } from './settle.js';
 
 const THIN = { roof: 'flat', board: 0.18, rim: 0.06, noPlant: 1, stack: 0 }; // a flat roof with a thin edge
 const SHED = { style: PLAIN, walls: SHED_WALLS, cap: '#8c9296', ...THIN };
+const RIDGED = { style: PLAIN, walls: SHED_WALLS, roof: 'gabled', pitch: 0.5, stack: 0 };
 
 const SHEDS = [
   [3454, -2536], [3244, -2536], [3458, -2538], [3065, -2525], [1969, -2515], [3428, -2516], [3396, -2501], [1980, -2501], [3385, -2494], [3381, -2490], [3360, -2484], [2517, -2478],
@@ -29,22 +30,26 @@ const GARAGES = [
   [1846, -212], [2455, -191], [2957, -189], [3072, -182], [3271, -183], [2078, -174], [2080, -167], [2946, -159], [2913, -131], [3070, -114], [3056, -81], [1885, -39],
   [1586, -42], [1902, 16], [3112, 46], [3103, 64], [3157, 125], [2999, 153], [2406, 192],
 ];
+const TILED = [
+  [2568, -1638], [2928, -1389], [3230, -1330], [3156, -1283], [2565, -1171], [2057, -1151], [2282, -690], [2447, -587], [2458, -520], [2073, -499], [2078, -498], [3215, -341],
+  [2833, -96], [3141, -90], [2506, -58], [3004, -52], [2910, 104],
+];
 
-// What is built onto a house: x, z, the colour of that house as the game paints it (where no house of the map touches it: pale), 1 for brick,
-// and for a roof of tiles the point it falls towards, x and z: away from the house.
+// What is built onto a house: x, z, the colour of that house as the game paints it (pale where no house of the map touches it), 1 for brick,
+// and for a roof of tiles the point it falls towards, x and z, and the way of its ridge, east and north, if that is not its longer side.
 const ANNEXES = [
   [3042, -1839, '#e8e4da', 0], [2738, -1835, '#b2babb', 0], [2964, -1814, '#ece9e1', 0], [3045, -1790, '#dcc68f', 0], [3055, -1776, '#dcc68f', 0],
   [2572, -1680, '#8a4437', 0, 2573, -1684], [2575, -1653, '#d8d8d2', 0], [2574, -1646, '#7f3f34', 0], [2567, -1470, '#7f3f34', 0], [3195, -1431, '#e2d8bd', 0, 3197, -1433],
   [2165, -1422, '#96553f', 1], [2491, -1404, '#d9d5c8', 0], [2573, -1381, '#bfc5b3', 0], [2532, -1357, '#8a4437', 0], [2119, -1291, '#bd9f69', 1],
-  [2477, -1257, '#e8e4da', 0], [2452, -1232, '#dcc68f', 0], [3147, -618, '#bfc5b3', 0], [2686, -569, '#e6e4dd', 0], [2885, -493, '#e6d08a', 0],
+  [2477, -1257, '#e8e4da', 0], [2452, -1232, '#dcc68f', 0], [3147, -618, '#bfc5b3', 0], [2686, -569, '#dedad0', 0], [2885, -493, '#e6d08a', 0],
   [3125, -412, '#d8d8d2', 0], [3237, -354, '#8a4437', 0], [3234, -352, '#8a4437', 0], [3151, -353, '#b2babb', 0], [2918, -305, '#d8d8d2', 0],
-  [3025, -262, '#bfc5b3', 0], [2449, -224, '#d9d5c8', 0], [2449, -218, '#d9d5c8', 0], [2450, -197, '#d9d5c8', 0], [2797, -157, '#bfc5b3', 0],
-  [2893, -144, '#bfc5b3', 0], [3067, -117, '#dcc68f', 0], [2882, -105, '#e8e4da', 0, 2878, -98], [2573, -31, '#dccf9f', 0, 2542, -56], [3065, -25, '#bfc5b3', 0, 3059, -31],
+  [3025, -262, '#bfc5b3', 0], [2449, -224, '#d0cbbf', 0], [2449, -218, '#d0cbbf', 0], [2450, -197, '#d0cbbf', 0], [2797, -157, '#bfc5b3', 0],
+  [2893, -144, '#bfc5b3', 0], [3067, -117, '#dcc68f', 0], [2882, -105, '#e8e4da', 0, 2878, -98], [2573, -31, '#dccf9f', 0, 2542, -56], [3065, -25, '#bfc5b3', 0, 3059, -31, 0.38, 0.93],
   [3036, 13, '#e8e4da', 0], [3014, 80, '#dcc68f', 0, 3003, 83], [3020, 83, '#dcc68f', 0], [2978, 89, '#b2babb', 0], [2896, 123, '#e8dcbd', 0, 2901, 117],
   [3208, 134, '#bfc5b3', 0], [2834, 135, '#8a4437', 0], [2803, 151, '#5f4a3d', 1], [2846, 154, '#5f4a3d', 1], [2788, 172, '#e8dcbd', 0, 2778, 159],
-].map(([x, z, wall, brick, fx, fz]) => [x, z, { style: brick ? LAMELLA : WOOD, walls: [wall], brick, plain: 1, sober: 1, cap: '#a3a7a7', ...THIN, ...(fx && { roof: 'skillion', pitch: 0.3, falls: [fx, -fz] }) }]);
+].map(([x, z, wall, brick, fx, fz, ...ridge]) => [x, z, { style: brick ? LAMELLA : WOOD, walls: [wall], brick, plain: 1, sober: 1, cap: '#a3a7a7', ...THIN, ...(fx && { roof: 'skillion', pitch: 0.3, falls: [fx, -fz], ...(ridge.length && { ridge }) }) }]);
 
-const { LOOKS, named: HOUSES } = nameLooks('eastShed', [...all(SHED, [...SHEDS, ...GARAGES]), ...ANNEXES]);
+const { LOOKS, named: HOUSES } = nameLooks('eastShed', [...all(SHED, [...SHEDS, ...GARAGES]), ...all(RIDGED, TILED), ...ANNEXES]);
 export { LOOKS };
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
