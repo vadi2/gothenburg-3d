@@ -1,5 +1,7 @@
 # Water and quays
 
+The river's colour under cloud, in the evening and in sun: [The river front](river-front.md#the-rivers-colour-t17).
+
 Seen [canal]:
 - Canal water is **olive-black** (`#3d4543`) where it mirrors walls and trees, blue-grey (`#718aa0`) where it mirrors sky. Small wind
   ripples, long soft reflections of the walls, white only behind boats. The game's canal is an even pale blue-grey
