@@ -4,13 +4,13 @@ import { houseAt } from './settle.js';
 
 export const LOOKS = {};
 
-/** Only floors; the looks come from molndal.js and south-edge.js. Returns 0: it finds no house that those did not. */
+/** Floors, and a height for works in a bank; the looks come from molndal.js and south-edge.js. Returns 0: it finds no house that those did not. */
 export function settle(buildings) {
   for (const b of buildings) {
     const [x, y] = b.r[0];
     if (x < 19000 || x > 31000 || y > -24000 || b.mh) continue;
     const floor = houseAt(FLOORS, b.r[0]);
-    if (floor) b.floor = floor[2];
+    if (floor) { b.floor = floor[2]; b.exact = !!floor[3]; b.h = floor[4] ?? b.h; }
   }
   return 0;
 }

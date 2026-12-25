@@ -7,7 +7,7 @@ import { edges } from './facade.js';
 import { onWall } from './on-wall.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0];
-const SILVER = flat('#b4bcc3'), SEAM = flat('#8f989f'), GREY_ROOF = flat('#8b979d'), GREY_LID = paint('#7f8689', 'roofing'), FRAME = flat('#33383b'), CONCRETE = paint('#a3a29c', 'step');
+const SILVER = paint('#b4bcc3', 'smooth'), SEAM = flat('#8f989f'), GREY_ROOF = flat('#8b979d'), GREY_LID = paint('#7f8689', 'roofing'), FRAME = flat('#33383b'), CONCRETE = paint('#a3a29c', 'step');
 const WHITE_ROOF = flat('#dfe4e4'), CREAM = flat('#d9c9ae'), WHITE_WALL = flat('#cfd4d3'), GREEN_GREY = flat('#8b9690');
 const BLACK_ROOF = flat('#474d54'), DARK_WALL = flat('#565d62'), CELLS = flat('#252d38'), UNIT = flat('#a7adaf');
 
