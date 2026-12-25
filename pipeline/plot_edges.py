@@ -32,7 +32,7 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Guldheden": None,
     "Änggården": None,
     # T53
-    "Krokslätt": None,
+    "Krokslätt": ALL,
     # T54
     "Skår": VILLAS,
     "Kallebäck": VILLAS,
