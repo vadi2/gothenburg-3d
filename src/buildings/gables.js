@@ -28,15 +28,16 @@ export function houseFrame(outer) {
  * Returns { wings, dormers: [[x, y, along x, along y, slope, sill], …], box }, or null if the outline has no such wings.
  */
 export function gabledRoof(outer, text, pitch, shape, most, raised) {
-  const full = houseFrame(outer), plan = raised && full ? raised.reduce((r, g) => cutOff(r, g.x, g.y, g.dx, g.dy, -g.deep), outer) : outer;
-  const frame = raised && full ? within(full, plan) : full, words = text.split(' '), own = words.find((w) => w[0] === '~');
-  if (!frame) return null;
+  const full = houseFrame(outer), words = text.split(' '), own = words.find((w) => w[0] === '~');
+  if (!full) return null;
+  const plan = raised ? raised.reduce((r, g) => cutOff(r, g.x, g.y, g.dx, g.dy, -g.deep), outer) : outer, frame = raised ? within(full, plan) : full;
   if (own) pitch = +own.slice(1);
   const { cx, cy, ax, ay, hl, hw, at } = frame;
+  const su = (full.cx - cx) * ax + (full.cy - cy) * ay, sv = (full.cy - cy) * ax - (full.cx - cx) * ay; // the text counts from the middle of the house with its bays
   let wings, dormers = [];
   if (words.includes('W')) wings = wingsOf(plan, pitch, shape);
   else {
-    const across = words.find((w) => w[0] === 'V'), part = across?.match(/\[(.+):(.+)\]/), [u0, u1] = part ? [+part[1], +part[2]] : [-hl, hl], [x, y] = at((u0 + u1) / 2, 0), hu = (u1 - u0) / 2;
+    const across = words.find((w) => w[0] === 'V'), part = across?.match(/\[(.+):(.+)\]/), [u0, u1] = part ? [+part[1] + su, +part[2] + su] : [-hl, hl], [x, y] = at((u0 + u1) / 2, 0), hu = (u1 - u0) / 2;
     const main = across ? { cx: x, cy: y, ax: -ay, ay: ax, hl: hw, hw: hu } : { cx, cy, ax, ay, hl, hw };
     main.rise = Math.min(main.hw * pitch, most);
     main.planes = roofPlanes(words.includes('Hip') ? 'hipped' : words.includes('P') ? 'pyramidal' : shape, main, main.rise);
@@ -44,21 +45,21 @@ export function gabledRoof(outer, text, pitch, shape, most, raised) {
     wings = [main];
   }
   if (!wings) return null;
-  if (raised) { // their ridges run into the main one: it is as high as they are, if that does not take a steeper roof than houses have
-    const main = wings[0], rise = Math.min(main.hw * MOST_STEEP, Math.max(...raised.map((g) => g.up + (g.w / 2) * 0.6)));
-    if (rise > main.rise) { main.rise = rise; main.planes = roofPlanes(shape, main, rise); }
-  }
-  if (raised) wings[0].fronts = raised.map((g) => ({ cx: g.x - g.dx, cy: g.y - g.dy, ax: g.dx, ay: g.dy, hl: 1, hw: g.w / 2 })); // for withoutEaves()
   const main = wings[0], mu = (main.cx - cx) * ax + (main.cy - cy) * ay, mv = (main.cy - cy) * ax - (main.cx - cx) * ay;
+  if (raised) { // their ridges run into the main one: it is as high as they are, if that does not take a steeper roof than houses have
+    const rise = Math.min(main.hw * MOST_STEEP, Math.max(...raised.map((g) => g.up + (g.w / 2) * 0.6)));
+    if (rise > main.rise) { main.rise = rise; main.planes = roofPlanes(shape, main, rise); }
+    main.fronts = raised.map((g) => ({ cx: g.x - g.dx, cy: g.y - g.dy, ax: g.dx, ay: g.dy, hl: 1, hw: g.w / 2 })); // for withoutEaves()
+  }
   for (const word of words) {
     const found = word.match(/^([UDLR]+|[udlr]+)@(.+):([^/]+)(?:\/(.+))?$/);
     if (!found) continue;
-    const [, sides, off, wide, steep = STEEP] = found;
+    const [, sides, read, wide, steep = STEEP] = found;
     for (const side of sides) {
-      const [du, dv] = WAYS[side.toUpperCase()], dx = ax * du - ay * dv, dy = ay * du + ax * dv, half = wide / 2;
-      const [px, py] = du ? at(mu, +off) : at(+off, mv);
+      const [du, dv] = WAYS[side.toUpperCase()], off = +read + (du ? sv : su), dx = ax * du - ay * dv, dy = ay * du + ax * dv, half = wide / 2;
+      const [px, py] = du ? at(mu, off) : at(off, mv);
       if (raised?.some((g) => g.dx * dx + g.dy * dy > 0.9 && Math.abs((g.y - py) * dx - (g.x - px) * dy) < g.w / 2)) continue;
-      const from = (d, e = 0) => (du ? at(mu + du * d, +off + e) : at(+off + e, mv + dv * d));
+      const from = (d, e = 0) => (du ? at(mu + du * d, off + e) : at(off + e, mv + dv * d));
       let wall = 0;
       for (const e of [-half / 2, 0, half / 2]) { let d = CLEAR; while (inside(outer, ...from(d, e))) d += STEP; wall = Math.max(wall, d - STEP); }
       if (side === side.toLowerCase()) {
@@ -122,13 +123,13 @@ function withoutEaves(ring, gables) {
 export function wingPlans(wings, edge, ov) {
   const [main, ...others] = wings;
   return wings.map((w, i) => {
-    let plan = edge;
+    let plan = i || !main.fronts ? edge : withoutEaves(edge, main.fronts); // first: a cut along the eaves can split the edge there in two
     if (!w.whole) for (const e of [-1, 1]) {
       // An end that lies under the main roof has no eaves: they would come out through its slope or its gable.
       const x = w.cx + w.ax * e * (w.hl + 0.2), y = w.cy + w.ay * e * (w.hl + 0.2), under = i && coversAt([main], x, y, 0.15) && roofAt(main.planes, x, y) > roofAt(w.planes, x, y) - 0.05;
       plan = cutOff(cutOff(plan, w.cx, w.cy, w.ax * e, w.ay * e, w.hl + (under ? 0 : ov)), w.cx, w.cy, -w.ay * e, w.ax * e, w.hw + ov);
     }
-    return i || !ov ? plan : withoutEaves(plan, main.fronts ? [...others, ...main.fronts] : others);
+    return i || !ov ? plan : withoutEaves(plan, others);
   });
 }
 

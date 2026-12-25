@@ -8,6 +8,15 @@ import { DORMER, PLAIN } from './styles.js';
 const HANG = 0.3, BOARD = 0.18, STEEP = 0.9, LOW = 0.35, PAIR = 0.75; // m: eaves; board along the gable; rise per metre and least rise of its roof; from its middle to each of two windows
 const [W, H] = DORMER;
 
+/** Where along a wall from ax, ay, dx, dy long, gables rise straight from it: [[from, to], …] as shares of its length. No eaves run there. */
+export function risesFrom(list, ax, ay, dx, dy) {
+  const L = Math.hypot(dx, dy);
+  return list.filter((g) => !g.deep && (g.dx * dy - g.dy * dx) / L > 0.9 && Math.abs((g.x - ax) * dy - (g.y - ay) * dx) / L < 0.2).map((g) => {
+    const s = ((g.x - ax) * dx + (g.y - ay) * dy) / L / L, half = g.w / 2 / L;
+    return [Math.max(0, s - half), Math.min(1, s + half)];
+  });
+}
+
 /** `main`: the main ridge with its planes; `fac` and `trim`: set the colour and the material for the wall, the roof and the boards. */
 export function raisedGables(t, list, main, { yE, eaves, seed, col, wall, tiles, boards }) {
   for (const { x, y, dx, dy, w, deep, up } of list) {
@@ -27,6 +36,11 @@ export function raisedGables(t, list, main, { yE, eaves, seed, col, wall, tiles,
       const [a, b] = e > 0 ? [0, cheek] : [cheek, 0];
       face(e, 0, 0);
       put(h * e, a, 0, a, eaves, cheek, crown); put(h * e, b, 0, b, eaves, cheek, crown); put(h * e, b, up, b, eaves + up, cheek, crown); put(h * e, a, up, a, eaves + up, cheek, crown); t.quad();
+    }
+    if (Math.abs(dx * main.ax + dy * main.ay) > 0.9 && main.planes.length === 2) { // it stands before the end of the main roof, which needs a wall of its own
+      const u = (main.cy - y) * dx - (main.cx - x) * dy, foot = t.nv;
+      face(0, 0, 1);
+      put(u - main.hw, deep, 0, 0, eaves, w, crown); put(u + main.hw, deep, 0, 2 * main.hw, eaves, w, crown); put(u, deep, main.rise, main.hw, eaves + main.rise, w, crown); t.tri(foot, foot + 1, foot + 2);
     }
     // Two windows side by side where they fit, else one, which may start a little below the eaves.
     const room = (u) => up + (h - u - W / 2) * slope - H - 0.3, two = w > 3.2 && room(PAIR) > 0, free = room(two ? PAIR : 0);

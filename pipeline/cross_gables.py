@@ -15,8 +15,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import measure_heights
 
 AREAS = {"grimmered": ("Grimmered", 3020, 3650)}  # as in house_floors.py. Each area gets a file cross-gables-<name>.js
-LEFT_OUT = [  # x, z of the house: a glazed veranda, a porch of eight sides, a flat extension, a school, a bay below a tree, a cross of two equal roofs, roofs in steps that have an entry of their own
-    (-3961, 3352), (-3947, 3130), (-3578, 3076), (-3551, 3084), (-3679, 3375), (-3633, 3209), (-3959, 3291), (-3886, 3212), (-4038, 3262), (-3840, 3292),
+LEFT_OUT = [  # x, z of the house: a glazed veranda, a porch of eight sides, a flat extension, a school, a bay below a tree, crosses of two equal roofs, roofs in steps that have an entry of their own
+    (-3961, 3352), (-3947, 3130), (-3578, 3076), (-3551, 3084), (-3679, 3375), (-3633, 3209), (-3959, 3291), (-3886, 3212), (-4038, 3262), (-3840, 3292), (-3670, 3185), (-3559, 3173),
 ]
 UP, WIDE, DEEP = (0.8, 3.3), (1.8, 7.5), (0.4, 4.5)  # m, from and to
 LEAST, JOIN, OFF = 5, 0.12, 3  # m2 on either side of the jump; m between two pieces that count as one; m from the survey's wall to the game's

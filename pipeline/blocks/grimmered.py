@@ -27,7 +27,7 @@ BLOCKS = [
         (4.4, [-36474,-33643,-36416,-33714,-36312,-33623,-36372,-33553], {"rs": "gabled", "rc": "#C4825F"}),  # -3639,3363
     ]),
     # Two terraces of brick, -3433,3567 and -3453,3596: the flat porch of each home under the map's one outline. Seen in the aerial photo of 2025, their height is a guess.
-    # The homes of the second stand on a slope: their eaves are from the city's survey
+    # The homes of the second stand on a slope: their eaves rise 2.4 m from end to end in the city's survey, shared out evenly
     ((-34254, -35529), 20, [
         (5.3, [-34254,-35529,-34256,-35568,-34258,-35604,-34260,-35634,-34262,-35671,-34264,-35705,-34267,-35742,-34269,-35774,-34271,-35811,-34271,-35816,-34404,-35808,-34387,-35521]),
         (2.6, [-34256,-35568,-34237,-35570,-34239,-35606,-34258,-35604], PORCH),
@@ -47,7 +47,7 @@ BLOCKS = [
         (2.6, [-34466,-36040,-34430,-36042,-34432,-36078,-34468,-36076], PORCH),
         (2.6, [-34470,-36110,-34435,-36112,-34437,-36142,-34472,-36142], PORCH),
     ]),
-    # The third terrace, -3468,3637, as the second: five homes up the slope, their eaves from the city's survey, about half a metre from one to the next
+    # The third terrace, -3468,3637, as the second: five homes up the slope, their eaves shared out evenly between the ends that the city's survey has, half a metre from one to the next
     ((-34607, -36195), 4, [
         (4.1, [-34611,-36266,-34742,-36258,-34738,-36187,-34607,-36195], HOME),
         (4.1, [-34616,-36337,-34747,-36329,-34742,-36258,-34611,-36266], HOME),
