@@ -106,8 +106,8 @@ def mark_ends(new, city, strip):
 
 
 def join(new, city, strip):
-    """Brings the new streets to where those of the city end on the edge. Returns the ends for cars, on both sides, that have none there."""
-    edge = CLIP.exterior
+    """Brings the new streets to where those of the city, and of the strips before, end on the edge. Returns the ends for cars, on both sides, that have none there."""
+    edge = CLIP.exterior.union(strip.boundary)
     ends = lambda segs, near: [(s, i) for s in segs if s["t"] == "road" for i in (0, len(s["p"]) - 2) if edge.distance(Point(s["p"][i] / 10, s["p"][i + 1] / 10)) < near]
     there, mine, alone = ends(city, 1), ends(new, 0.2), []
     for s, i in mine:
@@ -152,8 +152,8 @@ def main(raw, data):
         street_widths.lanes(new, layout[0])
         street_middles.fix(new, layout[1], solid)
         street_widths.fix(new, *layout, solid)
-        alone = join(new, city, strip)
-        mark_ends(new, city, strip)
+        alone = join(new, city + added, strip)
+        mark_ends(new, city + added, strip)
         print(f"{name}: {len(new)} streets and paths, {sum(s['c'] in road_ends.CARS for s in new)} of them for cars, "
               f"{sum('w' in s for s in new)} with a width of their own. Without a street to join on the edge: {alone or 'none'}")
         added += new
