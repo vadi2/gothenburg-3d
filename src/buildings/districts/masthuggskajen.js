@@ -9,7 +9,7 @@ const WHITE = { walls: ['#dfe0dc'], roof: 'flat', cap: '#e6e7e3' };
 export const LOOKS = {
   ferryHouse: { ...WHITE, style: MODERN, seed: LOW_RIBBON, hall: 2 },
   ferryLodge: { ...WHITE, style: LAMELLA, fresh: 1, hall: 1, noPlant: 1 },
-  ferryCanopy: {}, // drawn by features/canopies.js
+  ferryCanopy: { ...WHITE, style: LAMELLA }, // drawn by features/canopies.js; a plain house where that feature is left out (?only=)
 };
 
 // A point inside each (metres east and north), its look, its height if the map's is wrong.
