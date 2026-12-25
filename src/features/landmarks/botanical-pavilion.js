@@ -1,11 +1,11 @@
 // Botaniska Paviljongen, the café in the middle of the Botanical Garden: a hall bent round its yard under one roof of pale sheet, low over the glass front in the south and high in the north, a flat-roofed wing of
-// kitchens behind it, and a white awning on posts at the western end. In the yard red gravel and dark slabs with green folding tables.
+// kitchens behind it, and a white awning on posts at the western end. In the yard red gravel with green folding tables.
 // Outlines and heights of all three roofs are the city's survey (Baskarta), 3.7 and 6.2 m over the yard; the ground, the awning's colour and where tables stand are its aerial photos of 2015 to 2025, the tables themselves
 // and the red gravel a photo from the yard. No photo of the walls was found: the glass front, the band of windows under the high edge, all colours of walls and every door are guesses. docs/reference/anggarden.md
 import { paint } from '../../core/landmark-kit.js';
 import { at, beam, edges, lid, wall } from './facade.js';
 
-const SHEET = paint('#a9b3b8', 'copper'), LOW_SHEET = paint('#87939a', 'roofing'), RIM = paint('#d5d8d8', 0), CEILING = paint('#b99a72', 'wood'), WALL = paint('#c8c4b5', 'wood'), WING_WALL = paint('#a9a79c', 'wood'), POST = paint('#e4e2da', 0);
+const SHEET = paint('#93a39f', 'copper'), LOW_SHEET = paint('#87939a', 'roofing'), RIM = paint('#d5d8d8', 0), CEILING = paint('#b99a72', 'wood'), WALL = paint('#c8c4b5', 'wood'), WING_WALL = paint('#a9a79c', 'wood'), POST = paint('#e4e2da', 0);
 const FOOT = paint('#8d8a82', 'step'), DOOR = paint('#5d6f64', 'wood'), CLOTH = paint('#e9e8e2', 0), GREEN = paint('#1f5a4a', 0), TOP = paint('#8fb0a6', 0), PIPE = paint('#6b7072', 0);
 const UP = [0, 1, 0], DOWN = [0, -1, 0];
 
@@ -40,13 +40,15 @@ const TABLES = [
 ].map(([x, z, turn]) => [x - FROM[0], z - FROM[1], turn]);
 const square = ([x, z], r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
 
-// The yard for BESIDE in features/pitches.js, on the map; traced on the photos of 2015 and 2025.
+// The ground for BESIDE in features/pitches.js, on the map, as the photo of 2025 has it (in 2015 there were dark slabs along the front): red gravel round a lawn, and the grey gravel of the working yard, which reaches the wing.
 const round = (x, z, r) => Array.from({ length: 16 }, (_, k) => [x + r * Math.cos((k * Math.PI) / 8), z + r * Math.sin((k * Math.PI) / 8)]);
 export const PAVILION_GROUND = [
-  ['redgravel', [[-682.5, 2918.8], [-675.3, 2919.7], [-669, 2920.8], [-670.7, 2930], [-666.5, 2935], [-671, 2935.6], [-676, 2934], [-683.6, 2933.6], [-683.3, 2927]]],
+  ['redgravel', [[-682.5, 2918.8], [-675.3, 2919.7], [-669, 2920.8], [-670.7, 2929.4], [-665.5, 2930.8], [-660, 2932.6], [-656, 2935.8], [-652.5, 2939.6], [-650.6, 2943], [-643.6, 2939.6], [-642.6, 2944.2], [-643.4, 2951.6], [-650.6, 2952], [-654.6, 2951.2],
+    [-655.8, 2954], [-657.6, 2957.6], [-661.6, 2959.6], [-665.4, 2957.6], [-666.8, 2951.4], [-665.8, 2945.6], [-661.2, 2944.8], [-658.4, 2942.4], [-661.2, 2938.6], [-666.2, 2935.4], [-671, 2935.6], [-676, 2934], [-683.6, 2933.6], [-683.3, 2927]]],
   ['redgravel', round(-678.6, 2939.4, 4.7)],
-  ['redgravel', [[-665.8, 2945.6], [-661.2, 2944.8], [-657.6, 2943.2], [-654, 2947.6], [-655.8, 2953], [-657.6, 2957.6], [-661.6, 2959.6], [-665.4, 2957.6], [-666.8, 2951.4]]],
-  ['slab', [[-670.9, 2929.2], [-665.5, 2930.4], [-660, 2932], [-656, 2935.4], [-652.5, 2939.4], [-650.6, 2943], [-643.6, 2939.6], [-642.6, 2944.2], [-643.4, 2951.6], [-650.6, 2952], [-654.2, 2947.8], [-657.4, 2943.2], [-661.2, 2938.6], [-666.2, 2935.2], [-671.4, 2933.4]]],
+  ['gravel', [[-660.8, 2913.2], [-657.6, 2909.6], [-648, 2908.6], [-640, 2912], [-626, 2918], [-624, 2923], [-624.5, 2930.5], [-621, 2936.5], [-621, 2966], [-627.5, 2967.5], [-637.5, 2970], [-637.5, 2985], [-636, 3000], [-638, 3012], [-642, 3010],
+    [-645, 3005], [-657, 3015.5], [-670, 3020], [-673.5, 3011], [-676, 3003.5], [-671, 2996.2], [-664.5, 2992], [-646.5, 2979.2], [-643, 2984], [-641.2, 2980], [-641, 2962.5], [-643.5, 2959.5], [-643, 2948], [-642.5, 2941], [-643.2, 2938.6],
+    [-647.4, 2932.6], [-642.2, 2929.2], [-650.3, 2921.6], [-657.9, 2917.9]]],
 ];
 /** Rows of shrubs, as GARDEN_ROWS in yards/plots.js: middle, direction, length; they stand round the lawn and the tables, as in the photo. */
 export const PAVILION_ROWS = [[-674.6, 2943.6, 0.71, -0.71, 3], [-683.2, 2943.4, 0.71, 0.71, 3.4], [-668.6, 2948.6, 0.1, 1, 6], [-653.6, 2955.4, 0.35, -0.94, 5], [-672.6, 2938.2, 0.3, 0.95, 2.4], [-646.2, 2953.2, 1, 0, 6]];
