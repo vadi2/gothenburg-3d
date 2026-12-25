@@ -47,7 +47,12 @@ export const typeface = (face, px) => `${px}px "Shop Sign ${face}", Georgia, "De
 
 /** Resolves once the typefaces are there, or could not be fetched: then the signs are written in what the computer has. */
 export async function signFaces() {
-  const got = await Promise.allSettled(Object.keys(FACES).map(async (face) => document.fonts.add(await new FontFace(`Shop Sign ${face}`, `url(${import.meta.env.BASE_URL}fonts/signs/${face}.woff2)`).load())));
+  // Fetched by hand: `fetch` gives up a download that has gone silent (core/loading.js), a FontFace with an address would wait for ever.
+  const got = await Promise.allSettled(Object.keys(FACES).map(async (face) => {
+    const r = await fetch(`${import.meta.env.BASE_URL}fonts/signs/${face}.woff2`);
+    if (!r.ok) throw new Error(`${face}: ${r.status}`);
+    document.fonts.add(await new FontFace(`Shop Sign ${face}`, await r.arrayBuffer()).load());
+  }));
   const lost = got.filter((g) => g.status === 'rejected');
   if (lost.length) console.warn(`shops: ${lost.length} of ${got.length} typefaces for signs could not be loaded`, lost[0].reason);
 }
@@ -93,7 +98,7 @@ export const ICONS = {
   shirt(c) { poly(c, -14, -32, 14, -32, 42, -12, 30, 6, 20, -2, 20, 36, -20, 36, -20, -2, -30, 6, -42, -12); },
   scissors(c) { circle(c, -18, 26, 11, false); circle(c, 18, 26, 11, false); line(c, -12, 16, 16, -36); line(c, 12, 16, -16, -36); },
   leaf(c) { c.beginPath(); c.moveTo(-28, 28); c.quadraticCurveTo(-32, -30, 32, -34); c.quadraticCurveTo(32, 28, -28, 28); c.fill(); line(c, -38, 38, -26, 26); },
-  apple(c) { circle(c, -11, 10, 22); circle(c, 11, 10, 22); line(c, 0, -10, 6, -34); },
+  apple(c, t) { c.beginPath(); c.moveTo(0, -12); c.bezierCurveTo(-18, -24, -38, -10, -33, 12); c.bezierCurveTo(-29, 32, -14, 42, 0, 34); c.bezierCurveTo(14, 42, 29, 32, 33, 12); c.bezierCurveTo(38, -10, 18, -24, 0, -12); c.fill(); c.lineWidth = 5; line(c, 0, -12, -3, -34); oval(c, 13, -30, 12, 6, -0.5); c.strokeStyle = t.bg; c.lineWidth = 4; c.beginPath(); c.arc(-8, 8, 16, 2.6, 4); c.stroke(); },
   flower(c, t) { for (let i = 0; i < 6; i++) circle(c, Math.cos(i * TAU / 6) * 22, Math.sin(i * TAU / 6) * 22, 14); c.fillStyle = '#e2b13c'; circle(c, 0, 0, 13); },
   book(c) { line(c, 0, -22, 0, 30); line(c, 0, -22, -36, -30, -36, 22, 0, 30, 36, 22, 36, -30, 0, -22); },
   bike(c) { c.lineWidth = 5; circle(c, -24, 14, 17, false); circle(c, 24, 14, 17, false); line(c, -24, 14, -10, -14, 16, -14, 0, 14, -24, 14); line(c, 0, 14, -13, -22, -20, -22); line(c, 24, 14, 13, -24, 22, -26); },

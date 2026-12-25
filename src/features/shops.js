@@ -593,7 +593,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     for (let k = 0; k < names.length; k++) {
       const idx = (start + k) % names.length;
       let dmin = Infinity;
-      for (const o of mine) if (signs[o.nameIdx] === signs[idx]) dmin = Math.min(dmin, Math.hypot(o.x - best.x, o.z - best.z) * (o.nameIdx === idx ? 1 : 12)); // the same colours only out of sight, the same name far away
+      for (const o of mine) if (signs[o.nameIdx] === signs[idx]) dmin = Math.min(dmin, Math.hypot(o.x - best.x, o.z - best.z) * (o.nameIdx === idx ? 1 : 12)); // the same colours not side by side, the same name far away
       if (dmin > far) { far = dmin; pickIdx = idx; }
       if (dmin > 400) break;
     }
@@ -1140,7 +1140,10 @@ function* publishTables(ctx, shops, atlas) {
   }
   yield;
   const boards = [];
-  for (const s of shops) placeBoard(s, atlas, room, boards, (x, z) => ctx.blockedAt(x, z) || inTree(x, z) || onAsphalt(ctx, x, z) || (streets && onTrack(streets, x, z, 0.6)));
+  for (const [i, s] of shops.entries()) {
+    if (i % 500 === 499) yield;
+    placeBoard(s, atlas, room, boards, (x, z) => ctx.blockedAt(x, z) || inTree(x, z) || onAsphalt(ctx, x, z) || (streets && onTrack(streets, x, z, 0.6)));
+  }
   yield;
   const goods = [];
   for (const s of shops) {

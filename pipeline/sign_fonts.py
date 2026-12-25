@@ -3,7 +3,7 @@
     pip install fonttools brotli
     python3 -I pipeline/sign_fonts.py <folder with the unpacked @fontsource packages, one folder each> public/fonts/signs
 
-Each file gets the name "Shop Sign <key>": the licence keeps the original names for the unchanged fonts.
+Inside, each file is called "Shop Sign" and a number: the licence reserves most of the original names for the unchanged fonts.
 """
 import sys
 from pathlib import Path
@@ -16,7 +16,7 @@ LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖÉabcdefghijklmnopqrstuvwxyzåäöé0
 
 source, out = map(Path, sys.argv[1:3])
 out.mkdir(parents=True, exist_ok=True)
-for key, (package, weight) in FACES.items():
+for n, (key, (package, weight)) in enumerate(FACES.items(), 1):
     font = TTFont(source / package / 'package/files' / f'{package}-latin-{weight}-normal.woff2')
     missing = [c for c in LETTERS if ord(c) not in font.getBestCmap()]
     if missing:
@@ -25,7 +25,7 @@ for key, (package, weight) in FACES.items():
     cut = subset.Subsetter(options)
     cut.populate(text=LETTERS)
     cut.subset(font)
-    for i, text in ((1, f'Shop Sign {key}'), (4, f'Shop Sign {key}'), (6, f'ShopSign-{key}')):
+    for i, text in ((1, f'Shop Sign {n}'), (4, f'Shop Sign {n}'), (6, f'ShopSign-{n}')):
         font['name'].setName(text, i, 3, 1, 0x409)
     font.flavor = 'woff2'
     font.save(out / f'{key}.woff2')
