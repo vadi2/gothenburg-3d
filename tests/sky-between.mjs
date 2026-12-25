@@ -21,7 +21,7 @@ check('outside, on the side of the houses', north.south > 20 && north.hidden < 0
 check('the height of roofs and ground', street.roof > 12 && street.roof <= 24 && Math.abs(street.ground - 30) < GROUND_STEP, `${street.roof} m and ${street.ground.toFixed(1)} m`);
 
 try {
-  city = await cityPage({ t: 14 });
+  city = await cityPage({ draws: true, t: 14 });
   const light = await city.page.evaluate(() => {
     const { ctx } = window.__game, { THREE, scene, renderer, sky, camera } = ctx, was = { time: sky.time, running: sky.running, rain: sky.rain, position: camera.position.clone() };
     const board = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ color: '#888888', fog: false }));
