@@ -27,7 +27,7 @@ function build(p, f, drop) {
   p.cyl(0.16, 0.2, 0.9, 10, STONE, POLE[0], y + 0.1, POLE[1]); p.limb([POLE[0], y, POLE[1]], [POLE[0], y + 14, POLE[1]], 0.1, 0.045, WHITE); p.ball(0.1, WHITE, POLE[0], y + 14.05, POLE[1]);
 }
 
-/** Boarded walls round `ring` on a stone foot, white boards at the corners and under the eaves. `holes`: windows and doors wall by wall, [back, right, front, left]. */
+/** Boarded walls round `ring` on a stone foot, white boards at the corners and under the eaves. `holes`: windows and doors wall by wall, [back, right, front, left]; null: a wall against another part, left without boards. */
 function box(f, ring, foot, eave, holes) {
   f.walls(ring, foot, FLOOR, STONE); f.walls(ring, FLOOR, eave, BOARDS); f.band(ring, FLOOR, FLOOR + 0.14, 0.05, WHITE); f.band(ring, eave - 0.28, eave, 0.07, WHITE);
   edges(ring).forEach((e, i) => {
@@ -36,16 +36,15 @@ function box(f, ring, foot, eave, holes) {
   });
 }
 
-/** The edge of a roof: underside, white board and gutter. */
+/** The edge of a roof: a dark gutter all round, which closes it from below as well. */
 function lip(f, ring, y, over) { f.band(ring, y - 0.06, y + 0.1, over, IRON); }
 
 function hall(p, f, foot) {
-  const [x0, x1, z0, z1] = HALL, ring = rect(...HALL), front = (x) => x1 - x, over = 0.4;
+  const [x0, x1] = HALL, ring = rect(...HALL), front = (x) => x1 - x, over = 0.4;
   const windows = [-1.7, 1.8, 5.3]; // of the hall itself; the small one is in a room over the annex
-  box(f, ring, foot, EAVE, [windows.map((x) => tall(x - x0)), [[2.2, 1, 3.3, 1.1, SMALL]], [...windows.map((x) => tall(front(x))), [front(-6.9), 1, 4, 1.05, SMALL]], [[3.2, 1, 2, 1.2, SMALL], [8, 1, 2, 1.2, SMALL]]]);
+  box(f, ring, foot, EAVE, [windows.map((x) => tall(x - x0)), [[1.1, 1, 3.3, 1.1, SMALL]], [...windows.map((x) => tall(front(x))), [front(-6.9), 1, 4, 1.05, SMALL]], [[3.2, 1, 2, 1.2, SMALL], [8, 1, 2, 1.2, SMALL]]]);
   f.band(ring, SILL - 0.16, SILL - 0.02, 0.07, WHITE); // the board under the tall windows, all round
-  const edge = rect(x0 - over, x1 + over, z0 - over, z1 + over), top = [[x0 + HIP, MID], [x1 - HIP, MID], [x1 - HIP, MID], [x0 + HIP, MID]];
-  lip(f, ring, EAVE, over); f.slope(edge, top, EAVE + 0.1, RIDGE, SLATE);
+  lip(f, ring, EAVE, over); f.hip(...HALL, EAVE + 0.1, RIDGE, SLATE, { over, end: HIP });
   p.limb([x0 + HIP, RIDGE, MID], [x1 - HIP, RIDGE, MID], 0.09, 0.09, SLATE, 6);
   for (const [x, z] of [[-6.7, 3], [-5.6, 1.6]]) p.limb([x, EAVE + 1, z], [x, EAVE + (z > 2 ? 2.35 : 3.3), z], 0.09, 0.09, IRON, 6); // two pipes
   for (const e of [edges(ring)[2], edges(ring)[0]]) f.drains(e, 0.2, 0, EAVE, { hex: WHITE });
@@ -78,7 +77,10 @@ function annex(p, f, foot) {
 function porch(p, f, foot) {
   const [x0, x1, z0, z1] = PORCH, ring = rect(...PORCH), eave = 3.1, over = 0.25, mid = (z0 + z1) / 2, window = [1.15, 0.85, 1.55, 1, { ...SMALL, bars: [1, 1] }];
   box(f, ring, foot, eave, [[window], [[ (z1 - z0) / 2, 1.5, FLOOR, 2.2, { frame: WHITE, glass: WHITE, bar: JOINT, bars: [1, 0], door: true, fw: 0.16, depth: 0.1, lit: 0 }]], [window], null]);
-  f.pediment((x0 + x1) / 2, z1, 0, 1, 1.25, 2.72, 0.24, 0.05, WHITE, WHITE, WHITE, 0.1);
+  // A small pointed board over the window towards the car park.
+  const x = (x0 + x1) / 2, z = z1 + 0.09, tip = [x, 3.05, z];
+  f.tri(WHITE, [x - 0.62, 2.73, z], [x + 0.62, 2.73, z], tip, [0, 0, 1]);
+  for (const s of [-1, 1]) p.limb([x + s * 0.68, 2.7, z], tip, 0.04, 0.04, WHITE, 4);
   lip(f, ring, eave, over);
   f.slope(rect(x0, x1 + over, z0 - over, z1 + over), [[x0, z0 + 1.2], [x0, z0 + 1.2], [x0, z1 - 1.2], [x0, z1 - 1.2]], eave + 0.1, eave + 1.7, SLATE);
   p.steps(x1, mid, 1, 0, 2, FLOOR, 0.32);

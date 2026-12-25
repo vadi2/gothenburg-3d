@@ -282,7 +282,7 @@ const DISTRICTS = [
   poolRing,
   toltorp,
   toltorpWest,
-  toltorpWestSlopes, // heights and doors only, for the houses of the table above
+  toltorpWestSlopes, // only heights, for villas on slopes
   toltorpEdge,
   valhalla,
   parks,
