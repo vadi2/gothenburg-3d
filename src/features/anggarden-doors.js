@@ -8,7 +8,8 @@ import { HOMES, LOOKS, ROWS } from '../buildings/districts/anggarden-rows.js';
 const BAY = 2.9, HALF = 0.5, HIGH = 2.1;       // m: a window bay of these walls (styles.js), half a door, its height
 const COVER = 0.78, HEAD = 2.46;               // m: the surround hides the window that the wall has here, to this side of the middle and up to here
 const LANDING = 1, WIDE = 0.8, TREAD = 0.29, RISER = 0.18, RAILED = 0.5; // m: the landing and half its width, a step, and the height from which there are railings
-const KERB = 0.4;                              // m that stay free between the lowest step and the street
+const SHALLOW = 0.55;                          // m: the least deep landing
+const KERB = 0.4;                              // m that more than three steps leave free between them and the street
 const PAIR = 14;                               // m: a longer front is a pair drawn as one house
 const PART = 130, SEEN = { standard: 260, cinematic: 500 }; // m of a mesh, m from which it is drawn
 const WHITE = '#e4e2da', STONE = '#a5a29b', IRON = '#26292b', GLASS = '#2c3840', SHEET = '#4a4f52', LAMP = '#e9dcb4';
@@ -43,7 +44,7 @@ function doorsAlong(L, end) {
 
 export default {
   name: 'anggarden-doors',
-  order: 12, // right after the houses
+  order: 21, // after the streets, which the steps must not reach
   async init(ctx) {
     if (!ctx.buildings) return;
     const { THREE, scene, camera } = ctx, meshes = [], parts = new Map(), colour = new THREE.Color();
@@ -75,7 +76,7 @@ export default {
       face([[s0, h0, o0], [s0, h0, o1], [s0, h1, o1], [s0, h1, o0]], hex, grain);
       if (under) face([[s0, h0, o0], [s1, h0, o0], [s1, h0, o1], [s0, h0, o1]], hex, grain);
     }
-    /** A bar of iron from p to q, square, `half` thick to each side; not straight along s. */
+    /** A bar of iron from p to q, square, `half` thick to each side. */
     function bar(p, q, half) {
       const d = q.map((v, i) => v - p[i]), flat = Math.hypot(d[0], d[2]), long = Math.hypot(flat, d[1]);
       const side = flat > 1e-6 ? [-d[2] / flat, 0, d[0] / flat] : [1, 0, 0], up = [(side[1] * d[2] - side[2] * d[1]) / long, (side[2] * d[0] - side[0] * d[2]) / long, (side[0] * d[1] - side[1] * d[0]) / long];
@@ -83,23 +84,26 @@ export default {
       ring.forEach((a, i) => { const b = ring[(i + 1) % 4], to = (e, m) => e.map((v, k) => v + m[k]); face([to(p, a), to(q, a), to(q, b), to(p, b)], IRON); });
     }
 
-    /** Landing and steps. They run straight out, or along the wall where the street is too near. Returns how far they reach: [s0, s1, o]. */
+    /** Landing and steps. They run straight out; more than three turn along the wall where they would end in a street. The landing is less deep where a
+     * path runs along the wall. Returns what the rider can't pass, [s0, s1, o], or null: a low slab, or a path so near that stone would close it. */
     function steps(door, aside) {
       const ground = (s, o) => { const [x, , z] = put([s, 0, o]); return ctx.heightAt(x, z) - door.y; };
       const front = -Math.min(ground(-WIDE, LANDING), ground(WIDE, LANDING));
-      if (front < 0.1) { box(-WIDE, WIDE, -0.5, 0.02, 0, 0.4, STONE, SLAB); return [-WIDE, WIDE, 0.4]; }
-      const run = (n, sideways) => (sideways ? -ground(aside * (WIDE + n * TREAD), LANDING / 2) : -ground(0, LANDING + n * TREAD));
+      if (front < 0.1) { box(-WIDE, WIDE, -0.5, 0.02, 0, 0.4, STONE, SLAB); return null; }
+      const street = (s0, s1, o, spare = 0) => [s0, (s0 + s1) / 2, s1].some((s) => { const [x, , z] = put([s, 0, o]), near = ctx.nearestRoad(x, z, 12); return near && near.dist < (near.seg.width || 2) / 2 + spare; });
+      let deep = LANDING;
+      while (deep > SHALLOW && street(-WIDE, WIDE, deep)) deep -= 0.1;
+      const run = (n, sideways) => (sideways ? -ground(aside * (WIDE + n * TREAD), deep / 2) : -ground(0, deep + n * TREAD));
       const count = (sideways) => { let n = 1; while (n < 16 && run(n - 1, sideways) > n * RISER + 0.02) n++; return n; };
       let n = count(false), sideways = false;
-      const [fx, , fz] = put([0, 0, LANDING + (n - 1) * TREAD]), street = ctx.nearestRoad(fx, fz, 12);
-      if (n > 3 && street && street.dist < (street.seg.width || 2) / 2 + KERB) { sideways = true; n = count(true); }
+      if (n > 1 && street(-WIDE, WIDE, deep + (n - 1) * TREAD, n > 3 ? KERB : 0)) { sideways = true; n = count(true); }
       const riser = run(n - 1, sideways) / n, low = -run(n - 1, sideways) - 0.5, tops = Array.from({ length: n - 1 }, (_, i) => -riser * (i + 1));
-      box(-WIDE, WIDE, low, 0.02, 0, LANDING, STONE, SLAB);
+      box(-WIDE, WIDE, low, 0.02, 0, deep, STONE, SLAB);
       tops.forEach((h, i) => {
         const a = i * TREAD, b = a + TREAD;
-        if (!sideways) box(-WIDE, WIDE, low, h, LANDING, LANDING + b, STONE, SLAB);
-        else if (aside > 0) box(WIDE, WIDE + b, low, h, 0, LANDING, STONE, SLAB);
-        else box(-WIDE - b, -WIDE, low, h, 0, LANDING, STONE, SLAB);
+        if (!sideways) box(-WIDE, WIDE, low, h, deep, deep + b, STONE, SLAB);
+        else if (aside > 0) box(WIDE, WIDE + b, low, h, 0, deep, STONE, SLAB);
+        else box(-WIDE - b, -WIDE, low, h, 0, deep, STONE, SLAB);
       });
       const far = (n - 1) * TREAD, drop = riser * (n - 1);
       if (front > RAILED) {
@@ -107,14 +111,15 @@ export default {
           for (const e of [p, q]) bar(e, [e[0], e[1] + 0.86, e[2]], 0.012);
           for (const up of [0.86, 0.45]) bar([p[0], p[1] + up, p[2]], [q[0], q[1] + up, q[2]], up > 0.5 ? 0.014 : 0.008);
         };
-        const edge = WIDE - 0.05, out = LANDING - 0.05;
+        const edge = WIDE - 0.05, out = deep - 0.05;
         if (sideways) {
           rail([-aside * edge, 0, 0.05], [-aside * edge, 0, out]);
           rail([-aside * edge, 0, out], [aside * edge, 0, out]);
           rail([aside * edge, 0, out], [aside * (WIDE + far), -drop, out]);
-        } else for (const s of [-edge, edge]) { rail([s, 0, 0.05], [s, 0, out]); rail([s, 0, out], [s, -drop, LANDING + far]); }
+        } else for (const s of [-edge, edge]) { rail([s, 0, 0.05], [s, 0, out]); rail([s, 0, out], [s, -drop, deep + far]); }
       }
-      return sideways ? [Math.min(-WIDE, aside * (WIDE + far)), Math.max(WIDE, aside * (WIDE + far)), LANDING] : [-WIDE, WIDE, LANDING + far];
+      const reach = sideways ? [Math.min(-WIDE, aside * (WIDE + far)), Math.max(WIDE, aside * (WIDE + far)), deep] : [-WIDE, WIDE, deep + far];
+      return street(...reach) ? null : reach;
     }
 
     /** The leaf from `foot` to HIGH, with its fields or panes lying on it, and a handle. */
@@ -164,7 +169,7 @@ export default {
       box(COVER + 0.1, COVER + 0.28, 2.1, 2.14, 0, 0.19, IRON, 0, true);
     }
 
-    function dress(r, front, y, end, kind) {
+    function dress(front, y, end, kind) {
       const found = [];
       for (const s of doorsAlong(front.L, end)) {
         const x = front.x + front.tx * s, z = front.z + front.tz * s, key = `${Math.floor(x / PART)},${Math.floor(z / PART)}`, luck = luckOf(Math.round(x * 7 + z * 13));
@@ -175,26 +180,28 @@ export default {
         leaf(kind === 'garden' ? WHITE : LEAVES[Math.floor(luck * LEAVES.length)], { hipped: 'fields', gabled: 'panes', garden: 'garden' }[kind]);
         if (kind === 'hipped') portal(luckOf(luck * 99)); else plain(HEAD);
         if (kind === 'gabled') canopy();
-        const [s0, s1, o] = steps(at, s > 0 ? -1 : 1);
-        if (o > LANDING - 0.01) ctx.addCollider(Float64Array.from([[s0, 0.02], [s1, 0.02], [s1, o], [s0, o]].flatMap(([a, b]) => { const p = put([a, 0, b]); return [p[0], p[2]]; })), 'steps');
+        const stone = steps(at, s > 0 ? -1 : 1);
+        if (stone) { const [s0, s1, o] = stone; ctx.addCollider(Float64Array.from([[s0, 0.02], [s1, 0.02], [s1, o], [s0, o]].flatMap(([a, b]) => { const p = put([a, 0, b]); return [p[0], p[2]]; })), 'steps'); }
         found.push(x, z);
       }
       return found;
     }
 
     const built = ctx.buildings.ready.then(() => {
-      const t0 = performance.now(), lines = ROWS.flatMap(([roof, faces, , homes]) => homes.map((_, i) => ({ roof, faces, i, homes }))), found = [];
+      const t0 = performance.now(), lines = ROWS.flatMap(([roof, faces, , homes]) => homes.map((_, i) => ({ roof, faces, i, homes }))), found = [], shut = [];
       let homes = 0;
       for (const b of ctx.buildings.data) {
         if (!Object.hasOwn(LOOKS, b.look ?? '')) continue;
         const r = b.r[0], line = lines[HOMES.indexOf(houseAt(HOMES, r))], front = wallTo(r, line.faces), back = wallTo(r, line.faces + 180), y = floorOf(ctx, r);
         homes++;
-        if (!front) continue;
         // The doors of a pair are at its two ends, those of a row all in the same bay.
-        const [mx, mz] = boxMiddle(r), [ox, oz] = line.homes[1 - line.i] ?? [mx, mz], pair = line.homes.length === 2 ? Math.sign((mx - ox) * front.tx + (mz - oz) * front.tz) : 0;
-        found.push(...dress(r, front, y, pair, line.roof));
-        if (back) dress(r, back, y, 0, 'garden').forEach((v) => found.push(v));
+        const [mx, mz] = boxMiddle(r), [ox, oz] = line.homes[1 - line.i] ?? [mx, mz], pair = front && line.homes.length === 2 ? Math.sign((mx - ox) * front.tx + (mz - oz) * front.tz) : 0;
+        const street = front ? dress(front, y, pair, line.roof) : [];
+        if (!street.length) shut.push(`${Math.round(mx)},${Math.round(mz)}`);
+        found.push(...street, ...(back ? dress(back, y, 0, 'garden') : []));
       }
+      // The shared code paints no doors on these homes, so one that is missed here has none. This fails the smoke test.
+      if (shut.length || homes < HOMES.length) console.error(`anggarden-doors: ${homes} of ${HOMES.length} homes found, without a front door: ${shut.join(' ') || 'none'}`);
       // For the hedges, paths and gates of the gardens, which come later.
       ctx.buildings.entrances = Float32Array.from([...ctx.buildings.entrances, ...found]);
       for (const p of parts.values()) {

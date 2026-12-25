@@ -4,7 +4,8 @@
 import { WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-/** Roof, where the fronts look (degrees from north, clockwise), which slopes have a dormer for each home, and the homes in their order along the row: x, z, colour.
+/** Roof, where the fronts look (degrees from north, clockwise), which slopes have a dormer for each home, and the homes in their order along the row: x, z, colour, and
+ * for a pair that is one house on the map its length in m.
  * w white, c cream, y pale yellow: seen on the walls in aerial photos of six years. A capital: no photo shows that wall in the sun, so it is a guess. */
 export const ROWS = [
   ['gabled', 131, 'both', [[-1091, 2915, 'w'], [-1084, 2907, 'w']]],
@@ -30,7 +31,7 @@ export const ROWS = [
   ['gabled', 305, 'both', [[-1054, 3129, 'w'], [-1049, 3121, 'C'], [-1043, 3113, 'w'], [-1037, 3105, 'w'], [-1031, 3097, 'w']]],
   ['gabled', 234, 'both', [[-1202, 3115, 'w'], [-1198, 3121, 'y'], [-1194, 3127, 'y'], [-1189, 3133, 'w']]],
   ['gabled', 162, 'garden', [[-1138, 3121, 'y']]],
-  ['gabled', 164, 'both', [[-1163, 3125, 'c']]],
+  ['gabled', 164, 'both', [[-1163, 3125, 'c', 16.3]]],
   ['hipped', 310, 'both', [[-1100, 3132, 'w'], [-1096, 3126, 'w'], [-1091, 3120, 'w'], [-1087, 3114, 'w'], [-1083, 3108, 'w']]],
   ['gabled', 126, 'garden', [[-1249, 3135, 'w'], [-1245, 3129, 'w'], [-1240, 3123, 'w'], [-1236, 3116, 'w'], [-1231, 3110, 'C'], [-1226, 3104, 'W']]],
   ['gabled', 96, 'none', [[-991, 3135, 'W'], [-990, 3127, 'C'], [-989, 3119, 'W'], [-988, 3111, 'W'], [-987, 3103, 'C']]],
@@ -61,11 +62,11 @@ const INNER = 1.9; // m from the wall between two homes of a pair to the middle 
 
 /** The look of home `i` of a row. One ridge runs over all of them, and the outer ends of a hipped row slope too. */
 function lookOf([roof, faces, dormers, homes], i) {
-  const a = (faces * Math.PI) / 180, front = [Math.sin(a), Math.cos(a)], ridge = [-front[1], front[0]], [x, z, tone] = homes[i]; // east, north
+  const a = (faces * Math.PI) / 180, front = [Math.sin(a), Math.cos(a)], ridge = [-front[1], front[0]], [x, z, tone, double] = homes[i]; // east, north
   const look = { style: WOOD, walls: TONES[tone.toLowerCase()], pitch: 0.75, ridge, dormers: 'gables', falls: [x + 99 * front[0], -z + 99 * front[1]] }; // falls: so that the ridge runs this way and not the other
   look.shut = 1; // no painted doors: the wall had one on every side, and none towards the street where the cellar stands high out of the slope
   const along = ([px, pz]) => (px - x) * ridge[0] - (pz - z) * ridge[1], next = homes.length === 2 ? along(homes[1 - i]) : 0; // m to the other half of a pair
-  if (dormers !== 'none') look.boxes = { col: SHEET, sill: 0.7, wide: 1, at: [next ? 0.5 + Math.sign(next) * (0.5 - INNER / Math.abs(next)) : 0.5], to: dormers === 'garden' ? front.map((v) => -v) : undefined };
+  if (dormers !== 'none') look.boxes = { col: SHEET, sill: 0.7, wide: 1, at: double ? [0.5 - INNER / double, 0.5 + INNER / double] : [next ? 0.5 + Math.sign(next) * (0.5 - INNER / Math.abs(next)) : 0.5], to: dormers === 'garden' ? front.map((v) => -v) : undefined };
   if (roof === 'hipped' && (i === 0 || i === homes.length - 1)) {
     const [px, pz] = homes[i ? i - 1 : 1];
     look.hipAt = [x + 9 * (x - px), -z - 9 * (z - pz)];
@@ -79,6 +80,6 @@ export const LOOKS = Object.fromEntries(ROWS.flatMap((row) => row[3].map((_, i) 
 
 export function settle(buildings) {
   const found = settleHouses(buildings, HOMES, LOOKS);
-  for (const b of buildings) if (Object.hasOwn(LOOKS, b.look ?? '')) b.rs = 'gabled'; // the map's word goes before the look's: it calls some halves of a gabled pair hipped
+  for (const b of buildings) if (Object.hasOwn(LOOKS, b.look ?? '')) b.rs = 'gabled'; // the map's word goes before the look's, and where it says hipped every home of a row would get four slopes of its own
   return found;
 }
