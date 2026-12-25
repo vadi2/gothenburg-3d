@@ -580,8 +580,8 @@ export const extruder = {
             const at = { ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base };
             for (const u of dressTerrace(t, look.terrace, at, ramps)) entrances.push(ax + at.ux * u, -ay - at.uy * u);
           }
-          if (look?.stair && !ri) {
-            const at = dressStair(t, look.stair, { r, k, ux: dx / L, uy: dy / L, base, eaves, floors, seed, col, cap, heightAt: ctx.heightAt });
+          if (look?.stair && !ri) for (const one of [look.stair].flat()) {
+            const at = dressStair(t, one, { r, k, ux: dx / L, uy: dy / L, base, eaves, floors, seed, col, cap, heightAt: ctx.heightAt });
             if (at) entrances.push(...at);
           }
           if (look?.dress && (!ri || look.dress.ribbon) && !blind && !(fire && look.dress.ribbon)) dress(t, look.dress, { mapped, ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, doors: door ? [(door - 0.5) / bays, ...more] : [], seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base, closed: () => { t.setColor(col); t.setFac(kind | (15 << 4), seed, count, bits); } });
@@ -1275,6 +1275,7 @@ export const extruder = {
         const rise = LOOKS[b.look]?.boxes || LOOKS[b.look]?.steep ? Math.min(box.hw * own, LOOKS[b.look].highest ?? Infinity) : LOOKS[b.look]?.loft ? Math.min(box.hw * own, 5) : Math.min(box.hw * pitch, style === CHURCH ? 9 : 5, h * 0.8);
         const planes = roofPlanes(shape, box, rise), hip = b.hipAt ?? LOOKS[b.look]?.hipAt; // the end of a row towards this point is hipped
         if (hip) planes.push(hipEnd(box, rise, hip));
+        if (falls && shape === 'gabled') planes[0][2] += LOOKS[b.look].higher ?? 0; // the slope away from that point
         return { kind: 'planes', planes, eaves: eavesFor(rise), box };
       }
       if (hut || style === INDUSTRY) return flat;

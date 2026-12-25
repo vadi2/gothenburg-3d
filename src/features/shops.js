@@ -293,7 +293,8 @@ export default {
       ctx.stats.shops = shops.length;
       ctx.stats.shopTiles = tiles.size;
       ctx.stats.shopTypes = count;
-      ctx.shops = shops; // [{x, y, z, nx, nz, w, type, name}] for tests and other features
+      for (const s of shops) s.door = doorOf(s);
+      ctx.shops = shops; // [{x, y, z, nx, nz, w, type, name, door}] for tests and other features; door: metres along the front from its middle, (nz, -nx) is that way
       ctx.buildings?.ready?.then(() => clearSteps(ctx.buildings.group, shops));
       loadPhotos(ctx, { photos, on: photosOn });
       ctx.mark('shopsOpen');
