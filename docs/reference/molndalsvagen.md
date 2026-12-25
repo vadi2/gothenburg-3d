@@ -34,9 +34,8 @@ An open concrete deck, 66 by 30 m, 57.1 m above the sea: level with the wood in 
 street, a car park of asphalt. Railings between the rows and round the edge, lamps, lanes and rows: off the aerial photo of 2025. The game's hill rises more in the north than the real one, so there the
 deck lies about a metre higher against the ground and the way in is a ramp of 7 m. The deck is `src/features/landmarks/krokslatt-deck.js`; its cars come from `src/traffic/parked.js`, and one can ride up.
 
-## Yards and fences
+## Yards
 18 yards in Krokslätt and 10 on Mölndal's side showed as lawn: 25 of asphalt and 3 of gravel, traced off the aerial photos of 2025 and (Mölndal) 2021, in `pipeline/asphalt_yards.py`.
-The survey says where a fence stands, not what it is made of. Pickets stand only by small houses now; elsewhere, by blocks, schools and works, a fence is one of steel bars. That is a rule, not looked up fence by fence.
 
 ## The houses that were missing
 `pipeline/krokslatt-sheds.json` has 83, set by `pipeline/krokslatt_sheds.py`: garages, sheds, a hall in the yard at (2116,3144), a house at (1452,2298). Outlines from the base map, checked one by one against the aerial photo.

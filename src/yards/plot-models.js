@@ -1,4 +1,4 @@
-// Shapes for the edges of plots: a picket fence and a low wall of split granite round those of villas, a fence of steel bars elsewhere. Each piece is one metre long along z, so that
+// Shapes for the edges of villa plots: a picket fence and a low wall of split granite. Each piece is one metre long along z, so that
 // the feature can stretch it a little; colours are multiplied with that of the instance.
 import { model, box } from '../features/street-models.js';
 import { pieces, without } from './plot-look.js';
@@ -56,14 +56,6 @@ export function farStoneWall(THREE) {
     y += h;
     return [g, tone];
   });
-  return pieces(THREE, model(THREE, parts), parts, () => 0);
-}
-
-/** A post, two rails and upright bars. `far`: fewer of them, without the ends. */
-export function steelFence(THREE, far = false) {
-  const hidden = far ? ['y', 'z'] : ['-y'], bars = far ? 5 : 9, part = (hide, ...sizeAndPlace) => [without(box(THREE, ...sizeAndPlace), hide), '#ffffff'];
-  const parts = [part(hidden, 0.012, 0.045, 1, 0, 0.16, 0), part(hidden, 0.012, 0.045, 1, 0, 1.1, 0), part(hidden, 0.05, 1.3, 0.05, 0, 0.58, -0.475)];
-  for (let i = 0; i < bars; i++) parts.push(part(far ? hidden : ['y'], 0.016, 0.94, 0.016, 0, 0.63, -0.444 + (i + 0.5) / bars));
   return pieces(THREE, model(THREE, parts), parts, () => 0);
 }
 
