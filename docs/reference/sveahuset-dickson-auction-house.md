@@ -43,8 +43,8 @@ Photo [victoriapassagen], October, cloud. The passage lies left of a narrow hous
 - Paving: grey setts in fans in the middle `#acada7`; by the walls a strip of smooth slabs with a row of small setts on each side.
 
 ## The auction house at Klippan, house 125, from -3692,2018 facing yaw 308
-Photo [auction-house], July, sun. The city's guide gives the address Banehagsgatan 20 and coordinates that fall on this house, -3720,1989 ([goteborg.com](https://www.goteborg.com/en/places/goteborgs-auktionsverk)). Which of its walls the photo shows is not known.
-**In the game a low office of the 1970s**: rust-red sheet, two bands of windows round the whole house, 6.1 m high.
+Photo [auction-house], July, sun. The city's guide gives the address Banehagsgatan 20 and coordinates that fall on this house, -3720,1989 ([goteborg.com](https://www.goteborg.com/en/places/goteborgs-auktionsverk)). The photo shows the **north front, with the west tower on the right** (compared with the city's aerial photo and base map, 25 December).
+**Built since 25 December** (T23, `src/features/landmarks/klippan-auction.js`); before that a low office of the 1970s. From the photo: the gateway, the bay beside it and the west tower's front. Heights from the city's base map. The other walls and the flat-roofed house behind are guesses.
 - **Red-brown brick** `#764a3f` of around 1900 (a), a foot of grey granite about 0.6 m high.
 - **A low part with its gable to the yard** and **a higher part of two floors** beside it, at least 9 m to the eaves (a). A steep dark roof with long roof lights on the low part.
 - **Windows with round tops, green frames** and small panes, stone sills, an arch of brick with white stones at both ends and at the top. Upper floor: narrower windows in pairs.

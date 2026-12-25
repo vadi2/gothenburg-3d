@@ -38,6 +38,10 @@ What they are: the list on the plan in the 2016 report (17, the brewery's admini
 **Interpreted.** Every wall that the two photos do not show, above all in the yard and towards the rock; where the doors are and what the three gateways look like (the streets through the houses are on the map); the windows of the shed
 and the long wing by the kiln. The company's initials on the gable's tablet are left out.
 
+**The lower end, rebuilt on 25 December** after the photo from the street ([klippan-street](klippan-karl-johansgatan-hotel.md)) and the corner heights in
+the city's base map: the west block with its dark red sheet wall, the low shed and the annexe's gable in front of it, and the houses beside them.
+**Still too tall**, by up to about 3.5 m against the base map: the big house on the rock and the houses round the yard.
+
 ## Sjömagasinet, on the river wall
 
 Built 1775 for the East India Company, now a restaurant. Sources: the 2016 report above, pp. 78 to 83 (history, three photos from the land side, a measured
