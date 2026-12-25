@@ -15,6 +15,7 @@ export const LOOKS = {
   // Villas under tiles, brown to orange, or dark roofing.
   gsDarkHipped: tiled({ ...HIPPED, wings: 1 }, WHITE, '#5d6166'),
   gsDarkGabled: tiled(VILLA, PALE, '#3f4a54'),
+  gsCottage: tiled(CROSS, WHITE, '#45484a'), // Doktor Bex gata: a wooden house of about 1900, white boards under dark felt, photo in the city museum's book
   gsAllotmentHall: tiled(VILLA, PALE, '#3f4a54', { solar: { to: [0.54, -0.84] } }), // solar panels all over its southern side
   gsOrange: tiled(CROSS, PALE, '#c98f68'),
   gsOrangeGabled: tiled(VILLA, YELLOW, '#c08860'),
@@ -43,8 +44,8 @@ export const LOOKS = {
   gsBlue: flat(PLASTER, '#a9b9bf', '#c5cccd'),
   gsWhite: flat(WHITE, '#e2e4e2', '#e2e4e2'),
   gsWhiteRed: flat('#b5615a', '#e6e7e5', '#e6e7e5'),
-  // Mossebergsskolan: long low wings round a yard, each under a lopsided roof of dark sheet.
-  gsSchool: metal({ style: LAMELLA, roof: 'hipped', wings: 1, pitch: 0.22, brick: 1, plain: 1, sober: 2 }, '#b9a27c', '#59615f'),
+  // Mossebergsskolan: long low wings round a yard, each under a lopsided roof of dark sheet; red brick (the city museum's book, and its south walls in the photo of 2017).
+  gsSchool: metal({ style: LAMELLA, roof: 'hipped', wings: 1, pitch: 0.22, brick: 1, plain: 1, sober: 2 }, '#98604f', '#59615f'),
   // The round tower of homes, white with rows of small windows, and round its western half a lower shell in pale blue-grey sheet and glass (2021, 2025).
   gsRound: flat('#e2e4e4', '#474c50', '#e2e4e4', { board: 0.6, sober: 0 }),
   gsShell: { style: MODERN, walls: ['#a3b1b8'], seed: 80, roof: 'flat', deck: ['#7d888f'], cap: '#dfe2e2', board: 0.4 },
@@ -62,7 +63,7 @@ const HOUSES = [
   [612, 2841, 'gsMoss'], [683, 3114, 'gsMoss'], [697, 3023, 'gsMoss'], [176, 1812, 'gsMoss'], [624, 2986, 'gsMoss'], [582, 2865, 'gsMossDark'], [-1840, 2486, 'gsMossDark'], [-123, 2548, 'gsMossDark'],
   [3, 2320, 'gsFelt'], [-1909, 2720, 'gsFelt'], [-1422, 4007, 'gsFelt'], [-410, 2666, 'gsFelt'], [125, 2287, 'gsFeltPale'], [-306, 2948, 'gsFeltPale'], [128, 2136, 'gsFeltPale'], [-1723, 1942, 'gsFeltPale'],
   [-902, 2041, 'gsFeltPale'], [359, 3188, 'gsBlue'], [-661, 2427, 'gsBlue'], [233, 3230, 'gsWhite'], [-1719, 3491, 'gsWhiteRed'], [-1715, 3506, 'gsWhiteRed'],
-  [324, 2803, 'gsSchool'], [-19, 2312, 'gsRound'], [-26, 2312, 'gsShell'],
+  [324, 2803, 'gsSchool'], [470, 2751, 'gsCottage'], [-19, 2312, 'gsRound'], [-26, 2312, 'gsShell'],
 ];
 
 export function settle(buildings) {
