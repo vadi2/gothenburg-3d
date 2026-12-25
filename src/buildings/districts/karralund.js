@@ -29,20 +29,20 @@ const TORP = '#e0dac9', torp = (more) => ({ style: STONE, hall: 2, walls: [TORP]
 const FELT = '#66737b', PLANTED = '#86733f';
 // The new quarter, on photos in sale adverts of 2025: terraces of cream brick whose roofs slope one way, and nine blocks of flats.
 const EAST = [4000, -830], WEST = [1700, -830], ALONG = [0.46, -0.89];
-const terrace = (more) => fresh('#dccfb8', '#e4dfd2', { brick: 1, plain: 1, roof: 'skillion', ridge: ALONG, sheet: '#e6e7e3', eaves: 0.25, lights: 0, ...more });
-const terraceDeck = (deck) => fresh('#dccfb8', '#e4dfd2', { brick: 1, plain: 1, felt: deck, noPlant: 1 });
+const terrace = (more) => fresh('#dccfb8', undefined, { brick: 1, plain: 1, roof: 'skillion', ridge: ALONG, sheet: '#e6e7e3', eaves: 0.25, lights: 0, ...more });
+const terraceDeck = (deck) => fresh('#dccfb8', '#e4dfd2', { brick: 1, plain: 1, felt: deck });
 /** A storey over half of a home, with windows on to the terrace beside it. */
 const terraceBox = (pitch) => terrace({ falls: EAST, pitch, overlook: 1 });
-const BALCONY = { cols: ['#a3a9a8', '#8f9696'], every: 3, from: 1 };
-/** Light grey brick with a darker course at every floor, slate-coloured windows, balconies with bars; `felt` '#..' or planted. */
-const greyBrick = (felt, more) => fresh(['#a8a9a5'], '#737b7f', { brick: 1, seed: 120, bands: { col: '#7f7f7c', from: -0.05, to: 0.03 }, felt, balcony: BALCONY, ...more });
+const BALCONY = { cols: ['#a3a9a8', '#8f9696'], every: 3 };
+/** Light grey brick with a darker course at every floor, slate-coloured windows, balconies with bars; `felt`: colour of the flat roof, PLANTED for a green one. */
+const greyBrick = (felt, more) => fresh('#a8a9a5', '#737b7f', { brick: 1, overlook: 1, seed: 120, bands: { col: '#7f7f7c', from: -0.05, to: 0.03 }, felt, balcony: BALCONY, ...more });
 /** The two of the housing association Synvillan, 2017: dark brick, pale frames, a thin edge of grey sheet that hangs far out. */
-const darkBrick = (more) => fresh(['#5c5a58'], '#7b868c', { brick: 1, seed: 30, balcony: BALCONY, ...more });
+const darkBrick = (more) => fresh('#5c5a58', '#7b868c', { brick: 1, overlook: 1, seed: 30, balcony: BALCONY, ...more });
 const NEW_BLOCKS = Object.fromEntries(Object.entries(NEW_ROOFS).map(([name, works]) => [name,
   name.startsWith('kaDark') ? darkBrick({ roof: 'gabled', pitch: 0.05, ridge: ALONG, eaves: 0.6, sheet: '#515e66', soffit: '#8d979c', lights: 0, works })
     : greyBrick(name.startsWith('kaGreen') ? PLANTED : FELT, { works })]));
 /** Eaves in decimetres over the ground, base map: the lower side of the roofs that slope one way. */
-const LOW_EAVES = { kaTerraceW: 59, kaTerraceE: 59, kaTerraceWLow: 59, kaTerraceELow: 59, kaTerraceSolar: 59 };
+const LOW_EAVES = 59;
 
 export const LOOKS = {
   // The new quarter south of Bö, after 2010. The roofs of the terraces fall west or east (measured), less steeply in the four eastern rows (`Low`).
@@ -56,11 +56,11 @@ export const LOOKS = {
   kaTerraceDeck: terraceDeck('#8b8d8c'),
   kaTerraceSand: terraceDeck('#c9ae85'), // laid with boards
   ...NEW_BLOCKS,
-  kaGreyDeck: greyBrick('#c9c8c2', { noPlant: 1, balcony: undefined }),
-  kaGreenDeck: greyBrick('#b5b1aa', { noPlant: 1, balcony: undefined }),
-  kaDarkDeck: darkBrick({ felt: '#c4c2bb', noPlant: 1, balcony: undefined }),
-  // The sheds between their gardens: upright grey boards on a photo; two flat grey buildings elsewhere.
+  kaGreyDeck: greyBrick('#c9c8c2', { balcony: undefined }),
+  kaGreenDeck: greyBrick('#b5b1aa', { balcony: undefined }),
+  kaDarkDeck: darkBrick({ felt: '#c4c2bb', balcony: undefined }),
   kaShed: { style: PLAIN, walls: ['#dedbd0', '#a8a49a', '#c9c6bc'] },
+  // The sheds between the gardens of the new terraces, upright grey boards on a photo, under pale or grey roofs; kaShedGrey also for two flat grey buildings elsewhere.
   kaShedWhite: { style: PLAIN, walls: ['#959793'], cap: '#e8e7e2', deck: ['#d9d9d5'] },
   kaShedGrey: { style: PLAIN, roof: 'flat', walls: ['#959793'], cap: '#8c9296', felt: '#55616a' },
   // Four houses in two lines: a low ridge under grey sheet, and south of them two in blue-grey. White terraces are cut into four of these roofs.
@@ -482,7 +482,7 @@ const HOUSES = {
 
 /** Sets the look of the houses above; their heights are the map's. Returns how many were found. */
 export function settle(buildings) {
-  const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look, LOW_EAVES[look]])), LOOKS);
+  const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look, /^kaTerrace[WE]/.test(look) ? LOW_EAVES : undefined])), LOOKS);
   for (const b of buildings) if (/^kaTorp./.test(b.look)) b.c = 'office'; // the map gives no kind, and the yard of a block of flats would come to it
   return found;
 }

@@ -1,4 +1,4 @@
-"""Stora Torp, the tennis halls and Kärralundsskolan, docs/reference/karralund.md. The form is that of BLOCKS in split_blocks.py.
+"""Stora Torp, the tennis halls, Kärralundsskolan and the new quarter south of Bö, docs/reference/karralund.md. The form is that of BLOCKS in split_blocks.py.
 Cut along the roof edges of the city's base map (CC0), each at the height the map has for its eaves over the ground beside it."""
 BLOCKS = [
     # Stora Torp, 1873: the house, two low fronts, the square tower; the house of 1987
@@ -99,7 +99,7 @@ BLOCKS = [
     ((27855, -8474), 4, [
         (5.9, [27875,-8549,27779,-8601,27748,-8542,27844,-8489]),  # 2781,854
     ]),
-    # Terraces beside them: the homes with a third storey over half the depth, and a roof terrace on the other half
+    # Terraces beside them: whole homes (5.9), and homes with a third storey over half the depth, in the east three fifths, and a roof terrace on the rest
     ((27886, -8534), 4, [
         (8.5, [27825,-8576,27875,-8549,27907,-8608,27857,-8635]),  # 2787,859
         (6, [27779,-8601,27825,-8576,27857,-8635,27810,-8660]),  # 2782,862
@@ -130,11 +130,9 @@ BLOCKS = [
         (8.5, [28333,-8358,28384,-8332,28415,-8391,28365,-8418]),  # 2837,838
         (6, [28287,-8383,28333,-8358,28365,-8418,28318,-8442]),  # 2833,840
     ]),
-    ((28447, -8442), 4, [
+    ((28447, -8442), 4, [  # two homes: the map has one outline too few in this row
         (8.5, [28365,-8417,28415,-8391,28446,-8450,28396,-8477]),  # 2841,843
         (6, [28318,-8442,28365,-8417,28396,-8477,28350,-8501]),  # 2836,846
-    ]),
-    ((28447, -8442), 4, [
         (8.5, [28396,-8476,28446,-8450,28478,-8509,28428,-8536]),  # 2844,849
         (6, [28350,-8501,28396,-8476,28428,-8536,28381,-8560]),  # 2839,852
     ]),
