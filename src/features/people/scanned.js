@@ -367,13 +367,17 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       for (let c = 0; c < 4; c++) q[i + c] = q[i + c] * (1 - share) + from[i + c] * v;
     }
   }
+  /** Bends the fingers of a hand about their z: 0 straight, 1 a fist. */
+  function curl(q, side, share) {
+    for (const [j, half] of fist[side]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half * share); q[j * 4 + 3] = Math.cos(half * share); }
+  }
   function hold(q, sex, side, share) {
     take(q, HOLD[sex + side], ARM[side], share);
-    for (const [j, half] of fist[side]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half); q[j * 4 + 3] = Math.cos(half); } // fingers bend about their z
+    curl(q, side, 1);
   }
   // Both hands on the handle of a pram, wherever the body sways: two bones and a target for each arm.
   const V = () => new THREE.Vector3(), at = joints.map(V), turned = joints.map(() => new THREE.Quaternion());
-  const own = new THREE.Quaternion(), swing = new THREE.Quaternion(), goal = V(), bent = V(), way = V(), side = V(), from = V(), to = V();
+  const own = new THREE.Quaternion(), sole = new THREE.Quaternion(), swing = new THREE.Quaternion(), goal = V(), bent = V(), way = V(), side = V(), from = V(), to = V();
   const find = (s, name) => joints.findIndex((n) => n.endsWith(`_${s}_${name}`)), LIMB = ['L', 'R'].map((s) => ({ s, list: ['UpperArm', 'Forearm', 'Hand'].map((n) => find(s, n)) }));
   const lineage = LIMB.map(({ list }) => { const up = []; for (let j = list[2]; j >= 0; j = parent[j]) up.unshift(j); return up; });
   function locate(j, q, h, offset) {
@@ -392,22 +396,28 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const t = stand * stand * (3 - 2 * stand), mix = (i) => HAND.pull[i] + (HAND.stand[i] - HAND.pull[i]) * t;
     reach(q, h, e, 1, (out) => goal.set(out * -HAND.x, mix(0) + 0.075 - 0.03 * t, mix(1) + 0.03 - 0.1 * t).multiplyScalar(size), 0.5 + 0.7 * t);
   }
+  /** Bends an arm or a leg so that its end comes to `goal`; `side`: to which side of the straight way the joint between goes. */
+  function fold(q, h, offset, first, middle, end) {
+    const S = at[first], E = at[middle], W = at[end], a = S.distanceTo(E), b = E.distanceTo(W);
+    way.subVectors(goal, S);
+    const l = Math.min(way.length(), (a + b) * 0.995), along = (a * a - b * b + l * l) / (2 * l);
+    way.normalize(); goal.copy(S).addScaledVector(way, l);
+    side.addScaledVector(way, -side.dot(way)).normalize();
+    bent.copy(S).addScaledVector(way, along).addScaledVector(side, Math.sqrt(Math.max(0, a * a - along * along)));
+    swing.setFromUnitVectors(from.subVectors(E, S).normalize(), to.subVectors(bent, S).normalize()); settle(first, q);
+    locate(middle, q, h, offset); locate(end, q, h, offset);
+    swing.setFromUnitVectors(from.subVectors(W, E).normalize(), to.subVectors(goal, E).normalize()); settle(middle, q);
+  }
   /** Bends arm i so that its wrist comes to where aim() puts `goal`. */
   function reach(q, h, { offset }, i, aim, palm) {
     const { s, list: [shoulder, elbow, hand] } = LIMB[i];
     for (const j of lineage[i]) locate(j, q, h, offset);
-    const S = at[shoulder], E = at[elbow], W = at[hand], out = Math.sign(S.x), a = S.distanceTo(E), b = E.distanceTo(W);
+    const out = Math.sign(at[shoulder].x);
     aim(out);
-    way.subVectors(goal, S);
-    const l = Math.min(way.length(), (a + b) * 0.995), along = (a * a - b * b + l * l) / (2 * l);
-    way.normalize(); goal.copy(S).addScaledVector(way, l);
-    side.set(out * 0.35, -1, -0.25).addScaledVector(way, -(out * 0.35 * way.x - way.y - 0.25 * way.z)).normalize(); // elbows down and a little out
-    bent.copy(S).addScaledVector(way, along).addScaledVector(side, Math.sqrt(Math.max(0, a * a - along * along)));
-    swing.setFromUnitVectors(from.subVectors(E, S).normalize(), to.subVectors(bent, S).normalize()); settle(shoulder, q);
-    locate(elbow, q, h, offset); locate(hand, q, h, offset);
-    swing.setFromUnitVectors(from.subVectors(W, E).normalize(), to.subVectors(goal, E).normalize()); settle(elbow, q);
+    side.set(out * 0.35, -1, -0.25); // elbows down and a little out
+    fold(q, h, offset, shoulder, elbow, hand);
     swing.setFromAxisAngle(to, out * palm); settle(elbow, q); // palms down
-    for (const [j, half] of fist[s]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half); q[j * 4 + 3] = Math.cos(half); }
+    curl(q, s, 1);
   }
   // How somebody sits on a bench, made from the recorded ways of sitting: hands on the thighs in all of them, which gives a row of benches away.
   const joint = (name) => joints.indexOf(`Bip01_${name}`), BACK = joint('Spine1'), NECK = joint('Neck'), KNEE = [joint('L_Calf'), joint('R_Calf')], THIGH = joint('R_Thigh'), HIP = [joint('L_Thigh'), THIGH], FEET = [joint('L_Foot'), joint('R_Foot')], FOOT = FEET[1];
@@ -425,9 +435,15 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   function rest(q, h, e, i, share, palm) {
     C.set(q); reach(C, h, e, i, () => goal.copy(lap[i]), palm); take(q, C, ARM[LIMB[i].s], share);
   }
-  /** Bends the fingers of hand i: 0 straight, 1 a fist. */
-  function curl(q, i, share) {
-    for (const [j, half] of fist[LIMB[i].s]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half * share); q[j * 4 + 3] = Math.cos(half * share); }
+  /** Moves both feet of somebody who sits forwards (m), as flat on the ground as they were; the knees give. */
+  function stretch(q, h, { offset }, far) {
+    for (const i of [0, 1]) {
+      for (const j of LEGS) locate(j, q, h, offset);
+      locate(FEET[i], q, h, offset); sole.copy(turned[FEET[i]]);
+      goal.copy(at[FEET[i]]); goal.z += far; side.subVectors(at[KNEE[i]], at[HIP[i]]);
+      fold(q, h, offset, HIP[i], KNEE[i], FEET[i]);
+      own.copy(turned[KNEE[i]]).invert().multiply(sole).toArray(q, FEET[i] * 4);
+    }
   }
   function sitting(q, h, g, p, e) {
     const { offset } = e;
@@ -452,28 +468,32 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     } else for (const i of [0, 1]) rest(q, h, e, i, 1, 0); // the hands stay where they were when the back moves
   }
   // At a table: a forearm on it, a hand by the glass, and now and then a sip. Tableware.js notes in p.glass where the glass stands, in the world.
-  const palms = [0, 0], HEAD = joint('Head'), SKULL = ancestry(HEAD), cup = V(), lips = V(), ease = (k) => k * k * (3 - 2 * k), SIP = 3.6;
-  const MANNERS = [['back', 0.3], ['folded', 0.45], ['chin', 0.6], ['upright', 1]]; // how people sit, and up to which share of them
+  const palms = [0, 0], HEAD = joint('Head'), SKULL = ancestry(HEAD), cup = V(), lips = V(), hips = V(), ease = (k) => k * k * (3 - 2 * k), SIP = 3.6;
+  const LEAN = { back: [-0.05, -0.09], folded: [0.08, 0.16], chin: [0.36, 0.16], upright: [0.08, 0.16] }, TAKE = 0.8, SLIDE = 0.08; // forwards at least, and up to so much more (radians); seconds from the lap to the glass; m
   function atTable(q, h, g, p, e, x, y, z, turn, step, alone) {
     const s = p.scan, { glass } = p, sin = Math.sin(turn), cos = Math.cos(turn), dx = glass.x - x, dz = glass.z - z;
     palms[0] = palms[1] = 0;
     for (const i of [0, 1]) { for (const j of lineage[i]) locate(j, q, h, e.offset); lap[i].copy(at[LIMB[i].list[2]]); }
     if (chance(p, 29.3) < 0.15) return; // hands in the lap
-    const manner = MANNERS.find(([, share]) => chance(p, 47.9) < share)[0], back = manner === 'back', lean = (back ? -0.05 : manner === 'chin' ? 0.36 : 0.08) + (back ? -0.09 : 0.16) * chance(p, 9.1);
-    bend(q, h, e, manner === 'chin' ? 2 : 0, X, lean);
-    if (manner === 'chin') for (const j of HIP) { for (const l of LEGS) locate(l, q, h, e.offset); swing.setFromAxisAngle(X, -lean); settle(j, q); } // the thighs hang from the spine: they stay on the chair
-    if (!alone) bend(q, h, e, 1, X, -0.12 - Math.max(0, lean)); // eyes on the others, not on the table
-    const tucked = chance(p, 53.1) < 0.35 ? 0.3 : chance(p, 53.1) < 0.6 ? -0.22 : 0; // feet under the chair, or stretched out
-    if (tucked) for (const i of [0, 1]) {
-      for (const l of LEGS) locate(l, q, h, e.offset);
-      swing.setFromAxisAngle(X, tucked); settle(KNEE[i], q); // the soles stay level
-      locate(FEET[i], q, h, e.offset); swing.setFromAxisAngle(X, -tucked); settle(FEET[i], q);
-    }
+    const m = chance(p, 47.9), manner = m < 0.3 ? 'back' : m < 0.45 ? 'folded' : m < 0.6 && !alone ? 'chin' : 'upright', back = manner === 'back', chin = manner === 'chin'; // who is alone looks at a phone
     cup.set(dx * cos - dz * sin, glass.y - y, dx * sin + dz * cos).divideScalar(s.scale);
-    const i = cup.x < 0 ? 1 : 0, out = i ? -1 : 1, tall = DRINK_TALL[p.meal.drink] / s.scale, every = 24 + 22 * chance(p, 5.7);
-    if (s.sip > 0) { s.sip += step; if (s.sip > SIP) s.sip = 0; }
+    const i = cup.x < 0 ? 1 : 0, out = i ? -1 : 1, tall = DRINK_TALL[p.meal.drink] / s.scale, every = 24 + 22 * chance(p, 5.7), early = back ? TAKE : 0, end = SIP + 2 * early;
+    if (s.sip > 0) { s.sip += step; if (s.sip > end) s.sip = 0; }
     else if (s.say === 0 && !(alone && i) && speaker(g) !== p && (seconds.value + p.seed * 97) % every < 0.4) s.sip = 0.001;
-    const w = ease(Math.max(0, Math.min(1, s.sip / 1.1, (SIP - s.sip) / 1.1)));
+    const w = ease(Math.max(0, Math.min(1, (s.sip - early) / 1.1, (end - early - s.sip) / 1.1))); // how far the glass is on its way to the lips
+    const near = back ? ease(Math.max(0, Math.min(1, s.sip / TAKE, (end - s.sip) / TAKE))) : 1; // who leans back has the hands in the lap, and comes forward for a sip
+    const [least, more] = LEAN[manner], lean = (least + more * chance(p, 9.1)) * (back ? 1 - near : 1) + (back ? 0.2 * near : 0);
+    if (chin) { // from the hips up; the thighs hang from the spine, but stay on the chair
+      for (const j of LEGS) locate(j, q, h, e.offset);
+      hips.copy(at[HIP[0]]); bend(q, h, e, 2, X, lean);
+      for (const j of LEGS) locate(j, q, h, e.offset);
+      hips.sub(at[HIP[0]]); h[0] += hips.x; h[1] += hips.y; h[2] += hips.z;
+      for (const j of HIP) { for (const l of LEGS) locate(l, q, h, e.offset); swing.setFromAxisAngle(X, -lean); settle(j, q); }
+    } else bend(q, h, e, 0, X, lean);
+    if (back) { h[2] += SLIDE; for (const l of lap) l.z += SLIDE; } // forwards on the seat, or the shoulders would go through the back of the chair
+    if (!alone) bend(q, h, e, 1, X, -0.12 - Math.max(0, lean)); // eyes on the others, not on the table
+    const f = chance(p, 53.1), far = f < 0.35 ? -0.12 : f < 0.6 ? 0.09 : 0; // feet under the chair, or stretched out
+    if (far) stretch(q, h, e, far);
     if (w > 0) {
       for (const j of SKULL) locate(j, q, h, e.offset);
       lips.copy(at[HEAD]); lips.y += 0.005 - tall; lips.z += 0.155;
@@ -481,18 +501,20 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       const up = (glass.up ||= [0, 0, 0]); glass.when = seconds.value;
       up[0] = x + (cup.x * cos + cup.z * sin) * s.scale; up[1] = y + cup.y * s.scale; up[2] = z + (cup.z * cos - cup.x * sin) * s.scale;
     }
-    lap[i].set(cup.x + out * (0.05 + 0.03 * w), cup.y + Math.min(0.07, tall * 0.6) * (1 - w) + (tall * 0.5 - 0.12) * w, cup.z - 0.09 + 0.12 * w); palms[i] = 0.3; // raised, the hand points up from the wrist
+    goal.set(cup.x + out * (0.05 + 0.03 * w), cup.y + Math.min(0.07, tall * 0.6) * (1 - w) + (tall * 0.5 - 0.12) * w, cup.z - 0.09 + 0.12 * w);
+    lap[i].lerp(goal, near); palms[i] = 0.3 * near; // raised, the hand points up from the wrist
+    const down = Math.max(w, ease(s.say)); // the fist leaves the chin for a sip and to speak
     if (!back) { // the other hand
       lap[1 - i].set(-out * (0.05 + 0.06 * chance(p, 3.3)), (glass.y - y) / s.scale + 0.035, glass.far / s.scale - 0.27); palms[1 - i] = 1.2;
       if (manner === 'folded') lap[1 - i].x = out * 0.06; // across, before the arm with the glass
-      else if (manner === 'chin') { // on the elbow, the fist under the chin; it comes down for a sip
+      else if (chin) { // on the elbow, the fist under the chin
         for (const j of SKULL) locate(j, q, h, e.offset);
-        lips.copy(at[HEAD]); lips.x -= out * 0.02; lips.y -= 0.14; lips.z += 0.05; lap[1 - i].lerp(lips, 1 - w); palms[1 - i] = -0.6;
+        lips.copy(at[HEAD]); lips.x -= out * 0.02; lips.y -= 0.14; lips.z += 0.05; lap[1 - i].lerp(lips, 1 - down); palms[1 - i] = 1.2 - 1.8 * (1 - down);
       }
     }
     for (const k of [0, 1]) rest(q, h, e, k, 1, palms[k]);
-    curl(q, i, 0.55); // round the glass
-    if (manner === 'chin') curl(q, 1 - i, 0.9 * (1 - w));
+    if (near > 0) curl(q, LIMB[i].s, 0.55 * near); // round the glass
+    if (chin) curl(q, LIMB[1 - i].s, 0.9 * (1 - down));
   }
   /** Hand i in the trouser pocket: the wrist at the opening, the hand down inside the leg, where the cloth hides it. */
   function pocket(q, h, e, i, share, k) {
@@ -593,10 +615,17 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
           const k = s.say * s.say * (3 - 2 * s.say);
           sample(clips[`${e.sex}_talk${1 + Math.floor(((p.seed * 1.37) % 1) * set.talks)}`], t, B, hb, leg);
           take(A, B, TALKING, k); take(A, B, LOOK, k * 0.6);
-          if (g.bench || p.glass) for (const i of [0, 1]) { // an arm that would hang down goes back to the lap or the table
+          if (g.bench || p.glass) for (const i of [0, 1]) {
             for (const j of lineage[i]) locate(j, A, ha, e.offset);
-            const low = Math.max(0, Math.min(1, (lap[i].y + 0.2 - at[LIMB[i].list[2]].y) / 0.17));
-            if (low) rest(A, ha, e, i, low * low * (3 - 2 * low) * (1 - up), g.table ? palms[i] : 0);
+            const hand = at[LIMB[i].list[2]];
+            if (g.table && palms[i]) { // recorded in the air, where the table is now: the hand goes up from the table as far as it goes up there
+              const high = k * k * Math.max(0, Math.min(1, (hand.y - 0.66) / 0.14));
+              lap[i].x += (hand.x - lap[i].x) * 0.5 * high; lap[i].y += 0.17 * high; lap[i].z -= 0.05 * high;
+              rest(A, ha, e, i, 1 - up, palms[i] * (1 - 0.7 * high));
+              continue;
+            }
+            const low = Math.max(0, Math.min(1, (lap[i].y + 0.2 - hand.y) / 0.17)); // an arm that would hang down goes back to the lap
+            if (low) rest(A, ha, e, i, low * low * (3 - 2 * low) * (1 - up), 0);
           }
         }
         if (texts) { const k = g.table ? 1 : 1 - 2 * up; sample(clips[`${e.sex}_phone1`], t, B, hb, leg); take(A, B, ARM.R, k); take(A, B, LOOK, 0.8 * k); }

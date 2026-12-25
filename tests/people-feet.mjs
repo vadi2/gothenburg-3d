@@ -256,7 +256,7 @@ try {
       return new THREE.Vector3(...[0, 4, 8].map((r) => data[o + r] * v.x + data[o + r + 1] * v.y + data[o + r + 2] * v.z + data[o + r + 3])).applyMatrix4(body);
     };
     const some = guests().slice(0, 8), seeds = some.map(({ p }) => p.seed), broken = [], sunk = [], far = [], leans = [];
-    let seen = 0;
+    let seen = 0, hands = 0, most = 0;
     for (let k = 0; k < SEEDS; k++) {
       some.forEach(({ p }, i) => { p.seed = (k + 0.5 + i / 8) / SEEDS; });
       await step(24);
@@ -270,14 +270,15 @@ try {
         if (up < ANKLE[0] || up > ANKLE[1]) sunk.push([who, +up.toFixed(3)]);
         const neck = where(p, 'Neck'), hips = where(p, 'Pelvis'), sin = a[n * 16 + 8], cos = a[n * 16 + 10];
         leans.push(+((neck.x - hips.x) * sin + (neck.z - hips.z) * cos).toFixed(3));
-        if ((p.seed * 29.3) % 1 >= 0.15) { // the others have their hands in the lap
+        if ((p.seed * 29.3) % 1 >= 0.15 && (p.seed * 47.9) % 1 >= 0.3) { // the others have their hands in the lap
           const off = Math.min(...['L', 'R'].map((s) => where(p, `${s}_Hand`).distanceTo(p.glass)));
+          hands++; most = Math.max(most, off);
           if (off > REACH) far.push([who, +off.toFixed(2)]);
         }
       }
     }
     some.forEach(({ p }, i) => { p.seed = seeds[i]; });
-    return { guests: some.length, seen, broken, sunk, far, leans: [Math.min(...leans), Math.max(...leans)] };
+    return { guests: some.length, seen, hands, most, broken, sunk, far, leans: [Math.min(...leans), Math.max(...leans)] };
   }, [CAFE, SEEDS, REACH, ANKLE]);
   const errors = await city.errors();
   const failures = errors.map((e) => `error: ${e}`);
@@ -297,16 +298,16 @@ try {
   if (benches.sunk.length) failures.push(`${benches.sunk.length} of ${benches.all} benches stand in the ground: [x, z, how deep (m)] ${JSON.stringify(benches.sunk.slice(0, 8))}`);
   if (benches.slanted.length) failures.push(`${benches.slanted.length} benches do not lie along the slope they stand on: [x, z, one end higher above the ground than the other (m)] ${JSON.stringify(benches.slanted.slice(0, 8))}`);
   if (benches.apart.length) failures.push(`sitting above or below their bench: [x, z, how much higher (m)] ${JSON.stringify(benches.apart.slice(0, 8))}`);
-  if (cafe.seen < 60) failures.push(`only ${cafe.guests} guests at café tables, seen ${cafe.seen} times`);
+  if (cafe.seen < 60 || cafe.hands < 20) failures.push(`only ${cafe.guests} guests at café tables, seen ${cafe.seen} times, ${cafe.hands} times with a hand by the glass`);
   if (cafe.broken.length) failures.push(`guests with bones that are no numbers: ${JSON.stringify(cafe.broken.slice(0, 8))}`);
   if (cafe.sunk.length) failures.push(`${cafe.sunk.length} of ${cafe.seen} guests have their feet in the ground or in the air: [who, lower ankle (m)] ${JSON.stringify(cafe.sunk.slice(0, 8))}`);
-  if (cafe.far.length) failures.push(`${cafe.far.length} of ${cafe.seen} guests have no hand by their glass: [who, wrist to glass (m)] ${JSON.stringify(cafe.far.slice(0, 8))}`);
+  if (cafe.far.length) failures.push(`${cafe.far.length} of ${cafe.hands} guests have no hand by their glass: [who, wrist to glass (m)] ${JSON.stringify(cafe.far.slice(0, 8))}`);
   if (!(cafe.leans[1] - cafe.leans[0] > LEAN)) failures.push(`all guests sit alike: the neck is ${cafe.leans} m before the hips`);
   if (heap[1] > HEAP) failures.push(`Gustaf Adolfs torg: ${heap[1]} people in one square metre at x, z = ${heap[0]}`);
   if (places.reduce((n, p) => n + p.slabs, 0) < SLABS) failures.push('hardly anyone on a pavement: has street-details changed?');
   failures.push(...(await faces()).map((f) => `faces: ${f}`));
   writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, benches, cafe, failures }, null, 1));
-  console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured; ${p.grid.wrong.length} of ${p.grid.points} points of ground wrong`).join('\n') + `\ncafé on Avenyn: ${cafe.guests} guests, ${cafe.seen} poses, neck ${cafe.leans} m before the hips\nGustaf Adolfs torg: at most ${heap[1]} in one square metre; ${benches.sitting} benches in use, ${benches.sunk.length} of ${benches.all} sunk`);
+  console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured; ${p.grid.wrong.length} of ${p.grid.points} points of ground wrong`).join('\n') + `\ncafé on Avenyn: ${cafe.guests} guests, ${cafe.seen} poses, wrist at most ${cafe.most.toFixed(2)} m from the glass in ${cafe.hands} of them, neck ${cafe.leans} m before the hips\nGustaf Adolfs torg: at most ${heap[1]} in one square metre; ${benches.sitting} benches in use, ${benches.sunk.length} of ${benches.all} sunk`);
   for (const f of failures) console.error(f);
   if (failures.length) exit = 1;
 } catch (e) {
