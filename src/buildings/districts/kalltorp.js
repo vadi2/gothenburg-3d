@@ -4,6 +4,7 @@
 import { LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { inside, signedArea } from '../shapes.js';
 import { houseAt, settleHouses } from './settle.js';
+import { TOPS } from './kalltorp-tops.js';
 import * as MUNKEBACK from './kalltorp-roofs.js';
 import { CENTRE_ROOF, DECK, OFFICE_ROOF, STORE_ROOF } from './kalltorp-centre.js';
 
@@ -165,13 +166,15 @@ const PANES = [
 export function settle(buildings, chance) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
-    if (b.c === 'annexe' && inside(QUARTER, b.r[0][0] / 10, b.r[0][1] / 10)) { b.look = 'kallAnnexe'; n++; continue; }
+    const here = inside(QUARTER, b.r[0][0] / 10, b.r[0][1] / 10);
+    if (here && (b.tops = houseAt(TOPS, b.r[0])?.[2])) b.panes = ''; // what the photo shows, and nothing left to chance
+    if (here && b.c === 'annexe') { b.look = 'kallAnnexe'; n++; continue; }
     const inCourt = b.look?.startsWith('kallHof');
     if (inCourt || b.look === 'kallCentre') b.panes = houseAt(PANES, b.r[0])?.[2] ?? ''; // '': none, not left to chance
     if (inCourt) { delete b.rs; b.ro = 'pitched'; } // 'hipped' was said of the whole block, not of each house in it
     if (b.look || b.fc || b.mh || !HOMES.has(b.c) || b.h < 38) continue;
-    const [x, y] = b.r[0], area = Math.abs(signedArea(b.r[0])) / 100;
-    if (area < 55 || !inside(QUARTER, x / 10, y / 10)) continue;
+    const area = Math.abs(signedArea(b.r[0])) / 100;
+    if (area < 55 || !here) continue;
     b.look = otherLook(b, area, chance);
     n++;
   }
