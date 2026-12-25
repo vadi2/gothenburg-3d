@@ -21,6 +21,7 @@ import { quayBench } from '../landmarks/museum-quay.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
 import { inFloodWall, isQuayLamp, passageBench } from '../landmarks/flood-wall.js';
 import { isWirePole } from './street-poles.js';
+import { overStreet } from './sky-hung-lamps.js';
 import { onBikeWay } from '../core/bike-ways.js';
 
 const TILE = 250;                          // m
@@ -56,7 +57,7 @@ export default {
       const lamps = yield* placeLamps(ctx, points.street_lamp || [], streets, room);
       /** For the glow at night: x, y, z of every light, y being the height above sea level. */
       ctx.lampsNoPool = new Set([...(ctx.lampsNoPool ?? []), ...lamps.noPool]);
-      state.onPoles = lamps.onPoles;
+      state.onPoles = lamps.onPoles; state.hung = lamps.hung;
       ctx.lampHeads = lamps.heads; ctx.lampDirs = lamps.dirs;
       ctx.lampsRound = lamps.round; // the numbers of those that shine to all sides
       state.lamps = { items: lamps.items, parts: POLE }; // highway-rails.js goes round them
@@ -91,7 +92,7 @@ function beside(p, x, z) {
 function* placeLamps(ctx, flat, streets, room) {
   const n = flat.length / 2, heads = new Float32Array(n * 6 + 60), dirs = new Float32Array(n * 2 + 20), items = [];
   const among = yield* estates(ctx);
-  const round = new Set(), noPool = new Set(), onPoles = [];
+  const round = new Set(), noPool = new Set(), onPoles = [], hung = [];
   let k = 0;
   for (let i = 0; i < n; i++) {
     if (i % 25 === 24) yield;
@@ -99,6 +100,8 @@ function* placeLamps(ctx, flat, streets, room) {
     if (isWirePole(x, z)) { onPoles.push([x, z]); continue; } // street-poles.js hangs it on the wooden pole
     if (isQuayLamp(x, z)) continue; // flood-wall.js
     if (ctx.indoors?.(x, z)) continue; // the map has Nordstan's ceiling lamps too: nordstan-inside.js
+    const wire = overStreet(ctx, x, z);
+    if (wire && !inRow(flat, i, wire)) { hung.push(wire); continue; } // sky-hung-lamps.js draws it
     const p = streets.nearest(x, z, 14, CARS);
     if (p) {
       const { cx, cz, ...side } = beside(p, x, z), turned = p.cls === 'layby' && streets.covering(cx + side.nx * (p.hw + 0.5), cz + side.nz * (p.hw + 0.5), CARS) ? -1 : 1; // away from the street
@@ -160,7 +163,16 @@ function* placeLamps(ctx, flat, streets, room) {
     items.push({ kind, x, y, z, rot });
   }
   ctx.stats.globeLamps = round.size;
-  return { round, noPool, onPoles, heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
+  return { round, noPool, onPoles, hung, heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
+}
+
+/** Is the next mapped lamp along the street close to this one? Those on wires are some 25 m apart, those of a tram platform about 8 m. nx, nz: across the street. */
+function inRow(flat, i, { nx, nz }) {
+  for (let j = 0; j < flat.length; j += 2) {
+    const dx = (flat[j] - flat[2 * i]) / 10, dz = -(flat[j + 1] - flat[2 * i + 1]) / 10, along = Math.abs(dx * nz - dz * nx);
+    if (along > 3 && along < 13 && Math.abs(dx * nx + dz * nz) < 5) return true; // two beside each other both hang
+  }
+  return false;
 }
 
 /**

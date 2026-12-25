@@ -137,6 +137,7 @@ async function desktop() {
   await page.mouse.click(...wall);
   same('a click on the wall opens the card', await heading(page), EVIL);
   await page.keyboard.press('Escape');
+  same('Escape closes it, without taking off', [await heading(page), await mode(page)], [null, 'ride']);
   await page.mouse.move(...wall);
   await page.mouse.down();
   await page.waitForTimeout(700);
@@ -194,8 +195,12 @@ async function phone() {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.evaluate(() => { document.getElementById('sound').classList.add('on'); window.__game.land(0, 0); });
   await played(page, 0.4);
-  const gap = await page.evaluate(() => document.querySelector('#sky-ui .sun i').getBoundingClientRect().left - document.getElementById('hud-menu').getBoundingClientRect().right);
-  check('on a narrow phone the words of the menu end before the clock, with the sound on', gap >= 0, gap);
+  const touching = await page.evaluate(() => {
+    const boxes = (all) => [...document.querySelectorAll(all)].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => [e.textContent || 'the sun', e.getBoundingClientRect()]);
+    const clock = boxes('#sky-ui .sun i, #sky-ui .sun b');
+    return clock.length ? boxes('#hud-menu button').flatMap(([word, a]) => clock.filter(([, b]) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top).map(([c]) => `${word} x ${c}`)) : ['no clock'];
+  });
+  check('on a narrow phone no word of the menu lies on the clock, with the sound on', !touching.length, touching.join(', '));
   await page.evaluate(() => { window.__game.ctx.mode = 'fly'; });
   await page.touchscreen.tap(...await above(page, mine));
   await page.locator('#histories header button').tap();

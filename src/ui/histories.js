@@ -150,7 +150,8 @@ export async function createHistories(ctx) {
     place.node?.classList.remove('open');
     if (keyboard && place.shown) place.node.focus();
   }
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  // Before main.js, where Escape takes off: with a card open it only closes that.
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && shown) { e.stopPropagation(); close(); } }, true);
 
   /** The building with a history that is seen at a point of the screen, or null: another house is, or the ground. The survey has one height for a whole church, so what is drawn decides. */
   function under(x, y) {
