@@ -12,9 +12,10 @@ import pack
 
 # Points in decimetres, x east and y north: from, to. Whatever path has a point there comes along
 MOVE = {(-38056, -9184): (-38067, -9185), (-37987, -9850): (-38001, -9851),                               # the western lane
-        (-37526, -9127): (-37549, -9129), (-37501, -9464): (-37512, -9465), (-37490, -9540): (-37501, -9541), (-37466, -9756): (-37472, -9756),  # the eastern one
+        (-37526, -9127): (-37536, -9128), (-37501, -9464): (-37512, -9465), (-37490, -9540): (-37501, -9541), (-37466, -9756): (-37477, -9757),  # the eastern one
         (-38262, -9200): (-38272, -9200), (-38269, -9208): (-38281, -9212), (-38216, -9790): (-38227, -9790)}  # the pavement
-BEND = [(-38067, -9185), (-38034, -9515), (-38001, -9851)]  # the western lane bends where the northern rows end
+BENDS = [[(-38067, -9185), (-38034, -9515), (-38001, -9851)],  # the western lane bends where the northern rows end,
+         [(-37536, -9128), (-37532, -9200), (-37512, -9465)]]  # the eastern one behind the low wings
 
 
 def main(data):
@@ -25,8 +26,9 @@ def main(data):
             continue
         points = list(zip(s["p"][::2], s["p"][1::2]))
         new = [MOVE.get(p, p) for p in points]
-        if BEND[0] in new and new[-1] == BEND[2] and BEND[1] not in new:
-            new.insert(-1, BEND[1])
+        for a, bend, b in BENDS:
+            if a in new and b in new and bend not in new:
+                new.insert(new.index(b), bend)
         if new != points:
             s["p"], moved = [v for p in new for v in p], moved + 1
     print(moved, "paths moved")
