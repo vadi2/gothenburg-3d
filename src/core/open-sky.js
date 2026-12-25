@@ -4,15 +4,15 @@ export const CELL = 5;       // m
 export const TOP_STEP = 0.5; // m per step of the roofs' height
 export const GROUND_STEP = 0.6, GROUND_BASE = -20; // m, heights above the sea
 const GROUND_CELL = 16;      // m between two known heights of the ground
-const AWAY = [1, 2, 3, 4, 6, 10];                                                // cells, at which to look for roofs
-const WAYS = [[1, 0], [2, 1], [1, 1], [1, 2], [0, 1], [-1, 2], [-1, 1], [-2, 1]]; // and the same backwards
+const AWAY = [1, 2, 3, 5, 9]; // cells, at which to look for roofs
+const WAYS = 12;            // ways to look, all around
 const BLOCK = 16;            // cells: where there is no house in the blocks around, nothing has to be worked out
 export const SIDE = 380;     // per unit of the mean way to where the sky is hidden: at most 1 / pi, half of all ways
 const INDOORS = 3;           // cells from the outer walls inwards that get the light of the street; further in all stays as it was
 
-/** The grid for houses within [minx, minz, maxx, maxz] (m), with room for the open edge. */
+/** The grid for houses within [minx, minz, maxx, maxz] (m), with room around it to look from and to look at. */
 export function gridOf([minx, minz, maxx, maxz]) {
-  const edge = (AWAY.at(-1) + 2) * CELL, x0 = Math.floor((minx - edge) / CELL) * CELL, z0 = Math.floor((minz - edge) / CELL) * CELL;
+  const edge = (2 * AWAY.at(-1) + 3) * CELL, x0 = Math.floor((minx - edge) / CELL) * CELL, z0 = Math.floor((minz - edge) / CELL) * CELL;
   const w = 2 * Math.ceil((maxx + edge - x0) / CELL / 2), h = 2 * Math.ceil((maxz + edge - z0) / CELL / 2); // even, for the coarse part below
   return { x0, z0, w, h, gw: Math.ceil(w * CELL / GROUND_CELL) + 2, gh: Math.ceil(h * CELL / GROUND_CELL) + 2, groundCell: GROUND_CELL };
 }
@@ -23,7 +23,7 @@ export function gridOf([minx, minz, maxx, maxz]) {
  * 128 for as much on both sides; 255. Below them on the left, a pixel for 2 x 2 cells: height of the roofs that hide it, height of the ground.
  */
 export function openSky({ x0, z0, w, h, gw }, houses, ground) {
-  const top = new Float32Array(w * h), busy = new Uint8Array(Math.ceil(w / BLOCK) * Math.ceil(h / BLOCK)), bw = Math.ceil(w / BLOCK);
+  const bw = Math.ceil(w / BLOCK), bh = Math.ceil(h / BLOCK), top = new Float32Array(w * h), busy = new Uint8Array(bw * bh);
   for (const { rings, height } of houses) fill(rings, height);
 
   const level = new Float32Array(w * h), ratio = CELL / GROUND_CELL;
@@ -35,31 +35,17 @@ export function openSky({ x0, z0, w, h, gw }, houses, ground) {
     }
   }
 
-  const looks = WAYS.flatMap(([a, b]) => [[a, b], [-a, -b]]).map(([a, b]) => {
-    const long = Math.hypot(a, b);
-    return AWAY.map((d) => { const x = Math.round(a * d / long), z = Math.round(b * d / long); return { x, z, far: Math.hypot(x, z) * CELL }; });
-  });
+  // For each way, one after the other: how far to go in the list of cells, and 1 / m.
+  const ways = Array.from({ length: WAYS }, (_, n) => [Math.cos(n * 2 * Math.PI / WAYS), Math.sin(n * 2 * Math.PI / WAYS)]);
+  const steps = new Int32Array(ways.length * AWAY.length), near = new Float32Array(steps.length);
+  ways.forEach(([a, b], n) => AWAY.forEach((d, m) => {
+    const x = Math.round(a * d), z = Math.round(b * d);
+    steps[n * AWAY.length + m] = z * w + x; near[n * AWAY.length + m] = 1 / (Math.hypot(x, z) * CELL);
+  }));
   const roof = new Float32Array(w * h), out = new Uint8Array(w * h * 6), reach = AWAY.at(-1) + 1;
-  for (let j = 0, i = 0; j < h; j++) for (let k = 0; k < w; k++, i++) {
-    const o = i * 4;
-    out[o + 1] = out[o + 2] = 128; out[o + 3] = 255;
-    if (top[i] || j < reach || k < reach || j >= h - reach || k >= w - reach || !near(k, j)) continue;
-    let hidden = 0, roofs = 0, east = 0, south = 0;
-    for (const way of looks) {
-      let steepest = 0, high = 0;
-      for (const { x, z, far } of way) {
-        const q = i + z * w + x;
-        if (!top[q]) continue;
-        const over = top[q] + level[q] - level[i];
-        if (over > steepest * far) { steepest = over / far; high = over; }
-      }
-      const part = steepest * steepest / (1 + steepest * steepest); // of the light from an even sky in this direction
-      hidden += part; roofs += part * high;
-      east += part * way.at(-1).x / way.at(-1).far * CELL; south += part * way.at(-1).z / way.at(-1).far * CELL;
-    }
-    if (!hidden) continue;
-    out[o] = byte(255 * hidden / looks.length); out[o + 1] = byte(128 + SIDE * east / looks.length); out[o + 2] = byte(128 + SIDE * south / looks.length);
-    roof[i] = roofs / hidden;
+  for (let o = 0; o < w * h * 4; o += 4) { out[o + 1] = out[o + 2] = 128; out[o + 3] = 255; }
+  for (let v = 0; v < bh; v++) for (let u = 0; u < bw; u++) if (housesNear(u, v)) {
+    for (let j = Math.max(reach, v * BLOCK); j < Math.min(h - reach, (v + 1) * BLOCK); j++) for (let k = Math.max(reach, u * BLOCK); k < Math.min(w - reach, (u + 1) * BLOCK); k++) look(j * w + k);
   }
   spread();
   for (let j = 0; j < h; j += 2) for (let k = 0; k < w; k += 2) {
@@ -69,8 +55,27 @@ export function openSky({ x0, z0, w, h, gw }, houses, ground) {
   }
   return out;
 
-  function near(k, j) {
-    const a = Math.floor(k / BLOCK), b = Math.floor(j / BLOCK), bh = Math.ceil(h / BLOCK);
+  function look(i) {
+    if (top[i]) return;
+    let hidden = 0, roofs = 0, east = 0, south = 0;
+    for (let n = 0, m = 0; n < ways.length; n++) {
+      let steepest = 0, high = 0;
+      for (const last = m + AWAY.length; m < last; m++) {
+        const q = i + steps[m], t = top[q];
+        if (!t) continue;
+        const over = t + level[q] - level[i];
+        if (over * near[m] > steepest) { steepest = over * near[m]; high = over; }
+      }
+      const part = steepest * steepest / (1 + steepest * steepest); // of the light from an even sky in this direction
+      hidden += part; roofs += part * high; east += part * ways[n][0]; south += part * ways[n][1];
+    }
+    if (!hidden) return;
+    const o = i * 4, all = ways.length;
+    out[o] = byte(255 * hidden / all); out[o + 1] = byte(128 + SIDE * east / all); out[o + 2] = byte(128 + SIDE * south / all);
+    roof[i] = roofs / hidden;
+  }
+
+  function housesNear(a, b) {
     for (let v = Math.max(0, b - 1); v <= Math.min(bh - 1, b + 1); v++) for (let u = Math.max(0, a - 1); u <= Math.min(bw - 1, a + 1); u++) if (busy[v * bw + u]) return true;
     return false;
   }
