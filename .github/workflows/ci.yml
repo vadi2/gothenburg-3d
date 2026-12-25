@@ -20,7 +20,7 @@ env:
 
 jobs:
   # A pull request whose agent ran all tests in its own container (`node tests/run-all.mjs`) and put the line that prints into the text:
-  # "Tests: all 55 passed on <the full commit at the head>, ...". Here only build and smoke, on one machine, on the pull request merged
+  # "Tests: all 55 passed on <the full commit at the head>, ...". Here only build, smoke and types, on one machine, on the pull request merged
   # into today's main. A line for an older commit does not count, so write the text first and push after that. All tests run on main.
   quick:
     name: Build and smoke, all tests ran in the agent's container
@@ -41,7 +41,7 @@ jobs:
         run: |
           npm install -g "playwright@$PLAYWRIGHT_VERSION"
           playwright install --only-shell chromium
-      - run: node tests/run-all.mjs --only=smoke
+      - run: node tests/run-all.mjs --only=smoke,types
       - name: Upload screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
