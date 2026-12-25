@@ -1,8 +1,8 @@
 // Pieces of front for Rya beyond the western edge, drawn with the pens of wall-art.js after a photo of the harbour from the bridge (docs/reference/rya.md).
 export const RYA = {
-  /** Folding gates in a row, glazed in small panes above a solid foot; from `from` to `until`, in parts of the wall. */
-  quaygates({ paint, flat }, { leaf, pane, from = 0, until = 1, every = 4.8, h = 4 }, { L, ground, eaves }) {
-    const a0 = L * from + 0.6, n = Math.floor((L * until - 0.6 - a0) / every), high = Math.min(h, eaves - 0.5), W = every - 0.5;
+  /** Folding gates in a row up to `until`, in parts of the wall: with `pane` glazed in small panes above a solid foot, else closed, with ribs across. */
+  quaygates({ paint, flat }, { leaf, pane, until = 1, every = 4.8 }, { L, ground }) {
+    const a0 = 0.6, n = Math.floor((L * until - 0.6 - a0) / every), high = 4, W = every - 0.5;
     for (let i = 0; i < n; i++) {
       const a = a0 + i * every, y = ground((a + W / 2) / L) - 0.05;
       paint('#5c6163'); flat(a - 0.12, a + W + 0.12, y, y + high + 0.12, 0.03);

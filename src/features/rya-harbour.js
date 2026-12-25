@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { createSites, paint } from '../core/landmark-kit.js';
 import { tank, tankMaterial } from './outskirts.js';
+import { strip } from './savenas-heat.js';
 
 /** x east and z south of the middle, radius, height of the wall, m, colour; 1: under a dome of triangles. */
 const TANKS = [
@@ -27,30 +28,31 @@ const LYING = [
   { from: [-4165.6, 1508], to: [-4165, 1511.6], n: 2, half: 4.3, r: 1.25, way: [1, -0.05] },
   { from: [-4147.8, 1478.2], to: [-4143.5, 1494.9], n: 7, half: 3.5, r: 1.35, way: [1, -0.13] },
 ];
-/** Pipes, traced: [x, z, height of the lowest pipe above the ground]. `n` side by side. */
+/** Pipes, traced: [x, z, height above the ground of the beam they lie on]. `n` side by side. */
 const PIPES = [
-  { n: 4, at: [[-4293.5, 1330, 1], [-4286, 1366, 1], [-4280, 1398, 1], [-4268, 1423, 1], [-4260, 1442, 1], [-4253, 1459, 1], [-4242, 1474, 1], [-4224, 1485, 1], [-4215.5, 1491.5, 5], [-4214.5, 1512.5, 5], [-4209, 1514, 1], [-4203.5, 1521, 1], [-4187, 1555, 1], [-4172.5, 1578, 1]] },
-  { n: 4, at: [[-4180.5, 1588, 1], [-4167, 1625, 1], [-4214, 1650.5, 1]] },
+  { n: 4, at: [[-4293.5, 1330, 1], [-4286, 1366, 1], [-4280, 1398, 1], [-4268, 1423, 1], [-4260, 1442, 1], [-4253.5, 1459.5, 1], [-4246, 1479, 1], [-4224, 1488.3, 1], [-4215.5, 1491.8, 5], [-4214.5, 1512.5, 5], [-4209, 1514, 1], [-4203.5, 1521, 1], [-4187, 1555, 1], [-4183.9, 1562, 1], [-4183.9, 1566, 1], [-4173.5, 1581.3, 1]] },
+  { n: 4, at: [[-4183.5, 1587, 1], [-4180.8, 1597, 1], [-4167, 1625, 1], [-4214, 1650.5, 1]] },
   { n: 5, at: [[-4246, 1252, 0.6], [-4260, 1304, 0.6], [-4239, 1311, 0.6], [-4244.5, 1337, 0.6], [-4249, 1346, 0.6], [-4262.5, 1339, 0.6], [-4268, 1351, 0.6]] },
   { n: 1, at: [[-4215, 1440, 0.8], [-4197.5, 1474, 0.8], [-4175.5, 1513, 0.8]] },
   { n: 3, at: [[-4197.5, 1474, 1], [-4189.5, 1468.5, 1], [-4185, 1476, 1], [-4177.6, 1498.6, 5.2], [-4143, 1498, 5.2], [-4113, 1488.5, 5.2], [-4085, 1472, 1]] },
-  { n: 3, at: [[-4150, 1447, 1], [-4133, 1457.5, 1], [-4112, 1486, 5.2]] },
+  { n: 3, at: [[-4154.4, 1441.7, 1], [-4143, 1465, 1], [-4134.6, 1458, 1], [-4112, 1486, 5.2]] },
   { n: 4, at: [[-4100, 1504.5, 5], [-4075, 1547, 5], [-4056.5, 1579.5, 5], [-4041.5, 1573, 5], [-4038.8, 1577.7, 5], [-4007.5, 1632, 5]] },
 ];
-/** Steel frames on the quay south of the tanks, where cranes once ran: the outline of each half. */
+/** Steel frames on the quay, one on either side of the roof that is left there (it is in buildings.json): their outlines, and their height, m. */
 const FRAMES = [[[-4167.8, 1665.6], [-4181.7, 1673.1], [-4193.1, 1651.8], [-4179.2, 1644.3]], [[-4162.2, 1676.1], [-4176.1, 1683.6], [-4165.5, 1703.5], [-4151.6, 1696]]], HIGH = 7.6;
 /** The tower of the house where firemen train: its middle, half its width, height, m; the way of its walls is that of the house. */
 const TOWER = { at: [-4064.3, 1525.2], half: 2, high: 17.5, way: [0.855, -0.52] };
 const STEEL = paint('#7b8386', 'smooth'), PIPE = paint('#c9cdcb', 'smooth'), DARK = paint('#4a5054', 'smooth'), PALE = paint('#dfe0da', 'smooth'), CONCRETE = paint('#a19d94', 0), BOARDS = paint('#a9a8a1', 0);
+const APART = 0.55;         // m from pipe to pipe
 const DETAIL = 700;         // m from which nobody sees a railing
 const CLIMB = 0.84;         // how steep a stair winds up a tank, as the shader in outskirts.js draws its shadow
 const turnOf = (i) => i * 2.4;
 
 export default {
   name: 'rya-harbour',
-  order: 13, // before the outskirts ask what stands here: the boxes and tanks they have in these places stay away
+  order: 13, // before the outskirts sow their trees, which keep clear of what stands here; their boxes and tanks are left out by BUILT there
   async init(ctx) {
-    if (!ctx.outskirtsComing) return; // no ground there
+    if (!ctx.outskirtsComing) return; // without the rest of what lies out here
     const { kit, mat, circle } = await createSites(ctx, 'rya-harbour', { closed: true });
     let stands = true;
     const mine = new Set(), solid = (ring, high) => {
@@ -61,12 +63,17 @@ export default {
     for (const [x, z, r, h] of TANKS) solid([...circle(x, z, r, r > 6 ? 24 : 12)], h);
     for (const row of LYING) for (const [x, z] of placesOf(row)) solid(strip([x - row.way[0] * row.half, z - row.way[1] * row.half], [x + row.way[0] * row.half, z + row.way[1] * row.half], row.r).flat(), row.r * 2);
     const posts = supports();
-    for (const { x, z, w } of posts) solid([...circle(x, z, Math.max(0.4, w / 2), 6)], 1);
+    for (const post of posts) for (const [x, z] of legsOf(post)) solid([...circle(x, z, 0.35, 6)], post.y);
+    for (const rack of PIPES) for (const { a, b, k } of stretches(rack)) for (let j = 0; j < k; j++) { // nobody rides through the low ones
+      const [q, e] = [j / k, (j + 1) / k].map((t) => mix(a, b, t));
+      if (Math.min(q[2], e[2]) < 2) solid(strip(q, e, (rack.n * APART) / 2).flat(), 1);
+    }
+    for (const ring of FRAMES) for (const [x, z] of feetOf(ring)) solid([...circle(x, z, 0.3, 6)], HIGH);
     ctx.later('rya-harbour', async ({ add, until }) => {
       await until(() => !ctx.outskirtsBuilding);
       stands = !!ctx.terrain?.beyond;
-      if (!stands) throw new Error('no ground beyond the map');
-      const feet = TANKS.map(([x, z, r]) => Math.min(...circle(x, z, r, 8).reduce((l, v, i, a) => (i % 2 ? [...l, ctx.heightAt(a[i - 1], v)] : l), [])));
+      if (!stands) throw new Error('the outskirts are missing');
+      const feet = TANKS.map(([x, z, r]) => { const c = circle(x, z, r, 8); return Math.min(...Array.from({ length: 8 }, (_, i) => ctx.heightAt(c[2 * i], c[2 * i + 1]))); });
       await add(drums(ctx, feet));
       const at = TANKS[0], base = ctx.heightAt(at[0], at[1]);
       const put = async (name, build, more) => {
@@ -78,19 +85,16 @@ export default {
         mesh.receiveShadow = true;
         await add(Object.assign(mesh, more));
       };
-      await put('pipes', (p, to, ground) => { pipes(p, to, ground, posts); lying(p, to, ground); frames(p, to, ground); tower(p, to, ground); }, { castShadow: true });
+      await put('pipes', (p, to, ground) => { pipes(p, to, ground, posts); lying(p, to, ground); frames(p, to, ground); tower(p, to, ground); domes(p, to, feet); }, { castShadow: true });
       await put('rails', (p, to) => rails(p, to, feet), { userData: { maxDist: DETAIL } });
     }, { standard: true });
   },
 };
 
-const placesOf = ({ from, to, n }) => Array.from({ length: n }, (_, i) => from.map((v, k) => v + (to[k] - v) * (i / (n - 1))));
-
-/** The four corners of a strip `half` metres to either side of the line from a to b. */
-function strip(a, b, half) {
-  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = (-(b[1] - a[1]) / l) * half, v = ((b[0] - a[0]) / l) * half;
-  return [[a[0] + u, a[1] + v], [b[0] + u, b[1] + v], [b[0] - u, b[1] - v], [a[0] - u, a[1] - v]];
-}
+const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
+const placesOf = ({ from, to, n }) => Array.from({ length: n }, (_, i) => mix(from, to, i / (n - 1)));
+/** The ground under the legs of a steel frame: five on each long side. */
+const feetOf = ([a, b, c, d]) => Array.from({ length: 5 }, (_, i) => [mix(a, d, i / 4), mix(b, c, i / 4)]).flat();
 
 /** The tanks, as instances of the one that the outskirts have. */
 function drums(ctx, feet) {
@@ -106,33 +110,32 @@ function drums(ctx, feet) {
   return mesh;
 }
 
-/** Where the racks of pipes stand on the ground: the place, the way along, half the width and the height of the pipes there. */
-function supports() {
-  const list = [];
-  for (const { n, at } of PIPES) for (let i = 1; i < at.length; i++) {
-    const [a, b] = [at[i - 1], at[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(l / 9));
-    for (let j = i > 1 ? 1 : 0; j <= k; j++) { const [x, z, y] = a.map((v, q) => v + (b[q] - v) * (j / k)); list.push({ x, z, y, w: n * 0.55, u: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] }); }
-  }
-  return list;
-}
+/** The stretches between two bends of a rack: its ends, the way along, and in how many spans of about 9 m it is divided. */
+const stretches = ({ at }) => at.slice(1).map((b, i) => {
+  const a = at[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  return { a, b, u: [(b[0] - a[0]) / l, (b[1] - a[1]) / l], k: Math.max(1, Math.round(l / 9)) };
+});
+
+/** Where the racks of pipes stand on the ground: the place, the height of the beam under the pipes, the width of the rack, the way along. */
+const supports = () => PIPES.flatMap((rack) => stretches(rack).flatMap(({ a, b, u, k }, i) => Array.from({ length: k + 1 }, (_, j) => j).slice(i ? 1 : 0).map((j) => {
+  const [x, z, y] = mix(a, b, j / k);
+  return { x, z, y, w: rack.n * APART, u };
+})));
+/** A low rack stands on one block, a high one on two legs beside it. */
+const legsOf = ({ x, z, y, w, u }) => (y > 2 ? [-1, 1].map((s) => [x - u[1] * s * (w / 2 + 0.2), z + u[0] * s * (w / 2 + 0.2)]) : [[x, z]]);
 
 function pipes(p, to, ground, posts) {
-  for (const { n, at } of PIPES) {
-    // Heights follow the ground from support to support, so that no pipe dives into a slope.
-    for (let i = 1; i < at.length; i++) {
-      const [a, b] = [at[i - 1], at[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(l / 9)), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
-      for (let j = 0; j < k; j++) for (let s = 0; s < n; s++) {
-        const off = (s - (n - 1) / 2) * 0.55, end = (t) => { const [x, z, y] = a.map((v, q) => v + (b[q] - v) * t); return to(x - u[1] * off, ground(x, z) + y + 0.18, z + u[0] * off); };
-        const r = s % 3 ? 0.13 : 0.2, q = end(j / k), e = end((j + 1) / k);
-        p.limb(q, e, r, r, s % 2 ? PIPE : STEEL, 6);
-      }
-    }
+  // Heights follow the ground from support to support, so that no pipe dives into a slope.
+  for (const rack of PIPES) for (const { a, b, u, k } of stretches(rack)) for (let j = 0; j < k; j++) for (let s = 0; s < rack.n; s++) {
+    const off = (s - (rack.n - 1) / 2) * APART, r = s % 3 ? 0.13 : 0.2;
+    const [q, e] = [j / k, (j + 1) / k].map((t) => { const [x, z, y] = mix(a, b, t); return to(x - u[1] * off, ground(x, z) + y + 0.18, z + u[0] * off); });
+    p.limb(q, e, r, r, s % 2 ? PIPE : STEEL, 6);
   }
-  for (const { x, z, y, w, u } of posts) {
-    const g = ground(x, z), side = (s) => [x - u[1] * s, z + u[0] * s], legs = y > 2 ? [-1, 1].map((s) => side(s * (w / 2 + 0.2))) : [];
-    const [a, b] = [-1, 1].map((s) => side(s * (w / 2 + 0.3)));
-    p.limb(to(a[0], g + y, a[1]), to(b[0], g + y, b[1]), 0.1, 0.1, DARK, 4);
-    for (const [lx, lz] of y > 2 ? legs : [[x, z]]) p.limb(to(lx, ground(lx, lz) - 0.4, lz), to(lx, g + y, lz), y > 2 ? 0.12 : 0.22, y > 2 ? 0.12 : 0.22, y > 2 ? DARK : CONCRETE, y > 2 ? 4 : 6);
+  for (const post of posts) {
+    const { x, z, y, w, u } = post, top = ground(x, z) + y, [a, b] = [-1, 1].map((s) => to(x - u[1] * s * (w / 2 + 0.3), top, z + u[0] * s * (w / 2 + 0.3)));
+    p.limb(a, b, 0.1, 0.1, DARK, 4);
+    const [r, hex, sides] = y > 2 ? [0.12, DARK, 4] : [0.22, CONCRETE, 6];
+    for (const [lx, lz] of legsOf(post)) p.limb(to(lx, ground(lx, lz) - 0.4, lz), to(lx, top, lz), r, r, hex, sides);
   }
 }
 
@@ -140,7 +143,7 @@ function lying(p, to, ground) {
   for (const row of LYING) for (const [x, z] of placesOf(row)) {
     const [u, v] = row.way, y = ground(x, z) + row.r + 0.35, end = (s) => to(x + u * s, y, z + v * s);
     p.limb(end(-row.half), end(row.half), row.r, row.r, PALE, 14);
-    for (const s of [-row.half - 0.18, row.half + 0.18]) p.limb(end(Math.sign(s) * row.half), end(s), row.r * (s < 0 ? 1 : 0.99), row.r * 0.75, PALE, 14);
+    for (const s of [-row.half - 0.18, row.half + 0.18]) p.limb(end(Math.sign(s) * row.half), end(s), row.r, row.r * 0.75, PALE, 14);
     for (const s of [-0.6, 0.6]) p.box(0.4, row.r, row.r * 1.7, CONCRETE, ...to(x + u * s * row.half, y - row.r * 0.85, z + v * s * row.half));
   }
 }
@@ -160,7 +163,7 @@ function frames(p, to, ground) {
   }
 }
 
-/** Pale boards of concrete, an open door over a balcony on two floors. */
+/** Pale boards of concrete; on three floors above the roof of the house an open door over a balcony. */
 function tower(p, to, ground) {
   const { at, half, high, way: [u, v] } = TOWER, foot = ground(...at), spot = (a, b, y) => to(at[0] + u * a - v * b, foot + y, at[1] + v * a + u * b);
   const block = (a0, a1, b0, b1, y0, y1, hex) => p.prism([[a0, b0], [a1, b0], [a1, b1], [a0, b1]].map(([a, b]) => { const [x, , z] = spot(a, b, 0); return [x, z]; }), spot(0, 0, y0)[1], spot(0, 0, y1)[1], hex, hex);
@@ -169,12 +172,13 @@ function tower(p, to, ground) {
   for (const [a, b, c, d] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) for (const y of [0.5, 1]) p.limb(spot(a * half, b * half, high + y), spot(c * half, d * half, high + y), 0.04, 0.04, STEEL, 4);
 }
 
-/** A railing round each rim, a stair winding up the wall, and gangways from roof to roof where two stand close. */
+/** A railing round the rim and a stair winding up the wall, on every tank but the thinnest, and gangways from roof to roof where two stand close. */
 function rails(p, to, feet) {
   const rod = (a, b, r = 0.035, hex = STEEL) => p.limb(a, b, r, r, hex, 3);
-  TANKS.forEach(([x, z, r, h, , dome], i) => {
+  /** A plate seen from both sides. */
+  const plate = (a, b, c, d) => p.tris([...a, ...d, ...c, ...a, ...c, ...b, ...a, ...b, ...c, ...a, ...c, ...d], STEEL);
+  TANKS.forEach(([x, z, r, h], i) => {
     const y = feet[i], n = Math.max(8, Math.min(40, Math.round((r * 2 * Math.PI) / 2.6))), at = (a, q, up) => to(x + Math.cos(a) * q, y + up, z + Math.sin(a) * q);
-    if (dome) shell(p, (a, q, up) => at(a, q, h + up), r);
     if (r < 2) return;
     for (let k = 0; k < n; k++) {
       const [a, b] = [k, k + 1].map((v) => (v / n) * 2 * Math.PI);
@@ -186,7 +190,7 @@ function rails(p, to, feet) {
     for (let k = 0; k < steps; k++) {
       const [u, v] = [k / steps, (k + 1) / steps], [a, b] = [way(u), way(v)], low = u * h, high = v * h;
       const [q, e, f, g] = [at(a, r, low), at(a, r + 0.75, low), at(b, r + 0.75, high), at(b, r, high)];
-      p.tris([...q, ...g, ...f, ...q, ...f, ...e, ...q, ...e, ...f, ...q, ...f, ...g], STEEL);
+      plate(q, e, f, g);
       rod(at(a, r + 0.75, low + 1), at(b, r + 0.75, high + 1)); rod(e, at(a, r + 0.75, low + 1));
     }
   });
@@ -195,17 +199,19 @@ function rails(p, to, feet) {
     if (gap > 12 || gap < 0.5 || Math.min(ar, br) < 3 || Math.abs(feet[i] + ah - feet[j] - bh) > 6) continue;
     const u = [(bx - ax) / l, (bz - az) / l], end = (s, up) => { const near = s < 0 ? [ax + u[0] * (ar - 0.2), feet[i] + ah, az + u[1] * (ar - 0.2)] : [bx - u[0] * (br - 0.2), feet[j] + bh, bz - u[1] * (br - 0.2)]; return (o) => to(near[0] - u[1] * o, near[1] + up, near[2] + u[0] * o); };
     const [a, b, ra, rb] = [end(-1, 0.1), end(1, 0.1), end(-1, 1.1), end(1, 1.1)];
-    p.tris([...a(-0.45), ...b(0.45), ...a(0.45), ...a(-0.45), ...b(-0.45), ...b(0.45), ...a(-0.45), ...a(0.45), ...b(0.45), ...a(-0.45), ...b(0.45), ...b(-0.45)], STEEL);
+    plate(a(-0.45), b(-0.45), b(0.45), a(0.45));
     for (const o of [-0.45, 0.45]) { rod(ra(o), rb(o)); rod(a(o), b(o), 0.08, DARK); }
   }
 }
 
-/** The ribs of a dome of triangles, over the flat cone of its tank. */
+const domes = (p, to, feet) => TANKS.forEach(([x, z, r, h, , dome], i) => { if (dome) shell(p, (a, q, up) => to(x + Math.cos(a) * q, feet[i] + h + up, z + Math.sin(a) * q), r); });
+
+/** A dome of triangles, panels and ribs, over the flat cone of its tank. */
 function shell(p, at, r) {
   const RINGS = 5, point = (k, j) => { const s = k / RINGS, n = 24; return [((j + k / 2) / n) * 2 * Math.PI, r * s, 0.2 + 4.6 * (1 - s * s)]; };
   for (let k = 0; k < RINGS; k++) for (let j = 0; j < 24; j++) {
     const [a, b, c, d] = [point(k, j), point(k, j + 1), point(k + 1, j), point(k + 1, j + 1)].map((q) => at(...q));
-    for (const f of k ? [[a, b, c], [b, d, c]] : [[a, d, c]]) p.tris(f.flatMap((v) => v), PALE);
+    for (const f of k ? [[a, b, c], [b, d, c]] : [[a, d, c]]) p.tris(f.flat(), PALE);
     p.limb(a, c, 0.06, 0.06, STEEL, 3); if (k) p.limb(a, b, 0.05, 0.05, STEEL, 3); p.limb(b, c, 0.05, 0.05, STEEL, 3);
   }
 }
