@@ -1090,7 +1090,7 @@ export const extruder = {
         if (falls && box.ay * (falls[0] - box.cx) - box.ax * (falls[1] - box.cy) < 0) { box.ax = -box.ax; box.ay = -box.ay; }
         const shape = b.rx && (!rs || rs === 'hipped') ? 'gabled' : rs || (style === WOOD || style === CHURCH || hut || r < 0.7 ? 'gabled' : 'hipped');
         const pitch = own ?? (style === CHURCH ? 1.1 : style === LAMELLA ? 0.42 : style === WOOD ? 0.72 : hut ? 0.5 : style === INDUSTRY ? 0.22 : 0.62);
-        const rise = LOOKS[b.look]?.boxes ? box.hw * own : LOOKS[b.look]?.loft ? Math.min(box.hw * own, 5) : Math.min(box.hw * pitch, style === CHURCH ? 9 : 5, h * 0.8);
+        const rise = LOOKS[b.look]?.boxes || LOOKS[b.look]?.steep ? box.hw * own : LOOKS[b.look]?.loft ? Math.min(box.hw * own, 5) : Math.min(box.hw * pitch, style === CHURCH ? 9 : 5, h * 0.8);
         const planes = roofPlanes(shape, box, rise), hip = LOOKS[b.look]?.hipAt; // the end of a row towards this point is hipped
         if (hip) planes.push(hipEnd(box, rise, hip));
         return { kind: 'planes', planes, eaves: eavesFor(rise), box };
