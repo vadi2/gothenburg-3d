@@ -155,7 +155,7 @@ def main(raw="data-raw", out="public/data"):
     walls_of_houses = shapely.union_all([g for _, g in houses]).buffer(0.4)
     gardens = shapely.union_all([g.buffer(PLOT) for c, g in houses if c in VILLAS])
     everywhere = shapely.union_all([outline(n) for n in ALL_FENCES])
-    inner = shapely.union_all([outline(n) for n in INNER])
+    inner = shapely.union_all([outline(n) for n in INNER]) - shapely.union_all([outline(n) for n in DISTRICTS if n not in INNER])  # a few outlines overlap
     homes = shapely.union_all([g.buffer(PLOT) for c, g in houses if c is None or c in HOMES])
     others = {}
     for name, there in zip(("wall", "fence"), drawn_inner(out, inner)):
