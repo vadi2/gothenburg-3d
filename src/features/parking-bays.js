@@ -44,9 +44,9 @@ export default {
   },
 };
 
-/** Generator: every row with its front, and ctx.bays: { rows, mouth(x, z): no kerb and no pavement here, bare(x, z): a kerb but no pavement }. */
+/** Generator: every row with its front, and ctx.bays: { rows, mouth(x, z): no kerb and no pavement here, on(x, z): the asphalt of a row, bare(x, z): a kerb but no pavement }. */
 function* arrange(ctx, data, tracks) {
-  const rows = [], mouths = new Grid(20);
+  const rows = [], mouths = new Grid(20), laid = new Grid(20), within = (grid) => (x, z) => grid.at(x, z).some((q) => pointInRing(x, z, q));
   let count = 0;
   for (const [x0, y0, x1, y1, n, long10, wide10, turn] of data) {
     if (++count % 20 === 0) yield;
@@ -78,14 +78,13 @@ function* arrange(ctx, data, tracks) {
     const row = { key: fillKey([x0, y0, x1, y1]), bays, dx, dz, nx, nz, lx, lz, long, wide, step, half, lined };
     rows.push(row);
     for (const q of split(row).flatMap(quadsOf)) {
-      if (!q.open) continue;
       const xs = [q[0], q[2], q[4], q[6]], zs = [q[1], q[3], q[5], q[7]];
-      mouths.insert(q, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
+      for (const grid of q.open ? [laid, mouths] : [laid]) grid.insert(q, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
     }
   }
   const quay = quayGround(ctx);
   for (const q of quay) mouths.insert(q, Math.min(q[0], q[2], q[4], q[6]), Math.min(q[1], q[3], q[5], q[7]), Math.max(q[0], q[2], q[4], q[6]), Math.max(q[1], q[3], q[5], q[7]));
-  return { rows, quay, bare: onSkanstorget, mouth: (x, z) => onKungstorget(x, z) || mouths.at(x, z).some((q) => pointInRing(x, z, q)) };
+  return { rows, quay, bare: onSkanstorget, on: within(laid), mouth: (x, z) => onKungstorget(x, z) || within(mouths)(x, z) };
 }
 
 /** Rails on the ground, for trams and trains. */
