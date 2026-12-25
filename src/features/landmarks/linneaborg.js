@@ -61,9 +61,9 @@ function hood(f, x, z, n, y, r, back, face, d = 0.1) {
 }
 
 /** Steep slopes to TOP and flatter ones to the RIDGE. Over the walls numbered `gables`, to a neighbour, it ends in a gable, or runs on where `open` is one of them.
- * The edge stays inside the walls numbered `tucked`, which the turret hides. */
+ * The corners numbered `tucked` stay inside the walls, where the turret hides them. */
 function mansard(p, f, ring, gables, open, hex, tucked = []) {
-  const E = edges(ring), at = (d) => inner(E, E.map((_, i) => (gables.includes(i) ? 0 : tucked.includes(i) ? Math.max(d, 0.2) : d))), lip = at(-0.4), mid = at(1.7), up = at(3.4), V = ([x, z], y) => [x, y, z];
+  const E = edges(ring), at = (d) => inner(E, E.map((_, i) => (gables.includes(i) ? 0 : d))), hidden = at(0.2), lip = at(-0.4).map((v, i) => (tucked.includes(i) ? hidden[i] : v)), mid = at(1.7), up = at(3.4), V = ([x, z], y) => [x, y, z];
   for (const [r, q, y0, y1] of [[lip, mid, EAVE - 0.02, TOP], [mid, up, TOP, RIDGE]]) E.forEach(({ n }, i) => {
     if (i === open) return; const j = (i + 1) % ring.length, gable = gables.includes(i);
     f.quad(gable ? WALL : hex(i), V(r[i], y0), V(r[j], y0), V(q[j], y1), V(q[i], y1), [n[0], gable ? 0 : 1, n[1]]);
@@ -79,7 +79,7 @@ function shell(f, drop, ring) {
 /** The round bay on a street corner with three iron balconies and an attic of its own; ends in an eight-sided red bell roof, whose top is returned. */
 function turret(p, f, c, r = 3.15) {
   const A = around(p, c, 16), H = 20.3, nn = [c.n[0], 0, c.n[1]];
-  A.stack([[2.1, 3.0], [r + 0.05, 3.75]], LIGHT); f.walls(A.ring(r), 3.75, H, WALL); for (const [y0, y1, d, h] of [[3.75, 4.12, 0.22, LIGHT], [7.45, 7.6, 0.07, TRIM], [10.85, 10.98, 0.05, TRIM], [14.1, 14.4, 0.16, LIGHT], [16.95, 17.08, 0.08, LIGHT], [17.38, 17.7, 0.34, LIGHT], [H - 0.35, H - 0.18, 0.14, LIGHT], [H - 0.18, H, 0.3, LIGHT]]) f.band(A.ring(r), y0, y1, d, h);
+  A.stack([[2.1, 3.0], [r + 0.05, 3.75]], LIGHT); f.walls(A.ring(r), 3.75, H, WALL); for (const [y0, y1, d, h] of [[3.75, 4.12, 0.22, LIGHT], [7.45, 7.6, 0.07, TRIM], [10.85, 10.98, 0.05, TRIM], [14.1, 14.4, 0.16, LIGHT], [16.95, 17.08, 0.08, LIGHT], [17.38, 17.73, 0.34, LIGHT], [H - 0.35, H - 0.18, 0.14, LIGHT], [H - 0.18, H, 0.3, LIGHT]]) f.band(A.ring(r), y0, y1, d, h);
   A.faces(r, 0.2, (e, q, m) => {
     const F = front(f, e); if (q > 0.98 || (q > 0.6 && q < 0.8)) column(F, e.len / 2, q > 0.98 ? 1.02 : 0.92, true); teeth(f, e);
     f.block(...m, ...e.n, e.len, 17.7, H - 0.3, 0.05, LIGHT); if (q < 0.9 && q > 0.3) f.block(...m, ...e.n, 0.72, 18.3, 19.4, 0.1, BASE);
@@ -112,7 +112,7 @@ function south(p, f, drop) {
 }
 
 function north(p, f, drop) {
-  const all = edges(NORTH), [E, , C, , N] = all, F = front(f, E), G = front(f, N); shell(f, drop, NORTH); mansard(p, f, NORTH, [5, 10], 10, (i) => (i === 4 || i === 6 ? PALE : RED), [1, 2, 3]);
+  const all = edges(NORTH), [E, , C, , N] = all, F = front(f, E), G = front(f, N); shell(f, drop, NORTH); mansard(p, f, NORTH, [5, 10], 10, (i) => (i === 4 || i === 6 ? PALE : RED), [2, 3]);
   const low = ['window', 'shop', 'window']; COLUMNS.forEach((t, i) => { column(F, t, 1.05); ground(p, F, t, low[i % 3]); }); SIDE.forEach((t, i) => { column(G, t, 1.05); ground(p, G, t, i === 6 ? 'door' : i === 2 ? 'shop' : 'window'); });
   for (const [e, ts] of [[E, COLUMNS], [N, SIDE]]) for (const t of ts) hood(f, ...at(e, t), e.n, EAVE, 0.72, 1.7, LIGHT, 0.32);
   middle(p, f, F);
