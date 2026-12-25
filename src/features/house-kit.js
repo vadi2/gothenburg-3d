@@ -92,7 +92,6 @@ export function collect({ position: P, normal: N, aWall: W, aFac: F }, tests, wa
       w = { x0, z0, x1: x0 + ux * L, z1: z0 + uz * L, nx: N.getX(i) / l, nz: N.getZ(i) / l, L, H, base, style, parts: [],
         seed: F.getY(i) / 255, floors: Math.max(1, F.getZ(i)), door: ((flags >> DOOR_SHIFT) & 63) - 1 };
       known.set(key, w);
-      if (tests.some((test) => test(w))) walls.push(w);
     }
     // An entrance down at the ground is a strip with a base of its own (extrude.js): the wall is what stands round it. Only one strip of a wall that is cut up says where the door is.
     if (base < w.base - 0.05) continue;
@@ -100,6 +99,7 @@ export function collect({ position: P, normal: N, aWall: W, aFac: F }, tests, wa
     if (w.door < 0) w.door = ((flags >> DOOR_SHIFT) & 63) - 1;
     w.parts.push([u0, u1, look >> 4]);
   }
+  for (const w of known.values()) if (tests.some((test) => test(w))) walls.push(w);
 }
 
 /** What stands where on a wall: [{ name, matrix, color }]. The sums are those of the shader. */

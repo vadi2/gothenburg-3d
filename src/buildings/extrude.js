@@ -392,7 +392,7 @@ export const extruder = {
           const deep = (s) => t.setDepth(mh ? 0 : rough ? base - t.sink - ctx.heightAt(ax + dx * s, -ay - dy * s) : d0 + (d1 - d0) * s - t.sink);
           const gateAt = (s0, s1) => gates.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9);
           t.setCorners(outsideCorner(r, i), outsideCorner(r, k));
-          if (garage && !ri && doors?.includes(i)) t.setSink(Math.max(0, Math.min(1.5, ...[-0.4, 0, 0.4].map((s) => -soilIn(r)(i, 1)(s))))); // cars drive in at the ground, not at the floor of the house uphill
+          if (garage && !ri && doors?.includes(i)) t.setSink(Math.max(0, Math.min(2.5, ...[-0.4, 0, 0.4].map((s) => -soilIn(r)(i, 1)(s))))); // cars drive in at the ground, not at the floor of the house uphill
           const carved = look?.row && !ri && pairedWall(L); // dressRow() draws this wall, with balconies let into it
           for (let q = 0; q < cuts.length - 1 && !carved; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
