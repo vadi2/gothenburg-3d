@@ -1,0 +1,23 @@
+# Sahlgrenska: the hospital round Per Dubbsgatan
+
+Between x -655 and -120, z 2400 and 3010. **Written** = the city museum's *Kulturhistoriskt värdefull bebyggelse i Göteborg*, volume 1 part 2; **photo** = the city's
+aerial photos of 2021, 2023 and 2025 (Ortofoto, CC0), which show south fronts, north fronts and roofs (see [norra-guldheden.md](norra-guldheden.md)); **map** = the
+city's base map (Baskarta, CC0); a **guess** is marked. Looks: `src/buildings/districts/sahlgrenska.js`.
+
+- **The ward slab** (written: 1957 to 1958, more than 15 floors; drawn with 18, a guess). Measured in the photos: 141 × 12 m, from about -398,2743 to -285,2830. The north wall is pale yellow brick with
+  small windows, the south wall and the western end are red brick, the roof grey between white edges, a lift house in copper on top. Map: the edge of its roof lies 92.8 m above the sea,
+  the lift house 96.4 m, the ground 34 to 39 m, so it is 56 m high (its shadow of 2021 had given 63 m, too much). It was 62 m long before, in the same direction.
+- **Round it** (photo): wings of three to six floors under low copper roofs, eaves at 59.4 m (map), two later blocks to the south-west under white roofs that rise from 60.7 to
+  65.9 m (map), drawn flat.
+- **The pavilions of 1896 to 1906** (written): red brick. **The nurses' home of 1932** (written): red tiles with dormers.
+- **North of the street**: Göteborgs sjukhem of 1903 under slate, the institute for the disabled of 1912 and 1928 under steep tiles (written; roofs photo).
+- **Behind the hospital**, -410,2666: a low house under a pale roof, new since 2023 (photo and map). **Guess:** its walls.
+- **The car park with the helipad**, -605,2627 (`src/features/landmarks/per-dubb-car-park.js`). Written, in the board papers of the city's parking company
+  ([2018](https://goteborg.se/wps/PA_Pabolagshandlingar/file?id=20522), [2019](https://goteborg.se/wps/PA_Pabolagshandlingar/file?id=12809), [helipad and stair](https://goteborg.se/wps/PA_Pabolagshandlingar/file?id=16947)):
+  the brick front came loose and was to be replaced by an open screen of rust-red weathering steel and some bright steel, with a stair outside. Base map: edge of the roof 53.1 m above the sea, the deck 55.5 m, the
+  street 38.4 m. Photo of 2025: the nine-sided deck, its rings, cross and H, the bays, two stair houses. **Guess:** how the bars are spaced, four floors below the roof, the way in, the stair's flights.
+- **The dental school**, -484,2498: three wings round a lower middle with rows of lanterns on a dark roof (photo; map: the western and eastern wings 27.3 m high, the northern one 21.1 m on higher ground). **Guess:** the middle's height, 23 m, and the walls.
+- **Cut along their roofs** in `pipeline/blocks/sahlgrenska.py` (map; each piece with the height of its own edge): the central complex, -329,2800, one block of 22.6 m before, in 15 pieces of 3.3 to 24.2 m;
+  the old pavilion on the hill, -607,2720 (28.3 m with parts of 6.1 and 9.1 m, was 6.9 m all over); clinical pathology, -187,2652 (16.7 m, low parts of 4.2 to 10.5 m); -232,2704. The planted roof at -210,2611 lies 1.9 m above the ground, it was 9.2.
+- **Cut along their roofs** in `pipeline/blocks/anggarden.py` (photo and map): the cancer clinic at -276,2640, the pavilion at -554,2725, the old institution at -625,2465.
+- **Guess:** the walls of most later houses, floors of the wings.
