@@ -29,6 +29,7 @@ import { bendRails, trackEnds } from '../core/rail-curve.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { DROP, lowWater, pileFoot } from '../core/low-water.js';
 import { atSteps, drawSteps } from '../bridges/water-steps.js';
+import { drawPillarQuay, drawPillars, drawPosts, FRONT, KERB, pillarQuay, POST_ITEMS, POST_RADIUS } from '../bridges/pillar-quays.js';
 import { onNewEdge } from '../landmarks/flood-wall.js';
 import { drawFlushEdge, PROUD } from '../bridges/flush-edge.js';
 import { drawBank, drawTownWall, planMoat } from '../bridges/moat.js';
@@ -192,6 +193,8 @@ export default {
     ctx.materials.near('rubble', (x, z) => moat.some((e) => Math.abs(e.mx - x) < 100 && Math.abs(e.mz - z) < 100));
     const quaysFrom = structure.n; // from this quad on it is quays, no bridges
     drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts, stones);
+    drawPillars(structure, (x, z) => lowWater(ground(x, z)));
+    drawPosts(structure, ground);
     drawPlankDecks(structure, ground);
     const dock = lowWater(ground(-2101, 380));
     drawLedge(structure, ground, dock, dock - 0.45);
@@ -200,7 +203,7 @@ export default {
     const river = lowWater(ground(-1935, 440));
     drawSlipway(structure, ground, river, river - 0.45);
     ctx.addCollider(Float64Array.from(BEAM_RING), 'sunk'); // low: the camera sees over it
-    for (const [items, r] of [[KERB_ITEMS, 0.18], [FENCE_ITEMS, 0.03]]) ctx.posts.push({ kind: 'fence', items, shade: [], parts: ({ half: [x, z] }) => [[-x, -z, x, z, r]] });
+    for (const [items, r] of [[KERB_ITEMS, 0.18], [FENCE_ITEMS, 0.03], [POST_ITEMS, POST_RADIUS]]) ctx.posts.push({ kind: 'fence', items, shade: [], parts: ({ half: [x, z] }) => [[-x, -z, x, z, r]] });
     drawEdges(shore, structure, chains, granitePosts, tubePosts, COPING, (x, z) => !!deckAt(x, z) || platforms.at(x, z) !== null || holeAt(x, z) !== null || byShed(x, z) || inCorner(x, z));
     const low = lowWater(ground(EDGE[0], EDGE[1] - 1));
     drawCorner(structure, ground, low, low - 0.45);
@@ -1277,7 +1280,7 @@ function hideTowerBlocks(ctx, g) {
 const COPING = 0.35; // m, top of a quay wall above the street
 
 function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, stones) {
-  const IN = 0.12, OUT = 0.5, BANK = 1.9; // BANK: m a natural bank reaches out into the water
+  const IN = FRONT, OUT = 0.5, BANK = 1.9; // BANK: m a natural bank reaches out into the water
   // Where two walls meet they share a mitre, or a slit would gape at the corner: per metre off the wall, x and z.
   const key = (x, z) => `${Math.round(x * 20)},${Math.round(z * 20)}`, starts = new Map(), ends = new Map();
   const all = [...shore.edges, ...shore.beyond], near = shore.edges.length;
@@ -1318,6 +1321,14 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
           structure.quad(x + p * top, h + 0.02, z + q * top, x - p * BANK, foot + 0.2, z - q * BANK, x, foot, z, x, foot, z, 'earth');
           structure.slope(0.5, 1);
         }
+        continue;
+      }
+      const pillared = e.edge === 'deck' && pillarQuay(e.mx, e.mz);
+      if (pillared) {
+        const beyond = [!k && ends.get(key(ax, az)), k === n - 1 && starts.get(key(bx, bz))].map((o) => o && !pillarQuay(o.mx, o.mz));
+        drawPillarQuay(structure, pillared, [[ax, az], [bx, bz]], [[pa, qa], [pb, qb]], e.g, lowWater(e.g), edgeTop, beyond, [FRONT, OUT]);
+        run += l / n;
+        if (run > 20) { run = 0; bollards.push(ax + e.nx * 0.3, e.g + KERB, az + e.nz * 0.3, 1); }
         continue;
       }
       if (e.edge === 'deck') {
