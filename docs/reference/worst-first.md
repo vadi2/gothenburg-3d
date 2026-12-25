@@ -8,7 +8,7 @@ Fixed one? Say so in your PR; I check and strike it here.
 The area follows the division in CLAUDE.md ("Who builds which house"). New rows take a free number, so numbers do not move and the order is rough.
 House numbers are those on 62f6bc7f and shift ([README](README.md)); **the coordinates decide**.
 
-Compared from the same positions in Standard. In Cinematic none of the rows now in the table has been compared yet.
+Compared from the same positions in Standard. In Cinematic only row 98 has been compared so far (the same faults).
 
 **By session**, each in the order to take them: **T39** 77, 78, 79 · **T40** 91 (with T23), 84, 82, 83 · **T47** 100, 101, 76, 66 and the two houses at Linnéplatsen below · **T41** 61, 93, 24, 30, 62 · **T43** 86, 85, 54 · **T48** 98, 99, 88 (with T08) · **T23** 96, 80 (77 and 85 if T39 and T43 don't) · **T08** 88 · **T01** 81 (the rock's colour), 94 (rock), 51, 45 (the rock's colour), 67 (wall, rock) · **T02** 97 (crowns), 81, 95, 54 (the bushes) · **T46** 91 (path, hill), 81, 94, 95, 53, 60, 67 · **T42** 94 (the fence), 70 (a) · **T28** 28 · **T36** 92, 13 · **T17** 41 · **T18** 39 · **T09** 94 (the tower) · **T16** 97 (ground beside the walk) · **T49** 97, 11.
 
