@@ -60,16 +60,16 @@ The same two sources, and for Olofshöjd the text of the city's plan of 2016 (on
 | East side of the same block (1262, 1358) | orange to the street, mauve to the court |
 | Eastern row (1422, 1781), (1431, 1800), (1438, 1817) | on the court side a flat-topped attic of 5 m and one of 2.4 m a house, 11 m on the last, which has four dormers to the street |
 | Southern row (1406, 1857), (1424, 1848) | on the court side two and three flat-topped attics, 3.6 to 9 m wide; four narrow dormers a house to the street |
-| Northern row and the bend (1375, 1757), (1405, 1760) | dark to the street, pink to the court; two wide dormers on the first, about seven on the second (not built: the outline bends) |
+| Northern row and the bend (1375, 1757), (1405, 1760) | dark to the street, pink to the court; two wide dormers on the first, seven to the street on the second (the game spreads as many over both sides) |
 | Western row (1200, 1440), (1201, 1460), (1202, 1481) | orange and brown to the street with three to five narrow dormers a house; red, blue-grey and red sheet to the yards |
-| South end (1247, 1514), (1268, 1511), (1287, 1503), (1188, 1513) | a steep edge of grey sheet about 2.4 m wide along the street, brown, red and slate-grey behind it. The wing (1243, 1498) has an ordinary ridge roof, brown |
+| South end (1247, 1514), (1268, 1511), (1287, 1503), (1188, 1513) | a steep edge of grey sheet or slate about 2.4 m wide along the street, brown, red and slate-grey behind it. The wing (1243, 1498) has an ordinary ridge roof, brown |
 | Clinic (1261, 1728) | a low pyramid of grey sheet, eaves 7.9 m above the ground; OpenStreetMap: once a chapel, brown brick |
 | House (1318, 2262) | eaves 49.8 m above the sea, 7.7 m above the ground downhill and 2 m uphill |
 | Canopy (1485, 1896) | open pale roof along the brick slab, 3.5 m high; the game had a closed box of 9 m |
 
 **Not yet:** the felt of the point falls to the court in the same slope as the tiles, and has a dormer there.
 
-**Guessed:** the sheet edge at the south end runs along the courts too in the game, and rises 2.8 m; the walls there keep the map's colours. How steep the tiles are and the number of their dormers, the clinic's windows.
+**Guessed:** the sheet edge at the south end runs along the courts too in the game, and rises 2.8 m; the walls of (1268, 1511) and (1287, 1503). Those of the two corner houses are from a street photo, [Korsvägen](korsvagen-liseberg-orgryte.md). How steep the tiles are and the number of their dormers, the clinic's windows.
 
 **Doors.** 74 on 34 houses are mapped in OpenStreetMap (`pipeline/entrances.py`, read on 25 December). On the five slabs by Eklandagatan, in ten houses of its rows and at (1474, 1927) they are guessed, in
 `entrances.js`: on the long wall that has a path along it, or towards street and yard.

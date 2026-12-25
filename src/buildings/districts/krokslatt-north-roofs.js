@@ -12,13 +12,13 @@ export const LOOKS = {
   slopeWhiteDarkTwoTone: twoTone(SLOPE.slopeWhiteDark, '#a8706a', [-1e5, 2278]),
   eklaRenderTwoTone: twoTone(EKLANDAGATAN.eklaRender, '#a07d78', [-1e5, 1358]),
   eklaBlockPaleYard: twoTone(EKLANDAGATAN.eklaBlock, '#947870', [1390, 1e5]),
-  eklaBlockPinkYard: twoTone(EKLANDAGATAN.eklaBlock, '#986060', [31400, 1e5]),
+  eklaBlockPinkYard: twoTone({ ...EKLANDAGATAN.eklaDormers, dormers: 2 }, '#986060', [31400, 1e5]), // 17 degrees east of south, so that the short slope towards the next house is not pink
   eklaBlockBlueYard: twoTone(EKLANDAGATAN.eklaBlock, '#66727f', [-1e5, 1460]),
   eklaBlockRedYard: twoTone(EKLANDAGATAN.eklaBlock, '#80423f', [-1e5, 1460]),
 };
-// [x, z, the end of the look's name if it is not TwoTone]
+// [x, z, look]; without a look: the one the house has, with 'TwoTone' behind its name
 const TWO_TONE = [[1314, 1923], [1304, 1956], [1293, 1990], [1435, 2278], [1262, 1358],
-  [1375, 1757, 'PaleYard'], [1405, 1760, 'PinkYard'], [1201, 1460, 'BlueYard'], [1200, 1440, 'RedYard'], [1202, 1481, 'RedYard']];
+  [1375, 1757, 'eklaBlockPaleYard'], [1405, 1760, 'eklaBlockPinkYard'], [1201, 1460, 'eklaBlockBlueYard'], [1200, 1440, 'eklaBlockRedYard'], [1202, 1481, 'eklaBlockRedYard']];
 
 // Heights of the eaves by the south of Eklandagatan, in dm: the city's base map less the ground beside the house; the map's are up to a floor or two off.
 const HEIGHTS = [
@@ -76,7 +76,7 @@ export function settle(buildings) {
     const height = houseAt(HEIGHTS, ring)?.[2], roof = roofs.get(`${Math.round(x)},${Math.round(z)}`);
     if (height && b.g) b.h = b.e = height; // both: see isMeasured()
     const second = houseAt(TWO_TONE, ring);
-    if (second?.[2]) b.look = `eklaBlock${second[2]}`;
+    if (second?.[2]) b.look = second[2];
     else if (second && LOOKS[`${b.look}TwoTone`]) b.look += 'TwoTone';
     if (!roof) continue;
     const [colour, gables] = roof;
