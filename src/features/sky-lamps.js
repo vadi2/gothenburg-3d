@@ -148,10 +148,11 @@ function glow(THREE, ctx, lights, uniforms, first) {
         float dist = distance(cameraPosition, at);
         vA = (1.0 - smoothstep(fade * 0.5, fade, dist)) * handedOver(at.xz);
         vec2 o = position.xz * (${POOL.toFixed(1)} + 3.0 * aloft);
-        vHigh = at.y + dot(o, slope) - uLitBase;
+        vec3 spot = at + vec3(o.x, dot(o, slope), o.y);
+        vHigh = spot.y - uLitBase;
         // Lamps too far away to matter collapse to nothing and cost no pixels.
         gl_Position = vA <= 0.0 ? vec4(2.0, 2.0, 2.0, 1.0)
-          : projectionMatrix * viewMatrix * vec4(at + vec3(o.x, dot(o, slope), o.y), 1.0);
+          : projectionMatrix * viewMatrix * vec4(spot, 1.0);
       }`,
     fragmentShader: /* glsl */`
       uniform float night, aloft; varying vec2 vP; varying float vA, vHigh;
@@ -160,10 +161,10 @@ function glow(THREE, ctx, lights, uniforms, first) {
         float f = max(0.0, 1.0 - dot(vP, vP));
         #ifdef FROM_ABOVE
           gl_FragColor = castLight(vec3(1.0, 0.61, 0.3) * 3.5 * pow(f, 2.0) * vA * night, vHigh);
-          return;
+        #else
+          // From the air the light of a row of lamps runs together: a flatter curve does that with fewer pixels than larger pools.
+          gl_FragColor = vec4(1.0, 0.70, 0.38, pow(f, 2.0 - 0.5 * aloft) * (0.34 + 0.04 * aloft) * vA * night);
         #endif
-        // From the air the light of a row of lamps runs together: a flatter curve does that with fewer pixels than larger pools.
-        gl_FragColor = vec4(1.0, 0.70, 0.38, pow(f, 2.0 - 0.5 * aloft) * (0.34 + 0.04 * aloft) * vA * night);
       }`,
   }));
 

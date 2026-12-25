@@ -11,22 +11,20 @@ const AHEAD = 60;               // m from the camera to the middle, the way it l
 const HIGH = [35, 70];          // m of the camera above the ground over which it all goes back to sheets
 
 // Shared by all materials: three.js copies vectors for each of them, but hands on a typed array as it is, and this texture is its own copy.
-const place = new Float32Array(4); // west and south edge (m), 1 / SIZE, height that heights count from
-const on = new Float32Array(1);
+const place = new Float32Array(4); // west and south edge (m), 0..1 how much is handed over, height that heights count from
 const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
 target.texture.clone = () => target.texture;
 target.texture.isRenderTargetTexture = false; // or three.js would give the materials no texture at all
 for (const name of ['lambert', 'phong', 'standard', 'physical', 'toon']) {
-  Object.assign(THREE.ShaderLib[name].uniforms, { groundLight: { value: target.texture }, groundLightPlace: { value: place }, groundLightOn: { value: on } });
+  Object.assign(THREE.ShaderLib[name].uniforms, { groundLight: { value: target.texture }, groundLightPlace: { value: place } });
 }
 THREE.ShaderChunk.lights_pars_begin = /* glsl */`
 uniform sampler2D groundLight;
 uniform vec4 groundLightPlace;
-uniform float groundLightOn[ 1 ];
 /** at: in the city, m. facing: which way the surface looks. */
 vec3 lightOnGround( vec3 at, vec3 facing ) {
   vec2 spot = at.xz + facing.xz; // a wall has the light of the ground a metre in front of it
-  spot = vec2( spot.x - groundLightPlace.x, groundLightPlace.y - spot.y ) * groundLightPlace.z;
+  spot = vec2( spot.x - groundLightPlace.x, groundLightPlace.y - spot.y ) / ${SIZE.toFixed(1)};
   if ( spot != clamp( spot, 0.0, 1.0 ) ) return vec3( 0.0 );
   vec4 light = textureLod( groundLight, spot, 0.0 );
   float up = at.y - groundLightPlace.w - light.a / max( light.r + light.g + light.b, 1e-4 );
@@ -35,7 +33,7 @@ vec3 lightOnGround( vec3 at, vec3 facing ) {
 }
 ${THREE.ShaderChunk.lights_pars_begin}`;
 THREE.ShaderChunk.lights_fragment_begin += `
-if ( groundLightOn[ 0 ] > 0.0 ) {
+if ( groundLightPlace.z > 0.0 ) {
   mat3 cityAxes = mat3( viewMatrix ); // v * M turns back
   reflectedLight.directDiffuse += lightOnGround( cameraPosition + geometryPosition * cityAxes, geometryNormal * cityAxes ) * BRDF_Lambert( material.diffuseColor );
 }`;
@@ -82,13 +80,13 @@ export function installGroundLight(ctx) {
   eye.rotation.x = -Math.PI / 2;
   ctx.onUpdate(() => {
     const share = sky.lamps > 0.02 ? 1 - THREE.MathUtils.smoothstep(overGround(ctx), ...HIGH) : 0;
-    round.value.z = on[0] = share;
+    round.value.z = place[2] = share;
     if (!share) return;
     camera.getWorldDirection(way).setY(0).normalize().multiplyScalar(AHEAD).add(camera.position);
     const x = Math.round(way.x / texel) * texel, z = Math.round(way.z / texel) * texel; // whole pixels, or it would shimmer
     round.value.set(x, z, share);
     base.value = camera.position.y;
-    place.set([x - SIZE / 2, z + SIZE / 2, 1 / SIZE, camera.position.y]);
+    place.set([x - SIZE / 2, z + SIZE / 2, share, camera.position.y]);
     eye.position.set(x, camera.position.y, z); eye.updateMatrixWorld();
     for (const [mesh, twin] of twins) {
       twin.visible = mesh.visible && mesh.parent.visible;

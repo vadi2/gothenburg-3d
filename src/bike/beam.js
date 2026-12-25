@@ -3,7 +3,7 @@
 // adding one would recompile every material in the city at dusk. It throws no shadows. By day it costs one comparison.
 import * as THREE from 'three';
 
-export const FAR = 20; // m that the beam reaches
+const FAR = 20; // m that the beam reaches
 const HALF_WIDTH = [0.7, 0.42]; // m at the lamp, and more with every metre
 
 // Shared by all materials: three.js copies vectors for each of them, but hands on a typed array as it is.

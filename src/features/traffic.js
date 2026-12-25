@@ -1629,9 +1629,9 @@ function createLights(ctx, lampsOf) {
       vec2 p = kind.x < 0.5 ? vec2(position.x * 7.0, (position.y * 0.5 + 0.5) * 20.0) : vec2(position.x * 2.6, (position.y * 0.5 + 0.5) * 4.5);
       vP = p;
       vLight = vec4(lamp.x, lamp.w, kind.x, 0.0);
-      vec4 mv = viewMatrix * instanceMatrix * vec4(p.x, 0.07 + (kind.x < 0.5 ? rise() : 0.0), lamp.z + (kind.x < 0.5 ? p.y : -p.y), 1.0);
+      vec4 spot = vec4(p.x, 0.07 + (kind.x < 0.5 ? rise() : 0.0), lamp.z + (kind.x < 0.5 ? p.y : -p.y), 1.0), mv = viewMatrix * instanceMatrix * spot;
       vLight.y *= (1.0 - smoothstep(180.0, 320.0, -mv.z)) * handedOver(instanceMatrix[3].xz);
-      vHigh = (instanceMatrix * vec4(p.x, 0.07 + (kind.x < 0.5 ? rise() : 0.0), lamp.z + (kind.x < 0.5 ? p.y : -p.y), 1.0)).y - uLitBase;
+      vHigh = (instanceMatrix * spot).y - uLitBase;
       gl_Position = projectionMatrix * mv;`, `
       float z = vP.y;
       if (vLight.z < 0.5) {

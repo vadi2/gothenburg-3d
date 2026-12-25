@@ -356,9 +356,8 @@ vHall = step(1000.0, abs(room));
         .replace('#include <map_fragment>', '').replace('#include <color_fragment>', 'diffuseColor.rgb = shopRoom();');
     };
     // Light falling out of the windows onto the pavement: additive, drawn only after dark and close by.
-    const spillLamps = { value: 0 };
     const spillMat = new THREE.ShaderMaterial({
-      name: 'shop-light', uniforms: { ...HANDOVER, shopShuts: shuts, uLamps: spillLamps }, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false,
+      name: 'shop-light', uniforms: { ...HANDOVER, shopShuts: shuts, uLamps: { value: 0 } }, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false,
       polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
       vertexShader: `attribute vec3 color; attribute float hours, stays; varying vec3 vLight; varying float vHigh;
         ${AWAY_PARS}
@@ -449,7 +448,7 @@ vHall = step(1000.0, abs(room));
       const c = ctx.camera.position, night = ctx.sky?.night ?? 0, lamps = ctx.sky?.lamps ?? 0, hour = ctx.sky?.time ?? 12;
       glow.value = 0.4 + 0.75 * lamps;
       HOURS.forEach((h, i) => shuts.value.setComponent(i, shutAt(h, hour)));
-      spillLamps.value = lampMat.uniforms.lamps.value = lamps;
+      spillMat.uniforms.uLamps.value = lampMat.uniforms.lamps.value = lamps;
       sky.value.setRGB(0.5, 0.62, 0.78).multiplyScalar(Math.max(0.02, 1 - night));
       let next = null, nd = VISIBLE;
       for (const t of tiles.values()) {
