@@ -106,3 +106,7 @@ Both seen from above in the city's photo of 2025: the bent home at 4316,-1246 ha
 ## Not done
 - The solar panels on the bent home, 3972,-1520: the game lays them only on a straight roof.
 - Yellow-brown chimneys instead of red ones, the course of slanted bricks under the eaves, the stone round the shops and the arcade on the square.
+
+## Asphalt round the works and the flats by the railway (4000 to 4250, -1995 to -1850)
+[A]: asphalt round both works (4060,-1940; 4095,-1965) with bays on the south side of the first, the northern half of the long car park beside the rails, a car park before the flats at 4215,-1930, two paved forecourts at the ends of
+the houses (4106,-1900; 4080,-1868). How many cars stand there is by eye.
