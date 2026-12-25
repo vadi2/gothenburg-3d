@@ -27,7 +27,7 @@ export const RING_BOXES = [[2646.7, 3012.3, 2648.7, 3019, 7], [2653.9, 3019.8, 2
 
 /** For BESIDE in features/pitches.js; the later is seen. */
 export const RING_GROUND = [
-  ['slab', LARGE], ['slab', PAVILION], ['slab', SMALL], ['turf', [[2636.4, 3010.3], [2644.4, 3007.5], [2644.8, 3019.7], [2638.1, 3017]]], ['grit', GRAVEL], ...RING_BEDS.map((ring) => ['mud', ring]),
+  ['slab', LARGE], ['slab', PAVILION], ['slab', SMALL], ['turf', [[2636.4, 3010.3], [2644.4, 3007.5], [2644.8, 3019.7], [2638.1, 3017]]], ['court', GRAVEL], ...RING_BEDS.map((ring) => ['mud', ring]),
   ['court', [[2632.5, 2933.5], [2638, 2933.5], [2639, 2936], [2635.5, 2938.3], [2633.5, 2936.5]]],
   ...RING_PLAY.map(([x, z, r]) => ['rubber', Array.from({ length: 16 }, (_, k) => [x + r * Math.cos((k * Math.PI) / 8), z + r * Math.sin((k * Math.PI) / 8)])]),
 ];
