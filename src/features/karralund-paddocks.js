@@ -18,11 +18,7 @@ export default {
       g.setAttribute('color', new Float32BufferAttribute(Array.from({ length: g.attributes.position.count }, () => c).flat(), 3));
       parts.push(g);
     };
-    /** Nobody rides through a box round x, z. */
-    const block = (x, z, rot, long, deep) => {
-      const c = Math.cos(rot), s = Math.sin(rot);
-      ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([a, b]) => { const u = (a * long) / 2, v = (b * deep) / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark');
-    };
+    const solid = []; // { x, z, rot, len }: what nobody rides through. As posts, not colliders: a bike would jump over a wall this thin, and the camera would not look through it
     const place = (name, build) => {
       parts = [];
       build();
@@ -41,7 +37,7 @@ export default {
           const low = ctx.heightAt(...from), rise = ctx.heightAt(...to) - low, wide = long / n;
           post(...to);
           for (const y of RAILS) add(Math.hypot(wide, rise), 0.12, 0.04, y === RAILS.at(-1) ? TOP : WOOD, x, low + rise / 2 + y, z, rot, Math.atan2(rise, wide));
-          block(x, z, rot, wide, 0.1);
+          solid.push({ x, z, rot: Math.atan2(bx - ax, bz - az), len: wide });
         }
       }
     };
@@ -52,9 +48,10 @@ export default {
         const y = ctx.heightAt(x, z), [long, high] = JUMP;
         for (const side of [-1, 1]) add(0.1, 1.1, 0.5, STRIPES[0], x + (side * long) / 2, y + 0.55, z, 0);
         for (let k = 0; k < 6; k++) add(long / 6, 0.1, 0.1, STRIPES[k % 2], x + ((k - 2.5) * long) / 6, y + high, z, 0);
-        block(x, z, 0, long + 0.1, 0.3);
+        solid.push({ x, z, rot: Math.PI / 2, len: long + 0.1 });
       }
     });
     place('paddocks', () => FENCES.paddocks.forEach(fence));
+    ctx.posts.push({ kind: 'fence', items: solid, parts: ({ len }) => { const a = Math.max(0, len / 2 - 0.1); return [[0, -a, 0, a, 0.05]]; } });
   },
 };

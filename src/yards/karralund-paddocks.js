@@ -6,7 +6,7 @@ export const FENCES = {
   // the ground of sand, open where one rides in; then the five pens west of it
   ground: [
     [[3521.6, 906.5], [3520.8, 906.5], [3523.1, 967.4], [3544.8, 967.4], [3542.5, 906.4], [3539.2, 906.4]],
-    [[3533.2, 906.5], [3524.6, 906.5]],
+    [[3533.2, 906.5], [3525, 906.5]],
     [[3508.1, 906], [3515.7, 906], [3516, 912], [3508.5, 912], [3508.1, 906]],
     [[3508.6, 914], [3516.2, 914], [3516.9, 924.8], [3509.3, 924.8], [3508.6, 914]],
     [[3509.5, 927], [3517, 927], [3517.7, 937.5], [3510.2, 937.5], [3509.5, 927]],
@@ -25,6 +25,7 @@ export const FENCES = {
 export const JUMPS = [[3525.4, 930], [3525.6, 937], [3525.9, 944.1]]; // poles across the way of the horses, 3.8 m long
 
 const NEAR = 2.2, ROUND = [3500, 320, 3645, 970]; // m; the box they all lie in, [x0, z0, x1, z1]
-const LINES = [...FENCES.ground, ...FENCES.paddocks].flatMap((line) => line.slice(1).map((to, i) => [...line[i], ...to]));
+const GATE = [3533.2, 906.5, 3539.2, 906.4]; // open: nothing of the survey's fence stays in it
+const LINES = [GATE, ...FENCES.ground, ...FENCES.paddocks].flatMap((line) => line.slice(1).map((to, i) => [...line[i], ...to]));
 /** Does one of these fences stand here? The city's survey has some of them too, a little beside: yards/place.js leaves those out. */
 export const byRails = (x, z) => x > ROUND[0] && z > ROUND[1] && x < ROUND[2] && z < ROUND[3] && LINES.some((l) => distSqToSegment(x, z, ...l) < NEAR * NEAR);
