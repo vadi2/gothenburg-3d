@@ -8,7 +8,7 @@ import { inReal, REAL } from '../core/beyond-edge.js';
 import { inflate } from '../core/unpack.js';
 import { heightField } from '../core/height-field.js';
 import { rng } from '../core/geo.js';
-import { Grid } from '../core/spatial.js';
+import { Table } from '../core/spatial.js';
 import { roadWidth } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
 import { carParks } from '../traffic/car-park-ground.js';
@@ -41,6 +41,7 @@ const BUILT = [
   [-4322, 1175, -3970, 1720], [-4250, 1060, -3970, 1175], // Rya, pipeline/rya.json and rya-harbour.js
   [-4745, 985, -4322, 1270], [-4322, 985, -4225, 1175], // its sewage works and the workshops beside them, rya-sewage.json and .js
   [-4800, 1270, -4322, 1860], // its power station, rya-works.json and .js
+  [-5005, 2500, -4500, 2950], [-4766, 2930, -4500, 3130], // nya-varvet.json
   [-4500, -3200, -2600, 700], [-4000, 4480, -1480, 4860],
   [3700, 200, 4760, 2500]]; // x0, z0, x1, z1, m: here every house is in buildings.json, see STRIPS in pipeline/beyond_edge.py ...
 const ACROSS = [[-4497, -2369, 2], [-4464.5, -2334, 2], [-1984.5, 4850.5, 2]]; // ... but two that stand across an edge: x, z, m around, of the boxes of theirs in there
@@ -288,13 +289,14 @@ const GARDENS = [[-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0
 const byGardens = (x, z) => GARDENS.some((area) => inside(area, x, z));
 /** Gives a function: does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them. */
 async function farLines(data, out, pause) {
-  const spots = new Grid(8), near = ([x, z]) => { const d = out(x, z); return d > 0 && (d < NEARBY || byGardens(x, z)) && !inRealStreets(x, z); };
+  const spots = new Table(8, 3), near = ([x, z]) => { const d = out(x, z); return d > 0 && (d < NEARBY || byGardens(x, z)) && !inRealStreets(x, z); };
   for (const [s, kind, mapped] of mappedLines(data)) {
     if (s % 200 === 199) await pause();
     if (!mapped.some(([x, z]) => out(x, z) < 3 * NEARBY || byGardens(x, z))) continue; // points of a straight road can be far apart
-    for (const p of dense(mapped, 1)) if (near(p)) spots.insert([...p, data.widths[kind] / 2 + 0.8], ...p, ...p);
+    for (const p of dense(mapped, 1)) if (near(p)) spots.add(...p, data.widths[kind] / 2 + 0.8);
   }
-  return (x, z) => near([x, z]) && spots.near(x, z, 7).some(([a, b, r]) => Math.hypot(a - x, b - z) < r);
+  const { data: d } = spots;
+  return (x, z) => near([x, z]) && spots.near(x, z, 7).some((o) => Math.hypot(d[o] - x, d[o + 1] - z) < d[o + 2]);
 }
 
 const inRealStreets = (x, z) => REAL_STREETS.some((area) => inside(area, x, z));
