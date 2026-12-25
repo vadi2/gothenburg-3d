@@ -27,15 +27,15 @@ Numbers such as 53-2 stay with their row.
 - **T55:** 55-15 to 55-17, 54-20, 54-30, 55-21 · **T66:** 66-1, 66-2, 66-4, 66-5
 - **T56:** 56-25 to 56-27 · **T67:** 67-6, 67-11, 67-12 · **T68:** 68-4; T67's is 68-6
 - **T57:** 57-5, 57-21, 57-23, 57-24 · **T69:** none but one roof in 69-4 · **T70:** 69-4, 70-2, 70-3, 70-5, 70-7, 70-9 to 70-12
-- **T72:** 72-1, 72-5 to 72-9, 72-11 to 72-18 · **T73:** 73-16 · **T74:** 74-3 to 74-7
+- **T72:** 72-13 · **T73:** 73-16 · **T74:** 74-3 to 74-7
 
 ## The eight to start with
 
 1. **70-11**, 70-9 and 70-12: the last boxes west and south of Grimmered; low homes stand as blocks of four to five floors at -4450,4020; villas and a school, -4300,2960 (T70)
 2. **62-1** and 63-6: the last boxes south of Toltorp, x 880 to 1370, z 4140 to 4440 (T62, T63)
 3. **56-26** and 56-27: lawn where the hospital's car parks, courts and lanes are, x 4960 to 5060, z -1500 to -1425, and round 4750,-1370 (T56)
-4. **72-7** The recycling works, bare paving where heaps and containers stand, 1068,-2080 (T72)
-5. **72-1** Brunnsboskolan's yard, lawn and bare asphalt where a pitch and play places are, 45,-2510 (T72)
+4. (72-7, the recycling works, is built; T58 fills this place)
+5. (72-1, Brunnsboskolan's yard, is built; T58 fills this place)
 6. **63-8** Krokslätts Parkgata, lawn where cars park on asphalt, x 1300 to 1690, z 3330 to 3530 (T63)
 7. **57-23** The ground round the hospital in Högsbo, lawn where asphalt and parking places are, -2170,4430 (T57)
 8. **66-2** The camping ground in Kärralund, two long gabled houses where four low dark ones stand, lawn where the pitches are, 3765,395 (T66)
@@ -45,7 +45,7 @@ Numbers such as 53-2 stay with their row.
 - **Gardens are one open lawn.** Villas and rows stand on grass that runs from house to house, with a tree here and there. Real: every plot closed by a hedge, wall or fence, and inside it
   shrubs, fruit trees, a terrace, a shed and a path. Seen in A in every district. Landala Egnahem has real gardens since #1502.
   Since #1172 the surveyed fences, walls and hedges stand in Grimmered, Högsbohöjd and Högsbotorp, since #1215 in Kålltorp and Torpa too, since #1485 in Krokslätt, but inside them there is still mostly bare lawn. #1322 adds drives and patios in T57's districts.
-- **School yards are bare.** Lawn or one sheet of asphalt. Real: asphalt with painted games, some trees, a sand pit (72-1, 53-25, 56-25).
+- **School yards are bare.** Lawn or one sheet of asphalt. Real: asphalt with painted games, some trees, a sand pit (53-25, 56-25).
 - **Long blocks have one roof.** Where a block consists of several houses, the real roof changes colour at every house wall. Right in Övre Johanneberg since #1366 (51-1).
 - **Dormers and roof terraces are missing** on flats and terraces; the roofs are plain slopes (53-24, 55-17, 63-2, 74-6).
 - **Car parks between houses are lawn** (54-20, 56-26, 57-23, 63-8, 67-12).
@@ -54,7 +54,7 @@ Numbers such as 53-2 stay with their row.
 
 Stand in A and are missing in the game. Place, area and eaves from M, as listed in #1187; each one looked up again in A and in the game's data. Those with a row number in brackets are part of that row.
 - **T52, T60, T61:** none left; all ten stand since #1493 and #1504.
-- **T53:** 2160,2580, 245 m², 6.4 m, dark, beside the road bridge; left out in #1269 because a street of the game runs through it
+- **T53:** 2160,2580, 245 m², 6.4 m, dark, beside the road bridge; left out in #1269 because a street of the game ran through it; that street now passes south of it, so it can be built
 - **T55:** none left; four stand since #1265, 2170,1814 since #1610.
 - **T51:** none left; both stand since #1366.
 - **T67:** none left
@@ -212,24 +212,11 @@ The villas inside the outline are as good as in T69's part. The largest differen
 
 Compared in `7c796217`, tile by tile from above. The villas, the terraces, the slabs by the square and the red blocks stand right, and their roofs have about the right colours.
 
-The strip north of z -2545 has real houses since #1541, all but one (72-9); until then it held the boxes of `outskirts.js`.
+The strip north of z -2545 has real houses since #1541; until then it held the boxes of `outskirts.js`.
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 72-1 | Brunnsboskolan, 78,-2518, and its yard | Asphalt, dark flat roof with solar panels (since #1541). The yard is empty, lawn in the west. | A green football pitch at 15,-2485; a round sand pit with climbing frames at 49,-2508, two circles of green rubber, 35,-2535 and 61,-2462, painted games, a running track of three lanes along the road. The roof has a low ridge with the panels on its south-west slope, and ends in the north-west in a wing with a white slope and a dark one. | A seen; walls not known | 90,-2430, 45 m up, yaw 0 |
-| 72-5 | The long house by the river, 1247,-1982 | Red boards all round, one pale blue-grey roof with long roof lights. | White walls. Dark grey roof with a blue-grey storey set back on it in the north; in the south three parts in steps, a broad white edge round each. | A seen (walls where they show on the south-west side) | 1230,-1920, 25 m up, yaw 10 |
-| 72-6 | 1161,-1906 | All white roof. | The large middle part dark grey; only the north-western and the south-eastern wing are white. | A seen | from above |
-| 72-7 | The recycling works, 1068,-2080, and the ground x 900 to 1200, z -2200 to -2040 | The hall ends at 1090 and a gap follows. Bare, cracked paving with tufts of grass, almost nothing on it. | The hall goes on, black and then grey, to the lower houses at 1140,-2050. Brown gravel; heaps of scrap and wood between concrete walls, many rows of blue and rust-red containers. | A seen | from above |
-| 72-8 | The yards inside the red blocks, for example -91,-2304 and 122,-2302 | Lawn with paths; three or four chimneys on a whole block. | A sand pit with play things and seats in the yards; a chimney every ten metres or so along the roofs. | A seen | -90,-2220, 35 m up, yaw 0 |
-| 72-11 | 814,-2582 | One flat roof over one floor, brick; asphalt car park. | The west wing is far taller than the rest, by its shadow about three floors; the rest is one or two, round a small green court; ducts on the roof. | A seen | 820,-2480, 60 m up, yaw 0 |
-| 72-9 | Between the tower blocks, x 260 to 420, z -2730 to -2590 | Lawn with paths and a few trees, though the towers themselves are right since #1541. At 418,-2717, the end of the long slab, a grey box is left. | A small green pitch at 272,-2635 with a paved red place and allotments north of it, 285,-2670; round play yards of sand at 355,-2690 and 390,-2690; planted beds. 418,-2717 has a gabled roof of copper green. | A seen | from above |
-| 72-12 | By the river: 1405,-2650; 1560,-2655 | Real houses since #1541. The first violet-grey with a few boxes; the second ends where its white front should begin. Patchy grass and gravel round both. | The first mid grey, two large fields of solar cells. The second has a lower white part along its south side, 30 by 15 m. Asphalt with bays and cars round both. | A seen | from above |
-| 72-13 | The three halls at 1430,-2530 | One grey, one pale mint, one red. Cracked paving with grass, two sheds at 1460,-2497. | Dark blue-grey, the middle one mid grey: solar cells over the whole western hall and part of the eastern (new since 2021), a row of roof lights along the middle one. A gravel yard full of red and yellow machines and containers. | A and A21 seen | from above |
-| 72-14 | The depot, 1071,-1979 | A nearly white ridged roof on empty paving. | A flat or nearly flat dark grey roof, a white strip along the north-western end. Rows of blue containers on three sides and a car park in the south-east, both new since 2021. | A and A21 seen | from above |
-| 72-15 | The timber yard's hall, 1195,-2540 | One dark blue roof with five strips of roof lights; nothing south of it. | A new hall since 2021: two long ridged roofs side by side, mid blue-grey, no roof lights. South of it a low shed about 48 m long, 1175,-2502, and stacks of timber on asphalt. | A seen | from above |
-| 72-16 | The large hall north of it, 1245,-2588 | Two wide slopes with a ridge (since #1541); dry ground all round. | A small field of solar cells in the south-west of the roof. Asphalt all round, stacks of timber along the western side. | A and A21 seen | from above |
-| 72-17 | The large shop, 1042,-2464 | One striped grey roof. | Flat grey roofs in six or more fields with white edges between them, white plant houses, solar cells in the south. | A and A21 seen | from above |
-| 72-18 | The shops on the square, 215,-2370, and the square | One flat blue-grey roof with an uneven outline. The square is plain pale slabs, empty. | A straight rectangle with a thin red rim; on it, at 226,-2368, a tall roof light 25 m long, blue to the north, white and glass to the south. The lower parts behind are separate, darker roofs. The square has a grid of dark lines with sand-coloured fields, a planted square bed at 230,-2335, hedges and seats. | A seen | from above |
+| 72-13 | The crane yard round 1437,-2540 | A few yellow boxes, red containers and open skips on worn paving. | Yellow parts of cranes in long rows, lorries, frames of steel, close together on pale, dusty ground. | A seen | from above |
 
 ## T73: Slätta Damm
 
@@ -384,9 +371,9 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 72-2 | The rest of Brunnsboskolan, x 90 to 210, z -2650 to -2500 | #1541 | The long slab, the halls and the wings in dark grey round asphalt yards. Left: the painted games. |
 | 72-3 | The works at 1300,-2157 | #1541 | Stacks of grey-roofed cabins round three sides of a paved court. |
 | 72-4 | 1228,-2295; 1218,-2328; 1262,-2328 | #1541 | The three sheds are gone. The ground is cracked paving, in A red-brown gravel. |
-| 72-9, the towers | 328,-2646; 355,-2610; 332,-2702; 372,-2701; and the low square house 235,-2550 | #1541 | Four towers in place and shape, a paler grey than in A; the square house under a dark hipped roof. Left: that house has two raised blocks about 15 m long on its roof, in the game three small boxes; the ground, 72-9. |
+| 72-9, the towers | 328,-2646; 355,-2610; 332,-2702; 372,-2701; and the low square house 235,-2550 | #1541 | Four towers in place and shape, a paler grey than in A; the square house under a dark hipped roof. Left: that house has two raised blocks about 15 m long on its roof, in the game three small boxes. |
 | 72-10 | The long slabs 423,-2665 and 397,-2560 and the garages east of them | #1541 | Grey slabs, dark flat garages, asphalt between them. Left: the parked cars. |
-| 72-12, in the west | The works at -770,-2630 and -533,-2631 | #1541 | Dark grey roofs, a white south end on the second, asphalt round both. Left: 72-12. |
+| 72-12, in the west | The works at -770,-2630 and -533,-2631 | #1541 | Dark grey roofs, a white south end on the second, asphalt round both. |
 | 68-3 | The ends by the tram line: 3778,-1587; 3801,-1615; 3826,-1643; 3848,-1668 | #1506 | Each has a wing of its own in orange tiles, with broad dormers. |
 | 68-5 | 3513,-1658 | #1506 | Orange tiles, hipped, no panels. Broad dormers to the north, as in A. |
 | 68-6, the courts | Behind the school, 3905,-890 and 3890,-850 | #1506 | Two green courts with lines on asphalt. Left: 68-6. |
@@ -492,7 +479,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 70-6 | The flats round a court, -4002,4149, with the hall, and the shop at -4159,4150 | #1500 | The court paved, with its bow-shaped bed; the hall mid grey. Asphalt round the shop, with parking places in the south. |
 | 70-7, three | -4018,3807; -3943,4122; -3962,4105 | #1496, #1500 | Grey with a pale lower wing in the south; solar panels over the whole roof; orange tiles with a gable. Left: the first has no panels, the second stands on lawn, in A on paved terraces. |
 | 70-8 | The allotments across the line x -4180, -4185,3165 | #1500 | Beds with vegetables, sheds and a greenhouse. More sparse than in A, where bed lies against bed. |
-| (no row) | Brunnsbo: Berättelsegatan's six blocks, the three slabs of nine floors by the square, the rows at Romangatan | #1472 | Red brick with white balconies in pairs under hipped tile roofs; dark brick with triangular balconies and half red, half white ends; dark boarded rows with dormers. Compared from above and from the side; walls only with T72's own sources. Left: 72-8, 72-18. |
+| (no row) | Brunnsbo: Berättelsegatan's six blocks, the three slabs of nine floors by the square, the rows at Romangatan | #1472 | Red brick with white balconies in pairs under hipped tile roofs; dark brick with triangular balconies and half red, half white ends; dark boarded rows with dormers. Compared from above and from the side; walls only with T72's own sources. |
 | (no row) | The house of three copper wings, -181,2776 | #1480 | Two long wings and a broader house by the street under copper, a flat dark part between the two eastern ones, as in A; the green is paler. Left: the grey box on the roof of the northern wing, about -180,2755. |
 | (no row) | The building site of Sahlgrenska Life, -465,2685 | #1480 | In A (April 2025) the two old houses still stand; the hospital writes that they are gone and that building began in April 2026. So this cannot be compared with a photo. |
 | 61-4 | Änggården's villas, x -1000 to -900, z 2940 to 3180 | #1471 | Orange, red-brown and mossy tiles house by house as in A, red dormers on the slopes. |

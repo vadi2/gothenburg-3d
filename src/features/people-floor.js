@@ -12,12 +12,12 @@ export function createFloor(ctx, isWalk) {
 
   /** Kerbs and slabs of one tile, sorted into a grid. */
   function* index(mesh) {
-    const { position, normal, color } = mesh.geometry.attributes, p = position.array, n = normal.array, c = color.array;
+    const { position, normal } = mesh.geometry.attributes, p = position.array, n = normal.array;
     const cells = new Map();
     let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
     for (let i = 0; i < p.length; i += 9) {
       if (i % 9000 === 8991) yield;
-      if (n[i + 1] < 0.9 || c[i] > 0.8) continue; // sides, and paint on the road
+      if (n[i + 1] < 0.9) continue; // sides
       const ax = Math.min(p[i], p[i + 3], p[i + 6]), bx = Math.max(p[i], p[i + 3], p[i + 6]), az = Math.min(p[i + 2], p[i + 5], p[i + 8]), bz = Math.max(p[i + 2], p[i + 5], p[i + 8]);
       x0 = Math.min(x0, ax); x1 = Math.max(x1, bx); z0 = Math.min(z0, az); z1 = Math.max(z1, bz);
       for (let ix = Math.floor(ax / CELL); ix <= Math.floor(bx / CELL); ix++) for (let iz = Math.floor(az / CELL); iz <= Math.floor(bz / CELL); iz++) {
@@ -98,7 +98,8 @@ export function createFloor(ctx, isWalk) {
       if (down !== undefined) return down;
       px = x; pz = z; street = -Infinity;
       ctx.nearestRoad(x, z, 10, covers);
-      street = Math.max(street, ctx.trackBedAt?.(x, z) || -Infinity, ctx.stairAt?.(x, z) || -Infinity); // track-beds.js, stairs.js
+      street = Math.max(street, ctx.trackBedAt?.(x, z) || -Infinity, ctx.stairAt?.(x, z) || -Infinity, ctx.indoorFloor?.(x, z) || -Infinity); // track-beds.js, stairs.js, nordstan-inside.js
+      if (street === -Infinity) street = ctx.baysAt?.(x, z) || -Infinity; // car parks: traffic/parked.js
       if (street === -Infinity) street = ctx.sunkAt ? -ctx.sunkAt(x, z) : LAWN_Y;
       const slab = slabAt(x, z) - h;
       return slab > street && slab < 0.6 ? slab : street;
