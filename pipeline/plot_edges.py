@@ -43,6 +43,8 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Kålltorp": ALL,
     "Torpa": VILLAS,
     "Björkekärr": None,
+    # T67
+    "Torpa and Björkekärr, east of the outlines": VILLAS,
     # T57
     "Högsbotorp": ALL,
     "Högsbohöjd": ALL,
@@ -75,6 +77,10 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Lindholmen": CLEARED,
     "Svartedalen": CLEARED,
     "Hagen": CLEARED,
+}
+# Ground in no outline of districts.js, by one of its own: corners in m, x east and z south
+BEYOND = {
+    "Torpa and Björkekärr, east of the outlines": "3901,-1740,4499,-1740,4499,-270,3901,-270",
 }
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
 PART = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (2290, 9999)}
@@ -300,7 +306,7 @@ def main(raw="data-raw", out="public/data", *names):
         raise SystemExit(f"{file} has nothing for {', '.join(gone)}: take the file of main first, or name them too")
     if unknown := blocks.keys() - DISTRICTS.keys():
         raise SystemExit(f"{file} has {', '.join(sorted(unknown))}, which DISTRICTS does not: take this script of main too, and set your line again")
-    outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT.parent / "src/ui/map/districts.js").read_text()))
+    outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT.parent / "src/ui/map/districts.js").read_text())) | BEYOND
     outlines = {n: shapely.make_valid(shapely.Polygon(np.reshape([int(v) for v in outlines[n].split(",")], (-1, 2)) * [1, -1])) for n, setting in DISTRICTS.items() if setting}
     outlines = {n: g & shapely.box(PART[n][0], -9999, PART[n][1], 9999) if n in PART else g for n, g in outlines.items()}
     houses = [(b.get("c"), shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10))) for b in json.loads((out / "buildings.json").read_text())["buildings"]]
