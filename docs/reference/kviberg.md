@@ -8,12 +8,14 @@ The houses are in `public/data/far-houses.json`, made by `python3 -I pipeline/fa
 - **Roofs** their shape, colour, solar panels and saw teeth: the city's aerial photo of 2025 (CC0). Six rows of teeth at (4196, -2599), steep side to the north, behind a front about 4.6 m higher (its shadow).
 - **The heating plant** burns wood chips. The chimney at (4075.3, -2518) is 99.2 m (base map), 5.6 m across, with five flues. Its shadow is 1.39 times its height, which gives all other heights here: about 25 m for the tower where the conveyors meet. Two round stores, 22.6 m across, two standing and three lying tanks, a blue wall round the yard with one heap of chips and one of bark. All of it: `src/features/savenas-heat.js`.
 - **The estate**: Kvibergs Landeri (4237, -2890; 4290, -2895; 4310, -2945) is clad in slate under sheet, with pale balconies, and Kvibergs Trädgård (4221, -3014 to -2947; 4275, -2938) are row houses of boards in white and grey-blue under tiles: the developer's brochures.
-- **The barracks** (1892 to 1895, architect E. Josephson): red face brick, roofs of black folded sheet, three storeys with towers of four. The antiquarian report for the city.
+- **The barracks** (1892 to 1895, architect E. Josephson), a model of their own: `src/features/kviberg-barracks.js`. Corners, eaves and the ground round them are surveyed to the decimetre: towers 41.6 m above the sea at the main building and 36 m at the wings, eaves 35.6 and 31.5 m, the lower yard at about 20.5 m and the upper one at 28 m. Which part has a gable, a cone, a tent roof or a lantern is seen in the aerial photo, the number of steps in the gables off their shadows there. Red brick, black folded sheet, pale blind arches, green windows, the pointed gates and the rows of windows: the photos in the antiquarian report for the city.
+- **Their yards**: gravel, asphalt, the way up round the lawn and where cars stood, off the aerial photo.
 
 ## Guesses
 Colours of all walls that the photo from above does not show: the pale and grey sheet of the plant, the works along the road, the plastered and brick houses of the estate outside the two developments named. Where the gates and doors of the works are. The colours of the conveyors, the chimney and the two blue halls are seen in the photo.
 
 ## Left
-- The barracks lack their conical tower roofs, stepped gables, pale blind arches, green windows and the two brick archways between the main building and its wings.
+- The barracks: how high ridges, cones and gables rise is by eye (the survey ends at the eaves), windows are counted only where a photo shows the wall; the walls that look away from both yards and the park are filled in the same way. The steps between the yards, their lamps and bollards are missing. The western wing had a tent over it in 2025: the wing is drawn like the eastern one.
+- North of z -3330 the stables of 1903 to 1905, the school and the halls are plain boxes still.
 - The villas of Utby have ordinary looks. The estate has no yards and car parks of its own yet.
 - A dark hall at about (4495, -2690) has its middle east of x 4500: still a box.

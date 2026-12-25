@@ -1,5 +1,6 @@
 // The walls, fences and hedges round the plots where the city has surveyed them (pipeline/plot_edges.py): there no edges of villa plots are invented.
 // What a fence looks like, how high a fence or a hedge is, the stone of the walls, and their height where it is not measured, still are.
+import { byRails } from './karralund-paddocks.js';
 import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 import { byPlanks } from '../bridges/plank-shore.js';
 import { onSlipway } from '../bridges/slipway.js';
@@ -88,7 +89,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
   /** May a piece stand here? Asked every 0.4 m (STEP / 2), so whatever is thinner has to be found from a quarter of a metre away: the glass of a shelter. */
   const open = (x, z, kind) => {
     const half = kind === 'hedge' ? 0.4 : kind === 'wall' ? 0.18 : 0.05;
-    return !ctx.blockedAt(x, z) && !onDeck(x, z) && !onTrack(x, z) && !ways.some((nearest) => { const way = nearest(x, z, 8); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !atDoor(x, z, half) && !(kind !== 'wall' && byShop(x, z)) && !post(x, z, Math.max(half + 0.1, 0.25))
+    return !ctx.blockedAt(x, z) && !onDeck(x, z) && !onTrack(x, z) && !byRails(x, z) && !ways.some((nearest) => { const way = nearest(x, z, 8); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !atDoor(x, z, half) && !(kind !== 'wall' && byShop(x, z)) && !post(x, z, Math.max(half + 0.1, 0.25))
       && !(kind === 'hedge' && within(stone, x, z, 0.6)) && !(kind === 'fence' && within(green, x, z, 0.5));
   };
   for (const [kind, looks] of Object.entries(ORDER)) {
