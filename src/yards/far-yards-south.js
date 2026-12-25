@@ -1,7 +1,7 @@
-// Car parks and yards of asphalt at and south of Högsbo hospital, where roads.json ends (z 4480, REAL in ../core/beyond-edge.js): the hospital, the school and its neighbours, the works by the railway, the slabs on the hill and the sports ground in the wood; and the works south-west of Grimmered (T70), where the height grid ends (z 5168).
+// Car parks and yards of asphalt at and south of Högsbo hospital, where roads.json ends (z 4480, REAL in ../core/beyond-edge.js): the hospital, the school and its neighbours, the works by the railway, the slabs on the hill and the sports ground in the wood; and the works and the flats south-west of Grimmered (T70), where the height grid ends (z 5168).
 // Traced on the city's aerial photo of 2025 (CC0); format and drawing as far-yards-plan.js. North of z 4480: pipeline/asphalt_yards.py (T57).
 
-import { FLATS_BLOCKS, FLATS_COURTS, FLATS_ROWS } from './far-yards-flats.js';
+import { FLATS_BLOCKS, FLATS_COURTS } from './far-yards-flats.js';
 import { FLATS_YARDS } from './far-yards-flats-ground.js';
 import { WORKS_YARDS } from './far-yards-grimmered.js';
 import { SCHOOL_TURF, SPORTS_ROW, SPORTS_YARD } from './sports-ground.js';
@@ -133,7 +133,6 @@ export const ROWS = [
   [-4130.7, 5441, -4123.2, 5464, 10, 15, 97], [-4125.1, 5441, -4118.2, 5462, 9, 15, 97], [-4119.5, 5441, -4112.7, 5462, 9, 15, 97], [-4101, 5419, -4084, 5413, 7, 107, 70], [-4112.3, 5425, -4105.3, 5422.8, 4, 107, 100], [-4127, 5434.5, -4113.5, 5429, 6, 107, 85],
   [-4101, 5434, -4092.5, 5426.5, 5, -30, 95], [-4096.5, 5437, -4083.5, 5425.5, 7, -30, 97], [-4092, 5440, -4081, 5430, 6, -30, 97],
   SPORTS_ROW,
-  ...FLATS_ROWS,
 ];
 
 /** What stands in those yards, as BLOCKS of far-yards-plan.js: containers, skips and piles, and the blue lifts of the hire firm. All heights are a guess. */

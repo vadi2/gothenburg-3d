@@ -1,6 +1,7 @@
 // What lies and stands between the flats south-west of Grimmered (T70), for far-yards.js: sand and ball courts, bays, the cars on three parking decks, motorhomes and play things. Traced on the city's aerial photo of 2025 (CC0),
 // metres, x east and z south, formats as in far-yards-plan.js. How many bays had a car is counted; which ones, the heights and most sorts of play things are a guess. The asphalt: far-yards-flats-ground.js.
-const SAND = '#a98a66', GRIT = '#8f7568', FIELD = '#7a7370', SLABS = '#a59c8a', WHITE = '#e4e4e0', NOSE = '#d6d7d6', GLASS = '#20262b', TYRE = '#1c1d1f', FRONT = (-56.5 * Math.PI) / 180;
+const SAND = '#a98a66', GRIT = '#8f7568', FIELD = '#7a7370', SLABS = '#a59c8a', WHITE = '#e4e4e0', NOSE = '#d6d7d6', GLASS = '#20262b', TYRE = '#1c1d1f', FRONT = -56.5, COS = Math.cos((FRONT * Math.PI) / 180), SIN = Math.sin((FRONT * Math.PI) / 180);
+const PITCH = [[-4371.8, 5630], [-4355.5, 5619.5], [-4339.5, 5644.5], [-4355.9, 5655.5]];
 
 /** The ball court is grit round a field of asphalt. */
 export const FLATS_COURTS = [
@@ -14,9 +15,9 @@ export const FLATS_COURTS = [
   [SAND, [[-4379.5, 5690], [-4375, 5684], [-4371, 5688], [-4370, 5691], [-4375, 5695.5]]],
   [SAND, [[-4364.5, 5713], [-4358, 5708.5], [-4352.5, 5715.5], [-4360, 5720.5]]],
   [SAND, [[-4348.5, 5681], [-4336.5, 5674], [-4330, 5675], [-4322, 5671.5], [-4320, 5683], [-4332, 5683], [-4333, 5698], [-4336, 5703], [-4342.5, 5692]]],
-  [GRIT, [[-4391.4, 5639.1], [-4356.4, 5615.5], [-4336.4, 5644.5], [-4372.7, 5668.2]], [[-4371.8, 5630], [-4355.5, 5619.5], [-4339.5, 5644.5], [-4355.9, 5655.5]]],
+  [GRIT, [[-4391.4, 5639.1], [-4356.4, 5615.5], [-4336.4, 5644.5], [-4372.7, 5668.2]], PITCH],
   [SLABS, [[-4274.5, 5630], [-4270, 5627.5], [-4264.5, 5634], [-4270, 5637]]],
-  [FIELD, [[-4371.8, 5630], [-4355.5, 5619.5], [-4339.5, 5644.5], [-4355.9, 5655.5]]],
+  [FIELD, PITCH],
 ];
 
 /** The car park of Guldringen, and the one south of it by the bins. */
@@ -25,7 +26,7 @@ export const FLATS_ROWS = [
   [-4386, 5369.8, -4376.9, 5364.1, 5, -56.5, 0], [-4388.4, 5382.5, -4373.8, 5373.5, 7, -56.5, 15],
 ];
 
-/** Parking decks as DECK of far-yards-plan.js, `floor`: where the house has one of its own; their houses are in pipeline/grimmered-flats.json. */
+/** Parking decks as DECK of far-yards-plan.js, `floor`: where the house has one of its own, from which `high` is then counted; their houses are in pipeline/grimmered-flats.json. */
 export const FLATS_DECKS = [
   {
     ring: [[-4350.8, 5387.8], [-4380, 5407.1], [-4348.5, 5454.9], [-4319.2, 5435.6]], high: 3,
@@ -46,13 +47,13 @@ const motorhome = ([x, z]) => [
   [-0.6, 0, 5.2, 2.2, 1.8, WHITE, 0.95], [0, 0, 6.3, 2.1, 0.85, NOSE, 0.35], [2.05, 0, 0.5, 2.15, 0.9, WHITE, 1.85], [2.3, 0, 0.9, 2, 0.75, GLASS, 1.15], // the home, its foot, the bunk over the cab and the cab's glass
   [-1.2, 0, 1, 2.23, 0.5, GLASS, 1.75], [0.9, 0, 0.8, 2.23, 0.5, GLASS, 1.75], [-0.6, 0, 5.22, 2.22, 0.12, '#7d8a94', 1.35], [-3.2, 0, 0.06, 1.2, 0.5, GLASS, 1.85],
   [-1.9, 0, 0.7, 2.14, 0.7, TYRE, 0], [2, 0, 0.7, 2.14, 0.7, TYRE, 0], [0, 0, 6, 1.6, 0.6, TYRE],
-].map(([u, v, long, wide, tall, colour, lift]) => { const [c, s] = [Math.cos(FRONT), Math.sin(FRONT)]; return [x + u * c + v * s, z - u * s + v * c, long, wide, tall, (FRONT * 180) / Math.PI, colour, lift]; });
+].map(([u, v, long, wide, tall, colour, lift]) => [x + u * COS + v * SIN, z - u * SIN + v * COS, long, wide, tall, FRONT, colour, lift]);
 
 /** Motorhomes in a row on the car park, the walls round the bins beside it, and lids of sunken bins by the square. */
 export const FLATS_BLOCKS = [
   ...[[-4426.8, 5329.1], [-4424.1, 5327.5], [-4421.2, 5326], [-4418.5, 5325.2], [-4414.8, 5321], [-4412.5, 5319.8], [-4408.1, 5317.2]].flatMap(motorhome),
   [-4393.1, 5366.5, 6, 4, 1.6, 31, '#8a8177'],
-  [-4405.5, 5633.5, 1.3, 1.3, 1.1, 31, '#2b2e30'], [-4404, 5636.8, 1.3, 1.3, 1.1, 31, '#2b2e30'], [-4398.8, 5644.7, 1.3, 1.3, 1.1, 31, '#2b2e30'], [-4396.2, 5647.7, 1.3, 1.3, 1.1, 31, '#2b2e30'],
+  ...[[-4405.5, 5633.5], [-4404, 5636.8], [-4398.8, 5644.7], [-4396.2, 5647.7]].map(([x, z]) => [x, z, 1.3, 1.3, 1.1, 31, '#2b2e30']),
 ];
 
 export const FLATS_PLAY = [

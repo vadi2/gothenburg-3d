@@ -4,7 +4,7 @@ import { Grid } from '../core/spatial.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
 import { BEDS, BLOCKS as EAST_BLOCKS, COURTS as EAST_COURTS, DECK, PLAY as EAST_PLAY, RINGS, ROWS, YARDS as EAST_YARDS } from '../yards/far-yards-plan.js';
 import { BLOCKS as SOUTH_BLOCKS, COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
-import { FLATS_DECKS, FLATS_PLAY } from '../yards/far-yards-flats.js';
+import { FLATS_DECKS, FLATS_PLAY, FLATS_ROWS } from '../yards/far-yards-flats.js';
 import { GRAVEL, KVIBERG_ROWS } from '../yards/kviberg-yards.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -59,7 +59,7 @@ export default {
         for (const row of deck.rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, ring)]);
       };
       cover(DECK);
-      for (const row of [...SOUTH_ROWS, ...KVIBERG_ROWS]) jobs.push([ground, row, on]); // last, new ones at the very end: so all others keep their cars
+      for (const row of [...SOUTH_ROWS, ...KVIBERG_ROWS, ...FLATS_ROWS]) jobs.push([ground, row, on]); // last, new ones at the very end: so all others keep their cars
       FLATS_DECKS.forEach(cover);
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {

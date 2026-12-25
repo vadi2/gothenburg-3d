@@ -102,23 +102,23 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
         const cu = a + m * (b - a), foot = ground(cu / L), top = (floors - 1) * fh;
         const spot = (th, r, y) => { const [s, c] = turnsTo(th); P(cu + r * s, y, O + r * c); };
         const face = (th, way) => { const [s, c] = turnsTo(th); t.setNormal(way * (ux * s + nx * c), 0, -way * (uy * s + ny * c)); };
-        const ring = (th0, th1, r, y0, y1, h0, h1) => { face((th0 + th1) / 2, 1); spot(th0, r, y0); spot(th1, r, y1); spot(th1, r, y1 + h1); spot(th0, r, y0 + h0); t.quad(); };
+        const ring = (th0, th1, r, y0, y1, h) => { face((th0 + th1) / 2, 1); spot(th0, r, y0); spot(th1, r, y1); spot(th1, r, y1 + h); spot(th0, r, y0 + h); t.quad(); };
         paint(p.spiral, 0);
         const turns = Math.max(1, floors - 1), y = (k) => foot + ((top - foot) * k) / (N * turns), open = (k) => k % N === N / 2 || k % N === N / 2 - 1; // where one steps off, towards the wall
         for (let k = 0; k < N * turns; k++) {
           const th0 = (k * 2 * Math.PI) / N, th1 = th0 + (2 * Math.PI) / N, y0 = y(k), y1 = y(k + 1);
           if (!open(k)) {
-            ring(th0, th1, R, y0 - 0.25, y1 - 0.25, 0.25 + PARAPET, 0.25 + PARAPET);
+            ring(th0, th1, R, y0 - 0.25, y1 - 0.25, 0.25 + PARAPET);
             face((th0 + th1) / 2, -1); spot(th1, R - 0.06, y1); spot(th0, R - 0.06, y0); spot(th0, R - 0.06, y0 + PARAPET); spot(th1, R - 0.06, y1 + PARAPET); t.quad();
           }
           t.setNormal(0, 1, 0); spot(th0, 0.08, y1); spot(th0, R, y1); spot(th1, R, y1); spot(th1, 0.08, y1); t.quad();
           t.setNormal(0, -1, 0); spot(th1, 0.08, y1 - 0.2); spot(th1, R, y1 - 0.2); spot(th0, R, y0 - 0.2); spot(th0, 0.08, y0 - 0.2); t.quad();
         }
-        for (let k = 0; k < 6; k++) ring((k * Math.PI) / 3, ((k + 1) * Math.PI) / 3, 0.1, foot - 0.3, foot - 0.3, eaves - foot + 0.4, eaves - foot + 0.4);
+        for (let k = 0; k < 6; k++) ring((k * Math.PI) / 3, ((k + 1) * Math.PI) / 3, 0.1, foot - 0.3, foot - 0.3, eaves - foot + 0.4);
         paint(SLAB);
         for (let k = 0; k < N; k++) {
           const th0 = (k * 2 * Math.PI) / N, th1 = th0 + (2 * Math.PI) / N, y0 = eaves + 0.05;
-          ring(th0, th1, LID, y0, y0, 0.22, 0.22);
+          ring(th0, th1, LID, y0, y0, 0.22);
           t.setNormal(0, 1, 0); spot(th0, 0, y0 + 0.3); spot(th0, LID, y0 + 0.22); spot(th1, LID, y0 + 0.22); spot(th1, 0, y0 + 0.3); t.quad();
           t.setNormal(0, -1, 0); spot(th1, 0, y0); spot(th1, LID, y0); spot(th0, LID, y0); spot(th0, 0, y0); t.quad();
         }

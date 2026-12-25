@@ -1,4 +1,4 @@
-"""Asphalt between the flats south-west of Grimmered, x -4500 to -4160, z 5300 to 5780, traced off the city's aerial photo of 2025 (CC0). Writes src/yards/far-yards-flats-ground.js for src/features/far-yards.js, as the height grid of the city ends at z 5168 (T70).
+"""Asphalt between the flats south-west of Grimmered, x -4520 to -4160, z 5300 to 5780, traced off the city's aerial photo of 2025 (CC0). Writes src/yards/far-yards-flats-ground.js for src/features/far-yards.js, as the height grid of the city ends at z 5168 (T70).
 
 Usage: python3 -I pipeline/grimmered_flats_ground.py
 """

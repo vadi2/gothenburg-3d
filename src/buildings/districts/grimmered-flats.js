@@ -1,5 +1,5 @@
 // The flats south of the works: the eastern half of Guldringen, 1965 to 1968, three storeys behind open galleries with winding stairs, and the long house south-east of it that winds round its yards,
-// with another round a yard of its own, their parking decks, sheds and the preschool: x -4500 to -4160, z 5300 to 5780 (pipeline/grimmered-flats.json, by far_houses.py in public/data/far-houses.json).
+// with another round a yard of its own, their parking decks, sheds and the preschool: x -4520 to -4160, z 5300 to 5780 (pipeline/grimmered-flats.json, by far_houses.py in public/data/far-houses.json).
 // Outlines and eaves are the city's survey's, colours of the roofs and where the stairs stand its aerial photo's of 2025. Galleries, stairs and yellow boards at Guldringen: the city museum. What is a guess: docs/reference/grimmered.md.
 import { INDUSTRY, LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { all, nameLooks, settleHouses } from './settle.js';
@@ -17,12 +17,12 @@ const plant = ([x, z, turn]) => {
   const a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
   return { ring: [[-2.6, -1.9], [2.6, -1.9], [2.6, 1.9], [-2.6, 1.9]].flatMap(([u, v]) => [x + u * c - v * s, -z + u * s + v * c]), h: 11.6, wall: '#5d6468', gable: '#5d6468', blind: 1, cap: '#5d6468', noPlant: 1 };
 };
-/** The `floor` of these, and of the eastern deck, is set by hand in the list: the game's ground rises by 4 to 5 m at their southern ends, where the city's survey has it level. Once it is right, `floor` and `exact` can go.
+/** The `floor` of these, and of the eastern deck, is set by hand in the list: the game's ground lies up to 4 m higher at their southern ends, where the city's survey has it level. Once it is right, `floor` and `exact` can go, and `floor` in FLATS_DECKS.
  * The houses that wind round their yards: hips at the ends too, and short balconies on all sides. */
 const court = (turn, felt, rooms) => ({ style: LAMELLA, walls: [CREAM], sober: 1, roof: 'gabled', hips: 1, pitch: 0.2, eaves: 0.45, felt, pasted: 1, lights: 0, stack: 0, turn, tower: rooms.map(plant), balcony: { cols: ['#eeede8'], every: 3, from: 1 } });
 
-const deck = (col, more) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: SHADE, walls: [SHADE], roof: 'flat', cap: CONCRETE, board: 1.1, deck: [col], noPlant: 1, paved: 1, street: 1, ...more });
-const deckHigh = deck('#a59f99', { cap: '#d9d7d0' }), deckLow = deck('#a89a94');
+const deck = (col, cap = CONCRETE) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: SHADE, walls: [SHADE], roof: 'flat', cap, board: 1.1, deck: [col], noPlant: 1, paved: 1, street: 1 });
+const deckHigh = deck('#a59f99', '#d9d7d0'), deckLow = deck('#a89a94');
 const school = (turn) => ({ style: WOOD, walls: ['#b8b3a5'], roof: turn ? 'gabled' : 'hipped', pitch: 0.36, felt: '#5a646e', pasted: 1, ...(turn && { turn }) });
 const shelter = { style: PLAIN, walls: ['#6d5a4a'], roof: 'gabled', pitch: 0.3 }, bins = { style: PLAIN, walls: ['#8a7f76'], roof: 'flat' };
 
