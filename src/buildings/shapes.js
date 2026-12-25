@@ -205,11 +205,21 @@ export function clearOf(rings, x, y, radius) {
  * As many corners as the ring: those of a jog lie on the straight line behind it. Null if any of it ends up outside the walls.
  */
 export function insetPlain(r, d, jog) {
-  const plain = withoutJogs(r, jog), s = plain.length < r.length ? insetRing(plain, d) : null;
-  if (!s) return null;
-  const n = r.length, m = plain.length, out = new Array(n), kept = [];
-  for (let i = 0, k = 0; i < n && k < m; i += 2) if (r[i] === plain[k] && r[i + 1] === plain[k + 1]) { kept.push(i); k += 2; }
-  if (kept.length * 2 !== m) return null;
+  const plain = withoutJogs(r, jog), kept = plain.length < r.length ? keptOf(r, plain) : null, s = kept && insetRing(plain, d);
+  const out = s && ontoPlain(r, kept, s);
+  return out && staysIn(r, out, 0) ? out : null;
+}
+
+/** Which corners of the ring `plain` still has, or null. */
+function keptOf(r, plain) {
+  const kept = [];
+  for (let i = 0, k = 0; i < r.length && k < plain.length; i += 2) if (r[i] === plain[k] && r[i + 1] === plain[k + 1]) { kept.push(i); k += 2; }
+  return kept.length * 2 === plain.length ? kept : null;
+}
+
+/** `s`, the inset of the corners `kept` of a ring, with the others put on the straight lines between them */
+function ontoPlain(r, kept, s) {
+  const n = r.length, out = new Array(n);
   kept.forEach((i, q) => {
     const q1 = (q + 1) % kept.length, k = kept[q1], ax = s[2 * q], ay = s[2 * q + 1], bx = s[2 * q1], by = s[2 * q1 + 1];
     const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
@@ -220,10 +230,78 @@ export function insetPlain(r, d, jog) {
       out[v] = ax + dx * t; out[v + 1] = ay + dy * t;
     }
   });
-  const hole = signedArea(r) < 0;
+  return out;
+}
+
+/** Whether the corners of `out`, and the middles between them, lie within ring `r` (outside it if it is a hole), or at most `slack` over the line. */
+function staysIn(r, out, slack) {
+  const n = r.length, hole = signedArea(r) < 0;
   for (let i = 0; i < n; i += 2) {
     const k = (i + 2) % n;
-    for (const t of [0, 0.5]) if (inside(r, out[i] + (out[k] - out[i]) * t, out[i + 1] + (out[k + 1] - out[i + 1]) * t) === hole) return null;
+    for (const t of [0, 0.5]) {
+      const x = out[i] + (out[k] - out[i]) * t, y = out[i + 1] + (out[k + 1] - out[i + 1]) * t;
+      if (inside(r, x, y) === hole && !(slack && near(r, x, y, slack))) return false;
+    }
+  }
+  return true;
+}
+
+function near(r, x, y, d) {
+  for (let i = 0; i < r.length; i += 2) if (toSegment(x, y, r[i], r[i + 1], r[(i + 2) % r.length], r[(i + 3) % r.length]) < d) return true;
+  return false;
+}
+
+/**
+ * insetRing() that leaves the edges alone where another house stands against them: `joined[i]` is not 0 for the edge from corner i (see partyWalls()).
+ * Small jogs are left out, as in insetPlain(), when the ring would fold over itself with them.
+ */
+export function insetBeside(r, d, joined) {
+  for (const jog of [0, 0.5, 1, 2, 3.5]) {
+    const plain = jog ? withoutJogs(r, jog) : r, kept = keptOf(r, plain);
+    if (!kept) continue;
+    // An edge of the plain outline is joined if most of what it replaces is.
+    const move = kept.map((from, q) => (joinedShare(r, from, kept[(q + 1) % kept.length], joined) > 0.5 ? 0 : d));
+    const s = insetBy(plain, move), out = s && (jog ? ontoPlain(r, kept, s) : s);
+    // Along the neighbour's wall it lies on the line itself, so a little over it is no fault; an overhang (d < 0) is outside anyway.
+    if (out && (d < 0 || staysIn(r, out, 0.3))) return out;
+  }
+  return null;
+}
+
+/** How much of the wall from corner `from` to corner `to` stands against another house, 0 to 1. */
+function joinedShare(r, from, to, joined) {
+  let all = 0, part = 0, v = from;
+  do {
+    const k = (v + 2) % r.length, l = Math.hypot(r[k] - r[v], r[k + 1] - r[v + 1]);
+    all += l;
+    if (joined[v]) part += l;
+    v = k;
+  } while (v !== to);
+  return part / all;
+}
+
+/** insetRing() with a distance of its own for each edge. */
+function insetBy(r, by) {
+  const n = r.length, out = new Array(n);
+  for (let i = 0; i < n; i += 2) {
+    const h = (i + n - 2) % n, k = (i + 2) % n, la = Math.hypot(r[i] - r[h], r[i + 1] - r[h + 1]) || 1, lb = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]) || 1;
+    const ax = (r[i] - r[h]) / la, ay = (r[i + 1] - r[h + 1]) / la, bx = (r[k] - r[i]) / lb, bv = (r[k + 1] - r[i + 1]) / lb, turn = ax * bv - ay * bx, p = by[h / 2], q = by[i / 2];
+    // Where the two moved edges meet. At a shallow bend that would be far along the wall: there straight inwards, or, if one of the two stays, a short way along that one.
+    if (Math.abs(turn) < 0.4) {
+      if (ax * bx + ay * bv < 0) return null; // an edge that doubles back
+      const way = turn < 0 ? -1 : 1;
+      if (!p !== !q) {
+        out[i] = r[i] + (bx * p - ax * q) * way; out[i + 1] = r[i + 1] + (bv * p - ay * q) * way;
+      } else {
+        out[i] = r[i] - ay * p; out[i + 1] = r[i + 1] + ax * p;
+      }
+    } else {
+      out[i] = r[i] + (bx * p - ax * q) / turn; out[i + 1] = r[i + 1] + (bv * p - ay * q) / turn;
+    }
+  }
+  for (let i = 0; i < n; i += 2) {
+    const k = (i + 2) % n;
+    if ((out[k] - out[i]) * (r[k] - r[i]) + (out[k + 1] - out[i + 1]) * (r[k + 1] - r[i + 1]) < 0) return null;
   }
   return out;
 }
