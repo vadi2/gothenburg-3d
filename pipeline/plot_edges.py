@@ -75,6 +75,8 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Lindholmen": CLEARED,
     "Svartedalen": CLEARED,
     "Hagen": CLEARED,
+    "Tuve": CLEARED,
+    "Arendal": CLEARED,
 }
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
 PART = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (2290, 9999)}
