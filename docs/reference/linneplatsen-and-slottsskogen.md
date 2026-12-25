@@ -51,7 +51,7 @@ At street level two floors in pale smooth stone `#a49c89` with a long row of caf
 *Game* (0bc3686a, from -888,1872 and -868,1905): yellow-brown brick now, but plain rows of single windows with white frames, no bays, a level roof edge without the red storey, a grey foot half a floor high.
 
 **Naturhistoriska museet**, 1916 to 1923 (-1035,1921). Red-brown brick on a foot of rough granite, pitched tile roofs round a closed court.
-**Its mark is the middle tower: green copper onion domes one above the other, a lantern, and a tall thin spire with a gilded top.** A second, low five-sided tower has a copper dome.
+**Its mark is the middle tower: green copper onion domes one above the other, a lantern, and a tall thin spire with a gilded top.** A second, low eight-sided tower (five sides stand free) has a copper dome.
 A flat-roofed brick wing of 1977 (`#af886e`, sun) stands to the south. Around it an oak wood with boulders. *Game* (T23, December): modelled after these photos in `src/features/landmarks/natural-history.js`, with both towers, the gallery, the wing of 1977, the whale's tail over the entrance and the boulder.
 From Konstepidemins väg (-806,1862 facing yaw 256) the real tower and its spire stand clear above the oaks, in the middle of every view from the square ([linne-tram-report], pages 33 and 42). In the game the domes and the spire now stand clear above the trees there too.
 The dome alone is about as wide as the brick tower under it; dome, lantern and spire together about 20 m (a, from the photo).
