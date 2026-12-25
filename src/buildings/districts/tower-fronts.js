@@ -59,10 +59,12 @@ export function loggia({ paint, flat, pane, box }, { shade, wood }, { L, eaves, 
   const OUT = 0.35, HALF = 0.24, bw = L / bays, top = eaves / floors - 0.45, wall = col.getHex(), open = (u) => !gates.some((o) => Math.abs((o[0] + o[1]) / 2 * L - u) < bw / 2 && o[3] > base);
   paint(shade); flat(0, L, foot, top, 0.06); // before the foot of the house too
   for (let i = 0; i < bays; i++) {
-    const m = (i + 0.5) * bw, y = Math.max(-1, ground(m / L)) + 0.05;
+    const m = (i + 0.5) * bw, y = Math.max(foot, Math.min(ground((m - 0.95) / L), ground((m + 0.95) / L)) + 0.03);
     if (!open(m) || top - y < 2.1) continue;
-    paint(wood); flat(m - 0.95, m + 0.95, y, top - 0.15, 0.07);
-    for (const [a, b] of [[-0.83, -0.06], [0.06, 0.83]]) pane(m + a, m + b, y + 0.55, top - 0.27, 0.08);
+    const door = Math.min(top - 0.15, y + 2.5), panes = [[y + 0.55, door - 0.12]];
+    if (top - 0.15 - door > 0.35) panes.push([door + 0.02, top - 0.27]); // a window over the door where the street lies lower
+    paint(wood); flat(m - 0.95, m + 0.95, y, panes.length > 1 ? top - 0.15 : door, 0.07);
+    for (const [y0, y1] of panes) for (const [a, b] of [[-0.83, -0.06], [0.06, 0.83]]) pane(m + a, m + b, y0, y1, 0.08);
   }
   paint(wall); box(0, L, top, top + 0.45, OUT);
   for (let i = 0; i <= bays; i++) { const u = Math.min(L - HALF, Math.max(HALF, i * bw)); box(u - HALF, u + HALF, foot, top, OUT); }
