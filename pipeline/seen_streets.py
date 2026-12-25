@@ -61,7 +61,7 @@ SEEN = [
     {"ends": [(-2664.4, 4644.2), (-2663.7, 4663.3)], "drop": True},
     {"ends": [(-2646.0, 4644.8), (-2645.5, 4664.1)], "drop": True},
     # the path into the wood by the football ground starts south of the hut, not between the parked cars north of it
-    {"ends": [(-3289.3, 4826.4), (-3360.2, 4720.2)],
+    {"ends": [(-3289.3, 4826.4), (-3360.2, 4720.2)], "cut": True,
      "line": [(-3289.3, 4826.4), (-3292.0, 4797.9), (-3295.2, 4788.9), (-3298.4, 4778.1), (-3307.3, 4766.6), (-3315.0, 4755.7), (-3334.0, 4736.5), (-3343.0, 4736.5), (-3358.8, 4742.8)]},
     # Almedalsvägen bends round the hall that stands on its old line, where Grafiska Vägen starts
     {"ends": [(2118.7, 2602.5), (2145.9, 2676.0)], "split": (2159.8, 2597.5)},
