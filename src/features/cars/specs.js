@@ -24,8 +24,8 @@ function modern({ grille = 0.42, lampY, lampH = 0.15, lampIn = 0.5, lampBack = 0
     strip(o.z(axles[1] - arch - clad), 1, sill, low + 0.08, C.BLACK, { n: 24, k: 3, out: 0.012 });
     if (clad) k.arches(C.BLACK, clad * 0.75, 0.012);
     // Air intake in the bumper, with a darker opening at each side.
-    strip(0, o.front(0.5), low + 0.035, low + 0.16, C.GLOSS, { n: 6, out: 0.014 });
-    strip(o.front(0.62), o.front(spec.plan.front.w - 0.02), (s) => low + 0.04 + 0.03 * s, (s) => low + 0.09 + 0.11 * s, C.GLOSS, { n: 5, out: 0.014 });
+    strip(0, o.front(0.5), low + 0.035, low + 0.16, C.NET, { n: 6, out: 0.014 });
+    strip(o.front(0.62), o.front(spec.plan.front.w - 0.02), (s) => low + 0.04 + 0.03 * s, (s) => low + 0.09 + 0.11 * s, C.NET, { n: 5, out: 0.014 });
     // Grille: upright bars in a thin frame, its lower corners cut round.
     const g1 = lampY - 0.005, g0 = lampY - lampH - grilleLow + 0.1, tg = o.front(grille), round = 0.075, bends = near ? 6 : 1;
     const foot = (s) => { const u = Math.max(0, s * grille - grille + round) / round; return g0 + round * (1 - Math.sqrt(Math.max(0, 1 - u * u))); }; // its lower edge, s = 0..1 from the middle

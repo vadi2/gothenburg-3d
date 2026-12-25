@@ -165,7 +165,14 @@ const info = await page.evaluate(async ({ x, z, radius, sinkPort }) => {
     await fetch(`http://localhost:${sinkPort}/${name}.png`, { method: 'POST', body: blob }); atlases.push(name);
   }
   { // photographs of rooms like these (src/features/shops/rooms.js): the first 7 rows, below which are only goods; with the 7 rows of drawings that stays under 8192 pixels, the most some graphics cards take
-    const im = await createImageBitmap(await (await fetch('cinematic/shops/rooms.webp')).blob()), c = new OffscreenCanvas(im.width, Math.min(im.height, im.width * 0.15625 * 7)); c.getContext('2d').drawImage(im, 0, 0);
+    const im = await createImageBitmap(await (await fetch('cinematic/shops/rooms.webp')).blob()), c = new OffscreenCanvas(im.width, Math.min(im.height, im.width * 0.15625 * 7)), g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    // The alpha of a room is how far away things are, 128 at least. A JPEG has none: without this, what is near would come out dark. (Of goods, in the other cells, it is what one sees through.)
+    for (let y = 0, w = im.width / 4, h = w * 0.625; y < c.height; y += h) for (let x = 0; x < im.width; x += w) {
+      const cell = g.getImageData(x, y, w, h), a = cell.data;
+      let room = true;
+      for (let i = 3; i < a.length && room; i += 4) room = a[i] >= 128;
+      if (room) { for (let i = 3; i < a.length; i += 4) a[i] = 255; g.putImageData(cell, x, y); }
+    }
     await fetch(`http://localhost:${sinkPort}/shop-photos.jpg`, { method: 'POST', body: await c.convertToBlob({ type: 'image/jpeg', quality: 0.9 }) });
   }
   const groundAt = await send(ground);

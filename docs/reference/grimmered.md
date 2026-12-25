@@ -57,6 +57,8 @@ Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the pl
   green nor brown over the years; rectangles square to the house are fitted to that. Of 48 picked at random (from a first list of 971, before the villas beyond the edge), 5 are clearly wrong (bare rock, the edge of a wood, a kitchen garden). It misses patios that
   lie free in a garden, what is always in the shade, and gravel, which looks like dry leaves from the air. **A guess:** what is asphalt (beside a street, and neither very pale nor brownish) and what is slabs, and the colours.
 - **Beds, shrubs, tables, trampolines:** as in the city's other villa gardens (`src/yards/gardens.js`), at random, but not on that paving. The photos show such things in most gardens; which garden has what is not read off.
+- **Solar panels** south of z 3650, and beyond the edge: on 56 villas, in fields read by eye off the aerial photo of 2025 (`src/buildings/districts/grimmered-panels.js`). The size of a single panel is that of `src/buildings/panels.js`, the usual one: a guess.
+  Slopes that are dark but may only lie in the shade have none, so there may be a few more. North of z 3650 they have not been looked for.
 
 ## Beyond the edge of the map
 The game's map ends at x -3970 and z 4140, the district does not. As far as x -4180 and z 4480 the houses are real since December 2026 (`pipeline/beyond_edge.py ... southwest`, 646 houses
@@ -69,7 +71,7 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
 - **Flats round a court**, -4002,4149, and the hall beside it, -3996,4170: flat roof with three plant rooms, panels on the hall (Air). The north wall has three rows of windows; the colour, off-white, is read off strips of the walls. **Guesses:** how high the plant rooms are, and the windows on the other sides.
 - **Shop**, -4159,4150: one floor under a low roof of felt (Air). Its height, 3.2 m, is judged by its shadow, as the survey gives 2.1 m. Walls and front are a guess.
 - **Terraces**, x -4119 to -3999, z 3653 to 3757: their plan and height are measured, three of them not in the survey and set to 4.1 m; the walls are a guess.
-- **Seen in the aerial photo of 2025:** a villa with solar panels on its south slope (-3988,3453) and one under a curved roof (-3985,3204), both in `districts/grimmered.js`; three houses in steps, each with a ridge of its own (-3982,3394; `pipeline/blocks/grimmered.py`, `grimmered-roofs.js`; eaves measured).
+- **Seen in the aerial photo of 2025:** a villa with solar panels on its south slope (-3988,3453) and one under a curved roof (-3985,3204), both in `districts/grimmered.js`; three houses in steps, each with a ridge of its own (-3982,3394; `pipeline/blocks/grimmered.py`, `grimmered-roofs.js`; eaves measured); the asphalt between the garages of the terraces.
 - **Left out**, because the photo of 2025 shows no house there: lorries on the motorway, a row of motorhomes, a yard, a plot, a sandpit.
 - As far as x -4100 and z 4300, the districts' outlines, there are the surveyed walls, fences and hedges, and paving. Beyond that there are none, and nowhere single trees or streets with pavement, only the woods and plain streets of `outskirts.js`.
 

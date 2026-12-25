@@ -125,7 +125,7 @@ export default {
       const line = lane.to.crossing ? lane.length - s - (lane.stopBack ??= stopLine(lane, net.laneGrid)) - type.length / 2 : Infinity;
       if (line < 1) return;
       const looks = random(), v = {
-        type, lane, s, prev: null, route: [], tour: [], came: 0, // tour: the nodes of the crossing at the end of the route, came: the direction into it
+        type, lane, s, prev: null, route: [], tour: [], came: 0, entry: null, // tour: the nodes of the crossing at the end of the route, came: the direction into it, entry: the last lane before a roundabout
         speed: Math.min(lane.speed * 0.7, Math.sqrt(2 * 2 * line)), cruise: 0.85 + random() * 0.25,
         side: lane.lanes === 3 ? Math.floor(random() * 3) - 1 : lane.mid !== null && likesMiddle(type, looks) ? 0 : random() < 0.5 ? -1 : 1, // which lane of a wide one-way road: -1 left, 0 middle of three, 1 right
         sideBefore: 0,                             // its lane on the street it came from
@@ -134,7 +134,7 @@ export default {
         off: 0,                                    // metres to the right of the middle of a highway's lanes; eases towards its lane
         paint: new ctx.THREE.Color(pickPaint(type, random)),
         x: p.x, y: 0, z: p.z, heading: null, pitch: 0, tilt: 0, braking: 0,
-        held: [], wait: 0, paused: false, stopDone: null, stuck: 0, gone: false,
+        held: [], wait: 0, askAgain: 0, paused: false, stopDone: null, stuck: 0, gone: false,
         roll: random() * 6, blink: 0, steer: 0, looks, grow: anywhere ? 1 : 0,
         bikeWait: 0, squeeze: 0, dodge: 0,               // dodge: metres to the right of the normal path
         push: 0, courtesy: 0, since: 0, room: Infinity, onFoot: Infinity, creep: 0, waits: null, blocker: null, eyes: Infinity, aside: 0, turn: vehicles.length % 3, // see 'looking out'
@@ -181,9 +181,10 @@ export default {
       let ahead = v.lane.length - v.s;
       for (const l of v.route) ahead += l.length;
       const far = v.lane.highway ? EXIT + 20 : 70; // see the exit in time to get into the right lane
-      while (ahead < far && v.route.length < 8) {
+      while (v.route.length < (v.route.at(-1)?.internal ? 20 : ahead < far ? 8 : 0)) { // never only halfway over a crossing: whoever reserves the way has to know where it ends
         const last = v.route.length ? v.route[v.route.length - 1] : v.lane;
         if (!last.internal) { v.tour.length = 0; v.tour.push(last.to); v.came = last.endDir; }
+        if (!last.ring) v.entry = last;
         const next = chooseNext(last, v.type === BUS ? 'bus' : v.type === LORRY ? 'lorries' : null, random, v);
         if (!next) break;
         if (next.internal) v.tour.push(next.to);
@@ -221,9 +222,7 @@ export default {
       });
     }
     function moveTo(v, side) {
-      const q = v.lane.vehicles;
       v.side = side; v.changing = true;
-      q.splice(q.indexOf(v), 1); insertVehicle(v.lane, v); // it may have overtaken some: line up again
     }
 
     /** City streets with three lanes: some move to the middle one, and leave it again for a turn or where it ends. Returns how far to the right v still has to move. */
@@ -333,8 +332,16 @@ export default {
       }
     }
 
-    /** The next gap is for whoever has waited longest. */
-    function refuse(x, v, path) { if (!x.queued || v.stuck > x.queued.stuck) { x.queued = v; x.wants = path; } return false; }
+    /** Not now: v waits at crossing x for a gap to go along `path`. */
+    function refuse(x, v, path) { x.waiting.set(v, { path, asked: time }); return false; }
+    /** The next gap is for whoever has waited longest. Returns somebody who has waited longer than v, still asks to go, and whose way meets `path`. */
+    function firstInLine(x, v, path) {
+      for (const [o, w] of x.waiting) {
+        if (o.gone || time - w.asked > 0.5) x.waiting.delete(o);
+        else if (o !== v && o.stuck > 3 && o.stuck > v.stuck && !(o.lane === v.lane && o.s < v.s) && meet(path, w.path, v.type.width > 2.3 || o.type.width > 2.3)) return o;
+      }
+      return null;
+    }
     /** May v drive into the crossing at the end of its lane (or the next one), line metres ahead? Reserves its way across if so. */
     function mayEnter(v, line, lane = v.lane) {
       const x = lane.to.crossing;
@@ -349,17 +356,20 @@ export default {
         x.holders.delete(v); v.held.splice(i, 1);
         return false;
       }
-      const first = x.queued; // someone who has been waiting for a gap: nobody else may slip in
-      if (first && (first.gone || first.lane.to.crossing !== x || first === v)) x.queued = null;
+      x.waiting.delete(v);
       if (red) return false;
-      if (v.wait > 0) return false;
-      const q = lane.vehicles, ahead = lane === v.lane ? q[q.indexOf(v) - 1] : q[q.length - 1];
+      if (v.wait > 0 || time < v.askAgain) return false;
+      const q = lane.vehicles, side = lane === v.lane ? v.side : sideOn(v, lane);
+      let i = (lane === v.lane ? q.indexOf(v) : q.length) - 1;
+      while (i >= 0 && lane.wide && !sameLane(v, q[i], side)) i--; // those in the lane beside us have their own queue
+      const ahead = q[i];
       if (ahead && !x.holders.has(ahead)) return false; // first come, first served
       let exit = null;
       for (const l of v.route) if (l !== lane) { exit = l; if (!l.internal) break; }
       if (!exit) return true;
       const path = wayAcross(lane, exit, v), big = v.type.width > 2.3;
-      if (x.queued && x.queued.stuck > 3 && meet(path, x.wants, big || x.queued.type.width > 2.3)) { v.waits = x.queued; return refuse(x, v, path); }
+      const first = firstInLine(x, v, path);
+      if (first) { v.waits = first; return refuse(x, v, path); }
       let room = v.type.length + MIN_GAP;
       for (const at of exit.zebras) if (at - ZEBRA_STOP < room) room = at + ZEBRA_STOP + v.type.length; // nor stand on a zebra behind it
       for (const [o, h] of x.holders) {
@@ -369,7 +379,7 @@ export default {
       }
       // Don't block the box: there must be room to leave it again.
       const last = exit.vehicles[exit.vehicles.length - 1];
-      if (last && last.s - last.type.length / 2 + last.speed ** 2 / (2 * BRAKE) < room) { v.waits = last; return false; }
+      if (last && last.s - last.type.length / 2 + last.speed ** 2 / (2 * BRAKE) < room) { v.waits = last; return last.speed > 0.5 ? refuse(x, v, path) : false; } // it soon will be, unless they stand there
       x.holders.set(v, { from: lane, to: exit, path });
       v.held.push({ crossing: x, entered: false, cleared: 0 });
       return true;
@@ -513,6 +523,8 @@ export default {
       v.speed = Math.max(0, v.speed + a * dt);
       v.braking += ((a < -0.6 || v.speed < 0.2 ? 1 : 0) - v.braking) * Math.min(1, dt * 10);
       v.s += v.speed * dt;
+      const q = v.lane.vehicles;
+      for (let i = q.indexOf(v); i > 0 && q[i - 1].s < v.s; i--) { q[i] = q[i - 1]; q[i - 1] = v; } // past somebody in the lane beside: the list stays in order, first in front
       v.roll = (v.roll + (v.speed * dt) / v.type.wheel) % (Math.PI * 2);
       v.grow = Math.min(1, v.grow + dt * 2);
       const slide = v.lane.highway ? changeLane(v, dt) : changeStreetLane(v, dt);
@@ -523,8 +535,13 @@ export default {
 
       for (let i = v.held.length - 1; i >= 0; i--) {
         const h = v.held[i];
-        // Queued up after all: let others go first. The crossing may also be the one after the end of this lane.
-        if (!h.entered && v.speed < 0.2 && (line > -1 || h.crossing !== v.lane.to.crossing)) { h.crossing.holders.delete(v); v.held.splice(i, 1); continue; }
+        // It cannot go after all (a queue, a tram, people): let others go first, and do not ask again at once, or it would keep the crossing from them all the
+        // time it stands. Beyond the line it stands in their way and keeps the place. The crossing may also be the one after the end of this lane.
+        if (!h.entered && v.speed < 0.2 && a < 0.1 && (line > -1 || h.crossing !== v.lane.to.crossing)) {
+          h.crossing.holders.delete(v); v.held.splice(i, 1);
+          v.askAgain = time + 1;
+          continue;
+        }
         if (h.entered && !(v.lane.internal && v.lane.to.crossing === h.crossing)) h.cleared += v.speed * dt;
         if (h.cleared > v.type.length / 2 + 0.3) { h.crossing.holders.delete(v); v.held.splice(i, 1); }
       }
@@ -978,7 +995,7 @@ function* buildNetwork(segments, points, free, cyclePathAlong) {
 
   // Crossings: junction nodes, merged when only a short link apart (e.g. two divided streets
   // meeting in four nodes). A vehicle reserves its way over the whole crossing, so nobody gets stuck inside one.
-  for (const n of nodes.values()) if (n.degree > 2) n.crossing = { nodes: [n], signal: null, queued: null, holders: new Map() };
+  for (const n of nodes.values()) if (n.degree > 2) n.crossing = { nodes: [n], signal: null, waiting: new Map(), holders: new Map() };
   for (const l of [...lanes].sort((p, q) => p.length - q.length)) {
     if (l.length > 24) break;
     const a = l.from.crossing, b = l.to.crossing;
@@ -1063,7 +1080,7 @@ function makeLane(g, xz, from, to) {
     offset: highway ? highway.off : g.oneway ? 0 : driveAt(g.seg), shift: 0, // shift: see offsetAt
     laneGap: highway ? highway.lane * (highway.lanes - 1) / 2 : wide ? width * (abreast - 1) / (2 * abreast) : 0,
     mid: highway ? (highway.lanes === 3 ? 0 : null) : wide && abreast > 2 ? (abreast % 2 ? 0 : width / (2 * abreast)) : null, // the lane between the outer two, m to the right of the middle (of four, the right one of the inner two); null = there is none
-    ramp: isRamp(g.seg), half: width / 2,
+    ramp: isRamp(g.seg), ring: !!g.roundabout, half: width / 2,
     lanes: highway ? highway.lanes : 0, highway: g.c === 'motorway' || g.c === 'trunk', // including their ramps
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
     room: undefined, free: null,             // between the walls, see walls.js
@@ -1106,13 +1123,35 @@ function* markRoundabouts(segs) {
   }
 }
 
-function chooseNext(lane, only, random, { tour, came }) {
+/** Two lanes of one street, there and back: 25 m away from the roundabout they lie side by side. */
+function sameArm(into, out) {
+  const a = pointOnLane(into, Math.max(0, into.length - 25), 0, P0), b = pointOnLane(out, Math.min(out.length, 25), 0, P1);
+  return Math.hypot(a.x - b.x, a.z - b.z) < 20;
+}
+/** How much draws a driver on a roundabout to exit o. Not how sharp the turn is: that is the same at every arm. Hardly anybody turns back. */
+function pullOf(o, only, entry) {
+  if (only === 'bus' ? o.busClosed : o.closed) return 0;
+  return (1 + o.cls.rank * o.cls.rank) * (o.deadEnd || (only && o.narrowEnd) ? 0.03 : 1) * (entry && sameArm(entry, o) ? 0.02 : 1) * (only && !o.cls[only] ? 0.001 : 1) * (only && o.narrow ? 1e-6 : 1);
+}
+/** The same for all exits still ahead on the ring, from its piece o on, until the driver would be where they came in. */
+function pullAhead(o, only, entry) {
+  let sum = 0;
+  for (let l = o, n = 0; l && n < 40; n++) {
+    if (l.to === entry?.to || (n && l === o)) break;
+    for (const e of l.to.out) if (!e.ring) sum += pullOf(e, only, entry);
+    l = l.to.out.find((e) => e.ring);
+  }
+  return sum;
+}
+
+function chooseNext(lane, only, random, { tour, came, entry }) {
   if (only && lane.narrowEnd && lane.reverse && !lane.reverse.narrow) return lane.reverse; // closeTraps counted on that
   let total = 0;
   const w = [];
   for (const o of lane.to.out) {
     let k = 0;
-    if (o !== lane.reverse && !(only === 'bus' ? o.busClosed : o.closed)) {
+    if (lane.ring) k = o.ring ? pullAhead(o, only, entry) + 1e-9 : pullOf(o, only, entry);
+    else if (o !== lane.reverse && !(only === 'bus' ? o.busClosed : o.closed)) {
       const turn = Math.abs(wrap(o.startDir - lane.endDir));
       k = (1 + o.cls.rank * o.cls.rank) * (turn < 0.5 ? 3 : turn < 2 ? 1 : turn < 2.5 ? 0.05 : 0.002); // back the way it came only where there is no other way
       if (o.deadEnd || (only && o.narrowEnd)) k *= 0.03;
@@ -1797,10 +1836,10 @@ export function vehicleShader(material, night, glass) {
 #include <color_fragment>
 ${glass ? PANE_EDGE : PLATE_COLOUR + LIVERY_COLOUR + RUBBER_COLOUR}`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) { metalnessFactor = 1.0; roughnessFactor = 0.12; diffuseColor.rgb *= bowl; }' + WHEEL_NORMAL + 'if (vBare.z > 5.0) { metalnessFactor = 0.9 * alloy; roughnessFactor = mix(0.8, 0.34, alloy); }'}`)
+${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) { metalnessFactor = 1.0; roughnessFactor = 0.12; diffuseColor.rgb *= bowl; }' + WHEEL_NORMAL + 'if (chrome > 0.0) { metalnessFactor = chrome; roughnessFactor = 0.07; } else if (vBare.z > 5.0) { metalnessFactor = 0.9 * alloy; roughnessFactor = mix(0.8, 0.34, alloy); }'}`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurface.x;')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurface.y;')
-        .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= vSurface.z${glass ? '' : ' * (1.0 - film)'};
+        .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= vSurface.z${glass ? '' : ' * (1.0 - film) * step(chrome, 0.0)'};
 // Under the lacquer the paint has no surface of its own that mirrors: only its metal flakes do. Without this black turns milky.
 material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlended -= 0.04 * (1.0 - metalnessFactor) * material.clearcoat; material.specularF90 = mix(1.0, metalnessFactor, material.clearcoat);
 #endif`)
@@ -1815,13 +1854,15 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
               clearcoatRadiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a);
             }
           #endif${glass ? `
-          { vec4 seen = houseRow(fromCar(inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix)), 0.0); radiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a); }` : ''}`)
+          { vec4 seen = houseRow(fromCar(inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix)), 0.0); radiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a); }` : `
+          if (chrome > 0.0) { vec4 seen = houseRow(inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix), 0.0); radiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a); }`}`)
         // Glass: what it mirrors hides what is behind it.
         .replace('#include <opaque_fragment>', `if (uLit.x > 0.0) {
             vec3 eye = normalize(vViewPosition);
             vec3 lampLit, lampBroad, atNight = streetAtNight(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix), inverseTransformDirection(reflect(-eye, normal), viewMatrix), lampLit, lampBroad);
-            atNight *= vSurface.z${glass ? '' : ' * (1.0 - film)'} * (0.05 + 0.9 * pow(1.0 - saturate(dot(normal, eye)), 5.0));
-            totalSpecular += atNight; outgoingLight += atNight + diffuseColor.rgb * 0.8 * lampLit;
+            float seenIn = vSurface.z${glass ? '' : ' * (1.0 - film)'} * (0.05 + 0.9 * pow(1.0 - saturate(dot(normal, eye)), 5.0));
+            ${glass ? '' : 'seenIn = mix(seenIn, 0.62, chrome); lampLit *= 1.0 - chrome;'}
+            atNight *= seenIn; totalSpecular += atNight; outgoingLight += atNight + diffuseColor.rgb * 0.8 * lampLit;
           }
           outgoingLight += vLamp${glass ? '' : ' * glow'};
           ${glass ? `float clear = diffuseColor.a, mirror = saturate(max(totalSpecular.r, max(totalSpecular.g, totalSpecular.b)));
@@ -1854,7 +1895,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;' +
           vec3 mirrored = MIRRORED(seen);
           bool isPane = ${glass ? 'true' : 'vCabin.y > 0.5'}; // glass sends back less of the sky than lacquer
           if (isPane) mirrored = mix(mirrored, sky * (0.35 + 1.5 * seen.g * seen.g), seen.a);
-          float fresnel = (isPane ? 0.05 : 0.07) + 0.8 * pow(1.0 - saturate(dot(normal, eye)), 5.0);${glass ? '' : '\n          if (bowl > 0.0) fresnel = 0.65 * bowl;'}
+          float fresnel = (isPane ? 0.05 : 0.07) + 0.8 * pow(1.0 - saturate(dot(normal, eye)), 5.0);${glass ? '' : '\n          if (bowl > 0.0) fresnel = 0.65 * bowl;\n          if (chrome > 0.0) { fresnel = 0.62 * chrome; outgoingLight *= 1.0 - chrome; }'}
           float gloss = vGloss${glass ? '' : ' * (1.0 - film)'}, flakes = ${glass ? 'vFlakes' : 'max(vFlakes * (1.0 - film), alloy)'}; // none through dirt
           vec3 shine = gloss * fresnel * RECIPROCAL_PI * mirrored;
           ${glass ? '' : 'if (sheen > 0.0) shine += (sheen + 0.35 * pow(1.0 - saturate(dot(normal, eye)), 4.0)) * RECIPROCAL_PI * mix(road, sky, smoothstep(-0.5, 0.8, up)) * 0.6;'}
@@ -1865,7 +1906,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;' +
           }`}
           if (uLit.x > 0.0) {
             vec3 lampLit, lampBroad, atNight = streetAtNight(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix), to, lampLit, lampBroad);
-            outgoingLight += diffuseColor.rgb * 0.8 * lampLit;
+            outgoingLight += diffuseColor.rgb * 0.8 * lampLit${glass ? '' : ' * (1.0 - chrome)'};
             shine += gloss * fresnel * atNight + flakes * diffuseColor.rgb * lampBroad;
           }
           #ifdef SUN_DIRECTION

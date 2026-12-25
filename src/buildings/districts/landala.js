@@ -15,8 +15,8 @@ const flats = (wall) => ({ style: LAMELLA, walls: [wall], tiles: 1, roof: 'hippe
 export const LOOKS = {
   pondWhite: flats('#dedbd0'), pondCream: flats('#d9d1bb'),
   egnahem: { ...own, roof: 'gabled' },
-  // The two long rows of 1921: two floors, hipped, four small dormers to a side.
-  egnahemRow: { ...own, roof: 'hipped', pitch: 0.8, dormers: 4 },
+  // The two long rows of 1921: two floors, hipped, four small dormers with round tops to a side, red boards at the corners.
+  egnahemRow: { ...own, roof: 'hipped', pitch: 0.8, dormers: 4, arch: 0.35, corners: '#8a3a2a' },
   // The scouts' lodge of 1979 below the hill, now a preschool.
   scoutLodge: { style: WOOD, walls: ['#66564a'], brick: 1, roof: 'gabled', pitch: 0.58 },
 };
@@ -33,7 +33,7 @@ function shared(p, q) {
   return n;
 }
 
-const FLATS = [[538, 2506, 'scoutLodge'], [434, 2326, 'egnahemRow', 0, 0, '#c58a6a'], [492, 2333, 'egnahemRow', 0, 0, '#8f8560'], [239, 2017, 'pondCream'], [257, 2092, 'pondWhite'], [322, 2042, 'pondCream'], [358, 2128, 'pondWhite']];
+const FLATS = [[538, 2506, 'scoutLodge'], [434, 2326, 'egnahemRow', 0, 0, '#c58a6a'], [492, 2333, 'egnahemRow', 0, 0, '#8f8560'], [239, 2017, 'pondCream'], [257, 2092, 'pondWhite'], [322, 2042, 'pondCream', 0, 0, '#b88870'], [358, 2128, 'pondWhite']];
 
 /** Sets look, height and tiles of the houses on the hill, and the colours of their sheds. Returns how many houses were found. */
 export function settle(buildings, chance) {
