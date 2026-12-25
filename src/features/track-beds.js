@@ -4,6 +4,7 @@ import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core
 import { Grid } from '../core/spatial.js';
 import { Strips } from '../core/strips.js';
 import { roadWidth } from '../core/road-width.js';
+import { addTrack, trackBeside, YARD } from '../core/side-tracks.js';
 
 const STEP = 3;         // m between the places where the surroundings are looked at
 const TOP = 0.19;       // m above the ground; the rails (roads.js, terrain-drape.js) lie at 0.24
@@ -14,9 +15,9 @@ const FAR = 500;        // m from the camera: from here on a bed is one flat str
 const EDGE = 0.1;         // m of a paved bed's edge: the asphalt ends at a kerb, it does not slope down like ballast
 const EASE = 0.9;         // m over which the paving of a square or a stop comes up to the rails, too gently to be seen
 const WHOLE = 1;           // "how far to the ragged edge" for what has none
-const YARD = 11;           // m between the middles of two railway tracks that lie in one field of ballast: never grass there in the city's aerial photo of 2025
 const COLUMN = 2.5;        // m across, at most, of one flat piece of that field: the ground is not level between the tracks
-const BANK = 1;            // m that the ground between them may lie higher or lower than a track: more is a bank, with grass on it
+const BANK = 1, STEEP = 0.3; // m that the ground between them and the other track may lie higher or lower than a track, and its slope: more is a bank, with grass on it
+const ABOVE = 2;           // m above the ground: a track on a bridge lower than that, or in a cutting, keeps the ballast of others away
 const BESIDE = [2.8, 5.2]; // m between the middles of two tracks that lie in one surface
 const FAINT = 3.46;        // how red it is elsewhere, from ASPHALT to RED: hardly redder than the street in the city's aerial photo
 const SCRAP = 10;         // m of ballast or grass that a tram track must have at least
@@ -91,22 +92,19 @@ function* build(ctx, photo) {
   const lines = new Grid(20);
   for (const s of segments) {
     if (s.t !== 'rail' || s.tu) continue;
-    for (const p of ctx.bridges?.owns(s) ? ctx.bridges.onGround(s) : [flatToXZArray(s.p)]) for (let i = 0; i < p.length - 2; i += 2) {
-      lines.insert({ s, ax: p[i], az: p[i + 1], dx: p[i + 2] - p[i], dz: p[i + 3] - p[i + 1] }, Math.min(p[i], p[i + 2]), Math.min(p[i + 1], p[i + 3]), Math.max(p[i], p[i + 2]), Math.max(p[i + 1], p[i + 3]));
-    }
+    for (const p of ctx.bridges?.owns(s) ? ctx.bridges.onGround(s) : [flatToXZArray(s.p)]) addTrack(lines, s, p);
     yield;
   }
-  /** How far the next track beside q is on one side (1: where its normal points, -1: the other), between `from` and `to` metres, or Infinity. */
-  const beside = (own, q, side, from, to) => {
-    let next = Infinity;
-    for (const { s, ax, az, dx, dz } of lines.near(q.x, q.z, to)) {
-      const l = Math.hypot(dx, dz), across = (q.nx * dz - q.nz * dx) * side;
-      if (s === own || (s.c === 'tram') !== (own.c === 'tram') || Math.abs(across) < 0.94 * l) continue; // not beside but across
-      const ox = ax - q.x, oz = az - q.z, u = (ox * dz - oz * dx) / across, t = (ox * q.nz - oz * q.nx) * side / across;
-      if (t >= -0.01 && t <= 1.01 && u > from && u <= to && u < next) next = u;
-    }
-    return next;
-  };
+  const beside = (own, q, side, from, to) => trackBeside(lines, own, q, side, from, to);
+  const decks = new Grid(20); // the pieces of railway on low bridges and in cuttings
+  for (const pts of ctx.bridges?.railways ?? []) for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], half = a.piece && Math.max(a.piece.l, a.piece.r);
+    if (half && Math.min(a.y, b.y) < H(a.x, a.z) + ABOVE) decks.insert({ a, b, half }, Math.min(a.x, b.x) - half, Math.min(a.z, b.z) - half, Math.max(a.x, b.x) + half, Math.max(a.z, b.z) + half);
+  }
+  const onDeck = (x, z) => decks.at(x, z).some(({ a, b, half }) => {
+    const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz), t = ((x - a.x) * dx + (z - a.z) * dz) / l;
+    return t > 0.1 && t < l && Math.abs((x - a.x) * dz - (z - a.z) * dx) < half * l; // not where the track itself comes off its bridge
+  });
   /** How far from the middle the paving at q stays level on one side: past the rails, or half way to the next track. */
   const level = (own, q, side) => { const next = beside(own, q, side, ...BESIDE); return next === Infinity ? HALF.tram - EDGE : next / 2 + LAP; };
 
@@ -210,24 +208,26 @@ function* build(ctx, photo) {
   function between(s, pts, kinds, side, from, lift) {
     const reach = s.c === 'tram' ? BESIDE[1] : YARD;
     const far = pts.map((q, i) => {
-      const next = kinds[i] === BALLAST ? beside(s, q, side, 0.05, reach) : Infinity, o = side * next / 2;
+      const next = kinds[i] === BALLAST ? beside(s, q, side, 0.05, reach) : Infinity;
       if (next > reach || next < 2 * from) return 0; // closer than that (a switch) the beds touch already
-      const y = H(q.x, q.z);
-      for (let u = from, last = false; !last; u += COLUMN) { // no stones on a road that runs between the tracks, or on a bank
-        last = u >= next / 2;
-        const x = q.x + q.nx * (last ? o : side * u), z = q.z + q.nz * (last ? o : side * u);
-        if (Math.abs(H(x, z) - y) > BANK || kindAt({ ...q, x, z }) === NONE) return 0;
+      const y = H(q.x, q.z), n = Math.ceil((next - 2 * from) / COLUMN);
+      for (let k = 0, last = NaN; k <= n; k++) { // all the way, so that both tracks decide the same: no stones on a road, on a bank or over a track in its cutting
+        const u = side * (from + (next - 2 * from) * k / n), x = q.x + q.nx * u, z = q.z + q.nz * u, h = H(x, z);
+        if (Math.abs(h - y) > BANK || Math.abs(h - last) > STEEP * COLUMN || kindAt({ ...q, x, z }) === NONE || onDeck(x, z)) return 0;
+        last = h;
       }
       return next / 2 + LAP;
     });
-    // One piece reaches as far as the ground is even along its outer edge as well.
-    const edge = pts.map((q, i) => ({ ...q, x: q.x + q.nx * side * far[i], z: q.z + q.nz * side * far[i] }));
-    const level = (i, j) => { const [a, b] = [i, j].map((k) => H(edge[k].x, edge[k].z)); for (let k = i + 1; k < j; k++) if (Math.abs(a + (b - a) * (pts[k].d - pts[i].d) / (pts[j].d - pts[i].d) - H(edge[k].x, edge[k].z)) > 2 * BEND) return false; return true; };
+    // One piece reaches as far as the ground is even along its middle and its outer edge as well.
+    const ground = (part) => pts.map((q, i) => H(q.x + q.nx * side * far[i] * part, q.z + q.nz * side * far[i] * part)), middle = ground(0.6), edge = ground(1);
+    const even = (values, i, k, off) => {
+      for (let m = i + 1; m < k; m++) if (Math.abs(values[i] + (values[k] - values[i]) * (pts[m].d - pts[i].d) / (pts[k].d - pts[i].d) - values[m]) > off) return false;
+      return true;
+    };
     for (let i = 0; i < pts.length - 1;) {
       let j = i + 1;
       if (!far[i] || !far[j]) { i = j; continue; }
-      const even = (k) => { for (let m = i + 1; m < k; m++) if (Math.abs(far[i] + (far[k] - far[i]) * (pts[m].d - pts[i].d) / (pts[k].d - pts[i].d) - far[m]) > 0.05) return false; return true; };
-      while (j < pts.length - 1 && far[j + 1] && straight(pts, i, j + 1, H) && even(j + 1) && level(i, j + 1)) j++;
+      while (j < pts.length - 1 && far[j + 1] && straight(pts, i, j + 1, H) && even(far, i, j + 1, 0.05) && even(middle, i, j + 1, 2 * BEND) && even(edge, i, j + 1, 2 * BEND)) j++;
       fill(tiles, laid, [pts[i], pts[j]], [far[i], far[j]], from, side, lift, H);
       i = j;
     }
@@ -373,9 +373,9 @@ function fill(tiles, laid, ends, far, from, side, lift, H) {
   const t = tileOf(tiles, ends[0]), v = t.pos.length / 3, n = Math.max(1, Math.ceil((Math.max(...far) - from) / COLUMN)), at = [];
   ends.forEach((q, i) => {
     for (let k = 0; k <= n; k++) {
-      const u = side * (from + (far[i] - from) * k / n), x = q.x + q.nx * u, z = q.z + q.nz * u;
-      at.push([x, H(x, z) + lift, z]);
-      t.pos.push(...at.at(-1));
+      const u = side * (from + (far[i] - from) * k / n), x = q.x + q.nx * u, z = q.z + q.nz * u, p = [x, H(x, z) + lift, z];
+      at.push(p);
+      t.pos.push(...p);
       t.nor.push(0, 1, 0);
       t.bed.push(u, q.d, BALLAST, WHOLE);
     }

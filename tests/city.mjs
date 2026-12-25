@@ -9,7 +9,7 @@
 //   mesh    - a mesh has broken (NaN or infinite) coordinates
 //   kept    - what was built around earlier rides and taken out of the scene since stays in memory (1 GB on 25 December)
 //   baked   - the bridges the build worked out were not used, as something changed the streets or water before (0.5 s slower)
-//   grassy  - grass instead of ballast between two railway tracks at one of three known places
+//   ballast - missing between two tracks, or lying on a road, a bank or a sunken track, at one of twelve known places
 // Build first (npm run build). Usage: node tests/city.mjs [outDir]. Writes city-report.json.
 // run-all: 133 s
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -125,9 +125,14 @@ try {
       if (o) for (const b of arrays(o)) { seen.add(b); bytes += b.byteLength; }
     }
     delete window.__noted;
-    // Ballast, not grass, between two railway tracks: 4.9 m apart at the end of a bridge, 6.9 and 7.9 m apart in yards.
-    const grassy = [[2229.9, -2290], [3265, -1967], [1842, -1238]].filter(([x, z]) => !(window.__game.ctx.trackBedAt(x, z) > 0.1));
-    return { gone, keptMB: +(bytes / 1e6).toFixed(1), grassy };
+    // Ballast lies between two railway tracks (4.8 m apart at the end of a bridge, 6.9 to 10.9 m apart in yards) and between two tram tracks,
+    // but not on a service road between tracks, over a track in its cutting, or on a bank.
+    const bedAt = (x, z) => window.__game.ctx.trackBedAt?.(x, z) ?? NaN;
+    const ballast = [
+      ...[[2229.9, -2290], [3265, -1967], [1842, -1238], [549, -231], [2068.5, 2277], [-3230, 2163.5], [2263.3, -2360]].filter(([x, z]) => !(bedAt(x, z) > 0.1)),
+      ...[[494, -241], [579, -269], [3738.1, -2148.5], [1197.1, -619], [2333, 2888]].filter(([x, z]) => bedAt(x, z) !== 0),
+    ];
+    return { gone, keptMB: +(bytes / 1e6).toFixed(1), ballast };
   }));
   await cdp.detach();
 
@@ -142,7 +147,7 @@ try {
     mesh: r.mesh.length > 0,
     kept: !(r.gone > 100 && r.keptMB <= MAX_KEPT),
     baked: !r.bridgesBaked,
-    grassy: r.grassy.length > 0,
+    ballast: r.ballast.length > 0,
   };
   const report = { failed: Object.keys(failures).filter((k) => failures[k]), pageErrors, ...r };
   writeFileSync(`${out}/city-report.json`, JSON.stringify(report, null, 1));
