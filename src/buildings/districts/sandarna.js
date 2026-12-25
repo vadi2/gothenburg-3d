@@ -26,17 +26,18 @@ const SANDARNA = [
   [-3576, 2723], [-3435, 2676],
 ];
 const SVALEBO = [
-  [-2500, 3157], [-2465, 3162], [-2371, 3169], [-2416, 3148], [-2431, 3184], [-2495, 3237], [-2458, 3243], [-2357, 3238], [-2393, 3234], [-2335, 3329], [-2373, 3325], [-2407, 3321],
+  [-2465, 3162], [-2371, 3169], [-2416, 3148], [-2431, 3184], [-2495, 3237], [-2458, 3243], [-2357, 3238], [-2393, 3234], [-2335, 3329], [-2373, 3325], [-2407, 3321],
   [-2493, 3330], [-2469, 3435], [-2437, 3419], [-2363, 3408], [-2400, 3414], [-2325, 3402], [-2288, 3396], [-2232, 3392], [-2173, 3406], [-2118, 3379], [-2192, 3348], [-2150, 3355],
   [-2233, 3342],
 ];
 const LUNDGREN = [[-2248, 2987], [-2217, 3048], [-2218, 3011]], LINDSTROM = [[-2181, 3100]];
 
 export function settle(buildings, chance) {
-  // Heights are the city's survey, but for the house it measured at 5.6 m: on the aerial photo that one is as high as its neighbours.
-  const all = (list, look, floors) => list.map(([x, z]) => [x, z, look, x === -2500 && z === 3157 ? THREE : undefined, 1, undefined, floors]);
+  const all = (list, look, floors) => list.map(([x, z]) => [x, z, look, undefined, undefined, undefined, floors]);
   const found = settleHouses(buildings, [
-    ...all(SANDARNA, 'sandarna', 4), ...all(SVALEBO, 'svaleboRender', 3), ...all(LUNDGREN, 'lundgren', 3), ...all(LINDSTROM, 'lindstrom', 3),
+    ...all(SANDARNA, 'sandarna', 4), ...all(SVALEBO, 'svaleboRender', 3),
+    [-2500, 3157, 'svaleboRender', THREE, 1], // the city's survey says 5.6 m; on the aerial photo it is as high as its neighbours
+    ...all(LUNDGREN, 'lundgren', 3), ...all(LINDSTROM, 'lindstrom', 3),
   ], LOOKS);
   for (const b of buildings) if (b.look === 'svaleboRender' && (chance(b) * 389) % 1 < 0.33) b.look = 'svaleboBrick';
   return found;

@@ -11,6 +11,7 @@ sheet side follow each other, which parts of the low houses have loggias to the 
 | Place x,z | Real | In the game |
 |---|---|---|
 | Seglaregatan's tall slabs, the sheet side | Eight floors above a glazed ground floor on the photo, where the ground falls | Six above it, as the study says seven in all |
+| Seglaregatan's northern long low house, -2843,1800 | Three to four floors, following the slope (w) | Six under one level roof, 19.3 m over its door as the city measured it; the ground falls up to 5 m there |
 | The captain's house, -2733,1568 | Three windows and a round one in the pediment, seven tall ones below a low row, all evenly spaced | Two rows of equal windows, a bare pediment |
 | The sailmaker's house, -2571,1707 | Boards level below and upright in the gable, white window trim, an iron fence along the street | Upright boards all over, brown windows |
 | The bent house, -2871,1878 | Ochre boards above a ground floor of salmon-orange brick in one part, ochre plaster in the other | Ochre boards all over |

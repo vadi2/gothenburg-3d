@@ -1,21 +1,20 @@
 // Gråberget, house by house, from the city's heritage study for its 2011 planning programme (Antikvariskt planeringsunderlag, Gråberget),
 // whose map sorts every house by kind: yellow plastered slabs of 1950 with point houses in turn yellow and red along Kabelgatan, slabs of
 // the same age clad since in brick or slabs of pebbles, and the large yellow brick blocks of the 1960s and 70s at Blåsutgatan and
-// Seglaregatan. Heights are the city's survey; the floors of the point houses and the large blocks are from the study and its photos, the others follow
-// from the height. The houses in the study's photos have the fronts and colours seen there, docs/reference/graberget.md says what is assumed.
+// Seglaregatan. Heights are the city's survey; the floors of the point houses, the tall slabs and Blåsutgatan are from the study and its photos,
+// the others follow from the height. The houses in the study's photos have the fronts and colours seen there, docs/reference/graberget.md says what is assumed.
 import { LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const YELLOW = '#d9c48f', RED = '#96584a';
 const point = (wall, rail) => ({ style: LAMELLA, walls: [wall], rail, roof: 'hipped', tiles: 1 });
 const WHITE = '#dcdad2', SHEET = '#b4b8b8', ORANGE = '#d3a04a', MINT = '#a9c9b4', PEBBLES = '#8b8a86', BROWN = '#3f3029', SOUND = 6; // SOUND: of the shader's details, paint that holds
-const YARD = [-0.92, -0.38];
 const BLASUT = { style: LAMELLA, walls: ['#b28a51'], brick: 1, rail: PEBBLES, board: 0.7 };
 const SEGLARE = { style: LAMELLA, plain: 1, walls: ['#b28a51'], brick: 1, roof: 'flat', cap: '#c9ccc9', board: 0.7 };
 /** Fronts for the walls with these middles, [east, north]: loggias between piers of brick for some, open galleries for others. */
 const byTurns = (loggias, galleries) => [
-  ...loggias.map((near) => ({ near, every: 8, parts: [{ from: 0, upto: 0.45, loggias: '#dfded8', n: 1, deep: 0.6 }, { from: 0.45, upto: 1, bands: 1, every: 4.4, gap: 0.9, frame: WHITE }] })),
-  ...galleries.map((near) => ({ near, parts: [{ from: 0.02, upto: 0.98, gallery: '#c1b197', every: 6 }] })),
+  ...loggias.map((near) => ({ near, every: 8, parts: [{ from: 0, upto: 0.45, loggias: '#dfded8', n: 1 }, { from: 0.45, upto: 1, bands: 1, every: 4.4, gap: 0.9, frame: WHITE }] })),
+  ...galleries.map((near) => ({ near, parts: [{ from: 0.02, upto: 0.98, gallery: '#c1b197' }] })),
 ];
 export const LOOKS = {
   graYellow: point(YELLOW, RED), graRed: point(RED, YELLOW),
@@ -26,20 +25,19 @@ export const LOOKS = {
   graRock: { style: LAMELLA, walls: ['#98604f'], brick: 1, roof: 'hipped', tiles: 1 },                                // red brick on the rock at the northern way in
   graCentre: { style: LAMELLA, walls: ['#b08d55'], brick: 1, plain: 1, roof: 'flat', cap: '#4a4038' },                 // shops on one floor
   // The gallery house round a yard and the end of the slab beside it, 1979; four slabs with bands of windows up one side of each end wall.
-  blasutYard: { ...BLASUT, roof: 'gabled', pitch: 0.12, sheet: MINT, cap: MINT, dress: { fronts: [
-    ...[[-2657, -1600], [-2644, -1632]].map((near) => ({ to: YARD, near, parts: [{ from: 0, upto: 1, gallery: PEBBLES, every: 7 }] })),
-    { to: YARD, near: [-2653, -1624], parts: [{ from: 0, upto: 1, bare: 1, line: '#c9c6bd' }] },
-    { to: [-0.38, 0.92], max: 6, parts: [{ from: 0, upto: 1, bare: 1, line: '#c9c6bd' }] }, { to: [0.38, -0.92], max: 6, parts: [{ from: 0, upto: 1, bare: 1, line: '#c9c6bd' }] },
-    ...[[0.93, 0.37], [-0.98, -0.21], [0.98, 0.21]].map((to) => ({ to, min: 30, parts: [{ from: 0, upto: 1, boxes: PEBBLES, every: 9 }] })),
+  blasutYard: { ...BLASUT, plain: 1, roof: 'gabled', pitch: 0.12, sheet: MINT, cap: MINT, dress: { fronts: [
+    ...[[-2657, -1600], [-2644, -1632]].map((near) => ({ near, parts: [{ from: 0, upto: 1, gallery: PEBBLES }] })),
+    { max: 7, parts: [{ from: 0, upto: 1, bare: 1, line: '#c9c6bd' }] }, // the stair tower
+    ...[[-2642, -1601], [-2696, -1602], [-2709, -1598]].map((near) => ({ near, parts: [{ from: 0, upto: 1, boxes: PEBBLES, every: 9 }] })),
   ] } },
   blasutEnd: { ...BLASUT, roof: 'hipped', tiles: 1, felt: '#c9784c' },
-  blasut: { ...BLASUT, roof: 'flat', cap: '#4a4038', dress: { fronts: [[-0.98, -0.2], [0.98, 0.2]].map((to) => ({ to, min: 20, parts: [{ from: 0, upto: 1, boxes: PEBBLES, every: 9 }] })).concat([[-0.2, 0.98], [0.2, -0.98]].map((to) => ({ to, max: 16,
+  blasut: { ...BLASUT, plain: 1, roof: 'flat', cap: '#4a4038', dress: { fronts: [[-0.98, -0.2], [0.98, 0.2]].map((to) => ({ to, min: 20, parts: [{ from: 0, upto: 1, boxes: PEBBLES, every: 9 }] })).concat([[-0.2, 0.98], [0.2, -0.98]].map((to) => ({ to, max: 16,
     parts: [{ from: 0, upto: 0.05, bare: 1 }, { from: 0.05, upto: 0.37, bands: 1, every: 5, gap: 0.2, frame: BROWN }, { from: 0.37, upto: 1, bare: 1 }] }))) } },
   // Seglaregatan: galleries on one side of the tall ones, sheet and yellow loggias on the other; loggias behind white corrugated sheet and galleries by turns on the long low ones.
   seglare: { ...SEGLARE, dress: { fronts: [
     { to: [0.93, -0.36], min: 20, parts: [
-      { from: 0, upto: 0.06, bare: 1 }, { from: 0.06, upto: 0.44, gallery: '#c1b197', post: WHITE, every: 6 }, { from: 0.42, upto: 0.56, stairs: WHITE, edge: '#e0be55' },
-      { from: 0.54, upto: 0.94, gallery: '#c1b197', post: WHITE, every: 6 }, { from: 0.94, upto: 1, bare: 1 }] },
+      { from: 0, upto: 0.06, bare: 1 }, { from: 0.06, upto: 0.44, gallery: '#c1b197', post: WHITE }, { from: 0.42, upto: 0.56, stairs: WHITE, edge: '#e0be55' },
+      { from: 0.54, upto: 0.94, gallery: '#c1b197', post: WHITE }, { from: 0.94, upto: 1, bare: 1 }] },
     { to: [-0.93, 0.36], min: 20, parts: [
       { from: 0, upto: 0.94, ground: '#a7a49b' }, { from: 0, upto: 0.38, first: 1, bands: SHEET, every: 3.4, frame: WHITE }, { from: 0.38, upto: 0.49, first: 1, loggias: ORANGE },
       { from: 0.49, upto: 0.83, first: 1, bands: SHEET, every: 3.4, frame: WHITE }, { from: 0.83, upto: 0.94, first: 1, loggias: ORANGE }] },

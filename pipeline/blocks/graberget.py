@@ -1,5 +1,5 @@
-"""Three outlines on Gråberget: the slab on Blåsutgatan whose east part is a younger brick house, the small centre with one floor beside its slab, and a long
-house at Seglaregatan without the strip along the garden of the house next door that the map gives it. Seams from the city's aerial photo and the study's map; the heights at the centre are assumed."""
+"""Two outlines on Gråberget: the slab on Blåsutgatan whose east part is a younger brick house, and the small centre with one floor beside its slab.
+Seams from the city's aerial photo and the study's map; the heights at the centre are assumed."""
 BLOCKS = [
     ((-26900, -16371), 8, [
         (13.8, [-27212,-16435,-27188,-16550,-27651,-16645,-27674,-16529], {"e": 1}),
@@ -8,8 +8,5 @@ BLOCKS = [
     ((-25294, -19540), 8, [
         (4, [-25294,-19540,-25275,-19590,-25340,-19614,-25309,-19696,-25643,-19807,-25690,-19676], {"e": None}),
         (11, [-25238,-19576,-25087,-19977,-25189,-20016,-25309,-19696,-25340,-19614,-25275,-19590], {"e": None}),
-    ]),
-    ((-29042, -18466), 16, [
-        (19.3, [-29042,-18466,-28869,-18055,-28412,-17960,-28206,-17420,-27814,-17574,-27857,-17692,-28126,-17587,-28311,-18073,-28782,-18169,-28782,-18189,-28897,-18465,-28875,-18515,-28889,-18520,-28887,-18525,-28997,-18570]),
     ]),
 ]
