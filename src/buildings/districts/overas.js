@@ -1,7 +1,7 @@
 // Överås: the villas on Prospect Hill, Överåsgatan, Valåsgatan and in Bö, the terraces round Daltorpsgatan and Brödragatan, Smaragdödlan, and the
 // large houses of the 19th century among them. After the city museum's book and the city's aerial photo of 2025, where a strip of wall shows
 // beside most roofs; see docs/reference/overas.md, also for what is a guess.
-import { LAMELLA, PLAIN, STONE, WOOD } from '../styles.js';
+import { CHURCH, LAMELLA, PLAIN, STONE, WOOD } from '../styles.js';
 import { ROOFS } from './overas-roofs.js';
 import { houseAt, settleHouses } from './settle.js';
 
@@ -90,6 +90,8 @@ export const LOOKS = {
   ovParishHouse: render({ walls: ['#ddd5c0'], roof: 'hipped', pitch: 0.9, sheet: '#50545a' }),
   ovParishGreen: sheeted('#668f82', { walls: ['#ddd5c0'], pitch: 0.4 }),
   ovParishLow: flat('#ddd5c0', '#6d7276', { felt: '#545f67' }),
+  // Örgryte nya kyrka: the rest of it is in STEEPLES, roofs.js. A door under the tower, where the path arrives; what it looks like is a guess.
+  ovChurch: { style: CHURCH, walls: ['#85604f'], brick: 1, art: [{ kind: 'doorway', to: [-0.42, -0.91], near: [2289.2, -498.3], hex: '#5a3a28', stone: '#a89a80', w: 2.1, h: 3.2, gabled: 1 }] },
   // Ekmanska, 1910: wings under dark sheet, round towers to the north, a flat annexe, a red roof and a terrace between the ends of the front.
   ovHospital: sheeted('#3f454b', { walls: [EKMAN], pitch: 0.6 }),
   ovHospitalFront: sheeted('#3f454b', { walls: [EKMAN], pitch: 0.55, cap: '#3f454b', towers: [[2483.4, -741.6, 3.4, 'hat', 1.3, 0], [2513.1, -742.2, 3.3, 'hat', 1.3, 0]] }),
@@ -264,7 +266,7 @@ const HOUSES = {
     [1808, 848], [1785, 876], [2252, 686],
   ],
   ovFlat: [
-    [1818, 545, 95, 1], [1819, 595], [1718, 757], [1749, 893], [1774, 895], [1829, 464], [1856, 542], [1855, 551, 112, 1], [1836, 620, 38, 1], [1934, 931], [2019, 830], [2104, 316], [2179, 329], [2098, 386],
+    [1818, 545, 95, 1], [1819, 595], [1718, 757], [1749, 893], [1774, 895], [1829, 464], [1856, 542, 111, 1], [1855, 551, 112, 1], [1836, 620, 38, 1], [1934, 931], [2019, 830], [2104, 316], [2179, 329], [2098, 386],
     [2216, 444], [2191, 564], [2366, 668], [2584, 594],
   ],
   ovBrickVilla: [
@@ -320,6 +322,9 @@ const HOUSES = {
   ],
   ovParishLow: [
     [2243, 545],
+  ],
+  ovChurch: [
+    [2298, 480],
   ],
   ovHospital: [
     [2499, 735], [2499, 716], [2502, 695], [2512, 708], [2523, 711],
