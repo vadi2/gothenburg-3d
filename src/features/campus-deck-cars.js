@@ -1,5 +1,6 @@
 // The cars on the deck of the car park on Betongvägen (landmarks/campus-deck.js), where they stand on the city's aerial photo of 2025.
 import { rng } from '../core/geo.js';
+import { partAt } from './campus-deck-ramp.js';
 import { fillBays } from '../traffic/car-park.js';
 
 const FLOOR = -0.08; // m: the deck itself, not the asphalt that parked.js lays elsewhere
@@ -20,6 +21,10 @@ export default {
   init(ctx) {
     ctx.parking?.push(function* (cars, pick, found) {
       if (!ctx.terraceAt?.(...ROWS[0][0])) return; // no deck: ?only=
+      // parked.js has bays of its own along the map's lane up here: out with their cars, lines and asphalt
+      const here = (x, z) => partAt(x, z) >= 0, keep = (list, off) => { let n = 0; for (const o of list) if (!off(o)) list[n++] = o; list.length = n; };
+      for (const list of [cars, found.lines]) keep(list, ({ x, z }) => here(x, z));
+      for (const list of [found.rows, found.strips]) keep(list, (q) => here((q[0] + q[4]) / 2, (q[1] + q[5]) / 2)); // four corners each
       const bays = ROWS.flatMap(([a, b, n, [ax, az]]) => Array.from({ length: n }, (_, i) => { const t = n > 1 ? i / (n - 1) : 0; return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, ax, az, long: 4.8, wide: 2.5 }; }));
       ctx.stats.campusDeck = fillBays(ctx, { bays, full: 1, on: ctx.terraceAt, floor: FLOOR }, cars, pick, found, rng(515));
       yield;
