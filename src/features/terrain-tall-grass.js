@@ -1,8 +1,9 @@
-// Tall yellow grass where nobody mows: beside the highways, on the natural banks of the small rivers and on the shore at
-// Röda Sten. All of it is invented, but always in the same places. It is placed around the rider only, in one instanced mesh.
+// Tall yellow grass where nobody mows: beside the highways, on the natural banks of the small rivers and on the shores at
+// Röda Sten and in Frihamnen. All of it is invented, but always in the same places. It is placed around the rider only, in one instanced mesh.
 import { Grid } from '../core/spatial.js';
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { inParkHarbour } from '../bridges/park-harbour.js';
+import { toWild } from '../bridges/frihamnen-shore.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 // reach: m to which it is drawn; tufts: at most this many; blades: in each
@@ -56,6 +57,7 @@ export default {
     /** 0: none; the larger, the denser. more: m around x,z where there might be some. */
     const wild = (x, z, more) => {
       if (rodaSten(x, z) < RODA_STEN.deep + more) return !more && rodaSten(x, z) < 0.6 ? 0 : 0.75;
+      if (toWild(x, z) <= more) return 0.9;
       let near = BANK + more;
       for (const e of banks.near(x, z, near)) {
         const d = Math.sqrt(distSqToSegment(x, z, e[0], e[1], e[2], e[3]));

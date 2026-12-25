@@ -8,8 +8,8 @@ const EAST = [0.92, -0.39], WEST = [-0.92, 0.39], SOUTH = [-0.34, -0.94]; // the
 const RED = '#8f4538', BROWN = '#5d3f33', CLAY = '#a08370', NEW = '#d8ac8f';
 
 const slab = (wall, more) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', pitch: 0.45, steep: 1, dormers: 'gables', ...more });
-/** The gable above the eaves in brown boards. On such a wall the shader spreads the windows over three metres more than it has: of the five rows four are seen. */
-const tipped = (wall, more) => slab(wall, { plain: 1, tip: BROWN, hall: 5, ...more });
+/** The gable above the eaves in brown boards. Four rows of windows under them. */
+const tipped = (wall, more) => slab(wall, { plain: 1, tip: BROWN, hall: 4, ...more });
 const boards = (wall, more) => slab(wall, { style: WOOD, ...more });
 const brick = (wall, more) => slab(wall, { brick: 1, ...more });
 const balcony = (colour, to) => ({ balcony: { cols: [colour], every: 3, to } });
