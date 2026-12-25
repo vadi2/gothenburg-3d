@@ -37,7 +37,7 @@ const schoolSun = (panels, dormers) => ({ ...SCHOOL_TILED, solar: { parts: panel
 
 const RED_ROW = { style: LAMELLA, walls: ['#875c50'], brick: 1, felt: '#b98f78', roof: 'hipped', tiles: 1, balcony: seen(DARK, YARD, [0.04, 0.4, 0.6, 0.95]) };
 const OLIVE_ROW = { style: LAMELLA, walls: ['#a59a7e', '#a0967c'], brick: 1, felt: '#cf9c84', roof: 'hipped', tiles: 1, balcony: [{ cols: OLIVE, every: 2, from: 0, min: 20, to: YARD }, { cols: OLIVE, every: 2, from: 0, min: 20, to: [0.4, -0.92] }] };
-const HEYMAN = [seen(WHITE, [-0.75, -0.75], [], { from: 99, min: 6 }), seen(WHITE, [-1, 0], [0.42, 0.6], { min: 7, wide: 1 }), seen(WHITE, [0, -1], [0.7, 0.85], { min: 15, wide: 1 })]; // the first: no doors to the west and south
+const HEYMAN = [seen(WHITE, [-0.75, -0.75], [], { from: 99, min: 6 }), seen(WHITE, [-1, 0], [0.42, 0.6], { min: 6, wide: 1 }), seen(WHITE, [0, -1], [0.7, 0.85], { min: 15, wide: 1 })]; // the first: no doors to the west and south
 const WENGBERG = { style: LAMELLA, walls: ['#ab745b'], brick: 1, seed: 40, roof: 'hipped', pitch: 0.14, sheet: '#b4bdc2', balcony: { cols: ['#e2e2de'], every: 2, min: 12 } };
 const BENT_TILED = { style: LAMELLA, walls: ['#dfddd3'], roof: 'hipped', tiles: 1, felt: '#d9a283', balcony: seen(WHITE, [-0.71, -0.71], [0.06, 0.2, 0.5, 0.94], { min: 20 }), stacks: { every: 8.5, rows: [1.6], to: [0.6, 0.8] } };
 export const LOOKS = {
