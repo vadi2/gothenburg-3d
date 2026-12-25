@@ -25,7 +25,7 @@ Numbers such as 53-2 stay with their row.
 - **T64:** 64-7 · **T55:** 55-15 to 55-17, 54-20, 54-30, 55-21 · **T54:** none · **T66:** 66-1, 66-2, 66-4, 66-5
 - **T56:** 56-27, 56-28 · **T67:** 67-6, 67-11 · **T68:** 68-4; T67's is 68-6
 - **T57:** 57-5, 57-21, 57-23, 57-24 · **T69:** none · **T70:** 69-4, 70-2
-- **T72:** 72-13, 72-19, 72-20 · **T73:** 73-16 · **T74:** none
+- **T72:** 72-13 · **T73:** 73-16 · **T74:** none
 
 ## The eight to start with
 
@@ -46,7 +46,7 @@ Numbers such as 53-2 stay with their row.
 - **School yards are bare.** Lawn or one sheet of asphalt. Real: asphalt with painted games, some trees, a sand pit (53-25).
 - **Long blocks have one roof.** Where a block consists of several houses, the real roof changes colour at every house wall. Right in Övre Johanneberg since #1366 (51-1).
 - **Dormers and roof terraces are missing** on flats and terraces; the roofs are plain slopes (53-24, 55-17, 63-2).
-- **Car parks between houses are lawn** (54-20, 57-23, 72-20).
+- **Car parks between houses are lawn** (54-20, 57-23).
 
 ## Houses that are missing, and houses that are not there
 
@@ -181,8 +181,6 @@ The strip north of z -2545 has real houses since #1541; until then it held the b
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
 | 72-13 | The crane yard round 1437,-2540 | Yellow masts and jibs in rows, red containers and open skips. No lorry, no car. | Red and white cars in a row before the halls at 1435,-2574; a white mobile crane with its boom up at 1461,-2583; rusty frames and machines close together along the quay. | A seen | from above |
-| 72-19 | The nursery yard at 258,-2600 | Lawn with paths, two small sand pits with play things, a fence. | Sand and paving nearly all over, a blue and an orange round play ground, large sand boxes, a green edge in the east. | A seen | 258,-2560, 25 m up, yaw 0 |
-| 72-20 | The car park south-east of the depot, 1115,-1945 | Empty paving with three containers. | Two double rows of bays with about 40 cars. | A seen | 1110,-1900, 25 m up, yaw 0 |
 
 ## T73: Slätta Damm
 
@@ -450,10 +448,10 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 72-6 | 1161,-1906 | #1672 | Dark grey in the middle, two pale wings. Left: the narrow white part along the north-eastern side. |
 | 72-7 | The recycling works, 1068,-2080 | #1672 | The black hall goes on to the lower houses; heaps between concrete walls, blue and rust-red containers in rows. The ground is asphalt grey, in A browner. |
 | 72-8 | The yards inside the red blocks, -91,-2304 and 122,-2302 | #1672 | Sand and paths in both, a round paved place in the first, a chimney every ten metres or so. |
-| 72-9 | Between the tower blocks, x 260 to 420, z -2730 to -2590 | #1672 | Play yards of sand inside hedges, allotments, a green pitch with a paved red place. 418,-2717 not looked at. Left: 72-19. |
+| 72-9 | Between the tower blocks, x 260 to 420, z -2730 to -2590 | #1672 | Play yards of sand inside hedges, allotments, a green pitch with a paved red place. 418,-2717 not looked at. The nursery's yard: 72-19, since built. |
 | 72-11 | 814,-2582 | #1672 | A tall west wing, lower parts round a court. Left: nearly black, in A mid grey; no ducts on the roof; no entrance drive along the east side. |
 | 72-12 | By the river: 1405,-2650; 1560,-2655 | #1672 | Two pairs of solar fields on grey; the white southern part of the second. Left: few bays and no cars; gravel and tufts between the second house and the water, in A paving. |
-| 72-14 | The depot, 1071,-1979 | #1672 | Flat dark grey. Left: the white strip along the north-western end; many of the blue containers, about ten stand there; the car park, 72-20. |
+| 72-14 | The depot, 1071,-1979 | #1672 | Flat dark grey. Left: the white strip along the north-western end; many of the blue containers, about ten stand there. |
 | 72-15 | The timber yard's hall, 1195,-2540 | #1672 | Two long ridged roofs side by side, the low shed south of them. Left: the stacks of timber and part of the asphalt. |
 | 72-16 | The large hall north of it, 1245,-2588 | #1672 | Solar cells in the south-west, the round tank at the corner, paving all round. |
 | 72-17 | The large shop, 1042,-2464 | #1672 | Flat grey fields with white edges, solar cells in the south, car parks on both sides. |
