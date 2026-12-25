@@ -13,7 +13,7 @@ terrain-fine.bin, gzip: uint32 patches, uint32 N (steps per cell of the big grid
 the one before; then the corrections in cm to the heights, int16, (N + 1)^2 per patch, first row = northernmost, each as its difference from
 (left + up - up left), zigzag, all low bytes before all high bytes. Between them the correction is bilinear, and 0 round the outside.
 """
-import gzip, json, pathlib, sys
+import gzip, json, pathlib, re, sys
 import numpy as np
 import shapely
 from PIL import Image, ImageDraw
@@ -23,6 +23,8 @@ from scipy.spatial import cKDTree
 from shapely.geometry import LineString, Polygon
 from shapely.ops import substring
 
+# The one tram tunnel, a pair of mouths for each track; every other track that the map puts below ground runs on it.
+TUNNELS = np.array(json.loads(re.search(r"TUNNELS = (.*);", (pathlib.Path(__file__).parents[1] / "src/core/tram-tunnels.js").read_text())[1])).reshape(-1, 2, 2) / 10
 N = 5             # steps per cell of 16 m
 STEP = 3.0        # m between the places looked at along a street
 SIDE = 4.0        # m from the middle to where the tilt is measured
@@ -39,10 +41,13 @@ KEEP = {"bridge": (0.0, 2.0), "tunnel": (5.0, 12.0), "water": (4.0, 12.0), "pool
 LANDS = 8.0      # m
 MOUTH = 50.0     # m of a tunnel from either end: farther in it lies deep below the streets
 UNDER = (12.0, 45.0)  # m from the middle of a bridge: roads there lie as low as they were measured, and beyond the second as the grid says
+DEEP = 40.0       # m before the mouths of TUNNELS where a track has no say either: the hill above would pull it up
 LOW = 0.4         # m that the grid has to be too high for that
 WRONG = (2.0, 3.5)  # m that the grid is off, either way, where a street starts to get its measured height, and where it gets it in full
-STEEPEST = 0.22   # of a street
+STEEPEST = (0.22, 0.08)  # of a street, of a track
+OVER = 1.0        # m that the scan may lie above that where the map has a track below ground: more is what the track passes under
 EASE = 40.0      # m along which that begins and ends
+TRAIN = 3         # times that, and ENDS, for a railway, and for a tram that the map has below ground
 ENDS = (24.0, 12.0, 90.0)  # and towards where nothing moves: m at least, m for every metre it is off, m at most
 QUAY = 2.0        # m above the sea that is y = 0, as in build_terrain.py
 CRAG = (0.5, 0.8)  # slope of the scanned ground, over 8 m, that starts to count as a rock face, and that counts in full
@@ -99,6 +104,15 @@ def heights(data):
     return head, at
 
 
+def outside(line):
+    """The parts of a track that do not run through one of TUNNELS, or into it."""
+    for mouths in shapely.points(TUNNELS):
+        if (shapely.distance(line, mouths) < 1).all():
+            a, b = sorted(shapely.line_locate_point(line, mouths))
+            return [part for part in (substring(line, 0, max(a - DEEP, 0)), substring(line, min(b + DEEP, line.length), line.length)) if part.length > STEP]
+    return [line]
+
+
 def streets(segments):
     """Places every STEP m: where, which way, half the width, street number; and rows of three in a line, also over the joints between segments."""
     P, D, W, K, triples, ends = [], [], [], [], [], {}
@@ -107,17 +121,18 @@ def streets(segments):
         if s.get("tu") or s.get("br") or not (s["t"] == "rail" or s["t"] == "road" and s["c"] in WIDTH):
             continue
         line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
-        m = max(2, round(line.length / STEP))
-        p = shapely.get_coordinates(shapely.line_interpolate_point(line, np.linspace(0, line.length, m + 1)))
-        d = np.gradient(p, axis=0)
-        P.append(p); D.append(d / np.maximum(np.hypot(*d.T), 1e-6)[:, None])
-        W.append(np.full(m + 1, 1.6 if s["t"] == "rail" else (s["w"] / 10 if s.get("w") else WIDTH[s["c"]]) / 2 + (0.8 if s["c"] in ("motorway", "trunk", "service") else WALK)))
-        K.append(np.full(m + 1, k))
-        i = np.arange(n, n + m + 1)
-        triples.append(np.stack([i[:-2], i[1:-1], i[2:]], axis=1))
-        for end, near in ((i[0], i[1]), (i[-1], i[-2])):
-            ends.setdefault(tuple(np.round(P[-1][end - n], 1)) + (s["t"],), []).append((end, near))
-        n += m + 1
+        for line in outside(line) if s["t"] == "rail" else [line]:
+            m = max(2, round(line.length / STEP))
+            p = shapely.get_coordinates(shapely.line_interpolate_point(line, np.linspace(0, line.length, m + 1)))
+            d = np.gradient(p, axis=0)
+            P.append(p); D.append(d / np.maximum(np.hypot(*d.T), 1e-6)[:, None])
+            W.append(np.full(m + 1, 1.6 if s["t"] == "rail" else (s["w"] / 10 if s.get("w") else WIDTH[s["c"]]) / 2 + (0.8 if s["c"] in ("motorway", "trunk", "service") else WALK)))
+            K.append(np.full(m + 1, k))
+            i = np.arange(n, n + m + 1)
+            triples.append(np.stack([i[:-2], i[1:-1], i[2:]], axis=1))
+            for end, near in ((i[0], i[1]), (i[-1], i[-2])):
+                ends.setdefault(tuple(np.round(P[-1][end - n], 1)) + (s["t"],), []).append((end, near))
+            n += m + 1
     P, D = np.concatenate(P), np.concatenate(D)
     same = []
     for at in ends.values():
@@ -135,9 +150,9 @@ def below(P, K, segments, y0, ends, data, raw):
     from real_ground import Ground
     decks = [line for s in segments if s.get("br") and not s.get("tu") and len(s["p"]) > 2 for line in [LineString(np.reshape(s["p"], (-1, 2)) / 10)]]
     roads = {k: LineString(np.reshape(segments[k]["p"], (-1, 2)) / 10) for k in np.unique(K)}
-    tree, under = shapely.STRtree(decks), np.zeros(len(P))
+    over, under = shapely.STRtree(decks), np.zeros(len(P))
     for k, line in roads.items():
-        spots = [shapely.get_coordinates(line.intersection(decks[i])) for i in tree.query(line, predicate="crosses")]
+        spots = [shapely.get_coordinates(line.intersection(decks[i])) for i in over.query(line, predicate="crosses")]
         if spots:
             i = np.flatnonzero(K == k)
             far = cKDTree(np.concatenate(spots)).query(P[i])[0]
@@ -150,32 +165,39 @@ def below(P, K, segments, y0, ends, data, raw):
     around = np.maximum(np.vstack([around, z]) - QUAY, 0)
     level = known & seen.all(axis=0) & (np.ptp(around, axis=0) < LEVEL[1]) & (scan > 0.1)
     some, full = np.where(level, np.reshape(BUMP, (2, 1)), np.reshape(WRONG, (2, 1)))
+    rail, train, low = (np.array(a)[K] for a in ([s["t"] == "rail" for s in segments], [s["c"] == "standard_gauge" for s in segments], [s.get("lv", 0) < 0 for s in segments]))
+    low &= rail
+    slow = np.where(train | low, TRAIN, 1)
     z = scan.copy()
     # What is left of a bridge on the scan, or a wall at the end of a street, is no hill to ride over.
     for k in roads:
         i = np.flatnonzero(K == k)
         along = np.r_[0, np.cumsum(np.hypot(*np.diff(P[i], axis=0).T))]
-        z[i] = (z[i] + STEEPEST * np.abs(along[:, None] - along)).min(axis=1)
+        z[i] = (z[i] + STEEPEST[rail[i[0]] * 1] * np.abs(along[:, None] - along)).min(axis=1)
     off = np.where(known, z - y0, 0)
     under *= smooth(-off / LOW - 1)
     # Beside a cliff or a dock the grid is far off, also without a bridge.
-    rail, low = (np.array(a)[K] for a in ([s["t"] == "rail" for s in segments], [s.get("lv", 0) < 0 for s in segments]))
-    tram = rail & ~low
     # But a drop at one end does not cut a street down where both the scan and the grid lie higher.
     bed = np.where(known, np.maximum(z, np.minimum(scan, y0)) - y0, 0)
-    street = ~(rail & low) | level & (bed < 0)  # of a track the map has below ground the scan sees what lies above it, but no bump is left on a square
-    wrong = eased(cKDTree(P), P, street * smooth((np.abs(bed) - some) / (full - some)), EASE)
-    i, far = shapely.STRtree(ends).query_nearest(shapely.points(P), max_distance=ENDS[2] + 5, return_distance=True, all_matches=False)
-    wrong[i[0]] *= smooth((far - 5) / np.clip(ENDS[1] * np.abs(bed[i[0]]), ENDS[0], ENDS[2]))
+    tree = cKDTree(P)
+
+    def begins(much):
+        return np.where(slow > 1, eased(tree, P, much, EASE * TRAIN), eased(tree, P, much, EASE))
+
+    wrong = begins(smooth((np.abs(bed) - some) / (full - some)))
+    for shapes, whose, slower in (ends, np.arange(len(P)), slow), (shapely.points(TUNNELS.reshape(-1, 2)), np.flatnonzero(rail), np.ones(len(P))):
+        i, far = shapely.STRtree(shapes).query_nearest(shapely.points(P[whose]), max_distance=ENDS[2] * TRAIN + 5, return_distance=True, all_matches=False)
+        i = whose[i[0]]
+        wrong[i] *= smooth((far - 5) / np.clip(ENDS[1] * np.abs(bed[i]), ENDS[0], ENDS[2]) / slower[i])
     # Two tracks side by side lie at about one height; where the scan has metres between them, something else was measured (Olskroken).
-    i, j = cKDTree(P[tram]).query_pairs(SIDEWAYS, output_type="ndarray").T
-    i, j = np.flatnonzero(tram)[i], np.flatnonzero(tram)[j]
-    apart = np.zeros(len(P))
+    i, j = cKDTree(P[rail]).query_pairs(SIDEWAYS, output_type="ndarray").T
+    i, j = np.flatnonzero(rail)[i], np.flatnonzero(rail)[j]
+    apart = 1.0 * (low & (scan - z > OVER))
     odd = np.abs(z[i] - z[j]) > 0.25 * np.hypot(*(P[i] - P[j]).T) + 2
     apart[i[odd]] = apart[j[odd]] = 1
-    wrong *= 1 - tram * eased(cKDTree(P), P, apart, EASE)
-    wrong = np.maximum(wrong, eased(cKDTree(P), P, courts(*P.T) * known, SPREAD))
-    wrong = np.maximum(under, street * wrong)
+    wrong *= 1 - rail * begins(apart)
+    wrong = np.maximum(wrong, eased(tree, P, courts(*P.T) * known, SPREAD))
+    wrong = np.maximum(under, wrong)
     return wrong, under * off + (wrong - under) * bed
 
 
@@ -304,8 +326,7 @@ def main(data, raw):
     rows = np.arange(len(triples))
     bend = sparse.csr_matrix((np.tile([1.0, -2.0, 1.0], (len(rows), 1)).T.ravel(), (np.tile(rows, 3), triples.T.ravel())), (len(rows), n))
     beside = tree.query_pairs(SIDEWAYS, output_type="ndarray")
-    sunk = np.array([s["t"] == "rail" and s.get("lv", 0) < 0 for s in segments])[K]  # lies below the streets and the ground beside it, and has no say there
-    beside = beside[(K[beside[:, 0]] != K[beside[:, 1]]) & (sunk[beside[:, 0]] == sunk[beside[:, 1]])]
+    beside = beside[K[beside[:, 0]] != K[beside[:, 1]]]
     d = P[beside[:, 0]] - P[beside[:, 1]]
     touch = beside[np.hypot(*d.T) < STEP * 0.55]  # where one street begins on another
     across = np.abs((d * D[beside[:, 0]]).sum(axis=1)) < STEP * 0.6  # abreast, not one after the other
@@ -340,10 +361,10 @@ def main(data, raw):
         m = cKDTree(Q[part]).sparse_distance_matrix(streets_, reach, output_type="coo_matrix")
         q, j, far = part[m.row], m.col, m.data
         edge = np.maximum(far - W[j] - fine * 0.6, 0)  # the bed's own corners are level too
-        w = 1 / (edge + 0.7) ** 3 / (far + 1.5) ** 3 * ~sunk[j]
+        w = 1 / (edge + 0.7) ** 3 / (far + 1.5) ** 3
         np.add.at(total, q, w)
         np.add.at(sum_, q, w * ask[j] * (y[j] - old[q]))
-        np.minimum.at(least, q[~sunk[j]], edge[~sunk[j]])
+        np.minimum.at(least, q, edge)
     move = np.divide(sum_, total, out=np.zeros(len(Q)), where=total > 0)
     wide = np.where(move > 0, np.clip(move * 4.5, *FILL), np.clip(-move * 2.2, *BANK))
     move *= (1 - smooth(least / wide)) * free(Q)
