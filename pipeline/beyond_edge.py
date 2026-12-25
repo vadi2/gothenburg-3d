@@ -2,15 +2,15 @@
 in the south-west Högsbotorp, Högsbohöjd and Grimmered, and south of these the old hospital and the works by the motorway (T57), north of them the rest of Hagen (T39);
 in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo (T72), the works behind them and Marieholm (T57) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
 
-Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|hagen|north|backa|backaeast|slattadamm|scholandersgatan]   (defaults: data-raw public/data east)
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|hagen|north|backa|backaeast|backariver|slattadamm|scholandersgatan]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 set_heights.py and set_roofs.py treat these houses like all others.
 
 build_city.py cuts the city off along a straight line, and beyond it outskirts.js draws every house as a plain box. One can ride on there for a
-kilometre, so the first 900 m east of the line and the first 200 to 720 m in the south-west, 500 to 700 m in the north-west, 170 m in the north and 590 m behind Brunnsbo's works get the same houses as the city: outlines from Overture Maps, eaves measured as in
+kilometre, so the first 900 m east of the line and the first 200 to 720 m in the south-west, 500 to 700 m in the north-west, 170 m in the north and 990 m behind Brunnsbo's works get the same houses as the city: outlines from Overture Maps, eaves measured as in
 measure_heights.py, roofs in the colour of the city's aerial photo of 2025. A house across the line is the city's or one of these: see in_city().
-Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, brunnsbo.js, slatta-damm-north.js and backa-works.js. outskirts.js leaves out a box where such a house stands.
+Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, brunnsbo.js, slatta-damm-north.js, backa-works.js and backa-river.js. outskirts.js leaves out a box where such a house stands.
 """
 import json, pathlib, sys, time
 
@@ -35,6 +35,8 @@ STRIPS = {
     # behind Brunnsbo's works: the shops by the motorway, Backadalen and Backa's southern end (T57), and what lies east of the strip above
     "backa": ((1000, 2712, 2000, 3130), {"WEST": 148600, "EAST": 150100, "SOUTH": 6401100, "MIDDLE": 6401400, "NORTH": 6401900}),
     "backaeast": ((1700, 2480, 2000, 2712), {"WEST": 149300, "EAST": 150100, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
+    # behind that: the halls between the motorway and the river, and the villas west of it (T57)
+    "backariver": ((1000, 3130, 2000, 3530), {"WEST": 148600, "EAST": 150100, "SOUTH": 6401500, "MIDDLE": 6401800, "NORTH": 6402300}),
     "southwest": ((-4180, -4480, -1600, -3034), {"WEST": 143700, "EAST": 146500, "SOUTH": 6394000, "MIDDLE": 6394900, "NORTH": 6395800}),
     "south": ((-4000, -4860, -1480, -4480), {"WEST": 143800, "EAST": 146700, "SOUTH": 6393700, "MIDDLE": 6394000, "NORTH": 6394400}),
     "hagen": ((-4180, -3034, -3900, -2785), {"WEST": 143700, "EAST": 144400, "SOUTH": 6395400, "MIDDLE": 6395700, "NORTH": 6396100}),
@@ -65,6 +67,9 @@ GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 49
         # building site, stacks of timber, containers, gas tanks and a yard where nothing stands
         (16128, 28642), (14837, 29235), (14594, 28492), (15988, 30169), (15944, 30121), (15952, 29955), (16171, 29821), (11429, 27796), (11099, 27214), (11272, 27198), (12213, 30116), (12225, 30080),
         (13131, 30346), (18772, 28283), (18651, 28215), (19414, 28643), (19313, 28052), (19274, 27948), (19128, 29568), (19615, 30794), (17789, 27557), (18027, 27917), (16282, 29388), (18466, 26216),
+        # behind them, up to z -3530: two plots cleared of their halls, lorries and trailers, timber, the edge of the motorway, a yard
+        (16676, 34399), (17906, 34523), (15949, 34900), (14042, 33972), (14965, 33377), (14910, 31414), (13564, 31428), (12099, 34774), (12510, 31501),
+        (19782, 31734), (19635, 31692), (19419, 31527), (19653, 31266),
         # south-east: caravans and pitches at the camping ground, car parks, the edge of a ball court, a ski jump, benches by the lake, beds
         (39125, -2275), (39080, -2487), (39566, -2864), (40062, -3062), (39185, -3297), (37612, -3553), (37680, -4321), (37991, -4471), (37655, -4492), (37770, -4503), (37803, -4687), (37796, -4708), (37778, -4711),
         (37781, -4771), (37776, -4833), (37684, -4861), (37680, -4937), (37752, -5027), (37817, -5107), (37649, -5102), (37738, -5180), (37646, -5243), (37729, -5253), (37773, -5337), (42394, -9711), (44841, -12165),

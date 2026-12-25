@@ -18,7 +18,7 @@ const { turnedWings, wingsAt } = await import('../src/buildings/wings.js');
 const BRICK = (await Promise.all(['brick-estate', 'stabbetorget-south'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
 const { insetRing, orient } = await import('../src/buildings/shapes.js');
 const { lookSides } = await import('../src/buildings/attached.js');
-const farSouth = await import('../src/yards/far-yards-south.js'), backa = await import('../src/yards/backa-yards.js');
+const farSouth = await import('../src/yards/far-yards-south.js'), backa = await import('../src/yards/backa-yards.js'), river = await import('../src/yards/backa-river-yards.js');
 const { boxMiddle } = await import('../src/buildings/districts/settle.js');
 
 let bad = 0;
@@ -99,23 +99,26 @@ check(WAYS.length > 40 && !walled.length, `none of the ${WAYS.length} walks, lan
 check(!twisted.length, `and none of their outlines crosses itself${twisted.map(([[p]]) => ` ${p.map(Math.round)}`)}`);
 const middle = baysOf([...ROWS, ...KVIBERG_ROWS]), onDeck = baysOf(DECK.rows), deck = DECK.ring.flat(), off = strays(middle, [...YARDS, ...GRAVEL], inside);
 check(middle.length > 600 && !off.length, `${middle.length} bays on their car parks${off}`);
-const tight = [...ROWS, ...farSouth.ROWS, ...backa.BACKA_ROWS].filter(([x0, z0, x1, z1, n, turn]) => { const a = (turn * Math.PI) / 180, px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * Math.sin(a) + pz * Math.cos(a)); return wide < 1 ? Math.hypot(px, pz) < 5.4 : wide < 2; });
+const tight = [...ROWS, ...farSouth.ROWS, ...backa.BACKA_ROWS, ...river.RIVER_ROWS].filter(([x0, z0, x1, z1, n, turn]) => { const a = (turn * Math.PI) / 180, px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * Math.sin(a) + pz * Math.cos(a)); return wide < 1 ? Math.hypot(px, pz) < 5.4 : wide < 2; });
 check(!tight.length, `room for a car in every bay${tight.map((r) => ` ${r[0]},${r[1]}`)}`);
 check(onDeck.length > 100 && onDeck.every(({ x, z }) => [-2.7, 2.7].every((d) => pointInRing(x + d, z, deck))) && DECK.ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))), `${onDeck.length} bays on the hospital's deck from end to end, which has the outline of its house`);
-// Those at Högsbo hospital and south of it, far-yards-south.js, and those behind Brunnsbo, backa-yards.js, among the houses of buildings.json and far-houses.json and the streets of outskirts.bin
+// Those at Högsbo hospital and south of it, far-yards-south.js, and those behind Brunnsbo, backa-yards.js and backa-river-yards.js, among the houses of buildings.json and far-houses.json and the streets of outskirts.bin
 const lanes = [];
 const { way, widths, unit } = outskirts;
 for (let s = 0, first = 0; s < outskirts.streets; first += way.count[s++]) {
   const kind = way.kind[s] & 15, at = (i) => [outskirts.x0 + way.x[first + i] * unit, outskirts.z0 + way.z[first + i] * unit];
   if (kind < 10) for (let i = 1; i < way.count[s]; i++) lanes.push([...at(i - 1), ...at(i), widths[kind] / 2]); // from 10 on: paths, hedges and beds
 }
-const works = await import('../src/buildings/districts/backa-works.js'), found = works.settle(read('buildings'));
-check(found === works.HOUSES.length, `each of the ${works.HOUSES.length} looks behind Brunnsbo has its house, ${found} do`);
+for (const [file, where] of [['backa-works', 'behind Brunnsbo'], ['backa-river', 'behind those']]) {
+  const { settle, HOUSES, ROOFS } = await import(`../src/buildings/districts/${file}.js`), want = HOUSES.length + (ROOFS?.size ?? 0), found = settle(read('buildings'));
+  check(found === want, `each of the ${want} looks ${where} has its house, ${found} do`);
+}
 check(lanes.length > 1000, `${lanes.length} pieces of street beyond the map`);
 const outlines = [...read('buildings'), ...houses].map((b) => b.r[0]);
 for (const [name, rows, yards, there, least] of [
   ['in the south', farSouth.ROWS, farSouth.YARDS, (r) => r[1] < -44000, 700],
   ['behind Brunnsbo', backa.BACKA_ROWS, backa.BACKA_YARDS, (r) => r[1] > 25000 && r[0] > 10000 && r[0] < 21000, 800],
+  ['behind those', river.RIVER_ROWS, river.RIVER_YARDS, (r) => r[1] > 31000 && r[0] > 9500 && r[0] < 21000, 200],
 ]) {
   const near = outlines.filter(there).map(flatToXZArray), bays = baysOf(rows), astray = strays(bays, yards, (x, z) => near.some((ring) => pointInRing(x, z, ring)));
   check(near.length > 100 && bays.length > least && !astray.length, `${bays.length} bays on the car parks ${name}${astray}`);

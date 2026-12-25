@@ -24,3 +24,18 @@ The map of the game ended at z -2538; until December 2026 grey boxes on gravel s
 
 **In the game:** `pipeline/beyond_edge.py` (`backa`, `backaeast`), `pipeline/blocks/backa_works.py`, `pipeline/missing_houses.json`, `src/buildings/districts/backa-works.js`, `src/yards/backa-yards.js` (drawn by `src/features/far-yards.js`).
 **Not in the game:** the house boats, the piling rigs and the excavation, the site cabins, the lorries.
+
+# Behind them: up to z -3530
+From the same photo and base map, with the same caveat: no photo from the street, so walls, windows and gates are guesses.
+
+- **A steel merchant's hall, 215 m long (1420,-3480),** under one low ridge at 9 m; its eastern third is wider. A strip along the north, two lean-tos in the south, a pair of low sheds with ridges at the north-east corner. Rusty steel on trestles all round it and along the fence.
+- **The great hall (1442,-3262):** 200 by 60 m, dark flat roof with a white edge, many small skylights, one box of plant. Empty yards east of it.
+- Two hauliers' halls: (1316,-3359) with a newer half on its east side, (1344,-3213). Between them one with goods gates on three sides under a low pale-green roof (1382,-3341). Trailers beside all of them. The brick offices of three floors (1297,-3274) stand by themselves with a full car park.
+- **The high store (1655,-3527), 22 m:** the highest house here. Overture still has the outline of an earlier, narrower one. Solar cells on its western end and along the southern edge.
+- South of it a pale hall with cream-roofed offices (1582,-3428) and the road down to the quay. Two halls that Overture has there are gone: a rough field (1676,-3437) and a parking place for trailers (1770,-3415).
+- By the river: a hall in an L (1634,-3305) with garages on two sides of its yard, workshops under pale green sheet in three wings (1590,-3225), three tents of white cloth with a blue foot (1690,-3238), a machine hire firm (1666,-3199).
+- **Across the river:** a white cloth hall with red ends (1930,-3161), rows of open containers, mostly blue, behind the concrete quay.
+- **West of the motorway:** villas of one floor, many with an L-shaped roof, and four rows of terraces (1025 to 1070, -3360 to -3255) with an attic under one ridge along the row, wide flat dormers towards the west or the east, small walled gardens, and a row of garages behind each of the two northern rows.
+
+**In the game:** `beyond_edge.py` (`backariver`), `pipeline/blocks/backa_river.py`, `src/buildings/districts/backa-river.js`, `src/yards/backa-river-yards.js`.
+**Not in the game:** the walls between the terraces' gardens, lorries with a cab, the machines for hire.

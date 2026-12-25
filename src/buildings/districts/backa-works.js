@@ -8,14 +8,14 @@ const WHITE = '#dfe0dc', PALE = '#c3c8c8', GREY = '#a4acb0', BLUE = '#8a969d', D
 const SLATE = '#5f6a73', TAR = '#454f57';
 
 /** A hall of corrugated sheet under a flat roof. [x, z]: the middle of the house. */
-const hall = (x, z, wall, more, top) => [x, z, { style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', hall: 1, ...more }, 0, 0, top];
+export const hall = (x, z, wall, more, top) => [x, z, { style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', hall: 1, ...more }, 0, 0, top];
 /** The same under a low ridge, up to `span` metres to either side of it. */
-const ridged = (x, z, wall, sheet, more) => hall(x, z, wall, { roof: 'gabled', pitch: 0.12, span: 26, noPlant: 1, sheet, ...more }, sheet);
+export const ridged = (x, z, wall, sheet, more) => hall(x, z, wall, { roof: 'gabled', pitch: 0.12, span: 26, noPlant: 1, sheet, ...more }, sheet);
 /** Of brick, with a ridge, and storeys as in an ordinary house: not one high hall. */
-const brick = (x, z, sheet, more) => ridged(x, z, BRICK, sheet, { brick: 1, pitch: 0.3, hall: undefined, ...more });
+export const brick = (x, z, sheet, more) => ridged(x, z, BRICK, sheet, { brick: 1, pitch: 0.3, hall: undefined, ...more });
 /** A tent of white cloth over a frame. */
 const tent = (x, z) => ridged(x, z, CLOTH, CLOTH, { pitch: 0.28, eaves: 0.05 });
-const office = (x, z, wall, top, floors, more) => [x, z, { style: MODERN, walls: [wall], brick: 0, roof: 'flat', cap: WHITE, ...more }, 0, 0, top, floors];
+export const office = (x, z, wall, top, floors, more) => [x, z, { style: MODERN, walls: [wall], brick: 0, roof: 'flat', cap: WHITE, ...more }, 0, 0, top, floors];
 
 // The streets run a little askew here: metres along ALONG and ACROSS from a point.
 const ALONG = [0.966, 0.259], ACROSS = [-0.259, 0.966];
