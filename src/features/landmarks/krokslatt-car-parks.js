@@ -23,29 +23,34 @@ function parked(L, i, k, { ways = [], clear = [] }) {
   return out;
 }
 
-const STOP = 0.95; // m from the wall's face to the back of the concrete step the wheels stop at; as deep as this also so that no bay outside reaches through the wall (traffic/parked.js tests points 1.25 m apart)
+const STOP = 0.95; // m from the face of a wall with `stops` to the back of the concrete step the wheels stop at: there bays outside would else reach through the wall (traffic/parked.js tests points 1.25 m apart)
 
-/** What stops the bike on the ground floor: the low walls between the ways in with the step behind them, the cars and the posts. */
+/** What stops the bike on the ground floor: the low walls between the ways in with the step behind some of them, the cars and the posts. */
 function solids(ring, fronts, posts, first) {
   const out = posts.map(([x, z]) => [[x - 0.25, z - 0.25], [x + 0.25, z - 0.25], [x + 0.25, z + 0.25], [x - 0.25, z + 0.25]]);
   edges(ring).forEach((e, i) => {
     const slab = (t0, t1, d0, d1) => out.push([at(e, t0, d0), at(e, t1, d0), at(e, t1, d1), at(e, t0, d1)]);
     let t0 = 0;
-    for (const [a, b] of [...(fronts[i].ways ?? []), [e.len, e.len]]) { slab(t0, a, 0, -STOP); t0 = b; }
+    for (const [a, b] of [...(fronts[i].ways ?? []), [e.len, e.len]]) { slab(t0, a, 0, fronts[i].stops ? -STOP : -0.4); t0 = b; }
     if (e.len >= 4) for (const [t] of parked(e.len, first + i, 0, fronts[i])) slab(t - 0.9, t + 0.9, -0.7, -5.1);
   });
   return out;
 }
 
 /** One front: a low wall at the ground, a parapet for each floor and posts between, with parked cars behind the lowest ones.
- * `n` floors `s` m apart; `o`: its `ways` in, [from, to] along it, and what is `clear` of cars; `shut`: from this height up it is closed; `rim(t)`: where its top edge is, if not level. */
-function front(f, e, i, o, { n, s, foot, shut = Infinity, rim = () => n * s + RIM }) {
+ * `n` floors `s` m apart; `o`: its `ways` in, [from, to] along it, what is `clear` of cars, and if wheels stop at a step (`stops`); `shut`: from this height up it is closed; `rim(t)`: where its top edge is, if not level. */
+function front(f, e, i, o, { n, s, foot, ground, shut = Infinity, rim = () => n * s + RIM }) {
   const { ways = [] } = o;
   const w = onWall(f, e, 0, 5301 + i), L = w.len, bays = Math.max(1, Math.round(L / 5)), step = L / bays, inside = [-e.n[0], 0, -e.n[1]];
   if (L < 4) { w.quad(PALE, 0, L, foot, rim(0)); return; }
   const isWay = (t) => ways.some(([a, b]) => t > a && t < b);
+  const back = (a, b, y, d) => f.quad(FOOT, w.P(a, foot, d), w.P(b, foot, d), w.P(b, y, d), w.P(a, y, d), inside);
+  const wheelStop = (a, b) => { // in pieces, as the ground slopes
+    const m = Math.max(1, Math.round((b - a) / 3)), l = (b - a) / m;
+    for (let j = 0; j < m; j++) { const u = a + j * l, [x, , z] = w.P(u + l / 2, 0, -STOP), y = ground(x, z) + 0.14; w.box(FOOT, u, u + l, foot, y, -STOP, -0.25); back(u, u + l, y, -STOP); }
+  };
   let t0 = 0;
-  for (const [a, b] of [...ways, [L, L]]) { w.box(FOOT, t0, a, foot, 0.7, -0.25, 0.02); w.box(FOOT, t0, a, foot, 0.14, -STOP, -0.25); t0 = b; }
+  for (const [a, b] of [...ways, [L, L]]) { w.box(FOOT, t0, a, foot, 0.7, -0.25, 0.02); back(t0, a, 0.7, -0.25); if (o.stops) wheelStop(t0, a); t0 = b; }
   for (let k = 1; k <= n; k++) {
     const y = k * s, top = k === n ? rim : () => y + RIM;
     if (y > shut) { f.quad(PALE, w.P(0, y - s + RIM, 0), w.P(L, y - s + RIM, 0), w.P(L, top(L), 0), w.P(0, top(0), 0), w.N); continue; }
@@ -96,9 +101,9 @@ const footOf = (p, ring) => Math.min(0, ...ring.map((v) => p.ground(...v))) - 0.
 const A = PLACE.A.ring, SA = PLACE.A.storey, ROOF_A = 2 * SA, SAND = flat('#8d8679');
 const LOW = ROOF_A - SA + RIM, sink = (z) => ROOF_A + RIM - SA * Math.min(1, Math.max(0, (z - 6) / 42)); // the top of the wall beside the ramp
 // The ways in are where the lanes of OpenStreetMap meet the walls; one more runs along the inside of the northern wall and round its corners. In the order of the ring; the western side is measured from the south.
-const FRONTS_A = [{ ways: [[22, 28.5], [40, 46.5]], clear: [[0, 13]] }, {}, {}, {}, { ways: [[2.5, 8.5], [23.5, 36.5]], clear: [[33, 53]] }, { clear: [[0, 40.5]] }], POSTS_A = [6, 11, 34, 39, 52].map((z) => [-15.6, z]);
+const FRONTS_A = [{ ways: [[22, 28.5], [40, 46.5]], clear: [[0, 13]] }, { stops: true }, {}, {}, { ways: [[2.5, 8.5], [23.5, 36.5]], clear: [[33, 53]] }, { clear: [[0, 40.5]] }], POSTS_A = [6, 11, 34, 39, 52].map((z) => [-15.6, z]);
 function almedal(p, f) {
-  const foot = footOf(p, A), sides = edges(A), o = { n: 2, s: SA, foot };
+  const foot = footOf(p, A), sides = edges(A), o = { n: 2, s: SA, foot, ground: p.ground };
   FRONTS_A.forEach((side, i) => front(f, sides[i], i, side, i === 3 || i === 4 ? { ...o, n: 1 } : o));
   // West, over the one open storey: the wall beside the ramp
   const cut = [0, 6, 48, 53];
@@ -123,10 +128,10 @@ function almedal(p, f) {
 
 // Grafiska vägen: a narrow half in the north and a broad one in the south, whose western strip is the ramp from the roof. The lane goes through the ground floor from end to end.
 const B = PLACE.B.ring, SB = PLACE.B.storey, ROOF_B = 5 * SB, GREY = flat('#66676a');
-const FRONTS_B = [{}, { ways: [[8, 15]] }, { clear: [[0, 60]] }, {}, {}, { ways: [[3.2, 10.3]] }]; // the ramp down inside runs along the third
+const FRONTS_B = [{}, { ways: [[8, 15]] }, { clear: [[0, 60]], stops: true }, {}, {}, { ways: [[3.2, 10.3]] }]; // the ramp down inside runs along the third
 const POSTS_B = Array.from({ length: 13 }, (_, k) => 6 + k * 7.5).flatMap((z) => (z > 58 ? [[-5.2, z], [-17.4, z]] : [[-5.2, z]]));
 function grafiska(p, f) {
-  const foot = footOf(p, B), sides = edges(B), o = { n: 5, s: SB, foot }, closed = { ...o, shut: 4 * SB + 0.1 };
+  const foot = footOf(p, B), sides = edges(B), o = { n: 5, s: SB, foot, ground: p.ground }, closed = { ...o, shut: 4 * SB + 0.1 };
   FRONTS_B.forEach((side, i) => front(f, sides[i], 10 + i, side, i === 2 || i === 3 ? closed : o));
   for (const [x0, x1, z0, z1, top] of [[-12, -IN, IN, 101.2, ROOF_B], [-21.3, -12, 61.1, 101.2, ROOF_B - SB]]) p.prism([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], SB - 0.1, top - 0.1, VOID, VOID); // as above; the second stays under the ramp
   for (let k = 1; k <= 5; k++) { floor(p, f, GREY, -17.35, -0.1, 0.1, 106.55, k * SB); if (k < 5) floor(p, f, GREY, -26.6, -17.35, 55.8, 106.55, k * SB); }
