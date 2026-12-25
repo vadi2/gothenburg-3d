@@ -82,7 +82,7 @@ const HOUSES = [
   [437.6, 1565.7, 'njWard', 0, 0, undefined, 3], [471.1, 1549.8, 'njWard', 0, 0, undefined, 3], [504.8, 1534.4, 'njWard', 0, 0, undefined, 3], [454.6, 1558.3, 'njWardLink'],
   [542.2, 1702.9, 'njSlate', 0, 0, undefined, 5], [576.3, 1709.2, 'njSlate', 0, 0, undefined, 8], [586.6, 1748, 'njSlate', 0, 0, undefined, 12], [626.5, 1709.3, 'njCopperTop'],
   [760, 1956.9, 'njBlack'], [758.9, 2248.6, 'njLab'], [1032.6, 1776.1, 'njWater'],
-  [1142, 1654, 'njPairWest', 0, 0, undefined, 3], [1154.9, 1647, 'njPairEast', 0, 0, undefined, 4], [1149.2, 1651.6, 'njPairLink'],
+  [1142, 1654, 'njPairWest', 0, 0, undefined, 2], [1154.9, 1647, 'njPairEast', 0, 0, undefined, 4], [1149.2, 1651.6, 'njPairLink'],
   [788.7, 1763.4, 'njParish', 0, 0, '#cf7c4a'], [791, 1783, 'njParishLink'],
   [643.9, 1621.3, 'njPlain', 0, 0, '#c98a5f'], [653.5, 1641.3, 'njPlain', 0, 0, '#cf8d5e'], [662.6, 1656.8, 'njPlain', 0, 0, '#c98a5f'], [671.5, 1671.7, 'njPlain', 0, 0, '#b05550'],
   [690.1, 1467.4, 'njTerrace', 0, 0, '#d08c5c'], [720.4, 1475.5, 'njTerraceDormers', 0, 0, '#d08c5c'], [685, 1455.5, 'njTerrace', 0, 0, '#d08c5c'], [673.2, 1443.3, 'njTerrace', 0, 0, '#d08c5c'], [681.2, 1417.2, 'njTerrace', 0, 0, '#d08c5c'], [689.9, 1398.5, 'njTerrace', 0, 0, '#d08c5c'],
