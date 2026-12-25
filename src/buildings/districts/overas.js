@@ -2,7 +2,8 @@
 // large houses of the 19th century among them. After the city museum's book and the city's aerial photo of 2025, where a strip of wall shows
 // beside most roofs; see docs/reference/overas.md, also for what is a guess.
 import { LAMELLA, PLAIN, STONE, WOOD } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { ROOFS } from './overas-roofs.js';
+import { houseAt, settleHouses } from './settle.js';
 
 // Not one dark red house shows on the photo; white and light walls everywhere. Colours of roofs are read off the photo elsewhere, but for sheet.
 const LIGHT = ['#e4e2da', '#dedbd0', '#e2d8c0', '#d2d5d3', '#e4e2da', '#e8e6de'], COPPER = '#9dc0ae', RED = '#a5493a';
@@ -27,6 +28,7 @@ export const LOOKS = {
   ovBoards: boards(),
   ovBoardsHipped: boards({ roof: 'hipped' }),
   ovBoardsPaleSheet: boards({ pitch: 0.4, sheet: PALE }),
+  ovBoardsWhiteSheet: boards({ pitch: 0.5, sheet: '#dfe3e0', roof: 'hipped' }),
   ovBoardsMidSheet: boards({ pitch: 0.4, sheet: MID }),
   ovBoardsDarkSheet: boards({ pitch: 0.4, sheet: DARK }),
   ovBoardsRedSheet: boards({ pitch: 0.4, sheet: RED }),
@@ -46,6 +48,12 @@ export const LOOKS = {
   ovRenderRedSheet: sheeted(RED, { pitch: 0.3 }),
   ovRenderCopper: sheeted(COPPER, { roof: 'hipped', pitch: 0.35 }),
   ovRenderGreen: sheeted(GREEN, { roof: 'hipped', pitch: 0.35 }),
+  ovRenderFlatDark: flat(LIGHT, '#4a5257', { felt: '#46525c' }),
+  ovRenderFlatGrey: flat(LIGHT, '#7b868c', { felt: '#8a979e' }),
+  ovRenderFlatGreen: flat(LIGHT, '#a9c4b4', { felt: '#a9c4b4' }),
+  ovRenderFlatPale: flat('#e6e4de', '#8b9195', { felt: '#8b9195' }),
+  ovGlassTop: flat('#eceae4', '#e6e8e8', { deck: ['#c9d0d6'], pyramid: { at: [1771, 439.6], half: 3.4, rise: 1.6, way: [1, 0] } }),
+  ovGlassTopWest: flat('#eceae4', '#e0dbcf', { deck: ['#d9d3c5'], solar: { at: [[1756.2, 435.3, 1756.6, 445.6, 3.9]] } }),
   ovSemi: render(), // in pairs
   // Garages and sheds from the survey: their walls hardly show, but none is red.
   ovShed: { style: PLAIN, walls: ['#dedbd0', '#a8a49a', '#c9c6bc', '#8c8579'] },
@@ -61,9 +69,14 @@ export const LOOKS = {
   ovWilhelmsberg: { style: STONE, walls: ['#c7b48d'], brick: 1, sheet: SLATE, skirt: [2.6, 3.5, '#83898e'], dormers: 1, cap: '#7f868c', towers: [[1870.6, -856.7, 3.1, 'cone', 2.2, 0], [1854.6, -865.4, 1.9, 'cone', 0.3, 0], [1865.2, -847.7, 1.3, 'cone', 0.3, 0]] },
   ovWilhelmsbergBay: render({ walls: ['#c7b48d'], brick: 1, roof: 'flat', cap: SLATE }),
   // Bö herrgård: two floors of plaster under a low roof of grey sheet.
-  ovManor: sheeted(PALE, { walls: ['#e2dcc6'], hall: 2, pitch: 0.25 }),
-  ovManorWing: render({ walls: ['#e2dcc6'] }),
+  ovManor: sheeted('#858d92', { walls: ['#e2dcc6'], hall: 2, pitch: 0.12 }),
+  ovManorWing: sheeted('#858d92', { walls: ['#e2dcc6'], pitch: 0.15 }),
+  ovManorHouse: render({ walls: ['#e2dcc6'], pitch: 0.6, felt: '#d9874a' }), // the long house in the north-east of its yard
+  ovManorLow: flat('#e2dcc6', '#6a7175', { felt: '#565d61' }),
   ovSchool: render({ walls: ['#e6dfcc'], pitch: 0.6 }), // Böskolan, 1889 and 1941
+  ovSchoolRed: render({ walls: ['#e6dfcc'], pitch: 0.5, felt: '#c2583f' }), // its wing in the south, and the flat parts between them
+  ovSchoolDark: flat('#e6dfcc', '#4c5154', { felt: '#4c5154' }),
+  ovSchoolLink: flat('#e6dfcc', '#7b8387', { felt: '#737b80' }),
   // The parish hall: the old house at the corner, a hall, and between them low roofs and a wing under green copper.
   ovParish: sheeted('#62666a', { walls: ['#ddd5c0'], pitch: 0.4 }),
   ovParishHouse: render({ walls: ['#ddd5c0'], roof: 'hipped', pitch: 0.9, sheet: '#50545a' }),
@@ -72,7 +85,15 @@ export const LOOKS = {
   ovHospital: sheeted('#4f5257', { walls: ['#ded6c0'], pitch: 0.7 }), // Ekmanska, 1910
   ovNursing: sheeted('#54575b', { walls: ['#dcd3bd'], pitch: 0.35 }),
   ovNursingTent: sheeted('#75838a', { walls: ['#dcd3bd'], roof: 'pyramidal', pitch: 0.35 }), // its pavilions, under three pale tents each
-  ovSchoolNorth: render({ walls: ['#e4e1d8'], pitch: 0.4 }), // Lilla Danska Vägen: wings in a ring
+  // The school at Lilla Danska Vägen: roofs of one slope on both sides of a flat white one, grey links across them, wings in the east.
+  ...Object.fromEntries(Object.entries({ N: [2300, 9000], S: [2300, -9000], W: [-9000, 100], E: [9000, 100] }).map(([side, falls]) =>
+    [`ovHill${side}`, render({ walls: ['#e4e1d8'], roof: 'skillion', pitch: 0.6, eaves: 0, falls, felt: '#cf8a63' })])),
+  ovHillHall: flat('#e4e1d8', '#d6d4cd', { felt: '#a9a9a4', noPlant: 1, solar: { at: [[2268.3, -57.8, 2285.1, -64.1, 7]] } }),
+  ovHillSpine: flat('#e4e1d8', '#eceae4', { deck: ['#e6e4de'] }),
+  ovHillLink: flat('#e4e1d8', '#8b9195', { felt: '#8b9195' }),
+  ovHillDark: flat('#e4e1d8', '#4a4f53', { felt: '#4a4f53' }),
+  ovHillTent: sheeted('#6b7276', { walls: ['#e4e1d8'], roof: 'pyramidal', pitch: 0.3, eaves: 0 }),
+  ovHillCanopy: flat('#e4e1d8', '#eceae4', { deck: ['#e6e4de'] }),
   ovApart: render({ walls: ['#e2dccb'], plain: undefined }),
   ovFlatDark: flat('#dddbd4', '#3f4144', { plain: undefined, fresh: 1 }),
   ovNewBlock: sheeted('#5c666d', { walls: ['#e6e1d2'], fresh: 1, pitch: 0.3 }),
@@ -106,11 +127,32 @@ export const LOOKS = {
 
 // Middle of each house on the map (x east, z south, metres), by look.
 const HOUSES = {
+  ovBoardsWhiteSheet: [
+    [1769, 601], [2088, 716],
+  ],
+  ovRenderFlatGreen: [
+    [1999, 836],
+  ],
+  ovGlassTop: [
+    [1771, 440],
+  ],
+  ovGlassTopWest: [
+    [1759, 439],
+  ],
+  ovRenderFlatPale: [
+    [1763, 440],
+  ],
+  ovRenderFlatGrey: [
+    [2059, 722, 62, 1], [2368, 375],
+  ],
+  ovRenderFlatDark: [
+    [2036, 832], [2206, 311],
+  ],
   ovBoards: [
     [1805, 318], [1800, 341], [1792, 364], [1788, 385], [1777, 469], [1816, 491], [1719, 706], [1819, 708], [1745, 725], [1798, 727], [1716, 727], [1769, 737], [1793, 749], [1760, 766],
     [1788, 768], [1747, 788], [1751, 814], [1768, 835], [1911, 120], [1825, 335], [1822, 361], [1848, 383], [1880, 452], [1877, 518], [1896, 558], [1829, 653], [1937, 753], [1954, 724],
-    [2031, 730], [2007, 744], [2036, 749], [1995, 762], [1981, 799], [2043, 805], [2025, 816], [1988, 818], [2056, 826], [2040, 836], [1995, 837], [1947, 842], [2024, 848], [1958, 865],
-    [2045, 874], [2165, 603], [2088, 716], [2066, 746], [2167, 762], [2070, 790], [2131, 800], [2077, 810], [2143, 831], [2114, 842], [2095, 846], [2077, 853], [2292, 578], [2207, 583],
+    [2031, 730], [2007, 744], [2036, 749], [1995, 762], [1981, 799], [2043, 805], [2025, 816], [1988, 818], [2056, 826], [1947, 842], [2024, 848], [1958, 865],
+    [2045, 874], [2165, 603], [2066, 746], [2167, 762], [2070, 790], [2131, 800], [2077, 810], [2143, 831], [2114, 842], [2095, 846], [2077, 853], [2292, 578], [2207, 583],
     [2299, 602], [2224, 604], [2206, 617], [2187, 628], [2291, 638], [2202, 656], [2260, 656], [2275, 676], [2243, 680], [2289, 696], [2226, 712], [2238, 738], [2247, 758], [2216, 768],
     [2281, 780], [2337, -41], [2368, 433], [2411, 460], [2390, 463], [2412, 481], [2381, 560], [2350, 585], [2325, 597], [2413, 616], [2378, 618], [2410, 645], [2507, 396], [2483, 403],
     [2459, 409], [2438, 417], [2470, 427], [2498, 449], [2446, 457], [2521, 476], [2504, 498], [2482, 510], [2524, 533], [2514, 534], [2460, 544], [2494, 544], [2441, 551], [2421, 564],
@@ -118,7 +160,7 @@ const HOUSES = {
     [2675, 546], [2699, 562], [2674, 568],
   ],
   ovBoardsHipped: [
-    [1819, 408], [1820, 440], [1791, 502], [1769, 601], [1729, 833], [1756, 923], [1870, 414], [1827, 517], [1872, 820], [1840, 892], [2034, 764], [1982, 778], [2014, 791], [2003, 861],
+    [1819, 408], [1820, 440], [1791, 502], [1729, 833], [1756, 923], [1870, 414], [1827, 517], [1872, 820], [1840, 892], [2034, 764], [1982, 778], [2014, 791], [2003, 861],
     [2021, 889], [2177, 583], [2147, 621], [2169, 637], [2130, 654], [2131, 699], [2076, 720], [2144, 724], [2150, 737], [2104, 739], [2119, 772], [2178, 787], [2094, 799], [2266, 606],
     [2187, 709], [2253, 790], [2222, 793], [2406, 582], [2386, 650], [2510, 418], [2517, 447], [2475, 454], [2448, 501], [2524, 506], [2524, 554], [2522, 572], [2441, 614], [2514, 649],
     [2705, 585], [2681, 592],
@@ -127,7 +169,7 @@ const HOUSES = {
     [2204, 744], [2517, 620],
   ],
   ovBoardsMidSheet: [
-    [1782, 903], [1777, 416], [1888, 531], [2459, 575], [1771, 440],
+    [1782, 903], [1777, 416], [1888, 531], [2459, 575],
   ],
   ovBoardsDarkSheet: [
     [1970, 888],
@@ -149,12 +191,12 @@ const HOUSES = {
     [1868, 759], [1856, 781], [1832, 786], [1894, 797], [1823, 820], [1897, 829],
   ],
   ovRender: [
-    [2032, 112], [2008, 115], [1977, 120], [2056, 132], [2013, 139], [1984, 144], [1944, 145], [2060, 153], [2017, 158], [1988, 163], [2023, 183], [1992, 185], [1966, 191], [2027, 202],
+    [1993, 836], [2043, 839], [2032, 112], [2008, 115], [1977, 120], [2056, 132], [2013, 139], [1984, 144], [1944, 145], [2060, 153], [2017, 158], [1988, 163], [2023, 183], [1992, 185], [1966, 191], [2027, 202],
     [1998, 210], [2031, 222], [2002, 233], [2038, 246], [2008, 262], [2040, 267], [2013, 282], [2051, 289], [2024, 303], [2059, 722], [2007, 929], [2121, 93], [2065, 108], [2100, 123],
     [2131, 136], [2134, 158], [2176, 167], [2066, 175], [2133, 179], [2162, 188], [2107, 192], [2138, 204], [2070, 209], [2104, 217], [2072, 236], [2135, 243], [2170, 253], [2123, 257],
     [2154, 265], [2112, 273], [2082, 274], [2105, 294], [2115, 333], [2132, 347], [2157, 353], [2097, 356], [2114, 371], [2164, 379], [2133, 390], [2104, 406], [2153, 430], [2131, 443],
     [2163, 460], [2145, 468], [2210, -29], [2184, -15], [2213, 18], [2210, 60], [2232, 74], [2215, 124], [2277, 168], [2228, 215], [2245, 216], [2207, 217], [2198, 242], [2212, 257],
-    [2191, 295], [2206, 311], [2272, 327], [2181, 357], [2343, 150], [2331, 177], [2326, 197], [2317, 217], [2314, 242], [2351, 326], [2335, 369], [2333, 404], [2472, 662], [2591, 584],
+    [2191, 295], [2272, 327], [2181, 357], [2343, 150], [2331, 177], [2326, 197], [2317, 217], [2314, 242], [2351, 326], [2335, 369], [2333, 404], [2472, 662], [2591, 584],
     [2634, 602], [2724, 324], [2693, 339], [2722, 344], [2761, 345], [2787, 325], [2815, 325], [2815, 344], [2786, 345], [2815, 364], [2786, 365], [2816, 384], [2788, 384], [2795, 654],
     [2045, 918], [2034, 905], [2500, 469],
   ],
@@ -169,7 +211,7 @@ const HOUSES = {
     [2159, 317],
   ],
   ovRenderMidSheet: [
-    [2071, 306], [2368, 375],
+    [2071, 306],
   ],
   ovRenderDarkSheet: [
     [2462, 692],
@@ -199,7 +241,7 @@ const HOUSES = {
   ],
   ovFlat: [
     [1818, 545], [1819, 595], [1718, 757], [1749, 893], [1774, 895], [1829, 464], [1856, 542], [1855, 551], [1836, 620], [1934, 931], [2019, 830], [2104, 316], [2179, 329], [2098, 386],
-    [2276, -59], [2216, 444], [2191, 564], [2366, 668], [2584, 594],
+    [2216, 444], [2191, 564], [2366, 668], [2584, 594],
   ],
   ovBrickVilla: [
     [1849, 813], [1842, 831], [1833, 847], [1822, 862],
@@ -220,13 +262,28 @@ const HOUSES = {
     [1852, 854],
   ],
   ovManor: [
-    [2328, 743],
+    [2323, 726], [2328, 743], [2332, 760],
   ],
   ovManorWing: [
-    [2351, 697], [2343, 772],
+    [2343, 772],
+  ],
+  ovManorHouse: [
+    [2351, 697],
+  ],
+  ovManorLow: [
+    [2342, 768], [2345, 777],
   ],
   ovSchool: [
-    [2246, 369], [2203, 377], [2188, 418],
+    [2246, 369], [2203, 375],
+  ],
+  ovSchoolRed: [
+    [2192, 425],
+  ],
+  ovSchoolDark: [
+    [2183, 402],
+  ],
+  ovSchoolLink: [
+    [2193, 396], [2188, 388],
   ],
   ovParish: [
     [2232, 532],
@@ -249,8 +306,35 @@ const HOUSES = {
   ovNursingTent: [
     [2487, 772], [2482, 781], [2487, 790], [2510, 777], [2515, 786], [2510, 795],
   ],
-  ovSchoolNorth: [
-    [2308, -108],
+  ovHillHall: [
+    [2276, -59],
+  ],
+  ovHillSpine: [
+    [2288, -95],
+  ],
+  ovHillW: [
+    [2262, -78], [2265, -100],
+  ],
+  ovHillLink: [
+    [2260, -86], [2269, -114], [2298, -120], [2312, -109], [2297, -108], [2279, -104], [2273, -87],
+  ],
+  ovHillN: [
+    [2285, -118], [2306, -119],
+  ],
+  ovHillS: [
+    [2305, -106], [2289, -106], [2327, -99],
+  ],
+  ovHillE: [
+    [2275, -95], [2275, -78], [2348, -110], [2351, -132],
+  ],
+  ovHillDark: [
+    [2323, -106], [2340, -117],
+  ],
+  ovHillTent: [
+    [2337, -107],
+  ],
+  ovHillCanopy: [
+    [2344, -97],
   ],
   ovApart: [
     [2251, 98],
@@ -334,6 +418,13 @@ const HOUSES = {
 export function settle(buildings) {
   const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look])), LOOKS);
   // The map gives some of these villas no kind; gardens only come to houses that are villas (src/yards/plots.js).
-  for (const b of buildings) if (!b.c && /^ov(Boards|Render|Steep|Flat)/.test(b.look)) b.c = 'detached';
+  for (const b of buildings) {
+    if (!/^ov(Boards|Render|Steep|Flat|Semi|Glass)/.test(b.look)) continue;
+    if ((!b.c || b.c === 'roof') && !/Semi/.test(b.look)) b.c = 'detached'; // the wing by the glass pyramid is a carport on the map
+    const roof = houseAt(ROOFS, b.r[0])?.[2];
+    if (!roof) continue;
+    b.gables = roof;
+    if (!/Hip|P|W/.test(roof)) b.rs = 'gabled'; // also where the map or the look says hipped
+  }
   return found;
 }
