@@ -34,7 +34,7 @@ export const LOOKS = {
   // Annedal
   anSlab: block('#80563e', '#dfe2e2', { felt: '#5a5f64' }),
   anBrown: { style: LAMELLA, walls: ['#7f5a44'], brick: 1, roof: 'flat', felt: '#5f5a57', cap: '#d9d8d0', balcony: { cols: ['#d8d6cc'], every: 3, min: 14 } },
-  anYellow: block('#a98e63', '#dcc67c'),
+  anYellow: block('#a59377', '#e4e5e2', { bands: { col: '#5d4a45', from: 0.16, to: 0.27 }, cap: '#3f3a38' }), // its arm on columns is a model, landmarks/annedal-slabs.js
   anTan: block('#978060', '#cfc6a6'),
   anTiled: { style: LAMELLA, plain: 1, walls: ['#b08258'], brick: 1, roof: 'gabled', felt: CLAY },
 };
@@ -54,8 +54,7 @@ const HOUSES = [
   [-440, 1272, 'skTanYellow'], [-444, 1290, 'skGable'], [-451, 1299, 'skMansard'], [-463, 1313, 'skBrick'],
   [-470, 1320, 'skBrick'], [-484, 1336, 'skDark'],
   // Annedal, 1970s.
-  [-422, 1364, 'anSlab', 256, 1], [-381, 1371, 'anBrown'], [-494, 1416, 'anYellow'], [-341, 1375, 'anTan'],
-  [-420, 1454, 'anTan'],
+  [-422, 1364, 'anSlab', 256, 1], [-381, 1371, 'anBrown'], [-504.8, 1397.7, 'anYellow'], [-341, 1375, 'anTan'],
   // Föreningsgatan.
   [-317, 1290, 'anTiled'],
 ];

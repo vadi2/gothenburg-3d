@@ -10,9 +10,9 @@ import { counter } from './haga-dragonen.js';
 import { edge } from './linne-row.js';
 
 const flat = (h) => paint(h, 0);
-const YELLOW = paint('#b39c70', 'brick'), BROWN = paint('#6f5f5e', 'brick'), TAN = paint('#a78f6b', 'brick'), DARK = paint('#5d4a45', 'brick'), PLAIN = paint('#ae9766', 'brick');
+const YELLOW = paint('#b3a27c', 'brick'), BROWN = paint('#6f5f5e', 'brick'), TAN = paint('#a59377', 'brick'), DARK = paint('#5d4a45', 'brick'), PLAIN = paint('#ad9b73', 'brick');
 const FRAME = flat('#4a3a35'), WHITE = flat('#dcdedb'), SOFFIT = flat('#b9bbb6'), CONCRETE = flat('#9c9a92'), POST = flat('#3d3230'), CAP = flat('#3f3a38'), BOARD = flat('#553a30'), RAIL = flat('#c9ccc9');
-const ATTIC = flat('#c3c7c6'), SHEET = flat('#a9b4b7'), CELLS = flat('#1f2c44'), DECK = flat('#8d8a84'), RED = flat('#b8382c'), CREAM = flat('#c8b684'), ROOF = paint('#7d504a', 'copper'), NAVY = flat('#26376b'), BLACK = flat('#1c1a19'), PANEL = flat('#bda578'), SEAM = flat('#9a8560'), STEEL = flat('#b4babd');
+const ATTIC = flat('#c3c7c6'), SHEET = flat('#a9b4b7'), CELLS = flat('#1f2c44'), DECK = flat('#8d8a84'), RED = flat('#b8382c'), PIPE = flat('#7d4238'), CREAM = flat('#c8b684'), ROOF = paint('#7d504a', 'copper'), NAVY = flat('#26376b'), BLACK = flat('#1c1a19'), PANEL = flat('#bda578'), SEAM = flat('#9a8560'), STEEL = flat('#b4babd');
 const UP = [0, 1, 0], N3 = (n) => [n[0], 0, n[1]], V = ([x, z], y) => [x, y, z], SEA = 2; // y is the game's own height: metres above the sea, less 2
 const from = (o) => (...list) => list.map(([x, z]) => [x - o[0], z - o[1]]);
 const loop = (ring) => ring.map((a, i) => edge(a, ring[(i + 1) % ring.length]));
@@ -46,7 +46,7 @@ function tools(p, f) {
     /** A flat roof with an edge `h` metres high round it. */
     deck(ring, y, h) {
       p.prism(p.grow(ring, -0.03), y - 0.1, y, CAP, DECK); const inner = p.grow(ring, -0.22), out = Math.sign(ring.reduce((s, a, i) => { const b = ring[(i + 1) % ring.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0));
-      ring.forEach((a, i) => { const k = (i + 1) % ring.length, b = ring[k], c = inner[i], d = inner[k]; f.quad(CAP, V(a, y + h), V(b, y + h), V(d, y + h), V(c, y + h), UP); g.quad(CAP, V(c, y), V(d, y), V(d, y + h), V(c, y + h), [(b[1] - a[1]) * -out, 0, (b[0] - a[0]) * out]); });
+      ring.forEach((a, i) => { const k = (i + 1) % ring.length, b = ring[k], c = inner[i], d = inner[k]; f.quad(CAP, V(a, y + h), V(b, y + h), V(d, y + h), V(c, y + h), UP); f.quad(CAP, V(c, y), V(d, y), V(d, y + h), V(c, y + h), [(a[1] - b[1]) * out, 0, (b[0] - a[0]) * out]); });
     },
     pipe: (e, t, y0, y1) => g.block(...at(e, t), ...e.n, 0.11, y0, y1, 0.15, POST),
     /** A flat-topped storey standing back from the edge, windows wherever a side has room for them. */
@@ -191,7 +191,7 @@ function overShops(p, f, drop) {
   f.walls(walls, top, y0, CREAM); for (const e of loop([...walls].reverse())) { const n = Math.round(e.len / 3.4); for (let i = 0; i < n; i++) pane(e, ((i + 0.5) * e.len) / n, top + 0.75, i % 3 === 2 ? 1.4 : 2.5, 1.55, i % 3 === 2 ? 1 : 3); }
   p.prism(edgeOf, y0 - 0.16, y0, FRAME, FRAME); const [a, b, c, d] = edgeOf.map((v) => V(v, y0 + 0.01)), [r, s] = ridge.map((v) => V(v, y1));
   f.quad(ROOF, a, b, s, r, UP); f.quad(ROOF, c, d, r, s, UP); f.tri(ROOF, b, c, s, UP); f.tri(ROOF, d, a, r, UP);
-  for (const [u, v, h, w] of [[8, 7, 1.1, 0.35], [14, 9.4, 0.9, 0.25], [20, 7.4, 1.2, 0.4], [28, 9, 1, 0.3], [35, 7.2, 1.1, 0.35]]) { const [x, z] = Q(u, v); p.cyl(w, w, h + 0.6, 10, RED, x, y1 - 0.3 + h / 2, z); }
+  for (const [u, v, h, w] of [[8, 7, 1.1, 0.35], [14, 9.4, 0.9, 0.25], [20, 7.4, 1.2, 0.4], [28, 9, 1, 0.3], [35, 7.2, 1.1, 0.35]]) { const [x, z] = Q(u, v); p.cyl(w, w, h + 0.6, 10, PIPE, x, y1 - 0.3 + h / 2, z); }
 
   // The shops: yellow brick over an open front, awnings of dark blue cloth in two groups, the way into the garage between them.
   const K = SHOPS.len, coping = PLATE + 0.55; for (const e of [edge(S3, S2), SHOPS, edge(S1, S5), edge(S4, S3)]) courses(e, [[-drop, coping, PLAIN]]);
