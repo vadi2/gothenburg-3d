@@ -1,8 +1,9 @@
-// Skår south of z 1700, and Kallebäck: doors for houses that had none, and where the ground floor stands, from the city's survey, for the houses that would sink into the slope. The floors are written by pipeline/house_floors.py.
+// Skår south of z 1700, and Kallebäck: two sheds, doors for houses that had none, and where the ground floor stands, from the city's survey, for the houses that would sink into the slope. The floors are written by pipeline/house_floors.py.
 import { giveDoors } from './entrances.js';
 import KALLEBACK from './floors-kalleback.js';
 import SKAR from './floors-skar.js';
-import { houseAt } from './settle.js';
+import { houseAt, settleHouses } from './settle.js';
+import { PLAIN, WOOD } from '../styles.js';
 
 // [x, z] on a wall, in metres. Guesses: the walls towards the turning circle before the office of three wings, where the aerial photo of 2025 has the paths end.
 const DOORS = [[3155.6, 3293.4], [3156.6, 3316.7]];
@@ -10,10 +11,17 @@ const DOORS = [[3155.6, 3293.4], [3156.6, 3316.7]];
 // Its door hangs 1.4 m above the ground: it gets steps.
 const STEPS = [[2173, 1941]];
 
-export const LOOKS = {}, FLOORS = [...SKAR, ...KALLEBACK];
+export const LOOKS = {
+  floorGarages: { style: PLAIN, walls: ['#7d3a30'], roof: 'flat', felt: '#5f6566', cap: '#4c5052', gates: [1, -0.14], noPlant: 1 }, // doors to the yard in the east, on the level of the survey's floor
+  floorStable: { style: WOOD, walls: ['#8a3329'], roof: 'gabled', sheet: '#2b2e31', pitch: 0.25, hall: 1, stack: 0, noPlant: 1 }, // at the riding school: black roof and a red gable in the photo of 2025
+};
+const HOUSES = [[2727.8, 2544.8, 'floorGarages'], [3891.3, 3025.4, 'floorStable']];
 
-/** Sets no looks, only floors and doors: the tables of the district dress these houses. */
+export const FLOORS = [...SKAR, ...KALLEBACK];
+
 export function settle(buildings) {
+  const n = settleHouses(buildings, HOUSES, LOOKS); // the tables of the district dress the others
+  for (const b of buildings) if (b.look === 'floorStable') b.c = 'stable'; // the map calls it garages
   for (const b of buildings) {
     if (b.mh) continue;
     const floor = houseAt(FLOORS, b.r[0]);
@@ -21,5 +29,5 @@ export function settle(buildings) {
     if (floor || houseAt(STEPS, b.r[0])) b.dips = 1; // steps as high as the ground at the door needs
   }
   giveDoors(buildings, DOORS.flat());
-  return 0;
+  return n;
 }
