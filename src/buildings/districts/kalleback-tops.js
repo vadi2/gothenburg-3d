@@ -38,7 +38,7 @@ const lifts = (nw, ne, sw, h, at) => at.map((a) => roof(nw, ne, sw).box(a, 0.07,
 /** The slabs under green sheet: two broad lift houses and a narrow one between them in the same sheet, `at` these parts of the length and the depth; `vents`: grey boxes along the north side. */
 const green = (nw, ne, sw, h, at, vents = []) => [
   ...at.map(([u0, v0, u1, v1]) => roof(nw, ne, sw).box(u0, v0, u1, v1, h + 2.2, MINT, MINT, { deck: MINT, ...blind(MINT) })),
-  ...vents.map((u) => roof(nw, ne, sw).box(u, 0.05, u + 0.065, 0.36, h + 1.6, '#8b8583', '#77706e', blind('#8b8583'))),
+  ...vents.map((u) => roof(nw, ne, sw).box(u, 0.05, u + 0.065, 0.36, h + 1.6, '#8b8583', '#77706e', { deck: '#77706e', ...blind('#8b8583') })),
 ];
 
 /** The yellow towers: one long lift house down the middle, aslant like the tower. */

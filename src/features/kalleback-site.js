@@ -35,13 +35,13 @@ export default {
       return [Math.min(...ground), Math.max(...ground)];
     };
     ctx.addCollider(Float64Array.from(FREE_STAIR.ring, (v, i) => (i % 2 ? -v : v)), 'building');
-    /** Whole ones off terrain-yards.js, in its worn paint: [x, y, z, turn, colour, 1 to lean as the ground does]. */
+    /** Whole ones off terrain-yards.js, in its worn paint: [x, y, z, turn, colour, the way up: [x, y, z]]. */
     const model = models(THREE), paint = goods(THREE, 1200);
     const put = (name, shape, places) => {
-      const mesh = new InstancedMesh(shape, paint, places.length), at = new Object3D(), UP = new Vector3(0, 1, 0), lean = new Quaternion(), n = [0, 1, 0];
-      for (const [i, [x, y, z, turn, colour, leans]] of places.entries()) {
+      const mesh = new InstancedMesh(shape, paint, places.length), at = new Object3D(), UP = new Vector3(0, 1, 0), lean = new Quaternion();
+      for (const [i, [x, y, z, turn, colour, up]] of places.entries()) {
         at.position.set(x, y, z); at.rotation.set(0, turn, 0);
-        if (leans && ctx.terrain) { ctx.terrain.normalAt(x, z, n, 0); at.quaternion.premultiply(lean.setFromUnitVectors(UP, new Vector3(...n))); }
+        if (up) at.quaternion.premultiply(lean.setFromUnitVectors(UP, new Vector3(...up).normalize()));
         at.updateMatrix(); mesh.setMatrixAt(i, at.matrix); mesh.setColorAt(i, new Color(colour));
       }
       mesh.name = name;
@@ -73,8 +73,11 @@ export default {
       ctx.addCollider(Float64Array.from({ length: 16 }, (_, k) => (k % 2 ? z - 0.6 * reach * Math.sin((k >> 1) * Math.PI / 4) : x + 0.6 * reach * Math.cos((k >> 1) * Math.PI / 4))), 'landmark');
     }
     for (const [kind, places] of Object.entries(GOODS)) put('skar-works-yard-' + kind, model[kind], places.map(([x, z, rot, colour = '#ffffff']) => {
-      stand(x, z, rot, 2 * KINDS[kind].hx, 2 * KINDS[kind].hz);
-      return [x, ctx.heightAt(x, z) - 0.03, z, rot, colour, 1];
+      const { hx, hz } = KINDS[kind], c = Math.cos(rot), s = Math.sin(rot);
+      stand(x, z, rot, 2 * hx, 2 * hz);
+      const [g0, g1, g2, g3] = corners([0, 0, hx, hz]).map(([u, v]) => ctx.heightAt(x + u * c + v * s, z - u * s + v * c)); // it lies on these four
+      const du = (g1 + g2 - g0 - g3) / (4 * hx), dv = (g2 + g3 - g0 - g1) / (4 * hz);
+      return [x, (g0 + g1 + g2 + g3) / 4 - 0.03, z, rot, colour, [-du * c - dv * s, 1, du * s - dv * c]];
     }));
     const boxes = CONTAINERS.map(([x, z, rot, colour]) => { // on a slope partly dug in, partly on blocks
       const [low, high] = stand(x, z, rot, 6.06, 2.44), foot = Math.max(low + 0.35 * (high - low), high - 0.7);
