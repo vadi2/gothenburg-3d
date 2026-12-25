@@ -209,6 +209,8 @@ YARDS = {
     "walled yard across the street from the hotel": [[(1354.6, 1568), (1375, 1555.4), (1381, 1562), (1387.5, 1568), (1388.5, 1583), (1360.4, 1590.8), (1354.6, 1576.7)]],
     "car park north of Carlanderska": [[(1290, 1561), (1298, 1556.7), (1306.7, 1555.6), (1321, 1566), (1325, 1575.4), (1313, 1578.5), (1300.4, 1570)]],
     "forecourt of Carlanderska's park": [[(1243, 1549), (1266, 1548), (1265, 1560), (1272, 1573), (1266, 1574), (1256, 1564), (1243, 1561)]],
+    "before Eklandagatan's southern corner house": [
+        [(1234, 1522), (1250, 1521), (1266, 1518.5), (1281, 1516.5), (1284, 1522), (1272, 1527.5), (1265, 1531), (1263, 1537), (1264, 1546), (1258, 1549), (1252.5, 1548), (1252.5, 1532), (1240, 1531), (1235, 1528)]],
     # Krokslätt (T53)
     "yard of the works on Mölndalsvägen, 1005,2575": [[(972, 2547), (983, 2545), (1010, 2550), (1026, 2590), (1032, 2602), (1033, 2612), (1030, 2616), (1000, 2616), (997, 2612), (981, 2581), (976, 2580), (973, 2562)]],
     "works yard by the motorway, Mölndalsvägen": [[(1781, 1604), (1800, 1604), (1805, 1612), (1808, 1625), (1811, 1645), (1814, 1660), (1819, 1690), (1821, 1710), (1823, 1730), (1823, 1735), (1800, 1741), (1786, 1744), (1779, 1731), (1788, 1729),
@@ -642,8 +644,9 @@ YARDS = {
     # Hugo Hammars kaj (T08). Behind the fence it is old asphalt or gravel, as grey as asphalt; along the water runs a strip of concrete. The yard by the crane was like that in 2025, and has new asphalt on a photo of May 2026
     "Hugo Hammars kaj, behind the fence": [[(-898.9, -256), (-890.8, -257.8), (-880, -283), (-805, -254.8), (-775, -241), (-777, -230), (-789, -201.5), (-797, -175), (-819.2, -179.2), (-805.9, -217.7), (-841.3, -231.6)]],
     "between the car park, the hall and crane 10": [[(-841.3, -231.6), (-805.9, -217.7), (-819.2, -179.2), (-820, -172), (-838, -172), (-911.7, -207.4), (-916.1, -219.9), (-856.9, -194.8)]],
-    # Bosgården in Mölndal, beyond the southern edge too: the car parks of OpenStreetMap, and a guess: the pavement before shops and garages (T62)
-    **{f"Bosgården, {kind} {i}": [ring] for kind, rings in json.loads(pathlib.Path(__file__).with_name("bosgarden-yards.json").read_text()).items() if kind != "playground" for i, ring in enumerate(rings, 1)},
+    # Bosgården and Bifrost in Mölndal, beyond the southern edge too: the car parks of OpenStreetMap, the asphalt of the photo of 2021, and a guess: the pavement before shops and garages (T62)
+    **{f"{place}, {kind} {i}": [ring] for place, file in (("Bosgården", "bosgarden-yards.json"), ("Bifrost", "bifrost-yards.json"))
+       for kind, rings in json.loads(pathlib.Path(__file__).with_name(file).read_text()).items() if kind != "playground" for i, ring in enumerate(rings, 1)},
 }
 # Annedalsskolan (T42): worn asphalt on both sides of the school, round the beds before the side house; the lawn with trees in the south stays
 YARDS |= {
