@@ -1,12 +1,11 @@
 // The oil harbour in Rya, beyond the western edge of the map: its tanks with stairs, railings and gangways, the pipes between them and the steel frames on the quay (T61).
 // Tanks are surveyed (place, width, height) and are as light or dark as on the city's aerial photo of 2025 (CC0), on which the pipes are traced; how high these run and all details are by eye. docs/reference/rya.md
 // The houses are in src/buildings/districts/rya.js.
-import * as THREE from 'three';
-import { createSites, paint } from '../core/landmark-kit.js';
-import { tank, tankMaterial } from './outskirts.js';
+import { paint } from '../core/landmark-kit.js';
+import { mix, worksBeyond } from '../landmarks/works-beyond.js';
 import { strip } from './savenas-heat.js';
 
-/** x east and z south of the middle, radius, height of the wall, m, colour; 1: under a dome of triangles. */
+/** See works-beyond.js. */
 const TANKS = [
   [-4220.8, 1234.5, 24.2, 17.1, '#f2f2f1'], [-4219.6, 1288.7, 24.1, 16.9, '#d9dddc'], [-4199.7, 1132.2, 24.1, 17, '#b0b2b2'], [-4196.9, 1186.3, 23.9, 17.1, '#f2f2f1'],
   [-4220.5, 1570.7, 18.8, 15.8, '#d9d9d8', 1], [-4103.8, 1416.6, 18.4, 18.3, '#a3aaac'], [-4106.2, 1460.4, 17.1, 11.2, '#9fa5a9'], [-4065.6, 1471.4, 17.1, 15.7, '#9fa5a9'],
@@ -28,7 +27,7 @@ const LYING = [
   { from: [-4165.6, 1508], to: [-4165, 1511.6], n: 2, half: 4.3, r: 1.25, way: [1, -0.05] },
   { from: [-4147.8, 1478.2], to: [-4143.5, 1494.9], n: 7, half: 3.5, r: 1.35, way: [1, -0.13] },
 ];
-/** Pipes, traced: [x, z, height above the ground of the beam they lie on]. `n` side by side. */
+/** Pipes, traced; see works-beyond.js. */
 const PIPES = [
   { n: 4, at: [[-4293.5, 1330, 1], [-4286, 1366, 1], [-4280, 1398, 1], [-4268, 1423, 1], [-4260, 1442, 1], [-4253.5, 1459.5, 1], [-4246, 1479, 1], [-4224, 1488.3, 1], [-4215.5, 1491.8, 5], [-4214.5, 1512.5, 5], [-4209, 1514, 1], [-4203.5, 1521, 1], [-4187, 1555, 1], [-4183.9, 1562, 1], [-4183.9, 1566, 1], [-4173.5, 1581.3, 1]] },
   { n: 4, at: [[-4183.5, 1587, 1], [-4180.8, 1597, 1], [-4167, 1625, 1], [-4214, 1650.5, 1]] },
@@ -42,102 +41,26 @@ const PIPES = [
 const FRAMES = [[[-4167.8, 1665.6], [-4181.7, 1673.1], [-4193.1, 1651.8], [-4179.2, 1644.3]], [[-4162.2, 1676.1], [-4176.1, 1683.6], [-4165.5, 1703.5], [-4151.6, 1696]]], HIGH = 7.6;
 /** The tower of the house where firemen train: its middle, half its width, height, m; the way of its walls is that of the house. */
 const TOWER = { at: [-4064.3, 1525.2], half: 2, high: 17.5, way: [0.855, -0.52] };
-const STEEL = paint('#7b8386', 'smooth'), PIPE = paint('#c9cdcb', 'smooth'), DARK = paint('#4a5054', 'smooth'), PALE = paint('#dfe0da', 'smooth'), CONCRETE = paint('#a19d94', 0), BOARDS = paint('#a9a8a1', 0);
-const APART = 0.55;         // m from pipe to pipe
-const DETAIL = 700;         // m from which nobody sees a railing
-const CLIMB = 0.84;         // how steep a stair winds up a tank, as the shader in outskirts.js draws its shadow
-const turnOf = (i) => i * 2.4;
+const STEEL = paint('#7b8386', 'smooth'), DARK = paint('#4a5054', 'smooth'), PALE = paint('#dfe0da', 'smooth'), CONCRETE = paint('#a19d94', 0), BOARDS = paint('#a9a8a1', 0);
 
 export default {
   name: 'rya-harbour',
   order: 13, // before the outskirts sow their trees, which keep clear of what stands here; their boxes and tanks are left out by BUILT there
-  async init(ctx) {
-    if (!ctx.outskirtsComing) return; // without the rest of what lies out here
-    const { kit, mat, circle } = await createSites(ctx, 'rya-harbour', { closed: true });
-    let stands = true;
-    const mine = new Set(), solid = (ring, high) => {
-      const house = { r: [ring.map((v, i) => Math.round(v * (i % 2 ? -10 : 10)))], h: high * 10 }; // as in buildings.json
-      mine.add(house); ctx.addCollider(Float64Array.from(ring), 'building', house);
-    };
-    ctx.addPassRule((x, z, c) => !stands && mine.has(c.data));
-    for (const [x, z, r, h] of TANKS) solid([...circle(x, z, r, r > 6 ? 24 : 12)], h);
-    for (const row of LYING) for (const [x, z] of placesOf(row)) solid(strip([x - row.way[0] * row.half, z - row.way[1] * row.half], [x + row.way[0] * row.half, z + row.way[1] * row.half], row.r).flat(), row.r * 2);
-    const posts = supports();
-    for (const post of posts) for (const [x, z] of legsOf(post)) solid([...circle(x, z, 0.35, 6)], post.y);
-    for (const rack of PIPES) for (const { a, b, k } of stretches(rack)) for (let j = 0; j < k; j++) { // nobody rides through the low ones
-      const [q, e] = [j / k, (j + 1) / k].map((t) => mix(a, b, t));
-      if (Math.min(q[2], e[2]) < 2) solid(strip(q, e, (rack.n * APART) / 2).flat(), 1);
-    }
-    for (const ring of FRAMES) for (const [x, z] of feetOf(ring)) solid([...circle(x, z, 0.3, 6)], HIGH);
-    ctx.later('rya-harbour', async ({ add, until }) => {
-      await until(() => !ctx.outskirtsBuilding);
-      stands = !!ctx.terrain?.beyond;
-      if (!stands) throw new Error('the outskirts are missing');
-      const feet = TANKS.map(([x, z, r]) => { const c = circle(x, z, r, 8); return Math.min(...Array.from({ length: 8 }, (_, i) => ctx.heightAt(c[2 * i], c[2 * i + 1]))); });
-      await add(drums(ctx, feet));
-      const at = TANKS[0], base = ctx.heightAt(at[0], at[1]);
-      const put = async (name, build, more) => {
-        const parts = kit.parts();
-        build(parts, (x, y, z) => [x - at[0], y - base, z - at[1]], ctx.heightAt);
-        const mesh = new THREE.Mesh(parts.merge(), mat);
-        mesh.name = `rya-${name}`;
-        mesh.position.set(at[0], base, at[1]);
-        mesh.receiveShadow = true;
-        await add(Object.assign(mesh, more));
-      };
-      await put('pipes', (p, to, ground) => { pipes(p, to, ground, posts); lying(p, to, ground); frames(p, to, ground); tower(p, to, ground); domes(p, to, feet); }, { castShadow: true });
-      await put('rails', (p, to) => rails(p, to, feet), { userData: { maxDist: DETAIL } });
-    }, { standard: true });
+  init(ctx) {
+    return worksBeyond(ctx, 'rya-harbour', {
+      tanks: TANKS, racks: PIPES,
+      stand(solid, circle) {
+        for (const row of LYING) for (const [x, z] of placesOf(row)) solid(strip([x - row.way[0] * row.half, z - row.way[1] * row.half], [x + row.way[0] * row.half, z + row.way[1] * row.half], row.r).flat(), row.r * 2);
+        for (const ring of FRAMES) for (const [x, z] of feetOf(ring)) solid([...circle(x, z, 0.3, 6)], HIGH);
+      },
+      draw(p, to, ground) { lying(p, to, ground); frames(p, to, ground); tower(p, to, ground); },
+    });
   },
 };
 
-const mix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t);
 const placesOf = ({ from, to, n }) => Array.from({ length: n }, (_, i) => mix(from, to, i / (n - 1)));
 /** The ground under the legs of a steel frame: five on each long side. */
 const feetOf = ([a, b, c, d]) => Array.from({ length: 5 }, (_, i) => [mix(a, d, i / 4), mix(b, c, i / 4)]).flat();
-
-/** The tanks, as instances of the one that the outskirts have. */
-function drums(ctx, feet) {
-  const mesh = new THREE.InstancedMesh(tank(THREE), tankMaterial(ctx), TANKS.length), m = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), skin = new THREE.Color();
-  TANKS.forEach(([x, z, r, h, hex], i) => {
-    mesh.setMatrixAt(i, m.compose(new THREE.Vector3(x, feet[i], z), turn.setFromAxisAngle(up, turnOf(i)), new THREE.Vector3(r * 2, h, r * 2)));
-    mesh.setColorAt(i, skin.set(hex).multiplyScalar(0.86)); // the photo is of a bright noon in April
-  });
-  mesh.computeBoundingSphere();
-  mesh.name = 'rya-tanks';
-  mesh.castShadow = mesh.receiveShadow = true;
-  mesh.userData.noTile = true;
-  return mesh;
-}
-
-/** The stretches between two bends of a rack: its ends, the way along, and in how many spans of about 9 m it is divided. */
-const stretches = ({ at }) => at.slice(1).map((b, i) => {
-  const a = at[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  return { a, b, u: [(b[0] - a[0]) / l, (b[1] - a[1]) / l], k: Math.max(1, Math.round(l / 9)) };
-});
-
-/** Where the racks of pipes stand on the ground: the place, the height of the beam under the pipes, the width of the rack, the way along. */
-const supports = () => PIPES.flatMap((rack) => stretches(rack).flatMap(({ a, b, u, k }, i) => Array.from({ length: k + 1 }, (_, j) => j).slice(i ? 1 : 0).map((j) => {
-  const [x, z, y] = mix(a, b, j / k);
-  return { x, z, y, w: rack.n * APART, u };
-})));
-/** A low rack stands on one block, a high one on two legs beside it. */
-const legsOf = ({ x, z, y, w, u }) => (y > 2 ? [-1, 1].map((s) => [x - u[1] * s * (w / 2 + 0.2), z + u[0] * s * (w / 2 + 0.2)]) : [[x, z]]);
-
-function pipes(p, to, ground, posts) {
-  // Heights follow the ground from support to support, so that no pipe dives into a slope.
-  for (const rack of PIPES) for (const { a, b, u, k } of stretches(rack)) for (let j = 0; j < k; j++) for (let s = 0; s < rack.n; s++) {
-    const off = (s - (rack.n - 1) / 2) * APART, r = s % 3 ? 0.13 : 0.2;
-    const [q, e] = [j / k, (j + 1) / k].map((t) => { const [x, z, y] = mix(a, b, t); return to(x - u[1] * off, ground(x, z) + y + 0.18, z + u[0] * off); });
-    p.limb(q, e, r, r, s % 2 ? PIPE : STEEL, 6);
-  }
-  for (const post of posts) {
-    const { x, z, y, w, u } = post, top = ground(x, z) + y, [a, b] = [-1, 1].map((s) => to(x - u[1] * s * (w / 2 + 0.3), top, z + u[0] * s * (w / 2 + 0.3)));
-    p.limb(a, b, 0.1, 0.1, DARK, 4);
-    const [r, hex, sides] = y > 2 ? [0.12, DARK, 4] : [0.22, CONCRETE, 6];
-    for (const [lx, lz] of legsOf(post)) p.limb(to(lx, ground(lx, lz) - 0.4, lz), to(lx, top, lz), r, r, hex, sides);
-  }
-}
 
 function lying(p, to, ground) {
   for (const row of LYING) for (const [x, z] of placesOf(row)) {
@@ -170,48 +93,4 @@ function tower(p, to, ground) {
   block(-half, half, -half, half, 0, high, BOARDS);
   for (const y of [9.4, 12.2, 15]) { block(-0.5, 0.5, half, half + 0.03, y, y + 2, DARK); block(-0.8, 0.8, half, half + 0.9, y - 0.12, y, STEEL); }
   for (const [a, b, c, d] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) for (const y of [0.5, 1]) p.limb(spot(a * half, b * half, high + y), spot(c * half, d * half, high + y), 0.04, 0.04, STEEL, 4);
-}
-
-/** A railing round the rim and a stair winding up the wall, on every tank but the thinnest, and gangways from roof to roof where two stand close. */
-function rails(p, to, feet) {
-  const rod = (a, b, r = 0.035, hex = STEEL) => p.limb(a, b, r, r, hex, 3);
-  /** A plate seen from both sides. */
-  const plate = (a, b, c, d) => p.tris([...a, ...d, ...c, ...a, ...c, ...b, ...a, ...b, ...c, ...a, ...c, ...d], STEEL);
-  TANKS.forEach(([x, z, r, h], i) => {
-    const y = feet[i], n = Math.max(8, Math.min(40, Math.round((r * 2 * Math.PI) / 2.6))), at = (a, q, up) => to(x + Math.cos(a) * q, y + up, z + Math.sin(a) * q);
-    if (r < 2) return;
-    for (let k = 0; k < n; k++) {
-      const [a, b] = [k, k + 1].map((v) => (v / n) * 2 * Math.PI);
-      for (const up of [0.55, 1.1]) rod(at(a, r - 0.1, h + up), at(b, r - 0.1, h + up));
-      rod(at(a, r - 0.1, h - 0.1), at(a, r - 0.1, h + 1.1));
-    }
-    // From the ground up to the rim, turned as the tank is
-    const steps = Math.ceil(h / 1.1), way = (u) => -Math.PI - turnOf(i) + (u * h) / (r * CLIMB);
-    for (let k = 0; k < steps; k++) {
-      const [u, v] = [k / steps, (k + 1) / steps], [a, b] = [way(u), way(v)], low = u * h, high = v * h;
-      const [q, e, f, g] = [at(a, r, low), at(a, r + 0.75, low), at(b, r + 0.75, high), at(b, r, high)];
-      plate(q, e, f, g);
-      rod(at(a, r + 0.75, low + 1), at(b, r + 0.75, high + 1)); rod(e, at(a, r + 0.75, low + 1));
-    }
-  });
-  for (let i = 0; i < TANKS.length; i++) for (let j = i + 1; j < TANKS.length; j++) {
-    const [[ax, az, ar, ah], [bx, bz, br, bh]] = [TANKS[i], TANKS[j]], l = Math.hypot(bx - ax, bz - az), gap = l - ar - br;
-    if (gap > 12 || gap < 0.5 || Math.min(ar, br) < 3 || Math.abs(feet[i] + ah - feet[j] - bh) > 6) continue;
-    const u = [(bx - ax) / l, (bz - az) / l], end = (s, up) => { const near = s < 0 ? [ax + u[0] * (ar - 0.2), feet[i] + ah, az + u[1] * (ar - 0.2)] : [bx - u[0] * (br - 0.2), feet[j] + bh, bz - u[1] * (br - 0.2)]; return (o) => to(near[0] - u[1] * o, near[1] + up, near[2] + u[0] * o); };
-    const [a, b, ra, rb] = [end(-1, 0.1), end(1, 0.1), end(-1, 1.1), end(1, 1.1)];
-    plate(a(-0.45), b(-0.45), b(0.45), a(0.45));
-    for (const o of [-0.45, 0.45]) { rod(ra(o), rb(o)); rod(a(o), b(o), 0.08, DARK); }
-  }
-}
-
-const domes = (p, to, feet) => TANKS.forEach(([x, z, r, h, , dome], i) => { if (dome) shell(p, (a, q, up) => to(x + Math.cos(a) * q, feet[i] + h + up, z + Math.sin(a) * q), r); });
-
-/** A dome of triangles, panels and ribs, over the flat cone of its tank. */
-function shell(p, at, r) {
-  const RINGS = 5, point = (k, j) => { const s = k / RINGS, n = 24; return [((j + k / 2) / n) * 2 * Math.PI, r * s, 0.2 + 4.6 * (1 - s * s)]; };
-  for (let k = 0; k < RINGS; k++) for (let j = 0; j < 24; j++) {
-    const [a, b, c, d] = [point(k, j), point(k, j + 1), point(k + 1, j), point(k + 1, j + 1)].map((q) => at(...q));
-    for (const f of k ? [[a, b, c], [b, d, c]] : [[a, d, c]]) p.tris(f.flat(), PALE);
-    p.limb(a, c, 0.06, 0.06, STEEL, 3); if (k) p.limb(a, b, 0.05, 0.05, STEEL, 3); p.limb(b, c, 0.05, 0.05, STEEL, 3);
-  }
 }
