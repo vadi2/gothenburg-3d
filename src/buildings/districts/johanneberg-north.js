@@ -2,7 +2,7 @@
 // pale render of 1937 to 1939 east of them, and those of 1942 to 1944 between Engdahlsgatan and Eklandagatan. From the city museum's book, photos and the
 // city's aerial picture of 2025, see docs/reference/johanneberg.md, which also says what is a guess.
 import { LAMELLA, MODERN, STONE } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { houseAt, settleHouses } from './settle.js';
 
 // Smooth fronts without frames round the windows. Terrassgatan and Kjellbergsgatan, 1924 to 1928, have small dormers of red sheet as well.
 const plain = { style: LAMELLA, brick: 1, tiles: 1, roof: 'gabled', walls: ['#71503f', '#785543', '#7e5946', '#6b4b3e'], foot: [1, '#8b8782'] };
@@ -12,7 +12,7 @@ const slab = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], balcony:
 const COPPER = '#9fb9ab';
 const flat = { roof: 'flat', attic: 1 };
 
-export const LOOKS = {
+const BRICKS = {
   njOld: { ...plain, dormers: 1, balcony: iron(6, 16) },
   njPlain: { ...plain, plain: 1 },
   // Round Terrassgatan, 1924 to 1928: orange tiles, no balconies towards the streets, dormers in the east and south only.
@@ -20,6 +20,11 @@ export const LOOKS = {
   njBays: { ...plain, balcony: iron(5, 12) },
   // Kvarteret Entitan, 1935 to 1938: functionalist, wide windows and balconies.
   njEntitan: { ...plain, walls: ['#785543', '#805b48'], balcony: iron(4, 12) },
+};
+const CORNER = 'Corner';
+
+export const LOOKS = {
+  ...BRICKS, ...Object.fromEntries(Object.entries(BRICKS).map(([name, look]) => [name + CORNER, { ...look, bend: 1 }])),
   njCream: slab('#d9d0b8', '#d8d1be', flat), njWhite: slab('#dcd8cc', '#d8d3c5', flat), njSand: slab('#cdbfa0', '#d2c8ae', flat),
   njSaddle: slab('#dbd6c8', '#d8d3c5', { roof: 'gabled', tiles: 1 }), njSaddleWarm: slab('#d8cdb2', '#d8d1be', { roof: 'gabled', tiles: 1 }),
   // In the middle of the western slope a wide dormer under bright red sheet.
@@ -50,6 +55,12 @@ const BLOCKS = [
   [560, 1440, 672, 1590, 'njOld'], [640, 1500, 762, 1702, 'njPlain'], [700, 1690, 806, 1768, 'njPlain'], [806, 1645, 898, 1760, 'njEntitan'],
 ]; // [x0, z0, x1, z1, look]: every block of flats whose middle lies there
 
+// The middles of the houses where a block turns: in the aerial photo the ridge turns with them, with a hip on the outside.
+const CORNERS = [
+  [661, 1536], [734, 1465], [571, 1469], [621, 1577], [660, 1486], [730, 1522], [673, 1443], [690, 1467], [792, 1716], [632, 1455], [644, 1621],
+  [812, 1669], [776, 1694], [609, 1468], [681, 1417], [835, 1652], [590, 1453], [752, 1657], [708, 1730], [684, 1691], [603, 1543], [722, 1763],
+];
+
 const HOUSES = [
   [437.6, 1565.7, 'njWard', 0, 0, undefined, 3], [471.1, 1549.8, 'njWard', 0, 0, undefined, 3], [504.8, 1534.4, 'njWard', 0, 0, undefined, 3], [454.6, 1558.3, 'njWardLink'],
   [542.2, 1702.9, 'njSlate', 0, 0, undefined, 5], [576.3, 1709.2, 'njSlate', 0, 0, undefined, 8], [586.6, 1748, 'njSlate', 0, 0, undefined, 12], [626.5, 1709.3, 'njCopperTop'], [649.3, 1737.6, 'njStation'],
@@ -75,5 +86,6 @@ export function settle(buildings, chance) {
     b.look = block[4] === 'njPlain' && (chance(b) * 173) % 1 < 0.35 ? 'njBays' : block[4];
     n++;
   }
+  for (const b of buildings) if (BRICKS[b.look] && houseAt(CORNERS, b.r[0])) b.look += CORNER;
   return n;
 }

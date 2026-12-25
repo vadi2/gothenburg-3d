@@ -37,7 +37,8 @@ export default {
       for (let i = 0; i < many; i++) {
         const a = (i + 0.5) * l - r.len / 2, x = r.x + dx * a, z = r.z + dz * a, y0 = ground(x - (dx * l) / 2, z - (dz * l) / 2), y1 = ground(x + (dx * l) / 2, z + (dz * l) / 2);
         const turn = r.kind === 'wall' && hash(x, z) < 0.5 ? -1 : 1, k = 0.9 + 0.2 * hash(z, x); // half the pieces of a wall stand the other way round
-        m.makeBasis(X.set(dz * turn, 0, -dx * turn), Y.set(0, shape === 'plain' ? r.tall : (r.tall ?? WALL) / WALL, 0), Z.set(dx * l * turn, (y1 - y0) * turn, dz * l * turn)).setPosition(x, (y0 + y1) / 2 + (r.up ?? 0), z);
+        // Where the ground sags between its ends, a piece goes down with it.
+        m.makeBasis(X.set(dz * turn, 0, -dx * turn), Y.set(0, shape === 'plain' ? r.tall : (r.tall ?? WALL) / WALL, 0), Z.set(dx * l * turn, (y1 - y0) * turn, dz * l * turn)).setPosition(x, Math.min((y0 + y1) / 2, ground(x, z)) + (r.up ?? 0), z);
         list.push({ x, z, d: 0, place: Float32Array.from(m.elements), tint: shape === 'plain' ? RENDER[Math.floor(r.luck * 0.999 * RENDER.length)] : r.kind === 'wall' || r.kind === 'blocks' ? [0.7 * k, 0.695 * k, 0.685 * k] : r.kind === 'railing' ? [1, 1, 1] : PAINT[Math.floor(r.luck * 0.999 * PAINT.length)] });
       }
       return list;
