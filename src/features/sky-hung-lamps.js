@@ -16,7 +16,8 @@ const APART = 26, STEP = 6;       // m between lamps, m between the places tried
 const SIDE = 22, SPAN = 34;       // m from the street's centreline to a house, longest wire
 const WALL = 80;                  // dm; lower houses cannot hold a wire
 const HOOK = 7.7, LIGHT = 6.7;    // m above the street: end of the wire, and the light (tram wires hang at 5.5)
-const ARM = 1.7, HEAD = 6.95;    // m from a tram pole to its lamp, and above the ground
+export const ARM = 1.7;           // m from a tram pole to its lamp
+const HEAD = 6.95;                // m above the ground, that lamp
 const BESIDE = 13;                // m from a tram pole to the middle of the street it lights
 const TILE = 300, WIRE_VIEW = 260, LAMP_VIEW = 420; // m
 
@@ -94,6 +95,9 @@ function* mount(ctx, lamps, name, geo) {
   ctx.scene.add(group);
   announce(ctx, lamps);
 }
+
+/** Lamps on arms of tram poles, for tram-stop-lights.js. lamps: { x, z, y, rot }: where the light hangs, the height of the ground at its pole, and which way the arm points. */
+export const armLamps = (ctx, lamps, name) => mount(ctx, lamps.map((l) => ({ ...l, up: HEAD })), name, armGeo(ctx.THREE));
 
 /** On posts of their own at the kerb of a street that is still dark: the open data has lost its lamps. */
 function* atKerbs(ctx, segments, taken) {

@@ -11,6 +11,8 @@ const OVER_KERB = 0.32, OVER_DRIVE = 0.23, OVER_PATH = 0.18; // m above the grou
 const FOOTWAY = 2.1;               // m, kerb and pavement beside a street
 const LOW = new Set(['footway', 'path', 'cycleway', 'steps', 'bridleway', 'track', 'service', 'unknown']); // have no pavement
 
+export const hasKerb = (road) => !LOW.has(road.cls);
+
 export function addLampGlow(ctx) {
   let group = null;
   // Updates only run once every feature (terrain included) is ready, so ctx.heightAt is final here.
@@ -74,7 +76,7 @@ function* settle(ctx, pools, slopes) {
 
 /** How far above the ground the pool of a lamp at x,z must lie to clear all it shines on. */
 function poolLift(ctx, x, z, sx, sz) {
-  const kerb = ctx.nearestRoad(x, z, POOL + FOOTWAY + 4, (s) => s.bridge || !LOW.has(s.cls));
+  const kerb = ctx.nearestRoad(x, z, POOL + FOOTWAY + 4, (s) => s.bridge || hasKerb(s));
   if (kerb && kerb.dist < POOL + FOOTWAY + kerb.seg.width / 2) return OVER_KERB;
   const streets = ctx.streetIndexJob?.result; // there since the lamps are; it knows the tracks too, with platforms beside them
   if (!streets || streets.nearest(x, z, POOL + 4, M_RAIL)) return OVER_KERB;
