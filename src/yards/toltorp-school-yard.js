@@ -1,12 +1,18 @@
 // The yard of the school in Toltorp (T63): its ball court behind fences, the play yard before the long house and the garden south of the court, after the
 // city's aerial photo of 2021, to about half a metre. Where each thing stands is seen; which sort it is and how high the fences are is partly guessed from the shadows.
-// The court itself is in the pitches layer. See docs/reference/toltorp.md.
+// The court itself is in the pitches layer. Also the yard of the preschool beyond the southern edge (1110,4175), after the photos of 2017 and 2021. See docs/reference/toltorp.md.
 import { onGround } from './skar-play.js';
 import { fenceBars } from './preschool.js';
 
 const PATH = [[1720.6, 3506.7], [1720.4, 3513.3], [1721.4, 3517.2], [1723.9, 3521.7], [1728.9, 3526.1], [1735.6, 3529.7], [1742.2, 3533.3], [1748.9, 3534.6], [1755, 3534.2], [1761.1, 3531.1], [1766.7, 3526.1], [1771.7, 3520.6]]; // the outer edge of the path round the play yard
 const BED = [[1722.9, 3508.3], [1722.9, 3513.3], [1724.4, 3518.3], [1728.9, 3523.3], [1736.1, 3527.5], [1742.2, 3530.6], [1748.9, 3532.1], [1755.6, 3531.7], [1760, 3529.7], [1763.6, 3526.1]]; // its inner edge: a bed of shrubs lies between it and the play yard
 const LEFT = [[1725.7, 3509.7], [1727.2, 3515.6], [1730.3, 3519.4], [1734.4, 3521.6], [1733.3, 3518.3], [1733.3, 3515], [1731.1, 3510.8]], RIGHT = [[1754.2, 3521.4], [1752.8, 3524.4], [1751.9, 3528.3], [1758.3, 3526.9], [1761.1, 3524.2], [1757.2, 3521.7]]; // soft and green
+
+const PITS = [
+  [[1131.9, 4180.6], [1137.6, 4176.1], [1142.8, 4182.2], [1137.2, 4187.6]], [[1094.2, 4190], [1097.8, 4187], [1103.1, 4192.2], [1098.9, 4195.6]],
+  [[1106.1, 4193.9], [1108.9, 4191.1], [1116.7, 4197.8], [1113.3, 4201.1]], [[1085.6, 4204.4], [1092, 4199.4], [1099.1, 4206.7], [1092.8, 4212.2]],
+];
+const ring = (x, z, rx, rz) => Array.from({ length: 13 }, (_, i) => [x - rx * Math.cos((i * Math.PI) / 6), z + rz * Math.sin((i * Math.PI) / 6)]);
 
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. */
 export const TOLTORP_GROUND = [
@@ -16,6 +22,9 @@ export const TOLTORP_GROUND = [
   ['rubber', LEFT], ['rubber', RIGHT],
   ['gravel', [[1721.4, 3517.2], [1723.9, 3521.7], [1728.9, 3526.1], [1735.6, 3529.7], [1742.2, 3533.3], [1748.3, 3534.5], [1750.5, 3539.4], [1748.3, 3545], [1738, 3543], [1733.3, 3538], [1726.7, 3533.3], [1719.4, 3528.3], [1717.8, 3525], [1713.3, 3523.9], [1713.3, 3520.5]]], // beyond the path, among the trees
   ['concrete', [[1672.5, 3509], [1680.5, 3513.8], [1682.3, 3517.9], [1685.3, 3521.7], [1689.8, 3519], [1693.2, 3519.6], [1694.8, 3522.5], [1702.8, 3525], [1705, 3526.3], [1704, 3528.8], [1700.3, 3529.7], [1696.5, 3527.1], [1693.2, 3526.3], [1689, 3527.7], [1683.2, 3527.7], [1679.2, 3523.3], [1677.3, 3515.8], [1671.8, 3510.4]]], // the garden with its tables
+  // the preschool: a paved court between its northern wings, round a lawn, and four pits of sand
+  ['concrete', [[1082.3, 4154.4], [1092.5, 4143.5], [1103.9, 4152], [1093.1, 4165.2], [1082.3, 4154.4], ...ring(1092.5, 4153, 6, 4.5)]],
+  ...PITS.map((pit) => ['sand', pit]),
 ];
 
 /** Things as [sort, x, z, rot, luck, paint], see play-models.js. */
@@ -23,6 +32,7 @@ const THINGS = [
   ['tower', 1739.2, 3518.3, 0.9, 0.4, 3], ['swings', 1748.6, 3519.4, -0.46, 0.4, 1], ['rocker', 1750.4, 3525, 0.6, 0.6, 1], ['nest', 1728.9, 3513.6, 0.7, 0.3, 3],
   ['sandpit', 1723.6, 3525.1, 0.5, 0.5, 3], ['swings', 1743.9, 3536.6, 0.7, 0.7, 1], ['logs', 1741.5, 3541, -0.4, 0.4, 3],
 ];
+const PRESCHOOL = [['rocker', 1094, 4154.3, 0.4, 0.4, 0], ['logs', 1137.4, 4181.8, 0.8, 0.4, 3], ['logs', 1098.6, 4191.2, 0.8, 0.6, 3], ['tower', 1111.6, 4196.2, 0.75, 0.4, 3], ['rocker', 1092.2, 4205.9, 0.8, 0.6, 1]];
 
 /** Fences as height, m, and lines: high behind the goals, low along the sides, with a way in at the western corner and one at the north-east. */
 const FENCES = [
@@ -38,6 +48,7 @@ const bays = ([[x0, z0], [x1, z1]]) => {
 /** The yard as places for placePlay(). */
 export const toltorpYard = (ctx) => [
   { x: 1738, z: 3522, r: 32, edge: [], things: onGround(ctx, THINGS) },
+  { x: 1112, z: 4180, r: 40, edge: [], things: onGround(ctx, PRESCHOOL) },
   ...FENCES.map(([high, lines]) => {
     const fence = { colour: '#83898a', high, bays: lines.flatMap(bays), leaves: [] };
     return { x: 1693.7, z: 3505.9, r: 26, edge: [], things: [], fence, posts: fenceBars(fence) };

@@ -52,6 +52,9 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
 - **The gardens of the western half** (x 0 to 1000, less Guldheden and Änggården), traced by eye off the photo of 2021 (`pipeline/toltorp-yards.json`, laid by `pipeline/toltorp_yards.py`): 159 walls, 263 fences,
   219 hedges, 318 pieces of asphalt (drives and yards), 263 of slabs, 15 pools. Good to about a metre. Under trees and in the shade of houses there may be more. Toltorpsskolan's
   schoolyard and the sand of its playground are in `pipeline/asphalt_yards.py`, its caged ball court of green turf (912,4131) in `pipeline/pitches.py`.
+- **The yard of that preschool, and the car park of the brick school** (x 1018 to 1143, z 4072 to 4213), off the same photos: the drive past its northern side, the court on its southern side, two rows of bays, 19 in all,
+  before the school (`pipeline/asphalt_yards.py`, `pipeline/toltorp_bays.py`), and a paved court round a lawn between the northern wings with four pits of sand (`src/yards/toltorp-school-yard.js`).
+  The football pitch beside it (1176,4251) is of gravel, not grass (`pipeline/pitches.py`).
 
 ## Seen in street photos
 - **Häradsgatan** (x 1330 to 1660, z 3350 to 3510): its slabs are house by house in [hokegardsgatan.md](hokegardsgatan.md), which calls the street Krokslätts Parkgata.
@@ -81,6 +84,7 @@ shows those; where on the wall is a guess.
   From the air each shows a full floor on that side, how high it is does not show.
 - Beyond the edge: every height, the roof colours south of z 4300, the walls of the terraces (pale render) and of the villas (white), and where the brick houses have their doors. The red-brown brick shows on their ends in the photo.
 - East of x 1000 beyond the edge: every height (the preschool 3.2 m to the eaves, villas 4.2 to 5.4 m), and every wall: the preschool's pale beige, the villas' white wood, the brick of the eight houses as on their neighbours to the west.
+- The preschool's yard: which things stand in the pits of sand (something is seen in each), and how many bays the car park has (its lines are too faint to count).
 - Toltorp's gardens: the walls' height (0.6 m), the look of every fence (the game's own choice), and which pale paving is of slabs and which of asphalt.
 
 ## Heights
