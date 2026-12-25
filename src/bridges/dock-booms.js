@@ -8,6 +8,7 @@ const LONG = Math.hypot(B[0] - A[0], B[1] - A[1]), S = [(B[0] - A[0]) / LONG, (B
 const WIDE = [[0.4, 68, 2.25], [68, 126, 1.25]];                   // m along the shore: from, to, how wide the ledge is
 const LOW = 1, PIECE = 4, PILES = 2.4, BEAMS = 5;                    // m: below the street, a piece of ledge, from pile to pile; timbers above one another behind it
 const LENGTH = 7.3, LEAN = 0.6, GAUGE = 0.34, BUOY = 0.25;           // m; radians from upright; from rail to rail; a buoy's radius
+const FENCE = 2.1;                                                   // m from post to post on the quay
 const HANG = [LENGTH - 0.75, LENGTH - 2.25];                         // m up the boom, where the buoys hang
 /** The middle between the two buoys of each boom, [east, north]. */
 export const BUOYS = [[-2096.3, -339.6], [-2097.2, -344.4], [-2098.3, -348.8], [-2099.2, -352.8], [-2100.3, -357.1], [-2101.2, -361.4], [-2102.3, -365.6], [-2103.1, -370], [-2104, -374.2], [-2105, -378.1], [-2106.1, -382.6], [-2106.9, -386.8], [-2107.8, -391.1], [-2108.5, -394.9], [-2108.6, -401.8], [-2109.2, -406.8], [-2110.5, -411.8], [-2111.2, -416.1], [-2112.2, -421.2], [-2113.4, -425.9], [-2114.6, -430.8], [-2115.8, -435.5], [-2116.8, -440.1], [-2118, -444.8], [-2119.7, -448]];
@@ -28,7 +29,7 @@ export const FEET = BUOYS.map(([e, n], i) => {
   return [x, z, v - Math.floor(v)];
 });
 
-/** The ledge with its piles, the timbers behind it and the boom in the water. foot: how deep the piles go. */
+/** The ledge with its piles, the timbers behind it, the fence above and the boom in the water. foot: how deep the piles go. */
 export function drawLedge(structure, ground, water, foot) {
   const top = (s) => ground(...spot(s, -0.5)) - LOW, P = (s, o, y) => { const [x, z] = spot(s, o); return [x, y, z]; };
   const quad = (colour, ...c) => structure.quad(...c.reverse().flat(), colour);
@@ -53,6 +54,11 @@ export function drawLedge(structure, ground, water, foot) {
     }
     for (let s = from + 0.3; s < to; s += PILES) { const y = top(s) - 0.28; structure.beam(P(s, w - 0.25, foot), P(s, w - 0.25, y), 0.13, 0.13, 'pile'); }
   });
+  const posts = Math.round((LONG - 14) / FENCE), post = (i, h) => { const s = 0.6 + i * FENCE; return P(s, -0.3, ground(...spot(s, -0.6)) + h); }; // thin posts with two wires on the quay
+  for (let i = 0; i <= posts; i++) {
+    structure.beam(post(i, 0), post(i, 1.1), 0.022, 0.022, 'white');
+    if (i < posts) for (const h of [0.62, 1.05]) structure.beam(post(i, h), post(i + 1, h), 0.006, 0.006, 'alu');
+  }
   const [c, d] = LOWERED, y = water + 0.1, l = Math.hypot(d[0] - c[0], d[1] - c[1]), [u, v] = [(d[1] - c[1]) / l, -(d[0] - c[0]) / l].map((q) => (q * GAUGE) / 2), at = (t, side) => [c[0] + (d[0] - c[0]) * t + u * side, y, c[1] + (d[1] - c[1]) * t + v * side];
   for (const side of [-1, 1]) structure.beam(at(0, side), at(1, side), 0.03, 0.03, 'alu');
   for (let i = 1; i < l / 0.6; i++) structure.beam(at((i * 0.6) / l, -1), at((i * 0.6) / l, 1), 0.02, 0.02, 'alu');
@@ -76,10 +82,10 @@ export function drawBoom(pen) {
 
 /** A buoy hanging from its eye: round below, drawn out above, faded towards the bottom. */
 function ball(pen, [x, y, z], r) {
-  const RINGS = 6, SIDES = 10, p = (i, k) => { const a = (Math.PI * i) / RINGS, b = (2 * Math.PI * k) / SIDES, h = Math.cos(a); return [Math.sin(a) * Math.cos(b), h * (h > 0 ? 1.25 : 1), Math.sin(a) * Math.sin(b)]; };
+  const RINGS = 8, SIDES = 12, p = (i, k) => { const a = (Math.PI * i) / RINGS, b = (2 * Math.PI * k) / SIDES, h = Math.cos(a); return [Math.sin(a) * Math.cos(b), h * (h > 0 ? 1.12 : 1), Math.sin(a) * Math.sin(b)]; };
   for (let i = 0; i < RINGS; i++) for (let k = 0; k < SIDES; k++) {
     const c = [p(i, k), p(i, k + 1), p(i + 1, k + 1), p(i + 1, k)];
-    pen.quad(...c.flatMap(([u, v, w]) => [x + u * r, y + v * r, z + w * r]), i < RINGS - 2 ? 'buoy' : 'faded');
+    pen.quad(...c.flatMap(([u, v, w]) => [x + u * r, y + v * r, z + w * r]), i < RINGS - 3 ? 'buoy' : 'faded');
     c.forEach(([u, v, w], j) => { const l = 127 / Math.hypot(u, v, w); pen.nor.set([u * l, v * l, w * l], (pen.n - 1) * 16 + 4 * j); }); // round, not faceted
   }
 }

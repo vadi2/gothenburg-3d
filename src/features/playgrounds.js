@@ -100,6 +100,7 @@ export default {
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
         places = step.value;
+        job = null;
         const items = places.flatMap((p) => p.things);
         ctx.posts.push({ kind: 'play', items, parts: ({ sort }) => SORTS[sort].bars });
         ctx.posts.push({ kind: 'fence', items: places.flatMap((p) => p.posts ?? []), shade: [], parts: ({ len }) => [[0, -len / 2, 0, len / 2, 0.04]] });

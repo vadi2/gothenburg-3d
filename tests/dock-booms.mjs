@@ -19,6 +19,8 @@ ok('all numbers are numbers', corners.flat().every(Number.isFinite) && FEET.flat
 const boards = ledge.list.filter((q) => q.kind === 'wood' && q.p.every((c) => Math.abs(c[1] - q.p[0][1]) < 1e-6 && c[1] < G - 0.9));
 ok('the ledge lies in the dock, along the quay', boards.length > 25 && boards.every((q) => { const [x, z] = [0, 2].map((k) => q.p.reduce((s, c) => s + c[k], 0) / 4); return wet(x, z) && toShore(x, z) < 1.3; }), `${boards.length} pieces`);
 ok('it hangs above the water', boards.every((q) => q.p.every((c) => c[1] - 0.3 > WATER)));
+ok('no pile, post or ladder reaches higher than a fence', ledge.beams.every(([p, q]) => Math.max(p[1], q[1]) < G + 1.2));
+ok('the boom in the water floats', ledge.beams.filter(([p, q]) => p[1] === q[1] && p[1] < G - 1).every(([p]) => p[1] > WATER && p[1] < WATER + 0.3));
 const facing = (q) => { const [a, b, c] = q.p, u = b.map((v, i) => v - a[i]), w = c.map((v, i) => v - a[i]); return u[2] * w[0] - u[0] * w[2]; };
 ok('its boards face up', boards.every((q) => facing(q) > 0));
 ok('every boom stands on it', FEET.length === BUOYS.length && FEET.every(([x, z]) => boards.some((q) => pointInRing(x, z, q.p.flatMap((c) => [c[0], c[2]])))), `${FEET.length}`);

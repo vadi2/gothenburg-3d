@@ -7,14 +7,14 @@ import { PLACES } from './places.js';
 
 export const FONT = { street: '600 11px system-ui, sans-serif', place: '700 12px system-ui, sans-serif', district: '700 13px system-ui, sans-serif' };
 export const ICON_R = 10;    // px
-const BEND = 5, MINI_BEND = 14; // metres a street may stray from its label's straight line; the small map is less picky
+const BEND = 5;              // metres a street may stray from its label's straight line
 const REPEAT = 260;          // px between two labels of the same street
 const MIN_RUN = 30;          // metres
 
 /** measure(text, font) -> px */
 export function createLabeller(city, measure) {
   const { xz, ringAt, shapeAt, kind, names, nameOf } = city;
-  const runs = [], miniRuns = []; // straight stretches: { name, x, z, dx, dz, len, rank }
+  const runs = []; // straight stretches: { name, x, z, dx, dz, len, rank }
   const byName = new Map();
   for (let s = 0; s < kind.length; s++) if (nameOf[s]) byName.get(nameOf[s])?.push(s) ?? byName.set(nameOf[s], [s]);
 
@@ -48,24 +48,23 @@ export function createLabeller(city, measure) {
       line.used = true;
       const pts = grow(grow([...line.pts]).reverse());
       const k = KINDS[kind[line.s]], rank = k === 'main' ? 0 : k === 'road' ? 1 : 2;
-      for (const [into, bend] of [[runs, BEND], [miniRuns, MINI_BEND]]) for (let a = 0; a < pts.length - 1;) {
+      for (let a = 0; a < pts.length - 1;) {
         let b = a + 1;
-        while (b + 1 < pts.length && straight(pts, a, b + 1, bend)) b++;
+        while (b + 1 < pts.length && straight(pts, a, b + 1)) b++;
         const dx = pts[b][0] - pts[a][0], dz = pts[b][1] - pts[a][1], len = Math.hypot(dx, dz);
-        if (len >= MIN_RUN) into.push({ name: names[id], x: pts[a][0], z: pts[a][1], dx: dx / len, dz: dz / len, len, rank });
+        if (len >= MIN_RUN) runs.push({ name: names[id], x: pts[a][0], z: pts[a][1], dx: dx / len, dz: dz / len, len, rank });
         a = b;
       }
     }
   }
-  for (const list of [runs, miniRuns]) list.sort((a, b) => a.rank - b.rank || b.len - a.len);
+  runs.sort((a, b) => a.rank - b.rank || b.len - a.len);
   const districts = DISTRICTS.map(([name, ring]) => ({ name, ...centre(ring) }))
     .filter((d) => d.x > EXTENT.minx + 420 && d.x < EXTENT.maxx - 420 && d.z > EXTENT.minz + 80 && d.z < EXTENT.maxz - 80).sort((a, b) => b.area - a.area);
 
   /**
-   * px: CSS px per metre. mini: the round map, which turns: landmarks are bare icons there and districts are left out.
-   * Returns [{ kind, text, x, z, angle?, w?, back?, ahead?, icon?, named? }] in world metres.
+   * px: CSS px per metre. Returns [{ kind, text, x, z, w, angle?, icon?, named? }], x and z in world metres, w in px.
    */
-  return function layout(px, mini) {
+  return function layout(px) {
     const out = [], taken = new Map(), CELL = 40; // everything below is in px
     const free = (x, y, r) => {
       const i = Math.floor(x / CELL), j = Math.floor(y / CELL);
@@ -84,24 +83,17 @@ export function createLabeller(city, measure) {
 
     if (px >= 0.06) for (const [text, x, z, icon] of PLACES) {
       if (!claim(x * px, z * px, 1, 0, 1, ICON_R + 1)) continue;
-      const w = mini ? 0 : measure(text, FONT.place), named = !mini && claim(x * px, z * px + ICON_R + 9, 1, 0, w, 7);
+      const w = measure(text, FONT.place), named = claim(x * px, z * px + ICON_R + 9, 1, 0, w, 7);
       out.push({ kind: 'place', text, x, z, icon, named, w });
     }
-    if (!mini && px < 0.7) for (const { name, x, z } of districts) {
+    if (px < 0.7) for (const { name, x, z } of districts) {
       const w = measure(name.toUpperCase(), FONT.district) * 1.12;
       if (claim(x * px, z * px, 1, 0, w, 9)) out.push({ kind: 'district', text: name, x, z, w });
     }
     if (px >= 0.12) {
       const placed = new Map(); // name -> [[x, y], ...]
-      for (const { name, x, z, dx, dz, len, rank } of mini ? miniRuns : runs) {
+      for (const { name, x, z, dx, dz, len, rank } of runs) {
         const w = measure(name, FONT.street) + 6, room = len * px;
-        if (mini) {
-          // Slides along the whole stretch, so which names collide depends on the view: draw-labels.js sorts that out.
-          if (room < w * 0.75 || (rank === 2 && px < 0.8)) continue;
-          const slide = Math.max(0, len / 2 - w / 2 / px);
-          out.push({ kind: 'street', text: name, x: x + (dx * len) / 2, z: z + (dz * len) / 2, angle: Math.atan2(dz, dx), w, back: slide, ahead: slide });
-          continue;
-        }
         if (room < w * 0.9 || (rank === 2 && px < 0.8)) continue;
         const n = Math.max(1, Math.floor(room / REPEAT));
         const same = placed.get(name) ?? placed.set(name, []).get(name);
@@ -109,8 +101,7 @@ export function createLabeller(city, measure) {
           const slack = Math.max(0, room / n - w), t = ((i + 0.5) * room) / n + nudge * Math.min(slack, REPEAT), sx = x * px + dx * t, sy = z * px + dz * t;
           if (same.some((p) => Math.hypot(p[0] - sx, p[1] - sy) < REPEAT * 0.7) || !claim(sx, sy, dx, dz, w, 7)) continue;
           same.push([sx, sy]);
-          out.push({ kind: 'street', text: name, x: sx / px, z: sy / px, angle: Math.atan2(dz, dx),
-            w, back: Math.max(0, t - w / 2) / px, ahead: Math.max(0, room - t - w / 2) / px }); // metres it may slide along the street
+          out.push({ kind: 'street', text: name, x: sx / px, z: sy / px, angle: Math.atan2(dz, dx), w });
           break;
         }
       }
@@ -119,9 +110,9 @@ export function createLabeller(city, measure) {
   };
 }
 
-function straight(pts, a, b, bend) {
+function straight(pts, a, b) {
   const [ax, az] = pts[a], dx = pts[b][0] - ax, dz = pts[b][1] - az, l = Math.hypot(dx, dz) || 1;
-  for (let i = a + 1; i < b; i++) if (Math.abs((pts[i][0] - ax) * dz - (pts[i][1] - az) * dx) / l > bend) return false;
+  for (let i = a + 1; i < b; i++) if (Math.abs((pts[i][0] - ax) * dz - (pts[i][1] - az) * dx) / l > BEND) return false;
   return true;
 }
 
