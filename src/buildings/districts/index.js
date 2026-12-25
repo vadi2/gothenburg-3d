@@ -101,6 +101,7 @@ import * as jakobsdal from './jakobsdal.js';
 import * as rangeltorp from './rangeltorp.js';
 import * as skarPairs from './skar-pairs.js';
 import * as skarNorth from './skar-north.js';
+import * as skarRoofs from './skar-roofs.js';
 import * as slakthuset from './slakthuset.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
@@ -204,6 +205,7 @@ const DISTRICTS = [
   skarPairs, // only turns ridges
   skarSouth,
   skar,
+  skarRoofs, // only roofs
   slakthuset,
   skanstorget,
   skatberget,

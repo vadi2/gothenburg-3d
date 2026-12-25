@@ -26,6 +26,7 @@ City of Gothenburg's aerial photo of 2025 (CC0). On that photo houses lean by on
 - **Double houses**, 57 in Skår and Bö (`districts/skar-pairs.js`): one roof over both homes, its ridge running through the wall between them, checked one by one on the photo of 2025. The six pairs in the garden of Stora Gårda
   do have two ridges. The ends of three slope as well, at (2112, 1214), (2124, 1240) and (2128, 1392); the last has four small dormers of rose sheet on each side (photo).
 - **The stepped terrace** at (2127, 1313): flat roofs, all six nearly white (photo of 2025); walls guessed. **The brick house** at (1884, 1110): brick with an edge of brick round grey roofs (photo). A tower round a well of light with eaves 14 m up, a middle part of 7.5 m and a low one of 5.6 m (survey; `pipeline/blocks/skar_kalleback_levels.py`); a small court between them, its roof a guess.
+- **Ridges, gables and dormers of the villas and rows**: `skar-roofs.md`, read house by house.
 - **Skårsskolan's roofs**: orange tiles on two, solar panels on the west side of the long one, grey-brown on the northern one (photo; `districts/skar-north.js`).
 - **Örgryte gamla kyrka** (1790, 964) (`landmarks/round-town.js`): whitewashed (book, page 123); red tiles, the arm to the north hipped and the one to the south gabled, a white tower under a square rounded hood of green copper that
   ends in a point. The eaves of the tower are at about 14.5 m if those of the nave are at 6.4 m: its roof is shifted that much further on the photo. Windows, clock and doors are guesses.
