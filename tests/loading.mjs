@@ -85,6 +85,7 @@ if (part !== 2) {
   const dusk = await page.evaluate(async () => {
     const { ctx } = window.__game, { scene, spare, sky } = ctx, known = new Set(), late = [];
     let built = 0;
+    const there = [ctx.stats.quayLamps > 0, ctx.stats.shoreLights > 0, !!scene.getObjectByName('bike-beam')]; // these are built in one go
     scene.traverse((o) => known.add(o));
     ctx.spare = (step, weight) => { const t = performance.now(), done = spare(step, weight); built += performance.now() - t; return done; };
     const lamps = sky.lamps, time = sky.time;
@@ -94,9 +95,9 @@ if (part !== 2) {
     scene.traverse((o) => { if (o.isMesh && !known.has(o)) late.push(o.name || o.parent?.name); });
     const lit = [lamps, sky.lamps].map((v) => +v.toFixed(2));
     sky.setTime(time); sky.run(true);
-    return { lit, built: Math.round(built), late };
+    return { lit, there, built: Math.round(built), late };
   });
-  check('nothing is built when the lamps come on', dusk.lit[0] < 0.05 && dusk.lit[1] > 0.3 && dusk.built < 50 && !dusk.late.length, JSON.stringify(dusk));
+  check('nothing is built when the lamps come on', dusk.lit[0] < 0.05 && dusk.lit[1] > 0.3 && dusk.there.every(Boolean) && dusk.built < 50 && !dusk.late.length, JSON.stringify(dusk));
   /** Off to a place on the map. What it took in building steps before one sees it, and in the first frames after the wait. */
   const go = (to) => page.evaluate(async (to) => {
     const { ctx } = window.__game, { spare } = ctx, wait = () => new Promise((r) => { setTimeout(r, 5); }), t = performance.now();

@@ -126,6 +126,7 @@ function lampsByWater(ctx, flat, water) {
     for (let a = -1; a < 2 && !near; a++) for (let b = -1; b < 2; b++) if (shore.has(key(x + a * CELL, z + b * CELL))) { near = true; break; }
     if (near) out.push({ x, y: ctx.heightAt(x, z) + 5.9, z });
   }
+  ctx.stats.quayLamps = out.length;
   return out;
 }
 

@@ -67,6 +67,7 @@ function alongRiver(ctx, river, lamps) {
       }
     }
   }
+  ctx.stats.shoreLights = out.length / 6;
   return Float32Array.from(out);
 }
 
