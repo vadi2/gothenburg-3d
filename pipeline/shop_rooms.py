@@ -3,8 +3,9 @@
 Writes public/shops/rooms.webp (Standard) and public/cinematic/shops/rooms.webp. Each room's cell is the half of a panorama
 that lies behind the glass: 180 degrees wide, from 72 degrees down to 45 degrees up, evenly spaced in the sine of the angle: the
 middle, where people look, gets the most pixels. src/features/shops/rooms.js has the same order.
+Its alpha says how far away things are, see room_depth.py: 128 for NEAREST to 255 for the walls.
 The last cells (STANDS) are what stands in front of the rooms, from pipeline/shop_stands.mjs.
-Usage: node pipeline/shop_stands.mjs, then python3 pipeline/shop_rooms.py   (needs pillow and numpy; downloads go to data-raw/rooms/)
+Usage: node pipeline/shop_stands.mjs, then python3 pipeline/shop_rooms.py   (needs pillow, numpy and onnxruntime; downloads go to data-raw/rooms/)
 """
 import pathlib
 import urllib.parse
@@ -12,6 +13,8 @@ import urllib.request
 
 import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
+
+import room_depth
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / 'data-raw' / 'rooms'
@@ -114,6 +117,26 @@ def cell(room, name, middle, w, h):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 
+def depth(room, name, middle, w, h, spaces):
+    """The alpha of a cell. In 64 steps: finer ones would cost more bytes and not show."""
+    pano = panorama(name)
+    pano = pano.resize((3840, 1920), Image.LANCZOS, reducing_gap=3)
+    a = np.roll(np.asarray(pano), 1920 - round(middle * 3840), axis=1)
+    low, high = -np.sin(np.radians(DOWN)), np.sin(np.radians(UP))
+    x, y = np.meshgrid(2 * (np.arange(w) + 0.5) / w - 1, high + (low - high) * (np.arange(h) + 0.5) / h)
+    c = np.sqrt(1 - y * y)
+    r = room_depth.ratios(a, spaces[room], np.stack([x * c, y, np.sqrt(1 - x * x) * c], -1))
+    # The net draws outlines as a slope of a few pixels, where there is a jump: each pixel there goes to one side, the nearer one if in doubt, so no
+    # rim of a thing is left on the wall. Then a pixel of blur, or the outlines would be stairs.
+    seen = Image.fromarray((r * 255).round().astype(np.uint8))
+    near, far = (np.asarray(seen.filter(f(5))) / 255 for f in (ImageFilter.MinFilter, ImageFilter.MaxFilter))
+    r = np.where(far - near < 0.16, r, np.where(r - near < 0.7 * (far - near), near, far))
+    k = np.exp(-0.5 * (np.arange(-3, 4) / (w / 640)) ** 2)
+    for axis in (0, 1):
+        r = np.apply_along_axis(lambda line: np.convolve(np.pad(line, 3, 'edge'), k / k.sum(), 'valid'), axis, r)
+    return Image.fromarray((128 + np.round((r - room_depth.NEAREST) / (1 - room_depth.NEAREST) * 63) * 127 / 63).round().astype(np.uint8))
+
+
 def stand(name, w, h):
     seen = Image.open(RAW / f'{name}.png').convert('RGBa').resize((w, h), Image.LANCZOS)
     soft = np.asarray(seen.filter(ImageFilter.GaussianBlur(w / 80))).astype(float)
@@ -123,11 +146,13 @@ def stand(name, w, h):
     return Image.composite(seen, bleed, seen.getchannel('A').point(lambda a: 255 if a > 2 else 0))
 
 
-def pack(w, h, path, quality):
+def pack(w, h, path, quality, spaces):
     rows = -(-(len(ROOMS) + len(STANDS)) // COLUMNS)
     sheet = Image.new('RGBA', (w * COLUMNS, h * rows), (0, 0, 0, 255))
     for i, (room, name, middle) in enumerate(ROOMS):
-        sheet.paste(cell(room, name, middle, w, h), (i % COLUMNS * w, i // COLUMNS * h))
+        picture = cell(room, name, middle, w, h).convert('RGBA')
+        picture.putalpha(depth(room, name, middle, w, h, spaces))
+        sheet.paste(picture, (i % COLUMNS * w, i // COLUMNS * h))
     for i, name in enumerate(STANDS, len(ROOMS)):
         sheet.paste(stand(name, w, h), (i % COLUMNS * w, i // COLUMNS * h))
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -136,5 +161,6 @@ def pack(w, h, path, quality):
 
 
 if __name__ == '__main__':
-    pack(640, 400, ROOT / 'public/shops/rooms.webp', 78)
-    pack(1024, 640, ROOT / 'public/cinematic/shops/rooms.webp', 84)
+    spaces = room_depth.spaces()
+    pack(640, 400, ROOT / 'public/shops/rooms.webp', 78, spaces)
+    pack(1024, 640, ROOT / 'public/cinematic/shops/rooms.webp', 84, spaces)
