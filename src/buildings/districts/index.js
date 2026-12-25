@@ -55,6 +55,7 @@ import * as grimmeredTops from './grimmered-tops.js';
 import * as grimmeredFloors from './grimmered-floors.js';
 import * as grimmeredEstates from './grimmered-estates.js';
 import * as grimmeredWorks from './grimmered-works.js';
+import * as grimmeredSouthWorks from './grimmered-south-works.js';
 import * as hisingenFloors from './hisingen-floors.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
@@ -283,7 +284,7 @@ const DISTRICTS = [
   grimmeredAnnexes,
   grimmeredSolar,
   grimmeredEstates,
-  grimmeredWorks,
+  grimmeredWorks, grimmeredSouthWorks,
   grimmeredTops,
   grimmeredFloors,
   gubbero,
