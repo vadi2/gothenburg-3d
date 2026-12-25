@@ -18,7 +18,7 @@ sides of it (Höjdmodell 2022).
 `pipeline/plot_edges.py`); fences among the villas are of wood, elsewhere of iron.
 
 **Measured too.** How high the eaves of every house are, in the base map; until 24 December they were all 4.8 m, and 9 m at the two rows. The two halves of a double house get the same.
-**Still wrong in the game.** The long rows have no red strips, and their dormers are square.
+**Assumed.** The red of the strips at the corners of the long rows. **Still wrong in the game.** The row at 492,2333 has new orange tiles on its southern quarter, from z 2340.
 
 # Guldhedskyrkan (371,2445)
 
