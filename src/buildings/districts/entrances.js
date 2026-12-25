@@ -50,13 +50,17 @@ const BY_HAND = [
   [349.1, 1507.2], // the fish shop at Kapellplatsen, under its awning
   [614.4, 2558.2], // the care home on Doktor Allards gata, towards the turning place
   [-491.5, 2585.4], [-576.6, 2770.5], [-769.3, 2415.7], [-352.1, 2545.5], // Sahlgrenska: the first by the canopy towards the street, the others where the game had them, now on the ground
+  // Free walls of houses whose door opened onto the next house or stood behind a hedge or a fence
+  [433.9, 1740.8], [-336.8, 2479.9], [443.8, 2292.8], // the low wing at Hugo Grauers gata, Medicinarlängan, Furugatan
+  [2476.3, 4140.3], [2482.4, 4103.9], // two offices by the works in Mölndal
+  [-1532.5, 2314.0], [-1264.0, 2847.7], [609.7, 3681.9], // the house by the seals in the park, a villa at its southern edge, one by Toltorpsgatan
   [4230.7, -860.6], // the low hall behind the high one in Björkekärr: its real door is down in a pit that the game's ground does not have, so here it is where the ground is lowest
   // the roundhouse in Sävenäs: engine gates evenly along the inner walls, but not where a track ends: those gates are in features/turntable.js (their number is a guess: the walls lie in the shadow of the roof)
   [3076.4, -1988.6], [3080.4, -1987.5], [3084.6, -1986.8], [3088.9, -1986.9], [3093.2, -1987.3], [3097.2, -1988.2], [3101.3, -1990.0], [3105.3, -1992.2], [3108.6, -1994.8], [3111.6, -1997.6], [3114.3, -2000.9], [3116.5, -2004.4],
 ];
 
 // Mapped doors the game can't have: in a wall too low for one on the ground (mapped-doors.js), and on an inner corner, where it would get one on either wall.
-const TOO_LOW = [[1212.7, 2180.1]], CORNER = [[1012.1, 2755]];
+const TOO_LOW = [[1212.7, 2180.1]], CORNER = [[1012.1, 2755], [432.9, 1752.4], [-340.1, 2482.3]];
 // Mapped doors on a wall that a model stands before: landmarks/linsen.js has this one, 2 m further out.
 const MODELLED = [[705.2, 2114.7]];
 const DROPPED = [...TOO_LOW, ...CORNER, ...MODELLED];

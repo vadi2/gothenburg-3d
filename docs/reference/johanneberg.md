@@ -178,7 +178,7 @@ at its top; a part in plates of silver-grey sheet, a stair behind glass between 
 
 **Linsen** (718,2143; `src/features/landmarks/linsen.js`), 1998 to 2001. **Written** by the block's owner: a house made entirely of glass, set across the court of the EDIT block, on purpose unlike the brick round it. **Seen** in the other owner's photograph:
 panes of one width between thin dark bars, three rows of them to a storey, galleries behind them with light on in the evening, a rim with a rail. **Measured:** the outline (rounded here, the survey has corners) and the rim, 81.6 m above the sea, 4 m over its neighbours. **Seen from above:** the hoods
-on the roof. **Guessed:** six storeys of equal height; that the glass comes down to the ground on Maskingränd too, where the map has a door. The map's own "Linsen", 713,2149, is an older outline of the same house over the paving of the court: gone.
+on the roof. **Guessed:** six storeys of equal height; that the glass comes down to the ground on Maskingränd too, where the map has a door. The map's own "Linsen", 713,2149, is an older outline of the same house over the paving of the court: taken out of the layer.
 
 **The chemistry building's front** (631,1821; `src/features/landmarks/chemistry-front.js`). **Read off three photographs** of the owner and the university: light red brick; west of the drain-pipe by the porch a bay of green glass 8 m wide from the ground to the eaves, a pier, a second bay 5 m wide;
 elsewhere broad windows on the ground floor and low ones under the eaves; a porch of glass with a black fascia and white structures of molecules, a sheet of glass over its doors. **Measured:** outline, eaves (67.3 m), porch. **Seen from above:** white sheet that rises to the back, two fields of green
