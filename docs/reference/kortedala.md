@@ -1,6 +1,6 @@
 # Kortedala: beyond the north-eastern edge (T68)
 
-x 3759 to 4500, z -3950 to -5310: the square of 1955 to 1960, the blocks and towers round it, and the small houses south of them. Until 25 December plain boxes of `outskirts.js` stood here.
+x 3759 to 4500, z -3950 to -5090, just before the ground of `outskirts.bin` ends (z -5140): the square of 1955 to 1960, the blocks and towers round it, and the small houses south of them. Until 25 December plain boxes of `outskirts.js` stood here.
 The houses are in `public/data/far-houses.json`, made by `python3 -I pipeline/far_houses.py data-raw public/data kortedala` (that area begins at z -3330, with the stables and the arena of `kviberg.md`), their looks in
 `src/buildings/districts/kortedala.js`, asphalt, paving and parked cars in `src/yards/kortedala-yards.js`.
 
@@ -18,5 +18,6 @@ The houses are in `public/data/far-houses.json`, made by `python3 -I pipeline/fa
 - On which side balconies hang: south, where the photo does not show another.
 
 ## Left
+- The houses north of z -5090 (seven long houses, a tower of 14 storeys, the offices by the main road): there is no ground there, and they hung in the air.
 - The balconies along the whole top floor and the bay windows of Kalendervägen, the half columns at the doors of the towers with three corners, the stairs and the paving pattern of the square, the bridge over the street with its stair down to the tram.
 - Lyktan, the kiosk over the way in to Gregorianska gatan, lies west of x 3759 or was not found in the photo.
