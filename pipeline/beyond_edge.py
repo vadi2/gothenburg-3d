@@ -1,7 +1,7 @@
 """Real houses just beyond the edge of the map. In the east Björcksgatan's rows, Torpa and Kålltorp's villas run on, and Rosendal (T56);
 in the south-west Högsbotorp, Högsbohöjd and Grimmered (T57).
 
-Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southwest]   (defaults: data-raw public/data east)
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southwest|west|southcorner]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 set_heights.py and set_roofs.py treat these houses like all others.
@@ -28,6 +28,9 @@ from extract_overture import RELEASE, THEMES
 STRIPS = {
     "east": ((3700, -200, 4640, 1910), {"WEST": 151600, "EAST": 152900}),
     "southwest": ((-4180, -4480, -1600, -3034), {"WEST": 143700, "EAST": 146500, "SOUTH": 6394000, "MIDDLE": 6394900, "NORTH": 6395800}),
+    # west and south of Grimmered (T70)
+    "west": ((-4330, -4700, -4180, -3034), {"WEST": 143500, "EAST": 144000, "SOUTH": 6393800, "MIDDLE": 6394700, "NORTH": 6395800}),
+    "southcorner": ((-4180, -4700, -4000, -4480), {"WEST": 143600, "EAST": 144100, "SOUTH": 6393800, "MIDDLE": 6394300, "NORTH": 6394700}),
 }
 AROUND = 90       # m: the biggest house reaches so far out of this
 LEAST = 12        # m2: smaller ones are left out
@@ -97,6 +100,12 @@ def beyond(b, area):
     return within(area, *middle(b)) and not in_city(outline(b))
 
 
+def behind(area, middles):
+    """The place in a list behind the last house of the city in the strip, or beside it if it has none."""
+    wide = (area[0] - AROUND, area[1] - AROUND, area[2] + AROUND, area[3] + AROUND)
+    return max([i for i, at in enumerate(middles) if within(area, *at)] or [i for i, at in enumerate(middles) if within(wide, *at)]) + 1
+
+
 def outline(b):
     """The outline of a house, m."""
     return shapely.Polygon([(x / 10, y / 10) for x, y in zip(b["r"][0][::2], b["r"][0][1::2])])
@@ -123,18 +132,21 @@ def place(raw, data, name):
         b["new"] = 1  # so that no house of the city gets another number: see pack.py
 
     path = data / "buildings.json"
-    # split_blocks.py may have cut houses that stand across the edge. Their pieces go with the whole house, on whichever side of the line they lie.
+    # split_blocks.py may have cut houses that stand across the edge or across the line to the next strip. Their pieces go with the whole house, on whichever side they lie.
     whole = [proj_geom(shapely.from_wkb(g)) for g in pq.read_table(source, columns=["geometry"])["geometry"].to_pylist()]
-    whole = [g for g in whole if g.overlaps(CLIP)]
+    whole = [g for g in whole if g.overlaps(CLIP) or g.overlaps(shapely.box(*area))]
     across = shapely.STRtree(whole)
+
+    def is_mine(house):
+        return within(area, *house.centroid.coords[0]) and not in_city(house)
 
     def strip(b):
         house = across.query(outline(b).representative_point(), predicate="within")
-        return not in_city(whole[house[0]]) if len(house) else beyond(b, area)
+        return is_mine(whole[house[0]] if len(house) else outline(b))
 
     city = [b for b in json.loads(path.read_text())["buildings"] if not strip(b)]
     # Behind the last house by the edge, not at the end of the file, where others add theirs.
-    at = max(i for i, b in enumerate(city) if within(area, *middle(b))) + 1
+    at = behind(area, [middle(b) for b in city])
     pack.write_layer(path, {"buildings": city[:at] + new + city[at:]})
     print(f"{len(new)} houses, {len(measured)} measured")
 
@@ -159,7 +171,7 @@ def roofs(raw, data, name):
         if "rs" not in b and (beyond(b, area) or "ro" not in b):
             b["ro"] = "pitched" if b["c"] == "detached" or col[0] > col[2] * TILED else "flat"
     pack.write_layer(data / "buildings.json", layer)
-    at = max(i for i, r in enumerate(city) if within(area, *r["p"])) + 1
+    at = behind(area, [r["p"] for r in city])
     pack.write_layer(data / "roofs.json", {"roofs": city[:at] + new + city[at:]})
     print(f"{len(mine)} roofs")
 

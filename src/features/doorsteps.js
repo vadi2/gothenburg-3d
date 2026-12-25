@@ -108,6 +108,7 @@ export default {
         }
         job ??= prepare();
         if (!ctx.spare(() => job.next().done)) return;
+        job = null;
         ready = true;
       }
       const { x, y, z } = camera.position, above = y - ctx.heightAt(x, z) > MAX_ABOVE;

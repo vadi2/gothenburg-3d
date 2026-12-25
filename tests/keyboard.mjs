@@ -67,7 +67,8 @@ try {
   check('+ zooms in while flying', (await fly()).dist < high.dist * 0.95);
   await taken('Minus', '-');
   check('- zooms out again, and the volume stays', Math.abs((await fly()).dist - high.dist) < 1 && (await volume()) === loud);
-  const held = async (code) => { const a = await fly(); await page.keyboard.down(code); await page.waitForTimeout(700); await page.keyboard.up(code); const b = await fly(); return { moved: Math.hypot(b.x - a.x, b.z - a.z), turned: Math.abs(b.yaw - a.yaw) }; };
+  const frames = (n) => page.evaluate((left) => new Promise((done) => { window.__game.ctx.onUpdate(() => { if (--left === 0) done(); }); }), n); // a slow machine may draw none in 700 ms
+  const held = async (code) => { const a = await fly(); await page.keyboard.down(code); await page.waitForTimeout(700); await frames(10); await page.keyboard.up(code); const b = await fly(); return { moved: Math.hypot(b.x - a.x, b.z - a.z), turned: Math.abs(b.yaw - a.yaw) }; };
   const arrow = await held('ArrowRight'), turn = await held('KeyE');
   check('the right arrow moves like D', arrow.moved > 5 && arrow.turned < 0.01, JSON.stringify(arrow));
   check('E turns', turn.turned > 0.05 && turn.moved < 0.01, JSON.stringify(turn));
@@ -90,7 +91,7 @@ try {
   const shown = () => page.evaluate(() => [...document.querySelectorAll('#hud-help li')].map((li) => [...li.querySelectorAll('kbd')].map((k) => k.textContent).join(' ') + ': ' + li.lastChild.textContent));
   await taken('KeyH', 'h');
   const riding = await shown();
-  check('the list shows the keys while riding', ['M: Map', 'V: Sound', 'F: Fly over the city', '+ -: Zoom the small map'].every((k) => riding.includes(k)), riding.join(', '));
+  check('the list shows the keys while riding', ['M: Map', 'V: Sound', 'F: Fly over the city', 'T: Time and weather'].every((k) => riding.includes(k)), riding.join(', '));
   await taken('KeyF', 'f');
   await page.waitForFunction(() => /Scroll/.test(document.getElementById('hud-help').textContent), null, { timeout: 20_000 });
   const flying = await shown();
@@ -98,7 +99,7 @@ try {
   await taken('Enter', 'Enter');
   check('Enter on a focused button does not land', (await mode()) === 'fly', await mode());
   await page.evaluate(() => document.activeElement.blur());
-  check('and while flying', ['M: Map', 'V: Sound', 'F: Land in the middle', 'Scroll + -: Zoom'].every((k) => flying.includes(k)) && !flying.some((k) => /small map$/.test(k)), flying.join(', '));
+  check('and while flying', ['M: Map', 'V: Sound', 'F: Land in the middle', 'Scroll + -: Zoom'].every((k) => flying.includes(k)) && !riding.some((k) => /zoom/i.test(k)), flying.join(', '));
 
   await page.evaluate(() => { const b = document.createElement('button'); document.body.append(b); b.focus(); });
   check('Space still presses a focused button', !(await taken('Space', ' ')));
