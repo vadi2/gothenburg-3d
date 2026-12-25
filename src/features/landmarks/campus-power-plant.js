@@ -6,7 +6,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { UNLIT, at, edges } from './facade.js';
 
 const RED = paint('#9c604a', 'brick'), BROWN = paint('#7b5243', 'brick'), CONCRETE = paint('#a5a7a5', 'step'), FELT = paint('#4d5458', 'roofing'), PALE = paint('#c6c8c4', 0), PLATE = paint('#a2a7a8', 0), JOINT = paint('#7f8584', 0);
-const STEEL = paint('#b4bbbe', 0), WHITE = paint('#dddeda', 0), IRON = paint('#6d7376', 0), HOIST = paint('#a4463f', 0), SHAFT = paint('#6f2b2f', 0), GUTTER = paint('#8d9293', 0), DARK = paint('#2b2e30', 0);
+const STEEL = paint('#b4bbbe', 0), WHITE = paint('#dddeda', 0), IRON = paint('#6d7376', 0), HOIST = paint('#a4463f', 0), SHAFT = paint('#6f2b2f', 0), GUTTER = paint('#8d9293', 0), DARK = paint('#2b2e30', 0), SAND = paint('#c6b8a8', 'roofing');
 
 const MID = [624, 2000], ZERO = 57; // the model's height 0 in metres above the sea
 const local = (ring) => ring.map(([x, z]) => [x - MID[0], z - MID[1]]);
@@ -54,7 +54,7 @@ function build(p, f, drop) {
     { const [x, z] = at(west, w(free + 0.1), 0.5); p.limb([x, foot, z], [x, HIGH - 0.8, z], 0.24, 0.24, STEEL, 10); }
   }
   { // the part in silver-grey plates, laid like bricks
-    box(PLATED, foot, PLATED_TOP, PLATE, FELT); f.band(PLATED, PLATED_TOP - 0.02, PLATED_TOP + 0.12, 0.06, PALE);
+    box(PLATED, foot, PLATED_TOP, PLATE, SAND); f.band(PLATED, PLATED_TOP - 0.02, PLATED_TOP + 0.12, 0.06, PALE);
     for (const e of edges(PLATED)) if (e.len > 3) { // the rounded corner stays plain
       const [nx, nz] = e.n, line = (t0, t1, y0, y1) => { const a = at(e, t0, 0.012), b = at(e, t1, 0.012); f.quad(JOINT, [a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], [nx, 0, nz]); };
       for (let y = 0.4, k = 0; y < PLATED_TOP - 0.3; y += 1.05, k++) { line(0, e.len, y, y + 0.035); for (let t = (k % 2) * 0.9 + 0.9; t < e.len - 0.1; t += 1.8) line(t, t + 0.03, y, Math.min(PLATED_TOP, y + 1.05)); }
