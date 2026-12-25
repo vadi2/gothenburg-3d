@@ -30,6 +30,7 @@ SEEN = {(-3367, 456): "turf", (1905, 4056): "turf", (3085, -1083): "turf", (3660
         (-3985, -2656): "turf", (304, -2569): "turf", (-4036, -2045): "turf",
         (-941, -2576): "turf",  # on Minelundsvägen; the map says gravel
         (2464, 1837): "turf", (3911, -898): "turf", (3889, -855): "turf",  # Skårsskolan's court; the two at the school east of the old edge of the map
+        (1262, 2178): "redgravel",  # the ball court between Eklandagatan and Olofshöjd: pinkish, without lines
         (-1714, 1916): "clay"}  # Majvallen's tennis court is brick-red; the map says gravel
 FOOTBALL = {(2464, 1837), (3911, -898)}  # by the lines in the same photo, where the map says something else or nothing
 GONE = [(2620, 107),  # a school stands there now

@@ -1,5 +1,6 @@
 // Where hedges and beds of shrubs stand between the houses of the suburbs: along the walls between the entrances, along
 // the paths of the estate, and in beds on its lawns. The map knows none of them; they are invented, always in the same places.
+import { isClear } from './outskirts-clear.js';
 import { Grid, Table } from '../core/spatial.js';
 import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
 import { KUGGEN_MIDDLE } from '../core/kuggen-paving.js';
@@ -117,6 +118,7 @@ export function* placeRows(ctx) {
     if (ctx.farLineAt?.(x, z)) return false; // the streets, hedges and beds of outskirts.js, but for those in its strips with real houses
     if (ctx.baysAt?.(x, z)) return false; // parking bays, and the asphalt round them
     if (ctx.farPaved?.(x, z)) return false; // the car parks, yards and courts of far-yards.js
+    if (isClear(x, z)) return false; // the paths and yards of outskirts-clear.js
     for (const d of doors.at(x, z)) if (Math.hypot(d[0] - x, d[1] - z) < DOOR) return false;
     if (byShop(x, z)) return false;
     for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < ROOM) return false;
