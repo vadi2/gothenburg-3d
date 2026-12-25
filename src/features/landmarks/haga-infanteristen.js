@@ -42,7 +42,7 @@ export default [
 
 /* ---------- Haga Nygata 29, 1877 ---------- */
 function corner(p, f, drop) {
-  const L = { band: 3.05, eave: 9.2, boards: flat('#cfd0c2'), shade: flat('#a3a497'), trim: flat('#e5e4d8'), clay: brick('#b98c70'), party: [0], streets: [4, 5, 6] }, H = 12.5, y = L.eave, S = [3.85, 6.7];
+  const L = { band: 3.05, eave: 9.2, boards: paint('#cfd0c2', 'lap'), trim: flat('#e5e4d8'), clay: brick('#b98c70'), party: [0], streets: [4, 5, 6] }, H = 12.5, y = L.eave, S = [3.85, 6.7];
   const E = round(CORNER), [west, yardS, yardW, south, east, cut, north] = E;
   walls(p, f, E, drop, L);
   for (const [e, ts, doors] of [[north, AXES[0], [3, 6]], [east, spread(0.5, east.len - 0.5, 8), [6]], [cut, [cut.len / 2], [0]]]) {
@@ -62,7 +62,7 @@ function corner(p, f, drop) {
 
 /* ---------- Haga Nygata 27, probably of the 1980s ---------- */
 function modern(p, f, drop) {
-  const L = { band: 3.05, eave: 9.4, boards: flat('#dfdfd8'), shade: flat('#b8b8b0'), trim: flat('#eeeee8'), clay: paint('#c5c2b8', 'ochre'), joint: null, party: [0, 6], streets: [7] }, H = 12.7, y = L.eave, S = [3.95, 6.85];
+  const L = { band: 3.05, eave: 9.4, boards: paint('#dfdfd8', 'lap'), trim: flat('#eeeee8'), clay: paint('#c5c2b8', 'ochre'), joint: null, party: [0, 6], streets: [7] }, H = 12.7, y = L.eave, S = [3.95, 6.85];
   const E = round(NEW), west = E[0], east = E[6], north = E[7], F = front(f, north), ts = AXES[1]; F.trim = L.trim;
   walls(p, f, E, drop, L); floors(F, ts, S, L, 1.5);
   ts.forEach((t, i) => { if (i === 2) return way(p, F, t, 1.2, 2.5); const s = low(p, north, t, 0.9); F.window(t, s, 1.1, 2.5 - s, { frame: L.trim, bar: SASH, bars: [1, 1], fw: 0.13, out: 0.05, depth: 0.12, lit: 0.45 }); });
@@ -79,7 +79,7 @@ function modern(p, f, drop) {
 /* ---------- a wooden house in two floors under a saddle roof ---------- */
 function wooden(p, f, drop, h) {
   const [a, b] = h.street.map((q) => place(...q)), street = edge(a, b), L = street.len, u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], P = (s, d) => [a[0] + u[0] * s - street.n[0] * d, a[1] + u[1] * s - street.n[1] * d];
-  const WALL = flat(h.wall), SHADE = flat(h.shade), { y, k } = h, OUT = 0.5, parts = h.parts.map(([to, deep], i) => ({ s0: i ? h.parts[i - 1][0] : 0, s1: Math.min(to, L), deep, r: h.ridge ?? deep / 2 })), H = (r) => y + k * (r + OUT);
+  const WALL = paint(h.wall, 'battens'), SHADE = flat(h.shade), { y, k } = h, OUT = 0.5, parts = h.parts.map(([to, deep], i) => ({ s0: i ? h.parts[i - 1][0] : 0, s1: Math.min(to, L), deep, r: h.ridge ?? deep / 2 })), H = (r) => y + k * (r + OUT);
   // The plan: the street, then back along the yard; the walls between two parts of different depth belong to it.
   const ring = [a, b, ...parts.toReversed().flatMap((q) => [P(q.s1, q.deep), P(q.s0, q.deep)])], E = round(ring), F = front(f, E[0]), ts = h.ts(L);
   F.trim = WHITE; f.walls(ring, -drop, y, WALL);
@@ -93,7 +93,7 @@ function wooden(p, f, drop, h) {
   });
   if (h.school) for (const i of [1, 2, 3, 5, 7, 9]) { const t = (ts[i - 1] + ts[i]) / 2; F.block(t, 0.24, p.ground(...P(t, 0)) + 0.6, h.lower[0] + h.lower[1] + 0.7, 0.16, SHADE); } // boxes round pipes
   if (!h.pediment) F.drain(L - 0.3, -drop, y - 0.2, PIPE, 0.14);
-  const base = h.school ? 0.75 : 0.4; F.strips(0.3, 0.06, 0.3, y - 0.3, SHADE); foot(p, F, RUBBLE, base); ledge(f, E[0], y - 0.32, y - 0.15, 0.1, h.school ? SHADE : WHITE);
+  const base = h.school ? 0.75 : 0.4; foot(p, F, RUBBLE, base); ledge(f, E[0], y - 0.32, y - 0.15, 0.1, h.school ? SHADE : WHITE);
   // Roof: a slope to the street, one to the yard for each part, and what shows between two parts.
   const [[e0, e1]] = eaves(f, E, [0], y, OUT, h.school ? SHADE : WHITE, 0), eave = (s) => (s === 0 ? e0 : s === L ? e1 : P(s, -OUT));
   parts.forEach((q, i) => {
@@ -111,12 +111,7 @@ function wooden(p, f, drop, h) {
     for (const s of [c - 1.1, c + 1.1]) f.window(...P(s, 0), ...street.n, y + 0.45, 0.85, Math.min(1.35, rise(s) - y - 0.9), { frame: WHITE, bar: WHITE, bars: [1, 1], fw: 0.12, out: 0.05, depth: 0.1, lit: 0.42 });
     F.drain(0.3, -drop, y - 0.2, PIPE, 0.14);
   }
-  // The ends: battens up to the roof; the brick school of 1896 stands against the south end of the old one.
-  for (const [e, q, deep] of [[E[1], parts.at(-1), (t) => t], [E.at(-1), parts[0], (t) => parts[0].deep - t]]) {
-    const G = front(f, e), top = H(q.r), roof = (t) => { const d = deep(t); return Math.min(y + k * (d + OUT), y + ((top - y) * (q.deep + 0.4 - d)) / (q.deep + 0.4 - q.r)); };
-    G.strips(0.3, 0.06, 0.3, y - 0.1, SHADE); foot(p, G, RUBBLE, base);
-    for (let i = 1, n = Math.round(e.len / 0.3); i < n; i++) { const t = (i * e.len) / n; G.block(t, 0.06, y - 0.1, roof(t) - 0.06, 0.02, SHADE); }
-  }
+  for (const e of [E[1], E.at(-1)]) foot(p, front(f, e), RUBBLE, base);
   back(f, E, E.map((_, i) => i).filter((i) => i > 1 && i < E.length - 1 && E[i].len > 3.4), [h.lower[0], h.upper[0]], { frame: WHITE, bar: WHITE });
   for (const s of h.chimneys) { const q = parts.find((r) => s < r.s1), [x, z] = P(s, q.r); f.chimney(x, z, H(q.r) - 0.6, H(q.r) + 1.1, 0.9, 0.7, CHIM); }
 }
