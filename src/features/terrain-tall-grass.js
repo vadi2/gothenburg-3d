@@ -12,6 +12,7 @@ const MOWN = 5, DEEP = 30; // m beside the asphalt that stay short, for the rail
 const BANK = 5;            // m from the water
 const TRACK = 2.6;         // m from the middle of a railway or tram track
 const CLEAR = 1.1;         // m beside every street, path and track that stay free
+const BESIDE = 0.25;       // m beside a garden's stair, wall or fence
 const WIDTHS = [[0, 4], [4, 7], [7, 11], [11, 24]].map(([a, b]) => [b, (s) => !s.bridge && (s.width || 3.4) > a && (s.width || 3.4) <= b]);
 const BLOCK = 12, STEP = 0.7, MOVE = 4, MAX_ABOVE = 25; // m
 /** The rough shore west of the art hall at Röda Sten: along this line, and as far inland. */
@@ -59,7 +60,19 @@ export default {
       return h && !h.seg.bridge && beside > MOWN - more && beside < DEEP + more && (more || terrain.pavedAt(x, z) < 0.35) ? 0.55 : 0;
     };
     const parked = (x, z) => ctx.baysAt && [-0.4, 0.4].some((d) => ctx.baysAt(x + d, z + d) || ctx.baysAt(x + d, z - d)); // car parks, traffic/parked.js
-    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !ctx.terraceAt?.(x, z) && !parked(x, z) && !onTrack(x, z) && !ctx.nearestRoad(x, z, 12, high)
+    let edges = null; // ctx.plotEdges: stairs, walls and fences of gardens, which come late
+    const listEdges = () => {
+      edges = new Grid(16);
+      for (const e of ctx.plotEdges) { const r = Math.hypot(e.len, e.wide ?? 0) / 2; edges.insert(e, e.x - r, e.z - r, e.x + r, e.z + r); }
+    };
+    const onEdge = (x, z) => {
+      if (edges) for (const e of edges.near(x, z, BESIDE)) {
+        const dx = Math.sin(e.rot), dz = Math.cos(e.rot), a = x - e.x, b = z - e.z;
+        if (Math.abs(a * dx + b * dz) < e.len / 2 + BESIDE && Math.abs(a * dz - b * dx) < (e.wide ?? 0) / 2 + BESIDE) return true;
+      }
+      return false;
+    };
+    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !ctx.terraceAt?.(x, z) && !parked(x, z) && !onTrack(x, z) && !onEdge(x, z) && !ctx.nearestRoad(x, z, 12, high)
       && !(ctx.nearestRoad(x, z, 13.1) && WIDTHS.some(([w, like]) => ctx.nearestRoad(x, z, w / 2 + CLEAR, like)));
     const tuftsIn = (bx, bz) => {
       const out = [], n = Math.round(BLOCK / STEP);
@@ -80,6 +93,7 @@ export default {
     ctx.onUpdate((dt) => {
       if (!terrain.woodAt || !ctx.trees) return;
       if (bays !== ctx.baysAt) { bays = ctx.baysAt; blocks.clear(); at.x = Infinity; } // the car parks are laid out later
+      if (!edges && ctx.plotEdges) { listEdges(); blocks.clear(); at.x = Infinity; }
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { mesh.visible = false; at.x = Infinity; return; }
       if (Math.hypot(x - at.x, z - at.y) < MOVE) return;
