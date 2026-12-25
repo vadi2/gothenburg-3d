@@ -1,6 +1,7 @@
 // The hills behind Brunnsbo's northern edge: the slabs and point blocks on Poesigatan, Epiloggatan and Sångspelsgatan, the two rows on Skaldegatan, and the villas on both sides
 // of Börsåsgatan and round Bällskärsvägen (T72). Outlines and heights: pipeline/beyond_edge.py. Roofs, balconies and the colours of the tall houses are read off the city's aerial
 // photo of 2025, where the walls to the south and west can be seen at a slant; no photo from the street was found, so doors, windows and the walls to the north are assumed.
+import { signedArea } from '../shapes.js';
 import { LAMELLA, MODERN, PLAIN } from '../styles.js';
 import { WHITE } from './grimmered.js';
 import { boxMiddle, nameLooks, settleHouses } from './settle.js';
@@ -25,10 +26,10 @@ const row = (x, z) => [x, z, { style: LAMELLA, seed: 6, blind: 1, plain: 1, ligh
 
 const { LOOKS, named: HOUSES } = nameLooks('brunnsboHills', [
   slab(346, -2934), slab(372, -2865), slab(398, -2792, PALE),
-  ...[[249, -2960], [294, -2961], [226, -2918], [215, -2866], [314, -2872], [207, -2817], [308, -2815], [345, -2782]].map(([x, z]) => point(x, z)),
+  ...[[249, -2960], [294, -2961], [226, -2918], [215, -2866], [314, -2872], [207, -2817], [308, -2815], [345, -2782]].map((p) => point(...p)),
   row(188, -2761), row(244, -2727),
-  // The parking deck on Poesigatan, under a roof of pale sheet; its height is judged by its shadow
-  [206, -2952, { style: PLAIN, plain: 1, walls: ['#a9aca9'], roof: 'gabled', pitch: 0.06, sheet: '#cfc9bd', eaves: 0.2, noPlant: 1, gates: [0.92, -0.4] }, 32, 1, '#cfc9bd'],
+  // The parking deck on Poesigatan, under a roof of pale sheet; 59 dm from its lower floor to the eaves, judged by its shadow
+  [206, -2952, { style: PLAIN, plain: 1, walls: ['#a9aca9'], roof: 'gabled', pitch: 0.06, sheet: '#cfc9bd', eaves: 0.2, noPlant: 1, gates: [0.92, -0.4] }, 59, 1, '#cfc9bd'],
   [253, -2817, { style: LAMELLA, walls: ['#a8604a'], brick: 1, plain: 1, stack: 0, roof: 'gabled', pitch: 0.2, eaves: 0.5, soffit: PALE }], // the nursery school under red-brown felt; its walls are a guess
   [461, -3076, { style: MODERN, walls: [PALE], brick: 0, roof: 'gabled', pitch: 0.12, sheet: SHEET, eaves: 0.2, span: 20, stack: 0 }, 0, 0, SHEET, 2], // the people's hall
   [475, -2726, { style: MODERN, walls: ['#b98a6c'], brick: 1, roof: 'flat', cap: DARK }, 0, 0, '#59646c', 2], // by the stop, a court of boards on its roof; its walls are a guess
@@ -60,12 +61,14 @@ const ROOFS = [
 // Flat in the photo: garages, a carport and three homes.
 const LEVEL = [[580, -2960], [631, -2777], [925, -2837], [543, -2890], [705, -2738], [646, -2943]];
 
+/** The parking deck is cut into the slope: it stands on the ground in the east, and in the west the hill comes up to its roof. x, z and the height of its floor, m; also for tests/solar-panels.mjs. */
+export const DECK = [206, -2952, 20.1];
+
 /** The panels alone, for tests/solar-panels.mjs. */
 export const PANELS = ROOFS.filter((r) => r[3]).map(([x, z, , solar]) => [x, z, solar]);
 
 const AREA = [0, -3130, 1000, -2712], HOME = 50, HIGH = 90; // m: x0, z0, x1, z1; m2; dm: taller ones are no villas
 const CREAM = ['#e6d9b8', '#e3d4b4'];
-const area = (r) => { let a = 0; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) a += r[j] * r[i + 1] - r[i] * r[j + 1]; return Math.abs(a) / 200; };
 
 /** Sets the looks of the listed houses, and roofs, panels and walls of the villas. Nearly every wall that the photo shows is white or cream. */
 export function settle(buildings) {
@@ -75,14 +78,18 @@ export function settle(buildings) {
     if (x < AREA[0] || x > AREA[2] || z < AREA[1] || z > AREA[3]) continue;
     const roof = roofs.get(`${x},${z}`);
     if (roof?.[3]) b.solar = roof[3];
-    if (LOOKS[b.look]?.gates) Object.assign(b, { c: 'garage', g: 1, ...(b.c === 'parking' && { h: 59, floor: 20.1, exact: 1 }) }); // the deck, cut into the slope: it stands on the ground in the east, up to its roof in the west
+    if (LOOKS[b.look]?.gates) Object.assign(b, { c: 'garage', g: 1 }); // the map calls the deck 'parking', and only garages get gates
+    if (x === DECK[0] && z === DECK[1]) Object.assign(b, { floor: DECK[2], exact: 1 });
     if (b.look) continue;
     if (roof) {
       if (roof[2]) b.gables = roof[2];
       b.rs = /Hip|P/.test(roof[2]) ? 'hipped' : 'gabled';
     }
     if (level.has(`${x},${z}`)) b.rs = 'flat';
-    if (b.h < HIGH && area(b.r[0]) > HOME) b.fc = (Math.abs(x + z) % 5 ? WHITE : CREAM)[Math.abs(x * 3 + z) % ((Math.abs(x + z) % 5) ? WHITE.length : 2)];
+    if (b.h < HIGH && Math.abs(signedArea(b.r[0])) / 100 > HOME) {
+      const paint = (x + z) % 5 ? WHITE : CREAM;
+      b.fc = paint[Math.abs(x * 3 + z) % paint.length];
+    }
   }
   return placed;
 }
