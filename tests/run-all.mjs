@@ -69,6 +69,7 @@ const SECONDS = { // by name, one a line: two branches that each add a test rare
   smoke: 148,
   'solar-panels': 2,
   'touch-controls': 121,
+  'track-scraps': 5,
   'tram-boarding': 40,
   'tram-decks': 5,
   'tunnel-rides': 45,
