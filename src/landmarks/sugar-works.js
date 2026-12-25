@@ -3,11 +3,11 @@
 // Drawn with the sculptor of landmarks-river.js. Heights are above the lowest ground under each group of houses.
 import { paint as bricks, roof as pitched, walls as hall, win as windowIn } from './klippan-quay.js';
 
-const RED = '#937769', TAN = '#a08873', DEEP = '#7d6458', SHEET = '#8a5647', SHEET_RIB = '#7a4a3d', MAROON = '#6e4540', PLASTER = '#d9d2c4', TAR = '#54555a', GREY = '#77838a', TILE = '#b06a45', VERDIGRIS = '#8fb3a1', STONE = '#a59f92', GREEN = '#46654f', DOOR = '#7f9f98', STEEL = '#33383a', CONCRETE = '#a9a297', SLATE = '#4a4d52';
-const PANE = { hex: '#3c4a4d', g: 0.95, lit: 0.3 }, SKY = { hex: '#a9bcbd', g: 0.4, lit: 0.2 };
+const RED = '#937769', TAN = '#a08873', DEEP = '#7d6458', SHEET = '#8a5647', SHEET_RIB = '#7a4a3d', MAROON = '#6e4540', PLASTER = '#d9d2c4', TAR = '#54555a', GREY = '#77838a', TILE = '#b06a45', VERDIGRIS = '#8fb3a1', STONE = '#a59f92', GREEN = '#46654f', DOOR = '#7f9f98', STEEL = '#33383a', CONCRETE = '#a9a297', SLATE = '#4a4d52', CORRUGATED = '#6b3529', CORRUGATED_DARK = '#54281f', BROWN = '#7d5e52', PATINA = '#6f9a88', GALVANISED = '#8d9597';
+const PANE = { hex: '#3c4a4d', g: 0.95, lit: 0.3 }, SKY = { hex: '#a9bcbd', g: 0.4, lit: 0.2 }, LAMPLIT = { hex: '#57523f', g: 0.9, lit: 1 };
 const paint = (s) => {
   bricks(s); s.photo([RED, TAN, DEEP], 'brick-red'); s.photo([TILE], 'roof-tiles'); s.photo([CONCRETE], 'concrete'); s.photo([STONE], 'granite-blocks'); s.photo([PLASTER], 'plaster-rough');
-  s.finish([SHEET, SHEET_RIB, MAROON, GREEN, DOOR, STEEL, SLATE], 0.7); s.finish([TAR, GREY], 0.85); s.finish([VERDIGRIS], 0.75);
+  s.finish([SHEET, SHEET_RIB, MAROON, GREEN, DOOR, STEEL, SLATE, CORRUGATED, CORRUGATED_DARK, BROWN, GALVANISED], 0.7); s.finish([TAR, GREY], 0.85); s.finish([VERDIGRIS, PATINA], 0.75);
 };
 const area = (p) => p.reduce((a, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return a + x * v - u * y; }, 0) / 2;
 const inside = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
@@ -16,9 +16,10 @@ const inside = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i
 const SPINE = [-3616.7, -2032.1, Math.atan2(0.838, -0.545)], WING = [-3656.3, -1949.9, Math.atan2(-29.8, 23.2)], YARD = [-3610.7, -2006.2, Math.atan2(7.1, 45.7)], ROCK = [-3612.7, -1936.5, Math.atan2(-21.9, 20.4)], STREET = [-3586, -2047.4, Math.atan2(-1.6, 34)];
 const out = ([e, n, A], [u, v]) => [e + u * Math.cos(A) - v * Math.sin(A), n + u * Math.sin(A) + v * Math.cos(A)];
 
+const SHED = 7.4; // eaves of the low shed before the west block
 /**
  * The houses: frame, outline in it, height of the walls (or strips of roof across v), colours, and the windows as
- * [heights of the sills, distance between them, width, height].
+ * [heights of the sills, distance between them, width, height]. `shut` = the wall at this u gets no windows here.
  */
 export const HOUSES = [
   { at: STREET, p: [[0, 0], [34, 0], [33.6, 21.4], [0, 21.4]], strips: [[0, 22.6, 15.5, 25.2], [15.5, 25.2, 21.5, 23.6]], wall: RED, roof: TAR, win: [[10.3, 13.4, 16.5, 19.6], 3.5, 1.35, 1.75] },
@@ -28,8 +29,8 @@ export const HOUSES = [
   { at: SPINE, p: [[0, 0], [0, 10.7], [3.4, 10.7], [3.4, 0]], h: 19.6, wall: TAN, roof: MAROON, dentils: true, win: [[10.5, 13.9, 17.4], 3.4, 1.5, 1.5] },
   { at: SPINE, p: [[3.4, 0], [3.4, 10.7], [18, 10.7], [18, 0]], h: 19.6, wall: TAN, roof: MAROON, dentils: true, win: [[10.2, 13.6, 16.6], 3.6, 1.4, 1.6] },
   { at: SPINE, p: [[18, 0], [18, 10.7], [34.3, 10.7], [34.4, 0]], h: 17, wall: RED, roof: MAROON, win: [[8, 11, 14], 3.3, 1.3, 1.6] },
-  { at: SPINE, p: [[34.6, 0], [34.6, 20.7], [52, 20], [52, 0]], h: 14.4, wall: TAN, roof: MAROON, win: [[7.2, 10.8], 4.3, 1.9, 2.2] },
-  { at: SPINE, p: [[52, -1], [52, 20], [59.7, 19], [59.7, -1]], h: 17.4, wall: RED, roof: VERDIGRIS, win: [[4.4, 8, 12], 3.3, 1.5, 2.4] },
+  { at: SPINE, p: [[34.6, 0], [34.6, 20.7], [50, 20], [50, 0]], h: SHED, wall: RED, roof: MAROON, win: [[], 4, 1, 1] }, // the low shed: lowShed()
+  { at: SPINE, p: [[50, -1], [50, 20], [59.7, 19], [59.7, -1]], h: 17.9, wall: RED, roof: VERDIGRIS, shut: 50, win: [[4.4, 8, 12], 3.3, 1.5, 2.4] }, // the west block: westBlock()
   { at: WING, p: [[0, 0], [38, 0], [38, 15.9], [0, 15.9]], strips: [[0, 7.4, 8, 9.8], [8, 9.8, 16, 7.4]], wall: RED, roof: SHEET, win: [[1, 4.3], 3.8, 1.6, 1.7] },
   { at: WING, p: [[26.3, 15.9], [26.2, 21], [41.3, 18.2], [43.5, 14.8], [48.8, 25], [56.9, 20.7], [52, 2], [38, 0], [38, 15.9]], h: 9.2, wall: DEEP, roof: CONCRETE, win: [[5.6], 4, 1.2, 1.4] },
   { at: YARD, p: [[-1, 0], [27, 0], [30, 17.4], [20, 17.8], [-1, 18]], strips: [[0, 19.4, 9.5, 24.6], [9.5, 24.6, 18.1, 19.8]], wall: RED, roof: TILE, win: [[10, 13.3, 16.4], 2.9, 1.5, 1.9] },
@@ -46,6 +47,63 @@ function turret(s, u, v, r, from, brick, top, k = VERDIGRIS) {
 }
 const square = (u, v, a, b = a) => [[u - a, v - b], [u + a, v - b], [u + a, v + b], [u - a, v + b]];
 
+/** Something flat on a wall that looks along -u: middle and half its width along v, two heights. */
+const facing = (s, u, v, r, y0, y1, k) => s.quad([u, v + r, y0], [u, v - r, y0], [u, v - r, y1], [u, v + r, y1], k);
+
+/** The west block, seen from the street: its long wall clad in dark red corrugated sheet, a low copper roof with a hooded lantern, a curved gable at each end. After a photo of 2025 or before. */
+function westBlock(s) {
+  const EAVES = 17.9, wall = 49.86, D = (r, y) => [square(55, 9.2, r), y];
+  s.box(wall, 50.05, 0.4, 19.4, 9.5, EAVES, CORRUGATED);
+  for (let v = 0.55; v < 19.4; v += 0.36) facing(s, wall - 0.03, v, 0.07, 9.6, EAVES - 0.1, CORRUGATED_DARK);
+  for (const y of [11.7, 14.9]) for (const v of [18.2, 11.1, 5.2, 1.5]) {
+    const shutter = y < 12 && v === 11.1;
+    facing(s, wall - 0.05, v, 0.85, y - 0.07, y + 1.22, shutter ? SHEET : GREEN); if (shutter) continue;
+    facing(s, wall - 0.07, v, 0.74, y + 0.04, y + 1.12, PANE); facing(s, wall - 0.09, v, 0.04, y + 0.04, y + 1.12, GREEN);
+  }
+  pitched(s, [-1, 19.6, 50, 59.7], 54.85, EAVES, EAVES + 1.5, { k: VERDIGRIS, seam: PATINA, wall: RED, step: 1.2, over: 0.3, turn: true });
+  // Lantern in two steps under a hood that curves up to a point.
+  s.box(52.3, 57.7, 6.5, 11.9, EAVES, 21.6, VERDIGRIS); s.loft([D(3.15, 21.6), D(3.2, 21.85), D(2.45, 22.3), D(2.35, 23.1), D(2.6, 23.25), D(2.1, 23.8), D(1.6, 24.4), D(1.2, 24.9), D(0.7, 25.3), D(0.12, 25.9)], VERDIGRIS, VERDIGRIS);
+  for (const [y, r, h, k] of [[20.1, 2.7, 0.7, PANE], [22.4, 2.42, 0.55, MAROON]]) for (const d of [-1.6, 0, 1.6]) {
+    facing(s, 55 - r - 0.03, 9.2 + d, 0.42, y - 0.06, y + h + 0.06, PATINA); facing(s, 55 - r - 0.06, 9.2 + d, 0.36, y, y + h, k);
+    const g = (v, a, b, hex) => s.quad([55 + d - a, v, y], [55 + d + a, v, y], [55 + d + a, v, y + b], [55 + d - a, v, y + b], hex, true); for (const e of [-1, 1]) g(9.2 + e * (r + 0.05), 0.36, h, k);
+  }
+  // Gables: brick with a curved top, a copper roof of the same shape behind them.
+  const top = [[-2.4, 0], [-2.4, 1.6], [-2.1, 1.75], [-1.75, 2.6], [-1.2, 3.35], [-0.5, 3.75], [0.5, 3.75], [1.2, 3.35], [1.75, 2.6], [2.1, 1.75], [2.4, 1.6], [2.4, 0]].map(([u, y]) => [54.85 + u, EAVES - 0.1 + y]);
+  for (const [v0, v1, end] of [[19.2, 19.75, 1], [-1.15, -0.6, 0]]) {
+    const poly = (v, flip, d) => { const p = top.map(([u, y]) => [u, v, y - d]); s.poly(flip ? p.slice().reverse() : p, RED); };
+    poly(v1, false, 0); poly(v0, true, 0);
+    const back = end ? 17.1 : 1.6, from = end ? v0 : v1;
+    for (let i = 0; i < top.length - 1; i++) { const [a, b] = [top[i], top[i + 1]]; s.quad([a[0], v0 - 0.05, a[1] + 0.04], [b[0], v0 - 0.05, b[1] + 0.04], [b[0], v1 + 0.05, b[1] + 0.04], [a[0], v1 + 0.05, a[1] + 0.04], VERDIGRIS, true); s.quad([a[0], from, a[1] - 0.25], [b[0], from, b[1] - 0.25], [b[0], back, b[1] - 0.25], [a[0], back, a[1] - 0.25], VERDIGRIS, true); }
+    s.poly((end ? top.slice().reverse() : top).map(([u, y]) => [u, back, y - 0.25]), VERDIGRIS);
+  }
+  s.box(50.9, 52.3, 13.4, 15, EAVES, 19.7, PATINA, VERDIGRIS); // vent
+  // Door under the eaves, a spiral stair down to the roof of the shed, a ladder up to the lantern.
+  facing(s, wall - 0.05, 9.1, 0.6, 14.05, 16.4, MAROON);
+  const U = 48.9, V = 8, turn = 1.15, R = 0.8; s.beam([U, V, 9.6], [U, V, 17.1], 0.06, 0.06, GALVANISED, 5);
+  for (let i = 0; i < 20; i++) { const P = (a, r) => [U + Math.cos(a) * r, V + Math.sin(a) * r], y = 10.1 + i * 0.2, a = (i / 19) * turn * Math.PI * 2 + 0.6, b = a + 0.42; s.quad([U, V, y], [...P(a, R), y], [...P(b, R), y], [U, V, y + 0.01], GALVANISED, true); s.beam([...P(a, R), y], [...P(a, R), y + 1], 0.02, 0.02, GALVANISED, 3); s.beam([...P(a, R), y + 1], [...P(b, R), y + 1.2], 0.025, 0.025, GALVANISED, 3); }
+  s.box(48.2, wall, 7.4, 9.7, 14, 14.06, GALVANISED); for (const [a, b] of [[[48.2, 7.4], [48.2, 9.7]], [[48.2, 9.7], [wall, 9.7]]]) for (const y of [14.5, 15]) s.beam([...a, y], [...b, y], 0.025, 0.025, GALVANISED, 3);
+  for (const v of [7.45, 7.95]) s.beam([49.55, v, 14.06], [49.55, v, 19.4], 0.03, 0.03, GALVANISED, 4); for (let y = 14.4; y < 19.3; y += 0.35) s.beam([49.55, 7.45, y], [49.55, 7.95, y], 0.015, 0.015, GALVANISED, 3);
+}
+
+/** The low brick shed before it: one long slope of brown sheet, a gable end that curves down to the eaves, a dark red gate with a lamp. */
+function lowShed(s) {
+  const TOP = 10.3, side = (u) => 20.7 - ((u - 34.6) * 0.7) / 15.4, curve = [[34.2, SHED - 0.1], [34.75, SHED + 0.55], [36.2, SHED + 1.1], [39, SHED + 1.7], [44, SHED + 2.4], [50, TOP]], roof = [[34.2, SHED - 0.12], [37, SHED + 0.75], [43, SHED + 1.95], [50, TOP - 0.1]];
+  for (let i = 0; i < roof.length - 1; i++) {
+    const [[a, ya], [b, yb]] = [roof[i], roof[i + 1]]; s.quad([a, 0, ya], [b, 0, yb], [b, side(b), yb], [a, side(a), ya], BROWN, true);
+    for (let v = 0.6; v < 20.4; v += 0.62) s.quad([a, v - 0.025, ya + 0.04], [b, v - 0.025, yb + 0.04], [b, v + 0.025, yb + 0.04], [a, v + 0.025, ya + 0.04], MAROON, true);
+  }
+  s.quad([34.18, 20.7, SHED - 0.25], [34.18, 0, SHED - 0.25], [34.18, 0, SHED - 0.08], [34.18, 20.7, SHED - 0.08], STEEL);
+  // The gable end stands over the roof and is capped with sheet.
+  const end = curve.map(([u, y]) => [u, side(u) + 0.06, y]), foot = [[50, side(50) + 0.06, SHED - 0.3], [34.6, side(34.6) + 0.06, SHED - 0.3]]; s.poly([...end, ...foot], RED); s.poly([...end, ...foot].reverse().map(([u, v, y]) => [u, v - 0.4, y]), RED);
+  for (let i = 0; i < end.length - 1; i++) { const [a, b] = [end[i], end[i + 1]], lift = ([u, v, y], d) => [u, v + d, y + 0.04]; s.quad(lift(a, 0.06), lift(b, 0.06), lift(b, -0.46), lift(a, -0.46), BROWN, true); }
+  const wall = 34.55, V = (d) => 20.7 - d;
+  // Double door with lit panes, a louvre, the gate.
+  facing(s, wall, V(2.9), 1.2, 3.6, 6.3, GREEN); for (const d of [-0.75, 0, 0.75]) facing(s, wall - 0.03, V(2.9 + d), 0.3, 4.6, 6.15, LAMPLIT);
+  facing(s, wall, V(5.9), 0.7, 5.35, 6.15, GREY); for (let y = 5.45; y < 6.1; y += 0.14) facing(s, wall - 0.02, V(5.9), 0.62, y, y + 0.05, STEEL);
+  facing(s, wall, V(8.4), 1.3, 3.4, 6.2, CORRUGATED); for (let d = 7.2; d < 9.7; d += 0.24) facing(s, wall - 0.03, V(d), 0.05, 3.4, 6.15, CORRUGATED_DARK);
+  s.box(wall - 0.3, wall, V(8.45), V(8.15), 6.75, 6.95, STEEL); s.box(wall - 0.27, wall - 0.05, V(8.42), V(8.18), 6.66, 6.75, LAMPLIT);
+}
+
 function sugarWorks(s, ring, ground, extra, clear, gate = () => false) {
   if (!ring) return;
   paint(s);
@@ -57,7 +115,7 @@ function sugarWorks(s, ring, ground, extra, clear, gate = () => false) {
     const walls = hall(s, shape, 1, h.strips ?? [[-60, h.h, 60, h.h]], { wall: h.wall, roof: h.roof });
     const [sills, pitch, W, H] = h.win;
     for (const w of walls) {
-      const n = Math.round((w.l - 0.8) / pitch);
+      const n = h.shut !== undefined && Math.abs(w.at(w.l / 2, 0, 0)[0] - h.shut) < 0.2 ? 0 : Math.round((w.l - 0.8) / pitch);
       // Nothing on the wall where a street goes in under the house
       const cut = (t, y) => [-1.1, 0, 1.1].some((d) => [0, 1].some((up) => gate(...out(h.at, w.at(t + d, 0, 0.05)), y + up * H)));
       const free = (t, y, reach) => { const q = out(h.at, w.at(t, 0, reach)); return ground(...q) < y - 0.35 && !cut(t, y) && !HOUSES.some((o) => o !== h && o.high > y && inside(...q, o.ring)); };
@@ -100,9 +158,7 @@ function sugarWorks(s, ring, ground, extra, clear, gate = () => false) {
   s.quad([10.6, 0.62, 28.2], [7.4, 0.62, 28.2], [7.4, 0.62, 29.3], [10.6, 0.62, 29.3], STONE); // the stone tablet, without its initials
   for (const [x, a, b] of [[-0.9, 29.7, 30.3], [0, 29.7, 30.9], [0.9, 29.7, 30.3]]) s.quad([9 + x + 0.2, 0.62, a], [9 + x - 0.2, 0.62, a], [9 + x - 0.2, 0.62, b], [9 + x + 0.2, 0.62, b], PLASTER);
   s.box(18, 23.4, -4.6, 0.8, 27, 30, RED); s.loft([[square(20.7, -1.9, 3), 30], [square(20.7, -1.9, 3), 30.5], [square(20.7, -1.9, 2.7), 31.6], [square(20.7, -1.9, 2), 32.6], [square(20.7, -1.9, 1.5), 32.8]], VERDIGRIS, VERDIGRIS);
-  // Pavilion at the lower end with three copper caps
-  for (const [v, r, y] of [[1.4, 2.1, 20.4], [17, 2.1, 20.4]]) s.loft([[square(57.4, v, r), 17.3], [square(57.4, v, r), 18.6], [square(57.4, v, r - 0.5), 19.7], [square(57.4, v, r - 1.2), y]], VERDIGRIS, VERDIGRIS);
-  s.loft([[square(57.2, 9.2, 2.6), 17.3], [square(57.2, 9.2, 2.4), 20], [square(57.2, 9.2, 1.5), 21.8], [square(57.2, 9.2, 0.4), 22.4]], VERDIGRIS, VERDIGRIS); s.box(42, 47, 11, 14, 14.2, 15.2, STEEL, SKY);
+  lowShed(s); westBlock(s);
 
   // Low wing with its lantern
   s.at(...WING); for (const v of [5, 11]) s.box(3, 36, v - 0.5, v + 0.5, 8.4, 9.5, STEEL); s.box(16.5, 21, 5.8, 10.2, 9, 12.4, GREY, CONCRETE); s.windows(square(18.75, 8, 2.25, 2.2), 10.3, 11.8, PANE, { step: 1.5, gap: 0.3, out: 0.05 });
