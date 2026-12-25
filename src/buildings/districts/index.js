@@ -113,6 +113,7 @@ import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
+import * as lindholmenOdd from './lindholmen-odd.js';
 import * as biskopsgarden from './biskopsgarden.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as slattaDamm from './slatta-damm.js';
@@ -364,6 +365,7 @@ const DISTRICTS = [
   skanstorget,
   skatberget,
   slottsberget,
+  lindholmenOdd,
   skeppsbron,
   stigberget,
   hokegardsgatan,

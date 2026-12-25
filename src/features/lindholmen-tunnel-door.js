@@ -5,7 +5,7 @@ import { createSites, paint } from '../core/landmark-kit.js';
 import { facade } from './landmarks/facade.js';
 
 const AT = [-1999.8, 330], ROT = (95 * Math.PI) / 180; // +x runs north along the foot of the rock, +z out to the street
-const ROCK = ['#7d7a77', '#74716d', '#858180', '#797571'].map((c) => paint(c, 'ochre')), DOOR = paint('#4b5d63', 0), SEAM = paint('#2c363a', 0), FRAME = paint('#77756d', 0), PIPE = paint('#6f4630', 0), WIRE = paint('#a3a6a5', 0);
+const ROCK = ['#7b7b79', '#727270', '#838381', '#777775'].map((c) => paint(c, 'ochre')), DOOR = paint('#4b5d63', 0), SEAM = paint('#2c363a', 0), FRAME = paint('#77756d', 0), PIPE = paint('#6f4630', 0), WIRE = paint('#a3a6a5', 0);
 const WIDE = 2, SPRING = 2.8, CROWN = 3.3, LONG = 5.5; // m: half the door, its height at the sides and in the middle, half the piece of rock round it
 
 export default {
