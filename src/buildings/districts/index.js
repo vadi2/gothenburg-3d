@@ -79,6 +79,7 @@ import * as lorensbergsgatan from './lorensbergsgatan.js';
 import * as stureplatsen from './stureplatsen.js';
 import * as storaHamnkanalen from './stora-hamnkanalen.js';
 import * as kronhusparken from './kronhusparken.js';
+import * as nackrosen from './nackrosen.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -214,7 +215,7 @@ const DISTRICTS = [
   kiosks,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, // with Lundby and Bjurslätt
   slattaDamm,
