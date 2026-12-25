@@ -172,22 +172,39 @@ function bends(streets) {
 
 /** An asphalt drive s without the ends that lie on a street of setts or pavers, where they would show: they begin in its middle. Null if nothing is left. */
 function offTheStones(ctx, s, line) {
-  const stones = (seg) => seg.way !== s && !seg.bridge && !PATHS.has(seg.cls) && !!(settStreet(seg.way) || carriagewayRed(seg.way));
+  const on = (x, z) => { // the filter hook visits every road around
+    let hit = false;
+    ctx.nearestRoad(x, z, 12, (seg) => {
+      if (!hit && seg.way !== s && !seg.bridge && !PATHS.has(seg.cls) && (settStreet(seg.way) || carriagewayRed(seg.way))) hit = beside(seg.xz, seg.width / 2 - 0.05, x, z);
+      return false;
+    });
+    return hit;
+  };
   for (const end of [1, 2]) {
     if (s.e & end) continue; // loose: it leads to no street
-    const at = end === 1 ? [line[0], line[1]] : [line[line.length - 2], line[line.length - 1]], street = ctx.nearestRoad(...at, 1, stones)?.seg;
-    if (!street) continue;
-    const on = (x, z) => ctx.nearestRoad(x, z, street.width / 2 - 0.05, (seg) => seg === street);
     const p = end === 1 ? line.slice() : backwards(line);
-    let i = 0;
-    while (i + 3 < p.length && on(p[i + 2], p[i + 3])) i += 2;
+    let i = 0, from = 0, to = 0; // the drive leaves the stones on piece i, between these shares of it
+    const at = (k) => on(p[i] + (p[i + 2] - p[i]) * k, p[i + 1] + (p[i + 3] - p[i + 1]) * k);
+    for (; i + 3 < p.length; i += 2, from = 0) {
+      const step = Math.min(1, 0.25 / Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]));
+      for (to = step / 2; to < 1 && at(to); to += step) from = to;
+      if (to < 1) break;
+    }
     if (i + 3 >= p.length) return null;
-    let a = 0, b = 1; // on the street at a, off it at b
-    for (let k = 0; k < 8; k++) { const t = (a + b) / 2; if (on(p[i] + (p[i + 2] - p[i]) * t, p[i + 1] + (p[i + 3] - p[i + 1]) * t)) a = t; else b = t; }
-    p[i] += (p[i + 2] - p[i]) * a; p[i + 1] += (p[i + 3] - p[i + 1]) * a;
+    if (!i && !from) continue; // the stones end where it begins
+    for (let k = 0; k < 5; k++) { const half = (from + to) / 2; if (at(half)) from = half; else to = half; }
+    p[i] += (p[i + 2] - p[i]) * from; p[i + 1] += (p[i + 3] - p[i + 1]) * from;
     line = end === 1 ? p.slice(i) : backwards(p.slice(i));
   }
   return line;
+}
+/** Is x,z within r metres of the line, and not beyond its ends? Ribbons end square there. */
+function beside(xz, r, x, z) {
+  for (let i = 0; i + 3 < xz.length; i += 2) {
+    const dx = xz[i + 2] - xz[i], dz = xz[i + 3] - xz[i + 1], u = (x - xz[i]) * dx + (z - xz[i + 1]) * dz;
+    if ((i || u >= 0) && (i + 5 < xz.length || u <= dx * dx + dz * dz) && distSqToSegment(x, z, xz[i], xz[i + 1], xz[i + 2], xz[i + 3]) < r * r) return true;
+  }
+  return false;
 }
 const backwards = (xz) => { const out = xz.slice(); for (let i = 0, j = xz.length - 2; j >= 0; i += 2, j -= 2) { out[i] = xz[j]; out[i + 1] = xz[j + 1]; } return out; };
 
