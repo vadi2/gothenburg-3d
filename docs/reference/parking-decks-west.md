@@ -7,7 +7,7 @@ Read on 25 December 2026 off the city's aerial photo of 2025 (Ortofoto 2025, Gö
 | --- | --- | --- |
 | -2912, 790 | Pale deck, four columns of cars along the length and a row across the south end, 75 in all; a stair house at the south-west corner | Four levels in the height of the map (10.6 m), 71 cars |
 | -3925, 2300 | Grey asphalt, two stair houses, few cars | Two levels, 10 cars |
-| -3847, 2246 | Grey asphalt, one level, few cars | One level, 2.4 m (the map's guess of 1.8 m lay partly under the ground), 5 cars |
+| -3847, 2246 | Grey asphalt, one level, few cars | One level, 1.8 m as in the map, on the ground floor of the survey (it lay partly under the ground before), 5 cars |
 | -2642, -400 (Eriksberg) | Long roof under moss against the rock, no cars | Closed garage with a planted roof |
 | -2820, -1720 (Majorna) | Pinkish asphalt, 12 cars seen, some in shade; its long north side stands over the yard below | One level, 4 m: its top as high as the street south-east of it |
 | -2755, -1222 (by Oscarsleden) | Grey asphalt, a ramp from the north, 4 cars | One level, 4.7 m, without the ramp |
