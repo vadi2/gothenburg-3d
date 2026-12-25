@@ -1,7 +1,7 @@
 // Things take sky light away from the ground they stand on. Without that, everything in the shade seems to float.
 // A soft dark patch lies under the rider, people, cars and all that is listed in ctx.posts (lamps, benches, trees,
 // bollards, parked bikes ...), near the camera only. One draw call, at both quality levels.
-import { Grid } from '../core/spatial.js';
+import { Grid, Table } from '../core/spatial.js';
 
 const REACH = 42, MAX = 700;      // m from the camera; patches at a time
 const SPREAD = 0.45, WIDER = 0.35; // m: how far beyond the thing itself the ground is darker; more for each metre it is wide
@@ -12,22 +12,23 @@ export default {
   name: 'contact',
   order: 95, // after people and traffic, so that the patches do not trail behind
   init(ctx) {
-    const { THREE, camera } = ctx, standing = new Grid(20);
+    const { THREE, camera } = ctx, own = new Grid(20), lists = [];
+    const standing = new Table(20, 7, Float32Array); // x, z, half its width and length, turn, how dark, number of its list
     let taken = 0, work = null, still = [], added = false, wait = 0;
     const last = new THREE.Vector3(Infinity, 0, 0);
     const patches = createPatches(ctx);
 
     /** Sorts one list of ctx.posts into the grid. away(x, z): is it indoors for the night? A bar of the footprint becomes a box: half width, half length, turn. */
-    function* sort({ kind, items, parts, shade, away, foot }) {
-      if (shade) { for (const s of shade) standing.insert(s, s.x, s.z, s.x, s.z); return; } // knows better: { x, z, top, w, l, turn, dark }
-      const dark = DARK[kind] ?? OTHER;
+    function* sort(list) {
+      const { kind, items, parts, shade } = list, dark = DARK[kind] ?? OTHER, from = lists.push(list) - 1;
+      if (shade) { for (const s of shade) own.insert(s, s.x, s.z, s.x, s.z); return; } // knows better: { x, z, top, w, l, turn, dark }
       let n = 0;
       for (const it of items) {
         const s = Math.sin(it.rot || 0), c = Math.cos(it.rot || 0);
         for (const [ax, az, bx, bz, r] of typeof parts === 'function' ? parts(it) : parts) {
           const mx = (ax + bx) / 2, mz = (az + bz) / 2, x = it.x + mx * c + mz * s, z = it.z - mx * s + mz * c;
           const turn = (it.rot || 0) + (ax === bx ? 0 : Math.atan2(bx - ax, bz - az));
-          standing.insert({ x, z, w: r * 0.7, l: r * 0.7 + Math.hypot(bx - ax, bz - az) / 2, turn, dark, away, foot }, x, z, x, z);
+          standing.add(x, z, r * 0.7, r * 0.7 + Math.hypot(bx - ax, bz - az) / 2, turn, dark, from);
         }
         if (++n % 200 === 0) yield;
       }
@@ -55,9 +56,14 @@ export default {
       if ((wait -= dt) < 0 && (added || last.distanceToSquared(eye) > 9)) {
         wait = 0.25; added = false; last.copy(eye);
         still = [];
-        for (const p of standing.near(eye.x, eye.z, REACH + 3)) {
-          if ((p.x - eye.x) ** 2 + (p.z - eye.z) ** 2 < (REACH + 3) ** 2) still.push(p);
+        const close = (x, z) => (x - eye.x) ** 2 + (z - eye.z) ** 2 < (REACH + 3) ** 2;
+        for (const i of standing.near(eye.x, eye.z, REACH + 3)) {
+          const [x, z, w, l, turn, dark, from] = standing.data.subarray(i, i + 7);
+          if (!close(x, z)) continue;
+          const { away, foot } = lists[from];
+          still.push({ x, z, w, l, turn, dark, away, foot });
         }
+        for (const p of own.near(eye.x, eye.z, REACH + 3)) if (close(p.x, p.z)) still.push(p);
         for (const p of still) p.y = p.top ?? surface(p.x, p.z, undefined, p.foot);
       }
       const pl = ctx.player;

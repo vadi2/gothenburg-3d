@@ -1,5 +1,5 @@
 // Uniform grid spatial index used for collision, nearest-road lookup, etc.
-const EMPTY = [];
+const EMPTY = [], SHORT = 8;
 
 export class Grid {
   constructor(cell = 40) {
@@ -13,9 +13,11 @@ export class Grid {
     for (let ix = Math.floor(minx / c); ix <= Math.floor(maxx / c); ix++)
       for (let iz = Math.floor(minz / c); iz <= Math.floor(maxz / c); iz++) {
         const k = this.key(ix, iz);
-        let arr = this.map.get(k);
-        if (!arr) { this.map.set(k, (arr = [])); this.lastKey = NaN; }
-        arr.push(item);
+        const arr = this.map.get(k);
+        // push() makes room for 17 at once, and most lists stay shorter than 5: of a million that was 100 MB. So a short one gets a longer copy.
+        if (arr && arr.length >= SHORT) { arr.push(item); continue; }
+        this.map.set(k, arr ? [...arr, item] : [item]);
+        this.lastKey = NaN;
       }
   }
   /**
@@ -56,4 +58,21 @@ export class Grid {
       }
     return out;
   }
+}
+
+/**
+ * A Grid for very many small things, each only a few numbers of which the first two are x and z. All are in one long list, `data`: an object for each
+ * takes several times the memory, and the browser looks at every one of them whenever it clears up, which stops the picture. at() and near() give the
+ * places in `data` where the things begin.
+ */
+export class Table {
+  constructor(cell, width, List = Float64Array) { this.grid = new Grid(cell); this.width = width; this.data = new List(width * 256); this.end = 0; }
+  add(...numbers) {
+    if (this.end + this.width > this.data.length) { const more = new this.data.constructor(this.data.length * 2); more.set(this.data); this.data = more; }
+    this.data.set(numbers, this.end);
+    this.grid.insert(this.end, numbers[0], numbers[1], numbers[0], numbers[1]);
+    this.end += this.width;
+  }
+  at(x, z) { return this.grid.at(x, z); }
+  near(x, z, r) { return this.grid.near(x, z, r); }
 }

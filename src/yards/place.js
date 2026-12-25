@@ -1,6 +1,6 @@
 // Where hedges and beds of shrubs stand between the houses of the suburbs: along the walls between the entrances, along
 // the paths of the estate, and in beds on its lawns. The map knows none of them; they are invented, always in the same places.
-import { Grid } from '../core/spatial.js';
+import { Grid, Table } from '../core/spatial.js';
 import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
 import { KUGGEN_MIDDLE } from '../core/kuggen-paving.js';
 import { KERBED, roadWidth } from '../core/road-width.js';
@@ -114,12 +114,14 @@ export function* placeRows(ctx) {
     if (ctx.blockedAt(x, z) || !(stone || wild || terrain.pavedAt(x, z) < 0.45 || onGreen(x, z)) || ctx.pitchAt?.(x, z) || (!cling && terrain.rockAt?.(x, z))) return false;
     return !byStreet(x, z, room, byWall) && !post(x, z, Math.max(0.75, room - 0.6));
   };
-  const taken = new Grid(6);
-  const crowded = (x, z, r = 1.7) => taken.near(x, z, r).some((q) => (q[0] - x) ** 2 + (q[1] - z) ** 2 < r * r);
-  const hedged = (x, z, r, any) => taken.near(x, z, r).some((q) => (any ? q[2] : q[2] === 'hedge' || q[2] === 'shrubs') && Math.hypot(q[0] - x, q[1] - z) < r);
+  const taken = new Table(6, 3); // x, z and what stands there: its place in `kinds`, 0 where only nothing may grow
+  taken.kinds = ['', 'hedge', 'shrubs'];
+  const spot = (x, z, kind) => { const { kinds } = taken, k = kinds.indexOf(kind); taken.add(x, z, k < 0 ? kinds.push(kind) - 1 : k); };
+  const crowded = (x, z, r = 1.7) => taken.near(x, z, r).some((q) => (taken.data[q] - x) ** 2 + (taken.data[q + 1] - z) ** 2 < r * r);
+  const hedged = (x, z, r, any) => taken.near(x, z, r).some((q) => taken.data[q + 2] > 0 && (any || taken.data[q + 2] < 3) && Math.hypot(taken.data[q] - x, taken.data[q + 1] - z) < r);
   const add = (x, z, dx, dz, len, kind, sort, luck, h) => {
     const many = Math.max(1, Math.ceil(len / 0.8)); // from end to end
-    for (let i = 0; i <= many; i++) { const a = (i / many - 0.5) * len, p = [x + dx * a, z + dz * a, kind]; taken.insert(p, p[0], p[1], p[0], p[1]); }
+    for (let i = 0; i <= many; i++) { const a = (i / many - 0.5) * len; spot(x + dx * a, z + dz * a, kind); }
     const row = { x, z, rot: Math.atan2(dx, dz), len, kind, luck, h };
     rows.push(row);
     count[sort]++;
@@ -142,7 +144,7 @@ export function* placeRows(ctx) {
 
   const onTrack = (x, z) => rails.at(x, z).some((r) => distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 4);
   const surveyed = yield* placeSurveyed(ctx, { ...data['plot-edges'], ...TRACED }, { add, doors, post, onTrack });
-  const occupy = (x, z) => taken.insert([x, z], x, z, x, z);
+  const occupy = (x, z) => taken.add(x, z, 0);
   const steps = yield* placeSteps(ctx, data['garden-steps'], { doors, onTrack, post, edges: rows, occupy });
   count.stairs = steps.count;
 
@@ -186,7 +188,7 @@ export function* placeRows(ctx) {
     crowded, surveyed, add, skip: (x, z) => others(x, z) && !drives.read(x, z) && !(z < OTHERS[0][3] && surveyed(x, z)),
     far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true),
   });
-  yield* openGates(plots.villas, rows, taken, doors);
+  yield* openGates(plots.villas, rows, taken, doors, spot);
   const trunk = (x, z, r) => trees.near(x, z, r).some((t) => Math.hypot(t.x - x, t.z - z) < r);
   const gardens = yield* placeGardens(ctx, plots, { along, add, crowded, hedged, free, rows, lawn, trunk, occupy });
   yield* placeRowGardens(ctx, { crowded, free }, gardens);
