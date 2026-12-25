@@ -270,11 +270,12 @@ function* mappedLines({ way, streets, unit, x0, z0 }) {
 const NEARBY = 160; // m beyond the map: as far as the allotments of the city reach
 /** Gives a function: does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them. */
 async function farLines(data, out, pause) {
-  const spots = new Grid(8), near = ([x, z]) => { const d = out(x, z); return d > 0 && d < NEARBY && !inRealStreets(x, z); };
+  const spots = new Grid(8), near = ([x, z]) => { const d = out(x, z); return d > 0 && d < NEARBY; };
   for (const [s, kind, mapped] of mappedLines(data)) {
     if (s % 200 === 199) await pause();
     if (!mapped.some(([x, z]) => out(x, z) < 3 * NEARBY)) continue; // points of a straight road can be far apart
-    for (const p of dense(mapped, 1)) if (near(p)) spots.insert([...p, data.widths[kind] / 2 + 0.8], ...p, ...p);
+    const always = kind === HEDGE || kind === BED || kind < HIGHWAYS; // of the others none is drawn between the real streets, but for a few ramps and bridges
+    for (const p of dense(mapped, 1)) if (near(p) && (always || !inRealStreets(...p))) spots.insert([...p, data.widths[kind] / 2 + 0.8], ...p, ...p);
   }
   return (x, z) => near([x, z]) && spots.near(x, z, 7).some(([a, b, r]) => Math.hypot(a - x, b - z) < r);
 }
