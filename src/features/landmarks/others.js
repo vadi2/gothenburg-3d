@@ -7,8 +7,8 @@ import { annedal } from './annedal.js';
 const VERDIGRIS = paint('#86b3a0', 'copper'), FELT = paint('#6f7272', 0), DOOR = paint('#4a3324', 'wood');
 const LION_STONE = paint('#918b80', 'granite'), LION_DARK = paint('#6f6a61', 'granite');
 
-/** What stands outside the church's outline on the map: stair turret, eastern bays, chapel and apse. */
 const halfRound = (x, z, r, s) => Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (i / 8 - 0.5); return [x + s * r * Math.cos(a), z + r * Math.sin(a)]; });
+/** What stands outside the church's outline on the map: stair turret, eastern bays, and the rims of chapel and apse. */
 const CHURCH_SOLIDS = [rect(-22.1, -18.5, -17.8, -14.2), rect(-12.6, 13.4, 13, 14.2), halfRound(23.4, 4.8, 4, 1), halfRound(-22.3, 4.7, 4.7, -1)];
 
 export default [

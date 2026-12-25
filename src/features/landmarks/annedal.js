@@ -14,6 +14,7 @@ const GLASS = { arch: true, frame: DARK, fw: 0.16, out: 0.05, bars: [1, 6], bar:
 
 const NAVE = { x: [-14.5, 23.4], z: [-3.5, 13.1], eave: 16.5, ridge: 29.5 };
 const LEVEL = 0.75; // metres from one granite stripe to the next
+const SURROUND = 0.55; // width of the granite on each side of a door
 
 /** Granite flush with the bricks: only its face, 4 cm out of the wall, since its edges would be too thin to see. `w` wide round the wall point (x, z). */
 const inlay = (f, x, z, nx, nz, w, y0, y1) => {
@@ -23,8 +24,16 @@ const inlay = (f, x, z, nx, nz, w, y0, y1) => {
 /** A row of upright strips along a wall, their tops at `y`. */
 const frieze = (f, e, y, pitch, w, h) => { const n = Math.max(1, Math.round(e.len / pitch)); for (let i = 0; i < n; i++) inlay(f, ...at(e, (e.len * (i + 0.5)) / n), ...e.n, w, y - h, y); };
 
-/** Granite foot that follows the hillside. */
-const base = (p, f, walls, drop, o) => steppedBase(p, f, walls, drop, ROCK, { above: 0.4, least: -99, ...o });
+/** Granite foot that follows the hillside. It stops on both sides of a `door` [x, z, width]: its sloping top would cross the opening. */
+function base(p, f, walls, drop, { door, out = 0.22, ...o } = {}) {
+  const parts = walls.flatMap((e) => {
+    if (!door) return [e];
+    const [ux, uz] = [(e.b[0] - e.a[0]) / e.len, (e.b[1] - e.a[1]) / e.len], dx = door[0] - e.a[0], dz = door[1] - e.a[1], t = dx * ux + dz * uz, half = door[2] / 2 + SURROUND + out;
+    if (Math.abs(dx * uz - dz * ux) > 0.1 || t < 0 || t > e.len) return [e]; // the door is in another wall
+    return [[0, t - half], [t + half, e.len]].filter(([a, b]) => b - a > 0.2).map(([a, b]) => ({ ...e, a: at(e, a), b: at(e, b), len: b - a }));
+  });
+  steppedBase(p, f, parts, drop, ROCK, { above: 0.4, least: -99, out, ...o });
+}
 
 export function annedal(p, f, drop) {
   const G = p.ground, FOOT = -drop;
@@ -83,13 +92,13 @@ export function annedal(p, f, drop) {
     });
   };
   /** Low wing or bay with its gable to the east (s = 1) or the west (-1); its roof runs back into the nave's. */
-  const bay = ([x0, x1], z, s, eave, ridge, low) => {
+  const bay = ([x0, x1], z, s, eave, ridge, low, door) => {
     const [a, b] = s > 0 ? [NAVE.z[1] - 1, z] : [z, NAVE.z[0] + 1], ring = rect(x0, x1, a, b), all = edges(ring), front = all[s > 0 ? 2 : 0];
     const depth = Math.max(0, (ridge - NAVE.eave) / ((NAVE.ridge - NAVE.eave) / 8.3)) + 1.2; // how far its ridge reaches into the roof of the nave, and 1.2 m more
     f.walls(ring, FOOT, eave, BRICK);
     pitched('z', s > 0 ? [NAVE.z[1] - depth, z] : [z, NAVE.z[0] + depth], [x0, x1], eave, ridge, [s < 0, s > 0]);
     stripes(ring, low, eave, 0.7, [front]);
-    base(p, f, [front], drop);
+    base(p, f, [front], drop, { door });
     return { ring, all, mid: (x0 + x1) / 2, n: front.n };
   };
 
@@ -116,8 +125,8 @@ export function annedal(p, f, drop) {
   }
 
   // North front: the round chapel between two doors, tall windows above, and a wing at each side with its gable to the side.
-  const NX = NAVE.x[1], ne = bay([13.4, 23.3], 16.7, 1, 9.7, 14.6, 1.4), nw = bay([14.1, 23.3], -8.5, -1, 9.7, 14.6, 0);
-  for (const b of [ne, nw]) { stripes(b.ring, 0.8, 9.7, 0.7, [b.all[1]]); base(p, f, [b.all[1]], drop); for (const u of [-0.9, 0.9]) pane(b.mid + u + 2, b === ne ? 16.7 : -8.5, b.n, 4.6, 8.4, 0.75, { bars: [1, 3] }); }
+  const NX = NAVE.x[1], ne = bay([13.4, 23.3], 16.7, 1, 9.7, 14.6, 1.4, [15.7, 16.7, 1.3]), nw = bay([14.1, 23.3], -8.5, -1, 9.7, 14.6, 0);
+  for (const b of [ne, nw]) { stripes(b.ring, 0.8, 9.7, 0.7, [b.all[1]]); for (const u of [-0.9, 0.9]) pane(b.mid + u + 2, b === ne ? 16.7 : -8.5, b.n, 4.6, 8.4, 0.75, { bars: [1, 3] }); }
   round(f, p, NX, CZ, 1, 3.8, FOOT, 7.2, 10.6, pane, stripes, drop, [0.8, 5.4]);
   for (const u of [-2.4, 0, 2.4]) pane(NX, CZ + u, north.n, 12.2, u ? 17.6 : 19.4, 1.15);
   for (const z of [10, -0.4]) portal(p, f, NX, z, 1, 0, Math.max(G(NX + 1, z), G(NX + 2, z)) + 0.35, 1.5, 2.9, FOOT, false);
@@ -132,7 +141,7 @@ export function annedal(p, f, drop) {
 
   // Vestry in the corner between nave and chancel: its gable looks east, five slits south.
   const v = rect(-22.4, -12.7, 9.7, 17.4), vs = edges(v);
-  f.walls(v, FOOT, 7.6, BRICK); stripes(v, 1.6, 7.6, 0.7, [vs[2], vs[3]]); base(p, f, [vs[2], vs[3]], drop);
+  f.walls(v, FOOT, 7.6, BRICK); stripes(v, 1.6, 7.6, 0.7, vs.slice(1)); base(p, f, vs.slice(1), drop, { door: [-17.55, 17.4, 1.2] });
   pitched('z', [9.7, 17.4], [-22.4, -12.7], 7.6, 14.1, [false, true]);
   frieze(f, vs[3], 7.1, 0.75, 0.5, 0.3);
   for (let i = 0; i < 5; i++) pane(-22.4, 11.6 + i * 1.15, [-1, 0], 3.2, 5.6, 0.42, { bars: [0, 2], depth: 0.26 });
@@ -165,7 +174,7 @@ function round(f, p, x, z, s, r, foot, eave, top, pane, stripes, drop, [sill, he
 /** Tower: striped brick with paired louvres, then brown copper: a clock stage between four small turrets, an eight-sided hood, a lantern. */
 function tower(p, f, pane, stripes, drop) {
   const cx = -16.4, cz = -12.15, h = 3.87, TOP = 37.8, sq = (k) => rect(cx - k, cx + k, cz - k, cz + k), ring = sq(h), all = edges(ring), G = p.ground;
-  f.walls(ring, -drop, TOP, BRICK); base(p, f, all, drop, { out: 0.35, above: 1 });
+  f.walls(ring, -drop, TOP, BRICK); base(p, f, all, drop, { out: 0.35, above: 1, door: [cx + h, -14.6, 1.1] });
   stripes(ring, 1.4, 22, 0.6); // the corners of the lower part, then richer ones round the bells
   for (const e of all) {
     const [x, z] = at(e, e.len / 2);
@@ -214,7 +223,7 @@ function tower(p, f, pane, stripes, drop) {
 
 /** Arched door in a granite surround, with steps down to the ground; the surround goes down to `foot` and stands `d` out. `lamp` = a lantern beside it. */
 function portal(p, f, x, z, nx, nz, y, w, h, foot, lamp, d = 0.18) {
-  const half = w / 2 + 0.55;
+  const half = w / 2 + SURROUND;
   f.block(x, z, nx, nz, half * 2, foot, y + h + 0.5, d, STONE);
   f.window(x + nx * d, z + nz * d, nx, nz, y, w, h, { arch: true, glass: OAK, frame: ROCK, fw: 0.2, out: 0.08, bars: [1, 2], depth: 0.45 });
   if (lamp) lantern(p, x + nz * (half + 0.4), y + 2.3, z - nx * (half + 0.4), nx, nz);
