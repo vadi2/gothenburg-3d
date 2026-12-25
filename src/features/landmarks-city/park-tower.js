@@ -50,8 +50,8 @@ function buildTower(THREE, p, drop) {
   ringOf(p, around(SHEET, high * 0.62, 0.5), y1 + 0.45, 0.06, BAR, 5);
   p.cyl(1.3, 1.45, 1.6, 20, MAST, 0, y1 + 0.8, 0);
   for (const [a, b, w] of [[1.6, 4, 0.52], [4, 8.8, 0.34], [8.8, 12.6, 0.2], [12.6, 14, 0.07]]) p.cyl(w * 0.92, w, b - a, 12, MAST, 0, y1 + (a + b) / 2, 0);
-  for (const [x, z] of around(4, high * 0.96, 0.5)) p.box(0.24, 0.3, 0.24, WARNING, x, y1 + 0.3, z);
-  p.box(0.3, 0.35, 0.3, WARNING, 0, y1 + 13.2, 0);
+  for (const [x, z] of around(4, high * 0.96, 0.5)) p.box(0.4, 0.5, 0.4, WARNING, x, y1 + 0.3, z);
+  p.box(0.5, 0.6, 0.5, WARNING, 0, y1 + 13.2, 0);
 }
 
 /** The ring of seats, y = 0 at the sitters' hips. */

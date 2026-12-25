@@ -18,6 +18,7 @@ import { GOTA, buildGotaplatsen, gotaLocal, gotaWorld } from './landmarks-city/g
 import { bronzes as terraceBronzes } from './landmarks-city/square-details.js';
 import { POSTS, buildTheatre } from './landmarks-city/theatre.js';
 import { addParkTower } from './landmarks-city/park-tower.js';
+import { addLibraryLawn } from './landmarks-city/library-lawn.js';
 import { addParkWheel } from './landmarks-city/park-wheel.js';
 import { addLisebergBridge } from '../landmarks/liseberg-bridge.js';
 
@@ -138,6 +139,7 @@ export default {
     for (const [x, z, r, round] of POSTS) solid(...gotaWorld(x, z), r + 0.05, round ? 8 : 4); // the theatre's porch
     addParkWheel(ctx, sites, { face, lantern, lights });
     addParkTower(ctx, sites);
+    addLibraryLawn(ctx, sites);
     addLisebergBridge(ctx, site);
     // They join the street lamps (halo, and real light near the rider) once sky-hung-lamps.js has made its list.
     ctx.onUpdate(() => {

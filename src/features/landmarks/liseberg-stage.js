@@ -8,7 +8,7 @@ import { rect } from './facade.js';
 
 const flat = (hex) => paint(hex, 0);
 const PINK = flat('#b98b85'), GROOVE = flat('#a57a75'), WHITE = flat('#e6e2da'), SHADE = flat('#cbc6bc'), GREEN = flat('#7fa58f'), SEAM = flat('#688c79'), EAVE = flat('#7c9c86'), FELT = paint('#6d7174', 'roofing');
-const CURTAIN = flat('#7a1a37'), FOLD = flat('#5a1029'), CLOTH = flat('#a99a98'), PALE = flat('#c0b4b0'), BLACK = flat('#17161a'), PIT = flat('#1f1e23'), BOARDS = flat('#2a272a'), CASE = flat('#24252a'), IRON = flat('#2e3033');
+const CURTAIN = flat('#8c1c40'), FOLD = flat('#741636'), CLOTH = flat('#a99a98'), PALE = flat('#c0b4b0'), BLACK = flat('#17161a'), PIT = flat('#1f1e23'), BOARDS = flat('#2a272a'), CASE = flat('#24252a'), IRON = flat('#2e3033');
 const GOLD = paint('#c9a552', 12), BULB = paint('#f8e2ae', 42), LEAF = ['#4f6b33', '#5d7a3c'].map(flat), BLOOM = [flat('#eceae2'), flat('#e6dfe0')];
 
 const HALF = 13.6, WING = 19.5, BACK = -17.4, BESIDE = -3.1; // m: half the front, half of all, its back, the wings' front
@@ -62,7 +62,8 @@ function stage(p, f, drop) {
 /** The tall part: front wall with its white frame, cornice, gable; sides and back plain. */
 function house(p, f, drop, box) {
   const WALL = -1.05; // the front wall is this thick
-  f.walls(rect(-HALF, HALF, BACK, WALL), -drop, SILL, PINK); f.quad(FELT, [-HALF, SILL, BACK], [HALF, SILL, BACK], [HALF, SILL, WALL], [-HALF, SILL, WALL], [0, 1, 0]);
+  for (const x of [-HALF, HALF]) f.quad(PINK, [x, -drop, BACK], [x, -drop, WALL], [x, SILL, WALL], [x, SILL, BACK], [x, 0, 0]); // no wall in front: that is where the stage is
+  f.quad(PINK, [-HALF, -drop, BACK], [HALF, -drop, BACK], [HALF, SILL, BACK], [-HALF, SILL, BACK], [0, 0, -1]); f.quad(FELT, [-HALF, SILL, BACK], [HALF, SILL, BACK], [HALF, SILL, WALL], [-HALF, SILL, WALL], [0, 1, 0]);
   f.band(rect(-HALF, HALF, BACK, WALL), SILL - 0.25, SILL + 0.1, 0.12, EAVE);
   box(-HALF, HALF, HOLE, SILL, WALL, 0, PINK);
   for (const s of [-1, 1]) for (const [a, b] of [[8.35, 9.25], [12.5, HALF]]) { // white piers
