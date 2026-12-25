@@ -1,10 +1,11 @@
 # Worst first, Team B
 
-The largest differences between the game and the real streets in Team B's districts, largest first in every district. Written for T51 to T57;
+The largest differences between the game and the real streets in Team B's districts, largest first in every district. Written for T51 to T71;
 T58 looks again after every merge and strikes a row only after seeing it fixed. The other list, for the rest of the city, is [worst-first.md](worst-first.md).
 
 **Looked at:** 24 and 25 December 2026, Standard, 14:00. T54, T56 and T57 in `3f216484` or `a4d5cfcb`, what #1337 and #1340 changed there in `856bfabc` (56-6, 56-8 and 56-9 in `149d1fac`: nothing changed there since); 55-10 in `471a5092`; T53 in `9777f2c2`; T52 in `9484aecc`, parts of it closer in `149d1fac`; T51 and T55 in `149d1fac`. The new hipped roofs of #1233 were checked at sixteen places in all districts (`9777f2c2`): no roof there got worse.
-What waits in an open pull request (#1155 for T51, #1269 for T53) is still listed.
+Skår north of z 1700 street by street in `0bfd36cd`.
+What waits in an open pull request (#1366 for T51 and T55, #1269 for T53) is still listed.
 **Heights** are Team B's since #1126. The eaves in the game now come from the city's base map; the rows name the ones that are plainly wrong. Floors follow from the eaves.
 Every block with more than a dozen houses has been compared with the photo from above. Walls, doors and ground floors are compared only where the museum's books describe them.
 
@@ -17,6 +18,15 @@ Numbers such as 53-2 stay with their row.
 - **M**: the city's base map (`byggnad_l`, CC0): outlines of roofs.
 - **B1**: the city museum's *Kulturhistoriskt värdefull bebyggelse i Göteborg*, [volume 2, part 1](https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_2_del_1.pdf), photos of 1965 to 1998 (file of 2012). **B2**: volume 3 of the same, *Moderna Göteborg*, [part 5](https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_3_del_5.pdf) (file of 2018). **B3**: [part 3](https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_3_del_3.pdf) of that volume. Text and photos are copyright: read them, put nothing of them in the game. Pages are PDF pages.
 - *Seen*: visible in the photo. *Measured*: counted or computed. *Written*: the book says so, and a house may have been rebuilt since; check the roof in A. Walls that no source describes are marked "not known".
+
+**Whose row it is.** Since 25 December the ground is split among 21 sessions, and a row belongs to the session whose ground it lies on. Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
+- **T51:** 51-1, 51-4 to 51-8 · **T59:** 51-2, 51-3, 51-9, 51-10
+- **T52:** 52-1, 52-5, 52-7, 52-8, 52-10, 52-14, 52-18 to 52-23 · **T60:** 52-2, 52-3, 52-4, 52-9, 52-11, 52-12, 52-15, 52-16 · **T61:** 52-13
+- **T53:** 53-7, 53-22, in 53-9 the houses south of z 2300 · **T65:** 53-6, 53-11, the rest of 53-9 · **T62:** 53-20, 53-21 · **T63:** 53-19
+- **T54:** 54-8, 54-16, 54-17, 54-20, 54-22 · **T64:** 64-1 to 64-11
+- **T55:** 55-2, 55-4, 55-7 · **T66:** 55-8 to 55-11, 55-13, 66-1
+- **T56:** 56-6, 56-8, 56-9, 56-23 · **T67:** 56-7, 56-16, 56-20 · **T68:** 56-3, 56-21, 56-22
+- **T57:** 57-5, 57-14, 57-16, 57-17, and 57-15 and 57-18 but for what lies in Grimmered · **T69:** 57-12, in 57-18 the school at -3885,3210 · **T70:** what 57-15 has in Grimmered
 
 ## The ten to start with
 
@@ -118,6 +128,24 @@ Stand in the game and not in A: 2228,182 (a cleared plot), 2346,27 (a dug-up slo
 | 54-16 | The works by the river: the hall, 2616,3805 and 2616,3850; the houses at 2212,3737 and 2322,4035 | The hall's northern third is an empty pale roof; the band south of it has teeth since #1327, but no glass. 2212,3737: flat, with one lantern. 2322,4035: a roof patched in black, grey and pale strips. | The northern third is a parking deck full of cars; every tooth has a pale strip of glass. 2212,3737: saw-teeth over the whole roof, on both sides of the long dark lantern. 2322,4035: an even dark green-grey. | A21 seen | 2322,4090, 25 m up, yaw 0 |
 | 54-17 | The school in the wood, 2133,4016 | Hipped grey roof since #1251, smooth, without a dormer. East of it (2175,4010) a bare field of asphalt. The rest is right since #1297. | Dormers and small roof houses along both long sides. East of the school a court with a fence or kerb round it (the photo shows an edge, not its height). | A21 seen | 2185,4015, 18 m up, yaw 270 |
 
+## T64: Skår north of z 1700
+
+Places, outlines and most roof colours are right here. What is missing is mostly on the roofs.
+
+| # | Place | In the game | Real | How we know | From |
+|---|---|---|---|---|---|
+| 64-1 | The long house at 1924,1166 | Pale render, three floors, a hipped roof of dark slate with skylights. | Red-orange brick. Two nearly flat grey felt roofs, one a step behind the other, with a thin brick-coloured edge. | A seen (the south and west walls show) | 1905,1200, 28 m up, yaw 0 |
+| 64-2 | The shops at the crossing, 2155,1443 | A plain tiled gabled roof. Lawn along the front. | Five large dormers with white roofs in a row on the west slope; three broad cross gables on the east slope, browner than the west. In front a paved strip with cars at an angle, about eight. | A seen | 2155,1500, 28 m up, yaw 0 |
+| 64-3 | The large villa at 2031,1154 | One low floor, eaves at 3.1 m, under a white hipped roof. | A black hipped roof set back behind a broad pale terrace or ledge on all four sides, with a pale square part in the south-west corner. The pale walls below it are clearly higher than one floor. | A seen; eaves of the game: its data. The real height is not known. | 2030,1200, 28 m up, yaw 0 |
+| 64-4 | Jakobsdal's northern block, 1815,1170, and two more houses: 1845,1350 and 1935,1415 | Every house has one colour on both slopes: the north of the block red, its long sides and the south grey. | The colour changes at the ridge. Northern block: dark slate grey towards the streets all the way round, bright red sheet towards the court, only the two short ends in the south grey on both sides. 1845,1350: pale grey outside, red inside. 1935,1415: dark green-grey to the east, pale grey to the south, red inside. | A seen; no shadow, the red slopes face east, south and west | 1840,1215, 70 m up, yaw 0 |
+| 64-5 | The corner house at 1935,1395 | A white hipped roof. | Dark grey slopes towards both streets, with pale terraces cut into them; only the flat part towards the court is white. | A seen | from above |
+| 64-6 | The long house at 2558,1335 | One smooth hipped tiled roof. | A row of eight or so skylights on the west slope, two broad dormers and several small ones on the east slope, a small flat terrace cut into each hipped end. | A seen | from above |
+| 64-7 | Villas all over the district, for example 2273,1484; 2537,1497; 2283,1160; 2183,1163; 2512,917; 2510,1193 | Plain gabled or hipped roofs, some with skylights. | Large dormers and cross gables. 2273,1484: hipped, with two gables to the north. 2537,1497: a dormer to each side. 2283,1160: a row of small dormers to the west. 2183,1163: a broad red one on each slope. 2512,917: three red ones to the west. 2510,1193: one red one to each side. | A seen; not counted, go through the streets one by one | from above |
+| 64-8 | The house at 2266,1130 | A flat mauve roof with a white edge. | A hipped grey-brown roof with a broad flat dormer on the long slopes. | A seen | 2265,1165, 25 m up, yaw 0 |
+| 64-9 | The house at the end of the lane, 1922,1552 | An L with a hipped roof. | A rectangle with one flat grey roof, a strip of glass or blue sheet along the west side and a terrace in the south-east corner. | A seen | 1925,1590, 28 m up, yaw 0 |
+| 64-10 | Hipped villas at 2156,908; 2246,906; 1915,1505 | Very pale, nearly white sheet. | Dark slate grey. 2156,908 has cross gables and a pale green south end; 2246,906 has a bay with a pointed roof in the north and a rounded front in the south. | A seen | 2285,930, 22 m up, yaw 300 (2246,906) |
+| 64-11 | The house at 2376,1271 | A black broken roof. | A broken roof in dull green. | A seen | 2375,1300, 35 m up, yaw 0 |
+
 ## T55: Överås, Kärralund
 
 | # | Place | In the game | Real | How we know | From |
@@ -130,6 +158,7 @@ Stand in the game and not in A: 2228,182 (a cleared plot), 2346,27 (a dug-up slo
 | 55-7 | Överåsgatan, 1789 to 2008, 644 to 892 | Tiled roofs, boarded walls, joined rows and low outbuildings are there since #1168. The roofs are shallow, the doors simple, and the west side, 1800 to 1840, 800 to 880, is separate houses with open gaps. | A closed street of the 1920s: very steep roofs over one floor, board fences that close every gap along the street, columns and pilasters at the doors. | B1 p. 128 (written), A seen | 1815,892, 9 m up, yaw 20 |
 | 55-8 | Kärralundsskolan, 3265,405 | Red brick, tile roofs, the green hall with its rounded front and the asphalt yard are right since #1168 and #1189. The long wing still has four rows of windows (eaves at 12 m). | Two to three floors. | B1 p. 112 (written) | 3280,516, 28 m up, yaw 0 |
 | 55-9 | The three terraces, 3040,705; 3060,740; 3090,765 | Pale to mid grey sheet, one plain piece each; only the western half of the middle terrace is dark, which is right. The southern one is one pale tone. | The two northern terraces nearly black, with three small terraces cut into each western half. The southern one blue along its north side and paler along its south side, with white terraces cut in. | A seen | from above |
+| 66-1 | The eight terraces between 2786,850 and 2954,765 | Eight white boxes of two floors, now and then a house one step higher; between them lawn with bushes and a path. | The four in the west: a high part with a white roof and beside it a lower one, on one row with wooden terraces. The four in the east: every house is set back from the next, with white walls and roofs at two heights. In front of every home, on both sides, a small paved court closed by walls and a shed: dark grey roofs in the west, white in the east. Hardly any lawn. | A seen | 2850,900, 45 m up, yaw 340 |
 
 ## T56: Kålltorp, Torpa, Björkekärr
 
