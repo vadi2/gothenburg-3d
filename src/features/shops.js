@@ -708,7 +708,7 @@ function wholeBays(from, to, len, bay, gap) {
   if (least > most) return null;
   const usual = Math.min(most, Math.max(least, Math.round(SLOT / bw))), out = [];
   for (let k = Math.ceil(from / bw - 0.01), left; (left = last - k) >= least;) {
-    const n = left <= most ? left : left - usual < least && left - least >= least ? left - least : Math.min(left, usual);
+    const n = left <= most ? left : left - usual < least && left - least >= least ? left - least : usual;
     out.push([(k + n / 2) * bw, n * bw - gap]);
     k += n;
   }
@@ -1112,7 +1112,7 @@ const picker = (h) => (list, k) => list[Math.floor(h(k) * list.length) % list.le
 function hangingSign(t, s, atlas, T, late, night, h, y0) {
   const left = s.house ? s.house.door >= s.house.n / 2 : h('bs') < 0.5; // in an old house away from the door, whose sign it would cover
   const u = (left ? -1 : 1) * (s.w / 2 - 0.1), size = s.house ? 0.55 : 0.7, y1 = y0 + size, d0 = 0.25, d1 = d0 + size, ic = atlas.icons[s.type][T.k];
-  if (s.head <= y1 + 0.15) return;
+  if (s.head <= (t.fit ? t.fit(y1) : y1) + 0.15) return;
   const x = s.x + s.nz * u, z = s.z - s.nx * u;
   if ((t.hung ??= []).some(([p, q]) => Math.hypot(p - x, q - z) < 1.6)) return; // the neighbour's hangs there already
   t.hung.push([x, z]);

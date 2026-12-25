@@ -14,9 +14,10 @@ function rowsOf([, H, kind, seed, count]) {
   const g0 = tall ? Math.min(4, (H / floors) * 1.25) : H / floors, fh = floors > 1.5 ? (H - g0) / (floors - 1) : H;
   return Array.from({ length: floors }, (_, k) => {
     const cell = k ? fh : g0;
-    let half = 0.8, mid = Math.min(1.75, cell * 0.56);
+    let half, mid = Math.min(1.75, cell * 0.56);
     if (style === LANDSHOVDING) half = 0.75;
-    else if (style === STONE) { half = 0.95; if (!k && tall) { half = 1.1; mid = 1.9; } }
+    else if (tall && !k) { half = 1.1; mid = 1.9; }
+    else if (style === STONE) half = 0.95;
     else if (style === FRESH) { half = 1.12; mid = 1.28; } // two kinds, one above the other: from the foot of the low one to the head of the high one
     else if (style === LAMELLA) half = tight ? 0.78 : 0.65;
     else if (style === WOOD) half = 0.62;
@@ -34,7 +35,7 @@ export function clearTop(drawn, y, want, least, most) {
   const rows = rowsOf(drawn).map((row) => row.map((v) => v + drawn[0] - y));
   let best = want, off = Infinity;
   for (let k = 0; k <= rows.length; k++) { // the wall under row k
-    const from = Math.max(least, k ? rows[k - 1][1] + OVER : least), to = Math.min(most, k < rows.length ? rows[k][0] - UNDER : most);
+    const from = k ? Math.max(least, rows[k - 1][1] + OVER) : least, to = k < rows.length ? Math.min(most, rows[k][0] - UNDER) : most;
     if (from > to) continue;
     const top = Math.min(to, Math.max(from, want)), d = Math.abs(top - want);
     if (d < off) { off = d; best = top; }
