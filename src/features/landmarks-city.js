@@ -17,6 +17,7 @@ import { buildMasthuggTower } from './landmarks-city/masthugg-tower.js';
 import { GOTA, buildGotaplatsen, gotaLocal, gotaWorld } from './landmarks-city/gotaplatsen.js';
 import { bronzes as terraceBronzes } from './landmarks-city/square-details.js';
 import { POSTS, buildTheatre } from './landmarks-city/theatre.js';
+import { TOMB, TOMB_BRONZES, TOMB_HOLES, buildTomb, tombLevel, tombRing, tombShrubs } from './landmarks-city/rohss-tomb.js';
 import { addParkTower } from './landmarks-city/park-tower.js';
 import { addLibraryLawn } from './landmarks-city/library-lawn.js';
 import { addCoasters } from './landmarks-city/coasters.js';
@@ -100,6 +101,10 @@ export default {
     const johanna = site('Johanna', JOHANNA.x, JOHANNA.z, JOHANNA.rot, pool, (p, drop) => buildJohanna(THREE, p, drop), high);
     water(johanna, johannaWater());
     const karl = site('Karl IX', KARL.x, KARL.z, KARL.rot, solid(KARL.x, KARL.z, KARL.solid, 12), (p, drop) => buildKarl(THREE, p, drop), (mean, max) => max);
+    const grave = Float64Array.from(tombRing());
+    ctx.addCollider(grave, 'landmark'); (ctx.groundHoles ??= []).push(...TOMB_HOLES);
+    const tomb = site('Röhss family tomb', TOMB.x, TOMB.z, TOMB.rot, grave, (p, drop) => buildTomb(THREE, p, drop), () => tombLevel(ctx.heightAt));
+    (ctx.gardenHedges ??= []).push(...tombShrubs(tomb.position.y));
     for (const f of PARK_FOUNTAINS) {
       const basin = site(f.name, f.x, f.z, 0, solid(f.x, f.z, f.hedge ? f.hedge.r + f.hedge.wide / 2 - 0.1 : f.r, 24), (p, drop) => buildParkFountain(THREE, p, drop, f));
       water(basin, parkFountainWater(f));
@@ -167,8 +172,10 @@ export default {
       gustaf.add(statue(THREE, mat, figures.gustaf, [KING], '#4a7667'));
       karl.add(statue(THREE, mat, figures.karl, [RIDER], '#82bda9'));
       park.add(statue(THREE, mat, figures.wrestlers, [wrestlersAt(ctx.heightAt)], '#7d9c8d'));
+      for (const [name, places] of TOMB_BRONZES) tomb.add(statue(THREE, mat, figures[name], places, '#66857a'));
       karl.add(statue(THREE, mat, figures.mask, MASKS, '#82bda9'));
     } catch (e) { console.warn('[landmarks-city] no statues', e); }
+    sites.noGrass();
     ctx.stats.landmarksCity = group.children.length;
 
     // ---------------------------------------------------------------- Masthuggskyrkan (tower 60 m)

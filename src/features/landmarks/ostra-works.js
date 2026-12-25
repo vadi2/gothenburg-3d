@@ -1,5 +1,5 @@
-// What stands in the works yard of Östra kyrkogården: the red-roofed store by the road, bays of soil and gravel between low walls of concrete, loose heaps of sand, a lean-to and open
-// containers, each where the city's aerial photo of 2025 has it. Heights are guesses, but for the store's eaves. Local frame: +x east, +z south, metres from a point between the bays and the lean-to.
+// What stands in the works yard of Östra kyrkogården: the red-roofed store by the road, two rows of bays for soil, gravel and sand between walls of concrete blocks, a lean-to and open
+// containers, each where the city's aerial photo of 2025 has it (the second row of walls: 2021, when they threw clear shadows). Heights are guesses, but for the store's eaves. Local frame: +x east, +z south, metres from a point between the bays and the lean-to.
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, rect } from './facade.js';
 
@@ -12,24 +12,35 @@ const L = Math.hypot(BACK[1][0] - BACK[0][0], BACK[1][1] - BACK[0][1]), U = [(BA
 const bay = (u, v) => [BACK[0][0] + U[0] * u - U[1] * v, BACK[0][1] + U[1] * u + U[0] * v];
 const slab = (u0, u1, v0, v1) => [bay(u0, v0), bay(u1, v0), bay(u1, v1), bay(u0, v1)];
 const SLABS = [slab(0, L, -THICK, 0), ...[0, L / 3, (2 * L) / 3, L].map((u) => slab(u - THICK / 2, u + THICK / 2, 0, DEEP))];
-const HEAPS = [[...bay(L / 6, 2.4), 2, 1.3, SOIL], [...bay(L / 2, 2.2), 1.9, 1.1, GRAVEL], [...bay((5 * L) / 6, 2.3), 2, 1.4, SOIL], [-4.3, 4, 2.7, 1.5, GRAVEL], [1, 3.2, 2.3, 1.3, SAND], [5, 3, 2.2, 1.4, SAND]];
+/** The walls between the bays beside the lean-to, from the back to the front: two blocks high, then one. */
+const WALLS = [[[-9.3, -1.6], [-11.3, 4.3]], [[-6, -1.1], [-7.7, 6]], [[-0.8, -1.2], [-0.2, 6.6]], [[3.6, -1.2], [3.9, 6.3]], [[7.2, -1.3], [7.7, 5.9]]];
+const between = ([ax, az], [bx, bz], t) => [ax + (bx - ax) * t, az + (bz - az) * t];
+const plank = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [((a[1] - b[1]) / l) * 0.25, ((b[0] - a[0]) / l) * 0.25]; return [[a[0] - n[0], a[1] - n[1]], [b[0] - n[0], b[1] - n[1]], [b[0] + n[0], b[1] + n[1]], [a[0] + n[0], a[1] + n[1]]]; };
+const HEAPS = [[...bay(L / 6, 2.4), 2, 1.3, SOIL], [...bay(L / 2, 2.2), 1.9, 1.1, GRAVEL], [...bay((5 * L) / 6, 2.3), 2, 1.4, SOIL], [-8.5, 1.6, 1.3, 0.9, SOIL], [-3.6, 2.4, 2.3, 1.5, GRAVEL], [1.6, 1.6, 1.8, 1.4, SAND], [5.6, 1.4, 1.5, 1.2, SAND]];
 const STORE = [[-71, -4.4], [-57.2, -10.3], [-55.1, -5.4], [-68.9, 0.6]]; // the map's outline, its long side to the yard third
 const SHED = rect(10.8, 22.8, -4, 2);
 /** Middle, length, width, degrees from east towards south, colour. */
-const BOXES = [[26.3, 7.2, 5.6, 2.3, 52, GREEN], [27.2, 13.4, 5.2, 2.3, 52, RED], [-11.8, 18, 5, 2.2, 66, RED], [-9.3, 17, 5, 2.2, 66, DARK]];
+const BOXES = [[26.5, 7.45, 5, 2.3, 52, GREEN], [27.5, 13.75, 5, 2.3, 52, RED], [-11.8, 18, 5, 2.2, 66, RED], [-9.3, 17, 5, 2.2, 66, DARK]];
 const ringOf = ([x, z, l, w, deg]) => { const c = Math.cos((deg * Math.PI) / 180), s = Math.sin((deg * Math.PI) / 180); return rect(-l / 2, l / 2, -w / 2, w / 2).map(([a, b]) => [x + a * c - b * s, z + a * s + b * c]); };
 const round = ([x, z, r]) => Array.from({ length: 8 }, (_, i) => [x + Math.cos((i * Math.PI) / 4) * r * 0.8, z + Math.sin((i * Math.PI) / 4) * r * 0.8]);
 
 export default [{
   name: 'Östra kyrkogården, works yard', at: [2277, -861], origin: [2340, -856], heading: 0, door: [0, 8], gates: false,
-  solids: [SHED, ...BOXES.map(ringOf)], fences: [...SLABS, ...HEAPS.map(round)], build,
+  solids: [SHED, ...BOXES.map(ringOf)], fences: [...SLABS, ...WALLS.map((w) => plank(...w)), ...HEAPS.map(round)], build,
 }];
 
 function build(p, f, drop, ground) {
   const low = (ring) => Math.min(...ring.map((v) => ground(...v)));
   store(f, low(STORE), Math.max(...STORE.map((v) => ground(...v))));
   for (const ring of SLABS) { const y = low(ring); p.prism(ring, y - 0.4, y + HIGH, CONCRETE, CONCRETE); }
-  for (const [x, z, r, h, hex] of HEAPS) p.lathe([[r * 1.1, -0.3], [r, 0], [r * 0.62, h * 0.52], [r * 0.25, h * 0.9], [0.01, h]], 14, hex, x, ground(x, z), z);
+  for (const [a, b] of WALLS) for (const [from, to, high] of [[0, 1, 0.8], [0, 0.55, 1.6]]) {
+    const n = Math.round(5 * (to - from));
+    for (let i = 0; i < n; i++) { // block by block: the joints show
+      const at = (k) => between(a, b, from + ((to - from) * k) / n), ring = plank(at(i + 0.01), at(i + 0.99)), y = Math.min(...plank(a, b).map((v) => ground(...v)));
+      p.prism(ring, high > 1 ? y + 0.8 : y - 0.5, y + high - 0.015, CONCRETE, CONCRETE);
+    }
+  }
+  for (const heap of HEAPS) pile(f, heap, ground);
   // The lean-to: posts along the open side, a back wall of boards, one slope towards the yard.
   const y = low(SHED), [x0, x1, z0, z1] = [SHED[0][0], SHED[1][0], SHED[0][1], SHED[2][1]], T = y + 3.4, B = y + 2.7;
   p.box(x1 - x0 - 0.04, T - y + 0.5, 0.15, POST, (x0 + x1) / 2, (T + y - 0.3) / 2, z0 + 0.1);
@@ -40,6 +51,20 @@ function build(p, f, drop, ground) {
   for (const b of BOXES) { // open tipping containers: filled to just under the rim
     const ring = ringOf(b), g = low(ring), hex = b[5];
     p.prism(ring, g + 0.15, g + 1.5, hex, DARK); f.band(ring, g + 1.45, g + 1.75, 0.08, hex); f.band(ring, g + 0.2, g + 0.35, 0.06, hex);
+  }
+}
+
+/** A tipped heap: a cone with a soft top and an uneven slope. */
+function pile(f, [x, z, r, h, hex], ground) {
+  const y = ground(x, z), N = 18, LEVELS = [[1.12, -0.25], [0.95, 0.04], [0.72, 0.34], [0.48, 0.66], [0.24, 0.91], [0.08, 1]];
+  const at = (i, k) => {
+    const a = ((i % N) / N) * Math.PI * 2, [out, up] = LEVELS[k], rough = 1 + 0.09 * Math.sin(a * 3 + x) + 0.05 * Math.sin(a * 7 + k * 1.7 + z);
+    return [x + Math.cos(a) * r * out * rough, y + h * up * (1 + 0.07 * Math.sin(a * 5 + k * 2.3)), z + Math.sin(a) * r * out * rough];
+  };
+  for (let i = 0; i < N; i++) {
+    const a = ((i + 0.5) / N) * Math.PI * 2, n = [Math.cos(a) * h, r, Math.sin(a) * h];
+    for (let k = 0; k + 1 < LEVELS.length; k++) { f.tri(hex, at(i, k), at(i + 1, k), at(i + 1, k + 1), n); f.tri(hex, at(i, k), at(i + 1, k + 1), at(i, k + 1), n); }
+    f.tri(hex, at(i, LEVELS.length - 1), at(i + 1, LEVELS.length - 1), [x, y + h * 1.02, z], [0, 1, 0]);
   }
 }
 
