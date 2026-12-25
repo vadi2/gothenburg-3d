@@ -5,6 +5,7 @@ import { distSqToSegment, ringBounds } from './geo.js';
 export const RISE = 0.15, TREAD = 0.35, LEAST = 0.25; // m up and along for each step as a rule, m of a tread where the hill is very steep
 const EVERY = 0.05, LANDING = 1.2, TURN = 0.15;       // m between two looks at the ground, m that a level must last to be a landing, radians that make a corner
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
+const KINK = 0.15;                                    // m between two points of the map that are one: a turn that short is a slip of the pen
 const DIP = 0.35;                                     // m the way must go down again before the stair does too
 const LOST = 3;                                       // m of a stair we would rather lay partly on a street than lose
 const HAIRPIN = 2;                                    // radians: a line that turns back like this is two stairs
@@ -14,7 +15,7 @@ const SOUND = { rise: 0.32, bury: 0.15, side: 0.6, end: 0.45, lead: 1.5 }; // m 
 /** Line p ([x, z, x, z, ...]) by metres: { length, at(s) -> [x, z, nx, nz] with n to the right, as long as a mitre needs, corners: [{ s, turn }] }. */
 export function wayOf(p) {
   const pts = [];
-  for (let i = 0; i < p.length; i += 2) if (!pts.length || Math.hypot(p[i] - pts.at(-1)[0], p[i + 1] - pts.at(-1)[1]) > 0.05) pts.push([p[i], p[i + 1]]);
+  for (let i = 0; i < p.length; i += 2) if (!pts.length || Math.hypot(p[i] - pts.at(-1)[0], p[i + 1] - pts.at(-1)[1]) > KINK) pts.push([p[i], p[i + 1]]);
   const n = pts.length - 1, from = [0], ux = [], uz = [];
   for (let i = 0; i < n; i++) {
     const dx = pts[i + 1][0] - pts[i][0], dz = pts[i + 1][1] - pts[i][1], l = Math.hypot(dx, dz);
