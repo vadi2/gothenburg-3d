@@ -109,6 +109,15 @@ float limbsHide(vec3 at, vec3 n, vec3 atRest, vec3 nRest) {
 const NO_PHOTO = { uniforms: {}, glsl: `struct Photo { vec3 tint; vec2 tilt; }; const float photoOn = 0.0;
   Photo denimLoose(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }` };
 
+// The photos of clothes are smooth: here are the threads. No two are equally thick, so warp and weft show as short streaks, the warp more on
+// trousers; wool and cotton are a little mottled besides. In: millimetres of cloth. Out: -1 to 1.
+const WEAVE = /* glsl */`
+  float threadHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+  float threads(vec2 p) { vec2 i = floor(p), f = p - i; f *= f * (3.0 - 2.0 * f); return mix(mix(threadHash(i), threadHash(i + vec2(1, 0)), f.x), mix(threadHash(i + vec2(0, 1)), threadHash(i + 1.0), f.x), f.y); }
+  float weave(vec2 mm, float warp) {
+    return (threads(mm * vec2(0.42, 0.035)) - 0.5) * (0.7 + 0.5 * warp) + (threads(mm * vec2(0.035, 0.42) + 71.0) - 0.5) * (0.9 - 0.4 * warp) + (threads(mm * 0.23 + 37.0) - 0.5) * 0.7;
+  }`;
+
 /** Of the light from all around, how much gets under a chin or a crossed arm. Bright things light each other there, which keeps skin from turning grey. */
 const AROUND = /* glsl */`
   vec3 open_ = vec3(1.0 - (eyeball ? 0.0 : vHidden)), skin_ = diffuseColor.rgb;
@@ -185,7 +194,7 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
       ${photo.glsl}
       ${KIT_FRAGMENT}`)
       .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
-      float bareSkin, cloth_; ${fine ? FINE : ''}`)
+      float bareSkin, cloth_, woven = 0.0; ${rich ? '' : WEAVE} ${fine ? FINE : ''}`)
       .replace('#include <map_fragment>', `
         float grain = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
         if (vScan.y > 0.005 && grain < vScan.y) discard;
@@ -215,6 +224,9 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
         cloth_ = !kit && vEye.x <= 0.5 && (vMapUv.x < 0.6667${fine ? ' || fineIn(fineShirt)' : ''}) ? (1.0 - bareSkin)${darkHands ? ' * (1.0 - smoothstep(0.3, 0.6, vHand) * smoothstep(1.15, 1.4, photo.r / max(photo.g, 0.001)))' : ''} : 0.0; // the back of a dark hand has the hue of brown cloth; a black cuff is less red
         float dark = max(dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.002);
         if (dark < 0.11) photo.rgb = mix(photo.rgb, mix(vec3(dark), photo.rgb, 0.25 + 0.75 * smoothstep(0.003, 0.05, dark)) * pow(0.11 / dark, 0.42), cloth_); // the hue of what is nearly black says little
+        ${rich ? '' : `float hue = distance(photo.rg / max(photo.r + photo.g + photo.b, 0.001), uSkin); // surer than bareSkin, whose edge is ragged on a shaded arm
+        float seen = cloth_ * max(smoothstep(0.05, 0.09, hue), 1.0 - smoothstep(0.3, 0.5, dark / uLum.z)) * (1.0 - smoothstep(0.0025, 0.007, length(fwidth(vViewPosition)))) * step(0.13, vScan.x)${darkHands ? ' * (1.0 - vHand)' : ''}; // not on shoes
+        if (seen > 0.0) { float legs = step(vScan.x, 0.95); woven = seen * weave(vMapUv * 3100.0, legs) * (0.62 + 0.38 * legs); photo.rgb *= 1.0 + 0.3 * woven; }`}
         bool eyeball = vEye.x > 0.5;
         if (eyeball) { bareSkin = 0.0; ${fine ? '' : 'photo.rgb *= mix(1.0, 0.45, smoothstep(0.1, 0.55, vEye.y)); // the shadow of the upper lid and the lashes, which Blender has put into its pictures'}
         }
@@ -230,7 +242,7 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${AROUND}${fine ? '' : BODY_LIGHT(rich)}`)
       .replace('#include <normal_fragment_maps>', !rich ? `
         if (!kit) { // no map of the folds here: the photo is darker where cloth lies deeper
-          float h = dot(sqrt(photo.rgb), vec3(0.33)) * 0.012 * (1.0 - smoothstep(0.004, 0.012, length(fwidth(vViewPosition)))) * (vMapUv.x > 0.6667 ? 0.35 : 1.0);
+          float h = dot(sqrt(photo.rgb), vec3(0.33)) * 0.012 * (1.0 - smoothstep(0.004, 0.012, length(fwidth(vViewPosition)))) * (vMapUv.x > 0.6667 ? 0.35 : 1.0) + 0.0003 * woven;
           vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), a = cross(py, normal), b = cross(normal, px);
           float det = dot(px, a); vec3 slope = sign(det) * (dFdx(h) * a + dFdy(h) * b);
           slope /= max(abs(det), 1e-12); normal = normalize(normal - slope / max(1.0, length(slope) * 1.6)); // no steeper than folds are
