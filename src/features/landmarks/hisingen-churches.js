@@ -12,8 +12,8 @@ import { mid } from './on-wall.js';
 
 const flat = (hex) => paint(hex, 0);
 const WHITE = flat('#d9d8d2'), CONCRETE = flat('#cfcec6'), PATINA = paint('#9dbfaf', 'copper'), VERDIGRIS = flat('#7fa293'), FASCIA = flat('#56655f'), YELLOW = paint('#c9b78f', 'brick'), POST = flat('#2c2a28'), FOOT = flat('#a9a7a0');
-const SHEET = flat('#72787c'), STEEL = flat('#8b8d8c'), BELL = paint('#5e7d6e', 'bronze'), BOARD = flat('#c9cbc6'), LATTICE = flat('#1f1e1d'), MOSAIC = ['#4b4f52', '#64696a', '#3f6f72', '#7f8587', '#3d4f6e'].map(flat);
-const BLACK = flat('#41464a'), GAP = flat('#272a2d'), RIBBED = flat('#53575c'), RIB = flat('#3f4246'), RENDER = flat('#8d8f90'), DOOR_RED = flat('#a2452f'), RAW = flat('#878075'), PALE_SHEET = flat('#7a838a'), CLADDING = flat('#666b6e');
+const SHEET = flat('#72787c'), STEEL = flat('#8b8d8c'), BELL = paint('#5e7d6e', 'bronze'), BOARD = flat('#c9cbc6'), LATTICE = flat('#1f1e1d'), MOSAIC = ['#4c5054', '#64696a', '#3f6f72', '#7f8587', '#3d4f6e'].map(flat);
+const BLACK = flat('#41464a'), GAP = flat('#272a2d'), RIBBED = flat('#53575c'), RIB = flat('#3f4246'), RENDER = flat('#8d8f90'), DOOR_RED = flat('#a2452f'), RAW = flat('#878075'), PALE_SHEET = flat('#7a838a'), CLADDING = flat('#676c71');
 const [GREYS, SANDS] = [['#7b7a79', '#747679', '#82807d'], ['#908677', '#8b847c', '#83776d']].map((tones) => tones.map((hex) => paint(hex, 'paving'))), PALE_FLAGS = paint('#8d887f', 'paving');
 const WHITE_BRICK = paint('#d5d3ca', 'brick'), SLATE = paint('#504d4b', 'slate'), WOOD = flat('#6e4a3c'), BRICK = paint('#4a3a35', 'brick'), GLASS_BLOCK = paint('#5d6c70', 'pane');
 
