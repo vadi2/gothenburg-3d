@@ -15,7 +15,7 @@ const BY_HAND = [
   [2569, 4431.1], [2561, 4492.5], [2545, 4400.2], // shops and the parking deck at the southern edge: where they were, now on the ground
   [2746.3, 4382.9], [2754, 4413.4], [3045.9, 4444.2], // a white hall and an office there: the same
   [2121.9, 3849.7], // a villa at Krokslätt: past the shed that stood before its door
-  [2434.2, 2276], [2451.3, 2272], [2466.6, 2271.3], [2484.1, 2272.9], // the long house in Kallebäck: at the end of its paved ways, between the balconies
+  [2434.2, 2276], [2451.3, 2272], [2466.6, 2271.3], [2485.8, 2272.8], // the long house in Kallebäck: at the end of its paved ways, between the balconies
   [2542.8, 4080.4], [2523.8, 4025.1], // the school at Krokslätts Fabriker: two free walls, not the one behind the glazed restaurant
 ];
 

@@ -4,13 +4,14 @@
 // and a table and a parasol in the yard of the home in Överås, 2442, 790: yards/overas-home.js.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { FREE_STAIR } from '../buildings/districts/kalleback-hill.js';
 import { corners } from '../yards/kalleback-court.js';
 import { GROWING } from '../yards/court-rows.js';
 import { BEDS, CABINS, CONTAINERS, GOODS, HEAPS, SITE } from '../yards/kalleback-site.js';
 import { PARASOL, SEAT, TABLE } from '../yards/overas-home.js';
 import { goods, KINDS, models } from './terrain-yards.js';
 
-const { BoxGeometry, Color, ConeGeometry, Float32BufferAttribute, InstancedMesh, Mesh, MeshLambertMaterial, Object3D } = THREE;
+const { BoxGeometry, Color, ConeGeometry, Float32BufferAttribute, InstancedMesh, Mesh, MeshLambertMaterial, Object3D, Quaternion, Vector3 } = THREE;
 
 const BOARDS = '#b3a88f', GRAVEL = ['#7c776b', '#756c5d'], CABIN = '#bdbeb8', STEEL = '#777b7d', BLOCKS = '#6f675c', RUST = '#8b5a3c', SOIL = '#5f5143', PLANKS = '#a08a68', LINEN = '#e9e7e0', WICKER = '#4d443c';
 const PIECE = 2.4, HIGH = 2; // m, of the hoarding
@@ -33,11 +34,16 @@ export default {
       ctx.addCollider(Float64Array.from(ring.flat()), 'landmark');
       return [Math.min(...ground), Math.max(...ground)];
     };
-    /** Whole ones off terrain-yards.js, in its worn paint: [x, y, z, turn, colour]. */
+    ctx.addCollider(Float64Array.from(FREE_STAIR.ring, (v, i) => (i % 2 ? -v : v)), 'building');
+    /** Whole ones off terrain-yards.js, in its worn paint: [x, y, z, turn, colour, 1 to lean as the ground does]. */
     const model = models(THREE), paint = goods(THREE, 1200);
     const put = (name, shape, places) => {
-      const mesh = new InstancedMesh(shape, paint, places.length), at = new Object3D();
-      for (const [i, [x, y, z, turn, colour]] of places.entries()) { at.position.set(x, y, z); at.rotation.y = turn; at.updateMatrix(); mesh.setMatrixAt(i, at.matrix); mesh.setColorAt(i, new Color(colour)); }
+      const mesh = new InstancedMesh(shape, paint, places.length), at = new Object3D(), UP = new Vector3(0, 1, 0), lean = new Quaternion(), n = [0, 1, 0];
+      for (const [i, [x, y, z, turn, colour, leans]] of places.entries()) {
+        at.position.set(x, y, z); at.rotation.set(0, turn, 0);
+        if (leans && ctx.terrain) { ctx.terrain.normalAt(x, z, n, 0); at.quaternion.premultiply(lean.setFromUnitVectors(UP, new Vector3(...n))); }
+        at.updateMatrix(); mesh.setMatrixAt(i, at.matrix); mesh.setColorAt(i, new Color(colour));
+      }
       mesh.name = name;
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.computeBoundingSphere();
@@ -67,8 +73,8 @@ export default {
       ctx.addCollider(Float64Array.from({ length: 16 }, (_, k) => (k % 2 ? z - 0.6 * reach * Math.sin((k >> 1) * Math.PI / 4) : x + 0.6 * reach * Math.cos((k >> 1) * Math.PI / 4))), 'landmark');
     }
     for (const [kind, places] of Object.entries(GOODS)) put('skar-works-yard-' + kind, model[kind], places.map(([x, z, rot, colour = '#ffffff']) => {
-      const { hx, hz } = KINDS[kind], [low, high] = stand(x, z, rot, 2 * hx, 2 * hz);
-      return [x, (low + high) / 2 - 0.03, z, rot, colour];
+      stand(x, z, rot, 2 * KINDS[kind].hx, 2 * KINDS[kind].hz);
+      return [x, ctx.heightAt(x, z) - 0.03, z, rot, colour, 1];
     }));
     const boxes = CONTAINERS.map(([x, z, rot, colour]) => { // on a slope partly dug in, partly on blocks
       const [low, high] = stand(x, z, rot, 6.06, 2.44), foot = Math.max(low + 0.35 * (high - low), high - 0.7);

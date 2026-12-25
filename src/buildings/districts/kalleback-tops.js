@@ -2,7 +2,7 @@
 // Read off the city's aerial photo of 2025, the levels off its survey of roofs and the length of the shadows; see docs/reference/kalleback.md.
 import { FRESH } from '../styles.js';
 
-export const MINT = '#a5d6ba'; // the green sheet of three slabs
+export const MINT = '#b0d6c1'; // the green sheet of three slabs
 const OUT = 0.04; // the upper walls stand this far outside those below, in metres, so that the two don't flicker
 
 /** A tower seen from the air: its corners north-west, north-east and south-west, [x east, z south] in metres. Points on it are [along the north side, down the west side], from 0 to 1. */
@@ -37,7 +37,7 @@ const lifts = (nw, ne, sw, h, at) => at.map((a) => roof(nw, ne, sw).box(a, 0.07,
 
 /** The slabs under green sheet: two broad lift houses and a narrow one between them in the same sheet, `at` these parts of the length and the depth; `vents`: grey boxes along the north side. */
 const green = (nw, ne, sw, h, at, vents = []) => [
-  ...at.map(([u0, v0, u1, v1]) => roof(nw, ne, sw).box(u0, v0, u1, v1, h + 2.2, MINT, MINT, blind(MINT))),
+  ...at.map(([u0, v0, u1, v1]) => roof(nw, ne, sw).box(u0, v0, u1, v1, h + 2.2, MINT, MINT, { deck: MINT, ...blind(MINT) })),
   ...vents.map((u) => roof(nw, ne, sw).box(u, 0.05, u + 0.065, 0.36, h + 1.6, '#8b8583', '#77706e', blind('#8b8583'))),
 ];
 

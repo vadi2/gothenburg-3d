@@ -27,13 +27,13 @@ export const HEAPS = [[2581.1, 3007, 6, 3], [2567.1, 3043.8, 8, 3.4], [2583.8, 3
   [2160.3, 1800.5, 3.5, 1.6], [2164.6, 1802, 2.5, 1.2], [2154.8, 1807, 2, 1.1]]; // the last three in the works yard at 2170, 1800; x, z, how far it reaches, height
 export const CONTAINERS = [[2502.5, 2947.4, -1.23, '#40596a'], [2504.8, 2954, -1.23, '#6d3c32'], [2507.1, 2960.6, -1.23, '#40596a'], [2525.7, 2956.2, 0.3, '#40596a'], [2544.4, 3025.4, 1.45, '#40596a'], [2555.2, 3017, 1.45, '#6d3c32'], [2552.8, 3031.5, 0.05, '#6d3c32'], [2567.1, 3014, 1.85, '#b9bab6'],
   [2146.5, 1769.7, -0.29, '#8b8c86'], [2155.4, 1771.6, -0.29, '#9a907c'], [2153, 1788, -0.52, '#8b8c86'], [2160.4, 1791.9, -0.52, '#8b8c86'], [2198.8, 1812.4, 0.24, '#6fa3bf'], [2205.8, 1808.6, 0.24, '#5d86a3'], [2218.6, 1787, 1.4, '#3f6f8f']]; // and the works yard // x, z, turn, colour. The first three stand across on the photo, where the map has a way
-/** Goods in the works yard, by the names of the models in features/terrain-yards.js: x, z, turn, colour. Along the drive a pack of planks and three skips, the rest between the heaps and the hall. What lies there is a guess from the shapes in the photo. */
+/** Goods in the works yard, by the names of the models in features/terrain-yards.js: x, z, turn, colour. Along the drive a pack of planks and three skips, the rest between the heaps and the hall. In the photo the row lies 3 m further north, where the game's ground is a steep bank. What lies there is a guess from the shapes in the photo. */
 export const GOODS = {
-  timber: [[2129.6, 1762.6, 1.31, '#b79a68']],
-  skip: [[2133.8, 1763.4, -0.26, '#4f8a78'], [2136.6, 1764.2, -0.26, '#b0603c'], [2139.5, 1764.9, -0.26, '#4f8a78']],
+  timber: [[2131.4, 1766.2, 1.31, '#b79a68']],
+  skip: [[2135.8, 1766.6, -0.26, '#4f8a78'], [2138.5, 1767.3, -0.26, '#b0603c'], [2141.2, 1768, -0.26, '#4f8a78']],
   pallets: [[2152.2, 1796.4, 0.3], [2153.4, 1796.9, 0.35], [2155, 1797.3, 0.2], [2169.6, 1805.2, 1.3], [2171, 1804.7, 1.3]],
   stones: [[2154.2, 1798.8, 0.3], [2155.5, 1799.2, 0.3]],
-  pipes: [[2151.2, 1799.4, 0.3]], drum: [[2157.3, 1796.8, 1.1], [2158.6, 1797.4, 0.8]],
+  pipes: [[2151.2, 1799.4, 0.3]], drum: [[2157.3, 1796.8, 1.1], [2159, 1797.7, 1.1]],
 };
 export const CABINS = [2531.2, 2972.5, -1.29]; // x, z, turn: two floors, 23 by 8 m
 /** Raised beds: their middle line, and how wide. */

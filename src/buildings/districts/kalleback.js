@@ -3,7 +3,7 @@
 // see docs/reference/kalleback.md, also for what is a guess.
 import { LAMELLA, LANDSHOVDING, WOOD } from '../styles.js';
 import { MINT, TOPS } from './kalleback-tops.js';
-import { settleHouses } from './settle.js';
+import { keepDecks, settleHouses } from './settle.js';
 
 const WHITE = '#dfe0db', GOLD = '#a09371', ZINC = '#464b4e', CONCRETE = '#a19f99', COPPER = '#9cc3b4', TAR = '#4f5558';
 const SOUTH = [0, -1], WEST = [-1, 0];
@@ -33,9 +33,9 @@ export const LOOKS = {
   kalSlabMiddle: pale,
   kalSlabSouth: pale,
   kalSlabEven: { ...pale, balcony: even(GLAZED) },
-  kalGreenRoof: slab('#b09a78', WHITE, { felt: MINT, cap: MINT, balcony: even(WHITE) }),
-  kalGreenRoofJogs: slab('#b09a78', WHITE, { felt: MINT, cap: MINT }),
-  kalGreenRoofRed: slab('#b09a78', '#a8695c', { felt: MINT, cap: MINT, balcony: even('#a8695c') }),
+  kalGreenRoof: slab('#b09a78', WHITE, { deck: [MINT], cap: MINT, balcony: even(WHITE) }),
+  kalGreenRoofJogs: slab('#b09a78', WHITE, { deck: [MINT], cap: MINT }),
+  kalGreenRoofRed: slab('#b09a78', '#a8695c', { deck: [MINT], cap: MINT, balcony: even('#a8695c') }),
   kalStudents: { style: LAMELLA, walls: ['#d6d2c6'], roof: 'flat', cap: '#c9cbc8', plain: 1 },
   kalRedTower: redTower,
   kalRedTowerNorth: redTower,
@@ -146,4 +146,8 @@ const HOUSES = {
 for (const look in TOPS) LOOKS[look] = { noPlant: 1, cap: LOOKS[look].walls[0], ...LOOKS[look], tower: TOPS[look].tower };
 const ALL = Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => (TOPS[look] ? [x, z, look, TOPS[look].h, 1] : [x, z, look])));
 
-export const settle = (buildings) => settleHouses(buildings, ALL, LOOKS);
+export function settle(buildings) {
+  const count = settleHouses(buildings, ALL, LOOKS);
+  keepDecks(buildings, LOOKS, /^kalGreenRoof/);
+  return count;
+}
