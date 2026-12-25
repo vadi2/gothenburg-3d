@@ -28,11 +28,11 @@ const WINGS = { corner: [[[-626.8, 1406.1], [-624.8, 1402.5], [-621.5, 1402.5], 
 
 /* The fronts. lower, upper: walls; band: top of the ground floor; storey: height of each of the five floors above it; ts: middles of the windows from the left, [middle, width] for wide ones; stack: [middle, width] of the
  * balconies on the four upper floors; low: the ground floor, [middle, width, what]. */
-const H1 = { band: 3.9, storey: 3.12, lower: brick('#b98f5c'), upper: brick('#bdbcb0'), rim: brick('#c3a262'), bands: brick('#c3a262'), sash: flat('#33302c'), foot: PALE, roof: sheet('#87767b'), w: 0.85, arch: 0.2, stack: [7.4, 3.6], closed: sheet('#4b4a4c'), quoins: true };
+const H1 = { band: 3.9, storey: 3.12, lower: brick('#b39668'), upper: brick('#bdbcb0'), rim: brick('#bfa673'), bands: brick('#bfa673'), sash: flat('#33302c'), foot: PALE, roof: sheet('#87767b'), w: 0.85, arch: 0.2, stack: [7.4, 3.6], closed: sheet('#4b4a4c'), quoins: true };
 const H2 = { band: 4, storey: 3, lower: plaster('#a8663f'), upper: plaster('#d3cba9'), rim: brick('#8d5244'), sash: flat('#6a3128'), foot: PALE, roof: sheet('#8c6a58'), w: 0.85, arch: 0.34, stack: [9.1, 3.8], frieze: true };
-const H3 = { band: 4, storey: 3, lower: brick('#93714f'), upper: brick('#a07c55'), rim: brick('#87523f'), sash: flat('#5a3a30'), foot: STONE, roof: sheet('#94715c'), w: 0.9, arch: 0.22, stack: [10.2, 3.8], closed: sheet('#7b7d7e') };
-const H4 = { band: 4.4, storey: 3.1, lower: paint('#8f6f5c', 'rubble'), upper: brick('#8d6c49'), rim: brick('#bd9a5e'), sash: flat('#35322e'), foot: STONE, roof: sheet('#b57550'), w: 0.8, arch: 0.4, stack: [7.4, 3.8], closed: sheet('#8d867b'), quoins: true };
-const H5 = { band: 3.7, storey: 3.13, lower: brick('#a3795b'), upper: brick('#ad8152'), rim: brick('#8b4f3e'), bands: null, sash: flat('#5f352c'), foot: STONE, roof: sheet('#8f7672'), w: 0.9, arch: 0.24, closed: sheet('#9b958a'), ledges: true };
+const H3 = { band: 4, storey: 3, lower: brick('#8b7259'), upper: brick('#988066'), rim: brick('#87523f'), sash: flat('#5a3a30'), foot: STONE, roof: sheet('#94715c'), w: 0.9, arch: 0.22, stack: [10.2, 3.8], closed: sheet('#7b7d7e') };
+const H4 = { band: 4.4, storey: 3.1, lower: paint('#8f6f5c', 'rubble'), upper: brick('#88705a'), rim: brick('#b8a076'), sash: flat('#35322e'), foot: STONE, roof: sheet('#b57550'), w: 0.8, arch: 0.4, stack: [7.4, 3.8], closed: sheet('#8d867b'), quoins: true };
+const H5 = { band: 3.7, storey: 3.13, lower: brick('#9b7c66'), upper: brick('#a38666'), rim: brick('#8b4f3e'), bands: null, sash: flat('#5f352c'), foot: STONE, roof: sheet('#8f7672'), w: 0.9, arch: 0.24, closed: sheet('#9b958a'), ledges: true };
 
 const AXES1 = [1, 2.8, 4.85, 6.2, 8.1, 9.65, [12, 1.9], [16.8, 1.9], 19.15, 20.7, 22.6, 23.95, 26, 27.8], AXES2 = spread(0.2, 15.9, 9);
 // Ground floors leave room for the passages of the map: 7.8 to 10.2 m along the first front, 10.8 to 13.1 in the cream house, 4.4 to 6.7 in the tan one, 1.4 to 3.7 in the one over rough stone.
@@ -131,7 +131,7 @@ function square(p, f, drop) {
 }
 
 /* ---------- the corset factory ---------- */
-const GOLD = brick('#c8ad74'), CLAY = brick('#9c5c45'), GREEN = sheet('#9cc4b0'), FRAME = flat('#607368'), ROCK = paint('#5d5952', 'rubble'), CAP = paint('#77736b', 'granite');
+const GOLD = brick('#c8b488'), CLAY = brick('#946350'), GREEN = sheet('#9cc4b0'), FRAME = flat('#607368'), ROCK = paint('#6c675e', 'rubble'), CAP = paint('#77736b', 'granite');
 const MAIN = ringOf([[-624.35, 1341.8], [-604.1, 1313.9], [-613.5, 1307.1], [-616.15, 1310.75], [-626.1, 1303.5], [-630.8, 1309.9], [-634, 1307.6], [-642.3, 1318.8], [-639.4, 1320.9], [-644.2, 1327.4]]);
 const APSE = ringOf([[-616.15, 1310.75], [-613.5, 1307.1], [-614.3, 1304.9], [-616.9, 1303.6], [-619.4, 1304.7], [-620.2, 1306.4], [-620, 1307.9]]), PORCH = ringOf([[-624.35, 1341.8], [-623.4, 1342.5], [-619.4, 1337], [-620.35, 1336.3]]);
 // Heights over the ramp at the porch: ledges below the first and the second row of windows and below the blind panels, underside of the cornice, top.
@@ -199,9 +199,9 @@ function terrace(p, f, drop) {
   // Its top follows the ramp, and is level round the corner.
   const top = (t) => Math.min(high, Math.max(p.ground(...off(at(street, t), street.n, -2.8)), p.ground(...off(at(street, t), street.n, -4))) + 0.3), n = Math.round(street.len / 2), T = (i) => (street.len * i) / n;
   const ys = Array.from({ length: n + 1 }, (_, i) => top(T(i))); for (let i = 1; i <= n; i++) ys[i] = Math.max(ys[i], ys[i - 1]); ys[n] = high;
-  const depth = (t) => (t > street.len - 12 ? 2.7 : 1 + (1.7 * t) / (street.len - 12)), piece = (e, t0, t1, y0, y1) => {
+  const deep = (q, e) => Math.min(-drop, p.ground(...off(q, e.n, 0.15)) - 1, p.ground(...off(q, e.n, 1)) - 1), depth = (t) => (t > street.len - 12 ? 2.7 : 1 + (1.7 * t) / (street.len - 12)), piece = (e, t0, t1, y0, y1) => {
     const [a, b] = [at(e, t0), at(e, t1)], out = (q, d) => off(q, e.n, d), N = [e.n[0], 0.05, e.n[1]];
-    f.quad(ROCK, V(out(a, 0.15), -drop), V(out(b, 0.15), -drop), V(b, y1 - 0.2), V(a, y0 - 0.2), N);
+    f.quad(ROCK, V(out(a, 0.15), deep(a, e)), V(out(b, 0.15), deep(b, e)), V(b, y1 - 0.2), V(a, y0 - 0.2), N);
     f.quad(CAP, V(out(a, 0.1), y0 - 0.2), V(out(b, 0.1), y1 - 0.2), V(out(b, 0.1), y1), V(out(a, 0.1), y0), N); f.quad(CAP, V(out(a, 0.1), y0 - 0.2), V(out(b, 0.1), y1 - 0.2), V(b, y1 - 0.2), V(a, y0 - 0.2), [0, -1, 0]);
     f.quad(CAP, V(out(a, 0.1), y0), V(out(b, 0.1), y1), V(out(b, -0.45), y1), V(out(a, -0.45), y0), UP);
     const m = Math.max(1, Math.round((t1 - t0) / 0.16)), Y = (s) => y0 + (y1 - y0) * s, R = (s, y) => V(out(at(e, t0 + (t1 - t0) * s), -0.15), Y(s) + y);
@@ -215,5 +215,5 @@ function terrace(p, f, drop) {
   }
   const e1 = edge(street.b, corner), e2 = edge(corner, west); piece(e1, 0, e1.len, high, high); piece(e2, 0, e2.len, high, high);
   const end = off(at(street, street.len - 12), street.n, -2.7), lid = [at(street, street.len - 12), street.b, corner, west, ring[4], ring[5], end];
-  p.prism(lid, high - 1.6, high - 0.01, CAP, flat('#8a867e'));
+  p.prism(lid, high - 1.6, high - 0.01, CAP, paint('#8d8981', 'granite'));
 }

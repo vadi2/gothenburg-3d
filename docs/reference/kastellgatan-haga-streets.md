@@ -2,24 +2,27 @@
 
 For T47, beside [skanstorget.md](skanstorget.md) (the square seen from the hill) and [kommendantsangen.md](kommendantsangen.md) (age and material of each house, without colours). Source: photo set [skanstorget-report], the city's report on the square,
 2022, pages 21 to 25, spring, mostly in the shade of the street. **Seen** unless marked (w) written or (a) assumed. Colours are words: the photos are small and blue in the shade.
-Compared in Standard on f76e0151, Östra Skansgatan on 80e3921c; not in Cinematic. **In the game heights, roofs and the width of the streets are right; Kastellgatan and Skolgatan have walls of the wrong material, and Skansberget's foot is bare.**
+Compared in Standard on f76e0151, Östra Skansgatan on 80e3921c; not in Cinematic. **In the game heights, roofs and the width of the streets are right; Skolgatan has walls of the wrong material, and Skansberget's foot is bare. Kastellgatan is done (T47, 25 December).**
 
 ## Kastellgatan, downhill towards the square
 From -624,1360 facing yaw 37, and -664,1413 facing yaw 34.
-- **Left, the corset factory (-624,1323): pale yellow brick with thin red-brown stripes**, closer together lower down; ground floor all red-brown. Large windows with small green panes, some under round arches. The top floor has no windows towards the street corner but a tall blind arch with a pattern of bricks inside, and small squares under the eaves. In the game red brick with a few yellow bands, equal white windows, a grey plastered foot with a shop front and a gym's sign.
-- **It stands above the street on a wall of dark, rough stone**, about 4 to 6 m high (a), topped by an iron railing, with old trees and climbers over it. A paved ramp goes up to the house between this wall and a lower one. In the game the ramp is there, with a thin pale wall about as high as a person; no dark stone.
-- **Right, five to six floors of brick, a different one for each house**, four houses (a), uphill to downhill:
+- **Left, the corset factory (-624,1323): pale yellow brick with thin red-brown stripes**, closer together lower down; ground floor all red-brown. Large windows with small green panes, some under round arches. The top floor has no windows towards the street corner but a tall blind arch with a pattern of bricks inside, and small squares under the eaves.
+- **It stands above the street on a wall of dark, rough stone**, about 4 to 6 m high (a), topped by an iron railing, with old trees and climbers over it. A paved ramp goes up to the house between this wall and a lower one.
+- **Right, five floors of brick over a ground floor, a different brick for each house**, six houses, of which these four kinds were seen first, uphill to downhill:
   1. grey-white brick with yellow patterns and arches over a tan-brown brick ground floor with small shops and a pale stone foot;
   2. a pale house with red-brown window frames over a smooth red-brown ground floor, perhaps plaster (a);
   3. dark brown brick over a ground floor of rough red-brown stone, narrow windows in pairs under round arches;
   4. at the square, tan brick with flat arches in red.
-
-  They stand at -632,1404; -611,1379; -591,1350 and -572,1328; which is which is by their order in two photos (a).
 - **Balconies: dark steel, closed fronts of upright sheet, on slanting steel brackets**, one above the other in stacks, three to five high. Every house has at least one stack. They are what the eye meets first.
 - Street of patched asphalt; pavement on the right of cobbles between granite kerbs; cars parked nose to tail under the wall on the left.
 - The view ends in the white wooden row on the square, red roofs and a thin church spire. This is right in the game.
 
-In the game three of the four are cream plaster palaces with pediments over the windows and arched shop windows (-591,1350; -611,1379; -632,1404: `koPlaster`, `koPlasterDark` in `src/buildings/districts/kommendantsangen.js`); the one at the square is plain red-brown brick (`koCorner`). None has a balcony.
+**State since 25 December (T47):** the whole row, the factory, its porch and the wall of its terrace are a model, `src/features/landmarks/kastellgatan.js`. What building it showed:
+- **There are six fronts, not four.** From the square: the corner house (19 m), the one over rough stone (16.5 m), a third (18 m), tan brick with four closed grey balconies (16 m), cream with red-brown arches and open railings (16 m), grey-white brick with
+  yellow patterns (29 m). Each has five floors over a ground floor. The third shows only at an angle in the photos: its axes are assumed (a), of the same kind as its neighbour's.
+- Assumed as well: the fronts on Risåsgatan and on the square, the factory's back, all yards.
+- Still wrong, for T01: the ground. The street runs at 10 to 15 m and the ramp above it at 15 to 17 m, with an upright step between them of up to 6 m; the game has a slope 6 to 8 m wide there. The wall in the model therefore stands one metre nearer the street than the real one.
+- Left out: the arch-shaped sign at the end of the terrace, awnings, the wooden terraces of the cafés on the pavement, the old trees and climbers over the wall.
 
 ## The foot of Skansberget, towards the square
 From -548,1292 facing yaw 286.
