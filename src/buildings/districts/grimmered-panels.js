@@ -1,11 +1,5 @@
 // Solar panels on the villas of Grimmered south of z 3650 and round it, read by eye off the city's aerial photo of 2025.
-// [x, z of the middle of the house in metres, east and south, fields]. A field is `u0:u1,v0:v1` in metres from the middle of the house, u along its long side and v across it,
-// positive towards R and U of gables.js. Dark slopes that may only lie in the shade are left out.
-import { orientedBox } from '../shapes.js';
-import { towardsR } from '../gables.js';
-
-const PANEL = [1.05, 1.7], FILL = [0.97, 0.95]; // m, width and height of one panel; how much of a row and a column it takes
-
+// [x, z of the middle of the house in metres, east and south, fields in the frame of the house, see ../panels.js]. Dark slopes that may only lie in the shade are left out.
 export const PANELS = [
   [-4160, 3035, '-4.4:-2.3,-3.6:-0.5 2.3:4.4,-3.6:-0.5'],
   [-4105, 3474, '-5.6:-3.6,-4.4:-0.5 -2.3:2,-4:-1.5'],
@@ -64,13 +58,3 @@ export const PANELS = [
   [-4019, 4447, '-4.3:1.8,-3.8:-0.5 1.8:4.3,-1.8:-0.5'],
   [-3839, 4283, '-5.4:-0.3,-4.2:-0.6'],
 ];
-
-/** The fields of a house with the outline `ring`, in decimetres, as solar.js takes them. */
-export function panelsOf(text, ring) {
-  const box = orientedBox(ring.map((v) => v / 10)), [ax, ay] = towardsR(box);
-  const at = (u, v) => [box.cx + ax * u - ay * v, -(box.cy + ay * u + ax * v)], count = (size, one) => Math.max(1, Math.round(size / one));
-  return text.split(' ').map((field) => {
-    const [[u0, u1], [v0, v1]] = field.split(',').map((side) => side.split(':').map(Number));
-    return { at: [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)], rows: count(v1 - v0, PANEL[1]), cols: count(u1 - u0, PANEL[0]), fill: FILL };
-  });
-}

@@ -5,7 +5,7 @@ import { inside } from '../shapes.js';
 import { DISTRICTS } from '../../ui/map/districts.js';
 import { ROOFS } from './grimmered-roofs.js';
 import { EDGE } from './grimmered-edge.js';
-import { PANELS, panelsOf } from './grimmered-panels.js';
+import { PANELS } from './grimmered-panels.js';
 import { CLOSED } from './rows.js';
 import { settleHouses } from './settle.js';
 import { LAMELLA, STONE, WOOD } from '../styles.js';
@@ -146,8 +146,7 @@ export function settle(buildings, chance) {
     if (seen) b.rs = shapeOf(seen.roof); // the photo goes before what a program made of the roof
     b.gables = seen?.roof ?? readAt(roofs, x, z) ?? (beyond(x, z) && r.length > 8 && b.ro === 'pitched' ? 'W' : undefined);
     b.attic = 1;
-    const fields = readAt(panels, x, z);
-    if (fields) b.cells = panelsOf(fields, r);
+    b.solar = readAt(panels, x, z);
     let k = seen?.wall ?? readAt(colours, x, z) ?? (beyond(x, z) ? 'unseen' : 'white');
     const j = chance(b);
     if (k === 'unseen') k = j < 0.72 ? 'white' : j < 0.83 ? 'cream' : j < 0.88 ? 'yellow' : j < 0.94 ? 'red' : 'grey'; // about as many of each as among the others; no brick, and grey for the rarer ones
