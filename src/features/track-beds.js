@@ -176,8 +176,10 @@ function* build(ctx, photo) {
 
   /** What a tram viaduct is made of at a place. */
   function deckKind({ x, z }) {
-    if (!STREETLIKE.some(([a, b, r]) => Math.hypot(a - x, b - z) < r)) return BALLAST;
-    return places.at(x, z).some((s) => s.kind === RED && Math.hypot(s.x - x, s.z - z) < s.r) ? RED : ASPHALT;
+    const street = STREETLIKE.findIndex(([a, b, r]) => Math.hypot(a - x, b - z) < r);
+    if (street < 0) return BALLAST;
+    if (!places.at(x, z).some((s) => s.kind === RED && Math.hypot(s.x - x, s.z - z) < s.r)) return ASPHALT;
+    return street === 0 ? RED : FAINT; // the first is Marklandsgatan
   }
 
   /** The sections of a viaduct, with one more wherever ballast meets asphalt: on both tracks at the same place, however long their pieces are. */
