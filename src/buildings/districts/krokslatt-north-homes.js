@@ -107,13 +107,15 @@ export const LOOKS = {
   ] },
   // Where Eklandagatan's block ends in a point: steep tiles with dormers to the three streets, a flat top of mauve felt that goes on to the walls of the court.
   northTip: { ...EKLANDAGATAN.eklaRender, roof: 'flat', skirt: [4.4, 3.2, '#a58f92', 1], felt: '#c98452', clay: [0.76, 0.85], sheetBy: { col: '#a58f92', at: [[1249, 1362]] } },
+  // The clinic in the corner of Carlanderska's park, once a chapel: OpenStreetMap has its walls as brown brick, the photo a low pyramid of grey sheet.
+  northClinic: { style: LAMELLA, walls: ['#6f4a3a'], brick: 1, plain: 1, roof: 'hipped', pitch: 0.35, sheet: '#7d8286' },
   northPatio: { style: LAMELLA, walls: ['#ab7f55'], brick: 1, shut: 1, plain: 1, roof: 'flat', felt: '#b0aca4', cap: '#8a6a55', board: 0.9, noPlant: 1 },
 };
 
 // [x, z of the middle of the house, look], as in settle.js
 const HOUSES = [
   [1515, 1809, 'northSolarStreet'], [1481, 1805, 'northSolarSlope'], [1487, 1763, 'northPatio'], [1399, 1964, 'northTwin'], [1408, 1995, 'northTwinSouth'],
-  [1468, 1904, 'northPodium'], [1597, 1978, 'northLong'], [1635, 2044, 'northLongSouth'], [1468, 2190, 'northCommon'], [1243, 1349, 'northTip'],
+  [1468, 1904, 'northPodium'], [1597, 1978, 'northLong'], [1635, 2044, 'northLongSouth'], [1468, 2190, 'northCommon'], [1243, 1349, 'northTip'], [1261, 1728, 'northClinic'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

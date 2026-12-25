@@ -22,7 +22,7 @@ Numbers such as 53-2 stay with their row.
 **Whose row it is.** Since 25 December the ground is split among 24 sessions, and a row belongs to the session whose ground it lies on. Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
 - **T51:** 51-16, 51-19, 51-21 · **T59:** 51-2, 51-10, 59-2 to 59-8
 - **T52:** 52-18, 52-24 to 52-29 · **T60:** 60-2, 60-4 to 60-6 · **T61:** 61-1, 61-2, 61-5, 61-7, 61-10, 61-11, 61-16
-- **T53:** 53-23 to 53-32 · **T65:** 53-11, 65-8, 65-11 · **T62:** 62-1, 62-2, 62-9 · **T63:** 63-1, 63-2, 63-4 to 63-12
+- **T53:** 53-23 to 53-32 · **T65:** 65-8 · **T62:** 62-1, 62-2, 62-9 · **T63:** 63-1, 63-2, 63-4 to 63-12
 - **T54:** 54-8, 54-20, 54-23 to 54-27, 54-29 to 54-34 · **T64:** 64-2, 64-5 to 64-7, 64-9 to 64-14
 - **T55:** 55-14 to 55-20 · **T66:** 55-9, 66-1 to 66-5, 66-7, 66-8
 - **T56:** 56-23, 56-24, in 67-7 the villas from x 4500 east · **T67:** 56-7, 56-16, 56-20, 67-6, 67-11 · **T68:** 68-4, 68-12, 56-3, 56-21, 56-22; T67's is the asphalt yard in 68-6
@@ -111,9 +111,7 @@ The three houses that stood in the game and not in A (2228,182; 2346,27; 2945,60
 | 53-32 | The works yard at 1005,2575, x 975 to 1030, z 2550 to 2610, and the hall at 995,2815 | The yard is lawn with one narrow lane; 988,2597 has a black roof. The hall has a plain grey roof, with lawn round it. | The yard is asphalt all over, with goods, vans and cars; the roof is blue-grey like its neighbours'. The hall has solar cells over most of its roof; a fenced green ball court at 1020,2785. | A seen | from above |
 | 53-30 | Single roofs: the villa at 1665,2620; the blocks at 1840,2350 and 1770,2370; the new house at 1055,2370 | The villa: a dark red broken roof, lawn round it. The block: brown in the south-east, red elsewhere. 1770,2370 red all round. 1055,2370 flat and nearly white. | The villa: bright orange-red, hipped, with a round bay at each end, sand and paths round it. The block: bright orange in the south-east corner, 1865,2360; large rounded red dormers to the west; brown slopes to the tram. 1770,2370: pink-red in the north, the southern half orange to the street and brown to the court. 1055,2370: a dark blue-grey roof with a sloping edge (scaffolding still round it in A, a building site in A21). | A seen | from above |
 | 53-31 | The slabs at 1480,2920 and 1620,2950 | Plain blue-grey roofs. | Solar cells in fields over most of both, a few roof openings and a round stair top at 1626,2930. | A seen | from above |
-| 65-8 | The rows at x 1480 to 1660, z 2080 to 2300 | One long white shed and the green container in the oval yard, 1597,2223, are missing, and the small two-storey porches along the houses. | In the yard three long grey sheds and a green container; blue-grey porches against the houses. | A seen | from above |
-| 65-11 | The northern tip of the triangular block, 1240,1345, and the eastern row at 1415,1810 | The tip has a flat pink roof; dormers and the neighbours' roof ends stick into it. The eastern row has skylights or nothing. | The tip: steep orange and dark roofs with rows of orange dormers round a small mauve flat top. The eastern row: dormers to the street. | A seen | 1250,1375, 30 m up, yaw 0 |
-| 53-11 | Carlanderska sjukhuset, the dark wings round 1320,1650 | The roof is brown-grey, the tops of its dormers red-brown. The dome is darker since #1269, dark brown copper after `carlanderska.md`. | The roof blue-black slate, the dormers as dark as the roof. | A seen | 1290,1690, 45 m up, yaw 60 |
+| 65-8 | The rows at x 1480 to 1660, z 2080 to 2300 | The small two-storey porches along the houses are missing. | Blue-grey porches of about 2 x 4 m against the houses. | A seen | from above |
 
 ## T54: Skår, Kallebäck, and houses outside the districts east of x 2000
 
