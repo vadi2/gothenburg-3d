@@ -34,7 +34,7 @@ STRIPS = {
     "north": ((-860, 2480, 1700, 2712), {"WEST": 146800, "EAST": 149800, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
     # behind that one: the villas and the towers in the hills north of Brunnsbo (T72)
     "brunnsbohills": ((0, 2712, 1000, 3130), {"WEST": 147700, "EAST": 149000, "SOUTH": 6401100, "MIDDLE": 6401400, "NORTH": 6401900}),
-    "brunnsbonorth": ((0, 3130, 1001, 3450), {"WEST": 147700, "EAST": 149200, "SOUTH": 6401600, "MIDDLE": 6401900, "NORTH": 6402250}),
+    "brunnsbonorth": ((0, 3130, 1003, 3450), {"WEST": 147700, "EAST": 149200, "SOUTH": 6401600, "MIDDLE": 6401900, "NORTH": 6402250}),
     "southwest": ((-4180, -4480, -1600, -3034), {"WEST": 143700, "EAST": 146500, "SOUTH": 6394000, "MIDDLE": 6394900, "NORTH": 6395800}),
     "south": ((-4000, -4860, -1480, -4480), {"WEST": 143800, "EAST": 146700, "SOUTH": 6393700, "MIDDLE": 6394000, "NORTH": 6394400}),
     "hagen": ((-4180, -3034, -3900, -2785), {"WEST": 143700, "EAST": 144400, "SOUTH": 6395400, "MIDDLE": 6395700, "NORTH": 6396100}),
