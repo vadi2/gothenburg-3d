@@ -41,7 +41,7 @@ HEADS = {
 
 
 def head(name):
-    """The picture of a head, and the colour that people.json gives its hair."""
+    """The picture of a head."""
     b = (ROOT / f'public/cinematic/people/{name}.glb').read_bytes()
     n = struct.unpack('<I', b[12:16])[0]
     j, at = json.loads(b[20:20 + n]), 28 + n
@@ -84,7 +84,7 @@ def main():
         red = np.where(m[:, :, None] == 1, im * 0.5 + np.array([127, 0, 0]), im).astype(np.uint8)
         look.paste(Image.fromarray(red), (x * SIZE, y * SIZE))
         hair = np.median(im[(m == 1) & (im.sum(2) > 24)], 0)
-        print(i + 1, name, '#%02x%02x%02x' % tuple(int(c) for c in hair), 'light against people.json: %.1f' % (light(hair) / light([int(given[name][k:k + 2], 16) for k in (1, 3, 5)])))
+        print(i, name, '#%02x%02x%02x' % tuple(int(c) for c in hair), 'light against people.json: %.1f' % (light(hair) / light([int(given[name][k:k + 2], 16) for k in (1, 3, 5)])))
     out = ROOT / 'public/models/people/hair.webp'
     sheet.save(out, quality=80, method=6)
     print(out.stat().st_size, 'bytes')
