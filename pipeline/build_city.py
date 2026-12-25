@@ -20,7 +20,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, car_parks, clear_doorsteps, cycle_paths, future_roads, new_cycle_paths, no_pavements, pack, path_edges, path_room, path_surfaces, road_ends, road_widths, round_bends, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, yard_ways
+import around_houses, car_parks, clear_doorsteps, cycle_paths, future_roads, new_cycle_paths, no_pavements, pack, path_edges, path_room, path_surfaces, planned_tracks, road_ends, road_widths, round_bends, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, yard_ways
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -244,6 +244,7 @@ def roads(raw, blds):
             if ow: s["ow"] = ow
             if on_bridge: s["bs"] = (on_bridge, ln.length)
             segs.append(s)
+    segs = planned_tracks.without(segs)  # before anything makes way for them
     clear_doorsteps.fix(segs)  # no cars on the steps of the exchange and the town hall
     separate_tracks.fix(segs)  # room for trams to pass each other
     round_bends.fix(segs)  # highways and ramps bend smoothly
@@ -323,6 +324,9 @@ def main(raw, out):
                 water.append({"r": rg, "c": r.get("class"), "n": (r.get("names") or {}).get("primary")})
         for ln in lines(g):
             water.append({"l": dm(ln.coords), "c": r.get("class")})
+    for w in water:  # the basin at the north end of Lindholmen's dock holds the dock's water (aerial photo of 2025), it is no pond
+        if w["c"] == "water" and w.get("r") and any(abs(x + 14600) < 150 and abs(y - 730) < 150 for x, y in zip(w["r"][0][::2], w["r"][0][1::2])):
+            w["c"] = "canal"
     write(out / "water.json", {"water": water})
     if layout:  # needs the water, and the parking bays if bays.py has run before
         rows = json.loads((out / "bays.json").read_text(encoding="utf-8"))["rows"] if (out / "bays.json").exists() else []

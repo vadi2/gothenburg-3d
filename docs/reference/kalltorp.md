@@ -72,7 +72,7 @@ Real houses since December 2026 up to just west of Stabbegatan: 570, about 610 s
 - **Fire station on Torpagatan** (3764,-1243): two wings under orange tiles, eaves near 7.8 m, a low hall with nine red skylights in a row, white roofs on the low parts at both sides. The yellow brick is a guess.
 - **Works by the tram depot** (3905,-1628): sheds of red sheet at several heights, dark roofs with coolers in the east.
 - **Branching building** (4045,-1614): the southern end two floors lower, six fields of solar panels.
-- **Curved row** (4170,-1038): five homes, each under a gable of its own, eaves level. **Row with brick at its southern end** (4111,-956): three houses, each with two gables across, the southern one about 2.5 m higher.
+- **Curved school** (4170,-1038, see vastra-torpa.md): five parts, each under a gable of its own, eaves level. **Row with brick at its southern end** (4111,-956): three houses, each with two gables across, the southern one about 2.5 m higher.
 - **Houses under pale sheet** (4097,-850): two of two halves, eaves 1 to 2.5 m apart, with box dormers, and a narrow one across the street; **three slope houses** (3975,-835) with solar panels and striped fronts. The terrace between two of them is no house.
 - **School** (3867,-431), the **long house behind it** with solar panels and a planted strip, **two halls** (4256,-878).
 - **Linked villas** (4430,-773; 4449,-782): 11 gabled houses with low links and garages between them, eaves 3 to 5.4 m. **Home for the old** (4622,-798): three wings with hipped roofs, two bridges.

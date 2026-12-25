@@ -5,7 +5,7 @@ import { hash01 } from '../core/geo.js';
 import { box, cyl, model } from './street-models.js';
 import { announce } from './sky-hung-lamps.js';
 
-const STONE = ['#9b877c', '#947f74', '#a18e83', '#907e74'], CAP = '#a3948b', SLATS = '#3d3835', STEEL = '#1d1f20', GLOW = '#f3ead2';
+const STONE = ['#9b877c', '#947f74', '#a18e83', '#907e74'], CAP = '#a3948b', SLATS = '#57504b', STEEL = '#1d1f20', GLOW = '#f3ead2';
 const PIECE = 1.8, JOINT = 0.012, COPING = 0.14; // m: one stone of the wall, the gap to the next, and the slabs on top
 const SEAT = 5.4, PROUD = 0.09;        // a bench: a box of slats round the wall's front and top
 const STEP_WIDE = 1.5, RISERS = 5, TREAD = 0.28, RAIL = 1;

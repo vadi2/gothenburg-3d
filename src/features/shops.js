@@ -39,8 +39,8 @@ const VILLAS = new Set(['detached', 'semidetached_house', 'terrace', 'house', 'b
 // What the list of places has inside these gets no shop, here or next door: firms run from home (`house` also stands for old town houses with shops), cafés and copy rooms of a faculty.
 const WITHIN = new Set(['detached', 'semidetached_house', 'terrace', 'religious', 'university', 'college', 'library']);
 const SIGHTS = new Set(['historic_site', 'christian_place_of_worship']);
-const OWN_FRONT = new Set(['shops', 'arches', 'portal', 'banded', 'panelled']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
-const BARE = new Set(['oceanen', 'yardEnd', 'lorensLow', ...Object.keys(TOWN_HOUSES)]); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
+const OWN_FRONT = new Set(['shops', 'arches', 'arcade', 'portal', 'banded', 'panelled', 'twotone']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
+const BARE = new Set(['oceanen', 'yardEnd', 'lorensLow', 'stureFlats', 'stureFlatsWest', 'stureFlatsMiddle', 'stureFlatsEast', ...Object.keys(TOWN_HOUSES)]); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
 // Opening hours, in groups: [closes, opens]. Closing takes an hour, each shop at its own moment, and so does opening.
 const HOURS = [[20.5, 7.5], [22, 6.5], [23, 10.5], [1.5, 10.5]];
 const HOURS_OF = { livs: 1, gym: 1, restaurang: 2, bar: 3, snabbmat: 3, hotell: 4 }; // the rest: 0; 4 never closes
@@ -382,7 +382,7 @@ vHall = step(1000.0, abs(room));
         m.receiveShadow = true; m.customDepthMaterial = depth; m.matrixAutoUpdate = false; m.userData.at = s;
         t.inside.push(m);
       }
-      const front = yield* b.geometry(), glass = yield* p.geometry(true), light = spillGeometry(ctx, t.shops), panes = clear.pos.length ? yield* clear.geometry() : null, standing = stand.pos.length ? yield* stand.geometry() : null;
+      const front = yield* b.geometry(), glass = yield* p.geometry(true), light = yield* spillGeometry(ctx, t.shops), panes = clear.pos.length ? yield* clear.geometry() : null, standing = stand.pos.length ? yield* stand.geometry() : null;
       yield;
       // From here on without a pause: the loop below takes a tile with a mesh for a finished one.
       t.mesh = new THREE.Mesh(front, mat);
@@ -869,22 +869,27 @@ class Builder {
 }
 
 /** Warm light in front of each window: brightest at the wall, fading out over the pavement and to both sides. */
-function spillGeometry(ctx, shops) {
+function* spillGeometry(ctx, shops) {
   const { THREE } = ctx;
   const pos = [], col = [], hours = [], stays = [], idx = [];
   for (const s of shops) {
     const rx = s.nz, rz = -s.nx, hw = s.w / 2, first = pos.length / 3, group = hoursOf(s.type), after = Math.max(0.06, 0.85 * afterHours(s));
+    // Just above the highest paving in front of the shop: any higher, and it would also lie over the foot of the wall, the steps and the door.
+    const at = (u, d) => [s.x + rx * u + s.nx * d, s.z + rz * u + s.nz * d];
+    let lift = s.indoor ? s.y - ctx.heightAt(...at(0, 1)) : 0; // Nordstan's floor, which `level` does not know
+    for (const u of [-hw, 0, hw]) for (const d of [0.4, 1.2, 2, 2.8, 3.6]) lift = Math.max(lift, s.level(u, d) + s.y - ctx.heightAt(...at(u, d)));
     // Columns across the shop: [offset at the wall, offset at the outer edge, brightness].
     for (const [u0, u1, b] of [[-hw, -hw - 1.6, 0], [-hw * 0.6, -hw * 0.8, 1], [hw * 0.6, hw * 0.8, 1], [hw, hw + 1.6, 0]])
       for (const [u, d, f] of [[u0, 0.25, 1], [(u0 + u1) / 2, 1.6, 0.4], [u1, 3.6, 0]]) {
-        const x = s.x + rx * u + s.nx * d, z = s.z + rz * u + s.nz * d;
-        pos.push(x, ctx.heightAt(x, z) + 0.26, z); // just above kerbs and pavement slabs, following the slope
+        const [x, z] = at(u, d);
+        pos.push(x, ctx.heightAt(x, z) + lift + 0.05, z);
         const l = b * f; hours.push(group); stays.push(after); col.push(0.3 * l, 0.17 * l, 0.07 * l);
       }
     for (let c = 0; c < 3; c++) for (let r = 0; r < 2; r++) {
       const a = first + c * 3 + r;
       idx.push(a, a + 1, a + 4, a, a + 4, a + 3);
     }
+    yield;
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
