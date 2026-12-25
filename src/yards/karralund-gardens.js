@@ -1,7 +1,7 @@
 // The gardens between the blocks of the new quarter in Kärralund (T66): paved places in pairs, the inner one a step higher behind a low wall, beds of shrubs, a round of sand.
 // Outlines of the places and terraces: the city's survey; beds, sand, stones and walls: its aerial photo of 2025. How high the walls are, and what stands on the paving, is a guess. docs/reference/karralund.md
 
-import { rowsIn } from './bed-rows.js';
+import { bedRows } from './bed-rows.js';
 import { COURT_ROWS } from './karralund-courts.js';
 
 const PAVED = [
@@ -64,4 +64,4 @@ export const RINGS = [[2926.5, 869.2, 1], [2955.5, 838.6, 0.9], [2952.6, 901.2, 
 export const TABLES = [[2962.7, 842.4, 0.95], [2989.4, 882.6, -0.7], [2934, 876.2, 0.9], [2959.1, 909.3, 0.95], [2895.6, 896.6, -0.7], [2854.5, 910.3, 1.1], [2866.2, 940.3, 0.18]];
 
 /** Rows of shrubs in these beds and in those of the courts, for yards/place.js. */
-export const GARDEN_ROWS = [...rowsIn([...GARDEN_BEDS, ...BAY_BEDS]), ...COURT_ROWS];
+export const GARDEN_ROWS = [...bedRows([...GARDEN_BEDS, ...BAY_BEDS]), ...COURT_ROWS];

@@ -1,5 +1,5 @@
-/** Rows of shrubs that fill the beds, for yards/place.js: [x, z, dx, dz, length], along the longest side of each bed and 1.1 m apart. */
-export const rowsIn = (beds) => beds.flatMap((ring) => {
+/** Rows of shrubs that fill beds, for yards/place.js: [x, z, dx, dz, length], 1.1 m apart, along the longest line between two corners of each bed. */
+export const bedRows = (beds) => beds.flatMap((ring) => {
   let [dx, dz, longest] = [0, 0, 0];
   for (const [i, [ax, az]] of ring.entries()) for (const [bx, bz] of ring.slice(i + 1)) {
     const d = Math.hypot(bx - ax, bz - az);
