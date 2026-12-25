@@ -3,11 +3,15 @@
 // The houses of the plant are in src/buildings/districts/utby.js.
 import * as THREE from 'three';
 import { createSites, paint } from '../core/landmark-kit.js';
+import { boxMiddle } from '../buildings/districts/settle.js';
 
-const AT = [5131.7, -2732.6]; // the chimney, x and z in metres; all below is measured from there
+const AT = [5131.7, -2732.6]; // the chimney, x and z in metres
 const SHAFT = paint('#c9cdcd', 'smooth'), DUCT = paint('#d8dbd9', 'smooth'), STEEL = paint('#7b8386', 'smooth'), FLUE = paint('#8d9698', 'smooth'), LAMP = paint('#d8402f', 'smooth'), GREY = paint('#a4aaab', 'smooth'), PALE = paint('#dcdfdd', 'smooth'), DARK = paint('#8b9395', 'smooth'), SLATE = paint('#5a656c', 'smooth');
 const PANE = paint('#3f4e58', 'pane'), LIT = paint('#41505a', 'paneLit');
 const CHIMNEY = { r: 3.3, shaft: 118.6, top: 125 };
+const TOWER = [5050.4, -2767], LEGS = [[5096.6, -2847.4], [5101.5, -2819.2]]; // the round stairs, and what carries the conveyor beside the street
+/** The houses that parts of this file belong to, by their middle: the ground falls by 5 m from the chimney to the west and north. */
+const HOUSES = { offices: [5052.1, -2699.7], hall: [5119.4, -2707.1], boilers: [5050.1, -2728.7], bunker: [5114, -2783.8], ash: [5105.1, -2872.2] };
 const OUT = 0.12; // m: how far the pattern stands off the wall
 
 /** The long wall towards the railway: corner after corner, x and z, from the west. */
@@ -33,13 +37,21 @@ export default {
     let stands = true;
     const ring = circle(...AT, CHIMNEY.r), house = { r: [Array.from(ring, (v, i) => Math.round(v * (i % 2 ? -10 : 10)))], h: 1186 }; // as in buildings.json
     ctx.addCollider(ring, 'building', house);
-    ctx.addPassRule((x, z, c) => !stands && c.data === house);
+    const posts = [[TOWER, 2.4, 340], ...LEGS.map((at) => [at, 0.6, 150])].map(([at, r, h]) => { const edge = circle(...at, r), it = { r: [Array.from(edge, (v, i) => Math.round(v * (i % 2 ? -10 : 10)))], h }; ctx.addCollider(edge, 'building', it); return it; });
+    ctx.addPassRule((x, z, c) => !stands && (c.data === house || posts.includes(c.data)));
     ctx.later('savenas-waste', async ({ add, until }) => {
       await until(() => !ctx.outskirtsBuilding);
+      const houses = await ctx.farHouses;
       stands = !!ctx.terrain?.beyond;
       if (!stands) throw new Error('no ground beyond the map');
       const base = ctx.heightAt(...AT), parts = kit.parts();
-      plant(parts);
+      const over = (x, z) => ctx.heightAt(x, z) - base;
+      const floors = Object.fromEntries(Object.entries(HOUSES).map(([name, [x, z]]) => {
+        const b = houses?.find((q) => { const m = boxMiddle(q.r[0]); return Math.hypot(m[0] - x, m[1] - z) < 1; });
+        if (!b) throw new Error(`no house for the ${name}`);
+        return [name, floorOf(b.r[0], over)];
+      }));
+      plant(parts, floors, over);
       const mesh = new THREE.Mesh(parts.merge(), mat);
       mesh.name = 'savenas-waste';
       mesh.position.set(AT[0], base, AT[1]);
@@ -49,8 +61,17 @@ export default {
   },
 };
 
-function plant(p) {
-  const from = (x, z, y) => [x - AT[0], y, z - AT[1]];
+/** Where the walls of a house begin that stands on uneven ground, as extrude.js has it. */
+function floorOf(r, over) {
+  const ys = [];
+  for (let i = 0; i < r.length; i += 2) ys.push(over(r[i] / 10, -r[i + 1] / 10));
+  const low = Math.min(...ys), drop = Math.max(...ys) - low;
+  return low + (drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5));
+}
+
+/** `floors`: metres from the chimney's foot to the floor of each of HOUSES; `over(x, z)`: to the ground. */
+function plant(p, floors, over) {
+  const from = (x, z, y) => [x - AT[0], y, z - AT[1]], on = (floor) => (x, z, y) => from(x, z, y + floor);
   const pipe = (points, r, hex = DUCT) => points.forEach((q, i) => { const at = from(...q); if (i) p.limb(from(...points[i - 1]), at, r, r, hex, 12); if (i && i < points.length - 1) p.ball(r, hex, ...at); });
 
   // The chimney: a pale shaft, four flues that rise out of it, red lamps at the top and half way up
@@ -60,29 +81,37 @@ function plant(p) {
   for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) p.cyl(1.1, 1.1, CHIMNEY.top - CHIMNEY.shaft + 1, 14, FLUE, u * 1.35, (CHIMNEY.top + CHIMNEY.shaft - 1) / 2, v * 1.35);
 
   // Ducts on the roofs of the long house, and up to the filters
-  pipe([[5040.2, -2720.5, 26.3], [5039.2, -2711.3, 26.3], [5066, -2713.3, 26.3], [5070, -2713.7, 22.6], [5124.6, -2719.2, 22.6], [5137, -2720.8, 22.6], [5146.2, -2715, 22.6], [5146.2, -2715, 19.5]], 1.25);
+  const roof = floors.offices + 25.4;
+  pipe([[5040.2, -2723, roof], [5039.2, -2711.3, roof], [5066, -2713.3, roof], [5070, -2713.7, 22.6], [5124.6, -2719.2, 22.6], [5137, -2720.8, 22.6], [5146.2, -2715, 22.6], [5146.2, -2715, 19.5]], 1.25);
   pipe([[5078.8, -2714.2, 22.6], [5081, -2696.7, 22.6], [5122, -2699.2, 22.6], [5122, -2699.2, 19.5]], 1.1);
   pipe([[5151.2, -2729.6, 34], [5151.2, -2726.5, 34], [5152, -2725, 22.6], [5151.2, -2715, 22.6], [5151.2, -2715, 19.5]], 1.4);
-  pipe([[5060, -2716, 23.6], [5060, -2716, 36], [5060, -2726, 36]], 1.3);
+  pipe([[5060, -2712.9, roof], [5060, -2712.9, roof + 11], [5060, -2726, roof + 11]], 1.3);
 
   // The stairs of the boiler house in their round tower of glass
-  p.box(7, 13, 5, GREY, ...from(5054.6, -2767.4, 28.5));
-  p.cyl(2.3, 2.3, 34, 18, PANE, ...from(5050.4, -2767, 17)); p.cyl(2.4, 2.4, 0.5, 18, STEEL, ...from(5050.4, -2767, 34.2));
+  const foot = over(...TOWER);
+  p.box(7, 14, 5, GREY, ...from(5054.6, -2767.4, foot + 28.5));
+  p.cyl(2.3, 2.3, 35, 18, PANE, ...from(...TOWER, foot + 16.5)); p.cyl(2.4, 2.4, 0.5, 18, STEEL, ...from(...TOWER, foot + 34.2));
 
   // The conveyor from the hall across the street, up to the bunker
-  const a = new THREE.Vector3(...from(5094.5, -2859.5, 16)), b = new THREE.Vector3(...from(5105.8, -2794.5, 29)), way = b.clone().sub(a), l = way.length();
+  const a = new THREE.Vector3(...from(5094.5, -2859.5, floors.ash + 15.2)), b = new THREE.Vector3(...from(5106.2, -2792.3, floors.bunker + 24.5)), way = b.clone().sub(a), l = way.length();
   const side = new THREE.Vector3(way.z, 0, -way.x).normalize(), up = way.normalize().clone().cross(side);
   p.add(new THREE.BoxGeometry(2.8, 2.6, l), GREY, new THREE.Matrix4().makeBasis(side, up, way).setPosition(a.clone().add(b).multiplyScalar(0.5)));
 
+  for (const [x, z] of LEGS) {
+    const g = over(x, z) - 0.5, under = a.y + (b.y - a.y) * ((z - -2859.5) / (-2792.3 - -2859.5)) - 1;
+    p.box(1, under - g, 1, STEEL, ...from(x, z, (under + g) / 2));
+  }
+
   // The gates at its foot, under a flat roof
   const gate = [[5034, -2732.5], [5035.1, -2721.2]];
-  panels(p, from, ...gate, [[SLATE, [[0.6, 0], [10.8, 0], [10.8, 5.6], [0.6, 5.6]]]], [[1, 5.2, 2.6, 4.8], [6.2, 10.4, 2.6, 4.8]]);
-  p.add(new THREE.BoxGeometry(11.4, 0.9, 5), GREY, new THREE.Matrix4().makeRotationY(-Math.atan2(gate[1][1] - gate[0][1], gate[1][0] - gate[0][0])).setPosition(...from(5032.1, -2726.6, 6.4)));
+  const door = over(5033.5, -2727);
+  panels(p, on(door), ...gate, [[SLATE, [[0.6, 0], [10.8, 0], [10.8, 5.6], [0.6, 5.6]]]], [[1, 5.2, 2.6, 4.8], [6.2, 10.4, 2.6, 4.8]]);
+  p.add(new THREE.BoxGeometry(11.4, 0.9, 5), GREY, new THREE.Matrix4().makeRotationY(-Math.atan2(gate[1][1] - gate[0][1], gate[1][0] - gate[0][0])).setPosition(...from(5032.1, -2726.6, door + 6.4)));
 
   // The band of glass under the roof of the boiler house
   const crown = [[5066.2, -2724.3], [5035.1, -2721.2], [5034, -2732.5]];
-  for (let i = 1; i < crown.length; i++) panels(p, from, crown[i], crown[i - 1], [], [[0.4, Infinity, 41.4, 3.6]], LIT);
-  for (let i = 1; i < WALL.length; i++) panels(p, from, WALL[i - 1], WALL[i], FIELDS[i - 1], BANDS[i - 1]);
+  for (let i = 1; i < crown.length; i++) panels(p, on(floors.boilers), crown[i], crown[i - 1], [], [[0.4, Infinity, 41.4, 3.6]], LIT);
+  for (let i = 1; i < WALL.length; i++) panels(p, on(i > 1 ? floors.hall : floors.offices), WALL[i - 1], WALL[i], FIELDS[i - 1], BANDS[i - 1]);
 }
 
 /** Fields and bands of windows on the wall from a to b, whose outside is on the right hand when one walks that way in the plan (x east, z south). */

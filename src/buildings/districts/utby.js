@@ -23,7 +23,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('utby', [
   [5082.8, -2754.9, plant('#cfd3d2', '#6b767c', { works: [box(5074, -2762, 3, 8, 2, 'steel'), box(5085, -2763, 3, 8, 2, 'steel'), box(5072, -2757, 6, 4, 2.6, 'slate'), box(5092, -2758, 7, 4, 2.6, 'slate')] })],
   [5048.9, -2752.1, plant(GREY, FELT)], ...all(plant('#e2e3df', '#dcdbd2'), [[5076.8, -2726.7], [5093, -2728.6], [5136.5, -2748.2], [5151.1, -2731.5]]),
   [5128.7, -2763.7, plant(PALE, '#6f797e', { works: [box(5112, -2762, 3, 9, 2, 'pale'), box(5126, -2760, 4, 5, 1.6, 'pale'), box(5140, -2764, 3, 10, 2.4, 'steel')] })], [5164.9, -2767.4, plant(PALE, FELT)],
-  [5114, -2783.8, plant(PALE, '#68747c', { works: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => box(5104 + i * 5.2, -2785.6 - i * 0.57, 1.1, 18, 1.5, i % 3 ? 'pale' : 'steel')) })],
+  [5114, -2783.8, plant(PALE, '#68747c', { works: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => box(5104 + i * 5.2, -2785.6 - i * 0.57, 1.1, 16.2, 1.5, i % 3 ? 'pale' : 'steel')) })],
   [5118.8, -2807.1, plant(SHEET, '#5b676e')], ...all(plant(GREY, '#7f8a8c'), [[5152.2, -2746.2], [5158.5, -2745.2]]), ...all(plant(PALE, FELT), [[5116.7, -2743.8], [5124, -2746.1], [5173.3, -2749.6], [5178, -2815.2], [5046.9, -2754.2], [5039.1, -2774.3]]),
   // ... across the street, where ash is washed, and the houses by the scales
   [5105.1, -2872.2, plant(GREY, '#5f6a70')], [5144.6, -2866.8, plant(PALE, '#5f6a70')], [5169.4, -2837.6, office(PALE, '#6a757c')], ...all(plant(GREY, FELT), [[5162.1, -2885.2], [5130.2, -2882.8], [5169.8, -2877.6], [5173.6, -2854.3], [5101.6, -2855.1]]),
@@ -43,7 +43,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('utby', [
 
 // Utby, north of this z: on a photograph over the plant about four villas in five are white or cream, one in eight is yellow, a few are blue, grey or red. Which one has which colour is a guess.
 const RIVER = -2850, WEST = 4500;
-const PAINTS = [...WHITE, ...WHITE, ...WHITE, ...PAINT.cream, ...PAINT.cream, ...PAINT.yellow, PAINT.yellow[0], PAINT.blue[0], PAINT.grey[0], PAINT.red[0]];
+const PAINTS = [...WHITE, ...WHITE, ...WHITE, ...WHITE, ...PAINT.cream, ...PAINT.cream, ...PAINT.yellow, PAINT.yellow[0], PAINT.blue[0], PAINT.grey[0], PAINT.red[0]];
 
 export function settle(buildings) {
   for (const b of buildings) {

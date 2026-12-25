@@ -15,7 +15,7 @@ Sources: the city's papers for its new plan, a programme for its architecture of
 Outlines, heights and roofs as measured; walls, windows and gates are a guess, seen only from above. Two houses of the base map are gone (`GONE`): (4562,-2641), a floor of concrete today, and (4534,-2743), a yard. Containers stand where they stood in the photo of 2025.
 
 ## Utby
-- 841 houses with garages, sheds and the works, 766 eaves measured, 750 roofs with their colour from the photo of 2025.
+- 837 houses with garages, sheds and the works, 763 eaves measured, 747 roofs with their colour from the photo of 2025.
 - **Walls**: a photograph over the plant (page 19 of the programme) shows about four villas in five in white or cream, one in eight in yellow, a few blue, grey or red. The game has them in that share; which villa has which colour is a guess.
 - **Eight rows and a pair in the east**, x 5205 to 5290, z -3200 to -3030, have the form of those of Fräntorp (`kalltorp.md`): the same width, a large chimney just east of the ridge for every home, doors in the east. The city museum's programme (part II, pages 151 and 152) says that the city built rows of one type in Utby and Fräntorp. 32 homes, counted by the chimneys (four on the rows of 25 m, three on those of 18.5 m).
 - **Playing fields** north of the river: a pitch of artificial turf, one of grass, a court of gravel. Goals, fences and the lamps are missing.
