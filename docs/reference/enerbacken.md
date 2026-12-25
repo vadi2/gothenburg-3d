@@ -1,6 +1,6 @@
 # Enerbacken (Mölndal, beyond the map's southern edge)
 
-x 3195 to 3395, z 4820 to 5155: Delbancogatan and Lövgatan. Until 25 December every house here was one of the plain boxes of `outskirts.js`.
+x 3195 to 3395, z 4820 to 5155: Delbancogatan and Lövgatan, with the villas round them, x 3010 to 3420, z 4900 to 5168. Until 25 December every house here was one of the plain boxes of `outskirts.js`.
 Houses: `pipeline/enerbacken.json` (put in by `pipeline/krokslatt_sheds.py`), looks: `src/buildings/districts/enerbacken.js`.
 
 ## Read off sources
@@ -18,5 +18,7 @@ Houses: `pipeline/enerbacken.json` (put in by `pipeline/krokslatt_sheds.py`), lo
 - **Balconies**: that they are white and hang on the side away from the doors, one for every second window.
 - **The shop, the nursery and the low house beside it**: yellow brick and a flat roof like the slabs. The garages: white walls, their doors towards the car parks beside them.
 
+- **The villas**: everything but place and outline. Heights, roofs and walls are the ages and colours usual here, by lot.
+
 ## Left as they were
-The villas round the estate, and its **streets and trees**, which are Team A's.
+The **streets and trees**, which are Team A's, and all south of z 5168, where the height grid of the city ends.
