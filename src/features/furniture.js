@@ -19,6 +19,8 @@ import { estates } from '../yards/estates.js';
 import { behindKerb, elbowRoom, doorways, MAST } from './elbow-room.js';
 import { quayBench } from '../landmarks/museum-quay.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
+import { inFloodWall, isQuayLamp, passageBench } from '../landmarks/flood-wall.js';
+import { isWirePole } from './street-poles.js';
 import { onBikeWay } from '../core/bike-ways.js';
 
 const TILE = 250;                          // m
@@ -30,6 +32,7 @@ const POLE = [[0, 0, 0, 0, 0.1]], FOOT = [[0, 0, 0, 0, 0.36]], SEAT = [[-0.75, -
 const HEAD = [[1.5, 7.9], [1.0, 5.9], [0, 4.1], null, [0, 3.72], [0, 4.1], [1.7, 10.8], [1.7, 10.8], [0, 3.48], [0.95, 7.15], [0, 3.86]]; // arm length, height of the light
 // Chalmers, Guldheden, Högsbo: [west, north, east, south] in metres.
 const MODERN = [[400, 1540, 880, 2360], [355, 1925, 401, 2000], [-150, 2380, 900, 3350], [-3300, 3450, -1700, 4200]];
+const LANTERN_QUAY = 'Stora Nygatan'; // the street along the moat with old lanterns by the water
 const WOOD = ['#8f8776', '#6a3b30', '#7d7463', '#34402f']; // the city's: yellow-grey glaze (NCS S 3502-Y), English red (6030-Y80R), dark green (8010-G10Y)
 
 export default {
@@ -53,6 +56,7 @@ export default {
       const lamps = yield* placeLamps(ctx, points.street_lamp || [], streets, room);
       /** For the glow at night: x, y, z of every light, y being the height above sea level. */
       ctx.lampsNoPool = new Set([...(ctx.lampsNoPool ?? []), ...lamps.noPool]);
+      state.onPoles = lamps.onPoles;
       ctx.lampHeads = lamps.heads; ctx.lampDirs = lamps.dirs;
       ctx.lampsRound = lamps.round; // the numbers of those that shine to all sides
       state.lamps = { items: lamps.items, parts: POLE }; // highway-rails.js goes round them
@@ -87,21 +91,24 @@ function beside(p, x, z) {
 function* placeLamps(ctx, flat, streets, room) {
   const n = flat.length / 2, heads = new Float32Array(n * 6 + 60), dirs = new Float32Array(n * 2 + 20), items = [];
   const among = yield* estates(ctx);
-  const round = new Set(), noPool = new Set();
+  const round = new Set(), noPool = new Set(), onPoles = [];
   let k = 0;
   for (let i = 0; i < n; i++) {
     if (i % 25 === 24) yield;
     let x = flat[2 * i] / 10, z = -flat[2 * i + 1] / 10, rot = 0, kind = LANTERN;
+    if (isWirePole(x, z)) { onPoles.push([x, z]); continue; } // street-poles.js hangs it on the wooden pole
+    if (isQuayLamp(x, z)) continue; // flood-wall.js
     if (ctx.indoors?.(x, z)) continue; // the map has Nordstan's ceiling lamps too: nordstan-inside.js
     const p = streets.nearest(x, z, 14, CARS);
     if (p) {
-      const { cx, cz, nx, nz } = beside(p, x, z);
+      const { cx, cz, ...side } = beside(p, x, z), turned = p.cls === 'layby' && streets.covering(cx + side.nx * (p.hw + 0.5), cz + side.nz * (p.hw + 0.5), CARS) ? -1 : 1; // away from the street
+      const nx = side.nx * turned, nz = side.nz * turned;
       // Mapped streets are wider than drawn here or the other way round: keep the pole off the asphalt.
       if (streets.covering(x, z, CARS)) {
         const o = [0.5, 1.1].find((d) => !streets.covering(cx + nx * (p.hw + d), cz + nz * (p.hw + d), M_ALL) && !ctx.blockedAt(cx + nx * (p.hw + d), cz + nz * (p.hw + d)));
         if (o !== undefined) { x = cx + nx * (p.hw + o); z = cz + nz * (p.hw + o); }
       }
-      kind = p.kind === MAJOR && p.hw >= 4 ? TALL : SHORT;
+      kind = p.kind === MAJOR && (p.street ?? p).hw >= 4 ? TALL : SHORT;
       rot = Math.atan2(-nx, -nz); // models point to +z
     } else { // the great bridges are not streets of the index: tall poles, not park lanterns
       const q = ctx.bridges?.deckAt(x, z)?.piece;
@@ -123,6 +130,7 @@ function* placeLamps(ctx, flat, streets, room) {
     if (kind === LANTERN) kind = MODERN.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) ? DOME : among(x, z) ? GLOBE : inOldTown(x, z) ? LANTERN : DOME;
     if (onTorget(x, z) && Math.hypot(x - 1, z - 9) < 9) continue; // the four round the king: landmarks-city/gustaf.js
     if (onTorget(x, z)) kind = SQUARE; // Gustaf Adolfs torg: no street lamps, also along its edges
+    if (kind === SHORT && ctx.nearestRoad(x, z, 9, isCarriageway)?.seg.name === LANTERN_QUAY) kind = SQUARE; // docs/reference/stora-nygatan-ostra-hamngatan.md
     // Järntorget: tall masts with four lamps. Of two mapped side by side the second is one of the white globes (a guess).
     if (kind === LANTERN && Math.hypot(x + 818, z - 828) < 34) kind = items.some((it) => it.kind === FOUR && Math.hypot(it.x - x, it.z - z) < 8) ? GLOBE : FOUR;
     const verge = offPath(ctx, streets, x, z);
@@ -152,7 +160,7 @@ function* placeLamps(ctx, flat, streets, room) {
     items.push({ kind, x, y, z, rot });
   }
   ctx.stats.globeLamps = round.size;
-  return { round, noPool, heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
+  return { round, noPool, onPoles, heads: heads.slice(0, 3 * k), dirs: dirs.slice(0, k), items };
 }
 
 /**
@@ -202,7 +210,8 @@ export function freeSpot(ctx, streets, x, z, gap = 0.35) { // the same gap to a 
   return null;
 }
 
-const onFoot = (s) => s.level === 0 && s.cls !== 'steps' && (s.width < 6 || s.cls === 'cycleway');
+const PATHS = new Set(['footway', 'path', 'cycleway']);
+export const onFoot = (s) => s.level === 0 && s.cls !== 'steps' && (s.width < 6 || PATHS.has(s.cls));
 /**
  * Something in the way on a footpath or cycleway: the nearest free place at its edge, on the same side if possible.
  * Where walls stand at both edges, as in front of a gateway, a few metres along the path.
@@ -292,12 +301,14 @@ function* placeBenches(ctx, flat, streets, room) {
   for (let i = 0; i < flat.length; i += 2) {
     if (i % 40 === 38) yield;
     let x = flat[i] / 10, z = -flat[i + 1] / 10;
+    if (inFloodWall(x, z)) continue; // flood-wall.js
     const quay = quayBench(x, z, row);
     if (quay) { // the timber ones by the museum ships
       room.add(quay, SEAT);
-      items.push({ kind: BEAMS, ...quay, y: ctx.heightAt(quay.x, quay.z) - (ctx.sunkAt?.(quay.x, quay.z) ?? 0) });
+      items.push({ kind: BEAMS, ...quay, roll: 0, y: ctx.heightAt(quay.x, quay.z) - (ctx.sunkAt?.(quay.x, quay.z) ?? 0) });
       continue;
     }
+    const fixed = passageBench(x, z);
     let rot = hash01(i) * Math.PI * 2;
     const street = streets.covering(x, z, M_ALL);
     const r = street ? null : ctx.nearestRoad(x, z, 12, (s) => s.cls !== 'steps');
@@ -311,8 +322,8 @@ function* placeBenches(ctx, flat, streets, room) {
     } else if (r && r.dist > 0.05) {
       const nx = (x - r.x) / r.dist, nz = (z - r.z) / r.dist, edge = r.seg.width / 2 + 0.35;
       rot = Math.atan2(-nx, -nz);
-      // In the middle of a narrow path: step back to its edge.
-      if (r.dist < edge && r.seg.width < 4) {
+      // In the middle of a path: step back to its edge.
+      if (r.dist < edge && (r.seg.width < 4 || PATHS.has(r.seg.cls))) {
         const ex = r.x + nx * edge, ez = r.z + nz * edge;
         if (free(ex, ez)) { x = ex; z = ez; }
       }
@@ -325,9 +336,9 @@ function* placeBenches(ctx, flat, streets, room) {
       ({ x, z } = spot);
     }
     if (inGarden(x, z)) ({ x, z } = offPath(ctx, streets, x, z) ?? { x, z }); // its paths are wide and meet often
-    const it = { x, z, rot };
+    const it = fixed ?? { x, z, rot };
     if (!room.settle(it, SEAT, (px, pz) => free(px, pz) && !onTrack(streets, px, pz, 0.9) && !misplaced(ctx, px, pz))) continue;
-    ({ x, z } = it);
+    ({ x, z, rot } = it);
     if (inGarden(x, z)) { // no room beside the paths
       const path = ctx.nearestRoad(x, z, 3, onFoot);
       if (path && path.dist < path.seg.width / 2) continue;

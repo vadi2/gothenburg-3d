@@ -3,8 +3,9 @@
 // 2. Finely modelled houses far away are drawn in a coarse version (src/core/far-models.js): far cheaper, and hardly to be told apart.
 // 3. Walls close by are drawn as bare depth first (src/core/depth-first.js). That saves work, and must never show.
 // Build first (npm run build). Usage: node tests/houses-drawn.mjs [outDir] [--part=1/2]
-// --part=1/2 does 1 and 3, --part=2/2 does 2; run-all.mjs runs both. On GitHub's AMD processors the shaders of walls and landmarks are about 17 times slower
+// --part=1/2 does 1 and one half of the places of 3, --part=2/2 does 2 and the other half; run-all.mjs runs both. On GitHub's AMD processors the shaders of walls and landmarks are about 17 times slower
 // than on the Intel ones tried: a picture of the centre takes 10 s there, and up to a minute beside other tests. So draw no picture that nobody looks at.
+// run-all: 132 s, 2.2 GB
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { LEVELS, MATERIALS } from '../src/core/material-table.js';
 import { drawing, drawOnce, screenshot, startUndrawn } from './lib/frames.mjs';
@@ -19,8 +20,8 @@ for (const level of Object.keys(LEVELS)) {
   const missing = files(level).filter((f) => !existsSync(f));
   check(`every picture is there for ${level}`, !missing.length, missing.join(' '));
 }
-const size = [...files('standard'), ...['rider', 'backpack', 'helmet'].map((n) => `public/models/${n}.glb`), 'public/sky/street.webp', 'public/sky/houses.webp', ...readdirSync('public/models/people').map((n) => `public/models/people/${n}`)].reduce((s, f) => s + statSync(f).size, 0) / 2 ** 20;
-check('Standard fetches at most 8 MB', size <= 8, `${size.toFixed(2)} MB`);
+const megabytes = [...files('standard'), ...['rider', 'backpack', 'helmet'].map((n) => `public/models/${n}.glb`), 'public/sky/street.webp', 'public/sky/houses.webp', ...readdirSync('public/models/people').map((n) => `public/models/people/${n}`)].reduce((s, f) => s + statSync(f).size, 0) / 2 ** 20;
+check('Standard fetches at most 8 MB', megabytes <= 8, `${megabytes.toFixed(2)} MB`);
 const sources = readFileSync('public/materials/SOURCES.md', 'utf8'), credits = readFileSync('public/credits.html', 'utf8');
 const unnamed = Object.entries(MATERIALS).map(([n, m]) => (m.own ? [`| ${n} | Photo of the ground`, `<code>${n}</code> (${m.own})`] : [`polyhaven.com/a/${m.source}`, `polyhaven.com/a/${m.source}`]))
   .filter(([a, b]) => !sources.includes(a) || !credits.includes(b)).map(([a]) => a);
@@ -79,7 +80,12 @@ if (part !== 2) {
 await page.keyboard.press('KeyF');
 check('F takes off', await page.evaluate(() => { window.__game.ctx.renderer.setAnimationLoop(null); return window.__game.ctx.mode; }) === 'fly');
 await drawing(page, true); // from here on only `picture` draws
-await page.setViewportSize({ width: 960, height: 540 });
+/** The game hears of a new size a moment later. Without waiting, section 3 drew nine times as many pixels as it should. */
+const size = async (width, height) => {
+  await page.setViewportSize({ width, height });
+  await page.waitForFunction((w) => window.__game.ctx.renderer.domElement.width === w, width, { polling: 50 });
+};
+await size(960, 540);
 if (part !== 1) {
   const far = await page.evaluate(async () => {
     const { ctx, land } = window.__game, { renderer, scene, camera } = ctx, gl = renderer.getContext();
@@ -96,6 +102,7 @@ if (part !== 1) {
     ctx.fly.place();
     settle();
     const far = scene.getObjectsByProperty('name', 'far version'), shown = far.filter((o) => o.layers.mask);
+    const warm = () => { renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1); renderer.render(scene, camera); renderer.setScissorTest(false); }; // see 3.
     const corners = (g) => g.index?.count ?? g.attributes.position.count;
     const sum = (list, of) => list.reduce((s, o) => s + corners(of(o)) / 3, 0);
     const out = {
@@ -108,7 +115,7 @@ if (part !== 1) {
       gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, px);
       return px;
     };
-    picture();
+    warm();
     const now = picture();
     for (const o of shown) { o.layers.mask = 0; o.parent.layers.mask = 1; }
     const plain = picture();
@@ -159,9 +166,9 @@ if (part !== 1) {
 }
 
 // ---------- 3. Bare depth first, seen from the bike.
-if (part !== 2) {
-  await page.setViewportSize({ width: 480, height: 270 });
-  const first = await page.evaluate(() => {
+{
+  await size(320, 180); // a wall that shows, shows all over: more pixels only take longer
+  const first = await page.evaluate((part) => {
     const { ctx, land, player } = window.__game, { renderer, scene, camera } = ctx, gl = renderer.getContext();
     const size = gl.drawingBufferWidth * gl.drawingBufferHeight * 4;
     const picture = () => {
@@ -174,12 +181,16 @@ if (part !== 2) {
     scene.traverse((o) => { if (o.userData.depthFirst && /^landmarks-(buildings|city)/.test(o.parent.name)) marks.push(o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld)); });
     const some = marks.filter((_, i) => i % Math.ceil(marks.length / 12) === 0);
     const out = { places: 0, copies: 0, most: 0, different: [] };
-    for (const { x, z } of [{ x: -900, z: 900 }, { x: 900, z: 500 }, { x: 458, z: 746 }, ...some]) {
+    const places = [{ x: -900, z: 900 }, { x: 900, z: 500 }, { x: 458, z: 746 }, ...some].filter((_, i) => !part || i % 2 === part - 1);
+    for (const { x, z } of places) {
       land(x, z);
       player.spawn(player.position.x, player.position.z, Math.atan2(x - player.position.x, z - player.position.z)); // look at it
       for (let i = 0; i < 40; i++) ctx._update(0.05);
       const copies = scene.getObjectsByProperty('name', 'depth-first');
-      picture(); // cascades and mirrors may take a frame to follow
+      renderer.setScissorTest(true); // cascades and mirrors may take a frame to follow: one of a single pixel, as nobody looks at it
+      renderer.setScissor(0, 0, 1, 1);
+      renderer.render(scene, camera);
+      renderer.setScissorTest(false);
       const now = picture();
       for (const c of copies) c.visible = false;
       const plain = picture();
@@ -190,8 +201,8 @@ if (part !== 2) {
       for (const c of copies) c.visible = true;
     }
     return out;
-  });
-  check('there are walls to draw first wherever there are houses', first.copies === first.places, `${first.copies} of ${first.places} places`);
+  }, part);
+  check('there are walls to draw first wherever there are houses', first.places > 5 && first.copies === first.places, `${first.copies} of ${first.places} places`);
   check('only what is close by is drawn twice', first.most <= 40, `at most ${first.most} meshes`);
   check('the picture is exactly the same without it', !first.different.length, JSON.stringify(first.different));
 }

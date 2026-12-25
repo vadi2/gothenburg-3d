@@ -5,7 +5,8 @@ import { dividedPath, roadWidth } from '../core/road-width.js';
 export const CELL = 100, SPAWN = 30; // m: cells of the places where cyclists start, and how far those are apart
 const SHARP = -0.5, AWAY = 120; // no turns of more than 120°; from every edge the way leads on to somewhere at least this far away, in metres
 const key = (p, i) => (p[i] + 50000) * 100000 + p[i + 1] + 50000;
-const rides = (s) => s.t === 'road' && (s.c === 'cycleway' || s.c === 'path') && !s.tu && !(s.lv < 0) && s.sc !== 'crosswalk';
+const underpass = (s) => !!s.tube; // core/underpasses.js; the tunnels of highways are roads of other classes
+const rides = (s) => s.t === 'road' && (s.c === 'cycleway' || s.c === 'path') && (underpass(s) || (!s.tu && !(s.lv < 0))) && s.sc !== 'crosswalk';
 export const cellKey = (ix, iz) => (ix + 500) * 1000 + iz + 500;
 
 /**
@@ -28,7 +29,7 @@ export function* cycleNetwork(segments) {
     }
     const ride = dividedPath(s)?.ride, half = (ride?.w ?? roadWidth(s)) / 2, mid = ride ? ride.off * dir : 0;
     const a = node(key(p, dir > 0 ? from : to)), b = node(key(p, dir > 0 ? to : from));
-    const e = { xz, cum, len: cum[n - 1], own: s.c === 'cycleway', bridge: !!s.br, a, b, to: [], from: [], back: null, dead: false, mid, half, base: mid + (s.ow ? 0 : half * 0.5) };
+    const e = { xz, cum, len: cum[n - 1], own: s.c === 'cycleway', bridge: !!s.br, under: underpass(s), a, b, to: [], from: [], back: null, dead: false, mid, half, base: mid + (s.ow ? 0 : half * 0.5) };
     a.out.push(e); b.in.push(e); all.push(e);
     return e;
   };

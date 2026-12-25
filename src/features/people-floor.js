@@ -57,7 +57,7 @@ export function createFloor(ctx, isWalk) {
       if (distSqToSegment(px, pz, ax, az, bx, bz) >= r) continue;
       const along = (px - ax) * (bx - ax) + (pz - az) * (bz - az);
       if ((i === 0 && along < 0) || (i === end && along > (bx - ax) ** 2 + (bz - az) ** 2)) continue; // roads.js draws square ends, not round ones
-      street = y + (s.cls === 'cycleway' && !s.bridge ? ctx.pathRise?.(px, pz, ax, az, bx, bz, s.width / 2) ?? 0 : 0); // by a kerb it lies higher
+      street = y + (s.climbs ? ctx.pathRise?.(px, pz, ax, az, bx, bz, s.width / 2) ?? 0 : 0); // by a kerb it lies higher
       return false;
     }
     return false;
@@ -94,6 +94,8 @@ export function createFloor(ctx, isWalk) {
       if ((ctx.bridges?.poolAt(x, z) ?? null) !== null) return 0; // on a pontoon of the harbour pool
       const platform = ctx.platformAt?.(x, z); // tram-platforms.js
       if (platform) return platform;
+      const down = ctx.bridges?.sunkUnder?.(x, z, h); // tunnel-mouths.js
+      if (down !== undefined) return down;
       px = x; pz = z; street = -Infinity;
       ctx.nearestRoad(x, z, 10, covers);
       street = Math.max(street, ctx.trackBedAt?.(x, z) || -Infinity, ctx.stairAt?.(x, z) || -Infinity); // track-beds.js, stairs.js

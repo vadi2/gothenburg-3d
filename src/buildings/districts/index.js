@@ -1,16 +1,30 @@
 // Districts with a table of their own: each file exports LOOKS (see ../suburbs.js) and settle(buildings, chance), which sets `b.look` and heights.
 import { POSTWAR } from '../postwar.js';
+import * as anggardenNew from './anggarden-new.js';
+import * as anggardenRows from './anggarden-rows.js';
+import * as anggarden from './anggarden.js';
+import * as anggardenWest from './anggarden-west.js';
+import * as anggardenVillas from './anggarden-villas.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
+import * as stampen from './stampen.js';
+import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bruksgatan from './bruksgatan.js';
+import * as brunnsbo from './brunnsbo.js';
 import * as buras from './buras.js';
 import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
 import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
+import * as bjorkekarrTops from './bjorkekarr-tops.js';
+import * as easternEdge from './eastern-edge.js';
+import * as bjorkekarrVillasEast from './bjorkekarr-villas-east.js';
+import * as easternEstates from './eastern-estates.js';
 import * as eklandagatan from './eklandagatan.js';
+import * as entrances from './entrances.js';
+import * as entrancesSouthEast from './entrances-south-east.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
 import * as danaplatsen from './danaplatsen.js';
@@ -21,13 +35,23 @@ import * as farjenas from './farjenas.js';
 import * as sannegardSlabs from './sannegard-slabs.js';
 import * as schoolsWest from './schools-west.js';
 import * as smallRows from './small-rows.js';
+import * as westOddHouses from './west-odd-houses.js';
+import * as villaRoofsWest from './villa-roofs-west.js';
+import * as solarWest from './solar-west.js';
 import * as tolered from './tolered.js';
+import * as gamlaMasthugget from './gamla-masthugget.js';
 import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
 import * as graberget from './graberget.js';
 import * as grimmered from './grimmered.js';
+import * as hagen from './hagen.js';
+import * as klippanNew from './klippan-new.js';
+import * as grimmeredAnnexes from './grimmered-annexes.js';
+import * as grimmeredSolar from './grimmered-solar.js';
+import * as grimmeredFloors from './grimmered-floors.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
+import * as guldhedenSingles from './guldheden-singles.js';
 import * as haga from './haga.js';
 import * as handelshogskolan from './handelshogskolan.js';
 import * as kommendantsangen from './kommendantsangen.js';
@@ -36,28 +60,69 @@ import * as annedalSlabs from './annedalSlabs.js';
 import * as konstepidemin from './konstepidemin.js';
 import * as hangmattan from './hangmattan.js';
 import * as hogsbo from './hogsbo.js';
+import * as beyondHogsbo from './beyond-hogsbo.js';
+import * as southOfTheHospital from './south-of-the-hospital.js';
+import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
+import * as harlanda from './harlanda.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
+import * as majornaSlopes from './majorna-slopes.js';
+import * as stigbergstorget from './stigbergstorget.js';
 import * as kyrkbyn from './kyrkbyn.js';
 import * as landala from './landala.js';
+import * as landalaTown from './landala-town.js';
 import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
+import * as krokslattNorth from './krokslatt-north.js';
+import * as krokslattNorthHomes from './krokslatt-north-homes.js';
+import * as krokslattNorthRoofs from './krokslatt-north-roofs.js';
+import * as johannebergNorth from './johanneberg-north.js';
+import * as johannebergRoofs from './johanneberg-roofs.js';
 import * as krokslatt from './krokslatt.js';
 import * as langangen from './langangen.js';
 import * as kungSverre from './kung-sverre.js';
 import * as kiosks from './kiosks.js';
 import * as vallgraven from './vallgraven.js';
 import * as kvarteretJohanna from './johanna.js';
+import * as kvarteretVarnamo from './varnamo.js';
+import * as storaNygatan from './stora-nygatan.js';
+import * as opalen from './opalen.js';
+import * as engelbrektsgatan from './engelbrektsgatan.js';
+import * as hokegardsgatan from './hokegardsgatan.js';
+import * as toltorpSouth from './toltorp-south.js';
+import * as toltorpTerraces from './toltorp-terraces.js';
+import * as poolRing from './pool-ring.js';
+import * as toltorpSlope from './toltorp-slope.js';
+import * as hotelHeden from './hotel-heden.js';
+import * as skanegatan from './skanegatan.js';
+import * as lorensbergsgatan from './lorensbergsgatan.js';
+import * as stureplatsen from './stureplatsen.js';
+import * as storaHamnkanalen from './stora-hamnkanalen.js';
+import * as kronhusparken from './kronhusparken.js';
+import * as lorensbergDeck from './lorensberg-deck.js';
+import * as fairHall from './fair-hall.js';
+import * as nackrosen from './nackrosen.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
+import * as biskopsgarden from './biskopsgarden.js';
 import * as bjurslatt from './bjurslatt.js';
+import * as slattaDamm from './slatta-damm.js';
+import * as gulmarevagen from './gulmarevagen.js';
+import * as slattaDammVillas from './slatta-damm-villas.js';
+import * as slattaDammNorth from './slatta-damm-north.js';
+import * as slattaDammWorks from './slatta-damm-works.js';
+import * as nansensgatan from './nansensgatan.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
+import * as porslinsfabriken from './porslinsfabriken.js';
 import * as propellern from './propellern.js';
 import * as rambergsstaden from './rambergsstaden.js';
+import * as lundbySchools from './lundby-schools.js';
+import * as hjalmarBrantingsgatan from './hjalmar-brantingsgatan.js';
+import * as tuve from './tuve.js';
 import * as linnegatan from './linnegatan.js';
 import * as kalleback from './kalleback.js';
 import * as kallebackOffice from './kalleback-office.js';
@@ -73,6 +138,7 @@ import * as lundenPark from './lundenPark.js';
 import * as newTown from './new-town.js';
 import * as fiskhamnen from './fiskhamnen.js';
 import * as masthugget from './masthugget.js';
+import * as masthuggskajen from './masthuggskajen.js';
 import * as norraGuldheden from './norra-guldheden.js';
 import * as olofshojd from './olofshojd.js';
 import * as orgryte from './orgryte.js';
@@ -84,33 +150,62 @@ import * as olivedal from './olivedal.js';
 import * as overas from './overas.js';
 import * as karralund from './karralund.js';
 import * as parkgatan from './parkgatan.js';
+import * as parkingWest from './parking-west.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
 import * as rosendal from './rosendal.js';
+import * as sahlgrenskaSouth from './sahlgrenska-south.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
+import * as skarLate from './skar-late.js';
+import * as skarShallow from './skar-shallow.js';
+import * as worksRoofs from './works-roofs.js';
+import * as southEdge from './south-edge.js';
+import * as lackareback from './lackareback.js';
+import * as easternWoods from './eastern-woods.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
 import * as rangeltorp from './rangeltorp.js';
 import * as skarPairs from './skar-pairs.js';
 import * as skarNorth from './skar-north.js';
+import * as skarRoofs from './skar-roofs.js';
+import * as skarVillas from './skar-villas.js';
+import * as skarClay from './skar-clay.js';
+import * as skarFlats from './skar-flats.js';
+import * as skarPanels from './skar-panels.js';
 import * as slakthuset from './slakthuset.js';
+import * as sahlgrenska from './sahlgrenska.js';
+import * as medicinareberget from './medicinareberget.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
 import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
 import * as toltorp from './toltorp.js';
+import * as toltorpWest from './toltorp-west.js';
+import * as toltorpWestSlopes from './toltorp-west-slopes.js';
+import * as toltorpEdge from './toltorp-edge.js';
+import * as toltorpEastRoofs from './toltorp-east-roofs.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
+import * as vastraTorpa from './vastra-torpa.js';
+import * as torpaHospital from './torpa-hospital.js';
 import * as wieselgren from './wieselgren.js';
 import * as works from './works.js';
+import * as gropegardsgatan from './gropegardsgatan.js';
 
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
+  anggardenNew, // before the two lists for all of its ground
+  anggardenRows, // before a list for all of Änggården
+  anggardenVillas, // and this one
+  anggardenWest,
+  anggarden,
   avenyn,
   bagaregarden,
-  backaplan,
+  stampen,
+  strommensberg,
+  slattaDammWorks, backaplan,
   bramaregarden,
   bruksgatan,
   buras,
@@ -119,6 +214,8 @@ const DISTRICTS = [
   chapmans,
   hangmattan,
   egnahem,
+  krokslattNorth,
+  krokslattNorthHomes,
   eklandagatan,
   eriksberg,
   eriksbergDocks,
@@ -131,19 +228,46 @@ const DISTRICTS = [
   sannegardSlabs,
   schoolsWest,
   smallRows,
+  westOddHouses,
+  villaRoofsWest, // only roofs
+  solarWest, // only solar panels
   tolered,
+  gamlaMasthugget,
   gamlestaden,
   garda,
   graberget,
   grimmered,
+  hagen, // after grimmered
+  klippanNew,
+  slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
+  slattaDammVillas, // likewise, and it gives the villas their walls
+  grimmeredAnnexes,
+  grimmeredSolar,
+  grimmeredFloors,
   gubbero,
   guldheden,
+  guldhedenSingles,
   hogsbo,
+  hogsbotorp,
+  beyondHogsbo,
+  southOfTheHospital,
+  biskopsgarden,
   hogsbohojd,
+  torpaHospital,
+  vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
+  easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
+  bjorkekarrVillasEast,
+  easternEstates, // beyond the map, in a list of their own
+  harlanda,
   kalltorp,
+  bjorkekarrTops, // after Kålltorp, which sets what stands on its own roofs
   karlJohanstorget,
+  majornaSlopes,
+  stigbergstorget,
   jattesten,
   johanneberg,
+  johannebergNorth,
+  johannebergRoofs,
   kalleback,
   kallebackOffice,
   kallebackHill,
@@ -155,10 +279,15 @@ const DISTRICTS = [
   kiosks,
   vallgraven,
   kvarteretJohanna,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, fairHall,
   newTown,
-  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
+  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
+  nansensgatan,
+  brunnsbo,
+  gulmarevagen, slattaDammNorth,
   sannegard,
   landala,
+  landalaTown,
   langangen,
   langgatorna,
   pustervik,
@@ -172,11 +301,13 @@ const DISTRICTS = [
   olivedal,
   fiskhamnen,
   masthugget,
+  masthuggskajen,
   norraGuldheden,
   olofshojd,
   jakobsdal,
   rangeltorp,
   skarNorth,
+  skarVillas,
   orgryte,
   olskroken,
   olskrokstorget,
@@ -185,22 +316,50 @@ const DISTRICTS = [
   overas,
   karralund,
   parkgatan,
+  worksRoofs,
+  parkingWest,
   molndal,
+  porslinsfabriken,
   ringon,
   rosendal,
+  sahlgrenskaSouth,
   sandarna,
-  skarPairs, // only turns ridges
+  krokslattNorthRoofs, // only roofs, after the tables with the walls
+  skarPairs, // only ridges and sloping ends
+  skarLate,
+  skarShallow,
+  southEdge,
+  lackareback,
+  easternWoods,
+  skarFlats,
   skarSouth,
   skar,
+  skarRoofs, // only roofs, and windows in the gables
+  skarClay, // after the tables of Örgryte, Rangeltorp and Skår: more colour for their orange tiles
+  skarPanels, // only solar panels
   slakthuset,
+  sahlgrenska,
+  medicinareberget,
   skanstorget,
   skatberget,
   skeppsbron,
   stigberget,
+  hokegardsgatan,
+  toltorpSouth,
+  toltorpTerraces,
+  poolRing,
+  toltorpSlope,
   toltorp,
+  toltorpWest,
+  toltorpWestSlopes, // only heights, for villas on slopes
+  toltorpEdge,
+  toltorpEastRoofs,
   valhalla,
   parks,
   wieselgren,
+  entrances, // only doors, for houses of any table
+  entrancesSouthEast, // the same
+  gropegardsgatan, // before the guess for industrial land
   works,
   annedalSlabs,
   konstepidemin,

@@ -2,6 +2,7 @@
 // one test to the next (CITY_PAGE). Run on its own, a test loads its own page here: the same way, so the result is the same.
 //
 //   const city = await cityPage({ x: 1548, z: -808, t: 17 });   // where the bike starts; t: time of day, or the game's own
+//                                                              // draws: true if the test draws a picture itself
 //   await city.page.evaluate(...);                              // no frames are drawn: step the game with ctx._update(dt)
 //   errors.push(...await city.errors());                        // what the page complained about, loading included
 //   await city.close();
@@ -57,6 +58,12 @@ async function load(debug) {
       }).filter(([, v]) => !v).map(([k]) => k);
     });
     if (missing.length) throw new Error(`the city was not finished behind the loading screen: no ${missing.join(', ')}`);
+    // What is built from now on would wait here to be drawn, and nothing ever is: 1.5 GB after a few hundred landings.
+    await page.evaluate(() => { const { ctx } = window.__game; ctx._prepare.length = 0; ctx.prepare = () => {}; });
+    // What loading left behind, 0.5 GB, the browser would only clear away some time later.
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('HeapProfiler.collectGarbage');
+    await cdp.detach();
     say('ready', '');
     return { page, browser: context.browser(), context, log, close };
   } catch (e) {
@@ -66,7 +73,7 @@ async function load(debug) {
   }
 }
 
-export async function cityPage({ x = 0, z = 0, t = null } = {}) {
+export async function cityPage({ x = 0, z = 0, t = null, draws = false } = {}) {
   let page, context, log, close;
   if (process.env.CITY_PAGE) {
     const given = JSON.parse(process.env.CITY_PAGE), browser = await pw.chromium.connectOverCDP(`http://localhost:${given.debug}`);
@@ -77,8 +84,16 @@ export async function cityPage({ x = 0, z = 0, t = null } = {}) {
   } else ({ page, context, log, close } = await load());
   const lines = () => readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
   const from = lines().length;
-  await page.evaluate(({ x, z, t }) => {
+  await page.evaluate(({ x, z, t, draws }) => {
     const { ctx, player, land } = window.__game;
+    // What the loading screen handed to the graphics card takes 1.4 GB of memory here. It never comes back: run-all.mjs gives a page to the tests that draw first.
+    const lost = ctx.renderer.getContext().isContextLost();
+    if (draws && lost) throw new Error('this page cannot draw any more: a test without draws: true has used it');
+    if (!draws && !lost) {
+      const gl = ctx.renderer.getContext();
+      ctx.renderer.forceContextLoss();
+      gl.readPixels = () => { throw new Error('nothing is drawn on this page: a test that draws says cityPage({ draws: true })'); };
+    }
     player.autopilot = null;
     ctx.sky.rain = 0;
     ctx.sky.setTime(t ?? window.__start.time);
@@ -86,7 +101,7 @@ export async function cityPage({ x = 0, z = 0, t = null } = {}) {
     ctx.camera.updateProjectionMatrix();
     player.model.visible = true;
     land(x, z);
-  }, { x, z, t });
+  }, { x, z, t, draws });
   /** Everything the page said while the city was loading and since this test began: [{ type, text }]. */
   const said = async () => {
     await pause(200); // the last words may still be on their way

@@ -40,6 +40,13 @@ So from Lorensbergsgatan you look over the low houses at the plain yard sides of
 | **Södra Vägen 25**, former courthouse, 681,808, 1887 (w) | **Four floors**, 17.1 m high, 25.3 m wide (m), seven windows across. The two lower floors in **pink plaster cut like granite blocks** `#c8a6a4`, dirty parts `#8c5443`; third floor with pink trim; the top floor of 1952 plain pale stone `#bfbeb6`. A wide balcony with balusters and green copper urns, two arched entrances with iron gates and carved dark doors, a foot of hewn granite, low-pitched gable roof | From 716,772 facing yaw 226: cream house of six floors, arched shop fronts |
 | **Doctors' house, Södra Vägen 27**, 701,821, 1966 (w) | Six floors and a set-back seventh, eaves 19.9 m, 25.1 m wide (m). **Smooth dark red-brown brick**, in sun `#ac776b`, **long ribbon windows** with black panels between; ground floor polished black stone under a black canopy | From 732,790 facing yaw 226: red brick with white corner stones and old windows |
 
+## Built since
+T40, `src/buildings/districts/lorensbergsgatan.js`; the *Game* notes on this page tell how it was before.
+- **All the houses in the two tables above and Avenyn 18 and 20**, with the heights measured in the drawings (above the base of each house, which is the highest ground at it: some pavements lie 0.3 to 0.8 m lower; no. 3 and the corner of Engelbrektsgatan are set lower for that). The ceramic slabs at Vasagatan are drawn 70 cm wide, twice their real size. The corner of Vasagatan and the corner of Engelbrektsgatan are cut into their high and low parts (`pipeline/blocks/lorensbergsgatan.py`).
+- **The yards**, heights from the roof edges in the city's base map: the shed behind the courthouse 5.2 m, the round terrace beside it 3.2 m, the red-roofed yard house at 562,775 4.6 m. The map gave the first two 16 and 20 m. That the yard at 518,735 is as low as no. 3 is seen in a photo; 4.8 m is (a).
+- **Not seen, so a guess (a)**: the fronts towards Avenyn of the two corner houses of 1882 (497,729 and 553,802), where only wall colour, height and domes are set; the ground floors on Kristinelundsgatan behind the pillars; how many of the car park's office windows stand out as bays (built as one stack of five at the Södra Vägen end).
+- **Left out**: the raised corridor in a curve from the doctors' house to the terrace (it is not on the map); the courthouse's red roof towards the yard (a roof has one colour); its round stair tower.
+
 ## The blocks on both sides
 - **North, by Vasagatan and Södra Vägen (564,702):** office and flats of the 1970s in **red-orange brick in patterns** `#a57658`, 47.8 m on Södra Vägen, eaves 21 m, ridge 26.9 m (m): a high hipped
   roof and many bays, some triangular, some square. South of it yellow brick of the 1930s. *Game*: white plaster with shops at the Vasagatan end.
@@ -48,12 +55,15 @@ So from Lorensbergsgatan you look over the low houses at the plain yard sides of
 
 ## Lorensbergsparken and the theatre
 From [lorensbergsparken-report] (photos of winter 2020 to 2021).
-- **The theatre, 788,1001 (1916, w), stands back to front in the game.** Real: the **temple front with four granite columns (w), a gable and broad granite steps faces the park** (north-west), and the
+- **The theatre, 788,1001 (1916, w)**: right in the game since #1350 (seen on 14be8035: tall columns, gable and steps to the park); before that it stood back to front. Real: the **temple front with four granite columns (w), a gable and broad granite steps faces the park** (north-west), and the
   **rounded end towards Berzeliigatan is the closed stage house**: a low round part with a row of small windows, a higher round one behind it, no columns.
   *Game*: the columns stand on the rounded end; towards the park a flat wall with one brown door (752,962 facing yaw 137; 862,1040 facing yaw 293).
   Walls **pale beige-yellow rough plaster**, brown wooden windows and doors, black sheet roofs (w). (T09)
 - **The car park on the corner of Södra Vägen and Berzeliigatan, 838,967**, is **a low deck of two floors (w) behind a very dark open grid of metal and grey-painted wooden slats** (w), with climbers, about 4 m high (a), its corner rounded, with an old poplar in front.
   *Game*, from 868,912 facing yaw 222: a grey board shed with slots for windows. (T40)
+  **Built since** (T40, `src/buildings/districts/lorensberg-deck.js`), off photos 2 and 8 of the same report and the city's base map (roof edge 4.2 m over the lowest corner): dark open slats and uprights all
+  round, a paler cage at the notched corners (seen at the north one, the other two are a guess), on the wall to the park a door, the car entrance and a blue sign without a name, 96 cars on top where the air photo shows them. Paving off the same photo: reddish stones, pale fields under the rows.
+  Not seen, so a guess (a): the wall on Berzeliigatan, and how far in the entrance goes. It stands where the map's road meets the wall, 22 m from the corner; the photo gives about 26.
 - **The park**: a few very large, irregular trees on lawn, straight gravel paths, one of them diagonal from the Heden corner to the theatre's columns. At that corner a **round entrance place in small setts** with
   dark benches; in front of the theatre a half-round place in setts; a **row of pollarded limes** (probably 1940s, w) and a tall **columnar poplar** beside the theatre. In the game the paths and the
   half-round place are there; on 43847963 there are two dense groups of large trees and smaller single ones round them (from 690,1080, 90 m up, facing yaw 30). (T46, T02)

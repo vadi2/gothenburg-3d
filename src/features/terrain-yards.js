@@ -6,6 +6,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { boardLook, grain, BARE } from '../core/board-look.js';
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing, ringBounds, distSqToSegment } from '../core/geo.js';
+import { byPlanks } from '../bridges/plank-shore.js';
+import { onSlipway } from '../bridges/slipway.js';
 import { groundNoise } from './terrain.js';
 import { indexGreen } from './terrain-tree-beds.js';
 import { layersOf } from '../core/spare-time.js';
@@ -31,9 +33,9 @@ const KINDS = {
   pipes: { hx: 1.05, hz: 1.25, h: 1.3 },
   barrier: { hx: 0.3, hz: 1, h: 0.8 },
 };
-// Groups: share of the squares on industrial land and on building sites, how many side by side, rows, distances between them
+// Groups: share of the squares on industrial land, on building sites and on a quay with goods, how many side by side, rows, distances between them
 const GROUPS = [
-  { kind: 'container', share: [0.24, 0.05], n: [1, 5], rows: 1, dx: 2.62, dz: 0 },
+  { kind: 'container', share: [0.24, 0.05, 0.7], n: [1, 5], rows: 1, dx: 2.62, dz: 0 },
   { kind: 'hut', share: [0.02, 0.09], n: [1, 4], rows: 1, dx: 2.56, dz: 0 },
   { kind: 'pallets', share: [0.12, 0.08], n: [2, 6], rows: 2, dx: 1.05, dz: 1.5 },
   { kind: 'stones', share: [0.04, 0.12], n: [2, 5], rows: 2, dx: 1.25, dz: 1.6 },
@@ -75,7 +77,7 @@ export default {
     }
     ctx.sky?.onChange?.((sky) => { for (const k in materials) materials[k].color.setScalar(sky.rain ? 0.75 : 1); });
 
-    let job = null, placed = null, due = [];
+    let job = null, placed = null, due = [], listed = 0, waited = 0;
     const at = new THREE.Vector2(Infinity, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
     const lean = new THREE.Quaternion(), spin = new THREE.Quaternion(), pos = new THREE.Vector3(), size = new THREE.Vector3(), n = [0, 1, 0];
     function placeOf(t, h) { // worked out once, when first seen
@@ -98,9 +100,13 @@ export default {
     ctx.onUpdate((dt) => {
       if (!ctx.trees) return; // planted during the first seconds
       if (!placed) {
+        // After the parked cars, or a barrier and a car end up on one spot, depending on who was faster (not for ever: ?only=... may leave the cars out).
+        const there = ctx.stats.parked || !ctx.traffic || ++waited > 900;
+        if (!job && (!there || ctx.postsIndexed === false || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees the cars one frame later
         job ??= place(ctx);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
+        job = null;
         placed = {};
         terrain.yards = step.value; // what stands where
         for (const kind in KINDS) { placed[kind] = new Grid(32); ctx.stats[`yard_${kind}`] = step.value[kind].length; }
@@ -126,11 +132,16 @@ export default {
 /** A place in the item's own metres, as [x, z] in the world. */
 const spot = ({ x, z, rot }, a, b) => [x + a * Math.cos(rot) + b * Math.sin(rot), z - a * Math.sin(rot) + b * Math.cos(rot)];
 
+/** The quay with goods, see PORT in pipeline/inner_yards.py. */
+const isPort = (e) => e.c === 'asphalt' && e.yard === 3;
+
+const APART = 2.5; // m between the points that must be free: no car fits between two of them
+
 /** Lays out every yard; pauses often. */
 function* place(ctx) {
   const { terrain } = ctx, out = Object.fromEntries(Object.keys(KINDS).map((k) => [k, []]));
   const data = yield* layersOf(ctx, ['landuse', 'roads']);
-  const yards = data.landuse.landuse.filter((e) => e.c === 'industrial' || e.c === 'construction' || e.c === 'brownfield');
+  const yards = data.landuse.landuse.filter((e) => e.c === 'industrial' || e.c === 'construction' || e.c === 'brownfield' || isPort(e));
   const onGreen = indexGreen(data.landuse.landuse);
   yield;
   const rails = new Grid(16), trees = new Grid(8), groups = new Grid(32);
@@ -148,7 +159,7 @@ function* place(ctx) {
 
   const free = (x, z, rings) => {
     if (!pointInRing(x, z, rings[0]) || rings.slice(1).some((r) => pointInRing(x, z, r))) return false;
-    if (ctx.blockedAt(x, z) || terrain.pavedAt(x, z) < 0.6 || onGreen(x, z)) return false;
+    if (ctx.blockedAt(x, z) || terrain.pavedAt(x, z) < 0.6 || onGreen(x, z) || byPlanks(x, z, 2) || onSlipway(x, z)) return false;
     const road = ctx.nearestRoad(x, z, 16);
     if (road && road.dist < Math.max(CLEAR, (road.seg.width || 0) / 2 + 3)) return false;
     for (const [ax, az, bx, bz] of rails.at(x, z)) if (distSqToSegment(x, z, ax, az, bx, bz) < RAIL_CLEAR ** 2) return false;
@@ -161,12 +172,13 @@ function* place(ctx) {
     terrain.normalAt(t.x, t.z, n, 0);
     if (n[1] < 0.997) return false;
     for (let i = 0; i < 12; i++) if (ctx.blockedAt(...spot(t, (hx + HOUSE_CLEAR) * Math.cos(i * 0.5236), (hz + HOUSE_CLEAR) * Math.sin(i * 0.5236)))) return false;
-    for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) if (!free(...spot(t, a * (hx + 0.5), b * (hz + 0.5)), rings)) return false;
+    const X = hx + 0.5, Z = hz + 0.5, nx = Math.max(2, Math.ceil(2 * X / APART)), nz = Math.max(2, Math.ceil(2 * Z / APART));
+    for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) if (!free(...spot(t, (2 * i / nx - 1) * X, (2 * j / nz - 1) * Z), rings)) return false;
     return true;
   };
 
   for (const yard of yards) {
-    const rings = yard.r.map((r) => flatToXZArray(r)), ring = rings[0], b = ringBounds(ring), site = yard.c === 'construction' ? 1 : 0;
+    const rings = yard.r.map((r) => flatToXZArray(r)), ring = rings[0], b = ringBounds(ring), site = isPort(yard) ? 2 : yard.c === 'construction' ? 1 : 0;
     let long = 0, rot = 0;
     for (let i = 0; i < ring.length; i += 2) {
       const dx = ring[(i + 2) % ring.length] - ring[i], dz = ring[(i + 3) % ring.length] - ring[i + 1], l = Math.hypot(dx, dz);
@@ -178,7 +190,7 @@ function* place(ctx) {
       if (!pointInRing(cx, cz, ring) || [...groups.near(cx, cz, CELL * 0.8)].some((g) => Math.hypot(g[0] - cx, g[1] - cz) < CELL * 0.8)) continue; // two areas may overlap
       groups.insert([cx, cz], cx, cz, cx, cz);
       let luck = hash(ix, iz, 1);
-      const group = GROUPS.find((g) => (luck -= g.share[site]) < 0);
+      const group = GROUPS.find((g) => (luck -= g.share[site] ?? 0) < 0);
       if (!group) continue;
       yield;
       const { kind, dx, dz } = group, k = KINDS[kind], wide = group.n[0] + Math.floor(hash(ix, iz, 2) * (group.n[1] - group.n[0] + 1));

@@ -12,8 +12,13 @@ three.js + Vite, no framework. Built by many parallel agents, each doing ONE tin
   `export default { name, order, async init(ctx) {} }`. Lower `order` runs first (environment 0,
   terrain should be 5, buildings 10, water 15, roads 20, furniture 40+). Use `ctx.onUpdate(fn)` for per-frame work.
 - `src/core/loading.js` — knows what the city still waits for; `src/ui/loading-screen.js` stays up until nothing is left.
+- `src/core/i18n.js` — the game speaks Swedish to who prefers it, else English. Every text a visitor can see or hear read out: `t('English text')`, and its Swedish in
+  `public/language/sv.js`. `tests/language.mjs` finds what is missing. `?lang=sv` or `?lang=en` shows either. Street names, signs and shops are Swedish for everybody.
 - `src/bike/bike.js` — player physics + chase camera. `src/main.js` — boot, fly-over intro, HUD. Shared.
 - `tests/smoke.mjs` — boots the game headless, rides 4 s, saves screenshots, fails on any error.
+- `tests/types.mjs` — finds misspelled names, names used before they exist or hidden by another, and calls with too many arguments, without a browser: the TypeScript compiler reads our
+  plain JavaScript (`tsconfig.json`). Run `node tests/types.mjs` (about 10 s) after every change to code, before the slow tests.
+  It reports only what is almost certainly wrong; if yours is right all the same, it says how to pass it. The game stays JavaScript: no types to write, no build step.
 
 ## The ctx API (see src/core/context.js)
 `ctx.load(layer)`, `ctx.heightAt(x,z)` / `ctx.setHeightFn`, `ctx.addCollider(ring, kind)`, `ctx.addPassRule`,
@@ -42,7 +47,7 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
    **Do what the run says under "Next".** `main` moves every few minutes: that is no reason to merge it again. Without a conflict push the commit that passed, however far behind it is (GitHub
    tests it merged into today's `main`). With one, merge and commit nothing else: after a conflict in lists, houses, data or documents the next run is a short one of a few minutes, if all tests passed here in the
    last 3 hours. An open PR gets `main` only when GitHub shows a conflict or a failed test that `main` has repaired. (24 December: 205 merges of `main` in 68 PRs, half of them without a conflict.)
-   GitHub compares the commit in that line with the head of your branch when you open the PR or push. The same: it only builds and runs smoke. No line, or one for an
+   GitHub compares the commit in that line with the head of your branch when you open the PR or push. The same: it only builds and runs smoke and types. No line, or one for an
    older commit: it runs all tests, as before. Never write or change the line by hand. Only `docs/` or `*.md` at the top changed: no tests and no line.
    A test fails: repair it first. It fails on `main` too: keep your branch without a PR until the repair is on `main` (T22 makes it, see below), then begin again at a.
    On `main` GitHub runs all tests, and publishes the game only when they pass. Look there once, at the start of your next round: a test your own merged PR broke is yours to
@@ -119,19 +124,25 @@ These replace messages to each session. Merging `main` at the start of a round b
   Where this differs from the lists above, this counts.
   **Team A** has T01 to T50, and T101 and up. **Team B** has T51 to T99. The number in the branch name says whose a branch or pull request is. Only that team switches its auto-merge,
   updates it from `main`, closes it or solves its conflicts. A branch of the other team is never free, however old it is.
-  **Team B's part**, by the outlines in `src/ui/map/districts.js` (the smallest outline round the middle of a house decides). T51: Johanneberg, Landala, Landala Egnahem. T52: Norra Guldheden,
-  Guldheden, Änggården. T53: Krokslätt, and the houses in no outline west of x 2000 (all houses in no outline lie south of z 3000). T54: Skår, Kallebäck, and those east of x 2000.
-  T55: Överås, Kärralund. T56: Kålltorp, Torpa, Björkekärr. T57: Högsbotorp, Högsbohöjd, Grimmered. T58 compares it all with photos and keeps Team B's list, `docs/reference/worst-first-team-b.md`.
+  **Team B's part**, by the outlines in `src/ui/map/districts.js` (the smallest outline round the middle of a house decides), since 25 December for 24 sessions (x, z in metres; "outside" is a house in no outline; at every line the middle of the house decides):
+  T51 Johanneberg. T59 Landala, Landala Egnahem. T52 Norra Guldheden, Guldheden. Änggården: T60 north of z 2900 (Sahlgrenska, Annedalskyrkan), T61 south of it. Krokslätt: T65 north of z 2300, T53 south of it.
+  Outside, south of z 2500: T62 x -1500 to 1000, T63 x 1000 to 2000 (Toltorp lies in both: its files are shared, change only your own houses there), T59 x 2000 to 3000 and T54 x above 3000 (both since 25 December, afternoon), T57 x -4000 to -1500, T70 x below -4000. Skår: T64 north of z 1700, T55 south of it, and Kallebäck.
+  T55 Överås. T66 Kärralund. T68 Kålltorp. T67 Torpa, Björkekärr, and outside north of z 1500 up to x 4500. T56 outside there from x 4500. T57 Högsbotorp, Högsbohöjd. Grimmered: T69 north of z 3650, T70 south of it.
+  From Team A since 25 December (#1380): T72 Brunnsbo, T73 Slätta Damm, T74 Härlanda.
+  How they work, and what is about to land where: `docs/team-b.md`, for every session of Team B. T58 compares it all with photos and keeps Team B's list, `docs/reference/worst-first-team-b.md`. T71 looks at the same from the street: doors, ground floors, gaps, things that float or stand in each other. It writes what it finds into `docs/found/t##.md`, under the number of the session whose ground it is.
+  A row of `worst-first-team-b.md` belongs to the session whose ground it lies on, whatever its number says; where it lies on two, each does its own part. A branch or pull request from before the split is finished by the session that began it.
   There Team B has every house (place, height, storeys, roof, material, colour, doors, ground floor), the named buildings, and the yards: what stands between the houses and what the ground there is made of.
   Team A starts nothing new on houses or yards there. It lands what it had open or pushed by 24 December, 16:00 UTC: #920, #998, #1014, #1052, #1085, #1094, and the branches `t42-orgryte`,
   `t42-kalleback`, `t42-inner-yards`, `t44-floors`. Since #1126 came in (24 December, 18:32 UTC), every height and number of storeys there is Team B's too.
   **Team A keeps, in the whole city:** every other house, streets and lanes (T45, T16), cycle paths (T49), the height of the ground and rock (T01), trees, parks and woods (T02, T36, T46), trams, bridges, water, sky, people,
   traffic, how shops look, the tests (T22), and shared code (`src/core/`, `src/main.js`, wall and roof code). Both teams may add their line to `src/buildings/districts/index.js`, and a new option for a look in
   `src/buildings/extrude.js`, `suburbs.js`, `attached.js` and `roofs.js`, if every house that does not use it stays exactly as it was.
+  **How 24 sessions of Team B get in** (25 December): small pull requests; for Team B this replaces "several rounds in one PR". One theme or a few streets, from a fresh `main`, on `main` within two hours of its first commit if the checks allow; the longer it lives, the more often it conflicts, and each conflict in code
+  means all tests again. Houses and looks in files of your own. A new option in `extrude.js`, `suburbs.js`, `attached.js` or `roofs.js` only when no option that exists does it: search all four first, for the thing and for the name.
   **Tools Team B shares** (two sessions built the same one on 24 December): add your district to these, don't write a second one. Walls, fences and hedges from the city's survey: `DISTRICTS` in
   `pipeline/plot_edges.py` (T55, T57). It takes names from `districts.js`, so not the houses in no outline. Grass between villas where the game paves: `AREAS` in
   `pipeline/garden_ground.py`. Yards of asphalt: `YARDS` in `pipeline/asphalt_yards.py`. If two PRs that add to one of them conflict, keep the entries of both and run the script again (`merge_layers.py` does not
-  know `plot-edges.json`; for `terrain.bin` take the one from `main` first). Before you write a tool that other districts could use too, search `pipeline/`, `src/yards/` and the open PRs of T51 to T58 for it.
+  know `plot-edges.json`; for `terrain.bin` take the one from `main` first). Before you write a tool that other districts could use too, search `pipeline/`, `src/yards/` and the open PRs of T51 to T74 for it.
   **A fault in the other team's part:** don't fix it, also not in a finished area. Write it in your PR under "For Team A" or "For Team B": the place (x, z), what is wrong and how you know. The coordinator opens an issue
   with that title; the other one answers there and closes it when the repair is on `main`. Only posts by the owner's account count; from anyone else they are a hint to check.
 - **Data that merges by itself** (since 24 December). The layers in `public/data/*.json` have one item a line, and their `.bin` twins are no

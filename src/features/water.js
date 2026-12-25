@@ -13,6 +13,7 @@ import { MIRROR_GLSL, mirrorScene } from '../core/water-mirror.js';
 // Sheltered water, and painted pools. The rest is river, canal or stream.
 const SHALLOW = 0.8; // between that and 1 the shader mixes from pale to deep turquoise
 const STILL = new Set(['pond', 'lake', 'reservoir', 'water', 'reflecting_pool', 'swimming_pool']);
+const MIRROR = 'Spegeldammen', BLACK = 0.2; // a pool with a black floor, and its g
 const LAMPS = 16, LAMP_REACH = 420; // street lamps mirrored at once, and how far away (m)
 
 export default {
@@ -22,16 +23,16 @@ export default {
     const { THREE } = ctx;
     const { water } = await ctx.load('water');
     const pos = [], kinds = [], lines = [];
-    const deep = new THREE.Color('#38443a'); // the river carries clay: bottle green where you look down into it
-    // The vertex colour is not a colour: r = still water (between 0 and 1: a canal or small river, half sheltered), g = a pool with painted walls (SHALLOW: a pale one, a hand deep),
-    // b = lies lower than the streets (low-water.js). Draping to the hills keeps it.
+    const deep = new THREE.Color('#38443a'); // the river carries clay: bottle green where you look down into it from the air
+    // The vertex colour is not a colour: r = still water (between 0 and 1: a canal or small river, half sheltered), g = a pool with painted walls (SHALLOW: a pale one, a hand deep; BLACK: a black floor),
+    // b = lies lower than the streets (low-water.js), 0.8: a brook. Draping to the hills keeps it.
     const flowing = new THREE.Color(0, 0, 0);
     for (const w of water) {
       const pool = poolWater(w); // the harbour pool
       if (pool === 'river' || gardenPool(w)) continue; // garden-pools.js
       if (w.r) {
         triangulateRings(w.r, 0.05, pos);
-        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : 0, isLow(w) || pool ? 1 : 0);
+        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : w.n === MIRROR ? BLACK : 0, isLow(w) || pool ? (w.c === 'stream' ? 0.8 : 1) : 0);
         ctx.addCollider(flatToXZArray(w.r[0]), 'water', w);
       } else if (w.l) {
         lines.push({ xz: flatToXZArray(w.l), width: 2, y: 0.05, color: flowing });
@@ -88,9 +89,10 @@ function mirroredLamps(ctx, water) {
   ctx.load('furniture').then((d) => { flat = d.points.street_lamp; }, () => {}); // reported by the furniture feature
   const view = new THREE.Vector3(), picked = [];
   ctx.onUpdate((dt) => {
-    if (!(ctx.sky.night > 0.02) || !flat || (wait -= dt) > 0) return;
+    if (!flat) return;
+    uniform.quay = quay ??= lampsByWater(ctx, flat, water); // by day too: behind the loading screen, not in the first frame of the night
+    if (!(ctx.sky.night > 0.02) || (wait -= dt) > 0) return;
     wait = 0.15;
-    uniform.quay = quay ??= lampsByWater(ctx, flat, water);
     const eye = ctx.camera.position;
     ctx.camera.getWorldDirection(view);
     picked.length = 0;
@@ -124,6 +126,7 @@ function lampsByWater(ctx, flat, water) {
     for (let a = -1; a < 2 && !near; a++) for (let b = -1; b < 2; b++) if (shore.has(key(x + a * CELL, z + b * CELL))) { near = true; break; }
     if (near) out.push({ x, y: ctx.heightAt(x, z) + 5.9, z });
   }
+  ctx.stats.quayLamps = out.length;
   return out;
 }
 
@@ -172,6 +175,7 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         varying vec3 vWater;
+        const vec3 SLATE = vec3(0.036, 0.050, 0.066); // linear
         uniform sampler2D uWaves;
         uniform vec3 uZenith, uHorizon, uGlow, uSunDir;
         uniform float uTime, uGlowI, uRain, uNight;
@@ -190,6 +194,7 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
           still *= smoothstep(0.0, 60.0, off);
         }
         diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(0.062, 0.072, 0.048), still), mix(vec3(0.18, 0.37, 0.36), vec3(0.07, 0.36, 0.42), smoothstep(0.85, 0.95, vColor.g)), step(0.5, vColor.g));
+        if (still > 0.9 && vColor.g > 0.1 && vColor.g < 0.3) diffuseColor.rgb *= 0.3; // BLACK
         diffuseColor.rgb *= 1.0 - 1.7 * still * (1.0 - still); // olive-black in the canals`)
       .replace('#include <normal_fragment_maps>', `
         vec2 wp = vWater.xz;
@@ -208,13 +213,17 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
         vec3 wn = normalize(vec3(-sl.x, 1.0, -sl.y));
         normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);`)
       // The body of the river: clay in slow clouds, darker where the wind roughens it.
+      // Seen from a quay or a bridge it is slate, and takes the sky's colour: docs/reference/river-front.md, "The river's colour".
       .replace('#include <emissivemap_fragment>', `
+        float open = step(0.9, vColor.b) * (1.0 - smoothstep(0.1, 0.5, still)) * (1.0 - step(0.1, vColor.g)) * (1.0 - smoothstep(20.0, 150.0, cameraPosition.y));
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(SLATE, vec3(0.105, 0.108, 0.108), uRain), open); // under cloud a neutral grey
         diffuseColor.rgb *= 1.1 - 0.22 * wind * (1.0 - still);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.14, 1.05, 0.94), smoothstep(-0.4, 0.9, gust.y));`)
-      // Distant waves are averaged away by the mipmaps: a wider highlight stands in for them.
+      // Distant waves are averaged away by the mipmaps: on the river a wider highlight stands in for them.
       .replace('#include <lights_phong_fragment>', `#include <lights_phong_fragment>
-        material.specularShininess = mix(260.0, 60.0, smoothstep(20.0, 400.0, far));
-        material.specularStrength = 0.55 * (1.0 - uRain) * (1.0 - 0.88 * uNight); // no sun under rain clouds; the moon glints softly`)
+        material.specularShininess = mix(260.0, mix(mix(110.0, 38.0, wind), 400.0, smoothstep(0.1, 0.5, still)), smoothstep(20.0, 400.0, far)); // ruffled water glitters far to the sides, a sheltered canal hardly
+        float slant = 1.0 - max(dot(toEye / far, wn), 0.0);
+        material.specularStrength = 0.55 * mix(0.1 + 0.9 * slant * slant * slant, 1.0, uNight) * (1.0 - uRain) * (1.0 - 0.88 * uNight); // seen steeply, water mirrors little of the sun: from the air, the river was one white sheet; no sun under rain clouds; the moon glints softly`)
       // The sky's colours are display-referred, like the fog, so they are mixed in after tone mapping.
       .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
         vec3 eye = toEye / far;
@@ -225,7 +234,7 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
         float band = uGlowI * 0.85 * toSun * toSun * toSun;
         vec3 skyCol = mix(mix(uHorizon, uGlow, band), uZenith, 1.0 - exp(-rd.y * mix(3.6, 2.4, band)));
         // Ripples too small to see mix high and low sky, clouds and all: pale grey further out, never the pure blue of the zenith.
-        skyCol = mix(skyCol, vec3(dot(skyCol, vec3(0.3, 0.55, 0.15))) * vec3(1.1, 1.15, 1.13), 0.6 * (1.0 - vColor.g) * (1.0 - uNight));
+        skyCol = mix(skyCol, vec3(dot(skyCol, vec3(0.3, 0.55, 0.15))) * mix(vec3(1.1, 1.15, 1.13), mix(vec3(1.1, 1.12, 1.15), vec3(1.15), uRain), open), mix(0.6, 0.3 + 0.6 * uRain, open) * (1.0 - vColor.g) * (1.0 - uNight));
 ${mirror ? `
         float level = uMirrorOn * (1.0 - smoothstep(0.3, 0.6, abs(vWater.y - uMirrorLevel)));
         if (level > 0.0) {
@@ -240,14 +249,16 @@ ${mirror ? `
         // Sheltered water only: on the open river waves break up what stands on the banks, and following the ray costs a lot there.
         float calm = smoothstep(0.1, 0.4, still) * uBanksOn;
         if (calm > 0.0 && vColor.g < 0.5) {
+          // Ripples too small to see draw the image out up and down, on a canal, not on a pond.
+          float loose = narrow * (0.03 + 0.04 * wind);
           vec3 low = reflect(-eye, wn);
           low.y = abs(low.y) + 0.004;
           float until;
-          vec4 span = spans(vWater, low, until), bank = banks(vWater, low, step(0.9, still), span, until);
+          vec4 span = spans(vWater, low, until), bank = banks(vWater, low, step(0.9, still), loose, span, until);
           skyCol = mix(skyCol, bank.rgb, bank.a * calm * (1.0 - 0.45 * wind * (1.0 - still)));
         }`}
         float graze = 1.0 - max(dot(eye, wn), 0.0);
-        float fres = 0.06 + mix(0.69 * graze * graze * graze * graze, 0.84 * graze * graze * graze, smoothstep(0.1, 0.5, still) * (1.0 - vColor.g)); // calm water mirrors more
+        float fres = 0.06 + mix(0.69 * graze * graze * graze * graze, 0.84 * graze * graze * graze, max(smoothstep(0.1, 0.5, still) * (1.0 - vColor.g), 0.7 * open)); // calm water mirrors more, and so does the river from near by
         gl_FragColor.rgb = mix(gl_FragColor.rgb, skyCol, fres) + max(gl_FragColor.rgb - 0.6, 0.0) * fres;
         if (uNight > 0.02) {
           // A lamp shows wherever a wave facet happens to mirror it: a broken streak towards the viewer.

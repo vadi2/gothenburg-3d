@@ -177,7 +177,7 @@ const PHOTOS = ['brick-yellow', 'brick-red', 'granite-blocks', 'plaster-smooth',
 /** Procedural masonry and roofing. Patterns fade out before they get smaller than a pixel.
  * `physical` = metal, glass and polished stone with real reflections (Cinematic: about 15% more frame time); otherwise matte with a hint of sky in the panes. */
 export function surfaceMaterial(THREE, sky, fog, physical, photo) {
-  const haze = { value: fog?.color ?? new THREE.Color('#b7cbdc') }; // the live fog colour, so panes follow the time of day
+  const haze = { value: fog?.color ?? new THREE.Color('#b7cbdc') }; // the live fog colour, so panes follow the time of day; the glow at sunset comes by direction, from airMirrored in tall-fog.js
   const zero = { value: 0 }, night = sky?.night ?? zero, time = sky?.time ?? zero, rain = sky?.rain ?? zero, horizon = sky?.horizon ?? { value: new THREE.Vector3(0.7, 0.8, 0.9) };
   const look = { vertexColors: true, shadowSide: THREE.DoubleSide };
   const mat = physical ? new THREE.MeshStandardMaterial({ ...look, roughness: 1, metalness: 0 }) : new THREE.MeshLambertMaterial(look);
@@ -228,7 +228,7 @@ const PANES = /* glsl */ `
         if (vKind > 13.5 && vKind < 15.5) {
           vec3 V = normalize(vViewPosition), R = reflect(-V, normal);
           vec4 street = across(R, normal);
-          vec3 mirror = uHaze * mix(vec3(1.0), vec3(0.5, 0.68, 0.9), smoothstep(0.05, 0.8, dot(R, viewMatrix[1].xyz)));
+          vec3 mirror = airMirrored(R * mat3(viewMatrix), uHaze) * mix(vec3(1.0), vec3(0.5, 0.68, 0.9), smoothstep(0.05, 0.8, dot(R, viewMatrix[1].xyz)));
           float down = 1.0 - smoothstep(-0.03, 0.01, dot(R, viewMatrix[1].xyz)), dist = toGround(R), px = fwidth(dist);
           if (down > 0.0) mirror = mix(mirror, uHaze * below(R, normal, dist, px), down);
           outgoingLight = mix(outgoingLight * mix(0.42, 1.0, uNight), mix(mirror, uHaze * street.rgb, street.a), paneMirror(V, normal));
@@ -236,7 +236,8 @@ const PANES = /* glsl */ `
         if (abs(vKind - 12.0) < 0.5 && vPane > 0.5) { // steel: sky above, paving below, the houses across between them
           vec3 R = reflect(-normalize(vViewPosition), normal); float up = dot(R, viewMatrix[1].xyz);
           vec4 street = across(R, normal);
-          vec3 mirror = uHaze * mix(vec3(0.5, 0.48, 0.45), vec3(1.0, 1.02, 1.05), smoothstep(-0.25, 0.3, up));
+          float sky = smoothstep(-0.25, 0.3, up);
+          vec3 mirror = mix(uHaze * vec3(0.5, 0.48, 0.45), airMirrored(R * mat3(viewMatrix), uHaze) * vec3(1.0, 1.02, 1.05), sky);
           outgoingLight = mix(outgoingLight * mix(0.7, 1.0, uNight), mix(mirror, uHaze * street.rgb, 0.35 * street.a), mix(0.6, 0.25, uNight));
         }`;
 // Cinematic mirrors the real sky, and window glass greys its deep blue.
@@ -331,7 +332,7 @@ vec3 drawn(vec3 c) {
     one *= 1.0 - 0.6 * max(sLine(q.y, 1.0, 0.3, pq.y), 0.5 * sLine(q.x, 1.0, 0.14, pq.x));
     return mix(mix(c * 0.8, vec3(0.075, 0.16, 0.2), blue) * (0.92 + 0.16 * sNoise(vSurf * 0.7)), one, near);
   }
-  if (k == 20) return c * (0.92 + 0.14 * sNoise(vSurf * 2.5 + 40.0)) * (1.0 - 0.3 * smoothstep(-1.9, -2.45, vSpot.y) * (0.5 + sNoise(vSurf * 7.0 + 20.0))); // the wheel's cabins: gloss paint, grubby at the bottom
+  if (k == 20) return c * (0.92 + 0.14 * sNoise(vSurf * 2.5 + 40.0)) * (1.0 - 0.3 * smoothstep(-1.9, -2.45, vSpot.y) * (0.5 + sNoise(vSurf * 7.0 + 20.0))); // enamel: gloss paint, grubby at the bottom
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
   if (k == 1 && abs(vPane - 4.0) < 0.5) { // kind 129: "flamed" brick, every one its own shade from purple-brown to grey-beige; from afar only the average
     float row = floor(p.y / 0.1), h = sHash(vec2(floor(p.x / 0.3 + mod(row, 2.0) * 0.5) + 13.0, row + 37.0)), near = 1.0 - smoothstep(0.3, 1.0, max(px.y / 0.1, px.x / 0.3));
@@ -500,13 +501,14 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 14) return vec3(0.0);
   if (k == 15) return vec3(1.0, 0.56, 0.22) * room(v, n);
   if (k == 4 && vPane > 0.5) return c * vec3(-0.18, 0.6, 1.5) * (0.4 + 2.4 * pow(sNoise(vSurf * 0.22 + 3.0), 3.0)); // kind 36: a slate roof in blue light, brighter where a lamp stands
+  if (k == 10 && vPane > 5.5) return c * vec3(0.95, 1.05, 0.1) * mix(0.28, 0.95, clamp(vSpot.y / 3.4, 0.0, 1.0)); // kind 202: a wall under yellow-green lamps 3 m up
   if (k == 10 && vPane > 3.5) return vPane > 4.5 ? vec3(-0.02, 0.07, 0.75) : vec3(0.6, 0.95, 1.5); // kinds 170 and 138: a glowing blue board, and the white letters on it
   if (k == 10 && vPane > 1.5) return vPane > 2.5 ? vec3(-0.25, 0.8, 0.25) : vec3(-0.15, 0.34, 0.07); // kinds 106 and 74: thin green tubes and broad green panels; the red below zero keeps the night grade from turning them olive
   if (k == 10 && vPane > 0.5) return vec3(1.0, 0.72, 0.4) * 1.7; // kind 42: small bulbs, white by day
   if (k == 10) {
     float a = atan(vSpot.y, vSpot.x) / 6.2832, q = a * 3.0 - length(vSpot.xy) * 0.02 - uClock * 0.08;
     float h = 0.5 + 0.5 * cos(6.2832 * q); // blue and white, brighter where the light runs
-    float d = length(vSpot.xy), side = min(abs(d - 27.0), abs(d - 23.2)); // the wheel's two rims
+    float d = length(vSpot.xy), side = abs(d - 27.0); // the wheel's rim
     vec2 at = side < 0.35 ? vec2(a * 6.2832 * d, side) : vec2(d, 0.0); // along and across a rim, or out along a spoke
     float wide = fwidth(vSpot.x) + fwidth(vSpot.y), bulb = mix(smoothstep(0.13, 0.07, length(vec2((fract(at.x / 0.6) - 0.5) * 0.6, at.y))) * 2.2, 0.7, smoothstep(0.1, 0.35, wide));
     return (0.22 + bulb) * mix(vec3(0.03, 0.3, 1.0), vec3(0.45, 0.8, 1.0), h * h);

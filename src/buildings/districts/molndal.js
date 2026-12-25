@@ -12,6 +12,21 @@ const hall = (walls, more) => ({ style: INDUSTRY, walls, roof: 'flat', ...more }
 // Brick with tall windows. White panels below them (`dress`) and white bands from floor to floor (`bands`) only where a look adds them.
 const mill = (walls, more) => ({ style: MODERN, seed: 150, brick: 1, hall: 3, walls, roof: 'flat', cap: BLACK, ...more });
 
+// Its saw-teeth: the ends of the northern and the southern foot of each. Dark roofing that rises to the south, then a strip of glass. North of them one flat lantern.
+const TEETH = [
+  [2585.3, 3845.2, 2638, 3836.2, 2638.6, 3839.9, 2585.9, 3849], [2586.1, 3849.9, 2639.2, 3840.6, 2640.3, 3846.7, 2587.1, 3855.6],
+  [2587.2, 3856.2, 2642.1, 3846.9, 2643.1, 3852.8, 2588.2, 3862], [2588.3, 3862.6, 2643.2, 3853.3, 2644.2, 3859.2, 2588.9, 3868.2],
+];
+const tooth = (at) => ({ at, skin: ['tarred', 'glass'], rise: 1.6, ridge: 0.7 }), LANTERN = { at: [2584.6, 3841.2, 2606.7, 3837.2, 2607, 3839.4, 2585, 3843.4], skin: 'panel', walls: 0.4, rise: 0.4 };
+const TOOTHED = { cap: '#6a5753', felt: '#666a6a', noPlant: 1 };
+
+// The school in the wood: white chimneys along its ridge, upright boxes that come out of the roof. Its dormers: SCHOOL_ROOF.
+const SCHOOL_TOPS = [[2135, 4006], [2133.4, 4016], [2131.4, 4026], [2130.8, 4029]].map(([x, z]) => {
+  const at = (u, v) => [x - 0.187 * u + 0.982 * v, z + 0.982 * u + 0.187 * v];
+  return { at: [...at(-0.7, -0.9), ...at(-0.7, 0.9), ...at(0.7, 0.9), ...at(0.7, -0.9)], skin: 'white', walls: 6 };
+});
+const SCHOOL_ROOF = 'Hip d@5.5:2.6 d@0.5:2.6 d@-4:2.6 u@0:2.6'; // in the words of gables.js
+
 export const LOOKS = {
   // Krokslätts Fabriker, 1890 to 1907, listed since 1991: the weaving mill of 1904, the spinning mill of 1907, the houses between them and the office.
   edgeWeaving: mill(['#a05a40'], { dress: { panel: CREAM, sill: 0.6 }, bands: { col: CREAM, from: -0.04, to: 0.03 }, roof: 'gabled', pitch: 0.2, span: 18, sheet: '#a9adae' }),
@@ -37,11 +52,12 @@ export const LOOKS = {
   edgeHallDark: hall(['#c4c3bd', '#b4b5b2'], { felt: '#74716d' }),
   edgeHallSlate: hall(['#c4c3bd', '#b4b5b2'], { felt: '#565b5a' }),
   edgeTiledHall: villa(['#d9d2c0'], { hall: 2 }),
-  // The black hall: a deck for cars, a hall with rooflights like saw-teeth, glass to the north, and two flat ones.
+  // The black hall: a parking deck (its cars: features/krokslatt-deck-cars.js), a hall with rooflights like saw-teeth, glass to the south, and two flat ones.
   edgeBlack: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#666a6a' }),
   edgeBlackDeck: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#a3a19d', noPlant: 1 }),
-  edgeBlackLow: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#474b4b', noPlant: 1 }),
-  edgeBlackTooth: hall(['#3b3d3f'], { roof: 'skillion', pitch: 0.3, sheet: '#565b5d', falls: [2600, -5000], gable: '#8fa3ab', across: { to: [0, 1] } }),
+  edgeBlackLow: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#626668', noPlant: 1 }),
+  edgeBlackTeeth: hall(['#3b3d3f'], { ...TOOTHED, works: [...TEETH.map(tooth), LANTERN] }), // one of its four parts carries what stands on all: their roofs are level
+  edgeBlackToothed: hall(['#3b3d3f'], TOOTHED),
   edgeGlassy: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#878784' },
   edgeRedShed: hall(['#8d4537']),
   // Beside the motorway: one house, half under pale sheet, half under orange, with a flat annexe. By the river: four halls round a yard.
@@ -57,7 +73,7 @@ export const LOOKS = {
   edgeChapel: villa(LIGHT, { felt: '#a5694b' }),
   edgeChurchHipped: villa(LIGHT, { roof: 'hipped', felt: '#cd8672' }),
   edgeChurchWing: villa(LIGHT, { felt: '#cd8672' }),
-  edgeSchool: villa(['#dcd3bb'], { roof: 'hipped', tiles: undefined, pitch: 0.7, sheet: '#5a5d60' }),
+  edgeSchool: villa(['#dcd3bb'], { roof: 'hipped', tiles: undefined, pitch: 0.7, sheet: '#5a5d60', stack: 0, works: SCHOOL_TOPS }),
   edgeSchoolBay: flat(['#dcd3bb'], { cap: '#c9cbca' }),
   edgeSchoolLong: villa(['#dcd3bb'], { felt: '#c9764f' }),
   edgeSchoolGrey: villa(['#dcd3bb'], { tiles: undefined, wings: 1, sheet: '#4a5054' }),
@@ -68,6 +84,7 @@ export const LOOKS = {
   edgeVillaSheet: villa(LIGHT, { roof: 'hipped', tiles: undefined, sheet: '#98a39e' }),
   edgeVillaFlat: flat(LIGHT, { cap: '#e4e3dd' }),
 };
+for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.grounded = 1; // doors on the real ground, see ground-doors.js
 
 // Middle of each house on the map (x east, z south, metres), by look; a third number keeps the height in decimetres that works.js gives such a house.
 const HOUSES = {
@@ -105,7 +122,7 @@ const HOUSES = {
     [2647.8, 4079.5],
   ],
   edgeHallPale: [
-    [2821, 3790], [2354, 3205], [3714, 3662],
+    [2821, 3790], [2354, 3205],
   ],
   edgeHallSolar: [
     [2757, 3811, 70],
@@ -126,19 +143,22 @@ const HOUSES = {
     [2718, 3674, 90],
   ],
   edgeBlack: [
-    [2610.2, 3834.5], [2618.8, 3888.9],
+    [2618.8, 3888.9],
   ],
   edgeBlackDeck: [
     [2596.4, 3808.8],
   ],
-  edgeBlackTooth: [
+  edgeBlackTeeth: [
+    [2610.2, 3834.5],
+  ],
+  edgeBlackToothed: [
     [2614, 3848], [2615, 3854.4], [2615.6, 3860.8],
   ],
   edgeBlackLow: [
     [2644.5, 3934.6],
   ],
   edgeGlassy: [
-    [2801, 4018, 69], [2857, 4005, 77], [2867, 4106, 94], [2922, 4003, 84],
+    [2867, 4106, 94], [2922, 4003, 84],
   ],
   edgeRedShed: [
     [2960, 4138, 60],
@@ -207,6 +227,7 @@ const ALL = Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z, h]) =>
 /** After parkgatan.js, whose villas on this slope get gardens too. */
 export function settle(buildings) {
   const found = settleHouses(buildings, ALL, LOOKS);
+  for (const b of buildings) if (b.look === 'edgeSchool') b.gables = SCHOOL_ROOF;
   // The map gives a few of these villas no kind; hedges, fences and drives only come to houses that are villas (src/yards/plots.js).
   for (const b of buildings) if (!b.c && /^(edge|park)Villa/.test(b.look)) b.c = 'detached';
   return found;

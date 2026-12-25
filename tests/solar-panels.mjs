@@ -1,0 +1,97 @@
+// Solar panels read off the aerial photo (src/buildings/panels.js, districts/solar-west.js, grimmered-solar.js, grimmered-panels.js and skar-panels.js): a field lies on one slope, every line of
+// the lists still finds its house, and every house in them gets its panels in the game. And how houses and their steps stand on a slope. Without a browser, in a few seconds.
+// Usage: node tests/solar-panels.mjs
+// run-all: 2 s
+import { readFileSync } from 'node:fs';
+import FLOORS_NORTH from '../src/buildings/districts/floors-grimmered.js';
+import FLOORS_SOUTH from '../src/buildings/districts/floors-grimmered-south.js';
+import FLOORS_WEST from '../src/buildings/districts/floors-grimmered-west.js';
+import { boxMiddle, houseAt } from '../src/buildings/districts/settle.js';
+import { gabledRoof, houseFrame } from '../src/buildings/gables.js';
+import { drawSolar, solarFields } from '../src/buildings/panels.js';
+import { roofAt, roofPlanes } from '../src/buildings/roofs.js';
+import { clearOf, orient, signedArea } from '../src/buildings/shapes.js';
+import { TileBuffer } from '../src/buildings/tile-buffer.js';
+import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
+import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
+import { PANELS as NORTH } from '../src/buildings/districts/grimmered-solar.js';
+import { PANELS as SOUTH } from '../src/buildings/districts/grimmered-panels.js';
+import { SOUTH_PANELS as SOUTHERNMOST } from '../src/buildings/districts/grimmered-south.js';
+import { PANELS as SKAR } from '../src/buildings/districts/skar-panels.js';
+import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.js';
+import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
+
+const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
+const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST];
+
+globalThis.location ??= { search: '', href: 'http://localhost/' };
+const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js');
+
+let bad = 0;
+const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
+const near = (a, b) => Math.abs(a - b) < 0.01;
+
+const HOUSE = [0, 0, 10, 0, 10, 8, 0, 8], box = houseFrame(HOUSE); // its long side runs east, so R is east and U north
+const areas = (text, roof) => solarFields(HOUSE, text, roof).map((f) => signedArea(f.ring));
+const gabled = { box, planes: roofPlanes('gabled', box, 3) };
+check(near(areas('-3:3,-3:-1', gabled)[0], 12), 'a field on one slope of a plain ridge stays whole');
+const [cut] = solarFields(HOUSE, '-3:3,-3:1', gabled), corners = cut?.ring.flatMap((x, i, r) => (i % 2 ? [] : [[x, r[i + 1]]]));
+check(corners?.every(([, y]) => y < 4), 'one that runs over the ridge ends below it');
+check(corners?.every(([x, y]) => near(roofAt([cut.plane], x, y), roofAt(gabled.planes, x, y))), 'and lies on the roof');
+check(near(areas('3:9,-3:-1', gabled)[0], 4), 'nothing hangs out past the wall');
+const turned = gabledRoof(HOUSE, 'V', 0.6, 'gabled', 5);
+check(near(areas('-4:-1,-3:3', turned)[0], 18), 'a field left of a turned ridge stays whole');
+const both = solarFields(HOUSE, '-3:3,-3:-1 1:4,1:3', gabled), east = both[1]?.ring.filter((_, i) => i % 2 === 0) ?? [];
+check(both.length === 2 && both[0].plane !== both[1].plane && near(Math.min(...east), 6) && near(Math.max(...east), 9), 'two fields, each on its own slope, the second towards the east');
+const other = solarFields([10, 8, 0, 8, 0, 0, 10, 0], '-3:3,-3:-1 1:4,1:3', gabled);
+check(other.every((f, i) => f.plane === both[i].plane && near(f.ring[0], both[i].ring[0])), 'the same with the outline drawn from another corner');
+const gable = gabledRoof(HOUSE, 'D@0:5', 0.6, 'gabled', 5), [across] = solarFields(HOUSE, '0.3:2,-3.5:-2', gable);
+check(gable.wings[1].planes.includes(across?.plane), 'one on a gable across lies on that, not on the main roof under it');
+check(solarFields(HOUSE, '-2:2,1:3.5', gable)[0]?.plane === gable.wings[0].planes.find(([, c]) => c < 0), 'one behind that gable lies on the main roof');
+const t = new TileBuffer(64);
+drawSolar(t, [cut], 5, 0, new THREE.Color());
+const { position: p, normal: n } = t.arrays();
+check(t.nv === 4 && t.ni === 6 && corners.every(([x, y], i) => near(p[i * 3], x) && near(p[i * 3 + 1], 5 + roofAt(gabled.planes, x, y) + 0.1) && near(p[i * 3 + 2], -y)), 'drawn 0.1 m above the tiles');
+check(n[1] > 0 && n[2] > 0 && n[0] === 0, 'and turned up and to the south, as its slope is');
+check(solarFields(HOUSE, '-3:3,-3:-1', { kind: 'flat' }).length === 0, 'none on a flat roof');
+
+const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
+settleHeights({ stats: {} }, buildings); // with all that the districts set
+const found = buildings.filter((b) => b.solar), at = (b) => boxMiddle(b.r[0]).map(Math.round).join();
+const lost = PANELS.filter(([x, z]) => !found.some((b) => at(b) === `${x},${z}`));
+check(!lost.length && found.length === PANELS.length, `${found.length} houses for ${PANELS.length} lines${lost.length ? `, none at ${lost.map(([x, z]) => `${x},${z}`).join(' ')}` : ''}`);
+const off = PANELS.flatMap(([x, z, text]) => {
+  const b = found.find((o) => at(o) === `${x},${z}`), frame = b && houseFrame(orient(b.r[0], true));
+  return !frame || text.split(' ').every((f) => { const [u0, u1, v0, v1] = f.split(/[:,]/).map(Number); return u0 < u1 && v0 < v1 && Math.max(-u0, u1) < frame.hl + 0.1 && Math.max(-v0, v1) < frame.hw + 0.1; }) ? [] : [`${x},${z}`];
+});
+check(!off.length, `every field lies within its house ${off.join(' ')}`);
+// As the game builds them: alone, with its panels and without. Every field adds a piece with four corners or more.
+const corner = (b) => extruder.build({ THREE, heightAt: () => 0, stats: {} }, [b], new Map(), []).tiles.reduce((sum, o) => sum + o.position.length / 3, 0);
+const bare = found.filter((b) => corner(b) - corner({ ...b, solar: undefined }) < 4 * b.solar.split(' ').length);
+check(!bare.length, `every field is drawn ${bare.map(at).join(' ')}`);
+// The same for the chimneys, boxes and dormers of Kärralund, placed piece by piece, see slope-works.js.
+const roofed = buildings.filter((b) => b.tops && houseAt(STACKS, b.r[0]));
+const astray = roofed.flatMap((b) => b.tops.map((o) => o.at).filter(([x, z]) => !clearOf([orient(b.r[0], true)], x, -z, 0)));
+check(roofed.length === STACKS.length, `${roofed.length} houses for ${STACKS.length} lines of chimneys`);
+check(!astray.length, `all of them stand on their house ${astray.join(' ')}`);
+const said = [], { warn } = console;
+console.warn = (...a) => said.push(a.join(' '));
+const bald = roofed.filter((b) => { const empty = corner({ ...b, tops: [] }); return b.tops.some((o) => corner({ ...b, tops: [o] }) - empty < 20); }); // each alone: five faces or more
+console.warn = warn;
+check(!said.length && !bald.length, `and each is drawn on its roof ${[...said, ...bald.map(at)].join(' ')}`);
+// A slope has hollows: with `dips` the steps at a door follow the ground under it, not a line between the corners of the wall.
+const steps = (b) => {
+  const heightAt = (x, z) => (b.r[0].some((v, i, r) => i % 2 === 0 && Math.hypot(v / 10 - x, -r[i + 1] / 10 - z) < 0.5) ? 0 : -1);
+  return extruder.build({ THREE, heightAt, stats: {} }, [b], new Map(), []).doorsteps.length;
+};
+const villas = buildings.filter((b) => b.dips && b.floor === undefined && b.c === 'detached').slice(0, 50);
+check(villas.some(steps) && !villas.some((b) => steps({ ...b, dips: undefined })), 'a door over a hollow between two corners gets steps');
+// A house on a hillside: `floor`, from the survey, lifts it out of a hollow of the game's ground and never lowers it.
+const eaves = (floor) => {
+  const b = { r: [[0, 0, 120, 0, 120, 80, 0, 80]], h: 40, c: 'detached', e: 1, rs: 'flat', floor };
+  return Math.max(...extruder.build({ THREE, heightAt: (x) => x / 2, stats: {} }, [b], new Map(), []).tiles.flatMap((o) => [...o.position].filter((v, i) => i % 3 === 1)));
+};
+check(Math.abs(eaves(5) - eaves() - 1.4) < 0.05 && eaves(1) === eaves(), 'a surveyed floor lifts a house');
+const unset = FLOORS.filter(([x, z, floor]) => buildings.filter((b) => b.floor === floor && Math.hypot(boxMiddle(b.r[0])[0] - x, boxMiddle(b.r[0])[1] - z) < 1).length !== 1);
+check(!unset.length && buildings.filter((b) => b.floor !== undefined).length === FLOORS.length, `${FLOORS.length} surveyed floors each on a house of their own ${unset.join(' ')}`);
+process.exit(bad ? 1 : 0);

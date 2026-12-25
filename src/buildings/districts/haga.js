@@ -22,7 +22,6 @@ export const LOOKS = {
   haNational: { style: STONE, walls: ['#80523f'], brick: 1, seed: 100, tiles: 1, felt: CLAY },
   haFrideborg: brick('#a08560'),
   haPlaster: { style: STONE, walls: ['#d8cfb9'], sheet: RED },
-  haPlaster3: { style: STONE, walls: ['#d9d2c0'], hall: 3, sheet: RED },
   haLabor: { style: STONE, walls: ['#d6cdb6'], hall: 3, sheet: '#8fae9f' },
   // New blocks of the 1980s, as tall as the old ones: plain windows in even rows. Walls and roofs read off the aerial photo.
   haNewOchre: { style: LAMELLA, walls: ['#9d8259'], brick: 1, sheet: '#8d5a52', tiles: 1, felt: '#8d5a52', balcony: { cols: ['#c9c4b8'], every: 4, court: 1, min: 6 } },
@@ -72,7 +71,7 @@ const HOUSES = [
   // Block 19, Artilleristen, all of 1982. Three heights that the map only guesses are those of the houses they are built onto.
   [-543.0, 1120.6, 'haNewRoseS'], [-560.9, 1113.2, 'haNewYellowS'], [-580.9, 1109.2, 'haNewWhite'], [-583.2, 1122.2, 'haNewWhiteW'], [-600.1, 1105.4, 'haNewYellowS'], [-610.3, 1121.2, 'haNewYellowE'],
   [-611.3, 1139.0, 'haNewSand'], [-592.4, 1178.2, 'haNewSand'], [-573.9, 1161.3, 'haNewGreyW'], [-595.5, 1161.0, 'haNewGrey'], [-566.9, 1134.0, 'haNewGrey'], [-543.7, 1137.7, 'haNewGreenW'],
-  [-556.8, 1158.5, 'haNewGreenW', 98], [-553.0, 1177.3, 'haNewWhiteW', 98], [-557.1, 1194.7, 'haNewSandW', 95], [-585.1, 1194.1, 'haNewGrey'],
+  [-556.8, 1158.5, 'haNewGreenW', 98], [-553.0, 1177.3, 'haNewWhiteW', 98], [-585.1, 1194.1, 'haNewGrey'],
   // North half of block 20, Grenadieren, 1984 and 1985.
   [-516.8, 1126.5, 'haNewRoseE'], [-496.1, 1136.2, 'haNewGrey'], [-525.5, 1143.2, 'haNewRoseE'], [-524.4, 1164.8, 'haNewGreenE'], [-488.6, 1171.0, 'haNewGreyW'], [-535.4, 1183.8, 'haNewWhiteE'],
   [-486.1, 1187.3, 'haNewSandW'],
@@ -81,12 +80,9 @@ const HOUSES = [
   [-471.5, 1075.8, 'haNewWhiteS'],
   // Block 25, 1985 and 1986, but for the corner of 1859 and the landshövdingehus on Haga Nygata.
   [-543.1, 1012.7, 'haNewWhiteS'], [-569.0, 1024.4, 'haNewSandS'], [-553.6, 1052.4, 'haNewWhite'], [-584.0, 1054.6, 'haNewWhiteE'], [-556.8, 1065.5, 'haNewGrey'], [-554.7, 1093.5, 'haNewWhite'],
-  [-575.1, 1088.8, 'haNewWhite'], [-592.6, 1080.5, 'haNewRose'], [-536.5, 1094.4, 'haNewSand'], [-529.0, 1077.4, 'haNewWhiteW'], [-530.7, 1059.0, 'haNewGreyW'], [-519.5, 1037.7, 'haNewWhiteW'],
-  [-517.4, 1019.3, 'haNewSandW'],
-  // Block 27: two landshövdingehus in one outline, 1881 and 1890. 10.3 m is the height that three floors have; the map's 13.4 m gives four.
+  [-575.1, 1088.8, 'haNewWhite'], [-592.6, 1080.5, 'haNewRose'], [-536.5, 1094.4, 'haNewSand'], [-529.0, 1077.4, 'haNewWhiteW'], [-530.7, 1059.0, 'haNewGreyW'],
+  // Block 27, the corner of Skolgatan. 10.3 m is the height that three floors have; the map's 13.4 m gives four. The houses by Husargatan are models: landmarks/haga-gevaret.js.
   [-478.2, 971.0, 'haLand', 103, 1],
-  // Block 26: Haga Nygata 14, 1887, plaster of three floors; no. 12, wood.
-  [-538, 968, 'haPlaster3'], [-521, 971, 'haWood'], [-505, 969, 'haWood'],
 ];
 
 // Between Järntorget, the park, Sprängkullsgatan and the hill, metres east and north.

@@ -12,7 +12,8 @@ const LENGTH = 1.9;    // m between two rows, end to end: a bike and how far it 
 const TOWN = 1700;     // m from Gustaf Adolfs torg: here racks are full
 const FALLEN = 1.29;   // rad: lies on its wheels and the end of the handlebar
 const PAINTS = [['#1f2123', 5], ['#33373b', 3], ['#7f2b27', 2], ['#2b4766', 2], ['#cfcbbf', 2], ['#3c5c47', 1], ['#767c80', 2], ['#6d8fa3', 1], ['#b9a27a', 1], ['#58293d', 1]];
-const RADIUS = { bench: 0.9, dock: 3.4, tree: 0.35, shelter: 2.2, table: 0.9 }; // the rest is as thin as a lamp
+const RADIUS = { bench: 0.9, dock: 3.4, tree: 0.35, shelter: 2.2, table: 0.9, board: 0.5 }; // the rest is as thin as a lamp
+const LONG_TABLE = 1.45; // those with benches for six
 
 /**
  * The hoops of all racks, clear of trunks and street furniture: [{ x, z, rot, id, fill, end }], end: ±1 where a fallen bike lies.
@@ -24,10 +25,10 @@ export function* placeHoops(ctx, streets, mapped) {
   const things = new Grid(8), wanted = new Set(), cell = (x, z) => things.key(Math.floor(x / 8), Math.floor(z / 8));
   for (const r of racks) for (const i of [-8, 0, 8]) for (const j of [-8, 0, 8]) wanted.add(cell(r.x + i, r.z + j));
   let n = 0;
-  for (const { kind, items } of [...ctx.posts, { kind: 'tree', items: ctx.trees?.list || [] }]) for (const { x, z } of items) {
+  for (const { kind, items } of [...ctx.posts, { kind: 'tree', items: ctx.trees?.list || [] }]) for (const { x, z, long } of items) {
     if (++n % 4000 === 0) yield;
     if (!wanted.has(cell(x, z))) continue;
-    const r = RADIUS[kind] ?? 0.25;
+    const r = long ? LONG_TABLE : RADIUS[kind] ?? 0.25;
     things.insert({ x, z, r }, x - r, z - r, x + r, z + r);
   }
   const hoops = [], own = new Grid(4);

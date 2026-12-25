@@ -2,6 +2,7 @@
 // measures pace, hills, wall contact and the chase camera. Build first (npm run build).
 // Usage: node tests/ride-feel.mjs [--part=1/2]
 // --part=1/2 is the bike and the camera on the open road, --part=2/2 street furniture, gateways and landings; run-all.mjs runs both.
+// run-all: 117 s, 3.4 GB
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { drawing, startUndrawn } from './lib/frames.mjs';
@@ -268,6 +269,13 @@ try {
         }
       }
       return { ...res, at: [...shut].slice(0, 8).join(' ') };
+    });
+    // Kungstorget's low corner by the moat stops the bike as water does: by the kind that the camera sees past.
+    below.corner = await street.evaluate(() => { const { ctx } = window.__game; return [[130, 531], [130, 526]].map(([x, z]) => ctx.blockedAt(x, z)?.kind ?? null); });
+    // The slipway at Lindholmen: its beam is shut, its low edges touch a wheel, the gap in the southern one does not. The fence at the old dry dock touches one too.
+    below.slipway = await street.evaluate(() => {
+      const { ctx } = window.__game, edge = (x, z) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => ctx.postAt(x, z, 0.3, dx, dz));
+      return [!!ctx.blockedAt(-1915.6, 405), edge(-1894.1, 405.7), !ctx.blockedAt(-1904.6, 420.6) && !edge(-1904.6, 420.6), edge(-2106.6, 399.7)];
     });
     // Footbridges end on the ground or at another deck of about their height, not in the air above the street they lead to.
     // The ten left are mostly gangways for the ferries and walkways between buildings.
@@ -601,6 +609,8 @@ try {
     check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20° and more than the ground`);
     check('road bridges pass over the rails below', below.over.every((y) => y > 5.5), `${below.over.join(', ')} m up`);
     check('drives end in front of the house, not in its wall', below.walled[1] > 1000 && below.walled[0] === 0, `${below.walled[0]} of ${below.walled[1]} drives end in a wall`);
+    check('the slipway: the beam, the low edges and the dock\'s fence are solid, the gap is open', below.slipway.every(Boolean), below.slipway.join(' '));
+    check('the low corner by the moat is shut like water, the square beside it open', below.corner[0] === 'water' && below.corner[1] === null, below.corner.join(' '));
     check('no holes in ramps and bridges, and no way off over their edge', below.holes.rides > 5000 && below.holes.shut === 0 && below.holes.edges > 1000 && below.holes.open === 0,
       `${below.holes.shut} of ${below.holes.rides} rides shut ${below.holes.at}, ${below.holes.open} of ${below.holes.edges} edges open`);
     check('footbridges do not end in the air', below.loose.length <= 10, `${below.loose.length}: ${below.loose.join(' ')}`);

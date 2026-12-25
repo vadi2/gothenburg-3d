@@ -24,7 +24,7 @@ Photo [plaskis], spring 2026, just rebuilt. **Built since #864** (looked at on 3
 - Just over **1,000 m²**, from the 1930s, the only one of the city's historic paddling pools still in use; filled three months each summer (written: the city's environment committee, papers of 2023).
 - **Water pale turquoise** `#c0e1d9`, flat and shallow over a pale floor, straight edges, a pale stone rim level with the ground, a black handrail at the steps. White loungers or benches along the far side.
 - Outside the rim pale gravel, then a strip of lawn, a low rail, and a **row of six or more large limes (a)** about 12 m high, 8 to 10 m apart.
-- Behind the trees a **long pale yellow plaster house of three floors**, `#817d5f` in shade, with small dark, nearly square windows and brown doors in the middle. Probably house 807 (south-east, 11 m, dark red brick in the game) rather than 703 (north-east, five floors of pink brick in the game); the photo's direction is not certain.
+- Behind the trees a long pale yellow house, `#817d5f` in shade. **It is Kungsladugårdsskolan** (T39, 25 December): built in 1930 by R O Swensson, **yellow brick** and not plaster (w: the city museum's conservation programme, area 24:A, whose photo is taken across the pool), **four rows of windows**, a slate roof whose middle part carries a low strip of windows with a hipped roof of its own and a small copper turret (`säteritak`). The door side faces Älvsborgsplan.
 - New trees stand in **square frames of peeled round poles**, 1.2 m high, two rails, bright yellow wood. This is common where the city has just planted.
 
 ## Seminarieparken, Övre Husargatan, from -712,1757 facing yaw 128

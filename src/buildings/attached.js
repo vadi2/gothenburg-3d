@@ -5,7 +5,7 @@ export const LOWER_TIER = 8; // m, top of the lower stands at Ullevi
 
 /** The long walls of a post-war block that get balconies, those that want sun. `backs`: another long side is left for the doors. */
 export function balconySides(r) {
-  const out = { sides: [], backs: false, doors: {} }, n = r?.length ?? 0;
+  const out = { sides: [], backs: false, doors: {}, mapped: {} }, n = r?.length ?? 0;
   const len = (i) => Math.hypot(r[(i + 2) % n] - r[i], r[(i + 3) % n] - r[i + 1]);
   let best = 0;
   for (let i = 0; i < n; i += 2) best = Math.max(best, len(i));
@@ -25,10 +25,11 @@ export function balconySides(r) {
  * `long`: only the long sides.
  * `max`: longest wall that has them.
  * `min`: shortest wall that has them.
+ * `outer`: only the walls that look away from the middle, the opposite of `court`.
  * `to`: only walls that face this way, and the entrances are on the other side.
  */
-export function lookSides(r, { min = 9, max = Infinity, long, court, to, both }) {
-  const out = { sides: [], backs: !!to && !both, doors: {} }, n = r.length, xs = r.filter((_, i) => !(i % 2)), ys = r.filter((_, i) => i % 2);
+export function lookSides(r, { min = 9, max = Infinity, long, court, outer, to, both }) {
+  const out = { sides: [], backs: !!to && !both, doors: {}, mapped: {} }, n = r.length, xs = r.filter((_, i) => !(i % 2)), ys = r.filter((_, i) => i % 2);
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
   const len = (i) => Math.hypot(r[(i + 2) % n] - r[i], r[(i + 3) % n] - r[i + 1]);
   let best = 0;
@@ -37,7 +38,8 @@ export function lookSides(r, { min = 9, max = Infinity, long, court, to, both })
     const k = (i + 2) % n, nx = r[k + 1] - r[i + 1], ny = r[i] - r[k]; // outwards
     if (len(i) < (long ? best * 0.7 : min) || len(i) > max) continue;
     if (to && nx * to[0] + ny * to[1] < 0.7 * len(i)) continue;
-    if (court && nx * (cx - (r[i] + r[k]) / 2) + ny * (cy - (r[i + 1] + r[k + 1]) / 2) <= 0) continue;
+    const inwards = nx * (cx - (r[i] + r[k]) / 2) + ny * (cy - (r[i + 1] + r[k + 1]) / 2);
+    if ((court && inwards <= 0) || (outer && inwards >= 0)) continue;
     out.sides.push(i);
   }
   return out;
@@ -73,7 +75,7 @@ export function stepModel(t) {
   };
   for (const [i, [z0, z1, y]] of [[0, 0.7, 0], [0.7, 1.05, -0.18], [1.05, 1.38, -0.36]].entries()) {
     t.setFac(PLAIN, i, STEPS, F_RAISED);
-    const low = -1.1;
+    const low = -1.9;
     top = y; front = z1; corner = z0; tall = i < 2 ? 0.18 : 9;
     quad(0, 0, 1, [[-1, low, z1], [1, low, z1], [1, y, z1], [-1, y, z1]]);
     quad(-1, 0, 0, [[-1, low, z0], [-1, low, z1], [-1, y, z1], [-1, y, z0]]);
@@ -111,6 +113,40 @@ export function balcony(t, d) {
   sheet(-1, 0, d, [1 - e, 0], [1 - e, d - e]);
   quad(0, -1, 0, W, [[-1, -0.01, 0], [1, -0.01, 0], [1, -0.01, d], [-1, -0.01, d]]);
   quad(0, 1, 0, W, [[-1, -0.01, d], [1, -0.01, d], [1, -0.01, 0], [-1, -0.01, 0]]);
+}
+
+/** Outline of a balcony with rounded corners, from the wall round to the wall again: [x, z, nx, nz], x from -1 to 1, inset by `e` metres. */
+function bow(d, e = 0) {
+  const X = 1.45, R = 0.62, r = R - e, line = [[-1 + e / X, 0, -1, 0]]; // m, half the usual width; of a corner
+  for (const side of [-1, 1]) for (let i = 0; i <= 4; i++) {
+    const a = ((side < 0 ? i : 4 - i) * Math.PI) / 8, nx = side * Math.cos(a), nz = Math.sin(a);
+    line.push([side * (1 - R / X) + (nx * r) / X, d - R + nz * r, nx, nz]);
+  }
+  return [...line, [1 - e / X, 0, 1, 0]];
+}
+
+/** balcony() and what balconySlab() adds to it, with rounded corners as on houses of the 1930s. */
+export function roundBalcony(t, d, concrete, steel) {
+  const strip = (line, y0, y1, side = 1) => {
+    for (let i = 0; i + 1 < line.length; i++) {
+      const [a, b] = side > 0 ? [line[i], line[i + 1]] : [line[i + 1], line[i]];
+      for (const [p, y] of [[a, y0], [b, y0], [b, y1], [a, y1]]) { t.setNormal(side * p[2], 0, side * p[3]); t.vert(p[0], y, p[1], 0.1, 4, 0, 5); }
+      t.quad();
+    }
+  };
+  const lid = (line, y, up) => {
+    t.setNormal(0, up, 0);
+    for (let i = 0; i < line.length / 2 - 1; i++) { // across from side to side
+      const j = line.length - 1 - i, q = [line[i], line[i + 1], line[j - 1], line[j]];
+      for (const p of up > 0 ? q : q.reverse()) t.vert(p[0], y, p[1], 0.1, 4, 0, 5);
+      t.quad();
+    }
+  };
+  const out = bow(d), inner = bow(d, 0.015);
+  if (!concrete) { strip(out, 0.07, 0.93); strip(inner, 0.07, 0.93, -1); lid(out, -0.01, 1); lid(out, -0.01, -1); return; }
+  t.setColor(concrete); const slab = bow(d, 0.03); strip(slab, -0.16, 0); lid(slab, -0.16, -1);
+  t.setColor(steel); strip(out, 1.01, 1.05); strip(bow(d, 0.045), 1.01, 1.05, -1);
+  for (const i of [1, 5, 6, 10]) { const [x, z, nx, nz] = inner[i], w = 0.015 / 1.45; t.setNormal(nx, 0, nz); for (const [s, y] of [[-w, -0.1], [w, -0.1], [w, 1.01], [-w, 1.01]]) t.vert(x + s * nz, y, z - s * 1.45 * nx, 0.1, 4, 0, 5); t.quad(); }
 }
 
 /** What holds that front, for balconies nearby: the edge and underside of a concrete slab, posts and a handrail. */
@@ -260,4 +296,17 @@ export function floorBands({ from, to }, eaves, floors) {
     low = (f + to) * fh;
   }
   return [...slices, [low, null, false]];
+}
+
+/** Uprights before a wall with balconies all along it, from one floor above the street up to the eaves: see `piers` in suburbs.js. */
+export function piers(t, d, { ax, ay, ux, uy, L, base, eaves, floors, seed, col, cap }) {
+  const n = Math.max(1, Math.round(L / d.every)), w = 0.16, y0 = base + (eaves / floors) * (d.from ?? 0) - 0.15, y1 = base + eaves, nx = uy, nz = ux;
+  t.setColor(cap.set(d.col)); t.setFac(PLAIN, seed, 1, F_RAISED); t.setDepth(0);
+  const at = (u, out, y) => t.vert(ax + ux * u + nx * out, y, -ay - uy * u + nz * out, out, y, 9, 99);
+  const side = (a, b, vx, vz) => { t.setNormal(vx, 0, vz); at(...a, y0); at(...b, y0); at(...b, y1); at(...a, y1); t.quad(); };
+  for (let i = 0; i <= n; i++) {
+    const u = w + ((L - 2 * w) * i) / n, a = u - w, b = u + w, o = d.out;
+    side([a, o], [b, o], nx, nz); side([a, 0], [a, o], -ux, uy); side([b, o], [b, 0], ux, -uy);
+  }
+  t.setNormal(nx, 0, nz); t.setColor(col);
 }

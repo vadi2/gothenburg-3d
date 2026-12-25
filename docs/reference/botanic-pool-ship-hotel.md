@@ -10,10 +10,10 @@ The map has it as 33 m long, **9.8 m wide at the gate and 5.7 m at the far end**
 
 | What | Real | In the game |
 |---|---|---|
-| **Rim** | A **low edge of pale stone**, 20 to 30 cm above the water (a), sunny `#d8c5a0`, with stone paths about 2 m wide (a) level with its top | None: a strip of lawn runs straight into the water (ada963eb) |
-| **Water** | Nearly black, `#0f1406`, still; mirrors bed, steps and trees whole; a few water-lily pads | Dark olive green, mirrors trees and sky, with broad ripples (ada963eb) |
-| **Statue** | A green-grey bronze figure, about 1.2 m (a), standing in the water in the middle of the far end. A naiad by Carl Milles (w, vagabundler.com); make a figure of our own | None |
-| **Behind the far end** | **A steep planted bank with a flight of dark stone steps on each side**, about 3 m wide and 15 to 20 steps (a), thin iron rails. Between them a sloping bed in flowing patches of wine red, lime green and orange | A low bank of lawn with a short flight of pale steps on each side and a clipped hedge between them (43847963) |
+| **Rim** | A **low edge of pale stone**, 20 to 30 cm above the water (a), sunny `#d8c5a0`, with stone paths about 2 m wide (a) level with its top | Done since #1330: a pale stone rim and paths level with it (cef0597e) |
+| **Water** | Nearly black, `#0f1406`, still; mirrors bed, steps and trees whole; a few water-lily pads | Nearly black near the camera, mirrors trees and sky, still with broad ripples (cef0597e) |
+| **Statue** | A green-grey bronze figure, about 1.2 m (a), standing in the water in the middle of the far end. A naiad by Carl Milles (w, vagabundler.com); make a figure of our own | A small figure at the far end, since #1330 (cef0597e) |
+| **Behind the far end** | **A steep planted bank with a flight of dark stone steps on each side**, about 3 m wide and 15 to 20 steps (a), thin iron rails. Between them a sloping bed in flowing patches of wine red, lime green and orange | A low bank of lawn with a short flight of pale steps on each side and a clipped hedge between them (43847963); since #1330 a bed in pale flowers in front (cef0597e) |
 | **Above the steps** | Closed shrubs in layers up the hill: a dark green mass of huge leaves, a wide **Japanese maple**, scarlet in October, blue-green dwarf conifers; at the top tall narrow spruces and, between the crowns, a glass house | Lawn with small round trees; a wood along the top, open in the middle round a plain grey box (43847963) |
 | **Along both sides** | **A wall of upright, egg-shaped trees, hornbeam (a)**, 10 to 12 m high (a), foliage from about knee height, crowns touching; benches in front of them | Since #1257 upright egg-shaped trees of the right look, but wide apart, two on the left and one on the right in this view, bare trunk up to about 2 m (a); benches are there (ada963eb) |
 
@@ -22,10 +22,15 @@ on grey posts with a steep roof of silver-grey boards. The pool from the air for
 
 ## The sailing ship and the white sheds on Pier 4, from -2905,830 facing yaw 22
 Photo [east-indiaman], summer (a), from the water. The three-masted *Götheborg*, a copy of a ship of the 1700s, lies with her bow towards land on the west side of the pier, her stern beside the first shed; middle about -2880,655 (a).
-The pier is read off the photo (a); the map marks her at -2855,705. Not known whether she lies there now.
+The pier is read off the photo (a); the map marks her at -2855,705. She is shown to visitors there, with guided tours in [2025](https://www.tickster.com/se/en/events/yn8ym9p2dvk1gcr/2025-08-01/guidad-tur-guided-tour) and [2026](https://www.tickster.com/se/da/events/k9x96010uw82k32/2026-04-16/guidad-tur-guided-tour) (w).
 - **Size** (w, [Wikipedia](https://en.wikipedia.org/wiki/G%C3%B6theborg_(ship)), [the builders](https://gotheborg.com/project/building.shtml)): hull 40.9 m, 58 m with the bowsprit, 11 m wide, rig 40.5 m above the water.
 - **Hull**: weathered brown-black boards `#575150`, white below the waterline, a **bright blue band** `#255990` with yellow mouldings along the top. **Stern** in deep blue `#094482` with two rows of small white-framed windows, a rounded blue top, gilded ornaments.
-- **Rig**: three brown masts with yards, sails taken off or furled, very dense dark ropes. It stands far above the houses and is seen from the whole river. *Game*: no ship.
+- **Rig**: three brown masts with yards, sails taken off or furled, very dense dark ropes. It stands far above the houses and is seen from the whole river.
+- *Game*: **built** (`src/landmarks/three-master.js`). Berth, heading (bow to land), bowsprit and the two gangways are read off the city's aerial photo of 2021, taken with
+  the rig up and the ship as in [east-indiaman]; in the one of 2025 she lies the other way round. She lies 1.6 m further out than in reality, because the map's pier is that much wider.
+  Hull, stern and rig follow three photos of her elsewhere: from astern ([Amsterdam 2010](https://gcaptain.com/gotheborg-sailing-tall-ship)), from the port bow
+  ([under way](https://tallshipsonline.pl/sailing-ships/gotheborg/)) and close to the bow ([at sea](https://www.stromma.com/en-se/gothenburg/sights/attractions/gotheborg-ship/)). Heights in them are scaled by the published 40.5 m of the rig.
+  Assumed: sails rolled up on the yards, what stands on deck and where, exact spots of masts (a few decimetres), the shape of the carvings. Left out: the name on the stern.
 - **The sheds** (14023 and 14022, about 15 x 31 and 15 x 28 m): **one floor, white plaster**, `#edede9` in the sun, under the wide eaves a dark red-brown band of timber framing `#382c2f`, low roof in blue-grey sheet `#9ca8b2`, few small doors, a baroque white portal.
   *Game*: built (T48, `pierShed` in `src/buildings/districts/eriksberg.js`). Read off the city's aerial photo of 2023: gabled roofs with the ridge along the pier, the
   northern one blue-grey, the southern one paler. Their shadows, next to those of the mapped 19.5 m houses on the quay, give eaves at about 7.8 and 7.5 m and ridges near 10 and 9.3 m (drawn: 10.1 and 9.7).

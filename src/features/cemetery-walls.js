@@ -1,6 +1,6 @@
 // The walls round the cemeteries and the terraces in them (T46), with the fences and railings on top, posts at the ways in, and the four
 // portals of Stampens kyrkogård. Where and how high: pipeline/cemetery_walls.py. What of: docs/reference/cemetery-walls.md.
-// Also the fences round sports pitches and in parks: pipeline/park_fences.py.
+// Also the fences round sports pitches and in parks: pipeline/park_fences.py; two low walls at Stigbergstorget: pipeline/stigberg_square.py.
 import { likeMesh, onePass } from '../core/warm-programs.js';
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
@@ -60,6 +60,7 @@ export default {
         if (!job && ++waited < PATIENCE && (!there || !ctx.postsIndexed || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees new things one frame later
         job ??= build();
         ctx.spare(() => !(ctx.wallsComing = !job.next().done));
+        if (!ctx.wallsComing) job = null;
         return;
       }
       const { x, y, z } = camera.position;
@@ -187,7 +188,7 @@ function* runsOf(ctx, wall, portals, doors) {
   let run = [];
   for (let i = 0; i <= nodes.length; i++) {
     const open = i === nodes.length || !shut[i], next = open ? [] : [nodes[i]];
-    if (!open && !(run.length && (parted(ctx, run.at(-1), nodes[i]) || (!wall.s && taken(ctx, doors, run.at(-1), nodes[i]))))) { run.push(nodes[i]); continue; }
+    if (!open && !(run.length && (parted(ctx, run.at(-1), nodes[i]) || taken(ctx, wall.s ? null : doors, run.at(-1), nodes[i], wall.s ? half : 0)))) { run.push(nodes[i]); continue; }
     for (const [o, q] of [[run[0], run[1]], [run.at(-1), run.at(-2)]]) { // a portal closes the gap
       const at = o && q && portals.find((p) => Math.hypot(p.x - o.x, p.z - o.z) < Math.min(5, Math.hypot(p.x - q.x, p.z - q.z)));
       if (at) { const d = Math.hypot(o.x - at.x, o.z - at.z), r = (at.open / 2 + 0.6) / d; o.x = at.x + (o.x - at.x) * r; o.z = at.z + (o.z - at.z) * r; }
@@ -205,12 +206,12 @@ function parted(ctx, a, b) {
   return side(a) * side(b) < 0;
 }
 
-/** Is there a door behind a fence between two places, or something in it that it could not bend round, a rack of bikes for instance? */
-function taken(ctx, doors, a, b) {
+/** Is there a door behind a fence between two places, or something in it, or in a wall, that it could not bend round: a rack of bikes, a lamp in a corner? */
+function taken(ctx, doors, a, b, half) {
   const many = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.15);
   for (let k = 0; k <= many; k++) {
     const x = a.x + ((b.x - a.x) * k) / many, z = a.z + ((b.z - a.z) * k) / many;
-    if (ctx.postAt?.(x, z, 0) || doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR)) return true;
+    if (ctx.postAt?.(x, z, half) || doors?.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR)) return true;
   }
   return false;
 }

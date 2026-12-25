@@ -2,6 +2,7 @@
 // arrives afterwards. A file that never comes does not stop the game, and a missing city says so. Build first (npm run build).
 // Usage: node tests/loading.mjs [outDir] [--part=1/2]
 // --part=1/2 is the whole city and what happens after the screen has gone, --part=2/2 all that can go wrong; run-all.mjs runs both.
+// run-all: 175 s, 5 GB
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -74,33 +75,66 @@ if (part !== 2) {
     return { late: [...late], built: Math.round(built.ms), frames: frames.length, middle: frames[frames.length >> 1], longest: frames.at(-3), waiting: ctx.loading.waiting() };
   }, WATCH);
   const files = requests.slice(asked);
+  const [tidied, how] = await page.evaluate(() => [window.__game.ctx.stats.tidied, window.__game.ctx.loading.tidying]);
+  check('what building the city left behind was cleared up behind the screen', tidied === true, `${tidied} ${JSON.stringify(how)}`); // or it stutters in the first seconds
   check(`no file is fetched in the ${WATCH} s after it`, !files.length, files.join(' '));
   check('no mesh is built', !after.late.length, JSON.stringify(after.late));
   check('no building steps are left', after.built < 200 && !after.waiting.length, `${after.built} ms ${after.waiting}`);
   // Two may be the machine's fault.
   check('no frame is far longer than the others', after.longest < Math.max(60, 6 * after.middle), `${after.frames} frames, the middle one ${after.middle.toFixed(1)} ms, the third longest ${after.longest.toFixed(1)} ms`);
-  // Off to a far place on the map: what stands there is built before one sees it. Asked in the first frame after the wait.
-  const jump = await page.evaluate(async () => {
+  // The lamps come on less than a minute after the start. All that shines then is there already, too.
+  const dusk = await page.evaluate(async () => {
+    const { ctx } = window.__game, { scene, spare, sky } = ctx, known = new Set(), late = [];
+    let built = 0;
+    const there = [ctx.stats.quayLamps > 0, ctx.stats.shoreLights > 0, !!scene.getObjectByName('bike-beam')]; // these are built in one go
+    scene.traverse((o) => known.add(o));
+    ctx.spare = (step, weight) => { const t = performance.now(), done = spare(step, weight); built += performance.now() - t; return done; };
+    const lamps = sky.lamps, time = sky.time;
+    sky.setTime(20.7); sky.run(true);
+    await new Promise((r) => { setTimeout(r, 5000); });
+    ctx.spare = spare;
+    scene.traverse((o) => { if (o.isMesh && !known.has(o)) late.push(o.name || o.parent?.name); });
+    const lit = [lamps, sky.lamps].map((v) => +v.toFixed(2));
+    sky.setTime(time); sky.run(true);
+    return { lit, there, built: Math.round(built), late };
+  });
+  check('nothing is built when the lamps come on', dusk.lit[0] < 0.05 && dusk.lit[1] > 0.3 && dusk.there.every(Boolean) && dusk.built < 50 && !dusk.late.length, JSON.stringify(dusk));
+  /** Off to a place on the map. What it took in building steps before one sees it, and in the first frames after the wait. */
+  const go = (to) => page.evaluate(async (to) => {
     const { ctx } = window.__game, { spare } = ctx, wait = () => new Promise((r) => { setTimeout(r, 5); }), t = performance.now();
     let before = 0, after = 0;
     ctx.spare = (step, weight) => { const s = performance.now(), done = spare(step, weight); if (ctx.loading.active) before += performance.now() - s; else after += performance.now() - s; return done; };
-    ctx.land(-2300, 2100, true);
+    const [x, z] = to ?? [ctx.fly.target.x, ctx.fly.target.z];
+    ctx.land(x, z, true);
     const waited = ctx.loading.active;
     while (ctx.loading.active) await wait();
     const took = performance.now() - t;
     for (let k = 0; k < 200; k++) await wait();
     ctx.spare = spare;
-    return { waited, took: Math.round(took), before: Math.round(before), after: Math.round(after), mode: ctx.mode, there: Math.hypot(ctx.player.position.x + 2300, ctx.player.position.z - 2100) < 200 };
-  });
+    return { waited, took: Math.round(took), before: Math.round(before), after: Math.round(after), mode: ctx.mode, there: Math.hypot(ctx.player.position.x - x, ctx.player.position.z - z) < 200 };
+  }, to);
+  const usual = await go();
+  check('where most will land all is there already', usual.there && usual.before + usual.after < 200, JSON.stringify(usual));
+  const jump = await go([-2300, 2100]);
   check('a far place is built before one stands there', jump.waited && jump.there && jump.mode === 'ride' && jump.before > 20 && (jump.after < jump.before || jump.took > 3900), JSON.stringify(jump));
   check('no errors', !errors.length, errors.join('\n'));
   await page.context().close();
 }
 
-// ---------- What goes wrong. Few features, and a clock that runs ten times as fast: 30 s of silence take 3 s.
+// ---------- What goes wrong. Few features, and a clock that runs ten times as fast while the page has nothing to do: 30 s of silence take 3 s.
+// Not while it works: a slow machine would seem to take minutes for a step, and the game would rightly give up more than the test wants.
 if (part !== 1) {
   const FEW = 'environment,terrain,roads,sky-ridges';
-  const fast = (p) => p.addInitScript(() => { const now = performance.now.bind(performance); performance.now = () => now() * 10; });
+  const fast = (p) => p.addInitScript(() => {
+    const now = performance.now.bind(performance);
+    let ahead = 0, last = now(), done = 0;
+    performance.now = () => now() + ahead;
+    setInterval(() => { // late after a long step, which counts for no more than the 100 ms that were asked for
+      const work = window.__game?.ctx.loading.work ?? 0; // ms: the steps between which the page takes a breath
+      ahead += 9 * Math.max(0, Math.min(now() - last, 100) - (work - done));
+      last = now(); done = work;
+    }, 100);
+  });
   {
     const { page, errors, said } = await open(`?t=13&only=${FEW},buildings`, async (p) => { await fast(p); await p.route('**/data/roofs.bin', () => {}); await p.route('**/data/roofs.json', () => {}); });
     await isReady(page);
@@ -136,9 +170,10 @@ if (part !== 1) {
       });
     });
     await isReady(page);
-    const gone = said.filter((t) => /started without waiting.*stuck/.test(t)); // on a slow machine, by this fast clock, the start as a whole may take too long too
-    check('what never gets done is waited for once, and named', gone.length === 1, said.filter((t) => t.startsWith('[loading]')).join(' | '));
-    check('what fails late is reported', await page.evaluate(() => window.__game.errors.join()) === 'spoilt: on purpose');
+    const gone = said.filter((t) => t.includes('started without waiting'));
+    check('what never gets done is waited for once, and named', gone.length === 1 && gone[0].endsWith(': stuck'), gone.join(' | '));
+    const late = await page.evaluate(() => window.__game.errors.join());
+    check('what fails late is reported', late === 'spoilt: on purpose', late);
     await page.context().close();
   }
   {
@@ -149,14 +184,18 @@ if (part !== 1) {
         let game;
         Object.defineProperty(window, '__game', { get: () => game, set(g) {
           game = g;
+          const { errors } = g, push = errors.push;
+          window.__told = []; // when
+          errors.push = (e) => { window.__told.push(performance.now()); return push.call(errors, e); };
           for (const n of ['one', 'two']) g.ctx.background(n, new Promise(() => {}));
           g.ctx.background('slow', new Promise((r) => { setTimeout(r, 3000); }).then(() => { window.__slow = true; }));
         } });
       });
     });
     await isReady(page);
-    const { errors, slow, background } = await page.evaluate(() => ({ errors: window.__game.errors, slow: window.__slow, background: window.__game.ctx.timings.background }));
-    check('early work that never gets done is given up once, together, and nothing else with it', errors.length === 2 && slow && background < 110_000 && !said.some((t) => t.includes('started without waiting')), JSON.stringify([errors, slow, background]));
+    const { errors, slow, told, background } = await page.evaluate(() => ({ errors: window.__game.errors, slow: window.__slow, told: window.__told, background: window.__game.ctx.timings.background }));
+    const apart = told[1] - told[0]; // the game looks once a second, so 10 s by this clock. One after the other it would be a minute of silence each
+    check('early work that never gets done is given up once, together, and nothing else with it', errors.length === 2 && slow && apart < 30_000 && background < 200_000 && !said.some((t) => t.includes('started without waiting')), JSON.stringify([errors, slow, Math.round(apart), background, said.filter((t) => t.startsWith('[loading]'))]));
     await page.context().close();
   }
   {

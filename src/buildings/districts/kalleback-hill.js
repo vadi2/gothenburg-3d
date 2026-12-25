@@ -15,6 +15,13 @@ const hall = (felt, more) => ({ style: INDUSTRY, walls: ['#b9b5ab'], roof: 'flat
 
 const PANELS = [[3190, 3577, 3212, 3560.5, 4.5], [3230.5, 3567, 3238.5, 3600, 5.5], [3238, 3563, 3246, 3600, 5.5], [3187, 3590, 3207, 3619, 6], [3220, 3628, 3237, 3613, 4]]; // the roof round the yards has no raised edge, so they lie 0.7 m higher than elsewhere
 
+// On the long hall, off the photo of 2025: eight lanterns with a ridge, two stair houses and a box of red sheet, a raised part in the west. Middle, length along the hall, width; heights are guesses.
+const on = (skin, long, wide, more) => ([x, z]) => { const [a, b, c, d] = [0.168 * long, 0.471 * long, 0.471 * wide, 0.168 * wide]; return { skin, at: [x - a - c, z - b + d, x + a - c, z + b + d, x + a + c, z + b - d, x - a + c, z - b - d], ...more }; };
+const HALL = [
+  ...[[2438.2, 2764.5], [2456.5, 2758.3], [2445.4, 2784], [2464, 2777.5], [2455.6, 2812.8], [2474.5, 2806.5], [2462.5, 2832], [2481.6, 2825.8]].map(on('slate', 6, 4.2, { walls: 0.5, rise: 2 })),
+  on('slate', 9, 17, { walls: 1.6 })([2441.4, 2824.6]), on('orange', 6, 6.5, { walls: 3 })([2440.4, 2823.3]), on('orange', 7, 9.5, { walls: 2.6 })([2498.5, 2832]), on('orange', 4, 7, { walls: 2 })([2510.6, 2869.6]),
+];
+
 export const LOOKS = {
   hillNorth: wing({ tower: stair(3157.4, 3284, 2.6, 23.5) }),
   hillMiddle: wing(),
@@ -27,8 +34,9 @@ export const LOOKS = {
   hillLargeLow: large({ noPlant: 1 }),
   // A long hall in many lengths, workshops and shops, roofed in grey felt.
   hallTall: hall('#676c6e', { hall: 3 }),
-  hallMain: hall('#7b878c'),
-  hallLow: hall('#7d8080', { hall: 1 }),
+  hallMain: hall('#5c6163', { noPlant: 1, works: HALL }),
+  hallLow: hall('#6c6e6d', { hall: 1 }),
+  yardStore: hall('#a3b6bd', { walls: ['#b7bcb9'], noPlant: 1 }), // in the switchyard
 };
 
 // Middle of each part (x east, z south, metres), by look.
@@ -36,7 +44,7 @@ const HOUSES = {
   hillNorth: [[3137, 3295]], hillMiddle: [[3129, 3332]], hillSouth: [[3144, 3366]],
   hillFlat: [[3130, 3289], [3100, 3332], [3151, 3318]], hillCourt: [[3146, 3347], [3133, 3309]], hillPorch: [[3149, 3383]],
   hillLarge: [[3227, 3607]], hillTall: [[3149, 3509], [3184, 3502], [3284, 3674]], hillLargeLow: [[3322, 3643], [3303, 3699], [3281, 3635]],
-  hallTall: [[2443, 2714]], hallMain: [[2475, 2826]], hallLow: [[2412, 2723], [2499, 2795], [2481, 2907], [2422, 2834]],
+  hallTall: [[2443, 2714]], hallMain: [[2475, 2826]], hallLow: [[2412, 2723], [2499, 2795], [2481, 2907], [2422, 2834]], yardStore: [[3226, 2856]],
 };
 const ALL = Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look]));
 

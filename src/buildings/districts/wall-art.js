@@ -1,20 +1,44 @@
 // What single walls carry that no other house has: paintings, an outside stair, a hotel's balconies and awnings, black slabs, bars before glass. A look asks for
-// it with `art`, a list of { kind, to: only walls that face this way, [east, north], near: only the wall within 4 m of this point, [east, north],
-// part: only this stretch of the wall, [from, to] as parts of its length, min: on walls of so many metres, not only from 4 m on }.
+// it with `art`, a list of { kind, to: only walls that face this way, [east, north], skip: not those, near: only the wall within 4 m of this point, [east, north],
+// away: only walls that look away from this point in the yard, [east, north],
+// part: only this stretch of the wall, [from, to] as parts of its length, min: on walls of so many metres, not only from 4 m on, max: only up to so many,
+// corners: only walls where the house turns away at so many ends, 1 or 2,
+// drop: heights count from so many metres below the house's own zero, `base` in extrude.js: for a front at the foot of a slope }.
 // All of it is flat pieces in the mesh of the walls, so it costs no draw calls. The pictures are our own.
 import { JOHANNA } from './johanna-art.js';
+import { VARNAMO } from './varnamo-art.js';
+import { MOAT } from './stora-nygatan-art.js';
+import { OPALEN } from './opalen-art.js';
+import { HEDEN_SIDE } from './engelbrektsgatan-art.js';
+import { SKANE } from './skanegatan-art.js';
+import { LORENS } from './lorensbergsgatan-art.js';
+import { TOLTORP_SCHOOL } from './toltorp-school-art.js';
+import { STURE } from './stureplatsen-art.js';
+import { HAMNKANAL } from './stora-hamnkanalen-art.js';
+import { KRON } from './kronhusparken-art.js';
+import { FAIR } from './fair-hall.js';
+import { BRUNNSPARKEN } from './brunnsparken-art.js';
+import { TORPA_SCHOOL } from './torpa-school.js';
 import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
+import { french, front, loggia } from './tower-fronts.js';
+import { gallery } from './eriksberg-fronts.js';
+import { DOOR_SHIFT } from '../styles.js';
 
-/** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `gates`: openings in it, [from, to, half width, top]. */
+/** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `gates`: openings in it, [from, to, half width, top].
+ * `ground(s)`: how high it lies at the part `s` of the wall, `deep(s)`: tells the shader; `hidden`: floors the shader is told of above the eaves (`sober: 2`); `turns`: does the house turn away at the start and at the end, or meet another part of itself. */
 export function wallArt(t, list, w) {
   const { ax, ay, ux, uy, L, col } = w, nx = uy, ny = -ux;
   for (const a of list) {
     if (a.to && nx * a.to[0] + ny * a.to[1] < 0.9) continue;
+    if (a.skip && nx * a.skip[0] + ny * a.skip[1] > 0.9) continue;
     if (a.near && Math.hypot(ax + (ux * L) / 2 - a.near[0], ay + (uy * L) / 2 - a.near[1]) > 4) continue;
-    if (L < (a.min ?? 4)) continue;
+    if (a.away && nx * (ax + (ux * L) / 2 - a.away[0]) + ny * (ay + (uy * L) / 2 - a.away[1]) < 0) continue;
+    if (L < (a.min ?? 4) || L > (a.max ?? Infinity)) continue;
+    if (a.corners && w.turns.filter(Boolean).length !== a.corners) continue;
     t.setDepth(0);
-    const one = a.part ? { ...w, ax: ax + ux * L * a.part[0], ay: ay + uy * L * a.part[0], L: L * (a.part[1] - a.part[0]), gates: [] } : w;
+    const here = a.drop ? { ...w, base: w.base - a.drop, foot: w.foot + a.drop, eaves: w.eaves + a.drop } : w;
+    const one = a.part ? { ...here, ax: ax + ux * L * a.part[0], ay: ay + uy * L * a.part[0], L: L * (a.part[1] - a.part[0]), gates: [] } : here;
     KINDS[a.kind](tools(t, one), a, one);
   }
   t.setNormal(nx, 0, -ny); t.setColor(col);
@@ -24,15 +48,20 @@ export function wallArt(t, list, w) {
 export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
   const nx = uy, ny = -ux;
   const at = (u, y, out, tu = 1, tv = 1, tl = 2, te = 9) => t.vert(ax + ux * u + nx * out, base + y, -(ay + uy * u + ny * out), tu, tv, tl, te);
-  let laid = false; // brick needs its place on the wall, paint does not
+  const seed = Math.floor(hash01(ax * 7 + ay * 13) * 256); // no two walls have the same stains
+  let laid = false; // brick, plaster and marble need their place on the wall, paint does not
   const paint = (hex) => { laid = false; t.setColor(cap.set(hex)); t.setFac(PLAIN, 0, 1, F_RAISED); };
   /** Bare brick, for `flat` and `quad`. */
   const brick = (hex) => { laid = true; t.setColor(cap.set(hex)); t.setFac(LAMELLA | (15 << 4), 0, 1, F_RAISED | F_BRICK); };
+  /** Plaster or rough stone, for `flat` and `quad`: with a grain, streaks and shade, but no cornice, pipe or peeling paint. */
+  const plaster = (hex) => { laid = true; t.setColor(cap.set(hex)); t.setFac(LAMELLA | (15 << 4), seed, 1, F_RAISED); };
+  /** Polished slabs with veins and thin joints, for `flat`, `quad` and the front of a `box` (its sides stay one plain tone); the shader reads the bits for a door as this. */
+  const marble = (hex) => { laid = true; t.setColor(cap.set(hex)); t.setFac(LAMELLA | (15 << 4), seed, 1, F_RAISED | (1 << DOOR_SHIFT)); };
   const front = () => t.setNormal(nx, 0, -ny);
   const quad = (p, out) => { front(); for (const [u, y] of p) laid ? at(u, y, out, u, y, L, eaves) : at(u, y, out); t.quad(); };
   const flat = (a, b, y0, y1, out) => quad([[a, y0], [b, y0], [b, y1], [a, y1]], out);
   /** Glass as in an office window. */
-  const pane = (a, b, y0, y1, out) => { t.setColor(cap.set('#3a4144')); t.setFac(MODERN, 200, 1, 0); front(); at(a, y0, out, 0.3, 0.6, 3, 3); at(b, y0, out, 2.7, 0.6, 3, 3); at(b, y1, out, 2.7, 2.4, 3, 3); at(a, y1, out, 0.3, 2.4, 3, 3); t.quad(); };
+  const pane = (a, b, y0, y1, out, hex = '#3a4144') => { t.setColor(cap.set(hex)); t.setFac(MODERN, 200, 1, 0); front(); at(a, y0, out, 0.3, 0.6, 3, 3); at(b, y0, out, 2.7, 0.6, 3, 3); at(b, y1, out, 2.7, 2.4, 3, 3); at(a, y1, out, 0.3, 2.4, 3, 3); t.quad(); };
   /** A box on the wall from `from` to `out` metres off it, without its back. */
   const box = (a, b, y0, y1, out, from = 0) => {
     flat(a, b, y0, y1, out);
@@ -41,17 +70,17 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
     t.setNormal(-ux, 0, uy); at(a, y0, from); at(a, y0, out); at(a, y1, out); at(a, y1, from); t.quad();
     t.setNormal(ux, 0, -uy); at(b, y0, out); at(b, y0, from); at(b, y1, from); at(b, y1, out); t.quad();
   };
-  return { t, at, ux, uy, paint, brick, quad, flat, pane, box, nx, ny };
+  return { t, at, ux, uy, paint, brick, plaster, marble, quad, flat, pane, box, nx, ny };
 }
 
 const BLOOMS = [['#6b4a9c', '#8d6fc0', '#3f2f6e'], ['#3f62a8', '#6f93cf', '#29417a'], ['#e9e6ee', '#cfcbe0', '#8a7fb0'], ['#9a5fae', '#c08fd0', '#5f3578']], LEAF = ['#4a6b4f', '#34563f', '#6d8a5c'];
 
 const KINDS = {
-  ...JOHANNA,
+  ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...HEDEN_SIDE, ...SKANE, ...TOLTORP_SCHOOL, ...LORENS, ...STURE, ...HAMNKANAL, ...KRON, ...FAIR, ...BRUNNSPARKEN, ...TORPA_SCHOOL,
   /** The whole wall in plaster, and from 2 m up a round field full of flowers. */
-  flowers({ paint, quad, flat }, { wall, seed }, { L, eaves }) {
+  flowers({ paint, plaster, quad, flat }, { wall, seed }, { L, eaves }) {
     const y0 = 2, y1 = eaves - 0.35, cy = (y0 + y1) / 2, ry = (y1 - y0) / 2, cx = L / 2, rx = Math.min(L / 2 - 0.4, ry * 1.25), H = (k) => hash01(seed * 97 + k);
-    paint(wall); flat(0, L, -0.4, eaves, 0.02);
+    plaster(wall); flat(0, L, -0.4, eaves, 0.02);
     const N = 28, oval = (i, k) => [cx + Math.cos((i / N) * Math.PI * 2) * rx * k, cy + Math.sin((i / N) * Math.PI * 2) * ry * k];
     paint('#2e3a5c'); for (let i = 0; i < N / 2; i++) quad([oval(i, 1), oval(i + 1, 1), oval(N - i - 1, 1), oval(N - i, 1)], 0.03);
     const inside = (k) => { const a = H(k) * Math.PI * 2, r = Math.sqrt(H(k + 500)); return [cx + Math.cos(a) * rx * r * 0.86, cy + Math.sin(a) * ry * r * 0.86]; };
@@ -141,10 +170,10 @@ const KINDS = {
     paint('#3b414d'); box(0, L, eaves / floors - 0.18, eaves / floors + 0.18, 0.1);
     paint(hex); for (let i = 0; i <= n; i++) { const u = Math.min(L - 0.05, Math.max(0.05, (L * i) / n)); box(u - 0.035, u + 0.035, 0.05, top, 0.32, 0.08); }
   },
-  /** Every floor above the shops anew: a wall (`wall2` from the part `split` of its length on) with windows of one size, one every `every` metres or two `pair` apart, `bars` panes wide; `band`: [height, colour] of a strip under the eaves, the floors then share what is left; `brick`: laid in brick; `only`: [from, to] of the floors, the ground floor is 0; `panel`: colour of a field under each window; `awning`: of a blind before it; `bands`: colour of thin courses of brick in every floor. */
-  grid({ t, at, paint, brick, flat, pane, box, nx, ny }, a, { L, eaves, floors }) {
+  /** Every floor above the shops anew: a wall (`wall2` from the part `split` of its length on) with windows of one size, one every `every` metres or two `pair` apart, `bars` panes wide; `band`: [height, colour] of a strip under the eaves, the floors then share what is left; `brick`: laid in brick, `sheet`: of smooth sheet, `marble`: faced with slabs of it, else plaster; `only`: [from, to] of the floors, the ground floor is 0; `panel`: colour of a field under each window; `awning`: of a blind before it; `bands`: colour of thin courses of brick in every floor. */
+  grid({ t, at, paint, brick, plaster, marble, flat, pane, box, nx, ny }, a, { L, eaves, floors }) {
     const top = eaves - (a.band?.[0] ?? 0), fh = top / floors, n = Math.max(1, Math.round(L / a.every)), bw = L / n, cut = a.wall2 ? Math.round(n * a.split) * bw : L, f = 0.09;
-    const lay = a.brick ? brick : paint, [k0, k1] = a.only ?? [1, floors], low = k0 * fh, high = k1 === floors ? eaves : k1 * fh;
+    const lay = a.brick ? brick : a.sheet ? paint : a.marble ? marble : plaster, [k0, k1] = a.only ?? [1, floors], low = k0 * fh, high = k1 === floors ? eaves : k1 * fh;
     lay(a.wall); flat(0, cut, low, high, 0.02);
     if (a.bands) { lay(a.bands); for (let y = low + 0.3; y < high - 0.2; y += 0.6) flat(0, L, y, y + 0.17, 0.03); }
     if (cut < L) { lay(a.wall2); flat(cut, L, low, high, 0.02); }
@@ -161,7 +190,7 @@ const KINDS = {
     }
     if (a.band) { paint(a.band[1]); box(0, L, top, eaves, 0.1); }
     const c = a.canopy;
-    if (c && nx * c.to[0] + ny * c.to[1] > 0.9) { paint('#d9d8d2'); box(L / 2 - c.w / 2 + 0.3, L / 2 + c.w / 2 - 0.3, fh - 0.25, fh + 0.05, 2.5); paint(c.hex); box(L / 2 - c.w / 2, L / 2 + c.w / 2, fh + 0.05, fh + 0.55, 2.8); }
+    if (c && nx * c.to[0] + ny * c.to[1] > 0.9) { const m = c.at ?? L / 2; paint('#d9d8d2'); box(m - c.w / 2 + 0.3, m + c.w / 2 - 0.3, fh - 0.25, fh + 0.05, 2.5); paint(c.hex); box(m - c.w / 2, m + c.w / 2, fh + 0.05, fh + 0.55, 2.8); }
   },
   /** `n` dark boxes of windows up the front, from the first floor to a little over the edge of the roof. */
   boxes({ paint, flat, pane, box }, { hex, n, w, out }, { L, eaves, floors }) {
@@ -180,19 +209,20 @@ const KINDS = {
     quad([[m - 0.28, y + H + 1.15], [m + 0.28, y + H + 1.15], [m + 0.04, y + H + 1.75], [m - 0.04, y + H + 1.75]], D * 0.3);
     for (const s of [-1, 0.06]) pane(m + s * (w - 0.08), m + (s + 0.94) * (w - 0.08), y + 0.75, y + H - 0.15, D + 0.015);
   },
-  /** An iron balcony before the windows of floor `k`, in the middle of the wall; `band` as high as that of the wall's `grid`. */
-  balcony({ t, at, nx, ny, paint, box }, { hex, k, w, band = 0 }, { L, eaves, floors }) {
-    const y = (k * (eaves - band)) / floors, a = L / 2 - w / 2, b = L / 2 + w / 2, n = Math.round(w / 0.28);
+  /** An iron balcony before the windows of floor `k`, in the middle of the wall or `m` metres from its start, or `y` metres up; `band` as high as that of the wall's `grid`. */
+  balcony({ t, at, nx, ny, paint, box }, { hex, k, w, band = 0, m = 0, y: up, front }, { L, eaves, floors }) {
+    const y = up ?? (k * (eaves - band)) / floors, a = (m || L / 2) - w / 2, b = a + w, n = Math.round(w / 0.28);
     // The rail stands free, so it has a back as well.
     const rail = (u0, u1, y0, y1, out, from) => { box(u0, u1, y0, y1, out, from); t.setNormal(-nx, 0, ny); at(u1, y0, from); at(u0, y0, from); at(u0, y1, from); at(u1, y1, from); t.quad(); };
     paint(hex); box(a, b, y - 0.15, y, 1.1); rail(a, b, y + 0.92, y + 1, 1.1, 1.03);
+    if (front) { paint(front); rail(a - 0.01, b + 0.01, y + 0.06, y + 0.9, 1.115, 1.02); paint(hex); } // a sheet before the bars
     for (let i = 0; i <= n; i++) { const u = a + ((w - 0.05) * i) / n; rail(u, u + 0.05, y, y + 0.92, 1.09, 1.04); }
     for (const u of [a, b - 0.05]) { box(u, u + 0.05, y + 0.92, y + 1, 1.03); for (const d of [0.22, 0.49, 0.76]) rail(u, u + 0.05, y, y + 0.92, d + 0.05, d); }
   },
   /** The front of a cinema of the 1920s: three high narrow windows between pilasters, a pale attic above, glass doors under a flat canopy. */
-  cinema({ paint, flat, pane, box }, { wall, trim, attic, canopy }, { L, eaves }) {
+  cinema({ paint, plaster, flat, pane, box }, { wall, trim, attic, canopy }, { L, eaves }) {
     const top = eaves - attic, foot = 4.3, bw = L / 3, P = 0.42;
-    paint(wall); flat(0, L, -0.5, top, 0.02);
+    plaster(wall); flat(0, L, -0.5, top, 0.02);
     for (let i = 0; i <= 3; i++) { const u = Math.min(Math.max(i * bw, P), L - P); box(u - P, u + P, foot + 0.5, top - 0.5, 0.28); }
     for (let i = 0; i < 3; i++) {
       const m = (i + 0.5) * bw, w = 0.62;
@@ -220,4 +250,5 @@ const KINDS = {
     paint('#a4a7a6'); flat(0, L, y0, eaves, 0.02);
     paint(hex); for (let i = 0; i < n; i++) { const u = ((i + 0.5) * L) / n; box(u - 0.2, u + 0.2, y0, eaves, 0.18); }
   },
+  french, front, loggia, gallery,
 };

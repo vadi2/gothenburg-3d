@@ -1,5 +1,6 @@
 // Plays the game with sound on in headless Chromium and checks that sound reacts to place and action.
 // Needs a build. Nothing is drawn, so frames are quick. Usage: node tests/audio-ride.mjs
+// run-all: 103 s
 import { createRequire } from 'node:module';
 import { drawing } from './lib/frames.mjs';
 import { execSync } from 'node:child_process';
@@ -117,7 +118,8 @@ try {
       for (let i = 0, touched = 0; i < 600 && touched < 20; i++) { ctx._update(1 / 60); if (player.wall) touched++; }
       thuds.push(a.played.bumps - before);
       player.spawn(x, z, Math.PI); player.autopilot = { throttle: 0 };
-      await new Promise((r) => setTimeout(r, 450)); // thuds closer together than 0.4 s are left out
+      // Thuds closer together than 0.4 s are left out: by the clock of the sound, which lags behind on a busy machine.
+      for (const from = a.context.currentTime, t0 = performance.now(); a.context.currentTime - from < 0.45 && performance.now() - t0 < 10_000;) await new Promise((r) => setTimeout(r, 50));
     }
     ctx.blockedAt = real; return thuds;
   });
@@ -195,16 +197,17 @@ try {
   });
   check(wet.rain > wet.dry + 2, 'rain is heard', JSON.stringify(wet));
 
-  await page.keyboard.press('Minus'); await page.keyboard.press('Minus');
-  await page.keyboard.press('KeyM');
+  await page.keyboard.press('Minus'); // no key for the volume
+  await page.focus('#sound input'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('KeyV');
   await page.waitForFunction(() => __game.ctx.audio.context.state === 'suspended', null, { timeout: 5000 });
-  check(await get(page, () => __game.ctx.audio.volume === 60 && !__game.ctx.audio.on), 'minus lowers the volume, M mutes and suspends');
+  check(await get(page, () => __game.ctx.audio.volume === 60 && !__game.ctx.audio.on), 'the slider alone sets the volume, V mutes and suspends');
   await page.close();
   page = await open(context);
   await page.keyboard.press('KeyX');
   await page.waitForTimeout(300);
   check(await get(page, () => __game.ctx.audio.volume === 60 && !__game.ctx.audio.context), 'volume and mute survive a reload');
-  await page.keyboard.press('KeyM');
+  await page.keyboard.press('KeyV');
   await page.waitForFunction(() => __game.ctx.audio.on, null, { timeout: 5000 });
   await page.focus('#sound input'); await page.keyboard.press('ArrowRight');
   check(await get(page, () => __game.ctx.audio.volume === 65), 'the slider works from the keyboard');

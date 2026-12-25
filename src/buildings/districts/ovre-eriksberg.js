@@ -27,6 +27,7 @@ const HOUSES = [
   [-3254, 207, slab(YELLOW, railed(['#d8cba4'], { court: 1 }))], [-3328, 275, slab(YELLOW, railed(['#d8cba4'], { to: [0.84, -0.54], min: 16 }))],
   [-3268, 247, slab(YELLOW, { ...railed(['#d8cba4'], { to: [0.65, -0.76] }), pitch: 0.35 })],
   // North of Biskopsgatan's bend.
+  [-3574, -64, slab(WHITE, { felt: '#b67d63', boxes: { col: RED, sill: 0.8, at: [0.3, 0.58, 0.85], wide: 2, to: [-0.97, 0.24] } })],
   [-3564, -23, slab(WHITE, { ...boxed([0.28, 0.78], 3), felt: '#b67d63' })], [-3530, -33, slab(CREAM, boxed([0.1, 0.32, 0.5, 0.68, 0.9], 2))],
   [-3541, -80, slab(YELLOW, boxed([0.2, 0.4, 0.6, 0.8], 3))], [-3494, -45, slab(CREAM, boxed([0.1, 0.4, 0.62, 0.9], 3))],
   [-3506, -91, slab(YELLOW)], [-3471, -103, slab(YELLOW)], [-3437, -121, slab(YELLOW)], [-3459, -55, slab(WHITE)],
@@ -37,7 +38,8 @@ const HOUSES = [
   [-2946, -181, slab(YELLOW, { ...railed(['#a0604f'], { to: SOUTH }), roof: 'hipped' })], [-2934, -145, slab(YELLOW, railed(['#a0604f'], { to: SOUTH }))],
   [-2979, -135, slab(CREAM, { roof: 'hipped' })],
   ...[[-2983, -100], [-2986, -62]].map(([x, z]) => [x, z, slab(WHITE, { ...boxed([0.4, 0.6], 2, ZINC), ...railed(['#e0ded6'], { to: WEST }) })]),
-  [-2958, -62, low(CREAM, { ...railed(['#c9ced0'], { to: EAST }), roof: 'hipped', sheet: '#a2a7a8' })],
+  // Four that step up the slope.
+  ...[[-2931.6, -103.4], [-2936.6, -73.6], [-2941.3, -36], [-2968.8, -11.6]].map(([x, z]) => [x, z, low(CREAM, { ...railed(['#c9ced0'], { to: EAST }), roof: 'hipped', sheet: '#a2a7a8' })]),
   // Five white houses, much later, under sedum on the slope to the north.
   ...[[-2977, -306], [-2942, -305], [-2914, -322], [-2956, -346], [-2933, -372]].map(([x, z]) => [x, z, PENTHOUSE]),
 ];

@@ -56,6 +56,7 @@ time { color: var(--dim); }
 .pair.lost { cursor: default; }
 .pair.lost img { display: none; }
 .pair.lost .place::after { content: "This picture did not load."; color: var(--dim); }
+html:lang(sv) .pair.lost .place::after { content: "Bilden gick inte att ladda."; }
 
 .small { margin: 28px 0 0; padding: 14px 18px; border-radius: 12px; background: var(--panel); font-size: 15px; }
 .small h2 { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--dim); }

@@ -1,0 +1,168 @@
+"""Real streets and paths just beyond the edge of the map, between the houses of beyond_edge.py (T16).
+
+Usage: python3 -I pipeline/beyond_edge_streets.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
+Run after build_city.py and beyond_edge.py. Running it again changes nothing: it replaces what it added before. Needs what extract_layout.py needs, and
+fetches the ways of OpenStreetMap and the city's survey of kerbs for each strip into RAW_DIR/streets-<strip>.
+
+build_city.py cuts the streets off along a straight line, and beyond it outskirts.js draws bare ribbons, without pavements. The strips that have
+real houses get the same streets as the city, from Overture Maps. Left out: the motorway with its ramps, which
+outskirts.js draws, and the railway and the tram line (beyond_rails.py). outskirts.js draws no ribbon where these streets are: see REAL there.
+"""
+import collections, json, math, pathlib, sys, zipfile
+
+import pyarrow.dataset as ds
+import pyarrow.fs as pafs
+import pyarrow.parquet as pq
+from shapely import wkb
+from shapely.geometry import LineString, Point, box
+from shapely.ops import unary_union
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import around_houses, beyond_edge, cycle_paths, extract_layout, future_roads, no_pavements, pack, path_room, path_surfaces, road_ends, road_widths, round_bends, street_access, street_middles, street_room, street_setts, street_widths
+from build_city import CLIP, Houses, dm, lines, proj_geom, stretches
+from extract_overture import RELEASE, THEMES
+from measure_heights import SITE, Remote
+
+STRIPS = {name: box(*area).difference(CLIP) for name, (area, _) in beyond_edge.STRIPS.items()}
+AROUND = 100                           # m
+NOT = {"motorway", "trunk"}
+JOIN = 60                              # dm: so far apart may two halves of a street end on the line, after both were moved
+REACH = 1.5                            # m: a street that goes further beyond the line than this is one of these, not the city's
+SHORT = 30                             # m: so short a rest of a street of the city is as wide as the rest of it
+
+
+def fetch(raw, name):
+    """What Overture Maps, OpenStreetMap and the city's survey have of this strip, in files of its own beside those of the city."""
+    folder = raw / f"streets-{name}"
+    folder.mkdir(parents=True, exist_ok=True)
+    x0, y0, x1, y1 = STRIPS[name].buffer(AROUND).bounds
+    (west, south), (east, north) = beyond_edge.lonlat(x0, y0), beyond_edge.lonlat(x1, y1)
+    if not (folder / "segments.parquet").exists():
+        f = lambda k: ds.field("bbox", k)
+        where = (f("xmax") >= west) & (f("xmin") <= east) & (f("ymax") >= south) & (f("ymin") <= north)
+        s3 = pafs.S3FileSystem(anonymous=True, region="us-west-2")
+        rows = ds.dataset(f"overturemaps-us-west-2/release/{RELEASE}/theme={THEMES['segments']}", filesystem=s3, format="parquet").to_table(filter=where)
+        pq.write_table(rows, folder / "segments.parquet", compression="zstd")
+    if cycle_paths.read(folder) is None:
+        small = raw / "survey-kerbs.zip"  # of the city's 700 MB only the layer with the kerbs
+        if not small.exists():
+            with zipfile.ZipFile(Remote(f"{SITE}/downloads/baskarta/baskarta_shp_v2.zip")) as z, zipfile.ZipFile(small, "w") as out:
+                for part in ("shp", "shx", "dbf"):
+                    out.writestr(f"kommunikation.{part}", z.read(f"kommunikation.{part}"))
+        extract_layout.BBOX = (west, south, east, north)
+        made = {"osm_ways": extract_layout.ways(extract_layout.fetch(extract_layout.OSM, raw / "goteborg.osm.pbf")), "kerbs": extract_layout.kerbs(small)}
+        for part, rows in made.items():
+            (folder / f"{part}.json").write_text(json.dumps(rows, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    return folder
+
+
+def line_of(s):
+    return LineString([(x / 10, y / 10) for x, y in zip(s["p"][::2], s["p"][1::2])])
+
+
+def beyond(s):
+    return s["t"] == "road" and not CLIP.buffer(REACH, join_style="mitre").contains(line_of(s))
+
+
+def without(segs):
+    """The streets without those of an earlier run, which stand together, from the first to the last that is beyond the line."""
+    there = [k for k, s in enumerate(segs) if beyond(s)]
+    return segs[:there[0]] + segs[there[-1] + 1:] if there else segs
+
+
+def streets(strip, raws, houses):
+    """The streets of the strip as items of roads.json, in the order of the map. As roads() in build_city.py, for streets only."""
+    out, future = [], future_roads.ids(raws)
+    for r, g0 in raws:
+        if r["id"] in future or r["subtype"] != "road" or r.get("class") in NOT or not g0.intersects(strip):
+            continue
+        for g, tunnel, flags, level, (no, ow) in stretches(r, g0, houses):
+            for ln in lines(g.intersection(strip)):
+                if ln.length < 0.5:
+                    continue
+                s = {"t": "road", "c": r.get("class") or "unknown", "p": dm(ln.coords)}
+                if r.get("subclass"): s["sc"] = r["subclass"]
+                if "is_bridge" in flags and not tunnel: s["br"] = 1
+                if tunnel: s["tu"] = 1
+                if level: s["lv"] = level
+                name = (r.get("names") or {}).get("primary")
+                if name: s["n"] = name
+                if no: s["no"] = no
+                if ow: s["ow"] = ow
+                out.append(s)
+    return out
+
+
+def mark_ends(new, city, strip):
+    """As fix() of road_ends.py, for the new streets only: what is cut off at the rim of the strip is no end."""
+    cars = [s for s in new + city if s["t"] == "road" and s["c"] in road_ends.CARS]
+    met, inside = collections.Counter(q for s in cars for q in zip(s["p"][::2], s["p"][1::2])), strip.buffer(-2)
+    for s in new:
+        if s["c"] not in road_ends.CARS or s.get("tu") or s.get("br"):
+            continue
+        p = s["p"]
+        a, b = (met[x, y] == 1 and inside.contains(Point(x / 10, y / 10)) for x, y in (p[:2], p[-2:]))
+        if a or b:
+            s["e"] = a + 2 * b
+
+
+def join(new, city, strip, before):
+    """Brings the new streets to where those of the city, and of the strips before, end on the edge. Returns the ends for cars, on both sides, that have none there."""
+    edge = CLIP.exterior.union(strip.boundary.intersection(unary_union(before)))  # not the outer rim: nothing joins there
+    ends = lambda segs, near: [(s, i) for s in segs if s["t"] == "road" for i in (0, len(s["p"]) - 2) if edge.distance(Point(s["p"][i] / 10, s["p"][i + 1] / 10)) < near]
+    there, mine, alone = ends(city, 1), ends(new, 0.2), []
+    for s, i in mine:
+        near = [(math.dist(o["p"][j:j + 2], s["p"][i:i + 2]) + 20 * (o["c"] != s["c"]), k) for k, (o, j) in enumerate(there)]
+        d, k = min(near, default=(math.inf, 0))
+        if d <= JOIN:
+            o, j = there[k]
+            s["p"][i:i + 2] = o["p"][j:j + 2]
+            if line_of(s).length < SHORT and all(s.get(k) == o.get(k) for k in ("c", "n", "ow")):
+                for k in ("w", "ln"):
+                    s.pop(k, None)
+                s.update({k: o[k] for k in ("w", "ln") if k in o})
+        else:
+            alone.append((s, i))
+    met = {tuple(s["p"][i:i + 2]) for s, i in mine}
+    alone += [(s, i) for s, i in there if tuple(s["p"][i:i + 2]) not in met and strip.distance(Point(s["p"][i] / 10, s["p"][i + 1] / 10)) < 1]
+    return [(s["c"], s["p"][i] // 10, -s["p"][i + 1] // 10) for s, i in alone if s["c"] in road_ends.CARS and s["c"] not in NOT]
+
+
+def main(raw, data):
+    path, blds = data / "roads.json", json.loads((data / "buildings.json").read_text())["buildings"]
+    city = without(json.loads(path.read_text())["segments"])
+    added, before = [], []  # streets and strips that are done
+    for name, strip in STRIPS.items():
+        folder, (x0, y0, x1, y1) = fetch(raw, name), (v * 10 for v in strip.buffer(AROUND).bounds)
+        raws = [(r, proj_geom(wkb.loads(r["geometry"]))) for r in pq.read_table(folder / "segments.parquet").to_pylist()]
+        near = [b for b in blds if x0 < b["r"][0][0] < x1 and y0 < b["r"][0][1] < y1]
+        layout, solid = cycle_paths.read(folder), street_widths.rings(near, [])
+        # As in roads() and main() of build_city.py, without the steps for single places and for rails
+        new = streets(strip, raws, Houses(near))
+        if any(s.get("sc") == "link" for s in new):
+            round_bends.fix(new)
+            round_bends.flow(new, round_bends.solid(near))
+        road_widths.fix(new)
+        path_surfaces.fix(new, raws)
+        street_room.fix(new, near)
+        street_access.from_osm(new, layout[0])
+        cycle_paths.fix(new, *layout)
+        street_setts.fix(new, layout[0])
+        path_room.fix(new, near)
+        around_houses.fix(new, near, ends=False)  # road_ends.py would take the old edge for an end, and cut back what stops there
+        street_widths.lanes(new, layout[0])
+        street_middles.fix(new, layout[1], solid)
+        street_widths.fix(new, *layout, solid)
+        alone = join(new, city + added, strip, before)
+        mark_ends(new, city + added, strip)
+        no_pavements.fix(new, layout[0])
+        print(f"{name}: {len(new)} streets and paths, {sum(s['c'] in road_ends.CARS for s in new)} of them for cars, "
+              f"{sum('w' in s for s in new)} with a width of their own. Without a street to join on the edge: {alone or 'none'}")
+        added += new
+        before.append(strip)
+    added.sort(key=beyond)  # the few short pieces first, but for one: without() finds them between two that are beyond the line
+    pack.write_layer(path, {"segments": city + added[-1:] + added[:-1]})
+
+
+if __name__ == "__main__":
+    main(pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "data-raw"), pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "public/data"))

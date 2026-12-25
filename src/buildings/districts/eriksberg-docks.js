@@ -2,6 +2,7 @@
 // docs/reference/eriksberg-docks.md says what each colour was read from, and which are assumed.
 import { LAMELLA } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
+import { LOOKS as ROW_LOOKS, HOUSES as ROWS } from './eriksberg-rows.js';
 
 const BROWN = '#7c6d66', CREAM = '#c9c3b2', WHITE = '#dcdcd6', STEEL = '#8d9294', FELT = ['#6a6f73', '#63686c'], PALE_ROOF = ['#d6d8d8', '#cfd2d3'], SEDUM = ['#6d5b38', '#665636'];
 const N = [0.1, 0.995], E = [0.995, -0.1], S = [-0.1, -0.995], W = [-0.995, 0.1]; // the dock lies six degrees askew
@@ -24,9 +25,11 @@ const SUNSET = [-0.82, -0.57], point = (back) => home('#5b5f62', { set: [3, back
 const red = { roof: 'hipped', sheet: ['#b9776a', '#b37166'], cap: '#c4c4be' };
 
 export const LOOKS = {
+  ...ROW_LOOKS,
   dockNorthWest: slab(northWest, WHITE_YARD), dockNorthEast: slab(northEast, WHITE_YARD), dockWest: slab(west, WHITE_YARD), dockEast: slab(east, WHITE_YARD),
+  dockLowEnd: slab(northEast, { walls: [WHITE], set: undefined }), // the end of a slab without its top floor
   dockCream: slab(west), // the one in the photo from the hill
-  dockOchre: slab([{ to: E, wrap: 9 }, { to: W, wrap: 9 }], { walls: ['#bda878'] }), dockSlate: slate,
+  dockOchre: slab([{ to: E, wrap: 9 }, { to: W, wrap: 9 }], { walls: ['#bda878'] }), dockSlate: { ...slate, deck: ['#bcc0c0'] }, dockSlateTower: { ...slate, set: undefined, deck: ['#bcc0c0'] },
   // Three of them carry a tower at the end towards the dock.
   dockHeadTower: slab(northWest, { ...WHITE_YARD, tower: tower([-3505.4, -801.3, -3488.4, -797.5, -3491.4, -783.6, -3508.4, -787.3], 39, '#77696a', 1) }),
   dockBridgeTower: { ...slate, tower: tower([-3397.4, -935.6, -3396.3, -952.2, -3377.3, -951.1, -3378.4, -934.7], 40, SLATE) },
@@ -39,15 +42,17 @@ export const LOOKS = {
   // Platån: brick towards the streets and a pale top floor, all pale round the yard.
   plateau: plateau(8.7), plateauWhiteRoof: plateau(8.7, { deck: PALE_ROOF }), plateauLow: plateau(7.4), // the last has a floor less
   plateauBent: home('#796c66', { brick: 1, yard: '#bfbdb4', balcony: stacks(STEEL, 4) }),
-  plateauTown: home(['#d8d7d0', '#d2d2cc'], { plain: 1, deck: PALE_ROOF, cap: '#c9cbca' }),
   // East of the dock.
   gableOchre: gabled('#a59470'), gableRust: gabled('#7a625a'), gableRed: gabled('#93665e'),
   eastPanel: home('#cfd0cc', { deck: ['#a9acb0', '#a3a6aa'], balcony: stacks('#d9dcdb', 3) }),
   eastPlain,
   eastDarkRoof: home('#cfcfc9', { balcony: stacks('#c9ccca', 3) }),
+  // A tower in white, its south-western part two floors lower and with a terrace on top; red fronts on the balconies there.
+  eastTower: home(WHITE, { balcony: stacks('#8d8a84', 2, 9) }), eastTowerLow: home(WHITE, { deck: ['#7d7468'], noPlant: 1, balcony: { ...stacks('#b5483c', 3, 9), to: SUNSET } }),
   squareTower: home(WHITE, { set: [6, 1.4, '#53585b'], balcony: stacks('#d9dcdb', 3, 12) }),
   riverPoint: point(6), riverPointSmall: point(1.6),
   yardShed: home(BROWN, { brick: 1, plain: 1, deck: SEDUM, cap: '#5a5552' }), // between the slabs, as high as the map has them
+  yardPlain: home(['#d8d7d0', '#d2d2cc'], { plain: 1, deck: PALE_ROOF, cap: '#c9cbca' }),
   yardHouse: home('#c6c5be', { plain: 1, deck: SEDUM }), yardHouseGrey: home('#c6c5be', { plain: 1, deck: ['#a9acb0'] }),
   riverRed: home(WHITE, { ...red, balcony: stacks('#d9d9d3', 3) }),
   riverRedLink: home('#c6c5be', { balcony: stacks('#d9d9d3', 3) }),
@@ -58,24 +63,22 @@ const HOUSES = [
   // The dock, west side from the north, then the east side
   [-3512, -795, 'dockHeadTower'], [-3508, -828, 'dockWest'], [-3505, -858, 'dockNorthWest'], [-3501, -893, 'dockWest'],
   [-3497, -923, 'dockNorthWest'], [-3494, -956, 'dockWest'], [-3490, -991, 'dockWhiteTower'], [-3487, -1023, 'dockCream'], [-3478, -1059, 'dockRust'],
-  [-3391, -779, 'dockNorthEast'], [-3387, -815, 'dockNorthEast'], [-3385, -845, 'dockNorthEast'], [-3381, -879, 'dockEast'],
-  [-3378, -910, 'dockNorthEast'], [-3375, -942, 'dockBridgeTower'], [-3372, -978, 'dockSlate'], [-3368, -1014, 'dockOchre'], [-3375, -1052, 'dockRust'],
+  [-3391, -779, 'dockNorthEast'], [-3391, -814, 'dockNorthEast'], [-3370, -813, 'dockLowEnd'], [-3385, -845, 'dockNorthEast'], [-3381, -879, 'dockEast'],
+  [-3378, -910, 'dockNorthEast'], [-3375, -942, 'dockBridgeTower'], [-3379, -980, 'dockSlate'], [-3359, -978, 'dockSlateTower'], [-3368, -1014, 'dockOchre'], [-3375, -1049, 'dockRust'], [-3374, -1061, 'dockRust'],
   ...[[-3522, -876], [-3496, -1008], [-3487, -875], [-3516, -940], [-3516, -876], [-3406, -799], [-3372, -793], [-3398, -864], [-3365, -861], [-3393, -927],
     [-3358, -924], [-3384, -996], [-3350, -996], [-3276, -691], [-3256, -689], [-3257, -774]].map((p) => [...p, 'yardShed']),
-  [-3355, -1052, 'yardShed', 3.4, 1], [-3244, -846, 'plateauTown'], // the first is a terrace with a lawn on top
+  [-3355, -1052, 'yardShed', 3.4, 1], [-3244, -846, 'yardPlain'], // the first is a terrace with a lawn on top
   [-3538, -1034, 'hillTower'], [-3535, -1083, 'hillTower'], [-3529, -1134, 'hillTower'],
   [-3541, -1189, 'kajen'], [-3567, -1210, 'kajen'], [-3593, -1231, 'kajen'], [-3624, -1250, 'kajen'], [-3600, -1291, 'kajen'],
   [-3571, -1269, 'kajen'], [-3542, -1246, 'kajen'], [-3628, -1314, 'kajen'], [-3654, -1264, 'kajen'], [-3515, -1224, 'kajen'],
-  // The plateau: courtyard blocks, then the town houses from the west
+  // The plateau: courtyard blocks, then the town houses
   [-3699, -842, 'plateauLow'], [-3787, -882, 'plateau'], [-3611, -816, 'plateau'], [-3569, -880, 'plateauWhiteRoof'],
-  [-3603, -960, 'plateauBent'], [-3585, -930, 'plateauBent'], [-3564, -953, 'plateauBent'],
-  ...[[-3817, -936], [-3795, -934], [-3816, -970], [-3789, -967], [-3764, -931], [-3742, -932], [-3763, -965], [-3734, -969], [-3710, -931], [-3685, -935],
-    [-3709, -974], [-3680, -982], [-3657, -928], [-3636, -929], [-3655, -980], [-3626, -980]].map((p) => [...p, 'plateauTown']),
+  [-3603, -960, 'plateauBent'], [-3585, -930, 'plateauBent'], [-3564, -953, 'plateauBent'], ...ROWS,
   // East of the dock, row by row
   [-3356, -732, 'gableRust'], [-3350, -788, 'gableOchre'], [-3346, -825, 'gableRust'], [-3341, -867, 'gableRed'], [-3337, -904, 'gableOchre'],
   [-3343, -686, 'eastPlain'], [-3304, -725, 'eastPlain'], [-3299, -787, 'eastPlain'], [-3295, -821, 'eastPlain'], [-3259, -877, 'eastPlain'], [-3221, -860, 'eastPlain'],
   [-3292, -860, 'eastPanel'], [-3288, -896, 'eastPanel'], [-3284, -931, 'eastPanel'],
-  [-3281, -650, 'eastDarkRoof'], [-3272, -717, 'eastDarkRoof'], [-3267, -800, 'eastDarkRoof'], [-3236, -795, 'eastDarkRoof'], [-3170, -789, 'eastDarkRoof'],
+  [-3282, -664, 'eastDarkRoof'], [-3296, -654, 'eastDarkRoof'], [-3301, -662, 'eastTower'], [-3308, -667, 'eastTowerLow'], [-3272, -717, 'eastDarkRoof'], [-3267, -800, 'eastDarkRoof'], [-3236, -795, 'eastDarkRoof'], [-3170, -789, 'eastDarkRoof'],
   [-3263, -749, 'squareTower'], [-3247, -935, 'riverPoint'], [-3221, -899, 'riverPointSmall'], [-3215, -888, 'riverPointSmall'],
   ...[[-3329, -748], [-3326, -779], [-3321, -826], [-3318, -857], [-3313, -904], [-3255, -699], [-3249, -723], [-3198, -731], [-3224, -738]].map((p) => [...p, 'yardHouse']),
   [-3268, -645, 'yardHouseGrey'], [-3261, -672, 'yardHouseGrey'],
@@ -84,4 +87,8 @@ const HOUSES = [
 ];
 
 /** Sets look and height of the houses above. Returns how many were found. */
-export const settle = (buildings) => settlePostwar(buildings, HOUSES);
+export function settle(buildings) {
+  const found = settlePostwar(buildings, HOUSES);
+  for (const b of buildings) if (ROW_LOOKS[b.look]) b.rs = 'flat'; // four of the rows are tagged as gabled; the city's photos show pale sheet with terraces in it
+  return found;
+}

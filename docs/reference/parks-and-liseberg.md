@@ -37,13 +37,15 @@ Photos [botanic-tulips], April 2023; [botanic-rhodo], [botanic-pond], [botanic-h
 - **The herb garden**: gravel, beds of waist-high flowers, a pergola with dark red posts and vines, a small grey-green pavilion with arched white windows and a black hipped roof.
 
 ## Liseberg from the street, 1446,1112 facing yaw 196
-Photo [liseberg-gate], July 2018 (a). **Built since (#876, #1010), looked at again on 43847963 from 1455,1098**: patterned towers with gold lanterns under red stars, white booths with flat roofs, two round halls with green and white striped domes. Two small pink pavilions with mint domes stand left of the gate. Still different: the wheel, small and left of the towers. What follows about the game describes it as it was before:
+Photo [liseberg-gate], July 2018 (a). **Built since (#876, #1010), looked at again on 43847963 from 1455,1098**: patterned towers with gold lanterns under red stars, white booths with flat roofs, two round halls with green and white striped domes. Two small pink pavilions with mint domes stand left of the gate. The wheel stands in its real place and size since 25 December. What follows about the game describes it as it was before:
 - **The towers' pattern**: thin white zigzag bands from top to bottom between plain edges, on pink that is greyer than the game's: `#a49bad` in shade. On top an **open lantern in gold** under the red star. The game has bare pink with a few dark holes and a green cap.
 - **Columns white and round, about 5 m high, in pairs**; in the game short, square and half hidden in the wall.
 - The gate is **see-through**: behind it trees, lawn and flower beds. People, barriers, two large flower tubs in front.
 - **The booths to the right are white with thick flat roofs**, open counters under them, 3 m high; in the game a row of small pink houses with mint domes.
 - Behind the booths **two round halls under domes striped in pale green and white**, 15 to 20 m wide (a), house 16987; the game shows a small grey-white one.
 - The big wheel stands to the right of the towers, large, white; in the game small and left of them.
+
+The rest of the park, house by house: [Inside Liseberg](liseberg-inside.md).
 
 ## Inside the park, by the round hall, 1440,1205 facing yaw 353
 Photo [liseberg-inside], July 2018 (a).
