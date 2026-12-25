@@ -73,6 +73,7 @@ const SECONDS = { // by name, one a line: two branches that each add a test rare
   'tram-decks': 5,
   'tunnel-rides': 45,
   types: 13,
+  'tram-stop-lights': 5,
   'updates-page': 15,
   'wet-streets': 88,
 };
