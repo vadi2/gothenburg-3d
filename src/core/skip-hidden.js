@@ -11,13 +11,18 @@ const before = new THREE.Matrix4();
 // Meshes with children of their own may have visible ones; moving ones keep their matrix up to date.
 const skippable = (o) => o.layers.mask === 0 && o.children.length === 0 && !o.matrixAutoUpdate;
 
-export function skipHidden() {
+/** Is `o` still part of the scene? A tile the rider has left keeps its parent: the group that was taken out with it. */
+export function isIn(scene, o) {
+  while (o.parent) o = o.parent;
+  return o === scene;
+}
+
+export function skipHidden(scene) {
   const groups = new Map(); // parent -> {near: children to visit, full: children while a frame is drawn, dirty}
 
   function watch(parent) {
     if (!parent || groups.has(parent) || parent.updateMatrixWorld !== THREE.Object3D.prototype.updateMatrixWorld) return;
-    const g = { near: null, full: null, dirty: true };
-    const changed = () => { g.dirty = true; };
+    const changed = () => { g.dirty = true; }, g = { near: null, full: null, dirty: true, changed };
     parent.addEventListener('childadded', changed);
     parent.addEventListener('childremoved', changed);
     // As in three.js, but children that are hidden and do not move by themselves are only updated when the group has moved.
@@ -43,7 +48,16 @@ export function skipHidden() {
   return {
     watch,
     /** Call after hiding or showing meshes. */
-    refresh() { for (const g of groups.values()) g.dirty = true; },
+    refresh() {
+      for (const [parent, g] of groups) {
+        g.dirty = true;
+        if (isIn(scene, parent)) continue;
+        groups.delete(parent); // or all that was ever built around the rider would stay in memory
+        delete parent.updateMatrixWorld;
+        parent.removeEventListener('childadded', g.changed);
+        parent.removeEventListener('childremoved', g.changed);
+      }
+    },
     /** Just before three.js collects what to draw. A camera with layers of its own may be after a hidden mesh: sky-warm.js. */
     begin(camera) {
       if (camera.layers.mask !== 1) return;
