@@ -225,7 +225,9 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     if (inReal(x, z) || onStreet(ctx, x, z)) return; // trees.js plants the real ones there
     const tree = [x, z, wide * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28];
     if (ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building')) return; // houses of the city stand out here too
-    if (!ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)) (out(x, z) < NEARBY ? ctx.edgeTrees : cellAt(x, z)[spruce ? 'spruce' : 'broad']).push(tree); // far-yards.js, the tracks, car parks and what outskirts-clear.js lists. After the last random(): all other trees stay where they are
+    const solid = out(x, z) < NEARBY; // one can ride into it: not on the last metres of the city's roads, nor in its water
+    if (solid && (byRoad(ctx, x, z) || ctx.blockedAt(x, z)?.kind === 'water')) return;
+    if (!ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)) (solid ? ctx.edgeTrees : cellAt(x, z)[spruce ? 'spruce' : 'broad']).push(tree); // far-yards.js, the tracks, car parks and what outskirts-clear.js lists. After the last random(): all other trees stay where they are
   };
   for (let r = 0; r < height; r++) {
     const z = z0 + (r + 0.5) * pixel;
@@ -279,8 +281,8 @@ async function farLines(data, out, pause) {
 const inRealStreets = (x, z) => REAL_STREETS.some((area) => inside(area, x, z));
 
 /** Is there one of the real streets here, its pavement included, or a path? */
-function onStreet(ctx, x, z) {
-  if (!inRealStreets(x, z)) return false;
+const onStreet = (ctx, x, z) => inRealStreets(x, z) && byRoad(ctx, x, z);
+function byRoad(ctx, x, z) {
   const near = (reach, beside, filter) => { const r = ctx.nearestRoad(x, z, reach, filter); return r && r.dist < r.seg.width / 2 + beside; };
   return near(9, 2.2, (s) => s.width >= 4.5) || near(4, 0.5, (s) => s.width < 4.5);
 }

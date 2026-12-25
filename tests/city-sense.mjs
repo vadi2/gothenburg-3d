@@ -27,7 +27,7 @@ const LIMITS = {
   'building on a street': 1, 'hut on a bridge': 0, 'home on a railway': 0, 'house above the ground': 0, 'building in the water': 13, 'buildings overlap': 7,
   'street ends in nothing': 0, 'landmark without its building': 0, 'two landmarks on one spot': 0, 'street through a house': 0,
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0,
-  'lamp on the kerb': 30, 'mast on the kerb': 21, // or up to 0.6 m into the street. 67 and 18 have nowhere else to go: a wall or another carriageway right behind them, or a track
+  'lamp on the kerb': 30, 'mast on the kerb': 21, // or up to 0.6 m into the street. 17 and 11 on 25 December: a wall or another carriageway right behind them, or a track
   'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree in a house beyond the map': 0, 'far tree where one rides': 0, 'tree crown in a house': 18, // 10 on 25 December, 8 of them along the parking deck at (704, 2338)
   'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'parked car across a path': 0, 'vehicle inside a building': 0,
@@ -586,13 +586,13 @@ try {
     if (paths.length < 5000) errors.push(`only ${paths.length} lanes, too few to check`);
     for (const { x, z } of ctx.trees.list) if (ctx.blockedAt(x, z)?.kind === 'outskirts') list.push(['tree in a house beyond the map', x, z]);
     // The trees of outskirts.js are smooth lumps, to be seen from afar. One rides beyond the old edge too: there trees.js draws them.
-    const { extent_m: [west, south, east, north] } = await ctx.load('meta');
+    const { extent_m: [w0, s0, e0, n0] } = await ctx.load('meta');
     let lumps = 0;
     ctx.scene.traverse((m) => {
       if (!/^outskirts-(broad|spruce)$/.test(m.name)) return;
       for (let i = 0, a = m.instanceMatrix.array; i < a.length; i += 16, lumps++) {
         const x = a[i + 12], z = a[i + 14];
-        if (Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0)) < 200) list.push(['far tree where one rides', x, z]);
+        if (Math.hypot(Math.max(w0 - x, x - e0, 0), Math.max(-n0 - z, z + s0, 0)) < 200) list.push(['far tree where one rides', x, z]);
       }
     });
     if (lumps < 50000) errors.push(`only ${lumps} trees beyond the map were found, too few to check`);
