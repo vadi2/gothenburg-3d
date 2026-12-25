@@ -6,7 +6,7 @@ import { pathRise } from '../core/path-rise.js';
 import { COLORS } from '../core/landuse-mesh.js';
 import { ROAD_WIDTH, isHighway, isRamp, roadWidth } from '../core/road-width.js';
 import { halfAt, roadTapers, tapered } from '../core/road-taper.js';
-import { settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
+import { settStreet, squareRed, STONE_RED, stoneStreet, walkingArea, walkingOnly } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
 import { EDGING, gardenPath, inGarden, seminaryPath } from '../core/garden.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
@@ -47,7 +47,7 @@ export default {
       const y = s.br && !deck && (s.t !== 'rail' || s.c === 'tram') && s.c !== 'cycleway' ? 0.25 : 0; // bridges: slight lift, but no step for bikes
       if (s.t === 'road') {
         const taper = tapers.has(s) ? tapered(s, xz, tapers.get(s)) : null; // never a deck: lines is just [xz]
-        const w = roadWidth(s), setts = settStreet(s);
+        const w = roadWidth(s), setts = settStreet(s), rows = !setts && stoneStreet(s);
         const isPath = PATHS.has(s.c) || (setts && walkingOnly(s)); // ends where the asphalt of another street begins
         const top = isPath ? PATH_Y : (s.c === 'cycleway' ? CYCLE_Y : ROAD_Y) + y; // a path on a deck must not cover the streets there
         const color = s.c === 'cycleway' ? cycle : s.c === 'pedestrian' ? plaza : asphalt;
@@ -62,6 +62,7 @@ export default {
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
             for (const run of splitRuns(line, onWalk)) if (!run.on) roads.push({ xz: run.xz, ...(!s.br && rise.shape(run.xz, w)), width: w, y: top, color, tips: s.e });
           } else if (setts) paths.push({ xz: line, width: w, y: isPath ? top : top - 0.004, colors: laid(line, squares, plaza, STONE_RED[setts]) }); // where it meets asphalt, that lies on top
+          else if (rows && !DRIVEWAYS.has(s.c)) paths.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top - 0.004, colors: laid(taper?.xz ?? line, nowhere, plaza, STONE_RED.rows), tips: s.e });
           else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });
           else if (isPath && s.br && squares((line[0] + line[line.length - 2]) / 2, (line[1] + line[line.length - 1]) / 2)?.r === STONE_RED.kuggen) continue; // Kuggen's closed footbridges (landmarks/kuggen.js) leave no path on the ground
           else if (s.c === 'steps' && !s.br) later.push(() => { // features/stairs.js puts the stones on it
@@ -73,14 +74,17 @@ export default {
           else if (DRIVEWAYS.has(s.c) && (onKungstorget(line[2], line[3]) || (s.sc === 'parking_aisle' && onSkanstorget(line[2], line[3])))) line.bare = true; // paved all over: traffic/skanstorget.js, kungstorget.js
           else if (DRIVEWAYS.has(s.c) && !s.br) {
             if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end) trodden(ctx, line, end, w, paths);
-            roads.push({ ...footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
+            if (rows) { // at heights that asphalt drives don't have
+              const round = rounded(line);
+              paths.push({ xz: round, width: w, y: DRIVE_Y - 0.0025 - 0.005 * (paths.length % 3), colors: laid(round, nowhere, plaza, STONE_RED.rows), tips: s.e });
+            } else roads.push({ ...footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
           }
           else {
             roads.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top, color, tips: s.e });
             if ((isHighway(s) || (isRamp(s) && s.w)) && !s.br) verge(ctx, taper?.xz ?? line, w, taper?.halves, paths);
           }
         }
-        if (top === ROAD_Y && color === asphalt && !isPath && !setts && !DRIVEWAYS.has(s.c)) for (const l of lines) ends.push([l, w]); // no wedge on the ground below a deck
+        if (top === ROAD_Y && color === asphalt && !isPath && !setts && !DRIVEWAYS.has(s.c)) for (const l of lines) ends.push([l, w, rows]); // no wedge on the ground below a deck
         if (s.c === 'cycleway' && !y && !deck) cycleEnds.push([xz, w]);
         // no: closed to cars, see pipeline/street_access.py. way: the street as loaded, by which bridges.js knows it. top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
         // made: once known, what a footpath is made of (kind in core/ribbons.js).
@@ -99,7 +103,10 @@ export default {
     }
 
     for (const add of later) add();
-    for (const b of bends(ends)) roads.push({ ...b, y: ROAD_Y - 0.004, color: asphalt }); // just under the streets that meet there
+    for (const { stone, ...b } of bends(ends)) { // just under the streets that meet there
+      if (stone) paths.push({ ...b, y: ROAD_Y - 0.008, colors: laid(b.xz, nowhere, plaza, STONE_RED.rows) });
+      else roads.push({ ...b, y: ROAD_Y - 0.008, color: asphalt });
+    }
     for (const b of bends(cycleEnds)) if (!onWalk(b.xz[2], b.xz[3])) roads.push({ ...b, ...rise.shape(b.xz, b.width), y: CYCLE_Y - 0.004, color: cycle });
 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -135,14 +142,14 @@ export default {
 
 /**
  * The map cuts streets into parts, and each is drawn with square ends. Where the next part goes on at an angle that leaves
- * a wedge without asphalt on the outside of the bend: short ribbons [{ xz, width }] around such corners.
+ * a wedge without asphalt on the outside of the bend: short ribbons [{ xz, width, stone: between two streets of setts }] around such corners.
  */
 function bends(streets) {
   const nodes = new Map(), out = [];
-  for (const [p, width] of streets) for (const [a, b] of [[0, 2], [p.length - 2, p.length - 4]]) {
+  for (const [p, width, stone] of streets) for (const [a, b] of [[0, 2], [p.length - 2, p.length - 4]]) {
     const l = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1]);
     if (!l) continue;
-    const key = Math.round(p[a] * 10) * 1e6 + Math.round(p[a + 1] * 10), arm = { x: p[a], z: p[a + 1], ux: (p[b] - p[a]) / l, uz: (p[b + 1] - p[a + 1]) / l, width };
+    const key = Math.round(p[a] * 10) * 1e6 + Math.round(p[a + 1] * 10), arm = { x: p[a], z: p[a + 1], ux: (p[b] - p[a]) / l, uz: (p[b + 1] - p[a + 1]) / l, width, stone };
     if (nodes.has(key)) nodes.get(key).push(arm); else nodes.set(key, [arm]);
   }
   for (const arms of nodes.values()) for (let i = 1; i < arms.length; i++) for (let j = 0; j < i; j++) {
@@ -152,11 +159,12 @@ function bends(streets) {
     if (arms.some((c) => c !== a && c !== b && c.ux * ox + c.uz * oz > 0.3 * Math.hypot(ox, oz))) continue;
     const width = Math.min(a.width, b.width), l = width / 2 * Math.tan(turn / 2) + 0.3, s = 0.05 / Math.hypot(b.ux - a.ux, b.uz - a.uz);
     const mx = (b.ux - a.ux) * s, mz = (b.uz - a.uz) * s; // two half turns instead of one sharp corner
-    out.push({ xz: Float64Array.of(a.x + a.ux * l, a.z + a.uz * l, a.x - mx, a.z - mz, a.x + mx, a.z + mz, a.x + b.ux * l, a.z + b.uz * l), width });
+    out.push({ xz: Float64Array.of(a.x + a.ux * l, a.z + a.uz * l, a.x - mx, a.z - mz, a.x + mx, a.z + mz, a.x + b.ux * l, a.z + b.uz * l), width, stone: a.stone && b.stone });
   }
   return out;
 }
 
+const nowhere = () => null; // no square: a carriageway keeps its own stones across one
 /** A colour for every piece of a pedestrian street: its setts follow the street, or the square it crosses. */
 function laid(xz, squares, color, red = color.r) {
   return Array.from({ length: xz.length / 2 - 1 }, (_, k) => {

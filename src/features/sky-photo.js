@@ -19,6 +19,7 @@ const SKIES = [
 const RAIN = { name: 'rain' };
 const DARK = -8; // from here down the last picture is gone and the stars are out
 const FADE = 1.5; // seconds for a picture that has just arrived
+const BLUE_HOUR = new THREE.Vector3(0.72, 0.95, 1.18); // the picture of dusk is violet; after sunset the sky is a deep, even blue
 
 const share = (s, i, e) => {
   if (e < s.from) { const below = i ? SKIES[i - 1].to : DARK; return THREE.MathUtils.clamp((e - below) / (s.from - below), 0, 1); }
@@ -30,7 +31,7 @@ export const photoUniforms = () => ({
   photoA: { value: null }, photoB: { value: null },
   photoMix: { value: new THREE.Vector2() },         // how much of each
   photoBend: { value: new THREE.Vector2(1, 1) },    // moves the sun in the picture up or down to where it stands
-  photoGain: { value: new THREE.Vector3(1, 1, 1) }, // brightness, and by night the colour of the city's light
+  photoGain: { value: new THREE.Vector3(1, 1, 1) }, // away from the glow: the blue after sunset; in rain brightness and, by night, the city's light
   photoWarm: { value: 0 },                          // evening colour towards a low sun, which these pictures have too little of
 });
 
@@ -64,12 +65,17 @@ export function addPhotoSky(ctx, refresh) {
       const wanted = Math.log(n.s.sun / 90) / Math.log(Math.max(e, 0.5) / 90);
       n.bend = n.s.sun ? THREE.MathUtils.clamp(wanted, 0.8, 1.2) : 1; // more would pull the clouds out of shape
     }
-    // The grey deck is as light as the rest of the rainy sky, down to a dark night.
-    const h = u.horizon.value, z = u.zenith.value;
-    const mean = (h.x + h.y + h.z + z.x + z.y + z.z) / 6;
-    u.photoGain.value.setScalar(1);
-    if (sky.rain) u.photoGain.value.lerp(tint.addVectors(h, z).divideScalar(2 * mean), sky.night).multiplyScalar(THREE.MathUtils.clamp(mean / 0.62, 0, 1.05));
-    u.photoWarm.value = sky.rain ? 0 : 1 - THREE.MathUtils.smoothstep(e, 1, 12);
+    const gain = u.photoGain.value.setScalar(1);
+    if (sky.rain) {
+      // The grey deck is as light as the rest of the rainy sky, down to a dark night.
+      const h = u.horizon.value, z = u.zenith.value;
+      const mean = (h.x + h.y + h.z + z.x + z.y + z.z) / 6;
+      gain.lerp(tint.addVectors(h, z).divideScalar(2 * mean), sky.night).multiplyScalar(THREE.MathUtils.clamp(mean / 0.62, 0, 1.05));
+      u.photoWarm.value = 0;
+    } else {
+      gain.lerp(BLUE_HOUR, 1 - THREE.MathUtils.smoothstep(e, -2.5, 1));
+      u.photoWarm.value = 1 - THREE.MathUtils.smoothstep(e, 1, 12);
+    }
     place();
   });
 
@@ -109,7 +115,8 @@ export const PHOTO_GLSL = /* glsl */`
     if (photoMix.y > 0.0) photo += photoMix.y * texture2D(photoB, vec2(turn, pow(up, photoBend.y))).rgb;
     photo /= all;
     float near = 0.5 + 0.5 * dot(s, normalize(d.xz + 1e-5));
-    photo *= mix(vec3(1.0), glow / max(glow.r, 0.01), photoWarm * near * near * near * exp(-3.0 * d.y));
+    float warm = photoWarm * near * near * near * exp(-3.0 * d.y); // round the place where the sun is, or went down
+    photo *= mix(photoGain, glow / max(glow.r, 0.01), warm);
     seen = all * smoothstep(0.0, 0.11, d.y);
-    return mix(col, photo * photoGain, seen);
+    return mix(col, photo, seen);
   }`;

@@ -17,7 +17,7 @@ const grid = (to, wall, more) => ({ kind: 'grid', to, wall, brick: 1, every: 2.7
 const rails = (hex, ...ways) => ways.map((to) => ({ kind: 'rail', to, hex, min: 1.5 }));
 /** Stretches of one front one after the other: [length in metres, art without `to`]. */
 const along = (to, ...parts) => { const all = parts.reduce((n, [m]) => n + m, 0); let u = 0; return parts.map(([m, art]) => ({ ...art, to, part: [u / all, (u += m) / all] })); };
-const MARBLE = { kind: 'grid', wall: '#a08a85', every: 3.1, w: 1.35, h: 1.75, frame: '#5f4f4a', bars: 2, only: [1, 5] }, GLASS = { ...MARBLE, wall: '#50585a', every: 1.9, w: 1.6, h: 2.1, frame: '#3e4546' };
+const MARBLE = { kind: 'grid', wall: '#a08a85', every: 3.1, w: 1.35, h: 1.75, frame: '#5f4f4a', bars: 2, only: [1, 5] }, GLASS = { ...MARBLE, wall: '#50585a', sheet: 1, every: 1.9, w: 1.6, h: 2.1, frame: '#3e4546' };
 const SW = [-0.56, -0.83];
 /** `ways`: [front, its parts of marble, `hip` of the copper slope there]. */
 const hotel = (floors, eaves, rise, ways, ring) => block({ shut: 1, walls: ['#8d7772'], hall: floors, cap: '#86a596', board: 0.5, tower: { ring: ring.flat(), h: eaves + rise, wall: '#8f979a', cap: '#86a596' }, art: ways.flatMap(([to, n, hip]) => [

@@ -18,7 +18,7 @@ const RADIUS = { bench: 1, seat: 1, dock: 3.4, shelter: 2.2 };
 export function* placeGates(ctx, streets, mapped) {
   const stones = [], signs = [], old = new Grid(8);
   for (const b of mapped) old.insert(b, b.x, b.z, b.x, b.z);
-  const cars = (x, z) => { const p = streets.covering(x, z, M_MAJOR); return !!p && !p.setts; };
+  const cars = (x, z) => { const p = streets.covering(x, z, M_MAJOR); return !!p && (!p.setts || p.shared); };
   const open = (x, z) => !ctx.blockedAt(x, z) && !streets.covering(x, z, M_ALL);
   for (const xz of new Set(streets.kerbed.filter((p) => p.kind === undefined).map((p) => p.xz))) {
     yield;
