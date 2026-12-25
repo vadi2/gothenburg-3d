@@ -95,7 +95,7 @@ const HOUSES = [
   [-1062, 2882, 'angRowWhite'], [-1077, 2899, 'angRowWhite'], [-1069, 2891, 'angRowWhite'],
   [-1065, 2790, 'angBoardWhite'], [-1070, 2797, 'angBoardWhite'], [-1075, 2804, 'angBoardWhite'], [-1086, 2817, 'angBoardWhite'], [-1081, 2811, 'angBoardWhite'],
   [-1040, 2753, 'angBoardWhite'], [-1045, 2760, 'angBoardWhite'], [-1050, 2767, 'angBoardWhite'], [-1055, 2774, 'angBoardWhite'],
-  [-1001, 2873, 'angVilla'], [-986, 2889, 'angVilla'], [-994, 3173, 'angVillaTurned'], [-1203, 3279, 'angVilla'], [-1368, 3314, 'angVilla'],
+  [-1001, 2873, 'angVilla'], [-986, 2889, 'angVilla'], [-994, 3173, 'angVillaTurned'], [-1368, 3314, 'angVilla'],
   [-939, 2943, 'angVillaGreen'],
   [-893, 2527, 'angVillaOld'], [-837, 2575, 'angVillaOld'], [-798, 2582, 'angVillaOld'], [-769, 2584, 'angVillaOld'], [-875, 2598, 'angVillaOld'], [-839, 2602, 'angVillaOld'], [-804, 2606, 'angVillaOld'],
   [-806, 2633, 'angVillaOld'], [-841, 2627, 'angVillaOld'], [-768, 2635, 'angVillaOld'], [-730, 2578, 'angVillaOld'], [-703, 2491, 'angVillaOld'], [-694, 2538, 'angVillaOld'], [-722, 2471, 'angVillaOld'],

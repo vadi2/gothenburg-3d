@@ -1,5 +1,6 @@
 // The tram stops are lit at night: strip lights under the roofs of the map, a lamp or a roof near nearly every platform, signs one can read;
 // and none of that by day. The light on the ground lies over the platforms, not under them. Build first (npm run build). Usage: node tests/tram-stop-lights.mjs
+// run-all: 5 s
 import { cityPage } from './lib/city-page.mjs';
 
 const ROOFS = 150, FAR = 14, DARK = 13, GRASS = 10; // 190 roofs on 25 December; m to the next light; 3 platforms were farther from one, with no pole near them; 30 before there were such lights; roofs over grass: 1, and 52 before pipeline/stop_ground.py
