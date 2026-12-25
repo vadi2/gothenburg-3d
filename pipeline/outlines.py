@@ -1,11 +1,14 @@
-"""Outlines of the districts of src/ui/map/districts.js, and of ground beyond them that plot_edges.py and garden_paving.py work on as well (T70)."""
+"""Outlines of the districts of src/ui/map/districts.js, and of ground beyond them that plot_edges.py and garden_paving.py work on as well."""
 import pathlib, re
 
 import numpy as np
 import shapely
 
 # Name: west, south, east, north in metres. What lies in a district belongs to that district.
-BEYOND = {"West of Grimmered": (-4340, -4710, -4000, -3030)}
+BEYOND = {
+    "Torpa and Björkekärr, east of the outlines": (3901, 270, 4499, 1740),  # T67
+    "West of Grimmered": (-4340, -4710, -4000, -3030),  # T70
+}
 
 
 def outlines():
