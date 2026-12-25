@@ -87,7 +87,7 @@ function ivy(f, x0, x1, eaves, xs, mid) {
   const bare = (x, y) => xs.some((c) => Math.abs(x - c) < 0.78 && ((y > 3.35 && y < 5.5) || (c !== mid && y > 0.72 && y < 2.75))) || (Math.abs(x - mid) < 1.3 && y < 3.45) || (Math.abs(Math.abs(x - mid) - 2.5) < 0.22 && y < 3.1);
   const thin = (x, y) => 0.5 + 0.28 * Math.sin(x * 2.1 + 0.8) + 0.24 * Math.sin(y * 1.7 + x) - (y < 0.9 ? 0.35 : 0) > 0.06;
   let n = 0;
-  for (let x = x0 - 0.1; x < x1 + 0.1; x += 0.3) for (let y = 0.5; y < eaves - 0.1; y += 0.3) {
+  for (let x = x0 - 0.1; x < x1 + 0.1; x += 0.3) for (let y = 0.5; y < eaves - 0.6; y += 0.3) {
     const r = (k) => hash01(n * 31 + k * 7 + 3), X = x + 0.15, Y = y + 0.15; n++;
     if (bare(X, Y) || !thin(X, Y)) continue;
     f.fine.quad(SHADE, [x - 0.03, y - 0.03, 0.11], [x + 0.33, y - 0.03, 0.11], [x + 0.33, y + 0.33, 0.11], [x - 0.03, y + 0.33, 0.11], [0, 0, 1]);
@@ -103,8 +103,8 @@ function ivy(f, x0, x1, eaves, xs, mid) {
 function border(f, x0, x1, z0, z1, [a, b], ground) {
   for (const [u, v] of [[x0, a], [b, x1]]) {
     const y = ground((u + v) / 2, z1) - 0.02; f.block((u + v) / 2, z0 - 0.1, 0, 1, v - u, y - 0.6, y + 0.14, z1 - z0 + 0.1, STEP);
-    for (let i = 0, n = Math.round((v - u) * 34); i < n; i++) { const r = (k) => hash01(i * 17 + k * 5 + u * 3), s = 0.05 + 0.04 * r(1), x = u + r(2) * (v - u), z = z0 + r(3) * (z1 - z0), h = y + 0.2 + 0.2 * r(4), q = r(5) * 3;
-      const P = (k) => [x + Math.cos(q + k) * s, h + Math.sin(q + k) * s * 0.6, z + Math.sin(q + k) * s]; f.fine.quad(BLOOM[Math.floor(r(6) * 4)], P(0), P(1.57), P(3.14), P(4.71), [0, 1, 0.6]); }
+    for (let i = 0, n = Math.round((v - u) * 60); i < n; i++) { const r = (k) => hash01(i * 17 + k * 5 + u * 3), s = 0.045 + 0.04 * r(1), x = u + r(2) * (v - u), z = z0 + r(3) * (z1 - z0), h = y + 0.18 + 0.24 * r(4), q = r(5) * 3;
+      const P = (k) => [x + Math.cos(q + k) * s, h + Math.sin(q + k) * s * 0.7, z - Math.sin(q + k) * s]; f.fine.quad(BLOOM[Math.floor(r(6) * 4)], P(0), P(1.57), P(3.14), P(4.71), [0, 1, 0.6]); }
   }
 }
 
