@@ -5,7 +5,7 @@
 //
 // It is lit by its own lamps and the sky through the roof, the same all over, so the light is part of the colours: no lamps
 // or shadows to work out, and the floor mirrors the ceiling by asking the same function what is up there.
-import { hash01, pointInRing, distSqToSegment } from '../core/geo.js';
+import { hash01, pointInRing, distSqToSegment, ringBounds } from '../core/geo.js';
 
 const ORIGIN = [130, -150], TURN = (15.9 * Math.PI) / 180, C = Math.cos(TURN), S = Math.sin(TURN);
 /** The site's own axes, as in landmarks/nordstan.js: a along Postgatan to the east, b towards the canal. */
@@ -70,7 +70,8 @@ export default {
     const house = buildings.find((b) => b.n === 'Nordstan');
     if (!house) return;
     const ways = WAYS.map((w) => ({ ...w, world: Float64Array.from(w.ring.flatMap(([a, b]) => world(a, b))) }));
-    const wayAt = (x, z) => ways.find((w) => pointInRing(x, z, w.world));
+    const box = ringBounds(ways.flatMap((w) => [...w.world])); // asked for every plant and lamp of the city
+    const wayAt = (x, z) => (x < box.minx || x > box.maxx || z < box.minz || z > box.maxz ? undefined : ways.find((w) => pointInRing(x, z, w.world)));
     const line = ([p, q]) => [...world(...p), ...world(...q)], solid = [...WALLS, ...ENDS].map(line);
     // The bike has the full width of the streets; passages.js lets it in and out through the doors.
     ctx.addPassRule((x, z, c) => c.data === house && !!wayAt(x, z) && !solid.some(([ax, az, bx, bz]) => distSqToSegment(x, z, ax, az, bx, bz) < CLEAR * CLEAR));

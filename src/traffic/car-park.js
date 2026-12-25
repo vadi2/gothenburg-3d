@@ -5,7 +5,12 @@ const LINE = 5; // m: the painted lines of parked.js
  * the square, off(x, z): no car here, floor: how far the ground they stand on lies above the asphalt that parked.js lays elsewhere. Returns { bays, cars }. */
 export function fillBays(ctx, { bays, full, on, off = () => false, floor = 0 }, cars, pick, found, random) {
   const high = ctx.groundAt ?? ctx.heightAt, me = ctx.player.position, stats = { bays: bays.length, cars: 0 };
-  const trees = (ctx.trees?.list ?? []).filter((t) => on(t.x, t.z));
+  const box = { minx: Infinity, minz: Infinity, maxx: -Infinity, maxz: -Infinity }; // round the bays: only few of the city's trees need the look at the square
+  for (const { x, z, long, wide } of bays) {
+    const r = long + wide + 5; // no car reaches further from the middle of its bay, nor does a trunk that touches it
+    box.minx = Math.min(box.minx, x - r); box.minz = Math.min(box.minz, z - r); box.maxx = Math.max(box.maxx, x + r); box.maxz = Math.max(box.maxz, z + r);
+  }
+  const trees = (ctx.trees?.list ?? []).filter((t) => t.x > box.minx && t.x < box.maxx && t.z > box.minz && t.z < box.maxz && on(t.x, t.z));
   const solid = (x, z) => ctx.postAt?.(x, z, 0.5);
   for (const { x, z, ax, az, long, wide, painted } of bays) {
     const dx = (ax * long) / 2, dz = (az * long) / 2; // from the middle to the far end
