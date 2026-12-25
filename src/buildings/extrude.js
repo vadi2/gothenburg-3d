@@ -298,7 +298,7 @@ export const extruder = {
           if (door && !ri) sunny.doors[i] = door;
           const levelDoor = (m, rise) => !!look?.level && !ri && !mh && ramp(t, ctx, ax + dx * m, -ay - dy * m, base + 0.02, rise, dx / L, -dy / L, m * L, (1 - m) * L, ramps);
           if (door && style !== INDUSTRY) {
-            const m = (door - 0.5) / bays, rise = base - (g[i / 2] + (g[k / 2] - g[i / 2]) * m);
+            const m = (door - 0.5) / bays, rise = base - (b.dips ? ctx.heightAt(ax + dx * m, -ay - dy * m) : g[i / 2] + (g[k / 2] - g[i / 2]) * m); // `dips`: the ground between two corners is lower than at both
             if (!levelDoor(m, rise) && rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, office ? (L / bays) * span * 0.5 : 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
           }
           const count = doors ? (ri || !doors.includes(i) ? 1 : garage ? GARAGE_DOORS : SHED_DOOR) : floors + (look?.tight ? TIGHT : 0), inward = ri ? !!look?.well : court?.includes(i),
@@ -738,7 +738,7 @@ export const extruder = {
       if (seen?.steps) setBack(seen.steps, seen.wall);
       if (look?.works) roofWorks(t, col, look.works, yE - PARAPET, seed);
       if (look?.pyramid) { const o = look.pyramid; t.setColor(col.set(GLASS)); t.setFac(ROOF_GLASS, seed, 0, 0); pyramid(t, o.at[0], -o.at[1], ...o.way, o.half, o.from ? base + o.from : yE + (look.skirt?.[1] ?? -PARAPET), o.rise); }
-      if (look?.cells && roof.planes) solarCells(t, look.cells, roof.planes, yE, seed, cap);
+      if (b.cells ? roof.kind !== 'inset' : look?.cells && roof.planes) solarCells(t, b.cells ?? look.cells, (x, y) => upAt(x, y, 0), yE, seed, cap);
       if (look?.set) { const [up, back, wall, n = 1] = look.set; setBack(Array.from({ length: n + 1 }, (_, q) => [h + up * q / n, back * q / n]), wall); }
       for (const o of look?.tower ? [look.tower].flat() : []) {
         const edge = cap.set(o.cap).clone(), ring = orient(o.ring.map((v) => v * 10), true); // orient() takes decimetres

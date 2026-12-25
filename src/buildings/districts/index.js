@@ -34,6 +34,7 @@ import * as garda from './garda.js';
 import * as graberget from './graberget.js';
 import * as grimmered from './grimmered.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
+import * as grimmeredSolar from './grimmered-solar.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as haga from './haga.js';
@@ -163,6 +164,7 @@ const DISTRICTS = [
   graberget,
   grimmered,
   grimmeredAnnexes,
+  grimmeredSolar,
   gubbero,
   guldheden,
   hogsbo,

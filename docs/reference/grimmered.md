@@ -45,6 +45,12 @@ aerial photo of 2025, and what shows a roof there came in: 105 parts of houses, 
 - **Taken away:** 10 outlines where the photo of 2025 shows no house.
 - **Left out:** 119 of the 245 outlines: balconies, decks, or hidden by a tree or shade in the photo. The numbers do not add up to 245 because a few outlines came in as two pieces. Not looked at: 149 smaller than 6 m², or smaller than 10 m² and lower than 1.8 m. One red shed, -3253,3323, is real too, but the game's street is wider there and would run through it.
 
+## Solar cells and misread roofs (north of z 3650)
+Every home of 45 m² or more, 549 of them, was compared with the aerial photo of 2025 (`src/buildings/districts/grimmered-solar.js`).
+- **Read by eye:** solar cells on 46 roofs, 1,041 panels in the game. The fields are good to about half a metre; the number of panels follows from a panel of 1.6 by 1.1 m and **was not counted**.
+- **Colours put right:** 18 roofs that `roof_colours.py` had as grey, blue or cream because the cells, a white gable or a terrace were read with the tiles. The colour now is that of the tiles in the sun.
+- **Left out:** dark roofs where the photo does not tell felt from cells, at -3559,3384, -3610,3248, -3692,3638, -3517,3623, -3977,3639, -3949,3650, -3693,3608 and -3934,3568, and single roof windows.
+
 ## Between the houses
 Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the plots, and the lines lie on the aerial photo to within a few decimetres: 39 km of fences,
 32 km of walls and 15 km of hedges in the three districts (`pipeline/plot_edges.py`). The game shows 36, 26 and 14 km of them (`src/yards/surveyed-edges.js`).
