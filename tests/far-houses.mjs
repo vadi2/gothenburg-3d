@@ -1,4 +1,4 @@
-// The houses beyond the height grid of the city (public/data/far-houses.json): without a browser, in a second or two.
+// The houses beyond the height grid of the city (public/data/far-houses.json): without a browser, in a few seconds.
 // Usage: node tests/far-houses.mjs
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
