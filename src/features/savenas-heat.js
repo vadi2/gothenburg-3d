@@ -12,6 +12,7 @@ const CHIMNEY = { r: 2.8, top: 99.2, shaft: 95.5 };
 const TOWER = [4106, -2465.5], FOOT = [4215.5, -2506]; // where one conveyor hands over to the next, and where the first begins
 const STORES = [[4228.9, -2510.8], [4255.7, -2521.1]], ROUND = 11.3, WALL = 10; // of the two round stores in far-houses.json: radius and height of the walls, m
 const TANKS = [[4045, -2484], [4053.5, -2486.5]];
+const LYING = [0, 1, 2].map((i) => [[4091.8 + i * 3.9, -2537.3 - i * 1.7], [4096.8 + i * 3.9, -2523.7 - i * 1.7]]);
 const HEAPS = [ // the ridge from end to end, half the width, height, colour
   { from: [4367, -2550], to: [4403, -2560], half: 9.5, high: 6, skin: CHIPS }, { from: [4319, -2545], to: [4327, -2547], half: 11, high: 5, skin: BARK },
 ];
@@ -31,6 +32,7 @@ export default {
     };
     ctx.addPassRule((x, z, c) => !stands && mine.has(c.data));
     for (const [x, z, r] of [[...AT, CHIMNEY.r], ...TANKS.map((t) => [...t, 3])]) solid([...circle(x, z, r)]);
+    for (const [a, b] of LYING) solid(strip(a, b, 1.5).flat());
     for (const line of WALLS) for (let i = 1; i < line.length; i++) solid(strip(line[i - 1], line[i], 0.3).flat());
     for (const { from, to, half } of HEAPS) solid(strip(from, to, half * 0.7).flat());
     ctx.later('savenas-heat', async ({ add, until }) => {
@@ -38,7 +40,7 @@ export default {
       stands = !!ctx.terrain?.beyond;
       if (!stands) throw new Error('no ground beyond the map');
       const base = ctx.heightAt(...AT), parts = kit.parts();
-      plant(parts, (x, z) => ctx.heightAt(x, z) - base);
+      plant(parts, (x, z) => ctx.heightAt(x, z) - base, (x, z) => solid([...circle(x, z, 0.5)]));
       const mesh = new THREE.Mesh(parts.merge(), mat);
       mesh.name = 'savenas-heat';
       mesh.position.set(AT[0], base, AT[1]);
@@ -54,8 +56,8 @@ function strip(a, b, half) {
   return [[a[0] + u, a[1] + v], [b[0] + u, b[1] + v], [b[0] - u, b[1] - v], [a[0] - u, a[1] - v]];
 }
 
-/** `ground(x, z)`: its height there above the foot of the chimney. */
-function plant(p, ground) {
+/** `ground(x, z)`: its height there above the foot of the chimney; `post(x, z)`: something to ride into. */
+function plant(p, ground, post) {
   const from = ([x, z], y) => [x - AT[0], y, z - AT[1]], onGround = (at, y = 0) => from(at, ground(...at) + y), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   /** A box from a to b with upright sides, `w` wide and `h` high round that line. */
   const gallery = (a, b, w, h, hex) => {
@@ -67,7 +69,7 @@ function plant(p, ground) {
   /** Two legs with cross bars under `top`, spread across the line whose direction is [u, v]. */
   const trestle = (top, [u, v]) => {
     const legs = [-1, 1].map((s) => { const at = [top[0] + AT[0] - v * s * (1.2 + top[1] * 0.09), top[2] + AT[1] + u * s * (1.2 + top[1] * 0.09)]; return [onGround(at, -0.3), [top[0] - v * s * 1.2, top[1], top[2] + u * s * 1.2]]; });
-    for (const [a, b] of legs) { rod(a, b, 0.17); p.box(1.2, 0.6, 1.2, CONCRETE, a[0], a[1] + 0.4, a[2]); }
+    for (const [a, b] of legs) { rod(a, b, 0.17); p.box(1.2, 0.6, 1.2, CONCRETE, a[0], a[1] + 0.4, a[2]); post(a[0] + AT[0], a[2] + AT[1]); }
     const n = Math.max(1, Math.round(top[1] / 5));
     for (let i = 0; i < n; i++) { rod(mix(...legs[0], i / n), mix(...legs[1], (i + 1) / n), 0.09); rod(mix(...legs[1], i / n), mix(...legs[0], (i + 1) / n), 0.09); }
   };
@@ -78,15 +80,15 @@ function plant(p, ground) {
   for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; p.cyl(0.72, 0.72, CHIMNEY.top - CHIMNEY.shaft + 1, 10, DARK, Math.cos(a) * 1.7, (CHIMNEY.top + CHIMNEY.shaft) / 2, Math.sin(a) * 1.7); }
 
   // The conveyors: up from the stores to the tower, and over the road into the boiler house
-  const foot = onGround(FOOT, 2.6), head = from(TOWER, 21.5), end = from([4069.5, -2555.7], 27);
+  const foot = onGround(FOOT, 2.6), head = from(TOWER, 21.5), end = from([4069.5, -2555.7], 24.6);
   gallery(foot, head, 3, 2.8, BLUE); gallery(from(TOWER, 22.5), end, 3, 2.8, BLUE);
   const along = ([x0, , z0], [x1, , z1]) => { const l = Math.hypot(x1 - x0, z1 - z0); return [(x1 - x0) / l, (z1 - z0) / l]; };
   for (const t of [0.35, 0.58, 0.8]) { const q = mix(foot, head, t); trestle([q[0], q[1] - 1.4, q[2]], along(foot, head)); }
   for (const t of [0.24, 0.5]) { const q = mix(from(TOWER, 22.5), end, t); trestle([q[0], q[1] - 1.4, q[2]], along(head, end)); }
   const [tx, , tz] = from(TOWER, 0), low = ground(...TOWER);
-  p.box(5.4, 7.5, 5.4, DEEP, tx, 22.6, tz);
+  p.box(5.4, 5.8, 5.4, DEEP, tx, 21.8, tz); p.box(5, 5, 5, DEEP, end[0], 24.8, end[2]); // the tower's room, and the one on the roof of the boiler house where the chips fall in
   for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-    rod([tx + u * 2.4, low - 0.3, tz + v * 2.4], [tx + u * 2.4, 19, tz + v * 2.4], 0.2);
+    rod([tx + u * 2.4, low - 0.3, tz + v * 2.4], [tx + u * 2.4, 19, tz + v * 2.4], 0.2); post(TOWER[0] + u * 2.4, TOWER[1] + v * 2.4);
     for (let i = 0; i < 4; i++) { const y0 = low + ((19 - low) * i) / 4, y1 = low + ((19 - low) * (i + 1)) / 4, [s, t] = [-v, u]; rod([tx + u * 2.4, y0, tz + v * 2.4], [tx + s * 2.4, y1, tz + t * 2.4], 0.09); rod([tx + u * 2.4, y1, tz + v * 2.4], [tx + s * 2.4, y1, tz + t * 2.4], 0.09); }
   }
 
@@ -104,8 +106,8 @@ function plant(p, ground) {
 
   // Two tanks by the road, and three lying ones in the yard
   for (const at of TANKS) { const [x, y, z] = onGround(at); p.cyl(3, 3, 11.5, 20, TANK, x, y + 5.45, z); p.cyl(0.4, 3.05, 0.7, 20, TANK, x, y + 11.55, z); }
-  for (let i = 0; i < 3; i++) {
-    const a = onGround([4091.8 + i * 3.9, -2537.3 - i * 1.7], 2.5), b = onGround([4096.8 + i * 3.9, -2523.7 - i * 1.7], 2.5);
+  for (const line of LYING) {
+    const [a, b] = line.map((at) => onGround(at, 2.5));
     rod(a, b, 1.5, DUCT, 14); p.ball(1.5, DUCT, ...a); p.ball(1.5, DUCT, ...b);
     for (const t of [0.2, 0.8]) { const q = mix(a, b, t); p.box(2.4, 1.8, 0.5, CONCRETE, q[0], q[1] - 1.6, q[2]); }
   }
