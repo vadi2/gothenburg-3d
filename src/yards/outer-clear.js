@@ -6,7 +6,7 @@ import { carParks } from '../traffic/car-park-ground.js';
 import { pavedGardens } from './paving.js';
 
 const BESIDE = 2.5, ALONG = 0.85; // m between a hedge and a surveyed line that stand for the same edge of a garden, and the cosine of the angle between them at least
-const DOOR = 1.6;                 // m from the middle of a door to a hedge
+const DOOR = 2.2;                 // m from the middle of a door to a hedge
 
 /**
  * ways: [{ line: [[x, z], ...], half }] the streets and paths that outskirts.js draws; near(x, z): is that where a rider comes close?

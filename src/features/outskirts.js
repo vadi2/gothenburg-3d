@@ -5,6 +5,7 @@
 // It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
 import { inflate } from '../core/unpack.js';
 import { heightField } from '../core/height-field.js';
+import { Grid } from '../core/spatial.js';
 import { distSqToSegment, rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
@@ -46,6 +47,7 @@ const HEDGES_LOW = 70;                 // m above the ground, MAX_ABOVE of yards
 const HEDGE_FADE = { standard: [112, 128], cinematic: [241, 276] }; // m from the eye: there the strips take over from the hedges of yards.js, which sink away over the last 14% of their reach
 const HIGHWAYS = 2, RAMP = 5, WEST = -3900; // ... but for the first two places in STREETS and their ramps, which are all west of this x
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']); // no street goes on from these
+const TRUNKS = 1.3, BY_HEDGE = 0.4;    // m between two trunks, and between a trunk and the side of a hedge
 const CLEAR = 1.2;                     // m between a trunk and a house
 const ROUND = [[0, 0], ...Array.from({ length: 8 }, (_, i) => [CLEAR * Math.cos(i * Math.PI / 4), CLEAR * Math.sin(i * Math.PI / 4)])]; // a trunk and round it
 const STREET_STEP = 12;                // m between two points of a street, so that it follows the ground
@@ -99,6 +101,7 @@ async function build(ctx, { add, pause: rest }) {
     if (inReal(r[0], r[1]) || out(r[0], r[1]) < TREES_NEAR + 20) (ctx.outerWalls ??= []).push({ r: [Array.from(r, (v, i) => (i % 2 ? -v : v) * 10)], h: 60 }); // as in buildings.json, for trees.js
   }
   const hedges = await plantHedges(ctx, data, clear, out, pause);
+  if (ctx.outerTrees) ctx.outerTrees = apart(ctx.outerTrees, ctx.gardenHedges ?? []);
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
   const streets = await streetGeometries(ctx, data, cityEnds(segments, out), drawnAt, (x, z, up) => (inGrid(x, z) ? inner : ring).normalAt(x, z, up), out, pause, hedges);
@@ -315,6 +318,19 @@ async function plantHedges(ctx, data, clear, out, pause) {
   (ctx.gardenHedges ??= []).push(...rows);
   ctx.posts?.push({ kind: 'planting', items: rows, shade: [], parts: ({ len }) => { const r = Math.min(wide, len) / 2, a = len / 2 - r; return [[0, -a, 0, a, r]]; } });
   return left;
+}
+/** Those of the trees whose trunk stands in no hedge and in no other trunk. */
+function apart(trees, hedges) {
+  const taken = new Grid(4);
+  for (const { x, z, rot, len, wide = 0.6 } of hedges) {
+    const dx = Math.sin(rot) * len / 2, dz = Math.cos(rot) * len / 2, far = wide / 2 + BY_HEDGE;
+    taken.insert([x - dx, z - dz, x + dx, z + dz, far], x - Math.abs(dx) - far, z - Math.abs(dz) - far, x + Math.abs(dx) + far, z + Math.abs(dz) + far);
+  }
+  return trees.filter(([x, z]) => {
+    if (taken.at(x, z).some(([ax, az, bx, bz, far]) => distSqToSegment(x, z, ax, az, bx, bz) < far * far)) return false;
+    taken.insert([x, z, x, z, TRUNKS], x - TRUNKS, z - TRUNKS, x + TRUNKS, z + TRUNKS);
+    return true;
+  });
 }
 /** A line without the points it has halfway along its straight parts. */
 const corners = (line) => line.filter(([x, z], i) => {
