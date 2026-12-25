@@ -282,15 +282,15 @@ function runTrains(ctx, kit, mat, group, { name, look, track }) {
   buildCar(p, name);
   const mesh = new THREE.InstancedMesh(p.merge(), mat, trains * cars);
   mesh.name = `coaster-train-${name}`; mesh.castShadow = true; mesh.frustumCulled = false; // the cars move, so its bounds would be out of date
-  // When a train is where: every metre of the way, and the wait at its end.
-  const metres = Math.floor(track.length), times = new Float64Array(metres + 1);
-  for (let s = 1; s <= metres; s++) times[s] = times[s - 1] + 1 / Math.max(0.8, track.speed(s - 0.5));
-  const round = times[metres] + stop;
+  // When a train is where: about every metre of the way, and the wait at its end.
+  const metres = track.length, steps = Math.round(metres), step = metres / steps, times = new Float64Array(steps + 1);
+  for (let i = 1; i <= steps; i++) times[i] = times[i - 1] + step / Math.max(0.8, track.speed((i - 0.5) * step));
+  const round = times[steps] + stop;
   const where = (t) => { // m along the track, t seconds after a train has left
-    if (t >= times[metres]) return metres;
-    let a = 0, b = metres;
+    if (t >= times[steps]) return metres;
+    let a = 0, b = steps;
     while (b - a > 1) { const k = (a + b) >> 1; if (times[k] <= t) a = k; else b = k; }
-    return a + (t - times[a]) / (times[b] - times[a]);
+    return (a + (t - times[a]) / (times[b] - times[a])) * step;
   };
   const f = spot(THREE), m = new THREE.Matrix4(), back = new THREE.Vector3(), middle = new THREE.Vector3();
   track.at(track.length / 2, f); middle.copy(f.pos);

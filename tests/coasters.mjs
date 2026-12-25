@@ -59,8 +59,14 @@ const streets = segments.filter((s) => near(s.p));
 const onPath = posts.filter(([x, z]) => streets.some(({ p }) => { for (let i = 2; i < p.length; i += 2) if (distSqToSegment(x, z, p[i - 2] / 10, -p[i - 1] / 10, p[i] / 10, -p[i + 1] / 10) < 1) return true; return false; }));
 check('no post stands on a path', posts.length > 300 && !onPath.length, `${onPath.length} of ${posts.length}`);
 
-const crossed = fences.filter((ring) => streets.some(({ p, lv }) => { for (let i = 2; !lv && i < p.length; i += 2) if (pointInRing(p[i] / 10, -p[i + 1] / 10, ring) || pointInRing((p[i] + p[i - 2]) / 20, -(p[i + 1] + p[i - 1]) / 20, ring)) return true; return false; }));
-check('low track stops a bike, but blocks no path', fences.length > 50 && !crossed.length, `${fences.length} pieces, ${crossed.length} on a path`);
+const crossed = streets.filter(({ p }) => { // tunnels and bridges too: whoever rides there is stopped all the same
+  for (let i = 2; i < p.length; i += 2) {
+    const n = Math.ceil(Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / 5);
+    for (let k = 0; k <= n; k++) { const x = (p[i - 2] + ((p[i] - p[i - 2]) * k) / n) / 10, z = -(p[i - 1] + ((p[i + 1] - p[i - 1]) * k) / n) / 10; if (fences.some((ring) => pointInRing(x, z, ring))) return true; }
+  }
+  return false;
+});
+check('low track stops a bike, but blocks no path', fences.length > 50 && !crossed.length, `${fences.length} pieces, ${crossed.length} paths blocked`);
 
 // The trains, in steps of a tenth of a second.
 let cars = trains.map(({ mesh }) => mesh);
@@ -71,6 +77,16 @@ const closest = () => Math.min(...places().flatMap((list) => list.flatMap((a, i)
 const longest = Math.max(...trains.map((t) => t.round));
 let least = Infinity, jump = 0, last = places();
 const watch = () => { const now = places(); least = Math.min(least, closest()); now.forEach((list, r) => list.forEach((p, i) => { jump = Math.max(jump, p.distanceTo(last[r][i])); })); last = now; };
+const START = 1 / 60;
+let hop = 0, before = places(), stood = before.map((list) => list.map(() => false));
+for (let t = 0; t < longest; t += START) {
+  updates.forEach((fn) => fn(START));
+  const now = places();
+  now.forEach((list, r) => list.forEach((p, i) => { const d = p.distanceTo(before[r][i]); if (stood[r][i]) hop = Math.max(hop, d); stood[r][i] = d < 1e-4; }));
+  before = now;
+}
+check('a train that stood still starts gently', hop > 0 && hop < 0.1, `${(hop * 100).toFixed(0)} cm in its first frame at most`);
+last = places();
 run(longest, watch);
 check('open: cars keep apart', least > 1.2, `${least.toFixed(1)} m at least, in ${longest.toFixed(0)} s`);
 check('open: no car jumps', jump < 4.5, `${jump.toFixed(1)} m at most in a tenth of a second`);
