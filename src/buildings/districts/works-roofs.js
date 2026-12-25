@@ -13,7 +13,7 @@ const SEAMS = [[2163.9, 3327.4, 2172.5, 3361.5], [2170.6, 3325.9, 2179.6, 3359.9
 const TEETH = SEAMS.slice(1).map((b, i) => strip(['dark', 'pale'], [...SEAMS[i], b[2], b[3], b[0], b[1]], { rise: 1.5, ridge: 0.9 }));
 const TEETH_END = strip('dark', [2211.2, 3315.4, 2219.6, 3349.2, 2226.7, 3347.4, 2217.8, 3313.9], { walls: 0.3, rise: 1.2 });
 
-// 2350, 3250: four long pale ridges with dark valleys between them, a dark house across their end, dark roofs south of them, a low dark one in the east.
+// 2350, 3250: four long pale ridges with dark valleys between them, a dark house across their end, dark roofs south of them.
 const RIDGES = [[2315.1, 3243.5, 2379.7, 3226.6, 2380.7, 3230.9, 2316.7, 3247.6], [2317.2, 3249.4, 2381.2, 3232.7, 2382.3, 3236.8, 2318.2, 3253.5], [2319.3, 3255, 2382.8, 3238.3, 2383.9, 3242, 2320.3, 3259.2], [2321.4, 3260, 2384.6, 3243.9, 2385.4, 3247, 2322.4, 3263.7]];
 const LONG_RIDGES = [
   strip('tarred', [2314.6, 3242.9, 2379.7, 3225.9, 2386.5, 3247.6, 2320.4, 3265], { walls: 0.1 }), ...RIDGES.map((at) => strip('white', at, { walls: 0.5, rise: 1.3 })),

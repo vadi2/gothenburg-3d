@@ -10,5 +10,7 @@ const BEDS = [[14.1, 12.2], [13.2, 13.8], [27.4, 10.9], [30.2, 9.9], [29.3, 13.3
 const put = (points) => WINGS.map(([wx, wz, ex, ez]) => { const l = Math.hypot(ex - wx, ez - wz), e = (ex - wx) / l, s = (ez - wz) / l; return points.map(([u, v]) => [wx + e * u - s * v, wz + s * u + e * v]); });
 const round = ([u, v]) => Array.from({ length: 8 }, (_, k) => [u + 1.1 * Math.cos((k * Math.PI) / 4), v + 0.8 * Math.sin((k * Math.PI) / 4)]);
 export const WORKS_BEDS = [HEDGE, ...BEDS.map(round)].flatMap(put);
+/** The square at 2487, 4012, which the map has as a public square and the game paves in pale stone: beige grit on the photo. */
+const SQUARE = [[2476.1, 3996.1], [2500.3, 3992.7], [2504.2, 4019.9], [2495.8, 4021.1], [2496.7, 4027.5], [2480.9, 4029.8]];
 /** For BESIDE in features/pitches.js; the later is seen. */
-export const WORKS_COURTS = [['court', PAVED], ['concrete', PALE], ['concrete', WEST_END], ['slab', PATH]].flatMap(([kind, ring]) => put(ring).map((r) => [kind, r])).concat(WORKS_BEDS.map((r) => ['mud', r]));
+export const WORKS_COURTS = [['court', PAVED], ['concrete', PALE], ['concrete', WEST_END], ['slab', PATH]].flatMap(([kind, ring]) => put(ring).map((r) => [kind, r])).concat(WORKS_BEDS.map((r) => ['mud', r]), [['court', SQUARE]]);
