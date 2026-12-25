@@ -23,6 +23,7 @@ import { GARDEN_GROUND } from '../yards/karralund-gardens.js';
 import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
 
 const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that
+const PAINT_LIFT = 0.07;        // of painted lines: a yard's asphalt (garden-paving.js) lies higher than a pitch
 const ROOM = 0.6;               // m between a goal and the middle of a trunk
 const TILE = 1200;              // m; one mesh for each square of this size
 const PHOTOS = ['lawn', 'gravel', 'asphalt-worn', 'soil'], LAWN = 0, GRAVEL = 1, ASPHALT = 2, SOIL = 3;
@@ -140,7 +141,7 @@ function* lay(ctx, pitches, material, group, bare) {
       const p = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const s = i * (hl + more), t = j * (hw + more); return [x + ux * s - uz * t, z + uz * s + ux * t]; });
       for (const i of [0, 2, 1, 0, 3, 2]) flat.push(p[i][0], 0, p[i][1]);
     }
-    const made = drape({ position: flat, color: null, lift: LIFT, tol: TOL }, ctx.terrain), n = made.position.length / 3;
+    const made = drape({ position: flat, color: null, lift: surface === 'painted' ? PAINT_LIFT : LIFT, tol: TOL }, ctx.terrain), n = made.position.length / 3;
     const spot = new Float32Array(2 * n), court = new Float32Array(4 * n), color = new Float32Array(3 * n), paint = new Float32Array(4 * n);
     c.set(hex); l.set(line);
     // Only one court per triangle: the nearest to its middle.

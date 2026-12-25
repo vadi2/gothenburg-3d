@@ -31,8 +31,9 @@ const HOUSES = [
 // Houses made of several parts, and three in a row: x, z, the roof in the words of gables.js, its colour, and the walls (READ_WALLS in ../colours.js) where the parts would differ. The other roofs are in toltorp-west-roofs.js.
 const PARTS = [
   [756, 3489.4, 'Hip d@0.5:7', '#6b6861'], [772.5, 3494.9, 'Hip d@1:7', '#66645f'], [789.5, 3500.4, 'Hip d@1.5:7', '#565d60'], // three houses in a row, a wide window in each roof to the south
-  [704.2, 3987.8, 'UD@0:4.6'], [618, 3334.8, 'W', '#a0634d'],
+  [704.2, 3987.8, 'UD@0:4.6'], [618, 3334.8, 'W', '#8a6452'],
   [389.2, 3797.9, undefined, '#4a4540'], [382.6, 3802.9, undefined, '#c9d0d6'],
+  [551.9, 3980.1, undefined, undefined, 'white'], [556.3, 3977.4, undefined, undefined, 'white'], [570.6, 3973.8, undefined, undefined, 'white'],
   [820, 3611.6, undefined, '#a8a098', 'white'], [823.5, 3619.8, undefined, '#e0dfda', 'white'],
   [920.5, 3315.5, 'V ~0.3', '#8a8468', 'white'], [918.5, 3323.4, 'V ~0.3', '#8a8468', 'white'], [925.6, 3323.2, undefined, '#b9685a', 'white'],
 ];

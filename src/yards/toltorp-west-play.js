@@ -41,6 +41,8 @@ const THINGS = [
   ['rocker', 899.3, 4113.2, 0.8, 0.4, 1], ['logs', 896, 4126.6, -0.6, 0.5, 3],
 ];
 const STEPS = [[909.6, 4100.5, 919, 4111.5], [903.8, 4106, 912.8, 4116.5], [895.8, 4114.3, 905.6, 4124.1], [890, 4120.5, 899.8, 4130]]; // timbers across the sand, which lies in three steps
+/** Each in five pieces, so that they follow the ground. */
+const pieces = ([x0, z0, x1, z1]) => [0, 0.2, 0.4, 0.6, 0.8].map((t) => [t, t + 0.2].flatMap((k) => [x0 + (x1 - x0) * k, z0 + (z1 - z0) * k]));
 
 /** The sand as a place for placePlay(). */
-export const toltorpWestPlay = (ctx) => ({ x: 903.5, z: 4115.5, r: 21, edge: STEPS, things: onGround(ctx, THINGS) });
+export const toltorpWestPlay = (ctx) => ({ x: 903.5, z: 4115.5, r: 21, edge: STEPS.flatMap(pieces), things: onGround(ctx, THINGS) });
