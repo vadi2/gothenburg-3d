@@ -1,11 +1,12 @@
-"""What was traced by eye in the gardens of Toltorp's western half, where no survey reaches (T62): hedges, fences, walls, drives, patios and pools.
+"""What was traced by eye in the gardens of Toltorp, where no survey reaches (T62: the western half; T63: in the eastern one the terraces, and the villas under the rock): hedges, fences, walls, drives, patios and pools.
 
-Usage: python3 -I pipeline/toltorp_yards.py [DATA_DIR]    (default: public/data; after plot_edges.py and garden_paving.py; twice changes nothing)
+Usage: python3 -I pipeline/toltorp_yards.py [DATA_DIR [NAME...]]    (default: public/data and all LISTS; with names the others stay as they are; after plot_edges.py and garden_paving.py; twice changes nothing)
 Source: the city's aerial photo of 2021 (Ortofoto, CC0), see docs/reference/toltorp.md.
 
-toltorp-yards.json, in decimetres, x east and y north: area: the ground that was looked at; wall, fence, steel (round a ball court), hedge: lines; asphalt, slabs, pool: outlines.
+toltorp-yards.json and the other LISTS, in decimetres, x east and y north: area: the ground that was looked at; wall, fence, steel (round a ball court), hedge: lines; asphalt, slabs, pool: outlines.
+high: of a wall, if it is not WALL; a wall of its own height begins with that. look: { luck } of all its rows, see src/yards/surveyed-edges.js.
 Pools are only added: correct one in the list, and its old row in water.json has to go by hand.
-It goes into plot-edges.json as a district of its own, into garden-paving.json and into water.json.
+Each goes into plot-edges.json as a district of its own, into garden-paving.json and into water.json.
 """
 import json, pathlib, sys
 
@@ -17,21 +18,25 @@ sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
 import pack
 from plot_edges import text
 
-NAME = "Toltorp west"
+LISTS = {"Toltorp west": "toltorp-yards.json", "Toltorp terraces": "toltorp-terraces-yards.json", "Toltorp under the rock": "toltorp-rock-yards.json"}  # their names also stand in TRACED in plot_edges.py
 WALL = 6  # dm: how high a wall stands over the ground, a guess
 LEAST = 400  # dm2 of paving
 HOUSE, POOL = 1, 3  # dm between paving and what stands in it
 
 
-def main(data="public/data"):
-    data = pathlib.Path(data)
-    traced = json.loads((ROOT / "toltorp-yards.json").read_text())
+def main(data="public/data", *names):
+    for name in names or LISTS:
+        lay(pathlib.Path(data), name, json.loads((ROOT / LISTS[name]).read_text()))
+
+
+def lay(data, district, traced):
     shape = lambda r: shapely.make_valid(shapely.Polygon(np.reshape(r, (-1, 2))))
     area = shape(traced["area"])
 
     file = data / "plot-edges.json"
     blocks = json.loads(file.read_text())
-    blocks[NAME] = {"area": traced["area"], "wall": [[WALL, *line] for line in traced["wall"]], "blocks": [], "fence": traced["fence"], "steel": traced["steel"], "railing": [], "hedge": traced["hedge"]}
+    high, look = traced.get("high", WALL), {"look": traced["look"]} if "look" in traced else {}
+    blocks[district] = {"area": traced["area"], **look, "wall": [line if len(line) % 2 else [high, *line] for line in traced["wall"]], "blocks": [], "fence": traced["fence"], "steel": traced["steel"], "railing": [], "hedge": traced["hedge"]}
     file.write_text("{\n" + "\n,\n".join(f'"{n}":\n' + text(b) for n, b in blocks.items()) + "\n}\n")
 
     layer = json.loads((data / "water.json").read_text())
@@ -45,7 +50,9 @@ def main(data="public/data"):
     taken = shapely.union_all([h for h in houses if h.intersects(area)]).buffer(HOUSE, join_style="mitre") | shapely.union_all([*pools, *map(shape, traced["pool"])]).buffer(POOL, join_style="mitre")
     file = data / "garden-paving.json"
     paving = json.loads(file.read_text())
-    rows = [r for r in paving["paved"] if not area.contains(shape(r[1]).representative_point())]
+    old = paving["paved"]
+    mine = [area.contains(shape(r[1]).representative_point()) for r in old]
+    before, rest, rows = mine.index(True) if any(mine) else len(old), [r for r, m in zip(old, mine) if not m], []
     dm = lambda ring: [round(v) for v in np.array(ring.coords)[:-1].ravel()]
     for kind, name in enumerate(("asphalt", "slabs")):
         whole = shapely.union_all([shape(r) for r in traced[name]]) - taken
@@ -55,10 +62,10 @@ def main(data="public/data"):
                 row = [kind, dm(p.exterior), *(dm(r) for r in p.interiors if shapely.Polygon(r).area > 100)]
                 if all(shape(r).geom_type == "Polygon" for r in row[1:]):
                     rows.append(row)
-    paving = {"areas": [a for a in paving["areas"] if not area.buffer(1).contains(shape(a))] + [traced["area"]], "paved": sorted(rows)}
+    paving = {"areas": [a for a in paving["areas"] if not area.buffer(1).contains(shape(a))] + [traced["area"]], "paved": rest[:before] + sorted(rows) + rest[before:]}  # the rows of others stay where they are
     file.write_text(pack.in_lines(paving))
-    print(f"{len(new)} pools added; {', '.join(f'{len(traced[k])} {k}' for k in ('wall', 'fence', 'hedge'))}; {len(rows)} pieces of paving in all")
+    print(f"{district}: {len(new)} pools added; {', '.join(f'{len(traced[k])} {k}' for k in ('wall', 'fence', 'hedge'))}; {len(rows)} pieces of paving")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:2])
+    main(*sys.argv[1:])
