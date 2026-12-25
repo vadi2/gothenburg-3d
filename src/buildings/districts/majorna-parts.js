@@ -23,10 +23,10 @@ export const LOOKS = {
   kronanYard: flat(['#8a5142'], { brick: 1 }),
   hallGreen: hall('#8fa79b', '#a3b8ac'), hallMoss: hall('#5f6a5e', '#59655a'), hallPale: hall('#8a8f91', '#a8adb0'),
   // Karl Johansgatan 13 and 17, 1881 and 1882, and between and behind them what was built after 1985.
-  oktantenSheet: { style: LANDSHOVDING, walls: ['#d6d5cc'], roof: 'gabled', sheet: '#5f6467' },
+  oktantenSheet: { style: LANDSHOVDING, walls: ['#d6d5cc'], seed: 205, roof: 'gabled', sheet: '#5f6467' },
   // Number 13 on the corner of Kommendörsgatan: boards down to the ground, a wooden balcony on each upper floor of the cut corner, which alone faces
   // `to` squarely enough (docs/reference/klippan-karl-johansgatan-hotel.md).
-  karlJohan13: { style: WOOD, walls: ['#a98c75'], foot: [3.4, '#94806f'], roof: 'gabled', tiles: 1, felt: '#c07b5f', cap: '#a3604f', balcony: { cols: ['#8f7460'], every: 2, from: 0, min: 2.5, to: [0.75, -0.1] } },
+  karlJohan13: { style: WOOD, walls: ['#a98c75'], foot: [3.4, '#94806f'], roof: 'gabled', tiles: 1, felt: '#c07b5f', cap: '#a3604f', balcony: { cols: ['#8f7460'], every: 2, from: 0, min: 2.5, to: [0.75, -0.1], overDoors: 1 } },
   oktantenNew: { style: LAMELLA, walls: PALE, roof: 'gabled', sheet: '#6b7073', cap: '#6b7073' },
   oktantenFlat: flat(PALE),
   // Bangatan: 10 of 1900, plaster with a little red brick; 16 of 1906, brick, a house on the street and one in the yard; 12 and 14 have
@@ -85,4 +85,11 @@ const HOUSES = [
   [-2019, 1010, 'allmanna2'], [-2002, 1002, 'allmannaTiles'], [-1988, 988, 'allmannaTiles'], [-1972.3, 978.8, 'oceanen'], [-3001.1, 2534.5, 'mariagatan', THREE, 1], [-3669.2, 2027.3, 'klippanFlats'],
 ];
 
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+/** Karl Johansgatan 13: a door under the balconies of the cut corner, as on the photo, and the one the game had towards Karl Johansgatan. */
+const CORNER_DOORS = [-2215.6, 1044.4, -2223.4, 1050.1];
+
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (b.look === 'karlJohan13') b.doors = CORNER_DOORS;
+  return found;
+}
