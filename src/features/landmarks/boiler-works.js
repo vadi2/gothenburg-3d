@@ -2,12 +2,12 @@
 // of 1973, 183 m long, whose river end and north side carry the city's largest painting since 2023.
 // Plan and heights: the city's base map. Walls: the city's heritage study of Lundbyvassen and photos on goteborg.com (docs/reference/gotaverken-halls.md), used as reference only.
 // The real paintings have their artists. These are of the same kind and in the same places, the order of the colours is the real one, the pictures are our own.
-// Guesses: what the long south side shows beyond its first 30 m, the doors there, how high the lower halls' ridges are.
+// Guesses: what the long south side shows beyond its first 30 m, the doors there, how high the lower halls' ridges are, the roof in the corner between the three halls. The name on the gable is invented.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { rect, wall } from './facade.js';
-import { UP, board, field, ledge, range } from './boards.js';
-import { slab, win } from './plate-works.js';
+import { UP, board, field, ledge, moved, range } from './boards.js';
+import { slab, startPanes, win } from './plate-works.js';
 import { capitals } from './stroke-letters.js';
 
 const PLASTER = paint('#b8653d', 0), LINE = paint('#8f4a2c', 0), CAP = paint('#9c5030', 0), BRICK = paint('#96604c', 'brick'), FOOT = paint('#9b968d', 0), RED = paint('#8f3f3b', 0), RIB = paint('#7f3633', 0), GATE = paint('#a3443f', 0);
@@ -69,6 +69,7 @@ function painting(f, P, t0, t1, n, foot, colour, round, top) {
 }
 
 function works(p, f, drop) {
+  startPanes();
   const foot = -drop - 0.5;
   const alongX = (z, s) => board([0, z], [1, 0], [0, s]), alongZ = (x, s) => board([x, 0], [0, 1], [s, 0]); // walls measured in x, or in z
   const wallX = (z, s, x0, x1, y0, y1, hex) => wall(f, { a: [x0, z], b: [x1, z], n: [0, s], len: x1 - x0 }, y0, y1, hex);
@@ -85,7 +86,8 @@ function works(p, f, drop) {
   for (const b of BLOCKS) { const i = (b[0][0] - OLD) / 5.07; p.block(b[0][0], b[1][0], foot, 0.85, b[0][1], b[2][1], dye(between(NORTH, i) + 0.4, 1)); }
 
   // Two lower halls side by side, black towards the river, with two white gates.
-  for (const [z0, z1, mid, x] of [[MID, 6.75, -3.2, LOW], [6.75, SOUTH, 16.7, STEP]]) { wallZ(RIVERSIDE - 0.2, 1, [z0, mid, z1], foot, lowTop, BLACK); slab(f, x, RIVERSIDE - 0.2, z0, z1, mid, lowTop, FELT, [0.15, 0.15, 0, z1 === SOUTH ? 0.2 : 0.05], EDGE); }
+  for (const [z0, z1, mid, x] of [[MID, 6.75, -3.2, LOW], [6.75, SOUTH, 16.7, STEP]]) { wallZ(RIVERSIDE - 0.2, 1, [z0, mid, z1], foot, lowTop, BLACK); slab(f, x, RIVERSIDE - 0.2, z0, z1, mid, lowTop, FELT, [0.15, 0.15, 0, z1 === SOUTH ? 0.2 : 0.35], EDGE); }
+  p.block(OLD, LOW, 7, 9.15, MID, OLD_S, RED); f.quad(FELT, [OLD, 9.17, MID], [LOW, 9.17, MID], [LOW, 9.17, OLD_S], [OLD, 9.17, OLD_S], UP); // the corner between the halls of 1906, 1962 and 1973
   wallZ(LOW, -1, [MID, -3.2, 6.75], 7, lowTop, RED); ribs(f, alongZ(LOW, -1), RIB, MID, 6.75, 7, (z) => lowTop(0, z) - 0.1);
   const R = alongZ(RIVERSIDE - 0.2, 1); ribs(f, R, SOOT, MID, SOUTH, foot, (z) => lowTop(0, z) - 0.4);
   for (const z of [-3.6, 15.6]) {
@@ -106,7 +108,7 @@ function works(p, f, drop) {
   const L = alongX(SOUTH, 1), PANELS = [[SUN, LEAF], [CORAL, DEEP], [WATER, TEAL], [PALE, CORAL], [LEAF, SUN], [AMBER, CORAL], [DEEP, WATER], [PALE, TEAL]], W = (RIVERSIDE - 0.2 - STEP) / PANELS.length;
   PANELS.forEach(([ground, motif], i) => {
     const a = STEP + i * W, m = a + W / 2, next = PANELS[(i + 1) % PANELS.length][0];
-    field(f, L, ground, a, a + W, 0.9, 8.3, 0.02); disc(f, L, motif, i % 2 ? a + W * 0.3 : m, i % 2 ? 8.2 : 0.9, W * 0.42, i % 2 ? 4.6 : 4.2, 0.03, i % 2 ? 1 : 0, i % 2 ? 2 : 1); if (i < 7) disc(f, L, next, a + W, 4.6, 3.4, 3.4, 0.035, 0.5, 1.5);
+    field(f, L, ground, a, a + W, 0.9, 8.3, 0.02); disc(f, L, motif, i % 2 ? a + W * 0.3 : m, i % 2 ? 8.2 : 0.9, W * 0.42, i % 2 ? 4.6 : 4.2, 0.022, i % 2 ? 1 : 0, i % 2 ? 2 : 1); if (i < 7) disc(f, L, next, a + W, 4.6, 3.4, 3.4, 0.026, 0.5, 1.5);
     field(f, L, STEEL, a, a + W, foot, 0.9, 0.05); ribs(f, L, i % 2 ? SEAM : FOOT, a, a + W, foot, 0.9, 1.4);
     if (i % 3 === 1) { field(f, L, STEEL, m - 2.7, m + 2.7, 0, 4.5, 0.08); for (const s of [0, 1]) field(f, L, PALE, m - 2.6 + s * 2.65, m - 0.05 + s * 2.65, 0.05, 4.4, 0.1); ledge(f, L, STEEL, m - 2.9, m + 5.5, 4.55, 4.8, 0.35); }
   });
@@ -117,21 +119,21 @@ function works(p, f, drop) {
   const [px0, px1, pz0, pz1] = PORCH, roof = 5.7, F = alongX(pz1, 1), T = alongZ(px0, -1);
   wallX(pz1, 1, px0, px1, foot, roof, RED); wallZ(px0, -1, [pz0, pz1], foot, roof, RED); slab(f, px0, px1, pz0, pz1, null, () => roof - 0.1, FELT, [0.1, 0, 0, 0.1], EDGE); ribs(f, F, RIB, px0, px1, 3.7, 5.4); ribs(f, T, RIB, pz0, pz1, 3.7, 5.4);
   field(f, F, CORAL, px0, px1, 0.6, 2.4, 0.03); field(f, F, WHITE, px0, px1, foot, 0.6, 0.04); for (const i of range(13)) field(f, F, i % 2 ? TEAL : SUN, px0 + (i * 9.2) / 13, px0 + ((i + 1) * 9.2) / 13, 2.4, 3.7, 0.045);
-  for (const t of [-7.6, -4.6, -1.9]) win(f, F, t, 4, 1.5, 1.2, 2, 1, WHITE, GLASS);
+  for (const t of [-7.6, -4.6, -1.9]) win(f, moved(F, 0.03), t, 4, 1.5, 1.2, 2, 1, WHITE, GLASS);
   field(f, T, PALE, pz0, pz1, foot, 3.6, 0.03); for (const [t, r, h, hex] of [[9, 1.5, 1.9, LEAF], [11.6, 1.3, 1.6, SUN], [14.2, 1.6, 2, CORAL], [17, 1.4, 1.7, LEAF], [19.9, 1.6, 1.9, SUN]]) { disc(f, T, hex, t, 1.9, r, h, 0.04 + (t % 2) * 0.004); field(f, T, INK, t - 0.09, t + 0.09, foot, 1.7, 0.05); }
-  for (const t of [8.8, 12, 15.2, 18.4]) win(f, T, t, 4.05, 1.5, 1.1, 2, 1, WHITE, GLASS);
+  for (const t of [8.8, 12, 15.2, 18.4]) win(f, moved(T, 0.03), t, 4.05, 1.5, 1.1, 2, 1, WHITE, GLASS);
 
   // The hall of 1906. Its northern side is boxed in with red sheet, posts and all, on a foot of concrete.
-  const oldN = (z) => 8.8 + (z + 47.4) * 0.1, oldS = (z) => 10.4 - (z + 25.5) * 0.1, O = alongX(-47.4, -1);
+  const oldN = (z) => 8.8 + (z + 47.4) * 0.1, oldS = (z) => 10.4 - (z + 25.5) * 0.1, O = alongX(-47.4, -1), OUT = moved(O, 0.03);
   wallX(-47.4, -1, WEST, OLD, foot, 8.6, RED); wallZ(OLD, 1, [-47.4, N], foot, 8.6, RED); field(f, O, FOOT, WEST, OLD, foot, 1.3, 0.06); ribs(f, O, RIB, WEST + 0.6, OLD, 1.3, 8.4, 0.42); field(f, O, PLASTER, WEST, WEST + 0.6, foot, 8.6, 0.1);
   for (const i of range(9)) {
     const a = WEST + 0.7 + i * 4.85, b = a + 4.85; if (i) { ledge(f, O, RED, a - 0.55, a + 0.55, 1.3, 8.3, 0.75); ledge(f, O, FOOT, a - 0.6, a + 0.6, foot, 1.3, 0.8); for (const s of [-0.3, 0, 0.3]) field(f, O, RIB, a + s - 0.04, a + s + 0.04, 1.3, 8.3, 0.77); }
     if (i === 8) break;
-    const m = (a + b) / 2 + (i ? 0 : 0.3); field(f, O, CORAL, a + 0.55, b - 0.55, 8.25, 8.5, 0.07); win(f, O, m, 7, 3.2, 1.15, 3, 1, BLUE, GLASS);
-    const wide = i < 1 ? 1.6 : 1.1; for (const s of [-1, 1]) { win(f, O, m + s * 1.1, 4.5, wide, i < 1 ? 1.5 : 1.2, 1, 1, BLUE, GLASS); win(f, O, m + s * 1.1, 1.45, wide, 1.5, 1, 1, BLUE, GLASS); }
+    const m = (a + b) / 2 + (i ? 0 : 0.3); field(f, O, CORAL, a + 0.55, b - 0.55, 8.25, 8.5, 0.07); win(f, OUT, m, 7, 3.2, 1.15, 3, 1, BLUE, GLASS);
+    const wide = i < 1 ? 1.6 : 1.1; for (const s of [-1, 1]) { win(f, OUT, m + s * 1.1, 4.5, wide, i < 1 ? 1.5 : 1.2, 1, 1, BLUE, GLASS); win(f, OUT, m + s * 1.1, 1.45, wide, 1.5, 1, 1, BLUE, GLASS); }
   }
   f.quad(FELT, [WEST + 0.4, 8.75, -47.6], [OLD, 8.75, -47.6], [OLD, oldN(-30.4), -30.4], [WEST + 0.4, oldN(-30.4), -30.4], UP); ledge(f, O, PALE, WEST, OLD, 8.5, 8.75, 0.2);
-  f.quad(FELT, [WEST + 0.4, oldS(-26.6), -26.6], [OLD, oldS(-26.6), -26.6], [OLD, oldS(OLD_S), OLD_S], [WEST + 0.4, oldS(OLD_S), OLD_S], UP); wallX(OLD_S, 1, WEST, OLD, 7, oldS(OLD_S), RED);
+  f.quad(FELT, [WEST + 0.4, oldS(-26.6), -26.6], [OLD, oldS(-26.6), -26.6], [OLD, oldS(OLD_S), OLD_S], [WEST + 0.4, oldS(OLD_S), OLD_S], UP); wallX(OLD_S, 1, WEST + 0.5, OLD, 7, oldS(OLD_S), RED);
   p.block(WEST + 0.4, OLD - 0.1, 9.5, 11.6, -30.4, -26.6, RED); p.block(WEST + 0.3, OLD - 0.1, 11.6, 11.85, -30.7, -26.3, LIGHT); // the narrow lantern
   for (const [z, s] of [[-30.4, -1], [-26.6, 1]]) for (const i of range(8)) win(f, alongX(z, s), WEST + 3.6 + i * 5.2, 10.75, 4.4, 0.7, 6, 1, WHITE, GLASS);
   p.block(WEST + 0.4, -67, 8.8, 10.45, -21.6, -11, FELT); field(f, alongX(-11, 1), GATE, WEST + 0.6, -67.1, 9.1, 10.3, 0.03);
@@ -146,7 +148,7 @@ function works(p, f, drop) {
   });
   wallX(-47.4, -1, WEST, WEST + 0.5, 8, 8.8, PLASTER); wallX(OLD_S, 1, WEST, WEST + 0.5, 6.9, 9, PLASTER);
   for (const z of [-46.6, OLD_S - 1.7]) field(f, G, LINE, z - 0.04, z + 0.04, 0.4, z < -40 ? 8.2 : 8.8, 0.02);
-  field(f, G, FOOT, -47.4, OLD_S, foot, 0.35, 0.05); for (const y of [6.8, 3.7]) win(f, G, -38.6, y, 0.6, 1, 1, 1, PALE, GLASS); field(f, G, RED, -41, -40, 0, 2.1, 0.05); ledge(f, G, RED, -41.4, -39.6, 2.3, 2.4, 0.8);
+  field(f, G, FOOT, -47.4, OLD_S, foot, 0.35, 0.05); for (const y of [6.8, 3.7]) win(f, G, -38.6, y, 0.6, 1, 1, 1, PALE, GLASS); field(f, G, RED, -41, -40, 0, 2.1, 0.07); ledge(f, G, RED, -41.4, -39.6, 2.3, 2.4, 0.8);
   for (const z of [-44.3, -34.8, -25.8, -16.1]) armLamp(p, G, z);
   capitals(f, (u, v, d) => [WEST - 0.04 - d, 6.4 + v, -29 + u], 'HAMNHALLEN', 0.17, 0.05, INK);
 

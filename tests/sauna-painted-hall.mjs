@@ -28,10 +28,11 @@ function listen(e, n, build) {
 }
 /** The same for a house of src/features/landmarks: corners in its own metres, with the height second. */
 function model({ at: [x, z], origin, heading, solids, build }) {
-  const got = { count: buildings.filter(({ r: [r] }) => inside(x, -z, Array.from({ length: r.length / 2 }, (_, i) => [r[2 * i] / 10, r[2 * i + 1] / 10]))).length, top: 0, bad: 0, faces: [] };
+  const outlines = buildings.map(({ r: [r] }) => Array.from({ length: r.length / 2 }, (_, i) => [r[2 * i] / 10, r[2 * i + 1] / 10]));
+  const got = { count: outlines.filter((r) => inside(x, -z, r)).length, top: 0, bad: 0, faces: [] };
   const add = (k, ...p) => { for (const q of p) { if (q.length < 3 || !q.every(Number.isFinite)) got.bad++; got.top = Math.max(got.top, q[1]); } got.faces.push({ p, k }); };
   build({ block: (...a) => { if (!a.slice(0, 6).every(Number.isFinite)) got.bad++; }, limb: (a, b) => { if (![...a, ...b].every(Number.isFinite)) got.bad++; } }, { quad: (k, a, b, c, d) => add(k, a, b, c, d), tri: (k, a, b, c) => add(k, a, b, c) }, 0);
-  const world = worldOf(origin, heading); got.solids = solids.map((r) => r.map(world).map(([e, s]) => [e, -s]));
+  const world = worldOf(origin, heading); got.solids = [...outlines.filter((r) => inside(x, -z, r)), ...solids.map((r) => r.map(world).map(([e, s]) => [e, -s]))]; // the bike stops at the outline of the map as well
   return got;
 }
 const sauna = listen(-577.5, 1080.3, frihamnenSauna), hall = model(works[0]);

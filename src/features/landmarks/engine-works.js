@@ -7,7 +7,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { beam, edges, rect, wall } from './facade.js';
 import { DOWN, UP, board, field, ledge, range, worldOf } from './boards.js';
-import { slab, win } from './plate-works.js';
+import { slab, startPanes, win } from './plate-works.js';
 import { hash01 } from '../../core/geo.js';
 import { capitals } from './stroke-letters.js';
 
@@ -53,6 +53,7 @@ function screen(f, P, t0, t1, y0, top) {
 }
 
 function works(p, f, drop) {
+  startPanes();
   const foot = -drop - 0.5;
   const alongX = (z, s) => board([0, z], [1, 0], [0, s]), alongZ = (x, s) => board([x, 0], [0, 1], [s, 0]);
   const wallX = (z, s, x0, x1, y0, y1, hex = BRICK) => wall(f, { a: [x0, z], b: [x1, z], n: [0, s], len: x1 - x0 }, y0, y1, hex);
@@ -145,6 +146,7 @@ function works(p, f, drop) {
 
 /** The hardening shop. x towards the south-east, where its gate is; z towards the south-west, where the roof is lowest. */
 function hardening(p, f, drop) {
+  startPanes();
   const foot = -drop - 0.5, X = 12.65, Z = 8.45, top = (x, z) => 8.45 - z * 0.077, G = board([X, 0], [0, 1], [1, 0]), S = board([0, Z], [1, 0], [0, 1]);
   for (const s of [-1, 1]) {
     wall(f, { a: [s * X, -Z], b: [s * X, Z], n: [s, 0], len: 2 * Z }, foot, top, RUST); wall(f, { a: [-X, s * Z], b: [X, s * Z], n: [0, s], len: 2 * X }, foot, top, SHEET);
@@ -165,6 +167,7 @@ function hardening(p, f, drop) {
 
 /** The transformer house. x towards the east-north-east, where the creeper is; z towards the south; its stair stands at the western end. */
 function transformers(p, f, drop) {
+  startPanes();
   const foot = -drop - 0.5, X = 13.1, Z = 6.1, EAVES = 11.6, body = rect(-X, X, -Z, Z), top = (x, z) => EAVES + (Z - Math.abs(z)) * 0.09;
   for (const e of edges(body)) { wall(f, e, foot, 1.5, PLINTH); wall(f, e, 1.5, EAVES, DEEP); }
   for (const x of [-X, X]) for (const z of [-Z, Z]) f.quad(DEEP, [x, EAVES, z], [x, EAVES, 0], [x, top(0, 0), 0], [x, EAVES, z], [Math.sign(x), 0, 0]);
