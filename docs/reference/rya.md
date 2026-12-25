@@ -53,11 +53,11 @@ Houses: `pipeline/rya-works.json`, looks: `src/buildings/districts/rya-works.js`
 Houses: `pipeline/rya-sewage.json`, looks: `src/buildings/districts/rya-sewage.js`. Basins, digesters, tanks, stair tower: `src/features/rya-sewage.js`.
 
 **Measured** (the same survey)
-- Outlines and heights of 28 houses and two open roofs, the edges of the basins (10.0 to 13.7 m above the sea in the game, 1.7 m less than in the survey, as the ground is here), and the round things: two digesters
+- Outlines and heights of 28 houses and two open roofs, the edges of the basins (9.4 to 13.7 m above the sea in the game, 1.7 m less than in the survey, as the ground is here), and the round things: two digesters
   (radius 12.4 m), a tank of 9.5 m and one of 5.5 m, the stair tower between the digesters.
 
 **Read off the aerial photo of 2025**
-- Walls, walkways and water in the basins, their number and colour: dark in the west, brown-green in the middle and the east, six pools with arms of filter cloth round a hub by the road. One basin has a lid of concrete.
+- Walls, walkways and water in the basins, their number and colour: dark in the west, rust-brown in the narrow basin beside it, then almost black, grey with foam and brown-green, brown-green in the east; six pools with arms of filter cloth round a hub by the road. One basin has a lid of concrete.
 - The two hot water pipes from the heating plant past the eastern basins to the workshops, with a loop that lets them stretch; six fans on the roof of the plant for cooling.
 - The blue band round the digesters, colours of roofs, the asphalt between the halls. The narrow house at (-4510, 1153) goes across the street from the offices to the halls, and the street is seen on both sides of it.
 

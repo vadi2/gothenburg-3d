@@ -1,4 +1,4 @@
-// Works beyond the edge of the map: tanks with stairs, railings and gangways, racks of pipes, and whatever a feature adds of its own (rya-harbour.js, rya-works.js; T61).
+// Works beyond the edge of the map: tanks with stairs, railings and gangways, racks of pipes, and whatever a feature adds of its own (rya-harbour.js, rya-works.js, rya-sewage.js; T61).
 import * as THREE from 'three';
 import { createSites, paint } from '../core/landmark-kit.js';
 import { tank, tankMaterial } from '../features/outskirts.js';

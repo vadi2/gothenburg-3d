@@ -12,7 +12,7 @@ const TANKS = [
   [-4515.9, 1521.6, 3.6, 11.5, GREY], [-4501.9, 1542.2, 3.5, 10.8, GREY], [-4507.5, 1533.9, 3.3, 10.6, GREY],
 ];
 const BUNDS = [[-4713.9, 1696.8], [-4690.9, 1726.5]], BUND = { r: 13.8, high: 8.3 };
-/** The thick ones, in pairs, bring hot water to the city. */
+/** The thick ones, in pairs, carry hot water: the first to the workshops by the sewage works, the second between the houses of the heating plant. */
 const PIPES = [
   { n: 2, apart: 1.3, r: 0.42, at: [[-4468, 1365, 1], [-4433, 1325, 1], [-4413, 1295, 1], [-4400, 1275.8, 1], [-4374.4, 1239, 1], [-4383.5, 1232.8, 1], [-4381, 1228.8, 1], [-4371.2, 1234.9, 1], [-4346.7, 1200, 1], [-4325, 1168.3, 1], [-4313.3, 1145, 1], [-4291, 1113.3, 1], [-4279.3, 1097.2, 1], [-4287, 1091.4, 1]] }, // past the sewage works to the workshops
   { n: 2, apart: 1.3, r: 0.42, at: [[-4477.8, 1387.8, 1], [-4507.8, 1426.7, 1], [-4495.6, 1436.7, 1], [-4502.2, 1446.7, 1]] },

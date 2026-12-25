@@ -1,7 +1,7 @@
-// The sewage works of Rya beyond the western edge, x -4745 to -4225, z 985 to 1270: halls, laboratory, workshops. Outlines and heights are surveyed, roofs read off the city's aerial photo of 2025; the walls are a guess,
+// The sewage works of Rya beyond the western edge, x -4745 to -4225, z 985 to 1270: halls, offices, workshops. Outlines and heights are surveyed, roofs read off the city's aerial photo of 2025; the walls are a guess,
 // docs/reference/rya.md. The open basins, digesters and tanks: src/features/rya-sewage.js.
 import { INDUSTRY, LAMELLA } from '../styles.js';
-import { all, nameLooks, settleHouses } from './settle.js';
+import { all, houseAt, nameLooks, settleHouses } from './settle.js';
 
 const hall = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, cap: '#c3c8c9', noPlant: 1, ...more });
 const blind = (wall, felt, more) => hall(wall, felt, { blind: 1, gable: wall, ...more });
@@ -23,4 +23,10 @@ const { LOOKS, named } = nameLooks('ryas', [
 ]);
 export { LOOKS };
 
-export const settle = (buildings) => settleHouses(buildings, named, LOOKS);
+export function settle(buildings) {
+  for (const b of buildings) { // settleHouses leaves out what stands over a street
+    const line = b.mh && !b.look && houseAt(named, b.r[0]);
+    if (line) { b.look = line[2]; b.rs = 'flat'; b.rc = LOOKS[b.look].felt; }
+  }
+  return settleHouses(buildings, named, LOOKS);
+}

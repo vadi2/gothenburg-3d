@@ -1,13 +1,14 @@
 // The sewage works of Rya beyond the western edge of the map: its open basins of concrete, the digesters with their stair tower, tanks, and what stands on the roofs.
 // Outlines and heights are surveyed, the walls, walkways and water in the basins traced on the city's aerial photo of 2025 (CC0); docs/reference/rya.md. The houses are in src/buildings/districts/rya-sewage.js.
 import { paint } from '../core/landmark-kit.js';
+import { houseAt } from '../buildings/districts/settle.js';
 import { beam, mix, worksBeyond } from '../landmarks/works-beyond.js';
 
 const CONCRETE = paint('#a8a59c', 0), WALK = paint('#97999a', 0), LID = paint('#b9bab3', 0), STEEL = paint('#7b8386', 'smooth'), DARK = paint('#4a5054', 'smooth'), TIN = paint('#b9c0c2', 'smooth'), WHITE = paint('#e4e5e0', 'smooth'), BLUE = paint('#3f6f9c', 'smooth');
 const MURK = paint('#35332a', 'smooth'), OLIVE = paint('#4f4d31', 'smooth'), FOAM = paint('#6d6f6b', 0), DEEP = paint('#26241f', 'smooth'), RUST = paint('#6b4a3a', 0), POND = paint('#262e28', 'smooth'), ARM = paint('#4b5752', 'smooth');
 
 /**
- * Basins. `at`: the north-western corner, x and z; `u`: the way along, to the east; long and deep in m; `rim`: how high its edge lies above the sea, m, 1.7 less than in the survey, as the ground does here. The water lies `low` m under the rim.
+ * Basins. `at`: the corner in the north-west (of the slanting one in the north), x and z; `u`: the way along from there, to the east; `deep` goes to the right of that; long and deep in m; `rim`: how high its edge lies above the sea, m, 1.7 less than in the survey, as the ground does here. The water lies `low` m under the rim.
  * `pools`: [from, to along; from, to across; how many side by side and one behind the other; colour of the water]: a thin wall between two, a walkway round all of them.
  */
 const BASINS = [
@@ -18,26 +19,38 @@ const BASINS = [
     [1, 18, 4, 37, 3, 6, DEEP], [19.5, 31, 4, 37, 2, 6, DEEP], [1, 18, 41, 57, 3, 3, DEEP], [19.5, 31, 41, 57, 2, 3, DEEP], [33, 45, 5, 37, 1, 1, FOAM], [33, 45, 40.5, 57, 1, 1, FOAM],
     ...[[4, 15], [16.5, 26], [27.5, 37], [44, 57]].map(([a, b]) => [47, 82, a, b, 4, 1, OLIVE]), [84, 95.5, 4, 37, 1, 1, FOAM], [84, 95.5, 41, 57, 1, 1, FOAM], [1, 44, 61.5, 69.5, 1, 1, FOAM]] },
   { at: [-4476, 1016.4], u: [0.9966, 0.0826], long: 51.2, deep: 68, rim: 13.7, low: 1, discs: 8.6, pools: [[2, 22, 2, 62, 1, 3, POND], [27, 48.5, 2, 62, 1, 3, POND]] },
-  { at: [-4377, 1101], u: [0.7888, 0.6147], long: 62, deep: 111, rim: 10.5, low: 1, pools: [[2, 17.5, 3, 107, 1, 11, OLIVE], [20, 58.5, 3, 107, 4, 11, OLIVE]] },
+  { at: [-4377, 1101], u: [0.7888, 0.6147], long: 62, deep: 111, rim: 9.4, low: 1, pools: [[2, 17.5, 3, 97.5, 1, 10, OLIVE], [20, 58.5, 3, 107, 4, 11, OLIVE]] },
   { at: [-4606.9, 1078.2], u: [0.9966, 0.0826], long: 28, deep: 62, rim: 10, pools: [] }, // under a lid of concrete
 ];
 /** x, z, radius, height of the wall and of the top, m, the wall's colour. */
 const ROUND = [[-4513.5, 1231.9, 12.4, 24.5, 26.5, WHITE], [-4485.2, 1234.2, 12.4, 24.5, 26.5, WHITE], [-4487.2, 1209, 9.5, 14.6, 16, TIN], [-4540.2, 1237.8, 5.5, 10.4, 11.6, paint('#9fb7a2', 'smooth')]];
 const TOWER = { at: [-4499.1, 1230.5], half: [2.9, 2], high: 30.6 }; // stairs and lift between the two digesters
 
+const BRIDGE = [-4510.2, 1153.1]; // the middle of the house across the street
 const COOLER = { at: [-4315.45, 1109.4], u: [0.802, 0.597], high: 7.9 }; // six fans on the roof of the plant by the workshops
 
 export default {
   name: 'rya-sewage',
   order: 13, // as rya-harbour.js
-  init(ctx) {
+  async init(ctx) {
+    if (!ctx.outskirtsComing) return;
+    const { buildings } = await ctx.load('buildings');
+    const over = buildings.find((b) => b.mh && houseAt([BRIDGE], b.r[0])), ring = over && Array.from({ length: over.r[0].length / 2 }, (_, i) => [over.r[0][2 * i] / 10, -over.r[0][2 * i + 1] / 10]);
+    if (over) ctx.addPassRule((x, z, c) => c.data === over); // passages.js opens houses only over streets inside the old edge
     return worksBeyond(ctx, 'rya-sewage', {
       at: [-4540, 1110],
       stand(solid, circle) {
         for (const basin of BASINS) solid(cornersOf(basin).flat(), 4);
         for (const [x, z, r, high] of ROUND) solid([...circle(x, z, r, 24)], high);
+        const { at: [x, z], half: [w, d], high } = TOWER;
+        solid([x - w, z - d, x + w, z - d, x + w, z + d, x - w, z + d], high);
       },
-      draw(p, to, ground) { for (const basin of BASINS) pools(p, to, ground, basin); round(p, to, ground); fans(p, to, ground); },
+      draw(p, to, ground) { for (const basin of BASINS) pools(p, to, ground, basin); round(p, to, ground); fans(p, to, ground);
+        if (over) { // its underside: the walls of extrude.js begin above the highest corner
+          const y = to(0, Math.max(...ring.map(([x, z]) => ground(x, z))) + over.mh / 10, 0)[1];
+          p.prism(ring.map(([x, z]) => { const [a, , b] = to(x, 0, z); return [a, b]; }), y - 0.05, y + 0.25, LID);
+        }
+      },
       fine(p, to) { for (const basin of BASINS) railings(p, to, basin); },
     });
   },
