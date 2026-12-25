@@ -8,7 +8,7 @@ import { DECK } from '../../yards/far-yards-plan.js';
 import { box, LOOKS as ROSENDAL } from './rosendal.js';
 import { HOUSES as STABBETORGET } from './stabbetorget.js';
 import { HOUSES as CHURCH } from './bjorkekarr-church.js';
-import { HOUSES as STOCKVAGN } from './stockvagnsgatan.js';
+import { HOUSES as STOCKVAGN, PLACE as TWINS } from './stockvagnsgatan.js';
 import { HOUSES as TRATORGET } from './tratorget.js';
 
 const YELLOW = ['#d9c58e', '#d6c087'], RED = ['#9c5a44'];
@@ -224,7 +224,10 @@ const boardName = (d, t) => `eastEstateBoards${d}x${t}`, SORENSEN = [4770, -740,
 for (const d of [1, 3, 7]) for (let t = 0; t < 8; t++) LOOKS[rowName(d, t)] = rowHome(d, t);
 for (const [d, n] of Object.entries(HOMES)) for (let t = 0; t < n; t++) LOOKS[boardName(d, t)] = boardHome(+d, t);
 PALE.forEach((wall, i) => { LOOKS[`eastEstatePair${i}`] = wooden(wall, { chimneys: chimney([0.3, 0.7]) }); });
-for (let d = 0; d < 8; d++) LOOKS[`eastEstateGarage${d}`] = { ...LOOKS[doorway(d)], walls: ['#4b3d33', '#5a4636', '#453a34'] };
+for (let d = 0; d < 8; d++) {
+  LOOKS[`eastEstateGarage${d}`] = { ...LOOKS[doorway(d)], walls: ['#4b3d33', '#5a4636', '#453a34'] };
+  LOOKS[`eastEstateTwin${d}`] = { ...LOOKS[doorway(d)], walls: ['#d8d4c8'], felt: '#b6c1c2' };
+}
 
 /** The look of a house by where it stands and by d and t, if it has one. */
 function byPlace(b, x, z) {
@@ -232,6 +235,7 @@ function byPlace(b, x, z) {
   if (b.t !== undefined) return sorensen ? boardName(b.d, b.t) : rowName(b.d, b.t);
   if (sorensen && b.c === 'garage' && b.d !== undefined) return `eastEstateGarage${b.d}`;
   if (sorensen && b.c === 'terrace') return `eastEstatePair${Math.abs(Math.round(x / 7 + z / 5)) % PALE.length}`;
+  if (b.c === 'garage' && x > TWINS[0] && x < TWINS[2] && z > TWINS[1] && z < TWINS[3]) return `eastEstateTwin${b.d}`;
   return b.d === undefined ? null : doorway(b.d);
 }
 

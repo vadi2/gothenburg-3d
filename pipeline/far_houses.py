@@ -60,6 +60,7 @@ DRIVEN = {"residential", "living_street", "service", "unclassified", "tertiary",
 ARCADES = {(5316.6, -960.2): (0.44, -0.9, 4.6), (5331.5, -927.7): (-0.43, 0.9, 4)}  # x, z: (east, north) and m, how far the wall of the shops at Spåntorget stands behind the edge of their roofs, on that side
 KINDS = {(4827.4, -877.9): {"c": "garages", "g": 1}, (5099.3, -844.45): {"c": "apartments"}}  # x, z: what a house is, where the map has no word for it: the row behind the shops at Stabbetorget, the long house at Trätorget
 LEAN = [(5247.0, -670.0), (5224.3, -643.2), (5193.0, -624.0), (5160.0, -606.0), (5124.0, -597.0)]  # x, z: rows at Stockvagnsgatan under one roof with eaves at two heights: the base map has them without the double garages, which stand before them
+DOORWAY = 23  # dm: no lower are the garages of those rows, whose floors are cut into the slope
 JUMP = 2  # m between two corners on the same spot: there an outline of the base map goes from one roof to the next
 
 
@@ -121,7 +122,7 @@ def lean(b, shapes, corners, tree):
     row, *rest = sorted((k for k in tree.query(whole, "intersects") if shapes[k].intersection(whole).area > shapes[k].area / 2), key=lambda k: -shapes[k].area)
     ring = lambda k: [[round(v * 10) for xy in shapes[k].simplify(0.15).exterior.coords[:-1] for v in xy]]
     return [{**b, "r": ring(row), "low": float(np.median(np.sort(corners[row][:, 2])[:8]))}] + [
-        {**b, "c": "garage", "r": ring(k), "d": turn(shapely.ops.nearest_points(shapes[row], shapes[k].centroid)[0], shapes[k].centroid)} for k in rest]
+        {**b, "c": "garage", "twin": 1, "r": ring(k), "d": turn(shapely.ops.nearest_points(shapes[row], shapes[k].centroid)[0], shapes[k].centroid)} for k in rest]
 
 
 def homes(b):
@@ -214,6 +215,9 @@ def read(raw, survey, name, area):
     sea = heights.measure(low, survey, above_sea=True) if low else {}
     for i, b in enumerate(low):
         b["h"] += round((b.pop("low") - sea[i]) * 10)
+    for b in found:
+        if b.pop("twin", 0):
+            b.update(g=1, h=max(b["h"], DOORWAY))
     rows = [b for b in found if "t" in b]
     starts = [i for i, b in enumerate(rows) if b["t"] == 0]
     for row in (rows[i:k] for i, k in zip(starts, [*starts[1:], None])):  # one straight eaves on the base map, or with a step that the ground takes as well

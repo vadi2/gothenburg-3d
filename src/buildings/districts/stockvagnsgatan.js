@@ -5,19 +5,20 @@ import { LAMELLA } from '../styles.js';
 
 const BRICK = '#cdb483', WHITE = '#eceae3', DOORS = ['#6b4a35', '#3f5a52', '#8a3b2e', '#4a5866'], SCREEN = '#8f7a62';
 const pane = (win, u, w, y) => ({ win, u, w, y }), DOWN = [0.95, 2.2], UP = [3.3, 4.6];
-const PORCH = 3.8; // m: half as wide as a porch, which has a double garage before it
+export const PORCH = 3.8; // m: half as wide as a porch, which has a double garage before it
 
 /**
  * [x, z] of the garden wall's ends and of the other wall's, both in the way the walls run with the house on the left, and the middles of the four porches in metres along the second.
  * Two homes share a porch; between two porches the doors of their neighbours stand side by side.
  */
-const ROWS = [
+export const ROWS = [
   [5247.35, -670.65, [5221.7, -688.7], [5263.5, -646.6], [5270, -653.1], [5228.2, -695.1], [8.8, 22.7, 36.6, 50.5]],
   [5223.1, -643.35, [5201.1, -662.1], [5238, -618.7], [5245.1, -624.7], [5208.1, -668], [7.5, 21.5, 35.5, 49.5]],
   [5191.3, -625.2, [5173.1, -647.7], [5201.5, -598.2], [5209.5, -602.8], [5181.1, -652.2], [7.5, 21.5, 35.5, 49.5]],
   [5157.8, -606.9, [5140.7, -635.4], [5166.4, -574.8], [5174.9, -578.4], [5149.2, -639], [8.6, 24.8, 40.9, 57.1]],
   [5121.4, -598.65, [5107, -627.4], [5127, -567], [5135.8, -570], [5115.7, -630.3], [8.6, 24.8, 38.8, 55]],
 ];
+export const PLACE = [5110, -700, 5275, -570]; // x0, z0, x1, z1, m: where their garages are, in pale render
 const line = ([x0, z0], [x1, z1]) => [x0, -z0, x1, -z1];
 const door = (u, i) => ({ door: DOORS[i % 4], u, w: 0.95, over: 1 });
 
