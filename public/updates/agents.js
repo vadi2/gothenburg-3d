@@ -15,6 +15,7 @@ export const AGENTS = {
   T46: 'parks and woods', T47: 'Haga, Linnéstaden and Annedal', T48: 'Eriksberg and western Hisingen', T49: 'bike paths', T50: 'showing what improved',
   T51: 'Johanneberg and Landala', T52: 'Guldheden and Änggården', T53: 'Krokslätt', T54: 'Skår and Kallebäck', T55: 'Överås and Kärralund',
   T56: 'Kålltorp, Torpa and Björkekärr', T57: 'Högsbo and Grimmered', T58: 'comparing the southern districts with photos',
+  T120: 'histories of buildings',
   coordinator: 'Coordinator', other: 'Another agent',
 };
 
