@@ -17,8 +17,10 @@ LEAST = 0.5  # m that a house has to stand too low
 
 def begins(h, lo, hi):
     """Where the walls begin without a floor of their own, for a house of 60 m2 or more: as `base` in src/buildings/extrude.js."""
-    drop = hi - lo
-    return lo + (max(0, min(drop * 0.6, drop - 1.5)) if h < 3 else drop if drop < 2 else min(max(2, drop * 0.6), 5))
+    if h < 3:  # `lift` has 0 here, extrude.js does not
+        drop = hi - lo
+        return lo + max(0, min(drop * 0.6, drop - 1.5))
+    return lo + measure_heights.lift(lo, hi, h, measure_heights.HUT)
 
 
 def main(raw, data):
