@@ -101,9 +101,9 @@ function beside(r) {
   }
   check('of two side by side one falls back', !level, `${level} of ${pairs} are still inside each other after 3 s`);
   let near = Infinity;
-  for (const deg of [50, 80, 100]) for (const side of [1, -1]) for (const behind of [1, 2, 3]) for (const pace of [4.2, 5, 6]) { // somebody waits at a red light just round a corner
+  for (const deg of [50, 80, 100, 120]) for (const side of [1, -1]) for (const behind of [0, 1, 2, 3]) for (const pace of [4.2, 5, 6]) for (const from of [[59, 25], [50, 40], [40, 50]]) { // somebody waits at a red light just round a corner, or gets there just before
     const w = (deg * Math.PI) / 180, ex = side * Math.sin(w), ez = Math.cos(w), corner = { xz: Float32Array.from([0, 0, 0, 60, 600 * ex, 60 + 600 * ez]), cum: Float32Array.from([0, 60, 660]), len: 660, own: true, mid: 0, half: 1.3, base: 0.65, to: [] };
-    const beyond = (x, z) => x * ex + (z - 60) * ez, row = [59, 25].map((s, i) => Object.assign(newRider(corner, s, () => 0.5), { v: i * pace, seed: i }));
+    const beyond = (x, z) => x * ex + (z - 60) * ez, row = from.map((s, i) => Object.assign(newRider(corner, s, () => 0.5), { v: s === 59 ? 0 : pace, seed: i }));
     for (let f = 0; f < 1200; f++) {
       for (const r of row) {
         if ((f + 3 * r.seed) % 6 === 0) think(r, others(row, r), [], () => false, (x, z, dx, dz) => (beyond(x, z) > behind + 2 && dx * ex + dz * ez > 0.9 ? { green: false, phase: 0 } : null));
