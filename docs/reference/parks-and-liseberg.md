@@ -45,6 +45,8 @@ Photo [liseberg-gate], July 2018 (a). **Built since (#876, #1010), looked at aga
 - Behind the booths **two round halls under domes striped in pale green and white**, 15 to 20 m wide (a), house 16987; the game shows a small grey-white one.
 - The big wheel stands to the right of the towers, large, white; in the game small and left of them.
 
+The rest of the park, house by house: [Inside Liseberg](liseberg-inside.md).
+
 ## Inside the park, by the round hall, 1440,1205 facing yaw 353
 Photo [liseberg-inside], July 2018 (a).
 - **Dome** in broad stripes, one green, one white, with thin seams, a dark green gutter `#2a4238` round it and a gold crown on top. Right since #876 (8149bf89), with the crown, the climbers and the green canopy; the wall under it is still more wall than glass.
