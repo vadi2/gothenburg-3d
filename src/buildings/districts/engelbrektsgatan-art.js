@@ -4,15 +4,20 @@ const GLASS = '#33393d';
 
 export const HEDEN_SIDE = {
   /** Balconies round a corner behind a curved parapet, one at each height in `at`: `r` their radius, the middle of the circle `c` metres inside this wall. */
-  rondel({ t, at: put, ux, uy, nx, ny, paint }, { hex, at, r, c, h = 0.95 }, { L }) {
+  rondel({ t, at: put, ux, uy, nx, ny, paint }, { hex, at, r, c, h = 0.95, bars }, { L }) {
     const n = 12, T = 1.65, P = (i, R) => { const a = -T + (2 * T * i) / n; return [L / 2 + R * Math.sin(a), R * Math.cos(a) - c]; };
-    const face = (i, R, y0, y1, s) => {
-      const a = -T + (2 * T * (i + 0.5)) / n, x = Math.sin(a) * s, o = Math.cos(a) * s, p = P(i, R), q = P(i + 1, R), [l, m] = s > 0 ? [p, q] : [q, p];
+    const face = (i, R, y0, y1, s, w = 1) => {
+      const a = -T + (2 * T * (i + 0.5)) / n, x = Math.sin(a) * s, o = Math.cos(a) * s, p = P(i, R), q = P(i + w, R), [l, m] = s > 0 ? [p, q] : [q, p];
       t.setNormal(ux * x + nx * o, 0, -(uy * x + ny * o)); put(l[0], y0, l[1]); put(m[0], y0, m[1]); put(m[0], y1, m[1]); put(l[0], y1, l[1]); t.quad();
     };
     const level = (i, y, R, q, up) => { const p = [P(i, R), P(i + 1, R), P(i + 1, q), P(i, q)]; t.setNormal(0, up, 0); for (const [u, o] of up > 0 ? p : p.reverse()) put(u, y, o); t.quad(); };
     paint(hex);
-    for (const y of at) for (let i = 0; i < n; i++) { face(i, r, y - 0.2, y + h, 1); face(i, r - 0.14, y, y + h, -1); level(i, y + h, r, r - 0.14, 1); level(i, y, r - 0.14, r - 1.7, 1); level(i, y - 0.2, r, r - 1.7, -1); }
+    for (const y of at) for (let i = 0; i < n; i++) {
+      if (bars) { // open, with a rail on thin bars
+        for (const e of [1, -1]) { face(i, r, y - 0.2, y + 0.06, e); face(i, r, y + h - 0.07, y + h, e); for (let k = 0; k < 4; k++) face(i + (k + 0.45) / 4, r, y, y + h, e, 0.1); }
+        level(i, y, r, r - 1.7, 1); level(i, y - 0.2, r, r - 1.7, -1); continue;
+      }
+      face(i, r, y - 0.2, y + h, 1); face(i, r - 0.14, y, y + h, -1); level(i, y + h, r, r - 0.14, 1); level(i, y, r - 0.14, r - 1.7, 1); level(i, y - 0.2, r, r - 1.7, -1); }
   },
   /** A gable of stone in steps with a point on top, standing on the edge of the roof: `m` its middle, `w` wide, `up` high, `back` metres in from the wall, `hex` its edge, `wall` inside. */
   stepped({ t, at: put, nx, ny, paint, box, flat, pane }, { hex, wall, m, w, up, back = 0, deep = 1.6 }, { eaves }) {
