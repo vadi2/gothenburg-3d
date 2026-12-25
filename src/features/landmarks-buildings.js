@@ -11,6 +11,7 @@
 // A worker shapes the models (core/worker-landmarks.js), two seconds of work, while the main thread goes on with the rest of the city.
 // landmarks-ready.js waits for them before the first feature that looks where their steps are.
 import { createSites } from '../core/landmark-kit.js';
+import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { heightField } from '../core/height-field.js';
 import { gateBlocks, gatesOf } from '../landmarks/gateways.js';
@@ -61,9 +62,10 @@ export default {
       jobs.push({ i, x, z, rot, ring, level, blocks });
     });
 
-    for (const d of decks) d.box = ringBounds(d.ring);
+    const deckGrid = new Grid(40);
+    for (const d of decks) { const b = d.box = ringBounds(d.ring); deckGrid.insert(d, b.minx, b.minz, b.maxx, b.maxz); }
     const deckOn = (x, z) => {
-      for (const d of decks) { const b = d.box; if (x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, d.ring)) return d; }
+      for (const d of deckGrid.at(x, z)) { const b = d.box; if (x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, d.ring)) return d; }
       return null;
     };
     ctx.terraceAt = (x, z) => !!deckOn(x, z); // stone: nothing grows here
