@@ -56,7 +56,7 @@ Compared from the same positions in Standard. In Cinematic, with the same differ
 - The park hotel on Avenyn (16862, 16863; T40; [Places compared](landmarks-compared.md)).
 - Götaplatsen at dusk lacks its lines of light and Poseidon's green, and Poseidon is too pale by day (T09, T18): in [Götaplatsen, Pier, Scandinavium](gotaplatsen-pier-scandinavium.md).
 
-Struck off in the night to 25 December, looked at in Standard on 68a64dd1 (both #1287): **Gothia Towers** (dark mirror glass in small panes, flat tops, lift shafts, pool; left: the lift shaft is clear by day, real green) and **Dicksonska palatset** (porch, glass verandas, iron fence; the porch faces Södra Vägen, not Nya Allén as this list said).
+Struck off in the night to 25 December, looked at in Standard on 68a64dd1 (both #1287): **Gothia Towers** (dark mirror glass in small panes, flat tops, lift shafts, pool; left: by day the lift shaft is grey-blue like the walls, real green) and **Dicksonska palatset** (porch, glass verandas, iron fence; the porch faces Södra Vägen, not Nya Allén as this list said).
 
 Struck off on 24 December, late, looked at in Standard: on 8a518dc1 **Östra Hamngatan's pollarded limes** (#1278) and **Pier 4's two white sheds** (#1089; left: the portal, the timber framing); on fdbdfec9 **the low trees at Kungsportsplatsen** (#1278); on 471a5092 **the marble hotel and the brick fronts on Södra Hamngatan** (#1250: pink walls, arches, dark strips of glass; a brick front, white stone and an orange brick corner; what is left is above); on ada963eb **Hotel The Pier** (#975: nearly black glass, wine-red edges, set-back top; left: the diamond pattern in the top's sheet, the terrace's glass railing, a sign).
 

@@ -37,7 +37,7 @@ Photo [oceanen], a summer evening, strongly tinted: trust the shapes, not the co
 - **The ground in front is painted**: pink with large blue leaves, right across the square. Stepped timber planters, pots, a bench along the whole wall, people everywhere. *Game*: asphalt with parked cars. That is right outside the summer; in 2024 or 2025 the paint was ochre and violet: [Stigbergstorget](stigbergstorget.md), also for the colour of the walls.
 
 ## Haga Nygata's east entrance, from -348,988, 4 m up, facing yaw 266
-Photo [haga-east], September, sunset. **Both corner houses stand in the game now**, the left one with its two neighbours in `landmarks/haga-dragonen.js` (#1292; looked at in Standard on 68a64dd1: cream boards over yellow brick, cut corner with balcony and climber; opposite, the turret). Dark letters and a lamp hang on wires across the street. Left to do:
+Photo [haga-east], September, sunset. **Both corner houses stand in the game now**, the left one with its two neighbours in `landmarks/haga-dragonen.js` (#1292; looked at in Standard on 68a64dd1: cream boards over yellow brick, cut corner with balcony and climber; opposite, the turret). Black flags with one white letter each (#904) and a lamp hang on wires across the street. Left to do:
 - Small dark flags on both walls.
 - Paving: brown setts, flat, no kerb; a row of tables along each wall.
 

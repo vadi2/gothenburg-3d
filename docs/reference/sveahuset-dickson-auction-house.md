@@ -19,8 +19,8 @@ Photo [sveahuset], spring, cloud. Västra Hamngatan 3, built 1887 to 1889 for an
 | **Corner** | Cut off, one bay wide, treated like the front | Cut off as well |
 | **In front** | Cream awnings shaped like half domes in the arches; four square cream parasols behind a brown wooden rail; low black bollards; clipped young limes, 7 to 8 m (a), shoots growing out of the lower trunks | Limes with large open crowns |
 
-## Dicksonska palatset, house 16241, the side towards Nya Allén, from 413,456 facing yaw 140
-Photo [dickson-front], August, cloud. The two big limes at the kerb stand in the same places in the game, so this is the north-west front (a).
+## Dicksonska palatset, house 16241, the porch side towards Södra Vägen, from about 398,506 facing yaw 53 (a)
+Photo [dickson-front], August, cloud. First taken for the side towards Nya Allén, from 413,456 facing yaw 140, because two limes seemed to match; that was wrong.
 **Correction:** the porch and the verandas are on the south-west front, towards Södra vägen: the city's base map has their outlines there, and the owner's
 heritage study (Higab, Dicksonska palatset, part 1, with photos of every side after the restoration of 2022 to 2024) says so. Rebuilt in `dicksonska.js`.
 **Built since #1287, looked at in Standard on 68a64dd1** from 398,506 facing yaw 53 (the porch) and 413,456 facing yaw 140 (Nya Allén): porch on four round columns, red-brown door, steps, a glass veranda with a curved roof on each side, black iron fence with round bushes behind it, deep roof edge on brackets.

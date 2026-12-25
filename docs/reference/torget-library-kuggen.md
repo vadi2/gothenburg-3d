@@ -61,7 +61,7 @@ Photo [gothia-dusk], after sunset, year not known; the position was worked out f
 - **Flat tops with a round, set-back cap** on each; in the game a blue roof that slopes down to the front with a cream band under it. Also noted in [sky and light](sky-and-light.md).
 - **Glass nearly black**, with few lit windows, about one in ten, in short rows; whole floors lit near the top. In the game strong navy blue with about a third lit.
 - The edges are lit in **blue** here, in green in the older photo: the light changes, so either is right. The narrow side walls are pale and take the colour.
-- **Two glazed bridges** between the first and second tower and one between the second and third, about two thirds up.
+- **Two glazed bridges** between the first and second tower and one between the second and third, about two thirds up. *Game* since #1287: one in each gap.
 - **At the foot on the left, a white office of six floors** with rows of windows, a dark sloped top floor and a tall white pillar with a screen. In the game the whole block is one low hall with three floors of windows.
 - A row of about ten white flagpoles in front.
 
