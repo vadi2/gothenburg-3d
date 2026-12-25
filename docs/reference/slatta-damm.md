@@ -122,6 +122,16 @@ x -1335 to -1000, z -3004 to -2642, behind the building market. Outlines from Ov
 
 **Colours:** a photo taken from the air under a blue sky makes grey sheet look bluish, and the game's own sky adds the same blue once more. The roofs are therefore greyer in the code than the pixels are.
 
+## Both sides of Tuvevägen farther north
+x -2000 to -1000, z -3450 to -3004: 160 houses in place of boxes (`pipeline/beyond_edge.py`, strip `tuvevagen`). Outlines from Overture Maps, heights and lower parts from the city's survey, everything on the roofs and in the yards off the aerial photo of 2025.
+- **Works:** 38 looks in `src/buildings/districts/tuvevagen-works.js`. West of the road a builders' yard, a workshop of two wings and a dealer in machines with a low office under a folded roof. East of it a shop with an annexe the map lacks, a hall 100 m long with a red north end, four low houses behind it. By the slanting street a brick goods station, a depot with containers up to three high, and seven long workshops.
+- **A shell of bare concrete** at -1425,-3017: walls and a floor without a roof, one floor high, rubble round it. The survey has no roof there; the 3 m are a guess, and the game closes it with a flat roof.
+- **Nineteen outlines left out** (`GONE`): containers, heaps, lorries and parked goods the map took for houses. **Ten houses added** (`pipeline/missing_houses.json`): the annexe, a villa at -1742,-3323, garages and sheds, all with a roof in the survey.
+- **Yards:** `src/yards/tuvevagen-works-yard.js` (284 cars, 522 containers, skips, packs), asphalt in `pipeline/asphalt_yards.py`. No bays are painted there. Machines of the dealer are drawn as skips.
+- **Villas** on the rock: walls by the game's own rule. For 18 houses the shape of the roof is read off the photo (`tuvevagen-villas.js`). The red villa on the wooded hill at -1275,-3086 has a turret, which is not built.
+- **The photo leans both ways here:** up to z about -3280 roofs lie north of their walls (3 m at a height of 5 to 10 m), beyond that south of them (3 m at 10 m). The fourth value in `HALLS` puts that right.
+- **Guessed:** walls other than the southern ones, doors, gates and windows.
+
 ## The works in the east, two slabs, the pre-school and the filling station
 Off the city's aerial photo of 2025, in `src/buildings/districts/slatta-damm-works.js` and `src/yards/slatta-damm-play.js`:
 

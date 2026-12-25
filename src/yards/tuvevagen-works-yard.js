@@ -2,7 +2,7 @@
 // Where things stand is seen; how high containers are stacked is read off their shadows, and what lies in the heaps and packs is a guess. Some lorries, trailers and machines are left out or drawn as containers.
 
 /** Yards in which features/terrain-yards.js invents nothing, and the goods that stand there instead: both as in brunnsbo-works.js. */
-export const WORKS = [[-1604, -3270, -1500, -3270, -1500, -3056, -1610, -3075], [-1460, -3450, -1370, -3450, -1370, -3180, -1390, -3040, -1460, -3040], [-1250, -3390, -1000, -3420, -1000, -3004, -1250, -3004]];
+export const WORKS = [[-1604, -3270, -1500, -3270, -1500, -3056, -1610, -3075], [-1460, -3450, -1370, -3450, -1370, -3180, -1385, -3040, -1385, -2985, -1460, -2985], [-1250, -3390, -1000, -3420, -1000, -3004, -1250, -3004]];
 
 const EAST = Math.PI / 2; // lies from west to east, else from north to south
 export const GOODS = [
