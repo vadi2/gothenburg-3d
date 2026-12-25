@@ -9,6 +9,7 @@ import data from './boats.data.json';
 import { CLEAR } from '../core/tall-fog.js';
 import { SLABS } from '../bridges/moat.js';
 import { CANAL_BOATS } from '../landmarks/rosenlund-canal.js';
+import { onNewEdge } from '../landmarks/flood-wall.js';
 import { atTourBoats } from '../landmarks/moat-boat.js';
 import { byBooms } from '../bridges/dock-booms.js';
 import { byPlanks } from '../bridges/plank-shore.js';
@@ -63,7 +64,7 @@ export default {
         dummy.updateMatrix();
         const a = dummy.matrix.elements, from = beam * 0.2, to = beam / 2 + 0.95;
         const px = boat.x + to * a[0], pz = boat.z + to * a[2], pier = ctx.bridges?.pierAt?.(px, pz) ?? null; // a pier has no granite edge
-        const shore = pier ?? Math.max(level + 0.2, ctx.heightAt(px + 0.3 * a[0], pz + 0.3 * a[2]) + (moatSide(px, pz) === 'wall' ? SLABS : QUAY));
+        const shore = pier ?? Math.max(level + 0.2, ctx.heightAt(px + 0.3 * a[0], pz + 0.3 * a[2]) + (moatSide(px, pz) === 'wall' ? SLABS : onNewEdge(px - 0.35 * a[0], pz - 0.35 * a[2]) ? 0.01 : QUAY)); // Packhuskajen's edge lies flush
         for (const end of [-1, 1]) {
           const ox = end * len * 0.51 * a[8], oz = end * len * 0.51 * a[10];
           posts.push({ matrix: new THREE.Matrix4().makeTranslation(px + ox, shore, pz + oz), x: px, z: pz, tint: WHITE });
