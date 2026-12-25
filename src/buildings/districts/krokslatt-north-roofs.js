@@ -10,9 +10,22 @@ export const LOOKS = {
   eklaSlabTwoTone: twoTone(EKLANDAGATAN.eklaSlab, '#4a4039', [1300, -1e5]),
   eklaSlabPaleTwoTone: twoTone(EKLANDAGATAN.eklaSlabPale, '#4a4039', [1300, -1e5]),
   slopeWhiteDarkTwoTone: twoTone(SLOPE.slopeWhiteDark, '#a8706a', [-1e5, 2278]),
-  eklaRenderTwoTone: twoTone(EKLANDAGATAN.eklaRender, '#a07d78', [-1e5, 1358]),
+  eklaRenderTwoTone: twoTone(EKLANDAGATAN.eklaRender, '#7c6662', [-1e5, 1358]),
+  // The curved rows between Eklandagatan and Södra vägen: brown and dark on the side away from the sun
+  eklaRenderPink: twoTone(EKLANDAGATAN.eklaRender, '#986060', [-1e5, 1383]),
+  eklaRenderPeach: twoTone(EKLANDAGATAN.eklaRender, '#a8785c', [1263, 1e5]),
+  eklaRenderGrey: twoTone(EKLANDAGATAN.eklaRender, '#807874', [1287, 1e5]),
+  // South of the court in the block that ends in a point: dark to the court, with the two attics of TOPS
+  eklaRenderAttics: { ...twoTone(EKLANDAGATAN.eklaRender, '#504a4a', [1261, -1e5]), dormers: 0 },
+  eklaBlockPaleYard: twoTone(EKLANDAGATAN.eklaBlock, '#947870', [1390, 1e5]),
+  eklaBlockPinkYard: twoTone({ ...EKLANDAGATAN.eklaDormers, dormers: 2 }, '#986060', [31400, 1e5]), // 17 degrees east of south, so that the short slope towards the next house is not pink
+  eklaBlockBlueYard: twoTone(EKLANDAGATAN.eklaBlock, '#66727f', [-1e5, 1460]),
+  eklaBlockRedYard: twoTone(EKLANDAGATAN.eklaBlock, '#80423f', [-1e5, 1460]),
 };
-const TWO_TONE = [[1314, 1923], [1304, 1956], [1293, 1990], [1435, 2278], [1262, 1358]];
+// [x, z, look]; without a look: the one the house has, with 'TwoTone' behind its name
+const TWO_TONE = [[1314, 1923], [1304, 1956], [1293, 1990], [1435, 2278], [1262, 1358],
+  [1375, 1757, 'eklaBlockPaleYard'], [1405, 1760, 'eklaBlockPinkYard'], [1201, 1460, 'eklaBlockBlueYard'], [1200, 1440, 'eklaBlockRedYard'], [1202, 1481, 'eklaBlockRedYard'],
+  [1274, 1383, 'eklaRenderPink'], [1263, 1456, 'eklaRenderPeach'], [1287, 1453, 'eklaRenderGrey'], [1261, 1418, 'eklaRenderAttics']];
 
 // Heights of the eaves by the south of Eklandagatan, in dm: the city's base map less the ground beside the house; the map's are up to a floor or two off.
 const HEIGHTS = [
@@ -40,19 +53,35 @@ export const ROOFS = [
   // The row on Södra vägen; one colour for both slopes, though the photo has the garden side redder
   [1322, 1467, '#b88868', 'u@-9:1.2 u@-3:2.4 u@3:2.4 u@9:1.2 d@-8:2.4 d@-2:3.6 d@4:3.6 d@9:2.4'], [1334, 1487, '#a87068', 'u@-7.5:1.2 u@-5:1.2 u@3:1.2 u@6:1.2'],
   [1344, 1506, '#a87870', 'u@-5:1.2 u@4.5:1.2'], [1355, 1524, '#986868', 'u@-8.5:2.4 u@-5:2.4 u@-1.5:2.4 u@3:2.4 u@6.5:2.4 d@-2:7.2 d@7:3.6'], [1364, 1544, '#c09080', 'u@-7:2.4 u@-2:2.4 d@-7:2.4'],
+  [1243, 1498, '#a87850', 'u@6.9:1.4 u@3.4:1.4 u@-1.1:1.4 d@6.9:2.4'], // the wing behind the corner of the eastern row
+  // Eklandagatan's western row: orange and brown to the street
+  [1201, 1460, '#b07850', 'd@7.6:1.4 d@3.3:1.4 d@-0.8:1.4 d@-5.3:1.4 d@-8.6:1.4'], [1200, 1440, '#b08468', 'd@7.1:1.4 d@1.6:1.4 d@-3.4:1.4 d@-8.4:1.4'],
+  [1202, 1481, '#b08468', 'd@3.8:1.4 d@-0.7:1.4 d@-4.7:1.4'],
   // The eastern row of Eklandagatan's second block: wide attics to the yard, dormers to the street in the last house
   [1422, 1781, '#b88060', 'd@-7:5 d@-2:2.4'], [1431, 1800, '#b88060', 'd@-5:5 d@0:2.4'], [1438, 1817, '#b87068', 'd@2:11.4 d@-6.3:2.8 u@-4.7:1.4 u@-1.6:1.4 u@2:1.4 u@6.2:1.4'],
+  // The southern row of that block: wide attics to the yard, four narrow dormers a house to the street
+  [1406, 1857, '#b88060', 'u@-4:9 u@3.9:5 d@-6.1:1.4 d@-2.3:1.4 d@1.8:1.4 d@5.6:1.4'],
+  [1424, 1848, '#b88060', 'u@-5.4:5 u@-0.8:3.6 u@4.8:7 d@-7.4:1.4 d@-3.2:1.4 d@1.2:1.4 d@4.7:1.4'],
+  // Its northern row and the bend: dark to the street, pink to the yard
+  [1375, 1757, '#685c54', 'u@3.7:2.4 u@8.4:2.4'], [1405, 1760, '#6c4c44'],
   [1249, 1330, '#7c8284'], // a low hut by the point, in shadow on the photo: the colour is a guess
+  [1274, 1383, '#74584c'], [1263, 1456, '#5c4a40'], [1287, 1453, '#504c4a'],
   [1262, 1358, '#c08050'], // the east side of the block that ends in a point: orange to the street, mauve to the court
   // Slabs and flats further down
   [1422, 1911, '#d8d8d8'], [1458, 1952, '#d8d8d0'],
   [1567, 1896, '#c08a68', 'Hip u@-24:1.2 u@-20:1.2 u@-16:1.2 u@-12:1.2 u@-8:1.2 u@-4:1.2 d@-21:1.2 d@-13:1.2 d@-5:1.2 u@6:1.2 d@14:1.2'],
   [1463, 1707, '#b07c60', 'Hip U@-32:4.5 U@-18:4 U@-1:4 U@16:4 D@-25:6 D@-14:6 D@2:5 D@18:5 D@35:5'],
   [1427, 1726, '#d0a080'], [1563, 2007, '#b88878'], [1543, 2017, '#c89880'], [1582, 2048, '#887068'],
+  [1630, 2011, '#8d9694'], // the shops in front of the two long houses
   [1487, 2197, '#807070'], // beside the common house of Olofshöjd, brown as that
 ];
 
-/** Sets roofs and heights; it goes after the tables that give the houses their looks. Returns 0: they are counted there. */
+// [x, z of the middle of the house, attics as in slope-works.js]; such a house gets no chimneys by chance, and the photo shows none on this one
+const TOPS = [
+  [1261, 1418, [{ kind: 'box', w: 9, d: 4.6, col: '#5f9a86', at: [1263, 1413] }, { kind: 'box', w: 4, d: 3.4, col: '#8a6468', at: [1252.4, 1413.7] }]],
+];
+
+/** Sets roofs, attics and heights; it goes after the tables that give the houses their looks. Returns 0: they are counted there. */
 export function settle(buildings) {
   const roofs = new Map(ROOFS.map(([x, z, ...roof]) => [`${x},${z}`, roof]));
   for (const b of buildings) {
@@ -60,7 +89,11 @@ export function settle(buildings) {
     if (x < 1150 || x > 2020 || z < 1300 || z > 2310) continue;
     const height = houseAt(HEIGHTS, ring)?.[2], roof = roofs.get(`${Math.round(x)},${Math.round(z)}`);
     if (height && b.g) b.h = b.e = height; // both: see isMeasured()
-    if (LOOKS[`${b.look}TwoTone`] && houseAt(TWO_TONE, ring)) b.look += 'TwoTone';
+    const second = houseAt(TWO_TONE, ring);
+    if (second?.[2]) b.look = second[2];
+    else if (second && LOOKS[`${b.look}TwoTone`]) b.look += 'TwoTone';
+    const tops = houseAt(TOPS, ring)?.[2];
+    if (tops) b.tops = tops;
     if (!roof) continue;
     const [colour, gables] = roof;
     b.rc = colour;
