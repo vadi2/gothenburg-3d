@@ -109,7 +109,7 @@ function dress(p, f, drop, i, e) {
   const F = front(f, e), P = on(e), corner = e.len < 4 && !(i in FRONTS), side = !corner && !(i in FRONTS), list = corner ? [[e.len / 2, 'wide']] : side ? [[e.len / 2, 'slit']] : FRONTS[i], gaps = [], holes = [], gabled = corner ? [[0, e.len]] : [];
   const o = { frame: RED, bar: SASH, fw: 0.17, out: 0.045, depth: 0.18, lit: 0.4, arch: 0.12 };
   const win = (t, y, w, h, n) => { if (y < HALF && y + h > HALF) holes.push([t - w / 2 - 0.17, t + w / 2 + 0.17]); F.window(t, y, w, h, { ...o, bars: [n, 0] }); panes(f, e, t, y, w, h); F.block(t, w + 0.36, y - 0.19, y - 0.02, 0.1, STONE); };
-  const cellar = (t) => { const y = Math.max(0.45, p.ground(...at(e, t)) + 0.3); if (y < 0.72) F.window(t, y, 0.5, 1.12 - y, { frame: STONE, fw: 0.05, out: 0.09, bars: [0, 0], glass: DARK, depth: 0.05 }); };
+  const cellar = (t) => { const y = Math.max(0.45, p.ground(...at(e, t)) + 0.3); if (y < 0.72) F.window(t, y, 0.5, 1.12 - y, { frame: STONE, fw: 0.05, out: 0.09, bar: SASH, bars: [1, 0], thick: 0.02, lit: 0.1, depth: 0.05 }); };
   wall(f, e, -drop, FOOT, STONE); wall(f, e, FOOT, HALF, RED); wall(f, e, HALF, FRIEZE, OCHRE); wall(f, e, FRIEZE, EAVE, RED);
   ledge(f, e, FOOT - 0.14, FOOT, 0.09, STONE);
   const w0 = corner ? 0.3 : 0.42; for (const t of [w0 / 2, e.len - w0 / 2]) F.block(t, w0, HALF, FRIEZE, 0.035, RED);
@@ -218,7 +218,7 @@ function majoren(p, f, drop) {
       const way = i === 0 && t === 11.4;
       if (way) { door(p, F, t, 1.3, 3.9, { frame: YELLOW, fw: 0.24, glass: OAK, bar: OAK, arch: 0.5 }); }
       for (const y of way ? SILL.slice(1) : SILL) window(F, t, y, street ? 1.2 : 1.1);
-      const g = p.ground(...at(e, t)); if (!way && g < 0.4) F.window(t, Math.max(0.7, g + 0.45), 0.55, 0.75, { frame: STONE, fw: 0.08, out: 0.05, bars: [0, 0], glass: DARK, depth: 0.05 });
+      const g = p.ground(...at(e, t)); if (!way && g < 0.4) F.window(t, Math.max(0.7, g + 0.45), 0.55, 0.75, { frame: STONE, fw: 0.08, out: 0.05, bar: SASH, bars: [1, 0], thick: 0.02, lit: 0.1, depth: 0.05 });
     }
     stripes(F, levels); if (street && e.len > 15) { const [a, b] = i === 2 ? [7.4, 22.6] : i === 0 ? [6.8, 13.2] : [4, 13.2]; for (const t of [a, b]) diamond(e, t, 9.7); }
     F.brackets(TOP - 0.55, TOP - 0.38, 0.4, 0.18, 0.1, YELLOW); ledge(f, e, TOP - 0.38, TOP - 0.2, 0.12, RED); if (e.len > 9) F.drain(e.len - 0.25, -drop, TOP - 0.2, PIPE);
