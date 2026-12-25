@@ -29,6 +29,7 @@ const SECONDS = { // by name, one a line: two branches that each add a test rare
   'bike-share-docks': 115,
   'bike-wheels': 17,
   'bridge-heights': 3,
+  'cars-and-trams': 45,
   cinematic: 99,
   city: 133,
   'city-sense': 130,
