@@ -36,7 +36,7 @@ export const LOOKS = {
   // Four dormers of sheet on each slope.
   grimmeredRowGreen: row('#e6e2d6', { col: '#bccdbd' }),
   grimmeredRowRed: row('#e6e2d6', { col: '#ad5140' }),
-  grimmeredBrickRow: brickRow([-3497.6, 3652.4], [-3501.1, 3701.4], [0.085, 0.223, 0.368, 0.507, 0.643, 0.786, 0.926], [0.896, 0.758, 0.613, 0.474, 0.338, 0.195, 0.055], { solar: { parts: [[1, 0, 0.31, 0.43, 0.06, 0.78]] } }),
+  grimmeredBrickRow: brickRow([-3497.6, 3652.4], [-3501.1, 3701.4], [0.085, 0.223, 0.368, 0.507, 0.643, 0.786, 0.926], [0.934, 0.796, 0.651, 0.512, 0.376, 0.233, 0.093], { solar: { parts: [[1, 0, 0.31, 0.43, 0.06, 0.78]] } }),
   // Homes in a T round small gardens under low ridges of grey sheet. Their walls are hardly seen from above: a guess.
   grimmeredAtrium: { style: LAMELLA, walls: ['#a8735d'], brick: 1, plain: 1, roof: 'gabled', wings: 1, pitch: 0.14, sheet: '#667078', stack: 0, lights: 0 },
   // The low stores by the fourth row of brick, their doors away from it. Planks: a guess.
