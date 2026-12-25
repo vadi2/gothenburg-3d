@@ -34,7 +34,7 @@ COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along th
 WIDE, PART, STEP = 1500, 200, 3  # m2: houses that may be cut, and the smallest part; m between the roofs of two parts
 APART = {(4846.9, -786.7): 100, (4196.1, -2598.6): 150, (4376.6, -2892.2): 60}  # x, z and smallest part, m2: cut whatever the heights, because the photo shows another roof on each: the school, with a wing under tiles between two flat ones; the works with saw teeth and a low wing; two stables at Kviberg under one outline
 SHED = 400  # m2: a smaller house that nobody measured and the map has no word for is taken for a shed or a row of garages
-GONE = [(4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (4860.4, -1519), (5538.4, -1453.9), (5350.8, -876.5),  # x, z: not there in the photo: an old wing of the hospital, a patch of ground by the school, sheds that made way for lawn, bays and a building site
+GONE = [(4132.4, -2658.7), (4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (4860.4, -1519), (5538.4, -1453.9), (5350.8, -876.5),  # x, z: not there in the photo: an old wing of the hospital, a patch of ground by the school, sheds that made way for lawn, bays and a building site
         (5066.2, -542.9), (5066, -544.6),  # the water tower: src/features/bjorkekarr-tower.js
         (3774.5, -2269.6),  # a shed by the railway where cars are parked
         (4764.7, -757.2),  # Björkekärrs kyrka, one outline for five roofs: in ADDED
@@ -57,6 +57,7 @@ ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärr
          [[50035, 14678, 50036, 14586, 50453, 14586, 50450, 14678]],  # outlines as in the file: in the photo, but not in the map; the long low house north of the children's hospital
          [[51119, 13117, 51119, 13001, 51188, 13001, 51184, 12715, 51438, 12711, 51438, 12687, 51552, 12685, 51557, 13112], [51303, 12998, 51441, 12998, 51439, 12824, 51301, 12826]],  # the one round a yard south-east of it, off the base map
          [[50923, 12995, 51045, 12995, 51045, 12905, 50923, 12905]],  # and the dark one beside its western end, not on the base map either
+         [[41379, 26545, 41409, 26558, 41506, 26334, 41474, 26317]],  # a long white shed at the works by Säveån, where a house on the map is gone
          [[39801, 25070, 39947, 24974, 39899, 24913, 39755, 24995]],  # a new hall by the siding west of the heating plant
          [[39819, 31152, 39940, 31164, 39969, 30891, 39850, 30878]], [[39664, 30950, 39839, 30969, 39851, 30856, 39676, 30838]],  # a house at the barracks, one part under tiles and one under felt
          [[37691, 34129, 37837, 34133, 37856, 33394, 37709, 33390]], [[37667, 34105, 37692, 34105, 37709, 33408, 37685, 33407]],

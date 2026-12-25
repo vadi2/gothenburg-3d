@@ -26,6 +26,9 @@ const row = (wall, more) => ({ style: WOOD, walls: [wall], roof: 'gabled', tiles
 const low = (wall) => ({ style: LAMELLA, walls: [wall], roof: 'flat', felt: '#4e595f', fresh: 1, plain: 1, noPlant: 1 });
 const shop = (wall, felt) => ({ style: MODERN, walls: [wall], roof: 'flat', felt });
 
+/** A house of boards, two storeys, with its own roof. */
+const villa = (wall, felt, roof = 'gabled') => ({ style: WOOD, walls: [wall], roof, tiles: 1, felt, pitch: 0.45, plain: 1 });
+
 /** The small houses of the barracks: red brick, sheet or tiles. The large ones are models: src/features/kviberg-barracks.js. */
 const barracks = (more) => ({ style: LAMELLA, walls: ['#7f4637'], brick: 1, roof: 'hipped', tiles: 1, sheet: '#3d4347', pitch: 0.7, plain: 1, ...more });
 
@@ -73,6 +76,15 @@ export const { LOOKS, named: HOUSES } = nameLooks('kviberg', [
   ...all({ ...barracks({ pitch: 0.8 }), sheet: undefined, felt: '#b4674b' }, [[3981.2, -3140.6]]), [3989.4, -3102.1, { style: WOOD, walls: ['#9c4b3c'], roof: 'gabled', tiles: 1, felt: '#b4674b', pitch: 0.6 }], [3975.8, -3090.4, { style: WOOD, walls: ['#9c4b3c'], roof: 'gabled', tiles: 1, sheet: '#5a5f60', pitch: 0.35 }],
   [4000.7, -3273.7, flat('#8d8f88', '#6b6144')], [4054.6, -3132.8, { style: MODERN, walls: ['#b98a5a'], roof: 'flat', felt: '#69757c', noPlant: 1 }], [4214.6, -3144.7, { style: MODERN, walls: ['#d5d6d2'], roof: 'flat', felt: '#b9c2c8', noPlant: 1 }],
   [4334.6, -3184.8, { style: MODERN, walls: ['#8f5c4a'], brick: 1, roof: 'flat', felt: '#59656d', noPlant: 1 }], [4341.4, -3253.6, flat('#8f5c4a', '#515a66')],
+  // The landeri at Kvibergsnäs, of about 1800: boards under old tiles, the main house towards the river with its two wings before it, and its store
+  [4417.7, -2829.6, { ...villa('#e6dcb8', '#b5583f', 'hipped'), pitch: 0.55 }], [4398.8, -2850.2, villa('#e6dcb8', '#a8654a')], [4420.9, -2855.8, villa('#e6dcb8', '#8b5a45')], [4441.4, -2846.9, villa('#9c4b3c', '#a8683f')],
+  // The first villas of Utby, each under the roof of the photo
+  [4442.3, -3018.8, villa('#e3e2dc', '#454a4f')], [4488.8, -3020.4, villa('#dcd3bb', '#c4754c')], [4442.8, -2992.1, villa('#d8cba8', '#87604f')], [4488.6, -2998.3, villa('#e3e2dc', '#7a695e')],
+  [4490.6, -2976.3, villa('#e3e2dc', '#cbd6d6')], [4443.8, -2966.2, villa('#dcd3bb', '#6f8a94')], [4491.7, -2954.7, villa('#d8cba8', '#605b57')], [4448.1, -2940.8, villa('#e3e2dc', '#7b7068')],
+  [4493.4, -2932.1, villa('#e3e2dc', '#3f4447')], [4459.4, -2913.6, villa('#c9a45a', '#57534f')], [4478.1, -2883.3, villa('#dcd3bb', '#5f5b55')], [4499.3, -2858.7, villa('#d8cba8', '#a88b78', 'hipped')],
+  [4486.6, -2736.3, flat('#8d979c', '#8b9294')], [4144.3, -2643.8, flat('#dfe2e0', '#e2e5e3')],
+  // Sheds of the estate, for bicycles and bins, with plants on their roofs
+  ...all(flat('#6b5a4c', '#6e6046'), [[4067.4, -3004.3], [4096.5, -2942.1], [4087.8, -2985.3], [4102.5, -2909.2], [3997.4, -2890.7], [3954.5, -2814.6], [3897.3, -2901.5], [3923.5, -2884.3], [3997.6, -2970.9], [3973.6, -3011.8], [4032.7, -2956.1], [4040.6, -2921.2], [4015.3, -2920.3], [4045.1, -2888.8], [3855.7, -2930.4], [3916.3, -2815.4], [3904.6, -2881.8], [3879.2, -2937.9], [3884.3, -2939.3], [4257.2, -2919.3]]),
   ...['gabled', 'hipped'].map((roof, i) => [...[[4368.4, -2880.6], [4379.4, -2894]][i], { style: WOOD, walls: ['#9c4b3c'], roof, tiles: 1, sheet: '#5e5e58', pitch: 0.4 }]),
   // The stables north of them, brick like the barracks: a high middle between two low sides, and what is built against two of them
   ...all(barracks({ roof: 'gabled', pitch: 0.6 }), [[3777.4, -3376.2], [3843.1, -3378.1], [3908.1, -3380]]).map((h) => [...h, 52, 1]),
