@@ -21,7 +21,7 @@ for n in ('LeftUpLeg','RightUpLeg','LeftLeg','RightLeg','LeftArm','RightArm','Le
     b.keyframe_insert('rotation_quaternion',frame=FR)
 s.frame_set(1)
 def active(o): bpy.ops.object.select_all(action='DESELECT');o.select_set(True);bpy.context.view_layer.objects.active=o
-LOOSE,before={},{}
+LOOSE={} # garment: its buttons, the points of each, the cloth before it falls
 # collider: the whole body without helpers
 col=body.copy();col.data=body.data.copy();col.name='collider';s.collection.objects.link(col)
 for m in list(col.modifiers):
@@ -56,9 +56,9 @@ m=col.modifiers.new('flat','SMOOTH');m.factor=.5;m.iterations=30;m.vertex_group=
 # what hangs over the trousers falls on a smooth shape around them: their belt loops and pockets would catch it
 legs=[O['Human.'+n] for n in P if any(k in n for k in ('jeans','pants','trousers'))];over=any((c or {}).get('hem')!=1 for n,c in P.items() if O['Human.'+n] not in legs)
 if over:
-    dg=bpy.context.evaluated_depsgraph_get();e=col.evaluated_get(dg);T=[BVHTree.FromObject(t,dg) for t in legs];g=col.vertex_groups.new(name='WIDE');far=.06
+    dg=bpy.context.evaluated_depsgraph_get();e=col.evaluated_get(dg);T=[BVHTree.FromObject(t,dg) for t in legs];g=col.vertex_groups.new(name='WIDE');far=.06;arm={x.index for x in col.vertex_groups if 'Arm' in x.name or 'Hand' in x.name}
     for v in e.data.vertices:
-        if v.index>=13380 or any('Arm' in n or 'Hand' in n for n in (col.vertex_groups[x.group].name for x in v.groups if x.weight>.1)): continue
+        if v.index>=13380 or any(x.group in arm and x.weight>.1 for x in v.groups): continue
         out_=0
         for t in T:
             p=v.co.copy();left=far
@@ -72,12 +72,14 @@ if over:
 col.modifiers.new('c','COLLISION');col.collision.thickness_outer=.004;col.collision.cloth_friction=8;col.hide_render=True
 for n,c in P.items():
     o=O['Human.'+n];active(o)
-    if not c and over: # not cloth, but it hangs over the trousers all the same
-        if o not in legs:
-            g=o.vertex_groups.new(name='OVER');waist=max(v.co.z for t in legs for v in t.data.vertices);[g.add([v.index],min(1,(waist+.04-v.co.z)/.04),'REPLACE') for v in o.data.vertices if v.co.z<waist+.04]
+    if not c:
+        if not over: o.modifiers.new('c','COLLISION');o.collision.thickness_outer=.005;o.collision.cloth_friction=6
+        elif o not in legs: # not cloth, but it hangs over the trousers all the same
+            g=o.vertex_groups.new(name='OVER');top=max(v.co.z for t in legs for v in t.data.vertices)+.04
+            for v in o.data.vertices:
+                if v.co.z<top: g.add([v.index],min(1,(top-v.co.z)/.04),'REPLACE')
             m=o.modifiers.new('over','SHRINKWRAP');m.target=col;m.offset=.004;m.wrap_method='NEAREST_SURFACEPOINT';m.wrap_mode='OUTSIDE';m.vertex_group='OVER'
         continue
-    if not c: o.modifiers.new('c','COLLISION');o.collision.thickness_outer=.005;o.collision.cloth_friction=6;continue
     for m in list(o.modifiers):
         if m.type=='SUBSURF': o.modifiers.remove(m)
     bm=bmesh.new();bm.from_mesh(o.data);bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=.0004)
@@ -93,10 +95,9 @@ for n,c in P.items():
         isl.append(il)
     print(n,'islands',sorted(map(len,isl))[-8:]);big=max(map(len,isl));small=[il for il in isl if len(il)<big*.3]
     if small and c.get('buttons'): # they are no cloth: each goes along with the cloth it sits on
-        for v in bm.verts: v.select=False
         bm.verts.index_update();ids=[[v.index for v in il] for il in small];bm.to_mesh(o.data);lo=o.copy();lo.data=o.data.copy();LOOSE[n]=(lo,ids)
     bmesh.ops.delete(bm,geom=[v for il in small for v in il],context='VERTS');bm.to_mesh(o.data);bm.free()
-    if n in LOOSE: before[n]=np.array([v.co[:] for v in o.data.vertices])
+    if n in LOOSE: LOOSE[n]+=(np.array([v.co[:] for v in o.data.vertices]),)
     m=o.modifiers.new('sub','SUBSURF');m.levels=1;bpy.ops.object.modifier_move_to_index(modifier='sub',index=0);bpy.ops.object.modifier_apply(modifier='sub')
     if 'long' in c: # a shirt that ends above the waistband gets longer
         low=min(v.co.z for v in o.data.vertices)
@@ -141,14 +142,14 @@ def buttons(k,lo,ids,was):
         u,_,v=np.linalg.svd((a-a.mean(0)).T@(b-b.mean(0)));R=v.T@np.diag([1,1,np.sign(np.linalg.det(v.T@u.T))])@u.T # how the cloth there turned
         for i,p in zip(il,(P0-a.mean(0))@R.T+b.mean(0)): bm.verts[i].co=p
     keep={i for il in ids for i in il};bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.index not in keep],context='VERTS');bm.to_mesh(lo.data);bm.free()
-    for m in list(lo.modifiers): lo.modifiers.remove(m)
-    s.collection.objects.link(lo);lo.matrix_world=k.matrix_world;bpy.ops.object.select_all(action='DESELECT');lo.select_set(True);k.select_set(True);bpy.context.view_layer.objects.active=k;bpy.ops.object.join()
+    lo.modifiers.clear();s.collection.objects.link(lo);lo.matrix_world=k.matrix_world
+    active(k);lo.select_set(True);bpy.ops.object.join()
 # freeze and render
 dg=bpy.context.evaluated_depsgraph_get()
 for n,c in P.items():
     o=O['Human.'+n];me=bpy.data.meshes.new_from_object(o.evaluated_get(dg));k=bpy.data.objects.new(n+'-drape',me);k.matrix_world=o.matrix_world;[k.vertex_groups.new(name=x.name) for x in o.vertex_groups if x.name not in k.vertex_groups];s.collection.objects.link(k);o.hide_render=True
     for p in me.polygons:p.use_smooth=True
-    if n in LOOSE: buttons(k,*LOOSE[n],before[n])
+    if n in LOOSE: buttons(k,*LOOSE[n])
     if c: hem(me)
     for m in me.materials: m.use_backface_culling=False
     su=k.modifiers.new('fine','SUBSURF');su.levels=su.render_levels=1

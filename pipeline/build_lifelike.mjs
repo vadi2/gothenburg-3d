@@ -43,8 +43,9 @@ for (const b of bones) b.M = b.Q.clone();
 // the movements call standing (the average of the idle clips) is, for them, how they were modelled.
 const moves = await new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }).read(`${OUT}/moves.glb`);
 const standing = (bone) => {
-  const sum = new THREE.Vector4(), q = [], v = new THREE.Vector4();
-  for (const a of moves.getRoot().listAnimations()) if (a.getName().startsWith(`${sex}_idle`)) for (const c of a.listChannels()) if (c.getTargetNode().getName() === bone && c.getTargetPath() === 'rotation') {
+  const sum = new THREE.Vector4(), q = [], v = new THREE.Vector4(), idle = moves.getRoot().listAnimations().filter((a) => a.getName().startsWith(`${sex}_idle`));
+  for (const c of idle.flatMap((a) => a.listChannels())) {
+    if (c.getTargetNode().getName() !== bone || c.getTargetPath() !== 'rotation') continue;
     const turns = c.getSampler().getOutput();
     for (let i = 0; i < turns.getCount(); i++) { v.fromArray(turns.getElement(i, q)); sum.addScaledVector(v, (v.dot(sum) < 0 ? -1 : 1) / turns.getCount()); }
   }
@@ -119,15 +120,15 @@ await doc.transform(reorder({ encoder: MeshoptEncoder }), quantize({ pattern: /^
 doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
 await new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantization, EXTTextureWebP]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }).write(`${OUT}/${name}.glb`, doc);
 
-// ---------- Average colours, for the simple figure in the distance.
-const spots = { top: [100, 100, 1080, 1080], legs: [1400, 400, 500, 800], skin: [2350, 300, 300, 400], hair: [2200, 1100, 700, 500] }, hex = {};
+// ---------- Average colours, for the simple figure in the distance. The skin: nose and cheeks beside it, for hair puts its shade on all around them.
+const spots = { top: [100, 100, 1080, 1080], legs: [1400, 400, 500, 800], skin: [2490, 440, 60, 150], hair: [2200, 1100, 700, 500] }, hex = {};
 for (const [k, [left, top, width, height]] of Object.entries(spots)) {
   const { data } = await sharp(`${DIR}/colour.png`).ensureAlpha().extract({ left, top, width, height }).resize(64, 64).raw().toBuffer({ resolveWithObject: true }), s = [[], [], []];
   for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200) for (let c = 0; c < 3; c++) s[c].push(data[i + c]);
   hex[k] = '#' + s.map((l) => l.sort((a, b) => a - b)[l.length >> 1].toString(16).padStart(2, '0')).join('');
 }
 // The hip height of a movement is scaled by leg: a little more of it puts the soles, not the bare feet, on the ground.
-const leg = at('_L_Calf').lt.length() + at('_L_Foot').lt.length(), file = `${OUT}/people.json`, list = JSON.parse(fs.readFileSync(file)), me = { name, ...hex, sex, child: false, tall: +tall.toFixed(3), leg: +(leg - low * 0.9).toFixed(4), fine: true };
+const leg = at('_L_Calf').lt.length() + at('_L_Foot').lt.length(), file = `${OUT}/people.json`, list = JSON.parse(fs.readFileSync(file)), me = { name, ...hex, sex, child: false, tall: +tall.toFixed(3), leg: +(leg - low * 0.9).toFixed(4), fine: true, ...(info.bare && { bare: true }) };
 const i = list.people.findIndex((p) => p.name === name); if (i < 0) list.people.push(me); else list.people[i] = me;
 fs.writeFileSync(file, JSON.stringify(list, null, 1) + '\n');
 console.log(name, 'triangles', count.join('/'), 'tall', tall.toFixed(3), 'low', low.toFixed(3), 'leg', leg.toFixed(3), Math.round(fs.statSync(`${OUT}/${name}.glb`).size / 1024), 'KB', hex);

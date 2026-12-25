@@ -147,22 +147,23 @@ def paste(img, spot, window=(0, 0, 1, 1), on=None, box=Image.LANCZOS):
     x, y, w, h = SPOT[spot]; a, b = img.size; u0, v0, u1, v1 = window
     (on or colour).paste(img.crop((int(u0 * a), int((1 - v1) * b), int(u1 * a), int((1 - v0) * b))).resize((w, h), box), (x, y))
 
-def under(P, T):
+def under(P, S, T, U):
     """Which triangles of the trousers stay: not those covered by what hangs over them, which would shine through where it lies close."""
-    _, Q, _, K, _, _ = next(p for p in parts if p[0] == 'top'); top = BVHTree.FromPolygons(posed['top'].tolist(), K.tolist()); mid = P[:, :2].mean(0); hid = np.zeros(len(P), bool)
+    P = posed['legs']; K = next(p[3] for p in parts if p[0] == 'top'); top = BVHTree.FromPolygons(posed['top'].tolist(), K.tolist()); mid = P[:, :2].mean(0); hid = np.zeros(len(P), bool)
     for i, p in enumerate(P):
         way = Vector((*(p[:2] - mid), 0)).normalized(); hid[i] = all(top.ray_cast(Vector(p) - way * .035 - Vector((0, 0, low)), way, .1)[0] for low in (0, .012, .025))
     return ~hid[T].all(1)
-drapes = sorted((o for o in O if o.name.endswith('-drape')), key=lambda o: any(k in o.name for k in ('jean', 'pants', 'trouser'))) # the top first
+trousers = lambda o: any(k in o.name for k in ('jean', 'pants', 'trouser'))
+drapes = sorted((o for o in O if o.name.endswith('-drape')), key=trousers) # the top first
 tucked = any(c and c.get('hem') == 1 for c in CAST[who]['drape'].values())
 for o in drapes:
     for m in list(o.modifiers): o.modifiers.remove(m)
-    trousers = any(k in o.name for k in ('jean', 'pants', 'trouser')); spot = 'legs' if trousers else 'top'
-    add(o, spot, (lambda P, S, T, U: under(posed['legs'], T)) if trousers and not tucked else None); c, n = cloth(o, spot); paste(c.convert('RGBA'), spot)
+    spot = 'legs' if trousers(o) else 'top'
+    add(o, spot, under if spot == 'legs' and not tucked else None); c, n = cloth(o, spot); paste(c.convert('RGBA'), spot)
     if n: paste(mend(picture(n, 'RGB'), spot), spot, on=normal)
 body = O['Human']
 def vest(tint):
-    """A T-shirt under an open collar: the chest of the body itself, a little larger, cut off straight round the neck."""
+    """A T-shirt under an open collar, or the skin there: the chest of the body itself, a little larger, cut off straight round the neck."""
     shown = [m for m in body.modifiers if m.show_viewport and m.type == 'MASK']
     for m in shown: m.show_viewport = False
     me = bpy.data.meshes.new_from_object(body.evaluated_get(bpy.context.evaluated_depsgraph_get()))
@@ -179,7 +180,8 @@ def vest(tint):
     for g in groups:
         if g not in o.vertex_groups: o.vertex_groups.new(name=g)
     add(o, 'vest'); x, y, w, h = SPOT['vest']; colour.paste((*rgb(tint), 255), (x, y, x + w, y + h))
-if 'vest' in more: vest(more['vest'])
+bare = 'bare' in more
+if bare or 'vest' in more: vest(more['skin' if bare else 'vest'])
 skin = [n.image for m in body.data.materials if m for n in nodes(m.node_tree) if n.type == 'TEX_IMAGE' and n.image and n.image.size[0] > 1000]
 skin = next(i for i in skin if not any(k in i.name.lower() for k in ('nrm', 'spec'))); print('skin', skin.name)
 skin = picture(skin, 'RGB'); rough = bumps(skin, .05)
@@ -193,7 +195,8 @@ for o in O:
     # The clear dome over the iris uses an empty corner of the picture: the shine is the shader's work.
     add(o, spot, (lambda P, S, T, U: ~((U[..., 0] > .8) & (U[..., 1] < .2)).all(1)) if spot == 'eyes' else None); c, nn = images(o); p = pale(Image.open(f"{os.environ['PACKS']}/makehuman_system_assets_cc0/eyes/materials/{more['eyes']}_eye.png").convert('RGBA'), .5) if spot == 'eyes' else cloth(o, spot)[0].convert('RGBA') if spot == 'shoes' else picture(c, 'RGBA')
     if spot == 'shoes' and 'plain' in more: # no coloured signs, no names
-        a = np.asarray(p.convert('RGB')).astype(np.float32); a[(a.max(2) - a.min(2)) > 40] = np.median(a[a.min(2) > 150], 0)
+        a = np.asarray(p.convert('RGB')).astype(np.float32); loud = (a.max(2) - a.min(2)) > 40
+        if loud.any(): a[loud] = np.median(a[a.min(2) > 150], 0)
         for u0, v0, u1, v1 in more['plain']: # with soft edges
             h, w = a.shape[:2]; q = slice(int(v0 * h), int(v1 * h)), slice(int(u0 * w), int(u1 * w)); on = Image.new('L', (w, h)); on.paste(255, (q[1].start, q[0].start, q[1].stop, q[0].stop)); on = np.asarray(on.filter(ImageFilter.GaussianBlur(w / 200)))[..., None] / 255
             a = a * (1 - on) + np.median(a[q].reshape(-1, 3), 0) * on
@@ -276,13 +279,14 @@ for o in all_: o.select_set(True)
 bpy.context.view_layer.objects.active = all_[0]; bpy.ops.object.bake(type='AO', margin=8, use_clear=False)
 a = np.empty(W * H, np.float32); shade.pixels.foreach_get(a); a = Image.fromarray(np.uint8(np.clip(a.reshape(H // 2, W // 2, 4)[::-1, :, 0], 0, 1) * 255)); a.save(out + '/shade.png')
 a = np.asarray(a.filter(ImageFilter.GaussianBlur(1)).resize((W, H), Image.BICUBIC)).astype(np.float32)[..., None] / 255; k = np.ones((H, W, 3), np.float32)
+x, y, w, h = SPOT['top']; a[y:y + h, x:x + w] = np.maximum(a[y:y + h, x:x + w], .5) # who sits lifts the arms: no black stain beside the chest then
 for spot in SPOT: # light goes through skin: its shade is red and weak
-    x, y, w, h = SPOT[spot]; k[y:y + h, x:x + w] = (.35, .55, .6) if spot in SKIN else (.5, .5, .5) if spot in ('hair', 'eyes') else 0 if spot in ('lashes', 'brows') else (.7, .7, .7)
+    x, y, w, h = SPOT[spot]; k[y:y + h, x:x + w] = (.35, .55, .6) if spot in SKIN or spot == 'vest' and bare else (.5, .5, .5) if spot in ('hair', 'eyes') else 0 if spot in ('lashes', 'brows') else (.7, .7, .7)
 c = np.asarray(colour).astype(np.float32).copy(); c[..., :3] *= 1 - k * (1 - a); colour = Image.fromarray(np.uint8(np.clip(c, 0, 255)), 'RGBA')
 wipe()
 if 'curls' not in more: strands('combed' in more)
 colour.save(out + '/colour.png'); normal.save(out + '/normal.png')
-info = dict(name=CAST[who]['name'], sex=CAST[who]['sex'], joints=joints, bones=[n.replace('mixamorig:', '') for n in names], parts=[]); data = b''
+info = dict(name=CAST[who]['name'], sex=CAST[who]['sex'], bare=bare, joints=joints, bones=[n.replace('mixamorig:', '') for n in names], parts=[]); data = b''
 for spot, P, S, T, V, F in parts:
     order = np.argsort(-S, 1)[:, :4]; w = np.take_along_axis(S, order, 1); w /= w.sum(1, keepdims=True)
     info['parts'].append(dict(spot=spot, vertices=len(P), triangles=len(T)))
