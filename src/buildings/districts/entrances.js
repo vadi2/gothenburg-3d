@@ -4,7 +4,7 @@ import MAPPED from './entrances-mapped.js';
 import { inside } from '../shapes.js';
 
 const NEAR = 0.8; // m between a mapped door and the wall
-const UNDER = 4.5; // m: a mapped door this near to one under a canopy is that door, and the canopy was measured
+const UNDER = 4.5; // m: the nearest mapped door within this of a canopy is the door under it, and the canopy was measured
 const SHORT = 5; // m of wall: a shorter one often has no room for a door. A house whose doors all are in such walls keeps the ones it had.
 const NO_HOUSE = new Set(['garage', 'shed', 'service']); // these have doors or openings of their own kind
 const STAIRWELLS = new Set(['ltDark', 'ltDarkSolar']); // slabs with a door in every stairwell, of which the map knows only those in one end
@@ -25,9 +25,14 @@ const BY_HAND = [
 
 export const LOOKS = {};
 export function settle(buildings) {
-  const measured = Object.values(CANOPY).flat().map((v) => v / 10), mapped = Object.values(MAPPED).flat().map((v) => v / 10);
-  const doubled = (x, z) => measured.some((v, i) => i % 2 === 0 && Math.hypot(v - x, measured[i + 1] - z) < UNDER);
-  return giveDoors(buildings, [...mapped.filter((_, i) => { const k = i - (i % 2); return !doubled(mapped[k], mapped[k + 1]); }), ...measured, ...BY_HAND.flat()]);
+  const pairs = (lists) => Object.values(lists).flatMap((v) => v.flatMap((_, i) => (i % 2 ? [] : [[v[i] / 10, v[i + 1] / 10]])));
+  const measured = pairs(CANOPY), mapped = new Set(pairs(MAPPED));
+  for (const [x, z] of measured) {
+    let twin = null, least = UNDER;
+    for (const m of mapped) { const far = Math.hypot(m[0] - x, m[1] - z); if (far < least) { least = far; twin = m; } }
+    mapped.delete(twin);
+  }
+  return giveDoors(buildings, [...mapped, ...measured, ...BY_HAND].flat());
 }
 
 /** `doors`: [x, z, x, z, ...] in metres, each on a wall. Every house that gets one has these doors and no others. */

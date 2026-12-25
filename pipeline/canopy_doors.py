@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/canopy_doors.py data-raw/city [DISTRICT ...]    (default: every district that is in the file already)
 
 Source: Baskarta SHP by Göteborgs Stad (CC0), see measure_heights.py, which downloads it: the lines "Skärmtak", each corner with its height above the sea.
-Run after entrances.py. A canopy counts if it touches a house, 1.8 to 4.4 m over the ground. Which ones have a door under them is a guess by these rules:
+The ground's heights end at about x 3870. Doors that are only in entrances-south-east.js are not known here. Run after entrances.py. A canopy counts if it touches a house, 1.8 to 4.4 m over the ground. Which ones have a door under them is a guess by these rules:
   a villa without a door from OpenStreetMap: a canopy up to 10.5 m2 on a side towards a street; of several the smallest, as larger ones are roofs over patios
   flats: canopies up to 3 m2, if each has a mapped door within 4.5 m, which is then moved under it, or if they are lower than 2.9 m: higher ones are over balconies
 """
@@ -27,7 +27,7 @@ SMALL, BESIDE, BALCONY, SURELY = 3, 4.5, 3.9, 2.9  # m2, m, m, m
 
 
 def canopies(raw, reach):
-    """[(outline, height over the ground)] in metres of the game, y north."""
+    """[(outline, height over the ground, None beyond the edge of ground-*.tif)] in metres of the game, y north."""
     ground = np.vstack([M.tifffile.imread(raw / f"ground-{k}.tif") for k in "ns"])
     box = [M.TO_CITY.transform(M.ORIGIN[0] + x / M.M_LON, M.ORIGIN[1] + y / M.M_LAT) for x, y in (reach[:2], reach[2:])]
     for s in shapefile.Reader(str(raw / "byggnad_l.shp"), encoding="utf-8").iterShapeRecords(bbox=(*box[0], *box[1])):
@@ -37,11 +37,10 @@ def canopies(raw, reach):
         lon, lat = M.TO_MAP.transform(e, n)
         rows, cols = ((M.NORTH - n) / M.CELL).astype(int), ((e - M.WEST) / M.CELL).astype(int)
         if rows.min() < 0 or cols.min() < 0 or rows.max() >= len(ground) or cols.max() >= ground.shape[1]:
-            continue
-        yield (shapely.LineString(np.c_[(lon - M.ORIGIN[0]) * M.M_LON, (lat - M.ORIGIN[1]) * M.M_LAT]).convex_hull,
-               float(np.median(s.shape.z) - np.median(ground[rows, cols])))
-
-
+            high = None
+        else:
+            high = float(np.median(s.shape.z) - np.median(ground[rows, cols]))
+        yield shapely.LineString(np.c_[(lon - M.ORIGIN[0]) * M.M_LON, (lat - M.ORIGIN[1]) * M.M_LAT]).convex_hull, high
 
 
 def doors_of(house, kind, found, mapped, streets):
@@ -64,7 +63,8 @@ def doors_of(house, kind, found, mapped, streets):
 
 
 def main(raw, *names):
-    lines = json.loads(FILE.read_text().removeprefix(HEAD).rstrip(";\n")) if FILE.exists() else {}
+    listed = lambda file, head: json.loads(re.sub(r",\s*}", "}", file.read_text().removeprefix(head).rstrip(";\n")))
+    lines = listed(FILE, HEAD) if FILE.exists() else {}
     outlines = [(n, shapely.make_valid(shapely.Polygon(np.reshape([int(v) for v in o.split(",")], (-1, 2)) * [1, -1])))
                 for n, o in re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT / "src/ui/map/districts.js").read_text())]
     if wrong := set(names) - {n for n, _ in outlines}:
@@ -75,12 +75,15 @@ def main(raw, *names):
     houses = np.array([M.outline(b) for b in buildings])
     tree = shapely.STRtree(houses)
     streets = shapely.STRtree([shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10) for s in read("roads") if s["t"] == "road" and s["c"] in STREETS])
-    known = json.loads(re.sub(r",\s*}", "}", MAPPED.read_text().removeprefix(MAPPED_HEAD).rstrip(";\n")))
+    known = listed(MAPPED, MAPPED_HEAD)
     mapped = [shapely.Point(x / 10, -z / 10) for v in known.values() for x, z in np.reshape(v, (-1, 2))]
     for name in names or lines:
         ours = shapely.union_all([o for n, o in outlines if n == name])
-        found = {}
+        found, beyond = {}, 0
         for canopy, high in canopies(pathlib.Path(raw), ours.bounds):
+            if high is None:
+                beyond += ours.contains(canopy.centroid)
+                continue
             if not LOW <= high <= HIGH or not len(near := tree.query(canopy, "dwithin", TOUCH)):
                 continue
             middle = shapely.centroid(canopy)
@@ -90,7 +93,7 @@ def main(raw, *names):
                 found.setdefault(i, []).append((wall.interpolate(wall.project(middle)), high, canopy.area))
         doors = {i: d for i, f in sorted(found.items()) if (d := doors_of(houses[i], buildings[i].get("c"), f, mapped, streets))}
         lines[name] = [round(v) for d in doors.values() for p in d for v in (10 * p.x, -10 * p.y)]
-        print(f"{name}: {len(lines[name]) // 2} doors on {len(doors)} houses, from {sum(map(len, found.values()))} canopies")
+        print(f"{name}: {len(lines[name]) // 2} doors on {len(doors)} houses, from {sum(map(len, found.values()))} canopies" + (f"; {beyond} canopies left out, no ground height there" if beyond else ""))
     FILE.write_text(HEAD + "{\n" + "".join(f"{json.dumps(n, ensure_ascii=False)}: {json.dumps(v, separators=(',', ':'))},\n" for n, v in sorted(lines.items())) + "};\n")
 
 
