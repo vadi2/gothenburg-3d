@@ -129,3 +129,8 @@ The city's survey draws 134 open roofs ("Skärmtak") between z 2900 and 4010 wes
   white sheet. Guess: the white boards below the panes, the floor 0.4 m over the garden, which bay is the door, its steps.
 - **Open roofs on posts**, nineteen, in `pipeline/anggarden-canopies.json`: verandas of villas, a carport, one in the Slottsskogen park, one in the play park. The game draws those under 15 m² with dark felt, also six that are white in the photo.
 - **Left out:** what the photo hides or no longer shows, slivers along eaves, the roofs of tram stops, and what a landmark has already.
+## Botaniska Paviljongen
+The café in the middle of the Botanical Garden (-659,2928), `src/features/landmarks/botanical-pavilion.js`; the map has one outline and one height for it.
+- **Measured** (Baskarta): a hall bent round its yard under one roof that falls from 6.2 m in the north to 3.7 m over the garden; a wing behind it, 4.6 to 3.9 m; an open roof at the western end, 2.6 m over the ground.
+- **Seen** in the aerial photos of 2015 to 2025 and one photo of the yard (2017): pale sheet, the white awning, dark slabs along the front, red gravel to the west and south with a lawn between, green folding tables and chairs, beds with shrubs.
+- **Guess:** every wall. No photo of them was found: the glass front, the windows under the high edge, boards, doors and all colours of walls. Tables stand about where the photos have them, moved off the paths of the map.
