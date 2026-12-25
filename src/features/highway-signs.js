@@ -2,6 +2,7 @@
 // from the map (pipeline/highway_signs.py). Planned once the city runs, and built when somebody comes near.
 import { isRamp, roadWidth } from '../core/road-width.js';
 import { flatToXZArray } from '../core/geo.js';
+import { groundY } from '../core/street-height.js';
 
 const SEE = 700, FORGET = 1000;           // m: built within, thrown away beyond
 const CLEAR = 5.1, POLE = 0.17;           // m under the panels; half the thickness of a pole
@@ -28,7 +29,7 @@ export default {
         let step;
         if (!ctx.spare(() => (step = planning.next()).done)) return;
         places = step.value;
-        const pole = (deck) => ({ kind: 'gantry', items: places.filter((p) => p.deck === deck).flatMap((p) => p.feet.map((o) => ({ x: p.x + p.rx * o, z: p.z + p.rz * o, y: p.y, rot: 0 }))), parts: () => [[0, 0, 0, 0, POLE]], onDeck: deck });
+        const pole = (deck) => ({ kind: 'gantry', foot: groundY, items: places.filter((p) => p.deck === deck).flatMap((p) => p.feet.map((o) => ({ x: p.x + p.rx * o, z: p.z + p.rz * o, y: p.y, rot: 0 }))), parts: () => [[0, 0, 0, 0, POLE]], onDeck: deck });
         ctx.posts.push(...[pole(false), pole(true)].filter((l) => l.items.length));
         state.poles = pole(false);
         ctx.stats.gantries = places.length;

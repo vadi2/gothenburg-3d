@@ -2,6 +2,7 @@
 // buffers. Placed once the city runs; one instanced mesh for all of them.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { flatToXZArray } from '../core/geo.js';
+import { groundY } from '../core/street-height.js';
 
 const BACK = 1.1;    // m from the end of the rails to the beam
 const EDGE = 60;     // m: tracks that end this close to the edge of the map go on beyond it
@@ -29,7 +30,7 @@ export default {
       mesh.computeBoundingSphere();
       mesh.userData.maxDist = REACH;
       ctx.scene.add(mesh);
-      ctx.posts.push({ kind: 'buffer-stop', items, parts: [[-1.2, 0, 1.2, 0, 0.2]] });
+      ctx.posts.push({ kind: 'buffer-stop', foot: groundY, items, parts: [[-1.2, 0, 1.2, 0, 0.2]] });
     });
   },
 };
