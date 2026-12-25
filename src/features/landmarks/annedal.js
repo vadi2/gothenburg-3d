@@ -140,11 +140,11 @@ export function annedal(p, f, drop) {
   for (const u of [-2.6, 2.6]) pane(-17.55 + u, 17.4, [0, 1], 3, 4.8, 0.7, { bars: [1, 1] });
   portal(p, f, -17.55, 17.4, 0, 1, G(-17.55, 18.6) + 0.3, 1.2, 2.4, FOOT, true);
 
-  // Low link between tower and chancel, under a lean-to roof.
-  const link = rect(-20.3, -13, -8.4, -1.2);
+  // Low link between tower, chancel and the last western bay, under a lean-to roof.
+  const end = -12.4, link = rect(-20.3, end, -8.4, -1.2);
   f.walls(link, FOOT, 8.6, BRICK); stripes(link, 0, 8.6, 0.6, [edges(link)[3]]); base(p, f, [edges(link)[3]], drop);
-  f.quad(SHEET, [-20.6, 8.5, -8.4], [-20.6, 8.5, -1.2], [NAVE.x[0], 11.5, -1.2], [NAVE.x[0], 11.5, -8.4], [0, 1, 0]);
-  for (const z of [-1.3, -8.3]) f.tri(BRICK, [-20.3, 8.6, z], [NAVE.x[0], 8.6, z], [NAVE.x[0], 11.4, z], [0, 0, z > -5 ? 1 : -1]);
+  f.quad(SHEET, [-20.6, 8.5, -8.4], [-20.6, 8.5, -1.2], [end, 12, -1.2], [end, 12, -8.4], [0, 1, 0]);
+  for (const z of [-1.3, -8.3]) f.tri(BRICK, [-20.3, 8.6, z], [end, 8.6, z], [end, 11.9, z], [0, 0, z > -5 ? 1 : -1]);
   for (const z of [-6.4, -4.4]) pane(-20.3, z, [-1, 0], 3.4, 6.4, 0.8, { bars: [1, 2] });
 
   tower(p, f, pane, stripes, drop);
@@ -199,9 +199,9 @@ function tower(p, f, pane, stripes, drop) {
   // Corner turrets: granite and brick in turns under a bell of copper.
   for (const [a, b] of sq(h - 0.55)) {
     for (let k = 0; k < 5; k++) p.cyl(k > 3 ? 0.62 : 0.78, k > 3 ? 0.78 : 0.8, 0.62, 8, k % 2 ? BRICK : STONE, a, TOP + 0.3 + k * 0.6, b);
-    p.lathe([[1, 0], [0.95, 0.25], [0.66, 0.6], [0.5, 0.95], [0.54, 1.05], [0.4, 1.4], [0.12, 1.8], [0.04, 2.3]], 8, HOOD, a, TOP + 2.95, b);
+    p.lathe([[0.6, -0.02], [1, 0], [0.95, 0.25], [0.66, 0.6], [0.5, 0.95], [0.54, 1.05], [0.4, 1.4], [0.12, 1.8], [0.04, 2.3]], 8, HOOD, a, TOP + 2.95, b);
   }
-  portal(p, f, cx + h, -14.6, 1, 0, G(cx + h + 0.8, -14.6) + 0.4, 1.1, 2.4, -drop, false); // where the path along the west side ends
+  portal(p, f, cx + h, -14.6, 1, 0, G(cx + h + 0.8, -14.6) + 0.4, 1.1, 2.4, -drop, false, 0.45); // where the path along the west side ends; clear of the wide granite foot
 
   // Round stair turret on the corner.
   const X = cx - h, Z = cz - h, T = 11, stair = Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2; return [X + Math.cos(a) * 1.8, Z + Math.sin(a) * 1.8]; }), sides = edges(stair).filter((e) => e.n[0] < 0.25 && e.n[1] < 0.25);
@@ -209,12 +209,12 @@ function tower(p, f, pane, stripes, drop) {
   for (let y = Math.ceil(-drop / LEVEL) * LEVEL; y < 1.4; y += LEVEL) f.band(stair, y, y + 0.26, 0.03, STONE);
   for (const e of sides) frieze(f, e, T - 0.35, 0.36, 0.17, 0.75);
   sides.forEach((e, i) => { if (i % 2) f.window(...at(e, e.len / 2), ...e.n, 1.2 + i * 0.9, 0.3, 1.3, { ...GLASS, bars: [0, 0], fw: 0.08, depth: 0.16 }); });
-  p.lathe([[2.1, 0], [1.95, 0.35], [1.2, 1.7], [0.45, 2.7], [0.05, 3.5]], 16, HOOD, X, T, Z);
+  p.lathe([[1.75, -0.02], [2.1, 0], [1.95, 0.35], [1.2, 1.7], [0.45, 2.7], [0.05, 3.5]], 16, HOOD, X, T, Z);
 }
 
-/** Arched door in a granite surround, with steps down to the ground; the surround goes down to `foot`. `lamp` = a lantern beside it. */
-function portal(p, f, x, z, nx, nz, y, w, h, foot, lamp) {
-  const half = w / 2 + 0.55, d = 0.18;
+/** Arched door in a granite surround, with steps down to the ground; the surround goes down to `foot` and stands `d` out. `lamp` = a lantern beside it. */
+function portal(p, f, x, z, nx, nz, y, w, h, foot, lamp, d = 0.18) {
+  const half = w / 2 + 0.55;
   f.block(x, z, nx, nz, half * 2, foot, y + h + 0.5, d, STONE);
   f.window(x + nx * d, z + nz * d, nx, nz, y, w, h, { arch: true, glass: OAK, frame: ROCK, fw: 0.2, out: 0.08, bars: [1, 2], depth: 0.45 });
   if (lamp) lantern(p, x + nz * (half + 0.4), y + 2.3, z - nx * (half + 0.4), nx, nz);

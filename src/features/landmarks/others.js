@@ -1,15 +1,19 @@
 // Skansen Lejonet on its hill; Annedalskyrkan is in annedal.js, the city library in city-library.js.
 // Plans follow the map outlines. Heights, colours, windows and roof shapes are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
-import { edges, lid } from './facade.js';
+import { edges, lid, rect } from './facade.js';
 import { annedal } from './annedal.js';
 
 const VERDIGRIS = paint('#86b3a0', 'copper'), FELT = paint('#6f7272', 0), DOOR = paint('#4a3324', 'wood');
 const LION_STONE = paint('#918b80', 'granite'), LION_DARK = paint('#6f6a61', 'granite');
 
+/** What stands outside the church's outline on the map: stair turret, eastern bays, chapel and apse. */
+const halfRound = (x, z, r, s) => Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (i / 8 - 0.5); return [x + s * r * Math.cos(a), z + r * Math.sin(a)]; });
+const CHURCH_SOLIDS = [rect(-22.1, -18.5, -17.8, -14.2), rect(-12.6, 13.4, 13, 14.2), halfRound(23.4, 4.8, 4, 1), halfRound(-22.3, 4.7, 4.7, -1)];
+
 export default [
   { name: 'Skansen Lejonet', at: [1348, -789], origin: [1348, -789], heading: 0, door: [2.6, 11], build: lionRedoubt },
-  { name: 'Annedalskyrkan', at: [-759.7, 2231.1], origin: [-759.7, 2231.1], heading: 89.3, door: [24.4, 10], hall: true, solids: [[[-22.1, -17.8], [-18.5, -17.8], [-18.5, -14.2], [-22.1, -14.2]]], build: annedal },
+  { name: 'Annedalskyrkan', at: [-759.7, 2231.1], origin: [-759.7, 2231.1], heading: 89.3, door: [24.4, 10], hall: true, solids: CHURCH_SOLIDS, build: annedal },
 ];
 
 /** Skansen Lejonet, 1680s: a squat granite redoubt with four sharp points, a round upper storey, and a gilded lion on the roof. */
