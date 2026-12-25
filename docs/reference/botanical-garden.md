@@ -1,0 +1,14 @@
+# The north of the Botanical garden, and the villa by the seal pond
+
+Models: `src/features/landmarks/botanical-garden.js`. Sources: the city's base map (Baskarta, CC0: outlines and eaves with their height above the sea), its ground model and its aerial photo of 2025, and the city museum's
+survey "Kulturhistoriskt värdefull bebyggelse", volume 1, pages 237 to 239 (text and photos, looked at only). Positions are x, z in the game.
+
+| House | Measured | Read off a photo or the text | Guessed |
+|---|---|---|---|
+| Office, 1925, -951,2664 | Outline 20 by 10 m, eaves 7 m over the ground, five steps in front | Red brick with pilasters, seven bays, small panes, low windows over tall ones, a door in the middle, a high hipped tile roof with a chimney at each end of the ridge and three little vents | The back, both ends, how steep the roof is |
+| Store house "Stolpboden", -739,2848 | Outline 14 by 7 m, eaves 4.5 m over the ground | Red boards, a high floor, steps up to one wide opening, narrow hatches, benches, tiles; "a tower" for the bell on one gable. The photo from above has its shadow on the southern one | The shape of that tower, the back |
+| Glasshouse "Bergshuset", -872,2785 | Outline 16 by 9 m, eaves 4 m | Ridge along the middle, white bars, a low roof of brown sheet at the eastern end | Ridge height, the lobby's walls |
+| Glass roof "Lökträdgården", -853,2791 | Outline 16 by 13.5 m, 4.1 m high along the south-west and 2.5 m along the north-east, over the floor | Only a roof: the sun shines through and its bars lie as a net on the lawn. The ridge is nearer the south-western side | Ridge height, the posts |
+| Villa by the seal pond, -1780,2536 | Outline 16 by 11 m, eaves 4.6 m, the northern gable higher, a low roof in the south | Orange tiles, a crossing ridge with a gable to the north and one to the south | Every wall, window and colour; the veranda under the low roof |
+
+The survey's "Lusthuset", a white garden house of the 1750s with a tent roof, stands south-east of the university's houses; the base map and the game do not have it. "Båtsmanshuset" lies south of z 2900.
