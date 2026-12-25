@@ -36,6 +36,7 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
 
 - **Roof terraces and roof lights**, seen in 2025: on the slabs 2686,740 and 2644,789 in the southern slope, on 2640,735 in the northern. The long block 2696,424 is brick red for 6 m in the west, then pink for 31 m, then dark grey with terraces in the south.
 - **Eaves:** 51 villas stood 1 to 6 m too low or up to 2.5 m too high; they now follow the survey (base map, less 2.3 m; `[x, z, look, decimetres, 1]` in `overas.js`). Only where most of the surveyed points of a house agree.
+- **Doors:** eleven villas on the steepest slopes got one each by hand (`DOORS` in `overas.js`). Not known: where the real ones are.
 
 ## Large houses
 - **Överås** (2017,619), 1861, Boulnois. Written: English neo-renaissance in smooth pale plaster, an eight-sided tower with a low roof over the entrance at the south-west corner, wide eaves, glazed verandas.

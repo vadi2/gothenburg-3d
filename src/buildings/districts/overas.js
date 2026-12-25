@@ -82,7 +82,7 @@ export const LOOKS = {
   ovManorHouse: render({ walls: ['#e2dcc6'], pitch: 0.6, felt: '#d9874a' }), // the long house in the north-east of its yard
   ovManorLow: flat('#e2dcc6', '#6a7175', { felt: '#565d61' }),
   ovSchool: render({ walls: ['#e6dfcc'], pitch: 0.6 }), // Böskolan, 1889 and 1941
-  ovSchoolRed: render({ walls: ['#e6dfcc'], pitch: 0.5, felt: '#c2583f' }), // its wing in the south, and the flat parts between them
+  ovSchoolRed: render({ walls: ['#e6dfcc'], pitch: 0.5, felt: '#c2583f' }), // its wing in the south
   ovSchoolDark: flat('#e6dfcc', '#4c5154', { felt: '#4c5154' }),
   ovSchoolLink: flat('#e6dfcc', '#7b8387', { felt: '#737b80' }),
   // The parish hall: the old house at the corner, a hall, and between them low roofs and a wing under green copper.
@@ -108,7 +108,6 @@ export const LOOKS = {
   ovHillLink: flat('#e4e1d8', '#8b9195', { felt: '#8b9195' }),
   ovHillDark: flat('#e4e1d8', '#4a4f53', { felt: '#4a4f53' }),
   ovHillTent: sheeted('#6b7276', { walls: ['#e4e1d8'], roof: 'pyramidal', pitch: 0.3, eaves: 0 }),
-  ovHillCanopy: flat('#e4e1d8', '#eceae4', { deck: ['#e6e4de'] }),
   ovApart: render({ walls: ['#e2dccb'], plain: undefined }),
   ovFlatDark: flat('#dddbd4', '#3f4144', { plain: undefined, fresh: 1 }),
   ovNewBlock: sheeted('#5c666d', { walls: ['#e6e1d2'], fresh: 1, pitch: 0.3 }),
@@ -218,7 +217,7 @@ const HOUSES = {
   ],
   ovRender: [
     [1993, 836], [2043, 839], [2032, 112], [2008, 115], [1977, 120], [2056, 132], [2013, 139], [1984, 144], [1944, 145], [2060, 153], [2017, 158], [1988, 163], [2023, 183], [1992, 185], [1966, 191], [2027, 202],
-    [1998, 210], [2031, 222], [2002, 233], [2038, 246], [2008, 262, 57, 1], [2040, 267], [2013, 282], [2051, 289], [2024, 303], [2059, 722], [2007, 929], [2121, 93], [2065, 108], [2100, 123],
+    [1998, 210], [2031, 222], [2002, 233], [2038, 246], [2008, 262, 57, 1], [2040, 267], [2013, 282], [2051, 289], [2024, 303], [2007, 929], [2121, 93], [2065, 108], [2100, 123],
     [2131, 136], [2134, 158], [2176, 167], [2066, 175], [2133, 179], [2162, 188], [2107, 192], [2138, 204], [2070, 209, 61, 1], [2104, 217], [2072, 236], [2135, 243], [2170, 253, 53, 1], [2123, 257],
     [2154, 265], [2112, 273], [2082, 274], [2105, 294], [2115, 333, 56, 1], [2132, 347], [2157, 353, 42, 1], [2097, 356], [2114, 371], [2164, 379], [2133, 390], [2104, 406], [2153, 430], [2131, 443],
     [2163, 460], [2145, 468], [2210, -29], [2184, -15, 39, 1], [2213, 18], [2210, 60, 44, 1], [2232, 74], [2215, 124], [2277, 168], [2228, 215, 72, 1], [2245, 216], [2207, 217, 53, 1], [2198, 242, 57, 1], [2212, 257],
@@ -351,7 +350,7 @@ const HOUSES = {
     [2276, -59],
   ],
   ovHillSpine: [
-    [2288, -95],
+    [2288, -95], [2344, -97],
   ],
   ovHillW: [
     [2262, -78], [2265, -100],
@@ -373,9 +372,6 @@ const HOUSES = {
   ],
   ovHillTent: [
     [2337, -107],
-  ],
-  ovHillCanopy: [
-    [2344, -97],
   ],
   ovApart: [
     [2251, 98],
@@ -470,13 +466,24 @@ const HOUSES = {
   ],
 };
 
+// A door each, [x, z of the house, x, z on its wall], for houses on slopes so steep that the game finds no place for one: where the ground is
+// nearest to the floor, but in the last two on Prospect Hillgatan, five metres above their lowest corner. Which wall it is in is a guess.
+const DOORS = [
+  [1734, 861, 1733.1, 867.2], [1877, 480, 1874.5, 472.5], [1788, 768, 1786.1, 762.3], [2277, 168, 2282.4, 163.3], [2297, 155, 2301.8, 149.2], [1848, 383, 1849.1, 378.4],
+  [1888, 531, 1885.6, 535.2], [1877, 518, 1881.7, 525.1], [1825, 580, 1825.6, 573.2], [1856, 542, 1863.8, 544.9], [1855, 551, 1863.4, 549.2],
+];
+
 /** Sets the look of the houses above, and the height of those that have one there. Returns how many were found. */
 export function settle(buildings) {
-  const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z, ...rest]) => [x, z, look, ...rest])), LOOKS);
+  const houses = Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z, ...rest]) => [x, z, look, ...rest]));
+  const found = settleHouses(buildings, houses, LOOKS), surveyed = houses.filter((h) => h[3]);
   // The map gives some of these villas no kind; gardens only come to houses that are villas (src/yards/plots.js).
   for (const b of buildings) {
+    if (b.look?.startsWith('ov') && houseAt(surveyed, b.r[0])) b.e = b.h; // measured at the eaves: a pitched roof starts there, see isMeasured()
     if (!/^ov(Boards|Render|Steep|Flat|Semi|Glass|Hospital)/.test(b.look)) continue;
     if (!b.c && !/Semi/.test(b.look)) b.c = 'detached';
+    const door = houseAt(DOORS, b.r[0]);
+    if (door) b.doors = door.slice(2);
     const roof = houseAt(ROOFS, b.r[0])?.[2];
     if (!roof) continue;
     b.gables = roof;
