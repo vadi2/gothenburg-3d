@@ -1,12 +1,13 @@
 // The two shop halls at Eriksberg, north of the railway: low roofs of grey sheet, closed pale walls towards the streets (but for the one shop the map has on the eastern hall's north side), glass towards the car park and
 // wide white roofs before it, and one long oval lantern on the western hall. Outlines from the map, the white roofs and the lantern after the
 // city's aerial photos of 2017 and 2021 (looked at only), heights as measured. Guesses: every wall, as no photo shows them, the posts, and how
-// thick and high the white roofs are. Local frames: x = east, z = south, y = 0 at the front.
+// thick and high the white roofs are. Two paved drives end at the walls of the eastern hall (the photo of 2025), where the map lets a street run through it: a closed goods door stands there, how it looks is a guess too. Local frames: x = east, z = south, y = 0 at the front.
 import { paint } from '../../core/landmark-kit.js';
-import { curtain, edges, lid, rect, UNLIT, wall } from './facade.js';
+import { at as along, curtain, edges, lid, rect, UNLIT, wall } from './facade.js';
 
 const SIDE = paint('#c9ccca', 'copper'), ROOF = paint('#5a6062', 'copper'), TRIM = paint('#d6d8d6', 0), WHITE = paint('#d9dbd9', 'copper'), UNDER = paint('#c3c5c3', 0);
 const SHOW = paint('#3a4850', 'paneLit'), POST = paint('#b9bcbb', 0), BASE = paint('#77797a', 'step'), LANTERN = paint('#8fa3ad', 'paneLit');
+const DOOR = paint('#8b9396', 'copper'), DOOR_WIDE = 5; // m
 
 const from = ([ox, oz], list) => list.map(([x, z]) => [x - ox, z - oz]);
 const WEST = [-2840, -160], EAST = [-2735, -238];
@@ -33,13 +34,19 @@ export default [
   { name: 'Shop hall, Eriksberg east', at: EAST, origin: EAST, heading: 0, door: [24, 14], keep: 58, solids: EAST_POSTS.map(solid),
     build: (p, f, drop) => hall(p, f, drop, 5.8, [5, 3],
       from(EAST, [[-2768.3, -264.4], [-2731.8, -269.7], [-2726.8, -265.9], [-2717.5, -260.9], [-2675.5, -266.5], [-2684.2, -256.9], [-2723.8, -217.2], [-2778.9, -209.1], [-2783.2, -249.6], [-2779.6, -249.4]]),
-      EAST_ROOF, EAST_HEART, EAST_POSTS) },
+      EAST_ROOF, EAST_HEART, EAST_POSTS, null, [[2, 0.3], [9, 10.8]]) },
 ];
 
-/** `mid`: a point from which the whole outline can be seen. */
-function hall(p, f, drop, H, mid, ring, roof, heart, posts, lantern) {
-  const foot = -drop - 0.5;
-  for (const e of edges(ring)) {
+/** `mid`: a point from which the whole outline can be seen. `doors`: the wall each goods door is in, and how many metres along it starts. */
+function hall(p, f, drop, H, mid, ring, roof, heart, posts, lantern, doors = []) {
+  const foot = -drop - 0.5, walls = edges(ring);
+  for (const [i, start] of doors) {
+    const e = walls[i], end = start + DOOR_WIDE, ground = p.ground(...along(e, start + DOOR_WIDE / 2, 1));
+    const piece = (t0, t1, d) => ({ ...e, a: along(e, t0, d), b: along(e, t1, d) });
+    wall(f, piece(start - 0.2, end + 0.2, 0.05), foot, ground + 4.4, TRIM);
+    for (let y = 0; y < 4.2; y += 0.6) wall(f, piece(start, end, 0.08), y ? ground + y : foot, ground + y + 0.56, DOOR); // slats, the frame shows between them
+  }
+  for (const e of walls) {
     if (e.n[0] + e.n[1] < 0.95 || e.n[1] < -0.1) { wall(f, e, foot, H, SIDE); continue; }
     // Towards the car park: glass, in pieces that each stand on their own ground.
     const n = Math.max(1, Math.round(e.len / 8)), at = (t) => [e.a[0] + (e.b[0] - e.a[0]) * t, e.a[1] + (e.b[1] - e.a[1]) * t];
@@ -52,7 +59,7 @@ function hall(p, f, drop, H, mid, ring, roof, heart, posts, lantern) {
   }
   lid(f, ring, mid, H - 0.05, ROOF);
   f.band(ring, H - 0.3, H + 0.15, 0.08, TRIM);
-  for (const e of edges(ring)) wall(f, { ...e, n: [-e.n[0], -e.n[1]] }, H - 0.05, H + 0.15, TRIM); // the edge from within
+  for (const e of walls) wall(f, { ...e, n: [-e.n[0], -e.n[1]] }, H - 0.05, H + 0.15, TRIM); // the edge from within
   const top = H - 0.25, low = top - 0.55;
   lid(f, roof, heart, top, WHITE);
   roof.forEach((a, i) => { const b = roof[(i + 1) % roof.length]; f.tri(UNDER, [a[0], low, a[1]], [b[0], low, b[1]], [heart[0], low, heart[1]], [0, -1, 0]); });

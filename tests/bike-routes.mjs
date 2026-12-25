@@ -9,7 +9,7 @@ import { KERBED } from '../src/core/road-width.js';
 import { near } from './lib/near.mjs';
 
 // Over all routes together: metres for what goes on for a while, places for the rest. The limits are what is left today and some room; a fix lowers them.
-const LIMITS = { missing: 290, narrow: 50, step: 37, wall: 12, post: 16 };
+const LIMITS = { missing: 290, narrow: 50, step: 20, wall: 12, post: 16 };
 const IN_WALLS = 850; // m, see edges
 const IN_METRES = new Set(['missing', 'narrow']);
 const SAYS = {
@@ -65,11 +65,14 @@ const results = await city.page.evaluate(({ routes, ground }) => {
         if (w < (hit.seg.way.ow ? NARROW_ONE_WAY : NARROW)) found.narrow.push({ x: hit.x, z: hit.z, at: s, what: hit.seg.cls });
         const dx = Math.sin(hit.dir), dz = Math.cos(hit.dir), y = surface(hit.seg, hit.x, hit.z);
         me.set(hit.x, y, hit.z); // what is a wall depends on where the bike is: on a bridge or under it
-        let before = 0;
-        for (let e = 0; e < EVERY; e += CLOSE) {
-          const h = (t) => { const px = hit.x + dx * t, pz = hit.z + dz * t; return ctx.heightAt(px, pz, y) + drawn(ctx, px, y, pz); };
-          const next = h(e + CLOSE), rise = Math.abs(next - (e ? before : h(e)));
-          before = next;
+        // Along the route, on the path nearest to it: straight on, a path that ends at another one would go on over the grass.
+        const on = (e) => {
+          const f = Math.min(1, (d + e) / len), q = ctx.nearestRoad(ax + (bx - ax) * f, az + (bz - az) * f, REACH, (r) => OWN.has(r.cls));
+          return q && { x: q.x, z: q.z, h: ctx.heightAt(q.x, q.z, y) + drawn(ctx, q.x, y, q.z) };
+        };
+        for (let e = 0, last = on(0); e < EVERY; e += CLOSE) {
+          const next = on(e + CLOSE), rise = next && last && Math.hypot(next.x - last.x, next.z - last.z) < 3 * CLOSE ? Math.abs(next.h - last.h) : 0; // further: now it follows another path beside it
+          last = next;
           if (rise > STEP + CLOSE * 0.1) { found.step.push({ x: hit.x, z: hit.z, at: s, what: `${Math.round(rise * 100)} cm`.replace(/^\d{3,} cm/, 'over a metre') }); break; }
         }
         const sides = [0, Math.max(0, Math.min(0.8, w / 2 - 0.35))].flatMap((o) => (o ? [o, -o] : [0]));
@@ -124,6 +127,27 @@ const edges = await city.page.evaluate(async () => {
   return { m: list.length * EVERY, list };
 });
 
+// Nor may anything but a passing tram stand on the middle of one, for longer than a rider can miss: 1.5 m.
+const shut = await city.page.evaluate(async () => {
+  const { ctx } = window.__game, me = ctx.player.position, kept = me.clone(), EVERY = 0.5, list = [];
+  for (const s of (await ctx.load('roads')).segments) {
+    if (s.c !== 'cycleway' || s.tu) continue;
+    let run = null;
+    for (let i = 0; i + 3 < s.p.length; i += 2) {
+      const ax = s.p[i] / 10, az = -s.p[i + 1] / 10, dx = s.p[i + 2] / 10 - ax, dz = -s.p[i + 3] / 10 - az, n = Math.ceil(Math.hypot(dx, dz) / EVERY) || 1;
+      for (let k = 0; k < n; k++) {
+        const x = ax + dx * k / n, z = az + dz * k / n;
+        me.set(x, ctx.bridges.heightOn(s, x, z, 1) ?? ctx.groundAt(x, z), z);
+        // As wide as a bike with its rider is to whatever it runs into.
+        const l = Math.hypot(dx, dz) || 1, hit = [0, -0.42, 0.42].map((o) => ctx.blockedAt(x - dz / l * o, z + dx / l * o)).find((h) => h && h.kind !== 'tram');
+        if (!hit) run = null; else if (run) run.m += EVERY; else list.push(run = { x: Math.round(x), z: Math.round(z), m: EVERY, what: hit.kind });
+      }
+    }
+  }
+  me.copy(kept);
+  return list.filter((r) => r.m > 1.5);
+});
+
 // The middle of paths as the city has measured it: how far the game's path is beside it.
 const { places: middles } = JSON.parse(readFileSync(new URL('./fixtures/path-middles.json', import.meta.url), 'utf8'));
 const beside = await city.page.evaluate((all) => all.map(([x, z]) => {
@@ -153,6 +177,8 @@ if (off.length) bad++;
 console.log(`${off.length ? 'FAIL' : 'ok  '} ${middles.length} paths lie within 0.5 m of where the city has measured them${off.map(([x, z, d]) => `; ${x},${z}: ${d.toFixed(1)} m`).join('')}`);
 console.log(`${edges.m <= IN_WALLS ? 'ok  ' : 'FAIL'} the edge of a cycle path lies in a house or behind a wall for ${edges.m} m in the whole city (at most ${IN_WALLS} m)`);
 if (edges.m > IN_WALLS) bad++;
+if (shut.length) bad++;
+console.log(`${shut.length ? 'FAIL' : 'ok  '} no cycle path in the whole city is shut across its middle${shut.map((r) => `; ${r.x},${r.z}: ${r.m} m, ${r.what}`).join('')}`);
 if (list) console.log(`       ${edges.list.map((p) => p.join()).join('  ')}`);
 LANES.forEach(([x, z, own, among], i) => {
   const ok = laned[i][0] === own && laned[i][1] === among;

@@ -42,7 +42,7 @@ const stairs = (h, ring) => ({ ring, h, wall: '#8f969b', gable: '#8f969b', blind
 export const LOOKS = {
   // On the slope: square houses of five or six floors under green roofs, turned to the corner, and the long house at its foot with balconies to the west.
   sePoint: { style: LAMELLA, walls: ['#d9d8d2'], roof: 'flat', fresh: 1, felt: SEDUM, cap: '#4a4744', noPlant: 1 },
-  seLong: { style: LAMELLA, walls: ['#5b5a57'], roof: 'flat', fresh: 1, felt: GREY, cap: '#8d908f', rail: '#a8835c' },
+  seLong: { style: LAMELLA, walls: ['#5b5a57'], roof: 'flat', fresh: 1, felt: '#72726c', cap: '#8d908f', rail: '#a8835c' },
   seK21: office(['#8d4f3f'], { felt: SEDUM, cap: '#d8d8d4', noPlant: 1, works: K21, solar: { at: [[2598.5, 4209, 2605, 4298.7, 3.6]] } }),
   // The hotel of 2021: tall, narrow strips of glass and of sheet from dark copper to bare metal.
   seTower: office(['#54402f'], { hall: 21, brick: 1, seed: 60, cap: '#8f8a84', felt: '#4d5052', fields: { col: '#8f8a84', at: [[0.08, 0.2], [0.34, 0.42], [0.55, 0.67], [0.8, 0.88]] }, noPlant: 1, works: TOWER_TOP }),
@@ -96,7 +96,7 @@ for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.ground
 
 // Middle of each house on the map, x east and z south in metres, by look.
 const HOUSES = {
-  sePoint: [[2348.6, 4157.8], [2515.9, 4231.9], [2469.8, 4237], [2417, 4246.6], [2522.5, 4284.6], [2476.7, 4284.9], [2425.7, 4295.9]],
+  sePoint: [[2515.9, 4231.9], [2469.8, 4237], [2417, 4246.6], [2522.5, 4284.6], [2476.7, 4284.9], [2425.7, 4295.9]],
   seGrey: [[2509.4, 4150.3], [2645.7, 4168.8], [2652.1, 4216.1], [2659.5, 4267.2], [2673.7, 4417.3], [2713.5, 4230.1], [2714.7, 4307.4], [2753.8, 4280.6], [2761.2, 4349.2], [2794, 4473.9], [2782.8, 4534], [2820.7, 4553.6], [2797.2, 4556.6], [2756.1, 4585.8], [2787.6, 4580.1], [2842.8, 4160.9], [2862.9, 4177.4], [2897.1, 4223.1], [2994.1, 4286], [3173.9, 4454.1], [3252.8, 4426.2], [3095.2, 4417]],
   seOffice3: [[2590.8, 4162.2]],
   seShed: [[2665.9, 4162.2], [2666.8, 4171.6], [2523.2, 4205.2], [2531.4, 4212.9], [2534.6, 4221.2], [2449.6, 4225.8], [2439.9, 4230.6], [2446.2, 4229.4], [2539.8, 4426.3], [2689.9, 4533.8], [2787, 4352.9], [2813.7, 4534.4], [3069.8, 4359.4]],

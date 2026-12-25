@@ -16,7 +16,12 @@ const BY_HAND = [
   [776.0, 1739.0], [744.1, 1759.1], [659.5, 1581.6], [677.0, 1414.5], [744.0, 1447.5], [747.6, 1426.0], [684.5, 1402.0], // brick blocks in Nedre Johanneberg
   [551.6, 1800.2], [575.5, 1787.3], [627.8, 1770.2], // physics and the low wing behind it
   [621.1, 2266.7], [662.1, 2362.2], // the glazed passage through the school of architecture
+  [191.4, 2890.0], [212.9, 2918.3], // the stair towers at Syster Estrids gata
+  // Norra Guldheden, slabs with paths or porches along the south or west front, between the balconies of two homes where it has any
+  [-141.5, 1860.5], [-132.1, 1875.1], [-170.5, 1817.1], [-161.4, 1830.8], [-87.9, 1911.0], [-72.3, 1916.8], [62.4, 1879.6], [75.8, 1885.7], [88.7, 1891.6], [13.7, 1855.4], [26.3, 1862.0],
+  [-251.4, 1898.5], [-251.8, 1910.4], [-252.2, 1922.6], [-227.6, 1935.4], [-227.9, 1947.2], [-228.1, 1959.3], [-203.5, 1972.1], [-203.6, 1983.9], [-203.7, 1996.1],
   [1130.1, 2271.5], [1126.5, 2258.5], // the pavilions by the roundabout on Eklandagatan
+  [1389.2, 1496.95], [1378.7, 1491.2], // the high shed at Södra vägen: to its yard and in the gable where no other shed stands (T65)
   // Krokslätt north of z 2300 (T65). The five slabs across the slope: a path runs along one long wall of each. One of them has a mapped door, and the others keep its distance from the corner.
   [1277.3, 2015.0], [1290.7, 2019.1], [1304.7, 2023.3],
   [1252.3, 2044.1], [1266.3, 2048.3], [1279.7, 2052.4], [1293.7, 2056.6],
@@ -32,22 +37,29 @@ const BY_HAND = [
   // Krokslätt (T53)
   [1699.9, 2444.0], [1704.2, 2463.7], [1708.1, 2482.0], // the long brick house's side to the drive
   [2005.1, 3154.0], // on the yard side, under the stairs' own roof
+  [2042.9, 2807.5], // the northern one of the three black offices: its end towards Mölndalsvägen
   [1626.4, 3223.8], // the hut on Mäster Bengtsgatan, from its yard
   [1250.5, 3174.5], [1061.8, 3167.7], [1638.2, 3126.7], [1872.8, 2999.2], [1353.7, 2561.4], // villas: the free wall nearest to the street or the drive
   [3549.2, -789.8], [3742.0, -757.9], [3593.0, -570.8], [3577.6, -554.2], // villas in Kålltorp whose door opened onto a shed
+  [3319.2, -699.3], [3334.2, -699.7], [3341.7, -700.0], [3346.4, -700.1], // a row in Härlanda (T74), under canopies too large and too high for canopy_doors.py to be sure of
+  [3272.1, -624.5], // the white villa behind the slab in Härlanda: its side to the street; the canopy is over a door in its end
+  [3139.6, -722.2], // flats in Härlanda, towards the street only: the door in the back opened onto a neighbour's fence
   [3463.0, -473.0], // at its steps and the gap in its fence
   [3873.0, -534.4], // the long flats behind the school: from the paved yard, not from the rock behind it
   [-3411.3, 1880.5], // Klippan's flats by the empty yard: from the lane, where no photo shows it; their gable is closed
   [349.1, 1507.2], // the fish shop at Kapellplatsen, under its awning
   [614.4, 2558.2], // the care home on Doktor Allards gata, towards the turning place
   [-491.5, 2585.4], [-576.6, 2770.5], [-769.3, 2415.7], [-352.1, 2545.5], // Sahlgrenska: the first by the canopy towards the street, the others where the game had them, now on the ground
+  [4230.7, -860.6], // the low hall behind the high one in Björkekärr: its real door is down in a pit that the game's ground does not have, so here it is where the ground is lowest
+  // the roundhouse in Sävenäs: engine gates evenly along the inner walls, but not where a track ends: those gates are in features/turntable.js (their number is a guess: the walls lie in the shadow of the roof)
+  [3076.4, -1988.6], [3080.4, -1987.5], [3084.6, -1986.8], [3088.9, -1986.9], [3093.2, -1987.3], [3097.2, -1988.2], [3101.3, -1990.0], [3105.3, -1992.2], [3108.6, -1994.8], [3111.6, -1997.6], [3114.3, -2000.9], [3116.5, -2004.4],
 ];
 
-// Mapped doors in walls too low for one on the ground (mapped-doors.js): those two houses in Krokslätt keep the door the game gives them.
-const TOO_LOW = [[1212.7, 2180.1], [1012.1, 2755], [1028, 2750.3]];
+// Mapped doors the game can't have: in a wall too low for one on the ground (mapped-doors.js), and on an inner corner, where it would get one on either wall.
+const TOO_LOW = [[1212.7, 2180.1]], CORNER = [[1012.1, 2755]];
 // Mapped doors on a wall that a model stands before: landmarks/linsen.js has this one, 2 m further out.
 const MODELLED = [[705.2, 2114.7]];
-const DROPPED = [...TOO_LOW, ...MODELLED];
+const DROPPED = [...TOO_LOW, ...CORNER, ...MODELLED];
 
 export const LOOKS = {};
 export function settle(buildings) {

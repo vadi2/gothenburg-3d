@@ -4,7 +4,7 @@ import { LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const BOARDS = '#43403d', TURN = 8 * Math.PI / 180, SOUTH = [Math.sin(TURN), Math.cos(TURN)], EAST = [Math.cos(TURN), -Math.sin(TURN)]; // they all stand turned by about 8 degrees
-const NORTH = SOUTH.map((c) => -c);
+const NORTH = [-SOUTH[0], SOUTH[1]]; // as [east, north]: SOUTH is [x, z]
 const STEP = -5.6; // m from the middle of a house, south: where the higher wing ends
 const UP = 1; // m, how much higher it is: a guess from its shadow
 

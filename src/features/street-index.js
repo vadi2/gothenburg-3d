@@ -68,6 +68,7 @@ function* indexStreets(segments, bridges) {
         if (taper) { const n = (k) => taper.lanes[k]?.lanes ?? p.lanes?.lanes; p.newLanes = n(i / 2 - 1) !== p.lanes?.lanes; p.lastLanes = n(i / 2 + 1) !== p.lanes?.lanes; }
         from += len;
         if (s.np && (!deck || s.np.length === 2)) p.np = s.np; // the stretches of a deck on the ground are not measured from its start
+        if (s.pv) p.pv = s.pv;
         if (path) { p.path = path; path.run.len = from; }
         const bikes = kind === MAJOR ? bikeLanesOn(p) : null;
         if (bikes) { p.bikes = bikes; p.lines = withBikeLanes(p.lines, bikes, half, !!s.ow); }
@@ -113,6 +114,8 @@ function* indexStreets(segments, bridges) {
       }
       return null;
     },
+    /** Is there a track within r metres of x,z, measured from the edge of its bed? */
+    trackNear: (x, z, r) => [...grid.near(x, z, r)].some((p) => p.kind === RAIL && distSq(p, x, z) < (p.hw + r) ** 2),
     /** The pieces of streets and cycleways that begin or end at x,z: { p, ux, uz } with the direction away from there. */
     armsAt(x, z) {
       const out = [];

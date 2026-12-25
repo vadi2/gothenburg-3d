@@ -7,8 +7,12 @@ import { ROOFS } from './grimmered-roofs.js';
 import { EDGE } from './grimmered-edge.js';
 import { WEST } from './grimmered-west.js';
 import { SOUTH, SOUTH_PANELS } from './grimmered-south.js';
+import { ESTATES, ESTATE_PANELS } from './grimmered-estates.js';
+import { NORTH_WEST, NORTH_WEST_PANELS } from './grimmered-north-west.js';
+import { VILLAS, VILLA_PANELS } from './grimmered-villas.js';
+import { CORNER, CORNER_PANELS } from './grimmered-corner.js';
 import { LOOKS as TERRACE_LOOKS, NAMED as TERRACES, DECKS } from './grimmered-terraces.js';
-import { LOOKS as BRICK_LOOKS, NAMED as BRICK_ROWS } from './grimmered-brick-rows.js';
+import { LOOKS as BRICK_LOOKS, NAMED as BRICK_ROWS, look as brickRow } from './grimmered-brick-rows.js';
 import { PANELS } from './grimmered-panels.js';
 import { CLOSED } from './rows.js';
 import { houseAt, settleHouses } from './settle.js';
@@ -33,7 +37,7 @@ export const LOOKS = {
   // Four dormers of sheet on each slope.
   grimmeredRowGreen: row('#e6e2d6', { col: '#bccdbd' }),
   grimmeredRowRed: row('#e6e2d6', { col: '#ad5140' }),
-  grimmeredBrickRow: row('#9d5a44', { col: '#6b6f72', every: 7.3, to: [-1, 0] }, { brick: 1 }),
+  grimmeredBrickRow: brickRow([-3497.6, 3652.4], [-3501.1, 3701.4], [0.085, 0.223, 0.368, 0.507, 0.643, 0.786, 0.926], undefined, { solar: { parts: [[1, 0, 0.31, 0.43, 0.06, 0.78]] } }),
   // Homes in a T round small gardens under low ridges of grey sheet. Their walls are hardly seen from above: a guess.
   grimmeredAtrium: { style: LAMELLA, walls: ['#a8735d'], brick: 1, plain: 1, roof: 'gabled', wings: 1, pitch: 0.14, sheet: '#667078', stack: 0, lights: 0 },
   // The low stores by the fourth row of brick, their doors away from it. Planks: a guess.
@@ -130,13 +134,13 @@ const HOUSES = {
 };
 
 // Wings that have an outline of their own (pipeline/blocks/grimmered.py), and the house whose walls they have: x, z of the middle of both.
-const WINGS = [[-3869, 3608, -3880, 3608], [-3957, 3295, -3960, 3287], [-3960, 3302, -3960, 3287]];
+const WINGS = [[-3869, 3608, -3880, 3608], [-3957, 3295, -3960, 3287], [-3960, 3302, -3960, 3287], [-4274, 3036, -4270, 3033]];
 
 const shapeOf = (roof) => { if (roof === 'flat') return 'flat'; return roof.startsWith('W Hip') ? 'hipped' : 'gabled'; };
 export const readAt = (at, x, z) => { for (const dx of [0, -1, 1]) for (const dz of [0, -1, 1]) { const k = at.get(`${Math.round(x) + dx},${Math.round(z) + dz}`); if (k) return k; } };
 
 const RING = DISTRICTS.find(([name]) => name === 'Grimmered')[1];
-const beyond = (x, z) => x < -3560 && z > 3029 && (x < -3971 || z > 4140); // the villas that pipeline/beyond_edge.py brings in: those that are not in grimmered-edge.js or grimmered-west.js get wings by the outline
+const beyond = (x, z) => x < -3560 && z > 3029 && (x < -3971 || z > 4140) || x < -4176 && z > 2840; // the villas that pipeline/beyond_edge.py brings in: those that are not in grimmered-edge.js or grimmered-west.js get wings by the outline
 const HOMES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'bungalow', 'apartments', 'residential', 'office', 'school', undefined, null]);
 const GARAGES = new Set(['garage', 'garages', 'carport']);
 const ROOM = 2.5; // metres free in front of a door, where a wall of the house has them
@@ -148,9 +152,9 @@ export function settle(buildings, chance) {
   let found = settleHouses(buildings, NAMED, LOOKS);
   const colours = new Map(Object.entries(HOUSES).flatMap(([k, at]) => at.flatMap((x, i) => (i % 2 ? [] : [[`${x},${at[i + 1]}`, k]]))));
   const roofs = new Map(ROOFS.map(([x, z, text]) => [`${x},${z}`, text]));
-  const edge = new Map([...EDGE, ...WEST, ...SOUTH].map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
+  const edge = new Map([...EDGE, ...WEST, ...SOUTH, ...ESTATES, ...NORTH_WEST, ...VILLAS, ...CORNER].map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
   const decks = new Map(DECKS.map(([x, z, colour]) => [`${x},${z}`, colour]));
-  const panels = new Map([...PANELS, ...SOUTH_PANELS].map(([x, z, fields]) => [`${x},${z}`, fields]));
+  const panels = new Map([...PANELS, ...SOUTH_PANELS, ...ESTATE_PANELS, ...NORTH_WEST_PANELS, ...VILLA_PANELS, ...CORNER_PANELS].map(([x, z, fields]) => [`${x},${z}`, fields]));
   const homes = [], garages = [];
   for (const b of buildings) {
     if (ROOMY.test(b.look) && b.r[0][1] < -36500) b.room = ROOM;
