@@ -25,9 +25,7 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
   left out. Three outlines of the map had no house (a pool, a car park, a lawn), six lay 3 to 10 m beside theirs.
 
 ## Seen in street photos
-- **Häradsgatan** (x 1330 to 1660, z 3350 to 3510), slabs of three floors and a cellar floor: yellow brick with pale balconies (1577,3351), brown-yellow brick (1389,3362),
-  salmon render with dark red balconies (1471,3483), (1497,3496), (1531,3511), beige (1445,3470), cream render, two of them with glazed balconies (1331 to 1416, 3411 to 3455),
-  pale boards (1497,3422), (1525,3431), grey ones (1560,3444). Between them a yellow house of boards (1470,3415).
+- **Häradsgatan** (x 1330 to 1660, z 3350 to 3510): its slabs are house by house in [hokegardsgatan.md](hokegardsgatan.md), which calls the street Krokslätts Parkgata.
 - **The crossing at Toltorp**: high slabs of yellow brick (765,3724), (706,3789), ochre ones (667,3825), (709,3859), and a block of about 2020 (747,3842) in grey brick with black
   balconies and one end in upright brown boards. A blue wooden villa (963,3961) and a white one (944,3945). South of the crossing four rows of low houses in yellow brick (865,3950 to 943,4024).
 - **Toltorpsgatan** has over a kilometre of fence, for about 550 m on both sides. North side: 2 to 2.4 m of dark red upright boards with a black lath on top, between posts of rough concrete,
