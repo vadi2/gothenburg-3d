@@ -35,12 +35,22 @@ For `torpa-hospital.js`, `torpa-school.js` and `pipeline/blocks/torpa_hospital_o
 - The colour of the render of all three is a reading of thin pale edges in [A].
 - The dark hall at 3925,-1626 is the back of the works in front of it, on the edge of a wood: no door and no path shows from above, so it has none.
 
+## The stepped house, the pair of flats, the school in the wood and the arched hall
+For `torpa_slope.py`, `torpa_two_houses.py` and `missing_houses.json`.
+- **The stepped house, 4180,-807.** Base map: its outline; the garden at 52.7 m and the road at 63.5 m above the sea; eaves at 55.7 to 59.8 m at the garden and 66.3 m at the road. [A]: three steps under orange roofs, a wing along the road.
+  The game's ground climbs only about 6 m there, so the steps in the game are lower than the real ones.
+- **Two houses with a link, 4001,-1800 and 4020,-1820.** Base map: outlines and eaves. [A]: flat grey roofs.
+- **The school, 4180,-980.** Base map: outline and eaves. [A]: three roofs with valleys between them.
+- **The red brick house, 2498,-1930.** [A]: a hipped red roof, small dormers in a row.
+- **The arched hall, 3586,-2131.** [A]: its outline, 30 by 11 m, and its round pale roof. Its height is a guess.
+
 ## Guessed
 - Which windows of a row have bays: the drawings in [B] give one to each living room, the game puts them at two of every four windows on the southern long side (the western one of a row that runs due north and south). None on the gables yet.
 - Red brick on the schools, homes and nurseries at 4134,-1291; 4130,-1247; 4188,-1271; 4373,-1263; 4387,-1226; 4348,-1200; 4410,-1198; 4178,-980: no photo found, their walls are in shade from above.
 - The white of the slabs' walls, and all walls that only show their upper edge from above.
 - Red brick on the works' three halls.
 - That the school has plain doors and low windows at the road.
+- The windows and gates of the arched hall, the balconies of the pair of flats and of the stepped house, and the walls of all of them but the brick house.
 
 ## Not done
 - The solar panels on the bent home, 3972,-1520: the game lays them only on a straight roof.
