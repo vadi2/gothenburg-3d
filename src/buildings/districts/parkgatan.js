@@ -12,6 +12,11 @@ const villa = (wall, felt, gambrel) => ({ style: WOOD, felt, walls: [wall], roof
 /** A long strip of glass to the east on a flat roof, under a roof of sheet that slopes down to the west. */
 const tooth = (sheet, falls) => ({ style: LAMELLA, hall: 1, walls: ['#6d7370'], roof: 'skillion', stack: 0, pitch: 0.6, sheet, falls, gable: '#8fa3ab', across: { to: [1, 0] } });
 
+// Low dark ribs across the roof of the works at 2223, 3738: the ends of each on the photo of 2021.
+const RIBS = [
+  [2208.1, 3725.3, 2224.7, 3718.9], [2210.4, 3730.8, 2227.2, 3724.2], [2212.5, 3736.1, 2229.1, 3729.5], [2214.4, 3741.5, 2231.2, 3735], [2216.7, 3746.8, 2233.3, 3740.3], [2218.8, 3752.2, 2235.6, 3745.6], [2221.4, 3757.4, 2238, 3750.9],
+].map(([ax, az, bx, bz]) => ({ at: [ax, az, bx, bz, bx + 0.1, bz + 0.25, ax + 0.1, az + 0.25], skin: 'dark', walls: 0.35 }));
+
 export const LOOKS = {
   parkWhite: flat(LAMELLA, '#e2e3e0', GREY, { cap: '#cfd0cd' }),
   parkTower: flat(LAMELLA, '#8a4f3a', GREY, { brick: 1, cap: '#6d5a52' }),
@@ -53,6 +58,7 @@ export const LOOKS = {
   parkWorkshopGrey: { style: LAMELLA, hall: 2, walls: ['#c5b282'], roof: 'flat', felt: '#7d807d', cap: '#8a8d8a', board: 0.4 },
   parkWorkshopYard: { style: LAMELLA, hall: 1, walls: ['#c5b282'], roof: 'flat', felt: '#4d5254', cap: '#5f6463', board: 0.4, noPlant: 1 }, // between the two, in deep shade on the photos
   parkTooth: tooth('#7d807d', [1294, -4165]),
+  parkWorkshopRibs: { style: LAMELLA, hall: 2, walls: ['#c5b282'], roof: 'flat', felt: '#7d807d', cap: '#8a8d8a', board: 0.4, works: RIBS },
   parkLantern: tooth('#646a6d', [1281, -4072]),
   // The estate of the 1960s: slabs with bands of white balconies, towers with pink fields between white ones and end walls of yellow-brown brick.
   parkBand: { style: LAMELLA, walls: ['#b98e60'], brick: 1, roof: 'hipped', pitch: 0.36, sheet: '#4c4e51', plain: 1, gable: '#b98e60', bands: { col: '#dddbcf', from: 0.02, to: 0.36, fronts: 1 } },
@@ -123,7 +129,7 @@ const HOUSES = [
   [2460, 3370, 'parkHall', 80], [2495, 3442, 'parkShop', 72], [2525, 3532, 'parkBlack', 128], [2543, 3574, 'parkBlackTower', 195], [2532, 3673, 'parkWorksWhite', 75], [2544, 3711, 'parkWorksRed', 50],
   [2561, 3743, 'parkWorksDark', 90], [2514, 3819, 'parkGarage', 42],
   // Offices and works between Krokslättsgatan and Åbäcksgatan.
-  [2466, 3705, 'parkBrick', 145], [2446, 3619, 'parkPavilion', 65, 1], [2300, 3695, 'parkLongOffice', 155], [2250, 3654, 'parkLow', 50], [2224.5, 3738, 'parkWorkshopGrey', 75], [2220.5, 3738.3, 'parkLantern', 82],
+  [2466, 3705, 'parkBrick', 145], [2446, 3619, 'parkPavilion', 65, 1], [2300, 3695, 'parkLongOffice', 155], [2250, 3654, 'parkLow', 50], [2224.5, 3738, 'parkWorkshopRibs', 75], [2220.5, 3738.3, 'parkLantern', 82],
   [2149, 3707.9, 'parkWorkshop', 75], [2162.3, 3699, 'parkWorkshopYard', 34], [2181.5, 3697, 'parkWorkshopGrey', 75], [2185.7, 3692.3, 'parkTooth', 109], [2178, 3696.8, 'parkTooth', 94], [2170.9, 3700.7, 'parkTooth', 80],
   [2196, 3749, 'parkWorkshop', 67],
   // The estate at Marielundsgatan: three slabs, five towers, two lower houses.
