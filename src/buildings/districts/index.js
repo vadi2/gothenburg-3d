@@ -5,6 +5,7 @@ import * as anggardenRows from './anggarden-rows.js';
 import * as anggarden from './anggarden.js';
 import * as anggardenWest from './anggarden-west.js';
 import * as anggardenVillas from './anggarden-villas.js';
+import * as anggardenGarages from './anggarden-garages.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
 import * as stampen from './stampen.js';
@@ -125,6 +126,7 @@ import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as lindholmenOdd from './lindholmen-odd.js';
 import * as biskopsgarden from './biskopsgarden.js';
+import * as bifrost from './bifrost.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
@@ -234,6 +236,7 @@ const DISTRICTS = [
   anggardenNew, // before the two lists for all of its ground
   anggardenRows, // before a list for all of Änggården
   anggardenVillas, // and this one
+  anggardenGarages, // and this one
   anggardenWest,
   anggarden,
   avenyn,
@@ -294,6 +297,7 @@ const DISTRICTS = [
   beyondHogsbo,
   southOfTheHospital,
   biskopsgarden,
+  bifrost,
   hogsbohojd,
   torpaHospital,
   vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
