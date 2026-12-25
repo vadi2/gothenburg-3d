@@ -23,7 +23,7 @@ export const HAMNKANAL = {
     paint(line); for (let y = grooves[0]; y < grooves[1]; y += 0.62) round(r + 0.01, y, r + 0.01, y + 0.04);
     const glass = () => { t.setColor(cap.set('#3a4144')); t.setFac(MODERN, 200, 1, 0); };
     for (const { y, h, w, arch } of rows) for (let i = 0; i < 8; i++) {
-      const a = (i + 0.5) * 2 * step, b = w / 2, y1 = y + h;
+      const a = (2 * i + 0.5) * step, b = w / 2, y1 = y + h;
       const pane = (e, d) => {
         flat(a, -b - e, b + e, y - e, arch ? y1 : y1 + e, d);
         if (!arch) return;
@@ -49,6 +49,6 @@ export const HAMNKANAL = {
       paint(hex); face(-q, q, y0, y1, q); paint(glass); for (const s of [-0.25, 0.25]) face((s - 0.18) * w, (s + 0.18) * w, y1 - 1.15, y1 - 0.2, q + 0.02);
       const k = Math.hypot(tip, q + 0.2), c = tip / k; paint(hex); t.setNormal((ux * du + nx * dn) * c, (q + 0.2) / k, -(uy * du + ny * dn) * c); at(-q - 0.2, q + 0.2, y1); at(q + 0.2, q + 0.2, y1); at(0.02, 0.02, y1 + tip); at(-0.02, 0.02, y1 + tip); t.quad();
     }
-    t.setNormal(0, -1, 0); for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [1, -1]]) put(m + a * (q + 0.2), y1, -back + b * (q + 0.2)); t.quad();
+    t.setNormal(0, -1, 0); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) put(m + a * (q + 0.2), y1, -back + b * (q + 0.2)); t.quad();
   },
 };
