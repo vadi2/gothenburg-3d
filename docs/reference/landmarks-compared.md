@@ -126,6 +126,7 @@ What the photo shows:
 - Height not found, about 20 m with the turret (a). Old oaks close round it.
 
 ## The park hotel on Avenyn, 686,960
+**Built since** (T40, `src/buildings/districts/avenyn.js`); the lines below tell how it was before.
 Photo hotel-avenyn; game 610,1000 from 45 m up facing yaw 45 (houses 16837 and 16838).
 **Two bodies**: towards Avenyn three to four floors in pale yellow-brown brick with a dark restaurant front and **round dark green awnings** `#568e82`; above and behind it a **white slab of about ten floors** `#f5f1ed` with a pale green copper top floor `#c2cbb7`. Large limes in front. In the game one long white curved block of seven floors with a windowless dark red box on top. That box is probably (a) the slab's narrow end, which the rule for fire walls (`src/buildings/party.js`) takes for a wall against a neighbour. In the photo that kind of wall has windows: the two sides seen both have them, on the wider one wide windows with railings, four or five floors above the brick part, and a band of windows right under the copper.
 
