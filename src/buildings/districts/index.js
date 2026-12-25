@@ -48,6 +48,7 @@ import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
+import * as majornaSlopes from './majorna-slopes.js';
 import * as kyrkbyn from './kyrkbyn.js';
 import * as landala from './landala.js';
 import * as jattesten from './jattesten.js';
@@ -61,6 +62,7 @@ import * as kvarteretJohanna from './johanna.js';
 import * as kvarteretVarnamo from './varnamo.js';
 import * as storaNygatan from './stora-nygatan.js';
 import * as opalen from './opalen.js';
+import * as engelbrektsgatan from './engelbrektsgatan.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -163,6 +165,7 @@ const DISTRICTS = [
   easternEstates, // beyond the map, in a list of their own
   kalltorp,
   karlJohanstorget,
+  majornaSlopes,
   jattesten,
   johanneberg,
   kalleback,
@@ -176,7 +179,7 @@ const DISTRICTS = [
   kiosks,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
   sannegard,

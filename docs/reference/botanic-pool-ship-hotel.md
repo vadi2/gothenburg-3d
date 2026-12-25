@@ -22,10 +22,15 @@ on grey posts with a steep roof of silver-grey boards. The pool from the air for
 
 ## The sailing ship and the white sheds on Pier 4, from -2905,830 facing yaw 22
 Photo [east-indiaman], summer (a), from the water. The three-masted *Götheborg*, a copy of a ship of the 1700s, lies with her bow towards land on the west side of the pier, her stern beside the first shed; middle about -2880,655 (a).
-The pier is read off the photo (a); the map marks her at -2855,705. Not known whether she lies there now.
+The pier is read off the photo (a); the map marks her at -2855,705. She is shown to visitors there, with guided tours in [2025](https://www.tickster.com/se/en/events/yn8ym9p2dvk1gcr/2025-08-01/guidad-tur-guided-tour) and [2026](https://www.tickster.com/se/da/events/k9x96010uw82k32/2026-04-16/guidad-tur-guided-tour) (w).
 - **Size** (w, [Wikipedia](https://en.wikipedia.org/wiki/G%C3%B6theborg_(ship)), [the builders](https://gotheborg.com/project/building.shtml)): hull 40.9 m, 58 m with the bowsprit, 11 m wide, rig 40.5 m above the water.
 - **Hull**: weathered brown-black boards `#575150`, white below the waterline, a **bright blue band** `#255990` with yellow mouldings along the top. **Stern** in deep blue `#094482` with two rows of small white-framed windows, a rounded blue top, gilded ornaments.
-- **Rig**: three brown masts with yards, sails taken off or furled, very dense dark ropes. It stands far above the houses and is seen from the whole river. *Game*: no ship.
+- **Rig**: three brown masts with yards, sails taken off or furled, very dense dark ropes. It stands far above the houses and is seen from the whole river.
+- *Game*: **built** (`src/landmarks/three-master.js`). Berth, heading (bow to land), bowsprit and the two gangways are read off the city's aerial photo of 2021, taken with
+  the rig up and the ship as in [east-indiaman]; in the one of 2025 she lies the other way round. She lies 1.6 m further out than in reality, because the map's pier is that much wider.
+  Hull, stern and rig follow three photos of her elsewhere: from astern ([Amsterdam 2010](https://gcaptain.com/gotheborg-sailing-tall-ship)), from the port bow
+  ([under way](https://tallshipsonline.pl/sailing-ships/gotheborg/)) and close to the bow ([at sea](https://www.stromma.com/en-se/gothenburg/sights/attractions/gotheborg-ship/)). Heights in them are scaled by the published 40.5 m of the rig.
+  Assumed: sails rolled up on the yards, what stands on deck and where, exact spots of masts (a few decimetres), the shape of the carvings. Left out: the name on the stern.
 - **The sheds** (14023 and 14022, about 15 x 31 and 15 x 28 m): **one floor, white plaster**, `#edede9` in the sun, under the wide eaves a dark red-brown band of timber framing `#382c2f`, low roof in blue-grey sheet `#9ca8b2`, few small doors, a baroque white portal.
   *Game*: built (T48, `pierShed` in `src/buildings/districts/eriksberg.js`). Read off the city's aerial photo of 2023: gabled roofs with the ridge along the pier, the
   northern one blue-grey, the southern one paler. Their shadows, next to those of the mapped 19.5 m houses on the quay, give eaves at about 7.8 and 7.5 m and ridges near 10 and 9.3 m (drawn: 10.1 and 9.7).

@@ -12,8 +12,8 @@ const every = (from, step, n) => Array.from({ length: n }, (_, i) => +(from + i 
 const house = (more) => ({ style: MODERN, walls: ['#4a4643'], seed: 220, roof: 'flat', noPlant: 1, shut: 1, ...more });
 
 const PANELS = { kind: 'grid', wall: '#857d77', every: 7.4, pair: 1.9, w: 1.05, h: 2.6, frame: '#3b3835', glass: GLASS, only: [1, 3] };
-const BAND = { kind: 'grid', wall: '#4d4845', every: 7.4, w: 5.9, h: 2.3, frame: '#3b3835', bars: 6, only: [3, 4] };
-const OCHRE = '#c39a4e', PALE = '#d3b880', BLUE = '#a3adb8', CREAM = '#d2c6ad', PINK = '#c4b0a1', OFF = '#d8d3ca', ROSY = '#b9a297';
+const BAND = { kind: 'grid', wall: '#4d4845', sheet: 1, every: 7.4, w: 5.9, h: 2.3, frame: '#3b3835', bars: 6, only: [3, 4] };
+const OCHRE = '#c1a070', PALE = '#cbb896', BLUE = '#a3adb8', CREAM = '#d2c6ad', PINK = '#c4b0a1', OFF = '#d8d3ca', ROSY = '#b9a297';
 const trim = ['#dfd8c6', 0.17];
 // The yellow corner's windows on Kyrkogatan and Fredsgatan
 const KYRKO = [3, 6.9, 11, 14.8, 17, 20.5, 24.3, 28.1, 31.9], FREDS = [4.3, 8.3, 12.3, 16.1, 19.9, 23.7, 27.6, 31.8, 36, 39.4];
