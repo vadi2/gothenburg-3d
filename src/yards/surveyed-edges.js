@@ -7,7 +7,7 @@ const MEET = 6; // m between two lines of one kind that belong to the same garde
 const WALL = 0.51; // m: a wall that is not measured, see stoneWall()
 const STEP = 0.8, SHORTEST = 0.7, LONGEST = 9; // m
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.25, INTO = 0.6, ALONG = 2; // m: the pavement of street-details.js; how far into the carriageway a line may lie and still be meant to stand beside it, and how far if it runs along the street
-const WAYS = [(s) => !s.bridge, (s) => !s.bridge && (s.width > 6 || KERBED.has(s.cls))]; // a path may be nearer than the edge of a wide street
+const WAYS = [(s) => !s.bridge, (s) => !s.bridge && (s.width > 6 || KERBED.has(s.cls) || s.cls === 'living_street')]; // a path may be nearer than the edge of a wide street
 const EGNAHEM = [190, 2150, 570, 2480]; // Landala Egnahem, [x0, z0, x1, z1]: all fences tarred, walls of rough stones however high they are
 const TO_GATE = 3.5, STUB = 0.6; // m from where it was thought to be to the surveyed line; of a row beside a gate, at least
 const ROUND = Array.from({ length: 8 }, (_, k) => [0.9 * Math.cos((k * Math.PI) / 4), 0.9 * Math.sin((k * Math.PI) / 4)]); // m; further than ASIDE
