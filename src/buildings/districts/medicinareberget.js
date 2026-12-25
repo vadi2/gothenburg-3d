@@ -34,10 +34,11 @@ const slab = (at) => render('#d8d0bd', '#6f7a81', '#d9d8d1', { noPlant: 1, solar
 const long = (ox, oz, rects) => slab(frame(ox, oz, 0.882, -0.471).cells(rects));
 
 export const LOOKS = {
-  // Microbiology: yellow brick under dark felt, a lift house in copper where the wings meet, a terrace and a low copper roof on a white house below it.
+  // Microbiology: yellow brick under dark felt, a lift house in copper where the wings meet and a long pale lantern north of it, a terrace and a low copper roof on a white house below it.
   mbYellow: brick('#bfa77c', FELT, '#c9c5b8'),
-  mbYellowMain: brick('#bfa77c', FELT, '#c9c5b8', { tower: box([[-119.5, 2472], [-111.5, 2476.5], [-116.5, 2486], [-124.5, 2482]], 26.5, COPPER, COPPER) }),
-  mbNorth: brick('#bfa77c', '#5f6562', COPPER, { board: 0.9 }),
+  mbYellowMain: brick('#bfa77c', FELT, '#c9c5b8', { tower: [box([[-119.5, 2472], [-111.5, 2476.5], [-116.5, 2486], [-124.5, 2482]], 26.5, COPPER, COPPER), box([[-101, 2436.8], [-99.7, 2437.5], [-107.3, 2453.4], [-108.7, 2452.7]], 23.8, '#c9cdce', '#c9cdce', { style: PLAIN })] }),
+  // Its northern end: copper slopes round a flat middle of felt, on which five white exhausts stand in a row.
+  mbNorth: brick('#bfa77c', '#5f6562', COPPER, { skirt: [2.3, 2.2, '#5f6562', 1], sheet: COPPER, noPlant: 1, stack: 0, tower: [0, 1, 2, 3, 4].map((i) => box([[-89.9, 2418.2], [-88.8, 2418.7], [-89.3, 2419.8], [-90.4, 2419.3]].map(([x, z]) => [x - 1.03 * i, z + 2.4 * i]), 15.6, '#dfe1e0', '#dfe1e0', { style: PLAIN })) }),
   mbLow: render('#dcdad2', '#93baab', '#dcdad2'),
   mbSheds: brick('#a9926c', '#596067', '#4b5055'),
   // Natrium, 2023: seven floors behind a pale screen with a pattern of slanting lines, a dark floor for the machines set in from the edge, a glass roof over the court.
@@ -85,6 +86,7 @@ export const LOOKS = {
   // A laboratory under a white roof with two small fields of panels.
   mbWhiteRoof: render('#cfc9bb', '#e6e7e5', '#e9eae8', { noPlant: 1, solar: { at: [[-411.8, 2456.1, -409.6, 2461.1, 3.2], [-420.5, 2453.4, -418.3, 2458.4, 3.2]] } }),
   mbHut: render('#6a6f70', '#3d4144', '#c9cbc8', { board: 0.3 }),
+  mbDome: { style: PLAIN, walls: ['#b4b8b9'], roof: 'flat', shut: 1, street: 1, noPlant: 1, towers: [[-272.6, -2479.7, 4.4, 'shell', 0, 1, '#bcc1c3']] }, // round, silver, on a low wall: 5 m high by its shadow
 };
 groundAll(LOOKS);
 
@@ -96,7 +98,7 @@ const HOUSES = [
   // Many of these are cut from one outline by the edges of their roofs: pipeline/blocks/medicinareberget.py.
   [-467, 2291, 'mbWingD'], [-455, 2279, 'mbWingC'], [-450, 2251, 'mbWingB'], [-439, 2238, 'mbWingA'], [-514, 2307, 'mbNeuro'], [-457, 2341, 'mbBiomedicine'], [-492, 2375, 'mbLundberg'], [-485, 2324, 'mbLink'],
   [-498, 2051, 'mbForensic'], [-482, 2022, 'mbForensicLow'], [-469, 2031, 'mbMoss'], [-496, 2016, 'mbMoss'], [-460, 2097, 'mbCrown'], [-492, 2157, 'mbPanels'],
-  [-362, 2417, 'mbSlabNorth'], [-349, 2471, 'mbSlabMiddle'], [-331, 2534, 'mbSlabSouth'], [-381, 2522, 'mbRound'], [-406, 2457, 'mbWhiteRoof'],
+  [-362, 2417, 'mbSlabNorth'], [-349, 2471, 'mbSlabMiddle'], [-331, 2534, 'mbSlabSouth'], [-381, 2522, 'mbRound'], [-406, 2457, 'mbWhiteRoof'], [-273, 2480, 'mbDome'],
 ];
 
 /** Sets the look of the houses above. Returns how many were found. */

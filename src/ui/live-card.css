@@ -44,5 +44,5 @@ html:has(#sky-ui:not(.closed)).touch #live-card:not(.open) { visibility: hidden;
 #live-card .card { max-width: calc(100vw - 24px); max-height: calc(100vh - 100px); overflow-y: auto; }
 html.touch #live-card header button { width: 40px; height: 40px; }
 @media (prefers-reduced-motion: reduce) { #live-card.now .card .dot::after { animation: none; } }
-@media (max-width: 1000px) { html:not(.touch, .flying) #live-card:not(.open) { bottom: 7px; } html:not(.touch, .flying) #live-card.open { bottom: 44px; } }
+@media (max-width: 1160px) { html:not(.touch, .flying) #live-card:not(.open) { bottom: 7px; } html:not(.touch, .flying) #live-card.open { bottom: 44px; } }
 html.touch.flying #live-card:not(.open) { top: auto; bottom: 44px; }
