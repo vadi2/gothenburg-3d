@@ -175,7 +175,7 @@ const [WEST, MID, EAST, SIDE] = [[[-2095.5, 489.3], 0], [[-2044, 486.4], 6.35], 
 /** A place in the world (x, z) in the metres of a house. */
 const inside = ([[ox, oz], h]) => ([x, z]) => { const a = (Math.PI * h) / 180; return [(x - ox) * Math.cos(a) - (z - oz) * Math.sin(a), (x - ox) * Math.sin(a) + (z - oz) * Math.cos(a)]; };
 const inMiddle = inside(MID), YARD = 3.64, WALLS = [[[-2072.9, 487.6], [-2060.4, 486.1]], [[-2028, 482.4], [-2016.9, 481]], [[-2100.4, 461.1], [-2094.7, 462.4]], [[-2094.7, 462.4], [-2094.8, 470.4]], [[-1996.7, 460.9], [-1997.2, 457.1]]];
-const DECKS = [[[-2072.9, 487.5], [-2060.4, 486], [-2061.6, 476], [-2072.9, 476.5]], [[-2028, 482.3], [-2016.9, 480.9], [-2018, 471.5], [-2029, 472]]];
+const DECKS = [[[-2072.9, 487.5], [-2060.4, 486], [-2061.6, 476], [-2072.9, 476.5]], [[-2028.3, 482.3], [-2016.9, 480.9], [-2018, 471.5], [-2029.3, 472]]];
 /** The closed walls from house to house. */
 function walls(f) {
   for (const [a, b] of WALLS.map((w) => w.map(inMiddle))) for (const [c, d] of [[a, b], [b, a]]) {

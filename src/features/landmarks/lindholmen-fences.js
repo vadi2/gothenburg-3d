@@ -121,10 +121,10 @@ function assemblyHouse(p, f) {
   const window = { frame: FRAME, bar: FRAME, fw: 0.07, out: 0.03, depth: 0.14, bars: [1, 1], thick: 0.035 };
   for (const e of [west, corner, east, side, yardA, yardB, end]) {
     const street = e === west || e === corner || e === east;
-    wall(f, e, foot, EAVE, street ? PLASTER : REAR);
+    wall(f, e, e === corner ? low : foot, EAVE, street ? PLASTER : REAR); // the door at the corner reaches down through the base
     if (!street) { wall(f, e, low, foot, REAR); continue; }
     const P = along(e);
-    ledge(f, P, BASE, 0, e.len, low, foot, 0.06);
+    for (const [t0, t1] of e === corner ? [[0, e.len / 2 - 0.8], [e.len / 2 + 0.8, e.len]] : [[0, e.len]]) ledge(f, P, BASE, t0, t1, low, foot, 0.06);
     for (const k of [1, 2]) ledge(f, P, LIGHT, 0, e.len, foot + k * STOREY - 0.12, foot + k * STOREY + 0.05, 0.05);
     ledge(f, P, LIGHT, 0, e.len, EAVE - 0.5, EAVE - 0.3, 0.07); ledge(f, P, LIGHT, 0, e.len, EAVE - 0.3, EAVE - 0.02, 0.24);
   }
