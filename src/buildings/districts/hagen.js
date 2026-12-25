@@ -15,7 +15,7 @@ export const LOOKS = {
   hagenCream: plaster('#e6d9b8'),
   hagenRed: plaster('#e9e5da', { sheet: '#a8605c' }),
   // Two round bays towards the street, under ochre roofs that stand above the eaves.
-  hagenTurrets: plaster('#e8e2d2', { towers: [[-4089.6, -3079.9, 2.4, 'dome', 1, 0, OCHRE], [-4097.5, -3085.8, 2.3, 'dome', 1, 0, OCHRE]] }),
+  hagenTurrets: plaster('#e8e2d2', { towers: [[-4089.6, -3079.9, 2.6, 'hat', 1, 0, OCHRE], [-4097.5, -3085.8, 2.6, 'hat', 1, 0, OCHRE]] }),
   hagenRoundTower: plaster('#e8e4d8', { towers: [[-4071.5, -3030.3, 2.2, 'cone', 0.8, 0, '#a8564e']] }),
 };
 
