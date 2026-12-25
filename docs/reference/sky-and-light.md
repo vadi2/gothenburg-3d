@@ -7,6 +7,7 @@ Seen [haga-street, haga-above, tredje-lang, magasin-air]:
   19:15, broken clouds and a near-white horizon, a good match.
 - With the sun behind the houses the street lies in soft shade **without hard shadows**; colour comes from the bright sky. Contrast
   within the street is low, and nothing is black.
+  In the game since T18's round 43 a shaded wall also gets darker and warmer towards the ground, as the houses across the street hide the sky (`sky-open.js`).
 - Setts shine along the view towards the light: the polished tops mirror the sky.
 - **Lamps, windows and bulb strings are already lit** while the sky is bright, clearly orange against the grey street.
 - Upper windows mirror the sky; lower ones show the room.
