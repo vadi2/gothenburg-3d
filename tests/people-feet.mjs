@@ -65,6 +65,7 @@ async function faces() {
     const goes = (v) => Math.max(Math.abs(v[0]), Math.abs(v[1]), Math.abs(v[2])) > 5, corner = (all, at) => new Int8Array(all.buffer, at, 4), every = read(attributes._WAYS, corner), ways = every.filter(goes);
     const moving = [1, 2, 3].map((kind) => ways.filter((v) => v[3] === kind).length), jaw = read(attributes._JAW, corner).filter(goes).length;
     if (Math.min(...moving, jaw) < (fine ? 100 : nearest === 'level0' ? 40 : 10)) wrong.push(`${file}: only ${moving} corners of lids, skin and eyes move, ${jaw} with the jaw`);
+    if (!fine && !read(attributes._JAW, corner).some((v) => v[3] > 60)) wrong.push(`${file} does not say what is in the shade of the body: pipeline/people_shade.mjs`);
     // An eye turns as a whole, and nothing that is not an eye hangs on it.
     const index = read(indices, (all, at, wide) => (wide > 2 ? new Uint32Array(all.buffer, at, 1) : new Uint16Array(all.buffer, at, 1))[0]);
     const torn = index.filter((_, i) => i % 3 === 0 && new Set([0, 1, 2].map((k) => every[index[i + k]][3] === 3)).size > 1).length;

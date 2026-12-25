@@ -18,7 +18,7 @@ const SETS = {
   // metres each is used. Beyond the last one stands the built figure in the same colours. often: m, to where everybody moves
   // in every frame, and in every second one. walks ...: how many of each movement there are for each sex.
   cinematic: { dir: 'cinematic/people/', rows: 256, room: 48, shapes: [['level0', 13], ['level1', 32], ['level2', 75]], often: [25, 45], walks: 5, idles: 4, talks: 3, listens: 2, sits: 3 },
-  standard: { dir: 'models/people/', rows: 72, room: 24, shapes: [['level1', 9], ['level2', 26]], often: [10, 40], walks: 3, idles: 2, talks: 2, listens: 1, sits: 2 },
+  standard: { dir: 'models/people/', rows: 160, room: 24, shapes: [['level1', 9], ['level2', 60]], often: [10, 26], walks: 3, idles: 2, talks: 2, listens: 1, sits: 2 },
 };
 const STRIDE = 1.42;                    // as in people.js: metres per turn of g.phase
 

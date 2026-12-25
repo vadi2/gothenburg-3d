@@ -1,6 +1,7 @@
 // Works out how much of the sky the photographed people hide from themselves: under the chin, behind the collar, in the folds of the ears and
 // around the eyes, between arm and body. Stored for every corner of the nearest level in the fourth number of _JAW (0: open, 1: quite hidden),
-// for src/features/people/scanned.js. Seen in the pose at rest, arms a little away from the body, and only as far as REACH: what a pose changes is left to the shadow of the sun.
+// for src/features/people/scanned.js. Seen in the pose at rest, arms a little away from the body, and only as far as REACH: what a pose hides besides is worked out there.
+// people-standard.mjs also finds the inside of the mouth with it.
 // Usage, after pipeline/photographed_faces.mjs and before scripts/people-standard.mjs:
 //   npm i --no-save three-mesh-bvh meshoptimizer @gltf-transform/core @gltf-transform/extensions
 //   node pipeline/people_shade.mjs
