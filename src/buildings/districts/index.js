@@ -48,6 +48,7 @@ import * as hagen from './hagen.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
+import * as grimmeredTops from './grimmered-tops.js';
 import * as grimmeredFloors from './grimmered-floors.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
@@ -186,6 +187,7 @@ import * as toltorpWest from './toltorp-west.js';
 import * as toltorpWestSlopes from './toltorp-west-slopes.js';
 import * as toltorpEdge from './toltorp-edge.js';
 import * as toltorpSouthEdge from './toltorp-south-edge.js';
+import * as toltorpWestDoors from './toltorp-west-doors.js';
 import * as toltorpEastRoofs from './toltorp-east-roofs.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
@@ -244,6 +246,7 @@ const DISTRICTS = [
   slattaDammVillas, // likewise, and it gives the villas their walls
   grimmeredAnnexes,
   grimmeredSolar,
+  grimmeredTops,
   grimmeredFloors,
   gubbero,
   guldheden,
@@ -355,6 +358,7 @@ const DISTRICTS = [
   toltorpWestSlopes, // only heights, for villas on slopes
   toltorpEdge,
   toltorpSouthEdge,
+  toltorpWestDoors, // only doors
   toltorpEastRoofs,
   valhalla,
   parks,
