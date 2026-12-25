@@ -18,6 +18,7 @@ SPOT = dict(top=(0, 0, 1280, 1280), legs=(1280, 0, 768, 1280), shoes=(0, 1280, 7
 # Where the visible pieces of the body lie on a skin of MakeHuman: u0, v0, u1, v1.
 SKIN = dict(face=(.638, .146, .997, .821), mouth=(.755, .009, .927, .139), sockets=(.009, .544, .154, .636), neck=(.255, .858, .503, .977),
             rhand=(.358, .009, .557, .2), lhand=(.567, .008, .766, .199), rarm=(.006, .757, .159, .88), larm=(.602, .757, .755, .88))
+if CAST[who].get('short'): SKIN.update(rarm=(.006, .72, .175, .905), larm=(.586, .72, .755, .905)) # up into the sleeve
 colour, normal = Image.new('RGBA', (W, H), (90, 80, 75, 255)), Image.new('RGB', (W, H), (128, 128, 255))
 
 rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
