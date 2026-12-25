@@ -65,20 +65,24 @@ function cuts(THREE, track) {
   return out;
 }
 
-/** A bar along the whole track. `ring`: its corners [to the right, up]; round ones shade smoothly. */
+/** A bar along the whole track. `ring`: its corners [to the right, up], counter-clockwise; round ones shade smoothly across their sides, all along the track. */
 function sweep(p, frames, ring, hex, round) {
-  const n = frames.length, m = ring.length, pos = [], nor = [], index = [];
+  const n = frames.length, m = ring.length, pos = [], nor = [], index = [], across = [];
   const mid = [0, 1].map((k) => ring.reduce((a, v) => a + v[k], 0) / m);
-  for (const { pos: o, right, up } of frames) for (const [a, b] of ring) {
+  ring.forEach(([a, b], k) => { // [corner, normal] of both edges of every side
+    const [c, d] = ring[(k + 1) % m];
+    across.push(...(round ? [[a, b, a - mid[0], b - mid[1]], [c, d, c - mid[0], d - mid[1]]] : [[a, b, d - b, a - c], [c, d, d - b, a - c]]));
+  });
+  for (const { pos: o, right, up } of frames) for (const [a, b, u, v] of across) {
     pos.push(o.x + right.x * a + up.x * b, o.y + right.y * a + up.y * b, o.z + right.z * a + up.z * b);
-    const u = a - mid[0], v = b - mid[1], l = Math.hypot(u, v);
+    const l = Math.hypot(u, v);
     nor.push((right.x * u + up.x * v) / l, (right.y * u + up.y * v) / l, (right.z * u + up.z * v) / l);
   }
-  for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) {
-    const j = (i + 1) % n, l = (k + 1) % m, a = i * m + k, b = i * m + l, c = j * m + l, d = j * m + k;
+  for (let i = 0; i < n; i++) for (let k = 0; k < 2 * m; k += 2) {
+    const j = (i + 1) % n, a = i * 2 * m + k, b = a + 1, d = j * 2 * m + k, c = d + 1;
     index.push(a, c, b, a, d, c);
   }
-  p.put({ pos: Float32Array.from(pos), nor: Float32Array.from(nor), index: Uint32Array.from(index) }, hex, null, !round);
+  p.put({ pos: Float32Array.from(pos), nor: Float32Array.from(nor), index: Uint32Array.from(index) }, hex, null, false);
 }
 const oval = (x, y, a, b, sides) => Array.from({ length: sides }, (_, i) => { const w = ((i + 0.5) / sides) * Math.PI * 2; return [x + Math.cos(w) * a, y + Math.sin(w) * b]; });
 const bar = (x, y, w, h) => [[x + w / 2, y + h / 2], [x - w / 2, y + h / 2], [x - w / 2, y - h / 2], [x + w / 2, y - h / 2]];

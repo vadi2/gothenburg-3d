@@ -27,6 +27,13 @@ check('all numbers are numbers', shapes.every(([, a]) => a.every(Number.isFinite
 const volume = ({ geometry: { index, attributes: { position: p } } }) => { let v = 0; const n = index ? index.count : p.count, at = (i) => new THREE.Vector3().fromBufferAttribute(p, index ? index.getX(i) : i); for (let i = 0; i < n; i += 3) v += at(i).dot(at(i + 1).cross(at(i + 2))) / 6; return v; };
 const inside = group.children.filter((mesh) => volume(mesh) <= 0).map((mesh) => mesh.name);
 check('no surface is inside out', !inside.length, inside.join(', ') || 'none');
+const askew = group.children.filter(({ geometry: { index, attributes: { position: p, normal: q } } }) => { // lit from the side they face
+  const v = (from, i) => new THREE.Vector3().fromBufferAttribute(from, index ? index.getX(i) : i);
+  let wrong = 0; const n = index ? index.count : p.count;
+  for (let i = 0; i < n; i += 3) { const a = v(p, i), face = v(p, i + 1).sub(a).cross(v(p, i + 2).sub(a)); if (face.length() > 1e-6 && face.normalize().dot(v(q, i)) < 0.1) wrong++; }
+  return wrong > n / 300;
+}).map((mesh) => mesh.name);
+check('every surface is lit from the side it faces', !askew.length, askew.join(', ') || 'none');
 const rides = readLayer('coasters'), spots = Object.values(rides).flatMap((p) => Array.from({ length: p.length / 7 }, (_, i) => [p[7 * i] / 100, p[7 * i + 2] / 100, -p[7 * i + 1] / 100]));
 const timber = group.children.find((m) => m.name === 'coaster-timber'), m = new THREE.Matrix4(), end = new THREE.Vector3();
 let high = 0;
