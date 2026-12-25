@@ -453,7 +453,7 @@ try {
     }
     // People only live around the bike: land in places spread over the map and look at who is there.
     const visited = new Set();
-    let people = 0;
+    let people = 0, onGrass = 0; // people; those who sit on the ground
     const ray = new ctx.THREE.Raycaster();
     /** Is a floor of a hand-built model drawn at this height? It goes on around the person: the seat of a chair is no floor. */
     const drawnUnder = (x, y, z) => {
@@ -487,7 +487,10 @@ try {
           seen.add(id); people++;
           const hit = inside(px, pz, 0.1);
           const pose = Math.floor(m.geometry.attributes.aAnim.array[i / 4 + 2]); // 3 and 4: on the ground, see people.js
-          if ((pose === 3 || pose === 4) && ctx.farLineAt(px, pz)) list.push(['person sits on a street', px, pz]);
+          if (pose === 3 || pose === 4) {
+            if (z < -2529) onGrass++; // beyond the old edge, in the north
+            if (ctx.farLineAt(px, pz)) list.push(['person sits on a street', px, pz]);
+          }
           if (hit === 'building') list.push(['person inside a building', px, pz]);
           else if (hit === 'water') list.push(['person in the water', px, pz]);
           // Bridges have two floors, and a companion may walk half a step beside the deck: any floor within 1 m will do.
@@ -592,9 +595,10 @@ try {
       if (!/^outskirts-(broad|spruce)$/.test(m.name)) return;
       for (let i = 0, a = m.instanceMatrix.array; i < a.length; i += 16, lumps++) {
         const x = a[i + 12], z = a[i + 14];
-        if (Math.hypot(Math.max(w0 - x, x - e0, 0), Math.max(-n0 - z, z + s0, 0)) < 200) list.push(['far tree where one rides', x, z]);
+        if (Math.hypot(Math.max(w0 - x, x - e0, 0), Math.max(-n0 - z, z + s0, 0)) < 180) list.push(['far tree where one rides', x, z]);
       }
     });
+    if (onGrass < 3) errors.push(`only ${onGrass} people sat on the lawns beyond the edge, too few to check`);
     if (lumps < 50000) errors.push(`only ${lumps} trees beyond the map were found, too few to check`);
     if (!ctx.stats.outskirts) errors.push('no houses beyond the map, so no tree was checked against them');
     const crowns = ctx.trees.list.flatMap(({ x, z, sp, s, wide, deep, flat, a }) => [x, z, sp, s * wide, deep ?? flat ?? 1, a].map((v) => Math.round(v * 100) / 100));

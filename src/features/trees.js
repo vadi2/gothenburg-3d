@@ -2,6 +2,7 @@
 // Where crowns are seen from space that nobody has mapped, a tree stands under each (pipeline/canopy.py). Woods are only partly
 // mapped, so they are filled up, but not their glades. Trees are as tall as the canopy
 // map shows them; the quarter of them it doesn't see are small.
+// Just beyond the map they stand where outskirts.js has sown them (ctx.edgeTrees).
 //
 // 1. Everything is painted into one coarse raster: woods first, then no-go areas
 //    (buildings, water, roads, rails, pitches), so testing a candidate spot is one array read.
@@ -132,10 +133,10 @@ export default {
   },
 };
 
-/** A tree that outskirts.js has set just beyond the map, as high and as wide as there. */
+/** A tree that outskirts.js has set just beyond the map: as high as there, and as wide as a crown in a closed wood can be. */
 function fromBeyond([x, z, width, high, spruce, luck, a]) {
   const sp = spruce ? SPRUCE : luck < 0.6 ? LINDEN : BIRCH, s = high / TOP[sp];
-  const wide = Math.max(NARROWEST, Math.min(WIDEST[sp], width / (2 * REACH[sp] * s)));
+  const wide = Math.max(NARROWEST, Math.min(WIDEST[sp] * SPREADING, width / (2 * REACH[sp] * s)));
   return { x, z, sp, s, sunk: 0, a, tint: luck * 7 % 1, wide };
 }
 
