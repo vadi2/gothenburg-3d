@@ -10,7 +10,7 @@ Between Per Dubbsgatan and Sahlgrenska's central block, about x -550 to -430, z 
   bundles of piles between them. The city's base map, as downloaded in December 2026, has no building left on the plot.
 - The hospital's press release of 28 April 2026: building begins now, the old houses have been pulled down, the first house opens in 2033. It holds
   the emergency ward, theatres, intensive care, laboratories and a helicopter pad.
-- The map's roads on the plot (Bruna stråket, Gröna stråket and a way without a name between them) run over the place of the bent house's west wing. The pit keeps off all three.
+- The hospital's old roads on the plot (Bruna stråket's northern end, a way without a name and the bend between them) are taken off the map: `pipeline/seen_streets.py` (T45). Gröna stråket stays west of the plot and ends at it: no free photo shows whether it still leads anywhere. The pit was drawn to keep off them.
 
 **Guessed**, for want of a free photo later than spring 2025: the pit's exact edge (it follows those roads), how much of the floor is cast, two
 lift cores, two tower cranes, the piling rig, the sheet piles, the line of the fence, and where cabins, containers and pipes stand.

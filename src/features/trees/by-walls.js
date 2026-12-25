@@ -1,6 +1,7 @@
 // Trees close to a house: a round crown would grow through the wall and out of the windows. In reality such a tree is lopsided
 // or cut back: flat towards the wall, broad along it, and smaller where even that is too much.
 import { Grid } from '../../core/spatial.js';
+import { pointInRing } from '../../core/geo.js';
 
 export const REACH = [3.7, 2.4, 2.4]; // m from the stem to the edge of the crown, for each species at size 1: linden, birch, spruce
 const TOUCH = 0.3;             // m that leaves may reach past the face of a wall: twigs that brush against it
@@ -9,15 +10,19 @@ const THINNEST = 0.26;         // of its width, a row that is clipped
 const LOW = 30;                // dm: the crown is above a shed
 const STEM = 0.5;              // m: a stem nearer to a wall than this stands in it
 
-/** Generator: pauses often. Turns and trims trees where walls are near, and takes out those that stand in one, but not those with a depth of their own (clipped and shaped ones); data: the buildings of the map,
+/** Generator: pauses often. Turns and trims trees where walls are near, and takes out those that stand inside a house built by hand (what lies in one of the map is gone already) or in a wall, the latter not if they have a depth of their own (clipped and shaped ones); data: the buildings of the map,
  * models: those built by hand, whose height on the map says little. Returns how many it trimmed. */
 export function* trimByWalls(trees, data, models = []) {
   const walls = new Grid(16), far = 9;
-  const own = new Set(models), inWall = new Set();
+  const own = new Set(models), inWall = new Set(), insides = new Grid(16);
   let n = 0, trimmed = 0;
   for (const b of [...data, ...models]) {
     if (!(++n % 1000)) yield;
     if ((b.h < LOW && !own.has(b)) || b.open || !b.r?.[0]) continue;
+    if (own.has(b)) {
+      const e = b.r[0].filter((_, i) => i % 2 === 0), n = b.r[0].filter((_, i) => i % 2);
+      insides.insert(b, Math.min(...e) / 10, -Math.max(...n) / 10, Math.max(...e) / 10, -Math.min(...n) / 10);
+    }
     for (const p of b.r) for (let i = 0, k = p.length - 2; i < p.length; k = i, i += 2) {
       const ax = p[k] / 10, az = -p[k + 1] / 10, bx = p[i] / 10, bz = -p[i + 1] / 10;
       if (ax !== bx || az !== bz) walls.insert([ax, az, bx, bz], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
@@ -25,6 +30,7 @@ export function* trimByWalls(trees, data, models = []) {
   }
   for (const t of trees) {
     if (!(++n % 2000)) yield;
+    if (insides.near(t.x, t.z, 0).some((b) => b.r.filter((ring) => pointInRing(t.x * 10, -t.z * 10, ring)).length % 2)) { inWall.add(t); continue; } // in one ring: inside, in two: in its yard
     const reach = REACH[t.sp] * t.s * t.wide, room = reach - TOUCH;
     if (t.deep) { // clipped already, but not always for the wall it stands at: the shears go nearer to the stem there
       const sx = Math.sin(t.a), sz = Math.cos(t.a);
