@@ -3,6 +3,7 @@
 // closed street in the city, watches for a minute of game time and measures where the vehicles are. Draws nothing.
 // Build first (npm run build). Usage: node tests/closed-streets.mjs [outDir] [--part=1/2]
 // --part=1/2 lands in every second place, 2/2 in the others; run-all.mjs runs both.
+// run-all: 65 s
 import { roadWidth } from '../src/core/road-width.js';
 import { STONE_RED, squareRed } from '../src/core/street-stone.js';
 import { pointInRing } from '../src/core/geo.js';
