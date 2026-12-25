@@ -22,6 +22,7 @@ Car parks and playgrounds: `pipeline/bosgarden-yards.json`, for `asphalt_yards.p
 - The parking house of the hospital and its buildings other than the ward block.
 - The pavement before the shops at (2652, 4812) and before the garages, and how many garage doors a wall has: one in each bay of windows, none at an entrance.
 - Doors stand where the game puts them, not where they are.
+- **Paths** between the blocks: the lines are OpenStreetMap's (`paths` in the yards file, laid by `asphalt_yards.py`); 2.2 m wide, asphalt, and the last metres to each door are a guess. So is which wall of a villa's garage has the gates: the one towards the nearest street or drive on OpenStreetMap.
 
 ## Left as they were
-Everything south of about z 5065, the villas east of x 2990, and the streets (Team A's).
+Everything south of about z 5065, the villas east of x 2990, and the streets (Team A's: the big ones are bare ribbons, the small ones are missing).
