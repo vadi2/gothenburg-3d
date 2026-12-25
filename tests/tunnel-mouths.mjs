@@ -6,6 +6,7 @@ let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 
 const { segments } = JSON.parse(readFileSync(new URL('../public/data/roads.json', import.meta.url)));
+for (const s of segments) delete s.fl; // the ground here is an invented one, and underpasses lie as deep as measured: tests/underpasses.mjs
 const length = (list) => list.reduce((n, { p }) => { for (let i = 2; i < p.length; i += 2) n += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / 10; return n; }, 0);
 const highways = () => segments.filter((s) => s.t === 'road' && (s.c === 'motorway' || s.c === 'trunk'));
 const railways = () => segments.filter((s) => s.t === 'rail' && s.c === 'standard_gauge');
