@@ -78,6 +78,7 @@ One stands still: 1442,1959, a low house 55 m long (65-2, T65).
 | 51-10 | The tall houses at 730,2740 (six parts between 2680 and 2790) | The two northern low houses are planted since #1366. The four others are plain blue-grey sheet, bare rock between the houses. | Rows of solar panels over all four, a pale grey edge round them; the yards between the houses planted. | A seen | 699,2825, 67 m up, yaw 20 |
 | 59-2 | Two bent houses, 204,1450 and 75,1600 | Plain tiles. | 204: fields of solar cells along the south-western slope, on both sides of the bend. 75: three fields of solar cells towards the yard. | A seen | from above |
 | 59-1 | The nursery's yard, 370,1660 | Lawn with trees, a strip of paving along the block. | A yard of sand and rubber with climbing frames, sheds and a fence, right up to the block. | A seen | from above |
+| 51-14 | The large institute on the hill, 480,1790 | Solar cells since the doors came; still one flat pale blue roof in one height. | Folded roofs in several heights, solar cells on nearly all of them, between the northern and southern half a glazed street that bends, a long light well with plant in the south. | A seen | from above; 440,1870, 30 m up, yaw 0 |
 | 51-16 | The link between Kårhuset and its northern wing, 432,1988 | Dark grey roofs. | A copper-green roof in two heights, the south-eastern part higher than the strip along the square, both lower than Kårhuset. The wing north of it (442,1950) is grey-brown, not blue. | A seen | from above |
 
 ## T52: Norra Guldheden, Guldheden, Änggården
@@ -430,6 +431,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 51-15 | The heat and power plant, 625,1990 | (this one) | Near-black roofs, the north-east taller, coolers in the middle, a strip of glass in the south. Left: the low pale part in the south-west stands as high as the rest. |
 | 51-17 | The yard by the water tower, 1000,1770 | (this one) | Asphalt in the south, twelve open carports in two rows. |
 | 51-18 | The gym of the school, 1081,1825 | (this one) | Flat and grey. Left: one height, in A two; the pitch in the yard is not green. |
+| 51-19 | Solar cells: 625,1805; 575,1800; 645,2280; 660,2340; 745,2110 | (this one) | Fields of cells on all five, where they lie in A. |
 | 55-2 | Kvarteret Smaragdödlan, 2650 to 2800, 590 to 700 | #1366 | No board under the eaves, a round window over every stairwell. |
 | 55-11 | Iskällareliden, 3260 to 3430, 780 to 980 | #1366 | Eight-sided windows, doors with crossed bars in a stone frame, balconies of corrugated sheet, seen at 3301,869. Left: no bay windows seen. |
 | 55-13 | Broströmsgården, 3281,217 | #1366 | Bands of windows in red frames, green boards above. |
