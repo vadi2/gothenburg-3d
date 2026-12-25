@@ -18,6 +18,7 @@ export const LOOKS = {
   torpaWhiteHall: flat({ style: MODERN, walls: ['#cfcdc4'], cap: '#c3c7c8' }, '#e0e0e0', roofs.SOLUTION_ROOF),
   torpaOffices: flat(YELLOW, GREY), torpaRange: flat(YELLOW, GREY, roofs.RANGE_ROOF), torpaHalls: flat(YELLOW, GREY, roofs.HALLS_ROOF), torpaSouthHalls: flat(YELLOW, GREY, roofs.SOUTH_HALLS_ROOF),
   torpaRailHalls: flat(YELLOW, GREY, roofs.RAIL_HALLS_ROOF),
+  torpaCoolerHouse: flat({ style: MODERN, walls: ['#cfcabb'], noPlant: 1 }, GREY, roofs.COOLER_ROOF),
   torpaTall: { ...BROWN, roof: 'hipped' }, torpaLowWing: { ...BROWN, roof: 'gabled' },
   torpaWhiteStore: flat({ style: INDUSTRY, walls: ['#a7adb0'], cap: '#e2e4e2' }, '#dcdcd6', roofs.WHITE_STORE_ROOF),
   torpaEast: flat({ style: INDUSTRY, walls: ['#a98f7f'] }, '#6b7882', roofs.EAST_ROOF),
@@ -41,7 +42,7 @@ const HOUSES = [
   // Three sheds under dark sheet or felt
   [2549.6, -1942.8, 'torpaShed'], [2992.3, -2165.4, 'torpaLowShed'], [2952.5, -2127.3, 'torpaLowShed'],
   // The parts of pipeline/blocks/uneven_houses.py: offices and works at the main street, three houses with white roofs, the works by the railway.
-  [2464, -2097, 'torpaRange'], [2474, -2020, 'torpaOffices'], [2527, -2123, 'torpaOffices'], [2508, -2100, 'torpaOffices'], [2532, -1998, 'torpaSouthHalls'], [2504, -2072, 'torpaHalls'],
+  [2607.8, -2013.6, 'torpaCoolerHouse'], [2464, -2097, 'torpaRange'], [2474, -2020, 'torpaOffices'], [2527, -2123, 'torpaOffices'], [2508, -2100, 'torpaOffices'], [2532, -1998, 'torpaSouthHalls'], [2504, -2072, 'torpaHalls'],
   [2669, -2043, 'torpaTall'], [2685, -2045, 'torpaLowWing'], [2715, -2040, 'torpaWhiteStore'], [2616, -1962, 'torpaOffices'], [2662, -1948, 'torpaOffices'], [2655, -1976, 'torpaRailHalls'], [2697, -1960, 'torpaOffices'],
 ];
 

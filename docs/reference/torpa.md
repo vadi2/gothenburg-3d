@@ -11,6 +11,7 @@ Source: Ortofoto 2017 and 2025, Göteborgs Stad (CC0). The photo shows roofs, an
 | 2513,-2052 | Offices and works at the main street, dark flat roofs with six long roof lights, four of green glass, two with grey sheet on one side; yellow walls in the north and south. Six parts (survey, metres to the eaves): the range by the street 15.7 (2464,-2097) and 16.9 (2474,-2020), houses round the northern yard 11.2 and 7.2, halls 9.9 in the south and 8.3 in the middle. The back edge of the range is read off its shadow in 2021, to a metre or two |
 | 2697,-2045 | Three houses under white or very pale sheet: a tall one 15.4 (2669,-2043) with a line of solar panels (left out), a low wing 7.9, a hall 8.4 |
 | 2655,-1976 | Works by the railway: halls 7.0 round a yard with yellow walls, a range along the railway 11.8 (2662,-1948), low strips west 4.4 and east 5.2; dark flat roofs, cooling plant |
+| 2608,-2014 | A low house with a rounded end, dark flat roof: five white coolers in a dark frame of 10.5 by 10 m, a small box farther east. Its pale walls and the height of the coolers are a guess |
 | 2584,-2200 | Climbing hall, dark flat roof |
 | 2979,-2088 | A house bent in a quarter circle, dark roof in three rings, the middle one highest; pale yellow walls |
 | 3173,-2163 | A wide works with a bright white flat roof, white plant rooms on top, a long lantern, solar panels |

@@ -215,3 +215,11 @@ export const ROUNDHOUSE_ROOF = [
   { at: [3145, -2019.1, 3143.8, -2034.8, 3128.2, -2028.5, 3128.2, -2018.5], skin: 'brown', walls: 1.3 },
   { at: [3143.8, -2034.8, 3141.9, -2041.6, 3126, -2037.6, 3128.2, -2028.5], skin: 'brown', walls: 1.3 },
 ];
+
+// The low house with the rounded end: five white coolers in a dark frame, and a small box on the joint of the roof.
+export const COOLER_ROOF = [
+  { at: [2593.4, -2020.3, 2604, -2021, 2604.6, -2011.2, 2594, -2010.6], skin: 'dark', walls: 1.6 },
+  { at: [2594.3, -2013.8, 2594, -2019.7, 2603.6, -2020.2, 2603.9, -2014.3], skin: 'white', walls: 2.2, rows: 5, fill: 0.55 },
+  { at: [2594, -2011, 2604.6, -2011.6, 2604.6, -2011.2, 2594, -2010.6], skin: 'white', walls: 2 },
+  { at: [2617.5, -2020, 2618.8, -2020, 2618.8, -2017.6, 2617.5, -2017.6], skin: 'sheet', walls: 1.4 },
+];
