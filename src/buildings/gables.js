@@ -10,6 +10,9 @@ const SILL = 0.6, STEP = 0.05; // m: foot of a dormer above the eaves; how close
 const [W, H] = DORMER; // m, width and height of a window with its frame
 const WAYS = { R: [1, 0], L: [-1, 0], U: [0, 1], D: [0, -1] };
 
+/** The direction of the long side of a box, towards `R`. */
+export const towardsR = ({ ax, ay }) => (ax * EAST[0] + ay * EAST[1] < 0 ? [-ax, -ay] : [ax, ay]);
+
 /**
  * `text`: words with a space between. `V`: the main ridge runs across the long side instead of along it, `V[a:b]` only over that part of the
  * long side. `Hip`, `P`: hipped, a pyramid. `W`: the wings are found from the outline. `UD@a:w`: gables to these sides, their ridge `a` metres from the middle of the house, `w` metres wide; small
@@ -22,7 +25,7 @@ export function gabledRoof(outer, text, pitch, shape, most) {
   const box = orientedBox(outer), words = text.split(' '), own = words.find((w) => w[0] === '~');
   if (!box) return null;
   if (own) pitch = +own.slice(1);
-  const s = box.ax * EAST[0] + box.ay * EAST[1] < 0 ? -1 : 1, ax = box.ax * s, ay = box.ay * s, { cx, cy, hl, hw } = box;
+  const [ax, ay] = towardsR(box), { cx, cy, hl, hw } = box;
   const at = (u, v) => [cx + ax * u - ay * v, cy + ay * u + ax * v];
   let wings, dormers = [];
   if (words.includes('W')) wings = wingsOf(outer, pitch, shape);
