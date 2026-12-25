@@ -1,4 +1,4 @@
-"""Leaves out the tramways that the map already has, but the city does not (T24).
+"""Leaves out the tramways that the map already has, but the city does not, and puts right what it says about three railway tracks (T24).
 
 Usage: python3 -I pipeline/planned_tracks.py [DATA_DIR]   (default: public/data)
 The map draws them as railways without a gauge, right over the streets of today. None can be seen on the city's aerial photo of 2025, and none was in
@@ -23,16 +23,28 @@ PLANNED = [
     # Hjalmar Brantingsplatsen to Brunnsbo, along Backavägen
     (-7074, 12902, -5777, 14707), (-7052, 12858, -5812, 14752), (-7019, 14819, 4743, 25381), (4687, 25381, -7089, 14789),
 ]
+# Both ends as above, and what is true of that track.
+CORRECT = [
+    ((22608, 25191, 22630, 25381), {"c": "standard_gauge"}),        # a switch on the railway bridge at Slakthusgatan: without a gauge it lay on the ground below
+    ((4870, 4813, 5280, 5000), {"tu": 1, "lv": -1}),                # crossovers between the two tunnels of Västlänken at the Central Station
+    ((5292, 4955, 4858, 4867), {"tu": 1, "lv": -1}),
+]
 
 
 def without(segs):
-    """The segments that are there today. A tunnel is cut off from the tracks before and after it, so each of the three is listed."""
+    """The segments that are there today, put right. A tunnel is cut off from the tracks before and after it, so each of the three is listed."""
     ends = lambda s: (*s["p"][:2], *s["p"][-2:])
     near = lambda a, b: math.dist(a[:2], b[:2]) <= NEAR and math.dist(a[2:], b[2:]) <= NEAR
     kept = [s for s in segs if not (s["t"] == "rail" and s["c"] == "unknown" and any(near(ends(s), p) for p in PLANNED))]
     gone = len(segs) - len(kept)
     if 0 < gone < len(PLANNED):
         print(f"planned_tracks: only {gone} of {len(PLANNED)} tracks are where they were; look for the others")
+    for at, right in CORRECT:
+        found = [s for s in kept if s["t"] == "rail" and near(ends(s), at)]
+        if len(found) != 1:
+            print(f"planned_tracks: {len(found)} tracks at {at}, not 1")
+        for s in found:
+            s.update(right)
     return kept
 
 

@@ -38,6 +38,8 @@ const PAVED = [
 const SAME_STOP = 45; // m between the two sides of one stop
 // Grass tracks in the same photo that the map has no grass for: x, z, radius.
 const GREEN = [[3412, -1203, 40], [3452, -1176, 57], [-908, -1497, 24], [-864, -1494, 24]];
+// Tram viaducts whose tracks lie in ballast in that photo, not in asphalt as elsewhere: x, z, radius. Over Slakthusgatan.
+const GRAVEL = [[2266, -2495, 70]];
 export const BED_PHOTOS = ['gravel', 'setts', 'asphalt-worn', 'lawn', 'soil', 'concrete']; // the shader below knows them by their places
 const HALF = { tram: 1.5, standard_gauge: 2.1, unknown: 1.9, narrow_gauge: 1 };
 
@@ -149,13 +151,14 @@ function* build(ctx, photo) {
   // On a tram viaduct the rails are cut into worn asphalt, red-brown at the stops (docs/reference/trams-and-tracks.md, Marklandsgatan).
   for (const { cls, land, pts, rails } of ctx.bridges?.list ?? []) {
     if (cls !== 'tram' || !land) continue;
-    const lift = IN_ASPHALT - (track++ % 4) * 0.006;
-    const red = pts.map((q) => (places.at(q.x, q.z).some((s) => s.kind === RED && (s.x - q.x) ** 2 + (s.z - q.z) ** 2 < s.r ** 2) ? RED : ASPHALT));
+    const gravel = GRAVEL.some(([x, z, r]) => pts.every((q) => (q.x - x) ** 2 + (q.z - z) ** 2 < r * r));
+    const lift = (gravel ? ON_DECK : IN_ASPHALT) - (track++ % 4) * 0.006;
+    const red = pts.map((q) => (places.at(q.x, q.z).some((s) => s.kind === RED && (s.x - q.x) ** 2 + (s.z - q.z) ** 2 < s.r ** 2) ? RED : gravel ? BALLAST : ASPHALT));
     for (let i = 0; i < pts.length - 1; i++) {
       const q = pts[i].piece;
       if (!q) continue;
       deckQuad(tiles, pts[i], pts[i + 1], q.l - (q.gapL === null ? KERB : 0), -q.r + (q.gapR === null ? KERB : 0), lift, red[i], red[i + 1]);
-      metres[ASPHALT] += pts[i + 1].s - pts[i].s;
+      metres[gravel ? BALLAST : ASPHALT] += pts[i + 1].s - pts[i].s;
     }
     deckRails(rails);
     yield;
