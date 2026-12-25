@@ -83,8 +83,8 @@ const HOUSES = [
   [4197, -642, 'rosLong2'], [4265, -603, 'rosStreet4'], [4235, -598, 'rosWings4'], [4228, -543, 'rosLong3'], [4276, -547, 'rosStreet5'], [4302, -552, 'rosWings5'],
   [4246, -489, 'rosLong4'], [4292, -492, 'rosStreet6'], [4272, -487, 'rosWings6'],
   [4203, -829, 'rosDark'], [4299, -782, 'rosNursery'],
-  // Two that were not finished in the photo of 2025: their heights are a guess from the house opposite; the finished ones are in eastern-edge.js. The two rendered ones under tiles and the bent one are older.
-  [4100, -1012, 'rosUnfinished', 140], [4081, -964, 'rosUnfinished', 140],
+  // Three that were not finished in the photo of 2025: their heights are a guess from the house opposite; the finished ones are in eastern-edge.js. The two rendered ones under tiles and the bent one are older.
+  [4100, -1012, 'rosUnfinished', 140], [4081, -964, 'rosUnfinished', 140], [4123.6, -1061.7, 'rosUnfinished', 140],
   [4142, -784, 'rosRender'], [4171, -754, 'rosRender'],
   // Terraces at Sågmästaregatan, 1954. The last is one house under brown and orange tiles.
   [4368, -642, 'rosTerrace', 0, 0, BROWN], [4393, -616, 'rosTerrace', 0, 0, BROWN], [4423, -599, 'rosTerrace', 0, 0, BROWN], [4457.5, -591.8, 'rosTerrace', 0, 0, BROWN], [4447.1, -571.4, 'rosTerrace', 0, 0, '#c4744a'],
