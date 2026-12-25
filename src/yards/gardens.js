@@ -7,6 +7,7 @@ const LONGEST = 24, SLAB = 0.8; // m, of a path; of one piece of it
 const SQUARE = [['shed', 0.26, 1.9, 0.22, true], ['greenhouse', 0.12, 1.9, 0.16, true], ['collars', 0.2, 1.9, 0.2, true], ['dryer', 0.17, 1.6, 0.6, true], ['compost', 0.18, 0.8, 0.3, true]];
 const ROUND = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; // the middle of a spot, six points on its rim and six halfway
 const BESIDE = 0.98;            // m from the middle of a path to the letterbox
+const GATE = 0.8;               // m from the middle of a gate to the outside of its posts, and a hand's breadth
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -151,5 +152,7 @@ export function* placeGardens(ctx, { villas, doors }, { free, lawn, crowded, hed
     const dx = Math.sin(r.rot), dz = Math.cos(r.rot), side = (v.x - r.x) * dz - (v.z - r.z) * dx > 0 ? 1 : -1, nx = dz * side, nz = -dx * side;
     plant(r.x + nx * 0.72, r.z + nz * 0.72, dx, dz, -r.len / 2, r.len / 2, nx, nz, hash(v.x, v.z, 123));
   }
+  // No gate where the letterbox of the house next door stands.
+  things.gate = things.gate.filter((g) => !things.letterbox.some((b) => { const s = Math.sin(g.rot), c = Math.cos(g.rot), dx = b.x - g.x, dz = b.z - g.z; return Math.abs(dx * c - dz * s) < GATE && Math.abs(dx * s + dz * c) < 0.3; }));
   return things;
 }
