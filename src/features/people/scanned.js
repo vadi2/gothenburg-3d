@@ -55,6 +55,12 @@ const CAST = {
   woman_03: { top: 1, legs: 1, look: ['TAIL', 'HOODIE', 'JEANS'] },
   man_02: { top: 1, legs: 1, look: ['SWEPT', 'SWEATER', 'TROUSERS'] },
   man_03: { top: 1, legs: 1, look: ['CROPPED', 'SWEATER', 'JEANS'] },
+  woman_04: { top: 1, legs: 1, look: ['BOB', 'TEE', 'JEANS'] },
+  woman_05: { top: 1, legs: 1, look: ['BOB', 'SWEATER', 'TROUSERS'] },
+  woman_06: { top: 1, legs: 1, look: ['BOB', 'TEE', 'JEANS'] },
+  man_04: { top: 1, legs: 1, look: ['SHORT', 'TEE', 'JEANS'] },
+  man_05: { top: 1, legs: 1, look: ['SWEPT', 'TEE', 'TROUSERS'] },
+  man_06: { top: 1, legs: 1, look: ['CROPPED', 'OPEN', 'TROUSERS'] },
   female_child_01: { hem: 0.72, top: 1, always: 1, legs: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
   male_child_01: { hem: 0.7, top: 1, always: 1, look: ['SHORT', 'SWEATER', 'JEANS'] },
 };
@@ -157,7 +163,7 @@ function materials(ctx, person, lives, texture, bones, night, wet, grips, photo,
         ${rich ? `float cover = kit ? 1.0 : clamp((photo.a - 0.5) / max(fwidth(photo.a), 0.05) + 0.5, 0.0, 1.0); // Cinematic draws four samples per pixel: as many as the hair covers
         if (uWet > 0.0) cover = step(0.5, cover); // post.js reads a clear pixel as wet ground then
         if (cover < 0.06 + 0.12 * grain) discard;` : 'else if (photo.a < 0.25 + 0.5 * grain) discard; // tips of hair, softly'}
-        ${fine ? 'bareSkin = !kit && (fineIn(fineFace) && !fineIn(fineShirt) || fineIn(fineHands)) ? 1.0 : 0.0;' : `bareSkin = kit ? 0.0 : vMapUv.x > 0.6667 ? step(vMapUv.y, 0.5) : 1.0 - smoothstep(0.02, 0.05, distance(photo.rg / max(photo.r + photo.g + photo.b, 0.001), uSkin));
+        ${fine ? `bareSkin = !kit && (fineIn(fineFace)${person.bare ? '' : ' && !fineIn(fineShirt)'} || fineIn(fineHands)) ? 1.0 : 0.0;` : `bareSkin = kit ? 0.0 : vMapUv.x > 0.6667 ? step(vMapUv.y, 0.5) : 1.0 - smoothstep(0.02, 0.05, distance(photo.rg / max(photo.r + photo.g + photo.b, 0.001), uSkin));
         bareSkin *= smoothstep(0.02, 0.08, photo.r); // eyebrows and beards are not skin`}
         #ifdef SCAN_DYE
         if (!kit && vMapUv.x < 0.6667${fine ? ' && vMapUv.y < 0.625' : ''}) {
@@ -201,7 +207,7 @@ function materials(ctx, person, lives, texture, bones, night, wet, grips, photo,
   };
   const dyed = !!(own.top || own.legs);
   if (dyed) mat.defines = { ...mat.defines, SCAN_DYE: 1 };
-  mat.customProgramCacheKey = () => `scanned${dyed}${fine}${lives}`;
+  mat.customProgramCacheKey = () => `scanned${dyed}${fine}${!!person.bare}${lives}`;
   const depth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, grips, { uBones: bones });
