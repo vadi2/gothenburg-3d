@@ -1,7 +1,7 @@
 """Real streets and paths just beyond the edge of the map, between the houses of beyond_edge.py (T16).
 
 Usage: python3 -I pipeline/beyond_edge_streets.py [RAW_DIR] [DATA_DIR] [STRIP ...]   (defaults: data-raw public/data, and every strip)
-Run after build_city.py and beyond_edge.py; again after beyond_edge_car_parks.py, whose bays are no lay-bys. Running it again for the same strips changes nothing: it replaces what it added before (where two strips meet, the later one joins the earlier). With names of STRIPS in beyond_edge.py
+Run after build_city.py and beyond_edge.py; again after new rows in bays.json there, for those are no lay-bys. Running it again for the same strips changes nothing: it replaces what it added before (where two strips meet, the later one joins the earlier). With names of STRIPS in beyond_edge.py
 it does only those, marks their streets "new" (see pack.py), and leaves those of the others as they are. Needs what extract_layout.py needs, and
 fetches the ways of OpenStreetMap and the city's survey of kerbs for each strip into RAW_DIR/streets-<strip>.
 

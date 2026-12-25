@@ -40,8 +40,7 @@ def polygons(g):
     return [p for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon"]
 
 
-def find(raw, out, wanted):
-    """The areas of the car parks in raw/infrastructure.parquet that wanted() says yes to, and their size in m2."""
+def main(raw, out):
     out = pathlib.Path(out)
     read = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
     blocks = [shape(b["r"]) for b in read("buildings", "buildings")]
@@ -59,7 +58,7 @@ def find(raw, out, wanted):
         if r["class"] != "parking" or r["level"] or tags.get("parking") not in KINDS or r["surface"] not in MADE or tags.get("location") == "underground" or tags.get("covered", "no") != "no":
             continue
         g = proj_geom(wkb.loads(r["geometry"]))
-        if g.geom_type not in ("Polygon", "MultiPolygon") or not wanted(g) or in_court(g):
+        if g.geom_type not in ("Polygon", "MultiPolygon") or not CLIP.contains(g) or in_court(g):
             continue
         g = g.buffer(0)
         left = g.difference(unary_union([blocks[k] for k in tree.query(g)])).buffer(-THIN, join_style="mitre").buffer(THIN, join_style="mitre").simplify(0.15)
@@ -68,13 +67,9 @@ def find(raw, out, wanted):
                 p = p.normalize()
                 areas.append([dm(list(ring.coords)[:-1]) for ring in (p.exterior, *p.interiors)])
                 total += p.area
-    return sorted(areas), total
-
-
-def main(raw, out):
-    areas, total = find(raw, out, CLIP.contains)
+    areas.sort()
     text = '{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in areas) + "\n]}\n"
-    (pathlib.Path(out) / "car-parks.json").write_text(text, encoding="utf-8")
+    (out / "car-parks.json").write_text(text, encoding="utf-8")
     print(f"{len(areas)} areas, {total / 1e4:.1f} ha, {len(text) / 1e3:.0f} kB")
 
 
