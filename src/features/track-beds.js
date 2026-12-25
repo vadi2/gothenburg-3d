@@ -287,6 +287,7 @@ function* build(ctx, photo) {
     tris += t.idx.length / 3;
     yield;
   }
+  for (const done of [tiles.near, tiles.far, roads.map, areas.map, lines.map, decks.map]) done.clear(); // or the two functions below would keep them
   ctx.prepare(group, true);
   ctx.scene.add(group);
   ctx.stats.trackBeds = { ballastM: Math.round(metres[BALLAST]), grassM: Math.round(metres[GRASS]), settsM: Math.round(metres[SETTS]), asphaltM: Math.round(metres[ASPHALT]), redM: Math.round(metres[RED]), triangles: tris };
