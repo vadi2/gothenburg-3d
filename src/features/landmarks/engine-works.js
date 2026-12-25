@@ -13,7 +13,7 @@ import { capitals } from './stroke-letters.js';
 
 const BRICK = paint('#957563', 'brick'), RED = paint('#8d3a35', 0), GATE = paint('#a85a45', 0), YELLOW = paint('#d99a3c', 0), DARK = paint('#4a5054', 0), PLINTH = paint('#a19c94', 0);
 const FELT = paint('#727b7f', 'roofing'), LID = paint('#7c8487', 'roofing'), SKY = paint('#5a6b7c', 'pane'), STEEL = paint('#8f9695', 0), SHEET = paint('#a23a38', 0), BLIND = paint('#50555a', 0);
-const DEEP = paint('#7a5c50', 'brick'), PALE = paint('#c9c6be', 0), ZINC = paint('#a4abad', 0), INK = paint('#2b2c2e', 0), LEAVES = [paint('#5b7347', 0), paint('#6f7f4a', 0), paint('#8a4a3c', 0)];
+const DEEP = paint('#7a5c50', 'brick'), PALE = paint('#c9c6be', 0), ZINC = paint('#a4abad', 0), INK = paint('#2b2c2e', 0), RUST = paint('#96614f', 'brick'), LEAVES = ['#3d5232', '#4b6239', '#34472c', '#566b41', '#7a4638'].map((c) => paint(c, 0));
 const BLUE = [paint('#5c7388', 'pane'), paint('#647b8f', 'pane')], PANE = [paint('#4b5a63', 'pane'), paint('#505f67', 'paneRoom')];
 
 // Local frame: x along the halls (north-east, towards Regnbågsgatan), z across them (south-east, away from Lindholmsallén), y = 0 on the street.
@@ -38,11 +38,14 @@ function canopy(f, p, P, t0, t1, out, h) {
   for (const t of [t0, t1]) { ledge(f, P, YELLOW, t - 0.16, t + 0.16, h - 0.75, h - 0.12, out); beam(p, P(t, 0, out - 0.35), P(t, h - 0.7, out - 0.35), 0.36, YELLOW); }
   ledge(f, P, YELLOW, t0, t1, h - 0.75, h - 0.12, out, out - 0.2);
 }
-/** Slats of dark red wood on a steel frame before a window high up. */
+/** Slats of dark red wood on a steel frame before a window high up, from level at `y0` to the slope of the roof. */
 function screen(f, P, t0, t1, y0, top) {
-  const n = 9, y1 = Math.min(top(t0), top(t1)) - 0.5;
-  for (const i of range(n)) { const y = y0 + ((y1 - y0) * i) / n; ledge(f, P, RED, t0, t1, y, y + 0.24, 1.35, 1.2); }
-  for (const i of range(6)) { const t = t0 + ((t1 - t0) * i) / 5; ledge(f, P, DARK, t - 0.06, t + 0.06, y0, y1, 1.2, 1.08); ledge(f, P, DARK, t - 0.05, t + 0.05, y0, y0 + 0.1, 1.2); }
+  const h = (t) => top(t) - 0.5 - y0, n = Math.round(Math.max(h(t0), h(t1)) / 0.45), back = P.n.map((v) => -v);
+  for (const i of range(n)) {
+    const y = (t) => y0 + (h(t) * i) / n, d = 1.3;
+    for (const N of [P.n, back]) f.quad(RED, P(t0, y(t0), d), P(t1, y(t1), d), P(t1, y(t1) + 0.24, d), P(t0, y(t0) + 0.24, d), N);
+  }
+  for (const i of range(6)) { const t = t0 + ((t1 - t0) * i) / 5; ledge(f, P, DARK, t - 0.06, t + 0.06, y0, y0 + h(t), 1.25, 1.13); ledge(f, P, DARK, t - 0.05, t + 0.05, y0, y0 + 0.1, 1.2); }
 }
 
 function works(p, f, drop) {
@@ -121,7 +124,7 @@ function works(p, f, drop) {
   // The end towards the canal: slats before the glass, and two low houses with the entrance between them.
   const W = alongZ(-END, -1);
   for (const [t0, t1, y, top, cols] of [[-35.4, A - 0.1, 11.4, northTop, 14], [B + 0.1, 35.6, 11.4, southTop, 14]]) { gable(W, t0, t1, y, top, cols, 2); screen(f, W, t0, t1, y, (t) => top(0, t)); }
-  gable(W, -5.9, 0.1, 8.2, naveTop, 6, 5); gable(W, 0.1, 6.1, 8.2, naveTop, 6, 5); screen(f, W, -6.4, 6.6, 8.2, (t) => naveTop(0, t));
+  gable(W, -5.9, 0.1, 8.2, naveTop, 6, 5); gable(W, 0.1, 6.1, 8.2, naveTop, 6, 5); for (const [t0, t1] of [[-6.4, 0.1], [0.1, 6.6]]) screen(f, W, t0, t1, 8.2, (t) => naveTop(0, t));
   for (const s of [-1, 1]) {
     for (const [t, w, c] of [[17, 4.6, 4], [23.8, 5.6, 5], [31.5, 7, 6]]) win(f, W, s * t, 8.7, w, 1.6, c, 1, RED);
     win(f, W, s * 31.8, 3.4, 5.6, 2.8, 5, 2, RED); field(f, W, STEEL, s * 25.6 - 2.45, s * 25.6 + 2.45, 0, 5.75, 0.04); field(f, W, GATE, s * 25.6 - 2.2, s * 25.6 + 2.2, 0, 5.5, 0.07); door(W, s * 22);
@@ -140,7 +143,7 @@ function works(p, f, drop) {
 function hardening(p, f, drop) {
   const foot = -drop - 0.5, X = 12.65, Z = 8.45, top = (x, z) => 8.45 - z * 0.077, G = board([X, 0], [0, 1], [1, 0]), S = board([0, Z], [1, 0], [0, 1]);
   for (const s of [-1, 1]) {
-    wall(f, { a: [s * X, -Z], b: [s * X, Z], n: [s, 0], len: 2 * Z }, foot, top, BRICK); wall(f, { a: [-X, s * Z], b: [X, s * Z], n: [0, s], len: 2 * X }, foot, top, SHEET);
+    wall(f, { a: [s * X, -Z], b: [s * X, Z], n: [s, 0], len: 2 * Z }, foot, top, RUST); wall(f, { a: [-X, s * Z], b: [X, s * Z], n: [0, s], len: 2 * X }, foot, top, SHEET);
     const P = board([0, s * Z], [1, 0], [0, s]), end = board([s * X, 0], [0, 1], [s, 0]);
     for (const i of range(60)) ledge(f, P, SHEET, -X + 0.1 + i * 0.42, -X + 0.27 + i * 0.42, 0.5, top(0, s * Z) - 0.3, 0.06);
     for (const [Q, w] of [[P, X], [end, Z]]) field(f, Q, PLINTH, -w, w, foot, 0.5, 0.07);
@@ -151,8 +154,8 @@ function hardening(p, f, drop) {
   field(f, G, SHEET, -8, 7, 5.55, 5.7, 0.08);
   for (const i of range(14)) { const a = -7.9 + i * 1.05, b = a + 1.05; f.quad(DARK, G(a, 5.7, 0.03), G(b, 5.7, 0.03), G(b, top(0, b) - 0.55, 0.03), G(a, top(0, a) - 0.55, 0.03), G.n); f.quad(PANE[0], G(a + 0.04, 5.75, 0.05), G(b - 0.04, 5.75, 0.05), G(b - 0.04, top(0, b) - 0.6, 0.05), G(a + 0.04, top(0, a) - 0.6, 0.05), G.n); }
   for (const i of range(5)) win(f, S, -10 + i * 5, 5.7, 4.6, 1.5, 5, 1, SHEET);
-  field(f, G, SHEET, -0.9, 4.6, 0, 4.7, 0.04); field(f, G, BRICK, 3, 4.6, 2.4, 4.7, 0.05); field(f, G, STEEL, -0.4, 2.9, 0.05, 4.4, 0.06);
-  for (const t of [0.05, 1.35]) win(f, G, t + 0.55, 2.2, 1, 0.9, 1, 2, STEEL); win(f, G, -2.6, 3.5, 0.8, 0.6, 1, 1, SHEET);
+  field(f, G, SHEET, -0.9, 4.6, 0, 4.7, 0.04); field(f, G, RUST, 3, 4.6, 2.4, 4.7, 0.05); field(f, G, STEEL, -0.4, 2.9, 0.05, 4.4, 0.06);
+  for (const t of [0.1, 1.45]) for (const y of [2.2, 2.75]) field(f, G, PANE[0], t, t + 0.95, y, y + 0.48, 0.08); win(f, G, -2.6, 3.5, 0.8, 0.6, 1, 1, SHEET);
   for (const [x, z] of [[-8.6, -5.8], [-3.4, -6.1], [3.6, -5.4]]) beam(p, [x, top(0, z), z], [x, top(0, z) + 1.5, z], 0.9, STEEL);
 }
 
@@ -190,9 +193,9 @@ function transformers(p, f, drop) {
 
   // The eastern end: one window in a creeper that leaves only the northern corner free.
   panel(E, 1.2, 3.7, 1.7, 4.6); field(f, E, PANE[0], 1.35, 3.55, 1.85, 4.45, 0.07);
-  for (const i of range(420)) {
-    const z = Z - 0.2 - hash01(i * 3.7) * 11.6, h = 0.3 + hash01(i * 5.3 + 1) * 11, s = 0.32 + hash01(i * 1.9) * 0.3;
-    if ((z > 0.8 && z < 4.1 && h > 1.3 && h < 5) || z < -1.5 - (h - 3) * 0.5) continue;
-    f.quad(LEAVES[Math.floor(hash01(i * 7.1) * 2.5)], E(z, h - s, 0.1), E(z + s, h, 0.16), E(z, h + s, 0.06), E(z - s, h, 0.12), E.n);
+  for (const i of range(3000)) {
+    const r = (k) => hash01(i * 7.13 + k * 31.7), z = Z - 0.1 - r(1) * 11.9, h = 0.3 + r(2) * 11.1, s = 0.15 + r(3) * 0.17, d = 0.04 + r(4) * 0.2, a = (r(5) - 0.5) * 1.6, c = Math.cos(a) * s, v = Math.sin(a) * s;
+    if ((z > 1 && z < 3.9 && h > 1.6 && h < 4.8) || z < -1.5 - (h - 3) * 0.5 + r(6) * 1.5) continue;
+    f.tri(LEAVES[Math.floor(r(7) * 4.6)], [X + d + 0.08, h - s * 1.1, z + v], [X + d, h + v + s * 0.4, z + c], [X + d - 0.02, h - v + s * 0.4, z - c], [1, 0.3, 0]);
   }
 }
