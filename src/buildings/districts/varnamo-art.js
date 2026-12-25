@@ -1,16 +1,24 @@
 // Pieces of front for kvarteret Värnamo, drawn with the pens of wall-art.js. Measures are metres from the start of the wall (its left end, seen from the street) and up from the
 // ground, as read off drawings of the fronts.
+import { MODERN } from '../styles.js';
+
 const N = 8; // steps in an arch
 
 export const VARNAMO = {
-  /** A wall from `foot` metres up, painted in `wall`, with `rows` of windows: { y middle, w, h, at: [middles], bars, frame, trim: [colour, width], head: 1 for a cornice, or the middle of the one window that has a small gable on it too, sill }.
-   * `ledges`: [height, thick, out, colour]. */
-  rows({ paint, flat, pane, box, quad }, { wall, foot = 0, frame, rows, ledges = [] }, { L, eaves }) {
-    paint(wall); flat(0, L, foot, eaves, 0.02);
+  /** A wall from `foot` metres up, painted in `wall`, with `rows` of windows: { y middle, w, h, at: [middles], bars, frame, trim: [colour, width], head: 1 for a cornice, or the middle of the one window that has a small gable on it too, sill, arch: 1 for a half-round top above `h` }.
+   * `ledges`: [height, thick, out, colour]; `top`: where the wall ends if not at the eaves, `brick`: laid in brick. */
+  rows({ t, at: put, nx, ny, paint, brick, flat, pane, box, quad }, { wall, foot = 0, top: up, brick: laid, frame, rows, ledges = [] }, { L, eaves, cap }) {
+    (laid ? brick : paint)(wall); flat(0, L, foot, up ?? eaves, 0.02);
+    // Half a disc on top of a window; `glass` shows the same room as the panes do.
+    const half = (m, y, r, out, glass) => {
+      if (glass) { t.setColor(cap.set('#3a4144')); t.setFac(MODERN, 200, 1, 0); }
+      const P = (i) => [m + Math.cos((i / N) * Math.PI) * r, y + Math.sin((i / N) * Math.PI) * r]; t.setNormal(nx, 0, -ny);
+      for (let i = 0; i < N / 2; i++) { for (const [u, v] of [P(N - i), P(i), P(i + 1), P(N - i - 1)]) glass ? put(u, v, out, 1.5 + (u - m), 1.5 + (v - y), 3, 3) : put(u, v, out); t.quad(); }
+    };
     for (const r of rows) for (const m of r.at) {
       const a = m - r.w / 2, b = m + r.w / 2, y0 = r.y - r.h / 2, y1 = r.y + r.h / 2, f = 0.09, col = r.frame ?? frame;
-      if (r.trim) { const [hex, w] = r.trim; paint(hex); flat(a - w, b + w, y0 - w, y1 + w, 0.04); }
-      paint(col); flat(a - 0.02, b + 0.02, y0 - 0.02, y1 + 0.02, 0.06); pane(a + f, b - f, y0 + f, y1 - f, 0.075);
+      if (r.trim) { const [hex, w] = r.trim; paint(hex); flat(a - w, b + w, y0 - w, y1 + (r.arch ? 0 : w), 0.04); if (r.arch) half(m, y1, r.w / 2 + w, 0.04); }
+      paint(col); flat(a - 0.02, b + 0.02, y0 - 0.02, y1 + 0.02, 0.06); if (r.arch) half(m, y1, r.w / 2, 0.06); pane(a + f, b - f, y0 + f, y1 - f, 0.075); if (r.arch) half(m, y1 + 0.03, r.w / 2 - f, 0.075, 1);
       paint(col); for (let q = 1; q < (r.bars ?? 2); q++) { const u = a + (r.w * q) / (r.bars ?? 2); flat(u - 0.035, u + 0.035, y0, y1, 0.09); }
       for (let q = 1; q < (r.cross ?? 2); q++) { const y = y0 + r.h * (r.cross ? q / r.cross : 0.64); flat(a, b, y - 0.03, y + 0.03, 0.095); }
       if (r.sill) { paint(r.sill); box(a - 0.15, b + 0.15, y0 - 0.16, y0 - 0.04, 0.16); }
