@@ -61,7 +61,7 @@ export const LOOKS = {
   mariagatan: { style: LANDSHOVDING, walls: ['#e6e2d6'], seed: 120, roof: 'hipped', tiles: 1, felt: '#c08a70', dormers: 4, bays: [[-2988, -2529.2, 3.2, 0.5, 1, 0.1], [-3005.5, -2549, 3.2, 0.5, 1, 0.1]],
     balcony: { cols: ['#e9e7e0'], to: [0.75, -0.66], both: 1, from: 4, every: 5, min: 40, wide: 1 } },
   // Kulturhuset Oceanen: rough stained plaster, green sheet, no shops (see BARE in features/shops.js).
-  oceanen: { style: LAMELLA, plain: 1, walls: ['#c9bea8'], roof: 'hipped', sheet: '#749c90', cap: '#7faea2' },
+  oceanen: { style: LAMELLA, plain: 1, walls: ['#b2b1a0'], roof: 'hipped', sheet: '#749c90', cap: '#7faea2' },
   // The flats on the street down to the river at Klippan: red-brown brick under a top floor of zinc. Left out: the tall concrete portals and the bays of zinc.
   klippanFlats: { style: LAMELLA, fresh: 1, walls: ['#6b473b'], brick: 1, roof: 'flat', set: [2.9, 1, '#5f6c6e'], cap: '#4b5557', felt: '#8a9599', balcony: { cols: ['#2f3335'], every: 3, min: 30, both: 1, to: [0.8, 0.6] } },
   allmannaTiles: { style: LAMELLA, plain: 1, walls: PALE, roof: 'gabled', tiles: 1, felt: '#a8674c' },

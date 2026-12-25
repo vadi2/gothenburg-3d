@@ -21,7 +21,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `boxes`: { col, every, sill, to }, two box dormers of sheet for every home of a row, or with { at, wide } instead of `every` boxes of `wide` windows at these parts of the length; its `pitch` then holds however low the walls; without `col` in the colour of the roof; `to`: only on the slope that faces this way, [east, north]; or a list of such sets. `at` runs the way the outline does, not always from west to east.
  * `brick`: laid in brick; with WOOD: dark stained boards without white trim.
  * `cap`: colour of the roof edge, on small houses too.
- * `cheeks`: the colour of the dormers along a ridged roof, where they are clad in sheet and not in the colour of the walls.
+ * `cheeks`: the colour of the dormers, where they are clad in sheet and not in the colour of the walls (ridged roof) or of the roof (all others).
  * `cells`: fields of solar cells on part of a slope, each given by its four corners, see districts/solar.js; `solar` is simpler for a whole side or a flat roof.
  * `chimneys`: [{ at, off, size, up, col, brick }, …] on a ridged roof, `at` these parts of its length from west to east, `off` the ridge as a part of the slope, north is above 0, `size` half along and half across the ridge, `up` metres over the tiles; with `stack: 0` in place of the ones by lot.
  * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }.
@@ -41,6 +41,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `felt`: any roof but one of `sheet` in this colour, instead of the map's.
  * `fields`: upright stretches in another colour on every wall over 14 m, { col, at: [[from, to], …] }, parts of its length; or with `span`: [from, to] only on walls that long, with `to`: [east, north] only on those that face this way.
  * `foot`: [height, colour, 1 for brick, 1 for a cellar floor with only a thin row of windows, 1 for one storey in exactly this colour on a STONE house too] of the floors at the bottom.
+ * `footing`: doors only where the ground before them is within 0.4 m above and 1 m below their sill, measured at the door and not between the corners of the wall.
  * `fresh`: windows of after 2000, and no chimneys.
  * `front`: a front of glass across the ends that face `to`, { to, deep, seed, wall, cap }.
  * `frontons`: a raised middle of a front under a gable, with pilasters and a lantern, see districts/fronton.js.

@@ -70,8 +70,8 @@ still easy to tell apart. What is left, in this order, by eye:
 ## Trees in the middle distance
 
 From 16 to 22 m on, a tree in Standard is one upright card with a picture of it (`src/features/trees/cards.js`). The game used to draw these
-pictures itself, from its close-up model: about 230 flat cards with leaves on them. They now come from Blender, where 23 000 to 29 000 single scanned
-leaves grow on the same twigs. Two files hold four trees from eight sides:
+pictures itself, from its close-up model: about 230 flat cards with leaves on them. They now come from Blender, where 23 000 to 62 000 single scanned
+leaves grow on the same twigs. Two files hold six trees from eight sides:
 
 - `trees-colour.webp`: the colour under an even sky. It is dark inside the crown because little sky reaches there.
 - `trees-sun.webp`: how much sunlight comes back from each point, for any place of the sun. It is fitted to eight suns that Cycles rendered, so
@@ -80,36 +80,36 @@ leaves grow on the same twigs. Two files hold four trees from eight sides:
 | | Drawn in the game | From Blender |
 |---|---|---|
 | Real crowns appear, after the game is playable (Standard, no graphics card, two runs) | 35 and 38 s | 32 and 33 s |
-| Download | 0 beyond the leaves for close trees | 0.77 MB |
+| Download | 0 beyond the leaves for close trees | 0.77 MB for four trees, 1.3 MB for six |
 | Draw calls, frame time | | the same, within the scatter |
-| Making them | in the game, every time | 16 min, once |
+| Making them | in the game, every time | 33 min for six, once |
 
 So the gain is in how the trees look, not in how soon they are there.
 
 What to know before making more:
-- The colour is raised a little for leaves (`GAIN` in `pack_pictures.py`), to match crowns in photos: `#556e3b` lit, `#30451d` in shade.
+- The colour is raised a little for leaves (`GAINS` in `pack_pictures.py`), and since T36's third round it has more red. In five photos of the city's
+  parks and hills by day, leaves of middle brightness have 1.03 to 1.10 times as much green as red; the game had 1.2 to 1.5. Change `LEAF` in `trees/close-up.js` with it.
 - WebP below quality 80 smears the leaves.
 - When `SHAPE` in `close-up.js` or the wood of the lime changes, make them again, or a tree changes shape as one rides up to it. Those from the air, too.
 
 ```sh
 npm run build && mkdir trees && node pipeline/blender/export-trees.mjs trees
-for t in linden birch spruce; do ~/bvenv/bin/python pipeline/blender/tree_pictures.py $t trees/$t.bin trees/$t; done
-~/bvenv/bin/python pipeline/blender/tree_pictures.py linden trees/linden-forked.bin trees/linden-forked
-~/bvenv/bin/python pipeline/blender/pack_pictures.py public/materials/trees trees/linden trees/birch trees/spruce trees/linden-forked  # prints OUTLINE
+for t in linden birch spruce linden-forked linden-full linden-oval; do ~/bvenv/bin/python pipeline/blender/tree_pictures.py ${t%%-*} trees/$t.bin trees/$t; done
+~/bvenv/bin/python pipeline/blender/pack_pictures.py public/materials/trees trees/linden trees/birch trees/spruce trees/linden-forked trees/linden-full trees/linden-oval  # prints OUTLINE
 ```
 
 ### From the air and in the distance
 
 Beyond the upright cards, and everywhere once the camera is 20 m up, a tree is a card that faces the camera (`src/features/trees/above.js`), with
-the same four trees seen from eight sides and from 5, 22, 42 and 66 degrees above the horizon. Between two of these the shader blends. This replaces a shape
-of 26 triangles that looked like a green ball, with two triangles. `trees-above-colour.webp` and `-sun.webp`, 0.39 MB together, hold the same things as the two files above.
+the same six trees seen from eight sides and from 5, 22, 42 and 66 degrees above the horizon. Between two of these the shader blends. This replaces a shape
+of 26 triangles that looked like a green ball, with two triangles. `trees-above-colour.webp` and `-sun.webp`, 0.65 MB together, hold the same things as the two files above.
 
 - Blend the heights, don't let patches of leaves change over one by one: at the edges of such patches the graphics card reads the smallest mipmap, and the crowns get holes.
-- It takes 18 minutes for the four trees on four cores.
+- It takes 27 minutes for the six trees on four cores.
 
 ```sh
-for t in linden birch spruce linden-forked; do ~/bvenv/bin/python pipeline/blender/tree_pictures.py ${t%-forked} trees/$t.bin trees/$t --up 5,22,42,66 --samples 24; done
-~/bvenv/bin/python pipeline/blender/pack_pictures.py public/materials/trees-above trees/linden trees/birch trees/spruce trees/linden-forked --above  # prints BOXES
+for t in linden birch spruce linden-forked linden-full linden-oval; do ~/bvenv/bin/python pipeline/blender/tree_pictures.py ${t%%-*} trees/$t.bin trees/$t --up 5,22,42,66 --samples 24; done
+~/bvenv/bin/python pipeline/blender/pack_pictures.py public/materials/trees-above trees/linden trees/birch trees/spruce trees/linden-forked trees/linden-full trees/linden-oval --above  # prints BOXES
 ```
 
 ## Parts of houses
