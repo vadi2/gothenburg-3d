@@ -21,4 +21,8 @@ From the city museum's book on the modern city (part 1, Johanneberg and Krokslä
 **Assumed.** The roofs of nos. 29 and 45, the colours on Olof Rudbecksgatan, and which of the slabs 52 to 72 is the darker one.
 The heights are the measured ones of heights.md; they agree with the book: four floors in the slabs, 2½ in Brodhéns minne.
 
-**Still wrong in the game.** The arcade of Brodhéns minne, balconies round the corner, the bands between the floors at nos. 33 to 35. No photo of nos. 41 and 43 found.
+**Nos. 33 to 35, measured and counted.** The eaves lie 21.0 m above the pavement at the northern end (47.5 m above the sea against 26.5): the white floor of shops and six of brick. The street climbs 3.2 m along the
+front, so the white floor sinks into it towards the south. From the photo of no. 33: the entrance 8.5 m from the corner, one shop beside it. The entrance of no. 35 is a guess. Nos. 23 to 25 have three shops, placed as on their photo: one at the
+southern corner, two further north; what they sell is not theirs.
+
+**Still wrong in the game.** The arcade of Brodhéns minne (no photo found), balconies round the corner. No photo of nos. 41 and 43 found.

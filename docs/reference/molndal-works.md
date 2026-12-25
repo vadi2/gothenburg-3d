@@ -6,9 +6,10 @@ The photo leans: what is high stands two to four metres too far north, and the t
 | Where (x, z) | On the photo | A guess |
 |---|---|---|
 | 2220, 3382 | Seven strips of dark roof side by side, pale lines between them; the last, in the east, is hipped and darker | The last strip has gable ends in the game. That the strips are saw-teeth, 1.5 m high, and that the pale line is the side that falls off |
+| 2220, 3355, the shops south of the strips | Seven pale roofs, each a step from the next, one with a flat ridge, a small house of plant | How high each step is: 0.2 to 2 m |
 | 2372, 3283 | Four long pale ridges with dark valleys, a dark house across their end; south of them a dark house with a flat top and slopes to three sides, a pale roof, a dark one with two sheds, a hall in dark sheet; a pale lean-to along the west | How high each stands: 0.1 to 3 m |
 | 2432, 3974 | A deck for cars: brick edge, painted bays in four rows, 35 cars where they stood that day | Height: level with the ground at its west end, where the way in is (measured there) |
-| 2801, 4018 and 2857, 4005 | Low gabled halls, dark grey sheet | Pitch 0.09 |
+| 2801, 4018 and 2857, 4005 | Two flat roofs behind a wide ridge, with a slot between them; two wide ridges side by side, a lower house along the street; dark grey felt | How high each stands: 0.3 to 1.4 m |
 | 2086 to 2125, 3358 to 3464 | Five wings: above their fourth floor three or four separate pieces along the north side, terraces between and south of them | Height of the pieces, one floor. The terraces' walls and screens are left out |
 | Courts between those wings | Beige paving, a paler band across it in curves, five small round beds, a hedge at the lawn to the west, a path along the wing to the south | What the paving is made of |
 | 2111 to 2150, 3349 to 3456 | Brick houses between the white ones towards the street | Their doors to the street; the base is now the lowest corner, so that there is one |
