@@ -9,10 +9,11 @@ import { paint } from '../../core/landmark-kit.js';
 import { ROOM, rect } from './facade.js';
 import { DOWN, UP, range } from './boards.js';
 
-const RAW = paint('#b2b1ab', 'ochre'), EDGE = paint('#c4c4bf', 'ochre'), STEP = paint('#a3a29d', 0), RISER = paint('#8f8e8a', 0), SHADE = paint('#4a4b4b', 0), DARK = paint('#25282a', 0);
-const ROOF = paint('#a4a8a8', 'copper'), UNDER = paint('#8f9698', 0), CLEAR = [paint('#c5ced2', 0), paint('#b4c0c6', 0)], RIM = paint('#d3d5d3', 0), STEEL = paint('#d5d8d7', 0), RAIL = paint('#8f9697', 0);
-const SEATS = [paint('#34373a', 52), paint('#c9cac6', 52), paint('#6d7072', 52)], AISLE = paint('#c9a62f', 0), DOOR = paint('#8b3a32', 0), GATE = paint('#7d8385', 37), LAMP = paint('#f0f3f4', 42), PANE = paint('#74857a', 'pane');
+const RAW = paint('#a3a29b', 'ochre'), EDGE = paint('#b3b2ac', 'ochre'), STEP = paint('#a3a29d', 0), RISER = paint('#8f8e8a', 0), SHADE = paint('#4a4b4b', 0), DARK = paint('#25282a', 0);
+const ROOF = paint('#8b8e8d', 'copper'), UNDER = paint('#8f9698', 0), CLEAR = [paint('#c5ced2', 0), paint('#b4c0c6', 0)], RIM = paint('#d3d5d3', 0), STEEL = paint('#d5d8d7', 0), RAIL = paint('#8f9697', 0);
+const SEATS = [paint('#363936', 52), paint('#c3c5bf', 52), paint('#6f726d', 52)], AISLE = paint('#c9a62f', 0), DOOR = paint('#8b3a32', 0), GATE = paint('#7d8385', 37), LAMP = paint('#f0f3f4', 42), PANE = paint('#74857a', 'pane');
 
+// Seats: never more blue than green, or the paint mixes them with teal and orange, as on Ullevi.
 const HX = 71.2, HZ = 51.6, NOTCH = 6.4, IN = 3.6; // half the roof along and across; a square of 6.4 m is cut out of each corner, with its inner corner cut off
 const HIP = (NOTCH + IN) / 2;                     // metres in where the cut meets the hip
 const BACK = 3.5, FRONT = 13.9, RECESS = HIP;     // metres in from the eaves: back wall of the stands, their front, the wall behind the posts

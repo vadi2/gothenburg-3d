@@ -8,16 +8,18 @@ import { paint } from '../../core/landmark-kit.js';
 import { ROOM, at, edges, rect, wall } from './facade.js';
 import { UP, range } from './boards.js';
 
-const RED = paint('#7d1532', 37), PLINTH = paint('#3a3c3e', 0), GREY = paint('#b4b6b5', 0), RIM = paint('#d5d6d3', 0), ROOF = paint('#7f8588', 'roofing'), SUNK = paint('#94999c', 'roofing'), PANEL = paint('#262d38', 'enamel');
+const RED = paint('#8c2440', 37), PLINTH = paint('#3a3c3e', 0), GREY = paint('#b4b6b5', 0), RIM = paint('#d5d6d3', 0), ROOF = paint('#7f8588', 'roofing'), SUNK = paint('#94999c', 'roofing'), PANEL = paint('#262d38', 'enamel');
 const FRAME = paint('#2b2d2f', 0), WHITE = paint('#e4e4df', 0), METAL = paint('#a9adae', 0), POOL = paint('#3f86b0', 0), SHALLOW = paint('#5fa9c6', 0), SPRAY = paint('#c0452f', 0), GLASS = paint('#4d5b62', 'pane');
 const TOP = 9.6, SPLIT = 3.3, LOW = 5;
 const HOUSE = [[-39.4, -39.4], [34.6, -39.4], [34.6, -5], [-27.2, -5], [-27.2, -23.2], [-39.4, -23.2]], WING = rect(-37.2, -27.2, -23.2, -5), PIT = rect(-26.9, 22.4, -23, -5.3);
 const HUTS = [[-40, -33.8, 5, 17, 3.1], [-15.2, -6.6, 28.7, 32.4, 2.7]]; // by the splash pool, and by the long pool
 const SPLASH = [-18.6, 10], R = 9.6, SHADE = [-20.6, 7.9], arc = (a, r = R, c = SPLASH) => [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
+const POOL50 = [-27.2, 23.4, 39.2, 55.9], LINE = paint('#1f4f63', 0); // the water of the map
 const WALL = [[0.92, 2.62], [2.86, 6.45]].map(([a, b]) => { const n = Math.ceil((b - a) * 6); return range(n + 1).map((i) => a + ((b - a) * i) / n); }); // two pieces, open to the south-east
 
 export default [
   { name: 'Lundbybadet', at: [-2291, -1333], origin: [-2282, -1312], heading: 15.2, door: [37, -8], fine: true, build,
+    also: [[-2315, -1292], [-2285, -1277.8], [-2284.5, -1283], [-2280.7, -1278.4]], // the huts
     solids: [WING, ...HUTS.map(([a, b, c, d]) => rect(a, b, c, d)), rect(SHADE[0] - 0.4, SHADE[0] + 0.4, SHADE[1] - 0.4, SHADE[1] + 0.4)],
     fences: WALL.flatMap((run) => run.slice(1).map((b, i) => [arc(run[i], R + 0.15), arc(b, R + 0.15), arc(b, R - 0.15), arc(run[i], R - 0.15)])) },
 ];
@@ -79,4 +81,11 @@ function yard(p, f, foot, ground) {
   tin(p, 0.28, 0.28, 3.4, WHITE, SHADE[0], y, SHADE[1], 14); tin(p, 4.4, 0.4, 0.6, WHITE, SHADE[0], y + 2.8, SHADE[1], 32); tin(p, 4.5, 4.5, 0.22, WHITE, SHADE[0], y + 3.4, SHADE[1], 32);
   for (const [x, z] of [[-15.8, 5], [-24.6, 12.4], [-15, 9.4]]) { tin(p, 0.07, 0.07, 1.9, SPRAY, x, y, z, 8); p.ball(0.24, SPRAY, x, y + 1.95, z); }
   for (const [x0, x1, z0, z1, h] of HUTS) { const g = ground((x0 + x1) / 2, (z0 + z1) / 2); p.block(x0, x1, foot, g + h, z0, z1, GREY); p.block(x0 - 0.3, x1 + 0.3, g + h, g + h + 0.2, z0 - 0.3, z1 + 0.3, ROOF); }
+  // The long pool: eight lanes marked on its floor, drawn on the water, and the starting blocks at the west end.
+  const [x0, x1, z0, z1] = POOL50, wide = (z1 - z0) / 8, n = 10, step = (x1 - x0 - 4) / n;
+  for (const k of range(8)) {
+    const z = z0 + wide * (k + 0.5), h = (x) => ground(x, z) + 0.09;
+    for (const i of range(n)) { const a = x0 + 2 + i * step, b = a + step; f.quad(LINE, [a, h(a), z - 0.13], [b, h(b), z - 0.13], [b, h(b), z + 0.13], [a, h(a), z + 0.13], UP); }
+    const g = ground(x0 - 1.3, z); p.block(x0 - 1.6, x0 - 1, g, g + 0.6, z - 0.3, z + 0.3, WHITE);
+  }
 }
