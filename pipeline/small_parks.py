@@ -1,21 +1,25 @@
 """Small green places that the map has wrong or not at all (T46): the entrance park of Slottsskogsvallen, two woods, a gravel pitch and a nursery.
 
-Usage: python3 -I pipeline/small_parks.py [DATA_DIR]    (default: public/data; needs numpy, pyproj, pyshp, shapely, tifffile)
-Run it after all other scripts that change landuse, roads, trees, cemetery-walls, park-hedges or park-fences. Running it again changes nothing.
+Usage: python3 -I pipeline/small_parks.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pillow, pyproj, pyshp, scipy, shapely, tifffile)
+Run it after all other scripts that change landuse, roads, trees, cemetery-walls, park-hedges, park-fences or canopy. Running it again changes nothing.
 Sources, all by Göteborgs Stad, CC0, no account needed: the aerial photos of 2023 (the entrance park) and 2025, outlines read off them to about half a metre,
-and the survey of the ground (Baskarta SHP) for the entrance park's walls (lines "Mur", with the height of the top) and its hedges, which the survey outlines as fences ("Staket").
+and the survey of the ground (Baskarta SHP) for the entrance park's walls (lines "Mur", with the height of the top) and its hedges, which the survey outlines as fences ("Staket"). How tall the two woods are: canopy.py.
 
 The entrance park was built in 2021, after the map's outlines: a triangle of rolled pink gravel round the old basin, a labyrinth of hedges, a yard of asphalt with
 a stage and a court of concrete steps. src/features/entrance-park.js sets the stage, the steps and the mirrors, src/yards/entrance-ground.js the pads and lines on the ground.
 """
 import json, pathlib, sys
 
+import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import canopy
 import pack
 from build_city import dm
 from cemetery_walls import QUAY, outline
+from crowns import KM, NORTH, WEST
+from measure_heights import M_LAT, M_LON, ORIGIN, Remote
 
 # World metres, x east and z south, as in the game.
 TRIANGLE = [(-1674.4, 3061.8), (-1670.2, 3061), (-1664.6, 3069), (-1586.4, 3056.6), (-1583.4, 3051.4), (-1573, 3053.6), (-1573, 3055), (-1594.4, 3096), (-1604.7, 3115.6), (-1595, 3120.6),
@@ -91,7 +95,7 @@ def ring(points):
     return shapely.Polygon([(x, -z) for x, z in points])
 
 
-def main(data="public/data"):
+def main(raw="data-raw", data="public/data"):
     data = pathlib.Path(data)
     load = lambda name: json.loads((data / f"{name}.json").read_text())
 
@@ -137,6 +141,14 @@ def main(data="public/data"):
         parts = [g for g in shapely.get_parts(wood.difference(shapely.union_all(near))) if g.area > 100]
         layer["woods"] += [w for g in parts if (w := {"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)]}) not in layer["woods"]]
     pack.write_layer(data / "trees.json", layer)
+
+    layer = load("canopy")  # it leaves out what no map called a wood
+    tall = canopy.heights(pathlib.Path(raw), WEST, NORTH, KM * 1000, ORIGIN, M_LON, M_LAT, Remote)
+    x, y = np.meshgrid(*(at + (np.arange(KM * 100) + 0.5) * canopy.SQUARE * way for at, way in ((WEST, 1), (NORTH, -1))))
+    inside = shapely.contains_xy(shapely.union_all([ring(p) for p in WOODS.values()]), x, y)
+    found = canopy.framed(canopy.squares(tall, np.empty((0, 2)), inside.repeat(canopy.SQUARE, 0).repeat(canopy.SQUARE, 1), WEST, NORTH), WEST)
+    layer["rows"] = [{"h": "".join(b if a == "0" else a for a, b in zip(r["h"], f["h"]))} for r, f in zip(layer["rows"], found)]
+    pack.write_layer(data / "canopy.json", layer)
 
     path = data / "cemetery-walls.json"
     layer = json.loads(path.read_text())
