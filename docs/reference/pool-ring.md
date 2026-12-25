@@ -17,4 +17,6 @@ Source: the city's aerial photos (Ortofoto, CC0) of 2015, 2017, 2019 and 2021, l
 - The walls of the pairs, pale; windows and doors everywhere. That the lower parts in front of the pairs are not lower in the game.
 
 ## Still wrong
-- The pool itself and the paving round it, the terraces towards the road, and the hedges and fences between the gardens.
+- The parking deck at (1584,3266) is one open deck of asphalt, level with the road in the west. The game has a closed house of brick, because the map
+  leads a drive through it as through a gateway, whose ceiling would stand up through a low deck.
+- The paving round the pool, the terraces towards the road, and the hedges and fences between the gardens.
