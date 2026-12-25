@@ -9,7 +9,7 @@ const THINNEST = 0.26;         // of its width, a row that is clipped
 const LOW = 30;                // dm: the crown is above a shed
 const STEM = 0.5;              // m: a stem nearer to a wall than this stands in it
 
-/** Generator: pauses often. Turns and trims trees where walls are near, and takes out those that stand in one; data: the buildings of the map,
+/** Generator: pauses often. Turns and trims trees where walls are near, and takes out those that stand in one, but not those with a depth of their own (clipped and shaped ones); data: the buildings of the map,
  * models: those built by hand, whose height on the map says little. Returns how many it trimmed. */
 export function* trimByWalls(trees, data, models = []) {
   const walls = new Grid(16), far = 9;
@@ -40,17 +40,17 @@ export function* trimByWalls(trees, data, models = []) {
       if (d < reach * t.deep - TOUCH) { t.deep = Math.max(THINNEST, (d + TOUCH) / reach); trimmed++; }
       continue;
     }
-    let d = room, nx = 0, nz = 0;
-    const near = walls.near(t.x, t.z, Math.min(reach, far)), ways = [];
+    let d = room, nx = 0, nz = 0, nearest = Infinity; // the last: also of a tree too small to reach the wall
+    const near = walls.near(t.x, t.z, Math.max(STEM, Math.min(reach, far))), ways = [];
     for (const [ax, az, bx, bz] of near) {
       const dx = bx - ax, dz = bz - az, f = Math.max(0, Math.min(1, ((t.x - ax) * dx + (t.z - az) * dz) / (dx * dx + dz * dz)));
       const x = ax + f * dx - t.x, z = az + f * dz - t.z, l = Math.hypot(x, z);
-      if (l < 0.05) d = 0;
-      if (l >= room || l < 0.05) continue;
+      nearest = Math.min(nearest, l);
+      if (l >= room || l < STEM) continue;
       ways.push(x, z, l);
       if (l < d) { d = l; nx = x / l; nz = z / l; }
     }
-    if (d < STEM) { inWall.add(t); continue; }
+    if (nearest < STEM) { inWall.add(t); continue; }
     if (!ways.length) continue;
     trimmed++;
     const slimmest = Math.min(1, SLIMMEST / t.wide); // how wide a crown is depends on its neighbours already

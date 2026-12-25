@@ -23,7 +23,7 @@ const WOODS = [
   [-1283, 1926, -1272, 1980, -1290, 1979, -1310, 1969, -1316, 1958, -1303, 1950, -1297, 1938, -1290, 1926],
   [-1271, 1993, -1290, 1987, -1277, 2001, -1266, 2020, -1253, 2008, -1262, 1998],
 ];
-// On top of that hill: low bushes alone in the hollows between the bare ridges, no trees.
+// On top of that hill: low bushes in the hollows between the bare ridges, without trees of their own. The same outlines as HOLLOWS in pipeline/build_trees.py.
 const HOLLOWS = [
   [-1779, 1047, -1768, 1050, -1767, 1066, -1777, 1064],
   [-1761, 1064, -1753, 1064, -1751, 1079, -1759, 1080],

@@ -72,6 +72,10 @@ THICKETS = [
     shapely.Polygon([(-2840, -358), (-2861, -342), (-2876, -334), (-2874, -341), (-2858, -366), (-2844, -388), (-2833, -388)]),  # north of the office
     shapely.Polygon([(-2961, -340), (-2976, -331), (-2979, -310), (-2972, -310), (-2965, -328)]),  # west of the car park
     shapely.Polygon([(-2970, -286), (-2981, -286), (-2981, -272), (-2977, -258), (-2969, -260), (-2968, -276)]),
+]
+# The hill under Masthuggskyrkan, read off the city's aerial photo of 2025: closed growth down both flanks, and the hollows on top, where only low bushes
+# grow (HOLLOWS in src/yards/thicket.js; no trees are added). crowns.py takes the bare rock away in both
+FLANKS = [
     shapely.Polygon([(-1838, -1088), (-1820, -1084), (-1806, -1090), (-1800, -1100), (-1796, -1115), (-1797, -1145), (-1802, -1158), (-1804, -1175), (-1800, -1190), (-1802, -1200), (-1818, -1196), (-1822, -1188), (-1826, -1172), (-1826, -1132), (-1831, -1112), (-1838, -1105)]),  # the hill under Masthuggskyrkan: down to the houses in Bangatan
     shapely.Polygon([(-1778, -962), (-1770, -968), (-1757, -979), (-1746, -988), (-1730, -1000), (-1712, -1006), (-1706, -1012), (-1707, -1030), (-1720, -1034), (-1746, -1036), (-1753, -1020), (-1752, -1003), (-1762, -1000), (-1764, -1010), (-1776, -1010), (-1780, -1000), (-1781, -985)]),  # its slope to the north-east
     shapely.Polygon([(-1833, -968), (-1822, -972), (-1818, -985), (-1825, -1000), (-1832, -1004)]),  # and to the north-west
@@ -79,6 +83,18 @@ THICKETS = [
     shapely.Polygon([(-1752, -1156), (-1744, -1157), (-1740, -1168), (-1743, -1180), (-1750, -1178), (-1753, -1168)]),  # by the bend of the street
     shapely.Polygon([(-1672, -1095), (-1661, -1095), (-1659, -1126), (-1668, -1126), (-1671, -1110)]),  # by the allotments
 ]
+HOLLOWS = [
+    shapely.Polygon([(-1779, -1047), (-1768, -1050), (-1767, -1066), (-1777, -1064)]),
+    shapely.Polygon([(-1761, -1064), (-1753, -1064), (-1751, -1079), (-1759, -1080)]),
+    shapely.Polygon([(-1801, -1016), (-1794, -1016), (-1792, -1034), (-1800, -1040)]),
+    shapely.Polygon([(-1713, -1098), (-1704, -1098), (-1705, -1116), (-1712, -1116)]),
+    shapely.Polygon([(-1711, -1142), (-1704, -1142), (-1703, -1160), (-1711, -1164)]),
+    shapely.Polygon([(-1700, -1167), (-1691, -1172), (-1686, -1182), (-1692, -1187), (-1701, -1177)]),
+    shapely.Polygon([(-1799, -1056), (-1788, -1053), (-1785, -1064), (-1796, -1072)]),
+    shapely.Polygon([(-1728, -1040), (-1712, -1040), (-1700, -1052), (-1706, -1062), (-1722, -1052)]),
+    shapely.Polygon([(-1800, -1176), (-1786, -1172), (-1770, -1176), (-1772, -1184), (-1788, -1184), (-1798, -1192)]),
+]
+THICKETS += FLANKS
 PINES = [(-2849, -347), (-2867, -338), (-2850, -371), (-2843, -363), (-2857, -347), (-2874, -337), (-2853, -357), (-2846, -379), (-2861, -352), (-2919, -372)]
 # The Botanical garden's mirror pool (docs/reference/botanic-pool-ship-hotel.md): the egg-shaped hornbeams along both sides, where trees are mapped, and
 # above the steps two Japanese maples, a tall one and a low one before it, where the city's aerial photo of 2025 shows round crowns in the line of sight
