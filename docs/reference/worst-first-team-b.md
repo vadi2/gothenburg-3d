@@ -27,7 +27,7 @@ Numbers such as 53-2 stay with their row.
 - **T55:** 55-15 to 55-17 · **T66:** 55-9, 66-1 to 66-5, 66-7, 66-8
 - **T56:** 56-23, 56-24, in 67-7 the villas from x 4500 east · **T67:** 56-7, 56-16, 56-20, 67-6, 67-11, 67-12 · **T68:** 68-4, 68-12, 68-16, 56-3, 56-21, 56-22; T67's is 68-6
 - **T57:** 57-5, 57-14, 57-19 to 57-22 · **T69:** none but one roof in 69-4 · **T70:** 69-4, 70-2, 70-3, 70-5, 70-7, 70-9, 70-10
-- **T72:** 72-1, 72-9, 72-11 to 72-13, 72-18 · **T73:** 73-3, 73-5, 73-12 to 73-15 · **T74:** 74-2 to 74-7
+- **T72:** 72-13 · **T73:** 73-3, 73-5, 73-12 to 73-15 · **T74:** 74-2 to 74-7
 
 ## The eight to start with
 
@@ -36,7 +36,7 @@ Numbers such as 53-2 stay with their row.
 3. **53-23** Two parking decks in Krokslätt drawn as closed houses, 2085,2415 and 2195,2660 (T53)
 4. **54-29** The parking deck at the southern edge, a closed house, 2540,4353 (T54)
 5. (72-7, the recycling works, is built; T58 fills this place)
-6. (Brunnsboskolan's yard is built but for what 72-1 lists; T58 fills this place)
+6. (Brunnsboskolan's yard is built; T58 fills this place)
 7. **63-8** Krokslätts Parkgata, lawn where cars park on asphalt, x 1300 to 1690, z 3330 to 3530 (T63)
 8. **73-15** The north of Slätta Damm, lawn where car parks and play yards are, x -2765 to -1400, z -2710 to -2545 (T73)
 
@@ -248,16 +248,11 @@ The villas inside the outline are as good as in T69's part. The largest differen
 
 Compared in `7c796217`, tile by tile from above. The villas, the terraces, the slabs by the square and the red blocks stand right, and their roofs have about the right colours.
 
-The strip north of z -2545 has real houses since #1541, all but one (72-9); until then it held the boxes of `outskirts.js`.
+The strip north of z -2545 has real houses since #1541,; until then it held the boxes of `outskirts.js`.
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 72-1 | Brunnsboskolan's yard, 37,-2491 and 29,-2431 | Nothing there. | A shed, and two table-tennis tables. | A seen | 90,-2430, 45 m up, yaw 0 |
-| 72-9 | Between the tower blocks, x 260 to 420, z -2730 to -2590 | Lawn with paths and a few trees, though the towers themselves are right since #1541. At 418,-2717, the end of the long slab, a grey box is left. | A small green pitch at 272,-2635 with a paved red place and allotments north of it, 285,-2670; round play yards of sand at 355,-2690 and 390,-2690; planted beds. 418,-2717 has a gabled roof of copper green. | A seen | from above |
-| 72-11 | 814,-2582 | One flat roof over one floor, brick; asphalt car park. | The west wing is far taller than the rest, by its shadow about three floors; the rest is one or two, round a small green court; ducts on the roof. | A seen | 820,-2480, 60 m up, yaw 0 |
-| 72-12 | By the river: 1405,-2650; 1560,-2655 | Real houses since #1541. The first violet-grey with a few boxes; the second ends where its white front should begin. Patchy grass and gravel round both. | The first mid grey, two large fields of solar cells. The second has a lower white part along its south side, 30 by 15 m. Asphalt with bays and cars round both. | A seen | from above |
 | 72-13 | The crane yard round 1437,-2540 | A few yellow boxes, red containers and open skips on worn paving. | Yellow parts of cranes in long rows, lorries, frames of steel, close together on pale, dusty ground. | A seen | from above |
-| 72-18 | The shops on the square, 215,-2370, and the square | One flat blue-grey roof with an uneven outline. The square is plain pale slabs, empty. | A straight rectangle with a thin red rim; on it, at 226,-2368, a tall roof light 25 m long, blue to the north, white and glass to the south. The lower parts behind are separate, darker roofs. The square has a grid of dark lines with sand-coloured fields, a planted square bed at 230,-2335, hedges and seats. | A seen | from above |
 
 ## T73: Slätta Damm
 

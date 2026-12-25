@@ -82,7 +82,7 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   [36.6, -2489.2, { style: PLAIN, plain: 1, walls: ['#6b5a4a'], roof: 'flat', cap: '#8d9092' }, 0, 0, '#b4b6b8'], // the shed in its yard
   [80, -2498, { style: LAMELLA, walls: [WHITE], brick: 0, plain: 1, tight: 1, roof: 'flat', felt: '#8b99a1', cap: WHITE, stack: 0, shut: 1 }],
   works(-766.5, -2633, '#c3c8c8'), works(-755, -2691, '#d6d8d5'), works(-703, -2594, '#d6d8d5'), works(-585, -2619.5, '#b9bdbc'), works(-533, -2632, '#8d9598'), works(-520, -2593, '#dcdedb'), works(-782.5, -2585, '#a7aeb0'),
-  works(1245.5, -2588, '#7f8d96', { roof: 'gabled', pitch: 0.12, span: 45 }), works(1425, -2705, '#8a969d'), works(1479, -2709.5, '#a7aeb0'), works(1480, -2668, '#c3c8c8', { roof: 'gabled' }), works(1400, -2643, '#d6d8d5'), works(1459.5, -2629, '#9aa3a6'),
+  works(1245.5, -2588, '#7f8d96', { roof: 'gabled', pitch: 0.12, span: 45 }), works(1425, -2705, '#8a969d'), works(1479, -2709.5, '#a7aeb0'), works(1480, -2668, '#c3c8c8', { roof: 'gabled' }), works(1400, -2643, '#a4acb0', { felt: '#66717a', noPlant: 1, solar: { at: [[1376.8, -2655.8, 1390.9, -2651.8, 10.3], [1391.7, -2651.1, 1406.0, -2647.3, 10.1], [1377.4, -2641.8, 1391.8, -2637.6, 10.4], [1392.6, -2637.3, 1407.1, -2633.5, 10.4]] } }), works(1459.5, -2629, '#9aa3a6'),
   works(1500, -2589.5, '#7f8d96'), works(1551, -2652, '#d6d8d5', { roof: 'gabled' }), works(1539, -2568, '#8a969d'),
   // by the river, roofs off the aerial photo: the timber yard, the large shop, the crane yard's three halls, the depot, the recycling works
   roofed(1209.4, -2550.1, '#8d9aa1', BLUISH, { hall: 1, noPlant: 1 }), roofed(1202.3, -2527.4, '#8d9aa1', BLUISH, { roof: 'gabled', pitch: 0.2, span: 30, hall: 1, noPlant: 1 }), roofed(1247.3, -2524.5, '#8d9aa1', BLUISH, { noPlant: 1 }), roofed(1177.5, -2500.1, '#5b6469', BLUISH, { hall: 1, noPlant: 1 }),
@@ -100,6 +100,8 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   works(1363.5, -2352.4, '#a9b4ba', { gates: [0.92, -0.39], noPlant: 1 }),
   [186, -2282, { style: LAMELLA, walls: ['#564a43'], brick: 0, plain: 1, roof: 'flat', cap: '#303336' }, 0, 0, '#3f4144'], // the restaurant: low and dark
   [539.6, -2484.2, PAIRS], [532, -2461.7, PAIRS],
+  [418.3, -2716.9, { ...school(0, 0)[2], pitch: 0.2, sheet: '#9fd3bf' }, 0, 0, '#9fd3bf'], // at the end of the pale slab, under green copper; its walls are a guess
+  roofed(1557.3, -2628.9, '#e4e5e1', '#dcded6', { noPlant: 1 }), // the white hall before the dark one
   garages(468, -2700), garages(463, -2649), garages(442, -2579),
 ]);
 

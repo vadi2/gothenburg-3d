@@ -1,13 +1,15 @@
-// What stands on the square in Brunnsbo: the kerb round its lawn, long seats, hedges; and two tables for table tennis at its school (T72). Where: src/yards/brunnsbo-square.js; the paving is drawn by pitches.js.
+// What stands in the yards of Brunnsbo (T72): on the square the kerb round its lawn, long seats and hedges, two tables for table tennis at the school, and the frames of the
+// raised beds between the pale towers. Where: src/yards/brunnsbo-square.js and brunnsbo-towers.js; the ground is drawn by pitches.js.
 import { BoxGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HEDGES, LAWN, SEATS, TABLES } from '../yards/brunnsbo-square.js';
+import { FRAMES } from '../yards/brunnsbo-towers.js';
 
 const KERB = 0.35, HIGH = 0.4, SEAT = 0.45; // m: wide and high; the height of a seat
 const STONE = new Color('#a8a39a').toArray(), PLANK = new Color('#7a6650').toArray(), GREEN = new Color('#2f7d5b').toArray(), WHITE = new Color('#d8dad8').toArray();
 
 export default {
-  name: 'brunnsbo-square',
+  name: 'brunnsbo-yards',
   order: 41,
   init(ctx) {
     const parts = [];
@@ -47,12 +49,13 @@ export default {
       bar([m[0] - n[0], m[1] - n[1]], [m[0] + n[0], m[1] + n[1]], 0.02, 0.15, 0.76, WHITE); // the net, of sheet
       solid(a, b, 1.52);
     }
+    for (const f of FRAMES) f.forEach((a, i) => bar(a, f[(i + 1) % 4], 0.06, 0.55, -0.2, PLANK));
     for (const [[ax, az], [bx, bz], wide, h] of HEDGES) {
       solid([ax, az], [bx, bz], wide * 0.8);
       (ctx.gardenHedges ??= []).push({ x: (ax + bx) / 2, z: (az + bz) / 2, rot: Math.atan2(bx - ax, bz - az), len: Math.hypot(bx - ax, bz - az), kind: 'hedge', luck: 0.5, h, wide });
     }
     const mesh = new Mesh(mergeGeometries(parts), new MeshLambertMaterial({ vertexColors: true }));
-    mesh.name = 'brunnsbo-square';
+    mesh.name = 'brunnsbo-yards';
     mesh.castShadow = mesh.receiveShadow = true;
     ctx.scene.add(mesh);
   },
