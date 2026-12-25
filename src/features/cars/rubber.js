@@ -13,7 +13,7 @@ export const RUBBER_VERTEX = `
   else if ((P == P_WHEEL || P == P_STEERED_WHEEL) && color.r > 0.05 && hub.y > 0.0) {
     bool disc = color.r > 0.088 && color.r < 0.1035; // DISC and RUST in traffic/models.js
     if (disc || abs(color.r - color.b) < 0.06) vBare = vec3((position.yz - hub.yz) / hub.y, (disc ? 8.0 : 6.0) + clamp(0.105 + abs(hub.x) - abs(position.x), -0.1, 0.3)); // spokes of wood stay as they are
-    if (color.r > 0.575 && color.r < 0.59) { vBare.z = 12.0; vGloss = 1.3; } // CAP in body.js: the hubcap of a classic
+    if (color.r > 0.575 && color.r < 0.59 || color.r > 0.48 && color.r < 0.49 && color.b > 0.528 && color.b < 0.538) { vBare.z = 12.0; vGloss = 1.3; } // CAP in body.js, the hubcap of a classic, or CHROME
   } else if (P == P_FIXED && color.r > 0.004 && color.r < 0.0048) vBare.z = 14.0; // NET in body.js
   else if (P == P_FIXED && color.r > 0.0098 && color.r < 0.016) vBare.z = 1.0;
   else if (P == P_GLOSSY && color.r > 0.022 && color.r < 0.0245 && color.b > 0.032 && color.b < 0.034) vBare.z = 4.0;
@@ -41,8 +41,10 @@ float bareLine(float at, float half_, float px) { return 1.0 - smoothstep(half_ 
 /** Changes diffuseColor; sheen: how much of the sky a dull surface sends back when seen along it. */
 export const RUBBER_COLOUR = `
 float sheen = 0.0, film = 0.0, alloy = 0.0, combed = 0.0, chrome = 0.0; // film: how much of the lacquer lies under dirt; alloy: of bare metal is clean; combed: turned on a lathe
-if (vBare.z > 13.0) { // a net of black plastic, 12 mm deep; behind it nearly nothing, but for a hint of the radiator
-  vec3 into = normalize(vInto); vec2 front = vec2(abs(vInside.x) - vInside.z, vInside.y) / 0.019, slide = vec2(sign(vInside.x) * into.x - into.z, into.y) / 0.019 * 0.012;
+if (vBare.z > 13.0) { // a net of black plastic, 12 mm deep; behind it nearly nothing
+  vec3 into = normalize(vInto), flat_ = normalize(cross(dFdx(vInside), dFdy(vInside))); float ahead = dot(into, flat_);
+  into = (into - flat_ * ahead) / max(abs(ahead), 0.25); // how far to the side the look gets on its way in
+  vec2 front = vec2(abs(vInside.x) - vInside.z, vInside.y) / 0.019, slide = vec2(sign(vInside.x) * into.x - into.z, into.y) / 0.019 * 0.012;
   float px = length(fwidth(front)), near = 1.0 - smoothstep(0.25, 0.7, px), e = max(px, 0.03), wall = 0.0;
   for (int k = 1; k < 4; k++) wall = max(wall, (1.0 - 0.25 * float(k)) * (1.0 - smoothstep(0.05, 0.05 + e, bareCell(front + slide * float(k) / 3.0)))); // the inside of the cells
   float rib = 1.0 - smoothstep(0.08, 0.08 + e, bareCell(front));

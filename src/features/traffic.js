@@ -1819,8 +1819,9 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
         .replace('#include <opaque_fragment>', `if (uLit.x > 0.0) {
             vec3 eye = normalize(vViewPosition);
             vec3 lampLit, lampBroad, atNight = streetAtNight(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix), inverseTransformDirection(reflect(-eye, normal), viewMatrix), lampLit, lampBroad);
-            atNight *= vSurface.z${glass ? '' : ' * (1.0 - film)'} * (0.05 + 0.9 * pow(1.0 - saturate(dot(normal, eye)), 5.0));
-            totalSpecular += atNight; outgoingLight += atNight + diffuseColor.rgb * 0.8 * lampLit;
+            float seenIn = vSurface.z${glass ? '' : ' * (1.0 - film)'} * (0.05 + 0.9 * pow(1.0 - saturate(dot(normal, eye)), 5.0));
+            ${glass ? '' : 'seenIn = mix(seenIn, 0.62, chrome); lampLit *= 1.0 - chrome;'}
+            atNight *= seenIn; totalSpecular += atNight; outgoingLight += atNight + diffuseColor.rgb * 0.8 * lampLit;
           }
           outgoingLight += vLamp${glass ? '' : ' * glow'};
           ${glass ? `float clear = diffuseColor.a, mirror = saturate(max(totalSpecular.r, max(totalSpecular.g, totalSpecular.b)));
@@ -1864,7 +1865,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;' +
           }`}
           if (uLit.x > 0.0) {
             vec3 lampLit, lampBroad, atNight = streetAtNight(cameraPosition - (vec4(vViewPosition, 0.0) * viewMatrix).xyz, inverseTransformDirection(normal, viewMatrix), to, lampLit, lampBroad);
-            outgoingLight += diffuseColor.rgb * 0.8 * lampLit;
+            outgoingLight += diffuseColor.rgb * 0.8 * lampLit${glass ? '' : ' * (1.0 - chrome)'};
             shine += gloss * fresnel * atNight + flakes * diffuseColor.rgb * lampBroad;
           }
           #ifdef SUN_DIRECTION
