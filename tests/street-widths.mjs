@@ -13,7 +13,7 @@ const metres = ({ p }) => { let l = 0; for (let i = 0; i + 3 < p.length; i += 2)
 const km = (list) => list.reduce((sum, s) => sum + metres(s), 0) / 1000;
 for (const [key, least] of [['w', 300], ['ln', 75]]) { const l = km(streets.filter((s) => s[key])); check(`streets with "${key}"`, l >= least, `${l.toFixed(0)} km, at least ${least}`); }
 
-const bays = segments.filter((s) => s.c === 'layby'), LAY_BYS = 220; // 276 on 25 December
+const bays = segments.filter((s) => s.c === 'layby'), LAY_BYS = 220; // 272 on 25 December
 check('lay-bys and bus bays (pipeline/lay_bys.py)', bays.length >= LAY_BYS && bays.every((s) => s.w > 25 && s.w < 55), `${bays.length}, at least ${LAY_BYS}`);
 
 // Highways have slopes there (road-taper.js), other streets have not.

@@ -3,7 +3,7 @@
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { KUGGEN_MIDDLE } from '../core/kuggen-paving.js';
-import { roadWidth } from '../core/road-width.js';
+import { KERBED, roadWidth } from '../core/road-width.js';
 import { classify } from '../buildings/classify.js';
 import { LAMELLA, MODERN } from '../buildings/styles.js';
 import { orient, signedArea } from '../buildings/shapes.js';
@@ -28,7 +28,6 @@ const DOOR = 2;           // m to each side of an entrance that stay free
 const ROOM = 0.9;         // m from the middle of a row to a path, a lamp, a trunk
 const YARD = 38;          // m from a house: its yard
 const WALKS = new Set(['footway', 'path', 'cycleway', 'pedestrian']);
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'layby']); // streets that street-details.js gives pavements,
 const PAVED = 2.1, TO_WALL = 5.4; // m wide with their kerb, and as much wider where a wall is that near
 const STREET = 18;        // m to look for a wide street
 const PLOT = 15;          // m; at most one bed on the lawn in each square of this size

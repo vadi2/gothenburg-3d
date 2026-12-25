@@ -12,6 +12,8 @@ export const ROAD_WIDTH = {
 };
 /** Bridges known to be wider than their class, m (docs/reference/water-and-quays.md). */
 const WIDE_BRIDGE = { 'Tyska Bron': 9 };
+/** Streets that street-details.js gives kerbs and pavements; a lay-by (pipeline/lay_bys.py) has those of the street it belongs to. */
+export const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'layby']);
 const HIGHWAY = new Set(['motorway', 'trunk']), MAIN = new Set(['primary', 'secondary', 'tertiary']);
 
 /** Width in m of street s, a segment of the roads layer. */

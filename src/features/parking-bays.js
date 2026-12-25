@@ -8,9 +8,9 @@ import { fillHogsboDeck } from '../traffic/hogsbo-deck.js';
 import { fillKungstorget, onKungstorget } from '../traffic/kungstorget.js';
 import { fillQuay, onQuay, quayGround } from '../traffic/quay-row.js';
 import { fillSkanstorget, onSkanstorget } from '../traffic/skanstorget.js';
+import { KERBED } from '../core/road-width.js';
 
 const NO_CARS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
 const BESIDE = 2.7, NEAR = 4;    // m from the carriageway to the bays: up to this they lie right at it, along streets with a pavement and along others
 const OUT = 1.6;                 // m: as far as a row moves back where the street of the game is wider than the real one
 const NOSE = 0.2; // m that a row moved off the street stays behind its edge: a long car sticks out of its bay a little

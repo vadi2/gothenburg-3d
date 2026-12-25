@@ -5,10 +5,10 @@ import { flatToXZArray, distSqToSegment, ringBounds, pointInRing } from '../core
 import { indexGreen } from '../features/terrain-tree-beds.js';
 import { orient } from '../buildings/shapes.js';
 import { estates, OTHERS } from './estates.js';
-import { roadWidth } from '../core/road-width.js';
+import { KERBED, roadWidth } from '../core/road-width.js';
 import { layersOf } from '../core/spare-time.js';
 
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']); // may have a pavement beside them,
+const PAVED_WAYS = new Set([...KERBED, 'living_street']); // may have a pavement beside them,
 const PAVED = 2.3;        // m wide
 const STREET = 18, PATH = 6; // m; how far a street with a pavement, and any path or street, can matter
 const DOOR = 1.3;         // m to each side of an entrance that stay free
@@ -40,7 +40,7 @@ export function* placeDoorThings(ctx) {
     if (!(++n % 400)) yield;
   }
 
-  const kerbed = (s) => KERBED.has(s.cls), anyWay = ctx.roadsNearby(), kerbedWay = ctx.roadsNearby(kerbed);
+  const kerbed = (s) => PAVED_WAYS.has(s.cls), anyWay = ctx.roadsNearby(), kerbedWay = ctx.roadsNearby(kerbed);
   // The spots asked about lie close together: from where the last one was one often knows that no path, and no street with a pavement, can be near enough.
   const clear = { x: 0, z: 0, dist: 0 }; // dist: m from there to the nearest path or street, at least
   const onPath = (x, z) => {
@@ -49,7 +49,7 @@ export function* placeDoorThings(ctx) {
     clear.x = x; clear.z = z; clear.dist = path ? path.dist : PATH + 3;
     return path !== null && path.dist < PATH && path.dist < (path.seg.width || 2) / 2 + 0.2;
   };
-  const widest = data.roads.segments.reduce((w, s) => (KERBED.has(s.c) ? Math.max(w, roadWidth(s)) : w), 0), far = { x: 0, z: 0, dist: 0 };
+  const widest = data.roads.segments.reduce((w, s) => (PAVED_WAYS.has(s.c) ? Math.max(w, roadWidth(s)) : w), 0), far = { x: 0, z: 0, dist: 0 };
   const onPavement = (x, z) => {
     if (far.dist - Math.hypot(x - far.x, z - far.z) > widest / 2 + PAVED + 0.01) return false;
     const big = kerbedWay(x, z, STREET);

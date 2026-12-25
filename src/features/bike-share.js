@@ -4,7 +4,7 @@
 // moved to the closest kerb spot that is clear. Checked by tests/bike-share-docks.mjs.
 import { distSqToSegment, flatToXZArray, hash01, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { alsoWalked } from '../core/road-width.js';
+import { alsoWalked, KERBED } from '../core/road-width.js';
 import { crossingPoints } from '../core/crossings.js';
 import { mergeGeos } from './furniture.js';
 import { closeUps } from '../bike/share-close-ups.js';
@@ -20,9 +20,7 @@ const SEARCH = 45;                            // metres a station may move
 const RAIL_CLEAR = 1.7;                       // from track centreline
 const ESCAPE = 22;                            // the bike must be able to get this far away
 const PATHS = new Set(['footway', 'path', 'steps', 'bridleway', 'track']);
-// Streets that street-details.js gives a raised pavement (22 cm above the terrain, kerb 24 cm).
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
-const PAVEMENT = 2.1; // width, with its kerb
+const PAVEMENT = 2.1; // width of the raised pavement of street-details.js (22 cm above the terrain), with its kerb (24 cm)
 const SLAB_KERBED = 0.27, SLAB_FLAT = 0.16, SLAB_DEPTH = 2; // deep: the drawn terrain can lie >1 m below heightAt
 const CLEAR = 0.07;                           // how far a slab stands above the highest ground under it, once that is known
 const NO_BIKE = new Set(['motorway', 'trunk', 'steps']);

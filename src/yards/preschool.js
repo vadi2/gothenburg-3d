@@ -1,5 +1,7 @@
 // The fence round the yard of a preschool, with gates where a path comes in. The city asks for at least 1.6 m, all the way round and with no gap
 // to crawl through (docs/reference/suburbs.md). It follows the outline on the map, moved in where that lies on a street or a pavement.
+import { KERBED } from '../core/road-width.js';
+
 const BAY = 2.5;       // m from post to post
 const SHORT = 5;       // m, a side that just follows the one before it
 const HIGH = 1.63;     // m
@@ -9,7 +11,7 @@ const MOST = 3.6;      // m a side may be moved in
 const GATE = [1, 5.5]; // m, a gap that gets a gate: narrower ones are chance, wider ones the way in for lorries
 const AIR = 0.12;      // m between the fence and a trunk, a lamp or a bike it is cut for
 const LEAF = 1.25;     // m, the widest leaf
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']); // with a pavement, from street-details.js
+const PAVED_WAYS = new Set([...KERBED, 'living_street']); // with a pavement, from street-details.js
 const PAVED = 2.5;     // m beside such a street
 /** Powder-coated moss green and grey, and bare galvanised steel. */
 const COATS = ['#2c4334', '#2c4334', '#83898a', '#3a3e40'];
@@ -25,7 +27,7 @@ export function* fenceRound(ctx, ring, inDoorway) {
   const n = p.length, turns = Math.sign(p.reduce((s, a, i) => s + a[0] * p[(i + 1) % n][1] - p[(i + 1) % n][0] * a[1], 0));
   const wall = (x, z) => ctx.blockedAt(x, z);
   const way = (x, z) => {
-    const near = ctx.nearestRoad(x, z, 5, (s) => s.level === 0), big = ctx.nearestRoad(x, z, 14, (s) => s.level === 0 && KERBED.has(s.cls));
+    const near = ctx.nearestRoad(x, z, 5, (s) => s.level === 0), big = ctx.nearestRoad(x, z, 14, (s) => s.level === 0 && PAVED_WAYS.has(s.cls));
     return (near && near.dist < (near.seg.width || 2) / 2 + 0.45) || (big && big.dist < big.seg.width / 2 + PAVED);
   };
   /** Something that was there first, or the way to a door. */

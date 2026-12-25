@@ -102,7 +102,7 @@ function* placeLamps(ctx, flat, streets, room) {
         const o = [0.5, 1.1].find((d) => !streets.covering(cx + nx * (p.hw + d), cz + nz * (p.hw + d), M_ALL) && !ctx.blockedAt(cx + nx * (p.hw + d), cz + nz * (p.hw + d)));
         if (o !== undefined) { x = cx + nx * (p.hw + o); z = cz + nz * (p.hw + o); }
       }
-      kind = p.kind === MAJOR && p.hw >= 4 ? TALL : SHORT;
+      kind = p.kind === MAJOR && (p.street ?? p).hw >= 4 ? TALL : SHORT;
       rot = Math.atan2(-nx, -nz); // models point to +z
     } else { // the great bridges are not streets of the index: tall poles, not park lanterns
       const q = ctx.bridges?.deckAt(x, z)?.piece;

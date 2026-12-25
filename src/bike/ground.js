@@ -1,12 +1,12 @@
 // How high the ground is drawn: for whatever has to stand on it, the bike and the bike-share stations.
 import { distSqToSegment } from '../core/geo.js';
+import { KERBED } from '../core/road-width.js';
 
 // How far above ctx.heightAt the ground is drawn: street-details.js for pavements, terrain-drape.js for lawns and plazas,
 // terrain.js for the rest. Streets and paths say it themselves (roads.js), and the deck of a bridge is ctx.heightAt.
 export const STREET = 0.14;
 const PAVEMENT = 0.22, PAVEMENT_REACH = 2.1;
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'layby']);
 
 /** How far the surface drawn at x,z lies above ctx.heightAt there. y: the height of who asks, for bridges.
  *  now: as it is drawn at this moment. Without it, a pavement that is still to be laid counts too. */

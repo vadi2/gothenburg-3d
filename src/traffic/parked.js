@@ -237,14 +237,17 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
   const streets = yield* streetIndex(ctx, segments), ground = ctx.groundAt ?? ctx.heightAt;
   const cars = [], moved = [], solid = (x, z) => ctx.postAt?.(x, z, 0.4);
   const isPath = (s) => PATHS.has(s.cls);
-  let n = 0;
+  let n = 0, passed = 0;
   for (const lane of lanes) {
     const { xz, cum, length, half, seg } = lane;
     if (seg.no || half < ONE_WAY || lane.bridge || lane.highway || lane.internal || seg.lv || length < 32) continue;
     const homes = seg.c === 'residential', sides = sidesOf(lane, recorded), cars1 = sides[1] === 1, cars0 = !lane.reverse && sides[0] === 1; // at its right and at its left kerb
     let bare = half - lane.laneGap < BESIDE || (half < 3.2 && (lane.reverse || cars1 === cars0)) // so narrow only where the map records them, at one kerb
       || (!cars1 && !cars0 && (!homes || sides[1] === 0 || lane.stops.length || lane.reverse?.stops.length)); // cars in its lay-bys only
-    if (bare && !hasLayBy(streets, lane)) continue;
+    if (bare && !hasLayBy(streets, lane)) {
+      if (++passed % 100 === 0) yield;
+      continue;
+    }
     const over = ctx.bays && besideQuay(lane); // the row along the canal: nobody at the kerbs
     if (over && !bare) moved.push([lane, over, [[14, length - 12]]]);
     if (typeof over === 'number') continue;
