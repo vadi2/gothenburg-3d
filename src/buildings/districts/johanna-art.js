@@ -4,9 +4,9 @@ import { MODERN } from '../styles.js';
 
 export const JOHANNA = {
   /** A steep roof of sheet above the wall, `back` metres in from its edge, `run` deep and `rise` high, with `rows` of windows every `every` metres.
-   * `hip`: [metres at the start, at the end] by which the upper edge is shorter, where the roof goes on round a corner. */
+   * `hip`: [metres at the start, at the end] by which the upper edge is shorter, where the roof goes on round a corner; the windows keep between them. */
   slope({ t, at, nx, ny, paint, flat }, { hex, back = 0, run, rise, rows = 0, every, w, hip = [0, 0] }, { ux, uy, L, eaves, cap }) {
-    const len = Math.hypot(run, rise), a = rise / len, b = run / len, n = Math.max(1, Math.round(L / every)), P = (u, s, d) => [u, eaves + rise * s + b * d, -back - run * s + a * d];
+    const len = Math.hypot(run, rise), a = rise / len, b = run / len, from = hip[0], room = L - hip[0] - hip[1], n = Math.max(1, Math.round(room / every)), P = (u, s, d) => [u, eaves + rise * s + b * d, -back - run * s + a * d];
     const sheet = (u0, u1, s0, s1, d) => { t.setNormal(nx * a, b, -ny * a); for (const [u, s] of [[u0, s0], [u1, s0], [u1, s1], [u0, s1]]) at(...P(u, s, d), u, s * len, L, len); t.quad(); };
     paint(hex);
     if (back) flat(0, L, eaves - 0.75, eaves, -back); // from the deck of the terrace up to the foot of the slope
@@ -14,7 +14,7 @@ export const JOHANNA = {
     for (const [u, s, turns] of [[0, -1, hip[0]], [L, 1, hip[1]]]) { if (turns) continue; t.setNormal(ux * s, 0, -uy * s); const p = [[eaves, -back], [eaves, -back - run], [eaves + rise, -back - run], [eaves + rise, -back - run]]; for (const [y, o] of s > 0 ? p : p.reverse()) at(u, y, o); t.quad(); }
     paint('#8f9493'); for (let u = 1.2; u < L; u += 1.2) sheet(u - 0.02, u + 0.02, 0, Math.min(1, hip[0] ? u / hip[0] : 1, hip[1] ? (L - u) / hip[1] : 1), 0.03); // standing seams
     for (let k = 0; k < rows; k++) for (let i = 0; i < n; i++) {
-      const m = ((i + 0.5) * L) / n, s0 = (k + 0.22) / rows, s1 = (k + 0.78) / rows;
+      const m = from + ((i + 0.5) * room) / n, s0 = (k + 0.22) / rows, s1 = (k + 0.78) / rows;
       paint('#54585a'); sheet(m - w / 2 - 0.12, m + w / 2 + 0.12, s0 - 0.03, s1 + 0.03, 0.05);
       t.setColor(cap.set('#3a4144')); t.setFac(MODERN, 200, 1, 0); sheet(m - w / 2, m + w / 2, s0, s1, 0.07);
       paint('#54585a'); for (let q = 1; q < w / 1.2; q++) sheet(m - w / 2 + q * 1.2 - 0.04, m - w / 2 + q * 1.2 + 0.04, s0, s1, 0.09);
@@ -67,6 +67,8 @@ export const JOHANNA = {
       for (const [u, d] of [[a, -1], [b, 1]]) { t.setNormal(ux * d, 0, -uy * d); const q = [[y0, o0], [y, 0], [y, 0], [y1, o1]]; for (const [v, o] of d > 0 ? q : q.reverse()) put(u, v, o); t.quad(); }
     }
   },
+  /** A flat canopy along the whole wall, its lower side `y` metres up, and on round the corner at its end. */
+  ledge({ paint, box }, { hex, y }, { L }) { paint(hex); box(0, L + 0.9, y, y + 0.35, 0.9); },
   /** A thin rail along the edge of a terrace on top of the wall. */
   rail({ paint, box }, { hex }, { L, eaves }) {
     paint(hex); box(0, L, eaves + 0.95, eaves + 1.02, -0.1, -0.16);
