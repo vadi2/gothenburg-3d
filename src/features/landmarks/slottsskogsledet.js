@@ -13,7 +13,7 @@ import { corbels } from './masonry.js';
 import { arch, field } from './two-bricks.js';
 
 const WALL = paint('#cfc1a3', 'brick'), PALE = paint('#d3cdae', 'brick'), LINE = paint('#b5a68a', 'brick'), PINK = paint('#b5a08f', 'step'), STONE = paint('#a4978b', 'granite'), YARD = paint('#cbbf9f', 'ochre');
-const SHEET = paint('#98504f', 'copper'), LEAD = paint('#8d9aa3', 'copper'), GREEN = paint('#3e5a55', 0), RED = paint('#5b3234', 0), DARK = paint('#2f3234', 0), PIPE = paint('#5e3b38', 0), CLOTH = paint('#6b2f35', 0);
+const SHEET = paint('#98504f', 'copper'), LEAD = paint('#8d9aa3', 'copper'), GREEN = paint('#3e5a55', 0), RED = paint('#5b3234', 0), DARK = paint('#2f3234', 0), PIPE = paint('#5e3b38', 0), CLOTH = paint('#6b2f35', 0), GATE = paint('#4b3b35', 'wood');
 const PANE = { frame: GREEN, bar: GREEN, fw: 0.08, out: 0.02, depth: 0.2, bars: [1, 1], lit: 0.4 };
 
 const O = [-757, 1728], L = (x, z) => [x - O[0], z - O[1]], UP = [0, 1, 0], V = ([x, z], y) => [x, y, z];
@@ -85,7 +85,7 @@ function corner(p, f, drop) {
       for (const y of ROWS) { G.window(q.face.len / 2, y, 1.35, 2.05, PANE); for (const e of [q.left, q.right]) front(f, e).window(e.len / 2, y, 0.7, 2.05, { ...PANE, bars: [0, 1] }); }
     }
     // Gates to the yard, and shops with square openings.
-    for (const [u, w] of [[10.3, 1.9], [37.4, 2]]) { const y = p.ground(...at(S, T(u), 0.6)) + 0.1; F.window(T(u), y, w, 17.9 - y, { ...PANE, frame: DARK, bar: DARK, arch: true, door: true, bars: [1, 2] }); arch(f, S, T(u), 17.9 - w / 2, w + 0.16, w / 2 + 0.08, 0.5, PINK, 0.1); }
+    for (const [u, w] of [[10.3, 1.9], [37.4, 2]]) { const y = p.ground(...at(S, T(u), 0.6)) + 0.1; F.window(T(u), y, w, 17.9 - y, { ...PANE, frame: DARK, bar: GATE, glass: GATE, arch: true, door: true, bars: [1, 2] }); arch(f, S, T(u), 17.9 - w / 2, w + 0.16, w / 2 + 0.08, 0.5, PINK, 0.1); }
     for (const [u, w] of [[2.2, 1.8], [5.4, 1.8], [13.9, 1.6], [16.7, 2.2], [20.2, 1.6], [23.3, 1.6], [26.4, 1.6], [29.7, 1.9], [32.8, 1.9]]) shop(F, T(u), w);
     for (const [u, w] of [[3.8, 5.4], [15.6, 4.6]]) awning(f, at(S, T(u)), S.n, w, 15, 15.6, 0.8, CLOTH);
     for (const u of [14.8, 17.4, 20, 22.6, 25.2]) pent(f, S, T(u), D);

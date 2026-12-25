@@ -11,7 +11,7 @@ import { door } from './linne-east.js';
 import { arch, field } from './two-bricks.js';
 import { at } from './facade.js';
 
-const BRICK = paint('#c4ad82', 'brick'), SHADE = paint('#ad976e', 'brick'), DARK = paint('#57463b', 'step'), FOOT = paint('#8d867c', 'granite'), SHEET = paint('#a85550', 'copper');
+const BRICK = paint('#c4ad82', 'brick'), SHADE = paint('#ad976e', 'brick'), DARK = paint('#57463b', 'step'), FOOT = paint('#8d867c', 'granite'), SHEET = paint('#a2504b', 'copper');
 const SASH = paint('#43352d', 0), PIPE = paint('#5d3a36', 0), MEDAL = paint('#7f9f8d', 0);
 
 const O = [-906, 1756], L = (x, z) => [x - O[0], z - O[1]];

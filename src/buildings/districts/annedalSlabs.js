@@ -28,7 +28,6 @@ export const LOOKS = {
   asSchool: { style: LAMELLA, plain: 1, walls: ['#6b5146'], brick: 1, roof: 'gabled', tiles: 1, felt: '#7d5b50' },
   lpEighties: eighties('#93745a'),
   lpBrown: eighties('#957c62'),
-  lp1904: { style: STONE, walls: ['#cdbb94'], brick: 1, seed: 91, sheet: RED, iron: 1 },
 };
 
 // Middle of each house on the map (x east, z south, metres), its look, and its height in decimetres where the map only guesses it.
@@ -44,7 +43,6 @@ const HOUSES = [
   [-405.7, 1606.1, 'asYellow'], [-467.2, 1622, 'asSchool', 38],
   // Linnégatan south of Olivedalsgatan: Slottsskogsledet, all of 1985 but for two houses of 1904, and the block north of it.
   [-794.5, 1664, 'lpBrown'], [-775.7, 1643, 'lpBrown'], [-743.2, 1665, 'lpBrown'], [-816.2, 1758.6, 'lpEighties'],
-  [-774.3, 1753.1, 'lp1904'], // its neighbour with the round corner is in SEEN (../colours.js), for the tower,
 ];
 
 /** Sets look and height of the houses above. Returns how many were found. */
