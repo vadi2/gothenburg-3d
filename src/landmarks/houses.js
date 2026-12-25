@@ -8,11 +8,17 @@ import { carve } from './gateways.js';
 // Every file in landmarks/ whose default export is a list takes part; the others there are shared parts. Nothing to register here.
 const FILES = import.meta.glob('../features/landmarks/*.js', { eager: true });
 const HOUSES = Object.keys(FILES).sort().flatMap((k) => (Array.isArray(FILES[k].default) ? FILES[k].default : []));
-// Files whose houses are mostly flats: curtains hang in their windows.
-const HOMES = new Set(`annedal-slabs axel-dahlstrom barken-west buras-steps corner-terrace corner-turrets cyklisten estrid-studios fridkulla-terrace gamla-matte haga-corners
-  haga-dickson haga-dragonen haga-edge haga-gevaret haga-infanteristen haga-kanonen haga-kaptenen haga-landsknekten haga-linne haga-styckjunkaren harlanda-staff hogsbohojd-atrium
-  jubilee-park-houses kastellgatan kastmyntsgatan klippan-houses krokslatt-arc lindholmen-fences linne-east linne-row linneaborg linneplatsen-1985 magasinsgatan-corner milpale-block
-  motorway-flats origovagen-2 qvillestaden skolgatan skolgatan-north slipway-houses sveagatan-1 tradriket vaktposten vasaplatsen villa-ideborg`.split(/\s+/).flatMap((name) => FILES[`../features/landmarks/${name}.js`].default));
+// What hangs in the windows, by file; nothing in churches, halls and mills. Files with flats: curtains, but in the houses there that are none, blinds.
+const named = (files) => new Set(files.split(/\s+/).flatMap((name) => FILES[`../features/landmarks/${name}.js`]?.default ?? []));
+const HOMES = named(`annedal-slabs axel-dahlstrom barken-west buras-steps corner-turrets estrid-studios fridkulla-terrace gamla-matte haga-corners haga-dickson haga-dragonen haga-edge
+  haga-gevaret haga-infanteristen haga-kanonen haga-kaptenen haga-landsknekten haga-linne haga-styckjunkaren harlanda-staff hogsbohojd-atrium kastellgatan kastmyntsgatan klippan-houses
+  krokslatt-arc lindholmen-fences linne-east linne-row linneaborg linneplatsen-1985 magasinsgatan-corner milpale-block motorway-flats skolgatan skolgatan-north slipway-houses sveagatan-1
+  vaktposten vasaplatsen villa-ideborg`);
+const OFFICES = named(`brandstation canal-lundby carlanderska centre centrumhuset childrens-hospital gibraltargatan-3 gotaverken-offices haga-gables hogsbo-hospital holtermanska
+  linneplatsen-offices museum-school nordhemsskolan origo otterhall packhusplatsen parks pedagogen pedagogen-yard samhallsbyggnad school-jarntorget seminary skeppsbrohuset square-hotel
+  stadshuset sven-hultins-gata-8 tullhuset`);
+const NO_HOME = /office|telegraph|factory|skolan|^Axelhuset|^Aftonstjärnan/;
+const hangs = (b) => (b.hall || /kyrka/.test(b.name) ? '' : HOMES.has(b) && !NO_HOME.test(b.name) ? 'curtains' : HOMES.has(b) || OFFICES.has(b) ? 'blinds' : '');
 
 /** What the game needs to know of each house before it is modelled: everything but build(). */
 export const list = HOUSES.map((b) => Object.fromEntries(Object.entries(b).filter(([, v]) => typeof v !== 'function')));
@@ -30,7 +36,7 @@ export function modelHouse({ i, x, z, rot, ring, level, blocks }, heightAt, qual
   const ground = (a, c) => heightAt(x + a * cos + c * sin, z - a * sin + c * cos) - level; // of the terrain at a local point, for models as wide as a stadium
   let details = null;
   const house = site((p, drop) => {
-    const f = facade(p, i + 1, b.hall ? LIT : ROOM, HOMES.has(b));
+    const f = facade(p, i + 1, b.hall ? LIT : ROOM, hangs(b));
     f.gates = blocks;
     if (b.fine) details = site((q) => { // `fine`: window frames and the like in a mesh that casts no shadow
       f.fine = facade(q, i + 1);

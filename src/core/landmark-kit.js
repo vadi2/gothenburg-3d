@@ -26,7 +26,7 @@ export const KIND = {
   roofing: 18, paving: 19, enamel: 20, smooth: 13, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
   curtain: 21, curtainLit: 53, blind: 85, blindLit: 117, // cloth right behind such a pane, dark or against a lit room
 };
-const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
+const KIND_OF = new Map(Object.entries(KIND).filter(([k]) => C[k]).map(([k, v]) => [C[k], v]));
 /** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour. */
 export const paint = (hex, like) => { KIND_OF.set(hex, typeof like === 'number' ? like : KIND[like]); return hex; };
 export const kindOf = (hex) => KIND_OF.get(hex) ?? 0;
@@ -642,7 +642,7 @@ export function createKit() {
         p.tris(out, hex);
       },
       /** Upright walls, flat top and underside on any simple ring. */
-      prism(ring, y0, y1, hex, topHex) {
+      prism(ring, y0, y1, hex, topHex = hex) {
         const w = [], t = [], s = winding(ring);
         ring.forEach((a, i) => {
           const b = ring[(i + 1) % ring.length], A = [a[0], y0, a[1]], B = [b[0], y0, b[1]], T = [b[0], y1, b[1]], D = [a[0], y1, a[1]];
