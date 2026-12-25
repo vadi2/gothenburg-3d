@@ -1,4 +1,4 @@
-"""Four villas of Grimmered made of parts, which the map draws as one house or without a low part (T70). The form is that of BLOCKS in split_blocks.py.
+"""Four villas of Grimmered made of parts, which the map draws as one house or without a low part, and one with a corner cut wrong (T70). The form is that of BLOCKS in split_blocks.py.
 Read off the city's aerial photo of 2025; the heights of the low parts are guesses."""
 FLAT = {"rs": "flat", "ro": None, "g": None, "e": None}
 BLOCKS = [
@@ -23,5 +23,9 @@ BLOCKS = [
     ((-40115, -38067), 6, [
         (3, [-40283,-38062,-40286,-38153,-40206,-38156,-40207,-38200,-40119,-38203,-40115,-38067], {}),
         (2.6, [-40206,-38156,-40207,-38200,-40119,-38203,-40120,-38229,-40230,-38225,-40228,-38155], FLAT),
+    ]),
+    # Not a part: only the northeast corner is cut off, not the whole north side.
+    ((-34837, -39098), 4, [
+        (6.6, [-34837,-39087,-34837,-39153,-34951,-39153,-34947,-39009,-34895,-39010], {}),
     ]),
 ]
