@@ -5,6 +5,7 @@
 // Usage: node tests/bike-routes.mjs [outDir] [--list]     Every place found goes to <outDir>/bike-routes.json.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
+import { near } from './lib/near.mjs';
 
 // Over all routes together: metres for what goes on for a while, places for the rest. The limits are what is left today and some room; a fix lowers them.
 const LIMITS = { missing: 800, narrow: 500, step: 55, wall: 12, post: 16 };
@@ -141,6 +142,7 @@ for (const e of errors.slice(0, 5)) console.log('FAIL page error:', e);
 for (const [c, limit] of Object.entries(LIMITS)) {
   const places = sum(c, (l) => l.length), m = sum(c, metres), ok = (IN_METRES.has(c) ? m : places) <= limit;
   if (!ok) bad++;
+  near(SAYS[c], IN_METRES.has(c) ? m : places, limit);
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${SAYS[c]}: ${places} places, ${m} m (at most ${limit} ${IN_METRES.has(c) ? 'm' : 'places'})`);
   if (!ok || list) for (const r of results) for (const p of r[c].slice(0, list ? 99 : 3)) console.log(`       ${p.x},${p.z}  ${p.m} m  ${p.what}  (${r.n})`);
 }
