@@ -3,11 +3,16 @@
 // Everything is laid once, a little per frame. The lines are worked out in the shader, so they stay sharp close up and thin out far off.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { drape } from '../core/drape.js';
-import { flatToXZArray, triangulateRings } from '../core/geo.js';
+import { flatToXZArray, pointInRing, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { model, box, cyl } from './street-models.js';
 import { GRAVEL_TRACK, LANE, OVALS, TRACKS } from './pitches/tracks.js';
+import { COURT_GROUND } from '../yards/kalleback-court.js';
+import { RING_GROUND } from '../yards/kalleback-ring.js';
+import { SITE, SITE_GROUND } from '../yards/kalleback-site.js';
+import { SKAR_GROUND } from '../yards/skar-play.js';
+import { TERRACE_GROUND } from '../yards/skar-terraces.js';
 
 const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that
 const ROOM = 0.6;               // m between a goal and the middle of a trunk
@@ -20,7 +25,7 @@ const SURFACES = {
   paved: ['#b5a78f', ASPHALT, '#e0dfd8', 0.7], // school yards: pipeline/guldheden_yards.py
   painted: ['#cfcec6', ASPHALT, '#ffffff', 0], // the lines of a game, there too
   tartan: ['#8a4a3b', ASPHALT, '#e6e2da', 0.9], clay: ['#94674f', SOIL, '#ece6dc', 0.9], sand: ['#c0aa82', SOIL, '#3f62a0', 0.95], gravel: ['#a8998d', GRAVEL, '#d6d2c8', 0.35],
-  teal: ['#3f9a82', ASPHALT, '#ffffff', 0], blue: ['#2b78ab', ASPHALT, '#ffffff', 0], lime: ['#95ad4d', ASPHALT, '#ffffff', 0], orange: ['#c98b50', ASPHALT, '#ffffff', 0],
+  teal: ['#3f9a82', ASPHALT, '#ffffff', 0], blue: ['#2b78ab', ASPHALT, '#ffffff', 0], lime: ['#95ad4d', ASPHALT, '#ffffff', 0], orange: ['#c98b50', ASPHALT, '#ffffff', 0], rubber: ['#50664f', ASPHALT, '#ffffff', 0], court: ['#968a79', ASPHALT, '#ffffff', 0], slab: ['#77766f', ASPHALT, '#ffffff', 0], rubble: ['#6e6b62', GRAVEL, '#ffffff', 0], mud: ['#6b6153', GRAVEL, '#ffffff', 0], grit: ['#5f6061', GRAVEL, '#ffffff', 0], straw: ['#85754c', LAWN, '#ffffff', 0],
   red: ['#8e4735', ASPHALT, '#ecdfd4', 0.8], faded: ['#785652', ASPHALT, '#d9cfca', 0.6],
 };
 // What the map does not say.
@@ -38,7 +43,7 @@ const BESIDE = [['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], 
   ['blue', [[2636.3, 2559.1], [2641.8, 2564.4], [2646.2, 2566.2], [2644.0, 2573.3], [2642.5, 2581.8], [2633.3, 2577.3]]],
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
-  ...TRACKS,
+  ...TRACKS, ...SKAR_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...TERRACE_GROUND,
 ];
 const UNDER = ['turf', 'grass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines, but not over a running track
 
@@ -89,7 +94,8 @@ export default {
   },
 };
 
-/** (x, z) => whether that is on a pitch: for what is planted or set out by chance. */
+const BUILDING_SITE = SITE.flat();
+/** (x, z) => whether that is on a pitch, or on Kallebäck's building site: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);
   for (const [x10, y10, hl10, hw10, deg, , , outline] of pitches) {
@@ -101,7 +107,7 @@ function finder(pitches) {
     const a = (-turn * Math.PI) / 180, wide = radius + (lanes ? lanes * LANE : GRAVEL_TRACK), r = straight + wide;
     grid.insert({ x, z, hl: straight, hw: 0, wide, c: Math.cos(a), s: Math.sin(a) }, x - r, z - r, x + r, z + r);
   }
-  return (px, pz) => grid.at(px, pz).some(({ x, z, hl, hw, wide, c, s }) => {
+  return (px, pz) => pointInRing(px, pz, BUILDING_SITE) || grid.at(px, pz).some(({ x, z, hl, hw, wide, c, s }) => {
     const dx = px - x, dz = pz - z, u = Math.abs(dx * c - dz * s) - hl, v = Math.abs(dx * s + dz * c) - hw;
     return wide ? Math.hypot(Math.max(u, 0), v) < wide : u < 0 && v < 0;
   });

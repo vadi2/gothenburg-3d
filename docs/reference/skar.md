@@ -34,12 +34,18 @@ City of Gothenburg's aerial photo of 2025 (CC0). On that photo houses lean by on
 The colours of tiled roofs come from `public/data/roofs.json`; six that it misreads (7108, 7111, 7123, 7125, 7126, 7238) are set in `districts/skar.js`. The houses of the second round are in `districts/skar-south.js`.
 
 - **The new gym** (2483, 1866): one white slope from 16.5 m above the sea in the west to 20.6 in the east (survey), panels on its lower half, a low porch (photo; its height is a guess).
-- **Outbuildings:** 143 garages, sheds and small houses the map lacks, in Skår, Bö's south and Kallebäck (`pipeline/skar-sheds.json`, put in by `krokslatt_sheds.py`). Outline and eaves: the city's survey; each one looked up on the
+- **Outbuildings:** 146 garages, sheds, huts and small houses the map lacks, in Skår, Bö's south and Kallebäck (`pipeline/skar-sheds.json`, put in by `krokslatt_sheds.py`). Outline and eaves: the city's survey; each one looked up on the
   photo of 2025, which also gives the colour of the roof. 18 outlines with nothing there now, or a hedge, a pool, a van, are taken away. **Guessed:** which is a garage and which a shed (size, and mostly a street within 14 m), the height of the one at (2240, 1299), the form of
-  their roofs, walls and doors. **Not done:** about 200 roofs of the survey that are balconies, porches or bay windows on a house, or that trees hide on the photo; the porches along the rows at (2364, 1105).
+  their roofs, walls and doors. **Not done:** about 200 roofs of the survey that are balconies, porches or bay windows on a house, or that trees hide on the photo.
+- **The courts between the terraces** at (2374, 1108), (2417, 1054) and (2427, 1094): 21 porches for two homes each under green copper (outline and eaves: survey; colour: photo), paving from door to door, and shrubs in the beds, 36 in all, whose
+  stone edges the survey gives (`src/yards/skar-terraces.js`). The 31 homes in the rows have two small copper dormers on each slope (photo); their ridge is about 4 m above the eaves, read off how far it leans on the photo. **Guessed:** which way the porch roofs fall, their brick walls, what grows in the beds. **Not done:** the map's footways cross 14 of the beds and nothing is planted within 0.4 m of them, so four narrow beds are bare; on the photo the path runs between the beds.
+- **The house at (3679, 2328)** has the survey's outline, 16 by 14 m, but stands 1.4 m further south-west: the street beside it is drawn 6.5 m wide, on the photo it is about 3.5. The map had a house of 10 by 12 m.
 - **Low wings:** 18 houses with a garage, a porch or a wing under the same outline (`pipeline/blocks/skar_extensions.py`), each part as high as the survey says. The material of the wings is a guess.
 
 **Guessed:** the walls of houses whose strip lies in the shade of trees; the flat roofed ones in the south; the colour of Skårs gård (the photo is black and white) and of the new gym; every wall of the station, the offices, the nurseries and
 the garages (only their roofs are seen from the air); all heights there are the map's.
 **Not done:** the copper bays, the round corner and the stone portals of Jakobsdalsgatan, rounded balcony fronts, garages under terraces, windows in the gables of the terraces and in the dormers, the dormers on the east side of (2301, 1847), the stone frame of the school's entrance.
 **Left alone on purpose:** the two houses at (2173, 1941) and (2188, 1878), which the city blurs in its aerial photo.
+- **The yard of Skårsskolan and the two nurseries beside it** (`src/yards/skar-play.js`): fields of green rubber and artificial grass, gravel, pits of sand, and what stands on them, each where the photo of 2025 shows it, to about
+  half a metre. From above it is often a **guess** which sort a thing is. **Not done:** the low curved wall, the bike rack, a painted circle, the timber edges of the pits.
+- **The six homes behind Sankt Sigfridsgatan** (2126, 1313) (`pipeline/blocks/skar_steps.py`): one outline on the map, six flat roofs in steps and a garage in the north. Eaves of the homes measured; the garage's 2.4 m is a **guess**.

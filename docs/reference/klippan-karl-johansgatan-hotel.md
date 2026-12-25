@@ -22,8 +22,8 @@ Photo [karl-johan-corners], May, early evening. The street between the houses ma
 - **Right corner** (13930): beige-brown boards `#987158`, the ground floor boarded as well `#81695b`. In the cut corner **two wooden balconies one above the other** on carved brackets, a red-brown double door below, low half windows under the eaves, thin red roof edge.
 - Farther down on the right a blue-grey house with bays, then plaster houses, each its own colour.
 
-## The hotel at Lindholmen's river front, house 14825, from -1421,-14, 3 m up, facing yaw 295, field of view 45
-Photo [lindholmen-hotel], summer.
+## The hotel at Lindholmen's river front, the house round -1540,-73, from -1421,-14, 3 m up, facing yaw 295, field of view 45
+Photo [lindholmen-hotel], summer. The *Game* notes still held on 68a64dd1 (Standard), except the row of trees: a few small ones by the hotel. The house is done since (T43): what is left is the shore. How far the point leans out and where the long sides reach the pavement are guesses.
 - **The long side is a patchwork of small squares**: silver, pale blue `#8babc4` and dark panes mixed with grey panels `#b2c0c5`, more dark ones low down. **No rows of floors to be seen.** *Game*: level grey bands of windows.
 - **The narrow end leans out** towards the water, so that the top corner is a sharp point, and the roof slopes down away from it. A clear glass railing on top. *Game*: upright, flat.
 - **Under that end the house stands on concrete legs** over an open, dark ground floor. *Game*: goes straight down to the ground.
@@ -37,10 +37,8 @@ Photo [oceanen], a summer evening, strongly tinted: trust the shapes, not the co
 - **The ground in front is painted**: pink with large blue leaves, right across the square. Stepped timber planters, pots, a bench along the whole wall, people everywhere. *Game*: asphalt with parked cars. That is right outside the summer; in 2024 or 2025 the paint was ochre and violet: [Stigbergstorget](stigbergstorget.md), also for the colour of the walls.
 
 ## Haga Nygata's east entrance, from -348,988, 4 m up, facing yaw 266
-Photo [haga-east], September, sunset. **The right corner house with its bay and turret stands in the game now.** Left to do:
-- **Turret**: red sheet with a round-topped dormer; in the game pale wooden shingles under a red cap.
-- **Left corner**: beige boards over a **ground floor of yellow brick** with round-topped shop windows, a small balcony with a black rail on the cut corner, a climbing plant all round the corner door, dark red frames, a red hipped roof with a wide chimney. *Game*: white plaster over pale stone.
-- Four dark letters hang on a wire across the street; small dark flags on both walls; one lamp on a wire in the middle.
+Photo [haga-east], September, sunset. **Both corner houses stand in the game now**, the left one with its two neighbours in `landmarks/haga-dragonen.js` (#1292; looked at in Standard on 68a64dd1: cream boards over yellow brick, cut corner with balcony and climber; opposite, the turret). Black flags with one white letter each (#904) and a lamp hang on wires across the street. Left to do:
+- Small dark flags on both walls.
 - Paving: brown setts, flat, no kerb; a row of tables along each wall.
 
 ## The same places again
