@@ -71,6 +71,7 @@ export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
     }
     for (let s of starts) {
       s = Math.max(0.2, Math.min(s, L - wide - 0.2)); // not past the corner of the house
+      if (r.every && [...doors].some((b) => { const m = (b + 0.5) * bw; return m > s - 0.95 && m < s + wide + 0.95; })) continue; // moved in from the corner, it would cover the edge of a door
       if (field) { paint(field, 0); flat(s - 0.15, s + wide + 0.15, 0.1, eaves - 0.05, 0.02); }
       if (between) { paint(between); for (let i = 1; i < n; i++) flat(s + i * (w + gap) - gap, s + i * (w + gap), 0.1, eaves - 0.4, 0.025); }
       for (let i = 0; i < n; i++) {

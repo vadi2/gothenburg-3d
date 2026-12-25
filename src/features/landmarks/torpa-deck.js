@@ -1,6 +1,6 @@
 // The parking deck at the eastern end of Torpa, on two levels by the slope down to the railway: open, with a low wall of concrete round it.
 // Outline off the city's base map, which has the floors 1.2 m apart; here each lies 0.4 m over the ground at its way in, 0.8 m apart
-// and up to 4.6 m over the ground in the north-west. The wall between the levels and the ways in off its aerial photo of 2025. The faces towards the slope are a guess. The cars: ../torpa-deck-cars.js.
+// and up to 4.6 m over the ground in the north-west. The wall between the levels and the ways in off its aerial photo of 2025. The faces towards the slope are a guess. The cars: ../deck-cars.js.
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, wall } from './facade.js';
 

@@ -18,7 +18,7 @@ const yard = (x, z) => {
 const tower = { style: LAMELLA, walls: ['#7c5245'], brick: 1, roof: 'gabled', sheet: SHEET, eaves: 0.35, soffit: WHITE };
 const RED = '#5d1a24';
 /** The end wall of a slab towards the south: balconies at the corner, a white strip with windows, dark red sheet on the other half. */
-const slabEnd = { to: SOUTH, panels: [{ from: 0.29, upto: 0.5, col: WHITE, win: 1.3 }, { from: 0.5, upto: 1, col: RED }], u: 0.15, w: 2.6, deep: 1.1, field: SHADE };
+const slabEnd = { to: SOUTH, panels: [{ from: 0.32, upto: 0.5, col: WHITE, win: 1.3 }, { from: 0.5, upto: 1, col: RED }], u: 0.15, w: 2.6, deep: 1.1, field: SHADE };
 /** A slab of nine floors, its north end at z `north`: on the west balconies with three corners under roofs of their own, straight ones between them. */
 const toothed = (x, z, wall, north) => {
   const at = (list) => list.map((d) => [wall, -north - d]);
@@ -30,7 +30,7 @@ const toothed = (x, z, wall, north) => {
 const point = (x, z, ne, nw) => {
   const down = ([e, z0]) => [[e - 1.4, -(z0 + 3.8)]];
   return [x, z, { ...tower, pitch: 0.42, tip: WHITE, ...noDoors([-0.33, -0.94]), dress: { stacks: [
-    { to: [-0.33, -0.94], panels: [{ from: 0, upto: 0.24, brick: 1 }, { from: 0.76, upto: 1, brick: 1 }], u: 0.5, n: 2, w: 3.2, gap: 1.2, deep: 1.1, field: SHADE, between: '#59656c' },
+    { to: [-0.33, -0.94], panels: [{ from: 0, upto: 0.26, brick: 1 }, { from: 0.74, upto: 1, brick: 1 }], u: 0.5, n: 2, w: 3.2, gap: 1.2, deep: 1.1, field: SHADE, between: '#59656c' },
     { to: [0.94, -0.33], at: down(ne), w: 3.2, deep: 1.9, tooth: -1, top: SHEET }, { to: [-0.94, 0.33], at: down(nw), w: 3.2, deep: 1.9, tooth: 1, top: SHEET }] } }, 0, 0, SHEET, 9];
 };
 const hut = (walls, more) => ({ style: LAMELLA, walls: [walls], brick: 1, plain: 1, roof: 'hipped', pitch: 0.45, ...more });
