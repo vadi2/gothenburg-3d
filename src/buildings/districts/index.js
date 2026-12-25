@@ -49,6 +49,7 @@ import * as grimmered from './grimmered.js';
 import * as hagen from './hagen.js';
 import * as hagenWest from './hagen-west.js';
 import * as hagenChurch from './hagen-church.js';
+import * as nyaVarvet from './nya-varvet.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
@@ -122,6 +123,7 @@ import * as hedasgatan from './hedasgatan.js';
 import * as arkivgatan from './arkivgatan.js';
 import * as aschebergsgatan from './aschebergsgatan.js';
 import * as viktoriagatan from './viktoriagatan.js';
+import * as foreningsgatan from './foreningsgatan.js';
 import * as fairHall from './fair-hall.js';
 import * as nackrosen from './nackrosen.js';
 import * as langgatorna from './langgatorna.js';
@@ -283,6 +285,7 @@ const DISTRICTS = [
   grimmered,
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
+  nyaVarvet, // likewise
   hagenWest, // likewise
   klippanNew,
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
@@ -334,7 +337,7 @@ const DISTRICTS = [
   kiosks, cityHuts,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, fairHall,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, foreningsgatan, fairHall,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
