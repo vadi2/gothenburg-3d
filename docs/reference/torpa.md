@@ -1,23 +1,29 @@
 # Torpa: a ball-bearing works, a railway yard and an old farm
 
-The outline "Torpa" on the game's map has no homes in it: the flats of Västra Torpa lie in Kålltorp's outline, those of Östra Torpa beyond the edge of the map. Looks: `src/buildings/districts/torpa.js`.
-Source: Ortofoto 2017 and 2025, Göteborgs Stad (CC0). From above only roofs show; **no photo of the walls of the works has been found**, so they stay as they were, except on the store.
+The outline "Torpa" on the game's map has no homes in it: the flats of Västra Torpa lie in Kålltorp's outline, the rest of them and those of Östra Torpa beyond the edge of the map ([kalltorp.md](kalltorp.md)). Looks: `src/buildings/districts/torpa.js`.
+What stands on the big roofs: `src/buildings/districts/torpa-roofs.js`, drawn by `src/buildings/roof-works.js`.
+Source: Ortofoto 2017 and 2025, Göteborgs Stad (CC0). The photo shows roofs, and a strip of the walls that face south, because tall things lean away in it. **No photo of the works from the street has been found.**
 
 | Place | Seen from above |
 |---|---|
-| 2847,-2111 | The second largest works: rows of white north-light roofs inside a frame of long ranges under dark felt |
-| 2868,-2207 | The head office of the works, 18 m high: dark flat roof covered in solar panels, white edges |
-| 2513,-2052 | Offices and works at the main street, dark flat roofs with strips of green glass |
+| 2847,-2111 | The second largest works: three halls under north-lights, 10, 24 and 13 rows (white to the south, glass to the north), a line of plant along the middle of each, inside a frame of long ranges under dark low ridges; south wall red-orange brick with close white windows; open plant in pale sheet in the south-east |
+| 2868,-2207 | The head office of the works, 18 m high: a top floor set back and the south edge, both covered in solar panels, white edges |
+| 2513,-2052 | Offices and works at the main street, dark flat roofs with six long roof lights, four of green glass, two with grey sheet on one side; yellow walls in the north and south. Six parts (survey, metres to the eaves): the range by the street 15.7 (2464,-2097) and 16.9 (2474,-2020), houses round the northern yard 11.2 and 7.2, halls 9.9 in the south and 8.3 in the middle. The back edge of the range is read off its shadow in 2021, to a metre or two |
+| 2697,-2045 | Three houses under white or very pale sheet: a tall one 15.4 (2669,-2043) with a line of solar panels (left out), a low wing 7.9, a hall 8.4 |
+| 2655,-1976 | Works by the railway: halls 7.0 round a yard with yellow walls, a range along the railway 11.8 (2662,-1948), low strips west 4.4 and east 5.2; dark flat roofs, cooling plant |
 | 2584,-2200 | Climbing hall, dark flat roof |
-| 2979,-2088 | A house bent in a quarter circle, dark roof in steps |
-| 3173,-2163 | A wide works with a bright white flat roof, plant in boxes on top |
-| 3088,-2005 | The roundhouse of the railway: a half ring under brown felt round a turntable |
-| 3522,-2061 | The new train depot, dark flat roofs |
-| 3625,-2343 | The largest hall, dark flat roof with rows of small roof lights |
+| 2979,-2088 | A house bent in a quarter circle, dark roof in three rings, the middle one highest; pale yellow walls |
+| 3173,-2163 | A wide works with a bright white flat roof, white plant rooms on top, a long lantern, solar panels |
+| 3088,-2005 | The roundhouse of the railway: a half ring under brown felt round a turntable; the outer half of the ring stands higher, except in the middle |
+| 3522,-2061 | The new train depot, dark flat roofs, five fields of solar panels; long stretches of the south wall are orange sheet |
+| 3625,-2343 | The largest hall, dark flat roof with rows of small roof lights and plant in three places |
+| 3779,-2393 | The hall at the edge of the map: long white lanterns, two strips of green glass |
+| 3274,-2260 | A round tank, about 12 m across, white on top, beside a low dark flat roof (3270,-2292) |
 | 3444,-2421 | A long store, gabled, brick-red sheet |
 | 3229,-2336 | **Sävenäs farm**: main house of two floors under a hipped tiled roof, two wings (3208,-2349; 3218,-2315) with steep tiled gables round an oval of gravel |
 
-**A guess:** the pale yellow boards of the farm, of which the photo shows only that the walls are light, and the red walls of the store, after its roof.
+**A guess:** the grey-brown walls of the three houses at 2697,-2045 and the floors of all the parts above; the pale yellow boards of the farm, of which the photo shows only that the walls are light, and the red walls of the store, after its roof.
+Heights of what stands on the roofs, judged by its shadow (to about a metre). The walls of the largest hall, the one at the edge, the roundhouse, the white hall and the tank. The logos and letters on the roofs and on the depot are left out.
 
 ## Björkekärr
 Its outline touches the edge of the map at x 3715 to 3760, z -36 to 173, and no house of the data has its middle inside it. That is right as far as the photo of 2025 shows: woods in the north,
