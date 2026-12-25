@@ -10,6 +10,8 @@ const LEFT = [[1725.7, 3509.7], [1727.2, 3515.6], [1730.3, 3519.4], [1734.4, 352
 
 const COURT = [[1051, 3327.5], [1055, 3334.5], [1056.5, 3337], [1054, 3345], [1048.5, 3351], [1046, 3353.5], [1036.5, 3356.5], [1027, 3358.2], [1021, 3356], [1013.5, 3350.2], [1020.5, 3352], [1029, 3341.5], [1032, 3336.5], [1038.7, 3326], [1042, 3323.7], [1051, 3316], [1056.5, 3312.5], [1059.5, 3317], [1052.5, 3323]];
 const ISLAND = [[1049.5, 3331], [1046, 3329], [1041.5, 3331.5], [1037, 3337], [1034, 3343.5], [1031.5, 3348.5], [1034.5, 3350.3], [1040.5, 3349.5], [1046, 3347], [1050, 3341.5], [1050.8, 3336]];
+// Where the map's footpath crosses that court, round the bed: its ribbon lies 1 dm up, so the same paving covers it there. Everywhere is too high: bicycles and shrubs would sink in.
+const OVER_PATH = [[1051.9, 3331.9], [1053.7, 3334.9], [1054.5, 3342], [1053.3, 3345.7], [1050.3, 3349], [1045.9, 3351.9], [1040.3, 3354], [1036.9, 3354.5], [1031.7, 3354.1], [1028.3, 3353.2], [1025.3, 3357.6], [1022.2, 3356.4], [1022.2, 3356], [1038.1, 3334.6], [1044.6, 3327.2], [1049.9, 3322.7], [1057.9, 3318.4], [1052.5, 3323], [1051.7, 3325.3], [1048.1, 3328.4]];
 const RAISED = 0.9; // dm: three of the pits lie on the asphalt of the yard, which would cover them
 const PITS = [
   [[1131.9, 4180.6], [1137.6, 4176.1], [1142.8, 4182.2], [1137.2, 4187.6]], [[1094.2, 4190], [1097.8, 4187], [1103.1, 4192.2], [1098.9, 4195.6]],
@@ -27,8 +29,9 @@ export const TOLTORP_GROUND = [
   ['concrete', [[1672.5, 3509], [1680.5, 3513.8], [1682.3, 3517.9], [1685.3, 3521.7], [1689.8, 3519], [1693.2, 3519.6], [1694.8, 3522.5], [1702.8, 3525], [1705, 3526.3], [1704, 3528.8], [1700.3, 3529.7], [1696.5, 3527.1], [1693.2, 3526.3], [1689, 3527.7], [1683.2, 3527.7], [1679.2, 3523.3], [1677.3, 3515.8], [1671.8, 3510.4]]], // the garden with its tables
   // the preschool: a paved court between its northern wings, round a lawn, and four pits of sand
   ['concrete', [[1082.3, 4154.4], [1092.5, 4143.5], [1103.9, 4152], [1093.1, 4165.2], [1082.3, 4154.4], ...ring(1092.5, 4153, 6, 4.5)]],
-  // the court of the homes round the pool (1040,3338): paved from house to house, a bed with the pool in the middle. The cut between the two goes from first point to first point: it must stay on the court
-  ['concrete', [...COURT, COURT[0], ...ISLAND, ISLAND[0]], null, 1.4],
+  // the court of the homes round the pool (1040,3338): paved from house to house, a bed with the pool in the middle. The cut between the two goes from first point to first point: it must stay on the paving
+  ['concrete', [...COURT, COURT[0], ...ISLAND, ISLAND[0]], null, 0.5],
+  ['concrete', [...OVER_PATH, OVER_PATH[0], ...ISLAND, ISLAND[0]], null, 1.4],
   ...PITS.map((pit) => ['sand', pit, null, RAISED]),
 ];
 
