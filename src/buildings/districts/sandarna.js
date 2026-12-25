@@ -17,25 +17,27 @@ export const LOOKS = {
   lindstrom: { style: LAMELLA, walls: ['#b8a077'], brick: 1, roof: 'hipped', tiles: 1, plain: 1 },
 };
 
-const THREE = 103, FOUR = 134; // dm, as the map has it where somebody has counted the floors
+const THREE = 103; // dm
 // Middle of each house on the map (x east, z south, metres).
 const SANDARNA = [
   [-3590, 2453], [-3553, 2425], [-3603, 2497], [-3535, 2479], [-3498, 2510], [-3570, 2533], [-3615, 2549], [-3522, 2566], [-3449, 2578], [-3385, 2563], [-3354, 2552], [-3323, 2546],
   [-3423, 2538], [-3293, 2541], [-3263, 2535], [-3200, 2529], [-3230, 2534], [-3120, 2620], [-3160, 2603], [-3308, 2601], [-3272, 2597], [-3232, 2608], [-3197, 2605], [-3354, 2643],
-  [-3391, 2660], [-3459, 2616], [-3347, 2596], [-3524, 2606], [-3593, 2622], [-3559, 2639], [-3493, 2640], [-3525, 2665], [-3473, 2697], [-3493, 2702], [-3533, 2705], [-3617, 2743],
+  [-3391, 2660], [-3459, 2616], [-3347, 2596], [-3524, 2606], [-3593, 2622], [-3559, 2639], [-3493, 2640], [-3525, 2665], [-3473, 2697], [-3533, 2705], [-3617, 2743],
   [-3576, 2723], [-3435, 2676],
 ];
 const SVALEBO = [
-  [-2500, 3157], [-2465, 3162], [-2371, 3169], [-2416, 3148], [-2431, 3184], [-2495, 3237], [-2458, 3243], [-2357, 3238], [-2393, 3234], [-2335, 3329], [-2373, 3325], [-2407, 3321],
+  [-2465, 3162], [-2371, 3169], [-2416, 3148], [-2431, 3184], [-2495, 3237], [-2458, 3243], [-2357, 3238], [-2393, 3234], [-2335, 3329], [-2373, 3325], [-2407, 3321],
   [-2493, 3330], [-2469, 3435], [-2437, 3419], [-2363, 3408], [-2400, 3414], [-2325, 3402], [-2288, 3396], [-2232, 3392], [-2173, 3406], [-2118, 3379], [-2192, 3348], [-2150, 3355],
   [-2233, 3342],
 ];
 const LUNDGREN = [[-2248, 2987], [-2217, 3048], [-2218, 3011]], LINDSTROM = [[-2181, 3100]];
 
 export function settle(buildings, chance) {
-  const all = (list, look, h) => list.map(([x, z]) => [x, z, look, h, 1]);
+  const all = (list, look, floors) => list.map(([x, z]) => [x, z, look, undefined, undefined, undefined, floors]);
   const found = settleHouses(buildings, [
-    ...all(SANDARNA, 'sandarna', FOUR), ...all(SVALEBO, 'svaleboRender', THREE), ...all(LUNDGREN, 'lundgren', THREE), ...all(LINDSTROM, 'lindstrom', THREE),
+    ...all(SANDARNA, 'sandarna', 4), ...all(SVALEBO, 'svaleboRender', 3),
+    [-2500, 3157, 'svaleboRender', THREE, 1], // the city's survey says 5.6 m; on the aerial photo it is as high as its neighbours
+    ...all(LUNDGREN, 'lundgren', 3), ...all(LINDSTROM, 'lindstrom', 3),
   ], LOOKS);
   for (const b of buildings) if (b.look === 'svaleboRender' && (chance(b) * 389) % 1 < 0.33) b.look = 'svaleboBrick';
   return found;
