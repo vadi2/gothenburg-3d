@@ -32,6 +32,7 @@ KEEP = {(-5380, -7846), (-31752, -37641), (-31617, -36634), (-29711, -36370), (-
 GONE = {(-3866, -15276),  # between Folkskolegatan and Brunnsgatan: a playground
         (-30510, 7597), (-37416, 14197),  # a kindergarten on Fyrväpplingsgatan, a house near Sunnerviksgatan (both still there in 2023)
         (-37967, -9540), (-36927, -9766), (-36326, -9943), (-36394, -9745), (-36349, -9706),  # pairs of garden sheds read as one house: districts/eriksberg-rows.js has the sheds
+        (-26610, -25254), (-27008, -25216),  # two small houses in the school yard at Älvsborgsplan, gone on the air photo of 2025
         }
 
 def find(data, raw):

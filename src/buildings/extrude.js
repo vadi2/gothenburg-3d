@@ -810,9 +810,10 @@ export const extruder = {
 
       // ---- the low box with a roof of its own on top of the ridge
       if (look?.hood && (roof.box || roof.wings)) {
-        const { cx, cy, ax, ay } = roof.box ?? roof.wings[0], [hu, hv, high, wall, laid, tiles] = look.hood, y = yE + upAt(cx, cy, 0);
+        const { cx, cy, ax, ay } = roof.box ?? roof.wings[0], [hu, hv, high, wall, laid, tiles, panes] = look.hood, y = yE + upAt(cx, cy, 0);
         t.setColor(col.set(wall)); t.setFac(PLAIN, seed, 1, (laid ? F_BRICK : 0) | F_RAISED);
         chimney(t, cx, cy, ax, ay, hu, hv, y - hv - 0.6, y + high);
+        if (panes) { t.setColor(col.set(panes)); chimney(t, cx, cy, ax, ay, hu + 0.03, hv + 0.03, y + high - 1.25, y + high - 0.2); }
         t.setColor(tiles ? col.set(tiles) : roofCol); t.setFac(roofStyle, seed, 0, 0);
         skylight(t, cx, cy, ax, ay, hu + 0.25, hv + 0.25, y + high, hv * 0.45);
       }
