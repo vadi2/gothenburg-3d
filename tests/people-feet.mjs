@@ -1,6 +1,6 @@
 // Pedestrians stand on what is drawn under them: pavement slabs, paths, streets, squares. The people feature finds the
 // slabs in the meshes of street-details, so a change there can leave everybody ankle-deep in the pavement without any
-// error. Steps the game itself in three places, then measures from each pair of feet to the ground that is drawn.
+// error. Steps the game itself in five places, then measures from each pair of feet to the ground that is drawn.
 // The same is asked of a fixed grid of points, whoever walks by: is the ground where the people feature expects it?
 // Also: some push a pram, or pull a suitcase by the station, whose wheels stand on the ground too. And nobody sits or stands inside a heap of others, as when something without a place puts people at the origin.
 // Whoever sits at a café table has the feet on the ground and a hand by the glass, and they do not all sit alike.
@@ -11,7 +11,7 @@ import { cityPage } from './lib/city-page.mjs';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { createFace, faceAt, lookFrom, moveFace } from '../src/features/people/face.js';
 
-const PLACES = [['Haga Nygata', -811, 920], ['Drottningtorget', 423, -100], ['Avenyn', 560, 830]]; // the last has slabs of light granite, on ground that lies lower
+const PLACES = [['Haga Nygata', -811, 920], ['Drottningtorget', 423, -100], ['Avenyn', 560, 830], ['Nordstan', 250, -150], ['Linnégatan', -820, 1500]]; // slabs of light granite on ground that lies lower; a floor indoors; a car park
 const BENCHES = [-180, 324];
 const OFF = 0.07;          // m between feet and ground that counts as wrong; slabs are 0.12 m high
 const MAX_SHARE = 0.1;     // share of the people who may be wrong: some are halfway up a kerb
@@ -299,7 +299,7 @@ try {
       land(v.x + Math.cos(v.heading) * 7, v.z - Math.sin(v.heading) * 7); // near enough for everybody to be photographed, once the camera is there
       for (let k = 0; k < 6; k++) ctx._update(1 / 30);
       const sin = Math.sin(v.heading), cos = Math.cos(v.heading), at = v.type.length / 2 + 4;
-      const g = ctx.crowd.add({ mode: 'stand', members: [{ ...like, scan: undefined, pram: undefined, luggage: undefined, side: 0, back: 0 }], x: v.x + sin * at, z: v.z + cos * at, h: 0 });
+      const g = ctx.crowd.add({ mode: 'stand', members: [{ ...like, gone: 0, scan: undefined, pram: undefined, luggage: undefined, side: 0, back: 0 }], x: v.x + sin * at, z: v.z + cos * at, h: 0 });
       let photographed = false, seen = false;
       for (let k = 0; k < 12; k++) { ctx._update(1 / 30); if (k > 3) { photographed ||= g.members[0].scan?.row >= 0; seen ||= v.onFoot < Infinity; } }
       ctx.crowd.remove(g);
@@ -308,6 +308,7 @@ try {
     return { asked, braked, tried: tried.size };
   }, DRIVERS);
   const errors = await city.errors();
+  console.log(`${drivers.braked} of ${drivers.asked} drivers saw a photographed person ahead of them`);
   const failures = errors.map((e) => `error: ${e}`);
   for (const p of places) {
     if (p.grid.points < 300) failures.push(`${p.name}: only ${p.grid.points} points of ground to measure`);

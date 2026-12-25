@@ -76,7 +76,8 @@ export default {
     ctx.addPassRule((x, z, c) => c.data === house && !!wayAt(x, z) && !solid.some(([ax, az, bx, bz]) => distSqToSegment(x, z, ax, az, bx, bz) < CLEAR * CLEAR));
     ctx.addRoof((x, z) => { const w = wayAt(x, z); if (!w) return null; const y = ctx.heightAt(x, z); return { under: w.low ? y + LOW : ceiling(ctx), top: y + house.h / 10 }; });
     ctx.indoorFronts = fronts(ctx);
-    ctx.indoors = (x, z) => !!wayAt(x, z); // no street lamps there
+    /** How far the floor of these streets lies above ctx.heightAt; 0: not in here. */
+    ctx.indoors = (x, z) => (wayAt(x, z) ? FLOOR : 0);
 
     const photo = ctx.materials.use(['granite-slabs']), zero = { value: 0 };
     const material = insideMaterial(THREE, ctx.sky?.uniforms?.night ?? zero, photo);
