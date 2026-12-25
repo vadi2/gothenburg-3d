@@ -479,8 +479,8 @@ export function groundSurface(ctx, material, wild) {
         const mat2 turned = 0.027 * mat2(0.8, 0.6, -0.6, 0.8);
         vec3 near = texture2D(groundNoise, p * 0.19).rgb - 0.5;
         vec3 mid = texture2D(groundNoise, turned * p).rgb - 0.5;
-        if (vSide.y + 0.1 * near.r < 0.8) { // the noise makes the seams ragged, here and between two planes
-          vec2 down = vSide.xz + 0.15 * near.rg, size = abs(down); // to the nearest of the eight directions
+        if (vSide.y + 0.1 * near.g < 0.8) { // its soft blotches make the seams wavy, here and between two planes; the grain in r would mix both sides
+          vec2 down = vSide.xz + 0.15 * vec2(near.g, mid.g), size = abs(down); // to the nearest of the eight directions
           unrollWay = min(size.x, size.y) > 0.414 * max(size.x, size.y) ? 0.7071 * sign(down) : size.x > size.y ? vec2(sign(down.x), 0.0) : vec2(0.0, sign(down.y));
           p = unrolled(p, vSide.w); px = unrolled(px, ux); py = unrolled(py, uy);
           float level = log2(${NOISE_SIZE}.0 * max(length(px), length(py))); // of a tile of 1 m; textureGrad took 20% longer
