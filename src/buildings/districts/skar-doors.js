@@ -1,6 +1,6 @@
 // Skår north of z 1700: where the front doors are.
 // Villas on a slope with their street on the lower side: there the lowest floor is a real one, with the front door at the street,
-// instead of a high foot of stone (`under` in ../extrude.js); towards the garden the slope covers it. Listed are the houses whose ground falls by 2.2 m or more
+// instead of a high foot of stone (`under` in ../extrude.js); towards the garden the slope covers it. Listed are the houses whose ground falls by about 2 m or more
 // from corner to corner, with the nearest street in the lower part of that: docs/reference/skar-north.md.
 import { houseAt } from './settle.js';
 
@@ -15,11 +15,11 @@ const LOW_STREET = [
   [2272, 976], [2275, 898], [2283, 898], [2284, 1066], [2294, 1084], [2301, 1117], [2310, 916], [2314, 1097], [2323, 1262], [2326, 1653],
   [2328, 1127], [2328, 1631], [2336, 1323], [2337, 1333], [2340, 1352], [2342, 1371], [2345, 1390], [2350, 1412], [2357, 1432], [2367, 1454], [2370, 1505],
   [2377, 1526], [2383, 1548], [2390, 1570], [2393, 1601], [2394, 995], [2403, 1397], [2405, 1403], [2409, 1417], [2411, 1422], [2430, 1044],
-  [2431, 1049], [2433, 1055], [2436, 1436], [2455, 1386], [2456, 1408], [2456, 1415], [2456, 1432], [2456, 1480], [2462, 1668], [2496, 1510], [2497, 1554],
-  [2507, 1531], [2532, 1520], [2537, 1539], [2539, 1498], [2539, 1559], [2556, 1104], [2561, 915], [2571, 1532], [2576, 1566], [2581, 1597],
+  [2431, 1049], [2433, 1055], [2436, 1436], [2455, 1386], [2456, 1408], [2456, 1415], [2456, 1432], [2456, 1480], [2462, 1668], [2497, 1554],
+  [2507, 1531], [2532, 1520], [2539, 1498], [2539, 1559], [2556, 1104], [2561, 915], [2571, 1532], [2576, 1566], [2581, 1597],
   [2586, 1621], [2590, 1646], [2594, 1670], [2603, 1341], [2605, 1698], [2609, 1206], [2616, 912], [2616, 1257], [2618, 1363], [2621, 1275],
   [2627, 1295], [2628, 1380], [2632, 1315], [2633, 980], [2638, 1397], [2638, 1553], [2642, 1334], [2650, 1413], [2656, 1509],
-  [2656, 1606], [2662, 1430], [2665, 1539], [2665, 1693], [2673, 1447], [2681, 1465], [2682, 1563], [2687, 1585], [2698, 1696],
+  [2656, 1606], [2662, 1430], [2665, 1539], [2665, 1693], [2673, 1447], [2681, 1465], [2682, 1563], [2687, 1585],
 ];
 
 // Doors that would open onto the house next door, a garage, a surveyed garden wall, a bed or a fence: x, z of the house's middle, x, z of the door that it does not get (`noDoor` in
