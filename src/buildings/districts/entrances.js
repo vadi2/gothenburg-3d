@@ -16,6 +16,7 @@ const BY_HAND = [
   // Krokslätt (T53)
   [1699.9, 2444.0], [1704.2, 2463.7], [1708.1, 2482.0], // the long brick house's side to the drive
   [2005.1, 3154.0], // on the yard side, under the stairs' own roof
+  [2042.9, 2807.5], // the northern one of the three black offices: its end towards Mölndalsvägen
   [1626.4, 3223.8], // the hut on Mäster Bengtsgatan, from its yard
   [1250.5, 3174.5], [1061.8, 3167.7], [1638.2, 3126.7], [1872.8, 2999.2], [1353.7, 2561.4], // villas: the free wall nearest to the street or the drive
   [3549.2, -789.8], [3742.0, -757.9], [3609.0, -570.6], [3593.0, -570.8], [3577.6, -554.2], // villas in Kålltorp whose door opened onto a shed
