@@ -731,7 +731,9 @@ function wholeBays(from, to, len, bay, gap, place) {
   const bw = len / bays, at = Array.from({ length: bays + 1 }, (_, k) => place(k / bays)), last = at.findLastIndex((u) => u <= to + 0.01 * bw), most = Math.floor((WIDEST + gap) / bw), least = Math.ceil((NARROWEST + gap) / bw);
   if (least > most) return null;
   const usual = Math.min(most, Math.max(least, Math.round(SLOT / bw))), out = [];
-  for (let k = at.findIndex((u) => u >= from - 0.01 * bw), left; (left = last - k) >= least;) {
+  const first = at.findIndex((u) => u >= from - 0.01 * bw);
+  if (first < 0) return null; // what is taken reaches past the end of the wall
+  for (let k = first, left; (left = last - k) >= least;) {
     const n = left <= most ? left : left - usual < least && left - least >= least ? left - least : usual;
     const w = at[k + n] - at[k] - gap;
     if (w >= NARROWEST) out.push([(at[k] + at[k + n]) / 2, Math.min(w, WIDEST)]); // the bays beside a door may be narrower or wider than the others
@@ -763,7 +765,8 @@ function facadeSlots(ctx, { b }, runs) {
       const at = (px - ax) * tx + (pz - az) * tz;
       if (Math.abs((px - ax) * nx + (pz - az) * nz) < 1 && at > -half && at < len + half) taken.push([at - half, at + half]);
     }
-    if (runs?.length) for (const [s0, s1] of wallOpenings(runs, ax, az, ax + dx, az + dz)) taken.push([s0 * len - 0.2, s1 * len + 0.2]);
+    const gateways = runs?.length ? wallOpenings(runs, ax, az, ax + dx, az + dz) : [];
+    for (const [s0, s1] of gateways) taken.push([s0 * len - 0.2, s1 * len + 0.2]);
     const canopy = hall && shopWall(hall, len, nx, nz); // over the whole wall, with portals that stand out from it
     if (canopy) taken.push([0, canopy.from - 0.3], ...canopy.portals.map((m) => [m - canopy.wide / 2 - 0.2, m + canopy.wide / 2 + 0.2]), [canopy.to + 0.3, len]);
     const wall = house?.wall(ax, az, ax + dx, az + dz);
@@ -783,8 +786,9 @@ function facadeSlots(ctx, { b }, runs) {
       continue;
     }
     let from = 0;
+    const place = gateways.length ? (u) => u * len : windows(ax, az, dx, dz, len); // beside a gateway the windows stay where they are
     for (const [b0, b1] of [...taken.sort((p, q) => p[0] - q[0]), [len, len]]) {
-      const fronts = glazed ? evenly(from, b0, 0.1) : wholeBays(from, b0, len, bay, clad ? 0.3 : 0.5, windows(ax, az, dx, dz, len)) ?? evenly(from, b0), cnt = fronts.length;
+      const fronts = glazed ? evenly(from, b0, 0.1) : wholeBays(from, b0, len, bay, clad ? 0.3 : 0.5, place) ?? evenly(from, b0), cnt = fronts.length;
       const plain = clad && clad.kind !== 'metal' && cnt > 2 ? Math.floor(hash01('p' + (ax + from)) * 4) : 9; // every fourth stretch stays the house's own wall
       fronts.forEach(([s, w], j) => {
         if (j % 4 === plain || (cnt === 3 && plain === 3 && j === 1)) return;

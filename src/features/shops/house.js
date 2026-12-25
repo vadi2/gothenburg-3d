@@ -139,15 +139,17 @@ export function bayOf(b) {
 
 /**
  * Where the windows of a wall of flats from (ax, az) along (dx, dz) are, which stand aside for the doors on the map: from a part of `len` in even bays to
- * metres along the wall. As extrude.js places them, but for the few doors that something stands before.
+ * metres along the wall. As extrude.js places them, but for the few doors that something stands before, and offices, whose windows count as even here.
  */
 export function windowsOf(ctx, b) {
   const even = (ax, az, dx, dz, len) => (s) => s * len;
   if (!b.doors || !yields(styleOf(b, b.r.map((r, i) => orient(r, i === 0))), LOOKS[b.look]) || bayOf(b) !== BAY[LAMELLA]) return even;
+  const back = signedArea(b.r[0]) < 0; // extrude.js goes round the house the other way, and two doors in reverse order may end up elsewhere
   return (ax, az, dx, dz, len) => {
-    const doors = doorsOnWall(b.doors, { ax, ay: -az, dx, dy: -dz, L: len, bays: baysOf(len, BAY[LAMELLA]), reach: 0, base: 0, eaves: Infinity, floors: 1, heightAt: ctx.heightAt, clear: () => true, exact: true });
+    const way = back ? { ax: ax + dx, ay: -az - dz, dx: -dx, dy: dz } : { ax, ay: -az, dx, dy: -dz };
+    const doors = doorsOnWall(b.doors, { ...way, L: len, bays: baysOf(len, BAY[LAMELLA]), reach: 0, base: 0, eaves: Infinity, floors: 1, heightAt: ctx.heightAt, clear: () => true, exact: true });
     const { place } = doors.length ? bayWarp(doors) : EVEN;
-    return (s) => place(s) * len;
+    return back ? (s) => (1 - place(1 - s)) * len : (s) => place(s) * len;
   };
 }
 
