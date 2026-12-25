@@ -57,19 +57,21 @@ export default {
         for (const row of DECK.rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, deck)]);
       }
       for (const row of SOUTH_ROWS) jobs.push([ground, row, on]); // last: so all others keep their cars
+      const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
+        const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel
         const before = cars.length;
         const a = (turn * Math.PI) / 180, ax = Math.cos(a), az = -Math.sin(a), along = Math.hypot(x1 - x0, z1 - z0) / (n - 1), px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * az - pz * ax);
         const bays = Array.from({ length: n }, (_, k) => ({ x: x0 + px * k, z: z0 + pz * k, ax, az, long: 5, wide: Math.min(wide, along), painted: true }));
-        for (let k = 0; k <= n; k++) { // one line between two bays, not one of each
+        for (let k = 0; k <= n && !loose; k++) { // one line between two bays, not one of each
           const x = x0 + px * (k - 0.5), z = z0 + pz * (k - 0.5);
           const at = (along) => there.groundAt(x + ax * along, z + az * along), even = Math.abs(at(0) - (at(-2.5) + at(2.5)) / 2) < FLAT, pieces = even ? 1 : PIECES; // parked.js draws a limited number at a time
           for (let j = 0; j < pieces; j++) {
             const from = (j / pieces - 0.5) * 5, to = ((j + 1) / pieces - 0.5) * 5;
-            paintLine(there, found, x + ax * from, z + az * from, x + ax * to, z + az * to, LIFT - PARKED);
+            paintLine(there, found, x + ax * from, z + az * from, x + ax * to, z + az * to, floor);
           }
         }
-        const made = fillBays(there, { bays, full: full / 100, on, floor: LIFT - PARKED }, cars, pick, found, rng(5600 + i));
+        const made = fillBays(there, { bays, full: full / 100, on, floor }, cars, pick, found, rng(5600 + i));
         if (there !== ground) for (let c = before; c < cars.length; c++) cars[c].onRoof = true; // at a height of their own, not on the ground
         stats.bays += made.bays; stats.cars += made.cars;
         yield;

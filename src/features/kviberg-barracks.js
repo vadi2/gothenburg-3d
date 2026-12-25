@@ -1,6 +1,6 @@
 // The barracks at Kviberg, 1892 to 1895 by E. Josephson: red brick under black sheet, with stepped gables, round towers under cones, pale blind arches and green windows.
 // Corners and eaves are surveyed (the city's base map), the shapes of the roofs are off its aerial photo of 2025 (CC0), the walls off the photos in the city antiquarian's report (only looked at). docs/reference/kviberg.md.
-// The houses stand in public/data/far-houses.json, whose walls stop the rider; eastern-estates.js leaves them to this file.
+// The houses stand in public/data/far-houses.json, but eastern-estates.js leaves them to this file. The walls drawn here stop the rider: their outlines there run up to 3 m beside them.
 import * as THREE from 'three';
 import { createSites, paint } from '../core/landmark-kit.js';
 import { edges, facade, rect } from './landmarks/facade.js';
@@ -28,26 +28,25 @@ export default {
   async init(ctx) {
     if (!ctx.outskirtsComing || !ctx.farHouses) return; // no ground there
     const cos = Math.cos(TURN), sin = Math.sin(TURN), world = (x, z) => [AT[0] + x * cos + z * sin, AT[1] - x * sin + z * cos];
+    const outlines = new Set(); // of far-houses.json: they keep the trees out until the walls stand
+    let done = false;
+    ctx.addPassRule((x, z, c) => done && outlines.has(c.data));
     ctx.farHouses.then((houses) => {
       for (const [x, z] of HOUSES.flatMap((h) => h.names)) {
         const near = houses.find(({ r: [r] }) => { const xs = r.filter((_, i) => i % 2 === 0), zs = r.filter((_, i) => i % 2); return Math.abs((Math.min(...xs) + Math.max(...xs)) / 20 - x) < 0.3 && Math.abs((Math.min(...zs) + Math.max(...zs)) / 20 + z) < 0.3; });
-        if (near) near.modelled = 1; else console.warn(`[kviberg-barracks] no house at ${x},${z}`);
+        if (near) { near.modelled = 1; outlines.add(near); } else console.warn(`[kviberg-barracks] no house at ${x},${z}`);
       }
     }, () => {}); // eastern-estates.js says so
-    let stands = true;
-    const mine = new Set();
-    for (const [x0, x1] of ARCHES) for (const ring of [rect(x0, x0 + PIER, ...FRONT), rect(x1 - PIER, x1, ...FRONT), rect(x0, x0 + 1.4, ...LINK), rect(x1 - 1.4, x1, ...LINK)]) {
-      const points = ring.map(([x, z]) => world(x, z)), house = { r: [points.flatMap(([x, z]) => [Math.round(x * 10), Math.round(z * -10)])], h: 80 }; // as in buildings.json
-      mine.add(house); ctx.addCollider(Float64Array.from(points.flat()), 'building', house);
-    }
-    ctx.addPassRule((x, z, c) => !stands && mine.has(c.data));
+    const stop = (ring, h) => { // as in buildings.json
+      const points = ring.map(([x, z]) => world(x, z));
+      ctx.addCollider(Float64Array.from(points.flat()), 'building', { r: [points.flatMap(([x, z]) => [Math.round(x * 10), Math.round(z * -10)])], h });
+    };
     const { kit, mat } = await createSites(ctx, 'kviberg-barracks', { closed: true });
-    ctx.later('kviberg-barracks', async ({ add, until }) => {
-      await until(() => !ctx.outskirtsBuilding);
-      stands = !!ctx.terrain?.beyond;
-      if (!stands) throw new Error('no ground beyond the map');
+    const buildAll = async (add) => {
+      if (!ctx.terrain?.beyond) throw new Error('no ground beyond the map');
       for (const [i, { probes, build }] of HOUSES.entries()) {
         const p = kit.parts(), f = facade(p, 41 + i);
+        p.standing = []; // [outline, height in decimetres] of all that comes up from the ground
         build(p, f);
         f.done();
         const mesh = new THREE.Mesh(p.merge(), mat);
@@ -57,7 +56,12 @@ export default {
         mesh.castShadow = mesh.receiveShadow = true;
         mesh.userData.farVersion = true;
         await add(mesh);
+        for (const wall of p.standing) stop(...wall);
       }
+    };
+    ctx.later('kviberg-barracks', async ({ add, until }) => {
+      await until(() => !ctx.outskirtsBuilding);
+      try { await buildAll(add); } finally { done = true; } // where nothing came to stand, one rides through
     }, { standard: true });
   },
 };
@@ -76,6 +80,7 @@ function pairs(f, e, n, y, h, { t0 = 0, t1 = e.len, w = 1.05, gap = 1.75, one = 
 
 /** Walls on a foot of stone, with a course between the storeys and brick teeth under the eaves. */
 function walls(p, f, ring, ground, eaves, { courses = [], sides = null, teeth = true } = {}) {
+  p.standing.push([ring, Math.round((eaves - ground) * 10)]);
   f.walls(ring, Y(ground) - 2.5, Y(eaves), BRICK);
   f.band(ring, Y(ground) - 2.5, Y(ground) + 0.75, 0.08, FOOT);
   for (const y of courses) f.band(ring, Y(y), Y(y) + 0.22, 0.05, DARK);
@@ -188,6 +193,7 @@ function main(p, f) {
 /** Between the main building and a wing: a wall with a pointed gate to the park, and behind it a house of three low storeys over a wide arch. */
 function archway(p, f, x0, x1) {
   const m = (x0 + x1) / 2, half = (x1 - x0) / 2, foot = Y(20.4) - 2.5;
+  for (const [pier, along] of [[PIER, FRONT], [1.4, LINK]]) p.standing.push([rect(x0, x0 + pier, ...along), 80], [rect(x1 - pier, x1, ...along), 80]);
   /** Both faces of a wall with an opening whose upper edge is `edge(u)`, and the inside of that opening. */
   const gate = (z0, z1, top, w, edge, n = 10) => {
     for (const [z, s] of [[z0, -1], [z1, 1]]) {
@@ -214,7 +220,7 @@ function archway(p, f, x0, x1) {
 function wing(p, f, s) {
   const X = (a, b) => (s > 0 ? [a, b] : [-b - 1.2, -a - 1.2]), R = (a, b, c, d) => rect(...X(a, b), c, d), side = s > 0 ? [1, 3] : [3, 1]; // which edge of a rect() looks out of the yard, and which into it
   const rows = [[22, 2.5], [26.6, 2.6]], both = (e, n, o) => { for (const [y, h] of rows) pairs(f, e, n, Y(y), h, o); };
-  // The house beside the arch, with a stepped gable to the park and one to the yard; a stair with a smaller one beside it
+  // The house beside the arch, with a stepped gable to the park and one to the yard
   const end = R(17.8, 26.8, -12, 7.7), [n1, , s1] = edges(end), endX = X(17.8, 26.8), c = (endX[0] + endX[1]) / 2;
   walls(p, f, end, 20.5, 33.7, { courses: [25.6], sides: side });
   roof(f, [...endX, -11.5, 7.2], 'z', 33.7, 38.6, { gable: null });
@@ -225,9 +231,11 @@ function wing(p, f, s) {
     for (const d of [-2.2, 0, 2.2]) { opening(f, c + d, z, 0, k, Y(30.7), 1.1, 2.1); blind(f, c + d, z, 0, k, Y(33.1), 1.1, 0.75); }
     opening(f, c, z, 0, k, Y(35.4), 0.95, 1.7, { arch: true }); for (const d of [-1.7, 1.7]) blind(f, c + d, z, 0, k, Y(35.4), 0.7, 1.3); blind(f, c, z, 0, k, Y(37.9), 0.6, 1.3);
   }
-  const stairs = R(26.8, 31, -11.7, -7.6), sx = X(26.8, 31), sc = (sx[0] + sx[1]) / 2;
-  walls(p, f, stairs, 20.8, 32.6, { teeth: false }); roof(f, [...sx, -11.2, -7.6], 'z', 32.6, 34.6, { gable: null }); stepped(f, [sx[0], -11.7], [sx[1], -11.7], 3, 32.6, 36);
-  f.window(sc, -11.7, 0, -1, Y(20.9), 1.4, 2.7, { ...WINDOW, arch: true, door: true, glass: DOOR, bar: DOOR, bars: [1, 0] }); for (const y of [25.2, 29.2]) opening(f, sc, -11.7, 0, -1, Y(y), 1, 2.3);
+  if (s < 0) { // a stair with a smaller one beside it
+    const stairs = R(26.8, 31, -11.7, -7.6), sx = X(26.8, 31), sc = (sx[0] + sx[1]) / 2;
+    walls(p, f, stairs, 20.8, 32.6, { teeth: false }); roof(f, [...sx, -11.2, -7.6], 'z', 32.6, 34.6, { gable: null }); stepped(f, [sx[0], -11.7], [sx[1], -11.7], 3, 32.6, 36);
+    f.window(sc, -11.7, 0, -1, Y(20.9), 1.4, 2.7, { ...WINDOW, arch: true, door: true, glass: DOOR, bar: DOOR, bars: [1, 0] }); for (const y of [25.2, 29.2]) opening(f, sc, -11.7, 0, -1, Y(y), 1, 2.3);
+  }
   // The long front to the park: five pairs of windows, pale fields between the storeys, five small dormers; larger ones to the yard
   const long = R(26.8, 60, -8.1, 7.3), lx = X(26.8, 60), [n2, , s2] = edges(long), away = s > 0 ? [0, 9] : [9, 0];
   walls(p, f, long, 20.3, 31.5, { courses: [25.7], sides: [0, 2] });
@@ -240,8 +248,8 @@ function wing(p, f, s) {
   for (const x of [33, 45.5, 55]) stack(f, X(x, 0)[s > 0 ? 0 : 1], -0.4, 35, 38.2);
   tower(p, f, s > 0 ? 64.35 : -65.65, 6.4, 5.55, 19.9, 36.1, 46, [[21.8, 2.5], [26.4, 2.7], [32, 2.3]], { n: 20, from: s > 0 ? -0.75 : 0.2, to: s > 0 ? Math.PI - 0.2 : Math.PI + 0.75, windows: 6 });
   // The leg to the north: a corner under a tent, a cross house, the long part, a cross house at its end
-  const link = R(54.3, 67.3, -10.6, 3), kx = X(54.3, 67.3), out = edges(link)[side[0]];
-  walls(p, f, link, 20.2, 31.5, { courses: [25.7], sides: side }); roof(f, [...kx, -10.6, 3], 'z', 31.5, 35.4, { gable: null }); both(out, 1, along2(out, -9, -3, { gap: 2 }));
+  const link = R(54.3, 67.3, -18.1, 3), kx = X(54.3, 67.3), out = edges(link)[side[0]];
+  walls(p, f, link, 20.2, 31.5, { courses: [25.7], sides: side }); roof(f, [...kx, -18.1, 3], 'z', 31.5, 35.4, { gable: null }); both(out, 1, along2(out, -9, -3, { gap: 2 })); both(edges(link)[side[1]], 1, along2(edges(link)[side[1]], -17.6, -8.6, { gap: 2.4 }));
   const tentAt = R(57.4, 68.7, -18.2, -10.3), te = edges(tentAt);
   walls(p, f, tentAt, 20.2, 35.9, { courses: [25.7, 30.4], sides: [side[0], 2] }); tent(p, f, tentAt, 35.9, 43.6);
   for (const [y, h] of [...rows, [31.2, 2.2]]) for (const d of [-2.3, 0, 2.3]) opening(f, ...on(te[side[0]], te[side[0]].len / 2 + d), Y(y), 1, h);
@@ -249,18 +257,25 @@ function wing(p, f, s) {
   cross(p, f, X(54.3, 74.2), -27, -18.1, side, rows);
   const leg = R(58.3, 73.9, -58.8, -27), gx = X(58.3, 73.9), le = edges(leg);
   walls(p, f, leg, 20.9, 31.5, { courses: [25.9], sides: side });
+  for (const [z0, z1] of [[-58.7, -54.8], [-30.8, -27]]) { // a low porch beside each cross house
+    const [a, b] = X(54.9, 58.3), door = s > 0 ? a : b;
+    walls(p, f, rect(a, b, z0, z1), 21, 24.9, { teeth: false }); f.quad(SHEET, [a, Y(s > 0 ? 24.95 : 25.8), z0], [b, Y(s > 0 ? 25.8 : 24.95), z0], [b, Y(s > 0 ? 25.8 : 24.95), z1], [a, Y(s > 0 ? 24.95 : 25.8), z1], [0, 1, 0]);
+    for (const [z, k] of [[z0, -1], [z1, 1]]) f.tri(BRICK, [a, Y(24.9), z], [b, Y(24.9), z], [s > 0 ? b : a, Y(25.8), z], [0, 0, k]);
+    f.window(door, (z0 + z1) / 2, -s, 0, Y(21.3), 1.2, 2.5, { ...WINDOW, arch: 0.3, door: true, glass: DOOR, bar: DOOR, bars: [1, 0] });
+  }
   const ridge = roof(f, [...gx, -58.8, -27], 'z', 31.5, 37, { gable: null });
   for (const i of side) {
     both(le[i], 6, { t0: 0.6, t1: le[i].len - 0.6 });
     for (const z of [-54.6, -48.2, -41.8, -35.4]) dormer(f, ridge, le[i].n[0] > 0 ? gx[1] - 1.7 : gx[0] + 1.7, z, ...le[i].n, 1.6, 1.8);
   }
   for (const z of [-52, -40, -30]) stack(f, (gx[0] + gx[1]) / 2 + 0.6, z, 36, 38.8);
-  cross(p, f, X(54.5, 74.3), -67.8, -58.8, side, rows);
+  const high = [[23.8, 1.6], rows[1]]; // the ground rises to 23.5 there
+  cross(p, f, X(54.5, 74.3), -67.8, -58.8, side, high);
   const bayC = s > 0 ? 62.8 : -63.8, bay = [[bayC + 2.4, -67.6], [bayC + 1.7, -69.2], [bayC, -69.9], [bayC - 1.7, -69.2], [bayC - 2.4, -67.6]];
   walls(p, f, bay, 21.5, 35.3, { courses: [25.9, 30.4], teeth: false }); f.band(bay, Y(34.9), Y(35.3), 0.12, DARK); tent(p, f, bay, 35.3, 38.6);
-  for (const e of edges(bay)) if (e.n[1] < -0.8) for (const y of [23, 27.4, 31.6]) opening(f, ...on(e, e.len / 2), Y(y), 0.75, 2.2);
+  for (const e of edges(bay)) if (e.n[1] < -0.8) for (const [y, h] of [[24, 1.5], [27.4, 2.2], [31.6, 2.2]]) opening(f, ...on(e, e.len / 2), Y(y), 0.75, h);
   const back = edges(R(54.5, 74.3, -67.8, -58.8))[0];
-  for (const [y, h] of rows) for (const t of [2.2, 5, 14.6, 17.4]) opening(f, ...on(back, t), Y(y), 1.05, h);
+  for (const [y, h] of high) for (const t of [2.2, 5, 14.6, 17.4]) opening(f, ...on(back, t), Y(y), 1.05, h);
 }
 /** The part of an upright wall between two z. */
 const along2 = (e, a, b, o) => { const t = [a, b].map((z) => Math.abs(z - e.a[1])); return { t0: Math.min(...t), t1: Math.max(...t), ...o }; };
@@ -365,5 +380,7 @@ function ridingHouse(p, f) {
   stable(p, f, [-41.8, 40.6, -221.6, -200.2], 28, 35.8, 41.4, [-0.6, 11.8, -197, 42.6], { n: 17, vents: [-33, -19, 1, 15, 30] });
   const back = rect(-6.5, 5.3, -224.8, -221), [north] = edges(back); // the porch behind
   walls(p, f, back, 27.4, 35.8, { teeth: false }); roof(f, [-6.5, 5.3, -224.8, -214], 'z', 35.8, 39, { ends: [4, 0], gable: null });
-  f.window(...on(north, north.len / 2), Y(28.4), 3, 3.8, { ...WINDOW, arch: 0.5, door: true, glass: DOOR, bar: DOOR, bars: [1, 0] });
+  f.window(...on(north, north.len / 2), Y(27.5), 3, 4.2, { ...WINDOW, arch: 0.5, door: true, glass: DOOR, bar: DOOR, bars: [1, 0] });
+  const dock = [-3.6, 2.4, -226.6, -224.8]; // a platform before it: the game's ground is lower there than the surveyed one
+  p.block(dock[0], dock[1], Y(24.5), Y(27.45), dock[2], dock[3], STONE); p.standing.push([rect(...dock), 20]);
 }
