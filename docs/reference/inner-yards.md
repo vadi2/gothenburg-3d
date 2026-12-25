@@ -9,8 +9,8 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
 
 - Outside the yards the game knows paved ground only every 32 m. Where the photo shows grass on ground that would be drawn as paving, a strip of grass
   lies there (about 430 strips, 6.2 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
-  drawn as grass, or as gravel with weeds (what the game invents on paved land far from houses), asphalt does (160 pieces, 60 ha: Frihamnen's piers, the bus yard at Gullbergsvass,
-  the quay of the ferry to Germany, the field and the car parks on Heden, Ullevi's forecourt). It closes over the rows of cars and up to the kerb, the wall and the water, but not over
+  drawn as grass, or as gravel with weeds (what the game invents on paved land far from houses), asphalt does (160 pieces, 58 ha: Frihamnen's piers, the bus yard at Gullbergsvass,
+  the field and the car parks on Heden, Ullevi's forecourt). It closes over the rows of cars and up to the kerb, the wall and the water, but not over
   anything green of more than 120 m², nor over deep shade. Not over the cuttings where highways and railways go underground, and not in Team B's districts. The strips add no trees of their own: those stand
   where the photo shows crowns. The hedges, shrubs and sheds the game invents round houses everywhere may stand on them (60 rows of plants do).
 
@@ -28,6 +28,9 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
   (`ROUND`, `BLOCKS`), with no gap wider than 30 m (`OPENING`). Between open rows of flats, villas, schools, halls and works nothing is laid: there the photo's
   lawns end in ragged edges beside lawns the game already has. The dark ends of the yards are paved or gravel: brightened, the photo is
   blue-grey there, while lawn in the same shade is still green.
+
+- Masthuggskajen from the terminal in Majorna to Stenabron: asphalt from the edge of the quay to Emigrantvägen, as in the photo (`QUAY`, one outline drawn by hand, 5.5 ha).
+  Its surveyed fences are of steel (`TERMINAL` in `pipeline/plot_edges.py`), which is a guess from their thin line in the photo.
 
 **Assumed**
 - On the quay west of Masthugget (-2868, 1154) the photo shows some fifty containers and trailers in rows. The game puts rows of containers there: how many and where is invented. The surveyed fences there are left out, as the game would make garden fences of them.
