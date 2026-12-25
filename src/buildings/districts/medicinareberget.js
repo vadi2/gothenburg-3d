@@ -4,7 +4,7 @@ import { LAMELLA, MODERN, PLAIN } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 
 const COPPER = '#8db5a6', FELT = '#5b605f';
-const render = (wall, deck, cap, more) => ({ style: LAMELLA, walls: [wall], plain: 1, sober: 1, roof: 'flat', deck: [deck], cap, board: 0.4, ...more });
+const render = (wall, deck, cap, more) => ({ style: LAMELLA, walls: [wall], plain: 1, sober: 2, roof: 'flat', deck: [deck], cap, board: 0.4, ...more });
 const brick = (wall, deck, cap, more) => render(wall, deck, cap, { brick: 1, ...more });
 const later = (wall, seed, deck, cap, more) => ({ style: MODERN, walls: [wall], seed, fresh: 1, roof: 'flat', deck: [deck], cap, ...more });
 /** A box on the roof; `corners` as [x, z] clockwise on the map, turned round here: walls face out when a ring runs the other way. */

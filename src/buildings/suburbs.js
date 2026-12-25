@@ -69,7 +69,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `shop`: a front of glass with canopy and entrances on a bare wall, see districts/shopfront.js.
  * `shut`: no doors, for a part of a house that is entered through another.
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle, 1 to run on level where another house stands against it] (on an outline too crooked for it: the ordinary roof).
- * `sober`: 1 for no moulding under the eaves and no windows in the roof.
+ * `sober`: 1 for no moulding under the eaves and no windows in the roof, 2 for the same with every storey as high as the wall over their number.
  * `soffit`: colour of the edge and the underside of a roof that stands out over the walls.
  * `solar`: { to }, panels on the side of a ridged roof that faces this way, [east, north], or { at }, fields on a flat roof, [x, z, x, z, width] from the middle of one end to that of the other, and a sixth number for metres above the roof; or { parts }, fields on a ridged roof where the photo has them, [east, north, from, to, high, low]: the side, parts of the ridge from its northern (or western) end, parts of the way from the ridge down to the eaves.
  * `span`: half the width in metres that one ridged roof may cover, instead of 13.

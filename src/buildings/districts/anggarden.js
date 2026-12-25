@@ -9,8 +9,8 @@ const boarded = (walls, roof, pitch = 0.75) => ({ style: WOOD, walls, roof, dorm
 /** A row or pair of the 1920s, hipped, or of the 1930s, ridged, each in one colour with small dormers in red sheet. */
 const row = (wall, roof) => boarded([wall], roof);
 const flat = (deck, cap = '#c9cbc8', more) => ({ roof: 'flat', deck: [deck], cap, board: 0.4, ...more });
-const brick = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, sober: 1, ...more });
-const render = (walls, more) => ({ style: LAMELLA, walls, plain: 1, sober: 1, ...more });
+const brick = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, sober: 2, ...more });
+const render = (walls, more) => ({ style: LAMELLA, walls, plain: 1, sober: 2, ...more });
 /** A window as part of a row house's front, see terrace.js: from `u`, `w` wide, a bar about every half metre. */
 const panes = (u, w, y) => ({ win: Math.round(w / 0.5), u, w, y });
 
@@ -46,7 +46,7 @@ export const LOOKS = {
   angGarageDark: { style: PLAIN, walls: ['#8b7f70'], roof: 'hipped', felt: '#5e5a55', pitch: 0.45 },
   angGarageFlat: { style: PLAIN, walls: ['#d9d5ca'], ...flat(DARK, '#454e55') },
   // The two long rows of 1939 along the main road, with wooden fronts of 1989 under dark sheet.
-  angHsb: { style: WOOD, walls: ['#dcdad2'], roof: 'gabled', sheet: '#5d696d', pitch: 0.18, sober: 1 },
+  angHsb: { style: WOOD, walls: ['#dcdad2'], roof: 'gabled', sheet: '#5d696d', pitch: 0.18, sober: 2 },
   // The teachers' house of 1923 round its garden, and the eight rendered slabs of 1945.
   angTeachers: { style: WOOD, walls: ['#8c99a3'], roof: 'hipped', tiles: 1, pitch: 0.75 },
   angSlab: render(['#e0dac8'], { roof: 'gabled', pitch: 0.4, eaves: 0.4, stacks: { every: 11, rows: [1.4], to: [0.95, 0.3], from: 8 } }),
@@ -59,7 +59,7 @@ export const LOOKS = {
     ] } },
   angPlatsEnd: { style: LAMELLA, walls: ['#e6dcb8'], plain: 1, roof: 'hipped', pitch: 1.25, eaves: 0.3, felt: '#dc9c76', dormers: { col: '#a85c43', every: 5 } },
   // The Botanical Garden's old glasshouses, low and ridged.
-  botGlass: { style: MODERN, walls: ['#a9b9b8'], roof: 'gabled', sheet: '#b3c1c3', pitch: 0.3, sober: 1 },
+  botGlass: { style: MODERN, walls: ['#a9b9b8'], roof: 'gabled', sheet: '#b3c1c3', pitch: 0.3, sober: 2 },
   // The Botanical Garden: office, gatehouses and marine botany in red brick under high hips of tiles, the office's older wing in copper, its end in
   // sheet; sheds and stores in sheet.
   botOffice: brick(BRICK, { roof: 'hipped', pitch: 0.85, eaves: 0.4, felt: '#c9805a' }),

@@ -5,7 +5,7 @@ import { LAMELLA, MODERN } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 
 const RED = '#8f5d4c', GREEN = '#8db5a6', GREENS = [GREEN, '#93baab', '#86ad9e'], WHITE = '#dadcda', DARK = '#565a5c', ORANGE = '#c58a6b';
-const brick = (more, wall = RED) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, sober: 1, ...more });
+const brick = (more, wall = RED) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, sober: 2, ...more });
 const flat = (deck, cap = '#c9cbc8', more) => ({ roof: 'flat', deck: [deck].flat(), cap, board: 0.4, ...more });
 const ridged = (more) => ({ roof: 'hipped', wings: 1, eaves: 0.35, ...more });
 
@@ -58,9 +58,9 @@ export const LOOKS = {
   shTiled: brick(ridged({ pitch: 0.8, felt: ORANGE })),
   shTiledBrown: brick(ridged({ pitch: 0.8, felt: '#8d6455' })),
   // Pale houses with low grey roofs, and those of sheet and concrete.
-  shPale: { style: LAMELLA, walls: ['#d3cfc4'], ...ridged({ pitch: 0.3, sheet: '#5d696f' }), plain: 1, sober: 1 },
-  shPaleTurned: { style: LAMELLA, walls: ['#d3cfc4'], roof: 'hipped', bend: 1, pitch: 0.3, sheet: '#8a9399', plain: 1, sober: 1 },
-  shPaleFlat: { style: LAMELLA, walls: ['#cfc9bb'], ...flat('#c5c7c4'), plain: 1, sober: 1 },
+  shPale: { style: LAMELLA, walls: ['#d3cfc4'], ...ridged({ pitch: 0.3, sheet: '#5d696f' }), plain: 1, sober: 2 },
+  shPaleTurned: { style: LAMELLA, walls: ['#d3cfc4'], roof: 'hipped', bend: 1, pitch: 0.3, sheet: '#8a9399', plain: 1, sober: 2 },
+  shPaleFlat: { style: LAMELLA, walls: ['#cfc9bb'], ...flat('#c5c7c4'), plain: 1, sober: 2 },
   shYellow: brick(flat(DARK, '#8a8d8c'), '#bfa77c'),
   shYellowCopper: brick(ridged({ pitch: 0.25, sheet: GREENS }), '#bfa77c'),
   // The dental school: bands of windows in brownish walls, pale roofs round low dark ones.

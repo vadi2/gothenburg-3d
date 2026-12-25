@@ -14,12 +14,12 @@ const OWN = { cols: WHITE, from: 99, every: 1, min: 7, to: SOUTH };
 const SUNK = { kind: 'front', to: SOUTH, brick: 1, out: 0.45, rail: '#e4e3de', side: '#cfc9be' }, OPEN = { ...SUNK, brick: 0, side: null, out: 0.9 }, HUNG = { ...OPEN, out: 1.1, only: 1 };
 // The T-shaped ones: a stack at both corners of the stem with windows between them, and on each arm one next to the stem, the outer half closed.
 const STEM = [{ ...SUNK, min: 11, max: 14, corners: 2, stacks: [[0.03, 0.28], [0.72, 0.97]], panes: [[0.3, 0.46], [0.56, 0.72]] }, { ...SUNK, min: 7, max: 12, corners: 1, inner: 1, stacks: [[0.03, 0.46]] }];
-const washed = (wall, roof = ORANGE) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'gabled', trim: 1, sober: 1, wings: 1, pitch: 0.62, felt: roof, hood: [2.6, 1.7, 1.5, '#8a5647', 1], balcony: OWN, art: STEM });
+const washed = (wall, roof = ORANGE) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'gabled', trim: 1, sober: 2, wings: 1, pitch: 0.62, felt: roof, hood: [2.6, 1.7, 1.5, '#8a5647', 1], balcony: OWN, art: STEM });
 /** `stacks`: rows of chimneys, read off the city's aerial photo of 2025, see stacks.js. */
 const slab = (wall, roof, balcony, stacks) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'hipped', pitch: 0.5, felt: roof, ...(balcony ? { balcony } : { plain: 1 }), stacks });
 
 const FRENCH = { kind: 'french', min: 20, frame: '#e4e0d6', rail: '#3c4042' };
-const TORG_ROW = { style: LAMELLA, walls: ['#e0d5bd'], roof: 'hipped', pitch: 0.45, eaves: 0.7, felt: ORANGE, plain: 1, sober: 1 };
+const TORG_ROW = { style: LAMELLA, walls: ['#e0d5bd'], roof: 'hipped', pitch: 0.45, eaves: 0.7, felt: ORANGE, plain: 1, sober: 2 };
 
 export const LOOKS = {
   // Outside the bend of Raketgatan: towers on a T-shaped plan of red brick, most of them washed over in a pale pink, under steep tiles without eaves.

@@ -4,7 +4,7 @@ import { LAMELLA, MODERN, WOOD } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 
 const VILLA = { style: WOOD, roof: 'gabled' }, CROSS = { ...VILLA, wings: 1 }, HIPPED = { ...VILLA, roof: 'hipped' };
-const SHED = { style: LAMELLA, roof: 'flat', board: 0.25, plain: 1, sober: 1 };
+const SHED = { style: LAMELLA, roof: 'flat', board: 0.25, plain: 1, sober: 2 };
 const PALE = '#dedacd', YELLOW = '#d9c896', GREY = '#a9aeb0', RED = '#8c4a3e', WHITE = '#e4e3de', PLASTER = '#d5cfc2';
 const tiled = (shape, wall, felt, more) => ({ ...shape, walls: [wall], felt, ...more });
 const metal = (shape, wall, sheet, more) => ({ ...shape, walls: [wall], sheet, ...more });
@@ -33,7 +33,7 @@ export const LOOKS = {
   gsSheetGabled: metal(VILLA, GREY, '#666e74'),
   gsCopperHipped: metal({ ...HIPPED, style: MODERN, seed: 80 }, '#c9d2ce', '#9cc5b3'),
   // The halls: white edges round low roofs.
-  gsHall: metal({ style: LAMELLA, roof: 'gabled', pitch: 0.12, plain: 1, sober: 1 }, '#d9dad6', '#606c72'),
+  gsHall: metal({ style: LAMELLA, roof: 'gabled', pitch: 0.12, plain: 1, sober: 2 }, '#d9dad6', '#606c72'),
   gsHallFlat: flat('#a9aeb0', '#868c91', '#dfe2e2'),
   gsLong: tiled({ style: LAMELLA, roof: 'hipped', bend: 1, tiles: 1, pitch: 0.4, plain: 1 }, '#d9b99a', '#8f8575'), // 342,3079: the wall shows, a pale orange
   // Garages, stores and transformers: roofs with moss, of pale or dark felt, white; the white ones on Frölundaborgs allé have red walls (2025).
@@ -45,7 +45,7 @@ export const LOOKS = {
   gsWhite: flat(WHITE, '#e2e4e2', '#e2e4e2'),
   gsWhiteRed: flat('#b5615a', '#e6e7e5', '#e6e7e5'),
   // Mossebergsskolan: long low wings round a yard, each under a lopsided roof of dark sheet.
-  gsSchool: metal({ style: LAMELLA, roof: 'hipped', wings: 1, pitch: 0.22, brick: 1, plain: 1, sober: 1 }, '#b9a27c', '#59615f'),
+  gsSchool: metal({ style: LAMELLA, roof: 'hipped', wings: 1, pitch: 0.22, brick: 1, plain: 1, sober: 2 }, '#b9a27c', '#59615f'),
   // The round tower of homes, white with rows of small windows, and round its western half a lower shell in pale blue-grey sheet and glass (2021, 2025).
   gsRound: flat('#e2e4e4', '#474c50', '#e2e4e4', { board: 0.6, sober: 0 }),
   gsShell: { style: MODERN, walls: ['#a3b1b8'], seed: 80, roof: 'flat', deck: ['#7d888f'], cap: '#dfe2e2', board: 0.4 },
