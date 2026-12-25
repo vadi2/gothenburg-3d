@@ -62,7 +62,7 @@ vec3 airShade() {
 }
 // The land is never quite lost in dry air, until it ends: beyond the reach of the fog stand the plain houses of sky-far-city.js.
 float airMost() {
-  float street = OPEN * ( 1.0 - smoothstep( 1600.0, 6000.0, vFogDepth ) ), aloft = 0.18 * ( 1.0 - smoothstep( 2600.0, 4800.0, vFogDepth ) );
+  float street = OPEN * ( 1.0 - smoothstep( 1600.0, 5600.0, vFogDepth ) ), aloft = 0.18 * ( 1.0 - smoothstep( 2600.0, 4800.0, vFogDepth ) );
   return 1.0 - mix( street, aloft, smoothstep( 80.0, 380.0, cameraPosition.y ) ) * airDry();
 }`.replace('OPEN', '0.4'));
 // The colour of the horizon as light, for panes that mirror it. `without`: what they mirror in a scene without fog.
