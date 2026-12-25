@@ -190,7 +190,7 @@ function heights() {
         joints.set(k, { y: p.y, walk: WALK.has(d.s.c) || !!joints.get(k)?.walk });
       }
       for (let i = 1; i < d.pts.length; i++) {
-        const a = d.pts[i - 1], b = d.pts[i], q = { a, b, hw }, m = hw + 8;
+        const a = d.pts[i - 1], b = d.pts[i], q = { a, b, hw, ramp: d.ramp }, m = hw + 8;
         for (let x = Math.floor((Math.min(a.x, b.x) - m) / C); x <= Math.floor((Math.max(a.x, b.x) + m) / C); x++)
           for (let z = Math.floor((Math.min(a.z, b.z) - m) / C); z <= Math.floor((Math.max(a.z, b.z) + m) / C); z++) {
             const k = x * 10007 + z; let l = cells.get(k); if (!l) cells.set(k, (l = [])); l.push(q);
@@ -204,11 +204,12 @@ function heights() {
         return Math.abs(a.y + (b.y - a.y) * t - y) < 1 && Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < hw + RIM;
       });
     },
-    /** The low decks that (x, z) lies on or under: their height, and how much each runs along (ux, uz), 0..1. */
+    /** The low decks that (x, z) lies on or under: their height, and how much each runs along (ux, uz), 0..1. A deck that starts on a `ramp` of the ground doesn't reach past its end: what lies there is on that ramp. */
     low(x, z, low, ux = 0, uz = 0) {
       const out = [];
-      for (const { a, b, hw } of at(x, z)) {
-        const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)), y = a.y + (b.y - a.y) * t;
+      for (const { a, b, hw, ramp } of at(x, z)) {
+        const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, on = ((x - a.x) * dx + (z - a.z) * dz) / l2, t = Math.max(0, Math.min(1, on)), y = a.y + (b.y - a.y) * t;
+        if (ramp && on !== t) continue;
         if (y - low > LOW.edge && y - low < LOW.to && Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < hw + RIM) out.push({ y, along: Math.abs(dx * ux + dz * uz) / Math.sqrt(l2) });
       }
       return out;
