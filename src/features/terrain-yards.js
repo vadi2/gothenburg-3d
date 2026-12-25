@@ -1,6 +1,6 @@
 // What stands about on industrial land and building sites: rows of containers, stacks of pallets and paving stones, cable
 // drums, concrete pipes, skips, barriers and heaps of sand. Where such land is comes from the map; what stands there is
-// invented, but always in the same places. Each yard is laid out along its longest side, with lanes left to drive in.
+// invented, but always in the same places; in the yards of yards/brunnsbo-works.js it is what the aerial photo shows. Each yard is laid out along its longest side, with lanes left to drive in.
 // Everything is placed once, a little per frame. Each kind is one instanced mesh that holds what is near the camera.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { boardLook, grain, BARE } from '../core/board-look.js';
@@ -10,6 +10,7 @@ import { byPlanks } from '../bridges/plank-shore.js';
 import { groundNoise } from './terrain.js';
 import { indexGreen } from './terrain-tree-beds.js';
 import { layersOf } from '../core/spare-time.js';
+import { GOODS, PAINTS, WORKS } from '../yards/brunnsbo-works.js';
 
 const LEVELS = { standard: { large: 230, small: 100 }, cinematic: { large: 420, small: 190 } }; // m to which they are drawn
 const ROOM = 220;       // at most this many of each kind
@@ -31,6 +32,7 @@ const KINDS = {
   drum: { hx: 0.45, hz: 0.8, h: 1.6 },
   pipes: { hx: 1.05, hz: 1.25, h: 1.3 },
   barrier: { hx: 0.3, hz: 1, h: 0.8 },
+  timber: { hx: 0.55, hz: 2.4, h: 1.1, large: true, wall: true }, // a pack of planks, only where a place is given
 };
 // Groups: share of the squares on industrial land and on building sites, how many side by side, rows, distances between them
 const GROUPS = [
@@ -82,8 +84,8 @@ export default {
     function placeOf(t, h) { // worked out once, when first seen
       terrain.normalAt(t.x, t.z, n, 0);
       lean.setFromUnitVectors(Y, up.set(...n)).multiply(spin.setFromAxisAngle(Y, t.rot));
-      pos.set(t.x, ctx.heightAt(t.x, t.z) - 0.02, t.z).addScaledVector(up, t.level * h);
-      return new Float32Array(m.compose(pos, lean, size.set(1, t.tall, 1)).elements);
+      pos.set(t.x, ctx.heightAt(t.x, t.z) - 0.02, t.z).addScaledVector(up, t.level * h * t.tall);
+      return new Float32Array(m.compose(pos, lean, size.set(t.wide ?? 1, t.tall, t.long ?? 1)).elements);
     }
     function show(kind, x, z) {
       const mesh = meshes[kind], near = [], far = (KINDS[kind].large ? reach.large : reach.small) + STEP;
@@ -109,11 +111,11 @@ export default {
         terrain.yards = step.value; // what stands where
         for (const kind in KINDS) { placed[kind] = new Grid(32); ctx.stats[`yard_${kind}`] = step.value[kind].length; }
         for (const kind in KINDS) {
-          const items = step.value[kind], { hx, hz, wall } = KINDS[kind];
+          const items = step.value[kind], { hx, hz, wall } = KINDS[kind], sides = (t) => [hx * (t.wide ?? 1), hz * (t.long ?? 1)];
           for (const t of items) placed[kind].insert(t, t.x, t.z, t.x, t.z);
           const ground = items.filter((t) => !t.level);
-          if (wall) for (const t of ground) ctx.addCollider(Float64Array.from([[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]].flatMap(([a, b]) => spot(t, a, b))), kind);
-          const long = Math.max(0, hz - hx), shade = kind === 'heap' ? [] : ground.map((t) => ({ x: t.x, z: t.z, w: hx - (wall ? 0.05 : 0.25), l: hz - (wall ? 0.05 : 0.3), turn: t.rot, dark: 0.7 }));
+          if (wall) for (const t of ground) { const [X, Z] = sides(t); ctx.addCollider(Float64Array.from([[-X, -Z], [X, -Z], [X, Z], [-X, Z]].flatMap(([a, b]) => spot(t, a, b))), kind); }
+          const long = Math.max(0, hz - hx), shade = kind === 'heap' ? [] : ground.map((t) => { const [X, Z] = sides(t); return { x: t.x, z: t.z, w: X - (wall ? 0.05 : 0.25), l: Z - (wall ? 0.05 : 0.3), turn: t.rot, dark: 0.7 }; });
           ctx.posts.push({ kind, items: wall ? [] : ground, parts: [[0, -long, 0, long, Math.min(hx, hz) * (kind === 'heap' ? 0.85 : 1)]], shade });
         }
       }
@@ -172,6 +174,16 @@ function* place(ctx) {
     return true;
   };
 
+  for (const [kind, [ax, az], [bx, bz], count, rot, paints, high, [wide, tall, long] = [1, 1, 1]] of GOODS) for (let i = 0; i < count; i++) {
+    const h = (q) => hash(ax * 10 + i, az * 10, q), part = count > 1 ? i / (count - 1) : 0, x = ax + (bx - ax) * part, z = az + (bz - az) * part;
+    for (let level = 0; level < high && (!level || h(20 + level) < 0.65); level++) {
+      const paint = paints ? PAINTS[paints[(i + level) % paints.length]] : [1, 1, 1], worn = 0.8 + 0.4 * h(40 + level);
+      out[kind].push({ x, z, rot: rot + (h(30 + level) - 0.5) * 0.04 + (h(50) < 0.5 ? Math.PI : 0), level, wide, tall, long, tint: paint.map((v) => v * worn) });
+    }
+  }
+  const given = WORKS.map((r) => r.flat());
+  yield;
+
   for (const yard of yards) {
     const rings = yard.r.map((r) => flatToXZArray(r)), ring = rings[0], b = ringBounds(ring), site = yard.c === 'construction' ? 1 : 0;
     let long = 0, rot = 0;
@@ -182,7 +194,7 @@ function* place(ctx) {
     const mid = { x: (b.minx + b.maxx) / 2, z: (b.minz + b.maxz) / 2, rot }, half = Math.ceil(Math.hypot(b.maxx - b.minx, b.maxz - b.minz) / 2 / CELL);
     for (let j = -half; j <= half; j++) for (let i = -half; i <= half; i++) {
       const [cx, cz] = spot(mid, i * CELL, j * CELL), ix = Math.round(cx), iz = Math.round(cz);
-      if (!pointInRing(cx, cz, ring) || [...groups.near(cx, cz, CELL * 0.8)].some((g) => Math.hypot(g[0] - cx, g[1] - cz) < CELL * 0.8)) continue; // two areas may overlap
+      if (!pointInRing(cx, cz, ring) || [...groups.near(cx, cz, CELL * 0.8)].some((g) => Math.hypot(g[0] - cx, g[1] - cz) < CELL * 0.8) || given.some((r) => pointInRing(cx, cz, r))) continue; // two areas may overlap
       groups.insert([cx, cz], cx, cz, cx, cz);
       let luck = hash(ix, iz, 1);
       const group = GROUPS.find((g) => (luck -= g.share[site]) < 0);
@@ -362,6 +374,14 @@ function models(THREE) {
     return faces(list);
   }
 
+  function timber() { // five layers on two bearers, the boards seen at the ends, a strap at either third
+    const parts = [-1.5, 1.5].map((z) => box(-0.5, 0, z - 0.05, 0.5, 0.1, z + 0.05, 0.6));
+    for (let y = 0; y < 5; y++) parts.push(box(-0.52 - 0.012 * (y % 2), 0.1 + 0.2 * y, -2.36 - 0.03 * hash(y, 1, 34), 0.52 + 0.012 * (y % 3), 0.285 + 0.2 * y, 2.36 + 0.03 * hash(y, 2, 34), 0.88 + 0.06 * ((y * 3) % 5)));
+    for (const x of [-0.26, 0, 0.26]) parts.push(box(x - 0.008, 0.1, -2.395, x + 0.008, 1.08, 2.395, 0.35));
+    for (const z of [-0.9, 0.9]) parts.push(box(-0.54, 0.09, z - 0.015, 0.55, 1.095, z + 0.015, 0.3));
+    return mergeGeometries(parts);
+  }
+
   const wooden = (parts, isWood) => grain(THREE, mergeGeometries(parts), parts.map((g) => [g]), (_, i) => (isWood(i) ? BARE : 0));
   const stones = [...pallet(0, WOOD)], onPallet = stones.length;
   for (let y = 0; y < 5; y++) for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) {
@@ -369,7 +389,7 @@ function models(THREE) {
     stones.push(box(-0.4 + i * 0.4 + o, 0.15 + y * 0.165, -0.57 + j * 0.38 + o, -0.006 + i * 0.4 + o, 0.308 + y * 0.165, -0.196 + j * 0.38 + o, CONCRETE.map((v) => v * k)));
   }
   return {
-    container: container(), hut: hut(), skip: skip(), heap: heap(), drum: drum(), pipes: pipes(), barrier: barrier(), stones: wooden(stones, (i) => i < onPallet),
+    container: container(), hut: hut(), skip: skip(), heap: heap(), drum: drum(), pipes: pipes(), barrier: barrier(), timber: timber(), stones: wooden(stones, (i) => i < onPallet),
     pallets: wooden([0, 1, 2, 3, 4, 5].flatMap((i) => pallet(i * 0.147, i % 3 === 1 ? WOOD : GREY_WOOD, 0.03 * (hash(i, 0, 33) - 0.5))), () => true),
   };
 }

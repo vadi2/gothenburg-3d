@@ -101,8 +101,8 @@ export const LOOKS = {
 /** The homes of the six rows on Romangatan: the narrow houses with their ridge along the row (`rx`) between these lines. */
 const rowHouse = (b) => { const [x, y] = b.r[0]; return b.rx && x > 2850 && x < 4860 && y > 21600 && y < 23700; };
 
-/** Solar cells over whole slopes of the crane yard's halls: x, z, fields in the frame of the house, see ../panels.js. */
-const PANELS = [[1415.8, -2543.5, '-21:21,-9.4:-0.4 -21:21,0.4:9.4'], [1460, -2537.4, '-20:20,-10.6:-0.4']];
+/** Solar cells on the halls of the crane yard, over whole slopes, and on the large one by the timber yard: x, z, fields in the frame of the house, see ../panels.js. */
+const PANELS = [[1415.8, -2543.5, '-21:21,-9.4:-0.4 -21:21,0.4:9.4'], [1460, -2537.4, '-20:20,-10.6:-0.4'], [1245.5, -2588, '-51:-44,-24.4:-14.6']];
 
 export function settle(buildings) {
   let n = settleHouses(buildings, HOUSES, NAMED);
