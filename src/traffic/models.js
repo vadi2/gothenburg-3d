@@ -15,6 +15,7 @@ export const PART = {
   FIXED: 0, PAINTED: 1, BRAKE_LIGHT: 2, WHEEL: 3, BLINK_RIGHT: 4, BLINK_LEFT: 5, HEADLIGHT: 6, LIT: 7, STEERED_WHEEL: 8,
   GLOSSY: 9, SKIN: 10, HAIR: 11, SHIRT: 12, CABIN: 13, LIT_CABIN: 14, SIGNED: 15, // look [colour, SIGNED, kind]: see cars/liveries.js
   STEERED: 16, // turns with the front wheels, but does not roll: the brake caliper
+  CLOTH: 17, // in the colour of the paint, but it doesn't shine: the curtains of a trailer
 };
 /** Red plastic that never lights up; the shader knows it by this colour, see cars/lamps.js. */
 export const REFLECTOR = 0x7c1210;

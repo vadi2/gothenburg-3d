@@ -52,11 +52,6 @@ export const LOOKS = {
   brownWhite: { style: MODERN, walls: ['#6d574c'], brick: 1, seed: 45, roof: 'flat', cap: '#d5d8d8', deck: ['#d9dbdc'] },
   yardWhite: { style: LAMELLA, plain: 1, tight: 1, walls: ['#d3d2ca'], roof: 'flat', cap: '#8b8e8e', deck: ['#55595c'] },
   longHall: { style: INDUSTRY, hall: 1, walls: ['#7d5546'], brick: 1, roof: 'gabled', pitch: 0.25, sheet: '#4c4f52' },
-  // Uni3 by the river. Hotel The Pier is black glass, wine-red sheet towards Planetgatan; the tower beside it has a grid the colour of brass.
-  pierHotel: { style: MODERN, walls: ['#33161c'], seed: 255, roof: 'flat', cap: '#6b2430', deck: ['#5b5f62'], set: [3.5, 2.5, '#6b2430'], gable: '#6b2430', ends: 0.72, strip: { from: 0.12, to: 0.88, col: '#5a1f2a', seed: 140 } },
-  brassTower: { style: MODERN, walls: ['#978663'], seed: 140, roof: 'flat', cap: '#978663', deck: ['#6a6d6c'], set: [4, 4, '#6f5d40'] },
-  tealPiers: { style: MODERN, walls: ['#cfcdc4'], seed: 130, roof: 'flat', cap: '#d6d4cc', deck: ['#b9ab93'] },
-  blueGlass: { style: MODERN, walls: ['#2f5277'], seed: 255, roof: 'flat', cap: '#454b52', deck: ['#5a6066'] },
   // Karlastaden: two low halls by the hotel, one with its plant in white boxes on the roof, and the four houses of Capella (2024).
   karlaBrick: { style: INDUSTRY, hall: 1, walls: ['#74493f'], brick: 1, roof: 'flat', cap: '#5a3a33', deck: ['#d2d4d3'], noPlant: 1 },
   karlaPlant: { style: INDUSTRY, hall: 1, walls: ['#54595d'], roof: 'flat', cap: '#45494c', deck: ['#6d7275'], noPlant: 1, tower: [
@@ -74,7 +69,6 @@ export const LOOKS = {
   alleOffice: { style: LAMELLA, plain: 1, tight: 1, walls: ['#b3a27b'], brick: 1, stack: 0, roof: 'flat', cap: '#6d7168', deck: ['#5f655e'] },
   alleStair: { style: MODERN, walls: ['#d3d6d5'], seed: 140, roof: 'flat', cap: '#d9dbda', deck: ['#dfe1e0'], noPlant: 1 },
   alleHall: { style: INDUSTRY, hall: 1, walls: ['#8b8f8d'], roof: 'flat', cap: '#777b7a', deck: ['#8f979a'] },
-  blackGlass: { style: MODERN, walls: ['#1f2224'], seed: 255, roof: 'flat', cap: '#2b2e31', deck: ['#4e5459'] },
 };
 
 // A point inside each house (metres east and north), its look, its height in metres.
@@ -88,8 +82,6 @@ const HOUSES = [
   [-1417, 68, 'whiteBands'], [-1390, 7, 'whiteBands'],
   // Götaverken
   [-1278, 201, 'm1', 14.5],
-  // Uni3: read off a photo from Citadellet's roof
-  [-1087, 378, 'pierHotel', 34.4, 1], [-1142, 348, 'brassTower', 48, 1], [-1217, 408, 'tealPiers'], [-1160, 417, 'blackGlass'], [-1244, 482, 'blueGlass'],
   // Not in the notes: brick like their neighbours, or as the map has them (a)
   [-1306, 291, 'yardBrick'], [-1313, 89, 'yardBrick'], [-1350, 83, 'yardBrick'], [-1247, 42, 'yardBrick'], [-1240, 300, 'yardBrick', 7],
   [-1204, 309, 'yardBrick', 13],

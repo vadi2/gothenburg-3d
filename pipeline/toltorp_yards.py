@@ -55,7 +55,7 @@ def main(data="public/data"):
                 row = [kind, dm(p.exterior), *(dm(r) for r in p.interiors if shapely.Polygon(r).area > 100)]
                 if all(shape(r).geom_type == "Polygon" for r in row[1:]):
                     rows.append(row)
-    paving = {"areas": [a for a in paving["areas"] if a != traced["area"]] + [traced["area"]], "paved": sorted(rows)}
+    paving = {"areas": [a for a in paving["areas"] if not area.buffer(1).contains(shape(a))] + [traced["area"]], "paved": sorted(rows)}
     file.write_text(pack.in_lines(paving))
     print(f"{len(new)} pools added; {', '.join(f'{len(traced[k])} {k}' for k in ('wall', 'fence', 'hedge'))}; {len(rows)} pieces of paving in all")
 
