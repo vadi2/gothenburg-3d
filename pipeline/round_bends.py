@@ -139,10 +139,10 @@ def flow(segments, things):
             room = [min(WIDE, gap(l, o), *(apart(at, *s) for s in zip(o, o[1:]))) for o in beside]  # the joint itself may be closer
             walls = [w for w in things if near(w, l, 100)]
             free = [min(CLEAR, clear(l, w)) for w in walls]
+            own = set(zip(l, l[1:], l[2:]))  # corners that it had before don't count
 
             def best(l, on):
                 """The smoothest way for l to run into the direction of on, or None."""
-                own = set(zip(l, l[1:], l[2:]))  # corners that it had before don't count
                 tries = [(max(angle(*c) for c in zip(new, new[1:], [*new[2:], on]) if c not in own), off, new)
                          for reach in range(100, min(REACH, int(length(l) - sunk)), 50) for new, off in [arrive(l, shared, on, reach)] if new and off < move]
                 return next(((new, off) for worst, off, new in sorted(tries) if worst <= min(turn * 0.6, LEFT)
@@ -159,7 +159,7 @@ def flow(segments, things):
                 go = lines[j] if end else lines[j][::-1]  # the road that runs on from the joint, seen from the ramp
                 for back in BACK:
                     part, rest = cut(go, back)
-                    if not rest or length(rest) < REST or any(used[p] > 1 for p in part[1:]):
+                    if not rest or length(rest) < REST or any(used[p] > 1 for p in part[1:]) or below.get(go[-1], SINK) + length(rest) < SINK:
                         break
                     if found := best(l + part[1:], rest[1]):
                         put(j, rest if end else rest[::-1])
@@ -172,6 +172,8 @@ def flow(segments, things):
             if found:
                 put(i, found[0] if end else found[0][::-1])
                 bent, furthest = bent + 1, max(furthest, found[1])
+                if at not in (lines[i][0], lines[i][-1]):
+                    break  # the joint has moved away: nothing meets here any more
     return bent, moved, met, furthest
 
 

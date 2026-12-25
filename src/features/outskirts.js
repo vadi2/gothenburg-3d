@@ -31,6 +31,7 @@ const WOOD = 1;                        // as in KINDS of the pipeline
 const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
 const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables
+const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']); // no street goes on from these
 const STREET_STEP = 12;                // m between two points of a street, so that it follows the ground
 const WALLS = [
   ['#e6e0d2', '#ddd0a8', '#8a3a2c', '#d8d4cb', '#a9aeac', '#7b3327', '#cbb98a', '#efece4', '#6f7c83'],  // villas
@@ -229,7 +230,7 @@ const REACH = 15; // m between the end of a road of the city and the street that
 function cityEnds(segments, out) {
   const ends = [];
   for (const s of segments) {
-    if (s.t !== 'road' || s.tu || s.br) continue;
+    if (s.t !== 'road' || s.tu || s.br || WALK.has(s.c)) continue;
     const { p } = s, n = p.length;
     for (const [i, j] of [[0, 2], [n - 2, n - 4]]) {
       const x = p[i] / 10, z = -p[i + 1] / 10, dx = x - p[j] / 10, dz = z + p[j + 1] / 10, l = Math.hypot(dx, dz) || 1;
@@ -240,7 +241,9 @@ function cityEnds(segments, out) {
     const l = Math.hypot(nx - x, nz - z) || 1, ux = (nx - x) / l, uz = (nz - z) / l;
     let best = null, least = REACH;
     for (const e of ends) {
-      const dx = x - e.x, dz = z - e.z, on = dx * e.ux + dz * e.uz, d = Math.hypot(dx, dz);
+      const dx = x - e.x, dz = z - e.z;
+      if (Math.abs(dx) > REACH || Math.abs(dz) > REACH) continue; // first: there are thousands of streets
+      const on = dx * e.ux + dz * e.uz, d = Math.hypot(dx, dz);
       if (d < least && on > 0.2 && Math.abs(dx * e.uz - dz * e.ux) < 2 && ux * e.ux + uz * e.uz > 0.8 && Math.abs(e.half - half) < 3) { best = e; least = d; }
     }
     return best;

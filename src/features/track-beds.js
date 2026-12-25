@@ -205,7 +205,11 @@ function* build(ctx, photo) {
 
   /** In a yard the ballast goes on from one track to the next: each fills its half of the space, from `from` metres beside its middle. */
   function between(s, pts, kinds, side, from, lift) {
-    const far = pts.map((q, i) => { const next = kinds[i] === BALLAST ? beside(s, q, side, 2 * from, YARD) : Infinity; return next === Infinity ? 0 : next / 2 + LAP; });
+    const far = pts.map((q, i) => {
+      const next = kinds[i] === BALLAST ? beside(s, q, side, 0.05, YARD) : Infinity, o = side * next / 2;
+      // Closer than that (a switch) the beds touch already. And no stones on a road that runs between the tracks.
+      return next > YARD || next < 2 * from || kindAt({ ...q, x: q.x + q.nx * o, z: q.z + q.nz * o }) === NONE ? 0 : next / 2 + LAP;
+    });
     for (let i = 0; i < pts.length - 1;) {
       let j = i + 1;
       if (!far[i] || !far[j]) { i = j; continue; }
