@@ -40,10 +40,11 @@ function build(ctx, list, material) {
   ctx.addRoof((x, z) => roofsAt.at(x, z).find((q) => pointInRing(x, z, q.o)) ?? null); // the camera and landings keep out of them
   const c = (hex) => new THREE.Color(hex);
   const roofs = [c('#5d6469'), c('#6b7072'), c('#4f5a55'), c('#7a746a')], under = c('#c9c6bd'), steel = c('#4a4f53'), pane = c('#ffffff');
-  // The colour in a sunlit aerial photo, darkened as in extrude.js but greyer: our own sun brightens it once more. Small shelters are too few pixels to read.
+  // The colour in a sunlit aerial photo, darkened as in extrude.js but greyer: our own sun brightens it once more. Small shelters are too few pixels to read, unless they are plainly white.
   const topOf = (b, area) => {
-    if (!b.rc || area < 15) return felt;
+    if (!b.rc) return felt;
     const { h, s, l } = c(b.rc).getHSL({}, THREE.SRGBColorSpace);
+    if (area < 15 && l < 0.8) return felt;
     return new THREE.Color().setHSL(h, Math.min(s, h > 0.5 && h < 0.75 ? 0.04 : 0.16), Math.min(l * 0.78, 0.6), THREE.SRGBColorSpace); // blue: the sky's, on grey sheet
   };
   const stains = [c('#766e62'), c('#6f4a30'), c('#4b4540')], ceiling = c('#a98f6c'), felt = c('#4c4d4e'); // timber: gone grey, oiled, tarred
