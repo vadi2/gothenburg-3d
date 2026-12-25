@@ -665,7 +665,7 @@ export const extruder = {
         }
       }
 
-      if (look?.closes && roof.wings) closeGables(t, roof.wings, yE, style, seed, col);
+      if (look?.closes && roof.wings) closeGables(t, roof.wings, outer, yE, style, seed, col);
 
       // ---- roof
       // Roof windows on the share `lights` of the slopes, dormers along the steep ones of the stone town.
