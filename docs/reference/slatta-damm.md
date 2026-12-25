@@ -13,12 +13,12 @@ Twenty chains with 57 homes. One floor, no cellar, about 97 m² a home. In the g
 | | Measured |
 |---|---|
 | Main house | 10 to 10.5 m along the chain, 11 m deep, eaves 2.8 to 2.9 m above the ground |
-| Link | 5 to 6 m along the chain for one home, 8.4 m deep, eaves 2.3 to 2.5 m; 4 m behind the main house on the side of the drive, 1.3 m further out on the garden side |
+| Link | 5 to 6 m along the chain for one home (10.4 m at the eastern end of the row at (-1778,-2454)), 8.4 m deep, eaves 2.3 to 2.5 m; 4 m behind the main house on the side of the drive, 1.3 m further out on the garden side |
 | Roof | Every part has its own ridge along the chain, slope about 0.33; concrete tiles, one chimney on each home, white verges |
 | Colours | Each home has its own: dark grey, blue-grey, grey-brown, orange. The colour changes in the middle of a double link |
 | Kinds | Thirteen pairs run north to south: main house, two links, main house. Seven rows run east to west: main house, link, main house, link. The longest (-1652,-2442) has two main houses back to back |
 | Walls | The southern gables of 2021: nearly all white, some cream; the northern home at (-1750,-2374) red brick below a white gable |
-| Additions | Flat extensions at (-1764,-2377), (-1648,-2391), (-1682,-2422); a gabled one at (-1834,-2442) and solar panels at (-1804,-2427) and (-1707,-2427) (not made) |
+| Additions | One at (-1824,-2365) and one at (-1809,-2364) in front of a link, on the drive; a room under its own ridge at (-1737,-2404); flat extensions at (-1764,-2377), (-1648,-2391), (-1682,-2422); a gabled one at (-1834,-2442) and solar panels at (-1804,-2427) and (-1707,-2427) (not made) |
 
 Assumed: windows, doors, which part of a link is garage and which entrance, the cream tone of a chain.
 
