@@ -50,7 +50,7 @@ const BRICKS = '#c2ad80', DARK = '#454d53';
 const school = (x, z, more) => [x, z, { style: LAMELLA, walls: [BRICKS], brick: 1, plain: 1, tight: 1, stack: 0, roof: 'gabled', pitch: 0.14, sheet: DARK, eaves: 0.4, soffit: WHITE, ...more }, 0, 0, DARK];
 /** A hall of the works in the west and by the river: corrugated sheet. Roofs are measured, walls are a guess. */
 const works = (x, z, wall, more) => [x, z, { style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', ...more }];
-const BLUISH = '#66747d', LEVEL = { roof: 'gabled', pitch: 0.12, span: 30, noPlant: 1 };
+const BLUISH = '#66747d', LEVEL = { roof: 'gabled', pitch: 0.12, span: 30, hall: 1, noPlant: 1 };
 /** The same with the colour of its roof. */
 const roofed = (x, z, wall, top, more) => [x, z, { style: INDUSTRY, walls: [wall], brick: 0, ...more }, 0, 0, top];
 /** An office of white panels with a broad white edge round a flat roof. */
@@ -75,8 +75,8 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   works(1245.5, -2588, '#7f8d96', { roof: 'gabled', pitch: 0.12, span: 45 }), works(1425, -2705, '#8a969d'), works(1479, -2709.5, '#a7aeb0'), works(1480, -2668, '#c3c8c8', { roof: 'gabled' }), works(1400, -2643, '#d6d8d5'), works(1459.5, -2629, '#9aa3a6'),
   works(1500, -2589.5, '#7f8d96'), works(1551, -2652, '#d6d8d5', { roof: 'gabled' }), works(1539, -2568, '#8a969d'),
   // by the river, roofs off the aerial photo: the timber yard, the large shop, the crane yard's three halls, the depot, the recycling works
-  roofed(1209.4, -2550.1, '#8d9aa1', BLUISH, { roof: 'flat', noPlant: 1 }), roofed(1202.3, -2527.4, '#8d9aa1', BLUISH, { roof: 'gabled', pitch: 0.2, span: 30, noPlant: 1 }), roofed(1247.3, -2524.5, '#8d9aa1', BLUISH, { roof: 'flat', noPlant: 1 }),
-  ...[[1017.2, -2438.1], [1026.8, -2468.8], [1036.7, -2500.2], [1032.2, -2423.9], [1044.5, -2463.2], [1057.1, -2503.3]].map(([x, z]) => roofed(x, z, '#d3d4d0', '#85847e', { roof: 'flat', cap: WHITE, ...(z === -2423.9 && { solar: { at: [[1024, -2416, 1040, -2411, 11], [1027, -2430, 1042, -2425, 9]] } }) })),
+  roofed(1209.4, -2550.1, '#8d9aa1', BLUISH, { roof: 'flat', hall: 1, noPlant: 1 }), roofed(1202.3, -2527.4, '#8d9aa1', BLUISH, { roof: 'gabled', pitch: 0.2, span: 30, hall: 1, noPlant: 1 }), roofed(1247.3, -2524.5, '#8d9aa1', BLUISH, { roof: 'flat', noPlant: 1 }), roofed(1177.5, -2500.1, '#5b6469', BLUISH, { roof: 'flat', hall: 1, noPlant: 1 }),
+  ...[[1017.2, -2438.1], [1026.8, -2468.8], [1036.7, -2500.2], [1032.2, -2423.9], [1044.5, -2463.2], [1057.1, -2503.3]].map(([x, z]) => roofed(x, z, '#d3d4d0', '#85847e', { roof: 'flat', hall: 1, cap: WHITE, ...(z === -2423.9 && { noPlant: 1, solar: { at: [[1024, -2416, 1040, -2411, 11], [1027, -2430, 1042, -2425, 9]] } }) })),
   roofed(1415.8, -2543.5, '#8d979d', '#5d676e', LEVEL), roofed(1437.3, -2539.1, '#8d979d', '#7c868b', LEVEL), roofed(1460, -2537.4, '#8d979d', '#4f5961', LEVEL),
   roofed(1070.5, -1979, '#a9aeb0', '#5f625f', { roof: 'flat' }),
   roofed(1067.8, -2079.8, '#8f9596', '#3b3e42', { roof: 'flat', noPlant: 1 }), roofed(1091.4, -2064.2, '#8f9596', '#3b3e42', { roof: 'flat', noPlant: 1 }), roofed(1111.5, -2054.1, '#c9ccca', '#8b8f8d', { roof: 'flat', noPlant: 1 }),

@@ -51,6 +51,12 @@ Halls with flat or nearly flat grey roofs, three with a ridge (1480,-2668; 1551,
 
 ## By the river
 - At 1300,-2157 no hall but 13 stacks of site cabins, dark roofs over blue steel frames, two storeys high but for one, round three sides of a paved yard (aerial of 2025; the height is judged from the shadows).
+- The long office at 1249,-1983: white edges round flat grey roofs, 12.5 m high with a blue-grey storey set back on it in the north-west (its height is judged by the shadow), and three steps down to the river, 10.2, 7.1 and 3.6 m.
+- The works at 1161,-1906: a dark ridged hall in the middle, white wings in the north-west and south-east, lower dark parts in the south-west.
+- The recycling works: black flat roofs at 1068,-2080 and 1091,-2064, then grey ones in four heights to 1163,-2049. The depot at 1071,-1979 has a flat dark grey roof.
+- The timber yard (1202,-2527): a ridged hall 10 m high with a lower flat one along its north side, blue-grey sheet, and an open-fronted store south of it. The large shop (1042,-2464): six flat grey roofs with white walls between them, solar cells in the south.
+- The crane yard's three halls at 1437,-2540 have low ridges; solar cells cover the western one and the eastern slope of the third.
+  The walls of all of these are a guess, except the office's white ones, which show from above.
 - The three sheds at 1218,-2328, 1228,-2295 and 1265,-2326 are gone, a cleared site of gravel; marked parking places where the map has a hut at 1299,-1961.
 
 ## In the game
