@@ -56,4 +56,5 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
 - **The yards round them:** car parks, lanes, the schoolyard and the sand yard, traced off the photo of 2025 as far as x -5007 (`pipeline/asphalt_yards.py`). Not there yet: the green rubber and the play things east of the school.
 - **The preschool at -4978,4047:** a shallow brown gable; the fenced sand yard south of it says what it is. **The flats at -4976,3056:** flat grey roof, white balconies to the east, a low wing with a pale sheet roof. **The villa at -4961,2963:** dark, with a gable on both sides.
 - **A guess:** all other walls, doors and windows, and how the ridges stand on the villa.
+- **Left as they are:** the villas at -4603,3335 and -4537,3306, whose uphill wall is two metres in the ground. The survey has their eaves no higher than the game: they are built into the hill.
 - **Waiting for a grid that reaches further west:** the blocks at -5011,3016, -5054,3058 and -5010,4064. The coarse ground out there is 1.6 m off the survey under half of the houses, and more under the rest.
