@@ -44,12 +44,13 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
 - **The villas (385,3805), (565,3973), (820,3613) and (926,3320)** are cut along the edges of their roofs (`pipeline/blocks/toltorp_villas.py`). (565,3973) has four flat roofs in steps, with four rows of solar panels on the highest, dark blue in 2017 and shining in 2021.
 - **Beyond the southern edge** (x 690 to 1010, z 4140 to 4600): 100 houses in place of the plain boxes of `outskirts.js`, outlines off the map and the photo of 2021, south of z 4315 off the photo alone (`pipeline/toltorp-edge.json`, looks in
   `src/buildings/districts/toltorp-edge.js`): nine rows of terraces with flat grey roofs and white edges, their stores between the front yards, twelve brick houses with a wing round a garden, their roof
-  edges and canopies green as copper, and 25 villas with ten sheds and garages, one of each alone in the wood at (691,4592). Not built: the solar panels on the roof at (978,4424). A box of 3 x 4 m is left at (936,4306); what stands there does not show. T63 has what lies east of x 1000.
-- **The gardens of the western half** (x 0 to 1000, less Guldheden and Änggården), traced by eye off the photo of 2021 (`pipeline/toltorp-yards.json`, laid by `pipeline/toltorp_yards.py`): 160 walls, 263 fences,
-  219 hedges, 318 pieces of asphalt (drives and yards), 263 of slabs, 15 pools. Good to about a metre. Under trees and in the shade of houses there may be more. Toltorpsskolan's
+  edges and canopies green as copper, and 25 villas with ten sheds and garages, one of each alone in the wood at (691,4592). The roof at (978,4424) was being relaid in 2021: the dark rows on it are battens, not solar panels. Between and beside
+  the stores stand 17 small roofs on posts, and seven more sheds there and by the villas, a guess in their height; the game gives roofs under 15 m² the colour of felt (`canopies.js`), in the photo most are white. T63 has what lies east of x 1000.
+- **The gardens of the western half** (x 0 to 1000, less Guldheden and Änggården), and those beyond the southern edge down to z 4570, traced by eye off the photo of 2021 (`pipeline/toltorp-yards.json`, laid by `pipeline/toltorp_yards.py`): 160 walls, 269 fences,
+  244 hedges, 342 pieces of asphalt (drives and yards), 335 of slabs, 15 pools. Between the stores of the southern rows ten yards are slabs all over in the photo; in the other bays the path along the store is a guess, they lie in the shade. Good to about a metre. Under trees and in the shade of houses there may be more. Toltorpsskolan's
   schoolyard and the sand of its playground are in `pipeline/asphalt_yards.py`, its caged ball court of green turf (912,4131) in `pipeline/pitches.py`.
 - **What is painted on that yard and stands on the sand** (`src/yards/toltorp-west-play.js`), off the photo of 2021: three games of king, two courts, hopscotch along the white house; swings and a nest, known by
-  their shadows; timbers that hold the sand in steps.
+  their shadows; three bars between posts, two picnic tables; timbers that hold the sand in steps.
 - **Doors by hand** (`src/buildings/districts/toltorp-west-doors.js`): the yellow terraces (865,3950 to 943,4024) have theirs to the lane north-west of each, where the forecourts and cars are, the L-shaped houses to their forecourts.
 
 ## Seen in street photos
