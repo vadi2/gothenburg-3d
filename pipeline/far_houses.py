@@ -1,6 +1,6 @@
-"""The estates east of x 4640, on the hills behind Kålltorp: Stabbegatan, Robertshöjd, Spåntorget; and what stands north of Björkekärr, up to the motorway. Writes public/data/far-houses.json, for src/features/eastern-estates.js.
+"""The estates east of x 4640, on the hills behind Kålltorp: Stabbegatan, Robertshöjd, Spåntorget; and what stands north of Björkekärr, up to the motorway; and from LISTS the works south-west of Grimmered and the eastern part of Kristinedal in Mölndal. Writes public/data/far-houses.json, for src/features/eastern-estates.js.
 
-Usage: python3 -I pipeline/far_houses.py [RAW_DIR] [DATA_DIR] [AREA]   (defaults: data-raw public/data, all AREAS; with one of them the lines of the others stay as they are; needs pyarrow, shapely, pyproj, pyshp, tifffile, pillow, numpy)
+Usage: python3 -I pipeline/far_houses.py [RAW_DIR] [DATA_DIR] [AREA]   (defaults: data-raw public/data, all AREAS; with one of them the lines of the others stay as they are; "lists": only the houses of LISTS; needs pyarrow, shapely, pyproj, pyshp, tifffile, pillow, numpy)
 
 beyond_edge.py stops at x 4640 and z -1910, and the height grid of the city ends at x 4784: houses farther out cannot stand in buildings.json, so these are built once outskirts.js has brought its hills.
 Everything else is as for the houses west of there, see beyond_edge.py: outlines from Overture Maps, eaves off the city's base map, colours off its photo of 2025.
@@ -27,6 +27,7 @@ GROUND = {"WEST": 151600, "EAST": 154400}  # EPSG:3007
 # The valley of Säveån north of the yards of the railway: the works at Sävenäs, the estate and the barracks at Kviberg, villas in Utby (T68). It has a piece of ground of its own, as heights() keeps only one.
 AREAS["kviberg"] = (3759, 2360, 4500, 3330)
 GROUNDS = {"kviberg": {"WEST": 151600, "EAST": 153600, "SOUTH": 6400800, "MIDDLE": 6401500, "NORTH": 6402400}}
+LISTS = ["grimmered-far-south.json", "kristinedal-east.json"]  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the edges of the height grid, z 5168 and x 4784
 LEAST = 60  # m2: smaller ones are sheds, which small() takes off the base map in "far"
 COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along the edge of the map; all but a few have a ridge, whatever the colour of their roofs
 WIDE, PART, STEP = 1500, 200, 3  # m2: houses that may be cut, and the smallest part; m between the roofs of two parts
@@ -311,16 +312,18 @@ def main(raw, data, only=None):
     def survey(name):
         return raw / (f"city-{name}" if name in GROUNDS else "city-far")
 
+    listed = [{**b, "r": [b["r"]]} for name in LISTS for b in json.loads(pathlib.Path(__file__).with_name(name).read_text())]
     if only:
         old = json.loads((data / "far-houses.json").read_text())["buildings"]
+    if only == "lists":
+        found = [b for b in old if any(within(b, area) for area in AREAS.values())] + listed
+    elif only:
         mine = [within(b, AREAS[only]) for b in old]
         at = mine.index(True) if True in mine else len(old)
         rest = [b for b, m in zip(old, mine) if not m]
         found = rest[:at] + read(raw, survey(only), only, AREAS[only]) + rest[at:]
     else:
-        old = json.loads((data / "far-houses.json").read_text())["buildings"]
-        found = [b for name, area in AREAS.items() for b in read(raw, survey(name), name, area)]
-        found += [b for b in old if not any(within(b, area) for area in AREAS.values())]  # those of far_list.py
+        found = [b for name, area in AREAS.items() for b in read(raw, survey(name), name, area)] + listed
     lines = ",\n".join(json.dumps(b, separators=(",", ":"), ensure_ascii=False) for b in found)
     (data / "far-houses.json").write_text(f'{{"buildings":[\n{lines}\n]}}\n', encoding="utf-8")
     print(f"{len(found)} houses, {sum('e' in b for b in found)} measured, {sum('k' in b for b in found)} roofs")

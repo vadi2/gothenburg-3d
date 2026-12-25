@@ -1,4 +1,4 @@
-// The estates east of the map, with their real outlines, heights and roofs instead of the boxes of outskirts.js: Stabbegatan, Robertshöjd, Spåntorget and the houses between them.
+// The estates east of the map, with their real outlines, heights and roofs instead of the boxes of outskirts.js: Stabbegatan, Robertshöjd, Spåntorget and the houses between them; and the works south-west of Grimmered.
 // The houses are in public/data/far-houses.json (pipeline/far_houses.py), how they look in src/buildings/districts/eastern-estates.js. They stand beyond the height grid of the city, so they
 // are not in buildings.json: their ground is only there once outskirts.js has brought it.
 import { flatToXZArray } from '../core/geo.js';

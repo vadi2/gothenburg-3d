@@ -2,7 +2,7 @@
 
 x 4640 to 5040, z 4440 to 4770. Until 25 December every house here was one of the plain boxes of `outskirts.js`.
 Houses: `pipeline/kristinedal.json` (put in by `pipeline/krokslatt_sheds.py`) and, where the height grid of the city has ended (x 4784), `pipeline/kristinedal-east.json` (put into
-`far-houses.json` by `pipeline/far_list.py`). Looks: `src/buildings/districts/kristinedal.js`.
+`far-houses.json` by `pipeline/far_houses.py`, `LISTS`). Looks: `src/buildings/districts/kristinedal.js`.
 
 ## Read off
 - **Outlines**: Overture Maps, laid over the City of Gothenburg's aerial photo of 2021 (CC0). The long terrace is cut into its 12 homes, at the steps in its outline.
