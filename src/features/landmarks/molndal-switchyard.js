@@ -30,7 +30,7 @@ const BARE = [[2800, 3912], [2805.4, 3885]].map(([x, z]) => spot(x, z)); // foun
 const DUCTS = [[[2773.5, 3850], [2794, 3918.5], 0.45, LID], [[2801.2, 3842.4], [2811.2, 3872.8], 0.2, CONCRETE], [[2814, 3875], [2838.6, 3918], 0.2, CONCRETE], [[2786, 3860], [2789.4, 3869], 0.25, LID]].map(([a, b, w, hex]) => [spot(...a), spot(...b), w, hex]);
 const BLOCKS = [[[2752, 3861.4], 1.3, 3.6, 1.6, PALE], [[2768.3, 3918.2], 1.4, 3.4, 1.7, WHITE], [[2773, 3889], 1.6, 2.6, 0.7, CONCRETE], [[2789.2, 3934], 1.4, 1.6, 0.35, CONCRETE], [[2806.7, 3928.4], 1.3, 1.4, 0.9, CONCRETE], [[2820.6, 3924.4], 1.4, 1.4, 0.3, CONCRETE],
   [[2832, 3920.8], 1.2, 1.3, 0.8, CONCRETE], [[2828.2, 3909.4], 1, 1.4, 1.2, CONCRETE], [[2817.6, 3875], 0.9, 1.5, 1.1, PALE], [[2807.2, 3840.4], 0.9, 1.3, 1.2, CONCRETE], [[2772.4, 3914.4], 1, 1.2, 1, PALE]].map(([o, s, e, h, hex]) => [box(spot(...o), s, e), h, hex]);
-const FENCE = here([[2806.2, 3939.4], [2855, 3926.2], [2804, 3830.6], [2729.2, 3855.2], [2756.6, 3953.8], [2761.8, 3952.3], [2767.2, 3950.7], [2799.4, 3941.4], [2806.2, 3939.4]]), GATES = [4, 6]; // round from the main gate; the pieces that are gates, both shut
+const FENCE = here([[2806.2, 3939.4], [2855, 3926.2], [2804, 3830.6], [2729.2, 3855.2], [2756.6, 3953.8], [2761.8, 3952.3], [2767.2, 3950.7], [2799.4, 3941.4], [2806.2, 3939.4]]), GATES = [5, 7]; // round from the main gate; the pieces that are gates, both shut
 const TALL = 2.4;
 
 const soup = new Map(); // colour -> triangles of thin things, handed over at the end of build()

@@ -28,7 +28,7 @@ def main(data="public/data"):
     at = ground(data)
     outlines = [shapely.Polygon([(int(x), -int(z)) for x, z in zip(v.split(",")[::2], v.split(",")[1::2])])
                 for v in re.findall(r"\['[^']+', \[([-\d,]+)\]\]", (HERE.parent / "src/ui/map/districts.js").read_text())]
-    taller = [tuple(map(float, m)) for name in LOOKS for m in re.findall(r"\[(\d+(?:\.\d+)?), (\d+(?:\.\d+)?),(?: '\w+',)? (\d+)\]", (HERE.parent / f"src/buildings/districts/{name}.js").read_text())]
+    taller = [tuple(map(float, m)) for name in LOOKS for m in re.findall(r"\[(\d+(?:\.\d+)?), (\d+(?:\.\d+)?),(?: '\w+',)? (\d{2,})\]", (HERE.parent / f"src/buildings/districts/{name}.js").read_text())]
     for b in json.loads((data / "buildings.json").read_text())["buildings"]:
         r, h = b["r"][0], b["h"] / 10
         corners = [(x / 10, y / 10) for x, y in zip(r[::2], r[1::2])]
