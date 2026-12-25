@@ -225,8 +225,10 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
         float dark = max(dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.002);
         if (dark < 0.11) photo.rgb = mix(photo.rgb, mix(vec3(dark), photo.rgb, 0.25 + 0.75 * smoothstep(0.003, 0.05, dark)) * pow(0.11 / dark, 0.42), cloth_); // the hue of what is nearly black says little
         ${rich ? '' : `float hue = distance(photo.rg / max(photo.r + photo.g + photo.b, 0.001), uSkin); // surer than bareSkin, whose edge is ragged on a shaded arm
-        float seen = cloth_ * max(smoothstep(0.05, 0.09, hue), 1.0 - smoothstep(0.3, 0.5, dark / uLum.z)) * (1.0 - smoothstep(0.0025, 0.007, length(fwidth(vViewPosition)))) * step(0.13, vScan.x)${darkHands ? ' * (1.0 - vHand)' : ''}; // not on shoes
-        if (seen > 0.0) { float legs = step(vScan.x, 0.95); woven = seen * weave(vMapUv * 3100.0, legs) * (0.62 + 0.38 * legs); photo.rgb *= 1.0 + 0.3 * woven; }`}
+        float tan_ = smoothstep(1.25, 1.45, photo.r / max(photo.g, 0.001)) * smoothstep(1.15, 1.35, photo.g / max(photo.b, 0.001)) * smoothstep(0.05, 0.09, dark); // legs in the sun: more orange than any trousers
+        float seen = cloth_ * (1.0 - tan_) * max(smoothstep(0.05, 0.09, hue), 1.0 - smoothstep(0.3, 0.5, dark / uLum.z)) * (1.0 - smoothstep(0.0025, 0.007, length(fwidth(vViewPosition)))) * step(0.13, vScan.x)${darkHands ? ' * (1.0 - vHand)' : ''}; // not on shoes
+        // Pale cloth has pale shadows between its threads.
+        if (seen > 0.0) { float legs = step(vScan.x, 0.95); woven = seen * weave(vMapUv * 3100.0, legs) * (0.62 + 0.2 * legs) * (1.0 - 0.5 * smoothstep(0.15, 0.6, dark)); photo.rgb *= 1.0 + 0.3 * woven; }`}
         bool eyeball = vEye.x > 0.5;
         if (eyeball) { bareSkin = 0.0; ${fine ? '' : 'photo.rgb *= mix(1.0, 0.45, smoothstep(0.1, 0.55, vEye.y)); // the shadow of the upper lid and the lashes, which Blender has put into its pictures'}
         }
