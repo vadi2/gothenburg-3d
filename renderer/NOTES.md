@@ -16,6 +16,7 @@
 | `tools/compile.cpp`, `facade.h`, `tree.h` | dump to `.gscn`: real windows, sills, cornices, grown trees, named materials |
 | `tools/people.mjs`, `winter.mjs`, `people.h`, `fetch-people.sh` | Rocketbox people: 4 poses and 16 steps of a walk each; `winter.mjs` sews coats, collars, scarves and hats around them for every pose |
 | `tools/garland.h` | garlands with lit hearts across a street, from a line `garland` in `shots/*-street.txt` |
+| `tools/plants.h` | skimmia in the plant boxes of the cafés, one twig where the game has a leaf |
 | `tools/wear.h` | manholes, drains, patches, cracks, tar seams and leaves, where the game draws them |
 | `tools/stroll.h`, `src/crowd.cpp`, `shaders/crowd.wgsl` | people who walk about: free ways found when the scene is made, bodies bent and their trees refitted on the graphics card each frame |
 | `tools/film-scenes.sh`, `film-join.py`, `film-sound.py` | the film: its scenes, one file out of all shots, a soundtrack made in code |
@@ -122,4 +123,4 @@
 - What belongs to the game's people (prams, tram passengers) must be skipped with them, see `skip` in `compile.cpp`. Look there when something odd stands in a street.
 
 ## Next
-Weak: leaves of the plant boxes are too shiny and angular.
+Weak: in the live picture a tram's window hides the lights in the trees behind it; the plant boxes have no earth and are closed with a board.

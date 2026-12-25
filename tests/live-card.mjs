@@ -162,10 +162,10 @@ async function desktop() {
   await page.evaluate(() => { window.__game.ctx.mode = 'fly'; });
   await played(page, 0.5);
   same('a closed card asks nothing more', asked.length, last);
+  await page.evaluate(() => { localStorage.setItem('gothenburg3d.closedLive', '1'); }); // left by earlier versions, which closed it for good
   await load();
-  asked.length = 0;
-  await played(page, 3);
-  check('and stays closed', !(await page.locator('#live-card').count()) && !asked.length, asked.join(' '));
+  await three(page);
+  check('and is back at the next visit', await page.locator('#live-card .card').isVisible());
   same('no errors', errors, []);
   await page.context().close();
 }
@@ -227,7 +227,7 @@ async function pins() {
   const placed = (id, title, age, x, z) => { const u = saved(id, 'T07', title, age); return { ...u, pictures: [{ ...u.pictures[0], ...(x === undefined ? {} : { at: { x, z } }) }] }; };
   const updates = [placed(18, 'Not here yet', 10, 130, 0), placed(17, EVIL, 40, 0, 0), placed(16, 'Doors', 90, 8, 5), placed(15, 'No place', 95), placed(14, 'Windows', 100, -200, 60), placed(13, 'Yesterday', 1500, -100, 200),
     ...Array.from({ length: 20 }, (_, i) => placed(i + 40, `Far ${i}`, 1 + i / 10, 3000 + 300 * i, 0))];
-  const { page, asked, errors, answers } = await visit({ saves: { ...copy, updates, at: now }, closed: [], only: 'roads,change-pins' });
+  const { page, asked, errors, answers, load } = await visit({ saves: { ...copy, updates, at: now }, closed: [], only: 'roads,change-pins' });
   const onScreen = page.locator('#change-pins .pin:visible'), panel = page.locator('#change-pins .panel');
   await page.waitForSelector('#change-pins .pin', { state: 'visible' });
   await page.evaluate(() => { Object.assign(window.__game.ctx.fly, { dist: 650, yaw: 0, still: true }); });
@@ -299,10 +299,13 @@ async function pins() {
   await page.evaluate(() => { Object.assign(window.__game.ctx.fly, { dist: 650 }); window.__game.ctx.mode = 'fly'; });
   await played(page, 1);
   check('back in the air: pins again', await page.locator('#change-pins .note').isVisible() && await onScreen.count() > 0);
-  await page.locator('#change-pins .note button:last-child').click();
+  await page.locator('#change-pins .note button', { hasText: 'Hide' }).click();
   await page.evaluate(() => new Promise(requestAnimationFrame));
   same('and the names on the skyline may stand there again', await page.evaluate(() => window.__game.ctx.pinWords.length), 0);
-  check('hidden for good', !(await page.locator('#change-pins').count()) && await page.evaluate(() => !!localStorage.getItem('gothenburg3d.hiddenPins')));
+  check('hidden', !(await page.locator('#change-pins').count()));
+  await page.evaluate(() => { localStorage.setItem('gothenburg3d.hiddenPins', '1'); }); // left by earlier versions, which hid them for good
+  await load();
+  await page.waitForSelector('#change-pins .pin', { state: 'visible' });
   await page.context().close();
   const quiet = await visit({ saves: { ...copy, updates: [placed(16, 'Doors', 90, 8, 5)] }, closed: [], only: 'roads,change-pins', reducedMotion: 'reduce' });
   await quiet.page.waitForSelector('#change-pins .pin', { state: 'visible' });
