@@ -65,8 +65,9 @@ function slab(t, ring, mid) {
   const l = Math.hypot(...n) || 1, back = n[0] * (a[0] - mid[0]) + n[1] * (a[1] - mid[1]) + n[2] * (a[2] - mid[2]) < 0;
   n = n.map((q) => (back ? -q : q) / l);
   const long = Math.hypot(...e) || 1, along = (p) => p.reduce((s, q, i) => s + ((q - a[i]) * e[i]) / long, 0);
+  const wide = (t.f & 15) === ROOF_METAL ? 0 : long; // on sheet metal a length means a row of roof windows
   t.setNormal(...n);
-  for (const p of ring) { const u = along(p); t.vert(...p, u, Math.sqrt(Math.max(0, p.reduce((s, q, i) => s + (q - a[i]) ** 2, 0) - u * u)), long, 0); }
+  for (const p of ring) { const u = along(p); t.vert(...p, u, Math.sqrt(Math.max(0, p.reduce((s, q, i) => s + (q - a[i]) ** 2, 0) - u * u)), wide, 0); }
   const v = t.nv - ring.length;
   for (let i = 2; i < ring.length; i++) if (back) t.tri(v, v + i, v + i - 1); else t.tri(v, v + i - 1, v + i);
 }
