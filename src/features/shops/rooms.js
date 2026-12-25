@@ -74,7 +74,7 @@ bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
     for (int i = 0; i < SHOP_STEPS; i++) {
       float to = from + every;
       bool hit = shopBehind(room, cell, s, solid, p + away * to, is, seen);
-      if (!hit && before < is && before < seen - 0.015) { // past the outline of something: was the ray behind it in between? Without this the steps cut teeth into outlines. (`before` is only a place to put the answer; `seen` stays that of `to`)
+      if (!hit && before < is && before < seen - 0.015) { // past the outline of something: was the ray behind it in between? Without this the steps cut teeth into outlines. (Here before only takes the answers; seen stays that of to.)
         for (int j = 1; j < 8 && !hit; j++) {
           float mid = from + every / 8.0;
           if (shopBehind(room, cell, s, solid, p + away * mid, is, before)) { hit = true; to = mid; } else from = mid;
