@@ -8,7 +8,7 @@ For T39. Sources: the city museum's conservation programme ([slottsskogen-hus] i
 | **Enhörningen**, four houses on Kaptensgatan, -2174,1292 to -2195,1252 | 1949, N Hansson, for Dicksonska stiftelsen. Five floors of yellow brick, stairwells a little forward under pointed gables, doors framed in stone with reliefs over them (w, p). Dark tiles, a small copper gable on the street side of each, balconies to the yard (o). 14 to 16 m (m) |
 | **Amiralitetsgatan 19**, -2193,1299 to -2229,1311 | 2021, Liljewall, for the same foundation (w). Two houses, each a gabled part of 22 m and a lower wing of 20.6 m, a link of one floor under sedum between them (m, o). Hand-laid yellow-grey brick, roofs of zinc, granite at the ground, grey balconies towards the street and the yard (w, p) |
 | The row north of Enhörningen, -2211,1223 to -2251,1206 | Orange tiles, white balconies to the yard, stairwells that rise 1.5 m over the eaves between white walls (o, m). Pale plaster, a door to the street under each stairwell (a) |
-| The corner to the south-west, -2255,1299 | Yellow brick, five floors (p), four stacks of balconies to the yard (o) |
+| The corner to the south-west, -2255,1299 | Yellow brick, five floors (p), four stacks of balconies on the long wall to the yard and one on the end of its wing (o) |
 | **The post office**, Jaegerdorffsplatsen, -3012,1827 | 1945, L E Lallerstedt. Yellow brick, a steep tiled roof, the way in to the post set back in the corner and framed in granite (w, p). 9.8 m to the eaves (m) |
 | The slab behind it, -2984,1783 | A flat grey roof (o), 11.1 m (m), one outline with the post office on the map. Yellow brick (a) |
 
