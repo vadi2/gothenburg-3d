@@ -22,33 +22,35 @@ const SETS = {
 };
 const STRIDE = 1.42;                    // as in people.js: metres per turn of g.phase
 
-// What can be dyed without looking odd, and the height where the top ends (hem, m; those built in Blender have it in their picture). look: [hair style, top, legs] of the built figure,
-// by the names in people-body.js. sporty: may go for a run.
+// What can be dyed without looking odd. look: [hair style, top, legs] of the built figure,
+// by the names in people-body.js. sporty: may go for a run. coat: colour of what is worn over a shirt; only that is dyed. boots: up to where they reach, m.
+// dress: one piece; how far down it goes in the picture of the legs. sleeved: cloth of the hue of skin, which its place in the picture tells apart.
+// hair: may be dyed too; not where it is a scarf, shaved, grey, or black curls.
 const CAST = {
-  female_01: { hem: 0.93, legs: 1, look: ['TAIL', 'TEE', 'JEANS'] },
-  female_04: { hem: 0.99, look: ['BUN', 'OPEN', 'TROUSERS'] },
-  female_05: { hem: 0.94, legs: 1, look: ['BOB', 'OPEN', 'JEANS'] },
-  female_06: { hem: 0.4, look: ['LONG', 'COAT', 'TROUSERS'] },
-  female_07: { hem: 0.94, look: ['TAIL', 'OPEN', 'JEANS'] },
-  female_09: { hem: 0.7, look: ['BUN', 'COAT', 'TROUSERS'] },
-  female_11: { hem: 0.55, look: ['BUN', 'SWEATER', 'SKIRT'] },
-  female_13: { hem: 0.93, top: 1, legs: 1, look: ['CROPPED', 'TEE', 'JEANS'] },
-  female_14: { hem: 0.88, legs: 1, look: ['BOB', 'SWEATER', 'JEANS'] },
-  female_15: { hem: 0.93, top: 1, look: ['LONG', 'SWEATER', 'SKIRT'] },
-  female_17: { hem: 0.95, top: 1, legs: 1, sporty: 1, look: ['BUN', 'TEE', 'JEANS'] },
-  business_female_02: { hem: 0.9, look: ['BOB', 'OPEN', 'TROUSERS'] },
-  male_02: { hem: 0.98, look: ['SWEPT', 'SWEATER', 'TROUSERS'] },
-  male_03: { hem: 0.86, look: ['SHORT', 'COAT', 'TROUSERS'] },
-  male_04: { hem: 0.96, look: ['SHORT', 'OPEN', 'TROUSERS'] },
-  male_06: { hem: 0.95, top: 1, legs: 1, sporty: 1, look: ['SWEPT', 'SWEATER', 'JEANS'] },
-  male_07: { hem: 0.88, look: ['SHORT', 'OPEN', 'JEANS'] },
-  male_08: { hem: 0.95, top: 1, look: ['SHORT', 'SWEATER', 'TROUSERS'] },
-  male_11: { hem: 0.95, legs: 1, look: ['CROPPED', 'TEE', 'JEANS'] },
-  male_12: { hem: 1.02, legs: 1, look: ['CROPPED', 'OPEN', 'JEANS'] },
-  male_13: { hem: 0.97, look: ['CROPPED', 'SWEATER', 'JEANS'] },
-  male_14: { hem: 1.02, top: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
-  male_20: { hem: 0.96, legs: 1, sporty: 1, look: ['SHORT', 'HOODIE', 'JEANS'] },
-  business_male_04: { hem: 0.96, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
+  female_01: { top: 1, legs: 1, hair: 1, look: ['TAIL', 'TEE', 'JEANS'] },
+  female_04: { top: 1, legs: 1, coat: '#4a3026', boots: 0.45, hair: 1, look: ['BUN', 'OPEN', 'TROUSERS'] },
+  female_05: { top: 1, legs: 1, coat: '#d9a89e', sleeved: 1, hair: 1, look: ['BOB', 'OPEN', 'JEANS'] },
+  female_06: { top: 1, dress: 1, look: ['LONG', 'COAT', 'TROUSERS'] },
+  female_07: { top: 1, legs: 1, coat: '#34221b', boots: 0.45, hair: 1, look: ['TAIL', 'OPEN', 'JEANS'] },
+  female_09: { top: 1, legs: 1, coat: '#5e5142', hair: 1, look: ['BUN', 'COAT', 'TROUSERS'] },
+  female_11: { top: 1, dress: 0.68, boots: 0.45, hair: 1, look: ['BUN', 'SWEATER', 'SKIRT'] },
+  female_13: { top: 1, legs: 1, coat: '#51504a', hair: 1, look: ['CROPPED', 'TEE', 'JEANS'] },
+  female_14: { top: 1, legs: 1, coat: '#8b8070', hair: 1, look: ['BOB', 'SWEATER', 'JEANS'] },
+  female_15: { top: 1, hair: 1, look: ['LONG', 'SWEATER', 'SKIRT'] },
+  female_17: { top: 1, legs: 1, hair: 1, sporty: 1, look: ['BUN', 'TEE', 'JEANS'] },
+  business_female_02: { top: 1, legs: 1, coat: '#4c2520', hair: 1, look: ['BOB', 'OPEN', 'TROUSERS'] },
+  male_02: { top: 1, legs: 1, hair: 1, look: ['SWEPT', 'SWEATER', 'TROUSERS'] },
+  male_03: { top: 1, legs: 1, coat: '#4e483f', look: ['SHORT', 'COAT', 'TROUSERS'] },
+  male_04: { top: 1, legs: 1, coat: '#262723', look: ['SHORT', 'OPEN', 'TROUSERS'] },
+  male_06: { top: 1, legs: 1, hair: 1, sporty: 1, look: ['SWEPT', 'SWEATER', 'JEANS'] },
+  male_07: { top: 1, legs: 1, coat: '#40403b', hair: 1, look: ['SHORT', 'OPEN', 'JEANS'] },
+  male_08: { top: 1, legs: 1, hair: 1, look: ['SHORT', 'SWEATER', 'TROUSERS'] },
+  male_11: { top: 1, legs: 1, hair: 1, look: ['CROPPED', 'TEE', 'JEANS'] },
+  male_12: { top: 1, legs: 1, coat: '#373f4b', look: ['CROPPED', 'OPEN', 'JEANS'] },
+  male_13: { top: 1, legs: 1, look: ['CROPPED', 'SWEATER', 'JEANS'] },
+  male_14: { top: 1, legs: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
+  male_20: { top: 1, legs: 1, hair: 1, sporty: 1, look: ['SHORT', 'HOODIE', 'JEANS'] },
+  business_male_04: { top: 1, legs: 1, coat: '#626258', look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
   woman_01: { top: 1, legs: 1, look: ['BOB', 'SWEATER', 'JEANS'] },
   man_01: { top: 1, legs: 1, look: ['SHORT', 'SWEATER', 'TROUSERS'] },
   woman_02: { legs: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
@@ -61,11 +63,13 @@ const CAST = {
   man_04: { top: 1, legs: 1, look: ['SHORT', 'TEE', 'JEANS'] },
   man_05: { top: 1, legs: 1, look: ['SWEPT', 'TEE', 'TROUSERS'] },
   man_06: { top: 1, legs: 1, look: ['CROPPED', 'OPEN', 'TROUSERS'] },
-  female_child_01: { hem: 0.72, top: 1, always: 1, legs: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
-  male_child_01: { hem: 0.7, top: 1, always: 1, look: ['SHORT', 'SWEATER', 'JEANS'] },
+  female_child_01: { top: 1, legs: 1, hair: 1, always: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
+  male_child_01: { top: 1, legs: 1, hair: 1, always: 1, look: ['SHORT', 'SWEATER', 'JEANS'] },
 };
-const TOP_DYES = ['#3a4252', '#5b6660', '#7a7468', '#6d4a44', '#a9a49a', '#4b4a4d', '#7f8b96', '#8c7a5e'];
-const LEG_DYES = ['#2e3440', '#46536a', '#5c6675', '#2f2e30'];
+// Mostly quiet colours, now and then a strong one, as in a Swedish street.
+const TOP_DYES = ['#3a4252', '#5b6660', '#7a7468', '#6d4a44', '#a9a49a', '#4b4a4d', '#7f8b96', '#8c7a5e', '#c9c5bb', '#c9c5bb', '#262d3a', '#262d3a', '#26272a', '#26272a', '#7d2a2c', '#a8823a', '#566a7c', '#3f5a45', '#b58f8a', '#9fb0bd'];
+const LEG_DYES = ['#2e3440', '#4a5361', '#5c6675', '#2f2e30', '#212226', '#333c4a', '#8b7d66', '#55564a'];
+const HAIR_DYES = ['#a98a5e', '#8a6a45', '#6b4c33', '#6b4c33', '#4a3324', '#4a3324', '#2b1e17', '#7a4426', '#8d8880'];
 
 const BAGS = { // bags of all kinds: mostly black, brown, beige and dark blue
   [PACK]: ['#17181b', '#17181b', '#1f2a3d', '#4a4d50', '#3d4433', '#6b2a2c', '#8f6d2c'],
@@ -76,6 +80,7 @@ const BAGS = { // bags of all kinds: mostly black, brown, beige and dark blue
 const HEAD_GLSL = /* glsl */`
 attribute vec4 aJoint, aWeight, aWho;  // aWho: row of bones, share dissolved, lamp x and z from here
 attribute vec4 aDye;                    // packed colours of top and legs, or -1; what is carried: a bit each, whether the bag is put down, and which umbrella; colour of the bag
+attribute float aHair;                  // packed colour of hair, or -1
 uniform highp sampler2D uBones;
 mat4 scanBone(float j) {
   int x = int(j + 0.5) * 3, y = int(aWho.x + 0.5);
@@ -150,8 +155,12 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
   const linear = (hex) => new THREE.Color(hex);
   const lum = (c) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
   const skin = linear(person.skin), k = skin.r + skin.g + skin.b;
-  const uniforms = { ...grips, uBones: bones, uNight: night, uWet: wet, uHem: { value: own.hem ?? 0 }, uSkin: { value: new THREE.Vector2(skin.r / k, skin.g / k) },
-    uLum: { value: new THREE.Vector3(lum(linear(person.top)), lum(linear(person.legs)), lum(skin)) } };
+  const coat = linear(own.coat ?? person.top);
+  const uniforms = { ...grips, uBones: bones, uNight: night, uWet: wet, uSkin: { value: new THREE.Vector2(skin.r / k, skin.g / k) },
+    uLum: { value: new THREE.Vector3(lum(coat), lum(linear(person.legs)), lum(skin)) },
+    uCoat: { value: coat }, uCoatOnly: { value: own.coat ? 1 : 0 }, uBoots: { value: own.boots ?? 0 }, uHairLum: { value: lum(linear(person.hair)) }, uNape: { value: person.tall * 0.88 } };
+  // Where the trousers lie in the picture of a Rocketbox person: in the corners, below for women and girls, above for men and boys.
+  const legs_ = `vMapUv.y < ${(own.dress ?? 0).toFixed(2)} || !((vMapUv.x < ${person.sex === 'f' ? '0.215 || vMapUv.x > 0.45) && vMapUv.y > 0.545' : '0.2 || vMapUv.x > 0.472) && vMapUv.y < 0.43'})`;
   const darkHands = !fine && lum(skin) < 0.2;
   photo ||= NO_PHOTO;
   const look = { name: 'people-scanned', map: texture.map, side: THREE.DoubleSide };
@@ -160,7 +169,7 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms, photo.uniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}${lives ? FACE_VERTEX(joints.length) + LIMB_VERTEX : ''}
-      varying vec2 vEye; varying float vHidden; varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vBag; varying vec2 vKit; varying float vUmbrella; ${darkHands ? 'varying float vHand;' : ''}
+      varying vec2 vEye; varying float vHidden; varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vBag, vHair; varying vec2 vKit; varying float vUmbrella; ${darkHands ? 'varying float vHand;' : ''}
       vec3 scanUnpack(float v) { return pow(vec3(floor(v / 65536.0), floor(mod(v, 65536.0) / 256.0), mod(v, 256.0)) / 255.0, vec3(2.2)); }`)
       .replace('#include <beginnormal_vertex>', `mat4 pose = scanPose();
         vec3 objectNormal = kitNormal(pose, ${lives ? 'faceNormal()' : 'normal'}), scanAt = kitAway() ? vec3(0.0) : kitPlace(pose, ${lives ? 'facePlace()' : 'position'});
@@ -171,7 +180,7 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
         ${!lives ? '' : `float close = 1.0 - smoothstep(${(far * 0.65).toFixed(1)}, ${far.toFixed(1)}, distance(cameraPosition, (modelMatrix * instanceMatrix * vec4(scanAt, 1.0)).xyz)); // nothing jumps when the next level comes
         if (close > 0.0 && aKit.y < 0.5 && faceKind() < 100) vHidden = close * (1.0 - (1.0 - faceHidden()) * (1.0 - limbsHide(scanAt, normalize(objectNormal), position, normal)));`}
         vKit = aKit; vBag = scanUnpack(aDye.w); vUmbrella = floor(aDye.z / 64.0) / 8.0;
-        vTop = aDye.x < 0.0 ? vec3(0.0) : scanUnpack(aDye.x); vLegs = aDye.y < 0.0 ? vec3(0.0) : scanUnpack(aDye.y);
+        vTop = aDye.x < 0.0 ? vec3(0.0) : scanUnpack(aDye.x); vLegs = aDye.y < 0.0 ? vec3(0.0) : scanUnpack(aDye.y); vHair = aHair < 0.0 ? vec3(-1.0) : scanUnpack(aHair);
         vec3 toLamp = vec3(aWho.z, 5.9 - scanAt.y, aWho.w);
         float away = min(1.0, dot(aWho.zw, aWho.zw) / 72.0);
         vLamp = vec3(1.0, 0.70, 0.38) * (0.12 + 0.88 * max(0.0, dot(normalize(mat3(instanceMatrix) * objectNormal), normalize(toLamp)))) * (1.0 - away) * (1.0 - away) * 0.9;`)
@@ -180,8 +189,8 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
       varying float vHidden; // share of the sky that the body keeps from here
       varying vec2 vEye; // is it an eye, and how high up on it
       ${darkHands ? 'varying float vHand; // 1 on hands and fingers' : ''}
-      varying vec4 vScan; varying vec3 vTop, vLegs, vLamp;
-      uniform float uNight, uHem, uWet; uniform vec2 uSkin; uniform vec3 uLum;
+      varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vHair;
+      uniform float uNight, uWet, uCoatOnly, uBoots, uHairLum, uNape; uniform vec2 uSkin; uniform vec3 uLum, uCoat;
       ${photo.glsl}
       ${KIT_FRAGMENT}`)
       .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
@@ -201,15 +210,31 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
         bareSkin *= smoothstep(0.02, 0.08, photo.r); // eyebrows and beards are not skin`}
         #ifdef SCAN_DYE
         if (!kit && vMapUv.x < 0.6667${fine ? ' && vMapUv.y < 0.625' : ''}) {
-          bool upper = ${fine ? 'vMapUv.x < 0.4167' : 'vScan.x > uHem'};
+          bool upper = ${fine ? 'vMapUv.x < 0.4167' : legs_};
           vec3 dye = upper ? vTop : vLegs;
           float s = photo.r + photo.g + photo.b, light = dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), l = light / (upper ? uLum.x : uLum.y);
           float cloth = smoothstep(0.035, 0.075, distance(photo.rg / max(s, 0.001), uSkin));
           cloth = max(cloth, 1.0 - smoothstep(0.12, 0.25, light / uLum.z)); // the hue of what is nearly black says little
           ${fine ? 'cloth = 1.0; // the place in the picture says it' : ''}
-          cloth *= (upper ? vScan.z : vScan.w) < 0.0 || vScan.x < 0.13 ? 0.0 : 1.0; // shoes keep their colour
-          photo.rgb = mix(photo.rgb, dye * min(l, 1.9), cloth * 0.9);
+          ${own.sleeved ? 'if (vMapUv.y > 0.28 || abs(vMapUv.x - 0.3333) < 0.13) cloth = 1.0;' : ''}
+          cloth *= (upper ? vScan.z : vScan.w) < 0.0 || vScan.x < ${fine ? '0.13' : '(upper ? max(uBoots, 0.13) : uBoots)'} ? 0.0 : 1.0; // shoes keep their colour
+          ${fine ? '' : `if (upper && uCoatOnly > 0.5) { // the shirt under it is much brighter, or of another hue
+            vec2 off = photo.rg / max(s, 0.001) - uCoat.rg / (uCoat.r + uCoat.g + uCoat.b);
+            cloth *= (1.0 - smoothstep(3.0, 5.0, l)) * (1.0 - smoothstep(0.1, 0.16, length(off)) * smoothstep(0.02, 0.05, light));
+          }`}
+          vec3 dyedCloth = dye * min(l, 1.9);
+          photo.rgb = mix(photo.rgb, dyedCloth / (1.0 + max(max(dyedCloth.r, dyedCloth.g), dyedCloth.b) * 0.25), cloth * ${fine ? '0.9' : '0.97'}); // folds of white cloth are not lost in white
         }
+        ${fine ? '' : `if (!kit && vHair.r >= 0.0 && vMapUv.x > 0.6667 && vEye.x < 0.5) {
+          vec2 at = vec2(vMapUv.x - 0.6667, vMapUv.y) * vec2(3.0, 2.0); // 0 to 1 in the picture of the head; the locks lie below it
+          float light = dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), sum = max(photo.r + photo.g + photo.b, 0.001), hair = 1.0;
+          if (at.y < 1.0) {
+            float skin = uLum.z, dark = 1.0 - smoothstep(0.22, 0.45, light / skin), yellow = smoothstep(0.02, 0.05, 1.0 - uSkin.x - uSkin.y - photo.b / sum);
+            float beside = smoothstep(0.95, 1.25, length((at - vec2(0.5, 0.31)) / vec2(0.2, 0.22))) * (1.0 - smoothstep(0.4, 0.46, at.y));
+            hair = at.y < 0.62 ? max(max(dark, yellow * beside), 1.0 - smoothstep(0.1, 0.17, at.y)) : at.x < 0.38 ? 0.0 : vScan.x > uNape ? 1.0 : at.x > 0.7 ? max(dark, yellow) : 0.0; // below: eyes and mouth on the left, the throat, buns on the right
+          }
+          photo.rgb = mix(photo.rgb, vHair * min(pow(light / uHairLum, 0.8), 2.2), hair * 0.92);
+        }`}
         #endif
         // The pictures have black clothes and shoes at 1% and less. Real black cloth sends back 3 to 5%, and its folds can be seen.
         cloth_ = !kit && vEye.x <= 0.5 && (vMapUv.x < 0.6667${fine ? ' || fineIn(fineShirt)' : ''}) ? (1.0 - bareSkin)${darkHands ? ' * (1.0 - smoothstep(0.3, 0.6, vHand) * smoothstep(1.15, 1.4, photo.r / max(photo.g, 0.001)))' : ''} : 0.0; // the back of a dark hand has the hue of brown cloth; a black cuff is less red
@@ -245,7 +270,7 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
   };
   const dyed = !!(own.top || own.legs);
   if (dyed) mat.defines = { ...mat.defines, SCAN_DYE: 1 };
-  mat.customProgramCacheKey = () => `scanned${dyed}${fine}${!!person.bare}${lives}${darkHands}`;
+  mat.customProgramCacheKey = () => `scanned${dyed}${fine}${!!person.bare}${lives}${darkHands}${legs_}${!!own.sleeved}`;
   const depth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, grips, { uBones: bones });
@@ -316,7 +341,8 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     for (const [l, body] of plain.entries()) { // all levels of a person in one go: a pause in between can take half a second
       const geo = withKit(THREE, body, plain[0], (name) => rest.get(name), { child: person.child, detail: shapes.length - 1 - l });
       const who = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage), dye = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage);
-      geo.setAttribute('aWho', who); geo.setAttribute('aDye', dye);
+      const hair = new THREE.InstancedBufferAttribute(new Float32Array(ROOM), 1).setUsage(THREE.DynamicDrawUsage);
+      geo.setAttribute('aWho', who); geo.setAttribute('aDye', dye); geo.setAttribute('aHair', hair);
       geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, person.tall / 2, 0), person.tall / 2 + 0.45);
       geo.boundingBox = new THREE.Box3(new THREE.Vector3(-0.35, 0, -0.35), new THREE.Vector3(0.35, person.tall, 0.35));
       if (!l) foot.value = [PACK, BAG, TOTE].map((k) => geo.userData.foot[k]);
@@ -325,9 +351,9 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.castShadow = mesh.receiveShadow = true; mesh.customDepthMaterial = depth; mesh.frustumCulled = false; mesh.count = 0;
       group.add(mesh);
-      levels.push({ mesh, who, dye, n: 0 });
+      levels.push({ mesh, who, dye, hair, n: 0 });
     }
-    everybody.push({ ...person, top: 0, legs: 0, photo: person, ...CAST[person.name], offset, inverse, levels, lives });
+    everybody.push({ ...person, top: 0, legs: 0, hair: 0, photo: person, ...CAST[person.name], offset, inverse, levels, lives });
     // To the graphics card, a few per frame.
     ctx.renderer.initTexture(material.map); if (photo) ctx.renderer.initTexture(material.normalMap);
     if (i % 3 === 2) await tools.frame();
@@ -350,13 +376,13 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const key = (p.woman ? 'f' : 'm') + (p.child ? 'c' : running ? 's' : ''), list = casts[key];
     const i = (next[key] = (next[key] ?? 0) + 1), e = list[(i * (list.length % 7 ? 7 : 5)) % list.length]; // steps that reach everybody
     const r = (k) => (p.seed * k) % 1, pick = (l, k) => int(l[(r(k) * l.length) | 0]);
-    const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1;
+    const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1, hair = e.hair && r(6.17) < 0.65 ? pick(HAIR_DYES, 8.53) : -1;
     p.scan = { e, scale: e.child ? (p.size * 1.75) / e.tall : 0.965 + 0.065 * r(11.3), row: -1, seen: 0, wait: 0, clip: null, was: null, mix: 1,
-      walk: `${e.sex}_walk${1 + ((r(2.9) * set.walks) | 0)}`, dye: [top, legs], bag: 0, bagColour: 0, carry: 0, say: 0, sip: 0, idle: 0, heeds: 0, bored: 0, turn: 0, face: null };
+      walk: `${e.sex}_walk${1 + ((r(2.9) * set.walks) | 0)}`, dye: [top, legs, hair], bag: 0, bagColour: 0, carry: 0, say: 0, sip: 0, idle: 0, heeds: 0, bored: 0, turn: 0, face: null };
     p.scan.bag = running ? 0 : p.flags & 4 ? PACK : p.flags & 1 ? BAG : p.flags & 2 ? TOTE : 0;
     if (p.scan.bag) p.scan.bagColour = pick(BAGS[p.scan.bag], 13.7);
     const { photo } = e;
-    return { size: (p.scan.scale * e.tall) / 1.75, look: e.look, shirt: worn(top < 0 ? int(photo.top) : top), trousers: worn(legs < 0 ? int(photo.legs) : legs), skin: int(photo.skin), hair: int(photo.hair) };
+    return { size: (p.scan.scale * e.tall) / 1.75, look: e.look, shirt: worn(top < 0 ? int(photo.top) : top), trousers: worn(legs < 0 ? int(photo.legs) : legs), skin: int(photo.skin), hair: hair < 0 ? int(photo.hair) : hair };
   }
 
   // ---------- Movement.
@@ -639,7 +665,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       m[o] = cos; m[o + 1] = 0; m[o + 2] = -sin; m[o + 3] = 0; m[o + 4] = 0; m[o + 5] = s.scale; m[o + 6] = 0; m[o + 7] = 0;
       m[o + 8] = sin; m[o + 9] = 0; m[o + 10] = cos; m[o + 11] = 0; m[o + 12] = x; m[o + 13] = y; m[o + 14] = z; m[o + 15] = 1;
       const w = level.who.array; w[i * 4] = s.row; w[i * 4 + 1] = 1 - g.shown * (1 - p.gone); w[i * 4 + 2] = g.lx - x; w[i * 4 + 3] = g.lz - z;
-      const c = level.dye.array; c[i * 4] = s.dye[0]; c[i * 4 + 1] = s.dye[1]; c[i * 4 + 2] = s.carry; c[i * 4 + 3] = s.bagColour;
+      const c = level.dye.array; c[i * 4] = s.dye[0]; c[i * 4 + 1] = s.dye[1]; c[i * 4 + 2] = s.carry; c[i * 4 + 3] = s.bagColour; level.hair.array[i] = s.dye[2];
       if (feet.count < ROWS) { const f = feet.instanceMatrix.array, q = feet.count++ * 16; for (let k = 0; k < 16; k++) f[q + k] = m[o + k]; }
       return true;
     },
@@ -649,7 +675,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       let n = 0;
       for (const e of everybody) for (const l of e.levels) {
         l.mesh.count = l.n; n += l.n;
-        for (const a of [l.mesh.instanceMatrix, l.who, l.dye]) { a.clearUpdateRanges(); a.addUpdateRange(0, l.n * a.itemSize); a.needsUpdate = l.n > 0; }
+        for (const a of [l.mesh.instanceMatrix, l.who, l.dye, l.hair]) { a.clearUpdateRanges(); a.addUpdateRange(0, l.n * a.itemSize); a.needsUpdate = l.n > 0; }
       }
       return n;
     },
