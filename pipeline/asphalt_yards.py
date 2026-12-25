@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T43, T51, T52, T54, T55, T56, T57, T65, T66, T67, T68, T70, T73, T74);
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T51, T52, T54, T55, T56, T57, T65, T66, T67, T68, T70, T73, T74);
 those of gravel go to public/data/landuse.json (T53, T67).
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
@@ -545,6 +545,9 @@ YARDS = {
     "Slätta Damm, bays at -1820, -2638": [[(-1826.4, -2630.2), (-1819.1, -2644.3), (-1813.2, -2646.5), (-1812.4, -2643), (-1824.5, -2628.8)]],
     "Slätta Damm, west of the school, -1717, -2612": [[(-1717.9, -2600), (-1699.3, -2632.1), (-1701.4, -2635.7), (-1706.4, -2629.3), (-1717.1, -2626.4), (-1720.7, -2616.4), (-1724.3, -2614.3), (-1727.1, -2610), (-1732.9, -2604.3), (-1734.3, -2601.4), (-1730, -2596.4), (-1721.4, -2590.7), (-1717.5, -2592.9)]],
     "Slätta Damm, car park at -2740, -2580": [[(-2774.5, -2609.5), (-2773.2, -2613.6), (-2770, -2618), (-2763.6, -2617.3), (-2741.8, -2583.2), (-2736.8, -2588.2), (-2720, -2570.9), (-2723.6, -2566.4), (-2708.6, -2553.6), (-2701, -2546), (-2716.5, -2544.5), (-2747, -2575.7)]],
+    # Hugo Hammars kaj (T08). Behind the fence it is old asphalt or gravel, as grey as asphalt; along the water runs a strip of concrete. The yard by the crane was like that in 2025, and has new asphalt on a photo of May 2026
+    "Hugo Hammars kaj, behind the fence": [[(-898.9, -256), (-890.8, -257.8), (-880, -283), (-805, -254.8), (-775, -241), (-777, -230), (-789, -201.5), (-797, -175), (-819.2, -179.2), (-805.9, -217.7), (-841.3, -231.6)]],
+    "between the car park, the hall and crane 10": [[(-841.3, -231.6), (-805.9, -217.7), (-819.2, -179.2), (-820, -172), (-838, -172), (-911.7, -207.4), (-916.1, -219.9), (-856.9, -194.8)]],
 }
 # The same, for yards of gravel: they go to public/data/landuse.json
 GRAVEL = {
