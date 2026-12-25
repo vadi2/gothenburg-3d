@@ -93,6 +93,7 @@ import * as krokslatt from './krokslatt.js';
 import * as langangen from './langangen.js';
 import * as kungSverre from './kung-sverre.js';
 import * as kiosks from './kiosks.js';
+import * as cityHuts from './city-huts.js';
 import * as vallgraven from './vallgraven.js';
 import * as kvarteretJohanna from './johanna.js';
 import * as kvarteretVarnamo from './varnamo.js';
@@ -319,7 +320,7 @@ const DISTRICTS = [
   krokslattRoofs, // only roofs, after the tables of Burås, Krokslätt, its slope and Mölndalsvägen
   kungSverre,
   kyrkbyn,
-  kiosks,
+  kiosks, cityHuts,
   vallgraven,
   kvarteretJohanna,
   kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, fairHall,
