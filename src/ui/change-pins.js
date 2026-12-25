@@ -151,6 +151,7 @@ export function createPins(ctx) {
     const { target, dist: height } = ctx.fly, part = calm.matches ? 1 : 1 - Math.exp(-4 * dt);
     target.x += (goal.x - target.x) * part;
     target.z += (goal.z - target.z) * part;
+    if (calm.matches) target.y = ctx.heightAt(goal.x, goal.z); // main.js would ease it: up a hill the pin would be out of sight at first
     if (metres(goal) < height * 0.005) goal = null;
   }
   const stop = () => { goal = null; };

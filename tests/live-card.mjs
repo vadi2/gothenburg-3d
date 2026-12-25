@@ -368,9 +368,9 @@ async function pins() {
     await played(hid, 1);
     const line = () => hid.locator('#change-pins .note span').textContent(), toNearest = hid.locator('#change-pins .go'), pin = hid.locator('#change-pins .pin[title=Behind]');
     same('a pin behind the card is not "here"', [await line(), await toNearest.isVisible()], ['2 places improved in the last hour', true]);
+    await toNearest.evaluate((b) => { b.addEventListener('click', () => { window.__game.ctx.fly.dist = 900; }, { once: true }); }); // other pins, perhaps: they are counted in the very next frame, that of a jump too
     await toNearest.focus();
     await hid.keyboard.press('Enter');
-    await hid.evaluate(() => { window.__game.ctx.fly.dist = 900; }); // other pins, perhaps: they are counted in the very next frame, that of a jump too
     if (reducedMotion === 'reduce') { await played(hid, 0.1); check('without motion at once', await hid.evaluate(() => Math.hypot(window.__game.ctx.fly.target.x, window.__game.ctx.fly.target.z) < 0.01)); }
     await played(hid, 3);
     const { x, y } = await pin.boundingBox();
