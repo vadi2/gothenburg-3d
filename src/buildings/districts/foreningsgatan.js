@@ -14,7 +14,7 @@ const villa = (wall, floors, sheet, more) => ({ style: WOOD, walls: [wall], plai
 /** Dark boards without white trim, with brown posts at the corners. */
 const dark = (floors, sheet, more) => villa(BOARD, floors, sheet, { brick: 1, corners: POST, ...more });
 /** A gable of boards; its edges in the colour `trim`. */
-const point = (to, min, m, w, hex, sheet, more) => gable(to, min, m, w, hex, { trim: POST, frame: POST, sheet, rise: w * 0.45, ...more });
+const point = (to, min, m, w, hex, sheet, more) => gable(to, min, m, w, hex, { trim: POST, frame: POST, sheet, rise: w * 0.45, eye: [1, 1.2], ...more });
 /** Yellow brick with long bands of white windows over a dark ground floor, 1970s. */
 const bands = (more) => ({
   style: LAMELLA, walls: ['#c2a672'], brick: 1, roof: 'hipped', dormers: 0, cap: '#6d5648', grounded: 1, foot: [2.7, '#7a6a5e', 0, 0, 1],
@@ -22,29 +22,30 @@ const bands = (more) => ({
 });
 
 /** Yellow-brown brick over a red ground floor of arches, under sheet of zinc with a row of small vents: the listed block of 1892. */
-const granen = (more) => brick('#c2a874', 5, ZINC, {
-  street: 1, seed: 85, ...mansard(ZINC, ZINC), ...foot('#9a5a48', 1),
-  art: [[0.96, 0.28], [0.28, -0.96]].flatMap((to) => [{ kind: 'stonearches', to, min: 9, wall: '#9a5a48', dark: '#7c4337', frame: '#3f3a38', every: 3.3 }, { kind: 'lucarnes', to, min: 9, hex: ZINC, every: 2.8, w: 0.6, h: 0.9, back: 0.5, y: 0.1, deep: 1.4 }]), ...more,
+const granen = (more) => brick('#bfa985', 5, ZINC, {
+  street: 1, seed: 85, ...mansard(ZINC, ZINC), ...foot('#a3705f', 1),
+  art: [[0.96, 0.28], [0.28, -0.96]].flatMap((to) => [{ kind: 'stonearches', to, min: 9, wall: '#a3705f', dark: '#8a5546', frame: '#3f3a38', every: 3.3 }, { kind: 'lucarnes', to, min: 9, hex: ZINC, every: 2.8, w: 0.6, h: 0.9, back: 0.5, y: 0.1, deep: 1.4 }]), ...more,
 });
 
 export const LOOKS = {
   // South side of Föreningsgatan, numbers 13 to 23.
   fgBrownLow: dark(2, RED),
-  fgBrownHigh: dark(2, COPPER, { art: [point(N, 12, 4, 5.4, BOARD, COPPER, { n: 2, up: 0.6 })] }),
-  fgOval: plaster('#d9cfb4', 2, '#5f8078', { seed: 24, ...foot('#8d877c', 1, 1), art: [gable(N, 12, 4.1, 7.6, '#d9cfb4', { rise: 3.4, up: 0.6, frame: POST, n: 1, sheet: '#5f8078' }), gable(W, 14, 11.5, 6.4, '#d9cfb4', { rise: 1.2, up: 0.4, frame: POST, n: 3, sheet: '#5f8078' })] }),
+  fgBrownHigh: dark(2, COPPER, { art: [point(N, 12, 4, 5.4, BOARD, COPPER, { up: 0.6 })] }),
+  fgOval: plaster('#d9cfb4', 2, '#5f8078', { seed: 24, ...foot('#8d877c', 1, 1), art: [gable(N, 12, 4, 7, '#d9cfb4', { rise: 3.2, up: 0.5, frame: POST, eye: [1.5, 1, 1], sheet: '#5f8078' }), gable(N, 12, 10.9, 5.4, '#d9cfb4', { rise: 0.9, up: 1.6, frame: POST, n: 4, sheet: '#5f8078' }),
+    { kind: 'jut', to: N, min: 12, hex: '#d9cfb4', smooth: 1, frame: POST, lid: '#5f8078', at: [10.9], shape: [[-2.4, 0], [-2.4, 0.9], [2.4, 0.9], [2.4, 0]], y0: 0.2, y1: 4, rows: [[2.2, 2.1]], faces: [null, [0.14, 0.86], null] }] }),
   fgChains: brick('#865746', 3, RED, { ...foot('#8b6252', 1), joined: undefined, pitch: 0.4 }),
   fgWhiteTower: villa(WHITE, 2, '#9c5750', { towers: [[-57.5, -1366.2, 2.4, 'tent', 0.9, 0, '#9c5750']] }),
   fgHalfTimber: plaster('#d9cfb4', 2, COPPER, { seed: 24, ...foot('#8d877c', 1, 1), joined: undefined, art: [
-    gable([-0.05, 1], 7, 3.85, 7, '#d9cfb4', { up: 0.4, rise: 3, trim: POST, frame: POST, n: 2, sheet: COPPER }), ...wide([1, 0.05], 14, 4, [3.1])] }),
+    gable([-0.05, 1], 7, 3.85, 7, '#d9cfb4', { up: 0.4, rise: 3, trim: POST, frame: POST, timber: POST, eye: [1, 1.1], sheet: COPPER }), ...wide([1, 0.05], 14, 4, [3.1])] }),
   // Södra Viktoriagatan 27 to 31: one floor of stone and two of wood.
-  fgPaleA: villa('#dcdcd6', 3, '#a38f8d', { foot: [2.8, STONEY], art: [point([1, 0.04], 11, 6.1, 5.4, '#dcdcd6', '#a38f8d', { trim: WHITE, frame: WHITE, n: 2, up: 0.8 })] }),
-  fgPaleB: villa('#d3d6d2', 3, GREY, { foot: [2.8, STONEY], art: [point([1, 0.04], 11, 6.9, 5.4, '#d3d6d2', GREY, { trim: WHITE, frame: WHITE, n: 2, up: 0.8 })] }),
-  fgPaleC: villa('#dddbd0', 3, '#6f7b82', { foot: [2.8, STONEY], art: [point([1, 0.05], 11, 5.7, 5.4, '#dddbd0', '#6f7b82', { trim: WHITE, frame: WHITE, n: 2, up: 0.8 })] }),
+  fgPaleA: villa('#dcdcd6', 3, '#a38f8d', { foot: [2.8, STONEY], art: [point([1, 0.04], 11, 6.1, 5.4, '#dcdcd6', '#a38f8d', { trim: WHITE, frame: WHITE, up: 0.8 })] }),
+  fgPaleB: villa('#d3d6d2', 3, GREY, { foot: [2.8, STONEY], art: [point([1, 0.04], 11, 6.9, 5.4, '#d3d6d2', GREY, { trim: WHITE, frame: WHITE, up: 0.8 })] }),
+  fgPaleC: villa('#dddbd0', 3, '#6f7b82', { foot: [2.8, STONEY], art: [point([1, 0.05], 11, 5.7, 5.4, '#dddbd0', '#6f7b82', { trim: WHITE, frame: WHITE, up: 0.8 })] }),
   // North side: number 12 and the concrete house behind it.
   fgOrangeBrown: dark(2, COPPER, { walls: ['#8f6746'], art: [
-    point(S, 16, 14, 6.6, '#8f6746', COPPER, { n: 2, up: 0.3, rise: 4 }), point(E, 12, 9.8, 6, '#8f6746', COPPER, { n: 2, up: 0.3, rise: 3.4 }),
+    point(S, 16, 14, 6.6, '#8f6746', COPPER, { up: 0.3, rise: 4 }), point(E, 12, 9.8, 6, '#8f6746', COPPER, { up: 0.3, rise: 3.4 }),
     { kind: 'roundbay', to: S, min: 16, hex: '#7d5a3e', frame: POST, stone: '#8f8a80', sheet: COPPER, m: 14, w: 5, out: 1.7, from: 0, upto: 1 }] }),
-  fgConcrete: { style: LAMELLA, walls: ['#b3b1aa'], plain: 0, hall: 8, dormers: 0, roof: 'flat', deck: ['#7c868c'], cap: '#9a9a95', noPlant: 1, balcony: { cols: ['#a5a39c'], every: 9, min: 11, from: 1 } },
+  fgConcrete: { style: LAMELLA, walls: ['#a19f98'], plain: 0, hall: 8, dormers: 0, roof: 'flat', deck: ['#7c868c'], cap: '#9a9a95', noPlant: 1, balcony: { cols: ['#a5a39c'], every: 9, min: 11, from: 1 } },
   // Between Föreningsgatan, Viktoriagatan and Karl Gustavsgatan, 1970s.
   fgBands: bands({ felt: '#a5603f' }),
   fgBandsGreen: bands({ sheet: '#8fb3a2', dormers: 1, cheeks: '#8fb3a2' }),
