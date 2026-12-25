@@ -14,11 +14,12 @@ from build_city import dm, polys
 
 LAID = {"green": "putting", "tee": "teeing", "fairway": "fairway"}  # the first on top
 COLLAR = 1.5  # m round a green that are mown like a fairway
-SEEN = [  # x, z in m: the practice ground by the greenkeepers' yard, and the practice green by the clubhouse. Neither has a flag.
+SEEN = [  # x, z in m: the practice ground by the greenkeepers' yard, and the practice green by the clubhouse, neither with a flag; and a tee.
     ("teeing", [(3312.8, 2095), (3321.7, 2095.6), (3331.7, 2103.9), (3340.6, 2113.9), (3343.9, 2121.7), (3343.9, 2127.2), (3340.6, 2133.9), (3328.3, 2137.2), (3322.8, 2138.3), (3317.2, 2132.8), (3307.2, 2122.8), (3301.1, 2113.9), (3299.4, 2107.2), (3302.8, 2099.4)]),
     ("putting", [(3436.9 + 7.4 * math.cos(k * math.pi / 8), 2726.1 + 8.4 * math.sin(k * math.pi / 8)) for k in range(16)]),
+    ("teeing", [(3658.6, 1577.5), (3661.5, 1576), (3667.5, 1576.4), (3669, 1579), (3668.7, 1587.5), (3666.5, 1589.3), (3660, 1589.4), (3658, 1587)]),
 ]
-GONE = [(3106, 2544)]  # x, z of a tee that is wood in the photo
+GONE = [(3106, 2544), (3668, 1600)]  # x, z of tees that are wood in the photo
 LEAST = 6              # m2
 ROUND = 2.5            # m, the bends of a mower
 
@@ -37,7 +38,7 @@ def main(data="public/data"):
     areas = {}
     for a in json.loads((data / "landuse.json").read_text())["landuse"]:
         if a["c"] in LAID or a["c"] == "bunker":
-            r = a["r"][0]  # the holes in the map's fairways were bunkers, of which some are gone
+            r = a["r"][0]  # without the holes: greens, cut out below, and bunkers, some of them gone
             areas.setdefault(a["c"], []).append(shapely.Polygon([(x / 10, y / 10) for x, y in zip(r[::2], r[1::2])]).buffer(0))
     for name in LAID:
         areas[name] = [p.buffer(-ROUND).buffer(2 * ROUND).buffer(-ROUND) for p in areas[name]]  # nobody mows corners
@@ -51,13 +52,13 @@ def main(data="public/data"):
         for whole in polys(ground.difference(taken)):
             if any(whole.contains(shapely.Point(x, -z)) for x, z in GONE):
                 continue
-            hole = next((g for g in greens if name == "green" and g.contains(whole.representative_point())), None)
             for p in without_holes(whole):
                 p = p.simplify(0.15)
                 if p.area < LEAST:
                     continue
-                at = hole.centroid if hole and p.contains(hole.centroid) else p.representative_point()
-                found.append([*dm([at.coords[0]]), 1, 1, 0, "golf" if hole and p.contains(hole.centroid) else "", surface, dm(p.exterior.coords[:-1])])
+                flag = next((g.centroid for g in greens if name == "green" and p.contains(g.centroid)), None)
+                at = flag or p.representative_point()
+                found.append([*dm([at.coords[0]]), 1, 1, 0, "golf" if flag else "", surface, dm(p.exterior.coords[:-1])])
         taken = taken.union(ground)
     path = data / "pitches.json"
     pitches = [p for p in json.loads(path.read_text())["pitches"] if p[6] not in LAID.values()] + found

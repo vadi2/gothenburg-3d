@@ -33,7 +33,7 @@ const woods = await city.page.evaluate(async (at) => {
   for (let i = 0; i < 600 && !ctx.terrain.woodAt; i++) { ctx._update(0.02); await new Promise((r) => setTimeout(r, 30)); }
   return at.map(([x, z]) => ctx.terrain.woodAt(x, z));
 }, [[3292, 1626], [3314, 1591], [4150, -350]]);
-check('A fairway is lawn and a wood is wood', woods[0] === 0 && woods[1] === 0 && woods[2] === 1, woods.join(' '));
+check('The golf course is lawn and a wood is wood', woods[0] === 0 && woods[1] === 0 && woods[2] === 1, woods.join(' '));
 const errors = await city.errors();
 check('No errors', !errors.length, errors.join(' | ') || 'none');
 await city.close();
