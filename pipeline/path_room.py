@@ -14,6 +14,7 @@ import numpy as np
 from shapely.geometry import LineString, Point
 from shapely.strtree import STRtree
 
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import pack
 from cycle_paths import LIMITS
 from street_room import WIDTH, outlines
@@ -51,6 +52,17 @@ def line_of(s):
 
 def ground(s):
     return not s.get("tu") and not s.get("br") and not s.get("lv")
+
+
+def along_it(line):
+    """Every STEP: m along the line, and there (the place, the direction to its left)."""
+    n = max(2, round(line.length / STEP))
+    at, places = [line.length * i / n for i in range(n + 1)], []
+    for d in at:
+        a, b = line.interpolate(max(0, d - 1)), line.interpolate(min(line.length, d + 1))
+        l = math.hypot(b.x - a.x, b.y - a.y) or 1
+        places.append((line.interpolate(d), (-(b.y - a.y) / l, (b.x - a.x) / l)))
+    return at, places
 
 
 def without_spikes(line, shared):
@@ -98,11 +110,7 @@ def fix(segs, buildings):
     kerbs += [line_of(s).buffer(1.3, cap_style="flat") for s in segs if s["t"] == "rail" and ground(s)]
     shapes, solid, limits = walls + kerbs + small, len(walls), len(walls) + len(kerbs)
     tree = STRtree(shapes)
-    users = collections.defaultdict(set)
-    for k, s in enumerate(segs):
-        for pt in points(s):
-            users[pt].add(k)
-    moves, moved, narrowed, plans = {}, 0, 0, {}
+    narrowed, plans = 0, {}
 
     def free(p, n, side, skip):
         """Metres from p to the nearest wall and to the nearest other limit on one side; None: p is in a house."""
@@ -126,14 +134,10 @@ def fix(segs, buildings):
         known = WIDTHS.get((*s["p"][:2], *s["p"][-2:]))
         if line.length < 2 * STEP:
             continue
-        n = max(2, round(line.length / STEP))
-        at = [line.length * i / n for i in range(n + 1)]
+        at, places = along_it(line)
         on_it = {i for i in tree.query(line.buffer(MIDDLE), predicate="intersects") if i >= limits}
         rows = []
-        for d in at:
-            p, a, b = line.interpolate(d), line.interpolate(max(0, d - 1)), line.interpolate(min(line.length, d + 1))
-            l = math.hypot(b.x - a.x, b.y - a.y) or 1
-            left = (-(b.y - a.y) / l, (b.x - a.x) / l)
+        for p, left in places:
             sides = [free(p, left, side, on_it) for side in (1, -1)]
             rows.append((p, left, None if None in sides else sides))
         if known:
@@ -174,6 +178,15 @@ def fix(segs, buildings):
                 want, room, tight = ask(fits)
         want = [max(-FAR, min(FAR, o)) for o in want]
         plans[k] = line, at, rows, steps(want, room)
+    return move(segs, plans), narrowed
+
+
+def move(segs, plans):
+    """Moves the paths in plans, segment -> (its line, m along it, [(place, to its left, ...)], m to move to the left there), and what meets them. Returns how many."""
+    users, moves, moved = collections.defaultdict(set), {}, 0
+    for k, s in enumerate(segs):
+        for pt in points(s):
+            users[pt].add(k)
 
     # Ends and other points that a path shares: all that meet there move together, unless a street is among them.
     for k, (line, at, rows, off) in plans.items():
@@ -214,7 +227,7 @@ def fix(segs, buildings):
     for k, s in enumerate(segs):
         if k not in plans and s["t"] == "road":
             s["p"] = [v for pt in points(s) for v in to.get(pt, pt)]
-    return moved, narrowed
+    return moved
 
 
 def main(houses, path):
