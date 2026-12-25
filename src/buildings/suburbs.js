@@ -43,7 +43,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `hood`: a low box with a ridged roof in the middle of the ridge, [half its length, half its width, height, wall, 1 for brick, roof in another colour].
  * `hues`: { cols, every }, a long front painted as several houses side by side, a new colour about every so many metres.
  * `iron`: 1 for stacks of iron balconies on a STONE house.
- * `joined`: [half the depth of the house at most, slope, and at least, or 3], a tiled roof that runs on over the houses next door, round the corners of a block. A plan it doesn't suit gets another roof.
+ * `joined`: [half the depth of the house at most, slope, and at least, or 3], a tiled roof that runs on over the houses next door, round the corners of a block. If a bay or stairwell of less than 2.2 m is in the way, it runs past that, and 3 m is deep enough. A plan it doesn't suit gets another roof.
  * `lights`: 1 for a row of roof windows on every slope with room for one, 0 for none, instead of by lot.
  * `loft`: metres of cellar above the ground, below the lowest windows but not at the door; two windows up in each gable, and the `pitch` holds as well.
  * `noPlant`: 1 for no ventilation boxes on the flat roof.
@@ -61,6 +61,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `shut`: no doors, for a part of a house that is entered through another.
  * `skirt`: a flat roof inside a sloping edge of `sheet`, [width, rise, colour of the middle].
  * `sober`: 1 for no moulding under the eaves and no windows in the roof.
+ * `soffit`: colour of the edge and the underside of a roof that stands out over the walls.
  * `solar`: { to }, panels on the side of a ridged roof that faces this way, [east, north], or { at }, fields on a flat roof, [x, z, x, z, width] from the middle of one end to that of the other, and a sixth number for metres above the roof.
  * `span`: half the width in metres that one ridged roof may cover, instead of 13.
  * `stack`: one brick chimney on the flat roof, 0: none on a ridged one.

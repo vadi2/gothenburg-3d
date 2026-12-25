@@ -1,10 +1,10 @@
 // Pieces of front for Stora Nygatan, drawn with the pens of wall-art.js: slender turrets, a raised middle under a low gable, dormers on one side of a roof, a carved row under the eaves, a doorway.
 export const MOAT = {
-  /** Slender white turrets up the wall and on above the roof, each under a small cap: `at`: middles, `w` wide, up to `top` metres. */
-  turrets({ t, at: put, nx, ny, paint, box }, { hex, sheet, at, w, top }, { foot, eaves, L }) {
+  /** Slender white turrets up the wall and on above the roof, each under a small cap: `at`: middles, `w` wide, up to `top` metres, from the ground or `from` metres. */
+  turrets({ t, at: put, nx, ny, paint, box }, { hex, sheet, at, w, top, from }, { foot, eaves, L }) {
     for (const u of at) {
       const m = Math.min(L - w / 2, Math.max(w / 2, u < 0 ? L + u : u)), a = m - w / 2, b = m + w / 2, D = 0.22, back = D - w;
-      paint(hex); box(a, b, foot, eaves - 0.4, D); box(a, b, eaves - 0.4, top, D, back); box(a - 0.14, b + 0.14, top, top + 0.22, D + 0.14, back - 0.14); box(a - 0.08, b + 0.08, top - 0.9, top - 0.75, D + 0.08, back - 0.08);
+      paint(hex); box(a, b, from ?? foot, eaves - 0.4, D); box(a, b, eaves - 0.4, top, D, back); box(a - 0.14, b + 0.14, top, top + 0.22, D + 0.14, back - 0.14); box(a - 0.08, b + 0.08, top - 0.9, top - 0.75, D + 0.08, back - 0.08);
       t.setNormal(-nx, 0, ny); for (const [c, d, y0, y1, o] of [[a, b, eaves - 0.4, top, back], [a - 0.14, b + 0.14, top, top + 0.22, back - 0.14]]) { put(d, y0, o); put(c, y0, o); put(c, y1, o); put(d, y1, o); t.quad(); }
       paint(sheet); const y = top + 0.22, q = [[a - 0.2, D + 0.2], [b + 0.2, D + 0.2], [b + 0.2, back - 0.2], [a - 0.2, back - 0.2]], c = D - w / 2;
       for (let i = 0; i < 4; i++) {

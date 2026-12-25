@@ -1,8 +1,9 @@
-// The streets are as wide as measured (pipeline/street_widths.py), and nothing has taken that away again: the widths and lanes are in the data, no
+// The streets are as wide as measured (pipeline/street_widths.py), and nothing has taken that away again: the widths, the lanes and the setts are in the data, no
 // street changes its width in a square step where nothing joins it, none that is wider than usual runs into a house, and the lines
 // and the traffic agree about the lanes. No browser, a second. Usage: node tests/street-widths.mjs
 import { driveAt, laneCount, linesOf, ROAD_WIDTH, roadWidth, wornLanes } from '../src/core/road-width.js';
 import { OPEN_CLASSES } from '../src/core/passage-search.js';
+import { stoneStreet } from '../src/core/street-stone.js';
 import { openCity, readLayer } from './lib/sense.mjs';
 
 let bad = 0;
@@ -12,6 +13,7 @@ const { segments } = readLayer('roads'), streets = segments.filter((s) => s.t ==
 const metres = ({ p }) => { let l = 0; for (let i = 0; i + 3 < p.length; i += 2) l += Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 10; return l; };
 const km = (list) => list.reduce((sum, s) => sum + metres(s), 0) / 1000;
 for (const [key, least] of [['w', 300], ['ln', 75]]) { const l = km(streets.filter((s) => s[key])); check(`streets with "${key}"`, l >= least, `${l.toFixed(0)} km, at least ${least}`); }
+{ const l = km(segments.filter(stoneStreet)); check('streets of setts', l >= 8, `${l.toFixed(1)} km, at least 8 (pipeline/street_setts.py)`); } // 10.1 on 25 December
 
 const bays = segments.filter((s) => s.c === 'layby'), LAY_BYS = 220; // 272 on 25 December
 check('lay-bys and bus bays (pipeline/lay_bys.py)', bays.length >= LAY_BYS && bays.every((s) => s.w > 25 && s.w < 55), `${bays.length}, at least ${LAY_BYS}`);

@@ -4,7 +4,7 @@ Usage: python3 pipeline/lay_bys.py RAW_DIR [DATA_DIR]   (default: public/data; a
 
 street_widths.py gives a street one width from junction to junction. Here every kerb of the city's base map (CC0) is measured against that:
 where it lies further out by an even depth, a piece of road of class "layby" swings out of the edge of the street and back, "w" wide
-and with the name of the street. It overlaps the street, so that no kerb is left between them (sideState in
+and with the name and the setts of the street. It overlaps the street, so that no kerb is left between them (sideState in
 src/features/street-details.js). build_city.py calls fix().
 """
 import json, math, pathlib, sys
@@ -59,7 +59,7 @@ def fix(segs, kerbs, solid=(), bays=()):
                 beyond = room.difference(line.buffer(half + 0.2, cap_style="flat"))
                 if any(others[j][0] != k and others[j][1].intersection(beyond).area > 1.5 for j in near.query(beyond)):
                     continue
-                out.append({"t": "road", "c": "layby", "p": [round(v * 10) for q in piece for v in q], "w": round((deep + UNDER) * 10), **({"n": s["n"]} if s.get("n") else {})})
+                out.append({"t": "road", "c": "layby", "p": [round(v * 10) for q in piece for v in q], "w": round((deep + UNDER) * 10), **{f: s[f] for f in ("n", "s") if s.get(f)}})
     segs += out
     return out
 
