@@ -30,6 +30,8 @@ export const LOOKS = {
   preBlueGrey: wall('#c6c8c4', sheet('#7f909c', 0.14)), preGrey: wall('#c9cbc6', sheet(GREY)), preModules: wall('#c8cac7', flat('#c9cdcb')),
   prePlanted: wall(WHITE, planted(SEDUM)), preOrange: wall(WHITE, tiled(ORANGE, 0.4)), preOrangeAngle: wall(WHITE, { ...tiled(ORANGE, 0.4), wings: 1 }),
   preFelt: wall('#cfcbbd', { ...sheet('#6b6966', 0.2), wings: 1 }), preFeltPale: wall(WHITE, { ...sheet('#9a9088', 0.2), wings: 1 }),
+  // The hut by the street at Jättestensskolan, whose end wall is painted: src/landmarks/wall-paintings.js.
+  paintedHut: wall('#d9d2bd', { roof: 'skillion', pitch: 0.17, ridge: [-0.91, 0.42], falls: [-3753, 1409], sheet: '#2f4a3c', soffit: '#2f4a3c', eaves: 0.15, shut: 1, gable: '#d9d2bd', across: { to: [0.92, -0.39] } }),
   prePair: wall('#cfd2c4', sheet(DARK, 0.2)), prePairLink: wall('#cfd2c4', flat(DARK)),
 };
 
@@ -45,7 +47,7 @@ const HOUSES = [
   [-3028.5, -795.5, 'preHipped'], [-3784.7, -570.6, 'preAngle'], [-3957.7, -1994.8, 'preBlueGrey'], [-3089.8, -2375.3, 'preGrey'],
   [-3698.3, -1318, 'prePlanted'], [-3381, 250.9, 'preOrange'], [-3935.7, -1512, 'preOrangeAngle'], [-3544.9, 371.8, 'preFelt'], [-3403.4, -627.4, 'preFeltPale'],
   [-3897.8, -1528.6, 'preOrange'], [-3377, -605.2, 'preModules'], [-3841.2, 265.4, 'preModules'], [-3834.4, 287.8, 'preModules'], [-2964.7, -1952, 'preModules'], [-2941.7, -1964.8, 'preModules'],
-  [-3758.1, -1499, 'prePair'], [-3745.6, -1511.8, 'prePair'], [-3749.8, -1503, 'prePairLink'],
+  [-3758.1, -1396.9, 'paintedHut'], [-3758.1, -1499, 'prePair'], [-3745.6, -1511.8, 'prePair'], [-3749.8, -1503, 'prePairLink'],
 ];
 
 export const settle = (buildings) => {

@@ -235,7 +235,9 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | mural-kalltorp | goteborg.com guides (`Artscape-AnaMaria-43-1`) | not named, © | 2016 or later (a) | Painted gable by the pitch | by 2985,-1040 (a) |
 | mural-hamngatan | goteborg.com guides (`Artscape-KoralieSupakitch-43-1`) | not named, © | 2016 or later (a) | Painting high on an end wall, roofs opposite | by 161,269 (a) |
 | mural-valhalla | goteborg.com guides (`Valhalla-IP-Artscape_2021_Jon-Hogman`) | Jon Högman, © | 2021 | Long painted wall by a car park | by 1399,638 (a) |
-| mural-norrvik | goteborg.com guides (`Sceb_Artscape_2021_Jon-Hogman`) | Jon Högman, © | 2021 | Painted low end wall | by -3784,-1369 (a) |
+| mural-norrvik | goteborg.com guides (`Sceb_Artscape_2021_Jon-Hogman`) | Jon Högman, © | 2021 | Painted low end wall | -3753.8,-1395, from the east (a) |
+| mural-skanstorget | goteborg.com guides (`Kalouf_Artscape_2021-05-17_Fredrik-Åkerberg_43`) | Fredrik Åkerberg, © | May 2021 | Painted gable beside balconies | -496.6,1332.7, from the south-west |
+| mural-bangatan | goteborg.com guides (`MaryQ_Artscape_2021_Gustav-Tornqvist_43`) | Gustav Törnqvist, © | 2021 | Painted end wall under a red sloping edge | -1875.2,985.8, from the north |
 | moat-hotel | goteborg.com guides (`Hotel-Flora-8421`) | not named, © | before Feb 2021 (a) | Hotel front and car park across the moat, dusk | -42,578 / 334 |
 | gothia-pool | goteborg.com guides (`0004_37598158272_ec5e2f11df_o`) | not named, © | before Oct 2020 (a) | Pool on the front of a tower, low sun | not placed |
 | klippan-autumn | goteborg.com guides (`ocean-bus-ny`) | not named, © | before Oct 2020 (a) | Klippan and the bridge from the water, sunset | not placed |

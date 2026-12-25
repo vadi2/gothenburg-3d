@@ -177,6 +177,143 @@ function comic(g, r) {
   });
 }
 
+/** Points close together along the smooth line through `p`: [x, y, 0 at its start to 1 at its end, and the unit vector to its left]. */
+function along(p, n) {
+  const at = (i) => p[Math.max(0, Math.min(p.length - 1, i))], out = [];
+  for (let i = 0; i <= n; i++) {
+    const s = (i / n) * (p.length - 1), k = Math.min(p.length - 2, Math.floor(s)), t = s - k, [a, b, c, d] = [at(k - 1), at(k), at(k + 1), at(k + 2)];
+    const f = (j) => b[j] + 0.5 * t * (c[j] - a[j] + t * (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j] + t * (3 * (b[j] - c[j]) + d[j] - a[j])));
+    out.push([f(0), f(1), i / n]);
+  }
+  for (let k = 0; k < 40; k++) for (let i = 1; i < n; i++) for (const j of [0, 1]) out[i][j] = (out[i - 1][j] + 2 * out[i][j] + out[i + 1][j]) / 4; // rounds the bends
+  return out.map(([x, y, t], i) => {
+    const a = out[Math.max(0, i - 1)], b = out[Math.min(n, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [x, y, t, -(b[1] - a[1]) / l, (b[0] - a[0]) / l];
+  });
+}
+/** A limb along `p`, from `w0` metres wide to a point, `shift` parts of its half width to its left. */
+function limb(g, p, w0, c, { more = 0, shift = 0, wide = 1, from = 0, to = 1 } = {}) {
+  const half = (t) => (w0 / 2) * (1 - t * 0.93) * wide + more, mid = along(p, 90).filter(([, , t]) => t >= from && t <= to);
+  const side = (s) => mid.map(([x, y, t, nx, ny]) => { const o = shift * (w0 / 2) * (1 - t * 0.93), q = s * half(t) * (from ? Math.sin(((t - from) / (to - from)) * Math.PI) : 1); return [x + nx * (o + q), y + ny * (o + q)]; });
+  poly(g, [...side(1), ...side(-1).reverse()], c);
+}
+
+/** Skanstorget: an octopus in navy and turquoise, crimson on its shaded side, that fills the gable from the eaves to the street. A thin white edge round it. */
+function octopus(g, r) {
+  const W = 10.13, H = 18.6, navy = '#12233f', deep = '#1d4468', teal = '#2b8da3', pale = '#7fd0d3', foam = '#e9f1ee', crimson = '#b8294a', wine = '#6d1f43';
+  g.fillStyle = foam; g.fillRect(-1, -1, 13, 22);
+  g.save(); g.beginPath(); g.rect(0.3, 0.3, W - 0.6, H - 0.6); g.clip();
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#155f7e'); sky.addColorStop(0.5, '#1f9bb4'); sky.addColorStop(1, '#38b9c9'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 44; i++) spray(g, r(0, W), r(0, H), r(0.8, 2.8), i % 3 ? '120,216,222' : '14,62,96', 0.22);
+  for (let i = 0; i < 26; i++) { const x = r(0, W), y = r(0.5, H), s = r(0.06, 0.26); g.strokeStyle = 'rgba(233,241,238,0.75)'; g.lineWidth = 0.035; g.beginPath(); g.arc(x, y, s, 0, TAU); g.stroke(); dot(g, x - s * 0.35, y + s * 0.35, s * 0.2, foam); }
+  const arms = [ // from the head outwards: [points, width, the side of the suckers]
+    [[[3.6, 9.6], [1.6, 9.2], [0.9, 10.9], [2.0, 12.3], [1.2, 13.9], [2.2, 15.2], [1.5, 16.6]], 1.5, 1],
+    [[[6.6, 9.6], [8.7, 9.5], [9.3, 11.4], [8.3, 12.8], [9.2, 14.4], [8.3, 15.6], [8.9, 17.0]], 1.5, -1],
+    [[[3.4, 9.0], [1.5, 7.6], [2.2, 5.6], [1.0, 4.0], [1.7, 2.2], [3.0, 2.4], [2.8, 3.5], [2.1, 3.3]], 1.75, -1],
+    [[[6.8, 9.0], [8.8, 7.8], [8.1, 5.9], [9.2, 4.3], [8.5, 2.6], [7.2, 2.7], [7.3, 3.8], [8.0, 3.7]], 1.75, 1],
+    [[[4.4, 8.6], [3.4, 6.6], [4.5, 5.0], [3.6, 3.2], [4.4, 1.5], [3.4, 0.6], [1.6, 1.0]], 1.8, 1],
+    [[[5.8, 8.6], [6.9, 6.7], [5.8, 5.1], [6.6, 3.4], [5.7, 1.7], [6.8, 0.7], [8.7, 1.1]], 1.8, -1],
+  ];
+  for (const [p, w, s] of arms) {
+    limb(g, p, w, navy, { more: 0.1 }); limb(g, p, w, teal);
+    limb(g, p, w, p[0][0] > 5 ? crimson : deep, { shift: s * 0.5, wide: 0.5 });
+    limb(g, p, w, wine, { shift: s * 0.86, wide: 0.14 });
+    limb(g, p, w, pale, { shift: -s * 0.62, wide: 0.16 }); limb(g, p, w, foam, { shift: -s * 0.66, wide: 0.07, from: 0.08, to: 0.45 });
+    along(p, 90).filter((_, i) => i % 4 === 0).forEach(([x, y, t, nx, ny], i) => {
+      const h = (w / 2) * (1 - t * 0.93); if (i < 2 || h < 0.07) return;
+      const [a, b] = [x + nx * s * h * 0.55, y + ny * s * h * 0.55]; dot(g, a, b, h * 0.33, navy); dot(g, a, b, h * 0.26, '#f0c9c4'); dot(g, a, b, h * 0.1, wine);
+    });
+  }
+  // The head: a sack that leans a little to the left, hatched where the light leaves it.
+  const head = [[3.0, 9.4], [2.75, 11.2], [2.5, 13.2], [3.1, 15.6], [4.7, 16.9], [6.4, 16.5], [7.5, 14.8], [7.5, 12.6], [7.1, 10.9], [7.1, 9.4], [5.05, 8.3]];
+  blob(g, head, teal, navy, 0.2);
+  g.save(); curve(g, head, true); g.clip();
+  blob(g, [[6.1, 17.2], [6.7, 14.6], [6.3, 12.2], [6.9, 8.6], [9, 9], [9, 17]], crimson); blob(g, [[7.0, 17], [7.2, 14.6], [6.95, 12.2], [7.3, 8.6], [9, 9], [9, 17]], wine);
+  blob(g, [[3.0, 9.6], [3.1, 12.6], [3.5, 15.2], [4.6, 16.4], [3.6, 16.6], [1.6, 14], [2, 9.4]], pale);
+  for (let i = 0; i < 15; i++) { const y = 9.4 + i * 0.5; stroke(g, [[5.4 + r(0, 0.5), y], [6.2, y + 0.1], [7.6, y + 0.55]], navy, 0.045); }
+  for (let i = 0; i < 40; i++) { const x = r(3.1, 6.2), y = r(12.6, 16.4), s = r(0.05, 0.24); oval(g, x, y, s, s * 0.8, 0.4, i % 3 ? deep : foam); }
+  for (const c of [[[3.4, 13.0], [4.4, 13.5], [5.4, 13.0]], [[3.6, 13.4], [4.5, 13.9], [5.3, 13.5]]]) stroke(g, c, navy, 0.08);
+  spray(g, 3.9, 15.2, 1.4, '233,241,238', 0.55); g.restore();
+  for (const [x, y, s] of [[3.75, 11.2, 0.78], [6.15, 11.2, 0.74]]) { // eyes, heavy-lidded, with the slit of an octopus
+    oval(g, x, y, s * 1.12, s, 0, navy); oval(g, x, y - 0.03, s * 0.94, s * 0.8, 0, '#f2c14e'); oval(g, x, y - 0.08, s * 0.66, s * 0.17, 0, navy);
+    blob(g, [[x - s * 1.15, y + 0.05], [x - s * 0.6, y + s * 0.5], [x + s * 0.6, y + s * 0.5], [x + s * 1.15, y + 0.05], [x + s * 0.8, y + s * 1.12], [x - s * 0.8, y + s * 1.12]], deep, navy, 0.07); dot(g, x - s * 0.45, y + s * 0.2, 0.09, foam);
+  }
+  for (const [a, b] of [[4.2, 0], [4.9, 0.12], [5.6, 0]]) stroke(g, [[a, 9.7 - b], [a + 0.18, 9.35 - b], [a + 0.42, 9.7 - b]], navy, 0.07);
+  for (const p of [[[0.2, 6.6], [2.6, 7.4], [5.2, 6.1], [7.6, 7.2], [10, 6.3]], [[0.2, 1.4], [2.4, 0.7], [5, 1.5], [7.4, 0.6], [10, 1.5]]]) { limb(g, p, 0.42, navy, { more: 0.05, from: 0.001 }); limb(g, p, 0.42, foam, { from: 0.001 }); } // ribbons of foam
+  for (let i = 0; i < 60; i++) dot(g, r(0.3, W), r(0.3, H), r(0.015, 0.05), foam);
+  g.restore();
+}
+
+/** Bangatan: a seal in a red jersey that mends a net, before a sail and boathouses on stilts of cloud-pale paint. The cream plaster round it stays bare. */
+function seal(g, r) {
+  g.clearRect(-1, -1, 20, 20);
+  const ink = '#25262b', red = '#c02a2e', dark = '#861d25', hide = '#8b98a0', shade = '#5f6d78', light = '#c5cdcc', green = '#4c7a70', straw = '#e0d9a6';
+  poly(g, [[0.5, 0.9], [8.7, 0.8], [9.0, 6.9], [6.2, 7.5], [0.8, 7.7]], '#dfdfb2'); for (let i = 0; i < 16; i++) spray(g, r(1, 8.4), r(1.4, 6.9), r(0.5, 1.3), i % 2 ? '240,238,206' : '196,206,150', 0.5);
+  for (const [x, y, s] of [[1.7, 7.3, 0.8], [7.6, 7.0, 0.7], [8.2, 4.6, 0.5]]) for (const d of [0, 0.2, 0.4]) { oval(g, x + d * 1.4, y - d, s, s * 0.27, 0, ink); oval(g, x + d * 1.4, y - d, s - 0.05, s * 0.27 - 0.05, 0, '#b9ccd6'); }
+  // Right: a boat with a green sail; left: a stack of fish boxes.
+  g.strokeStyle = ink; g.lineWidth = 0.09; g.beginPath(); g.moveTo(8.0, 1.9); g.lineTo(8.0, 6.7); g.stroke();
+  blob(g, [[7.85, 6.5], [7.2, 4.9], [6.9, 2.9], [7.85, 2.7]], green, ink, 0.07); blob(g, [[8.12, 6.1], [8.7, 4.5], [9.1, 2.9], [8.12, 2.75]], '#6c998c', ink, 0.07);
+  for (let i = 0; i < 4; i++) { stroke(g, [[7.05 + i * 0.03, 3.4 + i * 0.7], [7.5, 3.25 + i * 0.72], [7.85, 3.35 + i * 0.72]], ink, 0.03); stroke(g, [[8.12, 3.3 + i * 0.65], [8.6 - i * 0.05, 3.25 + i * 0.65], [8.95 - i * 0.14, 3.35 + i * 0.65]], ink, 0.03); }
+  blob(g, [[6.6, 2.3], [7.0, 1.4], [8.6, 1.4], [9.2, 2.4], [8.0, 2.15]], '#e8e4d4', ink, 0.08);
+  for (let i = 0; i < 4; i++) { const y = 0.95 + i * 0.52, x = 0.75 + (i % 2) * 0.12; poly(g, [[x, y], [x + 1.9, y], [x + 1.9, y + 0.48], [x, y + 0.48]], ink); poly(g, [[x + 0.06, y + 0.05], [x + 1.84, y + 0.05], [x + 1.84, y + 0.42], [x + 0.06, y + 0.42]], i % 2 ? green : straw); for (const k of [0.65, 1.25]) { g.lineWidth = 0.035; g.beginPath(); g.moveTo(x + k, y + 0.05); g.lineTo(x + k, y + 0.42); g.stroke(); } }
+  // The seal: jersey first, then the head and what lies in front.
+  const body = [[2.3, 0.75], [2.15, 2.4], [2.7, 4.2], [3.6, 5.0], [5.0, 4.9], [6.2, 4.0], [7.0, 2.4], [7.4, 1.0], [5.2, 0.6]];
+  blob(g, body, red, ink, 0.14);
+  g.save(); curve(g, body, true); g.clip();
+  blob(g, [[5.2, 5], [6.0, 3.4], [6.1, 1.8], [5.7, 0.4], [8, 0.4], [7.6, 3.6]], dark); for (let i = 0; i < 12; i++) spray(g, r(2.5, 4.8), r(1, 4.4), r(0.4, 0.9), '232,96,84', 0.35);
+  for (let i = 0; i < 16; i++) stroke(g, [[2.2 + i * 0.33, 0.6], [2.3 + i * 0.31, 1.0], [2.3 + i * 0.31, 1.35]], ink, 0.035); stroke(g, [[2.0, 1.4], [4.6, 1.25], [7.4, 1.6]], ink, 0.06); // the ribbed hem
+  for (const c of [[[5.9, 4.0], [5.5, 3.2], [5.7, 2.4]], [[6.3, 3.4], [6.0, 2.7], [6.2, 2.0]], [[3.0, 4.0], [3.3, 3.3], [3.1, 2.6]]]) stroke(g, c, ink, 0.06); g.restore();
+  const face = [[3.1, 4.7], [2.75, 5.6], [2.95, 6.7], [3.8, 7.4], [4.9, 7.3], [5.6, 6.5], [5.65, 5.4], [5.2, 4.6], [4.2, 4.25]];
+  blob(g, face, hide, ink, 0.13);
+  g.save(); curve(g, face, true); g.clip(); blob(g, [[4.9, 7.6], [5.1, 6.2], [4.8, 4.2], [6.2, 4.2], [6.2, 7.4]], shade); spray(g, 3.6, 6.7, 0.9, '222,230,228', 0.7);
+  for (let i = 0; i < 26; i++) oval(g, r(3.9, 5.5), r(6.0, 7.3), r(0.03, 0.11), r(0.03, 0.08), 0.4, shade); g.restore();
+  blob(g, [[2.95, 5.35], [3.15, 5.85], [3.75, 5.9], [4.05, 5.7], [4.45, 5.9], [5.0, 5.7], [5.05, 5.2], [4.6, 4.75], [4.05, 4.95], [3.4, 4.75]], light, ink, 0.07); // muzzle
+  blob(g, [[3.65, 5.95], [4.05, 6.08], [4.45, 5.95], [4.05, 5.6]], ink); stroke(g, [[4.05, 5.65], [4.05, 5.3], [3.65, 5.12]], ink, 0.06); stroke(g, [[4.05, 5.3], [4.45, 5.12]], ink, 0.06);
+  for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) stroke(g, [[4.05 + s * 0.5, 5.5 - i * 0.12], [4.05 + s * 1.3, 5.62 - i * 0.2], [4.05 + s * (2.0 - i * 0.1), 5.45 - i * 0.32]], ink, 0.03); dot(g, 4.05 + s * 0.68, 6.42, 0.25, ink); dot(g, 4.05 + s * 0.68 - 0.08, 6.51, 0.075, '#f2f0e6'); stroke(g, [[4.05 + s * 0.45, 6.98], [4.05 + s * 0.75, 6.95], [4.05 + s * 1.0, 6.74]], ink, 0.06); }
+  const collar = [[2.95, 4.55], [3.3, 5.0], [4.2, 4.5], [5.2, 4.85], [5.6, 4.4], [4.9, 3.95], [4.1, 3.75], [3.3, 4.0]]; blob(g, collar, red, ink, 0.1);
+  for (let i = 0; i < 9; i++) stroke(g, [[3.2 + i * 0.27, 4.05 - 0.1 * Math.sin(i * 0.4)], [3.25 + i * 0.26, 4.5 - 0.12 * Math.sin(i * 0.4)]], ink, 0.035);
+  // A net over its lap, corks along the edge, and the two sleeves with flippers that hold it.
+  const net = [[1.7, 0.7], [2.4, 2.2], [3.6, 2.7], [5.0, 2.55], [6.3, 1.9], [7.2, 0.8], [4.6, 0.35]];
+  blob(g, net, 'rgba(236,232,208,0.55)', ink, 0.05); g.save(); curve(g, net, true); g.clip(); g.strokeStyle = green; g.lineWidth = 0.045; for (let i = -6; i < 22; i++) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(i * 0.42, 0); g.lineTo(i * 0.42 + s * 2.6, 3); g.stroke(); } g.restore();
+  for (const [x, y] of [[2.05, 1.6], [2.75, 2.42], [4.3, 2.72], [5.7, 2.28], [6.75, 1.45]]) { dot(g, x, y, 0.17, ink); dot(g, x, y, 0.12, '#d98a3a'); }
+  for (const s of [-1, 1]) {
+    const sleeve = s < 0 ? [[2.7, 4.1], [2.0, 3.1], [2.3, 2.3], [3.3, 2.1], [3.7, 2.6], [3.1, 3.0]] : [[5.9, 4.0], [6.9, 3.0], [6.5, 2.1], [5.3, 1.9], [4.9, 2.5], [5.7, 2.9]];
+    blob(g, sleeve, s < 0 ? red : dark, ink, 0.12); const x = s < 0 ? 3.55 : 5.0; blob(g, [[x, 2.75], [x - s * 0.55, 2.7], [x - s * 0.95, 2.3], [x - s * 0.8, 2.0], [x - s * 0.4, 1.95], [x, 2.05]], hide, ink, 0.09); for (const k of [0.45, 0.65]) stroke(g, [[x - s * k, 2.15], [x - s * (k + 0.15), 2.02]], ink, 0.04);
+  }
+  for (let i = 0; i < 9; i++) stroke(g, [[0.4 + i * 0.95, 0.62], [0.75 + i * 0.95, 0.74], [1.15 + i * 0.95, 0.6]], ink, 0.05);
+}
+
+/** Jättestensskolan: a badger, an owl, a snail and their neighbours packed edge to edge in thick black lines. Two windows on the right stay clear of paint. */
+function thicket(g, r) {
+  const ink = '#1a181a', pink = '#ea8fb4', rose = '#d9568f', orange = '#ec7a32', yellow = '#f2c23c', green = '#2f5a4a', cream = '#efe6d2', plum = '#6d4a80', W = 8.4;
+  const eye = (x, y, s) => { dot(g, x, y, s, ink); dot(g, x, y, s * 0.8, cream); dot(g, x + s * 0.1, y - s * 0.05, s * 0.5, ink); dot(g, x - s * 0.1, y + s * 0.2, s * 0.16, cream); };
+  const leaf = (x, y, a, s, c) => place(g, x, y, a, s, () => { blob(g, [[0, 0], [0.3, 0.2], [0.75, 0.16], [1, 0], [0.75, -0.16], [0.3, -0.2]], c, ink, 0.07); stroke(g, [[0.05, 0], [0.5, 0.02], [0.85, 0]], ink, 0.045); for (const k of [0.3, 0.5, 0.68]) for (const d of [-1, 1]) stroke(g, [[k, 0], [k + 0.12, d * 0.1]], ink, 0.03); });
+  g.fillStyle = cream; g.fillRect(-1, -1, 12, 8); g.fillStyle = ink; g.fillRect(-1, -1, 12, 4.2); for (let i = 0; i < 24; i++) spray(g, r(0, W), r(0, 3), r(0.4, 0.9), i % 2 ? '47,90,74' : '109,74,128', 0.4);
+  for (let i = 0; i < 80; i++) leaf(r(-0.2, W), r(0.1, 4.0), r(0, TAU), r(0.5, 0.95), [green, '#4d7a55', yellow, orange, '#3d6d6a'][Math.floor(r(0, 5))]);
+  // Owl, upper left, wings half open.
+  const owl = [[0.35, 2.0], [0.25, 3.0], [0.45, 3.75], [0.9, 3.55], [1.5, 3.58], [1.95, 3.78], [2.1, 3.0], [2.0, 2.0], [1.2, 1.55]]; blob(g, owl, orange, ink, 0.1);
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const x = 0.68 + i * 0.34 + (j % 2) * 0.12, y = 2.62 - j * 0.24; g.strokeStyle = ink; g.lineWidth = 0.045; g.fillStyle = j % 2 ? yellow : cream; g.beginPath(); g.arc(x, y, 0.16, Math.PI, TAU); g.closePath(); g.fill(); g.stroke(); }
+  for (const s of [-1, 1]) { dot(g, 1.18 + s * 0.38, 3.12, 0.4, ink); dot(g, 1.18 + s * 0.38, 3.12, 0.34, yellow); eye(1.18 + s * 0.36, 3.12, 0.23); } poly(g, [[1.04, 3.0], [1.32, 3.0], [1.18, 2.68]], ink);
+  // Badger in the middle, asleep on its paws, over a snail; a frog at the lower left.
+  const badger = [[2.3, 1.7], [2.35, 2.7], [2.9, 3.4], [4.0, 3.55], [5.0, 3.1], [5.45, 2.2], [5.2, 1.5], [3.8, 1.3]]; blob(g, badger, pink, ink, 0.11);
+  g.save(); curve(g, badger, true); g.clip(); for (let i = 0; i < 34; i++) { const x = r(3.4, 5.4), y = r(1.6, 3.4); stroke(g, [[x, y], [x + 0.12, y - 0.2]], rose, 0.05); } g.restore();
+  blob(g, [[2.15, 1.75], [2.3, 2.45], [2.95, 2.75], [3.6, 2.45], [3.75, 1.8], [3.3, 1.35], [2.6, 1.3]], cream, ink, 0.1);
+  for (const s of [-1, 1]) { blob(g, [[2.95 + s * 0.15, 1.55], [2.95 + s * 0.2, 2.2], [2.95 + s * 0.32, 2.65], [2.95 + s * 0.58, 2.4], [2.95 + s * 0.45, 1.8]], ink); stroke(g, [[2.95 + s * 0.28, 2.06], [2.95 + s * 0.38, 1.98], [2.95 + s * 0.48, 2.06]], cream, 0.05); dot(g, 2.95 + s * 0.68, 2.62, 0.2, ink); dot(g, 2.95 + s * 0.68, 2.62, 0.11, rose); } oval(g, 2.95, 1.5, 0.19, 0.13, 0, ink);
+  blob(g, [[0.15, 0.25], [0.2, 0.95], [0.6, 1.35], [1.25, 1.35], [1.65, 0.95], [1.75, 0.25]], '#6f9a45', ink, 0.1); for (const x of [0.5, 1.32]) { dot(g, x, 1.38, 0.27, ink); eye(x, 1.38, 0.22); } stroke(g, [[0.4, 0.85], [0.92, 0.66], [1.45, 0.85]], ink, 0.07); for (const [x, y] of [[0.5, 0.45], [1.3, 0.5], [0.95, 0.38]]) dot(g, x, y, 0.08, yellow);
+  blob(g, [[2.0, 0.2], [2.2, 0.45], [3.6, 0.42], [4.2, 0.85], [4.55, 0.8], [4.5, 0.3], [4.1, 0.15]], yellow, ink, 0.09); for (const x of [4.3, 4.55]) { stroke(g, [[x, 0.8], [x + 0.08, 1.15]], ink, 0.06); dot(g, x + 0.08, 1.18, 0.07, ink); }
+  dot(g, 3.0, 0.82, 0.62, ink); [[0.54, rose], [0.42, ink], [0.36, orange], [0.24, ink], [0.18, yellow]].forEach(([s, c], i) => dot(g, 3.0 + i * 0.02, 0.82 - i * 0.015, s, c));
+  // A long-tailed bird across the top right, a hedgehog in the lower right.
+  blob(g, [[5.1, 3.2], [5.6, 3.55], [6.1, 3.3], [6.35, 2.75], [6.0, 2.35], [5.5, 2.5]], plum, ink, 0.1); blob(g, [[5.6, 3.0], [6.05, 2.95], [6.2, 2.5], [5.85, 2.55]], rose, ink, 0.07); poly(g, [[5.15, 3.3], [4.8, 3.12], [5.15, 3.05]], yellow); eye(5.5, 3.2, 0.13);
+  const spines = Array.from({ length: 27 }, (_, i) => { const a = Math.PI * (1.02 - (i / 26) * 1.02), d = i % 2 ? 0.95 : 1.25; return [5.75 + Math.cos(a) * d * 0.95, 0.35 + Math.sin(a) * d]; }); poly(g, spines, ink); poly(g, spines.map(([x, y]) => [5.75 + (x - 5.75) * 0.88, 0.35 + (y - 0.35) * 0.88]), orange);
+  for (let i = 0; i < 26; i++) { const a = r(0.25, 2.9), d = r(0.35, 0.8); stroke(g, [[5.75 + Math.cos(a) * d, 0.4 + Math.sin(a) * d], [5.75 + Math.cos(a) * (d + 0.18), 0.4 + Math.sin(a) * (d + 0.18)]], ink, 0.045); }
+  blob(g, [[4.75, 0.2], [4.7, 0.5], [5.1, 0.85], [5.6, 0.8], [5.8, 0.2]], cream, ink, 0.09); dot(g, 4.72, 0.45, 0.09, ink); eye(5.2, 0.58, 0.11);
+  for (const [x, y] of [[0.3, 1.75], [2.15, 3.75], [4.75, 1.25], [6.75, 1.2], [4.9, 3.7], [7.9, 0.3]]) for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + x; dot(g, x + Math.cos(a) * 0.17, y + Math.sin(a) * 0.17, 0.13, ink); dot(g, x + Math.cos(a) * 0.17, y + Math.sin(a) * 0.17, 0.09, i % 2 ? pink : rose); if (i > 4) dot(g, x, y, 0.09, yellow); }
+  for (const [x, y, w, h] of [[6.95, 2.2, 1.15, 1.05], [6.95, 0.75, 1.15, 0.62]]) { // the windows: a white frame, dark glass that shows a little sky, a sill
+    poly(g, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], '#e4e4df'); poly(g, [[x + 0.09, y + 0.09], [x + w - 0.09, y + 0.09], [x + w - 0.09, y + h - 0.09], [x + 0.09, y + h - 0.09]], '#30383c');
+    poly(g, [[x + 0.09, y + h * 0.55], [x + w - 0.09, y + h * 0.75], [x + w - 0.09, y + h - 0.09], [x + 0.09, y + h - 0.09]], '#56646b'); poly(g, [[x - 0.05, y - 0.05], [x + w + 0.05, y - 0.05], [x + w + 0.05, y + 0.02], [x - 0.05, y + 0.02]], '#9ba0a0');
+  }
+}
+
 export const PAINTINGS = [
   { name: 'Bruksgatan', house: [-34711, -22398], path: [[-3481, 2231.5], [-3471.1, 2239.8]], shape: [[0.12, 0.9], [12.8, 0.9], [12.8, 8.55], [0.12, 8.55]], size: [12.68, 7.65], sharp: 76, draw: (g, r) => { g.translate(0, -0.85); shoal(g, r); } },
   { name: 'Sunnerviksgatan', house: [-36611, 14485], path: [[-3661.1, -1448.5], [-3669.2, -1439.5]], shape: [[0, 0.35], [12.1, 0.35], [12.1, 9.9], [0, 9.9]], size: [12.1, 9.55], sharp: 76, bare: true, draw: lighthouse },
@@ -185,6 +322,12 @@ export const PAINTINGS = [
   { name: 'Östra Hamngatan', house: [1552, -2861], path: [[155.2, 286.1], [222.3, 266.5]], shape: [[0.02, 4.6], [7.72, 4.6], [7.72, 16.25], [0.02, 16.25]], size: [7.7, 11.65], sharp: 76, draw: (g, r) => { g.translate(-0.15, -0.25); g.scale(0.91, 0.91); ship(g, r); } },
   // On the white wall of src/features/landmarks/valhalla-ip.js: its line EAST from the other end, 5 cm clear of its face (half its thickness is 0.12 m). Move them together.
   { name: 'Valhalla', path: [[1440.4, 686], [1441.8, 665.4], [1441.6, 652.8], [1440.7, 641.5], [1437.3, 619.9]], strip: [0.45, 2.7], out: 0.17, size: [66.5, 2.25], sharp: 60, draw: comic },
+  // The gable towards Skansberget as far as the balconies of the house next door, from the eaves down to the stone foot.
+  { name: 'Skanstorget', house: [-5004, -13294], path: [[-500.4, 1329.4], [-492.8, 1336.1]], shape: [[0, 3.7], [10.13, 3.7], [10.13, 22.3], [0, 22.3]], size: [10.13, 18.6], sharp: 66, draw: octopus },
+  // The end wall towards the lane, under a roof with a single slope that falls to the right.
+  { name: 'Bangatan', house: [-18803, -9867], path: [[-1870.2, 984.8], [-1880.3, 986.7]], shape: [[0.2, 0], [9.9, 0], [9.9, 8.4], [0.2, 8.4]], size: [9.7, 8.4], sharp: 80, bare: true, draw: seal },
+  // A hut of the school's, the wall towards the street.
+  { name: 'Jättesten', house: [-37555, 13912], path: [[-3755.5, -1391.2], [-3752.2, -1398.9]], shape: [[0, 0.05], [8.38, 0.05], [8.38, 3.6], [0, 4.2]], size: [8.38, 4.15], sharp: 100, draw: thicket },
 ];
 
 /** The drawing on a canvas of its own, with what a few years do to paint on a wall. The seed is fixed, so a painting looks the same on every visit. */

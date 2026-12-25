@@ -36,6 +36,8 @@ export const LOOKS = {
   bangatan16: { style: STONE, walls: ['#83503f'], brick: 1, roof: 'gabled', sheet: '#a34638', cap: '#a34638' },
   bangatan18: { style: WOOD, walls: ['#d5cdb9'], roof: 'gabled', tiles: 1, felt: '#c58672' },
   bangatan6: { style: LAMELLA, plain: 1, walls: ['#d9d2c0'], roof: 'gabled', pitch: 0.42, sheet: '#a85a4e' },
+  // The house behind it: cream plaster, one low slope of red sheet that falls towards the street, and a bare end wall with a painting (src/landmarks/wall-paintings.js).
+  bangatanPainted: { style: LAMELLA, plain: 1, walls: ['#d9d4c0'], gable: '#d9d4c0', across: { to: [0.18, 0.98] }, shut: 1, roof: 'skillion', pitch: 0.36, falls: [-1895, -990], sheet: '#8a2f33', soffit: '#8a2f33', eaves: 0.12 },
   bangatan8: { style: STONE, walls: ['#d6cdb6'], roof: 'gabled', sheet: '#b4c0c6', cap: '#b4c0c6' },
   asgatan: { style: LAMELLA, walls: ['#dcc684'], roof: 'gabled', tiles: 1, felt: '#a8705a' },
   // Mariaplan: a slab under tiles, a row of shops in front of it.
@@ -73,7 +75,7 @@ const HOUSES = [
   [-2391, 1133, 'kronan'], [-2426, 1136, 'kronanYard'], [-2373, 1111, 'kronanYard'], [-2493, 1172, 'hallGreen'], [-2476, 1164, 'hallMoss'], [-2435, 1158, 'hallPale'],
   [-2266, 1059, 'oktantenSheet', THREE, 1], [-2227, 1038, 'karlJohan13', THREE, 1], [-2244, 1053, 'oktantenNew'], [-2268, 1033, 'oktantenNew'], [-2242, 1031, 'oktantenFlat'],
   [-1867, 1065, 'bangatan10'], [-1850, 1097, 'bangatanYard', THREE, 1], [-1861, 1130, 'bangatan16'], [-1839, 1125, 'bangatan16'], [-1848, 1146, 'bangatan18', 72, 1],
-  [-1889, 999, 'bangatan6'], [-1874, 997, 'bangatan6'], [-1884, 1026, 'bangatan8'], [-1861, 1012, 'asgatan'],
+  [-1889, 999, 'bangatan6'], [-1873.5, 995.9, 'bangatanPainted'], [-1877.5, 1002.8, 'bangatan6'], [-1884, 1026, 'bangatan8'], [-1861, 1012, 'asgatan'],
   [-2676, 2195, 'mariaplanSlab'], [-2677, 2204, 'mariaplanShops'],
   [-2640, 1943, 'graHome'], [-2609, 1958, 'graHomeLow'], [-2871, 1878, 'graOldSlab'],
   [-2120, 1376, 'koopmans'], [-2134, 1382, 'koopmansHall'],
