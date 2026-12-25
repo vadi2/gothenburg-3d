@@ -21,6 +21,8 @@ import * as farjenas from './farjenas.js';
 import * as sannegardSlabs from './sannegard-slabs.js';
 import * as schoolsWest from './schools-west.js';
 import * as smallRows from './small-rows.js';
+import * as westOddHouses from './west-odd-houses.js';
+import * as villaRoofsWest from './villa-roofs-west.js';
 import * as tolered from './tolered.js';
 import * as gamlestaden from './gamlestaden.js';
 import * as garda from './garda.js';
@@ -51,6 +53,7 @@ import * as kungSverre from './kung-sverre.js';
 import * as kiosks from './kiosks.js';
 import * as vallgraven from './vallgraven.js';
 import * as kvarteretJohanna from './johanna.js';
+import * as kvarteretVarnamo from './varnamo.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -133,6 +136,8 @@ const DISTRICTS = [
   sannegardSlabs,
   schoolsWest,
   smallRows,
+  westOddHouses,
+  villaRoofsWest, // only roofs
   tolered,
   gamlestaden,
   garda,
@@ -159,6 +164,7 @@ const DISTRICTS = [
   kiosks,
   vallgraven,
   kvarteretJohanna,
+  kvarteretVarnamo,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
   sannegard,
