@@ -40,8 +40,8 @@ const VISIBLE = 500;       // metres; tiles further than this from the camera ar
 const REACH = 32;          // how far a place may be from its facade
 const CENTRE = [80, 420];   // the shopping streets inside the moat; Haga and Avenyn are within a kilometre
 const FRONTAGE = 20;       // how far from its centre line a shopping street gets extra shops
-// Trades that keep each other company. Of any other the map often has one shop twice, under its old name and its new one, and two pharmacies side by side look like a mistake.
-const SIDE_BY_SIDE = new Set(['restaurang', 'bar', 'kafe', 'mode', 'frisor', 'second', 'galleri', 'kontor']);
+// Trades that keep each other company. Two of any other in one row, such as two pharmacies, look like a mistake, and the map sometimes has one shop under two names.
+const SIDE_BY_SIDE = new Set(['restaurang', 'bar', 'kafe', 'mode', 'frisor', 'second', 'galleri', 'kontor', 'livs']);
 const GLAZED = { torgRow: '#d3c8b0', torgRowAcross: '#d3c8b0' }; // looks of houses with glass from end to end on the ground floor, and the colour of the band over it: Guldhedstorget
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
@@ -596,8 +596,9 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     }
     return false;
   };
-  const sameNextDoor = (s, type) => {
-    for (const o of opened.near(s.x, s.z, 14)) if (o.type === type && Math.hypot(o.x - s.x, o.z - s.z) < 14) return true;
+  /** Is there a shop of this trade within 14 m? inRow: only one that faces the same way counts, none across the street or inside the house. */
+  const sameNextDoor = (s, type, inRow = false) => {
+    for (const o of opened.near(s.x, s.z, 14)) if (o.type === type && Math.hypot(o.x - s.x, o.z - s.z) < 14 && (!inRow || (!o.indoor && s.nx * o.nx + s.nz * o.nz > 0.7))) return true;
     return false;
   };
   // Which window drawing: a stable pick, but not one that a shop next door already shows.
@@ -653,7 +654,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       const cost = d + s.street.penalty;
       if (cost < bc) { bc = cost; best = s; }
     }
-    if (!best || (!SIDE_BY_SIDE.has(p.type) && sameNextDoor(best, p.type))) continue;
+    if (!best || (!SIDE_BY_SIDE.has(p.type) && sameNextDoor(best, p.type, true))) continue;
     open(best, p.type, p.i, p.paint);
   }
 
@@ -1153,7 +1154,7 @@ function hangingSign(t, s, atlas, T, late, night, h, y0) {
   if (box) t.box(u - 0.055, u + 0.055, y0 - 0.02, y1 + 0.02, d0 - 0.02, d1 + 0.02, '#2b2c2d', true);
   else for (const a of [-1, 1]) {
     t.box(u + a * 0.1 - 0.018, u + a * 0.1 + 0.018, y1 + 0.03, y1 + 0.07, d0 + 0.08, d1 - 0.08, '#232323');
-    const d = (d0 + d1 + a * 0.6 * (size - 0.16)) / 2; t.box(u - 0.1, u + 0.1, y1 + 0.045, y1 + 0.065, d - 0.01, d + 0.01, '#232323'); // what holds both to the arm
+    const d = a < 0 ? d0 + 0.17 : d1 - 0.17; t.box(u - 0.1, u + 0.1, y1 + 0.045, y1 + 0.065, d - 0.01, d + 0.01, '#232323'); // what holds both to the arm
   }
   for (const a of [1, -1]) {
     const first = t.kind.length, d = a > 0 ? [d1, d0] : [d0, d1];

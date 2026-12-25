@@ -51,7 +51,8 @@ float shopSeen(vec2 cell, vec2 at) { return 0.2 + 0.8 * (textureLod(shopPhotos, 
 bool shopBehind(int room, vec2 cell, vec4 s, float solid, vec3 h, out float is, out float seen) {
   seen = mix(1.0, shopSeen(cell, shopCell(room, h)), solid);
   is = max(abs(h.x) / s.x, max(h.y < 0.0 ? -h.y / s.z : h.y / s.w, h.z / s.y));
-  return seen < 0.985 && is > seen; // nearer than the walls by more than a step of the alpha
+  return seen < 0.985 && // nearer than the walls by more than a step of the alpha
+    is > seen;
 }
 bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
   int k = PHOTO_OF[room];
@@ -73,13 +74,12 @@ bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
     for (int i = 0; i < SHOP_STEPS; i++) {
       float to = from + every;
       bool hit = shopBehind(room, cell, s, solid, p + away * to, is, seen);
-      if (!hit && before < is && before < seen - 0.015) { // past the outline of something: was the ray behind it in between? Without this the steps cut teeth into outlines
+      if (!hit && before < is && before < seen - 0.015) { // past the outline of something: was the ray behind it in between? Without this the steps cut teeth into outlines. (`before` is only a place to put the answer; `seen` stays that of `to`)
         for (int j = 1; j < 8 && !hit; j++) {
           float mid = from + every / 8.0;
           if (shopBehind(room, cell, s, solid, p + away * mid, is, before)) { hit = true; to = mid; } else from = mid;
         }
       }
-      before = seen;
       if (hit) {
         for (int j = 0; j < 5; j++) { // halve the step to find the place
           float mid = 0.5 * (from + to);
@@ -91,7 +91,7 @@ bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
         at = shopSeen(cell, there - along) - shopSeen(cell, there + along) > 0.06 ? there - along : there;
         break;
       }
-      from = to;
+      from = to; before = seen;
     }
   }
   c = textureGrad(shopPhotos, (cell + at) / SHEET, gx, gy).rgb;
