@@ -257,15 +257,16 @@ function wing(p, f, s) {
   cross(p, f, X(54.3, 74.2), -27, -18.1, side, rows);
   const leg = R(58.3, 73.9, -58.8, -27), gx = X(58.3, 73.9), le = edges(leg);
   walls(p, f, leg, 20.9, 31.5, { courses: [25.9], sides: side });
-  for (const [z0, z1] of [[-58.7, -54.8], [-30.8, -27]]) { // a low porch beside each cross house
+  for (const [z0, z1, y] of [[-58.7, -54.8, 22.4], [-30.8, -27, 21]]) { // a low porch beside each cross house, and the ground there
     const [a, b] = X(54.9, 58.3), door = s > 0 ? a : b;
-    walls(p, f, rect(a, b, z0, z1), 21, 24.9, { teeth: false }); f.quad(SHEET, [a, Y(s > 0 ? 24.95 : 25.8), z0], [b, Y(s > 0 ? 25.8 : 24.95), z0], [b, Y(s > 0 ? 25.8 : 24.95), z1], [a, Y(s > 0 ? 24.95 : 25.8), z1], [0, 1, 0]);
-    for (const [z, k] of [[z0, -1], [z1, 1]]) f.tri(BRICK, [a, Y(24.9), z], [b, Y(24.9), z], [s > 0 ? b : a, Y(25.8), z], [0, 0, k]);
-    f.window(door, (z0 + z1) / 2, -s, 0, Y(21.3), 1.2, 2.5, { ...WINDOW, arch: 0.3, door: true, glass: DOOR, bar: DOOR, bars: [1, 0] });
+    walls(p, f, rect(a, b, z0, z1), y, y + 3.9, { teeth: false }); f.quad(SHEET, [a, Y(s > 0 ? y + 3.95 : y + 4.8), z0], [b, Y(s > 0 ? y + 4.8 : y + 3.95), z0], [b, Y(s > 0 ? y + 4.8 : y + 3.95), z1], [a, Y(s > 0 ? y + 3.95 : y + 4.8), z1], [0, 1, 0]);
+    for (const [z, k] of [[z0, -1], [z1, 1]]) f.tri(BRICK, [a, Y(y + 3.9), z], [b, Y(y + 3.9), z], [s > 0 ? b : a, Y(y + 4.8), z], [0, 0, k]);
+    f.window(door, (z0 + z1) / 2, -s, 0, Y(y + 0.3), 1.2, 2.5, { ...WINDOW, arch: 0.3, door: true, glass: DOOR, bar: DOOR, bars: [1, 0] });
   }
   const ridge = roof(f, [...gx, -58.8, -27], 'z', 31.5, 37, { gable: null });
   for (const i of side) {
-    both(le[i], 6, { t0: 0.6, t1: le[i].len - 0.6 });
+    const [low, first] = rows, step = (le[i].len - 1.2) / 6, porches = i === side[1] ? 1 : 0; // no lower windows behind these
+    pairs(f, le[i], 6 - 2 * porches, Y(low[0]), low[1], { t0: 0.6 + porches * step, t1: le[i].len - 0.6 - porches * step }); pairs(f, le[i], 6, Y(first[0]), first[1], { t0: 0.6, t1: le[i].len - 0.6 });
     for (const z of [-54.6, -48.2, -41.8, -35.4]) dormer(f, ridge, le[i].n[0] > 0 ? gx[1] - 1.7 : gx[0] + 1.7, z, ...le[i].n, 1.6, 1.8);
   }
   for (const z of [-52, -40, -30]) stack(f, (gx[0] + gx[1]) / 2 + 0.6, z, 36, 38.8);
