@@ -8,7 +8,7 @@ and a page of text for each block. **Seen** in the photos unless marked: (w) = w
 and the front that is striped red and yellow brick is plain yellow plaster.
 
 **Built since (T40):** all of Smaragden, Elyseum and Beryllen, in `src/buildings/districts/stureplatsen.js`; what is said below of the *game* was before. **Guesses there:** which cells of the curved front are yellow and which red, where its smaller
-gables and its doors are; the balconies on the plastered houses; which house is pink; the height of Elyseum's tower (23.5 m), its south and east sides; where the glazed balconies of Beryllen hang. The eaves are the city's base map's.
+gables and its doors are; the balconies on the plastered houses; which house is pink; the height of Elyseum's tower (23.5 m), its south and east sides; where the glazed balconies of Beryllen hang. The eaves are the measured ones of the map, but for the corner at Stureplatsen and the long house on Bohusgatan: there the roof edges of the city's base map, less the height of the street.
 **Not built:** the front gardens with their fences and the statue on Sten Sturegatan, and the low houses in Smaragden's yard.
 
 ## Kvarteret Smaragden, between Sten Sturegatan, Stureplatsen, Smålandsgatan, Västgötagatan and Bohusgatan

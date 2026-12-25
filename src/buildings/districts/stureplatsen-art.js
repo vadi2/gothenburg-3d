@@ -1,17 +1,18 @@
 // Pieces of front for the blocks at Stureplatsen, drawn with the pens of wall-art.js: walls in two bricks, a hood on the roof, pointed dormers, the battlements and the tower of the old power station, stacks of glazed balconies.
 
-/** Four sloping sides and a lid between two level rectangles, each [from, to along the wall, back, front in metres before it]. */
+/** Four sloping sides, a lid and an underside between two level rectangles, each [from, to along the wall, back, front in metres before it]. */
 function block({ t, at: put, ux, uy, nx, ny }, [a, b, c, d], y0, [e, f, g, h], y1) {
   const side = (du, dn, inset, p) => { const H = y1 - y0, l = Math.hypot(H, inset), k = H / l; t.setNormal((ux * du + nx * dn) * k, inset / l, -(uy * du + ny * dn) * k); for (const q of p) put(...q); t.quad(); };
   side(0, 1, d - h, [[a, y0, d], [b, y0, d], [f, y1, h], [e, y1, h]]); side(1, 0, b - f, [[b, y0, d], [b, y0, c], [f, y1, g], [f, y1, h]]);
   side(0, -1, g - c, [[b, y0, c], [a, y0, c], [e, y1, g], [f, y1, g]]); side(-1, 0, e - a, [[a, y0, c], [a, y0, d], [e, y1, h], [e, y1, g]]);
   t.setNormal(0, 1, 0); for (const q of [[e, y1, h], [f, y1, h], [f, y1, g], [e, y1, g]]) put(...q); t.quad();
+  t.setNormal(0, -1, 0); for (const q of [[a, y0, c], [b, y0, c], [b, y0, d], [a, y0, d]]) put(...q); t.quad();
 }
 const upright = (pens, r, y0, y1) => block(pens, r, y0, r, y1);
 
 export const STURE = {
   /** A wall in two bricks on a foot of granite: `cells`, a letter for each part of its length, `y` yellow or `r` red, with a pair of windows on every floor; the ground floor of the red ones is striped.
-   * `bays`: [middle, width], framed by strips of stone; `doors`: the cells with an arched door instead of windows on the ground floor. */
+   * `bays`: [first cell, how many], framed by strips of stone; `doors`: the cells with an arched door instead of windows on the ground floor. */
   twotone({ paint, brick, plaster, box, flat, pane, quad }, { cells, yellow, red, stone, granite, frame, bays = [], doors = [] }, { L, eaves, floors }) {
     const y0 = 1, fh = (eaves - y0 - 0.9) / floors, w = L / cells.length;
     paint(granite); box(0, L, -1, y0, 0.12); plaster(granite); flat(0, L, -1, y0 - 0.02, 0.13); brick(yellow); flat(0, L, y0, eaves, 0.02);
@@ -29,7 +30,7 @@ export const STURE = {
     });
     for (const i of doors) STURE.archway({ paint, flat, quad }, (i + 0.5) * w, granite, frame);
     paint(stone); box(0, L, y0 + fh - 0.14, y0 + fh + 0.2, 0.16);
-    for (const [m, wide] of bays) for (const s of [-1, 1]) { const u = m + (s * wide) / 2; box(u - 0.28, u + 0.28, y0 + fh + 0.2, eaves - 0.3, 0.24); box(u - 0.36, u + 0.36, eaves - 1.5, eaves - 1.1, 0.34); }
+    for (const [first, n] of bays) for (const e of [first, first + n]) { const u = Math.max(0.36, e * w); box(u - 0.28, u + 0.28, y0 + fh + 0.2, eaves - 0.3, 0.24); box(u - 0.36, u + 0.36, eaves - 1.5, eaves - 1.1, 0.34); }
   },
   /** An arched doorway in a surround of stone, for `twotone`. */
   archway({ paint, flat, quad }, m, stone, wood) {
@@ -41,7 +42,7 @@ export const STURE = {
   hoodroof(pens, { hex, glass, m, w, run, back, rise }, { eaves }) {
     const c = -back - run / 2, r = 1.25, y = eaves + rise, lantern = [m - r, m + r, c - r, c + r];
     pens.paint(hex); block(pens, [m - w / 2, m + w / 2, -back - run, -back], eaves - 0.2, lantern, y);
-    pens.paint(glass); upright(pens, lantern, y, y + 1.2); pens.paint(hex); for (const [a, b] of [[-r, -0.85], [-0.2, 0.2], [0.85, r]]) upright(pens, [m + a, m + b, c - r - 0.04, c + r + 0.04], y, y + 1.2);
+    pens.paint(glass); upright(pens, lantern, y, y + 1.2); pens.paint(hex); for (const u of [m - r - 0.05, m - 0.2, m + r - 0.35]) for (const o of [c - r - 0.05, c + r - 0.35]) upright(pens, [u, u + 0.4, o, o + 0.4], y, y + 1.2);
     upright(pens, [m - r - 0.6, m + r + 0.6, c - r - 0.6, c + r + 0.6], y + 1.2, y + 1.42);
   },
   /** A low roof of sheet standing on a flat one, its middle at `m`, `w` wide, from `back` metres in from the wall on `deep` metres, `y` above the edge; `tip`: up to a point instead of a ridge. */
@@ -66,10 +67,10 @@ export const STURE = {
     const room = w - 2 * k - 0.4;
     for (let i = 0; i < n; i++) for (let j = 0; j < per; j++) { const u = i * w + k + 0.2 + ((j + 0.5) * room) / per, h = room / per / 2 - 0.1; paint(stone); flat(u - h - 0.07, u + h + 0.07, low + 0.3, eaves - 1.1, 0.03); pane(u - h, u + h, low + 0.4, eaves - 1.2, 0.045); }
   },
-  /** One side of a square tower: its corners end as short piers `up` metres higher, between them the edge is a low arch; below it a ring of stone round a small window and a crescent of copper. */
-  watchtower(pens, { hex, stone, copper, up = 1.3 }, { L, eaves }) {
-    const { t, at: put, nx, ny, brick, paint, flat, quad, pane } = pens, N = 10, k = 1.25, m = L / 2, y = eaves - 2.7, P = (r, i, n = 16) => [m + Math.cos((2 * Math.PI * i) / n) * r, y + Math.sin((2 * Math.PI * i) / n) * r];
-    for (const s of [0, L - k]) { brick(hex); flat(s, s + k, eaves - 6, eaves, 0.14); paint(hex); upright(pens, [s, s + k, -1.1, 0.14], eaves, eaves + up); paint(copper); upright(pens, [s - 0.08, s + k + 0.08, -1.18, 0.22], eaves + up, eaves + up + 0.14); }
+  /** One side of a square tower: its corners end as short piers `up` metres higher, between them the edge is a low arch; below it a ring of stone round a small window and a crescent of copper; `low`: one more window further down. */
+  watchtower(pens, { hex, stone, copper, up = 1.3, low }, { L, eaves }) {
+    const { t, at: put, nx, ny, brick, paint, flat, box, quad, pane } = pens, N = 10, k = 1.25, m = L / 2, y = eaves - 2.7, P = (r, i, n = 16) => [m + Math.cos((2 * Math.PI * i) / n) * r, y + Math.sin((2 * Math.PI * i) / n) * r];
+    for (const s of [0, L - k]) { paint(hex); box(s, s + k, eaves - 6, eaves, 0.13); brick(hex); flat(s, s + k, eaves - 6, eaves, 0.14); paint(hex); upright(pens, [s, s + k, -1.1, 0.14], eaves, eaves + up); paint(copper); upright(pens, [s - 0.08, s + k + 0.08, -1.18, 0.22], eaves + up, eaves + up + 0.14); }
     const arch = (i) => { const u = k + ((L - 2 * k) * i) / N; return [u, eaves + 0.25 + Math.sin((Math.PI * i) / N) * 0.85]; };
     paint(stone);
     for (let i = 0; i < N; i++) {
@@ -80,7 +81,7 @@ export const STURE = {
     for (let i = 0; i < 16; i++) quad([P(0.62, i), P(1.15, i), P(1.15, i + 1), P(0.62, i + 1)], 0.09);
     paint('#33393d'); for (let i = 0; i < 4; i++) quad([P(0.62, 8 - i), P(0.62, i), P(0.62, i + 1), P(0.62, 7 - i)], 0.05); for (let i = 0; i < 4; i++) quad([P(0.62, 9 + i), P(0.62, 15 - i), P(0.62, 16 - i), P(0.62, 8 + i)], 0.05);
     paint(copper); const c = (i, h) => [m + ((i / 4) - 1) * 1.5, y - 2.5 + Math.sin((Math.PI * i) / 8) * h]; for (let i = 0; i < 8; i++) quad([[c(i, 0)[0], y - 2.5], [c(i + 1, 0)[0], y - 2.5], c(i + 1, 0.8), c(i, 0.8)], 0.1);
-    for (const [u, v, h] of [[m - 0.5, eaves - 7.4, 0.5], [m + 0.7, eaves - 7.9, 0.5], [m, eaves - 11.5, 1.7]]) { paint(stone); flat(u - 0.32, u + 0.32, v - 0.12, v + h + 0.12, 0.03); pane(u - 0.2, u + 0.2, v, v + h, 0.045); }
+    for (const [u, v, h] of [[m - 0.5, eaves - 7.4, 0.5], [m + 0.7, eaves - 7.9, 0.5], ...(low ? [[m, eaves - 11.5, 1.7]] : [])]) { paint(stone); flat(u - 0.32, u + 0.32, v - 0.12, v + h + 0.12, 0.03); pane(u - 0.2, u + 0.2, v, v + h, 0.045); }
   },
   /** Glazed balconies one above the other from floor `from` up, a stack `w` wide at each middle in `at`; `hues`: the colours their fronts take in turn. */
   glassbays({ paint, box, flat, pane }, { at, w, frame, hues, from = 0, out = 1.3 }, { eaves, floors }) {
