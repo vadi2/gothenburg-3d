@@ -6,6 +6,10 @@ import { settleHouses } from './settle.js';
 const RED = '#cd8672'; // tiles as an air photo shows them: the map's colours are darkened in the game
 const BLOCK = { style: LAMELLA, walls: ['#85523f', '#7d4d3e'], brick: 1, roof: 'gabled', tiles: 1, balcony: { cols: ['#857d70'], every: 4, min: 9 } };
 
+// The hall of the school's gym rises out of the low rooms round it: how far, from the length of its shadow in the aerial photo of 2025. A box of walls, and one just inside it for the roof.
+const hall = (d, walls, skin) => ({ at: [1076 + d, 1818.6 + d / 3, 1084.7 - d / 3, 1813.8 + d, 1093.5 - d, 1826.7 - d / 3, 1084.5 + d / 3, 1831.9 - d], walls, skin });
+const HALL = [hall(0, 2.8, 'straw'), hall(0.12, 2.9, 'steel')];
+
 export const LOOKS = {
   // Nos. 23 to 25, 1934: pale render over a grey floor of shops, black balconies.
   eklaPlaster: { style: LAMELLA, walls: ['#d6d6c3'], roof: 'flat', cap: '#45403d', board: 0.3, foot: [3.7, '#8b8e8c'], balcony: { cols: ['#303234'], every: 3, min: 9 } },
@@ -35,7 +39,7 @@ export const LOOKS = {
   brodhen: { style: LAMELLA, felt: '#93807a', walls: ['#ab9a76'], brick: 1, roof: 'hipped', plain: 1 },
   pumpStation: { style: LAMELLA, felt: RED, walls: ['#ad9668'], brick: 1, roof: 'hipped', pitch: 0.7, hall: 1, plain: 1 },
   // Johannebergsskolan, 1950.
-  johaGym: { style: LAMELLA, walls: ['#b59a6d'], brick: 1, roof: 'flat', cap: '#4b5054', deck: ['#7b8084'], plain: 1, noPlant: 1 }, // the school's gym
+  johaGym: { style: LAMELLA, walls: ['#b59a6d'], brick: 1, roof: 'flat', cap: '#4b5054', deck: ['#7b8084'], plain: 1, noPlant: 1, works: HALL }, // the school's gym
   johaSchool: { style: LAMELLA, felt: RED, walls: ['#b59a6d'], brick: 1, roof: 'gabled', plain: 1 },
   johaSchoolCorner: { style: LAMELLA, felt: RED, walls: ['#b59a6d'], brick: 1, roof: 'gabled', bend: 1, plain: 1 },
   // Student homes in a ring round the water tower: brown-red brick under dark grey sheet.

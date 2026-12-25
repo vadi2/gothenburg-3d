@@ -39,7 +39,7 @@ const SMALL_FENCES = [[3, [[SMALL[0], SMALL[1]], [SMALL[2], SMALL[3]]]], [1.1, [
 
 /** Bicycle stands, [x, z, rot, how full], along the middle of the bed, and benches, [x, z, rot]: for doors.js. */
 export const SCHOOL_STANDS = [0, 1, 2, 3, 4].map((i) => [1040 + 1.13 * i, 1855.6 + 1.85 * i, 2.117, [0.8, 1, 0.8, 0.6, 1][i]]);
-export const SCHOOL_BENCHES = [[1069, 1831], [1058, 1838.3], [1053.1, 1841.7], [1047.7, 1845.3]].map(([x, z]) => [x, z, 0.59]);
+export const SCHOOL_BENCHES = [[1069, 1831], [1058, 1838.3], [1053.1, 1841.7], [1049.2, 1844.3]].map(([x, z]) => [x, z, 0.59]);
 
 /** The yard as places for placePlay(). */
 export const johannebergYard = (ctx) => [{ x: 1028, z: 1852, r: 14, edge: [], things: onGround(ctx, THINGS) }, ...FENCES.map((f) => fencePlace(1065.9, 1845.1, 17, f)), ...SMALL_FENCES.map((f) => fencePlace(1033, 1845.8, 12, f))];

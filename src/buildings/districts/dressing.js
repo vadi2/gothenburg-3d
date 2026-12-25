@@ -161,15 +161,17 @@ const [u0, u1, v0, v1, tl, te] = rows ? [k * 1.35, (k + 1) * 1.35, H, 2 * H, wid
   }
   if (d.slats && L > 18) {
     const free = [door ? (door - 2) * bw : L, door ? (door + 1) * bw : L], top = cell - 0.3;
-    for (const [a, c] of [[0.4, free[0]], [free[1], L - 0.4]]) {
+    const cuts = [0, ...mapped.flatMap((o) => [o.s0, o.s1]), 1]; // beside the doors of the map
+    // Over such a door they begin above its canopy.
+    const runs = d.sock ? cuts.slice(1).map((s, i) => [Math.max(0.4, cuts[i] * L), Math.min(L - 0.4, s * L), i % 2 ? mapped[(i - 1) / 2].rise + Math.min(2.72, mapped[(i - 1) / 2].storey * 0.92 + 0.09) + 0.15 : 0.05]) : [[0.4, free[0], 0.05], [free[1], L - 0.4, 0.05]];
+    for (const [a, c, low] of runs) {
       if (c - a < 1) continue;
-      paint('#2c3330'); flat(a, c, 0.05, top, 0.02);
+      paint('#2c3330'); flat(a, c, low, top, 0.02);
       paint(d.slats);
-      for (let u = a + 0.1, n = Math.floor((c - a) / 0.42), i = 0; i < n; i++) flat(u + i * 0.42, u + i * 0.42 + 0.15, 0.05, top, 0.1);
+      for (let u = a + 0.1, n = Math.floor((c - a) / 0.42), i = 0; i < n; i++) flat(u + i * 0.42, u + i * 0.42 + 0.15, low, top, 0.1);
       flat(a, c, top - 0.02, top + 0.14, 0.12);
     }
     // `sock`: brick below them, down to the ground, beside the doors of the map.
-    const cuts = [0, ...mapped.flatMap((o) => [o.s0, o.s1]), 1];
     for (let i = 0; d.sock && i < cuts.length; i += 2) {
       const low = [cuts[i], cuts[i + 1]].map((s) => ground(s) - 0.4), [a, c] = [cuts[i] * L, cuts[i + 1] * L];
       closed(); t.setColor(cap.set(d.sock)); t.setNormal(nx, 0, nz);

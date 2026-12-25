@@ -56,5 +56,5 @@ export function restaurant(p, f, e) {
     for (const s of [-1, 1]) f.tri(GREY, c(s, front, y0), c(s, front, top), c(s, back, y1), side(s));
     const m = at(e, T(t), front); f.block(...m, ...e.n, 2 * H + 0.1, top - 0.08, top + 0.06, 0.1, GREY); f.block(...m, ...e.n, 2 * H + 0.1, y0 - 0.05, y0 + 0.12, 0.1, GREY); for (const s of [-1, 1]) f.block(...at(e, T(t + s * H), front), ...e.n, 0.1, y0, top, 0.09, WHITE);
   }
-  f.quad(PAVED, ...[[0, 0.1], [LEN, 0.1], [LEN, 1.6], [0, 1.6]].map(([t, d]) => { const [x, z] = at(e, T(t), d); return [x, p.ground(x, z) + 0.03, z]; }), up);
+  for (let k = 0; k < 24; k++) f.quad(PAVED, ...[[k, 0.1], [k + 1, 0.1], [k + 1, 1.6], [k, 1.6]].map(([i, d]) => [(i * LEN) / 24, d]).map(([t, d]) => { const [x, z] = at(e, T(t), d); return [x, p.ground(x, z) + 0.08, z]; }), up); // over the asphalt, which lies 0.055 above the ground
 }

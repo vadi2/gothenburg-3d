@@ -59,13 +59,14 @@ doors in the third and the last one, a grey eave, six wedge-shaped lanterns of g
 
 **The school of architecture** (578,2155), from the owner's photograph. Upright windows close together in even rows, a thin row under the copper, dark brick under the green slats. The dark slanted awnings on its eastern side are left out.
 
+Behind Kårhuset the map has a house at 476,1998. It is an open white frame, 25 m by 7 m in five bays. **Read off its shadow:** 6 m high. **Assumed:** where its posts stand.
+The tall houses at 730,2740 have rows of solar panels, the two northern wings plants.
+
 # Johannebergsskolan's yard
 
 `src/yards/johannebergsskolan-yard.js`, from the aerial photo of 2025, to about half a metre. **Seen.** A green ball court of 20 by 11 m, a small one of 12 by 4 m where the base map still has a shed, curved walls with places inside them, a long planted bed with bicycles in the
 middle, benches, two frames with swings on grey ground in the west. **Assumed:** how high the fences are (3 m behind the goals, 1.1 m along the sides), where one walks through them, the lines on the large court, which shrubs grow in the bed, that the frames are swings.
-
-Behind Kårhuset the map has a house at 476,1998. It is an open white frame, 25 m by 7 m in five bays. **Read off its shadow:** 6 m high. **Assumed:** where its posts stand.
-The tall houses at 730,2740 have rows of solar panels, the two northern wings plants.
+**The gym** (1081,1825): low rooms round a hall that rises about 2.8 m over them, from the length of its shadow.
 
 # The old hospital, the water tower and the campus houses round them
 

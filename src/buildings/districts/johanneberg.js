@@ -27,7 +27,7 @@ export const LOOKS = {
   joShops: rounded(row('#d6d0c1', '#6b5144', { foot: [4, '#8d8a84'] })),
   joSandRound: rounded(row('#b9a987', '#cfc4a5')),
   // Fribergsgatan and Meijerbergsgatan: tiles from end to end, with a hip where the row ends.
-  joCreamTiled: tiled('#d9d0b8', '#ddd3b4'), joWhiteTiled: tiled('#dcd8cc', '#d8d3c5'), joSandTiled: tiled('#b9a987', '#cfc4a5'), joRoundTiled: rounded(tiled('#dcd8cc', '#d8d3c5')),
+  joCreamTiled: tiled('#d9d0b8', '#ddd3b4'), joWhiteTiled: tiled('#dcd8cc', '#d8d3c5'), joRedTiled: tiled('#dedbd2', '#a03f35'), joSandTiled: tiled('#b9a987', '#cfc4a5'), joRoundTiled: rounded(tiled('#dcd8cc', '#d8d3c5')),
   // Eklandagatan 59, 2010s: three point houses in off-white over two floors of dark slate, with white balconies.
   joPoint: { style: LAMELLA, walls: ['#dfe0da'], roof: 'flat', cap: '#d5d8d4', felt: '#8b8e8e', fresh: 1, foot: [7, '#5a5d5f'], balcony: { cols: ['#e3e8e5'], every: 2, min: 9, round: 1 } },
   // Olof Rudbecksgatan, 1942 to 1944: the same render under saddle roofs.
@@ -48,7 +48,7 @@ const HOUSES = [
   // Rosensköldsgatan and Palmstedtsgatan.
   [919, 1905, 'joCream', 0, 0, '#bf7c71', 7], [919, 1949, 'joCream', 0, 0, '#ae876c', 7], [919, 1971, 'joCream', 0, 0, '#c39590', 7], [919, 1993, 'joPink', 0, 0, '#bc837e', 7], [919, 2014, 'joPink', 0, 0, '#bc807c', 7], [919, 2036, 'joCream', 0, 0, '#c18782', 7], [862, 1912, 'joCream', 0, 0, '#8f6658', 7],
   // Spaldingsgatan.
-  [975, 1989, 'joRed', 0, 0, '#bc887b', 7], [975, 2009, 'joWhite', 0, 0, '#c08f8d', 7], [976, 2029, 'joCream', 0, 0, '#7f9093', 7], [976, 2049, 'joRed', 0, 0, '#cb7d6c', 7], [976, 2096, 'joWhite', 0, 0, '#8d8182', 8], [976, 2130, 'joCream', 0, 0, '#d1d8ca', 8], [976, 2152, 'joWhite', 0, 0, '#c27c72', 8],
+  [975, 1989, 'joRed', 0, 0, '#bc887b', 7], [975, 2009, 'joWhite', 0, 0, '#c08f8d', 7], [976, 2029, 'joCream', 0, 0, '#7f9093', 7], [976, 2049, 'joRedTiled', 0, 0, '#cf6a50', 7], [976, 2096, 'joWhite', 0, 0, '#8d8182', 8], [976, 2130, 'joCream', 0, 0, '#d1d8ca', 8], [976, 2152, 'joWhite', 0, 0, '#c27c72', 8],
   // Örnehufvudsgatan.
   [1032, 2084, 'joRose', 0, 0, '#798e90', 7], [1033, 2107, 'joCream', 0, 0, '#738d90', 7], [1032, 2129, 'joPink', 0, 0, '#bd7f6c', 7], [1032, 2151, 'joCream', 0, 0, '#bc786e', 7], [1032, 2187, 'joOrange', 0, 0, '#b37b6e', 7], [1032, 2207, 'joOrange', 0, 0, '#b86f65', 7], [1032, 2228, 'joCream', 0, 0, '#c17269', 7], [1032, 2248, 'joWhite', 0, 0, '#c17168', 7], [1032, 2268, 'joCream', 0, 0, '#bc746c', 7],
   // von Gerdesgatan.
