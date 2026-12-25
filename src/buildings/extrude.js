@@ -570,7 +570,7 @@ export const extruder = {
         }
       }
 
-      // ---- balconies: stacks of them along the sunny long side of post-war blocks
+      // ---- balconies: stacks of them along the sunny long side of post-war blocks (`balconiesOf` in shops/house.js keeps shops from under them: change both)
       if (sunny.sides.length) {
         const r = outer, n = r.length, fh = eaves / floors, own = look?.balcony, every = own?.every ?? (j < 0.5 ? 3 : 4);
         col.set(look?.rail ?? BALCONY[Math.floor(j3 * BALCONY.length)]);
