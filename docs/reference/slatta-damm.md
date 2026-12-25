@@ -101,6 +101,8 @@ Off the city's aerial photo of 2025, in `src/buildings/districts/slatta-damm-wor
 
 **The yard west of -1250,-2449** (`src/yards/slatta-damm-works-yard.js`): 22 cars on bare ground along the fence, in a block in the middle and in the angle south of the hall, three containers and two skips stand where the photo shows them; those by the hall's south wall about 2 m further out, and a 23rd is left out, because the game has a door there. A photo is one day; what lies in the heaps by the fence is a guess. The game invents nothing more there.
 
+**The yards between Tuvevägen and the works east of it**, x -1224 to -1088, z -2505 to -2455 (same file): 58 cars in rows, three boxes of lorries, timber at -1144,-2471 and pale stacks along the eastern hall. Left out: three red lifting machines at -1205,-2467.
+
 **In the lawn at -2204,-2662:** a round paved place 7.6 m across, a planted ring in the south and west, a clipped hedge in the north-east, stepping stones to the house. Made. There is no house at -1706,-2731: the map's box is taken away.
 
 The three houses at -1868,-2470, -1879,-2454 and -1861,-2486 look sunk into the slope. Their eaves are surveyed, above the sea; the photo shows level ground cut into the slope round them, which the ground of the game does not have.

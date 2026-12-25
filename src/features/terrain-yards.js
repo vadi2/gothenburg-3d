@@ -179,7 +179,7 @@ function* place(ctx) {
   };
 
   for (const [kind, x, z, rot, tint = [1, 1, 1]] of GOODS) out[kind].push({ x, z, rot, level: 0, tall: 1, tint });
-  const seen = (x, z) => x > SEEN[0] && x < SEEN[2] && z > SEEN[1] && z < SEEN[3]; // a photo says what stands there
+  const seen = (x, z) => SEEN.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1); // a photo says what stands there
   for (const yard of yards) {
     const rings = yard.r.map((r) => flatToXZArray(r)), ring = rings[0], b = ringBounds(ring), site = isPort(yard) ? 2 : yard.c === 'construction' ? 1 : 0;
     let long = 0, rot = 0;
