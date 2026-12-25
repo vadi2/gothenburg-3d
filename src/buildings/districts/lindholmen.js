@@ -102,7 +102,7 @@ const HOUSES = [
   [-1204, 309, 'yardBrick', 13],
   // Karlastaden and the office next to it: photos from Ramberget and Slottsberget of 2024 and 2025, reference only; the hotel is in features/landmarks/karlatornet-hotel.js
   [-1569, 319, 'karlaBrick', 9.2, 1], [-1600, 345, 'karlaPlant', 6, 1], [-1469, 425, 'alleOffice', 22, 1], [-1473, 406, 'alleStair', 25, 1], [-1520, 390, 'alleHall', 8.5, 1],
-  [-1755, 190, 'alleDark', 21, 1], [-1757, 160, 'alleDark', 18.4, 1], [-1723, 147, 'allePavilion', 3.8, 1],
+  [-1731, 189, 'alleDark', 21, 1], [-1757, 160, 'alleDark', 18.4, 1], [-1723, 147, 'allePavilion', 3.8, 1],
   [-1785, 240, 'capellaBlack', 57.1, 1], [-1822, 245, 'capellaPale', 43.3, 1], [-1800, 214, 'capellaDark', 31.3, 1], [-1798, 272, 'capellaGrey', 30.1, 1], [-1817, 228, 'capellaDark', 16.8, 1], [-1794, 255, 'capellaGarden', 8.8, 1],
   // Chalmers' campus and what is left of the yard round it
   [-1781, -54, 'campusRed'], [-1792, -77, 'campusRed'], [-1803, -101, 'campusRed'], [-1757, -124, 'campusRed'], [-1681, -102, 'campusRed'],
