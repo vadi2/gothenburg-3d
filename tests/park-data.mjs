@@ -107,6 +107,8 @@ check('No tree in the yard of the golf course', !parkedTrees && !forest.woods.so
 const inPark = ([x, y]) => x > -16100 && x < -15260 && y < -30550 && y > -31400, hedges = readLayer('park-hedges').hedges.filter(inPark).length;
 check('The labyrinth at Slottsskogsvallen is of hedges, not of fences', !readLayer('park-fences').fences.some(({ p }) => inPark(p)) && hedges >= 15, `${hedges} hedges`);
 check('Its walls are of concrete', readLayer('cemetery-walls').walls.some(({ s, p }) => s === 'concrete' && inPark(p)), 'cemetery-walls.json');
+const doubled = readLayer('plot-edges')['Änggården'].wall.filter(([, ...p]) => inPark(p)).length; // plot_edges.py leaves the park out
+check('No garden wall stands on top of them', doubled === 0, `${doubled} walls`);
 const birches = forest.trees.birch.filter((v, i, l) => i % 2 === 0 && Math.hypot(v + 16340, l[i + 1] + 30920) < 330).length;
 check('Birches stand round its basin', birches >= 12, `${birches} of them`);
 const top = (x, z) => { const here = landuse.filter((l) => !['flowerbed', 'dog_park'].includes(l.c) && on(10 * x, -10 * z, l)); return (here.findLast((l) => l.new) ?? here.at(-1))?.c; }; // what is new goes on top (pack.py); a dog park has no ground of its own

@@ -4,7 +4,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { beam, boarded, edges, rect } from './facade.js';
 
-const WHITE = paint('#e6e7e4', 'enamel'), BELLY = paint('#d3d5d1', 0), MIRROR = paint('#cdd6da', 'pane'), STEEL = paint('#cfd1ce', 0), COPPER = paint('#a3c4b4', 'copper'), LIP = paint('#86a698', 0);
+const WHITE = paint('#e6e7e4', 'enamel'), BELLY = paint('#d3d5d1', 0), MIRROR = paint('#f2f4f2', 0), STEEL = paint('#cfd1ce', 0), COPPER = paint('#a3c4b4', 'copper'), LIP = paint('#86a698', 0);
 const BOARDS = paint('#6d7a70', 0), JOINT = paint('#4d574f', 0), TRIM = paint('#dfe0da', 0), BASE = paint('#8e8d87', 'step'), TIMBER = paint('#8f7f68', 'wood'), DOOR = paint('#55625a', 'wood');
 
 // x across the white roof, down its slope to the south-east; z along it to the south-west. y = 0 is the asphalt.
