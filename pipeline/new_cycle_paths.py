@@ -1,6 +1,7 @@
 """Cycle paths that are newer than the map data of the game, or that it left out (T49).
 
 Usage: python3 -I pipeline/new_cycle_paths.py public/data/roads.json     adds them in place, then run pack.py. Running it again changes nothing.
+Since other scripts have cut some of these lines (25 December) it would add four of them twice: add a new one by hand too.
 
 Compared with OpenStreetMap on 24 December 2026: of 257 km of cycle paths only these had no path within 4 m. Lines are OpenStreetMap's (ODbL),
 in dm, cut where the game's own paths begin. Each: (OSM way, "f" and "w" as in cycle_paths.py, line).
@@ -28,12 +29,23 @@ REDRAWN = [
     ((-14245, 4486, -11654, 7232), (-14035, 4704), [-14284, 4520, -14275, 4529, -14193, 4599, -14102, 4689, -14050, 4759, -14027, 4776, -13945, 4820, -13902, 4857, -13737, 5028, -13732, 5024], 1, 35),  # Lindholmsallén
 ]
 
+# Lines that lay off the real path: (as the map has it, as it is).
+MOVED = [
+    # At Rondo, on the pavement before the hedge: along the hall there is planting, with only a stair through it (base map, aerial photos of 2023 and 2025).
+    ([15407, -11050, 15385, -11082, 15347, -11111, 15053, -11156], [15407, -11050, 15360, -11047, 15270, -11061, 15220, -11071, 15120, -11077, 15040, -11105, 14990, -11135]),
+    ([14540, -11259, 15053, -11156], [14540, -11259, 14990, -11135]),  # Lisebergsallén, which ends there
+]
+
 
 def add(segments):
-    """Returns how many paths were added and how many were redrawn."""
+    """Returns how many paths were added and how many were redrawn or moved."""
     have, redrawn = {tuple(s["p"]) for s in segments}, 0
     new = [{"t": "road", "c": "cycleway", "p": p, "w": w, **({"f": f} if f else {})} for _, f, w, p in PATHS if tuple(p) not in have]
     for s in segments:
+        for old, line in MOVED:
+            if s["p"][-len(old):] == old:
+                s["p"][-len(old):] = line
+                redrawn += 1
         for ends, last, line, f, w in REDRAWN:
             if s.get("c") == "path" and (*s["p"][:2], *s["p"][-2:]) == ends:
                 at = next(i for i in range(0, len(s["p"]), 2) if tuple(s["p"][i:i + 2]) == last)

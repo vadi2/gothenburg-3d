@@ -370,7 +370,7 @@ try {
       if (s.t !== 'road' || s.tu || s.lv || ['motorway', 'trunk', 'steps'].includes(s.c)) continue;
       const i = Math.min(2 * Math.floor(s.p.length / 4), s.p.length - 4), x = (s.p[i] + s.p[i + 2]) / 20, z = -(s.p[i + 1] + s.p[i + 3]) / 20;
       const on = (px, pz) => ctx.bridges.heightOn(s, px, pz) ?? ctx.groundAt(px, pz);
-      if (on(x, z) - ctx.groundAt(x, z) < 1 && ctx.heightAt(x, z, Infinity) - on(x, z) < 1.3) continue;
+      if (on(x, z) - ctx.groundAt(x, z) < 0.7 && ctx.heightAt(x, z, Infinity) - on(x, z) < 1.3) continue;
       window.__game.land(x, z);
       const p = ctx.player.position;
       landed++;

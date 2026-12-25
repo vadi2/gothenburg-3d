@@ -157,3 +157,4 @@ them cycle paths. It stands open now where someone passes below with 2 m of room
 the deck kept its full thickness of 14 to 19 cm above the ground up to its last metre, while a path on the ground lies 8 cm up; a river
 bridge rested on a smoothed ground, up to 13 cm off the real one; and the deck went on as a level floor for 2 to 3 m past its end, over
 ground that falls away.
+- **Rondo, Liseberg's northern entrance (1520, 1107)**, aerial photos of 2023 and 2025 (CC0) and the base map: bikes pass on the pavement of Örgrytevägen, before the hedge. Along the hall lies planting 2 to 4 m deep, with a stair at (1516, 1110) as the only way through; OpenStreetMap draws the cycle path there.
