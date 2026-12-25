@@ -59,7 +59,6 @@ export const LOOKS = {
   slopeHut: { style: LAMELLA, plain: 1, roof: 'flat', walls: ['#b9b2a4'], felt: '#6b5d50' },
   // Larger houses among the villas.
   slopeLowWhite: block('#e2e2de', BROWN, { roof: 'hipped' }),
-  slopeTwins: block('#e3e3df', '#b3aca2'),
   slopeSchool: { style: LAMELLA, walls: ['#cfd2d0'], roof: 'flat', felt: DARK, cap: DARK, plain: 1 },
   // Two stores of the mill: yellow brick under pale sheet.
   worksYellowSheet: works('#a59676', { roof: 'hipped', sheet: '#8b9295' }),
@@ -125,7 +124,6 @@ const HOUSES = [
   [1266, 2498, 'slopeBlackOrangeGambrel'],
   [1445, 2311, 'slopeBlackDark'], [1243, 2440, 'slopeBlackDark'], [1311, 2546, 'slopeBlackDark'],
   [1241, 1807, 'slopeLowWhite'],
-  [1408, 1995, 'slopeTwins'], [1399, 1964, 'slopeTwins'],
   [989, 2598, 'slopeSchool'],
   [1910, 2233, 'worksYellowSheet'], [1905, 2246, 'worksYellowSheet'],
   [1894, 2106, 'worksVilla'],

@@ -47,6 +47,7 @@ import * as hagen from './hagen.js';
 import * as klippanNew from './klippan-new.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
+import * as grimmeredFloors from './grimmered-floors.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as guldhedenSingles from './guldheden-singles.js';
@@ -72,6 +73,8 @@ import * as landalaTown from './landala-town.js';
 import * as jattesten from './jattesten.js';
 import * as johanneberg from './johanneberg.js';
 import * as krokslattNorth from './krokslatt-north.js';
+import * as krokslattNorthHomes from './krokslatt-north-homes.js';
+import * as krokslattNorthRoofs from './krokslatt-north-roofs.js';
 import * as johannebergNorth from './johanneberg-north.js';
 import * as johannebergRoofs from './johanneberg-roofs.js';
 import * as krokslatt from './krokslatt.js';
@@ -207,6 +210,7 @@ const DISTRICTS = [
   hangmattan,
   egnahem,
   krokslattNorth,
+  krokslattNorthHomes,
   eklandagatan,
   eriksberg,
   eriksbergDocks,
@@ -234,6 +238,7 @@ const DISTRICTS = [
   slattaDammVillas, // likewise, and it gives the villas their walls
   grimmeredAnnexes,
   grimmeredSolar,
+  grimmeredFloors,
   gubbero,
   guldheden,
   guldhedenSingles,
@@ -313,6 +318,7 @@ const DISTRICTS = [
   rosendal,
   sahlgrenskaSouth,
   sandarna,
+  krokslattNorthRoofs, // only roofs, after the tables with the walls
   skarPairs, // only ridges and sloping ends
   skarLate,
   skarShallow,
