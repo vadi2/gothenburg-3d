@@ -43,7 +43,7 @@ STRIPS = {
     # the two long houses and their stores right behind that strip (T43)
     "scholandersgatan": ((-2010, 2712, -1920, 2770), {"WEST": 144700, "EAST": 146700, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
     # Gulmårevägen's northern half, the villas west of it and the long house by the wood (T73)
-    "gulmarevagen": ((-1920, 2712, -1335, 3000), {"WEST": 144700, "EAST": 146700, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401900}),
+    "gulmarevagen": ((-1920, 2712, -1335, 3004), {"WEST": 144700, "EAST": 146700, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401900}),
     # the works between Tuvevägen and x -1000, behind the building market of tuve_edge.py (T73)
     "tuveworks": ((-1335, 2642, -1000, 3004), {"WEST": 145400, "EAST": 147100, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401900}),
     # both sides of Tuvevägen farther north: villas on the hill in the west, works along the road and in the east (T73)
