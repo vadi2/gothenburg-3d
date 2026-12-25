@@ -1,11 +1,17 @@
 """The parking bays of the car parks east of Kålltorp and Torpa, which no map has, and how full they are: into bays.json and car-park-fill.json (T56).
 
 Usage: python3 -I pipeline/torpa_bays.py [DATA_DIR]    (default: public/data; after bays.py and car_park_fill.py; it only adds what is missing: after a change in ROWS take the old lines out first)
+The map has lanes in some of them (parking_aisle in roads.json), and there the game lays bays of its own along both sides (src/traffic/parked.js) in place of these. Such a lane gets the share of cars
+counted in the rows beside it.
 Source: the city's aerial photo of 2025 (Ortofoto, CC0): the rows read by eye to about half a metre, the cars in them counted. The asphalt is in asphalt_yards.py.
 """
 import json, math, pathlib, sys
 
+from shapely.geometry import LineString, Point
+
 LONG, WIDE = 48, 25  # dm: a bay
+LEAST = 3  # bays beside a lane, to go by
+BESIDE = 8.5  # m from the middle of a lane to the middle of the bays that are driven into from it, at most
 # Middle of the first and of the last bay (m, x east and z south), number of bays, how many have a car; then which way the bays point, in degrees from east to north, if they are not square to the row
 ROWS = [
     # the large car park in Torpa
@@ -30,6 +36,18 @@ ROWS = [
 ]
 
 
+def lanes(out):
+    """The lanes between these rows, with the share of cars in the bays beside each."""
+    middles = [(Point(x0 + (x1 - x0) * k / (n - 1), -z0 - (z1 - z0) * k / (n - 1)), cars / n) for x0, z0, x1, z1, n, cars, *_ in ROWS for k in range(n)]
+    for s in json.loads((pathlib.Path(out) / "roads.json").read_text())["segments"]:
+        p = s["p"]
+        if s.get("sc") == "parking_aisle" and p[0] > 36000:
+            lane = LineString([(x / 10, y / 10) for x, y in zip(p[::2], p[1::2])])
+            beside = [share for middle, share in middles if lane.distance(middle) < BESIDE]
+            if len(beside) >= LEAST:
+                yield [*p[:2], *p[-2:], round(100 * sum(beside) / len(beside))]
+
+
 def main(out="public/data"):
     bays, fill = [], []
     for x0, z0, x1, z1, n, cars, *turn in ROWS:
@@ -37,6 +55,7 @@ def main(out="public/data"):
         square = (math.degrees(math.atan2(z0 - z1, x1 - x0)) + 90) % 180
         bays.append([*ends, n, LONG, WIDE, round(turn[0] if turn else square, 1)])
         fill.append([*ends, round(100 * cars / n)])
+    fill += lanes(out)
     for name, new in (("bays", bays), ("car-park-fill", fill)):
         path = pathlib.Path(out) / f"{name}.json"
         text = path.read_text()
