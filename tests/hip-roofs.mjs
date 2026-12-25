@@ -63,6 +63,7 @@ settleHeights({ stats: {} }, buildings);
 const { stats } = extruder.build({ THREE, heightAt: () => 0, stats: {} }, buildings, new Map(), []);
 // A block round its yard has one hipped roof; cut into its houses, each has a piece that runs on over the next one (`joined` in suburbs.js). Both slope up to a ridge.
 const sloping = stats.hippedRoofs + stats.joinedRoofs;
-check(sloping > 2150, `${sloping} houses with a sloping roof over a bent outline (at least 2150): ${stats.hippedRoofs} hipped, ${stats.joinedRoofs} that run on over the next house`);
+check(sloping > 2167, `${sloping} houses with a sloping roof over a bent outline (at least 2167): ${stats.hippedRoofs} hipped, ${stats.joinedRoofs} that run on over the next house`);
+check(stats.joinedRoofs > 299, `${stats.joinedRoofs} of them run on over the next house (at least 299)`); // a block that is cut must not hide that these get lost
 check(stats.roofsWithDeck <= DECKS, `${stats.roofsWithDeck} with a sloping foot round a flat deck (at most ${DECKS})`);
 process.exit(bad ? 1 : 0);
