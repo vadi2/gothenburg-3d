@@ -19,8 +19,8 @@ printed pages 242 to 246 (its text and black-and-white photos, used as reference
 
 ## Measured by the city's survey
 
-- **Where the doors are.** The survey (Baskarta, CC0) has the stairs of buildings, 104 of them at the long walls of these homes: about 75 homes in front, 32 behind. `pipeline/anggarden_stairs.py` reads them, and the door stands
-  in the window bay nearest to its stair, so up to 1.5 m off. Behind the southern corner row every house has two or three.
+- **Where the doors are.** The survey (Baskarta, CC0) has the stairs of buildings, 104 of them at the long walls of these homes: 76 in front, for 72 homes, and 28 behind, for 21. `pipeline/anggarden_stairs.py` reads them, and the door stands
+  in the window bay nearest to its stair, so up to 1.8 m off. Of two stairs in front of one home, one within half a metre of the neighbour's wall is not used. Behind the southern corner row four houses have two or three.
 
 ## Written or seen in the conservation programme
 
