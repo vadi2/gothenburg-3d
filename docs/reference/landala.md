@@ -20,7 +20,7 @@ Göteborg 01, 04", "Aschebergsgatan 53-59", "Landalagatan - Aschebergsgatan", "L
 | Övre Besvärsgatan | nearly black brick, brown balconies, concrete stairwells | tiles, low |
 | Landala kapell, 1885 | red boards laid flat, white pointed windows, a slate tower with a thin spire | pantiles |
 | Fjäderborgen | a foot of boulders, grey-green boards with blue fields | sheet with a white edge |
-| The old Holtermanska hospital, 1894 | yellow render with red brick | pale sheet |
+| The old Holtermanska hospital, late 1800s | yellow brick with bands, pointed blind arches and cornices of red brick, on boulders | mansard of pale sheet |
 
 | Aschebergsgatan 23 to 31 and Föreningsgatan 39 to 41, 1910s | red-brown brick | tiles with dormers towards the streets; red, pink, grey or brown sheet behind, a new colour at each house |
 | Erik Dahlbergsgatan 40 to 48 | *landshövdingehus* as further south | orange tiles, red sheet behind |
@@ -41,8 +41,24 @@ The block at 225,1397 has black sheet in the middle of its roof and orange tiles
 from north to south, so the game gives them 4, 4, 3, 3 and 3 floors; nobody has counted them on a photo. The colours of the houses on Erik Dahlbergsgatan one by one, which way the balconies of the southern house on Kapellgången face, and the tint of
 every wall that only the aerial picture shows.
 
-**Still wrong in the game.** Kapellplatsen 2 has no half columns. The hospital's red brick trimmings are missing, and its ground floor is grey stone. The yard sides of Landalagatan and
+**The old Holtermanska hospital** (`src/features/landmarks/holtermanska.js`). **Seen** in the design programme "Nya Holtermanska" of 19 May 2021, page 6 (city of Göteborg, plan "Bostäder och
+lokaler vid fd Holtermanska sjukhuset"): the south pavilion's street sides, the yard sides of both kinds of house, the passage on white posts. **Measured:** plans and the bays that stand forward, eaves at 55.3 to 55.6 m (pavilions),
+53.5 (office), 53.8 and 52.0 (kitchen house) and 49.0 m (passage) in the city's survey; heights on the wall off the photo, with the survey's eaves and ground as the scale. **Assumed:** the north pavilion's street sides are
+the south one's mirrored, the backs of the two plain houses. The game's ground lies about 2.3 m lower than the survey's round the yard, but right at the tram stop: each house keeps its height above the ground at its own door.
+
+**Still wrong in the game.** Kapellplatsen 2 has no half columns. The yard sides of Landalagatan and
 Kapellgången have no stacks of balconies. The solar cells on the bent house at 199,1452 are missing: `cells` works only on a straight roof. The street slopes of Kapellplatsen 2 and of Aschebergsgatan's third house (320,1442) are drawn as sheet instead of tiles, and the sheet in the middle of tiled roofs has the pattern of tiles.
 Three outlines by the hospital (286,1882; 274,1863; 307,1894) are no houses in the aerial photo but a car park with trees: `pipeline/ghosts.py` takes them out of the data. The one at 251,1871 is a real shed with
 moss on its roof.
 A shop on the map at 236,1210 stands in the middle of the street; the base map has nothing there, so it is taken away.
+
+## The yards (T59, 25 December)
+
+`pipeline/landala_yards.py`, after the aerial photo of 2025 and the low walls of the city's survey (`plot-edges.json`). Along the walk of Landalabergen (140,1560 to 290,1790)
+every slab has front gardens on its south-western side, about 4.5 m deep: a low wall, a strip of shrubs 2 m wide behind it (1.2 m in the game), then small lawns and terraces up to the house, with a path to
+each door between them. Beyond the walk: squares of reddish brick with walled beds, three lawns, and at 220,1730 a playground of pale sand inside a hedge. The long yard east of
+Gibraltargatan's slabs (43,1535), the oval between the trees (71,1532), the school (268,1628) and the preschool south of the hospital (370,1662), with things to play on, have sandy yards.
+
+**Measured:** outlines of beds and front gardens (survey), of squares, lawns and sand (photo, to a metre or so). **Assumed:** which shrubs and flowers grow there, their height, and what
+stands on the playgrounds. **Not built:** the terraces in the front gardens, the green roof of the shelter at 193,1656, the round pavilion at 198,1667 (still a square shed), the fountain-like
+climbing frames at 175,1629 and 217,1692. Paths of the map cross the big playground where the photo has none.
