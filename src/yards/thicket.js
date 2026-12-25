@@ -22,6 +22,10 @@ const WOODS = [
   // Slottsskogen, the slope behind Plikta, on both sides of the steps
   [-1283, 1926, -1272, 1980, -1290, 1979, -1310, 1969, -1316, 1958, -1303, 1950, -1297, 1938, -1290, 1926],
   [-1271, 1993, -1290, 1987, -1277, 2001, -1266, 2020, -1253, 2008, -1262, 1998],
+  // Bratteråsberget: its edges along the roads, and between the rocks of its south end
+  [-3154, 274, -3161, 293, -3142, 302, -3126, 336, -3122, 368, -3132, 372, -3137, 340, -3152, 312, -3170, 296, -3165, 276],
+  [-3175, 238, -3205, 254, -3250, 285, -3264, 296, -3277, 313, -3273, 325, -3262, 316, -3244, 297, -3200, 266, -3178, 252],
+  [-3216, 446, -3205, 466, -3191, 466, -3191, 483, -3196, 500, -3213, 499, -3218, 472],
 ];
 // On top of that hill: low bushes in the hollows between the bare ridges, without trees of their own. The same outlines as HOLLOWS in pipeline/build_trees.py.
 const HOLLOWS = [
@@ -34,6 +38,7 @@ const HOLLOWS = [
   [-1799, 1056, -1788, 1053, -1785, 1064, -1796, 1072],
   [-1728, 1040, -1712, 1040, -1700, 1052, -1706, 1062, -1722, 1052],
   [-1800, 1176, -1786, 1172, -1770, 1176, -1772, 1184, -1788, 1184, -1798, 1192],
+  [-3177, 473, -3157, 478, -3168, 497, -3184, 495], // Bratteråsberget
 ];
 // Lilac left to grow, in the cathedral's yard: along the gravel to its front, and round the church (docs/reference/landmarks-compared.md).
 const LILACS = [
