@@ -27,7 +27,7 @@ GROUND = {"WEST": 151600, "EAST": 154400}  # EPSG:3007
 # The valley of Säveån north of the yards of the railway: the works at Sävenäs, the estate and the barracks at Kviberg, villas in Utby (T68). It has a piece of ground of its own, as heights() keeps only one.
 AREAS["kviberg"] = (3759, 2360, 4500, 3330)
 GROUNDS = {"kviberg": {"WEST": 151600, "EAST": 153600, "SOUTH": 6400800, "MIDDLE": 6401500, "NORTH": 6402400}}
-LISTS = ["grimmered-far-south.json", "grimmered-flats.json", "grimmered-hill.json", "grimmered-dealer.json"]  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the southern edge of the height grid, z 5168
+LISTS = ["grimmered-far-south.json", "grimmered-flats.json", "grimmered-hill.json", "grimmered-dealer.json", "grimmered-school.json"]  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the southern edge of the height grid, z 5168
 LEAST = 60  # m2: smaller ones are sheds, which small() takes off the base map in "far"
 COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along the edge of the map; all but a few have a ridge, whatever the colour of their roofs
 WIDE, PART, STEP = 1500, 200, 3  # m2: houses that may be cut, and the smallest part; m between the roofs of two parts
@@ -312,7 +312,7 @@ def main(raw, data, only=None):
     def survey(name):
         return raw / (f"city-{name}" if name in GROUNDS else "city-far")
 
-    listed = [{**b, "r": [b["r"]]} for name in LISTS for b in json.loads(pathlib.Path(__file__).with_name(name).read_text())]
+    listed = [{**b, "r": b["r"] if isinstance(b["r"][0], list) else [b["r"]]} for name in LISTS for b in json.loads(pathlib.Path(__file__).with_name(name).read_text())]
     if only:
         old = json.loads((data / "far-houses.json").read_text())["buildings"]
     if only == "lists":
