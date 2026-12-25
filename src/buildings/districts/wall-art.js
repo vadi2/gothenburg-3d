@@ -17,6 +17,7 @@ import { TORPA_SCHOOL } from './torpa-school.js';
 import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 import { french, front, loggia } from './tower-fronts.js';
+import { gallery } from './eriksberg-fronts.js';
 import { DOOR_SHIFT } from '../styles.js';
 
 /** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `gates`: openings in it, [from, to, half width, top].
@@ -242,5 +243,5 @@ const KINDS = {
     paint('#a4a7a6'); flat(0, L, y0, eaves, 0.02);
     paint(hex); for (let i = 0; i < n; i++) { const u = ((i + 0.5) * L) / n; box(u - 0.2, u + 0.2, y0, eaves, 0.18); }
   },
-  french, front, loggia,
+  french, front, loggia, gallery,
 };
