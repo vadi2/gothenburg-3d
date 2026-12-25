@@ -163,7 +163,7 @@ export const extruder = {
           || style === INDUSTRY
           || b.hut
           || (seen && !seen.tiles)
-          || (!seen && style === STONE && ((j * 313) % 1 < 0.55 || (b.rc && !clay(b.rc))))
+          || (!seen && !look?.tiled && style === STONE && ((j * 313) % 1 < 0.55 || (b.rc && !clay(b.rc))))
           ? ROOF_METAL : ROOF_TILE;
       if (steeple || (seen?.roof && roof.kind !== 'flat')) roofCol.set((steeple ?? seen).roof);
       else if (look?.sheet && roof.kind !== 'flat') roofCol.set(typeof look.sheet === 'string' ? look.sheet : look.sheet[Math.floor(j2 * look.sheet.length)]);

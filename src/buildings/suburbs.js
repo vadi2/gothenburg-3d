@@ -94,6 +94,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `stair`: { to, wall, frame, stone, door }, a pale stairwell with its door across the inner corner open towards [east, north], see districts/stair-corner.js.
  * `tight`: narrow windows side by side.
  * `tiles`: one slope from the eaves to the ridge over a bent plan as well, as steep as `pitch`; 2: small jogs in the outline left out if it needs that.
+ * `tiled`: 1 for a STONE house whose sloping roof is surely of tiles, not of sheet by lot; with `tiles`.
  * `tin`: the colour of the dormers in `b.gables` (gables.js), instead of the roof's.
  * `tip`: the gable above the eaves in boards of this colour.
  * `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap, top: colour of a roof of sheet }, or beside it with `ground`, or on another one with `from`, the height of that one's roof; `style`, `seed`, `gable`, `blind` and `noPlant` as for a house, `deck` one colour for its roof; `tent`: { rise, sheet }, a pointed roof on a square one.

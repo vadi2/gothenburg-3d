@@ -77,6 +77,6 @@ From [lorensbergsparken-report] (photos of winter 2020 to 2021).
   half-round place are there; on 43847963 there are two dense groups of large trees and smaller single ones round them (from 690,1080, 90 m up, facing yaw 30). (T46, T02)
 - **The park hotel, 717,926**: its white slab and yellow-brick front are right in the game since T40 rebuilt them (from 628,925 facing yaw 112).
 
-**Berzeliigatan's houses opposite the theatre** (1910 to 1915, w), not compared: at 893,1005 **dark brown hard-burnt brick**, at 868,1028 **red brick**; steep tiled roofs, round-topped dormers.
+**Berzeliigatan's houses opposite the theatre** (1910 to 1915, w), built since ([Korsvägen](korsvagen-liseberg-orgryte.md#korsvägen), T40): at 893,1005 **dark brown hard-burnt brick**, at 868,1028 **red brick**; steep tiled roofs, round-topped dormers.
 **Södra Vägen's east side** opposite the park: at 800,836 **red brick of about 1890 with a round corner tower and hood**; *game* (from 762,800 facing yaw 125): a yellow-brown brick block of seven floors with
 a cut corner and red roof. At 905,940 yellow-brown brick of the 1950s.
