@@ -19,4 +19,7 @@ export const TRACED = {
     area: [5760, -10080, 5870, -10080, 5870, -10720, 5740, -10720],
     hedge: [[5853, -10105, 5850, -10240], [5833, -10437, 5829, -10480], [5827, -10495, 5821, -10585], [5817, -10606, 5809, -10700]],
   },
+  // Krokslätt north of z 2300 (T65), docs/reference/krokslatt-north.md: the wall round the open store behind the shed at Södra vägen, 18 dm high by its shadow, and the hedge at the paved corner of Olofshöjd's court.
+  'Södra vägen, open store': { ...none, area: [13870, -14735, 13975, -14690, 14020, -14810, 13930, -14860], wall: [[18, 13873, -14744, 13935, -14845, 14005, -14808, 13966, -14736]] },
+  'Olofshöjd, paved corner': { ...none, area: [15268, -21500, 15318, -21490, 15322, -21512, 15270, -21526], hedge: [[15270, -21517, 15313, -21504]] },
 };
