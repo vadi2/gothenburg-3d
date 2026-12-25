@@ -42,7 +42,7 @@ BLOCKS = [
         (10.6, [-23108,-40874,-23072,-40819,-23036,-40765,-22943,-40827,-22978,-40882,-23014,-40936]),  # -2303,4085
         (10.4, [-23050,-40991,-23014,-40936,-22978,-40882,-22884,-40944,-22956,-41053]),  # -2297,4097
     ]),
-    # The first of these four again, after the survey: a slab, and at its north end a low shop, 2 m wider
+    # The first of these four again, after the survey: a slab, and at its north end a low shop, 4 m wider
     ((-23220, -40640), 7, [
         (15.2, [-23217,-40622,-22781,-39959,-22689,-40020,-23125,-40683]),  # -2295,4032
         (3.3, [-22781,-39959,-22760,-39924,-22675,-39889,-22636,-39915,-22633,-40009,-22701,-40113,-22710,-40051,-22689,-40020], {"e": 1, "c": "retail", "rs": "hipped"}),  # -2271,4000
@@ -87,7 +87,7 @@ BLOCKS = [
     ((-18536, -37843), 4, [
         (5.6, [-18372,-37845,-18374,-38033,-18537,-38032,-18536,-37843], {"e": 1, "rc": "#c4c4bc"}),  # -1845,3794
     ]),
-    # The blocks of about 2020 on Guldmyntsgatan, after the walls and eaves in the city's survey (the map's are up to 3.7 m off): three point houses, each two halves whose roofs fall away from the seam
+    # The blocks of about 2020 on Guldmyntsgatan, after the walls and eaves in the city's survey (the map has one height for each and walls up to 4 m off): three point houses, each two halves whose roofs fall away from the seam
     ((-23932, -38776), 8, [
         (20.5, [-24018,-38590,-24005,-38754,-23932,-38748,-23945,-38584], {"e": 1, "rs": "skillion"}),  # -2397,3867
         (20.5, [-23846,-38557,-23947,-38565,-23931,-38766,-23830,-38758], {"e": 1, "rs": "skillion"}),  # -2389,3866

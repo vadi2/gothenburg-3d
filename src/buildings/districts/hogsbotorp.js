@@ -6,7 +6,7 @@ import { boxMiddle, settleHouses } from './settle.js';
 const WALLS = ['#eae7de', '#e6e4dc', '#e6d9b8', '#e3e2dd', '#ebe6d8'];
 
 export const LOOKS = {
-  // Four houses under dark brown sheet that hardly slopes. The boards of their walls are a guess.
+  // Five houses under dark brown sheet that hardly slopes. The boards of their walls are a guess.
   torpSheetRoof: { style: WOOD, walls: ['#d9cfb9', '#cfc3aa'], roof: 'gabled', pitch: 0.15, sheet: '#6a5146', plain: 1 },
 };
 

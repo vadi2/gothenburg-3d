@@ -6,14 +6,14 @@ import { LOOKS as HOGSBO } from './hogsbo.js';
 import { LOOKS as HOJD } from './hogsbohojd.js';
 import { settleHouses } from './settle.js';
 
-const slab = (wall, more) => ({ style: LAMELLA, walls: [wall], hall: 3, roof: 'gabled', pitch: 0.4, tiles: 1, felt: '#8a6a62', eaves: 0.35, balcony: { cols: ['#d8d5ca'], every: 3 }, ...more });
+const slab = (wall, more) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', pitch: 0.4, tiles: 1, felt: '#8a6a62', eaves: 0.35, balcony: { cols: ['#d8d5ca'], every: 3 }, ...more });
 
 export const LOOKS = {
-  southWhite: slab('#e2ddd0'),
-  southBrick: slab('#b98f78', { brick: 1 }),
+  southWhite: slab('#e2ddd0', { hall: 3 }),
+  southBrick: slab('#b98f78', { hall: 3, brick: 1 }),
   // The long curve along Axel Dahlströms gata, six floors under low sheet.
   southCurve: slab('#ddd5bd', { roof: 'hipped', pitch: 0.12, tiles: undefined, sheet: '#7f706c' }),
-  // Six floors under low hipped roofs of dark sheet, balconies on both sides.
+  // Six floors, or about four on the three lower ones, under low hipped roofs of dark sheet, balconies on both sides.
   southDark: slab('#e0d9c4', { roof: 'hipped', pitch: 0.25, tiles: undefined, sheet: '#555c63', balcony: { cols: ['#d8d5ca'], every: 2 } }),
   southPoint: slab('#a8735f', { brick: 1, roof: 'hipped', pitch: 0.45, tiles: undefined, sheet: '#6c757d', balcony: { cols: ['#d8d5ca'], every: 2 } }),
   southTower: slab('#ddd5c2', { roof: 'flat', tiles: undefined, felt: '#3a4042', cap: '#4a5052', board: 0.3, balcony: { cols: ['#c9b9a0'], every: 2 } }),

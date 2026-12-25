@@ -1,6 +1,6 @@
 """Paved ground in the gardens of villas: drives, forecourts and patios, read off five of the city's aerial photos (T57). src/features/garden-paving.js lays it.
 
-Usage: python3 -I pipeline/garden_paving.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, shapely, and for measure_heights.py pyproj, pyshp and tifffile; two minutes)
+Usage: python3 -I pipeline/garden_paving.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, shapely, and for the scripts it imports pyarrow, pyproj, pyshp and tifffile; two minutes)
 Source: Ortofoto 2017, 2019, 2021, 2023 and 2025 by Göteborgs Stad, CC0, all taken in spring, before the leaves came out.
 Writes garden-paving.json: {areas: [[x, y, x, y, ...]], paved: [[kind, outer ring, holes...]]} in decimetres; kind 0: asphalt, 1: slabs or concrete.
 A pixel counts as paved if it is neither green nor brown over the years: a lawn that is worn in one spring is green in another, and a car stands on a

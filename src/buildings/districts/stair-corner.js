@@ -1,6 +1,6 @@
 // A stairwell across the inner corner of a point house, as on Bankogatan in Högsbo: pale render from the ground to the roof, a large eight-sided
 // window between every two floors, and a glazed wooden door in a surround of stone. The city museum's book describes these parts; that
-// they are in the north-east corner is read off the roof edges in the city's survey, which cut that corner on all five houses, and off the paths that end there.
+// they are in the north-east corner is read off the roof edges in the city's survey, which cut that corner on all six houses, and off the paths that end there.
 import { DOOR_SHIFT, F_RAISED, HOME, LAMELLA, PLAIN } from '../styles.js';
 
 const CUT = 1.1;     // m along either wall, surveyed
