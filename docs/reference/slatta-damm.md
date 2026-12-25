@@ -106,4 +106,12 @@ Read off the city's aerial photo of 2025 for each house in its own frame, in `sr
 - **Measured:** the outlines of what was added (survey of the city), and the heights in rows with `e`. Rows with `g` have a guessed height of 2.4 to 2.8 m: the survey had the edge of the house's roof there.
 - **Assumed:** white walls for 16 villas with an annexe whose own walls the photo does not show; white boards on the four annexes under tiles; the pitch of all these roofs; which of four whites a house has.
 - Five of the additions stand at chained bungalows on Rödklintsgatan. Four have the walls of the chain (`slatta-damm.js`); homes whose garden door was behind the addition lead into it instead.
-- **Not added:** decks, tents, boats and the canopy of the supermarket (-1228, -2372), which the survey also lists.
+- **Not added:** decks, tents and boats, which the survey also lists.
+
+## Roofs on posts, and solar panels on the bungalows
+- **89 roofs** over patios, passages and doors (`pipeline/slatta-damm-canopies.json`): the lines "Skärmtak" of the city's base map, outline and height measured. Each was compared with the photo of 2025. Left out: upper balconies, strips under
+  eaves, bus shelters, two awnings and one that is too small to see. Among them: white sheets behind and between the bungalows on Rödklintsgatan, a sheet 26 m long along the garden side of the row at -1650,-2301, the long roofs over the doors on the north side of
+  that row and its western neighbour, passages between the homes at -1660,-2526, the play area's awning at -1697,-2605, the supermarket's (-1228,-2372 and -1216,-2338) and four benches under a roof by the pitches at -2347,-2646 and -2392,-2545.
+- **Moved with the house:** most outlines here lie 0.5 to 1.5 m beside the survey's, in every direction. A roof is moved as far as its house, or it would stand free of the wall.
+- **Colours:** read off the photo from 15 m² up, and for smaller ones that are plainly white. Those in the shade of the rows get the grey of `src/features/canopies.js`. The awnings of the pre-school and one of the supermarket look like glass; they are sheet here.
+- **Solar panels** on eight pieces of the chains (`PANELS` in `slatta-damm.js`), place and size off the same photo.
