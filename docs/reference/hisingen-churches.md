@@ -10,17 +10,17 @@ On this ground the aerial photos lie some metres off the base map; the houses st
 
 - A low house under one pale green copper roof, eaves about 3 m, brick of pale yellow (`#d8bd7d` in sun) on a white foot, black posts, and **black wooden gratings before the windows**. A glass pyramid on a copper drum over the inner yard; a white raised part above the way in from the street.
 - Out of it comes a **tent of white concrete** with a grey roof folded across the middle: 6.5 m at its west end, about 4.2 m at the fold, 10.2 m at the narrow east end, which is one tall window of leaded mosaic.
-- Before that window **two concrete fins** stand on edge, about 1.5 m apart, each upright on one side and sloping on the other, with three bells in a steel frame between them, cross bars at the top and a rod with a weathercock.
+- Before that window **two concrete fins** stand on edge, about 1.3 m clear between their upright edges, each upright on one side and sloping on the other, with three bells in a steel frame between them, cross bars at the top and a rod with a weathercock.
   Their height is on no map: 18.5 m in the game. A camera fitted to the parish's photo gives 19 to 20 m, the shadows of two aerial photos 16 to 17 m.
-- *Guesses*: the walls towards north, west and south, which no photo shows: windows with gratings like those on the east side, and where the doors are.
+- *Guesses*: the walls towards north, west and south, which no photo shows: white boards and coloured glass on the north wall, windows with gratings like those on the east side, and where the doors are.
 
 ## Länsmansgårdens kyrka (-4412,-2870)
 1972, Torsten Hansson. Closed as a church in 2024, since the autumn of 2025 an activity house. The cross that older photos show on the gable is gone, so the game has none.
 
 - A steep **tent**: grey rendered foot of 1.6 m, black upright boards on the gable, dark ribbed sheet on the slopes, white edges, eleven roof windows in a white band under the ridge on the side towards the low house. Ridge 10.5 m, by its shadow.
 - A low black house round a small inner yard, white eaves; red doors in a recess under a white canopy.
-- The **bell tower**: two upright slabs of raw concrete, 9.3 and 8.3 m by their shadows, steel landings between them, dark ribs round the outer ends of the upper half.
-- The square: slabs in diamonds of brown, sand and grey, about 2.5 m, and a plain strip along the shops. In the game its edges are straight.
+- The **bell tower**: two upright slabs of raw concrete, 9.3 and 8.3 m by their shadows, steel landings between them where the bells hung (none in the photos of 2025), dark ribs round the outer ends of the upper half.
+- The square: slabs in rows of triangles, grey ones pointing one way and sand-coloured ones the other, 4 m wide and 2.4 m deep by the aerial photo, and a plain strip along the shops. In the game its edges are straight.
 - *Guesses*: the walls towards south and west. *Missing*: the creeper on the tower, the steps, seats and planters on the square.
 
 ## Toleredskyrkan (-2838,-2702)
