@@ -59,9 +59,12 @@ python3 -I pipeline/beyond_edge.py houses data-raw public/data south  # and sout
 python3 -I pipeline/beyond_edge.py houses data-raw public/data west  # and west and south of Grimmered
 python3 -I pipeline/beyond_edge.py houses data-raw public/data southcorner
 python3 -I pipeline/beyond_edge.py houses data-raw public/data northwest  # Biskopsgården and Länsmansgården
+python3 -I pipeline/beyond_edge.py houses data-raw public/data north  # and in the north
+python3 -I pipeline/beyond_edge.py houses data-raw public/data hagen  # and in Hagen, in the west
 python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
 python3 -I pipeline/school_pavilions.py public/data           # three houses the map lacks, by the sports hall in Lunden
 python3 -I pipeline/ghosts.py public/data                   # takes away houses only a machine has seen (pipeline/ghosts.json)
+python3 -I pipeline/west_ground.py public/data              # the building site in Sanna
 python3 -I pipeline/set_heights.py public/data              # measured eaves (docs/reference/heights.md); after a new map first run measure_heights.py
 python3 -I pipeline/set_floors.py public/data               # floors, counted on the map or as in the houses round about; after a new map first run read_floors.py
 python3 -I pipeline/set_roofs.py public/data                # flat or pitched, off the aerial photo; after a new map first run read_roofs.py
@@ -74,6 +77,8 @@ python3 -I pipeline/beyond_edge.py roofs data-raw public/data south
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data west
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data southcorner
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data northwest
+python3 -I pipeline/beyond_edge.py roofs data-raw public/data north
+python3 -I pipeline/beyond_edge.py roofs data-raw public/data hagen
 python3 -I pipeline/roof_colours_molndal.py data-raw public/data  # those beyond the city's border, from the photo of 2021; after all lines of beyond_edge.py
 python3 -I pipeline/beyond_edge_streets.py data-raw public/data  # the streets and paths between those houses, with pavements
 python3 -I pipeline/beyond_rails.py data-raw public/data      # the railways and tramways beyond the edge of the map
