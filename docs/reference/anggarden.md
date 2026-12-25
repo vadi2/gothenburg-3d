@@ -35,7 +35,8 @@ Built by T23: `linneplatsen-and-slottsskogen.md`. The old entrance towards the r
 ## Medicinareberget
 - **Hälsovetarbacken**, the children's hospital of 1907 to 1909 (written: brownish yellow brick, hipped tiles). One outline on our map; photo and base map show three old houses, a white flat-roofed
   slab, a hall of glass, a flat grey part, a passage under red sheet and a lift tower. Cut so in `pipeline/blocks/anggarden.py`. **Guess:** the walls of the newer parts.
-- **Zoologen**, -460,2097 and -438,2087: two long houses with a gap, joined at the south-east end (photo). Eaves 16 and 19 m (map).
+- **Zoologen**, -460,2097: a tall house, eaves 16 m (map). East of it, -442,2087, a **low hall** up to its wall, its roof 64.2 m above the sea and 5 to 8 m above the ground (map), with three rows of
+  eleven skylights and two white rooms for machines (photos of 2021, 2023 and 2025; `pipeline/blocks/zoologen.py`). It was drawn 19 m high, with a gap between the two. **Guess:** its walls.
 - **Annedalskyrkan**, -758,2231: the roof is slate grey, not tiles (photo).
 
 ## Every roof compared with the base map

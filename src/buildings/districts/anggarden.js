@@ -78,9 +78,6 @@ export const LOOKS = {
   uniPassage: brick('#a08d72', { roof: 'gabled', sheet: '#a5624f', pitch: 0.3 }),
   uniGlass: { style: MODERN, walls: ['#a9b9bd'], ...flat('#cfd9da', '#e4e7e6') },
   uniLift: { style: MODERN, walls: ['#8d979b'], ...flat('#66727b', '#6c777c') },
-  uniCrown: render(['#cfc6b2'], flat('#4e5357', { noPlant: 1, tower: [ // two white rooms with machines on the roof of Zoologen
-    { ring: [-424.6, -2087, -413.6, -2099, -418.4, -2103.2, -429.4, -2091.2], h: 21.6, wall: '#d9dad5', gable: '#d9dad5', blind: 1, noPlant: 1, cap: '#dfe0db', deck: '#cfd0c8' },
-    { ring: [-436.4, -2075.8, -433.2, -2079.2, -436.3, -2082.6, -439.8, -2079], h: 20.6, wall: '#d9dad5', gable: '#d9dad5', blind: 1, noPlant: 1, cap: '#dfe0db', deck: '#cfd0c8' }] })),
   uniYellow: brick(YELLOW, flat('#545f67', '#8b9599')),
   uniRed: brick(BRICK, flat('#4f585e', '#7a848b')),
   uniWhite: render(['#dedcd5'], flat('#505b63')), uniPale: render(['#dedcd5'], flat('#c3c9ca')), uniMossy: render(['#dedcd5'], flat('#4e4531')),
@@ -131,7 +128,7 @@ const HOUSES = [
   [-949, 2854, 'botHouse'], [-967, 2837, 'botHouse'], [-986, 2817, 'botHouse'], [-965, 2810, 'botHouse'], [-944, 2824, 'botHouse'], [-932, 2838, 'botHouse'], [-1021, 2789, 'botWing'], [-1012, 2805, 'botInstitute'], [-959, 2869, 'botInstitute'], [-983, 2842, 'botInstitute'],
   // Medicinareberget.
   [-662, 2224, 'uniChildren'], [-675, 2257, 'uniChildren'], [-686, 2317, 'uniChildren'], [-669, 2294, 'uniPale'], [-685, 2285, 'uniPassage'], [-653, 2242, 'uniGlass'],
-  [-684, 2236, 'uniPale'], [-636, 2252, 'uniLift'], [-438, 2087, 'uniCrown'], [-467, 2107, 'uniGlass'], [-444, 2187, 'uniWhite'],
+  [-684, 2236, 'uniPale'], [-636, 2252, 'uniLift'], [-467, 2107, 'uniGlass'], [-444, 2187, 'uniWhite'],
   [-709, 2182, 'uniRed'], [-690, 2190, 'uniRed'], [-648, 2363, 'uniWhite'], [-676, 2406, 'uniMossy'], [-681, 2355, 'uniWhite'],
   // The lower parts of the laboratories; their wings are in medicinareberget.js.
   [-459, 2259, 'uniYellow'], [-461, 2285, 'uniYellow'], [-445, 2243, 'uniYellow'], [-434, 2288, 'uniYellow'], [-434, 2233, 'uniYellow'], [-457, 2262, 'uniYellow'], [-426, 2259, 'uniYellow'], [-439, 2223, 'uniYellow'], [-467, 2303, 'uniYellow'],

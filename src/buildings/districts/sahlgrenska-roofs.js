@@ -1,4 +1,4 @@
-// Roofs of the hospital and round it that stand out from the air, read off the city's aerial photo of 2025: dormers, turrets, sunk decks with machines, and the many levels
+// Roofs of the hospital, of Zoologen and round them that stand out from the air, read off the city's aerial photo of 2025: dormers, turrets, sunk decks with machines, and the many levels
 // between the wings of the cancer clinic. The other houses there: sahlgrenska.js. docs/reference/sahlgrenska.md.
 import { LAMELLA } from '../styles.js';
 import { GREEN as COPPER } from './sahlgrenska.js';
@@ -10,7 +10,16 @@ const SLATE = '#5a6a77', WARD = brick({ roof: 'hipped', wings: 1, pitch: 0.75, s
 /** A block that stands on a roof: its corners on the map (x east, z south), its height over the ground of the house, wall and roof. */
 const step = (corners, h, wall, deck, cap = deck) => ({ ring: corners.flatMap(([x, z]) => [x, -z]), h, wall, gable: wall, blind: 1, noPlant: 1, cap, deck });
 
+// Zoologen's low hall: three rows of eleven square skylights with pale sides, and two white rooms for machines. `x`, `z`: the first of a row; the others follow 5.4 m apart along the hall.
+const row = (x, z) => Array.from({ length: 11 }, (_, i) => [x + 3.71 * i, z + 3.95 * i]);
+const skylight = ([x, z]) => step([[x - 1.1, z], [x, z - 1.1], [x + 1.1, z], [x, z + 1.1]], 7.1, '#a9a69b', '#23282c', '#a9a69b');
+const WHITE = '#dfe0db', ROOMS = [
+  step([[-425.7, 2085.9], [-414.4, 2098.5], [-418.4, 2102.3], [-429.8, 2089.7]], 8.9, WHITE, '#cfd0c8', WHITE),
+  step([[-437.7, 2075.5], [-434.5, 2078.9], [-436.7, 2081.9], [-440, 2078]], 7.9, WHITE, '#cfd0c8', WHITE),
+];
+
 export const LOOKS = {
+  zooHall: { style: LAMELLA, walls: ['#cfc6b2'], plain: 1, sober: 2, roof: 'flat', deck: ['#4e5357'], cap: '#6a7176', board: 0.4, noPlant: 1, tower: [...[[-466.3, 2072.3], [-461.7, 2068], [-457.3, 2063.3]].flatMap(([x, z]) => row(x, z)).map(skylight), ...ROOMS] },
   // Two rows of white dormers over the street and the yard.
   jkTiled: brick({ roof: 'gabled', pitch: 0.8, steep: 1, felt: '#c58a6b', dormers: { col: '#cfccc2', every: 5.6 } }),
   jkYard: brick({ roof: 'flat', deck: ['#6f7168'], cap: '#6b6d64', board: 0.4, noPlant: 1, tower: [
@@ -30,9 +39,9 @@ export const LOOKS = {
   shBrown: brick({ roof: 'hipped', pitch: 0.8, felt: '#9c7461' }),
   // Two decks sunk in the copper of the laboratory, a grey machine on each.
   shLab: brick({ roof: 'hipped', pitch: 0.28, sheet: COPPER, tower: [
-    step([[-479.2, 2570.6], [-475.2, 2571.5], [-476.8, 2581], [-480.9, 2580.1]], 19.3, COPPER, '#8b9295'),
+    step([[-479.2, 2570.6], [-475.2, 2571.5], [-476.8, 2581], [-480.9, 2580.1]], 19.3, COPPER, '#8b9295', COPPER),
     step([[-478.2, 2572.3], [-476.6, 2572.7], [-477.8, 2579.2], [-479.4, 2578.8]], 20.1, '#a3a8aa', '#8b9295'),
-    step([[-471, 2571.2], [-467, 2572.1], [-469, 2582.8], [-473, 2581.9]], 19.3, COPPER, '#8b9295'),
+    step([[-471, 2571.2], [-467, 2572.1], [-469, 2582.8], [-473, 2581.9]], 19.3, COPPER, '#8b9295', COPPER),
     step([[-470, 2573], [-468.4, 2573.4], [-469.8, 2580.4], [-471.4, 2580]], 20.1, '#a3a8aa', '#8b9295'),
   ] }),
   // The home of 1903: blue-grey sheet, two turrets to the road, which start below the ground of the house because the slope falls there. The house by its corner under paler sheet, and the two long ones to the north.
@@ -46,6 +55,7 @@ export const LOOKS = {
 
 // Middle of each on the map (x east, z south, metres) and its look.
 const HOUSES = [
+  [-442, 2086, 'zooHall'],
   [-246, 2620, 'jkTiled'], [-243, 2660, 'jkYard'], [-655, 2695, 'shRow'], [-411, 2597, 'shBrown'], [-475, 2578, 'shLab'],
   [-650, 2450, 'shWard'], [-629, 2473, 'shWardTurrets'], [-616, 2462, 'shWard'], [-613, 2491, 'shWard'], [-592, 2485, 'shWardPale'],
   [-608, 2454, 'shPaleSheet'], [-569, 2446, 'shPaleSheet'], [-609, 2405, 'shPaleSheet'], [-554, 2725, 'shRedSheet'], [-538, 2731, 'shRedSheet'], [-570, 2729, 'shRedSheet'],
