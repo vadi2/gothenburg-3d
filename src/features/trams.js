@@ -368,7 +368,7 @@ export default {
       for (const t of trams) {
         if (Math.abs(t.x - x) > LENGTH || Math.abs(t.z - z) > LENGTH) continue;
         for (const c of t.cars) {
-          if (!c.visible || c.depth && Math.abs(ctx.player.position.y - c.y) > 3) continue; // in the tunnel, and the rider on the hill above
+          if (!c.visible || c.under && Math.abs(ctx.player.position.y - c.y) > 3) continue; // in the tunnel or halfway, and the rider on the hill above
           const rx = x - c.x, rz = z - c.z;
           if (Math.abs(rx * c.dx + rz * c.dz) < HALF_L + pad && Math.abs(rx * c.dz - rz * c.dx) < HALF_W + pad) return c;
         }
@@ -469,6 +469,7 @@ export default {
         sample(t, s - 1.5, tmp); front.set(tmp.x, railTop(tmp), tmp.z);
         c.depth = tmp.depth;
         sample(t, s - PITCH + 1.5, tmp); back.set(tmp.x, railTop(tmp), tmp.z);
+        c.under = Math.max(c.depth, tmp.depth);
         c.depth = Math.min(c.depth, tmp.depth);
         const l = Math.hypot(front.x - back.x, front.z - back.z) || 1;
         c.dx = (front.x - back.x) / l; c.dz = (front.z - back.z) / l;
