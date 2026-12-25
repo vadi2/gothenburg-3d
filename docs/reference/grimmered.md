@@ -37,13 +37,13 @@ Book and photo are copyright: for reading only.
 | x -3580 to -3470, z 3960 to 4065 | Built after 2021: red walls under orange roofs, and grey under grey | Air |
 
 ## Built on since: porches, garages, verandas, sheds (north of z 3650)
-Overture's map has the villas but few of the parts built onto them. The city's base map (Baskarta, buildings) and its height model have more. Each outline that the game lacked was looked at in the
-aerial photo of 2025, and what shows a roof there came in: 106 parts of houses, 4 glazed ones, 19 sheds and 2 garages (`pipeline/grimmered-sheds.json`, `src/buildings/districts/grimmered-annexes.js`).
-- **Measured:** outline and height. 28 measured lower than 2.1 m and stand at 2.2 m, **a guess**. Colour of the roof: the middle value of the photo of 2025.
-- **Read by eye:** which 15 have tiles on one slope and which way it falls; the other parts are flat. Which 4 are of glass.
+Overture's map has the villas but few of the parts built onto them. The city's base map (Baskarta, buildings) and its height model have more. Of 394 outlines that the game lacked, 245 were looked at in the
+aerial photo of 2025, and what shows a roof there came in: 105 parts of houses, 4 glazed ones, 18 sheds and 2 garages (`pipeline/grimmered-sheds.json`, `src/buildings/districts/grimmered-annexes.js`).
+- **Measured:** outline and height. 19 measured lower than 2.1 m and stand at 2.2 m, **a guess**; so are the heights of the two with a roof of their own below. Colour of the roof: the middle value of its brighter half in the photo of 2025.
+- **Read by eye:** which 15 have tiles on one slope and which way it falls; a turret at -3632,3381 and a wing of two floors under a ridge at -3872,3588. The other parts are flat. Which 4 are of glass.
 - **A guess:** the walls, painted or bricked like the house they stand against; where doors and windows are.
 - **Taken away:** 10 outlines where the photo of 2025 shows no house.
-- **Left out:** about 110 outlines that are balconies or decks, or that a tree or shade hides in the photo, and 34 smaller than 6 m².
+- **Left out:** 119 of the 245 outlines: balconies, decks, or hidden by a tree or shade in the photo. Not looked at: 149 smaller than 6 m², or smaller than 10 m² and lower than 1.8 m. One red shed, -3253,3323, is real too, but the game's street is wider there and would run through it.
 
 ## Between the houses
 Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the plots, and the lines lie on the aerial photo to within a few decimetres: 39 km of fences,

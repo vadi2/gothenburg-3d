@@ -29,7 +29,7 @@ def main(data, name="krokslatt-sheds.json"):
     tree = shapely.STRtree([shape(b) for b in old])
     behind, roofs = {}, {}  # behind: number of the nearest house -> the new ones that follow it in the file
     for s in sheds:
-        new = {"r": [s["r"]], "h": s["h"], "c": s["c"], **({"g": 1, "e": 1} if s.get("e") else {}), "new": 1}  # g: the map did not say it, e: measured; "new": see pack.py
+        new = {"r": [s["r"]], "h": s["h"], "c": s["c"], "g": 1, **({"e": 1} if s.get("e") else {}), "new": 1}  # g: the map did not say it, e: measured; "new": see pack.py
         over = tree.query(shape(new).representative_point(), predicate="within")
         if len(over):  # there already, perhaps moved a little off a street since
             new = old[over[0]]
@@ -38,11 +38,11 @@ def main(data, name="krokslatt-sheds.json"):
         if "k" in s:
             roofs[middle_m(new)] = s["k"]
     city["buildings"] = [b for i, o in enumerate(old) for b in (o, *behind.get(i, []))]
-    rows, order = colours["roofs"], lambda p: (p[0] // 256, p[1], p[0])  # as roof_colours.py; the other lines stay where they are
-    for r in rows:
+    lines, order = colours["roofs"], lambda p: (p[0] // 256, p[1], p[0])  # as roof_colours.py; the other lines stay where they are
+    for r in lines:
         r["k"] = roofs.pop(tuple(r["p"]), r["k"])
     for p, k in roofs.items():
-        rows.insert(next((i for i, r in enumerate(rows) if order(r["p"]) > order(p)), len(rows)), {"p": list(p), "k": k})
+        lines.insert(next((i for i, r in enumerate(lines) if order(r["p"]) > order(p)), len(lines)), {"p": list(p), "k": k})
     pack.write_layer(data / "buildings.json", city)
     pack.write_layer(data / "roofs.json", colours)
     print(f"{sum(map(len, behind.values()))} of {len(sheds)} houses added")
