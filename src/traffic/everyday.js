@@ -38,9 +38,9 @@ function trims({ lamp, band = 0, mouth, low, clad = 0, rear, plate, tall = false
     if (clad) k.arches(C.BLACK, clad, 0.012);
     // The opening in the bumper narrows towards its ends; bars across it, beside the number plate, and a dark pocket at each corner.
     const h = mouth.y1 - mouth.y0, pinch = (s) => 0.32 * h * Math.max(0, (s - 0.75) / 0.25), end = o.front(mouth.w);
-    strip(0, end, (s) => mouth.y0 + pinch(s), (s) => mouth.y1 - pinch(s), C.GAP, { n: 12, k: 2, out: 0.012 });
+    strip(0, end, (s) => mouth.y0 + pinch(s), (s) => mouth.y1 - pinch(s), C.NET, { n: 12, k: 2, out: 0.012 });
     if (near) for (let y = mouth.y0 + 0.035; y < mouth.y1 - 0.02; y += 0.036) strip(Math.abs(y - plate[0]) < 0.08 ? o.front(0.27) : 0, o.front(mouth.w * 0.88), y, y + 0.011, C.HOUSING, { n: 8, out: 0.02 });
-    if (!plain) strip(o.front(mouth.w + 0.06), o.z(f - spec.plan.front.bow - 0.07), (s) => mouth.y0 + 0.05 * s, (s) => mouth.y0 + h * (0.62 + 0.3 * s), C.GLOSS, { n: 8, k: 2, out: 0.01 });
+    if (!plain) strip(o.front(mouth.w + 0.06), o.z(f - spec.plan.front.bow - 0.07), (s) => mouth.y0 + 0.05 * s, (s) => mouth.y0 + h * (0.62 + 0.3 * s), C.NET, { n: 8, k: 2, out: 0.01 });
     // Lamps, tapering towards the middle, with a hook of light in them.
     const l0 = o.front(lamp.in), l1 = o.z(f - lamp.back), at = (s) => l0 + (l1 - l0) * s, up = (s) => (lamp.rise ?? 0.04) * s, thick = (s) => lamp.h * Math.min(1, 0.62 + 0.75 * s) * (s > 0.8 ? 1 - 1.6 * (s - 0.8) : 1);
     if (band) strip(0, l0, lamp.y - band, lamp.y - 0.006, C.GLOSS, { n: 8, k: 2, out: 0.009 });
