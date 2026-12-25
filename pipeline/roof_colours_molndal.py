@@ -59,6 +59,14 @@ def read(b, photo):
     return np.clip(col * GREY ** np.clip((1.25 - col[0] / col[2]) / .25, 0, 1), 0, 255)
 
 
+def written(col):
+    """As in roofs.json, in steps of 8."""
+    r, g, blue = (min(255, int(v / 8 + .5) * 8) for v in col)
+    if r < g == blue <= r + 16:
+        g -= 8  # a dark grey that the rounding made greenish would pass for verdigris
+    return f"#{r:02x}{g:02x}{blue:02x}"
+
+
 def tiles_of(b):
     r = b["r"][0]
     lean = b["h"] / 10 * .46 + 1
@@ -82,10 +90,7 @@ def main(raw, data, west, east):
         if col is None:
             roofs.pop(city.middle_m(b), None)  # too dark to read: better the map's colour than white
             continue
-        r, g, blue = (min(255, int(v / 8 + .5) * 8) for v in col)
-        if r < g == blue <= r + 16:
-            g -= 8  # a dark grey that the rounding made greenish would pass for verdigris
-        roofs[city.middle_m(b)] = f"#{r:02x}{g:02x}{blue:02x}"
+        roofs[city.middle_m(b)] = written(col)
         n += 1
     pack.write_layer(path, {"roofs": [{"p": list(p), "k": k} for p, k in sorted(roofs.items(), key=lambda r: (r[0][0] // 256, r[0][1], r[0][0]))]})
     print(f"{n} of {len(houses)} roofs read")

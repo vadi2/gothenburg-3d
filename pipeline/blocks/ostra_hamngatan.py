@@ -12,7 +12,7 @@ BLOCKS = [
         (17.5, [-992,-4658,-985,-4672,-952,-4739,-824,-4998,-1013,-5093,-1148,-4938,-1240,-4784], [-998,-4904,-1018,-4922,-1001,-4944,-919,-4903,-975,-4788,-1048,-4824,-1038,-4848]),  # its neighbour to the west
         (12.7, [-985,-4672,-753,-4552,-658,-4744,-756,-4792,-804,-4692,-896,-4735,-952,-4739]),  # the lower house to the north
     ]),
-    # Along Östra Hamngatan: Arkaden's three buildings round their yard, NK's high front with the lower house behind it, and at Kungsgatan the
+    # Along Östra Hamngatan: Arkaden's three buildings round their yard, the department store's six houses (docs/reference/kvarteret-varnamo.md), and at Kungsgatan the
     # corner house of 1910 with a small one north of it. Joints from the city's aerial photo of 2025, heights from its base map
     ((993, -871), 4, [
         (16.7, [993,-871,1587,-693,1621,-808,1672,-980,1750,-1241,1156,-1419]),  # towards Brunnsparken and Östra Hamngatan
@@ -20,8 +20,14 @@ BLOCKS = [
         (11.3, [1672,-980,1797,-943,1938,-901,2016,-1164,1750,-1241]),  # the south-east corner
     ]),
     ((1170, -1478), 4, [
-        (16.7, [1372,-1421,1506,-1921,1304,-1978,1170,-1478]),  # the front
-        (12.2, [1372,-1421,2035,-1233,2177,-1724,1506,-1921]),  # the rest
+        (16.7, [1304,-1978,1507,-1919,1485,-1840,1568,-1816,1472,-1465,1454,-1398,1170,-1478]),  # the main house, along Östra Hamngatan
+        (13.2, [1507,-1919,1590,-1895,1568,-1816,1485,-1840]),  # its terrace on Kyrkogatan
+        (13, [1454,-1398,1472,-1465,1679,-1406,1660,-1339]),  # Drottninggatan 41
+        (11.6, [1660,-1339,1679,-1406,1828,-1364,1809,-1297]),  # Drottninggatan 43
+        (13.6, [1809,-1297,1828,-1364,1838,-1397,1948,-1366,2064,-1333,2035,-1233]),  # the corner of Drottninggatan and Fredsgatan
+        (12.2, [2064,-1333,1948,-1366,2038,-1680,1782,-1754,1804,-1833,2177,-1724]),  # the corner of Fredsgatan and Kyrkogatan
+        (12.6, [1590,-1895,1804,-1833,1782,-1754,1568,-1816]),  # Kyrkogatan 50
+        (18.5, [1838,-1397,1828,-1364,1679,-1406,1472,-1465,1568,-1816,1782,-1754,2038,-1680,1948,-1366]),  # the floors in the middle
     ]),
     ((1672, -2202), 6, [
         (14.6, [1445,-2406,1604,-2359,1642,-2496,1484,-2542]),  # the corner house
