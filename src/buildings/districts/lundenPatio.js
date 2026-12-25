@@ -37,7 +37,8 @@ function look(house) {
   const roof = { at: corners(house, 2.4, 5.2, ...out), skin: 'verdigris' }; // over the door
   return {
     style: LAMELLA, plain: 1, hall: 1, walls: ['#96584a', '#8e5244'], brick: 1, roof: 'flat', cap: BOARDS, board: 0.85,
-    tower: { ring: corners(house, -long / 2 + 0.05, STEP, -wide / 2 + 0.05, wide / 2 - 0.05).map((c, i) => (i % 2 ? -c : c)), h: high / 10 + UP, wall: BOARDS, gable: BOARDS, blind: 1, cap: BOARDS, noPlant: 1 },
+    // 0.3 m inside the walls: not every house is quite a rectangle.
+    tower: { ring: corners(house, -long / 2 + 0.3, STEP, -wide / 2 + 0.3, wide / 2 - 0.3).map((c, i) => (i % 2 ? -c : c)), h: high / 10 + UP, wall: BOARDS, gable: BOARDS, blind: 1, cap: BOARDS, noPlant: 1 },
     works: [{ ...roof, walls: 0.05 }, { ...roof, walls: -0.2 }, ...(glass ? [{ at: corners(house, ...glass), skin: 'green', walls: 0.3 }] : [])],
   };
 }

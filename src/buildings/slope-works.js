@@ -1,12 +1,12 @@
 // What stands on a sloping roof or is cut into it, at places read off an aerial photo: `b.tops`, for a roof of any shape, because the slope
 // is looked up in the triangles that were just drawn. One entry for a row of equal things:
-// { kind, at: [x, z, x, z ...], w, d, col }: their middles in metres (x east, z south), width along the eaves, length up the slope.
+// { kind, at: [x, z, x, z ...], w, d, col, up, over, way }: their middles in metres (x east, z south), width along the eaves, length up the slope.
 //   'box'      dormer under sheet in the colour `col`: a front with windows towards the eaves, its roof runs back into the slope
 //   'terrace'  cut into the roof: a floor, a glazed wall behind it; `over`: length of the dormer that begins at that wall, under sheet in the colour `col`
 //   'pane'     roof window, or in the colour `col` a sheet or gangway that lies on the roof
 //   'solar'    field of solar panels, each about 1 by 1.7 m
-// `way`: [x, z], which way is up the slope for things on a roof that is flat all over.
 //   'stack'    chimney of brick, or rendered in the colour `col`; `up`: metres above the roof, 1 without it
+// `way`: [x, z], which way is up the slope for things on a roof that is flat all over.
 import { DORMER, DORMER_FRONT, F_BRICK, F_RAISED, LAMELLA, PLAIN, ROOF_FLAT, ROOF_METAL } from './styles.js';
 
 const GLASS = '#26323c', DECK = '#6d675f', RENDER = '#dcd8cf', BRICK = '#8d5a49', CELLS = '#27313d';
@@ -16,10 +16,9 @@ const SMOOTH = LAMELLA | (15 << 4); // a closed piece of rendered wall; PLAIN wo
 /** Draws `tops` on the roof whose triangles begin at `from` in the buffer `t`; `col`: a colour to work with. */
 export function slopeWorks(t, from, tops, col, seed) {
   // All places are looked up on the whole roof, before the first terrace is cut out of it.
-  const found = tops.flatMap((o) => o.at.flatMap((x, i) => i % 2 ? [] : { ...o, x, z: o.at[i + 1], s: slopeAt(t, from, x, o.at[i + 1]) }));
+  const found = tops.flatMap((o) => o.at.flatMap((x, i) => i % 2 ? [] : { ...o, x, z: o.at[i + 1], s: slopeAt(t, from, x, o.at[i + 1], o.way) }));
   for (const o of found) if (!o.s) console.warn(`no roof under the ${o.kind} at ${o.x}, ${o.z}`);
   const works = found.filter((o) => o.s);
-  for (const { s, way } of works) if (way && !s.g) Object.assign(s, { up: way, along: [-way[1], way[0]] });
   for (const o of works) for (let k = 0; (o.kind === 'terrace' || o.kind === 'box') && k < 6; k++) { // past the eaves, or a terrace's floor would show under them: a little up the slope
     const [x, , z] = point(o.s, 0, -o.d / 2 - (o.kind === 'box' ? 0.15 : 0.8), 0);
     if (topAt(t, from, x, z)) break;
@@ -44,11 +43,11 @@ export function slopeWorks(t, from, tops, col, seed) {
 }
 
 /** The roof at x, z: its height there and `g`, metres it rises per metre, towards `up` on the map. `along` runs beside the eaves. */
-function slopeAt(t, from, x, z) {
+function slopeAt(t, from, x, z, way) {
   const top = topAt(t, from, x, z);
   if (!top) return null;
   let { g, up } = tilt(t, top.i);
-  if (g < 0.05) { g = 0; up = tilt(t, nearestSlope(t, from, x, z) ?? top.i).up; } // on the flat top of a roof: square to the slope beside it
+  if (g < 0.05) { g = 0; up = way ?? tilt(t, nearestSlope(t, from, x, z) ?? top.i).up; } // on the flat top of a roof: as told, or square to the slope beside it
   return { x, z, y: top.y, g, up, along: [-up[1], up[0]] }; // along: to the right for who looks up the slope
 }
 
