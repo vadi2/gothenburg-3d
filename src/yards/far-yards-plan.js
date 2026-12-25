@@ -2,6 +2,8 @@
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. Drawn by src/features/far-yards.js, as the height grid and the car parks of the city end at x 4784 (T56).
 import { KVIBERG, KVIBERG_ROWS } from './kviberg-yards.js';
 
+import { ROWS as ROWS_OF_TWINS } from '../buildings/districts/stockvagnsgatan.js';
+
 /** The outline of a way `wide` metres wide along these points. */
 const way = (wide, line) => {
   const side = (s) => line.map(([x, z], i) => {
@@ -18,6 +20,13 @@ const LANES = [
   [5626.6, -756, EAST, 28, 25], [5560.1, -729.5, EAST, 25, 30], [5609.9, -699.5, EAST, 25, 28], [5485.1, -672, EAST, 30, 25], [5542.5, -639.2, EAST, 33, 25], [5590.4, -610.4, EAST, 28, 25],
   ...[[5741.2, -1070], [5710.6, -1054.6], [5680.1, -1038.8], [5652.1, -1022.5], [5638.1, -996.2]].map(([x, z]) => [x, z, NORTH, 30, 25]),
 ];
+
+/** The lane along each row at Stockvagnsgatan with a drive to every pair of garages, and how many metres it runs on to the street: photo of 2025. */
+const drives = ([, , , , [x0, z0], [x1, z1], porches], i) => {
+  const long = Math.hypot(x1 - x0, z1 - z0), [s, t] = [(x1 - x0) / long, (z1 - z0) / long], at = (u, v) => [x0 + s * u - t * v, z0 + t * u + s * v]; // along the row, out from it
+  const end = long + [3, 9, 10, 10, 9][i], [near, far] = i ? [10.6, 15.2] : [9.5, 17];
+  return [[at(porches[0] - 3.2, far), at(end, far), at(end, near), ...porches.toReversed().flatMap((p) => [at(p + 3.2, near), at(p + 3.2, 6.6), at(p - 3.2, 6.6), at(p - 3.2, near)]).slice(0, -1)]];
+};
 
 /** Outlines, the first ring; the others are holes. */
 export const YARDS = [
@@ -99,6 +108,8 @@ export const YARDS = [
   [[[5440, -953.5], [5445, -955.5], [5458, -959.5], [5463, -941.5], [5451, -940.5], [5447, -932], [5442, -939]]],
   [[[5447, -931], [5453.5, -931], [5460.5, -908], [5462.5, -899], [5459, -893], [5452, -905]]],
   [[[5478, -905], [5483.5, -907], [5489.5, -905], [5487, -893], [5481, -885], [5474, -885.5]]],
+  // The lanes and drives of the rows at Träringen, and the ground before the shops at Trätorget
+  ...ROWS_OF_TWINS.map(drives), [[[5104, -886], [5109, -891], [5150, -880], [5148, -873], [5141, -874], [5122.5, -875.5], [5110.5, -882]]],
   // Robertshöjd's rows of homes: their lanes, one for two rows that face each other, and their car parks
   ...LANES.map(([x, z, [e, s], right, left]) => [way(2.6, [-left, right].map((u) => [x + e * 11.3 + s * u, z + s * 11.3 - e * u]))]),
   [[[5497, -727], [5508, -719.5], [5520, -712.5], [5533.5, -704], [5543, -698.5], [5554, -691], [5562, -688], [5571, -681.5], [5568, -677], [5560, -679], [5557, -673.5], [5552, -669], [5549, -668.8], [5541, -675], [5535, -681], [5528, -684.5], [5521, -688.5],
@@ -137,6 +148,8 @@ const frame = (x, z, w, d, wide) => [0, wide].map((s) => [[-1, -1], [1, -1], [1,
 /** Ball courts, rubber and sand of playgrounds, the slabs of squares and terraces, gravel: colour, outline, holes in it. They lie on the ground, or on the yard. */
 export const COURTS = [
   ...bands,
+  // Slabs along the shops at Trätorget
+  ['#8a837a', [[5106.6, -881.8], [5110.6, -882], [5113.6, -838], [5109.8, -838.6]]], ['#8a837a', [[5122.8, -875], [5126.7, -875], [5126.7, -845], [5123.6, -845]]],
   // The floor of the arcades on either side of them
   ['#75716a', [[5309.6, -948.4], [5332.4, -959.2], [5330.3, -963.5], [5307.5, -952.7]]], ['#75716a', [[5317.3, -932.3], [5340.2, -943.2], [5342, -939.4], [5319.1, -928.5]]],
   // Stabbetorget: paving round three lawns and a bed of shrubs, from the slab to the hedge

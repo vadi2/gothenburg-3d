@@ -215,3 +215,19 @@ export const ROUNDHOUSE_ROOF = [
   { at: [3145, -2019.1, 3143.8, -2034.8, 3128.2, -2028.5, 3128.2, -2018.5], skin: 'brown', walls: 1.3 },
   { at: [3143.8, -2034.8, 3141.9, -2041.6, 3126, -2037.6, 3128.2, -2028.5], skin: 'brown', walls: 1.3 },
 ];
+
+// The low house with the rounded end: five white coolers in a dark frame with a white bar along its southern edge, and a small box farther east. This roof has no raised edge, so 0.7 m of every height here is below it.
+export const COOLER_ROOF = [
+  { at: [2593.4, -2020.3, 2604, -2021, 2604.6, -2011.2, 2594, -2010.6], skin: 'dark', walls: 2.3 },
+  { at: [2594.3, -2013.8, 2594, -2019.7, 2603.6, -2020.2, 2603.9, -2014.3], skin: 'white', walls: 2.9, rows: 5, fill: 0.55 },
+  { at: [2594, -2011, 2604.6, -2011.6, 2604.6, -2011.2, 2594, -2010.6], skin: 'white', walls: 2.7 },
+  { at: [2617.5, -2019.3, 2618.8, -2019.3, 2618.8, -2016.9, 2617.5, -2016.9], skin: 'sheet', walls: 2.1 },
+];
+
+// The climbing hall: a white box and the three largest pieces of plant.
+export const CLIMBING_ROOF = [
+  { at: [2599.4, -2199.6, 2606.4, -2200, 2606.7, -2193, 2599.8, -2192.6], skin: 'white', walls: 2.5 },
+  { at: [2615.4, -2196, 2619.2, -2196, 2619.2, -2192.8, 2615.4, -2192.8], skin: 'sheet', walls: 1.8 },
+  { at: [2563, -2202.8, 2565.4, -2202.8, 2565.4, -2200.6, 2563, -2200.6], skin: 'sheet', walls: 1.6 },
+  { at: [2593.2, -2192.6, 2594.6, -2192.6, 2594.6, -2191, 2593.2, -2191], skin: 'sheet', walls: 1.2 },
+];
