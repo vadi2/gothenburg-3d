@@ -2,6 +2,7 @@
 // [x, z of the middle of the house in metres, east and south, roof in the words of gables.js, colour of the walls]. No words: a plain ridge along the house.
 // `W Hip`: wings with hipped ends, `flat`: no ridge. No colour: the photos do not show the walls, and grimmered.js guesses.
 export const EDGE = [
+  [-3871, 3690, '~0.15', 'red'], // inside the old edge, a low ridge where the map has a flat roof; its slope is a guess
   [-4180, 3895, 'V[-1.5:4.5] L@0:5', 'white'], [-4179, 4465, '~0.4'], [-4177, 4017, 'V L@0.5:4', 'white'], [-4176, 3915, '', 'grey'], [-4176, 4038, 'D@-1:5', 'white'],
   [-4172, 3946, '', 'white'], [-4171, 4055, 'UD@0:4.5', 'white'], [-4170, 3068, 'D@0.5:6 U@0:5', 'white'], [-4168, 3591, '', 'white'], [-4168, 3968, '', 'white'],
   [-4167, 4072, 'V[-6.5:2] R@-1:7.5 L@0.5:4', 'white'], [-4166, 3093, 'D@1:5.5 U@-3.5:3.5', 'white'],
