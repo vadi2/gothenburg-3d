@@ -1,7 +1,8 @@
 const OUT = 0.35, LOW = 2.3, HIGH = 3.7; // metres: how far out from the wall, and how high over the street
 
 /**
- * What hangs before a wall where a shop has its name: balconies, bays and roofs of the house's own look. Looks at the triangles that
+ * What hangs before a wall where a shop has its name: balconies, bays, pillars and roofs of the house's own look
+ * (not `domes`, which are the awnings of its shops). Looks at the triangles that
  * were drawn since `from` (an index in `t.idx`) and adds [house, x, z, metres to either side] to `into`, touching pieces as one.
  */
 export function overhangs(t, from, { house, ax, ay, ux, uy, heightAt }, into) {
