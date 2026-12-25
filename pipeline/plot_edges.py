@@ -5,7 +5,7 @@ Source: Baskarta SHP by Göteborgs Stad, CC0, no account needed: lines of the ty
 Writes plot-edges.json: {areas: [[x, y, x, y, ...]], wall: [...], fence: [...], hedge: [...]} in decimetres, all lists of points, and high: [how high each
 wall stands over the ground, as the mean of both sides, because the game's hill runs smoothly from the one to the other; 0 = not measured]. In the areas,
 districts of src/ui/map/districts.js, the edges of villa plots are not invented any more (src/yards/plots.js). To add one, put its name in DISTRICTS and run this again.
-Put it in MEASURED instead for the real height of its walls, in OURS to leave out walls beside motorways and railways as well, and in ALL_FENCES (which are measured as well) for all its fences: also those far from villas and those that stand on a wall.
+Put it in MEASURED instead for the real height of its walls, in OURS to leave out walls beside motorways, railways, bridges and the river as well, and in ALL_FENCES (which are measured as well) for all its fences: also those far from villas and those that stand on a wall.
 In the districts of INNER only what stands near homes is kept, and nothing that the game draws from another source: see drawn_inner().
 """
 import json, pathlib, re, sys, urllib.request
@@ -20,11 +20,12 @@ from measure_heights import M_LAT, M_LON, ORIGIN, SITE, TO_CITY
 
 INNER = ["Haga", "Linnéstaden", "Annedal", "Vasastaden", "Masthugget", "Stigberget", "Majorna", "Olskroken", "Redbergslid"]  # the yards between blocks of flats: T42
 ALL_FENCES = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Kålltorp", *INNER]  # elsewhere only those near villas: the long ones stand along motorways and railways
-# T28's. In these the walls beside motorways, railways and bridges are left out: there the survey calls the edges of ramps, bridges and platforms walls too
+# T28's. In these the walls beside motorways, railways, bridges and the river are left out: there the survey calls the edges of ramps, bridges, platforms and quays walls too
 OURS = ["Kyrkbyn", "Jättesten", "Kärrdalen", "Slätta Damm", "Brunnsbo", "Sanna", "Kungsladugård", "Härlanda", "Lunden", "Bagaregården",
-        "Kvillebäcken", "Rambergsstaden", "Gamlestaden"]
+        "Kvillebäcken", "Rambergsstaden", "Gamlestaden", "Eriksberg", "Lindholmen", "Svartedalen", "Hagen"]
 CLEAR = {"motorway": 14, "trunk": 14, "standard_gauge": 9}  # m from the middle of the lanes or the track
 BRIDGE, FOOTBRIDGE = 8, 3  # m, the same for every other street or track on a bridge, and for a path
+QUAY = 6  # m from the water of the river and the docks: quays have walls of their own
 ON_FOOT = {"footway", "cycleway", "path", "steps", "pedestrian"}
 MEASURED = [*ALL_FENCES, "Skår", "Kallebäck", *OURS]
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
@@ -47,6 +48,7 @@ PRESCHOOL = 2.5  # m from the outline of its yard: there the game puts a fence o
 LEFT_OUT = shapely.union_all([
     shapely.box(2080, -2030, 2270, -1740),  # by Kallebäcksmotet, where the city blurs its aerial photo, and the works yard beside it: nothing is added there (docs/reference/skar.md)
     shapely.box(2594, -2534, 2633, -2490),  # a parking deck whose wall stands in src/features/kalleback-decks.js
+    shapely.box(-3330, -1010, -3312, -957),  # the solid beams of the old slipway at Eriksberg
 ])
 # Works, tracks and Gullbergsmotet between the homes of Olskroken and Gamlestaden, with the edges of Brunnsbo and Torpa: no walls there, hedges only
 WORKS = shapely.Polygon([(1500, 1700), (1500, 2520), (2262, 2520), (2262, 2225), (2420, 2232), (2800, 2225), (2800, 1885), (2680, 1860), (2480, 1820), (2300, 1800)])
@@ -176,7 +178,8 @@ def main(raw="data-raw", out="public/data"):
     segments = json.loads((out / "roads.json").read_text())["segments"]
     segments = [s for s in segments if not s.get("tu") and (s.get("c") in CLEAR or s.get("br"))]  # over a tunnel there are gardens
     traffic = [shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10).buffer(CLEAR.get(s.get("c"), FOOTBRIDGE if s.get("c") in ON_FOOT else BRIDGE)) for s in segments]
-    elsewhere["wall"] |= shapely.union_all(traffic) & shapely.union_all([outline(n) for n in OURS]) | WORKS
+    water = [shapely.make_valid(shapely.Polygon(np.reshape(w["r"][0], (-1, 2)) / 10)) for w in json.loads((out / "water.json").read_text())["water"] if w.get("r") and w["c"] in ("strait", "river", "canal")]
+    elsewhere["wall"] |= shapely.union_all(traffic + [g.buffer(QUAY) for g in water]) & shapely.union_all([outline(n) for n in OURS]) | WORKS
     data = {"areas": [g.exterior for g in areas]}
     for name, kind in KINDS.items():
         lines = [g for g in surveyed(raw, kind, True) if land.intersects(g)]

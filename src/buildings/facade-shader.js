@@ -947,7 +947,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       if (fHash(vec2(bi, seed * 91.0)) < 0.4) { half_ = vec2(0.62, 1.08); mid = 1.24; } else { half_ = vec2(1.05, 0.78); mid = 1.62; }
     } else if (style == 3) half_ = tight ? vec2(0.52, 0.78) : vec2(0.8, 0.65);
     else if (style == 4) half_ = vec2(0.5, 0.62);
-    else if (style == 5) half_ = seed < 0.45 ? vec2(bw * 0.46, cellH * 0.31) : seed < 0.75 ? vec2(bw * 0.3, cellH * 0.3) : vec2(bw * 0.46, cellH * 0.42);
+    else if (style == 5) half_ = seed < 0.45 ? vec2(bw * 0.46, cellH * (abs(seed * 255.0 - 61.0) < 0.5 ? 0.21 : 0.31)) : seed < 0.75 ? vec2(bw * 0.3, cellH * 0.3) : vec2(bw * 0.46, cellH * 0.42); // 61: low ribbons under high ceilings (LOW_RIBBON in districts/masthuggskajen.js)
     else if (oldHall) { half_ = vec2(0.66, 1.2); mid = cellH * 0.53; if (bi != doorBay) x -= x < 0.0 ? -1.15 : 1.15; }
     else if (style == 6) { half_ = vec2(1.7, 0.45); mid = cellH * 0.72; }
     else if (style == 7) { half_ = vec2(0.75, min(cellH * 0.34, 3.6)); mid = cellH * 0.54; }
