@@ -13,6 +13,18 @@ const slab = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], balcony:
 const COPPER = '#9fb9ab';
 const flat = { roof: 'flat', attic: 1 };
 
+// The black house at Chalmers' southern gate: white ventilation ducts along its roof, coolers of four pipes on both sides of them. Places read off the aerial photo of 2025, with its lean of 8 m
+// taken off; heights are a guess. [x, z of the middle, metres along the house, across it, height, pipes]
+const DUCTS = [
+  [750.3, 1960.7, 15.2, 0.8, 1.3], [770, 1950.8, 16, 0.8, 1.3], // along the house
+  [755, 1961.6, 0.8, 4.5, 1], [757.7, 1962.9, 3.2, 0.8, 1], [767.3, 1955.4, 0.8, 4.4, 1], [766.5, 1958.7, 3.2, 0.8, 1], [774.9, 1952.5, 0.8, 5, 1], [776.7, 1955, 2.6, 0.8, 1],
+  ...[[749.7, 1964.2], [756.9, 1960.2], [765.3, 1955.8], [771.9, 1953], [743.9, 1961.8], [748.1, 1959.7], [755.3, 1956], [763.3, 1952], [769.8, 1949]].map(([x, z]) => [x, z, 3, 2.6, 0.9, 4]),
+  [773.8, 1946.2, 1.6, 1.6, 0.8], [775.8, 1950.6, 1.6, 1.6, 0.8],
+].map(([x, z, along, across, walls, rows = 1]) => {
+  const at = (u, v) => [x + 0.904 * u * along + 0.428 * v * across, z - 0.428 * u * along + 0.904 * v * across];
+  return { at: [...at(-0.5, -0.5), ...at(-0.5, 0.5), ...at(0.5, 0.5), ...at(0.5, -0.5)], skin: rows > 1 ? 'pale' : 'white', walls, rows, fill: rows > 1 ? 0.45 : 1 };
+});
+
 const BRICKS = {
   njOld: { ...plain, dormers: 1, balcony: iron(6, 16) },
   njPlain: { ...plain, plain: 1 }, njTops: { ...plain, plain: 1, lights: 0 }, // njTops: what is on the roof stands in johanneberg-tops.js
@@ -44,7 +56,7 @@ export const LOOKS = {
   // Student housing of 2004 by Kemivägen: grey-green slabs with a white line under each floor.
   njSlate: { style: LAMELLA, fresh: 1, walls: ['#5f6966'], roof: 'flat', cap: '#d9dcd8', deck: ['#5c6066'], bands: { col: '#d9dcd8', from: 0, to: 0.1, smooth: 1 }, plain: 1 },
   // The guest house of the university at Gibraltargatan, black from top to bottom, and the white living lab of 2016, whose rooms can be exchanged.
-  njBlack: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#34383a'], roof: 'flat', cap: '#2e3133', deck: ['#45494c'], front: { to: [0.9, 0.43], deep: 0.7, wall: '#b4c1c0', cap: '#34383a', seed: 60 } },
+  njBlack: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#34383a'], roof: 'flat', cap: '#2e3133', deck: ['#45494c'], works: DUCTS, front: { to: [0.9, 0.43], deep: 0.7, wall: '#b4c1c0', cap: '#34383a', seed: 60 } },
   njLab: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#dfe2e1'], roof: 'flat', cap: '#3e4346', deck: ['#565b5f'] },
   // The water tower of 1924 by E Thorburn: render on a foot of rough grey stone, homes for students since 1995.
   njWater: { style: STONE, plain: 1, walls: ['#d6ccb6'], foot: [4.5, '#87847e'], roof: 'flat', cap: '#9aa7ad', deck: ['#a9b5ba'] },

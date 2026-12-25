@@ -5,7 +5,7 @@ import { LAMELLA } from '../styles.js';
 import { houseAt, settleHouses } from './settle.js';
 
 /** One house of a row: its render and its balconies. */
-const row = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], roof: 'flat', attic: 1, balcony: { cols: [balcony], every: 3, min: 9 }, ...more });
+const row = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], roof: 'flat', attic: 1, bleached: 1, balcony: { cols: [balcony], every: 3, min: 9 }, ...more });
 const rounded = (look) => ({ ...look, balcony: { ...look.balcony, round: 1 } });
 const tiled = (wall, balcony) => ({ style: LAMELLA, walls: [wall], tiles: 1, skirt: [6.2, 3.2, '#8a5a48', 1], balcony: { cols: [balcony], every: 3, min: 9 } });
 
@@ -30,8 +30,8 @@ export const LOOKS = {
   joCreamTiled: tiled('#d9d0b8', '#ddd3b4'), joWhiteTiled: tiled('#dcd8cc', '#d8d3c5'), joRedTiled: tiled('#dedbd2', '#a03f35'), joSandTiled: tiled('#b9a987', '#cfc4a5'), joRoundTiled: rounded(tiled('#dcd8cc', '#d8d3c5')),
   // Eklandagatan 59, 2010s: three point houses in off-white over two floors of dark slate, with white balconies.
   joPoint: { style: LAMELLA, walls: ['#dfe0da'], roof: 'flat', cap: '#d5d8d4', felt: '#8b8e8e', fresh: 1, foot: [7, '#5a5d5f'], balcony: { cols: ['#e3e8e5'], every: 2, min: 9, round: 1 } },
-  // Olof Rudbecksgatan, 1942 to 1944: the same render under saddle roofs.
-  joSaddle: { style: LAMELLA, walls: ['#d9d0b8', '#dcd8cc'], roof: 'gabled', balcony: { cols: ['#d8d3c5'], every: 3, min: 9 } },
+  // Olof Rudbecksgatan, 1942 to 1944: the same render under one long roof of tiles with a hip at either end.
+  joSaddle: { style: LAMELLA, walls: ['#d9d0b8', '#dcd8cc'], tiles: 1, joined: [7.2, 0.5], lights: 0, balcony: { cols: ['#d8d3c5'], every: 3, min: 9 } },
 };
 
 // Middle of each house on the map (x east, z south, metres), its look, its height in decimetres where nobody has measured it, 1 where the photos go over the map's, the
@@ -67,14 +67,21 @@ const HOUSES = [
   [1172, 2155, 'joPoint'], [1146, 2183, 'joPoint'], [1148, 2219, 'joPoint'],
 ];
 
-// On the roof of Fribergsgatan's middle house, after the aerial photo of 2025: two broad dormers under pale sheet towards the west, chimneys by the ridge. See ../slope-works.js.
-const TOPS = [[1164, 1964, [
-  { kind: 'box', w: 4.7, d: 4.2, col: '#ded2c2', at: [1158.2, 1962.2] }, { kind: 'box', w: 3.5, d: 4.2, col: '#ded2c2', at: [1162.9, 1970.6] },
-  { kind: 'stack', w: 1.2, d: 0.9, up: 1.3, at: [1165.1, 1963.9, 1167.1, 1967.4] },
-]]];
+// What stands on roofs, after the aerial photo of 2025; how high is a guess. See ../slope-works.js.
+const PALE = '#b9b4ac', deck = (w, d, ...at) => ({ kind: 'terrace', w, d, at }), stack = (col, ...at) => ({ kind: 'stack', w: 0.9, d: 0.9, up: 1.2, col, at });
+const TOPS = [
+  // Fribergsgatan's middle house: two broad dormers under pale sheet towards the west, chimneys by the ridge
+  [1164, 1964, [
+    { kind: 'box', w: 4.7, d: 4.2, col: '#ded2c2', at: [1158.2, 1962.2] }, { kind: 'box', w: 3.5, d: 4.2, col: '#ded2c2', at: [1162.9, 1970.6] },
+    { kind: 'stack', w: 1.2, d: 0.9, up: 1.3, at: [1165.1, 1963.9, 1167.1, 1967.4] },
+  ]],
+  // Olof Rudbecksgatan: terraces cut into both slopes and the western hip
+  [1135, 1906, [deck(3, 2.6, 1134, 1910.2, 1137.8, 1908.2), deck(4, 2.4, 1126.8, 1908.7), deck(2.4, 2.4, 1136.7, 1900), stack(PALE, 1135.3, 1904), stack(undefined, 1131.4, 1907.4)]],
+  [1154, 1894, [deck(3, 2.6, 1147.2, 1902.5, 1156.8, 1897), deck(2.4, 2.4, 1143.6, 1895.8, 1149, 1892.8, 1153.8, 1889.6), stack(PALE, 1156.3, 1892.8), stack(undefined, 1149.4, 1897)]],
+];
 
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
-  for (const b of buildings) if (b.look === 'joRoundTiled') { const own = houseAt(TOPS, b.r[0]); if (own) b.tops = own[2]; }
+  for (const b of buildings) if (b.look === 'joRoundTiled' || b.look === 'joSaddle') { const own = houseAt(TOPS, b.r[0]); if (own) b.tops = own[2]; }
   return found;
 }
