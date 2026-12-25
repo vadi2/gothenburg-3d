@@ -40,8 +40,6 @@ export const LOOKS = {
   campusGlass: { style: MODERN, walls: ['#dfe2e0'], seed: 60, roof: 'flat', cap: '#dfe3e2', board: 0.4 },
   // The clean-room laboratory of 2000: grey sheet from the ground to the roof.
   sheetLab: { style: MODERN, walls: ['#a9b2b8'], seed: 80, roof: 'flat', cap: '#b9c3c9', deck: ['#9fafbb'] },
-  // The open car park by Sven Hultins gata.
-  campusCarPark: { style: MODERN, walls: ['#c9c8c0'], seed: 200, roof: 'flat', cap: '#d3d2ca', deck: ['#8b8c8c'] },
   // The oval house of glass in the court of Maskinteknik.
   lens: { style: MODERN, walls: ['#8f9a9e'], seed: 60, roof: 'flat', cap: '#767f83', deck: ['#565d61'] },
   // The oldest part in the north: pale yellow render under hipped copper roofs.
@@ -69,7 +67,7 @@ const PARTS = [
   [709, 2038, 'workSlab'], [678, 1978, 'workWing'], [696, 2037, 'schoolCopper'], [624, 1999, 'schoolTower'], [630, 2052, 'workWing'], [656, 2033, 'workRed'], [660, 2106, 'schoolLow'], [664, 2090, 'workCopper'], [674, 2084, 'workCopper'], [682, 2080, 'workCopper'], [691, 2076, 'workCopper'], [690, 2047, 'workRed'],
   [710, 1973, 'halls'], [743, 2051, 'halls'], [778, 2127, 'halls'],
   [624, 2091, 'channelRow'], [637, 2121, 'channelRow'], [658, 2168, 'channelRow'], [678, 2217, 'channelRow'], [691, 2248, 'channelRow'],
-  [476, 1783, 'sheetLab'], [469, 1858, 'workWingCorner'], [716, 2335, 'campusCarPark'], [713, 2149, 'lens'],
+  [476, 1783, 'sheetLab'], [469, 1858, 'workWingCorner'], [713, 2149, 'lens'],
   // Chemistry and mathematics, cut by pipeline/blocks/johanneberg.py, then physics and its neighbours: roofs as in the photo.
   [569.2, 1802.7, 'campusWest', 0, 0, '#9a6a5c', 7], [623.9, 1805.2, 'campusEast', 0, 0, '#9a6a5c', 5], [615.2, 1786.7, 'campusRows', 0, 0, '#a9b4bf', 1],
   [631.1, 1820.7, 'campusFront', 0, 0, '#dfe3e2', 3], [671, 1787.8, 'campusRows', 0, 0, '#8a9496', 1],
