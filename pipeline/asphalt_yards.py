@@ -1,5 +1,5 @@
 """Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T51, T52, T54, T55, T56, T57, T64, T65, T66, T67, T68, T70, T73, T74);
-those of gravel go to public/data/landuse.json (T53, T64, T67).
+those of gravel (T53, T64, T67) and cleared plots (T42) go to public/data/landuse.json.
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
 its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
@@ -622,6 +622,12 @@ YARDS = {
     "Hugo Hammars kaj, behind the fence": [[(-898.9, -256), (-890.8, -257.8), (-880, -283), (-805, -254.8), (-775, -241), (-777, -230), (-789, -201.5), (-797, -175), (-819.2, -179.2), (-805.9, -217.7), (-841.3, -231.6)]],
     "between the car park, the hall and crane 10": [[(-841.3, -231.6), (-805.9, -217.7), (-819.2, -179.2), (-820, -172), (-838, -172), (-911.7, -207.4), (-916.1, -219.9), (-856.9, -194.8)]],
 }
+# Annedalsskolan (T42): worn asphalt on both sides of the school, round the beds before the side house; the lawn with trees in the south stays
+YARDS |= {
+    "Annedalsskolan, yard in the east": [[(-333, 1478), (-326, 1481), (-324, 1492), (-328, 1500), (-309, 1511), (-316, 1520), (-339, 1518), (-346, 1523), (-352, 1530), (-357, 1524), (-345, 1500), (-338, 1486)],
+        [(-328, 1503), (-319, 1507), (-314, 1510), (-317, 1512), (-324, 1511), (-328, 1507)]],
+    "Annedalsskolan, yard in the west": [[(-350, 1451), (-331, 1462), (-331, 1478), (-340, 1486), (-360, 1520), (-377, 1513), (-379, 1500), (-378, 1486), (-393, 1493), (-392, 1490), (-376, 1481), (-363, 1473), (-357, 1466)]],
+}
 # The same, for yards of gravel: they go to public/data/landuse.json
 GRAVEL = {
     "beside the house at 2400,985 in Skår": [[(2392, 966), (2401, 967), (2406, 965), (2408.5, 974), (2411.5, 985), (2413, 993), (2413.5, 1000), (2408, 999), (2405, 989), (2401, 983), (2403, 975), (2398, 972)]],  # T64
@@ -677,6 +683,15 @@ GRAVEL = {
     # Toltorp, off the photo of 2021 (T62)
     "playground of Toltorpsskolan": [[(890, 4120.5), (897.5, 4112.5), (903.5, 4110), (909.5, 4100.5), (919.5, 4111.5), (900, 4130)]],
 }
+# Where houses were pulled down and nothing was built: crushed stone, 4 reddish or 5 grey (landuse-mesh.js), as on building sites
+CLEARED = {
+    # In front of Kungsladugården's manor house at Klippan (T42): what the photo shows bare or under a thin growth
+    "Klippan, the plot before the manor, red": (4, [[(-3428, 1938), (-3429, 1934), (-3417, 1926), (-3414, 1923), (-3418, 1918), (-3410, 1909), (-3404, 1903), (-3399, 1901), (-3394, 1902), (-3391, 1909), (-3386, 1913), (-3391, 1918), (-3389, 1923), (-3393, 1931), (-3393, 1940), (-3385, 1944), (-3377, 1945), (-3374, 1950), (-3380, 1957), (-3388, 1966), (-3395, 1970), (-3401, 1962), (-3410, 1954), (-3421, 1946)],
+        [(-3422, 1939.5), (-3413, 1939), (-3406, 1942), (-3408, 1945), (-3416, 1943)], [(-3395, 1951), (-3389, 1949), (-3386, 1953), (-3391, 1956)],
+        [(-3422, 1932), (-3416, 1928), (-3411, 1929), (-3404, 1927), (-3407, 1931), (-3415, 1934)], [(-3411, 1917), (-3408, 1911), (-3401, 1909), (-3400, 1914), (-3405, 1919)], [(-3399, 1906), (-3395, 1905), (-3395, 1910), (-3398, 1910)]]),
+    "Klippan, the plot before the manor, grey": (5, [[(-3392, 1914), (-3382, 1912), (-3376, 1919), (-3368, 1928), (-3360, 1930), (-3360, 1936), (-3366, 1942), (-3374, 1946), (-3385, 1944), (-3394, 1939), (-3395, 1930), (-3390, 1922)],
+        [(-3388, 1937), (-3386, 1938), (-3380, 1931), (-3378, 1927), (-3382, 1929)], [(-3373, 1929), (-3365, 1931), (-3367, 1933), (-3373, 1932)]]),
+}
 
 
 # Houses whose outline the game takes away and builds a little farther on: the ground under the outline is asphalt too.
@@ -688,6 +703,14 @@ MOVED = [(-1931.6, 2735.1), (-1877.8, 2655.6),  # two sheds in the work yards by
 def outline(rings):
     outer, *holes = [[(x, -z) for x, z in ring] for ring in rings]
     return Polygon(outer).difference(unary_union([Polygon(h) for h in holes])) if holes else Polygon(outer)  # a hole may reach over the edge
+
+
+def frayed(ring):
+    """The ring with a corner every metre and a half, up to 0.9 m aside: grass grows in from the edge."""
+    edge = LineString([*ring, ring[0]])
+    at = [edge.interpolate(1.5 * k) for k in range(int(edge.length / 1.5))]
+    off = lambda p, k: 0.9 * math.sin(p.x * 1.7 + p.y * 2.3 + k) * math.cos(p.x * 0.61 - p.y * 0.83 + 2 * k)
+    return [(p.x + off(p, 0), p.y + off(p, 1.9)) for p in at]
 
 
 def pieces(yards, cut):
@@ -706,8 +729,10 @@ def main(out):
     out = pathlib.Path(out)
     read = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
     asphalt, gravel = ({name: outline(rings) for name, rings in yards.items()} for yards in (YARDS, GRAVEL))
+    cleared = {mark: {name: outline([frayed(ring) for ring in rings]) for name, (m, rings) in CLEARED.items() if m == mark} for mark in (4, 5)}
     ours, loose = (unary_union(list(yards.values())).buffer(0.5) for yards in (asphalt, gravel))
-    near = lambda shapes: unary_union([g for g in shapes if g.intersects(ours) or g.intersects(loose)])
+    plots = unary_union([g for of in cleared.values() for g in of.values()]).buffer(0.5)
+    near = lambda shapes: unary_union([g for g in shapes if any(g.intersects(a) for a in (ours, loose, plots))])
     houses = [shape(b["r"]) for b in read("buildings", "buildings") if b.get("c") != "roof"]
     houses = [h for h in houses if not any(h.contains(Point(x, -z)) for x, z in MOVED)]
     hard = near(houses + [line(s).buffer(STREETS[s["c"]], cap_style="flat") for s in read("roads", "segments") if s["c"] in STREETS and not s.get("tu") and not s.get("br") and len(s["p"]) >= 4])
@@ -716,7 +741,9 @@ def main(out):
     beds = pieces(gravel, hard)
     kept = [a for a in layer["landuse"] if a["c"] != "gravel" or a["r"] in beds or not loose.contains(shape(a["r"]))]
     there = [a["r"] for a in kept]
-    layer["landuse"] = kept + [{"r": r, "c": "gravel", "new": 1} for r in beds if r not in there]
+    layer["landuse"] = [a for a in kept if a["c"] != "bare" or shape(a["r"]).difference(plots).area > 2]  # not contains(), see below
+    layer["landuse"] += [{"r": r, "c": "gravel", "new": 1} for r in beds if r not in there]
+    layer["landuse"] += [{"r": r, "c": "bare", "yard": mark, "new": 1} for mark, of in cleared.items() for r in pieces(of, unary_union([hard, *(cleared[4].values() if mark == 5 else [])]))]  # both kinds lie equally high
     pack.write_layer(out / "landuse.json", layer)
 
     kept = [a for a in read("car-parks", "areas") if shape(a).difference(ours).area > 2]  # not contains(): the outlines written here have small spikes
