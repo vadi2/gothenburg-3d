@@ -129,7 +129,7 @@ export default {
 /** A place in the item's own metres, as [x, z] in the world. */
 const spot = ({ x, z, rot }, a, b) => [x + a * Math.cos(rot) + b * Math.sin(rot), z - a * Math.sin(rot) + b * Math.cos(rot)];
 
-const STEP = 2.5; // m between the points that must be free: no car fits between two of them
+const APART = 2.5; // m between the points that must be free: no car fits between two of them
 
 /** Lays out every yard; pauses often. */
 function* place(ctx) {
@@ -166,7 +166,7 @@ function* place(ctx) {
     terrain.normalAt(t.x, t.z, n, 0);
     if (n[1] < 0.997) return false;
     for (let i = 0; i < 12; i++) if (ctx.blockedAt(...spot(t, (hx + HOUSE_CLEAR) * Math.cos(i * 0.5236), (hz + HOUSE_CLEAR) * Math.sin(i * 0.5236)))) return false;
-    const X = hx + 0.5, Z = hz + 0.5, nx = Math.max(2, Math.ceil(2 * X / STEP)), nz = Math.max(2, Math.ceil(2 * Z / STEP));
+    const X = hx + 0.5, Z = hz + 0.5, nx = Math.max(2, Math.ceil(2 * X / APART)), nz = Math.max(2, Math.ceil(2 * Z / APART));
     for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) if (!free(...spot(t, (2 * i / nx - 1) * X, (2 * j / nz - 1) * Z), rings)) return false;
     return true;
   };

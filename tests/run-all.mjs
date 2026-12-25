@@ -18,9 +18,11 @@ import { gitIn, next, shortRun } from './lib/short-run.mjs';
 // Tools, not tests: they take arguments or run for minutes.
 const NOT_TESTS = ['run-all', 'load-compare', 'robot-rider'];
 const LIMIT = 10 * 60_000; // per test, for one that hangs; the longest take 3 minutes on a fast machine of GitHub's and 6 on a slow one
-// Tests that load the whole city by themselves. `ready` means that all of it is there, and that takes 3 to 4 GB: no more than CITIES at once,
-// the pages that are shared included. Beside them run the tests with a few features.
-const WHOLE = ['smoke', 'touch-controls', 'cinematic', 'loading'], CITIES = 2;
+// The most memory each takes at any moment, in GB, measured in a full run on 25 December: a test starts only if there is room for it beside what
+// runs. The whole city takes most while it loads. Tests on a shared city take next to nothing themselves. One that is missing here counts as LITTLE.
+const MEMORY = { cinematic: 7.2, 'touch-controls': 5.9, smoke: 5.4, loading: 5, 'ride-feel': 3.4, 'live-card': 3, 'houses-drawn': 2.2, 'wet-streets': 2.1 }, LITTLE = 1.5;
+const LOADING = 6.4, LOADED = 5.2; // a shared city
+const memory = (t) => MEMORY[t] ?? LITTLE;
 // Long tests that take --part=1/n: the parts run as tests of their own, and the test passes if every part does.
 const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, loading: 2, 'houses-drawn': 2 };
 // Seconds the long ones take (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. A test that is
@@ -175,41 +177,59 @@ async function run({ test, part, parts }, city) {
   return result;
 }
 
-const results = [], again = [];
+const results = [], again = [], room = freeMemory() - 0.5 || Infinity; // GB for the tests; Infinity: not known
 /** Runs these tests, `jobs` at a time, with at most `pages` shared cities open. */
 async function runAll(names, pages) {
   const queue = names.flatMap((test) => Array.from({ length: PARTS[test] ?? 1 }, (_, i) => ({ test, part: i + 1, parts: PARTS[test] ?? 1 })));
   queue.sort((a, b) => seconds(b.test) - seconds(a.test));
   const shared = queue.filter(({ test }) => SHARE.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
   const done = (result) => (result.memory ? again : results).push(result);
-  let cities = Math.min(pages, jobs, shared.length); // open now, or about to be
+  let taken = 0, wanted = 0; // GB: by what runs, and by a city that waits for its turn, before which nothing else starts
+  const fits = (gb) => !taken || taken + gb <= room;
+  const pause = () => new Promise((r) => { setTimeout(r, 500); });
   /** The next test that fits beside what is running, or null when none is left. */
   const take = async () => {
-    for (;;) {
-      if (!others.length) return null;
-      const i = others.findIndex(({ test }) => !WHOLE.includes(test) || cities < CITIES);
+    for (; others.length; await pause()) {
+      const i = others.findIndex(({ test }) => fits(memory(test) + wanted));
       if (i >= 0) return others.splice(i, 1)[0];
-      await new Promise((r) => { setTimeout(r, 500); });
     }
+    return null;
+  };
+  const runOther = async (next) => {
+    const gb = memory(next.test);
+    taken += gb;
+    done(await run(next));
+    taken -= gb;
+  };
+  const openWhenRoom = async () => {
+    wanted += LOADING;
+    while (shared.length && !fits(LOADING)) await pause();
+    wanted -= LOADING;
+    if (!shared.length) return null;
+    taken += LOADING;
+    const city = await openCity();
+    taken += LOADED - LOADING;
+    return city;
   };
   await Promise.all(Array.from({ length: jobs }, async (_, job) => {
     let city = null;
-    const sharing = job < cities;
-    while (job < pages && shared.length) {
+    const close = () => { if (city) { city.close(); taken -= LOADED; } city = null; };
+    // The second city loads after the first, and this one tests something else meanwhile.
+    if (job > 0 && job < pages && shared.length > 1) { const next = await take(); if (next) await runOther(next); }
+    const worthIt = () => job === 0 || city || shared.reduce((sum, { test }) => sum + seconds(test), 0) > 200; // loading takes over a minute
+    while (job < pages && shared.length && worthIt()) {
+      const more = shared.length > 1 || job > 0;
+      if (!city && more) city = await openWhenRoom();
       const next = shared.shift();
-      if (!city && (shared.length || job > 0)) city = await openCity();
+      if (!next) break; // the other city had time for the last one
+      if (!city) taken += LOADING; // it loads one for itself alone
       const result = await run(next, city);
+      if (!city) taken -= LOADING;
       done(result);
-      if (!result.ok) { city?.close(); city = null; } // whatever went wrong may still be in the page
+      if (!result.ok) close(); // whatever went wrong may still be in the page
     }
-    city?.close();
-    if (sharing) cities--;
-    for (let next = await take(); next; next = await take()) {
-      const whole = WHOLE.includes(next.test) ? 1 : 0;
-      cities += whole;
-      done(await run(next));
-      cities -= whole;
-    }
+    close();
+    for (let next = await take(); next; next = await take()) await runOther(next);
   }));
 }
 
