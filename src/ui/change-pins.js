@@ -7,6 +7,7 @@ import { button, isHere, joinFeed, keepToItself, PAGE, pair, short } from './liv
 import './change-pins.css';
 
 const HOUR = 3600_000, HOURS = 6, MOST = 12; // how far back; pins at once
+const CLICKED_THROUGH = '#hud-card, #hud-help, #hud-pad, #touch .hint'; // panels that elementFromPoint does not see
 const STEER = /^(Key[WASDQE]|Arrow.*)$/;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const NEAR = 0.07; // two places closer than this part of the camera's distance share a pin
@@ -96,8 +97,8 @@ export function createPins(ctx) {
   }
 
   /** In sight, and no part of it behind the card, the map, another panel or the edge of the screen. */
-  function isClear(pin) {
-    return pin.on && [[-17, -17], [17, -17], [-17, 17], [17, 17]].every(([x, y]) => {
+  function isClear(pin, over) {
+    return pin.on && !over.some((r) => pin.left + 17 > r.left && pin.left - 17 < r.right && pin.top + 17 > r.top && pin.top - 17 < r.bottom) && [[-17, -17], [17, -17], [-17, 17], [17, 17]].every(([x, y]) => {
       const top = document.elementFromPoint(pin.left + x, pin.top + y);
       return top && (top === ctx.renderer.domElement || top.closest('#change-pins :is(.pin, .panel)'));
     });
@@ -106,7 +107,8 @@ export function createPins(ctx) {
 
   /** "4 places here changed in the last hour": what can be seen now. If nothing can, how many there are elsewhere, and a button that goes there. */
   function tell() {
-    const clear = new Set(pins.filter(isClear)), last = newest(), here = last.filter((p) => clear.has(p)), told = here.length ? here : last;
+    const over = [...document.querySelectorAll(CLICKED_THROUGH)].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((e) => e.getBoundingClientRect());
+    const clear = new Set(pins.filter((p) => isClear(p, over))), last = newest(), here = last.filter((p) => clear.has(p)), told = here.length ? here : last;
     const next = told.filter((p) => !isHere(p.items[0].update)).length;
     const later = !next ? '' : next === told.length ? ', to be seen in the next version' : `, ${next} of them in the next version`;
     const text = told.length ? `${plural(told.length, 'place')} ${here.length ? 'here ' : ''}changed in the last hour${later}` : 'Changed in the last hours';

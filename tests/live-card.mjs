@@ -387,9 +387,27 @@ async function pins() {
     });
     await played(hid, 1);
     same('no button that would do nothing', [await line(), await toNearest.isVisible()], ['2 places changed in the last hour', false]);
+    await hid.evaluate(() => { document.querySelector('#live-card').removeAttribute('style'); });
+    const under = await hid.evaluate(() => { // the HUD's own card lets clicks through
+      const { fly, camera } = window.__game.ctx, r = document.querySelector('#hud-card').getBoundingClientRect(), metres = 2 * 650 * Math.tan(camera.fov * Math.PI / 360) / innerHeight;
+      fly.target.set((innerWidth / 2 - r.left - r.width / 2) * metres, 0, (innerHeight / 2 - r.top - r.height / 2) * metres);
+      return r.width;
+    });
+    await played(hid, 1);
+    same('nor is one behind the card of the place', [under > 50, await line(), await toNearest.isVisible()], [true, '2 places changed in the last hour', true]);
     same('no errors (behind the card)', wrong, []);
     await hid.context().close();
   }
+  // A phone held sideways: Show brings the pin to the middle, and the line at its longest must not lie there.
+  const { page: low } = await visit({ saves: { ...copy, updates: [placed(18, 'Next', 10, 500, 0)], at: now }, closed: [], only: 'roads,live-card,change-pins,touch-controls', viewport: { width: 667, height: 360 }, hasTouch: true, isMobile: true });
+  await low.waitForSelector('#change-pins .note', { state: 'visible' });
+  await low.evaluate(() => { Object.assign(window.__game.ctx.fly, { yaw: 0, still: true, dist: 300 }); });
+  await played(low, 1);
+  await low.locator('#change-pins .go').tap();
+  await played(low, 3);
+  same('held sideways, the line leaves the middle free', await low.locator('#change-pins .note span').textContent(), '1 place here changed in the last hour, to be seen in the next version');
+  await low.screenshot({ path: `${out}/change-pins-low.png` });
+  await low.context().close();
   same('no errors (pins)', errors, []);
 }
 

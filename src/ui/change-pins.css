@@ -37,5 +37,7 @@
 #change-pins:has(.panel:not([hidden])) { z-index: 7; } /* what someone opened lies over the rest */
 /* Beside the round map there is no room for the note on a narrow screen: below it, and clear of the badge of the card. */
 @media (max-width: 860px) { #change-pins .note { left: var(--hud-gap); top: 150px; transform: none; max-width: calc(100vw - 24px); } }
+/* Held sideways: left of the middle, where Show brings a pin. */
+@media (max-width: 860px) and (max-height: 520px) { #change-pins .note { max-width: calc(50vw - 40px); } }
 html.touch #change-pins header button { width: 40px; height: 40px; }
 @media (prefers-reduced-motion: reduce) { #change-pins .pin::after { animation: none; opacity: 0; } }
