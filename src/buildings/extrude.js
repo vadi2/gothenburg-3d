@@ -180,8 +180,8 @@ export const extruder = {
         const faint = !copper && hsl.h > 0.24 && hsl.h < 0.505; // a breath of green or cyan on grey sheet or felt comes from the photo
         const grey = hsl.s < 0.13 || faint || blue || pale; // sheet, not clay
         const ochre = hsl.h > 0.09 && hsl.h < 0.2; // nobody paints a roof yellow: weathered felt or sheet
-        roofCol.setHSL(copper ? hsl.h * 0.45 + 0.13 + j3 * 0.04 : hsl.h, Math.min(hsl.s, copper ? 0.1 : faint ? 0.03 : blue || pale ? 0.08 : ochre ? 0.16 : flat ? 0.3 : look?.clay ? hsl.s * look.clay[1] : 0.42),
-          copper ? Math.min(0.68, Math.max(0.5, hsl.l * 0.88)) : flat ? Math.min(hsl.l * 0.78, grey ? 0.6 : 0.4) : grey ? Math.min(0.58, hsl.l * 0.75) : look?.clay ? hsl.l * look.clay[0] : Math.min(0.43, hsl.l * 0.4 + 0.16), SRGB);
+        roofCol.setHSL(copper ? hsl.h * 0.45 + 0.13 + j3 * 0.04 : hsl.h, Math.min(hsl.s, copper ? 0.1 : faint ? 0.03 : blue || pale ? 0.08 : ochre ? 0.16 : flat ? look?.bleached ? 0.18 : 0.3 : look?.clay ? hsl.s * look.clay[1] : 0.42),
+          copper ? Math.min(0.68, Math.max(0.5, hsl.l * 0.88)) : flat ? Math.min(hsl.l * 0.78, grey ? 0.6 : look?.bleached ? 0.44 : 0.4) : grey ? Math.min(0.58, hsl.l * 0.75) : look?.clay ? hsl.l * look.clay[0] : Math.min(0.43, hsl.l * 0.4 + 0.16), SRGB);
       }
       else if (roofStyle === ROOF_FLAT) roofCol.set((look?.deck ?? FELT)[Math.floor(j3 * (look?.deck ?? FELT).length)]).offsetHSL(0, 0, (j - 0.5) * 0.06);
       else { const pal = (!seen && !look && style === STONE && QUARTERS.find((q) => inside(q.ring, x0, y0n))?.roofs) || (roofStyle === ROOF_TILE ? TILE_ROOF : METAL_ROOF); roofCol.set(pal[Math.floor(j2 * pal.length)]); }
@@ -436,7 +436,11 @@ export const extruder = {
               const foot = ri || plainYard ? null : look?.foot ?? footed, low = bottom - base, pale = look?.wells?.col;
               const pieces = bands ? bands.map(([from, to, on]) => [from ?? low, to, on ? look.bands.col : pale, on && look.bands.smooth ? 0 : undefined])
                 : foot && foot[0] > low ? [[low, foot[0], foot[1], foot[2] ? 1 : 0], [foot[0], undefined, pale]] : [plainYard ? [low, undefined, look.clad.col, look.clad.brick ? 1 : 0] : [low, undefined, pale]];
-              drawDoorway(t, { ...way, s0, s1 }, { ...wall, crown: look?.sober ? eaves + 3 : eaves, count: plain ? 1 : count, kind: plain ? LAMELLA : kind, seed, bits: plain ? bare : bits, pieces, up0: e0, up1: e1, col, cap });
+              const wide = { ...wall, crown: look?.sober ? eaves + 3 : eaves, count: plain ? 1 : count, kind: plain ? LAMELLA : kind, seed, bits: plain ? bare : bits, pieces, up0: e0, up1: e1, col, cap };
+              if (look?.evenRows) { // the storeys over the door keep the height they have beside it
+                drawDoorway(t, { ...way, s0, s1 }, { ...wide, pieces: [[low, eaves / floors, pale]] });
+                drawDoorway(t, { ...way, s0, s1, rise: 0, floors }, { ...wide, pieces: [[eaves / floors, undefined, pale]] });
+              } else drawDoorway(t, { ...way, s0, s1 }, wide);
               t.setColor(col); if (blind) t.setFac(LAMELLA | (15 << 4), seed, count, bare); else t.setFac(kind, seed, count, bits);
               continue;
             }
@@ -575,11 +579,11 @@ export const extruder = {
             const at = { ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base };
             for (const u of dressTerrace(t, look.terrace, at, ramps)) entrances.push(ax + at.ux * u, -ay - at.uy * u);
           }
-          if (look?.stair && !ri) {
-            const at = dressStair(t, look.stair, { r, k, ux: dx / L, uy: dy / L, base, eaves, floors, seed, col, cap, heightAt: ctx.heightAt });
+          if (look?.stair && !ri) for (const one of [look.stair].flat()) {
+            const at = dressStair(t, one, { r, k, ux: dx / L, uy: dy / L, base, eaves, floors, seed, col, cap, heightAt: ctx.heightAt });
             if (at) entrances.push(...at);
           }
-          if (look?.dress && (!ri || look.dress.ribbon) && !blind && !(fire && look.dress.ribbon)) dress(t, look.dress, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, doors: door ? [(door - 0.5) / bays, ...more] : [], seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base, closed: () => { t.setColor(col); t.setFac(kind | (15 << 4), seed, count, bits); } });
+          if (look?.dress && (!ri || look.dress.ribbon) && !blind && !(fire && look.dress.ribbon)) dress(t, look.dress, { mapped, ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, doors: door ? [(door - 0.5) / bays, ...more] : [], seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base, closed: () => { t.setColor(col); t.setFac(kind | (15 << 4), seed, count, bits); } });
           if (look?.art && !ri && !fire) wallArt(t, look.art, { ax, ay, ux: dx / L, uy: dy / L, L, base, foot: bottom - base, eaves, floors, bays, door, gates, col, cap, seed, deep, hidden: look.sober === 2 ? HIDDEN : 0, turns: [outsideCorner(r, i), outsideCorner(r, k)], ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (look?.shop && !ri && !fire) dressShop(t, look.shop, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (blind) { col.set(look.walls[Math.floor(j * look.walls.length)]); t.setColor(col); }
@@ -1270,6 +1274,7 @@ export const extruder = {
         const rise = LOOKS[b.look]?.boxes || LOOKS[b.look]?.steep ? Math.min(box.hw * own, LOOKS[b.look].highest ?? Infinity) : LOOKS[b.look]?.loft ? Math.min(box.hw * own, 5) : Math.min(box.hw * pitch, style === CHURCH ? 9 : 5, h * 0.8);
         const planes = roofPlanes(shape, box, rise), hip = b.hipAt ?? LOOKS[b.look]?.hipAt; // the end of a row towards this point is hipped
         if (hip) planes.push(hipEnd(box, rise, hip));
+        if (falls && shape === 'gabled') planes[0][2] += LOOKS[b.look].higher ?? 0; // the slope away from that point
         return { kind: 'planes', planes, eaves: eavesFor(rise), box };
       }
       if (hut || style === INDUSTRY) return flat;

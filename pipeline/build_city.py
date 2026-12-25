@@ -20,7 +20,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, car_parks, clear_doorsteps, cycle_paths, flex_stops, future_roads, lay_bys, new_cycle_paths, no_pavements, pack, path_edges, path_room, path_surfaces, planned_tracks, road_ends, road_widths, round_bends, seen_streets, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, yard_ways
+import around_houses, car_parks, clear_doorsteps, cycle_paths, flex_stops, future_roads, lay_bys, new_cycle_paths, no_pavements, pack, path_edges, path_room, path_surfaces, pavement_widths, planned_tracks, road_ends, road_widths, round_bends, seen_streets, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, yard_ways
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -341,7 +341,8 @@ def main(raw, out):
         road_widths.beside_ramps(segs)  # needs the measured widths
         path_room.fix(segs, blds)
         seen_streets.fix(segs)  # what only the eye finds
-        no_pavements.fix(segs, layout[0])  # needs the widths, and counts along the streets as they are drawn
+        no_pavements.fix(segs, *layout, no_pavements.plots(out))  # needs the widths, and counts along the streets as they are drawn
+        pavement_widths.fix(segs, layout[1], no_pavements.plots(out))
         lay_bys.fix(segs, layout[1], solid, rows)  # last: takes the setts and the missing pavements of its street along
     write(out / "roads.json", {"segments": segs + FISHING_PIER})
 

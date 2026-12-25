@@ -4,6 +4,7 @@
 //   'box'      dormer under sheet in the colour `col`: a front with windows towards the eaves, its roof runs back into the slope
 //   'terrace'  cut into the roof: a floor, a glazed wall behind it; `over`: length of the dormer that begins at that wall, under sheet in the colour `col`
 //   'pane'     roof window, or in the colour `col` a sheet or gangway that lies on the roof
+//   'slope'    sheet in the colour `col` over the whole slope, up to its hips and valleys; without `w` and `d`
 //   'solar'    field of solar panels, each about 1 by 1.7 m
 //   'tiles'    the tiles have the colour `col` inside `at`, there the corners of one convex outline, which may reach past the roof; the colour is drawn as it is, so darker than on a sunlit photo
 //   'stack'    chimney of brick, or rendered in the colour `col`; `up`: metres above the roof, 1 without it
@@ -31,9 +32,11 @@ export function slopeWorks(t, from, tops, col, seed) {
     else if (o.over) o.deep = gap(t, from, o.s, o.w, o.d / 2, o.d / 2 + o.over);
   }
   for (const { kind, s, w, d } of works) if (kind === 'terrace') cut(t, from, s, w, d);
+  const until = t.ni;
   for (const { kind, s, w, d, col: paint, up, over, deep } of works) {
     if (kind === 'stack') stack(t, s, w, d, up ?? 1, col.set(paint ?? BRICK), !paint, seed);
     else if (kind === 'pane') { t.setColor(col.set(paint ?? GLASS)); t.setFac(ROOF_METAL, seed, 0, 0); lying(t, s, w, d, 0.07); }
+    else if (kind === 'slope') { t.setColor(col.set(paint)); t.setFac(ROOF_METAL, seed, 0, 0); clad(t, from, until, s, 0.05); }
     else if (kind === 'solar') solar(t, s, w, d, col, seed);
     else if (kind === 'terrace') terrace(t, s, w, d, over ?? 0, deep, col, paint, seed);
     else {
@@ -117,6 +120,20 @@ function face(t, s, corners, [nu, ny, nv], uv, L = 0, H = 0) {
 function lying(t, s, w, d, h) {
   const l = Math.hypot(1, s.g), a = w / 2, b = d / 2;
   face(t, s, [[-a, -b, h], [a, -b, h], [a, b, h], [-a, b, h]], [0, 1 / l, -s.g / l], [[0, 0], [w, 0], [w, d], [0, d]]);
+}
+
+/** The triangles from `from` to `until` that lie in the plane of the slope `s`, once more, `h` above it. */
+function clad(t, from, until, s, h) {
+  const l = Math.hypot(1, s.g);
+  for (let i = from; i < until; i += 3) {
+    const corners = [0, 1, 2].map((k) => {
+      const a = t.idx[i + k] * 3, x = t.pos[a] - s.x, z = t.pos[a + 2] - s.z, u = x * s.along[0] + z * s.along[1], v = x * s.up[0] + z * s.up[1];
+      return [u, v, h, t.pos[a + 1] - s.y - s.g * v]; // last: how far it is from the plane
+    });
+    const [[ua, va], [ub, vb], [uc, vc]] = corners;
+    if ((ub - ua) * (vc - va) - (uc - ua) * (vb - va) < 1e-3 || corners.some((c) => Math.abs(c[3]) > 0.03)) continue; // upright, seen from below, or another slope
+    face(t, s, corners, [0, 1 / l, -s.g / l], corners.map(([u, v]) => [u, v * l]));
+  }
 }
 
 function solar(t, s, w, d, col, seed) {
