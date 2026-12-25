@@ -9,6 +9,12 @@ const NO_HOUSE = new Set(['garage', 'shed', 'service']); // these have doors or 
 const STAIRWELLS = new Set(['ltDark', 'ltDarkSolar']); // slabs with a door in every stairwell, of which the map knows only those in one end
 // [x, z] on a wall. Guesses, because nobody has mapped these: in the middle of the wall towards the street or the path, which the city's aerial photo of 2025 shows.
 const BY_HAND = [
+  [848.7, 2007.0], [1158.4, 1967.2], [1169.6, 1986.0], [889.5, 2091.6], [898.5, 2110.4], [907.6, 2129.2], // Gibraltargatan and Meijerbergsgatan
+  [1206.7, 1667.5], [1211.5, 1682.1], [1215.4, 1694.1], // Eklandagatan 23 to 27, one for each of the three stairs that the roof shows
+  [776.0, 1739.0], [744.1, 1759.1], [659.5, 1581.6], [677.0, 1414.5], [744.0, 1447.5], [747.6, 1426.0], [684.5, 1402.0], // brick blocks in Nedre Johanneberg
+  [551.6, 1800.2], [575.5, 1787.3], [627.8, 1770.2], // physics and the low wing behind it
+  [621.1, 2266.7], [662.1, 2362.2], // the glazed passage through the school of architecture
+  [1130.1, 2271.5], [1126.5, 2258.5], // the pavilions by the roundabout on Eklandagatan
   // Krokslätt north of z 2300 (T65). The five slabs across the slope: a path runs along one long wall of each. One of them has a mapped door, and the others keep its distance from the corner.
   [1277.3, 2015.0], [1290.7, 2019.1], [1304.7, 2023.3],
   [1252.3, 2044.1], [1266.3, 2048.3], [1279.7, 2052.4], [1293.7, 2056.6],
@@ -21,11 +27,6 @@ const BY_HAND = [
   [1204.6, 1378.3], [1189.1, 1379.2], [1205.5, 1398.5], [1190.2, 1399.3], [1206.5, 1418.8], [1191.2, 1419.6], [1209.3, 1480.4], [1194.3, 1481.2],
   [1231.0, 1393.3], [1246.0, 1393.1], [1231.8, 1414.6], [1246.8, 1414.3], [1269.3, 1518.5], [1267.6, 1503.2], [1161.3, 1492.2], [1175.8, 1491.3],
   [1344.4, 1489.3], [1325.8, 1491.2], // beside the shop
-  [848.7, 2007.0], [1158.4, 1967.2], [1169.6, 1986.0], // Gibraltargatan and Meijerbergsgatan
-  [776.0, 1739.0], [744.1, 1759.1], [659.5, 1581.6], [677.0, 1414.5], [744.0, 1447.5], [747.6, 1426.0], [684.5, 1402.0], // brick blocks in Nedre Johanneberg
-  [551.6, 1800.2], [575.5, 1787.3], [627.8, 1770.2], // physics and the low wing behind it
-  [621.1, 2266.7], [662.1, 2362.2], // the glazed passage through the school of architecture
-  [1130.1, 2271.5], [1126.5, 2258.5], // the pavilions by the roundabout on Eklandagatan
   // Krokslätt (T53)
   [1699.9, 2444.0], [1704.2, 2463.7], [1708.1, 2482.0], // the long brick house's side to the drive
   [2005.1, 3154.0], // on the yard side, under the stairs' own roof
