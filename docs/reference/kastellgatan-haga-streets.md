@@ -20,7 +20,8 @@ From -624,1360 facing yaw 37, and -664,1413 facing yaw 34.
 **State since 25 December (T47):** the whole row, the factory, its porch and the wall of its terrace are a model, `src/features/landmarks/kastellgatan.js`. What building it showed:
 - **There are six fronts, not four.** From the square: the corner house (19 m), the one over rough stone (16.5 m), a third (18 m), tan brick with four closed grey balconies (16 m), cream with red-brown arches and open railings (16 m), grey-white brick with
   yellow patterns (29 m). Each has five floors over a ground floor. The third shows only at an angle in the photos: its axes are assumed (a), of the same kind as its neighbour's.
-- Assumed as well: the fronts on Risåsgatan and on the square, the factory's back, all yards.
+- The second photo of Skolgatan looks across the square at the corner house: from the corner leftwards a wide window, a pair, a wide one, a pair, a stack of balconies; shops under pale fascias; the corner is cut, with balconies with solid pale fronts on four floors and a small pointed roof (aerial too).
+- Assumed as well: the front on Risåsgatan, the square front's eastern end, the factory's back, all yards.
 - Still wrong, for T01: the ground. The street runs at 10 to 15 m and the ramp above it at 15 to 17 m, with an upright step between them of up to 6 m; the game has a slope 6 to 8 m wide there. The wall in the model therefore stands one metre nearer the street than the real one.
 - Left out: the arch-shaped sign at the end of the terrace, awnings, the wooden terraces of the cafés on the pavement, the old trees and climbers over the wall.
 
