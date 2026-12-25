@@ -5,7 +5,7 @@ import { INDUSTRY, LAMELLA, PLAIN, STONE, WOOD } from '../styles.js';
 import FLOORS from './floors-karralund.js';
 import { houseAt, settleHouses } from './settle.js';
 import { NEW_ROOFS } from './karralund-roofs.js';
-import { STACKS, topsOf } from './karralund-stacks.js';
+import { topsAt } from './karralund-stacks.js';
 
 const LIGHT = ['#e3e2dc', '#dfdcd1', '#e2d8c0', '#d2d5d3', '#e3e2dc', '#e8e6de'];
 const render = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, plain: 1, roof: 'gabled', pitch: 0.45, ...more });
@@ -589,9 +589,11 @@ export function settle(buildings) {
     if (floor) b.floor = floor[2]; // or it would sink into the slope
     if (!b.look?.startsWith('ka')) continue;
     if (/^kaTorp./.test(b.look)) b.c = 'office'; // the map gives no kind, and the yard of a block of flats would come to it
-    const stacks = houseAt(STACKS, b.r[0]), doors = houseAt(DOORS, b.r[0]);
-    if (stacks) b.tops = topsOf(stacks[2]);
+    const tops = topsAt(b.r[0]), doors = houseAt(DOORS, b.r[0]);
+    if (tops) { b.tops = tops; b.panes = ''; } // no other roof windows than those
     if (doors) b.doors = doors[2];
+    if (houseAt([[3256, 417]], b.r[0])) b.rc = '#d0a080'; // the same tiles as on its wing
+    if (houseAt([[3295, 409]], b.r[0])) b.gables = 'V[-19.1:-8.3] R@1.3:11.9'; // the school's eastern part: a roof along the main house, and one that runs into it
     if (/^ka(ThreeRoofs|Round)/.test(b.look)) b.panes = ''; // no roof windows on the photo
   }
   return found;
