@@ -40,9 +40,11 @@ def main(data):
 
     path = path.with_name("cemetery-quarters.json")
     quarters = json.loads(path.read_text(encoding="utf-8"))
-    cell = quarters["cell"]
+    cell, near = quarters["cell"], works.buffer(2 * BETWEEN)
+    graves = unary_union([shape(a["r"]) for a in items if a["c"] == "cemetery"])
+    outside = lambda p: near.contains(p) and not graves.contains(p)
     for yard in quarters["yards"]:
-        yard["rows"] = ["".join("." if works.contains(Point(yard["x"] + (i + 0.5) * cell, yard["y"] - (j + 0.5) * cell)) else k for i, k in enumerate(row)) for j, row in enumerate(yard["rows"])]
+        yard["rows"] = ["".join("." if outside(Point(yard["x"] + (i + 0.5) * cell, yard["y"] - (j + 0.5) * cell)) else k for i, k in enumerate(row)) for j, row in enumerate(yard["rows"])]
     lines = ",\n".join(json.dumps(y, separators=(",", ":")) for y in quarters["yards"])
     path.write_text(f'{{"cell":{cell},"yards":[\n{lines}\n]}}\n', encoding="utf-8")
 
