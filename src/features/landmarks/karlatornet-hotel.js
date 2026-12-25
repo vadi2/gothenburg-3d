@@ -39,7 +39,7 @@ function glazed(f, e, y0, y1, storey, step, lit) {
 /** A flat roof 0.5 m below the edge of its walls; no edge on the sides `against` a higher wall. */
 const roof = (f, ring, c, y, hex, against = []) => {
   lid(f, ring, c, y - 0.5, hex);
-  for (const e of edges(ring).filter((_, i) => !against.includes(i))) { wall(f, { ...e, n: [-e.n[0], -e.n[1]] }, y - 0.5, y, CAP); f.block(...at(e, e.len / 2), ...e.n, e.len + 0.1, y - 0.3, y + 0.12, 0.42, CAP); }
+  for (const e of edges(ring).filter((_, i) => !against.includes(i))) { wall(f, { ...e, n: [-e.n[0], -e.n[1]] }, y - 0.5, y + 0.12, CAP); f.block(...at(e, e.len / 2), ...e.n, e.len + 0.1, y - 0.3, y + 0.12, 0.42, CAP); }
 };
 
 function hotel(p, f, drop) {
@@ -68,7 +68,7 @@ function hotel(p, f, drop) {
   const inner = [[27.7, -8.1], [53.1, -8.1], [53.1, -16.3], [30.4, -27.2], [24.5, -15.1], [27.7, -13.4]];
   lid(f, rect(22.6, 53.1, -8.1, 8.1), [38, 0], TOP_B - 0.9, DECK); lid(f, inner, [38, -14], TOP_B - 0.9, DECK);
   for (const [i, e] of edges(B).entries()) {
-    wall(f, { ...e, n: [-e.n[0], -e.n[1]] }, TOP_B - 0.9, TOP_B, CAP); f.block(...at(e, e.len / 2), ...e.n, e.len + 0.1, TOP_B - 0.12, TOP_B + 0.08, 0.38, CAP);
+    wall(f, { ...e, n: [-e.n[0], -e.n[1]] }, TOP_B - 0.9, TOP_B + 0.08, CAP); f.block(...at(e, e.len / 2), ...e.n, e.len + 0.1, TOP_B - 0.12, TOP_B + 0.08, 0.38, CAP);
     if (i === 0 || i > 5) for (const s of [1, -1]) f.block(...at(e, e.len / 2, -1.25), e.n[0] * s, e.n[1] * s, e.len - 6, TOP_B - 0.9, TOP_B + 0.75, 0.45, HEDGE);
   }
   p.block(33, 41, TOP_B - 0.9, TOP_B + 2.3, -6, 0, FRAME);
