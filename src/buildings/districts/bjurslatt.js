@@ -87,7 +87,9 @@ const HOUSES = [
   [-2354, 2389, 'bjurLoft'], // Klövervallsgatan 3A
   [-2522, 2462, 'bjurLofts'], // Arvid Lindmansgatan 20A
   [-2459, 2472, 'bjurSlab'], // Arvid Lindmansgatan 17A
+  [-2592.5, 2548, 'bjurSlab'], [-2652.5, 2596, 'bjurSlab'], [-2708.7, 2647, 'bjurSlab'], [-2732.5, 2693, 'bjurSlab'], // zigzag blocks beyond the edge of the map
   [-2446, 2533, 'bjurSlab'], [-2480, 2516, 'bjurSlab'], [-2520, 2500, 'bjurSlab'], // Arvid Lindmansgatan 19
+  [-2240, 2552, 'bjurPoint'], [-2201, 2545, 'bjurPoint'],
   [-2053, 2517, 'bjurPoint'], // Scholandersgatan 2
   [-2128, 2531, 'bjurPoint'],
   [-2165, 2538, 'bjurPoint'],
