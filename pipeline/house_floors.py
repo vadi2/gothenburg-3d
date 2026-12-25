@@ -20,6 +20,9 @@ AREAS = {
     # T70
     "grimmered-south": ("Grimmered", (-5000, 3650, 0, 5000)),
     "grimmered-west": (None, (-5000, 2500, -4000, 5000)),
+    # T52
+    "guldheden": ("Guldheden", None),
+    "norra-guldheden": ("Norra Guldheden", None),
     # T53
     "krokslatt": ("Krokslätt", (0, 2300, 3000, 4000)),
 }

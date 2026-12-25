@@ -48,6 +48,7 @@ export const HAIRS = ['#d9b777', '#c79f5c', '#a57c48', '#6d4a2f', '#4a3323', '#2
 const OUT = [[0, 0.22], [3, 0.05], [5, 0.05], [7, 0.45], [9, 0.75], [11, 1], [20, 1], [22, 0.6], [24, 0.22]];
 const POSE_NONE = 0, POSE_PHONE = 1, POSE_TALK = 2, POSE_KNEES = 3, POSE_LOUNGE = 4, POSE_CHAIR = 5, POSE_BENCH = 7; // from 3 on: sitting
 const PARKS = new Set(['park', 'garden', 'village_green']);
+const NO_RUGS = new Set(['asphalt', 'gravel', 'bare', 'court', 'playground', 'plaza', 'pedestrian', 'flowerbed', 'construction', 'track']); // of landuse: lies in a park, but nobody has a picnic on it
 const LAWN = 0.9;                    // groups sitting on the grass per 40 m cell of park, at noon
 const RUGS = ['#6b2f2c', '#2c3a52', '#3c4f3a', '#7a6a4c', '#4c4a4e'];
 const PRAMS = 0.04, PRAM_PLACES = [[-811, 920, 240, 0.1], [-235, 450, 240, 0.1]]; // share of the walking groups with a pram; more in Haga and around Magasinsgatan
@@ -176,7 +177,8 @@ export default {
       }
     }
     // Trees are planted after the start; nobody sits down before that.
-    let trunks = null, gravel = []; // yards of gravel: { rings }
+    let trunks = null, baysKnown = false; const hard = new Grid(40); // yards, courts, squares and beds: { rings }
+    const EDGES = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]; // m from the middle of a rug
     const lawnsWaiting = [];
     function* indexTrunks(list) {
       const map = new Map();
@@ -198,7 +200,7 @@ export default {
     function lawnPoint(it) {
       for (let t = 0; t < 6; t++) {
         const x = it.x + between(-0.5, 0.5) * CELL, z = it.z + between(-0.5, 0.5) * CELL, y = ctx.heightAt(x, z);
-        if (!inPlaza(it, x, z) || gravel.some((yard) => inPlaza(yard, x, z)) || ctx.nearestRoad(x, z, 5) || nearTrunk(x, z, 2.2)) continue;
+        if (!inPlaza(it, x, z) || EDGES.some(([i, j]) => hard.at(x + i, z + j).some((yard) => inPlaza(yard, x + i, z + j)) || ctx.baysAt?.(x + i, z + j)) || ctx.nearestRoad(x, z, 5) || nearTrunk(x, z, 2.2)) continue;
         if (!roomy(x, z, 1.1) || [[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([i, j]) => solidAt(x + i, z + j) || Math.abs(ctx.heightAt(x + i, z + j) - y) > 0.15)) continue;
         return [x, z];
       }
@@ -271,7 +273,11 @@ export default {
     function* buildIndex() {
       walkSegs = segments.filter(isWalk);
       indexPlaces(); yield;
-      gravel = landuse.filter((l) => l.c === 'gravel').map((l) => ({ rings: l.r.map(flatToXZArray) }));
+      for (const l of landuse) if (NO_RUGS.has(l.c)) {
+        const rings = l.r.map(flatToXZArray), b = ringBounds(rings[0]);
+        hard.insert({ rings }, b.minx, b.minz, b.maxx, b.maxz);
+      }
+      yield;
       for (const l of landuse) if (PARKS.has(l.c)) { addPark(l); yield; }
       for (const s of segments) if (s.t === 'rail' && !s.tu) addRail(s);
       yield;
@@ -364,7 +370,7 @@ export default {
       for (const g of groups) embody(g);
     }, { standard: true });
     // Every field any mode uses, so that all groups have one shape: many shapes made the step below clearly slower.
-    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, deck: u, pram: u, cases: u,
+    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, lawn: u, deck: u, pram: u, cases: u,
       place: u, waiting: u, idle: u, asked: u, lead: u, way: u, k: u, arrive: u, faces: u, ended: u, pace: u, car: u, rise: u, deckY: u };
     /** Some of those who walk push a pram. Not a matter of rand(), whose order decides where everybody is. */
     function maybePram(g) {
@@ -486,7 +492,7 @@ export default {
         const members = picnic(), rug = members.length > 1 || rand() < 0.4 ? person(0, 0, 0) : null;
         if (rug) Object.assign(rug, { flags: members.length > 1 ? F_RUG | F_BAG : F_RUG, // the bit of the shoulder bag: the basket on the rug
           shirt: packed(pick(RUGS), 0.15), size: 1, girth: members.length > 2 ? 1.15 : 1 });
-        addGroup({ mode: 'sit', x: p[0], z: p[1], hx: p[0], hz: p[1], y: 0.02, up: 0, rug, members });
+        addGroup({ mode: 'sit', lawn: true, x: p[0], z: p[1], hx: p[0], hz: p[1], y: 0.02, up: 0, rug, members });
       } else {
         for (let t = 0; t < 5; t++) {
           const x = it.x + between(-3, 3), z = it.z + between(-3, 3);
@@ -540,6 +546,10 @@ export default {
       active = active.filter((c) => (c.active = Math.hypot(c.x - fx, c.z - fz) < RADIUS + KEEP));
       const kept = [];
       count = 0;
+      if (!baysKnown && ctx.baysAt) { // car parks are laid out after the first people sat down (traffic/parked.js), behind the loading screen
+        baysKnown = true;
+        groups = groups.filter((g) => !(g.lawn && EDGES.some(([i, j]) => ctx.baysAt(g.x + i, g.z + j))));
+      }
       for (const g of groups) if (Math.hypot(g.x - fx, g.z - fz) < RADIUS + KEEP || g.fresh) { kept.push(g); count += g.members.length; }
       groups = kept;
       const cx = Math.floor(fx / CELL), cz = Math.floor(fz / CELL), until = performance.now() + 5;
@@ -1050,7 +1060,7 @@ export default {
           if (g.table && Math.hypot(x - cp.x, z - cp.z) > 3.2) tableware.add(g, p, x, z, d); // goes with its owner, whom lens-fade.js hides from there on
           let y = ground + (p.lift ?? g.y);
           if (g.rise) y += (g.deckY - y) * g.rise; // on the step of a tram
-          if (p.pram || p.luggage) (p.pram ? prams : luggage).add(g, p, x, y, z, g.h + p.yaw, d, dt, (px, pz) => { const at = c === far && !feet ? gy : ctx.heightAt(px, pz, gy); return at + (feet ? floor.above(px, pz, at) : g.y); });
+          if (p.pram || p.luggage) (p.pram ? prams : luggage).add(g, p, x, y, z, g.h + p.yaw, d, dt, (px, pz) => { const at = c === far && !feet ? gy : ctx.heightAt(px, pz, gy); return at + (feet ? floor.above(px, pz, at) : g.y); }, solidAt);
           if (p.scan && d < scanReach && scanned.draw(g, p, x, y, z, g.h + p.yaw, d)) continue;
           const step = g.run ? 1 : 1 - 0.24 * ((p.seed * 27.1) % 1); // some take shorter steps, and more of them
           draw(c, g, p, x, y, z, g.h + p.yaw, g.phase / (p.size * step) + p.seed, g.run ? Math.max(0, g.v / 2.1) : step * Math.min(1, g.v / 1.2),
