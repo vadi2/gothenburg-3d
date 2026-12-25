@@ -1,5 +1,6 @@
 // Districts with a table of their own: each file exports LOOKS (see ../suburbs.js) and settle(buildings, chance), which sets `b.look` and heights.
 import { POSTWAR } from '../postwar.js';
+import * as anggardenNew from './anggarden-new.js';
 import * as anggardenRows from './anggarden-rows.js';
 import * as anggarden from './anggarden.js';
 import * as anggardenVillas from './anggarden-villas.js';
@@ -90,9 +91,11 @@ import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
+import * as biskopsgarden from './biskopsgarden.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
+import * as slattaDammVillas from './slatta-damm-villas.js';
 import * as nansensgatan from './nansensgatan.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
@@ -155,6 +158,7 @@ import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
 import * as toltorp from './toltorp.js';
 import * as toltorpWest from './toltorp-west.js';
+import * as toltorpWestSlopes from './toltorp-west-slopes.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as vastraTorpa from './vastra-torpa.js';
@@ -164,6 +168,7 @@ import * as works from './works.js';
 
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
+  anggardenNew, // before the two lists for all of its ground
   anggardenRows, // before a list for all of Änggården
   anggardenVillas, // and this one
   anggarden,
@@ -202,6 +207,8 @@ const DISTRICTS = [
   garda,
   graberget,
   grimmered,
+  slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
+  slattaDammVillas, // likewise, and it gives the villas their walls
   grimmeredAnnexes,
   grimmeredSolar,
   gubbero,
@@ -211,6 +218,7 @@ const DISTRICTS = [
   hogsbotorp,
   beyondHogsbo,
   southOfTheHospital,
+  biskopsgarden,
   hogsbohojd,
   torpaHospital,
   vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
@@ -239,7 +247,6 @@ const DISTRICTS = [
   kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, tuve, // with Lundby and Bjurslätt
-  slattaDamm,
   nansensgatan,
   brunnsbo,
   gulmarevagen,
@@ -300,6 +307,7 @@ const DISTRICTS = [
   poolRing,
   toltorp,
   toltorpWest,
+  toltorpWestSlopes, // only heights, for villas on slopes
   valhalla,
   parks,
   wieselgren,
