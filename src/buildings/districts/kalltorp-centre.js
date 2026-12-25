@@ -1,7 +1,7 @@
 // What stands on the flat roofs of Munkebäckstorget and of the shops by Munkebäcks allé, off the city's aerial photo of 2025; heights are judged by the shadows.
 const light = (x, z) => ({ at: [x - 1.1, z - 0.1, x + 0.2, z + 1.5, x + 1.1, z + 0.1, x - 0.2, z - 1.5], skin: 'light', walls: 0.6 });
 
-/** Two glass roofs over the shops, one like a tent, one low. */
+/** Two glass roofs over the shops, one like a tent, one low that stands out over the entrance from the square. */
 export const CENTRE_ROOF = [
   { at: [3545.5, -1340.5, 3550, -1345.5, 3554.1, -1341.2, 3549.5, -1336.6], skin: 'glass', walls: 0.5, rise: 1.6 },
   { at: [3519.5, -1313.2, 3525.5, -1307.3, 3528, -1310, 3521.8, -1315.7], skin: 'glass', walls: 0.4, rise: 0.9 },

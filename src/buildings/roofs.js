@@ -247,7 +247,10 @@ export function slopeSpan(uv, v) {
 }
 
 /** The side of the sky a slope faces: N, E, S or W. */
-export const sideOf = (east, south) => (Math.abs(east) > Math.abs(south) ? (east > 0 ? 'E' : 'W') : south > 0 ? 'S' : 'N');
+export function sideOf(east, south) {
+  if (Math.abs(east) > Math.abs(south)) return east > 0 ? 'E' : 'W';
+  return south > 0 ? 'S' : 'N';
+}
 
 /** Where a row of roof windows fits on a slope: [start, length, height up the slope], or null. */
 export function rowOfLights(uv, share) {

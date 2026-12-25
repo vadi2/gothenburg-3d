@@ -7,7 +7,7 @@ import * as roofs from './torpa-roofs.js';
 
 // Felt as the photo shows it is darkened by the game, so these are lighter.
 const GREY = '#606c74', flat = (look, felt, works) => ({ ...look, roof: 'flat', felt, ...(works && { works }) });
-const YELLOW = { style: MODERN, walls: ['#c2a567'] };
+const YELLOW = { style: MODERN, walls: ['#c2a567'] }, BROWN = { style: MODERN, walls: ['#8f867c'], brick: 1, sheet: '#d9dddd' };
 
 export const LOOKS = {
   torpaFarm: { style: WOOD, walls: ['#e4d3a2'], roof: 'hipped', tiles: 1 },
@@ -18,7 +18,7 @@ export const LOOKS = {
   torpaWhiteHall: flat({ style: MODERN, walls: ['#cfcdc4'], cap: '#c3c7c8' }, '#e0e0e0', roofs.SOLUTION_ROOF),
   torpaOffices: flat(YELLOW, GREY), torpaRange: flat(YELLOW, GREY, roofs.RANGE_ROOF), torpaHalls: flat(YELLOW, GREY, roofs.HALLS_ROOF), torpaSouthHalls: flat(YELLOW, GREY, roofs.SOUTH_HALLS_ROOF),
   torpaRailHalls: flat(YELLOW, GREY, roofs.RAIL_HALLS_ROOF),
-  torpaTall: { style: MODERN, walls: ['#8f867c'], brick: 1, roof: 'hipped', sheet: '#d9dddd' }, torpaLowWing: { style: MODERN, walls: ['#8f867c'], brick: 1, roof: 'gabled', sheet: '#d9dddd' },
+  torpaTall: { ...BROWN, roof: 'hipped' }, torpaLowWing: { ...BROWN, roof: 'gabled' },
   torpaWhiteStore: flat({ style: INDUSTRY, walls: ['#a7adb0'], cap: '#e2e4e2' }, '#dcdcd6', roofs.WHITE_STORE_ROOF),
   torpaEast: flat({ style: INDUSTRY, walls: ['#a98f7f'] }, '#6b7882', roofs.EAST_ROOF),
   torpaEdge: flat({ style: INDUSTRY, walls: ['#a98f7f'] }, GREY, roofs.EDGE_ROOF),
@@ -32,7 +32,7 @@ export const LOOKS = {
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
   [3229, -2336, 'torpaFarm'], [3208, -2349, 'torpaWing'], [3218, -2315, 'torpaWing'], [3444, -2421, 'torpaStore'],
-  [2847, -2111, 'torpaWorks'], [2868, -2207, 'torpaHead'], [3173, -2163, 'torpaWhiteHall'], [3625, -2343, 'torpaEast'], [3725, -2392, 'torpaEdge'],
+  [2847, -2111, 'torpaWorks'], [2868, -2207, 'torpaHead'], [3173, -2163, 'torpaWhiteHall'], [3625, -2343, 'torpaEast'], [3779, -2393, 'torpaEdge'],
   [3522, -2061, 'torpaDepot'], [3088, -2005, 'torpaRoundhouse'], [2979, -2088, 'torpaCrescent'], [3270, -2292, 'torpaDark'], [3274, -2260, 'torpaTank'],
   // The parts of pipeline/blocks/uneven_houses.py: offices and works at the main street, three houses with white roofs, the works by the railway.
   [2464, -2097, 'torpaRange'], [2474, -2020, 'torpaOffices'], [2527, -2123, 'torpaOffices'], [2508, -2100, 'torpaOffices'], [2532, -1998, 'torpaSouthHalls'], [2504, -2072, 'torpaHalls'],

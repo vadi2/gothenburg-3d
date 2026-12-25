@@ -3,7 +3,7 @@
 // Colours are read off the city's aerial photos of 2017, 2021 and 2025; what is measured and what is a guess: docs/reference/kalltorp.md.
 import { LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { inside, signedArea } from '../shapes.js';
-import { boxMiddle, settleHouses } from './settle.js';
+import { houseAt, settleHouses } from './settle.js';
 import * as MUNKEBACK from './kalltorp-roofs.js';
 import { CENTRE_ROOF, DECK, OFFICE_ROOF, STORE_ROOF } from './kalltorp-centre.js';
 
@@ -43,9 +43,9 @@ export const LOOKS = {
   kallCareBrick: flats(['#93533f'], { plain: 1, brick: 1 }), kallCarePlaster: flats(['#ddd3c0']),
   kallCentre: flats(['#d8cdb6', '#d3c5ab'], sunny('#dddbd4')), kallCentreShops: { ...hall('#d8cdb6'), cap: '#e4e2da', felt: '#66594f', works: CENTRE_ROOF },
   kallCentreHut: { style: LAMELLA, plain: 1, walls: ['#d8cdb6'], roof: 'hipped', tiles: 1, fresh: 1 },
-  // Panels in white, grey and red; a red front on the store and a red end on the offices.
+  // Panels in white, grey and red; a red front on the store.
   kallStore: { ...hall('#c9c8c3'), cap: '#e9e8e4', felt: '#6d7a84', works: STORE_ROOF, stretch: [{ to: [0.63, -0.77], from: 0, upto: 1, col: '#a5443c' }] },
-  kallOffices: { style: MODERN, walls: ['#e3e1da'], roof: 'flat', cap: '#e9e8e4', felt: '#606c74', works: OFFICE_ROOF, stretch: [{ to: [0.77, 0.64], from: 0, upto: 1, col: '#a5443c' }] },
+  kallOffices: { style: MODERN, walls: ['#e3e1da'], roof: 'flat', cap: '#e9e8e4', felt: '#606c74', works: OFFICE_ROOF },
   kallTorpaYellow: flats(YELLOWS), kallTorpaYellowSouth: flats(YELLOWS, sunny('#e2e1db')), kallTorpaYellowBrown: flats(['#dcc585'], sunny('#7d5040')), kallPeachFlats: flats(['#d9a67c', '#d5a077'], sunny('#e2e1db')),
   kallCopper: { style: LAMELLA, walls: ['#b0725a'], brick: 1, roof: 'flat', cap: '#a9c2b4', ...sunny('#dddbd4') }, kallGym: hall('#d8cfb8'),
   kallSheet: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled' },
@@ -157,18 +157,16 @@ const PANES = [
   [3589, -1140, 'WS'], [3587, -1073, 'WS'], [3604, -1066, 'S'], [3551, -1072, 'ES'], [3587, -1028, 'W'], [3586, -1004, 'S'],
   [3603, -996, 'S'], [3622, -1002, 'S'], [3661, -1138, 'WS'], [3694, -1161, 'S'], [3737, -1160, 'WS'], [3763, -1159, 'S'],
   [3768, -1135, 'E'], [3768, -1067, 'ES'], [3731, -1024, 'WN'], [3767, -997, 'ES'], [3768, -1023, 'EN'], [3748, -990, 'S'],
-  [3677, -1032, 'N'], [3658, -1001, 'W'], [3552, -1096, 'N'], [3550, -1321, 'NESW'],
+  [3677, -1032, 'N'], [3658, -1001, 'W'], [3552, -1096, 'N'], [3550, -1321, 'EW'], [3518, -1358, 'WN'],
 ];
 
 /** The houses above, then white walls for every other home here whose colour the map does not know: that is what nearly all of them have. Returns how many were given a look. */
 export function settle(buildings, chance) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
-    if (b.look === 'kallCentre' || b.look?.startsWith('kallHof')) {
-      const [x, z] = boxMiddle(b.r[0]);
-      b.panes = PANES.find((p) => Math.abs(p[0] - x) < 2 && Math.abs(p[1] - z) < 2)?.[2] ?? '';
-    }
-    if (b.look?.startsWith('kallHof')) { delete b.rs; b.ro = 'pitched'; } // 'hipped' was said of the whole block, not of each house in it
+    const inCourt = b.look?.startsWith('kallHof');
+    if (inCourt || b.look === 'kallCentre') b.panes = houseAt(PANES, b.r[0])?.[2] ?? ''; // '': none, not left to chance
+    if (inCourt) { delete b.rs; b.ro = 'pitched'; } // 'hipped' was said of the whole block, not of each house in it
     if (b.look || b.fc || b.mh || !HOMES.has(b.c) || b.h < 38) continue;
     const [x, y] = b.r[0], area = Math.abs(signedArea(b.r[0])) / 100;
     if (area < 55 || !inside(QUARTER, x / 10, y / 10)) continue;

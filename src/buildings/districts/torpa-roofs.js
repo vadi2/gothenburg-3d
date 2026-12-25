@@ -86,7 +86,7 @@ export const RANGE_ROOF = [
   { at: [2455.4, -2124.1, 2462.9, -2125.9, 2464, -2115.6, 2457.1, -2113.9], skin: 'sheet', walls: 2.2 },
 ];
 export const HALLS_ROOF = [
-  { at: [2469.7, -2110.4, 2476.3, -2078.1, 2479.4, -2079.3, 2473.4, -2111.9], skin: 'green', rise: 2.4 },
+  { at: [2470.8, -2110.4, 2477.9, -2078.1, 2480.6, -2078.7, 2473.9, -2111.4], skin: 'green', rise: 2.4 },
   { at: [2481.9, -2057.6, 2490.3, -2024.4, 2495.1, -2026.4, 2486.9, -2059.3], skin: 'green', rise: 2.4 },
   { at: [2508.1, -2047.3, 2512, -2031, 2517.1, -2032.1, 2513.1, -2049.3], skin: 'green', rise: 2.4 },
   { at: [2497.4, -2054.4, 2510.3, -2056.4, 2512.1, -2049.6, 2498.9, -2047.3], skin: 'sheet', walls: 2.6 },
@@ -100,9 +100,9 @@ export const SOUTH_HALLS_ROOF = [
   { at: [2538.9, -2007.3, 2540.7, -1997.7, 2546.1, -1999, 2544.4, -2008.7], skin: 'green', rise: 1.6 },
 ];
 
-// The works by the railway: cooling plant beside the yard and at the east end. The white hall has little more than three vents.
+// The works by the railway: cooling plant beside the yard and at the east end. The white hall has little more than four vents.
 export const RAIL_HALLS_ROOF = [[2655.8, -1969.9], [2659.9, -1971], [2682.6, -1972.2]].map(([x, z]) => ({ at: [x - 1.7, z - 2.5, x + 0.2, z - 3, x + 1.7, z + 2.5, x - 0.2, z + 3], skin: 'pale', walls: 1.3 }));
-export const WHITE_STORE_ROOF = [[2700, -2060], [2703, -2061], [2706, -2062]].map(([x, z]) => ({ at: [x - 0.6, z - 0.6, x + 0.6, z - 0.6, x + 0.6, z + 0.6, x - 0.6, z + 0.6], skin: 'pale', walls: 0.7 }));
+export const WHITE_STORE_ROOF = [[2700.8, -2057.5], [2702, -2056.5], [2700.7, -2055], [2701.7, -2054.3]].map(([x, z]) => ({ at: [x - 0.5, z - 0.5, x + 0.5, z - 0.5, x + 0.5, z + 0.5, x - 0.5, z + 0.5], skin: 'pale', walls: 0.7 }));
 
 // The largest hall: plant in three places and small roof lights in rows.
 export const EAST_ROOF = [
