@@ -21,6 +21,7 @@ const lost = readdirSync('src', { recursive: true }).filter((f) => f.endsWith('.
 check('shaders read the sun from SUN_DIRECTION and SUN_COLOR (src/core/sun-shadow.js)', !lost.length, lost.join(', '));
 
 // Only what the switch needs: this part is about being put back, not about the picture.
+await page.setViewportSize({ width: 960, height: 540 }); // wide enough for the switch among the words
 await startUndrawn(page); // nor after a switch: unfinished frames of the old page would hold up the new one
 await open('?ride&x=0&z=0&only=environment,roads,quality-control');
 check('starts in Standard', (await state()).quality === 'standard');
