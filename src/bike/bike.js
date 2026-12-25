@@ -101,7 +101,8 @@ export function createBike(ctx) {
         // Nor over a parked car. It leans to the open side of the street, so ask where it is.
         const overCar = (q) => { start(q); chase.view(eye, aim); return !!ctx.parkedAt?.(eye.x, eye.z, player.position.y, 0.3); };
         if (overCar(at)) {
-          const better = [3, -3, 6, -6, 9, -9, 12, -12, 15, -15].map(along).find((q) => q && !overCar(q));
+          let better = null; // metre by metre: cars side by side stand about 3 m apart, and steps of 3 m went from one to the next
+          for (let d = 1; d <= 15 && !better; d++) better = [d, -d].map(along).find((q) => q && !overCar(q));
           start(better ?? at);
         }
       } else {
