@@ -467,7 +467,7 @@ vec3 fDoor(vec2 q, vec2 half_, int style, float seed, float px, vec2 toSun, out 
   return c;
 }
 
-// Whatever a district adds to its houses in one colour: towers, bays, ledges, balconies, columns, gables. These pieces do not know their place on
+// Whatever a district adds to its houses in one colour: towers, bays, ledges, balconies, columns, gables, unless it is brick. These pieces do not know their place on
 // the wall (all their corners have the same one), so it comes from the world: painted render, with the clouds and the dirt that every wall has.
 vec3 fPainted(vec3 c, vec3 nrm, float seed) {
   vec3 near = (vec4(-vViewPosition, 0.0) * viewMatrix).xyz, n = (vec4(nrm, 0.0) * viewMatrix).xyz; // from the camera: fine enough to see how it changes per pixel
@@ -477,7 +477,7 @@ vec3 fPainted(vec3 c, vec3 nrm, float seed) {
   vec2 q = lay * (near + cameraPosition), dx = lay * dFdx(near), dy = lay * dFdy(near);
   float px1 = max(max(abs(dx.x) + abs(dy.x), abs(dx.y) + abs(dy.y)), 1e-4);
   c *= mix(0.8, 1.0, smoothstep(0.0, 3.5, vWall.y + 6.35 - vColor.a * 12.75)); // darker towards the pavement, by the height it was given: as at the end of facade()
-  // Iron and dark glass are smooth, and what is blue or green is mostly painted sheet.
+  // What is nearly black, iron or dark glass, is smooth, and what is blue or green is mostly painted sheet.
   float pale = smoothstep(0.02, 0.12, dot(c, vec3(0.3, 0.6, 0.1))) * (1.0 - 0.7 * smoothstep(0.1, 0.4, 1.0 - c.r / max(max(c.g, c.b), 0.001)));
   float cloud = fNoise(q * 0.45 + seed * 90.0), close = pale * (1.0 - smoothstep(0.1, 0.4, px1));
   c *= 0.95 + 0.1 * cloud;
@@ -640,7 +640,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   bool home = style == 5 && doorBay > ${HOME - 1.5};
   if (home) { seed = 0.784; doorBay = -1.0; }
   if (style == 0 && doorBay > ${HOME - 1.5}) fGlow += vec3(1.0, 0.72, 0.42) * uNight * (luck > 0.99 ? vec3(min(1.3, base.g * 4.0)) : base * 0.24);
-  if (style == 0 && raised && vFac.z < 1.5 && max(px.x, px.y) < 1.5e-4) return fPainted(base, nrm, seed); // drawn with one point for a place, see there
+  if (style == 0 && !brick && vFac.z < 1.5 && max(px.x, px.y) < 1.5e-4) return fPainted(base, nrm, seed); // drawn with one point for a place, see there
   bool tight = vFac.z > ${TIGHT - 0.5};
   float floors = max(vFac.z - (tight ? ${TIGHT}.0 : 0.0), 1.0);
   bool piece = raised && style == 3 && blank == 15 && floors < 1.5; // a closed piece of wall, as districts/wall-art.js lays them: the cornice and the pipe are the house's
