@@ -19,12 +19,12 @@ function creditLines(dir) {
   }).join('');
 }
 
-// The commit this build comes from, [hash, date], for the credits page and for what stutter.js reports. Null when built without git.
+// The commit this build comes from, [hash, date], for the credits page and for what stutter.js reports. Empty when built without git.
 function version() {
-  try { return execSync('git log -1 --format=%H,%ct', { stdio: 'pipe' }).toString().trim().split(','); } catch { return null; }
+  try { return execSync('git log -1 --format=%H,%ct', { stdio: 'pipe' }).toString().trim().split(','); } catch { return []; }
 }
 function versionLine() {
-  const [hash, date] = version() ?? [];
+  const [hash, date] = version();
   if (!hash) return '';
   const when = new Date(date * 1000).toISOString().slice(0, 16).replace('T', ' ');
   return `<p>Version <a href="https://github.com/vadi2/gothenburg-3d/commit/${hash}"><code>${hash.slice(0, 7)}</code></a>, ${when} UTC.</p>`;
@@ -76,7 +76,7 @@ export default defineConfig({
         const { default: sv } = await import(pathToFileURL(resolve(folder, 'sv.js')).href), plain = html.replaceAll('&amp;', '&');
         const words = Object.entries(sv).filter(([english]) => [`>${english}<`, `"${english}"`, `'${english}'`].some((text) => plain.includes(text)));
         const pick = readFileSync(resolve(folder, 'pick.js'), 'utf8').replace(/^\s*\/[/*].*\n/gm, '');
-        return html.replace(at, () => `<script>\n${pick}window.__words = ${JSON.stringify(Object.fromEntries(words))};\n  </script>\n  <meta name="version" content="${version()?.[0].slice(0, 9) ?? ''}" />`);
+        return html.replace(at, () => `<script>\n${pick}window.__words = ${JSON.stringify(Object.fromEntries(words))};\n  </script>\n  <meta name="version" content="${version()[0]?.slice(0, 9) ?? ''}" />`);
       },
     },
   }, {

@@ -23,7 +23,9 @@ const { createStutters } = await import('../src/core/stutter.js');
   const frame = ({ people = 1, trams = 1, more = 0, draw = 4, rest = 9.7, inUpdate, inDraw, inRest } = {}) => {
     stutters.begin();
     ctx._took.set([people / 2, trams, people / 2]);
+    const n = info.programs.length;
     clock += people + trams + more; inUpdate?.(); stutters.updated();
+    ctx._built.set([n, info.programs.length, info.programs.length]); // what is built in an update, trams build
     clock += draw; inDraw?.(); stutters.drawn();
     clock += rest; inRest?.();
   };
@@ -39,6 +41,7 @@ const { createStutters } = await import('../src/core/stutter.js');
     ['a new shader while drawing', { draw: 120, inDraw: program }, 'shader'],
     ['one that the graphics card builds afterwards', { rest: 200, inDraw: program }, 'shader'],
     ['one that a feature builds', { trams: 90, inUpdate: program }, 'shader'],
+    ['but not when another one is slow', { people: 90, inUpdate: program }, 'feature:people'],
     ['new textures', { rest: 90, inDraw() { info.memory.textures += 3; } }, 'upload'],
     ['drawing with nothing new', { draw: 100 }, 'draw'],
     ['none of these', { rest: 100 }, 'outside'],
@@ -66,6 +69,9 @@ const { createStutters } = await import('../src/core/stutter.js');
   for (let i = 0; i < 60; i++) frame({ rest: 200 });
   check('a machine that is slow all the time does not stutter', stutters.report().count === slowly, `${stutters.report().count - slowly}`);
   for (let k = 0; k < 60; k++) { frame({ trams: 400 + k }); ride(1); }
+  const sofar = stutters.report().count;
+  frame({ rest: 2500 }); frame({ rest: 400 }); ride(3);
+  check('one right after a very long one counts too', stutters.report().count === sofar + 2, `${stutters.report().count - sofar}`);
   const text = JSON.stringify(stutters.summary());
   check('the summary stays small', text.length < 6000 && stutters.summary().worst.length === 10 && stutters.report().last.length === 40, `${text.length} characters`);
   ctx._took.fill(0);
@@ -101,9 +107,7 @@ try {
       return now.last.slice(now.last.length - (now.count - count));
     };
     let busy = 0;
-    ctx._building('slowpoke');
-    ctx.onUpdate(() => { const end = performance.now() + busy; busy = 0; while (performance.now() < end); });
-    ctx._building('');
+    ctx.onUpdate(() => { const end = performance.now() + busy; busy = 0; while (performance.now() < end); }, 'slowpoke');
     const feature = await from(() => { busy = 400; });
     const shader = await from(() => { // long to build: the software that draws here needs a while for so many different steps
       const steps = Array.from({ length: 600 }, (_, i) => `v = sin(v * ${(1 + i / 7).toFixed(3)} + ${(i / 3).toFixed(3)});`).join('\n');

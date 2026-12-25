@@ -170,7 +170,7 @@ async function build(ctx, { add, pause: rest }) {
   const { beyondMap, beyondArea } = beyondUniforms(THREE);
   beyondMap.value = map;
   beyondArea.value.set(data.x0, data.z0, 1 / (data.width * data.pixel), 1 / (data.height * data.pixel));
-  ctx.onUpdate(choose);
+  ctx.onUpdate(choose, 'outskirts');
   ctx.stats.outskirts = { houses: data.houses, trees: drawn.reduce((n, d) => n + (d.far ? d.all : 0), 0), cells: cells.size };
 }
 

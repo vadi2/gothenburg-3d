@@ -16,12 +16,13 @@ const WAIT = 500;      // ms until the cause is told: what the browser says abou
 const FRESH = 1000;    // ms: a program made within this time may still be built when it is first drawn
 const OLD = 10_000;    // ms after which the browser counts an object among the old ones, amply
 const LAST = 40, WORST = 10; // stutters kept with all that is known, and how many of them, the longest, go into the summary
+const FEW = 10;        // frames at least that make up the usual one
 const RING = 512;      // frames remembered: 2 s at 240 a second
 
 /** One word for what made this frame slow. `s`: as judge() below makes it. */
 export function causeOf(s) {
   const { update, draw, rest, features: [first], fresh } = s, updating = update >= draw && update >= rest;
-  if (updating ? fresh.inUpdate : fresh.programs.length || fresh.lately) return 'shader'; // lately: the graphics card may build it only when all is drawn
+  if (updating ? fresh.by.includes(first[0]) : fresh.programs.length || fresh.lately) return 'shader'; // lately: the graphics card may build it only when all is drawn
   if (s.garbage) return 'garbage'; // makes everything slow, whoever's turn it is
   if (updating) return `feature:${first[0]}`;
   if (fresh.textures || fresh.geometries) return 'upload';
@@ -29,16 +30,16 @@ export function causeOf(s) {
 }
 
 // Numbers of the frame that is running, in one array: a variable of its own for each would make the browser put every new number on its heap.
-const START = 0, UPDATED = 1, DRAWN = 2, PROGRAMS = 3, TEXTURES = 4, GEOMETRIES = 5, PROGRAMS_UPDATED = 6, NEWEST = 7, WORK = 8;
+const START = 0, UPDATED = 1, DRAWN = 2, PROGRAMS = 3, TEXTURES = 4, GEOMETRIES = 5, NEWEST = 6, WORK = 7;
 const round = (ms) => Math.round(ms * 10) / 10;
 
 export function createStutters(ctx, now = () => performance.now()) {
-  const { renderer: { info }, loading } = ctx, f = new Float64Array(9).fill(NaN);
-  const took = ctx._took = new Float64Array(1024); // ms each updater took in this frame: context.js fills it in
+  const { renderer: { info }, loading } = ctx, f = new Float64Array(8).fill(NaN);
+  const took = ctx._took = new Float64Array(1024), built = ctx._built = new Float64Array(1024); // of each updater in this frame, filled in by context.js: ms, and programs there are after it
   const lengths = new Float32Array(RING), ends = new Float64Array(RING).fill(-Infinity);
   const waiting = [], last = [], causes = {}; // told after WAIT; the last ones; and { count, ms, worst } for each cause
   const long = [], arrived = [], cleared = []; // of the last seconds: what the browser said, files, and when memory was cleared up
-  let frames = 0, seconds = 0, count = 0, ready = 0;
+  let gpu, frames = 0, seconds = 0, count = 0, ready = 0;
 
   // ---------- What the browser tells
   const few = (list, item, most = 40) => { list.push(item); if (list.length > most) list.shift(); };
@@ -55,10 +56,16 @@ export function createStutters(ctx, now = () => performance.now()) {
   globalThis.document?.addEventListener('visibilitychange', () => { f[START] = NaN; });
 
   // ---------- One frame
-  /** The usual length of a frame lately. Works on a copy, so only for slow ones. */
+  /** The usual length of a frame lately, or of the last few if there were not many. Makes a list, so only for slow ones. */
   function usual(at) {
-    const some = lengths.filter((_, i) => at - ends[i] < LATELY).sort();
-    return some.length ? some[some.length >> 1] : 0;
+    const some = [];
+    for (let k = 1; k <= Math.min(frames, RING); k++) {
+      const i = (frames - k) % RING;
+      if (some.length >= FEW && at - ends[i] > LATELY) break;
+      some.push(lengths[i]);
+    }
+    some.sort((a, b) => a - b);
+    return some[some.length >> 1] ?? 0;
   }
   function judge(at, ms) {
     const middle = usual(at - ms);
@@ -71,7 +78,7 @@ export function createStutters(ctx, now = () => performance.now()) {
       features: Object.entries(sums).sort((a, b) => b[1] - a[1]).slice(0, 3),
       spare: ctx._spared(),
       fresh: {
-        programs: info.programs.slice(f[PROGRAMS]).map((p) => p.name || p.type), inUpdate: Math.max(0, f[PROGRAMS_UPDATED] - f[PROGRAMS]), lately: f[START] - f[NEWEST] < FRESH,
+        programs: info.programs.slice(f[PROGRAMS]).map((p) => p.name || p.type), by: ctx._owners.filter((_, i) => built[i] > (i ? built[i - 1] : f[PROGRAMS])), lately: f[START] - f[NEWEST] < FRESH,
         textures: info.memory.textures - f[TEXTURES], geometries: info.memory.geometries - f[GEOMETRIES],
       },
       mode: ctx.mode, speed: Math.round(Math.abs(ctx.player?.speed ?? 0) * 3.6),
@@ -82,7 +89,7 @@ export function createStutters(ctx, now = () => performance.now()) {
   function tell(s) {
     const { from, at, fresh } = s, there = long.filter((e) => e.startTime < at && e.startTime + e.duration > from);
     s.garbage = cleared.some((t) => t >= from && t < at + WAIT);
-    const { inUpdate, lately, ...news } = fresh, cause = causeOf(s), sum = causes[cause] ??= { count: 0, ms: 0, worst: 0 };
+    const { by, lately, ...news } = fresh, cause = causeOf(s), sum = causes[cause] ??= { count: 0, ms: 0, worst: 0 };
     sum.count++; sum.ms = Math.round(sum.ms + s.ms); sum.worst = Math.max(sum.worst, Math.round(s.ms));
     count++;
     few(last, {
@@ -97,9 +104,10 @@ export function createStutters(ctx, now = () => performance.now()) {
   /** What there is to say about this visit, a few kB. */
   function summary() {
     const gl = ctx.renderer.getContext(), more = gl.getExtension('WEBGL_debug_renderer_info');
+    gpu ??= gl.getParameter(more ? more.UNMASKED_RENDERER_WEBGL : gl.RENDERER); // once: the answer may take a while
     return {
       build: document.querySelector('meta[name=version]')?.content ?? '', quality: ctx.quality,
-      gpu: gl.getParameter(more ? more.UNMASKED_RENDERER_WEBGL : gl.RENDERER), screen: `${innerWidth} x ${innerHeight}`, ratio: ctx.renderer.getPixelRatio(),
+      gpu, screen: `${innerWidth} x ${innerHeight}`, ratio: ctx.renderer.getPixelRatio(),
       minutes: round(seconds / 60), frames, perSecond: round(frames / seconds || 0), usual: round(usual(now())), count, causes,
       worst: [...last].sort((a, b) => b.ms - a.ms).slice(0, WORST),
     };
@@ -109,8 +117,8 @@ export function createStutters(ctx, now = () => performance.now()) {
     /** At the start of every turn of the game loop: the frame before ends here. */
     begin() {
       const t = now(), length = t - f[START]; // NaN if the last turn is not to be judged
-      const watched = !loading.active && !ctx.covered && loading.work === f[WORK]; // work: a jump may load and end between two turns
-      if (watched && length >= 0) {
+      const hidden = loading.active || ctx.covered;
+      if (!hidden && loading.work === f[WORK] && length >= 0) { // work: a jump may load and end between two turns
         if (length > SLOW) judge(t, length);
         const i = frames++ % RING;
         lengths[i] = length; ends[i] = t; seconds += length / 1000;
@@ -118,13 +126,13 @@ export function createStutters(ctx, now = () => performance.now()) {
       if (kept && t - since > OLD) kept = null;
       while (waiting.length && t - waiting[0].at > WAIT) tell(waiting.shift());
       if (info.programs.length > f[PROGRAMS]) f[NEWEST] = t;
-      f[START] = loading.active || ctx.covered || globalThis.document?.hidden ? NaN : t;
+      f[START] = hidden || globalThis.document?.hidden ? NaN : t;
       if (!ready && !loading.active) ready = t;
       f[WORK] = loading.work;
       f[PROGRAMS] = info.programs.length; f[TEXTURES] = info.memory.textures; f[GEOMETRIES] = info.memory.geometries;
     },
     /** When the game has moved on, before the picture is drawn. */
-    updated() { f[UPDATED] = f[DRAWN] = now(); f[PROGRAMS_UPDATED] = info.programs.length; },
+    updated() { f[UPDATED] = f[DRAWN] = now(); },
     drawn() { f[DRAWN] = now(); },
     summary,
     /** For the console, tests and the panel: the summary, and the last stutters one by one. */

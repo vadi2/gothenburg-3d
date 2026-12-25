@@ -80,13 +80,13 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     onUpdate(fn, name = building || busy || 'other') { updaters.push(fn); owners.push(name); },
     _update(dt) {
       time.frame();
-      const took = ctx._took; // for stutter.js: ms each of them takes
+      const took = ctx._took, { programs } = renderer.info; // for stutter.js: ms each of them takes, and how many shader programs there are after it
       for (let i = 0, t = performance.now(); i < updaters.length; i++) {
         busy = owners[i];
         // One broken feature must neither keep the city from starting nor stop the picture afterwards. It is said once, not in every frame.
         try { updaters[i](dt, ctx); } catch (err) { if (!broken.has(i)) { broken.add(i); reportError(err); } }
         const now = performance.now();
-        if (took) took[i] = now - t;
+        if (took) { took[i] = now - t; ctx._built[i] = programs.length; }
         t = now;
       }
       busy = '';
@@ -95,9 +95,9 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     /** Runs fn as if it were that feature: what it registers is counted as its. */
     _as(name, fn) { const was = building; building = name; try { return fn(); } finally { building = was; } },
     _owners: owners, // the feature each updater belongs to
-    _took: null,
+    _took: null, _built: null,
     /** ms of work done in spare() in this frame. */
-    _spared: () => time.spent(),
+    _spared: time.spent,
 
     /**
      * For work that goes on while the player rides; call it once per frame from onUpdate. Runs step() until it returns
