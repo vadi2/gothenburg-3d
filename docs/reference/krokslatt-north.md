@@ -29,7 +29,7 @@ From the same two sources. Looks: `src/buildings/districts/krokslatt-north-homes
 | Garden (1442, 1959) | a lawn with paths and shrubs, level with the ground above it. The base map has the roof of something under it, 5 m high towards the car park in the west; the game has the garden only |
 | The row on Södra vägen (1322, 1467) to (1364, 1544) | tiles towards the street, red towards the garden (the game has one colour a house), every house its own dormers |
 
-`pipeline/krokslatt-north-sheds.json` has 25 houses and sheds that the map lacks, with the roof edge from the base map less the ground of the city's height model: glass
+`pipeline/krokslatt-north-sheds.json` has 25 houses and sheds that the map lacks, all but the shed at (1391, 1468) with the roof edge from the base map less the ground of the city's height model: glass
 porches along the western slab, garages, bicycle stores, a house with a green roof at (1661, 1751), an annexe at (1796, 1883).
 
 **Guessed:** how steep these roofs are, how high dormers stand, and the roof colours of the sheds that lie in shadow in the photo.
@@ -97,6 +97,8 @@ Added after it, off the same photo:
 | Olofshöjd's southern court (1526, 2155) | a paved corner, sand beside it with three small things on it, a hedge to the north |
 
 **Guessed:** the height of that shed and of the wall round the store (1.8 m, by the width of its shadow), and that the things on the sand are for playing.
+
+The ball court (1262, 2178) is pinkish gravel or asphalt without lines, and there is asphalt with parked cars round the small house below the southern end of Eklandagatan (1258, 1525).
 
 The northern slope on the western half of (1818, 2186) looks brown in the photo because it lies in shade: the tiles are the same.
 

@@ -20,7 +20,7 @@ export const LOOKS = {
   eklaRenderAttics: { ...twoTone(EKLANDAGATAN.eklaRender, '#504a4a', [1261, -1e5]), dormers: 0 },
   // The long row at Södra vägen: brown tiles to the street, orange towards the hill, pink sheet on the gables of both
   krokGreyRow: { ...twoTone(KROKSLATT.krokGrey, '#b9805a', [-6e4, 1e5]), crossSheet: '#b57f7b' },
-  krokRedDark: twoTone(KROKSLATT.krokRed, '#55483d', [1427, -1e5]), // the house beside it: dark away from the street
+  krokRedDark: twoTone(KROKSLATT.krokRed, '#55483d', [1432, 1706]), // the house beside it: dark away from the street; the point is near, so that neither end of the hipped roof faces it
   eklaBlockPaleYard: twoTone(EKLANDAGATAN.eklaBlock, '#947870', [1390, 1e5]),
   eklaBlockPinkYard: twoTone({ ...EKLANDAGATAN.eklaDormers, dormers: 2 }, '#986060', [31400, 1e5]), // 17 degrees east of south, so that the short slope towards the next house is not pink
   eklaBlockBlueYard: twoTone(EKLANDAGATAN.eklaBlock, '#66727f', [-1e5, 1460]),
