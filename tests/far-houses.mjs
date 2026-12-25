@@ -35,7 +35,7 @@ const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => 
 const twice = middles.filter((m) => city.some((c) => near(m, c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
 const TALLEST = [5050.1, -2728.7]; // the boiler house of the waste plant, surveyed: 44 m
-const doubled = houses.filter((b, i) => b.c !== 'annexe' && houses.some((a, j) => j < i && a.c === b.c && near(boxMiddle(a.r[0]), boxMiddle(b.r[0])))); // on the line between two areas
+const doubled = houses.filter((b, i) => b.c !== 'annexe' && houses.some((a, j) => j < i && a.c !== 'annexe' && near(boxMiddle(a.r[0]), boxMiddle(b.r[0])))); // on the line between two areas
 check(!doubled.length, `no house stands there twice${doubled.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
 const odd = houses.filter((b) => !(b.h >= 18 && b.h < (near(boxMiddle(b.r[0]), TALLEST) ? 450 : 420)));
 check(!odd.length, `${houses.length} houses from 1.8 to 42 m high, the boiler house up to 45${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`);

@@ -41,9 +41,9 @@ export default {
     ctx.addPassRule((x, z, c) => !stands && (c.data === house || posts.includes(c.data)));
     ctx.later('savenas-waste', async ({ add, until }) => {
       await until(() => !ctx.outskirtsBuilding);
+      stands = false; // until all of it is there: nobody rides against what cannot be seen
       const houses = await ctx.farHouses;
-      stands = !!ctx.terrain?.beyond;
-      if (!stands) throw new Error('no ground beyond the map');
+      if (!ctx.terrain?.beyond) throw new Error('no ground beyond the map');
       const base = ctx.heightAt(...AT), parts = kit.parts();
       const over = (x, z) => ctx.heightAt(x, z) - base;
       const floors = Object.fromEntries(Object.entries(HOUSES).map(([name, [x, z]]) => {
@@ -57,6 +57,7 @@ export default {
       mesh.position.set(AT[0], base, AT[1]);
       mesh.castShadow = mesh.receiveShadow = true;
       await add(mesh);
+      stands = true;
     }, { standard: true });
   },
 };

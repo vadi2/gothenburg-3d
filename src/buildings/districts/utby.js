@@ -43,7 +43,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('utby', [
 
 // Utby, north of this z: on a photograph over the plant about four villas in five are white or cream, one in eight is yellow, a few are blue, grey or red. Which one has which colour is a guess.
 const RIVER = -2850, WEST = 4500;
-const PAINTS = [...WHITE, ...WHITE, ...WHITE, ...WHITE, ...PAINT.cream, ...PAINT.cream, ...PAINT.yellow, PAINT.yellow[0], PAINT.blue[0], PAINT.grey[0], PAINT.red[0]];
+const PAINTS = [...WHITE, ...WHITE, ...WHITE, ...WHITE, ...PAINT.cream, ...PAINT.cream, ...PAINT.yellow, PAINT.yellow[1], PAINT.blue[0], PAINT.grey[0], PAINT.red[0]];
 
 export function settle(buildings) {
   for (const b of buildings) {
