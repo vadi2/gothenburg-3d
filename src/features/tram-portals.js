@@ -40,11 +40,10 @@ export default {
 
 /** Draws the wall of one court and returns what stops the bike: [ring, data] as tunnel-mouths.js has them. */
 function wall(soup, court, hill) {
-  const { x, z, ux, uz, fx, fz, level, width, deep, tracks, floorAt } = court, solid = [];
+  const { x, z, ux, uz, fx, fz, level, width, ways, deep, floorAt } = court, solid = [];
   const at = (u, y, t) => [x + ux * u + fx * t, y, z + uz * u + fz * t];
-  const ways = tracks.map((p, i) => { const l = Math.hypot(p[2] - p[0], p[3] - p[1]), dx = (p[2] - p[0]) / l, dz = (p[3] - p[1]) / l; return { u: i * width, along: dx * ux + dz * uz, out: dx * fx + dz * fz }; });
-  const holes = ways.map(({ u, along, out }) => {
-    const side = (o, t) => u + along / out * t + o * RAIL_HALF / out, front = [side(-1, deep), side(1, deep)], back = [side(-1, -deep), side(1, -deep)];
+  const holes = ways.map(({ along, out }, i) => {
+    const u = i * width, side = (o, t) => u + along / out * t + o * RAIL_HALF / out, front = [side(-1, deep), side(1, deep)], back = [side(-1, -deep), side(1, -deep)];
     return { front, back, lo: Math.min(front[0], back[0]), hi: Math.max(front[1], back[1]) };
   });
 

@@ -61,6 +61,7 @@ const SECONDS = { // by name, one a line: two branches that each add a test rare
   'touch-controls': 121,
   'tram-boarding': 40,
   'tram-decks': 5,
+  'tunnel-rides': 45,
   'updates-page': 15,
   'wet-streets': 88,
 };

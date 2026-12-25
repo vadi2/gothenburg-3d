@@ -38,8 +38,11 @@ export default {
     // Inside the tunnel only for those already down there: above it is a street, a park or a house. What stands still asks
     // without a height and gets the ground: nothing that belongs beside the cutting may slide into it.
     const sunkAt = (x, z, y, but, wider) => T.at(x, z, y !== undefined && y < ground(x, z) - 2, but, wider);
+    const rider = () => ctx.mode === 'ride' && ctx.player ? ctx.player.position : null;
+    // The camera of a rider in a tunnel may swing out beside it for a moment: not up onto the hill.
+    const beside = (x, z, y) => { const p = rider(), q = p && y === p.y && y < ground(x, z) - 2 ? sunkAt(p.x, p.z, y) : null; return q?.run.tube ? q : null; };
     ctx.heightAt = (x, z, y) => {
-      const q = y === undefined ? null : sunkAt(x, z, y);
+      const q = y === undefined ? null : sunkAt(x, z, y) ?? beside(x, z, y);
       if (!q) return heightAt(x, z, y);
       const over = y > q.base + 2.5 ? deckAt(x, z, y) : null; // a bridge across the cutting
       return over ? over.y : q.y;
@@ -57,7 +60,6 @@ export default {
         return !q || (deck && !(y < q.base + 2.5)) ? deck : { y: q.y + ROAD_Y, piece: { a: { h: q.y - q.base }, d: { sunk: true, hw: q.hw } } };
       },
     });
-    const rider = () => ctx.mode === 'ride' && ctx.player ? ctx.player.position : null;
     ctx.addRoof((x, z) => {
       const p = rider();
       if (!p || p.y > ground(x, z) - 1) return null;
@@ -279,8 +281,8 @@ export default {
       ctx.addCollider(Float64Array.of(...[[a, 1], [b, 1], [b, -1], [a, -1]].flatMap(([p, o]) => [p.x + p.nx * p.hw * o, p.z + p.nz * p.hw * o])), 'cutting', { y: a.y - 1, top: a.y + CEILING, above: false });
     }
     ctx.addPassRule((x, z, c) => {
-      if (c.kind !== 'cutting') return false;
       const p = rider();
+      if (c.kind !== 'cutting') return !!p && !!sunkAt(x, z, p.y); // a house above does not reach down there
       return p ? p.y < c.data.y || p.y > c.data.top : !c.data.above;
     });
 

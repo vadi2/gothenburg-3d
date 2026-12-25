@@ -12,7 +12,7 @@ export const COURTS = [
   { name: 'Korsvägen', mouths: [...EASTWARD.slice(2), ...WESTWARD.slice(0, 2)], level: 7.2, reach: 34 },
 ];
 const THICK = 0.15;      // m from the middle of the wall to its faces, where the tracks run straight at it
-const BESIDE = 2.6;      // m from the middle of a track where the bank begins
+const BESIDE = 2.6;      // m from the middle of a track where the bank begins, more than RAIL_HALF
 const BANK = [1.6, 0.2], EASE = [20, 32]; // rise of the bank per m: rock at the wall, and gentle where paths cross; m from the wall where it changes
 const RISE = 0.15;       // the same along the track, past `reach`
 const LONG = 64, STEP = 0.5; // m along the track that are looked at, and how finely
@@ -36,7 +36,9 @@ export function findCourts(tracks) {
     const out = (-uz * (own[0][2] - x) + ux * (own[0][3] - z)) > 0 ? 1 : -1, fx = -uz * out, fz = ux * out;
     const at = (px, pz) => [(px - x) * ux + (pz - z) * uz, (px - x) * fx + (pz - z) * fz];
     // Tracks may run at the wall at an angle. It is so thick that the whole mouth of the tunnel lies inside it, and the hill begins at its back.
-    const deep = THICK + RAIL_HALF * Math.max(...own.map((p) => Math.abs((p[2] - p[0]) * ux + (p[3] - p[1]) * uz) / Math.hypot(p[2] - p[0], p[3] - p[1]))), behind = 0.05 - deep;
+    const ways = own.map((p) => { const l = Math.hypot(p[2] - p[0], p[3] - p[1]), dx = (p[2] - p[0]) / l, dz = (p[3] - p[1]) / l; return { along: dx * ux + dz * uz, out: dx * fx + dz * fz }; });
+    const deep = THICK + RAIL_HALF * Math.max(...ways.map((w) => Math.abs(w.along))), behind = 0.05 - deep, beside = BESIDE / Math.min(...ways.map((w) => w.out));
+    const [first, last] = ways.map((w) => w.along / w.out); // m along the wall for every metre in front of it
     // How far the tracks reach to either side, at every distance from the wall.
     const n = LONG / STEP + 1, low = new Float64Array(n).fill(Infinity), high = new Float64Array(n).fill(-Infinity);
     for (const p of own) {
@@ -49,12 +51,12 @@ export function findCourts(tracks) {
     const floorAt = (px, pz) => {
       const [u, t] = at(px, pz), k = Math.max(0, t) / STEP, i = Math.floor(k);
       if (t < behind - 1e-3 || i + 1 >= n || !Number.isFinite(low[i + 1])) return Infinity;
-      const f = k - i, a = low[i] + (low[i + 1] - low[i]) * f, b = high[i] + (high[i + 1] - high[i]) * f;
+      const f = k - i, inside = Math.min(0, t), a = low[i] + (low[i + 1] - low[i]) * f + first * inside, b = high[i] + (high[i + 1] - high[i]) * f + last * inside;
       const bank = BANK[0] + (BANK[1] - BANK[0]) * Math.min(1, Math.max(0, (t - EASE[0]) / (EASE[1] - EASE[0])));
-      return c.level + Math.max(0, a - BESIDE - u, u - b - BESIDE) * bank + Math.max(0, t - c.reach) * RISE;
+      return c.level + Math.max(0, a - beside - u, u - b - beside) * bank + Math.max(0, t - c.reach) * RISE;
     };
     const { minx, minz, maxx, maxz } = ringBounds([[-SIDE, behind], [width + SIDE, behind], [width + SIDE, LONG], [-SIDE, LONG]].flatMap(([u, t]) => [x + ux * u + fx * t, z + uz * u + fz * t]));
-    return { ...c, x, z, ux, uz, fx, fz, width, deep, behind, box: [minx, minz, maxx, maxz], tracks: own, floorAt, at };
+    return { ...c, x, z, ux, uz, fx, fz, width, ways, deep, behind, box: [minx, minz, maxx, maxz], tracks: own, floorAt, at };
   }).filter(Boolean);
 }
 
