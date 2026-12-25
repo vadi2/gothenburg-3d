@@ -45,7 +45,6 @@ const SECONDS = { // by name, one a line: two branches that each add a test rare
   'cross-gables': 1,
   cyclists: 95,
   gamepad: 36,
-  doors: 6,
   'harbour-decks': 33,
   'hard-shoulder': 1,
   heights: 1,
