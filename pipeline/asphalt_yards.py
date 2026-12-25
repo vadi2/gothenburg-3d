@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T51, T54, T55, T56, T57);
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T51, T54, T55, T56, T57, T59);
 those of gravel go to public/data/landuse.json (T53).
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
@@ -175,6 +175,9 @@ YARDS = {
     "Majvallen, before the club house": [[(-1925.5, 1989.5), (-1921.5, 1988.5), (-1914.6, 1994.8), (-1914, 1998.4), (-1910.8, 2001.6), (-1902.8, 2003.4), (-1901.5, 2008.5), (-1901.5, 2012.4), (-1924.4, 2002.1), (-1921, 1996)]],
     "Majvallen, before the changing house": [[(-1755, 1917.7), (-1755, 1921), (-1746.6, 1928.4), (-1739.2, 1939.1), (-1734.6, 1950.2), (-1724.4, 1951), (-1727.9, 1932.7), (-1731.8, 1930.6), (-1735.5, 1924.7), (-1738.8, 1912.6), (-1741.8, 1912.2),
         (-1739.9, 1921), (-1740.1, 1929.6)]],
+    # Guldheden (T59): from the car park in the west to the turning place before the doors
+    "care home on Doktor Allards gata": [[(545.5, 2537), (554.5, 2524.5), (563, 2531), (571.5, 2539.5), (577, 2543), (584, 2546), (589, 2550), (597, 2556), (604, 2560), (607, 2554), (625, 2566), (630, 2576), (637, 2581), (633, 2586),
+        (622, 2583.5), (600, 2571.5), (580, 2560), (560, 2548)]],
 }
 # The same, for yards of gravel: they go to public/data/landuse.json
 GRAVEL = {
