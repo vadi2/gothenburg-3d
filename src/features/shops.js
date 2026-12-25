@@ -1062,7 +1062,7 @@ function hangingSign(t, s, atlas, T, late, night, h, y0) {
   }
 }
 
-const TURN = Array.from({ length: 12 }, (_, i) => [Math.cos((i * Math.PI) / 6), Math.sin((i * Math.PI) / 6)]);
+const ROUND = 20, TURN = Array.from({ length: ROUND }, (_, i) => [Math.cos((i * 2 * Math.PI) / ROUND), Math.sin((i * 2 * Math.PI) / ROUND)]);
 /** A round sign, on old houses often an oval lying down, painted on a disc with a rim, on two short chains. */
 function roundSign(t, u, y, d0, size, old, ic, glow) {
   const b = size * 0.46, a = old && t.s.seed % 2 < 1 ? b * 1.25 : b, d = d0 + a, top = y + size / 2 + 0.03;
@@ -1070,8 +1070,8 @@ function roundSign(t, u, y, d0, size, old, ic, glow) {
   for (const o of [-1, 1]) t.box(u - 0.008, u + 0.008, y + b * 0.75, top, d + o * a * 0.6 - 0.008, d + o * a * 0.6 + 0.008, '#232323');
   // The picture as it is, cut to the shape: the frame drawn in it lies outside.
   const [cu, cv] = [(ic[0] + ic[2]) / 2, (ic[1] + ic[3]) / 2], [su, sv] = [((ic[2] - ic[0]) * 53) / 128 / a, ((ic[3] - ic[1]) * 53) / 128 / a];
-  for (const o of [1, -1]) for (const [rim, e] of [[0.025, 0.012], [0, 0.016]]) for (let i = 1; i < 11; i += 2) {
-    const at = [0, i, i + 1, i + 2].map((k) => TURN[(o > 0 ? 12 - k : k) % 12]), first = t.kind.length;
+  for (const o of [1, -1]) for (const [rim, e] of [[0.025, 0.012], [0, 0.016]]) for (let i = 1; i < ROUND - 1; i += 2) {
+    const at = [0, i, i + 1, i + 2].map((k) => TURN[(o > 0 ? ROUND - k : k) % ROUND]), first = t.kind.length;
     t.k = rim ? METAL : 0;
     t.quad(at.map(([c, n]) => [u + o * e, y + n * (b + rim), d + c * (a + rim)]), rim ? '#2b2a28' : '#ffffff', rim ? t.white : at.flatMap(([c, n]) => [cu - o * c * a * su, cv + n * b * sv]), rim ? 0 : glow);
     if (!rim) for (let q = 0; q < 4; q++) t.kind[first + q] = 124 + 14 * at[q][1]; // from 100: how brightly it is lit; most at the top, from the lamp
