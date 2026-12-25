@@ -370,7 +370,7 @@ vHall = step(1000.0, abs(room));
         ${CAST_LIGHT}
         void main() {
           #ifdef FROM_ABOVE
-            gl_FragColor = castLight(vLight * 5.0 * uLamps, vHigh);
+            gl_FragColor = castLight(vLight * 9.0 * uLamps, vHigh);
           #else
             gl_FragColor = sRGBTransferOETF(vec4(vLight * uLamps, 1.0));
           #endif

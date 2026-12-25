@@ -15,6 +15,7 @@ const place = new Float32Array(4); // west and south edge (m), 1 / SIZE, height 
 const on = new Float32Array(1);
 const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
 target.texture.clone = () => target.texture;
+target.texture.isRenderTargetTexture = false; // or three.js would give the materials no texture at all
 for (const name of ['lambert', 'phong', 'standard', 'physical', 'toon']) {
   Object.assign(THREE.ShaderLib[name].uniforms, { groundLight: { value: target.texture }, groundLightPlace: { value: place }, groundLightOn: { value: on } });
 }

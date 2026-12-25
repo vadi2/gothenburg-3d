@@ -159,7 +159,7 @@ function glow(THREE, ctx, lights, uniforms, first) {
       void main() {
         float f = max(0.0, 1.0 - dot(vP, vP));
         #ifdef FROM_ABOVE
-          gl_FragColor = castLight(vec3(1.0, 0.61, 0.3) * 9.0 * pow(f, 2.1) * vA * night, vHigh);
+          gl_FragColor = castLight(vec3(1.0, 0.61, 0.3) * 3.5 * pow(f, 2.0) * vA * night, vHigh);
           return;
         #endif
         // From the air the light of a row of lamps runs together: a flatter curve does that with fewer pixels than larger pools.
