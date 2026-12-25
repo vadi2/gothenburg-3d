@@ -345,6 +345,7 @@ export const extruder = {
           // Where the ground is not the straight line between the corners, the wall is cut into pieces that follow it, and each entrance has a stretch of its own.
           let rough = !!sink && !blind;
           if (plainWall && !blind && !fire) for (let b = 0; b < bays && !rough; b++) rough = Math.abs(soil(b) - line(b)) > ROUGH;
+          if (plainWall && !blind && wells?.some((b) => farBelow(soil(b)))) rough = true;
           const entries = new Map(door ? [[door - 1, sink]] : []); // bay: how far below the ground floor its door is
           // The other entrances of a long block, the same ones as in the shader.
           const more = [];
@@ -359,7 +360,8 @@ export const extruder = {
           }
           if (door && !mh) for (const m of ways.length ? ways.map((o) => (o[0] + o[1]) / 2) : [(door - 0.5) / bays, ...more]) entrances.push(ax + dx * m, -ay - dy * m);
           for (const b of wells ?? []) {
-            const m = (b + 0.5) / bays, rise = -soil(b);
+            const m = (b + 0.5) / bays, down = rough && farBelow(soil(b)) ? -soil(b) : 0, rise = -soil(b) - down;
+            if (down) entries.set(b, down);
             if (rise > 0.12 && rise < 0.66) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
             if (rise > -0.13 && rise < 0.66) entrances.push(ax + dx * m, -ay - dy * m);
           }
@@ -409,7 +411,7 @@ export const extruder = {
               else t.setFac(kind, seed, count, on ? (parts.brick ? bits | F_BRICK : bits & ~F_BRICK) : bits);
             }
             if (blanks.length && !fire && !blind) t.setFac(kind | ((blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4), seed, count, bits);
-            const well = wells ? wells.find((b) => s0 >= b / bays - 1e-9 && s1 <= (b + 1) / bays + 1e-9) ?? -1 : -1, rise = well < 0 ? 0 : -soil(well);
+            const well = wells ? wells.find((b) => s0 >= b / bays - 1e-9 && s1 <= (b + 1) / bays + 1e-9) ?? -1 : -1, rise = well < 0 ? 0 : -soil(well) - (entries.get(well) ?? 0);
             const own = well < 0 ? bits : (bits & ~F_BRICK) | (rise > -0.13 && rise < 0.66 ? (well + 1) << DOOR_SHIFT : 0);
             if (wells) t.setFac(kind, seed, count, own);
             if (bands && (!gate || ways.length)) {
