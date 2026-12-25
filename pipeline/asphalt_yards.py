@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T51, T54, T55, T56, T57).
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T43, T51, T54, T55, T56, T57).
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
 its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
@@ -118,6 +118,10 @@ YARDS = {
     "preschool beside it": [[(-1953, 3930), (-1936, 3930), (-1936, 3958), (-1953, 3958)]],
     "drive to the parking deck on Riksdalersgatan": [[(-2544.9, 3879.5), (-2535, 3879.5), (-2538, 3890.5), (-2545.6, 3890.5)]],
     "way in to its lower level": [[(-2579, 3907.5), (-2569, 3908.2), (-2568.5, 3911), (-2558, 3912), (-2555, 3918), (-2567, 3917.5), (-2571, 3914), (-2579, 3913.5)]],
+    # T43. Tuve, partly beyond the northern edge of the map
+    "building market on Minelundsvägen": [[(-1322, -2632), (-1328, -2582), (-1300, -2560), (-1290, -2546), (-1270, -2534), (-1240, -2526), (-1120, -2521), (-1050, -2522), (-1040, -2535), (-1031, -2537), (-1031, -2640), (-1040, -2648), (-1320, -2645)]],
+    "red hall by the pitch on Minelundsvägen": [[(-1030, -2536), (-988, -2534), (-984, -2549), (-984, -2566), (-982, -2615), (-985, -2636), (-1030, -2636)]],
+    "car park of the pitch on Minelundsvägen": [[(-978, -2508), (-962, -2507), (-925, -2509), (-892, -2510), (-889, -2518.5), (-911, -2518.5), (-978, -2523), (-1008, -2520), (-1008, -2502), (-985, -2500)]],
 }
 
 

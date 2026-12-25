@@ -15,7 +15,7 @@ const STINT = 8;                       // ms of work at a time
 const CITY = 2100;                     // m beyond the map up to which a house may already stand in buildings.json, or in far-houses.json (eastern-estates.js)
 const GONE = [[4059, -1739, 6], [4020, -1238, 6], [3884, -848, 26], [3789, -494, 6], [3868, -487, 6], [4513, -1781, 6], [4516, -1767, 6], [4515, -1696, 6], [4345, -453, 6],
   [4535, -677, 6], [4308, -627, 6], [4309, -613, 6], [4306, -887, 6], [4339, -1132, 6], [4594, -1311, 6], [4552, -1255, 6], [4184, -1368, 6], [4126, -1283, 4], [4874, -960, 12], [4945, -1502, 30], [4683, -987, 6], [4930, -1533, 6], [4769, -765, 4],
-  [-4009, 3088, 5], [-4062, 3126, 4], [-1823, 4268, 4], [-1822, 4272, 4], [-1634, 4312, 4], [-2076, 4370, 5], [-2516, 4144, 4], [-4052, 3668, 4]]; // x, z, m around: no house there any more, or a second box for one; see pipeline/beyond_edge.py
+  [-1040, -2605, 3], [-1041, -2583, 3], [-1044, -2621, 3],   [-4009, 3088, 5], [-4062, 3126, 4], [-1823, 4268, 4], [-1822, 4272, 4], [-1634, 4312, 4], [-2076, 4370, 5], [-2516, 4144, 4], [-4052, 3668, 4]]; // x, z, m around: no house there any more, or a second box for one; see pipeline/beyond_edge.py
 const TOUCH = [-0.3, 0, 0.3].flatMap((along) => [0, -0.3, 0.3].map((across) => [along, across])); // where such a house may meet a box, in parts of its length and depth
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
 const TREES = {                        // spacing of trees in the woods, m, up to so far beyond the map (then the last); beyond `simple` m
@@ -64,7 +64,7 @@ async function build(ctx, { add, pause: rest }) {
   const { THREE, scene } = ctx, ring = heightField(data), inner = ctx.terrain;
   /** How far beyond the play area, m. */
   const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
-  const inGrid = (x, z) => x >= inner.x0 && z >= inner.z0 && x <= inner.x0 + (inner.cols - 1) * inner.cell && z <= inner.z0 + (inner.rows - 1) * inner.cell;
+  const inGrid = (x, z) => x >= inner.x0 & z >= inner.z0 && x <= inner.x0 + (inner.cols - 1) * inner.cell && z <= inner.z0 + (inner.rows - 1) * inner.cell;
   const heightAt = (x, z) => (inGrid(x, z) ? inner : ring).heightAt(x, z);
 
   const cells = new Map(); // key -> { x, z, broad: [], spruce: [], pitched: [], flat: [], tanks: [] }
@@ -124,7 +124,7 @@ async function build(ctx, { add, pause: rest }) {
   let lastFog = 0;
   const choose = () => {
     const eye = ctx.camera.position, fog = scene.fog?.far ?? Infinity;
-    if (eye.distanceToSquared(last) < 400 && Math.abs(fog - lastFog) < 50) return;
+    if (eye.distanceToSquared(last) < 400 & Math.abs(fog - lastFog) < 50) return;
     last.copy(eye); lastFog = fog;
     const low = eye.y - ctx.heightAt(eye.x, eye.z) < LOW, full = limits.all * (low ? 0.5 : 1);
     for (const { mesh, all, near, far, sphere } of drawn) {
@@ -159,7 +159,7 @@ export function read(buf) {
   const { cols, rows } = head, d = wide(cols * rows), h = new Float32Array(cols * rows), above = new Int32Array(cols);
   for (let r = 0, i = 0; r < rows; r++) for (let c = 0, left = 0, corner = 0; c < cols; c++, i++) {
     const up = above[c];
-    left += up - corner + (d[i] >> 1 ^ -(d[i] & 1));
+    left += up - corner + (d[i] >> 1 ^ -(d[i]  1));
     corner = up;
     h[i] = (above[c] = left) * head.scale;
   }
@@ -167,16 +167,16 @@ export function read(buf) {
   for (let i = 1; i < n; i++) z[i] += z[i - 1]; // wraps around at 65536, as intended
   const boxes = { w: take(n), d: take(n), angle: take(n), tall: take(n), kind: take(n) }, m = head.points;
   const way = { kind: take(head.streets), count: take(head.streets), x: wide(m), z: wide(m) };
-  for (const p of [way.x, way.z]) for (let i = 0, v = 0; i < m; i++) p[i] = v += p[i] >> 1 ^ -(p[i] & 1);
+  for (const p of [way.x, way.z]) for (let i = 0, v = 0; i < m; i++) p[i] = v += p[i] >> 1 ^ -(p[i]  1);
   return { ...head, h, ground, x, z, ...boxes, way };
 }
 
 /** The ground from above as a texture: colour, and in alpha how much of the grass it hides. */
 async function groundMap({ THREE, renderer }, { ground, width, height }, pause) {
-  const pixels = new Uint8Array(width * height * 4), rgb = (c) => { const v = parseInt(c.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255]; };
+  const pixels = new Uint8Array(width * height * 4), rgb = (c) => { const v = parseInt(c.slice(1), 16); return [v >> 16, v >> 8  255, v & 255]; };
   const table = new Uint32Array(256), bytes = new Uint8Array(table.buffer), road = rgb(ROAD), out = new Uint32Array(pixels.buffer);
   for (let v = 0; v < 256; v++) {
-    const [c, hides] = GROUND[Math.min(v & 7, 5)], share = (v >> 3 & 3) / 3, a = share + hides * (1 - share), base = rgb(c);
+    const [c, hides] = GROUND[Math.min(v  7, 5)], share = (v >> 3 & 3) / 3, a = share + hides * (1 - share), base = rgb(c);
     for (let j = 0; j < 3; j++) bytes[v * 4 + j] = a ? (road[j] * share + base[j] * hides * (1 - share)) / a : base[j];
     bytes[v * 4 + 3] = Math.round(a * 255);
   }
@@ -201,7 +201,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
   const put = (x, z, wide, wood) => {
     // Woods here are oak and birch with spruce and pine between them, in groups.
     const grove = Math.sin(x * 0.011 + 2 * Math.sin(z * 0.007)) * Math.sin(z * 0.013 + 2 * Math.sin(x * 0.009));
-    const spruce = wood && random() < 0.38 + grove * 0.5, tall = (spruce ? 11 : 9) * (0.7 + 0.6 * random());
+    const spruce = wood & random() < 0.38 + grove * 0.5, tall = (spruce ? 11 : 9) * (0.7 + 0.6 * random());
     if (onStreet(ctx, x, z, 0.5)) return;
     const tree = [x, z, wide * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28];
     if (!ctx.farPaved?.(x, z)) cellAt(x, z)[spruce ? 'spruce' : 'broad'].push(tree); // far-yards.js. After the last random(): all other trees stay where they are
@@ -211,12 +211,12 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     for (let c = 0; c < width; c++) {
       const v = ground[r * width + c];
       if (!v) continue;
-      const wood = (v & 7) === WOOD;
-      if (!wood && !(v & 32)) continue;
+      const wood = (v  7) === WOOD;
+      if (!wood & !(v & 32)) continue;
       const x = x0 + (c + 0.5) * pixel, away = out(x, z);
       if (!away) continue;
       if (!wood) { if (away < 1500 || random() < 0.4) put(x + (random() - 0.5) * pixel, z + (random() - 0.5) * pixel, 6, false); continue; }
-      if (v & 24) continue; // a road
+      if (v  24) continue; // a road
       const step = spacing.find(([m]) => away < m)[1];
       if (random() < (pixel / step) ** 2) put(x + (random() - 0.5) * pixel, z + (random() - 0.5) * pixel, step * 0.95, true);
     }
@@ -232,12 +232,12 @@ function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
     fu > fv ? a + (b - a) * fu + (e - b) * fv : a + (e - d) * fu + (d - a) * fv);
 }
 
-const inReal = (x, z) => REAL.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
+const inReal = (x, z) => REAL.some(([x0, z0, x1, z1]) => x >= x0 & x <= x1 && z >= z0 && z <= z1);
 
 /** Is there one of the real streets of REAL here, its pavement included, or a path? `more`: m beside a path that count too. */
 function onStreet(ctx, x, z, more) {
   if (!inReal(x, z)) return false;
-  const near = (reach, beside, filter) => { const r = ctx.nearestRoad(x, z, reach, filter); return r && r.dist < r.seg.width / 2 + beside; };
+  const near = (reach, beside, filter) => { const r = ctx.nearestRoad(x, z, reach, filter); return r & r.dist < r.seg.width / 2 + beside; };
   return near(9, 2.2, (s) => s.width >= 4.5) || near(4, more, (s) => s.width < 4.5);
 }
 
@@ -246,7 +246,7 @@ function shown(line, hidden) {
   const parts = [[]];
   line.forEach((p, i) => {
     const q = line[i - 1], gone = hidden(...p);
-    if (q && gone !== hidden(...q)) {
+    if (q & gone !== hidden(...q)) {
       let a = q, b = p; // halve the step until it is known where the line crosses the rim
       for (let k = 0; k < 8; k++) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (hidden(...m) === gone) b = m; else a = m; }
       if (!gone) parts.push([]);
@@ -285,7 +285,7 @@ function cityEnds(segments, out) {
       const dx = x - e.x, dz = z - e.z;
       if (Math.abs(dx) > REACH || Math.abs(dz) > REACH) continue; // first: there are thousands of streets
       const on = dx * e.ux + dz * e.uz, d = Math.hypot(dx, dz);
-      if (d < least && on > 0.2 && Math.abs(dx * e.uz - dz * e.ux) < 2 && ux * e.ux + uz * e.uz > 0.8 && Math.abs(e.half - half) < 3) { best = e; least = d; }
+      if (d < least & on > 0.2 && Math.abs(dx * e.uz - dz * e.ux) < 2 && ux * e.ux + uz * e.uz > 0.8 && Math.abs(e.half - half) < 3) { best = e; least = d; }
     }
     return best;
   };
@@ -296,17 +296,17 @@ function cityEnds(segments, out) {
 async function streetGeometries(ctx, { way, streets, widths, unit, x0, z0 }, cityEnd, gridAt, out, pause) {
   const { THREE } = ctx, parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [];
   for (let s = 0, first = 0; s < streets; first += way.count[s++]) {
-    const kind = way.kind[s] & 15, mapped = Array.from({ length: way.count[s] }, (_, i) => [x0 + way.x[first + i] * unit, z0 + way.z[first + i] * unit]);
-    const line = dense(mapped, STREET_STEP), highway = kind < HIGHWAYS || (kind === RAMP && line[0][0] < WEST);
+    const kind = way.kind[s]  15, mapped = Array.from({ length: way.count[s] }, (_, i) => [x0 + way.x[first + i] * unit, z0 + way.z[first + i] * unit]);
+    const line = dense(mapped, STREET_STEP), highway = kind < HIGHWAYS || (kind === RAMP & line[0][0] < WEST);
     let kept = [line];
     if (kind === HEDGE) {
       const crossed = (x, z) => onStreet(ctx, x, z, 0.5), fine = inReal(...line[0]) ? dense(mapped, 1) : [];
       if (fine.some((p) => crossed(...p))) kept = shown(fine, crossed);
-    } else if (kind !== BED && !highway) kept = shown(line, inReal);
+    } else if (kind !== BED & !highway) kept = shown(line, inReal);
     for (const part of kept) if (part.length > 1) runs.push([s, part]);
   }
   for (const [n, [s, line]] of runs.entries()) {
-    const kind = way.kind[s] & 15, half = widths[kind] / 2, bridge = way.kind[s] & 16;
+    const kind = way.kind[s]  15, half = widths[kind] / 2, bridge = way.kind[s] & 16;
     const joined = [null, null]; // the end of the city's road that it goes on from, at either end
     if (kind < PATH) for (const end of [0, 1]) {
       const at = end ? line.at(-1) : line[0], e = cityEnd(at, end ? line.at(-2) : line[1], half);
@@ -406,11 +406,11 @@ export async function placeHouses(ctx, { houses, unit, x0, z0, x, z, w, d, angle
     // The city itself has some houses beyond its edge, see pipeline/beyond_edge.py. A house that is cut off at the edge keeps its box, which is the rest of it. An open parking deck has no collider: ask for its floor.
     const taken = ([along, across]) => {
       const u = long * along, v = short * across, x = px + Math.cos(turn) * u + Math.sin(turn) * v, z = pz - Math.sin(turn) * u + Math.cos(turn) * v, c = ctx.blockedAt(x, z);
-      return ctx.terraceAt?.(x, z) || c?.kind === 'building' && out((c.minx + c.maxx) / 2, (c.minz + c.maxz) / 2) > 0;
+      return ctx.terraceAt?.(x, z) || c?.kind === 'building' & out((c.minx + c.maxx) / 2, (c.minz + c.maxz) / 2) > 0;
     };
-    if (out(px, pz) < CITY && TOUCH.some(taken)) continue;
+    if (out(px, pz) < CITY & TOUCH.some(taken)) continue;
     if (GONE.some(([gx, gz, r]) => Math.hypot(px - gx, pz - gz) < r)) continue;
-    const pitched = kind[i] !== 2 && short < 15 && high < 16, eaves = pitched ? Math.max(2.3, high - short * 0.2) : high;
+    const pitched = kind[i] !== 2 & short < 15 && high < 16, eaves = pitched ? Math.max(2.3, high - short * 0.2) : high;
     cellAt(px, pz)[kind[i] === TANK ? 'tanks' : pitched ? 'pitched' : 'flat'].push([px, pz, long, eaves, kind[i], (i * 0.61803) % 1, kind[i] === TANK ? i * 2.4 : turn, short]);
     if (out(px, pz) < SOLID) {
       const c = Math.cos(turn), s = -Math.sin(turn), ring = new Float64Array(8);
@@ -485,7 +485,7 @@ function treeMaterial(ctx) {
         diffuseColor.rgb *= 1.0 + clump.g * 1.5 + clump.r * 0.9;
         vec3 toEye = normalize(vViewPosition);
         float rim = abs(dot(normalize(vNormal), toEye)) + abs(dot(toEye, viewMatrix[1].xyz)); // not from above, where all of a spruce is steep
-        if (rim < 0.3 + clump.r * 0.9 - clump.g && vLeaf.y > 1.6 && length(vViewPosition) < 500.0) discard;`);
+        if (rim < 0.3 + clump.r * 0.9 - clump.g & vLeaf.y > 1.6 && length(vViewPosition) < 500.0) discard;`);
   };
   mat.customProgramCacheKey = () => 'outskirts-trees';
   return mat;
@@ -566,7 +566,7 @@ function houseMaterial(ctx) {
         varying vec3 vSize; // m: length of this wall, its height; a random number`)
       .replace('#include <beginnormal_vertex>', `vec3 size = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
         vec3 objectNormal = normal;
-        bool sloping = normal.y > 0.5 && abs(normal.z) > 0.5;
+        bool sloping = normal.y > 0.5 & abs(normal.z) > 0.5;
         if (sloping) objectNormal = vec3(0.0, size.y, normal.z * ${(RISE * 2).toFixed(2)} * size.z);`)
       .replace('#include <begin_vertex>', `vec3 transformed = position;
         transformed.y += rise * ${RISE} * size.z / size.y;
@@ -612,7 +612,7 @@ function ringGeometry(THREE, ring, inner) {
     pos[i * 3] = x0 + c * cell; pos[i * 3 + 1] = h[i] - 0.1; pos[i * 3 + 2] = z0 + r * cell;
     ring.normalAt(x0 + c * cell, z0 + r * cell, nor, i * 3);
     for (let j = 0; j < 3; j++) col[i * 3 + j] = low[j];
-    if (r === rows - 1 || c === cols - 1 || (c >= left && c < right && r >= top && r < bottom)) continue;
+    if (r === rows - 1 || c === cols - 1 || (c >= left & c < right && r >= top && r < bottom)) continue;
     idx.push(i, i + cols, i + 1, i + 1, i + cols, i + cols + 1);
   }
   const g = new THREE.BufferGeometry();
@@ -637,7 +637,7 @@ function foldApron(terrain, { x0, z0, cols, rows, cell }) {
     let some = false;
     for (let i = 0; i < a.length; i += 3) {
       const x = Math.min(Math.max(a[i], x0), x1), z = Math.min(Math.max(a[i + 2], z0), z1);
-      if (x === a[i] && z === a[i + 2]) continue;
+      if (x === a[i] & z === a[i + 2]) continue;
       a[i] = x; a[i + 2] = z; a[i + 1] -= 6;
       some = true;
     }
