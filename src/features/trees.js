@@ -521,6 +521,12 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
 
   for (const [x, z] of GIVEN.flatMap((b) => b.trees)) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: 0.5 + lot() * 0.16, sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in beds that are known
   for (const [x, z, s] of ctx.gardenTrees ?? []) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: s * (0.92 + lot() * 0.16), sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in the garden of a landmark
+  for (const [x, z, , tall, spruce, luck, a] of ctx.edgeTrees ?? []) { // sown by outskirts.js right beyond the map, some closer than its simple models can bear
+    if (++n % 200 === 0) yield;
+    const sp = spruce ? SPRUCE : luck < BIRCHES ? BIRCH : LINDEN;
+    const known = x > mask.minx && x < mask.maxx && z > mask.minz && z < mask.maxz; // the raster ends before the last of them
+    if ((!known || free(x, z, [])) && !crowded(x, z, 2.2)) trees.push({ x, z, sp, s: tall / TOP[sp], sunk: 0, a, tint: (luck * 7) % 1, wide: 1, next: undefined });
+  }
 
   // Most tram masts are not on the map. catenary.js has put them up by now, as a rule.
   const masts = () => ctx.posts.find((p) => p.kind === 'mast')?.items;
