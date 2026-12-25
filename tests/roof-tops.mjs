@@ -1,5 +1,6 @@
 // Long roofs have chimneys all along, and landshövdingehus their walls against fire. Without a browser, in a few seconds.
 // Usage: node tests/roof-tops.mjs
+// run-all: 8 s
 import { settleHeights } from '../src/buildings/classify.js';
 import { hipBelow, hipRoof, ridgesOf } from '../src/buildings/hip-roof.js';
 import { LOOKS } from '../src/buildings/suburbs.js';
