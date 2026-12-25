@@ -8,7 +8,7 @@ import { inReal, REAL } from '../core/beyond-edge.js';
 import { inflate } from '../core/unpack.js';
 import { heightField } from '../core/height-field.js';
 import { flatToXZArray, ringBounds, rng } from '../core/geo.js';
-import { Grid } from '../core/spatial.js';
+import { Table } from '../core/spatial.js';
 import { roadWidth } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
 import { carParks } from '../traffic/car-park-ground.js';
@@ -115,7 +115,7 @@ async function build(ctx, { add, pause: rest }) {
   const gardens = await ctx.load('garden-paving').then(pavedGardens, () => null); // lanes, drives and car parks beside houses
   const homes = await byHouses([...(await ctx.load('buildings')).buildings, ...estates ?? []], out, pause);
   const beside = (x, z) => inGrid(x, z) && (out(x, z) < BY_MAP || homes(x, z) || REAL.some(([x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)) < BY_MAP));
-  ctx.farLineAt = await farLines(data, out, homes, pause);
+  ctx.farLineAt = await farLines(data, out, (x, z) => homes(x, z) || beside(x, z), pause);
   ctx.edgeTrees = [];
   await sowTrees(ctx, data, cellAt, out, beside, (x, z) => ctx.farLineAt(x, z) || onTrack?.(x, z) || gardens?.on(x, z) || parks?.on(x, z), pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
@@ -300,14 +300,15 @@ const NEARBY = 160; // m beyond the map: as far as the allotments of the city re
 const GARDENS = [[-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
 const byGardens = (x, z) => GARDENS.some((area) => inside(area, x, z));
 /** Gives a function: does a street, path, hedge or bed of this file cover this spot just beyond the map or by the houses there, or come within 0.8 m? The city's own index of roads does not know them. */
-async function farLines(data, out, homes, pause) {
-  const spots = new Grid(8), near = ([x, z]) => { const d = out(x, z); return d > 0 && (d < NEARBY || byGardens(x, z) || homes(x, z)) && !inRealStreets(x, z); };
+async function farLines(data, out, planted, pause) {
+  const spots = new Table(8, 3), near = ([x, z]) => { const d = out(x, z); return d > 0 && (d < NEARBY || byGardens(x, z) || planted(x, z)) && !inRealStreets(x, z); };
   for (const [s, kind, mapped] of mappedLines(data)) {
     if (s % 200 === 199) await pause();
     if (!dense(mapped, 8).some(near)) continue;
-    for (const p of dense(mapped, 1)) if (near(p)) spots.insert([...p, data.widths[kind] / 2 + 0.8], ...p, ...p);
+    for (const p of dense(mapped, 1)) if (near(p)) spots.add(...p, data.widths[kind] / 2 + 0.8);
   }
-  return (x, z) => near([x, z]) && spots.near(x, z, 7).some(([a, b, r]) => Math.hypot(a - x, b - z) < r);
+  const { data: d } = spots;
+  return (x, z) => near([x, z]) && spots.near(x, z, 7).some((o) => Math.hypot(d[o] - x, d[o + 1] - z) < d[o + 2]);
 }
 
 export const inRealStreets = (x, z) => REAL_STREETS.some((area) => inside(area, x, z));

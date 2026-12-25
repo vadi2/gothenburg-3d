@@ -52,7 +52,7 @@ From 178,32 facing yaw 103 and 207,50 facing yaw 75. *Game*: a yellow and a pale
 - Corner at Fredsgatan, west: **ochre yellow plaster with pale blue pilasters**, see [Kvarteret Värnamo](kvarteret-varnamo.md) (house F).
 
 ## Hills on flat squares (T01)
-The ground rises where it is level in reality; the bumps are in `terrain.bin` and `terrain-fine.bin`, and still there on 1bfc9b4c. **Levelled since by T01 (25 December)**; on 27ea8ab2 Grönsakstorget still shows a low pale mound on its left side, about as high as a person's chest, and a flatter one on the right. How it was:
+The ground rises where it is level in reality; the bumps are in `terrain.bin` and `terrain-fine.bin`, and still there on 1bfc9b4c. **Levelled since by T01 (25 December)**; on 27ea8ab2 Grönsakstorget still shows a low pale mound on its left side, about as high as a person's chest, and a flatter one on the right. Both are gone on df8c4ac4f, where the square is a café square (#1771). How it was:
 
 | Top | Above the ground round it | Seen in the game |
 |---|---|---|
