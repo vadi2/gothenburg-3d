@@ -61,6 +61,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [majvallen.md](majvallen.md) | A sports ground: pale yellow changing house, red club house and kiosks, a pale banded hall, a brick-red tennis court |
 | [stenpiren.md](stenpiren.md) | The terminal's roof runs out 8.6 m past its corner in a point; plan and heights |
 | [krokslatt.md](krokslatt.md) | The valley at Mölndalsvägen house by house from an air photo: a curve of yellow brick, blocks in yellow, pink, mint and white under red tiles; Olofshöjd has orange-red roofs |
+| [krokslatt-north.md](krokslatt-north.md) | The large buildings by the river, part by part with measured heights: glass courts, north-lights, a deck for cars |
 | [chalmers-and-guldheden.md](chalmers-and-guldheden.md) | Every home over 27 m wrongly has a glass office wall; four red slabs in the forest; a curved house with blue and green balconies. The campus is red brick and green copper |
 | [inner-yards.md](inner-yards.md) | How the courtyards of Haga, Linnéstaden, Vasastaden and Majorna are made: what the aerial photo tells, what is assumed, what is missing |
 | [norra-guldheden.md](norra-guldheden.md) | T-shaped brick towers with a small house on the roof; aerial photos of different years show different walls |

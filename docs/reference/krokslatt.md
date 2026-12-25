@@ -10,7 +10,7 @@ the game shows the same picture, so each house can be paired with its outline.
 | The curve (1690, 2171) | eight floors of yellow brick, upright strips and a band under the eaves in orange-pink render, a red ledge over the ground floor (the city's base map has it: a ground floor 5.5 m high that stands out about 2 m, with a red roof of its own), a low roof of light brown tiles. Seven sections, 22 m high from the garden, all with one height of the eaves; on the aerial photo of 2025 pale strips lie over the roof between them, and a flat-topped room stands on the street side of each. Two smaller houses of the same kind behind it |
 | Shops at Mölndalsvägen (1630, 2011) | one floor with a white edge along the tracks; behind it two slabs of yellow brick with dark balconies and dark roofs, seven floors |
 | Slabs further north (1567, 1896 to 1463, 1707) | yellow-grey brick with white balconies under red tiles; two of orange-brown brick under brown-red roofs; a grey-brown one |
-| The office across the street (1731, 2020) | six floors of yellow brick, a dark flat roof with white boxes on it |
+| The office across the street (1731, 2020) | six floors of yellow brick, roof: see [krokslatt-north.md](krokslatt-north.md) |
 | Works by the river (1810, 2172) | two houses of beige brick under brown tiles with a hall of dark glass between them; south of them a beige one with a dark flat roof |
 | Gyllenkrooksgatan (1422, 1911) | red-brown brick, seven and six floors, pale flat roofs; three low floors down towards the street. White houses west of it, and small grey, blue and white ones on the slope |
 | Thorburnsgatan 4 (1733, 2314) | three floors: red-brown brick below, grey boards above, dark red dormers |
