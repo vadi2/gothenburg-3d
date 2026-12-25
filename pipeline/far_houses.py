@@ -27,6 +27,9 @@ GROUND = {"WEST": 151600, "EAST": 154400}  # EPSG:3007
 # The valley of Säveån north of the yards of the railway: the works at Sävenäs, the estate and the barracks at Kviberg, villas in Utby (T68). It has a piece of ground of its own, as heights() keeps only one.
 AREAS["kviberg"] = (3759, 2360, 4500, 3330)
 GROUNDS = {"kviberg": {"WEST": 151600, "EAST": 153600, "SOUTH": 6400800, "MIDDLE": 6401500, "NORTH": 6402400}}
+# Gamlestaden north of the city's edge: the brick quarters round Holländareplatsen, the wooden and rendered flats below the wood, works along the railway (T74)
+AREAS["gamlestaden"] = (2290, 2500, 2990, 3260)
+GROUNDS["gamlestaden"] = {"WEST": 150000, "EAST": 151300, "SOUTH": 6401000, "MIDDLE": 6401600, "NORTH": 6402200}
 LISTS = ["grimmered-far-south.json"]  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the southern edge of the height grid, z 5168
 LEAST = 60  # m2: smaller ones are sheds, which small() takes off the base map in "far"
 COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along the edge of the map; all but a few have a ridge, whatever the colour of their roofs
@@ -316,7 +319,7 @@ def main(raw, data, only=None):
     if only:
         old = json.loads((data / "far-houses.json").read_text())["buildings"]
     if only == "lists":
-        found = [b for b in old if edge.outline(b).centroid.x > AREAS["kviberg"][0]] + listed  # west of all AREAS
+        found = [b for b in old if edge.outline(b).centroid.x > AREAS["gamlestaden"][0]] + listed  # west of all AREAS
     elif only:
         mine = [within(b, AREAS[only]) for b in old]
         at = mine.index(True) if True in mine else len(old)
