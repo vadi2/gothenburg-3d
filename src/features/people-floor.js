@@ -57,7 +57,7 @@ export function createFloor(ctx, isWalk) {
       if (distSqToSegment(px, pz, ax, az, bx, bz) >= r) continue;
       const along = (px - ax) * (bx - ax) + (pz - az) * (bz - az);
       if ((i === 0 && along < 0) || (i === end && along > (bx - ax) ** 2 + (bz - az) ** 2)) continue; // roads.js draws square ends, not round ones
-      street = y + (s.cls === 'cycleway' && !s.bridge ? ctx.pathRise?.(px, pz, ax, az, bx, bz, s.width / 2) ?? 0 : 0); // by a kerb it lies higher
+      street = y + (s.climbs ? ctx.pathRise?.(px, pz, ax, az, bx, bz, s.width / 2) ?? 0 : 0); // by a kerb it lies higher
       return false;
     }
     return false;

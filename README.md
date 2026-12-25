@@ -34,6 +34,7 @@ pip install pyarrow shapely numpy scipy rasterio osmium pyshp pillow
 python3 -I pipeline/extract_overture.py data-raw
 python3 -I pipeline/extract_layout.py data-raw                # tags of streets from OpenStreetMap, kerbs from the city's base map
 python3 -I pipeline/build_city.py data-raw public/data
+python3 -I pipeline/street_setts.py data-raw public/data     # which streets are of granite setts, from OpenStreetMap; build_city.py does it too
 python3 -I pipeline/build_rocks.py data-raw public/data
 python3 -I pipeline/build_bedrock.py data-raw public/data
 python3 -I pipeline/extend_water.py data-raw public/data     # the river beyond the edge of the map
@@ -63,13 +64,14 @@ python3 -I pipeline/cut_levels.py public/data              # inner city: outline
 python3 -I pipeline/roof_colours.py data-raw public/data    # roof colours from the city's aerial photo (600 MB, fetched once)
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data   # the roofs of the houses beyond the edge
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data southwest
+python3 -I pipeline/beyond_edge_streets.py data-raw public/data  # the streets and paths between those houses, with pavements
 python3 -I pipeline/munkeback_courts.py public/data          # the gravel walk and the planted courts of Nya Munkebäck
 python3 -I pipeline/krokslatt_sheds.py public/data          # garages, sheds and halls of Krokslätt that the map misses, with their roof colours
 python3 -I pipeline/around_houses.py public/data             # aisles end at the wall of their car park, once more for the one krokslatt_sheds.py adds
 python3 -I pipeline/krokslatt_courts.py public/data         # lawns in the courts of three blocks in Krokslätt
 python3 -I pipeline/church_yard.py public/data                # the gravel in front of the cathedral
 python3 -I pipeline/wall_colours.py public/data             # colours of villa walls, read by eye off the leaning houses in those photos (after roof_colours.py)
-python3 -I pipeline/stigberg_square.py public/data           # Stigbergstorget: paving round the kiosks, a bed of trees in the square
+python3 -I pipeline/stigberg_square.py public/data           # Stigbergstorget: paving round the kiosks, a bed of trees, two low walls; after cemetery_walls.py
 python3 -I pipeline/garden_yard.py public/data               # the wide gravel yard in Trädgårdsföreningen
 python3 -I pipeline/park_paths.py data-raw public/data       # paths and drives in parks and cemeteries as wide as the city has measured them
 python3 -I pipeline/crowns.py data-raw public/data           # evergreens and woods no map has, from the city's aerial photo; its surveyed trees; tree heights and unmapped trees seen from space
@@ -77,6 +79,7 @@ python3 -I pipeline/grave_quarters.py data-raw public/data # which quarters of t
 python3 -I pipeline/gardens.py public/data                   # the yard of Öster om Heden, the square and beds round the mirror pool
 python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken and Pennygången
 python3 -I pipeline/atrium_gardens.py public/data           # gardens in the atrium homes of Högsbohöjd
+python3 -I pipeline/hotel_yards.py public/data              # lawns in and beside Hotel Heden
 python3 -I pipeline/square_shelters.py public/data           # no grass under the shelters on squares
 python3 -I pipeline/car_park_ground.py data-raw public/data  # the asphalt of car parks; needs the layer infrastructure, and runs after all that changes houses, lawns, roads
 python3 -I pipeline/asphalt_yards.py public/data            # yards of asphalt that no map outlines; always after car_park_ground.py
