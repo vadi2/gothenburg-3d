@@ -16,6 +16,8 @@ const PAVED = [
 
 const round = (x, z, rx, rz) => Array.from({ length: 20 }, (_, i) => [x + rx * Math.cos((i * Math.PI) / 10), z + rz * Math.sin((i * Math.PI) / 10)]);
 
+export const OVER_ASPHALT = 0.9; // dm above the ground, for what lies on a yard of asphalt: that lies 5.5 cm up
+
 export const GARDEN_BEDS = [
   round(2916.4, 851, 2.9, 4.7), round(2879, 875, 2.8, 3),
   [[2956.8, 826], [2959.4, 825.2], [2961, 826.4], [2960.8, 829.2], [2958.4, 829.4], [2956.6, 827.4]], [[2944.4, 827.8], [2946, 828], [2947.8, 831.6], [2947.4, 833.4], [2946.2, 832.8]],
@@ -29,10 +31,13 @@ export const GARDEN_BEDS = [
   [[2830.4, 888], [2832.4, 888.4], [2835.2, 891.6], [2836.6, 894], [2834.4, 894.8], [2832.4, 891.6]], [[2894.2, 890.2], [2894.6, 888.2], [2897, 889], [2899.8, 892.6], [2900.8, 895], [2899.5, 896.5], [2893.5, 891.4]],
   [[2899.6, 896.9], [2900.2, 899], [2898.2, 901.4], [2896.6, 900.6]], [[2851.2, 902.2], [2854, 902.4], [2856.6, 905.2], [2855.8, 907.8], [2853.7, 904.2], [2852, 904.9]], [[2844.6, 907.6], [2847.6, 906.6], [2848.6, 908.2], [2846.4, 909.8]],
   [[2868.4, 940.8], [2870, 939.6], [2870.8, 942], [2869.2, 943]], [[2851.2, 919.2], [2856, 920.8], [2856.6, 925.2], [2854, 925.6], [2853.2, 922.8]],
-  // Between the bays by the park, and the long hedge there; then the hedge round the court at 2924,588
+  [[2914.7, 595.8], [2928.6, 595.8], [2928.6, 597.6], [2914.7, 597.6]], // south of the court at 2924,588
+];
+// Between the bays by the park, and the long bed there: beside and on asphalt that lies higher than lawn (car-parks.json)
+const BAY_BEDS = [
   [[2991.8, 822.2], [2997.2, 819.6], [3000.3, 824.4], [2996.5, 826.6]], [[3005.6, 846], [3011, 844.6], [3011.8, 847.2], [3006.4, 848]],
-  [[3012.2, 850], [3013.6, 849], [3023, 861], [3036.8, 886], [3036.3, 887.8], [3031.5, 887.5], [3018.5, 864.5], [3014.8, 858]],
-  [[2914.7, 595.8], [2928.6, 595.8], [2928.6, 597.6], [2914.7, 597.6]], [[2928.8, 590.3], [2930.3, 590.3], [2929.9, 595.8], [2928.8, 595.8]],
+  [[3012.2, 850], [3013.6, 849], [3023, 861], [3028.2, 870.5], [3024.7, 871.8], [3022.6, 871.6], [3018.5, 864.5], [3014.8, 858]],
+  [[3022.6, 871.8], [3024.7, 872.4], [3032.6, 887.3], [3031.5, 887.5]], [[3026.2, 872], [3028.4, 870.8], [3036.8, 886], [3036.5, 887.3], [3034.3, 887.2]], // on both sides of the surveyed wall
 ];
 
 /** For BESIDE in features/pitches.js; the later is seen. */
@@ -40,6 +45,7 @@ export const GARDEN_GROUND = [
   ['sand', round(2952.6, 831.6, 3.5, 3.5)],
   ...PAVED.map((ring) => ['concrete', ring]),
   ...GARDEN_BEDS.map((ring) => ['mud', ring]),
+  ...BAY_BEDS.map((ring) => ['mud', ring, null, OVER_ASPHALT]),
 ];
 
 /** Walls round the inner, higher places: lines from corner to corner. */
@@ -76,4 +82,4 @@ export const rowsIn = (beds) => beds.flatMap((ring) => {
   }
   return rows;
 });
-export const GARDEN_ROWS = rowsIn(GARDEN_BEDS);
+export const GARDEN_ROWS = rowsIn([...GARDEN_BEDS, ...BAY_BEDS]);
