@@ -21,4 +21,3 @@ city's base map (Baskarta, CC0); a **guess** is marked. Looks: `src/buildings/di
   the old pavilion on the hill, -607,2720 (28.3 m with parts of 6.1 and 9.1 m, was 6.9 m all over); clinical pathology, -187,2652 (16.7 m, low parts of 4.2 to 10.5 m); -232,2704. The planted roof at -210,2611 lies 1.9 m above the ground, it was 9.2.
 - **Cut along their roofs** in `pipeline/blocks/anggarden.py` (photo and map): the cancer clinic at -276,2640, the pavilion at -554,2725, the old institution at -625,2465.
 - **Guess:** the walls of most later houses, floors of the wings.
-- The houses at -458,2685 and -478,2711 stand in the photo of 2025 and are gone from the map of December 2026. They stay until a photo settles it.
