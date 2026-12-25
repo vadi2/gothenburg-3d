@@ -65,11 +65,18 @@ Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the pl
 - **Beds, shrubs, tables, trampolines:** as in the city's other villa gardens (`src/yards/gardens.js`), at random, but not on that paving. The photos show such things in most gardens; which garden has what is not read off.
 
 ## Beyond the edge of the map
-The game's map ends at x -3970 and z 4140, the district does not. As far as x -4180 and z 4480 the houses are real since December 2026 (`pipeline/beyond_edge.py ... southwest`, 647 houses
+The game's map ends at x -3970 and z 4140, the district does not. As far as x -4180 and z 4480 the houses are real since December 2026 (`pipeline/beyond_edge.py ... southwest`, 646 houses
 with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines from Overture Maps, eaves measured on the city's base map for 552, colours of the roofs from the aerial photo of 2025.
-- **Villas:** which has a ridge across follows from the outline, not from the photo. Their walls have not been looked at: drawn by chance in the shares of the table above.
+- **Villas:** ridges, gables, dormers and the colour of the walls of 201 houses and parts of houses, with x below -3971 or z above 4140, are read by eye off the city's aerial photos of 2017 to 2025, as in the rest of the district
+  (`src/buildings/districts/grimmered-edge.js`). The photos do not show the walls of about one in four: those are drawn by chance in the shares of the table above. Pitches of 0.4 are for roofs that look low in the photo: a guess.
+  The others beyond the edge have wings by their outline and walls by chance.
+- **Outlines that were wrong** (`pipeline/blocks/grimmered_edge.py`), now from the city's survey: two villas in one at -4049,3922; a flat part at -3709,4305 and -3898,4169; a west wing that was missing at -4157,3569 and
+  -4154,4337. The villa at -4153,4254 was extended after 2023, so its new eastern part was not surveyed; its eaves are taken to be level with the old ones.
+- **Flats round a court**, -4002,4149, and the hall beside it, -3996,4170: flat roof with three plant rooms, panels on the hall (Air). The north wall has three rows of windows; the colour, off-white, is read off strips of the walls. **Guesses:** how high the plant rooms are, and the windows on the other sides.
+- **Shop**, -4159,4150: one floor under a low roof of felt (Air). Its height, 3.2 m, is judged by its shadow, as the survey gives 2.1 m. Walls and front are a guess.
 - **Terraces**, x -4119 to -3999, z 3653 to 3757: their plan and height are measured, three of them not in the survey and set to 4.1 m; the walls are a guess.
-- **Left out**, because the photo of 2025 shows no house there: lorries on the motorway, a row of motorhomes, a yard, a plot.
+- **Seen in the aerial photo of 2025:** a villa with solar panels on its south slope (-3988,3453) and one under a curved roof (-3985,3204), both in `districts/grimmered.js`; three houses in steps, each with a ridge of its own (-3982,3394; `pipeline/blocks/grimmered.py`, `grimmered-roofs.js`; eaves measured).
+- **Left out**, because the photo of 2025 shows no house there: lorries on the motorway, a row of motorhomes, a yard, a plot, a sandpit.
 - As far as x -4100 and z 4300, the districts' outlines, there are the surveyed walls, fences and hedges, and paving. Beyond that there are none, and nowhere single trees or streets with pavement, only the woods and plain streets of `outskirts.js`.
 
 ## Three villas that were wrong

@@ -195,16 +195,17 @@ try {
   });
   check(wet.rain > wet.dry + 2, 'rain is heard', JSON.stringify(wet));
 
-  await page.keyboard.press('Minus'); await page.keyboard.press('Minus');
-  await page.keyboard.press('KeyM');
+  await page.keyboard.press('Minus'); // zooms the small map
+  await page.focus('#sound input'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('KeyV');
   await page.waitForFunction(() => __game.ctx.audio.context.state === 'suspended', null, { timeout: 5000 });
-  check(await get(page, () => __game.ctx.audio.volume === 60 && !__game.ctx.audio.on), 'minus lowers the volume, M mutes and suspends');
+  check(await get(page, () => __game.ctx.audio.volume === 60 && !__game.ctx.audio.on), 'the slider alone sets the volume, V mutes and suspends');
   await page.close();
   page = await open(context);
   await page.keyboard.press('KeyX');
   await page.waitForTimeout(300);
   check(await get(page, () => __game.ctx.audio.volume === 60 && !__game.ctx.audio.context), 'volume and mute survive a reload');
-  await page.keyboard.press('KeyM');
+  await page.keyboard.press('KeyV');
   await page.waitForFunction(() => __game.ctx.audio.on, null, { timeout: 5000 });
   await page.focus('#sound input'); await page.keyboard.press('ArrowRight');
   check(await get(page, () => __game.ctx.audio.volume === 65), 'the slider works from the keyboard');
