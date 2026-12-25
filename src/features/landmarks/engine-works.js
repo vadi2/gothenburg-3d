@@ -167,7 +167,6 @@ function hardening(p, f, drop) {
 
 /** The transformer house. x towards the east-north-east, where the creeper is; z towards the south; its stair stands at the western end. */
 function transformers(p, f, drop) {
-  startPanes();
   const foot = -drop - 0.5, X = 13.1, Z = 6.1, EAVES = 11.6, body = rect(-X, X, -Z, Z), top = (x, z) => EAVES + (Z - Math.abs(z)) * 0.09;
   for (const e of edges(body)) { wall(f, e, foot, 1.5, PLINTH); wall(f, e, 1.5, EAVES, DEEP); }
   for (const x of [-X, X]) for (const z of [-Z, Z]) f.quad(DEEP, [x, EAVES, z], [x, EAVES, 0], [x, top(0, 0), 0], [x, EAVES, z], [Math.sign(x), 0, 0]);

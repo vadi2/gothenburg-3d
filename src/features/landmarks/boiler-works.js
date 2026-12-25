@@ -55,7 +55,7 @@ function painting(f, P, t0, t1, n, foot, colour, round, top) {
   for (const k of range(n)) {
     const a = t0 + k * w, r = w / 2 - 0.2, m = a + w / 2, tongue = k % 2 === round, arc = (t) => Math.sqrt(Math.max(0, 1 - ((t - m) / r) ** 2));
     const low = (t) => (tongue ? 1 + 2.3 * (1 - arc(t)) : foot), ink = (t, y, i) => dye(between(colour, k + (t - a) / w) + 0.22 * swirl(t, y), (i % 2) + (swirl(y * 1.3 + 4, t * 0.8) > 0.35 ? 1 : 0));
-    ledge(f, P, WHITE, a - 0.17, a + 0.17, foot, FROM, 0.2);
+    ledge(f, P, WHITE, a - 0.17, a + 0.17, foot, FROM - 0.02, 0.2);
     for (const i of range(COLS)) {
       const l = m - r + (2 * r * i) / COLS, e = l + (2 * r) / COLS, d = 0.05 + (i % 2) * 0.05, g = 0.15 - d, y = [0, 0.14, 0.3, 0.5, 0.75, 1];
       for (const q of range(5)) f.quad(ink(l, low(l) + (FROM - low(l)) * y[q], i), P(l, low(l) + (FROM - low(l)) * y[q], d), P(e, low(e) + (FROM - low(e)) * y[q], g), P(e, low(e) + (FROM - low(e)) * y[q + 1], g), P(l, low(l) + (FROM - low(l)) * y[q + 1], d), P.n);
@@ -108,11 +108,11 @@ function works(p, f, drop) {
   const L = alongX(SOUTH, 1), PANELS = [[SUN, LEAF], [CORAL, DEEP], [WATER, TEAL], [PALE, CORAL], [LEAF, SUN], [AMBER, CORAL], [DEEP, WATER], [PALE, TEAL]], W = (RIVERSIDE - 0.2 - STEP) / PANELS.length;
   PANELS.forEach(([ground, motif], i) => {
     const a = STEP + i * W, m = a + W / 2, next = PANELS[(i + 1) % PANELS.length][0];
-    field(f, L, ground, a, a + W, 0.9, 8.3, 0.02); disc(f, L, motif, i % 2 ? a + W * 0.3 : m, i % 2 ? 8.2 : 0.9, W * 0.42, i % 2 ? 4.6 : 4.2, 0.022, i % 2 ? 1 : 0, i % 2 ? 2 : 1); if (i < 7) disc(f, L, next, a + W, 4.6, 3.4, 3.4, 0.026, 0.5, 1.5);
+    field(f, L, ground, a, a + W, 0.9, 8.3, 0.02); disc(f, L, motif, i % 2 ? a + W * 0.3 : m, i % 2 ? 8.2 : 0.9, W * 0.42, i % 2 ? 4.6 : 4.2, 0.03, i % 2 ? 1 : 0, i % 2 ? 2 : 1); if (i < 7) disc(f, L, next, a + W, 4.6, 3.4, 3.4, 0.035, 0.5, 1.5);
     field(f, L, STEEL, a, a + W, foot, 0.9, 0.05); ribs(f, L, i % 2 ? SEAM : FOOT, a, a + W, foot, 0.9, 1.4);
     if (i % 3 === 1) { field(f, L, STEEL, m - 2.7, m + 2.7, 0, 4.5, 0.08); for (const s of [0, 1]) field(f, L, PALE, m - 2.6 + s * 2.65, m - 0.05 + s * 2.65, 0.05, 4.4, 0.1); ledge(f, L, STEEL, m - 2.9, m + 5.5, 4.55, 4.8, 0.35); }
   });
-  for (const i of range(3)) for (const y of [2.1, 4.3]) win(f, L, STEP + 5 + i * 3.1, y, 1, 0.9, 1, 1, BLUE, GLASS); for (const i of range(5)) win(f, L, STEP + 3 + i * 0.8, 6.9, 0.5, 0.8, 1, 1, BLUE, GLASS);
+  for (const i of range(3)) for (const y of [2.1, 4.3]) win(f, moved(L, 0.03), STEP + 5 + i * 3.1, y, 1, 0.9, 1, 1, BLUE, GLASS); for (const i of range(5)) win(f, moved(L, 0.03), STEP + 3 + i * 0.8, 6.9, 0.5, 0.8, 1, 1, BLUE, GLASS);
   const E = alongZ(STEP, -1); disc(f, E, LEAF, 22, 6.2, 3.4, 1.9, 0.03); field(f, E, WHITE, 24.6, SOUTH, foot, 8.1, 0.04); field(f, E, LEAF, 21.9, 24.6, foot, 3.4, 0.04); field(f, E, CORAL, 21.9, 24.6, foot, 2.4, 0.05); field(f, E, STEEL, 22.6, 24.4, 0, 2.3, 0.08);
 
   // The porch between them: stripes, red sheet above, trees on its western side.
