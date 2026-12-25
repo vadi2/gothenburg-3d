@@ -186,7 +186,7 @@ function beacon(p, f, foot, here) {
     for (const u of k ? [0.3, 0.7] : [0.2, 0.5, 0.8]) for (const v of [0.3, 0.7]) box(f, within(attic, [u - 0.11, u + 0.11], [v - 0.14, v + 0.14]), y, y + 0.35, DARK, SOLAR);
   }
   const red = HOTEL_TOP + p.ground(...here([HOTEL_DOOR])[0]); // the red house's heights start at its own door
-  bridge(f, here([[-1112.8, 350.1], [-1108.4, 352.5], [-1097, 358.8], [-1092.2, 361.4]]), [H + 0.14, H + 0.14, red + 0.35, red + 0.14]);
+  bridge(f, here([[-1112.8, 350.1], [-1108.4, 352.5], [-1097, 358.8], [-1092.2, 361.4]]), [H + 0.14, H + 0.14, red + 0.14, red + 0.14]);
 }
 
 /** The golden footbridge from the brass house's terrace down to the red one's roof: a beam, steps, and a balustrade of mesh between tall posts, along the points `way` at the heights `ys`. */
@@ -201,6 +201,7 @@ function bridge(f, way, ys, half = 1.1) {
     }
     f.quad(STEEL, P(0, -half, -0.5), P(1, -half, -0.5), P(1, half, -0.5), P(0, half, -0.5), DOWN);
     for (const s of [-1, 1]) for (const k of [1, -1]) f.quad(k > 0 ? GOLD : MESH, P(0, s * (half + k * 0.03), -0.5), P(1, s * (half + k * 0.03), -0.5), P(1, s * (half + k * 0.03), 1.05), P(0, s * (half + k * 0.03), 1.05), N.map((v) => v * s * k));
+    for (const [k, s] of [[0, -1], [1, 1]]) if (k ? i === way.length - 2 : !i) f.quad(STEEL, P(k, -half, -0.7), P(k, half, -0.7), P(k, half, 0), P(k, -half, 0), [((b[0] - a[0]) / len) * s, 0, ((b[1] - a[1]) / len) * s]); // the two ends, down to the roofs
     const posts = Math.max(1, Math.round(len / 1.6));
     for (const k of range(posts + 1).slice(i ? 1 : 0)) for (const s of [-1, 1]) { const [x, y, z] = P(k / posts, s * (half + 0.08), 0); f.block(x, z, ...n, 0.12, y - 0.55, y + 1.75, 0.16, GOLD); }
   }

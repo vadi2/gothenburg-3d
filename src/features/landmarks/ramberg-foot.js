@@ -110,7 +110,7 @@ function tillgangligheten(p, f) {
   const lying = (hex, u0, u1, v0, v1, lift) => quad(hex, ...[[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => [u, v, HIGH + PITCH * (-v - RIDGE) + lift]));
   for (const [u0, u1, v1] of [[4, 11, -8], [11, 19, -7.6], [19, 24, -3.4], [24, 38, -4.6], [38, 60, -4.6], [60, 73, -8.6]]) lying(SOLAR, u0, u1, -0.9, v1, 0.09);
   for (const [u, v, w, d] of [[63, -8.6, 2.6, 2.4], [57.4, -9, 1.6, 1.6], [50.6, -9.2, 3, 2], [30.4, -9.6, 3, 2], [22.4, -8.4, 1.6, 1.6], [17, -7.4, 3, 2.4]]) lying(HATCH, u - w / 2, u + w / 2, v + d / 2, v - d / 2, 0.12);
-  lying(HATCH, 37.2, 43, -7.6, -13.2, 0.1); for (const [u, v] of [[39, -9.4], [41, -11]]) { const y = HIGH + PITCH * (-v - RIDGE); crate(f, spot(u, v), [0, 1], 1.6, y, y + 0.7, 1.3, RIM); }
+  lying(HATCH, 37.2, 43, -7.6, -13.2, 0.1); for (const [u, v] of [[39, -9.4], [41, -11]]) { const y = HIGH + PITCH * (-v - RIDGE); crate(f, spot(u, v), [0, 1], 1.6, y - 0.4, y + 0.7, 1.3, RIM); }
 }
 
 const ring = (house, corners) => corners.map((c) => house.spot(...c));
