@@ -21,6 +21,8 @@ from shapely.geometry import LineString, Point, Polygon
 from cycle_paths import Lines, line_of, marks, read
 
 EDGE = "3066"                       # the code of the edge of a carriageway in the city's base map
+NO_CODE = "0"                       # some edges have none: those of carriageways, by the aerial photo, unless another line lies before them
+OTHERS = "3067", "3068", "3071", "3072"   # islands, yards and bays, footpaths, cycle paths
 USUAL = {"primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5, "unclassified": 6}   # as in road-width.js
 WIDEST = {"primary": 15, "secondary": 14, "tertiary": 13, "residential": 10, "unclassified": 11}
 ONE_WAY_WIDEST = 11.0
@@ -38,6 +40,7 @@ STEADY = 1.2                        # m: pieces of a street that differ less tha
 FREE = 0.3                          # m between a wall and a street that gets wider
 NOSE = 0.2                          # m between a street and the bays beside it: a long car sticks out a little
 KNOWN = {"Tyska Bron"}              # bridges with a width in road-width.js
+ON_EDGE = 0.3                       # m: another line so near to it is the same edge
 AHEAD = 2.0                         # m: another line nearer than this is the street itself, or meets it here
 
 
@@ -116,7 +119,7 @@ class Edges:
     """The edges of carriageways: kerbs, and rows of parking bays."""
 
     def __init__(self, kerbs, bays):
-        self.kerbs = Lines([line_of(g) for code, _, g in kerbs if str(code).startswith(EDGE)])
+        self.kerbs, self.unknown, self.others = (Lines([line_of(g) for code, _, g in kerbs if str(code).startswith(codes)]) for codes in (EDGE, NO_CODE, OTHERS))
         self.bays = [Polygon(front(row)) for row in bays]
         self.tree = STRtree(self.bays)
 
@@ -125,7 +128,10 @@ class Edges:
         x, y, nx, ny = mark
         ray, start = LineString([(x, y), (x + nx * side * reach, y + ny * side * reach)]), Point(x, y)
         away = [self.bays[i].distance(start) and self.bays[i].boundary.intersection(ray).distance(start) for i in self.tree.query(ray, predicate="intersects")]
-        return min((d for d in (self.kerbs.beside(mark, side, reach), *away) if d), default=None)
+        unknown, other = self.unknown.beside(mark, side, reach), self.others.beside(mark, side, reach)
+        if unknown and other and other < unknown - ON_EDGE:
+            unknown = None
+        return min((d for d in (self.kerbs.beside(mark, side, reach), unknown, *away) if d), default=None)
 
 
 def lanes(segs, ways):
