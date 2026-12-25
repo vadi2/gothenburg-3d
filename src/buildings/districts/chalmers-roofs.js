@@ -24,7 +24,8 @@ export const TOWER = [
 export const COPPER_TOP = [{ at: [609, 1711.6, 643.6, 1695.6, 650.6, 1711.4, 613, 1729.6], skin: 'johannebergCopper', walls: 2.9, rise: 0.5 }];
 /** Chemistry's western wing: a block along the middle in three parts, under solar panels, and coolers beside it. */
 export const CHEMISTRY = [
-  box([547.6, 1770.4, 557.6, 1765.6, 563.2, 1777.4, 553.4, 1782.2], 'johannebergRose', 3.4),
+  box([547.6, 1770.4, 555.5, 1766.6, 563.2, 1777.4, 553.4, 1782.2], 'johannebergRose', 3.4),
   box([552.6, 1784.2, 563.6, 1779, 584.6, 1822, 573.4, 1827.4], 'johannebergRose', 3.4),
+  box([575.4, 1826.2, 584.8, 1821.8, 592.2, 1836.6, 583.6, 1841.3], 'johannebergRose', 3.4),
   ...[[573.6, 1793.4], [577.4, 1800.8], [581.2, 1808.2]].map(([x, z]) => box([x - 2.9, z - 2.3, x + 0.7, z - 4, x + 3.6, z + 2.1, x, z + 3.8], 'pale', 2.4)),
 ];
