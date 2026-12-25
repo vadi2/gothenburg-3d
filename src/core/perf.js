@@ -58,7 +58,10 @@ export function optimiseScene(ctx, warm) {
   const hidden = skipHidden();
   const walls = depthFirst();
   const seen = new WeakSet();
-  if (shadow) shadow.onCascade = (i, frustum) => { for (const c of compacted) c.cascade(i, frustum); };
+  if (shadow) shadow.onCascade = (i, frustum) => {
+    if (!i) hidden.shadows();
+    for (const c of compacted) c.cascade(i, frustum);
+  };
 
   function adopt(mesh) {
     if (mesh.userData.farVersion) fine.push(mesh);
@@ -174,10 +177,10 @@ export function optimiseScene(ctx, warm) {
   let lastFog = -1;
   const cull = () => {
     const fog = fogLimit(scene.fog);
-    if (fog === lastFog && camera.position.distanceToSquared(last) < 25) return;
+    let changed = camera.position.distanceToSquared(last) >= 25; // features hide and show by distance as well
+    if (fog === lastFog && !changed) return;
     last.copy(camera.position); lastFog = fog;
     const soon = fog * HANDOVER;
-    let changed = false;
     for (let i = culled.length; i-- > 0;) {
       const { object, sphere: { center, radius }, maxDist, mask, minDist = -Infinity, tall, early } = culled[i];
       if (!object.parent) { culled.splice(i, 1); continue; }
