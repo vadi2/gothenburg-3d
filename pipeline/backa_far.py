@@ -12,6 +12,12 @@ import pack
 
 WEST, SOUTH, EAST, NORTH = 0, 34500, 10030, 39500  # dm: the strip "selma" of beyond_edge.py
 GRID = 35600  # dm north: the last row of heights is 80 dm farther out
+# The school on Skolörtsgatan, one outline for three roofs, cut where the photo of 2025 shows their edges: the old one under orange tiles, the sheet over the way between, and the new wing whose roof is planted.
+# By the first corner of the outline: ring, height as measure_heights.py finds it, colour of the roof and its form
+CUT = {(7294, 37865): [
+    ([7294, 37865, 7217, 37901, 7129, 37738, 7198, 37700, 7213, 37721, 7348, 37650, 7337, 37626, 7409, 37584, 7490, 37759, 7424, 37794, 7401, 37753, 7271, 37826], 70, "#d08058", "gabled"),
+    ([7337, 37626, 7288, 37521, 7403, 37465, 7396, 37420, 7470, 37478, 7432, 37591, 7430, 37573, 7409, 37584], 74, "#c8d0d8", "flat"),
+    ([7396, 37420, 7392, 37396, 7780, 37302, 7805, 37419, 7826, 37415, 7845, 37504, 7434, 37590, 7470, 37478], 78, "#706050", "gabled")]}
 KEEP = ("h", "e", "g", "c", "f", "rs", "ro")
 
 
@@ -39,7 +45,8 @@ def main(data):
         if row:
             roofs["roofs"].remove(row)
         out = {"r": ring} | {k: b[k] for k in KEEP if k in b} | ({"holes": b["r"][1:]} if len(b["r"]) > 1 else {}) | ({"k": row["k"]} if row else {})
-        lines.append(json.dumps(out, separators=(",", ":")))
+        parts = CUT.get(tuple(ring[:2]))
+        lines += [json.dumps(p, separators=(",", ":")) for p in ([{**{a: v for a, v in out.items() if a != "ro"}, "r": q, "h": h, "k": k, "rs": rs} for q, h, k, rs in parts] if parts else [out])]
     houses["buildings"] = [b for b in houses["buildings"] if not is_far(b)]
     pathlib.Path(__file__).with_name("backa-far.json").write_text("[\n" + ",\n".join(lines) + "\n]\n")
     for name, layer in (("buildings", houses), ("roofs", roofs)):
