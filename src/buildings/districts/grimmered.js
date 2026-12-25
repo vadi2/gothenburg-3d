@@ -22,11 +22,19 @@ export const LOOKS = {
   dalaSchool: { style: STONE, walls: ['#e6d9b0'], foot: [1.4, '#9b978d'], sheet: '#5d666c', roof: 'gambrel' },
   dalaAnnexe: { style: STONE, walls: ['#e9e5d8'], foot: [0.9, '#9b978d'], sheet: '#666d72', roof: 'gabled', pitch: 0.75, dormers: 1 },
   dalaHall: { style: LAMELLA, walls: ['#e4e2da'], plain: 1, sheet: '#9a5f5b', roof: 'gabled', pitch: 0.3 },
-  dalaGym: { style: LAMELLA, walls: ['#ddd9cd'], plain: 1, roof: 'flat', deck: ['#6c683f'], cap: '#8a4b3d' },
+  dalaGym: { style: LAMELLA, walls: ['#ddd9cd'], plain: 1, roof: 'gabled', pitch: 0.16, planted: 1, deck: ['#6c683f'], cap: '#8a4b3d', stack: 0, lights: 0 },
+  dalaGymSide: { style: LAMELLA, walls: ['#ddd9cd'], plain: 1, roof: 'flat', planted: 1, deck: ['#6c683f'], cap: '#8a4b3d' },
+  // Workshops between the villas and the motorway: low roofs of sheet. Their walls are a guess.
+  worksGrey: { style: LAMELLA, walls: ['#cfc9bb'], plain: 1, sheet: '#66696a', roof: 'gabled', pitch: 0.22, stack: 0, lights: 0 },
+  worksPurple: { style: LAMELLA, walls: ['#b9b2a6'], plain: 1, sheet: '#6e6461', roof: 'gabled', pitch: 0.22, stack: 0, lights: 0 },
+  worksBrown: { style: LAMELLA, walls: ['#cfc9bb'], plain: 1, sheet: '#765b51', roof: 'gabled', pitch: 0.3, stack: 0, lights: 0 },
   // Four dormers of sheet on each slope.
   grimmeredRowGreen: row('#e6e2d6', { col: '#bccdbd' }),
   grimmeredRowRed: row('#e6e2d6', { col: '#ad5140' }),
   grimmeredBrickRow: row('#9d5a44', { col: '#6b6f72', every: 7.3, to: [-1, 0] }, { brick: 1 }),
+  // One wide box of sheet for each home, on the side of the balconies: 4 homes and 5.
+  grimmeredBrickRow4: row('#9d5a44', { col: '#6b7780', at: [0.15, 0.39, 0.63, 0.87], wide: 2, to: [-1, 0] }, { brick: 1 }),
+  grimmeredBrickRow5: row('#9d5a44', { col: '#6b7780', at: [0.1, 0.29, 0.49, 0.69, 0.89], wide: 2, to: [-1, 0] }, { brick: 1 }),
   // Homes in a T round small gardens under low ridges of grey sheet. Their walls are hardly seen from above: a guess.
   grimmeredAtrium: { style: LAMELLA, walls: ['#a8735d'], brick: 1, plain: 1, roof: 'gabled', wings: 1, pitch: 0.14, sheet: '#667078', stack: 0, lights: 0 },
   // The low stores by the fourth row of brick, their doors away from it. Planks: a guess.
@@ -55,10 +63,11 @@ export const LOOKS = {
 
 const NAMED = [
   [-3987.8, 3453.3, 'grimmeredSolar'], [-3984.8, 3203.8, 'grimmeredBarrel'],
-  [-3797, 3318, 'grimmeredGreen'], [-3893, 3167, 'dalaSchool'], [-3886, 3242, 'dalaAnnexe'], [-3886, 3212, 'dalaHall'], [-3855, 3262, 'dalaGym'],
+  [-3797, 3318, 'grimmeredGreen'], [-3893, 3167, 'dalaSchool'], [-3886, 3242, 'dalaAnnexe'], [-3886, 3212, 'dalaHall'], [-3851, 3265, 'dalaGym'], [-3864, 3259, 'dalaGymSide'],
+  [-4066, 3203, 'worksGrey'], [-4052, 3189, 'worksGrey'], [-4098, 3240, 'worksPurple'], [-4016, 3159, 'worksBrown'],
   [-3398, 3185, 'grimmeredRowGreen'], [-3388, 3206, 'grimmeredRowGreen'],
   [-3378, 3228, 'grimmeredRowRed'], [-3391, 3250, 'grimmeredRowRed'], [-3369, 3262, 'grimmeredRowRed'],
-  [-3432, 3567, 'grimmeredBrickRow'], [-3451, 3596, 'grimmeredBrickRow'], [-3468, 3637, 'grimmeredBrickRow'], [-3493, 3677, 'grimmeredBrickRow'],
+  [-3433, 3567, 'grimmeredBrickRow4'], [-3453, 3596, 'grimmeredBrickRow5'], [-3468, 3637, 'grimmeredBrickRow5'], [-3493, 3677, 'grimmeredBrickRow'],
   ...TERRACES,
   [-4002, 4149, 'edgeCourt'], [-3996, 4170, 'edgeHall'], [-4159, 4150, 'edgeShop', 32, 1],
   ...[[-3844, 3844], [-3845, 3859], [-3846, 3874], [-3809, 3847], [-3810, 3862], [-3811, 3876], [-3776, 3850], [-3776.5, 3865], [-3778, 3879]].map(([x, z]) => [x, z, 'grimmeredAtrium']),
