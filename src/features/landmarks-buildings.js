@@ -3,6 +3,7 @@
 //   { name, at: [x, z] inside the footprint, origin: [x, z], heading, door: [lx, lz], build(p, f, drop, ground, quality),
 //     solids: rings of parts that stand outside the outline and stop the bike, open: true = only the solids stop it, tall: their height in m if no tree crown may grow through them,
 //     unplanted: true = with `open`: still no tree or bush within the outline of the map, for a house that stands out over its ground floor,
+//     roofs: { ring, under, top } over a footway the model itself leaves open: no landing starts there and the camera keeps out,
 //     fences: rings that stop the bike but are lower than the crowns of trees,
 //     gates: false = no gateway where a street goes straight through the outline (landmarks/gateways.js),
 //     trees: [[x, z, size]], hedges: rows as in ctx.hedges (yards.js), both local: the plants of its garden,
@@ -61,6 +62,7 @@ export default {
         if (b.open || b.tall) (ctx.treeWalls ??= []).push({ r: [xz.map((v, k) => (k % 2 ? -v : v) * 10)], h: b.tall * 10 || taken.get(ring).h }); // trees.js: no crown grows through them
       }
       for (const r of b.fences ?? []) ctx.addCollider(Float64Array.from(r.flatMap((v) => world(...v))), 'landmark');
+      for (const r of b.roofs ?? []) { const over = Float64Array.from(r.ring.flatMap((v) => world(...v))), roof = { under: level + r.under, top: level + r.top }; ctx.addRoof((x, z) => (pointInRing(x, z, over) ? roof : null)); }
       for (const [a, c, s] of b.trees ?? []) (ctx.gardenTrees ??= []).push([...world(a, c), s]); // trees.js plants them
       for (const h of b.hedges ?? []) { const [hx, hz] = world(h.x, h.z); (ctx.gardenHedges ??= []).push({ ...h, x: hx, z: hz, rot: h.rot + rot, ...(h.top === undefined ? {} : { top: level + h.top }) }); } // yards.js does
       for (const { at, out, eave, head, ...s } of b.shops ?? []) { // shops.js opens them

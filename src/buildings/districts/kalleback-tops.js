@@ -31,8 +31,8 @@ function smorgatan(nw, ne, sw, h, wall) {
 /** The red towers of the 1960s: a low top of grey sheet with a red edge. */
 const red = (nw, ne, sw) => [roof(nw, ne, sw).box(0.125, 0.335, 0.91, 0.655, 43.6, '#7d8488', '#9c665e', blind('#7d8488'))];
 
-/** The brown slabs: three lift houses of dark sheet, `at` these parts of the length from the west. `h`: the slab's height. */
-const lifts = (nw, ne, sw, h, at) => at.map((a) => roof(nw, ne, sw).box(a, 0.07, a + 0.09, 0.52, h + 2.6, '#575c5e', '#7d6455', blind('#575c5e')));
+/** The pale slabs: three lift houses of brown brick, `at` these parts of the length from the west. `h`: the slab's height. */
+const lifts = (nw, ne, sw, h, at) => at.map((a) => roof(nw, ne, sw).box(a, 0.07, a + 0.09, 0.52, h + 2.6, '#85665a', '#727d82', { brick: 1, ...blind('#85665a') }));
 
 /** The yellow towers: one long lift house down the middle, aslant like the tower. */
 function longLift([x, z], h) {

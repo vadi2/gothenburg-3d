@@ -4,10 +4,12 @@
 // Nothing here is visible from high up, so nothing is built at load time:
 //  - kerbs, pavements and painted markings are merged per TILE and built lazily around the camera;
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
+import { beforeWall } from '../landmarks/flood-wall.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { streetIndex, along, bareSide, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
+import { streetY, thingY } from '../core/street-height.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
@@ -365,6 +367,10 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   const qx = (d) => x + ex * d, qz = (d) => z + ez * d;
   const near = p.hw + KERB_W / 2, mid = p.hw + PAVE_W / 2, far = p.hw + KERB_W + PAVE_W;
   if (streets.covering(qx(near), qz(near), M_CUT, INSET) || ctx.bays?.mouth(qx(near), qz(near))) return NONE; // bays: driven into from the street
+  // The way down to an underpass is open to the sky: the pavement does not run on over it.
+  const pit = (d) => { const q = ctx.trenches?.at(qx(d), qz(d), false, null, 0.3); return !!q?.run.path && q.base - q.y > 0.3; };
+  if (pit(near)) return NONE;
+  if (pit(mid) || pit(far)) return KERB_ONLY;
   // Across the mouth of a pedestrian street: no kerb, and two such streets share the paving where they cross.
   const walk = streets.walkAt(qx(near), qz(near), p);
   if (walk && p.setts) return NONE;
@@ -520,13 +526,13 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
   }
   function ground(t) {
     const f = frame(t);
-    return ctx.heightAt(f[0] + f[2] * p.hw, f[1] + f[3] * p.hw);
+    return streetY(ctx, f[0] + f[2] * p.hw, f[1] + f[3] * p.hw);
   }
 
   function emitRun(t0, t1, st) {
     const A = frame(t0), B = frame(t1), va = (p.from + t0 * p.len) / PAVE.size, vb = (p.from + t1 * p.len) / PAVE.size;
     const { ky, py, width, from, fall, top } = profile(p, st), hw = p.hw, back = hw + KERB_W, edge = back + width;
-    const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, ctx.heightAt(x, z) + y, z]; };
+    const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, streetY(ctx, x, z) + y, z]; };
     const nx = -p.uz * side, nz = p.ux * side; // away from the road
     const strip = (d0, y0, d1, y1, nrm, c, u0, u1) =>
       quad(out, pt(A, d0, y0), pt(B, d0, y0), pt(B, d1, y1), pt(A, d1, y1), nrm, c, [u0, va, u0, vb, u1, vb, u1, va].map((q, i) => (i % 2 ? q : q / PAVE.size)));
@@ -608,7 +614,7 @@ function bend(ctx, streets, crossings, p, x, z, out) {
     const w = from + gap * k, hw = mix(a.hw, b.hw, k), width = mix(a.width, b.width, k), py = mix(a.py, b.py, k), low = mix(a.open ? Math.min(a.py, OPEN_Y) : a.py, b.open ? Math.min(b.py, OPEN_Y) : b.py, k);
     return { ex: Math.cos(w), ez: Math.sin(w), hw, width, ky: mix(a.ky, b.ky, k), top: (d) => mix(py, low, Math.min(1, Math.max(0, (d - 0.4) / Math.max(0.1, width - 0.4)))) };
   };
-  const pt = (c, d, y) => { const px = x + c.ex * d, pz = z + c.ez * d; return [px, ctx.heightAt(px, pz) + y, pz]; };
+  const pt = (c, d, y) => { const px = x + c.ex * d, pz = z + c.ez * d; return [px, streetY(ctx, px, pz) + y, pz]; };
   for (let i = 0; i < steps; i++) {
     const A = cut(i / steps), B = cut((i + 1) / steps), backA = A.hw + KERB_W, backB = B.hw + KERB_W, wide = Math.max(A.width, B.width);
     const long = (gap / steps) * (A.hw + wide / 2), va = 0, vb = long / size, outwards = [A.ex + B.ex, 0, A.ez + B.ez], inwards = [-outwards[0], 0, -outwards[2]], up = [0, 1, 0];
@@ -636,7 +642,7 @@ function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }
   const rise = (x, z) => riseOn(ctx, p, x, z);
   const offAt = (t) => o0 + ((to - o0) * t) / p.len;
   const stop = (t) => { const off = offAt(t); return streets.unpainted(p, p.ax + p.ux * t + rx * off, p.az + p.uz * t + rz * off, gap === 0); };
-  const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, ctx.heightAt(px, pz) + y + (p.kind === CYCLE ? rise(px, pz) : 0), pz]; };
+  const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, streetY(ctx, px, pz) + y + (p.kind === CYCLE ? rise(px, pz) : 0), pz]; };
   for (let k = Math.floor(p.from / step); k * step < p.from + p.len; k++) {
     const from = Math.max(0, k * step - p.from), end = Math.min(p.len, k * step + dash - p.from), tm = (from + end) / 2;
     if (end - from < (gap ? (p.newLanes && from === 0) || (p.lastLanes && end === p.len) ? 1 : 0.3 : 0.01)) continue; // no stub of a dash where the lanes change
@@ -663,7 +669,7 @@ function stopLines(ctx, streets, { x, z, p }, wear, flat) {
   const from = p.ow ? 0.25 - p.hw : 0.15, to = p.hw - 0.25;
   for (const dir of p.ow ? [p.ow === 1 ? 1 : -1] : [1, -1]) {
     const ux = p.ux * dir, uz = p.uz * dir;
-    const pt = (r, b) => { const px = x - uz * r - ux * b, pz = z + ux * r - uz * b; return [px, ctx.heightAt(px, pz) + ROAD_Y + LIFT, pz]; };
+    const pt = (r, b) => { const px = x - uz * r - ux * b, pz = z + ux * r - uz * b; return [px, streetY(ctx, px, pz) + ROAD_Y + LIFT, pz]; };
     // Only for traffic coming towards the junction: the street must run straight on for a bit before the line.
     const straight = [3, 7, 11].every((b) => {
       const [qx, , qz] = pt((from + to) / 2, b), o = streets.covering(qx, qz, M_MAJOR);
@@ -728,6 +734,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
     for (let i = 0; i < flat.length; i += 2) {
       if (i % 300 === 298) yield;
       let x = flat[i] / 10, z = -flat[i + 1] / 10;
+      if (cls === 'waste_basket') [x, z] = beforeWall(x, z);
       const p = streets.nearest(x, z, 25, CARS);
       let rot = hash01(i) * Math.PI * 2;
       if (p) {
@@ -918,7 +925,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
   yield;
   for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards.filter((it) => !it.stone), post(0.1)], ['bollard', bollards.filter((it) => it.stone), post(0.14)],
     ['sign', signs, post(0.05)], ['sign', allPathSigns, post(0.05)], ['signal', signals, post(0.08)], ['signal', ownPoles, post(0.06)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS],
-    ['bollard', gates.stones, post(0.14)], ['sign', gates.signs, post(0.05)]]) ctx.posts.push({ kind, items, parts });
+    ['bollard', gates.stones, post(0.14)], ['sign', gates.signs, post(0.05)]]) ctx.posts.push({ kind, foot: thingY, items, parts });
 
   const counts = { gateBollards: gates.stones.length, walkSigns: gates.signs.length, bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, crossingSigns: signs.length, pathSigns: allPathSigns.length, signals: signals.length, crossSignals: crossSignals.length, stops: stops.length, shelters: shelters.length };
   function* bikes() {
@@ -940,8 +947,8 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
     kind(bikeGeo(THREE), lambert, all.filter((b) => !b.low), { near: fine.bikeFine });
     yield;
     kind(bikeGeo(THREE), lambert, all.filter((b) => b.low), { near: fine.lowBikeFine });
-    ctx.posts.push({ kind: 'rack', items: hoops, parts: [[0, -0.35, 0, 0.35, 0.03]] },
-      { kind: 'bike', items: all, parts: ({ lean }) => (Math.abs(lean) > 1 ? [[-0.4 * Math.sign(lean), -0.5, -0.4 * Math.sign(lean), 0.5, 0.35]] : [[0, -0.75, 0, 0.75, 0.08]]) });
+    ctx.posts.push({ kind: 'rack', foot: thingY, items: hoops, parts: [[0, -0.35, 0, 0.35, 0.03]] },
+      { kind: 'bike', foot: thingY, items: all, parts: ({ lean }) => (Math.abs(lean) > 1 ? [[-0.4 * Math.sign(lean), -0.5, -0.4 * Math.sign(lean), 0.5, 0.35]] : [[0, -0.75, 0, 0.75, 0.08]]) });
     yield;
     const { seats, pots } = yield* placeSeats(ctx, streets);
     counts.seats = seats.length; counts.pots = pots.length;
@@ -951,16 +958,16 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
       const o = out + ARSENAL.half;
       return { x: ARSENAL.x + along * ARSENAL.ux - o * ARSENAL.uz, z: ARSENAL.z + along * ARSENAL.uz + o * ARSENAL.ux, rot: Math.atan2(-ARSENAL.uz, ARSENAL.ux) + turn };
     });
-    ctx.posts.push({ kind: 'planter', items: tubs, parts: [[-0.3, 0, 0.3, 0, 0.4]] });
+    ctx.posts.push({ kind: 'planter', foot: thingY, items: tubs, parts: [[-0.3, 0, 0.3, 0, 0.4]] });
     if (pots.length) ctx.later('potted-trees', async ({ texture }) => {
       const map = await texture('materials/leaves.webp', { srgb: true, anisotropy: 2 }), leaves = clearLens(new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide }));
       kind(potGeo(THREE), lambert, pots); kind(tubGeo(THREE), lambert, tubs);
       kind(crownGeo(THREE), leaves, pots); kind(ivyGeo(THREE), leaves, tubs);
       ctx.prepare(all, true);
-      ctx.posts.push({ kind: 'pot', items: pots, parts: [[0, 0, 0, 0, 0.42]] });
+      ctx.posts.push({ kind: 'pot', foot: thingY, items: pots, parts: [[0, 0, 0, 0, 0.42]] });
       lx = Infinity;
     }, { standard: true });
-    ctx.posts.push({ kind: 'seat', items: seats, parts: [[-0.75, 0, 0.75, 0, 0.25]] });
+    ctx.posts.push({ kind: 'seat', foot: thingY, items: seats, parts: [[-0.75, 0, 0.75, 0, 0.25]] });
     lx = Infinity; // draw them now
   }
 
@@ -975,7 +982,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
   if (farShelter) ctx.streetDetails.addShelters = (list) => {
     const more = [...shelters, ...list]; // `shelters` itself is in ctx.posts already
     for (const k of kinds) if (k.items === shelters) k.items = more;
-    ctx.posts.push({ kind: 'shelter', items: list, parts: GLASS });
+    ctx.posts.push({ kind: 'shelter', foot: thingY, items: list, parts: GLASS });
     lx = Infinity;
   };
 
@@ -988,7 +995,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
         if (d > VIEW) continue;
         k.near.push(it);
         if (d < k.from || d >= k.to) continue;
-        o3.position.set(it.x, ctx.heightAt(it.x, it.z) + (ctx.platformAt?.(it.x, it.z) || 0), it.z);
+        o3.position.set(it.x, thingY(ctx, it.x, it.z) + (ctx.platformAt?.(it.x, it.z) || 0), it.z);
         o3.rotation.set(0, it.rot, it.lean || 0);
         o3.scale.setScalar(it.size || 1);
         o3.updateMatrix();
@@ -1010,7 +1017,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
       const t = (clock + s.phase) % 24;
       const [y, c] = t < 9 ? [2.55, GREEN] : t < 11 ? [2.83, AMBER] : t < 23 ? [3.11, RED] : [2.83, AMBER];
       const fx = Math.sin(s.rot), fz = Math.cos(s.rot);
-      o3.position.set(s.x + fx * 0.175, ctx.heightAt(s.x, s.z) + y, s.z + fz * 0.175);
+      o3.position.set(s.x + fx * 0.175, thingY(ctx, s.x, s.z) + y, s.z + fz * 0.175);
       o3.rotation.set(0, s.rot, 0);
       o3.updateMatrix();
       lit.setMatrixAt(n, o3.matrix);
@@ -1021,7 +1028,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
     if (lit.instanceColor) lit.instanceColor.needsUpdate = true;
     for (const what in figures) figures[what].count = 0;
     for (const k of crossKinds) for (const s of k.near) {
-      const green = mayCross(clock, s.phase), ground = ctx.heightAt(s.x, s.z);
+      const green = mayCross(clock, s.phase), ground = thingY(ctx, s.x, s.z);
       lampsOf(s, green, (what, x, y, z) => {
         const m = figures[what];
         o3.position.set(x, ground + y, z);

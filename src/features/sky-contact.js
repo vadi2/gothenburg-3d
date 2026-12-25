@@ -18,7 +18,7 @@ export default {
     const patches = createPatches(ctx);
 
     /** Sorts one list of ctx.posts into the grid. away(x, z): is it indoors for the night? A bar of the footprint becomes a box: half width, half length, turn. */
-    function* sort({ kind, items, parts, shade, away }) {
+    function* sort({ kind, items, parts, shade, away, foot }) {
       if (shade) { for (const s of shade) standing.insert(s, s.x, s.z, s.x, s.z); return; } // knows better: { x, z, top, w, l, turn, dark }
       const dark = DARK[kind] ?? OTHER;
       let n = 0;
@@ -27,14 +27,14 @@ export default {
         for (const [ax, az, bx, bz, r] of typeof parts === 'function' ? parts(it) : parts) {
           const mx = (ax + bx) / 2, mz = (az + bz) / 2, x = it.x + mx * c + mz * s, z = it.z - mx * s + mz * c;
           const turn = (it.rot || 0) + (ax === bx ? 0 : Math.atan2(bx - ax, bz - az));
-          standing.insert({ x, z, w: r * 0.7, l: r * 0.7 + Math.hypot(bx - ax, bz - az) / 2, turn, dark, away }, x, z, x, z);
+          standing.insert({ x, z, w: r * 0.7, l: r * 0.7 + Math.hypot(bx - ax, bz - az) / 2, turn, dark, away, foot }, x, z, x, z);
         }
         if (++n % 200 === 0) yield;
       }
     }
 
     /** Height of what is under foot: people.js knows about kerbs and pavements. */
-    const surface = (x, z, y) => { const h = ctx.heightAt(x, z, y); return h + (ctx.floor?.above(x, z, h) ?? 0.05); };
+    const surface = (x, z, y, foot) => { const h = foot ? foot(ctx, x, z) : ctx.heightAt(x, z, y); return h + (ctx.floor?.above(x, z, h) ?? 0.05); };
 
     const CROWDS = ['people-close', 'people-near', 'people-scanned'];
     let crowds = [], seek = 0;
@@ -58,7 +58,7 @@ export default {
         for (const p of standing.near(eye.x, eye.z, REACH + 3)) {
           if ((p.x - eye.x) ** 2 + (p.z - eye.z) ** 2 < (REACH + 3) ** 2) still.push(p);
         }
-        for (const p of still) p.y = p.top ?? surface(p.x, p.z);
+        for (const p of still) p.y = p.top ?? surface(p.x, p.z, undefined, p.foot);
       }
       const pl = ctx.player;
       if (ctx.mode === 'ride' && pl) {
