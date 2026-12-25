@@ -2,6 +2,10 @@
 
 Laid out from 1882, built 1882 to 1912 with the city's most expensive homes, partly replaced 1968 to 1986. **Real: a parade of brick fronts with corner towers, onion domes, curved gables and stacks of iron balconies, behind small front gardens and two dense rows of trees. In the game: plain blocks of one height, half of them white plaster, no tower, no gable, no church spire.** Width, tracks, wires, trees and the bend in the street are right.
 **Seen** = in a photo, (w) = written in the source, (a) = assumed. Photo names: [photos.md](photos.md). Shapes and materials: [linne-hus], the City Museum's survey, **black and white, 1965 to 1998**. Colours: [browser-finds.md](browser-finds.md) D6 (2019). Nos. 23 to 35 and the Haga side also from the air in colour: [skansen-air] (2025), [linne-air] (2018). Elsewhere, where only "yellow" or "red" stands, that is the museum's word.
+**On 0bc3686a much of the "In the game" column is out of date**, looked at in Standard from -868,1390, -893,1395 and -890,948: nos. 23 to 33 are six fronts with gables and the round tower, the church has its lantern and
+black spire, nos. 42 to 52 are there with the pointed gable and the onion, Haga's second block has its two white turrets, and the slab of 1968 is mustard yellow. **Left:** nos. 5 to 7 as one yellow front with a turret on the north tip and raised
+roofs, the row of limes in front of nos. 5 to 35, the red roof of Viktoriahuset (rows 26 and 27 in [worst-first](worst-first.md)).
+
 Compared in Standard on 68de595, nos. 1 to 11 and the Haga side again on 0ec170b. In Cinematic from -880,1378 only: the same white and cream blocks, without tower or gable.
 
 | Look from | Yaw | What |
@@ -85,7 +89,7 @@ Trees here are small and cut hard (bare in the photo), one row each side, far lo
 ## Down the street from Järntorget, summer: [linne-south]
 Set beside the game from -889,930 facing yaw 193, field of view 32, Standard on 75996bf. **The street itself is close now**: Haga's brick blocks with bays and turrets on the left (#775), the cream and red fronts with domes on the right, tram tracks, lamps on wires. What still tells them apart, largest first:
 - **The hill at the end.** Behind the bend rises a hillside **packed with old brick houses in four or five steps**, steep tile and sheet roofs in red and orange `#ca8c76`, gables, one pointed red hood and a **pale green copper turret** `#8ca89f`; it fills a third of the height between road and sky. In the game a long **white slab with even windows** and a tan block stand there, with sky above. Its houses are those between about -1030,1130 and -930,1300 (a), first of all **15165** (-931,1305, 25.8 m) and 15164.
-- **The house that closes the view** at the bend: brown-red brick with rows of round-arched windows and a **red tile roof** with skylights and a gable in the middle. In the game yellow-brown brick under a grey roof. *On 8149bf89 the hill (#854) and the limes (#880) are right; the closing house is red-brown now, its roof still dark.*
+- **The house that closes the view** at the bend: brown-red brick with rows of round-arched windows and a **red tile roof** with skylights and a gable in the middle. In the game yellow-brown brick under a grey roof. *On 8149bf89 the hill (#854) and the limes (#880) are right; the closing house (Viktoriahuset, -963,1184) is red-brown now, its roof still dark, also on 0bc3686a.*
 - **Trees**: two unbroken dark walls of limes `#152314` to `#24361f`, clipped upright and narrow, **12 to 14 m high (a), foliage from 3 m up**, so close that shops and pavement disappear. In the game bright green round crowns with wide gaps, the shops in full view.
 - **Road surface** pale, worn asphalt, `#afa99c` in the sun, with the rails sunk in it and no dark band between them; white lines rubbed thin.
 - A wide footway edge of small setts on the right, cars and a van parked in a bay behind a row of black posts; more cars than in the game.
