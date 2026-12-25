@@ -1,0 +1,140 @@
+"""The yards between the brick slabs of Landalabergen: walks of asphalt, squares of brick, lawns, the playground, front gardens and planted beds.
+
+Usage: python3 -I pipeline/landala_yards.py [DATA_DIR]   (default: public/data)
+Needs: pip install shapely. Run it after plot_edges.py and build_city.py; running it again changes nothing.
+The beds and the front gardens are the closed low walls of the city's survey (plot-edges.json), the rest is read off its aerial photo of 2025, to a
+metre or so (docs/reference/landala.md). Writes the ground into landuse.json and the rows of shrubs into src/yards/landala-beds.js.
+"""
+import json, math, pathlib, sys
+
+import shapely
+from shapely.geometry import LineString, Point, Polygon
+
+ROOT = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
+import pack
+
+# All in world metres, x and z as in the game.
+HERE = shapely.box(112, 1536, 292, 1796)    # Landalabergen: beds and front gardens
+TOWN = shapely.box(-80, 1430, 410, 1805)  # all that this script lays
+WALK = [(117, 1541.5), (127, 1535), (133, 1538), (172, 1598), (177, 1602), (184, 1614), (214, 1661), (219, 1668), (227, 1679),
+        (256.5, 1725), (264, 1739), (299, 1791), (281.5, 1799),  # up to the walls of the houses in the east (275.5, 1789), (274, 1779), (257, 1752), (247, 1741), (235, 1735),
+        (232.5, 1725), (228, 1717), (221, 1711.5), (212, 1711), (206, 1704), (208.5, 1697), (206, 1686), (191, 1661), (171, 1630), (150, 1599), (141, 1580), (124, 1555), (116, 1545)]
+BRICK = [  # squares to sit on beside the walk
+    [(125, 1555), (130, 1552), (133, 1555.3), (128.5, 1557.7)], [(131, 1563.7), (136.2, 1561), (137.7, 1563.3), (133.2, 1566)],
+    [(140.2, 1579.3), (145.8, 1575.8), (152.4, 1586.5), (149.4, 1592), (146.5, 1590.5)], [(161.5, 1612), (167.7, 1608), (180.5, 1629), (174.5, 1634)],
+    [(182.6, 1644), (187.6, 1641), (197, 1655.5), (190.5, 1659)], [(196, 1671), (204, 1666), (213.5, 1679.8), (206.5, 1684.5)],
+]
+LAWN = [[(128.5, 1557.8), (132, 1555.7), (136, 1561), (131, 1563.6)], [(133.3, 1566.1), (137.8, 1563.4), (145.7, 1575.7), (140.2, 1579.2)],
+        [(175, 1634.3), (181.2, 1631.2), (187.3, 1640.9), (182.4, 1643.8)], [(262.5, 1761), (265, 1759.5), (277, 1778), (275, 1780)]]
+PLAY = [[(216.5, 1714), (220.5, 1714), (226.5, 1718.5), (230, 1725.5), (230.3, 1734), (227.3, 1740.5), (221.5, 1744.8), (214, 1746), (210.3, 1745), (210.6, 1740), (213, 1722), (215, 1717)],
+        [(162.5, 1452.5), (166, 1452), (169.5, 1455), (171.5, 1461), (169.5, 1466), (165.5, 1466.5), (162.3, 1462)], [(306, 1677), (310, 1675.5), (313, 1680), (313.5, 1686.5), (310.2, 1689), (306, 1684)],
+        [(341.5, 1664), (377.5, 1640.5), (386, 1638.5), (391.5, 1650), (392.5, 1661), (387, 1672), (378, 1675.5), (360, 1687), (352, 1676)]]  # the preschool south of the hospital
+SAND = [[(37.2, 1508), (45.5, 1511), (49, 1525), (49.5, 1545), (47, 1562.5), (40, 1564)],  # both sides of the trees east of Landalabergen's highest slabs
+        [(63.5, 1515), (70, 1511), (76, 1518), (80.5, 1530), (82.5, 1542), (79.5, 1550), (73, 1553), (66, 1550), (62, 1540), (60.5, 1525)],
+        [(255.2, 1629), (273.6, 1617.2), (277, 1624), (278, 1631), (275, 1637), (268, 1637), (262, 1633), (259.6, 1635.6)]]  # and the yard of the school
+HEDGES = [[(218, 1712.6), (222, 1713), (227.8, 1717.3), (231.4, 1725), (231.7, 1734.3), (228.5, 1741.5), (222, 1746.3), (214, 1747.5), (209.5, 1746.5)]]  # round the playground
+SHRUBS = [  # brown masses in the photo, which was taken in March
+    [(-52, 1520), (-47, 1534)], [(-55, 1535.5), (-46, 1537)], [(-46, 1541.5), (-31.5, 1541)], [(-31, 1544), (-29.6, 1572)], [(-46, 1573), (-32, 1572.5)],  # between the two long slabs
+    [(6.5, 1509.5), (14.5, 1509.5)], [(5.8, 1513), (5.8, 1543)], [(8, 1547.5), (17, 1548)],  # round the lawn at Gibraltargatan's slab
+    [(393.5, 1650), (395.5, 1660), (390, 1673)], [(361, 1688), (377, 1678)],
+]
+NARROW, GARDEN = 2.7, 4.8  # m: how wide a bed with one row of shrubs is at most, and a front garden with its planted wall on the outside
+BAND = 1.0  # m from the outer edge of a front garden to the middle of its shrubs
+FACE = (-0.84, 0.54)  # which way the front gardens look
+SMALL = 6.0  # m2
+FOOT = {"footway", "path", "cycleway", "pedestrian", "steps"}
+PATH, LANE = 1.0, 1.9  # m from the middle of a path and of a lane that the asphalt leaves free: the game draws those itself
+
+
+def corners(ring):
+    return [(ring[i] / 10, -ring[i + 1] / 10) for i in range(0, len(ring), 2)]
+
+
+def sides(rect):
+    """The two long sides of a rectangle, the outer one of a front garden first, and its width."""
+    c = list(rect.exterior.coords)
+    if math.dist(c[0], c[1]) < math.dist(c[1], c[2]):
+        c = c[1:] + c[1:2]
+    pair = sorted([(c[0], c[1]), (c[3], c[2])], key=lambda s: -(s[0][0] * FACE[0] + s[0][1] * FACE[1]))
+    return pair[0], pair[1], math.dist(c[1], c[2])
+
+
+def between(a, b, share):
+    """A line `share` of the way from side a to side b, a little shorter than they are."""
+    p, q = ([a[i][k] + (b[i][k] - a[i][k]) * share for k in (0, 1)] for i in (0, 1))
+    long = math.dist(p, q)
+    cut = 0.5 / long
+    return [[round(p[k] + (q[k] - p[k]) * t, 1) for k in (0, 1)] for t in (cut, 1 - cut)]
+
+
+def beds(walls):
+    """(lines of shrubs with their width, beds of flowers, front gardens)."""
+    lines, flowers, gardens = [], [], []
+    rings = [Polygon(corners(w[1:])) for w in walls if len(w) > 8]
+    for ring in sorted((r for r in rings if r.is_valid and r.centroid.within(HERE)), key=lambda r: -r.minimum_rotated_rectangle.area):
+        rect = ring.minimum_rotated_rectangle
+        outer, inner, wide = sides(rect)
+        if ring.area < 4 or any(rect.centroid.within(g) for g in gardens):
+            continue
+        if (rect.centroid.x - 180) * 0.838 - (rect.centroid.y - 1612) * 0.545 > 8 or rect.length > 45:  # behind the houses: the strips along the street are lawns
+            continue
+        if wide <= NARROW:
+            lines.append((between(outer, inner, 0.5), min(1.3, wide - 0.5)))
+        elif wide <= GARDEN and rect.length > 27 and len(ring.exterior.coords) < 12:
+            lines.append((between(outer, inner, BAND / wide), 1.2))
+            gardens.append(rect)
+        else:
+            flowers.append(ring)
+    return lines, flowers, gardens
+
+
+def flat(ring):
+    """World metres to the layer's decimetres, x east and y north."""
+    return [int(v) for x, z in ring for v in (round(x * 10), round(-z * 10))]
+
+
+def main(data):
+    walls = json.loads((data / "plot-edges.json").read_text(encoding="utf-8"))["Landala"]["blocks"]
+    houses = [Polygon(corners(b["r"][0])) for b in json.loads((data / "buildings.json").read_text(encoding="utf-8"))["buildings"]
+              if len(b["r"][0]) > 5 and Point(corners(b["r"][0])[0]).within(HERE)]
+    lines, flowers, gardens = beds(walls)
+    taken, out = shapely.union_all(houses), []
+
+    def lay(shapes, **look):
+        """Each area on ground that none before it took."""
+        nonlocal taken
+        for g in shapes:
+            for part in shapely.get_parts(shapely.make_valid(g).difference(taken)):
+                if part.geom_type == "Polygon" and part.area > SMALL:
+                    out.append({"r": [flat(r.coords[:-1]) for r in (part.exterior, *part.interiors)], **look, "new": 1})
+        taken = shapely.union_all([taken, *shapes])
+
+    lay(flowers, c="flowerbed")
+    lay([Polygon(p) for p in PLAY], c="playground")
+    lay([Polygon(p) for p in SAND], c="gravel")
+    lay(gardens, c="garden", yard=1)
+    lay([Polygon(p) for p in LAWN], c="grass")
+    brick = [part for p in BRICK for part in shapely.get_parts(Polygon(p).difference(taken)) if part.area > SMALL]
+    taken = shapely.union_all([taken, *brick])
+    ways = [LineString(corners(s["p"])).buffer(PATH if s["c"] in FOOT else LANE) for s in json.loads((data / "roads.json").read_text(encoding="utf-8"))["segments"]
+            if s["t"] == "road" and len(s["p"]) > 3]
+    walk = Polygon(WALK).buffer(0)
+    taken = shapely.union_all([taken, *(w for w in ways if w.intersects(walk))])
+    lay([walk], c="asphalt", yard=1)
+
+    path = data / "landuse.json"
+    land = json.loads(path.read_text(encoding="utf-8"))
+    land["landuse"] = [a for a in land["landuse"] if not ("new" in a and Point(corners(a["r"][0])[0]).within(TOWN))] + out  # "new": see pack.py
+    pack.write_layer(path, land)
+    rows = [[*line, round(wide, 1)] for line, wide in lines] + [[list(a), list(b), 1.3] for h in HEDGES + SHRUBS for a, b in zip(h, h[1:])]
+    (ROOT.parent / "src/yards/landala-beds.js").write_text(
+        "// Where shrubs stand in the walled beds and front gardens between the slabs of Landalabergen: from, to and how wide, in world metres.\n"
+        "// Written by pipeline/landala_yards.py: change it there.\nexport const LANDALA_ROWS = [\n" + "".join(f"  {json.dumps(r)},\n" for r in rows)
+        + "];\n/** Squares laid with brick, in decimetres like the layers of the map, x east and y north. */\nexport const LANDALA_BRICK = [\n"
+        + "".join(f"  {json.dumps([flat(r.coords[:-1]) for r in (g.exterior, *g.interiors)])},\n" for g in brick) + "];\n", encoding="utf-8")
+    print(f"{len(out)} areas, {len(rows)} rows, {len(flowers)} beds, {len(gardens)} front gardens")
+
+
+if __name__ == "__main__":
+    main(pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "public/data"))
