@@ -22,7 +22,7 @@ export const LOOKS = {
   kbMain: { style: LAMELLA, plain: 1, walls: ['#865a4b'], brick: 1, hall: 4, foot: [0.9, GRANITE], sheet: SLATE }, // three floors over a high cellar
   kbCourt: { style: STONE, walls: ['#865a4b'], brick: 1, seed: 91, foot: [0.9, GRANITE], hall: 2, sheet: '#7d848a' },
   ksHome: { style: LAMELLA, plain: 1, walls: ['#d8cca6'], tiles: 1, felt: CLAY },
-  ksGym: { style: LAMELLA, plain: 1, walls: ['#94604d'], brick: 1, hall: 1, roof: 'gabled', tiles: 1, felt: CLAY },
+  ksGym: { style: LAMELLA, plain: 1, walls: ['#94604d'], brick: 1, hall: 1, roof: 'gabled', tiles: 1, felt: '#a5554a' },
   ksWing: { style: LAMELLA, plain: 1, walls: ['#d3cab4'], roof: 'gabled', sheet: '#bcc1c2', pitch: 0.2 },
 };
 

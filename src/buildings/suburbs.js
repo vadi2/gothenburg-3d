@@ -66,6 +66,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `modernTiles`: 1 for tiles on the roof of a MODERN house, with `tiles`.
  * `noPlant`: 1 for no ventilation boxes on the flat roof.
  * `overlook`: windows in a wall that rises over a metre above the house against it, whose roof is its terrace; without it that wall is bare.
+ * `pasted`: 1 for a pitched roof of felt: no standing seams, no tiles.
  * `penny`: the fronts of Pennygången, see districts/penny.js.
  * `piers`: { col, every, out, from }, dark uprights before a wall with balconies, one about every so many metres, from floor `from` up to the eaves.
  * `plain`: no balconies.
@@ -101,6 +102,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `tip`: the gable above the eaves in boards of this colour.
  * `tower`: one or more slabs standing on the roof, { ring, h, wall, brick, cap, top: colour of a roof of sheet }, or beside it with `ground`, or on another one with `from`, the height of that one's roof; `style`, `seed`, `gable`, `blind` and `noPlant` as for a house, `deck` one colour for its roof; `tent`: { rise, sheet }, a pointed roof on a square one; `steeple`: 'spire' or 'stepped', one of sheet in `cap` that is drawn in at the foot.
  * `towers`: round bays or towers on corners in the colour of the walls, roofed in `cap` or each in a seventh entry of its own, see cornerTower() in roofs.js.
+ * `turn`: [[east, north], [east, north], [east, north], half width], the ridge of a house round a street corner of any angle, from one end by the corner to the other: a hip on the outside, gables at the ends; `pitch` is its slope, 0.42 without one, see wings.js.
  * `upright`: with `joined`, the colour of the end of the roof where the house next door is lower: a gable of render instead of tiles.
  * `villa`: 1 for a rendered house with doors as on a wooden one: a front door and one to the garden, not one on every wall, also where the map calls it a `house`, which a row can be.
  * `walls`: colours to pick from.
