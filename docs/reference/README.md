@@ -191,7 +191,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Karl Johansgatan at Kommendörsgatan (a) | -2178,1034 | Green and white corners for beige boards with turret and balconies | klippan-karl |
 | The hotel at Lindholmen's river front | -1421,-14 | Grey bands for a patchwork of squares | klippan-karl |
 | Oceanen | -1984,948 | Walls too clean; the ground is painted in summer only | klippan-karl, stigbergstorget |
-| The hotel by the moat, Grönsakstorget | -42,578 | Houses right since #1157; the square is an empty dune, real a full car park | wall-paintings |
+| The hotel by the moat, Grönsakstorget | -42,578 | Houses right since #1157; the square is empty with two low mounds, real a full car park | wall-paintings |
 | Stora Teatern | 290,462 | Right on 084afdcd: seven bays, flat top, lyre, canopy | landmarks-compared |
 | Stigbergstorget, Sjömanskyrkan | -1928,874 | Right since #766; a shed in front of the porch | landmarks-compared |
 | The cathedral | -182,300 | No brick, a small light green dome | landmarks-compared |
