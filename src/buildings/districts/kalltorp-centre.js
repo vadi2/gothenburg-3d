@@ -86,3 +86,8 @@ export const SCHOOL_SHOP = [
 ];
 /** The white shop by the crossing: a long unit near its eastern end. */
 export const WHITE_TOP = [{ at: [3569.1, -1803.8, 3570.6, -1804.4, 3572.3, -1799.7, 3570.8, -1799.1], skin: 'sheet', walls: 1.4 }, { at: [3565.9, -1810.3, 3569.6, -1811.7, 3569.9, -1811.0, 3566.1, -1809.5], skin: 'sheet', walls: 0.7 }];
+/** The villa of flat boxes, 3527,-876: what covers each box inside its white edge, and the dark sheet on what is built on to it. */
+export const BOX_WEST = [{ at: [3521.2, -872.5, 3521.9, -877.9, 3527.1, -877.2, 3526.3, -871.8], skin: 'light', walls: 0.3 }];
+export const BOX_EAST = [{ at: [3532.8, -880.4, 3532.4, -877.4, 3528.1, -878.0, 3528.5, -881.0], skin: 'light', walls: 0.3 }];
+export const BOX_LOW = [{ at: [3522.4, -881.8, 3527.6, -881.1, 3527.2, -878.1, 3522.0, -878.8], skin: 'dark', walls: 0.3 }];
+export const BOX_ANNEXE = [{ at: [3523.7, -882.3, 3531.4, -881.2, 3531.7, -883.4, 3524.1, -884.5], skin: 'dark', walls: 0.3 }];

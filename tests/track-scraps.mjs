@@ -1,5 +1,6 @@
 // Where a street crosses tram tracks no scrap of raised pavement lies between the rails or in the middle of the junction, and the corners beside them keep theirs.
 // Build first (npm run build). Usage: node tests/track-scraps.mjs
+// run-all: 5 s
 import { cityPage } from './lib/city-page.mjs';
 
 // Each: where a scrap lay on 25 December, and a corner nearby that is really paved.

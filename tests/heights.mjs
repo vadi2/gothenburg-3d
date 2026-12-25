@@ -1,5 +1,6 @@
 // Counts houses with an impossible height, as the game settles them: without a browser, in a second.
 // Usage: npm run build && node tests/heights.mjs        The limits are what is left today and some room; a fix lowers them.
+// run-all: 1 s
 import { readFileSync } from 'node:fs';
 import { settleHeights, storeys } from '../src/buildings/classify.js';
 import { unpackLayer } from '../src/core/unpack.js';
