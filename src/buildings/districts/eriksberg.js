@@ -61,8 +61,7 @@ export const LOOKS = {
   ridgeHouse: { style: LAMELLA, fresh: 1, walls: ['#dddcd6'], foot: [3, '#8a675a', 1], set: [3, 1.6, '#626f80'], roof: 'flat', cap: '#c9cac6', deck: ['#77828e'], balcony: { cols: ['#3c4044'], every: 3, min: 9 } },
   glazedCurve: { style: LAMELLA, fresh: 1, walls: ['#d9dad6'], roof: 'flat', cap: '#d9dad6', deck: PALE, glazed: 1, balcony: WHITE_RAIL, gable: '#8f6d60' },
   redLong: { style: LAMELLA, fresh: 1, walls: ['#735850'], brick: 1, roof: 'flat', cap: '#8f9596', deck: PALE, balcony: WHITE_RAIL, set: [2.9, 1.8, '#9aa8ae'] },
-  quayBrick: { style: LAMELLA, fresh: 1, walls: ['#9a7363'], brick: 1, roof: 'hipped', sheet: ['#a65f48', '#9c5a47'], balcony: { cols: ['#d9d9d3'], every: 4, min: 14 } },
-  quayCreamRoof: { style: LAMELLA, fresh: 1, walls: ['#ddd3b8'], roof: 'hipped', sheet: ['#a65f48', '#9c5a47'], balcony: { cols: ['#d9d9d3'], every: 4, min: 14 } },
+  quayBrick: { style: LAMELLA, fresh: 1, walls: ['#9a7363'], brick: 1, roof: 'hipped', sheet: ['#8c5b52'], balcony: { cols: ['#d9d9d3'], every: 4, min: 14 } },
   // East of the villa: orange-red brick under low roofs of grey sheet, white balconies.
   quayRust: { style: LAMELLA, fresh: 1, walls: ['#a0745c'], brick: 1, roof: 'hipped', pitch: 0.25, sheet: ['#6f777b', '#676f73'], balcony: { cols: ['#e2e4e2'], every: 3, min: 26 } },
   quayUmber: { style: MODERN, walls: ['#7d6050'], brick: 1, seed: 160, roof: 'flat', cap: '#5d6163', deck: ['#5f6567'] },
@@ -71,8 +70,6 @@ export const LOOKS = {
   // White houses in the green: four under low grey roofs, five under white flat ones on a foot of brick.
   pointGrey: { style: LAMELLA, fresh: 1, walls: ['#dcdcd8'], roof: 'hipped', pitch: 0.2, sheet: ['#7d8588'], balcony: { cols: ['#c9ccca'], every: 4, min: 13 } },
   pointFoot: { style: LAMELLA, fresh: 1, walls: ['#dfdfdb'], foot: [3, '#a0745c', 1], set: [3, 2, '#dfdfdb'], roof: 'flat', cap: '#d9dad6', deck: ['#d2d4d2'], balcony: { cols: ['#c9ccca'], every: 4, min: 13 } },
-  // Brick towards the streets, white round the yard.
-  quayBrickYard: { style: LAMELLA, fresh: 1, walls: ['#9a7363'], brick: 1, yard: '#dfdcd4', roof: 'hipped', sheet: ['#a65f48', '#9c5a47'], balcony: { cols: ['#d9d9d3'], every: 4, min: 14 } },
   hallsTower: { style: LAMELLA, fresh: 1, walls: ['#d9dad6'], roof: 'flat', cap: '#9aa0a2', deck: PALE, glazed: 1, balcony: { cols: ['#dfe4e2'], every: 4, min: 13 } },
   greyTower: { style: LAMELLA, fresh: 1, walls: ['#a9a8a2'], brick: 1, roof: 'flat', cap: '#77736b', deck: PALE, balcony: { cols: ['#6f6a62'], every: 3, min: 12 }, set: [3.6, 3.5, '#8fa3ab'] },
   // Behind the shipyard's halls: the tower of 85 m in red-brown brick with its top floors in bluish glass, and red brick with white balconies.
@@ -98,7 +95,6 @@ const HOUSES = [
   [-2970, -518, 'ridgeWest'], [-2945, -505, 'ridgeMiddle'], [-2940, -481, 'ridgeEast'], [-2911, -515, 'towerSlab'], [-2914, -529, 'towerGarden'],
   [-2778, -396, 'glazedCurve'], [-2818, -331, 'glazedCurve'],
   [-2771, -450, 'redLong'],
-  [-2735, -522, 'quayBrickYard'], [-2791, -515, 'quayCreamRoof'], [-2850, -553, 'quayCreamRoof'],
   [-2960, -411, 'greyTower'],
   [-2930, -580, 'quayRust'], [-2965, -627, 'quayRust'], [-2937, -617, 'quayRust'], [-3006, -602, 'quayRust'], [-3000, -645, 'quayRust'], [-2688, -551, 'quayBrick'],
   [-3076, -597, 'quayUmber'], [-3045, -649, 'shaftOffice'],
