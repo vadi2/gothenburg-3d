@@ -23,17 +23,17 @@ gap that the map shows at the west gable, because the photo shows one unbroken w
 
 ## The sugar works up the hill
 
-One outline on the map, seventeen houses in the game. Seen on the cover of the 2025 report above (aerial photo from the south, laid over the
+One outline on the map, many houses in the game. Seen on the cover of the 2025 report above (aerial photo from the south, laid over the
 map's outline to find where one house ends and the next begins) and on a photo of the front towards Sockerbruksgatan (Wikimedia Commons).
 
-**Read off the pictures.** Which house has which roof: tarred dark grey, sheet in maroon, tile, copper on the pavilion at the lower end, grey on the big house on
+**Read off the pictures.** Which house has which roof: tarred dark grey, sheet in maroon, tile, copper on the west block at the lower end, grey on the big house on
 the rock with its three copper turrets. Red-brown and yellower bricks in patches; green window frames under flat brick arches; two rusty-red sheet-clad
 floors over the low front, with a lean-to roof below them; the curved gable with a stone tablet; the copper cap; the row of white fields over round
 arches; the square tower with a pale head; the red covered bridge from the rock down to it. North of the brewery's garden a long brick shed with
 roof lights. By the street down to the quay the brewery's office with a gabled front, a round kiln under a slate cone and a long tiled wing.
 What they are: the list on the plan in the 2016 report (17, the brewery's administration building of 1913; 18, old kilns).
 
-**Estimated.** All heights: counted in storeys on the photos, above the lowest ground, which is about 10 m below the street at the upper end.
+**Estimated.** All heights except at the lower end: counted in storeys on the photos, above the lowest ground, which is about 10 m below the street at the upper end.
 
 **Interpreted.** Every wall that the two photos do not show, above all in the yard and towards the rock; where the doors are and what the three gateways look like (the streets through the houses are on the map); the windows of the shed
 and the long wing by the kiln. The company's initials on the gable's tablet are left out.

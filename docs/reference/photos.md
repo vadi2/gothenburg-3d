@@ -226,7 +226,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | sveahuset | goteborg.com guides (`eliteplazahotel`) | not named, © | spring, before Oct 2020 | The hotel's front on Västra Hamngatan | -203,221 / 253 (a) |
 | dickson-front | goteborg.com guides (`Umarell_Elvira-Sandell_2508-11`) | Elvira Sandell, © | Aug 2025 (a) | Dicksonska palatset, porch and verandas | near 398,506 / 53 (a; 413,456 / 140, given here before, was wrong) |
 | victoriapassagen | goteborg.com guides (`Victoriapassagen_Emma-Backman_2510_2`) | Emma Backman, © | Oct 2025 (a) | The passage and the black house beside it | -76,382 / 164 (a) |
-| auction-house | goteborg.com guides (`Goteborgs-Auktionsverk_Klara-Hammerth_2507`) | Klara Hammerth, © | Jul 2025 (a) | Gable, green gateway and the higher part | by -3720,1989, direction not known |
+| auction-house | goteborg.com guides (`Goteborgs-Auktionsverk_Klara-Hammerth_2507`) | Klara Hammerth, © | Jul 2025 (a) | Gable, green gateway and the higher part | by -3720,1989, the north front |
 | moat-steps | goteborg.com guides (`Storan_Sommarkampanj_Happy-Visuals_2109-1`) | Happy Visuals, © | Sep 2021 (a) | The moat's stone wall and landing | not placed |
 | moat-paddan | goteborg.com guides (`Paddan_Klara-Hammerth_2507-4`) | Klara Hammerth, © | Jul 2025 (a) | Grass bank, tour boat, stone bridge | not placed |
 | storan-tram | goteborg.com guides (`Stora-Teatern_Klara-Hammerth_2505`) | Klara Hammerth, © | May 2025 (a) | Stora Teatern across the tram tracks | near 290,462 / 226 (a) |
