@@ -2,7 +2,7 @@
 // brakes, kerbs, tram rails and collisions; traffic hum, leaves and birds in parks, water, gulls, passing trams.
 //
 // Browsers only allow audio after a user gesture, so nothing is created or indexed until the first key/tap.
-// M or the button (top left) toggles sound, + and - or the slider set the volume; both choices are remembered.
+// V or the button (top left) toggles sound, the slider sets the volume; both choices are remembered.
 //
 // Other features can use `ctx.audio` (it exists once this feature has run, so guard with `?.`):
 //   ctx.audio?.tramBell(x, z)  - ring a bell at a world position. After the first call, or when ctx.trams exists,
@@ -100,7 +100,7 @@ export default {
     button.addEventListener('click', () => { toggle(); button.blur(); }); // blur so Space/Enter stay game keys
     slider.addEventListener('input', () => setVolume(slider.value));
     slider.addEventListener('pointerup', () => slider.blur());
-    slider.addEventListener('keydown', (e) => { if (e.code !== 'KeyM') e.stopPropagation(); }); // arrows move the slider, not the bike
+    slider.addEventListener('keydown', (e) => { if (e.code !== 'KeyV') e.stopPropagation(); }); // arrows move the slider, not the bike
     function render() {
       const on = audible();
       button.setAttribute('aria-pressed', String(on));
@@ -111,9 +111,7 @@ export default {
 
     addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.code === 'KeyM') { if (!e.repeat) toggle(); }
-      else if (e.key === '+' || e.key === '=') setVolume(volume + 5);
-      else if (e.key === '-') setVolume(volume - 5);
+      if (e.code === 'KeyV') { if (!e.repeat) toggle(); }
       else gesture(e);
     });
     addEventListener('pointerup', gesture);
@@ -458,7 +456,7 @@ html.touch #sound-volume { left: 56px; } /* no key help button there */
 #sound-volume input:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: -4px; border-radius: 6px; }
 #sound .waves, #sound.on .cross { display: none; }
 #sound.on .waves { display: inline; }`;
-  root.innerHTML = `<button type="button" id="sound-toggle" aria-label="Sound" title="Toggle sound (M)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" d="M2 6h2.5L8 3v10L4.5 10H2z"/><path class="waves" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.4 6.4 0 0 1 0 9"/><path class="cross" d="m11 6 4 4m0-4-4 4"/></svg></button><div id="sound-volume"><input type="range" min="5" max="100" step="5" aria-label="Volume" title="Volume (+ and - keys)"></div>`;
+  root.innerHTML = `<button type="button" id="sound-toggle" aria-label="Sound" title="Sound on or off (V)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path fill="currentColor" d="M2 6h2.5L8 3v10L4.5 10H2z"/><path class="waves" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.4 6.4 0 0 1 0 9"/><path class="cross" d="m11 6 4 4m0-4-4 4"/></svg></button><div id="sound-volume"><input type="range" min="5" max="100" step="5" aria-label="Volume" title="Volume"></div>`;
   document.head.append(style);
   document.body.append(root);
   return { root, button: root.querySelector('button'), slider: root.querySelector('input') };

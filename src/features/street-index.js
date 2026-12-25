@@ -4,6 +4,7 @@ import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { dividedPath, highwayLanes, isHighway, isRamp, linesOf, noPavement, roadWidth, wornLanes } from '../core/road-width.js';
 import { roadTapers, tapered } from '../core/road-taper.js';
+import { dashFrom, dashStarts } from '../core/dash-run.js';
 import { BIKE_LANE, bikeLanesOn, withBikeLanes } from '../core/bike-lanes.js';
 import { carriagewayRed, settStreet, sharedStreet, walkingArea, walkingOnly, WIDE } from '../core/street-stone.js';
 
@@ -32,7 +33,7 @@ export function* streetIndex(ctx, segments) {
 function* indexStreets(segments, bridges) {
   const grid = new Grid(20), walkGrid = new Grid(20);
   const kerbed = [], marked = [], worn = [], tracks = [], paths = [];
-  const onWalk = walkingArea(segments), tapers = roadTapers(segments, bridges?.owns);
+  const onWalk = walkingArea(segments), tapers = roadTapers(segments, bridges?.owns), starts = dashStarts(segments);
   let count = 0;
   for (const s of segments) {
     if (++count % 2000 === 0) yield;
@@ -56,7 +57,7 @@ function* indexStreets(segments, bridges) {
     for (let k = 0; k < runs.length; k++) {
       const taper = tapers.has(s) ? tapered(s, runs[k], tapers.get(s)) : null, xz = taper?.xz ?? runs[k];
       const path = kind === CYCLE ? { parts: dividedPath(s), shared: s.f === 1, oneWay: !!s.ow, run: { len: 0 } } : undefined;
-      let from = 0; // distance along the whole street, so that dashes run on across bends
+      let from = dashFrom(starts.get(s), s, xz); // distance along the whole street, so that dashes run on across bends
       for (let i = 0; i + 3 < xz.length; i += 2) {
         const ax = xz[i], az = xz[i + 1], bx = xz[i + 2], bz = xz[i + 3];
         const len = Math.hypot(bx - ax, bz - az);
@@ -64,6 +65,7 @@ function* indexStreets(segments, bridges) {
         if (kind === CYCLE && onWalk((ax + bx) / 2, (az + bz) / 2)) { from += len; continue; } // there it has no asphalt or paint of its own, see roads.js
         const half = taper ? (taper.halves[i / 2] + taper.halves[i / 2 + 1]) / 2 : hw;
         const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw: half, kind, xz, i, cls: s.c, from, id: count, ramp, lines: taper?.lines[i / 2] ?? lines, lanes: taper?.lanes[i / 2] ?? lanes, driven, ow: s.ow ?? 0, setts, stone: !!setts || !!carriagewayRed(s), shared: sharedStreet(s), wide: kind === MAJOR && WIDE.has(s.n) };
+        if (taper) { const n = (k) => taper.lanes[k]?.lanes ?? p.lanes?.lanes; p.newLanes = n(i / 2 - 1) !== p.lanes?.lanes; p.lastLanes = n(i / 2 + 1) !== p.lanes?.lanes; }
         from += len;
         if (s.np && (!deck || s.np.length === 2)) p.np = s.np; // the stretches of a deck on the ground are not measured from its start
         if (path) { p.path = path; path.run.len = from; }
