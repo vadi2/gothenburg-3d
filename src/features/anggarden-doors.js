@@ -44,6 +44,13 @@ function doorsAlong(L, end) {
   return L > PAIR ? [-last, last] : [end ? end * last : bays % 2 ? 0 : -bay / 2];
 }
 
+/** Where along a back wall its door is: in the middle bay, or in the next one with nothing built in front of it, such as a shed. Empty: there is none. */
+function gardenDoor(ctx, { L, x, z, tx, tz, nx, nz }) {
+  const bays = Math.floor(L / BAY + 0.25), free = (s) => [-HALF, HALF].every((d) => [0.5, 1, 1.5, 2].every((o) => !ctx.blockedAt(x + tx * (s + d) + nx * o, z + tz * (s + d) + nz * o)));
+  const all = Array.from({ length: bays }, (_, i) => ((i - (bays - 1) / 2) * L) / bays);
+  return all.sort((p, q) => Math.abs(p) - Math.abs(q)).filter(free).slice(0, 1);
+}
+
 export default {
   name: 'anggarden-doors',
   order: 21, // after the streets, which the steps must not reach
@@ -173,7 +180,7 @@ export default {
 
     function dress(front, y, end, kind) {
       const found = [];
-      for (const s of doorsAlong(front.L, end)) {
+      for (const s of kind === 'garden' ? gardenDoor(ctx, front) : doorsAlong(front.L, end)) {
         const x = front.x + front.tx * s, z = front.z + front.tz * s, key = `${Math.floor(x / PART)},${Math.floor(z / PART)}`, luck = luckOf(Math.round(x * 7 + z * 13));
         if (ctx.heightAt(x + front.nx, z + front.nz) > y + 0.5) continue; // the ground lies higher than the floor
         if (!parts.has(key)) parts.set(key, { position: [], normal: [], color: [], grain: [], index: [] });

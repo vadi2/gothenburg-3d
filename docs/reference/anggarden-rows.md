@@ -1,6 +1,6 @@
 # Änggården's row houses and pairs, home by home
 
-187 homes in 48 rows and pairs between Fyradalersgatan, Änggårdsgatan and Torild Wulffsgatan. In the game: `src/buildings/districts/anggarden-rows.js` (colour, roof, dormers) and
+194 homes in 51 rows and pairs between Fyradalersgatan, Änggårdsgatan and Torild Wulffsgatan. In the game: `src/buildings/districts/anggarden-rows.js` (colour, roof, dormers) and
 `src/features/anggarden-doors.js` (doors, steps, canopies). The pair at -1163,3125 is one house on the map and in the list. Not in it: Änggårdsplatsen, the rows of 1939 along the main road, the villas.
 
 Sources: the city's aerial photos of 2015, 2017, 2019, 2021, 2023 and 2025 (CC0, in the credits already), and the city museum's conservation programme for Gothenburg, volume 1, part 2,
@@ -8,9 +8,12 @@ printed pages 242 to 246 (its text and black-and-white photos, used as reference
 
 ## Measured on the aerial photos
 
-- **Roofs.** One ridge along the street over each row and each pair, also where the map draws every half deeper than it is wide. Rows and pairs with hipped ends: 15 of the 48; all others are gabled.
+- **Roofs.** One ridge along the street over each row and each pair, also where the map draws every half deeper than it is wide. Rows and pairs with hipped ends: 15 of the 51; all others are gabled.
+- **Two rows that turn a corner**, at their western ends by Linnéplatsen's side of the street: from -1158,3006 to a wing at -1196,2965, and from -1180,3038 to a wing at -1232,3013. The ridge turns with them, the outer corner
+  and the end of each wing are hipped. The first of them is one outline on the map. It is cut (`pipeline/blocks/anggarden_corners.py`) where a chimney stands on the ridge and the tone of the tiles changes: five places, to about a metre;
+  one more, at -1163,3003, is only seen in the tone of the tiles.
 - **Dormers.** One for each home, under reddish sheet: on both slopes, or only towards the garden (11 rows), or none (2 rows). In pairs they stand about 1.9 m from the wall between the halves.
-- **Walls.** Where a wall stands in the sun and leans into view, its colour was read in up to six years: how much yellower than grey. Below 2.5: white, 126 homes. From 2.5 in at least two years:
+- **Walls.** Where a wall stands in the sun and leans into view, its colour was read in up to six years: how much yellower than grey. Below 2.5: white, 133 homes (seven of them, the northern corner row, only read by eye in 2023). From 2.5 in at least two years:
   cream, 14. From 6: pale yellow, 7. None of those read is grey, green or pink. The method only accepts bright walls, so a dark one would come out as "not readable", not as dark.
 - **The street side** of every row: the long wall nearest to a street in the game's own map.
 
