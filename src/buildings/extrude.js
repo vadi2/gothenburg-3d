@@ -75,7 +75,7 @@ export const extruder = {
     const t = new TileBuffer();
     const IRON = new THREE.Color('#1d1f20'), soffitCol = new THREE.Color(SOFFIT), cornice = new THREE.Color(), cap = new THREE.Color();
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
-    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0, hipped = 0, runOn = 0, decks = 0;
+    let guessed = 0, pitched = 0, balconies = 0, parapets = 0, bare = 0, plant = 0, hipped = 0, runOn = 0, winged = 0, decks = 0;
     const stacks = [], glazed = [], irons = [], doorsteps = [], canopies = []; // see addNearby
     const ramps = []; // outlines of those with a handrail, and of garages built against a house (terrace.js)
     const entrances = []; // x, z of the middle of every door at ground level
@@ -91,7 +91,7 @@ export const extruder = {
       tiles: meshes, stacks: new Float32Array(stacks), glazed: new Float32Array(glazed), irons: new Float32Array(irons), doorsteps: new Float32Array(doorsteps), canopies: new Float32Array(canopies), entrances: new Float32Array(entrances), edges: new Float32Array(edges), ramps,
       stats: {
         buildingsGuessedHeight: guessed, buildingsPitchedRoof: pitched, balconies, ironBalconies: irons.reduce((a, n, i) => a + (i % STACK === 7 ? n : 0), 0), doorsteps: doorsteps.length / STACK,
-        entrances: canopies.length / STACK, parapets, flatRoofsWithoutParapet: bare, roofPlant: plant, hippedRoofs: hipped, joinedRoofs: runOn, roofsWithDeck: decks, nested: within.size,
+        entrances: canopies.length / STACK, parapets, flatRoofsWithoutParapet: bare, roofPlant: plant, hippedRoofs: hipped, joinedRoofs: runOn, wingedRoofs: winged, roofsWithDeck: decks, nested: within.size,
       },
     };
 
@@ -205,6 +205,7 @@ export const extruder = {
 
       const ov = roof.kind !== 'flat' && area > 40 && !look?.trim && (look?.eaves ?? EAVES[style]) || 0;
       const over = ov ? rings.map((r) => (roof.joined ? insetFree(r, -ov, roof.joined) : shrunk(r, -ov, r === outer && roof.party))) : NO_RINGS;
+      if (roof.wings && (rings.length > 1 || !isConvex(outer))) winged++;
       // Height of the roof above the eaves at a point on a wall or `d` metres out from it, and where along a wall it bends.
       // A flat roof has 0 at the wall and drops a little at its edge.
       const upAt = roof.planes ? (x, y) => roofAt(roof.planes, x, y) : roof.wings ? (x, y, d) => wingsAt(roof.wings, x, y, d) : (x, y, d) => (d ? -eaveDrop : 0);
