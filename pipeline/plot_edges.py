@@ -230,7 +230,7 @@ def drawn_elsewhere(out, land, houses):
     walls = here([line(w["p"], 5) for w in cemetery["walls"]]).buffer(1)
     fences = here([line(f["p"]) for f in cemetery["fences"] + read("park-fences")["fences"]]).buffer(1)
     hedges = here([line(p) for f in ("park-hedges", "cemetery-hedges") for p in read(f)["hedges"]]).buffer(1)  # cemetery_hedges.py
-    return {"wall": walls, "fence": allotments | walls | fences | preschools, "hedge": allotments | hedges}
+    return {"wall": walls, "fence": allotments | walls | fences | preschools, "hedge": allotments | hedges, "joins": allotments | walls | fences}  # joins: a preschool's own fence stands too far inside its strip for another to meet it
 
 
 def traffic(out, land):
@@ -265,8 +265,8 @@ def drawn_inner(out, land):
     return both, shapely.union_all([both, *(g.buffer(8) for g in water), *(g.buffer(half + 5) for g, half in fast), *(g for g in pitches if g.intersects(land))])
 
 
-def district(raw, out, name, land, houses, survey):
-    """Its walls, fences and hedges as rows of the file."""
+def district(raw, out, name, land, houses, survey, next_door):
+    """Its walls, fences and hedges as rows of the file. next_door: the ground of the other districts set to INNER."""
     setting = DISTRICTS[name]
     near = [(c, g) for c, g in houses if g.dwithin(land, PLOT)]
     walls_of_houses = shapely.union_all([g for _, g in near]).buffer(0.4)
@@ -299,7 +299,7 @@ def district(raw, out, name, land, houses, survey):
         for kind in ("fence", "steel"):
             data[kind] = [g for g in data[kind] if not IRON.contains(g.centroid)]
     if setting == INNER:
-        beyond = elsewhere["fence"] | land.boundary  # what joins a fence of another layer or of the next district isn't loose
+        beyond = elsewhere["joins"] | (land.boundary & next_door.buffer(0.5))  # what joins a fence of another layer or of the next district isn't loose
         alone = lambda g, most: g.length < most and not g.dwithin(walls_of_houses, JOINED) and not g.dwithin(beyond, JOINED) and not any(g is not h and g.dwithin(h, JOINED) for kind in KINDS for h in data[kind])
         loose = {id(g) for g in data["fence"] if alone(g, LOOSE)}, {id(g) for g in data["fence"] if alone(g, LOOSE_STEEL)}
         homes = shapely.union_all([g.buffer(PLOT) for c, g in near if c in HOME_KINDS] + lived_in(out, land, LIVED_IN))
@@ -354,7 +354,7 @@ def main(raw="data-raw", out="public/data", *names):
     for n in names or outlines:
         whole = outlines[n]
         land = whole - NOT_HERE - shapely.union_all([g for m, g in outlines.items() if rank(m) < rank(n)])
-        blocks[n] = {"area": flat(whole.exterior), **district(raw, out, n, land, houses, survey)}
+        blocks[n] = {"area": flat(whole.exterior), **district(raw, out, n, land, houses, survey, shapely.union_all([g for m, g in outlines.items() if m != n and DISTRICTS[m] == INNER]))}
         print(n + ": " + ", ".join(f"{len(rows)} {kind}" for kind, rows in blocks[n].items() if kind != "area"), flush=True)
     file.write_text("{\n" + "\n,\n".join(f'"{n}":\n' + text(b) for n, b in [*((n, blocks.get(n, {})) for n in DISTRICTS), *traced.items()]) + "\n}\n")
 

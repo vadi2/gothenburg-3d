@@ -16,7 +16,7 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
 
 - Walls, fences and hedges stand where the city has surveyed them (`INNER` in `pipeline/plot_edges.py`; Baskarta), walls as high as the scanned ground says.
   The survey does not tell what a fence is made of or how high it is: that is invented. By a villa
-  (15 m) and in allotments each garden has its own kind, everywhere else it is a black iron railing. Loose pieces under 5 m (steel: 10 m) are left out. Hedges and shrubs the game
+  (15 m) and in allotments each garden has its own kind, away from homes (works, offices, schools) it is steel mesh, everywhere else a black iron railing. Loose pieces under 5 m (steel: 10 m) are left out. Hedges and shrubs the game
   invents along paths and bays still stand beside them where there is room.
   Left out: lines more than 25 m from a home, and what the game already draws from another source (bridges, highways, quays, cemeteries, preschools, pitches).
   Where the survey shows a yard closed all round, it can't be entered by bike: a dozen small ones, the largest 460 m² at (-943, 1533).
