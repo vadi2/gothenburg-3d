@@ -1,5 +1,5 @@
 // Ground beyond the map without a tree or a hedge, on the city's aerial photos of 2021 and 2025, where src/features/outskirts.js would make some up (T54).
-// The outlines are those of pipeline/asphalt_yards.py and pipeline/lackareback_yards.py. x east, z south, in metres.
+// The outlines are those of pipeline/asphalt_yards.py, pipeline/lackareback_yards.py and delsjon-ground.js. x east, z south, in metres.
 import { pointInRing, ringBounds } from '../core/geo.js';
 import { DELSJON_GROUND } from './delsjon-ground.js';
 
