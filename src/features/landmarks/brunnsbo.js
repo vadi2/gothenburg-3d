@@ -1,7 +1,7 @@
 // The church and the hall of shops by Brunnsbotorget. The church: low walls of pale concrete on a square with a point on each side, a band of windows under blue
 // timber, over it a steep roof of four dark slopes with a cross; a low wing with blue gables to the north and an open belfry of dark timber to the south-east.
 // The hall: one floor of red brick, a glazed entrance to the square and a tall white roof light over it, glass to the north and sun panels to the south.
-// Outlines from the map; what is where on the roofs, off the city's aerial photo of 2025; walls and heights off photos (within half a metre or so).
+// Outlines from the map, the porch behind the church and what is where on the roofs off the city's aerial photo of 2025; walls and heights off photos (within half a metre or so).
 // docs/reference/brunnsbo.md says what is a guess. The name of the square stands on the hall; the names of its shops are left out.
 import { paint } from '../../core/landmark-kit.js';
 import { edges, rect, lid, wall, beam, posts, at } from './facade.js';
@@ -28,7 +28,7 @@ const LIGHT = { x0: 0.6, x1: 26, front: 11.6, top: 5.2, back: 0.4, h: 6.3 };
 
 export default [
   { name: 'Brunnsbo church', at: [198, -2315], origin: [198.05, -2315.5], heading: 0, door: [7.5, -9], open: true, fine: true, build: church,
-    solids: [STAR, rect(...WING), rect(...ANNEX), LINK, PORCH, rect(BELFRY[0] - 1.4, BELFRY[0] + 1.4, BELFRY[1] - 1.1, BELFRY[1] + 1.1)] },
+    solids: [STAR, rect(...WING), rect(...ANNEX), LINK, PORCH, rect(BELFRY[0] - 1.2, BELFRY[0] + 1.2, BELFRY[1] - 1.75, BELFRY[1] + 1.75)] },
   { name: 'Brunnsbotorget, hall', at: [214, -2372], origin: [214, -2372.4], heading: 0, door: [12.5, 17.5], fine: true, solids: [PORTAL], build: hall },
 ];
 
@@ -36,16 +36,19 @@ function church(p, f, drop) {
   const foot = -drop - 1;
   // One wall: concrete, a band of windows between blue posts, a blue edge that sinks towards the points.
   const dip = (x, z) => 0.35 * Math.min(1, Math.max(0, Math.max(Math.abs(x), Math.abs(z)) - HALF) / (POINT - HALF));
-  const ring = edges(STAR);
-  for (const e of ring.slice(0, -1)) { // the last one is inside, towards the wing
+  const ring = edges(STAR), edge = edges(p.grow(STAR, 0.12)), head = (x, z) => HEAD - dip(x, z);
+  wall(f, ring.at(-1), 3.2, EAVE, PALE); // over the low roof behind
+  ring.slice(0, -1).forEach((e, i) => {
     wall(f, e, foot, LOW, PALE);
-    wall(f, e, LOW, (x, z) => HEAD - dip(x, z), GLASS);
-    const out = { ...e, a: at(e, 0, 0.12), b: at(e, e.len, 0.12) };
-    wall(f, out, (x, z) => HEAD - dip(x, z), (x, z) => EAVE + 0.05 - dip(x, z), BLUE);
+    wall(f, e, LOW, head, GLASS);
+    const o = edge[i], P = ([x, z], y = head(x, z)) => [x, y, z];
+    wall(f, o, head, (x, z) => EAVE + 0.05 - dip(x, z), BLUE);
+    f.quad(BLUE, P(e.a), P(e.b), P(o.b), P(o.a), [0, -1, 0]);
     f.block(...at(e, e.len / 2), ...e.n, e.len, LOW - 0.06, LOW + 0.04, 0.07, BLUE);
-    posts(f, e, LOW, HEAD - 0.3, 1.15, 0.07, 0.06, BLUE);
-    f.block(...at(e, 0.09), ...e.n, 0.16, 0, HEAD, 0.08, BLUE);
-  }
+    const n = Math.max(1, Math.round(e.len / 1.15));
+    for (let k = 1; k < n; k++) { const [x, z] = at(e, (e.len * k) / n); f.block(x, z, ...e.n, 0.07, LOW, head(x, z), 0.06, BLUE); }
+    f.block(...at(e, 0.09), ...e.n, 0.16, 0, head(...e.a), 0.08, BLUE);
+  });
   for (const [a, b, c] of [[1, 2, 3], [5, 6, 7], [9, 10, 11]]) { // the low roofs of the points
     const P = (i, y) => { const [x, z] = STAR[i], k = 1 + 0.17 / POINT; return [x * k, y - dip(x, z), z * k]; };
     f.tri(SHEET, P(a, EAVE + 0.06), P(b, EAVE + 0.06), P(c, EAVE + 0.06), UP);
@@ -75,7 +78,9 @@ function church(p, f, drop) {
 
   gabled(f, foot, ...WING, 3.05, 4.5, true);
   gabled(f, foot, ...ANNEX, 2.9, 3.9, false);
-  f.walls(LINK, foot, 3.2, PALE); lid(f, p.grow(LINK, 0.05), [-4, -8.4], 3.24, SHEET);
+  f.walls(LINK, foot, 3.24, PALE); lid(f, LINK, [-4, -8.4], 3.24, SHEET);
+  const gap = rect(ANNEX[1], -HALF, ANNEX[2], ANNEX[3]);
+  f.walls(gap, foot, 2.87, PALE); lid(f, gap, [-6.8, -6], 2.87, SHEET);
   f.walls(PORCH, foot, 2.7, PALE); f.band(PORCH, 2.7, 2.95, 0.2, BLUE); lid(f, PORCH, [-5.7, -21], 2.95, SHEET);
   f.window(-5.7, -22.7, 0, -1, 0, 1.8, 2.15, { glass: BOARDS, frame: BLUE, fw: 0.08 });
   // The entrance, all glass between blue posts, in the corner between the big roof and the wing
@@ -88,7 +93,7 @@ function church(p, f, drop) {
   f.quad(LAMP, [x0, 3, z0], [x1, 3, z0], [x1, top, z0], [x0, top, z0], [0, 0, -1]); f.quad(LAMP, [x0, 3, z1], [x1, 3, z1], [x1, low, z1], [x0, low, z1], [0, 0, 1]);
   for (const [x, s] of [[x0, -1], [x1, 1]]) f.quad(LAMP, [x, 3, z0], [x, 3, z1], [x, low, z1], [x, top, z0], [s, 0, 0]);
   for (let i = 0; i <= 6; i++) { const x = x0 + ((x1 - x0) * i) / 6; beam(p, [x, low + 0.03, z1], [x, top + 0.03, z0], 0.07, LAMP); }
-  p.block(-5, -3.9, 3.6, 5.2, -18.3, -16.9, LAMP);
+  p.block(-5, -3.9, 3.3, 5.2, -18.3, -16.9, LAMP);
 
   belfry(p, f, ...BELFRY);
 }
@@ -98,7 +103,7 @@ function gabled(f, foot, x0, x1, z0, z1, eave, ridge, long) {
   const ring = rect(x0, x1, z0, z1), [back, right, front, left] = edges(ring), mid = (z0 + z1) / 2, lip = 0.4, head = 2.35;
   const slope = (ridge - eave) / (mid - z0), low = eave - lip * slope;
   f.walls(ring, foot, eave, PALE);
-  f.band(ring, eave - 0.32, eave - 0.02, 0.05, BLUE);
+  for (const e of [back, front]) f.block(...at(e, e.len / 2), ...e.n, e.len, eave - 0.32, eave - 0.02, 0.05, BLUE);
   for (const [x, s] of [[x0, -1], [x1, 1]]) {
     f.quad(BOARDS, [x + s * 0.06, head, z0], [x + s * 0.06, head, z1], [x + s * 0.06, eave, z1], [x + s * 0.06, eave, z0], [s, 0, 0]);
     f.tri(BOARDS, [x + s * 0.06, eave, z0], [x + s * 0.06, eave, z1], [x + s * 0.06, ridge, mid], [s, 0, 0]);
@@ -108,6 +113,7 @@ function gabled(f, foot, x0, x1, z0, z1, eave, ridge, long) {
     f.quad(SHEET, [x0 - 0.3, low + 0.12, z], [x1 + 0.3, low + 0.12, z], [x1 + 0.3, ridge + 0.12, mid], [x0 - 0.3, ridge + 0.12, mid], UP);
     f.quad(BLUE, [x0 - 0.3, low - 0.14, z], [x1 + 0.3, low - 0.14, z], [x1 + 0.3, low + 0.12, z], [x0 - 0.3, low + 0.12, z], [0, 0, t]);
     f.quad(BLUE, [x0 - 0.3, low - 0.14, z], [x1 + 0.3, low - 0.14, z], [x1 + 0.3, low - 0.14, z - t * lip], [x0 - 0.3, low - 0.14, z - t * lip], [0, -1, 0]);
+    for (const [x, s] of [[x0, -1], [x1, 1]]) f.quad(BLUE, [x, low - 0.14, z], [x + s * 0.3, low - 0.14, z], [x + s * 0.3, ridge - 0.14, mid], [x, ridge - 0.14, mid], [0, -1, 0]);
   }
   const o = { frame: BLUE, fw: 0.09, out: 0.05, depth: 0.12, bars: [1, 0] };
   if (!long) { f.row(front, 3, 0.8, 1.5, 1.4, { ...o, margin: 0.8 }); f.row(left, 1, 0.8, 1.7, 1.4, o); return; }
@@ -125,7 +131,7 @@ function belfry(p, f, x, z) {
       beam(p, [a, g(a - x, c - z) - 0.3, c], leg(sx, sz, EDGE), 0.24, TIMBER);
       beam(p, [x + sx * 0.8, EDGE - 0.1, z + sz * 1.3], [x + sx * 0.8, TOP - 0.05, z], 0.2, TIMBER);
     }
-    beam(p, leg(sx, -1.15, EDGE - 0.02), leg(sx, 1.15, EDGE - 0.02), 0.22, TIMBER);
+    beam(p, leg(sx, -1.62, EDGE - 0.08), leg(sx, 1.62, EDGE - 0.08), 0.22, TIMBER); // the rafters stand on it
   }
   for (let i = 0; i < 4; i++) { // boards round the legs
     const y = 1.75 + i * 0.24, h = 0.2, c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, t]) => leg(s, t, y));
@@ -173,8 +179,9 @@ function hall(p, f, drop) {
   const link = rect(-30, 4.9, -17.2, -15.2);
   f.walls(link, foot, 2.7, BRICK); lid(f, link, [-10, -16], 2.72, FELT);
   const gate = { glass: STEEL, frame: DARK, fw: 0.1, bars: [0, 0], door: false, depth: 0.15 };
-  f.window(-26, -23.2, 0, -1, 0, 3, 2.8, gate); f.window(-4.4, -26.4, 0, -1, 0, 3, 2.8, gate); f.window(0.6, -26.4, 0, -1, 0, 3, 2.8, gate);
-  f.window(-12, -19.2, 0, -1, 0, 1.1, 2.1, { glass: BROWN, frame: DARK, fw: 0.06, bars: [0, 0], door: false });
+  const sill = (x, z) => p.ground(x, z - 0.6) + 0.1; // the ground falls a metre to the north
+  for (const [x, z] of [[-26, -23.2], [-4.4, -26.4], [0.6, -26.4]]) f.window(x, z, 0, -1, sill(x, z), 3, 2.8, gate);
+  f.window(-12, -19.2, 0, -1, sill(-12, -19.2), 1.1, 2.1, { glass: BROWN, frame: DARK, fw: 0.06, bars: [0, 0], door: false });
 
   roofLight(f);
   for (const x of [3, 8, 13, 18, 23]) p.block(x - 0.5, x + 0.5, ROOF, ROOF + 0.9, -4.9, -3.9, CAP);
