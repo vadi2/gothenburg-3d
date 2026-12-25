@@ -26,7 +26,7 @@ def main(west, north, east, south, raw, data):
         for b in some:
             col = colour(b, photo)
             if col is not None:
-                new[city.middle_m(b)] = "#" + "".join(f"{min(255, int(v / 8 + .5) * 8):02x}" for v in col)
+                new[city.middle_m(b)] = border.written(col)
 
     inside = [b for b in houses if city.middle(b)[1] >= border.SOUTH]
     beyond = [b for b in houses if city.middle(b)[1] < border.SOUTH]
