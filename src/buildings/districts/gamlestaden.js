@@ -55,6 +55,7 @@ export const LOOKS = {
   skfHall: brick(RED, { deck: SLATE, hall: 1 }),
   skfTwo: brick(RED, { deck: SLATE, hall: 2 }),
   skfOffice1913: brick(['#7f5444'], { roof: 'hipped', tiles: 1 }),
+  skfPorch: brick(['#7f5444'], { deck: SLATE, hall: 1, stack: 0 }), // the low strip along the south side of that office
   skfOffice1954: brick(['#a98f62'], { deck: SLATE }),
   skfLab: brick(['#80594a'], { roof: 'hipped', tiles: 1, hall: 2 }), // 1915: two floors under a big tiled roof
   skfD: brick(RED, { deck: SLATE, hall: 3 }), // 1944 to 1953, south of the river: torpa.js builds on this look and on skfDark
@@ -72,7 +73,7 @@ const HOUSES = [
   [2606, -2520, 'gamYellow'], [2778, -2502, 'gamCream'], [2648, -2517, 'gamNew'], [2898, -2549, 'gamHigh'], [2816, -2518, 'gamShop'],
   [2496, -2291, 'masen'],
   [2732, -2377, 'skfCorner'], [2783, -2428, 'skfMiddle'], [2840, -2450, 'skfEast'], [2911, -2478, 'skfTall'], [3034, -2526, 'skfWorks'], [3093, -2471, 'skfTwo'], // along Artillerigatan
-  [2873, -2391, 'skfHall'], [2937, -2410, 'skfTwo'], [2989, -2425, 'skfTwo'], [2797, -2389, 'skfOffice1913'], [2754, -2376, 'skfOffice1954'], [2866, -2311, 'skfLab'],
+  [2873, -2391, 'skfHall'], [2937, -2410, 'skfTwo'], [2989, -2425, 'skfTwo'], [2796, -2393, 'skfOffice1913'], [2802, -2380, 'skfPorch'], [2754, -2376, 'skfOffice1954'], [2866, -2311, 'skfLab'],
   [2680, -2212, 'skfHealth'], [2662, -2122, 'skfDark'], // south of the river
 ];
 
