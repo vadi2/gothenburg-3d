@@ -15,7 +15,7 @@ Source: Ortofoto 2017 and 2025, Göteborgs Stad (CC0). The photo shows roofs, an
 | 2584,-2200 | Climbing hall, dark flat roof |
 | 2979,-2088 | A house bent in a quarter circle, dark roof in three rings, the middle one highest; pale yellow walls |
 | 3173,-2163 | A wide works with a bright white flat roof, white plant rooms on top, a long lantern, solar panels |
-| 3088,-2005 | The roundhouse of the railway: a half ring under brown felt round a turntable; the outer half of the ring stands higher, except in the middle. Gates evenly along the inner wall: their number is a guess, that wall lies in the shadow of the roof |
+| 3088,-2005 | The roundhouse of the railway: a half ring under brown felt round a turntable; the outer half of the ring stands higher, except in the middle. Gates evenly along the inner wall: their number is a guess, that wall lies in the shadow of the roof; one stands wherever a track ends. The turntable itself: [trams-and-tracks.md](trams-and-tracks.md) |
 | 3522,-2061 | The new train depot, dark flat roofs, five fields of solar panels; long stretches of the south wall are orange sheet |
 | 3625,-2343 | The largest hall, dark flat roof with rows of small roof lights and plant in three places |
 | 3779,-2393 | The hall at the edge of the map: long white lanterns, two strips of green glass |

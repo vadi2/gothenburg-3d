@@ -65,3 +65,10 @@ such curves in the data (T10 round 39), and `street-wear.js` bends the rails bet
 
 **Stops at night** (T10 round 52, no photo by night looked at): white strip lights under the roofs, the boards lit from within, and a lamp on the nearest tram pole where a platform had none within 13 m. All three are a guess after what such stops have.
 **The ground at stops** (T10 round 53): the map has the roofs but not what they stand on, so 52 of 190 stood in the grass. `pipeline/stop_ground.py` lays asphalt under them and up to the platform (`stop-ground.json`); squares and setts stay. That it is asphalt is a guess.
+
+## The turntable in Sävenäs (3086,-2023)
+City's aerial photo of 2025 and its survey of the ground (T10, 25 December). A round pit, 10 m from the middle to the wall, with a pale ring of concrete about 0.75 m wide round it and a floor of brown earth 1.5 m below the yard.
+The bridge lies about 14.5 degrees north of east, with one track in the middle, a walkway of grey sheets some 2 m wide north of it, a pale narrow one south of it, a hut or cabinet at the north-eastern end and a landing with something dark on it at the south-western end.
+Tracks lead from the pit to the wall of the roundhouse, so none of them ends at a buffer stop. Twelve of them end at the pit on the map; the photo shows a few more in the south, half under asphalt, which the game does not have.
+**A guess:** girders, pivot and wheels under the bridge, the railings, the look of the hut, and the gates (4.3 m high, 3.5 m wide, 2.9 m where two tracks lie close).
+**Left out:** a small sunken landing in the wall in the north-west (3076,-2027), and the engines and vans that stand in the yard on the photo.
