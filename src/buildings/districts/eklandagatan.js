@@ -19,6 +19,8 @@ export const LOOKS = {
   // another colour on every house (public/data/roofs.json), balconies out over the street. Some have rows of dormers.
   eklaBlock: BLOCK,
   eklaDormers: { ...BLOCK, dormers: 1 },
+  // The block between Eklandagatan and Skånegatan: render, each house in its own colour (which one is a guess), under rows of dormers.
+  eklaRender: { ...BLOCK, walls: ['#d9d5c8', '#d8c8a2', '#dcdcd6', '#cdb79c'], brick: 0, dormers: 1, cheeks: '#a3604f' },
   // Nos. 52 to 72, 1938 to 1939: slabs of pale render under red tiles.
   eklaSlab: { style: LAMELLA, felt: RED, walls: ['#cdb79c'], roof: 'gabled', balcony: { cols: ['#d8cebd'], every: 3, min: 9 } },
   eklaSlabPale: { style: LAMELLA, felt: RED, walls: ['#ded3bd'], roof: 'gabled', balcony: { cols: ['#ddd6c8'], every: 3, min: 9 } },
@@ -45,9 +47,14 @@ const HOUSES = [
   [1183, 1622, 'eklaPlaster'], [1204, 1684, 'eklaBands'], [1223, 1746, 'eklaBrick'], [1254, 1872, 'eklaWhite'],
   // Eklandagatan 40 to 50 and Kristinehöjdsgatan: two whole blocks, house by house (pipeline/blocks/krokslatt.py).
   [1316, 1779, 'eklaDormers'], [1329, 1891, 'eklaDormers'], [1357, 1890, 'eklaDormers'], [1278, 1770, 'eklaBlock'], [1307, 1848, 'eklaBlock'], [1314, 1869, 'eklaBlock'], [1285, 1791, 'eklaBlock'], [1300, 1829, 'eklaBlock'],
-  [1292, 1810, 'eklaBlock'], [1331, 1810, 'eklaBlock'], [1354, 1871, 'eklaDormers'], [1342, 1841, 'eklaDormers'], [1348, 1856, 'eklaBlock'], [1337, 1826, 'eklaBlock'], [1290, 1763, 'eklaBlock'], [1405, 1760, 'eklaDormers'],
+  [1292, 1810, 'eklaBlock'], [1331, 1810, 'eklaDormers'], [1354, 1871, 'eklaDormers'], [1342, 1841, 'eklaDormers'], [1348, 1856, 'eklaBlock'], [1337, 1826, 'eklaDormers'], [1290, 1763, 'eklaDormers'], [1405, 1760, 'eklaDormers'],
   [1394, 1817, 'eklaBlock'], [1360, 1788, 'eklaBlock'], [1353, 1765, 'eklaBlock'], [1442, 1836, 'eklaBlock'], [1385, 1794, 'eklaBlock'], [1388, 1864, 'eklaDormers'], [1422, 1781, 'eklaBlock'], [1406, 1857, 'eklaDormers'],
   [1375, 1757, 'eklaBlock'], [1424, 1848, 'eklaDormers'], [1379, 1843, 'eklaBlock'], [1431, 1800, 'eklaBlock'], [1438, 1817, 'eklaDormers'], [1382, 1829, 'eklaBlock'],
+  // The two blocks nearest the city (pipeline/blocks/eklandagatan_north.py): brick in the west, render in the east, dormers on nearly every house.
+  [1160, 1367, 'eklaDormers'], [1197, 1379, 'eklaDormers'], [1201, 1460, 'eklaDormers'], [1199, 1419, 'eklaDormers'], [1200, 1440, 'eklaDormers'], [1159, 1388, 'eklaDormers'], [1198, 1399, 'eklaDormers'], [1161, 1406, 'eklaDormers'],
+  [1164, 1440, 'eklaDormers'], [1167, 1473, 'eklaDormers'], [1162, 1423, 'eklaDormers'], [1165, 1457, 'eklaDormers'], [1198, 1359, 'eklaDormers'], [1181, 1361, 'eklaBlock'],
+  [1285, 1406, 'eklaRender'], [1308, 1447, 'eklaRender'], [1263, 1456, 'eklaRender'], [1261, 1418, 'eklaRender'], [1262, 1358, 'eklaRender'], [1274, 1383, 'eklaRender'], [1238, 1393, 'eklaRender'], [1240, 1436, 'eklaRender'], [1241, 1457, 'eklaRender'],
+  [1239, 1414, 'eklaRender'], [1238, 1371, 'eklaRender'], [1242, 1479, 'eklaRender'], [1287, 1453, 'eklaRender'],
   // Eklandagatan 52 to 72.
   [1314, 1923, 'eklaSlab'], [1304, 1956, 'eklaSlabPale'], [1293, 1990, 'eklaSlab'], [1282, 2023, 'eklaSlabPale'], [1271, 2056, 'eklaSlab'], [1238, 2092, 'eklaSlabPale'], [1220, 2148, 'eklaSlab'], [1199, 2215, 'eklaSlabPale'],
   // Volrat Thamsgatan.
