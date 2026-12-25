@@ -91,6 +91,7 @@ import * as porslinsfabriken from './porslinsfabriken.js';
 import * as propellern from './propellern.js';
 import * as rambergsstaden from './rambergsstaden.js';
 import * as lundbySchools from './lundby-schools.js';
+import * as tuve from './tuve.js';
 import * as linnegatan from './linnegatan.js';
 import * as kalleback from './kalleback.js';
 import * as kallebackOffice from './kalleback-office.js';
@@ -138,6 +139,7 @@ import * as skatberget from './skatberget.js';
 import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
 import * as toltorp from './toltorp.js';
+import * as toltorpWest from './toltorp-west.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as vastraTorpa from './vastra-torpa.js';
@@ -215,7 +217,7 @@ const DISTRICTS = [
   kvarteretJohanna,
   kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen,
   newTown,
-  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, // with Lundby and Bjurslätt
+  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, tuve, // with Lundby and Bjurslätt
   slattaDamm,
   nansensgatan,
   sannegard,
@@ -267,6 +269,7 @@ const DISTRICTS = [
   hokegardsgatan,
   toltorpTerraces,
   toltorp,
+  toltorpWest,
   valhalla,
   parks,
   wieselgren,
