@@ -14,7 +14,7 @@ export const SKANE = {
     const all = (...a) => { for (let i = 0; i < n; i++) side(i, ...a); };
     if (laid) brick(hex); else paint(hex);
     all(y0, y1);
-    for (let f = from; (f + 1) * fh < y1 + 0.5; f++) for (let i = 1; i < n - 1; i++) { const a = f * fh + 0.9, b = (f + 1) * fh - 0.55; paint(frame); side(i, a, b, 1, 1, 0, 0.16, 0.84, 0.03); paint(GLASS); side(i, a + 0.1, b - 0.1, 1, 1, 0, 0.25, 0.75, 0.05); }
+    for (let f = from; (f + 1) * fh < y1 + 0.5; f++) for (let i = 1; i < n - 1; i++) { const a = f * fh + 0.9, b = (f + 1) * fh - 0.55; paint(frame); side(i, a, b, 1, 1, 0, 0.16, 0.84, 0.03); paint(GLASS); for (const [q, r] of [[0.23, 0.47], [0.53, 0.77]]) for (const [g, h] of [[a + 0.12, b - 0.8], [b - 0.7, b - 0.12]]) side(i, g, h, 1, 1, 0, q, r, 0.05); }
     paint(stone); all(y0 - 0.25, y0, 1.06, 1.06); all(y0, y0, 1.06, 1, 1); all(y0 - 0.9, y0 - 0.25, 0.8, 1.06, -0.4); all(y0 - 1.5, y0 - 0.9, 0.3, 0.8, -0.8);
     all(y1 - 0.12, y1 + 0.18, 1.06, 1.06); all(y1 - 0.12, y1 - 0.12, 1, 1.06, -1);
     paint(sheet);
@@ -34,6 +34,15 @@ export const SKANE = {
     if (laid) brick(hex); else paint(hex);
     face(rim(0), out);
     if (eye) { paint(edge); quad([[mid - 0.55, y0 + up * 0.42], [mid + 0.55, y0 + up * 0.42], [mid + 0.4, y0 + up * 0.42 + 1.25], [mid - 0.4, y0 + up * 0.42 + 1.25]], out + 0.02); pane(mid - 0.36, mid + 0.36, y0 + up * 0.42 + 0.12, y0 + up * 0.42 + 1.05, out + 0.035); }
+  },
+  /** A round awning over each opening, spaced as the `arches` of johanna-art.js: `r` its radius, `y` the height of its lower edge. */
+  hoods({ t, at: put, ux, uy, nx, ny, paint }, { hex, every, r, y }, { L }) {
+    const n = Math.max(1, Math.round(L / every)), N = 8, M = 3, dir = (i, j) => { const a = (Math.PI * i) / N, b = (Math.PI * j) / (2 * M); return [-Math.cos(a), Math.sin(a) * Math.cos(b), Math.sin(a) * Math.sin(b)]; };
+    paint(hex);
+    for (let q = 0; q < n; q++) for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
+      const [u, v, o] = dir(i + 0.5, j + 0.5), m = ((q + 0.5) * L) / n;
+      t.setNormal(ux * u + nx * o, v, -(uy * u + ny * o)); for (const [a, b] of [[i, j + 1], [i + 1, j + 1], [i + 1, j], [i, j]]) { const [c, d, e] = dir(a, b); put(m + c * r, y + d * r, 0.12 + e * r); } t.quad();
+    }
   },
   /** Level bands along the whole wall, each [height, how thick]. */
   course({ paint, box }, { hex, at, out = 0.08 }, { L }) { paint(hex); for (const [y, h] of at) box(0, L, y, y + h, out); },
