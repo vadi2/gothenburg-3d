@@ -133,6 +133,7 @@ export default {
       scene.add(mesh);
       meshes.push(mesh);
     }
+    parts.clear(); part = null; // or what is below would keep all these numbers
     const seen = SEEN[ctx.quality] ?? SEEN.standard;
     ctx.onUpdate(() => {
       for (const m of meshes) { const s = m.geometry.boundingSphere; m.visible = s.center.distanceTo(camera.position) < seen + s.radius; }

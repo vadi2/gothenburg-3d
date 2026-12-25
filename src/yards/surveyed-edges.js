@@ -151,9 +151,9 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
 
 /**
  * Generator, for villas inside the survey: moves each gate of placePlots() onto the surveyed line that the way to the door crosses, cuts the rows open there, and drops a gate
- * that would stand in none; then takes away short leftovers of fences before doors. doors: a Grid of [x, z]. rows: of placeRows(), cut in place. taken: its Grid of spots [x, z, kind]; those in a gate are moved out of the way, so the path fits through.
+ * that would stand in none; then takes away short leftovers of fences before doors. doors: a Grid of [x, z]. rows: of placeRows(), cut in place. taken: its Table of spots; those in a gate are moved out of the way, so the path fits through. spot(x, z, kind) adds one.
  */
-export function* openGates(villas, rows, taken, doors) {
+export function* openGates(villas, rows, taken, doors, spot) {
   const near = new Grid(12);
   for (const r of rows) near.insert(r, r.x, r.z, r.x, r.z);
   yield;
@@ -189,8 +189,9 @@ export function* openGates(villas, rows, taken, doors) {
       }
       // Free are only spots on what was cut out: another hedge or fence close by keeps its own, and each new end gets one.
       const left = near.near(gx, gz, LONGEST).filter((r) => r.len), on = (q) => left.some((r) => spotOf(q, r));
-      for (const q of taken.near(gx, gz, half)) if (Math.hypot(q[0] - gx, q[1] - gz) < half && !on(q)) q[0] = Infinity;
-      for (const q of ends) taken.insert(q, q[0], q[1], q[0], q[1]);
+      const { data } = taken;
+      for (const o of taken.near(gx, gz, half)) if (Math.hypot(data[o] - gx, data[o + 1] - gz) < half && !on([data[o], data[o + 1]])) data[o] = Infinity;
+      for (const q of ends) spot(...q);
       return true;
     });
     yield;
@@ -228,7 +229,8 @@ function dropStubs(rows, near, doors, taken) {
     }
     if (long >= ALONE || !run.some(byDoor)) continue;
     for (const r of run) {
-      for (const q of taken.near(r.x, r.z, r.len / 2 + 0.1)) if (q[2] === r.kind && spotOf(q, r)) q[0] = Infinity; // a gate stands only between two spots that are taken: see gardens.js
+      const { data, kinds } = taken;
+      for (const o of taken.near(r.x, r.z, r.len / 2 + 0.1)) if (kinds[data[o + 2]] === r.kind && spotOf([data[o], data[o + 1]], r)) data[o] = Infinity; // a gate stands only between two spots that are taken: see gardens.js
       r.len = 0;
     }
   }
