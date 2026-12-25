@@ -147,3 +147,12 @@ The café in the middle of the Botanical Garden (-659,2928), `src/features/landm
 - Eight bays with seven cars stand along the northern edge of the eastern wood, ten along its western edge, where three cars were parked.
 - The two long slabs by the main road each have a yard of asphalt at one end: -1180,2958 with four cars, and the triangle behind the garages at -1287,3148.
 - The house at -1183,3260 has orange tiles; from the air its solar cells, over most of the slope to the garden, make it look blue-grey. It and the two houses east of it have a paved terrace along the garden side.
+
+## Garages (photo of 2025, T61)
+
+- `src/buildings/districts/anggarden-garages.js`: nineteen low buildings. Thirteen garages have their doors towards the drive or yard that the photo shows. By lot, all thirteen had a blank wall there. The map calls eight of them garages; the other five (-1199,3182; -1168,3056; -1131,3111; -1100,3229; -970,3154) stand just like them at a drive.
+- The two at -1113,3159 and -1089,3149 are pale (their southern gables shine in the photo), under orange tiles whose ridge runs north-northwest, along the yard. At -1284,3208, red tiles, and -1199,3182 the gable faces the yard.
+- Flat, with an edge round the roof: -1219,3278 and -965,2948 dark, -1168,3056 grey, -1005,3028 pale blue-grey. How the walls look from the ground, and how many doors there are, is a guess, and at -1168,3056 also that they face the street and not the drive beside it.
+- Asphalt before three of them (`asphalt_yards.py`): -1284,3208, -1219,3278 and -965,2948. At -1005,3028 it is in `src/yards/anggarden-yards.js`: it reaches the street, which has no pavement on that side, and the script would stop 3 m short.
+- Six that the map does not have stand in the city's survey (`pipeline/missing_houses.json`): garages at -1282,3225, -1261,3218, -1020,3145, -953,2977 and -1556,3563, and a white hall, 5 by 10 m, in the yard of the tram depot (-1351,2994). Outline, height and roof are measured. That the hall has a gate, how the walls look and which side opens at -1020,3145 are guesses; at the first two and at -953,2977 the drive ends at the door, and the one at -1556,3563 opens to the street. The siding that ran on into the hall ends before it. The one at -1556,3563 stands 2.4 m further north than in the survey, at the kerb: the street of the game is wider than the real one. The path there now goes round it.
+- The one at -1079,3209 is left as it was: the photo doesn't show which side opens.

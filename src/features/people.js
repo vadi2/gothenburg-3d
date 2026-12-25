@@ -282,7 +282,7 @@ export default {
       for (const s of segments) if (s.t === 'rail' && !s.tu) addRail(s);
       yield;
       for (let i = 0; i < stops.length; i += 2) addStop(i);
-      for (const l of landuse) if (l.c === 'plaza' || l.c === 'pedestrian') addPlaza(l);
+      for (const l of landuse) if (l.c === 'plaza' || l.c === 'pedestrian' || l.yard === 8) addPlaza(l);
       for (const p of SUN_SPOTS) { const c = cellAt(p.x, p.z), pop = 0.85; c.items.push({ ...p, kind: 'boards', pop }); c.pop += pop; }
       for (const p of MARKET_FOLK) { const c = cellAt(p.x, p.z); c.items.push({ ...p, kind: 'stall' }); c.pop += p.pop; }
       yield;
