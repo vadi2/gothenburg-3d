@@ -6,6 +6,7 @@ import { settleHouses } from './settle.js';
 
 /** One house of a row: its render and its balconies. */
 const row = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], roof: 'flat', attic: 1, balcony: { cols: [balcony], every: 3, min: 9 }, ...more });
+const rounded = (look) => ({ ...look, balcony: { ...look.balcony, round: 1 } });
 const tiled = (wall, balcony) => ({ style: LAMELLA, walls: [wall], tiles: 1, skirt: [6.2, 3.2, '#8a5a48', 1], balcony: { cols: [balcony], every: 3, min: 9 } });
 
 export const LOOKS = {
@@ -23,11 +24,12 @@ export const LOOKS = {
   joStrawDark: row('#ddd4b0', '#5a5348'),
   joSage: row('#d3d4c0', '#56665a'),
   joRed: row('#dedbd2', '#a03f35'),
-  joShops: row('#d6d0c1', '#6b5144', { foot: [4, '#8d8a84'] }),
+  joShops: rounded(row('#d6d0c1', '#6b5144', { foot: [4, '#8d8a84'] })),
+  joSandRound: rounded(row('#b9a987', '#cfc4a5')),
   // Fribergsgatan and Meijerbergsgatan: tiles from end to end, with a hip where the row ends.
-  joCreamTiled: tiled('#d9d0b8', '#ddd3b4'), joWhiteTiled: tiled('#dcd8cc', '#d8d3c5'), joSandTiled: tiled('#b9a987', '#cfc4a5'),
+  joCreamTiled: tiled('#d9d0b8', '#ddd3b4'), joWhiteTiled: tiled('#dcd8cc', '#d8d3c5'), joSandTiled: tiled('#b9a987', '#cfc4a5'), joRoundTiled: rounded(tiled('#dcd8cc', '#d8d3c5')),
   // Eklandagatan 59, 2010s: three point houses in off-white over two floors of dark slate, with white balconies.
-  joPoint: { style: LAMELLA, walls: ['#dfe0da'], roof: 'flat', cap: '#d5d8d4', felt: '#8b8e8e', fresh: 1, foot: [7, '#5a5d5f'], balcony: { cols: ['#e3e8e5'], every: 2, min: 9 } },
+  joPoint: { style: LAMELLA, walls: ['#dfe0da'], roof: 'flat', cap: '#d5d8d4', felt: '#8b8e8e', fresh: 1, foot: [7, '#5a5d5f'], balcony: { cols: ['#e3e8e5'], every: 2, min: 9, round: 1 } },
   // Olof Rudbecksgatan, 1942 to 1944: the same render under saddle roofs.
   joSaddle: { style: LAMELLA, walls: ['#d9d0b8', '#dcd8cc'], roof: 'gabled', balcony: { cols: ['#d8d3c5'], every: 3, min: 9 } },
 };
@@ -40,7 +42,7 @@ const HOUSES = [
   // Gibraltargatan 44 to 52: one roof line, a floor fewer where the street has climbed.
   [886, 2070, 'joStraw', 194, 1, '#b0584e', 6], [895, 2089, 'joWhite', 0, 0, '#b1554d', 6], [904, 2108, 'joGrey', 0, 0, '#aa665d', 6], [914, 2126, 'joWhite', 0, 0, '#b1b1ac', 6], [923, 2145, 'joCream', 0, 0, '#bbc0bc', 6],
   // Gibraltargatan 54 to 62.
-  [942, 2186, 'joSand', 0, 0, '#968164', 6], [951, 2205, 'joStrawDark', 0, 0, '#ad6a64', 6], [960, 2223, 'joCream', 0, 0, '#b5645c', 6], [969, 2242, 'joWhite', 0, 0, '#c07268', 6], [978, 2261, 'joCream', 0, 0, '#c0746a', 6],
+  [942, 2186, 'joSandRound', 0, 0, '#968164', 6], [951, 2205, 'joStrawDark', 0, 0, '#ad6a64', 6], [960, 2223, 'joCream', 0, 0, '#b5645c', 6], [969, 2242, 'joWhite', 0, 0, '#c07268', 6], [978, 2261, 'joCream', 0, 0, '#c0746a', 6],
   // Gibraltargatan 64 to 68.
   [997, 2302, 'joCream', 0, 0, '#a87e74', 6], [1005, 2318, 'joWhite', 0, 0, '#c07f7f', 6], [1012, 2335, 'joShops', 0, 0, '#b46e66', 7],
   // Rosensköldsgatan and Palmstedtsgatan.
@@ -56,7 +58,7 @@ const HOUSES = [
   // Fribergsgatan.
   [1080, 1935, 'joCreamTiled', 0, 0, '#c8936f', 7], [1091, 1952, 'joCreamTiled', 0, 0, '#c5936e', 7], [1101, 1970, 'joCreamTiled', 0, 0, '#c59478', 7], [1111, 1987, 'joWhiteTiled', 0, 0, '#c79877', 7], [1121, 2004, 'joWhiteTiled', 0, 0, '#c99a81', 8],
   // Meijerbergsgatan.
-  [1153, 1945, 'joSandTiled', 0, 0, '#ab6558', 7], [1164, 1964, 'joWhiteTiled', 0, 0, '#88695d', 7], [1175, 1982, 'joWhiteTiled', 0, 0, '#aa7a65', 7], [1186, 2001, 'joCreamTiled', 0, 0, '#b18570', 7],
+  [1153, 1945, 'joSandTiled', 0, 0, '#ab6558', 7], [1164, 1964, 'joRoundTiled', 0, 0, '#88695d', 7], [1175, 1982, 'joRoundTiled', 0, 0, '#aa7a65', 7], [1186, 2001, 'joCreamTiled', 0, 0, '#b18570', 7],
   // Stuartsgatan.
   [1085, 2093, 'joCream', 0, 0, '#8e8089', 7], [1103, 2083, 'joWhite', 0, 0, '#7b8087', 7], [1121, 2072, 'joWhite', 0, 0, '#ad8377', 7], [1138, 2062, 'joCream', 0, 0, '#c37d77', 8],
   // Lemansgatan 2 to 10.
