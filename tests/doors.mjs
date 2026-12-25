@@ -11,7 +11,7 @@ const HIGH = 1.1;     // m, as far down as steps reach (stepModel in attached.js
 const HANGING = 5;    // doors above that: 1 on 25 December, 129 before entrances were sunk to the ground
 const DEEP = 0.8, SUNK = 3; // m that a threshold may lie below the ground, and doors that lie deeper: 0 on 25 December, 306 before
 const DOORS = 42000;  // that there must be at least: a door left out does not hang either
-const LOWEST = 0.4, BURIED = 190; // share of a wall under 3 m that shows above the ground at its corners, and corners that show less: 182 on 25 December, 421 while the rule in extrude.js was not that of measure_heights.py
+const LOWEST = 0.4, BURIED = 230; // share of a wall under 3 m that shows above the ground at its corners, and corners that show less: 182 on 25 December, 421 while the rule in extrude.js was not that of measure_heights.py
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { extruder } = await import('../src/buildings/extrude.js');

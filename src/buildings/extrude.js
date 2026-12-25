@@ -193,7 +193,7 @@ export const extruder = {
       if (!isFinite(lo) || !isFinite(hi)) lo = hi = 0;
       const drop = hi - lo;
       const up = drop < 2 ? drop : Math.min(Math.max(2, drop * 0.6), 5); // with the eaves under 3 m above the lowest corner a house starts there: as lift() in pipeline/measure_heights.py, which `h` comes from
-      let base = lo + (look?.street ? 0 : low ? drop * 0.6 : h + up < 3 ? 0 : up) + mh;
+      let base = lo + (look?.street ? 0 : low ? drop * 0.6 : h + up < 2.95 ? 0 : up) + mh; // 5 cm for rounding
       if (b.floor !== undefined) base = Math.max(base, b.floor); // as surveyed, where the game's ground has a hollow that is not there: pipeline/house_floors.py
       // Between its corners a long wall can cross a hollow, and a yard can lie lower than the street: the walls go down to the ground there too.
       let foot = lo;
@@ -606,7 +606,7 @@ export const extruder = {
 
       // ---- gables above a lower wing, while `col` is still the colour of the walls
       if (roof.wings) for (const { x, y, dx, dy, nx, ny, L, parts } of innerGables(roof.wings, outer)) {
-        t.setNormal(nx, 0, -ny); t.setColor(look?.tip ? cap.set(look.tip) : col); t.setFac((look?.tip ? WOOD : LAMELLA) | (15 << 4), seed, 1, look?.tip ? F_BRICK : flags & F_BRICK); t.setDepth(0);
+        t.setNormal(nx, 0, -ny); t.setColor(look?.tip ? cap.set(look.tip) : col); t.setFac((look?.tip || style === WOOD ? WOOD : LAMELLA) | (15 << 4), seed, 1, look?.tip ? F_BRICK : flags & F_BRICK); t.setDepth(0);
         for (const [u0, h0, u1, h1] of parts) {
           for (const [u, h] of [[u0, 0], [u1, 0], [u1, h1], [u0, h0]]) t.vert(x + dx * u, yE + h, -y - dy * u, u, eaves + h, L, eaves + 9);
           t.quad();
