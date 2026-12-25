@@ -9,6 +9,7 @@ import { likeMesh } from '../core/warm-programs.js';
 import { model, box, cyl } from './street-models.js';
 import { GRAVEL_TRACK, LANE, OVALS, TRACKS } from './pitches/tracks.js';
 import { COURT_GROUND } from '../yards/kalleback-court.js';
+import { LUNDEN_GROUND } from '../yards/lunden-play.js';
 import { RING_GROUND } from '../yards/kalleback-ring.js';
 import { STEP_GROUND } from '../yards/kalleback-steps.js';
 import { SITE, SITE_GROUND } from '../yards/kalleback-site.js';
@@ -17,7 +18,7 @@ import { SKAR_GROUND } from '../yards/skar-play.js';
 import { PRISON_GROUND } from '../yards/harlanda-prison-yard.js';
 import { HEDEN_GROUND } from '../yards/heden-play.js';
 import { TERRACE_GROUND } from '../yards/skar-terraces.js';
-import { LUNDEN_GROUND } from '../yards/lunden-play.js';
+import { TOLTORP_GROUND } from '../yards/toltorp-school-yard.js';
 import { GARDEN_GROUND } from '../yards/karralund-gardens.js';
 import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
 
@@ -40,6 +41,7 @@ const SURFACES = {
 const USUAL = { football: 'grass', basketball: 'asphalt', tennis: 'clay', beach: 'sand', hockey: 'turf', multi: 'asphalt', boules: 'gravel', skate: 'concrete', athletics: 'gravel', padel: 'turf' };
 // Ground that the map does not have as what it is, seen on photos. World metres. First the gravel between Valhalla IP and Ullevi (docs/reference/valhalla.md).
 const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], [1360, 583], [1352, 540]]],
+  ...LUNDEN_GROUND,
   // The painted ball court south of Björkekärr's slabs, after the aerial photo of 2025 (pipeline/painted_court.py), without its butterflies.
   ['teal', [[2636.9, 2545.3], [2638.2, 2544.9], [2636.6, 2554.7], [2634.3, 2554.8]]],
   ['lime', [[2634.3, 2554.8], [2636.6, 2554.7], [2635.9, 2559.1], [2633.7, 2559.1]]],
@@ -51,8 +53,8 @@ const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 5
   ['blue', [[2636.3, 2559.1], [2641.8, 2564.4], [2646.2, 2566.2], [2644.0, 2573.3], [2642.5, 2581.8], [2633.3, 2577.3]]],
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
-  ...GARDEN_GROUND, ...LUNDEN_GROUND,
-  ...TRACKS, ...SKAR_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND,
+  ...GARDEN_GROUND,
+  ...TRACKS, ...SKAR_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND,
 ];
 const UNDER = ['turf', 'grass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines, but not over a running track
 

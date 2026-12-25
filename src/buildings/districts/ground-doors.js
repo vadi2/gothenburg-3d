@@ -1,22 +1,35 @@
 // Doors for looks with `grounded`: a long wall can cross a hollow between its corners, and then a door at the height of the ground floor hangs in the air.
 // The wall is told the real ground at every bay, so the shader draws a door only where a few steps lead up to it. The other stairwells get their door here,
-// down at the ground with at most a flight of stairs up or down behind it, as in most blocks of the 1950s and 1960s on a slope.
-import { DOOR_SHIFT, ENTRANCES, F_BRICK, F_RAISED, LAMELLA } from '../styles.js';
+// down at the ground with stairs up or down behind it (at most a flight, unless `grounded` is 2), as in most blocks of the 1950s and 1960s on a slope.
+import { DOOR_SHIFT, ENTRANCES, F_BRICK, F_RAISED, LAMELLA, MODERN } from '../styles.js';
 
 const STEPS = [-0.13, 0.66]; // m the ground may lie below the ground floor at a door of the shader's, see `stairs` there
-const REACH = [-1.2, 2.7];   // and at one of these
+const REACH = [-1.2, 2.7];   // and at one of these; at any height with `steep`
 const TALL = 2.5, WIDE = 1.9, FRESH = 2.5, BAY = 3.3; // m: the piece of wall with a door in it, a wider one over the wide windows of `fresh` houses, and one bay to the shader
 const LAST = 62; // bays: the shader's door number has six bits
 
-/** Doors of a wall with `bays`: { door: the shader's (from 1, 0: none), low: bays with a door at the ground }. `want`: a bay; `rise(b)`: from the ground up to the ground floor there; `row`: one at every stairwell. */
-export function groundDoors(want, bays, row, rise, clear) {
+/** Doors of a wall with `bays`: { door: the shader's (from 1, 0: none), low: bays with a door at the ground }. `want`: a bay; `rise(b)`: from the ground up to the ground floor there; `row`: one at every stairwell; `steep`: see REACH. */
+export function groundDoors(want, bays, row, rise, clear, steep = false) {
+  const reach = steep ? [-Infinity, Infinity] : REACH;
   const within = (b, [low, high]) => b >= 0 && b < Math.min(bays, LAST) && rise(b) > low && rise(b) < high && clear(b);
   const near = (range) => { for (let d = 0; d < bays; d++) for (const b of [want - d, want + d]) if (within(b, range) && (!row || (b > 0 && b < bays - 1))) return b; return -1; };
-  const level = near(STEPS), first = level < 0 ? near(REACH) : level, low = [];
+  const level = near(STEPS), first = level < 0 ? near(reach) : level, low = [];
   if (first < 0) return { door: 0, low };
   if (!row) return { door: level + 1, low: level < 0 ? [first] : low };
-  for (let b = first % ENTRANCES || ENTRANCES; b < bays - 1; b += ENTRANCES) if (within(b, REACH) && !(level >= 0 && within(b, STEPS))) low.push(b);
+  for (let b = first % ENTRANCES || ENTRANCES; b < bays - 1; b += ENTRANCES) if (within(b, reach) && !(level >= 0 && within(b, STEPS))) low.push(b);
   return { door: level + 1, low };
+}
+
+/** `grounded: 2` for all houses of a table that get their doors from extrude.js: the doors stand on the real ground in front of them, also on a slope. */
+export function groundAll(looks) {
+  for (const look of Object.values(looks)) if ((look.style === LAMELLA || look.style === MODERN) && !look.slab && !look.row && !look.terrace && !look.wells) look.grounded = 2;
+}
+
+/** The bay of a wide entrance, from 1: the nearest to `door` with a few steps at most, or else the one with the fewest. */
+export function levelBay(door, bays, rise, clear) {
+  const cost = (b) => (rise(b) > STEPS[0] && rise(b) < STEPS[1] ? 0 : Math.abs(rise(b))) + Math.abs(b + 1 - door) / 1000;
+  const free = Array.from({ length: Math.min(bays, LAST) - 2 }, (_, i) => i + 1).filter(clear);
+  return free.length ? free.reduce((p, q) => (cost(q) < cost(p) ? q : p)) + 1 : door;
 }
 
 /** Such a door, at `u` metres along the wall and `y` above the ground floor: the shader's own, on a piece of wall just before the real one. */
