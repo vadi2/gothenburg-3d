@@ -209,7 +209,7 @@ export default {
     drawSlipway(structure, ground, river, river - 0.45);
     drawOldSlope(structure, bar, ground);
     ctx.addCollider(Float64Array.from(BEAM_RING), 'sunk'); // low: the camera sees over it
-    for (const [items, r] of [[KERB_ITEMS, 0.18], [FENCE_ITEMS, 0.03], [POST_ITEMS, POST_RADIUS], ...SLOPE_BARS.map(([r, items]) => [items, r])]) ctx.posts.push({ kind: 'fence', items, shade: [], parts: ({ half: [x, z] }) => [[-x, -z, x, z, r]] });
+    for (const [items, r] of [[KERB_ITEMS, 0.18], [FENCE_ITEMS, 0.03], [POST_ITEMS, POST_RADIUS], ...SLOPE_BARS]) ctx.posts.push({ kind: 'fence', items, shade: [], parts: ({ half: [x, z] }) => [[-x, -z, x, z, r]] });
     drawEdges(shore, structure, chains, granitePosts, tubePosts, COPING, (x, z) => !!deckAt(x, z) || platforms.at(x, z) !== null || holeAt(x, z) !== null || byShed(x, z) || inCorner(x, z));
     const low = lowWater(ground(EDGE[0], EDGE[1] - 1));
     drawCorner(structure, ground, low, low - 0.45);
@@ -1303,7 +1303,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
     const k = o ? 1 + e.nx * o.nx + e.nz * o.nz : 0;
     return k > 0.35 ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz];
   };
-  const walled = (e) => e.side !== 'slope' && e.side !== 'bank' && e.side !== 'stones' && (e.edge === 'parapet' || e.edge === 'quay' || (e.p.quay && e.g <= 4));
+  const walled = (e) => !['slope', 'bank', 'stones'].includes(e.side) && (e.edge === 'parapet' || e.edge === 'quay' || (e.p.quay && e.g <= 4));
   let run = 0;
   for (const [i, e] of all.entries()) {
     if (!e.p.low) continue;

@@ -3,7 +3,7 @@
 // photo of 2025 (0.05 m a pixel), the rest off a photo (docs/reference/lindholmen-dock-slipway.md); the height of the beam is the city's survey's.
 // How far apart the rails lie, how high the stumps stand and the size of the stones are guesses.
 import { pointInRing } from '../core/geo.js';
-import { noBerthHere, onOldSlope } from './eriksberg-slipway.js';
+import { atSlopeTop, noBerthHere, onOldSlope } from './eriksberg-slipway.js';
 
 const TOP = 0.05, ROW = 1.2, RAIL = 0.11, PIECE = 4.2;           // m: above the ground; from rail to rail; a rail's width; pieces small enough to follow the ground
 const BEAM = { wide: 1.2, high: 0.7, under: 0.2, block: 3.2 };   // it rests on blocks so far apart, and one sees under it
@@ -25,7 +25,7 @@ const STONES = [[-1976.5, -1958], [-1950.1, -1922.5], [-1915.9, -1893.3], [-1881
 const AROUND = at([-1918.7, -387.2], [-1904.2, -386.4], [-1904.2, -378.6], [-1896.2, -378.6], [-1891.7, -420.8], [-1914.6, -422.4], [-1915.2, -421.2]).flat();
 
 /** Is this spot on a slipway, here or at Eriksberg? No invented beds, trees or grass there, and the walls round it are drawn here. */
-export const onSlipway = (x, z) => (x > -1919 && x < -1891 && z > 378 && z < 423 && pointInRing(x, z, AROUND)) || onOldSlope(x, z);
+export const onSlipway = (x, z) => (x > -1919 && x < -1891 && z > 378 && z < 423 && pointInRing(x, z, AROUND)) || onOldSlope(x, z) || atSlopeTop(x, z);
 /** Do loose stones lie on the shore here (the middle of a piece of it)? */
 export const stonesAt = (x, z) => z > 426 && z < 484 && STONES.some(([a, b]) => x > a && x < b);
 /** Nobody moors by the stones or among the stumps. */

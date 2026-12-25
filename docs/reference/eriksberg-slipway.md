@@ -13,4 +13,4 @@ No photo from street level was found. `src/bridges/eriksberg-slipway.js`; camera
   5.5 m apart: from above one sees little more than their shadows, the same in all four years. How high they are and what is on them is not known (a: 1.5 m, plain grey).
 - **East of the pier** a pocket of grass with two bushes, which ends in loose boulders at the water, no quay wall.
 
-In the game the streets lie 1.55 m above the water, not 2.8 m: all heights are scaled by 0.56.
+In the game the quays lie 1.55 m above the water, not 2.8 m: the depths of the slope are roughly 0.56 of the real ones.
