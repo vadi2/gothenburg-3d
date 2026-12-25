@@ -60,8 +60,11 @@ vec3 airShade() {
   float share = smoothstep( 22.0, 75.0, cameraPosition.y + vAirWay.y ) * airDry() * mix( 1.0, 0.45, smoothstep( 1.0, 3.2, vFogDepth / fogFar ) );
   return ( 1.0 - vec3( 0.2, 0.15, 0.1 ) * share ) * lookDown( -vAirWay.y / max( vFogDepth, 1.0 ), airAloft() );
 }
-// From up there the land is never quite lost, until it ends.
-float airMost() { return 1.0 - 0.18 * airAloft() * ( 1.0 - smoothstep( 2600.0, 4800.0, vFogDepth ) ); }`);
+// The land is never quite lost in dry air, until it ends: beyond the reach of the fog stand the plain houses of sky-far-city.js.
+float airMost() {
+  float street = OPEN * ( 1.0 - smoothstep( 1600.0, 6000.0, vFogDepth ) ), aloft = 0.18 * ( 1.0 - smoothstep( 2600.0, 4800.0, vFogDepth ) );
+  return 1.0 - mix( street, aloft, smoothstep( 80.0, 380.0, cameraPosition.y ) ) * airDry();
+}`.replace('OPEN', '0.4'));
 // The colour of the horizon as light, for panes that mirror it. `without`: what they mirror in a scene without fog.
 ShaderChunk.fog_pars_fragment += `
 vec3 airMirrored( vec3 way, vec3 without ) {
