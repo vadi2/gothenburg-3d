@@ -77,6 +77,7 @@ python3 -I pipeline/grave_quarters.py data-raw public/data # which quarters of t
 python3 -I pipeline/gardens.py public/data                   # the yard of Öster om Heden, the square and beds round the mirror pool
 python3 -I pipeline/court_lawns.py public/data               # lawns and trees in the courts of Kvillebäcken and Pennygången
 python3 -I pipeline/atrium_gardens.py public/data           # gardens in the atrium homes of Högsbohöjd
+python3 -I pipeline/hotel_yards.py public/data              # lawns in and beside Hotel Heden
 python3 -I pipeline/square_shelters.py public/data           # no grass under the shelters on squares
 python3 -I pipeline/car_park_ground.py data-raw public/data  # the asphalt of car parks; needs the layer infrastructure, and runs after all that changes houses, lawns, roads
 python3 -I pipeline/asphalt_yards.py public/data            # yards of asphalt that no map outlines; always after car_park_ground.py

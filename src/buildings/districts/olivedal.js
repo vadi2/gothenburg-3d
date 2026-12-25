@@ -47,8 +47,7 @@ const HOUSES = [
   [-920, 1596, 'ol1971'], [-883, 1560, 'ol1981'],
   // Block 14, Bergslänten, 1899 to 1904: rendered fronts up the hill, lower than those on Linnégatan.
   [-938, 1389, 'olPlaster'], [-946, 1417, 'olPlaster'], [-949, 1442, 'olPlaster'], [-951, 1460, 'olPlaster'], [-948, 1482, 'olPlaster'],
-  // Block 7, Smugglaren: one outline for the whole block, 1902 to 1910 but for its west side.
-  [-1036, 1559, 'olYellow'],
+  // Block 7, Smugglaren, is in majorna-slopes.js.
   // Block 3, Hejderidaren: Prinsgatan 1909, pale yellow brick; Nordhemsgatan and Övre Djupedalsgatan, 1901 to 1911, brick and plaster in turn; the yard houses.
   [-1010, 1227, 'olPrinsgatan'], [-1043, 1234, 'olPrinsgatan'], [-978, 1260, 'olMixDark'], [-974, 1282, 'olPlaster'], [-970, 1303, 'olBrick'], [-967, 1326, 'olMixGrey'],
   [-963, 1351, 'olPlaster'], [-977, 1357, 'olBrick'], [-991, 1350, 'olPaleRoof'], [-1010, 1356, 'olPlaster'], [-1039, 1352, 'olBrick'], [-1014, 1246, 'olYard'],
