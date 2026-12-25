@@ -25,17 +25,19 @@ A landshövdingehus of 1929 (w), "the only one in the area that never got added 
 
 ## The block between Kilsgatan and Kämpegatan (395,-784)
 On the map this is two outlines: a northern one round (402,-816), and a southern one that takes in everything along Kilsgatan (25065 in this build). **The game draws one white office over both**
-(`Kilsgatan 4` in `src/features/landmarks/gullbergsvass.js`), with ribbons of glass, white blinds and one flat roof. That white house is real, but it is only the northern one. The southern outline is **four houses**, seen from its west corner to the north and then along the south front:
+(`Kilsgatan 4` in `src/features/landmarks/gullbergsvass.js`), with ribbons of glass, white blinds and one flat roof. That white house is real, but it is only the northern one.
+**The photos are older than the plan's text: the strip along the south is gone.** The house of the 1970s on it was pulled down, done in the first quarter of 2024 (w); by the plan's property map the strip runs from the west corner to Kämpegatan, and there was a car park in the block too (w), probably behind number 10 (a).
+A house of 5 to 18 floors is planned there (w); whether it has been begun is not known. So of what follows, **build 1 and 2; 3 and 4 only say what stood on the cleared strip**:
 
-1. **A blind hall at the corner** (front 26 m from the map, 386,-740 to 372,-762): plain dark brown brick without windows, a flat roof with an edge of green sheet, a door under a small flat canopy.
-   Beside its neighbour one upright strip of ribbed grey sheet, about 4 m wide (a), with a window on each of two floors and steel doors below. The eaves are a little above the brick cornice of the next house.
-2. **Kilsgatan 10** (front 20.6 m from the map, 372,-763 to 360,-780), 1888 (w), to be kept (w): **red brick, three floors, seven windows on each** under flat arches, in the middle of the ground floor a tall glazed door instead of a window;
+1. **Kilsgatan 10** (front 20.6 m from the map, 372,-763 to 360,-780), 1888 (w), to be kept (w): **red brick, three floors, seven windows on each** under flat arches, in the middle of the ground floor a tall glazed door instead of a window;
    bands and a deep cornice laid as patterns in the brick; a foot of pale limestone (w). Above it a steep mansard of **pale green sheet with dormers, singly at the ends and in pairs between them**, put on in 1988 (w); ridge 18.2 m above the plan's zero (w).
    **Rounded dark blue awnings over nearly all windows** are what one sees first. Round its yard it is a horseshoe (w), with red brick, climbers and a glazed top.
-3. **A dark grey office** (355,-797 to 341,-808, a): a pale ground floor with a garage door, four floors of dark grey boards or panels, each with one band of windows, and a glazed top floor set back under a thin dark roof that sticks out far; its side towards number 10 is
+2. **A dark grey office** (355,-797 to 341,-808, a): a pale ground floor with a garage door, four floors of dark grey boards or panels, each with one band of windows, and a glazed top floor set back under a thin dark roof that sticks out far; its side towards number 10 is
    blind and white. After it the white one, with the same kind of roof. In the game this front is white too.
-4. **The long house on the south front** (395,-739 to 446,-774, 62 m from the map), three floors: **orange-brown brick**, a white band with a sun screen over the windows of each floor, thin wide roof edge. The ground floor is tall panes of glass between brick piers, some with pale green curtains or film.
-   A building of the 1970s in this block is to be torn down (w); which one the text does not say by address, and whether it has happened is not known.
+3. **Gone: a blind hall at the corner** (front 26 m from the map, 386,-740 to 372,-762): plain dark brown brick without windows, a flat roof with an edge of green sheet, a door under a small flat canopy.
+   Beside its neighbour one upright strip of ribbed grey sheet, about 4 m wide (a), with a window on each of two floors and steel doors below. The eaves are a little above the brick cornice of the next house.
+4. **Gone: the long house on the south front** (395,-739 to 446,-774, 62 m from the map), three floors: **orange-brown brick**, a white band with a sun screen over the windows of each floor, thin wide roof edge. The ground floor is tall panes of glass between brick piers, some with pale green curtains or film.
+   It and the hall were most likely one building (a).
 
 **The street before it.** Between the house and the bridge ramp of Mårten Krakowgatan: a narrow lane, a row of grey steel hoops with bicycles, a black asphalt cycle path with white dashes, and **a retaining wall of pale concrete** about 1.5 m high (a), rising towards the west. The game has wall and road, but no cycle path or bicycle stands at the foot of the house.
 **Kämpegatan** on the east side: the brown brick block opposite with even rows of small windows in pale stone frames is right in the game.

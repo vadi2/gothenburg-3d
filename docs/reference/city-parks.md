@@ -25,18 +25,18 @@ From the colour photos in [parks-report] (taken in autumn, by the leaves; report
 - **Paths are smooth asphalt or fine grey gravel, 2.5–3 m wide (a), nearly always without kerbs**, the grass right up to them, leaves collected along both edges. They wind, and fork in soft triangles.
 - **Lamps**: a black or grey post, about 4 m (a), with one white globe; in Kungsparken a black post with a lantern that widens upwards.
 - Ivy or shoots clothe the foot of many limes: a green pillar up to 2–4 m instead of a trunk.
-- Birches are the exception: the text names them only by Vasakyrkan and in Fogelbergsparken among the parks counted here.
+- Birches are few: of the parks in the table the text names them only by Vasakyrkan, in Fogelbergsparken and, late in the list, in Renströmsparken.
 
 | Park | Kinds (w) | Trunks (w) | In the game (median) |
 |---|---|---|---|
-| Kungsparken | elm, beech, lime, horse chestnut, oak, maple, ash, alder; conifers and beeches in groups; false acacia | 50–100 cm | 73 cm, right (west part) |
+| Kungsparken | elm, beech, lime, horse chestnut, oak, maple, ash, alder, willow; conifers and beeches in groups; false acacia | 50–100 cm | 73 cm, right (west part) |
 | Haga Kyrkoplan | elm, horse chestnut, maple, ash, beech, lime, whitebeam | 50–80 cm, the thickest 1.6 m | **37 cm, too thin** |
 | Vasaparken | beech, elm, maple, lime; black pine, Scots pine and spruce in small groups; laburnum | | 65 cm |
 | Molinsparken | elm, maple, horse chestnut, lime | | 48 cm |
 | Vasakyrkan | horse chestnut, birch, lime, maple, elm, hawthorn | | 50 cm |
 | Fogelbergsparken | black pine, ash, maple, oak, birch; cherries in the south | mostly thin | 41 cm |
-| Renströmsparken, west | elm most of all, ash, lime, oak, maple; big rhododendrons | 50–80 cm, some 1 m | **39 cm, too thin**; 15 birches of 94 |
-| Johannebergs landeri | limes, beeches and ash north of the house; ash and horse chestnut to the east | limes 40–50 cm, the wood round it 50–80 | 57 cm, but **19 birches of 35** |
+| Renströmsparken, west | elm most of all; lime, ash, oak, maple, birch, willow, alder; big rhododendrons | 50–80 cm, some 1 m | **39 cm, too thin** |
+| Johannebergs landeri | limes, beeches and ash north of the house; ash and horse chestnut to the east | limes 40–50 cm; the wood on the hill to the west 50–70; elms and limes on the slope in the south 50–80, twelve of the trees there over 1 m | 57 cm, but **19 birches of 35** |
 | Stora Katrinelund, the hill | lime, ash, oak, horse chestnut | | 49 cm, but **25 birches of 123** |
 
 ## Stora Katrinelund (manor 1278,331)
@@ -51,7 +51,7 @@ From the colour photos in [parks-report] (taken in autumn, by the leaves; report
 Hidden on a hill between tall houses; neglected and wild (w). *Real*:
 - An asphalt path `#92909d` runs from one Fogelbergsgatan to the other between **old black iron fences** `#34352f`: upright bars with points, about 1 m (a), rusty, some bent, an open gate. Thick shrubs hang over them on the east side.
 - West of the path **bare rounded rock** `#7a766a`, **sand** `#aca4a2` and gravel `#928d8a` with worn grass between, thin self-sown oaks, birches and maples, a fallen trunk to climb on, a sandbox.
-- On the highest rock in the east **a square lookout tower of rough natural stone** `#4f545a`, with graffiti, a railing of two iron bars on top, and the rest of an old wall beside it.
+- On the highest rock in the east **a small square lookout tower of rough natural stone** `#4f545a` (w: "vattentorn/utsiktstorn"), with graffiti, a railing of two iron bars on top, and the rest of an old wall beside it.
 - A long steep stone stair with a cast-iron railing down to Nedre Fogelbergsgatan, and old stairs to the houses on Viktoriagatan (w). Lamps: grey posts with white globes.
 
 *Game*: **light grey wire-mesh fences on steel tubes** along a pale path (still so on df8c4ac4f), green lawn with tall grass, big white birches (61 of the 148 trees), black lantern lamps; no bare rock or sand, although the map has the whole hill as rock; no tower.
@@ -64,8 +64,8 @@ Hidden on a hill between tall houses; neglected and wild (w). *Real*:
 *Game*: walls of pale grey upright planks (T23 has that already), no terrace edge with posts, one round tree.
 
 ## Vasagatan's avenue
-*Real*: two rows of old limes, trunks nearly black `#141011`, lumpy, bare up to 4–5 m (a), a closed roof above. Between them **two lanes of dark asphalt `#4a494f` for walking and cycling with a line of setts down the middle**, whole fields of setts at every crossing, low kerbs; under the trees brown earth and gravel, not lawn, with leaves; granite bollards.
-*Game*: two rows are there, but with gaps, and the crowns do not meet; the walk is **pale grey with a painted white line and symbols**, slabs and setts beside it instead of earth and leaves, no bollards at the trees. (Part of the difference in tone is light: the photo is taken in shade against the sun.)
+*Real*: two rows of old limes, trunks nearly black `#141011`, lumpy, bare up to 4–5 m (a), a closed roof above. Between them **two lanes of dark asphalt `#4a494f` for walking and cycling with a line of setts down the middle**, whole fields of setts at every crossing, low kerbs; under the trees gravel, bare earth and worn grass with leaves; granite bollards.
+*Game*: two rows are there, but with gaps, and the crowns do not meet; the walk is **pale grey with a painted white line and symbols**, slabs and setts beside it instead of gravel, earth and worn grass, no bollards at the trees. (Part of the difference in tone is light: the photo is taken in shade against the sun.)
 
 ## Haga Kyrkoplan
 *Real*: south of the church **a wide plan of pale grey gravel** `#908a8e` that flows into the paths `#9d9ca2` without any edge, clipped hedges at its rim, beds of tall ornamental grass and orange flowers, white globe lamps. Two very tall old trees stand close to the church's south wall; four old horse chestnuts line the way up to it from the north (w).
@@ -83,7 +83,7 @@ Hidden on a hill between tall houses; neglected and wild (w). *Real*:
 
 ## The others, shortly
 - **Kungsparken**: open lawn under oaks and elms with wide crowns; a dark asphalt path `#4d4e53` a few metres from the moat; low spreading bushes and hedges only towards Parkgatan and the water.
-- **Nya Allén**: rows of limes on strips of grass, the crowns `#43511e` in shade, `#858e71` where the sun shines through; the road worn pale grey `#888689`.
-- **Vasaparken**: reddish asphalt `#6a6176`, lawns that rise to a wood, a trunk wrapped in ivy, a low stone wall; shrubs only along the street.
+- **Nya Allén**: rows of limes on strips of grass, **mostly young, trunks 20–30 cm** (w), the crowns `#43511e` in shade, `#858e71` where the sun shines through; the road worn pale grey `#888689`.
+- **Vasaparken**: reddish asphalt `#6a6176`, lawns that rise to a wood, a trunk wrapped in shoots, long dark benches before a clipped hedge; a stone wall towards the west (w); shrubs only along the street.
 - **Örgryte's old churchyard**: graves close together, slabs, broken columns and low cast-iron fences round family graves, under birches and elms; a path of setts. A row of limes outside the wall (w).
 - **Slottsskogen in November**: orange and rust-brown oaks and beeches round a lawn that is still green, leaves so thick that they hide the ground.
