@@ -57,6 +57,7 @@ function beside(ctx, p) {
 
 /**
  * Generator: pauses often. add: see placePlots(); doors: a Grid of [x, z]; post(x, z, r): does a lamp, a trunk or a parked car stand there? onTrack(x, z): is it within 2 m of the middle of a track?
+ * `look` of a district: { tall, luck } of its rows, where they are known (traced-fences.js).
  * Leaves out what a street, a path, a house or a thing of the game stands in the way of. Returns (x, z) => true where the survey is in use.
  */
 export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
@@ -89,7 +90,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
   };
   for (const [kind, looks] of Object.entries(ORDER)) {
     const corners = new Grid(4);
-    for (const [look, row] of edges.flatMap((d) => looks.flatMap((name) => d[name].map((line) => [name, line])))) {
+    for (const [look, row, given] of edges.flatMap((d) => looks.flatMap((name) => d[name].map((line) => [name, line, d.look])))) {
       const h = kind === 'wall' ? row[0] / 10 : 0, at = flatToXZArray(h ? row.slice(1) : row), p = beside(ctx, at), mine = []; // m, how high a wall stands
       let luck = hash(at[0], at[1], 41);
       for (let i = 0; i < at.length; i += 2) luck = corners.near(at[i], at[i + 1], MEET).find((c) => Math.hypot(c.x - at[i], c.z - at[i + 1]) < MEET)?.luck ?? luck;
@@ -125,7 +126,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
           if (from !== null && (!on || under !== up || (n - from + 1) * step > LONGEST)) {
             const m = ((from + n) / 2) * step, len = (n - from) * step;
             if (len >= Math.min(SHORTEST, L)) {
-              Object.assign(add(ax + dx * m, az + dz * m, dx, dz, len, look, 'survey', luck, high), h ? { tall: h, rough } : { up }, line && { line });
+              Object.assign(add(ax + dx * m, az + dz * m, dx, dz, len, look, 'survey', luck, high), h ? { tall: h, rough } : { up }, line && { line }, given);
               if (line) line.cut -= len;
               for (let a = from; a <= n; a += 0.25) mine.push([ax + dx * a * step, az + dz * a * step, h, dx, dz]);
             }
