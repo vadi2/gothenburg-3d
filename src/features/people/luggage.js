@@ -33,7 +33,7 @@ function suitcase() {
 }
 
 export function chooseCase(p) {
-  return { x: 0, z: 0, dye: new THREE.Color(SHELLS[(((p.seed * 31.1) % 1) * SHELLS.length) | 0]), stand: 0, ground: null };
+  return { x: 0, z: 0, off: 0, dye: new THREE.Color(SHELLS[(((p.seed * 31.1) % 1) * SHELLS.length) | 0]), stand: 0, ground: null };
 }
 
 export function createLuggage(ctx, night) {
@@ -50,15 +50,19 @@ export function createLuggage(ctx, night) {
       c.stand += Math.max(-dt * 1.8, Math.min(dt * 1.8, (g.v < 0.25 ? 1 : 0) - c.stand));
       const t = c.stand * c.stand * (3 - 2 * c.stand), mix = (i) => (HAND.pull[i] + (HAND.stand[i] - HAND.pull[i]) * t) * p.size;
       const side = HAND.x * p.size, hand = mix(1), hx = x + Math.cos(h) * side + Math.sin(h) * hand, hz = z - Math.sin(h) * side + Math.cos(h) * hand;
-      // In a turn it trails: the wheels roll to where the hand is, and do not swing out through the wall behind. One that stands is parallel to its owner.
-      let off = c.ground === null ? 0 : Math.atan2(hx - c.x, hz - c.z) - h;
-      off = Math.max(-SWING, Math.min(SWING, off - Math.round(off / (2 * Math.PI)) * 2 * Math.PI)) * (1 - t);
       const long = (LONG[0] + (LONG[1] - LONG[0]) * t) * p.size;
-      let a = c.tilt ?? 0.6;
-      if (t < 0.5) {
-        const far = long * Math.sin(a) + SPACE, free = (u) => { const i = hx - Math.sin(u) * far, j = hz - Math.cos(u) * far, l = Math.cos(u) * SPACE, w = Math.sin(u) * SPACE; return !solid(i + l, j - w) && !solid(i - l, j + w); };
-        off += DODGE.find((v) => free(h + off + v)) ?? 0;
+      let a = c.tilt ?? 0.6, off = c.ground === null ? 0 : c.off;
+      if (t >= 0.5) off -= Math.max(-dt * 3, Math.min(dt * 3, off)); // one that stands is parallel to its owner
+      else {
+        // In a turn it trails: the wheels roll to where the hand is, and do not swing out through the wall behind.
+        if (c.ground !== null) { const u = Math.atan2(hx - c.x, hz - c.z) - h; off = Math.max(-SWING, Math.min(SWING, u - Math.round(u / (2 * Math.PI)) * 2 * Math.PI)); }
+        const far = long * Math.sin(a) + SPACE, free = (v) => { const u = h + off + v, i = hx - Math.sin(u) * far, j = hz - Math.cos(u) * far, l = Math.cos(u) * SPACE, w = Math.sin(u) * SPACE; return !solid(i + l, j - w) && !solid(i - l, j + w); };
+        let out = DODGE.find(free) ?? 0;
+        if (out) for (let k = 0, wall = 0; k < 5; k++) { const v = (wall + out) / 2; if (free(v)) out = v; else wall = v; } // just past it: with whole steps the case shakes
+        off += out;
+        if (c.ground !== null) off = Math.max(c.off - dt * 6, Math.min(c.off + dt * 6, off)); // whoever sets off beside a wall
       }
+      c.off = off;
       const way = h + off, sin = Math.sin(way), cos = Math.cos(way);
       const at = (ahead) => [hx + sin * ahead, hz + cos * ahead];
       const high = ground(...at(-long * Math.sin(a)));
