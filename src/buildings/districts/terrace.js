@@ -12,6 +12,7 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT);
  * { balcony: colour of the front, y: its floor, deep } or { box: colour, roof, h, deep, door: colour of the garage door, canopy: how much further its roof runs }.
  * A box with `win` and `y` has a window instead of the garage door. `off`: how far out from the wall a box stands (a shed in the garden), or how
  * far behind it a window lies (below 0, in the wall behind a terrace). Without `door` and `roof` a box is a fence. `alike` homes are not mirrored; a part with `once` is only on the first one of a wall.
+ * { porch: colour, y, deep } is a roof of sheet on white posts along the front, `y` its edge at the wall, 0.2 m lower at the posts.
  * Instead of `fronts` a look can have `homes`, [{ line: [x0, y0, x1, y1], parts }], for homes that have to meet something else, as the terraces on the roof: the front of
  * each in metres east and north, in the way the wall runs, the house on the left; a wall takes the parts that lie on it.
  * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. Returns where the doors are, in metres along it; `solid` gets
@@ -56,6 +57,15 @@ export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, 
         paint(p.balcony); flat(u0, u1, p.y - 0.05, p.y + 0.95, p.deep + 0.03); side(u0, p.y, p.y + 0.95, 0, p.deep, -1); side(u1, p.y, p.y + 0.95, 0, p.deep, 1);
         t.setNormal(-nx, 0, -nz); P(u1, p.y, p.deep + 0.01); P(u0, p.y, p.deep + 0.01); P(u0, p.y + 0.95, p.deep + 0.01); P(u1, p.y + 0.95, p.deep + 0.01); t.quad();
         side(u0 + 0.02, p.y, p.y + 0.95, 0, p.deep, 1); side(u1 - 0.02, p.y, p.y + 0.95, 0, p.deep, -1);
+      } else if (p.porch) {
+        const out = p.deep - 0.15, posts = Math.max(1, Math.round((u1 - u0) / 3.5)), slope = Math.hypot(0.2, p.deep);
+        paint(p.porch);
+        for (const [y, s] of [[p.y, 1], [p.y - 0.12, -1]]) {
+          t.setNormal((nx * 0.2 * s) / slope, (p.deep * s) / slope, (nz * 0.2 * s) / slope);
+          const [a, b] = s > 0 ? [u0, u1] : [u1, u0]; P(a, y - 0.2, p.deep); P(b, y - 0.2, p.deep); P(b, y, 0); P(a, y, 0); t.quad();
+        }
+        paint(d.white); slab(u0, u1, p.y - 0.34, p.y - 0.2, p.deep, p.deep - 0.06);
+        for (let j = 0; j <= posts; j++) { const u = u0 + 0.06 + ((u1 - u0 - 0.12) * j) / posts; flat(u - 0.06, u + 0.06, low(u), p.y - 0.3, out + 0.06); flat(u - 0.06, u + 0.06, low(u), p.y - 0.3, out - 0.06, -1); side(u - 0.06, low(u), p.y - 0.3, out - 0.06, out + 0.06, -1); side(u + 0.06, low(u), p.y - 0.3, out - 0.06, out + 0.06, 1); }
       } else if (p.box) {
         const foot = bottom - base, off = p.off ?? 0, out = off + p.deep, reach = p.canopy ?? 0, [r0, r1] = i % 2 ? [u0, u1 + reach] : [u0 - reach, u1];
         paint(p.box, 0); flat(u0, u1, foot, p.h, out); side(u0, foot, p.h, off, out, -1); side(u1, foot, p.h, off, out, 1);
