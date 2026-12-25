@@ -1,5 +1,5 @@
 // Solar panels read off the aerial photo (src/buildings/panels.js, districts/solar-west.js and grimmered-solar.js): a field lies on one slope, every line of the list
-// still finds its house, and every house in the list gets its panels in the game. Without a browser, in a few seconds.
+// still finds its house, and every house in the list gets its panels in the game. And the steps at doors on a slope. Without a browser, in a few seconds.
 // Usage: node tests/solar-panels.mjs
 import { readFileSync } from 'node:fs';
 import { gabledRoof, houseFrame } from '../src/buildings/gables.js';
@@ -58,4 +58,11 @@ check(!off.length, `every field lies within its house ${off.join(' ')}`);
 const corner = (b) => extruder.build({ THREE, heightAt: () => 0, stats: {} }, [b], new Map(), []).tiles.reduce((sum, o) => sum + o.position.length / 3, 0);
 const bare = found.filter((b) => corner(b) - corner({ ...b, solar: undefined }) < 4 * b.solar.split(' ').length);
 check(!bare.length, `every field is drawn ${bare.map(at).join(' ')}`);
+// A slope has hollows: with `dips` the steps at a door follow the ground under it, not a line between the corners of the wall.
+const steps = (b) => {
+  const heightAt = (x, z) => (b.r[0].some((v, i, r) => i % 2 === 0 && Math.hypot(v / 10 - x, -r[i + 1] / 10 - z) < 0.5) ? 0 : -1);
+  return extruder.build({ THREE, heightAt, stats: {} }, [b], new Map(), []).doorsteps.length;
+};
+const villas = buildings.filter((b) => b.dips && b.c === 'detached').slice(0, 50);
+check(villas.some(steps) && !villas.some((b) => steps({ ...b, dips: undefined })), 'a door over a hollow between two corners gets steps');
 process.exit(bad ? 1 : 0);

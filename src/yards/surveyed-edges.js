@@ -50,7 +50,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
   const within = (grid, x, z, r) => grid.near(x, z, r).some((q) => Math.hypot(q[0] - x, q[1] - z) < r);
   const outside = new Map();
   /** Where one stands before a door: OUT away from the walls round it. */
-  const before = (door) => {
+  const inFront = (door) => {
     if (!outside.has(door)) {
       let dx = 0, dz = 0;
       for (const [a, b] of ROUND) if (!ctx.blockedAt(door[0] + a, door[1] + b)) { dx += a; dz += b; }
@@ -61,7 +61,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
   };
   const atDoor = (x, z, half) => doors.near(x, z, 3).some((d) => {
     if (Math.hypot(d[0] - x, d[1] - z) < 1.35 + half) return true;
-    const [fx, fz] = before(d);
+    const [fx, fz] = inFront(d);
     return Math.hypot(fx - x, fz - z) < 1 + half;
   });
   const onDeck = (x, z) => byPlanks(x, z, 1) || (ctx.terraceAt && ROUND.some(([dx, dz]) => ctx.terraceAt(x + dx, z + dz))); // a landmark with a floor of its own draws its own railings; the planks at Lindholmen's dock are newer than the survey
