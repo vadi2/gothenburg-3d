@@ -173,7 +173,7 @@ export function* openGates(villas, rows, taken, doors) {
         });
       }
       // Free are only spots on what was cut out: another hedge or fence close by keeps its own, and each new end gets one.
-      const left = near.near(gx, gz, LONGEST).filter((r) => r.len), on = ([qx, qz]) => left.some((r) => { const dx = Math.sin(r.rot), dz = Math.cos(r.rot); return Math.abs((qx - r.x) * dx + (qz - r.z) * dz) <= r.len / 2 && Math.abs((qx - r.x) * dz - (qz - r.z) * dx) < 0.1; });
+      const left = near.near(gx, gz, LONGEST).filter((r) => r.len), on = (q) => left.some((r) => spotOf(q, r));
       for (const q of taken.near(gx, gz, half)) if (Math.hypot(q[0] - gx, q[1] - gz) < half && !on(q)) q[0] = Infinity;
       for (const q of ends) taken.insert(q, q[0], q[1], q[0], q[1]);
       return true;
@@ -182,6 +182,12 @@ export function* openGates(villas, rows, taken, doors) {
   }
   dropStubs(rows, near, doors, taken);
   for (let i = rows.length; i--;) if (!rows[i].len) rows.splice(i, 1);
+}
+
+/** Is this one of the spots of a row? */
+function spotOf([x, z], r) {
+  const dx = Math.sin(r.rot), dz = Math.cos(r.rot);
+  return Math.abs((x - r.x) * dx + (z - r.z) * dz) <= r.len / 2 + 0.01 && Math.abs((x - r.x) * dz - (z - r.z) * dx) < 0.1;
 }
 
 /** Does an end of one row lie on the other? */
@@ -203,12 +209,11 @@ function dropStubs(rows, near, doors, taken) {
     for (let i = 0; i < run.length && long < ALONE; i++) for (const q of near.near(run[i].x, run[i].z, LONGEST)) {
       if (!q.len || run.includes(q) || !joined(run[i], q)) continue;
       run.push(q);
-      long += q.line ? q.len : Infinity; // a hedge or a wall holds it
+      long += q.line ? q.len : Infinity; // anything but a surveyed fence holds it
     }
     if (long >= ALONE || !run.some(byDoor)) continue;
     for (const r of run) {
-      const half = r.len / 2 + 0.1; // a gate stands only between two spots that are taken: see gardens.js
-      for (const q of taken.near(r.x, r.z, half)) if (q[2] === r.kind && Math.hypot(q[0] - r.x, q[1] - r.z) < half) q[0] = Infinity;
+      for (const q of taken.near(r.x, r.z, r.len / 2 + 0.1)) if (q[2] === r.kind && spotOf(q, r)) q[0] = Infinity; // a gate stands only between two spots that are taken: see gardens.js
       r.len = 0;
     }
   }
