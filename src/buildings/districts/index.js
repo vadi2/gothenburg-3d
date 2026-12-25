@@ -51,6 +51,7 @@ import * as hogsbo from './hogsbo.js';
 import * as beyondHogsbo from './beyond-hogsbo.js';
 import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
+import * as harlanda from './harlanda.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as majornaSlopes from './majorna-slopes.js';
@@ -198,6 +199,7 @@ const DISTRICTS = [
   vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
   easternEstates, // beyond the map, in a list of their own
+  harlanda,
   kalltorp,
   karlJohanstorget,
   majornaSlopes,
