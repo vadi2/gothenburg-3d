@@ -8,8 +8,8 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna and
 - Lawn, gravel or paved: the city's aerial photo of 2025, taken before the leaves came out. Green is lawn. Grey in the sun stays paved. The rest is gravel.
 
 - Outside the yards the game knows paved ground only every 32 m. Where the photo shows grass on ground that would be drawn as paving, a strip of grass
-  lies there (about 435 strips, 6.3 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
-  drawn as grass, asphalt does (46 pieces, 8.9 ha: the field and the car parks on Heden, Ullevi's forecourt, the oval by Burgården, the bus yard at
+  lies there (about 420 strips, 6.2 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
+  drawn as grass, asphalt does (45 pieces, 9.0 ha: the field and the car parks on Heden, Ullevi's forecourt, the oval by Burgården, the bus yard at
   Drottningtorget, the ground round Karlatornet). Not in Team B's districts. The strips add no trees of their own: those stand
   where the photo shows crowns. The hedges, shrubs and sheds the game invents round houses everywhere may stand on them (60 rows of plants do).
 
@@ -19,8 +19,8 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna and
   Left out: lines more than 25 m from a home, and what the game already draws from another source (bridges, highways, quays, cemeteries, preschools, pitches).
   Where the survey shows a yard closed all round, it can't be entered by bike: a dozen small ones, the largest 460 m² at (-943, 1533).
 
-- Building sites and cleared land (`pipeline/building_sites.py`): the map knows where they are, and the game laid them with slabs. 76 areas, 63 ha, in the whole city
-  but Team B's districts, have what the photo shows: grey crushed stone (31 ha: Packhusplatsen, Skeppsbron, Frihamnen), reddish stone (27 ha: Gullbergsvass) or grass (5 ha). Steep ground keeps its rock and turf.
+- Building sites and cleared land (`pipeline/building_sites.py`): the map knows where they are, and the game laid them with slabs. 76 areas, 64 ha, in the whole city
+  but Team B's districts, have what the photo shows: grey crushed stone (31 ha: Packhusplatsen, Skeppsbron, Frihamnen), reddish stone (27 ha: Gullbergsvass) or grass (6 ha). Steep ground keeps its rock and turf.
   Scrub looks straw-coloured in the photo, before the leaves came out, and is grass here. The containers, huts and heaps on them are invented, as before.
 
 **Assumed**
