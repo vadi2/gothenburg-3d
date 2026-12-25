@@ -1,8 +1,8 @@
 """Real houses just beyond the edge of the map. In the east Björcksgatan's rows, Torpa and Kålltorp's villas run on, and Rosendal (T56);
 in the south-west Högsbotorp, Högsbohöjd and Grimmered, and south of these the old hospital and the works by the motorway (T57), north of them the rest of Hagen (T39);
-in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo (T72) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
+in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo (T72), the works behind them and Marieholm (T57) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
 
-Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|hagen|north|slattadamm|scholandersgatan]   (defaults: data-raw public/data east)
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|hagen|north|backa|backaeast|slattadamm|scholandersgatan]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 set_heights.py and set_roofs.py treat these houses like all others.
@@ -10,7 +10,7 @@ set_heights.py and set_roofs.py treat these houses like all others.
 build_city.py cuts the city off along a straight line, and beyond it outskirts.js draws every house as a plain box. One can ride on there for a
 kilometre, so the first 900 m east of the line and the first 200 to 720 m in the south-west, 500 to 700 m in the north-west and 170 m in the north get the same houses as the city: outlines from Overture Maps, eaves measured as in
 measure_heights.py, roofs in the colour of the city's aerial photo of 2025. A house across the line is the city's or one of these: see in_city().
-Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, brunnsbo.js and slatta-damm-north.js. outskirts.js leaves out a box where such a house stands.
+Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, brunnsbo.js and slatta-damm-north.js, backa-works.js. outskirts.js leaves out a box where such a house stands.
 """
 import json, pathlib, sys, time
 
@@ -32,6 +32,9 @@ STRIPS = {
     # by Delsjön, south of that strip (T54)
     "southeast": ((3700, -2500, 4760, -200), {"WEST": 151600, "EAST": 153000, "SOUTH": 6395800, "MIDDLE": 6397200, "NORTH": 6398600}),
     "north": ((-860, 2480, 1700, 2712), {"WEST": 146800, "EAST": 149800, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
+    # behind Brunnsbo's works: the shops by the motorway, Backadalen and Backa's southern end (T57), and what lies east of the strip above
+    "backa": ((1000, 2712, 2000, 3130), {"WEST": 148600, "EAST": 150100, "SOUTH": 6401100, "MIDDLE": 6401400, "NORTH": 6401900}),
+    "backaeast": ((1700, 2480, 2000, 2712), {"WEST": 149300, "EAST": 150100, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
     "southwest": ((-4180, -4480, -1600, -3034), {"WEST": 143700, "EAST": 146500, "SOUTH": 6394000, "MIDDLE": 6394900, "NORTH": 6395800}),
     "south": ((-4000, -4860, -1480, -4480), {"WEST": 143800, "EAST": 146700, "SOUTH": 6393700, "MIDDLE": 6394000, "NORTH": 6394400}),
     "hagen": ((-4180, -3034, -3900, -2785), {"WEST": 143700, "EAST": 144400, "SOUTH": 6395400, "MIDDLE": 6395700, "NORTH": 6396100}),
@@ -58,6 +61,10 @@ GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 49
         (-39281, 28565), (-42856, 30982), (-40593, -81), (-40742, 16867), (-44392, 9468), (-33672, 27312), (-35190, 30688), (-42465, 16459), (-32605, 27194),
         (-30896, 27554), (-33874, 29416), (-27498, 27707), (-39065, 26463), (-41883, 16130), (-42392, 15340), (-42186, 9670), (-43781, 9273), (-43109, 5532),
         (-40372, 2243), (-41377, -3873), (-41539, -5286), (-44541, -5933), (-44835, -6769), (-39871, 19929),
+        # behind Brunnsbo's works and at Marieholm: a cleared quay, where a hall of 115 by 110 m stood until 2025, and its two neighbours; the older halls under a new one; huts of a
+        # building site, stacks of timber, containers, gas tanks and a yard where nothing stands
+        (16128, 28642), (14837, 29235), (14594, 28492), (15988, 30169), (15944, 30121), (15952, 29955), (16171, 29821), (11429, 27796), (11099, 27214), (11272, 27198), (12213, 30116), (12225, 30080),
+        (13131, 30346), (18772, 28283), (18651, 28215), (19414, 28643), (19313, 28052), (19274, 27948), (19128, 29568), (19615, 30794), (17789, 27557), (18027, 27917), (16282, 29388), (18466, 26216),
         # south-east: caravans and pitches at the camping ground, car parks, the edge of a ball court, a ski jump, benches by the lake, beds
         (39125, -2275), (39080, -2487), (39566, -2864), (40062, -3062), (39185, -3297), (37612, -3553), (37680, -4321), (37991, -4471), (37655, -4492), (37770, -4503), (37803, -4687), (37796, -4708), (37778, -4711),
         (37781, -4771), (37776, -4833), (37684, -4861), (37680, -4937), (37752, -5027), (37817, -5107), (37649, -5102), (37738, -5180), (37646, -5243), (37729, -5253), (37773, -5337), (42394, -9711), (44841, -12165),
@@ -70,6 +77,8 @@ LOW = {(45652, 18724): 30, (42983, 8781): 85, (45252, 7852): 28, (45123, 7471): 
        (-22725, -47127): 65, (-32611, -48473): 30,
        # north: a canopy of white sheet, two villas
        (10945, 25616): 45, (6926, 25986): 45, (6965, 25731): 45,
+       # behind Brunnsbo's works: a shed by the gas tanks
+       (19364, 30697): 40,
        # north-west: three parking decks, an open steel frame, a gym, and small houses and annexes
        (-42466, 31331): 30, (-43259, 26415): 30, (-41494, 14189): 30, (-40918, 14984): 28, (-35690, 30810): 28, (-43601, 9233): 30, (-41006, 7398): 45,
        (-39620, 30695): 96, (-28513, 28603): 58, (-28573, 28584): 58, (-28639, 28570): 58, (-44060, 28799): 90}
