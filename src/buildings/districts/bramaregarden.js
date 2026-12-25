@@ -12,8 +12,7 @@ export const LOOKS = {
   // Houses that took the place of the old ones round the square in about 1980 and look a little like them.
   kvilleSquare: { style: LAMELLA, plain: 1, walls: ['#ddd7c6', '#d9ceb0'], foot: [3, '#c9c1ae'], roof: 'gabled', tiles: 1, pitch: 0.6 },
   kvilleSlab: { style: LAMELLA, walls: ['#e0dccf'], roof: 'gabled', pitch: 0.5 }, // two long plastered houses of the 1940s
-  porcelain: { style: LAMELLA, plain: 1, tight: 1, walls: ['#b0905c'], brick: 1, roof: 'gabled', tiles: 1, pitch: 0.25 }, // the porcelain factory of 1898, yellow brick
-  kvilleYard: { style: LAMELLA, plain: 1, tight: 1, walls: ['#cfc9bb'], roof: 'flat', fresh: 1 }, // the low house in the largest yard, being built in 2025
+  kvilleLowHouse: { style: LAMELLA, plain: 1, tight: 1, walls: ['#cfc9bb'], roof: 'flat', fresh: 1 }, // the low house in the largest yard, being built in 2025
   hillSchool: { style: LAMELLA, plain: 1, tight: 1, walls: ['#7a4a3a'], brick: 1, roof: 'gabled', tiles: 1, pitch: 0.8, foot: [1.4, '#8f8a80'] }, // 1916, red-brown brick
   // Six blocks of eleven floors, 1958: yellow-brown brick, a low hipped roof of dark sheet, balconies behind glass.
   hsbTower: { style: LAMELLA, hall: 11, walls: ['#988667'], brick: 1, roof: 'hipped', pitch: 0.3, sheet: ['#3f454b'], rail: '#8b978f', glazed: 1 },
@@ -49,8 +48,7 @@ const HOUSES = [
   [-1117, 1376, 'kvilleSquare', 12.3, 2], // Kvillegatan 20
   [-1078, 1321, 'kvilleSquare', 13.6, 2], // Brämaregatan 3
   [-1022, 1300, 'kvilleSquare', 10.8, 2], // Brämaregatan 1
-  [-923, 1182, 'porcelain', 11.7, 2], // Kvillegatan 10
-  [-1077, 1251, 'kvilleYard'],
+  [-1077, 1251, 'kvilleLowHouse'],
   [-1597, 1013, 'hillSchool', 11.9],
   [-1572, 1033, 'hillSchool'],
   [-1557, 1016, 'hillSchool', 13.5],

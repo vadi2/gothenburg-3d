@@ -37,9 +37,9 @@ function coping(f, P, t0, y0, t1, y1) {
 }
 /** A block of brick under a sheet lid on a gable: at its top or at its foot. */
 function stub(f, P, t, y0, y1, w) {
-  const [x, , z] = P(t, 0, -0.45), n = [P.n[0], P.n[2]];
-  f.block(x, z, ...n, w, y0, y1, 0.55, BRICK); f.back(x, z, ...n, w, y0, y1, BRICK);
-  const [a, , b] = P(t, 0, -0.52); f.block(a, b, ...n, w + 0.16, y1, y1 + 0.14, 0.7, EDGE); f.back(a, b, ...n, w + 0.16, y1, y1 + 0.14, EDGE);
+  const [x, , z] = P(t, 0, -0.53), n = [P.n[0], P.n[2]];
+  f.block(x, z, ...n, w, y0, y1, 0.66, BRICK); f.back(x, z, ...n, w, y0, y1, BRICK);
+  const [a, , b] = P(t, 0, -0.6); f.block(a, b, ...n, w + 0.16, y1, y1 + 0.14, 0.78, EDGE); f.back(a, b, ...n, w + 0.16, y1, y1 + 0.14, EDGE);
 }
 
 function gable(f, P, foot) {
@@ -63,14 +63,14 @@ function front(f, P, Q, foot, out, doors) {
     for (const y of [2.72, 6.72, 10.95]) field(f, P, DARK, t0, t1, y, y + 0.14, 0.015);
     for (const t of [5.7, 8.85]) bay(f, P, s * t);
     const a = P(t0, 0), b = P(t1, 0); corbels(f, { a: [a[0], a[2]], b: [b[0], b[2]], n: [P.n[0], P.n[2]], len: t1 - t0 }, EAVE - 0.5, PALE, { pitch: 0.42, w: 0.2, h: 0.3, d: 0.14 });
-    ledge(f, P, PALE, t0, t1, EAVE - 0.24, EAVE - 0.02, 0.18);
+    ledge(f, P, PALE, t0, t1, EAVE - 0.34, EAVE - 0.12, 0.18); // under the roof's edge
     // The side of the middle part: forward of the wall, and over the eaves back into the roof.
     const side = P.u.map((v) => v * s), z = (Z * (RIDGE - HIP)) / (RIDGE - EAVE);
     if (out) f.quad(BRICK, P(s * MID, foot, 0), P(s * MID, foot, out), P(s * MID, HIP, out), P(s * MID, HIP, 0), side);
     f.tri(BRICK, P(s * MID, EAVE, 0), P(s * MID, HIP, 0), P(s * MID, HIP, z - Z), side);
     f.quad(RED, P(0, RIDGE, -Z), P(0, RIDGE, out - 0.3), P(s * MID, HIP, out - 0.3), P(s * MID, HIP, z - Z), [side[0], 1.2, side[2]]);
     coping(f, Q, s * (MID + 0.05), HIP + 0.55, 0, RIDGE + 0.45); stub(f, Q, s * (MID - 0.32), HIP - 0.3, HIP + 0.75, 0.75);
-    ledge(f, P, PALE, s < 0 ? -MID - 0.1 : MID, s < 0 ? -MID : MID + 0.1, EAVE, HIP + 0.3, out);
+    if (out) ledge(f, P, PALE, s < 0 ? -MID - 0.1 : MID, s < 0 ? -MID : MID + 0.1, EAVE, HIP + 0.3, out);
   }
   const top = RIDGE + 0.45, low = HIP + 0.55;
   field(f, Q, BRICK, -MID, MID, foot, low); f.tri(BRICK, Q(-MID, low), Q(MID, low), Q(0, top), Q.n); stub(f, Q, 0, top - 0.5, top + 0.55, 0.85);
@@ -100,7 +100,7 @@ function spiral(p, f, P) {
     for (const [d, up] of [[0, UP], [-0.05, [0, -1, 0]]]) f.quad(IRON, spot(a, 0.05, y + d), spot(a, R, y + d), spot(b, R, y + d), spot(b, 0.05, y + d), up);
     p.limb(spot(a, R, y), spot(a, R, y + 1), 0.014, 0.014, IRON, 4); if (i) p.limb(spot(a - (Math.PI * 4) / steps, R, y - H / steps + 1), spot(a, R, y + 1), 0.022, 0.022, IRON, 4);
   }
-  for (const y of [3.2, H]) {
+  for (const y of [H / 2, H]) {
     ledge(f, P, IRON, T + 0.9, 1.7, y - 0.12, y, 1.35);
     for (const h of [0.55, 1.05]) { p.limb(P(T + 0.95, y + h, 1.3), P(1.65, y + h, 1.3), 0.02, 0.02, IRON, 4); p.limb(P(1.65, y + h, 1.3), P(1.65, y + h, 0), 0.02, 0.02, IRON, 4); }
     for (const t of [T + 0.95, -0.7, 0.5, 1.65]) p.limb(P(t, y, 1.3), P(t, y + 1.05, 1.3), 0.02, 0.02, IRON, 4);
@@ -112,7 +112,7 @@ function build(p, f, drop) {
   const foot = -drop - 0.5, street = board([0, Z], [1, 0], [0, 1]), yard = board([0, -Z], [-1, 0], [0, -1]), west = board([-X, 0], [0, 1], [-1, 0]), east = board([X, 0], [0, -1], [1, 0]);
   front(f, street, board([0, Z + OUT], [1, 0], [0, 1]), foot, OUT, true); front(f, yard, yard, foot, 0, false);
   gable(f, west, foot); gable(f, east, foot);
-  stub(f, west, Z - 0.42, EAVE - 0.3, EAVE + 1.15, 0.85); stub(f, east, 0.42 - Z, EAVE - 0.3, EAVE + 1.15, 0.85); // over the corners at the street
+  for (const [s, up] of [[1, 1.15], [-1, 0.5]]) { stub(f, west, s * (Z - 0.42), EAVE - 0.3, EAVE + up, 0.85); stub(f, east, s * (0.42 - Z), EAVE - 0.3, EAVE + up, 0.85); } // over the corners, higher at the street
   for (const s of [-1, 1]) {
     const over = Z + 0.32, y = roofAt(over);
     for (const [x0, x1] of [[-X + 0.35, -MID], [-MID, MID], [MID, X - 0.35]]) {

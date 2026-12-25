@@ -63,7 +63,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `hood`: a low box with a ridged roof in the middle of the ridge, [half its length, half its width, height, wall, 1 for brick, roof in another colour, colour of a row of windows round it].
  * `hues`: { cols, every }, a long front painted as several houses side by side, a new colour about every so many metres.
  * `iron`: 1 for stacks of iron balconies on a STONE house.
- * `joined`: [half the depth of the house at most, slope, and at least, or 3], a tiled roof that runs on over the houses next door, round the corners of a block. If a bay or stairwell of less than 2.2 m is in the way, it runs past that, and 3 m is deep enough. A plan it doesn't suit gets another roof.
+ * `joined`: [half the depth of the house at most, slope, and at least, or 3], a tiled roof that runs on over the houses next door, round the corners of a block. If a bay or stairwell of less than 2.2 m is in the way, it runs past that, and 3 m is deep enough. With a fourth value of 1 it also runs past a lower wing that covers only a part of a front. A plan it doesn't suit gets another roof.
  * `lights`: 1 for a row of roof windows on every slope with room for one, 0 for none, instead of by lot.
  * `loft`: metres of cellar above the ground, below the lowest windows but not at the door; two windows up in each gable, and the `pitch` holds as well.
  * `modernTiles`: 1 for tiles on the roof of a MODERN house, with `tiles`.

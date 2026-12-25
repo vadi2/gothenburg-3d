@@ -22,7 +22,9 @@ Built in 1910, "förbländertegel" with lime mortar; the street and south-wester
 
 ## From the air
 *Real*: **every house has its own colour**: yellow, pink, mint, grey-green, white, brown; roofs of orange-red tiles with rows of dark red dormers; trees in the yards.
-*Game*: since 25 December the seven blocks round Kvilletorget are cut into 49 houses at the seams of their roofs, each with its own walls, tiles and dormers: `src/buildings/districts/bramaregarden-blocks.js`.
+*Game*: since 25 December the seven blocks round Kvilletorget are cut into 51 parts (houses, two cross wings) at the seams of their roofs, each with its own walls, tiles and dormers: `src/buildings/districts/bramaregarden-blocks.js`.
 **Where the colours come from**: this air photo (about 2012: Kville market hall is a building site in it), and the fronts facing north that lean into the city's orthophoto of 2025. A house painted since, on a side that neither shows, has its old colour.
 Each dormer is where the orthophoto has it, to a metre or so along the roof; all stand near the eaves. The blocks south of (-1120,-1040) and west of Hallegatan still have colours by lot.
+**Heights**: the eaves in the base map, part by part: 11.1 to 12.1 m above the sea, over ground at 1 to 2 m; along Brämaregatan 12.9, by Hisingsgatan 13.5 on higher ground.
+**The porcelain factory of 1898** (a guess): the part north of (-953,-1208). Its eaves are 1.6 m above its neighbour's, the air photo shows four even rows of windows in a yellow wall there, and the orthophoto wide glazed dormers. The game had it at (-923,-1181), by the address Kvillegatan 10; that part has the eaves and windows of an ordinary house.
 The house in the largest yard was a bare slab in the orthophoto; the base map, which is newer, has a flat house of about 3 m there.
