@@ -2,7 +2,8 @@
 
 Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: public/data krokslatt-sheds.json; twice changes nothing)
        python3 -I pipeline/krokslatt_sheds.py public/data skar-sheds.json   (Skår and Kallebäck, docs/reference/skar.md)
-       python3 -I pipeline/krokslatt_sheds.py public/data toltorp-west.json   (the western half of Toltorp, docs/reference/toltorp.md)
+       ... kalltorp-sheds.json   (docs/reference/kalltorp.md)
+       ... toltorp-west.json   (the western half of Toltorp, docs/reference/toltorp.md)
 
 A list has one house a line: r: outline in dm, x east and y north; h: height in dm; c: class; k: roof colour, if it could be read; e: 1 if the height is measured;
 rs: form of the roof, if it is not flat. Or gone: the first corner of an outline of the map with no house there now.
@@ -20,11 +21,6 @@ from roof_colours import middle_m
 
 def shape(b):
     return shapely.make_valid(shapely.Polygon(np.array(b["r"][0]).reshape(-1, 2)))
-
-
-def followed(rows, behind):
-    """The rows, each with the new ones behind it: behind has them by the number of the row they follow."""
-    return [r for i, row in enumerate(rows) for r in (row, *behind.get(i, []))]
 
 
 def shift_houses(houses, roofs, moved):
@@ -55,13 +51,13 @@ def main(data, name="krokslatt-sheds.json"):
             behind.setdefault(int(tree.nearest(shape(new))), []).append(new)
         if "k" in s:
             roofs[middle_m(new)] = s["k"]
-    city["buildings"] = followed(old, behind)
-    for r in colours["roofs"]:
-        r["k"] = roofs.pop(tuple(r["p"]), r["k"])
-    places, after = shapely.STRtree([shapely.Point(r["p"]) for r in colours["roofs"]]), {}
-    for p, k in roofs.items():  # behind the nearest row too, so that the rest of the file stays as it is
-        after.setdefault(int(places.nearest(shapely.Point(p))), []).append({"p": list(p), "k": k, "new": 1})
-    colours["roofs"] = followed(colours["roofs"], after)
+    city["buildings"] = [b for i, o in enumerate(old) for b in (o, *behind.get(i, []))]
+    # Each colour goes behind that of the nearest roof, and no other line of the file moves: a pull request that sorts it conflicts with every other one.
+    rows = [{**r, "k": roofs.pop(tuple(r["p"]), r["k"])} for r in colours["roofs"]]
+    places, following = shapely.STRtree(shapely.points([r["p"] for r in rows])), {}
+    for p, k in roofs.items():
+        following.setdefault(int(places.nearest(shapely.Point(p))), []).append({"p": list(p), "k": k, "new": 1})
+    colours["roofs"] = [r for i, o in enumerate(rows) for r in (o, *following.get(i, []))]
     pack.write_layer(data / "buildings.json", city)
     pack.write_layer(data / "roofs.json", colours)
     print(f"{sum(map(len, behind.values()))} of {len(sheds)} houses added")
