@@ -64,11 +64,12 @@ const TOPS = [
   // The two tall blocks at 4155,-770: fields of solar panels, and along the eaves dark pieces with a grid (more panels, by a guess) between pale ones over the top balconies.
   [4142, -784.1, tallRoof(alongEaves(4136.8, -768.6, 4157.8, -788.4), [4.9, 14.7, 24.4], [9.1, 19.2], 10, 28.9)],
   [4171.1, -753.9, tallRoof(alongEaves(4166, -733.8, 4188.7, -764.8), [4.7, 14.8, 24.6, 34.4], [9.4, 29.3], 13, 38.4)],
-  // Solar panels along the bent home and on four wings of the home west of 4387,-1226.
+  // Solar panels along the bent home and the straight one beside it, and on four wings of the home west of 4387,-1226.
   [3973.1, -1522, [
     { kind: 'solar', w: 6.1, d: 4.6, at: [3976, -1542.6, 3975, -1535.9, 3974, -1529.6, 3972.8, -1523.3] },
     { kind: 'solar', w: 10.5, d: 4.6, at: [3970.8, -1512.5] },
   ]],
+  [4000.5, -1515.3, [{ kind: 'solar', w: 24.5, d: 3.4, at: [4002.4, -1514.2] }]],
   [4348.8, -1198.5, [
     { kind: 'solar', w: 6, d: 2.8, at: [4335.1, -1208, 4353, -1184.1] },
     { kind: 'solar', w: 7.4, d: 2.4, at: [4335.8, -1198.6, 4346.1, -1184.3] },

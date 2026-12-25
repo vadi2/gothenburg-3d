@@ -121,9 +121,9 @@ Photo of 2025: asphalt from wall to wall between three pairs of rows, with 116 b
 so the bays there are 4.4 m deep and stand at the wall. Two rows of six bays below the bend at 4066,-885. How many cars stand there is by chance.
 Left out: cars along the kerb on the other side between the trees (3995,-1090 to 3955,-1028), and the lines of the crossed-out bays at 3855,-980.
 
-## Panels on four houses, three yards and a car park
-Photo of 2025, places to about half a metre: solar panels along the bent home at 3973,-1522, on four wings of the home at 4349,-1199, and on both slopes of the villas at 4092,-1412 and 4081,-1377; what sheet or felt lies between them is not seen. The heights of the two villas' chimneys are guesses.
-Asphalt: the drive along the bent block at 4215,-920, the ground by the street at 4085,-930 (a building site in the photo), the ramp at 4105,-914, and a car park with rows of eight and five bays at 3884,-1423. The pale deck behind the row at 4113,-930 is not in the game.
+## Panels on five houses, five yards and a car park
+Photo of 2025, places to about half a metre: solar panels along the bent home at 3973,-1522 and the straight one at 4000,-1515, on four wings of the home at 4349,-1199, and on both slopes of the villas at 4092,-1412 and 4081,-1377; what sheet or felt lies between them is not seen. The heights of the two villas' chimneys are guesses.
+Asphalt: the drive along the bent block at 4215,-920, the ground by the street at 4085,-930 (a building site in the photo), the ramp at 4105,-914, the courts of two groups of homes at 3985,-1500 and 4395,-1215, and a car park with rows of eight and five bays at 3884,-1423. The pale deck behind the row at 4113,-930 is not in the game.
 
 ## Not done
 - Yellow-brown chimneys instead of red ones, the course of slanted bricks under the eaves, the stone round the shops and the arcade on the square.
