@@ -48,7 +48,7 @@ const disc = (f, P, hex, t, y, rx, ry, d, a = 0, b = 2, n = 20) => shape(f, P, h
 /** Ribs of sheet metal. */
 const ribs = (f, P, hex, t0, t1, y0, y1, step = 0.6) => { for (const i of range(Math.floor((t1 - t0) / step))) field(f, P, hex, t0 + (i + 0.5) * step, t0 + (i + 0.78) * step, y0, typeof y1 === 'function' ? y1(t0 + (i + 0.6) * step) : y1, 0.04); };
 
-/** The great painting on wall `P`: `n` fields from t0 to t1, white posts between them, a dull band of old glass, half rounds under the roof. */
+/** The great painting on wall `P`, on sheet folded like a fan (loose ribs let the white behind them through when seen along the wall): `n` fields from t0 to t1, white posts between them, a dull band of old glass, half rounds under the roof. */
 function painting(f, P, t0, t1, n, foot, colour, round, top) {
   const w = (t1 - t0) / n, COLS = 10, FROM = 9.4, TO = 11.75;
   field(f, P, WHITE, t0, t1, foot, FROM, 0.02);
@@ -57,10 +57,10 @@ function painting(f, P, t0, t1, n, foot, colour, round, top) {
     const low = (t) => (tongue ? 1 + 2.3 * (1 - arc(t)) : foot), ink = (t, y, i) => dye(between(colour, k + (t - a) / w) + 0.22 * swirl(t, y), (i % 2) + (swirl(y * 1.3 + 4, t * 0.8) > 0.35 ? 1 : 0));
     ledge(f, P, WHITE, a - 0.17, a + 0.17, foot, FROM, 0.2);
     for (const i of range(COLS)) {
-      const l = m - r + (2 * r * i) / COLS, e = l + (2 * r) / COLS, d = 0.05 + (i % 2) * 0.05, y = [0, 0.14, 0.3, 0.5, 0.75, 1];
-      for (const q of range(5)) f.quad(ink(l, low(l) + (FROM - low(l)) * y[q], i), P(l, low(l) + (FROM - low(l)) * y[q], d), P(e, low(e) + (FROM - low(e)) * y[q], d), P(e, low(e) + (FROM - low(e)) * y[q + 1], d), P(l, low(l) + (FROM - low(l)) * y[q + 1], d), P.n);
+      const l = m - r + (2 * r * i) / COLS, e = l + (2 * r) / COLS, d = 0.05 + (i % 2) * 0.05, g = 0.15 - d, y = [0, 0.14, 0.3, 0.5, 0.75, 1];
+      for (const q of range(5)) f.quad(ink(l, low(l) + (FROM - low(l)) * y[q], i), P(l, low(l) + (FROM - low(l)) * y[q], d), P(e, low(e) + (FROM - low(e)) * y[q], g), P(e, low(e) + (FROM - low(e)) * y[q + 1], g), P(l, low(l) + (FROM - low(l)) * y[q + 1], d), P.n);
       const over = (t) => (tongue ? top(t) : TO + 1.05 * arc(t));
-      f.quad(ink(l, 12, i), P(l, TO, d), P(e, TO, d), P(e, over(e), d), P(l, over(l), d), P.n);
+      f.quad(ink(l, 12, i), P(l, TO, d), P(e, TO, g), P(e, over(e), g), P(l, over(l), d), P.n);
     }
     f.quad(WHITE, P(a, TO, 0.02), P(a + w, TO, 0.02), P(a + w, top(a + w), 0.02), P(a, top(a), 0.02), P.n);
   }

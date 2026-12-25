@@ -32,8 +32,8 @@ export const LOOKS = {
   northSchool: house('#d9d6cc', 'flat', { hall: 1, noPlant: 1, cap: '#d2d4d2', deck: ['#c9ccca'] }),
   northShed: house('#8b7a68', 'flat', { cap: '#5a646b', deck: ['#66727b'] }),
   // Two long houses of two floors just beyond that part, with a shed each: brown-pink tiles, each house in two steps.
-  northLane: slab('#d8cda9', '#b08f82'),
-  northLaneShed: house('#d8cda9', 'gabled', { tiles: 1, pitch: 0.4, felt: '#a88c7e', shut: 1 }),
+  northLane: slab('#d8cda9', '#c4aaa0'),
+  northLaneShed: house('#d8cda9', 'gabled', { tiles: 1, pitch: 0.4, felt: '#bca79c', shut: 1 }),
   northHut: house('#8d4f42', 'gabled', { pitch: 0.4, felt: '#c98363' }), // sheds and bicycle stores under tiles
 };
 
