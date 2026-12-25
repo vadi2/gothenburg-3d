@@ -19,6 +19,8 @@ GROUNDS = [
     # In the court between the terraces: sand with swings and a sandpit.
     ("playground", [(-4084.5, 3668.6), (-4047.3, 3667.7), (-4047.6, 3679.6), (-4084.5, 3680.3)]),
     ("flowerbed", BOW),  # in the court of the flats
+    # The allotments between Grimmeredsvägen and the railway: src/yards/allotments.js lays out their beds.
+    ("allotments", [(-4247, 3189), (-4239.5, 3179), (-4206.4, 3162.4), (-4193.7, 3156), (-4181, 3144), (-4165, 3131.8), (-4147.3, 3165.5), (-4190, 3191), (-4233.7, 3216.5)]),
 ]
 # Slabs: the court of the flats round its bed and a corner of lawn, and the passage beside the hall.
 COURT = [(-4013, 4142), (-3988, 4146.5), (-3990.3, 4157.5), (-3992, 4163.5), (-4008.5, 4160.7), (-4010.8, 4175), (-4016, 4174), (-4024, 4168), (-4018, 4165)]
