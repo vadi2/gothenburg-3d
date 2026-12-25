@@ -65,8 +65,8 @@ export const LOOKS = {
   // Three houses of five floors with solar cells on blue-grey sheet
   daleNewSun: { ...southNew, walls: ['#cfcabd'], roof: 'gabled', pitch: 0.12, sheet: '#7f929d', fresh: 1, solar: { to: [-1, 0] }, balcony: { cols: ['#c9cccb'], every: 2 } },
   // Ruddalen: the hall over the skating rink of 400 m, the pale house beside it with changing rooms, and four low old houses in the wood
-  daleRinkHall: { ...works('#7d8a93', '#64727c'), roof: 'hipped', pitch: 0.2, sheet: '#64727c', plain: 1, blind: 1, gable: '#7d8a93' },
-  daleRinkHouse: flat('#d9d6cb', '#cfcec4', { roof: 'hipped', pitch: 0.12, sheet: '#cfcec4' }),
+  daleRinkHall: { ...works('#7d8a93', '#64727c'), roof: 'hipped', pitch: 0.2, span: 60, sheet: '#64727c', plain: 1, blind: 1, gable: '#7d8a93' },
+  daleRinkHouse: flat('#d9d6cb', '#cfcec4', { roof: 'hipped', pitch: 0.12, span: 40, sheet: '#cfcec4' }),
   daleContainers: works('#c4c8c8', '#8d9294', { plain: 1, blind: 1, gable: '#c4c8c8' }),
   daleWoodBlack: { style: LAMELLA, walls: ['#d8d2c2'], plain: 1, roof: 'gabled', pitch: 0.3, felt: '#3a4044', tiles: 1, eaves: 0.4 },
   daleWoodBrown: { style: LAMELLA, walls: ['#d8d2c2'], plain: 1, roof: 'gabled', pitch: 0.3, felt: '#6e564a', tiles: 1, eaves: 0.4 },
