@@ -5,6 +5,7 @@
 import { JOHANNA } from './johanna-art.js';
 import { VARNAMO } from './varnamo-art.js';
 import { MOAT } from './stora-nygatan-art.js';
+import { OPALEN } from './opalen-art.js';
 import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 
@@ -13,6 +14,7 @@ export function wallArt(t, list, w) {
   const { ax, ay, ux, uy, L, col } = w, nx = uy, ny = -ux;
   for (const a of list) {
     if (a.to && nx * a.to[0] + ny * a.to[1] < 0.9) continue;
+    if (a.skip && nx * a.skip[0] + ny * a.skip[1] > 0.9) continue;
     if (a.near && Math.hypot(ax + (ux * L) / 2 - a.near[0], ay + (uy * L) / 2 - a.near[1]) > 4) continue;
     if (L < (a.min ?? 4)) continue;
     t.setDepth(0);
@@ -34,7 +36,7 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
   const quad = (p, out) => { front(); for (const [u, y] of p) laid ? at(u, y, out, u, y, L, eaves) : at(u, y, out); t.quad(); };
   const flat = (a, b, y0, y1, out) => quad([[a, y0], [b, y0], [b, y1], [a, y1]], out);
   /** Glass as in an office window. */
-  const pane = (a, b, y0, y1, out) => { t.setColor(cap.set('#3a4144')); t.setFac(MODERN, 200, 1, 0); front(); at(a, y0, out, 0.3, 0.6, 3, 3); at(b, y0, out, 2.7, 0.6, 3, 3); at(b, y1, out, 2.7, 2.4, 3, 3); at(a, y1, out, 0.3, 2.4, 3, 3); t.quad(); };
+  const pane = (a, b, y0, y1, out, hex = '#3a4144') => { t.setColor(cap.set(hex)); t.setFac(MODERN, 200, 1, 0); front(); at(a, y0, out, 0.3, 0.6, 3, 3); at(b, y0, out, 2.7, 0.6, 3, 3); at(b, y1, out, 2.7, 2.4, 3, 3); at(a, y1, out, 0.3, 2.4, 3, 3); t.quad(); };
   /** A box on the wall from `from` to `out` metres off it, without its back. */
   const box = (a, b, y0, y1, out, from = 0) => {
     flat(a, b, y0, y1, out);
@@ -49,7 +51,7 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
 const BLOOMS = [['#6b4a9c', '#8d6fc0', '#3f2f6e'], ['#3f62a8', '#6f93cf', '#29417a'], ['#e9e6ee', '#cfcbe0', '#8a7fb0'], ['#9a5fae', '#c08fd0', '#5f3578']], LEAF = ['#4a6b4f', '#34563f', '#6d8a5c'];
 
 const KINDS = {
-  ...JOHANNA, ...VARNAMO, ...MOAT,
+  ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN,
   /** The whole wall in plaster, and from 2 m up a round field full of flowers. */
   flowers({ paint, quad, flat }, { wall, seed }, { L, eaves }) {
     const y0 = 2, y1 = eaves - 0.35, cy = (y0 + y1) / 2, ry = (y1 - y0) / 2, cx = L / 2, rx = Math.min(L / 2 - 0.4, ry * 1.25), H = (k) => hash01(seed * 97 + k);
