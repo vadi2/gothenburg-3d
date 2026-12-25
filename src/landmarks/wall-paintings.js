@@ -25,6 +25,8 @@ function curve(g, p, closed) {
 const blob = (g, p, fill, line, w) => { curve(g, p, true); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = w; g.stroke(); } };
 const stroke = (g, p, c, w) => { curve(g, p); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
 const poly = (g, p, c) => { g.fillStyle = c; g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q))); g.closePath(); g.fill(); };
+/** An upright rectangle from its lower left to its upper right corner. */
+const box = (g, x0, y0, x1, y1, c) => poly(g, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], c);
 /** Paint sprayed from far off: a soft round cloud of colour, given as 'r,g,b', only within the outline `p` if there is one. */
 function spray(g, x, y, s, c, a, p) {
   g.save();
@@ -178,8 +180,8 @@ function comic(g, r) {
 }
 
 /** Points close together along the smooth line through `p`: [x, y, 0 at its start to 1 at its end, and the unit vector to its left]. */
-function along(p, n) {
-  const at = (i) => p[Math.max(0, Math.min(p.length - 1, i))], out = [];
+function along(p) {
+  const n = 90, at = (i) => p[Math.max(0, Math.min(p.length - 1, i))], out = [];
   for (let i = 0; i <= n; i++) {
     const s = (i / n) * (p.length - 1), k = Math.min(p.length - 2, Math.floor(s)), t = s - k, [a, b, c, d] = [at(k - 1), at(k), at(k + 1), at(k + 2)];
     const f = (j) => b[j] + 0.5 * t * (c[j] - a[j] + t * (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j] + t * (3 * (b[j] - c[j]) + d[j] - a[j])));
@@ -191,10 +193,16 @@ function along(p, n) {
     return [x, y, t, -(b[1] - a[1]) / l, (b[0] - a[0]) / l];
   });
 }
-/** A limb along `p`, from `w0` metres wide to a point, `shift` parts of its half width to its left. */
-function limb(g, p, w0, c, { more = 0, shift = 0, wide = 1, from = 0, to = 1 } = {}) {
-  const half = (t) => (w0 / 2) * (1 - t * 0.93) * wide + more, mid = along(p, 90).filter(([, , t]) => t >= from && t <= to);
-  const side = (s) => mid.map(([x, y, t, nx, ny]) => { const o = shift * (w0 / 2) * (1 - t * 0.93), q = s * half(t) * (from ? Math.sin(((t - from) / (to - from)) * Math.PI) : 1); return [x + nx * (o + q), y + ny * (o + q)]; });
+/** Half the width of a limb `w` metres wide at its start, at `t` from 0 to 1 along it. */
+const taper = (w, t) => (w / 2) * (1 - t * 0.93);
+/** A limb along `p`, from `w` metres wide to a point, `shift` parts of its half width to its left; a piece that begins at `from` above 0 is pointed at both ends. */
+function limb(g, p, w, c, { more = 0, shift = 0, wide = 1, from = 0, to = 1 } = {}) {
+  const mid = along(p).filter(([, , t]) => t >= from && t <= to);
+  const side = (s) => mid.map(([x, y, t, nx, ny]) => {
+    const swell = from ? Math.sin(((t - from) / (to - from)) * Math.PI) : 1;
+    const d = shift * taper(w, t) + s * (taper(w, t) * wide + more) * swell;
+    return [x + nx * d, y + ny * d];
+  });
   poly(g, [...side(1), ...side(-1).reverse()], c);
 }
 
@@ -219,8 +227,8 @@ function octopus(g, r) {
     limb(g, p, w, p[0][0] > 5 ? crimson : deep, { shift: s * 0.5, wide: 0.5 });
     limb(g, p, w, wine, { shift: s * 0.86, wide: 0.14 });
     limb(g, p, w, pale, { shift: -s * 0.62, wide: 0.16 }); limb(g, p, w, foam, { shift: -s * 0.66, wide: 0.07, from: 0.08, to: 0.45 });
-    along(p, 90).filter((_, i) => i % 4 === 0).forEach(([x, y, t, nx, ny], i) => {
-      const h = (w / 2) * (1 - t * 0.93); if (i < 2 || h < 0.07) return;
+    along(p).filter((_, i) => i % 4 === 0).forEach(([x, y, t, nx, ny], i) => {
+      const h = taper(w, t); if (i < 2 || h < 0.07) return;
       const [a, b] = [x + nx * s * h * 0.55, y + ny * s * h * 0.55]; dot(g, a, b, h * 0.33, navy); dot(g, a, b, h * 0.26, '#f0c9c4'); dot(g, a, b, h * 0.1, wine);
     });
   }
@@ -239,7 +247,7 @@ function octopus(g, r) {
     blob(g, [[x - s * 1.15, y + 0.05], [x - s * 0.6, y + s * 0.5], [x + s * 0.6, y + s * 0.5], [x + s * 1.15, y + 0.05], [x + s * 0.8, y + s * 1.12], [x - s * 0.8, y + s * 1.12]], deep, navy, 0.07); dot(g, x - s * 0.45, y + s * 0.2, 0.09, foam);
   }
   for (const [a, b] of [[4.2, 0], [4.9, 0.12], [5.6, 0]]) stroke(g, [[a, 9.7 - b], [a + 0.18, 9.35 - b], [a + 0.42, 9.7 - b]], navy, 0.07);
-  for (const p of [[[0.2, 6.6], [2.6, 7.4], [5.2, 6.1], [7.6, 7.2], [10, 6.3]], [[0.2, 1.4], [2.4, 0.7], [5, 1.5], [7.4, 0.6], [10, 1.5]]]) { limb(g, p, 0.42, navy, { more: 0.05, from: 0.001 }); limb(g, p, 0.42, foam, { from: 0.001 }); } // ribbons of foam
+  for (const p of [[[0.2, 6.6], [2.6, 7.4], [5.2, 6.1], [7.6, 7.2], [10, 6.3]], [[0.2, 1.4], [2.4, 0.7], [5, 1.5], [7.4, 0.6], [10, 1.5]]]) { limb(g, p, 0.42, navy, { more: 0.05, from: 0.001 }); limb(g, p, 0.42, foam, { from: 0.001 }); } // ribbons of foam, pointed at both ends
   for (let i = 0; i < 60; i++) dot(g, r(0.3, W), r(0.3, H), r(0.015, 0.05), foam);
   g.restore();
 }
@@ -255,7 +263,7 @@ function seal(g, r) {
   blob(g, [[7.85, 6.5], [7.2, 4.9], [6.9, 2.9], [7.85, 2.7]], green, ink, 0.07); blob(g, [[8.12, 6.1], [8.7, 4.5], [9.1, 2.9], [8.12, 2.75]], '#6c998c', ink, 0.07);
   for (let i = 0; i < 4; i++) { stroke(g, [[7.05 + i * 0.03, 3.4 + i * 0.7], [7.5, 3.25 + i * 0.72], [7.85, 3.35 + i * 0.72]], ink, 0.03); stroke(g, [[8.12, 3.3 + i * 0.65], [8.6 - i * 0.05, 3.25 + i * 0.65], [8.95 - i * 0.14, 3.35 + i * 0.65]], ink, 0.03); }
   blob(g, [[6.6, 2.3], [7.0, 1.4], [8.6, 1.4], [9.2, 2.4], [8.0, 2.15]], '#e8e4d4', ink, 0.08);
-  for (let i = 0; i < 4; i++) { const y = 0.95 + i * 0.52, x = 0.75 + (i % 2) * 0.12; poly(g, [[x, y], [x + 1.9, y], [x + 1.9, y + 0.48], [x, y + 0.48]], ink); poly(g, [[x + 0.06, y + 0.05], [x + 1.84, y + 0.05], [x + 1.84, y + 0.42], [x + 0.06, y + 0.42]], i % 2 ? green : straw); for (const k of [0.65, 1.25]) { g.lineWidth = 0.035; g.beginPath(); g.moveTo(x + k, y + 0.05); g.lineTo(x + k, y + 0.42); g.stroke(); } }
+  for (let i = 0; i < 4; i++) { const y = 0.95 + i * 0.52, x = 0.75 + (i % 2) * 0.12; box(g, x, y, x + 1.9, y + 0.48, ink); box(g, x + 0.06, y + 0.05, x + 1.84, y + 0.42, i % 2 ? green : straw); for (const k of [0.65, 1.25]) { g.lineWidth = 0.035; g.beginPath(); g.moveTo(x + k, y + 0.05); g.lineTo(x + k, y + 0.42); g.stroke(); } }
   // The seal: jersey first, then the head and what lies in front.
   const body = [[2.3, 0.75], [2.15, 2.4], [2.7, 4.2], [3.6, 5.0], [5.0, 4.9], [6.2, 4.0], [7.0, 2.4], [7.4, 1.0], [5.2, 0.6]];
   blob(g, body, red, ink, 0.14);
@@ -276,9 +284,11 @@ function seal(g, r) {
   const net = [[1.7, 0.7], [2.4, 2.2], [3.6, 2.7], [5.0, 2.55], [6.3, 1.9], [7.2, 0.8], [4.6, 0.35]];
   blob(g, net, 'rgba(236,232,208,0.55)', ink, 0.05); g.save(); curve(g, net, true); g.clip(); g.strokeStyle = green; g.lineWidth = 0.045; for (let i = -6; i < 22; i++) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(i * 0.42, 0); g.lineTo(i * 0.42 + s * 2.6, 3); g.stroke(); } g.restore();
   for (const [x, y] of [[2.05, 1.6], [2.75, 2.42], [4.3, 2.72], [5.7, 2.28], [6.75, 1.45]]) { dot(g, x, y, 0.17, ink); dot(g, x, y, 0.12, '#d98a3a'); }
-  for (const s of [-1, 1]) {
-    const sleeve = s < 0 ? [[2.7, 4.1], [2.0, 3.1], [2.3, 2.3], [3.3, 2.1], [3.7, 2.6], [3.1, 3.0]] : [[5.9, 4.0], [6.9, 3.0], [6.5, 2.1], [5.3, 1.9], [4.9, 2.5], [5.7, 2.9]];
-    blob(g, sleeve, s < 0 ? red : dark, ink, 0.12); const x = s < 0 ? 3.55 : 5.0; blob(g, [[x, 2.75], [x - s * 0.55, 2.7], [x - s * 0.95, 2.3], [x - s * 0.8, 2.0], [x - s * 0.4, 1.95], [x, 2.05]], hide, ink, 0.09); for (const k of [0.45, 0.65]) stroke(g, [[x - s * k, 2.15], [x - s * (k + 0.15), 2.02]], ink, 0.04);
+  for (const [s, x, c, sleeve] of [
+    [-1, 3.55, red, [[2.7, 4.1], [2.0, 3.1], [2.3, 2.3], [3.3, 2.1], [3.7, 2.6], [3.1, 3.0]]],
+    [1, 5.0, dark, [[5.9, 4.0], [6.9, 3.0], [6.5, 2.1], [5.3, 1.9], [4.9, 2.5], [5.7, 2.9]]],
+  ]) {
+    blob(g, sleeve, c, ink, 0.12); blob(g, [[x, 2.75], [x - s * 0.55, 2.7], [x - s * 0.95, 2.3], [x - s * 0.8, 2.0], [x - s * 0.4, 1.95], [x, 2.05]], hide, ink, 0.09); for (const k of [0.45, 0.65]) stroke(g, [[x - s * k, 2.15], [x - s * (k + 0.15), 2.02]], ink, 0.04);
   }
   for (let i = 0; i < 9; i++) stroke(g, [[0.4 + i * 0.95, 0.62], [0.75 + i * 0.95, 0.74], [1.15 + i * 0.95, 0.6]], ink, 0.05);
 }
@@ -307,10 +317,14 @@ function thicket(g, r) {
   const spines = Array.from({ length: 27 }, (_, i) => { const a = Math.PI * (1.02 - (i / 26) * 1.02), d = i % 2 ? 0.95 : 1.25; return [5.75 + Math.cos(a) * d * 0.95, 0.35 + Math.sin(a) * d]; }); poly(g, spines, ink); poly(g, spines.map(([x, y]) => [5.75 + (x - 5.75) * 0.88, 0.35 + (y - 0.35) * 0.88]), orange);
   for (let i = 0; i < 26; i++) { const a = r(0.25, 2.9), d = r(0.35, 0.8); stroke(g, [[5.75 + Math.cos(a) * d, 0.4 + Math.sin(a) * d], [5.75 + Math.cos(a) * (d + 0.18), 0.4 + Math.sin(a) * (d + 0.18)]], ink, 0.045); }
   blob(g, [[4.75, 0.2], [4.7, 0.5], [5.1, 0.85], [5.6, 0.8], [5.8, 0.2]], cream, ink, 0.09); dot(g, 4.72, 0.45, 0.09, ink); eye(5.2, 0.58, 0.11);
-  for (const [x, y] of [[0.3, 1.75], [2.15, 3.75], [4.75, 1.25], [6.75, 1.2], [4.9, 3.7], [7.9, 0.3]]) for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + x; dot(g, x + Math.cos(a) * 0.17, y + Math.sin(a) * 0.17, 0.13, ink); dot(g, x + Math.cos(a) * 0.17, y + Math.sin(a) * 0.17, 0.09, i % 2 ? pink : rose); if (i > 4) dot(g, x, y, 0.09, yellow); }
+  for (const [x, y] of [[0.3, 1.75], [2.15, 3.75], [4.75, 1.25], [6.75, 1.2], [4.9, 3.7], [7.9, 0.3]]) {
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + x, px = x + Math.cos(a) * 0.17, py = y + Math.sin(a) * 0.17; dot(g, px, py, 0.13, ink); dot(g, px, py, 0.09, i % 2 ? pink : rose); }
+    dot(g, x, y, 0.09, yellow);
+  }
   for (const [x, y, w, h] of [[6.95, 2.2, 1.15, 1.05], [6.95, 0.75, 1.15, 0.62]]) { // the windows: a white frame, dark glass that shows a little sky, a sill
-    poly(g, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], '#e4e4df'); poly(g, [[x + 0.09, y + 0.09], [x + w - 0.09, y + 0.09], [x + w - 0.09, y + h - 0.09], [x + 0.09, y + h - 0.09]], '#30383c');
-    poly(g, [[x + 0.09, y + h * 0.55], [x + w - 0.09, y + h * 0.75], [x + w - 0.09, y + h - 0.09], [x + 0.09, y + h - 0.09]], '#56646b'); poly(g, [[x - 0.05, y - 0.05], [x + w + 0.05, y - 0.05], [x + w + 0.05, y + 0.02], [x - 0.05, y + 0.02]], '#9ba0a0');
+    box(g, x, y, x + w, y + h, '#e4e4df'); box(g, x + 0.09, y + 0.09, x + w - 0.09, y + h - 0.09, '#30383c');
+    poly(g, [[x + 0.09, y + h * 0.55], [x + w - 0.09, y + h * 0.75], [x + w - 0.09, y + h - 0.09], [x + 0.09, y + h - 0.09]], '#56646b');
+    box(g, x - 0.05, y - 0.05, x + w + 0.05, y + 0.02, '#9ba0a0');
   }
 }
 

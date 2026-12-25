@@ -31,7 +31,7 @@ export const LOOKS = {
   prePlanted: wall(WHITE, planted(SEDUM)), preOrange: wall(WHITE, tiled(ORANGE, 0.4)), preOrangeAngle: wall(WHITE, { ...tiled(ORANGE, 0.4), wings: 1 }),
   preFelt: wall('#cfcbbd', { ...sheet('#6b6966', 0.2), wings: 1 }), preFeltPale: wall(WHITE, { ...sheet('#9a9088', 0.2), wings: 1 }),
   // The hut by the street at Jättestensskolan, whose end wall is painted: src/landmarks/wall-paintings.js.
-  paintedHut: wall('#d9d2bd', { roof: 'skillion', pitch: 0.17, ridge: [-0.91, 0.42], falls: [-3753, 1409], sheet: '#2f4a3c', soffit: '#2f4a3c', eaves: 0.15, shut: 1, gable: '#d9d2bd', across: { to: [0.92, -0.39] } }),
+  paintedHut: wall('#d9d2bd', { roof: 'skillion', pitch: 0.17, ridge: [-0.91, 0.42], falls: [-3753, 1409], sheet: '#2f4a3c', soffit: '#2f4a3c', eaves: 0.15, shut: 1, sober: 1, gable: '#d9d2bd', across: { to: [0.92, -0.39] } }),
   prePair: wall('#cfd2c4', sheet(DARK, 0.2)), prePairLink: wall('#cfd2c4', flat(DARK)),
 };
 
