@@ -24,6 +24,8 @@ const odd = houses.filter((b) => !(b.h >= 18 && b.h < 420));
 check(!odd.length, `${houses.length} houses from 1.8 to 42 m high${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`);
 
 settleHeights({ stats: {} }, houses);
+const wrong = HOUSES.filter((h) => h[4] && houses.find((b) => near(boxMiddle(b.r[0]), h))?.h !== h[3]);
+check(!wrong.length && HOUSES.some((h) => h[4]), `heights set by hand are kept${wrong.map((h) => ` ${h[0]},${h[1]}`)}`);
 const { tiles, stacks } = extruder.build({ THREE, heightAt: () => 0 }, houses, new Map());
 check(tiles.length > 5 && tiles.every((t) => t.position.every(Number.isFinite)), `${tiles.length} pieces of walls and roofs, every corner somewhere`);
 check(stacks.length > 1000, 'balconies on the long houses');

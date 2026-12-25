@@ -18,6 +18,9 @@ const point = (x, z, wall, felt, h = 3) => flat([wall], felt, { brick: 1, noPlan
 const BROWN = '#a47a68', ORANGE = '#c06a45';
 const estate = (felt, to, more) => tiled(YELLOW, felt, '#eceae4', to, more);
 const sheet = (walls, colour, pitch) => ({ style: LAMELLA, walls, roof: 'hipped', tiles: 1, sheet: colour, pitch });
+const black = (to) => ({ ...sheet(['#9a4f3c'], '#4a5156', 0.3), brick: 1, balcony: { cols: ['#e9e8e4'], every: 2, from: 1, min: 12, to } });
+const pale = (side) => flat(['#e9e7e0'], '#56616b', { fresh: 1, balcony: { cols: ['#f0efeb'], every: 3, from: 0, min: 12, ...side } });
+const nursery = { style: LAMELLA, walls: ['#d9cdb4'], roof: 'hipped', tiles: 1, pitch: 0.5, felt: '#cc7440', plain: 1 };
 const garages = (felt) => ({ style: INDUSTRY, walls: ['#a9a69d'], roof: 'flat', felt, noPlant: 1 });
 const school = flat(['#b9845f'], '#c9cdcc', { brick: 1 });
 
@@ -47,21 +50,21 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [5052, -741, estate(BROWN, [-1, 0])], [5004, -724, estate(ORANGE, [1, 0])], [5022, -643, estate(ORANGE, [0.92, 0.4])], [5085, -683, estate(BROWN, [-0.7, -0.7])], [5226, -774, estate(ORANGE, [1, 0])],
   [4736.5, -834.9, tiled(YELLOW, '#bd7f62', '#dfe6e8', [0, -1], { pitch: 0.36 })],
   // Black sheet on red brick beside Spåntorget; pale new houses; the terraced ones with roof gardens
-  [5422, -890, { ...sheet(['#9a4f3c'], '#4a5156', 0.3), brick: 1, balcony: { cols: ['#e9e8e4'], every: 2, from: 1, min: 12, to: [-0.3, -0.95] } }],
-  [5359, -886, { ...sheet(['#9a4f3c'], '#4a5156', 0.3), brick: 1, balcony: { cols: ['#e9e8e4'], every: 2, from: 1, min: 12, to: [0.9, 0.4] } }],
-  [5303, -819, flat(['#e9e7e0'], '#56616b', { fresh: 1, balcony: { cols: ['#f0efeb'], every: 3, from: 0, min: 12, to: [0, -1] } })], [5293, -868, flat(['#e9e7e0'], '#56616b', { fresh: 1, balcony: { cols: ['#f0efeb'], every: 3, from: 0, min: 12, court: 1 } })],
+  [5422, -890, black([-0.3, -0.95])],
+  [5359, -886, black([0.9, 0.4])],
+  [5303, -819, pale({ to: [0, -1] })], [5293, -868, pale({ court: 1 })],
   // Robertshöjd north: slabs under hipped sheet, the long bent house round its yard
   ...[[5511, -1412], [5483, -1469], [5440, -1469], [5352, -1472], [5396, -1472]].map(([x, z]) => [x, z, { ...sheet(['#dcd8cb', '#d8d2bf'], '#5b6973', 0.25), balcony: { cols: ['#c9ccc9'], every: 4, from: 1, min: 14, to: [1, 0] } }]),
   [5413, -1531, sheet(['#d9d5c8'], '#5b6973', 0.25)], [5417, -1566, flat(['#d9d6cb'], '#4b5860', { fresh: 1, balcony: { cols: ['#e6e5e0'], every: 3, from: 1, min: 12, to: [0, -1] } })],
-  // The hospital: the high house, white since its new cladding, and the low ones round it
+  // The hospital: the high house, white since its new cladding
   [4964.7, -1543.9, flat(['#e2e4e2'], '#dfe4e5', { style: MODERN, noPlant: 1, works: [box(4966, -1543, 14, 22, 3.6, 'slate')] })],
   // Six under orange tiles east of Spåntorget, two storeys by their shadows; a garage that was being built
   ...[[5451.9, -964.5], [5466.2, -951.1], [5479.6, -918.3], [5469.8, -895.5], [5498.1, -889.6], [5484.6, -854.7]].map(([x, z]) => [x, z, { style: LAMELLA, walls: ['#d8d2c2'], roof: 'gabled', felt: '#cc7a45', plain: 1 }, 60, 1]),
   [5435, -804.8, garages('#8f9391'), 30, 1],
-  // North of Björkekärr: three more of its rows, the school with its curved nursery under tiles and its hall, a hotel, the works by the motorway
+  // North of Björkekärr: four more of its rows, the school with its curved nursery under tiles and its hall, a hotel, the works by the motorway
   ...[[4285.4, -1955.8], [4355.2, -1944], [4220.2, -1924.2], [4390.3, -1917.5]].map(([x, z]) => [x, z, ROSENDAL.rosRender]),
   [4216.8, -2076.5, flat(['#ddd6c4'], '#5c666d', { works: [box(4231, -2094, 11, 12, 2.4, 'slate')] })], [4188.8, -2031.5, flat(['#ddd6c4'], '#5c666d')],
-  [4249.4, -2092.1, { style: LAMELLA, walls: ['#d9cdb4'], roof: 'hipped', tiles: 1, pitch: 0.5, felt: '#cc7440', plain: 1 }], [4272.3, -2111.3, { style: LAMELLA, walls: ['#d9cdb4'], roof: 'hipped', tiles: 1, pitch: 0.5, felt: '#cc7440', plain: 1 }],
+  [4249.4, -2092.1, nursery], [4272.3, -2111.3, nursery],
   [4284.1, -2066.6, { style: LAMELLA, walls: ['#ded9cf'], roof: 'gabled', felt: '#8a706c', plain: 1 }],
   [4265.6, -2029.9, { style: INDUSTRY, walls: ['#c9ccca'], roof: 'gabled', sheet: '#8fa6b6', pitch: 0.12, span: 24 }],
   [3998.9, -2004.5, flat(['#e6e4de'], '#59636a', { fresh: 1 })], [4105.4, -2056.7, { style: LAMELLA, walls: ['#d8d0c0'], roof: 'gabled', tiles: 1, felt: '#c4714f', plain: 1, span: 18 }],

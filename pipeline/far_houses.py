@@ -2,7 +2,7 @@
 
 Usage: python3 -I pipeline/far_houses.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data; needs pyarrow, shapely, pyproj, pyshp, tifffile, pillow, numpy)
 
-The height grid of the city ends at x 4784, so houses farther out cannot stand in buildings.json: these are built once outskirts.js has brought its hills.
+beyond_edge.py stops at x 4640 and z -1910, and the height grid of the city ends at x 4784: houses farther out cannot stand in buildings.json, so these are built once outskirts.js has brought its hills.
 Everything else is as for the houses west of there, see beyond_edge.py: outlines from Overture Maps, eaves off the city's base map, colours off its photo of 2025.
 A wide house whose roofs lie more than 3 m apart, as at the hospital, is cut along the roof outlines of the base map.
 One house a line: r, h, c, e, g, ro as in buildings.json, k the colour of the roof.
@@ -63,8 +63,7 @@ def read(raw, survey, name, area):
     shapes, corners = heights.roofs(survey)
     tree = shapely.STRtree(shapes)
     found = [p for b in edge.houses(source, area) if edge.outline(b).area >= LEAST and there(b) for p in parts(b, shapes, corners, tree)]
-    measured = heights.measure(found, survey)
-    for i, h in measured.items():
+    for i, h in heights.measure(found, survey).items():
         found[i].update(h=round(h * 10), e=1)
         found[i].pop("g", None)
     for b in found:

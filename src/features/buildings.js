@@ -41,8 +41,9 @@ export default {
       m.userData.depthFirst = true;
       into.add(m);
     };
-    /** Balconies of all kinds, as the extruder lists them. */
-    const hang = (into, { stacks, glazed, irons }) => {
+    /** Walls, roofs and balconies, as the extruder lists them. */
+    const draw = (into, { tiles, stacks, glazed, irons }) => {
+      tiles.forEach((t) => add(t, into));
       const colour = (hex) => new THREE.Color(hex);
       if (stacks.length) {
         into.add(addNearby(ctx, mat, 'balconies', stacks, BALCONY_DIST, (b) => balcony(b, 1.25)));
@@ -71,8 +72,7 @@ export default {
       return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings, runs, landmarks);
     }).then(({ tiles, stacks, glazed, irons, doorsteps, canopies, entrances, edges, ramps, stats }) => {
       group.clear();
-      tiles.forEach((t) => add(t));
-      hang(group, { stacks, glazed, irons });
+      draw(group, { tiles, stacks, glazed, irons });
       if (doorsteps.length) group.add(addNearby(ctx, mat, 'doorsteps', doorsteps, STEPS_DIST, stepModel));
       if (canopies.length) {
         const roofs = addNearby(ctx, mat, 'canopies', canopies, CANOPY_DIST, canopy);
@@ -95,7 +95,6 @@ export default {
     ctx.background('buildings', ready);
     /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door) and `edges` (roof edges round Haga Nygata, see extrude.js); `data` is final at once.
      * `draw` puts more houses, as the extruder makes them, into a group of another feature (eastern-estates.js). */
-    const draw = (into, made) => { made.tiles.forEach((t) => add(t, into)); hang(into, made); };
     ctx.buildings = { group, data: buildings, ready, draw };
     ctx.stats.buildings = buildings.length;
   },
