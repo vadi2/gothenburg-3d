@@ -1,5 +1,5 @@
 // Makes the geometry of all buildings. Runs in a worker (core/worker-buildings.js): plain arrays in, plain arrays out.
-import { cladding, onField, stairLine } from './clad.js';
+import { cladding, fieldsOf, onBand, onField, stairLine } from './clad.js';
 import { hash01 } from '../core/geo.js';
 import { wallOpenings, passageHeight } from '../features/passages.js';
 import {
@@ -407,7 +407,7 @@ export const extruder = {
             blind ? (L > 1.2 && L < look.stairs?.under ? look.stairs : look.strip)
             : look?.clad ? cladding(look.clad, outer, ax, ay, dx, dy, L)
             : look?.stairLine ? stairLine(look.stairLine, L)
-            : look?.fields && onField(look.fields, dx, dy, L) ? look.fields
+            : look?.fields && onField(look.fields, dx, dy, L) ? fieldsOf(look.fields, L, bays)
             : look?.stretch ? stretchOf(look.stretch, dx, dy, L)
             : null
           );
@@ -417,7 +417,7 @@ export const extruder = {
           // A house on a high cellar: the door is down at the ground, in a stretch of wall of its own.
           const lift = look?.loft && !ri && !fire ? look.loft : 0;
           if (lift && door) cuts = [...new Set([...cuts, (door - 1) / bays, door / bays])].sort((p, q) => p - q);
-          const bands = look?.bands && !(blind && look.bands.fronts) && !ri && !fire ? floorBands(look.bands, eaves, floors) : null;
+          const bands = look?.bands && !(blind && look.bands.fronts) && !ri && !fire && onBand(look.bands, dx, dy, L) ? floorBands(look.bands, eaves, floors) : null;
           // A long front painted as several houses: the colour changes between two bays, so no window is cut in half.
           const hues = look?.hues && bays && !ri && !fire && !blind && L > 6 ? hueBays(L, bays, look.hues.every) : null, before = hues ? col.clone() : null;
           if (hues) cuts = [...new Set([...cuts, ...hues.map((b) => b / bays)])].sort((p, q) => p - q);
@@ -453,12 +453,14 @@ export const extruder = {
             }
             if (blanks.length && !fire && !blind) t.setFac(kind | ((blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4), seed, count, bits);
             const well = wells ? wells.find((b) => s0 >= b / bays - 1e-9 && s1 <= (b + 1) / bays + 1e-9) ?? -1 : -1, rise = fall((well + 0.5) / bays);
-            const own = well < 0 ? bits : (bits & ~F_BRICK) | (rise > -0.13 && rise < 0.66 ? (well + 1) << DOOR_SHIFT : 0);
+            const own = well < 0 ? bits : (look.wells.brick ? bits : bits & ~F_BRICK) | (rise > -0.13 && rise < 0.66 ? (well + 1) << DOOR_SHIFT : 0);
             if (wells) t.setFac(kind, seed, count, own);
             if (bands && (!gate || ways.length)) {
-              for (const [low, high, on] of bands) {
-                t.setColor(on ? cap.set(yard ? look.penny.panel : look.bands.col) : col);
-                if (look.bands.smooth) t.setFac(kind, seed, count, on ? bits & ~F_BRICK : bits);
+              const between = well < 0 && look.bands.between;
+              for (const [low, high, inBand] of bands) {
+                const on = inBand && well < 0; // a stairwell stays plain
+                t.setColor(on ? cap.set(yard ? look.penny.panel : look.bands.col) : well >= 0 ? cap.set(look.wells.col) : between ? cap.set(between) : col);
+                if (look.bands.smooth || between) t.setFac(kind, seed, count, (on ? look.bands.smooth : between) ? own & ~F_BRICK : own);
                 const b = low ?? y0 - base, top = high ?? eaves;
                 deep(s0); t.vert(px, base + b, -py, L * s0, b, L, eaves);
                 deep(s1); t.vert(qx, base + b, -qy, L * s1, b, L, eaves); t.vert(qx, base + top + (high ? 0 : e1), -qy, L * s1, top + (high ? 0 : e1), L, eaves);
