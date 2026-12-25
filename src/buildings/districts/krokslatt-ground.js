@@ -3,15 +3,15 @@
 import { houseAt } from './settle.js';
 import FLOORS from './floors-krokslatt.js';
 
-// The school gains half a metre by it and loses its door to the yard.
-const AS_IT_WAS = [[1582, 2566]];
+const HOUSES = FLOORS.filter(([x, z]) => !(x === 1582 && z === 2566)); // the school gains half a metre by it and loses its door to the yard
 
 export const LOOKS = {};
 export function settle(buildings) {
-  let found = 0;
   for (const b of buildings) {
-    const floor = b.e && !houseAt(AS_IT_WAS, b.r[0]) && houseAt(FLOORS, b.r[0]);
-    if (floor) { b.floor = floor[2]; found++; }
+    const [x, y] = b.r[0];
+    if (x < 8000 || x > 19500 || y > -22500 || y < -33500) continue;
+    const floor = houseAt(HOUSES, b.r[0]);
+    if (floor) b.floor = floor[2];
   }
-  return found;
+  return 0; // it gives no looks
 }

@@ -58,7 +58,7 @@ function square(p, f, x, foot, ground) {
   for (const e of [east, west]) {
     const piece = (from, to) => ({ ...e, a: [e.a[0], from], b: [e.a[0], to], len: to - from }), joined = e === (x ? west : east); // where the entrance house stands against it
     brick(f, piece(0, z1), foot, [NORTH, HIGH]); brick(f, piece(z1, LONG), foot, [HIGH, HIGH]);
-    windows(f, piece(0, z1), 3, 1, 3); 
+    windows(f, piece(0, z1), 3, 1, 3);
     const to = joined ? HALL[2] : x ? BRIDGE[2] : LONG; // the free part of the wall
     windows(f, piece(z1, to), Math.round((to - z1) / 3.4), 1, 3);
   }
