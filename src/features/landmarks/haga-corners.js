@@ -36,6 +36,14 @@ export function front(f, e) {
         for (const [a, b] of [...taken.filter((q) => y + thick > q[2] && y < q[3]).sort((q, r) => q[0] - r[0]), [t1, t1]]) { if (Math.min(a, t1) - s > 0.12) f.quad(hex, P(s, y, d), P(Math.min(a, t1), y, d), P(Math.min(a, t1), y + thick, d), P(s, y + thick, d), [n[0], 0, n[1]]); s = Math.max(s, b); }
       }
     },
+    /** Upright cover strips every `pitch` metres between y0 and y1, broken by whatever is in the wall. */
+    strips(pitch, w, y0, y1, hex, d = 0.03) {
+      const n = Math.round(e.len / pitch);
+      for (let i = 1; i < n; i++) {
+        const t = (e.len * i) / n; let s = y0;
+        for (const [a, b] of [...taken.filter((q) => t + w / 2 > q[0] && t - w / 2 < q[1]).map((q) => [q[2], q[3]]).sort((q, r) => q[0] - r[0]), [y1, y1]]) { if (Math.min(a, y1) - s > 0.12) f.quad(hex, P(t - w / 2, s, d), P(t + w / 2, s, d), P(t + w / 2, Math.min(a, y1), d), P(t - w / 2, Math.min(a, y1), d), [e.n[0], 0, e.n[1]]); s = Math.max(s, b); }
+      }
+    },
     /** Hood over a window: a slab, with a triangle ('tri') or a segment ('arc') on it. */
     hood(t, y, w, hex, kind, h = 0.5) {
       F.block(t, w, y, y + 0.13, 0.26, hex); if (!kind) return;
