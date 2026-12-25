@@ -136,6 +136,8 @@ async function build(ctx, { add, pause: rest }) {
   // From here on the ring is there: the ground beyond the height grid makes way, and the map colours what is left of it.
   foldApron(terrain, inner);
   inner.beyond = ring.heightAt;
+  /** Height of the ground as it is drawn, here and there. */
+  inner.drawnAt = (x, z) => (inGrid(x, z) ? inner.heightAt(x, z) : drawnHeight(ring, x, z));
   const { beyondMap, beyondArea } = beyondUniforms(THREE);
   beyondMap.value = map;
   beyondArea.value.set(data.x0, data.z0, 1 / (data.width * data.pixel), 1 / (data.height * data.pixel));
@@ -196,7 +198,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     // Woods here are oak and birch with spruce and pine between them, in groups.
     const grove = Math.sin(x * 0.011 + 2 * Math.sin(z * 0.007)) * Math.sin(z * 0.013 + 2 * Math.sin(x * 0.009));
     const spruce = wood && random() < 0.38 + grove * 0.5, tall = (spruce ? 11 : 9) * (0.7 + 0.6 * random());
-    if (onStreet(ctx, x, z, 0.5)) return;
+    if (onStreet(ctx, x, z, 0.5) || ctx.farPaved?.(x, z)) return; // far-yards.js
     cellAt(x, z)[spruce ? 'spruce' : 'broad'].push([x, z, wide * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28]);
   };
   for (let r = 0; r < height; r++) {
@@ -329,7 +331,7 @@ function hedgeMaterial(THREE) {
 }
 
 /** Worn asphalt with lines along both edges and dashes in the middle, that fade where they are thinner than a pixel. */
-function streetMaterial(THREE) {
+export function streetMaterial(THREE) {
   const mat = new THREE.MeshLambertMaterial({ color: STREET, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   mat.onBeforeCompile = (s) => {
     s.uniforms.groundNoise = { value: groundNoise(THREE) };
