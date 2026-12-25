@@ -1,4 +1,4 @@
-// Hagen round its church and school, x -5005 to -4766, z 2930 to 3560 (pipeline/hagen-church.json): four rows of homes, five blocks of flats on the hill, the school, and 67 villas.
+// Hagen round its church and school, x -5005 to -4766, z 2930 to 3560 (pipeline/hagen-church.json): four rows of homes, five blocks of flats on the hill, the school, and 66 villas.
 // Outlines and eaves are the city's survey; roofs, dormers and solar panels were read by eye off its aerial photo of 2025. The school's yellow walls: a photo of the parish.
 // Other walls are a guess, but for the flats, whose cream and white shows in the aerial photo. The church and its hall: features/landmarks/alvsborgs-kyrka.js. docs/reference/hagen.md
 import { boxMiddle, houseAt, settleHouses } from './settle.js';
@@ -31,7 +31,7 @@ const HOME = 5.95, ALONG = [0.379, 0.925]; // m, the width of one; the way the r
 
 // [x, z of the middle in metres, the roof in the words of gables.js].
 const VILLAS = [
-  [-4977, 3538, 'u@0:3'], [-4973, 3453, 'u@1:3 D@0:5'], [-4954, 3299, 'Hip'], [-4941, 3275, 'W'], [-4936, 2935, ''], [-4935, 3256, 'W'], [-4933, 2955, ''], [-4931, 3374, ''],
+  [-4977, 3538, 'u@0:3'], [-4954, 3299, 'Hip'], [-4941, 3275, 'W'], [-4936, 2935, ''], [-4935, 3256, 'W'], [-4933, 2955, ''], [-4931, 3374, ''],
   [-4921, 3329, 'UD@-1:5'], [-4917, 3229, 'W'], [-4912, 3373, 'u@0:3'], [-4910, 3303, 'U@0:4 D@-2:4'], [-4905, 2944, 'u@0:3'], [-4901, 3209, ''], [-4900, 3333, ''],
   [-4899, 3275, ''], [-4898, 3421, 'D@0:4 u@0:3.5'], [-4884, 3309, 'W Hip'], [-4880, 3470, 'U@2.5:5 D@-3:4 D@2:4'], [-4876, 2942, 'W Hip'], [-4876, 3558, 'V'],
   [-4875, 3225, 'u@0:3'], [-4872, 3370, ''], [-4867, 3341, ''], [-4864, 2968, 'V L@1:4 r@1:2.5'], [-4860, 3496, 'u@-0.5:5 d@0:4'], [-4858, 3448, 'ud@0:4'], [-4854, 3418, ''],

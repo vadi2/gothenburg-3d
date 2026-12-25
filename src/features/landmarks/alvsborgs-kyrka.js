@@ -11,7 +11,7 @@ const PANE = { frame: WHITE, bar: WHITE, fw: 0.1, out: 0.04, depth: 0.14, lit: 0
 
 export default [
   { name: 'Älvsborgs kyrka', at: [-4900, 3517], origin: [-4900, 3517], heading: 24.6, sea: 32, door: [-18, 0.45], fine: true, open: true,
-    solids: [rect(-17, -12.8, -5.7, 6.7), rect(-12.8, 14.1, -6.65, 7.57), rect(14.1, 17.5, -5.65, 6.76), rect(-2, 3.05, -9.5, -6.65)], build: church },
+    solids: [rect(-17, -12.8, -5.7, 6.7), rect(-12.8, 14.1, -6.65, 7.57), rect(14.1, 17.5, -5.65, 6.76), rect(-2, 3.05, -9.5, -6.65), [[6.02, -5.46], [3.18, -6.94], [8.78, -17.74], [11.62, -16.26]]], build: church },
   { name: 'Älvsborgs församlingshem', at: [-4908, 3484], origin: [-4901, 3482], heading: -1.7, sea: 31, door: [-8, 12], fine: true, build: hall },
 ];
 
@@ -32,12 +32,13 @@ function church(p, f, drop) {
 }
 
 function nave(f, [x0, x1, half], foot, dormers) {
-  const ring = rect(x0, x1, AXIS - half, AXIS + half), top = EAVE + half * STEEP, a = x0 - (dormers ? 0.15 : 0), b = x1 + 0.15, low = EAVE - LIP * STEEP + 0.1;
+  const ring = rect(x0, x1, AXIS - half, AXIS + half), top = EAVE + half * STEEP, over = x0 === PARTS[0][0] ? 0.08 : 0.15, a = x0 - over, b = x1 + over, low = EAVE - LIP * STEEP + 0.1;
   f.walls(ring, foot, 0.5, STONE); f.walls(ring, 0.5, EAVE, PLASTER);
   for (const [x, s] of [[x0, -1], [x1, 1]]) {
+    const e = x + s * (over + 0.02), near = over < 0.1 ? TOWER[1] : 0; // the boards of the west gable end at the tower
     f.tri(WOOD, [x, EAVE, AXIS - half], [x, EAVE, AXIS + half], [x, top, AXIS], [s, 0, 0]);
     for (let z = AXIS - half + 0.5; z < AXIS + half - 0.4; z += 0.32) f.block(x, z, s, 0, 0.04, EAVE, EAVE + (half - Math.abs(z - AXIS)) * STEEP - 0.1, 0.02, SEAM);
-    for (const t of [-1, 1]) f.quad(WOOD, [x + s * 0.17, low - 0.3, AXIS + t * (half + LIP)], [x + s * 0.17, low + 0.05, AXIS + t * (half + LIP)], [x + s * 0.17, top + 0.15, AXIS], [x + s * 0.17, top - 0.25, AXIS], [s, 0, 0]);
+    for (const t of [-1, 1]) f.quad(WOOD, [e, low - 0.3, AXIS + t * (half + LIP)], [e, low + 0.05, AXIS + t * (half + LIP)], [e, top + 0.15 - near * STEEP, AXIS + t * near], [e, top - 0.25 - near * STEEP, AXIS + t * near], [s, 0, 0]);
   }
   for (const s of [-1, 1]) {
     const slope = (u0, u1, from) => { // from the ridge down to `from` m of the axis
@@ -78,6 +79,7 @@ function tower(p, f, foot) {
   // The spire: broad eaves that sweep up into a thin needle with eight sides
   const rings = [[2.8, SHAFT - 0.1], [1.95, SHAFT + 1.3], [1.3, SHAFT + 2.7]].map(([w, y]) => [rect(x - w, x + w, z - w, z + w), y]);
   for (let i = 0; i < 2; i++) f.slope(rings[i][0], rings[i + 1][0], rings[i][1], rings[i + 1][1], COPPER);
+  f.quad(COPPER, ...rings[2][0].map(([u, v]) => [u, rings[2][1], v]), [0, 1, 0]); // round the foot of the needle
   f.band(rings[0][0], SHAFT - 0.22, SHAFT - 0.1, 0.02, COPPER);
   f.quad(WOOD, ...rings[0][0].map(([u, v]) => [u, SHAFT - 0.2, v]), [0, -1, 0]);
   p.cyl(0.95, 1.42, 1, 8, COPPER, x, SHAFT + 3, z); p.cyl(0.05, 0.95, TIP - SHAFT - 3.5, 8, COPPER, x, (TIP + SHAFT + 3.5) / 2, z);
@@ -149,7 +151,7 @@ function hall(p, f, drop) {
     f.block(...spot(e, t, lip + 0.04), ...e.n, 0.09, foot0, tip - 0.2, 0.04, WHITE); f.block(...spot(e, t, 0.06), ...e.n, 0.09, 1.42, foot0, 0.04, WHITE); f.block(...spot(e, t), ...e.n, w, foot0 - 0.1, foot0 + 0.06, lip + 0.1, WHITE);
     for (const s of [-1, 1]) {
       f.quad(WHITE, at(s * (h + 0.12), foot0 - 0.05, lip + 0.12), at(s * (h - 0.16), foot0 - 0.05, lip + 0.12), at(0, tip - 0.2, lip + 0.12), at(0, tip + 0.12, lip + 0.12), n);
-      f.quad(TILE, at(s * (h + 0.12), foot0, lip + 0.14), at(0, tip + 0.1, lip + 0.14), at(0, tip + 0.1, back), at(s * (h + 0.12), foot0, 0), [e.n[0] * 0, 1, 0]);
+      f.quad(TILE, at(s * (h + 0.12), foot0, lip + 0.14), at(0, tip + 0.1, lip + 0.14), at(0, tip + 0.1, back), at(s * (h + 0.12), foot0, 0), [0, 1, 0]);
     }
   };
   const [gardenWest, gardenEast, east, south, court, northWest] = walls;

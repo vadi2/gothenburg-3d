@@ -80,7 +80,7 @@ export function settleVillas(buildings, chance, { villas, panels, garages = [], 
     const r = b.r[0];
     if (b.look || r[0] > -45000 || r[0] < -50500 || r[1] > -29000 || r[1] < -41500) continue;
     const [x, z] = boxMiddle(r), villa = houseAt(villas, r);
-    if (!villa) { b.gables = houseAt(garages, r)?.[2] ?? b.gables; if (b.c !== 'annexe' && within(x, z)) apart.push({ b, x, z }); continue; }
+    if (!villa) { b.gables = houseAt(garages, r)?.[2] ?? b.gables; if (b.c !== 'annexe' && !b.attic && within(x, z)) apart.push({ b, x, z }); continue; }
     const j = chance(b), paint = PAINT[villa[3] ?? UNSEEN[Math.floor(j * UNSEEN.length)]] ?? WHITE;
     b.rs = villa[2].includes('W Hip') ? 'hipped' : villa[2] === 'flat' ? 'flat' : 'gabled';
     b.gables = villa[2];
