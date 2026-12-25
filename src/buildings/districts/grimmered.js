@@ -11,6 +11,8 @@ import { LAMELLA, STONE, WOOD } from '../styles.js';
 
 const row = (wall, boxes, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'gabled', pitch: 0.75, boxes: { every: 9, sill: 0.7, ...boxes }, ...more });
 
+const plantRoom = (ring) => ({ ring, h: 10.8, wall: '#6f777c', cap: '#6a7176', style: CLOSED });
+
 export const LOOKS = {
   // Dalaskolan: limewashed brick under slate, 1924; its annexe of 1930; the red-roofed hall between them and the one under stonecrop.
   dalaSchool: { style: STONE, walls: ['#e6d9b0'], foot: [1.4, '#9b978d'], sheet: '#5d666c', roof: 'gambrel' },
@@ -33,9 +35,9 @@ export const LOOKS = {
   grimmeredRedBrick: { style: LAMELLA, walls: ['#935443', '#a0604c'], brick: 1, plain: 1, roof: 'gabled' },
   // Round a paved court: flats of three floors with three plant rooms on the roof, and a hall with panels on its south side.
   edgeCourt: { style: LAMELLA, walls: ['#e3e2dc'], plain: 1, hall: 3, roof: 'flat', deck: ['#6a7176'], cap: '#7b8388', board: 0.35, noPlant: 1, tower: [
-    { ring: [-4021.4, -4141.6, -4014.3, -4142.9, -4013.2, -4137.0, -4020.3, -4135.7], h: 10.8, wall: '#6f777c', cap: '#6a7176', style: CLOSED },
-    { ring: [-4025.0, -4155.2, -4017.4, -4156.7, -4016.2, -4150.4, -4023.8, -4148.9], h: 10.8, wall: '#6f777c', cap: '#6a7176', style: CLOSED },
-    { ring: [-3987.0, -4147.2, -3980.1, -4148.5, -3979.0, -4143.2, -3985.9, -4141.9], h: 10.8, wall: '#6f777c', cap: '#6a7176', style: CLOSED },
+    plantRoom([-4021.4, -4141.6, -4014.3, -4142.9, -4013.2, -4137.0, -4020.3, -4135.7]),
+    plantRoom([-4025.0, -4155.2, -4017.4, -4156.7, -4016.2, -4150.4, -4023.8, -4148.9]),
+    plantRoom([-3987.0, -4147.2, -3980.1, -4148.5, -3979.0, -4143.2, -3985.9, -4141.9]),
   ] },
   edgeHall: { style: LAMELLA, walls: ['#dcdcd6'], plain: 1, hall: 2, sheet: '#8d9498', roof: 'gabled', pitch: 0.15, stack: 0, lights: 0, solar: { to: [0, -1] } },
   // A shop of one floor under a low roof of felt. Its walls are a guess, and its height is judged by its shadow: the city's survey gives 2.1 m.
@@ -108,10 +110,11 @@ const HOUSES = {
   // <table
 };
 
+const shapeOf = (roof) => { if (roof === 'flat') return 'flat'; return roof.startsWith('W Hip') ? 'hipped' : 'gabled'; };
 const readAt = (at, x, z) => { for (const dx of [0, -1, 1]) for (const dz of [0, -1, 1]) { const k = at.get(`${Math.round(x) + dx},${Math.round(z) + dz}`); if (k) return k; } };
 
 const RING = DISTRICTS.find(([name]) => name === 'Grimmered')[1];
-const beyond = (x, z) => x < -3560 && z > 3034 && (x < -3971 || z > 4140); // the villas that pipeline/beyond_edge.py brings in: a new one that is not in grimmered-edge.js gets wings by the outline
+const beyond = (x, z) => x < -3560 && z > 3029 && (x < -3971 || z > 4140); // the villas that pipeline/beyond_edge.py brings in: those that are not in grimmered-edge.js get wings by the outline
 const HOMES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'bungalow', 'apartments', 'residential', 'office', 'school', undefined, null]);
 const GARAGES = new Set(['garage', 'garages', 'carport']);
 const NEAR = 25; // metres from a garage to the house whose colour it has
@@ -132,7 +135,7 @@ export function settle(buildings, chance) {
     if (GARAGES.has(b.c)) { garages.push({ b, x, z }); continue; }
     if (!HOMES.has(b.c) || (x1 - x0) * (y1 - y0) < 5500) continue; // sheds and cabins keep the colours of sheds
     const seen = readAt(edge, x, z);
-    if (seen) b.rs = seen.roof === 'flat' ? 'flat' : seen.roof.startsWith('W Hip') ? 'hipped' : 'gabled'; // the photo goes before what a program made of the roof
+    if (seen) b.rs = shapeOf(seen.roof); // the photo goes before what a program made of the roof
     b.gables = seen?.roof ?? readAt(roofs, x, z) ?? (beyond(x, z) && r.length > 8 && b.ro === 'pitched' ? 'W' : undefined);
     b.attic = 1;
     let k = seen?.wall ?? readAt(colours, x, z) ?? (beyond(x, z) ? 'unseen' : 'white');

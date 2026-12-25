@@ -1,10 +1,10 @@
-// Grimmered beyond the old edge of the map: the houses west of x -3971 and south of z 4140, read by eye off the city's aerial photos of 2017 to 2025, tile by tile.
+// Grimmered beyond the old edge of the map: 201 of the houses west of x -3971 and south of z 4140, read by eye off the city's aerial photos of 2017 to 2025, tile by tile.
 // [x, z of the middle of the house in metres, east and south, roof in the words of gables.js, colour of the walls]. No words: a plain ridge along the house.
 // `W Hip`: wings with hipped ends, `flat`: no ridge. No colour: the photos do not show the walls, and grimmered.js guesses.
 export const EDGE = [
   [-4180, 3895, 'V[-1.5:4.5] L@0:5', 'white'], [-4179, 4465, '~0.4'], [-4177, 4017, 'V L@0.5:4', 'white'], [-4176, 3915, '', 'grey'], [-4176, 4038, 'D@-1:5', 'white'],
   [-4172, 3946, '', 'white'], [-4171, 4055, 'UD@0:4.5', 'white'], [-4170, 3068, 'D@0.5:6 U@0:5', 'white'], [-4168, 3591, '', 'white'], [-4168, 3968, '', 'white'],
-  [-4167, 4072, 'V[-6.5:2] R@-1:7.5 L@0.5:4', 'white'], [-4166, 3093, 'D@1:5.5 U@-3.5:3.5', 'white'], [-4166, 4126, '', 'white'],
+  [-4167, 4072, 'V[-6.5:2] R@-1:7.5 L@0.5:4', 'white'], [-4166, 3093, 'D@1:5.5 U@-3.5:3.5', 'white'],
   [-4166, 4386, 'D@2:4.5 u@0:5', 'white'], [-4164, 4437, 'D@0.5:3 u@0:3.5', 'white'], [-4162, 3612, 'D@2:3'], [-4162, 4097, '', 'white'], [-4161, 4311, '', 'white'],
   [-4160, 3035, 'D@2:4.5', 'white'], [-4160, 3704, 'W', 'white'], [-4157, 3569, 'W'], [-4157, 4285, '~0.45', 'white'], [-4157, 4361, 'D@-1.2:5', 'cream'],
   [-4155, 3737, '', 'white'], [-4155, 4199, 'V[-4.7:4.7] LR@0:4', 'white'], [-4154, 3769, 'V[-2:6.8] ~0.2', 'white'], [-4154, 3795, 'UD@0.3:5.5', 'white'],
@@ -25,7 +25,7 @@ export const EDGE = [
   [-4055, 4165, 'V[-5:3] R@-1.5:3.5', 'white'], [-4055, 4244, 'V[0.5:7.3] L@0:9', 'white'], [-4054, 4021, '~0.4', 'redBrick'], [-4053, 3763, '~0.4'],
   [-4053, 3919, 'D@0:6', 'white'], [-4049, 3796, 'W ~0.5'], [-4046, 3853, 'Hip'], [-4045, 3825, 'W ~0.4'], [-4045, 3924, '~0.3'], [-4042, 4454, 'V[-3:5]', 'white'],
   [-4038, 3889, 'W'], [-4038, 4074, 'W ~0.4'], [-4038, 4417, 'W', 'white'], [-4037, 4105, 'W', 'white'], [-4037, 4133, 'D@-2:2.5 D@1:2.5', 'white'],
-  [-4036, 4038, '~0.4', 'redBrick'], [-4033, 4208, 'V[-5.5:3.3] R@-0.5:4', 'red'], [-4032, 4275, '', 'white'], [-4026, 3767, '~0.4'], [-4026, 3837, '', 'white'],
+  [-4036, 4038, '~0.4', 'redBrick'], [-4033, 4208, 'V[-5.5:3.3] R@-0.5:4', 'red'], [-4032, 4275, '', 'white'], [-4026, 3767, '~0.4'], [-4026, 3837, 'W', 'white'],
   [-4026, 4468, '~0.4', 'white'], [-4025, 4188, '~0.4'], [-4020, 3813, 'W Hip'], [-4019, 4055, '~0.4', 'redBrick'], [-4019, 4447, 'u@0:4', 'white'],
   [-4018, 4415, 'U@0:4 ~0.5', 'white'], [-4017, 3789, 'W ~0.4'], [-4017, 3876, '~0.4', 'white'], [-4015, 4246, '', 'white'], [-4015, 4392, 'D@0:4.5 u@0:5', 'white'],
   [-4014, 4113, 'u@-2:6'], [-4008, 4223, 'd@0.3:5.5 ~0.4', 'white'], [-4005, 4206, 'd@0.3:5.5 ~0.4', 'white'], [-4004, 3863, '~0.4', 'white'], [-4003, 4189, '~0.4'],
