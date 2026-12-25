@@ -43,7 +43,7 @@ export const LOOKS = {
   shYardRoof: brick(flat('#d3d6d5')),
   shPlanted: brick(flat('#75693a', '#6d6f66', { planted: 1 })),
   // The houses of the 1920s to 1950s: low hipped roofs of copper, or flat ones laid in it.
-  shCopper: brick(ridged({ pitch: 0.28, sheet: GREENS })),
+  shCopper: brick(ridged({ pitch: 0.28, sheet: GREENS, grounded: 2 })),
   shCopperFlat: COPPER_FLAT,
   // The new blocks: white roofs, wide windows.
   shNew: brick(flat(WHITE, '#b9bcba', { fresh: 1 })),
