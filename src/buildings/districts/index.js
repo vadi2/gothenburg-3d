@@ -110,6 +110,7 @@ import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
 import * as skarLate from './skar-late.js';
+import * as skarShallow from './skar-shallow.js';
 import * as southEdge from './south-edge.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
@@ -228,6 +229,7 @@ const DISTRICTS = [
   sandarna,
   skarPairs, // only ridges and sloping ends
   skarLate,
+  skarShallow,
   southEdge,
   skarSouth,
   skar,
