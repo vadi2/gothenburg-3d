@@ -19,7 +19,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import substring, unary_union
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, beyond_edge, car_parks, cycle_paths, extract_layout, future_roads, lay_bys, no_pavements, pack, path_room, path_surfaces, road_ends, road_widths, round_bends, street_access, street_middles, street_room, street_setts, street_widths
+import around_houses, beyond_edge, car_parks, cycle_paths, extract_layout, future_roads, lay_bys, no_pavements, pack, path_room, path_surfaces, road_ends, road_widths, round_bends, seen_streets, street_access, street_middles, street_room, street_setts, street_widths
 from build_city import CLIP, Houses, dm, lines, proj_geom, stretches
 from extract_overture import RELEASE, THEMES
 from measure_heights import SITE, Remote
@@ -227,7 +227,9 @@ def main(raw, data, only):
         added += marked(new)
         before.append(strip)
     added.sort(key=beyond)  # the few short pieces first, but for one: apart() finds them between two that are beyond the line
-    pack.write_layer(path, {"segments": city + added[-1:] + added[:-1] + lay_by})
+    streets_now = city + added[-1:] + added[:-1]
+    print(seen_streets.fix(streets_now), "of them put right by eye")  # the city's were already, so only what lies in the strips made again
+    pack.write_layer(path, {"segments": streets_now + lay_by})
 
 
 if __name__ == "__main__":
