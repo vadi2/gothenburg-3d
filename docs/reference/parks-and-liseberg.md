@@ -51,7 +51,7 @@ Photo [liseberg-inside], July 2018 (a).
 - **Walls: arched glass from knee height to the eaves** in thin brass-brown frames, you see straight through; climbing plants on one side. In the game white pillars with tall round-arched dark openings between them (43847963), hard to see through.
 - Ground: dark setts in the shade, a curved raised bed with a stone edge, clipped round box, a green litter bin, a flagpole. In the game a grey path through rough lawn.
 - Broad-leaved trees whose branches hang into the view, and one conifer. In the game broad-leaved trees too, and the gate towers show between them (43847963; the huge spruce that stood there is gone).
-- The hotel towers behind: strong blue glass with white pillars, and between the two halves a darker blue shaft; the game's are grey with a green stripe.
+- The hotel towers behind: strong blue glass with white pillars, and between the two halves a darker blue shaft (green in [fair-report]); in the game dark mirror glass since #1287, not looked at again from here.
 
 ## Liseberg's harbour, houses 17099 and 17098, from 1712,1377 facing yaw 65
 **Built since, and right on a8e7f1d1** (#1072; no lower jetty in sight). What follows describes the game before.
