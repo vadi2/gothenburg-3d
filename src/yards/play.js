@@ -31,6 +31,7 @@ export function* placePlay(ctx, landuse) {
     fences.set(a, fence);
     for (const p of fenceBars(fence)) lines.insert(p, p.x, p.z, p.x, p.z);
   }
+  const ways = ctx.roadsNearby((s) => s.level === 0);
   const byFence = (x, z, r) => lines.near(x, z, r + 1.3).some((p) => { const dx = Math.sin(p.rot), dz = Math.cos(p.rot), t = Math.max(-p.len / 2, Math.min(p.len / 2, (x - p.x) * dx + (z - p.z) * dz)); return Math.hypot(x - p.x - dx * t, z - p.z - dz * t) < r; });
   for (const a of areas) {
     yield;
@@ -61,7 +62,7 @@ export function* placePlay(ctx, landuse) {
       }
     }
     if (!things.length && !fence) continue;
-    const clear = (x, z) => { const r = ctx.nearestRoad(x, z, 5, (s) => s.level === 0); return inside(x, z) && soft(x, z) && !ctx.blockedAt(x, z) && !(r && r.dist < (r.seg.width || 2) / 2 + 0.3) && !byFence(x, z, 0.25); };
+    const clear = (x, z) => { if (!inside(x, z) || !soft(x, z) || ctx.blockedAt(x, z)) return false; const r = ways(x, z, 5); return !(r && r.dist < (r.seg.width || 2) / 2 + 0.3) && !byFence(x, z, 0.25); };
     const bed = yield* softGround(things.filter((t) => t.soft), turn, clear);
     const edge = a.c === 'playground' ? edges(ctx, rings) : [];
     const all = [...things, ...posts], x = all.reduce((s, t) => s + t.x, 0) / all.length, z = all.reduce((s, t) => s + t.z, 0) / all.length;

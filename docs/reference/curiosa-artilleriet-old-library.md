@@ -57,12 +57,12 @@ Photo [library-vasagatan], October 2024. **In the game a pink plaster block of f
 Only this corner is in the picture; the long sides are not known from it.
 
 ## Kungsportsplatsen's long grey house, house 16143, from 141,321 facing yaw 104
-Photo [kungsport-house], May 2022.
+Photo [kungsport-house], May 2022. **Built since, and right** (#1157; seen on fdbdfec9): what the lines on wall, storeys, roof and windows say about the game describes it before.
 - **Grey-beige plaster**, `#857d7a` in shade, paler fluted strips `#9a9591` at the corners. In the game cream.
 - **Three storeys to the eaves**, the lowest with shops; the game has five.
 - Above them a **steep lower roof of glazed black tile, shining, with a close row of dormers with round tops**, about ten on the long side, then a flatter roof and broad dark chimneys. In the game a plain dark roof with a few small square dormers.
 - Windows red-brown, small panes, no surrounds, evenly spaced; in the game tall, dark, with white frames under small gables.
-- Trees along it: **low, broad and bushy**, 6 to 7 m (a), in front of the ground floor only; in the game tall birches in the middle of the pavement.
+- Trees along it: **low, broad and bushy**, 6 to 7 m (a), in front of the ground floor only; in the game since #1278 one row of low round trees, up to about the second floor (fdbdfec9).
 - The roadway with the tracks is small grey setts, worn shiny by the rails; people cross anywhere.
 
 ## Gamlestaden's old factories, about 2396,-2135

@@ -26,12 +26,13 @@ const KEEP_IN = 0.5;               // how far from the middle the rider may slid
 const HEAD = 1.5, KEEP_UP = 0.72; // m: the rider's head, and how far down the picture it may be, as a share of half the view
 const WHEEL = 0.6, WHEELS_IN = 0.93, CLOSE = 3; // m: rear tyre behind the rider; how far down the picture it may be; nearer than this (m) it need not be in it
 const TIGHT = 3, SWINGS = [0.5, 0.9, 1.3, 1.7]; // with less than this behind the rider (m), it tries these angles to both sides
+const DROP = 5;                   // 1/s: how soon it is down again after ground that lifted it
 const BANK = 0.06;                // share of the rider's lean
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 export function createChaseCamera(ctx, player) {
-  const cam = { yaw: 0, aim: 0, y: 0, rise: 0, side: 0, sideTo: 0, swing: 0, swingTo: 0, look: 0, pitch: 0, back: BACK, backV: 0, up: 9 };
+  const cam = { yaw: 0, aim: 0, y: 0, rise: 0, side: 0, sideTo: 0, swing: 0, swingTo: 0, look: 0, pitch: 0, back: BACK, backV: 0, up: 9, lift: 0, held: 0, heldV: 0 };
   const look = new THREE.Vector3();
   const stood = new THREE.Vector3(), was = new THREE.Quaternion();
   let sinceProbe = 0, turning = false;
@@ -122,7 +123,11 @@ export function createChaseCamera(ctx, player) {
       const p = player.position, squeeze = Math.max(0, BACK - cam.back), side = cam.side * (cam.back / BACK);
       const at = cam.yaw + cam.look + cam.swing, sy = Math.sin(at), cy = Math.cos(at);
       const x = p.x - sy * cam.back - cy * side, z = p.z - cy * cam.back + sy * side;
-      eye.set(x, Math.max(cam.y + Math.min(UP + squeeze * 0.3 + Math.sin(cam.pitch) * cam.back, cam.up), ctx.heightAt(x, z, p.y) + 1), z); // squeezed in: over the rider's shoulder
+      const y = cam.y + Math.min(UP + squeeze * 0.3 + Math.sin(cam.pitch) * cam.back, cam.up); // squeezed in: over the rider's shoulder
+      // Higher ground behind the rider lifts it, measured without the look up or down: that has its own pace.
+      const ground = ctx.heightAt(x, z, p.y) + 1;
+      cam.lift = Math.max(0, ground - cam.y - Math.min(UP + squeeze * 0.3, cam.up));
+      eye.set(x, Math.max(y + Math.max(cam.lift, cam.held), ground), z);
       // A little further out than the camera itself: the view turns slightly away from the wall.
       const s = Math.sin(cam.aim + cam.look), c = Math.cos(cam.aim + cam.look), out = side * 1.5;
       target.set(p.x + s * AHEAD - c * out, cam.y + LOOK_UP + cam.rise * 0.75 * Math.cos(cam.look) - squeeze * 0.2 - Math.tan(cam.pitch) * AHEAD, p.z + c * AHEAD + s * out);
@@ -137,7 +142,7 @@ export function createChaseCamera(ctx, player) {
       chooseSide(); cam.side = cam.sideTo;
       cam.swingTo = 0; chooseSwing(); cam.swing = cam.swingTo;
       cam.back = freeBack(BACK); cam.backV = 0;
-      cam.up = headroom();
+      cam.up = headroom(); cam.held = cam.heldV = 0;
       turning = false;
     },
     /** While flying and landing. */
@@ -161,8 +166,13 @@ export function createChaseCamera(ctx, player) {
       cam.backV = (cam.backV - w * k) * e;
       cam.back = Math.max(NEAR, free + (gap + k) * e);
       cam.up += (headroom() - cam.up) * ease(6);
+      // ...and past the edge of a cliff it comes down softly, on a spring like that of cam.back.
+      const held = cam.held, over = held - cam.lift, pull = (cam.heldV + DROP * over) * dt, fade = Math.exp(-DROP * dt);
+      cam.heldV = (cam.heldV - DROP * pull) * fade;
+      cam.held = cam.lift + (over + pull) * fade;
       stood.copy(ctx.camera.position);
       chase.view(ctx.camera.position, look);
+      if (cam.lift >= cam.held) { cam.held = cam.lift; cam.heldV = dt > 0 ? Math.min(0, (cam.lift - held) / dt) : 0; }
       paceLens(stood.distanceTo(ctx.camera.position), dt);
       ctx.camera.lookAt(look);
       if (!calm.matches) ctx.camera.rotateZ(lean * BANK);
