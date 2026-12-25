@@ -39,7 +39,7 @@ const LIMITS = {
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 18, // narrow streets without a pavement
-  'plants before a shop door': 0,
+  'plants before a shop door': 0, 'house before a shop name': 0, // a canopy, a balcony, a bay or another house: if yours came in between, add the shop's point to HUNG in src/features/shops/catalog.js
   'shop front that does not know its windows': 160, // 134 on 25 December, on halls and stations built elsewhere: see endFronts in shops.js
   'thing in front of a door': 6, // within 1.3 m of it
   'door facing a wall': 11, 'house without a free door': 2, // of houses that have doors; one inside the wall of the house next door counts too
@@ -216,6 +216,23 @@ try {
       for (const d of [1, 2]) if (!s.indoor && ctx.postAt(s.x + s.nz * s.door + s.nx * d, s.z - s.nx * s.door + s.nz * d, 0.3)?.kind === 'planting') { list.push(['plants before a shop door', s.x, s.z, `${s.type}, ${d} m`]); break; }
       if (!s.house && !s.indoor && s.top === undefined) list.push(['shop front that does not know its windows', s.x, s.z, s.type]);
     }
+    // Does a ray from the street meet a wall of the houses as drawn before the middle of a shop's name or window?
+    const { Vector3, Ray } = ctx.THREE, corners = [new Vector3(), new Vector3(), new Vector3()], hit = new Vector3(), sight = new Ray(), looked = new Map(), covered = new Set(), cell = (v) => Math.floor(v / 8);
+    for (const s of ctx.shops) if (!s.indoor && !s.terrace) for (const k of new Set([0.4, 1.4, 2.4].map((d) => `${cell(s.x + s.nx * d)},${cell(s.z + s.nz * d)}`))) looked.set(k, [...(looked.get(k) ?? []), s]);
+    ctx.scene.updateMatrixWorld(true);
+    ctx.scene.getObjectByName('buildings').traverse((mesh) => {
+      if (!mesh.isMesh || mesh.isInstancedMesh) return;
+      const { position } = mesh.geometry.attributes, { index } = mesh.geometry;
+      for (let i = 0, n = index ? index.count : position.count; i < n; i += 3) {
+        corners.forEach((c, j) => c.fromBufferAttribute(position, index ? index.getX(i + j) : i + j).applyMatrix4(mesh.matrixWorld));
+        const xs = corners.map((c) => c.x), zs = corners.map((c) => c.z);
+        for (let X = cell(Math.min(...xs)); X <= cell(Math.max(...xs)); X++) for (let Z = cell(Math.min(...zs)); Z <= cell(Math.max(...zs)); Z++) for (const s of looked.get(`${X},${Z}`) ?? []) for (const h of [(s.top ?? 3.46) - 0.33, 1.5]) {
+          sight.origin.set(s.x + s.nx * 2.4, s.y + h, s.z + s.nz * 2.4); sight.direction.set(-s.nx, 0, -s.nz);
+          if (sight.intersectTriangle(...corners, false, hit) && hit.distanceTo(sight.origin) < 2.05) covered.add(s);
+        }
+      }
+    });
+    for (const s of covered) list.push(['house before a shop name', s.x, s.z, s.name]);
     for (const t of ctx.cafeTables.items) if (!t.seats || t.shuts) for (const u of [-ctx.cafeTables.chair, 0, ctx.cafeTables.chair]) { // those that stay out at night stand in yards or on a deck
       const x = t.x + Math.cos(t.rot) * u, z = t.z - Math.sin(t.rot) * u, h = ctx.heightAt(x, z);
       const off = t.y - h - Math.max(ctx.streetDetails.pavedAt(x, z) || -Infinity, ctx.floor.above(x, z, h)); // below, some are measured against the slabs as drawn
@@ -450,7 +467,7 @@ try {
         };
         if (ctx.nearestRoad(at.x, at.z, 12) && ![0, 3, -3].some(goes)) list.push(['landing across the street', at.x, at.z]);
         if (carsBy(eye).some((c) => inCar(c, eye))) list.push(['camera in a parked car', eye.x, eye.z]);
-        if (!ctx.nearestRoad(x, z, 400)) { // no street to go by: still on the floor you asked for, and not against its wall
+        if (!ctx.nearestRoad(x + 3 * k, z - 3 * s, 400)) { // no street to go by, as bike.js asks it, from the place you asked for and not from the car: still on its floor, and not against its wall
           if (Math.abs(at.y - ctx.heightAt(x + 3 * k, z - 3 * s)) > 1.05) list.push(['landing off the deck', at.x, at.z]);
           if ([0, 1, 2, 3, 4, 5, 6, 7].some((n) => ctx.blockedAt(at.x + Math.sin(n * Math.PI / 4) * 0.45, at.z + Math.cos(n * Math.PI / 4) * 0.45))) list.push(['landing against a wall', at.x, at.z]);
         }
