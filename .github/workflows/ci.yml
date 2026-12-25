@@ -60,7 +60,7 @@ jobs:
       !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
       && contains(github.event.pull_request.body, format(' passed on {0},', github.event.pull_request.head.sha)))
     runs-on: ubuntu-latest
-    timeout-minutes: 40 # some machines are half as fast as others, and what failed runs once more
+    timeout-minutes: 50 # some machines are half as fast as others, and what failed runs once more
     strategy:
       fail-fast: false # one run shows everything that is wrong
       matrix:

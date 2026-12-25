@@ -222,9 +222,9 @@ for (const next of again) results.push({ ...await run(next), again: 'alone after
 const unstable = [], ci = process.env.GITHUB_ACTIONS, onMain = process.env.GITHUB_REF === 'refs/heads/main';
 const changes = full ? repo('diff', '--name-only', `${main}...${commit}`) : ci && !onMain ? repo('diff', '--name-only', 'HEAD^1', 'HEAD') : { ok: ci && !slow, lines: [] };
 for (const first of secondChance(results, changes.ok ? changes.lines : null)) {
-  // The machine is GitHub's for 40 minutes, with building before and after: if they run out, all that this run knows is lost.
+  // The machine is GitHub's for 50 minutes, with building before and after: if they run out, all that this run knows is lost.
   const longest = Math.min(LIMIT, (2 * first.seconds + 180) * 1000);
-  if (ci && Date.now() - t0 + longest > 33 * 60_000) { console.log(`\nNo time left to run ${first.name} again.`); continue; }
+  if (ci && Date.now() - t0 + longest > 43 * 60_000) { console.log(`\nNo time left to run ${first.name} again.`); continue; }
   const second = { ...await run(first, null, '-again'), again: 'alone, after it had failed' };
   results[results.indexOf(first)] = second;
   if (second.ok) unstable.push(`${first.name}${first.shared ? ' (on the shared city, and passed on one of its own)' : ''}: ${first.why}`);
