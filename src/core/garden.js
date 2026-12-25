@@ -15,6 +15,8 @@ const within = (r, x, z) => {
   return odd;
 };
 export const inGarden = (x, z) => x > 364 && x < 644 && z > -2 && z < 414 && within(GARDEN, x, z);
+/** Where gravel yards are of the garden's pink-grey stone: there, and on the playground at the southern end of Heden. */
+export const pinkGravel = (x, z) => inGarden(x, z) || (x > 685 && x < 825 && z > 650 && z < 770);
 
 const nearby = (x, y) => x > 3640 && x < 6440 && y < 20 && y > -4140; // dm, as in the data
 /** Width in m of street s if it is a path in the garden, at least a third of it, else undefined. */

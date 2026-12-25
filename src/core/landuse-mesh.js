@@ -3,7 +3,7 @@
 import { Color } from 'three';
 import { flatToXZArray, triangulateRings, flatNormals, squareBlue } from './geo.js';
 import { squareRed } from './street-stone.js';
-import { inGarden } from './garden.js';
+import { pinkGravel } from './garden.js';
 
 export const COLORS = {
   grass: '#7f9a5c', park: '#76935a', garden: '#7c9860', recreation_ground: '#7c9860', village_green: '#7f9a5c',
@@ -13,7 +13,7 @@ export const COLORS = {
   gravel: '#e8c9ac', // yards; street-surfaces.js and roads.js know them by a red over 0.75; over 0.88 is GARDEN_RED
 };
 
-/** Red of the gravel in Trädgårdsföreningen, which is pink-grey: crushedYard() in street-surfaces.js. */
+/** Red of pink-grey gravel, as in Trädgårdsföreningen: crushedYard() in street-surfaces.js. */
 const GARDEN_RED = 0.95;
 
 /** landuse layer items -> { position, color, normal } Float32Arrays, three vertices per triangle. */
@@ -27,7 +27,7 @@ export function landuseMesh(landuse) {
     c.set(hex);
     const before = pos.length, square = l.c === 'plaza' || l.c === 'pedestrian';
     if (square) { const ring = flatToXZArray(l.r[0]); c.b = squareBlue(ring); c.r = squareRed(ring, c.r); }
-    if (l.c === 'gravel' && inGarden(l.r[0][0] / 10, -l.r[0][1] / 10)) c.r = GARDEN_RED;
+    if (l.c === 'gravel' && pinkGravel(l.r[0][0] / 10, -l.r[0][1] / 10)) c.r = GARDEN_RED;
     triangulateRings(l.r, square || l.c === 'gravel' ? 0.035 : 0.025, pos);
     for (let i = before; i < pos.length; i += 3) col.push(c.r, c.g, c.b);
   }
