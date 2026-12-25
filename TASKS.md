@@ -72,4 +72,3 @@ place to `out/city-sense.json`; lower the limit there when a count falls, but le
 - **T40** By Oscarsleden (-2754,1220): the map's `parking` is a car park on the slope, about 2.5 m over the street behind a wall (Höjdmodell and aerial photo of 2025). The game draws a house with windows.
 - **T28** Surveyed hedges, fences and walls (`pipeline/plot_edges.py`) are in 17 districts. Everywhere else the game still places its own:
   Lindholmen, Rambergsstaden, Majorna, Olskroken, Gamlestaden and the rest. To add one, put its name in `MEASURED` and run the script again.
-- **T08** Ringön, the shipyard by the floating docks (650,-1400): its five cranes (two level-luffing, three tower cranes) are missing.
