@@ -21,6 +21,7 @@ import { byPlanks } from '../bridges/plank-shore.js';
 import { onSlipway } from '../bridges/slipway.js';
 import { placePlanters } from './planters.js';
 import { placePark } from './park.js';
+import { placeShopPaths } from './shop-paths.js';
 import { placeThickets } from './thicket.js';
 import { placeGardenBushes } from './garden-bushes.js';
 import { placeCourtPlants } from './court-plants.js';
@@ -147,6 +148,12 @@ export function* placeRows(ctx) {
   };
 
   const onTrack = (x, z) => rails.at(x, z).some((r) => distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 4);
+  const drives = pavedGardens(data['garden-paving']), lawn = (x, z) => (terrain.pavedAt(x, z) < 0.45 || onGreen(x, z)) && !drives.on(x, z);
+  const shopPaths = yield* placeShopPaths(ctx.shops ?? [], {
+    lawn, blocked: (x, z) => !!ctx.blockedAt(x, z) || trees.at(x, z).some((t) => Math.hypot(t.x - x, t.z - z) < 0.5),
+    way: (x, z) => { const road = anyRoad(x, z, 5); return !!((road && road.dist < (road.seg.width || 2) / 2) || ctx.baysAt?.(x, z) || ctx.terraceAt?.(x, z)); },
+  });
+  for (const [x, z] of shopPaths.doors) doors.insert([x, z], x - DOOR, z - DOOR, x + DOOR, z + DOOR);
   const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { add, doors, post, onTrack, byShop });
   const occupy = (x, z) => taken.insert([x, z], x, z, x, z);
   const steps = yield* placeSteps(ctx, data['garden-steps'], { doors, onTrack, post, edges: rows, occupy });
@@ -185,7 +192,6 @@ export function* placeRows(ctx) {
   yield* placeThickets({ crowded, add, free: (x, z, room) => free(x, z, room, 0, false, true) });
   yield* placeCourtPlants(data.landuse.landuse, { free, crowded, along, add, blocked: ctx.blockedAt });
 
-  const drives = pavedGardens(data['garden-paving']), lawn = (x, z) => (terrain.pavedAt(x, z) < 0.45 || onGreen(x, z)) && !drives.on(x, z);
   const others = (x, z) => OTHERS.some(([a, c, d, f]) => x > a && x < d && z > c && z < f);
   const plots = yield* placePlots(ctx, data.roads.segments, {
     // In the others' districts: only gardens read off the photos, and in Chalmers and Guldheden those the city surveyed.
@@ -195,6 +201,7 @@ export function* placeRows(ctx) {
   yield* openGates(plots.villas, rows, taken, doors);
   const trunk = (x, z, r) => trees.near(x, z, r).some((t) => Math.hypot(t.x - x, t.z - z) < r);
   const gardens = yield* placeGardens(ctx, plots, { along, add, crowded, hedged, free, rows, lawn, trunk, occupy });
+  gardens.path.push(...shopPaths.slabs);
   yield* placeRowGardens(ctx, { crowded, free }, gardens);
   for (const [x, z, rot] of ROW_TABLES) if (!ctx.blockedAt(x, z) && !hedged(x, z, 1.4, true)) gardens.table.push({ x, z, rot, luck: hash(x, z, 6) });
   yield* placeGardenBushes(ctx, data['garden-bushes'].bushes, { free, lawn, crowded, trunk, doors, add });
