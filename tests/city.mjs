@@ -146,12 +146,12 @@ try {
       ...[[2268, -2515], [-1286, -1484], [2224, -2142], [-2388, 3960], [-898, 2408], [-766, -1225]].filter(([x, z]) => kindAt(x, z) !== 0),
       ...[[-1890, 3654], [172, -463], [1640, -756], [-2355.5, 3882], [-1314.5, -1485], [-1314.5, -1489]].filter(([x, z]) => !(kindAt(x, z) >= 3)),
     ];
-    // On the ground: asphalt in Nya Allén, past Svingeln, on Stigbergsliden, Guldhedsgatan, at the depot and the river bridge's ramp; no scraps of ballast where a bridge or
+    // On the ground: asphalt in Nya Allén, past Svingeln, on Stigbergsliden, Guldhedsgatan, at the depot, the river bridge's ramp and the junction at (-3250, 1998); no scraps of ballast where a bridge or
     // a piece of the map ends; but ballast beside the railway yard, between the houses at (-1824, 1720) and in the north-west, and grass in the roundabout at Korsvägen
     // and down to the crossing at Burgårdsplatsen. And no gap in the track at Järntorget, where the map has only a street.
     const { segments } = await window.__game.ctx.load('roads');
     const inStreets = [
-      ...[[-560, 828.1], [1261.7, -281.6], [-1762.2, 863.9], [-1.4, 2140.1], [1513.5, -299.2], [223.7, -616.5]].filter(([x, z]) => kindAt(x, z) !== 3),
+      ...[[-560, 828.1], [1261.7, -281.6], [-1762.2, 863.9], [-1.4, 2140.1], [1513.5, -299.2], [223.7, -616.5], [-3250, 1998]].filter(([x, z]) => kindAt(x, z) !== 3),
       ...[[1003.8, -43.3], [1105.8, -20.6], [-1921.3, 3648.7]].filter(([x, z]) => !(kindAt(x, z) >= 3)),
       ...[[922.9, -324.4], [-1824.2, 1720.6], [1032.2, -372.5], [-3374.2, -1046.8]].filter(([x, z]) => kindAt(x, z) !== 0),
       ...[[1146.1, 820.8], [1151.2, 857.7]].filter(([x, z]) => kindAt(x, z) !== 1),

@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T51, T52, T54, T55, T56, T57, T61, T64, T65, T66, T67, T68, T70, T73, T74);
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T10, T39, T43, T51, T52, T54, T55, T56, T57, T61, T64, T65, T66, T67, T68, T70, T73, T74);
 those of gravel (T53, T64, T67) and cleared plots (T42) go to public/data/landuse.json.
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
@@ -15,6 +15,9 @@ import pack
 from car_park_ground import GREEN, LEAST, STREETS, THIN, line, polygons, shape
 
 
+LAP = 0.3  # m that the ground of a junction goes on below the edge of a carriageway
+
+
 def disc(x, z, r):
     """A painted circle, as `round` in src/yards/hogsbo-play.js."""
     return [(x + r * math.cos(k * math.pi / 10), z + r * math.sin(k * math.pi / 10)) for k in range(20)]
@@ -26,6 +29,11 @@ def way(wide, *points):
 
 
 # x east, z south, in metres; the second ring and on are holes
+# Junctions of tram tracks, where the photo shows no lawn between the lanes (T10): these reach up to the carriageways themselves, without room for pavements
+JUNCTIONS = {
+    "Mariaplan, the junction": [[(-2851, 2350), (-2842, 2357), (-2829, 2360.5), (-2818, 2354), (-2806, 2347), (-2798, 2352), (-2797, 2358), (-2806, 2368), (-2818, 2378), (-2829, 2388), (-2832, 2392), (-2845, 2405), (-2860, 2413), (-2865, 2410), (-2853, 2396), (-2847, 2384), (-2845, 2373), (-2846, 2366), (-2850, 2360)]],
+    "the triangle of tracks at (-3262, 1990)": [[(-3264, 1974), (-3256.5, 1984), (-3252, 1994), (-3244, 1999.5), (-3236, 2007), (-3247, 2010), (-3256, 2003), (-3263, 1999), (-3274, 1996), (-3281, 1997), (-3285, 1995), (-3276, 1987), (-3270, 1981)]],
+}
 YARDS = {
     "in front of the psychology institute, Linnéplatsen": [[(-783, 1901), (-769.5, 1902), (-764, 1918), (-765, 1927.5), (-775, 1926), (-777.5, 1939.5), (-787, 1937.5), (-785.5, 1915)]],
     "court of the psychology institute, Linnéplatsen": [[(-784.6, 1938), (-743.3, 1948), (-745.8, 1983.3), (-757.5, 1988.3), (-760, 1998), (-787.5, 2004), (-795, 2001), (-794, 1987.5), (-788.3, 1980), (-787.5, 1970)]],  # T47, off the photo of 2025
@@ -759,14 +767,16 @@ def pieces(yards, cut):
 def main(out):
     out = pathlib.Path(out)
     read = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
-    asphalt, gravel = ({name: outline(rings) for name, rings in yards.items()} for yards in (YARDS, GRAVEL))
+    asphalt, gravel, junctions = ({name: outline(rings) for name, rings in yards.items()} for yards in (YARDS, GRAVEL, JUNCTIONS))
     cleared = {mark: {name: outline([frayed(ring) for ring in rings]) for name, (m, rings) in CLEARED.items() if m == mark} for mark in (4, 5)}
-    ours, loose = (unary_union(list(yards.values())).buffer(0.5) for yards in (asphalt, gravel))
+    ours, loose = (unary_union([g for of in yards for g in of.values()]).buffer(0.5) for yards in ((asphalt, junctions), (gravel,)))
     plots = unary_union([g for of in cleared.values() for g in of.values()]).buffer(0.5)
     near = lambda shapes: unary_union([g for g in shapes if any(g.intersects(a) for a in (ours, loose, plots))])
     houses = [shape(b["r"]) for b in read("buildings", "buildings") if b.get("c") != "roof"]
     houses = [h for h in houses if not any(h.contains(Point(x, -z)) for x, z in MOVED)]
-    hard = near(houses + [line(s).buffer(STREETS[s["c"]], cap_style="flat") for s in read("roads", "segments") if s["c"] in STREETS and not s.get("tu") and not s.get("br") and len(s["p"]) >= 4])
+    streets = [s for s in read("roads", "segments") if s["c"] in STREETS and not s.get("tu") and not s.get("br") and len(s["p"]) >= 4]
+    hard = near(houses + [line(s).buffer(STREETS[s["c"]], cap_style="flat") for s in streets])
+    lanes = near(houses + [line(s).buffer(s.get("w", 60) / 20 - LAP, cap_style="flat") for s in streets])
 
     layer = json.loads((out / "landuse.json").read_text(encoding="utf-8"))
     beds = pieces(gravel, hard)
@@ -778,7 +788,8 @@ def main(out):
     pack.write_layer(out / "landuse.json", layer)
 
     kept = [a for a in read("car-parks", "areas") if shape(a).difference(ours).area > 2]  # not contains(): the outlines written here have small spikes
-    added = pieces(asphalt, unary_union([hard, near([shape(a["r"]) for a in layer["landuse"] if a["c"] in GREEN])]))
+    lawns = near([shape(a["r"]) for a in layer["landuse"] if a["c"] in GREEN])
+    added = pieces(asphalt, unary_union([hard, lawns])) + pieces(junctions, unary_union([lanes, lawns]))
     areas = [a for a, _ in itertools.groupby(sorted(kept + added))]  # what one of its spikes keeps comes twice
     (out / "car-parks.json").write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in areas) + "\n]}\n", encoding="utf-8")
     print(f"{len(added)} areas of asphalt added, {len(areas)} in all; {len(beds)} of gravel")

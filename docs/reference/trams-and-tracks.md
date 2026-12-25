@@ -44,6 +44,9 @@ are flat too: the same pinkish paving goes on between the rails, no setts. All t
 under tram lanes, junctions, roundabouts and yards, so the game laid ballast there, also in Nya Allén, on Stigbergsliden, Guldhedsgatan, the street past Svingeln, Burggrevegatan and in both depots. All of
 that is asphalt: 9 km of single track. The list is `src/features/trams/street-tracks.js`; only what is plain to see is in it. Not clear in the photo, and left in ballast: (-1360,863), (1893,996),
 (73,1995), (-3448,2729), (-2638,1290) and Lindholmen's new tracks, which were being built when it was taken. Longer stretches outside that rectangle are not looked at yet.
+**Between the tracks** at Mariaplan and at the junction (-3262, 1990) the photo shows asphalt, not lawn: `JUNCTIONS` in `pipeline/asphalt_yards.py`, which unlike `YARDS` reaches up to the carriageways.
+South-west of both the tracks do lie in gravel.
+
 **A missing track** (25 December). Overture has a way that is both tramway and bus lane only as a road. `MISSING` in `pipeline/planned_tracks.py` adds the one where that broke a track: Järntorget towards
 Stenpiren. Första Långgatan west of x -925 keeps its gravel: on the photo the ground beside the rails is browner there than the asphalt further east.
 
