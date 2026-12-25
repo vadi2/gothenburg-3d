@@ -61,11 +61,11 @@ From -227,150 facing yaw 292, cloud. Karlatornet stands in the middle between th
 - Next (-361,167): three floors: two of **yellow-brown brick** `#7c6f5c` over a ground floor of dark grey granite with round arches, black sheet roof with round dormers. *Game*: ochre, right in kind.
 - Then a **pale grey plaster house with its window shutters closed**, `#8f8a7f`, and the governor's residence in pale pink, `#9c9082`.
 
-**North bank, right to left.** Which outline is which house is (a): matched by the widths of the fronts and by a camera fitted to Karlatornet and three house corners. The fronts are 28 m (cream), 23 m (1960) and 18 m (ochre) wide on the map.
+**North bank, right to left.** The first two are certain: a second photo, over Kämpebron, shows them at Smedjegatan beside each other ([smedjegatan-report], [Round Kronhusparken](kronhusparken-smedjegatan.md)). Of the other two, which outline is which house is (a): matched by the widths of the fronts and by a camera fitted to Karlatornet and three house corners. The fronts are 28 m (cream), 23 m (1960) and 18 m (ochre) wide on the map.
 
 | House | Real | In the game |
 |---|---|---|
-| Corner of Smedjegatan, -257,83 | Not in the photo | White, three floors, 11.5 m, dark red shop front |
+| Corner of Smedjegatan, -257,83 | Cream-grey plaster `#a29d92`, **three floors and a low fourth row under the eaves**, rounded corner, low roof of pale grey-green sheet with a railing round the top (from the second photo) | Bright white, 11.5 m, three floors without the low top row, dark red shop front |
 | Next, -276,87 | About **1960: six floors as high as its neighbour**, a grid of white window fields between brown-grey plaster strips, `#9d896d`; **dark red-brown balcony boxes**, `#3f2d2a`, single, one above the other, and three in a row on the second floor; edge of green copper | **Cream plaster, an old house** with round-arched shop windows |
 | Next, -303,90 | **Cream stone front of about 1880** (a), `#ad9f8a`, heavy frames round every window, and under the eaves **a whole row of small windows close together** | Cream plaster, plain |
 | Beside the court of appeal, front at about -328,90 | **The richest front of the row: yellow-ochre plaster**, `#b79976`, a carved bay over two floors carried by a figure, pointed gables over the windows, corners topped by a small green roof | **Orange-red brick** |

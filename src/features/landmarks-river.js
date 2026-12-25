@@ -19,6 +19,7 @@ import { posthuset } from '../landmarks/post-office.js';
 import { artMesh } from '../landmarks/graffiti.js';
 import { EIRA, VIKING, clearShips } from '../landmarks/afloat.js';
 import { MOAT_BOAT } from '../landmarks/moat-boat.js';
+import { THREE_MASTER } from '../landmarks/three-master.js';
 import { DROP } from '../core/low-water.js';
 import { DECKS, buildShip } from '../landmarks/ships.js';
 import { museumDecks } from '../landmarks/museum-ships.js';
@@ -79,6 +80,7 @@ export default {
       { name: 'Göteborgs-Utkiken', e: 36, n: 675, build: utkiken, extra: [[10, 612]] },
       { name: 'Barken Viking', ...VIKING, build: viking, afloat: true },
       { name: 'Feskekôrka', e: -535.1, n: -689.7, build: feskekorka },
+      THREE_MASTER,
       ROSENLUND_CANAL,
       MOAT_BOAT,
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },

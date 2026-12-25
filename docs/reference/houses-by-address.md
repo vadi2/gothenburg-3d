@@ -70,7 +70,7 @@ Seen [vastlanken], summer and spring sun.
 | House | Centre x,z | Walls | Roof, details |
 |---|---|---|---|
 | Hertziahuset, Packhusplatsen 2, 1901 | -314,-74 | **Orange-brown brick** `#c79e88` sun over two floors of grey-brown granite `#7c6867`; five floors and an arcade of small arches under the eaves | Copper `#9daba7` to `#c1d5cf`: dome with lantern in the middle, a green dome on each corner, long skylights; six flagpoles |
-| Packhusplatsen 3, 1942 | -331,-17 | Smooth granite slabs, five floors, plain grid of windows | |
+| Packhusplatsen 3, 1942 | -331,-17 | Smooth pale grey granite slabs `#949494` cloud, five floors, plain grid of windows | Copper, low, hipped; long narrow balcony on the third floor; the yellow brick flats beside it: [Round Kronhusparken](kronhusparken-smedjegatan.md) |
 | Court of appeal, "Broströmia", Packhusplatsen 6, 1920s | -343,60 | **White plaster** `#e5dad3` over a ground floor of pink-grey stone `#b49b91` | Portico with columns and a balcony; row of small windows under the eaves; green copper vents on a low roof |
 | Customs and warehouse, 1864–66 | -442,-49 | Yellow brick `#dacaba` sun, `#95887a` shade, round-arched windows, low wing with large arches; part by part in [The river front](river-front.md) | Pale zinc `#eeefed`, hipped |
 | Residenset, Södra Hamngatan 1, 1650 | -407,162 | **Pale pink plaster** `#efe0d5` sun, the wing beside it light grey `#bab0b0`; three floors | Black-green sheet with chimneys, round-arched stone doorway, flag |
