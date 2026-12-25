@@ -1,4 +1,4 @@
-// The cars on open parking decks, where they stand on the city's aerial photo of 2025: the lower level of the one in Torpa (landmarks/torpa-deck.js; the upper one was empty)
+// The cars on open parking decks, where they stand on the city's aerial photo of 2025: the lower level of the one in Torpa (landmarks/torpa-deck.js; the upper one was empty),
 // the one on Marklandsgatan (landmarks/marklands-deck.js) and the one by the hospital (landmarks/hospital-deck.js).
 import { rng } from '../core/geo.js';
 import { fillBays } from '../traffic/car-park.js';
@@ -21,8 +21,8 @@ export default {
     ctx.parking?.push(function* (cars, pick, found) {
       for (const { stat, seed, painted, at, rows, across = [] } of DECKS) {
         if (!ctx.terraceAt?.(...at)) continue; // no deck: the data changed, or ?only=
-        const bays = rows.flatMap(([x, lean, way, ...zs]) => zs.map((z) => ({ x: x + (z - at[1]) * lean, z, ax: way, az: -lean * way, long: 4.8, wide: 2.6, painted })));
-        for (const [z, way, ...xs] of across) for (const x of xs) bays.push({ x, z, ax: 0, az: way, long: 4.8, wide: 2.6, painted });
+        const bay = (x, z, ax, az) => ({ x, z, ax, az, long: 4.8, wide: 2.6, painted });
+        const bays = [...rows.flatMap(([x, lean, way, ...zs]) => zs.map((z) => bay(x + (z - at[1]) * lean, z, way, -lean * way))), ...across.flatMap(([z, way, ...xs]) => xs.map((x) => bay(x, z, 0, way)))];
         ctx.stats[stat] = fillBays(ctx, { bays, full: 1, on: ctx.terraceAt, floor: FLOOR }, cars, pick, found, rng(seed));
         yield;
       }

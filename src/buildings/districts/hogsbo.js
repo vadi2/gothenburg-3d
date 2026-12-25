@@ -17,6 +17,7 @@ const mintRidge = (wall, more) => ({ ...mint(wall), roof: 'gabled', wings: 1, pi
 // The fields of panels on the slab at -2084,3599 (`marklandsSolar`), measured in the aerial photo: middle of one end, middle of the other (x east, z south), width in metres.
 const SOLAR = [[-2084.8, 3570.0, -2085.6, 3580.7, 2.9], [-2085.5, 3581.3, -2085.8, 3588.2, 2], [-2085.8, 3589.6, -2085.9, 3594.8, 2], [-2086.1, 3598.2, -2086.4, 3607.0, 2], [-2087.1, 3610.4, -2087.3, 3617.1, 2.9], [-2087.1, 3618.3, -2087.1, 3621.6, 2], [-2079.6, 3572.3, -2079.6, 3577.7, 3.9], [-2080.2, 3578.9, -2080.6, 3591.3, 3], [-2080.7, 3596.3, -2080.9, 3599.3, 3.3], [-2081.3, 3600.0, -2081.7, 3610.6, 3], [-2081.2, 3612.5, -2081.4, 3616.1, 4.1], [-2082.1, 3617.7, -2082.2, 3622.7, 3]];
 const plate = (x0, z0, x1, z1) => ({ at: [x0, z0, x1, z0, x1, z1, x0, z1] }); // a piece of `works` that lies straight
+const marklandsFelt = (walls, cap, works) => ({ style: LAMELLA, walls, brick: 1, roof: 'flat', felt: '#66767f', cap, board: 0.3, noPlant: 1, balcony: { cols: ['#c9ccc6'], every: 2, long: 1 }, works });
 const PENNY = { style: LAMELLA, walls: ['#b3b1a9'], roof: 'flat', cap: '#35383b', felt: '#3b3e42', board: 0.22, bands: { col: '#9d825f', from: 0.2, to: 0.76 }, plain: 1,
   penny: { frame: '#b0803f', white: '#e6e5e0', sheet: '#c3c3bd', hatch: '#937a5a', seam: '#7d6748', pipe: '#26292b',
     panel: '#c0c4c2', joint: '#a3a7a6', boards: '#8e6e68', green: '#3f7a5c' } };
@@ -47,13 +48,13 @@ export const LOOKS = {
   torpShop: { style: MODERN, walls: ['#7c5d53'], brick: 1, roof: 'hipped', pitch: 0.3, felt: '#4b4d50', plain: 1 },
   // The low part round the end of a slab on Riksdalersgatan, and the wing of two floors behind the northern slab on Marklandsgatan: roofs off the aerial photo, walls a guess.
   torpLow: { style: MODERN, walls: ['#7c5d53'], brick: 1, roof: 'flat', cap: '#c9c6bc', felt: '#d9d6cb', board: 0.3, plain: 1 },
-// Flat blue-grey roofs with what lies on them in the aerial photo of 2025: a red band along each long side and a dark box; on the other the plant, a red strip and the heads of the stairs.
-  marklandsRed: { style: LAMELLA, walls: ['#ab9875', '#a08d6c'], brick: 1, roof: 'flat', felt: '#66767f', cap: '#6e5254', board: 0.3, noPlant: 1, balcony: { cols: ['#c9ccc6'], every: 2, long: 1 }, works: [
-    { ...plate(-1814.9, 3947.6, -1812.8, 4022.4), skin: 'rose', walls: 0.1 }, { ...plate(-1804.5, 3948.6, -1802.3, 4022.4), skin: 'rose', walls: 0.1 }, { ...plate(-1813, 3981, -1807.6, 3991), skin: 'dark', walls: 1.2 }] },
-  marklandsGrey: { style: LAMELLA, walls: ['#ab9875'], brick: 1, roof: 'flat', felt: '#66767f', cap: '#7d8a92', board: 0.3, noPlant: 1, balcony: { cols: ['#c9ccc6'], every: 2, long: 1 }, works: [
+  // Flat blue-grey roofs with what lies on them in the aerial photo of 2025: a red band along each long side and a dark box; on the other the plant, a red strip and the heads of the stairs.
+  marklandsRed: marklandsFelt(['#ab9875', '#a08d6c'], '#6e5254', [
+    { at: [-1814.6, 3949.1, -1812.4, 3949.1, -1813.3, 4024.2, -1815.5, 4024.2], skin: 'rose', walls: 0.1 }, { at: [-1805.2, 3949.1, -1803, 3949.1, -1804, 4024.2, -1806.2, 4024.2], skin: 'rose', walls: 0.1 }, { ...plate(-1813, 3981, -1807.6, 3991), skin: 'dark', walls: 1.2 }]),
+  marklandsGrey: marklandsFelt(['#ab9875'], '#7d8a92', [
     { ...plate(-1912.6, 3684.4, -1905, 3688.2), skin: 'white', walls: 2.2 }, { ...plate(-1913, 3753, -1905.8, 3757), skin: 'cream', walls: 0.6 },
-    ...[[3696, 3706.5], [3711, 3724.5], [3732, 3747.5]].map(([a, b]) => ({ ...plate(-1906.6, a, -1905.1, b), skin: 'rose', walls: 0.1 })),
-    ...[3690, 3709, 3727.5, 3750].map((z) => ({ ...plate(-1906.7, z - 0.8, -1905.2, z + 0.8), skin: 'pale', walls: 1 }))] },
+    ...[[3696, 3706.5], [3711, 3724.5], [3732, 3747.5]].map(([a, b]) => ({ ...plate(-1906.8, a, -1905.3, b), skin: 'rose', walls: 0.1 })),
+    ...[3690, 3709, 3727.5, 3750].map((z) => ({ ...plate(-1906.7, z - 0.8, -1905.2, z + 0.8), skin: 'pale', walls: 1 }))]),
   marklandsWing: { style: LAMELLA, walls: ['#ab9875'], brick: 1, roof: 'gabled', wings: 1, pitch: 0.08, sheet: '#a9b990', plain: 1 },
   torpGarage: garage('#8d6257', [-0.88, -0.48]),
   torpGarageGreen: garage('#9aa695', [0.5, -0.85]),

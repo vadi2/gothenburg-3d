@@ -70,7 +70,7 @@ export const LOOKS = {
   southWhite: slab('#e2ddd0', { hall: 3 }),
   southBrick: slab('#b98f78', { hall: 3, brick: 1 }),
   // The long curve along Axel Dahlströms gata, six floors under low sheet.
-  // Along both eaves the heads of the stairs, dark boxes of sheet, on the west side over stairwells that stand a little out of the wall.
+  // Along both eaves the heads of the stairs, dark boxes of sheet, larger on the west side. The stairwells below those stand a little out of the wall; that is not drawn.
   southCurve: slab('#ddd5bd', { roof: 'hipped', pitch: 0.12, tiles: undefined, sheet: '#6f625e', tower: CURVE_HEADS }),
   // Six floors, or about four on the three lower ones, under low hipped roofs of dark sheet, balconies on both sides.
   southDark: slab('#e0d9c4', { roof: 'hipped', pitch: 0.25, tiles: undefined, sheet: '#555c63', balcony: { cols: ['#d8d5ca'], every: 2 } }),
