@@ -3,19 +3,22 @@
 import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const BRICK = '#b5674a', GLAZING = '#3d2326', PALE = '#cfdad6', COPPER = '#9db8a8', FELT = '#4b4d4f', OCHRE = '#c9ad78';
+const BRICK = '#c08058', GLAZING = '#3d2326', PALE = '#cfdad6', COPPER = '#9db8a8', FELT = '#4b4d4f', OCHRE = '#c9ad78';
 /** A slab of tinted glass in dark red frames from the ground to above the eaves, round [x, z]: `half` along the wall that looks [east, south], `deep` out of it and as far into it. */
 const bay = ([x, z], [e, s], half, deep, h) => ({
   ring: [[-half, -deep], [half, -deep], [half * 0.6, deep], [-half * 0.6, deep]].flatMap(([u, v]) => [x - s * u + e * v, -(z + e * u + s * v)]),
   h, ground: 1, style: MODERN, seed: 255, wall: GLAZING, cap: PALE, noPlant: 1,
 });
+/** The lean-to before the door of such a stair, `out` metres from its wall. */
+const porch = (at, way, out = 2.6) => bay([at[0] + way[0] * out, at[1] + way[1] * out], way, 2.4, 1.7, 3.4);
 const office = (walls, more) => ({ style: LAMELLA, walls, roof: 'flat', stack: 0, plain: 1, grounded: 1, ...more });
 
 export const LOOKS = {
   // No. 35: four floors of orange-red brick, a slope of pale sheet with dormers round the roof, stairs and a corner of dark glass, a hall of glass towards the rock and a lantern over it.
   gruvBrick: office([BRICK], {
     brick: 1, skirt: [4.5, 2.6, '#d5dcda'], sheet: PALE, dormers: 2, cheeks: PALE, noPlant: 1,
-    tower: [bay([-1286.3, 4673.6], [-0.86, -0.51], 3.4, 2.2, 16.6), bay([-1268.5, 4668.7], [-0.21, -0.98], 2.6, 1.8, 16), bay([-1281, 4702.4], [-0.87, 0.5], 2.6, 1.8, 16)],
+    tower: [bay([-1286.3, 4673.6], [-0.86, -0.51], 3.4, 2.2, 16.6), bay([-1268.5, 4668.7], [-0.21, -0.98], 2.6, 1.8, 16), bay([-1281, 4702.4], [-0.87, 0.5], 2.6, 1.8, 16),
+      porch([-1268.5, 4668.7], [-0.21, -0.98]), porch([-1281, 4702.4], [-0.87, 0.5])],
     works: [{ at: [-1265, 4680, -1243.8, 4676.2, -1249.5, 4694, -1253.5, 4694.5], skin: 'glass', walls: 2.4, rise: 0.8 }],
     pyramid: { at: [-1267, 4681], half: 3.2, rise: 4.2, way: [0.98, 0.21] },
   }),
@@ -23,7 +26,7 @@ export const LOOKS = {
   gruvRed: office(['#d2c4a8'], { roof: 'gabled', pitch: 0.36, sheet: '#8f3a3a', eaves: 0.6, foot: [3, '#9b5f4a', 1] }),
   gruvShed: { style: PLAIN, walls: ['#d6cdbb'], roof: 'flat', felt: '#7f2f33', cap: '#7f2f33' },
   // The hall under Änggårdsbergen: green sheet, rows of windows, long north-lights.
-  gruvGreen: office(['#6f8a74'], {
+  gruvGreen: office(['#647d68'], {
     cap: '#5f7a66', board: 0.6, felt: '#8f8a84', noPlant: 1,
     works: [[-1331, 4616.5, -1301.5, 4610.2], [-1286, 4607, -1264, 4602.3]].map(([ax, az, bx, bz]) => ({ at: [ax, az, bx, bz, bx + 0.5, bz + 2.2, ax + 0.5, az + 2.2], skin: ['glass', 'white'], walls: 0.4, rise: 0.9 }))
       .concat([[-1318, 4613.5], [-1296, 4616], [-1275, 4597], [-1262, 4612]].map(([x, z]) => ({ at: [x, z, x + 3.4, z - 0.7, x + 4, z + 2.1, x + 0.6, z + 2.8], skin: 'sheet', walls: 1.5 }))),
@@ -39,11 +42,11 @@ export const LOOKS = {
   }),
   // The hall and the round house under the rock.
   gruvHall: office(['#9b5f4a'], { brick: 1, felt: '#5b5d5f', cap: '#6b6e70', board: 0.5 }),
-  gruvRound: office(['#d3c5a8'], { bands: { col: '#a5654c', from: 0.05, to: 0.24, ground: 1 }, cap: COPPER, felt: PALE, noPlant: 1, towers: [[-1274.9, -4731.8, 3, 'hat', 4.6, 9, COPPER, '#dfe5e2']] }),
+  gruvRound: office(['#d3c5a8'], { bands: { col: '#a5654c', from: 0.05, to: 0.24, ground: 1 }, cap: COPPER, felt: PALE, noPlant: 1, towers: [[-1279.8, -4733, 13.9, 'plate', 0.1, 9, PALE, COPPER], [-1279.8, -4733, 1.9, 'hat', 4.6, 9, COPPER, '#dfe5e2']] }),
   // South of the bend: black boards under a black hipped roof; grey sheet; blue sheet; the row of green works.
   gruvBlack: office(['#33363a'], { roof: 'hipped', sheet: '#3b3e42', pitch: 0.24, eaves: 0.5, soffit: '#2c2e31' }),
   gruvGrey: office(['#a9adae'], { cap: '#6d7173', felt: FELT, bands: { col: '#c9cccb', from: 0.28, to: 0.78, ground: 1 } }),
-  gruvBlue: office(['#2f74a8'], { cap: '#2f3336', felt: FELT, board: 0.4 }),
+  gruvBlue: office(['#3d7299'], { cap: '#2f3336', felt: FELT, board: 0.4 }),
   gruvRow: { style: INDUSTRY, walls: ['#8fa394'], roof: 'flat', felt: '#7e8286', cap: '#c9cfca', noPlant: 1 },
   gruvWorkshop: { style: INDUSTRY, walls: ['#8ba3b0'], roof: 'flat', felt: '#93a094', cap: '#6d7678', noPlant: 1 },
   gruvStore: { style: PLAIN, walls: ['#5b5148'], roof: 'gabled', felt: '#3e4042', pitch: 0.3 }, // a guess
@@ -64,8 +67,8 @@ const HOUSES = {
   gruvDark: [[-1409, 4615.3]],
   gruvWhite: [[-1292.55, 4572.05], [-1271.75, 4565]],
   gruvOchre: [[-1428.1, 4757.15]],
-  gruvHall: [[-1309.25, 4736.45]],
-  gruvRound: [[-1274.8, 4733.2]],
+  gruvHall: [[-1311.9, 4736.45]],
+  gruvRound: [[-1279.8, 4733]],
   gruvBlack: [[-1420.85, 4840.7]],
   gruvGrey: [[-1392.05, 4878.3]],
   gruvBlue: [[-1373.15, 4928.65]],
