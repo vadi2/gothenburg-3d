@@ -44,9 +44,8 @@ def cut_stubs(segs):
     return changes
 
 
-def fix(segs):
-    """Cuts back stubs and sets "e" on every segment with a loose end. Returns the number of changes."""
-    stubs = cut_stubs(segs)
+def loose_ends(segs):
+    """The "e" of every street for cars, by the id() of its segment; 0 where both ends meet another."""
     roads = [s for s in segs if s["t"] == "road" and s["c"] in CARS]
     met = collections.Counter(q for s in roads for q in zip(s["p"][::2], s["p"][1::2]))
     xs, ys = [q[0] for q in met], [q[1] for q in met]
@@ -58,6 +57,13 @@ def fix(segs):
         p = s["p"]
         loose = [met[x, y] == 1 and west < x < east and south < y < north for x, y in ((p[0], p[1]), (p[-2], p[-1]))]
         ends[id(s)] = loose[0] + 2 * loose[1]
+    return ends
+
+
+def fix(segs):
+    """Cuts back stubs and sets "e" on every segment with a loose end. Returns the number of changes."""
+    stubs = cut_stubs(segs)
+    ends = loose_ends(segs)
     changes = 0
     for s in segs:
         e = ends.get(id(s)) or None
