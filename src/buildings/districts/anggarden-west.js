@@ -33,8 +33,9 @@ export function settle(buildings) {
   for (const b of buildings) {
     const look = LOOKS[b.look];
     if (!look) continue;
-    const roof = houseAt(VILLAS, b.r[0])[3];
+    const [, , , roof, eaves] = houseAt(VILLAS, b.r[0]);
     b.rs = look.roof;
+    if (eaves) b.e = eaves; // measured there, not a part of the roof above it
     if (roof) b.gables = roof;
     b.attic = roof ? 1 : 'row'; // under one slope: upstairs in the high part
   }
