@@ -1,6 +1,6 @@
 # Courtyards of the inner city
 
-How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Masthugget, Stampen and Lunden, and in the closed blocks of Hisingen, Gamlestaden and Redbergslid, is made (T42; the latter T28, `pipeline/inner_yards.py`, `src/yards/courts.js`, `src/yards/court-plants.js`).
+How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Masthugget, Stampen and Lunden, and in the closed blocks of Hisingen, Olskroken, Redbergslid and Gamlestaden, is made (T42; the latter T28, `pipeline/inner_yards.py`, `src/yards/courts.js`, `src/yards/court-plants.js`).
 
 **From data**
 - What is a yard: ground from which at least three quarters of all directions end at a house wall before a street (outlines of the houses and the
@@ -23,9 +23,10 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
   but Team B's districts, have what the photo shows: grey crushed stone (31 ha: Packhusplatsen, Skeppsbron, Frihamnen), reddish stone (27 ha: Gullbergsvass) or grass (6 ha). Steep ground keeps its rock and turf.
   Scrub looks straw-coloured in the photo, before the leaves came out, and is grass here. The containers, huts and heaps on them are invented, as before.
 
-- Hisingen, Gamlestaden and Redbergslid (`NORTH`): 114 yards, 13 ha, whose rim is house walls for at least three quarters (`ROUND`). Open rows of flats, works and
-  halls are left as they were: there the photo's lawns end in ragged edges beside lawns the game already has. The dark ends of the yards are paved or gravel:
-  brightened, the photo is blue-grey there, while lawn in the same shade is still green.
+- Hisingen, Olskroken, Redbergslid and Gamlestaden (`NORTH`): 86 yards, 9.4 ha, whose rim is walls of blocks of flats or offices for at least three quarters
+  (`ROUND`, `BLOCKS`), with no gap wider than 30 m (`OPENING`). Between open rows of flats, villas, schools, halls and works nothing is laid: there the photo's
+  lawns end in ragged edges beside lawns the game already has. The dark ends of the yards are paved or gravel: brightened, the photo is
+  blue-grey there, while lawn in the same shade is still green.
 
 **Assumed**
 - Asphalt that is left on a building site looks like grey stone in the photo and is drawn as that. A patch of one stone under 2000 m² takes the colour of the stone round it.
