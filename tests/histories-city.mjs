@@ -83,7 +83,8 @@ try {
       for (const s of stories) { // from the nearest street, looking at the building
         const [[x, z]] = s.at;
         land(x, z);
-        const { x: px, z: pz } = player.position;
+        // Toleredskyrkan: the nearest street is 150 m away behind two houses, so from the open ground on this side of them.
+        const { x: px, z: pz } = s.id === 'toleredskyrkan' ? { x: -2832, z: -2644 } : player.position;
         player.spawn(px, pz, Math.atan2(x - px, z - pz));
         for (let i = 0; i < 14; i++) ctx._update(0.1);
         if (![...document.querySelectorAll('#histories .sign:not([hidden])')].some((e) => e.dataset.name === s.name)) unseen.push(s.id);
