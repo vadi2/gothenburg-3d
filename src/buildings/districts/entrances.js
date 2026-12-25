@@ -14,6 +14,7 @@ const BY_HAND = [
   [621.1, 2266.7], [662.1, 2362.2], // the glazed passage through the school of architecture
   [1130.1, 2271.5], [1126.5, 2258.5], // the pavilions by the roundabout on Eklandagatan
   [3549.2, -789.8], [3742.0, -757.9], [3609.0, -570.6], [3593.0, -570.8], [3577.6, -554.2], // villas in Kålltorp whose door opened onto a shed
+  [3873.0, -534.4], // the long flats behind the school: from the paved yard, not from the rock behind it
 ];
 
 export const LOOKS = {};

@@ -11,7 +11,7 @@ import { CENTRE_ROOF, CORNER_ROOF, DECK, OFFICE_ROOF, SCHOOL_SHOP, STATION_LOW, 
 const SOUTH = [0, -1], WHITES = ['#e9e7df', '#e4e2da', '#ecebe4', '#e0ddd2'], YELLOWS = ['#dcc585', '#e0cc92'];
 const RENDER = 205, BRICK = 124; // of the shader's details: a ground floor of render or of brick
 /** A house with a garden, in render or in boards: no photo from the street shows which. */
-const villa = (...walls) => ({ style: LAMELLA, plain: 1, walls, roof: 'gabled', eaves: 0.4 });
+const villa = (...walls) => ({ style: LAMELLA, plain: 1, villa: 1, walls, roof: 'gabled', eaves: 0.4 });
 const boards = (...walls) => ({ style: WOOD, walls, roof: 'gabled' });
 /** Flats in render or brick under tiles; `more`: balconies and whatever else is special. */
 const flats = (walls, more = { plain: 1 }) => ({ style: LAMELLA, walls, roof: 'gabled', tiles: 1, ...more });
