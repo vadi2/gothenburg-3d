@@ -25,14 +25,14 @@ export default {
     const pos = [], kinds = [], lines = [];
     const deep = new THREE.Color('#38443a'); // the river carries clay: bottle green where you look down into it from the air
     // The vertex colour is not a colour: r = still water (between 0 and 1: a canal or small river, half sheltered), g = a pool with painted walls (SHALLOW: a pale one, a hand deep; BLACK: a black floor),
-    // b = lies lower than the streets (low-water.js). Draping to the hills keeps it.
+    // b = lies lower than the streets (low-water.js), 0.8: a brook. Draping to the hills keeps it.
     const flowing = new THREE.Color(0, 0, 0);
     for (const w of water) {
       const pool = poolWater(w); // the harbour pool
       if (pool === 'river' || gardenPool(w)) continue; // garden-pools.js
       if (w.r) {
         triangulateRings(w.r, 0.05, pos);
-        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : w.n === MIRROR ? BLACK : 0, isLow(w) || pool ? 1 : 0);
+        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : w.n === MIRROR ? BLACK : 0, isLow(w) || pool ? (w.c === 'stream' ? 0.8 : 1) : 0);
         ctx.addCollider(flatToXZArray(w.r[0]), 'water', w);
       } else if (w.l) {
         lines.push({ xz: flatToXZArray(w.l), width: 2, y: 0.05, color: flowing });
@@ -213,7 +213,7 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
       // The body of the river: clay in slow clouds, darker where the wind roughens it.
       // Seen from a quay or a bridge it is slate, and takes the sky's colour: docs/reference/river-front.md, "The river's colour".
       .replace('#include <emissivemap_fragment>', `
-        float open = (1.0 - smoothstep(0.1, 0.5, still)) * (1.0 - step(0.1, vColor.g)) * (1.0 - smoothstep(20.0, 150.0, cameraPosition.y));
+        float open = step(0.9, vColor.b) * (1.0 - smoothstep(0.1, 0.5, still)) * (1.0 - step(0.1, vColor.g)) * (1.0 - smoothstep(20.0, 150.0, cameraPosition.y));
         diffuseColor.rgb = mix(diffuseColor.rgb, mix(SLATE, vec3(0.105, 0.108, 0.108), uRain), open); // under cloud a neutral grey
         diffuseColor.rgb *= 1.1 - 0.22 * wind * (1.0 - still);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.14, 1.05, 0.94), smoothstep(-0.4, 0.9, gust.y));`)
