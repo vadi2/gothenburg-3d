@@ -17,6 +17,7 @@ import { guldhedenPlay, guldhedenYard } from './guldheden-play.js';
 import { krokslattPlay } from './krokslatt-play.js';
 import { fenceRound, fenceBars } from './preschool.js';
 import { softGround, SOFT } from './soft-ground.js';
+import { brunnsboPlay, brunnsboThings } from './brunnsbo-play.js';
 import { COLORS } from '../core/landuse-mesh.js';
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
@@ -56,7 +57,9 @@ export function* placePlay(ctx, landuse) {
     const seed = [Math.round(minx), Math.round(maxz)], kit = KITS.find(([most]) => (a.c === 'playground' ? m2 : m2 / 5) < most)[1];
     const paint = Math.floor(hash(...seed, 1) * 0.999 * PAINTS.length), turn = longestSide(rings[0]), given = nurseryThings(ctx, inside) ?? kalltorpNursery(ctx, inside) ?? hedenYard(ctx, inside) ?? yardThings(ctx, inside) ?? guldhedenYard(ctx, inside) ?? (known.some((t) => inside(t.x, t.z)) ? [] : null), things = given ?? [];
     const fence = fences.get(a), posts = fence ? fenceBars(fence) : [], soft = (x, z) => !sandy(x, z);
-    for (const [i, sort] of given ? [] : kit.entries()) {
+    const brunnsbo = brunnsboThings(ctx, inside);
+    if (brunnsbo) things.push(...brunnsbo);
+    for (const [i, sort] of given || brunnsbo ? [] : kit.entries()) {
       yield;
       const { body, room, uneven } = SORTS[sort];
       for (let t = 0; t < TRIES; t++) {
@@ -84,7 +87,7 @@ export function* placePlay(ctx, landuse) {
     places.push({ x, z, r: Math.max(...all.map((t) => Math.hypot(t.x - x, t.z - z))) + 4, things, edge, soft: bed, fence, posts });
   }
   places.push(...seen);
-  return places;
+  return places.concat(brunnsboPlay(ctx));
 }
 
 /** Returns fn(x, z): is the trodden sand of a playground drawn here, and no lawn over it? The later of two areas lies on top. */

@@ -46,6 +46,9 @@ const BY_HAND = [
   [349.1, 1507.2], // the fish shop at Kapellplatsen, under its awning
   [614.4, 2558.2], // the care home on Doktor Allards gata, towards the turning place
   [-491.5, 2585.4], [-576.6, 2770.5], [-769.3, 2415.7], [-352.1, 2545.5], // Sahlgrenska: the first by the canopy towards the street, the others where the game had them, now on the ground
+  [4230.7, -860.6], // the low hall behind the high one in Björkekärr: its real door is down in a pit that the game's ground does not have, so here it is where the ground is lowest
+  // the roundhouse in Sävenäs: engine gates evenly along the inner walls, left out where the wall has no room or a buffer stop stands before it (their number is a guess: the walls lie in the shadow of the roof)
+  [3065.0, -1995.2], [3068.4, -1992.6], [3076.4, -1988.6], [3080.4, -1987.5], [3084.6, -1986.8], [3088.9, -1986.9], [3093.2, -1987.3], [3097.2, -1988.2], [3101.3, -1990.0], [3105.3, -1992.2], [3108.6, -1994.8], [3111.6, -1997.6], [3114.3, -2000.9], [3116.5, -2004.4], [3118.4, -2008.3], [3120.9, -2020.7], [3120.6, -2025.3],
 ];
 
 // Mapped doors the game can't have: in a wall too low for one on the ground (mapped-doors.js), and on an inner corner, where it would get one on either wall.
