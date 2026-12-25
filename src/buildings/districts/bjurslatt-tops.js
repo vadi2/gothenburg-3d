@@ -1,4 +1,4 @@
-// What stands on the roofs of the four blocks round open yards and the four point houses by Bjurslätts Torg: `b.tops`, see slope-works.js.
+// What stands on the roofs of the four blocks round open yards and the six point houses by Bjurslätts Torg: `b.tops`, see slope-works.js.
 // Places: read off the city's aerial photo of 2025 and moved by up to 2.4 m, house by house, so that the ridge in the photo lies over the ridge here.
 // How far the chimneys rise is a guess from their shadows.
 const PALE = '#c4c5bb', CREAM = '#cbb585', RED = '#8f4541';
@@ -38,6 +38,13 @@ export const TOPS = [
     stack(undefined, -2054.7, -2452.3),
     small(-2082.3, -2402.1, -2060.1, -2402.3, -2052.8, -2447.6, -2055.9, -2402.4),
     panes(-2059.7, -2418.1, -2059, -2414.4, -2060.1, -2411.5, -2052.9, -2415.2, -2052.9, -2410.6, -2053, -2407.5, -2053.2, -2404.7),
+  ]],
+  [-2239.9, -2551.8, [
+    stack(PALE, -2244.5, -2552, -2236.2, -2551.6), small(-2240.5, -2556.5, -2240, -2550.2),
+  ]],
+  [-2201.4, -2545.1, [ // a terrace cut into the slope to the north
+    { kind: 'terrace', w: 4.6, d: 3.4, at: [-2200.6, -2550.4] },
+    stack(PALE, -2202.4, -2544.4), small(-2205.2, -2548.5, -2194.8, -2546.2),
   ]],
   [-2128, -2531, [ // Scholandersgatan, new tiles and red dormers
     stack(PALE, -2131.6, -2531.3),
