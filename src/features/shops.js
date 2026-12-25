@@ -20,6 +20,7 @@ import { foldingChair, foldingPaint, foldingTable } from './shops/folding.js';
 import { drawLongTable, longTablesOf } from './shops/long-tables.js';
 import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
 import { LETTERS, letterGlass, letterMaterial, letterSheet } from './shops/lettering.js';
+import { signFaces } from './shops/signs.js';
 import { hangFlags } from './shops/street-flags.js';
 import { hangLights } from './shops/eaves-lights.js';
 import { LAMPLIGHT, overLamplight } from '../core/over-lamplight.js';
@@ -233,7 +234,7 @@ export default {
   order: 1,
   async init(ctx) {
     const { THREE } = ctx, granite = ctx.materials.use(['granite-slabs', 'timber']), yardWood = yardMaterial(ctx);
-    const [{ places }, { buildings }, { segments }] = await Promise.all([ctx.load('places'), ctx.load('buildings'), ctx.load('roads')]);
+    const [{ places }, { buildings }, { segments }] = await Promise.all([ctx.load('places'), ctx.load('buildings'), ctx.load('roads'), signFaces()]);
     // Matching ~10 000 places to facades takes about half a second, so it runs in slices after the game is
     // ready instead of delaying the first ride. The result does not depend on frame rate or position.
     let gateways = null, atlas = null, mapped = null; // mapped: where trees will stand
@@ -586,13 +587,13 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
   const open = (best, type, seed, paint) => {
     best.taken = true;
     // Least-repeated name: walk the list from a stable start, skip names already used close by.
-    const names = TYPES[type].names, mine = (byType[type] ??= []);
+    const { names, signs } = TYPES[type], mine = (byType[type] ??= []);
     const start = Math.floor(hash01('n' + seed) * names.length);
     let pickIdx = start, far = -1;
     for (let k = 0; k < names.length; k++) {
       const idx = (start + k) % names.length;
       let dmin = Infinity;
-      for (const o of mine) if (o.nameIdx === idx) dmin = Math.min(dmin, Math.hypot(o.x - best.x, o.z - best.z));
+      for (const o of mine) if (signs[o.nameIdx] === signs[idx]) dmin = Math.min(dmin, Math.hypot(o.x - best.x, o.z - best.z) * (o.nameIdx === idx ? 1 : 12)); // the same colours only out of sight, the same name far away
       if (dmin > far) { far = dmin; pickIdx = idx; }
       if (dmin > 400) break;
     }
@@ -882,6 +883,8 @@ function* spillGeometry(ctx, shops) {
   return g;
 }
 
+/** The kind of shop, with the colours, typeface and picture of this one's sign. */
+const signOf = (s) => ({ ...TYPES[s.type], ...TYPES[s.type].signs[s.nameIdx] });
 const BULBS = new Set(['restaurang', 'bar', 'kafe', 'bageri', 'snabbmat']);
 const FRAMES = ['#3a3f3a', '#6b5336', '#4a3a2e'];
 /** Woodwork in a darker shade of the sign (its lettering colour if the sign is pale), sometimes plain wood or iron. */
@@ -912,7 +915,7 @@ function afterHours(s) {
 
 /** `stand` takes what stands on the pavement, `inside` what only shows close to a terrace, `letters` what is stuck on the glass. */
 function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
-  const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
+  const T = signOf(s), h = (k) => hash01(k + s.seed), hw = s.w / 2;
   t.frame(s); panes.frame(s); clear.frame(s); inside?.frame(s); stand.frame(s); letters.frame(s);
   const group = hoursOf(s.type), late = group > 3 ? 1 : -1, stays = late < 0 ? afterHours(s) : 0, night = stays && -1.01 - 0.48 * stays; // negative glow: goes out at closing time
   const lamp = 255 * (0.8 + 0.2 * h('l')), cool = h('l2'); // each shop lit a little brighter, dimmer, warmer (bulbs) or cooler (tubes)
@@ -1047,7 +1050,7 @@ const picker = (h) => (list, k) => list[Math.floor(h(k) * list.length) % list.le
 /** Hanging sign, square to the wall so it reads while riding along the street. */
 function hangingSign(t, s, atlas, T, late, night, h, y0) {
   const left = s.house ? s.house.door >= s.house.n / 2 : h('bs') < 0.5; // in an old house away from the door, whose sign it would cover
-  const u = (left ? -1 : 1) * (s.w / 2 - 0.1), size = s.house ? 0.55 : 0.7, y1 = y0 + size, d0 = 0.25, d1 = d0 + size, ic = atlas.icons[T.icon];
+  const u = (left ? -1 : 1) * (s.w / 2 - 0.1), size = s.house ? 0.55 : 0.7, y1 = y0 + size, d0 = 0.25, d1 = d0 + size, ic = atlas.icons[s.type][T.k];
   if (s.head <= y1 + 0.15) return;
   const x = s.x + s.nz * u, z = s.z - s.nx * u;
   if ((t.hung ??= []).some(([p, q]) => Math.hypot(p - x, q - z) < 1.6)) return; // the neighbour's hangs there already
@@ -1066,10 +1069,10 @@ function hangingSign(t, s, atlas, T, late, night, h, y0) {
 }
 
 const ROUND = 20, TURN = Array.from({ length: ROUND }, (_, i) => [Math.cos((i * 2 * Math.PI) / ROUND), Math.sin((i * 2 * Math.PI) / ROUND)]);
-const TALL = new Set(['leaf', 'cup', 'cutlery', 'hammer', 'book', 'note', 'bed']); // pictures that an oval lying down would cut
+const TALL = new Set(['leaf', 'cup', 'cutlery', 'hammer', 'book', 'note', 'bed', 'sheaf', 'bean', 'wine', 'pot', 'wrap', 'pole', 'button', 'bun']); // pictures that an oval lying down would cut
 /** A round sign, on old houses often an oval, painted on a disc with a rim, on two short chains. */
 function roundSign(t, u, y, d0, size, old, ic, glow) {
-  const b = size * 0.46, a = old && t.s.seed % 2 < 1 && !TALL.has(TYPES[t.s.type].icon) ? b * 1.25 : b, d = d0 + a, top = y + size / 2 + 0.03;
+  const b = size * 0.46, a = old && t.s.seed % 2 < 1 && !TALL.has(signOf(t.s).icon) ? b * 1.25 : b, d = d0 + a, top = y + size / 2 + 0.03;
   t.k = METAL; t.box(u - 0.02, u + 0.02, top, top + 0.05, 0, d + a + 0.08, '#232323');
   for (const o of [-1, 1]) t.box(u - 0.008, u + 0.008, y + b * 0.75, top, d + o * a * 0.6 - 0.008, d + o * a * 0.6 + 0.008, '#232323');
   // The picture as it is, cut to the shape 53 px from its middle (rect() in atlas.js leaves 122 of 128): the frame drawn in it lies outside.
@@ -1085,7 +1088,7 @@ function roundSign(t, u, y, d0, size, old, ic, glow) {
 
 /** Where a café has its tables: [{ u, d, third, long }], third: a chair on the street side as well as the two along the wall; long: with benches, for six. */
 function tablesOf(s, atlas) {
-  const T = TYPES[s.type], h = (k) => hash01(k + s.seed), hw = s.w / 2;
+  const T = signOf(s), h = (k) => hash01(k + s.seed), hw = s.w / 2;
   if (s.drop > SLOPE || T.buckets) return [];
   if (s.paint) return longTablesOf(s, doorOf(s));
   if (s.room <= 2.6 || s.w <= (s.calm ? 4.5 : 4.8) || h('c') >= T.tables * (s.calm ? 1.5 : 1)) return [];
@@ -1136,7 +1139,8 @@ function* publishTables(ctx, shops, atlas) {
     });
   }
   yield;
-  const boards = shops.map((s) => placeBoard(s, atlas, room, (x, z) => ctx.blockedAt(x, z) || inTree(x, z) || onAsphalt(ctx, x, z) || (streets && onTrack(streets, x, z, 0.6)))).filter(Boolean);
+  const boards = [];
+  for (const s of shops) placeBoard(s, atlas, room, boards, (x, z) => ctx.blockedAt(x, z) || inTree(x, z) || onAsphalt(ctx, x, z) || (streets && onTrack(streets, x, z, 0.6)));
   yield;
   const goods = [];
   for (const s of shops) {
@@ -1165,17 +1169,22 @@ function* publishTables(ctx, shops, atlas) {
   ctx.posts.push({ kind: 'table', items, parts, away: cleared }, { kind: 'goods', items: goods, parts: FOOT, away: cleared }, { kind: 'board', items: boards, parts: STAND, away: cleared });
 }
 const STAND = [[-0.17, 0, 0.17, 0, 0.28]]; // the foot of an A-board
-/** Where the A-board stands, facing riders in both directions: `s.board`, if there is a spot clear of lamps, bins and tables. Returns it as a thing on the ground, for ctx.posts. */
-function placeBoard(s, atlas, room, taken) {
+/** Where the A-board stands, facing riders in both directions: `s.board`, if there is a spot clear of lamps, bins and tables. Joins `boards` as a thing on the ground, for ctx.posts. */
+function placeBoard(s, atlas, room, boards, taken) {
   const h = (k) => hash01(k + s.seed);
   if (s.terrace || s.drop > SLOPE || s.room <= 1.9 || !atlas.boards[s.type] || h('p') >= 0.55) return;
   const u0 = s.tables.length ? -0.1 : (h('pu') - 0.5) * (s.w - 1.5), d = s.house?.rise > 0.3 ? 1.75 : 1.45;
   for (const u of [u0, u0 + 0.8, u0 - 0.8]) {
     const it = { x: s.x + s.nz * u + s.nx * d, z: s.z - s.nx * u + s.nz * d, rot: Math.atan2(s.nx, s.nz), group: hoursOf(s.type), shuts: shutsOf(s) };
     if (Math.abs(u) > s.w / 2 || taken(it.x, it.z) || room?.fits(it, STAND) === false) continue;
+    // What it says: not what a board in sight says already.
+    const list = atlas.boards[s.type], from = Math.floor(h('pt') * list.length), said = new Set(boards.filter((b) => Math.hypot(b.x - it.x, b.z - it.z) < 60).map((b) => b.uv));
+    const uv = list.map((_, i) => list[(from + i) % list.length]).find((t) => !said.has(t));
+    if (!uv) return;
     room?.add(it, STAND);
-    s.board = { u, d, y: s.level(u, d) };
-    return Object.assign(it, { y: s.y + s.board.y });
+    s.board = { u, d, y: s.level(u, d), uv };
+    boards.push(Object.assign(it, { y: s.y + s.board.y, uv }));
+    return;
   }
 }
 /** How far into the closing hour this shop clears up; 0: never. */
@@ -1188,7 +1197,7 @@ function pavement(t, s, atlas, T, shuts, h) {
   t.t = -shuts;
   const { tables } = s, seating = tables.length > 0;
   if (s.board) {
-    const list = atlas.boards[s.type], uv = list[Math.floor(h('pt') * list.length)], { u, d, y } = s.board;
+    const { u, d, y, uv } = s.board;
     // A-board standing square to the wall, facing riders in both directions.
     t.quad([[u + 0.3, y, d + 0.3], [u + 0.3, y, d - 0.3], [u + 0.04, y + 0.95, d - 0.3], [u + 0.04, y + 0.95, d + 0.3]], '#ffffff', uv, 0.3);
     t.quad([[u - 0.3, y, d - 0.3], [u - 0.3, y, d + 0.3], [u - 0.04, y + 0.95, d + 0.3], [u - 0.04, y + 0.95, d - 0.3]], '#ffffff', uv, 0.3);
