@@ -19,7 +19,7 @@ export const LOOKS = {
   // No. 29, 1935: red brick, the windows close together in long bands.
   eklaBands: { style: LAMELLA, walls: ['#7c4c3e'], brick: 1, roof: 'hipped', tight: 1, balcony: { cols: ['#c9c2b4'], every: 4, min: 9 } },
   // Nos. 33 to 35, 1934: brown-red brick with thin pale bands at every floor, over a white floor of shops. The street climbs a whole floor along the front, so that floor ends in the south.
-  eklaBrick: { style: LAMELLA, walls: ['#8f7168'], brick: 1, roof: 'hipped', street: 1, foot: [3, '#d9d8d3'], art: [{ ...COURSE, skip: FRONT }, ...[[0, 0.3125], [0.375, 0.8125], [0.875, 1]].map((part) => ({ ...COURSE, to: FRONT, part }))], balcony: { cols: ['#5c4a42'], every: 4, min: 9 } },
+  eklaBrick: { style: LAMELLA, walls: ['#8f7168'], brick: 1, roof: 'hipped', street: 1, foot: [3, '#d9d8d3'], art: [{ ...COURSE, skip: FRONT }, ...[[0, 4 / 14], [5 / 14, 11 / 14], [12 / 14, 1]].map((part) => ({ ...COURSE, to: FRONT, part }))], balcony: { cols: ['#5c4a42'], every: 4, min: 9 } },
   // No. 45: white, with dark window frames.
   eklaWhite: { style: LAMELLA, walls: ['#dfded8'], roof: 'hipped', balcony: { cols: ['#39413c'], every: 3, min: 9 } },
   // The two blocks round large courtyards, 1934 to 1946: six floors of red brick under tiles of
@@ -74,4 +74,8 @@ const HOUSES = [
   [873, 1645, 'brodhen'], [900, 1686, 'brodhen'], [1045, 1812, 'johaSchool', 0, 0, '#dc9463'], [1012, 1830, 'johaSchool', 0, 0, '#dc9463'], [998, 1842, 'johaSchoolCorner', 0, 0, '#dc9463'], [1013, 1870, 'johaSchool', 0, 0, '#a9806e'], [1083, 1865, 'johaSchool', 0, 0, '#dc9463'], [1081, 1825, 'johaGym'], [1018, 1753, 'towerRing'],
 ];
 
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (b.look === 'eklaBrick') b.e = b.h; // its new height is a measured one, up to the eaves
+  return found;
+}
