@@ -16,7 +16,7 @@ Photo [slottsskogen-walpurgis], from the air at dusk, a spring evening; game -11
 Photo [frihamnen-water], 4 July 2024 by its file name (a), grey sky. The sauna, the floating pool with its truss bridge, the houses and Karlatornet all stand where they should. Left:
 - **The water**: grey-brown, `#8e8f92` where it mirrors the sky, **`#4a4b46` below the sauna, whose dark reflection runs down through the whole picture**; Karlatornet has one too, 1.3 km away. *Game*: green-grey waves, no reflection of either (T17).
 - **The shore**: a **slope of loose stones**, above it rough yellow-green grass and **thickets of birch and willow**, 3 to 6 m high. **Built** (T08): [the shore in Frihamnen](frihamnen-shore.md).
-- **Behind the sauna a row of small grey-white sheds with steep gables**, side by side. *Game*: low flat boxes (T43).
+- **Behind the sauna a row of small grey-white sheds with steep gables**, side by side. They are two long, bent houses, each under two saddle roofs with a valley between them (aerial photo of 2025, base map). *Game*: built (T43, `src/features/landmarks/jubilee-park-houses.js`); where most of their doors sit is a guess.
 - The harbour's lamp mast has a ring of floodlights; it is a slender lattice mast, as in the game. The truss bridge is pale **green**, `#4f5045` in shade. *Game*: green since (T08).
 
 ## Café row on Haga Nygata, from -551,977 facing yaw 290 (a)

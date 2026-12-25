@@ -74,7 +74,7 @@ export default {
       }
       return false;
     };
-    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !ctx.terraceAt?.(x, z) && !parked(x, z) && !onTrack(x, z) && !onEdge(x, z) && !ctx.nearestRoad(x, z, 12, high)
+    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !ctx.terraceAt?.(x, z) && !parked(x, z) && !onTrack(x, z) && !(ctx.trackBedAt?.(x, z) > 0) && !onEdge(x, z) && !ctx.nearestRoad(x, z, 12, high)
       && !(ctx.nearestRoad(x, z, 13.1) && WIDTHS.some(([w, like]) => ctx.nearestRoad(x, z, w / 2 + CLEAR, like)));
     const tuftsIn = (bx, bz) => {
       const out = [], n = Math.round(BLOCK / STEP);
@@ -89,12 +89,12 @@ export default {
       return out;
     };
 
-    let bays = ctx.baysAt;
+    let bays = ctx.baysAt, beds = ctx.trackBedAt;
     const at = new THREE.Vector2(Infinity, 0), blocks = new Map(), to = level.reach + MOVE;
     const m = new THREE.Matrix4(), pos = new THREE.Vector3(), size = new THREE.Vector3(), turn = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), colour = new THREE.Color();
     ctx.onUpdate((dt) => {
       if (!terrain.woodAt || !ctx.trees) return;
-      if (bays !== ctx.baysAt) { bays = ctx.baysAt; blocks.clear(); at.x = Infinity; } // the car parks are laid out later
+      if (bays !== ctx.baysAt || beds !== ctx.trackBedAt) { bays = ctx.baysAt; beds = ctx.trackBedAt; blocks.clear(); at.x = Infinity; } // car parks and the ballast between tracks are laid out later
       if (!edges && ctx.plotEdges) { listEdges(); blocks.clear(); at.x = Infinity; }
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { mesh.visible = false; at.x = Infinity; return; }

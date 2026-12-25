@@ -74,6 +74,28 @@ export function wingsOf(outer, pitch, shape) {
   return misfit(outer, out) > MISFIT ? null : out;
 }
 
+/**
+ * Wings that meet at corners of any angle: the free end of the first ridge, the points where one ridge meets the next, the free end of the last, [x, y] each; and half their width.
+ * Each runs on past the corner and ends there under the outer slope of the other: a hip on the outside, a valley in the yard, plain gables at the free ends.
+ */
+export function turnedWings(turn, pitch) {
+  const points = turn.slice(0, -1), hw = turn.at(-1), rise = hw * pitch, last = points.length - 2;
+  const ways = points.slice(1).map((q, i) => { // the last one runs from its free end to its corner, the others on along the line
+    const [from, to] = i === last ? [q, points[i]] : [points[i], q], d = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    return { from, ax: (to[0] - from[0]) / d, ay: (to[1] - from[1]) / d, d, on: i === last ? -1 : 1 };
+  });
+  const past = ways.slice(1).map((w, i) => { const v = ways[i], cos = -(v.ax * w.ax + v.ay * w.ay) * v.on * w.on; return hw * Math.max(1, 1 + cos) / Math.sqrt(1 - cos * cos); });
+  const wings = ways.map(({ from, ax, ay, d }, i) => {
+    const back = i && i < last ? past[i - 1] : 0, hl = (back + d + past[Math.min(i, last - 1)]) / 2, w = { cx: from[0] + ax * (hl - back), cy: from[1] + ay * (hl - back), ax, ay, hl, hw, rise };
+    return { ...w, planes: roofPlanes('gabled', w, rise) };
+  });
+  // Just under the slope it ends in, or the two flicker.
+  const end = (w, way, next) => { const [x, y, up] = next.planes.find((p) => (p[0] * w.ax + p[1] * w.ay) * way < 0); return [x, y, up - 0.02]; };
+  const ends = wings.map((w, i) => [i < last && end(w, 1, wings[i + 1]), i && end(w, i === last ? 1 : -1, wings[i - 1])].filter(Boolean));
+  wings.forEach((w, i) => w.planes.push(...ends[i]));
+  return wings;
+}
+
 /** The part of the plan without a roof plus the roof beyond the plan, against the plan, counted on a grid of one metre. */
 function misfit(outer, wings) {
   const xs = outer.filter((_, i) => !(i & 1)), ys = outer.filter((_, i) => i & 1);
