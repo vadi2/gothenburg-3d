@@ -44,7 +44,7 @@ const features = Object.entries(modules)
   .filter((f) => !params.get('only') || params.get('only').split(',').includes(f.name) || f.name === 'environment')
   .sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
 
-const player = createBike(ctx);
+const player = ctx._as('bike', () => createBike(ctx));
 const updateHud = createHud(ctx);
 const draw = createPost(ctx), first = firstDraws(ctx), stutters = createStutters(ctx);
 window.__game.stutters = stutters.report;
@@ -198,7 +198,7 @@ async function boot() {
   for (const [name, work] of early) await loading.limited(name, work, tb).catch((err) => report(name, err));
   ctx.timings.background = Math.round(performance.now() - tb); // only the time spent waiting
   const tp = performance.now();
-  optimiseScene(ctx, warm);
+  ctx._as('perf', () => optimiseScene(ctx, warm));
   ctx.timings.perf = Math.round(performance.now() - tp);
   if (!resume(ctx)) { // not after a switch of quality, which goes on where you were
     const sx = parseFloat(params.get('x')), sz = parseFloat(params.get('z'));

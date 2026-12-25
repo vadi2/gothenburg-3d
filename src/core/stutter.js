@@ -4,7 +4,7 @@
 //   upload          new shapes or textures went to the graphics card
 //   feature:<name>  that feature took long in its onUpdate, feature:main what main.js does itself: fly-over and HUD
 //   draw            three.js took long to draw, with nothing new
-//   garbage         the browser cleared up memory
+//   garbage         the browser cleared up all of its memory: it then looks at every object there is, spread over a few frames
 //   outside         none of these: the graphics card, the browser, or another program
 // Read it with __game.stutters(), or open the game with ?stutter (ui/stutter-panel.js). Nothing is sent anywhere and nothing is kept: with the page
 // it is gone. If reports should ever be sent, summary() below is what there is to send, a few kB.
@@ -14,15 +14,16 @@ const TIMES = 2;       // nor one shorter than this many times the usual frame,
 const LATELY = 2000;   // ms: the middle one of those in this time
 const WAIT = 500;      // ms until the cause is told: what the browser says about a frame, and that it has cleared up, comes later
 const FRESH = 1000;    // ms: a program made within this time may still be built when it is first drawn
+const OLD = 10_000;    // ms after which the browser counts an object among the old ones, amply
 const LAST = 40, WORST = 10; // stutters kept with all that is known, and how many of them, the longest, go into the summary
 const RING = 512;      // frames remembered: 2 s at 240 a second
 
 /** One word for what made this frame slow. `s`: as judge() below makes it. */
 export function causeOf(s) {
-  const { update, draw, rest, features: [first], fresh } = s;
-  if (update >= draw && update >= rest) return fresh.inUpdate ? 'shader' : `feature:${first[0]}`;
-  if (fresh.programs || fresh.lately) return 'shader'; // the graphics card may build it only after drawing: then the next frame is late
-  if (s.garbage) return 'garbage';
+  const { update, draw, rest, features: [first], fresh } = s, updating = update >= draw && update >= rest;
+  if (updating ? fresh.inUpdate : fresh.programs.length || fresh.lately) return 'shader'; // lately: the graphics card may build it only when all is drawn
+  if (s.garbage) return 'garbage'; // makes everything slow, whoever's turn it is
+  if (updating) return `feature:${first[0]}`;
   if (fresh.textures || fresh.geometries) return 'upload';
   return draw >= rest ? 'draw' : 'outside';
 }
@@ -47,9 +48,10 @@ export function createStutters(ctx, now = () => performance.now()) {
   };
   listen('long-animation-frame', (e) => few(long, e));
   listen('resource', (e) => few(arrived, { at: e.responseEnd, name: e.name.split('/').pop().split('?')[0], kb: Math.round(e.encodedBodySize / 1024) }));
-  // An object nobody holds: when it is gone, memory has been cleared up. Then the next one.
-  const registry = globalThis.FinalizationRegistry && new FinalizationRegistry(() => { few(cleared, now()); registry.register({}, 0); });
-  registry?.register({}, 0);
+  // An object that we let go when it is old: such a one goes only when all of the memory is cleared up. Then the next one. (Young ones go every second, which takes 2 ms.)
+  let kept = {}, since = now();
+  const registry = globalThis.FinalizationRegistry && new FinalizationRegistry(() => { few(cleared, now()); registry.register(kept = {}, 0); since = now(); });
+  registry?.register(kept, 0);
   globalThis.document?.addEventListener('visibilitychange', () => { f[START] = NaN; });
 
   // ---------- One frame
@@ -60,7 +62,7 @@ export function createStutters(ctx, now = () => performance.now()) {
   }
   function judge(at, ms) {
     const middle = usual(at - ms);
-    if (ms <= TIMES * middle) return;
+    if (!middle || ms <= TIMES * middle) return; // none lately: the first picture
     const update = f[UPDATED] - f[START], draw = f[DRAWN] - f[UPDATED], sums = { main: update };
     ctx._owners.forEach((name, i) => { sums[name] = (sums[name] ?? 0) + took[i]; sums.main -= took[i]; });
     const player = ctx.player?.position;
@@ -69,7 +71,7 @@ export function createStutters(ctx, now = () => performance.now()) {
       features: Object.entries(sums).sort((a, b) => b[1] - a[1]).slice(0, 3),
       spare: ctx._spared(),
       fresh: {
-        programs: info.programs.length - f[PROGRAMS], inUpdate: Math.max(0, f[PROGRAMS_UPDATED] - f[PROGRAMS]), lately: f[START] - f[NEWEST] < FRESH,
+        programs: info.programs.slice(f[PROGRAMS]).map((p) => p.name || p.type), inUpdate: Math.max(0, f[PROGRAMS_UPDATED] - f[PROGRAMS]), lately: f[START] - f[NEWEST] < FRESH,
         textures: info.memory.textures - f[TEXTURES], geometries: info.memory.geometries - f[GEOMETRIES],
       },
       mode: ctx.mode, speed: Math.round(Math.abs(ctx.player?.speed ?? 0) * 3.6),
@@ -79,13 +81,13 @@ export function createStutters(ctx, now = () => performance.now()) {
   /** Some time later: what the browser said about it, and the cause. */
   function tell(s) {
     const { from, at, fresh } = s, there = long.filter((e) => e.startTime < at && e.startTime + e.duration > from);
-    s.garbage = cleared.some((t) => t >= from && t < at + 100);
+    s.garbage = cleared.some((t) => t >= from && t < at + WAIT);
     const { inUpdate, lately, ...news } = fresh, cause = causeOf(s), sum = causes[cause] ??= { count: 0, ms: 0, worst: 0 };
     sum.count++; sum.ms = Math.round(sum.ms + s.ms); sum.worst = Math.max(sum.worst, Math.round(s.ms));
     count++;
     few(last, {
       cause, ms: round(s.ms), usual: round(s.usual), update: round(s.update), draw: round(s.draw), rest: round(s.rest), features: s.features.map(([name, ms]) => [name, round(ms)]), spare: round(s.spare),
-      new: Object.fromEntries(Object.entries(news).filter(([, n]) => n > 0)), garbage: s.garbage,
+      new: Object.fromEntries(Object.entries(news).filter(([, n]) => n > 0 || n.length)), garbage: s.garbage,
       files: arrived.filter((a) => a.at > from - WAIT && a.at < at).slice(-5).map(({ name, kb }) => `${name} ${kb} kB`),
       scripts: there.flatMap((e) => e.scripts).sort((a, b) => b.duration - a.duration).slice(0, 3).map((e) => `${e.invoker?.split('/').pop()} ${e.sourceFunctionName} ${Math.round(e.duration)} ms`),
       mode: s.mode, speed: s.speed, x: s.x, z: s.z, clock: s.clock, minutes: round((from - ready) / 60_000),
@@ -113,6 +115,7 @@ export function createStutters(ctx, now = () => performance.now()) {
         const i = frames++ % RING;
         lengths[i] = length; ends[i] = t; seconds += length / 1000;
       }
+      if (kept && t - since > OLD) kept = null;
       while (waiting.length && t - waiting[0].at > WAIT) tell(waiting.shift());
       if (info.programs.length > f[PROGRAMS]) f[NEWEST] = t;
       f[START] = loading.active || ctx.covered || globalThis.document?.hidden ? NaN : t;

@@ -5,6 +5,8 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { setFlagsFromString } from 'node:v8';
+import { runInNewContext } from 'node:vm';
 
 let failed = 0;
 const check = (what, ok, more = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what} ${more}`); if (!ok) failed++; };
@@ -29,7 +31,7 @@ const { createStutters } = await import('../src/core/stutter.js');
   const causes = () => stutters.report().last.map((s) => s.cause).join();
   ride(60);
   check('a calm minute has none', stutters.report().count === 0 && stutters.report().frames > 3500, JSON.stringify(stutters.report().causes));
-  const program = () => info.programs.push({});
+  const program = () => info.programs.push({ name: 'made' });
   for (const [what, slow, want] of [
     ['a feature that takes long is named', { trams: 90 }, 'feature:trams'],
     ['also one with two updaters', { people: 80 }, 'feature:people'],
@@ -46,6 +48,13 @@ const { createStutters } = await import('../src/core/stutter.js');
     const { count, last } = stutters.report();
     check(what, count === before + 1 && last.at(-1).cause === want, `${count - before} found, ${last.at(-1)?.cause}`);
   }
+  setFlagsFromString('--expose_gc');
+  const clear = runInNewContext('gc'), before = stutters.report().count;
+  ride(30); // the object it waits for is old now, and let go
+  frame({ people: 70, trams: 60, draw: 90 }); clear();
+  await new Promise((r) => { setTimeout(r, 50); });
+  ride(3);
+  check('memory being cleared up is not blamed on a feature', stutters.report().count === before + 1 && causes().endsWith('garbage'), causes());
   const { last, count } = stutters.report(), one = last[0];
   check('it says where, to 100 m, and how fast', one.x === 1200 && one.z === -800 && one.speed === 18 && one.mode === 'ride' && one.clock === 19.3 && one.ms > 90 && one.usual > 15 && one.usual < 17, JSON.stringify(one));
   for (const [what, ms, go] of [

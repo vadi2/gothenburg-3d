@@ -76,8 +76,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       heightFn = (x, z) => fn(x, z, under(x, z));
     },
 
-    /** Register a per-frame callback fn(dt, ctx). */
-    onUpdate(fn) { updaters.push(fn); owners.push(building || busy); },
+    /** Register a per-frame callback fn(dt, ctx). name: whose it is, for stutter.js; give it only in what starts by itself, after all features are built. */
+    onUpdate(fn, name = building || busy || 'other') { updaters.push(fn); owners.push(name); },
     _update(dt) {
       time.frame();
       const took = ctx._took; // for stutter.js: ms each of them takes
@@ -92,6 +92,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       busy = '';
     },
     _building(name) { building = name; },
+    /** Runs fn as if it were that feature: what it registers is counted as its. */
+    _as(name, fn) { const was = building; building = name; try { return fn(); } finally { building = was; } },
     _owners: owners, // the feature each updater belongs to
     _took: null,
     /** ms of work done in spare() in this frame. */

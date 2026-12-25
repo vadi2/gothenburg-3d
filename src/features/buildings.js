@@ -192,6 +192,6 @@ function addNearby(ctx, mat, name, data, dist, build, tinted = true) {
     mesh.count = n;
     mesh.instanceMatrix.clearUpdateRanges(); mesh.instanceMatrix.addUpdateRange(0, n * 16); mesh.instanceMatrix.needsUpdate = true;
     mesh.instanceColor.clearUpdateRanges(); mesh.instanceColor.addUpdateRange(0, n * 3); mesh.instanceColor.needsUpdate = true;
-  });
+  }, name);
   return holder;
 }

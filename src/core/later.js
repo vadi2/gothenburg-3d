@@ -91,7 +91,7 @@ export function createLater(ctx) {
     await pause();
     const t = performance.now();
     try {
-      await job({ texture, model, add, pause, frame, until });
+      await ctx._as(name, () => job({ texture, model, add, pause, frame, until }));
       stats.done++;
     } catch (err) {
       // The Standard version is still there, so a lost extra is not an error of the game.
