@@ -23,7 +23,7 @@ the yard of the cemetery, the works by Säveån. Until 25 December plain boxes o
 - The works (3394.7, -2642.1) have north-lights and a hipped corner, (3346.6, -2552.1) three roofs of different colour; both are one flat roof here.
 - The car park of the pitches west of Fanjunkaregatan, about (3405, -3081).
 - The wooden veranda of the northern barrack of 1945.
-- North of z -3330 (Kvibergshusen, Alivallsgatan, the south of Kortedala) boxes still.
+- What lies north of z -3330 is in `docs/reference/kvibergshusen.md`.
 
 ## Sources
 - City of Gothenburg, "Väster om Kvibergs kaserner, Antikvariskt planeringsunderlag", 2014, among the papers of the detailed plan on www5.goteborg.se
