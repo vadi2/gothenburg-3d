@@ -21,8 +21,9 @@ M = measured: the city's base map ("Baskarta", roof outlines with heights). A = 
 
 - **Main building** (B): three storeys on a high base, brown-yellow brick with yellow-white brick for the decoration, hipped tile roof. Tall windows with
   flat arches on top, square ones under them, small ones in the base. In the middle of the front a rounded gable with a clock over a shallow
-  projection with three narrow windows. A bow at the western end. Entrance in finely cut granite: its place, in the middle of the front, is a guess.
+  projection with three narrow windows. A bow at the western end. Entrance in finely cut granite, in the
+  middle of the front: OpenStreetMap has an entrance there, and one on the south side of the low annexe at the western end of the middle house.
 - **Middle house** (A): nine dormers with arched roofs of red sheet on the south slope, in the order small, large, small, large, larger, large, small,
   large, small. Two large dormers on the north slope, the eastern one with a flat red top. Six copper-green vents near the ridge.
-- **Guesses:** the ridges stand 8 m over the eaves (45 degrees; the photo of the main building agrees), the rows of windows on the upper and middle house
+- **Guesses:** the glass doors under the two glass roofs (the roofs are on the aerial photo), the ridges stand 8 m over the eaves (45 degrees; the photo of the main building agrees), the rows of windows on the upper and middle house
   follow the main building's, the walls of annexe, hall, lift tower and white block are plain modern ones.

@@ -40,9 +40,13 @@ function hospital(p, f, drop) {
       for (const [y, h, w, o] of list) if (y > low) f.window(x, z, ...e.n, y, Math.min(w, e.len - 0.8), h, o);
     }
   };
+  const foot = (ring) => steppedBase(p, f, edges(ring), drop, ROCK, { above: 0.5, least: -99, out: 0.12, seg: 3 });
+  /** Door at (x, z) facing (nx, nz), its sill just over the ground, with steps down to it. */
+  const door = (x, z, nx, nz, w, h, o) => { const y = G(x + nx * 0.8, z + nz * 0.8) + 0.2; f.window(x, z, nx, nz, y, w, h, o); p.steps(x, z, nx, nz, w + 0.5, y, 1); };
+  const GLAZED = { glass: PANE, frame: DARK, fw: 0.1, out: 0.05, bars: [1, 1], bar: DARK };
   /** Brick house: granite foot, pale courses, and the red gutter that closes the eaves. */
   const house = (ring, eave, courses) => {
-    f.walls(ring, FOOT, eave, BRICK); steppedBase(p, f, edges(ring), drop, ROCK, { above: 0.5, least: -99, out: 0.12, seg: 3 });
+    f.walls(ring, FOOT, eave, BRICK); foot(ring);
     for (const y of courses) f.band(ring, y, y + 0.16, 0.05, CREAM);
     f.band(ring, eave - 0.55, eave - 0.25, 0.12, CREAM); f.band(ring, eave - 0.25, eave, OVER, GUTTER);
   };
@@ -86,7 +90,7 @@ function hospital(p, f, drop) {
     attic(-27, -16, -45.6, y, ridge); attic(2.5, 13.5, -45.6, y, ridge);
     for (const x of [-25.5, -10.9, -3.3, 14.8]) vent(x, m - 0.6, ridge);
     for (const x of [-30, -4.4, 21.3]) eyebrow(x, x === -4.4 ? 2 : 3.2, x === -4.4 ? 0.7 : 0.95, x === -4.4 ? -29.7 + OVER : -25.8 + OVER, y);
-    f.walls(rect(-7, -1.8, -47.1, -40.5), FOOT, 26.6, BRICK); p.prism(rect(-7.3, -1.5, -47.4, -40.2), 26.6, 26.9, GUTTER, RED); // lift shaft
+    f.walls(rect(-7, -1.8, -47.1, -40.5), FOOT, 26.6, BRICK); foot(rect(-7, -1.8, -47.1, -45.6)); p.prism(rect(-7.3, -1.5, -47.4, -40.2), 26.6, 26.9, GUTTER, RED); // lift shaft
     for (const [r, h, c] of [[rect(-23.2, -10.3, -48.3, -45.6), 12.4, BRICK], [rect(16.4, 22.5, -53.3, -45.6), 13.5, WHITE], [rect(25.7, 28.1, -41.2, -32.7), 16.7, BRICK], [rect(-36.7, -34.4, -41.2, -29.8), 17.7, BRICK]]) {
       flat(r, FOOT, h, c, RED, GUTTER);
       for (const e of edges(r)) if (e.len > 5) rows(e, 2.9, [[9.8, 1.8, 1.25, SASH], [13.8, 1.8, 1.25, SASH]].filter(([q, d]) => q + d < h - 0.5));
@@ -137,25 +141,28 @@ function hospital(p, f, drop) {
 
   // ---- Middle house: a row of arched red dormers over the yard.
   {
-    const y = 12.7, half = 7.75 + OVER, ridge = y + half * PITCH, all = edges(MIDDLE), low = (a, c) => (c < -8.4 ? 14 : c > 7 && a > -6.4 && a < -1.9 ? 8.6 : a < -34.4 && c > -4.6 && c < 8.1 ? 8.7 : G(a, c));
+    const y = 12.7, half = 7.75 + OVER, ridge = y + half * PITCH, all = edges(MIDDLE), low = (a, c) => (c < -8.4 ? 14 : c > 7 && a > -6.4 && a < -1.9 ? 8.6 : a < -34.4 && c > -4.6 && c < 8.1 ? 8.7 : a > 26 && Math.abs(c - 3.5) < 2 ? 3 : G(a, c));
     house(MIDDLE, y, [4.2, 8.2]); hip(-34.4, 26, -8.3, 7.2, y); wing(-34.4, -25.4, 10.9, 7.2, y); wing(16.9, 26, 10.8, 7.2, y);
     for (const e of all) if (e.len > 5) rows(e, 2.75, [[1.2, 2.1, 1.3, SASH], [5, 2.2, 1.3, SASH], [8.9, 2.6, 1.3, TALL]], low);
     for (const [x, w] of [[-22.6, 4.2], [-14.4, 4.2], [-6.2, 5.5], [1.7, 4.2], [10.3, 4.2], [-26.2, 1.6], [-18.3, 1.6], [6.2, 1.6], [14.5, 1.6]]) eyebrow(x, w, w > 5 ? 2.6 : w > 2 ? 2.2 : 1.3, 7.2 + OVER, y);
     attic(-26, -15, -8.3, y, ridge, TILE); attic(4, 15, -8.3, y, ridge);
     for (const x of [-30, -21.9, -9.6, -3.9, 8.9, 17.1]) vent(x, -0.9, ridge - (x === -30 ? 3.5 : 0));
-    flat(rect(-36.4, -34.4, -4.3, 7.8), FOOT, 8.5, BRICK, RED, GUTTER);
+    const porch = rect(-36.4, -34.4, -4.3, 7.8);
+    flat(porch, FOOT, 8.5, BRICK, RED, GUTTER); foot(porch); rows(edges(porch)[3], 2.75, [[1.2, 2.1, 1.3, SASH], [5, 2.2, 1.3, SASH]]);
+    door(-35.4, 7.8, 0, 1, 1.2, 2.4, { glass: OAK, frame: CREAM, fw: 0.2, out: 0.08, bars: [1, 2], panes: true }); door(26, 3.5, 1, 0, 1.8, 2.5, GLAZED);
     f.walls(rect(-7.6, -5.4, -4.4, -2.2), y, ridge + 1.6, BRICK); p.prism(rect(-7.8, -5.2, -4.6, -2), ridge + 1.6, ridge + 1.8, GUTTER, GUTTER);
   }
 
   // ---- Covered passage down to the main building, and the white block beside it.
   {
     const r = rect(-6.3, -2, 7.2, 53.9), e = edges(r), y = 7.75;
-    f.walls(r, FOOT, y, BRICK); f.band(r, y - 0.2, y, 0.3, GUTTER); f.band(r, 3.4, 3.55, 0.05, CREAM);
+    f.walls(r, FOOT, y, BRICK); foot(r); f.band(r, y - 0.2, y, 0.3, GUTTER); f.band(r, 3.4, 3.55, 0.05, CREAM);
     for (const [x, s] of [[-6.6, -1], [-1.7, 1]]) f.quad(RED, [x, y, 7.2], [x, y, 53.9], [-4.15, y + 0.8, 53.9], [-4.15, y + 0.8, 7.2], [s * 0.3, 1, 0]);
     for (const i of [1, 3]) rows(e[i], 3.1, [[0.4, 1.9, 1.5, SASH], [4.3, 2.1, 1.5, SASH]], (a, c) => (a > -2 && c > 24 && c < 41.4 ? 20 : G(a, c)));
     const b = rect(-1.9, 30.3, 24.5, 41.2), top = 15.1;
     flat(b, FOOT, top, WHITE, FELT);
-    for (const q of edges(b)) if (q.n[0] > -0.5) rows(q, 2.65, [[0.4, 1.6, 1.75, PLAIN], [4, 1.6, 1.75, PLAIN], [7.6, 1.6, 1.75, PLAIN], [11.2, 1.6, 1.75, PLAIN]]);
+    for (const q of edges(b)) if (q.n[0] > -0.5) rows(q, 2.65, [[0.4, 1.6, 1.75, PLAIN], [4, 1.6, 1.75, PLAIN], [7.6, 1.6, 1.75, PLAIN], [11.2, 1.6, 1.75, PLAIN]], (a, c) => (c > 41.2 && Math.abs(a - 6.5) < 2.2 ? 3 : G(a, c)));
+    door(6.5, 41.2, 0, 1, 2.2, 2.4, GLAZED);
     flat(rect(1.5, 25.5, 29.6, 35.4), top - 0.1, top + 2.6, SHEET, SHEET); p.cyl(1.1, 1.1, 0.5, 12, SHEET, 14.5, top + 0.1, 37.6);
     for (const [x0, x1, z0, z1, y] of [[0.9, 12.2, 41.2, 43.7, 3.3], [30.3, 33.2, 26.7, 35.9, 3], [26.2, 28.6, -0.1, 7.1, 5]]) { // glass roofs over doors and bicycles
       const c = rect(x0, x1, z0, z1); p.prism(c, y, y + 0.1, STEEL, PANE);
