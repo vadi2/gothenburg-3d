@@ -5,7 +5,7 @@ import { CLOSED } from './rows.js';
 import { settlePostwar } from '../postwar.js';
 
 const NORTH = [-0.27, 0.96], SOUTH = [0.27, -0.96], EAST = [0.96, 0.28], WEST = [-0.96, -0.28];
-const COPPER = '#8fb3a0', LACQUER = '#54393a', MARBLE = '#777b7c', DARK = '#5a5c60', GLASS = '#cfd6d8';
+const COPPER = '#8fb3a0', LACQUER = '#54393a', MARBLE = '#46524e', DARK = '#5a5c60', GLASS = '#cfd6d8';
 /** Metres along Drottninggatan from Östra Hamngatan, and south from there, to east and north. */
 const at = (u, v) => [117.2 + u * 0.9622 + v * 0.2652, -147.8 + u * 0.2725 - v * 0.9642];
 const every = (from, step, n) => Array.from({ length: n }, (_, i) => +(from + i * step).toFixed(2));
@@ -49,12 +49,12 @@ export const LOOKS = {
     { kind: 'shops', to: NORTH, wall: OCHRE, top: 3.3, at: CINEMA.map((m, i) => [m - 1.35, m + 1.35, i === 1 || i === 5]), frame: LACQUER, awning: '#33383a' },
     { kind: 'pilasters', to: NORTH, hex: BLUE, at: every(0.4, 3.8, 7), top: 7.2, arch: { at: CINEMA, r: 1.3, y: 6.95, hex: '#a58140' }, hang: { at: CINEMA, y: 10.75 } },
     { kind: 'rows', to: EAST, wall: OCHRE, foot: 3, frame: '#dedbd2', rows: [{ ...SMALL, h: 1.75, y: 5.9, at: [1.9, 4.3, 6.8, 9.2] }, { ...SMALL, y: 9, at: [1.9, 4.3, 6.8, 9.2] }, { ...SMALL, y: 12, at: [1.9, 4.3, 6.8, 9.2] }] },
-    { kind: 'shops', to: EAST, wall: OCHRE, top: 3.4, at: [[0.8, 3.3], [4.2, 6.7], [7.3, 9.6]], frame: LACQUER, band: [3.3, 4.4, MARBLE], piers: { at: [0.3, 3.75], w: 0.7, hex: MARBLE }, awning: '#33383a' }] }),
+    { kind: 'shops', to: EAST, marble: 1, wall: OCHRE, top: 3.4, at: [[0.8, 3.3], [4.2, 6.7], [7.3, 9.6]], frame: LACQUER, band: [3.3, 4.4, MARBLE], piers: { at: [0.3, 3.75], w: 0.7, hex: MARBLE }, awning: '#33383a' }] }),
   // The corner of Fredsgatan and Kyrkogatan, 1966: smooth pale yellow, few windows, a wide box of green sheet under the eaves; marble only on Fredsgatan.
   vaYellow: house({ hall: 3, cap: COPPER, sheet: COPPER, skirt: [3.4, 2, '#5a5e60'], dormers: 0, art: [
     corner(SOUTH, KYRKO, 6.1), corner(EAST, FREDS, 6.2),
     { kind: 'shops', to: SOUTH, wall: PALE, top: 4.5, at: [[0.7, 4.3], [4.8, 6.3, 1], [6.8, 10.3], [10.8, 14.2], [14.8, 18], [18.6, 22], [22.6, 26], [26.6, 29.4], [30, 31.6, 1], [32.2, 33.8, 1], [34.4, 38.3]], frame: LACQUER, stone: '#6d7276', band: [4.1, 4.4, '#a98f5f'] },
-    { kind: 'shops', to: EAST, wall: MARBLE, top: 4.4, at: [[1, 5.2], [5.6, 7, 1], [8.2, 11, 1], [11.4, 15], [16.2, 20], [20.4, 22.4], [23.6, 33.4, 1], [34.4, 40.2]], frame: LACQUER, stone: '#6d7276', band: [3.3, 4.4, MARBLE], piers: { at: [0.4, 7.6, 15.6, 23, 34, 40.8], w: 0.9, hex: '#696d6e' } },
+    { kind: 'shops', to: EAST, marble: 2, wall: MARBLE, top: 4.4, at: [[1, 5.2], [5.6, 7, 1], [8.2, 11, 1], [11.4, 15], [16.2, 20], [20.4, 22.4], [23.6, 33.4, 1], [34.4, 40.2]], frame: LACQUER, stone: '#6d7276', band: [3.3, 4.4, MARBLE], piers: { at: [0.4, 7.6, 15.6, 23, 34, 40.8], w: 0.9, hex: '#3f4a47' } },
     { kind: 'cornice', to: SOUTH, hex: COPPER, h: 0.75, out: 0.95, ends: [0, 1] }, { kind: 'cornice', to: EAST, hex: COPPER, h: 0.75, out: 0.95 }] }),
   // Kyrkogatan 50 of 1992, made after the one before it: off-white over a grooved pink ground floor.
   vaWhite: house({ hall: 3, cap: OFF, sheet: COPPER, skirt: [2.4, 3.5, '#50555a'], dormers: 1, dormerBay: 2.45, art: [
