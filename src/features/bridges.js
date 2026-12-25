@@ -44,7 +44,7 @@ import { drawIron, isIron, railGeometries } from '../bridges/iron.js';
 import { addKampe, drawKampe, isKampe, kampeBaluster } from '../bridges/kampe.js';
 import { addVasa, drawVasa, isVasa, stoneTop, vasaGeometries } from '../bridges/vasa.js';
 import { byShed } from '../landmarks/moat-boat.js';
-import { HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, openPlan, packPlan, onwards } from '../bridges/plan.js';
+import { HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, isJetty, openPlan, packPlan, onwards } from '../bridges/plan.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
 const planFile = import.meta.env?.PROD ? readPlan().catch((err) => console.warn(`bridges: ${err.message}; working them out here`)) : null;
@@ -763,7 +763,7 @@ function streetsBeside(segments, owned, decks) {
 /** Painted lines, as on the streets (street-index.js), those of bike lanes too. None on the planks of a jetty. */
 function drawLines(d, lines, deckAt) {
   const UP = 0.025, { pts } = d, own = linesOf(d.s), highway = isHighway(d.s);
-  if (d.rail || d.profile === PIER) return;
+  if (d.rail || isJetty(d)) return;
   const street = KERBED.has(d.s.c) && !isRamp(d.s);
   const linesAt = (i) => {
     if (d.painted?.[i]) return d.painted[i]; // see bridges/tapers.js
@@ -877,7 +877,7 @@ const edgeFree = (cut, side, w) => cut.filter(({ free }) => free.some((f) => f[s
 
 function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts) {
   const { hw, s, major, rail } = d, pts = d.drawn ?? d.pts; // drawn: see bridges/tapers.js
-  const pier = d.profile === PIER;
+  const pier = isJetty(d);
   const colour = pier ? 'wood' : s.c === 'cycleway' ? (d.group?.lift ? 'asphalt' : 'cycle') : s.c === 'pedestrian' ? 'plaza' : PATHS.has(s.c) ? 'paving' : 'asphalt';
   // A ramp ends square, the street it runs into rarely does: a little more asphalt under the joint fills the wedge between them.
   if (d.land && !rail && !PATHS.has(s.c)) for (const [p, q, last] of [[pts[0], pts[1], false], [pts[pts.length - 1], pts[pts.length - 2], true]]) {

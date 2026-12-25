@@ -15,6 +15,8 @@ export const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridlew
 // slope at the start, height it levels out at, and how far inland the climb starts
 const CANAL = { slope: 0.12, top: 1.8, inland: 0, reach: 40 };
 export const PIER = { slope: 0.1, top: 0.3, inland: 0, reach: 40 };
+/** Is this deck a wooden jetty? A street, or the few metres of a cycle path that cross the corner of a quay, only lies as low as one. */
+export const isJetty = (d) => d.profile === PIER && (PATHS.has(d.s.c) || (d.s.c === 'cycleway' && d.wet > 8));
 const RIVER = { slope: 0.075, top: 11, inland: 110, reach: 260 };
 // Älvsborgsbron: from the hill on one side to the hill on the other, `crest` higher in the middle. Ships pass below.
 // north, south: height of the ground where it lands; crest: m above the line between them; reach: how far from the middle the hills are looked for.
