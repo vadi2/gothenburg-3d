@@ -60,9 +60,10 @@ HILLS = [
     (shapely.Polygon([(-700, -1078), (-683, -1079), (-655, -1119), (-629, -1132), (-590, -1215), (-618, -1222), (-606, -1270), (-619, -1259), (-615, -1293),
                       (-642, -1291), (-650, -1255), (-655, -1233), (-664, -1200), (-673, -1180), (-690, -1160), (-705, -1130)]),
      shapely.box(-840, -1378, -563, -1062)),  # Skansen Kronan
-    (shapely.Polygon([(-3175, -238), (-3154, -274), (-3161, -293), (-3142, -302), (-3126, -336), (-3122, -368), (-3142, -381), (-3143, -398), (-3123, -418), (-3130, -441), (-3140, -472), (-3160, -475), (-3181, -472), (-3199, -465), (-3205, -441), (-3199, -412), (-3208, -408), (-3216, -427), (-3232, -431), (-3241, -370), (-3249, -342), (-3273, -325), (-3277, -313), (-3264, -296), (-3250, -285), (-3205, -254)]),
-     shapely.box(-3282, -510, -3118, -232)),  # Bratteråsberget: birch, aspen and oak down to the roads, the city's aerial photo of 2025
 ]
+# Bratteråsberget: a closed wood of thin birches, aspens and oaks down to the roads, no conifers (the city's aerial photo of 2025)
+MIXED = (shapely.Polygon([(-3175, -238), (-3154, -274), (-3161, -293), (-3142, -302), (-3126, -336), (-3122, -368), (-3142, -381), (-3143, -398), (-3123, -418), (-3130, -441), (-3140, -472), (-3160, -475), (-3181, -472), (-3199, -465), (-3205, -441), (-3199, -412), (-3208, -408), (-3216, -427), (-3232, -431), (-3241, -370), (-3249, -342), (-3273, -325), (-3277, -313), (-3264, -296), (-3250, -285), (-3205, -254)]),
+         4.0, ("birch", "leafy", "scrub", "leafy"))  # outline, m between the trees, sorts
 # Thickets of birch, willow and bushes, 5 to 10 m high, traced from a drone photo (docs/reference/eriksberg.md); the same outlines as in
 # src/yards/thicket.js. Satellites miss them, so they are woods here as well. Then the pines and the old trees that stand out in that photo
 THICKETS = [
@@ -96,7 +97,6 @@ HOLLOWS = [
     shapely.Polygon([(-1799, -1056), (-1788, -1053), (-1785, -1064), (-1796, -1072)]),
     shapely.Polygon([(-1728, -1040), (-1712, -1040), (-1700, -1052), (-1706, -1062), (-1722, -1052)]),
     shapely.Polygon([(-1800, -1176), (-1786, -1172), (-1770, -1176), (-1772, -1184), (-1788, -1184), (-1798, -1192)]),
-    shapely.Polygon([(-3177, -473), (-3157, -478), (-3168, -497), (-3184, -495)]),  # Bratteråsberget
 ]
 THICKETS += FLANKS
 PINES = [(-2849, -347), (-2867, -338), (-2850, -371), (-2843, -363), (-2857, -347), (-2874, -337), (-2853, -357), (-2846, -379), (-2861, -352), (-2919, -372)]
@@ -282,6 +282,7 @@ def main(raw, out):
 
     # On these hills the photos show no conifers.
     kinds = ["leafy" if k == "any" and any(h.contains(shapely.Point(p)) for _, h in HILLS) else k for p, k in zip(pts, kinds)]
+    kinds = [MIXED[2][i % 4] if k == "any" and MIXED[0].contains(shapely.Point(p)) else k for i, (p, k) in enumerate(zip(pts, kinds))]
 
     name, reach, where = CLIPPED
     street = shapely.union_all([proj_geom(shapely.from_wkb(r["geometry"])).intersection(where) for r in pq.read_table(pathlib.Path(raw) / "segments.parquet", columns=["geometry", "names", "subtype"]).to_pylist()
@@ -293,14 +294,14 @@ def main(raw, out):
     before = len(pts)
     wet = shapely.union_all([shapely.make_valid(proj_geom(shapely.from_wkb(r["geometry"]))) for r in pq.read_table(pathlib.Path(raw) / "water.parquet", columns=["geometry"]).to_pylist()]).buffer(BANK_ROOM)
     bays = shapely.union_all([shapely.LineString([(r[0] / 10, r[1] / 10), (r[2] / 10 + 0.01, r[3] / 10)]).buffer(BAY_ROOM) for r in json.loads((pathlib.Path(out) / "bays.json").read_text())["rows"]])
-    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "belt", BELT_ROOM) for b in BELTS for g in polys(b.difference(wet))] + [(STRIP, "belt", PARK_ROOM)] + [(g, "leafy", PARK_ROOM) for g, _ in HILLS] + [(g, "scrub", THICK_ROOM) for t in THICKETS for g in polys(t.difference(bays))] + [(g, "leafy", SLOPE_ROOM) for g in SLOPE] + [(g, "scrub", SKIRT_ROOM) for g in SKIRT]:
+    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "belt", BELT_ROOM) for b in BELTS for g in polys(b.difference(wet))] + [(STRIP, "belt", PARK_ROOM)] + [(g, "leafy", PARK_ROOM) for g, _ in HILLS] + [(MIXED[0], MIXED[2], MIXED[1])] + [(g, "scrub", THICK_ROOM) for t in THICKETS for g in polys(t.difference(bays))] + [(g, "leafy", SLOPE_ROOM) for g in SLOPE] + [(g, "scrub", SKIRT_ROOM) for g in SKIRT]:
         x0, y0, x1, y1 = g.bounds
         rand = np.random.default_rng([1842, *(int(abs(v)) for v in g.bounds)])  # lots of its own, so that a change here leaves the others as they are
         for x in np.arange(x0, x1, 2.0):
             for y in np.arange(y0, y1, 2.0):
                 p = (x + rand.uniform(-0.9, 0.9), y + rand.uniform(-0.9, 0.9))
                 if g.contains(shapely.Point(p)) and all((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 > room ** 2 for q in near(pts, g)):
-                    pts.append((round(p[0], 1), round(p[1], 1))); kinds.append(sort)
+                    pts.append((round(p[0], 1), round(p[1], 1))); kinds.append(sort if isinstance(sort, str) else sort[rand.integers(len(sort))])
     print(f"{len(pts) - before} added in the park, on the hills and in thickets")
 
     tree = shapely.STRtree(shapely.points(pts))

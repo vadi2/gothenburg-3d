@@ -38,7 +38,6 @@ const HOLLOWS = [
   [-1799, 1056, -1788, 1053, -1785, 1064, -1796, 1072],
   [-1728, 1040, -1712, 1040, -1700, 1052, -1706, 1062, -1722, 1052],
   [-1800, 1176, -1786, 1172, -1770, 1176, -1772, 1184, -1788, 1184, -1798, 1192],
-  [-3177, 473, -3157, 478, -3168, 497, -3184, 495], // Bratteråsberget
 ];
 // Lilac left to grow, in the cathedral's yard: along the gravel to its front, and round the church (docs/reference/landmarks-compared.md).
 const LILACS = [
