@@ -33,10 +33,12 @@ Sources and words as in [overas.md](overas.md): the city museum's book, "Moderna
   concrete balconies with bar rails, green doors; the two eastern ones (2976,833; 3012,891; 2017) of **dark brown-grey brick** with pale frames and thin grey eaves that stand far out.
   Seen from above: every terrace home has a roof of its own that falls one way, some a third storey as a box with a roof terrace beside it, one home solar cells; each block is two parts set off sideways, six of them with a terrace in the corner of the lower one; three blocks have green planted roofs, the rest dark blue-grey felt or sheet.
   **Measured** in the city's survey: outlines, the height of each part (for the two dark blocks from their shadows), and that three rows of terraces stood 1 to 2 m off on the map, and that the one at 2826 to 2844 has six homes, not five. Guessed: which window sits where, how many balconies each side has, the purple doors (all are green).
+  The gardens between the blocks. **Measured:** the paved places, in pairs with the inner one 0.2 to 0.3 m higher, and six terraces along eastern walls. Seen from above: beds of shrubs round them, low walls on two sides of the higher place, a round of sand with a black square in it (taken for a trampoline),
+  rings of concrete, stepping stones. Guessed: how high the walls are, the tables with chairs, which shrubs. The survey's outlines of the same kind on the west side of Synvillans gata's terraces are not built.
   The two lines at 3014,732 to 3080,730 lie under dark grey sheet with a low ridge, three small terraces with white edges cut into the south side of each western house; those at 3062,784 and 3111,764 under blue-grey sheet, also with white terraces.
 - **The tennis halls** (3492,767). Seen: a grey hall in the west under one low gable, two with ridges side by side in the east, a white flat one in the north, solar panels, low grey houses between; in the middle a clay court for tennis and three for padel, red with green between them.
   **Measured:** their eaves lie at the same level, about 7 m over the floor of the courts; the ground rises to the east, so the game's heights are 3.5 to 5.8 m. Their walls are not known: pale sheet (a).
 
 Gardens and the ground: see [overas.md](overas.md).
 
-**Not done:** the relief at the door of the school; in the new quarter the gardens with stone-edged beds and paved places to play, and the glass round the balconies of the two dark blocks.
+**Not done:** the relief at the door of the school; in the new quarter the glass round the balconies of the two dark blocks.

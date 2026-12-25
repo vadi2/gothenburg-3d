@@ -156,7 +156,7 @@ async function rideChecks() {
 const overlaps = (page) => page.evaluate(() => {
   const shown = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length);
   const mine = shown('#touch button, #touch .stick, #touch .hint, #touch .around');
-  const others = shown('body > canvas:not(#c), body > button, #hud > div, #credits-link, #updates-link').filter((e) => e.offsetHeight);
+  const others = shown('body > canvas:not(#c), body > button, #hud > div, #hud-menu, #sky-ui .sun i, #sky-ui .sun b, #credits-link, #updates-link').filter((e) => e.offsetHeight);
   const hit = (a, b) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1; };
   return mine.flatMap((a, i) => [...others, ...mine.slice(i + 1)].filter((b) => hit(a, b)).map((b) => `${a.className} x ${b.id || b.className || b.tagName}`)).join(', ');
 });
@@ -164,9 +164,9 @@ const overlaps = (page) => page.evaluate(() => {
 /** The whole city with every feature: look at these screenshots. It is drawn for them only: a frame takes seconds on a
  *  busy machine, and touches and questions to the page have to wait for it. */
 async function fullCity() {
-  const { page, errors, W, H, stick: s, touch, play, state, shot, box } = await open('');
+  const { page, errors, W, H, stick: s, touch, play, state, shot, box } = await open('?t=19.25');
   const picture = async (name) => { await drawOnce(page); await shot(name); };
-  await play(1.5); await picture('fly'); // by then the round map is filled in
+  await play(1.5); await picture('fly');
   let clash = await overlaps(page); check('nothing overlaps (fly)', !clash, clash);
   await page.evaluate(() => window.__game.land(0, 0)); await play(0.5);
   const sprint = await box('#touch .sprint');
@@ -177,6 +177,14 @@ async function fullCity() {
   clash = await overlaps(page); check('nothing overlaps (ride)', !clash, clash);
   await page.setViewportSize({ width: H, height: W }); await play(0.2); await picture('landscape');
   clash = await overlaps(page); check('nothing overlaps (landscape)', !clash, clash);
+  // Turned to the evening sun, the clock keeps out of reach of the thumbs.
+  await page.evaluate(() => { const { ctx, player: p } = window.__game, s = ctx.sky.sunDir; p.spawn(p.position.x, p.position.z, Math.atan2(s.x, s.z)); });
+  await play(1.5);
+  const under = await page.evaluate(() => ['.fly', '.street', '.sprint', '.stick'].filter((sel) => {
+    const r = document.querySelector(`#touch ${sel}`).getBoundingClientRect();
+    return document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)?.closest('#sky-ui');
+  }).join(' '));
+  clash = await overlaps(page); check('nothing overlaps (landscape, towards the sun)', !clash && !under, `${clash} ${under}`);
   check('no page errors (full city)', !errors.length, errors.join('; '));
 }
 
