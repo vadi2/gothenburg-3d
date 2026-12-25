@@ -116,7 +116,8 @@ export default {
       ctx.stats.treesTrimmed = yield* trimByWalls(trees, [...buildings, ...(ctx.edgeHouses ?? [])], [...(ctx.modelled ?? []), ...(ctx.treeWalls ?? [])]); // the last: landmarks whose walls are not those of the map
       const tiles = yield* buildTiles(ctx, trees);
       const shapes = yield* buildShapes(ctx.THREE, DETAIL[ctx.quality].close);
-      createMeshes(ctx, tiles, trees.length, photo, shapes);
+      const again = createMeshes(ctx, tiles, trees.length, photo, shapes), tileOf = tileMaker(ctx);
+      ctx.plantTile = (list) => { tiles.push(tileOf(list)); again(); }; // later, for trees/out-there.js
       yield;
       ctx.stats.trees = trees.length;
       ctx.trees = { list: trees };
@@ -583,8 +584,6 @@ function valueNoise(rand) {
 
 /** Group trees into tiles, with their instance data packed contiguously per tile. */
 function* buildTiles(ctx, trees) {
-  const { THREE, terrain } = ctx;
-  const sink = terrain ? groundSink(terrain) : () => 0; // the bare ground is drawn lower; in a lawn the foot is just a little deeper
   const groups = new Map();
   for (let i = 0; i < trees.length; i++) {
     const t = trees[i], k = Math.floor(t.x / TILE) * 100003 + Math.floor(t.z / TILE);
@@ -593,10 +592,18 @@ function* buildTiles(ctx, trees) {
     g.push(t);
     if (i % 4000 === 3999) yield; // there are 170,000
   }
+  const tiles = [], tileOf = tileMaker(ctx);
+  for (const list of groups.values()) { tiles.push(tileOf(list)); yield; }
+  return tiles;
+}
+
+/** Gives a function that turns trees standing close together into one tile. */
+function tileMaker(ctx) {
+  const { THREE, terrain } = ctx;
+  const sink = terrain ? groundSink(terrain) : () => 0; // the bare ground is drawn lower; in a lawn the foot is just a little deeper
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), corner = new THREE.Vector3();
-  const tiles = [];
   const shuffle = rng(7);
-  for (const list of groups.values()) {
+  return (list) => {
     // Random order, so that any prefix of a tile is an even thinning of it.
     for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(shuffle() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
     const mat = new Float32Array(list.length * 16), kind = new Float32Array(list.length * 2);
@@ -611,10 +618,8 @@ function* buildTiles(ctx, trees) {
       const out = REACH[t.sp] * wide * FORK_REACH;
       box.expandByPoint(corner.set(p.x - out, p.y, p.z - out)); box.expandByPoint(corner.set(p.x + out, p.y + TOP[t.sp] * tall, p.z + out));
     });
-    tiles.push({ n: list.length, mat, kind, box });
-    yield;
-  }
-  return tiles;
+    return { n: list.length, mat, kind, box };
+  };
 }
 
 /** The models of a tree, one per step: together they take the time of several frames. */
@@ -950,6 +955,7 @@ function createMeshes(ctx, tiles, total, photo, shapes) {
     if (up !== far.mesh.castShadow) { far.mesh.castShadow = up; lastPos.x = Infinity; } // select again
     select();
   });
+  return () => { lastPos.x = Infinity; }; // select again: there are more tiles
 }
 
 const BARK = ['#5d574e', '#d2cfc6', '#54483c'];

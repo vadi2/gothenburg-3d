@@ -2,7 +2,8 @@
 // The city is cut out along a straight line; this ring (pipeline/build_outskirts.py) is only ever seen from some way off, so a
 // house is a box with a roof and windows drawn by its shader, a tree is a trunk and a crown, and streets are plain ribbons
 // (the smallest only pixels in a map of the ground, but for those close to the edge). Hedges are kept as streets are.
-// The trees of the first metres (BY_MAP) and near real houses are only sown here: trees.js plants them with its own models.
+// The trees of the first metres (BY_MAP) and near real houses are only sown here: trees.js plants them with its own models. All others
+// get those too as soon as the player comes near: trees/out-there.js.
 // It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
 import { inReal, REAL } from '../core/beyond-edge.js';
 import { inflate } from '../core/unpack.js';
@@ -17,6 +18,7 @@ import { surveyedGround } from '../yards/surveyed-edges.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
 import { isClear } from '../yards/outskirts-clear.js';
 import { LEAF } from './trees/close-up.js';
+import { plantOnApproach } from './trees/out-there.js';
 
 const CELL = 600;                      // m, what is hidden or shown as a whole
 const STINT = 8;                       // ms of work at a time
@@ -112,9 +114,11 @@ async function build(ctx, { add, pause: rest }) {
   // Not on a car park or school yard: of 27 trees sown there, next to the photo of 2025, hardly one stood where a real one does.
   const parks = await carParks([]).catch((e) => { console.warn('car-parks.json, for the trees outside the city:', e.message); return null; });
   const gardens = await ctx.load('garden-paving').then(pavedGardens, () => null); // lanes, drives and car parks beside houses
+  const kept = (x, z) => onTrack?.(x, z) || gardens?.on(x, z) || parks?.on(x, z);
   const beside = (x, z) => byHomes(x, z) || inGrid(x, z) && (out(x, z) < BY_MAP || REAL.some(([x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)) < BY_MAP));
+  const groundAt = (x, z) => (inGrid(x, z) ? undefined : drawnAt(x, z)); // where the city's terrain does not reach
   ctx.edgeTrees = [];
-  await sowTrees(ctx, data, cellAt, out, beside, (x, z) => (inGrid(x, z) ? undefined : drawnAt(x, z)), (x, z) => onTrack?.(x, z) || gardens?.on(x, z) || parks?.on(x, z), pause);
+  await sowTrees(ctx, data, cellAt, out, beside, groundAt, kept, pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
   ctx.farLineAt = await farLines(data, out, byHomes, pause);
@@ -155,7 +159,7 @@ async function build(ctx, { add, pause: rest }) {
       mesh.userData.noTile = true; // it is a tile already
       mesh.name = `outskirts-${kind}`;
       group.add(mesh);
-      drawn.push({ mesh, all: items.length, near: shapes[kind], far: simple[kind], sphere: mesh.boundingSphere });
+      drawn.push({ mesh, leafy, all: items.length, near: shapes[kind], far: simple[kind], sphere: mesh.boundingSphere });
     }
     if (!(++n % 6)) await pause();
   }
@@ -176,6 +180,12 @@ async function build(ctx, { add, pause: rest }) {
   };
   choose();
   await add(group);
+  // Near the player the woods get the trees of the city.
+  const { x0, z0, pixel, width, height } = data, kindAt = (x, z) => { const c = Math.floor((x - x0) / pixel), r = Math.floor((z - z0) / pixel); return c < 0 || r < 0 || c >= width || r >= height ? 0 : data.ground[r * width + c]; };
+  ctx.onUpdate(plantOnApproach(ctx, drawn.filter((d) => d.leafy).map(({ mesh, near }) => ({ mesh, spruce: near === shapes.spruce })), {
+    step: (x, z) => ((kindAt(x, z) & 7) === WOOD ? limits.spacing.find(([m]) => out(x, z) < m)[1] : 0), close: limits.spacing[0][1], groundAt,
+    free: (x, z) => out(x, z) > 0 && !inReal(x, z) && !(kindAt(x, z) & 24) && !onStreet(ctx, x, z) && !ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z) && !ctx.farLineAt(x, z),
+  }), 'outskirts');
   // From here on the ring is there: the ground beyond the height grid makes way, and the map colours what is left of it.
   foldApron(terrain, inner);
   inner.beyond = ring.heightAt;

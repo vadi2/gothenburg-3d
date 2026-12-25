@@ -11,6 +11,7 @@ import { readLayer } from './lib/sense.mjs';
 
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
 const { read, cityEnds, groundDrawn, streetGeometries } = await vite.ssrLoadModule('/src/features/outskirts.js');
+const { plantOnApproach } = await vite.ssrLoadModule('/src/features/trees/out-there.js');
 const { sections, level, RAILS } = await vite.ssrLoadModule('/src/features/beyond-rails.js');
 
 let bad = 0;
@@ -56,6 +57,31 @@ for (const [land, slope] of [['rising', (x) => Math.min(x / 40, 8)], ['flat', ()
 const slope = (x) => x / 40, plain = rail.map(({ x, z, d }) => ({ x, z, d }));
 level(plain, slope, () => 0.2);
 check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no viaduct');
+// The simple trees near the player give way to those of the city, once, and only there; these are as close as in a wood by the map, stand clear of walls and are solid.
+{
+  const N = 900, lumps = new THREE.InstancedMesh(new THREE.BufferGeometry(), undefined, N), at = (i) => [(i % 30) * 20 + 10, Math.floor(i / 30) * 20 + 10], planted = [], tiles = [];
+  for (let i = 0; i < N; i++) { const [x, z] = at(i); lumps.setMatrixAt(i, new THREE.Matrix4().makeScale(12, 10, 12).setPosition(x, 0, z)); }
+  lumps.boundingSphere = new THREE.Sphere(new THREE.Vector3(300, 0, 300), 430);
+  const wall = (x, z) => x > 80 && x < 120, ctx = { THREE, quality: 'standard', stats: {}, camera: { position: new THREE.Vector3(0, 2, 0) }, postAt: () => null, blockedAt: (x, z) => (wall(x, z) ? { kind: 'outskirts' } : null), spare: (step) => { while (!step()); return true; } };
+  const frame = plantOnApproach(ctx, [{ mesh: lumps, spruce: false }], { step: () => 20, close: 9, free: (x, z) => z < 1000, groundAt: () => 0 });
+  const left = () => Array.from({ length: N }, (_, i) => i).filter((i) => lumps.instanceMatrix.array[i * 16 + 5] > 0);
+  frame();
+  check(left().length === N, 'as long as the trees of the city are not there, the simple ones stay');
+  ctx.plantTile = (list) => { tiles.push(list); planted.push(...list); };
+  for (let i = 0; i < 3; i++) frame();
+  const stay = left(), far = (i) => Math.hypot(...at(i)), first = planted.length;
+  check(stay.length < N && stay.every((i) => far(i) > 150) && Array.from({ length: N }, (_, i) => i).every((i) => far(i) < 250 || stay.includes(i)), `simple trees give way near the player, and only there (${N - stay.length} of ${N})`);
+  check(first > 2.5 * (N - stay.length) && first < 6 * (N - stay.length), `${first} trees stand in their place, as dense as by the map`);
+  check(!planted.some((t) => wall(t.x + 2, t.z) || wall(t.x - 2, t.z)), 'none of them in a wall or right beside one');
+  let tight = Infinity;
+  for (const [i, a] of planted.entries()) for (const b of planted.slice(i + 1)) tight = Math.min(tight, Math.hypot(a.x - b.x, a.z - b.z));
+  check(tight > 3, `two of them stand at least 3 m apart (${tight.toFixed(1)})`);
+  const t = planted[0];
+  check(ctx.postAt(t.x - 0.3, t.z, 0.35, 1, 0)?.kind === 'tree' && !ctx.postAt(t.x - 0.3, t.z, 0.35, -1, 0), 'one bumps into a trunk, and can ride away from it');
+  ctx.camera.position.set(30, 2, 0); frame(); ctx.camera.position.set(0, 2, 0); for (let i = 0; i < 3; i++) frame();
+  const spots = new Set(planted.map((p) => `${p.x} ${p.z}`));
+  check(spots.size === planted.length, 'whoever comes back finds the same trees, not a second set');
+}
 // The motorways and trunk roads go on from the city's at the same height. From the height grid of the city on, the finer relief there counts: where only its
 // coarse part was asked, the motorway at Kungssten lay 2.3 m above the ground, and with it above the city's end of it.
 const beside = { THREE, nearestRoad: () => null }, up = (x, z, to) => { to[0] = to[2] = 0; to[1] = 1; };
