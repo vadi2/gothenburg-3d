@@ -10,7 +10,7 @@ import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, STRIPES, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
-import { awning, CANVAS as PLAIN, claddingOf, crownOf, flushFloor, houseOf, houseFront } from './shops/house.js';
+import { awning, CANVAS as PLAIN, claddingOf, crownOf, flushFloor, houseOf, houseFront, modelFront } from './shops/house.js';
 import { onAsphalt, onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
 import { furnishYards, LONG, SIX, TOP, yardMaterial } from './shops/yard-cafes.js';
@@ -528,6 +528,11 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     index.insert({ b, slots: null, top: null }, ...measure(b).box);
   }
 
+  // Bays that landmark models offer: they have windows and doors of their own. One bay, one metre wide: `door` is then its distance from the middle.
+  for (const { x, z, nx, nz, w, door, eave, head, axes } of ctx.modelShops ?? []) {
+    index.insert({ b: null, top: eave, slots: [{ x, z, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null, clad: null, house: { n: 1, bw: 1, door, rise: 0, stone: false, model: { head, axes } } }] }, x, z, x, z);
+  }
+
   const byType = {}, shops = [];
   const opened = new Grid(20);
   // Shops on two walls of an inner corner would cut through each other: each stands in front of the other.
@@ -673,7 +678,7 @@ function facadeSlots(ctx, { b }, runs) {
         if (n > 1) {
           const s = (k + n / 2) * bw, own = door >= k && door < k + n ? door - k : hash01(ax + k) < 0.5 ? 0 : n - 1;
           out.push({ x: ax + tx * s, z: az + tz * s, nx, nz, w: n * bw - 0.3, y: 0, drop: 0, head: 0, taken: false, street: null,
-            house: { n, bw, door: side > 0 ? own : n - 1 - own, base: house.base, stone: house.stone }, clad });
+            house: { n, bw, door: side > 0 ? own : n - 1 - own, base: house.base, stone: house.stone, arched: house.arched }, clad });
         }
         k += n || 1;
       }
@@ -757,9 +762,11 @@ function streetSide(ctx, s, e) {
   const ha = ctx.heightAt(s.x - hx + s.nx, s.z - hz + s.nz), hb = ctx.heightAt(s.x + hx + s.nx, s.z + hz + s.nz);
   s.y = Math.max(ha, hb); s.drop = Math.abs(ha - hb); s.lean = hb - ha;
   s.head = (e.top ??= eavesOf(ctx, e.b)) - s.y;
-  if (s.house) { // its ground floor may lie a few steps up, never below the street
+  if (s.house && !s.house.model) { // its ground floor may lie a few steps up, never below the street
     const rise = s.house.base - s.y;
-    if (rise > -0.35 && rise < 0.8 && s.head > (s.house.stone ? 3.7 : 3.2) + rise) s.house.rise = Math.max(0, rise); else s.house = null;
+    if (rise > (s.house.arched ? -0.1 : -0.35) && rise < 0.8 && s.head > (s.house.stone ? 3.7 : 3.2) + rise) s.house.rise = Math.max(0, rise);
+    else if (s.house.arched) return { ok: false }; // no wide front in a wall of arches
+    else s.house = null;
   }
   const mid = s.y - ctx.heightAt(s.x + s.nx * 0.6, s.z + s.nz * 0.6); // the ground may dip or rise between the two corners
   if (s.drop > 1.2 || mid > 0.95 || mid < -0.55 || s.head < 3.7) return { ok: false }; // too steep, or the sign would stick up past the eaves
@@ -781,7 +788,7 @@ function streetSide(ctx, s, e) {
 class Builder {
   constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = []; this.nor = []; this.uv = []; this.col = []; this.glow = []; this.room = []; this.door = [0, 0]; this.doorway = []; this.kind = []; this.at = []; this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
   frame(s) { this.s = s; this.t = 0; this.rx = s.nz; this.rz = -s.nx; }
-  /** Four [u, y, d] corners, counter-clockwise from the visible side. */
+  /** Four [u, y, d] corners, counter-clockwise from the visible side. `uv`: a rectangle of the atlas, or the four corners one by one. */
   quad(p, color = '#ffffff', uv = this.white, glow = 0, room = 0) {
     const { s, rx, rz, c } = this, first = this.pos.length / 3;
     const [a, b, , e] = p;
@@ -794,7 +801,7 @@ class Builder {
       const [u, y, d] = p[i];
       this.pos.push(s.x + rx * u + s.nx * d, s.y + y, s.z + rz * u + s.nz * d);
       this.nor.push(rx * nu + s.nx * nd, ny, rz * nu + s.nz * nd);
-      this.uv.push(i === 1 || i === 2 ? uv[2] : uv[0], i > 1 ? uv[3] : uv[1]);
+      if (uv.length > 4) this.uv.push(uv[2 * i], uv[2 * i + 1]); else this.uv.push(i === 1 || i === 2 ? uv[2] : uv[0], i > 1 ? uv[3] : uv[1]);
       this.col.push(c.r, c.g, c.b);
       this.glow.push(glow || this.lit); this.room.push(room); if (room) this.doorway.push(...this.door); this.kind.push(this.k); this.at.push(u + s.seed % 97, y - this.off[0], d - this.off[1]); this.away.push(s.nx * 127, s.nz * 127, this.t * 127, hoursOf(s.type));
     }
@@ -912,8 +919,8 @@ function buildShop(t, panes, s, atlas, clear, inside) {
   const light = `rgb(${lamp * (1 - 0.1 * cool * cool) | 0},${lamp * (0.89 + 0.09 * cool) | 0},${lamp * (0.7 + 0.3 * cool) | 0})`;
   const shuts = shutsOf(s); // when in the closing hour this one clears up
   if (s.house) {
-    const top = houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h });
-    if (h('b') < 0.5) hangingSign(t, s, atlas, T, late, night, h, Math.max(2.9, top - 0.3));
+    const own = s.house.model, top = own ? modelFront(t, s, { atlas, T, shuts, h }) : houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h });
+    if (own || h('b') < 0.5) hangingSign(t, s, atlas, T, late, night, h, Math.max(2.9, top - 0.3));
     if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: doorOf(s) });
     else pavement(t, s, atlas, T, shuts, h);
     return;
