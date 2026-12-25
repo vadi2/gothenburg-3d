@@ -125,6 +125,13 @@ of tilted plates in blue, teal and yellow over the lane; an open deck with about
 the north to 55.0 m in the south, 8 m over the lane; the ramp climbs from 53.7 m. **Read off the photographs:** the screen stands 4 m over the deck in the south and gets lower along the lane.
 **Left out:** the floors inside are not open to the bike. The door of the glazed house is at the wrong end of its glass: at the right one a hill of the game's ground leans on the wall. The game's street at the foot of the ramp lies about 1.5 m lower than the real one, so the first 15 m of the ramp are steeper than they should be.
 
+**The institute for microtechnology** (Hugo Grauers gata, about 476, 1783; `src/features/landmarks/microtechnology.js`). Three wings of red-brown brick step forward to the north like the teeth of a saw. **Read off the owner's
+photograph:** each long front has, from its eastern corner, a row of slit windows, a strip of glass from the door to the eaves, five upright windows in every storey and a broad bay of glass with a railing; darker courses of brick stand out every metre;
+broad dark eaves; a pale plinth. The owner's text says brick over concrete, not sheet metal as the game had it. **Measured:** eaves 68.6 m above the sea in the north, 75.0 to 75.6 m in the south, two stair houses 77.6 m. **Read off the aerial photo of 2025:** the folds of
+the roofs, solar cells, five chimneys, the light well with its coolers. **Guessed:** the south and west sides, the storeys of the two western wings below their upper three.
+
+**Photographs of every house on the campus** are on the two owners' sites: chalmersfastigheter.se/en/my-property and akademiskahus.se (Campus Johanneberg, buildings). For looking only; none is in the repository.
+
 # Doors
 OpenStreetMap has 226 doors on 99 houses in the outline of Johanneberg (state of 24 December 2026), nearly all exactly on the walls the game draws. `pipeline/entrances.py` takes them over; exits for
 emergencies and doors for goods are left out. A house with such doors has these and no others (`src/buildings/mapped-doors.js`); two that are closer together than an entrance is wide become one, and doors from one house into the next are left out. Each stands on the ground in front of it, in a stretch

@@ -38,8 +38,6 @@ export const LOOKS = {
   channelRow: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 60, roof: 'flat', cap: '#c4c8c6', board: 0.4, deck: ['#565d61'] },
   // The front of chemistry towards the park: white sheet and glass, seen from above only. The walls are a guess.
   campusGlass: { style: MODERN, walls: ['#dfe2e0'], seed: 60, roof: 'flat', cap: '#dfe3e2', board: 0.4 },
-  // The clean-room laboratory of 2000: grey sheet from the ground to the roof.
-  sheetLab: { style: MODERN, walls: ['#a9b2b8'], seed: 80, roof: 'flat', cap: '#b9c3c9', deck: ['#9fafbb'] },
   // The heat and power plant: brick, a taller part in the north-east, coolers in the open middle, a strip of glass along the roof in the south.
   steamPlant: { style: MODERN, walls: ['#7b5243'], brick: 1, seed: 140, roof: 'flat', cap: '#4a4e53', board: 0.5, deck: ['#50565a'],
     tower: { ring: [631.4, -1977.2, 640.5, -1973, 652.4, -1997.4, 641.1, -2002.6, 631.6, -1981.5], h: 19.4, wall: '#7b5243', brick: 1, cap: '#c9c6bd', deck: '#4d5357', blind: 1 },
@@ -55,7 +53,7 @@ export const LOOKS = {
   copperRoofs: { style: STONE, walls: ['#cfbd95', '#d6c7a2'], roof: 'hipped', sheet: '#9fb9ab' },
 };
 // The same houses with the solar panels that lie on them, and the hall between two of the old wings under rows of roof lights.
-for (const [name, base] of [['sheetLab', 'sheetLab'], ['schoolGlass', 'schoolGlass'], ['courtSquare', 'courtSquare'], ['campusWest', 'campusSquares'], ['campusEast', 'campusSquares'], ['campusFront', 'campusGlass'],
+for (const [name, base] of [['schoolGlass', 'schoolGlass'], ['courtSquare', 'courtSquare'], ['campusWest', 'campusSquares'], ['campusEast', 'campusSquares'], ['campusFront', 'campusGlass'],
   ['schoolNorth', 'schoolTower'], ['schoolSouth', 'schoolTower'], ['schoolRow', 'schoolTower']]) LOOKS[name] = withPanels(LOOKS[base], name);
 LOOKS.lightHall = { style: MODERN, walls: ['#cfbd95'], seed: 60, roof: 'flat', cap: '#8f9698', deck: ['#bcb7a8'], noPlant: 1, solar: { at: ROOF_LIGHTS } };
 
@@ -76,7 +74,7 @@ const PARTS = [
   [709, 2038, 'workSlab'], [678, 1978, 'workWing'], [696, 2037, 'schoolCopper'], [624, 1999, 'steamPlant', 150, 1, '#50565a'], [606.5, 1980.5, 'steamPlantWing'], [630, 2052, 'workWing'], [656, 2033, 'workRed'], [660, 2106, 'schoolLow'], [664, 2090, 'workCopper'], [674, 2084, 'workCopper'], [682, 2080, 'workCopper'], [691, 2076, 'workCopper'], [690, 2047, 'workRed'],
   [710, 1973, 'halls'], [743, 2051, 'halls'], [778, 2127, 'halls'],
   [624, 2091, 'channelRow'], [637, 2121, 'channelRow'], [658, 2168, 'channelRow'], [678, 2217, 'channelRow'], [691, 2248, 'channelRow'],
-  [476, 1783, 'sheetLab'], [469, 1858, 'workWingCorner'], [713, 2149, 'lens'],
+  [469, 1858, 'workWingCorner'], [713, 2149, 'lens'],
   // Chemistry and mathematics, cut by pipeline/blocks/johanneberg.py, then physics and its neighbours: roofs as in the photo.
   [569.2, 1802.7, 'campusWest', 0, 0, '#9a6a5c', 7], [623.9, 1805.2, 'campusEast', 0, 0, '#9a6a5c', 5], [615.2, 1786.7, 'campusRows', 0, 0, '#a9b4bf', 1],
   [631.1, 1820.7, 'campusFront', 0, 0, '#dfe3e2', 3], [671, 1787.8, 'campusRows', 0, 0, '#8a9496', 1],
