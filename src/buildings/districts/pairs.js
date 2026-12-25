@@ -6,8 +6,8 @@ import { MODERN, PLAIN, F_RAISED, ENTRANCES, DOOR_SHIFT, HOME } from '../styles.
 const UNIT = 11.5, PAIRS = [3.2, 6.1, 9], TALL = 0.95; // m
 const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT);
 
-/** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. up0, up1: how far it rises above the eaves at its ends. */
-export function dressPairs(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap, up0, up1, ground }) {
+/** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. up0, up1: how far it rises above the eaves at its ends. `mapped`: doors that a map has (../mapped-doors.js). */
+export function dressPairs(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, mapped, seed, col, cap, up0, up1, ground }) {
   const fh = eaves / floors, nx = uy, nz = ux, end = Math.abs(up1 - up0) > 0.5, high = !end && up0 > 0.5;
   const P = (u, y, out, a = 1, b = 1, l = 2, e = 9) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, a, b, l, e);
   const flat = (u0, u1, y0, y1, out) => { t.setNormal(nx, 0, nz); P(u0, y0, out); P(u1, y0, out); P(u1, y1, out); P(u0, y1, out); t.quad(); };
@@ -28,13 +28,13 @@ export function dressPairs(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays,
 
   /** A pane of glass, w wide: the shader's, as one of the panes of a home. */
   const pane = (c, w, y0, y1, o, own) => {
-    if (y0 < fh && ground(Math.min(1, Math.max(0, c / L))) > y0 - 0.15) return; // the lawn reaches over its sill
+    if (ground(Math.min(1, Math.max(0, c / L))) > y0 - 0.15) return; // the lawn reaches over its sill
     paint(d.white); flat(c - w / 2 - 0.05, c + w / 2 + 0.05, y0 - 0.05, y1 + 0.05, o);
     const H = y1 - y0;
     t.setColor(cap.set(d.white)); t.setFac(MODERN, own, 2, LAMPLIT); t.setNormal(nx, 0, nz);
     P(c - w / 2, y0, o + 0.008, 0, H, 2.7, 2 * H); P(c + w / 2, y0, o + 0.008, 1.35, H, 2.7, 2 * H); P(c + w / 2, y1, o + 0.008, 1.35, 2 * H, 2.7, 2 * H); P(c - w / 2, y1, o + 0.008, 0, 2 * H, 2.7, 2 * H); t.quad();
   };
-  const doors = [];
+  const doors = mapped.map((o) => o.m * L);
   if (door) for (let b = (door - 1) % ENTRANCES; b < bays; b += ENTRANCES) { const u = ((b + 0.5) * L) / bays; if (u > 1 && u < L - 1) doors.push(u); }
   const clear = (u, r) => u - r > 0.3 && u + r < L - 0.3 && !doors.some((o) => Math.abs(o - u) < r + 0.95);
   const n = Math.max(1, Math.round(L / UNIT)), k = L / n / UNIT;
@@ -46,7 +46,7 @@ export function dressPairs(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays,
       for (const [m, at] of PAIRS.entries()) {
         const u = s + at * k;
         if (m === 1 && !high && f) { // a bay window over the yard
-          if (!clear(u, 1.15)) continue;
+          if (!clear(u, 1.15) || ground(u / L) > y + 0.2) continue;
           paint(d.copper); flat(u - 1.1, u + 1.1, y + 0.3, y + 2.6, 0.6); side(u - 1.1, y + 0.3, y + 2.6, 0.6, -1); side(u + 1.1, y + 0.3, y + 2.6, 0.6, 1);
           level(u - 1.1, u + 1.1, y + 0.3, 0.6, -1); level(u - 1.1, u + 1.1, y + 2.6, 0.6, 1);
           for (const o of [-0.62, 0, 0.62]) pane(u + o, 0.54, y + 0.95, y + 2.25, 0.612, luck(u, f));
@@ -55,7 +55,7 @@ export function dressPairs(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays,
     }
   }
   for (const u of doors) {
-    const g = ground(u / L), y = Math.max(0.02, g + 0.04), o = g > 0.4 ? g : 0; // where the lawn climbs the wall, the door climbs with it
+    const g = ground(u / L), o = mapped.length || g > 0.4 ? g : 0, y = Math.max(o + 0.02, g + 0.04); // where the lawn climbs the wall, the door climbs with it; a mapped one stands on the ground
     paint(d.door); flat(u - 0.85, u + 0.85, Math.min(y, o + 0.4), o + 2.35, 0.02);
     paint('#4a5a60', LAMPLIT, 255); // the stairwell is lit all night
     flat(u - 0.72, u + 0.1, y + 0.25, o + 2.2, 0.03); flat(u + 0.22, u + 0.72, y + 0.25, o + 2.2, 0.03);

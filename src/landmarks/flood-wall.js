@@ -21,6 +21,11 @@ export function inFloodWall(x, z) {
   const [s, t] = local(x, z);
   return s > 12 && s < 210 && t > 4 && t < 7.5;
 }
+/** Is x,z on the quay's edge in front of the wall? It lies flush with the setts there: bridges.js. */
+export function onNewEdge(x, z) {
+  const [s, t] = local(x, z);
+  return s > 0 && s < WALLS[2][2] && Math.abs(t) < 0.5; // the map cuts moored ships out of the water 0.9 m further out
+}
 /** Middle line of the wall by the water at s. */
 export const wallAt = (s) => { const [s0, t0, s1, t1] = WALLS.slice(0, 3).find((w) => s <= w[2]) ?? WALLS[2]; return t0 + ((t1 - t0) * (s - s0)) / (s1 - s0); };
 /** Is the lamp at x,z of the map one of LAMPS? It has one of them 4.4 m off. */
