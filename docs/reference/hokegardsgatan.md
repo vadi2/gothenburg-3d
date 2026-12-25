@@ -48,7 +48,11 @@ Sources: street photos of September 2024 and April 2025 along both streets on Ka
 - (1497,3496) and (1471,3483) have no brown boards in the gable: with those the windows would no longer be level with the balconies.
 - The dark red foot of 1331 and the shop fronts' red-brown ones are not there; every slab stands on the game's grey plinth.
 - No shops: at the north ends of 1331, 1416, 1471, 1497 and 1531, the last in a low building in front of the gable, and where the white boards of 1560 begin.
-- The ground between the slabs is partly car parks of asphalt; the game has lawn.
+- The ground between the slabs of Krokslätts Parkgata (x 1300 to 1690, z 3330 to 3530), off the photos of 2017 and 2021, in which the shadows lie on opposite sides: asphalt from the street up to the northern ends, with bays along both
+  sides of the street; asphalt and bays below the southern ends and by the pre-school; a paved way along the second slab. In the middle there is lawn. The asphalt is in `pipeline/asphalt_yards.py`, eleven rows of bays that the map lacks,
+  with as many cars as in one of the two photos, in `pipeline/toltorp_bays.py`. Good to about half a metre.
+- **Between the long slabs south of Hökegårdsgatan** (x 1500 to 1612, z 3563 to 3634), off the same photos: a wide paved court behind the slab with the corner house, a lane along the northern side of the second slab to ten bays and out to the street, three bays at its western
+  end, and a small paved place with seats on the lawn. The ten bays stand 1 to 2 m further north than in the photo, because the map's lane runs too close to them. The map's lawn ran across all of it: `pipeline/toltorp_lawns.py` cuts it. The game lays all of it as asphalt; the photo shows the court paler and a little red, of what is **not known**.
 
 ## Chimneys
 Where the chimneys and vents stand on each of the 50 houses is read by eye off the city's aerial photo of 2021 (CC0), roof by roof, to about half a metre (`src/buildings/districts/hokegardsgatan-stacks.js`). Pale plaster or sheet on most of them, red brick on the others. Their height (0.9 to 1 m) and exact size are guesses.

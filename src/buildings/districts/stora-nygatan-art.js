@@ -13,10 +13,10 @@ export const MOAT = {
       }
     }
   },
-  /** The middle of the front goes up one low storey more, with `n` windows, under a gable: `w` wide, `up` to the foot of the gable, `rise` from there to its tip, `deep` back over the roof. */
-  raised({ t, at: put, ux, uy, nx, ny, paint, flat, pane, box, quad }, { hex, trim, frame, sheet, w, up, rise, n, deep }, { L, eaves }) {
-    const m = L / 2, a = m - w / 2, b = m + w / 2, y = eaves + up, tip = y + rise, O = 0.3, len = Math.hypot(w / 2, rise), s = rise / len, c = w / 2 / len;
-    paint(hex); box(a, b, eaves - 0.5, y, 0.1, -deep); quad([[a, y], [b, y], [m, tip], [m, tip]], 0.1);
+  /** The middle of the front goes up one low storey more, with `n` windows, under a gable: `w` wide, `up` to the foot of the gable, `rise` from there to its tip, `deep` back over the roof; `m`: its middle, if not that of the wall, `laid`: in brick. */
+  raised({ t, at: put, ux, uy, nx, ny, paint, brick, flat, pane, box, quad }, { hex, trim, frame, sheet, w, up, rise, n, deep, m: mid, laid }, { L, eaves }) {
+    const m = mid ?? L / 2, a = m - w / 2, b = m + w / 2, y = eaves + up, tip = y + rise, O = 0.3, len = Math.hypot(w / 2, rise), s = rise / len, c = w / 2 / len;
+    (laid ? brick : paint)(hex); box(a, b, eaves - 0.5, y, 0.1, -deep); quad([[a, y], [b, y], [m, tip], [m, tip]], 0.1);
     t.setNormal(-nx, 0, ny); put(b, eaves, -deep); put(a, eaves, -deep); put(a, y, -deep); put(b, y, -deep); t.quad(); put(b, y, -deep); put(a, y, -deep); put(m, tip, -deep); put(m, tip, -deep); t.quad();
     paint(trim); box(a - 0.1, b + 0.1, y - 0.12, y + 0.12, 0.32, 0.1);
     for (let i = 0; i < n; i++) { const u = m + ((i + 0.5) / n - 0.5) * w * 0.72, k = 0.36; paint(frame); flat(u - k - 0.07, u + k + 0.07, eaves + 0.35, y - 0.4, 0.12); pane(u - k, u + k, eaves + 0.42, y - 0.47, 0.135); }
@@ -26,10 +26,10 @@ export const MOAT = {
       paint(trim); const q = [[u, low - 0.1], [m, tip - 0.1], [m, tip + 0.18], [u, low + 0.18]]; quad(e < 0 ? q : q.reverse(), O);
     }
   },
-  /** Dormers of sheet on the slope above this wall only, one every `every` metres, `back` metres in; `less`: how many are missing at the left end and at the right, where a hipped roof is too low for them. */
-  lucarnes({ paint, pane, box }, { hex, every, w, h, back, y, less: [first, last] = [0, 0] }, { L, eaves }) {
+  /** Dormers of sheet on the slope above this wall only, one every `every` metres, `back` metres in and `deep` metres long, until the slope closes them; `less`: how many are missing at the left end and at the right, where a hipped roof is too low for them. */
+  lucarnes({ paint, pane, box }, { hex, every, w, h, back, y, deep = 2.4, less: [first, last] = [0, 0] }, { L, eaves }) {
     const n = Math.round(L / every);
-    for (let i = first; i < n - last; i++) { const m = ((i + 0.5) * L) / n, y0 = eaves + y; paint(hex); box(m - w / 2, m + w / 2, y0, y0 + h, -back, -back - 2.4); box(m - w / 2 - 0.1, m + w / 2 + 0.1, y0 + h, y0 + h + 0.1, -back + 0.12, -back - 2.6); pane(m - w / 2 + 0.16, m + w / 2 - 0.16, y0 + 0.3, y0 + h - 0.16, -back + 0.015); }
+    for (let i = first; i < n - last; i++) { const m = ((i + 0.5) * L) / n, y0 = eaves + y; paint(hex); box(m - w / 2, m + w / 2, y0, y0 + h, -back, -back - deep); box(m - w / 2 - 0.1, m + w / 2 + 0.1, y0 + h, y0 + h + 0.1, -back + 0.12, -back - deep - 0.2); pane(m - w / 2 + 0.16, m + w / 2 - 0.16, y0 + 0.3, y0 + h - 0.16, -back + 0.015); }
   },
   /** A row of small brackets under a dark cornice. */
   brackets({ paint, box }, { hex, dark, every, h }, { L, eaves }) {

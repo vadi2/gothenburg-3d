@@ -2,6 +2,7 @@
 // and that no English is left on the start screen, while riding and flying, in the list of keys, on the map, on updates.html and on credits.html.
 // Loads only a few features of the city. Build first (npm run build).
 // Usage: node tests/language.mjs [outDir]
+// run-all: 40 s
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -157,7 +158,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#live-card') && document.querySelector('#map-open'), null, { timeout: 60_000 });
   await page.waitForTimeout(500);
   const riding = await list();
-  check('the keys while riding', ['M: Karta', 'V: Ljud', 'Skift: Spurta', 'F: Flyg över staden'].every((k) => riding.includes(k)), riding.join(', '));
+  check('the keys while riding', ['M: Karta', 'V: Ljud', 'Skift: Spurta', 'F Esc: Flyg över staden'].every((k) => riding.includes(k)), riding.join(', '));
   await noEnglish('while riding', page);
   await fits('while riding', page);
   await page.screenshot({ path: `${out}/language-ride.png` });

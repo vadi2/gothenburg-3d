@@ -1,6 +1,6 @@
 // Lunden on both sides of Danska Vägen: docs/reference/lunden.md. Blocks of three floors from the 1920s to the 1940s round their yards, under
 // tiled roofs, and brick slabs on the slopes east of them. The map has no height for most of them, and guessed five floors.
-import { LAMELLA, LANDSHOVDING } from '../styles.js';
+import { LAMELLA, LANDSHOVDING, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 export const LOOKS = {
@@ -9,6 +9,13 @@ export const LOOKS = {
   // Upright boards on a stone ground floor, `seed` as in bagaregarden.js: well kept, white window frames.
   lundenYellow: { style: LANDSHOVDING, walls: ['#c2a56e', '#cdb685', '#b8985f'], seed: 205, roof: 'gabled', tiles: 1 },
   lundenPale: { style: LANDSHOVDING, walls: ['#ddd3b6', '#d2d0c2', '#d8c493', '#c7ccbd'], seed: 217, roof: 'gabled', tiles: 1 },
+  // Two preschools: red sheet with three fields of solar cells on the slope to the yard, and a flat planted roof. Walls: not found in a photo.
+  lundenSunRoof: { style: MODERN, walls: ['#c9b48c'], roof: 'gabled', sheet: '#8a4a3a', plain: 1, cells: [
+    { at: [[1872, 109.3], [1881, 102.7], [1877.8, 97.7], [1868.7, 104]], rows: 4, cols: 8, fill: [0.96, 0.97] },
+    { at: [[1882, 102.5], [1891.8, 96], [1888.5, 90.5], [1878.7, 97.2]], rows: 4, cols: 9, fill: [0.96, 0.97] },
+    { at: [[1892.6, 94], [1896.1, 90.6], [1893.3, 85.8], [1889.6, 88.5]], rows: 4, cols: 4, fill: [0.96, 0.97] }] },
+  lundenGreenRoof: { style: MODERN, walls: ['#d8d4c8'], roof: 'flat', deck: ['#6b5b3a'], plain: 1 },
+  lundenShed: { style: MODERN, walls: ['#7b6a55'], roof: 'gabled', sheet: '#66727d', plain: 1 },
   // De Geersgatan: dark red-brown brick, a hipped tiled roof, pale green balconies.
   deGeer: { style: LAMELLA, walls: ['#6b4136', '#74483b'], brick: 1, roof: 'hipped', tiles: 1, rail: '#a9b9a8' },
 };
@@ -16,6 +23,7 @@ export const LOOKS = {
 // The middle of the box round each house (metres east and south), its look, its height in decimetres where the map has none: the eaves as
 // measured in the city's base map, or 98 where it has several levels, and 6 for the part of the roof that extrude.js counts in.
 const HOUSES = [
+  [1880, 97, 'lundenSunRoof'], [2802, 253, 'lundenGreenRoof'], [2794, 295, 'lundenShed'], // preschools
   [2114, -385, 'karlagatan', 99], [2057, -424, 'karlagatan', 122],
   [2099, -236, 'karlagatan', 97], // Karlagatan, Schéelegatan, Lundgatan
   [2101, -582, 'lundenYellow', 104], [2079, -501, 'lundenPale', 115], // Wrangelsgatan

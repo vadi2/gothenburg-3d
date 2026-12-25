@@ -65,8 +65,8 @@ with a storey set back under a roof that falls inwards, and a plain wing of offi
 
 **Chemistry houses along Gibraltargatan** (written): red brick with **square windows at every three metres**, stepping down towards the homes opposite; the terrace walls are copper.
 
-**Hotel tower**, 1236,1965, from 1150,2000 at 28 m: the height (44.4 m) and the dark and pale bands are right. Missing: the **white short end** `#fdfdf7` with a column of green panels, bands darker and
-bluer (`#172d3f`) against pale grey-green sheet (`#7f949e`), and a dark closed top floor. The large painted faces across the front are a work of art: leave them out.
+**Hotel tower**, 1233,1970, from 1150,2000 at 28 m: roof edge 82.8 m above the sea, 39.5 m over the ground at its lowest corner by the laser scan, pale and dark bands (`#7f949e` and `#172d3f`), a **white short end** `#fdfdf7` with a column of green panels: so in the game since 25 December. **Measured:** the wing in the north is 24 m lower, a strip of 4 m
+along Eklandagatan 34 m lower (`pipeline/blocks/johanneberg.py`); their walls, and that the northern end is like the southern one, are guesses. Missing: the dark closed top floor. The large painted faces across the front are a work of art: leave them out.
 
 **Student homes at Olofshöjd**: about thirty three-floor houses round yards, 1968. Orange-red brick `#aa6b46` sun, `#bd8360` in raking light; **closed gables without a window**; white
 windows in groups; bay windows in brown copper; a dark brown band `#3f3630` as roof edge; concrete ground floor where the land falls. Not compared with the game.
@@ -144,7 +144,7 @@ The table in `src/buildings/districts/guldheden.js` follows it:
   422,3245 under brown ones, with a pale sheet at each bend), the long row on the east side (603,3220) and the four short houses beside it.
 - *Doktor Wengbergs gata* (344,3182 and three rows south of it): a horseshoe, red brick ends, a low roof of **pale grey-white sheet**, stacks of pale balconies.
 - *Doktor Weltzins gata* (668,3029; 616,3092; 634,3070): **white render** under orange tiles with many small red chimneys, a wood in the middle; one row of red brick (653,3049).
-- *By the roundabout* (271,3259): white, six small gables with stacks of white balconies towards the south-east, tiles with blue-grey boxes of sheet. In the game one tiled roof without the gables.
+- *By the roundabout* (271,3259): white, six small gables with stacks of white balconies towards the south-east, tiles with blue-grey boxes of sheet. It steps down the slope in three parts with a white gable at each step, eaves at 81.0, 76.7 and 74.9 m in the game (base map). Left: the six small gables.
 - *Doktor Westrings gata, point houses* (400,2985 and three more): **crossing ridges with a small lantern in the middle**, dark red brick, three floors and one under the roof (written, PDF page 180). Built so in the game, without the balconies up in the gables.
 - *Four slabs above the valley* (831,2970; 869,3023; 909,3074; 952,3123): white, each under one slope of dark grey that falls 2.3 m to the west (photo of 2025, base map). A low shop under grey sheet at the foot of
   the first, and a row of garages. **Guess:** balconies, the shop's walls.
@@ -160,13 +160,7 @@ The table in `src/buildings/districts/guldheden.js` follows it:
 
 ### Johanneberg Science Park, Sven Hultins gata
 
-White Arkitekter, listed as 2015: two houses with rounded corners, joined by a bridge, with bands of windows all the way round.
-From the city's air photos: the house by the street is black-brown and steps in three times, each terrace about three metres deep, planted
-with rust-red sedum and edged with dark grey metal. The one by the football field is copper brown, with a single closed box on its roof.
-In the game (`scienceDark`, `scienceBrown`) the depth and height of the steps are read by eye. Missing: the bridge, the solar panel, rounded corners
-on the upper steps, and the closed walls of the top boxes, which have windows here.
-Measured in the city's base map: both main roofs are 13.3 m above the ground, which is nearly level there. The game's ground rises 4 m
-across the dark house, so with that height its roof ended at the pavement; both have about 19 m until the ground is right (see `TASKS.md`, T44).
+See [science-park.md](science-park.md).
 
 ### A Working Lab, Sven Hultins plats, 677,2380
 
@@ -186,3 +180,9 @@ The game's ground runs from 43.5 to 45.7 m round it, the survey's is level at 47
 Not placed on the map: the book gives numbers 21 to 23 and 34, the data has none.
 - *21 to 23*: a concrete grid `#7e8489` filled with brown panels, tall narrow windows and deep balconies, six and seven floors, thin green copper line at the top.
 - *34*, a corner: **smooth white-grey stone slabs** `#bcb8af` with fine joints, five floors with deep corner balconies and small bays, a dark glazed ground floor all along.
+
+**The schools of Guldheden** (seen in the city paper's photos of June 2025, https://vartgoteborg.se/p/internationella-skolan-pa-guldheden-ar-klar/, and read in the city museum's book, printed pages 171 and 172).
+The seminary of 1950 (27,2226 and 38,2161) and Guldhedsskolan of 1960 (178,2201 to 214,2269, with its low wings) are red brick with pale joints under orange tiles, green copper on the edges of the gables. The new house of 2025 (-1,2206)
+is red-brown brick, four floors, windows in the gables too, dark tiles; before it (12,2171) a hall of grey boards whose upper 2.6 m are glass between grey posts a good metre apart. In the yard one pavilion (64,2198) has a wall of red brick,
+the others cream boards; by the pitch dark grey boards (131,2175) and a pale one (153,2190). Mossebergsskolan (324,2803) is red brick or render, red brick to the south.
+The shop row on Doktor Bex gata (484,2902), 1950, H Orlando: one floor in nine steps down the street, large windows that lean forward, each in a pale frame with cut upper corners. In the game: `src/features/landmarks/bex-shops.js`. Roofs of red sheet with a thin vent on each wide shop, four windows in the southern end wall, asphalt all round (aerial photos). **Guess:** the walls' brown, the back.

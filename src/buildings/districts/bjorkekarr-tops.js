@@ -1,11 +1,27 @@
-// Björkekärr: where a few houses have their doors, and what stands on the roofs of three blocks of flats and the terraces: dormers under red sheet, chimneys, roof windows (T67).
+// Björkekärr: where a few houses have their doors, and what stands on the roofs of three blocks of flats and the terraces, and on the red offices in Torpa: dormers under red sheet, chimneys, roof windows (T67).
 // The roofs are read by eye off the city's aerial photo of 2025, to about half a metre, less how far the roofs lean in it. Heights are guesses.
 // Each row: middle of the house, then its rows for ../slope-works.js.
 import { houseAt } from './settle.js';
 
 export const LOOKS = {};
 const RED = '#b0635a', BRICK = '#8d5a49', WHITE = '#b6b3ab';
+// The long row at 4100,-1103 is measured along its street side from the northern corner: metres along it, metres in from the eaves (the ridge is at 5.9).
+const inRow = (...at) => at.flatMap(([a, d]) => [4118.7 - 0.5483 * a + 0.8363 * d, -1142.6 + 0.8363 * a + 0.5483 * d].map((v) => Math.round(v * 10) / 10));
 const TOPS = [
+  [4454.4, -1253.1, [{ kind: 'solar', w: 10, d: 3.6, at: [4452.5, -1251.7] }]],
+  [4409.4, -1198.3, [{ kind: 'solar', w: 22, d: 4.6, at: [4413.9, -1193.6] }]],
+  [4236.5, -1399.3, [{ kind: 'solar', w: 10.6, d: 2.6, at: [4235.4, -1397.1] }]],
+  // its middle is under brown sheet, with three large boxes to the garden and a deck for the plant along the ridge, between two of its red fire walls
+  [4100, -1103.2, [
+    { kind: 'pane', w: 20.6, d: 6.2, col: '#83705f', at: inRow([53.4, 2.9]) },
+    { kind: 'pane', w: 20.6, d: 6.2, col: '#a07a6d', at: inRow([53.4, 8.9]) },
+    { kind: 'pane', w: 0.4, d: 6.2, col: RED, at: inRow([22, 2.9], [22, 8.9], [42.9, 2.9], [42.9, 8.9], [63.9, 2.9], [63.9, 8.9]) },
+    { kind: 'box', w: 3.9, d: 4, col: RED, at: inRow([46.4, 8.5], [61.4, 8.5]) },
+    { kind: 'box', w: 7.4, d: 4, col: RED, at: inRow([53.9, 8.5]) },
+    { kind: 'stack', w: 17, d: 1.3, up: 0.5, col: '#77716c', at: inRow([53.4, 4.6]) },
+    { kind: 'stack', w: 1.3, d: 1, up: 1.4, col: BRICK, at: inRow([7.3, 4.9], [14.7, 4.9], [21.3, 4.9], [32.4, 4.6], [42.2, 4.6], [65, 4.8], [72.9, 4.9], [76.7, 4.8], [81.3, 4.9], [85.4, 4.9]) },
+    { kind: 'stack', w: 0.5, d: 0.5, up: 0.7, col: BRICK, at: inRow([27.2, 4.1], [37.7, 4.1]) },
+  ]],
   [3926, -1573, [
     { kind: 'box', w: 2.9, d: 3.4, col: RED, at: [3934.3, -1589.9, 3930.0, -1584.0, 3925.3, -1577.6, 3921.2, -1572.4, 3911.7, -1560.0] },
     { kind: 'box', w: 1.9, d: 2.6, col: RED, at: [3931.8, -1586.6, 3927.8, -1580.9, 3918.8, -1569.2] },
@@ -22,6 +38,13 @@ const TOPS = [
   [3944, -1137, [
     { kind: 'box', w: 2.6, d: 2.8, col: RED, at: [3950.6, -1151.0, 3943.4, -1139.8, 3940.4, -1135.0, 3933.6, -1124.6, 3947.4, -1137.2, 3944.6, -1132.8] },
     { kind: 'stack', w: 0.9, d: 0.9, col: BRICK, at: [3948.8, -1144.4, 3938.0, -1126.8] },
+  ]],
+  // The red offices at the main street: a stair hall on the slope to the street, a rendered chimney behind it, one of brick at each end, solar panels.
+  [2498, -1930, [
+    { kind: 'box', w: 4.2, d: 4.8, col: '#8f5a54', at: [2492.1, -1944.9] },
+    { kind: 'stack', w: 2.2, d: 1.4, col: WHITE, at: [2496.6, -1944.6] },
+    { kind: 'stack', w: 0.9, d: 1.2, col: BRICK, at: [2491, -1955.4, 2501.1, -1917.4] },
+    { kind: 'solar', w: 2.4, d: 3.4, at: [2495.5, -1918.8] },
   ]],
   // The terraces at Sågmästaregatan: one chimney for two homes.
   [4367.6, -641.7, [{ kind: 'stack', w: 1.7, d: 0.9, col: BRICK, at: [4377.3, -664.6, 4370, -644.6, 4363.6, -632.4, 4357.4, -619.6] }]],

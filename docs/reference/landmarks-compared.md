@@ -103,13 +103,13 @@ Photo saluhallen, December 2019; game 128,462 facing yaw 318.
 
 ## Kronhuset and its yard
 Photo kronhuset, November 2023; game -150,-15 from 45 m up facing yaw 325.
-- **Dark red brick with buttresses**, granite foot. **Green shutters beside every window**: the strongest thing in the picture, and missing in the game. The game's roof is too light a green.
+- **Dark red brick with buttresses**, granite foot. **Green shutters beside every window**: the strongest thing in the picture, and missing in the game.
 - Arched stone portal with a carved shell; double doors.
 - The yard is **setts and cobbles** with slab paths, black lanterns, green benches; in the game pale concrete, until T16's round 30. Round it low yellow plaster houses with red tile roofs.
 
-**The yard, the lamps, the benches, the planters and the low houses are built** (T16, round 30): setts with lines of cobbles, a strip of field stones along the wall, no van or asphalt. Three of the four low houses are not in the photo and were made like the one that is. Left: the roof's green, the wide gateway of the low house in the west, its grey-blue casements.
+**The yard, the lamps, the benches, the planters and the low houses are built** (T16, round 30): setts with lines of cobbles, a strip of field stones along the wall, no van or asphalt. Three of the four low houses are not in the photo and were made like the one that is. The wide gateway and the casements of the low house in the west are built too, and the roof is a darker green since round 87 of T23.
 
-What was seen before that, from the yard itself, -170,-57 facing yaw 272 (the same photo again; game on fd76b57). **On c5f136f0 the brick, the buttresses, the shutters and the dark windows are right**; the roof, the ground, the lamp, the van and the pale pink low house are as described:
+What was seen before that, from the yard itself, -170,-57 facing yaw 272 (the same photo again; game on fd76b57). **On c5f136f0 the brick, the buttresses, the shutters and the dark windows are right**; the ground, the lamp, the van and the pale pink low house are as described:
 - The brick runs from orange-brown `#9b6f5b` to nearly black, in rough courses. **Flat buttresses up to the eaves** divide the wall into bays of one window; in the game a flat even red wall.
 - **Shutters of weathered copper-green sheet**, `#5e7670` with dark streaks, as tall as the window, one on each side, standing open. Windows dark with small panes, **no white frames**, each under a round relieving arch of brick.
 - The portal is grey stone, 4 to 5 m high, set in a projecting stone frame; the door is dark, not green.
@@ -126,6 +126,7 @@ What the photo shows:
 - Height not found, about 20 m with the turret (a). Old oaks close round it.
 
 ## The park hotel on Avenyn, 686,960
+**Built since** (T40, `src/buildings/districts/avenyn.js`); the lines below tell how it was before.
 Photo hotel-avenyn; game 610,1000 from 45 m up facing yaw 45 (houses 16837 and 16838).
 **Two bodies**: towards Avenyn three to four floors in pale yellow-brown brick with a dark restaurant front and **round dark green awnings** `#568e82`; above and behind it a **white slab of about ten floors** `#f5f1ed` with a pale green copper top floor `#c2cbb7`. Large limes in front. In the game one long white curved block of seven floors with a windowless dark red box on top. That box is probably (a) the slab's narrow end, which the rule for fire walls (`src/buildings/party.js`) takes for a wall against a neighbour. In the photo that kind of wall has windows: the two sides seen both have them, on the wider one wide windows with railings, four or five floors above the brick part, and a band of windows right under the copper.
 

@@ -206,6 +206,7 @@ const CAPS = {
   tent: [[1, 0], [0.02, 0.42]],
   shell: [[1, 0], [0.95, 0.3], [0.8, 0.56], [0.52, 0.76], [0.02, 0.86]],
   swept: [[1, 0], [0.7, 0.4], [0.46, 0.95], [0.28, 1.6], [0.17, 2.3], [0.02, 2.36]], // cut off at the top, as under a railing
+  ball: [[1, 0], [0.4, 0.05], [0.4, 0.5], [0.8, 0.9], [1.05, 1.8], [0.85, 2.8], [0.4, 3.4], [0.1, 3.7], [0.02, 6]], // a ball under a spike, on a small post
   hat: [[1, 0], [0.02, 0.6]], // low, as on a tower room
   plate: [[1, 0], [0.02, 0.25]], // lower still, over a whole round house
 };
@@ -243,8 +244,25 @@ export function cornerTower(t, [cx, cy, r, shape, up = 0, skip = 1], y0, yE, flo
   drum(t, cx, cy, 16, turn, r * 0.86, top - 0.5, r + 0.26, top - 0.12, top);
   drum(t, cx, cy, 16, turn, r + 0.26, top - 0.12, r + 0.26, top, top);
   t.setColor(sheet); t.setFac(ROOF_METAL, seed, 0, 0);
-  const c = CAPS[shape], w = r + 0.26;
-  for (let i = 0; i + 1 < c.length; i++) drum(t, cx, cy, 16, turn, c[i][0] * w, top + c[i][1] * r, c[i + 1][0] * w, top + c[i + 1][1] * r);
+  outline(t, CAPS[shape], cx, cy, 16, turn, r + 0.26, top, r);
+}
+
+/** A roof with the outline `c`, [share of `w`, height as a share of `r`] from the eaves up, on `n` sides. */
+function outline(t, c, cx, cy, n, turn, w, y, r) {
+  for (let i = 0; i + 1 < c.length; i++) drum(t, cx, cy, n, turn, c[i][0] * w, y + c[i][1] * r, c[i + 1][0] * w, y + c[i + 1][1] * r);
+}
+
+// Outlines of roofs on square towers: [share of half the tower's width, height as a share of the same]. They start at the wall, so that none shows an open underside.
+const POINTS = {
+  spire: [[1, -0.2], [1.2, -0.1], [1.2, 0.05], [0.72, 1.45], [0.66, 1.5], [0.66, 2.6], [0.92, 2.65], [0.36, 3.9], [0.3, 4.6], [0.02, 8]], // two skirts under a needle, as at Tomten in Gårda
+  stepped: [[1, -0.12], [1.12, -0.05], [1.12, 0.05], [0.84, 0.7], [0.68, 1.1], [0.66, 1.55], [0.46, 1.65], [0.4, 1.9], [0.05, 2.15], [0.02, 3]], // a curved skirt, a lantern and a cap, as on the spinning mill there
+};
+
+/** Roof of sheet on a square tower with the walls `ring`, from height `y` up. */
+export function pointedRoof(t, ring, y, shape) {
+  const n = ring.length / 2, mean = (o) => ring.reduce((a, v, i) => (i % 2 === o ? a + v / n : a), 0);
+  const cx = mean(0), cy = mean(1), half = Math.hypot(ring[2] - ring[0], ring[3] - ring[1]) / 2, turn = Math.atan2(ring[3] - ring[1], ring[2] - ring[0]);
+  outline(t, POINTS[shape], cx, cy, 4, turn, half * Math.SQRT2, y, half);
 }
 
 /** Flat square or octagonal top of a drum. */
@@ -287,10 +305,10 @@ export function rowOfLights(uv, share) {
 /**
  * Dormer with a window on a slope that rises `slope` metres per metre inwards. (x, y) is the middle of its front, `z` the height
  * of the sill; (dx, dy) runs along the eaves with the house on the left. `arch`: its roof is a barrel that rises this much;
- * `wide`: so many windows beside each other in one box.
+ * `wide`: so many windows beside each other in one box. `lid`: its flat roof rises this much per metre inwards, less than `slope`, and so reaches further up.
  */
-export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed, arch = 0, wide = 1) {
-  const [W, H] = DORMER, w = W * wide / 2, deep = H / slope, over = 0.12, fall = 0.1;
+export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed, arch = 0, wide = 1, lid = 0) {
+  const [W, H] = DORMER, w = W * wide / 2, deep = H / (slope - lid), top = H + lid * deep, over = 0.12, fall = 0.1;
   const at = (u, d) => [x + dx * u - dy * d, y + dy * u + dx * d]; // d metres into the roof
   const put = (u, d, h, s, v, L = 0, e = 0) => { const [px, py] = at(u, d); t.vert(px, z + h, -py, s, v, L, e); };
   t.setColor(color); t.setFac(DORMER_FRONT, seed, 0, 0); t.setNormal(dy, 0, dx);
@@ -304,7 +322,7 @@ export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed, arch = 0, w
   for (const e of [-1, 1]) {
     t.setNormal(dx * e, 0, -dy * e);
     const i = t.nv;
-    put(w * e, 0, 0, 0.1, 0); put(w * e, deep, H, 0.1 + deep, H); put(w * e, 0, H, 0.1, H);
+    put(w * e, 0, 0, 0.1, 0); put(w * e, deep, top, 0.1 + deep, top); put(w * e, 0, H, 0.1, H);
     if (e > 0) t.tri(i, i + 1, i + 2); else t.tri(i, i + 2, i + 1);
   }
   if (arch) {
@@ -322,9 +340,9 @@ export function dormer(t, x, y, z, dx, dy, slope, color, lead, seed, arch = 0, w
     }
     return;
   }
-  t.setColor(lead); t.setNormal(0, 1, 0);
-  const back = deep + fall / slope;
-  put(-w - over, -over, H + 0.02, 0, 0); put(w + over, -over, H + 0.02, W, 0); put(w + over, back, H + fall, W, deep); put(-w - over, back, H + fall, 0, deep);
+  const back = deep + fall / (slope - lid), low = H + 0.02 - lid * over, high = H + fall + lid * back, up = 1 / Math.hypot(1, lid);
+  t.setColor(lead); t.setNormal(dy * lid * up, up, dx * lid * up);
+  put(-w - over, -over, low, 0, 0); put(w + over, -over, low, W, 0); put(w + over, back, high, W, deep); put(-w - over, back, high, 0, deep);
   t.quad();
 }
 
@@ -350,21 +368,22 @@ export function wallNear(ring, cx, cy, w) {
  * width,
  * metres from its top floor to the tip,
  * floors left out at the foot,
- * metres it ends above the eaves].
+ * metres it ends above the eaves,
+ * metres it stands out; with this and no floor left out it has the plinth of the walls beside it].
  * It stands half a metre out and ends one floor above the eaves if nothing else is said, so its windows
  * line up with those beside it.
  */
-export function gabledBay(t, [cx, cy, w, tip, skip = 1, rise], ring, y0, yE, floors, style, flags, seed, wall, trim, sheet, sheetStyle) {
-  const OUT = 0.5, DEEP = 5, fh = (yE - y0) / floors, up = rise ?? fh, H = yE - y0 + up, foot = y0 + fh * skip, rows = rise ? floors : floors + 1, yS = y0 + H, yT = yS + tip;
+export function gabledBay(t, [cx, cy, w, tip, skip = 1, rise, out], ring, y0, yE, floors, style, flags, seed, wall, trim, sheet, sheetStyle) {
+  const OUT = out ?? 0.5, DEEP = 5, fh = (yE - y0) / floors, up = rise ?? fh, H = yE - y0 + up, foot = y0 + fh * skip, rows = rise ? floors : floors + 1, yS = y0 + H, yT = yS + tip, raised = out && !skip ? 0 : F_RAISED;
   const { ux, uy, mx, my } = wallNear(ring, cx, cy, w);
   const nx = uy, ny = -ux; // out of the wall
   const v = (u, d, y, a, b, c, e) => t.vert(mx + ux * u + nx * d, y, -(my + uy * u + ny * d), a, b, c, e);
   const face = (a, up, c) => t.setNormal(ux * a + nx * c, up, -(uy * a + ny * c));
   const h = w / 2, sl = Math.hypot(h, tip);
-  t.setColor(wall); t.setFac(style, seed, rows, flags | F_RAISED);
+  t.setColor(wall); t.setFac(style, seed, rows, flags | raised);
   face(0, 0, 1); v(-h, OUT, foot, 0, foot - y0, w, H); v(h, OUT, foot, w, foot - y0, w, H); v(h, OUT, yS, w, H, w, H); v(-h, OUT, yS, 0, H, w, H); t.quad();
   // The cheeks and the gable itself have no windows.
-  t.setFac(style | (15 << 4), seed, rows, flags | F_RAISED);
+  t.setFac(style | (15 << 4), seed, rows, flags | raised);
   // The moulding under the eaves stays off the gable. A landshövdingehus keeps its real height: the shader reads from it where the stone floor ends.
   const G = style === LANDSHOVDING ? H : H + 20;
   face(-1, 0, 0); v(-h, -DEEP, foot, 0, foot - y0, DEEP + OUT, G); v(-h, OUT, foot, DEEP + OUT, foot - y0, DEEP + OUT, G); v(-h, OUT, yS, DEEP + OUT, H, DEEP + OUT, G); v(-h, -DEEP, yS, 0, H, DEEP + OUT, G); t.quad();

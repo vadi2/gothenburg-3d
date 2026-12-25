@@ -287,11 +287,11 @@ export function stretchOf(list, dx, dy, L) {
   return s ? { from: s.from, to: s.upto, col: s.col } : null;
 }
 
-/** Slices of a wall with a level band on every floor above the first: [bottom, top, in the band], in metres above the ground floor; null is the foot or the eaves. */
-export function floorBands({ from, to }, eaves, floors) {
+/** Slices of a wall with a level band on every floor above the first, or with `ground` on every floor: [bottom, top, in the band], in metres above the ground floor; null is the foot or the eaves. */
+export function floorBands({ from, to, ground }, eaves, floors) {
   const fh = eaves / floors, slices = [];
   let low = null;
-  for (let f = 1; f < floors; f++) {
+  for (let f = ground ? 0 : 1; f < floors; f++) {
     slices.push([low, (f + from) * fh, false], [(f + from) * fh, (f + to) * fh, true]);
     low = (f + to) * fh;
   }

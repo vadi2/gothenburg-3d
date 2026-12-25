@@ -1,6 +1,7 @@
 // skip-hidden.js shortens the walks of three.js through the scene. Here full walks, written as three.js does them, check it on
 // scenes that change between frames: things are shown, hidden, moved, added and removed without a word, `layers` and `castShadow`
 // with a refresh(). Nothing that shows, casts a shadow or has moved may be missed. And then how perf.js uses it.
+// run-all: 1 s
 import * as THREE from 'three';
 import { skipHidden } from '../src/core/skip-hidden.js';
 
@@ -171,7 +172,7 @@ check('and it is worth it', visited < there * 0.65, `visits ${(100 * visited / t
     capabilities: { maxTextureSize: 8192 },
     shadowMap: { render() { light.shadow.onCascade(0, new THREE.Frustum()); counts = { list: blocks.children.length, shadow: walk(scene, casts) }; } }, // as three.js calls it, also as a method
   };
-  const ctx = { scene, camera: eye, renderer, sun, quality: 'cinematic', mode: 'ride', stats: {}, timings: {}, heightAt: () => 0, groundAt: () => 0, player: { position: new THREE.Vector3() }, onUpdate: (f) => updates.push(f), spare: (f) => f(), background() {} };
+  const ctx = { scene, camera: eye, renderer, sun, quality: 'cinematic', mode: 'ride', stats: {}, timings: {}, heightAt: () => 0, groundAt: () => 0, player: { position: new THREE.Vector3() }, loading: { active: false }, onUpdate: (f) => updates.push(f), spare: (f) => f(), background() {} };
   updates.push(() => { for (const m of all) m.castShadow = m.position.distanceTo(eye.position) < 40; });
   optimiseScene(ctx, { add() {}, step() {} });
   light = scene.children.find((o) => o.name === 'sun');

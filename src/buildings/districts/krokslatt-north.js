@@ -3,15 +3,15 @@
 import { LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const YELLOW = '#bca26e', BRICK = '#bda26c', BEIGE = '#a89c80', GREY = '#737f87', COPPER = '#8fb09c';
+const YELLOW = '#bca26e', BRICK = '#bda26c', BEIGE = '#a89c80', GREY = '#737f87';
 
 /** A box on a roof: three of its corners, going round, x east and z south. */
 const box = (ax, az, bx, bz, cx, cz, skin, walls) => ({ at: [ax, az, bx, bz, cx, cz, ax + cx - bx, az + cz - bz], skin, walls });
 const northLight = (...corners) => ({ ...box(...corners, 'glass', 0.5), rise: 0.7 });
 
-/** A glass roof over a court, from its four edges up to a short ridge: corners in order, then the ridge from the side of the first corner to that of the last. */
+/** A roof of blue glass over a court, from its four edges up to a short ridge: corners in order, then the ridge from the side of the first corner to that of the last. */
 const glassRoof = ([a, b, c, d], [e, f], rise) => [[a, b, e, e], [b, c, f, e], [c, d, f, f], [d, a, e, f]]
-  .map((at) => ({ at: at.flat(), skin: 'panel', rise, ridge: 1 }));
+  .map((at) => ({ at: at.flat(), skin: 'blueglass', rise, ridge: 1 }));
 
 /** A dark flat hall with north-lights. */
 const hall = (works) => ({ style: MODERN, walls: ['#3c4144'], roof: 'flat', felt: '#69767d', cap: '#3c4144', works });
@@ -29,14 +29,14 @@ export const LOOKS = {
     ],
     solar: { at: [[1703, 1971.8, 1710.5, 1969.5, 4, 3], [1715, 1968, 1721.5, 1966, 4, 3], [1728, 1965, 1733.5, 1976.5, 4.5], [1735, 1991.5, 1740, 2003, 3.5], [1739.5, 2009.5, 1748.5, 2028.5, 5.5], [1762.2, 2072, 1765.2, 2081, 5.5]] } },
   northTerrace: { style: LAMELLA, walls: [YELLOW], brick: 1, plain: 1, shut: 1, roof: 'flat', felt: '#8a7a62', cap: '#8a7a62', board: 0.9, noPlant: 1 },
-  // The old works: yellow brick, tiles towards the south and the street, copper towards the north; behind it a dark hall with three rows of north-lights.
-  northWorks: { style: LAMELLA, felt: '#caa28c', walls: [BRICK], brick: 1, tight: 1, plain: 1, wings: 1, pitch: 0.62, sheetBy: { col: COPPER, at: [[1770, 2090]] } },
+  // The old works: yellow brick, tiles, with sheds of copper on the slope to the north (TOPS in krokslatt-north-roofs.js); behind it a dark hall with three rows of north-lights.
+  northWorks: { style: LAMELLA, felt: '#caa28c', walls: [BRICK], brick: 1, tight: 1, plain: 1, wings: 1, pitch: 0.62 },
   northWorksSouth: { style: LAMELLA, felt: '#b09c95', walls: [BRICK], brick: 1, tight: 1, plain: 1, roof: 'skillion', falls: [1830, -2210], lights: 1 },
   northHall: hall([
     northLight(1798.7, 2177.1, 1823.2, 2164.8, 1824, 2166.4), northLight(1801.2, 2181.6, 1824.5, 2170, 1825.3, 2171.6),
   ]),
   northHallBack: hall([
-    northLight(1796.3, 2171, 1821.5, 2158.4, 1822.3, 2160),
+    northLight(1796.3, 2171, 1821.5, 2158.4, 1822.3, 2160), box(1822.6, 2150.5, 1826.4, 2148.7, 1829.6, 2155, 'copper', 0.2),
   ]),
   // The office at the crossing, and the low part behind it, by the river, with a wooden terrace.
   northCorner: { style: LAMELLA, walls: [BEIGE], brick: 1, tight: 1, plain: 1, roof: 'flat', felt: '#6a7884', cap: '#59636b', board: 0.4, works: [

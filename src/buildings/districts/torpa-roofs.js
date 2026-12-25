@@ -100,8 +100,17 @@ export const SOUTH_HALLS_ROOF = [
   { at: [2538.9, -2007.3, 2540.7, -1997.7, 2546.1, -1999, 2544.4, -2008.7], skin: 'green', rise: 1.6 },
 ];
 
-// The works by the railway: cooling plant beside the yard and at the east end. The white hall has little more than four vents.
-export const RAIL_HALLS_ROOF = [[2655.8, -1969.9], [2659.9, -1971], [2682.6, -1972.2]].map(([x, z]) => ({ at: [x - 1.7, z - 2.5, x + 0.2, z - 3, x + 1.7, z + 2.5, x - 0.2, z + 3], skin: 'pale', walls: 1.3 }));
+// The works by the railway: cooling plant beside the yard and at the east end, six smoke hatches, a head of the stairs in brick and higher parts of the roof; how high they are is measured from their shadows. The white hall has little more than four vents.
+const COOLERS = [[2655.8, -1969.9], [2659.9, -1971], [2682.6, -1972.2]].map(([x, z]) => ({ at: [x - 1.7, z - 2.5, x + 0.2, z - 3, x + 1.7, z + 2.5, x - 0.2, z + 3], skin: 'pale', walls: 1.3 }));
+const HATCHES = [[2665.3, -1999.4], [2668.6, -2000.3], [2671.7, -2001], [2666.8, -1993.4], [2670, -1994.4], [2673.1, -1995.5]].map(([x, z]) => ({ at: [x - 1.1, z - 0.7, x + 0.5, z - 1.1, x + 1.1, z + 0.7, x - 0.5, z + 1.1], skin: 'dark', walls: 0.9 })); // smoke hatches
+export const RAIL_HALLS_ROOF = [...COOLERS, ...HATCHES,
+  { at: [2619.4, -1985.8, 2627.6, -1987.9, 2629.5, -1980, 2620.8, -1977.7], skin: 'dark', walls: 1.9 },
+  { at: [2625.9, -1976.9, 2635.6, -1979.4, 2636.6, -1973.8, 2627.3, -1971.1], skin: 'dark', walls: 1.9 },
+  { at: [2646, -1977.7, 2650.8, -1979, 2651.6, -1974.9, 2646.8, -1973.6], skin: 'timber', walls: 2.1 },
+  { at: [2650.3, -1981.1, 2653.8, -1982, 2654.9, -1975.1, 2651.5, -1974.3], skin: 'tarred', walls: 3.2 },
+  { at: [2672.9, -1984.1, 2676.6, -1985.1, 2678.3, -1978.3, 2674.7, -1977], skin: 'dark', walls: 1.4 },
+  { at: [2677.5, -1987.4, 2681.2, -1988.4, 2681.5, -1986.2, 2677.8, -1985.1], skin: 'pale', walls: 1.0 },
+];
 export const WHITE_STORE_ROOF = [[2700.8, -2057.5], [2702, -2056.5], [2700.7, -2055], [2701.7, -2054.3]].map(([x, z]) => ({ at: [x - 0.5, z - 0.5, x + 0.5, z - 0.5, x + 0.5, z + 0.5, x - 0.5, z + 0.5], skin: 'pale', walls: 0.7 }));
 
 // The largest hall: plant in three places and small roof lights in rows.
@@ -214,4 +223,20 @@ export const ROUNDHOUSE_ROOF = [
   { at: [3142.5, -2006, 3145, -2019.1, 3128.2, -2018.5, 3126.2, -2009.8], skin: 'brown', walls: 1.3 },
   { at: [3145, -2019.1, 3143.8, -2034.8, 3128.2, -2028.5, 3128.2, -2018.5], skin: 'brown', walls: 1.3 },
   { at: [3143.8, -2034.8, 3141.9, -2041.6, 3126, -2037.6, 3128.2, -2028.5], skin: 'brown', walls: 1.3 },
+];
+
+// The low house with the rounded end: five white coolers in a dark frame with a white bar along its southern edge, and a small box farther east. This roof has no raised edge, so 0.7 m of every height here is below it.
+export const COOLER_ROOF = [
+  { at: [2593.4, -2020.3, 2604, -2021, 2604.6, -2011.2, 2594, -2010.6], skin: 'dark', walls: 2.3 },
+  { at: [2594.3, -2013.8, 2594, -2019.7, 2603.6, -2020.2, 2603.9, -2014.3], skin: 'white', walls: 2.9, rows: 5, fill: 0.55 },
+  { at: [2594, -2011, 2604.6, -2011.6, 2604.6, -2011.2, 2594, -2010.6], skin: 'white', walls: 2.7 },
+  { at: [2617.5, -2019.3, 2618.8, -2019.3, 2618.8, -2016.9, 2617.5, -2016.9], skin: 'sheet', walls: 2.1 },
+];
+
+// The climbing hall: a white box and the three largest pieces of plant.
+export const CLIMBING_ROOF = [
+  { at: [2599.4, -2199.6, 2606.4, -2200, 2606.7, -2193, 2599.8, -2192.6], skin: 'white', walls: 2.5 },
+  { at: [2615.4, -2196, 2619.2, -2196, 2619.2, -2192.8, 2615.4, -2192.8], skin: 'sheet', walls: 1.8 },
+  { at: [2563, -2202.8, 2565.4, -2202.8, 2565.4, -2200.6, 2563, -2200.6], skin: 'sheet', walls: 1.6 },
+  { at: [2593.2, -2192.6, 2594.6, -2192.6, 2594.6, -2191, 2593.2, -2191], skin: 'sheet', walls: 1.2 },
 ];

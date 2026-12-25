@@ -2,7 +2,7 @@
 // edge of the roof, upright slats before a set-back ground floor, round awnings over a restaurant (`domes`), upright
 // piers of brick (`piers`, `from` a height), slits of light in a closed wall of `boards` (`slits`), boards `between` two windows,
 // a sloping ledge of sheet along the first floor (`ledge`) and upright strips where two walls meet (`joints`), both only on walls that face `to`, long bands of windows instead of single ones
-// (`ribbon`: { wall: its colour round them, or none for the wall's own look, frame, from, to: metres up, every: bays to a band, rows: 1 for one in every storey, `from` and `to` above its floor, pier: metres of wall at each end }) two columns under a small gable at the door (`columns`: their colour)
+// (`ribbon`: { wall: its colour round them, or none for the wall's own look, frame, from, to: metres up, every: bays to a band, rows: 1 for one in every storey, `from` and `to` above its floor, pier: metres of wall at each end, ways: 1 to leave the doors of the map open }) two columns under a small gable at the door (`columns`: their colour)
 // balconies placed one by one (`stacks`, see balcony-stacks.js), and galleries, loggias and bands side by side (`fronts`, see gallery-fronts.js). A look asks for them with `dress`. All of it is a few flat
 // pieces in the mesh of the walls, so it costs no draw calls. Windows follow the shader's grid for offices of brick.
 import { ENTRANCES, LAMELLA, MODERN, PLAIN, WOOD, F_BRICK, F_RAISED, DOOR_SHIFT, HOME } from '../styles.js';
@@ -18,10 +18,10 @@ const HIGH_ROW = 0.95, CLOSED = LAMELLA | (15 << 4); // m, height of the thin ro
 const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT); // a window of a home
 
 /**
- * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `door` counts from 1, 0 for none; `doors`: the middles of all its entrances, as parts of the wall; `col` is the wall's colour,
+ * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `door` counts from 1, 0 for none; `doors`: the middles of all its entrances, as parts of the wall; `mapped`: the doors of the map, from s0 to s1, in the same parts; `col` is the wall's colour,
  * `cap` a colour to work with, `closed()` sets the wall's own look without its windows.
  */
-export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, doors, seed, col, cap, ground, closed }) {
+export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, doors, seed, col, cap, ground, closed, mapped = [] }) {
   if (d.kiosk) { dressKiosk(t, d.kiosk, { ax, ay, ux, uy, L, base, eaves, cap }); t.setNormal(uy, 0, ux); t.setColor(col); return; }
   if (d.stacks) { dressStacks(t, d.stacks, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap }); return; }
   if (d.fronts) { dressFronts(t, d.fronts, { ax, ay, ux, uy, L, base, eaves, floors, bays, doors, seed, col, cap, ground }); return; }
@@ -51,9 +51,10 @@ export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door
   }
   if (d.ribbon) {
     // The wall over the shader's windows, then a frame, glass in it and posts, from pier to pier. The bay of the door stays as it is, but not the storeys above it.
-    const { wall, frame, from, to, every, rows, pier = 0.35 } = d.ribbon, EDGE = 0.07;
+    const { wall, frame, from, to, every, rows, pier = 0.35, ways } = d.ribbon, EDGE = 0.07;
     for (let f = 0; f < (rows ? floors : 1); f++) {
       const up = f * cell, runs = door && !f ? [[0, door - 1], [door, bays]] : [[0, bays]];
+      if (ways && !f) for (const o of mapped) { const [a, b] = runs.pop(); runs.push([a, Math.round(o.s0 * bays)], [Math.round(o.s1 * bays), b]); }
       for (const [b0, b1] of runs) {
         if (b1 <= b0) continue;
         if (wall) { paint(wall); flat(b0 * bw, b1 * bw, 0.1, to + 0.13, 0.02); } else {
@@ -161,12 +162,21 @@ const [u0, u1, v0, v1, tl, te] = rows ? [k * 1.35, (k + 1) * 1.35, H, 2 * H, wid
   }
   if (d.slats && L > 18) {
     const free = [door ? (door - 2) * bw : L, door ? (door + 1) * bw : L], top = cell - 0.3;
-    for (const [a, c] of [[0.4, free[0]], [free[1], L - 0.4]]) {
+    const cuts = [0, ...mapped.flatMap((o) => [o.s0, o.s1]), 1]; // beside the doors of the map
+    // Over such a door they begin above its canopy.
+    const runs = d.sock ? cuts.slice(1).map((s, i) => [Math.max(0.4, cuts[i] * L), Math.min(L - 0.4, s * L), i % 2 ? mapped[(i - 1) / 2].rise + Math.min(2.72, mapped[(i - 1) / 2].storey * 0.92 + 0.09) + 0.15 : 0.05]) : [[0.4, free[0], 0.05], [free[1], L - 0.4, 0.05]];
+    for (const [a, c, low] of runs) {
       if (c - a < 1) continue;
-      paint('#2c3330'); flat(a, c, 0.05, top, 0.02);
+      paint('#2c3330'); flat(a, c, low, top, 0.02);
       paint(d.slats);
-      for (let u = a + 0.1, n = Math.floor((c - a) / 0.42), i = 0; i < n; i++) flat(u + i * 0.42, u + i * 0.42 + 0.15, 0.05, top, 0.1);
+      for (let u = a + 0.1, n = Math.floor((c - a) / 0.42), i = 0; i < n; i++) flat(u + i * 0.42, u + i * 0.42 + 0.15, low, top, 0.1);
       flat(a, c, top - 0.02, top + 0.14, 0.12);
+    }
+    // `sock`: brick below them, down to the ground, beside the doors of the map.
+    for (let i = 0; d.sock && i < cuts.length; i += 2) {
+      const low = [cuts[i], cuts[i + 1]].map((s) => ground(s) - 0.4), [a, c] = [cuts[i] * L, cuts[i + 1] * L];
+      closed(); t.setColor(cap.set(d.sock)); t.setNormal(nx, 0, nz);
+      at(a, low[0], 0.03, a, low[0] + 9, L, 30); at(c, low[1], 0.03, c, low[1] + 9, L, 30); at(c, 0.05, 0.03, c, 9.05, L, 30); at(a, 0.05, 0.03, a, 9.05, L, 30); t.quad();
     }
   }
   t.setNormal(nx, 0, nz); t.setColor(col);

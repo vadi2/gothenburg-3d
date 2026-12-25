@@ -136,7 +136,7 @@ export function el(tag, className, text) {
 }
 /** The title of a change: written by an agent, and always in English. */
 export const titleOf = (tag, u) => Object.assign(el(tag, '', u.title), { lang: 'en' });
-/** plural(3, 'change', 'changes'): "3 changes", or what sv.js has for that word. */
+/** plural(3, 'improvement', 'improvements'): "3 improvements", or what sv.js has for that word. */
 export const plural = (n, one, more) => `${n} ${n === 1 ? t(one) : t(more)}`;
 /** "5 minutes ago"; short: "5 min ago". */
 export function ago(at, short = false) {

@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import stairsFeature from '../src/features/stairs.js';
-import { levelsOf, offTheStreet, wayOf } from '../src/core/stair-steps.js';
+import { flightsOf, levelsOf, offTheStreet, wayOf } from '../src/core/stair-steps.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { roadWidth } from '../src/core/road-width.js';
@@ -43,6 +43,14 @@ for (const [name, slope] of Object.entries({ 'gentle hill': 0.12, hill: 0.3, 'st
 }
 check(levelsOf(wayOf([0, 0, 8, 0]), HALF, () => 3).length === 1, 'flat ground: no steps');
 check(levelsOf(wayOf([0, 0, 20, 0]), HALF, (x) => (x < 10 ? 0 : 4)).length === 0, 'a rock face: no stair');
+{
+  const flights = (ground, length = 20) => flightsOf(wayOf([0, 0, length, 0]), HALF, ground), hill = (x) => 0.3 * x, ledge = (x) => hill(x) + (x < 10 ? 0 : 4);
+  const parts = flights(ledge), laid = parts.reduce((m, f) => m + f.way.length, 0);
+  check(flights(hill).length === 1 && flights(hill)[0].way.length === 20, 'a hill: one flight');
+  check(parts.length === 2 && laid > 16, `a hill with a ledge of rock across it: a flight on either side (${parts.map((f) => f.way.length.toFixed(1)).join(' and ')} m)`);
+  check(parts.every(({ way, levels }) => { const [x] = way.at(0), w = measure(way, HALF, ledge, levels); return x >= 0 && w.rise < 0.32 && w.end < 0.45 && w.bury < 0.15; }), 'a hill with a ledge: both flights lie on the ground');
+  check(flights(() => 3).length === 0, 'flat ground: no flights');
+}
 {
   const way = wayOf([0, 0, 20, 0]), tent = (x) => 0.4 * Math.min(x, 20 - x);
   for (const [name, ground, top] of [['over a hill', tent, 1], ['through a dip', (x) => -tent(x), -1]]) {
@@ -110,22 +118,28 @@ const onAsphalt = (x, z) => {
   return on;
 };
 const MOST = { rise: 0.32, bury: 0.18, side: 0.63, lead: 1.53, end: 0.45 }; // m
-let built = 0;
+let built = 0, laid = 0;
+const lost = [];
 const wrong = { gap: [], rise: [], tread: [], bury: [], side: [], lead: [], end: [], street: [], beyond: [] };
 for (const seg of stairs) for (const line of offTheStreet(ctx, seg.xz, seg.width / 2)) {
   const way = wayOf(line), half = seg.width / 2 + 0.02;
   if (way.length < 0.8) continue;
-  const levels = levelsOf(way, half, ground);
-  if (levels.length < 3) continue;
-  built++;
-  const w = measure(way, half, ground, levels), at = `${line[0].toFixed(1)},${line[1].toFixed(1)}`;
-  if (w.gap > 1e-6) wrong.gap.push(at);
-  for (const k in MOST) if (w[k] > MOST[k]) wrong[k].push(`${at} (${w[k].toFixed(2)})`);
-  if (w.tread < 0.19) wrong.tread.push(`${at} (${w.tread.toFixed(2)})`);
-  for (let s = 0.3; s < way.length - 0.3; s += 0.25) if (onAsphalt(...way.at(s))) { wrong.street.push(at); break; }
-  for (const [s, to] of [[0, -0.5], [way.length, 0.5]]) { const [x, z, nx, nz] = way.at(s), off = way.near(x + nz * to, z - nx * to)[1]; if (off <= half && way.length > 3 && !way.corners.length) wrong.beyond.push(at); }
+  const flights = flightsOf(way, half, ground);
+  if (flights.length) built++;
+  laid += flights.reduce((m, f) => m + f.way.length, 0);
+  if (way.length > 25 && !flights.length && !levelsOf(way, half, ground).length) lost.push(`${line[0].toFixed(0)},${line[1].toFixed(0)}`);
+  for (const { way, levels } of flights) {
+    const w = measure(way, half, ground, levels), at = `${line[0].toFixed(1)},${line[1].toFixed(1)}`;
+    if (w.gap > 1e-6) wrong.gap.push(at);
+    for (const k in MOST) if (w[k] > MOST[k]) wrong[k].push(`${at} (${w[k].toFixed(2)})`);
+    if (w.tread < 0.19) wrong.tread.push(`${at} (${w.tread.toFixed(2)})`);
+    for (let s = 0.3; s < way.length - 0.3; s += 0.25) if (onAsphalt(...way.at(s))) { wrong.street.push(at); break; }
+    for (const [s, to] of [[0, -0.5], [way.length, 0.5]]) { const [x, z, nx, nz] = way.at(s), off = way.near(x + nz * to, z - nx * to)[1]; if (off <= half && way.length > 3 && !way.corners.length) wrong.beyond.push(at); }
+  }
 }
-check(built > 1000, `the city: ${built} stairs`);
+check(built > 1160, `the city: ${built} stairs`);
+check(laid > 14900, `the city: ${laid.toFixed(0)} m of them`);
+check(lost.length < 6, `the city: hardly a long stair left out for one bad spot${lost.length ? `: ${lost.join(' ')}` : ''}`);
 const SAY = { gap: 'gaps', rise: 'steps too high', tread: 'treads too short for a foot', bury: 'treads in the ground', side: 'edges deep in the ground', lead: 'treads far above the ground', end: 'ends out of reach', street: 'stairs on a street', beyond: 'stairs that go on past their ends' };
 for (const k in wrong) check(!wrong[k].length, `the city: no ${SAY[k]}${wrong[k].length ? `, but ${wrong[k].length}: ${wrong[k].slice(0, 5).join(' ')}` : ''}`);
 process.exit(failed ? 1 : 0);

@@ -11,7 +11,6 @@ const nursery = { style: LAMELLA, plain: 1, tiles: 1, walls: ['#c9b48a'], roof: 
 const field = (...at) => ({ at: at.slice(0, 4), rows: 4, cols: at[4], fill: [0.94, 0.95] });
 
 export const LOOKS = {
-  jrHome: { style: LAMELLA, plain: 1, walls: ['#d3cfc4'], roof: 'flat', cap: '#50565b', deck: ['#50565b'] },
   jrSheet: flat('#a9b2b8', '#8f9aa6', { cap: '#c3cace' }),
   jrMossy: flat('#d5cfbf', '#7d6c3a'),
   jrBridge: flat('#8f9a9e', '#a7afb4'),
@@ -21,7 +20,7 @@ export const LOOKS = {
   jrNurserySouth: { ...nursery, stack: 0, cells: [field([51.6, 1601.1], [57.6, 1610.4], [61.2, 1608.1], [54.1, 1597], 12), field([58.2, 1611.3], [63.9, 1620.1], [67.5, 1617.7], [61.8, 1608.9], 10)] },
   jrNurseryFlat: flat('#b9ad95', '#6c6b63', { cap: '#d8d8d2' }),
   jrPavilion: { style: LAMELLA, villa: 1, plain: 1, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.35, sheet: '#b8635a' },
-  jrVilla: { style: STONE, plain: 1, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.35, sheet: '#b7d0c2', foot: [1, '#8b8782'] },
+  jrVilla: { style: STONE, plain: 1, grounded: 1, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.35, sheet: '#b7d0c2', foot: [1, '#8b8782'] },
   jrBarrack: { style: MODERN, walls: ['#b9b7b4'], seed: 60, roof: 'gabled', pitch: 0.08, sheet: '#85828a' },
   jrTiles: { style: LAMELLA, plain: 1, tiles: 1, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.6 },
   jrShop: flat('#cfcac0', '#5f6463'),
@@ -33,12 +32,13 @@ export const LOOKS = {
   jrCopper: { style: PLAIN, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.4, sheet: '#a9c9b8' },
   jrBlue: { style: PLAIN, walls: ['#c9c6bd'], roof: 'hipped', pitch: 0.3, sheet: '#8f9bab' },
   jrRed: { style: PLAIN, walls: ['#74402f'], roof: 'gabled', pitch: 0.4, tiles: 1, clay: [0.76, 0.85] },
-  jrSlope: { style: PLAIN, walls: ['#a9a69e'], roof: 'gabled', pitch: 0.12, sheet: '#6a6f75' },
+  // The store in the yard behind the hall at 760,2190: where its gates are is a guess, from where there is room to turn.
+  jrSlope: { style: PLAIN, gates: [0.42, -0.9], walls: ['#a9a69e'], roof: 'gabled', pitch: 0.12, sheet: '#6a6f75' },
   jrMossHip: { style: PLAIN, walls: ['#8f8b82'], roof: 'hipped', pitch: 0.3, sheet: MOSS },
 };
 
 const HOUSES = [
-  [1148, 1647, 'jrHome'], [428, 1740, 'jrSheet'], [463, 1739, 'jrFelt'], [505, 1650, 'jrMossy'], [512, 1832, 'jrBridge'],
+  [428, 1740, 'jrSheet'], [463, 1739, 'jrFelt'], [505, 1650, 'jrMossy'], [512, 1832, 'jrBridge'],
   [45, 1596, 'jrNurseryWest', 0, 0, '#b5674f'], [63, 1606, 'jrNurserySouth', 0, 0, '#b5674f'], [374, 1687, 'jrNurseryFlat'], [345, 2130, 'jrPavilion'], [9, 1358, 'jrVilla'], [328, 1885, 'jrBarrack'],
   [1044, 1893, 'jrTiles', 0, 0, '#cf7c4a'], [433, 1645, 'jrTiles', 0, 0, '#c97a50'], [414, 2489, 'jrNursery', 0, 0, '#8a5a48'], [1124, 2271, 'jrShop'],
   [1014, 1769, 'jrPale'], [925, 1712, 'jrWhite'], [616, 1742, 'jrFelt'], [1126, 2157, 'jrGreen'], [893, 1662, 'jrMoss'],
@@ -51,4 +51,8 @@ const HOUSES = [
   [79.7, 1466.2, 'jrPale'],
 ];
 
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export function settle(buildings) {
+  const n = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (b.look === 'jrSlope') b.hut = 1; // an outbuilding, with gates, though the survey has no ground height for it
+  return n;
+}
