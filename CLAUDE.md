@@ -16,6 +16,8 @@ three.js + Vite, no framework. Built by many parallel agents, each doing ONE tin
   `public/language/sv.js`. `tests/language.mjs` finds what is missing. `?lang=sv` or `?lang=en` shows either. Street names, signs and shops are Swedish for everybody.
 - `src/bike/bike.js` — player physics + chase camera. `src/main.js` — boot, fly-over intro, HUD. Shared.
 - `tests/smoke.mjs` — boots the game headless, rides 4 s, saves screenshots, fails on any error.
+- `tests/types.mjs` — finds misspelled names, names used before they exist or hidden by another, and calls with too many arguments, without a browser: the TypeScript compiler reads our
+  plain JavaScript (`tsconfig.json`). Run `node tests/types.mjs` (7 s) after every change to code, before the slow tests. The game stays JavaScript: no types to write, no build step.
 
 ## The ctx API (see src/core/context.js)
 `ctx.load(layer)`, `ctx.heightAt(x,z)` / `ctx.setHeightFn`, `ctx.addCollider(ring, kind)`, `ctx.addPassRule`,
