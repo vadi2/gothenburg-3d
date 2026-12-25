@@ -24,10 +24,12 @@ import { PATIO_GROUND } from '../yards/kalltorp-patios.js';
 import { PRISON_GROUND } from '../yards/harlanda-prison-yard.js';
 import { HEDEN_GROUND } from '../yards/heden-play.js';
 import { TERRACE_GROUND } from '../yards/skar-terraces.js';
+import { BLACK_ROW_GROUND } from '../yards/black-rows.js';
 import { ROW_GROUND } from '../yards/harlanda-rows.js';
 import { PLACE_GROUND, PLACES } from '../yards/harlanda-places.js';
 import { TOLTORP_GROUND } from '../yards/toltorp-school-yard.js';
 import { TOLTORP_WEST_GROUND } from '../yards/toltorp-west-play.js';
+import { OLOFSHOJD_GROUND } from '../yards/olofshojd-corner.js';
 import { GARDEN_GROUND } from '../yards/karralund-gardens.js';
 import { KARRALUND_GROUND } from '../yards/karralund-grounds.js';
 import { FLATS_GROUND } from '../yards/motorway-flats-gardens.js';
@@ -79,8 +81,9 @@ const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 474], [14
   ...LUNDEN_GROUND,
   ...JOHANNEBERG_GROUND,
   ['mint', TORPA_COURT],
-  ...TOLTORP_WEST_GROUND,
+  ...TOLTORP_WEST_GROUND, ...OLOFSHOJD_GROUND,
   ...GARDEN_GROUND,
+  ...BLACK_ROW_GROUND,
   ...ROW_GROUND, ...PLACE_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND,
   ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND,
 ];
@@ -133,7 +136,7 @@ export default {
   },
 };
 
-const KEPT = [SITE, HOGSBO_YARD, TORPA_COURT, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...ROW_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND].map(([, ring]) => ring), ...PLACES].map((ring) => ring.flat());
+const KEPT = [SITE, HOGSBO_YARD, TORPA_COURT, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...BLACK_ROW_GROUND, ...ROW_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND].map(([, ring]) => ring), ...PLACES].map((ring) => ring.flat());
 /** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard, on Torpa's ball court, on a patio in Kålltorp or in a bed or on the paving of Kärralund's new gardens or of Härlanda's long rows, on its two small places, or in the gardens and yards of Änggården: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);
