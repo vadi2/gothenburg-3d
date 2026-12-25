@@ -24,24 +24,28 @@ function railing(p, a, b, hex) {
 }
 
 // ---- the club house: +x to the tram, +z to the pitch
+const STAIRS = 5.2; // where the stairs meet the ground
 function club(p, f, drop, ground) {
   const ring = rect(-12.55, 12.55, -8.64, 0), floor = 1.5, top = 4.15, E = edges(ring);
   f.walls(ring, -drop, floor, WHITE);
   f.walls(ring, floor, top, RED);
   const w = (t, wide = 1) => [t, wide, floor + 0.95, 1.15, white], door = (t) => [t, 1, floor + 0.03, 2.05, closed(WHITE)];
-  // The front seen from the pitch, left to right from the score hut to the tram.
-  const holes = [[2.5, 7, 12, 17, 22].map((t) => w(t)), [w(2.6), w(6)], [w(2.2), w(4.4), w(5.9), door(7.6), w(10.6, 1.5), w(13.6, 1.5), w(17.2), w(20.8)].map(([t, ...o]) => [25.1 - t, ...o]), [w(4.3)]];
+  // The front seen from the pitch, left to right from the score hut to the tram. At the tram end the slope reaches up to the windows, which are lower there.
+  const holes = [[2.5, 7, 12, 17, 22].map((t) => w(t)), [2.6, 6].map((t) => [t, 1, floor + 1.35, 0.75, white]), [w(2.2), w(4.4), w(5.9), door(7.6), w(10.6, 1.5), w(13.6, 1.5), w(17.2), w(20.8)].map(([t, ...o]) => [25.1 - t, ...o]), [w(4.3)]];
   E.forEach((e, i) => boarded(f, e, floor, top, RED_SHADE, holes[i]));
   f.band(ring, top - 0.12, top + 0.02, 0.32, WHITE); f.hip(-13, 13, -9.1, 0.45, top + 0.02, top + 1.05, BLACK, { over: 0, end: 4.6 });
   f.quad(WHITE, ...rect(-13, 13, -9.1, 0.45).map(([x, z]) => [x, top + 0.02, z]), [0, -1, 0]);
-  // Veranda of bare wood behind red rails, a ramp up to it from the west and three broad steps down to the asphalt.
+  // Veranda of bare wood behind red rails, a ramp up to it from the west and broad stairs down to the asphalt.
   const deck = floor - 0.05, z1 = 2.1;
   p.box(11.4, 0.14, z1, GREY_WOOD, -3, deck - 0.07, z1 / 2);
   for (let x = -8.6; x < 3; x += 2.2) { const g = Math.min(deck, ground(x, z1)) - 0.1; if (deck - g > 0.2) p.box(0.14, deck - g, 0.14, GREY_WOOD, x, (deck + g) / 2, z1 - 0.1); }
   const low = Math.min(deck, ground(8, 1.2) + 0.05);
-  f.quad(GREY_WOOD, [2.7, deck, 0.6], [8, low, 0.6], [8, low, z1], [2.7, deck, z1], [0, 1, 0]); railing(p, [2.7, deck, z1], [8, low, z1], RED);
+  const ramp = (z, d) => [[2.7, deck + d, z], [8, low + d, z]], [a, b] = ramp(0.6, 0), [d, c] = ramp(z1, 0), [a2, b2] = ramp(0.6, -0.14), [d2, c2] = ramp(z1, -0.14);
+  f.quad(GREY_WOOD, a, b, c, d, [0, 1, 0]); f.quad(GREY_WOOD, a2, b2, c2, d2, [0, -1, 0]); f.quad(GREY_WOOD, d, c, c2, d2, [0, 0, 1]); f.quad(GREY_WOOD, a, b, b2, a2, [0, 0, -1]);
+  for (const x of [4.4, 6.1]) { const t = deck + ((x - 2.7) / 5.3) * (low - deck) - 0.1, g = ground(x, z1) - 0.1; if (t > g) p.box(0.14, t - g, 0.14, GREY_WOOD, x, (t + g) / 2, z1 - 0.1); }
+  railing(p, [2.7, deck, z1], [8, low, z1], RED);
   railing(p, [-3.2, deck, z1 - 0.06], [2.7, deck, z1 - 0.06], RED); railing(p, [-8.7, deck, 0.1], [-8.7, deck, z1 - 0.06], RED);
-  for (let i = 0, y = deck - 0.19; i < 8 && y > ground(-6, z1 + 0.2 + i * 0.36) - 0.1; i++, y -= 0.19) p.box(5.2, 0.19, 0.4, GREY_WOOD, -6, y - 0.095, z1 + 0.18 + i * 0.36);
+  for (let z = z1, y = deck - 0.19; z < STAIRS; z += 0.28, y -= 0.19) { const g = Math.min(ground(-8.6, z + 0.28), ground(-3.4, z + 0.28)) - 0.1; if (y > g) p.box(5.2, y - g, 0.28, GREY_WOOD, -6, (y + g) / 2, z + 0.14); }
 
   // The score hut stands on steel beams: red sheet, one window to the west, the score board and blank signs towards the pitch.
   const x0 = -18.8, x1 = -11.3, z0 = 0.8, front = 4.2, y0 = 0, eaves = 2.2, hut = rect(x0, x1, z0, front), H = edges(hut);
@@ -55,10 +59,10 @@ function club(p, f, drop, ground) {
 }
 
 // ---- two red log huts end to end, a turnstile and the grey store: +x to the north, +z to the asphalt
-const GATE = [8.7, 4.9], STORE = (([x, z]) => { const c = Math.cos(0.69), s = Math.sin(0.69), r = 1.4; return [[-r, -r], [r, -r], [r, r], [-r, r]].map(([a, b]) => [x + a * c - b * s, z + a * s + b * c]); })([-24.95, 9.67]);
+const GATE = [8.7, 4.1], STORE = (([x, z]) => { const c = Math.cos(0.69), s = Math.sin(0.69), r = 1.4; return [[-r, -r], [r, -r], [r, r], [-r, r]].map(([a, b]) => [x + a * c - b * s, z + a * s + b * c]); })([-24.95, 9.67]);
 function kiosks(p, f, drop, ground) {
   for (const s of [-1, 1]) {
-    const x0 = s < 0 ? -2.75 : 0.06, x1 = s < 0 ? -0.06 : 2.6, end = s < 0 ? x0 : x1, ring = rect(x0, x1, -1.1, 1.1), corners = ring.map((v) => ground(...v)), base = (Math.max(...corners) + Math.min(...corners)) / 2 + 0.1, top = base + (s < 0 ? 2.05 : 1.95), ridge = top + 0.62, outer = s < 0 ? 3 : 1; // outer = the wall of the gable away from the other hut
+    const x0 = s < 0 ? -2.75 : 0.06, x1 = s < 0 ? -0.06 : 2.6, end = s < 0 ? x0 : x1, ring = rect(x0, x1, -1.1, 1.1), corners = ring.map((v) => ground(...v)), base = Math.max(...corners) - 0.05, top = base + (s < 0 ? 2.05 : 1.95), ridge = top + 0.62, outer = s < 0 ? 3 : 1; // outer = the wall of the gable away from the other hut
     for (const x of [x0 + 0.2, x1 - 0.2]) for (const z of [-0.9, 0.9]) { const g = ground(x, z) - 0.2; if (g < base) p.box(0.35, base - g, 0.35, FOOT, x, (base + g) / 2, z); }
     f.walls(ring, base, top, RED); f.quad(IRON, ...ring.map(([x, z]) => [x, base, z]), [0, -1, 0]);
     for (const [i, e] of edges(ring).entries()) {
@@ -74,7 +78,7 @@ function kiosks(p, f, drop, ground) {
     f.window(...u(0.42), ...g.n, base + 0.03, 0.8, 1.85, { ...closed(RED, RED_SHADE), fw: 0.1, out: 0.06 }); f.window(...u(-0.55), ...g.n, base + 0.75, 0.45, 1.05, { ...white, fw: 0.1, out: 0.06 });
     // Black felt, white barge boards; over the door the roof stands out on two posts.
     const o0 = s < 0 ? x0 - 0.75 : x0, o1 = s < 0 ? x1 : x1 + 0.6, out = s < 0 ? o0 : o1;
-    f.tri(RED, [end, top, -1.1], [end, top, 1.1], [end, ridge, 0], [s, 0, 0]);
+    for (const [x, n] of [[end, s], [s < 0 ? x1 - 0.03 : x0 + 0.03, -s]]) f.tri(RED, [x, top, -1.1], [x, top, 1.1], [x, ridge, 0], [n, 0, 0]);
     for (const q of [-1, 1]) {
       const A = [o0, top - 0.14, q * 1.38], B = [o1, top - 0.14, q * 1.38], C = [o1, ridge, 0], D = [o0, ridge, 0], lift = ([x, y, z]) => [x, y + 0.07, z];
       f.quad(FELT, ...[A, B, C, D].map(lift), [0, 1, q * 0.5]); f.quad(WHITE, A, B, C, D, [0, -1, -q * 0.5]); f.quad(WHITE, A, B, lift(B), lift(A), [0, 0, q]);
@@ -87,7 +91,7 @@ function kiosks(p, f, drop, ground) {
   for (let i = 0; i < 9; i++) { const a = Math.PI * (0.62 + i * 0.095); p.limb([gx + Math.cos(a) * 0.85, g - 0.1, gz + Math.sin(a) * 0.85], [gx + Math.cos(a) * 0.85, g + 2.2, gz + Math.sin(a) * 0.85], 0.03, 0.03, STEEL, 4); }
   p.cyl(0.95, 0.95, 0.08, 16, STEEL, gx, g + 2.24, gz); p.cyl(0.07, 0.07, 2.3, 8, STEEL, gx, g + 1.1, gz);
   for (let i = 0; i < 4; i++) { const a = 0.4 + (i * Math.PI) / 2; for (let k = 0; k < 9; k++) p.limb([gx, g + 0.3 + k * 0.21, gz], [gx + Math.cos(a) * 0.74, g + 0.3 + k * 0.21, gz + Math.sin(a) * 0.74], 0.022, 0.022, STEEL, 4); }
-  for (const z of [gz - 1.05, gz + 1.05, gz + 1.4]) p.box(0.1, 2.3, 0.1, STEEL, gx, g + 1.05, z);
+  for (const z of [gz - 1.4, gz - 1.05, gz + 1.05]) p.box(0.1, 2.3, 0.1, STEEL, gx, g + 1.05, z);
   // The store for bins below the club house: grey laths on a frame, open above them under a lattice.
   const base = Math.min(...STORE.map((v) => ground(...v))), top = base + 2.7;
   f.walls(p.grow(STORE, -0.08), base - 0.2, top - 0.5, GREY_SHADE); f.band(STORE, top - 0.14, top, 0.05, GREY_WOOD);
@@ -97,7 +101,7 @@ function kiosks(p, f, drop, ground) {
 }
 
 // ---- the changing house: +x to the south, +z to the pitch
-const COURT = { x: -14, x0: -33.6, z: 2.95, z0: -32 }, BOX = rect(-9.4, -7, -25.4, -13.2);
+const COURT = { x: -12.9, x0: -33.6, z: 2.95, z0: -32 }, BOX = rect(-9.4, -7, -25.4, -13.2);
 function changing(p, f, drop, ground) {
   const ring = [[-10.4, 0], [10.4, 0], [10.4, -6.65], [-6.6, -6.65], [-6.6, -8.75], [-10.4, -8.75]], foot = 0.28, y = (x, z) => 3.15 + z * 0.085, over = [[-10.75, 0.55], [10.75, 0.55], [10.75, -6.85], [-6.35, -6.85], [-6.35, -8.95], [-10.75, -8.95]];
   f.walls(ring, -drop, foot, WHITE);
@@ -145,7 +149,7 @@ function hall(p, f, drop, ground) {
   const y1 = (x) => roof(x) - 0.12;
   for (const e of [...edges(wing), ...edges(room)]) wall(f, e, -1, y1, BROWN);
   const plate = [...EDGE, [15.08, 0], [-20.4, 0], [-20.4, -17], [-3.8, -17], [-3.8, -19.4], [-25.35, -19.4], [-27, 2.23], [-21.7, 2.73]], P = (d) => ([x, z]) => [x, roof(x) + d, z];
-  for (const q of [[0, 1, 2, 3], [0, 3, 8, 9], [8, 3, 4, 7], [7, 4, 5, 6]]) { const c = q.map((i) => plate[i]); f.quad(FELT, ...c.map(P(0.12)), [0, 1, 0]); f.quad(BROWN, ...c.map(P(-0.1)), [0, -1, 0]); }
+  for (const q of [[0, 1, 2, 3], [9, 0, 3, 8], [8, 3, 4, 7], [7, 4, 5, 6]]) { const c = q.map((i) => plate[i]); f.quad(FELT, ...c.map(P(0.12)), [0, 1, 0]); f.quad(BROWN, ...c.map(P(-0.1)), [0, -1, 0]); }
   for (const e of edges(plate)) f.quad(BAND, P(-0.1)(e.a), P(-0.1)(e.b), P(0.12)(e.b), P(0.12)(e.a), [e.n[0], 0, e.n[1]]);
   // To the pitch: glass from the floor up in the middle; west of it boards under a strip of small windows and ochre sheet.
   const out = (t) => at(face, t, 0), high = (t) => roof(out(t)[0]) - 0.25;
@@ -166,8 +170,8 @@ function hall(p, f, drop, ground) {
 }
 
 export default [
-  { name: 'Majvallen, klubbhuset', at: [-1914.7, 2011.2], also: [[-1898.2, 2011.1]], origin: [-1912.95, 2007.25], heading: 155.8, door: [-6, 2.5], build: club, solids: [rect(-8.7, 8, 0, 2.1)] },
-  { name: 'Majvallen, kioskerna', at: [-1908, 1999.5], open: true, origin: [-1912.9, 1969], heading: 78.3, door: [0, 1.5], build: kiosks, solids: [rect(-3.5, 3.2, -1.2, 1.2), rect(GATE[0] - 0.9, GATE[0] + 0.9, GATE[1] - 1, GATE[1] + 1), STORE] },
+  { name: 'Majvallen, klubbhuset', at: [-1914.7, 2011.2], also: [[-1898.2, 2011.1]], origin: [-1912.95, 2007.25], heading: 155.8, door: [-6, 2.5], build: club, solids: [rect(-8.7, 8, 0, 2.1), rect(-8.6, -3.4, 2.1, STAIRS)] },
+  { name: 'Majvallen, kioskerna', at: [-1908, 1999.5], open: true, origin: [-1912.9, 1969], heading: 78.3, door: [0, 1.5], build: kiosks, solids: [rect(-3.5, 3.2, -1.2, 1.2), rect(GATE[0] - 0.9, GATE[0] + 0.9, GATE[1] - 1.45, GATE[1] + 1.1), STORE] },
   { name: 'Majvallen, omklädningshuset', at: [-1722.5, 1942.5], origin: [-1725.95, 1942.9], heading: -79.2, door: [0, 1.2], build: changing, solids: [BOX], fences: [rect(COURT.x0, COURT.x, COURT.z - 0.1, COURT.z + 0.1), rect(COURT.x - 0.1, COURT.x + 0.1, COURT.z0, COURT.z)] },
   { name: 'Majvallen, boulehallen', at: [-1820, 2023], also: [[-1799.5, 2015]], origin: [-1822.65, 2014.65], heading: 195.25, door: [0, 8.5], build: hall, solids: [[...EDGE, [14.93, 0], [-22, 0]], ...MASTS.map(([x, z]) => rect(x - 0.2, x + 0.2, z - 0.2, z + 0.2))] },
 ];

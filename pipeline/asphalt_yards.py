@@ -5,7 +5,7 @@ its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
 Without them the ground between houses and lanes there shows as lawn. Houses, lawns and wide streets are cut out, as car_park_ground.py does.
 """
 import json, pathlib, sys
-from shapely.geometry import Polygon
+from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -127,6 +127,10 @@ YARDS = {
 }
 
 
+# Houses whose outline the game takes away and builds a little farther on: the ground under the outline is asphalt too.
+MOVED = [(-1907.3, 1999.5)]  # Majvallen's store, src/features/landmarks/majvallen.js
+
+
 def outline(rings):
     outer, *holes = [[(x, -z) for x, z in ring] for ring in rings]
     return Polygon(outer, holes)
@@ -139,6 +143,7 @@ def main(out):
     ours = unary_union(list(yards.values())).buffer(0.5)
     near = lambda g: g.intersects(ours)
     blocks = [shape(b["r"]) for b in read("buildings", "buildings") if b.get("c") != "roof"]
+    blocks = [b for b in blocks if not any(b.contains(Point(x, -z)) for x, z in MOVED)]
     blocks += [shape(a["r"]) for a in read("landuse", "landuse") if a["c"] in GREEN]
     blocks += [line(s).buffer(STREETS[s["c"]], cap_style="flat") for s in read("roads", "segments") if s["c"] in STREETS and not s.get("tu") and not s.get("br") and len(s["p"]) >= 4]
     cut = unary_union([b for b in blocks if near(b)])
