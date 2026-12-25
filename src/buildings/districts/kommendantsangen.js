@@ -3,7 +3,7 @@
 import { LAMELLA, STONE } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const CLAY = '#c9774f', RED = '#8a4f47', BROWN = '#6a4a44', YELLOW_BRICK = '#b99a5e';
+const CLAY = '#c9774f', RED = '#8a4f47', BROWN = '#6a4a44', YELLOW_BRICK = '#b99a5e', PALE_BRICK = '#b8aa8c';
 /** Town houses of brick. The seed decides how richly the windows are set: 91 and 100 plain, 104 with arches in two colours. */
 const town = (walls, more) => ({ style: STONE, walls, brick: 1, seed: 91, ...more });
 /** Red brick in two floors, bands of yellow brick between them. */
@@ -19,7 +19,11 @@ export const LOOKS = {
   // Known from the air only: white sheet, plaster guessed; brown sheet over pale yellow yard walls.
   koPaleRoof: { style: STONE, walls: ['#d8d0bd', '#d5cdba', '#cfc9bd'], sheet: '#d3d6d4' }, koBrownRoof: { style: STONE, walls: ['#d3c7a9'], sheet: '#94786c' },
   koBrown: { style: LAMELLA, plain: 1, walls: ['#75635b'], brick: 1, foot: [3.4, '#c3a28f'], roof: 'gabled', sheet: RED }, // Sveagatan 8, seen on Commons: dark brown brick over plaster
-  koPattern: town(['#b5996a'], { seed: 104, sheet: RED }),
+  // In the paler brick of its twin round the corner, Linnégatan 52, which is a model; its two bays with gables are read off the aerial photo.
+  koPattern: town(['#c9bda2'], { seed: 104, sheet: RED, bays: [[-804, -1492, 4.6, 2.6, 1, 1.2], [-793.6, -1490, 5, 2.8, 1, 1.2]] }),
+  // The corner of 1964: roofs from the aerial photo, a flat one of copper with a steep edge and a ridge of orange sheet with a dark hip in the north. Its walls are a guess.
+  koCopper64: { style: LAMELLA, plain: 1, walls: [PALE_BRICK], brick: 1, skirt: [1.5, 2.2, '#a9c6b4', 1], sheet: '#5c8073', stack: 0 },
+  koCorner64: { style: LAMELLA, plain: 1, walls: [PALE_BRICK], brick: 1, roof: 'gabled', ridge: [-0.205, 0.979], hipAt: [-791.4, -1403], pitch: 0.45, sheet: '#b57a56', sheetBy: { col: '#5a5049', at: [[-791.4, 1403]] } },
   koYellow: { style: LAMELLA, plain: 1, walls: ['#ab9166'], brick: 1, foot: [3.3, '#cfc6b0'], roof: 'gabled', sheet: RED },
   koRed13: town(['#8f5c49'], { seed: 100, sheet: RED }),
   koPale: town(['#bda67c', '#b39b70', '#c4b08a', '#b8a47f'], { sheet: [RED, RED, '#9c5a4c'] }),
@@ -44,7 +48,8 @@ const HOUSES = [
   // Block 3: the brick house of 1972. The two old corners are models, src/features/landmarks/vaktposten.js.
   [-760, 1401, 'koBrick72'], [-730, 1380, 'koBrick72'], [-752, 1425, 'koBrown'],
   // Block 4, Karl XII: a house of patterned brick, 1907, then yellow brick over a rendered ground floor, 1925 to 1931.
-  [-797, 1498, 'koPattern'], [-768, 1524, 'koYellow'], [-764, 1541, 'koYellow'], [-761, 1557, 'koYellow'], [-757, 1575, 'koYellow'], [-757, 1599, 'koYellow'],
+  [-797, 1498, 'koPattern'], [-784, 1495.5, 'koCopper64'], [-771, 1501, 'koCorner64'],
+  [-768, 1524, 'koYellow'], [-764, 1541, 'koYellow'], [-761, 1557, 'koYellow'], [-757, 1575, 'koYellow'], [-757, 1599, 'koYellow'],
   [-779, 1609, 'koYellow'],
   // Block 5, Utanverket: red brick of 1913 on the corner, the rest pale facing brick, 1899 to 1924.
   [-738, 1492, 'koRed13'], [-719, 1481, 'koPale'], [-697, 1483, 'koPale'], [-696, 1507, 'koPale'], [-728, 1515, 'koPale'], [-694, 1522, 'koPale'],
