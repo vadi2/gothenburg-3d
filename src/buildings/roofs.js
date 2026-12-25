@@ -44,6 +44,7 @@ export function roofPlanes(shape, { cx, cy, ax, ay, hl, hw }, rise) {
     case 'round': long(s * 2.2); long(s * 0.9, rise * 0.35); long(s * 0.25, rise * 0.75); break;
     case 'dome': long(s * 2.2); ends(s * 2.2); long(s * 0.6, rise * 0.45); ends(s * 0.6, rise * 0.45); break;
     case 'skillion': side(ay, -ax, hw, Math.min(s / 2, 0.3)); break;
+    case 'lean_to': side(ay, -ax, hw, s); break; // one slope as well, as steep as its pitch
     default: long(s); // gabled, saltbox and anything unknown
   }
   return out;
