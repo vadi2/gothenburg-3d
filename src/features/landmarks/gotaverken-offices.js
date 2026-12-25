@@ -78,7 +78,7 @@ function gothia(p, f, drop) {
   for (const i of range(20)) {
     const t = MID + (i - 9.5) * 3.1, middle = Math.abs(t - MID) < 6, open = Math.abs(t - MID) < 3;
     if (open) { field(q, front, PALE, t - 1.05, t + 1.05, 0, 2.3, 0.01); round(q, front, t, 2.3, 1.05, { half: true, frame: PALE, glass: PALE, cross: false }); field(q, front, JOINT, t - 0.85, t + 0.85, 0, 2.3, 0.02); field(q, front, FRAME, t - 0.55, t + 0.55, 0, 2.25, 0.03); field(q, front, HALL_LIT, t - 0.42, t + 0.42, 0.25, 2.1, 0.04); } else arched(q, north, t, middle ? 1.9 : 1.6, 0.6, 2.35, { cols: 3 });
-    for (const [k, y] of ROWS.entries()) win(q, north, t, y, 1.2, 1.2, slim);
+    for (const [k, y] of ROWS.entries()) win(q, north, t, y, 1.2, 1.2, middle && k === 1 ? { ...slim, sill: 0.16 } : slim);
     if (middle) { // the third floor's windows here have a low arched hood and a sill on brackets
       ledge(q, north, WHITE, t - 0.85, t + 0.85, 8.75, 8.87, 0.2);
       const at = (a) => [t + Math.cos(a) * 0.85, 8.87 + Math.sin(a) * 0.32];
@@ -236,7 +236,7 @@ function tornen(p, f, drop) {
   lid(f, T_STAIR, [37.8, -26], 24.6, SILVER);
 
   for (const [i, [a, b, z0, z1, up]] of T_LINK.entries()) {
-    for (const [k, w] of edges(rect(a, b, z0, z1)).entries()) if (k % 2 || up) { curtain(f, w, 0.1, 3.1 + up, 3.1, 1.4, [HALL, HALL_LIT], STEEL, { lit: 0.7, solid: 0, seed: i }); q.grid(w, 0.1, 3.1 + up, 1.4, 2, POST); }
+    for (const [k, w] of edges(rect(a, b, z0, z1)).entries()) if (k % 2 || up) { curtain(f, w, 0.1, 3.1 + up - (k % 2 ? 0 : 0.1), 3.1, 1.4, [HALL, HALL_LIT], STEEL, { lit: 0.7, solid: 0, seed: i }); q.grid(w, 0.1, 3.1 + up, 1.4, 2, POST); }
     f.walls(rect(a, b, z0, z1), -drop, 0.1, PLASTER); f.hip(a, b, z0, z1, 3.1 + up, 4 + up, GREEN, { over: 0.45, end: 0, wall: HALL });
   }
 }
