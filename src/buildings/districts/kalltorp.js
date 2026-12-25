@@ -6,7 +6,8 @@ import { inside, signedArea } from '../shapes.js';
 import { houseAt, settleHouses } from './settle.js';
 import { TOPS } from './kalltorp-tops.js';
 import * as MUNKEBACK from './kalltorp-roofs.js';
-import { CENTRE_ROOF, CORNER_ROOF, DECK, OFFICE_ROOF, SCHOOL_SHOP, STATION_LOW, STATION_ROOF, STORE_NORTH, STORE_ROOF, SUNNY_ROOF, TERRACE_SUN, WHITE_TOP } from './kalltorp-centre.js';
+import * as GREEN from './kalltorp-green-roofs.js';
+import { BOX_ANNEXE, BOX_EAST, BOX_LOW, BOX_WEST, CENTRE_ROOF, CORNER_ROOF, DECK, OFFICE_ROOF, SCHOOL_SHOP, STATION_LOW, STATION_ROOF, STORE_NORTH, STORE_ROOF, SUNNY_ROOF, TERRACE_SUN, WHITE_TOP } from './kalltorp-centre.js';
 
 const SOUTH = [0, -1], WHITES = ['#e9e7df', '#e4e2da', '#ecebe4', '#e0ddd2'], YELLOWS = ['#dcc585', '#e0cc92'];
 const RENDER = 205, BRICK = 124; // of the shader's details: a ground floor of render or of brick
@@ -31,7 +32,15 @@ const BROWN = '#5c4e44', RUST = '#8a5a42', MOSS = '#4c4630';
 const newRoof = (name) => name.startsWith('ROW') ? RUST : name.startsWith('GARDEN') && name !== 'GARDEN_LONG' ? MOSS : BROWN;
 const NEW_ROOFS = Object.fromEntries(Object.entries(MUNKEBACK).map(([name, works]) => [`kall_${name}`, planted(newRoof(name), works)]));
 
+// Two blocks under copper by the stream.
+const copper = (works) => ({ style: LAMELLA, walls: ['#b0725a'], brick: 1, roof: 'flat', cap: '#a9c2b4', felt: '#8fb0a1', ...sunny('#dddbd4'), works });
+const GREEN_ROOFS = Object.fromEntries(Object.entries(GREEN).map(([name, works]) => [`kallCopper_${name}`, copper(works)]));
+
+/** A box of the white villa on Björcksgatan. */
+const box = (works, more) => ({ style: LAMELLA, plain: 1, walls: ['#e6e5e0'], roof: 'flat', cap: '#e2e3df', felt: '#8b8587', noPlant: 1, works, ...more });
+
 export const LOOKS = {
+  ...GREEN_ROOFS, kallCopperLow: copper(), kallBoxFront: box(undefined, { villa: 1 }), kallBoxWest: box(BOX_WEST), kallBoxEast: box(BOX_EAST), kallBoxLow: box(BOX_LOW), kallBoxAnnexe: box(BOX_ANNEXE),
   kallHofWhite: court('#e6e3d9'), kallHofCream: court('#e5dcc3'), kallHofLemon: court('#e8e1bd'), kallHofYellow: court('#dfc489'), kallHofYellowBrick: court('#dfc489', BRICK), kallHofWhiteBrick: court('#e6e3d9', BRICK),
   kallHofGreen: court('#b4bcab'), kallHofBlue: court('#a9b7c0', BRICK), kallHofPeach: court('#dcae8c'), kallHofLilac: court('#cfd0dc', BRICK), kallHofGrey: court('#c5bfb0'),
   kallRowWhite: row('#e6e3d9'), kallRowCream: row('#e5dcc3'), kallRowLemon: row('#e8e1bd'),
@@ -52,7 +61,7 @@ export const LOOKS = {
   kallStore: { ...hall('#c9c8c3'), cap: '#e9e8e4', felt: '#7f929c', works: STORE_ROOF, stretch: [{ to: [0.63, -0.77], from: 0, upto: 1, col: '#a5443c' }] },
   kallOffices: { style: MODERN, walls: ['#e3e1da'], roof: 'flat', cap: '#e9e8e4', felt: '#606c74', works: OFFICE_ROOF },
   kallTorpaYellow: flats(YELLOWS), kallTorpaYellowSouth: flats(YELLOWS, sunny('#e2e1db')), kallTorpaYellowBrown: flats(['#dcc585'], sunny('#7d5040')), kallPeachFlats: flats(['#d9a67c', '#d5a077'], sunny('#e2e1db')),
-  kallCopper: { style: LAMELLA, walls: ['#b0725a'], brick: 1, roof: 'flat', cap: '#a9c2b4', felt: '#8fb0a1', ...sunny('#dddbd4') }, kallGym: hall('#d8cfb8'),
+  kallGym: hall('#d8cfb8'),
   kallPaleSheet: { ...flats(WHITES), sheet: '#bcc6cb' }, // two new houses west of the fire station
   // Flats by Torpaskolan under sheet: dark, white and pale (photo of 2025).
   kallSheet: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled', sheet: '#6f7c86' }, kallSheetWhite: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled', sheet: '#d3d7d8' },
@@ -149,11 +158,14 @@ const HOUSES = [
   [3449, -669, 'kallFlatsBend'], // its corner is hipped; its two ends are gables in the photo and hipped here
   [3792, -1757, 'kallFlats'], [3926, -1573, 'kallFlats'], [3929, -1529, 'kallFlats'], [3885, -1390, 'kallFlats'],
   [3927, -1479, 'kallPeachFlats'], [3946, -1438, 'kallPeachFlats'],
+  // A villa of flat boxes.
+  [3529.8, -874.1, 'kallBoxFront'], [3524.2, -874.9, 'kallBoxWest'], [3530.5, -879.2, 'kallBoxEast'], [3524.8, -880, 'kallBoxLow'], [3527.7, -882.9, 'kallBoxAnnexe'],
   // An angle of flats in white render, four floors.
   [3757, -1487, 'kallFlats'], [3768, -1481, 'kallFlats'], [3768, -1457, 'kallFlats'], [3780, -1476, 'kallFlats'],
   [3842, -1417, 'kallTorpaCream'], [3796, -1421, 'kallTorpaCream'], [3808, -1437, 'kallTorpaCream'], [3819, -1452, 'kallTorpaCream'], [3830, -1468, 'kallTorpaCream'],
   // Two blocks under copper by the stream; four new houses in the south, and two wings of flats with a low part between them.
-  [3843, -1536, 'kallCopper'], [3812, -1543, 'kallCopper'], [3788, -1519, 'kallCopper'], [3799, -1530, 'kallCopper'],
+  [3847.4, -1547.9, 'kallCopper_NORTH_HIGH'], [3851.4, -1546.4, 'kallCopper_NORTH_LOW'], [3831.6, -1520, 'kallCopper_SOUTH_HIGH'], [3834.1, -1518.3, 'kallCopper_SOUTH_LOW'],
+  [3812, -1543, 'kallCopper_MIDDLE'], [3788, -1519, 'kallCopper_WEST'], [3799, -1530, 'kallCopperLow'],
   [3720, -1322, 'kallPaleSheet'], [3750, -1311, 'kallPaleSheet'],
   [3818, -525, 'kallSheet'], [3793, -517, 'kallSheetWhite'], [3833, -500, 'kallSheetWhite'], [3808, -486, 'kallSheet'],
   [3868, -549, 'kallSunny'], [3845, -531, 'kallSedumWing'], [3837, -851, 'kallSchoolHall'], [3891, -425, 'kallSchoolDark'], [3895, -436, 'kallSchoolDark'], [3887, -414, 'kallSchoolDark'],
@@ -185,6 +197,9 @@ const TURNED = [
   [3732, -470], [3721, -509], [3725, -489], [3729, -950], [3788, -947], [3770, -828], [3742, -753], [3616, -774], [3717, -841], [3797, -844], [3664, -776], [3454, -550], [3767, -809],
   [3765, -791], [3774, -864], [3749, -897], [3584, -773], [3504, -598], [3578, -550], [3793, -826], [3592, -549], [3610, -902], [3772, -846], [3790, -790], [3687, -625], [3542, -647], [3792, -808], [3553, -882],
 ];
+const BOXES = new Set(['kallBoxWest', 'kallBoxEast', 'kallBoxLow', 'kallBoxAnnexe']);
+// Doors where paths end at a wall in the photo of 2025: look of the house, [x, z] in metres.
+const PATH_ENDS = { kallCopper_NORTH_LOW: [3856.7, -1540], kallCopper_SOUTH_LOW: [3842, -1514.3] };
 // Flats round a corner: a ridge along each wing.
 const CORNERS = [[3513, -822], [3519, -854], [3694, -948], [3679, -815], [3488, -859], [3551, -856]];
 
@@ -195,6 +210,8 @@ export function settle(buildings, chance) {
     if (here && (b.tops = houseAt(TOPS, b.r[0])?.[2])) b.panes = ''; // what the photo shows; roof windows then only from there and from PANES
     if (here && houseAt(TURNED, b.r[0])) b.rx = 1;
     if (here && houseAt(CORNERS, b.r[0])) b.gables = 'W';
+    if (here && BOXES.has(b.look)) b.doors = []; // the villa of boxes has its doors in the first one
+    if (PATH_ENDS[b.look]) b.doors = PATH_ENDS[b.look];
     if (here && b.c === 'annexe') { b.look = 'kallAnnexe'; n++; continue; }
     const inCourt = b.look?.startsWith('kallHof');
     if (inCourt || b.look === 'kallCentre') b.panes = houseAt(PANES, b.r[0])?.[2] ?? ''; // '': none, not left to chance
