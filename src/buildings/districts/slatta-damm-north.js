@@ -1,5 +1,5 @@
 // The north of Slätta Damm, beyond the edge of the map (pipeline/beyond_edge.py): the slabs, the square houses and the estate north of Scholandersgatan, the school,
-// and the flat-roofed rows west of Björlandavägen. The point houses and zigzag blocks: bjurslatt.js. The terraced homes: gulmarevagen.js.
+// and the flat-roofed rows west of Björlandavägen. The point houses and the first zigzag block: bjurslatt.js; what stands west of x -2600: biskopsgarden.js. The terraced homes: gulmarevagen.js.
 // Roofs, chimneys, solar panels and where the balconies are: the city's aerial photo of 2025. Heights: measured. The red brick, the tiles and the lantern of the
 // pensioners' house: Göteborgs stadsmuseum's conservation programme, part 1, page 352. Assumed, since no photo from the street was found: all other walls.
 import { LAMELLA } from '../styles.js';
@@ -36,7 +36,7 @@ export const LOOKS = {
 
 // The middle of each house, x east and z south in metres.
 const HOUSES = [
-  ...all('northOrange', [[-2238.5, -2588.4], [-2723.8, -2598.2], [-2681.6, -2560.9]]),
+  ...all('northOrange', [[-2238.5, -2588.4]]),
   ...all('northPink', [[-2171.6, -2575.8]]),
   ...all('northCopper', [[-2187.3, -2625.3]]),
   ...all('northStepAcross', [[-2230.3, -2650.6], [-2225.2, -2680.6]]),
@@ -67,8 +67,6 @@ const panes = (...at) => ({ kind: 'pane', w: 0.9, d: 1, at }), panels = (w, d, .
 const TOPS = [
   [-2238.5, -2588.4, [tall(-2250, -2589.3, -2228, -2586.5), panes(-2260.5, -2587.3, -2256, -2586.5, -2253.7, -2586.4, -2241.7, -2586.2, -2232, -2585, -2223.8, -2582.3, -2221.4, -2581.8, -2216.8, -2581.3)]],
   [-2171.6, -2575.8, [tall(-2188, -2578, -2180, -2577.2, -2176, -2577.2, -2169.5, -2575.8, -2165.2, -2575.8, -2160.2, -2574.5, -2152.5, -2573.5), small(-2191.3, -2574.2, -2175.3, -2572.7, -2164.3, -2571.2, -2154.8, -2570)]],
-  [-2723.8, -2598.2, [tall(-2725.6, -2600.8, -2716.3, -2597.3)]],
-  [-2681.6, -2560.9, [tall(-2695, -2566.4, -2686.3, -2564.5, -2680.3, -2562.3, -2666.3, -2557, -2661, -2557.3)]],
   [-2187.3, -2625.3, [tall(-2187.8, -2644, -2186.5, -2640.5, -2184.5, -2638, -2186, -2633.5, -2187.7, -2626.2, -2186.8, -2619, -2189, -2612.2, -2186.5, -2609.5), small(-2183.5, -2628, -2190.2, -2608.5)]],
   [-2225.2, -2680.6, [tall(-2224.3, -2685.5, -2225, -2674.7)]],
   [-2230.3, -2650.6, [tall(-2228.5, -2671, -2229.2, -2659.7, -2229.5, -2655.3, -2230.5, -2649.7, -2230.2, -2644.7, -2230.5, -2640.5, -2231.2, -2629.5)]],

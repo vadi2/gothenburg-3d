@@ -1,5 +1,5 @@
 // Kallebäck's building site: hoarding, heaps of gravel, containers and cabins, the long planted beds on the paving east of it, and what grows in the
-// courtyards behind them and between the terraces in Skår.
+// courtyards behind them, between the terraces in Skår and between the stepped homes in Mölndal.
 // Places off the aerial photo of 2025, heights and colours of the walls guessed. Its ground is in yards/kalleback-site.js, drawn by pitches.js.
 import { BoxGeometry, Color, ConeGeometry, Float32BufferAttribute, IcosahedronGeometry, InstancedMesh, Mesh, MeshLambertMaterial, Object3D } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -9,6 +9,7 @@ import { RING_BEDS, RING_BOXES, RING_PLAY } from '../yards/kalleback-ring.js';
 import { STEP_BEDS } from '../yards/kalleback-steps.js';
 import { BEDS, CABINS, CONTAINERS, HEAPS, SITE } from '../yards/kalleback-site.js';
 import { TERRACE_BEDS } from '../yards/skar-terraces.js';
+import { WORKS_BEDS } from '../yards/works-courts.js';
 
 const BOARDS = '#b3a88f', GRAVEL = ['#7c776b', '#756c5d'], CABIN = '#a9aba6', FELT = '#5d6266', PANE = '#23282c', RUST = '#7a4a35', SOIL = '#5f5143', PLANKS = '#a08a68', LEAVES = ['#55703c', '#647f45'];
 const PIECE = 2.4, HIGH = 2; // m, of the hoarding
@@ -72,7 +73,7 @@ export default {
       const road = ctx.nearestRoad(x, z, 5);
       return !RING_PLAY.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 0.4) && !boxes.some(([a, b]) => Math.hypot(x - a, z - b) < 1.1) && !ctx.blockedAt(x, z) && !(road && road.dist < road.seg.width / 2 + 0.4);
     };
-    for (const beds of [[...RING_BEDS, ...STEP_BEDS], TERRACE_BEDS]) { // two places far apart, each drawn only when it is in sight
+    for (const beds of [[...RING_BEDS, ...STEP_BEDS], TERRACE_BEDS, WORKS_BEDS]) { // three places far apart, each drawn only when it is in sight
       const spots = [];
       for (const [i, bed] of beds.entries()) {
         const xs = bed.map((p) => p[0]), zs = bed.map((p) => p[1]), ring = bed.flat();

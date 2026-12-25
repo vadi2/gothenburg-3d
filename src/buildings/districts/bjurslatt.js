@@ -19,6 +19,9 @@ const row = (off, size, up, col, at, brick) => ({ at, off, size, up, col, brick 
 /** A house on the square: yellow brick over a floor of stone. */
 const onSquare = (...chimneys) => ridged({ plain: 1, walls: ['#b39c6a'], brick: 1, foot: [3.3, '#a8a396'], chimneys });
 
+// The wooden houses of 1948: red dormers of sheet in the middle of both slopes, as in the aerial photo of 2025.
+const wood = { style: WOOD, walls: ['#84483b', '#7f463a'], roof: 'gabled', pitch: 0.55, boxes: { col: '#9f574c', sill: 0.5, wide: 1 } };
+
 export const LOOKS = {
   // The square, 1950 to 1952: yellow brick over a floor of stone with arcades, and a house of nine floors with a hipped roof of green copper.
   bjurWest: onSquare(row(0.2, [0.7, 0.4], 0.9, '#8f8b84', [0.05, 0.28, 0.49, 0.71, 0.9])),
@@ -28,7 +31,7 @@ export const LOOKS = {
   bjurTower: { style: LAMELLA, plain: 1, walls: ['#b39c6a'], brick: 1, roof: 'hipped', pitch: 0.55, sheet: ['#7fae9b'] },
   bjurYard: { ...TILE, style: LAMELLA, walls: ['#d9cba2', '#dcd2b4'], pitch: 0.5 }, // three floors round open yards
   bjurSlab: { style: LAMELLA, walls: ['#ddd4bc', '#d8cda9', '#e0dbcb'], foot: PLINTH, ...TILE, pitch: 0.5 },
-  bjurZigzag: { style: LAMELLA, plain: 1, walls: ['#ddd4bc', '#d8cda9', '#e0dbcb'], foot: PLINTH, ...TILE, pitch: 0.5, balcony: { cols: ['#d5d2c6'], every: 4, from: 0, to: [0.7, -0.7] } },
+  bjurZigzag: { style: LAMELLA, plain: 1, brick: 1, walls: ['#b98f7c'], felt: '#b8694f', foot: PLINTH, ...TILE, pitch: 0.5, balcony: { cols: ['#d5d2c6'], every: 4, from: 0, to: [0.7, -0.7] } },
   // Arvid Lindmansgatan 2 and 4: one long balcony on each floor for every stairwell (their roofs of glass are left out), three wide caps of sheet south of the ridge of the first; the second got new tiles.
   bjurLong: ridged({ walls: ['#ddd4bc'], foot: PLINTH, balcony: balconies('#d5d2c6', [0.09, 0.14, 0.2, 0.44, 0.5, 0.56, 0.75, 0.81, 0.86], { wide: 1 }), chimneys: [row(-0.1, [2.1, 0.45], 0.7, '#b9c4c0', [0.17, 0.5, 0.83])] }),
   bjurLong2: ridged({ walls: ['#d8cda9'], foot: PLINTH, balcony: balconies('#d5d2c6', [0.09, 0.2, 0.42, 0.53, 0.75, 0.86]), chimneys: [row(-0.12, [0.45, 0.4], 0.9, RED, [0.25, 0.76, 0.8], 1), row(-0.3, [0.3, 0.3], 0.8, '#5b5450', [0.88])] }),
@@ -63,7 +66,8 @@ export const LOOKS = {
   bjurDormers: ridged({ plain: 1, walls: ['#d8cba6'], pitch: 0.75, boxes: { col: '#d6ccb8', sill: 0.8, at: [0.2, 0.35, 0.5, 0.65, 0.81], wide: 1 }, chimneys: [row(0.15, [0.6, 0.6], 0.8, PALE, [0.28, 0.73])] }),
   bjurCare: { style: LAMELLA, fresh: 1, walls: ['#dfe0dc'], roof: 'gabled', pitch: 0.35, sheet: SLATE },
   // Ten flats of wood in two floors, 1948: upright boards with cover strips, tiles.
-  bjurWood: { style: WOOD, walls: ['#84483b', '#7f463a'], roof: 'gabled', pitch: 0.55 },
+  bjurWood: { ...wood, boxes: { ...wood.boxes, at: [0.3, 0.39, 0.61, 0.7] } },
+  bjurWoodShort: { ...wood, boxes: { ...wood.boxes, at: [0.43, 0.56] } },
 };
 
 // A point inside each house (metres east and north), its look, its height in metres where the map's is not used.
@@ -78,8 +82,8 @@ const HOUSES = [
   [-2474, 2322, 'bjurWood'], // Gamla Björlandavägen 111A
   [-2506, 2337, 'bjurWood'], // Gamla Björlandavägen 113A
   [-2537, 2350, 'bjurWood'], // Gamla Björlandavägen 115A
-  [-2599, 2389, 'bjurWood'], // Gamla Björlandavägen 119A
-  [-2567, 2371, 'bjurWood'], // Gamla Björlandavägen 117A
+  [-2599, 2389, 'bjurWoodShort'], // Gamla Björlandavägen 119A
+  [-2567, 2371, 'bjurWoodShort'], // Gamla Björlandavägen 117A
   [-2133, 2368, 'malmoHouse'], [-2096, 2362, 'malmoHouse'], // Arvid Lindmansgatan 10A
   [-2199, 2373, 'stockholmHouse'], // Arvid Lindmansgatan 12A
   [-2278, 2381, 'gothenburgHouse'], // Arvid Lindmansgatan 14A
@@ -88,7 +92,7 @@ const HOUSES = [
   [-2354, 2389, 'bjurLoft'], // Klövervallsgatan 3A
   [-2522, 2462, 'bjurLofts'], // Arvid Lindmansgatan 20A
   [-2459, 2472, 'bjurSlab'], // Arvid Lindmansgatan 17A
-  [-2592.5, 2548, 'bjurZigzag'], [-2652.5, 2596, 'bjurZigzag'], [-2708.7, 2647, 'bjurZigzag'], [-2732.5, 2693, 'bjurZigzag'], // zigzag blocks beyond the edge of the map
+  [-2592.5, 2548, 'bjurZigzag'], // beyond the edge of the map; the three behind it are in biskopsgarden.js
   [-2446, 2533, 'bjurSlab'], [-2480, 2516, 'bjurSlab'], [-2520, 2500, 'bjurSlab'], // Arvid Lindmansgatan 19
   [-2240, 2552, 'bjurPoint'], [-2201, 2545, 'bjurPoint'],
   [-2053, 2517, 'bjurPoint'], // Scholandersgatan 2

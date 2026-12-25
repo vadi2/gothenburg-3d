@@ -5,6 +5,7 @@ import { inside } from '../shapes.js';
 const NEAR = 0.8; // m between a mapped door and the wall
 const SHORT = 5; // m of wall: a shorter one often has no room for a door. A house whose doors all are in such walls keeps the ones it had.
 const NO_HOUSE = new Set(['garage', 'shed', 'service']); // these have doors or openings of their own kind
+const STAIRWELLS = new Set(['ltDark', 'ltDarkSolar']); // slabs with a door in every stairwell, of which the map knows only those in one end
 // [x, z] on a wall. Guesses, because nobody has mapped these: in the middle of the wall towards the street or the path, which the city's aerial photo of 2025 shows.
 const BY_HAND = [
   [848.7, 2007.0], [1158.4, 1967.2], [1169.6, 1986.0], // Gibraltargatan and Meijerbergsgatan
@@ -12,6 +13,8 @@ const BY_HAND = [
   [551.6, 1800.2], [575.5, 1787.3], [627.8, 1770.2], // physics and the low wing behind it
   [621.1, 2266.7], [662.1, 2362.2], // the glazed passage through the school of architecture
   [1130.1, 2271.5], [1126.5, 2258.5], // the pavilions by the roundabout on Eklandagatan
+  [349.1, 1507.2], // the fish shop at Kapellplatsen, under its awning
+  [614.4, 2558.2], // the care home on Doktor Allards gata, towards the turning place
   [-491.5, 2585.4], [-576.6, 2770.5], [-769.3, 2415.7], [-352.1, 2545.5], // Sahlgrenska: the first by the canopy towards the street, the others where the game had them, now on the ground
 ];
 
@@ -22,20 +25,25 @@ export function settle(buildings) {
   for (let i = 0; i < doors.length; i += 2) { west = Math.min(west, doors[i]); east = Math.max(east, doors[i]); north = Math.min(north, doors[i + 1]); south = Math.max(south, doors[i + 1]); }
   const reach = 200; // no house is longer than that
   const near = buildings.filter((b) => { const x = b.r[0][0] / 10, z = -b.r[0][1] / 10; return !b.mh && b.c !== 'roof' && x > west - reach && x < east + reach && z > north - reach && z < south + reach; });
+  const BESIDE = NEAR * 20, boxes = near.map((b) => { // dm: only the few houses beside a door are looked at closely
+    const x = b.r[0].filter((_, i) => i % 2 === 0), y = b.r[0].filter((_, i) => i % 2);
+    return [Math.min(...x) - BESIDE, Math.max(...x) + BESIDE, Math.min(...y) - BESIDE, Math.max(...y) + BESIDE];
+  });
   const own = new Map(), room = new Map(); // for each house: its doors, and the longest wall that has one
   for (let i = 0; i < doors.length; i += 2) {
     const x = doors[i] * 10, y = -doors[i + 1] * 10;
+    const beside = near.filter((_, k) => x > boxes[k][0] && x < boxes[k][1] && y > boxes[k][2] && y < boxes[k][3]);
     let best = null, house = null;
-    for (const b of near) for (const r of b.r) {
+    for (const b of beside) for (const r of b.r) {
       const w = wallAt(r, x, y);
       if (w && (!best || w.far < best.far)) { best = w; house = b; }
     }
     // Houses stand on both sides of the wall: a door from one into the other, which nobody sees.
-    if (!best || [-1, 1].every((side) => near.some((b) => holds(b, best.x + best.nx * side * NEAR * 10, best.y + best.ny * side * NEAR * 10)))) continue;
+    if (!best || [-1, 1].every((side) => beside.some((b) => holds(b, best.x + best.nx * side * NEAR * 10, best.y + best.ny * side * NEAR * 10)))) continue;
     own.set(house, [...(own.get(house) ?? []), doors[i], doors[i + 1]]);
     room.set(house, Math.max(room.get(house) ?? 0, best.L));
   }
-  for (const [b, list] of own) if (!NO_HOUSE.has(b.c) && room.get(b) >= SHORT) b.doors = list;
+  for (const [b, list] of own) if (!NO_HOUSE.has(b.c) && !STAIRWELLS.has(b.look) && room.get(b) >= SHORT) b.doors = list;
   return 0; // it sets no looks
 }
 
