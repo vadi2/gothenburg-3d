@@ -369,7 +369,8 @@ export const PAINTINGS = [
   // The gable towards the car park, up to the white band; left of it, where the wall stays bare, the real house has an open gallery.
   { name: 'Kålltorp', house: [30285, 10123], path: [[3028.5, -1012.3], [3017.7, -1007.9]], shape: [[2.6, 0.2], [11.6, 0.2], [11.6, 6.55], [2.6, 6.55]], size: [9, 6.35], sharp: 90, draw: cranes },
   // The south end of the workshops in src/features/landmarks/harlanda-prison.js, over and between four glazed doors.
-  { name: 'Kåken', path: [[2993.98, -1048.86], [3006.62, -1053.87]], shape: [[0.02, -0.35], [13.58, -0.35], [13.58, 7.15], [0.02, 7.15]], size: [13.56, 7.5], sharp: 76, draw: (g, r) => { g.translate(0, 0.35); seabed(g, r); } },
+  // `out`: its stone foot stands 8 cm out, and nearer to that the two flicker.
+  { name: 'Kåken', path: [[2993.98, -1048.86], [3006.62, -1053.87]], shape: [[0.02, -0.35], [13.58, -0.35], [13.58, 7.15], [0.02, 7.15]], size: [13.56, 7.5], out: 0.13, sharp: 76, draw: (g, r) => { g.translate(0, 0.35); seabed(g, r); } },
   // On the long side towards Kungsportsplatsen, at its west corner: the photo looks up Östra Hamngatan past the wall's left edge, so it is not the end wall.
   { name: 'Östra Hamngatan', house: [1552, -2861], path: [[155.2, 286.1], [222.3, 266.5]], shape: [[0.02, 4.6], [7.72, 4.6], [7.72, 16.25], [0.02, 16.25]], size: [7.7, 11.65], sharp: 76, draw: (g, r) => { g.translate(-0.15, -0.25); g.scale(0.91, 0.91); ship(g, r); } },
   // On the white wall of src/features/landmarks/valhalla-ip.js: its line EAST from the other end, 5 cm clear of its face (half its thickness is 0.12 m). Move them together.
