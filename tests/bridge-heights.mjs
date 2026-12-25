@@ -77,13 +77,18 @@ for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
   const y = deckAt('motorway', x, z);
   check(`the ramp south of Örgrytemotet is up on its bridge at (${x}, ${z})`, y !== null && y > 8.5, y === null ? 'no deck' : `${y.toFixed(1)} m, the ground ${heightAt(x, z).toFixed(1)} m`);
 }
+/** How high the paths of class c are above the ground within 8 m of (x, z). */
+const lifted = (c, x, z) => Math.max(0, ...decks.filter((d) => d.s.c === c).flatMap((d) => d.pts).filter((p) => Math.hypot(p.x - x, p.z - z) < 8).map((p) => p.h));
+{ // From the top of the ramp in the ground to the other bank, without falling to the water in between.
+  const z = [-2210, -2220, -2230, -2240, -2250, -2260, -2270, -2280], y = z.map((v) => deckAt('secondary', 2443 - (v + 2210) * 0.16, v) ?? NaN);
+  check('Gamlestadsvägen comes down evenly over the canal', y[0] > 4 && y.every((v, i) => !i || (y[i - 1] - v > 0.2 && y[i - 1] - v < 0.7)), `${y.map((v) => v.toFixed(1)).join(', ')} m`);
+  check('and the pavement beside its ramp gets no deck of its own', deckAt('footway', 2448, -2203) === null, `${lifted('footway', 2448, -2203).toFixed(1)} m above the ground`);
+}
 {
   const y = deckAt('service', 201, -396);
   check('no lane 1.5 m above the streets where there is no room for a bridge, at Hisingsbron', y === null || y - heightAt(201, -396) > 4.4, y === null ? 'no deck' : `${y.toFixed(1)} m`);
 }
 // Paths over low decks: up to them and down again, but an underpass stays one, and no ramp becomes a wall.
-/** How high the paths of class c are above the ground within 8 m of (x, z). */
-const lifted = (c, x, z) => Math.max(0, ...decks.filter((d) => d.s.c === c).flatMap((d) => d.pts).filter((p) => Math.hypot(p.x - x, p.z - z) < 8).map((p) => p.h));
 for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['footway', 2474, -2349, 'under the road'], ['footway', 246.6, 1839.6, 'beside Holtermansgatan']]) {
   const h = lifted(c, x, z);
   check(`the ${c} at (${x}, ${z}) stays on the ground ${what}`, h < 0.5, `${h.toFixed(1)} m above it`);

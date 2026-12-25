@@ -323,6 +323,7 @@ function fromRamps(decks, shore, ground) {
     const from = wet[0].s, to = wet[wet.length - 1].s, best = (list) => list.reduce((a, b) => (b.y > a.y + 0.02 * (Math.abs(b.s - (from + to) / 2) - Math.abs(a.s - (from + to) / 2)) ? b : a), list[0]); // of two as high the nearer one
     const a = best(pts.filter((p) => p.s < from && p.s > from - RAMP.near).reverse()), b = best(pts.filter((p) => p.s > to && p.s < to + RAMP.near));
     if (!a || !b || Math.max(a.y, b.y) < CANAL.top + RAMP.high) continue;
+    d.ramp = true;
     d.line = (x, z) => {
       let near = Infinity, y = 0;
       for (const p of pts) { const e = (p.x - x) ** 2 + (p.z - z) ** 2; if (e < near) { near = e; y = p.s > a.s && p.s < b.s ? a.y + ((b.y - a.y) * (p.s - a.s)) / (b.s - a.s) : -Infinity; } }
