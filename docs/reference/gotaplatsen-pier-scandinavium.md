@@ -21,7 +21,7 @@ Photos [gotaplatsen-snow], December 2021, dusk; [poseidon-low], against the sun.
 - **Lines of light**: under the museum's cornice, along the edge of each flight of stairs and along the front of the low granite walls on both sides. In the game two street lamps.
 - **Poseidon is lit in green** from the bowl, the water with it.
 - **To the right of the museum a lower brick hall with the same round arches**, lit inside as well, faces the square. In the game that wall is blank.
-- The sky at that hour is a clear, even blue `#387aaf`; in the game grey-violet cloud.
+- The sky at that hour is a clear, even blue `#387aaf`; in the game blue too since T18's round 44, with clouds.
 - **Poseidon by day**: against the sun the bronze is dark brown to black, green only in folds. In the game an even pale green, like painted plaster. Water falls from the raised shell in many thin strings and makes a mist; the game has a few thin lines.
 - Winter only: spruces with warm white lights in groups round the bowl, snow with grey tracks on the road.
 
