@@ -4,7 +4,7 @@
 // that is nearly one that exists (setTiem); too many arguments to a function of ours; a name that hides the function one means to call; typeof x === 'nubmer'; ctx.load() and
 // new URL() of a file that isn't there.
 // It doesn't find: wrong values and missing arguments, misspelled options ({ roughnes: 1 }), wrong names shorter than 6 letters, wrong names that exist somewhere else or
-// resemble nothing, a property set with one letter for another (stats.horses may be right), too many arguments to three.js. Imports that three.js doesn't have stop `npm run build`.
+// resemble nothing, a property set with one letter for another or with one s more (stats.horses may be right) or on a short, common name of a variable, too many arguments to three.js. Imports that three.js doesn't have stop `npm run build`.
 // Usage: node tests/types.mjs
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -51,6 +51,7 @@ function isGiven(n) {
 }
 for (const [file, source] of sources) {
   const inGame = /^(src|public\/language)\//.test(short(file)), top = new Map(), inside = new Set(), uses = [];
+  const readWhole = (owner) => whole.add(owner).add(`${file} ${owner}`);
   const visit = (n) => {
     const { kind, name, parent } = n;
     if (kind === K.PropertyAccessExpression && nameOf(n.expression) !== 'dataset') { // which html and styles use too
@@ -59,10 +60,10 @@ for (const [file, source] of sources) {
         if (/^(window|self|globalThis)$/.test(n.expression.text)) onWindow.add(name.text);
         if (inGame) sets.push([file, name, nameOf(n.expression), parent.right]);
       } else if (inGame) reads.push([file, name]);
-    } else if (kind === K.ElementAccessExpression) whole.add(nameOf(n.expression)); // LOOKS[k] reads them all
+    } else if (kind === K.ElementAccessExpression) readWhole(nameOf(n.expression)); // LOOKS[k] reads them all
     else if (kind === K.CallExpression || kind === K.NewExpression) {
       const [arg] = n.arguments ?? [], to = arg?.kind === K.StringLiteral && resolve(dirname(file), arg.text);
-      if (arg && /^(Object\.(keys|values|entries|assign)|JSON\.stringify|console\.\w+|.*\.postMessage|postMessage)$/.test(n.expression.getText())) whole.add(nameOf(arg));
+      if (arg && /^(Object\.(keys|values|entries|assign)|JSON\.stringify|console\.\w+|.*\.postMessage|postMessage)$/.test(n.expression.getText())) readWhole(nameOf(arg));
       if (inGame && n.expression.expression?.text === 'ctx') calls.push([file, n]);
       if (inGame && to && nameOf(n.expression) === 'URL' && /^\..*\.m?js$/.test(arg.text) && n.arguments[1]?.getText() === 'import.meta.url' && !existsSync(to)) fault(file, arg.getStart(), `there is no file ${short(to)}`);
       if (inGame && to && n.expression.getText() === 'ctx.load' && !['json', 'bin'].some((end) => existsSync(`public/data/${arg.text}.${end}`))) fault(file, arg.getStart(), `there is no layer public/data/${arg.text}.json`);
@@ -88,7 +89,7 @@ const foreign = new Set(), usual = new Set(), three = new Set(['build/three.core
 for (const { text } of sources.values()) for (const [, file] of text.matchAll(/'three\/((?:addons|examples|src)\/[^']+)'/g)) three.add(file.replace('addons/', 'examples/jsm/'));
 for (const text of [...all.filter((f) => f.endsWith('.d.ts')).map((f) => program.getSourceFile(f).text), ...[...three].map((f) => readFileSync(resolve('node_modules/three', f), 'utf8'))]) {
   const code = text.replace(/\/\*[^]*?\*\//g, '');
-  words(code, foreign); words(code, usual, /(?<=\.)[a-z]\w*|(?<![\w$])[a-z]\w*(?=\??[(:<])/g);
+  words(code, foreign); words(code, usual, /(?<=\.)[a-z]\w*|(?<![\w$])[a-z]\w*(?=\??[(:<])|(?<=\bclass )[A-Z]\w*/g);
 }
 
 // ---------- The compiler's errors
@@ -130,7 +131,7 @@ for (const { fileName: file, code, pos, text, messageChain = [] } of program.get
     continue;
   } else if (code === 2349) {
     const hidden = tops.get(file).get(n.text), where = hidden && declared(n), type = /Type '(Number|String|\{.*\}|.*\[\])' has no call/.exec(JSON.stringify(messageChain))?.[1];
-    if (type && where && where !== hidden && (/Import/.test(K[hidden.kind]) || ts.isFunctionLike(hidden.initializer ?? hidden))) fault(file, pos, `\`${n.text}\` is not the function here: line ${lineOf(whole, where.getStart())} hides it`);
+    if (type && where && where !== hidden && (/Import/.test(K[hidden.kind]) || ts.isFunctionLike(hidden.initializer ?? hidden))) fault(file, pos, `\`${n.text}\` is not the function here: a parameter or variable of the same name in line ${lineOf(whole, where.getStart())} hides it`);
     continue;
   }
   fault(file, pos, short(text));
@@ -169,7 +170,8 @@ function near(name, names, most = name.length < 8 ? 1 : 2) {
   for (let far = 1; name.length > 5 && far <= most; far++) for (const other of names) if (Math.abs(other.length - name.length) <= far && other !== name && distance(name, other) <= far && (far === 1 || !(longer(name, other) || longer(other, name)))) return other;
 }
 /** Do they differ by an s at the end, or by one letter for another? Then both are more likely real words. */
-const isWord = (a, b) => `${a}s` === b || a === `${b}s` || (a.length === b.length && [...a].sort().join('') !== [...b].sort().join(''));
+const isPlural = (a, b) => (`${a}s` === b || a === `${b}s`) && !/ss$/.test(a + b.slice(a.length)); // but roughnes isn't one
+const isOther = (a, b) => a.length === b.length && [...a].sort().join('') !== [...b].sort().join(''); // one letter for another, as in gantries and pantries
 for (const file of readdirSync('public/data')) if (file.endsWith('.json')) words(readFileSync(resolve('public/data', file), 'utf8'), known, /(?<=")[\w$]+(?="\s*:)/g);
 const read = new Set(reads.map(([, name]) => name.text)), seen = new Set();
 for (const file of readdirSync('tests', { recursive: true })) if (file.endsWith('.mjs') && file !== 'types.mjs') words(readFileSync(resolve('tests', file), 'utf8'), seen);
@@ -180,8 +182,8 @@ for (const [file, name] of reads) if (![known, said, foreign].some((set) => set.
 }
 for (const [file, name, owner, value] of sets) if (![read, said, foreign, seen].some((set) => set.has(name.text))) {
   const other = near(name.text, wanted, 1), flag = /^(true|false)$/.test(value?.getText());
-  // castShadows = true is castShadow. But stats.lights = 3 is not a misspelled light, and stats.horses = 3 no misspelled houses
-  if (other && (flag || (!whole.has(owner) && !isWord(name.text, other)))) fault(file, name.getStart(), `nobody reads the property \`${name.text}\`. Did you mean \`${other}\`?`);
+  // LOOKS[k] anywhere may read what another file puts into LOOKS; for true and false only the same file counts. castShadows = true is castShadow. But stats.lights = 3 is not a misspelled light, and stats.horses = 3 no misspelled houses
+  if (other && !whole.has(flag ? `${file} ${owner}` : owner) && (flag ? !isOther(name.text, other) || name.text.length >= 8 : !isPlural(name.text, other) && !isOther(name.text, other))) fault(file, name.getStart(), `nobody reads the property \`${name.text}\`. Did you mean \`${other}\`?`);
 }
 
 api.close();
