@@ -5,7 +5,7 @@ Usage: python3 -I pipeline/far_houses.py [RAW_DIR] [DATA_DIR]   (defaults: data-
 beyond_edge.py stops at x 4640 and z -1910, and the height grid of the city ends at x 4784: houses farther out cannot stand in buildings.json, so these are built once outskirts.js has brought its hills.
 Everything else is as for the houses west of there, see beyond_edge.py: outlines from Overture Maps, eaves off the city's base map, colours off its photo of 2025.
 A wide house whose roofs lie more than 3 m apart, as at the hospital, is cut along the roof outlines of the base map.
-Garages, sheds, annexes and what else Overture Maps lacks come off the base map as well, see small().
+Garages, sheds, annexes and what else Overture Maps lacks come off the base map as well, in the area "far", see small().
 One house a line: r, h, c, e, g, ro as in buildings.json, k the colour of the roof, d the way the doors of a garage face, towards its street, and that of a shed against a house, away from it (0 to 7, eighths of a turn from east over north).
 A home in a row of Robertshöjd or Sörensens gata has t, its place in the row from left to right seen from its front, and d for the way that front looks, see homes().
 """
@@ -24,7 +24,7 @@ from build_city import ORIGIN
 
 AREAS = {"far": (4640, 300, 5800, 1910), "north": (3760, 1910, 4640, 2360)}  # m east and north: west, south, east, north. The second joins the "east" of beyond_edge.py
 GROUND = {"WEST": 151600, "EAST": 154400}  # EPSG:3007
-LEAST = 60  # m2: smaller ones are sheds, which small() takes off the base map
+LEAST = 60  # m2: smaller ones are sheds, which small() takes off the base map in "far"
 COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along the edge of the map; all but a few have a ridge, whatever the colour of their roofs
 WIDE, PART, STEP = 1500, 200, 3  # m2: houses that may be cut, and the smallest part; m between the roofs of two parts
 APART = {(4846.9, -786.7): 100}  # x, z and smallest part, m2: cut whatever the heights, because the photo shows another roof on each: the school, with a wing under tiles between two flat ones
@@ -33,7 +33,7 @@ GONE = [(4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (
         (5066.2, -542.9), (5066, -544.6),  # the water tower: src/features/bjorkekarr-tower.js
         (4641.2, -824.6), (4660, -794.6),  # buildings.json has these
         (5156, -1455.7), (4745.2, -867), (4833.2, -895.5), (4973.9, -1424.6), (4990.8, -1338.7), (5062.6, -1869),  # "roofs" of the base map that the photo does not show: a car park, a fringe, spots under trees and in a flower bed
-        (4714.5, -681.8), (5320.9, -1466.7), (5334.3, -1502.4), (5413.8, -1386.3), (5579.1, -1322.4), (5594.4, -1323.4), (5732.6, -966.2)]  # ... and pieces of balconies, bays and a ridge
+        (4714.5, -681.8), (5320.9, -1466.7), (5334.3, -1502.4), (5413.8, -1386.3), (5579.1, -1322.4), (5594.4, -1323.4), (5732.6, -966.2), (5655.6, -994.8)]  # ... and pieces of balconies, bays and a ridge, and two sheds as one that the look of the homes has
 
 ADDED = [[[50035, 14678, 50036, 14586, 50453, 14586, 50450, 14678]],  # outlines as in the file: in the photo, but not in the map; the long low house north of the children's hospital
          [[51119, 13117, 51119, 13001, 51188, 13001, 51184, 12715, 51438, 12711, 51438, 12687, 51552, 12685, 51557, 13112], [51303, 12998, 51441, 12998, 51439, 12824, 51301, 12826]],  # the one round a yard south-east of it, off the base map
@@ -44,6 +44,7 @@ ROWS = {7: [(5573.4, -955.4), (5599.7, -939.1), (5555.7, -899), (5585.9, -881), 
         3: [(5619.6, -927.4), (5605.6, -869.5), (5549.1, -802.6), (5596.9, -773.9), (5531.9, -746.1), (5646.4, -744.2), (5580.2, -717.3), (5629.7, -687.9), (5505.1, -660.1), (5562.3, -627.4), (5610.2, -598.6)],
         1: [(5741.2, -1070), (5710.6, -1054.6), (5680.1, -1038.8), (5652.1, -1022.5), (5638.1, -996.2)]}  # x, z: the 29 rows of Robertshöjd by the way their fronts look, eighths of a turn from east over north: where the sheds are
 LONG = {1: [(4805.9, -658.6)], 5: [(4929.9, -687.7)], 2: [(4894.5, -599.4)]}  # and the three at Sörensens gata, whose fronts look to the garages by the street
+FRONTS = {p: way for rows in (ROWS, LONG) for way, places in rows.items() for p in places}
 END, HOME, EVEN = 7.8, 5.6, 6.9  # m: how wide the homes at the ends of a row of Robertshöjd are, and the six between them, by their chimneys and the steps in the roof; and about how wide all are at Sörensens gata, by the garages
 HUT, SLIM = 8, 2.2  # m2 and m: the smallest roof of the base map that becomes a house of its own, and how wide it is at least
 BESIDE, ROOM = 0.4, 25  # m: a roof that near to a house is an annexe of it; m2: or a shed against its wall, if it is smaller than this
@@ -105,19 +106,15 @@ def exact(shapes, corners, tree):
 
 def homes(b):
     """The homes of one of the ROWS, eight of them, or of the LONG ones, or the house as it is."""
-    d, long = next(((way, rows is LONG) for rows in (ROWS, LONG) for way, places in rows.items() if named(b, places)), (None, False))
-    if d is None:
+    place = named(b, FRONTS)
+    if place is None:
         return [b]
-    front, best = np.array([np.cos(d * np.pi / 4), np.sin(d * np.pi / 4)]), None
+    d = FRONTS[place]
+    front = np.array([np.cos(d * np.pi / 4), np.sin(d * np.pi / 4)])
     p = np.array(edge.outline(b).minimum_rotated_rectangle.exterior.coords[:4])
-    for i in range(4):  # the side that looks the way of the front, from left to right
-        q = np.roll(p, -i, axis=0)
-        along = q[1] - q[0]
-        score = float(np.dot(front, [along[1], -along[0]]))
-        if best is None or score > best[0]:
-            best = score, q
-    a, z, y, c = best[1]  # left and right end of the front, right and left end of the back
-    if long:
+    # the side that looks away from the front: its left and right end for one who sees the front, then the right and left end of the front
+    a, z, y, c = max((np.roll(p, -i, axis=0) for i in range(4)), key=lambda q: float(np.dot(front, [q[1][1] - q[0][1], q[0][0] - q[1][0]])))
+    if place in LONG.get(d, []):
         cuts = np.linspace(0, 1, round(float(np.hypot(*(z - a))) / EVEN) + 1).tolist()
     else:
         cuts = [0, *((END + HOME * i) / (END * 2 + HOME * 6) for i in range(7)), 1]

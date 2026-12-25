@@ -1,4 +1,4 @@
-// Stabbegatan, the estate south of it, Robertshöjd, Spåntorget and the hospital, x 4640 to 5560, and Björkekärr's northern end, z -1900 to -2120, beyond the edge of the map: the houses of public/data/far-houses.json that have a look of their own (T56). src/features/eastern-estates.js builds them.
+// Stabbegatan, the estate south of it, Robertshöjd, Spåntorget and the hospital, x 4640 to 5800, and Björkekärr's northern end, z -1900 to -2120, beyond the edge of the map: the houses of public/data/far-houses.json that have a look of their own (T56). src/features/eastern-estates.js builds them.
 // Shapes, roofs and their colours, balconies and the sides they are on are read off the city's aerial photo of 2025 (CC0); brick and render where a wall shows in it, else a guess. docs/reference/kalltorp.md, "Stabbegatan, Robertshöjd".
 import { signedArea } from '../shapes.js';
 import { PALETTE, SHED_WALLS } from '../colours.js';
@@ -201,7 +201,7 @@ function rowHome(d, t) {
 }
 /**
  * The rows and pairs at Sörensens gata, Sågställaregatan and Bandsågsgatan (H. Hultén, begun in 1956): pale upright boards, plain white frames, tiles, a small chimney for each home; garages in dark level boards with white doors.
- * All this as in the museum's photo and text, which are black and white: the colours are a guess, and so is where each window is. A small porch under tiles stands beside most garages in the photo from above.
+ * All this as in the museum's photo and text, which are black and white: the colours are a guess, and so is where each window is. A small tiled roof stands before the doors, as in the photo from above; it covers the door and a glazed corner.
  */
 const PALE = ['#e4dfcf', '#dccfa8', '#d5d9d6', '#e6e3da', '#c9d0c6'], TILED = '#a8654a', CHIMNEY = '#8d5244';
 const wooden = (wall, more) => ({ style: WOOD, walls: [wall], gable: wall, roof: 'gabled', pitch: 0.5, sober: 1, stack: 0, ...more });
@@ -209,7 +209,7 @@ const chimney = (at) => [{ at, off: 0, size: [0.4, 0.32], up: 0.8, col: CHIMNEY 
 function boardHome(d, t) {
   const wall = PALE[(t * 3 + (t >> 2) + d) % PALE.length], a = (d * Math.PI) / 4, to = [Math.cos(a), Math.sin(a)];
   const boards = { board: wall, raised: 1, u: 0, w: 6.9, y: [0.2, 5.15] }; // a blind wall is smooth
-  const front = [boards, { box: wall, roof: TILED, u: 0.5, w: 1.9, h: 2.4, deep: 1.5, door: '#6b4a35' }, pane(2, 3.4, 1.5, DOWN), pane(2, 0.9, 1.2, UP), pane(2, 4.4, 1.2, UP)];
+  const front = [boards, { door: '#6b4a35', u: 0.75, w: 0.95, over: 1 }, { box: wall, roof: TILED, u: 1.95, w: 1, h: 2.4, deep: 1.3, win: 1, y: [0.9, 2.05], canopy: 1.4 }, pane(2, 3.4, 1.5, DOWN), pane(2, 0.9, 1.2, UP), pane(2, 4.4, 1.2, UP)];
   const back = [boards, pane(3, 0.7, 2.4, [0.6, 2.15]), { door: TRIM, u: 3.8, w: 0.9, glass: 1 }, pane(1, 5.4, 0.8, DOWN), pane(2, 0.9, 1.4, UP), pane(2, 4.2, 1.4, UP)];
   return wooden(wall, { blind: 1, ridge: [-to[1], to[0]], chimneys: chimney([0.75]), terrace: { unit: 6.9, white: TRIM, alike: 1, fronts: [{ to, parts: front }, { to: to.map((c) => -c), parts: back }] } });
 }
@@ -225,16 +225,17 @@ function byPlace(b, x, z) {
   const sorensen = x > SORENSEN[0] && x < SORENSEN[2] && z > SORENSEN[1] && z < SORENSEN[3];
   if (b.t !== undefined) return sorensen ? boardName(b.d, b.t) : rowName(b.d, b.t);
   if (sorensen && b.c === 'garage' && b.d !== undefined) return `eastEstateGarage${b.d}`;
-  if (sorensen && b.c === 'terrace') return `eastEstatePair${Math.abs(Math.round(x + z)) % PALE.length}`;
+  if (sorensen && b.c === 'terrace') return `eastEstatePair${Math.abs(Math.round(x / 7 + z / 5)) % PALE.length}`;
   return b.d === undefined ? null : doorway(b.d);
 }
 
 export function settle(buildings) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
-    const r = b.r[0], x = r[0] / 10, z = -r[1] / 10, look = b.look ? null : byPlace(b, x, z);
+    if (b.look) continue;
+    const r = b.r[0], x = r[0] / 10, z = -r[1] / 10, look = byPlace(b, x, z);
     if (look) { b.look = look; n++; continue; }
-    if (b.c !== 'allotment_house' || b.look || !b.e || x < COLONY[0] || x > COLONY[2] || z < COLONY[1] || z > COLONY[3]) continue;
+    if (b.c !== 'allotment_house' || !b.e || x < COLONY[0] || x > COLONY[2] || z < COLONY[1] || z > COLONY[3]) continue;
     const area = Math.abs(signedArea(r)) / 100;
     if (area >= SMALL[0] && area < SMALL[1]) { b.look = 'eastEstateCottage'; n++; }
   }

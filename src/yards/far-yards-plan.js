@@ -10,7 +10,7 @@ const way = (wide, line) => {
   return [...side(wide / 2), ...side(-wide / 2).reverse()];
 };
 
-/** The rows of homes at Robertshöjd that have the lane before their front on this side: the middle of the row, the way its front looks, and how far the lane runs to its right and to its left; metres. */
+/** The lanes of Robertshöjd, each by a row whose front looks onto it (a row across the lane shares it): the middle of the row, the way its front looks, and how far the lane runs to the right and to the left for one who faces the front; metres. */
 const [EAST, NORTH] = [[0.859, 0.513], [0.513, -0.859]];
 const LANES = [
   [5573.4, -955.4, EAST, 30, 27], [5599.7, -939.1, EAST, 30, 27], [5555.7, -899, EAST, 25, 30], [5585.9, -881, EAST, 25, 32], [5529.2, -814.6, EAST, 28, 25], [5577.1, -786.1, EAST, 28, 25], [5512.3, -758, EAST, 25, 28],
@@ -97,7 +97,7 @@ export const YARDS = [
   [[[5440, -953.5], [5445, -955.5], [5458, -959.5], [5463, -941.5], [5451, -940.5], [5447, -932], [5442, -939]]],
   [[[5447, -931], [5453.5, -931], [5460.5, -908], [5462.5, -899], [5459, -893], [5452, -905]]],
   [[[5478, -905], [5483.5, -907], [5489.5, -905], [5487, -893], [5481, -885], [5474, -885.5]]],
-  // Robertshöjd's rows of homes: a lane before each front, and their car parks from south to north
+  // Robertshöjd's rows of homes: their lanes, one for two rows that face each other, and their car parks
   ...LANES.map(([x, z, [e, s], right, left]) => [way(2.6, [-left, right].map((u) => [x + e * 11.3 + s * u, z + s * 11.3 - e * u]))]),
   [[[5497, -727], [5508, -719.5], [5520, -712.5], [5533.5, -704], [5543, -698.5], [5554, -691], [5562, -688], [5571, -681.5], [5568, -677], [5560, -679], [5557, -673.5], [5552, -669], [5549, -668.8], [5541, -675], [5535, -681], [5528, -684.5], [5521, -688.5],
     [5513.5, -693.5], [5507.5, -695.8], [5499, -702.5], [5491.5, -705], [5486.5, -708.5], [5494, -720]]],
@@ -132,7 +132,7 @@ const TILT = -0.3; // radians: how the houses of the school are turned
 /** A line of `wide` round a rectangle, as an outline and its hole. */
 const frame = (x, z, w, d, wide) => [0, wide].map((s) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = i * (w / 2 - s), v = j * (d / 2 - s); return [x + u * Math.cos(TILT) - v * Math.sin(TILT), z + u * Math.sin(TILT) + v * Math.cos(TILT)]; }));
 
-/** Ball courts, rubber and sand of playgrounds, and the slabs of a square: colour, outline, holes in it. They lie on the ground, or on the yard. */
+/** Ball courts, rubber and sand of playgrounds, the slabs of squares and terraces, gravel: colour, outline, holes in it. They lie on the ground, or on the yard. */
 export const COURTS = [
   ...bands,
   // Stabbetorget: paving round three lawns and a bed of shrubs, from the slab to the hedge
@@ -198,7 +198,7 @@ export const BLOCKS = [
   [4853, -1640.6, 6.8, 2.6, 2.7, 3, '#d8d0b4'], [4855.2, -1625.8, 2.5, 6, 2.6, 0, '#b08a68'], [4854.3, -1572.3, 8.4, 3, 2.7, 2, '#dcd6bf'], [4854.3, -1567.6, 8.4, 2.6, 2.7, 0, '#dcd6bf'], [4866, -1572.3, 8, 3, 2.7, 2, '#dcd6bf'],
   [4815.8, -1626, 1.6, 4, 0.9, 0, '#4f7ea0'], [4815, -1621.4, 1.2, 3.6, 1, 0, '#b89a4a'], [4817.4, -1621, 1.2, 3.6, 0.8, 0, '#a08a6a'], [4816.2, -1616.8, 3, 1.4, 0.7, 0, '#9a8468'], [4816.2, -1611, 4, 1.4, 0.8, 0, '#b0916c'], [4817, -1577, 3.4, 2.4, 0.9, 0, '#b8ab94'],
   // The hospital's yard for deliveries: two trailers, a lorry, the tank for oxygen on its slab
-  ...[[5129.2, -1748.1, '#9fb095'], [5129.2, -1743, '#9fb095'], [5096.3, -1696, '#c9cccc']].flatMap(([x, z, col]) => [[x, z, col === '#c9cccc' ? 8 : 12.6, 2.5, 2.7, 0, col, 1.1], [x, z, col === '#c9cccc' ? 7 : 11, 1.7, 1.1, 0, '#24272b']]),
+  ...[[5129.2, -1748.1, 12.6, 11, '#9fb095'], [5129.2, -1743, 12.6, 11, '#9fb095'], [5096.3, -1696, 8, 7, '#c9cccc']].flatMap(([x, z, long, under, col]) => [[x, z, long, 2.5, 2.7, 0, col, 1.1], [x, z, under, 1.7, 1.1, 0, '#24272b']]),
   ...[0, 45].map((turn) => [5124, -1775, 1.9, 1.9, 6.5, turn, '#d9dcdc']), [5124, -1778.5, 4.4, 9.5, 0.3, 0, '#8d8b86'],
   // The roof for bicycles by the stop: glass on posts, to both sides of a gutter
   ...[-1654.5, -1650.8].flatMap((z) => [[4910.3, z, 24, 2.4, 0.1, 0, '#6b7478', 2.3], ...[-11, -5.5, 0, 5.5, 11].map((u) => [4910.3 + u, z, 0.14, 0.14, 2.3, 0, '#6e7376'])]),
