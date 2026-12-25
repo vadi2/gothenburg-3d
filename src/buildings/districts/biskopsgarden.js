@@ -28,6 +28,8 @@ const point = { style: LAMELLA, walls: WHITE, roof: 'hipped', sheet: '#a9b4b0', 
 const modern = (walls, felt, more) => high(walls, felt, { fresh: 1, ...more });
 const row = { style: LAMELLA, walls: WHITE, roof: 'gabled', sheet: '#aab0b0', pitch: 0.22, fresh: 1, plain: 1 };
 const low = (walls, felt, roof = 'flat', more = {}) => ({ style: LAMELLA, walls, roof, plain: 1, ...(roof === 'flat' || more.tiles ? { felt } : { sheet: felt, pitch: 0.3 }), ...more });
+/** Under one slope of sheet that falls to the EAST or the WEST: towards a point far outside the district. */
+const slope = (walls, sheet, pitch, way) => low(walls, sheet, 'lean_to', { pitch, steep: 1, falls: [way === EAST ? 0 : -9000, 0] });
 const old = (felt) => ({ style: LAMELLA, walls: CREAM, roof: 'gabled', tiles: 1, pitch: 0.6, felt, plain: 1 });
 const hall = (wall, felt, roof = 'flat') => ({ style: INDUSTRY, walls: [wall], roof, ...(roof === 'flat' ? { felt } : { sheet: felt, pitch: 0.2, span: 24 }) });
 const garages = (felt) => ({ style: INDUSTRY, walls: ['#a9a69d'], roof: 'flat', felt, noPlant: 1 });
@@ -56,8 +58,10 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   ...of(point, [[-4451, -391.4], [-4420.3, -479.7]]),
   // Long houses round their yards
   [-4485.1, -3158.9, ring(CREAM, '#666160')],
-  [-4471.7, -1685.2, ring(WHITE, '#59645f')],
-  ...of(tiled(PINK, '#d9803f'), [[-4102, -3093.6], [-4077.8, -3148.8], [-4002.6, -3113.1], [-3984.2, -3150.4], [-4104.6, -3031.2], [-4102.9, -2962.1], [-4001.6, -3073.1]]),
+  ...of(ring(WHITE, '#59645f'), [[-4482.4, -1644.7], [-4458.2, -1750.1]]),
+  ...of(tiled(PINK, '#d9803f'), [[-4102, -3093.6], [-4002.6, -3113.1], [-3984.2, -3150.4], [-4104.6, -3031.2], [-4102.9, -2962.1], [-4001.6, -3073.1]]),
+  // Cream under orange tiles, with a shop round its southern end
+  [-4080.7, -3160.7, tiled(CREAM, '#cf7a50')], ...of(tiled(CREAM, '#cf7a50', { roof: 'gabled' }), [[-4082.3, -3146.8], [-4069.2, -3158]]), [-4084.3, -3137.8, low(CREAM, '#a4504a')],
   [-4300.6, -1931.8, tiled(WHITE, '#cf7748', { roof: 'gabled', court: 1 })],
   [-4248.5, -1489.1, tiled(WHITE, '#cf7748', { roof: 'gabled', to: EAST })],
   [-4272.4, -1988.6, high(CREAM, '#5b666f', { to: SOUTH })],
@@ -102,7 +106,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   [-4247.4, 50.8, old('#cf7748')],
   ...of(old('#c0583f'), [[-4364.8, 247.8], [-4339.3, 268.1]]),
   ...of(low(CREAM, '#d9dbd8'), [[-4393.8, 40.1], [-4328.7, -2.9], [-4325.9, 24.3]]),
-  ...of(low(CREAM, '#5f656a', 'gabled'), [[-4147.4, 51.3], [-4139.7, 27.4], [-4094, -3.6], [-4071.8, 3.1]]),
+  ...of(low(CREAM, '#5f656a', 'gabled'), [[-4139.7, 27.4], [-4094, -3.6], [-4071.8, 3.1]]),
   [-4113, 28.4, low(CREAM, '#7a6257', 'gabled')],
   // Terraces
   // Homes of two floors in the north-east, each a step from the next: cream walls, a flat dark roof
@@ -111,19 +115,23 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   ...of(low(WHITE, '#5b6469', 'gabled'), [[-2891, -2576.9], [-2870.2, -2554.6]]),
   ...of(low(['#7c6a5b', '#8a7768'], '#4f5558', 'gabled'), [[-4039.8, -1453.3], [-4039, -1488.3], [-4001.3, -1435.9], [-3998.8, -1467]]),
   // Schools, nurseries and squares: one or two floors
-  ...of(low(PEACH, '#c4714f', 'hipped', { tiles: 1 }), [[-2798.8, -2769.8], [-2709.7, -2786], [-4001, -3004]]),
+  ...of(low(PEACH, '#c4714f', 'hipped', { tiles: 1 }), [[-2709.7, -2786], [-4001, -3004]]),
   ...of(low(CREAM, '#b9694c', 'gabled'), [[-4378.1, -1388.2], [-4428.8, -990.3], [-4208, 604.6]]),
   ...of(low(WHITE, '#75682f'), [[-3001.5, -2930.3], [-3964.6, -2748.8], [-4079.9, -2425.9], [-4281.9, -1965]]),
   ...of(low(WHITE, '#5f676a'), [[-4378.2, -2509.4], [-3326.1, -2692.3], [-2829.4, -2572.3], [-4398.5, -2864], [-3995.7, -283.1]]),
   [-4376.8, -2920.2, low(WHITE, '#d9dcda')],
   ...of(low(['#d3cbb9'], '#8d9599'), [[-4465.6, -2158.6], [-4406.4, -2096.2], [-4462.4, -2096.1], [-4081.8, -178.2], [-4150.9, -147.3], [-4487, -1545.4], [-4282.6, -2983.8], [-4266.5, -1815.6], [-4341.7, -1073.2], [-4311.2, -1081.5]]),
-  [-4317.7, -706.5, low(WHITE, '#e0e2df')],
+  ...of(low(WHITE, '#e0e2df'), [[-4312.2, -707], [-4317.7, -706.5]]),
   [-4451.4, -1875.6, low(WHITE, '#7d8a80', 'hipped')],
   [-2837.7, -2586.2, low(WHITE, '#7d8a80')],
   [-2861.7, -2782.6, low(WHITE, '#a9cdb9', 'hipped')],
   ...of(low(['#c9b594'], '#8d9599', 'flat', { cap: COPPER }), [[-4475.4, -692.1], [-4459.3, -586.3], [-4428.4, -528], [-4418.2, -597.8]]),
   [-4209.6, -2193.7, low(WHITE, '#8fb59b')],
-  [-4303.9, -2915.7, low(BROWN, '#7d625a')],
+  // Each part of these two houses has one slope: the middle falls the other way than the eastern one, the halves away from each other
+  [-4297.9, -2915.7, slope(BROWN, '#94766f', 0.43, EAST)], [-4305.3, -2915.2, slope(BROWN, '#7a6159', 0.27, WEST)], [-4311.8, -2915.7, slope(BROWN, '#80675d', 0.2, WEST)],
+  [-4148.8, 52.6, slope(CREAM, '#626e76', 0.18, WEST)], [-4142.8, 48.3, slope(CREAM, '#535f5f', 0.2, EAST)],
+  // A school of five wings; the tiles in the north-west are green with moss
+  ...[[-2801.6, -2772.2, '#a9705c'], [-2765.9, -2782.8, '#ab735c'], [-2814.8, -2803.8, '#8f7a50'], [-2824.5, -2741, '#b8764f'], [-2805.4, -2722.5, '#b06a4d']].map(([x, z, felt]) => [x, z, low(PEACH, felt, 'gabled', { tiles: 1 })]),
   [-4268.4, -1745.7, low(WHITE, '#7f8a84')],
   // Shops, halls and garages
   ...of(hall('#c4c8c6', '#c9cdcc'), [[-4175.6, -2868.6], [-4398.2, -1917.2], [-4185.9, -1714.5], [-4143.1, -732.3]]),
