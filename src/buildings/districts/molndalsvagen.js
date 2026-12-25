@@ -19,7 +19,7 @@ export const LOOKS = {
   mileCopper: { style: LAMELLA, walls: ['#74493b'], brick: 1, tight: 1, plain: 1, roof: 'hipped', pitch: 0.12, sheet: '#7fb3a2' },
   mileDark: { style: LAMELLA, walls: ['#45403d'], brick: 1, fresh: 1, tight: 1, plain: 1, roof: 'flat', felt: '#7a6348', cap: '#2d2c2c', board: 0.5 },
   // Three offices like a comb: bands of grey sheet and glass, the ends clad in black.
-  mileBlack: { style: MODERN, seed: 80, walls: ['#8f9496'], roof: 'flat', felt: TAR, cap: '#2b2d2f', board: 0.6, gable: '#505458', foot: [2.4, '#505458'], grounded: 2, bands: { col: '#c4c6c5', from: 0, to: 0.36, fronts: 1 } },
+  mileBlack: { style: MODERN, seed: 80, walls: ['#8f9496'], roof: 'flat', felt: TAR, cap: '#2b2d2f', board: 0.6, gable: '#505458', foot: [2.4, '#505458'], bands: { col: '#c4c6c5', from: 0, to: 0.36, fronts: 1 } },
   // Between them and the street two low floors of white sheet, shops, with a car park on the roof.
   mileLow: { style: MODERN, hall: 2, seed: 60, walls: ['#e0e2df'], roof: 'flat', felt: '#5b5d5e', cap: '#e6e7e4', board: 0.7 },
   // The long block at the crossing: pale brick, some of it laid as a lattice, and an ochre floor on top.

@@ -23,5 +23,5 @@ What the walls look like was not checked here. The table is in `src/buildings/di
 
 ## Doors of the black offices
 
-No photo shows where their entrances are. Two that the game had put on the long walls stood more than 4 m below the ground there. Now the southern house has doors on the real ground on its street side,
-the northern one a door in its end towards Mölndalsvägen (both guesses), and the middle one is entered through the low shops in front of it.
+No photo shows where their entrances are. The game had put one on a long wall of the northern house, almost 2 m below the ground there. That one is gone; a new one stands
+on the ground in its end towards Mölndalsvägen (a guess). The southern house keeps its two, which OpenStreetMap has; the middle one is entered through the low shops in front of it.
