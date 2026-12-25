@@ -1,6 +1,7 @@
 // The map of the city: its engine (a worker, src/ui/map/), the word "Map" at the bottom right and key M, which open it (src/ui/map/full-map.js), and
 // the district one is in (ctx.minimap.district, shown by src/ui/hud.js). The engine also draws the maps on the bike-share signs (src/bike/sign-map.js).
 import { pointInRing, ringBounds } from '../core/geo.js';
+import { t } from '../core/i18n.js';
 import { DISTRICTS } from '../ui/map/districts.js';
 import { createMapEngine } from '../ui/map/engine.js';
 import { createFullMap } from '../ui/map/full-map.js';
@@ -18,7 +19,7 @@ export default {
     /** Where one is, or looks at from the air; also read by tests. */
     const state = (ctx.minimap = { x: 0, z: 0, heading: 0, district: '', engine: map });
     const full = state.full = createFullMap(ctx, map, () => state);
-    const open = Object.assign(document.createElement('button'), { type: 'button', id: 'map-open', title: 'Open the map (M)', textContent: 'Map' });
+    const open = Object.assign(document.createElement('button'), { type: 'button', id: 'map-open', title: t('Open the map (M)'), textContent: t('Map') });
     open.addEventListener('click', () => { open.blur(); full.toggle(); }); // blur so Space/Enter stay game keys
     document.getElementById('hud-menu').append(open);
     const dir = new ctx.THREE.Vector3();

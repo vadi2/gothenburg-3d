@@ -46,6 +46,7 @@ const SECONDS = { // by name, one a line: two branches that each add a test rare
   'hip-roofs': 5,
   'houses-drawn': 132,
   keyboard: 15,
+  language: 40,
   later: 70,
   'live-card': 45,
   loading: 175,

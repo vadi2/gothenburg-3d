@@ -1,11 +1,12 @@
 // The Standard / Cinematic switch: among the words at the bottom right, and on small screens in the time-and-weather panel (key T).
 // What it switches: src/core/quality.js. Someone with a strong graphics card is told about Cinematic once.
 // Cinematic is drawn at a higher resolution, which never drops by itself. When it stays choppy the player is asked.
+import { t } from '../core/i18n.js';
 import { cinematicPixelRatio, switchQuality } from '../core/quality.js';
 
 const CHOPPY = 25, PATIENCE = 10; // fps; seconds in a row below it before asking
 const KEEP = 'gothenburg3d.keepCinematic', TOLD = 'gothenburg3d.toldCinematic';
-const ABOUT = 'Finer picture. Needs a strong graphics card. Loads the city again.';
+const ABOUT = t('Finer picture. Needs a strong graphics card. Loads the city again.');
 // Firefox names an older card "or similar" instead of the real one, so that name stands for all newer ones.
 const STRONG = /\bRTX\b|GTX 980.*similar|\bRX [679]\d{3}\b|\bArc\b.*\b[AB][57]\d0\b|Apple M\d+ (Pro|Max|Ultra)/i;
 const CSS = `
@@ -36,7 +37,7 @@ export default {
       box.checked = cinematic;
       label.className = 'quality';
       label.title = ABOUT;
-      label.append(box, ' Cinematic');
+      label.append(box, ` ${t('Cinematic')}`);
       box.addEventListener('change', () => { box.disabled = true; switchQuality(ctx, box.checked ? 'cinematic' : 'standard'); });
       panel.append(label);
     }
@@ -65,8 +66,8 @@ function store(key) {
 function addSwitch(ctx) {
   const root = Object.assign(document.createElement('div'), { id: 'quality-switch' });
   root.setAttribute('role', 'group');
-  root.setAttribute('aria-label', 'Picture quality');
-  for (const [level, name, title] of [['standard', 'Standard', 'Smooth on any computer. Loads the city again.'], ['cinematic', 'Cinematic', ABOUT]]) {
+  root.setAttribute('aria-label', t('Picture quality'));
+  for (const [level, name, title] of [['standard', t('Standard'), t('Smooth on any computer. Loads the city again.')], ['cinematic', t('Cinematic'), ABOUT]]) {
     const b = Object.assign(document.createElement('button'), { type: 'button', textContent: name, title });
     b.setAttribute('aria-pressed', String(level === ctx.quality));
     b.addEventListener('click', () => {
@@ -101,12 +102,12 @@ function choppy(fn) {
 }
 
 function ask(ctx) {
-  card('Cinematic runs slowly on this computer.', ['Use Standard', () => switchQuality(ctx, 'standard')], ['Keep Cinematic', () => store(KEEP)]);
+  card(t('Cinematic runs slowly on this computer.'), [t('Use Standard'), () => switchQuality(ctx, 'standard')], [t('Keep Cinematic'), () => store(KEEP)]);
 }
 
 function tell(ctx) {
-  card('Your graphics card looks strong enough for Cinematic, a finer picture.',
-    ['Switch to Cinematic', () => { store(TOLD); switchQuality(ctx, 'cinematic'); }], ['Not now', () => store(TOLD)]);
+  card(t('Your graphics card looks strong enough for Cinematic, a finer picture.'),
+    [t('Switch to Cinematic'), () => { store(TOLD); switchQuality(ctx, 'cinematic'); }], [t('Not now'), () => store(TOLD)]);
 }
 
 /** A question in the middle of the screen. choices: [text, what it does], the suggested one first. */

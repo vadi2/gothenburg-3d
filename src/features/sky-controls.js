@@ -2,6 +2,7 @@
 // When the sun is behind you or down, the clock waits at the top right. From the air there is no sky to see: the top edge is the light of the whole day.
 // A click, or key T, opens the rest: stop and start, the time as a slider, rain.
 import * as THREE from 'three';
+import { t } from '../core/i18n.js';
 import { clearWay, onScreen } from '../ui/sight.js';
 import { formatTime, sunAt } from './sky-model.js';
 import './sky-controls.css';
@@ -16,9 +17,9 @@ const EDGE = 26;             // px, the height of the day along the top
 export function addControls(ctx, onOpen) {
   const { sky } = ctx;
   const ui = Object.assign(document.createElement('div'), { id: 'sky-ui', className: 'closed' });
-  ui.innerHTML = `<button type="button" class="sun" title="Drag to change the time, click for the weather (T)" aria-expanded="false"><i></i><b></b></button>
-    <div class="more"><button type="button" class="run"></button><input type="range" min="0" max="23.75" step="0.25" aria-label="Time of day">
-    <label><input type="checkbox"> Rain</label></div>`;
+  ui.innerHTML = `<button type="button" class="sun" title="${t('Drag to change the time, click for the weather (T)')}" aria-expanded="false"><i></i><b></b></button>
+    <div class="more"><button type="button" class="run"></button><input type="range" min="0" max="23.75" step="0.25" aria-label="${t('Time of day')}">
+    <label><input type="checkbox"> ${t('Rain')}</label></div>`;
   const [button, more] = ui.children, clock = button.lastElementChild, [run, range, label] = more.children;
   const check = label.firstElementChild;
   const way = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -55,7 +56,6 @@ export function addControls(ctx, onOpen) {
   button.addEventListener('pointerdown', (e) => {
     if (e.button) return;
     button.setPointerCapture(e.pointerId);
-    delete button.dataset.dragged; // a finger that dragged sends no click
     grab = { x: e.clientX, y: e.clientY, dx: at.x - e.clientX, dy: at.y - e.clientY, t0: sky.time, along: at.inSky, moved: false };
   });
   button.addEventListener('pointermove', (e) => {
@@ -163,7 +163,7 @@ export function addControls(ctx, onOpen) {
     const e = sunAt(sky.time).elevation;
     document.documentElement.style.setProperty('--sky-ink', sky.night > 0.5 ? '#cfe0ff' : e < 17 && !sky.rain ? '#fff0c9' : '#fff');
     run.textContent = (held ?? sky.running) ? '❚❚' : '▶';
-    run.title = (held ?? sky.running) ? 'Stop the clock' : 'Let the clock run';
+    run.title = (held ?? sky.running) ? t('Stop the clock') : t('Let the clock run');
     run.setAttribute('aria-label', run.title);
     if (held === null && document.activeElement !== range) range.value = sky.time;
     check.checked = !!sky.rain;

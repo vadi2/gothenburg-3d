@@ -1,6 +1,7 @@
 // Where am I, how fast, which keys: large at the bottom left, and the key hints above it.
 // The main keys show for a few seconds the first time you fly or ride; H or the word Keys shows all of them.
 // With a gamepad in use (ctx.pad, set by gamepad.js) the same panel lists its buttons instead.
+import { t } from '../core/i18n.js';
 import { isGameKey } from '../core/keys.js';
 
 const TICK_S = 0.2;
@@ -9,13 +10,13 @@ const NAME_R = 25;           // metres to look for a named street
 const STICKY = 4;            // metres another street must be closer before the name changes
 
 const HINTS = {
-  ride: [['W', 'S', 'Pedal, brake'], ['A', 'D', 'Steer'], ['Shift', 'Sprint'], ['Drag', 'Look around, or with Q and E'], ['R', 'Back to the street'], ['F', 'Fly over the city']],
-  fly: [['Click', 'Ride there'], ['Drag', 'Move, or turn with the right button'], ['W', 'A', 'S', 'D', 'Move'], ['Q', 'E', 'Turn'], ['Scroll', '+', '-', 'Zoom'], ['F', 'Land in the middle']],
-  padRide: [['RT', 'Pedal'], ['LT', 'Brake'], ['Left stick', 'Steer'], ['Right stick', 'Look around'], ['A', 'Sprint'], ['X', 'Back to the street'], ['Y', 'Fly over the city']],
-  padFly: [['A', 'Land in the middle'], ['Left stick', 'Move'], ['Right stick', 'Turn'], ['RT', 'LT', 'Zoom']],
-  padExtra: [['View', 'Show or hide this']],
-  brief: [['M', 'Map'], ['H', 'All keys']],
-  full: [['M', 'Map'], ['T', 'Time and weather'], ['V', 'Sound'], ['H', 'Hide keys']],
+  ride: [['W', 'S', t('Pedal, brake')], ['A', 'D', t('Steer')], [t('Shift'), t('Sprint')], [t('Drag'), t('Look around, or with Q and E')], ['R', t('Back to the street')], ['F', t('Fly over the city')]],
+  fly: [[t('Click'), t('Ride there')], [t('Drag'), t('Move, or turn with the right button')], ['W', 'A', 'S', 'D', t('Move')], ['Q', 'E', t('Turn')], [t('Scroll'), '+', '-', t('Zoom')], ['F', t('Land in the middle')]],
+  padRide: [['RT', t('Pedal')], ['LT', t('Brake')], [t('Left stick'), t('Steer')], [t('Right stick'), t('Look around')], ['A', t('Sprint')], ['X', t('Back to the street')], ['Y', t('Fly over the city')]],
+  padFly: [['A', t('Land in the middle')], [t('Left stick'), t('Move')], [t('Right stick'), t('Turn')], ['RT', 'LT', t('Zoom')]],
+  padExtra: [['View', t('Show or hide this')]],
+  brief: [['M', t('Map')], ['H', t('All keys')]],
+  full: [['M', t('Map')], ['T', t('Time and weather')], ['V', t('Sound')], ['H', t('Hide keys')]],
 };
 
 export function createHud(ctx) {
@@ -61,7 +62,7 @@ export function createHud(ctx) {
     root.dataset.mode = mode;
     document.documentElement.classList.toggle('flying', mode === 'fly');
     root.toggleAttribute('data-pad', pad);
-    set(prompt, pad ? 'Press A to land in the middle' : 'Click a street to ride there');
+    set(prompt, pad ? t('Press A to land in the middle') : t('Click a street to ride there'));
     const keys = keySet();
     if (mode === 'landing') { showHints(false); return; }
     if (!seen.has(keys)) { seen.add(keys); hintsUntil = performance.now() + HINTS_MS; }

@@ -1,5 +1,6 @@
 // The names of what you see on the skyline, each on a line down to its place, with how far away it is. While riding only what no house hides.
 import * as THREE from 'three';
+import { lang } from '../core/i18n.js';
 import { clearWay, onScreen, panelBoxes, topAt } from '../ui/sight.js';
 import { PLACES } from '../ui/map/places.js';
 import './skyline.css';
@@ -88,4 +89,4 @@ export default {
   },
 };
 
-const distance = (d) => (d < 995 ? `${Math.round(d / 10) * 10} m` : `${(d / 1000).toFixed(1)} km`);
+const distance = (d) => (d < 995 ? `${Math.round(d / 10) * 10} m` : `${(d / 1000).toFixed(1).replace('.', lang === 'sv' ? ',' : '.')} km`);

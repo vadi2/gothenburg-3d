@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cykla genom Göteborg — ride a bike through Gothenburg</title>
+  <title data-t>Cykla genom Göteborg — ride a bike through Gothenburg</title>
+  <!-- language: which one, and the words of this page in it (vite.config.js, first-words) -->
   <link rel="stylesheet" href="/src/ui/style.css" />
   <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
   <!-- Start the city data while the script is still downloading (list: LAYERS in src/core/context.js). -->
@@ -19,45 +20,47 @@
   <canvas id="c"></canvas>
   <div id="loading">
     <div class="title" lang="sv">Göteborg</div>
-    <div id="loading-msg">Loading</div>
-    <div class="bar" role="progressbar" aria-label="Loading the city" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="loading-bar"></div></div>
+    <div id="loading-msg" data-t>Loading</div>
+    <div class="bar" data-t role="progressbar" aria-label="Loading the city" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="loading-bar"></div></div>
     <p id="loading-fact"></p>
-    <button id="loading-again" type="button" hidden>Try again</button>
+    <button id="loading-again" type="button" data-t hidden>Try again</button>
     <div id="loading-say" role="status"></div>
   </div>
+  <div id="hud" hidden>
+    <ul id="hud-help" data-t aria-label="Keys"></ul>
+    <div id="hud-card">
+      <div id="hud-speed"><b>0</b> <span>km/h</span></div>
+      <div id="hud-place">
+        <div id="hud-street" lang="sv"></div>
+        <div id="hud-district"></div>
+        <div id="hud-prompt" data-t>Click a street to ride there</div>
+      </div>
+    </div>
+  </div>
+  <nav id="hud-menu" data-t aria-label="Game">
+    <button id="help-toggle" type="button" data-t title="All keys (H)" aria-controls="hud-help" aria-expanded="false">Keys</button>
+  </nav>
+  <a id="updates-link" href="/updates.html" target="_blank" data-t>How it's built</a>
+  <a id="credits-link" href="/credits.html" target="_blank" data-t>Credits &amp; data</a>
   <script>
+    window.__inSwedish(window.__words);
+    function t(english) { return document.documentElement.lang === 'sv' ? window.__words[english] : english; }
     // By itself, so that it also works when the game's own script does not arrive.
     window.__loadFailed = function (why) {
       var el = function (id) { return document.getElementById(id); }, again = el('loading-again');
       el('loading').classList.add('failed');
       el('loading').setAttribute('role', 'alert');
-      el('loading-msg').textContent = 'The city could not be loaded.';
-      el('loading-fact').textContent = why || 'Check your connection and try again.';
+      el('loading-msg').textContent = t('The city could not be loaded.');
+      el('loading-fact').textContent = why || t('Check your connection and try again.');
       again.hidden = false;
       again.onclick = function () { location.reload(); };
       again.focus();
     };
     addEventListener('error', function (e) {
       if (e.target.tagName === 'SCRIPT') window.__loadFailed();
-      else if (!window.__booting && e.message) window.__loadFailed('This browser could not start the 3D view (WebGL 2).');
+      else if (!window.__booting && e.message) window.__loadFailed(t('This browser could not start the 3D view (WebGL 2).'));
     }, true);
   </script>
-  <div id="hud" hidden>
-    <ul id="hud-help" aria-label="Keys"></ul>
-    <div id="hud-card">
-      <div id="hud-speed"><b>0</b> <span>km/h</span></div>
-      <div id="hud-place">
-        <div id="hud-street" lang="sv"></div>
-        <div id="hud-district"></div>
-        <div id="hud-prompt">Click a street to ride there</div>
-      </div>
-    </div>
-  </div>
-  <nav id="hud-menu" aria-label="Game">
-    <button id="help-toggle" type="button" title="All keys (H)" aria-controls="hud-help" aria-expanded="false">Keys</button>
-  </nav>
-  <a id="updates-link" href="/updates.html" target="_blank">How it's built</a>
-  <a id="credits-link" href="/credits.html" target="_blank">Credits &amp; data</a>
   <script type="module" src="/src/core/loading.js"></script>
   <script type="module" src="/src/main.js"></script>
 </body>

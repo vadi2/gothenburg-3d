@@ -1,4 +1,5 @@
 // The big map: M or the word Map opens it. Drag, scroll or pinch to look around, click a street to go there.
+import { t } from '../../core/i18n.js';
 import { isGameKey } from '../../core/keys.js';
 import { drawLabels } from './draw-labels.js';
 import { EXTENT as EDGE } from './kinds.js';
@@ -14,16 +15,16 @@ const HTML = `
   <canvas></canvas>
   <div class="map-tip" role="status"></div>
   <div class="map-buttons">
-    <button type="button" data-do="close" title="Close (Esc)" aria-label="Close map">✕</button>
-    <button type="button" data-do="in" title="Zoom in (+)" aria-label="Zoom in">+</button>
-    <button type="button" data-do="out" title="Zoom out (−)" aria-label="Zoom out">−</button>
-    <button type="button" data-do="me" title="Back to where I am (0)" aria-label="Show where I am">➤</button>
+    <button type="button" data-do="close" title="${t('Close (Esc)')}" aria-label="${t('Close map')}">✕</button>
+    <button type="button" data-do="in" title="${t('Zoom in (+)')}" aria-label="${t('Zoom in')}">+</button>
+    <button type="button" data-do="out" title="${t('Zoom out (−)')}" aria-label="${t('Zoom out')}">−</button>
+    <button type="button" data-do="me" title="${t('Back to where I am (0)')}" aria-label="${t('Show where I am')}">➤</button>
   </div>`;
 
 /** where(): { x, z, heading } to mark as "you". */
 export function createFullMap(ctx, map, where) {
   const root = Object.assign(document.createElement('div'), { id: 'map-view', hidden: true, innerHTML: HTML });
-  root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Map of Göteborg');
+  root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', t('Map of Göteborg'));
   document.body.append(root);
   const canvas = root.querySelector('canvas'), tip = root.querySelector('.map-tip'), g = canvas.getContext('2d');
   const view = { x: 0, z: 0, px: START_PX };
@@ -64,11 +65,11 @@ export function createFullMap(ctx, map, where) {
     // People aim at streets with names, not at the unnamed path beside them.
     return ctx.nearestRoad(x, z, r * 0.5, (s) => !!s.name && ok(s)) ?? ctx.nearestRoad(x, z, r, ok);
   };
-  const defaultTip = () => (matchMedia('(pointer: coarse)').matches ? 'Tap a street to ride there' : 'Click a street to ride there');
+  const defaultTip = () => (matchMedia('(pointer: coarse)').matches ? t('Tap a street to ride there') : t('Click a street to ride there'));
 
   function go(sx, sy) {
     const r = streetAt(sx, sy);
-    if (!r) { tip.textContent = 'No street there to ride on'; notice = performance.now() + 2000; return; }
+    if (!r) { tip.textContent = t('No street there to ride on'); notice = performance.now() + 2000; return; }
     const flying = ctx.mode === 'fly';
     speed = 0; // arrive standing still
     show(false);
@@ -172,7 +173,7 @@ export function createFullMap(ctx, map, where) {
     const me = where();
     drawArrow(g, (me.x - view.x) * view.px, (me.z - view.z) * view.px, Math.PI - me.heading);
     if (performance.now() > notice) {
-      const text = hover ? (hover.seg.name ? `Ride to ${hover.seg.name.normalize('NFC')}` : 'Ride here') : defaultTip();
+      const text = hover ? (hover.seg.name ? t('Ride to {street}', { street: hover.seg.name.normalize('NFC') }) : t('Ride here')) : defaultTip();
       if (tip.textContent !== text) tip.textContent = text;
     }
     canvas.style.cursor = fingers.size ? 'grabbing' : hover ? 'pointer' : 'grab';
