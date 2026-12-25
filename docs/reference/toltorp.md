@@ -56,7 +56,8 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
   sheds 2.4), the pitch, the material and colour of the walls, and where doors and windows are. South of z 4700 the houses are T62's.
 - **The gardens of those villas** (x 1160 to 1710, z 4316 to 4700), traced by eye off the photo of 2021, to about half a metre (`pipeline/toltorp-far-yards.json`): 100 drives and forecourts, 61 patios
   and garden paths, 5 pools, 41 hedges, 30 walls and 7 fences. Only what is plain to see: under trees and in the houses' shadows more is missing. All walls are 0.8 m high, a guess, and so are the hedges'
-  heights. The game makes up no hedges of its own there any more. South of z 4700 is T62's.
+  heights. The game makes up no hedges of its own there any more. The streets there
+  are drawn up to 3 m from where the photo has them, so 26 of the lines are moved off them, by 0.2 to 3.6 m. South of z 4700 is T62's.
 - **The yard of that preschool, and the car park of the brick school** (x 1018 to 1143, z 4072 to 4213), off the same photos: the drive past its northern side, the court on its southern side, two rows of bays, 19 in all,
   before the school (`pipeline/asphalt_yards.py`, `pipeline/toltorp_bays.py`), and a paved court round a lawn between the northern wings with four pits of sand (`src/yards/toltorp-school-yard.js`).
   The football pitch beside it (1176,4251) is of gravel, not grass (`pipeline/pitches.py`).
