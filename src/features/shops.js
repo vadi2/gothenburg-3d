@@ -1120,7 +1120,7 @@ function* publishTables(ctx, shops, atlas) {
     if (++turn % 200 === 0) yield; // 6000 shops, 50 ms
     s.tables = (s.terrace ? [] : tablesOf(s, atlas)).filter((table) => {
       const { u, d, third, long } = table, spots = long ? [[-0.95, -0.7], [0.95, -0.7], [0, 0], [-0.95, 0.7], [0.95, 0.7]] : [[-CHAIR, 0], [CHAIR, 0], [0, 0], [0, third ? CHAIR : 0]];
-      const under = (long ? spots : [[-0.85, 0], [0.85, 0], [0, -0.3], [0, third ? 0.85 : 0.3]]).map(([i, j]) => s.level(u + i, d + j)), low = Math.min(...under), slope = Math.max(...under) - low;
+      const under = (long ? spots : [[-0.85, 0], [-CHAIR, 0], [CHAIR, 0], [0.85, 0], [0, -0.3], [0, third ? 0.85 : 0.3]]).map(([i, j]) => s.level(u + i, d + j)), low = Math.min(...under), slope = Math.max(...under) - low;
       if (slope > 0.16) return false; // nobody puts a table there
       table.y = low + 0.35 * slope;
       const at = (i, j) => [s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j)], [x, z] = at(0, 0);
