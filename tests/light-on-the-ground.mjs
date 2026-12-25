@@ -10,13 +10,16 @@ const check = (name, ok, detail) => { if (!ok) exit = 1; console.log(`${ok ? 'ok
 
 try {
   city = await cityPage({ t: 14 });
-  const seen = await city.page.evaluate((STEP) => {
+  const { rows, off } = await city.page.evaluate((STEP) => {
     const { ctx, player } = window.__game, { THREE, scene, renderer, sky, lampHeads: heads } = ctx;
     const was = { time: sky.time, mode: ctx.mode, x: player.position.x, z: player.position.z, heading: player.heading };
-    const board = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#a8a49c' }));
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5).rotateX(-Math.PI / 2), null);
     const eye = new THREE.PerspectiveCamera(20, 1, 0.1, 3), gl = renderer.getContext(), pixels = new Uint8Array(8 * 8 * 4);
     scene.add(board);
-    const at = (x, z) => {
+    // Most things in Standard are the first, the streets of Cinematic the second. What counts is the darker of the two.
+    const materials = [new THREE.MeshLambertMaterial({ color: '#a8a49c' }), new THREE.MeshStandardMaterial({ color: '#a8a49c', roughness: 1 })];
+    const at = (x, z) => Math.min(...materials.map((m) => { board.material = m; return seen(x, z); }));
+    const seen = (x, z) => {
       board.position.set(x, ctx.heightAt(x, z) + STEP, z); board.updateMatrixWorld();
       eye.position.copy(board.position).setY(board.position.y + 1); eye.up.set(0, 0, -1); eye.lookAt(board.position); eye.updateMatrixWorld();
       renderer.render(scene, eye);
@@ -43,11 +46,10 @@ try {
     }
     ctx.mode = 'fly'; player.model.visible = false; step(2);
     const off = at(player.position.x + Math.sin(player.heading) * 4, player.position.z + Math.cos(player.heading) * 4);
-    scene.remove(board); board.geometry.dispose(); board.material.dispose();
+    scene.remove(board); board.geometry.dispose(); materials.forEach((m) => m.dispose());
     sky.setTime(was.time); player.spawn(was.x, was.z, was.heading); ctx.mode = was.mode; player.model.visible = was.mode === 'ride'; step(2);
     return { rows, off };
   }, STEP);
-  const { rows, off } = seen;
   check('there are three lamps to look at', rows.length === 3, rows.map((r) => `${r.x} ${r.z}`).join(', '));
   check(`a step under a street lamp is lit`, rows.every((r) => r.lit >= r.behind + BRIGHTER), rows.map((r) => `${r.lit} of 255, in the dark ${r.behind}, at ${r.x} ${r.z}`).join('; '));
   check(`a step in the beam of the bike is lit`, rows.every((r) => r.beam >= r.behind + BRIGHTER), rows.map((r) => `${r.beam} of 255, behind the bike ${r.behind}`).join('; '));

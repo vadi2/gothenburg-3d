@@ -30,7 +30,9 @@ if ( ${on} ) {
 // It joins the other light last of all: walls and cars read from the direct light whether the sun is on them, and would show its glint under a lamp.
 THREE.ShaderChunk.lights_fragment_begin += '\nvec3 lampLight = vec3( 0.0 );';
 for (const shader of LIT) {
-  shader.fragmentShader = shader.fragmentShader.replace('vec3 outgoingLight =', 'reflectedLight.directDiffuse += lampLight * BRDF_Lambert( material.diffuseColor );\n\tvec3 outgoingLight =');
+  const sum = /vec3 (totalDiffuse|outgoingLight) = reflectedLight[^;]*;/; // the first in standard and physical, the second in the others
+  if (!sum.test(shader.fragmentShader)) throw new Error('ground-light: three.js adds its light up in another way');
+  shader.fragmentShader = shader.fragmentShader.replace(sum, '$&\n\t$1 += lampLight * BRDF_Lambert( material.diffuseColor );');
 }
 
 addLight({ groundLight: { value: target.texture }, groundLightPlace: { value: place } }, 'groundLightPlace.z > 0.0', /* glsl */`
