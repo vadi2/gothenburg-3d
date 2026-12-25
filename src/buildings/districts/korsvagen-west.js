@@ -1,5 +1,5 @@
 // Between Berzeliigatan and Korsvägen: the two long blocks west of Södra Vägen, brick towards every street and plaster in the yards, and on the east side the pale houses of about 1905 with a round corner,
-// and Hedåsgatan's brick behind them. From the air photo in the city's report on Korsvägen and street photos in two reports: docs/reference/korsvagen-liseberg-orgryte.md, also for what is a guess.
+// and Burgårdsgatan's brick behind them. From the air photo in the city's report on Korsvägen and street photos in two reports: docs/reference/korsvagen-liseberg-orgryte.md, also for what is a guess.
 // Metres along a wall count from its left end, seen from the street.
 import { STONE } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
@@ -17,7 +17,7 @@ const TILED = { joined: [8, 0.72, 3], tiles: 1, tiled: 1 };
 const old = (wall, more) => ({ style: STONE, walls: [wall], brick: 1, ...TILED, seed: 85, dormers: 1, sober: 1, hall: ROWS, roof: 'hipped', foot: [3.4, '#7b6a60'], ...more });
 // `yards`: which way its walls towards the yard face.
 const row = (wall, yard, yards, more) => old(wall, { yard, clad: { col: yard, faces: (Array.isArray(yards[0]) ? yards : [yards]).map((to) => ({ to })) }, ...more });
-const FLOORS = [2, 3, 4, 5], HEDAS = [[-0.5, 0.866], [0.77, 0.64], [-0.79, -0.62]];
+const FLOORS = [2, 3, 4, 5], BURG = [[-0.5, 0.866], [0.77, 0.64], [-0.79, -0.62]];
 
 // The corner of Berzeliigatan: a band of ochre pattern under the wide eaves, corners of brick laid in ribs, and round arches with red frames below.
 const BROWN = '#7a604f', RIB = '#5d483c';
@@ -52,7 +52,7 @@ export const LOOKS = {
     ...stack([-0.75, -0.66], 20.4, [2, 8, 22.7], 2.2, FLOORS, { min: 20 }, 6, 0), ...stack([0.59, -0.8], 20.4, [4, 6, 15.8], 2, FLOORS, { min: 14 }, 6, 0)] }),
   // White, a broken roof with a steep edge of orange tiles.
   korsMansard: old('#e3dfd3', { brick: 0, foot: [3.8, '#cfcaba'], joined: 0, skirt: [2.6, 3.4, '#a65252', 1], felt: '#c27650', clay: [0.85, 1] }),
-  korsHedas: row('#8d7362', WHITE, HEDAS), korsHedasRed: row('#8f604f', WHITE, HEDAS), korsHedasPale: row('#a08873', WHITE, HEDAS),
+  korsBurg: row('#8d7362', WHITE, BURG), korsBurgRed: row('#8f604f', WHITE, BURG), korsBurgPale: row('#a08873', WHITE, BURG),
 };
 
 /** [x east, y north, look, height in metres, 2 to use it even so] */
@@ -62,7 +62,7 @@ const HOUSES = [
   [1008, -1100, 'korsFar', 18.4, 2], [1002, -1132, 'korsFarMiddle', 18.5, 2], [1008, -1152, 'korsFarCorner', 20.4, 2], [1024, -1156, 'korsFarSouth', 19.4, 2], [1041, -1166, 'korsFarSouth', 18.6, 2], [1059, -1179, 'korsFarSouth', 17.2, 2],
   [1083, -1189, 'korsFarSouth', 18.1, 2], [1099, -1174, 'korsFarEnd', 22.6, 2], [1096, -1156, 'korsFarNorthBrown', 21.1, 2], [1080, -1149, 'korsFarNorth', 19.9, 2], [1060, -1135, 'korsFarNorth', 19.2, 2], [1045, -1126, 'korsFarNorthBrown', 19, 2],
   [1003, -1030, 'korsWhite', 19.2, 2], [1027, -1046, 'korsWhiteNext', 20.6, 2], [1045, -1062, 'korsRound', 20.4, 2], [1073, -1087, 'korsMansard', 20.2, 2], [1081, -1072, 'korsMansard', 20.9, 2],
-  [1061, -1045, 'korsHedas', 19.6, 2], [1073, -1034, 'korsHedasRed', 18.7, 2], [1087, -1023, 'korsHedasRed', 19.6, 2], [1106, -1008, 'korsHedasPale', 21.1, 2], [1119, -1002, 'korsHedas', 20.6, 2],
+  [1061, -1045, 'korsBurg', 19.6, 2], [1073, -1034, 'korsBurgRed', 18.7, 2], [1087, -1023, 'korsBurgRed', 19.6, 2], [1106, -1008, 'korsBurgPale', 21.1, 2], [1119, -1002, 'korsBurg', 20.6, 2],
 ];
 
 export function settle(buildings) {
