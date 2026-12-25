@@ -75,6 +75,7 @@ import * as harlanda from './harlanda.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as amiralitetsgatan from './amiralitetsgatan.js';
+import * as harasgatan from './harasgatan.js';
 import * as majornaForties from './majorna-forties.js';
 import * as majornaSlopes from './majorna-slopes.js';
 import * as stigbergstorget from './stigbergstorget.js';
@@ -144,6 +145,8 @@ import * as kalleback from './kalleback.js';
 import * as kallebackOffice from './kalleback-office.js';
 import * as kallebackHill from './kalleback-hill.js';
 import * as krokslattSlope from './krokslattSlope.js';
+import * as krokslattGround from './krokslatt-ground.js';
+import * as krokslattRoofs from './krokslatt-roofs.js';
 import * as molndalsvagen from './molndalsvagen.js';
 import * as flojelbergsgatan from './flojelbergsgatan.js';
 import * as molndalTops from './molndal-tops.js';
@@ -301,7 +304,7 @@ const DISTRICTS = [
   kalltorp,
   bjorkekarrTops, // after Kålltorp, which sets what stands on its own roofs
   karlJohanstorget,
-  amiralitetsgatan, majornaForties,
+  amiralitetsgatan, harasgatan, majornaForties,
   majornaSlopes,
   stigbergstorget,
   jattesten,
@@ -311,9 +314,11 @@ const DISTRICTS = [
   kalleback,
   kallebackOffice,
   kallebackHill,
+  krokslattGround, // only where the ground floor stands
   krokslattSlope,
   molndalsvagen,
   krokslatt,
+  krokslattRoofs, // only roofs, after the tables of Burås, Krokslätt, its slope and Mölndalsvägen
   kungSverre,
   kyrkbyn,
   kiosks,

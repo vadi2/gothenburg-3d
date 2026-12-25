@@ -2,6 +2,7 @@
 // The city is cut out along a straight line; this ring (pipeline/build_outskirts.py) is only ever seen from some way off, so a
 // house is a box with a roof and windows drawn by its shader, a tree is a trunk and a crown, and streets are plain ribbons
 // (the smallest only pixels in a map of the ground, but for those close to the edge). Hedges are kept as streets are.
+// The trees of the first metres (BY_MAP) are only sown here: trees.js plants them with its own models.
 // It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
 import { inReal, REAL } from '../core/beyond-edge.js';
 import { inflate } from '../core/unpack.js';
@@ -40,6 +41,7 @@ const ACROSS = [[-4497, -2369, 2], [-4464.5, -2334, 2], [-1984.5, 4850.5, 2]]; /
 const inside = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
 const TOUCH = [-0.3, 0, 0.3].flatMap((along) => [0, -0.3, 0.3].map((across) => [along, across])); // where such a house may meet a box, in parts of its length and depth
 const SOLID = 1000;                    // m beyond the map up to which the bike bumps into houses
+const BY_MAP = 60;                     // m beyond the map and its strips: up to there trees.js plants what is sown here, for one gets close to them
 const TREES = {                        // spacing of trees in the woods, m, up to so far beyond the map (then the last); beyond `simple` m
                                        // a simpler model; `all` of them up to so far, then fewer and fewer, `least` the smallest share
   standard: { spacing: [[200, 9], [700, 13], [Infinity, 21]], simple: 300, all: 700, least: 0.3, end: 3000 },
@@ -105,7 +107,9 @@ async function build(ctx, { add, pause: rest }) {
   // Not on a car park or school yard: of 27 trees sown there, next to the photo of 2025, hardly one stood where a real one does.
   const parks = await carParks([]).catch((e) => { console.warn('car-parks.json, for the trees outside the city:', e.message); return null; });
   const gardens = await ctx.load('garden-paving').then(pavedGardens, () => null); // lanes, drives and car parks beside houses
-  await sowTrees(ctx, data, cellAt, out, (x, z) => onTrack?.(x, z) || gardens?.on(x, z) || parks?.on(x, z), pause);
+  const beside = (x, z) => inGrid(x, z) && (out(x, z) < BY_MAP || REAL.some(([x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)) < BY_MAP));
+  ctx.edgeTrees = [];
+  await sowTrees(ctx, data, cellAt, out, beside, (x, z) => onTrack?.(x, z) || gardens?.on(x, z) || parks?.on(x, z), pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
   ctx.farLineAt = await farLines(data, out, pause);
@@ -225,7 +229,7 @@ async function groundMap({ THREE, renderer }, { ground, width, height }, pause) 
 }
 
 /** Trees where the map has them, and woods filled up. In each cell in random order, so that any first part of them is a fair sample. */
-async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, out, kept, pause) {
+async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, out, beside, kept, pause) {
   const random = rng(4711), { spacing } = TREES[ctx.quality];
   const put = (x, z, wide, wood) => {
     // Woods here are oak and birch with spruce and pine between them, in groups.
@@ -234,7 +238,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     if (inReal(x, z) || onStreet(ctx, x, z)) return; // trees.js plants the real ones there
     const tree = [x, z, wide * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28];
     if (ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building')) return; // houses of the city stand out here too
-    if (!ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)) cellAt(x, z)[spruce ? 'spruce' : 'broad'].push(tree); // far-yards.js, the tracks, car parks and what outskirts-clear.js lists. After the last random(): all other trees stay where they are
+    if (!ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)) (beside(x, z) ? ctx.edgeTrees : cellAt(x, z)[spruce ? 'spruce' : 'broad']).push(tree); // far-yards.js, the tracks, car parks and what outskirts-clear.js lists. After the last random(): all other trees stay where they are
   };
   for (let r = 0; r < height; r++) {
     const z = z0 + (r + 0.5) * pixel;

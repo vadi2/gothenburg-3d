@@ -1,4 +1,4 @@
-// Two brick landmarks. The navigation school on Kvarnberget (1859-62, tower and gable of 1914-16): red brick on granite, a tower with
+// Two brick landmarks. The navigation school on Kvarnberget (1859-62, tower and gable of 1914-16): dark red-brown brick on granite, a tower with
 // clocks and a signal mast. The corner house on Järntorget: orange brick striped with grey stone, three corner bays under onion domes.
 // Plans follow the map outlines; bays, windows and colours are read off photographs, heights scaled from the width of each front on
 // the map. Yards and backs are guesses. Signs are left out.
@@ -32,7 +32,7 @@ export function balcony(f, x, z, n, y0, h, q, stoneHex, iron, under = stoneHex, 
 
 /** Navigation school: a long front with a curved gable a little left of the middle and the clock tower behind it. */
 function school(p, f, drop) {
-  const BRICK = brick('#d0a084'), JOINT = brick('#94695b'), FOOT = granite('#968b82'), TILE = paint('#c0745a', 'tile'), GREEN = metal('#a3bfb0'), SASH = wood('#8b8794'), WHITE = paint('#e9e6dc', 0), IRON = paint('#3b4f55', 0), DARK = paint('#33302f', 0), CAST = metal('#5d5552');
+  const BRICK = brick('#866251'), JOINT = brick('#5f4139'), FOOT = granite('#968b82'), TILE = paint('#c0745a', 'tile'), GREEN = metal('#a3bfb0'), SASH = wood('#8b8794'), WHITE = paint('#e9e6dc', 0), IRON = paint('#3b4f55', 0), DARK = paint('#33302f', 0), CAST = metal('#5d5552');
   const B = 2.6, EAVE = 10.5, TOP = 13.4, ring = rect(-27.6, 27.4, -11.2, -0.1), wing = rect(-7.9, 6.8, -41.7, 0.1), [back, end, front, north] = edges(ring), [wb, wr, wf, wl] = edges(wing);
   const o = { frame: JOINT, fw: 0.05, out: 0.02, bar: SASH, bars: [1, 2], lit: 0.4, depth: 0.16 }, win = (x, z, n, y, w, h) => { f.window(x, z, ...n, y, w, h, o); f.block(x, z, ...n, w + 0.16, y - 0.12, y, 0.07, JOINT); };
   f.walls(ring, -drop, B, FOOT); f.walls(ring, B, EAVE, BRICK); f.band(ring, B, B + 0.12, 0.06, FOOT); f.band(ring, EAVE - 0.3, EAVE - 0.12, 0.1, BRICK); f.band(ring, EAVE - 0.12, EAVE + 0.08, 0.3, GREEN);
