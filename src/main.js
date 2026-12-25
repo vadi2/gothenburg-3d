@@ -200,6 +200,9 @@ async function boot() {
   start(); // the game ran for a while, and a tram may have pushed the bike
   await warm.ready();
   await loading.settle((dt) => ctx._update(dt), { calm: 5 });
+  const settled = performance.now();
+  ctx.stats.tidied = await loading.tidy();
+  ctx.timings.tidy = Math.round(performance.now() - settled);
   start();
   const gl = renderer.getContext();
   for (let k = 0; k < 2; k++) {
