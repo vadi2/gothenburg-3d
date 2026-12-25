@@ -146,7 +146,7 @@ export function* placeRows(ctx) {
   for (const [, , [ax, az, bx, bz]] of ROW_BOARDS) for (const t of [0, 0.5, 1]) occupy(ax + (bx - ax) * t, az + (bz - az) * t);
   for (const [x, z] of ROW_TABLES) occupy(x, z);
 
-  // The beds in the gardens of Kärralund's new quarter, and the hedges between those of Härlanda's long rows: of every one the longest part that is clear of paths, doors, walls, tables and trunks.
+  // The beds in the gardens of Kärralund's new quarter, the hedges between those of Härlanda's long rows, and the small gardens by Änggården's main road: of every one the longest part that is clear of paths, doors, walls, tables and trunks.
   const bare = (x, z) => {
     const road = anyRoad(x, z, 5), hit = post(x, z, 0.25);
     return !ctx.blockedAt(x, z) && !(road && road.dist < (road.seg.width || 2) / 2 + 0.4) && !hit && !doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR);
