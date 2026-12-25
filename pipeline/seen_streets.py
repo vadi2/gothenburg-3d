@@ -13,7 +13,7 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 
 # World metres, x east and z south, as in the game's address. "ends": where the map has the two ends. "line": where it runs instead.
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
-# "c", "w" (dm) and "s" (surface, see path_surfaces.py) are set as they stand. "split": first cut in two at this point of the map's line. "drop": it is not there.
+# "c" and "w" (dm) are set as they stand. "split": first cut in two at this point of the map's line. "drop": it is not there.
 SEEN = [
     # Kallebäcks Torggata winds between the beds and the houses; the map has it straight, through the beds
     {"ends": [(2597.0, 3001.2), (2622.9, 3075.7)],
@@ -36,7 +36,7 @@ SEEN = [
     # Stötgatan ends at the last two drives
     {"ends": [(2393.1, 594.7), (2394.8, 637.0)], "at": {(2394.8, 635.9): (2394.8, 633.0), (2394.8, 637.0): (2394.8, 634.0)}},
     # the lane through the brewery's yard, through the middle of both gates (src/features/landmarks/lyckholms.js)
-    {"ends": [(1885.7, 2040.9), (1889.3, 2195.0)], "at": {(1885.0, 2163.5): (1884.5, 2163.0), (1886.4, 2176.1): (1887.7, 2176.1)}},
+    {"ends": [(1885.7, 2040.9), (1889.3, 2195.0)], "at": {(1885.0, 2163.5): (1884.5, 2163.0), (1886.4, 2176.1): (1887.7, 2176.1)}, "w": 37},
     # an aisle on the roof of a parking deck in Högsbo, drawn on the ground under it
     {"ends": [(-2181.8, 4228.0), (-2159.3, 4172.6)], "drop": True},
     # Almedalsvägen bends round the hall that stands on its old line, where Grafiska Vägen starts
@@ -52,11 +52,11 @@ SEEN = [
     # Medicinareberget: the aisle ends in the yard behind the house of steel at (-441,2184), older than the house on the map
     {"ends": [(-436.4, 2157.4), (-440.5, 2192.6)], "cut": True,
      "line": [(-436.4, 2157.4), (-440.1, 2159.6), (-446.7, 2163.6), (-454.1, 2169.5), (-456.5, 2173.0), (-457.5, 2177.0)]},
-    # the building site of Sahlgrenska Life: the hospital's old roads are the site's now, crushed stone, no cars
+    # the building site of Sahlgrenska Life: the hospital's old roads are gone, the plot is crushed stone (sahlgrenska_life.py)
     {"ends": [(-481.5, 2740.3), (-501.5, 2625.3)], "split": (-521.5, 2700.4)},
-    {"ends": [(-521.5, 2700.4), (-501.5, 2625.3)], "c": "path", "s": 3, "w": 50},
-    {"ends": [(-501.5, 2625.3), (-535.1, 2638.3)], "c": "path", "s": 3, "w": 50},
-    {"ends": [(-405.5, 2646.9), (-521.5, 2700.4)], "c": "path", "s": 3, "w": 50},
+    {"ends": [(-521.5, 2700.4), (-501.5, 2625.3)], "drop": True},
+    {"ends": [(-501.5, 2625.3), (-535.1, 2638.3)], "drop": True},
+    {"ends": [(-405.5, 2646.9), (-521.5, 2700.4)], "drop": True},
 ]
 
 
@@ -105,7 +105,7 @@ def fix(segs):
             move.update({p: dm(now) for p in old if math.dist(p, dm(was)) <= 5})
         for t in roads if move else []:
             t["p"] = [v for p in points(t) for v in move.get(p, p)]
-        s.update({k: seen[k] for k in ("c", "s", "w") if k in seen})
+        s.update({k: seen[k] for k in ("c", "w") if k in seen})
         changed += json.dumps(s) != before
     return changed
 
