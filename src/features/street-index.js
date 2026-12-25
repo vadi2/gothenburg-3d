@@ -14,7 +14,7 @@ export const MAJOR = 0, SERVICE = 1, CYCLE = 2, RAIL = 3;
 export const CARS = (1 << MAJOR) | (1 << SERVICE), M_MAJOR = 1 << MAJOR, M_RAIL = 1 << RAIL;
 export const M_CUT = M_MAJOR | M_RAIL, M_MINOR = (1 << SERVICE) | (1 << CYCLE), M_ALL = 15;
 export const MERGE = 2;
-export const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
+export const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'layby']);
 const NOT_MAJOR = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']);
 
 /** Generator returning the index. Features that ask at the same time share one build. */
@@ -49,7 +49,7 @@ function* indexStreets(segments, bridges) {
     else kind = MAJOR;
     const hw = kind === RAIL ? 1.4 : roadWidth(s) / 2;
     const hasKerb = kind === MAJOR && (KERBED.has(s.c) || setts);
-    const lines = linesOf(s), ramp = isRamp(s), lanes = isHighway(s) ? highwayLanes(s) : null, driven = kind === MAJOR && !lanes && !ramp ? wornLanes(s) : null;
+    const lines = linesOf(s), ramp = isRamp(s), lanes = isHighway(s) ? highwayLanes(s) : null, driven = kind === MAJOR && !lanes && !ramp && s.c !== 'layby' ? wornLanes(s) : null;
     // A road in a cutting (tunnel-mouths.js) only keeps other things away.
     const runs = deck && !s.sunk ? bridges.onGround(s) : [flatToXZArray(s.p)], ground = runs.length;
     if (deck && !s.sunk && kind === RAIL) runs.push(...bridges.lowRuns(s)); // on a bank: it too only keeps other things away

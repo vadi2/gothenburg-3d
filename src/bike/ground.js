@@ -6,7 +6,7 @@ import { distSqToSegment } from '../core/geo.js';
 export const STREET = 0.14;
 const PAVEMENT = 0.22, PAVEMENT_REACH = 2.1;
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
+const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'layby']);
 
 /** How far the surface drawn at x,z lies above ctx.heightAt there. y: the height of who asks, for bridges.
  *  now: as it is drawn at this moment. Without it, a pavement that is still to be laid counts too. */

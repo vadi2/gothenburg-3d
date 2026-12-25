@@ -35,7 +35,7 @@ const PINE = 0.4;      // iKind.x of a Scots pine: the shape of a linden, but sl
 const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]], maple: [[0.85, 3, 1.5]], lowmaple: [[0.55, 2.1, 1.5]] };
 // Trees in rows that are kept alike: size, m below the ground, width, forked or not. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter.
 const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false] };
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
+const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'layby']), PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const KERB = 0.9;        // m from the carriageway to the trunks of a clipped row
 const kerbed = (s) => KERBED.has(s.cls);
 const CELL = 2;          // raster cell, m

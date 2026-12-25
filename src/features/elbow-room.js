@@ -10,7 +10,7 @@ export const MAST = [[0, 0, 0, 0, 0.2]]; // footprint of a tram mast
 const DOORWAY = 1.3; // m round the middle of a door that stay free
 const LATER = ['tree', 'mast'], PATIENCE = 900; // frames
 
-const KERBED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street']);
+const KERBED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'layby']);
 const EDGE = 0.25, BEHIND = 0.5; // m from the kerb: nearer than EDGE a post stands on it, at BEHIND it belongs
 /** The street on whose kerb, or up to `into` m inside it, x,z lies: { r: as from nearestRoad, half: its half width there }, or null. */
 function onKerb(ctx, x, z, into) {

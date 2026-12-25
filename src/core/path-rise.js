@@ -4,7 +4,7 @@
 import { roadWidth } from './road-width.js';
 import { Grid } from './spatial.js';
 
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']); // streets that street-details.js gives pavements
+const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'layby']); // streets that street-details.js gives pavements
 const TOP = 0.095;                     // m above the path's own height: just over the dropped kerb, and over the street's edge
 const UNDER = 0.035;                   // m: further in the path lies below the street's asphalt
 const IN = -0.3, OUT = 0.05;           // m from the street's edge, between which it comes down
