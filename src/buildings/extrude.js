@@ -22,7 +22,7 @@ import { atticWindows, drawAttic, eaveCuts, gabledRoof, wingPlans } from './gabl
 import { wingsOf, wingsAt, coversAt, wingCuts, wingRing } from './wings.js';
 import {
   STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight, pyramid,
-  rowOfLights, dormer, stackTop, cornerTower, gabledBay,
+  sideOf, rowOfLights, dormer, stackTop, cornerTower, gabledBay,
   roofPlanes, hipEnd,
 } from './roofs.js';
 import { roofWorks } from './roof-works.js';
@@ -567,9 +567,9 @@ export const extruder = {
         ? 0 : homes ? 0.55 : style === LAMELLA ? 0.2 : style === WOOD ? 0.3 : 0);
       const stepped = look?.attic && roof.kind === 'flat' && dressAttic(t, { ring: outer, next, y: yE, seed, sheet: roofCol, soffit: soffitCol, triangulate });
       if (!stepped) { t.setColor(roofCol); t.setFac(seen?.tiles && roof.kind === 'inset' ? ROOF_TILE : roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0); }
-      /** One slope: a flat outline, its texture coordinates and the height of its corners; `share` as in rowOfLights, 0 for no windows. */
-      const slopeFace = (i, flat, uv, yAt, share) => {
-        const start = t.nv, row = share && chance2(i) < lights ? rowOfLights(uv, share) : null, u0 = row ? row[0] : 0;
+      /** One slope: a flat outline, its texture coordinates and the height of its corners; `share` as in rowOfLights, 0 for no windows; `side` where it faces, for houses whose windows were seen in a photo: b.panes, such as 'SW'. */
+      const slopeFace = (i, flat, uv, yAt, share, side) => {
+        const start = t.nv, row = share && (b.panes?.includes(side) ?? chance2(i) < lights) ? rowOfLights(uv, share) : null, u0 = row ? row[0] : 0;
         for (let v = 0; v < flat.length; v += 2) t.vert(flat[v], yAt(v), -flat[v + 1], uv[v] - u0, uv[v + 1], row ? row[1] : 0, row ? row[2] : 0);
         const tris = triangulate([flat]);
         t.faces(start, tris);
@@ -597,7 +597,7 @@ export const extruder = {
             const x = poly[v], y = poly[v + 1], rx = x - x0, ry = y - y0n;
             uv.push(rx * ux + ry * uy, up ? (a * x + c * y + d) * up : rx * uy - ry * ux);
           }
-          const tris = slopeFace(i, poly, uv, (v) => yE + a * poly[v] + c * poly[v + 1] + d, up && g < 1.3 ? (style === WOOD ? 0.45 : 0.9) : 0);
+          const tris = slopeFace(i, poly, uv, (v) => yE + a * poly[v] + c * poly[v + 1] + d, up && g < 1.3 ? (style === WOOD ? 0.45 : 0.9) : 0, sideOf(-a, c));
           if (roof.wings && !whole) { // the underside, seen where the wall steps back under the roof
             t.setNormal(0, -1, 0);
             const below = t.nv;
@@ -620,10 +620,12 @@ export const extruder = {
               const dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy) || 1;
               t.setNormal((dy / L) * rise / sl, run / sl, (dx / L) * rise / sl);
               const along = (x, y) => ((x - x0) * dx + (y - y0n) * dy) / L; // from the same point as in slopeFace, so that tiles run on over the joint
-              t.vert(r[i], y0, -r[i + 1], along(r[i], r[i + 1]), 0, 0, 0);
-              t.vert(r[k], y0, -r[k + 1], along(r[k], r[k + 1]), 0, 0, 0);
-              t.vert(s[k], yT, -s[k + 1], along(s[k], s[k + 1]), sl, 0, 0);
-              t.vert(s[i], yT, -s[i + 1], along(s[i], s[i + 1]), sl, 0, 0);
+              const u = [along(r[i], r[i + 1]), along(r[k], r[k + 1]), along(s[k], s[k + 1]), along(s[i], s[i + 1])];
+              const [u0, wide, high] = (b.panes?.includes(sideOf(dy, dx)) && rowOfLights([u[0], 0, u[1], 0, u[2], sl, u[3], sl], 0.9)) || [0, 0, 0];
+              t.vert(r[i], y0, -r[i + 1], u[0] - u0, 0, wide, high);
+              t.vert(r[k], y0, -r[k + 1], u[1] - u0, 0, wide, high);
+              t.vert(s[k], yT, -s[k + 1], u[2] - u0, sl, wide, high);
+              t.vert(s[i], yT, -s[i + 1], u[3] - u0, sl, wide, high);
               t.quad();
             }
           }
