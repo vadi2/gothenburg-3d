@@ -20,6 +20,9 @@ AREAS = {
     # T70
     "grimmered-south": ("Grimmered", (-5000, 3650, 0, 5000)),
     "grimmered-west": (None, (-5000, 2500, -4000, 5000)),
+    # T55
+    "skar": ("Skår", (-9999, 1700, 9999, 9999)),
+    "kalleback": ("Kallebäck", None),
 }
 QUAY = 2.0   # m above the sea that is y = 0 in the game, as in build_terrain.py
 LEAST = 0.5  # m that a house has to stand too low

@@ -157,6 +157,7 @@ import * as sahlgrenskaSouth from './sahlgrenska-south.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
+import * as skarFloors from './skar-floors.js';
 import * as skarLate from './skar-late.js';
 import * as skarShallow from './skar-shallow.js';
 import * as worksRoofs from './works-roofs.js';
@@ -324,6 +325,7 @@ const DISTRICTS = [
   sandarna,
   krokslattNorthRoofs, // only roofs, after the tables with the walls
   skarPairs, // only ridges and sloping ends
+  skarFloors, // only ground floors, for houses of any table
   skarLate,
   skarShallow,
   southEdge,
