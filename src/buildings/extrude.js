@@ -819,9 +819,9 @@ export const extruder = {
         for (const [x, y, dx, dy, slope, sill] of roof.dormers) dormer(t, x, y, yE + sill, dx, dy, slope, sheet, sheet, seed);
       }
 
-      // ---- dormers whose fronts somebody read off a photo, `b.perched`: [x, z, windows side by side, colour], each facing the nearest wall
+      // ---- dormers whose fronts somebody read off a photo, `b.perched`: [x, z, windows side by side, colour], each facing the nearest wall that is not a neighbour's
       for (const [x, z, wide, colour] of (roof.kind !== 'flat' && b.perched) || []) {
-        const { d, dx, dy } = nearestWall(outer, x, -z), sill = roof.planes || roof.wings ? upAt(x, -z) : (d * roof.rise) / roof.inset;
+        const { d, dx, dy } = nearestWall(outer, x, -z, roof.joined), sill = roof.planes || roof.wings ? upAt(x, -z) : (d * roof.rise) / roof.inset;
         dormer(t, x, -z, yE + sill, dx, dy, sill / d, cap.set(colour), cap, seed, 0, wide);
       }
 
