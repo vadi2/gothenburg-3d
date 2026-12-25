@@ -86,6 +86,7 @@ python3 -I pipeline/car_park_ground.py data-raw public/data  # the asphalt of ca
 python3 -I pipeline/asphalt_yards.py public/data            # yards of asphalt that no map outlines; always after car_park_ground.py
 python3 -I pipeline/garden_paving.py data-raw public/data    # drives and patios in the gardens of Grimmered, Högsbohöjd and Högsbotorp, from five aerial photos; after asphalt_yards.py
 python3 -I pipeline/build_terrain.py data-raw public/data
+python3 -I pipeline/tram_banks.py public/data              # grass along the tramways; only for a terrain.bin from before build_terrain.py did that itself
 node pipeline/estate_lawns.mjs public/data                  # lawn between the post-war blocks of the suburbs
 python3 -I pipeline/garden_ground.py data-raw public/data   # lawn in place of paving in Kålltorp's yards and gardens
 python3 -I pipeline/yards_east.py public/data               # gardens and school yards in Överås and Kärralund; after build_terrain.py and car_park_ground.py
