@@ -273,7 +273,7 @@ try {
         if (up < ANKLE[0] || up > ANKLE[1]) sunk.push([who, +up.toFixed(3)]);
         const neck = where(p, 'Neck'), hips = where(p, 'Pelvis'), sin = a[n * 16 + 8], cos = a[n * 16 + 10];
         leans.push(+((neck.x - hips.x) * sin + (neck.z - hips.z) * cos).toFixed(3));
-        if ((p.seed * 29.3) % 1 >= 0.15 && (p.seed * 47.9) % 1 >= 0.3 && !p.scan.say && !p.scan.sip) { // the others have their hands in the lap, in the air or at the lips
+        if ((p.seed * 29.3) % 1 >= 0.15 && (p.seed * 47.9) % 1 >= 0.3 && !p.scan.say && !p.scan.sip && !(g.members.length < 2 && p.glass.hand > 0)) { // the others have their hands in the lap, in the air, at the lips or, alone and with the menu on the left, at a phone
           const off = Math.min(...['L', 'R'].map((s) => where(p, `${s}_Hand`).distanceTo(p.glass)));
           hands++; most = Math.max(most, off);
           if (off > REACH) far.push([who, +off.toFixed(2)]);
