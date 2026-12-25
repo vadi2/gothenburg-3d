@@ -27,8 +27,8 @@ export const LOOKS = {
   // East side, 1960s: smooth white, stacks of balconies with grey-green glass, dark shop fronts.
   stigbergEastSide: { style: LAMELLA, walls: ['#e6e5de'], hall: 6, foot: [3.2, '#4a4a47'], streetFoot: 1, balcony: { cols: ['#a3b3a8'], every: 4, min: 9 } },
   // Kungsladugårdsskolan, R O Swensson 1930: yellow brick under slate, a low strip of windows with a roof of its own on the middle part.
-  kungsladugardsskolan: { style: LAMELLA, plain: 1, walls: ['#c8b488'], brick: 1, hall: 4, roof: 'hipped', felt: '#59646a', dormers: 0, hood: [17, 4.6, 0.3, '#59646a', 0, 0, '#2e3639'], towers: [[-2721.1, -2468.5, 0.9, 'hood', 8.4, 9, '#86a596']], stack: 0 },
-  kungsladugardsWing: { style: LAMELLA, plain: 1, walls: ['#c8b488'], brick: 1, hall: 4, roof: 'hipped', felt: '#59646a', dormers: 0, stack: 0 },
+  kungsladugardsskolan: { style: LAMELLA, plain: 1, walls: ['#c8b488'], brick: 1, hall: 4, roof: 'hipped', felt: '#59646a', hood: [17, 4.6, 0.3, '#59646a', 0, 0, '#2e3639'], towers: [[-2721.1, -2468.5, 0.9, 'hood', 8.4, 9, '#86a596']], stack: 0 },
+  kungsladugardsWing: { style: LAMELLA, plain: 1, walls: ['#c8b488'], brick: 1, hall: 4, roof: 'hipped', felt: '#59646a', stack: 0 },
 };
 
 // Middle of each house on the map (x east, z south, metres) and its look. With a height where a floor is set back: that comes on top of the eaves, which are what was measured.

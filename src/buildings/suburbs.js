@@ -64,7 +64,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `soffit`: colour of the edge and the underside of a roof that stands out over the walls.
  * `solar`: { to }, panels on the side of a ridged roof that faces this way, [east, north], or { at }, fields on a flat roof, [x, z, x, z, width] from the middle of one end to that of the other, and a sixth number for metres above the roof.
  * `span`: half the width in metres that one ridged roof may cover, instead of 13.
- * `stack`: one brick chimney on the flat roof, 0: none on a ridged one.
+ * `stack`: one brick chimney on the flat roof, 0: none on any other.
  * `stairLine`: a dark line of windows up the middle, see clad.js.
  * `street`: its ground floor stands at the lowest corner, by the street, with the slope behind it, instead of on a high foot.
  * `streetFoot`: 1 for a `foot` only on the outside, not round the yard.

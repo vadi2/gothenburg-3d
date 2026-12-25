@@ -32,25 +32,26 @@ function rail(p, line, y) {
 const LOW = 5, HIGH = 7.3, SOUTH = 11.8, BACK = -22.4;
 const LOWER = [[BACK, -12.6], ...curve([[5.7, -12.6], [8, -12.2], [9.9, -10.9], [11.4, -9.3], [12.3, -7.2], [13.1, -2.5], [12.5, 4.6], [11.4, 7.4], [10, 9.1], [7.9, 10.7], [4.7, SOUTH]]), [BACK, SOUTH]];
 const BOW = curve([[3.1, -8.5], [5.1, -2.5], [6.1, 3.5], [6, 8.5], [5, SOUTH - 0.02]], 5), UPPER = [[BACK, -8.8], [-15.4, -8.8], [-14.5, -4.4], ...BOW, [BACK, SOUTH - 0.02]];
+const COLUMNS = [-8.6, -6.65, -4.7, -2.75, -0.8, 2.35].map((t) => { const [x, z, nx, nz] = front(edges(LOWER), t); return [x + nx * 0.75, z + nz * 0.75]; });
 const CANOPY = { z0: -9.2, z1: 4.2, x: 16.4, folds: 18 };
 
 function cinema(p, f, drop, ground) {
-  const E = edges(LOWER), U = edges(UPPER), glazed = { frame: DARK, bar: DARK, fw: 0.09, out: 0.04, depth: 0.12, lit: 0.8 };
+  const E = edges(LOWER), glazed = { frame: DARK, bar: DARK, fw: 0.09, out: 0.04, depth: 0.12, lit: 0.8 };
   // Lower wall and the shallow copper roof over it, which the upper wall stands in; on that a terrace behind a rail.
   f.walls(LOWER, -drop, LOW, PLASTER); f.band(LOWER, -drop, 0.25, 0.04, GREY); f.band(LOWER.slice(0, -1), LOW - 0.14, LOW + 0.03, 0.14, COPPER);
   lid(f, LOWER, [-6, 1], (x, z) => (x === -6 && z === 1 ? LOW + 1.3 : LOW), COPPER);
-  f.walls(UPPER, LOW - 0.1, HIGH, PLASTER); p.flatRoof(UPPER, HIGH - 0.1, HIGH + 0.02); f.band(UPPER, HIGH - 0.1, HIGH + 0.06, 0.09, DARK);
+  f.walls(UPPER, LOW - 0.1, HIGH, PLASTER); p.prism(UPPER, HIGH - 0.1, HIGH, PLASTER, FELT); f.band(UPPER, HIGH - 0.1, HIGH + 0.06, 0.09, DARK);
   const inner = p.grow(UPPER, -0.2); rail(p, [...inner.filter((_, i) => i < 3 || (i - 3) % 3 === 0 || i > UPPER.length - 3), inner[0]], HIGH);
-  for (const z of [-4, 1.5, 7]) porthole(f, front(U, z), 6.3, 0.36);
+  for (const z of [-4, 1.5, 7]) porthole(f, front(edges(BOW), z), 6.3, 0.36);
 
   // Terrace: boxes of plants along the rail, closed sunshades and a low hood of green glass.
-  for (const z of [-6.5, -3.5, -0.5, 2.5, 5.5, 8.5]) { const [x] = front(U, z); p.box(0.5, 0.45, 1.5, GREY, x - 0.7, HIGH + 0.22, z); p.box(0.42, 0.45, 1.35, PLANT, x - 0.7, HIGH + 0.6, z); }
+  for (const z of [-6.5, -3.5, -0.5, 2.5, 5.5, 8.5]) { const [x] = front(edges(BOW), z); p.box(0.5, 0.45, 1.5, GREY, x - 0.7, HIGH + 0.22, z); p.box(0.42, 0.45, 1.35, PLANT, x - 0.7, HIGH + 0.6, z); }
   for (const x of [-20, -16, -12, -8, -4, 0]) for (const z of x > -9 && x < -2 ? [-3.6, 8.6] : [-1.5, 3.4, 8.6]) { p.limb([x, HIGH, z], [x, HIGH + 2.4, z], 0.03, 0.03, IRON, 4); p.cyl(0.05, 0.2, 1.4, 6, (x + z) % 3 < 1 ? RED : NIGHT, x, HIGH + 1.75, z); p.box(1.2, 0.05, 0.8, DECK, x + 0.9, HIGH + 0.74, z); p.box(0.1, 0.74, 0.1, IRON, x + 0.9, HIGH + 0.37, z); }
   p.cyl(2.4, 2.6, 1, 16, COPPER, -5.2, HIGH + 0.5, 2.3); p.cyl(1.1, 2.4, 0.55, 16, COPPER, -5.2, HIGH + 1.27, 2.3);
 
   // Entrance: dark doors between thick green columns, under a canopy folded like a shell that rises towards the square.
   for (let i = 0; i < 6; i++) { const [x, z, nx, nz] = front(E, -7.6 + i * 1.95); f.window(x, z, nx, nz, 0.05, 1.35, 2.45, { ...glazed, door: true, glass: DOOR, bar: DOOR, panes: true, bars: [1, 2] }); }
-  for (let i = 0; i < 6; i++) { const [x, z, nx, nz] = front(E, -8.6 + i * 1.95 + (i === 5 ? 1.2 : 0)), cx = x + nx * 0.75, cz = z + nz * 0.75, g = ground(cx, cz) - 0.2; p.cyl(0.24, 0.24, 3.1 - g, 14, TEAL, cx, (3.1 + g) / 2, cz); }
+  for (const [x, z] of COLUMNS) { const g = ground(x, z) - 0.2, top = 3.28; p.cyl(0.24, 0.24, top - g, 14, TEAL, x, (top + g) / 2, z); }
   const { z0, z1, x: tip, folds } = CANOPY, step = (z1 - z0) / folds, UP = 0.26;
   const fold = (z, up) => { const [x] = front(E, z); return [[x - 0.3, 3.05 + up * 0.4, z], [tip, 3.95 + up, z]]; }, low = ([x, y, z]) => [x, y - 0.1, z];
   for (let i = 0; i < folds; i++) for (const [q, u0, u1] of [[0, 0, UP], [0.5, UP, 0]]) {
@@ -77,7 +78,7 @@ function cinema(p, f, drop, ground) {
   f.quad(RED, [x - 1.5, g + 3.1, z], [x + 1.5, g + 3.1, z], [x + 1.5, g + 2.55, z + 1.1], [x - 1.5, g + 2.55, z + 1.1], [0, 1, 0.5]); f.quad(RED, [x - 1.5, g + 2.3, z + 1.1], [x + 1.5, g + 2.3, z + 1.1], [x + 1.5, g + 2.55, z + 1.1], [x - 1.5, g + 2.55, z + 1.1], [0, 0, 1]);
   // Grey annex at the west end.
   const annex = rect(-28.1, BACK + 0.1, -5.9, 0.2);
-  f.walls(annex, -drop, 3.4, GREY); p.flatRoof(annex, 3.3, 3.55); f.band(annex, 3.25, 3.6, 0.08, IRON);
+  f.walls(annex, -drop, 3.4, GREY); p.prism(annex, 3.3, 3.5, GREY, FELT); f.band(annex, 3.25, 3.6, 0.08, IRON);
 }
 
 /** A small round window in a pale ring, its middle at height `y`. */
@@ -118,7 +119,7 @@ function green(p, f, drop, ground) {
 
 const heading = 28.3;
 export default [
-  { name: 'Kaparen', at: [-2010, 966], origin: [-2010, 966], heading, door: [13.4, -3.6], build: cinema },
+  { name: 'Kaparen', at: [-2010, 966], origin: [-2010, 966], heading, door: [13.4, -3.6], build: cinema, solids: COLUMNS.map(([x, z]) => rect(x - 0.24, x + 0.24, z - 0.24, z + 0.24)) },
   { name: 'Gula kiosken', at: [-1987, 942.1], origin: [-1987, 942.1], heading, door: [0, -4], build: yellow },
-  { name: 'Gröna kiosken', at: [-1977.1, 937.4], origin: [-1977.1, 937.4], heading, door: [0.7, -4.4], build: green },
+  { name: 'Gröna kiosken', at: [-1977.1, 937.4], origin: [-1977.1, 937.4], heading, door: [0.7, -4.4], build: green, solids: [rect(-2.4, 3.8, -5.7, -4)] },
 ];
