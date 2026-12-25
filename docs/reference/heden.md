@@ -14,8 +14,12 @@ Source: [heden-air], page 7, one large air photo from the city, spring, sun from
 | **Corner of Södra Vägen, 783,832** | Orange-brown brick, **round corner with four curved pale balconies**, one above the other; red sheet roof with dormers, small stone gables on the roof edge; tables on the pavement round the corner | Yellow-brown plaster, square cut corner, no balconies |
 | Middle of the same block, 800,815 (a) | Dark red-brown brick, bays, two **curved stone gables** on the roof edge, dark iron balconies | Pale plaster |
 | East end, 843,784 | Dark brick with **white surrounds round every window** and pale bands | Yellow-brown plaster |
-| **Next block, 855,770 to 905,736** | One long house in **red-brown brick**, probably one of the 1980s blocks that replaced houses of the 1890s (w: that there are such; a: that this is one): six floors, bays running up the whole front, balconies set in beside them, steep roof in orange-brown tile. A lower part behind it in dark red brick has a green copper roof | One long **white** front, evenly spaced windows, arched shops along the whole street |
+| **Next block, 855,770 to 905,736** | One long house in **red-brown brick**, probably one of the 1980s blocks that replaced houses of the 1890s (w: that there are such; a: that this is one): seven floors, bays running up the whole front, balconies set in beside them, steep roof in orange-brown tile. A lower part behind it in dark red brick has a green copper roof | One long **white** front, evenly spaced windows, arched shops along the whole street |
 | **Third block, 916,729 to 965,688** | Red-brown brick with orange tiles and a bay at the corner; then a narrow pale house with balconies; then **dark brown brick** to Sten Sturegatan | Cream and yellow-brown plaster |
+
+**Built since** (T40, `src/buildings/districts/engelbrektsgatan.js`), counted on the enlarged photo: five floors in the old block (corner 20 m to the eaves, its neighbours 18), seven in the house of the 1980s and at the corner of the third block,
+six in the pale house and in the dark brown one. Round dormers and stone gables on the old block, square dormers on the third. On Södra Vägen follow a pale pink house, then peach ones, the first two under dark violet-grey sheet. The two pavilions are white.
+Not seen in the photo: the fronts towards Hedåsgatan and Sten Sturegatan, and shop fronts in the shade.
 
 The long back of the third block towards the yard is cream plaster, as in the game: brick to the street, plaster to the yard is the rule here.
 
@@ -34,5 +38,8 @@ The long back of the third block towards the yard is cream plaster, as in the ga
 - **The hotel tower, 1055,625**, 50 m: **nearly white** `#e4e3e0`, a close grid of pale panels with small dark windows in some of them, about ten floors (a), above them a band about five floors high (a) in blue-grey glass `#6a8292`, the line between them level; the narrow end is grey and closed, with one thin upright strip of glass. *Game*: dark grey bands from top to bottom.
 - **Three slabs beside it, 1015,650 to 1070,740**: **long sides of dark window bands, cut by one or two upright piers of red-brown brick**; south-west ends half brick, half windows, on the two eastern slabs with blue panels and balconies one above the other; flat **green copper roofs** with a set-back top. The westernmost has blue awnings. *Game*: beige plaster with small single windows.
   The Opalen in [post-war buildings](post-war-buildings.md) is probably these slabs (a), not the hotel tower.
-- The taller house at 1095,765 was behind scaffolding.
+- The taller house at 1095,765 was behind scaffolding; since then raised to 36.8 m under a flat dark grey roof (aerial photo of 2025). Its finished front is not in any photo seen here.
+- **Built since** (T40, `src/buildings/districts/opalen.js`), from this photo and the one from Burgårdsplatsen in [centrum](photos.md): the four slabs are of 1963, the hotel of 1964, raised by five floors in 2007 (w).
+  Homes have blue bands between the windows, two stacks of balconies between fins of brick on the south-eastern side and one on the end towards Sten Sturegatan; the offices at Engelbrektsgatan bands of brick. In 2025 the
+  offices have a dark grey roof inside a green edge. The map gave the low terrace behind them, 1027,664, the height of the slab.
 - **Öster om Heden**, the stepped houses of 1989 to 1991 (950,560): shape and brick are close. Real: roofs and top floors in **blue-grey sheet** `#9aa8bd`, the game's nearly white; **rows of glazed bays** down every step, planted terraces, yards full of trees and round paved places.
