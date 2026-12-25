@@ -158,6 +158,7 @@ import * as parkingWest from './parking-west.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
 import * as rosendal from './rosendal.js';
+import * as sahlgrenskaRoofs from './sahlgrenska-roofs.js';
 import * as sahlgrenskaSouth from './sahlgrenska-south.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
@@ -344,6 +345,7 @@ const DISTRICTS = [
   skarClay, // after the tables of Örgryte, Rangeltorp and Skår: more colour for their orange tiles
   skarPanels, // only solar panels
   slakthuset,
+  sahlgrenskaRoofs, // before the list for all of the hospital
   sahlgrenska,
   medicinareberget,
   skanstorget,
