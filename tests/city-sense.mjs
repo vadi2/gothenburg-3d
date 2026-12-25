@@ -617,11 +617,11 @@ try {
       if (!/^outskirts-(broad|spruce)$/.test(m.name)) return;
       for (let i = 0, a = m.instanceMatrix.array; i < a.length; i += 16, lumps++) {
         const x = a[i + 12], z = a[i + 14];
-        if (Math.hypot(Math.max(w0 - x, x - e0, 0), Math.max(-n0 - z, z + s0, 0)) < 180) list.push(['far tree where one rides', x, z]);
+        if (Math.hypot(Math.max(w0 - x, x - e0, 0), Math.max(-n0 - z, z + s0, 0)) < 1000) list.push(['far tree where one rides', x, z]);
       }
     });
     if (onGrass < 10) errors.push(`only ${onGrass} people sat on the lawns beyond the edge, too few to check`);
-    if (lumps < 50000) errors.push(`only ${lumps} trees beyond the map were found, too few to check`);
+    if (lumps < 40000) errors.push(`only ${lumps} trees beyond the map were found, too few to check`);
     if (!ctx.stats.outskirts) errors.push('no houses beyond the map, so no tree was checked against them');
     const crowns = ctx.trees.list.flatMap(({ x, z, sp, s, wide, deep, flat, a }) => [x, z, sp, s * wide, deep ?? flat ?? 1, a].map((v) => Math.round(v * 100) / 100));
     const huts = ctx.buildings.data.filter((b) => b.h < 30).map((b) => b.r[0].slice(0, 4).join()); // the game makes many a house without a known height lower
