@@ -34,7 +34,7 @@ export function landuseMesh(landuse) {
       c.r = !court ? squareRed(ring, c.r) : l.yard === 2 ? 1 : 0.88;
     }
     if (l.c === 'bare') c.b = l.yard === 5 ? 0.2 : 0.41;
-    if (l.c === 'gravel' && l.yard === 6) c.b = 0.2;
+    if (l.c === 'gravel' && l.yard === 9) c.b = 0.2;
     if (l.c === 'gravel' && pinkGravel(l.r[0][0] / 10, -l.r[0][1] / 10)) c.r = GARDEN_RED;
     triangulateRings(l.r, laid || l.c === 'gravel' || l.c === 'bare' ? 0.035 : 0.025, pos);
     for (let i = before; i < pos.length; i += 3) col.push(c.r, c.g, c.b);

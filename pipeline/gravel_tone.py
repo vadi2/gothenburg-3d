@@ -1,4 +1,4 @@
-"""Marks the yards of grey gravel in landuse.json ("gravel" with "yard": 6): those that are not reddish on the City of Gothenburg's aerial photo of 2025 (CC0).
+"""Marks the yards of grey gravel in landuse.json ("gravel" with "yard": 9): those that are not reddish on the City of Gothenburg's aerial photo of 2025 (CC0).
 
 Usage: python3 -I pipeline/gravel_tone.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data; needs pillow, numpy and shapely)
 Runs after every script that lays gravel. Uses the photo that roof_colours.py keeps in RAW_DIR/orto. src/core/landuse-mesh.js gives them their colour. Running it twice changes nothing.
@@ -13,7 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves th
 import pack
 from roof_colours import PX, TILE, Photo, fetch
 
-GREY = 6
+GREY = 9  # a mark of its own: kalltorp_courts.py, sahlgrenska_life.py and others clear every 6, 7 or 8 before they write theirs
 REDDISH = 20  # red less blue, of 255: the pink-beige yard at (3218, 474) has 24, the grey ones at (2012, 637) and (3610, 360) 11 and 12
 LEAST = 60  # m2: smaller ones are lost among shadows and what stands on them
 
@@ -36,7 +36,8 @@ def main(raw, data):
     for o in layer["landuse"]:
         if o["c"] != "gravel":
             continue
-        o.pop("yard", None)
+        if o.get("yard") in (6, GREY):  # 6 until 25 December
+            del o["yard"]
         r = o["r"][0]
         if Polygon(list(zip(r[::2], r[1::2]))).area < LEAST * 100:
             continue
