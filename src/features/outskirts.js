@@ -29,7 +29,7 @@ const WOOD = 1;                        // as in KINDS of the pipeline
 const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
 const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables
-const REAL = { x: 4640, z0: -1910, z1: 200 }; // m: from the eastern edge up to here roads.json has the real streets, see pipeline/beyond_edge_streets.py ...
+const REAL = [[3759, -1910, 4640, 200], [-4180, 3034, -1600, 4480]]; // x0, z0, x1, z1, m: here roads.json has the real streets, see pipeline/beyond_edge_streets.py ...
 const HIGHWAYS = 2, RAMP = 5;          // ... but for the first two places in STREETS and their ramps
 const STREET_STEP = 12;                // m between two points of a street, so that it follows the ground
 const WALLS = [
@@ -76,7 +76,7 @@ async function build(ctx, { add, pause: rest }) {
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
-  const streets = await streetGeometries(THREE, data, (x, z) => (inGrid(x, z) ? inner : ring), out, pause, east);
+  const streets = await streetGeometries(THREE, data, (x, z) => (inGrid(x, z) ? inner : ring), out, pause);
 
   const group = new THREE.Group();
   group.name = 'outskirts';
@@ -223,8 +223,8 @@ function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
 }
 
 /** The parts of a line, whose points are close together, that lie outside REAL. */
-function besideReal(line, east) {
-  const real = ([x, z]) => x >= east && x <= REAL.x && z >= REAL.z0 && z <= REAL.z1;
+function besideReal(line) {
+  const real = ([x, z]) => REAL.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
   const parts = [[]];
   line.forEach((p, i) => {
     const q = line[i - 1];
@@ -241,7 +241,7 @@ function besideReal(line, east) {
 
 /** Streets as ribbons on the ground and hedges as strips with two sides and a top, one geometry of each per eighth of the land around.
  * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed). */
-async function streetGeometries(THREE, { way, streets, widths, unit, x0, z0 }, gridAt, out, pause, east) {
+async function streetGeometries(THREE, { way, streets, widths, unit, x0, z0 }, gridAt, out, pause) {
   const parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [];
   for (let s = 0, first = 0; s < streets; first += way.count[s++]) {
     const kind = way.kind[s] & 15, line = [];
@@ -250,7 +250,7 @@ async function streetGeometries(THREE, { way, streets, widths, unit, x0, z0 }, g
       if (!line.length) line.push([x, z]);
       for (let k = 1; k <= n; k++) line.push([px + (x - px) * k / n, pz + (z - pz) * k / n]);
     }
-    const kept = kind >= HEDGE || kind < HIGHWAYS || kind === RAMP ? [line] : besideReal(line, east);
+    const kept = kind >= HEDGE || kind < HIGHWAYS || kind === RAMP ? [line] : besideReal(line);
     for (const part of kept) if (part.length > 1) runs.push([s, part]);
   }
   for (const [n, [s, line]] of runs.entries()) {
