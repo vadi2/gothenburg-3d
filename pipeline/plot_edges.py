@@ -11,7 +11,7 @@ Writes plot-edges.json: {district: {area: [x, y, x, y, ...], wall, blocks, fence
 blocks; steel: fences of steel mesh, a guess for those far from any villa; railing: of iron. Before the points of a wall, and of one of blocks, comes how high it stands over the
 ground, as the mean of both sides, because the game's hill runs smoothly from the one to the other.
 """
-import io, json, pathlib, sys, urllib.request
+import io, json, math, pathlib, sys, urllib.request
 
 import numpy as np
 import shapely, tifffile
@@ -19,6 +19,7 @@ import shapely, tifffile
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
 from cemetery_hedges import surveyed
+from garden_paving import ribbons
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE, TO_CITY
 from outlines import outlines as all_outlines
 
@@ -117,6 +118,8 @@ CELL = 0.5  # m, of the scanned ground
 STRIP = 600  # m, of it at once
 KINDS = {"wall": "Mur", "fence": "Staket", "hedge": "Häck"}
 SHORTEST = 1.0  # m
+BY_STREET, CROSSES = 0.35, 2.4  # m: from the edge of a street of outskirts.js to a line beside it; how far a line that lies on one is moved at most
+RIBBONS = {"Skälltorp"}  # districts whose streets are those ribbons
 VILLA_KINDS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
 HOME_KINDS = VILLA_KINDS | {"apartments", "residential", "dormitory"}
 OWN = [(-655, -954, 25), (-814, -833, 20), (-130, -876, 20)]  # x, y, m: Dickson's house, the fountain on Järntorget and a café draw their own
@@ -321,8 +324,40 @@ def district(raw, out, name, land, houses, survey, next_door):
         smooth = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in SMOOTH])
         data["blocks"] = [g for g in data["wall"] if smooth.contains(g.centroid)]
         data["wall"] = [g for g in data["wall"] if not smooth.contains(g.centroid)]
+    if name in RIBBONS:
+        streets = shapely.STRtree([g.buffer(BY_STREET, join_style="mitre") for g in ribbons(out) if g.intersects(land)])
+        data = {kind: beside(lines, streets) for kind, lines in data.items()}
     high = lambda g: [round(10 * min(HIGH, max(LOW, wall_height(g, height))))]
     return {kind: [(high(g) if kind in ("wall", "blocks") else []) + flat(g) for g in sorted(data[kind], key=lambda g: g.coords[0])] for kind in ("wall", "blocks", "fence", "steel", "railing", "hedge")}
+
+
+def beside(lines, streets):
+    """The lines moved off the ribbons that outskirts.js draws for the streets beyond the old edge, which are not everywhere where the real ones are. What lies nearer the middle than CROSSES goes."""
+    out = []
+    for g in lines:
+        at = [g.interpolate(d) for d in np.linspace(0, g.length, max(2, math.ceil(g.length / 1.5) + 1))] + [shapely.Point(c) for c in g.coords]
+        on = [streets.query(p, "within") for p in at]
+        if not any(map(len, on)):
+            out.append(g)
+            continue
+        run, before = [], None
+        for p, hits in sorted(zip(at, on), key=lambda t: g.project(t[0])):
+            q = p
+            for k in hits:
+                rim = streets.geometries[k].exterior
+                near = rim.interpolate(rim.project(q))
+                q = near if streets.geometries[k].contains(q) and near.distance(q) < CROSSES else q
+            if len(streets.query(q.buffer(0.05), "within")):  # in the middle of a street, or pushed from one onto another
+                out += [shapely.LineString(run)] if len(run) > 1 else []
+                run, before = [], None
+                continue
+            z = p.z if p.has_z else 0
+            # Two points that a corner has made change places: the second is one too many.
+            if not run or (q.x - run[-1][0]) * (p.x - before.x) + (q.y - run[-1][1]) * (p.y - before.y) > 0:
+                run.append((q.x, q.y, z))
+                before = p
+        out += [shapely.LineString(run)] if len(run) > 1 else []
+    return [g for g in (g.simplify(0.1) for g in out) if g.length >= SHORTEST]
 
 
 def flat(line):

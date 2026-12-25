@@ -20,6 +20,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... bifrost.json   (Bifrost in Mölndal beyond the southern edge, docs/reference/bifrost.md)
        ... slatta-damm-sheds.json   (docs/reference/slatta-damm.md)
        ... railway-works.json   (the works beyond the northern edge, after `beyond_edge.py roofs` for railwayworks and brookworks; docs/reference/railway-works.md)
+       ... skalltorp-sheds.json   (garages and wings of the villas there, after `beyond_edge.py roofs` for skalltorp; same page)
        ... molndal-edge-south.json   (east of the river at the southern end of the same ground, same page)
        ... molndal-edge-sheds.json   (between Krokslätt and the motorway's far side, docs/reference/molndal-edge.md)
        ... lackareback.json   (beyond the map's corner in Mölndal, docs/reference/lackareback.md)
