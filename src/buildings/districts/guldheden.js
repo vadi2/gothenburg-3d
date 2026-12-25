@@ -3,6 +3,7 @@
 import { LAMELLA, MODERN } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 import { groundAll } from './ground-doors.js';
+import { ROUNDABOUT } from './guldheden-roofs.js';
 
 const WHITE = ['#e4e3de'];
 // Rows of chimneys, read off the city's aerial photo of 2025: see stacks.js.
@@ -14,6 +15,11 @@ const mossen = { style: MODERN, walls: ['#8b8c89'], seed: 80, roof: 'flat', cap:
 function sunDeck(x0, z0, x1, z1) {
   const long = Math.hypot(x1 - x0, z1 - z0), ox = (z0 - z1) / long, oz = (x1 - x0) / long;
   return { ...mossen, felt: '#a4abb0', noPlant: 1, solar: { at: [-2.55, 0, 2.55].map((o) => [x0 + ox * o, z0 + oz * o, x1 + ox * o, z1 + oz * o, 2.4]) } };
+}
+/** `n` columns of panels side by side, 1.75 m apart; `x0`, `z0` to `x1`, `z1`: the middle line of them all. */
+function columns(n, x0, z0, x1, z1) {
+  const long = Math.hypot(x1 - x0, z1 - z0), ox = (z0 - z1) / long, oz = (x1 - x0) / long;
+  return Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * 1.75).map((o) => [x0 + ox * o, z0 + oz * o, x1 + ox * o, z1 + oz * o, 1.65]);
 }
 const careCourt = { style: LAMELLA, walls: ['#93705f'], roof: 'gabled', tiles: 1, felt: '#b0704f', plain: 1, sheetBy: { col: '#8996a0', at: [[592, 2517], [600, 2526], [606, 2518]] } };
 
@@ -141,7 +147,7 @@ export const LOOKS = {
   // Doktor Forselius backe: two slabs, one roof planted, one full of solar cells. Two rows between Gunvors backe and Syster Estrids gata, dark felt, walls guessed;
   // the kindergartens at Doktor Bex gata and Doktor Lidforss af Geijerstams gångväg, under dark roofs.
   slabPlanted: { style: LAMELLA, walls: ['#d8d4c8'], fresh: 1, roof: 'flat', deck: ['#6f6440'], cap: '#e2e0d8', board: 0.5, balcony: { cols: ['#e4e4df'], every: 2, long: 1 } },
-  slabSolar: { style: LAMELLA, walls: ['#cfcabd'], fresh: 1, roof: 'flat', deck: ['#3c454d'], cap: '#e2e0d8', board: 0.5, balcony: { cols: ['#c4683f'], every: 2, long: 1 } },
+  slabSolar: { style: LAMELLA, walls: ['#cfcabd'], fresh: 1, roof: 'flat', deck: ['#7f8a8f'], noPlant: 1, solar: { at: [...columns(3, 986.1, 3217.2, 987.5, 3256.3), ...columns(4, 993.7, 3213.5, 995.2, 3258)] }, cap: '#e2e0d8', board: 0.5, balcony: { cols: ['#c4683f'], every: 2, long: 1 } },
   slabTerrace: { style: LAMELLA, walls: ['#a5705a'], brick: 1, roof: 'flat', deck: ['#7b8187'], cap: '#5c6268', board: 0.4 },
   // Low parts cut off three houses that have tiles above: pipeline/blocks/guldheden.py.
   slabTerraceLow: { style: LAMELLA, walls: ['#8f5d4c'], brick: 1, plain: 1, sober: 2, roof: 'flat', deck: ['#a39c90'], cap: '#c3bfb4', board: 0.3, noPlant: 1 },
@@ -199,6 +205,7 @@ const HOUSES = [
 
 export function settle(buildings) {
   const n = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (b.look === 'roundabout') Object.assign(b, { tops: ROUNDABOUT, panes: '' });
   keepDecks(buildings, LOOKS, /^(estrid|school|geo|slab)/);
   return n;
 }
