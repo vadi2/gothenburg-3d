@@ -38,7 +38,7 @@ export const LOOKS = {
   parkIvoryOrange: block('#e6d9b4', ORANGE, { roof: 'hipped' }),
   parkBeige: block('#cfae90', ROSE, { roof: 'hipped', dormers: 1, plain: 0, balcony: { cols: ['#e6e4dc'], every: 5, min: 9 } }),
   // Pale boxes for the air along the ridge and no windows in the roof, on the photo of 2021
-  parkYellow: block('#dfca98', ORANGE, { roof: 'hipped', lights: 0, stack: 0, chimneys: [{ at: [0.1, 0.21, 0.29, 0.41, 0.5, 0.675, 0.795, 0.88], off: 0.14, size: [0.6, 0.5], up: 0.9, col: '#d4d3ce' }, { at: [0.24, 0.57], off: 0.04, size: [0.45, 0.45], up: 0.7, col: '#d4d3ce' }] }),
+  parkYellow: block('#dfca98', ORANGE, { roof: 'hipped', lights: 0, stack: 0, chimneys: [[0.14, 0.6, [0.1, 0.29, 0.41, 0.675, 0.88]], [-0.14, 0.6, [0.21, 0.5]], [0, 0.6, [0.795]], [0.04, 0.45, [0.13, 0.2, 0.28, 0.57]]].map(([off, half, at]) => ({ at, off, size: [half, 0.45], up: 0.8, col: '#d4d3ce' })) }),
   parkRow: block('#dcdcd8', BROWN),
   parkRowOrange: block('#d5d5d1', ORANGE),
   // Offices, dealers and works.
