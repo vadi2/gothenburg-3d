@@ -5,7 +5,6 @@ Sources: the city's base map and aerial photos of 2021 and 2025; the plan descri
 
 - **The brick shaft** (-3004,-836). A round chimney 5.5 m wide with an open black mouth of 4.4 m and a pale rim, 14.8 m high, half inside the south side of an **eight-sided house** 8 m across (8.7 over the corners) and only 4.8 m high, flat grey roof behind a pale edge.
   Both heights are the base map's (43.0 and 33.1 m over the sea). Built (`src/features/landmarks/lundby-shaft.js`). Not known: what it was for, what the house's walls are of, where its door is.
-<<<<<<< HEAD
 - **The ball-bearing works, "Nordkulan"** (-2690,-745; about 1915, protected; the first Volvo cars were made here from 1926). Built (`src/features/landmarks/lundby-ball-works.js`). Off the photos on page 29, one early and one of 2016:
   four floors of orange-red brick, piers between wide bays: 14 of 4.6 m, a middle part of 10.4 m that stands 0.4 m out, 5 of 4.5 m, then a wing turned about 9 degrees with a corner tower of 7.3 m. The old openings filled the bays; today their upper half is bricked up in redder brick,
   the pale lintels are still there, and long light gratings hang over the rows of windows. The middle part has plaster round an arched gateway. Pale green copper mansard with a window over each bay; low roof, green sheet in the west, black felt in the east. The tower has lost its spire and ball.
@@ -19,7 +18,3 @@ Sources: the city's base map and aerial photos of 2021 and 2025; the plan descri
   Not known: the exact number of bays in the east, the west side, the south half's windows, what the low entrance building of this century is faced with.
 - **When and for whom**: both for AB Nordiska Kullager, 1915 to 1918, drawn by F O Peterson & Söner. SKF took over in 1925 and let the older one to the new car maker the year after; ESAB bought a part of the works in 1937 (the plan says 1936).
   City of Gothenburg, *Kulturhistoriskt värdefull bebyggelse*, volume 1, part 2, book pages 368 and 369 ([PDF](https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_1_del_2.pdf)), looked at only.
-=======
-- **Two works are protected** and not built by hand yet: the ball-bearing works of about 1915, four floors with rows of large windows, a green mansard and a tower at the east end that has lost its spire, where the first Volvo cars were made from 1926;
-  and the iron works and ball factory of 1918, later an electrode factory, five floors with a tower, an office wing of three, and a plain south part of 1942.
->>>>>>> origin/main

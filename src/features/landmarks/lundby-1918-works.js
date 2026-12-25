@@ -127,7 +127,7 @@ function yard(p, f, foot, make) {
   for (const [ring, top] of [[DUCTS, 24.6], [LIFT, 19.7]]) { const [x, z] = [(ring[0][0] + ring[1][0]) / 2, (ring[0][1] + ring[2][1]) / 2]; f.walls(ring, foot, top, ring === LIFT ? BRICK : DARK); f.band(ring, top - 0.2, top, 0.12, PANEL); lid(f, ring, [x, z], top, DARK); }
   for (const x of [-22, -20.8, -19.6]) for (const z of [-17.6, -15.6]) p.cyl(0.4, 0.4, 0.8, 10, UNIT, x, 25, z);
   for (const [i, e] of edges(ENTRANCE).entries()) {
-    const w = make(e, 50 + i), n = Math.edges(e.len / 3.2);
+    const w = make(e, 50 + i), n = Math.round(e.len / 3.2);
     pierced(w, 0, e.len, [[foot, 0.3, FOOT], [0.3, 5.3, PANEL]], spread(0, e.len, n).map((t) => ({ t, w: e.len / n - 0.35, holes: [[1.2, 4.1]], pane: { widths: [1, 1], blinds: 0.15 } })), SKIN);
     w.box(WHITE, 0, e.len, 5, 5.5, 0, 0.12);
   }
