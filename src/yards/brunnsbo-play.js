@@ -1,5 +1,7 @@
 // The yards of Brunnsboskolan and of the housing estate south of it (T72), after the city's aerial photo of 2025, to about half a metre: what the ground is
 // made of, and what stands on the playgrounds. Where each thing stands is seen; which sort it is was partly guessed from its shadow. See docs/reference/brunnsbo.md.
+import { SQUARE_GROUND } from './brunnsbo-square.js';
+import { TOWER_GROUND } from './brunnsbo-towers.js';
 import { placesOf, thingsIn } from './skar-play.js';
 
 const disc = (x, z, r, deep = r) => Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * 2 * Math.PI; return [x + r * Math.sin(a), z + deep * Math.cos(a)]; });
@@ -75,6 +77,7 @@ export const BRUNNSBO_GROUND = [
   ['teal', disc(407.4, -2206.8, 1.7)],
   ['green', disc(413.2, -2196.6, 1.2)],
   ['pink', disc(410.4, -2197.8, 0.7)],
+  ...SQUARE_GROUND, ...TOWER_GROUND,
 ];
 
 /** Playgrounds the map does not have: middle, how far they reach, their things as [sort, x, z, rot, luck, paint], see play-models.js. */

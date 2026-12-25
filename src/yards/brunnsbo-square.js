@@ -9,7 +9,7 @@ const box = (w, n, e, s) => [[w, n], [e, n], [e, s], [w, s]];
 const across = (z, west) => (z > LAWN[1] && z < LAWN[3] ? [[west, LAWN[0]], [LAWN[2], EAST]] : [[west, EAST]]).map(([a, b]) => ['concrete', box(a, z - HALF, b, z + HALF)]);
 const along = (x, north, south) => (x > LAWN[0] && x < LAWN[2] ? [[north, LAWN[1]], [LAWN[3], south]] : [[north, south]]).map(([a, b]) => ['concrete', box(x - HALF, a, x + HALF, b)]);
 
-/** For BESIDE in features/pitches.js: bands of darker slabs every 5 m between the pale fields, and the lawn. */
+/** Part of BRUNNSBO_GROUND in brunnsbo-play.js: bands of darker slabs every 5 m between the pale fields, and the lawn. */
 export const SQUARE_GROUND = [
   ...X.flatMap((x) => along(x, x > 244 ? Z[0] : WALL, x < 219 ? -2347 : SOUTH)),
   ...Z.flatMap((z) => across(z, z < WALL ? 244.8 : z < -2346 ? 214.2 : 219.5)),

@@ -9,7 +9,7 @@ const inPlot = (u, v) => [0, 1].map((k) => (1 - v) * ((1 - u) * PLOT[0][k] + u *
 export const FRAMES = [[0.04, 0.23], [0.27, 0.45], [0.54, 0.73], [0.77, 0.96]].flatMap(([a, b]) => [[0.03, 0.23], [0.28, 0.46], [0.51, 0.67], [0.72, 0.9]]
   .map(([c, d]) => [inPlot(a, c), inPlot(b, c), inPlot(b, d), inPlot(a, d)]));
 
-/** For BESIDE in features/pitches.js: surface and outline in metres, east and south. */
+/** Part of BRUNNSBO_GROUND in brunnsbo-play.js: surface and outline in metres, east and south. */
 export const TOWER_GROUND = [
   ['sand', disc(359.2, -2682.6, 7.3)],
   ['sand', disc(395.2, -2684, 7.4)],
