@@ -128,14 +128,18 @@ for f in range(1,91):
 bw=body.vertex_groups;keep=set()
 def inside(v): return .16<v.co.z<1.47 and not any(any(k in bw[g.group].name for k in ('Hand','ForeArm','Neck','Head')) and g.weight>.02 for g in v.groups if 'mixamo' in bw[g.group].name)
 if CAST[who].get('short'): # the arm is seen from well inside the sleeve, which slides up when the arms come down
-    end=max(abs(v.co.x) for n in P for v in O['Human.'+n].data.vertices)-.16;hidden=inside
+    end=max(abs(v.co.x) for n in P for v in O['Human.'+n].data.vertices)-.15;hidden=inside
     def inside(v): return hidden(v) and abs(v.co.x)<end
 hid=body.vertex_groups.new(name='UNDER');hid.add([v.index for v in body.data.vertices if inside(v)],1,'REPLACE')
-# hems and cuffs: the open edge runs smoothly
-def hem(me,times=12):
-    bm=bmesh.new();bm.from_mesh(me);near={v:[e.other_vert(v) for e in v.link_edges if e.is_boundary] for v in bm.verts if v.is_boundary}
-    for _ in range(times):
-        new={v:v.co.lerp(sum((w.co for w in l),Vector())/len(l),.5) for v,l in near.items() if len(l)==2}
+# hems and cuffs: the open edge runs smoothly, and the rows behind it go along, or they crumple and the baked shade draws a dashed line there. iron: rounds for all of the cloth
+def hem(me,iron=0,times=12,rows=4):
+    bm=bmesh.new();bm.from_mesh(me);row={v:0 for v in bm.verts if v.is_boundary}
+    for r in range(1,rows+1):
+        for v in [v for v,k in row.items() if k==r-1]:
+            for e in v.link_edges: row.setdefault(e.other_vert(v),r)
+    near={v:[e.other_vert(v) for e in v.link_edges if row.get(v)!=0 or e.is_boundary] for v in bm.verts}
+    for k in range(max(times,iron)):
+        new={v:v.co.lerp(sum((w.co for w in l),Vector())/len(l),.5) for v,l in near.items() if l and (k<iron or k<times and v in row) and (row.get(v)!=0 or len(l)==2)}
         for v,c in new.items(): v.co=c
     bm.to_mesh(me);bm.free()
 m=body.modifiers.new('under','MASK');m.vertex_group='UNDER';m.invert_vertex_group=True
@@ -154,7 +158,7 @@ for n,c in P.items():
     o=O['Human.'+n];me=bpy.data.meshes.new_from_object(o.evaluated_get(dg));k=bpy.data.objects.new(n+'-drape',me);k.matrix_world=o.matrix_world;[k.vertex_groups.new(name=x.name) for x in o.vertex_groups if x.name not in k.vertex_groups];s.collection.objects.link(k);o.hide_render=True
     for p in me.polygons:p.use_smooth=True
     if n in LOOSE: buttons(k,*LOOSE[n])
-    if c: hem(me)
+    if c: hem(me,c.get('iron',0))
     for m in me.materials: m.use_backface_culling=False
     su=k.modifiers.new('fine','SUBSURF');su.levels=su.render_levels=1
     so=k.modifiers.new('thick','SOLIDIFY');so.thickness=.004;so.offset=-1
