@@ -1,4 +1,4 @@
-"""What the yards of the schools in Guldheden, the court of Stora Änggården and the walk before the stand of Slottsskogsvallen are paved with, and the court painted on one of them -> public/data/pitches.json (T52).
+"""What the yards of the schools and kindergartens in Guldheden, a car park and the play place of one court there, the court of Stora Änggården and the walk before the stand of Slottsskogsvallen are paved with, and the court painted on one of them -> public/data/pitches.json (T52).
 
 Usage: python3 -I pipeline/guldheden_yards.py [DATA_DIR]   (default: public/data)
 Run after pitches.py, which makes the file anew. The map has these yards as lawn. Traced on the city's aerial photo of 2025, metres of the
@@ -38,6 +38,19 @@ YARDS = [
     ("paved", [(317, 2783), (328, 2794.7), (330.7, 2799.3), (340.7, 2819.3), (341.7, 2822.8), (321.7, 2829.3), (310.8, 2815), (304.7, 2810.7), (298.7, 2806.7), (303.7, 2801.7), (300.3, 2797.8)]),
     ("gravel", [(311, 2808.7), (317.7, 2804.7), (323.3, 2811.3), (317.3, 2816.7)]),
     ("grass", [(319.7, 2798), (323.3, 2796.3), (327.3, 2802.7), (327.7, 2805.3), (324, 2807.7), (320.3, 2802.7)]),
+    # Doktor Allards gata: the play yard of the kindergarten in the bent house by the roundabout, inside its fence.
+    ("gravel", [(281.7, 3229.2), (286.6, 3231.6), (289.4, 3235.3), (290.9, 3239.9), (299.8, 3235), (300.7, 3218.8), (302.8, 3220.6), (303.1, 3230.4), (300.7, 3237.1), (303.1, 3243.9), (302.5, 3248.8),
+                (298.8, 3252.4), (300.7, 3254.9), (297.6, 3259.2), (291.5, 3261), (287.2, 3256.1), (282.9, 3249.1), (283.9, 3243.2), (281.1, 3239)]),
+    # Doktor Allards gata, the kindergarten by the tram: slabs along the house and down through the yard, gravel under the trees, sand under the climbing timbers; east of the path a lane of gravel.
+    ("gravel", [(481.6, 2646.4), (487.0, 2645.3), (489.2, 2649.7), (490.6, 2653.7), (490.6, 2658.9), (495.1, 2658.9), (495.1, 2662.5), (499.2, 2662.5), (499.3, 2672.6), (494.1, 2672.6), (492.7, 2662.8), (485.9, 2662.8), (482.0, 2663.8), (481.4, 2649.1)]),
+    ("paved", [(477.0, 2643.6), (485.4, 2641.6), (491.9, 2642.0), (502.0, 2641.7), (502.0, 2644.2), (493.1, 2644.5), (496.6, 2652.9), (499.3, 2654.7), (504.3, 2654.7), (504.3, 2657.4), (499.3, 2657.6), (499.2, 2662.5), (495.1, 2662.5), (495.1, 2658.9), (490.6, 2658.9), (490.6, 2653.7), (489.2, 2649.7), (487.0, 2645.3), (481.6, 2646.4), (481.4, 2649.1), (480.5, 2646.1)]),
+    ("sand", [(489.9, 2649.9), (493.6, 2650.2), (495.7, 2654.0), (492.7, 2656.2), (491.4, 2654.6)]),
+    ("gravel", [(512.5, 2653.6), (516.9, 2653.9), (516.1, 2668.6), (511.8, 2668.5)]),
+    # The court of the six-sided house at 510, 3255: a round place of gravel with blue rubber beside it.
+    ("rubber", [(495.5, 3248.6), (500.8, 3247.8), (503.2, 3248.0), (505.6, 3250.0), (506.8, 3254.8), (504.0, 3255.2), (502.8, 3252.4), (499.1, 3251.0), (496.9, 3251.4)]),
+    ("gravel", [(496.9, 3251.4), (499.1, 3250.9), (502.8, 3252.4), (504.0, 3255.2), (506.6, 3255.2), (506.6, 3260.5), (504.4, 3262.5), (501.2, 3263.5), (497.5, 3262.9), (496.1, 3262.1), (497.1, 3259.7), (495.7, 3257.7), (495.7, 3254.0)]),
+    # Doktor Bondesons gata: the car park between its two lanes, from kerb to kerb.
+    ("asphalt", [(275.5, 2557.8), (226.9, 2607.9), (226.0, 2609.2), (225.7, 2610.7), (226.4, 2613.0), (227.2, 2614.2), (229.1, 2615.2), (232.2, 2614.8), (234.5, 2613.4), (238.0, 2610.0), (257.3, 2589.2), (280.8, 2563.2)]),
 ]
 # Middle, half length and half width (m, with the 0.4 m that pitches.js leaves outside the lines), degrees from east to north.
 COURT = [153.3, 2217, 9.45, 7.25, 56, "basketball", "asphalt"]

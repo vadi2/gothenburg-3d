@@ -13,6 +13,7 @@
 // --part=1/3 visits every third station, 2/3 and 3/3 the others; run-all.mjs runs all three.
 // Writes bike-share-report.json, and bike-share-grid.png with pictures of up to 9 stations that fail, or with --pictures of 9 all over
 // the city (they take 20 s, nearly all of it for building shaders). Exits 1 if any station fails.
+// run-all: 115 s
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { ROAD_WIDTH } from '../src/core/road-width.js';
 import { cityPage } from './lib/city-page.mjs';
