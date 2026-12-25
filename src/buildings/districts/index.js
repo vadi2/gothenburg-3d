@@ -163,6 +163,8 @@ import * as skarNorth from './skar-north.js';
 import * as skarRoofs from './skar-roofs.js';
 import * as skarVillas from './skar-villas.js';
 import * as skarClay from './skar-clay.js';
+import * as skarFlats from './skar-flats.js';
+import * as skarPanels from './skar-panels.js';
 import * as slakthuset from './slakthuset.js';
 import * as sahlgrenska from './sahlgrenska.js';
 import * as medicinareberget from './medicinareberget.js';
@@ -311,10 +313,12 @@ const DISTRICTS = [
   skarLate,
   skarShallow,
   southEdge,
+  skarFlats,
   skarSouth,
   skar,
   skarRoofs, // only roofs, and windows in the gables
   skarClay, // after the tables of Örgryte, Rangeltorp and Skår: more colour for their orange tiles
+  skarPanels, // only solar panels
   slakthuset,
   sahlgrenska,
   medicinareberget,
