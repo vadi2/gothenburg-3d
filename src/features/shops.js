@@ -38,6 +38,7 @@ const VISIBLE = 500;       // metres; tiles further than this from the camera ar
 const REACH = 32;          // how far a place may be from its facade
 const CENTRE = [80, 420];   // the shopping streets inside the moat; Haga and Avenyn are within a kilometre
 const FRONTAGE = 20;       // how far from its centre line a shopping street gets extra shops
+const GLAZED = { torgRow: '#d3c8b0', torgRowAcross: '#d3c8b0' }; // looks of houses with glass from end to end on the ground floor, and the colour of the band over it: Guldhedstorget
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
   'hut', 'church', 'cathedral', 'chapel', 'mosque', 'synagogue', 'school', 'kindergarten', 'hospital', 'greenhouse', 'roof', 'parking', 'stadium', 'bridge', 'religious', 'university', 'college', 'library']);
@@ -605,7 +606,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       if (dmin > far) { far = dmin; pickIdx = idx; }
       if (dmin > 400) break;
     }
-    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, flush: best.flush ?? null, b: best.b, room: best.street.room, calm: best.street.calm, indoor: best.indoor, dry: !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
+    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, flush: best.flush ?? null, glazed: best.glazed, b: best.b, room: best.street.room, calm: best.street.calm, indoor: best.indoor, dry: !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
       type, nameIdx: pickIdx, name: names[pickIdx], seed, look: lookFor(best, TYPES[type].front, seed), paint };
     mine.push(shop); shops.push(shop);
     opened.insert(shop, best.x, best.z, best.x, best.z);
@@ -701,9 +702,9 @@ function clearSteps(buildings, shops) {
 
 const NARROWEST = 3.7, WIDEST = 7; // m, a front
 /** Fronts side by side from `from` to `to` metres along a wall, as [middle, width]. */
-function evenly(from, to) {
-  const l = to - from - 0.6, cnt = Math.max(1, Math.round(l / SLOT)), pitch = l / cnt, w = Math.min(WIDEST, pitch - 0.3);
-  return w < NARROWEST ? [] : Array.from({ length: cnt }, (_, j) => [from + 0.3 + pitch * (j + 0.5), w]);
+function evenly(from, to, gap = 0.3) {
+  const l = to - from - 2 * gap, cnt = Math.max(1, Math.round(l / SLOT)), pitch = l / cnt, w = Math.min(WIDEST, pitch - gap);
+  return w < NARROWEST ? [] : Array.from({ length: cnt }, (_, j) => [from + gap + pitch * (j + 0.5), w]);
 }
 /** The same, each in front of whole bays of windows, `gap` metres apart, so that none cuts a window in two. Null where that leaves no room for one. */
 function wholeBays(from, to, len, bay, gap) {
@@ -727,7 +728,7 @@ function facadeSlots(ctx, { b }, runs) {
   for (let i = 0; i < n; i++) { ring[2 * i] = f[2 * i] / 10; ring[2 * i + 1] = -f[2 * i + 1] / 10; }
   const hung = balconiesOf(b);
   for (let q = 0; q < (b.doors?.length ?? 0); q += 2) hung.push([b.doors[q], b.doors[q + 1], DOOR]);
-  const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b), bay = bayOf(b);
+  const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b), bay = bayOf(b), glazed = GLAZED[b.look];
   for (let i = 0; i < n; i++) {
     const k = (i + 1) % n;
     const ax = ring[2 * i], az = ring[2 * i + 1], dx = ring[2 * k] - ax, dz = ring[2 * k + 1] - az;
@@ -761,11 +762,11 @@ function facadeSlots(ctx, { b }, runs) {
     }
     let from = 0;
     for (const [b0, b1] of [...taken.sort((p, q) => p[0] - q[0]), [len, len]]) {
-      const fronts = wholeBays(from, b0, len, bay, clad ? 0.3 : 0.5) ?? evenly(from, b0), cnt = fronts.length;
+      const fronts = glazed ? evenly(from, b0, 0.1) : wholeBays(from, b0, len, bay, clad ? 0.3 : 0.5) ?? evenly(from, b0), cnt = fronts.length;
       const plain = clad && clad.kind !== 'metal' && cnt > 2 ? Math.floor(hash01('p' + (ax + from)) * 4) : 9; // every fourth stretch stays the house's own wall
       fronts.forEach(([s, w], j) => {
         if (j % 4 === plain || (cnt === 3 && plain === 3 && j === 1)) return;
-        out.push({ x: ax + tx * s, z: az + tz * s, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null, b, clad, flush });
+        out.push({ x: ax + tx * s, z: az + tz * s, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null, b, clad, flush, glazed });
       });
       from = Math.max(from, b1);
     }
@@ -995,7 +996,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
   const style = metal || s.indoor || s.flush !== null ? SLIM : clad ? PIERS : frontFor(s.type, h('y')), slim = style === SLIM, pick = picker(h);
   t.fit = panes.fit = letters.fit = clad ? null : fitTo(s.top ?? FRONT);
   const crown = clad ? s.top ?? Math.max(FRONT, crownOf(s)) : FRONT, tall = crown > 4.5, lift = tall ? 0 : Math.min(0.5, (crown - 3.46) / 2);
-  const frame = metal ? (clad === '#2c2f32' ? '#7f8587' : '#26292c') : SKIN === BOARD ? clad : slim || (clad && h('fm') < 0.6) ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : WOOD, face = clad ? 0.22 : slim ? 0.13 : 0.27, pier = clad || pick(PIER, 'p'); // face: how far the sign board stands out
+  const frame = metal ? (clad === '#2c2f32' ? '#7f8587' : '#26292c') : SKIN === BOARD ? clad : s.glazed ? '#4c4238' : slim || (clad && h('fm') < 0.6) ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : WOOD, face = clad ? 0.22 : slim ? 0.13 : 0.27, pier = clad || pick(PIER, 'p'); // face: how far the sign board stands out
 
   // Window and door, mirrored half of the time. On a slope the door is at the upper end, where you can walk in.
   const f = atlas.fronts[s.look], plain = isPlain(s), room = (plain ? 1 : -1) * (s.w + 100 * group + (s.indoor ? 1000 : 0)); // the pane's vertex shader takes it apart
@@ -1070,9 +1071,9 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
     if (scheme.canopy && !s.dry) { t.k = METAL; t.box(-hw - 0.15, hw + 0.15, crown, crown + 0.16, 0, 1.35, '#8f9290'); }
     else t.box(-hw - 0.15, hw + 0.15, crown, crown + 0.1, 0, metal ? 0.22 : 0.28, clad);
     t.k = BOARD; t.box(-signW - 0.03, signW + 0.03, 3.11 + lift - signH, 3.15 + lift + signH, 0.2, face + 0.015, T.bg, false, late);
-  } else if (s.flush !== null && Math.abs(s.flush - s.y) < 0.35 && h('sb') < 0.55) { // a shallow box on the wall, no longer than the name; it hides nothing, so only where no window of the house comes up behind it
+  } else if (!s.glazed && s.flush !== null && Math.abs(s.flush - s.y) < 0.35 && h('sb') < 0.55) { // a shallow box on the wall, no longer than the name; it hides nothing, so only where no window of the house comes up behind it
     t.box(-signW - 0.03, signW + 0.03, 3.11 - signH, 3.15 + signH, 0, face, T.bg, false, late);
-  } else if (slim) t.box(-hw - 0.05, hw + 0.05, 2.8, 3.44, 0, face, T.bg, false, late);
+  } else if (slim) t.box(-hw - 0.05, hw + 0.05, 2.8, 3.44, 0, face, s.glazed ?? T.bg, false, late);
   else {
     t.box(-hw - 0.15, hw + 0.15, 2.8, 3.46, 0, face, T.bg, false, late);
     if (style === PIERS) t.k = STONE;
