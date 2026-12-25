@@ -18,7 +18,8 @@ const gallery = (to, sheet, more) => ({ style: LAMELLA, walls: ['#aca08e'], fres
   balcony: { cols: ['#cdb9a6'], every: 1, from: 0, to, wide: 1, min: 14 }, piers: { col: '#55524e', every: 5.8, out: 1.5, from: 1 }, ...more });
 const BOXES = { col: '#45403b', at: Array.from({ length: 17 }, (_, i) => (i + 0.5) / 17), wide: 2, sill: 0.35, to: [0.85, 0.52] };
 // The slopes to the north-east are green with moss and have a row of dark dormers; those towards the points `at` are red-brown.
-const mossy = (to, ...at) => gallery(to, '#6a6446', { boxes: BOXES, sheetBy: { col: '#805d55', at } });
+// At a lower pitch the dormers run out through the ridge of the narrower house.
+const mossy = (to, ...at) => gallery(to, '#6a6446', { pitch: 0.36, boxes: BOXES, sheetBy: { col: '#805d55', at } });
 // Erik Dahlbergsgatan, 1915 to 1920: a ground floor of red brick, brown boards above it, steep tiled roofs.
 const hovding = { style: LANDSHOVDING }, tiled = { ...hovding, tiles: 1, felt: '#a9654b' };
 // Kapellplatsen and Aschebergsgatan, 1913 to 1925: brick, five floors, tiles.
