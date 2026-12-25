@@ -244,11 +244,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     // After the last random(): all other trees stay where they are
     if (inReal(x, z) || onStreet(ctx, x, z) || amongCars(ctx, x, z)) return; // trees.js plants the real ones in REAL
     if (ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building')) return; // houses of the city stand out here too
-<<<<<<< HEAD
-    if (!ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)) cellAt(x, z)[spruce ? 'spruce' : 'broad'].push(tree); // far-yards.js, the tracks, car parks and what outskirts-clear.js lists.
-=======
-    if (!ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)) (beside(x, z) ? ctx.edgeTrees : cellAt(x, z)[spruce ? 'spruce' : 'broad']).push(tree); // far-yards.js, the tracks, car parks and what outskirts-clear.js lists. After the last random(): all other trees stay where they are
->>>>>>> d79439758a0ecedeb6dc87a1baeb392a2e85d23919ed2d577f922ef01e96127e
+    if (!ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)) (beside(x, z) ? ctx.edgeTrees : cellAt(x, z)[spruce ? 'spruce' : 'broad']).push(tree); // far-yards.js, the tracks, car parks and what outskirts-clear.js lists.
   };
   for (let r = 0; r < height; r++) {
     const z = z0 + (r + 0.5) * pixel;

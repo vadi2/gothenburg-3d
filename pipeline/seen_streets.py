@@ -90,9 +90,13 @@ SEEN = [
     {"ends": [(-1980.5, 4817.3), (-1890.1, 4826.2)], "line": [(-1977.5, 4810.3), (-1977.5, 4817.6), (-1908.4, 4826.0), (-1897.1, 4826.7), (-1890.1, 4826.2)]},
     # the aisle of the car park by the works further east: a little further north, and on to the turning circle
     {"ends": [(-1480.0, 4744.7), (-1576.1, 4763.0)], "line": [(-1459.0, 4738.6), (-1480.0, 4742.6), (-1530.0, 4752.0), (-1570.5, 4760.6), (-1576.1, 4763.0)]},
-    # two short aisles by the works further west went on under the cars at the fence
+    # short aisles of car parks in Högsbo that run through a row of cars
     {"ends": [(-1719.3, 4698.0), (-1735.1, 4703.0)], "line": [(-1719.3, 4698.0), (-1731.2, 4701.8)]},
-    {"ends": [(-1715.3, 4717.6), (-1736.0, 4722.0)], "line": [(-1715.3, 4717.6), (-1731.2, 4721.0)]},
+    {"ends": [(-1715.3, 4717.6), (-1736.0, 4722.0)], "drop": True},
+    {"ends": [(-1658.4, 4830.6), (-1670.0, 4833.3)], "drop": True},
+    {"ends": [(-2770.7, 4730.8), (-2739.2, 4742.5)], "drop": True},
+    {"ends": [(-2664.4, 4644.2), (-2663.7, 4663.3)], "drop": True},
+    {"ends": [(-2646.0, 4644.8), (-2645.5, 4664.1)], "drop": True},
     # the path into the wood by the football ground starts south of the hut, not between the parked cars north of it
     {"ends": [(-3289.3, 4826.4), (-3360.2, 4720.2)],
      "line": [(-3289.3, 4826.4), (-3292.0, 4797.9), (-3295.2, 4788.9), (-3298.4, 4778.1), (-3307.3, 4766.6), (-3315.0, 4755.7), (-3334.0, 4736.5), (-3343.0, 4736.5), (-3358.8, 4742.8)]},
