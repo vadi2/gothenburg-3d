@@ -110,8 +110,16 @@ OPEN_BANK = [(-1280, -2608, -1262, -2594), (-1245, -2582, -1230, -2572), (-1222,
 # (which kind they are it doesn't tell); where the river is narrower in the game, a step ashore
 RIVERSIDE = [(1473.5, -956), (1472.5, -966), (1474, -975), (1475.2, -983.3), (1477.5, -990.9), (1480.4, -998.2), (1483.7, -1004.8), (1486.9, -1011.4), (1490.2, -1018.4), (1494.5, -1025),
              (1501, -1036), (1504, -1042), (1506.5, -1049), (1510, -1056), (1514.8, -1067.2)]
+# The moat at Trädgårdsföreningen, in the same way: old trees and willows whose crowns reach 5 to 8 m out over the water
+RIVERSIDE += [(377.2, -248.2), (375.7, -261), (372.9, -273.8), (373.8, -285.5), (375.2, -294.2), (376.1, -302.7), (377.6, -314), (379, -321), (379.5, -327.9), (380.6, -339.1),
+              (380.8, -348.9), (379.2, -359.3), (353.8, -377.9), (341.9, -382.1)]
+# Linnégatan: limes of its two rows that the map lacks, most of them at the crossings, from the same photo and the city's register of trees; west side, then east
+LIMES += [(-896.3, -930), (-908, -962.2), (-920, -1002), (-926.4, -1022), (-941.6, -1070.4), (-943.6, -1078), (-946.3, -1092), (-917.2, -1239.6), (-909.3, -1280),
+          (-905.2, -1300.8), (-903.2, -1310.8), (-892.6, -1362), (-886.4, -1392.4), (-866, -1492.5), (-854.8, -1601.2),
+          (-890.8, -1270.5), (-887, -1290.5), (-872.8, -1358), (-848.4, -1477.2), (-845.6, -1490)]
 CLIPPED = ("Linnégatan", 7.5, shapely.box(-960, -1790, -820, -860))  # limes cut to upright walls: the street, m from the middle of it, where (docs/reference/linnegatan.md)
 THICK_ROOM = 2.9  # m between the trees of a thicket
+BAY_ROOM = 6.8    # m from the middle of a row of parking bays to the bushes of a thicket
 PARK_ROOM = 5.6   # m from the next tree
 BELT_ROOM = 7.0   # m, the trees are larger there
 BANK_ROOM = 1.8   # m from the water to a tree of a belt
@@ -256,7 +264,8 @@ def main(raw, out):
     # A jittered grid over the groups of the park and those woods, always the same.
     before = len(pts)
     wet = shapely.union_all([shapely.make_valid(proj_geom(shapely.from_wkb(r["geometry"]))) for r in pq.read_table(pathlib.Path(raw) / "water.parquet", columns=["geometry"]).to_pylist()]).buffer(BANK_ROOM)
-    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "belt", BELT_ROOM) for b in BELTS for g in polys(b.difference(wet))] + [(STRIP, "belt", PARK_ROOM)] + [(g, "leafy", PARK_ROOM) for g, _ in HILLS] + [(g, "scrub", THICK_ROOM) for g in THICKETS] + [(g, "leafy", SLOPE_ROOM) for g in SLOPE] + [(g, "scrub", SKIRT_ROOM) for g in SKIRT]:
+    bays = shapely.union_all([shapely.LineString([(r[0] / 10, r[1] / 10), (r[2] / 10 + 0.01, r[3] / 10)]).buffer(BAY_ROOM) for r in json.loads((pathlib.Path(out) / "bays.json").read_text())["rows"]])
+    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "belt", BELT_ROOM) for b in BELTS for g in polys(b.difference(wet))] + [(STRIP, "belt", PARK_ROOM)] + [(g, "leafy", PARK_ROOM) for g, _ in HILLS] + [(g, "scrub", THICK_ROOM) for t in THICKETS for g in polys(t.difference(bays))] + [(g, "leafy", SLOPE_ROOM) for g in SLOPE] + [(g, "scrub", SKIRT_ROOM) for g in SKIRT]:
         x0, y0, x1, y1 = g.bounds
         rand = np.random.default_rng([1842, *(int(abs(v)) for v in g.bounds)])  # lots of its own, so that a change here leaves the others as they are
         for x in np.arange(x0, x1, 2.0):
