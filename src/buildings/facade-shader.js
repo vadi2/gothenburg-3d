@@ -470,22 +470,29 @@ vec3 fDoor(vec2 q, vec2 half_, int style, float seed, float px, vec2 toSun, out 
 // Whatever a district adds to its houses in one colour: towers, bays, ledges, balconies, columns, gables. These pieces do not know their place on
 // the wall (all their corners have the same one), so it comes from the world: painted render, with the clouds and the dirt that every wall has.
 vec3 fPainted(vec3 c, vec3 nrm, float seed) {
-  vec3 at = (vec4(-vViewPosition, 0.0) * viewMatrix).xyz + cameraPosition, n = (vec4(nrm, 0.0) * viewMatrix).xyz;
-  vec2 q = abs(n.y) > 0.7 ? at.xz : vec2(dot(at.xz, normalize(vec2(n.z, -n.x))), at.y), dx = dFdx(q), dy = dFdy(q);
+  vec3 near = (vec4(-vViewPosition, 0.0) * viewMatrix).xyz, n = (vec4(nrm, 0.0) * viewMatrix).xyz; // from the camera: fine enough to see how it changes per pixel
+  // Along the axis that the piece follows most, east or north. Along the piece itself, the place would run away where its normal turns.
+  bool level = abs(n.y) > 0.7, east = abs(n.z) * 1.03 > abs(n.x);
+  mat3x2 lay = level ? mat3x2(1.0, 0.0, 0.0, 0.0, 0.0, 1.0) : east ? mat3x2(sign(n.z), 0.0, 0.0, 1.0, 0.0, 0.0) : mat3x2(0.0, 0.0, 0.0, 1.0, -sign(n.x), 0.0);
+  vec2 q = lay * (near + cameraPosition), dx = lay * dFdx(near), dy = lay * dFdy(near);
   float px1 = max(max(abs(dx.x) + abs(dy.x), abs(dx.y) + abs(dy.y)), 1e-4);
-  c *= 0.837; // as much as the foot of a wall is darkened: the colours were chosen with it
+  c *= mix(0.8, 1.0, smoothstep(0.0, 3.5, vWall.y + 6.35 - vColor.a * 12.75)); // darker towards the pavement, by the height it was given: as at the end of facade()
   // Iron and dark glass are smooth, and what is blue or green is mostly painted sheet.
   float pale = smoothstep(0.02, 0.12, dot(c, vec3(0.3, 0.6, 0.1))) * (1.0 - 0.7 * smoothstep(0.1, 0.4, 1.0 - c.r / max(max(c.g, c.b), 0.001)));
   float cloud = fNoise(q * 0.45 + seed * 90.0), close = pale * (1.0 - smoothstep(0.1, 0.4, px1));
   c *= 0.95 + 0.1 * cloud;
   if (close <= 0.0) return c;
   float runs = fNoise(vec2(q.x * 4.3 + 3.0 * cloud, q.y * 0.5) + seed * 45.0), spots = fNoise(q * vec2(7.0, 5.0) + seed * 13.0);
-  c *= 1.0 - 0.16 * close * smoothstep(0.35, 0.8, 0.25 * runs + 0.5 * cloud + 0.25 * spots);
+  c *= 1.0 - 0.11 * close * smoothstep(0.35, 0.8, 0.25 * runs + 0.5 * cloud + 0.25 * spots);
   if (photoOn <= 0.0) return c;
-  Photo coat = photoFixed(2, q + seed * 37.0, dx, dy), fine = photoFixed(3, q.yx * 4.3, dx.yx * 4.3, dy.yx * 4.3); // the second, smaller print is for an arm's length
+  Photo coat = photoFixed(2, q + seed * 37.0, dx, dy);
   float on = photoOn * close, grain = on * (1.0 - smoothstep(0.0025, 0.007, px1));
-  c *= mix(vec3(1.0), coat.tint, on) * mix(1.0, dot(fine.tint, vec3(0.333)), 0.6 * grain);
-  fTilt = coat.tilt * on + 0.5 * fine.tilt.yx * grain;
+  c *= mix(vec3(1.0), coat.tint, on);
+  fTilt = coat.tilt * on;
+  if (grain > 0.0) { // at an arm's length: a second, smaller print
+    Photo fine = photoFixed(3, q.yx * 4.3, dx.yx * 4.3, dy.yx * 4.3);
+    c *= mix(1.0, dot(fine.tint, vec3(0.333)), 0.6 * grain); fTilt += 0.5 * fine.tilt.yx * grain;
+  }
   fNook = mix(1.0, coat.occlusion, on);
   return c;
 }
