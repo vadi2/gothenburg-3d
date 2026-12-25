@@ -542,12 +542,19 @@ const HOUSES = {
   ],
 };
 
+// Entrances where the aerial photo shows the way to them: [middle of the house, doors on its walls]. x, z, metres.
+const DOORS = [
+  [3312, 638, [3323.8, 629.1, 3314.4, 648.6]], // from the street in the east; in the west the garden lies two metres lower at one end
+];
+
 /** Sets the look of the houses above; their heights are the map's. Returns how many were found. */
 export function settle(buildings) {
   const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look, /^kaTerrace[WE]/.test(look) ? LOW_EAVES : undefined])), LOOKS);
   for (const b of buildings) {
     if (/^kaTorp./.test(b.look)) b.c = 'office'; // the map gives no kind, and the yard of a block of flats would come to it
     const stood = b.look?.startsWith('ka') && houseAt(STACKS, b.r[0]);
+    const doors = b.look?.startsWith('ka') && houseAt(DOORS, b.r[0]);
+    if (doors) b.doors = doors[2];
     if (stood) b.stacks = { way: [stood[2], stood[3]], at: stood[4] };
   }
   return found;
