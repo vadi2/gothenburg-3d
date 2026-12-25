@@ -23,7 +23,7 @@ const EXTRAS = [['shed', 0.3, 8, 5.2, 0.95, 1.25, 0.5, -Math.PI / 2], ['greenhou
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 /** Generator: pauses often. things: the lists of gardens.js, which draws what is put there. tools: as in place.js. Returns { plots, cottages }. */
-export function* placeAllotments(ctx, { landuse, segments }, things, { free, lawn, crowded, occupy, add, skip }) {
+export function* placeAllotments(ctx, { landuse, segments }, things, { free, lawn, crowded, hedged, occupy, add, skip }) {
   for (const k of [...CROPS, 'compost', 'barrel', 'dug']) things[k] ??= [];
   const yards = [], count = { plots: 0, cottages: 0 };
   for (const l of landuse) {
@@ -159,9 +159,10 @@ export function* placeAllotments(ctx, { landuse, segments }, things, { free, law
     }
     return high - low > uneven ? null : (high - low) / 2;
   };
-  const put = (sort, x, z, rot, a, b, up, turn = 0) => { // turn: how the thing itself is turned within its rectangle
+  const before = new Grid(6), keep = (q) => before.insert(q, ...q, ...q); // points covered at the cottages and in the areas already done, whose rows may run in another direction
+  const put = (sort, x, z, rot, a, b, up, turn = 0, spots = null) => { // turn: how the thing itself is turned within its rectangle; spots: gets the points it covers, `before` only later
     const c = Math.cos(rot), s = Math.sin(rot);
-    for (let u = -a; u <= a + 0.01; u += Math.max(0.5, a / 2)) for (const w of [-b, 0, b]) occupy(x + c * u + s * w, z - s * u + c * w);
+    for (let u = -a; u <= a + 0.01; u += Math.max(0.5, a / 2)) for (const w of [-b, 0, b]) { const q = [x + c * u + s * w, z - s * u + c * w]; occupy(...q); if (spots) spots.push(q); else keep(q); }
     things[sort].push({ x, z, rot: rot + turn, luck: hash(x, z, 104), up });
   };
   // sort, share, half its length and width, m the ground may differ
@@ -195,7 +196,8 @@ export function* placeAllotments(ctx, { landuse, segments }, things, { free, law
     if (list.length > 2) continue;
     let long = 0, dx = 1, dz = 0;
     for (let i = 0; i < ring.length; i += 2) { const k = (i + 2) % ring.length, x = ring[k] - ring[i], z = ring[k + 1] - ring[i + 1], L = Math.hypot(x, z); if (L > long) { long = L; dx = x / L; dz = z / L; } }
-    const cx = (box[0] + box[2]) / 2, cz = (box[1] + box[3]) / 2, R = Math.hypot(box[2] - box[0], box[3] - box[1]) / 2, rot = Math.atan2(-dz, dx), inside = (x, z) => has(x, z);
+    const cx = (box[0] + box[2]) / 2, cz = (box[1] + box[3]) / 2, R = Math.hypot(box[2] - box[0], box[3] - box[1]) / 2, rot = Math.atan2(-dz, dx), mine = [],
+      inside = (x, z) => has(x, z) && !hedged(x, z, 0.8, true) && !before.near(x, z, 0.6).some((q) => Math.hypot(q[0] - x, q[1] - z) < 0.6);
     for (let i = Math.floor(-R / (PLOT[0] + AISLE)); i * (PLOT[0] + AISLE) < R; i++) for (let j = Math.floor(-R / (PLOT[1] + AISLE)); j * (PLOT[1] + AISLE) < R; j++) {
       const u0 = i * (PLOT[0] + AISLE), w0 = j * (PLOT[1] + AISLE), at = (u, w) => [cx + dx * (u0 + u) - dz * (w0 + w), cz + dz * (u0 + u) + dx * (w0 + w)], [mx, mz] = at(PLOT[0] / 2, PLOT[1] / 2), taste = hash(mx, mz, 106);
       if (Math.hypot(mx - cx, mz - cz) > R + 6 || taste < 0.08) continue; // nobody has taken it this year
@@ -206,7 +208,7 @@ export function* placeAllotments(ctx, { landuse, segments }, things, { free, law
       for (const [k, [sort, share, u, w, a, b, uneven, turn]] of EXTRAS.entries()) {
         if (hash(mx, mz, 113 + k) > share * (idle && k < 4 ? 1.6 : 1)) continue;
         const [x, z] = at(u, w), up = room(x, z, rot, a, b, uneven, inside, 0.4);
-        if (up !== null) { put(sort, x, z, rot, a, b, up, turn); some = true; }
+        if (up !== null) { put(sort, x, z, rot, a, b, up, turn, mine); some = true; }
       }
       // Up to four beds beside each other, two deep.
       for (let k = 0; k < 8; k++) {
@@ -214,7 +216,7 @@ export function* placeAllotments(ctx, { landuse, segments }, things, { free, law
         if (luck < (dug ? 0.12 : idle ? 0.7 : 0.2)) continue;
         const pick = dug ? sorts[k >> 2] : (luck * 13) % 1, sort = pick < 0.12 ? 'beans' : pick < 0.45 ? 'potatoes' : pick < 0.78 ? 'greens' : 'blooms', up = room(x, z, rot, ...BED, 0.55, inside, dug ? 0.02 : 0.28); // dug over whole: row touches row
         if (up === null) continue;
-        put(sort, x, z, rot, ...BED, up);
+        put(sort, x, z, rot, ...BED, up, 0, mine);
         some = true;
       }
       if (some) {
@@ -225,6 +227,7 @@ export function* placeAllotments(ctx, { landuse, segments }, things, { free, law
       }
       yield;
     }
+    mine.forEach(keep);
   }
   return count;
 }

@@ -155,7 +155,7 @@ export function* placeRows(ctx) {
   });
 
   count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments }, gardens, {
-    free, crowded, add, skip: others, lawn, occupy: (x, z) => taken.insert([x, z], x, z, x, z),
+    free, crowded, hedged, add, skip: others, lawn, occupy: (x, z) => taken.insert([x, z], x, z, x, z),
   });
 
   // Along the walls.

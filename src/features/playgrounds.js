@@ -94,7 +94,7 @@ export default {
     let places = null, job = null, listed = 0, waited = 0, making = null, next = [], last = { x: Infinity, z: 0 };
     ctx.onUpdate(() => {
       if (!places) { // after what the map puts there itself: trees, lamps, benches, bins, bike racks and parked cars (not for ever: ?only=... may leave those out)
-        const there = ctx.trees && ctx.lampHeads && (ctx.stats.parked || ++waited > 900);
+        const there = ctx.trees && ctx.lampHeads && (ctx.stats.parked || ++waited > 900) && !ctx.deadwoodComing;
         if (!job && (!there || !ctx.postsIndexed || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees the trees one frame later
         job ??= placePlay(ctx, landuse);
         let step;

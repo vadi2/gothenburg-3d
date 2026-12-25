@@ -56,10 +56,12 @@ export default {
     const ferns = make('fern', fern(THREE, level), leafy, level.ferns, false);
     ctx.sky?.onChange?.((sky) => wet.forEach((m) => m.color.setScalar(sky.rain ? 0.72 : 1)));
 
-    const free = (x, z, gap) => terrain.woodAt(x, z) > 0.9 && !terrain.rockAt(x, z) && !ctx.nearestRoad(x, z, CLEAR + gap) && !ctx.blockedAt(x, z);
+    const inStreet = (x, z, gap) => { const r = ctx.nearestRoad(x, z, 12, (s) => s.width / 2 + 1 > CLEAR); return r && r.dist < r.seg.width / 2 + 1 + gap; };
+    const free = (x, z, gap) => terrain.woodAt(x, z) > 0.9 && !terrain.rockAt(x, z) && !ctx.nearestRoad(x, z, CLEAR + gap) && !inStreet(x, z, gap) && !ctx.blockedAt(x, z);
     const post = (x, z) => ctx.postAt?.(x, z, 0.5); // lamps, benches, the trees beside the wood
     const garden = (x, z) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => ctx.blockedAt(x + 9 * Math.cos(k * 0.785), z + 9 * Math.sin(k * 0.785)));
     let job = null, placed = null, due = [];
+    ctx.deadwoodComing = true; // playgrounds.js waits, and yards.js for that one: no fence or hedge goes through a stump
     const blocks = new Map();
     const fernsIn = (bx, bz) => {
       const out = [], n = Math.round(BLOCK / FERN_STEP);
@@ -90,6 +92,7 @@ export default {
       if (!placed) {
         if (!job && ctx.postAt && (ctx.stats.postsMs.tree === undefined || (ctx.furniture && ctx.stats.postsMs.lamp === undefined))) return;
         if (!job && ctx.postAt && ctx.streetDetails && !(ctx.streetDetails.done && !ctx.wallsComing && ctx.postsIndexed)) return; // the bins and the fences in the parks come with these
+        if (!job && ctx.parking && ctx.stats.postsMs.vehicle === undefined) return; // the parked cars were there first, too
         job ??= place(ctx, free, garden, post);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
@@ -103,6 +106,7 @@ export default {
           ctx.posts.push({ kind, items, parts: KINDS[kind].parts, ...(kind === 'boulder' && { shade: [] }) });
           ctx.stats[`${kind}s`] = items.length;
         }
+        ctx.deadwoodComing = false;
         for (const t of shoreStones()) placed.boulder.insert(t, t.x, t.z, t.x, t.z);
         // For the bike the heap is one low wall, not two hundred stones.
         const [[x, z], [bx, bz], [cx, cz]] = RODA_STEN.line.slice(1), [px, pz] = RODA_STEN.pier, l = Math.hypot(bx - x, bz - z);
