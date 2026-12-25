@@ -9,6 +9,7 @@ import { rng } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
+import { LEAF } from './trees/close-up.js';
 
 const CELL = 600;                      // m, what is hidden or shown as a whole
 const STINT = 8;                       // ms of work at a time
@@ -470,7 +471,7 @@ function place(mesh, i, [x, z, wide, tall, kind, luck, turn, deep], heightAt) {
   m[k + 12] = x; m[k + 13] = y; m[k + 14] = z; m[k + 15] = 1;
   spare ??= new mesh.material.color.constructor();
   if (deep) { const list = WALLS[kind]; spare.set(list[Math.floor(luck * list.length)]); } else {
-    spare.set(kind ? '#384e37' : luck < 0.6 ? '#4f6b38' : '#6b8149').multiplyScalar(0.8 + 0.4 * (luck * 7 % 1));
+    spare.set(LEAF[kind ? 2 : luck < 0.6 ? 0 : 1]).multiplyScalar(0.8 + 0.4 * (luck * 7 % 1));
   }
   mesh.setColorAt(i, spare);
 }
