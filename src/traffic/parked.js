@@ -5,6 +5,7 @@
 import { flatToXZArray, distSqToSegment, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { drape } from '../core/drape.js';
+import { cutHoles } from '../core/trenches.js';
 import { streetIndex } from '../features/street-index.js';
 import { inYard } from '../features/shops/yard-cafes.js';
 import { barsOf, doorways } from '../features/elbow-room.js';
@@ -13,7 +14,7 @@ import { besideQuay } from './quay-row.js';
 import { alongKungstorget, onKungstorget } from './kungstorget.js';
 import { onSkanstorget } from './skanstorget.js';
 import { kerbParking } from './kerb-parking.js';
-import { carParks, GROUND_LIFT } from './car-park-ground.js';
+import { carParks, GROUND_LIFT, HARD_LIFT } from './car-park-ground.js';
 import { carParkFill, fillKey } from './car-park-fill.js';
 import { boxes, createParkedFar, farReach, HAND_OVER } from './parked-far.js';
 import { groundY } from '../core/street-height.js';
@@ -377,8 +378,17 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     return m;
   }
 
-  /** The asphalt under the bays, and of whole car parks (`areas`: rings of each): what the map shows as lawn or yard is paved. Of the streets' own material, and named like them: that keeps the grass away. */
-  function* lay(rows, areas) {
+  /** Cuts the ways down to tunnels out of it, as terrain-trenches.js does with the ground. */
+  function open(geo) {
+    const { center: c, radius } = geo.boundingSphere, holes = (ctx.trenches?.holes ?? []).filter((h) => Math.hypot(h[0] - c.x, h[1] - c.z) < radius + 40);
+    const names = ['position', 'normal', 'color'], made = holes.length && cutHoles(holes, names.map((n) => ({ array: geo.attributes[n].array, size: 3 })), [Uint32Array.from({ length: geo.attributes.position.count }, (_, i) => i)]);
+    if (!made) return;
+    names.forEach((n, i) => geo.setAttribute(n, new THREE.BufferAttribute(made.attrs[i], 3)));
+    geo.setIndex(new THREE.BufferAttribute(made.lists[0], 1));
+  }
+
+  /** The asphalt under the bays, and of whole car parks (`areas`: rings of each) and other hard ground (`hard`), but not across the way down to a tunnel: what the map shows as lawn or yard is paved. Of the streets' own material, and named like them: that keeps the grass away. */
+  function* lay(rows, areas, hard) {
     const streets = ctx.scene.getObjectByName('roads'), material = streets?.material ?? streets?.children[0]?.material;
     if (!material || !ctx.terrain) return;
     const tiles = new Map(), { r, g, b } = new THREE.Color('#4b4e53');
@@ -390,19 +400,19 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     }
     for (const ring of OPEN) tiles.set(ring, triangulateRings([ring.flatMap(([x, z]) => [x * 10, -z * 10])], 0));
     // The car parks themselves, below the bays.
-    const low = new Map();
+    const parks = new Map(), lowest = new Map();
     let n = 0;
-    for (const rings of areas) {
+    for (const [list, low] of [[areas, parks], [hard, lowest]]) for (const rings of list) {
       const key = `${Math.floor(rings[0][0] / 10 / TILE)},${Math.floor(-rings[0][1] / 10 / TILE)}`;
       if (!low.has(key)) low.set(key, []);
       for (const v of triangulateRings(rings, 0)) low.get(key).push(v);
       if (++n % 20 === 0) yield;
     }
-    for (const key of new Set([...low.keys(), ...tiles.keys()])) { // one mesh per tile
+    for (const key of new Set([...lowest.keys(), ...parks.keys(), ...tiles.keys()])) { // one mesh per tile
       const parts = [];
-      for (const [flat, lift] of [[low.get(key), GROUND_LIFT], [tiles.get(key), LIFT]]) {
+      for (const [flat, lift, tol = lift / 2] of [[lowest.get(key), HARD_LIFT, 0.025], [parks.get(key), GROUND_LIFT], [tiles.get(key), LIFT]]) {
         if (!flat) continue;
-        parts.push(drape({ position: flat, color: null, lift, tol: lift / 2 }, ctx.terrain));
+        parts.push(drape({ position: flat, color: null, lift, tol }, ctx.terrain));
         yield;
       }
       const made = { position: joined(parts.map((p) => p.position)), normal: joined(parts.map((p) => p.normal)) }, geo = new THREE.BufferGeometry();
@@ -410,6 +420,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
       for (let i = 0; i < color.length; i += 3) { color[i] = r; color[i + 1] = g; color[i + 2] = b; }
       for (const [name, a] of [['position', made.position], ['normal', made.normal], ['color', color]]) geo.setAttribute(name, new THREE.BufferAttribute(a, 3));
       geo.computeBoundingSphere();
+      open(geo);
       const m = new THREE.Mesh(geo, material);
       m.name = 'roads'; m.receiveShadow = true;
       ctx.scene.add(m);
@@ -453,13 +464,13 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     yield* shapes(new Set(found.cars.map((c) => c.type)));
     far = yield* createParkedFar(ctx, found.cars, (type) => sets.get(type).size);
     const asphalt = [...found.rows, ...found.strips];
-    yield* lay(asphalt, outlined?.areas ?? []);
+    yield* lay(asphalt, outlined?.areas ?? [], outlined?.hard ?? []);
     const bays = new Grid(20);
     for (const q of asphalt) bays.insert(q, Math.min(q[0], q[2], q[4], q[6]), Math.min(q[1], q[3], q[5], q[7]), Math.max(q[0], q[2], q[4], q[6]), Math.max(q[1], q[3], q[5], q[7]));
     /** How far the asphalt under the bays, or of the car park round them, lies above ctx.heightAt; 0: none here. */
     ctx.baysAt = (x, z) => {
       if (bays.at(x, z).some((q) => pointInRing(x, z, q))) return LIFT;
-      return outlined?.on(x, z) ? GROUND_LIFT : 0;
+      return outlined?.on(x, z) ?? 0;
     };
     ctx.bayRows = found.rows; // four corners each, the last two at the back: yards/place.js plants hedges there
     lines = paintedLines(ctx, ROOM_PAINT);

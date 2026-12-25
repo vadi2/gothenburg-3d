@@ -5,8 +5,10 @@ import { Grid } from '../core/spatial.js';
 
 /** m above the ground: over the lawns, under everything that is laid on a car park. */
 export const GROUND_LIFT = 0.055;
+/** m: the hard ground of the landuse layer has no lawn below it, and lies under every cycle path, which may dip to 0.03. */
+export const HARD_LIFT = 0.005;
 
-/** Resolves to { areas: rings of every car park, of the ground at the tram stops (pipeline/stop_ground.py), and of the other `asphalt` of the landuse layer (pipeline/inner_yards.py), on(x, z): is this on one }. */
+/** Resolves to { areas: rings of every car park and of the ground at the tram stops (pipeline/stop_ground.py), hard: of the other `asphalt` of the landuse layer (pipeline/inner_yards.py), on(x, z): how high the one here lies, or 0 }. */
 export async function carParks(landuse) {
   const read = async (name) => {
     const answer = await fetch(`${import.meta.env.BASE_URL}data/${name}.json`, { signal: AbortSignal.timeout(60000) });
@@ -14,14 +16,14 @@ export async function carParks(landuse) {
     return (await answer.json()).areas;
   };
   const [parks, stops] = await Promise.all([read('car-parks'), read('stop-ground').catch((e) => { console.warn('stop-ground.json:', e.message); return []; })]);
-  const areas = [...parks, ...stops, ...landuse.filter((l) => l.c === 'asphalt').map((l) => l.r)], grid = new Grid(60);
-  for (const rings of areas) {
-    const a = { ...ringBounds(flatToXZArray(rings[0])), flat: rings, rings: null };
+  const areas = [...parks, ...stops], hard = landuse.filter((l) => l.c === 'asphalt').map((l) => l.r), grid = new Grid(60);
+  for (const [list, lift] of [[areas, GROUND_LIFT], [hard, HARD_LIFT]]) for (const rings of list) {
+    const a = { ...ringBounds(flatToXZArray(rings[0])), flat: rings, rings: null, lift };
     grid.insert(a, a.minx, a.minz, a.maxx, a.maxz);
   }
   return {
-    areas,
-    on: (x, z) => grid.at(x, z).some((a) => x >= a.minx && x <= a.maxx && z >= a.minz && z <= a.maxz
-      && (a.rings ??= a.flat.map(flatToXZArray)).reduce((inside, r) => inside !== pointInRing(x, z, r), false)),
+    areas, hard,
+    on: (x, z) => grid.at(x, z).reduce((high, a) => (a.lift > high && x >= a.minx && x <= a.maxx && z >= a.minz && z <= a.maxz
+      && (a.rings ??= a.flat.map(flatToXZArray)).reduce((inside, r) => inside !== pointInRing(x, z, r), false) ? a.lift : high), 0),
   };
 }
