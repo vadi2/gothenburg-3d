@@ -30,7 +30,12 @@ KEEP = {(-5380, -7846), (-31752, -37641), (-31617, -36634), (-29711, -36370), (-
 
 # Not on that list, because the city's base map still has them, but gone in its photo of 2025.
 GONE = {(-3866, -15276),  # between Folkskolegatan and Brunnsgatan: a playground
+        (2731, -18520), (2851, -18706), (3196, -19043),  # the car park of the old hospital in Landala, with trees between the rows
+        (2313, -12124),  # on the street before Aschebergsgatan 23
+        (8793, -21857),  # east of Kopparbunken: gravel with parked trailers
         (-30510, 7597), (-37416, 14197)}  # a kindergarten on Fyrväpplingsgatan, a house near Sunnerviksgatan (both still there in 2023)
+# Outlines of something open that people walk through: a white frame of timber in front of Chalmers.
+OPEN = {(4929, -19969)}
 
 def find(data, raw):
     houses = json.loads((data / "buildings.json").read_text())["buildings"]
@@ -79,6 +84,9 @@ def main(data, raw=None):
     layer = json.loads(path.read_text())
     left = [b for b in layer["buildings"] if tuple(b["r"][0][:2]) not in ghosts or b.get("n")]
     print(f"{len(layer['buildings']) - len(left)} of {len(layer['buildings'])} buildings taken away")
+    for b in left:
+        if tuple(b["r"][0][:2]) in OPEN:
+            b["c"] = "roof"
     layer["buildings"] = left
     pack.write_layer(path, layer)
 

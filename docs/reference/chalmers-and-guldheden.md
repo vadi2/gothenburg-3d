@@ -97,7 +97,7 @@ area. From the "Kulturmiljöutredning" for Doktor Allards gata (WSP, pages 11, 1
 
 ## Landala
 Written, not seen close up: slabs of 1969 to 1973 in red brick above and yellow brick towards the centre; south of Kapellplatsen **corridor houses of raw concrete with exposed stone and ribbed parts, open
-balconies running the whole length** (329,1610 by place, assumed), and eleven slabs on a car-park deck against the rock, with yards free of cars. The heights are in the data (25.8 and 28.9 m). In the air photo the old blocks to the
+balconies running the whole length** (329,1610 by place, assumed), and eleven slabs on a car-park deck against the rock, with yards free of cars. The heights are in the data (16 to 21 m). In the air photo the old blocks to the
 west of Aschebergsgatan have orange and dark red roofs, as in the game.
 
 ## Guldheden

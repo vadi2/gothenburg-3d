@@ -1,8 +1,8 @@
-// Picket fences and low granite walls round the plots of villas. Where: src/yards/plots.js, placed together with the hedges by
+// Picket fences and low granite walls round the plots of villas, walls of smooth blocks and iron railings. Where: src/yards/plots.js and surveyed-edges.js, placed together with the hedges by
 // yards.js, which hands over its rows in ctx.plotEdges. One instanced mesh per kind holds what is near the camera.
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
-import { farPicketFence, farStoneWall, picketFence, plainWall, stoneWall, PAINT } from '../yards/plot-models.js';
+import { farPicketFence, farStoneWall, picketFence, plainWall, railing, smoothWall, stoneWall, PAINT } from '../yards/plot-models.js';
 import { plotLook } from '../yards/plot-look.js';
 
 const REACH = { standard: 120, cinematic: 260 }, ROOM = { standard: 1500, cinematic: 4800 }; // m; pieces of each kind at once, twice as many of the simple ones. Round Överåsgatan (1800, 800), where most walls stand, that is as far as 100 m in Standard
@@ -10,7 +10,7 @@ const STEP = 6, MAX_ABOVE = 60; // m
 const WALL = 0.51, TALL = 0.7; // m: how high stoneWall() is, and from where on a wall is a plain one
 const CLOSE = { standard: 35, cinematic: 90 }; // m: further off simpler shapes will do
 const RENDER = [[0.6, 0.59, 0.56], [0.33, 0.32, 0.3], [0.4, 0.38, 0.34], [0.25, 0.25, 0.24]]; // of plain walls. Linear.
-const shapeOf = (r) => (r.tall > TALL ? 'plain' : r.kind);
+const shapeOf = (r) => (r.tall > TALL && r.kind === 'wall' && !r.rough ? 'plain' : r.kind);
 const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 export default {
@@ -19,7 +19,7 @@ export default {
   async init(ctx) {
     const { THREE, scene, camera } = ctx, reach = REACH[ctx.quality] ?? REACH.standard, close = CLOSE[ctx.quality] ?? CLOSE.standard;
     const material = plotLook(ctx, new THREE.MeshLambertMaterial({ vertexColors: true })), meshes = {};
-    for (const [kind, shape] of [['fence', picketFence], ['wall', stoneWall], ['plain', plainWall], ['far-fence', farPicketFence], ['far-wall', farStoneWall]]) {
+    for (const [kind, shape] of [['fence', picketFence], ['wall', stoneWall], ['blocks', smoothWall], ['railing', railing], ['plain', plainWall], ['far-fence', farPicketFence], ['far-wall', farStoneWall]]) {
       const far = kind.startsWith('far-'), room = (far ? 2 : 1) * (ROOM[ctx.quality] ?? ROOM.standard);
       const mesh = meshes[kind] = new THREE.InstancedMesh(shape(THREE), material, room);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * room), 3);
@@ -38,7 +38,7 @@ export default {
         const a = (i + 0.5) * l - r.len / 2, x = r.x + dx * a, z = r.z + dz * a, y0 = ground(x - (dx * l) / 2, z - (dz * l) / 2), y1 = ground(x + (dx * l) / 2, z + (dz * l) / 2);
         const turn = r.kind === 'wall' && hash(x, z) < 0.5 ? -1 : 1, k = 0.9 + 0.2 * hash(z, x); // half the pieces of a wall stand the other way round
         m.makeBasis(X.set(dz * turn, 0, -dx * turn), Y.set(0, shape === 'plain' ? r.tall : (r.tall ?? WALL) / WALL, 0), Z.set(dx * l * turn, (y1 - y0) * turn, dz * l * turn)).setPosition(x, (y0 + y1) / 2 + (r.up ?? 0), z);
-        list.push({ x, z, d: 0, place: Float32Array.from(m.elements), tint: shape === 'plain' ? RENDER[Math.floor(r.luck * 0.999 * RENDER.length)] : r.kind === 'wall' ? [0.7 * k, 0.695 * k, 0.685 * k] : PAINT[Math.floor(r.luck * 0.999 * PAINT.length)] });
+        list.push({ x, z, d: 0, place: Float32Array.from(m.elements), tint: shape === 'plain' ? RENDER[Math.floor(r.luck * 0.999 * RENDER.length)] : r.kind === 'wall' || r.kind === 'blocks' ? [0.7 * k, 0.695 * k, 0.685 * k] : r.kind === 'railing' ? [1, 1, 1] : PAINT[Math.floor(r.luck * 0.999 * PAINT.length)] });
       }
       return list;
     }
@@ -54,7 +54,7 @@ export default {
       const near = Object.fromEntries(Object.keys(meshes).map((k) => [k, []]));
       for (const r of grid.near(x, z, reach + 5)) {
         const shape = shapeOf(r);
-        for (const p of r.pieces ??= piecesOf(r)) if ((p.d = Math.hypot(p.x - x, p.z - z)) < reach) near[shape === 'plain' || p.d < close ? shape : `far-${shape}`].push(p);
+        for (const p of r.pieces ??= piecesOf(r)) if ((p.d = Math.hypot(p.x - x, p.z - z)) < reach) near[p.d < close || !meshes[`far-${shape}`] ? shape : `far-${shape}`].push(p);
       }
       for (const k in near) {
         const list = near[k], mesh = meshes[k], room = mesh.instanceMatrix.count;

@@ -12,7 +12,7 @@ import { OTHERS } from './estates.js';
 import { PAD } from './doors.js';
 import { placePlots } from './plots.js';
 import { placeRowGardens } from './anggarden.js';
-import { placeSurveyed } from './surveyed-edges.js';
+import { placeSurveyed, openGates } from './surveyed-edges.js';
 import { placeGardens } from './gardens.js';
 import { placePlanters } from './planters.js';
 import { placePark } from './park.js';
@@ -40,7 +40,7 @@ const MARKET = [-2395, 3945, -2275, 4065]; // Axel Dahlströms torg: a square wi
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 /**
- * Generator: pauses often. Returns rows { x, z, rot, len, kind: 'hedge' | 'shrubs' | 'fence' | 'wall', luck, h } with their middle in x, z and
+ * Generator: pauses often. Returns rows { x, z, rot, len, kind: 'hedge' | 'shrubs' | 'fence' | 'wall' | 'blocks' | 'railing', luck, h, tall?, up? } with their middle in x, z and
  * their length along (sin rot, cos rot), and how many there are of each sort.
  */
 export function* placeRows(ctx) {
@@ -133,8 +133,10 @@ export function* placeRows(ctx) {
 
   const others = (x, z) => OTHERS.some(([a, c, d, f]) => x > a && x < d && z > c && z < f);
   const plots = yield* placePlots(ctx, data.roads.segments, {
-    crowded, surveyed, add, skip: others, far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true),
+    crowded, surveyed, add, skip: (x, z) => others(x, z) && !(z < OTHERS[0][3] && surveyed(x, z)), // in Högsbo they stay without
+    far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true),
   });
+  yield* openGates(plots.villas, rows, taken);
   const gardens = yield* placeGardens(ctx, plots, {
     along, add, crowded, hedged, free, rows, lawn: (x, z) => terrain.pavedAt(x, z) < 0.45 || onGreen(x, z),
     occupy: (x, z) => taken.insert([x, z], x, z, x, z),

@@ -1,9 +1,10 @@
-"""Walls, fences and hedges round the plots, from the City of Gothenburg's survey (T55, T57). src/yards/surveyed-edges.js sets them out.
+"""Walls, fences and hedges round the plots, from the City of Gothenburg's survey (T51, T55, T57). src/yards/surveyed-edges.js sets them out.
 
 Usage: python3 -I pipeline/plot_edges.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pyproj, pyshp, shapely, tifffile)
 Source: Baskarta SHP by Göteborgs Stad, CC0, no account needed: lines of the types "Mur", "Staket" and "Häck"; for the height of walls the laser-scanned ground, Höjdmodell 2022, CC0 as well.
 Writes plot-edges.json: {areas: [[x, y, x, y, ...]], wall: [...], fence: [...], hedge: [...]} in decimetres, all lists of points, and high: [how high each
-wall stands over the ground, as the mean of both sides, because the game's hill runs smoothly from the one to the other; 0 = not measured]. In the areas,
+wall stands over the ground, as the mean of both sides, because the game's hill runs smoothly from the one to the other; 0 = not measured],
+smooth: [1 for a wall of smooth blocks], iron: [1 for a fence that is an iron railing]. In the areas,
 districts of src/ui/map/districts.js, the edges of villa plots are not invented any more (src/yards/plots.js). To add one, put its name in DISTRICTS and run this again.
 Put it in MEASURED too for the real height of its walls, and in ALL_FENCES (which are measured as well) for all its fences: also those far from villas and those that stand on a wall.
 """
@@ -17,9 +18,12 @@ sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
 from cemetery_hedges import surveyed
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE, TO_CITY
 
-ALL_FENCES = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Kålltorp", "Norra Guldheden", "Guldheden", "Änggården"]  # elsewhere only those near villas: the long ones stand along motorways and railways
+RAILED = ["Johanneberg", "Landala", "Landala Egnahem"]  # here the fences further from villas are iron railings
+ALL_FENCES = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Kålltorp", "Norra Guldheden", "Guldheden", "Änggården", *RAILED]  # elsewhere only those near villas: the long ones stand along motorways and railways
 MEASURED = [*ALL_FENCES, "Skår", "Kallebäck",
             "Kyrkbyn", "Jättesten", "Kärrdalen", "Slätta Damm", "Brunnsbo", "Sanna", "Kungsladugård", "Härlanda", "Lunden", "Bagaregården"]  # these ten: T28
+SMOOTH = [(-259, 1440, 300, 1840), (420, 1500, 760, 2360)]  # m east and south: Landala of the 1970s and the campus have walls of smooth blocks, but not Landala Egnahem
+OFF_RAILS = 7  # m: there, fences between tracks belong to the tram
 DISTRICTS = ["Överås", "Kärralund", "Torpa", *MEASURED]
 # No garden walls, though the survey calls them walls, in m east and north: the pit of the turntable at Torpa's roundhouse, under the tracks, and an underpass at Gamlestadsvägen.
 NOT_HERE = shapely.union_all([shapely.Point(3086, 2022).buffer(14), shapely.Point(2496, 1867).buffer(11)])
@@ -42,6 +46,16 @@ PLOT = 25  # m from a villa: further off a fence is the high one of a sports gro
 
 def pieces(geoms):
     return [p for g in geoms for p in shapely.get_parts(shapely.line_merge(g)) if p.geom_type == "LineString" and p.length >= SHORTEST]
+
+
+def cut(lines, area, keep):
+    """The lines within `area` (keep) or outside it, in pieces. Each is cut only against the parts of the area that it touches: against all at once, ten districts took half an hour."""
+    parts = shapely.get_parts(area)
+    tree, near = shapely.STRtree(parts), {}
+    for line, part in tree.query(lines, "intersects").T if len(lines) else ():
+        near.setdefault(line, []).append(parts[part])
+    act = shapely.intersection if keep else shapely.difference
+    return pieces([act(g, shapely.union_all(near[i])) if i in near else g for i, g in enumerate(lines) if i in near or not keep])
 
 
 def cells(g, more=0):
@@ -118,20 +132,30 @@ def main(raw="data-raw", out="public/data"):
     walls_of_houses = shapely.union_all([g for _, g in houses]).buffer(0.4)
     gardens = shapely.union_all([g.buffer(PLOT) for c, g in houses if c in VILLAS])
     everywhere = shapely.union_all([outline(n) for n in ALL_FENCES])
+    railed, egnahem = shapely.union_all([outline(n) for n in RAILED]), outline("Landala Egnahem")
+    tracks = [shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10) for s in json.loads((out / "roads.json").read_text())["segments"] if s["t"] == "rail"]
+    tracks = shapely.union_all([g for g in tracks if g.intersects(railed)]).buffer(OFF_RAILS) & railed
     shapely.prepare(land)
     elsewhere = drawn_elsewhere(out, land, houses)
     data = {"areas": [g.exterior for g in areas]}
     for name, kind in KINDS.items():
         lines = [g for g in surveyed(raw, kind, True) if land.intersects(g)]
-        lines = pieces(shapely.intersection(lines, gardens | everywhere if name == "fence" else land))
+        lines = cut(lines, gardens | everywhere if name == "fence" else land, True)
         if name == "fence":
-            lines = pieces(shapely.difference(lines, shapely.union_all([shapely.Polygon(np.reshape(o, (-1, 2))) for o in OWN_FENCES])))
-        lines = once(pieces(shapely.difference([g.simplify(0.2) for g in lines], walls_of_houses | LEFT_OUT)), 0.8)
+            lines = cut(lines, shapely.union_all([shapely.Polygon(np.reshape(o, (-1, 2))) for o in OWN_FENCES]), False)
+        lines = once(cut([g.simplify(0.2) for g in lines], walls_of_houses | LEFT_OUT, False), 0.8)
         if name == "fence":  # on top of a wall it would stand in the middle of the stones
-            lines = pieces(shapely.difference(lines, shapely.union_all(data["wall"]).buffer(0.5) - everywhere))
-        lines = pieces(shapely.difference(lines, elsewhere[name]))
+            lines = cut(lines, shapely.union_all(data["wall"]).buffer(0.5) - everywhere, False)
+        lines = cut(lines, elsewhere[name], False)
+        if name == "fence":
+            iron = cut(lines, railed - gardens - tracks, True)
+            lines = cut(lines, railed - gardens, False) + iron
+            iron = {id(g) for g in iron}
         data[name] = sorted(lines, key=lambda g: g.coords[0])
+        if name == "fence":
+            is_iron = [int(id(g) in iron) for g in data[name]]
         print(f"{name}: {len(lines)}, {sum(g.length for g in lines) / 1000:.1f} km")
+    smooth = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in SMOOTH]) - egnahem
     data["high"] = [0] * len(data["wall"])
     for g in exact:
         height = ground(raw, g.bounds)
@@ -139,7 +163,8 @@ def main(raw="data-raw", out="public/data"):
             if g.contains(w.interpolate(0.5, normalized=True)):
                 data["high"][i] = round(10 * min(HIGH, max(LOW, wall_height(w, height))))
     rows = [f'"{name}":[\n' + ",\n".join(json.dumps([int(v) for v in np.round(np.array(g.coords)[:, :2] * 10).ravel()], separators=(",", ":")) for g in lines) + "\n]" for name, lines in data.items() if name != "high"]
-    rows.append(f'"high":{json.dumps(data["high"], separators=(",", ":"))}')
+    lists = {"high": data["high"], "smooth": [int(smooth.contains(g.centroid)) for g in data["wall"]], "iron": is_iron}
+    rows += [f'"{name}":{json.dumps(values, separators=(",", ":"))}' for name, values in lists.items()]
     (out / "plot-edges.json").write_text("{" + ",\n".join(rows) + "}\n")
 
 

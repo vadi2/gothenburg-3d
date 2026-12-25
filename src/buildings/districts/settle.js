@@ -1,4 +1,4 @@
-// For districts listed house by house: [x east, z south, look, height in decimetres where the map only guesses it, 1 to use that height even so, colour of the roof],
+// For districts listed house by house: [x east, z south, look, height in decimetres where the map only guesses it, 1 to use that height even so, colour of the roof, floors counted on a photo],
 // x and z the middle of the box around the house, in metres.
 
 /** The middle of the box around the ring `r`, x east and z south in metres. */
@@ -17,7 +17,7 @@ export function nameLooks(prefix, houses) {
   };
 }
 
-/** Sets look and height of the listed `houses`. `looks`: the district's table. Returns how many were found. */
+/** Sets look, height and colour of the roof of the listed `houses`. `looks`: the district's table. Returns how many were found. */
 export function settleHouses(buildings, houses, looks) {
   const xs = houses.map((h) => h[0]), zs = houses.map((h) => h[1]), near = 300; // no house is longer than that
   const west = Math.min(...xs) - near, east = Math.max(...xs) + near, north = Math.min(...zs) - near, south = Math.max(...zs) + near;
@@ -31,9 +31,9 @@ export function settleHouses(buildings, houses, looks) {
     const look = looks[house[2]];
     b.look = house[2]; found++;
     if (house[3] && (b.g || house[4])) b.h = house[3];
-    if (look.felt) b.rc = look.felt; // the map's colour is read off a sunlit roof
-    if (house[5]) b.rc = house[5];
+    if (house[5] ?? look.felt) b.rc = house[5] ?? look.felt; // the map's colour is read off a sunlit roof
     if (look.roof === 'flat') b.rs = 'flat';
+    if (house[6]) b.f = house[6];
   }
   return found;
 }
