@@ -87,6 +87,7 @@ import * as lindholmen from './lindholmen.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
+import * as slattaDammVillas from './slatta-damm-villas.js';
 import * as nansensgatan from './nansensgatan.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
@@ -226,6 +227,7 @@ const DISTRICTS = [
   slattaDamm,
   nansensgatan,
   gulmarevagen,
+  slattaDammVillas, // only roofs and solar panels
   sannegard,
   landala,
   landalaTown,
