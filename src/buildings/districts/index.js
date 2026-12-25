@@ -1,5 +1,6 @@
 // Districts with a table of their own: each file exports LOOKS (see ../suburbs.js) and settle(buildings, chance), which sets `b.look` and heights.
 import { POSTWAR } from '../postwar.js';
+import * as anggardenRows from './anggarden-rows.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
 import * as stampen from './stampen.js';
@@ -86,6 +87,7 @@ import * as lundbypark from './lundbypark.js';
 import * as porslinsfabriken from './porslinsfabriken.js';
 import * as propellern from './propellern.js';
 import * as rambergsstaden from './rambergsstaden.js';
+import * as lundbySchools from './lundby-schools.js';
 import * as linnegatan from './linnegatan.js';
 import * as kalleback from './kalleback.js';
 import * as kallebackOffice from './kalleback-office.js';
@@ -139,6 +141,7 @@ import * as works from './works.js';
 
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
+  anggardenRows, // before a list for all of Änggården
   avenyn,
   bagaregarden,
   stampen,
@@ -204,7 +207,7 @@ const DISTRICTS = [
   kvarteretJohanna,
   kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken,
   newTown,
-  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
+  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, // with Lundby and Bjurslätt
   sannegard,
   landala,
   landalaTown,
