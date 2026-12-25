@@ -98,14 +98,18 @@ if (part !== 2) {
 }
 
 // ---------- What goes wrong. Few features, and a clock that runs ten times as fast while the page has nothing to do: 30 s of silence take 3 s.
-// Not while it works: no timer fires then. Otherwise a slow machine would seem to take minutes for a step, and the game would rightly give up more than the test wants.
+// Not while it works: a slow machine would seem to take minutes for a step, and the game would rightly give up more than the test wants.
 if (part !== 1) {
   const FEW = 'environment,terrain,roads,sky-ridges';
   const fast = (p) => p.addInitScript(() => {
     const now = performance.now.bind(performance);
-    let ahead = 0;
+    let ahead = 0, last = now(), done = 0;
     performance.now = () => now() + ahead;
-    setInterval(() => { ahead += 900; }, 100);
+    setInterval(() => { // late after a long step, which counts for no more than the 100 ms that were asked for
+      const work = window.__game?.ctx.loading.work ?? 0; // ms: the steps between which the page takes a breath
+      ahead += 9 * Math.max(0, Math.min(now() - last, 100) - (work - done));
+      last = now(); done = work;
+    }, 100);
   });
   {
     const { page, errors, said } = await open(`?t=13&only=${FEW},buildings`, async (p) => { await fast(p); await p.route('**/data/roofs.bin', () => {}); await p.route('**/data/roofs.json', () => {}); });
@@ -165,9 +169,9 @@ if (part !== 1) {
       });
     });
     await isReady(page);
-    const { errors, slow, told } = await page.evaluate(() => ({ errors: window.__game.errors, slow: window.__slow, told: window.__told }));
+    const { errors, slow, told, background } = await page.evaluate(() => ({ errors: window.__game.errors, slow: window.__slow, told: window.__told, background: window.__game.ctx.timings.background }));
     const apart = told[1] - told[0]; // the game looks once a second, so 10 s by this clock. One after the other it would be a minute of silence each
-    check('early work that never gets done is given up once, together, and nothing else with it', errors.length === 2 && slow && apart < 30_000 && !said.some((t) => t.includes('started without waiting')), JSON.stringify([errors, slow, Math.round(apart), said.filter((t) => t.startsWith('[loading]'))]));
+    check('early work that never gets done is given up once, together, and nothing else with it', errors.length === 2 && slow && apart < 30_000 && background < 200_000 && !said.some((t) => t.includes('started without waiting')), JSON.stringify([errors, slow, Math.round(apart), background, said.filter((t) => t.startsWith('[loading]'))]));
     await page.context().close();
   }
   {
