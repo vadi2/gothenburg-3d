@@ -24,8 +24,13 @@ export const LOOKS = {
   // The square. North side, both of the 1940s: yellow brick with an old cinema in it, and orange-brown brick down the slope.
   stigbergNorth: { style: LAMELLA, plain: 1, walls: ['#c4a46a'], brick: 1, hall: 6, tight: 1, roof: 'gabled' },
   stigbergsliden: { style: LAMELLA, plain: 1, walls: ['#b08a63'], brick: 1, hall: 6, roof: 'hipped' },
-  // East side, 1960s: smooth white, stacks of balconies with grey-green glass, dark shop fronts.
-  stigbergEastSide: { style: LAMELLA, walls: ['#e6e5de'], hall: 6, foot: [3.2, '#4a4a47'], streetFoot: 1, balcony: { cols: ['#a3b3a8'], every: 4, min: 9 } },
+  // East side, 1960s, and down the slope: pale grey-white tiles, stacks of balconies behind glass in green frames, a red edge along the roof.
+  stigbergEastSide: { style: LAMELLA, walls: ['#d6d7d0'], hall: 6, foot: [3.2, '#a3a096'], streetFoot: 1, cap: '#9c5443', glazed: 1, balcony: { cols: ['#6f9a83'], every: 4, min: 9 } },
+  // Stigbergsliden below Sjömanshuset: yellow brick over a dark shop floor under orange tiles, with brown box dormers.
+  slidenYellow: { style: LAMELLA, plain: 1, walls: ['#bf9a5c'], brick: 1, hall: 5, foot: [3.3, '#4b4037'], streetFoot: 1, roof: 'gabled', dormers: { col: '#5c4236', every: 7 } },
+  // Across from it, beside the office house: brown-yellow brick, the roof since then in green copper, and a low house of shops between the two.
+  slidenBrown: { style: LAMELLA, plain: 1, walls: ['#b1935c'], brick: 1, hall: 6, roof: 'flat', skirt: [1.8, 1.6, '#a6cbb6'], sheet: '#8fb3a0', stack: 0 },
+  slidenLow: { style: LAMELLA, plain: 1, walls: ['#a98d5e'], brick: 1, hall: 1, roof: 'flat', felt: '#66686a', stack: 0 },
   // Kungsladugårdsskolan, R O Swensson 1930: yellow brick under slate, a low strip of windows with a roof of its own on the middle part.
   kungsladugardsskolan: { style: LAMELLA, plain: 1, walls: ['#c8b488'], brick: 1, hall: 4, roof: 'hipped', felt: '#59646a', hood: [17, 4.6, 0.3, '#59646a', 0, 0, '#2e3639'], towers: [[-2721.1, -2468.5, 0.9, 'hood', 8.4, 9, '#86a596']], stack: 0 },
   kungsladugardsWing: { style: LAMELLA, plain: 1, walls: ['#c8b488'], brick: 1, hall: 4, roof: 'hipped', felt: '#59646a', stack: 0 },
@@ -39,6 +44,7 @@ const HOUSES = [
   [-1821.3, 1302, 'signalen', 187, 1], [-1812.8, 1346.5, 'signalen', 183, 1], [-1795.3, 1385, 'signalen', 179, 1], [-1840.7, 1224.7, 'bangatanBrown'],
   [-2721.1, 2468.5, 'kungsladugardsskolan'], [-2675.2, 2454.4, 'kungsladugardsWing'], [-2729.7, 2516.4, 'kungsladugardsWing'],
   [-1965.9, 869.5, 'stigbergNorth', 195, 1], [-1874.2, 856.2, 'stigbergsliden'], [-1849.8, 921.8, 'stigbergEastSide'],
+  [-1705, 899.8, 'slidenYellow'], [-1699, 851.6, 'slidenBrown'], [-1707.3, 863.6, 'slidenLow', 44, 1],
 ];
 
 export function settle(buildings) { return settleHouses(buildings, HOUSES, LOOKS); }
