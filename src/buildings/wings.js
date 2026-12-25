@@ -88,9 +88,9 @@ function misfit(outer, wings) {
 
 const over = (w, x, y, d) => Math.abs((x - w.cx) * w.ax + (y - w.cy) * w.ay) < w.hl + d && Math.abs((y - w.cy) * w.ax - (x - w.cx) * w.ay) < w.hw + d;
 
-/** The corners of a wing, `d` metres further out. */
-export const wingRing = ({ cx, cy, ax, ay, hl, hw }, d = 0) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([s, t]) => {
-  const u = s * (hl + d), v = t * (hw + d);
+/** The corners of a wing, `d` metres further out, `side` along its eaves. */
+export const wingRing = ({ cx, cy, ax, ay, hl, hw }, d = 0, side = d) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([s, t]) => {
+  const u = s * (hl + d), v = t * (hw + side);
   return [cx + ax * u - ay * v, cy + ay * u + ax * v];
 });
 
