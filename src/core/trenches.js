@@ -6,12 +6,12 @@ import { Grid } from './spatial.js';
 
 const DEPTH = 5.6;        // m below the ground at the mouth: lorries need 4.7, the roof and the soil the rest
 const RAIL_DEPTH = 6.7;   // m: trains need room for the wire above them
-const RAIL_HALF = 2.5;    // m from the middle of a track to the wall; two tracks side by side share one cutting
+export const RAIL_HALF = 2.5;    // m from the middle of a track to the wall; two tracks side by side share one cutting
 const BED = 1.6;          // m from the middle of a track on the ground, where its bed would hang over the edge
 const SIDING = 100;       // m
 const RAMP = 120, STEEP = 62; // m a cutting is long, if nothing crosses it; with less room than STEEP it would be too steep
 const COVER = 45, RAIL_COVER = 55; // m a mouth may move out to pass below streets that cross right in front of it, or run above the track
-const TUBE = 60;          // m of the tunnel itself that is drawn; its far end is black
+export const TUBE = 60;          // m of the tunnel itself that is drawn; its far end is black
 const STEP = 4;           // m between samples
 const SHOULDER = 0.6;     // m between the asphalt and the wall
 const TOUCH = 0.2;        // m that two roads overlap where they count as one: from there no wall stands between them

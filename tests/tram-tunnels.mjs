@@ -3,7 +3,7 @@
 // And the level ground in front of its mouths (src/core/tram-courts.js).
 import { readFileSync } from 'node:fs';
 import { TUNNELS, tunnelIn, outsideTunnel } from '../src/core/tram-tunnels.js';
-import { findCourts, dug, sink, tubesOf } from '../src/core/tram-courts.js';
+import { findCourts, dug, sink, tubesOf, wallSpan, nearestCourt } from '../src/core/tram-courts.js';
 import { flatToXZArray } from '../src/core/geo.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
@@ -28,7 +28,7 @@ check(Math.abs(tunnelIn(doubled)[1] - through[0].hole[1]) < 0.01, 'points that t
 // ---------- The ground in front of the mouths.
 const open = async (name) => { const b = readFileSync(`public/data/${name}`); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const { heightAt: hill } = terrainField(JSON.parse(readFileSync('public/data/terrain.json')), await open('terrain.bin'), await open('terrain-fine.bin'));
-const lines = tracks.map((t) => t.xz), courts = findCourts(lines), ground = dug(courts, hill), tubes = tubesOf(courts, lines, tunnelIn);
+const lines = tracks.map((t) => t.xz), courts = findCourts(lines), ground = dug(courts, hill), tubes = tubesOf(courts, lines);
 check(courts.length === 2 && tubes.length === 4, `${courts.length} walls with ${tubes.length} openings, 2 and 4 expected`);
 for (const c of courts) {
   let climb = 0, was = 0, roof = Infinity;
@@ -43,6 +43,14 @@ for (const c of courts) {
   let edge = 0; // nothing is dug where the box ends, so that no step is left
   for (let u = -80; u < c.width + 80; u++) for (const [a, t] of [[u, 63], [-80, u], [c.width + 80, u]]) { const x = c.x + c.ux * a + c.fx * t, z = c.z + c.uz * a + c.fz * t; if (c.at(x, z)[1] > 0) edge = Math.max(edge, hill(x, z) - ground(x, z)); }
   check(edge < 0.01, `${c.name}: ${edge.toFixed(2)} m dug at the edge of the place`);
+
+  // The ground is cut at the wall's back, so it must reach as far as anything is dug there.
+  const [from, to] = wallSpan(c, hill, -2.5, c.width + 2.5);
+  let slit = 0;
+  for (let o = 0; o < 40; o += 0.1) for (const u of [from - o, to + o]) for (const t of [c.behind, 0, c.deep]) { const x = c.x + c.ux * u + c.fx * t, z = c.z + c.uz * u + c.fz * t; slit = Math.max(slit, hill(x, z) - ground(x, z)); }
+  check(slit < 0.15, `${c.name}: ${slit.toFixed(2)} m of cut earth beside the wall`);
+  const mine = tubes.filter(({ y }) => y === c.level);
+  check(mine.length === 2 && mine.every(({ xz }) => nearestCourt(courts, ...xz.slice(-2)) === c), `${c.name}: trams keep its height to the end of the part that is drawn`);
 
   // A sheet that lies half a metre above the hill lies as much above the new ground afterwards, with nothing missing.
   const pos = [], idx = [], N = 41, D = 4;

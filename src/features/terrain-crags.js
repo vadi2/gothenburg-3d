@@ -80,7 +80,7 @@ export default {
       if (!wanted.length) return;
       ctx.spare(() => {
         const [, p, level] = wanted.pop();
-        const mesh = new THREE.Mesh(build(THREE, p, ctx.groundAt ?? ground, levels[level].step), material); // by now the trams' forecourts are dug (tram-portals.js)
+        const mesh = new THREE.Mesh(build(THREE, p, ctx.groundAt ?? ctx.heightAt, levels[level].step), material); // by now the trams' forecourts are dug (tram-portals.js)
         Object.assign(mesh, { name: 'crags', castShadow: level === 0, receiveShadow: true });
         mesh.userData.noTile = true;
         scene.add(mesh);

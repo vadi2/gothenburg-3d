@@ -13,7 +13,8 @@
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { DM, buildRibbons, ringBounds, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { TUBE } from '../core/tram-courts.js';
+import { TUBE } from '../core/trenches.js';
+import { nearestCourt } from '../core/tram-courts.js';
 import { tunnelIn } from '../core/tram-tunnels.js';
 import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, OLD_LAMPS, OLD_TAILS, ADVERT, oldFace } from './tram-model.js';
 import { bodyGeometry, dress } from './people-body.js';
@@ -33,7 +34,7 @@ const isOld = (id) => id % 5 === 1 || id % 5 === 3;    // two in five trams are 
 const NEAR = 38, NEAR_TRAMS = 4;                    // m from the camera and how many trams show their inside
 const BEHIND = 150;                                  // m: trams further off are skipped when behind the camera or in full fog
 const DETAIL = 90;                                 // m within which a tram shows its small parts
-const TUNNEL_DEPTH = 8; // as `depth` says: in the tunnel, past the part of it that is drawn; half of it: in that part
+const TUNNEL_DEPTH = 8;                            // `depth` in the tunnel, out of sight; half of it in the 60 m at its ends that are drawn
 const PLAYER_CLEAR = 2.1;
 const CAR_CLEAR = 1.05, PATIENCE = 60;             // m beside the track's middle that a car may not touch; s to wait for it
 export const TRACK_GAP = 2.95, SHIFT_STEP = 5;           // room two passing trams need; spacing of shift samples
@@ -51,8 +52,8 @@ export default {
     const bellFns = [];
     const trams = [];
     const trackY = (x, z) => { const y = ctx.bridges?.trackAt('tram', x, z); return y == null ? ctx.heightAt(x, z) : y - DECK_LOW; }; // raised on bridges over streets
-    /** In the tunnel the track lies on its floor (tunnel-mouths.js), as far as that is drawn. */
-    const railTop = ({ x, z, depth }) => (depth && ctx.trenches?.at(x, z, true)?.y || trackY(x, z) - depth) + RAIL_Y;
+    /** In the tunnel the track is as high as at the nearer of its mouths, also past the part that is drawn: a tram that leaves it is still seen. */
+    const railTop = ({ x, z, depth }) => (depth ? nearestCourt(ctx.tramCourts ?? [], x, z)?.level ?? trackY(x, z) - depth : trackY(x, z)) + RAIL_Y;
     const tmp = { x: 0, z: 0, dx: 0, dz: 0, depth: 0 }, front = new THREE.Vector3(), back = new THREE.Vector3();
 
     for (let i = 0; i < COUNT; i++) {
@@ -360,14 +361,14 @@ export default {
         const x = c.x + c.dx * along + c.dz * w, z = c.z + c.dz * along - c.dx * w;
         if (!staticBlockedAt(x, z)) { best = [x, z]; break; }
       }
-      if (best) { p.x = best[0]; p.z = best[1]; p.y = ctx.heightAt(p.x, p.z); }
+      if (best) { p.x = best[0]; p.z = best[1]; p.y = ctx.heightAt(p.x, p.z, p.y); }
     }
 
     function carAt(x, z, pad = 0) {
       for (const t of trams) {
         if (Math.abs(t.x - x) > LENGTH || Math.abs(t.z - z) > LENGTH) continue;
         for (const c of t.cars) {
-          if (!c.visible || c.depth > 3) continue;
+          if (!c.visible || c.depth && Math.abs(ctx.player.position.y - c.y) > 3) continue; // in the tunnel, and the rider on the hill above
           const rx = x - c.x, rz = z - c.z;
           if (Math.abs(rx * c.dx + rz * c.dz) < HALF_L + pad && Math.abs(rx * c.dz - rz * c.dx) < HALF_W + pad) return c;
         }
