@@ -4,23 +4,23 @@ import { INDUSTRY, LAMELLA } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 
 /** Corners for roof-works.js of a piece from x0 to x1 and, in metres north, from y0 to y1: its ridge runs from west to east, or from south to north. */
-const eastward = (x0, y0, x1, y1) => [x0, -y1, x1, -y1, x1, -y0, x0, -y0], northward = (x0, y0, x1, y1) => [x0, -y0, x0, -y1, x1, -y1, x1, -y0];
-const box = (skin, at, walls, more) => ({ at: eastward(...at), skin, walls, ...more });
+export const eastward = (x0, y0, x1, y1) => [x0, -y1, x1, -y1, x1, -y0, x0, -y0], northward = (x0, y0, x1, y1) => [x0, -y0, x0, -y1, x1, -y1, x1, -y0];
+export const box = (skin, at, walls, more) => ({ at: eastward(...at), skin, walls, ...more });
 /** Things of one size with these middles. */
-const each = (skin, w, d, walls, ...at) => at.map(([x, y]) => box(skin, [x - w / 2, y - d / 2, x + w / 2, y + d / 2], walls));
-const lights = (...at) => each('light', 2.2, 1.4, 0.35, ...at), vents = (...at) => each('dark', 0.9, 0.9, 1, ...at);
+export const each = (skin, w, d, walls, ...at) => at.map(([x, y]) => box(skin, [x - w / 2, y - d / 2, x + w / 2, y + d / 2], walls));
+export const lights = (...at) => each('light', 2.2, 1.4, 0.35, ...at), vents = (...at) => each('dark', 0.9, 0.9, 1, ...at);
 /** Rows of solar panels, flat on the roof. */
-const solar = (...areas) => areas.map((at) => box('panel', at, 0.2));
+export const solar = (...areas) => areas.map((at) => box('panel', at, 0.2));
 /** The same on a slope: `high` is the side along the ridge. */
 const solarOn = (rise, high) => ({ at: high, skin: 'panel', walls: 0.32, rise, ridge: 0 });
 /** Two slopes that fall away from the diagonal between the corners (x0, y1) and (x1, y0). Their low corners are 0.1 m wide: roof-works.js needs an edge there. */
 const folded = (x0, y0, x1, y1, rise) => [[x0 + 0.1, y0 + 0.1], [x1 - 0.1, y1 - 0.1]].map(([x, y]) => ({ at: [x0, -y1, x1, -y0, x + 0.05, 0.05 - y, x - 0.05, -0.05 - y], skin: 'slate', walls: 0.1, rise, ridge: 0 }));
 /** A thin wall that stands up out of such a roof from edge to edge, across a corner; it follows the slopes. */
 const fin = (ax, ay, bx, by, rise) => ({ at: [ax, -ay, bx, -by, bx + 0.12, 0.12 - by, ax + 0.12, 0.12 - ay], skin: 'sheet', walls: rise / 2 + 0.8, rise: rise / 2, hip: 0.5 });
-const works = (deck, wall, list = [], more) => ({ style: INDUSTRY, hall: 1, walls: [wall], roof: 'flat', cap: '#5a6064', board: 0.35, deck: [deck], works: list, ...more });
+export const works = (deck, wall, list = [], more) => ({ style: INDUSTRY, hall: 1, walls: [wall], roof: 'flat', cap: '#5a6064', board: 0.35, deck: [deck], works: list, ...more });
 const across = (xs, y) => xs.map((x) => [x, y]);
 
-const PALE = '#cfccc0', WHITE = '#dcdcd6', GREY = '#a9adac', CREAM = '#d8cda6';
+export const PALE = '#cfccc0', WHITE = '#dcdcd6', GREY = '#a9adac', CREAM = '#d8cda6';
 const HALLS = [ // x, z, look, and how far north of its walls the photo shows this roof, m: it leans with the height
   // along the northern street
   [-1089, -2990.7, works('#5f6467', PALE, [...solar([-1098.6, 2977.4, -1094.2, 3018], [-1093.6, 2983.5, -1091.8, 2991], [-1089, 3002, -1079.6, 3014], [-1089.5, 2969.5, -1080.2, 2985]),
@@ -79,7 +79,9 @@ const HALLS = [ // x, z, look, and how far north of its walls the photo shows th
   [-1309.3, -2996.9, { style: LAMELLA, plain: 1, stack: 0, walls: ['#d8d3c4'], roof: 'hipped', pitch: 0.35, felt: '#8f9290', foot: [0.6, '#a39e92'] }], // a house in the wood
 ];
 
-export const LOOKS = Object.fromEntries(HALLS.map(([, , look, lean = 0], i) => [`tuveWorks${i}`, lean ? { ...look, works: look.works.map((piece) => ({ ...piece, at: piece.at.map((v, k) => (k % 2 ? v + lean : v)) })) } : look]));
+/** A look whose pieces on the roof stand `lean` metres farther south. */
+export const setBack = (look, lean) => (lean ? { ...look, works: look.works.map((piece) => ({ ...piece, at: piece.at.map((v, k) => (k % 2 ? v + lean : v)) })) } : look);
+export const LOOKS = Object.fromEntries(HALLS.map(([, , look, lean = 0], i) => [`tuveWorks${i}`, setBack(look, lean)]));
 const HOUSES = HALLS.map(([x, z], i) => [x, z, `tuveWorks${i}`]);
 
 export function settle(buildings) {
