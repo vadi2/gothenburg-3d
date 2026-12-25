@@ -123,7 +123,7 @@ await new NodeIO().registerExtensions([EXTMeshoptCompression, KHRMeshQuantizatio
 // ---------- Average colours, for the simple figure in the distance. The skin: nose and cheeks beside it, for hair puts its shade on all around them.
 const spots = { top: [100, 100, 1080, 1080], legs: [1400, 400, 500, 800], skin: [2490, 440, 60, 150], hair: [2200, 1100, 700, 500] }, hex = {};
 for (const [k, [left, top, width, height]] of Object.entries(spots)) {
-  const { data } = await sharp(`${DIR}/colour.png`).ensureAlpha().extract({ left, top, width, height }).resize(64, 64).raw().toBuffer({ resolveWithObject: true }), s = [[], [], []];
+  const { data } = await sharp(`${DIR}/colour.png`).ensureAlpha().extract({ left, top, width, height }).resize(64, 64, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true }), s = [[], [], []];
   for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200) for (let c = 0; c < 3; c++) s[c].push(data[i + c]);
   hex[k] = '#' + s.map((l) => l.sort((a, b) => a - b)[l.length >> 1].toString(16).padStart(2, '0')).join('');
 }
