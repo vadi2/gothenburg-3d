@@ -26,10 +26,10 @@ export const LOOKS = {
   parkRed: { style: LAMELLA, walls: ['#96543f'], brick: 1, roof: 'hipped', sheet: '#c08478', balcony: { cols: ['#dcdcd6'], every: 3, min: 5 } },
   parkOrange: block('#b27a50', ORANGE, { brick: 1, dormers: 1, plain: 0, balcony: { cols: ['#e0ded6'], every: 4, min: 9 } }),
   parkGreyHovding: { style: LANDSHOVDING, felt: '#c98c7c', walls: ['#99a1a8'], seed: 60, roof: 'gabled', tiles: 1 },
-  parkPaleBrown: block('#e0cfa6', BROWN),
+  parkPaleBrown: block('#e0cfa6', '#a27e6d'),
   parkPaleOrange: block('#e2dccb', ORANGE, { dormers: 1 }),
   parkNewWhite: flat(LAMELLA, '#e2e1db', GREY),
-  parkCream: block('#e6dfc6', RED, { dormers: 1 }),
+  parkCream: block('#e6dfc6', '#c08374', { dormers: 1 }),
   // The blocks at Fabriksgatan: dormers with red sheet in a brown roof.
   parkPink: block('#d0a89e', ROSE, { dormers: 1 }),
   parkIvory: block('#e3d9c6', ROSE, { dormers: 1 }),
