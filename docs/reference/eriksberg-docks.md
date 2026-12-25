@@ -22,7 +22,7 @@
 | Platån, courtyard blocks | Dark north walls, dark roofs, white with solar panels on 13680 (seen); three floors and a set-back fourth (p) | Brick for three floors and a pale fourth (13644, a floor lower: two and a pale third), pale round the yard; the top floor does not stand back. 13676, 13681 and 13683 are brick up to the roof towards the streets |
 | Platån, town houses | See below | Home by home, `src/buildings/districts/eriksberg-rows.js` |
 | White-roofed slabs east of the dock | North ends in ochre (13750, 13763), rust (13747, 13751) and red (13756), all seen | So, and the south ends alike (a) |
-| Solar panels on 17 roofs east of the dock | Dark strips about 2.2 m wide, on two houses fields of 7 m (air photo of 2025) | Strip by strip in `eriksberg-panels.js`, moved from the lean of the photo onto the outline, at most 2.6 m. Missing: the two on the lower edge of the tower at (-3263,749), and the hoods and lift shafts between the strips |
+| Solar panels on 16 roofs east of the dock | Dark strips about 2.2 m wide, on two houses fields of 7 m (air photo of 2025) | Strip by strip in `eriksberg-panels.js`, moved from the lean of the photo onto the outline, at most 2.6 m. Missing: the two on the lower edge of the tower at (-3263,749), and the hoods and lift shafts between the strips |
 | 13760, 13761, 13762 | Pale panels with a grid of windows (seen) | Pale |
 | 13776 and the two beside it, at the river | Dark with white balconies (seen from the river) | So |
 | 13743, (-3301,662) and (-3308,667) | White tower with a dark top. The red field on its south-western wall is two stacks of balconies with red fronts on the right half; the two on the left are grey (air photo of 2017) | So |

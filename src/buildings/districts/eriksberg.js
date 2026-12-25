@@ -62,7 +62,6 @@ export const LOOKS = {
   glazedCurve: { style: LAMELLA, fresh: 1, walls: ['#d9dad6'], roof: 'flat', cap: '#d9dad6', deck: PALE, glazed: 1, balcony: WHITE_RAIL, gable: '#8f6d60' },
   redLong: { style: LAMELLA, fresh: 1, walls: ['#735850'], brick: 1, roof: 'flat', cap: '#8f9596', deck: PALE, balcony: WHITE_RAIL, set: [2.9, 1.8, '#9aa8ae'] },
   quayBrick: { style: LAMELLA, fresh: 1, walls: ['#9a7363'], brick: 1, roof: 'hipped', sheet: ['#a65f48', '#9c5a47'], balcony: { cols: ['#d9d9d3'], every: 4, min: 14 } },
-  quayCreamRoof: { style: LAMELLA, fresh: 1, walls: ['#ddd3b8'], roof: 'hipped', sheet: ['#a65f48', '#9c5a47'], balcony: { cols: ['#d9d9d3'], every: 4, min: 14 } },
   // East of the villa: orange-red brick under low roofs of grey sheet, white balconies.
   quayRust: { style: LAMELLA, fresh: 1, walls: ['#a0745c'], brick: 1, roof: 'hipped', pitch: 0.25, sheet: ['#6f777b', '#676f73'], balcony: { cols: ['#e2e4e2'], every: 3, min: 26 } },
   quayUmber: { style: MODERN, walls: ['#7d6050'], brick: 1, seed: 160, roof: 'flat', cap: '#5d6163', deck: ['#5f6567'] },
@@ -98,7 +97,7 @@ const HOUSES = [
   [-2970, -518, 'ridgeWest'], [-2945, -505, 'ridgeMiddle'], [-2940, -481, 'ridgeEast'], [-2911, -515, 'towerSlab'], [-2914, -529, 'towerGarden'],
   [-2778, -396, 'glazedCurve'], [-2818, -331, 'glazedCurve'],
   [-2771, -450, 'redLong'],
-  [-2735, -522, 'quayBrickYard'], [-2791, -515, 'quayCreamRoof'], [-2850, -553, 'quayCreamRoof'],
+  [-2735, -522, 'quayBrickYard'],
   [-2960, -411, 'greyTower'],
   [-2930, -580, 'quayRust'], [-2965, -627, 'quayRust'], [-2937, -617, 'quayRust'], [-3006, -602, 'quayRust'], [-3000, -645, 'quayRust'], [-2688, -551, 'quayBrick'],
   [-3076, -597, 'quayUmber'], [-3045, -649, 'shaftOffice'],
