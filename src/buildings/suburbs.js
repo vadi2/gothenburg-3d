@@ -24,6 +24,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `brick`: laid in brick; with WOOD: dark stained boards without white trim.
  * `cap`: colour of the roof edge, on small houses too.
  * `cheeks`: the colour of the dormers, where they are clad in sheet and not in the colour of the walls (ridged roof) or of the roof (all others).
+ * `casements`: the windows and doors of the shipyards' wooden houses, drawn piece by piece on bare boards, see districts/casements.js.
  * `cells`: fields of solar cells on part of a slope, each given by its four corners, see districts/solar.js; `solar` is simpler for a whole side or a flat roof.
  * `chimneys`: [{ at, off, size, up, col, brick }, …] on a ridged roof, `at` these parts of its length from west to east, `off` the ridge as a part of the slope, north is above 0, `size` half along and half across the ridge, `up` metres over the tiles; with `stack: 0` in place of the ones by lot.
  * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }.

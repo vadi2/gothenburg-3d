@@ -1,0 +1,91 @@
+// The fronts of the shipyards' wooden houses on Lindholmen, after the photos in the city's report of 2024 (docs/reference/lindholmen-wooden-streets.md):
+// tall windows of six panes, mostly in pairs, in painted frames, and close under the eaves a row of low ones for the attic that was lived in. The boards behind are the shader's.
+import { MODERN, PLAIN, F_RAISED, DOOR_SHIFT, HOME } from '../styles.js';
+
+const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT);
+const STEP = '#75695d', EDGE = 0.35, DOOR = [0, 0.95, 1.3], HIGH = 2.1, FRAME = 0.07, TRIM = 0.1, BAR = 0.035; // m: free of windows at a corner; a door by its leaves, and its height; widths of the wood
+const OUT = { trim: 0.02, frame: 0.04, pane: 0.055, bar: 0.07 }; // m off the boards
+
+/**
+ * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres; up0, up1, upm: how far it rises above the eaves at its ends and in the middle. The look says with `casements`:
+ * { frame: colour of the sashes, trim: of the wood round them, or that of the wall, door: colour, leaves: 1 or 2, every: metres from pair to pair, pair: half the way between the two, 0 for single windows,
+ *   w, h: size, sill: metres over the floor, knee: metres of wall above the storeys for the low windows, lift: metres from the ground to the lowest floor, foot: colour of the wall below it,
+ *   canopy: colour of the roof of a porch, with steps up to the door }.
+ */
+export function dressCasements(t, { frame, trim, door: leaf = '#5a2023', leaves = 2, every = 4.6, pair = 0.68, w = 0.95, h = 1.5, sill = 0.85, knee = 0, lift = 0, foot, canopy }, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, mapped, seed, col, cap, up0, up1, upm, ground }) {
+  if (L < 1.6) return;
+  const nx = uy, nz = ux, gable = upm - Math.max(up0, up1) > 0.8, fh = (eaves - lift - knee) / floors, wall = '#' + col.getHexString();
+  const P = (u, y, out, a = 1, b = 1, l = 2, e = 9) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, a, b, l, e);
+  const flat = (u0, u1, y0, y1, out) => { t.setNormal(nx, 0, nz); P(u0, y0, out); P(u1, y0, out); P(u1, y1, out); P(u0, y1, out); t.quad(); };
+  const paint = (hex) => { t.setColor(cap.set(hex)); t.setFac(PLAIN, seed, 1, F_RAISED); };
+  const luck = (u, y) => { const v = Math.sin((ax + ux * u) * 127.1 + (ay + uy * u) * 311.7 + y * 74.7) * 43758.5453; return Math.floor((v - Math.floor(v)) * 255); };
+  t.setDepth(0);
+
+  /** A window around `u`, `y0` its lower edge; `bars` across. */
+  const casement = (u, y0, wide, high, bars) => {
+    if (ground(Math.min(1, Math.max(0, u / L))) > y0 - 0.1) return; // the ground reaches over its sill
+    const a = u - wide / 2, b = u + wide / 2, y1 = y0 + high;
+    paint(trim ?? wall); flat(a - TRIM, b + TRIM, y0 - TRIM, y1 + TRIM, OUT.trim);
+    paint(frame); flat(a, b, y0, y1, OUT.frame);
+    t.setColor(cap.set(frame)); t.setFac(MODERN, luck(u, y0), 2, LAMPLIT); t.setNormal(nx, 0, nz);
+    for (const [x, y, s, r] of [[a + FRAME, y0 + FRAME, 0, 1], [b - FRAME, y0 + FRAME, 1, 1], [b - FRAME, y1 - FRAME, 1, 2], [a + FRAME, y1 - FRAME, 0, 2]]) P(x, y, OUT.pane, 1.35 * s, high * r, 2.7, 2 * high);
+    t.quad();
+    paint(frame); flat(u - BAR, u + BAR, y0 + FRAME, y1 - FRAME, OUT.bar);
+    for (let q = 1; q <= bars; q++) { const y = y0 + (high * q) / (bars + 1); flat(a + FRAME, b - FRAME, y - BAR / 2, y + BAR / 2, OUT.bar + 0.012); }
+  };
+
+  const doors = mapped.map((o) => o.m * L);
+  if (door) doors.push(((door - 0.5) / bays) * L);
+  const clear = (u, r) => u - r > EDGE && u + r < L - EDGE;
+  if (foot) { const low = Math.min(...[0, 0.25, 0.5, 0.75, 1].map(ground)) - 0.3; paint(foot); flat(0, L, low, lift - 0.12, 0.015); }
+  const middles = [];
+  if (gable) middles.push(...(L > 5 ? [L * 0.3, L * 0.7] : [L / 2]));
+  else if (L < 3.4) middles.push(L / 2);
+  else { const n = Math.max(1, Math.round(L / every)); for (let k = 0; k < n; k++) for (const s of pair ? [-pair, pair] : [0]) middles.push((L * (k + 0.5)) / n + s); }
+  for (const u of middles) {
+    if (!clear(u, w / 2)) continue;
+    for (let f = 0; f < floors; f++) if (f || doors.every((at) => Math.abs(u - at) > (w + DOOR[leaves]) / 2 + 0.2)) casement(u, lift + f * fh + Math.min(sill, fh - h - 0.3), w, h, 2);
+    if (knee && !gable) casement(u, eaves - knee + 0.12, w * 0.85, knee - 0.62, 0);
+  }
+  if (gable && upm > 2.3) for (const s of L > 7 ? [-0.8, 0.8] : [0]) casement(L / 2 + s, eaves + (knee ? 0.1 : 0.3), 0.8, 1.1, 1);
+
+  for (const at of doors) {
+    const wide = DOOR[leaves], a = at - wide / 2, b = at + wide / 2, y = lift;
+    paint(trim ?? wall); flat(a - TRIM, b + TRIM, y, y + HIGH + TRIM, OUT.trim);
+    paint(leaf); flat(a, b, y + 0.02, y + HIGH, OUT.frame);
+    paint('#22292b'); for (const m of leaves > 1 ? [-1, 1] : [0]) flat(at + m * 0.32 - 0.17, at + m * 0.32 + 0.17, y + 1.3, y + 1.85, OUT.pane);
+    if (leaves > 1) paint(frame), flat(at - 0.02, at + 0.02, y + 0.02, y + HIGH, OUT.pane);
+    if (canopy) porch(at, y);
+  }
+
+  /** Steps up along the wall to a landing with closed sides, and over it a small roof of sheet that falls three ways, on two posts. */
+  function porch(at, y) {
+    const face = (n, pts) => { t.setNormal(...n); for (const p of pts) P(...p); t.quad(); }, wood = trim ?? wall;
+    const box = (u0, u1, y0, y1, o0, o1) => {
+      flat(u0, u1, y0, y1, o1); face([0, 1, 0], [[u0, y1, o1], [u1, y1, o1], [u1, y1, o0], [u0, y1, o0]]); face([0, -1, 0], [[u1, y0, o1], [u0, y0, o1], [u0, y0, o0], [u1, y0, o0]]);
+      face([-ux, 0, uy], [[u0, y0, o0], [u0, y0, o1], [u0, y1, o1], [u0, y1, o0]]); face([ux, 0, -uy], [[u1, y0, o1], [u1, y0, o0], [u1, y1, o0], [u1, y1, o1]]);
+      if (o0) { t.setNormal(-nx, 0, -nz); P(u1, y0, o0); P(u0, y0, o0); P(u0, y1, o0); P(u1, y1, o0); t.quad(); }
+    };
+    const R = 0.85, D = 1.45, low = ground(at / L), n = Math.min(9, Math.ceil((y - low) / 0.19)), way = at + R + n * 0.27 < L ? 1 : -1, top = y + 2.4; // m: half the landing, how far it stands out; the steps go down where the wall goes on
+    if (n > 1) {
+      paint(foot ?? wood); box(at - R, at + R, Math.min(low, 0) - 0.4, y - 0.06, 0, D - 0.06);
+      paint(STEP); box(at - R, at + R, y - 0.06, y, 0, D);
+      const span = (d0, d1) => (way > 0 ? [at + R + d0, at + R + d1] : [at - R - d1, at - R - d0]);
+      for (let k = 1; k < n; k++) box(...span((k - 1) * 0.27, k * 0.27), low - 0.3, y - (k * (y - low)) / n, 0.1, D - 0.1);
+      paint(wood); box(at - R, at + R, y, y + 0.95, D - 0.05, D); box(at - way * R - 0.025, at - way * R + 0.025, y, y + 0.95, 0.02, D - 0.05);
+      // The side of the steps, boarded, with a rail that falls along with them.
+      const [s0, s1] = [at + way * (R + 0.03), at + way * (R + (n - 1) * 0.27)], end = y - ((n - 1) * (y - low)) / n;
+      for (const [o, s] of [[D, 1], [D - 0.05, -1]]) { const q = [[s0, y - 0.3, o], [s1, end - 0.25, o], [s1, end + 0.85, o], [s0, y + 0.95, o]]; face([nx * s, 0, nz * s], way * s > 0 ? q : q.reverse()); }
+      box(Math.min(s1, s1 + way * 0.08), Math.max(s1, s1 + way * 0.08), low - 0.3, end + 0.95, D - 0.08, D + 0.01);
+    }
+    paint(wood); for (const s of [-1, 1]) box(at + s * (R - 0.06) - 0.055, at + s * (R - 0.06) + 0.055, n > 1 ? y : low, top, D - 0.12, D - 0.01);
+    const r = R + 0.3, d = D + 0.25, y1 = top + 0.55;
+    box(at - r, at + r, top - 0.02, top + 0.1, 0, d);
+    paint(canopy);
+    const e = top + 0.115, slope = (y1 - e) / 0.7;
+    face([nx * slope * 0.6, 0.9, nz * slope * 0.6], [[at - r - 0.04, e, d + 0.04], [at + r + 0.04, e, d + 0.04], [at + r - 0.7, y1, 0], [at - r + 0.7, y1, 0]]);
+    face([-ux * 0.6, 0.8, uy * 0.6], [[at - r - 0.04, e, 0], [at - r - 0.04, e, d + 0.04], [at - r + 0.7, y1, 0], [at - r + 0.7, y1, 0]]);
+    face([ux * 0.6, 0.8, -uy * 0.6], [[at + r + 0.04, e, d + 0.04], [at + r + 0.04, e, 0], [at + r - 0.7, y1, 0], [at + r - 0.7, y1, 0]]);
+  }
+  t.setNormal(nx, 0, nz); t.setColor(col);
+}

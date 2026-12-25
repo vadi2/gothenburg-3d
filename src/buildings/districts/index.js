@@ -178,6 +178,7 @@ import * as sahlgrenska from './sahlgrenska.js';
 import * as medicinareberget from './medicinareberget.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
+import * as slottsberget from './slottsberget.js';
 import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
 import * as toltorp from './toltorp.js';
@@ -340,6 +341,7 @@ const DISTRICTS = [
   medicinareberget,
   skanstorget,
   skatberget,
+  slottsberget,
   skeppsbron,
   stigberget,
   hokegardsgatan,
