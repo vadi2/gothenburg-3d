@@ -629,7 +629,7 @@ export const extruder = {
               const k = (i + 2) % n;
               const dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy) || 1;
               if (roof.bays) { // each wall as far from the ridge as it is
-                const real = Math.max(0, ((r[i] + r[k] - s[i] - s[k]) * dy - (r[i + 1] + r[k + 1] - s[i + 1] - s[k + 1]) * dx) / L / 2), way = Math.hypot(real, rise);
+                const real = Math.max(0, fromRidge(r, s, i, k)), way = Math.hypot(real, rise);
                 t.setNormal((dy / L) * rise / way, real / way, (dx / L) * rise / way);
               } else t.setNormal((dy / L) * rise / sl, run / sl, (dx / L) * rise / sl);
               if (yardSide) paintSlope((r[i] + r[k]) / 2, (r[i + 1] + r[k + 1]) / 2, dy, -dx);
@@ -657,7 +657,7 @@ export const extruder = {
             addDormers(
               outer,
               yE,
-              roof.rise / roof.inset,
+              roof.bays ? (i, k) => (fromRidge(outer, roof.top[0], i, k) > 2 ? roof.rise / fromRidge(outer, roof.top[0], i, k) : 0) : () => roof.rise / roof.inset,
               seed,
               rounded ? Math.max(0, Math.min(0.45, roof.rise - 2.03)) : 0,
               look?.dormers,
@@ -901,13 +901,15 @@ export const extruder = {
       }
 
       /** Dormers above the windows of the top floor, every bay or every other one. `arch`: how high their round tops are, if they have them. */
-      function addDormers(r, y, slope, seed, arch, spread, fronts) {
+      function addDormers(r, y, slopeOf, seed, arch, spread, fronts) {
         const n = r.length, sill = 0.45, own = look?.dormerBay, every = spread > 1 ? spread : own || rounded || (j * 71) % 1 < 0.4 ? 1 : 2;
         cap.copy(roofCol).multiplyScalar(0.8); col.copy(roofCol);
         for (let i = 0; i < n; i += 2) {
           const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L;
           const bays = own ? Math.round(L / own) : Math.floor(L / BAY[STONE] + 0.25);
           if (bays < 3 || next?.[i]) continue; // none against the wall of the house next door
+          const slope = slopeOf(i, k);
+          if (!(slope > 0)) continue;
           for (let b = 1; b < bays - 1; b += every) {
             const u = (b + 0.5) * L / bays, x = r[i] + dx * u, y0 = r[i + 1] + dy * u;
             if (fronts?.some(({ at: [fx, fy], bays: wide }) => Math.abs((x - fx) * dy - (y0 - fy) * dx) < 1 && Math.hypot(x - fx, y0 - fy) < wide * BAY[style] / 2 + 2)) continue; // behind a raised front
@@ -1028,9 +1030,15 @@ export const extruder = {
       return THREE.ShapeUtils.triangulateShape(v2[0], v2.slice(1));
     }
 
+    /** How far the wall from corner i to k of `r` is from the ridge `top` over it. */
+    function fromRidge(r, top, i, k) {
+      const dx = r[k] - r[i], dy = r[k + 1] - r[i + 1];
+      return ((r[i] + r[k] - top[i] - top[k]) * dy - (r[i + 1] + r[k + 1] - top[i + 1] - top[k + 1]) * dx) / Math.hypot(dx, dy) / 2;
+    }
+
     /** `joined`: the roof of one house in a block round a yard, as deep as [deepest, slope, least] says: slopes from the free walls up to a ridge that goes on over the next house. */
     function joinedRoof(outer, party, [deepest, slope, least = 3], h) {
-      for (const bays of [0, 2.2]) for (let d = deepest; d > (bays ? Math.min(least, 3) : least); d -= 0.1) { // 2.2: past a bay or a stairwell in the wall, if it does not work with them
+      for (const bays of [0, 2.2]) for (let d = deepest; d > (bays ? Math.min(least, 3) : least); d -= 0.1) { // 2.2: past a bay or a stairwell in the wall, if it does not work with them; then 3 m is deep enough
         const top = bays ? insetPastBays(outer, d, party, bays) : insetFree(outer, d, party);
         if (!top || signedArea(top) <= 0) continue;
         // Two ridges that cross leave a ring that crosses itself; its triangles would lie over the yard.

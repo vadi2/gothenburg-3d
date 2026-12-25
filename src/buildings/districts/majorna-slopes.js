@@ -1,7 +1,8 @@
 // Eight blocks in Majorna, on Gråberget, Stigberget and in Olivedal that the map drew as one house each, though they step down steep streets: from the
 // top to the bottom of Såggatan the eaves of one block fall by almost 8 m. Cut at the seams of the roofs on the city's aerial photo of 2025, which also
 // shows what each roof is made of; heights from the city's base map. The walls are as they were for the whole block, from the programmes named in
-// karl-johanstorget.js, hangmattan.js, graberget.js, olivedal.js and stigberget.js. Not known: the colour of each house, and which of the houses round the yard at
+// karl-johanstorget.js, hangmattan.js, graberget.js, olivedal.js and stigberget.js; those on Slottsskogsgatan
+// and of the younger houses in Skogen are a guess. Not known: the colour of each house, and which of the houses round the yard at
 // Repslagaregatan are of 1881, with a low roof, and which of 1904, with a broken one, a corner tower and a gable: neither is drawn.
 import { LAMELLA, LANDSHOVDING, STONE } from '../styles.js';
 import { settleHouses } from './settle.js';
