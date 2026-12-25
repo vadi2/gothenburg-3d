@@ -156,6 +156,7 @@ import * as skarLate from './skar-late.js';
 import * as skarShallow from './skar-shallow.js';
 import * as worksRoofs from './works-roofs.js';
 import * as southEdge from './south-edge.js';
+import * as lackareback from './lackareback.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
 import * as rangeltorp from './rangeltorp.js';
@@ -314,6 +315,7 @@ const DISTRICTS = [
   skarLate,
   skarShallow,
   southEdge,
+  lackareback,
   skarFlats,
   skarSouth,
   skar,
