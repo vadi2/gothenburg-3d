@@ -13,7 +13,7 @@ Photo [lindholmen-dock], April 2025 (a), and [lindholmen-air]. Karlatornet, the 
 | **Hotel 14825** | Right: glass on the narrow side; the long side in **silvery panels with small windows spread unevenly**, `#637f9e` in blue shade | Done (`src/features/landmarks/lindholmen-hotel.js`); the shore below it is left: [more](klippan-karl-johansgatan-hotel.md) |
 | Between the two | A **low brown house with bands of windows**, four floors | A red block |
 
-- **A wooden church in the water.** In the middle of the dock stands a sculpture: a small house with a pointed roof that grows into a **thin spire**, all in grey weathered planks, `#80786d`, no windows, about 4 m wide and 12 m high (a). About -1485,60 (a). Nothing in the game.
+- **A wooden church in the water.** In the middle of the dock stands a sculpture: a small house with a pointed roof that grows into a **thin spire**, all in grey weathered planks, `#80786d`, no windows, about 4 m wide and 12 m high (a). At -1529,2 in the city's aerial photo of 2025 (a). Nothing in the game.
 - **The north end of the dock is a deck of pale planks**, `#f0c98a` in sun, two low steps down to the water, over the whole width, with people sitting. In the game a stone quay with a green railing.
 - The east quay is concrete with a **row of timber benches**, no railing.
 

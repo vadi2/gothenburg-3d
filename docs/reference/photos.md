@@ -128,6 +128,8 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | central-roofs | goteborg.com guides (`Scandic-Goteborg-Central-Fasad-och-takterrass-2`) | © the hotel (a) | 2022 (a), dusk | Glass offices and roof terrace by Hisingsbron | 290,-690, 60 m up / 245 (a) |
 | lindholmen-air | goteborg.com guides (`2025_Lindholmen_Goteborgs-Stad`) | Göteborgs Stad, © | 2025 (a), summer | Lindholmen, the river and the sea from about 450 m | -250,-1000 / 225 (a) |
 | lindholmen-dock | goteborg.com guides (`Lindholmen_Klara-Hammerth_2504-5`) | Klara Hammerth, © | Apr 2025 (a) | Lindholmen's dock, the glass houses, Karlatornet, the wooden sculpture | -1430,90, 5 m up / 313 (a) |
+| kanalhuset | [vbk.se, SVT/SR-huset](https://www.vbk.se/projekt/svt-sr-huset/) | not named, © | 2003 (a), dusk | The house for radio and television across the basin of Lundbyhamnen, when it was new | -1040,-420, 1.5 m up / 345 (a) |
+| semcon | [rodfargspriset.se, Semcon](https://rodfargspriset.se/bidrag/semcon/) (`semcon6_0`, `semcon8_0`) | not named, © | 2015 (a) | The office next to it: its corner with the terrace, and a wall in the evening | about -1040,-630 (a) |
 | lindholmen-painted | goteborg.com guides (`01_Lindholmen_Foto-Anna-Kristinsdottir`) | Anna Kristinsdottir, © | not known | The painted shipyard hall | house 19374, side not certain (a) |
 | lindholmen-mural | goteborg.com guides (`Muralmalning-Lindholmen`) | not named, © | not known | The same hall, another wall | same |
 | backa-teater | goteborg.com guides (`backa-teater-43-1`) | not named, © | not known | The theatre's entrance in the shipyard | about -1843,118 / not known |
