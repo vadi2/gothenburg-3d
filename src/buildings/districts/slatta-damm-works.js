@@ -34,6 +34,15 @@ export const LOOKS = {
     part('green', [-1135.2, -2443, -1136.6, -2419.2, -1132.6, -2419, -1131, -2442.8], { walls: 0.5, rise: 0.9 }),
     part('pale', [-1143.4, -2417.6, -1127.4, -2416.2, -1127, -2410, -1143.6, -2411.4], { walls: 3.2 }), // its shadow falls 6 m across the roof behind it
   ]),
+  // -1107,-2429: tarred in the north with a row of roof lights, a brown ridge in the south-west, a hipped blue-grey one in the east, and a low flat piece between them and the street.
+  sdMixed: works('#8a8d8b', [
+    part('dark', [-1115.2, -2450.4, -1096.4, -2448.7, -1097, -2443.4, -1114.8, -2445], { walls: 0.25 }),
+    part('dark', [-1114.7, -2440.2, -1097.4, -2438.6, -1097.6, -2436.4, -1114.9, -2438], { walls: 0.2 }),
+    ...domes([-1113.5, -2439.1], [-1110, -2438.8], [-1106.3, -2438.4], [-1102.6, -2438.1], [-1099.3, -2437.8]),
+    part('brown', [-1118.6, -2408.8, -1116.5, -2432, -1107.6, -2431.2, -1109.6, -2408], { walls: 0.25, rise: 1.3 }),
+    part('dark', [-1108.6, -2415.6, -1107, -2435.2, -1098, -2434.4, -1099.7, -2414.8], { walls: 0.3, rise: 1.4, hip: 0.2 }),
+    ...domes([-1099.4, -2428], [-1099.8, -2424], [-1100.1, -2420], [-1100.4, -2416.5]).map((q) => ({ ...q, walls: 0.9 })), // on the foot of the slope
+  ]),
   // The filling station: white flat roofs, the north-eastern one a step higher; the shop looks east. Walls and windows are a guess.
   sdStation: {
     style: INDUSTRY, blind: 1, walls: ['#d6d5ce'], gable: '#d6d5ce', roof: 'flat', cap: '#c9c8c2', board: 0.4, deck: ['#dfe1de'], shop: { to: [[0.96, -0.27]], every: 40, min: 6, h: 2.9, canopy: '#a9adac', portal: '#8f9692' },
@@ -47,7 +56,7 @@ LOOKS.sdLofts = { ...LOOKS.sdLoft, balcony: { cols: ['#b5655a'], every: 1, from:
 
 const TILE = '#b8694f', SHEET = '#a55f48';
 const HOUSES = [
-  [-1250.5, -2448.7, 'sdPatched'], [-1199.6, -2430.5, 'sdGrey'], [-1173.8, -2425.9, 'sdGreyDark'], [-1172, -2454.9, 'sdGreyNorth'], [-1151.3, -2433.6, 'sdGreyShort'], [-1133.8, -2428.7, 'sdGreyLong'],
+  [-1250.5, -2448.7, 'sdPatched'], [-1199.6, -2430.5, 'sdGrey'], [-1173.8, -2425.9, 'sdGreyDark'], [-1172, -2454.9, 'sdGreyNorth'], [-1151.3, -2433.6, 'sdGreyShort'], [-1133.8, -2428.7, 'sdGreyLong'], [-1107.5, -2428.8, 'sdMixed'],
   [-2446.3, -2418.2, 'sdStation'], [-1491.2, -2296.7, 'sdLofts'], [-1444.8, -2291.9, 'sdLoft', 0, 0, TILE], [-1986.5, -2487.2, 'sdNursery', 0, 0, TILE], // the photo's colour was that of the panels, and of a shadow
 ];
 

@@ -50,7 +50,7 @@ export function hangLights(ctx) {
     light.visible = uniforms.lamps.value > 0.02;
     uniforms.pixel.value = (2 * Math.tan((ctx.camera.fov * Math.PI) / 360)) / ctx.renderer.getDrawingBufferSize(size).y;
     wire.update();
-  });
+  }, 'eaves-lights');
   ctx.stats.eavesLights = bulbs.length / 3;
 }
 
