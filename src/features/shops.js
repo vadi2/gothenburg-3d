@@ -677,7 +677,9 @@ function facadeSlots(ctx, { b }, runs) {
   const f = b.r[0], n = f.length / 2, out = [];
   const ring = new Float64Array(f.length);
   for (let i = 0; i < n; i++) { ring[2 * i] = f[2 * i] / 10; ring[2 * i + 1] = -f[2 * i + 1] / 10; }
-  const hung = balconiesOf(b).concat(Array.from({ length: (b.doors?.length ?? 0) / 2 }, (_, q) => [b.doors[2 * q], b.doors[2 * q + 1], DOOR])), house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b);
+  const hung = balconiesOf(b);
+  for (let q = 0; q < (b.doors?.length ?? 0); q += 2) hung.push([b.doors[q], b.doors[q + 1], DOOR]);
+  const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b);
   for (let i = 0; i < n; i++) {
     const k = (i + 1) % n;
     const ax = ring[2 * i], az = ring[2 * i + 1], dx = ring[2 * k] - ax, dz = ring[2 * k + 1] - az;

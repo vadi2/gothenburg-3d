@@ -30,13 +30,13 @@ function styleOf(b, rings) {
   const seen = SEEN.find(({ at }) => Math.abs(at[0] - x) < 120 && Math.abs(at[1] - y) < 120 && inside(rings[0], ...at));
   if (seen) return seen.style;
   const style = classify(b, h, rings.reduce((a, r) => a + signedArea(r), 0), Math.hypot(x, y));
-  const rebuilt = style === STONE && h > 9 && !b.fc && (chance(b) * 131) % 1 < 0.3 && toSegment(x, y, ...AVENYN) < AVENYN_WIDTH;
+  const rebuilt = style === STONE && h > 9 && !b.fc && !LOOKS[b.look] && (chance(b) * 131) % 1 < 0.3 && toSegment(x, y, ...AVENYN) < AVENYN_WIDTH;
   return rebuilt ? LAMELLA : style;
 }
 
 /**
- * Where a post-war block has its stacks of balconies, as extrude.js hangs them: [x, z, metres to either side]. Also those that it leaves out for a
- * stairwell: there is a door below. The height at the eaves is not known here, so a house at the limit of twelve floors may be counted in.
+ * Where a post-war block has its stacks of balconies, as extrude.js hangs them: [x, z, metres to either side]. It may count in more than is
+ * drawn (over the door of a stairwell, on a wall against a neighbour, at a house near the limits of three and twelve floors), never less.
  */
 export function balconiesOf(b) {
   const rings = b.r.map((r, i) => orient(r, i === 0)), r = rings[0], j = chance(b), look = LOOKS[b.look], own = look?.balcony;
@@ -51,7 +51,7 @@ export function balconiesOf(b) {
   const out = [], every = own?.every ?? (j < 0.5 ? 3 : 4), from = own?.from ?? 1;
   for (const i of sides) {
     const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays;
-    const pairs = own?.pairs && pairBays(L, bays, own.pairs), end = own ? Math.max(2, from ? bays - 1 : bays) : bays - 1;
+    const pairs = own?.pairs && pairBays(L, bays, own.pairs), end = Math.max(2, from ? bays - 1 : bays);
     for (let q = from; q < end; q += every) if (!pairs || pairs.includes(q)) out.push([r[i] + dx * (q + 0.5) / bays, -r[i + 1] - dy * (q + 0.5) / bays, (own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46)) + 0.1]);
   }
   return out;
