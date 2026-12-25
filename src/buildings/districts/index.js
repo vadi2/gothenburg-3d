@@ -130,6 +130,7 @@ import * as kallebackHill from './kalleback-hill.js';
 import * as krokslattSlope from './krokslattSlope.js';
 import * as molndalsvagen from './molndalsvagen.js';
 import * as molndal from './molndal.js';
+import * as majberget from './majberget.js';
 import * as majorna from './majorna.js';
 import * as majornaParts from './majorna-parts.js';
 import * as lunden from './lunden.js';
@@ -292,6 +293,7 @@ const DISTRICTS = [
   langgatorna,
   pustervik,
   langstromsgatan,
+  majberget,
   majorna,
   majornaParts,
   linnegatan,

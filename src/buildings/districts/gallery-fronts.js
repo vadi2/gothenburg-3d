@@ -13,13 +13,14 @@ const DEEP = 1.5, BOX = 1.25, LOGGIA = 0.7, TOWER = 2.5, STRIP = 1.7, BACK = -5;
  * parts of the length, or with `every` of a stretch of about so many metres that repeats. The bays with a door stay as they are on the ground floor.
  * `gallery`: colour of the fronts of open galleries on every floor above the ground, with uprights in `post` about every 6 metres, and brown doors, or with `doors: 0` without: long balconies.
  * `bands`: a band of windows on every floor in `frame`, about `every` metres long and `gap` from the ends of its stretch, on a wall in this colour or, where it is 1, the house's own brick, 2 its own dark boards;
- * `line`: a thin level line at each floor.
+ * `line`: a thin level line at each floor; `only`: just on these floors, counted from 0 at the ground, and nothing on the others.
  * `loggias`: colour of the fronts of `n` stacks of loggias side by side.
  * `stairs`: colour of a tower with the stairs before the wall and a little higher than the roof, with a strip of windows in `edge` up both its sides.
  * `bare`: the house's own brick without windows, or with 2 its own dark boards, with `line` as above; `smooth`: 1 for no moulding along its top.
  * `panes`: windows of any size in `frame`, [middle as a part of the stretch, sill, width, height, metres it stands out] each; they may lie in the gable above the eaves.
  * `plates`: closed doors and hatches, [middle, foot, width, height, colour] each.
- * `boxes`: colour of loose balcony boxes on every floor above the ground, one before a window about every `every` metres, never over a door.
+ * `boxes`: colour of loose balcony boxes on every floor above the ground, or from `first`, one before a window about every `every` metres, never over a door.
+ * `props`: colour of slanting pillars before the ground floor, one about every 6 metres.
  * `ground`: colour of the band over a ground floor of glass; bands and loggias may stand above it with `first: 1`.
  */
 export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, bays, doors: entrances, seed, col, cap, ground }) {
@@ -88,8 +89,10 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
     },
     bands(p, a, b, first) {
       const n = Math.max(1, Math.round((b - a) / p.every)), step = (b - a) / n, gap = p.gap ?? 0.35;
-      cover(a, b, first * fh, eaves, p.bands === 1 ? brick : p.bands === 2 ? boards : (...at) => { paint(p.bands, 0); flat(...at, 0.02); });
-      for (let f = first; f < floors; f++) for (let i = 0; i < n; i++) {
+      const skin = p.bands === 1 ? brick : p.bands === 2 ? boards : (...at) => { paint(p.bands, 0); flat(...at, 0.02); };
+      if (p.only) for (const f of p.only) cover(a, b, f * fh, Math.min(eaves, (f + 1) * fh), skin);
+      else cover(a, b, first * fh, eaves, skin);
+      for (let f = first; f < floors; f++) for (let i = 0; i < n && (!p.only || p.only.includes(f)); i++) {
         const l = a + i * step + gap, r = a + (i + 1) * step - gap;
         if (free(l, r, f) && over(l, r) < f * fh + 0.9) windows(l, r, f * fh + 0.95, f * fh + 2.25, p.frame, f);
       }
@@ -126,6 +129,17 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
         off = out; windows(l, r, y, y + h, p.frame, y); off = 0;
       }
     },
+    props(p, a, b) {
+      const n = Math.max(1, Math.round((b - a) / 6)), step = (b - a) / n, o = 0.45;
+      paint(p.props, 0);
+      for (let i = 0; i < n; i++) {
+        const u = a + (i + 0.5) * step, y = under(u - 0.5, u + 0.5);
+        if (!free(u - 1.3, u + 1.3, 0)) continue;
+        t.setNormal(nx, 0, -ny); P(u - 0.35, y, o); P(u + 0.35, y, o); P(u + 1.2, fh, o); P(u - 0.1, fh, o); t.quad();
+        t.setNormal(-ux, 0, uy); P(u - 0.35, y, 0); P(u - 0.35, y, o); P(u - 0.1, fh, o); P(u - 0.1, fh, 0); t.quad();
+        t.setNormal(ux, 0, -uy); P(u + 0.35, y, o); P(u + 0.35, y, 0); P(u + 1.2, fh, 0); P(u + 1.2, fh, o); t.quad();
+      }
+    },
     plates(p, a, b) { for (const [m, y, w, h, hex] of p.plates) { const u = a + m * (b - a); paint(hex); flat(u - w / 2, u + w / 2, y, y + h, 0.03); } },
     boxes(p, a, b) {
       const half = Math.min(1.5, bw / 2 + 0.1), n = Math.max(1, Math.round((b - a) / p.every));
@@ -133,7 +147,7 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
         const at = Math.floor((a + ((i + 0.5) * (b - a)) / n) / bw);
         const m = [at, at + 1, at - 1].map((k) => (k + 0.5) * bw).find((c) => c - half > a && c + half < b && free(c - 0.5, c + 0.5, 0)); // beside a door, not over it
         if (!m) continue;
-        for (let f = Math.max(1, Math.ceil((over(m - half, m + half) + 1.6) / fh)); f < floors; f++) tray(m - half, m + half, f * fh, BOX, p.boxes);
+        for (let f = Math.max(p.first ?? 1, Math.ceil((over(m - half, m + half) + 1.6) / fh)); f < floors; f++) tray(m - half, m + half, f * fh, BOX, p.boxes);
       }
     },
     stairs(p, a, b) {
