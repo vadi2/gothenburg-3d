@@ -10,13 +10,15 @@ export const LOOKS = {
   eklaSlabTwoTone: twoTone(EKLANDAGATAN.eklaSlab, '#4a4039', [1300, -1e5]),
   eklaSlabPaleTwoTone: twoTone(EKLANDAGATAN.eklaSlabPale, '#4a4039', [1300, -1e5]),
   slopeWhiteDarkTwoTone: twoTone(SLOPE.slopeWhiteDark, '#a8706a', [-1e5, 2278]),
+  eklaRenderTwoTone: twoTone(EKLANDAGATAN.eklaRender, '#a07d78', [-1e5, 1358]),
 };
-const TWO_TONE = [[1314, 1923], [1304, 1956], [1293, 1990], [1435, 2278]];
+const TWO_TONE = [[1314, 1923], [1304, 1956], [1293, 1990], [1435, 2278], [1262, 1358]];
 
 // Heights of the eaves by the south of Eklandagatan, in dm: the city's base map less the ground beside the house; the map's are up to a floor or two off.
 const HEIGHTS = [
   [1395, 1816, 175], [1353, 1763, 196], [1442, 1836, 170], [1384, 1794, 175], [1389, 1863, 169], [1406, 1857, 169], [1424, 1847, 170], [1379, 1843, 175], [1383, 1830, 175],
   [1316, 1779, 190], [1356, 1889, 188], [1307, 1849, 161], [1314, 1869, 190], [1292, 1810, 168], [1331, 1810, 197], [1354, 1871, 201], [1342, 1840, 200], [1348, 1855, 200], [1337, 1826, 199],
+  [1318, 2262, 77], [1261, 1728, 79], // a house on a slope, and the clinic
 ];
 
 // [x, z of the middle of the house in metres, east and south, colour, gables and dormers in the words of gables.js]
@@ -38,6 +40,10 @@ export const ROOFS = [
   // The row on Södra vägen; one colour for both slopes, though the photo has the garden side redder
   [1322, 1467, '#b88868', 'u@-9:1.2 u@-3:2.4 u@3:2.4 u@9:1.2 d@-8:2.4 d@-2:3.6 d@4:3.6 d@9:2.4'], [1334, 1487, '#a87068', 'u@-7.5:1.2 u@-5:1.2 u@3:1.2 u@6:1.2'],
   [1344, 1506, '#a87870', 'u@-5:1.2 u@4.5:1.2'], [1355, 1524, '#986868', 'u@-8.5:2.4 u@-5:2.4 u@-1.5:2.4 u@3:2.4 u@6.5:2.4 d@-2:7.2 d@7:3.6'], [1364, 1544, '#c09080', 'u@-7:2.4 u@-2:2.4 d@-7:2.4'],
+  // The eastern row of Eklandagatan's second block: wide attics to the yard, dormers to the street in the last house
+  [1422, 1781, '#b88060', 'd@-7:5 d@-2:2.4'], [1431, 1800, '#b88060', 'd@-5:5 d@0:2.4'], [1438, 1817, '#b87068', 'd@2:11.4 d@-6.3:2.8 u@-4.7:1.4 u@-1.6:1.4 u@2:1.4 u@6.2:1.4'],
+  [1249, 1330, '#7c8284'], // a low hut by the point, in shadow on the photo: the colour is a guess
+  [1262, 1358, '#c08050'], // the east side of the block that ends in a point: orange to the street, mauve to the court
   // Slabs and flats further down
   [1422, 1911, '#d8d8d8'], [1458, 1952, '#d8d8d0'],
   [1567, 1896, '#c08a68', 'Hip u@-24:1.2 u@-20:1.2 u@-16:1.2 u@-12:1.2 u@-8:1.2 u@-4:1.2 d@-21:1.2 d@-13:1.2 d@-5:1.2 u@6:1.2 d@14:1.2'],
@@ -59,6 +65,7 @@ export function settle(buildings) {
     const [colour, gables] = roof;
     b.rc = colour;
     if (!gables) continue;
+    if (b.look === 'eklaDormers') b.look = 'eklaBlock'; // the same without its own dormers
     b.gables = gables;
     b.rs = gables.includes('Hip') ? 'hipped' : 'gabled';
   }
