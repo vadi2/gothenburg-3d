@@ -74,3 +74,10 @@ The tram's bridge over Slakthusgatan (2264, -2500) lies in ballast as well; the 
 
 ## Pavement where streets cross the tracks
 A pavement is laid along each street wherever nothing else covers the ground, so scraps of it, raised and with kerbstones, were left between two tracks and in the middle of junctions (Järntorget, Lindholmsallén, Varbergsgatan). `pavedScraps` in `street-details.js` leaves out those shorter than 4 m that lie between two tracks, or within 3 m of a track where the ground is paved anyway. A corner of grass beside one track keeps its kerb. Test: `tests/track-scraps.mjs`.
+
+## The turntable in Sävenäs (3086,-2023)
+City's aerial photo of 2025 and its survey of the ground (T10, 25 December). A round pit, 10 m from the middle to the wall, with a pale ring of concrete about 0.75 m wide round it and a floor of brown earth 1.5 m below the yard.
+The bridge lies about 11 degrees north of east on the photo; in the game 8, where it meets a track of the map at either end. It has one track in the middle, a walkway of grey sheets some 2 m wide north of it, a pale narrow one south of it, a hut or cabinet at the north-eastern end and a landing with something dark on it at the south-western end.
+Tracks lead from the pit to the wall of the roundhouse, so none of them ends at a buffer stop. Eleven of them are on the map, and two more tracks lead away from the pit; the photo shows a few more in the south, half under asphalt, which the game does not have.
+**A guess:** girders, pivot and wheels under the bridge, the railings, the look of the hut, and the gates (4.3 m high, 3.5 m wide, 2.9 m where two tracks lie close).
+**Left out:** a small sunken landing in the wall in the north-west (3076,-2027), and the engines and vans that stand in the yard on the photo.

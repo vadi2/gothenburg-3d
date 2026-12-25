@@ -1,4 +1,4 @@
-// Ground beyond the map without a tree or a hedge, on the city's aerial photos of 2021 and 2025, where src/features/outskirts.js would make some up (T54).
+// Ground beyond the map without a tree or a hedge, on the city's aerial photos of 2021 and 2025 or on the map, where src/features/outskirts.js would make some up (T54).
 // The outlines are those of pipeline/asphalt_yards.py, pipeline/lackareback_yards.py and delsjon-ground.js. x east, z south, in metres.
 import { pointInRing, ringBounds } from '../core/geo.js';
 import { DELSJON_GROUND } from './delsjon-ground.js';
@@ -13,6 +13,13 @@ const YARDS = [
   [[4153.5, 1718.7], [4165.8, 1713.3], [4182.6, 1708.7], [4187.2, 1712.6], [4192.1, 1736.3], [4178, 1714.9], [4170.7, 1720.5], [4175.3, 1727.9], [4165.5, 1734.8]], // the boat house, north
   [[4171.9, 1748.6], [4183.4, 1740.9], [4192.1, 1736.8], [4193.7, 1750.9], [4188, 1763.2], [4182.6, 1765]], // the boat house, south
   ...DELSJON_GROUND.map(([, ring]) => ring),
+  // the playgrounds of Bosgården, pipeline/bosgarden-yards.json (T62)
+  [[1900.8, 4940.5], [1892.6, 4946.2], [1898.0, 4953.9], [1906.1, 4948.2]],
+  [[2120.5, 5076.2], [2134.2, 5068.0], [2139.4, 5076.8], [2132.2, 5081.1], [2125.8, 5085.0]],
+  [[2239.7, 5072.2], [2242.7, 5078.9], [2246.4, 5087.2], [2257.1, 5082.4], [2253.0, 5073.1], [2250.5, 5067.4]],
+  [[2278.1, 4922.7], [2289.1, 4915.5], [2292.7, 4921.1], [2288.2, 4924.0], [2289.6, 4926.1], [2283.1, 4930.3]],
+  [[2345.5, 4956.2], [2349.0, 4962.9], [2365.1, 4955.1], [2355.9, 4951.0], [2352.5, 4951.8]],
+  [[2491.6, 4877.6], [2511.1, 4875.8], [2524.0, 4884.3], [2545.8, 4900.3], [2540.3, 4909.9], [2500.6, 4923.4], [2489.4, 4884.3]],
 ].map((ring) => { const xz = ring.flat(); return { xz, ...ringBounds(xz) }; });
 
 /** Is x,z on one of them? */
