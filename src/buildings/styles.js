@@ -13,7 +13,7 @@ export const HOME = 63;
 // Width of a window bay in metres (offices choose their own in the shader and have no drawn doors).
 export const BAY = { [LANDSHOVDING]: 2.5, [STONE]: 2.6, [LAMELLA]: 3.3, [WOOD]: 2.9, [INDUSTRY]: 5 };
 export const WALL = 5; // numbers for each house in the list `walls` of extrude.js
-export const TIGHT = 128, TIGHT_BAY = 1.7; // added to the floors of a post-war wall: narrow windows with only a pier between them
+export const TIGHT = 128, TIGHT_BAY = 1.7; // added to the floors of a post-war wall: narrow windows with only a pier between them. On MODERN: people live there, so rooms and lamps of homes, not of offices
 export const SOBER = 64; // added to the floors of a wall without a moulding under the eaves
 export const ENTRANCES = 5; // a post-war block has a stairwell every so many bays, see the shader
 export const GARAGE_DOORS = 2, SHED_DOOR = 3, STEPS = 4, DRESSED = 5; // sent to the shader as the "floors" of a plain wall
