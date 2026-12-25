@@ -48,6 +48,8 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
 
 ## Lokattsbacken and Tigerstigen, west of the school (T69)
 
+**Waits for the ground:** the game's height grid (`terrain.bin`) ends at x -5008, and most of these houses stand west of it, where they would hang up to 3 m over the coarse land of `outskirts.bin`. The grid has to reach x -5250 first.
+
 148 houses, garages and sheds in place of the boxes at x -5203 to -4960, z 3240 to 3558, and x -5110 to -4960, z 2950 to 3180 (`pipeline/lokattsbacken.json`, `src/buildings/districts/lokattsbacken.js`): four towers in two pairs, four long blocks of flats,
 36 two-storey houses like boxes with their sheds and links, three rows of homes, and four villas; on Tigerstigen, north of them, five long blocks round a green, with their rows of garages. The street names are OpenStreetMap's.
 
