@@ -12,12 +12,13 @@ build_city.py calls fix().
 import collections, json, math, pathlib, sys
 
 WANT = {"motorway": 9.0, "trunk": 8.5}
-THREE = 12.5            # m, three lanes
 LEAST = {"motorway": 7.0, "trunk": 6.5}
 RAMP = {"motorway": 5.0, "trunk": 5.0, "primary": 4.5, "secondary": 4.5, "tertiary": 4.5}
 LASTS = 300             # m; a third lane that ends sooner is no lane
 MEDIAN = 1.6            # m between the asphalt of both directions
-E6 = (1500, -1700, 2150, 2100)  # x0, z0, x1, z1 in m, z to the south
+# Where the E6 has three lanes: x0, z0, x1, z1 in m, z to the south, and how wide a carriageway is there. Through Mölndal it is narrower:
+# 11 m between the guard rails on the city's photo of 2021. In between, south of Kallebäck, it has two.
+E6 = [((1500, -1700, 2150, 2100), 12.5), ((2380, 2880, 2800, 4150), 11.0)]
 STEP, REACH, CELL = 10.0, 30.0, 30.0
 
 
@@ -66,16 +67,18 @@ def fix(segs):
         found.sort()
         gaps.append(found[len(found) // 10] if found else None)  # the narrowest place, but for a tenth
 
-    def room(k):
+    def three(k):
+        """The width that three lanes take here, or None where there are two."""
         x, z = lines[k][len(lines[k]) // 2]
-        return big[k]["c"] == "motorway" and gaps[k] and gaps[k] >= THREE + MEDIAN and E6[0] < x < E6[2] and E6[1] < z < E6[3]
+        w = next((w for (x0, z0, x1, z1), w in E6 if x0 < x < x1 and z0 < z < z1), None)
+        return w if w and big[k]["c"] == "motorway" and gaps[k] and gaps[k] >= w + MEDIAN else None
 
-    three = lasting([k for k in range(len(big)) if room(k)], lines)
+    wide = lasting([k for k in range(len(big)) if three(k)], lines)
     widths = {}
     for k, (s, gap) in enumerate(zip(big, gaps)):
         w = WANT[s["c"]]
-        if k in three:
-            w = THREE
+        if k in wide:
+            w = three(k)
         elif gap:
             w = max(LEAST[s["c"]], min(w, gap - MEDIAN))
         widths[id(s)] = round(w * 2) * 5

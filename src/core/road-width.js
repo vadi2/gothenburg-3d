@@ -34,7 +34,7 @@ export const isHighway = (s) => HIGHWAY.has(s.c) && !isRamp(s);
 const INNER = 0.5; // m of asphalt outside the left edge line, where there is more to share
 /** Lanes of a highway carriageway: how many, how wide each is, and how far their middle lies right of the drawn line. The rest is asphalt outside the edge lines: on the right a shoulder. */
 export function highwayLanes(s) {
-  const w = roadWidth(s), lanes = w >= 11.5 ? 3 : 2, lane = Math.min(3.5, (w - 1) / lanes);
+  const w = roadWidth(s), lanes = w >= 11 ? 3 : 2, lane = Math.min(3.5, (w - 1) / lanes);
   return { lanes, lane, off: Math.min(0, INNER - (w - lanes * lane) / 2) };
 }
 
