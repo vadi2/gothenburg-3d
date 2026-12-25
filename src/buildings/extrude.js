@@ -468,6 +468,7 @@ export const extruder = {
             const at = { ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, eaves, floors, seed, col, cap, gates, yard: lookSides(outer, { min: 6, court: 1 }).sides.includes(i), ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base };
             for (const u of dressSlab(t, look.slab, at)) entrances.push(ax + at.ux * u, -ay - at.uy * u);
           }
+          if (look?.corners && !ri && L > 3) piers(t, { col: look.corners, every: Infinity, out: 0.05 }, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, seed, col, cap });
           if (look?.piers && !ri && !fire && sunny.sides.includes(i)) piers(t, look.piers, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, seed, col, cap });
           if (look?.terrace && !ri && !fire) {
             const at = { ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base };
@@ -747,7 +748,7 @@ export const extruder = {
         for (const e of [-1, 1]) for (let q = 0; q < count; q++) {
           const u = ((q + 0.5) / count * 2 - 1) * hl * 0.8, at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
           const slope = roofAt(roof.planes, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - sill / slope);
-          dormer(t, x, y, yE + sill, ax * e, ay * e, slope, wall, lead, seed);
+          dormer(t, x, y, yE + sill, ax * e, ay * e, slope, wall, lead, seed, look.arch ?? 0);
         }
       }
       // Two windows side by side up in each gable.

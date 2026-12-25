@@ -15,8 +15,8 @@ const flats = (wall) => ({ style: LAMELLA, walls: [wall], tiles: 1, roof: 'hippe
 export const LOOKS = {
   pondWhite: flats('#dedbd0'), pondCream: flats('#d9d1bb'),
   egnahem: { ...own, roof: 'gabled' },
-  // The two long rows of 1921: two floors, hipped, four small dormers to a side.
-  egnahemRow: { ...own, roof: 'hipped', pitch: 0.8, dormers: 4 },
+  // The two long rows of 1921: two floors, hipped, four small dormers with round tops to a side, red boards at the corners.
+  egnahemRow: { ...own, roof: 'hipped', pitch: 0.8, dormers: 4, arch: 0.35, corners: '#8a3a2a' },
   // The scouts' lodge of 1979 below the hill, now a preschool.
   scoutLodge: { style: WOOD, walls: ['#66564a'], brick: 1, roof: 'gabled', pitch: 0.58 },
 };
