@@ -40,4 +40,4 @@ Five homes under one ridge. On all photos every home has **two dormers to the ga
 
 ## Doors
 
-218 doors on 89 houses, from the nodes with `entrance` in OpenStreetMap, written by `pipeline/entrances.py`. The game uses 193 of them, on 69 houses: `entrances.js` leaves out doors between two houses, those of sheds, and those in walls under 5 m. Emergency exits and doors for goods are left out. Houses there without a mapped door keep the ones the game makes up. Four more are set by hand in `src/buildings/districts/entrances.js` and are guesses.
+218 doors on 89 houses, from the nodes with `entrance` in OpenStreetMap, written by `pipeline/entrances.py`. The game uses most of them: `entrances.js` leaves out doors between two houses, those of sheds, and those in walls under 5 m. Emergency exits and doors for goods are left out. Houses there without a mapped door keep the ones the game makes up. Four more are set by hand in `src/buildings/districts/entrances.js` and are guesses.
