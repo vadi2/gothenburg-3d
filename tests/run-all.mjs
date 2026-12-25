@@ -72,8 +72,9 @@ const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileS
 const says = (words) => (t) => words.test(readFileSync(join('tests', `${t}.mjs`), 'utf8'));
 const DRAW = SHARE.filter(says(/cityPage\(\{[^}]*draws: true/)); // pictures of the shared city
 const needs = new Map(readdirSync('tests').filter((f) => f.endsWith('.mjs') && f !== 'run-all.mjs').map((f) => {
-  const line = /^\/\/ run-all:.*$/m.exec(readFileSync(join('tests', f), 'utf8'))?.[0], [, s, gb] = /: (?:([\d.]+) s)?(?:(?:, |(?<=: ))([\d.]+) GB)?$/.exec(line ?? '') ?? [];
-  if (line && !s && !gb) { console.error(`tests/${f}: "${line}" is not like "// run-all: 45 s, 3 GB"`); process.exit(1); }
+  const line = /^\s*\/\/\s*run-all\b.*$/im.exec(readFileSync(join('tests', f), 'utf8'))?.[0].trim();
+  const [ok, s, gb] = /^\/\/ run-all: (?!,)(?:(\d+(?:\.\d+)?) s)?(?:(?:, |(?<=: ))(\d+(?:\.\d+)?) GB)?$/.exec(line ?? '') ?? [];
+  if (line && !(ok && (s || gb))) { console.error(`tests/${f}: "${line}" is not like "// run-all: 45 s, 3 GB"`); process.exit(1); }
   return [f.slice(0, -4), { s: Number(s ?? GUESS), gb: gb && Number(gb) }];
 }));
 const seconds = (t) => needs.get(t).s;
