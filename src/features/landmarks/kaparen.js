@@ -4,7 +4,7 @@
 // Guesses: heights to about half a metre, the number of windows and shops towards Karl Johansgatan, what is behind the glass, the kiosks' backs.
 // Local frame of all three: x along the house to the square's east end, z towards Bangatan, y = 0 at the door.
 import { paint } from '../../core/landmark-kit.js';
-import { at, edges, lid, rect } from './facade.js';
+import { at, boarded, edges, lid, rect } from './facade.js';
 
 const PLASTER = paint('#d2cfac', 0), GREY = paint('#a5a59d', 0), COPPER = paint('#8fb3a2', 'copper'), TEAL = paint('#2f7d6d', 0), FELT = paint('#6c6f6e', 'roofing');
 const DARK = paint('#3a3230', 0), DOOR = paint('#43302a', 'wood'), DECK = paint('#8d7a63', 'wood'), IRON = paint('#474d4b', 0), RED = paint('#7d2f2c', 0), PLANT = paint('#5c7048', 0), NIGHT = paint('#2c3438', 0);
@@ -88,15 +88,6 @@ function porthole(f, [x, z, nx, nz], y, r) {
     const a = (2 * Math.PI * i) / n, b = (2 * Math.PI * (i + 1)) / n;
     f.tri(NIGHT, P(0, 0, 0.05), P(a, r, 0.05), P(b, r, 0.05), N); f.quad(PLASTER, P(a, r, 0.1), P(b, r, 0.1), P(b, r + 0.1, 0.1), P(a, r + 0.1, 0.1), N); f.quad(PLASTER, P(a, r + 0.1, 0.1), P(b, r + 0.1, 0.1), P(b, r + 0.1, 0), P(a, r + 0.1, 0), [nz * Math.cos(a), Math.sin(a), -nx * Math.cos(a)]);
   }
-}
-
-/** A wall of upright boards from y0 to y1, a thin shade line at every joint, with `holes` [distance, width, sill, height, options]. */
-function boarded(f, e, y0, y1, shade, holes = []) {
-  for (let t = 0.3; t < e.len; t += 0.3) {
-    const hole = holes.find(([m, w]) => Math.abs(t - m) < w / 2 + 0.09);
-    for (const [a, b] of hole ? [[y0, hole[2] - 0.08], [hole[2] + hole[3] + 0.08, y1]] : [[y0, y1]]) if (b > a) f.block(...at(e, t), ...e.n, 0.035, a, b, 0.02, shade);
-  }
-  for (const [m, w, y, h, o] of holes) f.window(...at(e, m), ...e.n, y, w, h, { fw: 0.07, out: 0.05, depth: 0.09, bars: [0, 0], lit: 1, ...o });
 }
 
 /** The yellow kiosk: a door in the middle of the end towards Karl Johansgatan (-z), a square window on each side of it, a thick dark roof edge out over it, benches along two walls. */

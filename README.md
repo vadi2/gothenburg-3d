@@ -76,6 +76,7 @@ python3 -I pipeline/church_yard.py public/data                # the gravel in fr
 python3 -I pipeline/wall_colours.py public/data             # colours of villa walls, read by eye off the leaning houses in those photos (after roof_colours.py)
 python3 -I pipeline/stigberg_square.py public/data           # Stigbergstorget: paving round the kiosks, a bed of trees, two low walls; after cemetery_walls.py
 python3 -I pipeline/garden_yard.py public/data               # the wide gravel yard in Trädgårdsföreningen
+python3 -I pipeline/park_paths.py data-raw public/data       # paths and drives in parks and cemeteries as wide as the city has measured them
 python3 -I pipeline/crowns.py data-raw public/data           # evergreens and woods no map has, from the city's aerial photo; its surveyed trees; tree heights and unmapped trees seen from space
 python3 -I pipeline/grave_quarters.py data-raw public/data # which quarters of the cemeteries have framed graves, and gravel instead of lawn, from the aerial photo
 python3 -I pipeline/gardens.py public/data                   # the southern end of Heden, the yard of Öster om Heden, the square and beds round the mirror pool
@@ -89,6 +90,8 @@ python3 -I pipeline/garden_paving.py data-raw public/data    # drives and patios
 python3 -I pipeline/build_terrain.py data-raw public/data
 node pipeline/estate_lawns.mjs public/data                  # lawn between the post-war blocks of the suburbs
 python3 -I pipeline/garden_ground.py data-raw public/data   # lawn in place of paving in Kålltorp's yards and gardens
+python3 -I pipeline/johanneberg_ground.py public/data        # three places in Landala and Johanneberg it cannot see: two building sites that are none, a court
+python3 -I pipeline/entrances.py data-raw                    # doors that OpenStreetMap has mapped, for the districts in src/buildings/districts/entrances-mapped.js
 python3 -I pipeline/yards_east.py public/data               # gardens and school yards in Överås and Kärralund; after build_terrain.py and car_park_ground.py
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
 ```

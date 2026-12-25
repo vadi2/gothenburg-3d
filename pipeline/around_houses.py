@@ -9,7 +9,7 @@ build_city.py calls fix(); it runs once more after krokslatt_sheds.py, which add
 import itertools, json, pathlib, sys
 
 from shapely import STRtree
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import road_ends
@@ -17,6 +17,7 @@ import road_ends
 INSIDE = 40    # dm: an aisle that is in a house for less than this only cuts a corner of it
 LEAST = 50     # dm: a shorter piece outside is not worth keeping
 OPEN = {"roof", "canopy", "shelter", "carport"}  # you drive under these
+DECKS = [(15087, -28892)]  # dm, a point on each open parking deck that the game lets one drive on: src/features/landmarks/krokslatt-deck.js
 
 # Corners that move, in dm: the lanes beside the two rows of garages at (1852,2572).
 MOVED = {(18315, -25749): (18306, -25740), (18520, -25695): (18515, -25685), (18760, -25636): (18756, -25623),
@@ -48,6 +49,7 @@ def fix(segs, houses, ends=True):
     """Changes segs in place. Returns the number of aisles cut. ends=False: leave the marks of road_ends.py to the caller."""
     lanes(segs)
     walls = [Polygon(ring(b["r"][0]), [ring(r) for r in b["r"][1:]]).buffer(0) for b in houses if not b.get("mh") and b.get("c") not in OPEN]
+    walls = [w for w in walls if not any(w.contains(Point(d)) for d in DECKS)]
     near, cut = STRtree(walls), {}
     for k, s in enumerate(segs):
         if s.get("sc") != "parking_aisle" or s.get("lv") or s.get("tu") or s.get("br"):

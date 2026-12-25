@@ -10,6 +10,7 @@ import { CLEAR } from '../core/tall-fog.js';
 import { SLABS } from '../bridges/moat.js';
 import { CANAL_BOATS } from '../landmarks/rosenlund-canal.js';
 import { atTourBoats } from '../landmarks/moat-boat.js';
+import { byPlanks } from '../bridges/plank-shore.js';
 
 const TOUR_LEN = 15, FERRY_LEN = 30; // keep in sync with build_boats.py
 const QUAY = 0.35; // m, the granite edge of a quay above the street, as COPING in bridges.js
@@ -47,7 +48,7 @@ export default {
     const moatSide = ctx.bridges?.moatSide ?? (() => undefined);
     const moored = KINDS.map(({ build, size: [len, beam, top], rock, see, tints = HULL_TINTS }, k) => {
       const at = [];
-      for (let i = 0; i < m.length; i += 4) if (kindOf(m[i]) === k && !atTourBoats(m[i + 1] / 10, -m[i + 2] / 10) && moatSide(m[i + 1] / 10, -m[i + 2] / 10) !== 'bank') at.push(i); // nobody moors where the parks slope down to the moat
+      for (let i = 0; i < m.length; i += 4) if (kindOf(m[i]) === k && !atTourBoats(m[i + 1] / 10, -m[i + 2] / 10) && moatSide(m[i + 1] / 10, -m[i + 2] / 10) !== 'bank' && !byPlanks(m[i + 1] / 10, -m[i + 2] / 10, 9)) at.push(i); // nobody moors where the parks slope down to the moat
       const mesh = instances(build(THREE), boatMaterial(THREE, time, night, rock), at.length); // no shadows: barely visible, and they double the cost
       const boats = at.map((i) => {
         dummy.position.set(m[i + 1] / 10, level, -m[i + 2] / 10);
