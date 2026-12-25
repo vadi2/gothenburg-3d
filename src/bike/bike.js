@@ -103,6 +103,7 @@ export function createBike(ctx) {
         if (overCar(at)) {
           let better = null; // metre by metre: cars side by side stand about 3 m apart, and steps of 3 m went from one to the next
           for (let d = 1; d <= 15 && !better; d++) better = [d, -d].map(along).find((q) => q && !overCar(q));
+          better ??= [keepRight(ctx, r, at.heading + Math.PI, free, parked)].find((q) => !overCar(q)); // a short lane between two rows: rather face the other way
           start(better ?? at);
         }
       } else {
