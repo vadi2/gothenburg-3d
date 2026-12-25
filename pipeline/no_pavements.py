@@ -6,7 +6,8 @@ data-raw holds osm_ways.json and kerbs.json of extract_layout.py. build_city.py 
 Without it every ordinary street gets a pavement on both sides, a lane between wooden houses too. OpenStreetMap says for each side whether there is one
 (sidewalk=no, left, right; sidewalk:left=no), or that the pavement is a path of its own. Where the map says nothing, the city's survey answers: between a kerb
 and a garden wall, fence or hedge (plot-edges.json) less than TIGHT behind it nobody can walk. That is decided for a whole side of a street, for drives and gates
-leave gaps, but where the far edge of a pavement is measured it stays. Of the length that the
+leave gaps, but where the far edge of a pavement is measured it stays. Between a street and
+a busway beside it nobody walks either, if the map does not say so. Of the length that the
 survey alone would call bare and that has a tag, the tag says so too for 93 in 100, or 85 if pavements that are paths of their own count against it.
 "np" is a list of pairs: dm along the street, as it is drawn, and which sides have no pavement from there on: 1 the left, 2 the right, 3 both, 0 neither.
 A lane (LANE) without any has no kerb either: 7. src/features/street-index.js reads it.
@@ -14,8 +15,12 @@ A lane (LANE) without any has no kerb either: 7. src/features/street-index.js re
 import collections, itertools, json, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+from shapely import STRtree
+from shapely.geometry import LineString
+
 import pack
 from cycle_paths import Lines, line_of
+from street_access import ONLY_BUSES
 from street_setts import NOT_DRIVEN, heading, nearest_way
 from street_widths import EDGE
 
@@ -29,6 +34,8 @@ ON = 0.4         # m: a hedge may be measured this much before the kerb
 WALK = 1.1, 4.0  # m from the kerb: the far edge of a pavement, if it is measured
 OWN = 5.0        # m from the kerb to a pavement that the map has as a path of its own
 BEYOND = 3.0     # m from where the kerb is drawn: as far as it is looked for
+BUSES = 5.0      # m between the asphalt of a street and that of a busway beside it: nobody walks there
+ALONGSIDE = 0.9  # cosine of the angle between the two
 SHORT = 10.0     # m: a shorter stretch is a gap in the map, not in the pavement
 
 
@@ -68,7 +75,7 @@ class Survey:
         self.kerbs = Lines([line_of(g) for code, _, g in kerbs if str(code).startswith(EDGE)])
         self.paths = Lines([line_of(g) for code, _, g in kerbs if not str(code).startswith(EDGE)])
         self.walls = Lines([line_of(g[1:] if kind in ("wall", "blocks") else g, 0.1)  # these two begin with their height
-                            for d in walls.values() for kind, rows in d.items() if kind != "area" for g in rows])
+                            for d in walls.values() for kind, rows in d.items() if kind not in ("area", "look") for g in rows])
 
     def tight(self, line, side, half, places):
         """Those of these places (m along a street) where there is no pavement on this side (1 the left, -1 the right): none, unless the garden begins at the kerb
@@ -111,13 +118,35 @@ def said_before(np, metres):
     return next((np[i + 1] & (LEFT | RIGHT) for i in range(len(np) - 2, -1, -2) if np[i] <= metres * 10), 0)
 
 
+class Busways:
+    """Those of busways.py with a width of their own; the others share the trams' tracks, or nobody knows where they end."""
+
+    def __init__(self, segs):
+        own = [s for s in segs if s["t"] == "road" and s["c"] == "service" and s.get("no") == ONLY_BUSES and s.get("w")]
+        self.lines, self.halves = [line_of(s["p"], 0.1) for s in own], [s["w"] / 20 for s in own]
+        self.tree = STRtree(self.lines)
+
+    def beside(self, line, at, side, half):
+        """Does one run along this side (1 the left, -1 the right) of a street, at metres along it?"""
+        p, (ux, uy) = line.interpolate(at), heading(line, at)
+        far = half + BUSES + max(self.halves, default=0)
+        ray = LineString([(p.x, p.y), (p.x - uy * side * far, p.y + ux * side * far)])
+        for i in self.tree.query(ray, predicate="intersects"):
+            other = self.lines[i]
+            q = other.intersection(ray).centroid
+            vx, vy = heading(other, other.project(q))
+            if q.distance(p) - half - self.halves[i] < BUSES and abs(ux * vx + uy * vy) > ALONGSIDE:
+                return True
+        return False
+
+
 def fix(segs, ways, kerbs, walls):
     """kerbs: kerbs.json. walls: plot-edges.json. Marks the streets. Returns the metres of street side without a pavement by class, and those of lanes without a kerb."""
-    from shapely import STRtree
     own = Lines([line_of(w["g"]) for w in ways if w["t"].get("footway") == "sidewalk"])  # pavements that the map has as paths of their own
     ways = [w for w in ways if w["t"]["highway"] not in NOT_DRIVEN]
     shapes = [line_of(w["g"]) for w in ways]
     tree, none, survey = STRtree(shapes), collections.Counter(), Survey(kerbs, walls)
+    busways = Busways(segs)
     for s in segs:
         if s["t"] != "road" or s["c"] not in PAVED or s.get("tu"):
             continue
@@ -136,9 +165,13 @@ def fix(segs, ways, kerbs, walls):
                 (ux, uz), (vx, vz) = heading(line, line.length * share), heading(shapes[k], shapes[k].project(at))
                 if ux * vx + uz * vz < 0:  # drawn the other way round
                     bits, open_ = (b ^ (LEFT | RIGHT) if b in (LEFT, RIGHT) else b for b in (bits, open_))
+            for bit in asks:
+                if open_ & bit and busways.beside(line, line.length * share, 1 if bit == LEFT else -1, s.get("w", 65) / 20):
+                    bits |= bit
+                    none["beside a busway"] += line.length / n
             sides.append(bits)
             for bit, places in asks.items():
-                if open_ & bit and not beside(own, line, line.length * share, 1 if bit == LEFT else -1, s.get("w", 65) / 20 + OWN):
+                if open_ & ~bits & bit and not beside(own, line, line.length * share, 1 if bit == LEFT else -1, s.get("w", 65) / 20 + OWN):
                     places.append(i)
         for bit, places in asks.items():
             step = line.length / n

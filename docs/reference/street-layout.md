@@ -13,10 +13,11 @@ Lengths are for the whole city.
 | Aisles of car parks in cellars, in houses and on roofs lay on the ground, through walls and over lawns | 33 aisles, 2 km | Done: `pipeline/around_houses.py` |
 | Where a street goes on more than 2 m wider or narrower, a lane less for instance, its kerb makes a square step | 15 places (`tests/street-widths.mjs`) | Open: highways have slopes there (`road-taper.js`) |
 | A street gets one width from junction to junction: bus bays and lay-bys were missing | 282 places, 9.5 km | Done: `pipeline/lay_bys.py` finds where the kerb steps back by 1.6 to 4.2 m over at least 14 m, and adds a piece of class `layby`, which overlaps its street. A few of them are the wide mouth of a car park |
-| Single streets and paths that lie elsewhere on the aerial photo of 2025, or are not there | 23 places so far | `pipeline/seen_streets.py`, a list to add to |
+| Single streets and paths that lie elsewhere on the aerial photo of 2025, or are not there | 26 places so far | `pipeline/seen_streets.py`, a list to add to |
 | Meeting places of the on-demand minibus were drawn as bus stops with a shelter | 27 | Done: `pipeline/flex_stops.py` |
 | Every street that OpenStreetMap says nothing about had pavements, also where garden walls and hedges stand at the kerb | 52 km of street side on 269 streets | Done: `pipeline/no_pavements.py` asks the survey. Where it finds no pavement and the map says yes or no, the map agrees over 93% of the length |
 | Pavements were 2.1 m wide everywhere outside the inner city, whatever was built | 271 km of street side measured, most of it about 1.5 m | Done: `pipeline/pavement_widths.py`, one width for each side from junction to junction. The pavement ends where a cycle path is drawn along a good part of it. The rest has no far edge in the survey, or one that jumps about, and keeps the 2.1 m |
+| Busways and bus lanes with asphalt of their own were driveways, 4 m wide, for anybody | 40 km, 23 of them on tram tracks | Done: `pipeline/busways.py` marks them, and gives the 7 km that lie between kerbs their width. No buses drive there yet: `traffic.js` leaves out the class `service` |
 | Extra lanes before junctions and signals are missing | not measured | Open |
 
 How complete OpenStreetMap is here, by length: `lanes` on 82% of secondary, 67% of tertiary, 28% of unclassified and 7% of residential
@@ -39,6 +40,8 @@ from the lanes, or from the piece before; a bridge has that of the street that i
 missing in a two-way street with two, and wherever OpenStreetMap does not say. `laneCount(s)` in `src/core/road-width.js` gives it, or a guess from the width, to lines and traffic.
 
 `np` says where a side has no pavement, `pv` how wide the pavements are: [left, right] in decimetres from the asphalt to the back, kerb included, 0 if not measured.
+
+A `service` with `no: 2` is for buses only, `ow` as for streets. With a `w` its kerbs are known; between it and a street right beside it is no pavement.
 
 ## Cycle paths in `roads.json`
 
