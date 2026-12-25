@@ -82,10 +82,10 @@ for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
   const y = deckAt('motorway', x, z);
   check(`the ramp south of Örgrytemotet is up on its bridge at (${x}, ${z})`, y !== null && y > 8.5, y === null ? 'no deck' : `${y.toFixed(1)} m, the ground ${heightAt(x, z).toFixed(1)} m`);
 }
-{ // Traffic goes from one street to the next where both have an end. One is known to be lost: the cycle path at the southern end of Älvsborgsbron (docs/found/t17.md).
+{ // Traffic goes from one street to the next where both have an end.
   // A bridge that is cut into parts hands an end on to the last of them; a joint may move, if both streets go with it.
   const now = countEnds();
-  const lost = pairs.filter(([a, b, k]) => k !== '-37456,-22620' && !(now.get(k) >= ended.get(k)) && !endsOf(a).some((e) => endsOf(b).includes(e))).map(([, , k]) => k);
+  const lost = pairs.filter(([a, b, k]) => !(now.get(k) >= ended.get(k)) && !endsOf(a).some((e) => endsOf(b).includes(e))).map(([, , k]) => k);
   check('bridges keep the streets joined end to end', pairs.length > 1000 && !lost.length, `${pairs.length} pairs, lost: ${lost.slice(0, 6).join('; ') || 'none'}`);
 }
 /** How high the paths of class c are above the ground within 8 m of (x, z). */

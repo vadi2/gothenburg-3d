@@ -105,7 +105,7 @@ function plan({ segments, shore, ground }) {
       owned.add(s);
     }
   }
-  const longer = [...spanHills(decks.filter((d) => d.profile === HIGH), ground), ...fromRamps(decks.filter((d) => d.profile === CANAL && d.s.br && !d.rail && !PATHS.has(d.s.c)), segments, shore, ground)];
+  const longer = [...spanHills(decks.filter((d) => d.profile === HIGH), segments, ground), ...fromRamps(decks.filter((d) => d.profile === CANAL && d.s.br && !d.rail && !PATHS.has(d.s.c)), segments, shore, ground)];
 
   // ---------- Height profile along each deck.
   const majors = decks.filter((d) => d.major);
@@ -264,7 +264,7 @@ function indexDecks(decks) {
  * The course of a high bridge: d.line(x, z) is the height of its roadway. Where the map ends before the bridge has reached
  * the hill, its streets go on to there. Returns those, like findRaised() its cuts.
  */
-function spanHills(decks, ground) {
+function spanHills(decks, segments, ground) {
   if (!decks.length) return [];
   // Along the longest straight piece, from its middle out to where the ground is high enough on either side.
   let l = 0, ux, uz, mx, mz;
@@ -283,7 +283,7 @@ function spanHills(decks, ground) {
   for (const d of decks) {
     const { s } = d, p = [...s.p], n = p.length;
     const on = (i, j) => { // the point to add behind vertex i, reached from vertex j
-      if (decks.some((o) => o !== d && [0, o.s.p.length - 2].some((k) => o.s.p[k] === p[i] && o.s.p[k + 1] === p[i + 1]))) return []; // the map goes on by itself
+      if (segments.some((o) => o !== s && o.t === 'road' && [0, o.p.length - 2].some((k) => o.p[k] === p[i] && o.p[k + 1] === p[i + 1]))) return []; // the map goes on by itself, as a bridge or on the hill
       const x = p[i] / 10, z = -p[i + 1] / 10, u = along(x, z), way = Math.sign(u - along(p[j] / 10, -p[j + 1] / 10)), to = (way > 0 ? u1 : u0) - u;
       return to * way > 1 && to * way < 200 ? [Math.round((x + ux * to) * 10), Math.round(-(z + uz * to) * 10)] : [];
     };
