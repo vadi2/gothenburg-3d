@@ -3,8 +3,8 @@
 The largest differences between the game and the real streets in Team B's districts, largest first in every district. Written for T51 to T57;
 T58 looks again after every merge and strikes a row only after seeing it fixed. The other list, for the rest of the city, is [worst-first.md](worst-first.md).
 
-**Looked at:** 24 December 2026, Standard, 14:00. T57 in `main` at `68a64dd1`; T54, 55-10 and 56-1 in `471a5092`; T53 in `9777f2c2`; T52 in `9484aecc`, parts of it closer in `149d1fac`; T51, T55 and T56 (except 56-3 and 56-10) in `149d1fac`. The new hipped roofs of #1233 were checked at sixteen places in all districts (`9777f2c2`): no roof there got worse.
-What waits in an open pull request (#1155 for T51, #1215 for T56, #1269 for T53) is still listed.
+**Looked at:** 24 and 25 December 2026, Standard, 14:00. T54 and T56 in `main` at `a4d5cfcb` (56-6, 56-8 and 56-9 in `149d1fac`: nothing changed there since); T57 in `68a64dd1`; 55-10 in `471a5092`; T53 in `9777f2c2`; T52 in `9484aecc`, parts of it closer in `149d1fac`; T51 and T55 in `149d1fac`. The new hipped roofs of #1233 were checked at sixteen places in all districts (`9777f2c2`): no roof there got worse.
+What waits in an open pull request (#1155 for T51, #1269 for T53) is still listed.
 **Heights** are Team B's since #1126. The eaves in the game now come from the city's base map; the rows name the ones that are plainly wrong. Floors follow from the eaves.
 Every block with more than a dozen houses has been compared with the photo from above. Walls, doors and ground floors are compared only where the museum's books describe them.
 
@@ -22,23 +22,24 @@ Numbers such as 53-2 stay with their row.
 
 1. **52-1** Guldhedsskolan's new building, 7,2196 (T52)
 2. **57-7** South of z 4140, for example -2060,4230 (T57)
-3. **56-1** East of x 3760, for example 3850,-1000 (T56)
-4. **56-6** Robertshöjd, 5420,-1190 (T56)
-5. **51-1** Övre Johanneberg, the rows between 840,1890 and 1190,2340 (T51)
-6. **52-11** Odontologen, -484,2498 (T52)
-7. **53-19** The school at 1661,3366 (T53)
-8. **55-10** Stora Torp, 3110,905 (T55)
-9. **57-3** The two southern point houses, -2949,4157; -2908,4161 (T57)
-10. **54-1** Kallebäcks Terrasser, the long house 2480 to 2550, 2940 to 3170 (T54)
+3. **56-6** Robertshöjd, 5420,-1190 (T56)
+4. **51-1** Övre Johanneberg, the rows between 840,1890 and 1190,2340 (T51)
+5. **52-11** Odontologen, -484,2498 (T52)
+6. **53-19** The school at 1661,3366 (T53)
+7. **56-8** Stabbegatan and Stabbetorget, 4640 to 4960, -1240 to -850 (T56)
+8. **56-11** The linked villas, 4380 to 4500, -840 to -690 (T56)
+9. **55-10** Stora Torp, 3110,905 (T55)
+10. **57-3** The two southern point houses, -2949,4157; -2908,4161 (T57)
 
 ## Everywhere in Team B's districts
 
 - **Gardens are one open lawn.** Villas and rows stand on grass that runs from house to house, with a tree here and there. Real: every plot closed by a hedge, wall or fence, and inside it
   shrubs, fruit trees, a terrace, a shed and a path. Seen in A in every district; worst at 51-2.
   Since #1172 the surveyed fences, walls and hedges stand in Grimmered, Högsbohöjd and Högsbotorp, but inside them there is still mostly bare lawn (-3660,3290; -3500,3300).
-- **School yards are lawn.** Real: asphalt with painted games, some trees, a sand pit (52-8, 53-19).
+- **School yards are lawn.** Real: asphalt with painted games, some trees, a sand pit (52-8, 53-19, 56-13).
 - **Long blocks have one roof.** Where a block consists of several houses, the real roof changes colour at every house wall (51-1).
-- **Decks and garages are missing.** Parking decks a storey high are drawn as a few bays on grass (52-10), as a closed box (53-7, 57-11) or not at all (54-4).
+- **Car parks between houses are lawn** (54-20, 56-12).
+- **Decks and garages are missing.** Parking decks a storey high are drawn as a few bays on grass (52-10), as a closed box or hall (53-7, 57-11, 56-15).
 
 ## Houses that are missing, and houses that are not there
 
@@ -111,13 +112,11 @@ Stand in the game and not in A: 2228,182 (a cleared plot), 2346,27 (a dug-up slo
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 54-1 | Kallebäcks Terrasser, the long house 2480 to 2550, 2940 to 3170, and the quarter east of it | Since #1251 the long house steps up in four parts, with top floors set back and solar panels. It is still one body without gaps, straight as far as z 3110, and its roof is mid grey. In the quarter, 2570 to 2700, 2900 to 3040, the roofs are still mid blue-grey. | About eight parts in a row, each turned or shifted against the next, with gaps and terraces between them, and nearly black roofs. The quarter's roofs are nearly black too. | A seen; heights not known | 2482,3145, 59 m up, yaw 20 |
 | 54-8 | The yard at 2170,1800 | Rock and lawn above the car park. | A works yard: a hall with a white roof, a long one with a grey ribbed roof, containers, a gravel ramp. | M (290 m²), A seen | 2170,1876, 28 m up, yaw 0 |
-| 54-4 | Garage yard south of the third slab, 2538,2640 | Lawn. The two decks further north stand since #1251, with beds in a grid and a green pavilion. | A third deck like those two, x 2523 to 2553, z 2625 to 2655, with its beds and the green pavilion. | A seen | from above |
-| 54-7 | The school at 2394,1903 | Asphalt since #1174, the solar panels and roof colours right since #1251. No painted games, no trees in the yard. | Green play areas at the north-west corner and round the northern wing (2360,1870; 2415,1850), painted games, trees in the yard. | A seen | above |
-| 54-16 | Roof colours round the works by the river: 2184,3746; 2212,3737; 2279,3725; 2306,3715; 2703,3746; 2668,4097; 2300,4015; 2345,4030; and the hall 2616,3870 | 2184,3746 and 2212,3737 violet grey, 2668,4097 and 2703,3746 pale violet, 2279,3725 brown-grey, 2306,3715 pale grey, 2300,4015 and 2345,4030 dark maroon. The hall is brown-grey since #1251 with a flat grey band across it, its northern third a pale flat roof. | 2184,3746 mid grey; 2212,3737 grey with saw-teeth; 2279,3725 and 2306,3715 dark green-grey; 2668,4097 several roofs, dark and pale grey; 2703,3746 pale grey, its southern third orange-red; 2300,4015 grey-brown; 2345,4030 dark green-grey. The hall is dark green-grey, the band saw-teeth with strips of glass, and the northern third a parking deck full of cars. | A21 seen | above |
-| 54-17 | The school in the wood, 2133,4016 | Hipped grey roof since #1251, smooth, without a dormer. East of it (2175,4010) a bare field of asphalt. The small house at 2105,3985 has a pale grey roof. The long orange house in the west and the paved yard are right. | Dormers and small roof houses along both long sides; a fenced ball court east of the school; the small house's roof is dark slate. | A21 seen | 2185,4015, 18 m up, yaw 270 |
 | 54-20 | The offices at 3226,3589 | Lawn between the wings, in the middle court partly worn paving; no cars. | Asphalt car parks between the wings. | A21 seen | from above |
+| 54-16 | The works by the river: the hall 2616,3870; 2212,3737; 2300,4015 | The roofs have the right greys since #1297. The hall's northern third is an empty pale roof and the band across the hall is flat. 2212,3737 is one flat pale grey roof. The two long houses at 2300,4015 are nearly black-brown. | The northern third is a parking deck full of cars; the band is saw-teeth with strips of glass; 2212,3737 has saw-teeth too, dark grey. The long houses are grey-brown, clearly lighter. | A21 seen | above |
+| 54-17 | The school in the wood, 2133,4016 | Hipped grey roof since #1251, smooth, without a dormer. East of it (2175,4010) a bare field of asphalt. The rest is right since #1297. | Dormers and small roof houses along both long sides. East of the school a court with a fence or kerb round it (the photo shows an edge, not its height). | A21 seen | 2185,4015, 18 m up, yaw 270 |
+| 54-21 | The stepped row at 2125,1310 | The terraces behind the white parapets are red tiles, brown boards and pale slabs in turn (all pale in the build of #1251). | All six homes pale, nearly white to light beige. | A seen | above |
 
 ## T55: Överås, Kärralund
 
@@ -136,14 +135,17 @@ Stand in the game and not in A: 2228,182 (a cleared plot), 2346,27 (a dug-up slo
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 56-1 | East of x 3760, for example 3850,-1000 | Simple boxes: roofs flat and grey or gabled in orange or black, painted square windows, no doors, stairs or gardens. The change runs straight through Björcksgatan's rows. Everywhere out here houses with bends are cut into fat rectangles, and the colours of roofs and walls are random. | Long wooden rows of 1936 to 1938 on a rendered ground floor, two floors of boards in pale colours above, all under orange-red tile roofs with chimneys. | A seen, B1 p. 76 (written) | 3850,-915, 35 m up, yaw 0 |
 | 56-6 | Robertshöjd, 5420,-1190 | About eight loose slabs with flat grey roofs, set in a rough polygon on a lawn, some white, some grey. | Two half rings that face each other, overlap a little at the ends and close round a wood like a castle on its hill. Red brick, three to four floors with one level roof line, white balconies of corrugated sheet towards the yard, rough render on the ground floor, a low-pitched black sheet roof. Outside them small point houses down the slope. | A seen, B3 p. 30 to 32 (photo and written) | 5420,-982, 101 m up, yaw 0 |
-| 56-7 | Student housing at Rosendal (Studiegången), 4180 to 4310, -810 to -480 | Some twenty separate boxes, red, cream and grey, nearly half with orange gabled roofs. | One connected chain of four-storey houses round seven courts, all alike: flat dark roofs, walls of large yellow-orange enamelled panels, posts standing free in front, grey access galleries on some, and tall glazed gables between the houses. | A seen, B3 p. 18 (photo and written) | 4250,-441, 97 m up, yaw 0 |
 | 56-8 | Stabbegatan and Stabbetorget, 4640 to 4960, -1240 to -850 | Loose boxes in every direction, grey and orange roofs, white, red and cream walls. | Long houses joined at angles, winding round the loop of the street: three to four floors, red or yellow brick with patterned details, all under red tiles. At the square a slab of seven floors with a pale green roof, pale render with darker gables, yellow and brown balconies placed irregularly, a band of windows along the top floor; next to it a low row of shops in red brick with a curved roof. | A seen, B3 p. 24 to 26 (written) | 4790,-761, 97 m up, yaw 0 |
 | 56-9 | Spåntorget, 5330,-1030 | Three square blocks and a slab, with flat grey roofs. | One block round a planted yard, four floors, smooth red brick, French windows to the street, grey-white balcony fronts all over the yard side, a low-pitched gabled roof of black felt. South of it the square, open to the west, with low shops behind arcades on both sides. | A seen, B3 p. 30 to 32 (photo and written) | 5330,-894, 67 m up, yaw 0 |
-| 56-3 | The square blocks' courtyards, 3500 to 3750, -1180 to -980 | Mostly lawn since #1158 instead of paving. About a quarter of the yard at 3695,-1158 is still grey, with patches at 3610,-1155; 3535,-1085 and 3620,-1085; the one at 3690,-1010 is a bare lawn. None to two trees in each. | Green yards with trees, shrubs, beds, sheds and small paths. | A seen, B1 p. 74 | above |
-| 56-5 | Härlanda kyrka, 3383,-1348, and its parish hall, 3340,-1302 | A dark red roof with spots. The parish hall and the annexe at the church's north-east corner (3385,-1366) have a grey roof that looks like planks. The hall stands in lawn. | Grey-brown roofs with copper-green edges, on the church in three strips (the one facing north looks dark grey because it lies in shade); the same roof on the parish hall and the annexe. A paved yard north of the hall, a terrace with a wall on its south side, a paved square in front of the church's west end. The brick is right. | A and A21 seen, brick B1 p. 77 | 3383,-1290, 20 m up, yaw 0 |
-| 56-10 | Nya Munkebäck, 3480 to 3560, -1620 to -1500 | Lawn between the houses, with worn grey patches in the northern yard, and flat roofs in one tone each: olive, brown, red-brown, blue. | A broad pale brown walk behind the slab by the road, and yards with beds, trees and terraces. The roofs are planted, red-brown or green, with small roof terraces and blue solar panels: half the roof on the two northern cross houses (3530,-1625; 3525,-1595), a strip along the edge on the others. | A seen | above |
+| 56-11 | The linked villas, 4380 to 4500, -840 to -690, two winding chains | One long house each: a hipped roof of orange tiles from end to end, one storey, all one height. | Separate houses with a gabled roof of their own, most orange, some brown-grey, joined by lower flat dark links and garages. | A seen | 4440,-690, 14 m up, yaw 0 |
+| 56-12 | Car parks: 4500,-1720; 3910,-1880; 4270,-1720; 3830,-470; 3862,-845 | Lawn. | Asphalt with parked cars; the first is by far the largest, with some eighty cars or more. | A seen | from above |
+| 56-13 | The school at 3870,-430, and the hall behind it, 3850,-540 | Three roofs in the same orange, lawn all round. The hall's roof is plain. | Only the western roof (3843,-435) is orange; the middle one (3865,-450) is red with a grey part, the eastern (3885,-425) dark grey. The yard is paved and sandy, with play things and sheds. The hall has solar panels and a brown planted strip. | A seen | from above |
+| 56-14 | The angled complex at 4600,-790 (4560 to 4660, -860 to -700) | One flat blue-grey roof with a pale edge. | Hipped dark blue-grey roofs with ridges, the middle wing with a raised part along its ridge. | A seen | from above |
+| 56-15 | Three large buildings: 3895,-1635; 4265,-880; 4570,-1860 | Each has one flat roof: orange-brown, pale blue-grey, blue-violet. | 3895,-1635: pink-red sheet at several heights, the north-eastern half flat and dark grey with plant on it. 4265,-880: two dark grey halls with a deep step between them. 4570,-1860: a grey parking deck, open, with cars in its western part. | A seen | from above |
+| 56-16 | Single roofs: 4000,-1272 and 4042,-1272; 3835,-1150; 3820,-1545; 3845,-1550; 3862,-1455; 4315,-1245; 2595,-1965; 2990,-2155 | The first three black; the next four so pale a green that they look white from above; 2595,-1965 white; 2990,-2155 red. | 4000 and 4042,-1272 orange-red to brown tiles; 3835,-1150 brown tiles like its neighbours; the next four clearly mint green, copper or painted sheet; the last two dark grey. | A seen | from above |
+| 56-7 | Student housing at Rosendal (Studiegången), 4180 to 4310, -810 to -480 | Since #1215 one connected chain in the right place, flat dark roofs, yellow-orange walls. The balconies are ordinary boxes, no posts and no glazed gables; a broad bright orange strip lies on the roof at 4250,-660; the courts are bare lawn. | Posts standing free in front, grey access galleries on some, tall glazed gables between the houses. On the roof only a thin reddish line of roof lights. In the courts trees, paths, paving, sheds and a playground (4320,-500). | A seen, B3 p. 18 (photo and written) | 4320,-470, 25 m up, yaw 0 |
+| 56-3 | The square blocks' courtyards, 3500 to 3750, -1180 to -980 | Mostly lawn with small paths. About a quarter of the yard at 3695,-1158 is still grey, with patches at 3520,-1090; the one at 3610,-1015 is a bare lawn. None to two trees in each. | Green yards with trees, shrubs, beds, sheds and small paths. | A seen, B1 p. 74 | above |
 
 ## T57: Högsbotorp, Högsbohöjd, Grimmered
 
@@ -187,7 +189,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 54-5 | Rangeltorpsgatan, 2348 to 2434, 1203 to 1552 | #1251 | Steep broken roofs with dormers and gables, stone walls along the front gardens. |
 | 54-6 | Parking deck, 2614,2512 | #1251 | A deck with a parapet and cars on top. |
 | 54-11 | The brick house at 1885,1105 | #1251 | Flat parts of different height with brick edges, the hole in the square one. Left: the roofs are pale grey, in A darker. |
-| 54-12 | The stepped row at 2125,1310 | #1251 | Flat white terraces, stepping back. |
+| 54-12 | The stepped row at 2125,1310 | #1251 | Flat white terraces, stepping back. Their ground changed colour with #1297: 54-21. |
 | 54-13 | Krokslättskyrkan, 2233,3792, and the church at 2282,3597 | #1251 | Low houses with ordinary sloping roofs, no taller than the villas. |
 | 54-14 | Point houses and blocks between 2295,3903 and 2468,3852 | #1251 | Grey roofs with the raised strip and its solar panels; the blocks have hipped roofs. |
 | 54-15 | Long house by the river, 2647,4043 | #1251 | Two houses, grey and gabled red, with the pale piece at the south end. |
@@ -196,6 +198,12 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 57-6 | The long terrace, -2195,4020 to -2195,4150 | #1260 | Steps in height and in and out under a dark roof. Left: six steps in height; the sunk terraces between the parts are missing. |
 | 57-1 | Högsbo kyrka, -2164,3987 | #1285 | An open paved court between hall and south wing, closed in the west by a low dark roof on posts. The long narrow thing east of the church is no roof but the ramp of a footbridge, as #1285 found; this row had it wrong. |
 | (no row) | Grimmered's roofs, -3500 to -3965, 3080 to 3820 | #1285 | Compared from above in some thirty pieces: nearly all wings, cross gables, hipped roofs and pyramids stand as in A. Left: 57-12 and 57-13. |
+| 54-1 | Kallebäcks Terrasser, the long house 2480 to 2550, 2940 to 3170, and the quarter east of it | #1251, #1297 | The long house steps up in parts, dark grey, with set-back top floors and solar panels; the building site and the paved strip lie beside it; the quarter's roofs are dark grey. Left: the long house is one body without the gaps between its parts, and the quarter's yards (2640,2965; 2660,3020) are worn grey paving, in A laid-out courts with beds and wooden decks. |
+| 54-4 | Garage yard south of the third slab, 2538,2640 | #1297 | The third deck stands, with its green pavilion and a planted ledge. All three decks are now plain pale beige. |
+| 54-7 | The school at 2394,1903 | #1174, #1251, #1297 | Asphalt yard, green play areas at the corner and round the northern wing, small green islands, solar panels. Left: painted games and trees in the yard. |
+| 56-1 | East of x 3760, up to x 4640 | #1215 | Real houses in the right places, looked at all over from above: the rows of 1936 to 1938 cut house by house, tiled, with a rendered ground floor, boards above, doors, stairs and fences. No old boxes left. Still wrong out there: 56-11 to 56-16. Left: the rows' walls are only white and cream. |
+| 56-5 | Härlanda kyrka, 3383,-1348, and its parish hall, 3340,-1302 | #1215 | Grey-brown and redder tiles edged in copper green, the brick walls, a paved court in front. Left: the southern strip is pinker than in A, the parish hall has no green edge, and no cars stand in the court. |
+| 56-10 | Nya Munkebäck, 3480 to 3560, -1620 to -1500 | #1215 | The gravel walk behind the slab, planted roofs with solar panels and stair heads. Left: the yards are lawn with paths, in A beds, terraces and trees; the slab's roofs are a brighter red-brown than in A. |
 | 53-1, eastern part | Mölndal east of x 2000, for example 2110,3795 | #1148 | Villas in orange, red-brown, grey and black, house by house as in A21; slightly darker and redder than the photo. What is left there is 54-16 and 54-17. |
 | 52-17 | Guldhedstorget, 15,1975, and the houses round it | #1146 | Paved in red with pale stone fields; the old restaurant with steep slate roof, six dormers and veranda, and its pavilion; pale house with orange tiles and shops on the east side. Left: the east house has small windows instead of French windows, and separate shops instead of glass from end to end. Between square and street A shows a row of parked cars, in the game lawn and trees. |
 | 52-6 | Norra Guldheden, Dalheimersgatan and Raketgatan, -220 to 110, 1740 to 1930 | #1146 | The right kinds of tower, red or pale, each with its brick box on the roof, and orange tiles. The slabs by Raketgatan are pale: right, A21 shows the white front at -19,1822, so the book's yellow brick does not hold there. Left: bay windows and half-sunk balconies on the slabs, brick piers at the towers' entrances. The white towers (-119,1784 and its neighbours) have eaves at 15.8 m and five floors where the book has seven: find a photo before changing them. |
@@ -206,4 +214,4 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 55-1 | Örgryte nya kyrka, 2295,480 | #1168 | The whole roof in copper green, brick unchanged. |
 | 55-12 | Anders Zornsgatan, 3030,540 | #1168 | Yellow and red brick, no white render left. Which house has which is still a guess. |
 | 56-2 | The villas of Kålltorp, 3500 to 3700, -960 to -480 | #1158 | Gardens with lawn, hedges, beds and drives instead of paving, roofs house by house as in A. Fewer fruit trees than in the photo. |
-| 56-4 | Roofs of the square blocks, 3500 to 3710, -1180 to -980 | #1158 | Each house its own shade of tile, with a joint, and the ridges meet at the corners. The easternmost blocks, from x 3715, still have one colour each; they are cut off at the line of 56-1. Roof windows are missing. |
+| 56-4 | Roofs of the square blocks, 3500 to 3800, -1180 to -980 | #1158, #1215 | Each house its own shade of tile, with a joint, and the ridges meet at the corners. The easternmost blocks, from x 3715, too since #1215. Roof windows are missing. |
