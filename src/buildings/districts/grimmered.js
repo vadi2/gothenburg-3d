@@ -29,9 +29,13 @@ export const LOOKS = {
   // Villas of brick.
   grimmeredTanBrick: { style: LAMELLA, walls: ['#a98866', '#b3946f'], brick: 1, plain: 1, roof: 'gabled' },
   grimmeredRedBrick: { style: LAMELLA, walls: ['#935443', '#a0604c'], brick: 1, plain: 1, roof: 'gabled' },
+  // On the western edge: its south slope covered in solar panels; and a small house under a barrel of red sheet with a yellow end.
+  grimmeredSolar: { style: LAMELLA, walls: ['#e6e4dc'], plain: 1, roof: 'gabled', pitch: 0.5, ridge: [0.92, -0.39], felt: '#4f5355', solar: { to: [-0.39, -0.92] } },
+  grimmeredBarrel: { style: LAMELLA, walls: ['#e3cf8f'], plain: 1, roof: 'round', pitch: 0.45, ridge: [0.1, 1], sheet: '#7f4f47' },
 };
 
 const NAMED = [
+  [-3987.8, 3453.3, 'grimmeredSolar'], [-3984.8, 3203.8, 'grimmeredBarrel'],
   [-3893, 3167, 'dalaSchool'], [-3886, 3242, 'dalaAnnexe'], [-3886, 3212, 'dalaHall'], [-3855, 3262, 'dalaGym'],
   [-3398, 3185, 'grimmeredRowGreen'], [-3388, 3206, 'grimmeredRowGreen'],
   [-3378, 3228, 'grimmeredRowRed'], [-3391, 3250, 'grimmeredRowRed'], [-3369, 3262, 'grimmeredRowRed'],
