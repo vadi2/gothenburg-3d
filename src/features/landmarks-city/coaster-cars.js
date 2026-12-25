@@ -33,8 +33,10 @@ function buildLog(p, { body, trim, wide, long }) {
 export function buildCar(p, name) {
   const { body, trim, rows, seats, sit, wide, long } = CARS[name], w = wide / 2, l = long / 2;
   if (name === 'flume') buildLog(p, CARS[name]);
-  else for (const z of [-l * 0.62, l * 0.62]) for (const s of [-1, 1]) { p.box(0.16, 0.2, 0.5, DARK, s * 0.6, 0.02, z); p.cyl(0.13, 0.13, 0.12, 8, TYRE, s * 0.6, 0.13, z); }
-  if (name !== 'flume') p.block(-w * 0.8, w * 0.8, 0.14, 0.3, -l, l, DARK);
+  else {
+    for (const z of [-l * 0.62, l * 0.62]) for (const s of [-1, 1]) { p.box(0.16, 0.2, 0.5, DARK, s * 0.6, 0.02, z); p.cyl(0.13, 0.13, 0.12, 8, TYRE, s * 0.6, 0.13, z); }
+    p.block(-w * 0.8, w * 0.8, 0.14, 0.3, -l, l, DARK);
+  }
   if (name === 'dive') { // no floor and no walls: a beam with the seats on it
     p.block(-2.4, 2.4, 0.42, 0.62, 0.25, 0.6, body); p.block(-0.5, 0.5, 0.25, 0.55, -l, l, trim);
     for (const s of [-1, 1]) p.limb([s * 2.35, 0.55, 0.45], [s * 2.75, 0.95, 0.75], 0.13, 0.05, trim, 6);

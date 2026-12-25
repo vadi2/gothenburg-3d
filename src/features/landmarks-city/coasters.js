@@ -8,11 +8,12 @@ import { distSqToSegment, flatToXZArray, pointInRing } from '../../core/geo.js';
 import { parkOpen } from './wheel-people.js';
 import { hash } from '../../landmarks/falling-water.js';
 import { buildCar } from './coaster-cars.js';
+import { addFlumeBridge } from './flume-bridge.js';
 
 const flat = (hex) => paint(hex, 0);
 const PIT = flat('#15171a'), KERB = flat('#8d8b84'), STEEL = flat('#8f9290');
 const TIMBER = flat('#b3a084'), BOARD = flat('#cbb393'), RAILING = flat('#a08d72');
-/** `gauge`: m from the middle to a rail; `rail`: how thick; `spine`: [half its width, half its height, how far below the rails, sides]; `tie`: m between two; `every`: m between two
+/** `gauge`: m from the middle to a rail; `rail`: how thick; `spine`: [half its width, half its height, how far below the rails, sides], of the flume only for where its supports end; `tie`: m between two; `every`: m between two
  * supports; `trough`: half the width of the water, its depth, and how high the sides rise above it; `cars`, `gap`: how many in a train, and m from one to the next; `stop`: s in the
  * station, less than a round divided by the trains, so that the next one finds it empty. */
 const RIDES = {
@@ -118,8 +119,7 @@ function flow(p, track, frames, [w]) {
   frames.forEach((a, i) => {
     const b = frames[(i + 1) % frames.length], fast = track.speed((a.s + (b.s > a.s ? b.s : track.length)) / 2) > 5, climbs = a.way.y > 0.1;
     const at = ({ pos: o, right }, x, y) => [o.x + right.x * x, o.y + y, o.z + right.z * x], top = (from, to, y, hex) => p.tris([...at(a, from, y), ...at(a, to, y), ...at(b, to, y), ...at(a, from, y), ...at(b, to, y), ...at(b, from, y)], hex);
-    if (climbs) top(-w, w, 0, BELT);
-    else {
+    if (!climbs) {
       top(-w, w, 0, fast ? RUSH : WATER);
       const long = a.pos.distanceTo(b.pos), n = fast ? Math.ceil(long * 9) : 0; // streaks of foam, pointed at both ends
       const on = (d, x) => { const f = Math.min(1, Math.max(0, d / long)), u = at(a, x, 0.02), v = at(b, x, 0.02); return u.map((c, k) => c + (v[k] - c) * f); };
@@ -128,8 +128,9 @@ function flow(p, track, frames, [w]) {
         const [back, right, ahead, left] = [on(d - half, x), on(d, x + wide), on(d + half, x), on(d, x - wide)];
         p.tris([...back, ...right, ...ahead, ...back, ...ahead, ...left], FOAM);
       }
+      return;
     }
-    if (!climbs) return;
+    top(-w, w, 0, BELT);
     top(w + 0.1, w + 0.75, 0.05, BOARD); // to walk on
     const rail = [at(a, w + 0.72, 1), at(b, w + 0.72, 1)];
     p.limb(...rail, 0.03, 0.03, STEEL, 4); p.limb(at(a, w + 0.72, -0.1), rail[0], 0.03, 0.03, STEEL, 4);
@@ -187,7 +188,7 @@ export async function addCoasters(ctx, { kit, mat, group, solid }) {
   for (const ride of rides) {
     const { name, look, track } = ride, frames = cuts(THREE, track), p = kit.parts(), fine = kit.parts();
     rails(p, fine, frames, name);
-    if (look.trough) flow(p, track, frames, look.trough);
+    if (look.trough) { flow(p, track, frames, look.trough); ride.bridge = addFlumeBridge(ctx, p, track, here); }
     if (name === 'wood') group.add(boxes(THREE, kit, mat, lattice(ctx, track, { between, onStreet, solid })));
     else ride.feet = supports(ctx, p, track, look, { between, ground, roofAt, solid });
     if (name === 'dive') for (const [x, z, w, l] of PITS) { // the tunnel's mouths: a kerb round something dark

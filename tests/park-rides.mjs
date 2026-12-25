@@ -1,5 +1,5 @@
-// The rides of the amusement park that turn on the spot (src/features/landmarks-city/park-rides.js): their cars stay clear of each other, of the floor and of what stands
-// beside them, no path runs into them, and they stop when the park closes. No browser or build needed: node tests/park-rides.mjs
+// The rides of the amusement park that turn on the spot (src/features/landmarks-city/park-rides.js): their cars stay clear of each other, of the floor and of the
+// coasters, no path runs into them, and they stop when the park closes. No browser or build needed: node tests/park-rides.mjs
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { distSqToSegment, flatToXZArray, pointInRing } from '../src/core/geo.js';
@@ -59,8 +59,14 @@ check('no path runs into a ride', !crossed.length, crossed.map(({ c, p }) => `${
 sky.time = 23.5; sky.fns.forEach((fn) => fn(sky));
 for (let t = 0; t < 95; t += 0.2) updates.forEach((fn) => fn(0.2));
 const parked = rides.map(places); updates.forEach((fn) => fn(5));
+check('closed: nobody sits in them', rides.every(({ base }) => base.children.filter((c) => !c.visible).length === 4), `${rides.length} rides`);
 check('closed: they all stand still', rides.every((r, k) => places(r).every((p, i) => p.distanceTo(parked[k][i]) < 0.01)), `${rides.length} rides`);
 sky.time = 12; sky.fns.forEach((fn) => fn(sky));
 for (let t = 0; t < 45; t += 0.2) updates.forEach((fn) => fn(0.2));
 check('open again: they all turn', rides.every((r, k) => places(r).some((p, i) => p.distanceTo(parked[k][i]) > 1)), `${rides.length} rides`);
+// A game that begins at night.
+updates.length = 0; sky.time = 23.5;
+const night = addParkRides(ctx, { kit, mat, site, solid: ringOf, replace }), first = night.map(places);
+for (let t = 0; t < 95; t += 0.2) updates.forEach((fn) => fn(0.2));
+check('begun at night: they all stand still', night.every((r, k) => places(r).every((p, i) => p.distanceTo(first[k][i]) < 0.01)), `${night.length} rides`);
 process.exit(failed ? 1 : 0);
