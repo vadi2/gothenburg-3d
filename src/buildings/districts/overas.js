@@ -81,13 +81,16 @@ export const LOOKS = {
   ovTerraceTent: row('#e2dfd5', { roof: 'hipped', pitch: 0.4 }),
   // Daltorpsgatan, Bökersgatan, Bångejordsgatan, Silvandersgatan, 1934 to 1948: light smooth render.
   ovRow: row('#e4e1d7'),
-  ovRowStrip: row('#e4e1d7', { felt: '#96694f' }), // tiles towards the street and the garden; the pale strip of sheet between them, seen only from above, is left out
   ovRowDormers: row('#e0dccf', { dormers: 1 }),
   ovRowSlope: row('#e4e1d7', { overlook: 1, dress: WIDE, roof: 'skillion', pitch: 0.16, falls: [3200, -400], tiles: undefined, sheet: '#b4b0a8' }),
   // Brödragatan by Ingrid Wallberg: a low roof of one slope, a terrace along the whole top floor to the west.
   ovRowTerrace: row('#e6e4dc', { overlook: 1, dress: WIDE, roof: 'skillion', pitch: 0.16, falls: [3200, -480], tiles: undefined, sheet: '#545b60' }),
   ovRowDeck: flat('#e6e4dc', '#dedcd4', { deck: ['#cfcabd', '#a9a294', '#b39a76'], shut: 1, dress: WIDE }), // the terrace of these two
   ovRowBand: row('#e4e1d7', { dress: { ribbon: { ...WIDE.ribbon, every: 2, pier: 0.5 } } }), // Bångejordsgatan, 1934: a band of windows along every storey, under tiles
+  // Daltorpsgatan, 2760,452: ten homes, tiles on both sides of a broad flat strip of sheet.
+  ovRowWest: row('#e6e4dc', { roof: 'skillion', pitch: 0.55, falls: [2000, -469] }),
+  ovRowMid: { style: LAMELLA, walls: ['#e6e4dc'], roof: 'flat', plain: 1, shut: 1 },
+  ovRowEast: row('#e6e4dc', { roof: 'skillion', pitch: 0.55, falls: [3500, -469] }),
   ovRowSquare: row('#e2dccb', { ridge: [0.68, -0.73], dormers: 1 }),
   ovRowBogatan: row('#e0d9c6', { ridge: [0.98, 0.21] }), // 1925 to 1938
   // East of Brödragatan, 1980s: white, brown concrete tiles.
@@ -269,9 +272,6 @@ const HOUSES = {
     [2577, 413], [2543, 441], [2544, 449], [2547, 468], [2548, 476], [2551, 497], [2552, 505], [2730, 365], [2731, 372], [2700, 372], [2669, 376], [2701, 378], [2732, 378], [2669, 382],
     [2702, 384], [2733, 385], [2670, 388], [2702, 390], [2734, 391], [2671, 394], [2703, 395], [2672, 400],
   ],
-  ovRowStrip: [
-    [2759, 416], [2760, 423], [2760, 430], [2760, 449], [2760, 456], [2760, 462], [2761, 469], [2761, 475], [2761, 481], [2761, 488],
-  ],
   ovRowDormers: [
     [2718, 451], [2684, 455], [2719, 458], [2685, 460], [2720, 464], [2686, 465], [2686, 470], [2721, 471], [2687, 475], [2721, 477], [2688, 480], [2722, 483], [2688, 485], [2723, 490],
     [2689, 490], [2690, 495],
@@ -290,6 +290,15 @@ const HOUSES = {
   ovRowBand: [
     [2628, 516], [2595, 516], [2628, 522], [2595, 522], [2595, 528], [2628, 528], [2595, 534], [2628, 535], [2595, 540], [2628, 541], [2595, 547], [2628, 547], [2595, 553], [2628, 554],
     [2595, 559], [2628, 560],
+  ],
+  ovRowWest: [
+    [2756, 456], [2756, 462], [2757, 469], [2757, 475], [2757, 482], [2757, 488], [2755, 416], [2755, 423], [2755, 430],
+  ],
+  ovRowMid: [
+    [2756, 450], [2760, 449], [2760, 456], [2761, 462], [2761, 469], [2761, 475], [2761, 481], [2761, 488], [2759, 416], [2760, 423], [2760, 430],
+  ],
+  ovRowEast: [
+    [2764, 449], [2765, 456], [2765, 462], [2765, 468], [2765, 475], [2765, 481], [2766, 488], [2764, 416], [2764, 423], [2764, 430],
   ],
   ovRowSquare: [
     [2371, 494], [2376, 499], [2381, 505], [2386, 510],
