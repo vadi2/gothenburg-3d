@@ -33,6 +33,7 @@ import { onNewEdge } from '../landmarks/flood-wall.js';
 import { drawBank, drawTownWall, planMoat } from '../bridges/moat.js';
 import { byStep, drawCorner, EDGE, HOLE, inCorner, lampsAbove, outside } from '../bridges/moat-steps.js';
 import { buildShore } from '../bridges/shore.js';
+import { FENCE_ITEMS, atFence, booms, drawBoom, drawLedge } from '../bridges/dock-booms.js';
 import { drawEdges, onPierDeck, PARAPET, planEdges } from '../bridges/edges.js';
 import { drawBikeDeck, widenBikeDeck } from '../bridges/bike-deck.js';
 import { bandDepth, liftTowers, LIFT_HALF, nightLines, suspension, wedgePier } from '../bridges/great.js';
@@ -191,10 +192,14 @@ export default {
     const quaysFrom = structure.n; // from this quad on it is quays, no bridges
     drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts, stones);
     drawPlankDecks(structure, ground);
+    const dock = lowWater(ground(-2101, 380));
+    drawLedge(structure, ground, dock, dock - 0.45);
+    const boom = new Soup(THREE);
+    drawBoom(boom);
     const river = lowWater(ground(-1935, 440));
     drawSlipway(structure, ground, river, river - 0.45);
     ctx.addCollider(Float64Array.from(BEAM_RING), 'sunk'); // low: the camera sees over it
-    ctx.posts.push({ kind: 'fence', items: KERB_ITEMS, shade: [], parts: ({ half: [x, z] }) => [[-x, -z, x, z, 0.18]] });
+    for (const [items, r] of [[KERB_ITEMS, 0.18], [FENCE_ITEMS, 0.03]]) ctx.posts.push({ kind: 'fence', items, shade: [], parts: ({ half: [x, z] }) => [[-x, -z, x, z, r]] });
     drawEdges(shore, structure, chains, granitePosts, tubePosts, COPING, (x, z) => !!deckAt(x, z) || platforms.at(x, z) !== null || holeAt(x, z) !== null || byShed(x, z) || inCorner(x, z));
     const low = lowWater(ground(EDGE[0], EDGE[1] - 1));
     drawCorner(structure, ground, low, low - 0.45);
@@ -243,6 +248,7 @@ export default {
       addVasa(ctx, group, vasa.places);
     }
     if (lit) group.add(nightLines(ctx, lit.lit), redLamps(ctx, lit.red, 'Tower lamps'));
+    group.add(booms(THREE, boom.geometry(), stone, ground));
     group.add(...boulders(THREE, stones, stone, (COLUMN * 25) / 255));
     instances(ctx, group, 'quay-posts', new THREE.LatheGeometry([[0.17, 0], [0.155, 0.5], [0.15, 0.58], [0.11, 0.64], [0, 0.665]].map(([x, y]) => new THREE.Vector2(x, y)), 10), C.post, granitePosts, stone);
     instances(ctx, group, 'quay-tubes', new THREE.CylinderGeometry(0.03, 0.03, 0.76, 6).translate(0, 0.38, 0), C.iron, tubePosts);
@@ -353,12 +359,12 @@ const C = {
   ...RAIL_COLOURS, asphalt: '#4b4e53', paving: '#a8a194', cycle: '#5b5e63', red: '#6f4540', plaza: '#b9b0a0', setts: '#968b81', steel: '#3a3530', gap: '#0d0d0d', wood: '#7d7568', plank: '#c1ad8e',
   concrete: '#b4b3ac', pier: '#8b8a83', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', sage: '#717b72', moss: '#5b7353', line: '#d9d9d2', earth: '#566a35',
   pylon: '#a39b91', truss: '#88bbb6', cable: '#d3e4ea', hull: '#efe9da', // the two great bridges (../bridges/great.js)
-  post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', slip: '#84827e', worn: '#8d8a84', rust: '#7a4f3f', shade: '#1b231e', chain: '#26282a', rubble: '#6b6258', riprap: '#736e66', turf: '#6d7f43', // along the water (../bridges/edges.js)
+  post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', slip: '#84827e', worn: '#8d8a84', rust: '#7a4f3f', shade: '#1b231e', chain: '#26282a', alu: '#a3a5a3', buoy: '#d06e4c', faded: '#d8a48c', rubble: '#6b6258', riprap: '#736e66', turf: '#6d7f43', // along the water (../bridges/edges.js)
 };
 
 // Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
 const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8, EARTH = 9, TOWER = 10;
-const MADE_OF = { asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, rust: PAINT, chain: PAINT };
+const MADE_OF = { asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, rust: PAINT, chain: PAINT, alu: PAINT };
 
 // Photographed walls, coping stones, concrete, what the streets are paved with, and the banks (core/materials.js); "sort" in the shader is the place in this list.
 const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts', 'lawn', 'soil', 'rubble'];
@@ -1018,16 +1024,36 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (rim) { structure.strip(a, b, o, o - side * 0.3, rim, 'concrete'); structure.wall(a, b, o - side * 0.3, -0.05, rim, 'concrete'); }
       structure.strip(p, t, Math.max(o, e), Math.min(o, e), 0, k[2]);
     }
-    // The pale concrete under a deck of a river bridge ends with it where a lower one lies beside it: it would lie on that one's asphalt.
-    const onLower = (side, gap) => {
-      if (!major || gap === null) return false;
-      const o = side * (hw + 0.25), y = (a.y + b.y) / 2, n = deckAt((a.x + b.x) / 2 + a.nx * o, (a.z + b.z) / 2 + a.nz * o, y, d);
-      return !!n && covers(n) && y - n.y < 1 && n.y < y + top;
+    // The pale concrete under a deck of a river bridge ends where a lower one beside it begins: it would lie on that one's asphalt.
+    const upTo = (p, side, gap, w) => { // m from the middle, on this side
+      if (gap === null) return w;
+      const over = (o) => { const y = p.y + side * o * (p.tilt || 0), n = deckAt(p.x + p.nx * side * o, p.z + p.nz * side * o, y, d); return !!n && covers(n) && y - n.y < 1 && n.y < y + top; };
+      for (let o = hw, last = hw; ; last = o, o = Math.min(w, o + 0.2)) {
+        if (over(o)) { for (let k = 0, to = o; k < 4; k++) { const m = (last + to) / 2; if (over(m)) to = m; else last = m; } return last; }
+        if (o >= w) return w;
+      }
     };
     if (cut) for (const { a: p, b: e, free } of cut) for (const f of free) { // below it, out to whatever lies there
       const [r0, l0, r1, l1] = within(f, ...reach(q, hw, 0));
       if (l0 > r0 || l1 > r1) structure.slant(p, e, l0, r0, l1, r1, top, colour);
-    } else structure.strip(a, b, kerbL || footL || stepL || onLower(1, q.gapL) ? hw : q.l, kerbR || footR || stepR || onLower(-1, q.gapR) ? -hw : -q.r, top, rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour);
+    } else {
+      const l = kerbL || footL || stepL ? hw : q.l, r = kerbR || footR || stepR ? hw : q.r, c = rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour;
+      if (!major || (q.gapL === null && q.gapR === null)) structure.strip(a, b, l, -r, top, c);
+      else {
+        structure.strip(a, b, hw, -hw, top, c);
+        const at = (t) => (t === 0 ? a : t === 1 ? b : { ...mix(a, b, t), tilt: a.tilt + (b.tilt - a.tilt) * t });
+        for (const [side, gap, w] of [[1, q.gapL, l], [-1, q.gapR, r]]) if (w > hw) {
+          const ends = (step) => { const n = Math.max(1, Math.ceil((b.s - a.s) / step)); return Array.from({ length: n + 1 }, (_, k) => upTo(at(k / n), side, gap, w)); };
+          let to = ends(2); // most sides are clear of other decks
+          if (to.some((o) => o < w)) to = ends(0.5);
+          for (let k = 1, from = 0, n = to.length - 1; k <= n; k++) if (k === n || to[k] !== to[from] || to[k + 1] !== to[from]) {
+            const p = at(from / n), e = at(k / n), u = side * to[from], v = side * to[k], edge = side * hw;
+            if (to[from] > hw || to[k] > hw) structure.slant(p, e, Math.max(u, edge), Math.min(u, edge), Math.max(v, edge), Math.min(v, edge), top, c);
+            from = k;
+          }
+        }
+      }
+    }
     // Seen from below. Not below the filler beside another ramp: where that one is lower, it would lie on its asphalt.
     const under = (gap, w) => (d.land && gap !== null ? hw : w);
     if (d.land ? hangs(a, b) : a.h > 1 || b.h > 1) structure.strip(a, b, under(q.gapL, q.l), -under(q.gapR, q.r), -thick, body);
@@ -1337,7 +1363,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
         structure.quad(aox, ga, aoz, box, gb, boz, box, y, boz, aox, y, aoz, 'granite');
       }
       run += l / n;
-      if (e.p.harbour && run > 20) { run = 0; bollards.push(ax + e.nx * 0.2, flush ? y - 0.02 : y, az + e.nz * 0.2, 1); }
+      if (e.p.harbour && run > 20 && !atFence(ax, az)) { run = 0; bollards.push(ax + e.nx * 0.2, flush ? y - 0.02 : y, az + e.nz * 0.2, 1); }
     }
   }
 }
