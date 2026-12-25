@@ -1,8 +1,9 @@
-// Shapes for the edges of villa plots: a picket fence and a low wall of split granite. Each piece is one metre long along z, so that
+// Shapes for the edges of plots: a picket fence, an iron railing, and low walls of split granite and of smooth blocks. Each piece is one metre long along z, so that
 // the feature can stretch it a little; colours are multiplied with that of the instance.
 import { model, box } from '../features/street-models.js';
 import { pieces, without } from './plot-look.js';
 
+export const STEEL = [[0.3, 0.31, 0.3], [0.045, 0.075, 0.05]]; // galvanised, or in green plastic. Linear.
 export const PAINT = [[0.8, 0.8, 0.77], [0.8, 0.8, 0.77], [0.74, 0.73, 0.68], [0.24, 0.035, 0.025], [0.33, 0.31, 0.28], [0.1, 0.075, 0.055]]; // white, red, bare wood, tarred. Linear.
 
 const hash = (a, b) => { const v = Math.sin(a * 91.7 + b * 47.3) * 43758.5453; return v - Math.floor(v); };
@@ -18,6 +19,19 @@ export function picketFence(THREE) {
   }
   for (const [g] of parts) without(g, ['-y']);
   return pieces(THREE, model(THREE, parts), parts, (i) => -1 - i);
+}
+
+/** An iron railing: thin uprights between two rails, and a post at the start. */
+export function railing(THREE) {
+  const iron = '#1c1e1f', parts = [[box(THREE, 0.03, 0.035, 1, 0, 0.14, 0), iron], [box(THREE, 0.03, 0.035, 1, 0, 0.94, 0), iron], [box(THREE, 0.05, 1.1, 0.05, 0, 0.45, -0.475), iron]];
+  for (let i = 1; i < 8; i++) parts.push([without(box(THREE, 0.014, 0.8, 0.014, 0, 0.54, -0.475 + i / 8), ['y']), iron]);
+  return pieces(THREE, model(THREE, parts), parts, () => 0);
+}
+
+/** A low wall of smooth grey blocks, one a metre, under flat slabs that stand out a little. */
+export function smoothWall(THREE) {
+  const parts = [[without(box(THREE, 0.28, 0.58, 0.99, 0, 0.17, 0), ['y']), '#a3a19b'], [box(THREE, 0.36, 0.08, 0.994, 0, 0.5, 0), '#b4b2ac']];
+  return pieces(THREE, model(THREE, parts), parts, (i) => i + 1);
 }
 
 /** Three courses of rough stones, no two the same, with flat ones on top. */
@@ -45,6 +59,15 @@ export function stoneWall(THREE) {
 /** A plain wall of concrete or render under a flat cap, one metre high: for walls too high for stoneWall(). */
 export function plainWall(THREE) {
   const parts = [[without(box(THREE, 0.24, 1.2, 1, 0, 0.34, 0), ['y', 'z']), '#ffffff'], [without(box(THREE, 0.32, 0.06, 1, 0, 0.97, 0), ['z']), '#dcdcdc']];
+  return pieces(THREE, model(THREE, parts), parts, () => 0);
+}
+
+/** A fence of steel mesh, for what lies along a track, a school or a sports ground: posts, three rails and thin wires, a third higher than the pickets.
+ * Each piece is stretched to two metres. */
+export function steelFence(THREE, far = false) {
+  const parts = [[without(box(THREE, 0.05, 1.36, 0.025, 0, 0.62, -0.4875), ['-y']), '#c8c8c8']];
+  for (const y of far ? [0.08, 1.24] : [0.08, 0.66, 1.24]) parts.push([without(box(THREE, 0.03, 0.035, 1, 0, y, 0), ['z']), '#ffffff']);
+  for (let i = far ? 16 : 0; i < 16; i++) parts.push([without(box(THREE, 0.007, 1.16, 0.0035, 0, 0.66, -0.43 + i * 0.058), ['y']), '#e8e8e8']);
   return pieces(THREE, model(THREE, parts), parts, () => 0);
 }
 
