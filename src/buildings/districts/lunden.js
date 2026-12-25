@@ -3,6 +3,7 @@
 import { LAMELLA, LANDSHOVDING, MODERN } from '../styles.js';
 import { houseAt, settleHouses } from './settle.js';
 import { TOPS } from './lunden-tops.js';
+import { TOPS as BLOCKS } from './rantmastaregatan-tops.js';
 
 export const LOOKS = {
   // Karlagatan: yellow from the pavement to the eaves, over a low grey foot.
@@ -65,10 +66,11 @@ const HOUSES = [
   [2231, -717, 'lundenYellow'], [2218, -728, 'lundenYellow'], [2198, -720, 'lundenYellow'], [2181, -709, 'lundenYellow'],
 ];
 
-/** Sets look and height of the houses above, and what stands on the roofs round Kärralundsgatan. Returns how many were found. */
+/** Sets look and height of the houses above, and what stands on the roofs by Kärralundsgatan and Räntmästaregatan. Returns how many were found. */
 export function settle(buildings) {
   for (const b of buildings) {
-    const [x, y] = b.r[0], tops = x > 31500 && x < 33700 && y > 3900 && y < 5700 && houseAt(TOPS, b.r[0])?.[2];
+    const [x, y] = b.r[0], east = x > 31500 && x < 33700 && y > 3900 && y < 5700, west = x > 23500 && x < 25600 && y > 6300 && y < 7600;
+    const tops = (east || west) && houseAt(east ? TOPS : BLOCKS, b.r[0])?.[2];
     if (tops) { b.tops = tops; b.panes = ''; } // no other roof windows than those in the photo
     if (tops && houseAt([[3289, -449]], b.r[0])) b.rs = 'hipped';
   }
