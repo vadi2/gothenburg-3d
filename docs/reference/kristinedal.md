@@ -21,4 +21,4 @@ Houses: `pipeline/kristinedal.json` (put in by `pipeline/krokslatt_sheds.py`) an
 - Where in the walls the windows are. The slanting brackets are left out.
 
 ## Left as they were
-The older villas round the estate, the drives before the garages, and the streets, which are still the plain ones of `outskirts.js`.
+The older villas west of x 4784, the drives before the garages, and the streets, which are still the plain ones of `outskirts.js`.
