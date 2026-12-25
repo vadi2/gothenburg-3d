@@ -2,7 +2,9 @@
 // the lists still finds its house, and every house in them gets its panels in the game. And how houses and their steps stand on a slope. Without a browser, in a few seconds.
 // Usage: node tests/solar-panels.mjs
 import { readFileSync } from 'node:fs';
-import FLOORS from '../src/buildings/districts/floors-grimmered.js';
+import FLOORS_NORTH from '../src/buildings/districts/floors-grimmered.js';
+import FLOORS_SOUTH from '../src/buildings/districts/floors-grimmered-south.js';
+import FLOORS_WEST from '../src/buildings/districts/floors-grimmered-west.js';
 import { boxMiddle, houseAt } from '../src/buildings/districts/settle.js';
 import { gabledRoof, houseFrame } from '../src/buildings/gables.js';
 import { drawSolar, solarFields } from '../src/buildings/panels.js';
@@ -14,11 +16,13 @@ import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as NORTH } from '../src/buildings/districts/grimmered-solar.js';
 import { PANELS as SOUTH } from '../src/buildings/districts/grimmered-panels.js';
 import { PANELS as BRUNNSBO } from '../src/buildings/districts/brunnsbo.js';
+import { SOUTH_PANELS as SOUTHERNMOST } from '../src/buildings/districts/grimmered-south.js';
 import { PANELS as SKAR } from '../src/buildings/districts/skar-panels.js';
 import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
-const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN, ...BRUNNSBO];
+const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN, ...BRUNNSBO];
+const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST];
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js');
