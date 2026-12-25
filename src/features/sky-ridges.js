@@ -73,7 +73,7 @@ function* map(T, water, landuse, buildings) {
     g.fill('evenodd');
   };
   let n = 0;
-  for (const [list, colour] of [[landuse, (l) => COLORS[l.c]], [water, () => WATER], [buildings, (b, i) => ROOFS[i % ROOFS.length]]]) {
+  for (const [list, colour] of [[landuse, (l) => l.c === 'bare' ? '#93847c' : COLORS[l.c]], [water, () => WATER], [buildings, (b, i) => ROOFS[i % ROOFS.length]]]) {
     for (const [i, item] of list.entries()) {
       const c = item.r && colour(item, i);
       if (c) draw(item.r, c);
