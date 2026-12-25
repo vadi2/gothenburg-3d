@@ -52,6 +52,16 @@ city's scan where the 16 m grid is about a metre off: paths lie 0.22 m from the 
 moves by more than 0.3 m on about 1 km of 1029 where a path runs against it. A path up to 1 m beside a street lies at its height, one further off may
 lie higher or lower. `tests/street-tilt.mjs` counts it. Run the script again when paths move.
 
+### Under a street
+Until 25 December a cycle path ended at every underpass and began again behind it. `pipeline/underpasses.py` reads the floor off the city's laser scan (Höjdmodell 2022, CC0): the scan has the road on top, and the path in front of either
+mouth. 20 of the city's short tunnels for bikes and walkers are measured that way: `fl` in `roads.json`, the height of the floor at both ends in dm. `level_streets.py` digs the paths in front down to it, and `src/core/underpasses.js` cuts the
+tunnel out, 2.4 m high inside, with ways up of at most 15%; `src/features/tunnel-mouths.js` builds it as it builds the highways' tunnels. 16 of them can be ridden through: Klippan (-2573, 1144), Oscarsleden (-3307, 1914) and
+(-3460, 2068), Ullevigatan (1407, -16), Mejerigatan (2244, 2458), Boråsleden (2526, 2234), Lundbyleden (-707, -1349) and (-512, -1538), Munkebäcks Allé (3441, -1627), and smaller ones. `tests/underpasses.mjs` holds them to it.
+- Four are measured but not built, because a street lies in the way before the path has come up, or the path ends down there. At Sofierogatan (1854, 1583) the cause is the E6: in the game it lies about 1.5 m lower there than it has to for a path to fit under it.
+- The scan is not clear, or older than the underpass, at (-3672, -57), (-1961, 3664), (548, 3061), (-813, 2355), (1689, 2278), (-842, -1460), (-548, -1503), (2197, -2068), (1993, -2029), (3474, -1859) and (4204, -877), and for the
+  footways at (-1241, 1245), (2397, 843), (-3846, -709), (-1887, -1526) and (2231, -2312). There the path still ends.
+- No photo was compared: walls and portals are plain concrete everywhere, though some are tiled or painted.
+
 ### Beside a house
 OpenStreetMap draws a divided path as one line, often 1 to 2 m from the wall, and the city has measured only a part of the widths. Until 24 December the edge of a path lay
 inside a house for 2.8 km in the whole city. `pipeline/path_room.py` moves such a path between the wall and the kerb or track. 1.0 km is left, mostly
