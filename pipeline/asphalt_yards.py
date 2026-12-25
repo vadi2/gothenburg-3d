@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T51, T52, T54, T55, T56, T57, T64, T65, T66, T67, T68, T70, T73, T74);
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T51, T52, T54, T55, T56, T57, T61, T64, T65, T66, T67, T68, T70, T73, T74);
 those of gravel (T53, T64, T67) and cleared plots (T42) go to public/data/landuse.json.
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
@@ -591,6 +591,9 @@ YARDS = {
     "works yard behind the sports halls": [[(-1746.9, 3441.3), (-1745, 3438), (-1733.8, 3435.6), (-1723.8, 3435), (-1720.6, 3443.8), (-1718.8, 3452.5), (-1715, 3470), (-1713, 3482.5), (-1726.9, 3483.8), (-1722.5, 3500), (-1720, 3510), (-1733, 3510), (-1740, 3496), (-1740, 3481), (-1741, 3465), (-1745, 3455)]],
     "car park of the works yard": [[(-1775, 3419.4), (-1770, 3419), (-1758.8, 3427.5), (-1752.5, 3443.8), (-1751.3, 3453.8), (-1745, 3455), (-1745.6, 3460), (-1765, 3461.9), (-1763, 3456), (-1764.4, 3443.8), (-1770, 3437.5), (-1773, 3427.5)]],
     # Between the sports halls west of Slottsskogsvallen, and yards beside the long slab in Änggården (T61)
+    "before the garage with red tiles by the slabs, Änggården": [[(-1297.7, 3207), (-1289.6, 3206.5), (-1285.5, 3214.1), (-1293.7, 3217)]],
+    "between the villas on the slope and the lane south of them, Änggården": [[(-1222.3, 3282.5), (-1217.3, 3283.3), (-1209.2, 3284.5), (-1208.2, 3292.8), (-1225.9, 3291.5), (-1223.8, 3287.3)]],
+    "before the dark garage on Thorild Wulffsgatan": [[(-977.4, 2947.2), (-973.9, 2944.2), (-969.8, 2947.2), (-964.5, 2952.7), (-964.8, 2958.3), (-967.8, 2959.3)]],
     "round Frölundaborg": [[(-1890.7, 3225.7), (-1882.9, 3220), (-1872.9, 3220.7), (-1867.1, 3222.1), (-1850, 3230), (-1832.9, 3235.7), (-1817.1, 3241.4), (-1811.4, 3248.6), (-1800.7, 3261.4), (-1792.9, 3272.9), (-1781.4, 3287.1), (-1774.3, 3290.7),
         (-1758.6, 3295.4), (-1730, 3294.3), (-1707.9, 3291.4), (-1707.1, 3278.6), (-1704.3, 3250), (-1701.4, 3230), (-1694.3, 3220), (-1690, 3235.7), (-1694.3, 3255.7), (-1695, 3278.6), (-1694, 3300), (-1690, 3318.6), (-1698.6, 3314.3), (-1722, 3315),
         (-1751.4, 3316.4), (-1758.6, 3322.9), (-1762.1, 3337.1), (-1762.1, 3349.3), (-1765, 3351.4), (-1765, 3362.1), (-1750.7, 3413.6), (-1760, 3411.4), (-1777, 3353), (-1833.6, 3368), (-1833.6, 3352.9), (-1835.7, 3350.7), (-1845.7, 3350), (-1851.4, 3342),
