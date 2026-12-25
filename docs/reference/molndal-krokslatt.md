@@ -39,7 +39,7 @@ Outlines cut in `pipeline/blocks/molndal_edge.py`, lines good to about 1 m; the 
 - **Two works with roofs like saw-teeth** (`pipeline/blocks/krokslatt_teeth.py`, photo of 2021): the one at 2164, 3701 has three teeth with glass to the east on its eastern hall, a low part between its two halls; the one at 2223, 3738 one long lantern. *Seen*: outlines, which side is glass.
 
 ## Guessed
-- The two works: the low part 3.4 m, halls 7.5 m; the teeth begin at the edge of the hall's roof and rise about 1.3 m to the glass (in the table each height counts from the ground under that tooth, and the ground slopes).
+- The two works: the low part 3.4 m, halls 7.5 m; the teeth begin at the edge of the hall's roof and rise 0.7 to 1.4 m to the glass, by their width (in the table each height counts from the ground under that tooth, and the ground slopes).
 - That the annexe is 3.4 m high and the pale hall 4.6 m (from their shadows), and all walls of these two houses.
 - Heights of all these, compared with the shadows of the houses beside them: churches 4.8 and 5.4 m, school 7.5, saw-teeth 8.4, the strips on the towers 1.2. Walls of the churches and the school.
 - Height of the chimney (42 m, give or take 6), of the mill tower (28 m to the eaves, 34 to the top) and the stair tower (16 and 20 m), by comparing with the floors beside them in two photos.
