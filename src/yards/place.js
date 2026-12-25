@@ -21,6 +21,7 @@ import { placeThickets } from './thicket.js';
 import { placeCourtPlants } from './court-plants.js';
 import { placeAllotments } from './allotments.js';
 import { placeRocks } from './rocks.js';
+import { GARDEN_ROWS } from './karralund-gardens.js';
 import { layersOf } from '../core/spare-time.js';
 
 const TOWN = 1500;        // m from Gustaf Adolfs torg: closer in, yards are paved
@@ -125,6 +126,9 @@ export function* placeRows(ctx) {
   };
 
   const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { add, doors, post, onTrack: (x, z) => rails.at(x, z).some((r) => distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 4) });
+
+  const open = (x, z) => { const road = anyRoad(x, z, 5); return !ctx.blockedAt(x, z) && !(road && road.dist < (road.seg.width || 2) / 2 + 0.4); };
+  for (const [i, [x, z, dx, dz, len]] of GARDEN_ROWS.entries()) if ([-0.5, -0.25, 0, 0.25, 0.5].every((k) => [-0.45, 0, 0.45].every((o) => open(x + dx * k * len - dz * o, z + dz * k * len + dx * o)))) add(x, z, dx, dz, len, 'shrubs', 'bed', hash(x, z, 5), 0.6 + 0.3 * (i % 3) / 2);
 
   // Round the places to sit: a hedge or shrubs along the back, and often at one side.
   for (const p of ctx.sitting ?? []) {

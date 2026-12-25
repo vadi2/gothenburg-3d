@@ -1,5 +1,5 @@
 // What stands in the gardens of the new quarter in Kärralund: low walls round the higher places, stepping stones, rings of concrete, a trampoline let into the sand, tables with chairs.
-// Where: yards/karralund-gardens.js. The paving, sand and beds are laid by pitches.js, the shrubs planted by kalleback-site.js.
+// Where: yards/karralund-gardens.js. The paving, sand and beds are laid by pitches.js, the shrubs planted by yards/place.js.
 import * as THREE from 'three';
 import { box, model } from './street-models.js';
 import { table } from '../yards/garden-models.js';
@@ -27,11 +27,11 @@ export default {
       parts.push([box(THREE, 0.34, 0.1, 0.8, 0, 0, 0).rotateY(-Math.atan2(bz - az, bx - ax)).translate(x, ctx.heightAt(x, z), z), STONE]);
     }
     for (const [x, z, r] of RINGS) {
-      parts.push([new THREE.LatheGeometry([[r - 0.2, -0.4], [r - 0.2, 0.4], [r, 0.4], [r, -0.4]].map(([a, b]) => new THREE.Vector2(a, b)), 24).toNonIndexed().translate(x, ctx.heightAt(x, z), z), CONCRETE[0]]);
+      parts.push([new THREE.LatheGeometry([[r, -0.4], [r, 0.4], [r - 0.2, 0.4], [r - 0.2, -0.4]].map(([a, b]) => new THREE.Vector2(a, b)), 24).toNonIndexed().translate(x, ctx.heightAt(x, z), z), CONCRETE[0]]);
       solid(Array.from({ length: 8 }, (_, i) => [x + r * Math.cos(i * Math.PI / 4), z + r * Math.sin(i * Math.PI / 4)]).flat());
     }
-    const [mx, mz, turn] = MAT, my = ctx.heightAt(mx, mz);
-    parts.push([box(THREE, 2.1, 0.14, 2.1, 0, 0, 0).rotateY(turn).translate(mx, my, mz), RIM], [box(THREE, 1.6, 0.16, 1.6, 0, 0, 0).rotateY(turn).translate(mx, my, mz), RUBBER]);
+    const [mx, mz, turn] = MAT, my = Math.max(...[0, 1, 2, 3].map((i) => ctx.heightAt(mx + 1.4 * Math.cos(turn + (i + 0.5) * Math.PI / 2), mz + 1.4 * Math.sin(turn + (i + 0.5) * Math.PI / 2)))) - 0.2; // level, clear of the sand on its high side
+    parts.push([box(THREE, 2.1, 0.5, 2.1, 0, 0, 0).rotateY(turn).translate(mx, my, mz), RIM], [box(THREE, 1.6, 0.52, 1.6, 0, 0, 0).rotateY(turn).translate(mx, my, mz), RUBBER]);
 
     const mesh = new THREE.Mesh(model(THREE, parts), new THREE.MeshLambertMaterial({ vertexColors: true }));
     const chairs = new THREE.InstancedMesh(table(THREE), mesh.material, TABLES.length), at = new THREE.Object3D();
