@@ -7,7 +7,7 @@ Where: the areas construction, brownfield and greenfield of the landuse layer (O
 What: Ortofoto 2025 by Göteborgs Stad, CC0. Reddish and grey crushed stone differ there in hue; grass is green, or straw-coloured after the winter. Patches a few
 metres wide are evened out: they are machines, huts, cars and heaps. Asphalt that is left on a site looks like grey stone in the photo and becomes that.
 Goes into landuse.json as "bare", marked "yard": 4 for reddish and 5 for grey stone, and as "grass", marked 4; by these marks the next run finds and replaces it.
-Not in the districts of Team B (CLAUDE.md, "Two teams").
+Hillsides keep the rock and grass that terrain.js draws. Not in the districts of Team B (CLAUDE.md, "Two teams").
 """
 import json, pathlib, re, sys
 
@@ -18,7 +18,8 @@ from scipy import ndimage
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
-from inner_yards import CELL, GREEN, PAVEMENT, WIDE, WALKS, photo, ring, shape
+from inner_yards import CELL, GREEN, PAVEMENT, STEEP, WIDE, WALKS, photo, ring, shape
+from level_streets import heights
 
 SITES = {"construction", "brownfield", "greenfield"}
 SAYS_NOTHING = {"residential", "commercial", "retail", "industrial", "religious", "education", "university"} | SITES  # what a place is for, not what lies there
@@ -40,9 +41,14 @@ def districts():
             for name, flat in re.findall(r"\['([^']+)', \[([-\d.,\s]+)\]", text)]
 
 
-def team_b(p, outlines):
-    name = next((n for n, g in outlines if g.contains(p)), None)  # the smallest comes first in the file
-    return name in TEAM_B or name is None and p.y < SOUTH
+def team_b(outlines):
+    """Their ground as one shape. Of outlines in outlines the smallest counts, which comes first in the file."""
+    theirs, seen = shapely.Polygon(), shapely.Polygon()
+    for name, g in outlines:
+        if name in TEAM_B:
+            theirs = theirs.union(g.difference(seen))
+        seen = seen.union(g)
+    return theirs.union(shapely.box(-20000, -20000, 20000, SOUTH).difference(seen))
 
 
 def patch(raw, x0, y0, cols, rows):
@@ -58,8 +64,8 @@ def patch(raw, x0, y0, cols, rows):
     return out
 
 
-def kinds(raw, free):
-    """What lies on the ground `free`: [(grass, grey or reddish, polygon)], cut out of it along smooth lines."""
+def kinds(raw, free, height):
+    """What lies on the ground `free`: [(grass, grey or reddish, polygon)], cut out of it along smooth lines; nothing on hillsides."""
     x0, y0 = (int(v // 1) - 10 for v in free.bounds[:2])
     cols, rows = (int((v + 10 - o) / CELL) for v, o in zip(free.bounds[2:], (x0, y0)))
     im = Image.new("1", (cols, rows))
@@ -79,8 +85,11 @@ def kinds(raw, free):
         light = (red + green + blue) / 3 + 0.02
         return (red - blue) / light, (green - (red + blue) / 2) / light
     warm, green = hues(FINE)
+    x, y = np.meshgrid(x0 + (np.arange(0, cols, 8) + 0.5) * CELL, y0 + (rows - np.arange(0, rows, 8) - 0.5) * CELL)
+    steep = np.hypot(*np.gradient(height(np.c_[x.ravel(), y.ravel()]).reshape(x.shape), 8 * CELL)) > STEEP
+    steep = np.repeat(np.repeat(steep, 8, 0), 8, 1)[:rows, :cols]
     out, rest = [], free
-    for c, mask in (("grass", (green > GREEN) & (warm > 0) | (warm > STRAW)), ("grey", hues(COARSE)[0] < WARM)):  # green without red is water in a pit
+    for c, mask in (("steep", steep), ("grass", (green > GREEN) & (warm > 0) | (warm > STRAW)), ("grey", hues(COARSE)[0] < WARM)):  # green without red is water in a pit
         mask = ndimage.binary_opening(ndimage.binary_closing(mask, iterations=int(3 / CELL)) & on, iterations=int(4 / CELL))
         got = [g for g in traced(mask, x0, y0 + rows * CELL) if g.area >= 2 * LEAST]
         if got:
@@ -91,7 +100,7 @@ def kinds(raw, free):
                 piece = rest
             rest = rest.difference(piece)
             out.append((c, piece))
-    return out + [("reddish", rest)]
+    return [(c, g) for c, g in out if c != "steep"] + [("reddish", rest)]
 
 
 def traced(mask, x0, top):
@@ -107,9 +116,9 @@ def main(raw, data):
     load = lambda name: json.loads((data / f"{name}.json").read_text())
     land = load("landuse")
     kept = [o for o in land["landuse"] if o.get("yard") not in MARKS]
-    outlines = districts()
-    sites = [g for o in kept if o["c"] in SITES and not team_b((g := shape(o)).representative_point(), outlines)]
-    free = shapely.union_all(sites).buffer(0)
+    sites = [shape(o) for o in kept if o["c"] in SITES]
+    free = shapely.union_all(sites).difference(team_b(districts()))
+    height = heights(data)[1]
     near = lambda g: g.intersects(free)
     half = lambda s: (s["w"] / 10 if s.get("w") else WIDE.get(s.get("c"), 7)) / 2  # m, of a street
     cut = [g.buffer(0.3) for b in load("buildings")["buildings"] if near(g := shape(b))]
@@ -117,25 +126,25 @@ def main(raw, data):
     cut += [g.buffer(0.5) for w in load("water")["water"] if w.get("r") and near(g := shape(w))]
     cut += [g.buffer(0.3) for a in load("car-parks")["areas"] if near(g := shape({"r": a}))]
     for s in load("roads")["segments"]:
-        if len(s["p"]) < 4 or s.get("tu") or not near(g := shapely.LineString(ring(s["p"]))) or s["t"] == "water":
+        if len(s["p"]) < 4 or s.get("tu") or s["t"] == "water":
             continue
         walk = s["t"] == "road" and s["c"] in WALKS and not (s["c"] == "service" and s.get("n"))  # these are drawn on top of the ground
-        if not walk:
-            cut.append(g.buffer(half(s) + PAVEMENT if s["t"] == "road" else 2))
+        if not walk and near(g := shapely.LineString(ring(s["p"])).buffer(half(s) + PAVEMENT if s["t"] == "road" else 2)):
+            cut.append(g)
     free = free.difference(shapely.union_all(cut)).buffer(-0.5).buffer(0.5)
     new, area = [], {}
     dm = lambda c: [int(v) for v in np.round(np.asarray(c.coords)[:-1] * 10).ravel()]
     for whole in shapely.get_parts(free):
         if whole.area < LEAST:
             continue
-        for c, g in kinds(raw, whole):
+        for c, g in kinds(raw, whole, height):
             for p in shapely.get_parts(shapely.set_precision(g.simplify(0.3), 0.1)):
                 if p.geom_type != "Polygon" or p.buffer(-1).area < LEAST / 2:
                     continue
                 p = shapely.Polygon(p.exterior, [h for h in p.interiors if shapely.Polygon(h).area > 4])
                 new.append({"r": [dm(p.exterior), *(dm(h) for h in p.interiors)], "c": "grass" if c == "grass" else "bare", "yard": 5 if c == "grey" else 4})
                 area[c] = area.get(c, 0) + p.area / 1e4
-    print(f"{len(sites)} sites, {len(new)} pieces: " + ", ".join(f"{c} {v:.1f} ha" for c, v in area.items()))
+    print(f"{sum(near(g) for g in sites)} sites, {len(new)} pieces: " + ", ".join(f"{c} {v:.1f} ha" for c, v in area.items()))
     land["landuse"] = kept + new
     pack.write_layer(data / "landuse.json", land)
 

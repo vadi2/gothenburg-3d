@@ -178,7 +178,7 @@ def main(raw, data):
     streets = drawn([g.buffer(half(s) + PAVEMENT) for s, g in segments if not walk(s)])
     # What the map has mapped stays; only areas that say what a place is for, not what lies there, may hold yards.
     blank = {"residential", "commercial", "retail", "religious", "education", "university"}
-    known = lambda *but: drawn([shape(o).buffer(0.3) for o in kept if o["c"] not in blank and o["c"] not in but and shape(o).intersects(region)]
+    known = lambda *but: drawn([shape(o).buffer(0.3) for o in kept if o.get("yard", 0) < 4 and o["c"] not in blank and o["c"] not in but and shape(o).intersects(region)]
                                + [g.buffer(0.3) for a in load("car-parks")["areas"] if (g := shape({"r": a})).intersects(region)]
                                + [g.buffer(0.5) for w in load("water")["water"] if w.get("r") and (g := shape(w)).intersects(region)])
     mapped = known()
