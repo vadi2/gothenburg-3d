@@ -9,7 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { streetIndex, along, bareSide, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
-import { streetY } from '../core/street-height.js';
+import { streetY, thingY } from '../core/street-height.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
@@ -991,7 +991,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
         if (d > VIEW) continue;
         k.near.push(it);
         if (d < k.from || d >= k.to) continue;
-        o3.position.set(it.x, ctx.heightAt(it.x, it.z) + (ctx.platformAt?.(it.x, it.z) || 0), it.z);
+        o3.position.set(it.x, thingY(ctx, it.x, it.z) + (ctx.platformAt?.(it.x, it.z) || 0), it.z);
         o3.rotation.set(0, it.rot, it.lean || 0);
         o3.scale.setScalar(it.size || 1);
         o3.updateMatrix();
@@ -1013,7 +1013,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
       const t = (clock + s.phase) % 24;
       const [y, c] = t < 9 ? [2.55, GREEN] : t < 11 ? [2.83, AMBER] : t < 23 ? [3.11, RED] : [2.83, AMBER];
       const fx = Math.sin(s.rot), fz = Math.cos(s.rot);
-      o3.position.set(s.x + fx * 0.175, ctx.heightAt(s.x, s.z) + y, s.z + fz * 0.175);
+      o3.position.set(s.x + fx * 0.175, thingY(ctx, s.x, s.z) + y, s.z + fz * 0.175);
       o3.rotation.set(0, s.rot, 0);
       o3.updateMatrix();
       lit.setMatrixAt(n, o3.matrix);
@@ -1024,7 +1024,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
     if (lit.instanceColor) lit.instanceColor.needsUpdate = true;
     for (const what in figures) figures[what].count = 0;
     for (const k of crossKinds) for (const s of k.near) {
-      const green = mayCross(clock, s.phase), ground = ctx.heightAt(s.x, s.z);
+      const green = mayCross(clock, s.phase), ground = thingY(ctx, s.x, s.z);
       lampsOf(s, green, (what, x, y, z) => {
         const m = figures[what];
         o3.position.set(x, ground + y, z);

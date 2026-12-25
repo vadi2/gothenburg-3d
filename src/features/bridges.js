@@ -1010,16 +1010,28 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (rim) { structure.strip(a, b, o, o - side * 0.3, rim, 'concrete'); structure.wall(a, b, o - side * 0.3, -0.05, rim, 'concrete'); }
       structure.strip(p, t, Math.max(o, e), Math.min(o, e), 0, k[2]);
     }
-    // The pale concrete under a deck of a river bridge ends with it where a lower one lies beside it: it would lie on that one's asphalt.
-    const onLower = (side, gap) => {
-      if (!major || gap === null) return false;
-      const o = side * (hw + 0.25), y = (a.y + b.y) / 2, n = deckAt((a.x + b.x) / 2 + a.nx * o, (a.z + b.z) / 2 + a.nz * o, y, d);
-      return !!n && covers(n) && y - n.y < 1 && n.y < y + top;
+    // The pale concrete under a deck of a river bridge ends where a lower one beside it begins: it would lie on that one's asphalt.
+    const upTo = (p, side, gap, w) => { // m from the middle, on this side
+      if (!major || gap === null) return w;
+      const over = (o) => { const y = p.y + side * o * (p.tilt || 0), n = deckAt(p.x + p.nx * side * o, p.z + p.nz * side * o, y, d); return !!n && covers(n) && y - n.y < 1 && n.y < y + top; };
+      for (let o = hw, last = hw; ; last = o, o = Math.min(w, o + 0.2)) {
+        if (over(o)) { for (let k = 0, to = o; k < 4; k++) { const m = (last + to) / 2; if (over(m)) to = m; else last = m; } return last; }
+        if (o >= w) return w;
+      }
     };
     if (cut) for (const { a: p, b: e, free } of cut) for (const f of free) { // below it, out to whatever lies there
       const [r0, l0, r1, l1] = within(f, ...reach(q, hw, 0));
       if (l0 > r0 || l1 > r1) structure.slant(p, e, l0, r0, l1, r1, top, colour);
-    } else structure.strip(a, b, kerbL || footL || stepL || onLower(1, q.gapL) ? hw : q.l, kerbR || footR || stepR || onLower(-1, q.gapR) ? -hw : -q.r, top, rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour);
+    } else {
+      const l = kerbL || footL || stepL ? hw : q.l, r = kerbR || footR || stepR ? hw : q.r, c = rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour;
+      const [la, lb, ra, rb] = [upTo(a, 1, q.gapL, l), upTo(b, 1, q.gapL, l), upTo(a, -1, q.gapR, r), upTo(b, -1, q.gapR, r)];
+      if (la === lb && ra === rb) structure.strip(a, b, la, -ra, top, c);
+      else {
+        structure.strip(a, b, hw, -hw, top, c);
+        structure.slant(a, b, la, hw, lb, hw, top, c);
+        structure.slant(a, b, -hw, -ra, -hw, -rb, top, c);
+      }
+    }
     // Seen from below. Not below the filler beside another ramp: where that one is lower, it would lie on its asphalt.
     const under = (gap, w) => (d.land && gap !== null ? hw : w);
     if (d.land ? hangs(a, b) : a.h > 1 || b.h > 1) structure.strip(a, b, under(q.gapL, q.l), -under(q.gapR, q.r), -thick, body);
