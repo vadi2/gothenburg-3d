@@ -1,4 +1,4 @@
-// The yards of Skårsskolan and of the two nurseries beside it (T54), after the city's aerial photo of 2025, to about half a metre: rubber, artificial grass, gravel and sand, and what stands on them.
+// The yards of Skårsskolan and of the two nurseries beside it, and the playground at 2485, 2330 (T54), after the city's aerial photo of 2025, to about half a metre: rubber, artificial grass, gravel and sand, and what stands on them.
 // Where each thing stands is seen; from above it is often a guess which sort it is. See docs/reference/skar.md.
 
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. */

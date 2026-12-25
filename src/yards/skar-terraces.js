@@ -1,5 +1,6 @@
 // The three courts between the terraces at 2374, 1108; 2417, 1054 and 2427, 1094 in Skår (T54): paving from door to door and beds in edges of stone.
 // Outlines of the beds: the city's survey, the same as their edges in plot-edges.json; paving: its aerial photo of 2025. See docs/reference/skar.md.
+// At the end: paving and decks behind single homes of three other rows.
 export const TERRACE_BEDS = [
   [[2366.2, 1099.3], [2370.6, 1098.2], [2371.2, 1100.6], [2364.8, 1102.3]], [[2366.2, 1080.6], [2367.4, 1085.8], [2366.4, 1086.1], [2365.2, 1080.8]], [[2368.9, 1091.3], [2370.3, 1096.5], [2369.3, 1096.7], [2367.9, 1091.6]],
   [[2369, 1118.2], [2375.2, 1116.6], [2375.9, 1119], [2368.4, 1121]], [[2369.7, 1079.8], [2370.8, 1084.9], [2369.8, 1085.1], [2368.7, 1080]], [[2371.7, 1077.5], [2368.3, 1078.3], [2367.8, 1075.9], [2374, 1074.2]],

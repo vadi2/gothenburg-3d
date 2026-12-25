@@ -51,3 +51,5 @@ One height each on the map; the survey has several. Metres above the sea; in the
 - **Measured:** outline of the top roof with its bays, 82 by 14 m with the balconies; top of the roof 13.6 m over the ground at the garages, which lies a metre lower than that behind the house; the three stairs, 28 m apart.
 - **Seen or written:** three decks on two rows of pillars, eighteen wooden houses, two on each landing; stairs open to the east and a way in under each (the way through to the back is shut in the game: the landing lies close over the rising ground there); an unbroken white parapet with a thin rail; screens of corrugated grey sheet; dark boards and garage doors below; houses in black, yellow, red, white.
 - **Guessed:** height of each deck (3.3 m between them, evenly divided), the plan of the houses on the two lower decks, which house has which colour (brown, grey and green are not in the photos), the windows, everything on the east side but the stairs.
+
+The long hall at 2475, 2826, photo of 2025: eight lanterns with a ridge in two lines, two stair houses and a box of red sheet, a raised part in the west. Place and size are seen, heights are guesses.

@@ -60,7 +60,7 @@ export const LOOKS = {
   parkWorkshopRibs: { ...WORKSHOP_GREY, works: RIBS },
   parkLantern: tooth('#646a6d', [1281, -4072]),
   // The estate of the 1960s: slabs with bands of white balconies, towers with pink fields between white ones and end walls of yellow-brown brick.
-  parkBand: { style: LAMELLA, walls: ['#b98e60'], brick: 1, roof: 'hipped', pitch: 0.36, sheet: '#4c4e51', plain: 1, gable: '#b98e60', bands: { col: '#dddbcf', from: 0.02, to: 0.36, fronts: 1 }, boxes: { col: '#7d929f', at: [0.52], wide: 14, sill: 0.9, to: [-0.27, -0.96] } }, // one wide raised piece of blue-grey sheet
+  parkBand: { style: LAMELLA, walls: ['#b98e60'], brick: 1, roof: 'hipped', pitch: 0.36, sheet: '#4c4e51', plain: 1, gable: '#b98e60', bands: { col: '#dddbcf', from: 0.02, to: 0.36, fronts: 1 }, boxes: { col: '#7d929f', at: [0.52], wide: 11, sill: 0.7, to: [-0.27, -0.96] } }, // one raised piece of blue-grey sheet, 14 m long (`wide` counts windows of 1.3 m)
   parkPoint: { style: LAMELLA, walls: ['#dcd9cb'], roof: 'flat', felt: '#858b8e', cap: '#dcdcd6', board: 0.5, plain: 1, gable: '#b48b62', ends: 0.45, fields: { col: '#c99c8d', at: [[0.02, 0.32], [0.61, 0.87]] } },
   parkHipped: { style: LAMELLA, walls: ['#b8a078'], brick: 1, roof: 'hipped', tiles: 1, pitch: 0.36, sheet: '#686e71', balcony: { cols: ['#e2e0d2'], every: 3, min: 9 } },
   parkNursery: { style: LAMELLA, walls: ['#b8a078'], brick: 1, roof: 'hipped', pitch: 0.4, felt: '#8a7a6c', tiles: 1, plain: 1 },
@@ -111,7 +111,7 @@ const point = ([x, z, panels]) => {
 // Middle of each house on the map (x east, z south, metres), its look, and its height in decimetres where the map only guesses it (1: is wrong on the map).
 const HOUSES = [
   // The long house at Baldersgatan: five towers of brick with their wings, white stretches between them.
-  [2111, 3349, 'parkTower', 180], [2121, 3376, 'parkTower', 180], [2131, 3403, 'parkTower', 180], 
+  [2111, 3349, 'parkTower', 180], [2121, 3376, 'parkTower', 180], [2131, 3403, 'parkTower', 180],
   [2140, 3430, 'parkTower', 180], [2150, 3456, 'parkTower', 180], [2107, 3341, 'parkWhite', 155], [2115, 3364, 'parkWhite', 155],
   [2125, 3390, 'parkWhite', 155], [2134, 3418, 'parkWhite', 155], [2144, 3443, 'parkWhite', 155], [2152, 3465, 'parkWhite', 155],
   // The block south of Krokslätts Parkgata, from the red corner house round by the north, and the block north of Sörgårdsgatan.

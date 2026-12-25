@@ -3,10 +3,11 @@
 import { LOOKS as ORGRYTE } from './orgryte.js';
 import { LOOKS as RANGEL } from './rangeltorp.js';
 import { LOOKS as SKAR } from './skar.js';
+import { LOOKS as NORTH } from './skar-north.js';
 import { LOOKS as BARE } from './skar-roofs.js';
 import { houseAt } from './settle.js';
 
-export const LOOKS = Object.fromEntries(Object.entries({ ...ORGRYTE, ...RANGEL, ...SKAR, ...BARE }).filter(([, l]) => l.tiles).map(([name, l]) => [`${name}Clay`, { ...l, clay: [0.8, 1.45] }]));
+export const LOOKS = Object.fromEntries(Object.entries({ ...ORGRYTE, ...RANGEL, ...SKAR, ...NORTH, ...BARE }).filter(([, l]) => l.tiles).map(([name, l]) => [`${name}Clay`, { ...l, clay: [0.8, 1.45] }]));
 
 // [x, z of the middle]
 const ORANGE = [

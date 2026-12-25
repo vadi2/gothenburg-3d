@@ -17,3 +17,5 @@ Kallebäck, photo of 2025: the five low slabs (2771 to 2919, 2771 to 2808) are t
 hipped roofs, the middle one further north, with dormers to the north (seven seen; those near the ends moved in by a few metres to where the roof is high enough) (`pipeline/blocks/kalleback_slabs.py`). The house at 3652, 2328 has two gables across its ridge.
 
 The square at 2487, 4012: the map has it as a public square, so the game laid pale stone there. On the photo it is beige grit or paving, as dark as the road beside it.
+
+The three brick slabs of the estate (`parkBand`): on the south slope of each roof one raised piece of blue-grey sheet, 14 m long. Its height is a guess, just under the ridge.
