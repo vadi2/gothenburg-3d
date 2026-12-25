@@ -7,6 +7,7 @@ import { ROOFS } from './grimmered-roofs.js';
 import { EDGE } from './grimmered-edge.js';
 import { WEST } from './grimmered-west.js';
 import { LOOKS as TERRACE_LOOKS, NAMED as TERRACES, DECKS } from './grimmered-terraces.js';
+import { PANELS } from './grimmered-panels.js';
 import { CLOSED } from './rows.js';
 import { settleHouses } from './settle.js';
 import { LAMELLA, STONE, WOOD, PLAIN } from '../styles.js';
@@ -138,6 +139,7 @@ export function settle(buildings, chance) {
   const roofs = new Map(ROOFS.map(([x, z, text]) => [`${x},${z}`, text]));
   const edge = new Map([...EDGE, ...WEST].map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
   const decks = new Map(DECKS.map(([x, z, colour]) => [`${x},${z}`, colour]));
+  const panels = new Map(PANELS.map(([x, z, fields]) => [`${x},${z}`, fields]));
   const homes = [], garages = [];
   for (const b of buildings) {
     if (ROOMY.test(b.look) && b.r[0][1] < -36500) b.room = ROOM;
@@ -154,6 +156,7 @@ export function settle(buildings, chance) {
     b.gables = seen?.roof ?? readAt(roofs, x, z) ?? (beyond(x, z) && r.length > 8 && b.ro === 'pitched' ? 'W' : undefined);
     b.attic = 1;
     if (z > 3650 || beyond(x, z) && x < -4000) b.room = ROOM;
+    b.solar = readAt(panels, x, z);
     let k = seen?.wall ?? readAt(colours, x, z) ?? (beyond(x, z) ? 'unseen' : 'white');
     const j = chance(b);
     if (k === 'unseen') k = j < 0.72 ? 'white' : j < 0.83 ? 'cream' : j < 0.88 ? 'yellow' : j < 0.94 ? 'red' : 'grey'; // about as many of each as among the others; no brick, and grey for the rarer ones
