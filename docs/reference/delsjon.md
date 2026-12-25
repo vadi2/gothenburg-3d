@@ -1,6 +1,6 @@
 # From the camping ground to Delsjön (beyond the map's old eastern edge)
 
-x 3759 to 4640, z 200 to 1945. One can ride here, and until 25 December every house was one of the plain boxes of `outskirts.js`, many of them missing.
+x 3759 to 4640, z 200 to 2500. One can ride here, and until 25 December every house was one of the plain boxes of `outskirts.js`, many of them missing.
 Houses: `pipeline/beyond_edge.py houses|roofs data-raw public/data southeast` (`split_blocks.py` between the two), then `pipeline/krokslatt_sheds.py public/data delsjon.json`.
 Looks: `src/buildings/districts/delsjon.js`. The strip north of z 200 is in `kalltorp.md` and `torpa.md`.
 
@@ -10,7 +10,7 @@ Looks: `src/buildings/districts/delsjon.js`. The strip north of z 200 is in `kal
 - **The riding ground** (4550 to 4640, z 700 to 960): huts and two club houses.
 - **A yard with stores** in the wood (4520 to 4580, z 1000 to 1085), one hall white.
 - **The allotments** (3960 to 4310, z 995 to 1265): some 190 cottages and sheds, a club house at (4107, 1036): two gabled parts, the northern one under a redder roof. Reddish gravel paths between the rows.
-- **The café in the wood** (3852 to 3912, z 1842 to 1876): two houses, one under reddish tiles, one under grey-green sheet, and two sheds. Tables on three gravel terraces, about thirty on the photo: `src/yards/delsjon-cafe.js`. Its hedges and fences are in the city's survey.
+- **The café in the wood** (3852 to 3912, z 1842 to 1876): two houses, one under reddish tiles, one under grey-green sheet, and two sheds. Tables on three gravel terraces, about thirty on the photo, 26 here: `src/yards/delsjon-cafe.js`. Its hedges and fences are in the city's survey.
 - **By the lake** (3860 to 4230, z 1370 to 1945): a large hall, houses by the old basins, three villas, boat houses.
 
 ## Read off data
@@ -21,9 +21,9 @@ Looks: `src/buildings/districts/delsjon.js`. The strip north of z 200 is in `kal
 - **Shape of the roof**: by eye: gables nearly everywhere, flat only on the sports centre and the wing at (3831, 450).
 - **Asphalt and gravel**: car parks at Skatås, the lanes, pitches and bays of the camping ground east of x 3759, the depot at (4078, 475), the yard of the stores, and round the boat house: off the same photo,
   `YARDS` and `GRAVEL` in `pipeline/asphalt_yards.py`. No tree grows on them: asphalt is known to `outskirts.js`, the gravel is in `src/yards/outskirts-clear.js`.
-- **Reddish gravel**: the paths, the club house's yard and the southern car park of the allotments, three yards at Skatås: off the same photo, in `src/yards/delsjon-ground.js`, drawn by `pitches.js`.
-
+- **Reddish gravel**: the paths, the club house's yard and the southern car park of the allotments, three yards at Skatås, and round the café in the wood: off the same photo, in `src/yards/delsjon-ground.js`, drawn by `pitches.js`.
 - **The last villa in the south** (3780, 2453): eaves 5.1 m by the survey, which the shadow on the photo bears out; a steep, narrow roof, and in the south-west a low part with a terrace on it, its height a guess.
+- **Where the ground floors stand** on the slopes: the city's survey, 15 houses, `pipeline/house_floors.py`.
 
 ## Guesses
 - **All walls**: colour and material. No free photo from the street was found. The huts are red or brown boards with white corners, the cottages in the colours the game gives to wooden houses.
