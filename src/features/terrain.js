@@ -236,6 +236,12 @@ const int G_LAWN = 0, G_WOOD = 1, G_ROCK = 2, G_GRAVEL = 3, G_ASPHALT = 4, G_SLA
 int groundPhoto = G_LAWN;       // which photo
 float groundPhotoOn = 1.0;    // how strongly; 0 on paint and setts
 vec2 groundPhotoAt;           // where in it, m, turned along the streets like the yards
+// Seen from above the pattern of the ground would be drawn out on a steep side, up to three times. So where it is steeper than some 37 degrees, it lies on one of
+// eight planes that lean 53 degrees, whichever fits best, and is unrolled from there. unrollWay: the way down that plane, 0 on ordinary ground.
+vec2 unrollWay = vec2(0.0);
+vec2 unrolled(vec2 at, float y) { return at - unrollWay * (0.4 * dot(at, unrollWay) + 0.8 * y); }
+/** A direction in the pattern as one in the world. */
+vec3 rolledBack(vec2 way) { return vec3(way.x, 0.0, way.y) - dot(way, unrollWay) * vec3(0.4 * unrollWay.x, 0.8, 0.4 * unrollWay.y); }
 vec2 alongStreets(vec2 p) { return vec2(p.x * 0.88 - p.y * 0.475, p.x * 0.475 + p.y * 0.88); }
 /** The fine grain that stands in for the photo until it is there. */
 float drawnGrain(vec2 p, vec2 px, vec2 py) { return photoOn < 1.0 ? (textureGrad(groundNoise, p * 0.9, px * 0.9, py * 0.9).r - 0.5) * (1.0 - photoOn) : 0.0; }
@@ -291,7 +297,7 @@ vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float
   }
   c *= 1.0 - 0.32 * smoothstep(0.12, 0.35, -mid.g - near.g * 0.3); // damp hollows
   c *= 1.0 - 0.3 * rut;
-  c *= mix(vec3(1.0), vec3(1.13, 0.85, 0.72), 1.0 - smoothstep(34.0, 60.0, length(p - vec2(-3933.0, 2012.0)) + mid.r * 25.0)); // red-brown gravel at Röda Sten
+  c *= mix(vec3(1.0), vec3(1.13, 0.85, 0.72), 1.0 - smoothstep(34.0, 60.0, length(vGround.xz - vec2(-3933.0, 2012.0)) + mid.r * 25.0)); // red-brown gravel at Röda Sten
   vec3 weed = mix(vec3(0.24, 0.215, 0.12), vec3(0.165, 0.205, 0.082), smoothstep(0.08, 0.24, green)) * (1.0 + near.r * 0.8 + grit * 0.4);
   float weeds = smoothstep(0.02, 0.16, green);
   if (weeds > 0.5 && groundPhoto == G_SOIL) groundPhoto = G_LAWN;
@@ -459,28 +465,38 @@ export function groundSurface(ctx, material, wild) {
     Object.assign(s.uniforms, woodsUniforms(THREE));
     if (wild) Object.assign(s.uniforms, beyondUniforms(THREE));
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;${wild ? '\nattribute vec2 paved; varying float vOpen;' : ''}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGround = vec4(position.x, normal.y, position.z, ${wild ? 'paved.x' : `clamp(position.y / ${HILL.toFixed(1)}, 0.0, 1.0)`});${wild ? '\nvOpen = paved.y;' : ''}`);
+      .replace('#include <common>', `#include <common>\nvarying vec4 vGround; varying vec4 vSide;${wild ? '\nattribute vec2 paved; varying float vOpen;' : ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvSide = vec4(normal, position.y); vGround = vec4(position.x, normal.y, position.z, ${wild ? 'paved.x' : `clamp(position.y / ${HILL.toFixed(1)}, 0.0, 1.0)`});${wild ? '\nvOpen = paved.y;' : ''}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec4 vGround;\nuniform sampler2D groundNoise;\n${photo.glsl}${LAID}${ROCK}${FOREST}${wild ? `varying float vOpen;\nuniform sampler2D beyondMap; uniform vec4 beyondArea;${INDUSTRIAL}${PAVING}` : ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec4 vGround; varying vec4 vSide; // the normal, and the height (turf.js has its own y in vGround, which is not the slope)\nuniform sampler2D groundNoise;\n${photo.glsl}${LAID}${ROCK}${FOREST}${wild ? `varying float vOpen;\nuniform sampler2D beyondMap; uniform vec4 beyondArea;${INDUSTRIAL}${PAVING}` : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec2 rockTilt = vec2(0.0); float soaks = 0.0;
       Photo skin = PHOTO_NONE;
       {
-        vec2 p = vGround.xz, px = dFdx(p), py = dFdy(p);
-        groundPhotoAt = alongStreets(p);
+        vec2 above = vGround.xz, p = above, px = dFdx(p), py = dFdy(p);
+        float ux = dFdx(vSide.w), uy = dFdy(vSide.w);
         // Tiles of 5 and 37 m, turned against each other, and slow waves so that no repeat shows from the air.
+        const mat2 turned = 0.027 * mat2(0.8, 0.6, -0.6, 0.8);
         vec3 near = texture2D(groundNoise, p * 0.19).rgb - 0.5;
-        vec3 mid = texture2D(groundNoise, vec2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8) * 0.027).rgb - 0.5;
-        float wide = sin(p.x * 0.031 + 2.0 * sin(p.y * 0.017)) * sin(p.y * 0.027 + 2.0 * sin(p.x * 0.013)) * 0.3;
+        vec3 mid = texture2D(groundNoise, turned * p).rgb - 0.5;
+        if (vSide.y + 0.1 * near.g < 0.8) { // its soft blotches make the seams wavy, here and between two planes; the grain in r would mix both sides
+          vec2 down = vSide.xz + 0.15 * vec2(near.g, mid.g), size = abs(down); // to the nearest of the eight directions
+          unrollWay = min(size.x, size.y) > 0.414 * max(size.x, size.y) ? 0.7071 * sign(down) : size.x > size.y ? vec2(sign(down.x), 0.0) : vec2(0.0, sign(down.y));
+          p = unrolled(p, vSide.w); px = unrolled(px, ux); py = unrolled(py, uy);
+          float level = log2(${NOISE_SIZE}.0 * max(length(px), length(py))); // of a tile of 1 m; textureGrad took 20% longer
+          near = textureLod(groundNoise, p * 0.19, level + log2(0.19)).rgb - 0.5;
+          mid = textureLod(groundNoise, turned * p, level + log2(0.027)).rgb - 0.5;
+        }
+        groundPhotoAt = alongStreets(p);
+        float wide = sin(above.x * 0.031 + 2.0 * sin(above.y * 0.017)) * sin(above.y * 0.027 + 2.0 * sin(above.x * 0.013)) * 0.3;
         vec3 base = diffuseColor.rgb;
         // Mapped rock: bare in the middle, with grass in its hollows, and a ragged edge.
-        vec3 mapped = texture2D(woodsMap, (p - woodsArea.xy) * woodsArea.zw).rgb;
+        vec3 mapped = texture2D(woodsMap, (above - woodsArea.xy) * woodsArea.zw).rgb;
         float outcrop = mapped.g > 0.0 ? mapped.g * 0.8 - mid.g * 1.5 - wide * 0.45 - near.g * 0.5 - near.r * 0.15 : 0.0;
         float thin = smoothstep(0.12, 0.42, outcrop); // little soil: the grass around the rock dries out
         outcrop = smoothstep(0.42, 0.54, outcrop);
         ${wild ? `// Outside the play area a map has streets, woods and lakes; industrial land there gets the same ground as in the city.
-        vec2 there = (p - beyondArea.xy) * beyondArea.zw;
+        vec2 there = (above - beyondArea.xy) * beyondArea.zw;
         vec4 other = texture2D(beyondMap, there);
         float lots = other.a > 0.3 ? industrial(there) * (1.0 - smoothstep(0.6, 2.0, max(length(px), length(py)))) : 0.0; // from afar the plain colour will do
         other.a *= 1.0 - smoothstep(0.3, 0.6, lots);
@@ -545,8 +561,8 @@ export function groundSurface(ctx, material, wild) {
         ${wild ? 'diffuseColor.rgb = mix(diffuseColor.rgb, other.rgb * (1.0 + near.r * 0.5 + mid.g * 0.4), other.a);' : ''}
       }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      normal = normalize(normal - (viewMatrix * vec4(rockTilt.x, 0.0, rockTilt.y, 0.0)).xyz);
-      normal = photoBend(normal, mat3(viewMatrix) * vec3(0.88, 0.0, -0.475), mat3(viewMatrix) * vec3(0.475, 0.0, 0.88), skin.tilt);`)
+      normal = normalize(normal - mat3(viewMatrix) * rolledBack(rockTilt));
+      normal = photoBend(normal, mat3(viewMatrix) * rolledBack(vec2(0.88, -0.475)), mat3(viewMatrix) * rolledBack(vec2(0.475, 0.88)), skin.tilt);`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= skin.occlusion;')
       // The light is done. In rain, sky-wet.js lets what is clearly green soak it up: so do dry grass, leaves and moss.
       .replace('#include <opaque_fragment>', 'diffuseColor.g += 0.1 * soaks;\n#include <opaque_fragment>');
