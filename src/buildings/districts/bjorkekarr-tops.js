@@ -1,4 +1,4 @@
-// Björkekärr: where a few houses have their doors, and what stands on the roofs of three blocks of flats and the terraces: dormers under red sheet, chimneys, roof windows (T67).
+// Björkekärr: where a few houses have their doors, and what stands on the roofs of three blocks of flats and the terraces, and on the red offices in Torpa: dormers under red sheet, chimneys, roof windows (T67).
 // The roofs are read by eye off the city's aerial photo of 2025, to about half a metre, less how far the roofs lean in it. Heights are guesses.
 // Each row: middle of the house, then its rows for ../slope-works.js.
 import { houseAt } from './settle.js';
@@ -22,6 +22,13 @@ const TOPS = [
   [3944, -1137, [
     { kind: 'box', w: 2.6, d: 2.8, col: RED, at: [3950.6, -1151.0, 3943.4, -1139.8, 3940.4, -1135.0, 3933.6, -1124.6, 3947.4, -1137.2, 3944.6, -1132.8] },
     { kind: 'stack', w: 0.9, d: 0.9, col: BRICK, at: [3948.8, -1144.4, 3938.0, -1126.8] },
+  ]],
+  // The red offices at the main street: a stair hall on the slope to the street, a rendered chimney behind it, one of brick at each end, solar panels.
+  [2498, -1930, [
+    { kind: 'box', w: 4.2, d: 4.8, col: '#8f5a54', at: [2492.1, -1944.9] },
+    { kind: 'stack', w: 2.2, d: 1.4, col: WHITE, at: [2496.6, -1944.6] },
+    { kind: 'stack', w: 0.9, d: 1.2, col: BRICK, at: [2491, -1955.4, 2501.1, -1917.4] },
+    { kind: 'solar', w: 2.4, d: 3.4, at: [2495.5, -1918.8] },
   ]],
   // The terraces at Sågmästaregatan: one chimney for two homes.
   [4367.6, -641.7, [{ kind: 'stack', w: 1.7, d: 0.9, col: BRICK, at: [4377.3, -664.6, 4370, -644.6, 4363.6, -632.4, 4357.4, -619.6] }]],
