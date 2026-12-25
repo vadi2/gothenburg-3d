@@ -6,10 +6,10 @@
 import { hash01 } from '../../core/geo.js';
 import { paint } from '../../core/landmark-kit.js';
 import { awning } from './corner-turrets.js';
-import { at, edges, joints, lid, rect } from './facade.js';
+import { at, edges, lid, rect } from './facade.js';
 
 const flat = (hex) => paint(hex, 0);
-const BOARDS = flat('#7a6a59'), JOINT = flat('#63554a'), DARK = flat('#6b6459'), DARK_JOINT = flat('#57514a'), WHITE = flat('#e7e3d9'), FOOT = paint('#9b958b', 'granite'), STEP = paint('#a9a49b', 'step'), DECK = paint('#8d8172', 'wood');
+const BOARDS = paint('#7a6a59', 'battens'), DARK = paint('#6b6459', 'battens'), DARK_FRAME = flat('#57514a'), WHITE = flat('#e7e3d9'), FOOT = paint('#9b958b', 'granite'), STEP = paint('#a9a49b', 'step'), DECK = paint('#8d8172', 'wood');
 const TILE = paint('#b8755a', 'tile'), ORANGE = paint('#bd6d4b', 'tile'), PALE = flat('#a8aea1'), OXBLOOD = paint('#6d3431', 'brick'), ROSE = flat('#9b7568'), DOOR = paint('#83615d', 'wood'), OAK = paint('#4d3f35', 'wood');
 const CLOTH = flat('#ece8de'), POLE = flat('#8b8578'), AWNING = flat('#26282a'), GLAZED = paint('#7f9a90', 'pane'), IVY = ['#48702f', '#578238', '#3b5f29', '#6a9344'].map(flat), SHADE = flat('#33502a'), BLOOM = ['#e8b3bb', '#f1ece6', '#d98795', '#5d7f3c'].map(flat);
 
@@ -31,14 +31,12 @@ export function framed(f, e, t, y, w, h, frame, trim = WHITE) {
   b(0, w + 0.44, y + h + 0.08, y + h + 0.24, 0.09); b(0, w + 0.44, y - 0.2, y - 0.08, 0.1);
 }
 
-/** Walls on a stone foot, with white corner posts and a white cornice; boards() draws the joints once the windows are in. */
+/** Walls on a stone foot, with white corner posts and a white cornice. */
 function boardedHouse(f, ring, drop, eaves, wall) {
   const foot = 0.45; f.walls(ring, foot, eaves, wall); f.band(ring, -drop, foot, 0.08, FOOT);
   for (const e of edges(ring)) for (const t of [0.17, e.len - 0.17]) f.block(...at(e, t), ...e.n, 0.34, foot, eaves - 0.35, 0.09, WHITE);
   f.band(ring, eaves - 0.4, eaves - 0.1, 0.12, WHITE); f.band(ring, eaves - 0.1, eaves + 0.02, 0.34, WHITE);
 }
-
-const boards = (f, walls, y0, y1, joint) => { for (const e of walls) joints(f.fine, e, y0, y1, joint, f.holes(e)); };
 
 /** Pediment of the same boards in a wide white frame, a half-round fan window in it. */
 function gable(f, x, z, w, y, h, depth, wall, tiles) {
@@ -62,14 +60,13 @@ function oldHouse(p, f, drop, ground) {
   for (const x of xs) { framed(f, front, along(front, x), 3.62, 1, 1.6, ROSE); if (x !== mid) framed(f, front, along(front, x), 1, 1, 1.45, ROSE); framed(f, back, along(back, x), 3.62, 1, 1.6, ROSE); } // the slope behind covers the ground floor
   for (const s of [-1, 1]) f.block(mid + s * 2.5, 0, 0, 1, 0.3, 0.45, eaves - 0.4, 0.09, WHITE);
   for (const e of [edges(main)[1], edges(main)[3]]) for (const z of [-2.6, -6.8]) framed(f, e, Math.abs(z - e.a[1]), 3.62, 1, 1.6, ROSE);
-  boards(f, edges(main), 0.45, eaves - 0.35, JOINT);
   f.hip(x0, x1, z0, 0, eaves, 8.4, TILE, { over: 0.45 }); gable(f, mid, 0, 5.4, eaves, 1.4, 4, BOARDS, TILE);
   for (const s of [-1, 1]) chimney(p, mid + s * 1.75, -3.6, 7.2, 9.1, PALE);
   // Wings of one floor, a terrace with a balustrade on each.
   for (const [a, b, zb] of [[-10.7, x0, -7.3], [x1, 10.9, -6.85]]) {
     const ring = rect(a, b, zb, -0.25), out = a < 0 ? 3 : 1, es = edges(ring);
     f.walls(ring, 0.35, WING, BOARDS); f.band(ring, -drop, 0.35, 0.06, FOOT);
-    for (const i of [0, 2, out]) { const e = es[i]; for (const t of i === out ? [e.len * 0.27, e.len * 0.73] : [e.len / 2]) if (ground(...at(e, t, 0.4)) < 0.6) framed(f, e, t, 0.95, 0.95, 1.2, ROSE); boards(f, [e], 0.35, WING - 0.42, JOINT); for (const t of [0.14, e.len - 0.14]) f.block(...at(e, t), ...e.n, 0.28, 0.35, WING - 0.42, 0.08, WHITE); }
+    for (const i of [0, 2, out]) { const e = es[i]; for (const t of i === out ? [e.len * 0.27, e.len * 0.73] : [e.len / 2]) if (ground(...at(e, t, 0.4)) < 0.6) framed(f, e, t, 0.95, 0.95, 1.2, ROSE); for (const t of [0.14, e.len - 0.14]) f.block(...at(e, t), ...e.n, 0.28, 0.35, WING - 0.42, 0.08, WHITE); }
     terrace(f, ring, WING, [(a + b) / 2, zb / 2], [0, 2, out]);
   }
   // Portal, steps with white rails.
@@ -111,8 +108,8 @@ function border(f, x0, x1, z0, z1, [a, b], ground) {
 function mainHouse(p, f, drop) {
   const main = rect(-10, 10, -5.08, 5.08), [back, right, front, left] = edges(main), along = (e, x) => Math.abs(x - e.a[0]);
   boardedHouse(f, main, drop, EAVES, DARK);
-  for (const x of [-8.3, -5.6, -2.3, 0, 2.3, 5.6, 8.3]) { framed(f, front, along(front, x), 3.95, 1.05, 1.85, DARK_JOINT); framed(f, back, along(back, x), 3.95, 1.05, 1.85, DARK_JOINT); if (x) framed(f, back, along(back, x), 1.05, 1.05, 1.75, DARK_JOINT); }
-  for (const e of [left, right]) for (const t of [e.len * 0.28, e.len * 0.72]) framed(f, e, t, 3.95, 1.05, 1.85, DARK_JOINT);
+  for (const x of [-8.3, -5.6, -2.3, 0, 2.3, 5.6, 8.3]) { framed(f, front, along(front, x), 3.95, 1.05, 1.85, DARK_FRAME); framed(f, back, along(back, x), 3.95, 1.05, 1.85, DARK_FRAME); if (x) framed(f, back, along(back, x), 1.05, 1.05, 1.75, DARK_FRAME); }
+  for (const e of [left, right]) for (const t of [e.len * 0.28, e.len * 0.72]) framed(f, e, t, 3.95, 1.05, 1.85, DARK_FRAME);
   for (const x of [-3.45, -1.15, 1.15, 3.45]) for (const [z, s] of [[5.08, 1], [-5.08, -1]]) if (s > 0 || Math.abs(x) > 2) { f.block(x, z, 0, s, 0.42, TERRACE, EAVES - 0.4, 0.14, WHITE); f.block(x, z, 0, s, 0.56, EAVES - 0.65, EAVES - 0.4, 0.2, WHITE); }
   f.hip(-10, 10, -5.08, 5.08, EAVES, 9.9, ORANGE, { over: 0.5 }); gable(f, 0, 5.08, 8, EAVES, 2, 4.6, DARK, ORANGE);
   for (const s of [-1, 1]) chimney(p, s * 3.2, -0.6, 9, 11.3, OXBLOOD);
@@ -124,7 +121,6 @@ function mainHouse(p, f, drop) {
   for (let i = 0; i < 3; i++) p.block(-1.1, 1.1, -drop, 0.5 - i * 0.16, -5.7 - i * 0.32, -5.08, STEP);
   // Between the wings: glass doors under a glazed roof on white rafters, carried by the wings.
   for (const x of [-2.3, 0, 2.3]) f.window(x, 5.08, 0, 1, 0.45, 1.7, 2.35, { frame: WHITE, fw: 0.08, out: 0.05, depth: 0.14, bars: [1, 2], lit: 1 });
-  boards(f, edges(main), 0.45, EAVES - 0.35, DARK_JOINT);
   f.block(-0.32, 5.08, 0, 1, 7, -drop, 0.42, 1.6, STEP); f.block(-0.32, 5.08, 0, 1, 7, -drop, 0.2, 2, STEP);
   f.quad(GLAZED, [-3.8, 3.15, 5.2], [3.15, 3.15, 5.2], [3.15, 2.85, 9.6], [-3.8, 2.85, 9.6], [0, 1, 0]); f.quad(GLAZED, [-3.8, 3.12, 5.2], [3.15, 3.12, 5.2], [3.15, 2.82, 9.6], [-3.8, 2.82, 9.6], [0, -1, 0]);
   for (let i = 0; i <= 6; i++) { const x = -3.75 + i * 1.14; p.limb([x, 3.17, 5.2], [x, 2.87, 9.6], 0.03, 0.03, WHITE, 4); } p.box(7, 0.16, 0.12, WHITE, -0.32, 2.84, 9.6);

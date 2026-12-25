@@ -6,9 +6,9 @@
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, LIT, rect } from './facade.js';
 
-const TIMBER = paint('#8f6b4a', 0), LAP = paint('#5a4230', 0), UMBER = paint('#3d2a1e', 0), RUBBLE = paint('#8e877b', 'rubble'), GREEN = paint('#8fae9a', 'copper'), BRICK = paint('#8d5a45', 'brick');
+const TIMBER = paint('#8f6b4a', 'lap'), UMBER = paint('#3d2a1e', 0), RUBBLE = paint('#8e877b', 'rubble'), GREEN = paint('#8fae9a', 'copper'), BRICK = paint('#8d5a45', 'brick');
 const TAR = paint('#5a4232', 'wood'), TILE = paint('#a4573f', 'tile'), HATCH = paint('#b8793a', 'wood'), OAK = paint('#4a3222', 'wood'), DULL = paint('#6c7370', 'copper');
-const RED = paint('#87644a', 0), RED_LAP = paint('#573b27', 0), PALE = paint('#e2dac6', 0), WHITE = paint('#eceae2', 0), IRON = paint('#202524', 0), POST = paint('#b9b2a4', 'step');
+const RED = paint('#87644a', 'lap'), PALE = paint('#e2dac6', 0), WHITE = paint('#eceae2', 0), IRON = paint('#202524', 0), POST = paint('#b9b2a4', 'step');
 
 export default [
   { name: 'Trädgårdsföreningen, seed shop', at: [491, 27], origin: [491, 27], heading: -65.8, door: [-19.6, 0], fine: true, build: seedShop },
@@ -24,26 +24,8 @@ export default [
 /** The point `t` metres along a wall and `d` in front of it. */
 const on = (e, t, d = 0) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * d, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * d];
 
-/** Windows and doors of a house, and lying boards round them. */
-function boarded(f, lap) {
-  const holes = new Map();
-  return {
-    open(e, t, y, w, h, o) {
-      f.window(...on(e, t), ...e.n, y, w, h, o);
-      if (!holes.has(e)) holes.set(e, []);
-      const m = (o.fw ?? 0.16) - 0.01;
-      holes.get(e).push([t - w / 2 - m, t + w / 2 + m, y - m - 0.1, y + h + m]);
-    },
-    laps(e, y0, y1, { t0 = () => 0, t1 = () => e.len, pitch = 0.2 } = {}) {
-      const line = (a, b, y) => { if (b - a < 0.05) return; const p = on(e, a, 0.006), q = on(e, b, 0.006); f.quad(lap, [p[0], y, p[1]], [q[0], y, q[1]], [q[0], y + 0.02, q[1]], [p[0], y + 0.02, p[1]], [e.n[0], 0, e.n[1]]); };
-      for (let y = y0 + pitch; y < y1 - 0.04; y += pitch) {
-        let a = t0(y);
-        for (const [h0, h1] of (holes.get(e) ?? []).filter(([, , b, c]) => y > b && y < c).sort((p, q) => p[0] - q[0])) { line(a, h0, y); a = Math.max(a, h1); }
-        line(a, t1(y), y);
-      }
-    },
-  };
-}
+/** A window or door `t` metres along the wall `e`. */
+const open = (f, e, t, y, w, h, o) => f.window(...on(e, t), ...e.n, y, w, h, o);
 
 /** One slope of a roof, as a slab: from the ridge (v0, y0) down to the eaves (v1, y1) between u0 and u1; `X` = the ridge runs along x.
  * `verge` = which ends stand free and get a bargeboard. */
@@ -68,22 +50,21 @@ function saddle(f, X, u0, u1, v0, v1, eave, ridge, hex, board, over = 0.6, end =
 function seedShop(p, f, drop) {
   const N = -18.6, S = 18.1, E = -7.3, W = 7.15, FOOT = 0.45, EAVE = 4.4, RIDGE = 8.5, mid = (E + W) / 2, k = (RIDGE - EAVE) / (W - mid);
   const ring = [[N, E], [-15.7, E], [-15.7, -8.3], [-7.5, -8.3], [-7.5, -4], [2.2, -4], [2.2, E], [S, E], [S, W], [N, W]], e = edges(ring), top = RIDGE - k * (mid + 4);
-  const b = boarded(f, LAP), sash = { frame: UMBER, fw: 0.14, out: 0.07, bars: [1, 1], bar: PALE, sill: 0.16, lit: 0.6, depth: 0.12 }, door = { ...sash, sill: 0, glass: OAK, bars: [1, 1], panes: true, bar: UMBER };
+  const sash = { frame: UMBER, fw: 0.14, out: 0.07, bars: [1, 1], bar: PALE, sill: 0.16, lit: 0.6, depth: 0.12 }, door = { ...sash, sill: 0, glass: OAK, bars: [1, 1], panes: true, bar: UMBER };
   f.band(ring, -drop, FOOT, 0.12, RUBBLE); f.walls(ring, FOOT, EAVE, TIMBER); f.band(ring, FOOT, FOOT + 0.22, 0.1, UMBER);
   for (const [i, d] of e.entries()) { if (d.len > 1.5) for (const t of [0.1, d.len - 0.1]) f.block(...on(d, t), ...d.n, 0.2, FOOT + 0.2, EAVE, 0.045, UMBER); if (i !== 4) f.block(...on(d, d.len / 2), ...d.n, d.len, 3.86, 4.0, 0.04, UMBER); }
   const [, , wing, , recess, , east, south, west, north] = e;
   // Along the moat, the park path and in the recess between the wings.
-  for (let i = 0; i < 11; i++) if (i === 5) { b.open(west, 18.35, FOOT + 0.1, 1.3, 2.6, door); p.steps(...on(west, 18.35, 0.1), ...west.n, 2.2, FOOT + 0.1, 1); } else b.open(west, 1.67 + i * 3.336, 1.3, 1.1, 2.1, sash);
-  for (const t of [2.2, 6.1, 9.9, 13.7]) b.open(east, t, 1.3, 1.1, 2.1, sash);
-  for (const t of [2.6, 5.6]) b.open(wing, t, 1.3, 1.1, 2.1, sash);
-  for (const t of [1.5, 8.2]) b.open(recess, t, 1.3, 1.1, 2.1, sash);
-  b.open(recess, 4.85, FOOT + 0.1, 1.5, 2.6, door); p.steps(...on(recess, 4.85, 0.1), ...recess.n, 2.4, FOOT + 0.1, 0.9);
-  for (const [i, d] of e.entries()) if (d.len > 0.8) b.laps(d, FOOT + 0.2, i === 4 ? top : EAVE);
+  for (let i = 0; i < 11; i++) if (i === 5) { open(f, west, 18.35, FOOT + 0.1, 1.3, 2.6, door); p.steps(...on(west, 18.35, 0.1), ...west.n, 2.2, FOOT + 0.1, 1); } else open(f, west, 1.67 + i * 3.336, 1.3, 1.1, 2.1, sash);
+  for (const t of [2.2, 6.1, 9.9, 13.7]) open(f, east, t, 1.3, 1.1, 2.1, sash);
+  for (const t of [2.6, 5.6]) open(f, wing, t, 1.3, 1.1, 2.1, sash);
+  for (const t of [1.5, 8.2]) open(f, recess, t, 1.3, 1.1, 2.1, sash);
+  open(f, recess, 4.85, FOOT + 0.1, 1.5, 2.6, door); p.steps(...on(recess, 4.85, 0.1), ...recess.n, 2.4, FOOT + 0.1, 0.9);
   // Gables: north to Slussgatan with a shop window under its own little roof, south with a flight of steps.
   const gable = (x, s, face, v) => {
-    const over = (y) => (y - EAVE) / k, h = boarded(f, LAP), g = { a: [x, E], b: [x, W], n: [s, 0], len: W - E }, c = g.len / 2;
+    const g = { a: [x, E], b: [x, W], n: [s, 0], len: W - E }, c = g.len / 2;
     f.tri(TIMBER, [x, EAVE, E], [x, EAVE, W], [x, RIDGE, mid], [s, 0, 0]);
-    h.open(g, c, 5.55, 3, 0.95, { ...sash, bars: [3, 0], sill: 0.12 }); h.laps(g, EAVE, RIDGE - 0.4, { t0: over, t1: (y) => g.len - over(y) });
+    open(f, g, c, 5.55, 3, 0.95, { ...sash, bars: [3, 0], sill: 0.12 });
     f.block(x, mid, s, 0, W - E, EAVE - 0.06, EAVE + 0.14, 0.09, UMBER);
     for (let i = 0; i < 48; i++) f.block(x, E + 0.15 + i * 0.3, s, 0, 0.15, EAVE - 0.2, EAVE - 0.06, 0.06, UMBER); // toothed board
     for (const z of [E + 0.25, W - 0.25]) p.limb([x, EAVE - 1, z], [x + s * 0.62, EAVE - 0.12, z], 0.06, 0.06, UMBER, 5);
@@ -91,9 +72,9 @@ function seedShop(p, f, drop) {
   };
   gable(N, -1); gable(S, 1);
   const across = (d, z) => Math.abs(d.a[1] - z); // walls across the house, by local z
-  b.open(north, across(north, -4.2), 1.2, 1.1, 2.1, sash); b.open(north, across(north, 4.7), FOOT + 0.1, 1.25, 2.7, door); p.steps(N - 0.1, 4.7, -1, 0, 2, FOOT + 0.1, 0.7);
-  for (const z of [-4.6, -1, 2.4]) b.open(south, across(south, z), 1.3, 1.1, 2.1, sash);
-  b.open(south, across(south, 5.4), FOOT + 0.1, 1.1, 2.6, door); p.steps(S + 0.1, 5.4, 1, 0, 1.7, FOOT + 0.1, 0.9);
+  open(f, north, across(north, -4.2), 1.2, 1.1, 2.1, sash); open(f, north, across(north, 4.7), FOOT + 0.1, 1.25, 2.7, door); p.steps(N - 0.1, 4.7, -1, 0, 2, FOOT + 0.1, 0.7);
+  for (const z of [-4.6, -1, 2.4]) open(f, south, across(south, z), 1.3, 1.1, 2.1, sash);
+  open(f, south, across(south, 5.4), FOOT + 0.1, 1.1, 2.6, door); p.steps(S + 0.1, 5.4, 1, 0, 1.7, FOOT + 0.1, 0.9);
   const bay = [[N + 0.05, -2.1], [N - 0.85, -1.4], [N - 0.85, 1.6], [N + 0.05, 2.3]], glass = bay.map(([x, z]) => [x + 0.04, z * 0.98 + 0.002]);
   f.band(bay, -drop, 0.3, 0.05, RUBBLE); f.walls(bay, 0.3, 0.85, UMBER); f.walls(glass, 0.85, 3.2, LIT); f.walls(bay, 3.2, 3.5, UMBER); f.band(bay, 0.8, 0.92, 0.07, UMBER); f.band(bay, 3.45, 3.6, 0.16, UMBER);
   for (const d of edges(bay).slice(0, 3)) for (let i = 0, n = d.len > 2 ? 3 : 1; i <= n; i++) f.block(...on(d, (d.len * i) / n, -0.02), ...d.n, 0.11, 0.85, 3.2, 0.06, UMBER);
@@ -119,12 +100,12 @@ function seedShop(p, f, drop) {
 }
 
 function gatehouse(p, f, drop) {
-  const house = rect(-2, 4.5, -2.75, 2.95), kiosk = rect(-4.5, -2, -2.4, 2.6), b = boarded(f, LAP), [n, e, s, w] = edges(house), EAVE = 3, RIDGE = 4.65, mid = 0.1;
+  const house = rect(-2, 4.5, -2.75, 2.95), kiosk = rect(-4.5, -2, -2.4, 2.6), [n, e, s, w] = edges(house), EAVE = 3, RIDGE = 4.65, mid = 0.1;
   const sash = { frame: UMBER, fw: 0.13, out: 0.07, bars: [1, 1], bar: PALE, sill: 0.14, lit: 0.6, depth: 0.12 };
   f.band(house, -drop, 0.25, 0.08, RUBBLE); f.walls(house, 0.25, EAVE, TIMBER); f.band(house, 0.25, 0.42, 0.07, UMBER);
-  for (const t of [1.7, 4.8]) b.open(n, t, 1.05, 0.95, 1.4, sash);
-  b.open(s, 1.6, 1.05, 0.95, 1.4, sash); b.open(s, 4.7, 0.27, 0.95, 2.1, { ...sash, sill: 0, glass: OAK, panes: true, bar: UMBER }); b.open(e, e.len / 2, 1.05, 0.95, 1.4, sash);
-  for (const d of [n, e, s, w]) { b.laps(d, 0.4, EAVE); for (const t of [0.09, d.len - 0.09]) f.block(...on(d, t), ...d.n, 0.18, 0.4, EAVE, 0.045, UMBER); }
+  for (const t of [1.7, 4.8]) open(f, n, t, 1.05, 0.95, 1.4, sash);
+  open(f, s, 1.6, 1.05, 0.95, 1.4, sash); open(f, s, 4.7, 0.27, 0.95, 2.1, { ...sash, sill: 0, glass: OAK, panes: true, bar: UMBER }); open(f, e, e.len / 2, 1.05, 0.95, 1.4, sash);
+  for (const d of [n, e, s, w]) for (const t of [0.09, d.len - 0.09]) f.block(...on(d, t), ...d.n, 0.18, 0.4, EAVE, 0.045, UMBER);
   for (const [x, q] of [[-2, -1], [4.5, 1]]) f.tri(TIMBER, [x, EAVE, -2.75], [x, EAVE, 2.95], [x, RIDGE, mid], [q, 0, 0]);
   saddle(f, true, -2, 4.5, -2.75, 2.95, EAVE, RIDGE, GREEN, UMBER, 0.6, 0.6); f.chimney(0.6, mid, RIDGE - 0.3, RIDGE + 0.95, 0.6, 0.6, BRICK);
   // Ticket office: a white glazed box with a flat roof and a wide moulding.
@@ -164,16 +145,16 @@ function stable(p, f, drop) {
 }
 
 function pupilsHouse(p, f, drop) {
-  const main = rect(-9.55, 12.4, -2.65, 5.4), ell = rect(-9.55, -0.75, -6.5, -2.65), b = boarded(f, RED_LAP), [n, e, s, w] = edges(main), EAVE = 6.1, RIDGE = 8.6, mid = 1.375;
+  const main = rect(-9.55, 12.4, -2.65, 5.4), ell = rect(-9.55, -0.75, -6.5, -2.65), [n, e, s, w] = edges(main), EAVE = 6.1, RIDGE = 8.6, mid = 1.375;
   const o = { frame: PALE, fw: 0.13, out: 0.07, bars: [1, 2], bar: PALE, sill: 0.14, hood: 0.14, lit: 0.5, depth: 0.12 }, door = { ...o, sill: 0, glass: OAK, bars: [1, 1], panes: true };
   f.band(main, -drop, 0.5, 0.1, RUBBLE); f.walls(main, 0.5, EAVE, RED); f.band(main, 0.5, 0.68, 0.08, PALE); f.band(main, 3.45, 3.62, 0.06, PALE);
   for (const [d, m, at] of [[s, 7, 2], [n, 7, 9]]) for (let i = 0; i < m; i++) {
     const t = (d.len * (i + 0.5)) / m;
-    if (i === at) { b.open(d, t, 0.6, 1.2, 2.5, door); p.steps(...on(d, t, 0.1), ...d.n, 2, 0.6, 0.8); } else if (d === s || on(d, t)[0] > 0) b.open(d, t, 1.25, 1.05, 1.75, o);
-    b.open(d, t, 4.05, 1.05, 1.5, o);
+    if (i === at) { open(f, d, t, 0.6, 1.2, 2.5, door); p.steps(...on(d, t, 0.1), ...d.n, 2, 0.6, 0.8); } else if (d === s || on(d, t)[0] > 0) open(f, d, t, 1.25, 1.05, 1.75, o);
+    open(f, d, t, 4.05, 1.05, 1.5, o);
   }
-  for (const d of [e, w]) for (const t of [2.4, 5.6]) for (const [y, h] of [[1.25, 1.75], [4.05, 1.5]]) b.open(d, t, y, 1.05, h, o);
-  for (const d of [n, e, s, w]) { b.laps(d, 0.68, 3.45); b.laps(d, 3.62, EAVE); for (const t of [0.11, d.len - 0.11]) f.block(...on(d, t), ...d.n, 0.22, 0.6, EAVE, 0.05, PALE); }
+  for (const d of [e, w]) for (const t of [2.4, 5.6]) for (const [y, h] of [[1.25, 1.75], [4.05, 1.5]]) open(f, d, t, y, 1.05, h, o);
+  for (const d of [n, e, s, w]) for (const t of [0.11, d.len - 0.11]) f.block(...on(d, t), ...d.n, 0.22, 0.6, EAVE, 0.05, PALE);
   for (const [x, q] of [[-9.55, -1], [12.4, 1]]) { f.tri(RED, [x, EAVE, -2.65], [x, EAVE, 5.4], [x, RIDGE, mid], [q, 0, 0]); f.block(x, mid, q, 0, 8.05, EAVE - 0.05, EAVE + 0.1, 0.06, PALE); f.window(x, mid, q, 0, 6.8, 0.8, 0.9, { ...o, bars: [1, 1], hood: 0 }); }
   saddle(f, true, -9.55, 12.4, -2.65, 5.4, EAVE, RIDGE, DULL, PALE, 0.55, 0.5);
   // Lower back part under a lean-to roof, in upright boards.

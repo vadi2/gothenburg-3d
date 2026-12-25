@@ -4,7 +4,7 @@
 // Guesses: heights to about half a metre, the number of windows and shops towards Karl Johansgatan, what is behind the glass, the kiosks' backs.
 // Local frame of all three: x along the house to the square's east end, z towards Bangatan, y = 0 at the door.
 import { paint } from '../../core/landmark-kit.js';
-import { at, boarded, edges, lid, rect } from './facade.js';
+import { at, edges, lid, rect, windows } from './facade.js';
 
 const PLASTER = paint('#d2cfac', 0), GREY = paint('#a5a59d', 0), COPPER = paint('#8fb3a2', 'copper'), TEAL = paint('#2f7d6d', 0), FELT = paint('#6c6f6e', 'roofing');
 const DARK = paint('#3a3230', 0), DOOR = paint('#43302a', 'wood'), DECK = paint('#8d7a63', 'wood'), IRON = paint('#474d4b', 0), RED = paint('#7d2f2c', 0), PLANT = paint('#5c7048', 0), NIGHT = paint('#2c3438', 0);
@@ -92,17 +92,17 @@ function porthole(f, [x, z, nx, nz], y, r) {
 
 /** The yellow kiosk: a door in the middle of the end towards Karl Johansgatan (-z), a square window on each side of it, a thick dark roof edge out over it, benches along two walls. */
 function yellow(p, f, drop, ground) {
-  const YELLOW = paint('#e0b429', 0), SHADE = paint('#c39a20', 0), FOOT = paint('#8a3a30', 0), ring = rect(-2.5, 2.5, -3.7, 3.7), top = 2.72, dark = { frame: DARK, bar: DARK };
+  const YELLOW = paint('#e0b429', 'battens'), FOOT = paint('#8a3a30', 0), ring = rect(-2.5, 2.5, -3.7, 3.7), top = 2.72, dark = { frame: DARK, bar: DARK };
   const door = { ...dark, door: true, glass: DARK, panes: true, bars: [0, 1] }, holes = [[[2.5, 1, 0.02, 2.15, door], ...[0.9, 4.1].map((t) => [t, 1.15, 0.95, 1.2, dark])], [[1.8, 1.5, 0.95, 1.2, dark]]];
-  f.walls(ring, -drop, 0.25, FOOT); f.walls(ring, 0.25, top, YELLOW); edges(ring).forEach((e, i) => boarded(f, e, 0.25, top, SHADE, holes[i]));
+  f.walls(ring, -drop, 0.25, FOOT); f.walls(ring, 0.25, top, YELLOW); edges(ring).forEach((e, i) => windows(f, e, holes[i]));
   const roof = rect(-2.8, 2.8, -4.7, 3.95); p.prism(roof, top, top + 0.36, DARK, FELT); f.quad(DARK, ...roof.map(([x, z]) => [x, top, z]), [0, -1, 0]);
   for (const [x, z, w, d] of [[-2.8, 0.8, 0.42, 4], [0, 4, 3.6, 0.42]]) { const g = ground(x, z); p.box(w, 0.07, d, DECK, x, g + 0.45, z); for (const q of [-0.42, 0.42]) p.box(0.1, 0.45, 0.1, IRON, x + (w > d ? q * w : 0), g + 0.2, z + (d > w ? q * d : 0)); }
 }
 /** The green kiosk: a closed box to the west and a glazed counter to the east, with a wooden deck and a rail before it. */
 function green(p, f, drop, ground) {
-  const GREEN = paint('#36513f', 0), SHADE = paint('#2a4132', 0), ring = [[-2.2, -2], [-2.2, -4.1], [3.7, -3.9], [3.5, 3.6], [-4.5, 3.4], [-4.4, -2]], top = 2.45, dark = { frame: SHADE, bar: SHADE };
+  const GREEN = paint('#36513f', 'battens'), SHADE = paint('#2a4132', 0), ring = [[-2.2, -2], [-2.2, -4.1], [3.7, -3.9], [3.5, 3.6], [-4.5, 3.4], [-4.4, -2]], top = 2.45, dark = { frame: SHADE, bar: SHADE };
   const holes = { 1: [0.85, 2.25, 3.65, 5.05].map((t) => [t, 1.2, 0.95, 1.15, dark]), 2: [[1.2, 1.4, 0.95, 1.15, dark]], 5: [[1.1, 0.9, 0.02, 2.05, { ...dark, door: true, glass: SHADE, bars: [0, 1] }]] };
-  f.walls(ring, -drop, top, GREEN); edges(ring).forEach((e, i) => boarded(f, e, 0, top, SHADE, holes[i]));
+  f.walls(ring, -drop, top, GREEN); edges(ring).forEach((e, i) => windows(f, e, holes[i]));
   const roof = p.grow(ring, 0.3); p.prism(roof, top, top + 0.28, DARK, FELT); f.quad(DARK, ...roof.slice(1, 5).map(([x, z]) => [x, top, z]), [0, -1, 0]);
   const g = Math.max(ground(-2, -5.6), ground(3.6, -5.6), ground(0.7, -4.2)) + 0.08;
   p.box(6.2, 0.7, 1.7, DECK, 0.7, g - 0.35, -4.85); rail(p, [[-2.3, -4.2], [-2.3, -5.6], [1.6, -5.6]], g);

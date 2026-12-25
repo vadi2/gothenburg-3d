@@ -7,7 +7,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { board, DOWN, field, ledge, UP } from './boards.js';
 import { at, edges, rect, ROOM } from './facade.js';
 
-const WHITE = paint('#e9e8e3', 0), BATTEN = paint('#f1f0ec', 0), TRIM = paint('#f3f2ee', 0), GREEN = paint('#6a7f73', 0), GROOVE = paint('#46574e', 0), STONE = paint('#8f8a80', 'rubble'), STEP = paint('#a29d92', 'step');
+const WHITE = paint('#e9e8e1', 'battens'), TRIM = paint('#f3f2ee', 0), GREEN = paint('#6a7f73', 0), GROOVE = paint('#46574e', 0), STONE = paint('#8f8a80', 'rubble'), STEP = paint('#a29d92', 'step');
 const MOSSY = paint('#9a7355', 'tile'), RED_TILE = paint('#b9694a', 'tile'), BROWN_TILE = paint('#b07a50', 'tile'), SHEET = paint('#93352e', 'roofing'), GUTTER = paint('#3b2f2a', 0), BRICK = paint('#9a5a45', 'brick');
 const LEAD = paint('#5f716f', 0), BELL = paint('#2e2b28', 'bronze'), LAMP = paint('#33383a', 0), BENCH = paint('#2f5a45', 'wood'), PIPE = paint('#b9b4a8', 0);
 
@@ -33,7 +33,7 @@ function build(p, f, drop) {
   const slope = under(ROOFS.middle);
   f.quad(WHITE, [-2.3, LOW, FRONT], [-2.3, LOW, 0.1], [-2.3, slope(0.1), 0.1], [-2.3, slope(FRONT), FRONT], [1, 0, 0]); // and stands out into the yard past the eastern front
   for (const roof of Object.values(ROOFS)) tiled(p, f, roof);
-  windows(f); battens(f);
+  windows(f); gables(f);
   backRoof(f);
   yardDoor(f); porch(p, f, drop); sidePorch(p, f, drop); bell(p, f); bench(p);
   for (const z of [-8.6, -6.2]) f.dormer(-12.3, z, -1, 0, 6.75, 1.15, 1, 1.3, SHEET, SHEET, { rise: 0, trim: 0.35, sill: 0.15, bars: [1, 0], frame: TRIM });
@@ -88,33 +88,12 @@ function windows(f) {
   for (const [x, z, nx, nz, y] of [[-9.95, 12.25, 0, 1, 6.2], [-9.95, NORTH, 0, -1, 6.2], [13.35, -5.9, 1, 0, 6.3], [6.4, NORTH, 0, -1, 6.1]]) f.window(x, z, nx, nz, y, 0.9, 1.15, { ...WIN, ...SHORT, hood: 0 });
 }
 
-/** The gables' upper walls, and battens over the joints of all boards, a little less than a foot apart, with room for the windows. */
-function battens(f) {
-  const batten = (e, t, y0, y1) => {
-    const [a, b] = [at(e, t - 0.03, 0.025), at(e, t + 0.03, 0.025)], [c, d] = [at(e, t - 0.03), at(e, t + 0.03)], n = [e.n[0], 0, e.n[1]], u = [(e.b[0] - e.a[0]) / e.len, 0, (e.b[1] - e.a[1]) / e.len];
-    const strip = ([x0, z0], [x1, z1], dir) => f.quad(BATTEN, [x0, y0, z0], [x1, y0, z1], [x1, y1, z1], [x0, y1, z0], dir);
-    strip(a, b, n); strip(c, a, u.map((v) => -v)); strip(b, d, u);
-  };
-  const run = (e, y0, top) => {
-    const holes = f.holes(e), n = Math.round(e.len / 0.28);
-    for (let i = 1; i < n; i++) {
-      const t = (e.len * i) / n;
-      let parts = [[y0, top(t)]];
-      for (const [m, w, y, h] of holes) if (Math.abs(t - m) < w / 2 + 0.1) parts = parts.flatMap(([a, b]) => [[a, Math.min(b, y - 0.16)], [Math.max(a, y + h + 0.24), b]]);
-      for (const [a, b] of parts) if (b - a > 0.05) batten(e, t, a, b);
-    }
-  };
+/** The gables' upper walls, and the white boards on the corners. */
+function gables(f) {
   for (const g of GABLES) {
     const n = [g.n[0], 0, g.n[1]], V = (p) => p[g.k], ridge = g.k ? [g.a[0], g.ridge] : [g.ridge, g.a[1]], up = (p) => [p[0], g.top(V(p)), p[1]], foot = (p) => [p[0], EAVE, p[1]];
     f.quad(WHITE, foot(g.a), foot(ridge), up(ridge), up(g.a), n); f.quad(WHITE, foot(ridge), foot(g.b), up(g.b), up(ridge), n);
-    if (g.n[0] < 0) continue; // the seam between the two roofs, too narrow to see boards on
-    run(g, g === GABLES[4] ? EAVE : FOOT, (t) => g.top(V(at(g, t))));
   }
-  const flat = (e, top) => run(e, FOOT, () => top - 0.12), side = (x0, x1, z, n, top) => flat({ a: [x0, z], b: [x1, z], len: x1 - x0, n: [0, n] }, top);
-  flat(edges(WEST)[3], EAVE); flat({ a: [-6.2, 0.1], b: [-6.2, 12.25], len: 12.15, n: [1, 0] }, EAVE);
-  run({ a: [-2.3, FRONT], b: [-2.3, 0.1], len: 0.1 - FRONT, n: [1, 0] }, FOOT, (t) => under(ROOFS.middle)(FRONT + t));
-  side(-6.2, -2.3, 0.1, 1, LOW); side(-2.3, 13.35, FRONT, 1, EAVE); side(-6.2, 3.4, NORTH, -1, EAVE - 0.1); side(9.4, 13.35, NORTH, -1, EAVE);
-  side(3.4, 9.4, -14.05, -1, BACK_EAVE); for (const i of [1, 3]) flat(edges(BACK)[i], BACK_EAVE);
   for (const [x, z, sx, sz, top] of [[-13.65, 12.25, -1, 1, EAVE], [-6.2, 12.25, 1, 1, EAVE], [-13.65, NORTH, -1, -1, EAVE], [13.35, FRONT, 1, 1, EAVE], [13.35, NORTH, 1, -1, EAVE], [-2.3, 0.1, 1, 1, LOW], [3.4, -14.05, -1, -1, BACK_EAVE], [9.4, -14.05, 1, -1, BACK_EAVE]]) {
     f.block(x - sx * 0.08, z, 0, sz, 0.16, FOOT, top - 0.12, 0.035, TRIM); f.block(x, z - sz * 0.08, sx, 0, 0.16, FOOT, top - 0.12, 0.035, TRIM); // boards on the corners
   }
@@ -168,7 +147,6 @@ function porch(p, f, drop) {
   f.tri(WHITE, [x0, eave, z], [x1, eave, z], [m, top - 0.06, z], [0, 0, 1]);
   sheetGable(f, (u, v, y) => [m + u, y, v], x1 - m + o, FRONT, z + o, eave - 0.12, top, [0, 0, 1], (s) => [s, 0, 0]);
   const [, east, front, west] = edges(PORCH);
-  for (const e of [front, east, west]) for (let t = 0.2; t < e.len; t += 0.27) if (e !== front || Math.abs(t - e.len / 2) > w + 0.18) f.block(...at(e, t), ...e.n, 0.06, 0.2, eave - 0.14, 0.022, BATTEN);
   doorway(f, P, w, h);
   const cy = 1.62, q = 0.24;
   slanting(f, P, w, h, D, [cy, q]);

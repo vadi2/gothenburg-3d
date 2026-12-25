@@ -5,12 +5,12 @@
 // Local frame: +z = the front to the garden, x along it towards the north-west, y = 0 on the ground at the garden door.
 import { paint } from '../../core/landmark-kit.js';
 import { awning } from './corner-turrets.js';
-import { UNLIT, at, edges, joints, rect, wall } from './facade.js';
+import { UNLIT, at, edges, rect, wall } from './facade.js';
 import { saddle } from './klippan-houses.js';
 import { framed } from './liseberg-manor.js';
 
 const flat = (hex) => paint(hex, 0);
-const BOARDS = flat('#d9cfae'), JOINT = flat('#c0b694'), WHITE = flat('#e6e5df'), SASH = flat('#6b7a6e'), DOOR = paint('#5f7a68', 'wood'), FOOT = paint('#6d6c69', 'rubble'), STEP = paint('#96938c', 'step');
+const BOARDS = paint('#d9cfad', 'battens'), WHITE = flat('#e6e5df'), SASH = flat('#6b7a6e'), DOOR = paint('#5f7a68', 'wood'), FOOT = paint('#6d6c69', 'rubble'), STEP = paint('#96938c', 'step');
 const TILE = paint('#bf6a45', 'tile'), MOSSY = paint('#6e5a4b', 'tile'), BLACK = flat('#2b2d30'), SLATE = paint('#55565a', 'step'), IRON = flat('#2a2c2d'), WOOD = paint('#6a5747', 'wood'), METER = flat('#8a939a');
 
 const X = 9.6, Z = 6.7, BASE = 0.6, EAVE = 4.8, TOP = 9.4; // walls, top of the stone foot, eaves, ridge
@@ -22,7 +22,7 @@ export default [
     solids: [rect(-1, 1, Z, 8.4), rect(-1.2, 1.2, -8, -Z), rect(X, DECK.x1, DECK.z0, DECK.z1), rect(13.7, DECK.x1, DECK.z0 - 1.05, DECK.z0)] },
 ];
 
-const pane = (f, e, t, y, w, h) => framed(f, e, t, y, w, h, SASH, WHITE), boards = (f, e, y0, y1) => joints(f.fine, e, y0, y1, JOINT, f.holes(e), 0.22);
+const pane = (f, e, t, y, w, h) => framed(f, e, t, y, w, h, SASH, WHITE);
 const under = (z) => EAVE + (TOP - EAVE) * (1 - Math.abs(z) / Z); // underside of the roof over a point of the gable
 
 function manor(p, f, drop) {
@@ -40,12 +40,10 @@ function manor(p, f, drop) {
     for (const z of [-4.35, 4.35]) six(f, s, BASE + 4.35, z);
     for (const z of low) pane(f, e, along(z), SILL, 1, 1.75);
     f.fine.block(s * X, 0, s, 0, 0.16, TOP - 0.95, TOP - 0.7, 0.03, TILE); // the small orange hatch under the ridge
-    boards(f, e, BASE + 0.1, (x, z) => under(z) - 0.05);
   }
   f.block(-X, 2.9, -1, 0, 0.75, BASE + 0.2, BASE + 1.35, 0.22, METER);
   for (const x of [-5.3, 5.6]) { p.box(1.3, 1.9, 0.85, BLACK, x, TOP - 0.15, -0.45); p.box(1.6, 0.14, 1.1, BLACK, x, TOP + 0.85, -0.45); }
   gardenDoor(p, f, drop); yardDoor(p, f, drop); northWest(p, f, drop);
-  for (const e of [yard, garden]) boards(f, e, BASE + 0.1, EAVE - 0.25);
 }
 
 /** Six-sided attic window in a gable, its surround proud of the boards. */
@@ -90,7 +88,6 @@ function northWest(p, f, drop) {
   const { x1, z0, z1, top } = PORCH, ring = rect(X, x1, z0, z1), [yardSide, end, gardenSide] = edges(ring), D = DECK;
   f.walls(ring, D.y, top, BOARDS); f.band(ring, D.y, D.y + 0.12, 0.05, WHITE);
   f.window(...at(end, end.len / 2), ...end.n, D.y + 0.05, 1, 2.2, leaf); pane(f, gardenSide, gardenSide.len / 2, SILL, 0.8, 1.4);
-  for (const e of [yardSide, end, gardenSide]) boards(f, e, D.y + 0.12, top - 0.1);
   const up = top + 0.35, roof = rect(X, x1 + 0.3, z0 - 0.25, z1 + 0.25), lip = top - (0.35 * 0.3) / (x1 - X), y = (x) => (x > X ? lip : up); // at the corners: high against the house, `top` over the end wall
   for (const [d, hex, s] of [[0.1, BLACK, 1], [0, WHITE, -1]]) f.quad(hex, ...roof.map(([x, z]) => [x, y(x) + d, z]), [0, s, 0]);
   for (const e of edges(roof).slice(0, 3)) wall(f, e, (x) => y(x) - 0.05, (x) => y(x) + 0.1, WHITE);

@@ -3,12 +3,12 @@
 // Plans and eaves: the city's base map; roofs: its aerial photo of 2025; the sides towards the slipway: one photo from there (docs/reference/lindholmen-dock-slipway.md).
 // Guesses: the sides away from the slipway, and the southern half of the low house.
 import { paint } from '../../core/landmark-kit.js';
-import { at, edges, joints, rect } from './facade.js';
+import { at, edges, rect } from './facade.js';
 import { DOWN, UP, along, field, ledge, range } from './boards.js';
 
-const BOARDS = paint('#b1b4a8', 0), JOINT = paint('#9da09a', 0), PINK = paint('#c58a90', 0), WHITE = paint('#e4e1d8', 0), ORANGE = paint('#d08f66', 37), LOW = paint('#b9bab6', 0);
+const BOARDS = paint('#b1b4a8', 'battens'), JOINT = paint('#9da09a', 0), PINK = paint('#c58a90', 0), WHITE = paint('#e4e1d8', 0), ORANGE = paint('#d08f66', 37), LOW = paint('#b9bab6', 0);
 const YELLOW = paint('#a88a5c', 'brick'), FRAME = paint('#4a3b31', 0), GREEN = paint('#8fbfac', 'copper'), TOWER = paint('#bdb9ab', 'step'), FELT = paint('#6b5650', 'roofing'), DARK = paint('#33383b', 0), GLASS = paint('#4b5a60', 'pane');
-const TIMBER = paint('#8f786c', 0), SEAM = paint('#7a655b', 0), TRIM = paint('#6d5b52', 0), SHEET = paint('#c4c9cb', 'copper'), STONE = paint('#8d8a84', 'granite'), FOOT = -1.5;
+const TIMBER = paint('#8f786c', 'battens'), SEAM = paint('#7a655b', 0), TRIM = paint('#6d5b52', 0), SHEET = paint('#c4c9cb', 'copper'), STONE = paint('#8d8a84', 'granite'), FOOT = -1.5;
 /** Whether a window with its sill at y, t metres along a side, looks out over the ground before it. */
 const open = (p, e, t, y) => p.ground(...at(e, t, 0.3)) < y - 0.05;
 const pane = { frame: WHITE, fw: 0.06, out: 0.04, depth: 0.1, lit: 0.5 };
@@ -39,7 +39,6 @@ function longHouse(p, f) {
   for (const x of row) up(front, F(x)); for (const x of [-17, -13, -9, -5.4, -1.6]) low(front, F(x));
   for (const i of range(13)) up(back, 2 + i * 2.95); for (const i of range(6)) low(back, 4 + i * 6.2);
   for (const e of [north, south]) for (const t of [2, 3.4, 7.9, 9.3]) up(e, t); low(south, 3); low(south, 8.2);
-  for (const e of sides) joints(f, { ...e, a: at(e, 0, 0.15), b: at(e, e.len, 0.15) }, MID, EAVE - 0.16, JOINT, (e === front ? row.map(F) : e === back ? range(13).map((i) => 2 + i * 2.95) : [2, 3.4, 7.9, 9.3]).map((t) => [t, 1.4, 3.15, 1.5]), 1.2);
   saddle(f, LONG, EAVE + 0.1, EAVE + 1.6, ORANGE, BOARDS, WHITE, 0.6);
   p.block(14.2, 15.9, FOOT, EAVE, 0, 0.45, BOARDS); f.quad(DARK, [14.7, 4, 0.47], [15.3, 4, 0.47], [15.3, 4.6, 0.47], [14.7, 4.6, 0.47], [0, 0, 1]);
   p.block(14.4, 15.6, EAVE + 0.1, EAVE + 0.75, -1.4, -0.4, ORANGE); p.limb([15, EAVE + 0.7, -0.9], [15, EAVE + 1.15, -0.9], 0.28, 0.28, JOINT, 8); p.block(-13.4, -12.8, EAVE + 1, EAVE + 2.2, -6, -5.4, ORANGE);
@@ -130,7 +129,6 @@ function manager(p, f) {
     for (const s of [-1, 1]) f.quad(TIMBER, [x + s * r, EAVE - 0.3, -12.9], [x, EAVE, -11.5], [x, H + 0.9, -11.5], [x + s * r, H, -12.9], [s, 0, 1]);
   }
   for (const x of [8.2, 1.8, -3.9]) { p.block(x - 0.35, x + 0.35, EAVE + rise - 0.6, EAVE + rise + 1, -7, -6.1, SEAM); p.block(x - 0.45, x + 0.45, EAVE + rise + 1, EAVE + rise + 1.12, -7.1, -6, SHEET); }
-  for (const e of sides) joints(f, e, 0.55, EAVE - 0.35, SEAM, f.holes(e), 0.56);
 }
 
 export default [

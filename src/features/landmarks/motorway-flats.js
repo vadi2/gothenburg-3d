@@ -6,7 +6,7 @@ import { hash01 } from '../../core/geo.js';
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, rect } from './facade.js';
 
-const BOARDS = paint('#dcdad2', 0), JOINT = paint('#b9b7ae', 0), TRIM = paint('#eceae4', 0), FOOT = paint('#a3a19a', 'step'), SHEET = paint('#59646a', 'roofing'), CAP = paint('#7d878b', 0), LIP = paint('#4a5358', 0);
+const BOARDS = paint('#dddad2', 'battens'), TRIM = paint('#eceae4', 0), FOOT = paint('#a3a19a', 'step'), SHEET = paint('#59646a', 'roofing'), CAP = paint('#7d878b', 0), LIP = paint('#4a5358', 0);
 const PIPE = paint('#3c4347', 0), WHITE = paint('#e9e8e3', 0), SLAB = paint('#b4b0a6', 'paving'), STEP = paint('#aeaaa1', 'step'), IRON = paint('#34393b', 0), FENCE = paint('#8f8577', 'wood'), DOOR = paint('#4d5a55', 'wood');
 const UP = [0, 1, 0], DOWN = [0, -1, 0];
 
@@ -28,16 +28,8 @@ export default [{
 const [west, east, garden, south] = edges(WALLS); // the ends look north-east and south-west
 const slope = (z) => (z > RIDGE[0] ? EAVE + ((RIDGE[1] - EAVE) * (ROOF[3] - z)) / (ROOF[3] - RIDGE[0]) : EAVE + ((RIDGE[1] - EAVE) * (z - ROOF[2])) / (RIDGE[0] - ROOF[2]));
 
-/** A wall of upright boards with holes on two floors, [m along the wall, width, sill, height, options]: a joint is one flat strip, a house this long has hundreds. */
-function boarded(f, e, y0, y1, holes) {
-  const n = [e.n[0], 0, e.n[1]], mid = UPPER - 0.35;
-  for (const [a, b] of [[y0, mid], [mid, y1]]) {
-    const here = holes.filter(([, , y, h]) => y < b && y + h > a);
-    for (let t = 0.35; t < e.len; t += 0.35) {
-      const hole = here.find(([m, w]) => Math.abs(t - m) < w / 2 + 0.12), [p0, p1] = [at(e, t - 0.018, 0.012), at(e, t + 0.018, 0.012)];
-      for (const [c, d] of hole ? [[a, hole[2] - 0.1], [hole[2] + hole[3] + 0.1, b]] : [[a, b]]) if (d > c) f.quad(JOINT, [p0[0], c, p0[1]], [p1[0], c, p1[1]], [p1[0], d, p1[1]], [p0[0], d, p0[1]], n);
-    }
-  }
+/** The windows and doors of a wall, [m along the wall, width, sill, height, options]. */
+function openings(f, e, holes) {
   for (const [m, w, y, h, o] of holes) f.window(...at(e, m), ...e.n, y, w, h, { fw: 0.08, out: 0.05, depth: 0.09, bars: [0, 0], lit: 0.5, ...o });
 }
 
@@ -66,7 +58,7 @@ function gableEnd(f, e) {
   const top = (z) => slope(z) - THICK, x = e.a[0];
   for (const [z0, z1] of [[-5.55, RIDGE[0]], [RIDGE[0], 5.55]]) f.quad(BOARDS, [x, EAVE - THICK, z0], [x, EAVE - THICK, z1], [x, top(z1), z1], [x, top(z0), z0], [e.n[0], 0, 0]);
   const hole = (t, y) => [t, 1.1, y + SILL, 1.3, { frame: TRIM }];
-  boarded(f, e, FLOOR - 0.2, EAVE - THICK, [FLOOR, UPPER].flatMap((y) => [hole(3.2, y), hole(7.9, y)]));
+  openings(f, e, [FLOOR, UPPER].flatMap((y) => [hole(3.2, y), hole(7.9, y)]));
 }
 
 function gardenSide(p, f) {
@@ -74,7 +66,7 @@ function gardenSide(p, f) {
   for (const x of stairs) {
     holes.push([t(x), 0.95, FLOOR, 2.1, { frame: TRIM, bars: [0, 1] }], [t(x - 2), 1.5, FLOOR + SILL, 1.3, { frame: TRIM, bars: [1, 0] }], [t(x - 0.6), 0.9, UPPER, 2.15, { frame: TRIM, bars: [0, 1] }], [t(x - 2.3), 1.2, UPPER + SILL, 1.2, { frame: TRIM }]);
   }
-  boarded(f, garden, FLOOR - 0.2, EAVE - THICK, holes.filter(([m, w]) => m > w && m < garden.len - w * 0.6));
+  openings(f, garden, holes.filter(([m, w]) => m > w && m < garden.len - w * 0.6));
   stairs.forEach((x, i) => {
     const [[tx0], [tx1], [, tz]] = terraces[i], luck = hash01(i * 7 + 3), z0 = 5.55;
     for (let k = 0; k < STEPS; k++) p.block(x - STAIR / 2, x + STAIR / 2, -0.4, (FLOOR * (STEPS - k)) / STEPS - 0.02, z0 + (k ? 0.95 + (k - 1) * 0.36 : 0), z0 + 0.95 + k * 0.36, STEP);
@@ -99,12 +91,12 @@ function streetSide(p, f) {
   const s = Math.sign(west.b[0] - west.a[0]), t = (x) => (x - west.a[0]) * s, holes = [];
   const rows = Array.from({ length: 40 }, (_, i) => -42.2 + (i + 0.5) * (84.4 / 40)).filter((x) => WELLS.every((w) => Math.abs(x - w) > BAY_WIDE / 2 + 0.7));
   rows.forEach((x, i) => { for (const y of [FLOOR, UPPER]) holes.push([t(x), i % 3 ? 1.1 : 0.7, y + SILL, 1.3, { frame: TRIM }]); });
-  boarded(f, west, FLOOR - 0.2, EAVE - THICK, holes);
+  openings(f, west, holes);
   for (const x of WELLS) {
     const bay = rect(x - BAY_WIDE / 2, x + BAY_WIDE / 2, -5.55 - BAY, -5.5), face = edges(bay)[0], mid = face.len / 2;
     p.prism(bay, -1.6, CANOPY[2] - 0.05, BOARDS, BOARDS);
     f.window(x, -5.55 - BAY, 0, -1, 0.05, 1.15, 2.15, { frame: TRIM, glass: DOOR, door: true });
-    boarded(f, face, 2.5, CANOPY[2] - 0.05, [-1.25, 0, 1.25].map((d) => [mid + d, 1, 3.3, 2.6, { frame: TRIM, bars: [0, 1] }]));
+    openings(f, face, [-1.25, 0, 1.25].map((d) => [mid + d, 1, 3.3, 2.6, { frame: TRIM, bars: [0, 1] }]));
     p.block(x - CANOPY[0] / 2, x + CANOPY[0] / 2, CANOPY[2] - 0.05, CANOPY[2] + 0.1, -5.55 - CANOPY[1] - 0.3, -5.5, CAP);
     p.block(x - 0.9, x + 0.9, -0.5, 0.04, -5.55 - BAY - 1.1, -5.5 - BAY, STEP);
   }

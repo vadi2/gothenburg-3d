@@ -62,8 +62,12 @@ export function joints(f, e, y0, y1, shade, holes = [], step = 0.3) {
   }
 }
 /** A wall of upright boards from y0 to y1, a thin shade line at every joint, with `holes` [distance, width, sill, height, options]. */
-export function boarded(f, e, y0, y1, shade, holes = []) {
+export function boarded(f, e, y0, y1, shade, holes) {
   joints(f, e, y0, y1, shade, holes);
+  windows(f, e, holes);
+}
+/** The windows of such a wall alone: for one painted with the kind 'battens' or 'lap', which has its boards already. */
+export function windows(f, e, holes = []) {
   for (const [m, w, y, h, o] of holes) f.window(...at(e, m), ...e.n, y, w, h, { fw: 0.07, out: 0.05, depth: 0.09, bars: [0, 0], lit: 1, ...o });
 }
 export const beam = (p, a, b, w, hex) => p.limb(a, b, w / 2, w / 2, hex, 6);

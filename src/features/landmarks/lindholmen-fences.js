@@ -3,7 +3,7 @@
 // Fences, porch and fronts: photos in the city's report of 2024; outlines and heights: its base map; roofs: its aerial photo of 2025. docs/reference/lindholmen-wooden-streets.md
 import { paint } from '../../core/landmark-kit.js';
 import { DOWN, UP, along, field, ledge, range } from './boards.js';
-import { at, edges, facade, joints, rect, wall } from './facade.js';
+import { at, edges, facade, rect, wall } from './facade.js';
 
 const SEA = 2; // y = 0 is the game's height 0, so that all measured heights are the survey's less 2.8 m
 const local = ([x0, z0]) => (points) => points.map(([x, z]) => [x - x0, z - z0]);
@@ -54,7 +54,7 @@ const HILL_FENCES = [
   ['white', [[-2229.2, 308.2], [-2209.2, 307.9]]],
   ['red', [[-2231.2, 313.4], [-2224.2, 313]]], ['red', [[-2220.2, 312.9], [-2210.6, 312.8]]],
 ].map(([look, line]) => [look, onHill(line)]);
-const PINK = paint('#d3c5c8', 0), PINK_SEAM = paint('#b5a7ab', 0), SASH = paint('#dfdad7', 0), TILES = paint('#a7603f', 'tile'), FELT = paint('#3b3d3f', 'roofing'), STONES = paint('#6f6a5f', 'granite');
+const PINK = paint('#d3c5c7', 'battens'), SASH = paint('#dfdad7', 0), TILES = paint('#a7603f', 'tile'), FELT = paint('#3b3d3f', 'roofing'), STONES = paint('#6f6a5f', 'granite');
 const ANNEX = onHill([[-2218.2, 313.6], [-2214.2, 313.6], [-2214.2, 322], [-2218.2, 322]]), PORCH = onHill([[-2223.7, 312.3], [-2220.6, 312.3], [-2220.6, 314.75], [-2223.7, 314.75]]);
 
 function pinkHouse(p, f) {
@@ -64,7 +64,6 @@ function pinkHouse(p, f) {
     wall(f, side, low, floor - 0.05, STONES);
     wall(f, side, floor - 0.05, roof, PINK);
     if (i !== 3) for (const y of [floor + 0.85, floor + 3.3]) for (const t of i === 1 ? [2.2, 6.2] : [2]) f.window(...at(side, t), ...side.n, y, 0.85, 1.25, { frame: SASH, fw: 0.09, out: 0.05, depth: 0.09, bars: [1, 2], thick: 0.02 });
-    joints(f, side, floor, (x) => roof(x) - 0.05, PINK_SEAM, f.holes(side), 0.24);
   }
   const [z0, z1] = [ANNEX[0][1] - 0.35, ANNEX[2][1] + 0.35], R = (x, z, d) => [x, roof(x) + d, z], [x0, x1] = [w, e + 0.4];
   f.quad(TILES, R(x0, z0, 0.12), R(x1, z0, 0.12), R(x1, z1, 0.12), R(x0, z1, 0.12), UP); f.quad(SASH, R(x0, z0, 0), R(x1, z0, 0), R(x1, z1, 0), R(x0, z1, 0), DOWN);
@@ -77,7 +76,6 @@ function pinkHouse(p, f) {
     if (i === 2) continue; // against the house
     const P = along(side);
     field(f, P, PINK, 0, side.len, base, eave);
-    for (let t = 0.12; t < side.len; t += 0.155) field(f, P, PINK_SEAM, t - 0.012, t + 0.012, base, sill - 0.1, 0.014);
     ledge(f, P, PINK, -0.04, side.len + 0.04, sill - 0.1, sill - 0.03, 0.05);
     for (const t of [side.len * 0.27, side.len * 0.73]) f.window(...at(side, t), ...side.n, sill + 0.1, 0.98, 1.5, { frame: SASH, fw: 0.09, out: 0.045, depth: 0.06, bars: [1, 4], thick: 0.018, lit: 1 });
   }

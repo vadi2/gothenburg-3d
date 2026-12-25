@@ -3,9 +3,9 @@
 // a photo of the parish (looked at only); where the tower and the flagpole stand and how long the ridge is, off the city's aerial photos of 2017 and 2021. Heights are scaled
 // from the doors, within half a metre or so. Guesses: the other three sides and the height of the flagpole. docs/reference/toltorp.md
 import { paint } from '../../core/landmark-kit.js';
-import { boarded, edges, posts, rect } from './facade.js';
+import { edges, posts, rect, windows } from './facade.js';
 
-const BOARDS = paint('#d3d4d1', 0), JOINT = paint('#bcbdba', 0), WHITE = paint('#e9e8e3', 0), SLATE = paint('#45474b', 'slate'), FELT = paint('#5d5e55', 'roofing');
+const BOARDS = paint('#d3d4ce', 'battens'), GROOVE = paint('#bcbdba', 0), WHITE = paint('#e9e8e3', 0), SLATE = paint('#45474b', 'slate'), FELT = paint('#5d5e55', 'roofing');
 const COPPER = paint('#5f8274', 'copper'), DARK = paint('#33433d', 0), STONE = paint('#9a978f', 'step'), IRON = paint('#3c3734', 0), BELL = paint('#4b4a40', 0);
 
 // x along the ridge to the north-west, z towards the car park in the north-east, y = 0 at the ground.
@@ -32,7 +32,7 @@ function box(f, ring, foot, eave, holes) {
   f.walls(ring, foot, FLOOR, STONE); f.walls(ring, FLOOR, eave, BOARDS); f.band(ring, FLOOR, FLOOR + 0.14, 0.05, WHITE); f.band(ring, eave - 0.28, eave, 0.07, WHITE);
   edges(ring).forEach((e, i) => {
     if (!holes[i]) return;
-    boarded(f, e, FLOOR + 0.14, eave - 0.28, JOINT, holes[i]); posts(f, e, FLOOR, eave - 0.28, e.len - 0.24, 0.24, 0.05, WHITE);
+    windows(f, e, holes[i]); posts(f, e, FLOOR, eave - 0.28, e.len - 0.24, 0.24, 0.05, WHITE);
   });
 }
 
@@ -65,7 +65,7 @@ function lantern(p, x, y) {
 
 function annex(p, f, foot) {
   const [x0, x1, , z1] = ANNEX, ring = rect(...ANNEX), eave = 3.2, over = 0.3, at = (x) => x1 - x, door = -6.1;
-  box(f, ring, foot, eave, [null, [], [[at(door), 1.05, FLOOR + 0.1, 2.35, { frame: WHITE, glass: WHITE, bar: JOINT, bars: [0, 0], door: true, fw: 0.14, depth: 0.1, lit: 0 }]], []]);
+  box(f, ring, foot, eave, [null, [], [[at(door), 1.05, FLOOR + 0.1, 2.35, { frame: WHITE, glass: WHITE, bar: GROOVE, bars: [0, 0], door: true, fw: 0.14, depth: 0.1, lit: 0 }]], []]);
   // The round window beside the door.
   const x = -4.2, y = FLOOR + 1.7;
   p.disc(0.42, WHITE, x, y, z1, 0, 1, 0.045); p.disc(0.27, DARK, x, y, z1, 0, 1, 0.06);
@@ -76,7 +76,7 @@ function annex(p, f, foot) {
 
 function porch(p, f, foot) {
   const [x0, x1, z0, z1] = PORCH, ring = rect(...PORCH), eave = 3.1, over = 0.25, mid = (z0 + z1) / 2, window = [1.15, 0.85, 1.55, 1, { ...SMALL, bars: [1, 1] }];
-  box(f, ring, foot, eave, [[window], [[ (z1 - z0) / 2, 1.5, FLOOR, 2.2, { frame: WHITE, glass: WHITE, bar: JOINT, bars: [1, 0], door: true, fw: 0.16, depth: 0.1, lit: 0 }]], [window], null]);
+  box(f, ring, foot, eave, [[window], [[ (z1 - z0) / 2, 1.5, FLOOR, 2.2, { frame: WHITE, glass: WHITE, bar: GROOVE, bars: [1, 0], door: true, fw: 0.16, depth: 0.1, lit: 0 }]], [window], null]);
   // A small pointed board over the window towards the car park.
   const x = (x0 + x1) / 2, z = z1 + 0.09, tip = [x, 3.05, z];
   f.tri(WHITE, [x - 0.62, 2.73, z], [x + 0.62, 2.73, z], tip, [0, 0, 1]);

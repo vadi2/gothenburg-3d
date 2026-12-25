@@ -7,11 +7,11 @@
 // Local frame: x along the front to the west, z towards the square, y = 0 at the foot of the stair.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { LIT, edges, rect } from './facade.js';
+import { LIT, edges, rect, wall } from './facade.js';
 
-const WALL = paint('#cbc4b4', 0), TRIM = paint('#d6d0c2', 0), SEAM = paint('#a7a396', 0), SASH = paint('#58342f', 0), DOOR = paint('#6b3530', 'wood'), TILE = paint('#9c5a3e', 'tile'), RED = paint('#7c4038', 0), LEDGE = paint('#8d897e', 0);
+const WALL = paint('#cbc4b4', 0), GARDEN = paint('#cbc4b3', 'battens'), TRIM = paint('#d6d0c2', 0), SEAM = paint('#a7a396', 0), SASH = paint('#58342f', 0), DOOR = paint('#6b3530', 'wood'), TILE = paint('#9c5a3e', 'tile'), RED = paint('#7c4038', 0), LEDGE = paint('#8d897e', 0);
 const GNEISS = paint('#5d5d58', 'granite'), CAP = paint('#76736b', 0), IRON = paint('#25272a', 0), LAMP = paint('#d6c193', 'paneLit'), STEP = paint('#8b7f78', 'step'), COBBLE = paint('#8c867a', 'rubble');
-const FALU = paint('#7a4c42', 0), BATTEN = paint('#6b423a', 0), BLACK = paint('#2f3133', 'wood'), PLANT = ['#4d6a34', '#5b7a3c', '#3f5a2b'].map((h) => paint(h, 0));
+const FALU = paint('#7a4c42', 'battens'), BATTEN = paint('#6b423a', 0), BLACK = paint('#2f3133', 'wood'), PLANT = ['#4d6a34', '#5b7a3c', '#3f5a2b'].map((h) => paint(h, 0));
 
 const A = 11.4, B = 6.05, HOUSE = rect(-A, A, -B, B), F = 0.95, EAVE = F + 7.21, RIDGE = F + 14.8, END = 5.9; // F = threshold
 const AXES = [0, 2.53, 5.01, 7.56, 9.78], GROUND = [F + 0.74, 1.73], UPPER = [F + 4.48, 1.78], W = 1.22; // [sill, height]
@@ -72,7 +72,7 @@ function portal(p, f) {
 
 function house(p, f, drop, ground) {
   const [back, west, front, east] = edges(HOUSE);
-  f.walls(HOUSE, -drop, F - 0.12, CAP); f.walls(HOUSE, F - 0.12, EAVE, WALL); f.band(HOUSE, F - 0.14, F - 0.02, 0.1, TRIM);
+  f.walls(HOUSE, -drop, F - 0.12, CAP); for (const e of [back, west, front, east]) wall(f, e, F - 0.12, EAVE, e === back ? GARDEN : WALL); f.band(HOUSE, F - 0.14, F - 0.02, 0.1, TRIM);
   f.band(HOUSE, EAVE - 0.34, EAVE - 0.2, 0.15, TRIM); f.band(HOUSE, EAVE - 0.2, EAVE - 0.02, 0.34, TRIM); f.band(HOUSE, EAVE - 0.04, EAVE + 0.05, 0.46, LEDGE);
   roof(p, f);
   // Front: nine axes, a broad flat pilaster between each two.
@@ -90,7 +90,6 @@ function house(p, f, drop, ground) {
   // Garden side: boards with battens, a glazed porch.
   const low = [-9.7, -8.1, -4.8, 3.1, 5, 9], up = [-9.7, -8.1, -4.8, -2.3, 0.3, 3.1, 5.6, 9]; for (const x of low) light(f, x, -B, 0, -1, GROUND); for (const x of up) light(f, x, -B, 0, -1, UPPER);
   for (const s of [-1, 1]) f.block(s * (A - 0.12), -B, 0, -1, 0.24, F - 0.02, EAVE - 0.34, 0.06, TRIM);
-  joints(back, 0.24, TRIM, 0.055, 0.035, [...clear(back, [...low.map((x) => [x, GROUND]), ...up.map((x) => [x, UPPER])]), [A - 1.02 + 0, 2.45, 0, F + 3.4]]);
   for (const e of [front, back]) f.drains(e, 0.12, ground(...on(e, 0.12, 0.3)) - 0.2, EAVE - 0.1, { out: 0.14, hex: TRIM });
   porch(p, f, ground);
 }
@@ -169,7 +168,7 @@ const SHED = [[-20, -7.8], [-21.3, 6.4], [-26.1, 6], [-24.9, -8.2]];
 function sheds(p, f, drop, ground) {
   const [S0, N0, N1, S1] = SHED, len = Math.hypot(N0[0] - S0[0], N0[1] - S0[1]), X = (a, b) => { const u = a / len, v = b / 4.85; return [lerp(lerp(S0[0], N0[0], u), lerp(S1[0], N1[0], u), v), lerp(lerp(S0[1], N0[1], u), lerp(S1[1], N1[1], u), v)]; }; // a = from the south, b = from the yard
   const g = Math.max(ground(-19.7, 5), ground(-19.5, 0), ground(-19.4, -6)), t = [(N0[0] - S0[0]) / len, (N0[1] - S0[1]) / len], yardN = [-t[1], t[0]].map((v) => v * (-t[1] > 0 ? 1 : -1)), D = 4.85;
-  const part = (a0, a1, b0, b1, y, eave) => { const r = [X(a0, b0), X(a1, b0), X(a1, b1), X(a0, b1)]; f.walls(r, -drop, y + 0.2, CAP); f.walls(r, y + 0.2, eave, FALU); for (const e of edges(r)) for (let s = 0.14; s < e.len; s += 0.27) f.fine.block(...on(e, s), ...e.n, 0.05, y + 0.2, eave, 0.03, BATTEN); return r; };
+  const part = (a0, a1, b0, b1, y, eave) => { const r = [X(a0, b0), X(a1, b0), X(a1, b1), X(a0, b1)]; f.walls(r, -drop, y + 0.2, CAP); f.walls(r, y + 0.2, eave, FALU); return r; };
   const cover = (a0, a1, b0, b1, eave, top, r0, r1, bm = (b0 + b1) / 2) => { const o = 0.35, L = (a, b, y) => { const q = X(a, b); return [q[0], y, q[1]]; }, c = [L(a0 - o, b0 - o, eave), L(a1 + o, b0 - o, eave), L(a1 + o, b1 + o, eave), L(a0 - o, b1 + o, eave)], R = [L(r0, bm, top), L(r1, bm, top)], up = [0, 1, 0];
     f.quad(TILE, c[0], c[1], R[1], R[0], up); f.quad(TILE, c[2], c[3], R[0], R[1], up); f.tri(TILE, c[1], c[2], R[1], up); f.tri(TILE, c[3], c[0], R[0], up); f.quad(BATTEN, ...c.map(([x, y, z]) => [x, y - 0.02, z]), [0, -1, 0]);
     for (const [q, w] of [[c[0], R[0]], [c[3], R[0]], [c[1], R[1]], [c[2], R[1]], [R[0], R[1]]]) p.limb(q, w, 0.08, 0.08, IRON, 5); for (let i = 0; i < 4; i++) p.limb(c[i], c[(i + 1) % 4], 0.06, 0.06, BATTEN, 4); return c; };
