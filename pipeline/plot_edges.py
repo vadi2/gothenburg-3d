@@ -89,7 +89,10 @@ OFF_RAILS = 7  # m: in the districts with railings, fences between tracks belong
 NOT_HERE = shapely.union_all([shapely.Point(3086, 2022).buffer(14), shapely.Point(2496, 1867).buffer(11)])
 # Outlines in metres east and north, corner by corner, of what draws its own fences: the atrium houses of Högsbohöjd (src/features/landmarks/hogsbohojd-atrium.js);
 # and the gate of the pitch north of Slottsskogen's zoo, a corner that park_fences.py leaves open
-OWN_FENCES = [[-3271, -4013, -3020, -4057, -3034, -4135, -3285, -4091], [-1767, -1990.5, -1764, -1990.5, -1764, -1994, -1767, -1994]]
+# In Änggården, the beams over the old shooting range and the two walls beside its grass (src/features/landmarks/shooting-range.js), and round the hospital's coolers (goods-yard.js)
+OWN_FENCES = [[-3271, -4013, -3020, -4057, -3034, -4135, -3285, -4091], [-1767, -1990.5, -1764, -1990.5, -1764, -1994, -1767, -1994],
+    [-1394, -3924.5, -1388.5, -3924.5, -1379.5, -3956.5, -1385.5, -3957.5], [-1403, -3982, -1378.8, -3974.5, -1378.2, -3976.2, -1402, -3984], [-1399, -3993, -1368.6, -3983.8, -1368.2, -3985.6, -1398.5, -3994.8],
+    [-87.5, -3019.5, -70, -3026, -74.5, -3039, -94.5, -3031.5]]
 IRON = shapely.box(-1700, -3440, -1555, -3178)  # m east and north: Slottsskogsvallen, whose fences are railings of iron
 WHITE = shapely.box(-1636, -3378, -1618, -3366)  # the way in through its rows, whose walls src/features/landmarks/slottsskogsvallen.js draws
 # The same for walls, along their middle: round the old prison of Härlanda (src/features/landmarks/harlanda-prison.js)
