@@ -2,7 +2,7 @@
 // See docs/reference/skar-north.md.
 import { thingsIn } from './skar-play.js';
 
-/** For BESIDE in features/pitches.js: surface and outline in metres, east and south. The asphalt lies in pieces round the sand. */
+/** For the list in skar-play.js: surface and outline in metres, east and south. The asphalt lies in pieces round the sand. */
 export const SKAR_NORTH_GROUND = [
   ['sand', [[2583.3, 1420.3], [2589.5, 1420.3], [2589.5, 1424.2], [2591.8, 1424.2], [2591.8, 1429.6], [2584.8, 1429.6], [2584.8, 1424.2], [2583.3, 1424.2]]],
   ['sand', [[2580.6, 1432.2], [2588.8, 1432.2], [2588.8, 1446], [2580.6, 1446]]],
