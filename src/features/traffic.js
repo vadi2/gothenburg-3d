@@ -7,6 +7,7 @@
 import { PANE_EDGE, PANE_NORMAL, PANE_PARS, PANE_VERTEX_PARS } from './cars/panes.js';
 import { HOUSE_ROW, surroundings, THROUGH_WINDOW } from './cars/surroundings.js';
 import { overLamplight } from '../core/over-lamplight.js';
+import { CAST_LIGHT, HANDED_OVER, HANDOVER, lightFromAbove } from '../core/ground-light.js';
 import { STREET_AT_NIGHT, streetAtNight } from './cars/street-at-night.js';
 import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
@@ -56,9 +57,9 @@ const LEAN = 0.25;                      // the steepest a street leans sideways:
 const typeOf = (name, share, spec, own = null) => ({ name, share, spec, own, length: spec.L, width: spec.W, wheel: spec.tyre, wheelbase: spec.axles[0] - spec.axles[1] });
 const TYPES = [...Object.entries({ hatch: 0.144, crossover: 0.13, van: 0.13 }).map(([name, share]) => typeOf(name, share, EVERYDAY[name], EVERYDAY_PAINT[name])), typeOf('bus', 0, SPECS.bus)];
 // Built or designed in Gothenburg, see cars/specs.js: nearly six in ten, nearly all of them from this century. A classic is a treat.
-// The car of 1927 is only at a gathering (car-meets.js).
+// The car of 1927 is only at a gathering (car-meets.js), tractors and trailers stand by the ferry (ferry-lorries.js).
 for (const [name, share] of Object.entries({ v60: 0.075, v70: 0.055, v90: 0.03, xc60: 0.08, xc90: 0.04, oldXc90: 0.035, e850: 0.02, xc40: 0.06, v40: 0.045, ex30: 0.03, liftback: 0.03, suv: 0.01, coupe: 0.01, e740: 0.01, e240: 0.009, s240: 0.006,
-  amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003, tourer: 0, taxi: 0.03, lorry: 0 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
+  amazon2: 0.005, amazon: 0.003, amazonEstate: 0.003, pv: 0.004, p1800: 0.003, s144: 0.003, tourer: 0, taxi: 0.03, tractor: 0, trailer: 0, trailerAlone: 0, lorry: 0 })) TYPES.push(typeOf(name, share, CARS[name], PAINTS[name]));
 const BUS = TYPES[3], LORRY = TYPES.at(-1); // these two keep to the roads marked for them in CLASS
 const BUS_PAINT = ['#1f5f8b', '#1f5f8b', '#2f7199', '#e6e2d6']; // most buses in the photos are blue, see docs/reference/browser-finds.md
 
@@ -1679,25 +1680,26 @@ function createLights(ctx, lampsOf) {
     }`;
   const head = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 4), 4), rear = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 4), 4);
   const matrices = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 16), 16);
-  const bend = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 4), 4); // how far the road rises above the vehicle's own plane, 6.7, 13.3 and 20 m ahead; and metres to whoever is in front
+  const bend = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VEHICLES * 4), 4); // how far the road rises above the vehicle's own plane, 6.7, 13.3 and 20 m ahead; and metres to whoever is in front (on a bridge or in a tunnel -1 less that)
   const buffers = [head, rear, matrices, bend];
   for (const a of buffers) a.setUsage(THREE.DynamicDrawUsage);
   const make = (name, geometry, vertex, fragment, blending) => {
     geometry.setAttribute('head', head); geometry.setAttribute('rear', rear); geometry.setAttribute('bend', bend);
     const m = new THREE.InstancedMesh(geometry, new THREE.ShaderMaterial({
-      name, uniforms: { uNight: night, uRain: rain }, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, ...blending,
+      name, uniforms: { ...HANDOVER, uNight: night, uRain: rain }, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, ...blending,
       vertexShader: `
         attribute vec3 kind; attribute vec4 bend; attribute vec4 head, rear; // lamp: side, height, along; and how hard it shines
-        varying vec2 vP; varying vec4 vLight; varying float vFree;
+        varying vec2 vP; varying vec4 vLight; varying float vFree, vHigh;
         uniform float uNight, uRain;
+        ${HANDED_OVER}
         float rise() { return position.y < -0.9 ? 0.0 : position.y < 0.0 ? bend.x : position.y < 0.9 ? bend.y : bend.z; }
         void main() {
           vec4 lamp = kind.z > 0.0 ? head : rear;
           vec3 at = vec3(lamp.x * kind.y, lamp.yz);
-          vP = position.xy; vFree = bend.w;
+          vP = position.xy; vFree = bend.w < -0.5 ? -1.0 - bend.w : bend.w;
           ${vertex}
         }`,
-      fragmentShader: `varying vec2 vP; varying vec4 vLight; varying float vFree; uniform float uNight, uRain;\n${BEAM}\nvoid main() { ${fragment} }`,
+      fragmentShader: `varying vec2 vP; varying vec4 vLight; varying float vFree, vHigh; uniform float uNight, uRain;\n${BEAM}\n${CAST_LIGHT}\nvoid main() { ${fragment} }`,
     }), MAX_VEHICLES);
     m.instanceMatrix = matrices;
     m.name = name; m.count = 0; m.visible = false; m.frustumCulled = false;
@@ -1709,8 +1711,9 @@ function createLights(ctx, lampsOf) {
       vec2 p = kind.x < 0.5 ? vec2(position.x * 7.0, (position.y * 0.5 + 0.5) * 20.0) : vec2(position.x * 2.6, (position.y * 0.5 + 0.5) * 4.5);
       vP = p;
       vLight = vec4(lamp.x, lamp.w, kind.x, 0.0);
-      vec4 mv = viewMatrix * instanceMatrix * vec4(p.x, 0.07 + (kind.x < 0.5 ? rise() : 0.0), lamp.z + (kind.x < 0.5 ? p.y : -p.y), 1.0);
-      vLight.y *= 1.0 - smoothstep(180.0, 320.0, -mv.z);
+      vec4 spot = vec4(p.x, 0.07 + (kind.x < 0.5 ? rise() : 0.0), lamp.z + (kind.x < 0.5 ? p.y : -p.y), 1.0), mv = viewMatrix * instanceMatrix * spot;
+      vLight.y *= (1.0 - smoothstep(180.0, 320.0, -mv.z)) * handedOver(instanceMatrix[3].xz, step(bend.w, -0.5));
+      vHigh = (instanceMatrix * spot).y - uLitBase;
       gl_Position = projectionMatrix * mv;`, `
       float z = vP.y;
       if (vLight.z < 0.5) {
@@ -1718,7 +1721,11 @@ function createLights(ctx, lampsOf) {
       } else {
         float f = exp(-0.55 * dot(vP, vP)) * smoothstep(4.5, 2.5, z) * smoothstep(2.6, 1.6, abs(vP.x)) * smoothstep(0.0, 0.5, z);
         gl_FragColor = vec4(vec3(1.0, 0.05, 0.02) * f * vLight.y * uNight, 1.0);
-      }`,
+      }
+      #ifdef FROM_ABOVE
+        gl_FragColor = castLight(gl_FragColor.rgb * 5.0, vHigh);
+      #endif
+`,
   { blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   const air = make('traffic-glow', quads([...lamps.map(([x, z]) => [0, x, z]), ...lamps.map(([x, z]) => [1, x, z]), [2, 0, 1, 3]]), `
       mat3 turn = mat3(instanceMatrix);
@@ -1739,7 +1746,7 @@ function createLights(ctx, lampsOf) {
         vP = vec2(position.x * 7.0, (position.y * 0.5 + 0.5) * 20.0);
         mv = viewMatrix * instanceMatrix * vec4(vP.x, 0.07 + rise(), at.z + vP.y, 1.0);
         far = -mv.z;
-        power = lamp.w * uNight * (1.0 - smoothstep(180.0, 320.0, far));
+        power = lamp.w * uNight * (1.0 - smoothstep(180.0, 320.0, far)) * handedOver(instanceMatrix[3].xz, step(bend.w, -0.5));
         mv.xyz *= 0.997;
         vLight = vec4(tint * power * 0.2, 2.0 + lamp.x);
       } else {                                     // where the wet road mirrors the lamp, drawn out towards the camera
@@ -1755,6 +1762,7 @@ function createLights(ctx, lampsOf) {
       float d = min(1.0, length(vP)), f = 1.0 - d;
       gl_FragColor = vec4(vLight.rgb * (vLight.a > 1.5 ? beam(vP, vLight.a - 2.0) : vLight.a > 0.5 ? max(0.0, 1.0 - vP.x * vP.x) * max(0.0, 1.0 - vP.x * vP.x) * pow(max(0.0, 1.0 - abs(vP.y)), 1.3) * 0.8 : f * f * f + 0.9 * pow(f, 12.0)), 1.0);`,
   { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation });
+  lightFromAbove(road);
   let frame = 0;
   return {
     begin() {
@@ -1778,7 +1786,8 @@ function createLights(ctx, lampsOf) {
           rise[k] = flat ? 0 : Math.max(-1.5, Math.min(1.5, (ctx.groundAt ?? ctx.heightAt)(x, z) + ROAD_Y - v.y - m[9] * d));
         }
       }
-      bend.setXYZW(i, ...rise, Math.min(v.free ?? 99, 99));
+      const free = Math.min(v.free ?? 99, 99);
+      bend.setXYZW(i, ...rise, v.lane.bridge ? -1 - Math.max(free, 0) : free);
     },
     end() {
       if (air.count) for (const a of buffers) { a.clearUpdateRanges(); a.addUpdateRange(0, air.count * a.itemSize); a.needsUpdate = true; }
@@ -1821,13 +1830,13 @@ export function vehicleShader(material, night, glass) {
       .replace('#include <color_vertex>', `#include <color_vertex>
         P = int(part + 0.5);
         bool lettered = P == P_SIGNED && hub.z > 1.5 && hub.z < 3.5; // on the paint of a van or a taxi
-        vGloss = P == P_PAINTED || lettered ? 1.0 : P == P_SIGNED ? 0.5 : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT ? 1.3 : P == P_BRAKE_LIGHT ? 0.8 : P == P_FIXED || P == P_STEERED ? 0.25 : 0.0;
+        vGloss = P == P_PAINTED || lettered ? 1.0 : P == P_SIGNED ? 0.5 : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT ? 1.3 : P == P_BRAKE_LIGHT ? 0.8 : P == P_FIXED || P == P_STEERED || P == P_CLOTH ? 0.25 : 0.0;
         vFlakes = P == P_PAINTED && fract(looks * 17.0) < 0.7 ? vGloss * (1.0 - smoothstep(0.5, 0.7, vColor.g)) : 0.0; // white is plain paint
         ${real ? `bool metal = (P == P_WHEEL || P == P_STEERED_WHEEL) && color.r > 0.05;
         vSurface = P == P_SIGNED && !lettered ? vec3(0.45, 0.0, 0.4) : P == P_PAINTED || lettered ? vec3(0.42, fract(looks * 17.0) < 0.5 ? 0.2 : 0.0, vGloss) : P == P_GLOSSY || P == P_LIT || P == P_HEADLIGHT || P == P_BRAKE_LIGHT ? vec3(0.1, 0.0, 1.0)
           : metal ? vec3(0.42, 0.6, 0.0) : vec3(0.8, 0.0, 0.0);` : ''}
         vLamp = vec3(0.0); // light given off, on top of what the sun and sky do
-        if (P != P_PAINTED && !lettered) vColor.rgb = color.rgb;
+        if (P != P_PAINTED && P != P_CLOTH && !lettered) vColor.rgb = color.rgb;
         if (P == P_HEADLIGHT) vLamp = vec3(1.0, 0.95, 0.85) * (0.5 + 1.1 * uNight) * step(-0.5, motion.x);
         if (P == P_BRAKE_LIGHT) { float on = max(motion.x, 0.0); vLamp = vec3(0.9, 0.03, 0.02) * (0.35 * uNight * step(-0.5, motion.x) + (0.45 + 0.6 * uNight) * on); vColor.rgb *= 0.6 + 1.8 * on; }
         if (P == P_BLINK_RIGHT || P == P_BLINK_LEFT) {
@@ -1884,12 +1893,12 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
             clearcoatRadiance = mix(vec3(dot(clearcoatRadiance, vec3(0.2126, 0.7152, 0.0722))), clearcoatRadiance, 0.45);
             { // the map of the sky has plain walls and an empty street
               vec3 to = inverseTransformDirection(reflect(-geometryViewDir, geometryClearcoatNormal), viewMatrix);
-              vec4 seen = houseRow(to, 0.0);
+              vec4 seen = houseRow(to);
               clearcoatRadiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a);
             }
           #endif${glass ? `
-          { vec4 seen = houseRow(fromCar(inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix)), 0.0); radiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a); }` : `
-          if (chrome > 0.0) { vec4 seen = houseRow(inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix), 0.0); radiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a); }`}`)
+          { vec4 seen = houseRow(fromCar(inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix))); radiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a); }` : `
+          if (chrome > 0.0) { vec4 seen = houseRow(inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix)); radiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a); }`}`)
         // Glass: what it mirrors hides what is behind it.
         .replace('#include <opaque_fragment>', `if (uLit.x > 0.0) {
             vec3 eye = normalize(vViewPosition);
@@ -1919,7 +1928,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;' +
           float up = dot(away, hemisphereLights[0].direction);
           vec3 sky = hemisphereLights[0].skyColor, ground = hemisphereLights[0].groundColor;
           // A street all round, see surroundings(): edges that slide over the body as it passes.
-          vec3 to = inverseTransformDirection(away, viewMatrix);${glass ? ' vec3 shifted = fromCar(to); up = shifted.y;' : ''} vec4 seen = houseRow(${glass ? 'shifted' : 'to'}, 0.0);
+          vec3 to = inverseTransformDirection(away, viewMatrix);${glass ? ' vec3 shifted = fromCar(to); up = shifted.y;' : ''} vec4 seen = houseRow(${glass ? 'shifted' : 'to'});
           vec3 road = mix(vec3(dot(ground, vec3(0.2126, 0.7152, 0.0722))), ground, 0.35), street = road * 0.35, wall = mix(road, sky, 0.35);
           #ifdef SUN_DIRECTION
             street += SUN_COLOR * 0.09 * saturate(dot(SUN_DIRECTION, hemisphereLights[0].direction)); // partly in the shade of the houses
@@ -1934,7 +1943,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;' +
           vec3 shine = gloss * fresnel * RECIPROCAL_PI * mirrored;
           ${glass ? '' : 'if (sheen > 0.0) shine += (sheen + 0.35 * pow(1.0 - saturate(dot(normal, eye)), 4.0)) * RECIPROCAL_PI * mix(road, sky, smoothstep(-0.5, 0.8, up)) * 0.6;'}
           ${glass ? '' : `if (flakes > 0.0) { // flakes of metal under the lacquer mirror the street too, blurred and in the colour of the paint
-            vec4 wide = houseRow(to, 5.0);
+            vec4 wide = houseRowWide(to);
             outgoingLight *= 1.0 - 0.6 * flakes;
             shine += 0.85 * flakes * RECIPROCAL_PI * diffuseColor.rgb * MIRRORED(wide);
           }`}
@@ -2023,7 +2032,8 @@ function createFleet(ctx) {
       for (const type of TYPES) if (type.own) { yield* simple(type); yield; }
       for (const type of TYPES) {
         const { body, glass } = yield* shape(type, 2);
-        const near = [mesh(`traffic-${type.name}-near`, body, paintNear, MAX_NEAR), mesh(`traffic-${type.name}-glass`, glass, paneNear, MAX_NEAR)];
+        const near = [mesh(`traffic-${type.name}-near`, body, paintNear, MAX_NEAR)];
+        if (glass) near.push(mesh(`traffic-${type.name}-glass`, glass, paneNear, MAX_NEAR)); // a trailer has none
         yield;
         // New shaders: have them ready before the first frame that needs them.
         ctx.background('traffic', Promise.all(near.map((m) => ctx.renderer.compileAsync(m, ctx.camera, ctx.scene))).then(() => { models.get(type).near = near; }));

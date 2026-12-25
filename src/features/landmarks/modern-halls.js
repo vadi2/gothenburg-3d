@@ -11,7 +11,7 @@ import { LIT, ROOM, UNLIT, edges, rect, wall } from './facade.js';
 import { revolvingDoor, slidingDoors } from './glass-doors.js';
 import { garden, houseOutline, smooth } from './hall-garden.js';
 
-const SPRUCE = paint('#b59468', 0), SPRUCE_IN = paint('#7d6547', 0), SOFFIT = paint('#b0916a', 'wood'), EDGE = paint('#b9b2a3', 0), MULLION = paint('#4c4f4e', 0), FLOOR = paint('#8d877b', 0);
+const SPRUCE = paint('#b59468', 'smooth'), SPRUCE_IN = paint('#7d6547', 0), SOFFIT = paint('#b0916a', 'wood'), EDGE = paint('#b9b2a3', 0), MULLION = paint('#4c4f4e', 0), FLOOR = paint('#8d877b', 0);
 const HEDGE = paint('#4f5c3c', 'step'), PATH = paint('#a8a294', 'paving'), CONCRETE = paint('#a5a198', 'step'), BOULDER = paint('#86827a', 'granite'), SHUTTER = paint('#6b7072', 0), GLOW = paint('#d8cdb2', 'paneLit');
 const WHITE = paint('#dfe2e1', 0), LOBE = paint('#5b656c', 'roofing'), BED = paint('#85775f', 'step');
 // Sedum on the round roof and on the deck: red-brown, olive where it is damp
@@ -33,7 +33,7 @@ const arc = (r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => polar(r, a +
 export default [
   { name: 'Round timber hall', at: [1829.6, 1962.6], origin: HALL, heading: -159.5, door: [47, 0], hall: true, open: true, fine: true, build: hall,
     solids: [[...DECK.filter(([x]) => x > -50).slice(0, 7), [TUNNEL[1], 57.3], [TUNNEL[1], -85.6], ...DECK.slice(11), ...arc(GLASS + 0.3, A1 - Math.PI * 2, A0, 24)], [[TUNNEL[0], 57.3], [-72.9, 57.3], [-72.8, -25], [-74.8, -25], [-74.7, -85.6], [TUNNEL[0], -85.6]], houseOutline(toHall)] },
-  { name: 'Guldhedskyrkan', at: [375.8, 2456], origin: [369, 2437], heading: 154.7, door: [-7, -4.5], build: church, also: [[353.5, 2419], [385, 2437]], solids: [rect(-23.1, -20.45, -28.4, -22.4)] },
+  { name: 'Guldhedskyrkan', at: [375.8, 2456], origin: [369, 2437], heading: 154.7, door: [-7, -4.5], build: church, also: [[353.5, 2419]], solids: [rect(-23.1, -20.45, -28.4, -22.4)] },
 ];
 
 const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];

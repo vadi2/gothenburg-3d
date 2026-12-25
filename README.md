@@ -44,6 +44,7 @@ python3 -I pipeline/yard_piers.py public/data                 # the two piers un
 python3 -I pipeline/pier_square.py public/data                # the paved ground of Stenpiren
 python3 -I pipeline/paddling_pool.py public/data              # the paddling pool Plaskis
 python3 -I pipeline/skar_pools.py public/data                 # three garden pools in Skår that the map lacks
+python3 -I pipeline/skar_playground.py public/data            # the outline of a playground in Skår
 python3 -I pipeline/cemetery_hedges.py data-raw public/data # the clipped hedges of the cemeteries and parks, from the city's survey
 python3 -I pipeline/animal_park.py data-raw public/data    # the fences and pens of Slottsskogen's animal park
 python3 -I pipeline/cemetery_walls.py data-raw public/data   # the walls and fences of the cemeteries, with their heights
@@ -52,6 +53,7 @@ python3 -I pipeline/park_fences.py data-raw public/data      # the fences round 
 python3 -I pipeline/theatre_square.py public/data             # the setts in front of Stora Teatern
 python3 -I pipeline/baltespannar_square.py public/data       # the setts round the fountain of Bältespännarparken
 python3 -I pipeline/market_square.py public/data             # Kungstorget: setts from the market hall to the quay
+python3 -I pipeline/gronsakstorget_square.py public/data      # Grönsakstorget: asphalt instead of slabs
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
 python3 -I pipeline/arsenal_yard.py public/data              # the yard of Kronhuset: for walking only, lanterns, benches
 python3 -I pipeline/beyond_edge.py houses data-raw public/data  # real houses beyond the eastern edge of the map; all lines of it before split_blocks.py
@@ -88,6 +90,7 @@ python3 -I pipeline/krokslatt_sheds.py public/data          # garages, sheds and
 python3 -I pipeline/krokslatt_sheds.py public/data toltorp-west.json   # the same for the western half of Toltorp
 python3 -I pipeline/krokslatt_sheds.py public/data toltorp-east.json   # and for the eastern half
 python3 -I pipeline/krokslatt_sheds.py public/data skar-sheds.json  # the same for Skår and Kallebäck
+python3 -I pipeline/krokslatt_sheds.py public/data karralund-sheds.json  # the same for Kärralund
 python3 -I pipeline/around_houses.py public/data             # aisles end at the wall of their car park, once more for the one krokslatt_sheds.py adds
 python3 -I pipeline/krokslatt_courts.py public/data         # lawns in the courts of three blocks in Krokslätt
 python3 -I pipeline/church_yard.py public/data                # the gravel in front of the cathedral
@@ -121,6 +124,6 @@ python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and 
 ```
 The game loads small binary copies (`public/data/*.bin`); `npm run build` and `npm run dev` make those of the map layers when they start, with `pipeline/pack.py`.
 
-Controls — fly: WASD/QE/wheel, click a street to land. Ride: W/S, A/D, Shift sprint, drag or Q/E to look around, R reset to street, F fly.
+Controls — fly: WASD/QE/wheel, click a street to land. Ride: W/S, A/D, Shift sprint, drag or Q/E to look around, R reset to street, F or Esc fly. Click the clock to stop time, drag it to change the time.
 
 Data © Overture Maps Foundation and OpenStreetMap contributors (ODbL). See `public/credits.html` and `credits/`.

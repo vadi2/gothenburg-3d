@@ -25,7 +25,7 @@ const WALL = local([[667.6, 2133], [743.1, 2096.3]]), beyond = ([x, z]) => (WALL
 const open = (v) => pointInRing(...v, COURT) || beyond(v);
 const TIP = edges(RING).reduce((m, e) => (e.n[0] * -0.43 + e.n[1] * -0.903 > m.n[0] * -0.43 + m.n[1] * -0.903 ? e : m)), DOOR = at(TIP, TIP.len / 2);
 
-export default [{ name: 'Linsen', at: AT, gone: [[703, 2143]], origin: AT, heading: 0, sea: ZERO, door: DOOR, build }];
+export default [{ name: 'Linsen', at: AT, origin: AT, heading: 0, sea: ZERO, door: DOOR, build }];
 
 function build(p, f, drop) {
   const storey = TOP / STOREYS, M = (e) => [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2];

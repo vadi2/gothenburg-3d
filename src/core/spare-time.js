@@ -45,6 +45,8 @@ export function createSpareTime(hurried = () => false) {
       expected = asked;
       asked = 0;
     },
+    /** ms of work done here since frame(). */
+    spent: () => spent,
     /** Calls step() until it returns true (finished), waits for others or the time is up. Returns whether it finished. weight: 2 gets twice the time of 1. */
     spare(step, weight) {
       const until = part(weight);

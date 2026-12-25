@@ -47,8 +47,8 @@ export const LOOKS = {
   mileTowerLow: { style: MODERN, seed: 80, walls: ['#3f6785'], roof: 'flat', felt: '#6b6440', cap: '#dcdfe0', board: 0.8, bands: { col: '#dadddd', from: 0, to: 0.4 },
     works: [{ at: [2136.6, 2631.8, 2145.4, 2628.5, 2151.9, 2647.6, 2146.7, 2657.2], skin: 'cream', walls: 0.06 }] },
   mileTowerHall: { style: MODERN, seed: 80, walls: ['#3f6785'], roof: 'flat', felt: '#6b6440', cap: '#dcdfe0', board: 0.8, hall: 2 },
-  mileGlass: { style: MODERN, seed: 60, walls: ['#56707a'], roof: 'flat', felt: '#8b8d8c', cap: '#dcdcd6', board: 0.8 },
-  mileGlassTop: { style: MODERN, seed: 60, walls: ['#55595a'], blind: 1, roof: 'flat', felt: '#77704e', cap: '#55595a', board: 0.2 },
+  mileGlass: { style: MODERN, seed: 60, walls: ['#56707a'], roof: 'flat', felt: '#8b8d8c', cap: '#dcdcd6', board: 0.8,
+    tower: { ring: [2072, -2641.5, 2115, -2626, 2118, -2635, 2075.5, -2651.5], h: 43.5, wall: '#55595a', cap: '#55595a', deck: '#77704e', blind: 1, noPlant: 1 } }, // a raised strip under plants; how much higher it is: a guess
   mileYellow: { style: MODERN, seed: 80, walls: ['#b8954a'], roof: 'flat', felt: '#7e8283', cap: '#c3a458' },
   // The works by the river: two floors of red brick with rows of windows round four light wells, and long halls behind, each under a ridge of its own.
   mileWorks: { style: MODERN, seed: 40, hall: 2, walls: ['#96543f'], brick: 1, roof: 'flat', felt: '#565c60', cap: '#6f8f82', board: 0.5 },
@@ -83,14 +83,14 @@ const HOUSES = [
   [2117, 3071, 'mileBrick'], [2146, 3120, 'mileBrickOrange'], [2142, 3121, 'mileBrickStair'], [2110, 3095, 'mileBrick'], [2066, 3114, 'mileBrickTan'],
   [2170, 3181, 'mileGreen'], [2162, 3193, 'mileGreenBack'],
   [2091, 2678, 'mileRiver'], [2093, 2724, 'mileRiver'], [2136, 2695, 'mileRiver'], [2132, 2726, 'mileRiverSouth'],
-  [2155, 2626, 'mileTower'], [2151, 2634, 'mileTowerLow'], [2161, 2657, 'mileTowerHall'], [2093, 2638, 'mileGlass'], [2095, 2639, 'mileGlassTop'], [2176, 2702, 'mileYellow'],
+  [2155, 2626, 'mileTower'], [2151, 2634, 'mileTowerLow'], [2161, 2657, 'mileTowerHall'], [2093, 2638, 'mileGlass'], [2176, 2702, 'mileYellow'],
   [2031, 2843, 'mileLow'], [1509, 2889, 'mileUpperDeck'],
-  [2249, 3080, 'mileWorks'], [2331, 3155, 'mileWorks'], [2347, 2994, 'mileWorks'], [2285, 2985, 'mileWorks'], [2253, 2990, 'mileWorks'],
+  [2249, 3080, 'mileWorks'], [2347, 2994, 'mileWorks'], [2285, 2985, 'mileWorks'], [2253, 2990, 'mileWorks'],
   [2290, 3001, 'mileHall'], [2298, 3022, 'mileHall'], [2304, 3043, 'mileHall'], [2301, 3068, 'mileHall'], [2306, 3113, 'mileHall'], [2299, 3094, 'mileHall'], [2314, 3132, 'mileHall'],
   [2287, 2990, 'mileGutter'], [2294, 3011, 'mileGutter'], [2301, 3032, 'mileGutter'], [2298, 3057, 'mileGutter'], [2292, 3083, 'mileGutterGreen'], [2303, 3103, 'mileGutterGreen'], [2310, 3124, 'mileGutterGreen'],
   [1777, 3057, 'mileBent'], [1778, 2640, 'mileHillHigh'], [1811, 2664, 'mileHillLow'], [1781, 2676, 'mileHillLow'], [1795, 2652, 'mileHillLink'],
   [1698, 1675, 'mileGearHead'], [1704, 1703, 'mileGearLong'], [1695, 1705, 'mileGearFront'], [1747, 1697, 'mileGearHall'], [1725, 1629, 'mileGearHall'], [1756, 1648, 'mileGearHall'],
-  [2196, 2848, 'mileCars'], [2167, 2791, 'mileCars'], [2172, 3278, 'mileCarsDark'],
+  [2167, 2791, 'mileCars'], [2172, 3278, 'mileCarsDark'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

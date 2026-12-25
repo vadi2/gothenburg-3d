@@ -11,7 +11,7 @@ Photo [lindholmen-dock], April 2025 (a), and [lindholmen-air]. Karlatornet, the 
 | Navet, **14829**, long side to the dock (69 m of zigzag) | **Four pointed bays of blue-green glass**, `#355972` to `#28475c`, all of one height (26.0 to 26.2 m in the base map; they step down in the photo only because of the perspective). They hang out over **two darker floors set back**; a car road and parked cars in front | Built by hand (T43): `src/features/landmarks/navet.js` |
 | **14834**, south of it | Glass in a pale frame, green and brown planting on the roof (from the air) | Done: dark green glass, pale frame, planted roof |
 | **Hotel 14825** | Right: glass on the narrow side; the long side in **silvery panels with small windows spread unevenly**, `#637f9e` in blue shade | Done (`src/features/landmarks/lindholmen-hotel.js`); the shore below it is left: [more](klippan-karl-johansgatan-hotel.md) |
-| Between the two | A **low brown house with bands of windows**, four floors | A red block |
+| Between the two | A **low brown house with bands of windows**, four floors. From the air (2025): a car park behind level boards with a slit at every floor, a bay with white crosses on the south side, a planted roof that falls from 14.1 to 12.4 m | Built by hand (T43): `src/features/landmarks/lindholmen-car-park.js`; three of the four walls are guesses; the ways in are where the map's lanes and its cycleway end at the house |
 
 - **A church of metal in the water.** In the dock near its western quay stands Kent Karlsson's "Tempel för tvivel och hopp" (1994): a small house with a pointed roof and, behind it, a **thin spire** you can see the sky through, all of expanded metal, grey-brown `#80786d`, 19 m high (goteborg.com, "Art along the river"). At -1529,1 (aerial photo of 2025). In the game: `src/features/dock-temple.js`.
 - **The north end of the dock is a deck of pale planks**, `#f0c98a` in sun, two low steps down to the water, over the whole width, with people sitting. In the game: `src/bridges/plank-shore.js`.
@@ -24,10 +24,10 @@ Photos [lindholmen-painted] and [lindholmen-air]; game -985,-375 facing yaw 216.
 - **One very low roof** from side to side, no gables to be seen from the ground, dark grey felt with **three long white strips of roof light**.
 - To the left of the end wall a lower black part with two white gates, one with red rings, one with blue shapes.
 - The ground in front: **grey gravel and broken asphalt**, puddles, concrete blocks. Tall narrow poplars behind.
-- [lindholmen-mural] shows a second painting on sheet with the same grey band: orange crane, white gull, yellow and blue circles. Which wall is not clear; probably the same hall's other end (a).
+- [lindholmen-mural] shows a second painting on sheet with the same grey band: orange crane, white gull, yellow and blue circles. It is a work of 2026 on another hall, some hundred metres further west along the quay (goteborg.com); which one is not clear.
 Paint something of the same kind, not a copy: the pictures have their artists.
 
-**Built** (T08 round 41, `src/landmarks/painted-hall.js`): the fields with a pattern of our own, the grey band, one low roof 10.5 m high with three strips of light, a lower black part with two gates, a stepped gable in orange-red plaster towards the engine works. Assumed: that the fields go on along the whole long side, the size and place of the gable, the south side.
+**Built** (T43, `src/features/landmarks/boiler-works.js`, after T08's first one): 13.3 m high after the base map; only the high hall's 34 m of the river end are painted, not 45, and the lower part beside it is 40 m wide. The rest of the house: [gotaverken-halls.md](gotaverken-halls.md#pannverkstaden).
 
 ## The theatre in the shipyard, about -1843,118
 Photo [backa-teater]. An entrance squeezed in between halls: a **black box one floor high**, in the middle cut open as a **bright yellow funnel** of planks down to a glass door. Above it a black field with large letters (invent the name), above that brown brick, low roof edge in black sheet.

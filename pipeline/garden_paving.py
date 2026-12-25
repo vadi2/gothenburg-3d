@@ -2,11 +2,11 @@
 
 Usage: python3 -I pipeline/garden_paving.py [RAW_DIR] [DATA_DIR] [DISTRICT ...] [--within=WEST,SOUTH,EAST,NORTH]    (defaults: data-raw public/data, all districts; needs numpy, scipy, pillow, shapely, and for the scripts it imports pyarrow, pyproj, pyshp and tifffile; two minutes)
 Source: Ortofoto 2017, 2019, 2021, 2023 and 2025 by Göteborgs Stad, CC0, all taken in spring, before the leaves came out.
-Writes garden-paving.json: {areas: [[x, y, x, y, ...]], paved: [[kind, outer ring, holes...]]} in decimetres; kind 0: asphalt, 1: slabs or concrete.
+Writes garden-paving.json: {areas: [[x, y, x, y, ...]], paved: [[kind, outer ring, holes...]]} in decimetres; kind 0: asphalt, 1: slabs or concrete, 2: reddish slabs (pond_terraces.py).
 A pixel counts as paved if it is neither green nor brown over the years: a lawn that is worn in one spring is green in another, and a car stands on a
 drive only now and then. The photos are too coarse for the edges, so rectangles square to the house are fitted to these pixels, as large as pays:
 each has to begin at a house, a street or a cycle path, or at another one. To add a district of src/ui/map/districts.js, put its name in DISTRICTS and run this
-with that name: the others then stay as they are; with --within (m east and north) so does what lies outside that box. Always run toltorp_yards.py afterwards: it lays the gardens that are traced by eye, which this script does not know. If two pull requests that did so conflict, keep the names of both in DISTRICTS and PART, take the .json from main and do the same again.
+with that name: the others then stay as they are; with --within (m east and north) so does what lies outside that box. Always run toltorp_yards.py and pond_terraces.py afterwards: they lay what is traced by eye, which this script does not know. If two pull requests that did so conflict, keep the names of both in DISTRICTS and PART, take the .json from main and do the same again.
 """
 import gzip, json, math, pathlib, sys, urllib.request
 
@@ -34,6 +34,7 @@ GREEN, EVER_GREEN = 0.036, 0.1  # (green - the mean of red and blue) / brightnes
 BLUE, BROWN = -0.1, 0.17     # (red - blue) / brightness: a pool; earth, dry leaves, and gravel, which looks the same
 HOUSE = 0.35                 # m round a house where its walls and eaves are seen
 VILLAS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
+HOME, TALL = (70, 320), 90   # m2 and decimetres: a house the map has no kind for is a home if it is this large and not a tower; smaller ones are sheds and garages
 WIDTH = {"primary": 6, "secondary": 5.5, "tertiary": 5.7, "residential": 2.9, "unclassified": 2.9, "living_street": 2.4, "service": 1.6}  # m from the middle of a street, with its pavement
 PLOT, STEP = 16, 0.5         # m from the walls of a house that are looked at, and how closely
 GAIN = {"paved": 1, "not": -1.7, "unknown": -0.35, "taken": -0.6, "never": -6}  # for each m2
@@ -121,7 +122,8 @@ def main(raw="data-raw", out="public/data", *names):
     for n, box in PART.items():
         land[n] &= shapely.box(*box)
     areas = [a for a in (shapely.intersection_all([land[n], *part]) for n in names or DISTRICTS) if not a.is_empty]
-    houses = [(b.get("c"), shape(b["r"])) for b in load("buildings", "buildings") if b.get("c") != "roof"]
+    kind_of = lambda b, g: b.get("c") or ("house" if HOME[0] < g.area < HOME[1] and b["h"] < TALL else None)
+    houses = [(kind_of(b, g), g) for b in load("buildings", "buildings") if b.get("c") != "roof" for g in [shape(b["r"])]]
     half = lambda s: s["w"] / 20 if s["c"] == "cycleway" and s.get("w") else WIDTH.get(s["c"])  # m; a cycle path has its own width, in decimetres
     lanes = [line(s).buffer(half(s), cap_style="flat") for s in load("roads", "segments") if half(s) and not s.get("tu") and len(s["p"]) >= 4] + ribbons(out)
     other = [shape(a) for a in load("car-parks", "areas")] + [shape(a["r"]) for a in load("landuse", "landuse") if a["c"] in {"pitch", "playground", "cemetery", "grave_yard"}] + [shape(a["r"]) for a in load("rocks", "rocks")] + [shape(a["r"]) for a in load("trees", "woods")]

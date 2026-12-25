@@ -22,8 +22,11 @@ footbridge over the street, not a house.
   bays, two stair houses, the plant and the edge along the strip in the west. No car stood on it. Its eight lamps are not drawn, nor the footbridge at (2512, 4336).
 
 **Not done**
-- The footbridge at (2981, 4523), the cars in the car parks, the gravel car park east of the railway (3340, 4460), the gardens between the office wings (3080, 4460).
-- The villas and the long house with a red roof at (3386 to 3487, 4600), and everything south of z 4640.
+- The footbridge at (2981, 4523). In the gravel car park east of the railway (3340, 4460), laid since 25 December off the photo of 2021, the low rails between the rows
+  are missing, and the lanes on it show as asphalt, which the photo does not have (streets: Team A's).
+- Between the office wings (3080, 4460), before their southern front and round the bays in the wood (3250, 4520) lie asphalt and lawns off the same photo (`pipeline/lackareback_yards.py`). Much is in the shade there: the edges are a guess of a metre or two, and
+  that the dark lanes are asphalt is one too. The lines of the bays are missing.
+- The villas and the long house with a red roof at (3386 to 3487, 4600), and everything south of z 4640 (west of x 3000 done to z 4690: `molndal-edge.md`).
 
 ## In the woods to the east (`eastern-woods.js`)
 

@@ -1,6 +1,6 @@
 // Krokslätt north of z 2300: houses by Utlandagatan and Mölndalsvägen and in Olofshöjd whose roofs are more than a colour. After the city's aerial photo of 2025;
 // the rise of the roofs is a guess from it. docs/reference/krokslatt-north.md
-import { LAMELLA } from '../styles.js';
+import { INDUSTRY, LAMELLA } from '../styles.js';
 import { LOOKS as EKLANDAGATAN } from './eklandagatan.js';
 import { settleHouses } from './settle.js';
 
@@ -11,6 +11,11 @@ function field([ax, az], [bx, bz], [cx, cz]) {
   const outline = (...corners) => corners.flatMap(([u, v]) => p(u, v));
   return { long, wide, outline, quad: (u0, v0, u1, v1) => outline([u0, v0], [u1, v0], [u1, v1], [u0, v1]) };
 }
+
+const IRON = { cols: ['#2e3032'], every: 4, min: 9 }; // balconies
+
+/** Brick under a flat roof in the colour `top` with a steep edge of grey sheet. */
+const bend = (wall, top) => ({ ...EKLANDAGATAN.eklaBlock, walls: [wall], roof: 'flat', sheet: '#656c75', skirt: [2.4, 2.8, top, 1] });
 
 /** A ridge roof on low walls. `first`, `last`: a hip at that end. */
 function ridgeRoof({ long, wide, outline }, skin, rise, [first, last]) {
@@ -38,9 +43,9 @@ function solarRoof(a, b, c, ends) {
 function longHouse(...corners) {
   const roof = field(...corners), { quad } = roof;
   return [
-    ...ridgeRoof(roof, 'steel', 2.8, [1, 1]),
+    ...ridgeRoof(roof, 'zinc', 2.8, [1, 1]),
     ...[4.5, 18, 38.5, 57.5].map((u) => ({ at: quad(u, 1.3, u + 3.6, 3.3), skin: 'dark', walls: 1.7 })),
-    ...[[13.5, 27.5], [34, 48], [54, 60]].map(([u0, u1]) => ({ at: quad(u0, 6.6, u1, 10.6), skin: 'steel', walls: 2.2, rise: 1.1 })),
+    ...[[13.5, 27.5], [34, 48], [54, 60]].map(([u0, u1]) => ({ at: quad(u0, 6.6, u1, 10.6), skin: 'zinc', walls: 2.2, rise: 1.1 })),
     ...[7.5, 29, 49.5].map((u) => ({ at: quad(u, 6.8, u + 3, 10), skin: 'slate', walls: 3.1 })),
   ];
 }
@@ -50,10 +55,10 @@ function twin([x, z]) {
   const { quad, outline } = field([x, z], [x + 0.258, z + 0.966], [x + 1.224, z + 0.708]); // along the street, then away from it
   const box = (u0, v0, u1, v1, walls) => ({ at: quad(u0, v0, u1, v1), skin: 'cream', walls });
   return [
-    { at: quad(0, 0, 23.4, 10.8), skin: 'drab', rise: 2.6 },
+    { at: quad(0, 0, 23.4, 10.8), skin: 'ash', rise: 2.6 },
     ...[4.2, 8.1, 12, 15.9, 19.8].map((u) => box(u, 0.5, u + 2.3, 4, 2.1)),
     box(8, 6.6, 11.5, 10.2, 2.1), box(15.5, 6.6, 20.5, 10.2, 1.9),
-    { at: outline([7.2, 9.5], [7.2, 22.6], [14.2, 22.6], [14.2, 9.5]), skin: 'drab', rise: 2.2 },
+    { at: outline([7.2, 9.5], [7.2, 22.6], [14.2, 22.6], [14.2, 9.5]), skin: 'ash', rise: 2.2 },
     ...[11.8, 15.3, 18.8].map((v) => box(7.9, v, 11, v + 2.2, 1.9)),
     box(14.2, 11, 17.2, 22.4, 0.3), // a terrace along the south side
   ];
@@ -81,8 +86,11 @@ const STREET_SLAB = [[1484.9, 1772.4], [1533, 1853.6], [1545.2, 1846.4]]; // thr
 // The roof is in the works: below them a flat one of the same colour.
 const flats = (wall, roof, more) => ({ style: LAMELLA, walls: [wall], roof: 'flat', felt: roof, cap: roof, board: 0.15, ...more });
 const slab = (works) => flats('#ab7f55', '#6d6461', { brick: 1, balcony: { cols: ['#b9a287'], every: 3, min: 7 }, works });
-const long = (works) => flats('#b99d68', '#7d8995', { brick: 1, balcony: { cols: ['#4a443c'], every: 2, min: 9 }, works });
-const white = (works) => flats('#e4e4e0', '#8d867d', { balcony: { cols: ['#5b6064'], every: 3, min: 7 }, works });
+const long = (works) => flats('#b99d68', '#6c7680', { brick: 1, balcony: { cols: ['#4a443c'], every: 2, min: 9 }, works });
+const white = (works) => flats('#e4e4e0', '#6e6d6c', { balcony: { cols: ['#5b6064'], every: 3, min: 7 }, works });
+
+const SHED = { style: INDUSTRY, walls: ['#a4a8a6'], plain: 1 };
+const STRIPS_ROOF = field([1384.6, 1511.2], [1396.2, 1532.5], [1403, 1528.5]);
 
 export const LOOKS = {
   krokNorthSolarStreet: slab([
@@ -106,16 +114,29 @@ export const LOOKS = {
     { at: field([1471, 1881], [1481.5, 1921], [1485.5, 1920]).quad(0, 0, 41, 4.1), skin: 'brown', walls: 0.4 },
   ] },
   // Where Eklandagatan's block ends in a point: steep tiles with dormers to the streets, a flat top of mauve felt. That goes on level to the court in the photo; here it falls to it in the same slope.
-  krokNorthTip: { ...EKLANDAGATAN.eklaRender, roof: 'flat', skirt: [4.4, 3.2, '#a58f92', 1], felt: '#c98452', clay: [0.76, 0.85], sheetBy: { col: '#a58f92', at: [[1249, 1362]] } },
+  krokNorthTip: { ...EKLANDAGATAN.eklaRender, roof: 'flat', skirt: [4.4, 3.2, '#75676a', 1], felt: '#c98452', clay: [0.76, 0.85], sheetBy: { col: '#75676a', at: [[1249, 1362]] } },
+  // The south end of Eklandagatan's rows, across the street from each other: a steep edge round a flat top. The two corner houses in the brick, a shade darker than in the sun, and the roof colours of a street photo
+  // (docs/reference/korsvagen-liseberg-orgryte.md), one with small iron balconies; the walls of the other two are guesses.
+  krokNorthBendCorner: { ...bend('#835f53', '#765040'), dormers: 2, balcony: IRON },
+  krokNorthBendWing: { ...EKLANDAGATAN.eklaBlock, walls: ['#835f53'], balcony: IRON }, // its wing in the row
+  krokNorthBendBrick: bend('#a0604a', '#805050'),
+  krokNorthBendCream: { ...bend('#dfd5bb', '#805050'), brick: 0 },
+  krokNorthCorner: { ...bend('#a35f48', '#3a4048'), sheet: '#343a42', balcony: undefined, plain: 1 },
   // The clinic in the corner of Carlanderska's park, once a chapel: OpenStreetMap has its walls as brown brick, the photo a low pyramid of grey sheet.
   krokNorthClinic: { style: LAMELLA, walls: ['#6f4a3a'], brick: 1, plain: 1, roof: 'hipped', pitch: 0.35, sheet: '#7d8286' },
-  krokNorthPatio: { style: LAMELLA, walls: ['#ab7f55'], brick: 1, shut: 1, plain: 1, roof: 'flat', felt: '#b0aca4', cap: '#8a6a55', board: 0.9, noPlant: 1 },
+  // Sheds at Södra vägen: a high one under grey sheet, a low one with pale strips across its dark roof, and a flat one behind the flats. Their walls are a guess.
+  krokNorthShed: { ...SHED, roof: 'gabled', sheet: '#9aa3ab', pitch: 0.12 },
+  krokNorthShedStrips: flats(SHED.walls[0], '#6f7780', { ...SHED, works: [4.4, 9, 13.6, 18.2].map((u) => ({ at: STRIPS_ROOF.quad(u, 0.2, u + 0.6, 7.6), skin: 'pale', walls: 0.05 })) }),
+  krokNorthShedFlat: flats(SHED.walls[0], '#6b6f6e', SHED),
+  krokNorthPatio: { style: LAMELLA, walls: ['#ab7f55'], brick: 1, shut: 1, plain: 1, roof: 'flat', felt: '#808284', cap: '#8a6a55', board: 0.9, noPlant: 1 },
 };
 
 // [x, z of the middle of the house, look], as in settle.js
 const HOUSES = [
   [1515, 1809, 'krokNorthSolarStreet'], [1481, 1805, 'krokNorthSolarSlope'], [1487, 1763, 'krokNorthPatio'], [1399, 1964, 'krokNorthTwin'], [1408, 1995, 'krokNorthTwinSouth'],
   [1468, 1904, 'krokNorthPodium'], [1597, 1978, 'krokNorthLong'], [1635, 2044, 'krokNorthLongSouth'], [1468, 2190, 'krokNorthCommon'], [1243, 1349, 'krokNorthTip'], [1261, 1728, 'krokNorthClinic'],
+  [1247, 1514, 'krokNorthBendCorner'], [1243, 1498, 'krokNorthBendWing'], [1268, 1511, 'krokNorthBendBrick'], [1287, 1503, 'krokNorthBendCream'], [1188, 1513, 'krokNorthCorner'],
+  [1384, 1500, 'krokNorthShed'], [1394, 1520, 'krokNorthShedStrips'], [1452, 1573, 'krokNorthShedFlat'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

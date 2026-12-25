@@ -75,7 +75,7 @@ export default {
     const ready = extrudeInWorker({ buildings, grid, runs, landmarks }).catch((err) => {
       console.warn(`buildings worker: ${err.message || 'did not start'}; building on the main thread`);
       return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings, runs, landmarks);
-    }).then(({ tiles, stacks, glazed, irons, doorsteps, canopies, entrances, edges, ramps, stats }) => {
+    }).then(({ tiles, stacks, glazed, irons, doorsteps, canopies, entrances, edges, walls, ramps, gateTops, stats }) => {
       group.clear();
       draw(group, { tiles, stacks, glazed, irons });
       if (doorsteps.length) group.add(addNearby(ctx, mat, 'doorsteps', doorsteps, STEPS_DIST, stepModel));
@@ -90,15 +90,17 @@ export default {
           const taken = new Set(), key = (x, z) => Math.floor(x / 12) * 65536 + Math.floor(z / 12);
           for (const s of ctx.shops) for (const i of [-1, 0, 1]) for (const k of [-1, 0, 1]) taken.add(key(s.x + i * 6, s.z + k * 6));
           roofs.userData.drop((x, z) => taken.has(key(x, z)));
-        });
+        }, 'buildings');
       }
       for (const ring of ramps) ctx.addCollider(Float64Array.from(ring), 'ramp');
       ctx.buildings.entrances = entrances;
       ctx.buildings.edges = edges;
+      ctx.buildings.walls = walls;
+      ctx.buildings.gateTops = new Map([...gateTops].map(([i, y]) => [buildings[i], y]));
       Object.assign(ctx.stats, stats);
     });
     ctx.background('buildings', ready);
-    /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door) and `edges` (roof edges round Haga Nygata, see extrude.js); `data` is final at once.
+    /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door), `edges` (roof edges round Haga Nygata), `walls`, see extrude.js, and `gateTops` (house with gateways -> how high they may reach); `data` is final at once.
      * `draw` puts more houses, as the extruder makes them, into a group of another feature (eastern-estates.js). */
     ctx.buildings = { group, data: buildings, ready, draw };
     ctx.stats.buildings = buildings.length;
@@ -190,6 +192,6 @@ function addNearby(ctx, mat, name, data, dist, build, tinted = true) {
     mesh.count = n;
     mesh.instanceMatrix.clearUpdateRanges(); mesh.instanceMatrix.addUpdateRange(0, n * 16); mesh.instanceMatrix.needsUpdate = true;
     mesh.instanceColor.clearUpdateRanges(); mesh.instanceColor.addUpdateRange(0, n * 3); mesh.instanceColor.needsUpdate = true;
-  });
+  }, name);
   return holder;
 }
