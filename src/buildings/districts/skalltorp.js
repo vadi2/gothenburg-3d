@@ -1,0 +1,74 @@
+// The villas of Skälltorp, between the works along the railway and the wooded hill beyond the northern edge of the map (T65). Outlines and heights: pipeline/beyond_edge.py (skalltorp).
+// Roofs, solar panels and the colours of the tall walls are read off the city's aerial photo of 2025, where walls to the south can be seen at a slant; no photo from the street was found,
+// so doors, windows and the walls to the north are assumed.
+import { signedArea } from '../shapes.js';
+import { LAMELLA, MODERN, PLAIN } from '../styles.js';
+import { WHITE } from './grimmered.js';
+import { boxMiddle, nameLooks, settleHouses } from './settle.js';
+
+const PALE = '#e6e4dc', DARK = '#454d53', LANE = [0.97, 0.24]; // the lane east of the garages
+/** Houses of two floors under a low roof of dark felt. */
+const low = { style: LAMELLA, walls: [PALE], brick: 0, roof: 'gabled', pitch: 0.24, sheet: '#4d565d', eaves: 0.4, soffit: PALE, plain: 1, stack: 0, lights: 0 };
+const twin = (x, z) => [x, z, low, 0, 0, '#4d565d', 2];
+const single = (x, z) => [x, z, { ...low, sheet: '#7f878c' }, 0, 0, '#7f878c', 2];
+/** Rows of one floor under grey sheet. */
+const row = (x, z) => [x, z, { ...low, pitch: 0.12, sheet: '#8d9291' }, 0, 0, '#8d9291', 1];
+const garages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: [PALE], roof: 'flat', felt: DARK, cap: DARK, gates: LANE }];
+
+const { LOOKS, named: HOUSES } = nameLooks('skalltorp', [
+  ...[[-519, -3096], [-513, -3073], [-503, -3035], [-497, -3011], [-491, -2988]].map((p) => twin(...p)),
+  ...[[-499, -3112], [-494, -3094], [-489, -3075], [-481, -3043], [-477, -3029], [-472, -3014], [-468, -2998]].map((p) => single(...p)),
+  row(-459, -2976), row(-486, -2965),
+  ...[[-540, -3104], [-534, -3082], [-530, -3066], [-521.6, -3033.4], [-517.9, -3018.6], [-512, -2995.3], [-505.6, -2971.5], [-501.6, -2955.3]].map((p) => garages(...p)),
+  [-303, -2778, { style: PLAIN, plain: 1, walls: ['#c9cdcc'], roof: 'pyramidal', pitch: 0.3, sheet: '#c3cbd0', stack: 0, noPlant: 1 }], // a round tent of pale sheets
+  [-486, -2924, { style: MODERN, walls: ['#d9c9a0'], brick: 0, roof: 'hipped', pitch: 0.35, eaves: 0.6, sheet: '#7a7470', stack: 0 }],
+]);
+export { LOOKS };
+
+// [x, z of the middle of the house in metres, east and south, roof in the words of gables.js, panels in those of panels.js]. '' is a plain ridge along the house, where the map had none or a flat roof.
+const ROOFS = [
+  // the red houses west of the railway street, and the sheds between them
+  [-586, -3097, ''], [-599, -3095, ''], [-590, -3088, 'Hip'],
+  // north of the street that climbs the hill
+  [-450, -3119, 'Hip'], [-420, -3119, ''], [-369, -3116, 'V'], [-472, -3116, 'D@1.5:4'], [-312, -3115, ''], [-341, -3113, 'V'], [-9, -3107, 'V'], [-364, -3097, 'u@0.5:3'], [-465, -3095, ''], [-412, -3094, ''],
+  [-440, -3088, 'Hip U@0.8:4'], [-332, -3086, ''], [-464, -3085, 'D@1.3:4', '-6:0.4,0.7:4 3:5.8,0.7:4 -6:-1.2,-3.8:-0.7'], [-331, -3078, ''], [-452, -3130, ''], [-326, -3071, ''],
+  // south of it, the western streets
+  [-369, -3066, ''], [-355, -3065, '', '-8.4:-1,0.5:4.2'], [-387, -3064, 'U@-0.5:3.4'], [-424, -3056, ''], [-455, -3055, ''], [-274, -3050, ''], [-321, -3046, ''], [-451, -3044, 'UD@0:4.5'], [-346, -3041, 'V L@-1:5'],
+  [-380, -3037, 'W'], [-315, -3029, ''], [-415, -3025, 'Hip', '-3.6:-1,-1.2:1.2 0:4,-3.8:-2.4'], [-348, -3020, ''], [-279, -3018, 'W'], [-440, -3014, 'U@-3.7:2.6 U@1.3:2.6'], [-305, -3013, 'U@0:5'],
+  [-371, -3008, 'U@-0.5:3.2 D@1:3'], [-408, -3004, 'I'], [-343, -3002, 'Hip', '-3.6:4,-3.9:-1'], [-305, -2994, ''], [-331, -2988, 'V L@1:4.4'], [-273, -2984, ''], [-360, -2981, ''], [-259, -2979, 'V'], [-305, -2979, ''],
+  [-427, -2978, ''], [-400, -2972, 'U@-0.5:3'], [-326, -2969, ''], [-292, -2967, 'V L@-0.5:3'], [-353, -2973, ''], [-362, -2964, 'V'], [-321, -2951, 'V L@0:3.5'], [-350, -2946, 'u@-0.5:3.6'], [-389, -2943, ''],
+  [-447, -2942, ''], [-415, -2940, 'u@0.5:3.4'], [-285, -2932, ''], [-314, -2924, 'U@-0.6:2.6'], [-344, -2922, 'U@0:3'],
+  // from the bend of the street down to the old edge of the map
+  [-376, -2911, 'UD@3.8:4'], [-400, -2908, ''], [-292, -2905, 'I'], [-423, -2903, ''], [-309, -2900, ''], [-456, -2898, ''], [-332, -2898, 'U@-0.5:3'], [-489, -2896, 'Hip'], [-363, -2892, 'V L@-0.3:4.8'], [-395, -2885, ''],
+  [-428, -2880, ''], [-315, -2875, ''], [-451, -2874, ''], [-469, -2872, 'U@0.3:3 D@1.5:2.6'], [-337, -2867, 'U@0:7'], [-360, -2859, 'V L@0.8:6'], [-385, -2857, ''], [-413, -2853, 'd@0.2:2.4'], [-437, -2849, 'd@0.3:3'],
+  [-309, -2848, 'U@0.7:3.6'], [-282, -2847, 'U@0:3'], [-344, -2846, ''], [-331, -2844, 'U@-0.2:2.5'], [-461, -2844, 'u@0.8:5'], [-356, -2838, ''], [-384, -2833, ''], [-404, -2828, ''], [-428, -2824, ''], [-452, -2819, 'V L@1:2.6'],
+  [-300, -2817, ''], [-358, -2808, 'u@-1.3:3.6'], [-319, -2805, 'U@-0.5:2.5'], [-377, -2804, ''], [-400, -2799, '', '-5.2:-1.6,-3.8:-0.6 -5.2:-3.8,0.5:3.8 2.2:5.1,0.5:3.8'], [-423, -2795, ''], [-445, -2791, '', '-5.5:5.5,0.6:4'],
+  [-309, -2766, ''], [-435, -2763, ''], [-331, -2760, ''], [-352, -2756, ''], [-446, -2756, 'D@-1.6:3 D@2.4:3'], [-373, -2754, 'W'], [-395, -2751, 'D@0:5'], [-417, -2747, 'UD@-1:4'], [-330, -2728, ''],
+  [-351, -2727, 'Hip U@0.5:3.6 D@2.5:3.6'], [-372, -2725, ''], [-392, -2722, 'd@-1:2'], [-413, -2720, 'u@-0.2:3'],
+];
+
+/** The panels alone, for tests/solar-panels.mjs. */
+export const PANELS = ROOFS.filter((r) => r[3]).map(([x, z, , solar]) => [x, z, solar]);
+
+const AREA = [-620, -3130, 0, -2712], HOME = 45, WEST = [-505, -3040]; // m: x0, z0, x1, z1; m2; west of this and south of it are the works of railway-works.js
+const CREAM = ['#e6d9b8', '#e3d4b4'];
+
+/** Sets the looks of the listed houses, and roofs, panels and walls of the villas. Nearly every wall that the photo shows is white or cream. */
+export function settle(buildings) {
+  const placed = settleHouses(buildings, HOUSES, LOOKS), roofs = new Map(ROOFS.map((r) => [`${r[0]},${r[1]}`, r]));
+  for (const b of buildings) {
+    const [x, z] = boxMiddle(b.r[0]).map(Math.round);
+    if (LOOKS[b.look]?.gates) Object.assign(b, { c: 'garage', g: 1 }); // only garages get gates
+    if (x < AREA[0] || x > AREA[2] || z < AREA[1] || z > AREA[3] || (x < WEST[0] && z > WEST[1])) continue;
+    if (b.look) continue;
+    const roof = roofs.get(`${x},${z}`);
+    if (roof?.[3]) b.solar = roof[3];
+    if (roof?.[2]) b.gables = roof[2];
+    b.rs = !roof ? 'flat' : /Hip/.test(roof[2]) ? 'hipped' : 'gabled';
+    if (Math.abs(signedArea(b.r[0])) / 100 > HOME) {
+      const paint = (x + z) % 5 ? WHITE : CREAM;
+      b.fc = paint[Math.abs(x * 3 + z) % paint.length];
+    }
+  }
+  return placed;
+}

@@ -187,6 +187,7 @@ import * as sahlgrenskaRoofs from './sahlgrenska-roofs.js';
 import * as sahlgrenskaSouth from './sahlgrenska-south.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
+import * as skalltorp from './skalltorp.js';
 import * as skar from './skar.js';
 import * as skarFloors from './skar-floors.js';
 import * as skarLate from './skar-late.js';
@@ -340,7 +341,7 @@ const DISTRICTS = [
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
-  brunnsbo, railwayWorks,
+  brunnsbo, railwayWorks, skalltorp,
   gulmarevagen, slattaDammNorth,
   sannegard,
   landala,
