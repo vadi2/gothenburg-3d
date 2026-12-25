@@ -3,7 +3,7 @@
 // Read off the programme's photo of Haga Nygata: the corner of Skolgatan with level boards, brackets, a band of upright boards over a smooth ground floor with flat arches, the door and the
 // windows in the cut corner. Read off the city's aerial photo: windows towards Haga Nygata, roofs, ridges, chimneys, and which walls are pale and which dark with pale surrounds.
 // Read off a photo of Skolgatan of 2022 (skanstorget-report in docs/reference/photos.md): the corner house's colours, painted brick, and its front there from the south end to the gate, with the awnings.
-// Heights are the map's. Guesses: the other houses' exact colours, how many pilasters there are and where, the middle house below its upper windows, doors, the corner house's front north of the gate,
+// Heights are the map's. Guesses: the other houses' exact colours, how many pilasters there are and where, the middle house below its upper windows, doors, what stands under the striped awning north of the gate,
 // Östra Skansgatan and yards. Signs are left out.
 import { paint } from '../../core/landmark-kit.js';
 import { awning } from './corner-turrets.js';
@@ -89,8 +89,8 @@ function shopfront(p, f, F, L) {
   const g = p.ground(...at(e, GATE)) + 0.03, top = 2.78; gap(GATE, 2.3); F.block(GATE, 2.2, g - 0.6, top, 0.03, BLACK);
   for (const s of [-1, 1]) { const m = GATE + s * 0.55, D = front(f.fine, e); D.block(m, 1.02, g + 0.03, top - 0.06, 0.055, BLACK); for (const u of [-0.24, 0.24]) for (const [a, b] of [[0.12, 0.38], [0.44, 0.7], [0.76, 0.95]]) { const h = top - g; D.block(m + u, 0.34, g + a * h, g + b * h, 0.08, PANEL); } }
   F.lines(Array.from({ length: 18 }, (_, i) => 0.3 + i * 0.15), 0.018, flat('#b4ae9b')); // the joints of its painted brick
-  awning(f, at(e, 3.45), e.n, 5.7, 2.72, 3.05, 0.8, ORANGE);
-  for (let i = 0; i < 12; i++) awning(f, at(e, 11.3 + (i + 0.5) * 0.55), e.n, 0.55, 2.72, 3.05, 0.8, i % 2 ? PALE : CLOTH);
+  awning(f, at(e, 3.45), e.n, 5.7, 3.05, 3.4, 0.7, ORANGE); awning(f, at(e, 14.6), e.n, 6.6, 3.05, 3.4, 0.7, CLOTH); // high enough to ride under where the street rises
+  for (let i = 0; i < 6; i++) { const P = (u, d, y) => V(off(at(e, 11.85 + i * 1.1 + u), e.n, d), y); f.quad(PALE, P(0, 0.715, 3.065), P(0.55, 0.715, 3.065), P(0.55, 0.05, 3.415), P(0, 0.05, 3.415), [e.n[0], 2, e.n[1]]); f.quad(PALE, P(0, 0.715, 2.85), P(0.55, 0.715, 2.85), P(0.55, 0.715, 3.065), P(0, 0.715, 3.065), [e.n[0], 0, e.n[1]]); }
 }
 
 function corner(p, f, drop) {

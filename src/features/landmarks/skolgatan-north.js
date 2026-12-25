@@ -8,7 +8,6 @@ import { skin } from './haga-dragonen.js';
 import { slab } from './haga-kanonen.js';
 import { back, door, low, shell } from './linne-east.js';
 import { bay, edge } from './linne-row.js';
-import { at } from './school-jarntorget.js';
 
 const flat = (h) => paint(h, 0), plaster = (h) => paint(h, 'ochre');
 const RED = paint('#b0665a', 'copper'), TILE = paint('#b07c62', 'tile'), CHIM = paint('#a57a68', 'brick'), WHITE = flat('#e3e5e0'), OAK = paint('#6a3a2c', 'wood');
