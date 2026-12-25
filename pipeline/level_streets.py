@@ -66,6 +66,7 @@ OFF = 1.8         # m that the big grid is off there, at least
 LAWN = 200.0      # m2 off by that much, or it stays
 PLOT = 0.8        # m that the big grid is off at a corner of a house, at least, for the house to get its measured height, however small its yard
 ROUND_IT = (3.0, 6.0)  # m round such a house that get it too, and m beyond that along which it ends
+FOOT = (0.6, 1.5)  # m that the ground may vary outside a wall to be level, and m that a cliff below the house rises above it, at least
 LEVEL = (10.0, 0.8)  # m around a place, and m that the scan may vary there: a square or a pitch, and a bump of the grid shows
 BUMP = (0.8, 1.4)  # m that the grid is off on such ground where a street starts to get its measured height, and where it gets it in full; the ground from the first
 SQUARE = 40.0     # m2 off by that much, or it stays
@@ -234,7 +235,7 @@ def courts(x, y):
 
 def crags(head, ground, data, raw, right):
     """How much each point of the fine grid belongs to a rock face that the big grid rounds off, or to one of COURTS, 0..1; how much to a yard that the
-    big grid is far off in; how much higher the real ground is there; and in what steps, cm, it is kept.
+    big grid is far off in; how much higher the real ground is there; in what steps, cm, it is kept; and where houses stand.
     right: the places of streets that get their measured height."""
     from real_ground import Ground
     fine, meta = head["cell"] / N, json.loads((data / "meta.json").read_text())
@@ -278,7 +279,7 @@ def crags(head, ground, data, raw, right):
     yard = smooth(1 - ndi.distance_transform_edt(~wrong) * fine / FADE)
     yard = np.maximum(yard, smooth(1 - (ndi.distance_transform_edt(~np.array(plots)) * fine - ROUND_IT[0]) / ROUND_IT[1])) * inner
     most = np.where(np.array(tilted), GENTLY, CLIMB)
-    return c0, r0, np.where(much > 0.02, much, 0), np.where(yard > 0.02, yard, 0), np.clip(off, -most, most), np.where((court > 0) | ndi.binary_dilation(level, iterations=2), FINE, COARSE)
+    return c0, r0, np.where(much > 0.02, much, 0), np.where(yard > 0.02, yard, 0), np.clip(off, -most, most), np.where((court > 0) | ndi.binary_dilation(level, iterations=2), FINE, COARSE), np.array(houses)
 
 
 def main(data, raw):
@@ -368,7 +369,7 @@ def main(data, raw):
         for b in range(-span, span + 1):
             if a * a + b * b <= (span + 1) ** 2:
                 lattice.update(map(tuple, np.unique(base + (a, b), axis=0)))
-    c0, r0, much, yard, off, steps = crags(head, ground, data, raw, P[under > 0.5])
+    c0, r0, much, yard, off, steps, houses = crags(head, ground, data, raw, P[under > 0.5])
     lattice.update(map(tuple, np.argwhere(np.maximum(much, yard) > 0)[:, ::-1] + (c0, r0)))
     L = np.array(sorted(lattice))
     Q = np.stack([head["x0"] + L[:, 0] * fine, -(head["z0"] + L[:, 1] * fine)], axis=1)
@@ -408,6 +409,16 @@ def main(data, raw):
     gentle = shapely.STRtree(walls + list(shapely.buffer(shapely.points(TUNNELS.reshape(-1, 2)), FORECOURT)))
     most = GENTLY + (CLIMB - GENTLY) * smooth((gentle.query_nearest(shapely.points(Q), return_distance=True, all_matches=False)[1] - BY_STAIR[0]) / (BY_STAIR[1] - BY_STAIR[0]))
     move += rock * (np.clip(off[row, col], -most, most) - move)
+    # In COURTS, a cliff that ends below a house: between two points of the grid it would come out of the wall. Level ground outside goes on level to the wall and
+    # just under it. Not in the whole city: there it lowers the corners of 500 houses that stand right.
+    new = low.copy()
+    new[row, col] += move
+    clear_of = ndi.distance_transform_edt(~houses) > 1.5
+    foot, top = ndi.minimum_filter(np.where(clear_of, new, np.inf), 5), ndi.maximum_filter(np.where(clear_of, new, -np.inf), 5)
+    level = top - foot < FOOT[0]
+    cliff = houses & level & (new - foot > FOOT[1])
+    cliff |= ndi.binary_dilation(cliff, np.ones((3, 3))) & ~houses & level & (new > foot)
+    move += np.where(cliff, foot - new, 0)[row, col] * smooth((least - BESIDE[0]) / (BESIDE[1] - BESIDE[0])) * (courts(*Q.T) > 0)
     print(f"{(rock > 0.5).sum() * fine * fine / 1e4:.1f} ha of rock faces and yards")
     steps = np.where((rock > 0.02) & (least > BESIDE[0] + fine), steps[row, col], 1)
     cm = (np.round(move * 100 / steps) * steps).astype(int)
