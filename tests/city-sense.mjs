@@ -467,7 +467,7 @@ try {
         };
         if (ctx.nearestRoad(at.x, at.z, 12) && ![0, 3, -3].some(goes)) list.push(['landing across the street', at.x, at.z]);
         if (carsBy(eye).some((c) => inCar(c, eye))) list.push(['camera in a parked car', eye.x, eye.z]);
-        if (!ctx.nearestRoad(x + 3 * k, z - 3 * s, 400)) { // no street to go by, from where you asked to land: 3 m nearer there can be one, and you land on it, 400 m away: still on the floor you asked for, and not against its wall
+        if (!ctx.nearestRoad(x, z, 400)) { // no street to go by: still on the floor you asked for, and not against its wall
           if (Math.abs(at.y - ctx.heightAt(x + 3 * k, z - 3 * s)) > 1.05) list.push(['landing off the deck', at.x, at.z]);
           if ([0, 1, 2, 3, 4, 5, 6, 7].some((n) => ctx.blockedAt(at.x + Math.sin(n * Math.PI / 4) * 0.45, at.z + Math.cos(n * Math.PI / 4) * 0.45))) list.push(['landing against a wall', at.x, at.z]);
         }
