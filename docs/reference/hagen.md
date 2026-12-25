@@ -24,7 +24,7 @@ x -4990 to -4640, z 3560 to 3930, 127 wings of theirs, and 90 villas: x -4775 to
   which the main roof has too here. The low one has eaves at 3 m. Homes are 7.2 m wide, or 6.2 m in some low rows; the rows were cut in equal parts, and each part has a dormer of its own in the photo.
   Garages and annexes dug into the slope that get less than 1.9 m from the height model are 2.3 m, a guess.
 - **Seen in the photo of 2025,** roof by roof: ridges, gables, dormers, the colour of each roof (many homes have new tiles beside old ones), solar panels on 27 homes and six villas, and the walls of villas where a strip of them
-  shows. The walls of the others are a guess: nine in ten white, as among those that show. The panels on the homes are one rectangle each, though several go round a dormer.
+  shows. The walls of the others are a guess: eight in ten white and the rest cream, as among the 36 that show (28 white, 6 cream, 2 yellow). The panels on the homes are one rectangle each, though several go round a dormer.
 - **A guess:** where doors and windows are. The way into a home in a row is on its north-west side.
 - **Two boxes of the outskirts had no house:** a gravel yard at -4965,3597 and a playground at -4921,3918.
 - **Not there yet:** the school at -4950,3950, fences, hedges, drives and the paving between the rows.

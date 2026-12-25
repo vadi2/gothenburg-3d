@@ -59,7 +59,8 @@ const GARAGES = [
   [-4705, 3438, 'V'],
 ];
 
-const UNSEEN = ['white', 'white', 'white', 'white', 'white', 'white', 'white', 'white', 'white', 'cream']; // nine in ten of those that show are white
+const UNSEEN = ['white', 'white', 'white', 'white', 'white', 'white', 'white', 'white', 'cream', 'cream']; // of the 36 that show 28 are white, 6 cream and 2 yellow
+const BESIDE = WHITE.at(-1); // of the whites the nearest to the brick of the rows
 const NEAR = 25; // m from a garage to the house whose colour it has
 
 const within = (x, z) => x > -5000 && x < -4540 && z > 3080 && z < 4130 && (x < -4705 || z < 3140 || z > 3890); // the others are in grimmered-villas.js
@@ -84,14 +85,14 @@ export function settle(buildings, chance) {
     if (b.c === 'terrace' && x < -4640) {
       b.look = b.h > 45 ? 'carnegieTall' : 'carnegieLow';
       if (b.h < 45) b.gables = DORMERS[width(r) < NARROW ? 'narrow' : 'wide'];
+      b.fc = BESIDE; // for its annexe, see grimmered-annexes.js: the look decides on the walls of the home
       b.doors = doorsOf(r, b.h > 45); // else a door may take the place of the balcony
       b.solar = houseAt(PANELS, r)?.[2];
       inRows++;
       continue;
     }
-    if (!within(x, z)) continue;
     const villa = houseAt(VILLAS, r);
-    if (!villa) { b.gables = houseAt(GARAGES, r)?.[2] ?? b.gables; if (b.c !== 'annexe') garages.push({ b, x, z }); continue; }
+    if (!villa) { b.gables = houseAt(GARAGES, r)?.[2] ?? b.gables; if (b.c !== 'annexe' && within(x, z)) garages.push({ b, x, z }); continue; }
     const j = chance(b), paint = PAINT[villa[3] ?? UNSEEN[Math.floor(j * UNSEEN.length)]] ?? WHITE;
     b.rs = villa[2].includes('W Hip') ? 'hipped' : 'gabled';
     b.gables = villa[2];
