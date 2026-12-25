@@ -53,4 +53,4 @@ On the middle of the roof a long glass lantern with sloping sides, its top about
 
 ## The streets round it
 Drottninggatan, Kyrkogatan and Fredsgatan are only 7 to 8 m wide (w). **Fredsgatan is laid in dark red-brown slabs** `#5f535e` with grey strips along the houses; pots with small trees and strings of lamps across. *Game*: pale setts from wall to wall.
-Drottninggatan and Kyrkogatan: grey setts in fans between narrow pavements of slabs. *Game*: Drottninggatan is asphalt.
+Drottninggatan and Kyrkogatan: grey setts in fans between narrow pavements of slabs. *Game*: the same since T16's round 37.

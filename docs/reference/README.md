@@ -36,6 +36,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [danaplatsen.md](danaplatsen.md) | The block of 2025 at Danaplatsen: three parts in slate, pale sheet and plaster, a tall dark roof on the middle |
 | [odd-houses.md](odd-houses.md) | Four places on western Hisingen that are no ordinary flats: a brick office of seven parts, a bare brick house, flats with a low side, Jättestensskolan |
 | [schools-west.md](schools-west.md) | Twenty schools, preschools, a care home and shops on western Hisingen: their parts, roof edges measured by the city, roofs and walls |
+| [west-odd-houses.md](west-odd-houses.md) | Fifty-one single larger houses on western Hisingen: walls and roofs read off the aerial photos, with what is only assumed |
+| [villa-roofs-west.md](villa-roofs-west.md) | 1264 villas on western Hisingen: 535 have a turned ridge, a gable across or wings, read off the aerial photo of 2025; what that photo cannot tell |
 | [langstromsgatan.md](langstromsgatan.md) | Grey slabs with a red, green or pale end each since 2023; white point houses; the red brick hotel |
 | [post-war-buildings.md](post-war-buildings.md) | Material and floors of the big houses after 1940; the worst ones are fixed since #600 |
 | [roofs.md](roofs.md) | Bright, varied and full of objects: chimneys, skylights, dormers, plant |
@@ -235,7 +237,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Lorensbergsgatan, Södra Vägen 25 to 29 | 530,745 to 701,821 | Nearly every house in the wrong material or height | lorensbergsgatan |
 | Lorensbergsteatern and its park | 752,962; 862,1040 | The theatre stands back to front | lorensbergsgatan |
 | Heden, Engelbrektsgatan, Opalen | 783,832 to 965,688; 1055,625 | Plaster for brick, a grey court and patchy gravel for the playground, the grove stands on paving, a dark tower for a pale one | heden |
-| Stigbergstorget, Allmänna vägen | -1950,920; -2068,1028 | Wrong materials on three sides, blank kiosks, no low walls, asphalt for setts | stigbergstorget |
+| Stigbergstorget, Allmänna vägen | -1950,920; -2068,1028 | Wrong materials on three sides, blank kiosks | stigbergstorget |
 | Stora Nygatan, the synagogue | 374,140 | Onion domes; one pale grey for five brick and ochre houses | stora-nygatan-ostra-hamngatan |
 | Östra Hamngatan | 112,268; 116,256; 60,68 | East side right since #1157, west side at Kyrkogatan since #1235, pollarded limes since #1278; no clock tower at Brunnsparken | stora-nygatan-ostra-hamngatan |
 | Södra Hamngatan, Östra Larmgatan | 402,-28; 207,50; 316,70 | Pink hotel and brick fronts right since #1250; marble without joints, black corner still angular | sodra-hamngatan-ostra-larmgatan |

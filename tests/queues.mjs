@@ -7,6 +7,7 @@ import { cityPage } from './lib/city-page.mjs';
 const PLACES = [['Redbergsplatsen', 1548, -808], ['Partihandelsgatan', 1368, -1256]];
 const LONGEST = 120; // seconds; the longest red light is far shorter, a deadlock lasts until the rider leaves
 const STACKED = { x: 246, z: -575 }, STEEP = 0.001; // ramps, a cutting and level crossings on one spot; before, 1 to 2% of the poses were steep
+const THREE = { x: 418, z: 528 }; // Parkgatan
 const CLASHES = 12; // pairs that overlap by more than 5 cm a side, both places together: 13 and 20 before the halves of a street kept apart, 1 to 5 since each also leaves room at forks, hairpins and crossings (five runs)
 let failed = 0, clashes = 0;
 const where = [];
@@ -73,6 +74,33 @@ try {
     return { all, steep, at };
   }, STACKED);
   check('vehicles stay level by Hisingsbron', poses.all > 20_000 && poses.steep < poses.all * STEEP, `${poses.steep} of ${poses.all} poses steeper than 15° ${poses.at}`);
+  // Nya Allén, Parkgatan and Ullevigatan: cars in all three lanes, and those that change lanes glide over.
+  const three = await page.evaluate(async ({ x, z }) => {
+    const { ctx, land } = window.__game;
+    land(x, z);
+    const seen = [0, 0, 0], last = new Map();
+    let jump = 0, at = '', moved = 0, late = 0;
+    for (let i = 0; i < 2400; i++) {
+      ctx._update(0.05);
+      if (i % 25 === 0) await new Promise((q) => { setTimeout(q, 0); });
+      for (const v of ctx.traffic.vehicles) {
+        const on = !v.lane.highway && v.lane.seg?.ow && v.lane.seg.ln === 3, p = last.get(v);
+        if (v.heading === null || !(on || p?.on)) { last.delete(v); continue; } // also the first step onto the next street
+        if (p) {
+          const step = Math.abs((v.x - p.x) * Math.cos(v.heading) - (v.z - p.z) * Math.sin(v.heading));
+          if (step > jump) { jump = step; at = `${v.type.name} at ${Math.round(v.x)} ${Math.round(v.z)}`; }
+          if (p.lane === v.lane && p.side !== v.side) { moved++; if (v.held.length || v.lane.internal) late++; }
+        }
+        last.set(v, { x: v.x, z: v.z, side: v.side, lane: v.lane, on });
+        if (on && i % 20 === 0) seen[v.side + 1]++;
+      }
+    }
+    const all = seen[0] + seen[1] + seen[2];
+    return { all, share: seen.map((n) => n / all), jump, at, moved, late };
+  }, THREE);
+  check('cars use all three lanes', three.all > 500 && Math.min(...three.share) > 0.08, `${three.share.map((n) => `${Math.round(100 * n)}%`).join(', ')} from left to right, each at least 8%`);
+  check('cars change lanes in the city, but not at a crossing', three.moved > 0 && !three.late, `${three.moved} times, ${three.late} of them at a crossing`);
+  check('nobody jumps sideways', three.jump < 0.4, `at most ${three.jump.toFixed(2)} m in 0.05 s (${three.at}), less than 0.4`);
   errors.push(...await city.errors());
   check('no errors', !errors.length, errors.join('\n'));
 } catch (e) { console.error(e); failed++; }

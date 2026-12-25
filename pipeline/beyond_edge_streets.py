@@ -8,7 +8,7 @@ build_city.py cuts the streets off along a straight line, and beyond it outskirt
 real houses gets the same streets as the city, from Overture Maps. Left out: the motorway with its ramps, the railway and the tram line, which
 the game brings to an end at the line. outskirts.js draws no ribbon where these streets are: see STREETS_TO there.
 """
-import collections, json, pathlib, sys, zipfile
+import collections, json, math, pathlib, sys, zipfile
 
 import pyarrow.dataset as ds
 import pyarrow.fs as pafs
@@ -17,7 +17,7 @@ from shapely import wkb
 from shapely.geometry import box
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import cycle_paths, extract_layout, future_roads, pack, path_room, path_surfaces, road_ends, street_room, street_widths
+import around_houses, cycle_paths, extract_layout, future_roads, pack, path_room, path_surfaces, road_ends, street_access, street_middles, street_room, street_setts, street_widths
 from build_city import CLIP, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, Houses, dm, lines, proj_geom, stretches
 from extract_overture import RELEASE, THEMES
 from measure_heights import SITE, Remote
@@ -27,6 +27,7 @@ EDGE = CLIP.bounds[2]
 STRIP = box(EDGE, SOUTH, EAST, NORTH)
 AROUND = 100                           # m
 NOT = {"motorway", "trunk"}
+JOIN = 60                              # dm: so far apart may two halves of a street end on the line, after both were moved
 
 
 def fetch(raw):
@@ -91,23 +92,45 @@ def mark_ends(new, city):
             s["e"] = a + 2 * b
 
 
+def join(new, city, line):
+    """Brings the new streets to where those of the city end on the line. Returns the ends that have none there."""
+    ends = lambda segs: [(s, i) for s in segs if s["t"] == "road" for i in (0, len(s["p"]) - 2) if abs(s["p"][i] - line) <= 2]
+    there, alone = ends(city), []
+    for s, i in ends(new):
+        near = [(math.dist(o["p"][j:j + 2], s["p"][i:i + 2]) + 20 * (o["c"] != s["c"]), k) for k, (o, j) in enumerate(there)]
+        d, k = min(near, default=(math.inf, 0))
+        if d <= JOIN:
+            o, j = there[k]
+            s["p"][i:i + 2] = o["p"][j:j + 2]
+        else:
+            alone.append((s["c"], s["p"][i] // 10, -s["p"][i + 1] // 10))
+    return alone
+
+
 def main(raw, data):
     folder = fetch(raw)
     path, blds = data / "roads.json", json.loads((data / "buildings.json").read_text())["buildings"]
     raws = [(r, proj_geom(wkb.loads(r["geometry"]))) for r in pq.read_table(folder / "segments.parquet").to_pylist()]
     near, layout = [b for b in blds if max(b["r"][0][::2]) > (EDGE - AROUND) * 10], cycle_paths.read(folder)
-    line = round(EDGE * 10) - 1
-    city = [s for s in json.loads(path.read_text())["segments"] if min(s["p"][::2]) < line]
+    line = round(EDGE * 10)
+    city = [s for s in json.loads(path.read_text())["segments"] if min(s["p"][::2]) < line - 2]
     # The same steps as in roads() and main() of build_city.py
     new = streets(raws, Houses(near))
     path_surfaces.fix(new, raws)
     mark_ends(new, city)
     street_room.fix(new, near)
+    street_access.from_osm(new, layout[0])
     cycle_paths.fix(new, *layout)
+    street_setts.fix(new, layout[0])
     path_room.fix(new, near)
-    street_widths.fix(new, *layout, street_widths.rings(near, []))
+    around_houses.fix(new, near)
+    solid = street_widths.rings(near, [])
+    street_widths.lanes(new, layout[0])
+    street_middles.fix(new, layout[1], solid)
+    street_widths.fix(new, *layout, solid)
+    alone = join(new, city, line)
     pack.write_layer(path, {"segments": city + new})
-    print(f"{len(new)} streets and paths, {sum(s['c'] in road_ends.CARS for s in new)} of them for cars, {sum('w' in s for s in new)} with a width of their own")
+    print(f"{len(new)} streets and paths, {sum(s['c'] in road_ends.CARS for s in new)} of them for cars, {sum('w' in s for s in new)} with a width of their own. Without a street to join on the line: {alone or 'none'}")
 
 
 if __name__ == "__main__":

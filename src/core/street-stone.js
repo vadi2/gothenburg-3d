@@ -12,7 +12,7 @@ const DARK = new Set(['Magasinsgatan', 'Vallgatan']);
 const SLABS = new Set(['Kungsgatan', 'Postgatan', 'Köpmansgatan']); // large slabs in rows, where they are for walking only
 export const WIDE = new Set(['Kungsportsavenyen']); // footways of some 15 m, paved in strips from the kerb to the houses
 // Red of the vertex colour: tells street-surfaces.js which setts these are. Other paving has up to 0.49, bunkers over 0.65.
-export const STONE_RED = { dark: 0.52, haga: 0.55, quay: 0.57, torg: 0.58, arena: 0.6, slabs: 0.61, kuggen: 0.618, stigberg: 0.627, pier: 0.635, arsenal: 0.648 };
+export const STONE_RED = { rows: 0.501, dark: 0.52, haga: 0.55, quay: 0.57, torg: 0.58, arena: 0.6, slabs: 0.61, kuggen: 0.618, stigberg: 0.627, pier: 0.635, arsenal: 0.648 };
 
 /** Kronhuset, the old arsenal: the middle of the house, the way it runs (a unit vector) and half its depth, as in landmarks/kronhuset.js. Its yard is laid by street-surfaces.js. */
 export const ARSENAL = { x: -187.6, z: -73.1, ux: 0.9583, uz: -0.2857, half: 7.55 };
@@ -24,13 +24,21 @@ export const inArsenalYard = (x, z) => { const [along, out] = fromArsenal(x, z);
  * Closed 'unclassified' roads are links across car parks and squares, not streets to stroll in. */
 export const walkingOnly = (s) => s.c === 'pedestrian' || (s.no === 1 && (s.c === 'residential' || s.c === 'living_street'));
 
-const NOT_LAID = new Set(['footway', 'path', 'steps', 'service', 'track', 'cycleway']);
+const NOT_LAID = new Set(['footway', 'path', 'steps', 'service', 'track', 'cycleway']), NOT_DRIVEN = new Set(['footway', 'path', 'steps', 'pedestrian', 'bridleway', 'track', 'cycleway']);
+/** Between Kyrkogatan and Drottninggatan the setts reach from wall to wall also where the map has an ordinary street (docs/reference/kvarteret-varnamo.md). */
+const WALL_TO_WALL = new Set(['Drottninggatan', 'Kyrkogatan']);
+/** Does the map say that the carriageway of s is made of setts? See pipeline/street_setts.py. */
+export const stoneStreet = (s) => s.t === 'road' && s.s === 2 && !NOT_DRIVEN.has(s.c);
+/** One of those where cars and people share setts from wall to wall. */
+export const sharedStreet = (s) => stoneStreet(s) && !!s.n && !HAGA.has(s.n) && !SQUARES.has(s.n) && !DARK.has(s.n) && !walkingOnly(s) && (s.c === 'living_street' || WALL_TO_WALL.has(s.n));
+
 /**
  * What street s (a segment of the roads layer) is laid with from wall to wall: 'haga' or 'dark' setts, 'slabs', or
- * 'mixed', setts in the middle and slabs at the sides. Null for streets with a carriageway and a kerb.
+ * 'mixed', setts in the middle and slabs at the sides. Null for streets with a carriageway and a kerb: it may be of setts too, see stoneStreet.
  */
 export function settStreet(s) {
   if (!s.n || s.t !== 'road' || NOT_LAID.has(s.c)) return null;
+  if (sharedStreet(s)) return 'dark';
   const kind = HAGA.has(s.n) || SQUARES.has(s.n) ? 'haga' : DARK.has(s.n) ? 'dark' : !walkingOnly(s) ? null : SLABS.has(s.n) ? 'slabs' : 'mixed';
   const n = s.p.length;
   return kind && (inInnerCity(s.p[0] / 10, -s.p[1] / 10) || inInnerCity(s.p[n - 2] / 10, -s.p[n - 1] / 10)) ? kind : null;
