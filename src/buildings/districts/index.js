@@ -152,6 +152,7 @@ import * as skarLate from './skar-late.js';
 import * as skarShallow from './skar-shallow.js';
 import * as worksRoofs from './works-roofs.js';
 import * as southEdge from './south-edge.js';
+import * as molndalFloors from './molndal-floors.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
 import * as rangeltorp from './rangeltorp.js';
@@ -306,6 +307,7 @@ const DISTRICTS = [
   skarLate,
   skarShallow,
   southEdge,
+  molndalFloors, // after the looks: only floors
   skarSouth,
   skar,
   skarRoofs, // only roofs, and windows in the gables
