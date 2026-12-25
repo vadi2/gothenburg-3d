@@ -1,4 +1,4 @@
-// The power station and the heating plant of Rya beyond the western edge, x -4800 to -4322, z 1270 to 1860: their halls, workshops and huts. Outlines and nearly all heights are surveyed, the colours of roofs read off
+// The power station and the heating plant of Rya beyond the western edge, x -4800 to -4322, z 1270 to 1860: their halls, workshops and huts. Nearly all outlines and heights are surveyed, the colours of roofs read off
 // the city's aerial photo of 2025, those of the large halls' walls off two photos in a report of the city; the other walls are a guess, docs/reference/rya.md. Chimneys, silos, tanks and conveyors: src/features/rya-works.js.
 import { INDUSTRY, LAMELLA } from '../styles.js';
 import { all, nameLooks, settleHouses } from './settle.js';
@@ -14,7 +14,7 @@ const { LOOKS, named } = nameLooks('ryaw', [
   // The heating plant: green walls round the boilers, their grey tail, the white house of the chimney with its low blue wing
   ...all(blind(GREEN, '#89948e', { cap: '#9fbb8e' }), [[-4513.9, 1351.8], [-4557.6, 1333.9]]), ...all(blind(GREY, '#707b81'), [[-4485.2, 1349], [-4541, 1372], [-4539.7, 1396.9]]),
   [-4518.1, 1396.6, blind(WHITE, ROOF, { cap: WHITE })], [-4505.8, 1405.9, blind('#4f82a6', ROOF, { cap: '#4f82a6' })], [-4478.8, 1402.6, blind(GREY, '#9aa5a8')], [-4562.2, 1373.7, blind('#7f8b93', '#3d4f59')],
-  // The power station: white, long gates towards the west, the turbine hall in front lower and white from top to foot; before it a transformer house, stores and pumps
+  // The power station: white, long gates towards the west, the turbine hall at its south-eastern end lower; north and east of it a transformer house, stores and pumps
   [-4540.5, 1638.5, blind(WHITE, '#56606a', { cap: WHITE, art: [gates([-0.55, -0.83], '#aeb5b8', { until: 0.5, every: 9 })] })], [-4492.4, 1693.9, blind('#e9ebe8', '#d5d8d1', { cap: '#e9ebe8' })],
   [-4507.3, 1575, blind('#cfd6da', '#2d6190')], [-4539.1, 1540, blind('#d9dcd9', '#dfe2de', { art: [gates([0.72, 0.7], '#b4babb', { every: 6 })] })], ...all(blind('#c9cecd', ROOF), [[-4517.7, 1557], [-4493.8, 1556], [-4535.9, 1571.8], [-4507.9, 1631]]),
   // Round the crossing between them: offices and workshops

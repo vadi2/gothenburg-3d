@@ -30,13 +30,14 @@ Houses: `pipeline/rya.json` (put in by `pipeline/krokslatt_sheds.py`), looks: `s
 Houses: `pipeline/rya-works.json`, looks: `src/buildings/districts/rya-works.js`. Chimneys, silo, boiler house, stores, conveyors, tanks, pipes and what stands on roofs: `src/features/rya-works.js`.
 
 **Measured** (the same survey)
-- Outlines of 39 houses and five open roofs, heights of all but five of them. The house of the slim chimney has two heights in one outline: 19.5 m, and 6.9 m along its eastern side.
-- The two chimneys (96.9 and 94.1 m high, 5.4 and 2.8 m in radius), the violet silo (57.8 m, radius 11.8 m), the round store by the crossing (walls of 12 m), seven oil tanks and three smaller ones, two of the large ones in walls of 8.3 m.
+- Outlines of 37 houses and five open roofs (two barracks are traced on the photo), heights of all but five of the 39 houses. The house of the slim chimney has two heights in one outline: 19.5 m, and 6.9 m along its eastern side.
+- The two chimneys (96.9 and 94.1 m high, 5.4 and 2.8 m in radius), the violet silo (57.8 m, radius 11.8 m), the round store by the crossing (walls of 12 m), four oil tanks,
+  two of them in walls of 8.3 m, three slim grey ones by the crossing and two white ones by the heating plant; the outline of the oval boiler house.
 
 **Read off the aerial photo of 2025**
-- Colours of roofs, what stands on them, the conveyors, ducts and hot water pipes, the asphalt. The photo leans: the top of a chimney lies 12 m north of its foot.
+- Colours of roofs, what stands on them, the conveyors, ducts and hot water pipes, the asphalt. The photo leans, not everywhere the same way: the top of the slim chimney lies 12 m north of its foot, that of the big one 8 m east.
 - The two round stores of wood chips are about 33 m high by their shadows (a shadow is 1.35 times as long as a thing is high), the white conveyor rises to about 25 m.
-- The oval boiler house is still a building site there: only its outline is from this photo.
+- The oval boiler house is still a building site there.
 
 **Read off the two photos of the city's report** (named above, looked at only)
 - The boiler house as it stands now: grey sheet in seven courses with a pale line between them, a dark box on its side from which a brown gallery falls towards the stores. Its height, 62 m, give or take 3, comes from both photos,
