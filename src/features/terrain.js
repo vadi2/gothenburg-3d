@@ -297,7 +297,7 @@ vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float
   }
   c *= 1.0 - 0.32 * smoothstep(0.12, 0.35, -mid.g - near.g * 0.3); // damp hollows
   c *= 1.0 - 0.3 * rut;
-  c *= mix(vec3(1.0), vec3(1.13, 0.85, 0.72), 1.0 - smoothstep(34.0, 60.0, length(p - vec2(-3933.0, 2012.0)) + mid.r * 25.0)); // red-brown gravel at Röda Sten
+  c *= mix(vec3(1.0), vec3(1.13, 0.85, 0.72), 1.0 - smoothstep(34.0, 60.0, length(vGround.xz - vec2(-3933.0, 2012.0)) + mid.r * 25.0)); // red-brown gravel at Röda Sten
   vec3 weed = mix(vec3(0.24, 0.215, 0.12), vec3(0.165, 0.205, 0.082), smoothstep(0.08, 0.24, green)) * (1.0 + near.r * 0.8 + grit * 0.4);
   float weeds = smoothstep(0.02, 0.16, green);
   if (weeds > 0.5 && groundPhoto == G_SOIL) groundPhoto = G_LAWN;
@@ -465,22 +465,22 @@ export function groundSurface(ctx, material, wild) {
     Object.assign(s.uniforms, woodsUniforms(THREE));
     if (wild) Object.assign(s.uniforms, beyondUniforms(THREE));
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\nvarying vec4 vGround; varying vec3 vSide;${wild ? '\nattribute vec2 paved; varying float vOpen;' : ''}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvSide = vec3(normal.x, position.y, normal.z); vGround = vec4(position.x, normal.y, position.z, ${wild ? 'paved.x' : `clamp(position.y / ${HILL.toFixed(1)}, 0.0, 1.0)`});${wild ? '\nvOpen = paved.y;' : ''}`);
+      .replace('#include <common>', `#include <common>\nvarying vec4 vGround; varying vec4 vSide;${wild ? '\nattribute vec2 paved; varying float vOpen;' : ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvSide = vec4(normal, position.y); vGround = vec4(position.x, normal.y, position.z, ${wild ? 'paved.x' : `clamp(position.y / ${HILL.toFixed(1)}, 0.0, 1.0)`});${wild ? '\nvOpen = paved.y;' : ''}`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec4 vGround; varying vec3 vSide; // x and z of the normal, and the height between them\nuniform sampler2D groundNoise;\n${photo.glsl}${LAID}${ROCK}${FOREST}${wild ? `varying float vOpen;\nuniform sampler2D beyondMap; uniform vec4 beyondArea;${INDUSTRIAL}${PAVING}` : ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec4 vGround; varying vec4 vSide; // the normal, and the height (turf.js has its own y in vGround, which is not the slope)\nuniform sampler2D groundNoise;\n${photo.glsl}${LAID}${ROCK}${FOREST}${wild ? `varying float vOpen;\nuniform sampler2D beyondMap; uniform vec4 beyondArea;${INDUSTRIAL}${PAVING}` : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec2 rockTilt = vec2(0.0); float soaks = 0.0;
       Photo skin = PHOTO_NONE;
       {
         vec2 above = vGround.xz, p = above, px = dFdx(p), py = dFdy(p);
-        float ux = dFdx(vSide.y), uy = dFdy(vSide.y);
-        if (vGround.y < 0.83) {
-          float ragged = sin(p.x * 2.3 + 1.9 * sin(p.y * 1.7 + vSide.y)) + sin(p.y * 2.9 + 1.6 * sin(p.x * 2.1 - vSide.y)); // no straight seam between two planes
-          if (vGround.y + 0.015 * ragged < 0.8) {
+        float ux = dFdx(vSide.w), uy = dFdy(vSide.w);
+        if (vSide.y < 0.83) {
+          float ragged = sin(p.x * 2.3 + 1.9 * sin(p.y * 1.7 + vSide.w)) + sin(p.y * 2.9 + 1.6 * sin(p.x * 2.1 - vSide.w)); // no straight seam between two planes
+          if (vSide.y + 0.015 * ragged < 0.8) {
             float turn = 0.7854 * floor(atan(vSide.z, vSide.x) / 0.7854 + 0.5 + 0.06 * ragged);
             unrollWay = vec2(cos(turn), sin(turn));
-            p = unrolled(p, vSide.y); px = unrolled(px, ux); py = unrolled(py, uy);
+            p = unrolled(p, vSide.w); px = unrolled(px, ux); py = unrolled(py, uy);
           }
         }
         groundPhotoAt = alongStreets(p);
