@@ -13,7 +13,8 @@ const $ = (id) => document.getElementById(id);
 let shownTo = Infinity; // later ones wait behind the "new improvements" button, so that nothing moves while you read
 let room = STEP, touched = false;
 let only = /^\w+$/.exec(new URLSearchParams(location.search).get('agent') ?? '')?.[0] ?? '';
-const wantedId = /^#u(\d+)$/.exec(location.hash)?.[1]; // the game links to one entry
+const wantedId = Number(/^#u(\d+)$/.exec(location.hash)?.[1]); // the game links to one entry; NaN without one
+const isWanted = (u) => u.id === wantedId;
 let seeking = false;
 
 const feed = createFeed('', { onChange({ restarted }) {
@@ -87,6 +88,7 @@ function small(list) {
   box.append(el('h2', '', t('Without pictures')), ul);
   for (const u of list) {
     const li = el('li');
+    li.id = `u${u.id}`;
     li.append(titleOf('span', u), agentButton(u.agent), time(u.at));
     ul.append(li);
   }
@@ -149,10 +151,15 @@ async function goToWanted(list) {
   if (!wantedId || touched) return;
   const target = $(`u${wantedId}`);
   if (target) { target.scrollIntoView({ block: 'start' }); return; } // again when others come in above it, until the visitor takes over
-  if (list.some((u) => String(u.id) === wantedId)) { room += STEP; render(); return; }
+  if (list.some(isWanted)) { room += STEP; render(); return; }
   if (seeking || !feed.checked || feed.busy || feed.from === 0) return;
   seeking = true;
-  try { for (let page = 0; page < 4 && !feed.list().some((u) => String(u.id) === wantedId); page++) await feed.older(); render(); } catch { /* the newest are there */ }
+  try { await fetchOlder(() => feed.list().some(isWanted)); } catch { /* the newest are there */ }
+}
+/** Asks for older ones until there are enough, at most four times. */
+async function fetchOlder(enough) {
+  for (let page = 0; page < 4 && feed.from > 0 && !enough(); page++) await feed.older();
+  render();
 }
 
 function fillPicker(all) {
@@ -189,7 +196,7 @@ $('more').addEventListener('click', async () => {
   button.disabled = true;
   button.textContent = t('Fetching older ones…');
   const had = count();
-  try { for (let page = 0; page < 4 && count() === had && feed.from > 0; page++) await feed.older(); render(); }
+  try { await fetchOlder(() => count() !== had); }
   catch { $('end').textContent = t('Older ones cannot be fetched right now. Try again in a while.'); }
   button.disabled = false;
   button.textContent = t('Show more');

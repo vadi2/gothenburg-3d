@@ -164,7 +164,8 @@ await Promise.all(['refuses', 'silent'].map(async (github) => {
   await page.context().close();
 
   // From the game to one of them: below the first ten, and also when it is older than all that came at first (30).
-  for (const [id, where] of [[475, 'further down'], [420, 'not there yet']]) {
+  many[25].body = ''; // without pictures: one line in a list of such
+  for (const [id, where] of [[475, 'further down, without pictures'], [470, 'further down'], [420, 'not there yet']]) {
     const { page } = await visit({ list, query: `#u${id}` });
     const seen = await page.waitForFunction((i) => { const r = document.getElementById(`u${i}`)?.getBoundingClientRect(); return r && r.top >= 0 && r.top < innerHeight / 3; }, id, { timeout: 15_000 }).then(() => true, () => false);
     check(`a link from the game leads to one that is ${where}`, seen, `${await page.evaluate(() => scrollY)} px down, ${(await titles(page)).length} shown`);

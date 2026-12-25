@@ -4,7 +4,7 @@
 import { drawOnce, startUndrawn } from './lib/frames.mjs';
 import { check, finish, open, out, page } from './lib/quality-page.mjs';
 
-const ONLY = 'only=environment,buildings,roads,skyline,quality-control,minimap';
+const ONLY = 'only=environment,buildings,roads,skyline,quality-control,minimap,audio';
 /** From here on only pass() lets time go by. */
 const still = () => page.evaluate(() => window.__game.ctx.renderer.setAnimationLoop(null));
 const pass = (frames) => page.evaluate((n) => { for (let i = 0; i < n; i++) window.__game.ctx._update(0.05); }, frames);
@@ -24,11 +24,20 @@ const clockBoxes = () => page.evaluate(() => ['i', 'b'].map((e) => { const r = d
 const names = () => page.evaluate(() => [...document.querySelectorAll('#skyline > .on')].map((n) => { const r = n.getBoundingClientRect(); return { name: n.children[1].textContent, far: n.children[2].textContent, l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
 const overlapping = (list) => list.flatMap((a, i) => list.slice(i + 1).filter((b) => a.name !== b.name && a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t).map((b) => `${a.name} x ${b.name}`));
 
+/** Words of the menu of which some part belongs to something else on a click. */
+const underTheClock = (size) => page.evaluate((s) => [...document.querySelectorAll('#hud-menu button')].filter((b) => {
+  const r = b.getBoundingClientRect();
+  return b.checkVisibility() && [0.1, 0.5, 0.9].some((k) => document.elementFromPoint(r.x + r.width * k, r.y + r.height / 2)?.closest('button') !== b);
+}).map((b) => `${s}: ${b.textContent}`), size);
+
 /** In windows of several sizes: words at the edges that lie on each other. `street` is one with a long name. */
 async function narrow(way, street = '') {
-  const found = [];
-  for (const [width, height] of [[480, 720], [600, 720], [760, 720], [770, 720], [1000, 720], [1010, 720], [1600, 1200]]) {
+  const found = [], covered = [];
+  await page.evaluate(() => document.getElementById('sound').classList.add('on')); // its slider makes the menu longest
+  for (const [width, height] of [[480, 720], [600, 720], [760, 720], [770, 720], [1160, 720], [1170, 720], [1370, 720], [1600, 1200]]) {
     await page.setViewportSize({ width, height });
+    await pass(20);
+    covered.push(...await underTheClock(width));
     found.push(...await page.evaluate(([width, street]) => {
       if (street) document.getElementById('hud-street').textContent = street;
       const all = [...document.querySelectorAll('#hud-speed, #hud-street, #hud-menu button, #credits-link, #updates-link, #sky-ui .sun')].filter((e) => e.checkVisibility({ visibilityProperty: true }))
@@ -36,7 +45,16 @@ async function narrow(way, street = '') {
       return all.flatMap(([n, a], i) => all.slice(i + 1).filter(([, b]) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top).map(([m]) => `${width}: ${n} x ${m}`));
     }, [width, street]));
   }
+  for (const width of [360, 390, 430]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.evaluate(() => document.documentElement.classList.add('touch'));
+    await pass(20);
+    covered.push(...await underTheClock(`phone ${width}`));
+    await page.evaluate(() => document.documentElement.classList.remove('touch'));
+  }
   await page.setViewportSize({ width: 1280, height: 720 });
+  await pass(20);
+  check(`every word of the menu can be clicked, also with the sound on, ${way}`, !covered.length, covered.join(', '));
   check(`no words lie on others in windows of other sizes, ${way}`, !found.length, found.join(', '));
 }
 

@@ -1,7 +1,6 @@
 // The clock is the sun itself: it stands where the sun is in the picture. A click stops it and lets it run again, dragging it changes the time.
 // When the sun is behind you or down, the clock waits at the top right. From the air there is no sky to see: the top edge is the light of the whole day.
 // The word Weather in the menu, or key T, opens the rest: the time as a slider, rain.
-import * as THREE from 'three';
 import { t } from '../core/i18n.js';
 import { clearWay, onScreen } from '../ui/sight.js';
 import { formatTime, sunAt } from './sky-model.js';
@@ -22,9 +21,10 @@ export function addControls(ctx, onOpen) {
   const [button, more] = ui.children, clock = button.lastElementChild, [run, range, label] = more.children;
   const check = label.firstElementChild;
   const opener = Object.assign(document.createElement('button'), { type: 'button', id: 'weather-open', textContent: t('Weather'), title: t('Time and weather (T)') });
+  const menu = document.getElementById('hud-menu');
   opener.setAttribute('aria-expanded', 'false');
   opener.addEventListener('click', () => { toggle(); opener.blur(); }); // blur so Space/Enter stay game keys
-  document.getElementById('hud-menu').append(opener);
+  menu.append(opener);
   const day = Object.assign(document.createElement('div'), { id: 'day-edge' });
   day.setAttribute('aria-hidden', 'true'); // the slider says the same
   document.body.append(day, ui);
@@ -73,7 +73,7 @@ export function addControls(ctx, onOpen) {
   day.addEventListener('pointerdown', (e) => turnTo(e.clientX / innerWidth * 24));
 
   // ---------- Where it stands
-  const sun = new THREE.Vector3(), spot = {};
+  const spot = {};
   day.style.background = `linear-gradient(90deg, ${Array.from({ length: 49 }, (_, i) => `${light(sunAt(i / 2).elevation)} ${(i / 48 * 100).toFixed(1)}%`).join(', ')})`;
   day.innerHTML = [3, 6, 9, 12, 15, 18, 21].map((t) => `<span class="${sunAt(t).elevation > 3 ? 'light' : ''}" style="left: ${t / 24 * 100}%">${t}</span>`).join('');
 
@@ -84,14 +84,14 @@ export function addControls(ctx, onOpen) {
     for (let t = sky.time - 2; t <= sky.time + 2; t += 1 / 30) {
       const s = sunAt(t);
       if (s.y < -0.01) continue;
-      const { x: px, y: py } = place(sun.set(s.x, s.y, s.z), spot), far = Math.hypot(px - x, py - y);
+      const { x: px, y: py } = place(s, spot), far = Math.hypot(px - x, py - y);
       if (far < least) { least = far; best = t; }
     }
     return best;
   }
 
   const at = { x: innerWidth - HOME[0], y: HOME[1], inSky: false };
-  let seen = true, wait = 0;
+  let seen = true, wait = 0, words = { top: Infinity }; // where the menu is
   /** Called in every frame. */
   function follow(dt) {
     if (ctx.loading.active) return; // the picture stands still while a jump is prepared
@@ -101,12 +101,15 @@ export function addControls(ctx, onOpen) {
     let x = width - HOME[0], y = HOME[1], inSky = false;
     if (flying) { x = Math.max(20, Math.min(width - 20, sky.time / 24 * width)); y = EDGE; }
     else {
+      const look = (wait -= dt) <= 0;
+      if (look) { wait = 0.25; words = menu.getBoundingClientRect(); }
+      if (words.top < 60 && words.right > x - 26) y = words.bottom + 30; // below the words, not on them
       if (sky.sunDir.y > 0 && !sky.rain) {
         const s = place(sky.sunDir, spot);
         // Below the edge of the screen, above the street, clear of the thumbs and of the menu.
         if (s.on && s.x > 30 && s.x < width - 30 && s.y > 30 && s.y < innerHeight * 0.72 && !underThumb(s, width) && !onMenu(s, width)) { ({ x, y } = s); inSky = true; }
       }
-      if ((wait -= dt) <= 0) { wait = 0.25; seen = !inSky || clearWay(ctx, camera.position, sky.sunDir, SIGHT); }
+      if (look) seen = !inSky || clearWay(ctx, camera.position, sky.sunDir, SIGHT);
     }
     // From its corner into the sky and back in a moment, not in a jump; there it stays with the sky.
     if (inSky !== at.inSky || flying !== at.flying) { at.from = [at.x, at.y]; at.go = 0; at.inSky = inSky; at.flying = flying; }
@@ -122,7 +125,7 @@ export function addControls(ctx, onOpen) {
   /** Where the stick and the buttons are on a phone (src/features/touch-controls.js), with room for the time beside the sun. */
   const underThumb = ({ x, y }, width) => touch.contains('touch') && y > innerHeight - 350 && (x < 200 || x > width - 260);
   /** The menu stands at the top left in narrow windows and on phones, there with the changes of today below it. */
-  const onMenu = ({ x, y }, width) => (touch.contains('touch') ? y < 115 : width <= 1000 && y < 72) && (x < 330 || width <= 600);
+  const onMenu = ({ x, y }, width) => words.top < 60 && y < (touch.contains('touch') ? 115 : words.bottom + 32) && (x < Math.max(330, words.right + 26) || width <= 600);
   ctx.onUpdate(follow);
 
   let shown = '';
