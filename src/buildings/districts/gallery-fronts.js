@@ -120,7 +120,8 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
     panes(p, a, b) {
       for (const [m, y, w, h, out = 0] of p.panes) {
         const l = a + m * (b - a) - w / 2, r = l + w;
-        if (!free(l, r, Math.floor(y / fh)) || over(l, r) > y - 0.1) continue; // a door is there, or the slope
+        const taken = y < fh && doors.some(([d0, d1]) => r > (d0 + d1) / 2 - 0.75 && l < (d0 + d1) / 2 + 0.75); // by the door, which fills only the middle of its bay
+        if (taken || over(l, r) > y - 0.1) continue;
         if (out) { paint(p.frame); side(l - 0.08, y - 0.1, y + h + 0.1, out, -1); side(r + 0.08, y - 0.1, y + h + 0.1, out, 1); level(l - 0.08, r + 0.08, y + h + 0.1, out, 1); level(l - 0.08, r + 0.08, y - 0.1, out, -1); flat(l - 0.08, r + 0.08, y - 0.1, y + h + 0.1, out); }
         off = out; windows(l, r, y, y + h, p.frame, y); off = 0;
       }
