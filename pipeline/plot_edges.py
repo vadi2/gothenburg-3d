@@ -17,10 +17,12 @@ sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
 from cemetery_hedges import surveyed
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE, TO_CITY
 
-ALL_FENCES = ["Grimmered", "Högsbohöjd", "Högsbotorp"]  # elsewhere only those near villas: the long ones stand along motorways and railways
+ALL_FENCES = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Kålltorp"]  # elsewhere only those near villas: the long ones stand along motorways and railways
 MEASURED = [*ALL_FENCES, "Skår", "Kallebäck",
             "Kyrkbyn", "Jättesten", "Kärrdalen", "Slätta Damm", "Brunnsbo", "Sanna", "Kungsladugård", "Härlanda", "Lunden", "Bagaregården"]  # these ten: T28
-DISTRICTS = ["Överås", "Kärralund", *MEASURED]
+DISTRICTS = ["Överås", "Kärralund", "Torpa", *MEASURED]
+# No garden walls, though the survey calls them walls, in m east and north: the pit of the turntable at Torpa's roundhouse, under the tracks, and an underpass at Gamlestadsvägen.
+NOT_HERE = shapely.union_all([shapely.Point(3086, 2022).buffer(14), shapely.Point(2496, 1867).buffer(11)])
 # Outlines in metres east and north, corner by corner, of what draws its own fences: the atrium houses of Högsbohöjd (src/features/landmarks/hogsbohojd-atrium.js)
 OWN_FENCES = [[-3271, -4013, -3020, -4057, -3034, -4135, -3285, -4091]]
 BESIDE = 0.8  # m from the middle of a wall to where the ground is read
@@ -110,7 +112,7 @@ def main(raw="data-raw", out="public/data"):
     outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT.parent / "src/ui/map/districts.js").read_text()))
     outline = lambda n: shapely.Polygon(np.reshape([int(v) for v in outlines[n].split(",")], (-1, 2)) * [1, -1])
     areas, exact = [outline(n) for n in DISTRICTS], [outline(n) for n in MEASURED]
-    land = shapely.union_all(areas)
+    land = shapely.union_all(areas) - NOT_HERE
     houses = [(b.get("c"), shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10))) for b in json.loads((out / "buildings.json").read_text())["buildings"]]
     houses = [(c, g) for c, g in houses if g.intersects(land)]
     walls_of_houses = shapely.union_all([g for _, g in houses]).buffer(0.4)
