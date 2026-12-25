@@ -18,7 +18,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `blind`: all walls without windows, in the colour of `gable`.
  * `board`: height of the roof edge in metres.
  * `steep`: 1 where the `pitch` holds however low the walls (else a roof is at most 0.8 times as high as they are).
- * `boxes`: { col, every, sill, to }, two box dormers of sheet for every home of a row, or with { at, wide } instead of `every` boxes of `wide` windows at these parts of the length; its `pitch` then holds however low the walls; without `col` in the colour of the roof; `to`: only on the slope that faces this way, [east, north].
+ * `boxes`: { col, every, sill, to }, two box dormers of sheet for every home of a row, or with { at, wide } instead of `every` boxes of `wide` windows at these parts of the length; its `pitch` then holds however low the walls; without `col` in the colour of the roof; `to`: only on the slope that faces this way, [east, north]; `on`: a list of { at, to } where the two slopes differ.
  * `brick`: laid in brick; with WOOD: dark stained boards without white trim.
  * `cap`: colour of the roof edge, on small houses too.
  * `cheeks`: the colour of the dormers along a ridged roof, where they are clad in sheet and not in the colour of the walls.
