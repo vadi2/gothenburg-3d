@@ -81,7 +81,7 @@ function cellFit(T, i) {
   return { n, twisted: 0, down: 0.1 + miss / (n * n) };
 }
 
-/** The same for a cell with corrections: along their steps, and twice as fine where it is twisted: more than what the worst of them still misses once it is split. */
+/** The same for a cell with corrections: along their steps. If the worst square misses too much, every square that misses more than that one will once it is split, a quarter, is split too. */
 function fineFit({ h, cols, fine }, i) {
   const { N, at, d } = fine, fits = fine.fits ??= [];
   const p = at[i] - 1;
@@ -114,7 +114,8 @@ export function groundSink(T) {
     const c = Math.min(u | 0, cols - 2), r = Math.min(v | 0, rows - 2), fu = u - c, fv = v - r;
     const down = (corner(r, c) * (1 - fu) + corner(r, c + 1) * fu) * (1 - fv) + (corner(r + 1, c) * (1 - fu) + corner(r + 1, c + 1) * fu) * fv;
     // The triangle it lies in, cut as in terrainTiles().
-    const fit = cellFit(T, r * cols + c), whole = Math.min(fv * fit.n | 0, fit.n - 1) * fit.n + Math.min(fu * fit.n | 0, fit.n - 1), n = fit.n * (fit.twisted >> whole & 1 ? 2 : 1);
+    const { n: N, twisted } = cellFit(T, r * cols + c), square = Math.min(fv * N | 0, N - 1) * N + Math.min(fu * N | 0, N - 1);
+    const n = twisted >> square & 1 ? 2 * N : N;
     const a = Math.min(fu * n | 0, n - 1), b = Math.min(fv * n | 0, n - 1), p = fu * n - a, q = fv * n - b;
     const at = (i, j) => high(r, c, (a + i) / n, (b + j) / n), one = at(1, 0), two = at(0, 1);
     const flat = p + q < 1 ? at(0, 0) * (1 - p - q) + one * p + two * q : at(1, 1) * (p + q - 1) + one * (1 - q) + two * (1 - p);
@@ -129,7 +130,7 @@ export function groundSink(T) {
 export function terrainTiles(T, low, high, water = []) {
   const { cols, rows, cell, x0, z0, h } = T;
   // Two flat triangles miss a twisted bilinear cell by up to a quarter of its twist, so such cells
-  // are split n x n. Then every point sinks by what error is left next to it (plus 10 cm), so the
+  // are split n x n, and the twisted squares of some once more. Then every point sinks by what error is left next to it (plus 10 cm), so the
   // ground never pokes through the parks and streets.
   const split = new Uint8Array(h.length).fill(1), twisted = new Uint32Array(h.length);
   const sink = new Float32Array(h.length).fill(0.1);
@@ -164,6 +165,12 @@ export function terrainTiles(T, low, high, water = []) {
     return n < 2 ? 1 : Math.max(1, Math.ceil(n * Math.max(Math.abs(p[2] - p[0]), Math.abs(p[4] - p[6]), Math.abs(p[7] - p[1]), Math.abs(p[5] - p[3]), Math.abs(p[4] - p[2]), Math.abs(p[6] - p[0])) / cell - 0.1));
   };
   const clamp = (v, n) => Math.min(Math.max(v, 0), n - 1);
+  /** Is square a, b of cell r, c split once more? One step outside the cell it is in the cell beside it. */
+  const isTwisted = (r, c, a, b, n) => {
+    if (a < 0) { c--; a += n; } else if (a >= n) { c++; a -= n; }
+    if (b < 0) { r--; b += n; } else if (b >= n) { r++; b -= n; }
+    return twisted[r * cols + c] >> b * n + a & 1;
+  };
   for (let r0 = -1; r0 < rows; r0 += TILE) for (let c0 = -1; c0 < cols; c0 += TILE) {
     const r1 = Math.min(r0 + TILE, rows), c1 = Math.min(c0 + TILE, cols);
     const w = c1 - c0 + 1;
@@ -188,6 +195,11 @@ export function terrainTiles(T, low, high, water = []) {
       pav[k / 3 * 2] = T.pavedAt(x, z) - (fill > 0 ? Math.min(fill / 0.4, 1) * Math.min(Math.max((Math.sqrt(1 - nor[k + 1] ** 2) / nor[k + 1] - STEEP[0]) / (STEEP[1] - STEEP[0]), 0), 1) : 0);
       pav[k / 3 * 2 + 1] = T.openAt(x, z);
       k += 3;
+    };
+    /** Point m is halfway from a to b, and the square on the other side does not have it: it must look here as it does there, or the edge would show. */
+    const between = (m, a, b) => {
+      for (let j = 0; j < 3; j++) nor[m * 3 + j] = (nor[a * 3 + j] + nor[b * 3 + j]) / 2;
+      for (let j = 0; j < 2; j++) pav[m * 2 + j] = (pav[a * 2 + j] + pav[b * 2 + j]) / 2;
     };
     /** Two triangles between four corners: top left and right, bottom left and right. */
     const four = (a, b, c, d) => {
@@ -218,20 +230,24 @@ export function terrainTiles(T, low, high, water = []) {
       if (n === 1) { quad((r - r0) * w + c - c0, w); continue; }
       const first = k / 3;
       const point = (a, b) => {
-        const x = px(c) + (a / n) * cell, z = pz(r) + (b / n) * cell, u = a / n, v = b / n;
+        const u = a / n, v = b / n, x = px(c) + u * cell, z = pz(r) + v * cell;
         const down = (sink[i] * (1 - u) + sink[i + 1] * u) * (1 - v) + (sink[i + cols] * (1 - u) + sink[i + cols + 1] * u) * v;
         vertex(x, z, T.heightAt(x, z), down);
       };
       for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) {
         point(a, b);
-        if (a < n && b < n && !(twisted[i] >> b * n + a & 1)) quad(first + b * (n + 1) + a, n + 1);
+        if (a < n && b < n && !isTwisted(r, c, a, b, n)) quad(first + b * (n + 1) + a, n + 1);
       }
       if (!twisted[i]) continue;
       for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
-        if (!(twisted[i] >> b * n + a & 1)) continue;
-        // Its corners are there. New: the middle of its top, left, middle, right and bottom.
+        if (!isTwisted(r, c, a, b, n)) continue;
+        // Its corners are there already. New: the middles of its top and left side, its own middle, and the middles of its right side and bottom.
         const m = k / 3, tl = first + b * (n + 1) + a, bl = tl + n + 1;
         point(a + 0.5, b); point(a, b + 0.5); point(a + 0.5, b + 0.5); point(a + 1, b + 0.5); point(a + 0.5, b + 1);
+        if (!isTwisted(r, c, a, b - 1, n)) between(m, tl, tl + 1);
+        if (!isTwisted(r, c, a - 1, b, n)) between(m + 1, tl, bl);
+        if (!isTwisted(r, c, a + 1, b, n)) between(m + 3, tl + 1, bl + 1);
+        if (!isTwisted(r, c, a, b + 1, n)) between(m + 4, bl, bl + 1);
         four(tl, m, m + 1, m + 2); four(m, tl + 1, m + 2, m + 3); four(m + 1, m + 2, bl, m + 4); four(m + 2, m + 3, m + 4, bl + 1);
       }
     }

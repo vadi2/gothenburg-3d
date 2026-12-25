@@ -22,7 +22,7 @@ const renderer = {
       const count = shadow.getViewportCount(), { map } = shadow;
       if (broken) throw new Error('on purpose');
       shadow.updateMatrices(lights[0], view);
-      frames.push({ count, cleared: map.scissorTest ? map.scissor.toArray().join() : 'all', far: shadow.getMatrix(1).elements.join() });
+      frames.push({ count, cleared: map.scissorTest ? map.scissor.toArray().join() : 'all', far: shadow.getMatrix(1).elements.join(), near: shadow.getMatrix(0).elements.join(), asked: shadow.needsUpdate });
     },
   },
 };
@@ -48,6 +48,10 @@ const steady = ride(8, 16);
 check('every other frame', steady === '12121212' || steady === '21212121', steady);
 check('only the near half is cleared then', frames.every((f) => f.cleared === (f.count === 1 ? `0,0,${shadow.map.width / 2},${shadow.map.height}` : 'all')), frames.slice(0, 2).map((f) => f.cleared).join(' | '));
 check('and the matrix of the far half stays the one it was drawn with', frames.every((f, i) => !i || (f.count === 1) === (f.far === frames[i - 1].far)), 'compared from frame to frame');
+check('the near half follows in every frame', frames.every((f, i) => f.asked && (!i || f.near !== frames[i - 1].near)), 'its matrix, from frame to frame');
+if (frames.at(-1).count !== 2) ride(1, 16);
+const spare = shadow._cascadeData[0].z - shadow._frustums[1].used.begin;
+check('the far half begins early enough for the way it may be kept', frames.at(-1).count === 2 && spare >= 1.5, `${spare.toFixed(2)} m before it is seen, 1.5 needed`);
 const all = '22222222';
 for (const [what, got] of [
   ['a turn of 3° a frame', ride(8, 16, { angle: 0.052 })], ['jumps of 5 m', ride(8, 16, { step: 5 })], ['frames of 70 ms', ride(8, 70)], ['from 40 m up', ride(8, 16, { high: 40 })],

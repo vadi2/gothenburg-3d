@@ -4,7 +4,7 @@
 //  - Each cascade is a sphere around its slice of the view (from the air: around the ground in it), so its size does not change when the camera turns,
 //    and it moves in whole shadow texels, so edges do not crawl while riding.
 //  - From the air the map is only redrawn after the view has moved a little, or four times a second.
-//  - While riding, the coarse cascade is redrawn in every other frame: it is over half of all that casts a shadow, and nearly all of it stands still.
+//  - While riding, the coarse cascade is redrawn in every other frame: it is about half of all that is drawn for shadows, and nearly all of it stands still.
 //  - Things too small to show up in a cascade are not drawn into it.
 import * as THREE from 'three';
 import { SunLight } from 'three/addons/lights/SunLight.js';
@@ -141,8 +141,8 @@ class RideShadow extends SunLightShadow {
    * three.js clears the map first, but only within the scissors. The shaders always need both cascades, so the count is 1 only in here.
    */
   drawMap(draw) {
-    const { map } = this, keep = this._keep && map !== null;
-    if (!keep) { draw(); return; }
+    if (!this._keep) { draw(); return; }
+    const { map } = this;
     map.scissorTest = true;
     map.scissor.set(0, 0, map.width / 2, map.height);
     this._viewportCount = 1;
@@ -238,7 +238,7 @@ class RideShadow extends SunLightShadow {
       this._viewports[i].set(i + inset, inset, 1 - 2 * inset, 1 - 2 * inset);
             this._updateMatrix(cam, this._matrices[i], this._frustums[i], this._viewports[i]);
       this._frustums[i].minSize = this.altitude > AIR ? texel * 2 : i * FAR_MIN;
-      // Close to the ground the map is redrawn every frame; from the air it is reused while the camera moves.
+      // Close to the ground this cascade is used for two frames at most, while the camera moves on: hence the 2 m. From the air it is reused for longer.
       this._frustums[i].used = i && this.altitude < AIR
         ? { eye: view.getWorldPosition(new THREE.Vector3()), axis, begin: begin - 2, ground: view.position.y - this.altitude } : null;
       this.onCascade?.(i, this._frustums[i]);

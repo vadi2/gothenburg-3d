@@ -44,7 +44,7 @@ const SECONDS = { // by name, one a line: two branches that each add a test rare
   'hard-shoulder': 1,
   heights: 1,
   'first-draws': 1,
-  'ground-mesh': 3,
+  'ground-mesh': 8,
   'kept-shadows': 1,
   'scene-walks': 1,
   'hip-roofs': 5,
