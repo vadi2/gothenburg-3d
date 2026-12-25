@@ -4,6 +4,7 @@
 //  - Each cascade is a sphere around its slice of the view (from the air: around the ground in it), so its size does not change when the camera turns,
 //    and it moves in whole shadow texels, so edges do not crawl while riding.
 //  - From the air the map is only redrawn after the view has moved a little, or four times a second.
+//  - While riding, the coarse cascade is redrawn in every other frame: it is about half of all that is drawn for shadows, and nearly all of it stands still.
 //  - Things too small to show up in a cascade are not drawn into it.
 import * as THREE from 'three';
 import { SunLight } from 'three/addons/lights/SunLight.js';
@@ -20,6 +21,9 @@ const FADE = [0.15, 0.25];   // part of each cascade that blends into the next o
 const AIR = 30;              // m above the ground from which the map is reused between frames
 const SLACK = 0.05;          // extra size of a cascade that is reused
 const CASTER_REACH = 400;    // m towards the sun in which things can still cast into the view
+
+// The coarse cascade is kept for one more frame, if that comes within `ms` and the camera has moved no further, m, nor turned more, cosine.
+const KEEP = { ms: 50, moved: 1.5, turned: Math.cos(THREE.MathUtils.degToRad(1.5)) };
 
 const dir = new THREE.Vector3(), up = new THREE.Vector3(), origin = new THREE.Vector3(), centre = new THREE.Vector3(), anchor = new THREE.Vector3();
 const axis = new THREE.Vector3(), light = new THREE.Matrix4(), toLight = new THREE.Matrix4();
@@ -101,6 +105,10 @@ class RideShadow extends SunLightShadow {
   light = 0;
   /** Called with (index, frustum) for each cascade before it is drawn. */
   onCascade = null;
+  /** May the coarse cascade be kept? Not while the city is being built. Set every frame. */
+  settled = false;
+  _far = { time: -Infinity, kept: true, eye: new THREE.Vector3(), axis: new THREE.Vector3() }; // when and from where the coarse cascade was drawn, and whether it was used again since
+  _keep = false;
   _drawnAt = new THREE.Vector3();
   _drawnTime = -Infinity;
   _shade = null;
@@ -119,6 +127,26 @@ class RideShadow extends SunLightShadow {
       || centre.distanceTo(this._drawnAt) > this.altitude * SLACK * 0.8;
     this.needsUpdate ||= stale; // behind the loading screen several updates pass before the next picture
     if (stale) { this._drawnTime = now; this._drawnAt.copy(centre); }
+    this._keep = this.canKeepFar(view, now);
+  }
+
+  canKeepFar(view, now) {
+    const { time, kept, eye, axis: was } = this._far;
+    return this.settled && this.altitude < AIR && this.map !== null && !kept && now - time < KEEP.ms
+      && view.position.distanceToSquared(eye) < KEEP.moved ** 2 && -axis.setFromMatrixColumn(view.matrix, 2).normalize().dot(was) > KEEP.turned;
+  }
+
+  /**
+   * Calls draw(), which draws the map. If the coarse cascade is kept, its half of the map and the matrix it was drawn with stay as they are:
+   * three.js clears the map first, but only within the scissors. The shaders always need both cascades, so the count is 1 only in here.
+   */
+  drawMap(draw) {
+    if (!this._keep) { draw(); return; }
+    const { map } = this;
+    map.scissorTest = true;
+    map.scissor.set(0, 0, map.width / 2, map.height);
+    this._viewportCount = 1;
+    try { draw(); } finally { this._viewportCount = 2; map.scissorTest = false; this._keep = false; }
   }
 
   /** The shade of the shaders below, in the last numbers of the cascades, which three.js leaves free. */
@@ -166,10 +194,12 @@ class RideShadow extends SunLightShadow {
     // Same depth range for both, so that one bias suits both.
     const range = 2 * ends[1] * Math.hypot(1, tan) + CASTER_REACH;
 
+    const keep = this.getViewportCount() === 1;
     let begin = view.near;
     for (let i = 0; i < 2; i++) {
       const end = ends[i], fade = end - FADE[i] * (end - begin);
       this._cascadeData[i].set(i ? begin : -1e10, end, fade, this._cascadeData[i].w); // w: see shadeSky()
+      if (i && keep) break;
       // Smallest sphere around the slice of the view between `begin` and `end`.
       const c = Math.min(end, ((begin + end) / 2) * (1 + tan * tan));
       let radius = Math.hypot(end - c, tan * end);
@@ -208,12 +238,18 @@ class RideShadow extends SunLightShadow {
       this._viewports[i].set(i + inset, inset, 1 - 2 * inset, 1 - 2 * inset);
             this._updateMatrix(cam, this._matrices[i], this._frustums[i], this._viewports[i]);
       this._frustums[i].minSize = this.altitude > AIR ? texel * 2 : i * FAR_MIN;
-      // Close to the ground the map is redrawn every frame; from the air it is reused while the camera moves.
+      // Close to the ground this cascade is used for two frames at most, while the camera moves on: hence the 2 m. From the air it is reused for longer.
       this._frustums[i].used = i && this.altitude < AIR
-        ? { eye: view.getWorldPosition(new THREE.Vector3()), axis, begin: begin - 1, ground: view.position.y - this.altitude } : null;
+        ? { eye: view.getWorldPosition(new THREE.Vector3()), axis, begin: begin - 2, ground: view.position.y - this.altitude } : null;
       this.onCascade?.(i, this._frustums[i]);
       if (i === 0) this.normalBias = 0.02 + texel * 0.5;
       begin = fade;
+    }
+    this._far.kept = keep;
+    if (!keep) {
+      this._far.time = performance.now();
+      this._far.eye.setFromMatrixPosition(view.matrixWorld);
+      this._far.axis.copy(axis);
     }
     this.bias = -0.06 / range;
   }
@@ -303,9 +339,12 @@ export function installSunShadow(ctx) {
     sun.shadow.altitude = overGround(ctx);
     sun.shadow.landing = ctx.mode === 'landing' ? ctx.camera.position.y - ctx.player.position.y : null;
     dir.copy(sun.position).normalize();
+    sun.shadow.settled = !ctx.loading.active;
     ctx.camera.updateMatrix();
     sun.shadow.schedule(ctx.camera);
   };
+  const { shadowMap } = ctx.renderer, render = shadowMap.render;
+  shadowMap.render = (...args) => sun.shadow.drawMap(() => render.apply(shadowMap, args));
   sync();
   sun.shadow._shade = null; // starts at once: neither the sun nor the camera is in its place yet
   ctx.onUpdate(sync);
