@@ -1,4 +1,4 @@
-// Where am I, how fast, which keys: the card bottom left and the key hints above it.
+// Where am I, how fast, which keys: large at the bottom left, and the key hints above it.
 // The main keys show for a few seconds the first time you fly or ride; H or the ? button shows all of them.
 // With a gamepad in use (ctx.pad, set by gamepad.js) the same panel lists its buttons instead.
 import { isGameKey } from '../core/keys.js';
@@ -15,8 +15,7 @@ const HINTS = {
   padFly: [['A', 'Land in the middle'], ['Left stick', 'Move'], ['Right stick', 'Turn'], ['RT', 'LT', 'Zoom']],
   padExtra: [['View', 'Show or hide this']],
   brief: [['M', 'Map'], ['H', 'All keys']],
-  small: [['+', '-', 'Zoom the small map']],
-  full: [['M', 'Map'], ['N', 'Small map: north up'], ['T', 'Time and weather'], ['V', 'Sound'], ['H', 'Hide keys']],
+  full: [['M', 'Map'], ['T', 'Time and weather'], ['V', 'Sound'], ['H', 'Hide keys']],
 };
 
 export function createHud(ctx) {
@@ -45,8 +44,7 @@ export function createHud(ctx) {
   const keySet = () => (pad ? (mode === 'fly' ? 'padFly' : 'padRide') : mode === 'fly' ? 'fly' : 'ride');
   function moreKeys() {
     if (pad) return HINTS.padExtra;
-    if (!pinned) return HINTS.brief;
-    return mode === 'fly' ? HINTS.full : [...HINTS.small, ...HINTS.full]; // in the air + and - zoom the view instead
+    return pinned ? HINTS.full : HINTS.brief;
   }
   function listKeys() {
     hints.replaceChildren(...[...HINTS[keySet()], ...moreKeys()].map((row) => {
@@ -61,6 +59,7 @@ export function createHud(ctx) {
     mode = next;
     pad = withPad;
     root.dataset.mode = mode;
+    document.documentElement.classList.toggle('flying', mode === 'fly');
     root.toggleAttribute('data-pad', pad);
     set(prompt, pad ? 'Press A to land in the middle' : 'Click a street to ride there');
     const keys = keySet();
@@ -88,7 +87,7 @@ export function createHud(ctx) {
     since = 0;
     const area = ctx.minimap?.district || '';
     if (mode === 'fly') {
-      set(street, 'Göteborg'); set(district, area);
+      set(district, area);
     } else {
       const name = streetName();
       set(street, name || area || 'Göteborg');

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cykla genom Göteborg — ride a bike through Gothenburg</title>
   <link rel="stylesheet" href="/src/ui/style.css" />
+  <link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
   <!-- Start the city data while the script is still downloading (list: LAYERS in src/core/context.js). -->
   <link rel="preload" href="/data/buildings.bin" as="fetch" crossorigin />
   <link rel="preload" href="/data/roads.bin" as="fetch" crossorigin />
@@ -51,8 +52,10 @@
         <div id="hud-prompt">Click a street to ride there</div>
       </div>
     </div>
-    <button id="help-toggle" type="button" title="Keys (H)" aria-label="Keys" aria-controls="hud-help" aria-expanded="false">?</button>
   </div>
+  <nav id="hud-menu" aria-label="Game">
+    <button id="help-toggle" type="button" title="All keys (H)" aria-controls="hud-help" aria-expanded="false">Keys</button>
+  </nav>
   <a id="updates-link" href="/updates.html" target="_blank">How it's built</a>
   <a id="credits-link" href="/credits.html" target="_blank">Credits &amp; data</a>
   <script type="module" src="/src/core/loading.js"></script>

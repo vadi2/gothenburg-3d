@@ -1,4 +1,4 @@
-// The Standard / Cinematic switch: at the top left, and in the time-and-weather panel (key T) for small screens.
+// The Standard / Cinematic switch: among the words at the bottom right, and in the time-and-weather panel (key T) for small screens.
 // What it switches: src/core/quality.js. Someone with a strong graphics card is told about Cinematic once.
 // Cinematic is drawn at a higher resolution, which never drops by itself. When it stays choppy the player is asked.
 import { cinematicPixelRatio, switchQuality } from '../core/quality.js';
@@ -9,22 +9,16 @@ const ABOUT = 'Finer picture. Needs a strong graphics card. Loads the city again
 // Firefox names an older card "or similar" instead of the real one, so that name stands for all newer ones.
 const STRONG = /\bRTX\b|GTX 980.*similar|\bRX [679]\d{3}\b|\bArc\b.*\b[AB][57]\d0\b|Apple M\d+ (Pro|Max|Ultra)/i;
 const CSS = `
-#quality-switch { position: fixed; z-index: 5; top: var(--hud-gap, 12px); left: calc(var(--hud-gap, 12px) + 88px); display: flex; height: 34px;
-  box-sizing: border-box; padding: 3px; border-radius: 9px; background: var(--hud-bg, #1d2b38e6); }
-#quality-switch button { padding: 0 11px; border: 0; border-radius: 7px; background: none; color: var(--hud-ink, #f3efe6);
-  font: 600 13px system-ui, sans-serif; cursor: pointer; }
-#quality-switch button:hover { background: #ffffff1f; }
-#quality-switch button[aria-pressed=true] { background: #f2c14e; color: #1d2b38; cursor: default; }
-#quality-switch button:focus-visible { outline: 2px solid var(--hud-accent, #f2c14e); outline-offset: 2px; }
+#quality-switch { order: 1; display: flex; margin-left: 14px; }
 html.touch #quality-switch { display: none; }
 @media (max-width: 520px) { #quality-switch { display: none; } }
 #slow-ui { position: fixed; left: 50%; top: 25%; transform: translateX(-50%); z-index: 6; box-sizing: border-box; width: max-content;
-  max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: 12px; background: var(--hud-bg, #1d2b38e6); color: var(--hud-ink, #f3efe6);
-  font-size: 14px; text-align: center; }
+  max-width: calc(100vw - 32px); padding: 14px 18px; background: var(--hud-bg); color: var(--hud-ink);
+  font-size: 16px; text-align: center; }
 #slow-ui p { margin: 0 0 10px; }
-#slow-ui button { min-height: 36px; margin: 0 4px; padding: 0 14px; border: 0; border-radius: 9px; background: #ffffff1f; color: inherit;
+#slow-ui button { min-height: 36px; margin: 0 4px; padding: 0 14px; border: 0; background: #ffffff1f; color: inherit;
   font: inherit; cursor: pointer; }
-#slow-ui button:first-of-type { background: #f2c14e; color: #1d2b38; }`;
+#slow-ui button:first-of-type { background: var(--hud-accent); color: #0e1c28; }`;
 
 export default {
   name: 'quality-control',
@@ -33,7 +27,7 @@ export default {
     const cinematic = ctx.quality === 'cinematic';
     document.head.appendChild(Object.assign(document.createElement('style'), { textContent: CSS }));
     addSwitch(ctx);
-    const panel = document.getElementById('sky-ui');
+    const panel = document.querySelector('#sky-ui .more');
     if (panel) {
       const label = document.createElement('label'), box = document.createElement('input');
       box.type = 'checkbox';
@@ -78,7 +72,7 @@ function addSwitch(ctx) {
     });
     root.append(b);
   }
-  document.body.append(root);
+  (document.getElementById('hud-menu') ?? document.body).append(root);
 }
 
 function strongCard(renderer) {

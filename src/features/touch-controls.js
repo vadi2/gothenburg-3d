@@ -13,7 +13,7 @@ const CSS = `
 html.touch, html.touch body { overscroll-behavior: none; }
 html.touch #c { touch-action: none; -webkit-touch-callout: none; }
 html.touch #hud-help { display: none; }
-#touch { position: fixed; inset: 0; pointer-events: none; z-index: 5; font: 600 14px/1.2 system-ui, sans-serif; color: #fff;
+#touch { position: fixed; inset: 0; pointer-events: none; z-index: 5; font: 600 15px/1.2 var(--type); color: #fff;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 #touch[hidden], #touch [hidden] { display: none; }
 #touch .stick { position: absolute; left: 0; top: 0; width: 128px; height: 128px; margin: -64px 0 0 -64px; border-radius: 50%;

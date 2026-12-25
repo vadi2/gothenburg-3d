@@ -1,0 +1,84 @@
+// The sun as the clock, its way across the sky, and the names on the skyline: they stand where the thing itself is, a house hides them, and
+// dragging the sun changes the time. Build first (npm run build).
+import { drawOnce, startUndrawn } from './lib/frames.mjs';
+import { check, finish, open, out, page } from './lib/quality-page.mjs';
+
+const ONLY = 'only=environment,buildings,roads,skyline,quality-control,minimap';
+/** From here on only pass() lets time go by. */
+const still = () => page.evaluate(() => window.__game.ctx.renderer.setAnimationLoop(null));
+const pass = (frames) => page.evaluate((n) => { for (let i = 0; i < n; i++) window.__game.ctx._update(0.05); }, frames);
+const look = (heading) => page.evaluate((h) => { // the camera behind the bike, level, in that direction
+  const { ctx, player } = window.__game, c = ctx.camera, p = player.position;
+  player.heading = h;
+  c.position.set(p.x - Math.sin(h) * 5, p.y + 2.2, p.z - Math.cos(h) * 5);
+  c.lookAt(p.x + Math.sin(h) * 20, p.y + 5, p.z + Math.cos(h) * 20);
+}, heading);
+const clock = () => page.evaluate(() => {
+  const { ctx } = window.__game, s = ctx.sky.sunDir, c = ctx.camera, v = c.position.clone().addScaledVector(s, 900).project(c);
+  const b = document.querySelector('#sky-ui .sun').getBoundingClientRect(), ui = document.getElementById('sky-ui');
+  return { time: ctx.sky.time, text: ui.querySelector('.sun b').textContent, x: b.left, y: b.top, sun: [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight], behind: ui.classList.contains('behind'), way: document.querySelector('#sun-way path').getAttribute('d')?.length ?? 0 };
+});
+const names = () => page.evaluate(() => [...document.querySelectorAll('#skyline > .on')].map((n) => { const r = n.getBoundingClientRect(); return { name: n.children[1].textContent, far: n.children[2].textContent, l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
+const overlapping = (list) => list.flatMap((a, i) => list.slice(i + 1).filter((b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t).map((b) => `${a.name} x ${b.name}`));
+
+await startUndrawn(page);
+await page.setViewportSize({ width: 1280, height: 720 });
+
+// On the wide water front, looking at the evening sun.
+await open(`?ride&x=-60&z=-560&t=19&${ONLY}`);
+await still();
+const toSun = await page.evaluate(() => { const s = window.__game.ctx.sky.sunDir; return Math.atan2(s.x, s.z); });
+await page.evaluate(() => { const { ctx } = window.__game; ctx.blockedReal = ctx.blockedAt; ctx.blockedAt = () => null; }); // an open field first
+await look(toSun); await pass(40);
+let c = await clock();
+check('the clock stands where the sun is', Math.hypot(c.x - c.sun[0], c.y - c.sun[1]) < 2, JSON.stringify(c));
+check('and shows the time', c.text === '19:00' && !c.behind, c.text);
+check('the way of the sun is drawn', c.way > 40, c.way);
+await page.mouse.move(c.x, c.y); await page.mouse.down(); await page.mouse.move(c.x + 60, c.y + 35, { steps: 4 }); await page.mouse.up();
+await pass(1);
+let after = await clock();
+check('dragged down its way, it is later', after.time > c.time + 0.2 && after.time < c.time + 2, `${c.time} to ${after.time}`);
+check('and the sun is near the hand', Math.hypot(after.x - c.x - 60, after.y - c.y - 35) < 45, JSON.stringify(after));
+check('a drag opens nothing', !(await page.locator('#sky-ui .more').isVisible()));
+await page.mouse.click(after.x, after.y);
+check('a click opens the panel', await page.locator('#sky-ui .more').isVisible());
+await page.mouse.click(after.x, after.y);
+check('and closes it', !(await page.locator('#sky-ui .more').isVisible()));
+
+// A wall right round the bike.
+await page.evaluate(() => { const { ctx, player } = window.__game, p = player.position; ctx.blockedAt = (x, z) => (Math.hypot(x - p.x, z - p.z) > 15 ? { kind: 'building', data: { h: 1200 } } : null); });
+await look(toSun); await pass(60);
+c = await clock();
+check('behind a house the sun is a ring, and its way ends', c.behind && c.way === 0, JSON.stringify(c));
+check('and no name shines through the wall', !(await names()).length);
+await look(toSun + Math.PI); await pass(20);
+c = await clock();
+check('with the sun behind you the clock waits at the top right', c.x > 1100 && c.y < 80, `${c.x},${c.y}`);
+await page.evaluate(() => { const { ctx } = window.__game; ctx.blockedAt = ctx.blockedReal; ctx.sky.setTime(23.5); });
+await pass(5);
+c = await clock();
+check('at night too, with the time', c.text === '23:30' && c.x > 1100, c.text);
+const before = c.time;
+await page.mouse.move(c.x, c.y); await page.mouse.down(); await page.mouse.move(c.x - 140, c.y, { steps: 4 }); await page.mouse.up();
+after = await clock();
+check('dragged there, 70 pixels are an hour', Math.abs(before - after.time - 2) < 0.05, after.time);
+
+// Real houses: from the quay one sees across the water.
+await page.evaluate(() => window.__game.ctx.sky.setTime(14));
+const seen = new Map();
+for (let k = 0; k < 8; k++) { await look(k * Math.PI / 4); await pass(60); const list = await names(); for (const n of list) seen.set(n.name, n.far); check(`no name lies on another (${k * 45}°)`, !overlapping(list).length, overlapping(list).join(', ')); }
+check('names on the skyline', seen.size > 0, JSON.stringify([...seen]));
+
+// From the air.
+await page.keyboard.press('f');
+await page.evaluate(() => { const f = window.__game.ctx.fly; f.still = true; f.target.set(690, 0, 780); f.dist = 600; f.yaw = 0.35; f.pitch = 0.62; const { camera } = window.__game.ctx; camera.position.set(f.target.x + Math.sin(f.yaw) * Math.cos(f.pitch) * f.dist, Math.sin(f.pitch) * f.dist, f.target.z + Math.cos(f.yaw) * Math.cos(f.pitch) * f.dist); camera.lookAt(f.target); });
+await pass(40);
+c = await clock();
+check('from the air the clock stands on the day along the top', Math.abs(c.x - 14 / 24 * 1280) < 3 && c.y < 40, `${c.x},${c.y}`);
+await page.mouse.click(1280 * 18 / 24, 8);
+check('a click on the day goes to that hour', Math.abs((await clock()).time - 18) < 0.05, (await clock()).time);
+const above = await names();
+check('names over the city, none on another', above.length > 3 && !overlapping(above).length, above.map((n) => n.name).join(', '));
+await drawOnce(page);
+await page.screenshot({ path: `${out}/skyline-air.png` });
+await finish();

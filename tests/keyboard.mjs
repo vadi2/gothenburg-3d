@@ -85,14 +85,14 @@ try {
   const shown = () => page.evaluate(() => [...document.querySelectorAll('#hud-help li')].map((li) => [...li.querySelectorAll('kbd')].map((k) => k.textContent).join(' ') + ': ' + li.lastChild.textContent));
   await taken('KeyH', 'h');
   const riding = await shown();
-  check('the list shows the keys while riding', ['M: Map', 'V: Sound', 'F: Fly over the city', '+ -: Zoom the small map'].every((k) => riding.includes(k)), riding.join(', '));
+  check('the list shows the keys while riding', ['M: Map', 'V: Sound', 'F: Fly over the city', 'T: Time and weather'].every((k) => riding.includes(k)), riding.join(', '));
   await taken('KeyF', 'f'); await page.waitForTimeout(500);
   const flying = await shown();
   await page.evaluate(() => document.getElementById('help-toggle').focus());
   await taken('Enter', 'Enter');
   check('Enter on a focused button does not land', (await mode()) === 'fly', await mode());
   await page.evaluate(() => document.activeElement.blur());
-  check('and while flying', ['M: Map', 'V: Sound', 'F: Land in the middle', 'Scroll + -: Zoom'].every((k) => flying.includes(k)) && !flying.some((k) => /small map$/.test(k)), flying.join(', '));
+  check('and while flying', ['M: Map', 'V: Sound', 'F: Land in the middle', 'Scroll + -: Zoom'].every((k) => flying.includes(k)) && !riding.some((k) => /zoom/i.test(k)), flying.join(', '));
 
   await page.evaluate(() => { const b = document.createElement('button'); document.body.append(b); b.focus(); });
   check('Space still presses a focused button', !(await taken('Space', ' ')));
