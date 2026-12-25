@@ -4,6 +4,7 @@ import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { isMeasured } from '../buildings/classify.js';
 import { LOOKS } from '../buildings/suburbs.js';
+import { canopyOver, shopWall } from '../buildings/districts/shopfront.js';
 import { WALL } from '../buildings/styles.js';
 import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, KNOWN } from './shops/catalog.js';
@@ -606,7 +607,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       if (dmin > far) { far = dmin; pickIdx = idx; }
       if (dmin > 400) break;
     }
-    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, flush: best.flush ?? null, glazed: best.glazed, b: best.b, room: best.street.room, calm: best.street.calm, indoor: best.indoor, dry: !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
+    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, flush: best.flush ?? null, glazed: best.glazed, hall: best.hall ?? null, b: best.b, room: best.street.room, calm: best.street.calm, indoor: best.indoor, dry: !!best.hall || !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
       type, nameIdx: pickIdx, name: names[pickIdx], seed, look: lookFor(best, TYPES[type].front, seed), paint };
     mine.push(shop); shops.push(shop);
     opened.insert(shop, best.x, best.z, best.x, best.z);
@@ -680,6 +681,7 @@ function* endFronts(ctx, shops) {
     delete s.b; // nobody else needs the house, and tests copy the list
     if (s.house || i === undefined) continue;
     const drawn = walls.subarray(i, i + WALL), most = Math.max(FRONT, s.head - 0.15);
+    if (s.hall) { s.top = Math.max(LOWEST, drawn[0] + canopyOver(s.hall, drawn[1]) - s.y - 0.03); continue; } // the name under the canopy
     if (!drawn[4]) continue;
     s.top = s.clad ? clearTop(drawn, s.y, crownOf(s), FRONT, most) : clearTop(drawn, s.y, FRONT, s.terrace ? 3.3 : LOWEST, s.dry ? FRONT : Math.min(HIGHEST, most)); // the roof of a terrace begins at 2.72 m; under a canopy a higher board would be out of sight
   }
@@ -728,7 +730,7 @@ function facadeSlots(ctx, { b }, runs) {
   for (let i = 0; i < n; i++) { ring[2 * i] = f[2 * i] / 10; ring[2 * i + 1] = -f[2 * i + 1] / 10; }
   const hung = balconiesOf(b);
   for (let q = 0; q < (b.doors?.length ?? 0); q += 2) hung.push([b.doors[q], b.doors[q + 1], DOOR]);
-  const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b), bay = bayOf(b), glazed = GLAZED[b.look];
+  const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b), bay = bayOf(b), glazed = GLAZED[b.look], hall = LOOKS[b.look]?.shop;
   for (let i = 0; i < n; i++) {
     const k = (i + 1) % n;
     const ax = ring[2 * i], az = ring[2 * i + 1], dx = ring[2 * k] - ax, dz = ring[2 * k + 1] - az;
@@ -744,6 +746,8 @@ function facadeSlots(ctx, { b }, runs) {
       if (Math.abs((px - ax) * nx + (pz - az) * nz) < 1 && at > -half && at < len + half) taken.push([at - half, at + half]);
     }
     if (runs?.length) for (const [s0, s1] of wallOpenings(runs, ax, az, ax + dx, az + dz)) taken.push([s0 * len - 0.2, s1 * len + 0.2]);
+    const canopy = hall && shopWall(hall, len, nx, nz); // over the whole wall, with portals that stand out from it
+    if (canopy) taken.push([0, canopy.from - 0.3], ...canopy.portals.map((m) => [m - canopy.wide / 2 - 0.2, m + canopy.wide / 2 + 0.2]), [canopy.to + 0.3, len]);
     const wall = house?.wall(ax, az, ax + dx, az + dz);
     if (wall) { // two or three windows of the house each
       const { bays, bw, door } = wall, side = tx * nz - tz * nx > 0 ? 1 : -1, free = (k) => k < bays && !taken.some((g) => g[0] < (k + 1) * bw && g[1] > k * bw);
@@ -766,7 +770,7 @@ function facadeSlots(ctx, { b }, runs) {
       const plain = clad && clad.kind !== 'metal' && cnt > 2 ? Math.floor(hash01('p' + (ax + from)) * 4) : 9; // every fourth stretch stays the house's own wall
       fronts.forEach(([s, w], j) => {
         if (j % 4 === plain || (cnt === 3 && plain === 3 && j === 1)) return;
-        out.push({ x: ax + tx * s, z: az + tz * s, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null, b, clad, flush, glazed });
+        out.push({ x: ax + tx * s, z: az + tz * s, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null, b, clad, flush, glazed, hall: canopy ? hall : null });
       });
       from = Math.max(from, b1);
     }
@@ -993,7 +997,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
     return;
   }
   const scheme = s.clad, clad = scheme?.color, metal = scheme?.kind === 'metal', SKIN = metal ? METAL : scheme?.kind === 'timber' ? BOARD : STONE;
-  const style = metal || s.indoor || s.flush !== null ? SLIM : clad ? PIERS : frontFor(s.type, h('y')), slim = style === SLIM, pick = picker(h);
+  const style = metal || s.indoor || s.hall || s.flush !== null ? SLIM : clad ? PIERS : frontFor(s.type, h('y')), slim = style === SLIM, pick = picker(h);
   t.fit = panes.fit = letters.fit = clad ? null : fitTo(s.top ?? FRONT);
   const crown = clad ? s.top ?? Math.max(FRONT, crownOf(s)) : FRONT, tall = crown > 4.5, lift = tall ? 0 : Math.min(0.5, (crown - 3.46) / 2);
   const frame = metal ? (clad === '#2c2f32' ? '#7f8587' : '#26292c') : SKIN === BOARD ? clad : s.glazed ? '#4c4238' : slim || (clad && h('fm') < 0.6) ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : WOOD, face = clad ? 0.22 : slim ? 0.13 : 0.27, pier = clad || pick(PIER, 'p'); // face: how far the sign board stands out
@@ -1106,7 +1110,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
     t.t = 0;
   }
 
-  if (h('b') < (scheme?.canopy ? 0 : clad ? 0.4 : 0.5)) hangingSign(t, s, atlas, T, late, night, h, 3.55);
+  if (h('b') < (scheme?.canopy || s.hall ? 0 : clad ? 0.4 : 0.5)) hangingSign(t, s, atlas, T, late, night, h, 3.55);
   t.fit = null;
   if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: doorOf(s) });
   else pavement(stand, s, atlas, T, shuts, h);
