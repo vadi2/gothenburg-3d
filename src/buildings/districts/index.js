@@ -205,10 +205,10 @@ const DISTRICTS = [
   ringon,
   rosendal,
   sandarna,
-  skarPairs, // only turns ridges
+  skarPairs, // only ridges and sloping ends
   skarSouth,
   skar,
-  skarRoofs, // only roofs
+  skarRoofs, // only roofs, and windows in the gables
   slakthuset,
   skanstorget,
   skatberget,

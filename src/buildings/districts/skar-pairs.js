@@ -31,7 +31,7 @@ export function settle(buildings) {
     const [ax, az, bx, bz] = pair, long = Math.hypot(bx - ax, bz - az);
     b.way = [(bx - ax) / long, (az - bz) / long]; // east and north
     b.rx = 1;
-    if (HIPPED.some(([x, z]) => x === ax && z === az)) b.hipAt = here(ax, az) ? [2 * ax - bx, az * -2 + bz] : [2 * bx - ax, bz * -2 + az]; // away from the other half, east and north
+    if (HIPPED.some(([x, z]) => x === ax && z === az)) b.hipAt = here(ax, az) ? [2 * ax - bx, bz - 2 * az] : [2 * bx - ax, az - 2 * bz]; // away from the other half, east and north
   }
   return 0;
 }

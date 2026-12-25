@@ -198,6 +198,7 @@ const CAPS = {
   cone: [[1, 0], [0.78, 0.4], [0.46, 1.15], [0.02, 2.4]],
   swept: [[1, 0], [0.7, 0.4], [0.46, 0.95], [0.28, 1.6], [0.17, 2.3], [0.02, 2.36]], // cut off at the top, as under a railing
   hat: [[1, 0], [0.02, 0.6]], // low, as on a tower room
+  plate: [[1, 0], [0.02, 0.25]], // lower still, over a whole round house
 };
 
 /**

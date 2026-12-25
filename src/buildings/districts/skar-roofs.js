@@ -1,16 +1,17 @@
 // Roofs in Skår and Kallebäck that are not one plain ridge along the house, or that have dormers, read by eye off the city's aerial photo of 2025, house by house
-// (docs/reference/skar-roofs.md). Houses that are not here had the right roof already. Runs last: colours and walls come from the other tables.
+// (docs/reference/skar-roofs.md). Houses that are not here had the right roof already. Runs after the tables of Skår and Kallebäck: colours and walls come from those.
 import { LOOKS as ORGRYTE } from './orgryte.js';
 import { LOOKS as RANGEL } from './rangeltorp.js';
 import { boxMiddle } from './settle.js';
 import { DISTRICTS } from '../../ui/map/districts.js';
 import { inside, signedArea } from '../shapes.js';
 
+const ROWS = { ...ORGRYTE, ...RANGEL };
 // The rows whose look puts a dormer on both slopes of every home, without them: here every home has those that were seen.
-const bare = (looks) => Object.entries(looks).filter(([, l]) => l.dormers && l.dormers !== 'gables').map(([name, l]) => [`${name}Bare`, { ...l, dormers: 'gables' }]);
+const BARE = Object.entries(ROWS).filter(([, l]) => l.dormers && l.dormers !== 'gables').map(([name, l]) => [`${name}Bare`, { ...l, dormers: 'gables' }]);
 
 export const LOOKS = {
-  ...Object.fromEntries([...bare(ORGRYTE), ...bare(RANGEL)]),
+  ...Object.fromEntries(BARE),
   // The house with a shop on Sankt Sigfridsgatan: five white dormers towards the street.
   skarShop: { ...ORGRYTE.orgBoards, boxes: { col: '#e8e8e3', at: [0.1, 0.24, 0.49, 0.735, 0.92], wide: 2, sill: 0.5, to: [-0.86, -0.51] } },
 };
@@ -29,7 +30,7 @@ export const ROOFS = [
   [2039, 1178, 'V L@0:6'], [2039, 1236, 'V l@1.7:1.8 r@1.7:1.8'], [2041, 1326, 'V'], [2041, 1385, 'V l@1:1.5 r@0.5:1.5'], [2042, 1243, 'V l@1.7:1.8 r@1.7:1.8'],
   [2044, 1331, 'V r@0.6:1.6'], [2048, 1337, 'V r@0.7:1.6'], [2050, 1257, 'V l@0.6:2 r@0.6:2'], [2051, 1342, 'V r@0.6:1.6'], [2051, 1401, 'V'], [2051, 1453, 'V'],
   [2052, 1557, 'U@0:3.5 d@1:4'], [2054, 1263, 'V l@1.4:1.8 r@1.4:1.8'], [2054, 1348, 'V'], [2058, 1270, 'V l@1.8:1.6 r@1.8:1.6'], [2060, 1006, 'V r@2.7:1.2'],
-  [2062, 1277, 'V l@2.7:1.8 r@2.7:1.8'], [2062, 1361, 'V r@0.4:1.6'], [2063, 1425, 'V'], [2063, 1470, 'D@0:4.2 u@0:3.5'], [2064, 1019, 'V'],
+  [2062, 1277, 'V l@2.7:1.8 r@2.7:1.8'], [2062, 1361, 'V r@0.4:1.6'], [2063, 1425, 'V'], [2063, 1470, 'D@0:4.2 u@0:3.5'],
   [2065, 1283, 'V l@2.7:1.8 r@2.7:1.8'], [2065, 1367, 'V r@0:1.6'], [2069, 1374, 'V r@0.2:1.6'], [2070, 1550, 'U@0:3'], [2073, 1380, 'V r@0.2:1.6'],
   [2073, 1486, 'V R@0:3.5'], [2075, 1300, 'V l@1.5:1.6'], [2077, 1387, 'V r@0.2:1.6'], [2077, 1443, 'V'], [2079, 1229, 'V l@1.8:1.5 r@2.5:1.8'],
   [2079, 1307, 'V l@1.5:1.6'], [2083, 1313, 'V l@1.8:1.6'], [2083, 1504, 'D@-1.7:3.5 u@0:7'], [2087, 1320, 'V l@2:1.6'], [2088, 988, 'V'],
@@ -56,7 +57,7 @@ export const ROOFS = [
   [2246, 1268, 'V L@-2.5:6.4 R@-2.5:6.4'], [2250, 1079, 'V'], [2250, 1275, 'V L@5.5:6.4 R@5.5:6.4'], [2251, 1649, 'V r@-1.4:2.2'], [2252, 1654, 'V r@-1.4:2.2'],
   [2254, 1659, 'V r@-1.4:2.2'], [2255, 1168, 'V[-7.6:5.4] R@0:5'], [2255, 1665, 'V r@-1.4:2.2'], [2256, 1670, 'V r@-1.2:2.6'], [2258, 1675, 'V r@-1.4:2.2'],
   [2259, 1301, 'V r@3:1 r@0.6:1 r@-2:1'], [2259, 1681, 'V r@-1.6:2.6'], [2261, 1686, 'V r@-1.6:2.6'], [2263, 1196, 'u@0.8:3.2'], [2263, 1472, 'u@0:4.5'],
-  [2267, 1217, 'V l@-2.5:3.5 r@-2.5:3.5'], [2267, 1296, 'V r@-1.7:1 r@-3.6:1'], [2269, 1225, 'V l@3:5 r@2.5:6'], [2270, 1418, 'V[-6:1.7] R@-2:5'], [2272, 976, 'W'],
+  [2267, 1217, 'V l@-2.5:3.5 r@-2.5:3.5'], [2267, 1296, 'V r@-1.7:1 r@-3.6:1'], [2269, 1225, 'V l@2.2:4 r@2.2:4'], [2270, 1418, 'V[-6:1.7] R@-2:5'], [2272, 976, 'W'],
   [2272, 1339, 'u@1:4.5'], [2274, 1249, 'V l@-2:4.5 r@-1.5:5.5'], [2274, 1366, 'D@0:4 u@0:4'], [2274, 1488, 'V L@0:7 R@0:6'], [2276, 1257, 'V l@2.5:3.6 r@2.3:4'],
   [2278, 1514, 'u@-0.3:4.5'], [2282, 1774, 'u@-0.3:2'], [2285, 1286, 'd@-0.7:4'], [2290, 1185, 'V l@1.5:4 r@1.5:6'], [2293, 1804, 'u@0:2'],
   [2294, 1204, 'u@-0.5:5 d@0.7:5'], [2296, 1360, 'd@-2.4:6'], [2300, 1454, 'U@-1.2:2.5 D@1.5:4'], [2301, 1117, 'D@-1:3.5'], [2301, 1596, 'u@-0.5:3'],
@@ -83,7 +84,7 @@ export const ROOFS = [
   [2521, 916, 'u@-4.5:2 u@-0.4:2 u@3.6:2'], [2522, 1031, 'V r@1:4'], [2523, 2080, 'V'], [2527, 1993, 'V'], [2532, 1880, 'V'], [2539, 1904, 'V'],
   [2540, 2164, 'V l@-0.2:4.8'], [2543, 2014, 'V'], [2543, 2102, 'V[-4.4:6.5] L@3.7:5'], [2544, 2037, 'V'], [2544, 2182, 'V l@2.7:2.6 l@-1:2.6 r@0.7:3'],
   [2546, 1928, 'V'], [2548, 1951, 'V l@-1:4.5'], [2548, 1976, 'u@0:4'], [2548, 2200, 'V r@1.5:4'], [2551, 1210, 'V r@1:4'], [2554, 1124, 'd@2.5:5'],
-  [2554, 1143, 'd@2.5:2 d@-0.5:2'], [2555, 1084, 'V'], [2556, 980, 'V r@3.8:3.5'], [2556, 1043, 'V'], [2556, 1064, 'V[-6.5:2.7] R@-0.6:5'],
+  [2554, 1143, 'd@2.5:2 d@-0.5:2'], [2555, 1084, 'V'], [2556, 980, 'V r@3.3:2.6'], [2556, 1043, 'V'], [2556, 1064, 'V[-6.5:2.7] R@-0.6:5'],
   [2556, 1104, 'V r@3:4.5'], [2559, 1461, 'u@-4:4 u@4.7:2.2 d@-1:2'], [2562, 888, 'u@0.3:5'], [2569, 1278, 'u@0:3 d@-0.3:2'], [2571, 1301, 'u@-0.9:4'],
   [2574, 1207, 'd@-1.6:1 d@2:1 d@4.6:1'], [2578, 2003, 'u@-0.8:3.6'], [2578, 2194, 'V l@2.5:3.5 r@-1.8:3'], [2579, 1979, 'u@-1.4:4'], [2581, 2205, 'V r@4.2:2.2'],
   [2582, 1955, 'V r@2.6:4.5 l@-3:4'], [2583, 2216, 'V l@3:3 l@-1.3:3 r@3.5:3 r@-0.5:3'], [2586, 882, 'V'], [2586, 957, 'V r@-2.8:3'],
@@ -99,24 +100,25 @@ export const ROOFS = [
 ];
 
 // Ends of rows that slope as well: the middle of the house, and a point beyond that end, both east and south.
-const HIPPED = [[2058, 999, 2051, 980], [2062, 1012, 2069, 1031], [2095, 1008, 2102, 1026], [2114, 1218, 2122, 1235]];
+const HIPPED = [[2058, 999, 2051, 980], [2064, 1019, 2071, 1038], [2095, 1008, 2102, 1026]];
 
 const RINGS = DISTRICTS.filter(([name]) => name === 'Skår' || name === 'Kallebäck').map(([, ring]) => ring);
-const HOMES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'residential', undefined, null]), SMALL = 4500, LARGE = 30000; // dm²
-const lofty = (look) => (ORGRYTE[look] ?? RANGEL[look])?.dormers || look?.startsWith('jakobsdal'); // has windows there already, or is a block of flats
+const HOMES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'residential', undefined, null]), SMALL = 4500, LARGE = 30000, TALL = 120; // dm², dm: what is higher is a block of flats
+const lofty = (look) => ROWS[look]?.dormers || look?.startsWith('jakobsdal'); // has windows there already, or is a block of flats
 
-/** Sets the roofs, and windows high up in the gables of every villa. Returns 0: no house gets a look here. */
+/** Sets the roofs, and windows high up in the gables of every villa. Returns 0: the other tables have counted these houses. */
 export function settle(buildings) {
   const roofs = new Map(ROOFS.map(([x, z, ...roof]) => [`${x},${z}`, roof])), hips = new Map(HIPPED.map(([x, z, east, south]) => [`${x},${z}`, [east, -south]]));
   for (const b of buildings) {
     if (b.r[0][0] < 17000) continue; // west of both districts
     const [x, z] = boxMiddle(b.r[0]), area = Math.abs(signedArea(b.r[0]));
-    if (HOMES.has(b.c) && area > SMALL && area < LARGE && !lofty(b.look) && RINGS.some((ring) => inside(ring, x, z))) b.attic = 1;
+    if (HOMES.has(b.c) && b.h < TALL && area > SMALL && area < LARGE && !lofty(b.look) && RINGS.some((ring) => inside(ring, x, z))) b.attic = 1;
     const here = `${Math.round(x)},${Math.round(z)}`, [text, look] = roofs.get(here) ?? [];
-    if (hips.has(here)) b.hipAt = hips.get(here);
-    else if (!text) continue;
+    const hip = hips.get(here);
+    if (!text && !hip) continue;
+    if (hip) b.hipAt = hip;
     if (LOOKS[`${b.look}Bare`]) b.look += 'Bare';
-    if (!text) continue;
+    if (!text) continue; // only its end slopes
     if (look) b.look = look;
     b.gables = text;
     if (text.includes('Hip')) b.rs = 'hipped';

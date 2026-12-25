@@ -67,6 +67,8 @@ export const LOOKS = {
   kalBend: block(['#c3b083', '#b9bcb9', '#b7a98d']),
   kalBendFlat: fresh('#b9bcb9', { roof: 'flat', felt: '#3a3d40', noPlant: 1 }),
   kalBendEnd: fresh('#b7a98d', { roof: 'flat', felt: '#8b7873' }),
+  // The round house by the wood: a low cone of sheet over the whole of it, whose eaves are the cornice of a tower without walls of its own.
+  kalRound: { ...block(['#c9c5ba'], { roof: 'flat', tiles: 0 }), cap: '#a4a8ad', towers: [[3033.8, -2754.1, 7.4, 'plate', 0, 99]] },
   kalGrey: block(['#8e9694', '#a3a8a4']),
   kalPale: block(['#cfcdc6', '#a08f7c']),
   kalPillars: fresh('#bdb6a8', { roof: 'gabled', tiles: 1, sheet: ZINC, pitch: 0.4 }),
@@ -120,6 +122,7 @@ const HOUSES = {
   kalBend: [[2718, 2935]],
   kalBendFlat: [[2696, 2919]],
   kalBendEnd: [[2732, 2956]],
+  kalRound: [[3034, 2755]],
   kalGrey: [[2707, 3003], [2764, 3008], [2726, 2997]],
   kalPale: [[2623, 2978]],
   kalPillars: [[2634, 2921]],
