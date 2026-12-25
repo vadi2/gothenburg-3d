@@ -9,7 +9,7 @@ const slope = home([0.69, -0.73]), west = home([0.05, 1]), across = home([1, 0.0
 /** On the edge of the wood: two dormers side by side on the slope towards it. */
 const edge = home([0.05, 1], { boxes: { col: '#6b6259', sill: 1.2, at: [0.27, 0.73], wide: 1, to: [1, 0] } });
 /** The sheds in the front gardens, all alike: a flat grey roof. */
-const shed = { style: PLAIN, roof: 'flat', walls: ['#c4beb0'], cap: '#8f9290', board: 0.08, felt: '#7f8280' };
+const shed = { style: PLAIN, roof: 'flat', walls: ['#c4beb0'], felt: '#7f8280' };
 
 // Each row: its look, the colour of its roof (0: the look's), and the middle of every house (x east, z south, metres); the heights are in the data.
 const ROWS = [
