@@ -48,6 +48,7 @@ import * as hagen from './hagen.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
 import * as grimmeredFloors from './grimmered-floors.js';
+import * as hisingenFloors from './hisingen-floors.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as guldhedenSingles from './guldheden-singles.js';
@@ -230,6 +231,7 @@ const DISTRICTS = [
   westOddHouses,
   villaRoofsWest, // only roofs
   solarWest, // only solar panels
+  hisingenFloors, // only where the ground floors stand
   tolered,
   gamlaMasthugget,
   gamlestaden,
