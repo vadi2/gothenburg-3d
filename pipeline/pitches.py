@@ -47,7 +47,7 @@ ADDED = [# South of z 4480, on the asphalt of src/features/far-yards.js: no outl
          [-22330, -47620, 320, 203, 86, "football", "turf", None, 2],
          [38898, 8549, 207, 89, 69.7, "football", "turf"],  # behind the school in Kålltorp
          [38839, 4870, 100, 47, 0, "multi", "turf"],  # and by the southern one
-         [-36210, -44970, 343, 205, 97.1, "football", "turf"], [-34980, -45120, 520, 260, 12.7, "football", "grass"], [-34785, -46065, 520, 320, 102.8, "football", "turf"],  # Ruddalen
+         [-36210, -44970, 343, 205, 97.1, "football", "turf"], [-34980, -45120, 520, 260, 12.7, "football", "grass"],  # Ruddalen
          [168, 24867, 146, 95, 25.1, "football", "turf"],  # by Brunnsboskolan
          [9124, -41309, 85, 47, 46, "football", "turf"]]  # the ball court of Toltorpsskolan, off the photo of 2021, so short that its goals stand inside the cage (pipeline/toltorp-yards.json, steel)
 
