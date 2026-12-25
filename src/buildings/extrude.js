@@ -563,8 +563,8 @@ export const extruder = {
           }
           if (gates.length && !ways.length && !mh && (style >= LANDSHOVDING && style <= WOOD || style === CHURCH)) {
             cap.setRGB(0.82, 0.8, 0.74).lerp(col, 0.4); // the shader's colour for window surrounds
-            t.setColor(cap); t.setFac(ROOF_FLAT, seed, 1, 0);
-            for (const o of gates) gateSurround(t, ctx, ax, ay, dx / L, dy / L, L, o);
+            t.setColor(cap);
+            for (const o of gates) gateSurround(t, ctx, seed, style === WOOD || !!look?.fresh, ax, ay, dx / L, dy / L, L, o);
             t.setColor(col); t.setNormal(dy / L, 0, dx / L);
           }
         }
