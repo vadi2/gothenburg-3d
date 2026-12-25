@@ -30,14 +30,19 @@ const PARTS = [
   [756, 3489.4, 'Hip d@0.5:7', '#4d4642'], [772.5, 3494.9, 'Hip d@1:7', '#4d4642'], [789.5, 3500.4, 'Hip d@1.5:7', '#4d4642'], // three houses in a row, a wide window in each roof to the south
   [704.2, 3987.8, 'UD@0:4.6'], [618, 3334.8, 'W', '#b26a50'],
   [389.2, 3797.9, undefined, '#4a4540'], [382.6, 3802.9, undefined, '#c9d0d6'],
+  [820, 3611.6, undefined, '#a8a098', 'white'], [823.5, 3619.8, undefined, '#e0dfda', 'white'],
   [920.5, 3315.5, 'V ~0.3', '#8a8468', 'white'], [918.5, 3323.4, 'V ~0.3', '#8a8468', 'white'], [925.6, 3323.2, undefined, '#b9685a', 'white'],
 ];
+
+const ROOFED = [...PARTS, ...ROOFS];
 
 export const settle = (buildings) => {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
     if (LOOKS[b.look]) b.gables = LOOKS[b.look].gables;
-    const roof = !b.mh && (houseAt(PARTS, b.r[0]) ?? houseAt(ROOFS, b.r[0]));
+    const [x, y] = b.r[0];
+    if (b.mh || x < -200 || x > 10200 || y > -32900 || y < -41600) continue; // western Toltorp, dm
+    const roof = houseAt(ROOFED, b.r[0]);
     if (roof) { b.gables = roof[2]; b.rc = roof[3] ?? b.rc; b.wall = roof[4] ?? b.wall; }
   }
   return found;
