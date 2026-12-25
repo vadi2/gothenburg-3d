@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T10, T39, T43, T51, T52, T54, T55, T56, T57, T61, T64, T65, T66, T67, T68, T70, T73, T74);
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T10, T39, T43, T51, T52, T54, T55, T56, T57, T61, T63, T64, T65, T66, T67, T68, T70, T73, T74);
 those of gravel (T53, T64, T67) and cleared plots (T42) go to public/data/landuse.json.
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
@@ -198,6 +198,13 @@ YARDS = {
         (1629.5, 3442), (1618.5, 3437), (1617, 3434), (1609, 3430), (1603, 3431), (1592, 3426), (1590, 3427.5), (1581, 3423), (1577, 3419.5), (1565.5, 3414.5), (1558, 3413)]],
     "south ends on Hökegårdsgatan": [[(1538, 3474), (1543, 3472), (1556, 3477), (1560, 3471), (1562, 3475), (1569, 3478.5), (1567, 3488), (1553, 3484), (1538, 3480)]],
     "south ends on Hökegårdsgatan, east": [[(1580, 3488), (1582, 3482), (1587, 3484.5), (1591, 3488), (1596, 3491), (1601, 3497), (1610, 3500), (1608, 3507), (1590, 3499)]],
+    # Between the long slabs south of Hökegårdsgatan (T63), off the photos of 2017 and 2021
+    "court of the long slab with the corner house": [[(1514, 3563), (1543, 3573), (1539.5, 3580), (1541, 3583), (1523, 3583), (1515, 3580), (1511, 3583), (1504, 3590), (1499, 3587), (1507, 3580), (1511, 3576)]],
+    "lane and bays north of the second slab": [[(1523, 3583), (1541, 3583), (1549, 3586), (1556, 3589), (1566, 3594), (1573.5, 3596), (1575, 3591), (1580.5, 3592.6), (1600.5, 3600.3), (1606, 3603.5), (1610, 3602.5), (1611, 3609), (1609.5, 3611),
+        (1605.5, 3625), (1602, 3627), (1601.5, 3634), (1598, 3633), (1590, 3627), (1594, 3611), (1566, 3601), (1537, 3591), (1523, 3585)]],
+    "bays west of the second slab": [[(1521, 3590.5), (1533, 3595), (1530, 3603), (1517, 3597)]],
+    "seats on the lawn between the slabs": [[(1567, 3587), (1568.2, 3585), (1571, 3583.8), (1571.5, 3582), (1570, 3579.5), (1571.5, 3579), (1572.8, 3582), (1573.2, 3585), (1575, 3586), (1578, 3586), (1580, 3587.5), (1581.2, 3589.5), (1580.5, 3591.5), (1579, 3592.3),
+        (1576, 3591), (1571.8, 3588), (1570.5, 3589), (1568.5, 3589)]],
     # The car park between the two rows of garages by the homes round the pool (T63), off the photos of 2017 and 2021
     "car park of the homes round the pool": [[(998, 3370), (1000, 3365), (1010, 3350), (1014, 3350), (1021, 3356), (1026, 3358), (1026, 3374), (1023, 3378), (1011, 3382), (998, 3381), (990, 3380), (990, 3374), (997, 3376)]],
     # The brick school and the preschool beyond the southern edge (T63), off the photos of 2017 and 2021
