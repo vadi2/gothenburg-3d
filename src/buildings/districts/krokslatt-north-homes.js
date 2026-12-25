@@ -86,7 +86,7 @@ const STREET_SLAB = [[1484.9, 1772.4], [1533, 1853.6], [1545.2, 1846.4]]; // thr
 // The roof is in the works: below them a flat one of the same colour.
 const flats = (wall, roof, more) => ({ style: LAMELLA, walls: [wall], roof: 'flat', felt: roof, cap: roof, board: 0.15, ...more });
 const slab = (works) => flats('#ab7f55', '#6d6461', { brick: 1, balcony: { cols: ['#b9a287'], every: 3, min: 7 }, works });
-const long = (works) => flats('#b99d68', '#7d8995', { brick: 1, balcony: { cols: ['#4a443c'], every: 2, min: 9 }, works });
+const long = (works) => flats('#b99d68', '#6c7680', { brick: 1, balcony: { cols: ['#4a443c'], every: 2, min: 9 }, works });
 const white = (works) => flats('#e4e4e0', '#6e6d6c', { balcony: { cols: ['#5b6064'], every: 3, min: 7 }, works });
 
 export const LOOKS = {

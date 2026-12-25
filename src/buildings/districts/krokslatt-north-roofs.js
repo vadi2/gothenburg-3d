@@ -76,12 +76,12 @@ export const ROOFS = [
   [1487, 2197, '#807070'], // beside the common house of Olofshöjd, brown as that
 ];
 
-// [x, z of the middle of the house, attics as in slope-works.js]
+// [x, z of the middle of the house, attics as in slope-works.js]; such a house gets no chimneys by chance, and the photo shows none on this one
 const TOPS = [
   [1261, 1418, [{ kind: 'box', w: 9, d: 4.6, col: '#5f9a86', at: [1263, 1413] }, { kind: 'box', w: 4, d: 3.4, col: '#8a6468', at: [1252.4, 1413.7] }]],
 ];
 
-/** Sets roofs and heights; it goes after the tables that give the houses their looks. Returns 0: they are counted there. */
+/** Sets roofs, attics and heights; it goes after the tables that give the houses their looks. Returns 0: they are counted there. */
 export function settle(buildings) {
   const roofs = new Map(ROOFS.map(([x, z, ...roof]) => [`${x},${z}`, roof]));
   for (const b of buildings) {
