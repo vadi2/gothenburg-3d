@@ -3,7 +3,7 @@
 // photo of 2025 (0.05 m a pixel), the rest off a photo (docs/reference/lindholmen-dock-slipway.md); the height of the beam is the city's survey's.
 // How far apart the rails lie, how high the stumps stand and the size of the stones are guesses.
 import { pointInRing } from '../core/geo.js';
-import { atSlopeTop, noBerthHere, onOldSlope } from './eriksberg-slipway.js';
+import { atSlopeTop, noBerthHere, oldSlopeFloor, onOldSlope } from './eriksberg-slipway.js';
 
 const TOP = 0.05, ROW = 1.2, RAIL = 0.11, PIECE = 4.2;           // m: above the ground; from rail to rail; a rail's width; pieces small enough to follow the ground
 const BEAM = { wide: 1.2, high: 0.7, under: 0.2, block: 3.2 };   // it rests on blocks so far apart, and one sees under it
@@ -26,6 +26,9 @@ const AROUND = at([-1918.7, -387.2], [-1904.2, -386.4], [-1904.2, -378.6], [-189
 
 /** Is this spot on a slipway, here or at Eriksberg? No invented beds, trees or grass there, and the walls round it are drawn here. */
 export const onSlipway = (x, z) => (x > -1919 && x < -1891 && z > 378 && z < 423 && pointInRing(x, z, AROUND)) || onOldSlope(x, z) || atSlopeTop(x, z);
+const FIELD = [[NW, SW, SE, NE].flat(), [NORTH[0], NORTH[1], NORTH[3], NORTH[2]].flat()];
+/** How far the concrete of a slipway lies above ctx.heightAt here, or 0. */
+export const slipwayFloor = (x, z) => (x > -1919 && x < -1891 && z > 378 && z < 423 && FIELD.some((r) => pointInRing(x, z, r)) ? TOP : oldSlopeFloor(x, z));
 /** Do loose stones lie on the shore here (the middle of a piece of it)? */
 export const stonesAt = (x, z) => z > 426 && z < 484 && STONES.some(([a, b]) => x > a && x < b);
 /** Nobody moors by the stones or among the stumps. */
@@ -133,15 +136,16 @@ function boulder(THREE, kind) {
   return g;
 }
 
-/** The loose stones of drawStones(), in one mesh for each side of the bay and one for Eriksberg. */
+/** The loose stones of drawStones() and of frihamnen-shore.js, in one mesh for each side of the bay, one for Eriksberg and one for Frihamnen. The last number of a stone: how pale. */
 export function boulders(THREE, stones, material, kind) {
   const shape = boulder(THREE, kind), m = new THREE.Matrix4(), turn = new THREE.Quaternion(), way = new THREE.Euler(), pos = new THREE.Vector3(), size = new THREE.Vector3(), tint = new THREE.Color();
-  return [stones.filter((s) => s[0] < -3000), stones.filter((s) => s[0] >= -3000 && s[0] < BAY), stones.filter((s) => s[0] >= BAY)].map((list) => {
+  const place = (s) => (s[0] < -3000 ? 0 : s[2] < -900 ? 1 : s[0] < BAY ? 2 : 3);
+  return [0, 1, 2, 3].map((k) => stones.filter((s) => place(s) === k)).map((list) => {
     const mesh = new THREE.InstancedMesh(shape, material, list.length);
-    list.forEach(([x, y, z, s, luck], i) => {
+    list.forEach(([x, y, z, s, luck, pale = 1], i) => {
       way.set(0.5 * (hash(i, 1, 21) - 0.5), 6.283 * hash(i, 2, 21), 0.5 * (hash(i, 3, 21) - 0.5));
       mesh.setMatrixAt(i, m.compose(pos.set(x, y, z), turn.setFromEuler(way), size.set(s, s * (0.8 + 0.4 * hash(i, 4, 21)), s)));
-      const k = 0.6 + 0.6 * luck;
+      const k = (0.6 + 0.6 * luck) * pale;
       mesh.setColorAt(i, tint.setRGB(k * (1 + 0.08 * hash(i, 5, 21)), k, k * 0.98));
     });
     mesh.name = 'shore-stones'; mesh.receiveShadow = true; mesh.userData.maxDist = 260;

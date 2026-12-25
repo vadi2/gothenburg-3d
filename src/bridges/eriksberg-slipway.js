@@ -23,18 +23,20 @@ const ACROSS = at([-3333.8, -1013.4], [-3324.2, -1012.3], [-3313.4, -1011.2], [-
 const RED = at([-3337, -967.2], [-3333.2, -1007.8]);
 const PANELS = Array.from({ length: 10 }, (_, i) => [-3303.3 + (i * 5) / 9, 962.4 + (i * 49.2) / 9]);
 const NARROW = 977, WALL = 0.2; // from this z on there is no room for a whole pavement (street-details.js): the top of the wall, so high above the street, reaches to the kerb
+const DECKED = 0.06; // m, the pier's slabs above the ground
 const toKerb = (z) => 1.94 - (z - 985) * 0.0208; // m
 const COPED = 0.35; // m: top of the quay beside it (features/bridges.js)
 const LOW = 0.45, PANEL = { half: 0.7, high: 1.5 }, RAIL = 1.05; // m
-
-/** How high the top of the wall lies above the street for who stands on it, or 0. */
-export const wallTopAt = (x, z) => { if (!(x > -3345 && x < SW[0] && z > NARROW && z < SW[1])) return 0; const d = mix(NW, SW, (z - NW[1]) / (SW[1] - NW[1]))[0] - x; return d > 0 && d < toKerb(z) ? WALL : 0; };
 
 const near = (x, z) => x > -3345 && x < -3265 && z > 950 && z < 1035;
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 /** Is this spot on the slope or the pier? No invented beds, trees or grass there. */
 export const onOldSlope = (x, z) => near(x, z) && (pointInRing(x, z, OUTLINE) || pointInRing(x, z, DECK_RING));
+/** m from the edge of the slope to a spot west of it, where the top of its wall is wide; or -1. */
+const onWall = (x, z) => { const d = z > NARROW && z < SW[1] ? mix(NW, SW, (z - NW[1]) / (SW[1] - NW[1]))[0] - x : -1; return d < toKerb(z) ? d : -1; };
+/** How far what is drawn here lies above ctx.heightAt: the wide top of the wall, the pier and the slope itself; or 0. */
+export const oldSlopeFloor = (x, z) => (!near(x, z) ? 0 : onWall(x, z) > 0 ? WALL : pointInRing(x, z, DECK_RING) ? DECKED : pointInRing(x, z, OUTLINE) ? 0.005 : 0);
 /** The city's survey has walls along both sides, drawn here: also the stubs that stick out at the upper corners. */
 export const atSlopeTop = (x, z) => x > -3341 && x < -3306 && z > 957.5 && z < 963;
 /** What the shore is here (the middle of a piece of it): 'slope' (nothing to draw), 'stones' in the pocket of grass beside the pier, or null for a wall. */
@@ -111,7 +113,7 @@ export function drawOldSlope(structure, bar, ground) {
 
   // The pier: pale slabs, and ten upright panels in a row.
   for (let r = 0; r + 1 < PIER.length; r++) for (let j = 0, n = r ? 11 : 6; j < n; j++) for (let k = 0; k < 3; k++) {
-    const P = (s, t) => top(mix(mix(PIER[r][0], PIER[r + 1][0], s), mix(PIER[r][1], PIER[r + 1][1], s), t), 0.06);
+    const P = (s, t) => top(mix(mix(PIER[r][0], PIER[r + 1][0], s), mix(PIER[r][1], PIER[r + 1][1], s), t), DECKED);
     put([P(j / n, k / 3), P(j / n, (k + 1) / 3), P((j + 1) / n, (k + 1) / 3), P((j + 1) / n, k / 3)], 'concrete');
   }
   for (const [x, z] of PANELS) {
