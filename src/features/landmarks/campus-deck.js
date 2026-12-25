@@ -5,8 +5,8 @@
 import { paint } from '../../core/landmark-kit.js';
 import { ROOM, UNLIT, at, edges, lid, wall } from './facade.js';
 
-const STEEL = paint('#7f4c2e', 0), SEEN = paint('#a57350', 0), RIB = paint('#6e3f27', 0), SHEET = paint('#96613f', 0), GREEN = paint('#2f6a4b', 0), GREEN_SEEN = paint('#6f9a80', 0), GREEN_RIB = paint('#1f4e37', 0);
-const CONCRETE = paint('#a9a69e', 'step'), FLOOR = paint('#8f8c87', 'step'), HOUSE = paint('#6d7276', 'step'), FELT = paint('#6a7075', 'roofing'), FRAME = paint('#23292e', 0), SHUT = paint('#1c2022', 0), SOIL = paint('#6b5a3c', 'rubble');
+const STEEL = paint('#70492f', 0), SEEN = paint('#936a50', 0), RIB = paint('#5e3a28', 0), SHEET = paint('#86593f', 0), GREEN = paint('#3c7056', 0), GREEN_SEEN = paint('#6f9a80', 0), GREEN_RIB = paint('#1f4e37', 0);
+const CONCRETE = paint('#a9a69e', 'step'), FLOOR = paint('#7c7a77', 'step'), HOUSE = paint('#6d7276', 'step'), FELT = paint('#6a7075', 'roofing'), FRAME = paint('#23292e', 0), SHUT = paint('#1c2022', 0), SOIL = paint('#5b5538', 0);
 const PLATES = ['#1f2f52', '#2b6b9c', '#2b8f97', '#c6bd3c', '#b8b48c', '#1f2f52', '#c6bd3c'].map((hex) => paint(hex, 0));
 
 export const AT = [716, 2335], FOOT = [717, 2371]; // the origin, and a spot on the lane at the glazed corner: 46.8 m above the sea
@@ -21,10 +21,14 @@ const EAST = [[728.4, 2304.4], [740.3, 2330.4], [743.7, 2366.2], [739.2, 2368.5]
 export const APRON = [...RAMP.map(([w]) => w), ...RAMP.map(([, e]) => e).reverse()];
 export const BAYS = [[714.5, 2312.7], [718.8, 2310.9], [721.9, 2317.8], [717.5, 2319.7]]; // three more bays beside the ramp
 
+/** From the street to the foot of the ramp. */
+export const MOUTH = [[725.5, 2297.9], [737, 2292.8], [739.6, 2298.9], [728.2, 2304]];
+
 const deckAt = (z) => 56.5 - 0.0222 * (z - 2300);
-/** Height of the deck (0), the ramp (1) or the bays (2) at a point of the world, in metres over the lane at FOOT. `ground`: the height there by the same measure; nothing lies lower. */
+/** Height of the deck (0), the ramp (1), the bays (2) or the way from the street (3) at a point of the world, in metres over the lane at FOOT. `ground`: the height there by the same measure; nothing lies lower. */
 export function levelAt(part, x, z, ground = -Infinity) {
   if (part === 0) return deckAt(z) - LANE;
+  if (part === 3) return ground + 0.05;
   if (part === 2) return Math.max(53.9 - LANE, ground + 0.06);
   let k = 0, u = 0, v = 0, best = Infinity;
   for (let i = 0; i + 1 < RAMP.length; i++) for (let s = 0; s <= 1; s += 0.125) { // the nearest line across it
@@ -41,8 +45,17 @@ const WALLS = [[NW, JOG], [JOG, SW], [SW, SE], [SE, IN], [END, NE], [NE, NW], ..
 const e4 = ([a, b], t0, t1, deep) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, P = (t, d) => [a[0] + ux * t + uz * d, a[1] + uz * t - ux * d]; return [P(t0, 0), P(t1, 0), P(t1, deep), P(t0, deep)]; };
 const STAIRS = e4([SW, SE], 0, 5.6, 6.7), HUT = e4([NW, JOG], 0.2, 5.4, 5); // the glazed stair house, and the small one in the north
 
+/** Height of the earth in the planted strip along the green side, over the lane at FOOT. */
+const bedAt = (z) => 53.2 + Math.min(2.2, Math.max(0, (z - 2304) * 0.055)) - LANE;
+/** Bushes in it: pieces of 6 m, each on earth of its own height. */
+const SHRUBS = [[EAST[0], EAST[1], 1.7], [EAST[1], EAST[2], 2]].flatMap(([a, b, off]) => {
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, n = Math.floor(l / 6);
+  return Array.from({ length: n }, (_, i) => { const t = ((i + 0.5) * l) / n, x = a[0] + ux * t - uz * off, z = a[1] + uz * t + ux * off; return { x: x - AT[0], z: z - AT[1], rot: Math.atan2(ux, uz), len: 5.6, kind: 'shrubs', luck: ((i * 7) % 10) / 10, h: 0.9, wide: 1.6, top: bedAt(z) }; });
+});
+
 export default [{
   name: 'Betongvägen, car park', at: [721, 2340], origin: AT, heading: 0, door: from([FOOT])[0], open: true,
+  hedges: SHRUBS,
   solids: [...WALLS.map((w) => thick(w)), STAIRS, HUT, BED()].map(from), build,
 }];
 /** The planted strip between the ramp and the green side. */
@@ -68,6 +81,7 @@ function build(p, f, drop) {
   };
   patch(RAMP.slice(1).flatMap((_, i) => { const n = Math.ceil(Math.hypot(RAMP[i + 1][0][0] - RAMP[i][0][0], RAMP[i + 1][0][1] - RAMP[i][0][1]) / 1.6); return Array.from({ length: n + (i === RAMP.length - 2 ? 1 : 0) }, (_, k) => across(i, k / n)); }), 1);
   patch([0, 0.25, 0.5, 0.75, 1].map((s) => [0, 1].map((k) => { const [a, b] = k ? [BAYS[1], BAYS[2]] : [BAYS[0], BAYS[3]]; return [a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s]; })), 2, 4);
+  patch(Array.from({ length: 9 }, (_, i) => [[0, 1], [3, 2]].map(([a, b]) => [0, 1].map((k) => MOUTH[a][k] + ((MOUTH[b][k] - MOUTH[a][k]) * i) / 8))), 3);
 
   // ---- screens: solid from afar below the deck, where floors show through as paler bands; above it the sky does
   const screen = (e, top, [skin, seen, rib], { low = foot, levels = [0.35, 3.05, 5.75], gate } = {}) => {
@@ -76,7 +90,7 @@ function build(p, f, drop) {
       f.quad(hex, ...c, [e.n[0], 0, e.n[1]]); if (both) f.quad(hex, ...c, [-e.n[0], 0, -e.n[1]]);
     };
     for (const [t0, t1] of gate ? [[0, gate[0]], [gate[1], e.len]] : [[0, e.len]]) Q(skin, t0, t1, () => low, (t) => y(t, 0), 0.12);
-    if (gate) Q(skin, ...gate, () => gate[2], (t) => y(t, 0), 0.12);
+    if (gate) Q(skin, gate[0], gate[1], () => gate[2], (t) => y(t, 0), 0.12);
     for (const l of levels) Q(seen, 0, e.len, (t) => y(t, -l - 0.45), (t) => y(t, -l + 0.2), 0.135);
     Q(CONCRETE, 0, e.len, (t) => y(t, 0), (t) => y(t, 0.75), -0.15, true); // the parapet behind it
     const most = Math.max(top(0), top(e.len));
@@ -118,7 +132,7 @@ function build(p, f, drop) {
   }
 
   // ---- stair houses
-  const ring = STAIRS.map(L), roof = Y(deckAt(2372)) + HIGH, glassTop = roof - 2.3, low = Math.min(...ring.map((v) => p.ground(...v))), base = Math.max(...ring.slice(0, 2).map((v) => p.ground(...v))) + 0.25;
+  const ring = STAIRS.map(L), roof = Y(deckAt(2372)) + HIGH, glassTop = roof - 2.3, base = up + 0.35;
   for (const e of edges(ring)) {
     wall(f, e, foot, roof, SHEET); f.block(...at(e, e.len / 2), ...e.n, e.len, foot, base, 0.16, CONCRETE);
     const out = e.n[0] * west.n[0] + e.n[1] * west.n[1] > 0.9 || e.n[0] * south.n[0] + e.n[1] * south.n[1] > 0.9;
@@ -130,9 +144,9 @@ function build(p, f, drop) {
     for (let i = 0; i <= 5; i++) f.block(...at(e, (i * e.len) / 5), ...e.n, 0.07, glassTop, roof, 0.2, RIB);
   }
   lid(f, ring, L([723, 2371.5]), roof - 0.1, FELT);
-  { // the way in on the south side, under a small canopy
-    const e = edges(ring)[0], t = e.len - 0.85, y = p.ground(...at(e, t, 0.6)) + 0.03;
-    f.block(...at(e, t), ...e.n, 1.3, foot, y + 2.2, 0.2, RIB); f.window(...at(e, t, 0.2), ...e.n, y, 1, 2.1, { frame: RIB, bars: [1, 1], glass: STEEL, wood: STEEL, door: true, thick: 0.05 }); f.block(...at(e, t - 0.9), ...e.n, 3.2, y + 2.75, y + 2.87, 1.3, GREEN_SEEN);
+  { // the way in on the south side, under a small canopy; really at the other end of the glass, where the game's hill lies too high
+    const e = edges(ring)[0], t = 1.05, y = p.ground(...at(e, t, 0.6)) + 0.03;
+    f.block(...at(e, t), ...e.n, 1.3, foot, y + 2.2, 0.2, RIB); f.window(...at(e, t, 0.2), ...e.n, y, 1, 2.1, { frame: RIB, bars: [1, 1], glass: STEEL, wood: STEEL, door: true, thick: 0.05 }); f.block(...at(e, 1.7), ...e.n, 3.2, y + 2.75, y + 2.87, 1.3, GREEN_SEEN);
   }
   const hut = HUT.map(L), hutTop = Y(deckAt(2308)) + 2.7;
   for (const e of edges(hut)) wall(f, e, Y(deckAt(2305)) - 0.5, hutTop, HOUSE);
@@ -143,7 +157,7 @@ function build(p, f, drop) {
   const plain = (a, b, y0, high, inner) => { const e = side(a, b), P = (d) => (x, z) => deckY(x, z) + d; wall(f, e, y0, P(high), CONCRETE); const back = { ...e, a: at(e, 0, -0.3), b: at(e, e.len, -0.3), n: [-e.n[0], -e.n[1]] }; wall(f, back, P(-0.1), P(high), CONCRETE); const q = (v) => [v[0], P(high)(...v), v[1]]; f.quad(CONCRETE, q(e.a), q(e.b), q(back.b), q(back.a), [0, 1, 0]); return inner; };
   plain(NE, NW, foot, 1.1); plain(END, NE, foot, 1.1); plain(SE, IN, foot, 0.9);
   const bed = BED().map(L);
-  lid(f, bed, L([736.5, 2338]), (x, z) => Math.max(Y(53.2 + Math.min(2.2, Math.max(0, (z + AT[1] - 2304) * 0.055))), p.ground(x, z) + 0.05), SOIL);
+  lid(f, bed, L([736.5, 2338]), (x, z) => Math.max(up + bedAt(z + AT[1]), p.ground(x, z) + 0.05), SOIL);
   for (let i = 1; i + 1 < RAMP.length; i++) { // the kerb along the ramp
     const [, a] = RAMP[i], [, b] = RAMP[i + 1], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3), P = (s) => { const x = a[0] + (b[0] - a[0]) * s, z = a[1] + (b[1] - a[1]) * s, l = L([x, z]); return [l[0], up + levelAt(1, x, z, p.ground(...l) - up) + 0.15, l[1]]; };
     for (let k = 0; k < n; k++) p.limb(P(k / n), P((k + 1) / n), 0.2, 0.2, CONCRETE, 4);

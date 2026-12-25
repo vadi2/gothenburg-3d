@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { ROOM, UNLIT, at, edges, lid } from './facade.js';
 
-const BRICK = paint('#b49a68', 'brick'), TOWER = paint('#a28b62', 'brick'), PLINTH = paint('#54534f', 'step'), PATINA = paint('#6aa595', 'copper'), SHEET = paint('#a5a29d', 'copper'), PALE = paint('#a8cdc2', 'copper');
+const BRICK = paint('#ae9b74', 'brick'), TOWER = paint('#9d8b68', 'brick'), NICHE = paint('#85755a', 'brick'), PLINTH = paint('#54534f', 'step'), PATINA = paint('#6aa595', 'copper'), SHEET = paint('#a5a29d', 'copper'), PALE = paint('#a8cdc2', 'copper');
 const BOARD = paint('#623531', 0), WHITE = paint('#dcdcd4', 0), GREEN = paint('#47766a', 0), DARK = paint('#1c2624', 0), LEAF = paint('#5b5049', 'copper'), COLUMN = paint('#3c3d3d', 'step'), RAIL = paint('#b9aaa3', 0);
 
 const O = [810, 1793], K = [828.1, 1774.1], U = [0.9222, -0.3864], V = [0.3864, 0.9222];
@@ -84,7 +84,7 @@ function tower(p, f, drop, Y, [sx, sz]) {
   { const [x, z] = P(-42.2, 16.8); p.cyl(0.12, 0.16, 1.4, 8, PATINA, x, Y(117.6), z); p.ball(0.64, PATINA, x, Y(118.8), z); cross(p, [x, z], Y(119.4), 3.4); }
   // The door at its foot, deep in an arch, with a round window over it.
   const e = edges(SHAFT)[2], t = e.len / 2, sill = Y(62), [x, z] = at(e, t, -0.85);
-  f.window(...at(e, t), ...e.n, sill, 2.7, 5.35, { arch: true, glass: TOWER, frame: TOWER, fw: 0, bars: [0, 0], depth: 0.88 });
+  f.window(...at(e, t), ...e.n, sill, 2.7, 5.35, { arch: true, glass: NICHE, frame: TOWER, fw: 0, bars: [0, 0], depth: 0.88 });
   f.window(x, z, ...e.n, sill, 1.75, 2.6, { glass: LEAF, frame: PLINTH, fw: 0.08, bars: [1, 1], door: true, fan: false });
   rose(f, [x, z], e.n, Y(65.55), 0.56, 3);
   p.steps(...at(e, t, 0.05), ...e.n, 5.4, sill, 1.15);
