@@ -4,7 +4,7 @@ export default {
   name: 'live-card',
   order: 95,
   init(ctx) {
-    if (!document.querySelector('meta[name=updates]') || closed()) return;
+    if (!document.querySelector('meta[name=updates]')) return;
     let wait = 1.5, card = null;
     ctx.onUpdate((dt) => {
       if (card) card.follow(ctx.mode);
@@ -14,5 +14,3 @@ export default {
     });
   },
 };
-
-function closed() { try { return localStorage.getItem('gothenburg3d.closedLive'); } catch { return null; } }

@@ -43,6 +43,7 @@ SAME = 3.0                         # m between a surveyed tree and a mapped one 
 WALL = 1.5                         # m from a house: nearer, a surveyed tree is taken for gone
 FELLED = [(-1844, -4083.2)]        # m, y north up: surveyed trees that the photo of 2025 no longer shows (a pit in a playground's paving)
 EDGE, ASIDE = 0.5, 7               # m: a crown's top this far inside the carriageway, this near to a mapped tree, is no tree of its own
+CRANES = [(-801, 146.8)]           # m, y north up: harbour cranes that the laser took for trees
 LEAST, HOLE = 500, 200             # m2: smaller patches of crowns are left out (single trees are surveyed, and shadows of houses look alike), and smaller gaps in them
 OPEN = {"pitch", "grass", "meadow", "fairway", "golf_course", "plaza", "cemetery"}
 # Patches of the photo, m, x0, y0, x1, y1, north up: evergreen for certain, and bare wood for certain (looked at one by one)
@@ -385,6 +386,7 @@ def main(raw="data-raw", out="public/data"):
     streets = [shapely.LineString(np.reshape(g["p"], (-1, 2)) / 10).buffer((g["w"] / 10 if g.get("w") else WIDTH[g["c"]]) / 2 - EDGE) for g in layer("roads")["segments"]
                if g["c"] in WIDTH and not g.get("tu") and not g.get("br") and len(g["p"]) > 3]
     seen = seen[(cKDTree(known).query(seen)[0] >= ASIDE) | ~np.isin(np.arange(len(seen)), shapely.STRtree(streets).query(shapely.points(seen), "within")[0])]
+    seen = seen[cKDTree(CRANES).query(seen)[0] > 12]
     seen = snapped(seen)
     data["trees"]["seen"] = [int(v) for v in seen.ravel()]
     print(f"{len(seen)} trees on no map")
