@@ -14,12 +14,12 @@ const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL
 const near = (a, b) => Math.abs(a - b) < 0.01;
 
 const HOUSE = [0, 0, 10, 0, 10, 8, 0, 8], box = houseFrame(HOUSE); // its long side runs east, so R is east and U north
-const areas = (text, roof) => solarFields(HOUSE, text, roof).map((f) => signedArea(f.ring.flat()));
+const areas = (text, roof) => solarFields(HOUSE, text, roof).map((f) => signedArea(f.ring));
 const gabled = { box, planes: roofPlanes('gabled', box, 3) };
 check(near(areas('-3:3,-3:-1', gabled)[0], 12), 'a field on one slope of a plain ridge stays whole');
-const [cut] = solarFields(HOUSE, '-3:3,-3:1', gabled);
-check(cut && cut.ring.every(([, y]) => y < 4), 'one that runs over the ridge ends below it');
-check(cut?.ring.every(([x, y]) => near(roofAt([cut.plane], x, y), roofAt(gabled.planes, x, y))), 'and lies on the roof');
+const [cut] = solarFields(HOUSE, '-3:3,-3:1', gabled), corners = cut?.ring.flatMap((x, i, r) => (i % 2 ? [] : [[x, r[i + 1]]]));
+check(corners?.every(([, y]) => y < 4), 'one that runs over the ridge ends below it');
+check(corners?.every(([x, y]) => near(roofAt([cut.plane], x, y), roofAt(gabled.planes, x, y))), 'and lies on the roof');
 check(near(areas('3:9,-3:-1', gabled)[0], 4), 'nothing hangs out past the wall');
 const turned = gabledRoof(HOUSE, 'V', 0.6, 'gabled', 5);
 check(near(areas('-4:-1,-3:3', turned)[0], 18), 'a field left of a turned ridge stays whole');
