@@ -37,7 +37,7 @@ SIDEWAYS = 11.0   # m between streets, or their two halves, that lie at the same
 MOST = 4.0        # m that a bed may rise or sink, about, from the ground down its middle or from its measured height
 BANK = (5.0, 14.0)   # m wide, by the height it has to climb: 2.2 times that for a cut, which is rock
 FILL = (5.0, 19.0)   # and 4.5 times for what is filled up, gentle enough for grass
-KEEP = {"bridge": (0.0, 2.0), "tunnel": (5.0, 12.0), "water": (4.0, 12.0), "pool": (4.0, 12.0)}  # m round these, of bridges their ends: nothing moves within the first, all may beyond the second
+KEEP = {"bridge": (0.0, 2.0), "tunnel": (5.0, 12.0), "water": (4.0, 12.0), "pool": (4.0, 12.0), "tram": (8.0, 36.0)}  # m round these, of bridges their ends: nothing moves within the first, all may beyond the second
 LANDS = 8.0      # m
 MOUTH = 50.0     # m of a tunnel from either end: farther in it lies deep below the streets
 UNDER = (12.0, 45.0)  # m from the middle of a bridge: roads there lie as low as they were measured, and beyond the second as the grid says
@@ -173,7 +173,10 @@ def below(P, K, segments, y0, ends, data, raw):
     for k in roads:
         i = np.flatnonzero(K == k)
         along = np.r_[0, np.cumsum(np.hypot(*np.diff(P[i], axis=0).T))]
-        z[i] = (z[i] + STEEPEST[rail[i[0]] * 1] * np.abs(along[:, None] - along)).min(axis=1)
+        deck = np.zeros(len(i), bool)  # the ground below a bridge is no measure for the bank it starts from
+        for a, b in np.reshape(segments[k].get("bs", []), (-1, 2)) / 10:
+            deck |= (along > a) & (along < b)
+        z[i] = np.minimum(z[i], (np.where(deck, np.inf, z[i]) + STEEPEST[rail[i[0]] * 1] * np.abs(along[:, None] - along)).min(axis=1))
     off = np.where(known, z - y0, 0)
     under *= smooth(-off / LOW - 1)
     # Beside a cliff or a dock the grid is far off, also without a bridge.
@@ -276,7 +279,7 @@ def main(data, raw):
     west, south, east, north = json.loads((data / "meta.json").read_text())["extent_m"]
 
     # Where nothing moves
-    keep, decks, tunnels = {"bridge": [], "tunnel": [], "water": [], "pool": []}, [], []
+    keep, decks, tunnels = {"bridge": [], "tunnel": [], "water": [], "pool": [], "tram": []}, [], []
     for s in segments:
         if (s.get("br") or s.get("tu")) and len(s["p"]) > 2:
             line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
@@ -291,6 +294,7 @@ def main(data, raw):
                 for end in (substring(line, 0, LANDS), substring(line, -LANDS, line.length)) if line.length > LANDS else (line,):
                     keep["bridge"].append(end.buffer(half, cap_style="flat"))
     keep["tunnel"] = mouths(tunnels)
+    keep["tram"] = [m for m in shapely.points(TUNNELS.reshape(-1, 2)) if not courts(m.x, m.y)]  # in the rock below Chalmers the tram dips from the ground at the mouth
     for w in json.loads((data / "water.json").read_text())["water"]:
         if "r" in w:
             keep["pool" if w["c"] == "swimming_pool" else "water"].append(Polygon(np.reshape(w["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in w["r"][1:]]).buffer(0))
