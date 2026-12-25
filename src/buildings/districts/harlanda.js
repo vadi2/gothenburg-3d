@@ -88,7 +88,7 @@ const HOUSES = {
   hrlWorkshop: [
     [2988, -1038],
   ],
-  // The works yard: halls of two roofs side by side, cut in pipeline/blocks/ostra_kyrkogarden.py
+  // The works yard: halls of two roofs side by side, cut in pipeline/blocks/ostra_kyrkogarden.py; then the garage, the kiosk, the house Pärlan and the offices
   hrlHallEast: [[2289.9, -835.4], [2286.5, -842.1], [2300.0, -811.4], [2296.1, -817.1]], hrlHallNorthEast: [[2318.2, -792.3], [2312.5, -797.4]], hrlHallNorthWest: [[2347.3, -810.0], [2342.8, -804.0]],
   hrlGarage: [[2336.5, -784]], hrlKiosk: [[2324.3, -772.1]], hrlParlan: [[2258.9, -898.4]], hrlOffices: [[2417.8, -779.5]],
 };

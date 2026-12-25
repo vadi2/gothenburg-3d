@@ -1,5 +1,5 @@
-// Östra kapellet in Östra kyrkogården, 1861-62: a Greek cross of plaster under slate, a stepped gable on every arm, and the low houses of 1955 on
-// both sides. Plan, heights and look are the city museum's report 2019:05 (measured drawings of 1892, 1955 and 2019, photos), which was only looked
+// Östra kapellet in Östra kyrkogården, 1861-62: a Greek cross of plaster under slate, a stepped gable on every arm, and the low houses of 1955 and
+// 2004 on both sides. Plan, heights and look are the city museum's report 2019:05 (measured drawings of 1892, 1955 and 2019, photos), which was only looked
 // at; docs/reference/harlanda.md says what is a guess. Along x runs west to east; the door is in the west (-x), y = 0 is the path before its steps.
 import { paint } from '../../core/landmark-kit.js';
 import { foot } from './harlanda-prison.js';
@@ -11,19 +11,24 @@ const LEAD = paint('#b4bac0', 0), IRON = paint('#26292b', 0), OAK = paint('#3d2f
 
 const FLOOR = 0.9, LONG = 7.15, HALF = 4.1, EAVE = FLOOR + 6, RIDGE = FLOOR + 11.7;
 const GABLE = [[4.35, 7], [3.7, 7.9], [3, 9], [2.4, 10], [1.8, 10.9], [1.15, 12], [0.5, 13]]; // half the width and the top over the floor of each step
-const WALLS = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 const SOUTH = rect(-3.5, 3.5, LONG, 14.8), NORTH = rect(-3.9, 3.8, -14.8, -LONG), COLD = [rect(3.8, 9.7, -14.8, -8.1), rect(9.7, 16.6, -15.7, -7.3)];
 const STEPS = 3.05;
 const CROSS = [[-HALF, -LONG], [HALF, -LONG], [HALF, -HALF], [LONG, -HALF], [LONG, HALF], [HALF, HALF], [HALF, LONG], [-HALF, LONG], [-HALF, HALF], [-LONG, HALF], [-LONG, -HALF], [-HALF, -HALF]];
 
+// To ride into besides the walls: the pair of buttresses at both corners of every arm, and the cheeks of the front steps.
+const box = (x, z, w, d) => rect(x - w / 2, x + w / 2, z - d / 2, z + d / 2);
+const CORNERS = [-1, 1].flatMap((i) => [-1, 1].flatMap((j) => [box(i * (LONG - 0.17), j * (HALF - 0.12), 1.85, 1.75), box(i * (HALF - 0.12), j * (LONG - 0.17), 1.75, 1.85)]));
+const CHEEKS = [-STEPS, STEPS].map((z) => box(-LONG - 1.15, z, 2.3, 0.5));
+
 export default [{
   name: 'Östra kapellet', at: [2412.6, -885.5], origin: [2412.63, -885.53], heading: 5.5, door: [-9.6, 0],
-  solids: [CROSS, SOUTH, NORTH, ...COLD], build,
+  solids: [CROSS, SOUTH, NORTH, ...COLD, ...CORNERS, ...CHEEKS], build,
 }];
 
 function build(p, f, drop, ground) {
   const low = foot(p.grow(CROSS, 1), ground);
-  f.walls(CROSS, low, EAVE, PLASTER); f.band(CROSS, low, FLOOR, 0.12, STONE); f.band(CROSS, FLOOR + 1.8, FLOOR + 1.95, 0.08, STONE); f.band(CROSS, EAVE - 0.25, EAVE, 0.14, PLASTER);
+  f.walls(CROSS, low, EAVE, PLASTER); f.band(CROSS, low, FLOOR, 0.12, STONE); f.band(CROSS, FLOOR + 1.8, FLOOR + 1.95, 0.08, STONE);
+  for (const e of edges(CROSS)) { const [x, z] = at(e, e.len / 2); if (Math.max(Math.abs(x), Math.abs(z)) < LONG) f.block(x, z, ...e.n, e.len, EAVE - 0.25, EAVE, 0.14, PLASTER); } // not across the windows in the gables
   for (const [nx, nz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { roof(p, f, nx, nz); gable(p, f, nx, nz, low); }
   west(p, f, ground);
   // Tall pointed windows in the other three arms; two of them look out over the low houses.
@@ -44,12 +49,15 @@ function roof(p, f, nx, nz) {
 
 /** Stepped gable with a weathered cap on every step, upright ribs on its face, and a pair of buttresses with a small gable and a cross at each corner. */
 function gable(p, f, nx, nz, low) {
-  const thick = 0.6, mid = LONG - thick / 2 + 0.04, P = (a, u) => [nx * a - nz * u, nz * a + nx * u];
+  const thick = 0.6, mid = LONG - thick / 2, P = (a, u) => [nx * a - nz * u, nz * a + nx * u], V = (a, u, y) => { const [x, z] = P(a, u); return [x, y, z]; };
   const box = (w, y0, y1, d, a, u, hex) => { const [x, z] = P(a, u); p.box(nx ? d : w, y1 - y0, nx ? w : d, hex, x, (y0 + y1) / 2, z); };
   GABLE.forEach(([half, top], i) => {
     const y0 = i ? FLOOR + GABLE[i - 1][1] : EAVE, y1 = FLOOR + top, inner = GABLE[i + 1]?.[0] ?? 0;
-    box(half * 2, y0, y1, thick, mid, 0, PLASTER);
+    // The face is a wall of its own, so that the windows are cut into it; the body begins behind their glass.
+    f.quad(PLASTER, V(LONG, -half, y0), V(LONG, half, y0), V(LONG, half, y1), V(LONG, -half, y1), [nx, 0, nz]);
+    box(half * 2, y0, y1, thick / 2, LONG - thick * 0.75, 0, PLASTER);
     for (const s of [-1, 1]) {
+      f.quad(PLASTER, V(LONG, s * half, y0), V(LONG - thick / 2, s * half, y0), V(LONG - thick / 2, s * half, y1), V(LONG, s * half, y1), [-nz * s, 0, nx * s]);
       box(half - inner + 0.12, y1 - 0.02, y1 + 0.14, thick + 0.24, mid, s * ((half + inner) / 2 + 0.06), STONE);
       if (i) box(0.24, FLOOR + (i < 4 ? 3.4 : 8.6), y1 - 0.02, 0.18, LONG + 0.1, s * (half - 0.13), PLASTER);
     }
@@ -59,9 +67,9 @@ function gable(p, f, nx, nz, low) {
     const stages = [[FLOOR + 1.9, 0.75], [FLOOR + 4.6, 0.5]];
     buttress(f, x, z, nx, nz, 0.95, low, stages, PLASTER, STONE); buttress(f, u, v, -nz * s, nx * s, 1.05, low, stages, PLASTER, STONE);
     // The pinnacle: a square pier under four small gables.
-    const [cx, cz] = P(LONG - 0.3, s * (HALF + 0.05)), h = 0.5, y0 = FLOOR + 4.6, y1 = FLOOR + 6.1, tip = FLOOR + 7.1;
-    f.walls(rect(cx - h, cx + h, cz - h, cz + h), y0, y1, PLASTER);
-    for (const e of edges(rect(cx - h, cx + h, cz - h, cz + h))) {
+    const [cx, cz] = P(LONG - 0.3, s * (HALF + 0.05)), h = 0.5, y0 = FLOOR + 4.6, y1 = FLOOR + 6.1, tip = FLOOR + 7.1, pier = rect(cx - h, cx + h, cz - h, cz + h);
+    f.walls(pier, y0, y1, PLASTER); f.quad(PLASTER, ...pier.map(([a, b]) => [a, y0, b]), [0, -1, 0]);
+    for (const e of edges(pier)) {
       const m = at(e, e.len / 2), N = [e.n[0], 0, e.n[1]];
       f.tri(PLASTER, [e.a[0], y1, e.a[1]], [e.b[0], y1, e.b[1]], [m[0], tip, m[1]], N); f.window(...m, ...e.n, y0 + 0.4, 0.3, 1.5, { point: true, glass: PLASTER, frame: PLASTER, fw: 0.05, out: 0.02, depth: 0.1, bars: [0, 0], door: false });
       for (const [q, w] of [[e.a, 1], [e.b, -1]]) f.tri(STONE, [q[0], y1, q[1]], [m[0], tip, m[1]], [cx, tip, cz], [e.n[1] * w, 1, -e.n[0] * w]);
@@ -76,7 +84,8 @@ function west(p, f, ground) {
   p.steps(-LONG, 0, -1, 0, STEPS * 2 - 0.6, FLOOR, 1);
   for (const s of [-1, 1]) {
     p.box(2.3, FLOOR + 0.9, 0.5, STONE, -LONG - 1.15, FLOOR / 2 - 0.45, s * STEPS);
-    p.limb([-LONG - 0.3, FLOOR + 0.95, s * 1.3], [-LONG - 2.1, 1, s * 1.3], 0.03, 0.03, IRON, 5); p.limb([-LONG - 0.3, FLOOR, s * 1.3], [-LONG - 0.3, FLOOR + 0.95, s * 1.3], 0.03, 0.03, IRON, 5); p.limb([-LONG - 2.1, 0, s * 1.3], [-LONG - 2.1, 1, s * 1.3], 0.03, 0.03, IRON, 5);
+    const z = s * 1.3, up = -LONG - 0.3, down = -LONG - 2.1; // the handrail on its two posts
+    for (const [a, b] of [[[up, FLOOR + 0.95, z], [down, 1, z]], [[up, FLOOR, z], [up, FLOOR + 0.95, z]], [[down, 0, z], [down, 1, z]]]) p.limb(a, b, 0.03, 0.03, IRON, 5);
   }
   const y = FLOOR + 6.2;
   p.disc(1.25, STONE, -LONG, y, 0, -1, 0, 0.06); p.disc(1.05, IRON, -LONG, y, 0, -1, 0, 0.09); p.disc(0.24, AMBER, -LONG, y, 0, -1, 0, 0.12);
@@ -89,8 +98,7 @@ function annexes(p, f, ground) {
   const T = FLOOR + 2.75, small = { arch: true, frame: PLASTER, fw: 0.08, out: 0.04, depth: 0.14, bar: WHITE, bars: [0, 0], lit: 0.7 };
   for (const ring of [SOUTH, NORTH, ...COLD]) { const y = foot(ring, ground); f.walls(ring, y, T, PLASTER); f.band(ring, y, FLOOR - 0.1, 0.05, STONE); }
   sheet(f, 0, 3.7, LONG - 0.1, 14.8, T, 1); sheet(f, 0, 3.9, -LONG + 0.1, -14.8, T, 1); sheet(f, -11.45, 3.6, 0, 9.9, T, 0); sheet(f, -11.5, 4.2, 9.8, 16.6, T, 0);
-  for (const z of [8.6, 11.6, 12.5, 13.5]) f.window(-3.5, z, -1, 0, FLOOR + 1.05, 0.5, 0.8, small);
-  for (const z of [-13.4, -12.4, -11.3, -8.7]) f.window(-3.9, z, -1, 0, FLOOR + 1.05, 0.5, 0.8, small);
+  for (const [x, zs] of [[-3.5, [8.6, 11.6, 12.5, 13.5]], [-3.9, [-13.4, -12.4, -11.3, -8.7]]]) for (const z of zs) f.window(x, z, -1, 0, FLOOR + 1.05, 0.5, 0.8, small);
   for (const [x, z] of [[-3.5, 9.9], [-3.9, -10]]) { f.window(x, z, -1, 0, FLOOR - 0.1, 0.95, 2.15, { arch: true, door: true, glass: PINE, frame: PLASTER, fw: 0.1, out: 0.05, depth: 0.15 }); p.steps(x, z, -1, 0, 1.6, FLOOR - 0.1, 0.8); }
   for (const x of [-1.15, 0, 1.15]) f.window(x, 14.8, 0, 1, FLOOR + 0.75, 0.95, 1.7, { frame: STONE, fw: 0.08, out: 0.05, depth: 0.14, bar: WHITE, bars: [1, 2], sill: 0.12, lit: 0.7 });
   f.window(1, -14.8, 0, -1, FLOOR - 0.1, 1.4, 2.1, { door: true, glass: PINE, frame: PLASTER, fw: 0.08, out: 0.04, depth: 0.12 });

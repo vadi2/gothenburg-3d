@@ -1,5 +1,5 @@
-// What stands in the works yard of Östra kyrkogården: the red-roofed store by the road, bays of soil, sand and gravel between low walls of concrete, a lean-to and open containers, each
-// where the city's aerial photo of 2025 has it. Heights are guesses. Local frame: +x east, +z south, metres from the middle of the bays.
+// What stands in the works yard of Östra kyrkogården: the red-roofed store by the road, bays of soil and gravel between low walls of concrete, loose heaps of sand, a lean-to and open
+// containers, each where the city's aerial photo of 2025 has it. Heights are guesses, but for the store's eaves. Local frame: +x east, +z south, metres from a point between the bays and the lean-to.
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, rect } from './facade.js';
 
@@ -32,12 +32,12 @@ function build(p, f, drop, ground) {
   for (const [x, z, r, h, hex] of HEAPS) p.lathe([[r * 1.1, -0.3], [r, 0], [r * 0.62, h * 0.52], [r * 0.25, h * 0.9], [0.01, h]], 14, hex, x, ground(x, z), z);
   // The lean-to: posts along the open side, a back wall of boards, one slope towards the yard.
   const y = low(SHED), [x0, x1, z0, z1] = [SHED[0][0], SHED[1][0], SHED[0][1], SHED[2][1]], T = y + 3.4, B = y + 2.7;
-  p.box(x1 - x0, T - y + 0.2, 0.15, POST, (x0 + x1) / 2, (T + y - 0.4) / 2, z0 + 0.1);
+  p.box(x1 - x0, T - y + 0.5, 0.15, POST, (x0 + x1) / 2, (T + y - 0.3) / 2, z0 + 0.1);
   for (let i = 0; i <= 4; i++) p.box(0.18, B - y + 0.4, 0.18, POST, x0 + 0.2 + ((x1 - x0 - 0.4) * i) / 4, (B + y - 0.4) / 2, z1 - 0.3);
   const top = [[x0, T + 0.15, z0], [x1, T + 0.15, z0], [x1, B + 0.15, z1], [x0, B + 0.15, z1]], under = top.map(([a, b, c]) => [a, b - 0.15, c]);
   f.quad(ROOF, ...top, [0, 1, 0.1]); f.quad(POST, ...under, [0, -1, -0.1]);
   for (const [i, j, n] of [[0, 1, [0, 0, -1]], [1, 2, [1, 0, 0]], [2, 3, [0, 0, 1]], [3, 0, [-1, 0, 0]]]) f.quad(ROOF, top[i], top[j], under[j], under[i], n);
-  for (const b of BOXES) { // open tipping containers: a rim, and what is in them half way up
+  for (const b of BOXES) { // open tipping containers: filled to just under the rim
     const ring = ringOf(b), g = low(ring), hex = b[5];
     p.prism(ring, g + 0.15, g + 1.5, hex, DARK); f.band(ring, g + 1.45, g + 1.75, 0.08, hex); f.band(ring, g + 0.2, g + 0.35, 0.06, hex);
   }
@@ -49,10 +49,10 @@ function store(f, foot, floor) {
   f.walls(STORE, foot - 0.3, T, PLASTER);
   for (const e of [east, west]) { const [x, z] = at(e, e.len / 2); f.tri(PLASTER, [e.a[0], T, e.a[1]], [e.b[0], T, e.b[1]], [x, R, z], [e.n[0], 0, e.n[1]]); }
   for (const e of [north, south]) {
-    const out = (q, end) => { const s = end ? 0.3 : -0.3; return [q[0] + ((e.b[0] - e.a[0]) / e.len) * s + e.n[0] * 0.35, T - 0.08, q[1] + ((e.b[1] - e.a[1]) / e.len) * s + e.n[1] * 0.35]; };
-    const a = out(e.a, false), b = out(e.b, true), near = (q) => M.reduce((m, v) => (Math.hypot(v[0] - q[0], v[1] - q[2]) < Math.hypot(m[0] - q[0], m[1] - q[2]) ? v : m)), up = ([x, z]) => [x, R + 0.1, z], n = [e.n[0] * 0.27, 1, e.n[1] * 0.27];
-    f.quad(SHEET, a, b, up(near(b)), up(near(a)), n);
-    f.quad(SHEET, a, b, [b[0], T - 0.24, b[2]], [a[0], T - 0.24, a[2]], [e.n[0], 0, e.n[1]]);
+    const a = at(e, -0.3, 0.35), b = at(e, e.len + 0.3, 0.35), up = ([x, z], y) => [x, y, z], n = [e.n[0] * 0.27, 1, e.n[1] * 0.27];
+    const near = (q) => M.reduce((m, v) => (Math.hypot(v[0] - q[0], v[1] - q[1]) < Math.hypot(m[0] - q[0], m[1] - q[1]) ? v : m));
+    f.quad(SHEET, up(a, T - 0.08), up(b, T - 0.08), up(near(b), R + 0.1), up(near(a), R + 0.1), n);
+    f.quad(SHEET, up(a, T - 0.08), up(b, T - 0.08), up(b, T - 0.24), up(a, T - 0.24), [e.n[0], 0, e.n[1]]);
   }
   for (const t of [0.2, 0.5, 0.8]) f.window(...at(south, south.len * t), ...south.n, floor, 2.4, 2.2, { door: true, glass: BOARDS, frame: SHEET, fw: 0.1, out: 0.05, depth: 0.1, planks: true });
 }
