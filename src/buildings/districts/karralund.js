@@ -23,7 +23,7 @@ const cuts = (h, rings) => rings.map((ring) => ({ ring, h, wall: '#e8e7e2', cap:
 
 /** A square bay set on its corner, `r` metres from the middle to each, `h` high under a white tent. */
 const tentBay = (x, z, r, h, ground) => ({ ring: [x, -z + r, x - r, -z, x, -z - r, x + r, -z], h, ground, wall: '#ece7da', cap: '#e4e6e4', tent: { rise: r * 0.9, sheet: '#dfe3e3' }, ...(ground ? {} : { blind: 1 }) });
-const TORP = '#e0dac9', torp = (more) => ({ style: STONE, hall: 2, walls: [TORP], tiles: 1, sheet: '#33404a', cap: '#66736f', shut: 1, ...more }), hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], ...more });
+const TORP = '#e0dac9', torp = (more) => ({ style: STONE, hall: 2, walls: [TORP], tiles: 1, sheet: '#4a545b', cap: '#66736f', shut: 1, ...more }), hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], ...more });
 
 export const LOOKS = {
   // The new quarter south of Bö, after 2010: terraces like white boxes, and blocks between them under dark, blue-grey or planted roofs.
@@ -92,14 +92,14 @@ export const LOOKS = {
   kaRiding: { style: WOOD, walls: ['#7a3529'], roof: 'gabled', pitch: 0.2, sheet: '#d3d5d4' },
   // Stora Torp, 1873: a house of stone in smooth pale plaster under slate, each part with a roof of its own: the middle with its round tower, a pavilion under a
   // cut-off roof, one like a tent, the front in the south, a square tower; a white house of 1987 beside it.
-  kaTorpCastle: torp({ roof: 'hipped', pitch: 0.85, dormers: 1, shut: undefined, towers: [[3099.9, -899.9, 3.5, 'cone', 4.6, 0]] }),
+  kaTorpCastle: torp({ roof: 'hipped', pitch: 1, dormers: 1, shut: undefined, towers: [[3099.9, -899.9, 3.5, 'cone', 4.6, 0]] }),
   kaTorpPavilion: torp({ skirt: [2.9, 4, '#434f55'], dormers: 0 }),
-  kaTorpTent: torp({ roof: 'pyramidal', pitch: 1 }),
-  kaTorpFront: torp({ roof: 'hipped', pitch: 0.9 }),
+  kaTorpTent: torp({ roof: 'pyramidal', pitch: 1.35, steep: 1, dormers: 1 }),
+  kaTorpFront: torp({ skirt: [2.2, 3.8, '#434f55'], dormers: 1 }),
   kaTorpDeck: torp({ roof: 'flat', deck: ['#a9aca4'], sheet: undefined }),
-  kaTorpTower: torp({ hall: 3, roof: 'pyramidal', pitch: 2.4 }),
+  kaTorpTower: torp({ hall: 3, roof: 'pyramidal', pitch: 2.4, steep: 1 }),
   kaTorpLow: { style: STONE, hall: 1, walls: [TORP], roof: 'flat', cap: '#e9e4d6' },
-  kaTorpNew: fresh('#e3e1d8', '#f0eee6', { felt: '#7a7772' }),
+  kaTorpNew: fresh('#e3e1d8', '#f0eee6', { felt: '#74797c' }),
   // The tennis halls: sheet all over, the large one with two ridges.
   // The two halls under one gable each, dark, with solar cells on both southern slopes; those and the darker roofs around: seen.
   kaTennisHall: tennis([[3507.3, 776.4], [3553.9, 762.2], [3551, 749.9], [3503, 764.4]], 9),
@@ -299,7 +299,7 @@ const HOUSES = {
     [3111, 896], [3113, 915],
   ],
   kaTorpNew: [
-    [3135, 904],
+    [3129, 905], [3135, 889], [3139, 903], [3138, 919],
   ],
   kaTennisHall: [
     [3527, 753],

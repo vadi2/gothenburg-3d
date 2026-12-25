@@ -19,6 +19,7 @@ import { placeGardens } from './gardens.js';
 import { placePlanters } from './planters.js';
 import { placePark } from './park.js';
 import { placeThickets } from './thicket.js';
+import { placeCourtPlants } from './court-plants.js';
 import { placeAllotments } from './allotments.js';
 import { placeRocks } from './rocks.js';
 import { layersOf } from '../core/spare-time.js';
@@ -49,7 +50,7 @@ export function* placeRows(ctx) {
   const data = yield* layersOf(ctx, ['landuse', 'roads'], { bedrock: { bedrock: [] }, 'plot-edges': {}, 'garden-paving': { areas: [], paved: [] } });
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
-  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bay: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, koloni: 0, seat: 0, bush: 0, survey: 0 };
+  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bay: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, court: 0, koloni: 0, seat: 0, bush: 0, survey: 0 };
   const e = ctx.buildings.entrances;
   for (let i = 0; i < e.length; i += 2) {
     doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR);
@@ -137,11 +138,13 @@ export function* placeRows(ctx) {
   }
   yield* placePark(data.roads.segments, { free, crowded, add });
   yield* placeThickets({ crowded, add, free: (x, z, room) => free(x, z, room, 0, false, true) });
+  yield* placeCourtPlants(data.landuse.landuse, { free, crowded, along, add, blocked: ctx.blockedAt });
 
   const drives = pavedGardens(data['garden-paving']), lawn = (x, z) => (terrain.pavedAt(x, z) < 0.45 || onGreen(x, z)) && !drives.on(x, z);
   const others = (x, z) => OTHERS.some(([a, c, d, f]) => x > a && x < d && z > c && z < f);
   const plots = yield* placePlots(ctx, data.roads.segments, {
-    crowded, surveyed, add, skip: (x, z) => others(x, z) && !drives.read(x, z) && !(z < OTHERS[0][3] && surveyed(x, z)), // in Högsbo they stay without
+    // In the others' districts: only gardens read off the photos, and in Chalmers and Guldheden those the city surveyed.
+    crowded, surveyed, add, skip: (x, z) => others(x, z) && !drives.read(x, z) && !(z < OTHERS[0][3] && surveyed(x, z)),
     far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true),
   });
   yield* openGates(plots.villas, rows, taken);
