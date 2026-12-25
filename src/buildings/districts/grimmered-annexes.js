@@ -33,7 +33,7 @@ const UNDER_SLOPES = [...[...TILED, ...SLOPING].map(([x, z, fx, fz]) => [x, z, {
 const sloped = (roof) => ({ ...roof, stack: 0, sober: 1, plain: 1, lights: 0 });
 
 /** A paint as extrude.js mutes it on the house itself, which has the colour in `fc` and not in a look. */
-const muted = (c) => { const { h, s, l } = new Color(c).getHSL({}, SRGBColorSpace); return `#${new Color().setHSL(h, Math.min(s, 0.42), Math.min(0.82, Math.max(0.3, l)), SRGBColorSpace).getHexString()}`; };
+export const muted = (c) => { const { h, s, l } = new Color(c).getHSL({}, SRGBColorSpace); return `#${new Color().setHSL(h, Math.min(s, 0.42), Math.min(0.82, Math.max(0.3, l)), SRGBColorSpace).getHexString()}`; };
 /** One look for each paint and brick, `name` and the colour, with the roof `roof`. Houses are built in a worker, which only knows looks that stand here. */
 const inEveryWall = (name, roof) => Object.fromEntries([
   ...PAINTS.map((c) => [name + c, { style: WOOD, walls: [muted(c)], ...roof }]),

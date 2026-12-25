@@ -82,6 +82,7 @@ import * as engelbrektsgatan from './engelbrektsgatan.js';
 import * as hokegardsgatan from './hokegardsgatan.js';
 import * as toltorpTerraces from './toltorp-terraces.js';
 import * as poolRing from './pool-ring.js';
+import * as toltorpSlope from './toltorp-slope.js';
 import * as hotelHeden from './hotel-heden.js';
 import * as skanegatan from './skanegatan.js';
 import * as lorensbergsgatan from './lorensbergsgatan.js';
@@ -90,9 +91,11 @@ import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
+import * as biskopsgarden from './biskopsgarden.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as slattaDamm from './slatta-damm.js';
 import * as gulmarevagen from './gulmarevagen.js';
+import * as slattaDammVillas from './slatta-damm-villas.js';
 import * as nansensgatan from './nansensgatan.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
@@ -137,6 +140,8 @@ import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
 import * as skarLate from './skar-late.js';
+import * as skarShallow from './skar-shallow.js';
+import * as worksRoofs from './works-roofs.js';
 import * as southEdge from './south-edge.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
@@ -155,6 +160,7 @@ import * as skeppsbron from './skeppsbron.js';
 import * as stigberget from './stigberget.js';
 import * as toltorp from './toltorp.js';
 import * as toltorpWest from './toltorp-west.js';
+import * as toltorpWestSlopes from './toltorp-west-slopes.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
 import * as vastraTorpa from './vastra-torpa.js';
@@ -203,6 +209,8 @@ const DISTRICTS = [
   garda,
   graberget,
   grimmered,
+  slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
+  slattaDammVillas, // likewise, and it gives the villas their walls
   grimmeredAnnexes,
   grimmeredSolar,
   gubbero,
@@ -211,6 +219,7 @@ const DISTRICTS = [
   hogsbo,
   hogsbotorp,
   beyondHogsbo,
+  biskopsgarden,
   hogsbohojd,
   torpaHospital,
   vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
@@ -239,7 +248,6 @@ const DISTRICTS = [
   kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, tuve, // with Lundby and Bjurslätt
-  slattaDamm,
   nansensgatan,
   brunnsbo,
   gulmarevagen,
@@ -274,6 +282,7 @@ const DISTRICTS = [
   overas,
   karralund,
   parkgatan,
+  worksRoofs,
   parkingWest,
   molndal,
   porslinsfabriken,
@@ -283,6 +292,7 @@ const DISTRICTS = [
   sandarna,
   skarPairs, // only ridges and sloping ends
   skarLate,
+  skarShallow,
   southEdge,
   skarSouth,
   skar,
@@ -298,8 +308,10 @@ const DISTRICTS = [
   hokegardsgatan,
   toltorpTerraces,
   poolRing,
+  toltorpSlope,
   toltorp,
   toltorpWest,
+  toltorpWestSlopes, // only heights, for villas on slopes
   valhalla,
   parks,
   wieselgren,

@@ -21,6 +21,8 @@ from cemetery_hedges import surveyed
 DISTRICTS = [
     # T55
     "Överås",
+    # T61, all of the district: the part of T60 too
+    "Änggården",
 ]
 TOUCH = 0.15       # m between lines of one stair at most
 NARROW, WIDE = 0.5, 12  # m
