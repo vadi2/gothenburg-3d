@@ -570,7 +570,7 @@ export const extruder = {
         }
       }
 
-      // ---- balconies: stacks of them along the sunny long side of post-war blocks
+      // ---- balconies: stacks of them along the sunny long side of post-war blocks (`balconiesOf` in shops/house.js keeps shops from under them: change both)
       for (const [nth, own] of [look?.balcony].flat().entries()) { // without a look once, with `own` undefined; the first entry is `sunny`
         const r = outer, n = r.length, fh = eaves / floors, sides = nth ? lookSides(outer, own).sides.filter((i) => !next?.[i]) : sunny.sides, every = own?.every ?? (j < 0.5 ? 3 : 4);
         if (sides.length) col.set(look?.rail ?? BALCONY[Math.floor(j3 * BALCONY.length)]); // else it stays the colour of the wall, which the eaves and the attic need

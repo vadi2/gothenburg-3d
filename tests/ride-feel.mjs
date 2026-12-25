@@ -271,6 +271,11 @@ try {
     });
     // Kungstorget's low corner by the moat stops the bike as water does: by the kind that the camera sees past.
     below.corner = await street.evaluate(() => { const { ctx } = window.__game; return [[130, 531], [130, 526]].map(([x, z]) => ctx.blockedAt(x, z)?.kind ?? null); });
+    // The slipway at Lindholmen: its beam is shut, its low edges touch a wheel, the gap in the southern one does not.
+    below.slipway = await street.evaluate(() => {
+      const { ctx } = window.__game, edge = (x, z) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => ctx.postAt(x, z, 0.3, dx, dz));
+      return [!!ctx.blockedAt(-1915.6, 405), edge(-1894.1, 405.7), !ctx.blockedAt(-1904.6, 420.6) && !edge(-1904.6, 420.6)];
+    });
     // Footbridges end on the ground or at another deck of about their height, not in the air above the street they lead to.
     // The ten left are mostly gangways for the ferries and walkways between buildings.
     below.loose = await street.evaluate(() => {
@@ -603,6 +608,7 @@ try {
     check('rides level under bridges', below.rides >= 30 && below.reared <= below.rides * 0.05, `${below.reared} of ${below.rides} rides tilted over 20° and more than the ground`);
     check('road bridges pass over the rails below', below.over.every((y) => y > 5.5), `${below.over.join(', ')} m up`);
     check('drives end in front of the house, not in its wall', below.walled[1] > 1000 && below.walled[0] === 0, `${below.walled[0]} of ${below.walled[1]} drives end in a wall`);
+    check('the slipway: the beam and the low edges are solid, the gap is open', below.slipway.every(Boolean), below.slipway.join(' '));
     check('the low corner by the moat is shut like water, the square beside it open', below.corner[0] === 'water' && below.corner[1] === null, below.corner.join(' '));
     check('no holes in ramps and bridges, and no way off over their edge', below.holes.rides > 5000 && below.holes.shut === 0 && below.holes.edges > 1000 && below.holes.open === 0,
       `${below.holes.shut} of ${below.holes.rides} rides shut ${below.holes.at}, ${below.holes.open} of ${below.holes.edges} edges open`);
