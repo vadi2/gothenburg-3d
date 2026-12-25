@@ -15,6 +15,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js.
  * `blind`: all walls without windows, in the colour of `gable`.
  * `board`: height of the roof edge in metres.
+ * `steep`: 1 where the `pitch` holds however low the walls (else a roof is at most 0.8 times as high as they are).
  * `boxes`: { col, every, sill, to }, two box dormers of sheet for every home of a row, whose `pitch` then holds however low the walls; `to`: only on the slope that faces this way, [east, north].
  * `brick`: laid in brick; with WOOD: dark stained boards without white trim.
  * `cap`: colour of the roof edge, on small houses too.
