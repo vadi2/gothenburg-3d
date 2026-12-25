@@ -154,7 +154,7 @@ function middle(p, f, F) {
 }
 
 /** Balcony bent round a bay of radius r: a slab with an iron railing, over the front third of the circle. */
-function gallery(p, f, { x, z, n }, r, y, deep, hex) {
+export function gallery(p, f, { x, z, n }, r, y, deep, hex) {
   const a0 = Math.atan2(n[1], n[0]), HALF = 1.12, K = 14, V = (i, q) => { const a = a0 - HALF + (2 * HALF * i) / K; return [x + Math.cos(a) * q, z + Math.sin(a) * q]; }, ro = r + deep, ids = Array.from({ length: K + 1 }, (_, i) => i);
   p.prism([...ids.map((i) => V(i, ro)), ...ids.map((i) => V(K - i, r - 0.2))], y - 0.18, y, hex, hex);
   for (const i of [1, 5, 9, 13]) { const a = V(i, r - 0.05), b = V(i, ro - 0.2); p.limb([a[0], y - 0.85, a[1]], [b[0], y - 0.2, b[1]], 0.06, 0.05, IRON, 5); }
