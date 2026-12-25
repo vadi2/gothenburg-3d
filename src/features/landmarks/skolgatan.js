@@ -72,7 +72,7 @@ function bays(p, f, drop) {
   function win(t, s, w) { F.window(t, s, w, 1.45, { ...o, bars: [w > 0.8 ? 1 : 0, 1] }); F.block(t, w + 0.2, s - 0.08, s, 0.07, GROOVE); }
   for (const t of both(2.1)) F.window(t, 2, 0.55, 0.6, { ...o, bars: [0, 0] }); for (const t of both(6.9)) { const y = low(p, e, t, 1.35); F.window(t, y, 1.2, 2.85 - y, { ...o, bars: [1, 1] }); }
   (F.gaps ??= []).push([M, 1.5]); F.keep(M - 0.7, M + 0.7, -9, 2.6); door(p, F, M, 1.15, 2.5, { frame: RED, fw: 0.08, out: 0.02, glass: paint('#6a3a2c', 'wood'), bar: RED });
-  F.lines([0.75, 1.15, 1.55, 1.95, 2.35, 2.75, 3.1], 0.05, GROOVE); ledge(f, e, 3.35, 3.5, 0.05, WALL); skin(p, f, F, { band: 0, eave: 0, joint: null }); F.drain(0.15, -drop, eave - 0.3, PIPE, 0.12);
+  F.lines([0.75, 1.15, 1.55, 1.95, 2.35, 2.75, 3.1], 0.05, GROOVE); ledge(f, e, 3.35, 3.5, 0.05, WALL); skin(p, f, F, { band: 0, joint: null }); F.drain(0.15, -drop, eave - 0.3, PIPE, 0.12);
   back(f, E, [2], [1.1, 4.3, 7], { frame: YARD, bar: RED }); for (const q of [[-556.4, 1197.2], [-557.8, 1191]]) f.chimney(...place(q), eave + 2.2, eave + 4.1, 0.9, 0.7, CHIM);
 }
 

@@ -41,7 +41,7 @@ export function walls(p, f, E, drop, { band, eave, boards, trim, clay, party, st
     if (streets.includes(i)) { ledge(f, e, band - 0.05, band + 0.22, 0.14, trim); ledge(f, e, eave - 0.62, eave - 0.45, 0.08, trim); }
   });
 }
-/** What is only drawn once the windows of a street front are known: joints (none if `joint` is null), boards and foot. */
+/** What is only drawn once the windows of a street front are known: joints of the ground floor (none if `joint` is null) and foot. */
 export function skin(p, f, F, { band, joint = JOINT }) {
   const e = F.e;
   if (joint) F.lines(Array.from({ length: Math.floor((band - 0.4) / 0.42) }, (_, i) => 0.2 + (i + 1) * 0.42), 0.05, joint);

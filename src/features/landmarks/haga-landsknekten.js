@@ -53,7 +53,6 @@ function wood(p, f, drop) {
     // Pilasters over the upper floor, between a ledge and a plain beam under the eaves; on Östra Skansgatan only between groups of two or three windows.
     const list = pil.length ? pil : [3, 6, 9, 11].map((i) => (up[i - 1] + up[i]) / 2);
     for (const t of [0.2, ...list, e.len - 0.2]) { F.keep(t - 0.25, t + 0.25, BAND, y); f.pilaster(e, t, BAND + 0.15, 5.86, 0.3, 0.09, TRIM); }
-
     ledge(f, e, BAND - 0.1, BAND + 0.15, 0.16, TRIM); ledge(f, e, 5.86, y - 0.12, 0.06, TRIM); ledge(f, e, 5.8, 5.88, 0.13, TRIM); foot(p, F); F.drain(e === west ? 0.5 : e.len - 0.5, -drop, y - 0.2, PIPE, 0.14);
   }
   const K = mid(west.a, yardS.a), R1 = mid(south.a, south.b), R0 = mid(party.a, party.b), [[n0, c], [, w1]] = eaves(f, E, [5, 0], y, 0.5, TRIM, 0);

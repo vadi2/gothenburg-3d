@@ -15,7 +15,7 @@ export const C = {
   bronze: '#7fa592', bronzeDark: '#7d9184', glass: '#33424d', cabGlass: '#3d4a55', rim: '#eceeec', spoke: '#d2d6d9', step: '#948e81', water: '#3f6f7c', white: '#eef0ee', steel: '#d6dadd', red: '#c8473c',
 };
 
-// Surface pattern per palette colour, drawn in the fragment shader (0 = plain): brick courses, stone blocks,
+// Surface pattern per palette colour, drawn in the fragment shader (0 = plain paint): brick courses, stone blocks,
 // clay tiles, slate, seamed copper, plaster, planks, patinated bronze, roofing felt, slabs. From 9 up they only matter at night:
 // lit windows, the wheel's running lights, lit water, gilding. 11 also moves: ripples. 13 is free.
 export const KIND = {
@@ -415,13 +415,15 @@ vec3 boarded(vec3 c, vec2 p) {
   float x = lap ? p.y : p.x, wide = lap ? BOARD / BOARDS : 2.0 * BOARD, px = max(fwidth(x), 1e-4), near = 1.0 - smoothstep(0.15, 0.6, px / wide);
   float nth = floor(x / wide), q = (x / wide - nth) * wide, d = min(q, wide - q);
   c *= mix(vec3(1.0), sPhoto.tint, photoOn) * (1.0 + near * 0.1 * (sHash(vec2(nth + 300.0, floor((lap ? p.x : p.y) / 4.7 + 9.0 * sHash(vec2(nth + 300.0, 7.0))) + 60.0)) - 0.5));
-  float shade = lap ? clamp((0.012 - (wide - q)) / px + 0.5, 0.0, 1.0) + 0.35 * near * smoothstep(0.045, 0.0, wide - q)
-    : (clamp((d - 0.024) / px + 0.5, 0.0, 1.0)) * (clamp((0.032 - d) / px + 0.5, 0.0, 1.0) + 0.35 * near * smoothstep(0.06, 0.03, d));
+  float shade = lap ? clamp((0.012 - (wide - q)) / px + 0.5, 0.0, 1.0) + 0.35 * near * (1.0 - smoothstep(0.0, 0.045, wide - q))
+    : (clamp((d - 0.024) / px + 0.5, 0.0, 1.0)) * (clamp((0.032 - d) / px + 0.5, 0.0, 1.0) + 0.35 * near * (1.0 - smoothstep(0.03, 0.06, d)));
   return c * (1.0 - 0.55 * min(shade, 1.0) * near - (1.0 - near) * 0.08);
 }
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
   if ((k > 8 && k < 16) || k == 20) return drawn(c);
+  if (k == 0) // paint, also on things that move or hang in the air: no streaks, no dirt from the ground, and noise by place, not along a round surface
+    return c * (0.94 + 0.12 * sNoise(vec2(vSpot.x + vSpot.z, vSpot.y) * 0.45 + 40.0)) * mix(vec3(1.0), sPhoto.tint, 0.35 * photoOn);
   vec2 p = vSurf;
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
   if (k != 3 && k != 4 && vWall > 0.45 && vWall < 0.65) { // upright walls: rain streaks, and splashed dirt near the ground
@@ -433,9 +435,8 @@ vec3 surface(vec3 c) {
     float near = 1.0 - smoothstep(0.2, 0.6, fwidth(vSpot.y)), course = fract(vSpot.y / 0.62);
     c *= mix(vec3(1.0), vec3(0.5, 0.52, 0.58), mix(0.33, step(course, 0.33), near));
   }
-  if (photoOf(vec3(1.0)) < 0 || photoOn <= 0.0) return drawn(c);
-  if (k == 0) return c * mix(vec3(1.0), sPhoto.tint, 0.35 * photoOn);
   if (k == 7 && vPane > 0.5) return boarded(c, p);
+  if (photoOf(vec3(1.0)) < 0 || photoOn <= 0.0) return drawn(c);
   if (k == 6 || k == 8 || k == 19 || (k == 2 && abs(vPane - 1.0) > 0.5)) return drawn(c) * mix(vec3(1.0), sPhoto.tint, photoOn); // the photo has the grain, not the joints
   vec3 real = c * sPhoto.tint;
   if (k == 1) real *= mix(vec3(1.05, 1.02, 0.99), vec3(0.8, 0.78, 0.81), 0.8 * sNoise(p * vec2(0.4, 0.6) + 20.0) * (0.3 + sNoise(p * vec2(1.5, 3.2) + 5.0))); // batches from different kilns
@@ -509,7 +510,7 @@ float room(vec3 v, vec3 n) {
 // After dark: floodlights at the foot of the walls, lit windows, and lights running round the wheel.
 vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   int k = int(vKind + 0.5);
-  if (k == 0) return vec3(0.0);
+  if (k == 0 || (k == 7 && vPane > 0.5)) return vec3(0.0);
   if (k == 1 && vPane > 6.5) return c * vec3(0.9, 0.6, 0.34) * (0.12 + 0.3 * exp(-max(vSpot.y - 4.0, 0.0) / 4.0)) * uFlood; // kind 225: the art museum's walls, with a little light at the foot
   if (k == 1 && vPane > 5.5) return c * vec3(2.6, 1.5, 0.35) * mix(1.1, 0.5, fract((vSpot.y - 23.3) / 1.067)); // kind 193: its attic, each step lit from its foot
   if (k == 1 && vPane > 3.5) return uFlood * c * vec3(0.9, 0.66, 0.4) * 0.3 * (0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0)) * vWall; // mixed brick: only the light of the street

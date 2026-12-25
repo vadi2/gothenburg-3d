@@ -111,11 +111,7 @@ function wooden(p, f, drop, h) {
     for (const s of [c - 1.1, c + 1.1]) f.window(...P(s, 0), ...street.n, y + 0.45, 0.85, Math.min(1.35, rise(s) - y - 0.9), { frame: WHITE, bar: WHITE, bars: [1, 1], fw: 0.12, out: 0.05, depth: 0.1, lit: 0.42 });
     F.drain(0.3, -drop, y - 0.2, PIPE, 0.14);
   }
-  // The ends: battens up to the roof; the brick school of 1896 stands against the south end of the old one.
-  for (const [e, q, deep] of [[E[1], parts.at(-1), (t) => t], [E.at(-1), parts[0], (t) => parts[0].deep - t]]) {
-    const G = front(f, e), top = H(q.r), roof = (t) => { const d = deep(t); return Math.min(y + k * (d + OUT), y + ((top - y) * (q.deep + 0.4 - d)) / (q.deep + 0.4 - q.r)); };
-    foot(p, G, RUBBLE, base);
-  }
+  for (const e of [E[1], E.at(-1)]) foot(p, front(f, e), RUBBLE, base);
   back(f, E, E.map((_, i) => i).filter((i) => i > 1 && i < E.length - 1 && E[i].len > 3.4), [h.lower[0], h.upper[0]], { frame: WHITE, bar: WHITE });
   for (const s of h.chimneys) { const q = parts.find((r) => s < r.s1), [x, z] = P(s, q.r); f.chimney(x, z, H(q.r) - 0.6, H(q.r) + 1.1, 0.9, 0.7, CHIM); }
 }
