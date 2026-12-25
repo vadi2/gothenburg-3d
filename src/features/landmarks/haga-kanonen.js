@@ -66,7 +66,7 @@ function old(p, f, drop) {
   slab(f, TILE, V(w0, y), V(w1, y), V(R1, H), V(R0, H)); slab(f, TILE, V(w1, y), V(s1, y), V(R1, H)); slab(f, TILE, V(s1, y), V(e1, y), V(R0, H), V(R1, H));
   gable(f, L.boards, e1, w0, y, R0, H, north.n, [east.b, e1], [E[0].a, w0]);
   f.chimney(...place(-505.6, 970.3), H - 0.6, H + 1.5, 1.3, 0.8, CHIM); f.chimney(...place(-505, 965.6), H - 0.6, H + 1.2, 0.8, 0.8, CHIM);
-  f.dormer(...place(-502.9, 968), ...east.n, y + 1.85, 0.9, 0.5, 0.6, DARK, DARK, { rise: 0, frame: DARK, bar: DARK, sill: 0.1, trim: 0.3, bars: [0, 0], lit: 0 });
+  f.dormer(...place(-502.9, 968), ...east.n, y + 1.85, 0.9, 0.5, 1, DARK, DARK, { rise: 0, frame: DARK, bar: DARK, sill: 0.1, trim: 0.3, bars: [0, 0], lit: 0 });
 }
 
 /* ---------- the lower house beside it, 1858 ---------- */
