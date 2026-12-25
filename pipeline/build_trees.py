@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/extract_overture.py data-raw land land_cover land_use
        python3 -I pipeline/build_trees.py data-raw public/data
 
 Writes trees.json and its packed twin trees.bin:
-  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple" (by hand: HORNBEAMS, MAPLES) | "pollard", "low" (ROWS) | "old" (ANCIENT) | "alder" (at the very edge of water: alders(), RIVERSIDE) | "any" (not mapped)
+  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple", "poplar" (by hand: HORNBEAMS, MAPLES, POPLARS) | "pollard", "low" (ROWS) | "old" (ANCIENT) | "alder" (at the very edge of water: alders(), RIVERSIDE) | "any" (not mapped)
   woods: [{r: rings}]               forest and wood, which are only partly mapped tree by tree. After the mapped ones come
                                     those that only satellites have seen (ESA WorldCover 2021, 10 m), see seen_from_space()
 Mapped tree rows become single trees where nobody has drawn those one by one.
@@ -78,6 +78,8 @@ PINES = [(-2849, -347), (-2867, -338), (-2850, -371), (-2843, -363), (-2857, -34
 # above the steps two Japanese maples, a tall one and a low one before it, where the city's aerial photo of 2025 shows round crowns in the line of sight
 HORNBEAMS = [(-958.0, -2713.2), (-947.2, -2721.6), (-937.2, -2729.6), (-968.8, -2727.2), (-957.2, -2734.0)]
 MAPLES = [(-909.6, -2752.0), (-918.5, -2751.0)]
+# Bjurslätts Torg: tall and as narrow as poplars, some 5 m wide, by their shadows in the city's aerial photo of 2025; mapped, but not as what they are
+POPLARS = [(-2394.4, 2484), (-2394.8, 2479.2), (-2392.8, 2473.6), (-2390.4, 2468.8), (-2378.8, 2462.4), (-2367.2, 2464.4), (-2358.8, 2485.6), (-2357.6, 2479.6)]
 # Rows of one shape (y north): Östra Hamngatan's limes, cut back to the same knots (docs/reference/stora-nygatan-ostra-hamngatan.md), and the low, broad
 # trees before the ground floors on both sides of the stops at Kungsportsplatsen
 ROWS = [("pollard", shapely.Polygon([(74, -100), (104, -98), (155, -290), (140, -320), (130, -320)])),
@@ -248,9 +250,9 @@ def main(raw, out):
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.dwithin(shapely.Point(p), 3)]))
     pts += bank; kinds += ["alder"] * len(bank)
 
-    here = shapely.MultiPoint(HORNBEAMS + MAPLES)
+    here = shapely.MultiPoint(HORNBEAMS + MAPLES + POPLARS)
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.dwithin(shapely.Point(p), 3)]))
-    pts += HORNBEAMS + MAPLES; kinds += ["hornbeam"] * len(HORNBEAMS) + ["maple", "lowmaple"]
+    pts += HORNBEAMS + MAPLES + POPLARS; kinds += ["hornbeam"] * len(HORNBEAMS) + ["maple", "lowmaple"] + ["poplar"] * len(POPLARS)
 
     # On these hills the photos show no conifers.
     kinds = ["leafy" if k == "any" and any(h.contains(shapely.Point(p)) for _, h in HILLS) else k for p, k in zip(pts, kinds)]
