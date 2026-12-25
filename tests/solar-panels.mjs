@@ -77,12 +77,12 @@ console.warn = (...a) => said.push(a.join(' '));
 const bald = roofed.filter((b) => { const empty = corner({ ...b, tops: [] }); return b.tops.some((o) => corner({ ...b, tops: [o] }) - empty < 20); }); // each alone: five faces or more
 console.warn = warn;
 check(!said.length && !bald.length, `and each is drawn on its roof ${[...said, ...bald.map(at)].join(' ')}`);
-// A slope has hollows: the steps at a door follow the ground under it, not a line between the corners of the wall, at every house but those that build their own doors (`blind`).
+// A slope has hollows: the steps at a door follow the ground under it, not a line between the corners of the wall, at every house but those that build their own doors (`blind`) or have them where they were surveyed, cut down to the ground (`doors`).
 const steps = (b) => {
   const heightAt = (x, z) => (b.r[0].some((v, i, r) => i % 2 === 0 && Math.hypot(v / 10 - x, -r[i + 1] / 10 - z) < 0.5) ? 0 : -0.4); // deeper down the entrance is sunk instead: tests/doors.mjs
   return extruder.build({ THREE, heightAt, stats: {} }, [b], new Map(), []).doorsteps.length;
 };
-const villas = found.filter((b) => b.c === 'detached' && b.floor === undefined && !LOOKS[b.look]?.blind), stuck = villas.filter((b) => !steps(b));
+const villas = found.filter((b) => b.c === 'detached' && b.floor === undefined && !b.doors && !LOOKS[b.look]?.blind), stuck = villas.filter((b) => !steps(b));
 check(villas.length >= 50 && !stuck.length, `a door over a hollow between two corners gets steps, at ${villas.length - stuck.length} of ${villas.length} villas ${stuck.map(at).join(' ')}`);
 // A house on a hillside: `floor`, from the survey, lifts it out of a hollow of the game's ground and never lowers it.
 const eaves = (floor) => {
