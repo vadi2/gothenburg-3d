@@ -1,4 +1,4 @@
-"""Small green places that the map has wrong or not at all (T46): the entrance park of Slottsskogsvallen, two woods, a gravel pitch and a nursery.
+"""Small green places that the map has wrong or not at all (T46): the entrance park of Slottsskogsvallen, Fjärdingsparken, two woods, a gravel pitch and a nursery.
 
 Usage: python3 -I pipeline/small_parks.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pillow, pyproj, pyshp, scipy, shapely, tifffile)
 Run it after all other scripts that change landuse, roads, trees, cemetery-walls, park-hedges, park-fences or canopy. Running it again changes nothing.
@@ -63,6 +63,7 @@ PATHS = {
     (-16332, -31257, -16613, -31457): [BASIN[8], (-1661.3, 3145.7)],
     (-16598, -30865, -16877, -31069): [BASIN[9], (-1687.7, 3106.9)],
     (-16744, -30608, -16644, -30741): [(-1674.4, 3060.8), BASIN[0]],
+    (-14553, 18648, -13360, 18467): [(-1455.3, -1864.8), (-1443, -1868.7), (-1429, -1870.4), (-1413, -1870.6), (-1398, -1870), (-1386, -1867.6), (-1368, -1863), (-1353, -1858), (-1336, -1846.7)],  # in Fjärdingsparken
     (-16222, -31769, -15669, -30425): None,  # a drive
     (-15439, -30508, -15670, -31037): None,  # across the pads and walls of the yard
     (-15598, -30601, -15470, -30750): [(-1559.8, 3060.1), (-1554.8, 3052.3)],
@@ -87,6 +88,23 @@ GROUND = [
     ("allotments", [(4056, -556), (4076, -544), (4071.5, -537.5), (4053, -550)]),
 ]
 
+# Fjärdingsparken on Hisingen, finished in November 2023: a mown meadow dug out to hold the rain of a cloudburst, with beds round it, and beds in pink gravel
+# south of the path. The fenced rings of the survey (park-fences.json) in RINGS, x0, z0, x1, z1, are beds as well.
+FJARDING = [
+    ("meadow", [(-1445.7, -1892.7), (-1443.3, -1896.3), (-1440, -1899.7), (-1435.3, -1902.7), (-1429.3, -1905.3), (-1423.3, -1906.8), (-1417.3, -1907.5), (-1412, -1906.5), (-1406.7, -1904.1), (-1400, -1900.3), (-1395.3, -1897), (-1392, -1893.7), (-1390, -1890.8), (-1386.7, -1891.7), (-1386, -1886.7), (-1383.7, -1880.7), (-1387, -1880.7), (-1387.7, -1876), (-1390, -1870.1), (-1394.7, -1871.2), (-1400, -1872), (-1410, -1872.8), (-1420, -1873.3), (-1430, -1873.7), (-1436.7, -1873), (-1442.7, -1871.9), (-1445.7, -1876), (-1447.7, -1882), (-1447.3, -1887.3)]),
+    ("gravel", [(-1443.3, -1862.3), (-1437.3, -1860.3), (-1424.7, -1855.7), (-1419.3, -1854.6), (-1412, -1855.9), (-1406.7, -1853.7), (-1406.7, -1850.3), (-1412, -1847), (-1422.7, -1844.3), (-1434.7, -1842.1), (-1444, -1841), (-1446.7, -1838.6), (-1454.7, -1838.3), (-1457.1, -1845), (-1455.7, -1851.7), (-1450.7, -1855), (-1448, -1859)]),
+    ("flowerbed", [(-1458.7, -1907.7), (-1430.7, -1907.2), (-1429.2, -1905.3), (-1435.3, -1902.7), (-1440, -1899.7), (-1443.3, -1896.3), (-1445.7, -1892.7), (-1450, -1893.7), (-1455.7, -1896.3), (-1459, -1900), (-1459.3, -1904.7)]),
+    ("flowerbed", [(-1405.3, -1905.5), (-1386.7, -1905), (-1378.7, -1904.7), (-1377.7, -1902.3), (-1381.3, -1900.7), (-1384.7, -1897.7), (-1386.7, -1893.3), (-1390, -1890.8), (-1392, -1893.7), (-1395.3, -1897), (-1400, -1900.3), (-1406.7, -1904.1)]),
+    ("flowerbed", [(-1366, -1903.3), (-1350.3, -1903), (-1346.4, -1903), (-1346.4, -1888), (-1352.7, -1892), (-1356.7, -1897), (-1362, -1900.7)]),
+    ("flowerbed", [(-1387, -1880.7), (-1383.7, -1880.7), (-1381.3, -1878), (-1376.7, -1874), (-1371.3, -1871.3), (-1365.3, -1869.9), (-1362.8, -1869.3), (-1361.7, -1862.5), (-1367.3, -1864.3), (-1377.3, -1867.7), (-1390, -1870.1), (-1387.7, -1876)]),
+]
+CRUSHED = [("bare", [(1628, -2341), (1650, -2331), (1723, -2305), (1722, -2300), (1776, -2280), (1778, -2275), (1768, -2252), (1675, -2252), (1684, -2280), (1621, -2303), (1616, -2312)])]  # cleared land south of the bridges at Marieholm
+RINGS = (-1450, -1895, -1400, -1838)
+
+
+# The end of the drive to Lilla Änggården, from its yard to where the path crosses: gravel on the photo of 2025, a service road in the map, which is drawn as asphalt.
+# What it is made of farther up cannot be seen under the trees.
+GRAVELLED = (-11704, -33521), (-11543, -33275)
 
 def flat(points):
     return dm([(x, -z) for x, z in points])
@@ -104,9 +122,13 @@ def main(raw="data-raw", data="public/data"):
     layer = load("landuse")
     first = lambda c, x, z: next(o for o in layer["landuse"] if o["c"] == c and outline(o["r"]).contains(shapely.Point(x, -z)))
     basin = first("grass", -1650, 3091)["r"][0]  # what is new lies on top of everything (pack.py): the gravel leaves out the lawn round the basin
-    new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND]
+    new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND, *FJARDING, *CRUSHED]
     ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
-    items = [o for o in layer["landuse"] if o not in ours]
+    in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]
+    rings = [f["p"] for f in load("park-fences")["fences"] if f["p"][:2] == f["p"][-2:] and in_rings(f["p"])]
+    ours += [{"r": [p[:-2]], "c": "flowerbed", "new": 1} for p in rings]
+    earlier = lambda o: o.get("new") and o["c"] == "flowerbed" and in_rings(o["r"][0])  # as the survey had them before
+    items = [o for o in layer["landuse"] if o not in ours and not earlier(o)]
     old = 1 + items.index(first("park", -1560, 3080))  # not at the end, where every pull request meets
     layer["landuse"] = items[:old] + ours + items[old:]
     plots = outline(first("allotments", *PLOTS)["r"])
@@ -121,6 +143,10 @@ def main(raw="data-raw", data="public/data"):
         if key == CUT:
             south = next(i for i in range(0, len(s["p"]), 2) if s["p"][i + 1] < -LANES_END[1] * 10 and s["p"][i] < -15800)
             s = s | {"p": flat([LANES_END]) + s["p"][south:]}
+        if key[:2] == GRAVELLED[0] and s["c"] == "service":
+            at = next(i for i in range(0, len(s["p"]), 2) if tuple(s["p"][i:i + 2]) == GRAVELLED[1])
+            segments.append({"t": s["t"], "c": "track", "p": s["p"][:at + 2], "new": 1})
+            s = s | {"p": s["p"][at:]}
         segments.append(s | {"p": flat(PATHS[key])} if key in PATHS else s)
     ends = [{"t": "road", "c": "footway", "p": flat(p), "s": 1, "new": 1} for p in PAVED]
     layer["segments"] = segments + [s for s in ends if s not in segments]

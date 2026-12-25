@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { readLayer } from './lib/sense.mjs';
 import { landuseMesh } from '../src/core/landuse-mesh.js';
-import { distSqToSegment } from '../src/core/geo.js';
+import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../src/core/geo.js';
 import { footpathColor, PER_METRE } from '../src/core/ribbons.js';
 
 let failed = 0;
@@ -124,8 +124,21 @@ const birches = forest.trees.birch.filter((v, i, l) => i % 2 === 0 && Math.hypot
 check('Birches stand round its basin', birches >= 12, `${birches} of them`);
 const top = (x, z) => { const here = landuse.filter((l) => !['flowerbed', 'dog_park'].includes(l.c) && on(10 * x, -10 * z, l)); return (here.findLast((l) => l.new) ?? here.at(-1))?.c; }; // what is new goes on top (pack.py); a dog park has no ground of its own
 for (const [name, x, z, c] of [['The triangle at Slottsskogsvallen', -1610, 3070, 'gravel'], ['The basin in it', -1650, 3091, 'grass'], ['The pitch beyond the eastern edge', 4304, -290, 'gravel']]) check(`${name}: ${c}`, top(x, z) === c, `${top(x, z)}`);
+// Fjärdingsparken's meadow and beds, with the path between them and not through them (small_parks.py).
+const beds = landuse.filter((l) => l.c === 'flowerbed'), [meadow] = landuse.filter((l) => l.c === 'meadow' && on(-14200, 18980, l));
+check('Fjärdingsparken has its meadow with three islands of plants', !!meadow && [[-14300, 18890], [-14155, 18900], [-14070, 18880]].every(([x, y]) => beds.some((b) => on(x, y, b))), 'landuse.json');
+const steps = (p) => { const at = []; for (let i = 2; i < p.length; i += 2) for (let k = 0, n = Math.ceil(Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / 10); k <= n; k++) at.push([p[i - 2] + ((p[i] - p[i - 2]) * k) / n, p[i - 1] + ((p[i + 1] - p[i - 1]) * k) / n]); return at; }; // one a metre
+const inFjarding = ([x, y]) => x > -14700 && x < -13450 && y > 18380 && y < 19100;
+const ways = readLayer('roads').segments.filter(({ t, p }) => t === 'road' && p.length > 2).flatMap(({ p }) => (p.some((v, i) => i % 2 === 0 && inFjarding([v, p[i + 1]])) ? steps(p).filter(inFjarding) : []));
+const through = ways.filter(([x, y]) => [meadow, ...beds].some((b) => b && on(x, y, b))).length;
+check('No path runs through them', ways.length > 100 && through === 0, `${through} of ${ways.length} m`);
+check('Its path runs along the foot of the meadow', ways.some(([x, y]) => Math.hypot(x + 14130, y - 18706) < 10), 'roads.json');
 const tall = (x, z) => readLayer('canopy').rows[Math.floor((z + 3000) / 10)].h[Math.floor((x + 4200) / 10)] !== '0';
 for (const [name, x, z] of [['by Eklandagatan', 1145, 1555], ['in Sanna', -3930, 2660]]) check(`There is a wood ${name}, with trees`, forest.woods.some((w) => on(10 * x, -10 * z, w)) && tall(x, z), 'trees.json, canopy.json');
+// Trees behind the outlines of the woods, and a grove beside a building site that is not one itself (wood_edges.py).
+const grove = stems.filter(([x, z]) => Math.hypot(x - 1008, z - 1182) < 18).length;
+check('The grove east of Götaplatsen stands', grove >= 15, `${grove} trees`);
+for (const [name, x, z] of [['in the south', 1590.4, 2972.4], ['in the west', -3432.4, 449.6], ['in the east', 2100.4, 862.4]]) check(`A tree stands behind the edge of a wood ${name}`, stems.some(([a, b]) => Math.hypot(a - x, b - z) < 0.2), `${x}, ${z}`);
 // A fence on the line of a park's wall stands on the wall (park_walls.py), not at its foot.
 const spots = readLayer('park-walls').walls.filter((w) => w.f).flatMap(({ p }) => p.flatMap((_, i) => (i % 5 || i + 5 >= p.length ? [] : [[(p[i] + p[i + 5]) / 2, (p[i + 1] + p[i + 6]) / 2]])));
 const alongside = spots.filter(([x, y]) => readLayer('park-fences').fences.some(({ p }) => p.some((_, i) => {
@@ -134,4 +147,16 @@ const alongside = spots.filter(([x, y]) => readLayer('park-fences').fences.some(
   return Math.hypot(p[i] + t * dx - x, p[i + 1] + t * dy - y) < 10;
 })));
 check('No fence stands at the foot of a wall that carries it', spots.length > 0 && !alongside.length, `${alongside.length} of ${spots.length}`);
+// The basins in the wood by Skatås and the pond east of Rosendal (basins.py): water is drawn under the lawns, and lies on the ground as it is.
+const { RIDING_GROUND } = await import('../src/yards/riding-ground.js'), { terrainField } = await import('../src/core/terrain-mesh.js'), { inflate } = await import('../src/core/unpack.js');
+const bin = (name) => { const b = readFileSync(`public/data/${name}.bin`); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const heights = terrainField(JSON.parse(readFileSync('public/data/terrain.json')), await bin('terrain'), await bin('terrain-fine')).heightAt;
+const basins = readLayer('water').water.filter((w) => w.c === 'reflecting_pool' && w.r[0][0] > 40000).map((w) => flatToXZArray(w.r[0]));
+let under = 0, steepest = 0;
+for (const ring of basins) {
+  const { minx, maxx, minz, maxz } = ringBounds(ring), all = [];
+  for (let x = minx; x < maxx; x++) for (let z = minz; z < maxz; z++) if (pointInRing(x, z, ring)) { all.push(heights(x, z)); if (RIDING_GROUND.some(([, r]) => pointInRing(x, z, r.flat()))) under++; }
+  steepest = Math.max(steepest, Math.max(...all) - Math.min(...all));
+}
+check('The basins by Skatås and the pond by Rosendal lie level, and no lawn covers them', basins.length === 6 && !under && steepest < 0.05, `${basins.length}, ${under} m2 covered, ${steepest.toFixed(2)} m`);
 process.exit(failed ? 1 : 0);
