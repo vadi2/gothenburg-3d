@@ -25,8 +25,6 @@ export const LOOKS = {
   rosWestern: flats(['#c9ad74', '#c4a66b'], { brick: 1, balcony: { cols: ['#e2e1db'], every: 3, from: 1, min: 12, to: [0, -1] } }),
   rosRender: flats(['#e5dcc2', '#e3d8bd', '#e7e5dd', '#dccfae'], { balcony: { cols: ['#e2e1db'], every: 3, from: 1, min: 12, to: [0, -1] } }),
   // The slope west of the students: what was built there from 2021 on has only been seen from the air
-  rosGables: { style: LAMELLA, walls: ['#a4583f'], brick: 1, roof: 'gabled', sheet: '#59646e', dormers: 6, balcony: { cols: ['#4d5358'], every: 3, from: 1, min: 14, to: [1, 0] } },
-  rosSheet: { style: LAMELLA, walls: ['#b28f7c'], brick: 1, roof: 'gabled', sheet: '#a3b1bc', balcony: { cols: ['#c9cdcf'], every: 3, from: 1, min: 14 } },
   rosUnfinished: { style: LAMELLA, walls: ['#cdc5b6'], brick: 1, roof: 'flat', balcony: { cols: ['#c9cdcf'], every: 3, from: 1, min: 14 } },
   rosBend: { style: LAMELLA, walls: ['#e4d3a3'], roof: 'gabled', tiles: 1, wings: 1, pitch: 0.3, felt: '#454d55', balcony: { cols: ['#d8d6cd'], every: 3, from: 1, min: 14, to: [1, -1] } },
   rosTerrace: flats(['#e6e3da', '#e2d9c2'], { plain: 1 }),
@@ -48,9 +46,9 @@ const HOUSES = [
   [4220, -769, 'rosStreet1'], [4250, -774, 'rosPipes1'], [4236, -714, 'rosStreet2'], [4213, -713, 'rosPipes2'], [4191, -702, 'rosStudent'], [4248, -658, 'rosStreet3'], [4277, -663, 'rosPipes3'],
   [4197, -642, 'rosStudent'], [4265, -603, 'rosStreet4'], [4235, -598, 'rosStudent'], [4228, -543, 'rosStudent'], [4276, -547, 'rosStreet5'], [4302, -552, 'rosStudent'],
   [4246, -489, 'rosStudent'], [4292, -492, 'rosStreet6'], [4272, -487, 'rosStudent'],
-  [4203, -829, 'rosDark'], [4256, -878, 'rosDark'], [4299, -782, 'rosNursery'],
-  // Built from 2021 on, and two that were not finished in the photo of 2025: their heights are a guess from the house opposite. The two rendered ones under tiles and the bent one are older.
-  [4111, -955, 'rosGables'], [4097, -864, 'rosSheet'], [4098, -805, 'rosSheet'], [4071, -796, 'rosSheet'], [4100, -1012, 'rosUnfinished', 140], [4081, -964, 'rosUnfinished', 140],
+  [4203, -829, 'rosDark'], [4299, -782, 'rosNursery'],
+  // Two that were not finished in the photo of 2025: their heights are a guess from the house opposite; the finished ones are in eastern-edge.js. The two rendered ones under tiles and the bent one are older.
+  [4100, -1012, 'rosUnfinished', 140], [4081, -964, 'rosUnfinished', 140],
   [4142, -784, 'rosRender'], [4171, -754, 'rosRender'], [4183, -893, 'rosBend'],
   // Terraces at Sågmästaregatan, 1954.
   [4368, -642, 'rosTerrace'], [4393, -616, 'rosTerrace'], [4423, -599, 'rosTerrace'], [4453, -584, 'rosTerrace'],

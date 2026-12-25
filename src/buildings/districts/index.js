@@ -10,6 +10,7 @@ import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
 import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
+import * as easternEdge from './eastern-edge.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
@@ -145,6 +146,7 @@ const DISTRICTS = [
   guldheden,
   hogsbo,
   hogsbohojd,
+  easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
   kalltorp,
   karlJohanstorget,
   jattesten,

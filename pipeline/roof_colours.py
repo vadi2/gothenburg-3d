@@ -20,7 +20,9 @@ M_PER_DEG = 111_320.0  # as in build_city.py
 # the 4,262 houses with measured eaves over 8.5 m to the edges in the photo: the first line's northing, the distance between lines, and the height that gives the lean.
 LINE, LINES, FLIGHT = 520, 1060, 1450  # m
 # Houses, by middle_m(), that stand on the far side of a seam that suits their neighbours, or whose outline takes in a white wall or misses the roof there. Looked at in the photo.
-OTHER_STRIP = {(950, -1049), (-219, -1101), (2095, -1008), (2101, -1025), (2460, -1036), (175, -1063), (1072, -2899)}
+OTHER_STRIP = {(950, -1049), (-219, -1101), (2095, -1008), (2101, -1025), (2460, -1036), (175, -1063), (1072, -2899),
+               (4544, 1099), (4012, 1133), (4525, 1255), (4027, 1157), (4488, 1124), (3837, 1141),  # Kålltorp's east
+               (4040, 1270), (4048, 1271), (4032, 1269), (4055, 1272), (4015, 1276), (3992, 1272), (4007, 1274), (4000, 1273)}
 XS, OFFS = np.arange(-4000, 4001, 25), np.arange(-300, 301, 10)  # m: where the seams between the strips are looked for, see strips()
 
 
@@ -170,6 +172,9 @@ def strips(buildings, photo):
     for s in np.unique(seam):
         here, use = seam == s, (seam == s) & (votes != 0)
         out[here] = off[here] >= np.interp(mid[here, 0], XS, seam_line(mid[use, 0], off[use], votes[use]))
+    for i, b in enumerate(buildings):
+        if middle_m(b) in OTHER_STRIP:
+            out[i] = 1 - out[i]
     return out
 
 
@@ -179,8 +184,6 @@ def main(raw, data):
     strip = strips(obj["buildings"], photo)
     roofs = {}
     for i, b in enumerate(obj["buildings"]):
-        if middle_m(b) in OTHER_STRIP:
-            strip[i] = 1 - strip[i]
         col = dominant(roof_pixels(b, photo, strip[i]))
         if col is None:
             continue

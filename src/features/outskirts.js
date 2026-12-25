@@ -320,8 +320,8 @@ async function placeHouses(ctx, { houses, unit, x0, z0, x, z, w, d, angle, tall,
     const px = x0 + x[i] * unit, pz = z0 + z[i] * unit, turn = angle[i] / 256 * Math.PI, long = w[i] * unit, short = d[i] * unit, high = tall[i] / 4;
     // The city itself has some houses beyond its edge, see pipeline/beyond_edge.py. A house that is cut off at the edge keeps its box, which is the rest of it.
     const taken = ([along, across]) => {
-      const u = long * along, v = short * across, c = ctx.blockedAt(px + Math.cos(turn) * u + Math.sin(turn) * v, pz - Math.sin(turn) * u + Math.cos(turn) * v);
-      return c?.kind === 'building' && out((c.minx + c.maxx) / 2, (c.minz + c.maxz) / 2) > 0;
+      const u = long * along, v = short * across, x = px + Math.cos(turn) * u + Math.sin(turn) * v, z = pz - Math.sin(turn) * u + Math.cos(turn) * v, c = ctx.blockedAt(x, z);
+      return ctx.terraceAt?.(x, z) || c?.kind === 'building' && out((c.minx + c.maxx) / 2, (c.minz + c.maxz) / 2) > 0;
     };
     if (out(px, pz) < CITY && TOUCH.some(taken)) continue;
     if (GONE.some(([gx, gz, r]) => Math.hypot(px - gx, pz - gz) < r)) continue;

@@ -65,8 +65,23 @@ Real houses since December 2026 up to just west of Stabbegatan: 570, 544 of them
 - **Östra Torpa, 1958 to 1960** (4330 to 4530, -1860 to -1550): long rows of red brick under tiles, three or four floors, balconies with pale concrete fronts. The windows set back in the roofs are missing.
 - **Västra Torpa runs on** (4080 to 4440, -1910 to -1620): yellow brick in the west, render in the east, as the museum has it. The tones of the render are a guess.
 - **Terraces at Sågmästaregatan, 1954** (4368,-642 to 4453,-584): two floors, tiled gables. **Small houses round Rosendalsgatan, 1952 to 1957** (4340 to 4640, -1000 to -660): upright boards under tiles. Which house has which colour is a guess; the homes of a row share one.
-- **The slope west of the students** (4060 to 4120, -1030 to -780): built from 2021 on. Roofs of grey or dark sheet and red brick at one end are seen from the air; the other walls are a guess. Two houses (4100,-1012; 4081,-964) were not finished in April 2025: their height of 14 m, flat roof and brick are guesses.
-- **Not known:** walls of the villas north of there, white here; of the school, the hall and the shops.
+- **The slope west of the students** (4060 to 4190, -1055 to -780): built from 2021 on. The two houses at (4100,-1012) and (4081,-964) were not finished in April 2025: their height of 14 m, flat roof and brick are guesses.
+
+**Cut into their parts in December 2026** (`pipeline/blocks/eastern_edge.py`, looks in `src/buildings/districts/eastern-edge.js`, x 3740 to 4670). Outlines and eaves come from the roof outlines on the city's base map. Roofs, their colours, solar panels, plant and planted strips were read off the photo of 2025, some seams too, to about a metre.
+- **Fire station on Torpagatan** (3764,-1243): two wings under orange tiles, eaves near 7.8 m, a low hall with nine red skylights in a row, white roofs on the low parts at both sides. The yellow brick is a guess.
+- **Works by the tram depot** (3905,-1628): sheds of red sheet at several heights, dark roofs with coolers in the east.
+- **Branching building** (4045,-1614): the southern end two floors lower, six fields of solar panels.
+- **Curved row and the row with brick at its southern end** (4170,-1038; 4111,-956): each home under a gable of its own, two halves with eaves 2 to 3 m apart.
+- **Houses under pale sheet** (4097,-850) with box dormers; **three slope houses** (3975,-835) with solar panels and striped fronts. The terrace between two of them is no house.
+- **School** (3867,-431), the **long house behind it** with solar panels and a planted strip, **two halls** (4256,-878).
+- **Linked villas** (4430,-773; 4449,-782): 11 gabled houses with low links and garages between them, eaves 3 to 5.4 m. **Home for the old** (4622,-798): three wings with hipped roofs, two bridges.
+- **Parking deck in Torpa** (4575,-1855): two levels a metre or so apart, each entered from the street; eight cars where the photo has some. The heights of its walls are a guess.
+- **Car parks and yards**: 18 more in `pipeline/asphalt_yards.py`, traced on the photo.
+- **Guesses in all of these**: walls, which are seen only from above, number and place of windows and balconies, the height of what stands on the roofs.
+
+**Roofs read off their shaded side.** Fourteen houses here lay on the other side of a seam in the photo than their neighbours, so tiled roofs came out grey: now in `OTHER_STRIP` of `pipeline/roof_colours.py`.
+
+- **Not known:** walls of the villas north of there, white here, and of the shops.
 
 ## The ground
 61% of the ground is green in the photo of 2025. The game had paved most of it round the blocks and much of it between the villas, 10 ha in all, because `build_terrain.py` paves wherever houses stand close. With grass there, the game's own hedges, fences and beds came as well: they are only set where the ground is not paved. Which plot has a hedge and which a fence is a guess; OpenStreetMap knows 101 hedges and 18 fences here that are not used yet.
