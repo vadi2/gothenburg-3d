@@ -1,5 +1,5 @@
 """Two outlines at Eriksberg that hold more than one house, cut along the roofs seen in the city's aerial photos of 2021 and 2025 (CC0), docs/reference/eriksberg.md.
-The roof of the arm lies level with that of the curve, and the front of the tower 5.7 m under its slab, as in the edges of the roofs in the city's base map (CC0). The arm stands on lower ground, so it is higher.
+The roof of the arm lies level with that of the curve, and the front of the tower 5.7 m under its slab, as in the edges of the roofs in the city's base map (CC0). The arm and the front stand on lower ground than what they are measured against, hence their heights.
 The form of the list is told in ../split_blocks.py."""
 
 BLOCKS = [
@@ -12,6 +12,6 @@ BLOCKS = [
     # The tower of two parts: the wide one behind, and the lower one towards the river
     ((-28964, -5298), 8, [
         (31.3, [-28964,-5298,-29019,-5280,-29229,-5200,-29296,-5171,-29261,-5088,-28929,-5212]),
-        (25.6, [-29019,-5280,-29047,-5353,-29258,-5270,-29229,-5200]),
+        (26.5, [-29019,-5280,-29047,-5353,-29258,-5270,-29229,-5200]),
     ]),
 ]
