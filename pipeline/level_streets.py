@@ -5,7 +5,7 @@ Needs: pip install numpy pillow scipy shapely pyproj tifffile. Run it again when
 level_roads.py bends the 16 m grid, which cannot hold a level street beside steep rock, and leaves the ground round bridges alone. Where a
 street still tilts, this puts its carriageway and pavements on a bed that is level across and even along, cut into the hill
 above it and filled up below it. A road under a bridge, in a cutting too narrow for the big grid, gets its measured height,
-and so does any street, cycle path or track where the big grid is metres off (WRONG; BUMP for a cycle path). The streets come first and don't notice the paths. The ground beside it runs back to the old height within a few metres, as a rock cut or a bank.
+and so does any street, cycle path or track where the big grid is metres off (WRONG; BUMP for a cycle path). The heights of streets and tracks come first and don't notice the paths. The ground beside it runs back to the old height within a few metres, as a rock cut or a bank.
 Rock faces that the big grid rounds off (Kvarnberget, Ramberget) get their measured shape, up to the streets beside them.
 So do yards on hillsides where it is metres off, and level ground (squares, pitches) where it has bumps, with the streets and tracks on it.
 
@@ -36,6 +36,7 @@ PATH = 30         # dm, a cycle path whose width is not known
 VERGE = 0.3       # m beside a cycle path that are as level as the path
 ABREAST = 1.0     # m between the edges of a cycle path and of what runs beside it, up to which they lie at the same height
 TOGETHER = 60.0   # how firmly: between them the ground is too coarse for a step
+SMOOTH_PATH = 300.0  # the same for a cycle path as SMOOTH, below: it follows the ground more closely
 SMOOTH = 1500.0   # how even the street is along its length: larger = longer waves are ironed out
 SIDEWAYS = 11.0   # m between streets, or their two halves, that lie at the same height
 MOST = 4.0        # m that a bed may rise or sink, about, from the ground down its middle or from its measured height
@@ -114,19 +115,14 @@ def for_bikes(s):
     return s["t"] == "road" and (s["c"] == "cycleway" or s["c"] == "path" and bool(s.get("w")))
 
 
-def beside_lanes(s):
-    """m of pavement or verge that are as level as the lanes."""
-    return 0.8 if s["c"] in ("motorway", "trunk", "service") else WALK
-
-
 def half_width(s):
-    """m from the middle to where the bed ends, and to where the lanes do: 0 where there are none."""
+    """m from the middle to where the bed ends, with the pavement or verge that is as level as the lanes; and to the edge of the lanes or the track, 0 for a cycle path."""
     if s["t"] == "rail":
-        return 1.6, 0
+        return 1.6, 1.6
     if for_bikes(s):
         return s.get("w", PATH) / 20 + VERGE, 0
     lanes = (s["w"] / 10 if s.get("w") else WIDTH[s["c"]]) / 2
-    return lanes + beside_lanes(s), lanes
+    return lanes + (0.8 if s["c"] in ("motorway", "trunk", "service") else WALK), lanes
 
 
 def outside(line):
@@ -256,7 +252,7 @@ def courts(x, y):
 def crags(head, ground, data, raw, right):
     """How much each point of the fine grid belongs to a rock face that the big grid rounds off, or to one of COURTS, 0..1; how much to a yard that the
     big grid is far off in; how much higher the real ground is there; and in what steps, cm, it is kept.
-    right: the places of streets that get their measured height."""
+    right: the places of streets, tracks and cycle paths that get their measured height."""
     from real_ground import Ground
     fine, meta = head["cell"] / N, json.loads((data / "meta.json").read_text())
     west, south, east, north = meta["extent_m"]
@@ -348,9 +344,10 @@ def beds(data, raw, ground, segments, places, free, ends, solid):
     rows = np.arange(len(tie))
     link = sparse.csr_matrix((np.r_[np.ones(len(tie)), -np.ones(len(tie))], (np.tile(rows, 2), tie.T.ravel())), (len(tie), n))
     hold = 1 + 1e4 * (1 - ask) ** 2  # a place that does not ask stays as it is
-    hold[:fixed] = 1e7
-    A = sparse.diags(hold) + SMOOTH * bend.T @ bend + link.T @ sparse.diags(weight) @ link
-    y, info = linalg.cg(A.tocsr(), hold * y0, x0=y0, rtol=1e-8, maxiter=4000, M=sparse.diags(1 / A.diagonal()))
+    even = sparse.diags(np.where(bike[triples[:, 1]], SMOOTH_PATH, SMOOTH))
+    A = (sparse.diags(hold) + bend.T @ even @ bend + link.T @ sparse.diags(weight) @ link).tocsr()[fixed:]
+    y, rest = y0.copy(), A[:, fixed:]
+    y[fixed:], info = linalg.cg(rest, (hold * y0)[fixed:] - A[:, :fixed] @ y0[:fixed], x0=y0[fixed:], rtol=1e-8, maxiter=4000, M=sparse.diags(1 / rest.diagonal()))
     y = y0 + MOST * np.tanh((y - y0) / MOST)
     print(f"{len(P)} places, {3 * (own > 0).sum() / 1000:.1f} km ask; solver {info}; bed {np.abs(ask * (y - ground(P))).max():.1f} m from the grid at most")
     return ask, y, under
@@ -421,7 +418,7 @@ def main(data, raw):
         w = 1 / (edge + 0.7) ** 3 / (far + 1.5) ** 3
         lanes = np.zeros(len(Q), bool)
         lanes[q[far < drive[j]]] = True
-        w[bike[j] & lanes[q]] *= 0.05  # there the street decides
+        w[bike[j] & lanes[q]] *= 0.05  # there the street or track decides
         np.add.at(total, q, w)
         np.add.at(sum_, q, w * ask[j] * (y[j] - old[q]))
         np.minimum.at(least, q, edge)
