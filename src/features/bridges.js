@@ -46,6 +46,7 @@ import { drawPiers, planPiers } from '../bridges/piers.js';
 import { drawPontoons, planPontoons } from '../bridges/pontoons.js';
 import { drawPlankDecks, drawPlankEdge, planksAt } from '../bridges/plank-shore.js';
 import { BEAM_RING, KERB_ITEMS, boulders, drawSlipway, drawStones, stonesAt } from '../bridges/slipway.js';
+import { HEAPS, drawDeck, drawFields, frihamnenShore } from '../bridges/frihamnen-shore.js';
 import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
 import { freeParts, joinJetties, mix } from '../bridges/jetties.js';
 import { CELL, overHoles } from '../bridges/holes.js';
@@ -188,11 +189,15 @@ export default {
     landSupports(decks.filter((d) => d.land), structure, columns);
     const stones = [], bollards = [], granitePosts = [], tubePosts = [], chains = new Soup(THREE);
     planEdges(shore, segments); planMoat(shore, landuse);
-    for (const e of shore.edges) if (stonesAt(e.mx, e.mz)) e.side = 'stones';
+    for (const e of shore.edges) if (stonesAt(e.mx, e.mz)) e.side = 'stones'; else e.side = frihamnenShore(e.mx, e.mz) ?? e.side;
     const moat = shore.edges.filter((e) => e.side);
     ctx.materials.near('rubble', (x, z) => moat.some((e) => Math.abs(e.mx - x) < 100 && Math.abs(e.mz - z) < 100));
     const quaysFrom = structure.n; // from this quad on it is quays, no bridges
     drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts, stones);
+    const paths = segments.filter((s) => s.t === 'road' && s.p.some((v, i) => i % 2 === 0 && v > -6500 && v < -4700 && s.p[i + 1] > 9700 && s.p[i + 1] < 11300));
+    drawDeck(structure, ground);
+    drawFields(structure, stones, ground, (x, z) => !paths.some(({ p }) => p.some((v, i) => i % 2 === 0 && i + 3 < p.length && distSqToSegment(x, z, v / 10, -p[i + 1] / 10, p[i + 2] / 10, -p[i + 3] / 10) < 2.2)));
+    ctx.posts.push({ kind: 'shore-stones', items: HEAPS.map(([ax, az, bx, bz, r]) => ({ x: ax, z: az, rot: 0, to: [bx - ax, bz - az, r] })), shade: [], parts: ({ to: [x, z, r] }) => [[0, 0, x, z, r]] });
     drawPillars(structure, (x, z) => lowWater(ground(x, z)));
     drawPosts(structure, ground);
     drawPlankDecks(structure, ground);
@@ -363,12 +368,12 @@ const C = {
   ...RAIL_COLOURS, asphalt: '#4b4e53', paving: '#a8a194', cycle: '#5b5e63', red: '#6f4540', plaza: '#b9b0a0', setts: '#968b81', steel: '#3a3530', gap: '#0d0d0d', wood: '#7d7568', plank: '#c1ad8e',
   concrete: '#b4b3ac', pier: '#8b8a83', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', sage: '#717b72', moss: '#5b7353', line: '#d9d9d2', earth: '#566a35',
   pylon: '#a39b91', truss: '#88bbb6', cable: '#d3e4ea', hull: '#efe9da', // the two great bridges (../bridges/great.js)
-  post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', slip: '#84827e', worn: '#8d8a84', rust: '#7a4f3f', shade: '#1b231e', chain: '#26282a', alu: '#a3a5a3', buoy: '#d06e4c', faded: '#d8a48c', rubble: '#6b6258', riprap: '#736e66', turf: '#6d7f43', // along the water (../bridges/edges.js)
+  post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', slip: '#84827e', worn: '#8d8a84', rust: '#7a4f3f', shade: '#1b231e', chain: '#26282a', alu: '#a3a5a3', buoy: '#d06e4c', faded: '#d8a48c', rubble: '#6b6258', riprap: '#736e66', shingle: '#7a7772', turf: '#6d7f43', // along the water (../bridges/edges.js)
 };
 
 // Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
 const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8, EARTH = 9, TOWER = 10;
-const MADE_OF = { asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, rust: PAINT, chain: PAINT, alu: PAINT };
+const MADE_OF = { asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, shingle: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, rust: PAINT, chain: PAINT, alu: PAINT };
 
 // Photographed walls, coping stones, concrete, what the streets are paved with, and the banks (core/materials.js); "sort" in the shader is the place in this list.
 const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts', 'lawn', 'soil', 'rubble'];
@@ -469,7 +474,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
           if (fitted) {
             // Boulders fitted by hand (bridges/moat.js), on a wall or up a slope: until their photo is there, only patches. Moss in the slope.
             sort = 8;
-            float up = 1.0 / sqrt(max(1.0 - n.y * n.y, 0.04));
+            float up = level ? 1.0 : 1.0 / sqrt(max(1.0 - n.y * n.y, 0.04));
             face.y *= up; fx.y *= up; fy.y *= up;
             vec4 grown = textureLod(blotches, vec2(u * 0.09, face.y * 0.13), 0.0);
             diffuseColor.rgb *= (0.7 + 0.6 * grown.x) * (0.85 + 0.3 * tone);
@@ -1289,7 +1294,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
     const k = o ? 1 + e.nx * o.nx + e.nz * o.nz : 0;
     return k > 0.35 ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz];
   };
-  const walled = (e) => e.side !== 'bank' && e.side !== 'stones' && (e.edge === 'parapet' || e.edge === 'quay' || (e.p.quay && e.g <= 4));
+  const walled = (e) => e.side !== 'bank' && e.side !== 'stones' && e.side !== 'wild' && (e.edge === 'parapet' || e.edge === 'quay' || (e.p.quay && e.g <= 4));
   let run = 0;
   for (const [i, e] of all.entries()) {
     if (!e.p.low) continue;
