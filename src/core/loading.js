@@ -14,7 +14,7 @@ const MOST = 400_000;    // ms for one settling, however busy it is: only agains
 const SLICE = 50;        // ms of work between two breaths, so that the bar can move
 const CALM = 20;         // rounds in a row in which nothing happened
 const TIDY = 1500;       // ms for the browser to clear up what loading left behind
-const SCRAP = 16 * 2 ** 20; // bytes: thrown away a few dozen times, these make it do so
+const SCRAP = 16 * 2 ** 20, SCRAPS = 64; // bytes, and how many: these make it do so (16 did not, 32 did)
 const STEP = 0.1;        // s of the game per round: what looks around "twice a second" gets its turn
 
 function createLoading() {
@@ -127,17 +127,17 @@ function createLoading() {
   /**
    * Building the city leaves 150 MB of rubbish. The browser clears it up when it likes, and in the first second of play that made five
    * frames of 0.2 s in a row. So have it done now. `old` tells when: having been here from the start, it goes only with the large clearing up,
-   * not with the small ones that happen all the time. Where one has just been, none comes, and TIDY ends the wait.
+   * not with the small ones that happen all the time. TIDY ends the wait if none comes.
    */
   async function tidy() {
     const from = performance.now();
     clearing.register(old);
     old = null;
+    const scraps = []; // never written to, so they take hardly any real memory. All kept: one thrown away at once goes with a small clearing up, and the large one never comes
     while (!cleared && performance.now() - from < TIDY) {
-      try { state.scrap = new ArrayBuffer(SCRAP); } catch { break; } // never written to, so it takes hardly any real memory. No room even so: go on without
+      if (scraps.length < SCRAPS) try { scraps.push(new ArrayBuffer(SCRAP)); } catch { break; } // no room even so: go on without
       await new Promise((r) => { setTimeout(r, 5); });
     }
-    state.scrap = null;
     return cleared;
   }
 

@@ -74,6 +74,8 @@ if (part !== 2) {
     return { late: [...late], built: Math.round(built.ms), frames: frames.length, middle: frames[frames.length >> 1], longest: frames.at(-3), waiting: ctx.loading.waiting() };
   }, WATCH);
   const files = requests.slice(asked);
+  const tidied = await page.evaluate(() => window.__game.ctx.stats.tidied);
+  check('what building the city left behind was cleared up behind the screen', tidied === true, String(tidied)); // or it stutters in the first seconds
   check(`no file is fetched in the ${WATCH} s after it`, !files.length, files.join(' '));
   check('no mesh is built', !after.late.length, JSON.stringify(after.late));
   check('no building steps are left', after.built < 200 && !after.waiting.length, `${after.built} ms ${after.waiting}`);
