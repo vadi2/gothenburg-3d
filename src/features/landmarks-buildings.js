@@ -3,6 +3,7 @@
 //   { name, at: [x, z] inside the footprint, origin: [x, z], heading, door: [lx, lz], build(p, f, drop, ground, quality),
 //     solids: rings of parts that stand outside the outline and stop the bike, open: true = only the solids stop it, tall: their height in m if no tree crown may grow through them,
 //     unplanted: true = with `open`: still no tree or bush within the outline of the map, for a house that stands out over its ground floor,
+//     hollow: true = a stadium: from afar it is no block (sky-far-city.js),
 //     roofs: { ring, under, top } over a footway the model itself leaves open: no landing starts there and the camera keeps out,
 //     pits: [four corners] of a yard below the smooth ground: the ground is opened there and the model draws what lies in it,
 //     fences: rings that stop the bike but are lower than the crowns of trees,
@@ -43,6 +44,7 @@ export default {
       if (!ring) return; // the data changed: keep whatever stands there now
       if (b.unplanted) (ctx.modelled ??= []).push(taken.get(ring)); // open below, but trees.js plants nothing within the outline
       else if (b.open) (ctx.openSites ??= []).push(taken.get(ring)); // no collider of its own, but no door of a neighbour may open onto it
+      if (b.hollow) taken.get(ring).hollow = true; // sky-far-city.js draws no block for it
       const rings = [ring, ...(b.also ?? []).map(([x, z]) => replace(x, z, { reach: 150 }))], gates = [];
       for (const r of rings) {
         const data = taken.get(r), entry = byBuilding.get(data);

@@ -16,6 +16,7 @@ const WALLS = ['#d8d0bd', '#cfc3a4', '#a5694c', '#c9b48a', '#dcd8ce', '#8f5340',
 const DARK = 0.66;       // walls have windows and roofs their shadows: so much of their colour is left from afar
 const GLOW = 0.8;        // of a lit window
 const AT_ONCE = 60;      // houses per step
+const OPEN = 60;          // dm, the least height of an open landmark that is a house
 
 export default {
   name: 'sky-far-city',
@@ -41,8 +42,10 @@ export default {
       let n = 0, beyond = null;
       (ctx.farHouses ?? Promise.resolve([])).then((houses) => { beyond = houses; }, () => { beyond = []; });
       while (!beyond || ctx.outskirtsBuilding) { waiting(); yield; } // the ground beyond the map comes late
-      // With those that are models of their own: they too are only drawn up to the fog.
-      for (const b of new Set([...ctx.buildings?.data ?? [], ...ctx.modelled ?? [], ...beyond])) {
+      if (!ctx.terrain.beyond) beyond = []; // no ground there: eastern-estates.js builds none of them either
+      // With those that are models of their own: they too are only drawn up to the fog. Of the open ones no decks, no roofs over pumps and no stadiums.
+      const open = (ctx.openSites ?? []).filter((b) => b.h >= OPEN && !b.hollow);
+      for (const b of new Set([...ctx.buildings?.data ?? [], ...ctx.modelled ?? [], ...open, ...beyond])) {
         for (const box of boxes(b)) {
           const key = `${Math.floor(box.x / CELL)},${Math.floor(box.z / CELL)}`, list = tiles.get(key);
           Object.assign(box, look(b, random));

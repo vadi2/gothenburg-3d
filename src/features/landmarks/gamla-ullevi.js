@@ -304,6 +304,6 @@ function office(p, f, drop, ground) {
 }
 
 export default [
-  { name: 'Gamla Ullevi', at: [742, 100], origin: MID, heading: 0, door: [-61.5, 0], open: true, solids: SOLIDS, build: arena },
+  { name: 'Gamla Ullevi', at: [742, 100], origin: MID, heading: 0, door: [-61.5, 0], open: true, hollow: true, solids: SOLIDS, build: arena },
   { name: 'Glass office by Gamla Ullevi', at: [733, 250], origin: HERE, heading: 0, door: [-8.8, -8], open: true, solids: [LEG, GLASSED], build: office },
 ];
