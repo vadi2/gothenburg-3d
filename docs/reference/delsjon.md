@@ -5,7 +5,7 @@ Houses: `pipeline/beyond_edge.py houses|roofs data-raw public/data southeast` (`
 Looks: `src/buildings/districts/delsjon.js`. The strip north of z 200 is in `kalltorp.md` and `torpa.md`.
 
 ## What stands here
-- **The camping ground** (3760 to 3840, z 270 to 455): two rows of cabins under small gables, a third row under nearly flat dark roofs, two long houses with grey roofs, a house with a wing at the south end.
+- **The camping ground** (3760 to 3840, z 270 to 455): two rows of cabins under small gables, a third row under nearly flat dark roofs, two long houses with grey roofs, a house with a wing at the south end. The two white cabins at (3767, 342) belong to a row in `karralund.js`.
 - **Skatås** (3990 to 4280, z 205 to 470): about 40 long wooden huts of one floor, on a wooded slope and round a field, and the large house of the sports centre at (4107, 366).
 - **The riding ground** (4550 to 4640, z 700 to 960): huts and two club houses.
 - **A yard with stores** in the wood (4520 to 4580, z 1000 to 1085), one hall white.
