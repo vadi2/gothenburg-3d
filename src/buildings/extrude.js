@@ -546,7 +546,7 @@ export const extruder = {
           }
           if (look?.casements && !ri && !fire && !blind && !gates.length) {
             const up = (s) => upAt(ax + dx * s, ay + dy * s, 0);
-            dressCasements(t, look.casements, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, mapped, seed, col, cap, up0: up(0), up1: up(1), upm: up(0.5), ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
+            dressCasements(t, look.casements, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, mapped, seed, col, cap, up0: up(0), up1: up(1), upm: up(0.5), ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base, deep: b.porch, solid: ramps });
           }
           if (look?.row && !ri) dressRow(t, look.row, { gates, bays, door, ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, eaves, floors, seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (look?.slab && !ri) {

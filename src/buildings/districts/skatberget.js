@@ -35,6 +35,10 @@ export const LOOKS = {
 
 const ROW = new Set(['workersCream', 'workersPale', 'workersOchre', 'workersThree']); // along Förmansgatan: doors only to the yard
 
+const MANSARD = [-2067, -25], SMALL_GABLE = [-2094, -169];
+const SLIM = 0.85; // m that a porch stands out at the houses close to a street or a path: those along Förmansgatan, and these
+const CLOSE = [[-2022, -122], [-2010, -52], [-2080, -40], [-2082, -146], [-2102, -136], [-2123, -126], [-2041, -14]];
+
 // A point inside each house (metres east and north), its look, its height in metres where the map has none that is measured.
 const HOUSES = [
   [-2021, -233, 'newRed'], [-2039, -250, 'newRed'], [-2049, -271, 'newRed'],
@@ -55,13 +59,17 @@ const HOUSES = [
   [-2055, 29, 'workersGreyFrames'], [-2046, 4, 'ochreBoards'], [-2041, -14, 'ochreBoards'],
 ];
 
+const isIn = (b) => ([x, y]) => inside(b.r[0], x * 10, y * 10);
+
 /** Sets look and height of the houses above. Returns how many were found. */
 export function settle(buildings) {
   const n = settlePostwar(buildings, HOUSES);
   for (const b of buildings) if (LOOKS[b.look]?.casements?.canopy) {
     b.room = 2; // m before a door, for its porch
     if (ROW.has(b.look) && b.r[0].length === 8) b.doors = yardDoors(b.r[0]);
-    if (inside(b.r[0], -20940, -1690)) b.gables = 'D@0:4.4'; // a small gable in the middle, to the street
+    if (ROW.has(b.look) || CLOSE.some(isIn(b))) b.porch = SLIM;
+    if (isIn(b)(MANSARD)) b.doors = [-2078.7, 23.5]; // its other long side stands against a neighbour
+    if (isIn(b)(SMALL_GABLE)) b.gables = 'D@0:4.4'; // a small gable in the middle, to the street
   }
   return n;
 }

@@ -50,12 +50,12 @@ const rings = (lines) => lines.flatMap((line) => line.slice(1).map((b, i) => {
 
 const HILL = [-2216.2, 317.8], onHill = local(HILL);
 const HILL_FENCES = [
-  ['green', [[-2157.5, 307.9], [-2167, 307.7], [-2176, 307.6]]],
+  ['green', [[-2168.2, 307.7], [-2176, 307.6]]],
   ['white', [[-2229.2, 308.2], [-2209.2, 307.9]]],
   ['red', [[-2231.2, 313.4], [-2224.2, 313]]], ['red', [[-2220.2, 312.9], [-2210.6, 312.8]]],
 ].map(([look, line]) => [look, onHill(line)]);
 const PINK = paint('#d3c5c8', 0), PINK_SEAM = paint('#b5a7ab', 0), SASH = paint('#dfdad7', 0), TILES = paint('#a7603f', 'tile'), FELT = paint('#3b3d3f', 'roofing'), STONES = paint('#6f6a5f', 'granite');
-const ANNEX = onHill([[-2218.2, 313.6], [-2214.2, 313.6], [-2214.2, 322], [-2218.2, 322]]), PORCH = onHill([[-2223.7, 311.6], [-2220.6, 311.6], [-2220.6, 314.75], [-2223.7, 314.75]]);
+const ANNEX = onHill([[-2218.2, 313.6], [-2214.2, 313.6], [-2214.2, 322], [-2218.2, 322]]), PORCH = onHill([[-2223.7, 312.3], [-2220.6, 312.3], [-2220.6, 314.75], [-2223.7, 314.75]]);
 
 function pinkHouse(p, f) {
   const [w, e] = [ANNEX[0][0], ANNEX[1][0]], roof = (x) => 31.8 - ((x - w) / (e - w)) * 0.7, low = Math.min(...ANNEX.map((v) => p.ground(...v))) - 0.4;
@@ -132,8 +132,8 @@ function assemblyHouse(p, f) {
   rows(west, [[17.4, 0.9], [16, 0.9], [13.6, 0.9], [11.1, 1.55], [8.6, 0.9], [6.1, 1.55], [3.6, 0.9], [1.6, 0.9]].map(([t, w]) => [t - 0.15, w]));
   rows(east, [1.7, 4.2, 6.7, 9.2, 11.7, 14.2].map((t) => [t, 0.95]));
   for (const [e, n] of [[yardA, 5], [yardB, 2]]) for (const k of [1, 2]) f.row(e, n, FLOOR + k * STOREY + 0.75, 1, 1.6, { ...window, margin: 0.6 });
-  const notice = along(west); // the case with the week's programme, by the corner
-  ledge(f, notice, DOOR, 14.2, 15.7, FLOOR + 0.13, FLOOR + 0.98, 0.14); field(f, notice, PANES, 14.3, 15.6, FLOOR + 0.23, FLOOR + 0.88, 0.16);
+  const notice = along(west), board = p.ground(...at(west, 15, 0.5)) + 0.65; // the case with the week's programme, by the corner
+  ledge(f, notice, DOOR, 14.2, 15.7, board, board + 0.85, 0.14); field(f, notice, PANES, 14.3, 15.6, board + 0.1, board + 0.75, 0.16);
 
   // Sheet: steep to the street, slowly down to the yard; the ends are walls up to the roof.
   const out = (v, e, d = 0.28) => [v[0] + e.n[0] * d, v[1] + e.n[1] * d];
@@ -151,11 +151,11 @@ function assemblyHouse(p, f) {
 
   // The cut corner: a double door under a thin roof, a round window, and above them a narrow bay that ends in an onion of red sheet.
   const P = along(corner), m = corner.len / 2, [dx, dz] = at(corner, m), sheet = FLOOR + STOREY + 0.1, bay = [[m - 1.45, 0.5], [m + 1.45, 0.5], [m + 1.45, -2.6], [m - 1.45, -2.6]].map(([t, d]) => { const q = P(t, 0, d); return [q[0], q[2]]; });
-  const step = Math.max(p.ground(...at(corner, m, 1)), low);
-  f.window(dx, dz, ...corner.n, FLOOR - 0.3, 1.5, 2.25, { frame: LIGHT, fw: 0.1, out: 0.1, depth: 0.2, glass: DOOR, bars: [1, 0], panes: true, door: true });
-  for (let y = FLOOR - 0.33, d = 1.1; y > step + 0.03 && d < 3; y -= 0.16, d += 0.3) p.prism(rect(-1.1, 1.1, 0, d).map(([t, o]) => { const q = P(m + t, 0, o); return [q[0], q[2]]; }), y - 0.6, y, BASE, BASE);
-  ledge(f, P, IRON, m - 1.3, m + 1.3, FLOOR + 2.06, FLOOR + 2.13, 1.1);
-  disc(f, P, LIGHT, m, FLOOR + 2.45, 0.3, 0.03); disc(f, P, FRAME, m, FLOOR + 2.45, 0.23, 0.045); disc(f, P, PANES, m, FLOOR + 2.45, 0.18, 0.06);
+  const step = Math.max(p.ground(...at(corner, m, 0.5)), low) + 0.16; // the door's sill, one step above the pavement
+  f.window(dx, dz, ...corner.n, step, 1.5, 2.6, { frame: LIGHT, fw: 0.1, out: 0.1, depth: 0.2, glass: DOOR, bars: [1, 0], panes: true, door: true });
+  p.prism(rect(-1.1, 1.1, 0, 0.45).map(([t, o]) => { const q = P(m + t, 0, o); return [q[0], q[2]]; }), step - 0.7, step - 0.02, BASE, BASE);
+  ledge(f, P, IRON, m - 1.3, m + 1.3, step + 2.75, step + 2.82, 0.8);
+  disc(f, P, LIGHT, m, step + 3.5, 0.3, 0.03); disc(f, P, FRAME, m, step + 3.5, 0.23, 0.045); disc(f, P, PANES, m, step + 3.5, 0.18, 0.06);
   f.walls(bay, sheet, EAVE + 1.9, PLASTER); f.quad(LIGHT, ...bay.map(([x, z]) => [x, sheet, z]), DOWN);
   const BAY = edges(bay), face = BAY[0];
   for (const y of [sheet + 0.75, sheet + 0.75 + STOREY]) f.window(...at(face, 1.45), ...face.n, y, 1.05, 1.7, window);

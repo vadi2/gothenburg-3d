@@ -119,24 +119,27 @@ function corner(s, deep) {
   };
 }
 
-const MIDDLE = [[-16.3, 0], [16.3, 0], [16.3, -11.5], [-16.3, -11.5]];
+const BOX = [[-16.3, 0], [16.3, 0], [16.3, -11.5], [-16.3, -11.5]], BACK = -1.4; // the roof's; under it the ends of the front stand back, and the balconies there in the recess
+const MIDDLE = [[-16.3, BACK], [-10.4, BACK], [-10.4, 0], [10.4, 0], [10.4, BACK], [16.3, BACK], [16.3, -11.5], [-16.3, -11.5]];
 function middle(p, f) {
-  const sides = edges(MIDDLE), [front, east, north, west] = sides, mid = front.len / 2;
+  const sides = edges(MIDDLE), [left, , front, , right, east, north, west] = sides, mid = front.len / 2;
   for (const e of sides) { field(f, along(e), BRICK, 0, e.len, FOOT, EAVE); bands(f, e); }
   for (const s of [-1, 1]) {
-    for (const [t, w] of [[15.1, 1.5], [9.4, 1.6], [6.3, 1.6], [2.9, 0.9]]) windows(f, front, mid + s * t, w);
-    stack(p, f, front, mid + s * 12.4, [1, 2, 3, 4]);
+    const end = s < 0 ? left : right, E = (x) => (s < 0 ? 16.3 - x : x - 10.4); // metres along that end, x from the middle of the house
+    for (const [t, w] of [[9.4, 1.6], [6.3, 1.6], [2.9, 0.9]]) windows(f, front, mid + s * t, w);
+    windows(f, end, E(15.1), 1.5); stack(p, f, end, E(12.4), [1, 2, 3, 4]);
     for (const [t, w] of [[6.6, 1], [3.4, 1]]) small(f, front, mid + s * t, w);
-    small(f, front, mid + s * 15, 1.4, 0.9, 1.6); f.window(...at(front, mid + s * 12.4), ...front.n, 0.05, 1, 2.3, { ...pane, bars: [0, 1] });
+    small(f, end, E(15), 1.4, 0.9, 1.6); f.window(...at(end, E(12.4)), ...end.n, 0.05, 1, 2.3, { ...pane, bars: [0, 1] });
     f.drain(front, mid + s * 4.5, 0, EAVE, { hex: GUTTER });
+    f.quad(BAND, [s * 10.4, EAVE - 0.16, 0], [s * 16.3, EAVE - 0.16, 0], [s * 16.3, EAVE - 0.16, BACK], [s * 10.4, EAVE - 0.16, BACK], DOWN);
   }
   stack(p, f, front, mid, [1, 2, 3, 4]); door(f, front, mid, 3);
-  for (const e of [east, west]) for (const t of [2.4, 5.8, 9.1]) windows(f, e, t, 1.4);
+  for (const e of [east, west]) for (const t of [1.7, 5, 8.3]) windows(f, e, t, 1.4);
   for (const i of range(9)) windows(f, north, 2 + i * 3.57, i % 3 === 1 ? 0.9 : 1.5);
   // Hipped tiles, the arch in the middle.
   const x = 16.3 + OVER, run = 11.5 / 2 + OVER, top = slope(EAVE, run), z = -11.5 / 2, C = [[-x, EAVE, OVER], [x, EAVE, OVER], [x, EAVE, -11.5 - OVER], [-x, EAVE, -11.5 - OVER]], R = [[-x + run, top, z], [x - run, top, z]];
   f.quad(TILES, C[0], C[1], R[1], R[0], [0, 1, 0.4]); f.quad(TILES, C[2], C[3], R[0], R[1], [0, 1, -0.4]); f.tri(TILES, C[1], C[2], R[1], [0.4, 1, 0]); f.tri(TILES, C[3], C[0], R[0], [-0.4, 1, 0]);
-  for (const e of sides) eave(f, e.a, e.b, e.n);
+  for (const e of edges(BOX)) eave(f, e.a, e.b, e.n);
   vault(f, [0, 5.6, EAVE + 0.35, 2.1], -0.5, z, { base: EAVE });
   f.window(0, -0.5, 0, 1, EAVE + 0.75, 3.4, 0.95, { ...pane, arch: 0.8, bars: [3, 0] });
   for (const cx of [-8.4, -3.7, -2.2, 6.8]) p.block(cx - 0.45, cx + 0.45, top - 0.7, top + 0.7, z - 1, z - 0.2, SHEET);
@@ -169,25 +172,31 @@ function dock(p, f) {
 }
 
 const [WEST, MID, EAST, SIDE] = [[[-2095.5, 489.3], 0], [[-2044, 486.4], 6.35], [[-1994.4, 480], 6.6], [[-2104.74, 428.27], -102.3]];
-/** A place in the world (x, z) in the metres of the middle house. */
-const inMiddle = ([x, z]) => { const [[ox, oz], h] = MID, a = (Math.PI * h) / 180; return [(x - ox) * Math.cos(a) - (z - oz) * Math.sin(a), (x - ox) * Math.sin(a) + (z - oz) * Math.cos(a)]; };
-const YARD = 3.64, WALLS = [[[-2072.9, 487.6], [-2060.4, 486.1]], [[-2028, 482.4], [-2016.9, 481]], [[-2100.4, 461.1], [-2094.7, 462.4]], [[-2094.7, 462.4], [-2094.8, 470.4]], [[-1996.7, 460.9], [-1997.2, 457.1]]];
-const DECKS = [[[-2072.9, 487.5], [-2060.4, 486], [-2061.6, 476], [-2072.9, 474]], [[-2028, 482.3], [-2016.9, 480.9], [-2018, 471.5], [-2029, 472]]];
-/** The closed walls from house to house, and the paved yards behind the two on the quay. */
-function yards(f) {
+/** A place in the world (x, z) in the metres of a house. */
+const inside = ([[ox, oz], h]) => ([x, z]) => { const a = (Math.PI * h) / 180; return [(x - ox) * Math.cos(a) - (z - oz) * Math.sin(a), (x - ox) * Math.sin(a) + (z - oz) * Math.cos(a)]; };
+const inMiddle = inside(MID), YARD = 3.64, WALLS = [[[-2072.9, 487.6], [-2060.4, 486.1]], [[-2028, 482.4], [-2016.9, 481]], [[-2100.4, 461.1], [-2094.7, 462.4]], [[-2094.7, 462.4], [-2094.8, 470.4]], [[-1996.7, 460.9], [-1997.2, 457.1]]];
+const DECKS = [[[-2072.9, 487.5], [-2060.4, 486], [-2061.6, 476], [-2072.9, 476.5]], [[-2028, 482.3], [-2016.9, 480.9], [-2018, 471.5], [-2029, 472]]];
+/** The closed walls from house to house. */
+function walls(f) {
   for (const [a, b] of WALLS.map((w) => w.map(inMiddle))) for (const [c, d] of [[a, b], [b, a]]) {
     const len = Math.hypot(d[0] - c[0], d[1] - c[1]), e = { a: c, b: d, len, n: [-(d[1] - c[1]) / len, (d[0] - c[0]) / len] }, P = along(e);
     field(f, P, BRICK, 0, len, FOOT, YARD + 0.1, 0.17); ledge(f, P, STONE, 0, len, YARD + 0.1, YARD + 0.22, 0.24);
     f.quad(BRICK, P(0, FOOT, 0.17), P(0, FOOT, -0.17), P(0, YARD + 0.1, -0.17), P(0, YARD + 0.1, 0.17), P.u.map((v) => -v));
   }
-  for (const ring of DECKS) { const c = ring.map(inMiddle), m = [0, 1].map((k) => c.reduce((sum, v) => sum + v[k], 0) / 4), P = (k, y) => c.map((v) => [m[0] + (v[0] - m[0]) * k, y, m[1] + (v[1] - m[1]) * k]); f.quad(SLAB, ...P(1, YARD), UP); f.quad(BED, ...P(0.5, YARD + 0.03), UP); }
 }
+
+/** A paved yard with a bed in it, `c` its corners. */
+function yard(f, c) {
+  const m = [0, 1].map((k) => c.reduce((sum, v) => sum + v[k], 0) / 4), P = (k, y) => c.map((v) => [m[0] + (v[0] - m[0]) * k, y, m[1] + (v[1] - m[1]) * k]);
+  f.quad(SLAB, ...P(1, YARD), UP); f.quad(BED, ...P(0.5, YARD + 0.03), UP);
+}
+const [WEST_YARD, EAST_YARD] = [DECKS[0].map(inMiddle), DECKS[1].map(inside(EAST))], deck = (ring) => ({ deck: { ring, y: YARD } });
 
 const house = (name, at, [origin, heading], door, build, more = {}) => ({ name, at, origin, heading, door, build, ...more });
 export default [
   house('The western quay house, Lindholmen', [-2089, 480], WEST, [9.2, 1.5], corner(1, 18.9)),
-  house('The middle quay house, Lindholmen', [-2045, 480], MID, [0, 1.5], (p, f) => { middle(p, f); yards(f); }, { fences: WALLS.map((w) => w.map(inMiddle)).map(([a, b]) => { const n = [-(b[1] - a[1]), b[0] - a[0]].map((v) => (v * 0.2) / Math.hypot(b[0] - a[0], b[1] - a[1])); return [[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]]; }),
+  house('The middle quay house, Lindholmen', [-2045, 480], MID, [0, 1.5], (p, f) => { middle(p, f); walls(f); yard(f, WEST_YARD); }, { ...deck(WEST_YARD), fences: WALLS.map((w) => w.map(inMiddle)).map(([a, b]) => { const n = [-(b[1] - a[1]), b[0] - a[0]].map((v) => (v * 0.2) / Math.hypot(b[0] - a[0], b[1] - a[1])); return [[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]]; }),
     trees: [[-2070.5, 489.3], [-2063, 488.4], [-2025.8, 484], [-2019.4, 483.2]].map((v) => [...inMiddle(v), 0.4]) }),
-  house('The eastern quay house, Lindholmen', [-2001, 472], EAST, [-9.2, 1.5], corner(-1, 19.3)),
+  house('The eastern quay house, Lindholmen', [-2001, 472], EAST, [-9.2, 1.5], (p, f) => { corner(-1, 19.3)(p, f); yard(f, EAST_YARD); }, deck(EAST_YARD)),
   house('The house on the old dry dock, Lindholmen', [-2102, 445], SIDE, [15, 1.5], dock),
 ];

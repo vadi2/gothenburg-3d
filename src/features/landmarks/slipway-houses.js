@@ -9,6 +9,8 @@ import { DOWN, UP, along, field, ledge, range } from './boards.js';
 const BOARDS = paint('#b1b4a8', 0), JOINT = paint('#9da09a', 0), PINK = paint('#c58a90', 0), WHITE = paint('#e4e1d8', 0), ORANGE = paint('#d08f66', 37), LOW = paint('#b9bab6', 0);
 const YELLOW = paint('#a88a5c', 'brick'), FRAME = paint('#4a3b31', 0), GREEN = paint('#8fbfac', 'copper'), TOWER = paint('#bdb9ab', 'step'), FELT = paint('#6b5650', 'roofing'), DARK = paint('#33383b', 0), GLASS = paint('#4b5a60', 'pane');
 const TIMBER = paint('#8f786c', 0), SEAM = paint('#7a655b', 0), TRIM = paint('#6d5b52', 0), SHEET = paint('#c4c9cb', 'copper'), STONE = paint('#8d8a84', 'granite'), FOOT = -1.5;
+/** Whether a window with its sill at y, t metres along a side, looks out over the ground before it. */
+const open = (p, e, t, y) => p.ground(...at(e, t, 0.3)) < y - 0.05;
 const pane = { frame: WHITE, fw: 0.06, out: 0.04, depth: 0.1, lit: 0.5 };
 
 /** A saddle roof along x over [x0, x1, z0, z1] (z0 behind), eaves at y0, ridge at y1, with its edges, undersides and gables. */
@@ -31,7 +33,7 @@ function longHouse(p, f) {
   // The upper floor of boards stands a hand's breadth out over the lower one.
   for (const e of sides) { field(f, along(e), LOW, 0, e.len, FOOT, MID); ledge(f, along(e), BOARDS, -0.15, e.len + 0.15, MID, EAVE, 0.15); }
   const up = (e, t, w = 0.95) => { f.block(...at(e, t, 0.14), ...e.n, w + 0.36, 3.15, 4.65, 0.04, PINK); f.window(...at(e, t), ...e.n, 3.33, w, 1.14, { ...pane, proud: 0.19, bars: [0, 0] }); };
-  const low = (e, t, w = 2.3) => f.window(...at(e, t), ...e.n, 0.75, w, 1.15, { ...pane, bars: [2, 0] });
+  const low = (e, t, w = 2.3) => open(p, e, t, 0.75) && f.window(...at(e, t), ...e.n, 0.75, w, 1.15, { ...pane, bars: [2, 0] });
   const F = (x) => (front.a[0] < front.b[0] ? x + 19.65 : 19.65 - x);
   const row = [-18, -16.7, -15.4, -14.1, -10.4, -9.1, -7.8, -6.5, 3.7, 5, 6.4, 7.7, 8.9, 12, 13.3, 16.5, 17.6, 18.7];
   for (const x of row) up(front, F(x)); for (const x of [-17, -13, -9, -5.4, -1.6]) low(front, F(x));
@@ -67,7 +69,7 @@ function office(p, f) {
   const band = (e, y, n, from, to) => { // one storey's row of windows, close together between two dark lines
     const step = (to - from) / n, P = along(e);
     ledge(f, P, FRAME, from, to, y + 0.83, y + 0.95, 0.09); ledge(f, P, FRAME, from, to, y + 2.52, y + 2.66, 0.14);
-    for (const i of range(n)) f.window(...at(e, from + (i + 0.5) * step), ...e.n, y + 1.02, step - 0.55, 1.42, { frame: FRAME, fw: 0.06, out: 0.03, depth: 0.14, bars: [0, 0], lit: 0.5 });
+    for (const i of range(n)) if (open(p, e, from + (i + 0.5) * step, y + 1.02)) f.window(...at(e, from + (i + 0.5) * step), ...e.n, y + 1.02, step - 0.55, 1.42, { frame: FRAME, fw: 0.06, out: 0.03, depth: 0.14, bars: [0, 0], lit: 0.5 });
   };
   for (const e of sides) field(f, along(e), YELLOW, 0, e.len, FOOT, OFFICE);
   for (const k of range(4)) { band(east, k * floor, 21, 0.4, east.len - 0.4); band(west, k * floor, 21, 0.4, west.len - 0.4); band(south, k * floor, 8, 1.2, south.len - 1.2); band(north, k * floor, 4, 5, 11.5); }
@@ -132,7 +134,7 @@ function manager(p, f) {
 }
 
 export default [
-  { name: 'The long house by the slipway, Lindholmen', at: [-1958, 425], origin: [-1951.9, 424.3], heading: 94.96, door: [4.6, 2.5], build: longHouse },
+  { name: 'The long house by the slipway, Lindholmen', at: [-1958, 425], origin: [-1951.9, 424.3], heading: 94.96, door: [4.6, 2.5], solids: [rect(-0.9, 5.6, 0, 1.55)], build: longHouse },
   { name: 'The yard office on Skateberget, Lindholmen', at: [-2024, 366], origin: [-2015.95, 365.75], heading: 95.05, sea: 15.5, solids: [rect(-20.7, -17.2, -15.3, -12.1)], build: office },
   { name: 'The manager\'s house on Skateberget, Lindholmen', at: [-2022, 431], origin: [-2015.75, 430.8], heading: 87.7, sea: 17.2, build: manager },
 ];

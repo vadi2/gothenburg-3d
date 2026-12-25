@@ -3,7 +3,7 @@
 import { MODERN, PLAIN, F_RAISED, DOOR_SHIFT, HOME } from '../styles.js';
 
 const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT);
-const STEP = '#75695d', EDGE = 0.35, DOOR = [0, 0.95, 1.3], HIGH = 2.1, FRAME = 0.07, TRIM = 0.1, BAR = 0.035; // m: free of windows at a corner; a door by its leaves, and its height; widths of the wood
+const STEP = '#75695d', EDGE = 0.35, DOOR = [0, 0.95, 1.3], HIGH = 2.1, FRAME = 0.07, TRIM = 0.1, BAR = 0.035, TREAD = 0.27; // m: free of windows at a corner; a door by its leaves, and its height; widths of the wood; a step of a porch
 const OUT = { trim: 0.02, frame: 0.04, pane: 0.055, bar: 0.07 }; // m off the boards
 
 /**
@@ -11,8 +11,9 @@ const OUT = { trim: 0.02, frame: 0.04, pane: 0.055, bar: 0.07 }; // m off the bo
  * { frame: colour of the sashes, trim: of the wood round them, or that of the wall, door: colour, leaves: 1 or 2, every: metres from pair to pair, pair: half the way between the two, 0 for single windows,
  *   w, h: size, with w: 0 no windows, sill: metres over the floor, knee: metres of wall above the storeys for the low windows, lift: metres from the ground to the lowest floor, foot: colour of the wall below it,
  *   canopy: colour of the roof of a porch, with steps up to the door }.
+ * `deep`: metres that a porch stands out; `solid` gets the outline [x, z, ...] of each with steps.
  */
-export function dressCasements(t, { frame, trim, door: leaf = '#5a2023', leaves = 2, every = 4.6, pair = 0.68, w = 0.95, h = 1.5, sill = 0.85, knee = 0, lift = 0, foot, canopy }, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, mapped, seed, col, cap, up0, up1, upm, ground }) {
+export function dressCasements(t, { frame, trim, door: leaf = '#5a2023', leaves = 2, every = 4.6, pair = 0.68, w = 0.95, h = 1.5, sill = 0.85, knee = 0, lift = 0, foot, canopy }, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, mapped, seed, col, cap, up0, up1, upm, ground, deep = 1.45, solid }) {
   if (L < 1.6) return;
   const nx = uy, nz = ux, gable = upm - Math.max(up0, up1) > 0.8, fh = (eaves - lift - knee) / floors, wall = '#' + col.getHexString();
   const P = (u, y, out, a = 1, b = 1, l = 2, e = 9) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, a, b, l, e);
@@ -66,17 +67,22 @@ export function dressCasements(t, { frame, trim, door: leaf = '#5a2023', leaves 
       face([-ux, 0, uy], [[u0, y0, o0], [u0, y0, o1], [u0, y1, o1], [u0, y1, o0]]); face([ux, 0, -uy], [[u1, y0, o1], [u1, y0, o0], [u1, y1, o0], [u1, y1, o1]]);
       if (o0) { t.setNormal(-nx, 0, -nz); P(u1, y0, o0); P(u0, y0, o0); P(u0, y1, o0); P(u1, y1, o0); t.quad(); }
     };
-    const R = 0.85, D = 1.45, low = ground(at / L), n = Math.min(9, Math.ceil((y - low) / 0.19)), way = at + R + n * 0.27 < L ? 1 : -1, top = y + 2.4; // m: half the landing, how far it stands out; the steps go down where the wall goes on
+    const R = 0.85, D = deep, low = ground(at / L), top = y + 2.4; // m: half the landing, how far it stands out
+    // The steps go down along the wall, where there is more of it if they fit on neither side; there they are steeper.
+    const need = Math.min(9, Math.ceil((y - low) / 0.19)), way = at + R + need * TREAD < L || at < L / 2 ? 1 : -1, room = (way > 0 ? L - at : at) - R, n = Math.min(need, Math.max(2, Math.floor(room / 0.2)));
+    const tread = Math.min(TREAD, room / n);
     if (n > 1) {
       paint(foot ?? wood); box(at - R, at + R, Math.min(low, 0) - 0.4, y - 0.06, 0, D - 0.06);
       paint(STEP); box(at - R, at + R, y - 0.06, y, 0, D);
       const span = (d0, d1) => (way > 0 ? [at + R + d0, at + R + d1] : [at - R - d1, at - R - d0]);
-      for (let k = 1; k < n; k++) box(...span((k - 1) * 0.27, k * 0.27), low - 0.3, y - (k * (y - low)) / n, 0.1, D - 0.1);
+      for (let k = 1; k < n; k++) box(...span((k - 1) * tread, k * tread), low - 0.3, y - (k * (y - low)) / n, 0.1, D - 0.1);
       paint(wood); box(at - R, at + R, y, y + 0.95, D - 0.05, D); box(at - way * R - 0.025, at - way * R + 0.025, y, y + 0.95, 0.02, D - 0.05);
       // The side of the steps, boarded, with a rail that falls along with them.
-      const [s0, s1] = [at + way * (R + 0.03), at + way * (R + (n - 1) * 0.27)], end = y - ((n - 1) * (y - low)) / n;
+      const [s0, s1] = [at + way * (R + 0.03), at + way * (R + (n - 1) * tread)], end = y - ((n - 1) * (y - low)) / n;
       for (const [o, s] of [[D, 1], [D - 0.05, -1]]) { const q = [[s0, y - 0.3, o], [s1, end - 0.25, o], [s1, end + 0.85, o], [s0, y + 0.95, o]]; face([nx * s, 0, nz * s], way * s > 0 ? q : q.reverse()); }
       box(Math.min(s1, s1 + way * 0.08), Math.max(s1, s1 + way * 0.08), low - 0.3, end + 0.95, D - 0.08, D + 0.01);
+      const far = at + way * (R + (n - 1) * tread);
+      solid?.push([[at - way * R, 0], [far, 0], [far, D], [at - way * R, D]].flatMap(([u, o]) => [ax + ux * u + nx * o, -ay - uy * u + nz * o]));
     }
     paint(wood); for (const s of [-1, 1]) box(at + s * (R - 0.06) - 0.055, at + s * (R - 0.06) + 0.055, n > 1 ? y : low, top, D - 0.12, D - 0.01);
     const r = R + 0.3, d = D + 0.25, y1 = top + 0.55;

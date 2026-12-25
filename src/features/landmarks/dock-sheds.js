@@ -1,7 +1,7 @@
 // The red boat sheds along the old dry dock at Lindholmen: 24 at the foot of the rock on the east side, 14 on the west side, each with a white-edged gable towards the water.
 // Places: the city's base map; roofs: its aerial photo of 2025; fronts: a photo from the west side of the dock (docs/reference/lindholmen-dock-slipway.md).
 import { paint } from '../../core/landmark-kit.js';
-import { edges } from './facade.js';
+import { at, edges } from './facade.js';
 import { DOWN, along, field, range } from './boards.js';
 
 const RED = paint('#8f4a42', 0), SEAM = paint('#7a3f39', 0), WHITE = paint('#e2ded4', 0), DOOR = paint('#40322e', 'wood'), ROOF = paint('#4b4e51', 'roofing');
@@ -9,7 +9,7 @@ const EAVE = 2, RIDGE = 3.05, ORIGIN = [-2096, 369]; // metres above the quay; x
 // Each row: its front along the dock from its first corner to its last, how many sheds, how deep (+ = to the left of that line).
 const ROWS = [
   [[-2086.3, 323.2], [-2089.3, 337.5], 6, 3.25], [[-2090.4, 341.5], [-2092.9, 354.3], 5, 3.25], [[-2095.2, 363.4], [-2097.9, 375.5], 5, 3.4], [[-2099.1, 382.9], [-2103.4, 402.8], 8, 3.2],
-  [[-2133.8, 374.6], [-2136.4, 388.7], 6, -3.75], [[-2139.7, 391], [-2149.4, 408.1], 8, -3.7],
+  [[-2133.8, 374.6], [-2136.4, 388.7], 6, -3.75], ...range(4).map((i) => [...[i, i + 1].map((k) => [-2139.7 - 2.425 * k, 391 + 4.275 * k]), 2, -3.7]), // the last eight in steps up the slope
 ].map(([a, b, n, deep]) => {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], v = [u[1] * deep, -u[0] * deep], o = [a[0] - ORIGIN[0], a[1] - ORIGIN[1]];
   return { n, w: len / n, ring: [[0, 0], [len, 0], [len, 1], [0, 1]].map(([t, d]) => [o[0] + u[0] * t + v[0] * d, o[1] + u[1] * t + v[1] * d]) };
@@ -18,7 +18,7 @@ const middles = ROWS.flatMap(({ n, ring: [a, b, c, d] }) => range(n).map((i) => 
 
 function build(p, f) {
   for (const { n, w, ring } of ROWS) {
-    const [front, end, back, start] = edges(ring), P = along(front), deep = end.len, [cx, cz] = [0, 1].map((k) => (ring[0][k] + ring[2][k]) / 2), y = Math.max(0, p.ground(cx, cz)), eave = y + EAVE, top = y + RIDGE;
+    const [front, end, back, start] = edges(ring), P = along(front), deep = end.len, y = Math.max(0, ([0.1, 0.5, 0.9].reduce((sum, k) => sum + p.ground(...at(front, k * front.len, 0.3)), 0)) / 3), eave = y + EAVE, top = y + RIDGE;
     for (const e of [end, start]) field(f, along(e), RED, 0, deep, -0.8, eave);
     for (const e of [front, back]) field(f, along(e), RED, 0, front.len, -0.8, eave);
     for (const i of range(n)) {
