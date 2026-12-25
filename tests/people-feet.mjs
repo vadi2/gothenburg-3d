@@ -52,18 +52,23 @@ async function faces() {
   if (faceAt(0, 40) !== 480 || faceAt(1, 40) !== 480 + 488) wrong.push('the face stands elsewhere in the row than behind the bones');
   // The models: lids, skin and eyes that have somewhere to go.
   await MeshoptDecoder.ready;
-  for (const { name } of JSON.parse(readFileSync('public/cinematic/people/people.json')).people.filter((p) => p.fine)) {
-    const glb = readFileSync(`public/cinematic/people/${name}.glb`), size = glb.readUInt32LE(12), { meshes, accessors, bufferViews } = JSON.parse(glb.subarray(20, 20 + size));
-    const { attributes } = meshes.find((m) => m.name === 'level0').primitives[0];
-    const read = (key) => {
-      const { bufferView, byteOffset = 0, count } = accessors[attributes[key]], { byteOffset: from = 0, byteLength, byteStride, count: n, mode, filter } = bufferViews[bufferView].extensions.EXT_meshopt_compression, all = new Uint8Array(n * byteStride);
+  const everybody = [['public/cinematic/people', 'level0'], ['public/models/people', 'level1']].flatMap(([dir, nearest]) => JSON.parse(readFileSync(`${dir}/people.json`)).people.map((p) => ({ ...p, file: `${dir}/${p.name}.glb`, nearest })));
+  for (const { file, nearest, fine } of everybody) {
+    const glb = readFileSync(file), size = glb.readUInt32LE(12), { meshes, accessors, bufferViews } = JSON.parse(glb.subarray(20, 20 + size));
+    const { attributes, indices } = meshes.find((m) => m.name === nearest).primitives[0];
+    const read = (accessor, as) => {
+      const { bufferView, byteOffset = 0, count } = accessors[accessor], { byteOffset: from = 0, byteLength, byteStride, count: n, mode, filter } = bufferViews[bufferView].extensions.EXT_meshopt_compression, all = new Uint8Array(n * byteStride);
       MeshoptDecoder.decodeGltfBuffer(all, n, byteStride, glb.subarray(28 + size + from, 28 + size + from + byteLength), mode, filter);
-      return Array.from({ length: count }, (_, i) => new Int8Array(all.buffer, byteOffset + i * byteStride, 4));
+      return Array.from({ length: count }, (_, i) => as(all, byteOffset + i * byteStride, byteStride));
     };
-    if (!('_WAYS' in attributes) || !('_JAW' in attributes)) { wrong.push(`${name}.glb does not say how its face moves`); continue; }
-    const goes = (v) => Math.max(Math.abs(v[0]), Math.abs(v[1]), Math.abs(v[2])) > 5, ways = read('_WAYS').filter(goes);
-    const moving = [1, 2, 3].map((kind) => ways.filter((v) => v[3] === kind).length), jaw = read('_JAW').filter(goes).length;
-    if (Math.min(...moving, jaw) < 100) wrong.push(`${name}.glb: only ${moving} corners of lids, skin and eyes move, ${jaw} with the jaw`);
+    if (!('_WAYS' in attributes) || !('_JAW' in attributes)) { wrong.push(`${file} does not say how its face moves`); continue; }
+    const goes = (v) => Math.max(Math.abs(v[0]), Math.abs(v[1]), Math.abs(v[2])) > 5, corner = (all, at) => new Int8Array(all.buffer, at, 4), every = read(attributes._WAYS, corner), ways = every.filter(goes);
+    const moving = [1, 2, 3].map((kind) => ways.filter((v) => v[3] === kind).length), jaw = read(attributes._JAW, corner).filter(goes).length;
+    if (Math.min(...moving, jaw) < (fine ? 100 : nearest === 'level0' ? 40 : 10)) wrong.push(`${file}: only ${moving} corners of lids, skin and eyes move, ${jaw} with the jaw`);
+    // An eye turns as a whole, and nothing that is not an eye hangs on it.
+    const index = read(indices, (all, at, wide) => (wide > 2 ? new Uint32Array(all.buffer, at, 1) : new Uint16Array(all.buffer, at, 1))[0]);
+    const torn = index.filter((_, i) => i % 3 === 0 && new Set([0, 1, 2].map((k) => every[index[i + k]][3] === 3)).size > 1).length;
+    if (torn) wrong.push(`${file}: ${torn} triangles belong half to an eye`);
   }
   return wrong;
 }
@@ -74,17 +79,20 @@ let city, exit = 0;
 try {
   city = await cityPage();
   const { page } = city, places = [];
-  // Everybody who is drawn, as [x, y, z, how they sit (0: not)]: the built figures, and near the camera the photographed people.
+  // Everybody who is drawn, as [x, y, z, how they sit (0: not, 5: on a chair, 7: on a bench), from photos?]: the built figures, and near the camera the photographed people.
   await page.evaluate(() => {
     window.__everybody = () => {
       const { ctx } = window.__game, all = [], seats = ctx.crowd.groups.filter((g) => g.mode === 'sit' && g.up < 0.5);
+      // Where exactly those on benches sit: others walk past right beside them, on ground a little lower.
+      const onBench = seats.filter((g) => g.bench).flatMap((g) => ctx.crowd.placesOf(g));
+      const sitsAt = (x, z) => (onBench.some(([bx, bz]) => Math.hypot(bx - x, bz - z) < 0.02) ? 7 : seats.some((g) => !g.bench && Math.hypot(g.x - x, g.z - z) < 1.6) ? 5 : 0);
       for (const layer of ['people-close', 'people-near', 'people-far', 'people-scanned']) {
         const m = ctx.scene.getObjectByName(layer), a = m.instanceMatrix.array, pose = m.geometry?.attributes.aAnim.array;
         for (let i = 0; i < m.count; i++) {
           const [x, y, z] = a.slice(i * 16 + 12, i * 16 + 15);
-          // The photographed ones do not tell: whoever is in the place of a group that sits.
-          const sits = pose ? (pose[i * 4 + 2] > 2.9 ? pose[i * 4 + 2] : 0) : seats.some((g) => Math.hypot((g.bench?.x ?? g.x) - x, (g.bench?.z ?? g.z) - z) < (g.bench ? 0.8 : 1.6)) ? 5 : 0;
-          all.push([x, y, z, sits]);
+          // The photographed ones do not tell: whoever is in the place of somebody who sits.
+          const sits = pose ? (pose[i * 4 + 2] > 2.9 ? pose[i * 4 + 2] : 0) : sitsAt(x, z);
+          all.push([x, y, z, sits, !pose]);
         }
       }
       return all;
@@ -210,14 +218,26 @@ try {
       const ax = Math.cos(q.rot) * 0.7, az = -Math.sin(q.rot) * 0.7;
       return [Math.round(q.x), Math.round(q.z), +(ctx.heightAt(q.x + ax, q.z + az) - ctx.heightAt(q.x - ax, q.z - az) - 1.4 * (q.roll || 0)).toFixed(2)];
     }).filter((q) => Math.abs(q[2]) > 0.2);
-    const sitting = ctx.crowd.groups.filter((g) => g.bench && !g.up);
-    for (const [px, py, pz, sits] of window.__everybody()) {
-      const g = sits > 4.9 && sitting.find((s) => Math.hypot(s.bench.x - px, s.bench.z - pz) < 0.8);
-      if (!g) continue;
-      const b = g.bench, seat = b.y + (b.roll || 0) * ((px - b.x) * Math.cos(b.rot) - (pz - b.z) * Math.sin(b.rot)); // a bench on a slope leans with it
-      if (Math.abs(py - seat) > 0.02) apart.push([Math.round(px), Math.round(pz), +(py - seat).toFixed(2)]);
+    let photographed = 0;
+    for (let i = 0; i < 300 || (!photographed && i < 3000); i++) { // ten seconds: people come and go
+      if (i && i % 300 === 0) { // nobody photographed on a bench: others sit there when you come back
+        for (const [x, z] of [[0, 2000], [x0, z0]]) { land(x, z); for (let k = 0; k < 90; k++) ctx._update(1 / 30); }
+      }
+      ctx._update(1 / 30);
+      if (i % 10) continue;
+      const sitting = ctx.crowd.groups.filter((g) => g.bench && !g.up);
+      for (const [px, py, pz, sits, photo] of window.__everybody()) {
+        const g = sits === 7 && sitting.find((s) => Math.hypot(s.bench.x - px, s.bench.z - pz) < 0.8);
+        if (!g) continue;
+        if (photo) photographed++;
+        const b = g.bench, seat = b.y + (b.roll || 0) * ((px - b.x) * Math.cos(b.rot) - (pz - b.z) * Math.sin(b.rot)); // a bench on a slope leans with it
+        if (!(Math.abs(py - seat) <= 0.02)) apart.push([Math.round(px), Math.round(pz), +(py - seat).toFixed(2)]);
+      }
     }
-    return { all: all.length, sitting: sitting.length, sunk, apart, slanted };
+    const sitting = ctx.crowd.groups.filter((g) => g.bench && !g.up);
+    // Every bench in the city says how high it is and how it leans, or whoever sits there is nowhere to be seen.
+    const vague = ctx.posts.find((l) => l.kind === 'bench').items.filter((q) => !Number.isFinite(q.y + q.roll)).map((q) => [Math.round(q.x), Math.round(q.z)]);
+    return { all: all.length, sitting: sitting.length, vague, photographed, sunk, apart, slanted };
   }, [OFF, ...BENCHES]);
   const errors = await city.errors();
   const failures = errors.map((e) => `error: ${e}`);
@@ -232,6 +252,8 @@ try {
   const floating = places.flatMap((p) => p.floating);
   if (floating.length) failures.push(`prams or suitcases off the ground: [x, z, ground above wheels (m)] ${JSON.stringify(floating.slice(0, 8))}`);
   if (benches.all < 5 || !benches.sitting) failures.push(`only ${benches.all} benches to measure, ${benches.sitting} in use`);
+  if (benches.vague.length) failures.push(`${benches.vague.length} benches without a height or a lean: [x, z] ${JSON.stringify(benches.vague.slice(0, 8))}`);
+  if (!benches.photographed) failures.push('no photographed people on the benches to measure');
   if (benches.sunk.length) failures.push(`${benches.sunk.length} of ${benches.all} benches stand in the ground: [x, z, how deep (m)] ${JSON.stringify(benches.sunk.slice(0, 8))}`);
   if (benches.slanted.length) failures.push(`${benches.slanted.length} benches do not lie along the slope they stand on: [x, z, one end higher above the ground than the other (m)] ${JSON.stringify(benches.slanted.slice(0, 8))}`);
   if (benches.apart.length) failures.push(`sitting above or below their bench: [x, z, how much higher (m)] ${JSON.stringify(benches.apart.slice(0, 8))}`);

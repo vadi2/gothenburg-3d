@@ -2,14 +2,17 @@
 // The models live in src/features/landmarks/*.js, each file exporting a list of
 //   { name, at: [x, z] inside the footprint, origin: [x, z], heading, door: [lx, lz], build(p, f, drop, ground, quality),
 //     solids: rings of parts that stand outside the outline and stop the bike, open: true = only the solids stop it, tall: their height in m if no tree crown may grow through them,
+//     fences: rings that stop the bike but are lower than the crowns of trees,
 //     gates: false = no gateway where a street goes straight through the outline (landmarks/gateways.js),
 //     trees: [[x, z, size]], hedges: rows as in ctx.hedges (yards.js), both local: the plants of its garden,
+//     shops: where the game may open shops, see counter() in landmarks/haga-dragonen.js: the model draws windows and doors, shops.js the signs, awnings and wares,
 //     deck: { ring, y } = a terrace at local height y that bikes and people use, where the ground is lower,
 //     keep: height in dm = the outline stays in the list of buildings, for its shops and passages, and only is not extruded }
 // Local frame: metres, +x along `heading` (degrees counter-clockwise from east), +z out of the main front, y = 0 at the door.
 // A worker shapes the models (core/worker-landmarks.js), two seconds of work, while the main thread goes on with the rest of the city.
 // landmarks-ready.js waits for them before the first feature that looks where their steps are.
 import { createSites } from '../core/landmark-kit.js';
+import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { heightField } from '../core/height-field.js';
 import { gateBlocks, gatesOf } from '../landmarks/gateways.js';
@@ -51,17 +54,23 @@ export default {
         ctx.addCollider(Float64Array.from(xz), 'landmark');
         if (b.open || b.tall) (ctx.treeWalls ??= []).push({ r: [xz.map((v, k) => (k % 2 ? -v : v) * 10)], h: b.tall * 10 || taken.get(ring).h }); // trees.js: no crown grows through them
       }
+      for (const r of b.fences ?? []) ctx.addCollider(Float64Array.from(r.flatMap((v) => world(...v))), 'landmark');
       for (const [a, c, s] of b.trees ?? []) (ctx.gardenTrees ??= []).push([...world(a, c), s]); // trees.js plants them
       for (const h of b.hedges ?? []) { const [hx, hz] = world(h.x, h.z); (ctx.gardenHedges ??= []).push({ ...h, x: hx, z: hz, rot: h.rot + rot, ...(h.top === undefined ? {} : { top: level + h.top }) }); } // yards.js does
+      for (const { at, out, eave, head, ...s } of b.shops ?? []) { // shops.js opens them
+        const [sx, sz] = world(...at), [ex, ez] = world(at[0] + out[0], at[1] + out[1]);
+        (ctx.modelShops ??= []).push({ ...s, x: sx, z: sz, nx: ex - sx, nz: ez - sz, eave: level + eave, head: level + head });
+      }
       if (b.deck) decks.push({ ring: b.deck.ring.flatMap((v) => world(...v)), y: level + b.deck.y });
       const cos = Math.cos(rot), sin = Math.sin(rot), local = (wx, wz) => [(wx - x) * cos - (wz - z) * sin, (wx - x) * sin + (wz - z) * cos];
       const blocks = gates.flatMap((g) => gateBlocks(resample(g.p, 2), g.r, g.h, g.outline, (wx, wz) => bare(wx, wz) - level, local));
       jobs.push({ i, x, z, rot, ring, level, blocks });
     });
 
-    for (const d of decks) d.box = ringBounds(d.ring);
+    const deckGrid = new Grid(40);
+    for (const d of decks) { const b = d.box = ringBounds(d.ring); deckGrid.insert(d, b.minx, b.minz, b.maxx, b.maxz); }
     const deckOn = (x, z) => {
-      for (const d of decks) { const b = d.box; if (x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, d.ring)) return d; }
+      for (const d of deckGrid.at(x, z)) { const b = d.box; if (x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, d.ring)) return d; }
       return null;
     };
     ctx.terraceAt = (x, z) => !!deckOn(x, z); // stone: nothing grows here

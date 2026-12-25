@@ -38,5 +38,41 @@ for (const [name, spec] of Object.entries(ALL)) {
     check(`${id} triangles`, triangles <= BUDGET[detail], `${triangles}, at most ${BUDGET[detail]}`);
   }
 }
+
+// The shapes as the game gets them (traffic/car-shapes.js): the same from the worker, and also when it breaks off, falls silent or never starts.
+const JOBS = [['v60', 1], ['tourer', 0], ['lorry', 2], ['hatch', 2], ['taxi', 2]].map(([name, detail]) => ({ name, detail }));
+const right = JOBS.map(({ name, detail }) => finish(buildCar(THREE, ALL[name], detail)));
+const same = (a, b) => (!a && !b) || (a.index.array.constructor === b.index.array.constructor && a.index.array.every((v, i) => v === b.index.array[i]) && a.index.count === b.index.count
+  && Object.keys(b.attributes).join() === Object.keys(a.attributes).join() && Object.entries(b.attributes).every(([k, { array, itemSize }]) => a.attributes[k].itemSize === itemSize && a.attributes[k].array.length === array.length && array.every((v, i) => v === a.attributes[k].array[i])));
+let page = null; // the worker's own code runs here: what it posts goes to whoever listens
+const sent = new Set(); // what arrived from it: a shape that the page made itself looks the same
+globalThis.self = { postMessage: (data, moved) => page(structuredClone(data, { transfer: moved })) };
+await import('../src/core/worker-cars.js');
+const works = (most) => class { constructor() { page = (data) => { if (most-- > 0) setTimeout(() => { sent.add(data.body.attributes.position.array); this.onmessage({ data }); }); }; } terminate() { ended++; } postMessage(data) { self.onmessage({ data }); this.sent?.(); } };
+let ended = 0, clock = 0, said = [];
+const { warn } = console, { now } = performance;
+for (const [name, Fake, words, theirs] of [
+  ['from the worker', works(Infinity), 0, JOBS.length],
+  ['when it breaks off after two', class extends works(2) { sent() { setTimeout(() => this.onerror({ message: 'broken on purpose' }), 20); } }, 1, 2],
+  ['when it falls silent after two', class extends works(2) { sent() { setTimeout(() => { clock = 40_000; }, 20); } }, 1, 2],
+  ['without a worker', class { constructor() { throw new Error('none here'); } }, 1, 0],
+]) {
+  globalThis.Worker = Fake; ended = 0; clock = 0; said = [];
+  console.warn = (text) => said.push(text);
+  performance.now = () => now.call(performance) + clock;
+  const { carShapes } = await import(`../src/traffic/car-shapes.js?${name}`), shape = carShapes(JOBS), got = [];
+  for (const { name: car, detail } of JOBS) {
+    const steps = shape(car, detail);
+    let step;
+    while (!(step = steps.next()).done) await new Promise((r) => { setTimeout(r, 1); });
+    got.push(step.value);
+  }
+  console.warn = warn; performance.now = now;
+  check(`the same shapes ${name}`, got.every((g, i) => same(g.body, right[i].body) && same(g.glass, right[i].glass)) && got[2].glass);
+  const used = got.filter((g) => sent.has(g.body.attributes.position.array)).length;
+  check(`${name}: uses what the worker made`, used === theirs, `${used} of ${theirs}`);
+  check(`${name}: said once if something went wrong`, said.length === words, said.join());
+  check(`${name}: the worker has ended`, ended === (name === 'without a worker' ? 0 : 1), ended);
+}
 console.log(failed ? `${failed} failed` : `ok, ${Object.keys(ALL).length} cars at 3 levels`);
 process.exit(failed ? 1 : 0);

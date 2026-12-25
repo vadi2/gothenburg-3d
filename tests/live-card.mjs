@@ -298,7 +298,7 @@ async function pins() {
   await page.evaluate(() => { Object.assign(window.__game.ctx.fly, { dist: 650 }); window.__game.ctx.mode = 'fly'; });
   await played(page, 1);
   check('back in the air: pins again', await page.locator('#change-pins .note').isVisible() && await onScreen.count() > 0);
-  await page.locator('#change-pins .note button').click();
+  await page.locator('#change-pins .note button:last-child').click();
   await page.evaluate(() => new Promise(requestAnimationFrame));
   check('hidden for good', !(await page.locator('#change-pins').count()) && await page.evaluate(() => !!localStorage.getItem('gothenburg3d.hiddenPins')));
   await page.context().close();
@@ -344,6 +344,70 @@ async function pins() {
   await both.page.waitForTimeout(300);
   same('and the pins go on without the card', both.asked.filter((u) => u.startsWith(API)).length, 2);
   await both.page.context().close();
+
+  // The only pin lies behind the card: nobody can see it, so the line does not say "here", and its button leads there.
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const { page: hid, errors: wrong } = await visit({ saves: { ...copy, updates: [placed(17, 'Behind', 40, 0, 0), placed(16, 'Far away', 45, 4000, 0)], at: now }, closed: [], only: 'roads,live-card,change-pins', reducedMotion });
+    await hid.waitForSelector('#change-pins .note', { state: 'visible' });
+    await hid.waitForSelector('#live-card li', { state: 'visible' });
+    await hid.evaluate(() => { // seen from straight above, with the pin under the middle of the card
+      const { fly, camera } = window.__game.ctx, r = document.querySelector('#live-card').getBoundingClientRect();
+      const metres = 2 * 650 * Math.tan(camera.fov * Math.PI / 360) / innerHeight;
+      Object.assign(fly, { dist: 650, yaw: 0, pitch: 1.55, still: true });
+      fly.target.set((innerWidth / 2 - r.left - r.width / 2) * metres, 0, (innerHeight / 2 - r.top - r.height / 2) * metres);
+    });
+    await played(hid, 1);
+    const line = () => hid.locator('#change-pins .note span').textContent(), toNearest = hid.locator('#change-pins .go'), pin = hid.locator('#change-pins .pin[title=Behind]');
+    same('a pin behind the card is not "here"', [await line(), await toNearest.isVisible()], ['2 places changed in the last hour', true]);
+    await toNearest.focus();
+    await hid.keyboard.press('Enter');
+    if (reducedMotion === 'reduce') { await played(hid, 0.1); check('without motion at once', await hid.evaluate(() => Math.hypot(window.__game.ctx.fly.target.x, window.__game.ctx.fly.target.z) < 0.01)); }
+    await played(hid, 3);
+    const { x, y } = await pin.boundingBox();
+    check('its button leads to the nearest one, clear of the card', Math.hypot(x + 17 - 640, y + 17 - 360) < 40, JSON.stringify([x, y]));
+    same('then it is here, the keyboard is on it, and nobody has landed', [await line(), await toNearest.isVisible(), await pin.evaluate((b) => b === document.activeElement), await mode(hid)], ['1 place here changed in the last hour', false, true, 'fly']);
+    const x0 = () => hid.evaluate(() => window.__game.ctx.fly.target.x);
+    if (reducedMotion !== 'reduce') {
+      const press = (type, code) => hid.evaluate(([t, c]) => { dispatchEvent(new KeyboardEvent(t, { code: c })); }, [type, code]);
+      for (const [code, stops] of [['KeyD', true], ['ShiftLeft', false]]) {
+        await hid.evaluate(() => { window.__game.ctx.fly.target.set(900, 0, 0); });
+        await played(hid, 1);
+        await hid.evaluate((c) => { document.querySelector('#change-pins .go').click(); dispatchEvent(new KeyboardEvent('keydown', { code: c })); }, code);
+        await played(hid, 0.3);
+        await press('keyup', code);
+        const then = await x0();
+        await played(hid, 3);
+        const later = await x0();
+        check(stops ? 'whoever steers takes over' : 'another key does not stop it', stops ? then > 899 && Math.abs(later - then) < 1 : Math.abs(later) < 10, JSON.stringify([then, later]));
+      }
+    }
+    await hid.evaluate(() => { // the card over the very middle, as on a phone held sideways
+      Object.assign(document.querySelector('#live-card').style, { right: 'calc(50% - 178px)', bottom: 'calc(50% - 140px)' });
+      window.__game.ctx.fly.target.set(0, 0, 0);
+    });
+    await played(hid, 1);
+    same('no button that would do nothing', [await line(), await toNearest.isVisible()], ['2 places changed in the last hour', false]);
+    await hid.evaluate(() => { document.querySelector('#live-card').removeAttribute('style'); });
+    const under = await hid.evaluate(() => { // the HUD's own card lets clicks through
+      const { fly, camera } = window.__game.ctx, r = document.querySelector('#hud-card').getBoundingClientRect(), metres = 2 * 650 * Math.tan(camera.fov * Math.PI / 360) / innerHeight;
+      fly.target.set((innerWidth / 2 - r.left - r.width / 2) * metres, 0, (innerHeight / 2 - r.top - r.height / 2) * metres);
+      return r.width;
+    });
+    await played(hid, 1);
+    same('nor is one behind the card of the place', [under > 50, await line(), await toNearest.isVisible()], [true, '2 places changed in the last hour', true]);
+    same('no errors (behind the card)', wrong, []);
+    await hid.context().close();
+  }
+  // A phone held sideways: Show brings the pin to the middle, and the line at its longest must not lie there.
+  const { page: low } = await visit({ saves: { ...copy, updates: [placed(18, 'Next', 10, 500, 0)], at: now }, closed: [], only: 'roads,live-card,change-pins,touch-controls', viewport: { width: 667, height: 360 }, hasTouch: true, isMobile: true });
+  await low.waitForSelector('#change-pins .note', { state: 'visible' });
+  await low.evaluate(() => { Object.assign(window.__game.ctx.fly, { yaw: 0, still: true, dist: 300 }); });
+  await played(low, 1);
+  await low.locator('#change-pins .go').tap();
+  await played(low, 3);
+  same('held sideways, the line leaves the middle free', await low.locator('#change-pins .note span').textContent(), '1 place here changed in the last hour, to be seen in the next version');
+  await low.screenshot({ path: `${out}/change-pins-low.png` });
+  await low.context().close();
   same('no errors (pins)', errors, []);
 }
 

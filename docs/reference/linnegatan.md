@@ -1,7 +1,11 @@
 # Linnégatan, the avenue from Järntorget to Linnéplatsen
 
-Laid out from 1882, built 1882 to 1912 with the city's most expensive homes, partly replaced 1968 to 1986. **Real: a parade of brick fronts with corner towers, onion domes, curved gables and stacks of iron balconies, behind small front gardens and two dense rows of trees. In the game: plain blocks of one height, half of them white plaster, no tower, no gable, no church spire.** Width, tracks, wires, trees and the bend in the street are right.
+Laid out from 1882, built 1882 to 1912 with the city's most expensive homes, partly replaced 1968 to 1986. **Real: a parade of brick fronts with corner towers, onion domes, curved gables and stacks of iron balconies, behind small front gardens and two dense rows of trees. In the game before #697 and the rounds after it: plain blocks of one height, half of them white plaster, no tower, no gable, no church spire.** Width, tracks, wires, trees and the bend in the street are right.
 **Seen** = in a photo, (w) = written in the source, (a) = assumed. Photo names: [photos.md](photos.md). Shapes and materials: [linne-hus], the City Museum's survey, **black and white, 1965 to 1998**. Colours: [browser-finds.md](browser-finds.md) D6 (2019). Nos. 23 to 35 and the Haga side also from the air in colour: [skansen-air] (2025), [linne-air] (2018). Elsewhere, where only "yellow" or "red" stands, that is the museum's word.
+**On 0bc3686a much of the "In the game" column is out of date**, looked at in Standard from -868,1390, -893,1395 and -890,948: nos. 23 to 33 are six fronts with gables and the round tower, the church has its lantern and
+black spire, nos. 42 to 52 are there with the pointed gable and the onion, Haga's second block has its two white turrets, and the slab of 1968 is mustard yellow. **Left:** nos. 5 to 7 as one yellow front with a turret on the north tip and raised
+roofs, the row of limes in front of nos. 5 to 35 (rows 26 and 27 in [worst-first](worst-first.md)).
+
 Compared in Standard on 68de595, nos. 1 to 11 and the Haga side again on 0ec170b. In Cinematic from -880,1378 only: the same white and cream blocks, without tower or gable.
 
 | Look from | Yaw | What |
@@ -67,7 +71,7 @@ Which outline is no. 42, 44 and 46 is my reading: the map has five outlines from
 Seen from 150 m, compared from -990,996, yaw 73, pitch -55 (Standard on 0ec170b, Cinematic on 3eb1754: the same) and from the pavement at -912,985 and -932,1062. The photo is edited warm and the sun is low: trust the order of the colours, not the hex codes.
 - **Roofs**: red sheet with standing seams on nearly every house west of the street and on the first Haga block, `#934637` with light across it, `#6d352f` in shade. Exceptions: no. 3 pale grey, second Haga block pale grey-green, third block mid grey with dark streaks running down from the ridge.
 - **On every roof**: 5 to 15 small things per house: brick or sheet chimneys, white vents half a metre wide, skylights, and a grey walkway along the ridge. The game has one or two grey boxes.
-- **Wedge blocks** (nos. 5-7, 9-11): a turret on the sharp north tip, another at the south-east corner; on 5-7 also two or three pyramid roofs in the middle of the front.
+- **Wedge blocks** (nos. 5-7, 9-11): a round turret with a pale cap on the sharp north tip, another at the south-east corner; on 5-7 also two or three pyramid roofs in the middle of the front.
 | Place x,z | Real | In the game |
 |---|---|---|
 | -853,906 (first block) | Red-pink brick; pale sheet on the steep lower roof at both street corners, with white dormers; a small pale spire on the corner to Järntorget; planted yard | Built since: both houses of 1893 are models of their own (haga-styckjunkaren.js); no spire yet |
@@ -80,12 +84,12 @@ Trees here are small and cut hard (bare in the photo), one row each side, far lo
 - **Nordenskiöldsgatan 20**, corner of Alvhemsgatan (**-958,1642**, a): 1913, **smooth pale plaster**, six floors, steep tile roof with small dormers, tall gable with a chimney beside the corner, arched ground floor. Here plaster is right, "unusual in Göteborg at the time" (w).
 - **Nordhemsgatan** climbs steeply past houses of four floors in brick and rough plaster up to Nordhemsskolan (1917): red-brown hand-made brick, steep tile roofs, walls of blasted rock.
 
-**Order by effect:** split nos. 23 to 33 into six fronts with gables and the south tower; the spire of Linnéakyrkan; the turrets on Haga's second and third block; onion on no. 50, stepped gable on no. 52; red and yellow brick instead of white on the east side; the shop rows in front of the villa and the green house down to one floor, and the green itself; walls and bushes in the front gardens.
+**Left on 0bc3686a:** rows 26 and 27 in [worst-first](worst-first.md), then walls and bushes in the front gardens. The rest of the old list (six fronts, spire, turrets, onion, brick on the east side) is built; the stepped gable of no. 52 and the shop rows by the villa have their own models, not compared.
 
 ## Down the street from Järntorget, summer: [linne-south]
 Set beside the game from -889,930 facing yaw 193, field of view 32, Standard on 75996bf. **The street itself is close now**: Haga's brick blocks with bays and turrets on the left (#775), the cream and red fronts with domes on the right, tram tracks, lamps on wires. What still tells them apart, largest first:
 - **The hill at the end.** Behind the bend rises a hillside **packed with old brick houses in four or five steps**, steep tile and sheet roofs in red and orange `#ca8c76`, gables, one pointed red hood and a **pale green copper turret** `#8ca89f`; it fills a third of the height between road and sky. In the game a long **white slab with even windows** and a tan block stand there, with sky above. Its houses are those between about -1030,1130 and -930,1300 (a), first of all **15165** (-931,1305, 25.8 m) and 15164.
-- **The house that closes the view** at the bend: brown-red brick with rows of round-arched windows and a **red tile roof** with skylights and a gable in the middle. In the game yellow-brown brick under a grey roof. *On 8149bf89 the hill (#854) and the limes (#880) are right; the closing house is red-brown now, its roof still dark.*
+- **The house that closes the view** at the bend: brown-red brick with rows of round-arched windows and a **red tile roof** with skylights and a gable in the middle. In the game yellow-brown brick under a grey roof. *On 8149bf89 the hill (#854) and the limes (#880) are right; the closing house (Viktoriahuset, -963,1184) is red-brown now; its roof is red tile with skylights and dormers since.*
 - **Trees**: two unbroken dark walls of limes `#152314` to `#24361f`, clipped upright and narrow, **12 to 14 m high (a), foliage from 3 m up**, so close that shops and pavement disappear. In the game bright green round crowns with wide gaps, the shops in full view.
 - **Road surface** pale, worn asphalt, `#afa99c` in the sun, with the rails sunk in it and no dark band between them; white lines rubbed thin.
 - A wide footway edge of small setts on the right, cars and a van parked in a bay behind a row of black posts; more cars than in the game.

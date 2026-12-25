@@ -1,4 +1,4 @@
-"""The houses across the street that window panes mirror (fAcross in src/buildings/facade-shader.js), from three Poly Haven
+"""The houses across the street that window panes and shop windows mirror (fAcross in src/buildings/houses-across.js), from three Poly Haven
 panoramas (CC0).
 
     python3 pipeline/build_houses_across.py data-raw/skies data-raw/houses.webp

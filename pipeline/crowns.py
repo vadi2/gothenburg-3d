@@ -29,7 +29,7 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import canopy
 from build_city import polys, rings, write
-from build_trees import BELT_ROOM, BELTS, GRID, STRIP, THICKETS
+from build_trees import BELT_ROOM, BELTS, GRID, ROWS, STRIP, THICKETS
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_MAP
 
 PHOTO = f"{SITE}/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_2025&styles=&crs=CRS:84&format=image/jpeg&width=2000&height=2000&bbox="
@@ -67,7 +67,13 @@ OVERGROWN = [(-78, -2855, -48, -2846, -29, -2907, 17, -2961, 72, -2953, 65, -287
              (1449, -2493, 1471, -2480, 1517, -2484, 1545, -2513, 1537, -2580, 1524, -2586, 1495, -2571, 1477, -2586, 1455, -2569, 1466, -2535),
              (1183, -2019, 1197, -1998, 1220, -2033, 1223, -2047, 1205, -2090, 1150, -2061, 1148, -2045),
              (2577, -1498, 2611, -1531, 2633, -1625, 2687, -1728, 2673, -1784, 2653, -1768, 2601, -1625),
-             (-623, -2284, -603, -2292, -581, -2308, -564, -2353, -607, -2334, -635, -2299)]
+             (-623, -2284, -603, -2292, -581, -2308, -564, -2353, -607, -2334, -635, -2299),
+             # Västra kyrkogården: the hill in the east, north and south of its bare rock (SEEN in build_rocks.py), round lawns and drives; the slope below it, to the wood the map has; between the slanted lawn and the drive west of it; south of the lawns in the west
+             (-2788, -3062, -2755, -3032, -2722, -3032, -2700, -3022, -2676, -2990, -2652, -2978, -2648, -3062, -2668, -3066, -2672, -3082, -2664, -3104, -2670, -3122, -2688, -3112, -2712, -3098, -2750, -3092, -2782, -3100),
+             (-2664, -3112, -2664, -3130, -2669, -3155, -2677, -3175, -2692, -3196, -2692, -3216, -2714, -3218, -2726, -3224, -2720, -3246, -2712, -3262, -2690, -3246, -2668, -3240, -2662, -3262, -2653, -3288, -2652, -3300, -2668, -3320, -2680, -3345, -2692, -3352, -2708, -3350, -2722, -3333, -2745, -3308, -2766, -3272, -2772, -3248, -2784, -3220, -2797, -3202, -2804, -3185, -2808, -3162, -2790, -3142, -2776, -3130, -2760, -3140, -2735, -3148, -2712, -3150, -2708, -3172, -2692, -3174, -2684, -3150, -2676, -3135),
+             (-2645, -3198, -2618, -3200, -2618, -3322, -2640, -3322, -2644, -3300, -2648, -3275, -2657, -3245, -2658, -3222),
+             (-2822, -3232, -2808, -3262, -2792, -3286, -2776, -3310, -2770, -3338, -2750, -3345, -2738, -3322, -2718, -3352, -2716, -3378, -2740, -3392, -2800, -3396, -2824, -3396, -2866, -3396, -2874, -3372, -2860, -3340, -2860, -3300, -2856, -3262),
+             (-3148, -3272, -3118, -3276, -3085, -3264, -3050, -3270, -2996, -3270, -2984, -3284, -2978, -3304, -2998, -3318, -2998, -3345, -2952, -3352, -2936, -3368, -2953, -3364, -3045, -3365, -3100, -3312)]
 CLOSED = (2, 13, 0.3)              # m, the lowest crown (scrub counts); m, the ground looked at; how much of it is under crowns
 DEEP, GROVE, HILL = 4, 3500, 1000  # squares from the middle to the edge, and m2 (the last in OVERGROWN): narrower and smaller ones are rows and clumps
 SCRAP = 40                         # m2, the smallest rock, as in build_rocks.py
@@ -79,6 +85,9 @@ STAND = 5.0                        # m between evergreens
 SURE = 1.0                         # log odds from which a square counts as evergreen
 TENDED = {"railway", "industrial", "construction", "residential", "commercial", "greenfield", "allotments", "cemetery", "grave_yard", "retail"}  # no wild wood there
 BLANK = {"pitch", "plaza", "pedestrian", "playground"}
+# Lawn in the shade of bare trees and houses, m, north up: as dark and green as evergreens. The slope between Liseberg's round hall and its gate
+LAWN = shapely.Polygon([(1429, -1164), (1444, -1163), (1452, -1178), (1452, -1190), (1438, -1190), (1433, -1176)])
+
 # The rose gardens of Trädgårdsföreningen: bushes in beds, rough like crowns. The same outlines as ROSES in src/yards/park.js, m, north up
 ROSES = [
     shapely.Polygon([(545, -96), (549, -78), (583, -45), (608, -40), (620, -53), (614, -78), (572, -104), (556, -108)]),
@@ -326,11 +335,15 @@ def main(raw="data-raw", out="public/data"):
     rand, side = np.random.default_rng(1621), int(KM * 1000 / STAND)
     x, y = np.meshgrid(np.arange(side), np.arange(side))
     spot = np.c_[WEST + (x.ravel() + rand.uniform(0.15, 0.85, side * side)) * STAND, NORTH - (y.ravel() + rand.uniform(0.15, 0.85, side * side)) * STAND]
-    spot = spot[green[square(spot)] & (spot[:, 0] > x0) & (spot[:, 0] < x1) & (spot[:, 1] > y0) & (spot[:, 1] < y1) & ~shapely.contains_xy(by_hand, spot)]
+    spot = spot[green[square(spot)] & (spot[:, 0] > x0) & (spot[:, 0] < x1) & (spot[:, 1] > y0) & (spot[:, 1] < y1) & ~shapely.contains_xy(by_hand.union(LAWN), spot)]
     spot = spot[cKDTree(np.concatenate([known, city[new]])).query(spot)[0] > 3.4]
     # Outside woods only where the photo also has the look of crowns: shadows of houses are as dark as spruces
     spot = spot[np.kron(crowns, np.ones((CELL // FINE,) * 2, bool))[square(spot)] | shapely.contains_xy(forest, spot)]
     print(f"{dropped} mapped trees were evergreens; {len(spot)} added")
+    for sort, g in ROWS:  # a surveyed one that stands in such a row is one of it
+        mine = new & ~needle & shapely.contains_xy(g, city)
+        data["trees"].setdefault(sort, []).extend(int(v) for v in snapped(city[mine]).ravel())
+        new &= ~mine
     for name, found in (("city", city[new & ~needle]), ("cityneedle", city[new & needle]), ("scotspine", spot)):
         data["trees"][name] = [int(v) for v in snapped(found).ravel()]
     # What stands outside woods and is on no map: the tops of the crowns that a program saw from space
