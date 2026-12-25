@@ -34,7 +34,7 @@ Assumed: that the brick is yellow, the brown of the panels, every window, and th
 
 | Place (x, z) | Really | In the game |
 |---|---|---|
-| **-2388,-2446**, -2342,-2462 | Round the square: arcades, ground floor of natural stone, yellow brick above, bay windows, cornices with a profile; roof orange to the south, red-brown edges | Roofs nearly black: **to do** |
+| **-2388,-2446**, -2342,-2462 | Round the square: arcades, ground floor of natural stone, yellow brick above, bay windows, cornices with a profile; brown roofs with orange edges, eight stacks along the southern house, a cap of sheet along the ridge of the eastern one | Made; without bay windows, and the edges are not orange |
 | Tower on the square | Yellow brick, nine floors, hipped roof of sheet, a cornice of brick | |
 | **-2278,-2454**, -2223,-2446, -2140,-2438, -2079,-2431 | Angled blocks of three floors, hipped roofs of tiles, stone round the doors | |
 | **-2053,-2517** to -2165,-2538 | Four point houses on Scholandersgatan: plaster, hipped tiled roofs, two pale chimneys at the ridge; the third (-2128,-2531) with new orange tiles and red dormers, one 3.6 m wide to the south, one each to the east and west | Dormers missing: **to do** |
