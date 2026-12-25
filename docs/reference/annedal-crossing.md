@@ -34,8 +34,8 @@ The estate as a whole, roof by roof: [annedal.md](annedal.md) (T47).
 - Between the floors a band of dark brown-red sheet `#4c2a2d` with the signs, a thin red line under it. Ground floor: shop windows, panels of pinkish brick or tile, a foot of grey concrete; clipped hedges in front, chest-high to head-high.
 
 *Since the photo*: a bay of 4.6 m under a low vault was added at the north end, on the western two thirds; not there in the city's aerial of 2015, a building site in 2017, done in 2019. Its front is not known.
-*From the base map and the aerial*: eaves 26.5 m above the sea, crown of the vaults 28 m (a); seven vaults of 6.05 m, a flat strip of 4 m, the new bay; two long pale hoods across the fourth vault and its neighbours.
-*Game*: built like this (T47), the main door under the third vault at the height of the ramp. Not known: the south and the east side, the west side beyond the fifth vault.
+*From the base map and the aerial*: eaves 26.5 m above the sea, crown of the vaults 28 m (a); seven vaults of 6.05 m, a flat strip of 4 m, the new bay; two long pale hoods across the third and fourth vaults.
+*Game*: built like this (T47), the main door at the meeting of the third and fourth vaults, 3 m south of its real place, where the ramp comes up to it. Not known: the south and the east side, the west side beyond the fifth vault.
 
 ## The slabs: two kinds, and in the game they are the wrong way round
 | House | Real | Game |

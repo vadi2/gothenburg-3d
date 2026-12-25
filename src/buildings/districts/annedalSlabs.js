@@ -37,7 +37,7 @@ const HOUSES = [
   [-510.5, 1619.1, 'asSteel'], [-541.6, 1672.5, 'asSteel'], [-572.4, 1726.3, 'asSlate'], [-538.2, 1745.5, 'asSlate'], [-564.3, 1750.9, 'asLink'],
   [-509.8, 1763, 'asBlack'], [-475.3, 1782.6, 'asBlack'], [-501.4, 1788.1, 'asLink'],
   [-445.4, 1657, 'asPale'], [-412.3, 1676.4, 'asPale'], [-477.5, 1709.5, 'asPale'], [-443.8, 1729.8, 'asPale'],
-  // Brunnsgatan: flats, shops, the nursery school.
+  // Brunnsgatan: flats, the nursery school.
   [-405.7, 1606.1, 'asYellow'], [-467.2, 1622, 'asSchool', 38],
   // Linnégatan south of Olivedalsgatan: Slottsskogsledet, all of 1985 but for two houses of 1904, and the block north of it.
   [-794.5, 1664, 'lpBrown'], [-775.7, 1643, 'lpBrown'], [-743.2, 1665, 'lpBrown'], [-816.2, 1758.6, 'lpEighties'],

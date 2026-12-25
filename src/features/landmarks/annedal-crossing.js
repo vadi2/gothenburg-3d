@@ -34,7 +34,7 @@ export default [
 ];
 
 function church(p, f, drop) {
-  const N = (e, s = 1) => [e.n[0] * s, 0, e.n[1] * s], put = (e, t, w, y0, y1, d, hex) => f.block(...at(e, t), ...e.n, w, y0, y1, d, hex);
+  const N = (e) => [e.n[0], 0, e.n[1]], put = (e, t, w, y0, y1, d, hex) => f.block(...at(e, t), ...e.n, w, y0, y1, d, hex);
   const scaled = (r, k) => r.map(([x, z]) => [x * k, z * k]);
   f.walls(WALLS, -drop, 13.45, CLAY);
 
@@ -75,7 +75,7 @@ function church(p, f, drop) {
 }
 
 function vaults(p, f, drop) {
-  const on = (e) => onto(...at(e, 0), e.n), N = (e, s = 1) => [e.n[0] * s, 0, e.n[1] * s], put = (e, t, w, y0, y1, d, hex) => f.block(...at(e, t), ...e.n, w, y0, y1, d, hex), P = (t, s, y) => V(Q(t, s), y);
+  const on = (e) => onto(...at(e, 0), e.n), N = (e) => [e.n[0], 0, e.n[1]], put = (e, t, w, y0, y1, d, hex) => f.block(...at(e, t), ...e.n, w, y0, y1, d, hex), P = (t, s, y) => V(Q(t, s), y);
   const ring = [NORTH, WEST, SOUTH, EAST, STEP, NOOK].map((e) => e.a), along = [U[0], 0, U[1]], back = N(NORTH);
   f.walls(ring, -drop, 1.55, FOOT); f.walls(ring, 1.55, 8.6, POST); f.band(ring, 4.25, 5.7, 0.12, BAND);
   const line = (e, t0, t1) => put(e, (t0 + t1) / 2, t1 - t0, 5.02, 5.14, 0.19, RED);
@@ -98,16 +98,15 @@ function vaults(p, f, drop) {
     [EAST, 27.4, 1, (v) => 50.4 - v, ['sheet', 'sheet', 'glass', 'sheet', 'glass', 'sheet', 'sheet'], ['bb', 'bb', 'bb', 'bb', 'bb', 'bb', 'bb']]]) {
     const s0 = s + dir * 0.02;
     for (let k = 0; k < SHELLS; k++) {
-      const m = t(valley(k) + HALF); if (k === 6 && e === WEST) { high(e, m - 0.2, VAULT - 1.3, kinds[k]); low(e, m - 0.2, VAULT - 1.3, grounds[k]); } else { high(e, m, VAULT - 1.15, kinds[k]); if (grounds[k]) low(e, m, VAULT - 1.15, grounds[k]); }
+      const last = k === 6 && e === WEST, m = t(valley(k) + HALF) - (last ? 0.2 : 0), w = VAULT - (last ? 1.3 : 1.15); high(e, m, w, kinds[k]); if (grounds[k]) low(e, m, w, grounds[k]);
       if (k) { pane(e, t(valley(k)), 0.7, 5.85, 2.1, 0); if (grounds[k] && grounds[k - 1]) put(e, t(valley(k)), 0.75, 1.55, 3.5, 0.05, PANEL); }
       const lit = [0, 1, 2].map((q) => (hash01(k * 7 + q * 3 + s) < 0.5 ? LIT : UNLIT));
-      for (let i = 0; i < 12; i++) { const [a, ya] = arc(k, i, THICK), [b, yb] = arc(k, i + 1, THICK); f.quad(lit[Math.floor(i / 4)], P(a, s0, 8.15), P(b, s0, 8.15), P(b, s0, yb), P(a, s0, ya), N(e)); }
+      for (let i = 0; i < 12; i++) { const [a, ya] = arc(k, i, THICK), [b, yb] = arc(k, i + 1, THICK); const y0 = k === 6 && i === 11 ? 8.6 : 8.15; f.quad(lit[Math.floor(i / 4)], P(a, s0, y0), P(b, s0, y0), P(b, s0, yb), P(a, s0, ya), N(e)); }
       for (const i of [4, 8]) { const [a, y] = arc(k, i, THICK); put(e, t(a), 0.09, 8.15, y, 0.07, POST); }
-      put(e, t(valley(k)), 0.34, 8.15, TOP - THICK, 0.95, GUTTER);
+      put(e, t(valley(k)), 0.34, 8.15, TOP, e === WEST ? 1.18 : 0.88, GUTTER);
     }
     put(e, e.len / 2, e.len, 8, 8.15, 0.06, POST);
   }
-  put(WEST, WEST.len - 0.17, 0.34, 8.15, TOP - THICK, 0.95, GUTTER);
 
   // The flat strip and the later bay north of the vaults; the two short sides.
   high(EAST, EAST.len - 1.5, 2.6, 'sheet'); low(EAST, EAST.len - 1.5, 2.6, 'b');
@@ -117,9 +116,10 @@ function vaults(p, f, drop) {
   for (let k = 0; k < 2; k++) { const w = STEP.len / 2; high(STEP, (k + 0.5) * w, w - 0.4, 'sheet'); low(STEP, (k + 0.5) * w, w - 0.4, 'bb'); }
   high(NOOK, NOOK.len / 2, NOOK.len - 0.5, 'sheet'); low(NOOK, NOOK.len / 2, NOOK.len - 0.5, 'bb');
 
-  // Entrance: glass doors at the height of the ramp, under a round hood.
-  const y = Math.max(0.3, p.ground(...at(WEST, DOOR, 0.8)) + 0.04);
-  f.window(...at(WEST, DOOR), ...WEST.n, y, 3.2, 2.5, { frame: POST, fw: 0.1, out: 0.04, bars: [3, 0], glass: POST, bar: POST, door: true, panes: true, depth: 0.16 });
+  // Entrance: glass doors a step or two above the ramp, under a round hood.
+  const y = Math.max(...[-1.3, 0, 1.3].map((u) => p.ground(...at(WEST, DOOR + u, 0.3)))) + 0.05;
+  f.window(...at(WEST, DOOR), ...WEST.n, y, 2.6, 2.5, { frame: POST, fw: 0.1, out: 0.04, bars: [3, 0], glass: POST, bar: POST, door: true, panes: true, depth: 0.16 });
+  p.steps(...at(WEST, DOOR, 0.1), ...WEST.n, 2.9, y - 0.02, 0.6);
   { const W = on(WEST), r = 1.5, c = (i) => [Math.cos((i / 10) * Math.PI) * r, Math.sin((i / 10) * Math.PI) * r], Y = 4.1, D = 1.9;
     for (let i = 0; i < 10; i++) { const [a, ya] = c(i), [b, yb] = c(i + 1), n = [WEST.n[1] * (a + b), ya + yb, -WEST.n[0] * (a + b)]; f.quad(BAND, W(DOOR + a, Y + ya, 0), W(DOOR + b, Y + yb, 0), W(DOOR + b, Y + yb, D), W(DOOR + a, Y + ya, D), n); f.tri(STRIP, W(DOOR, Y, D), W(DOOR + a, Y + ya, D), W(DOOR + b, Y + yb, D), N(WEST)); }
     put(WEST, DOOR, 3, 3.75, Y, D + 0.02, STRIP); }
@@ -135,8 +135,8 @@ function vaults(p, f, drop) {
     const q = { n: [P(t0, s0, 0), P(t0, s1, 0), back], s: [P(t1, s0, 0), P(t1, s1, 0), along], w: [P(t0, s0, 0), P(t1, s0, 0), N(WEST)], e: [P(t0, s1, 0), P(t1, s1, 0), N(EAST)] };
     for (const c of sides) { const [a, b, n] = q[c]; f.quad(GUTTER, [a[0], 8.6, a[2]], [b[0], 8.6, b[2]], [b[0], TOP, b[2]], [a[0], TOP, a[2]], n); }
   };
-  slab(4.6, FIRST, 0, S1, 'wen'); slab(valley(7), 51.1, 0, S1, 'wes'); slab(0, 4.6, 0, 19.05, 'wen');
+  slab(4.6, FIRST, 0, S1, 'wens'); slab(50.4, 51.1, 0.01, S1 - 0.01, 'wesn'); slab(0, 4.6, 0, 19.05, 'wen');
   const bow = (i) => [(i / 6) * 4.6, TOP + Math.sin((i / 6) * Math.PI) * 0.7];
-  for (let i = 0; i < 6; i++) { const [a, ya] = bow(i), [b, yb] = bow(i + 1), sl = (yb - ya) / (b - a); f.quad(SHELL, P(a, 0, ya + 0.02), P(b, 0, yb + 0.02), P(b, 19.05, yb + 0.02), P(a, 19.05, ya + 0.02), [-along[0] * sl, 1, -along[2] * sl]); for (const [s, e] of [[0, WEST], [19.05, EAST]]) f.quad(CONCRETE, P(a, s, TOP), P(b, s, TOP), P(b, s, yb + 0.02), P(a, s, ya + 0.02), N(e)); }
+  for (let i = 0; i < 6; i++) { const [a, ya] = bow(i), [b, yb] = bow(i + 1), sl = (yb - ya) / (b - a); f.quad(SHELL, P(a, 0, ya), P(b, 0, yb), P(b, 19.05, yb), P(a, 19.05, ya), [-along[0] * sl, 1, -along[2] * sl]); for (const [s, e] of [[0, WEST], [19.05, EAST]]) f.quad(CONCRETE, P(a, s, TOP), P(b, s, TOP), P(b, s, yb), P(a, s, ya), N(e)); }
   for (const s of [12.3, 15.7]) { const r = [Q(22, s), Q(29.5, s), Q(29.5, s + 2), Q(22, s + 2)]; f.walls(r, 8.8, 11.7, STRIP); f.quad(SHELL, ...r.map((v) => V(v, 11.7)), UP); } // two long hoods over the middle
 }
