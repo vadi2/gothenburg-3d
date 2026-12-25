@@ -17,6 +17,8 @@ export const TRACED = {
     look: { tall: 0.8, luck: 0.2 },
     wall: [[8, 21825, -39972, 21892, -40303]], steel: [[21825, -39972, 21892, -40303]],
   },
+  // The walled yard for cars north of the long house at (2921, 4011) in Mölndal, off the photo of 2021. Its height is a guess.
+  'The walled car yard': { ...none, area: [28700, -39300, 29300, -39300, 29300, -39700, 28700, -39700], wall: [[9, 28925, -39620, 28884, -39468, 29105, -39385, 29145, -39530]] },
   // The low hedge on Stora Nygatan's little square, seen in the photo; the bench beside it is not there yet
   'Stora Nygatan': { ...none, look: { h: 0.8 }, area: [3130, -3160, 3210, -3160, 3210, -3310, 3130, -3310], hedge: [[3170, -3185, 3173, -3295]] },
   // Low hedges round the lawns on Arkivgatan's west side, towards the street

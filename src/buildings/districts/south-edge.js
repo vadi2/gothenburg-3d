@@ -1,6 +1,6 @@
 // Beyond the southern edge of the map in Mölndal, up to z 4620: offices, halls and shops on both sides of the river and the motorway, the houses on the slope behind Krokslätts Fabriker, and
 // the hotel tower. Outlines, roofs and heights: pipeline/south-edge.json. What is measured and what is a guess: docs/reference/south-edge.md.
-import { BAYS_HALL, SEAM_HALL, SEAM_OFFICE, TOOTH_PLANT } from './mill-street-roofs.js';
+import { ARM_OFFICE, BAYS_HALL, BLUE_VENTS, SEAM_HALL, SEAM_OFFICE, TOOTH_PLANT } from './mill-street-roofs.js';
 import { ATRIUM, DECK as SOUTH_DECK, PLANT } from './molndal-south-roofs.js';
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
@@ -49,7 +49,8 @@ export const LOOKS = {
   seOffice3: office(['#dcdcd7'], { felt: '#8f979b', cap: '#e2e2de', set: [3.4, 3, '#a9adae'] }),
   seOfficeHip: office(['#cfcfca'], { roof: 'hipped', pitch: 0.16, sheet: '#6f7677' }),
   seOfficeSmall: office(['#cfcfca'], { felt: '#6b7072', noPlant: 1, works: SEAM_OFFICE }),
-  seOfficePale: office(PALE, { felt: '#a3adb4' }),
+  seOfficeArm: office(PALE, { noPlant: 1, works: ARM_OFFICE }),
+  seOfficePale: office(PALE, { felt: '#a3adb4', noPlant: 1, works: BLUE_VENTS }),
   seOfficeYard: office(['#c9cac6'], { works: ATRIUM }),
   sePlant: office(['#d3d4d1'], { noPlant: 1, works: PLANT }),
   seBlock: office(['#b9bab6']),
@@ -61,6 +62,7 @@ export const LOOKS = {
   seHallDark: hall(['#b4b5b2', '#c4c3bd'], { felt: DARK }),
   seHallBays: hall(['#b4b5b2'], { felt: '#666a6a', noPlant: 1, works: BAYS_HALL }),
   seHallSeams: hall(['#c4c3bd'], { felt: DARK, noPlant: 1, works: SEAM_HALL }),
+  seLink: hall(PALE, { felt: '#b3aea4', noPlant: 1 }),
   seGreyBare: hall(PALE, { felt: '#5f6466', noPlant: 1 }),
   seHallBlue: hall(['#c9cbca'], { roof: 'gabled', pitch: 0.06, sheet: '#84909a', span: 20 }),
   seBlueLow: hall(['#7d95a3'], { felt: '#8fa0aa' }),
@@ -98,7 +100,8 @@ for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.ground
 // Middle of each house on the map, x east and z south in metres, by look.
 const HOUSES = {
   sePoint: [[2515.9, 4231.9], [2469.8, 4237], [2417, 4246.6], [2522.5, 4284.6], [2476.7, 4284.9], [2425.7, 4295.9]],
-  seGrey: [[2509.4, 4150.3], [2645.7, 4168.8], [2652.1, 4216.1], [2659.5, 4267.2], [2673.7, 4417.3], [2713.5, 4230.1], [2714.7, 4307.4], [2753.8, 4280.6], [2761.2, 4349.2], [2794, 4473.9], [2782.8, 4534], [2820.7, 4553.6], [2797.2, 4556.6], [2756.1, 4585.8], [2787.6, 4580.1], [2994.1, 4286], [3173.9, 4454.1], [3252.8, 4426.2], [3095.2, 4417]],
+  seGrey: [[2509.4, 4150.3], [2645.7, 4168.8], [2652.1, 4216.1], [2659.5, 4267.2], [2673.7, 4417.3], [2713.5, 4230.1], [2714.7, 4307.4], [2753.8, 4280.6], [2761.2, 4349.2], [2794, 4473.9], [2782.8, 4534], [2820.7, 4553.6], [2797.2, 4556.6], [2756.1, 4585.8], [2787.6, 4580.1], [3173.9, 4454.1], [3252.8, 4426.2], [3095.2, 4417]],
+  seLink: [[2994.1, 4286]],
   seGreyBare: [[2842.8, 4160.9], [2897.1, 4223.1]],
   seOfficeSmall: [[2862.9, 4177.4, 140, 1]],
   seOfficeHip: [[2877.9, 4372.4, 100, 1]],
@@ -106,7 +109,7 @@ const HOUSES = {
   seHallSeams: [[2892.2, 4169.6]],
   seOffice3: [[2590.8, 4162.2]],
   seShed: [[2665.9, 4162.2], [2666.8, 4171.6], [2523.2, 4205.2], [2531.4, 4212.9], [2534.6, 4221.2], [2449.6, 4225.8], [2439.9, 4230.6], [2446.2, 4229.4], [2539.8, 4426.3], [2689.9, 4533.8], [2787, 4352.9], [2813.7, 4534.4], [3069.8, 4359.4]],
-  seOffice: [[2505.3, 4170.1], [2841, 4233.1], [2975.7, 4217.2], [3065.9, 4252.9], [3230.1, 4438.8]],
+  seOffice: [[2505.3, 4170.1], [2841, 4233.1], [3065.9, 4252.9], [3230.1, 4438.8]],
   seShedRust: [[2541.1, 4176.2], [2543.3, 4297.2]],
   seTiled: [[2648.3, 4201.9], [3142.8, 4335.4]],
   seLong: [[2557.9, 4254.6]],
@@ -132,6 +135,7 @@ const HOUSES = {
   seVilla: [[2938.6, 4265.4]],
   seSheds: [[2922.3, 4365.9]],
   sePale: [[3080.5, 4277.7], [3165.8, 4445.6]],
+  seOfficeArm: [[2975.7, 4217.2]],
   seOfficePale: [[2981.1, 4287.1]],
   seTiledHip: [[2992.6, 4355.6], [3141.5, 4597.1]],
   seWhiteLit: [[3031.9, 4345.9]],

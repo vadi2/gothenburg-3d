@@ -18,6 +18,7 @@ ROWS = [
     (2374, 3045, 2386.5, 3092, 19, 17, 6), (2351.5, 3095.5, 2362, 3091.5, 5, 108, 5), (2355, 3100.5, 2363, 3097.5, 4, 108, 4),
     # along the street east of the motorway: the hall at (2958, 4142) and the gatehouse beside it
     (2941, 4119, 2942.6, 4126.8, 4, 10, 2), (2944.6, 4138.5, 2945.6, 4146, 4, 10, 1), (2935, 4090.5, 2937.5, 4103, 6, 10, 2), (2931.5, 4079.5, 2947, 4075.5, 7, 100, 0),
+    (2891.4, 3949.2, 2908.2, 3943.4, 7, 107, 5), (2894.4, 3958.6, 2904, 3955.2, 4, 107, 3),  # the walled yard north of the long house
 ]
 # The photo has these too, on level terraces. The ground of the game falls 0.8 to 3.4 m over the length of a bay there: bare lines up a slope, on which no car can stand. Not laid until the ground has its terraces
 STEEP = [
