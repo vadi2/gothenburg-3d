@@ -24,6 +24,7 @@ export const LOOKS = {
   angBoardWhite: row(WHITE, 'gabled'), angBoardYellow: row(CREAM, 'gabled'), angBoardGrey: row(STONE, 'gabled'), angBoardGreen: row(MOSS, 'gabled'), angBoardPink: row(PINK, 'gabled'),
   // Villas along the wood's edge and south of Apotekaregatan; the tarred ones, and no. 6 in grey-blue.
   angVilla: boarded([WHITE, CREAM, STONE, MOSS, WHITE, PINK], 'hipped', 0.7),
+  angVillaTurned: { ...boarded([WHITE], 'hipped', 0.7), bend: 1 }, // round a corner
   angVillaGreen: { style: WOOD, walls: [WHITE], roof: 'gabled', sheet: COPPER },
   angVillaOld: boarded([CREAM, WHITE, '#8a6a4c', STONE, '#b08a55'], 'hipped', 0.9),
   angVillaRed: { style: WOOD, walls: [WHITE], roof: 'hipped', sheet: '#8c3a40' },
@@ -32,7 +33,7 @@ export const LOOKS = {
   angBlue: { style: WOOD, walls: ['#8796a1'], roof: 'gabled', felt: '#b98f7c', dormers: 1, pitch: 0.95 },
   // Villas of the 1950s and later under low roofs of grey sheet; two under dark hips.
   angSheet: render(['#d9d5ca', '#c9b9a0', '#a88d78'], flat(GREY, '#6c7478')),
-  angDark: { style: WOOD, walls: ['#8b7f70'], roof: 'hipped', felt: '#5e5a55', tiles: 1, pitch: 0.45 },
+  angDark: { style: WOOD, walls: ['#8b7f70'], roof: 'hipped', bend: 1, felt: '#5e5a55', tiles: 1, pitch: 0.45 },
   // The tram hall Slottsskogen, two roofs side by side; the orange walls are OpenStreetMap's. The pair of the 1950s beside the dark hips has brown tiles.
   angTrams: { style: INDUSTRY, walls: ['#c98d68'], brick: 1, ...flat('#5f6972', '#8b9398') },
   angTramsPale: { style: INDUSTRY, walls: ['#c98d68'], brick: 1, ...flat('#a4b3b2', '#b9c3c2') },
@@ -134,7 +135,7 @@ const HOUSES = [
   [-1053, 3001, 'angBoardPink'], [-1052, 2995, 'angBoardPink'], [-1051, 2988, 'angBoardPink'], [-1050, 2981, 'angBoardPink'],
   [-951, 2985, 'angVilla'], [-1008, 3054, 'angVilla'], [-921, 3030, 'angVilla'], [-953, 3041, 'angVilla'], [-952, 3017, 'angVilla'], [-927, 3080, 'angVilla'], [-929, 3104, 'angVilla'],
   [-959, 3088, 'angVilla'], [-924, 3056, 'angVilla'], [-956, 3065, 'angVilla'], [-962, 3114, 'angVilla'], [-967, 3139, 'angVilla'], [-953, 2925, 'angVilla'], [-1001, 2873, 'angVilla'],
-  [-970, 2906, 'angVilla'], [-986, 2889, 'angVilla'], [-917, 2962, 'angVilla'], [-920, 2999, 'angVilla'], [-1032, 3179, 'angVilla'], [-1013, 3173, 'angVilla'], [-994, 3173, 'angVilla'],
+  [-970, 2906, 'angVilla'], [-986, 2889, 'angVilla'], [-917, 2962, 'angVilla'], [-920, 2999, 'angVilla'], [-1032, 3179, 'angVilla'], [-1013, 3173, 'angVilla'], [-994, 3173, 'angVillaTurned'],
   [-1050, 3185, 'angVilla'], [-1070, 3193, 'angVilla'], [-1203, 3279, 'angVilla'], [-1132, 3258, 'angVilla'], [-1160, 3256, 'angVilla'], [-1183, 3260, 'angVilla'], [-1226, 3274, 'angVilla'],
   [-1250, 3278, 'angVilla'], [-1226, 3184, 'angVilla'], [-941, 3169, 'angVilla'], [-1368, 3314, 'angVilla'],
   [-939, 2943, 'angVillaGreen'],

@@ -35,8 +35,8 @@ export const LOOKS = {
   salenBend: { style: LAMELLA, walls: ['#c29f72'], brick: 1, roof: 'hipped', tiles: 1, felt: '#cf8a62', stacks: { every: 8, rows: [0.6], to: [0.9, 0.44] } },
   salenSlab: { style: LAMELLA, walls: ['#e6ddd1'], roof: 'flat', cap: '#5f6b75', felt: '#6d7a85', board: 0.5, balcony: { cols: ['#d9d3ca'], every: 3, long: 1 } },
   // Doktor Heymans gata: render in pale yellow, one of them pale green, under grey sheet.
-  heyman: { style: LAMELLA, sober: 1, walls: ['#e0cda3', '#dcc494'], roof: 'hipped', sheet: '#9aa6ae', balcony: { cols: ['#dedbd2'], every: 2, min: 11 } },
-  heymanGreen: { style: LAMELLA, sober: 1, walls: ['#b9c9a8'], roof: 'hipped', sheet: '#9aa6ae', balcony: { cols: ['#dedbd2'], every: 2, min: 11 } },
+  heyman: { style: LAMELLA, sober: 1, walls: ['#e0cda3', '#dcc494'], roof: 'hipped', bend: 1, pitch: 0.4, sheet: '#9aa6ae', balcony: { cols: ['#dedbd2'], every: 2, min: 11 } },
+  heymanGreen: { style: LAMELLA, sober: 1, walls: ['#b9c9a8'], roof: 'hipped', bend: 1, pitch: 0.4, sheet: '#9aa6ae', balcony: { cols: ['#dedbd2'], every: 2, min: 11 } },
   // Doktor Fries torg: two rows of shops with homes above, dark red-brown under low sheet roofs (see rows.js), and the low grey houses beside them.
   friesRow: { style: LAMELLA, walls: ['#6b5750'], roof: 'gabled', pitch: 0.2, sheet: '#58626b', trim: 1, plain: 1, row: { white: '#e3e1da', inside: '#cfccc3', rail: '#d9d8d2', door: '#5b4636' } },
   friesLow: { style: MODERN, walls: ['#a9aca8'], seed: 60, roof: 'flat', cap: '#59616a' },
