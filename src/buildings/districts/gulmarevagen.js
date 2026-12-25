@@ -2,7 +2,7 @@
 // houses of two floors, and flat garages between them; white edges round every roof. Read off the aerial photo and the building survey, docs/reference/slatta-damm.md.
 // Assumed, since no photo from the street was found: walls, windows and doors.
 import { LAMELLA, PLAIN } from '../styles.js';
-import { nameLooks, settleHouses } from './settle.js';
+import { houseAt, nameLooks, settleHouses } from './settle.js';
 
 const FRAME = '#ecebe5', DOOR = '#6b4d3a', PANEL = '#7a6552', BRICK = '#cdc0a6';
 const SOUTH = [0, -1], NORTH = [0, 1], EAST = [1, 0], WEST = [-1, 0];
@@ -18,7 +18,7 @@ const fronts = (front, unit, street, garden, side) => ({ unit, white: FRAME, ali
 const CELL = 3.8, SIDE = [{ ...window(0.4, 0.9, 1, 1.1, 2.2), once: 1 }];
 const STREET = [window(0.35, 1.6, 2, 0.95, 2.2), { door: DOOR, u: 2.5, w: 0.95, over: 1, once: 1 }], GARDEN = [window(0.6, 2.4, 3, 0.5, 2.25)];
 // One floor, 11 m by 11 or 12.
-const lowHome = (front) => ({ ...shared, roof: 'gabled', pitch: 0.3, ridge: EAST, tip: FRAME, terrace: fronts(front, CELL, STREET, GARDEN, SIDE) });
+const lowHome = (front) => ({ ...shared, roof: 'gabled', pitch: 0.3, ridge: EAST, tip: FRAME, crossSheet: '#dfe3e0', terrace: fronts(front, CELL, STREET, GARDEN, SIDE) });
 // One slope of sheet that rises from the street in the south to the garden, 10.3 m wide; behind it a narrower part along one side.
 const slope = (side) => ({ ...shared, roof: 'skillion', pitch: 0.09, ridge: EAST, falls: [-1640, 2400], ...steel, terrace: fronts(SOUTH, CELL, STREET, GARDEN, side) });
 // Two floors, 9 m along the street and 10 deep, the ridge along the street. The garden side steps in here too.
@@ -32,9 +32,10 @@ const pair = high(NORTH, { ...fronts(NORTH, 8.1, HIGH_STREET, [...HIGH_GARDEN, .
 const flat = { style: PLAIN, plain: 1, walls: ['#bfb7a4'], roof: 'flat', noPlant: 1 }, garage = (front) => ({ ...flat, gates: front });
 
 // The middle of each house, x east and z south in metres.
+const GARDEN_NORTH = [[-1501, -2537], [-1488, -2536], [-1475, -2535], [-1448, -2539]], GARDEN_SOUTH = [[-1505, -2512], [-1491, -2511], [-1478, -2510], [-1440, -2516], [-1426, -2519], [-1414, -2521]];
 const HOUSES = [
-  ...[[-1501, -2537], [-1488, -2536], [-1475, -2535], [-1448, -2539]].map((p) => [...p, lowHome(SOUTH)]),
-  ...[[-1505, -2512], [-1491, -2511], [-1478, -2510], [-1440, -2516], [-1426, -2519], [-1414, -2521]].map((p) => [...p, lowHome(NORTH)]),
+  ...GARDEN_NORTH.map((p) => [...p, lowHome(SOUTH)]),
+  ...GARDEN_SOUTH.map((p) => [...p, lowHome(NORTH)]),
   [-1459, -2510, pair],
   ...[[-1686, -2534], [-1674, -2532], [-1662, -2528], [-1651, -2525], [-1639, -2522], [-1583, -2513]].map((p) => [...p, slope(SIDE), 32, 1]),
   [-1595, -2515, slope([]), 32, 1], // a garage on either side
@@ -51,8 +52,19 @@ const HOUSES = [
 
 const { LOOKS, named } = nameLooks('gulmarevagen', HOUSES);
 export { LOOKS };
+// On the low homes the ridge runs over the part that is 11 m deep, and a low gable under white sheet over the corner that stands out into the garden, in the words of gables.js.
+const RIDGES = [...GARDEN_NORTH.map((p) => [...p, 'V[-6:4.7] R@-3.25:4.3/0.3']), ...GARDEN_SOUTH.map((p) => [...p, 'V[-4.7:5.9] L@-3.3:4.3/0.3'])];
+/** Solar panels, in the words of panels.js. */
+export const PANELS = [[-1501, -2537, '-5.4:-3.1,-3.8:5.1 -3.1:-1,0.7:5.1 -3.1:-1,-3.8:-0.6'], [-1505, -2512, '-2.9:0.2,-4:4.8 -3.9:-2.9,-1:4.8']];
+
 export function settle(buildings) {
   const placed = settleHouses(buildings, named, LOOKS);
-  for (const b of buildings) if (b.look?.startsWith('gulmarevagen') && LOOKS[b.look].gates) b.c = 'garage'; // the map does not say what they are
+  for (const b of buildings) {
+    if (!b.look?.startsWith('gulmarevagen')) continue;
+    const ridge = houseAt(RIDGES, b.r[0]), solar = houseAt(PANELS, b.r[0]);
+    if (ridge) b.gables = ridge[2];
+    if (solar) b.solar = solar[2];
+    if (LOOKS[b.look].gates) b.c = 'garage'; // the map does not say what they are
+  }
   return placed;
 }

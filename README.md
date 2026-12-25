@@ -70,6 +70,7 @@ python3 -I pipeline/beyond_edge.py roofs data-raw public/data southwest
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data north
 python3 -I pipeline/roof_colours_molndal.py data-raw public/data  # those beyond the city's border, from the photo of 2021; after the lines of beyond_edge.py
 python3 -I pipeline/beyond_edge_streets.py data-raw public/data  # the streets and paths between those houses, with pavements
+python3 -I pipeline/beyond_rails.py data-raw public/data      # the railways and tramways beyond the edge of the map
 python3 -I pipeline/munkeback_courts.py public/data          # the gravel walk and the planted courts of Nya Munkebäck
 python3 -I pipeline/krokslatt_sheds.py public/data          # garages, sheds and halls of Krokslätt that the map misses, with their roof colours
 python3 -I pipeline/krokslatt_sheds.py public/data toltorp-west.json   # the same for the western half of Toltorp
@@ -88,6 +89,7 @@ python3 -I pipeline/court_lawns.py public/data               # lawns and trees i
 python3 -I pipeline/atrium_gardens.py public/data           # gardens in the atrium homes of Högsbohöjd
 python3 -I pipeline/hotel_yards.py public/data              # lawns in and beside Hotel Heden
 python3 -I pipeline/square_shelters.py public/data           # no grass under the shelters on squares
+python3 -I pipeline/cemetery_works.py public/data            # the works yard of Östra kyrkogården is not cemetery; before car_park_ground.py and asphalt_yards.py
 python3 -I pipeline/car_park_ground.py data-raw public/data  # the asphalt of car parks; needs the layer infrastructure, and runs after all that changes houses, lawns, roads
 python3 -I pipeline/asphalt_yards.py public/data            # yards of asphalt that no map outlines; always after car_park_ground.py
 python3 -I pipeline/garden_paving.py data-raw public/data    # drives and patios in the gardens of Grimmered, Högsbohöjd, Högsbotorp and Skår north of z 1700, from five aerial photos; after asphalt_yards.py
