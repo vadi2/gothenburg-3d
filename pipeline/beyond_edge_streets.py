@@ -19,7 +19,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import substring, unary_union
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, beyond_edge, car_parks, cycle_paths, extract_layout, future_roads, lay_bys, no_pavements, pack, path_room, path_surfaces, pavement_widths, road_ends, road_widths, round_bends, seen_streets, street_access, street_middles, street_room, street_setts, street_widths
+import around_houses, beyond_edge, busways, car_parks, cycle_paths, extract_layout, future_roads, lay_bys, no_pavements, pack, path_room, path_surfaces, pavement_widths, road_ends, road_widths, round_bends, seen_streets, street_access, street_middles, street_room, street_setts, street_widths
 from build_city import CLIP, Houses, dm, lines, proj_geom, stretches
 from extract_overture import RELEASE, THEMES
 from measure_heights import SITE, Remote
@@ -214,6 +214,7 @@ def main(raw, data, only):
         street_widths.lanes(new, layout[0])
         street_middles.fix(new, layout[1], solid)
         street_widths.fix(new, *layout, solid)
+        busways.fix(new, *layout)
         alone = join(new, city + added, strip, before)
         new = [s for s in new if line_of(s).length > 0]  # join() may bring both ends of a very short piece to the same place
         as_wide_as_the_rest(new, city + added)

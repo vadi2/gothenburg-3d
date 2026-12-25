@@ -111,6 +111,16 @@ SEEN = [
               (927.9, -2116.0), (915.7, -2141.0)]},
     {"ends": [(1037.2, -1974.1), (1013.1, -1994.8)],
      "line": [(1037.2, -1974.1), (1025.7, -1991.0), (1017.5, -2004.0), (1017.1, -2032.9), (1020.0, -2050.0), (1021.4, -2058.1)]},
+    # the plot before the manor house at Klippan: bare stone and thin grass where the map's lane goes on; only the paved path does
+    {"ends": [(-3441.7, 1843.2), (-3395.7, 1959.1)], "split": (-3377.7, 1920.3)},
+    {"ends": [(-3377.7, 1920.3), (-3395.7, 1959.1)], "drop": True},
+    # Rambergsstaden: the lane bends round the halls' northern corner, between them and the parked cars
+    {"ends": [(-2818.4, -1074.1), (-2918.5, -1065.2)],
+     "line": [(-2818.4, -1074.1), (-2841.2, -1105.5), (-2851.3, -1117.6), (-2863.9, -1115.7), (-2891.0, -1095.0), (-2901.0, -1087.5), (-2910.0, -1081.0), (-2915.0, -1075.0), (-2918.5, -1065.2)]},
+    # Grafiska vägen: the lane along the southern wall of the northern hall leaves room for the cars that stand against it (traced_bays.py)
+    {"ends": [(2390.2, 3211.4), (2288.2, 3237.9)], "line": [(2390.7, 3215.3), (2358.0, 3223.9), (2350.0, 3221.9), (2288.2, 3237.9)]},
+    {"ends": [(2427.2, 3211.4), (2390.7, 3215.3)], "split": (2423.3, 3200.7)},
+    {"ends": [(2423.3, 3200.7), (2390.7, 3215.3)], "line": [(2425.0, 3206.3), (2390.7, 3215.3)]},
 ]
 
 
