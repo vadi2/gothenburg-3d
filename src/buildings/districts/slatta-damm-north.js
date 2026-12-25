@@ -6,7 +6,7 @@ import { LAMELLA } from '../styles.js';
 import { all, houseAt, keepDecks, settleHouses } from './settle.js';
 
 const PLINTH = [0.7, '#a39e92'], PALE = '#c4c5bb', RED = '#a8553f', SMOKE = '#5b5450', BRICK = '#b98f7c', WHITE = '#dcdbd4';
-const SOUTH = [-0.12, -0.99], WEST = [-0.99, 0.1], EAST = [0.99, -0.1];
+const SOUTH = [-0.12, -0.99], WEST = [-0.99, 0.1], EAST = [0.99, -0.1], SUNNY = [0.05, -1.1]; // SUNNY: longer than 1, so that south-west and south-east both count
 const house = (wall, roof, more) => ({ style: LAMELLA, plain: 1, stack: 0, lights: 0, walls: [wall], roof, ...more });
 const slab = (wall, felt, more) => house(wall, 'gabled', { tiles: 1, pitch: 0.45, felt, foot: PLINTH, ...more });
 const sides = (to, every = 3) => ({ cols: ['#dfdfda'], every, from: 0, to });
@@ -19,8 +19,8 @@ export const LOOKS = {
   northCopper: slab('#ddd4bc', '#d2794a', { balcony: sides(WEST) }), // the two that stand across the street
   northStep: slab('#e0dbcb', '#de9065', { balcony: sides(SOUTH, 4) }), // half of a slab of two parts, one stepped back
   northStepAcross: slab('#e0dbcb', '#dd8450', { balcony: sides(EAST, 4) }),
-  northZigzag: house(BRICK, 'hipped', { brick: 1, tiles: 1, pitch: 0.42, felt: '#d08a6e', balcony: sides(undefined, 4) }), // three wings in a zigzag, the four blocks nearly alike
-  northBrick: house(BRICK, 'gabled', { brick: 1, tiles: 1, pitch: 0.42, felt: '#e39a70', balcony: sides(SOUTH, 4) }),
+  northZigzag: house(BRICK, 'hipped', { brick: 1, tiles: 1, pitch: 0.42, felt: '#e8b49e', balcony: { ...sides(SUNNY, 4), min: 14 } }), // three wings in a zigzag; none on their ends
+  northBrick: house(BRICK, 'gabled', { brick: 1, tiles: 1, pitch: 0.42, felt: '#f2b790', balcony: sides(SOUTH, 4) }),
   northHips: house('#d8cda9', 'hipped', { tiles: 1, pitch: 0.5, felt: '#a98a78', foot: PLINTH, balcony: sides(WEST) }),
   northSquare: house('#dfdacb', 'hipped', { tiles: 1, pitch: 0.5, felt: '#dd9066', foot: PLINTH, balcony: sides(SOUTH, 2) }),
   northPyramid: house('#dfdacb', 'hipped', { tiles: 1, pitch: 0.45, felt: '#c09a8c', foot: PLINTH, balcony: sides(SOUTH, 2) }),
@@ -66,7 +66,7 @@ const HOUSES = [
 
 const stack = (col, w, d, up, at) => ({ kind: 'stack', w, d, up, col, at });
 const tall = (...at) => stack(PALE, 0.9, 0.9, 1.7, at), red = (...at) => stack(RED, 1.3, 1.3, 1.1, at), small = (...at) => stack(SMOKE, 0.5, 0.5, 0.7, at), shaft = (...at) => stack('#8f4a3a', 1, 1, 1.4, at);
-const broad = (w, ...at) => stack('#a09c93', w, 0.9, 1.8, at), dormers = (w, d, ...at) => ({ kind: 'box', col: '#a3b1b5', w, d, at }); // under blue-grey sheet
+const broad = (w, ...at) => stack('#a09c93', w, 0.9, 1.8, at), dormers = (w, d, ...at) => ({ kind: 'box', col: '#84949a', w, d, at }); // under blue-grey sheet
 const panes = (...at) => ({ kind: 'pane', w: 0.9, d: 1, at }), panels = (w, d, ...at) => ({ kind: 'solar', w, d, at });
 // The middle of the house, then what stands on its roof: `b.tops`, see slope-works.js. How far the chimneys rise is a guess from their shadows.
 const TOPS = [
@@ -89,10 +89,10 @@ const TOPS = [
   [-1954.8, -2611.2, [red(-1958, -2611.5, -1950, -2611)]],
   [-1977, -2572.8, [red(-1980, -2573, -1972, -2572.7)]],
   // The zigzag: on each long wing one wide shaft, thin pipes along the eaves of the shaded slopes.
-  [-2704.9, -2697.9, [shaft(-2731.5, -2697.5, -2687.1, -2707.9), small(-2745.2, -2686.7, -2736.7, -2694.6, -2726, -2704.6, -2715, -2715, -2692.9, -2715.8, -2681.3, -2705, -2668.5, -2692.9)]],
-  [-2668.7, -2645.4, [shaft(-2709.3, -2643.1, -2669, -2649.3, -2634.7, -2654.3), small(-2718.9, -2656.7, -2713.9, -2652.1, -2702.6, -2639.3, -2696.9, -2633.6, -2677.9, -2641.4, -2662.9, -2658.6, -2657.1, -2665, -2640, -2667.1, -2629.6, -2661.4, -2621, -2652.1)]],
-  [-2610.8, -2595.4, [shaft(-2650.4, -2588.9, -2612.1, -2597.6, -2572.9, -2603.3), small(-2660, -2603.9, -2654.7, -2598.6, -2640, -2585, -2635, -2580.7, -2625, -2584.3, -2609.3, -2605, -2602.1, -2612.9, -2578.6, -2618.6, -2567.9, -2611.4, -2559.3, -2604.3)]],
-  [-2549.8, -2552.8, [shaft(-2587.2, -2541.7, -2546.3, -2551.3, -2517.5, -2567.1), small(-2523.3, -2577.1, -2513.1, -2570.8, -2500, -2563.3, -2597.7, -2556.3, -2585.6, -2547.5, -2573.3, -2538.8, -2565.3, -2527.7, -2554, -2534.6, -2547, -2545.3)]],
+  [-2704.9, -2697.9, [shaft(-2731.5, -2697.5, -2687.1, -2707.9), small(-2743.6, -2685.2, -2735.5, -2693.4, -2725.2, -2703.9, -2714.6, -2714.6, -2692.9, -2715.8, -2681.3, -2705, -2668.5, -2692.9)]],
+  [-2668.7, -2645.4, [shaft(-2709.3, -2643.1, -2669, -2649.3, -2634.7, -2654.3), small(-2718.9, -2656.7, -2713.9, -2652.1, -2702.6, -2639.3, -2696.9, -2633.6, -2677.7, -2641.2, -2662.1, -2657.9, -2656.2, -2664.2, -2640.3, -2666.8, -2631.9, -2658.9, -2622.7, -2650.3)]],
+  [-2610.8, -2595.4, [shaft(-2650.4, -2588.9, -2612.1, -2597.6, -2572.9, -2603.3), small(-2660, -2603.9, -2654.7, -2598.6, -2640, -2585, -2635, -2580.7, -2623.8, -2583.4, -2607.7, -2603.7, -2601.1, -2612.1, -2579.4, -2617.6, -2569.3, -2609.7, -2560.7, -2602.9)]],
+  [-2549.8, -2552.8, [shaft(-2587.2, -2541.7, -2546.3, -2551.3, -2517.5, -2567.1), small(-2523.3, -2577.1, -2513.1, -2570.8, -2500, -2563.3, -2598.2, -2555.4, -2585.6, -2547.5, -2573.3, -2538.8, -2565.3, -2527.7, -2554, -2534.6, -2547, -2545.3)]],
   [-2723.8, -2598.2, [broad(1.6, -2739.5, -2604.2, -2711, -2593.4), broad(2.8, -2725.5, -2599.3), dormers(4.8, 1.8, -2735.5, -2603.6, -2715, -2596.2), stack('#8f4a3a', 0.6, 0.6, 1, [-2740.6, -2600.2, -2727.5, -2595.7, -2710.1, -2589.3])]],
   [-2681.6, -2560.9, [broad(1, -2694.8, -2565.2, -2687.8, -2562.8, -2673.6, -2558, -2666.4, -2555.2), dormers(1.1, 1.2, -2695, -2568.6, -2691.8, -2567.6, -2680.8, -2563.7, -2677.8, -2562.7, -2666.8, -2558.8, -2664, -2557.8)]],
   [-1908.5, -2687.7, [stack('#a9bcc2', 3.8, 3.8, 0.9, [-1908.4, -2687.8]), stack('#7fae9b', 1, 1, 1.1, [-1912.7, -2688.4, -1907.7, -2692.2, -1904, -2687, -1908.8, -2683.4])]], // the lantern and chimneys clad in copper

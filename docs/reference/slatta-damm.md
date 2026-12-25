@@ -40,11 +40,11 @@ The wooden houses of 1948 on Gamla Björlandavägen (-2474,-2322 to -2599,-2389)
 | Tower on the square | Yellow brick, nine floors, hipped roof of sheet, a cornice of brick | |
 | **-2278,-2454**, -2223,-2446, -2140,-2438, -2079,-2431 | Angled blocks of three floors, hipped roofs of tiles, stone round the doors; two rows of chimneys along each wing that runs north to south, one by the ridge, one to the side, and roof windows in pairs on both slopes; the wings from west to east have one wide pale chimney for each stairwell | Chimneys and roof windows made where the photo has them (`bjurslatt-tops.js`); without the stone round the doors |
 | **-2053,-2517** to -2165,-2538 | Four point houses on Scholandersgatan: plaster, hipped tiled roofs, two pale chimneys at the ridge; the third (-2128,-2531) with new orange tiles and red dormers, one 3.6 m wide to the south, one each to the east and west | Built: chimneys, dormers and roof windows where the photo has them (`bjurslatt-tops.js`) |
-| **-2114,-2365** Malmöhuset, 1951 | One of three houses built to compare ways of building: two halves of 38 m, one set back 6 m, yellow brick, steep tiles; six balconies of bare concrete to the south on each, 1.5 m deep; red chimneys in pairs on the northern slope, two pale stairwell heads | Made; the flat recesses in the roof behind the balconies are not |
+| **-2114,-2365** Malmöhuset, 1951 | One of three houses built to compare ways of building: two halves of 38 m, one set back 6 m, yellow brick, steep tiles; six balconies of bare concrete to the south on each, 1.5 m deep; red chimneys in pairs on the northern slope, two pale stairwell heads, two or three pale hatches low beside them | Made; the flat recesses in the roof behind the balconies are not |
 | **-2199,-2373**, -2278,-2381 Stockholmshuset and Göteborgshuset, 1951 | Yellow roughcast, gabled roofs, eight small balconies to the south with railings of corrugated sheet; a row of chimneys on the northern slope, five red and one pale on the first, eight red on the second | Made |
 | **-1915,-2350**, -1987,-2357 | Slabs with three stairwells and balconies to the south; at the first one they run on for 9 or 10 m by each stairwell, under glass, and three wide caps of sheet stand by the ridge; the second has new orange tiles | Made without the glass; the second gets six short balconies on each floor, a guess, for the photo shows none clearly |
 | **-2044,-2365**, -2048,-2332 | A gabled roof with five pale dormers on each slope; six homes under pale sheet with four dark roof hatches | Made; the ends of the first are half hipped, here gabled |
-| **-2354,-2388**, -2522,-2462 | A brown roof with two wide pale boxes to the north; a roof whose loft became flats, with six pale dormers on each slope, 2 to 5 m wide | Made |
+| **-2354,-2388**, -2522,-2462 | A brown roof with two wide pale boxes to the north; a roof whose loft became flats, with six dormers under blue-grey sheet on each slope, 2 to 5 m wide: to the south in three pairs, to the north two pairs of wide ones and a narrow one at each end | Made |
 
 Widths, places along the roof and colours in this table are read off the photo of 2025. Not known: how high the chimneys are, and every wall colour that the programme does not name.
 
@@ -63,13 +63,13 @@ Assumed on Gulmårevägen, Tomatvägen, Rödlöksvägen and Solslättsvägen: pa
 
 ## North of Scholandersgatan, beyond the edge of the map
 
-203 houses that were boxes until 25 December (208 since five slabs were cut in two), brought in by `pipeline/beyond_edge.py` (strip `slattadamm`), nearly all with measured eaves. Looks: `slatta-damm-north.js`; the first zigzag block and the point houses `bjurslatt.js`; west of x -2600 `biskopsgarden.js` (T48); terraced homes `gulmarevagen.js`.
+203 houses that were boxes until 25 December (208 since five slabs were cut in two), brought in by `pipeline/beyond_edge.py` (strip `slattadamm`), nearly all with measured eaves. Looks: `slatta-damm-north.js`; the point houses `bjurslatt.js`; terraced homes `gulmarevagen.js`.
 
 | Place (x, z) | Really | In the game |
 |---|---|---|
-| **-2550,-2553**, -2611,-2595, -2669,-2645, -2705,-2698 | Zigzag blocks of three wings, orange-red tiles, a pink-red strip of wall under the eaves, like the one at -2480,-2516; small bay windows or balconies to the yards | Made in brick, by that strip |
+| **-2550,-2553**, -2611,-2595, -2669,-2645, -2705,-2698 | Zigzag blocks of three wings, orange-red tiles, a pink-red strip of wall under the eaves, like the one at -2480,-2516; balconies on the sides to the south-west and south-east only; one wide shaft on each wing, thin pipes along the northern eaves | Made in brick, by that strip. The pipes stand up to 3 m further in than on the photo, where the roof leans over its outline; where the doors are is a guess |
 | **-2240,-2552**, -2201,-2545 | The two western ones of six plastered point houses (museum, page 352); the second has a roof terrace cut into its north slope | Made |
-| **-2172,-2576**, -2239,-2588, -2724,-2598, -2682,-2561, -2187,-2625 | Slabs under a ridge, orange tiles, balconies on the long side, chimneys in a row north of the ridge; eight pale roof windows on the second | Made; how many balconies is a guess |
+| **-2172,-2576**, -2239,-2588, -2724,-2598, -2682,-2561, -2187,-2625 | Slabs under a ridge, orange tiles, balconies on the long side, chimneys in a row north of the ridge; eight pale roof windows on the second. On -2724,-2598 three broad grey chimneys and two low strips of dormers by the ridge, on -2682,-2561 four chimneys and six small dormers near the eaves, all to the north | Made; how many balconies is a guess |
 | **-2091,-2560**, -1990,-2679, -2012,-2641, -2035,-2603, -2228,-2658 | Slabs of two parts, one stepped back about 3 m, each under a ridge of its own (`pipeline/blocks/slatta_damm_north.py`); solar panels along both parts of -2012,-2641 | Made |
 | **-2275,-2675**, -2284,-2614 | Hipped, brown tiles | Made |
 | **-1933,-2650**, -1955,-2611, -1977,-2573; -2489,-2706, -2453,-2698 | Square houses, hipped, two red chimneys on the first three, brown-pink tiles on the others | Made |

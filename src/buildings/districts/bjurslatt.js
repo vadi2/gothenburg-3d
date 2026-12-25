@@ -42,13 +42,13 @@ export const LOOKS = {
       { at: [0.28, 0.4, 0.61, 0.73], wide: 4, to: NORTH },
       { at: [0.095, 0.91], wide: 2, to: NORTH },
       { at: [0.14, 0.22, 0.47, 0.54, 0.785, 0.865], wide: 2, to: SOUTH },
-    ].map((set) => ({ col: '#a3b1b5', sill: 0.7, ...set })),
+    ].map((set) => ({ col: '#8d9da3', sill: 0.7, ...set })),
     chimneys: [row(0.2, [0.7, 0.4], 0.8, PALE, [0.16, 0.5, 0.82])],
   }),
   bjurPoint: { style: LAMELLA, plain: 1, walls: ['#dfdacb', '#e2ddd0'], foot: PLINTH, roof: 'hipped', pitch: 0.5 }, // six houses of three floors, plastered
   // The three trial houses of 1951. Malmö's: yellow brick, a steep roof with dormers. Stockholm's and Gothenburg's: yellow roughcast.
   malmoHouse: ridged({
-    walls: ['#b89f68'], brick: 1, pitch: 0.95, dormers: 'gables', balcony: balconies('#c4c1b8', [0.03, 0.2, 0.42, 0.58, 0.81, 0.97]),
+    walls: ['#b89f68'], brick: 1, pitch: 0.95, felt: '#e8a67e', dormers: 'gables', balcony: balconies('#c4c1b8', [0.03, 0.2, 0.42, 0.58, 0.81, 0.97]),
     boxes: { col: PALE, sill: 2.6, at: [0.3, 0.7], wide: 1, to: NORTH },
     chimneys: [row(0.3, [0.3, 0.75], 1, RED, [0.26, 0.34, 0.66, 0.74], 1), row(0, [0.35, 0.45], 1.2, RED, [0.38, 0.6], 1)],
   }),
