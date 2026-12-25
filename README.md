@@ -55,6 +55,7 @@ python3 -I pipeline/arena_square.py public/data               # the floor in fro
 python3 -I pipeline/arsenal_yard.py public/data              # the yard of Kronhuset: for walking only, lanterns, benches
 python3 -I pipeline/beyond_edge.py houses data-raw public/data  # real houses beyond the eastern edge of the map; all three lines before split_blocks.py
 python3 -I pipeline/beyond_edge.py houses data-raw public/data southwest  # the same in the south-west
+python3 -I pipeline/beyond_edge.py houses data-raw public/data north  # and in the north
 python3 -I pipeline/beyond_edge.py houses data-raw public/data hagen  # and in Hagen, in the west
 python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
 python3 -I pipeline/school_pavilions.py public/data           # three houses the map lacks, by the sports hall in Lunden
@@ -68,6 +69,7 @@ python3 -I pipeline/cut_levels.py public/data              # inner city: outline
 python3 -I pipeline/roof_colours.py data-raw public/data    # roof colours from the city's aerial photo (600 MB, fetched once); with `new` at the end only of houses without one
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data   # the roofs of the houses beyond the edge
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data southwest
+python3 -I pipeline/beyond_edge.py roofs data-raw public/data north
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data hagen
 python3 -I pipeline/roof_colours_molndal.py data-raw public/data  # those beyond the city's border, from the photo of 2021; after all lines of beyond_edge.py
 python3 -I pipeline/beyond_edge_streets.py data-raw public/data  # the streets and paths between those houses, with pavements
