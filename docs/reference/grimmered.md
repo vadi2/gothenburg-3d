@@ -86,6 +86,8 @@ The game's ground has one height every 16 m, and beside a steep drop it lies up 
 - **Asphalt** from house to house, traced off the photo of 2025. West of x -4100 it is a guess: no picture was fetched there. The vans on gravel south of the long workshop at -4020,3155 are not there yet.
 - **Sports hall, -3851,3265:** a wide low roof planted with moss or stonecrop, the ridge north to south, and flat rooms on its west side whose eaves lie about 3 m lower (**measured**, Baskarta).
 - **Dark roofs:** 172 roofs of dark grey tiles, slate or felt, 62 of them on villas, were nearly black in the game, because `extrude.js` takes a quarter off every grey. They get a paler grey here (`paler` in `grimmered-solar.js`).
+  South of z 3650 and west of the outline 68 more were left black, because the photo shows them bluish (`BLUE` in `grimmered-floors.js`). **Measured** on 23 dark roofs round -4205, 4625 and -3937, 4240, the median of the sunnier half:
+  85, 92, 95 in the game (Standard, 14:00), before 72, 77, 77; the photo of 2025 has 75, 92, 104.
 
 ## Between the houses
 Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the plots, and the lines lie on the aerial photo to within a few decimetres: 39 km of fences,
