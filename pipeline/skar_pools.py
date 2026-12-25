@@ -1,7 +1,7 @@
 """Three garden pools in Skår north of z 1700 that the map lacks, traced in the city's aerial photo of 2025 (docs/reference/skar-north.md).
 
 Usage: python3 -I pipeline/skar_pools.py [DATA_DIR]   (default: public/data)
-Run after build_city.py. Running it twice changes nothing. What they look like: src/yards/pools.js.
+Run after build_city.py. Running it twice changes nothing. build_terrain.py, if it follows, levels the ground round them; until then two stand on a slope, which src/features/garden-pools.js evens out. What they look like: src/yards/pools.js.
 """
 import json, math, pathlib, sys
 
