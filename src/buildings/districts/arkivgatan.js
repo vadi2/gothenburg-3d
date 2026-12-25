@@ -17,18 +17,20 @@ const bell = (to, m, wall, more) => ({ kind: 'bell', to, min: 13, hex: wall, lai
 
 const peak = (to, m, wall, more) => ({ kind: 'raised', to, min: 8, hex: wall, laid: 1, trim: '#6a4335', frame: FRAME, sheet: '#a8603f', m, w: 6, up: 0.3, rise: 3.2, n: 0, deep: 4, ...more });
 
-// Yellow brick: a ground floor of dark stone, five floors over it. `stacks`: [middle, width, colour of the sheet] of balconies above each other; windows fill the wall between them.
+// Yellow brick: a ground floor of dark stone, five floors over it. `stacks`: [middle, width, colour of the sheet] of balconies above each other; windows fill the wall between them,
+// or stand as in `own`: [middle, width, panes].
 const YELLOW = '#bcb093', SOFT = '#c3b89d', SHOP = 4.1;
-const front = (to, L, h, wall, stacks = [], more = {}) => {
+const front = (to, L, h, wall, stacks = [], { own, ...more } = {}) => {
   const storey = (h - SHOP - 0.4) / 5, level = [0, 1, 2, 3, 4].map((k) => SHOP + k * storey), at = [];
   let from = 0.5;
   for (const [m, w] of [...stacks, [L + 0.5, 2]]) {
     const to = m - w / 2, n = Math.floor((to - from) / 2.5);
     for (let i = 0; i < n; i++) at.push(+(from + ((i + 0.5) * (to - from)) / n).toFixed(2));
+    if (w > 5) at.push(m - 2.6, m + 2.6); // beside the door of a long balcony
     from = m + w / 2;
   }
   return [
-    { kind: 'rows', to, min: L - 1.5, max: L + 1.5, wall, brick: 1, foot: SHOP, frame: FRAME, rows: level.flatMap((y) => [{ y: y + 1.6, w: 1.5, h: 1.45, bars: 2, cross: 1, at }, { y: y + 1.25, w: 1.9, h: 2.15, bars: 3, cross: 1, at: stacks.map(([m]) => m) }]), ...more },
+    { kind: 'rows', to, min: L - 1.5, max: L + 1.5, wall, brick: 1, foot: SHOP, frame: FRAME, rows: level.flatMap((y) => [...(own ?? [[at, 1.5, 2]]).map(([u, w, bars]) => ({ y: y + 1.6, w, h: 1.45, bars, cross: 1, at: [u].flat() })), { y: y + 1.25, w: 1.9, h: 2.15, bars: 3, cross: 1, at: stacks.map(([m]) => m) }]), ...more },
     ...stacks.flatMap(([m, w, sheet]) => level.map((y) => ({ kind: 'balcony', to, min: L - 1.5, max: L + 1.5, hex: DARK, front: sheet, y: y + 0.1, w, m }))),
   ];
 };
@@ -37,18 +39,18 @@ const slab = (wall, art, more) => ({ style: LAMELLA, walls: [wall], brick: 1, pl
 export const LOOKS = {
   // West of Arkivgatan, round the block: along Geijersgatan from the west, up Arkivgatan, back along Engelbrektsgatan.
   arkivBeige: old('#b8a68f', 6, '#a3917b', { brick: 0, foot: [4, '#a3937f', 0, 0, 1], cheeks: '#7c4a3a' }),
-  arkivGreenGable: cream('#cfc8b4', { cheeks: '#4d4a45', art: [bell(S, 9.5, '#cfc8b4', { laid: 0, edge: COPPER })] }),
-  arkivTileGable: cream('#cbc2a9', { art: [bell(S, 13, '#cbc2a9', { laid: 0, edge: '#a8603f' })] }),
+  arkivGreenGable: cream('#cfc8b4', { cheeks: '#4d4a45', art: [bell(S, 8.06, '#cfc8b4', { w: 5.4, laid: 0, edge: COPPER })] }),
+  arkivTileGable: cream('#cbc2a9', { art: [bell(S, 12.5, '#cbc2a9', { w: 4.8, laid: 0, edge: '#a8603f' })] }),
   arkivCorner: old(B, 6, '#7a4e3d', { cheeks: '#6f8a7c', art: [bay(S, B, 2, { sheet: COPPER }), bay(E, B, 4)] }),
   arkivSheet: row(A, 6, '#734737', CREAM, [W], { tiled: 0, sheet: RED }),
   arkivNorthCorner: old(D, 6, '#835541', { tiled: 0, sheet: '#95857a' }),
-  arkivLow: row(B, 5, '#7a4e3d', CREAM, [SE], {}),
+  arkivLow: row(B, 5, '#7a4e3d', WHITE, [SE], {}),
   arkivNorth: row(C, 6, '#6a4335', CREAM, [SE], { art: [bay(NW, C, 2)] }),
   arkivNorthWest: row(A, 6, '#734737', CREAM, [SE], { art: [bay(NW, A, 2), bay(NW, A, 8)] }),
   // East of it, 1932 to 1939.
   arkivYellowNorth: slab(YELLOW, [...front(W, 17.2, 19, YELLOW), ...front(NW, 31, 19, YELLOW), ...front(NE, 25, 19, YELLOW)]),
   arkivYellow: slab(SOFT, front(W, 20.6, 18.6, SOFT, [[5.4, 2.8, DARK], [15.2, 2.8, DARK]]), { sheet: RED }),
-  arkivSix: slab(YELLOW, front(W, 20.4, 18.7, YELLOW, [[6, 2.8, DARK], [14, 2.8, '#d3cfc2']])),
+  arkivSix: slab(YELLOW, front(W, 20.4, 18.7, YELLOW, [[6, 2.8, DARK], [14, 2.8, '#d3cfc2']], { own: [[[1.6, 3.3], 1.3, 2], [[9, 11], 0.9, 1], [18, 2.7, 3]] })),
   arkivYellowWest: slab(SOFT, front(W, 30, 19.1, SOFT, [[8, 3, DARK], [22, 3, DARK]])),
   arkivGreenBalconies: slab(YELLOW, front(S, 31, 19, YELLOW, [[7, 3, GREEN], [17.5, 7.6, GREEN]])),
   arkivGreyBays: slab(SOFT, [...front(S, 18, 18.4, SOFT, [[3.2, 2.6, '#8e908d'], [12.2, 2.6, '#8e908d']])]),
@@ -57,8 +59,8 @@ export const LOOKS = {
   arkivYellowAvenyn: slab(YELLOW, front(NE, 23, 20, YELLOW)),
   arkivSoftAvenyn: slab(SOFT, front(NE, 22, 20.1, SOFT)),
   // South of Geijersgatan.
-  arkivTorpa: old(D, 5, '#84543f', { art: [peak(SW, 15.5, D, { min: 17 })] }),
-  arkivTorpaLong: old(B, 5, '#7a4e3d', { art: [peak(SE, 33, B, { min: 30 }), bay(SE, B, 4, { min: 30, upto: 4, sheet: COPPER }), peak(SW, 5, B, { max: 11 })] }),
+  arkivTorpa: old(D, 5, '#84543f', { art: [peak(SW, 14.6, D, { min: 17 })] }),
+  arkivTorpaLong: old(B, 5, '#7a4e3d', { art: [peak(SE, 30.6, B, { min: 30 }), bay(SE, B, 4, { min: 30, upto: 4, sheet: COPPER }), peak(SW, 5, B, { max: 11 })] }),
   arkivTorpaEnd: { style: STONE, walls: ['#c9bd9c'], sober: 2, hall: 5, roof: 'hipped', joined: [8, 0.95, 3], tiles: 1, tiled: 1, dormers: 1, foot: [4, '#a99b7c', 0, 0, 1], seed: 85 },
   arkivTorpaNorth: row(A, 5, '#734737', CREAM, [S], {}),
   arkivPalace: { ...slab('#cdc3a6', [...front(NE, 34.5, 17.5, '#cdc3a6', [], { brick: 0 }), ...front(SE, 30.4, 17.5, '#cdc3a6', [], { brick: 0 }), ...front(NW, 29.2, 17.5, '#cdc3a6', [], { brick: 0 })]), brick: 0 },

@@ -10,13 +10,13 @@ south show (o); the city's base map for eaves and outlines (m). The rest is a gu
 | Corner of Engelbrektsgatan and Geijersgatan, 496,1076 | Pale beige wall, orange tiles, brick-red dormers (o) |
 | Geijersgatan, 523,1082 and 542,1080 | **Cream plaster**, orange tiles; each with a curved gable, the first edged in green copper, the second in the colour of the tiles (o) |
 | Corner of Arkivgatan, 564,1073 | **Red brick** with a bay under copper, brown-pink tiles, green pointed dormers, grey sheet towards the yard (o). The game's dormers have flat tops, its yard side is tiled |
-| Arkivgatan, 570,1048 and 568,1020 | Roofs of red and of pale beige sheet (o). Walls of red brick after the book (w), not seen; bays (a) |
+| Arkivgatan, 570,1048 and 568,1020 | Roofs of red and of pale beige sheet (o). Walls of red brick after the book (w), not seen |
 | Engelbrektsgatan, 554,1020, 537,1034 and 516,1050 | Red tiles (o); walls of red brick (a), white plaster towards the yard at 554,1020 (o). Bays (a) |
 
 ## Aranäs, east of Arkivgatan, 1932 to 1939
 All of it **pale yellow brick** (w), in sun `#dcd2b2` (o), under low roofs of dark grey sheet; the roof at 611,1025 is red (o). Five floors over a dark shop floor.
 - Arkivgatan 6 (609,1045), 1933: from the left a pair of windows, a stack of balconies, two narrow windows, a second stack, a wide window (photo in w).
-- Geijersgatan: rows of long dark green balconies at 603 and 614,1080; grey ones at 631 and 640; dark ones at 662; pale rounded ones at 669, 675 and round the corner of Avenyn (o). In the game they are straight.
+- Geijersgatan: rows of long dark green balconies at 603 and 614,1080; grey ones at 631 and 640; pale ones at 651, dark ones at 662; pale rounded ones at 669, 675 and round the corner of Avenyn (o). In the game they are straight.
 - The fronts towards Avenyn and Engelbrektsgatan, the balconies at 611,1025 and 609,1064, and the places of all windows but those of no. 6: (a).
 
 ## Torpa, south of Geijersgatan

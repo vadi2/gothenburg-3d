@@ -1,7 +1,7 @@
 """The cinema house of 1936 by Götaplatsen and the long house behind it on Arkivgatan: docs/reference/arkivgatan.md.
 The map gave the low part before the cinema house a wedge of the tall one; in the city's base map (Baskarta, CC0) the tall front is straight and the low part a strip 4 m deep.
 The long house is cut where its yellow end begins on the city's aerial photo of 2025. The form is that of BLOCKS in split_blocks.py."""
-E = {"e": 1, "ro": "pitched"}
+E = {"e": 1}
 BLOCKS = [
     ((6925, -10860), 17, [(17.5, [6907,-10736,6923,-10757,7128,-11035,7140,-11051,6899,-11237,6843,-11164,6961,-11074,6849,-10927,6746,-11006,6676,-10914], E)]),
     ((6920, -10754), 17, [(4.1, [6923,-10757,6954,-10734,7158,-11012,7128,-11035], E)]),
