@@ -173,7 +173,7 @@ function no50(p, f, drop) {
 /* ---------- 52: pale brick with stepped gables ---------- */
 const STEPS = [[0, 2.55], [1.1, 2.55], [1.1, 2.12], [2, 2.12], [2, 1.69], [2.9, 1.69], [2.9, 1.26], [3.8, 1.26], [3.8, 0.83], [4.7, 0.83], [4.7, 0.42], [5.7, 0.42], [5.7, 0]];
 function no52(p, f, drop) {
-  const WALL = brick('#d3cdc0'), RUST = plaster('#b7ae9c'), JOINT = flat('#8e8678'), LINE = brick('#8d6f5f'), TRIM = plaster('#cdc6b6'), SASH = flat('#3f3a36'), ROOF = sheet('#6e5a54'), CLOTH = flat('#33302f'), EAVE = 21.4, S = [1, 2, 3, 4, 5].map((k) => 3.5 * k + 1.25);
+  const WALL = brick('#d3cdc0'), RUST = plaster('#b7ae9c'), JOINT = flat('#8e8678'), LINE = brick('#8d6f5f'), TRIM = plaster('#cdc6b6'), SASH = flat('#3f3a36'), ROOF = RED, CLOTH = flat('#33302f'), EAVE = 21.4, S = [1, 2, 3, 4, 5].map((k) => 3.5 * k + 1.25);
   const E = shell(p, f, P52, -drop, EAVE, [[2.6, 4], [6.1, 5.4]], { wall: WALL, foot: RUST, footTop: 3.9, roof: ROOF, party: [1, 4], yard: [2, 3] }), M = E[0], K = E[5], F = front(f, M), D = front(f, K), L = K.len, o = { frame: WALL, bar: SASH, bars: [1, 1], fw: 0.1, out: 0.04, depth: 0.26, lit: 0.42 };
   const edgeOf = (e, y, w) => { const q = front(f, e); q.block(e.len / 2, e.len, y, y + 0.12, w, LINE); };
   for (const e of [M, K]) { ledge(f, e, 3.9, 4.12, 0.14, TRIM); ledge(f, e, EAVE - 0.5, EAVE - 0.3, 0.12, TRIM); ledge(f, e, EAVE - 0.3, EAVE - 0.02, 0.34, TRIM); corbels(f, e, EAVE - 0.5, WALL, { pitch: 0.55, w: 0.22, h: 0.4, d: 0.14 }); }
