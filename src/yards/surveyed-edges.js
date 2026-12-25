@@ -1,6 +1,6 @@
 // The walls, fences and hedges round the plots where the city has surveyed them (pipeline/plot_edges.py): there no edges of villa plots are invented.
 // What a fence looks like, how high a fence or a hedge is, the stone of the walls, and their height where it is not measured, still are.
-import { flatToXZArray, pointInRing } from '../core/geo.js';
+import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 
 const MEET = 6; // m between two lines of one kind that belong to the same garden, a drive between them at most: one paint, one height
@@ -67,8 +67,14 @@ export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
         // Where something is in the way the whole piece may stand a little to the side.
         let ok = [], most = -1, ax = 0, az = 0;
         for (const aside of kind === 'wall' ? [0] : ASIDE) {
-          const x = p[i] - dz * aside, z = p[i + 1] + dx * aside, spots = Array.from({ length: 2 * many + 1 }, (_, n) => open(x + (dx * n * step) / 2, z + (dz * n * step) / 2, kind));
-          const now = Array.from({ length: many }, (_, n) => spots[2 * n] && spots[2 * n + 1] && spots[2 * n + 2]), free = now.filter(Boolean).length;
+          const x = p[i] - dz * aside, z = p[i + 1] + dx * aside, spot = (n) => open(x + (dx * n * step) / 2, z + (dz * n * step) / 2, kind), now = [];
+          let free = 0, before = spot(0);
+          for (let n = 0; n < many && free + many - n > most; n++) { // until it cannot beat the best so far any more
+            const after = spot(2 * n + 2), clear = before && after && spot(2 * n + 1);
+            now.push(clear);
+            if (clear) free++;
+            before = after;
+          }
           if (free > most) { ok = now; most = free; ax = x; az = z; }
           if (free === many) break;
         }
@@ -93,6 +99,6 @@ export function* placeSurveyed(ctx, edges, { add, doors, post, onTrack }) {
       yield;
     }
   }
-  const outlines = edges.areas.map(flatToXZArray);
-  return (x, z) => outlines.some((ring) => pointInRing(x, z, ring));
+  const outlines = edges.areas.map((r) => { const ring = flatToXZArray(r); return { ...ringBounds(ring), has: ringTester(ring) }; });
+  return (x, z) => outlines.some((o) => x >= o.minx && x <= o.maxx && o.has(x, z));
 }
