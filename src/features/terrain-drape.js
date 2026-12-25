@@ -75,7 +75,7 @@ const street = (mesh) => !!(STREETS[mesh.name] || STREETS[mesh.parent?.name]);
 
 /** The river, the canals and the moat lie lower than the ground that the rest is laid on. */
 function lower({ position: p, color: c }, terrain) {
-  for (let i = 0; i < p.length; i += 3) if (c[i + 2] > 0.5) p[i + 1] = lowWater(terrain.heightAt(p[i], p[i + 2])) + (c[i + 1] > 0.5 ? BASIN_UP : 0); // a painted pool on the river: harbour-pool.js
+  for (let i = 0; i < p.length; i += 3) if (c[i + 2] > 0.5) p[i + 1] = lowWater(terrain.shoreAt(p[i], p[i + 2])) + (c[i + 1] > 0.5 ? BASIN_UP : 0); // a painted pool on the river: harbour-pool.js
 }
 
 /** Streams are drawn along their middle, on into the river they join: leave out the triangles over it. */

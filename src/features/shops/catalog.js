@@ -93,7 +93,7 @@ const MAP = {
 };
 
 /** Where a balcony or a bay of the house's own look hangs before the wall at the height of a name: no shop within 3 m. [x, z] */
-export const HUNG = [[-1616, -2299], [1101, 1118], [1106.5, 1124], [1469, -398]];
+export const HUNG = [[-1616, -2299], [1101, 1118], [1106.5, 1124], [1469, -398], [-2875, 1816], [-2888, 1809]];
 
 // Seen on photos (docs/reference), by the place's position in places.json: what it is, and the paint of the long tables outside.
 export const KNOWN = {

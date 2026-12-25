@@ -1,7 +1,8 @@
 """Build the terrain height grid from the city's laser-scanned height model, and Copernicus DEM GLO-30 where that ends (Mölndal).
 
-Usage: python3 -I pipeline/build_terrain.py [RAW_DIR] [DATA_DIR] [--heights | --pits]   (defaults: data-raw public/data)
+Usage: python3 -I pipeline/build_terrain.py [RAW_DIR] [DATA_DIR] [--heights | --pits | --widen BUILT]   (defaults: data-raw public/data)
 --heights: only the heights; the map of paved ground stays as it is. --pits: only the pits listed in real_ground.py filled up, everything else stays; then run level_streets.py.
+--widen: only the columns that BUILT has further west, a copy of DATA_DIR in which this script has run; everything else stays, for the same reason.
 Needs: pip install numpy scipy shapely rasterio pyproj tifffile (and zopfli, for smaller files). Run after build_city.py (reads its JSON layers).
 
 GLO-30 is a *surface* model: roofs and tree tops are in it. We want the ground, so:
@@ -42,6 +43,7 @@ BUCKET = "https://copernicus-dem-30m.s3.amazonaws.com"
 TILES = [f"Copernicus_DSM_COG_10_N57_00_E{lon:03d}_00_DEM" for lon in (11, 12)]
 CELL = 16.0      # m; the source is 30 m, so finer adds bytes but no detail
 MARGIN = 1024.0  # hills beyond the play area, for the horizon
+WEST = 288.0     # m more than that in the west, where real houses stand up to x -5250; a multiple of the cells of build_outskirts.py
 SIGMA = 32.0     # m, smoothing radius
 FINE = 14.0      # m, the same on open ground
 FINE_TOL = 8.0   # m above the fitted surface that is still likely to be ground there
@@ -206,7 +208,7 @@ def main(raw, data, heights_only=False):
     k_lat = 111_320.0
     k_lon = k_lat * np.cos(np.radians(lat0))
 
-    x0 = np.floor((minx - MARGIN) / CELL) * CELL
+    x0 = np.floor((minx - MARGIN) / CELL) * CELL - WEST
     ytop = np.ceil((maxy + MARGIN) / CELL) * CELL
     cols = int(np.ceil((maxx + MARGIN - x0) / CELL)) + 1
     rows = int(np.ceil((ytop - (miny - MARGIN)) / CELL)) + 1
@@ -325,10 +327,30 @@ def fill(raw, data):
     (data / "terrain.bin").write_bytes(level_streets.pack(pack_heights(np.round(new / SCALE).astype("<i2")) + buf[2 * h.size:]))
 
 
+def widen(built, data):
+    """The columns that the grid in the folder `built` has further west than the one in `data`, added to that; over JOIN columns they come to its heights."""
+    JOIN = 8
+    (new, wide), (old, at) = level_streets.heights(built), level_streets.heights(data)
+    more = int((old["x0"] - new["x0"]) / CELL)
+    if more <= 0 or new["rows"] != old["rows"]:
+        sys.exit("nothing to add")
+    grid = lambda head, f: f(np.stack([a.ravel() for a in np.meshgrid(head["x0"] + np.arange(head["cols"]) * CELL, -(head["z0"] + np.arange(head["rows"]) * CELL))], axis=1)).reshape(head["rows"], head["cols"])
+    a, b = grid(new, wide), grid(old, at)
+    fade = np.clip(1 - np.arange(more, 0, -1) / JOIN, 0, 1)
+    h = np.hstack([np.maximum(a[:, :more] + (b[:, :1] - a[:, more : more + 1]) * fade * (a[:, :more] > 0), 0), b])
+    paved = [np.frombuffer(gzip.decompress((d / "terrain.bin").read_bytes())[2 * g["cols"] * g["rows"]:], np.uint8).reshape(g["paved"]["rows"], g["paved"]["cols"]) for d, g in ((built, new), (data, old))]
+    paved = np.hstack([paved[0][:, : more // PAVED_STEP], paved[1]])
+    (data / "terrain.bin").write_bytes(level_streets.pack(pack_heights(np.round(h / SCALE).astype("<i2")) + paved.tobytes()))
+    (data / "terrain.json").write_text(json.dumps({**old, "cols": h.shape[1], "x0": new["x0"], "paved": {**old["paved"], "cols": paved.shape[1]}}, separators=(",", ":"), ensure_ascii=False))
+    print(f"{more} columns more, {np.abs(b[:, 0] - a[:, more]).max():.1f} m apart at most where they meet")
+
+
 if __name__ == "__main__":
-    a = [v for v in sys.argv[1:] if not v.startswith("--")]
+    a = [v for i, v in enumerate(sys.argv) if i and not v.startswith("--") and sys.argv[i - 1] != "--widen"]
     raw, data = pathlib.Path(a[0] if a else "data-raw"), pathlib.Path(a[1] if len(a) > 1 else "public/data")
     if "--pits" in sys.argv:
         fill(raw, data)
+    elif "--widen" in sys.argv:
+        widen(pathlib.Path(sys.argv[sys.argv.index("--widen") + 1]), data)
     else:
         main(raw, data, "--heights" in sys.argv)

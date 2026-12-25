@@ -74,8 +74,8 @@ export default {
     const { THREE } = ctx;
     const [{ water }, { segments }, meta, { points, lines: outlines }, { buildings }, { landuse }, baked] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta'), ctx.load('furniture'), ctx.load('buildings'), ctx.load('landuse'), planFile]);
     ctx.progress('Building the bridges');
-    const ground = ctx.heightAt, t0 = performance.now();
-    const shore = buildShore(water, meta.extent_m, ground);
+    const ground = ctx.heightAt, shoreGround = ctx.terrain?.shoreAt ?? ground, t0 = performance.now();
+    const shore = buildShore(water, meta.extent_m, shoreGround);
     const { inWater } = shore;
     // The file is for the whole city on its hills: not for ?only=... without them. The build must see the same streets and water.
     const use = ctx.stats.bridgesBaked = !!(ctx.terrain && baked && fits(baked, segments, shore));
@@ -193,7 +193,7 @@ export default {
     const moat = shore.edges.filter((e) => e.side);
     ctx.materials.near('rubble', (x, z) => moat.some((e) => Math.abs(e.mx - x) < 100 && Math.abs(e.mz - z) < 100));
     const quaysFrom = structure.n; // from this quad on it is quays, no bridges
-    drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts, stones);
+    drawQuays(shore, structure, bollards, shoreGround, deckAt, moorings, granitePosts, stones);
     drawPillars(structure, (x, z) => lowWater(ground(x, z)));
     drawPosts(structure, ground);
     drawPlankDecks(structure, ground);

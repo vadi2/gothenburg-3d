@@ -30,11 +30,11 @@ from scipy import ndimage as ndi
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 from build_city import CLASS_FLOORS, M_PER_DEG_LAT, M_PER_DEG_LON, ORIGIN, CLIP, in_city, proj_geom
-from build_terrain import QUAY, bare_ground, pack_heights
+from build_terrain import QUAY, WEST, bare_ground, pack_heights
 from level_streets import pack
 from extract_overture import RELEASE, THEMES
 
-REACH = 1584.0   # m beyond the height grid of terrain.bin, which itself reaches 1 km beyond the play area
+REACH = 1584.0   # m beyond the height grid of terrain.bin, which itself reaches 1 km beyond the play area; in the west less, by as much as that grid is wider there
 AROUND = 2650.0  # m of map data fetched around the play area
 CELL = 48.0      # m between heights
 PIXEL = 8.0      # m, ground map
@@ -208,7 +208,7 @@ def boxes(shape, depth=2):
 def main(raw, data):
     T = json.loads((data / "terrain.json").read_text())
     west, south, east, north = json.loads((data / "meta.json").read_text())["extent_m"]
-    x0, top = T["x0"] - REACH, -T["z0"] + REACH
+    x0, top = T["x0"] - REACH + WEST, -T["z0"] + REACH
     x1, bottom = T["x0"] + (T["cols"] - 1) * T["cell"] + REACH, -T["z0"] - (T["rows"] - 1) * T["cell"] - REACH
     k = np.array([M_PER_DEG_LON, M_PER_DEG_LAT])
     lo, hi = np.array([x0, bottom]) / k + ORIGIN, np.array([x1, top]) / k + ORIGIN
@@ -264,18 +264,23 @@ def main(raw, data):
     h = np.maximum(bare_ground(z, built) - QUAY, 0)
     sea = rasterize([g for g in wet if g.area > 1e5], (rows, cols), transform=Affine(cell, 0, x0 - cell / 2, 0, -cell, top + cell / 2), dtype="uint8") > 0
     sea &= h < 3  # lakes lie higher
-    h = np.minimum(h, np.maximum(ndi.distance_transform_edt(~sea) * cell - 1.5 * cell, 0) * 0.5)
+    low = np.maximum(ndi.distance_transform_edt(~sea) * cell - 1.5 * cell, 0) * 0.5  # as high as the land may be so near the sea
+    # The river goes on out there as real water, cut into this ground: every point beside it in the coarse grid has to be as low as its banks.
+    river = [shapely.Polygon(np.reshape(w["r"][0], (-1, 2)) / 10) for w in json.loads((data / "water.json").read_text())["water"] if w.get("n") == "beyond"]
+    river = rasterize(river, (rows, cols), transform=Affine(cell, 0, x0 - cell / 2, 0, -cell, top + cell / 2), dtype="uint8", all_touched=True) > 0
+    low = np.minimum(low, np.maximum(ndi.distance_transform_edt(~river) * cell - 1.5 * CELL, 0) * 0.5)
+    h = np.minimum(h, low)
     inner = read_heights(T, data)
-    m = int(REACH / cell)
+    m, left = int(REACH / cell), int((REACH - WEST) / cell)
     fixed = np.zeros((rows, cols), bool)
-    fixed[m:-m, m:-m] = True
+    fixed[m:-m, left:-m] = True
     away, (i, j) = ndi.distance_transform_edt(~fixed, return_indices=True)
     known = np.zeros((rows, cols))
-    known[m:-m, m:-m] = inner
+    known[m:-m, left:-m] = inner
     miss = ndi.gaussian_filter(np.where(fixed, known - h, 0)[i, j], 4)
     miss = np.where(away < 3, (known - h)[i, j], miss)
     fade = np.clip(1 - away * cell / BLEND, 0, 1)
-    h = np.where(fixed, known, np.maximum(h + miss * fade * fade * (3 - 2 * fade), 0))
+    h = np.where(fixed, known, np.clip(h + miss * fade * fade * (3 - 2 * fade), 0, low))
     at = lambda a, x, y: ndi.map_coordinates(a, [(top - y) / cell, (x - x0) / cell], order=1)
     thin = np.round(h[::step, ::step] / SCALE).astype("<i2")
 

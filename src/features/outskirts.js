@@ -7,6 +7,7 @@
 import { inReal, REAL } from '../core/beyond-edge.js';
 import { inflate } from '../core/unpack.js';
 import { heightField } from '../core/height-field.js';
+import { Cutter } from '../core/low-water.js';
 import { rng } from '../core/geo.js';
 import { Table } from '../core/spatial.js';
 import { roadWidth } from '../core/road-width.js';
@@ -95,7 +96,7 @@ async function build(ctx, { add, pause: rest }) {
   const { THREE, scene } = ctx, ring = heightField(data), inner = ctx.terrain;
   /** How far beyond the play area, m. */
   const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
-  const { inGrid, drawnAt } = groundDrawn(inner, ring), heightAt = (x, z) => (inGrid(x, z) ? inner : ring).heightAt(x, z);
+  const { inGrid, drawnAt } = groundDrawn(inner, ring), heightAt = (x, z) => (inGrid(x, z) ? inner.heightAt(x, z) : around(inner, ring, x, z));
 
   const cells = new Map(); // key -> { x, z, broad: [], spruce: [], pitched: [], flat: [], tanks: [] }
   const cellAt = (x, z) => {
@@ -177,7 +178,7 @@ async function build(ctx, { add, pause: rest }) {
   await add(group);
   // From here on the ring is there: the ground beyond the height grid makes way, and the map colours what is left of it.
   foldApron(terrain, inner);
-  inner.beyond = ring.heightAt;
+  inner.beyond = (x, z) => around(inner, ring, x, z);
   inner.drawnAt = drawnAt;
   const { beyondMap, beyondArea } = beyondUniforms(THREE);
   beyondMap.value = map;
@@ -265,8 +266,18 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
 /** Is a place on the height grid of the city, and how high is the ground drawn there or on the land around? The city's grid has finer relief than its `h`. */
 export function groundDrawn(inner, ring) {
   const inGrid = (x, z) => x >= inner.x0 && z >= inner.z0 && x <= inner.x0 + (inner.cols - 1) * inner.cell && z <= inner.z0 + (inner.rows - 1) * inner.cell;
-  return { inGrid, drawnAt: (x, z) => (inGrid(x, z) ? inner.heightAt(x, z) : drawnHeight(ring, x, z)) };
+  return { inGrid, drawnAt: (x, z) => (inGrid(x, z) ? inner.heightAt(x, z) : drawnHeight(ring, x, z) + joint(inner, ring, x, z)) };
 }
+
+/** What the first cells of the land around are raised by, to meet the city's grid at each of its points and not only at every third: nothing any more one cell away from it. */
+function joint(inner, ring, x, z) {
+  const X = Math.min(Math.max(x, inner.x0), inner.x0 + (inner.cols - 1) * inner.cell), Z = Math.min(Math.max(z, inner.z0), inner.z0 + (inner.rows - 1) * inner.cell);
+  const near = 1 - Math.hypot(x - X, z - Z) / ring.cell;
+  return near > 0 ? (inner.heightAt(X, Z) - ring.heightAt(X, Z)) * near : 0;
+}
+
+/** Height of the land around, as it is once it meets the city's grid. */
+const around = (inner, ring, x, z) => ring.heightAt(x, z) + joint(inner, ring, x, z);
 
 /** Height of the ground as it is drawn: in triangles, cut along whichever diagonal lies higher. */
 function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
@@ -692,20 +703,44 @@ function houseMaterial(ctx) {
   return mat;
 }
 
-/** The hills beyond the height grid of the city, meeting it edge to edge. */
+/**
+ * The hills beyond the height grid of the city, meeting it edge to edge and cut open along the river, as the city's own ground is.
+ * Where they lie higher at that edge, a skirt hides what would be a slit with the sky in it.
+ */
 function ringGeometry(THREE, ring, inner) {
-  const { cols, rows, cell, x0, z0, h } = ring, n = cols * rows, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), idx = [];
-  const low = new THREE.Color('#6a7744').toArray(), left = Math.round((inner.x0 - x0) / cell), top = Math.round((inner.z0 - z0) / cell);
-  const right = left + Math.round((inner.cols - 1) * inner.cell / cell), bottom = top + Math.round((inner.rows - 1) * inner.cell / cell);
+  const { cols, rows, cell, x0, z0, h } = ring, low = new THREE.Color('#6a7744').toArray(), cut = new Cutter(inner.water), O = 0.02;
+  const left = Math.round((inner.x0 - x0) / cell), right = left + Math.round((inner.cols - 1) * inner.cell / cell);
+  const top = Math.round((inner.z0 - z0) / cell), bottom = top + Math.round((inner.rows - 1) * inner.cell / cell);
+  const pos = [], nor = [], idx = [];
+  const point = (x, z, y = around(inner, ring, x, z) - 0.1) => { pos.push(x, y, z); return ring.normalAt(x, z, nor, nor.length), pos.length / 3 - 1; };
   for (let r = 0, i = 0; r < rows; r++) for (let c = 0; c < cols; c++, i++) {
-    pos[i * 3] = x0 + c * cell; pos[i * 3 + 1] = h[i] - 0.1; pos[i * 3 + 2] = z0 + r * cell;
-    ring.normalAt(x0 + c * cell, z0 + r * cell, nor, i * 3);
-    for (let j = 0; j < 3; j++) col[i * 3 + j] = low[j];
-    if (r === rows - 1 || c === cols - 1 || (c >= left && c < right && r >= top && r < bottom)) continue;
-    idx.push(i, i + cols, i + 1, i + 1, i + cols, i + cols + 1);
+    const x = x0 + c * cell, z = z0 + r * cell;
+    point(x, z, h[i] - 0.1);
   }
-  const g = new THREE.BufferGeometry();
-  for (const [k, a] of Object.entries({ position: pos, normal: nor, color: col })) g.setAttribute(k, new THREE.BufferAttribute(a, 3));
+  const piece = (...p) => { const [a, b, d, e] = [0, 2, 4, 6].map((k) => point(p[k], p[k + 1])); idx.push(a, e, b, b, e, d); };
+  for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) {
+    if (c >= left && c < right && r >= top && r < bottom) continue;
+    // Beside the city's grid in steps as small as its own. Pieces of a cell at the shore reach 2 cm over their neighbours, or the sky would twinkle through the seam.
+    const beside = c >= left - 1 && c <= right && r >= top - 1 && r <= bottom, n = beside ? Math.round(cell / inner.cell) : 1, step = cell / n, i = r * cols + c;
+    for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
+      const x = x0 + c * cell + a * step, z = z0 + r * cell + b * step, ax = x - O, az = z - O, bx = x + step + O, bz = z + step + O;
+      if (cut.cut([ax, az, bx, az, bx, bz, ax, bz], piece)) continue;
+      if (beside) piece(x, z, x + step, z, x + step, z + step, x, z + step); else idx.push(i, i + cols, i + 1, i + 1, i + cols, i + cols + 1);
+    }
+  }
+  /** A piece of the skirt, seen from the city. */
+  const hang = (ax, az, bx, bz) => {
+    const wet = cut.look(Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
+    if (wet === 2) return;
+    if (wet && Math.hypot(bx - ax, bz - az) > 2) { const mx = (ax + bx) / 2, mz = (az + bz) / 2; hang(ax, az, mx, mz); hang(mx, mz, bx, bz); return; }
+    const a = point(ax, az), b = point(bx, bz), c = point(ax, az, pos[a * 3 + 1] - 6), d = point(bx, bz, pos[b * 3 + 1] - 6);
+    idx.push(a, c, b, b, c, d);
+  };
+  const { cell: s } = inner, x1 = inner.x0 + (inner.cols - 1) * s, z1 = inner.z0 + (inner.rows - 1) * s;
+  for (let x = inner.x0; x < x1; x += s) { hang(x, inner.z0, x + s, inner.z0); hang(x + s, z1, x, z1); }
+  for (let z = inner.z0; z < z1; z += s) { hang(x1, z, x1, z + s); hang(inner.x0, z + s, inner.x0, z); }
+  const g = new THREE.BufferGeometry(), n = pos.length / 3;
+  for (const [k, a] of Object.entries({ position: pos, normal: nor, color: Float32Array.from(pos, (_, i) => low[i % 3]) })) g.setAttribute(k, new THREE.BufferAttribute(Float32Array.from(a), 3));
   g.setAttribute('paved', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
   g.setIndex(idx);
   return g;
@@ -726,7 +761,7 @@ function foldApron(terrain, { x0, z0, cols, rows, cell }) {
     let some = false;
     for (let i = 0; i < a.length; i += 3) {
       const x = Math.min(Math.max(a[i], x0), x1), z = Math.min(Math.max(a[i + 2], z0), z1);
-      if (x === a[i] && z === a[i + 2]) continue;
+      if (Math.hypot(x - a[i], z - a[i + 2]) < 0.1) continue; // cells at a shore reach 2 cm over their neighbours
       a[i] = x; a[i + 2] = z; a[i + 1] -= 6;
       some = true;
     }
