@@ -32,7 +32,8 @@ export const LOOKS = {
   // The blocks at Fabriksgatan: dormers with red sheet in a brown roof.
   parkPink: block('#d0a89e', BROWN, { dormers: 1 }),
   parkIvory: block('#e3d9c6', BROWN, { dormers: 1 }),
-  parkMustard: block('#bd9c5e', ORANGE),
+  parkMustard: block('#bd9c5e', ORANGE, { joined: [6, 0.55], dormers: 5 }), // its roof runs on into that of the next one
+  parkIvoryJoined: block('#e6d9b4', ORANGE, { joined: [6, 0.55] }), // no dormers: some would stand in the valleys against the mustard wing
   parkIvoryOrange: block('#e6d9b4', ORANGE),
   parkBeige: block('#cfae90', BROWN, { roof: 'hipped', dormers: 1, plain: 0, balcony: { cols: ['#e6e4dc'], every: 5, min: 9 } }),
   parkYellow: block('#dfca98', BROWN),
@@ -117,7 +118,7 @@ const HOUSES = [
   [2421, 3555, 'parkRed'], [2417, 3535, 'parkOrange', 143], [2394, 3510, 'parkGreyHovding', 109], [2362, 3523, 'parkPaleBrown', 134], [2371, 3549, 'parkPaleOrange', 134], [2396, 3567, 'parkNewWhite', 143],
   [2378, 3476, 'parkCream'], [2348, 3467, 'parkPaleBrown', 134],
   // The two blocks at Fabriksgatan, and the houses round them.
-  [2401, 3675, 'parkPink', 143], [2368, 3649, 'parkIvory', 143], [2320.6, 3575.4, 'parkMustard'], [2337, 3569, 'parkIvoryOrange', 109], [2399, 3711, 'parkBeige', 143, 1], [2415, 3745, 'parkYellow', 143, 1],
+  [2401, 3675, 'parkPink', 143], [2368, 3649, 'parkIvory', 143], [2320.6, 3575.4, 'parkMustard'], [2337, 3569, 'parkIvoryJoined', 109], [2399, 3711, 'parkBeige', 143, 1], [2415, 3745, 'parkYellow', 143, 1],
   [2351, 3765, 'parkIvoryOrange', 109, 1],
   // Krokslätts Parkgata: rendered houses of two floors under tiles, two offices and the car dealer.
   [2289, 3467, 'parkRowOrange'], [2247, 3478, 'parkRowOrange'], [2205, 3488, 'parkRow'], [2158, 3500, 'parkRow', 72], [2122, 3509, 'parkRow', 72], [2310, 3402, 'parkOffice', 124],
@@ -133,7 +134,7 @@ const HOUSES = [
   ...POINTS.map(point), [2432, 3809, 'parkBand', 135], [2362, 3830, 'parkBand', 135], [2292, 3851, 'parkBand', 135],
   [2431, 3925, 'parkHipped', 135], [2381, 3941, 'parkHipped', 135], [2336, 3952, 'parkNursery'], [2341, 3968, 'parkNursery'], [2345, 3984, 'parkNursery'],
   // South of Berghemsgatan: the office of brick and glass, a sheet hall, and five houses at the edge of the wood.
-  [2430, 4012, 'parkBrickGlass', 165], [2461, 4017, 'parkGlassOffice', 130], [2326, 4037.4, 'parkForestSlate'], [2315.3, 4011.7, 'parkPassage'], [2335, 4098, 'parkForestSlate', 143], [2282, 4096, 'parkForest', 143],
+  [2430, 4012, 'parkBrickGlass', 165], [2461, 4017, 'parkGlassOffice', 130], [2326, 4037.4, 'parkForestSlate'], [2315.3, 4011.7, 'parkPassage'], [2335, 4098, 'parkForestSlate', 143], [2348.6, 4157.8, 'parkForestSlate', 143], [2282, 4096, 'parkForest', 143],
   [2277, 4060, 'parkForest', 143], [2283, 4023, 'parkForest', 143],
   // The villas up the slope, those that show in the photo.
   [2216, 3628, 'parkVillaWhiteOrange'], [2198, 3637, 'parkVillaWhiteBrown'], [2094, 3664, 'parkVillaWhiteBrown'], [2145, 3583, 'parkVillaWhiteDark'], [2250, 3508, 'parkVillaWhiteBrown'],
