@@ -28,16 +28,16 @@ const terrace = (rows, more) => block('#e9e7e1', rows, more);
 
 // ---- the estate of the forties: three floors in pale render under tiles
 const ORANGE = '#c0653c', BROWN = '#6b564a', PINK = '#a8705f', SUN = [-0.17, -0.98], EAST = [0.97, -0.23];
-const forties = (tile, more) => ({ style: LAMELLA, walls: ['#ded6c2'], brick: 0, roof: 'gabled', tiles: 1, felt: tile, pitch: 0.5, eaves: 0.4, soffit: '#e6e0d0', cap: '#ece7da', balcony: { cols: ['#dcd8cc'], every: 4, from: 1, min: 14, to: SUN }, ...more });
+const forties = (tile, more) => ({ style: LAMELLA, walls: ['#ded6c2'], brick: 0, roof: 'gabled', tiles: 1, felt: tile, pitch: 0.5, eaves: 0.4, lights: 0, soffit: '#e6e0d0', cap: '#ece7da', balcony: { cols: ['#dcd8cc'], every: 4, from: 1, min: 14, to: SUN }, ...more });
 const cross = (tile, more) => forties(tile, { balcony: { cols: ['#dcd8cc'], every: 4, from: 1, min: 14, to: EAST }, ...more });
 
 // ---- beside the barracks: brick under tiles
 const brick = (tile, more) => ({ style: LAMELLA, walls: ['#874838'], brick: 1, roof: 'gabled', tiles: 1, felt: tile, pitch: 0.6, eaves: 0.5, plain: 1, ...more });
-const barrack = (tile, col) => brick(tile, { span: 20, dormers: { col, every: 5.6 } });
+const barrack = (tile, col) => brick(tile, { span: 20, lights: 0, dormers: { col, every: 6.8 } });
 
 // ---- two homes under one roof
 const pair = { style: WOOD, walls: ['#e9e6dc'], roof: 'gabled', tiles: 1, felt: '#85888b', pitch: 0.42, eaves: 0.4, cap: '#eceae4' };
-const barn = (tile, more) => ({ style: LAMELLA, walls: ['#e3dcc9'], brick: 0, roof: 'gabled', tiles: 1, felt: tile, pitch: 0.5, eaves: 0.4, plain: 1, stack: 0, ...more });
+const barn = (tile, more) => ({ style: LAMELLA, walls: ['#e3dcc9'], brick: 0, roof: 'gabled', tiles: 1, felt: tile, pitch: 0.5, eaves: 0.4, lights: 0, plain: 1, stack: 0, ...more });
 
 // ---- works
 const flat = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, noPlant: 1, ...more });
