@@ -36,31 +36,33 @@ function screen(f, P, t0, t1, y) {
   for (const i of range(n + 1)) { const t = t0 + ((t1 - t0 - 0.04) * i) / n; ledge(f, P, RAIL, t, t + 0.04, y, y + 1.05, -0.06, -0.1); }
   ledge(f, P, RAIL, t0, t1, y + 1.05, y + 1.09, -0.05, -0.11);
 }
+/** A box on a roof, closed on all sides: block() has no back. */
+const crate = (f, [x, z], n, w, y0, y1, d, hex) => { f.block(x, z, ...n, w, y0, y1, d, hex); f.back(x, z, ...n, w, y0, y1, hex); };
 function rambergsvagen(p, f) {
-  const { front, rear, start, end, at } = flats, [a, b, c, d] = STEP, CUT = 0.85;
+  const { front, rear, start, end, at, spot } = flats, [a, b, c, d] = STEP, CUT = 0.85;
   const deck = (hex, v0, y0, v1, y1, u0 = 0, u1 = LONG) => f.quad(hex, at(u0, y0, v0), at(u1, y0, v0), at(u1, y1, v1), at(u0, y1, v1), UP);
   // The two gables, in upright strips from the road to the hill: [from, to, height there, height here].
   const strips = [[0, 0.5, LOW - 0.5, LOW], [0.5, a, LOW, LOW], [a, b, MID, MID], [b, b + CUT, TOP - 1.1, TOP], [b + CUT, c, TOP, TOP], [c, d, TOP, MID], [d, DEEP, REAR, REAR]];
-  for (const P of [start(0), end(LONG)]) {
+  for (const [u, P] of [[0, start(0)], [LONG, end(LONG)]]) {
     for (const [v0, v1, y0, y1] of strips) f.quad(BLACK, P(v0, FOOT), P(v1, FOOT), P(v1, y1), P(v0, y0), P.n);
     for (const y of [FLOOR, 2 * FLOOR]) field(f, P, SEAM, 0, DEEP, y - 0.02, y + 0.02, 0.015);
     for (const [v, w, n, floors] of [[1.1, 2.2, 2, [0, 1, 2]], [5.6, 3, 3, [1, 2, 3]], [9.6, 3.4, 4, [0, 1, 2, 3]], [13.8, 2.9, 3, [1, 2, 3]], [6.8, 1.8, 2, [4]], [10, 2.6, 3, [4]], [13.4, 1.5, 2, [4]]])
-      for (const k of floors) light(f, P, SEAM, v, [0, FLOOR, 2 * FLOOR, LOW, MID][k] + 0.55, w, k ? 1.85 : 1.6, n);
+      for (const k of floors) { const sill = [0, FLOOR, 2 * FLOOR, LOW, MID][k] + 0.55; if (Math.max(...[v, v + w].map((q) => p.ground(...spot(u, q)))) < sill + 0.1) light(f, P, SEAM, v, sill, w, k ? 1.85 : 1.6, n); } // none where the hill covers it
   }
   // Towards the road: three closed floors, then two set back behind terraces.
   const road = front(0), second = front(a), third = front(b);
   field(f, road, BLACK, 0, LONG, FOOT, LOW - 0.5); deck(METAL, 0, LOW - 0.5, 0.5, LOW); deck(DECK, 0.5, LOW, a, LOW);
   for (const t of range(16).slice(1)) field(f, road, SEAM, t * 1.335 - 0.012, t * 1.335 + 0.012, 0, LOW - 0.5, 0.015);
-  for (const k of [1, 2]) { light(f, road, SEAM, 0.5, k * FLOOR + 0.35, 2.4, 2.05, 3); light(f, road, SEAM, 9.6, k * FLOOR + 0.35, 0.9, 2.05); light(f, road, SEAM, LONG - 2.9, k * FLOOR + 0.35, 2.4, 2.05, 3); }
+  for (const [k, h] of [[1, 2.05], [2, 1.75]]) for (const [u, w, n] of [[0.5, 2.4, 3], [9.6, 0.9, 1], [LONG - 2.9, 2.4, 3]]) light(f, road, SEAM, u, k * FLOOR + 0.35, w, h, n);
   for (const [t, w, n] of [[0.6, 2.2, 3], [4.6, 2.4, 3], [8.2, 1, 1], [11, 2.4, 3], [15, 1, 1], [LONG - 2.9, 2.2, 3]]) light(f, road, SEAM, t, 0.05, w, 2.1, n);
   screen(f, front(0.5), 0, LONG, LOW);
   field(f, second, BLACK, 0, LONG, LOW, MID); ledge(f, second, METAL, 0, LONG, MID - 0.3, MID, 0.35); deck(DECK, a, MID, b, MID);
   for (const [t, w, n] of [[0.4, 2.8, 4], [LONG - 3.2, 2.8, 4], [7, 0.9, 1], [13.4, 0.9, 1]]) light(f, second, SEAM, t, LOW + 0.05, w, 2.2, n);
-  for (const t of [4.2, 10, LONG - 6.4]) ledge(f, second, SLATS, t, t + 2, LOW, LOW + 2, 0.12, 0.04);
+  for (const t of [5.6, 11.6, LONG - 4.6]) { ledge(f, end(t), SLATS, 0.7, a, LOW, LOW + 1.9, 0.08); field(f, start(t), SLATS, 0.7, a, LOW, LOW + 1.9); } // screens between the terraces
   screen(f, second, 0, LONG, MID);
   field(f, third, BLACK, 0, LONG, MID, TOP - 1.1); deck(METAL, b, TOP - 1.1, b + CUT, TOP);
   for (const t of [0.4, LONG - 2.8]) { ledge(f, third, METAL, t - 0.1, t + 2.5, MID, TOP - 0.12, 0.05, -CUT); light(f, front(b - 0.05), SEAM, t, MID + 0.05, 2.4, 2.2, 3); }
-  for (const t of [8, 14.6]) { const [x, , z] = at(t, 0, b + 0.45); f.block(x, z, ...[third.n[0], third.n[2]], 1.5, MID, TOP + 1.05, 1, BLACK); f.block(x, z, ...[third.n[0], third.n[2]], 1.56, TOP + 1.05, TOP + 1.15, 1.06, METAL); }
+  for (const t of [8, 14.6]) { const o = spot(t, b + 0.45), n = [third.n[0], third.n[2]]; crate(f, o, n, 1.5, MID, TOP + 1.05, 1, BLACK); crate(f, o, n, 1.56, TOP + 1.05, TOP + 1.15, 1.06, METAL); }
   // The roof with its solar cells, and the side towards the hill.
   deck(METAL, b + CUT, TOP, c, TOP); deck(METAL, c, TOP, d, MID); deck(METAL, d, REAR, DEEP, REAR);
   for (const i of range(4)) for (const [u0, u1] of i === 1 ? [[0.5, 6.2], [8.4, LONG - 0.6]] : [[0.5, 9.4], [11, LONG - 0.6]]) { const v = b + CUT + 0.35 + i * 2.1; deck(CELLS, v, TOP + 0.08, v + 1.85, TOP + 0.24, u0, u1); }
@@ -69,7 +71,7 @@ function rambergsvagen(p, f) {
 }
 
 // --- Tillgängligheten 1-3 ---------------------------------------------------------------------------------------------------------------------------------------------------------------
-const BOARDS = paint('#b3a493', 'wood'), DUSK = paint('#5b5049', 'wood'), FRAME = paint('#d9d3c8', 0), ROOF = paint('#69737b', 'copper'), RIM = paint('#d8d8d4', 0), SOLAR = paint('#2b3442', 'enamel'), HATCH = paint('#2c3338', 'pane');
+const BOARDS = paint('#b3a493', 'wood'), DUSK = paint('#5b5048', 'wood'), FRAME = paint('#d9d3c8', 0), ROOF = paint('#69737b', 'copper'), RIM = paint('#d8d8d4', 0), SOLAR = paint('#2b3442', 'enamel'), HATCH = paint('#2c3338', 'pane');
 const END = [0, 76.8], EAST = 21.7, WALL = 20.2, RIDGE = 10, CREST = 15, PENT = 6.5, EAVE = 9.3, HIGH = 12.8, PITCH = (HIGH - EAVE) / RIDGE;
 const officesAt = [-2313, 515], offices = plan([-2311.2, 475.4], [-23, 73.5], officesAt); // u runs north; v = 0 is the west front, the east front lies at v = -21.7
 const POINTS = [[-5.8, -10], [82.6, -10]]; // the pointed ends
@@ -82,7 +84,7 @@ function tillgangligheten(p, f) {
   field(f, east, BOARDS, 1, 75.6, -1, PENT); row(east, 1.6, 75, 2.1, 3.9, 1.15, 1.9);
   for (const t of range(9)) if (t !== 4) light(f, east, FRAME, 4 + t * 7.8, 0.1, 5.2, 2.7, 4);
   ledge(f, east, DUSK, 36, 39.4, 2.75, 3, 1.2); light(f, east, FRAME, 36.4, 0.1, 2.6, 2.6, 2);
-  quad(ROOF, [1, -EAST - 0.25, PENT], [75.6, -EAST - 0.25, PENT], [75.7, -WALL, PENT + 0.5], [1, -WALL, PENT + 0.5]); ledge(f, east, RIM, 1, 75.6, PENT - 0.14, PENT, 0.25);
+  quad(ROOF, [1, -EAST - 0.25, PENT], [75.6, -EAST - 0.25, PENT], [76, -WALL, PENT + 0.5], [0.2, -WALL, PENT + 0.5]); ledge(f, east, RIM, 1, 75.6, PENT - 0.14, PENT, 0.25);
   field(f, upper, BOARDS, 0.2, 76, PENT, slope(-WALL)); row(upper, 1.2, 75.6, 2.1, 7.1, 1.15, 1.75); ledge(f, upper, RIM, 0.2, 76, slope(-WALL) - 0.16, slope(-WALL), 0.2);
   // The west front stands a storey higher in the slope.
   field(f, west, BOARDS, s, n, -1, EAVE); row(west, 1, 76, 2.1, 4.1, 1.15, 1.7); row(west, 1, 76, 2.1, 7, 1.15, 1.6); ledge(f, west, RIM, s, n, EAVE - 0.16, EAVE, 0.2);
@@ -92,7 +94,7 @@ function tillgangligheten(p, f) {
     const P = board(a, dir, out), low = side === PENT;
     if (low) { field(f, P, DUSK, 0, len, -1, 3.3); field(f, P, BOARDS, 0, len, 3.3, PENT); continue; }
     f.quad(BOARDS, P(0, -1), P(len, -1), P(len, side), P(0, HIGH), P.n);
-    for (const t of [2.2, 4.6, 7]) for (const y of [4, 7]) light(f, P, FRAME, t, y, 1.15, 1.7);
+    for (const t of [2.2, 4.6, 7]) for (const y of side === EAVE ? [4, 7] : [7]) light(f, P, FRAME, t, y, 1.15, 1.7);
   }
   for (const [[u, v], inner, outer] of [[POINTS[0], 0.2, 1], [POINTS[1], 76, 75.6]]) f.tri(ROOF, at(u, PENT, v), at(inner, PENT + 0.5, -WALL), at(outer, PENT, -EAST), UP);
   // The roof: two slopes, and the western one again beyond the ridge, on a wall of small windows.
@@ -108,12 +110,12 @@ function tillgangligheten(p, f) {
   const lying = (hex, u0, u1, v0, v1, lift) => quad(hex, ...[[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => [u, v, HIGH + PITCH * (-v - RIDGE) + lift]));
   for (const [u0, u1, v1] of [[4, 11, -8], [11, 19, -7.6], [19, 24, -3.4], [24, 38, -4.6], [38, 60, -4.6], [60, 73, -8.6]]) lying(SOLAR, u0, u1, -0.9, v1, 0.09);
   for (const [u, v, w, d] of [[63, -8.6, 2.6, 2.4], [57.4, -9, 1.6, 1.6], [50.6, -9.2, 3, 2], [30.4, -9.6, 3, 2], [22.4, -8.4, 1.6, 1.6], [17, -7.4, 3, 2.4]]) lying(HATCH, u - w / 2, u + w / 2, v + d / 2, v - d / 2, 0.12);
-  lying(HATCH, 37.2, 43, -7.6, -13.2, 0.1); for (const [u, v] of [[39, -9.4], [41, -11]]) { const [x, z] = spot(u, v), y = HIGH + PITCH * (-v - RIDGE); f.block(x, z, 0, 1, 1.6, y, y + 0.7, 1.3, RIM); }
+  lying(HATCH, 37.2, 43, -7.6, -13.2, 0.1); for (const [u, v] of [[39, -9.4], [41, -11]]) { const y = HIGH + PITCH * (-v - RIDGE); crate(f, spot(u, v), [0, 1], 1.6, y, y + 0.7, 1.3, RIM); }
 }
 
 const ring = (house, corners) => corners.map((c) => house.spot(...c));
-const site = (name, house, [e, n], door, corners, tall, build) => { const solid = ring(house, corners); return { name, at: [e, -n], origin: [e, -n], heading: 0, door: house.spot(...door), solids: [solid], tall, build }; };
+const site = (name, house, [e, n], door, corners, tall, build, open = false) => { const solid = ring(house, corners); return { name, at: [e, -n], origin: [e, -n], heading: 0, door: house.spot(...door), solids: [solid], tall, open, build }; };
 export default [
-  site('Gamla Rambergsvägen 28', flats, flatsAt, [8.7, -2], [[0, 0], [LONG, 0], [LONG, DEEP], [0, DEEP]], TOP, rambergsvagen),
+  site('Gamla Rambergsvägen 28', flats, flatsAt, [8.7, -2], [[0, 0], [LONG, 0], [LONG, DEEP], [0, DEEP]], TOP, rambergsvagen, true), // the map's outline lies 2 m too far south
   site('Tillgängligheten', offices, officesAt, [37.7, -EAST - 2], [[0, 0], POINTS[0], [1, -EAST], [75.6, -EAST], POINTS[1], [76.8, 0]], HIGH, tillgangligheten),
 ];

@@ -15,6 +15,6 @@ that the green and the blue house were one grey block of 30 m, and all five were
 
 Guesses in the game: the sides no photo shows, how the feet are divided, where the doors are, and how far the red top storey reaches to the west. Left out: all signs and the plants on the forecourt.
 
-**The golden footbridge** leads from the brass house's terrace down to the red one's roof: 22 m long, two flat ends and steps between them, brass-coloured mesh between tall posts. Its place is from the aerial photo; how steep it is follows from the two roofs.
+**The golden footbridge** leads from the brass house's terrace down to the red one's roof: 23 m long, two flat ends and steps between them, brass-coloured mesh between tall posts. Its place is from the aerial photo; how steep it is follows from the two roofs.
 
 Sources, looked at on 25 December 2026, for reference only: the campus' own pages (`photos.md`, uni3), the builder's page on the brass house, an air photo from the north in the city's design programme for Regnbågsgatan.
