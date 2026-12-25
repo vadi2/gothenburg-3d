@@ -1,10 +1,10 @@
-// The asphalt between the houses of Östra sjukhuset that far-yards-plan.js has not: outlines and the holes in them, the walks in the garden south of the children's hospital (how wide, and the middle),
+// The asphalt between the houses of Östra sjukhuset that far-yards-plan.js has not: outlines and the holes in them, the walks (how wide, and the middle; most in the garden south of the children's hospital),
 // and rows of bays as in ROWS there; metres, x east and z south. Traced on the city's aerial photo of 2025 (CC0). A guess, as the shadow of a house hides it: the edges of the lane at z -1583 and of the forecourt at 5030,-1340.
 const circle = (x, z, far, n) => Array.from({ length: n }, (_, i) => [x + far * Math.cos((i * 2 * Math.PI) / n), z + far * Math.sin((i * 2 * Math.PI) / n)]);
 
 export const GROUNDS = [
   // The lane between the wards and the psychiatric clinic, and the one north of that, to the yard beside the ward in the east
-  [[[5141.5, -1503], [5151, -1503], [5156, -1509], [5156, -1576.5], [5252, -1575.5], [5252, -1590], [5216, -1590.5], [5216, -1586.5], [5182, -1586.5], [5166, -1588], [5150, -1587], [5144, -1580], [5141.5, -1574]]],
+  [[[5141.5, -1503], [5151, -1503], [5156, -1509], [5156, -1576.5], [5252, -1575.5], [5252, -1590], [5216, -1590.5], [5216, -1586.5], [5182, -1586.5], [5182, -1591], [5168, -1591], [5150, -1588], [5144, -1580], [5141.5, -1574]]],
   // Lane and bays between the white wards and the car deck, and the place north of the deck round its lawn
   [[[5147, -1499], [5154, -1499], [5154, -1471], [5160.5, -1470], [5160, -1408], [5147, -1408], [5147, -1438], [5151, -1445], [5150.5, -1470]]],
   [[[5174, -1497], [5184, -1497], [5186, -1484], [5194, -1479], [5210.5, -1469], [5210.5, -1452], [5174, -1452]], [[5185, -1470], [5189, -1473], [5195, -1468], [5197.5, -1463], [5192, -1460], [5187, -1460.5]]],
@@ -15,11 +15,13 @@ export const GROUNDS = [
   [circle(4989, -1345, 11, 24), circle(4989, -1345, 8.7, 20)], [circle(4989, -1345, 3, 14)],
 ];
 
-export const GARDEN = [
+export const WALKS = [
   [2.2, [[4999, -1347.5], [5004, -1346]]],
   [1.8, [[4989, -1354.5], [4989, -1347]]],
   [1.8, [[4979.5, -1350], [4972, -1355], [4967, -1352], [4965, -1340], [4966.5, -1331], [4971, -1326], [4977, -1325.5], [4981, -1328.5], [4982.5, -1336.5]]],
   [2.2, [[5003.5, -1341], [5001, -1332], [5001.5, -1322], [5008, -1308], [5018, -1300]]],
+  // From the lane past the round car park to the clinics' forecourt; the photo shows broad steps in it
+  [3, [[5149, -1585], [5146, -1593.5], [5143, -1601], [5142, -1608], [5142.5, -1616], [5145, -1625]]],
   // Along the car deck
   [2.4, [[5168, -1497], [5168, -1480], [5169.3, -1450], [5169.3, -1350], [5168, -1310]]],
 ];
