@@ -4,6 +4,7 @@
 //     solids: rings of parts that stand outside the outline and stop the bike, open: true = only the solids stop it, tall: their height in m if no tree crown may grow through them,
 //     unplanted: true = with `open`: still no tree or bush within the outline of the map, for a house that stands out over its ground floor,
 //     roofs: { ring, under, top } over a footway the model itself leaves open: no landing starts there and the camera keeps out,
+//     pits: [four corners] of a yard below the smooth ground: the ground is opened there and the model draws what lies in it,
 //     fences: rings that stop the bike but are lower than the crowns of trees,
 //     gates: false = no gateway where a street goes straight through the outline (landmarks/gateways.js),
 //     trees: [[x, z, size]], hedges: rows as in ctx.hedges (yards.js), both local: the plants of its garden,
@@ -61,6 +62,7 @@ export default {
         ctx.addCollider(Float64Array.from(xz), 'landmark');
         if (b.open || b.tall) (ctx.treeWalls ??= []).push({ r: [xz.map((v, k) => (k % 2 ? -v : v) * 10)], h: b.tall * 10 || taken.get(ring).h }); // trees.js: no crown grows through them
       }
+      if (b.pits) (ctx.groundHoles ??= []).push(...b.pits.map((q) => q.flatMap((v) => world(...v)))); // terrain-trenches.js opens the ground
       for (const r of b.fences ?? []) ctx.addCollider(Float64Array.from(r.flatMap((v) => world(...v))), 'landmark');
       for (const r of b.roofs ?? []) { const over = Float64Array.from(r.ring.flatMap((v) => world(...v))), roof = { under: level + r.under, top: level + r.top }; ctx.addRoof((x, z) => (pointInRing(x, z, over) ? roof : null)); }
       for (const [a, c, s] of b.trees ?? []) (ctx.gardenTrees ??= []).push([...world(a, c), s]); // trees.js plants them
@@ -78,11 +80,16 @@ export default {
     const deckGrid = new Grid(40);
     for (const d of decks) { const b = d.box = ringBounds(d.ring); deckGrid.insert(d, b.minx, b.minz, b.maxx, b.maxz); }
     const banks = decks.filter((d) => d.bank);
+    const laidGrid = new Grid(40); // the steps and paths over the banks: asked for every spot where a fence or a plant might go
+    for (const w of banks.flatMap((d) => [d.flight, ...d.walks]).filter(Boolean)) {
+      const { from: [ax, az], to: [bx, bz] } = w, m = Math.max(...w.half.map(([, half]) => half)) + 0.01;
+      laidGrid.insert(w, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
+    }
     const deckOn = (x, z) => {
       for (const d of deckGrid.at(x, z)) { const b = d.box; if (x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, d.ring)) return d; }
       return null;
     };
-    ctx.terraceAt = (x, z) => !!deckOn(x, z) || banks.some((d) => onFlight(d.flight, x, z) >= 0 || d.walks.some((w) => onFlight(w, x, z) >= 0)); // stone: nothing grows here
+    ctx.terraceAt = (x, z) => !!deckOn(x, z) || laidGrid.at(x, z).some((w) => onFlight(w, x, z) >= 0); // stone: nothing grows here
     // From the first frame on: streets and lawns are laid on the hill by then, and stay under the stone.
     ctx.onUpdate(function raise() {
       if (raise.done) return;

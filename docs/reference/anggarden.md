@@ -140,3 +140,10 @@ The café in the middle of the Botanical Garden (-659,2928), `src/features/landm
 - **Lawn between two slabs by Lillängsgatan** (-1369,3268): a mat of green turf in a frame of pale slabs, 6.5 by 8.8 m, timber furniture on it, two tables on the grass south of it. What kind of tables is a guess. `src/yards/anggarden-yards.js`
 - **Courts of the old shooting range and the Botanical Garden's working yard:** gravel, an even grey, not the sand colour that the class `gravel` of the map gives.
 - **Solar panels:** -1401,3493 (the south-eastern slope, with a gap at two roof windows; more on a slope to the south-west that the roof in the game does not have) and four on the southern side of the western gable of -1572,3580. That gable is about 9 m wide and stands out 2 m further than the map's outline, so the panels are smaller here.
+
+## Round the sports halls, and more yards (photo of 2025, T61)
+
+- Between Frölundaborg, Friidrottens hus and the ice hall the ground is one yard of asphalt, with bays along its edges. The three woods beside it (-1900,3335; -1725,3335; -1760,3240) have a floor of leaves right up to the kerb: `pipeline/anggarden_gardens.py` takes the paving away there, `asphalt_yards.py` lays the yard, `anggarden_bays.py` adds two rows of bays (and one at each of the slabs below).
+- Eight bays with seven cars stand along the northern edge of the eastern wood, ten along its western edge, where three cars were parked.
+- The two long slabs by the main road each have a yard of asphalt at one end: -1180,2958 with four cars, and the triangle behind the garages at -1287,3148.
+- The house at -1183,3260 has orange tiles; from the air its solar cells, over most of the slope to the garden, make it look blue-grey. It and the two houses east of it have a paved terrace along the garden side.

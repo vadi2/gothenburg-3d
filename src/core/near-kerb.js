@@ -1,3 +1,5 @@
+import { noPavement } from './road-width.js';
+
 // The street at whose edge something stands. A lay-by (pipeline/lay_bys.py) is a short, narrow street of its own that lies half on the street it belongs to:
 // just past its end its middle is nearer than that of the street, though the kerb there is the street's.
 export const DEEPEST = 4.5; // m that a lay-by reaches out of its street at most
@@ -11,4 +13,18 @@ export function nearKerb(ctx, x, z, r, filter) {
   const street = ctx.nearestRoad(x, z, r, (s) => !isBay(s) && filter(s)), hit = nearerEdge(street, ctx.nearestRoad(x, z, r, isBay));
   if (hit) hit.street = street ? street.dist : r;
   return hit;
+}
+
+/** Has the street { seg } of ctx.nearestRoad() a pavement on the side where x,z lies? pipeline/no_pavements.py knows. */
+export function pavedSide({ seg }, x, z) {
+  const np = seg.way?.np, p = seg.xz;
+  if (!np) return true;
+  let from = 0, best = Infinity, at = 0, side = 0;
+  for (let i = 0; i + 3 < p.length; i += 2) {
+    const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], len = Math.hypot(dx, dz) || 1, rx = x - p[i], rz = z - p[i + 1];
+    const t = Math.max(0, Math.min(len, (rx * dx + rz * dz) / len)), d = Math.hypot(rx - (dx * t) / len, rz - (dz * t) / len);
+    if (d < best) { best = d; at = from + t; side = rz * dx - rx * dz > 0 ? 2 : 1; }
+    from += len;
+  }
+  return !(noPavement(np, at) & side);
 }
