@@ -4,7 +4,7 @@ import { inside } from './park.js';
 
 // x, z pairs, m. The trees between them: HILLS, THICKETS and SLOPE in pipeline/build_trees.py, the same outlines.
 const WOODS = [
-  [-700, 1078, -683, 1079, -655, 1119, -629, 1132, -590, 1215, -618, 1222, -606, 1270, -619, 1259, -615, 1293, -642, 1291, -650, 1255, -655, 1233, -664, 1200, -673, 1180, -690, 1160, -705, 1130], // Skansen Kronan, towards Haga
+  [-700, 1078, -683, 1079, -655, 1119, -629, 1132, -590, 1215, -618, 1222, -609, 1234, -601, 1270, -619, 1259, -615, 1293, -642, 1291, -650, 1255, -655, 1233, -664, 1200, -673, 1180, -690, 1160, -705, 1130], // Skansen Kronan, towards Haga
   // Eriksberg: birch, willow and bushes between the roads (docs/reference/eriksberg.md)
   [-2915, 323, -2925, 294, -2935, 274, -2940, 262, -2942, 247, -2938, 226, -2958, 226, -2964, 246, -2958, 256, -2952, 266, -2942, 288, -2929, 322, -2917, 350],
   [-2860, 373, -2879, 340, -2905, 331, -2915, 329, -2917, 350, -2902, 357, -2868, 379],
@@ -47,6 +47,7 @@ const LILACS = [
   [-105, 317.5, -96, 320, -90, 322, -116, 329, -116, 319], // under the south wall
   [-85, 269, -74, 275, -66, 274, -58, 269, -62, 262], // by the choir
 ];
+const CLINGING = WOODS[0]; // here scrub grows in the cracks of ground so steep that it is rock, too, in every other place (docs/reference/kastellgatan-haga-streets.md)
 const LILAC = 2.7; // m between them
 const STEP = 3.4, LEN = 2.6; // m between places, and along a row of two bushes
 // Linear, dark: they stand in shade.
@@ -82,7 +83,8 @@ export function* placeThickets({ free, crowded, add }) {
         const cx = Math.floor(px / 8), cz = Math.floor(pz / 8);
         if (!inside(ring, px, pz) || hash(cx, cz, 73) < 0.3) continue;
         const sort = sorts[Math.floor(hash(cx, cz, 74) * 0.999 * sorts.length)], a = hash(x, z, 75) * Math.PI, dx = Math.sin(a), dz = Math.cos(a);
-        if ([-1, 0, 1].some((q) => !free(px + dx * q, pz + dz * q, 0.6 + sort.wide * 0.5) || crowded(px + dx * q, pz + dz * q, 1.5))) continue;
+        const cling = ring === CLINGING && hash(px, pz, 78) < 0.5;
+        if ([-1, 0, 1].some((q) => !free(px + dx * q, pz + dz * q, 0.6 + sort.wide * 0.5, cling) || crowded(px + dx * q, pz + dz * q, 1.5))) continue;
         Object.assign(add(px, pz, dx, dz, LEN, 'wild', 'thicket', hash(px, pz, 76), sort.h * (0.8 + 0.4 * hash(px, pz, 77))), { tint: sort.tint, wide: sort.wide });
       }
       yield;

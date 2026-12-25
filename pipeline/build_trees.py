@@ -57,7 +57,7 @@ BELTS = [
 STRIP = shapely.LineString([(785, -1962), (799, -1988), (814, -2021), (831, -2053), (846, -2087), (862, -2120), (872, -2145)]).buffer(3.8, cap_style="flat")
 # Woods that a photo shows to be closed and without conifers: the outline as in src/yards/thicket.js, and the hill round it, where no trees are added
 HILLS = [
-    (shapely.Polygon([(-700, -1078), (-683, -1079), (-655, -1119), (-629, -1132), (-590, -1215), (-618, -1222), (-606, -1270), (-619, -1259), (-615, -1293),
+    (shapely.Polygon([(-700, -1078), (-683, -1079), (-655, -1119), (-629, -1132), (-590, -1215), (-618, -1222), (-609, -1234), (-601, -1270), (-619, -1259), (-615, -1293),
                       (-642, -1291), (-650, -1255), (-655, -1233), (-664, -1200), (-673, -1180), (-690, -1160), (-705, -1130)]),
      shapely.box(-840, -1378, -563, -1062)),  # Skansen Kronan
 ]
@@ -149,6 +149,7 @@ CLIPPED = ("Linnégatan", 7.5, shapely.box(-960, -1790, -820, -860))  # limes cu
 THICK_ROOM = 2.9  # m between the trees of a thicket
 BAY_ROOM = 6.8    # m from the middle of a row of parking bays to the bushes of a thicket
 PARK_ROOM = 5.6   # m from the next tree
+HILL_ROOM = 4.0   # m, on a hill closed with thin trees
 BELT_ROOM = 7.0   # m, the trees are larger there
 BANK_ROOM = 1.8   # m from the water to a tree of a belt
 STREET = {"motorway": 13, "trunk": 11, "primary": 9, "secondary": 8, "tertiary": 7, "path": 0, "footway": 0, "steps": 0, "track": 0, "bridleway": 0, "cycleway": 0}  # m kept free from the middle; others 6
@@ -294,7 +295,7 @@ def main(raw, out):
     before = len(pts)
     wet = shapely.union_all([shapely.make_valid(proj_geom(shapely.from_wkb(r["geometry"]))) for r in pq.read_table(pathlib.Path(raw) / "water.parquet", columns=["geometry"]).to_pylist()]).buffer(BANK_ROOM)
     bays = shapely.union_all([shapely.LineString([(r[0] / 10, r[1] / 10), (r[2] / 10 + 0.01, r[3] / 10)]).buffer(BAY_ROOM) for r in json.loads((pathlib.Path(out) / "bays.json").read_text())["rows"]])
-    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "belt", BELT_ROOM) for b in BELTS for g in polys(b.difference(wet))] + [(STRIP, "belt", PARK_ROOM)] + [(g, "leafy", PARK_ROOM) for g, _ in HILLS] + [(MIXED[0], MIXED[2], MIXED[1])] + [(g, "scrub", THICK_ROOM) for t in THICKETS for g in polys(t.difference(bays))] + [(g, "leafy", SLOPE_ROOM) for g in SLOPE] + [(g, "scrub", SKIRT_ROOM) for g in SKIRT]:
+    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "belt", BELT_ROOM) for b in BELTS for g in polys(b.difference(wet))] + [(STRIP, "belt", PARK_ROOM)] + [(g, "leafy", HILL_ROOM) for g, _ in HILLS] + [(MIXED[0], MIXED[2], MIXED[1])] + [(g, "scrub", THICK_ROOM) for t in THICKETS for g in polys(t.difference(bays))] + [(g, "leafy", SLOPE_ROOM) for g in SLOPE] + [(g, "scrub", SKIRT_ROOM) for g in SKIRT]:
         x0, y0, x1, y1 = g.bounds
         rand = np.random.default_rng([1842, *(int(abs(v)) for v in g.bounds)])  # lots of its own, so that a change here leaves the others as they are
         for x in np.arange(x0, x1, 2.0):
