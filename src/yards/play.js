@@ -1,4 +1,5 @@
-// Which things stand on which playground, and where. The map knows only the outline of each; what is on it is invented, always the same.
+// Which things stand on which playground, and where. The map knows only the outline of each; what is on it is invented, always the same, but for those
+// seen on photos: plikta.js, skar-play.js, heden-play.js.
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { doorways } from '../features/elbow-room.js';

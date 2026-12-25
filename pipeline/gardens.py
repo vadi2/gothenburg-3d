@@ -1,10 +1,10 @@
-"""Lays out places of which the map has little more than the paths: the southern end of Heden, the yard of Öster om Heden, and the square and beds round the mirror pool in
-the Botanical garden (T46).
+"""Lays out places of which the map has little more than the paths: the southern end of Heden with the grove by the hotel, the yard of Öster om Heden, and
+the square and beds round the mirror pool in the Botanical garden (T46). Rubber, sand and paving on Heden's playground: src/yards/heden-play.js.
 
 Usage: python3 -I pipeline/gardens.py [DATA_DIR]   (default: public/data)
 Run after build_city.py; needs numpy and shapely. Running it twice changes nothing. The hedges are in cemetery_hedges.py (BY_EYE).
-Source: the aerial photos of 2021 and 2025 (Göteborgs Stad, CC0): each has in the sun what lies in shade in the other. Of the yard's southern corner
-neither shows much; that the lawns go on there is assumed. Left out: the coloured rubber under the climbing frames, the steps of the small stage, the
+Source: the aerial photos of 2021 and 2025 (Göteborgs Stad, CC0): each has in the sun what lies in shade in the other. Of the southern corner of Öster om Heden's yard
+neither shows much; that the lawns go on there is assumed. Left out there: the coloured rubber under the climbing frames, the steps of the small stage, the
 curved benches between the round beds, and the new house south-west of them, which the map lacks too: gravel lies there, as in 2021.
 """
 import json, pathlib, sys
@@ -48,12 +48,11 @@ HEDEN_SOUTH = [
                 (722, 757), (717, 750), (707, 738), (699, 737)]),  # the whole playground, from the pitches to the car park
     ("gravel", [(767, 682), (798, 657.5), (802, 657), (804, 663), (806, 670), (811, 673), (817, 673), (812, 682), (795, 698), (786, 705), (783, 704)]),  # the preschool's yard
     ("grass", [(786, 705), (796, 702), (806, 716), (814, 721), (804, 729.5), (802, 729)]),
-]
-GROVE = [  # between the hotel and Sten Sturegatan, on both sides of the footpath
+    # The grove between the hotel and Sten Sturegatan, on both sides of the footpath.
     ("grass", [(917, 627), (925, 622), (933, 626), (941, 637), (950, 649), (956.5, 660), (951.4, 662.4), (948, 663.1), (939.6, 670.1), (932.5, 667.5), (921, 664.1), (908, 663), (911, 660), (912, 650), (916, 645), (918.5, 638)]),
     ("grass", [(904, 663), (908, 663), (921, 664.1), (932.5, 667.5), (936, 669), (929, 671), (923, 673.5), (915, 678.5), (906, 683), (904, 683)]),
 ]
-GARDENS = [(shapely.box(685, 650, 825, 770), HEDEN_SOUTH), (shapely.box(900, 620, 958, 688), GROVE), (shapely.box(954, 518, 1030, 590), HEDEN), (shapely.box(-1004, 2684, -920, 2752), MIRROR_POOL)]  # m: what of ours lies in the box is made anew
+GARDENS = [(shapely.box(685, 620, 958, 770), HEDEN_SOUTH), (shapely.box(954, 518, 1030, 590), HEDEN), (shapely.box(-1004, 2684, -920, 2752), MIRROR_POOL)]  # m: what of ours lies in the box is made anew
 POOLS = {"Spegeldammen": "reflecting_pool"}  # a basin with a rim of stone, on the map a pond
 
 # Paths of the map that would cut into the beds, dm, north up: points that move, and one that comes in between two others.
@@ -73,7 +72,7 @@ def lay_out(items, box, areas):
     inside = lambda item: box.contains(outline(item).representative_point())
     items = [a for a in items if not ("new" in a and inside(a))]
     mapped = [k for k, a in enumerate(items) if inside(a)]
-    last = max([k for k in mapped if items[k]["c"] == "grass"] or mapped or [len(items) - 1])
+    last = max([k for k in mapped if items[k]["c"] == "grass"] or mapped)
     beds = [shapely.Polygon(rings[0]) for kind, *rings in areas if kind == "flowerbed"] + [outline(a) for a in items if a["c"] == "flowerbed" and inside(a)]
     ours = []
     for kind, *rings in areas:

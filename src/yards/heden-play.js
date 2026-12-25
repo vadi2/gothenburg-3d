@@ -1,8 +1,9 @@
 // The playground at the southern end of Heden and the yard of the preschool beside it, after the city's aerial photos of 2021 and 2025, to about half a
 // metre. Where each thing stands is seen; which sort it is was partly guessed from its shadow. Left out: the low mounds, the ground is level here.
+import { onGround, thingsIn } from './skar-play.js';
 
 const disc = (x, z, r, n = 24) => Array.from({ length: n }, (_, i) => [x + r * Math.sin((i / n) * 2 * Math.PI), z + r * Math.cos((i / n) * 2 * Math.PI)]);
-const SAND = [[783.8, 716.3, 3.8], [808.1, 665.9, 5]]; // round pits with a rim of timber: x, z, radius
+const SAND = [[783.8, 716.8, 3.6], [808.1, 665.9, 5]]; // round pits with a rim of timber: x, z, radius
 
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. What comes later lies on top. The gravel round it all is in the landuse layer. */
 export const HEDEN_GROUND = [
@@ -25,12 +26,11 @@ const THINGS = [
 ];
 const YARD = [['tower', 796.8, 679.3, 0.1, 0.5, 1], ['logs', 787, 688, 1.1, 0.3, 3], ['stones', 773.8, 684.4, 0.6, 0.4, 0], ['rocker', 808.1, 665.9, 0.5, 0.4, 1]]; // the preschool's
 
-const onGround = (ctx, things) => things.map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: ctx.heightAt(x, z), rot, luck, paint }));
-
 export const isHeden = (inside) => inside(THINGS[0][1], THINGS[0][2]);
+/** The playground as a place for placePlay(), with the timber round both pits, the preschool's too. */
 export function hedenPlay(ctx) {
-  const edge = SAND.flatMap(([x, z, r]) => { const ring = disc(x, z, r, 14); return ring.map((p, i) => [...p, ...ring[(i + 1) % ring.length]]); });
+  const edge = SAND.flatMap(([x, z, r]) => disc(x, z, r, 14).map((p, i, ring) => [...p, ...ring[(i + 1) % ring.length]]));
   return { x: 787, z: 706, r: 48, things: onGround(ctx, THINGS), edge };
 }
 /** What stands in the preschool's yard, or null in another yard. */
-export const hedenYard = (ctx, inside) => (inside(YARD[0][1], YARD[0][2]) ? onGround(ctx, YARD) : null);
+export const hedenYard = (ctx, inside) => thingsIn(ctx, inside, YARD);

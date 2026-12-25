@@ -36,6 +36,10 @@ for (const [x, y, c] of [[9654, -5625, 'flowerbed'], [9660, -5760, 'grass'], [10
 // Heden's playground lies on gravel and the grove by the hotel in a lawn: whatever else the map has there lies below.
 for (const [x, y, c] of [[7120, -7350, 'gravel'], [7700, -6950, 'gravel'], [7900, -6700, 'gravel'], [9300, -6500, 'grass'], [9150, -6720, 'grass']]) check(`Heden has ${c} at ${x / 10}, ${-y / 10}`, landuse.findLast((l) => on(x, y, l))?.c === c, 'landuse.json');
 check("Heden's ball court is blue", JSON.parse(readFileSync('public/data/pitches.json')).pitches.some(([x, y, , , , , surface]) => Math.hypot(x - 7672, y + 7487) < 30 && surface === 'ballcourt'), 'pitches.json');
+const { HEDEN_GROUND, hedenPlay, hedenYard } = await import('../src/yards/heden-play.js'), level = { heightAt: () => 0 };
+const lamps = readLayer('furniture').points.street_lamp, trunks = Object.values(readLayer('trees').trees).flat(), posts = [lamps, trunks].flatMap((l) => l.flatMap((v, i) => (i % 2 ? [] : [[v / 10, -l[i + 1] / 10]])));
+const hit = [...hedenPlay(level).things, ...hedenYard(level, () => true)].filter((t) => posts.some(([x, z]) => Math.hypot(x - t.x, z - t.z) < 1.5));
+check('No lamp or tree stands in anything on that playground, nor in its sand', !hit.length && !HEDEN_GROUND.some(([kind, ring]) => kind === 'sand' && posts.some(([x, z]) => inside(x, z, ring.flat()))), hit.map((t) => t.sort).join(', '));
 const paths = readLayer('roads').segments.filter((s) => s.t === 'road');
 for (const [x, y] of [[-9883, -27076], [-9340, -27411], [-9270, -27460]]) {
   check(`The mirror pool has its bed at ${x / 10}, ${-y / 10}, and paving round it, not under it`, landuse.some((l) => l.c === 'flowerbed' && on(x, y, l)) && !landuse.some((l) => l.c === 'plaza' && on(x, y, l)), 'landuse.json');
