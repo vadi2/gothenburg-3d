@@ -21,11 +21,23 @@ from build_city import CLIP, proj_geom
 AISLE = 8.5            # m from an aisle to the middle of a bay: the game has these already, see car_parks.py
 LONG, WIDE = (3.8, 7.5), (1.7, 3.8)  # m: what a bay for a car can measure
 OFF, TURN = 0.35, 5    # m sideways and degrees that a bay may differ from the row
-SLANT = 2.4            # m that a slanted bay may lie further along than the one beside it
+SLANT = 2.7            # m that a slanted bay may lie further along than the one beside it
 
-DEEP, NARROW = (4, 7.5), (1.7, 3.3)  # m across a strip: cars side by side, or one behind the other
-PLACE, IN_LINE = 2.5, 6              # m of its length for each
-STRAIGHT = 0.8                       # how much of the rectangle round it a strip fills; less: it follows a bend
+DEEP, NARROW = (3.8, 7.5), (1.7, 4.4)  # m across a strip: cars side by side, or one behind the other
+CLEAR = 3.3                            # m: up to here they stand one behind the other, also where the map does not say it
+PLACE, IN_LINE = (2.2, 2.5, 3.5), (5, 6, 7.5)  # m of its length for each: least, usual, most
+CAR = 4.8                              # m: length of a slanted bay
+STRAIGHT, SQUARE = 0.8, 1.3            # how much of the rectangle round it a strip fills (less: it follows a bend); length to depth from which on its direction is clear
+# The map says that these strips have slanted bays, not which way they slant. Read off the city's aerial photo of 2025, by eye: x, y of the middle in m,
+# and the direction of the bays in degrees from east to north. A slanted strip that is not here gets no bays: too shallow on the map, or hidden on the photo.
+SLANTS = [
+    (-3578, -2013, 120), (-3511, -843, 62), (-3505, -908, 62), (-3490, -1041, 65), (-3433, -92, 172), (-2956, -612, 176),
+    (-2894, -591, 179), (-2832, -574, 171), (-1900, -2775, 176), (-1807, -1688, 118), (-1681, -855, 135), (-1303, -3170, 129),
+    (-1006, -1495, 124), (511, -856, 158), (593, -1072, 150), (595, -1041, 150), (597, -1016, 149), (991, -2127, 139),
+    (1031, -608, 108), (1048, -2246, 139), (1052, -670, 12), (1083, 189, 35), (1084, 113, 36), (1160, -1988, 60),
+    (1402, -2463, 91), (1426, -2019, 42), (1514, 437, 109), (1690, -2396, 48), (1896, -2935, 86), (2077, 394, 102),
+    (2739, -825, 73), (3000, -451, 175), (3035, 1256, 132), (3040, 1228, 134), (3560, 1185, 123),
+]
 
 
 def turned(a, b):
@@ -43,19 +55,38 @@ def sides(g):
     return sorted(((c[0], c[1]), (c[1], c[2])), key=lambda s: -math.dist(*s))
 
 
-def divided(g):
+def places(length, usual, capacity):
+    """How many bays go into this length, and the distance from one to the next. usual: least, usual, most. capacity: the number the map gives, or 0."""
+    n = capacity if capacity and usual[0] <= length / capacity <= usual[2] else int(length / usual[1] + 0.1)
+    return n, min(length / max(n, 1), usual[2])
+
+
+def divided(g, tags):
     """The bays (as in find) of a strip along a street."""
     a, b = sides(g)
     length, deep = math.dist(*a), math.dist(*b)
-    beside = DEEP[0] <= deep <= DEEP[1]
-    n = int(length / PLACE + 0.1) if beside else round(length / IN_LINE)
-    if not n or not (beside or NARROW[0] <= deep <= NARROW[1]) or g.area < STRAIGHT * length * deep:
+    m, along = g.minimum_rotated_rectangle.centroid, math.atan2(a[1][1] - a[0][1], a[1][0] - a[0][0])
+    if g.area < STRAIGHT * length * deep or length < SQUARE * deep:
         return []
-    m, ux, uy, step = g.minimum_rotated_rectangle.centroid, (a[1][0] - a[0][0]) / length, (a[1][1] - a[0][1]) / length, length / n
-    if not beside:
-        step = min(step, LONG[1])
-    way = math.degrees(math.atan2(*((ux, -uy) if beside else (uy, ux)))) % 180
-    return [(m.x + ux * step * k, m.y + uy * step * k, *((deep, step) if beside else (step, deep)), way) for k in (i - (n - 1) / 2 for i in range(n))]
+    capacity = int(tags["capacity"]) if tags.get("capacity", "").isdigit() else 0
+    lies = tags.get("orientation") or ("perpendicular" if deep >= DEEP[0] else "parallel" if deep <= CLEAR else "")
+    if lies == "diagonal":
+        way = next((w for x, y, w in SLANTS if math.dist((x, y), (m.x, m.y)) < 3), None)
+        if way is None:
+            return []
+        lean = math.radians(turned(way, math.degrees(along)))
+        spare = CAR * math.cos(lean)  # the ends of the strip, that no slanted bay can use
+        n, step = places(length - spare, [v / math.sin(lean) for v in PLACE], capacity)
+        size = CAR, step * math.sin(lean)
+    elif lies == "perpendicular" and DEEP[0] <= deep <= DEEP[1]:
+        n, step = places(length, PLACE, capacity)
+        size, way = (deep, step), math.degrees(along) + 90
+    elif length >= LONG[0] and NARROW[0] <= deep <= NARROW[1] and (lies == "parallel" or length <= LONG[1]):  # a single bay lies along its strip either way
+        n, step = (1, length) if length <= LONG[1] else places(length, IN_LINE, capacity)
+        size, way = (step, min(deep, PLACE[1])), math.degrees(along)
+    else:
+        return []
+    return [(m.x + math.cos(along) * step * k, m.y + math.sin(along) * step * k, *size, way % 180) for k in (i - (n - 1) / 2 for i in range(n))]
 
 
 def find(raw, out, wanted):
@@ -73,7 +104,7 @@ def find(raw, out, wanted):
             continue
         if r["class"] == "parking":
             if tags.get("parking") == "street_side":
-                strips.append(g)
+                strips.append((g, tags))
             continue
         a, b = sides(g)
         long, wide = math.dist(*a), math.dist(*b)
@@ -83,7 +114,7 @@ def find(raw, out, wanted):
         m = g.minimum_rotated_rectangle.centroid
         bays.append((m.x, m.y, long, wide, math.degrees(math.atan2(a[1][1] - a[0][1], a[1][0] - a[0][0])) % 180))
     mapped = STRtree(seen)
-    ours = [b for g in strips if not len(mapped.query(g, predicate="dwithin", distance=0.5)) for b in divided(g)]
+    ours = [b for g, tags in strips if not len(mapped.query(g, predicate="dwithin", distance=0.5)) for b in divided(g, tags)]
     near = lambda b: len(aisles.query(Point(b[:2]), predicate="dwithin", distance=AISLE))
     have, bays = sum(1 for b in bays if near(b)), [b for b in bays + ours if not near(b)]
     bays.sort()

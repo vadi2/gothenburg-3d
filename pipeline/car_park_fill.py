@@ -11,7 +11,8 @@ between 11 and 24: three in four are right, and as many are taken for a car wron
 The city has blurred some sites on the photo, such as the one at 3268, -3584; the count says little there.
 """
 import json, math, pathlib, sys, urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from functools import lru_cache, partial
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -22,6 +23,7 @@ TILE, EDGE, PPM = 300, 10, 8              # m, m more on every side, pixels per 
 TAKEN = 19                                # the score from which on there is a car: bare bays lie around 8, cars around 27
 LEAST = 3
 SLIDE, STRETCH = (0, -0.2, 0.2, -0.4, 0.4), 8  # of the way to the next bay; bays that slide together
+APART = 0.25                              # how far a stretch may slide from where the one before it lies: or a car between them counts twice
 SHADE, ROUND = 95, 12                     # grey, pixels: nothing so far round a bay as bright as this, and it lies in deep shade, where a dark car cannot be told from the ground
 GREY = np.array([0.3, 0.59, 0.11])
 PHOTO = ("https://opengeodata.goteborg.se/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_2025"
@@ -39,6 +41,15 @@ def fetch(tile, folder):
             sys.exit(f"no picture for {tile}: {raw[:300]}")
         file.write_bytes(raw)
     return file
+
+
+def tile_of(bay):
+    return math.floor(bay[0] / TILE), math.floor(bay[1] / TILE)
+
+
+@lru_cache(12)
+def picture_of(tile, photos):
+    return Image.open(fetch(tile, photos)).convert("RGB")
 
 
 def score(picture, tile, bay):
@@ -60,44 +71,45 @@ def score(picture, tile, bay):
 
 
 def stretches(bays):
-    """Bays that follow each other at one distance, STRETCH at most, each with the step from one to the next."""
+    """Bays that follow each other at one distance, STRETCH at most: [the bays, the step from one to the next, whether they go on where the stretch before them ends]."""
     out = []
     for bay in bays:
         last = out[-1] if out else None
         step = (bay[0] - last[0][-1][0], bay[1] - last[0][-1][1]) if last else None
-        if last and len(last[0]) < STRETCH and math.dist(step, last[1] or step) < 0.3 and math.hypot(*step) < 9:
+        if not last or math.dist(step, last[1] or step) >= 0.3 or math.hypot(*step) >= 9:
+            out.append([[bay], None, False])
+        elif len(last[0]) == STRETCH:
+            out.append([[bay], step, True])
+        else:
             last[0].append(bay)
             last[1] = step
-        else:
-            out.append([[bay], None])
     return out
 
 
-def scores(picture, tile, bays, step):
-    """Those of a stretch of bays where they fit the cars best: the painted lines often lie a little beside those of the game."""
-    dx, dz = step or (0, 0)
-    tries = [[score(picture, tile, (b[0] + dx * k, b[1] + dz * k, *b[2:])) for b in bays] for k in (SLIDE if step else (0,))]
-    return max(tries, key=lambda t: sum(s or 0 for s in t))
+def count(photos, bays):
+    """How many bays of a row can be judged, and how many of those have a car. Each stretch lies where it fits the cars best:
+    the painted lines often lie a little beside those of the game."""
+    found, slid = [], 0
+    for some, step, goes_on in stretches(bays):
+        dx, dz = step or (0, 0)
+        tries = []
+        for k in SLIDE if step else (0,):
+            if not goes_on or abs(k - slid) < APART:
+                tries.append((k, [score(picture_of(tile_of(b), photos), tile_of(b), (b[0] + dx * k, b[1] + dz * k, *b[2:])) for b in some]))
+        slid, best = max(tries, key=lambda t: sum(s or 0 for s in t[1]))
+        found += [s for s in best if s is not None]
+    return len(found), sum(s > TAKEN for s in found)
 
 
 def main(bays_file, photos, data):
     rows = json.loads(pathlib.Path(bays_file).read_text(encoding="utf-8"))["rows"]
+    rows = sorted((r for r in rows if r["bays"]), key=lambda r: tile_of(r["bays"][0]))  # row after row on the same photo
     photos = pathlib.Path(photos)
     photos.mkdir(parents=True, exist_ok=True)
-    tiles = {}
-    for k, row in enumerate(rows):
-        for bays, step in stretches(row["bays"]):
-            for tile in {(math.floor(b[0] / TILE), math.floor(b[1] / TILE)) for b in bays}:
-                tiles.setdefault(tile, []).append((k, [b for b in bays if (math.floor(b[0] / TILE), math.floor(b[1] / TILE)) == tile], step))
-    seen, taken = [0] * len(rows), [0] * len(rows)
     with ThreadPoolExecutor(3) as pool:
-        for tile, file in zip(tiles, pool.map(lambda t: fetch(t, photos), tiles)):
-            picture = Image.open(file).convert("RGB")
-            for k, bays, step in tiles[tile]:
-                for s in scores(picture, tile, bays, step):
-                    if s is not None:
-                        seen[k] += 1
-                        taken[k] += s > TAKEN
+        list(pool.map(lambda t: fetch(t, photos), {tile_of(b) for r in rows for b in r["bays"]}))
+    with ProcessPoolExecutor(3) as pool:
+        seen, taken = zip(*pool.map(partial(count, photos), [r["bays"] for r in rows], chunksize=40))
     out = sorted([*row["key"], round(100 * t / n)] for row, n, t in zip(rows, seen, taken) if n >= LEAST)
     lines = ",\n".join(json.dumps(r, separators=(",", ":")) for r in out)
     (pathlib.Path(data) / "car-park-fill.json").write_text('{"rows":[\n' + lines + "\n]}\n", encoding="utf-8")

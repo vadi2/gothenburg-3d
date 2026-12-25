@@ -34,10 +34,10 @@ check('Kungstorget is paved with setts', setts.length === 1 && under.length === 
 const has = new Set([...readLayer('roads').segments.filter((s) => s.sc === 'parking_aisle').map((s) => fillKey(s.p)), ...readLayer('bays').rows.map((row) => fillKey(row, 2))]);
 const counted = readLayer('car-park-fill').rows, known = counted.filter((row) => has.has(fillKey(row, 2))).length;
 check('the counted car parks are on the map', known > 2000 && known > counted.length * 0.95, `${known} of ${counted.length}`);
-// Strips of parking beside a street that the map has as one area only, divided into bays by pipeline/bays.py.
-for (const [name, x, z, least] of [['Ottfjällsgatan', 3034, -1256, 20], ['Falkgatan, north side', 2354, -1243, 40], ['Falkgatan, south side', 2354, -1229, 38]]) {
+// Strips of parking beside a street that the map has as one area only, divided into bays by pipeline/bays.py. way: degrees from east to north; slanted in the first two.
+for (const [name, x, z, least, way] of [['Ottfjällsgatan', 3034, -1256, 16, 132], ['Liljeforsgatan', 1402, 2463, 13, 91], ['Falkgatan, north side', 2354, -1243, 38, 79], ['Falkgatan, south side', 2354, -1229, 36, 79]]) {
   const row = readLayer('bays').rows.find(([x0, y0, x1, y1]) => Math.hypot((x0 + x1) / 20 - x, (y0 + y1) / -20 - z) < 4);
-  check(`${name} has its parking bays`, row?.[4] >= least, `${row?.[4] ?? 0}, at least ${least}`);
+  check(`${name} has its parking bays`, row?.[4] >= least && Math.abs(row[7] - way) < 10, `${row?.[4] ?? 0} at ${row?.[7]}°, at least ${least} at ${way}°`);
 }
 
 // Where to land: near every closed street that cars could be on, none of them more than 250 m away from the next.
