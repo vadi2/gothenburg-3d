@@ -17,12 +17,12 @@ const grid = (to, wall, more) => ({ kind: 'grid', to, wall, brick: 1, every: 2.7
 const rails = (hex, ...ways) => ways.map((to) => ({ kind: 'rail', to, hex, min: 1.5 }));
 /** Stretches of one front one after the other: [length in metres, art without `to`]. */
 const along = (to, ...parts) => { const all = parts.reduce((n, [m]) => n + m, 0); let u = 0; return parts.map(([m, art]) => ({ ...art, to, part: [u / all, (u += m) / all] })); };
-const MARBLE = { kind: 'grid', wall: '#a08a85', every: 3.1, w: 1.35, h: 1.75, frame: '#5f4f4a', bars: 2, only: [1, 5] }, GLASS = { ...MARBLE, wall: '#50585a', sheet: 1, every: 1.9, w: 1.6, h: 2.1, frame: '#3e4546' };
+const MARBLE = { kind: 'grid', marble: 1, wall: '#a8938f', every: 3.1, w: 1.35, h: 1.75, frame: '#5f4f4a', bars: 2, only: [1, 5] }, GLASS = { ...MARBLE, wall: '#50585a', sheet: 1, every: 1.9, w: 1.6, h: 2.1, frame: '#3e4546' };
 const SW = [-0.56, -0.83];
-/** `ways`: [front, its parts of marble, `hip` of the copper slope there]. */
-const hotel = (floors, eaves, rise, ways, ring) => block({ shut: 1, walls: ['#8d7772'], hall: floors, cap: '#86a596', board: 0.5, tower: { ring: ring.flat(), h: eaves + rise, wall: '#8f979a', cap: '#86a596' }, art: ways.flatMap(([to, n, hip]) => [
+/** `ways`: [front, its parts of marble, `hip` of the copper slope there, `ends` of the arcade]. */
+const hotel = (floors, eaves, rise, ways, ring) => block({ shut: 1, walls: ['#8d7772'], hall: floors, cap: '#86a596', board: 0.5, tower: { ring: ring.flat(), h: eaves + rise, wall: '#8f979a', cap: '#86a596' }, art: ways.flatMap(([to, n, hip, ends]) => [
   ...along(to, ...Array.from({ length: 2 * n - 1 }, (_, i) => [i % 2 ? 4 : 13, { ...(i % 2 ? GLASS : MARBLE), only: [1, floors], min: 3 }])),
-  { kind: 'arches', to, wall: '#8d7772', dark: '#6f5b57', frame: '#3b3a38', every: 6.4, low: 1 }, { kind: 'slope', to, hex: '#86a596', run: 5.5, rise, hip, min: 3 }]) });
+  { kind: 'arcade', to, wall: '#a8938f', dark: '#877370', frame: '#3b3a38', every: 6.4, ends, min: 3 }, { kind: 'slope', to, hex: '#86a596', run: 5.5, rise, hip, min: 3 }]) });
 const back = { style: MODERN, walls: ['#b9b6ad'], seed: 220, roof: 'flat', cap: '#c9cac6', deck: [ROOF], shut: 1 };
 
 export const LOOKS = {
@@ -54,8 +54,8 @@ export const LOOKS = {
     grid(S, '#9c7a5c', { part: [0, 0.31], every: 2.4, w: 1.6, h: 1.9 }), grid(S, '#b39b70', { part: [0.31, 0.77], every: 2.5, w: 1.7, h: 1.9 }), grid(S, '#846352', { part: [0.77, 1], every: 2.5, w: 1.7, h: 1.9 }),
     { kind: 'slope', to: S, hex: SHEET, back: 0.1, run: 6.1, rise: 10.8, rows: 3, every: 5.4, w: 3.7 }] }),
   // The hotel: slabs of pale red marble over an arcade, upright strips of glass, copper on the slope of the roof; lower towards Drottninggatan.
-  joHotel: hotel(5, 15.9, 2.8, [[N, 6, [0, 5.3]], [W, 2, [5.3, 0]]], [[322.6, -61.5], [405, -37.7], [395.6, -4.9], [313.3, -29.8]]),
-  joHotelSouth: hotel(4, 13.1, 5.6, [[S, 6, [3.1, 0]], [W, 1, [0, 2.7]], [SW, 1, [1.4, 2]]], [[326.3, -73.7], [409, -51], [405, -37.7], [322.6, -61.5]]),
+  joHotel: hotel(5, 15.9, 2.8, [[N, 6, [0, 5.3], [0, 0.5]], [W, 2, [5.3, 0], [0.5, 0]]], [[322.6, -61.5], [405, -37.7], [395.6, -4.9], [313.3, -29.8]]),
+  joHotelSouth: hotel(4, 13.1, 5.6, [[S, 6, [3.1, 0], [0.23, 0]], [W, 1, [0, 2.7], [0, 0.18]], [SW, 1, [1.4, 2], [0.18, 0.23]]], [[326.3, -73.7], [409, -51], [405, -37.7], [322.6, -61.5]]),
   // Göta Källare: grey-beige, red-brown casements. The yellow house at the moat stands on a foot in wine red.
   joGota: { style: STONE, walls: ['#b9b1a0'], seed: 110, dormers: 0, sheet: '#a5c4b3', foot: [3.6, '#a69d8c'] },
   joYellow: { style: STONE, walls: ['#cdb388'], seed: 85, dormers: 0, hall: 3, sheet: '#3f474f', foot: [1.1, '#6b3432'], art: [{ kind: 'balcony', to: N, hex: '#33302e', k: 1, w: 3.4 }, { kind: 'turrets', to: E, hex: '#d5cdbd', sheet: '#3f474f', at: [-0.35, -5.05], w: 0.7, top: 15.6 }] },

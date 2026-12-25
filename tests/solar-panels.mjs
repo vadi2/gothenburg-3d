@@ -1,5 +1,5 @@
-// Solar panels read off the aerial photo (src/buildings/panels.js, districts/solar-west.js): a field lies on one slope, every line of the list
-// still finds its house, and every house in the list gets its panels in the game. Without a browser, in a few seconds.
+// Solar panels read off the aerial photo (src/buildings/panels.js, districts/solar-west.js and grimmered-panels.js): a field lies on one slope, every line of the lists
+// still finds its house, and every house in them gets its panels in the game. Without a browser, in a few seconds.
 // Usage: node tests/solar-panels.mjs
 import { readFileSync } from 'node:fs';
 import { gabledRoof, houseFrame } from '../src/buildings/gables.js';
@@ -8,8 +8,11 @@ import { roofAt, roofPlanes } from '../src/buildings/roofs.js';
 import { clearOf, orient, signedArea } from '../src/buildings/shapes.js';
 import { TileBuffer } from '../src/buildings/tile-buffer.js';
 import { boxMiddle } from '../src/buildings/districts/settle.js';
-import { PANELS } from '../src/buildings/districts/solar-west.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
+import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
+import { PANELS as GRIMMERED } from '../src/buildings/districts/grimmered-panels.js';
+
+const PANELS = [...WEST, ...GRIMMERED];
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js');
