@@ -1,7 +1,7 @@
 # Biskopsgården, Länsmansgården and Svartedalen beyond the edge of the map
 
 x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts off. Until 25 December the game drew a plain box there for every house. Now it has the 1531 outlines of Overture Maps
-(`pipeline/beyond_edge.py`, strip `northwest`): the eaves of 1369 measured in the city's base map, the roofs in the colour of the aerial photo of 2025, and a look for each of the 203 big ones
+(`pipeline/beyond_edge.py`, strip `northwest`): the eaves of 1369 measured in the city's base map, the roofs in the colour of the aerial photo of 2025, and a look for each of the 202 big ones and 52 pieces of terraces
 (`src/buildings/districts/biskopsgarden.js`).
 
 ## Seen in the aerial photo of 2025 (compared with 2019)
@@ -20,6 +20,7 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 | The square at (-4440,-570) | one and two floors, flat grey roofs with edges of green copper |
 | (-3984,-3150) and round it | angled houses under orange tiles, pale red walls |
 | (-2705,-2698), (-2669,-2645), (-2611,-2595) | angled blocks of three floors under red tiles, a hipped roof |
+| Terraces (-3012,-2891 to -2883,-2752) | two floors, cream walls, flat dark roofs, each a step from the next, green caps on the chimneys (not drawn) |
 | Rows of about 2020 (-4020,-1771 to -3988,-1637) | two floors, white, pale grey sheet |
 
 ## Left out, or lower than the map has it
@@ -28,6 +29,7 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 
 ## Not known
 
+- One big house stands across the western border, (-4519,-2343); it is still five boxes (`ACROSS` in `src/features/outskirts.js`).
 - Walls that show in no photo from above have the colour of those that do; that some are brick is judged by the colour alone. No photo from the street was at hand: Wikimedia Commons answered 429.
 - 162 heights are guesses by size (sheds 2.5 m); the slab at (-4275,-1660) has the height of its twin to the south, which casts as long a shadow.
 - The balconies' colour and the storeys of the ground floors.

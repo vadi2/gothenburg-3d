@@ -125,7 +125,7 @@ def place(raw, data, name):
         elif outline(b).area < heights.HUT:  # a shed is low, whatever its class says
             b["h"] = min(b["h"], 25)
         low = LOW.get(tuple(b["r"][0][:2]))
-        if low:
+        if low and i not in measured:  # two outlines can begin at one corner: a tower and its annex
             b["h"] = low
             b.pop("g", None)  # or set_heights.py would guess it anew
         b["new"] = 1  # so that no house of the city gets another number: see pack.py
