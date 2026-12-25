@@ -537,13 +537,13 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
   for (const [x, z, s] of ctx.gardenTrees ?? []) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: s * (0.92 + lot() * 0.16), sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in the garden of a landmark
   // Sown by outskirts.js right beyond the map, where one rides so close that its simple models would show. They come late on a slow line.
   while (ctx.outskirtsComing) yield true;
-  for (const [x, z, across, tall, spruce, luck, a] of ctx.edgeTrees ?? []) {
+  for (const [x, z, across, tall, spruce, luck, a, ground] of ctx.edgeTrees ?? []) {
     if (++n % 200 === 0) yield;
     const sp = spruce ? SPRUCE : luck < BIRCHES ? BIRCH : LINDEN;
     const known = x > mask.minx && x < mask.maxx && z > mask.minz && z < mask.maxz; // the raster ends before the last of them
     if (!(known ? free : clear)(x, z, streetsAt(x, z)) || crowded(x, z, 2.2) || ctx.farLineAt?.(x, z, true)) continue; // the last: streets and paths out there
     const s = tall / TOP[sp], wide = spruce ? 1 : Math.max(0.9, Math.min(1.4, across / (2 * REACH[sp] * s))); // no broader or slimmer than such a crown can be
-    const k = bucket(x, z), t = { x, z, sp, s, sunk: 0, a, tint: (luck * 7) % 1, wide, next: taken.get(k) };
+    const k = bucket(x, z), t = { x, z, sp, s, sunk: 0, a, tint: (luck * 7) % 1, wide, next: taken.get(k), ground }; // ground: its height, where the exact terrain does not reach and the coarse one may come later
     trees.push(t);
     taken.set(k, t);
   }
@@ -599,7 +599,7 @@ function* buildTiles(ctx, trees) {
     const mat = new Float32Array(list.length * 16), kind = new Float32Array(list.length * 2);
     const box = new THREE.Box3();
     list.forEach((t, i) => {
-      p.set(t.x, streetY(ctx, t.x, t.z) - Math.max(0.1, sink(t.x, t.z)) - t.sunk, t.z);
+      p.set(t.x, (t.ground !== undefined ? t.ground - 0.1 : streetY(ctx, t.x, t.z) - Math.max(0.1, sink(t.x, t.z))) - t.sunk, t.z);
       // Neighbours differ in height and width, and half of the lindens fork low, unless fork says which.
       const vary = (k) => (t.tint * k) % 1, wide = t.s * t.wide * (0.86 + vary(37) * 0.28), tall = t.s * (0.9 + vary(91) * 0.2);
       // deep: a clipped tree reaches this share as far across the street as along it. Those have no gaps, so none of them forks. flat: as much, for a tree by a wall.
