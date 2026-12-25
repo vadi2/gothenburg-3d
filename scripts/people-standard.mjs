@@ -1,4 +1,4 @@
-// Makes public/models/people/, the photographed people for Standard, out of public/cinematic/people/ (pipeline/build_people.mjs):
+// Makes public/models/people/, the photographed people for Standard, out of public/cinematic/people/ (pipeline/build_people.mjs, then pipeline/photographed_faces.mjs):
 // fewer people, the finest shape made simpler without spoiling the face, no normal map, with smaller pictures, and the movements that are seen most.
 //   npm i --no-save sharp @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer
 //   node scripts/people-standard.mjs

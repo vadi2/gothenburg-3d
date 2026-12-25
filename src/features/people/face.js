@@ -4,7 +4,7 @@
 // Two attributes say for every corner of the nearest level how far it goes: _ways, along with what it belongs to, and _jaw. They come from
 // pipeline/photographed_faces.mjs, and for the people built in Blender from pipeline/blender/people/export.py. How far each person is on that way stands behind their bones in the texture, in FACE_TEXELS texels.
 export const FACE_TEXELS = 2; // shut, smile, open, -; then where the eyes look: to the left, down (radians)
-export const REACH = 0.02; // m: the length that 1 stands for in both attributes; build_lifelike.mjs cuts off what goes further
+export const REACH = 0.02; // m: the length that 1 stands for in both attributes; the scripts cut off what goes further
 /** Where the face of somebody stands among the numbers of the texture: rows of `joints` bones, three texels each, and then the face. */
 export const faceAt = (row, joints) => ((row + 1) * (joints * 3 + FACE_TEXELS) - FACE_TEXELS) * 4;
 

@@ -16,6 +16,7 @@ const { REACH } = await import('../src/features/people/face.js');
 
 const LIB = process.argv[2], DIR = 'public/cinematic/people', CM = 0.01, CELL = 0.002;
 const EXPRESSIONS = { shut: 'AU_45_Blink', smile: 'AU_12_LipCornerPuller', open: 'AK_25_JawOpen' };
+const EYE = [0.204, 0.323, 0.873, 0.991]; // where both eyes lie in everybody's picture of the head (u from, to; v from, to): the bones of two women have a few corners wrong
 const LIDS = 1, SKIN = 2, EYES = 3; // as faceKind() in face.js
 await MeshoptDecoder.ready; await MeshoptEncoder.ready;
 const io = new NodeIO().registerExtensions([EXTTextureWebP, EXTMeshoptCompression, KHRMeshQuantization]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
@@ -31,19 +32,22 @@ function expressions(name) {
   const bytes = fs.readFileSync(library(name)), root = new FBXLoader().parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), '');
   root.updateMatrixWorld(true);
   let mesh; root.traverse((o) => { if (o.isSkinnedMesh) mesh ??= o; });
-  const { position, uv, skinIndex, skinWeight } = mesh.geometry.attributes, bones = mesh.skeleton.bones, flat = new THREE.Matrix3().setFromMatrix4(mesh.bindMatrix);
+  const { position, uv } = mesh.geometry.attributes, { groups } = mesh.geometry, mats = [mesh.material].flat(), flat = new THREE.Matrix3().setFromMatrix4(mesh.bindMatrix);
   const morph = (key) => { const i = mesh.morphTargetDictionary[`blendShape1.${key}`]; if (i === undefined) throw new Error(`${name} has no ${key}`); return mesh.geometry.morphAttributes.position[i]; };
-  const [shut, smile, open] = Object.values(EXPRESSIONS).map(morph), eye = bones.map((b) => (/Eye$/.test(b.name) ? new THREE.Vector3().setFromMatrixPosition(b.matrixWorld).multiplyScalar(CM) : null));
+  const [shut, smile, open] = Object.values(EXPRESSIONS).map(morph);
+  const eye = (side) => new THREE.Vector3().setFromMatrixPosition(mesh.skeleton.bones.find((b) => b.name.endsWith(`${side}Eye`)).matrixWorld).multiplyScalar(CM), left = eye('L'), right = eye('R');
+  const head = new Uint8Array(position.count); for (const g of groups) if (/_head$/.test(mats[g.materialIndex].name)) head.fill(1, g.start, g.start + g.count);
   const cells = new Map(), p = new THREE.Vector3(), way = new THREE.Vector3(), jaw = new THREE.Vector3(), moved = (a, i, out) => out.fromBufferAttribute(a, i).applyMatrix3(flat).multiplyScalar(CM);
   for (let i = 0; i < position.count; i++) {
     p.fromBufferAttribute(position, i).applyMatrix4(mesh.bindMatrix).multiplyScalar(CM);
-    const ball = skinWeight.getX(i) > 0.5 ? eye[skinIndex.getX(i)] : null;
+    const u = uv.getX(i), v = 1 - uv.getY(i), near = p.x > 0 ? left : right;
+    const ball = head[i] && u > EYE[0] && u < EYE[1] && v > EYE[2] && v < EYE[3] && p.distanceTo(near) < 0.025 ? near : null; // some hair has its place there too
     let kind = 0;
     if (ball) { way.copy(p).sub(ball); kind = EYES; jaw.set(0, 0, 0); }
     else { if (moved(shut, i, way).length() > 1e-4) kind = LIDS; else if (moved(smile, i, way).length() > 1e-4) kind = SKIN; else way.set(0, 0, 0); moved(open, i, jaw); if (!kind && jaw.length() > 1e-4) kind = SKIN; }
     const key = `${Math.floor(p.x / CELL)} ${Math.floor(p.y / CELL)} ${Math.floor(p.z / CELL)}`;
     if (!cells.has(key)) cells.set(key, []);
-    cells.get(key).push({ p: p.clone(), u: uv.getX(i), v: 1 - uv.getY(i), ways: [...way.toArray().map(byte), kind], jaw: [...jaw.toArray().map(byte), 0] });
+    cells.get(key).push({ p: p.clone(), u, v, ways: [...way.toArray().map(byte), kind], jaw: [...jaw.toArray().map(byte), 0] });
   }
   return cells;
 }

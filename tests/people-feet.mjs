@@ -55,16 +55,20 @@ async function faces() {
   const everybody = [['public/cinematic/people', 'level0'], ['public/models/people', 'level1']].flatMap(([dir, nearest]) => JSON.parse(readFileSync(`${dir}/people.json`)).people.map((p) => ({ ...p, file: `${dir}/${p.name}.glb`, nearest })));
   for (const { file, nearest, fine } of everybody) {
     const glb = readFileSync(file), size = glb.readUInt32LE(12), { meshes, accessors, bufferViews } = JSON.parse(glb.subarray(20, 20 + size));
-    const { attributes } = meshes.find((m) => m.name === nearest).primitives[0];
-    const read = (key) => {
-      const { bufferView, byteOffset = 0, count } = accessors[attributes[key]], { byteOffset: from = 0, byteLength, byteStride, count: n, mode, filter } = bufferViews[bufferView].extensions.EXT_meshopt_compression, all = new Uint8Array(n * byteStride);
+    const { attributes, indices } = meshes.find((m) => m.name === nearest).primitives[0];
+    const read = (accessor, as) => {
+      const { bufferView, byteOffset = 0, count } = accessors[accessor], { byteOffset: from = 0, byteLength, byteStride, count: n, mode, filter } = bufferViews[bufferView].extensions.EXT_meshopt_compression, all = new Uint8Array(n * byteStride);
       MeshoptDecoder.decodeGltfBuffer(all, n, byteStride, glb.subarray(28 + size + from, 28 + size + from + byteLength), mode, filter);
-      return Array.from({ length: count }, (_, i) => new Int8Array(all.buffer, byteOffset + i * byteStride, 4));
+      return Array.from({ length: count }, (_, i) => as(all, byteOffset + i * byteStride, byteStride));
     };
     if (!('_WAYS' in attributes) || !('_JAW' in attributes)) { wrong.push(`${file} does not say how its face moves`); continue; }
-    const goes = (v) => Math.max(Math.abs(v[0]), Math.abs(v[1]), Math.abs(v[2])) > 5, ways = read('_WAYS').filter(goes);
-    const moving = [1, 2, 3].map((kind) => ways.filter((v) => v[3] === kind).length), jaw = read('_JAW').filter(goes).length;
-    if (Math.min(...moving, jaw) < (fine ? 100 : 10)) wrong.push(`${file}: only ${moving} corners of lids, skin and eyes move, ${jaw} with the jaw`);
+    const goes = (v) => Math.max(Math.abs(v[0]), Math.abs(v[1]), Math.abs(v[2])) > 5, corner = (all, at) => new Int8Array(all.buffer, at, 4), every = read(attributes._WAYS, corner), ways = every.filter(goes);
+    const moving = [1, 2, 3].map((kind) => ways.filter((v) => v[3] === kind).length), jaw = read(attributes._JAW, corner).filter(goes).length;
+    if (Math.min(...moving, jaw) < (fine ? 100 : nearest === 'level0' ? 40 : 10)) wrong.push(`${file}: only ${moving} corners of lids, skin and eyes move, ${jaw} with the jaw`);
+    // An eye turns as a whole, and nothing that is not an eye hangs on it.
+    const index = read(indices, (all, at, wide) => (wide > 2 ? new Uint32Array(all.buffer, at, 1) : new Uint16Array(all.buffer, at, 1))[0]);
+    const torn = index.filter((_, i) => i % 3 === 0 && new Set([0, 1, 2].map((k) => every[index[i + k]][3] === 3)).size > 1).length;
+    if (torn) wrong.push(`${file}: ${torn} triangles belong half to an eye`);
   }
   return wrong;
 }

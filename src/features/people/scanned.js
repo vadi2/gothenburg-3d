@@ -104,8 +104,8 @@ const BODY_LIGHT = (rich) => /* glsl */`
   #endif`}`;
 
 // The people built in Blender (`fine` in people.json, see pipeline/blender/people/) say with their place in the picture what a surface is.
-// Foreheads and noses shine more than cheeks.
-const FINE = `const vec4 fineFace = vec4(0.6667, 0.0, 1.0, 0.5), fineShirt = vec4(0.9141, 0.342, 1.0, 0.5), fineHands = vec4(0.25, 0.625, 0.6667, 1.0);
+// Eyes are wet, foreheads and noses shine more than cheeks.
+const FINE = `const vec4 fineFace = vec4(0.6667, 0.0, 1.0, 0.5), fineShirt = vec4(0.9141, 0.342, 1.0, 0.5), fineHands = vec4(0.25, 0.625, 0.6667, 1.0), fineEyes = vec4(0.896, 0.8438, 1.0, 1.0);
       bool fineIn(vec4 r) { return vMapUv.x > r.x && vMapUv.y > r.y && vMapUv.x < r.z && vMapUv.y < r.w; }`;
 // Skin lets light through: towards the edge of the shadow it turns red. For each light by itself, a street lamp as well as the sun.
 const throughSkin = (chunk) => chunk.replace('reflectedLight.directDiffuse += irradiance *', `// red falls off late, blue early; all reach nothing at the edge, where the shadow map cuts
@@ -172,11 +172,12 @@ function materials(ctx, person, lives, texture, bones, night, wet, grips, photo,
         }
         #endif
         bool eyeball = vEye.x > 0.5;
-        if (eyeball) { bareSkin = 0.0; photo.rgb *= mix(1.0, 0.45, smoothstep(0.1, 0.55, vEye.y)); } // the shadow of the upper lid and the lashes
+        if (eyeball) { bareSkin = 0.0; ${fine ? '' : 'photo.rgb *= mix(1.0, 0.45, smoothstep(0.1, 0.55, vEye.y)); // the shadow of the upper lid and the lashes, which Blender has put into its pictures'}
+        }
         diffuseColor *= vec4(photo.rgb, ${rich ? 'cover' : '1.0'});`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness;
         if (kit) roughnessFactor = kitRough;
-        else if (eyeball) roughnessFactor = 0.12; // wet
+        else if (eyeball${fine ? ' || fineIn(fineEyes)' : ''}) roughnessFactor = 0.12; // wet
         ${!fine ? '' : `else if (bareSkin > 0.0) roughnessFactor = mix(0.62, 0.4, smoothstep(0.25, 0.6, photo.g));
         else if (vMapUv.x < 0.6667) roughnessFactor = vMapUv.y > 0.625 ? 0.6 : 0.95; // shoes, cloth
         else roughnessFactor = vMapUv.y < 0.5 ? 0.95 : 0.72; // T-shirt, hair`}
@@ -255,7 +256,8 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const rest = new Map(skeleton.bones.map((b, i) => [b.name, [order.get(b.name), new THREE.Matrix4().copy(skeleton.boneInverses[i]).invert()]]));
     const grip = (side) => ({ value: new THREE.Vector3(0.085, 0.024, 0).applyMatrix4(rest.get(`Bip01_${side}_Hand`)[1]) }); // where fingers close
     const foot = { value: null };
-    const { mat, depth } = materials(ctx, person, !!parts[0].geometry.attributes._ways, material, bones, night, wet, { uFoot: foot, uGripL: grip('L'), uGripR: grip('R') }, photo, J);
+    const lives = !!parts[0].geometry.attributes._ways;
+    const { mat, depth } = materials(ctx, person, lives, material, bones, night, wet, { uFoot: foot, uGripL: grip('L'), uGripR: grip('R') }, photo, J);
     if (photo) ctx.sky?.reflect?.(mat);
     clearLens(mat);
     const index = skeleton.bones.map((b) => order.get(b.name)), offset = new Float32Array(J * 3), inverse = new Float32Array(J * 16);
@@ -280,7 +282,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       group.add(mesh);
       levels.push({ mesh, who, dye, n: 0 });
     }
-    everybody.push({ ...person, top: 0, legs: 0, photo: person, ...CAST[person.name], offset, inverse, levels, lives: !!plain[0]._ways });
+    everybody.push({ ...person, top: 0, legs: 0, photo: person, ...CAST[person.name], offset, inverse, levels, lives });
     // To the graphics card, a few per frame.
     ctx.renderer.initTexture(material.map); if (photo) ctx.renderer.initTexture(material.normalMap);
     if (i % 3 === 2) await tools.frame();
