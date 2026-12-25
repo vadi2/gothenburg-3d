@@ -1,6 +1,6 @@
 """Nurseries, playgrounds, lawns, paved yards, a ball court and the hotel's pool in Västra Torpa and Björkekärr, which no map has: into landuse.json, water.json and pitches.json (T67).
 
-Usage: python3 -I pipeline/bjorkekarr_yards.py [DATA_DIR]    (default: public/data; after build_city.py; it only adds what is missing: after a change in PLACES take the old ones out first)
+Usage: python3 -I pipeline/bjorkekarr_yards.py [DATA_DIR]    (default: public/data; after build_city.py and pitches.py, before asphalt_yards.py, which cuts these places out, and park_fences.py; it only adds what is missing: after a change in PLACES take the old ones out first)
 Source: the city's aerial photo of 2025 (Ortofoto, CC0), read by eye to about a metre. Asphalt and gravel are in asphalt_yards.py; what stands on the play yards is invented by src/yards/play.js.
 """
 import json, pathlib, sys
@@ -35,9 +35,9 @@ COURT = [39101, 8990, 172, 92, 57, "football", "turf"]  # the ball court, as in 
 
 def add(path, layer, places):
     data = json.loads(path.read_text(encoding="utf-8"))
-    there = {tuple(a["r"][0]) for a in data[layer] if a.get("r")}
-    rings = [(kind, [round(v) for x, z in place for v in (x * 10, -z * 10)]) for kind, place in places]
-    new = [{"r": [ring], "c": kind} for kind, ring in rings if tuple(ring) not in there]
+    there = [a["r"] for a in data[layer] if a.get("r")]
+    items = [{"r": [[round(v) for x, z in place for v in (x * 10, -z * 10)]], "c": kind, "new": 1} for kind, place in places]
+    new = [item for item in items if item["r"] not in there]
     if new:
         data[layer] += new
         pack.write_layer(path, data)
