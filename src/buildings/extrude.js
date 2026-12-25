@@ -570,7 +570,7 @@ export const extruder = {
         }
       }
 
-      // ---- balconies: stacks of them along the sunny long side of post-war blocks
+      // ---- balconies: stacks of them along the sunny long side of post-war blocks (`balconiesOf` in shops/house.js keeps shops from under them: change both)
       if (sunny.sides.length) {
         const r = outer, n = r.length, fh = eaves / floors, own = look?.balcony, every = own?.every ?? (j < 0.5 ? 3 : 4);
         col.set(look?.rail ?? BALCONY[Math.floor(j3 * BALCONY.length)]);
@@ -669,13 +669,14 @@ export const extruder = {
         t.faces(start, triangulate([outer]));
       }
       if (slopes) {
-        for (const [plan, planes, whole] of slopes) for (let i = 0; i < planes.length; i++) {
+        for (const [n, [plan, planes, whole]] of slopes.entries()) for (let i = 0; i < planes.length; i++) {
           const poly = clipToPlane(plan, planes, i);
           if (poly.length < 6) continue;
           const [a, c, d] = planes[i];
           const g = Math.hypot(a, c), nl = Math.hypot(g, 1);
           t.setNormal(-a / nl, 1 / nl, c / nl);
           if (yardSide) paintSlope(middle(poly, 0), middle(poly, 1), -a, -c);
+          if (n && look?.crossSheet) { t.setColor(col.set(look.crossSheet)); t.setFac(ROOF_METAL, seed, 0, 0); }
           const ux = g > 1e-6 ? c / g : 1, uy = g > 1e-6 ? -a / g : 0; // u runs the same way as on the walls: the shader relies on it
           const up = g > 1e-6 ? nl / g : 0;
           const uv = [];
