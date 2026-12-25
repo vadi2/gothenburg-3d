@@ -93,7 +93,7 @@ export function turnedWings(turn, pitch, hips) {
   const end = (w, way, next) => { const [x, y, up] = next.planes.find((p) => (p[0] * w.ax + p[1] * w.ay) * way < 0); return [x, y, up - 0.02]; };
   const ends = wings.map((w, i) => [i < last && end(w, 1, wings[i + 1]), i && end(w, i === last ? 1 : -1, wings[i - 1])].filter(Boolean));
   wings.forEach((w, i) => w.planes.push(...ends[i]));
-  const [first, final] = Array.isArray(hips) ? hips : [hips, hips];
+  const [first, final = first] = [hips].flat();
   for (const [w, tip, hip] of [[wings[0], points[0], first], [wings[last], points[last + 1], final]]) if (hip) w.planes.push(hipEnd(w, rise, tip));
   return wings;
 }

@@ -185,11 +185,11 @@ List `pipeline/grimmered-flats.json`, looks `src/buildings/districts/grimmered-f
 List `pipeline/grimmered-hill.json`, looks `src/buildings/districts/grimmered-hill.js`, ground `pipeline/grimmered_flats_ground.py` and `src/yards/far-yards-hill.js`.
 
 - **Measured:** outlines and eaves, 8.7 to 14.4 m above the ground: three to five storeys. The longest block bends twice and its roof steps where it is cut in two here.
-- **Seen in the aerial photo of 2025:** hipped roofs of orange-red tiles, pointed cross gables on four blocks, round hoods on the eaves of three others (red on the bent one), chimneys, solar panels, balconies, paths, bays and the parking deck.
+- **Seen in the aerial photo of 2025:** hipped roofs of orange-red tiles, pointed cross gables on five blocks, round hoods on the eaves of three others (red on the bent one), chimneys, solar panels, balconies, paths, bays and the parking deck.
   The tiles are lighter in the photo, which is taken in full sun.
 - **A guess:** cream plaster (the photo shows only the edge of the walls), doors, plinths, heights of sheds, which play things stand where. When they were built and by whom was not found.
 - **Simpler than it is:** the north-western end of the block at -4130,5790 is a gable; here it is a hip.
-- **The ground of the game** is 2 to 6 m lower than the survey's in the yards (-4180,5761: 30 for 36 m; -4286,5837: 31 for 36) and 2 to 5 m higher at -4117,5879 (38 for 34) and -4096,5918 (37 for 32). So the floors are set by hand (`floor`, `exact`). The street over the hill, -4138,5690 to -4003,5825, is missing.
+- **The ground of the game** is 2 to 6 m lower than the survey's in the yards (-4180,5761: 30 for 36 m; -4286,5837: 31 for 36) and 2 to 5 m higher at -4117,5879 (38 for 34) and -4096,5918 (37 for 32). So the floors are set by hand (`floor`, `exact`). The street over the hill, -4138,5690 to -4003,5825, is only a strip of asphalt here: it is missing among the streets.
 
 ## Three villas that were wrong
 -3797,3318: a green curved roof with a flat wing on either side and a garage of its own; -3934,3564: a dark roof with a lower, flat part at the back; -3633,3209: orange and pink-red slopes in stepped parts.
