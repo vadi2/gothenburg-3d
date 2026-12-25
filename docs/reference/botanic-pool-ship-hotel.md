@@ -10,10 +10,10 @@ The map has it as 33 m long, **9.8 m wide at the gate and 5.7 m at the far end**
 
 | What | Real | In the game |
 |---|---|---|
-| **Rim** | A **low edge of pale stone**, 20 to 30 cm above the water (a), sunny `#d8c5a0`, with stone paths about 2 m wide (a) level with its top | None: a strip of lawn runs straight into the water (ada963eb) |
-| **Water** | Nearly black, `#0f1406`, still; mirrors bed, steps and trees whole; a few water-lily pads | Dark olive green, mirrors trees and sky, with broad ripples (ada963eb) |
-| **Statue** | A green-grey bronze figure, about 1.2 m (a), standing in the water in the middle of the far end. A naiad by Carl Milles (w, vagabundler.com); make a figure of our own | None |
-| **Behind the far end** | **A steep planted bank with a flight of dark stone steps on each side**, about 3 m wide and 15 to 20 steps (a), thin iron rails. Between them a sloping bed in flowing patches of wine red, lime green and orange | A low bank of lawn with a short flight of pale steps on each side and a clipped hedge between them (43847963) |
+| **Rim** | A **low edge of pale stone**, 20 to 30 cm above the water (a), sunny `#d8c5a0`, with stone paths about 2 m wide (a) level with its top | Done since #1330: a pale stone rim and paths level with it (cef0597e) |
+| **Water** | Nearly black, `#0f1406`, still; mirrors bed, steps and trees whole; a few water-lily pads | Nearly black near the camera, mirrors trees and sky, still with broad ripples (cef0597e) |
+| **Statue** | A green-grey bronze figure, about 1.2 m (a), standing in the water in the middle of the far end. A naiad by Carl Milles (w, vagabundler.com); make a figure of our own | A small figure at the far end, since #1330 (cef0597e) |
+| **Behind the far end** | **A steep planted bank with a flight of dark stone steps on each side**, about 3 m wide and 15 to 20 steps (a), thin iron rails. Between them a sloping bed in flowing patches of wine red, lime green and orange | A low bank of lawn with a short flight of pale steps on each side and a clipped hedge between them (43847963); since #1330 a bed in pale flowers in front (cef0597e) |
 | **Above the steps** | Closed shrubs in layers up the hill: a dark green mass of huge leaves, a wide **Japanese maple**, scarlet in October, blue-green dwarf conifers; at the top tall narrow spruces and, between the crowns, a glass house | Lawn with small round trees; a wood along the top, open in the middle round a plain grey box (43847963) |
 | **Along both sides** | **A wall of upright, egg-shaped trees, hornbeam (a)**, 10 to 12 m high (a), foliage from about knee height, crowns touching; benches in front of them | Since #1257 upright egg-shaped trees of the right look, but wide apart, two on the left and one on the right in this view, bare trunk up to about 2 m (a); benches are there (ada963eb) |
 
