@@ -4,6 +4,7 @@
 // The same is asked of a fixed grid of points, whoever walks by: is the ground where the people feature expects it?
 // Also: some push a pram, or pull a suitcase by the station, whose wheels stand on the ground too. And nobody sits or stands inside a heap of others, as when something without a place puts people at the origin.
 // Whoever sits at a café table has the feet on the ground and a hand by the glass, the glass at the lips for a sip, and they do not all sit alike.
+// A picnic is on grass, not on a playground or a car park in the park.
 // Drivers brake for them. And faces: eyes blink now and then and open again, find what they are to look at, and mouths move in speech only.
 // Build first (npm run build). Usage: node tests/people-feet.mjs [outDir]. Writes people-feet-report.json.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -20,6 +21,7 @@ const ORIGIN = [6, 12], HEAP = 8; // Gustaf Adolfs torg, beside x = z = 0; more 
 const CAFE = [545, 800], SEEDS = 24, REACH = 0.2; // Avenyn; so many ways to sit for each guest; m from the wrist to the glass at most
 const ANKLE = [0.05, 0.16], LEAN = 0.15; // m from the ground to the lower ankle; m between the neck of who leans back most and who leans forward most
 const LIPS = [0.147, 0.165]; // m from the head joint, inside the neck, forwards to the glass at the lips
+const PICNICS = [[-1300, 1900], [-1862, 2690]], RUGS = 40; // Slottsskogen with its playgrounds; asphalt yards between lawns; so many rugs at least for the result to mean something
 const DRIVERS = [423, -100]; // Drottningtorget: cars drive all round it
 const ENOUGH = 20, SLABS = 10; // people measured per place, and on slabs over all places, for the result to mean something
 
@@ -197,6 +199,18 @@ try {
       return { people, slabs, wrong, prams, travellers, near, floating, grid };
     }, { x, z, OFF }) });
   }
+  // Several visits: each time others sit there. What lies under the middle of the rug is asked of the map itself.
+  const picnics = await page.evaluate(async (at) => {
+    const { ctx, land } = window.__game, { landuse } = await ctx.load('landuse'), rugs = new Map();
+    const kinds = ['asphalt', 'gravel', 'court', 'playground', 'plaza', 'flowerbed'], yards = landuse.filter((l) => kinds.includes(l.c));
+    const inside = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > y) !== (r[j + 1] > y) && x < ((r[j] - r[i]) * (y - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; };
+    for (const [x, z] of at) for (let visit = 0; visit < 2; visit++) {
+      for (const [px, pz, frames] of [[0, 2000, 60], [x, z, 200]]) { land(px, pz); for (let i = 0; i < frames; i++) { ctx._update(1 / 30); if (i % 20 === 0) await new Promise((r) => setTimeout(r)); } }
+      for (const g of ctx.crowd.groups) if (g.rug && g.deck === undefined) rugs.set(`${Math.round(g.hx)}, ${Math.round(g.hz)}`, ctx.baysAt?.(g.hx, g.hz) ? 'car park' : yards.find((l) => l.r.reduce((odd, r) => odd !== inside(g.hx * 10, -g.hz * 10, r), false))?.c);
+    }
+    return { rugs: rugs.size, hard: [...rugs].filter(([, kind]) => kind) };
+  }, PICNICS);
+  console.log(`${picnics.rugs} picnics, ${picnics.hard.length} on hard ground`);
   const heap = await page.evaluate(async ([x, z]) => {
     const { ctx, land } = window.__game, squares = new Map();
     land(x, z);
@@ -333,6 +347,8 @@ try {
   }
   if (!places[0].prams) failures.push(`${places[0].name}: nobody pushes a pram`);
   if (!places[1].travellers) failures.push(`${places[1].name}: nobody has a suitcase`);
+  if (picnics.rugs < RUGS) failures.push(`only ${picnics.rugs} picnics to look at`);
+  if (picnics.hard.length) failures.push(`a picnic on hard ground: ${JSON.stringify(picnics.hard.slice(0, 8))}`);
   const floating = places.flatMap((p) => p.floating);
   if (floating.length) failures.push(`prams or suitcases off the ground: [x, z, ground above wheels (m)] ${JSON.stringify(floating.slice(0, 8))}`);
   if (benches.all < 5 || !benches.sitting) failures.push(`only ${benches.all} benches to measure, ${benches.sitting} in use`);

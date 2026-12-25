@@ -177,7 +177,7 @@ export default {
       }
     }
     // Trees are planted after the start; nobody sits down before that.
-    let trunks = null; const hard = new Grid(40); // yards, courts, squares and beds: { rings }
+    let trunks = null, baysKnown = false; const hard = new Grid(40); // yards, courts, squares and beds: { rings }
     const EDGES = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]; // m from the middle of a rug
     const lawnsWaiting = [];
     function* indexTrunks(list) {
@@ -370,7 +370,7 @@ export default {
       for (const g of groups) embody(g);
     }, { standard: true });
     // Every field any mode uses, so that all groups have one shape: many shapes made the step below clearly slower.
-    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, deck: u, pram: u, cases: u,
+    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, lawn: u, deck: u, pram: u, cases: u,
       place: u, waiting: u, idle: u, asked: u, lead: u, way: u, k: u, arrive: u, faces: u, ended: u, pace: u, car: u, rise: u, deckY: u };
     /** Some of those who walk push a pram. Not a matter of rand(), whose order decides where everybody is. */
     function maybePram(g) {
@@ -492,7 +492,7 @@ export default {
         const members = picnic(), rug = members.length > 1 || rand() < 0.4 ? person(0, 0, 0) : null;
         if (rug) Object.assign(rug, { flags: members.length > 1 ? F_RUG | F_BAG : F_RUG, // the bit of the shoulder bag: the basket on the rug
           shirt: packed(pick(RUGS), 0.15), size: 1, girth: members.length > 2 ? 1.15 : 1 });
-        addGroup({ mode: 'sit', x: p[0], z: p[1], hx: p[0], hz: p[1], y: 0.02, up: 0, rug, members });
+        addGroup({ mode: 'sit', lawn: true, x: p[0], z: p[1], hx: p[0], hz: p[1], y: 0.02, up: 0, rug, members });
       } else {
         for (let t = 0; t < 5; t++) {
           const x = it.x + between(-3, 3), z = it.z + between(-3, 3);
@@ -546,6 +546,10 @@ export default {
       active = active.filter((c) => (c.active = Math.hypot(c.x - fx, c.z - fz) < RADIUS + KEEP));
       const kept = [];
       count = 0;
+      if (!baysKnown && ctx.baysAt) { // car parks are laid out after the first people sat down (traffic/parked.js), behind the loading screen
+        baysKnown = true;
+        groups = groups.filter((g) => !(g.lawn && EDGES.some(([i, j]) => ctx.baysAt(g.x + i, g.z + j))));
+      }
       for (const g of groups) if (Math.hypot(g.x - fx, g.z - fz) < RADIUS + KEEP || g.fresh) { kept.push(g); count += g.members.length; }
       groups = kept;
       const cx = Math.floor(fx / CELL), cz = Math.floor(fz / CELL), until = performance.now() + 5;
