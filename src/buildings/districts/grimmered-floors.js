@@ -20,6 +20,7 @@ export function settle(buildings) {
   for (const b of own) {
     const floor = houseAt(FLOORS, b.r[0]);
     b.dips = 1; // the villas stand on slopes
+    if (boxMiddle(b.r[0])[0] < -4500) b.dry = 0.4; // no door where the ground stands higher over its sill than that, m
     if (floor) b.floor = floor[2];
     if (b.rc) b.rc = paler(b.rc, BLUE);
   }
