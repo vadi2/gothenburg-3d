@@ -11,17 +11,19 @@ const flat = (hex) => paint(hex, 0);
 const PIT = flat('#15171a'), KERB = flat('#8d8b84'), STEEL = flat('#8f9290');
 const TIMBER = flat('#b3a084'), BOARD = flat('#cbb393'), RAILING = flat('#a08d72');
 /** `gauge`: m from the middle to a rail; `rail`: how thick; `spine`: [half its width, half its height, how far below the rails, sides]; `tie`: m between two; `every`: m between two
- * supports; `cars`, `gap`: how many in a train, and m from one to the next; `stop`: s in the station. */
+ * supports; `cars`, `gap`: how many in a train, and m from one to the next; `stop`: s in the station, less than a round
+ * divided by the trains, so that the next one finds it empty. */
 const RIDES = {
   wood: { track: TIMBER, tie: 0.9, cars: 5, gap: 3.1, trains: 2, stop: 40 },
-  dive: { track: flat('#d8b47c'), post: flat('#a6bfca'), gauge: 0.72, rail: 0.085, spine: [0.3, 0.42, 0.95, 4], tie: 1.15, every: 13, thick: 0.45, cars: 3, gap: 2.1, trains: 3, stop: 35 },
-  hill: { track: flat('#d9dbd8'), post: flat('#d4d7d4'), gauge: 0.5, rail: 0.065, spine: [0.17, 0.17, 0.5, 6], tie: 0.95, every: 9, thick: 0.2, cars: 11, gap: 1.75, trains: 3, stop: 45 },
-  launch: { track: flat('#7b8c7f'), post: flat('#dde1d3'), gauge: 0.55, rail: 0.075, spine: [0.2, 0.2, 0.85, 6], tie: 1.05, every: 10, thick: 0.3, cars: 5, gap: 2.7, trains: 3, stop: 45 },
+  dive: { track: flat('#d8b47c'), post: flat('#a6bfca'), gauge: 0.72, rail: 0.085, spine: [0.3, 0.42, 0.95, 4], tie: 1.15, every: 13, thick: 0.45, cars: 3, gap: 2.1, trains: 3, stop: 20 },
+  hill: { track: flat('#d9dbd8'), post: flat('#d4d7d4'), gauge: 0.5, rail: 0.065, spine: [0.17, 0.17, 0.5, 6], tie: 0.95, every: 9, thick: 0.2, cars: 11, gap: 1.75, trains: 3, stop: 30 },
+  launch: { track: flat('#7b8c7f'), post: flat('#dde1d3'), gauge: 0.55, rail: 0.075, spine: [0.2, 0.2, 0.85, 6], tie: 1.05, every: 10, thick: 0.3, cars: 5, gap: 2.7, trains: 3, stop: 24 },
 };
 const PITS = [[1621.4, 1544, 5.6, 14], [1621.2, 1512.5, 5.6, 14]]; // x, z, width, length: where the track that falls goes under the ground and comes out again
 const STATIONS = [[1755, 1541]]; // the house of the wooden one
 const SEE_TIES = 220, SEE_FINE = 420, SEE_TRAINS = 600; // m
 const WIDE = { footway: 1.7, pedestrian: 2.6, steps: 1.7, service: 2.2, cycleway: 2 }; // m: half of a path, with room for the elbows
+const ROLL = 0.8; // m/s: a waiting train on its way to the platform
 const CLEAR = 1.7, TALL = 2.6; // m beside and above a track that a train needs
 
 /** The track as a ring: at(s) puts the place and the three directions into `out`. */
@@ -280,9 +282,11 @@ function runTrains(ctx, kit, mat, group, { name, look, track }) {
   const stand = (n) => metres - n * (long + 1.5);
   const open = () => !ctx.sky || parkOpen(ctx.sky);
   let clock = 0, waiting = []; // trains that have come in after closing time, the first at the platform
+  const rest = []; // m along the track where those stand
   const own = (i) => (clock + (i * round) / trains) % round;
-  if (!open()) waiting = Array.from({ length: trains }, (_, i) => i);
-  for (let i = 0; i < trains; i++) place(i, waiting.length ? stand(i) : where(own(i)));
+  if (!open()) waiting = Array.from({ length: trains }, (_, i) => (trains - i) % trains); // in the order in which they leave
+  waiting.forEach((i, k) => { rest[i] = stand(k); });
+  for (let i = 0; i < trains; i++) place(i, rest[i] ?? where(own(i)));
   let shut = waiting.length > 0;
   const update = (dt) => {
     const closed = !open();
@@ -296,11 +300,14 @@ function runTrains(ctx, kit, mat, group, { name, look, track }) {
     for (let i = 0; i < trains; i++) {
       const now = own(i), row = waiting.indexOf(i);
       if (row >= 0) {
-        if (closed || !(now < before[i])) continue;
-        waiting.splice(row, 1); waiting.forEach((n, k) => place(n, stand(k)));
+        if (closed || !(now < before[i])) { // roll up behind the one that has left
+          rest[i] = Math.min(stand(row), rest[i] + ROLL * dt); place(i, rest[i]);
+          continue;
+        }
+        waiting.splice(row, 1);
       } else if (closed) {
         const end = stand(waiting.length);
-        if (now < before[i] || where(now) >= end) { place(i, end); waiting.push(i); continue; }
+        if (now < before[i] || where(now) >= end) { rest[i] = end; place(i, end); waiting.push(i); continue; }
       }
       place(i, where(now));
     }
