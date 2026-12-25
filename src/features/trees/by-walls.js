@@ -7,14 +7,17 @@ const TOUCH = 0.3;             // m that leaves may reach past the face of a wal
 const FLATTEST = 0.55, SMALLEST = 0.68, SLIMMEST = 0.55; // the last: of a tree as wide as it grows by itself
 const THINNEST = 0.26;         // of its width, a row that is clipped
 const LOW = 30;                // dm: the crown is above a shed
+const STEM = 0.5;              // m: a stem nearer to a wall than this stands in it
 
-/** Generator: pauses often. Turns and trims trees where walls are near; data: the buildings of the map. Returns how many. */
-export function* trimByWalls(trees, data) {
+/** Generator: pauses often. Turns and trims trees where walls are near, and takes out those that stand in one, but not those with a depth of their own (clipped and shaped ones); data: the buildings of the map,
+ * models: those built by hand, whose height on the map says little. Returns how many it trimmed. */
+export function* trimByWalls(trees, data, models = []) {
   const walls = new Grid(16), far = 9;
+  const own = new Set(models), inWall = new Set();
   let n = 0, trimmed = 0;
-  for (const b of data) {
+  for (const b of [...data, ...models]) {
     if (!(++n % 1000)) yield;
-    if (b.h < LOW || b.open || !b.r?.[0]) continue;
+    if ((b.h < LOW && !own.has(b)) || b.open || !b.r?.[0]) continue;
     for (const p of b.r) for (let i = 0, k = p.length - 2; i < p.length; k = i, i += 2) {
       const ax = p[k] / 10, az = -p[k + 1] / 10, bx = p[i] / 10, bz = -p[i + 1] / 10;
       if (ax !== bx || az !== bz) walls.insert([ax, az, bx, bz], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
@@ -37,15 +40,17 @@ export function* trimByWalls(trees, data) {
       if (d < reach * t.deep - TOUCH) { t.deep = Math.max(THINNEST, (d + TOUCH) / reach); trimmed++; }
       continue;
     }
-    let d = room, nx = 0, nz = 0;
-    const near = walls.near(t.x, t.z, Math.min(reach, far)), ways = [];
+    let d = room, nx = 0, nz = 0, nearest = Infinity; // the last: also of a tree too small to reach the wall
+    const near = walls.near(t.x, t.z, Math.max(STEM, Math.min(reach, far))), ways = [];
     for (const [ax, az, bx, bz] of near) {
       const dx = bx - ax, dz = bz - az, f = Math.max(0, Math.min(1, ((t.x - ax) * dx + (t.z - az) * dz) / (dx * dx + dz * dz)));
       const x = ax + f * dx - t.x, z = az + f * dz - t.z, l = Math.hypot(x, z);
-      if (l >= room || l < 0.05) continue;
+      nearest = Math.min(nearest, l);
+      if (l >= room || l < STEM) continue;
       ways.push(x, z, l);
       if (l < d) { d = l; nx = x / l; nz = z / l; }
     }
+    if (nearest < STEM) { inWall.add(t); continue; }
     if (!ways.length) continue;
     trimmed++;
     const slimmest = Math.min(1, SLIMMEST / t.wide); // how wide a crown is depends on its neighbours already
@@ -56,11 +61,14 @@ export function* trimByWalls(trees, data) {
       if (along > 0.6 * ways[i + 2]) side = Math.min(side, (ways[i + 2] + TOUCH) / reach);
     }
     const flat = (d + TOUCH) / reach, size = Math.max(SMALLEST, Math.min(1, flat / FLATTEST / Math.max(slimmest, Math.min(1, side)), side / slimmest));
-    const slim = Math.max(slimmest, Math.min(1, side / size, t.wide > 1 ? Math.max(1 / t.wide, flat / FLATTEST / size) : 1));
+    const slim = Math.max(slimmest, Math.min(1, side / size, flat / FLATTEST / size));
     t.s *= size;
     t.wide *= slim;
     t.flat = Math.max(FLATTEST, Math.min(1, flat / size / slim)); // of its width, towards the wall
     t.a = Math.atan2(nx, nz) + (t.a > Math.PI ? Math.PI : 0);
   }
+  let kept = 0;
+  for (const t of trees) if (!inWall.has(t)) trees[kept++] = t;
+  trees.length = kept;
   return trimmed;
 }
