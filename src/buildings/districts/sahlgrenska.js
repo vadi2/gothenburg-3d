@@ -4,7 +4,8 @@
 import { LAMELLA, MODERN } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 
-const RED = '#8f5d4c', GREEN = '#7aa694', GREENS = [GREEN, '#80ab9a', '#739e8c'], WHITE = '#dadcda', DARK = '#565a5c', ORANGE = '#c58a6b';
+export const GREEN = '#7aa694';
+const RED = '#8f5d4c', GREENS = [GREEN, '#80ab9a', '#739e8c'], WHITE = '#dadcda', DARK = '#565a5c', ORANGE = '#c58a6b';
 const brick = (more, wall = RED) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, sober: 2, ...more });
 const flat = (deck, cap = '#c9cbc8', more) => ({ roof: 'flat', deck: [deck].flat(), cap, board: 0.4, ...more });
 const ridged = (more) => ({ roof: 'hipped', wings: 1, eaves: 0.35, ...more });
@@ -48,7 +49,7 @@ export const LOOKS = {
   // The new blocks: white roofs, wide windows.
   shNew: brick(flat(WHITE, '#b9bcba', { fresh: 1 })),
   shDark: brick(flat(DARK, '#4b4f51')),
-  // The nurses' home of 1932, bent, under red tiles with dormers; the old pavilion under red sheet.
+  // The nurses' home of 1932, bent, under red tiles with dormers.
   shNurses: brick({ dormers: 1, roof: 'hipped', tiles: 1, pitch: 0.75, eaves: 0.35, felt: '#a96b55' }),
   // North of the street: the northern house of the institute for the disabled, under steep tiles.
   shTiled: brick(ridged({ pitch: 0.8, felt: ORANGE })),
@@ -61,7 +62,7 @@ export const LOOKS = {
   // The dental school: bands of windows in brownish walls, pale roofs round low dark ones.
   // One storey and more below its wings, felted dark, twelve lanterns in three rows.
   shDentalMiddle: { style: MODERN, walls: ['#a08a80'], seed: 80, ...flat('#4d5358', '#6a7176', { tower: lanterns }) },
-  shDental: { style: MODERN, walls: ['#a08a80'], seed: 80, ...flat('#909b9c', '#a7abad') },
+  shDental: { style: MODERN, walls: ['#a08a80'], seed: 80, ...flat('#818f8d', '#9aa3a2') },
   shKiosk: brick({ roof: 'hipped', pitch: 0.35, eaves: 0.6, sheet: GREEN }),
   shBridge: { style: MODERN, walls: ['#aeb6ba'], seed: 60, ...flat('#7a8286') },
 };

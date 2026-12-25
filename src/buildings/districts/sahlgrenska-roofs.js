@@ -1,16 +1,18 @@
 // Roofs of the hospital and round it that stand out from the air, read off the city's aerial photo of 2025: dormers, turrets, sunk decks with machines, and the many levels
 // between the wings of the cancer clinic. The other houses there: sahlgrenska.js. docs/reference/sahlgrenska.md.
 import { LAMELLA } from '../styles.js';
+import { GREEN as COPPER } from './sahlgrenska.js';
 import { keepDecks, settleHouses } from './settle.js';
 
-const RED = '#8f5d4c', COPPER = '#7aa694', PALE = '#789d8d', OLIVE = '#6a6d63', GREY = '#5d676e', DARK = '#565a5c';
+const RED = '#8f5d4c', PALE = '#789d8d', OLIVE = '#6a6d63', GREY = '#5d676e', DARK = '#565a5c';
 const brick = (more, wall = RED) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, sober: 2, eaves: 0.35, ...more });
+const SLATE = '#5a6a77', WARD = brick({ roof: 'hipped', wings: 1, pitch: 0.75, sheet: SLATE });
 /** A block that stands on a roof: its corners on the map (x east, z south), its height over the ground of the house, wall and roof. */
-const step = (corners, h, wall, deck, cap = deck) => ({ ring: corners.flatMap(([x, z]) => [x, -z]), h, wall, cap, deck });
+const step = (corners, h, wall, deck, cap = deck) => ({ ring: corners.flatMap(([x, z]) => [x, -z]), h, wall, gable: wall, blind: 1, noPlant: 1, cap, deck });
 
 export const LOOKS = {
   // Two rows of white dormers over the street and the yard.
-  jkTiled: brick({ roof: 'gabled', pitch: 0.8, felt: '#c58a6b', dormers: { col: '#cfccc2', every: 5.6 } }),
+  jkTiled: brick({ roof: 'gabled', pitch: 0.8, steep: 1, felt: '#c58a6b', dormers: { col: '#cfccc2', every: 5.6 } }),
   jkYard: brick({ roof: 'flat', deck: ['#6f7168'], cap: '#6b6d64', board: 0.4, noPlant: 1, tower: [
     step([[-238, 2637.5], [-230.2, 2644], [-236.3, 2653], [-244.5, 2647.5]], 3, OLIVE, OLIVE),
     step([[-244.5, 2647.5], [-236.3, 2653], [-240.5, 2660], [-249, 2653.5]], 3.1, PALE, PALE),
@@ -26,14 +28,16 @@ export const LOOKS = {
   shRow: brick({ roof: 'gabled', pitch: 0.7, felt: '#a37560', dormers: { col: '#8a6a5a', every: 4.4 } }),
   // The institute's southern house.
   shBrown: brick({ roof: 'hipped', pitch: 0.8, felt: '#9c7461' }),
-  // Two decks with machines in the copper of the laboratory.
-  shLab: brick({ roof: 'hipped', pitch: 0.28, sheet: COPPER, grounded: 2, tower: [
-    step([[-479.2, 2570.6], [-475.2, 2571.5], [-476.8, 2581], [-480.9, 2580.1]], 18.3, COPPER, '#8b9295', COPPER),
-    step([[-471, 2571.2], [-467, 2572.1], [-469, 2582.8], [-473, 2581.9]], 18.3, COPPER, '#8b9295', COPPER),
+  // Two decks sunk in the copper of the laboratory, a grey machine on each.
+  shLab: brick({ roof: 'hipped', pitch: 0.28, sheet: COPPER, tower: [
+    step([[-479.2, 2570.6], [-475.2, 2571.5], [-476.8, 2581], [-480.9, 2580.1]], 19.3, COPPER, '#8b9295'),
+    step([[-478.2, 2572.3], [-476.6, 2572.7], [-477.8, 2579.2], [-479.4, 2578.8]], 20.1, '#a3a8aa', '#8b9295'),
+    step([[-471, 2571.2], [-467, 2572.1], [-469, 2582.8], [-473, 2581.9]], 19.3, COPPER, '#8b9295'),
+    step([[-470, 2573], [-468.4, 2573.4], [-469.8, 2580.4], [-471.4, 2580]], 20.1, '#a3a8aa', '#8b9295'),
   ] }),
-  // The home of 1903: blue-grey sheet, two turrets to the road. The house by its corner, and the two long ones to the north, under paler sheet.
-  shWardTurrets: brick({ roof: 'hipped', wings: 1, pitch: 0.75, sheet: '#5a6a77', towers: [[-643.2, -2471.3, 1.7, 'swept', 0.8, 0], [-631.4, -2485.7, 1.7, 'swept', 0.8, 0]] }),
-  shWard: brick({ roof: 'hipped', wings: 1, pitch: 0.75, sheet: '#5a6a77' }),
+  // The home of 1903: blue-grey sheet, two turrets to the road, which start below the ground of the house because the slope falls there. The house by its corner under paler sheet, and the two long ones to the north.
+  shWard: WARD,
+  shWardTurrets: { ...WARD, cap: SLATE, towers: [[-643.2, -2471.3, 1.7, 'swept', 0.8, -0.75], [-631.4, -2485.7, 1.7, 'swept', 0.8, -0.75]] },
   shWardPale: brick({ roof: 'hipped', wings: 1, pitch: 0.3, sheet: '#8b9899' }),
   shPaleSheet: { style: LAMELLA, walls: ['#cfc9bb'], roof: 'gabled', wings: 1, pitch: 0.12, eaves: 0.35, sheet: '#93a19f', plain: 1, sober: 2, grounded: 2 },
   // The old pavilion on the hill: red sheet.
@@ -47,14 +51,11 @@ const HOUSES = [
   [-608, 2454, 'shPaleSheet'], [-569, 2446, 'shPaleSheet'], [-609, 2405, 'shPaleSheet'], [-554, 2725, 'shRedSheet'], [-538, 2731, 'shRedSheet'], [-570, 2729, 'shRedSheet'],
 ];
 
-/** Dormers to the yard of the institute's southern house, in the words of gables.js. */
-const YARD = { shBrown: 'W u@-14.5:1.1 u@-10.9:1.1 u@3.5:1.1 u@6.5:1.1' };
-
 /** Sets the look of the houses above. Returns how many were found. */
 export function settle(buildings) {
   const n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
-    if (YARD[b.look]) b.gables = YARD[b.look];
+    if (b.look === 'shBrown') b.gables = 'W u@-14.5:1.1 u@-10.9:1.1 u@3.5:1.1 u@6.5:1.1'; // dormers to the yard
     if (/^shWard/.test(b.look)) b.c = 'hospital'; // a home for the old: its dining room is no shop on the street
   }
   keepDecks(buildings, LOOKS);

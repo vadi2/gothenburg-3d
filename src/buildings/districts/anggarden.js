@@ -78,7 +78,9 @@ export const LOOKS = {
   uniPassage: brick('#a08d72', { roof: 'gabled', sheet: '#a5624f', pitch: 0.3 }),
   uniGlass: { style: MODERN, walls: ['#a9b9bd'], ...flat('#cfd9da', '#e4e7e6') },
   uniLift: { style: MODERN, walls: ['#8d979b'], ...flat('#66727b', '#6c777c') },
-  uniCrown: render(['#cfc6b2'], flat('#4e5357')),
+  uniCrown: render(['#cfc6b2'], flat('#4e5357', { noPlant: 1, tower: [ // two white rooms with machines on the roof of Zoologen
+    { ring: [-424.6, -2087, -413.6, -2099, -418.4, -2103.2, -429.4, -2091.2], h: 21.6, wall: '#d9dad5', gable: '#d9dad5', blind: 1, noPlant: 1, cap: '#dfe0db', deck: '#cfd0c8' },
+    { ring: [-436.4, -2075.8, -433.2, -2079.2, -436.3, -2082.6, -439.8, -2079], h: 20.6, wall: '#d9dad5', gable: '#d9dad5', blind: 1, noPlant: 1, cap: '#dfe0db', deck: '#cfd0c8' }] })),
   uniYellow: brick(YELLOW, flat('#545f67', '#8b9599')),
   uniRed: brick(BRICK, flat('#4f585e', '#7a848b')),
   uniWhite: render(['#dedcd5'], flat('#505b63')), uniPale: render(['#dedcd5'], flat('#c3c9ca')), uniMossy: render(['#dedcd5'], flat('#4e4531')),
