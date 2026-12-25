@@ -143,8 +143,9 @@ function layOut(way, half, T, middle, step, steep) {
     if (T[b] >= T[a]) for (const [i, j, y] of climb(T.subarray(a, b + 1), step)) out.push({ s0: (a + i) * step, s1: (a + j) * step, y });
     else for (const [i, j, y] of climb(T.slice(a, b + 1).reverse(), step).reverse()) out.push({ s0: (b - j) * step, s1: (b - i) * step, y });
   }
-  // Where two of them meet, no sill of a finger's height.
-  for (let k = out.length - 1; k > 0; k--) if (Math.abs(out[k].y - out[k - 1].y) < 0.04) { out[k - 1].s1 = out[k].s1; out[k - 1].y = Math.max(out[k].y, out[k - 1].y); out.splice(k, 1); }
+  // Where two of them meet, no sill of a finger's height and no tread too short for a foot.
+  const sliver = (k) => k < out.length - 1 && out[k].s1 - out[k].s0 < 0.2;
+  for (let k = out.length - 1; k > 0; k--) if (sliver(k) || Math.abs(out[k].y - out[k - 1].y) < 0.04) { out[k - 1].s1 = out[k].s1; out[k - 1].y = Math.max(out[k].y, out[k - 1].y); out.splice(k, 1); }
   return out;
 }
 

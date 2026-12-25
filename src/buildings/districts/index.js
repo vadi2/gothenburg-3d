@@ -87,6 +87,7 @@ import * as karralund from './karralund.js';
 import * as parkgatan from './parkgatan.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
+import * as rosendal from './rosendal.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
@@ -123,6 +124,7 @@ const DISTRICTS = [
   eklandagatan,
   eriksberg,
   eriksbergDocks,
+  torpa, // before Gamlestaden, which also has a look for two of its houses
   danaplatsen,
   kubhusen,
   oddHouses,
@@ -187,6 +189,7 @@ const DISTRICTS = [
   parkgatan,
   molndal,
   ringon,
+  rosendal,
   sandarna,
   skarPairs, // only turns ridges
   skarSouth,
@@ -197,7 +200,6 @@ const DISTRICTS = [
   skeppsbron,
   stigberget,
   toltorp,
-  torpa,
   valhalla,
   parks,
   wieselgren,
