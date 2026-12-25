@@ -28,7 +28,7 @@ Photo [lindholmen-hotel], summer. The *Game* notes still held on 68a64dd1 (Stand
 - **The narrow end leans out** towards the water, so that the top corner is a sharp point, and the roof slopes down away from it. A clear glass railing on top. *Game*: upright, flat.
 - **Under that end the house stands on concrete legs** over an open, dark ground floor. *Game*: goes straight down to the ground.
 - Left of it (14829): **boxes of silvery glass** hang out over two clear glass floors. Right of it a white house with separate windows, white bays and balconies.
-- **The shore changes at the hotel**: left a quay with a low wooden landing, right **stones, reeds and bushes** and one big round tree. *Game*: a stone quay all along with a row of trees.
+- **The shore changes at the hotel**: left a quay with a low wooden landing, right **stones, reeds and bushes** and one big round tree. *Game*: a stone quay all along with a row of trees. **Out of date:** the aerial photo of 2025 shows a straight quay here and planks at the dock's north end; the stones are on the one of 2023.
 - Near side: a deck of **grey weathered planks**, round timber posts with pale tops, about 0.6 m high (a).
 
 ## Oceanen by Stigbergstorget, house 14841, from -1984,948 facing yaw 165
