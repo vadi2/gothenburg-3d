@@ -2,8 +2,8 @@
 // Read off the city's aerial photo of 2025, where a strip of wall shows beside most roofs, and off photos in a thesis of 2022;
 // see docs/reference/kalleback.md, also for what is a guess.
 import { LAMELLA, LANDSHOVDING, WOOD } from '../styles.js';
-import { TOPS } from './kalleback-tops.js';
-import { settleHouses } from './settle.js';
+import { MINT, TOPS } from './kalleback-tops.js';
+import { keepDecks, settleHouses } from './settle.js';
 
 const WHITE = '#dfe0db', GOLD = '#a09371', ZINC = '#464b4e', CONCRETE = '#a19f99', COPPER = '#9cc3b4', TAR = '#4f5558';
 const SOUTH = [0, -1], WEST = [-1, 0];
@@ -12,6 +12,8 @@ const plaster = (walls, more) => ({ style: LAMELLA, walls, tiles: 1, roof: 'gabl
 const slab = (wall, rail, more) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'flat', balcony: { cols: [rail], every: 1, from: 0, wide: 1, min: 6, max: 9, to: SOUTH }, ...more });
 /** The same balconies where the map draws the wall straight. */
 const even = (rail) => ({ cols: [rail], every: 1, from: 0, pairs: 20, wide: 1, min: 20, to: SOUTH });
+/** The long house in three parts: white balconies at these parts of its south front. */
+const long = (at) => plaster(['#e0dccf'], { roof: 'hipped', balcony: { cols: [WHITE], every: 1, from: 0, wide: 1, at, to: SOUTH } });
 const tower = (wall, more) => ({ style: LAMELLA, walls: [wall], roof: 'flat', ...more });
 const brick = (more) => ({ style: LAMELLA, walls: ['#8b5f50'], brick: 1, roof: 'gabled', pitch: 0.3, balcony: { cols: ['#c9c7c0'], every: 4, to: WEST }, ...more });
 /** Kallebäcks Terrasser: windows of today, a ground floor of its own, roofs of dark sheet. */
@@ -31,9 +33,9 @@ export const LOOKS = {
   kalSlabMiddle: pale,
   kalSlabSouth: pale,
   kalSlabEven: { ...pale, balcony: even(GLAZED) },
-  kalGreenRoof: slab('#b09a78', WHITE, { felt: '#b5d3c0', balcony: even(WHITE) }),
-  kalGreenRoofJogs: slab('#b09a78', WHITE, { felt: '#b5d3c0' }),
-  kalGreenRoofRed: slab('#b09a78', '#a8695c', { felt: '#b5d3c0', balcony: even('#a8695c') }),
+  kalGreenRoof: slab('#b09a78', WHITE, { deck: [MINT], cap: MINT, balcony: even(WHITE) }),
+  kalGreenRoofJogs: slab('#b09a78', WHITE, { deck: [MINT], cap: MINT }),
+  kalGreenRoofRed: slab('#b09a78', '#a8695c', { deck: [MINT], cap: MINT, balcony: even('#a8695c') }),
   kalStudents: { style: LAMELLA, walls: ['#d6d2c6'], roof: 'flat', cap: '#c9cbc8', plain: 1 },
   kalRedTower: redTower,
   kalRedTowerNorth: redTower,
@@ -42,7 +44,8 @@ export const LOOKS = {
   kalCopperTower: { ...cream, cap: COPPER, board: 0.5 },
   kalStriped: tower('#a06f5e', { felt: TAR, cap: '#8f969a', hues: { cols: ['#a06f5e', '#c5c9ca'], every: 5 }, balcony: { cols: [WHITE], every: 4, to: WEST, both: 1 } }),
   kalGreyTower: tower('#bcc3c7', { felt: TAR, cap: '#8f969a', balcony: { cols: [WHITE], every: 4, to: WEST, both: 1 } }),
-  kalLongHouse: plaster(['#e0dccf'], { roof: 'hipped' }),
+  kalLongHouse: long([0.125, 0.365, 0.63, 0.885]),
+  kalLongWing: long([0.22, 0.78]),
   kalLow: { style: LAMELLA, walls: ['#d6cbb0'], brick: 1, roof: 'gabled', pitch: 0.13, sheet: '#565c61', balcony: { cols: [WHITE], every: 4, to: WEST } },
   kalLowTiled: plaster(['#ddd5c3'], { pitch: 0.35 }),
   kalBrick: brick(),
@@ -105,7 +108,8 @@ const HOUSES = {
   kalGreyTower: [[2711, 2630], [2745, 2668]],
   // cut into halves and thirds in pipeline/blocks/kalleback_slabs.py
   kalLow: [[2774.2, 2834.3], [2767.8, 2789], [2816.8, 2828.2], [2805.5, 2784.3], [2855.5, 2819.7], [2841.1, 2776.4], [2893.9, 2809.1], [2876.6, 2767.2], [2930.8, 2795], [2910.6, 2754.2]],
-  kalLongHouse: [[2433.6, 2270.7], [2458.3, 2266.2], [2484.1, 2267.6]],
+  kalLongHouse: [[2458.3, 2266.2]],
+  kalLongWing: [[2433.6, 2270.7], [2484.1, 2267.6]],
   kalLowTiled: [[2742, 2850]],
   kalBrick: [[2827, 2950], [2929, 2979], [2964, 2986], [2861, 2961], [2928, 3074], [2959, 3098], [2991, 3010]],
   kalBrickRed: [[2896, 2969]],
@@ -142,4 +146,8 @@ const HOUSES = {
 for (const look in TOPS) LOOKS[look] = { noPlant: 1, cap: LOOKS[look].walls[0], ...LOOKS[look], tower: TOPS[look].tower };
 const ALL = Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => (TOPS[look] ? [x, z, look, TOPS[look].h, 1] : [x, z, look])));
 
-export const settle = (buildings) => settleHouses(buildings, ALL, LOOKS);
+export function settle(buildings) {
+  const count = settleHouses(buildings, ALL, LOOKS);
+  keepDecks(buildings, LOOKS, /^kalGreenRoof/);
+  return count;
+}
