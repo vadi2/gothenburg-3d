@@ -28,6 +28,8 @@ const WOOD = 1;                        // as in KINDS of the pipeline
 const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#4b5f6c', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
 const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables
+const REAL = { x: 4640, z0: -1910, z1: 200 }; // m: from the eastern edge up to here roads.json has the real streets, see pipeline/beyond_edge_streets.py ...
+const HIGHWAYS = 2, RAMP = 5;          // ... but for the first two places in STREETS and their ramps
 const STREET_STEP = 12;                // m between two points of a street, so that it follows the ground
 const WALLS = [
   ['#e6e0d2', '#ddd0a8', '#8a3a2c', '#d8d4cb', '#a9aeac', '#7b3327', '#cbb98a', '#efece4', '#6f7c83'],  // villas
@@ -73,7 +75,7 @@ async function build(ctx, { add, pause: rest }) {
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
-  const streets = await streetGeometries(THREE, data, (x, z) => (inGrid(x, z) ? inner : ring), out, pause);
+  const streets = await streetGeometries(THREE, data, (x, z) => (inGrid(x, z) ? inner : ring), out, pause, east);
 
   const group = new THREE.Group();
   group.name = 'outskirts';
@@ -219,18 +221,39 @@ function drawnHeight({ cols, rows, cell, x0, z0, h }, x, z) {
     fu > fv ? a + (b - a) * fu + (e - b) * fv : a + (e - d) * fu + (d - a) * fv);
 }
 
+/** The parts of a line, whose points are close together, that lie outside REAL. */
+function besideReal(line, east) {
+  const real = ([x, z]) => x >= east && x <= REAL.x && z >= REAL.z0 && z <= REAL.z1;
+  const parts = [[]];
+  line.forEach((p, i) => {
+    const q = line[i - 1];
+    if (q && real(p) !== real(q)) {
+      let a = q, b = p; // halve the step until it is known where the line crosses the rim
+      for (let k = 0; k < 8; k++) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (real(m) === real(q)) a = m; else b = m; }
+      parts.at(-1).push(real(q) ? b : a);
+      if (real(p)) parts.push([]);
+    }
+    if (!real(p)) parts.at(-1).push(p);
+  });
+  return parts;
+}
+
 /** Streets as ribbons on the ground and hedges as strips with two sides and a top, one geometry of each per eighth of the land around.
  * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed). */
-async function streetGeometries(THREE, { way, streets, widths, unit, x0, z0 }, gridAt, out, pause) {
-  const parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0];
+async function streetGeometries(THREE, { way, streets, widths, unit, x0, z0 }, gridAt, out, pause, east) {
+  const parts = Array.from({ length: 16 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [];
   for (let s = 0, first = 0; s < streets; first += way.count[s++]) {
-    const kind = way.kind[s] & 15, half = widths[kind] / 2, bridge = way.kind[s] & 16, line = [];
+    const kind = way.kind[s] & 15, line = [];
     for (let i = first; i < first + way.count[s]; i++) {
       const x = x0 + way.x[i] * unit, z = z0 + way.z[i] * unit, [px, pz] = line.at(-1) ?? [x, z], n = Math.ceil(Math.hypot(x - px, z - pz) / STREET_STEP);
       if (!line.length) line.push([x, z]);
       for (let k = 1; k <= n; k++) line.push([px + (x - px) * k / n, pz + (z - pz) * k / n]);
     }
-    if (line.length < 2) continue;
+    const kept = kind >= HEDGE || kind < HIGHWAYS || kind === RAMP ? [line] : besideReal(line, east);
+    for (const part of kept) if (part.length > 1) runs.push([s, part]);
+  }
+  for (const [n, [s, line]] of runs.entries()) {
+    const kind = way.kind[s] & 15, half = widths[kind] / 2, bridge = way.kind[s] & 16;
     const { pos, nor, lane, idx } = parts[Math.floor((Math.atan2(line[0][1], line[0][0]) / Math.PI + 1) * 4) % 8 + (kind === HEDGE ? 8 : 0)], last = line.length - 1;
     const level = ([x, z]) => drawnHeight(gridAt(x, z), x, z), from = level(line[0]), to = level(line[last]);
     line.forEach(([x, z], i) => {
@@ -258,7 +281,7 @@ async function streetGeometries(THREE, { way, streets, widths, unit, x0, z0 }, g
       }
       if (i) idx.push(k - 2, k - 1, k, k, k - 1, k + 1);
     });
-    if (s % 60 === 59) await pause();
+    if (n % 60 === 59) await pause();
   }
   return parts.map(({ pos, nor, lane, idx }, i) => {
     const g = new THREE.BufferGeometry();
