@@ -62,3 +62,4 @@ Sources and words as in [overas.md](overas.md): the city museum's book, "Moderna
 Gardens and the ground: see [overas.md](overas.md).
 
 **Not done:** the relief at the door of the school; in the new quarter the glass round the balconies of the two dark blocks.
+- **Ground floors** (`pipeline/house_floors.py`, area `karralund`): 20 houses and parts of houses stood 0.6 to 1.7 m too low in their slopes, up to their windows, because the game's ground has one height every 16 m. **Measured:** the city's eaves less the height of the walls; never above the ground on the high side.

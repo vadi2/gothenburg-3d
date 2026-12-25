@@ -2,6 +2,7 @@
 // school, Broströmsgården, the farm of Stora Torp, and the new quarter of brick south of Bö. After the city museum's book and the city's aerial photo of
 // 2025, where a strip of wall shows beside most roofs; see docs/reference/karralund.md, also for what is a guess.
 import { INDUSTRY, LAMELLA, PLAIN, STONE, WOOD } from '../styles.js';
+import FLOORS from './floors-karralund.js';
 import { houseAt, settleHouses } from './settle.js';
 import { NEW_ROOFS } from './karralund-roofs.js';
 import { STACKS, topsOf } from './karralund-stacks.js';
@@ -595,7 +596,8 @@ export function settle(buildings) {
   for (const b of buildings) {
     if (!b.look?.startsWith('ka')) continue;
     if (/^kaTorp./.test(b.look)) b.c = 'office'; // the map gives no kind, and the yard of a block of flats would come to it
-    const stacks = houseAt(STACKS, b.r[0]), doors = houseAt(DOORS, b.r[0]);
+    const stacks = houseAt(STACKS, b.r[0]), doors = houseAt(DOORS, b.r[0]), floor = houseAt(FLOORS, b.r[0]);
+    if (floor) b.floor = floor[2]; // or it would sink into the slope
     if (stacks) b.tops = topsOf(stacks[2]);
     if (doors) b.doors = doors[2];
     if (/^ka(ThreeRoofs|Round)/.test(b.look)) b.panes = ''; // no roof windows on the photo
