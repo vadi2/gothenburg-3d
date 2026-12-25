@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import FLOORS_NORTH from '../src/buildings/districts/floors-grimmered.js';
 import FLOORS_SOUTH from '../src/buildings/districts/floors-grimmered-south.js';
 import FLOORS_WEST from '../src/buildings/districts/floors-grimmered-west.js';
+import FLOORS_MOLNDAL from '../src/buildings/districts/floors-molndal.js';
 import FLOORS_GULDHEDEN from '../src/buildings/districts/floors-guldheden.js';
 import FLOORS_NORRA from '../src/buildings/districts/floors-norra-guldheden.js';
 import { boxMiddle, houseAt } from '../src/buildings/districts/settle.js';
@@ -24,8 +25,8 @@ import { PANELS as SKAR } from '../src/buildings/districts/skar-panels.js';
 import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
-const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN, ...BRUNNSBO];
-const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA];
+const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
+const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL];
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js');
@@ -58,6 +59,7 @@ check(t.nv === 4 && t.ni === 6 && corners.every(([x, y], i) => near(p[i * 3], x)
 check(n[1] > 0 && n[2] > 0 && n[0] === 0, 'and turned up and to the south, as its slope is');
 check(solarFields(HOUSE, '-3:3,-3:-1', { kind: 'flat' }).length === 0, 'none on a flat roof');
 
+PANELS.push(...BRUNNSBO);
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
 settleHeights({ stats: {} }, buildings); // with all that the districts set
 const found = buildings.filter((b) => b.solar), at = (b) => boxMiddle(b.r[0]).map(Math.round).join();

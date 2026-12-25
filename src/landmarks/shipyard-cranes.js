@@ -5,14 +5,14 @@
 
 /** Rail direction `rail`, and which way the jib points from there (`slew`), both in radians counter-clockwise. */
 export const YARD_CRANES = [
-  { name: 'Kran 10', e: -801, n: 146.8, rail: 1.228, slew: -2.5, kind: 'hensen', luff: 1.22, jib: '#b0623c', legs: '#84443a' },
+  { name: 'Kran 10', e: -801, n: 146.8, rail: 1.228, slew: -2.5, kind: 'hensen', luff: 1.22, jib: '#b8704a', legs: '#84443a' },
   { name: 'Kran 11', e: -861.4, n: -30, rail: 1.228, slew: 2.75, kind: 'hensen', luff: 1.29, jib: '#c98468', legs: '#8a4240' },
   { name: 'Kran 42', e: -994.5, n: -37.5, rail: 1.201, slew: 0.45, kind: 'kampnagel', luff: 0.86, jib: '#9c6039', legs: '#743634' },
   { name: 'Kran 47', e: -1028, n: -123.8, rail: 1.201, slew: 2.2, kind: 'kone', luff: 0.76, jib: '#bd5136', legs: '#923432' },
 ];
 
 const glass = (hex, g = 1, lit = 0) => ({ hex, g, lit });
-const PANE = glass('#3f5a68'), STEEL = '#55504b', WHEEL = '#4a3a32', ROOF = '#77736c', BLUE = '#33508c', SEA = '#86aba6', SKY = '#5f9dae', HOOK = '#c9a227', PALE = '#b9b7ae', WEIGHT = '#6d655c';
+const PANE = glass('#3f5a68'), STEEL = '#55504b', WHEEL = '#4a3a32', ROOF = '#77736c', HOUSE = '#93a9c6', REAR = '#4e6880', SEA = '#86aba6', SKY = '#5f9dae', HOOK = '#c9a227', PALE = '#b9b7ae', WEIGHT = '#6d655c';
 /** Shades of old paint: as it is, sooty, bleached by the sun, and rusting through. */
 const worn = (hex) => [[0, 0], ['#3a2a24', 0.22], ['#e0c0ae', 0.14], ['#7a4a30', 0.4]].map(([to, t]) => (to ? blend(hex, to, t) : hex));
 const blend = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
@@ -23,12 +23,12 @@ export const rect = (u, v, du, dv) => [[u - du, v - dv], [u + du, v - dv], [u + 
 export const yardCrane = (c, tips) => (s, _ring, ground) => {
   const cos = Math.cos(c.rail), sin = Math.sin(c.rail), world = ([u, v]) => [c.e + u * cos - v * sin, c.n + u * sin + v * cos];
   const h = (u, v) => ground(...world([u, v]));
-  s.finish([c.jib, c.legs, BLUE, SEA, SKY], 0.62); s.finish([STEEL, WHEEL], 0.7);
+  s.finish([c.jib, c.legs, HOUSE, REAR, SEA, SKY], 0.62); s.finish([STEEL, WHEEL], 0.7);
   s.at(c.e, c.n, c.rail);
   // The rails lie flush, so that a bike can cross them; they end where the pier does.
   for (const v of [-7.5, 7.5]) for (let u = -40; u < 40; u += 4) {
     const a = h(u, v), b = h(u + 4, v);
-    if (Math.abs(a - h(0, v)) < 0.3 && Math.abs(b - h(0, v)) < 0.3) s.quad([u, v - 0.11, a + 0.05], [u + 4, v - 0.11, b + 0.05], [u + 4, v + 0.11, b + 0.05], [u, v + 0.11, a + 0.05], STEEL);
+    if (Math.abs(a - h(0, v)) < 0.3 && Math.abs(b - h(0, v)) < 0.3) s.quad([u, v - 0.11, a + 0.07], [u + 4, v - 0.11, b + 0.07], [u + 4, v + 0.11, b + 0.07], [u, v + 0.11, a + 0.07], STEEL); // over the asphalt of car-park-ground.js
   }
   const p = parts(s, c, h), solids = p[c.kind]();
   const a = c.rail + c.slew;
@@ -83,6 +83,17 @@ export function parts(s, c, h) {
     for (const o of [-0.22, 0.22]) s.beam([a[0], a[1] + o, a[2]], [b[0], b[1] + o, b[2]], 0.03, 0.03, PALE, 4);
     for (let i = 1; i < n; i++) { const p = mix(a, b, i / n); s.quad([p[0], p[1] - 0.22, p[2]], [p[0], p[1] + 0.22, p[2]], [p[0], p[1] + 0.22, p[2] + 0.04], [p[0], p[1] - 0.22, p[2] + 0.04], PALE, true); }
   };
+  /** Steep stair with treads and handrails, along the rails. */
+  const flight = (a, b) => {
+    const n = Math.round((b[2] - a[2]) / 0.21);
+    for (const o of [-0.4, 0.4]) {
+      const [p, q] = [a, b].map(([u, v, y]) => [u, v + o, y]), up = ([u, v, y], d) => [u, v, y + d];
+      s.beam(p, q, 0.13, 0.13, LEGS, 4);
+      for (const d of [0.55, 1.05]) s.beam(up(p, d), up(q, d), 0.025, 0.025, LEGS, 4);
+      for (let i = 0; i <= 6; i++) { const m = mix(p, q, i / 6); s.beam(m, up(m, 1.05), 0.025, 0.025, LEGS, 4); }
+    }
+    for (let i = 1; i < n; i++) { const [u, v, y] = mix(a, b, i / n); s.box(u - 0.12, u + 0.12, v - 0.38, v + 0.38, y - 0.02, y + 0.02, STEEL); }
+  };
   /** Wheels, bogies and the rocker beam under one leg, along the rail. */
   const bogie = (u, v, top = 1.9) => {
     const y = h(u, v) + 0.03;
@@ -97,9 +108,9 @@ export function parts(s, c, h) {
   const turn = () => s.at(c.e, c.n, c.rail + c.slew);
   const disc = (r, n = 16) => Array.from({ length: n }, (_, i) => [r * Math.cos((i / n) * Math.PI * 2), r * Math.sin((i / n) * Math.PI * 2)]);
   /** Machine house with a row of small windows, a gutter and a railed roof. */
-  const house = (ring, y0, y1, k, sill) => {
+  const house = (ring, y0, y1, k, sill, panes = { step: 2.4, gap: 1.2 }) => {
     s.prism(ring, y0, y1, k, ROOF, LEGS);
-    s.windows(ring, sill, sill + 0.95, PANE, { step: 2.4, gap: 1.2, out: 0.03 });
+    s.windows(ring, sill, sill + 0.95, PANE, { ...panes, out: 0.03 });
     s.windows(ring, y1 - 0.14, y1 + 0.04, k, { step: 1e3, gap: 0, out: 0.08 });
     s.railing(ring, y1, 1.05, PALE, 1.8);
   };
@@ -143,7 +154,8 @@ export function parts(s, c, h) {
         s.box(-X - 0.6, X + 0.6, v * 0.95 - 0.55, v * 0.95 + 0.55, TOP - 1.1, TOP, LEGS);
       }
       for (const u of [-X, X]) s.box(u * 0.95 - 0.5, u * 0.95 + 0.5, -Y + 0.8, Y - 0.8, TOP - 1.1, TOP, LEGS);
-      s.railing(rect(0, 0, X + 0.55, Y + 0.1), TOP, 1.05, PALE, 2);
+      const [U, V] = [X + 0.55, Y + 0.1];
+      s.railing([[-4.6, -V], [U, -V], [U, V], [-U, V], [-U, -V], [-5.9, -V], [-5.9, -Y - 1.2], [-4.6, -Y - 1.2]], TOP, 1.05, PALE, 2, true); // open where the stair arrives, and on round its landing
       // Framework from the portal up to the slewing ring, tapering from the corners and from the middle of each side.
       const low = [[X, Y], [0, Y], [-X, Y], [-X, 0], [-X, -Y], [0, -Y], [X, -Y], [X, 0]].map(([u, v]) => [u * 0.95, v * 0.95]);
       low.forEach(([u, v], i) => {
@@ -158,14 +170,20 @@ export function parts(s, c, h) {
       s.railing(disc(4.3, 12), RING - 0.9, 1.05, PALE, 3); s.prism(disc(4.35, 12), RING - 1, RING - 0.9, STEEL, STEEL, STEEL);
       ladder([X + 0.95, Y * 0.95, 2.8], [X + 0.75, Y * 0.95, TOP + 1]);
       ladder([2.4, 0.2, TOP], [2.4, 0.2, RING - 1]);
+      flight([1.8, -Y - 0.75, 2.8], [-4.6, -Y - 0.75, TOP]); s.box(-5.9, -4.6, -Y - 1.2, -Y - 0.18, TOP - 0.1, TOP, STEEL); // outside the frame, up to a landing beside it
 
       turn();
       const L = 40, a = c.luff, foot = [3.4, 23.6], P = (t) => [foot[0] + Math.cos(a) * L * t, foot[1] + Math.sin(a) * L * t], head = P(1);
       s.prism(disc(3.1), RING, RING + 0.9, STEEL, STEEL, STEEL);
-      s.prism([[-9.2, -3.1], [3.6, -3.1], [3.6, 3.1], [-9.2, 3.1]], RING + 0.7, RING + 1.3, LEGS, STEEL, LEGS);
-      house([[-9, -3.2], [2.2, -3.2], [2.2, 3.2], [-9, 3.2]], RING + 1.3, RING + 6.2, BLUE, RING + 3.2);
-      s.windows([[-9, -3.2], [2.2, -3.2], [2.2, 3.2], [-9, 3.2]], RING + 1.35, RING + 6, BLUE, { step: 1.87, gap: 1.79, out: 0.05 }); // welded ribs
-      cab(3, 5.8, -4.6, -2.3, RING + 1.4, RING + 4, BLUE);
+      // The house, bleached to a pale blue, has its corners cut off at the rear, where the wall is darker and once bore the yard's badge: here a plain ring.
+      const base = RING + 1.3, WALL = [[-9, 1.9], [-9, -1.9], [-7.5, -3.2], [2.2, -3.2], [2.2, 3.2], [-7.5, 3.2]], FLOOR = [[-7.8, 1.4], [-7.8, -1.4], [-6.8, -2.5], [2.2, -2.5], [2.2, 2.5], [-6.8, 2.5]];
+      s.cap(FLOOR, RING + 0.7, LEGS, true); s.box(2.2, 3.6, -2.6, 2.6, RING + 0.7, base, LEGS, STEEL);
+      house(WALL, base, RING + 6.2, HOUSE, RING + 3.6, { step: 3, gap: 1.8, filter: (a, b) => Math.abs(b[0] - a[0]) > 8 });
+      s.windows(WALL, base + 0.05, RING + 6, HOUSE, { step: 1.87, gap: 1.79, out: 0.05 }); // welded ribs
+      s.skin(FLOOR, () => RING + 0.7, WALL, () => base, LEGS); // its underside slopes in
+      s.box(-9.07, -8.98, -1.8, 1.8, base + 0.1, RING + 6.1, REAR);
+      for (let i = 0; i < 28; i++) { const [p, q] = [i, i + 1].map((k) => (k / 14) * Math.PI), at = (w, o) => [-9.09, 1.55 * o * Math.cos(w), RING + 3.9 + 1.1 * o * Math.sin(w)]; s.quad(at(p, 1), at(q, 1), at(q, 0.9), at(p, 0.9), PALE, true); }
+      cab(3, 5.8, -4.6, -2.3, RING + 1.4, RING + 4, HOUSE);
       girder([[...foot, 1.3, 4], [...P(0.13), 3.1, 3.3], [...P(0.3), 2.9, 2.6], [...head, 1.5, 1.7]], JIB);
       for (const v of [-1.75, 1.75]) hull(rect(3.4, v, 0.8, 0.3).map((p) => [...p, RING + 1.3]), rect(3.4, v, 0.45, 0.3).map((p) => [...p, foot[1] + 0.7]), JIB);
       // Rear frame with the swinging counterweight, a pair of drums.
