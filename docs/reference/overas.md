@@ -43,7 +43,7 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
 - **The nursing home by Ekmanska**: its two pavilions (2484,781; 2512,786) have three pale blue-grey tent roofs each (seen). The walls between them are where the photo shows the valleys.
 
 ## Gardens
-Walls, fences and hedges stand where the city surveyed them (`pipeline/plot_edges.py`, base map, CC0): in this district and Kärralund 22 km of walls, 24 km of fences and 10 km of hedges. **Measured:** where they run. The game leaves openings in them where a path crosses, at doors, trunks and lamps (`open` in `src/yards/surveyed-edges.js`). Left out:
+Walls, fences and hedges stand where the city surveyed them (`pipeline/plot_edges.py`, base map, CC0): in this district and Kärralund 22 km of walls, 23 km of fences and 10 km of hedges. **Measured:** where they run. The game leaves openings in them where a path crosses, at doors, trunks and lamps (`open` in `src/yards/surveyed-edges.js`). Left out:
 pieces under 1 m, what touches a house, and what would stand on a carriageway. **Measured** too: how high the walls are, their top (base map) over the laser-scanned ground beside them: half of the 1,900 or so
 are only 0.3 m, an edge of a terrace; one in twelve is over a metre. **Guessed:** the height of fences and hedges, what a wall is built of (rough granite in the game) and the paint of a fence.
 A fence more than 25 m from any villa (along the tramway, schools, sports grounds) is one of steel mesh in the game: a guess, the survey does not say. Villas the map has without a kind get gardens like the others.

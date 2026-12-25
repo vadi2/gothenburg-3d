@@ -1,6 +1,6 @@
 """Walls, fences and hedges round the plots, from the City of Gothenburg's survey (T42, T51, T55, T57). src/yards/surveyed-edges.js sets them out.
 
-To add a district: set its line in DISTRICTS to VILLAS, ALL or RAILED, then python3 -I pipeline/plot_edges.py data-raw public/data "Its Name".
+To add a district: set its line in DISTRICTS to VILLAS, ALL, RAILED or INNER, then python3 -I pipeline/plot_edges.py data-raw public/data "Its Name".
 Two pull requests that each add one merge by themselves: every district has its own part of the file, worked out from nothing but its own ground.
 
 Usage: python3 -I pipeline/plot_edges.py [RAW_DIR] [DATA_DIR] [DISTRICT ...]    (defaults: data-raw public/data and every district below: a minute, and six more the first time for the ground; needs numpy, pyproj, pyshp, shapely, tifffile)
@@ -253,6 +253,8 @@ def main(raw="data-raw", out="public/data", *names):
     blocks = json.loads(file.read_text()) if names else {}
     if names and (gone := [n for n, setting in DISTRICTS.items() if setting and n not in names and not blocks.get(n)]):
         raise SystemExit(f"{file} has nothing for {', '.join(gone)}: take the file of main first, or name them too")
+    if unknown := blocks.keys() - DISTRICTS.keys():
+        raise SystemExit(f"{file} has {', '.join(sorted(unknown))}, which DISTRICTS does not: take this script of main too, and set your line again")
     outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT.parent / "src/ui/map/districts.js").read_text()))
     outlines = {n: shapely.make_valid(shapely.Polygon(np.reshape([int(v) for v in outlines[n].split(",")], (-1, 2)) * [1, -1])) for n, setting in DISTRICTS.items() if setting}
     houses = [(b.get("c"), shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10))) for b in json.loads((out / "buildings.json").read_text())["buildings"]]
