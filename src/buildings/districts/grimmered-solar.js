@@ -36,6 +36,8 @@ const COLOURS = [
 // <table
 ];
 
+const FLAT = [-3757, 3389]; // the garage beside a front door; the photo shows level sheet, and a gabled roof would cut through that door
+
 /** Puts the panels on their roofs and corrects the colours. Returns 0: it finds no house that grimmered.js did not. */
 export function settle(buildings) {
   const panels = new Map(PANELS.map(([x, z, text]) => [`${x},${z}`, text]));
@@ -46,6 +48,7 @@ export function settle(buildings) {
     b.dips = 1; // the villas stand on slopes
     if (text) b.solar = text;
     if (colour) b.rc = colour[2];
+    if (houseAt([FLAT], b.r[0])) b.rs = 'flat';
   }
   return 0;
 }

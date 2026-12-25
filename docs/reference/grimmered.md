@@ -47,8 +47,7 @@ aerial photo of 2025, and what shows a roof there came in: 105 parts of houses, 
 
 ## Solar panels and misread roofs (north of z 3650)
 Every home of 45 m² or more, 549 of them, was compared with the aerial photo of 2025 (`src/buildings/districts/grimmered-solar.js`).
-- **Read by eye:** solar panels on 43 roofs. Tall houses lean over in the photo, by up to 2 m; each field is moved back by what its own roof has slid from the outline of the house. After that a field is good
-  to about half a metre. How many panels a field has **was not counted**. Not drawn, because the shared tool has none for flat roofs: the garage at -3905,3452 and the house at -3766,3649.
+- **Read by eye:** solar panels on 43 roofs. Tall houses lean over in the photo, by up to 2 m; each field is moved back by what its own roof has slid from the outline of the house. After that a field is good to about half a metre. How many panels a field has **was not counted**. Not drawn, because the shared tool has none for flat roofs: the garage at -3905,3452 and the house at -3766,3649.
 - **Colours put right:** 18 roofs that `roof_colours.py` had as grey, blue or cream because the cells, a white gable or a terrace were read with the tiles. The colour now is that of the tiles in the sun.
 - **Left out:** dark roofs where the photo does not tell felt from cells, at -3559,3384, -3610,3248, -3692,3638, -3517,3623, -3977,3639, -3949,3650, -3693,3608 and -3934,3568, and single roof windows.
 

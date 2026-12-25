@@ -89,12 +89,11 @@ export default {
       }
       for (const ring of ramps) ctx.addCollider(Float64Array.from(ring), 'ramp');
       ctx.buildings.entrances = entrances;
-      ctx.buildings.steps = doorsteps;
       ctx.buildings.edges = edges;
       Object.assign(ctx.stats, stats);
     });
     ctx.background('buildings', ready);
-    /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door), `steps` (those before raised doors, as extrude.js lists them) and `edges` (roof edges round Haga Nygata, see extrude.js); `data` is final at once.
+    /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door) and `edges` (roof edges round Haga Nygata, see extrude.js); `data` is final at once.
      * `draw` puts more houses, as the extruder makes them, into a group of another feature (eastern-estates.js). */
     ctx.buildings = { group, data: buildings, ready, draw };
     ctx.stats.buildings = buildings.length;
