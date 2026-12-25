@@ -4,10 +4,10 @@ import { houseAt } from './settle.js';
 
 export const LOOKS = {};
 
-// [x, z, height of the walls in dm, height of the ground floor in the game in m]. The city's roof edges and its laser-scanned ground (docs/reference/heights.md) give the eaves;
+// [x, z, height of the walls in dm, height of the ground floor in the game in m, which only ever lifts a house]. The city's roof edges and its laser-scanned ground (docs/reference/heights.md) give the eaves;
 // the walls are 2.6 m where that leaves one storey on a slope. The map had only guessed the heights of those, at 4 to 10 m.
 export const HEIGHTS = [
-  [-3169, -3186, 26, 17.1], [-3967, -3061, 26, 59.6], [-3185, -2615, 26, 22.1], [-4019, -1088, 26, 28.3], [-3607, -1927, 26, 53.9], [-3589, -1738, 26, 47.6],
+  [-3169, -3186, 26, 17.1], [-3967, -3061, 26, 60.0], [-3185, -2615, 26, 22.1], [-4019, -1088, 26, 28.3], [-3607, -1927, 26, 53.9], [-3589, -1738, 26, 47.6],
   [-4230, -1045, 26, 41.6], [-3153, -1583, 26, 34.6], [-3024, -1658, 26, 25.5], [-3230, -1487, 26, 30.8], [-3651, -1880, 26, 51.5],
   [-2684, -1569, 62, 28.2], // two storeys, measured at a lower part before
   [-3222, 521, 85, 8.2],    // beside the brick house in Säterigatan's bend, and 2 m lower than it

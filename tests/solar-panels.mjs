@@ -10,6 +10,8 @@ import { FLOORS as FLOORS_HISINGEN, HEIGHTS } from '../src/buildings/districts/h
 import { boxMiddle, houseAt } from '../src/buildings/districts/settle.js';
 import { gabledRoof, houseFrame } from '../src/buildings/gables.js';
 import { drawSolar, solarFields } from '../src/buildings/panels.js';
+import { terrainField } from '../src/core/terrain-mesh.js';
+import { inflate } from '../src/core/unpack.js';
 import { roofAt, roofPlanes } from '../src/buildings/roofs.js';
 import { clearOf, orient, signedArea } from '../src/buildings/shapes.js';
 import { TileBuffer } from '../src/buildings/tile-buffer.js';
@@ -26,7 +28,7 @@ const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA
 const FLOORS = [...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN];
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
-const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf } = await import('../src/features/shops/house.js');
+const THREE = await import('three'), { settleHeights, isMeasured } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js'), { floorOf, flushFloor } = await import('../src/features/shops/house.js');
 
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
@@ -95,7 +97,15 @@ const eaves = (floor) => {
 check(Math.abs(eaves(5) - eaves() - 1.4) < 0.05 && eaves(1) === eaves(), 'a surveyed floor lifts a house');
 const unset = FLOORS.filter(([x, z, floor]) => buildings.filter((b) => b.floor === floor && Math.hypot(boxMiddle(b.r[0])[0] - x, boxMiddle(b.r[0])[1] - z) < 1).length !== 1);
 check(!unset.length && buildings.filter((b) => b.floor !== undefined).length === FLOORS.length, `${FLOORS.length} surveyed floors each on a house of their own ${unset.join(' ')}`);
+// Against the ground of the game: a wrong figure, or ground that changed since, leaves a house in the air or under the earth.
+const packed = (name) => { const b = readFileSync(`public/data/${name}`); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const land = terrainField(JSON.parse(readFileSync('public/data/terrain.json', 'utf8')), await packed('terrain.bin'), await packed('terrain-fine.bin'));
+const adrift = FLOORS_HISINGEN.filter(([x, z, floor]) => {
+  const r = buildings.find((b) => houseAt([[x, z]], b.r[0])).r[0], ground = r.flatMap((v, i) => (i % 2 ? [] : [land.heightAt(v / 10, -r[i + 1] / 10)]));
+  return floor < Math.min(...ground) || floor > Math.max(...ground) + 0.8;
+});
+check(!adrift.length, `the floors on Hisingen lie between the lowest corner of the house and a step above the highest ${adrift.join(' ')}`);
 const low = HEIGHTS.filter(([x, z, h]) => { const b = buildings.find((o) => houseAt([[x, z]], o.r[0])); return b?.h !== h || !isMeasured(b); });
 check(!low.length, `${HEIGHTS.length} corrected heights drawn as measured, the roof on top ${low.join(' ')}`);
-check(floorOf({}, 1, 2) === 2 && floorOf({}, 1, 11) === 6 && floorOf({ floor: 7 }, 1, 11) === 7, 'and shops begin at the same floor');
+check(floorOf({}, 1, 2) === 2 && floorOf({}, 1, 11) === 6 && floorOf({ floor: 7 }, 1, 11) === 7 && flushFloor({ heightAt: () => 1 }, { r: [HOUSE.map((v) => 30000 + v * 20)], h: 150, c: 'apartments', floor: 7 }) === 7, 'and shops begin at the same floor');
 process.exit(bad ? 1 : 0);
