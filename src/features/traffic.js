@@ -124,7 +124,7 @@ export default {
       const line = lane.to.crossing ? lane.length - s - (lane.stopBack ??= stopLine(lane, net.laneGrid)) - type.length / 2 : Infinity;
       if (line < 1) return;
       const looks = random(), v = {
-        type, lane, s, prev: null, route: [], tour: [], came: 0, // tour: the nodes of the crossing at the end of the route, came: the direction into it
+        type, lane, s, prev: null, route: [], tour: [], came: 0, entry: null, // tour: the nodes of the crossing at the end of the route, came: the direction into it, entry: the last lane before a roundabout
         speed: Math.min(lane.speed * 0.7, Math.sqrt(2 * 2 * line)), cruise: 0.85 + random() * 0.25,
         side: lane.lanes === 3 ? Math.floor(random() * 3) - 1 : lane.mid !== null && likesMiddle(type, looks) ? 0 : random() < 0.5 ? -1 : 1, // which lane of a wide one-way road: -1 left, 0 middle of three, 1 right
         sideBefore: 0,                             // its lane on the street it came from
@@ -180,9 +180,10 @@ export default {
       let ahead = v.lane.length - v.s;
       for (const l of v.route) ahead += l.length;
       const far = v.lane.highway ? EXIT + 20 : 70; // see the exit in time to get into the right lane
-      while (ahead < far && v.route.length < 8) {
+      while (v.route.length < (v.route.at(-1)?.internal ? 20 : ahead < far ? 8 : 0)) { // never only halfway over a crossing: whoever reserves the way has to know where it ends
         const last = v.route.length ? v.route[v.route.length - 1] : v.lane;
         if (!last.internal) { v.tour.length = 0; v.tour.push(last.to); v.came = last.endDir; }
+        if (!last.ring) v.entry = last;
         const next = chooseNext(last, v.type === BUS ? 'bus' : v.type === LORRY ? 'lorries' : null, random, v);
         if (!next) break;
         if (next.internal) v.tour.push(next.to);
@@ -332,8 +333,16 @@ export default {
       }
     }
 
-    /** The next gap is for whoever has waited longest. */
-    function refuse(x, v, path) { if (!x.queued || v.stuck > x.queued.stuck) { x.queued = v; x.wants = path; } return false; }
+    /** Not now: v waits at crossing x for a gap to go along `path`. */
+    function refuse(x, v, path) { x.waiting.set(v, path); return false; }
+    /** The next gap is for whoever has waited longest. Returns somebody who has waited longer than v and whose way meets `path`. */
+    function firstInLine(x, v, path) {
+      for (const [o, way] of x.waiting) {
+        if (o.gone || o.lane.to.crossing !== x) x.waiting.delete(o);
+        else if (o !== v && o.stuck > 3 && o.stuck > v.stuck && meet(path, way, v.type.width > 2.3 || o.type.width > 2.3)) return o;
+      }
+      return null;
+    }
     /** May v drive into the crossing at the end of its lane (or the next one), line metres ahead? Reserves its way across if so. */
     function mayEnter(v, line, lane = v.lane) {
       const x = lane.to.crossing;
@@ -348,8 +357,8 @@ export default {
         x.holders.delete(v); v.held.splice(i, 1);
         return false;
       }
-      const first = x.queued; // someone who has been waiting for a gap: nobody else may slip in
-      if (first && (first.gone || first.lane.to.crossing !== x || first === v)) x.queued = null;
+      x.waiting.delete(v);
+      if (v.behindBike && v.speed < 0.2) return false; // the rider stands in front of it: it would keep the crossing from the others
       if (red) return false;
       if (v.wait > 0) return false;
       const q = lane.vehicles, ahead = lane === v.lane ? q[q.indexOf(v) - 1] : q[q.length - 1];
@@ -358,7 +367,8 @@ export default {
       for (const l of v.route) if (l !== lane) { exit = l; if (!l.internal) break; }
       if (!exit) return true;
       const path = wayAcross(lane, exit, v), big = v.type.width > 2.3;
-      if (x.queued && x.queued.stuck > 3 && meet(path, x.wants, big || x.queued.type.width > 2.3)) { v.waits = x.queued; return refuse(x, v, path); }
+      const first = firstInLine(x, v, path);
+      if (first) { v.waits = first; return refuse(x, v, path); }
       let room = v.type.length + MIN_GAP;
       for (const at of exit.zebras) if (at - ZEBRA_STOP < room) room = at + ZEBRA_STOP + v.type.length; // nor stand on a zebra behind it
       for (const [o, h] of x.holders) {
@@ -368,7 +378,7 @@ export default {
       }
       // Don't block the box: there must be room to leave it again.
       const last = exit.vehicles[exit.vehicles.length - 1];
-      if (last && last.s - last.type.length / 2 + last.speed ** 2 / (2 * BRAKE) < room) { v.waits = last; return false; }
+      if (last && last.s - last.type.length / 2 + last.speed ** 2 / (2 * BRAKE) < room) { v.waits = last; return last.speed > 0.5 ? refuse(x, v, path) : false; } // it soon will be, unless they stand there
       x.holders.set(v, { from: lane, to: exit, path });
       v.held.push({ crossing: x, entered: false, cleared: 0 });
       return true;
@@ -461,6 +471,7 @@ export default {
 
       // The bike.
       let forBike = false;
+      v.behindBike = false;
       if (ctx.mode === 'ride' && v.heading !== null) {
         const p = ctx.player.position, dx = p.x - v.x, dz = p.z - v.z;
         if (dx * dx + dz * dz < 2500 && Math.abs(p.y - v.y) < 3) { // not above or below it
@@ -476,6 +487,7 @@ export default {
             } else {
               const bikeSpeed = Math.max(0, ctx.player.speed * Math.cos(ctx.player.heading - v.heading));
               a = Math.min(a, follow(v, f - 0.6, bikeSpeed, desired));
+              v.behindBike = true;
             }
           } else if (v.dodge && f > -v.type.length - 1.5 && f < 8) { // passing it
             forBike = true;
@@ -977,7 +989,7 @@ function* buildNetwork(segments, points, free, cyclePathAlong) {
 
   // Crossings: junction nodes, merged when only a short link apart (e.g. two divided streets
   // meeting in four nodes). A vehicle reserves its way over the whole crossing, so nobody gets stuck inside one.
-  for (const n of nodes.values()) if (n.degree > 2) n.crossing = { nodes: [n], signal: null, queued: null, holders: new Map() };
+  for (const n of nodes.values()) if (n.degree > 2) n.crossing = { nodes: [n], signal: null, waiting: new Map(), holders: new Map() };
   for (const l of [...lanes].sort((p, q) => p.length - q.length)) {
     if (l.length > 24) break;
     const a = l.from.crossing, b = l.to.crossing;
@@ -1062,7 +1074,7 @@ function makeLane(g, xz, from, to) {
     offset: highway ? highway.off : g.oneway ? 0 : driveAt(g.seg), shift: 0, // shift: see offsetAt
     laneGap: highway ? highway.lane * (highway.lanes - 1) / 2 : wide ? width * (abreast - 1) / (2 * abreast) : 0,
     mid: highway ? (highway.lanes === 3 ? 0 : null) : wide && abreast > 2 ? (abreast % 2 ? 0 : width / (2 * abreast)) : null, // the lane between the outer two, m to the right of the middle (of four, the right one of the inner two); null = there is none
-    ramp: isRamp(g.seg), half: width / 2,
+    ramp: isRamp(g.seg), ring: !!g.roundabout, half: width / 2,
     lanes: highway ? highway.lanes : 0, highway: g.c === 'motorway' || g.c === 'trunk', // including their ramps
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
     room: undefined, free: null,             // between the walls, see walls.js
@@ -1105,13 +1117,35 @@ function* markRoundabouts(segs) {
   }
 }
 
-function chooseNext(lane, only, random, { tour, came }) {
+/** Two lanes of one street, there and back: 25 m away from the roundabout they lie side by side. */
+function sameArm(into, out) {
+  const a = pointOnLane(into, Math.max(0, into.length - 25), 0, P0), b = pointOnLane(out, Math.min(out.length, 25), 0, P1);
+  return Math.hypot(a.x - b.x, a.z - b.z) < 20;
+}
+/** How much draws a driver on a roundabout to exit o. Not how sharp the turn is: that is the same at every arm. Hardly anybody turns back. */
+function pullOf(o, only, entry) {
+  if (only === 'bus' ? o.busClosed : o.closed) return 0;
+  return (1 + o.cls.rank * o.cls.rank) * (o.deadEnd || (only && o.narrowEnd) ? 0.03 : 1) * (entry && sameArm(entry, o) ? 0.02 : 1) * (only && !o.cls[only] ? 0.001 : 1) * (only && o.narrow ? 1e-6 : 1);
+}
+/** The same for all exits still ahead on the ring, from its piece o on, until the driver would be where they came in. */
+function pullAhead(o, only, entry) {
+  let sum = 0;
+  for (let l = o, n = 0; l && n < 40; n++) {
+    if (l.to === entry?.to || (n && l === o)) break;
+    for (const e of l.to.out) if (!e.ring) sum += pullOf(e, only, entry);
+    l = l.to.out.find((e) => e.ring);
+  }
+  return sum;
+}
+
+function chooseNext(lane, only, random, { tour, came, entry }) {
   if (only && lane.narrowEnd && lane.reverse && !lane.reverse.narrow) return lane.reverse; // closeTraps counted on that
   let total = 0;
   const w = [];
   for (const o of lane.to.out) {
     let k = 0;
-    if (o !== lane.reverse && !(only === 'bus' ? o.busClosed : o.closed)) {
+    if (lane.ring) k = o.ring ? pullAhead(o, only, entry) + 1e-9 : pullOf(o, only, entry);
+    else if (o !== lane.reverse && !(only === 'bus' ? o.busClosed : o.closed)) {
       const turn = Math.abs(wrap(o.startDir - lane.endDir));
       k = (1 + o.cls.rank * o.cls.rank) * (turn < 0.5 ? 3 : turn < 2 ? 1 : turn < 2.5 ? 0.05 : 0.002); // back the way it came only where there is no other way
       if (o.deadEnd || (only && o.narrowEnd)) k *= 0.03;
