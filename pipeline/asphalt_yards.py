@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T51, T54, T55, T56, T57).
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T51, T54, T55, T56, T57, T74).
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
 its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
@@ -118,6 +118,12 @@ YARDS = {
     "preschool beside it": [[(-1953, 3930), (-1936, 3930), (-1936, 3958), (-1953, 3958)]],
     "drive to the parking deck on Riksdalersgatan": [[(-2544.9, 3879.5), (-2535, 3879.5), (-2538, 3890.5), (-2545.6, 3890.5)]],
     "way in to its lower level": [[(-2579, 3907.5), (-2569, 3908.2), (-2568.5, 3911), (-2558, 3912), (-2555, 3918), (-2567, 3917.5), (-2571, 3914), (-2579, 3913.5)]],
+    # T74. The cemetery's works yard east of Danska vägen, the car park beside it and the one round the kiosk
+    "works yard of Östra kyrkogården": [[(2292, -872), (2309, -874.5), (2316.5, -870.5), (2329.5, -859.5), (2334.5, -857), (2350.5, -859), (2363, -860.5), (2373.5, -856), (2378, -844), (2381.5, -830.5),
+        (2371, -833), (2356, -835.5), (2366.5, -826), (2362, -818.5), (2355.5, -810.5), (2343.5, -818.5), (2335, -807), (2333.5, -801.5), (2326.5, -797), (2316.5, -808.5), (2304, -795), (2296.5, -805),
+        (2288, -817), (2282, -827), (2276, -840.5), (2272, -853), (2270, -859.5), (2286.5, -868.5)]],
+    "car park of Östra kyrkogården": [[(2371.5, -824), (2381.5, -812), (2381, -808.5), (2362, -781.5), (2356, -783), (2348, -790.5), (2353, -799.5), (2366.5, -817)]],
+    "kiosk at Nobelplatsen": [[(2324, -780), (2331.5, -785.5), (2339, -777), (2344.5, -780), (2358.5, -765), (2356.5, -761), (2345.5, -754), (2338, -767), (2330.5, -769.5)]],
 }
 
 

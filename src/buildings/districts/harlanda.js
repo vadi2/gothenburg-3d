@@ -1,12 +1,13 @@
 // Härlanda: Kålltorps egnahem of 1923 to 1930, the wooden flats of the 1940s round it, the later villas and slabs in the south, and the long rows by Munkebäcksgatan.
 // Colours are read by eye off the walls to the south in the city's aerial photos of 2021 and 2025. Whether a villa has boards or render is a guess: docs/reference/harlanda.md.
-import { LAMELLA, WOOD } from '../styles.js';
+import { LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { ROOFS } from './harlanda-roofs.js';
 import { houseAt, settleHouses } from './settle.js';
 
 const WHITES = ['#e9e7df', '#e4e2da', '#ecebe4', '#e0ddd2'], CREAMS = ['#e8dfc6', '#e6dabb', '#e4d9c5'], YELLOWS = ['#dcc585', '#e0cc92', '#e3cf98'];
 const render = (walls) => ({ style: LAMELLA, plain: 1, villa: 1, walls, roof: 'gabled', pitch: 0.75, eaves: 0.4 });
 const boards = (walls) => ({ style: WOOD, walls, roof: 'gabled' });
+const hall = (gates) => ({ style: PLAIN, plain: 1, walls: ['#e6e2d8'], roof: 'gabled', pitch: 0.5, felt: '#8d8172', gates }); // a workshop with its doors towards the yard
 const flats = (walls, more) => ({ style: LAMELLA, plain: 1, walls, roof: 'gabled', ...more });
 
 export const LOOKS = {
@@ -15,6 +16,12 @@ export const LOOKS = {
   hrlFlatsYellow: boards(['#e0cc92', '#e3d3a0']), hrlFlatsCream: flats(['#e8e0cb', '#e5dbc2', '#e9e7df'], { tiles: 1 }),
   hrlSlab: flats(['#e6e3da', '#e2dfd4']), hrlRow: { style: LAMELLA, plain: 1, walls: ['#e9e7e0'], roof: 'flat', cap: '#d9d7d0' },
   hrlWorkshop: flats(['#e9cfae'], { villa: 1, pitch: 0.72 }), // by the south gate of the old prison, in the plaster of the prison; the painting on its gable is as steep (landmarks/wall-paintings.js)
+  // Danska vägen and the cemetery
+  hrlHallEast: hall([0.89, 0.45]), hrlHallNorthEast: hall([0.72, 0.69]), hrlHallNorthWest: hall([-0.82, 0.57]),
+  hrlShedRed: { style: PLAIN, plain: 1, walls: ['#c9b9a4'], roof: 'gabled', pitch: 0.3, felt: '#b5604a', gates: [0.4, -0.92] },
+  hrlGarage: { style: PLAIN, plain: 1, walls: ['#dcd6c8'], roof: 'gabled', felt: '#c8694a', gates: [-0.65, -0.76] },
+  hrlKiosk: { style: PLAIN, plain: 1, walls: ['#d8d4ca'], roof: 'flat', cap: '#3c4247', deck: ['#4d555c'] },
+  hrlParlan: flats(['#e8dfc6'], { villa: 1 }), hrlOffices: flats(['#e4e0d4'], { roof: 'flat', cap: '#d6d3c8', deck: ['#77704e', '#6f6a48'], planted: 1 }),
 };
 
 // Middle of each house on the map (x east, z south, metres), by look.
@@ -82,6 +89,9 @@ const HOUSES = {
   hrlWorkshop: [
     [2988, -1038],
   ],
+  // The works yard: halls of two roofs side by side, cut in pipeline/blocks/ostra_kyrkogarden.py
+  hrlHallEast: [[2289.9, -835.4], [2286.5, -842.1], [2300.0, -811.4], [2296.1, -817.1]], hrlHallNorthEast: [[2318.2, -792.3], [2312.5, -797.4]], hrlHallNorthWest: [[2347.3, -810.0], [2342.8, -804.0]],
+  hrlShedRed: [[2277, -861]], hrlGarage: [[2336.5, -784]], hrlKiosk: [[2324.3, -772.1]], hrlParlan: [[2258.9, -898.4]], hrlOffices: [[2417.8, -779.5]],
 };
 // These also have a height, a colour of the roof or a number of floors: the fields of ./settle.js.
 const MORE = [
