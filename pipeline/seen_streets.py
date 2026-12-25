@@ -59,6 +59,18 @@ SEEN = [
     # the lane beside the office at Mölndalsån passes south of its wall, not through it
     {"ends": [(1732.9, 1939.2), (1735.4, 2090.2)], "split": (1781.2, 2073.1)},
     {"ends": [(1781.2, 2073.1), (1735.4, 2090.2)], "cut": True, "line": [(1755.2, 2097.7), (1748.0, 2094.0), (1741.0, 2091.4), (1735.4, 2090.2)], "w": 35},
+    # the car park on Hagforsgatan is one open floor: Munkforsgatan runs beside an aisle that is there already, Nykroppagatan over the cars
+    {"ends": [(4496.8, -1770.2), (4484.1, -1745.3)], "split": (4523.6, -1724.4)},
+    {"ends": [(4523.6, -1724.4), (4484.1, -1745.3)], "drop": True},
+    {"ends": [(4496.8, -1770.2), (4523.6, -1724.4)], "c": "path"},
+    {"ends": [(4441.8, -1680.0), (4500.5, -1637.5)], "drop": True},
+    # Björcksgatan between the two blocks: wide, with cars on both sides (the row in the west is in traced_bays.py)
+    {"ends": [(3571.6, -1168.5), (3570.1, -1118.3)], "line": [(3572.6, -1168.5), (3572.2, -1150.0), (3570.8, -1138.0), (3570.1, -1118.3)], "w": 88},
+    {"ends": [(3572.6, -1168.5), (3572.9, -1177.7)], "w": 60},
+    # a lane under the eaves of a shed by Sankt Sigfridsgatan, into a hut
+    {"ends": [(2180.9, 1781.7), (2220.8, 1770.5)], "drop": True},
+    # a path round a house near (9,1358), under its walls: only the piece to its door is there
+    {"ends": [(4.5, 1370.8), (11.8, 1367.6)], "cut": True, "line": [(4.5, 1370.8), (1.5, 1371.0), (1.3, 1368.2)]},
     # the building site of Sahlgrenska Life: the hospital's old roads are gone, the plot is crushed stone (sahlgrenska_life.py)
     {"ends": [(-481.5, 2740.3), (-501.5, 2625.3)], "split": (-521.5, 2700.4)},
     {"ends": [(-521.5, 2700.4), (-501.5, 2625.3)], "drop": True},

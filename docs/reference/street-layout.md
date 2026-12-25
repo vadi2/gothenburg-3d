@@ -13,7 +13,7 @@ Lengths are for the whole city.
 | Aisles of car parks in cellars, in houses and on roofs lay on the ground, through walls and over lawns | 33 aisles, 2 km | Done: `pipeline/around_houses.py` |
 | Where a street goes on more than 2 m wider or narrower, a lane less for instance, its kerb makes a square step | 15 places (`tests/street-widths.mjs`) | Open: highways have slopes there (`road-taper.js`) |
 | A street gets one width from junction to junction: bus bays and lay-bys were missing | 282 places, 9.5 km | Done: `pipeline/lay_bys.py` finds where the kerb steps back by 1.6 to 4.2 m over at least 14 m, and adds a piece of class `layby`, which overlaps its street. A few of them are the wide mouth of a car park |
-| Single streets and paths that lie elsewhere on the aerial photo of 2025, or are not there | 19 places so far | `pipeline/seen_streets.py`, a list to add to |
+| Single streets and paths that lie elsewhere on the aerial photo of 2025, or are not there | 23 places so far | `pipeline/seen_streets.py`, a list to add to |
 | Meeting places of the on-demand minibus were drawn as bus stops with a shelter | 27 | Done: `pipeline/flex_stops.py` |
 | Extra lanes before junctions and signals are missing | not measured | Open |
 
