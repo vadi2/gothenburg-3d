@@ -37,6 +37,7 @@ const BY_HAND = [
   [3549.2, -789.8], [3742.0, -757.9], [3593.0, -570.8], [3577.6, -554.2], // villas in Kålltorp whose door opened onto a shed
   [3463.0, -473.0], // at its steps and the gap in its fence
   [3873.0, -534.4], // the long flats behind the school: from the paved yard, not from the rock behind it
+  [-3411.3, 1880.5], // Klippan's flats by the empty yard: from the lane, where no photo shows it; their gable is closed
   [349.1, 1507.2], // the fish shop at Kapellplatsen, under its awning
   [614.4, 2558.2], // the care home on Doktor Allards gata, towards the turning place
   [-491.5, 2585.4], [-576.6, 2770.5], [-769.3, 2415.7], [-352.1, 2545.5], // Sahlgrenska: the first by the canopy towards the street, the others where the game had them, now on the ground
@@ -47,6 +48,9 @@ const BY_HAND = [
 
 // Mapped doors in walls too low for one on the ground (mapped-doors.js): those two houses in Krokslätt keep the door the game gives them.
 const TOO_LOW = [[1212.7, 2180.1], [1012.1, 2755], [1028, 2750.3]];
+// Mapped doors on a wall that a model stands before: landmarks/linsen.js has this one, 2 m further out.
+const MODELLED = [[705.2, 2114.7]];
+const DROPPED = [...TOO_LOW, ...MODELLED];
 
 export const LOOKS = {};
 export function settle(buildings) {
@@ -72,7 +76,7 @@ export function giveDoors(buildings, doors) {
   });
   const own = new Map(), room = new Map(); // for each house: its doors, and the longest wall that has one
   for (let i = 0; i < doors.length; i += 2) {
-    if (TOO_LOW.some(([x, z]) => Math.hypot(x - doors[i], z - doors[i + 1]) < 0.5)) continue;
+    if (DROPPED.some(([x, z]) => Math.hypot(x - doors[i], z - doors[i + 1]) < 0.5)) continue;
     const x = doors[i] * 10, y = -doors[i + 1] * 10;
     const beside = near.filter((_, k) => x > boxes[k][0] && x < boxes[k][1] && y > boxes[k][2] && y < boxes[k][3]);
     let best = null, house = null;
