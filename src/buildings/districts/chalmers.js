@@ -79,7 +79,7 @@ const PARTS = [
   [569.2, 1802.7, 'campusWest', 0, 0, '#9a6a5c', 7], [623.9, 1805.2, 'campusEast', 0, 0, '#9a6a5c', 5], [615.2, 1786.7, 'campusRows', 0, 0, '#a9b4bf', 1],
   [631.1, 1820.7, 'campusFront', 0, 0, '#dfe3e2', 3], [671, 1787.8, 'campusRows', 0, 0, '#8a9496', 1],
   [641.6, 1890.5, 'campusSquares', 0, 0, '#857062', 4], [607.1, 1903, 'campusRows', 0, 0, '#b5bfc9', 2], [616.7, 1923.5, 'campusRows', 0, 0, '#4a5054', 2],
-  [524, 1885, 'campusRows', 0, 0, '#6a747a'], [553.5, 1881, 'campusRows', 0, 0, '#e2dfda'], [486, 1883, 'campusSquares', 0, 0, '#76838c'], [556, 1940, 'campusSquares', 0, 0, '#7b858b'],
+  [553.5, 1881, 'campusRows', 0, 0, '#e2dfda'], [556, 1940, 'campusSquares', 0, 0, '#7b858b'],
   [764, 2195, 'schoolLow'], [720, 2148, 'courtSquare'], [718, 2143, 'courtShip'],
   [488, 1542, 'lightHall'],
 ];
