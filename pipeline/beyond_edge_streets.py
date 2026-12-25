@@ -14,9 +14,9 @@ import collections, json, math, pathlib, sys, zipfile
 import pyarrow.dataset as ds
 import pyarrow.fs as pafs
 import pyarrow.parquet as pq
-from shapely import wkb
+from shapely import STRtree, wkb
 from shapely.geometry import LineString, Point, Polygon, box
-from shapely.ops import unary_union
+from shapely.ops import substring, unary_union
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import around_houses, beyond_edge, car_parks, cycle_paths, extract_layout, future_roads, no_pavements, pack, path_room, path_surfaces, road_ends, road_widths, round_bends, street_access, street_middles, street_room, street_setts, street_widths
@@ -122,6 +122,16 @@ def mark_ends(new, others, strip):
             s["e"] = a + 2 * b
 
 
+def stop_short(new, houses):
+    """A street, not a drive to a garage, that ends against a wall stops 1 m before it. After mark_ends()."""
+    for s in new:
+        for back in (bit == 1 for bit in (1, 2) if s.get("e", 0) & bit and s["c"] != "service"):
+            line = line_of(s).reverse() if back else line_of(s)
+            if line.length > 3 and len(houses.query(Point([v * 10 for v in line.coords[-1]]), "dwithin", 10)):
+                line = substring(line, 0, line.length - 1)
+                s["p"] = dm((line.reverse() if back else line).coords)
+
+
 def ends_near(there, s, i):
     return [(o, j) for o, j in there if math.dist(o["p"][j:j + 2], s["p"][i:i + 2]) <= JOIN]
 
@@ -180,6 +190,7 @@ def main(raw, data, only):
         alone = join(new, city + added, strip, before)
         new = [s for s in new if line_of(s).length > 0]  # join() may bring both ends of a very short piece to the same place
         mark_ends(new, city + added + over, strip)
+        stop_short(new, STRtree([Polygon(zip(r[::2], r[1::2])) for r in solid]))
         no_pavements.fix(new, layout[0])
         print(f"{name}: {len(new)} streets and paths, {sum(s['c'] in road_ends.CARS for s in new)} of them for cars, "
               f"{sum('w' in s for s in new)} with a width of their own. Without a street to join on the edge: {alone or 'none'}")
