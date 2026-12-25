@@ -1,0 +1,141 @@
+// Long fronts of the 1960s and 70s made of stretches side by side: open galleries from end to end, bands of windows with sheet or brick between them, loggias one
+// above the other, a glazed ground floor. A look asks for them with `dress: { fronts: [ … ] }`. All of it is flat pieces in the mesh of the walls, so it costs no draw calls.
+import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED, DOOR_SHIFT, HOME } from '../styles.js';
+import { hash01 } from '../../core/geo.js';
+
+const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT), SLAB = '#b9b6ae', PARAPET = 1.05, PANE = 1.35; // PANE: width of a bay in the shader's offices
+
+const DEEP = 1.5, BOX = 1.25, LOGGIA = 0.7, TOWER = 2.5, STRIP = 1.7, BACK = -5; // m before the wall: galleries, balcony boxes, loggias, stairs; width of the tower's strips; how far its lift house goes back over the roof
+
+/**
+ * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres, seen from outside left to right; `ground(s)`: how high it lies at the part `s` of it; `doors`: the middles of its entrances, as parts of it. Each entry of `rows` is for the walls
+ * that face `to`, [east, north], if it has that, from `min` to `max` metres long and, with `near`, whose middle is within 6 m of this point [east, north]. Its `parts` go from `from` to `upto`,
+ * parts of the length, or with `every` of a stretch of about so many metres that repeats. The bays with a door stay as they are on the ground floor.
+ * `gallery`: colour of the fronts of open galleries on every floor above the ground, with uprights in `post` about every 6 metres, and brown doors.
+ * `bands`: a band of windows on every floor in `frame`, about `every` metres long and `gap` from the ends of its stretch, on a wall in this colour or, where it is 1, the house's own brick;
+ * `line`: a thin level line at each floor.
+ * `loggias`: colour of the fronts of `n` stacks of loggias side by side.
+ * `stairs`: colour of a tower with the stairs before the wall and a little higher than the roof, with a strip of windows in `edge` up both its sides.
+ * `bare`: the house's own brick without windows, with `line` as above.
+ * `boxes`: colour of loose balcony boxes on every floor above the ground, one before a window about every `every` metres, never over a door.
+ * `ground`: colour of the band over a ground floor of glass; bands and loggias may stand above it with `first: 1`.
+ */
+export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, bays, doors: entrances, seed, col, cap, ground }) {
+  const nx = uy, ny = -ux, fh = eaves / floors, bw = L / Math.max(1, bays);
+  let off = 0; // metres that everything is moved out, for the front of the tower
+  const P = (u, y, o, a = 1, b = 1, l = 2, e = 9) => t.vert(ax + ux * u + nx * (o + off), base + y, -(ay + uy * u + ny * (o + off)), a, b, l, e);
+  const paint = (hex, flags = F_RAISED) => { t.setColor(cap.set(hex)); t.setFac(PLAIN, seed, 1, flags); };
+  const flat = (a, b, y0, y1, o) => { t.setNormal(nx, 0, -ny); P(a, y0, o); P(b, y0, o); P(b, y1, o); P(a, y1, o); t.quad(); };
+  const inside = (a, b, y0, y1, o) => { t.setNormal(-nx, 0, ny); P(b, y0, o); P(a, y0, o); P(a, y1, o); P(b, y1, o); t.quad(); };
+  /** An upright plate across the wall from `q` to `o` metres off it, seen from the right (`s` = 1) or the left. */
+  const side = (u, y0, y1, o, s, q = 0) => { t.setNormal(ux * s, 0, -uy * s); const [c, d] = s > 0 ? [o, q] : [q, o]; P(u, y0, c); P(u, y0, d); P(u, y1, d); P(u, y1, c); t.quad(); };
+  const level = (a, b, y, o, s, q = 0) => { t.setNormal(0, s, 0); const [c, d] = s > 0 ? [o, q] : [q, o]; P(a, y, c); P(b, y, c); P(b, y, d); P(a, y, d); t.quad(); };
+  const post = (u, y0, y1, o) => { flat(u - 0.1, u + 0.1, y0, y1, o); side(u - 0.1, y0, y1, o, -1); side(u + 0.1, y0, y1, o, 1); };
+  /** The floor and the front of a gallery or a box. */
+  const tray = (a, b, y, o, hex) => {
+    paint(SLAB); level(a, b, y - 0.2, o, -1); level(a, b, y, o, 1);
+    paint(hex, 0); flat(a, b, y - 0.2, y + PARAPET, o); side(a, y - 0.2, y + PARAPET, o, -1); side(b, y - 0.2, y + PARAPET, o, 1);
+    inside(a, b, y, y + PARAPET, o - 0.08); level(a, b, y + PARAPET, o, 1, o - 0.08);
+  };
+  const under = (a, b) => Math.min(...[a, (a + b) / 2, b].map((u) => ground(u / L))) - 0.3;
+  const over = (a, b) => Math.max(...[a, (a + b) / 2, b].map((u) => ground(u / L)));
+
+  const doors = entrances.map((s) => [s * L - bw / 2, s * L + bw / 2]);
+  /** Draws `skin(a, b, y0, y1)`, but not over the bays with a door on the ground floor. */
+  const cover = (a, b, y0, y1, skin) => {
+    if (y0 < fh) {
+      let u = a;
+      for (const [d0, d1] of doors) { if (d1 <= a || d0 >= b) continue; if (d0 > u) skin(u, d0, y0, Math.min(fh, y1)); u = d1; }
+      if (u < b) skin(u, b, y0, Math.min(fh, y1));
+    }
+    if (y1 > fh) skin(a, b, Math.max(fh, y0), y1);
+  };
+  const free = (a, b, f) => f > 0 || !doors.some(([d0, d1]) => d1 > a && d0 < b);
+  const brick = (a, b, y0, y1) => {
+    t.setColor(col); t.setFac(LAMELLA | (15 << 4), seed, floors, F_BRICK); t.setNormal(nx, 0, -ny);
+    for (const [u, y] of [[a, y0], [b, y0], [b, y1], [a, y1]]) P(u, y, 0.012, u, y, L, eaves);
+    t.quad();
+  };
+  const lines = (a, b, hex) => { paint(hex); for (let f = 1; f < floors; f++) flat(a, b, f * fh - 0.1, f * fh + 0.08, 0.025); };
+  /** A window of a home with `n` panes in a frame. */
+  const pane = (a, b, y0, y1, n, frame, f) => {
+    const w = (b - a) / n, H = y1 - y0, wide = Math.max(2, n) * PANE, own = Math.floor(hash01((ax + ux * a) * 1.7 + (ay + uy * a) * 3.1 + f * 7.9) * 254);
+    paint(frame); flat(a - 0.05, b + 0.05, y0 - 0.05, y1 + 0.05, 0.03);
+    t.setColor(cap.set('#3a4144')); t.setFac(MODERN, own, 2, LAMPLIT);
+    for (let k = 0; k < n; k++) {
+      const l = a + k * w + 0.04, r = l + w - 0.08;
+      P(l, y0, 0.04, k * PANE, H, wide, 2 * H); P(r, y0, 0.04, (k + 1) * PANE, H, wide, 2 * H); P(r, y1, 0.04, (k + 1) * PANE, 2 * H, wide, 2 * H); P(l, y1, 0.04, k * PANE, 2 * H, wide, 2 * H); t.quad();
+    }
+  };
+  const windows = (a, b, y0, y1, frame, f) => pane(a, b, y0, y1, Math.max(1, Math.round((b - a) / 1.1)), frame, f);
+
+  const KINDS = {
+    gallery(p, a, b) {
+      const n = Math.max(1, Math.round((b - a) / 6)), step = (b - a) / n;
+      for (let f = 1; f < floors; f++) {
+        const y = f * fh;
+        if (over(a, b) > y - 0.3) continue; // it would lie in the slope
+        paint('#6b4d3a'); for (let i = Math.ceil(a / bw + 0.3); i * bw < b - 0.5; i += 2) flat(i * bw - 0.45, i * bw + 0.45, y + 0.02, y + 2.1, 0.03); // between two of the shader's windows
+        tray(a, b, y, DEEP, p.gallery);
+      }
+      if (p.post) { paint(p.post, 0); for (let i = 0; i <= n; i++) { const u = Math.min(b - 0.1, Math.max(a + 0.1, a + i * step)); post(u, under(u, u), eaves, DEEP + 0.1); } }
+    },
+    bands(p, a, b, first) {
+      const n = Math.max(1, Math.round((b - a) / p.every)), step = (b - a) / n, gap = p.gap ?? 0.35;
+      cover(a, b, first * fh, eaves, p.bands === 1 ? brick : (...at) => { paint(p.bands, 0); flat(...at, 0.02); });
+      for (let f = first; f < floors; f++) for (let i = 0; i < n; i++) {
+        const l = a + i * step + gap, r = a + (i + 1) * step - gap;
+        if (free(l, r, f) && over(l, r) < f * fh + 0.9) windows(l, r, f * fh + 0.95, f * fh + 2.25, p.frame, f);
+      }
+      if (p.line) lines(a, b, p.line);
+    },
+    loggias(p, a, b, first) {
+      const n = p.n ?? 2, w = (b - a) / n, white = '#dcdad2';
+      let low = first;
+      while (over(a, b) > low * fh + 0.3) low++; // the lowest ones would lie in the slope
+      cover(a, b, low * fh, eaves - 0.1, (...at) => { paint('#8d8778', 0); flat(...at, 0.02); });
+      for (let f = low; f < floors; f++) {
+        const y = f * fh;
+        if (!free(a, b, f)) continue;
+        for (let i = 0; i < n; i++) { const m = a + i * w; windows(m + 0.3, m + w - 1.4, y + 0.9, y + 2.2, white, f); pane(m + w - 1.15, m + w - 0.3, y + 0.1, y + 2.2, 1, white, f + 20); }
+        paint(SLAB); level(a, b, y - 0.15, LOGGIA, -1); level(a, b, y + 0.02, LOGGIA, 1);
+        paint(p.loggias, 0); flat(a, b, y - 0.15, y + PARAPET, LOGGIA);
+      }
+      paint(SLAB); level(a, b, eaves - 0.25, LOGGIA, -1); level(a, b, eaves - 0.05, LOGGIA, 1); flat(a, b, eaves - 0.25, eaves - 0.05, LOGGIA);
+      paint(white, 0); for (let i = 0; i <= n; i++) post(a + i * w, (free(a, b, low) ? low : 1) * fh, eaves - 0.05, LOGGIA + 0.03);
+    },
+    bare(p, a, b) { cover(a, b, 0, eaves, brick); if (p.line) lines(a, b, p.line); },
+    boxes(p, a, b) {
+      const half = Math.min(1.5, bw / 2 + 0.1), n = Math.max(1, Math.round((b - a) / p.every));
+      for (let i = 0; i < n; i++) {
+        const at = Math.floor((a + ((i + 0.5) * (b - a)) / n) / bw);
+        const m = [at, at + 1, at - 1].map((k) => (k + 0.5) * bw).find((c) => c - half > a && c + half < b && free(c - 0.5, c + 0.5, 0)); // beside a door, not over it
+        if (!m) continue;
+        for (let f = Math.max(1, Math.ceil((over(m - half, m + half) + 1.6) / fh)); f < floors; f++) tray(m - half, m + half, f * fh, BOX, p.boxes);
+      }
+    },
+    stairs(p, a, b) {
+      const top = eaves + 1.8, foot = under(a, b), low = eaves - 1;
+      paint(p.stairs, 0); flat(a, b, foot, top, TOWER); level(a, b, top, TOWER, 1, BACK); inside(a, b, low, top, BACK);
+      for (const [u, s] of [[a, -1], [b, 1]]) { side(u, foot, top, TOWER, s); side(u, low, top, 0, s, BACK); }
+      off = TOWER; // its front is a wall of its own
+      for (const u of [a, b - STRIP]) {
+        paint(p.edge, 0); flat(u, u + STRIP, foot, eaves, 0.02);
+        for (let f = 0; f < floors; f++) windows(u + 0.35, u + STRIP - 0.35, f * fh + 1, f * fh + 2.1, p.stairs, f);
+      }
+      off = 0;
+    },
+    ground(p, a, b) {
+      cover(a, b, 0, fh, (...at) => { paint(p.ground, 0); flat(...at, 0.02); });
+      const n = Math.max(1, Math.round((b - a) / 4)), step = (b - a) / n;
+      for (let i = 0; i < n; i++) { const l = a + i * step + 0.2, r = l + step - 0.4; if (free(l, r, 0) && over(l, r) < 1.5) windows(l, r, 0.15, fh - 0.55, '#4a4a48', 40); }
+    },
+  };
+  for (const r of rows) {
+    if (r.to && nx * r.to[0] + ny * r.to[1] < 0.85 || L < (r.min ?? 0) || L > (r.max ?? Infinity)) continue;
+    if (r.near && Math.hypot(ax + (ux * L) / 2 - r.near[0], ay + (uy * L) / 2 - r.near[1]) > 6) continue;
+    const times = r.every ? Math.max(1, Math.round(L / r.every)) : 1, M = L / times;
+    for (let k = 0; k < times; k++) for (const p of r.parts) for (const kind in KINDS) if (p[kind]) KINDS[kind](p, (k + p.from) * M, (k + p.upto) * M, p.first ?? 0);
+  }
+  t.setNormal(nx, 0, -ny); t.setColor(col);
+}
