@@ -9,6 +9,7 @@ import { likeMesh } from '../core/warm-programs.js';
 import { model, box, cyl } from './street-models.js';
 import { GRAVEL_TRACK, LANE, OVALS, TRACKS } from './pitches/tracks.js';
 import { COURT_GROUND } from '../yards/kalleback-court.js';
+import { LUNDEN_GROUND } from '../yards/lunden-play.js';
 import { RING_GROUND } from '../yards/kalleback-ring.js';
 import { STEP_GROUND } from '../yards/kalleback-steps.js';
 import { SITE, SITE_GROUND } from '../yards/kalleback-site.js';
@@ -24,6 +25,7 @@ import { SLOTTSSKOGEN_GROUND } from '../yards/slottsskogen-ground.js';
 import { TERRACE_GROUND } from '../yards/skar-terraces.js';
 import { ROW_GROUND } from '../yards/harlanda-rows.js';
 import { TOLTORP_GROUND } from '../yards/toltorp-school-yard.js';
+import { TOLTORP_WEST_GROUND } from '../yards/toltorp-west-play.js';
 import { GARDEN_GROUND } from '../yards/karralund-gardens.js';
 import { KARRALUND_GROUND } from '../yards/karralund-grounds.js';
 import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
@@ -66,8 +68,10 @@ const BESIDE = [...HOGSBO_GROUND, ['redgravel', [[4273.5, -309], [4302, -323], [
   ['blue', [[2636.3, 2559.1], [2641.8, 2564.4], [2646.2, 2566.2], [2644.0, 2573.3], [2642.5, 2581.8], [2633.3, 2577.3]]],
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
+  ...LUNDEN_GROUND,
   ['mint', TORPA_COURT],
   ['mustard', [[725.7, 957.1], [731.9, 955.8], [735.3, 959.4], [731.7, 963.6], [726.6, 961.9]]], // a small yellow place between low walls north of Götaplatsen: photo of 2025
+  ...TOLTORP_WEST_GROUND,
   ...GARDEN_GROUND, ...ENTRANCE_GROUND, ...SLOTTSSKOGEN_GROUND,
   ...ROW_GROUND,
   ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND,
