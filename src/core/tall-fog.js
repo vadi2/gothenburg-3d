@@ -8,7 +8,10 @@
 // Hills: a wooded ridge in the haze is a little darker and bluer than the sky, not paler. So the haze itself takes that
 // colour with height above the sea, on ground, houses and trees alike: what stands on a hill melts into the hill.
 // The ground beyond the reach of the fog comes from sky-ridges.js.
-import { BufferAttribute, ShaderChunk } from 'three';
+//
+// Direction: at sunrise and sunset the horizon glows on one side only. So the haze has a colour for every pixel, the same as `low` in the
+// dome of environment.js, and not one for the whole picture, or houses to the side of the glow would stand orange against a blue sky.
+import { BufferAttribute, ShaderChunk, ShaderLib } from 'three';
 import { readQuality } from './quality.js';
 import { numbers } from './far-shapes.js';
 
@@ -22,14 +25,31 @@ const AT_ONCE = 4000;         // corners per step
 /** Air over land, seen at a slope of `down` from `aloft`: darker and bluer than the horizon. Also the dome's, below the horizon. */
 export const LOOK_DOWN = `vec3 lookDown( float down, float aloft ) { return 1.0 - vec3( 0.26, 0.19, 0.12 ) * smoothstep( 0.0, 0.3, down ) * aloft; }`;
 
+// Shared by all materials: three.js copies vectors for each of them, but hands on a typed array as it is.
+const airGlow = new Float32Array(4), airSun = new Float32Array(2);
+for (const { uniforms } of Object.values(ShaderLib)) if (uniforms.fogColor) Object.assign(uniforms, { airGlow: { value: airGlow }, airSun: { value: airSun } });
+/** The glow of the horizon under the sun: its colour as on the screen, how strong it is, and where the sun is. The colour of the fog is that of the horizon elsewhere. */
+export function setAirGlow({ x: r, y: g, z: b }, strength, sunDir) {
+  const flat = Math.hypot(sunDir.x, sunDir.z) || 1;
+  airGlow.set([r, g, b, strength]);
+  airSun.set([sunDir.x / flat, sunDir.z / flat]);
+}
+
 const patch = (chunk, from, to) => {
   if (!ShaderChunk[chunk].includes(from)) throw new Error(`tall-fog: ${chunk} has changed`);
   ShaderChunk[chunk] = ShaderChunk[chunk].replace(from, to);
 };
-patch('fog_pars_vertex', 'varying float vFogDepth;', 'varying float vFogDepth;\nattribute float aTall;\nvarying float vTall;\nvarying float vSeaHeight;');
-patch('fog_vertex', 'vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z;\nvTall = aTall;\nvSeaHeight = cameraPosition.y + dot( viewMatrix[ 1 ].xyz, mvPosition.xyz );');
-patch('fog_pars_fragment', 'varying float vFogDepth;', 'varying float vFogDepth;\nvarying float vTall;\nvarying float vSeaHeight;');
+patch('fog_pars_vertex', 'varying float vFogDepth;', 'varying float vFogDepth;\nattribute float aTall;\nvarying float vTall;\nvarying vec3 vAirWay;');
+patch('fog_vertex', 'vFogDepth = - mvPosition.z;', 'vFogDepth = - mvPosition.z;\nvTall = aTall;\nvAirWay = mvPosition.xyz * mat3( viewMatrix );');
+patch('fog_pars_fragment', 'varying float vFogDepth;', 'varying float vFogDepth;\nvarying float vTall;\nvarying vec3 vAirWay; // from the eye, m east, up and south');
 patch('fog_pars_fragment', 'uniform float fogFar;', `uniform float fogFar;
+uniform vec4 airGlow;
+uniform vec2 airSun;
+// The colour of the horizon this way (in the city's axes), as low in the dome.
+vec3 airColor( vec3 way ) {
+  float toSun = max( 0.0, dot( normalize( way.xz + 1e-5 ), airSun ) );
+  return mix( fogColor, airGlow.rgb, airGlow.a * toSun * toSun * toSun );
+}
 ${LOOK_DOWN}
 // 1 in dry weather, 0 in rain: environment.js brings the fog closer then, but also thins it with height.
 float airDry() { return smoothstep( 0.65, 0.88, fogFar / ( ${CLEAR.toFixed(1)} + 2.5 * max( 0.0, cameraPosition.y - 15.0 ) ) ); }
@@ -37,18 +57,27 @@ float airDry() { return smoothstep( 0.65, 0.88, fogFar / ( ${CLEAR.toFixed(1)} +
 float airAloft() { return smoothstep( 80.0, 380.0, cameraPosition.y ) * airDry(); }
 // The haze takes this off the colour of the horizon: over hills, and looking down from high up.
 vec3 airShade() {
-  float share = smoothstep( 22.0, 75.0, vSeaHeight ) * airDry() * mix( 1.0, 0.45, smoothstep( 1.0, 3.2, vFogDepth / fogFar ) );
-  return ( 1.0 - vec3( 0.2, 0.15, 0.1 ) * share ) * lookDown( ( cameraPosition.y - vSeaHeight ) / max( vFogDepth, 1.0 ), airAloft() );
+  float share = smoothstep( 22.0, 75.0, cameraPosition.y + vAirWay.y ) * airDry() * mix( 1.0, 0.45, smoothstep( 1.0, 3.2, vFogDepth / fogFar ) );
+  return ( 1.0 - vec3( 0.2, 0.15, 0.1 ) * share ) * lookDown( -vAirWay.y / max( vFogDepth, 1.0 ), airAloft() );
 }
 // From up there the land is never quite lost, until it ends.
 float airMost() { return 1.0 - 0.18 * airAloft() * ( 1.0 - smoothstep( 2600.0, 4800.0, vFogDepth ) ); }`);
+// The colour of the horizon as light, for panes that mirror it. `without`: what they mirror in a scene without fog.
+ShaderChunk.fog_pars_fragment += `
+vec3 airMirrored( vec3 way, vec3 without ) {
+  #ifdef USE_FOG
+    return sRGBTransferEOTF( vec4( airColor( way ), 1.0 ) ).rgb;
+  #else
+    return without;
+  #endif
+}`;
 patch('fog_fragment', 'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', `
   // In rain it shows against the clouds from the street, but from high up it would float in the grey.
   float tallShare = smoothstep( 6.0, 80.0, vTall ) * ( 1.0 - ( 1.0 - airDry() ) * smoothstep( 80.0, 250.0, cameraPosition.y ) );
   float tallMost = mix( 1.0, min( 1.0, 0.55 + 0.07 * vFogDepth / fogFar + 0.24 * ( 1.0 - airDry() ) ), tallShare );
   // Air in front of something dark is not as bright as the whole sky behind it.
   vec3 tallShade = 1.0 - vec3( 0.36, 0.29, 0.21 ) * smoothstep( tallMost, 1.0, fogFactor ) * tallShare * smoothstep( 1.0, 0.8, tallMost );
-  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor * min( tallShade, airShade() ), min( fogFactor, min( tallMost, airMost() ) ) );`);
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, airColor( vAirWay ) * min( tallShade, airShade() ), min( fogFactor, min( tallMost, airMost() ) ) );`);
 
 const made = new WeakMap(); // position -> aTall; tiles of one mesh share their corners
 
