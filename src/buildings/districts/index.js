@@ -74,6 +74,7 @@ import * as engelbrektsgatan from './engelbrektsgatan.js';
 import * as hokegardsgatan from './hokegardsgatan.js';
 import * as toltorpTerraces from './toltorp-terraces.js';
 import * as poolRing from './pool-ring.js';
+import * as toltorpSlope from './toltorp-slope.js';
 import * as hotelHeden from './hotel-heden.js';
 import * as skanegatan from './skanegatan.js';
 import * as lorensbergsgatan from './lorensbergsgatan.js';
@@ -257,6 +258,7 @@ const DISTRICTS = [
   hokegardsgatan,
   toltorpTerraces,
   poolRing,
+  toltorpSlope,
   toltorp,
   valhalla,
   parks,
