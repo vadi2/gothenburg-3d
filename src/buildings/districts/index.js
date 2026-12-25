@@ -5,6 +5,7 @@ import * as anggardenRows from './anggarden-rows.js';
 import * as anggarden from './anggarden.js';
 import * as anggardenWest from './anggarden-west.js';
 import * as anggardenVillas from './anggarden-villas.js';
+import * as anggardenGarages from './anggarden-garages.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
 import * as stampen from './stampen.js';
@@ -235,6 +236,7 @@ const DISTRICTS = [
   anggardenNew, // before the two lists for all of its ground
   anggardenRows, // before a list for all of Änggården
   anggardenVillas, // and this one
+  anggardenGarages, // and this one
   anggardenWest,
   anggarden,
   avenyn,
