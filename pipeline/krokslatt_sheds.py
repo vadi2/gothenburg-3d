@@ -37,8 +37,12 @@ def main(data, name="krokslatt-sheds.json"):
         if "k" in s:
             roofs[middle_m(new)] = s["k"]
     city["buildings"] = [b for i, o in enumerate(old) for b in (o, *behind.get(i, []))]
-    kept = [r for r in colours["roofs"] if tuple(r["p"]) not in roofs]
-    colours["roofs"] = sorted(kept + [{"p": list(p), "k": k} for p, k in roofs.items()], key=lambda r: (r["p"][0] // 256, r["p"][1], r["p"][0]))
+    kept = [r for r in colours["roofs"] if roofs.get(tuple(r["p"]), r["k"]) == r["k"]]
+    there, middles = {tuple(r["p"]) for r in kept}, shapely.STRtree(shapely.points([r["p"] for r in kept]))
+    for p, k in roofs.items():
+        if p not in there:  # behind its neighbour, so that every other line keeps its place
+            kept[int(middles.nearest(shapely.Point(p)))].setdefault("then", []).append({"p": list(p), "k": k, "new": 1})
+    colours["roofs"] = [r for o in kept for then in [o.pop("then", [])] for r in (o, *then)]
     pack.write_layer(data / "buildings.json", city)
     pack.write_layer(data / "roofs.json", colours)
     print(f"{sum(map(len, behind.values()))} of {len(sheds)} houses added")

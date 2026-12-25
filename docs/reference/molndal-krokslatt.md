@@ -40,7 +40,7 @@ Outlines cut in `pipeline/blocks/molndal_edge.py`, lines good to about 1 m; the 
 - **Two works with roofs like saw-teeth** (`pipeline/blocks/krokslatt_teeth.py`, photo of 2021): the one at 2164, 3701 has three teeth with glass to the east on its eastern hall, a low part between its two halls; the one at 2223, 3738 one long lantern. *Seen*: outlines, which side is glass.
 
 ## Guessed
-- The black hall's teeth rise 1.6 m above the hall's roof; cars stand where they stood in 2021, in the paint nearest to theirs. Chimneys and dormers of the school: place seen, height guessed.
+- The black hall's teeth rise 1.6 m above the hall's roof; cars stand where they stood in 2021, in the paint nearest to theirs (`src/features/krokslatt-deck-cars.js`). Chimneys and dormers of the school: place seen, height guessed.
 - The two works: the low part 3.4 m, halls 7.5 m; the teeth begin at the edge of the hall's roof and rise 0.7 to 1.4 m to the glass, by their width (in the table each height counts from the ground under that tooth, and the ground slopes).
 - That the annexe is 3.4 m high and the pale hall 4.6 m (from their shadows), and all walls of these two houses.
 - Heights of all these, compared with the shadows of the houses beside them: churches 4.8 and 5.4 m, school 7.5, the strips on the towers 1.2. Walls of the churches and the school.
@@ -54,7 +54,7 @@ Outlines cut in `pipeline/blocks/molndal_edge.py`, lines good to about 1 m; the 
 - Glazing bars in the mill's windows, the small brick crosses in the white panels, the glass stairwell on the weaving mill. The wall has faint joints of panels where old brick has none.
 - The glass doors of a block of flats on rendered villas.
 - Houses cut by the edge of the map.
-- The cars on the deck of the black hall, and the ramp through it at 2599, 3796.
+- The ramp through the deck of the black hall at 2599, 3796.
 - The cars in the car park by the motorway, and the green island in it.
 - Cars and containers that the map holds for houses.
 - Lantmäteriet's photo of 2026 (16 cm, CC BY 4.0) would show more, but needs an account.

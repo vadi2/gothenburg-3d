@@ -18,7 +18,6 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `boxes`: { col, every, sill, to }, two box dormers of sheet for every home of a row, or with { at, wide } instead of `every` boxes of `wide` windows at these parts of the length; its `pitch` then holds however low the walls; without `col` in the colour of the roof; `to`: only on the slope that faces this way, [east, north].
  * `brick`: laid in brick; with WOOD: dark stained boards without white trim.
  * `cap`: colour of the roof edge, on small houses too.
- * `cars`: cars on a flat roof, [x, z, how far each is turned (0: east-west), number of its paint in CAR_PAINT].
  * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }.
  * `deck`: colours of a flat roof, or of a pitched one with `planted`.
  * `doors`: the way the doors of a row of garages face, [east, north].
