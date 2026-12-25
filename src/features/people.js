@@ -48,6 +48,7 @@ export const HAIRS = ['#d9b777', '#c79f5c', '#a57c48', '#6d4a2f', '#4a3323', '#2
 const OUT = [[0, 0.22], [3, 0.05], [5, 0.05], [7, 0.45], [9, 0.75], [11, 1], [20, 1], [22, 0.6], [24, 0.22]];
 const POSE_NONE = 0, POSE_PHONE = 1, POSE_TALK = 2, POSE_KNEES = 3, POSE_LOUNGE = 4, POSE_CHAIR = 5, POSE_BENCH = 7; // from 3 on: sitting
 const PARKS = new Set(['park', 'garden', 'village_green']);
+const NO_RUGS = new Set(['asphalt', 'gravel', 'bare', 'court', 'playground', 'plaza', 'pedestrian', 'flowerbed', 'construction', 'track']); // of landuse: lies in a park, but nobody has a picnic on it
 const LAWN = 0.9;                    // groups sitting on the grass per 40 m cell of park, at noon
 const RUGS = ['#6b2f2c', '#2c3a52', '#3c4f3a', '#7a6a4c', '#4c4a4e'];
 const PRAMS = 0.04, PRAM_PLACES = [[-811, 920, 240, 0.1], [-235, 450, 240, 0.1]]; // share of the walking groups with a pram; more in Haga and around Magasinsgatan
@@ -176,7 +177,8 @@ export default {
       }
     }
     // Trees are planted after the start; nobody sits down before that.
-    let trunks = null, gravel = []; // yards of gravel: { rings }
+    let trunks = null; const hard = new Grid(40); // yards, courts, squares and beds: { rings }
+    const EDGES = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]; // m from the middle of a rug
     const lawnsWaiting = [];
     function* indexTrunks(list) {
       const map = new Map();
@@ -198,7 +200,7 @@ export default {
     function lawnPoint(it) {
       for (let t = 0; t < 6; t++) {
         const x = it.x + between(-0.5, 0.5) * CELL, z = it.z + between(-0.5, 0.5) * CELL, y = ctx.heightAt(x, z);
-        if (!inPlaza(it, x, z) || gravel.some((yard) => inPlaza(yard, x, z)) || ctx.nearestRoad(x, z, 5) || nearTrunk(x, z, 2.2)) continue;
+        if (!inPlaza(it, x, z) || EDGES.some(([i, j]) => hard.at(x + i, z + j).some((yard) => inPlaza(yard, x + i, z + j)) || ctx.baysAt?.(x + i, z + j)) || ctx.nearestRoad(x, z, 5) || nearTrunk(x, z, 2.2)) continue;
         if (!roomy(x, z, 1.1) || [[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([i, j]) => solidAt(x + i, z + j) || Math.abs(ctx.heightAt(x + i, z + j) - y) > 0.15)) continue;
         return [x, z];
       }
@@ -271,7 +273,11 @@ export default {
     function* buildIndex() {
       walkSegs = segments.filter(isWalk);
       indexPlaces(); yield;
-      gravel = landuse.filter((l) => l.c === 'gravel').map((l) => ({ rings: l.r.map(flatToXZArray) }));
+      for (const l of landuse) if (NO_RUGS.has(l.c)) {
+        const rings = l.r.map(flatToXZArray), b = ringBounds(rings[0]);
+        hard.insert({ rings }, b.minx, b.minz, b.maxx, b.maxz);
+      }
+      yield;
       for (const l of landuse) if (PARKS.has(l.c)) { addPark(l); yield; }
       for (const s of segments) if (s.t === 'rail' && !s.tu) addRail(s);
       yield;
