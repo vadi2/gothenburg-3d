@@ -6,6 +6,9 @@ Source: [smedjegatan-report], the city's report on the block between Packhusplat
 
 **The largest finding: the whole west side of the park is one plain yellow brick block of 1943, and beside it on Kronhusgatan stands a dark red house of 2004. The game has two ornate old plaster houses, one yellow and one white.**
 
+**Built since** (T40, `src/buildings/districts/kronhusparken.js`): the flats of 1943, the dark blue pavilion in their yard and the red house of 2004; the corner house at Smedjegatan's end is in `stora-hamnkanalen.js`. What follows describes the game before.
+Still guesses: the doors behind the balconies, and the red house's front away from the photos. Not built: the cream-yellow house with red gates east of it, the café's corner bay, and the street things.
+
 ## The block of flats, 1943 (-293,-26; x -310 to -276, z -50 to -2)
 - **Four floors** in an L, 13.3 m to the eaves on the map. Smooth **yellow brick**, `#aba38e` / `#807663`, with thin pale joints. Along the park and on Postgatan the **ground floor is smooth pale grey granite** in large slabs, and strips of the same stone run up at the stairs with an upright band of small panes in each.
 - **Windows**: single panes, slightly upright, thin white frames set close to the face of the wall, **no surround and no sill to speak of**, in quite even rows. On the ground floor towards the park wide shop windows with dark frames.
