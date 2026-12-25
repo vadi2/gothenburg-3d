@@ -13,7 +13,7 @@ const [west, south, east, north] = JSON.parse(readFileSync(new URL('meta.json', 
 const STREETS = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'service']);
 const STEP = 4, SIDE = 4; // m
 const LIMIT = 0.0025; // share of all streets, near bridges, tunnels and water most of all
-const PATHS = 0.009; // of all cycle paths, likewise; 0.0068 on 25 December, 0.081 before the ground was levelled for them
+const PATHS = 0.009; // of all cycle paths, likewise; 0.0069 on 25 December, 0.081 before the ground was levelled for them
 
 let all = 0, tilted = 0;
 const steep = {}, high = (e, n) => land.heightAt(e, -n);

@@ -5,7 +5,7 @@ Needs: pip install numpy pillow scipy shapely pyproj tifffile. Run it again when
 level_roads.py bends the 16 m grid, which cannot hold a level street beside steep rock, and leaves the ground round bridges alone. Where a
 street still tilts, this puts its carriageway and pavements on a bed that is level across and even along, cut into the hill
 above it and filled up below it. A road under a bridge, in a cutting too narrow for the big grid, gets its measured height,
-and so does any street, cycle path or track where the big grid is metres off (WRONG). The ground beside it runs back to the old height within a few metres, as a rock cut or a bank.
+and so does any street, cycle path or track where the big grid is metres off (WRONG; BUMP for a cycle path). The streets come first and don't notice the paths. The ground beside it runs back to the old height within a few metres, as a rock cut or a bank.
 Rock faces that the big grid rounds off (Kvarnberget, Ramberget) get their measured shape, up to the streets beside them.
 So do yards on hillsides where it is metres off, and level ground (squares, pitches) where it has bumps, with the streets and tracks on it.
 
@@ -35,6 +35,7 @@ WALK = 2.6        # m of pavement beside the carriageway
 PATH = 30         # dm, a cycle path whose width is not known
 VERGE = 0.3       # m beside a cycle path that are as level as the path
 ABREAST = 1.0     # m between the edges of a cycle path and of what runs beside it, up to which they lie at the same height
+TOGETHER = 60.0   # how firmly: between them the ground is too coarse for a step
 SMOOTH = 1500.0   # how even the street is along its length: larger = longer waves are ironed out
 SIDEWAYS = 11.0   # m between streets, or their two halves, that lie at the same height
 MOST = 4.0        # m that a bed may rise or sink, about, from the ground down its middle or from its measured height
@@ -50,6 +51,7 @@ WRONG = (2.0, 3.5)  # m that the grid is off, either way, where a street starts 
 STEEPEST = (0.22, 0.08)  # of a street, of a track
 OVER = 1.0        # m that the scan may lie above that where the map has a track below ground: more is what the track passes under
 EASE = 40.0      # m along which that begins and ends
+PASSES = 0.35    # times that, ENDS, for a cycle path: most of them pass beside the end of a bridge or tunnel, and do not land there
 TRAIN = 3         # times that, and ENDS, for a railway, and for a tram that the map has below ground
 ENDS = (24.0, 12.0, 90.0)  # and towards where nothing moves: m at least, m for every metre it is off, m at most
 QUAY = 2.0        # m above the sea that is y = 0, as in build_terrain.py
@@ -67,7 +69,7 @@ YARD = 14.0       # m round a house where the ground gets its measured height to
 OFF = 1.8         # m that the big grid is off there, at least
 LAWN = 200.0      # m2 off by that much, or it stays
 LEVEL = (10.0, 0.8)  # m around a place, and m that the scan may vary there: a square or a pitch, and a bump of the grid shows
-BUMP = (0.8, 1.4)  # m that the grid is off on such ground where a street starts to get its measured height, and where it gets it in full; the ground from the first
+BUMP = (0.8, 1.4)  # m that the grid is off on such ground where a street starts to get its measured height, and where it gets it in full; the ground from the first. For a cycle path anywhere
 SQUARE = 40.0     # m2 off by that much, or it stays
 FADE = 18.0       # m beyond that along which it ends
 COARSE = 20       # cm: steps of the heights on a rock face; finer ones cost three times the space and don't show; yards that are this far off are slopes too
@@ -117,6 +119,16 @@ def beside_lanes(s):
     return 0.8 if s["c"] in ("motorway", "trunk", "service") else WALK
 
 
+def half_width(s):
+    """m from the middle to where the bed ends, and to where the lanes do: 0 where there are none."""
+    if s["t"] == "rail":
+        return 1.6, 0
+    if for_bikes(s):
+        return s.get("w", PATH) / 20 + VERGE, 0
+    lanes = (s["w"] / 10 if s.get("w") else WIDTH[s["c"]]) / 2
+    return lanes + beside_lanes(s), lanes
+
+
 def outside(line):
     """The parts of a track that do not run through one of TUNNELS, or into it."""
     for mouths in shapely.points(TUNNELS):
@@ -126,11 +138,12 @@ def outside(line):
     return [line]
 
 
-def streets(segments):
-    """Places every STEP m: where, which way, half the width, street number; and rows of three in a line, also over the joints between segments."""
-    P, D, W, K, triples, ends = [], [], [], [], [], {}
+def streets(segments, which):
+    """Places every STEP m on which, the numbers of segments: where, which way, half the width of the bed and of the lanes, street number; and rows of three in a line, also over the joints between segments."""
+    P, D, W, drive, K, triples, ends = [], [], [], [], [], [], {}
     n = 0
-    for k, s in enumerate(segments):
+    for k in which:
+        s = segments[k]
         if s.get("tu") or s.get("br") or not (s["t"] == "rail" or s["t"] == "road" and s["c"] in WIDTH or for_bikes(s)):
             continue
         line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
@@ -139,7 +152,8 @@ def streets(segments):
             p = shapely.get_coordinates(shapely.line_interpolate_point(line, np.linspace(0, line.length, m + 1)))
             d = np.gradient(p, axis=0)
             P.append(p); D.append(d / np.maximum(np.hypot(*d.T), 1e-6)[:, None])
-            W.append(np.full(m + 1, 1.6 if s["t"] == "rail" else s.get("w", PATH) / 20 + VERGE if for_bikes(s) else (s["w"] / 10 if s.get("w") else WIDTH[s["c"]]) / 2 + beside_lanes(s)))
+            for widths, half in zip((W, drive), half_width(s)):
+                widths.append(np.full(m + 1, half))
             K.append(np.full(m + 1, k))
             i = np.arange(n, n + m + 1)
             triples.append(np.stack([i[:-2], i[1:-1], i[2:]], axis=1))
@@ -154,11 +168,11 @@ def streets(segments):
                 same.append((e, f))
                 if ((P[near] - P[e]) * (P[far] - P[f])).sum() < 0:  # straight on
                     triples.append(np.array([[near, e, far]]))
-    return P, D, np.concatenate(W), np.concatenate(K), np.concatenate(triples), np.array(same)
+    return P, D, np.concatenate(W), np.concatenate(drive), np.concatenate(K), np.concatenate(triples), np.array(same)
 
 
 def below(P, K, segments, y0, ends, data, raw):
-    """How much each place needs its measured height, 0..1: right below a bridge, or where the grid is far off; and how much higher than the grid its bed
+    """How much each place needs its measured height, 0..1: right below a bridge, or where the grid is far off; how much higher than the grid its bed
     comes to lie. ends: shapes near which only what is right below a bridge moves."""
     from real_ground import Ground
     decks = [line for s in segments if s.get("br") and not s.get("tu") and len(s["p"]) > 2 for line in [LineString(np.reshape(s["p"], (-1, 2)) / 10)]]
@@ -177,7 +191,8 @@ def below(P, K, segments, y0, ends, data, raw):
     around, seen = real.at(P[:, 0] + LEVEL[0] * np.cos(turn)[:, None], P[:, 1] + LEVEL[0] * np.sin(turn)[:, None], soft=False)
     around = np.maximum(np.vstack([around, z]) - QUAY, 0)
     level = known & seen.all(axis=0) & (np.ptp(around, axis=0) < LEVEL[1]) & (scan > 0.1)
-    some, full = np.where(level, np.reshape(BUMP, (2, 1)), np.reshape(WRONG, (2, 1)))
+    bike = np.array([for_bikes(s) for s in segments])[K]
+    some, full = np.where(level | bike, np.reshape(BUMP, (2, 1)), np.reshape(WRONG, (2, 1)))
     rail, train, low = (np.array(a)[K] for a in ([s["t"] == "rail" for s in segments], [s["c"] == "standard_gauge" for s in segments], [s.get("lv", 0) < 0 for s in segments]))
     low &= rail
     slow = np.where(train | low, TRAIN, 1)
@@ -201,7 +216,7 @@ def below(P, K, segments, y0, ends, data, raw):
         return np.where(slow > 1, eased(tree, P, much, EASE * TRAIN), eased(tree, P, much, EASE))
 
     wrong = begins(smooth((np.abs(bed) - some) / (full - some)))
-    for shapes, whose, slower in (ends, np.arange(len(P)), slow), (shapely.points(TUNNELS.reshape(-1, 2)), np.flatnonzero(rail), np.ones(len(P))):
+    for shapes, whose, slower in (ends, np.arange(len(P)), np.where(bike, PASSES, slow)), (shapely.points(TUNNELS.reshape(-1, 2)), np.flatnonzero(rail), np.ones(len(P))):
         i, far = shapely.STRtree(shapes).query_nearest(shapely.points(P[whose]), max_distance=ENDS[2] * TRAIN + 5, return_distance=True, all_matches=False)
         i = whose[i[0]]
         wrong[i] *= smooth((far - 5) / np.clip(ENDS[1] * np.abs(bed[i]), ENDS[0], ENDS[2]) / slower[i])
@@ -282,16 +297,68 @@ def crags(head, ground, data, raw, right):
     return c0, r0, np.where(much > 0.02, much, 0), np.where(yard > 0.02, yard, 0), np.clip(off, -CLIMB, CLIMB), np.where((court > 0) | ndi.binary_dilation(level, iterations=2), FINE, COARSE)
 
 
-def main(data, raw):
-    head, ground = heights(data)
-    segments = json.loads((data / "roads.json").read_text())["segments"]
-    P, D, W, K, triples, same = streets(segments)
+def beds(data, raw, ground, segments, places, free, ends, solid):
+    """How much each place asks to be levelled, how high its bed lies, and how much it needs its measured height.
+    solid: these three for the first of the places, which stay as they are. ends: as for below."""
+    P, D, W, _, K, triples, same = places
+    west, south, east, north = json.loads((data / "meta.json").read_text())["extent_m"]
     bike = np.array([for_bikes(s) for s in segments])[K]
-    drive = np.where(bike, 0, W - np.array([beside_lanes(s) for s in segments])[K])  # m from the middle to the edge of the lanes
     far = np.where(bike, W, SIDE)
     side = np.stack([-D[:, 1], D[:, 0]], axis=1) * far[:, None]
     tilt = np.abs(ground(P + side) - ground(P - side)) / (2 * far)
 
+    # How much each place asks to be levelled: its own tilt, or that of a place near it
+    own = np.clip((tilt - TILT[0]) / (TILT[1] - TILT[0]), 0, 1)
+    tree = cKDTree(P)
+    # Two highways that part or join share their lanes for a while: at different heights there would be a step, in a cutting even a wall.
+    fast = np.array([s["c"] in ("motorway", "trunk") for s in segments])[K]
+    i, j = tree.query_pairs(LANES, output_type="ndarray").T
+    step = np.abs(ground(P)[i] - ground(P)[j])
+    shared = fast[i] & fast[j] & (K[i] != K[j]) & (np.abs(((P[i] - P[j]) * D[i]).sum(axis=1)) < STEP * 0.6) & (np.abs((D[i] * D[j]).sum(axis=1)) > 0.9)
+    for a in (i, j):
+        np.maximum.at(own, a[shared], np.clip(step[shared] / STEP_UP - 1, 0, 1))
+    ask = eased(tree, P, own, SPREAD)
+    inside = (P[:, 0] > west - EDGE) & (P[:, 0] < east + EDGE) & (P[:, 1] > south - EDGE) & (P[:, 1] < north + EDGE)
+    ask *= free(P) * inside
+
+    y0, n = ground(P), len(P)
+    under, higher = below(P, K, segments, y0, ends, data, raw)
+    under *= inside
+    y0 += higher * inside
+    ask = np.maximum(ask, under * free(P))
+    fixed = 0
+    if solid:
+        fixed = len(solid[0])
+        ask[:fixed], y0[:fixed], under[:fixed] = solid
+
+    # The height of the bed: that of the ground down the middle, ironed out, and the same for streets side by side
+    rows = np.arange(len(triples))
+    bend = sparse.csr_matrix((np.tile([1.0, -2.0, 1.0], (len(rows), 1)).T.ravel(), (np.tile(rows, 3), triples.T.ravel())), (len(rows), n))
+    beside = tree.query_pairs(SIDEWAYS, output_type="ndarray")
+    beside = beside[K[beside[:, 0]] != K[beside[:, 1]]]
+    d = P[beside[:, 0]] - P[beside[:, 1]]
+    near = ~bike[beside].any(axis=1) | (np.hypot(*d.T) < W[beside].sum(axis=1) + ABREAST)  # a cycle path further off may run higher up the hillside
+    beside, d = beside[near], d[near]
+    touch = beside[np.hypot(*d.T) < STEP * 0.55]  # where one street begins on another
+    across = np.abs((d * D[beside[:, 0]]).sum(axis=1)) < STEP * 0.6  # abreast, not one after the other
+    beside = beside[across]
+    firm = np.where(bike[beside].sum(axis=1) == 1, TOGETHER, 2)
+    weight = np.concatenate([np.full(len(same) + len(touch), SMOOTH), firm * np.clip(1.5 - np.hypot(*d[across].T) / SIDEWAYS, 0, 1), np.full(shared.sum(), 60.0)])
+    tie = np.concatenate([same, touch, beside, np.stack([i, j], axis=1)[shared]])
+    rows = np.arange(len(tie))
+    link = sparse.csr_matrix((np.r_[np.ones(len(tie)), -np.ones(len(tie))], (np.tile(rows, 2), tie.T.ravel())), (len(tie), n))
+    hold = 1 + 1e4 * (1 - ask) ** 2  # a place that does not ask stays as it is
+    hold[:fixed] = 1e7
+    A = sparse.diags(hold) + SMOOTH * bend.T @ bend + link.T @ sparse.diags(weight) @ link
+    y, info = linalg.cg(A.tocsr(), hold * y0, x0=y0, rtol=1e-8, maxiter=4000, M=sparse.diags(1 / A.diagonal()))
+    y = y0 + MOST * np.tanh((y - y0) / MOST)
+    print(f"{len(P)} places, {3 * (own > 0).sum() / 1000:.1f} km ask; solver {info}; bed {np.abs(ask * (y - ground(P))).max():.1f} m from the grid at most")
+    return ask, y, under
+
+
+def main(data, raw):
+    head, ground = heights(data)
+    segments = json.loads((data / "roads.json").read_text())["segments"]
     west, south, east, north = json.loads((data / "meta.json").read_text())["extent_m"]
 
     # Where nothing moves
@@ -322,46 +389,14 @@ def main(data, raw):
             out[i[0]] = np.minimum(out[i[0]], smooth((far - none) / (full - none)))
         return out
 
-    # How much each place asks to be levelled: its own tilt, or that of a place near it
-    own = np.clip((tilt - TILT[0]) / (TILT[1] - TILT[0]), 0, 1)
-    tree = cKDTree(P)
-    # Two highways that part or join share their lanes for a while: at different heights there would be a step, in a cutting even a wall.
-    fast = np.array([s["c"] in ("motorway", "trunk") for s in segments])[K]
-    i, j = tree.query_pairs(LANES, output_type="ndarray").T
-    step = np.abs(ground(P)[i] - ground(P)[j])
-    shared = fast[i] & fast[j] & (K[i] != K[j]) & (np.abs(((P[i] - P[j]) * D[i]).sum(axis=1)) < STEP * 0.6) & (np.abs((D[i] * D[j]).sum(axis=1)) > 0.9)
-    for a in (i, j):
-        np.maximum.at(own, a[shared], np.clip(step[shared] / STEP_UP - 1, 0, 1))
-    ask = eased(tree, P, own, SPREAD)
-    inside = (P[:, 0] > west - EDGE) & (P[:, 0] < east + EDGE) & (P[:, 1] > south - EDGE) & (P[:, 1] < north + EDGE)
-    ask *= free(P) * inside
-
-    y0, n = ground(P), len(P)
-    under, higher = below(P, K, segments, y0, keep["bridge"] + keep["tunnel"] + keep["pool"], data, raw)
-    under *= inside
-    y0 += higher * inside
-    ask = np.maximum(ask, under * free(P))
-
-    # The height of the bed: that of the ground down the middle, ironed out, and the same for streets side by side
-    rows = np.arange(len(triples))
-    bend = sparse.csr_matrix((np.tile([1.0, -2.0, 1.0], (len(rows), 1)).T.ravel(), (np.tile(rows, 3), triples.T.ravel())), (len(rows), n))
-    beside = tree.query_pairs(SIDEWAYS, output_type="ndarray")
-    beside = beside[K[beside[:, 0]] != K[beside[:, 1]]]
-    d = P[beside[:, 0]] - P[beside[:, 1]]
-    near = ~bike[beside].any(axis=1) | (np.hypot(*d.T) < W[beside].sum(axis=1) + ABREAST)  # a cycle path further off may run higher up the hillside
-    beside, d = beside[near], d[near]
-    touch = beside[np.hypot(*d.T) < STEP * 0.55]  # where one street begins on another
-    across = np.abs((d * D[beside[:, 0]]).sum(axis=1)) < STEP * 0.6  # abreast, not one after the other
-    beside = beside[across]
-    weight = np.concatenate([np.full(len(same) + len(touch), SMOOTH), 2 * np.clip(1.5 - np.hypot(*d[across].T) / SIDEWAYS, 0, 1), np.full(shared.sum(), 60.0)])
-    tie = np.concatenate([same, touch, beside, np.stack([i, j], axis=1)[shared]])
-    rows = np.arange(len(tie))
-    link = sparse.csr_matrix((np.r_[np.ones(len(tie)), -np.ones(len(tie))], (np.tile(rows, 2), tie.T.ravel())), (len(tie), n))
-    hold = 1 + 1e4 * (1 - ask) ** 2  # a place that does not ask stays as it is
-    A = sparse.diags(hold) + SMOOTH * bend.T @ bend + link.T @ sparse.diags(weight) @ link
-    y, info = linalg.cg(A.tocsr(), hold * y0, x0=y0, rtol=1e-8, maxiter=4000, M=sparse.diags(1 / A.diagonal()))
-    y = y0 + MOST * np.tanh((y - y0) / MOST)
-    print(f"{len(P)} places, {3 * (own > 0).sum() / 1000:.1f} km ask; solver {info}; bed {np.abs(ask * (y - ground(P))).max():.1f} m from the grid at most")
+    # The streets and tracks first, as if there were no cycle paths; then the paths too, which come to the streets as they lie
+    of_bikes = np.array([for_bikes(s) for s in segments])
+    solid = None
+    for which in (np.flatnonzero(~of_bikes), np.argsort(of_bikes, kind="stable")):
+        places = streets(segments, which)
+        solid = ask, y, under = beds(data, raw, ground, segments, places, free, keep["bridge"] + keep["tunnel"] + keep["pool"], solid)
+    P, _, W, drive, K = places[:5]
+    bike = of_bikes[K]
 
     # The ground on the fine grid
     cell, cols, fine = head["cell"], head["cols"], head["cell"] / N

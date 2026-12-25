@@ -50,7 +50,7 @@ Source: [tunnel-report], page 24: one large air photo towards the south, early s
 - **The gardens south of the square** (about -1990,1090) are closed old trees with small brown roofs between them; the game has trees there too, but lawn shows between.
 
 **The old ferry terminal on Masthuggskajen** (T08), -1730,731: **a long white building of two floors**, dark ribbon windows on both floors, flat dark grey roof with boxes and pipes, a square canopy on posts at its east end over the cars' lane; beside it a small white house of one floor (-1762,712).
-*Game* (from -1700,560, 60 m up, facing yaw 190): the long one is **orange-red brick with single white-framed windows** and a grey ridged roof, the canopy green; the small one has two floors with a hipped roof.
+*Game*: **built** (`src/buildings/districts/masthuggskajen.js`). The houses have their measured heights; the canopy to the north is about 6 m by its shadow in the aerial photo of 2025; the one to the south, 5 m, is a guess. Left out: the three check-in booths west of the map's one (-1760 to -1800,755).
 Along the quay west of it stand **about fifteen lorries and trailers**, white, yellow and blue, side by side in slanting bays; cars in rows by the terminal (T14). *Game*: a few cars and boats.
 Whether the ferry line still uses it is not written; the photo is not dated.
 

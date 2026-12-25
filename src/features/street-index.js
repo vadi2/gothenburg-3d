@@ -85,7 +85,7 @@ function* indexStreets(segments, bridges) {
   }
   return {
     kerbed, marked, worn, tracks,
-    /** Pieces of cycle paths on the ground. Their `path`: { parts: see dividedPath, shared: by everybody, without a line, oneWay, run: { len } of the whole line }. */
+    /** Pieces of cycle paths of asphalt on the ground. Their `path`: { parts: see dividedPath, shared: by everybody, without a line, oneWay, run: { len } of the whole line }. */
     paths,
     /** Pieces near x,z, streets for walking too: those whose bounds reach the same 20 m cell. */
     around: (x, z) => { const walk = walkGrid.at(x, z); return walk.length ? [...grid.at(x, z), ...walk] : grid.at(x, z); },

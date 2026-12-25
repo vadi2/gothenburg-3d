@@ -47,8 +47,9 @@ the squares for bikes and the signal there. `tests/bike-routes.mjs` holds the pa
 
 ### On a hillside
 A path is cut level into the hill. In the game it lay on the hill as it was: until 25 December 18.8 of 233 km tilted more than 12% from edge to edge, 8 km more than 20%, and at Klippan (-2656, 1163) one edge was 4 m above the other.
-`pipeline/level_streets.py`, which does this for streets, now gives cycle paths a bed too, as high as the ground down their middle, with rock or grass running up and down beside it; 1.5 km are left. On the lanes of a street the street
-decides, and a path more than 1 m beside it may lie higher or lower. `tests/street-tilt.mjs` counts it. Run the script again when paths move.
+`pipeline/level_streets.py`, which does this for streets, now gives cycle paths a bed too, with rock or grass running up and down beside it; 1.6 km are left. The bed is as high as the ground down the path's middle, or as the
+city's scan where the 16 m grid is about a metre off: paths lie 0.21 m from the scan on average, 0.26 m before. The streets come first and stay as they are; a path up to 1 m beside one lies at the same height, one further off may
+lie higher or lower. `tests/street-tilt.mjs` counts it. Run the script again when paths move.
 
 ### Beside a house
 OpenStreetMap draws a divided path as one line, often 1 to 2 m from the wall, and the city has measured only a part of the widths. Until 24 December the edge of a path lay
