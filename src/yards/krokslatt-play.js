@@ -1,7 +1,7 @@
 // What stands on the green play grounds in the yard of Buråsskolan, and the fence of the ball court beside the sports hall on Varbergsgatan (T53), after the city's
 // aerial photo of 2025. Where each thing stands is seen, to about half a metre; which sort it is and how high the fence is, is partly guessed from the shadows.
 // The ground is in the pitches layer (pipeline/krokslatt_yards.py), the fences at the school in the city's survey. See docs/reference/krokslatt-yards.md.
-import { onGround } from './skar-play.js';
+import { placesOf } from './skar-play.js';
 import { baysOf, fenceBars } from './preschool.js';
 
 /** Things as [sort, x, z, rot, luck, paint], see play-models.js. */
@@ -19,7 +19,6 @@ const FENCE = { colour: '#4d5452', high: 3.5, bays: baysOf([[1010.6, 2779.6], [1
 
 /** The yards as places for placePlay(). */
 export const krokslattPlay = (ctx) => [
-  { x: 1560, z: 2566, r: 38, edge: [], things: onGround(ctx, THINGS) },
-  { x: 1380, z: 2925, r: 20, edge: [], things: onGround(ctx, PRESCHOOL) },
+  ...placesOf(ctx, [[1560, 2566, 38, THINGS], [1380, 2925, 20, PRESCHOOL]]),
   { x: 1017, z: 2777, r: 10, edge: [], things: [], fence: FENCE, posts: fenceBars(FENCE) },
 ];

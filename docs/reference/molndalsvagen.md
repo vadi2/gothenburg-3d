@@ -38,13 +38,13 @@ deck lies about a metre higher against the ground and the way in is a ramp of 7 
 18 yards in Krokslätt and 10 on Mölndal's side showed as lawn: 25 of asphalt and 3 of gravel, traced off the aerial photos of 2025 and (Mölndal) 2021, in `pipeline/asphalt_yards.py`.
 
 ## The two blocks round gardens, (1922,2683) and (1944,2764)
-- Seen and measured: four wings under low ridges of grey sheet, 23, 23, 20 and 19 m at the eaves, round a garden with a flat house of 11.5 m under sedum. Panels in two rows on the long western and eastern wings, white vents over the stairs, a plant for cooling sunk into the eastern slope. The base map's lines of the roofs lie 1 to 3 m beside the outlines the game had: `pipeline/blocks/krokslatt_courts.py`. Balconies of pale wood towards the garden.
+- Seen and measured: four wings under low ridges of grey sheet, 23, 23, 20 and 19 m at the eaves, round a garden with a flat house of 11.5 m under sedum. Panels in two rows on the long western and eastern wings, white vents over the stairs, a plant for cooling sunk into the eastern slope. The base map's lines of the roofs lie 1 to 3 m beside the outlines the game had: `pipeline/blocks/krokslatt_courts.py`. Balconies of pale wood towards the garden, on the southern wing towards the street south of it. The map draws a footpath through the shed at (1920,2660), so it stands open at both ends until that path goes 3 m further west.
 - The southern block is flat; its eastern part stands 2.7 m higher, with a white edge between the two from corner to corner of the court, and a brown strip along the street in the east.
 - The gardens lie in the shadow on the photo. Made brighter it shows round paved places, 2 to 9 m across, dark red shrubs, lanes along the walls, hedges, and four sheds under sedum: `src/yards/krokslatt-courts.js`.
 - Guesses: the pitch of the ridges (0.2; the photo's light says they are low, not how low), what grows in the beds, how high the vents are.
 
 ## The houses that were missing
-`pipeline/krokslatt-sheds.json` has 92 lines, set by `pipeline/krokslatt_sheds.py`: garages, sheds, a hall in the yard at (2116,3144), a house at (1452,2298). Outlines from the base map, checked one by one against the aerial photo.
+`pipeline/krokslatt-sheds.json` has 91 houses, set by `pipeline/krokslatt_sheds.py`: garages, sheds, a hall in the yard at (2116,3144), a house at (1452,2298). Outlines from the base map, checked one by one against the aerial photo.
 Heights: the base map's roof lines above the city's height model. The white shop building is drawn by hand from the aerial photo; its 7 m are two floors, a guess.
 The garages at (1736,3091) and the open roofs at (1839,2575) and (1865,2568) had a street mapped on top of them: `pipeline/around_houses.py` leads it past them. Left out: a shed on the tram line at (1372,1639); a petrol station that was being taken down at (2203,3015).
 

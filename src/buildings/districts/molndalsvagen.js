@@ -7,15 +7,15 @@ const EAST = [0.95, 0.33], WEST = [-0.95, -0.33], SOUTH = [0.35, -0.94]; // the 
 const TAR = '#4f545a', SLATE = '#5c6670', BRICK = '#7c4a3b', BRICK_RED = '#875444', WOOD = '#c9b08a';
 
 const modern = (wall, felt, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'flat', felt, cap: felt, board: 0.35, ...more });
-const wing = (wall, more) => ({ ...modern(wall, undefined, more), roof: 'gabled', pitch: 0.2, sheet: '#737c80', cap: undefined });
+const wing = (wall, more) => modern(wall, undefined, { roof: 'gabled', pitch: 0.2, sheet: '#737c80', ...more });
 const rail = (colour, every, to) => ({ cols: [colour], every, to, min: 6 });
 
 export const LOOKS = {
-  // Two blocks round gardens: pale panels. Low ridges under grey sheet on the wings of the northern one, balconies towards its garden, and glass ones to the street; sedum on the house in it.
+  // Two blocks round gardens: pale panels. Low ridges under grey sheet on the wings of the northern one, wooden balconies towards the garden or south, glass ones on the western street; sedum on the house in it.
   mileWing: wing('#cfcfc7', { plain: 1, foot: [3.4, '#8a8c8b'], balcony: rail(WOOD, 2, SOUTH) }),
   mileWingEast: wing('#cfcfc7', { plain: 1, foot: [3.4, '#8a8c8b'], balcony: rail(WOOD, 2, WEST) }),
   mileWingWest: wing('#b9bcba', { foot: [3.4, '#6f7473'], balcony: [rail('#c4cdcf', 2, WEST), rail(WOOD, 2, EAST)] }),
-  mileGardenHouse: modern('#cfcfc7', TAR, { plain: 1, planted: 1, felt: '#94803f', cap: '#c9c8c2', balcony: rail(WOOD, 2, SOUTH) }),
+  mileGardenHouse: modern('#cfcfc7', '#94803f', { plain: 1, planted: 1, cap: '#c9c8c2', balcony: rail(WOOD, 2, SOUTH) }),
   mileYard: modern('#c3c2ba', '#66757f', { foot: [3.4, '#777a79'], balcony: rail('#b9bfc0', 3, WEST) }),
   // Three works along the tramway: shops in orange brick under red tiles; red-brown brick under green copper; a dark new one.
   mileTiles: { style: LAMELLA, walls: ['#96573f'], brick: 1, plain: 1, roof: 'hipped', tiles: 1, felt: '#b4574a', dormers: 1, foot: [4, '#8b513c', 1] },
