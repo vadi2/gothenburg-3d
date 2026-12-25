@@ -41,7 +41,7 @@ const REACH = 32;          // how far a place may be from its facade
 const CENTRE = [80, 420];   // the shopping streets inside the moat; Haga and Avenyn are within a kilometre
 const FRONTAGE = 20;       // how far from its centre line a shopping street gets extra shops
 // Trades that keep each other company. Of any other the map often has one shop twice, under its old name and its new one, and two pharmacies side by side look like a mistake.
-const SIDE_BY_SIDE = new Set(['restaurang', 'bar', 'kafe', 'mode', 'frisor', 'second', 'galleri', 'kontor', 'klinik', 'halsa']);
+const SIDE_BY_SIDE = new Set(['restaurang', 'bar', 'kafe', 'mode', 'frisor', 'second', 'galleri', 'kontor']);
 const GLAZED = { torgRow: '#d3c8b0', torgRowAcross: '#d3c8b0' }; // looks of houses with glass from end to end on the ground floor, and the colour of the band over it: Guldhedstorget
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
