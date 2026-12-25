@@ -1,8 +1,8 @@
 """Real houses just beyond the edge of the map. In the east Björcksgatan's rows, Torpa and Kålltorp's villas run on, and Rosendal (T56);
 in the south-west Högsbotorp, Högsbohöjd and Grimmered, and south of these the old hospital and the works by the motorway (T57), north of them the rest of Hagen (T39);
-in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo (T72) and Slätta Damm (T73).
+in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo (T72) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
 
-Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southwest|south|west|southcorner|northwest|hagen|north|slattadamm|scholandersgatan]   (defaults: data-raw public/data east)
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|hagen|north|slattadamm|scholandersgatan]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 set_heights.py and set_roofs.py treat these houses like all others.
@@ -29,6 +29,8 @@ from extract_overture import RELEASE, THEMES
 # beyond_edge_streets.py has not run for south, west and southcorner yet: before it does, REAL in outskirts.js must reach as far.
 STRIPS = {
     "east": ((3700, -200, 4640, 1910), {"WEST": 151600, "EAST": 152900}),
+    # by Delsjön, south of that strip (T54)
+    "southeast": ((3700, -2500, 4760, -200), {"WEST": 151600, "EAST": 153000, "SOUTH": 6395800, "MIDDLE": 6397200, "NORTH": 6398600}),
     "north": ((-860, 2480, 1700, 2712), {"WEST": 146800, "EAST": 149800, "SOUTH": 6400900, "MIDDLE": 6401200, "NORTH": 6401600}),
     "southwest": ((-4180, -4480, -1600, -3034), {"WEST": 143700, "EAST": 146500, "SOUTH": 6394000, "MIDDLE": 6394900, "NORTH": 6395800}),
     "south": ((-4000, -4860, -1480, -4480), {"WEST": 143800, "EAST": 146700, "SOUTH": 6393700, "MIDDLE": 6394000, "NORTH": 6394400}),
@@ -55,7 +57,11 @@ GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 49
         # north-west: lawns, playgrounds, a school's pitches, car parks and yards
         (-39281, 28565), (-42856, 30982), (-40593, -81), (-40742, 16867), (-44392, 9468), (-33672, 27312), (-35190, 30688), (-42465, 16459), (-32605, 27194),
         (-30896, 27554), (-33874, 29416), (-27498, 27707), (-39065, 26463), (-41883, 16130), (-42392, 15340), (-42186, 9670), (-43781, 9273), (-43109, 5532),
-        (-40372, 2243), (-41377, -3873), (-41539, -5286), (-44541, -5933), (-44835, -6769), (-39871, 19929)}
+        (-40372, 2243), (-41377, -3873), (-41539, -5286), (-44541, -5933), (-44835, -6769), (-39871, 19929),
+        # south-east: caravans and pitches at the camping ground, car parks, the edge of a ball court, a ski jump, benches by the lake, beds
+        (39125, -2275), (39080, -2487), (39566, -2864), (40062, -3062), (39185, -3297), (37612, -3553), (37680, -4321), (37991, -4471), (37655, -4492), (37770, -4503), (37803, -4687), (37796, -4708), (37778, -4711),
+        (37781, -4771), (37776, -4833), (37684, -4861), (37680, -4937), (37752, -5027), (37817, -5107), (37649, -5102), (37738, -5180), (37646, -5243), (37729, -5253), (37773, -5337), (42394, -9711), (44841, -12165),
+        (44150, -12304), (44624, -12316), (42040, -12509), (41375, -12531), (38171, -14383), (40201, -20615)}
 # Heights in dm, judged by the shadows in that photo, for low houses that got too much from their size: a parking deck, a sports hall, two of one storey, a garden on a deck.
 LOW = {(45652, 18724): 30, (42983, 8781): 85, (45252, 7852): 28, (45123, 7471): 35, (45046, 6941): 35,
        # south-west: three rows like the measured ones beside them
@@ -67,6 +73,8 @@ LOW = {(45652, 18724): 30, (42983, 8781): 85, (45252, 7852): 28, (45123, 7471): 
        # north-west: three parking decks, an open steel frame, a gym, and small houses and annexes
        (-42466, 31331): 30, (-43259, 26415): 30, (-41494, 14189): 30, (-40918, 14984): 28, (-35690, 30810): 28, (-43601, 9233): 30, (-41006, 7398): 45,
        (-39620, 30695): 96, (-28513, 28603): 58, (-28573, 28584): 58, (-28639, 28570): 58, (-44060, 28799): 90}
+# First corners of houses drawn from the photo before their strip was: they stay, and the map's outlines under them are left out.
+BY_HAND = {(38872, -18722), (38903, -18693), (40275, -19429), (38972, -18647), (38698, -18575), (37620, -24054), (37582, -24515), (37791, -24579), (37686, -24362), (38028, -3624), (38422, -4297)}
 OPEN = {(10945, 25616)}  # a roof on posts that the map has as a house: canopies.js draws it
 TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
 
@@ -122,13 +130,17 @@ def middle(b):
 
 def beyond(b, area):
     """Whether a house of the layer is one of this strip."""
-    return within(area, *middle(b)) and not in_city(outline(b))
+    return within(area, *middle(b)) and not in_city(outline(b)) and not by_hand(b)
 
 
 def behind(area, middles):
     """The place in a list behind the last house of the city in the strip, or beside it if it has none."""
     wide = (area[0] - AROUND, area[1] - AROUND, area[2] + AROUND, area[3] + AROUND)
     return max([i for i, at in enumerate(middles) if within(area, *at)] or [i for i, at in enumerate(middles) if within(wide, *at)]) + 1
+
+
+def by_hand(b):
+    return tuple(b["r"][0][:2]) in BY_HAND
 
 
 def outline(b):
@@ -140,7 +152,10 @@ def place(raw, data, name):
     area, ground = STRIPS[name]
     source, survey = raw / f"beyond-{name}.parquet", raw / f"city-{name}"
     fetch(source, area)
-    new = houses(source, area)
+    path = data / "buildings.json"
+    old = json.loads(path.read_text())["buildings"]
+    drawn = shapely.union_all([outline(b).buffer(0) for b in old if by_hand(b)])
+    new = [b for b in houses(source, area) if not drawn.intersects(outline(b).representative_point())]
     # The same measuring as in the city, with a piece of ground farther out.
     vars(heights).update(ground, REACH=((area[0] - AROUND, area[1] - AROUND), (area[2] + AROUND, area[3] + AROUND)))
     heights.download(survey)
@@ -156,7 +171,6 @@ def place(raw, data, name):
             b.pop("g", None)  # or set_heights.py would guess it anew
         b["new"] = 1  # so that no house of the city gets another number: see pack.py
 
-    path = data / "buildings.json"
     # split_blocks.py may have cut houses that stand across the edge or across the line to the next strip. Their pieces go with the whole house, on whichever side they lie.
     whole = [proj_geom(shapely.from_wkb(g)) for g in pq.read_table(source, columns=["geometry"])["geometry"].to_pylist()]
     whole = [g for g in whole if g.overlaps(CLIP) or g.overlaps(shapely.box(*area))]
@@ -166,10 +180,12 @@ def place(raw, data, name):
         return within(area, *house.centroid.coords[0]) and not in_city(house)
 
     def strip(b):
+        if by_hand(b):
+            return False
         house = across.query(outline(b).representative_point(), predicate="within")
         return is_mine(whole[house[0]] if len(house) else outline(b))
 
-    city = [b for b in json.loads(path.read_text())["buildings"] if not strip(b)]
+    city = [b for b in old if not strip(b)]
     # Behind the last house by the edge, not at the end of the file, where others add theirs.
     at = behind(area, [middle(b) for b in city])
     pack.write_layer(path, {"buildings": city[:at] + new + city[at:]})
