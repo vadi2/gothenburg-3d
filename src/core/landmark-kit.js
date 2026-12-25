@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { flatNormals, flatToXZArray, pointInRing } from './geo.js';
 import { box, cylinder, loose } from './quick-shapes.js';
 import { Grid } from './spatial.js';
+import { ACROSS, housesAcross } from '../buildings/houses-across.js';
 
 export const C = {
   granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
@@ -104,7 +105,7 @@ function byCorner(buildings) {
 
 export async function createSites(ctx, featureName, { closed = false, flood = 1 } = {}) {
   const kit = createKit();
-  const mat = surfaceMaterial(THREE, ctx.sky?.uniforms, ctx.scene.fog, ctx.quality === 'cinematic', ctx.materials.use(PHOTOS));
+  const mat = surfaceMaterial(THREE, ctx.sky?.uniforms, ctx.scene.fog, ctx.quality === 'cinematic', ctx.materials.use(PHOTOS), housesAcross(ctx.later));
   // Models with open undersides need both sides to cast solid shadows, but that puts fine stripes on sunlit walls:
   // `closed` models cast from their far side, like the ordinary houses.
   if (closed) mat.shadowSide = THREE.BackSide;
@@ -179,22 +180,22 @@ const PHOTOS = ['brick-yellow', 'brick-red', 'granite-blocks', 'plaster-smooth',
 
 /** Procedural masonry and roofing. Patterns fade out before they get smaller than a pixel.
  * `physical` = metal, glass and polished stone with real reflections (Cinematic: about 15% more frame time); otherwise matte with a hint of sky in the panes. */
-export function surfaceMaterial(THREE, sky, fog, physical, photo) {
+export function surfaceMaterial(THREE, sky, fog, physical, photo, across) {
   const haze = { value: fog?.color ?? new THREE.Color('#b7cbdc') }; // the live fog colour, so panes follow the time of day; the glow at sunset comes by direction, from airMirrored in tall-fog.js
   const zero = { value: 0 }, night = sky?.night ?? zero, time = sky?.time ?? zero, rain = sky?.rain ?? zero, horizon = sky?.horizon ?? { value: new THREE.Vector3(0.7, 0.8, 0.9) };
   const look = { vertexColors: true, shadowSide: THREE.DoubleSide };
   const mat = physical ? new THREE.MeshStandardMaterial({ ...look, roughness: 1, metalness: 0 }) : new THREE.MeshLambertMaterial(look);
   const flood = mat.userData.flood = { value: 1 };
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, photo.uniforms);
+    Object.assign(s.uniforms, photo.uniforms); s.uniforms.uAcross = across;
     s.uniforms.uFlood = flood; s.uniforms.uNight = night; s.uniforms.uClock = time; s.uniforms.uRain = rain; s.uniforms.uHorizon = horizon; s.uniforms.uHaze = haze;
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aKind;\nvarying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong; flat varying float vKind, vPane, vRoom;')
+      .replace('#include <common>', '#include <common>\nattribute float aKind;\nvarying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong; flat varying float vKind, vPane, vRoom, vHouse;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         // u runs level along the face, v up its slope, both in metres
         vec3 sT = abs(normal.y) > 0.999 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(normal.z, 0.0, -normal.x));
         vSurf = vec2(dot(position, sT), dot(position, cross(normal, sT))); vPane = floor(aKind / 32.0); vKind = aKind - 32.0 * vPane; vRoom = step(abs(vKind - 17.0), 0.5); vKind -= 2.0 * vRoom;
-        vAlong = normalMatrix * sT;
+        vAlong = normalMatrix * sT; vHouse = fract(dot(modelMatrix[3].xz, vec2(0.137, 0.071)));
         vSpot = position; vWall = min(0.55 - 0.5 * normal.y, 0.7); // lit from below`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${photo.glsl}${SURFACE_PARS}`)
@@ -244,7 +245,7 @@ const MIRROR = /* glsl */ `
           vec3 mirror = airMirrored(R * mat3(viewMatrix), uHaze) * mix(vec3(1.0), vec3(0.5, 0.68, 0.9), smoothstep(0.05, 0.8, dot(R, viewMatrix[1].xyz)));
           float down = 1.0 - smoothstep(-0.03, 0.01, dot(R, viewMatrix[1].xyz)), dist = toGround(R), px = fwidth(dist);
           if (down > 0.0) mirror = mix(mirror, uHaze * below(R, normal, dist, px), down);
-          outgoingLight = mix(outgoingLight * mix(0.42, 1.0, uNight), mix(mirror, uHaze * street.rgb, street.a), paneMirror(V, normal));
+          outgoingLight = mix(outgoingLight * mix(vKind > 20.5 ? 0.7 : 0.42, 1.0, uNight), mix(mirror, uHaze * street.rgb, street.a), paneMirror(V, normal) * (vKind > 20.5 ? 0.6 : 1.0)); // cloth is brighter than the room
         }`;
 const PANES = /* glsl */ `
         if (vKind > 13.5 && vKind < 15.5 || vKind > 20.5) ${MIRROR}
@@ -270,8 +271,8 @@ const COATED_PANES = /* glsl */ `
         }`;
 
 const SURFACE_PARS = /* glsl */ `
-uniform float uNight, uClock, uRain, uFlood; uniform vec3 uHorizon, uHaze;
-varying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong; flat varying float vKind, vPane, vRoom;
+uniform float uNight, uClock, uRain, uFlood; uniform vec3 uHorizon, uHaze; uniform sampler2D uAcross;
+varying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong; flat varying float vKind, vPane, vRoom, vHouse; // vHouse: a number of its own for each house
 const float BOARDS = 5.0 / 7.0, BOARD = 2.4 / 21.0; // m, a board in the photo; level ones are laid larger: 16 cm
 Photo sPhoto = PHOTO_NONE;
 float sCoat = 0.0; // how much a plain colour looks like painted render
@@ -299,21 +300,20 @@ vec3 sBlocks(vec3 c, vec2 p, vec2 size, float joint, float vary, vec3 mortar, ve
   float tone = (sHash(vec2(floor(x / size.x) + 57.0, row + 91.0)) - 0.5) * vary * fade;
   return mix(c * (1.0 + tone), mortar, 0.6 * max(sLine(x, size.x, joint, px.x) * fade, sLine(p.y, size.y, joint, px.y)));
 }
-// What a pane mirrors is an invented row of houses 17 m away, each with its own height, paint and windows. It shifts as you
-// pass. rgb = their colour, a = 0 where the sky shows above them.
+// What a pane mirrors is a row of photographed houses 17 m away and the street before them, the same as in the ordinary houses (houses-across.js).
+// It shifts as you pass. rgb = their colour, a = 0 where the sky shows above them.
+#define fHash sHash
+#define fNoise sNoise
+float fCov(float d, float px) { return clamp(0.5 - d / px, 0.0, 1.0); }
+${ACROSS}
 vec4 across(vec3 r, vec3 n) {
   vec3 Y = viewMatrix[1].xyz;
+  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = 1.0 - smoothstep(0.03, 0.12, px), high = max(vSurf.y, 0.1);
   vec2 hit = vSurf + vec2(dot(r, cross(Y, n)), dot(r, Y)) * 17.0 / max(dot(r, n), 0.06);
-  hit += (vec2(sNoise(vSurf * 2.1 + vPane * 7.0), sNoise(vSurf * 1.7 + vPane * 3.0 + 30.0)) - 0.5) * 0.4; // old glass is never flat
-  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)) * 2.0 + 0.1, house = floor(hit.x / 19.0);
-  float eaves = 7.0 + 7.0 * sHash(vec2(house, 53.0)), own = sHash(vec2(house, 71.0));
-  vec2 q = abs(fract(hit / vec2(2.71, 3.3)) - 0.5) * vec2(2.71, 3.3) - vec2(0.55, 0.85);
-  float far = clamp(2.0 - px, 0.0, 1.0), hole = clamp(0.5 - max(q.x, q.y) / px, 0.0, 1.0) * far;
-  float frame = clamp(0.5 - (max(q.x, q.y) - 0.16) / px, 0.0, 1.0) * far, bar = clamp(0.5 - (min(abs(q.x + 0.55), abs(q.y + 0.35)) - 0.03) / px, 0.0, 1.0);
-  float band = clamp(0.5 - (min(abs(hit.y - 3.6), abs(hit.y - eaves + 0.3)) - 0.16) / px, 0.0, 1.0); // cornices over the shops and under the eaves
-  vec3 wall = (own < 0.3 ? vec3(0.5, 0.44, 0.33) : own < 0.55 ? vec3(0.42, 0.22, 0.15) : vec3(0.52, 0.47, 0.39));
-  wall = mix(wall * (1.0 + 0.2 * max(frame, band)), wall * 0.3 + 0.05, hole * (1.0 - 0.8 * bar)) * (0.8 + 0.2 * smoothstep(0.0, 5.0, hit.y));
-  return vec4(mix(wall, mix(vec3(0.33, 0.32, 0.3), vec3(0.17), smoothstep(-0.7, -1.0, hit.y)), clamp(0.5 - hit.y / px, 0.0, 1.0)), 1.0 - smoothstep(-0.3, 0.3, hit.y - eaves));
+  hit += (vec2(sNoise(vSurf * 2.1 + vPane * 7.0), sNoise(vSurf * 1.7 + vPane * 3.0 + 30.0)) - 0.5) * 0.4 * near; // old glass is never flat
+  vec4 house = fAcross(hit, vHouse, px * 2.0 + 0.02);
+  if (near > 0.0 && hit.y < 2.2) house.rgb = fStreet(house.rgb, vSurf, hit, high, vHouse, px * 2.0);
+  return vec4(house.rgb * 1.15, house.a);
 }
 // What a pane high up mirrors when you look down at it: not the sky but the city at its foot, as patches of trees, roofs and streets that
 // melt into haze far away.
