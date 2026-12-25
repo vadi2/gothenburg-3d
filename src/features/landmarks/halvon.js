@@ -21,19 +21,20 @@ export default [{
   solids: [SITE, ...westFence().map(([a, b]) => thin(a, b, 0.2)), ...BOXES.map(([x, z, l, w]) => rect(x - l / 2, x + l / 2, z - w / 2, z + w / 2)), ...PILES.map(([x, z, l, w]) => rect(x - l / 2, x + l / 2, z - w / 2, z + w / 2)), rect(DIGGER[0] - 2, DIGGER[0] + 2, DIGGER[1] - 1.4, DIGGER[1] + 1.4)],
 }];
 
-/** Site fence: panels of wire on concrete feet. */
-function fence(p, f, a, b) {
+/** Site fence: panels of wire on concrete feet, each at the height `ground` gives for its place. */
+export function fence(p, f, a, b, ground = () => 0) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 3.5)), N = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l], P = (t, d = 0) => [a[0] + ((b[0] - a[0]) * t) / l + N[0] * d, a[1] + ((b[1] - a[1]) * t) / l + N[1] * d];
-  const wire = (t0, t1, y0, y1) => { const u = P(t0), v = P(t1); for (const s of [-1, 1]) f.quad(STEEL, [u[0], y0, u[1]], [v[0], y0, v[1]], [v[0], y1, v[1]], [u[0], y1, u[1]], [N[0] * s, 0, N[1] * s]); };
+  let g = 0;
+  const wire = (t0, t1, h0, h1) => { const u = P(t0), v = P(t1), y0 = g + h0, y1 = g + h1; for (const s of [-1, 1]) f.quad(STEEL, [u[0], y0, u[1]], [v[0], y0, v[1]], [v[0], y1, v[1]], [u[0], y1, u[1]], [N[0] * s, 0, N[1] * s]); };
   for (let i = 0; i < n; i++) {
-    const t = (i * l) / n, w = l / n, foot = P(t); p.box(0.6, 0.14, 0.26, RAW, foot[0], 0.07, foot[1]);
-    const lean = P(t + 0.04), top = P(t + w - 0.06); for (const q of [lean, top]) p.limb([q[0], 0.1, q[1]], [q[0], 2, q[1]], 0.022, 0.022, STEEL, 4);
+    const t = (i * l) / n, w = l / n, foot = P(t); g = ground(...P(t + w / 2)); p.box(0.6, 0.14, 0.26, RAW, foot[0], g + 0.07, foot[1]);
+    const lean = P(t + 0.04), top = P(t + w - 0.06); for (const q of [lean, top]) p.limb([q[0], g + 0.1, q[1]], [q[0], g + 2, q[1]], 0.022, 0.022, STEEL, 4);
     for (const y of [0.22, 1.1, 1.98]) wire(t + 0.04, t + w - 0.06, y - 0.014, y + 0.014); for (let k = 1; k < 12; k++) wire(t + (k * w) / 12 - 0.006, t + (k * w) / 12 + 0.006, 0.22, 1.98);
   }
 }
 
 /** Tower crane: a lattice mast and a jib with its counterweight, trolley and hook. `turn` in degrees. */
-function crane(p, x, z, H, reach, turn, hex) {
+export function crane(p, x, z, H, reach, turn, hex) {
   const a = (turn * Math.PI) / 180, U = [Math.cos(a), Math.sin(a)], bar = (u, v, r = 0.06) => p.limb(u, v, r, r, hex, 3), J = (d, y, s = 0) => [x + U[0] * d - U[1] * s, y, z + U[1] * d + U[0] * s], c = 0.85, C = [[-c, -c], [c, -c], [c, c], [-c, c]];
   p.box(5, 1, 5, RAW, x, 0.6, z);
   for (const [i, j] of C) bar([x + i, 1, z + j], [x + i, H, z + j], 0.1);
@@ -51,17 +52,28 @@ function crane(p, x, z, H, reach, turn, hex) {
 }
 
 /** Iron bars that wait for the next pour. */
-const bars = (p, a, b, y, h, step = 0.55) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / step)); for (let i = 0; i <= n; i++) { const x = a[0] + ((b[0] - a[0]) * i) / n, z = a[1] + ((b[1] - a[1]) * i) / n; p.limb([x, y, z], [x + (hash01(i * 3.7 + x) - 0.5) * 0.12, y + h * (0.85 + hash01(i + z) * 0.25), z], 0.022, 0.022, RUST, 3); } };
+export const bars = (p, a, b, y, h, step = 0.55) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / step)); for (let i = 0; i <= n; i++) { const x = a[0] + ((b[0] - a[0]) * i) / n, z = a[1] + ((b[1] - a[1]) * i) / n; p.limb([x, y, z], [x + (hash01(i * 3.7 + x) - 0.5) * 0.12, y + h * (0.85 + hash01(i + z) * 0.25), z], 0.022, 0.022, RUST, 3); } };
 /** Guard rail with a net round the edge of a floor. */
-const guard = (p, f, ring, y) => { for (const e of edges(ring)) { for (let u = 0; u <= e.len; u += 2.4) { const [x, z] = at(e, u); p.limb([x, y, z], [x, y + 1.15, z], 0.03, 0.03, YELLOW, 4); } for (const h of [0.15, 0.6, 1.08]) for (const s of [-1, 1]) f.quad(h > 1 ? YELLOW : NET, [e.a[0], y + h - 0.05, e.a[1]], [e.b[0], y + h - 0.05, e.b[1]], [e.b[0], y + h + 0.05, e.b[1]], [e.a[0], y + h + 0.05, e.a[1]], [e.n[0] * s, 0, e.n[1] * s]); } };
+export const guard = (p, f, ring, y) => { for (const e of edges(ring)) { for (let u = 0; u <= e.len; u += 2.4) { const [x, z] = at(e, u); p.limb([x, y, z], [x, y + 1.15, z], 0.03, 0.03, YELLOW, 4); } for (const h of [0.15, 0.6, 1.08]) for (const s of [-1, 1]) f.quad(h > 1 ? YELLOW : NET, [e.a[0], y + h - 0.05, e.a[1]], [e.b[0], y + h - 0.05, e.b[1]], [e.b[0], y + h + 0.05, e.b[1]], [e.a[0], y + h + 0.05, e.a[1]], [e.n[0] * s, 0, e.n[1] * s]); } };
 /** Lift and stair core with the marks of its forms, and climbing forms round the part that is being cast. */
-function core(p, f, x0, x1, z0, z1, H, cast) {
+export function core(p, f, x0, x1, z0, z1, H, cast) {
   const ring = rect(x0, x1, z0, z1); f.walls(ring, 0, H, RAW); p.prism(ring, H - 0.02, H, FRESH, FRESH);
   for (const e of edges(ring)) { for (let y = 3; y < H; y += 3) f.block(...at(e, e.len / 2), ...e.n, e.len, y, y + 0.05, 0.015, FRESH); for (let u = 2.4; u < e.len; u += 2.4) f.block(...at(e, u), ...e.n, 0.04, 0, H, 0.012, FRESH); bars(p, e.a, e.b, H, 1.1); }
   for (const s of [1, -1]) f.block((x0 + x1) / 2, s > 0 ? z1 : z0, 0, s, 1.5, 0.4, 2.6, 0.03, DARK);
   if (!cast) return;
   const g = p.grow(ring, 0.25); f.walls(g, H - 3.4, H + 0.5, PLY); for (const e of edges(g)) { for (let u = 0.2; u < e.len; u += 1.2) f.block(...at(e, u), ...e.n, 0.14, H - 3.6, H + 0.6, 0.18, FORM); for (const y of [H - 2.8, H - 0.7]) f.block(...at(e, e.len / 2), ...e.n, e.len, y, y + 0.16, 0.28, FORM); f.block(...at(e, e.len / 2), ...e.n, e.len + 2.4, H - 3.75, H - 3.6, 1.25, PLY); }
   guard(p, f, p.grow(g, 1.2), H - 3.6);
+}
+
+/** A container along x: its middle, length, width, colour, and the height it stands at. */
+export function container(p, f, x, z, l, w, hex, y = 0) {
+  const c = paint(hex, 0), r = rect(x - l / 2, x + l / 2, z - w / 2, z + w / 2); f.walls(r, y + 0.1, y + 2.65, c); p.prism(r, y + 2.6, y + 2.66, c, c); for (const e of edges(r)) { for (let u = 0.2; u < e.len; u += 0.42) f.block(...at(e, u), ...e.n, 0.2, y + 0.3, y + 2.45, 0.035, c); for (const h of [0.1, 2.5]) f.block(...at(e, e.len / 2), ...e.n, e.len, y + h, y + h + 0.16, 0.05, c); } for (const q of [-0.5, 0.5]) p.limb([x + l / 2 + 0.07, y + 0.3, z + q], [x + l / 2 + 0.07, y + 2.5, z + q], 0.025, 0.025, STEEL, 4);
+}
+
+/** An excavator that stands with its arm along +x. */
+export function digger(p, dx, dz) {
+  for (const s of [-1, 1]) { p.box(3.6, 0.7, 0.5, DARK, dx, 0.42, dz + s * 0.95); for (const u of [-1.8, 1.8]) p.limb([dx + u, 0.42, dz + s * 0.95 - 0.25], [dx + u, 0.42, dz + s * 0.95 + 0.25], 0.35, 0.35, DARK, 10); }
+  p.box(3, 1.1, 2.2, YELLOW, dx - 0.3, 1.5, dz); p.box(1.4, 1.5, 0.95, DARK, dx + 0.6, 2.7, dz + 0.55); p.box(1.5, 0.1, 1.05, YELLOW, dx + 0.6, 3.5, dz + 0.55); p.limb([dx + 1, 1.7, dz - 0.4], [dx + 3.6, 4.4, dz - 0.4], 0.28, 0.22, YELLOW, 4); p.limb([dx + 3.6, 4.4, dz - 0.4], [dx + 5, 1.4, dz - 0.4], 0.2, 0.14, YELLOW, 4); p.limb([dx + 1.4, 1.5, dz - 0.4], [dx + 2.8, 3.4, dz - 0.4], 0.07, 0.07, STEEL, 6); p.box(0.9, 0.8, 1.1, DARK, dx + 4.7, 0.95, dz - 0.4);
 }
 
 function site(p, f) {
@@ -96,10 +108,9 @@ function site(p, f) {
     for (let k = 0; k < 16; k++) if (hash01(k * 5.1 + a[0] + b[1] + s) > 0.18) patch(TRACK, thin(P(k / 16), P((k + 1) / 16), 0.11 + hash01(k * 2.3 + m[0]) * 0.07), 0.05);
   }
   for (const [x, z, a, b] of [[-48, 17, 2.6, 1.1], [-63, 5, 1.7, 1], [-61, 38, 2.2, 1.4], [-50, 88, 2.4, 1], [-68, 105, 3, 1.3], [-24, 66, 1.6, 0.8]]) patch(WET, Array.from({ length: 14 }, (_, i) => { const q = (i * Math.PI) / 7, k = 0.75 + hash01(i * 3 + x) * 0.35; return [x + Math.cos(q) * a * k, z + Math.sin(q) * b * k]; }), 0.055); // puddles
-  for (const [x, z, l, w, hex] of BOXES) { const c = paint(hex, 0), r = rect(x - l / 2, x + l / 2, z - w / 2, z + w / 2); f.walls(r, 0.1, 2.65, c); p.prism(r, 2.6, 2.66, c, c); for (const e of edges(r)) { for (let u = 0.2; u < e.len; u += 0.42) f.block(...at(e, u), ...e.n, 0.2, 0.3, 2.45, 0.035, c); for (const y of [0.1, 2.5]) f.block(...at(e, e.len / 2), ...e.n, e.len, y, y + 0.16, 0.05, c); } for (const q of [-0.5, 0.5]) p.limb([x + l / 2 + 0.07, 0.3, z + q], [x + l / 2 + 0.07, 2.5, z + q], 0.025, 0.025, STEEL, 4); }
+  for (const box of BOXES) container(p, f, ...box);
   PILES.forEach(([x, z, l, w], i) => { for (let k = 0; k < 4; k++) for (let j = 0; j < 4 - (k >> 1); j++) { const zz = z - w / 2 + ((j + 0.5) * w) / 4 + (k >> 1) * 0.2; if (i % 2) p.box(l * (0.9 + hash01(i * 9 + k * 5 + j) * 0.1), 0.2, w / 4 - 0.08, PLY, x, 0.15 + k * 0.23, zz); else p.box(l * (0.9 + hash01(i * 9 + k * 5 + j) * 0.1), 0.16, w / 4 - 0.12, RUST, x + (hash01(k + j) - 0.5) * 0.4, 0.13 + k * 0.2, zz); } });
-  const [dx, dz] = DIGGER; for (const s of [-1, 1]) { p.box(3.6, 0.7, 0.5, DARK, dx, 0.42, dz + s * 0.95); for (const u of [-1.8, 1.8]) p.limb([dx + u, 0.42, dz + s * 0.95 - 0.25], [dx + u, 0.42, dz + s * 0.95 + 0.25], 0.35, 0.35, DARK, 10); }
-  p.box(3, 1.1, 2.2, YELLOW, dx - 0.3, 1.5, dz); p.box(1.4, 1.5, 0.95, DARK, dx + 0.6, 2.7, dz + 0.55); p.box(1.5, 0.1, 1.05, YELLOW, dx + 0.6, 3.5, dz + 0.55); p.limb([dx + 1, 1.7, dz - 0.4], [dx + 3.6, 4.4, dz - 0.4], 0.28, 0.22, YELLOW, 4); p.limb([dx + 3.6, 4.4, dz - 0.4], [dx + 5, 1.4, dz - 0.4], 0.2, 0.14, YELLOW, 4); p.limb([dx + 1.4, 1.5, dz - 0.4], [dx + 2.8, 3.4, dz - 0.4], 0.07, 0.07, STEEL, 6); p.box(0.9, 0.8, 1.1, DARK, dx + 4.7, 0.95, dz - 0.4);
+  digger(p, ...DIGGER);
 
   // Fences; painted concrete barriers along the street.
   SITE.forEach((a, i) => i && fence(p, f, a, SITE[(i + 1) % SITE.length])); // the canal side is the quay itself
