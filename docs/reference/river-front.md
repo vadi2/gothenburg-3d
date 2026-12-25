@@ -5,8 +5,8 @@ Most under an even cloud cover in summer, two in evening sun, one in bright sun.
 The viewpoints' coordinates were read off the report's map, about 3.1 m to a pixel, checked against three known streets: good to about 50 m. The long panorama was taken a little south of its mark, near -790,-63 (a: only from there do church and houses line up).
 *Game* = Standard on a254ae0f from the same places, at 13:00. Skyline, Kämpebron, the quay and the view from Hisingsbron seen again on cef0597e: unchanged. The skyline from -790,-63 also in Cinematic (a254ae0f): the same faults, the water green there too, with clearer reflections.
 
-**The largest finding: Stora Tullhuset, the widest house on the whole river front, is a cream plaster palace in the game. It is yellow-brown brick, in parts of three different heights.** Because the game's house is
-one box 112 m long and 14 m to the eaves, it also hides all but the top of the black tower of Tyska kyrkan, which stands clear over the low south wing in the photos.
+**The largest finding was Stora Tullhuset, the widest house on the whole river front: a cream plaster palace in the game, really yellow-brown brick in parts of three different heights. Built since (T23).** The game's house was
+one box 112 m long and 14 m to the eaves, and hid all but the top of the black tower of Tyska kyrkan, which stands clear over the low south wing in the photos.
 
 ## Stora Tullhuset, customs and warehouse of 1864 to 1866 (-442,-49)
 From across the river (-790,-63 facing yaw 103), left to right:
@@ -22,9 +22,8 @@ From across the river (-790,-63 facing yaw 103), left to right:
 
 - **Walls: yellow-brown brick**, `#85796a` cloud, `#8c7258` evening, under every eave a **close row of small brick arches** and teeth. No plaster, no white window frames, no pilasters in white, no pediment, no clock.
 - **Roofs: pale grey to white sheet**, `#dadcdd` cloud, low, hipped, with small chimney-like boxes. From the river they are the brightest thing on the quay.
-- *Game* (`customsHouse` in `src/features/landmarks/haga-harbour.js`): cream plaster with white trim, one height from end to end, a grey ridge roof with blue glass on it, a white pediment with a round disc in the middle (on the city side a clock).
-- An older line in [houses-by-address](houses-by-address.md) called the game's house "close to the photo in kind". It is not.
-- **The four small pavilions on the quay** (about -487,-40 and -456,-89): low square houses of **pale grey upright boards or sheet**, `#606669` cloud, under a white pyramid with a **small raised box on its tip**. *Game*: right in size and place; the roofs are drawn as grey tiles, the walls blue, and the box is missing.
+- *Game*: built after this and its measured drawings in `src/features/landmarks/tullhuset.js` (T23), in the place of a cream plaster palace of one height with a pediment and a clock.
+- **The four small pavilions on the quay** (about -487,-40 and -456,-89): low square houses of **pale grey upright boards or sheet**, `#606669` cloud, under a white pyramid with a **small raised box on its tip**. *Game*: built in `src/features/landmarks/quay-pavilions.js`; which side their doors are on is a guess.
 
 ## Packhuskajen in front of it
 Rebuilt between 2019 and 2021 over 140 m from Stora Tullhuset towards the museum ships (w), with the old stones laid again (w). From about -512,-14 facing yaw 36, evening sun, from the water inwards:

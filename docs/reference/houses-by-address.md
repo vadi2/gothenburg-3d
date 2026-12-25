@@ -19,7 +19,7 @@ Nygata 24 its golden brick and striped arches (it still lacks a floor, the corne
 - **Hertziahuset** (-392,-75 facing east): a flat-roofed box of dark red-brown brick, `#3f302d` with windows, no domes, no arcade.
 - **Court of appeal** (-425,40 facing east): five even floors, grey-white, green roof, no portico. The colour is close.
 - **Residenset** (-385,72 facing south): hand-built by the landmarks task with a pediment, but **yellow with a blue roof** instead of pale pink with a black-green one.
-- **Customs house** (-388,40 facing north-northwest): hand-built, yellow with stripes, pediment and clock. **Wrong**: the real one is yellow-brown brick in parts of three heights, without pediment or clock, see [The river front](river-front.md).
+- **Customs house** (-442,-49): built since after its drawings (`tullhuset.js`), see [The river front](river-front.md).
 - **Norra Hamngatan** (-330,112 facing east): white and cream fronts, like the photos; at the west end two houses differ, see [The river front](river-front.md).
 - **Vasagatan's corner** (-242,1070 facing southeast): beige plaster over a grey stone ground floor with arches, a good match in kind; the corner balconies are missing.
 - **Gårda, Fabriksgatan** (1638,893 facing north): yellow boards over red brick on the right side, as in the photo, but freshly painted, with a restaurant in the
