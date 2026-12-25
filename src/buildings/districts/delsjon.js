@@ -21,8 +21,8 @@ export const LOOKS = {
   // Skatås: long huts of boards on the slope and round the field, and the house with the changing rooms.
   delsjoHut: hut(RED),
   delsjoHutBrown: hut(BROWN, { sheet: ['#474c50', '#4d4c49'] }),
-  delsjoHutGrey: hut(RED, { sheet: '#5a6468' }),
-  delsjoHutWing: hut(RED, { wings: 1, sheet: '#5a6468' }),
+  delsjoHutGrey: hut(RED, { sheet: '#474c50' }),
+  delsjoHutWing: hut(RED, { wings: 1, sheet: '#474c50' }),
   delsjoCentre: low(['#7f5344'], { brick: 1, felt: '#5d6c73', cap: '#c9ced0', noPlant: undefined }),
 
   // The allotments: a cottage on nearly every plot, the smallest outlines are sheds.
