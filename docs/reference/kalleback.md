@@ -22,7 +22,13 @@ thesis of 2022 on Kallebäcks Terrasser with the authors' own photos (odr.chalme
 | School, nursery school | 2658, 3079; 2757, 3156 | "Cedar shingles"; the school's east part is a low deck with a playground on it (photo) | Brown, flat roof; the deck without the swings and sand |
 | Office along the motorway, 2022 (`districts/kalleback-office.js`) | 2519, 3062 | Beige-grey fronts, slabs like Bohuslän granite in black, green and red. Four parts that step up the slope, eaves at 32.1, 34.8, 38.5 and 42.7 m above the sea and set back floors at 38.8, 42.6 and 46 m (survey); roofs grey, with rows of solar panels (photo) | The same levels to about half a metre; the northernmost set back floor (36.1 m) is a guess after the others; one beige-grey, darker on top |
 
-Not done: penthouses and roof terraces of the towers, glazed corners of the panelled towers, the round reservoir at 3034, 2755,
+Roofs of Kallebäcks Terrasser and of the office are nearly black in the photo of 2025; since the third round they are dark grey here too. The office's four parts and set back floors lie where the photo has them, once its lean (10 m to the north for a roof 23 m up) is taken off.
+
+**What stands on the roofs** (`districts/kalleback-tops.js`), towers and slabs from Smörgatan to Terrasser: *seen* on the photo of 2025: which roof has a set back storey, lift houses, a raised strip or a rim, and where on the roof.
+*Measured*: the height of the walls (survey; it gives one height a house, 2.1 m lower than the game's base throughout, so the walls here agree with it). *Guess*: how high each thing on a roof stands (from its shadow, to about a metre), its walls and windows, and the
+place of the lift house on the northern cream tower, half hidden by the lean of the photo. The four brown slabs have three lift houses each. The raised parts have the tone of the roof below them; the grey tops over the white roof of the brown-ribbed tower are not told apart.
+
+Not done: what stands on the towers' roof terraces, glazed corners of the panelled towers, the round reservoir at 3034, 2755,
 the buildings by the river west of the motorway (the printing works of 1960 among them), Däckshuset (`landmarks/friberger-deck.js`, see below). The site at 2560, 3000 was a building site in 2025.
 
 ## Houses in steps (`pipeline/blocks/kalleback_levels.py`, `districts/kalleback-hill.js`)

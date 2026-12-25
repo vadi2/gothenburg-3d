@@ -89,6 +89,11 @@ const MAP = {
   professional_service: ['kontor', 0.2],
 };
 
+// Seen on photos (docs/reference), by the place's position in places.json: what it is, and the paint of the long tables outside.
+export const KNOWN = {
+  '-29838,-25224': { type: 'kafe', paint: '#2c5c8e' }, // the café at Mariagatan's corner
+};
+
 /** Shop type for a place, or null. `roll` is a stable 0..1 number for that place. */
 export function typeFor(category, roll) {
   const m = MAP[category];

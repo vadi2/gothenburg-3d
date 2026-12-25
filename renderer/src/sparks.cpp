@@ -13,12 +13,14 @@ void addSparks(Renderer& r, const std::vector<Spark>& sparks, std::vector<float>
     float sx = tx, sy = ty, b[2]; for (int k = 0; k < 4; k++) { bend(sx, sy, b); if (std::fabs(b[0]) > 1e-6f) sx *= tx / b[0]; if (std::fabs(b[1]) > 1e-6f) sy *= ty / b[1]; } // undo the lens
     if (std::fabs(sx) > 1.05f || std::fabs(sy) > 1.05f) continue; seen.push_back({i, (sx * .5f + .5f) * W - .5f, (.5f - sy * .5f) * H - .5f, z, d});
     // To just before the ball that stands for it in mirrors.
-    Renderer::Ray q{}; for (int k = 0; k < 3; k++) { q.o[k] = u.eye[k]; q.d[k] = v[k] / d; } q.tmax = d - .06f; q.any = 1; rays.push_back(q);
+    Renderer::Ray q{}; for (int k = 0; k < 3; k++) { q.o[k] = u.eye[k]; q.d[k] = v[k] / d; } q.tmax = d - .06f; q.any = 2; /* the nearest thing that is not clear glass, to know whether it moves */ rays.push_back(q);
   }
   if (rays.empty()) return; WGPUBuffer buf = r.probe(rays); auto raw = r.g.read(buf, rays.size() * sizeof(Renderer::Ray)); wgpuBufferRelease(buf); std::vector<Renderer::Ray> hit(rays.size()); memcpy((void*)hit.data(), raw.data(), rays.size() * sizeof(Renderer::Ray));
   const float px = 2 * u.tanX / W, py = 2 * u.tanY / H;
   for (size_t k = 0; k < seen.size(); k++) {
     const Seen& s = seen[k]; float open = hit[k].tmax > .5f ? 0.f : 1.f; // the answer: tmax says whether something was hit (see probe.wgsl)
+    // The memory is for twigs. Somebody passing hides a light at once, and it is as before when they have gone.
+    if (shows && hit[k].d[1] > .5f) { (*shows)[s.i] = was[s.i]; continue; }
     if (shows) { if (was[s.i] >= 0) open += (was[s.i] - open) * keep; (*shows)[s.i] = open; }
     if (open < .004f || !rgb) continue; const Spark& l = sparks[s.i];
     const float flux = float(M_PI) * l.r * l.r / (s.d * s.d) / (px * py) * u.lightScale * weight * open * expf(-u.fog[0] * s.d), blur = std::fabs(1 / s.z - 1 / u.focus), rx = u.lens[0] * blur / px, ry = u.lens[1] * blur / py, soft = .8f, /* any sharper and a light flickers as it moves over the pixels */ ax = std::max(rx, .01f), ay = std::max(ry, .01f);

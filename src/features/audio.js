@@ -16,6 +16,7 @@
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { outsideTunnel } from '../core/tram-tunnels.js';
+import { settStreet, stoneStreet } from '../core/street-stone.js';
 import { createSynth } from '../audio/synth.js';
 
 const STORE_ON = 'g3d-sound', STORE_VOLUME = 'g3d-volume';
@@ -303,7 +304,7 @@ export default {
 /** Indexes the map layers in small slices once sound is on, and answers questions about a place. */
 function createCity(ctx) {
   const points = { roads: new Grid(100), shore: new Grid(60), gullShore: new Grid(100), tracks: new Grid(100) };
-  const rails = new Grid(40), green = new Grid(80), plaza = new Grid(80), yards = new Grid(80), waters = [];
+  const rails = new Grid(40), green = new Grid(80), plaza = new Grid(80), yards = new Grid(80), bare = new Grid(80), waters = [];
   let work = null;
   Promise.all(['water', 'roads', 'landuse'].map((n) => ctx.load(n)))
     .then(([w, r, l]) => { work = index(w.water, r.segments, l.landuse); })
@@ -333,7 +334,7 @@ function createCity(ctx) {
     }
     for (const l of landuse) {
       if (++n % 50 === 0) yield;
-      const grid = GREEN.has(l.c) ? green : PLAZA.has(l.c) ? plaza : l.c === 'gravel' ? yards : null;
+      const grid = GREEN.has(l.c) ? green : PLAZA.has(l.c) || l.yard === 2 ? plaza : l.c === 'gravel' ? yards : l.c === 'court' || l.c === 'bare' ? bare : null;
       if (!grid) continue;
       const rings = l.r.map(flatToXZArray), b = ringBounds(rings[0]);
       grid.insert({ rings, ...b }, b.minx, b.minz, b.maxx, b.maxz);
@@ -353,13 +354,14 @@ function createCity(ctx) {
       return r && r.dist <= r.seg.width / 2 + 0.3 ? r.seg : null;
     };
     const road = on(isRoad);
-    if (road) return { surface: road.bridge ? 'deck' : 'asphalt', kerbed: road.cls !== 'cycleway' && road.cls !== 'service' };
+    if (road) return { surface: road.bridge ? 'deck' : settStreet(road.way) || stoneStreet(road.way) ? 'sett' : 'asphalt', kerbed: road.cls !== 'cycleway' && road.cls !== 'service' };
     const path = on(isPath);
     if (path?.bridge) return { surface: 'deck', kerbed: false };
     if (path?.cls === 'pedestrian' || path?.cls === 'steps') return { surface: 'sett', kerbed: false };
     if (within(yards, x, z)) return { surface: 'gravel', kerbed: false };
     const park = within(green, x, z);
     if (path?.made !== undefined) return { surface: ['gravel', 'paving', 'paving', 'asphalt', 'gravel', 'paving', 'gravel'][path.made], kerbed: false };
+    if (within(bare, x, z)) return { surface: 'gravel', kerbed: false };
     if (path) return { surface: GRAVEL.has(path.cls) || park ? 'gravel' : 'paving', kerbed: false };
     if (park) return { surface: 'grass', kerbed: false };
     return { surface: within(plaza, x, z) ? 'sett' : 'asphalt', kerbed: false };

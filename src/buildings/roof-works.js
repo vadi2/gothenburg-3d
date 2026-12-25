@@ -1,0 +1,54 @@
+// What stands on flat roofs: north-lights in rows, long low ridges, plant, solar panels, planted beds. Where and what: `works` of a look.
+// Every piece stands on four corners A, B, C, D and may have walls and a ridge that runs along A-B. A table of pieces: districts/torpa-roofs.js, kalltorp-roofs.js.
+import { F_RAISED, PLAIN, ROOF_FLAT, ROOF_GLASS, ROOF_METAL } from './styles.js';
+
+// Colour, and what the shader makes of it.
+const SKIN = {
+  white: ['#e2e3df', ROOF_METAL], cream: ['#d5d1c0', ROOF_METAL], sheet: ['#a9b0b3', PLAIN], pale: ['#d9dad5', PLAIN], drab: ['#8d867d', PLAIN],
+  slate: ['#545d67', ROOF_METAL], sedum: ['#75503f', ROOF_FLAT], moss: ['#5e5936', ROOF_FLAT],
+  orange: ['#a9573f', PLAIN], dark: ['#4b545b', ROOF_FLAT], brown: ['#6d6461', ROOF_FLAT], light: ['#d6d8d4', ROOF_FLAT],
+  glass: ['#8fa5ac', ROOF_GLASS], green: ['#8fb8ab', ROOF_GLASS], panel: ['#2a333f', ROOF_GLASS],
+};
+
+/**
+ * `works`: list of { at: [ax, az, bx, bz, cx, cz, dx, dz] in metres east and south, skin: name or [A-B's side, C-D's side], walls: height of the
+ * sides, rise: of the ridge over them, ridge: where it runs, 0 at A-B to 1 at C-D, rows: so many of the same from A-B to C-D, fill: the part of its row that each takes }.
+ * `y`: height of the roof; `col`: a colour to work with.
+ */
+export function roofWorks(t, col, works, y, seed) {
+  const paint = (name) => { const [hex, style] = SKIN[name]; t.setColor(col.set(hex)); t.setFac(style, seed, style === PLAIN ? 1 : 0, style === PLAIN ? F_RAISED : 0); };
+  for (const { at, skin, walls = 0, rise = 0, ridge = 0.5, rows = 1, fill = 1 } of works) {
+    const [one, two] = [skin].flat(), P = (u, v, h) => { // u along A-B, v from A-B to D-C
+      const mix = (i) => (at[i] * (1 - u) + at[2 + i] * u) * (1 - v) + (at[6 + i] * (1 - u) + at[4 + i] * u) * v;
+      return [mix(0), y + h, mix(1)];
+    };
+    for (let i = 0; i < rows; i++) {
+      const v0 = i / rows, v1 = (i + fill) / rows, vr = v0 + (v1 - v0) * ridge, mid = P(0.5, (v0 + v1) / 2, walls / 2), top = walls + rise;
+      paint(one);
+      if (rise) {
+        slab(t, [P(0, v0, walls), P(1, v0, walls), P(1, vr, top), P(0, vr, top)], mid);
+        if (two) paint(two);
+        slab(t, [P(1, v1, walls), P(0, v1, walls), P(0, vr, top), P(1, vr, top)], mid);
+        if (two) paint(one);
+      } else slab(t, [P(0, v0, walls), P(1, v0, walls), P(1, v1, walls), P(0, v1, walls)], mid);
+      for (const u of [0, 1]) {
+        if (rise) slab(t, [P(u, v0, walls), P(u, v1, walls), P(u, vr, top)], mid);
+        if (walls) slab(t, [P(u, v0, 0), P(u, v1, 0), P(u, v1, walls), P(u, v0, walls)], mid);
+      }
+      if (walls) for (const v of [v0, v1]) slab(t, [P(0, v, 0), P(1, v, 0), P(1, v, walls), P(0, v, walls)], mid);
+    }
+  }
+}
+
+/** A flat face with three or four corners that looks away from `mid`. Its first edge is level. */
+function slab(t, ring, mid) {
+  const [a, b, c] = ring, e = b.map((q, i) => q - a[i]), f = c.map((q, i) => q - a[i]);
+  let n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
+  const l = Math.hypot(...n) || 1, back = n[0] * (a[0] - mid[0]) + n[1] * (a[1] - mid[1]) + n[2] * (a[2] - mid[2]) < 0;
+  n = n.map((q) => (back ? -q : q) / l);
+  const long = Math.hypot(...e) || 1, along = (p) => p.reduce((s, q, i) => s + ((q - a[i]) * e[i]) / long, 0);
+  t.setNormal(...n);
+  for (const p of ring) { const u = along(p); t.vert(...p, u, Math.sqrt(Math.max(0, p.reduce((s, q, i) => s + (q - a[i]) ** 2, 0) - u * u)), long, 0); }
+  const v = t.nv - ring.length;
+  for (let i = 2; i < ring.length; i++) if (back) t.tri(v, v + i, v + i - 1); else t.tri(v, v + i - 1, v + i);
+}
