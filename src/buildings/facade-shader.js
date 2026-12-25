@@ -480,15 +480,16 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
 
   if (style == 0 && vFac.z > ${DRESSED - 0.5}) {
     // ---- the frame of a gateway. v is measured from the foot of its lintel, d across the frame from the opening; flags: 0 and 1
-    // the posts left and right of it, 2 the lintel. It has the profile of the windows' surrounds, and joints where it is of stone.
-    float d = vWall.z, fine = 1.0 - smoothstep(0.012, 0.03, px1), part = vFac.w;
+    // the posts left and right of it, 2 the lintel, + 4 where it is painted board or new, and clean. It has the profile of the windows' surrounds, and joints where it is of stone.
+    float d = vWall.z, fine = 1.0 - smoothstep(0.012, 0.03, px1), part = mod(vFac.w, 4.0);
+    bool clean = vFac.w > 3.5;
     float bend = smoothstep(vWall.w - 0.02, vWall.w, d) - (1.0 - smoothstep(0.0, 0.02, d)) + 0.8 * (smoothstep(0.07, 0.09, d) - smoothstep(0.09, 0.11, d));
     vec3 up = viewMatrix[1].xyz, c = base * (0.95 + 0.1 * fNoise(vec2(u, v) * 0.7 + seed * 90.0));
     if (abs(dot(up, nrm)) < 0.9) fRound = (part > 1.5 ? up : cross(up, nrm) * (part > 0.5 ? 1.0 : -1.0)) * bend * 0.75 * fine;
     c *= 1.0 - 0.18 * fine * fHair(d - 0.09, 0.008, px1);
-    if (fSawn(seed)) c *= 1.0 - 0.45 * (1.0 - smoothstep(0.02, 0.06, px1)) * (part > 1.5 ? fLine(u, 0.9, 0.006, px.x) : fLine(v, 0.74, 0.006, px.y));
+    if (!clean && fSawn(seed)) c *= 1.0 - 0.45 * (1.0 - smoothstep(0.02, 0.06, px1)) * (part > 1.5 ? fLine(u, 0.9, 0.006, px.x) : fLine(v, 0.74, 0.006, px.y));
     c *= mix(0.8, 1.0, smoothstep(0.0, 1.6, v + 3.2)); // splashed from the pavement
-    c = fDress(c, vec2(u, v), seed, dx, dy, px1, 1.0);
+    if (!clean) c = fDress(c, vec2(u, v), seed, dx, dy, px1, 1.0);
     return c;
   }
   if (style == 0 && vFac.z > ${STEPS - 0.5}) {
@@ -613,7 +614,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   float floors = max(vFac.z - (tight ? ${TIGHT}.0 : 0.0), 1.0);
   bool piece = raised && style == 3 && blank == 15 && floors < 1.5; // a closed piece of wall, as districts/wall-art.js lays them: the cornice and the pipe are the house's
   bool marble = piece && doorBay > -0.5;       // a piece of wall has no door: the bits say what it is faced with
-  vec2 p = vec2(u, v), dressedAt = p;
+  vec2 p = vec2(u, v), dressedAt = p, dressedPx = vec2(1.0);
 
   // The wall's own axes: right, up, out. \`into\` is how far the line of sight moves along the wall for each metre it goes
   // in; \`toSun\` how far the way to the sun does for each metre out. Both only matter close by.
@@ -1289,8 +1290,13 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     }
     if ((style == 2 || style == 3 || style == 7) && !fresh && !oldHall && !portal) {
       if (near > 0.0 && fSawn(seed)) frameC *= 1.0 - 0.45 * (1.0 - smoothstep(0.012, 0.03, px1)) * fHair(abs(face.y) - half_.y, 0.003, px1) * step(half_.x, abs(face.x)); // the head lies on the jambs
-      fDressed = mix(frame, side, open);
-      if (side * open > 0.5) dressedAt = abs(onSide.x) > 0.5 ? vec2(deep, v) : vec2(u, deep); // round the corner, into the wall
+      fDressed = mix(frame, brick && !rustic ? 0.0 : side, open); // the wall itself goes round the corner in brick
+      if (side * open > 0.5) { // round the corner, into the wall: seen from ahead a pixel is deeper there than it is wide
+        bool jamb = abs(onSide.x) > 0.5;
+        float steep = 1.0 / max(abs(jamb ? into.x : into.y), 0.05);
+        dressedAt = jamb ? vec2(deep, v) : vec2(u, deep);
+        dressedPx = jamb ? vec2(steep, 1.0) : vec2(1.0, steep);
+      }
     }
     c = mix(c, frameC, frame);
     c = mix(c, inside, open);
@@ -1298,6 +1304,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (!door && style >= 1 && style <= 4 && near > 0.0) {
       float ledge = fCov(fBox(face + vec2(0.0, half_.y + frameW * 0.5 + 0.02), vec2(half_.x + frameW + 0.03, 0.035)), px1) * near;
       c = mix(c, vec3(0.33, 0.34, 0.34), ledge * 0.85); fSun = mix(fSun, 1.25, ledge);
+      fDressed *= 1.0 - ledge;
     }
   }
 
@@ -1394,6 +1401,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     vec3 tin = mix(vec3(0.3, 0.31, 0.31), base * 0.85, step(0.5, fract(seed * 17.0))) * (1.0 - 0.35 * fLine(v, 2.0, 0.05, px.y));
     float bend = clamp(a, -1.0, 1.0);
     c = mix(c, tin * (0.72 + 0.4 * sqrt(max(0.0, 1.0 - bend * bend))), body);
+    fDressed *= 1.0 - body;
     if (sunny) fSun = mix(fSun, clamp(bend * toSun.x + sqrt(max(0.0, 1.0 - bend * bend)), 0.0, 2.0), body);
   }
   // ---- no corner is razor-sharp: render is rounded by a few centimetres, boards and bricks by one, and knocks take off more
@@ -1410,7 +1418,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   fSun *= mix(fRelief, 1.0, opening);
   if (kind == 3 && rustic && !plinth) fTilt += fCut;
   fTilt *= 1.0 - opening; fNook = mix(fNook, 1.0, opening);
-  if (style != 1 && style != 4) c = fDress(c, dressedAt, seed, dx, dy, px1, fDressed); // those have boards there
+  if (style != 1 && style != 4) c = fDress(c, dressedAt, seed, dx * dressedPx, dy * dressedPx, px1, fDressed); // those have boards there
   // Grime and bounce-light falloff towards the pavement.
   return c * mix(0.8, 1.0, smoothstep(0.0, 3.5, v + below));
 }

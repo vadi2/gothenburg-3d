@@ -49,15 +49,15 @@ export function openStairs(want, bays, g0, g1, clear) {
   return b < 0 ? want : b;
 }
 
-/** Dressed stone around a gateway: two posts and a lintel, a little proud of the wall. (dx, dy) runs along the wall. */
-export function gateSurround(t, ctx, seed, ax, ay, dx, dy, L, [s0, s1, , top]) {
+/** Dressed stone around a gateway: two posts and a lintel, a little proud of the wall. (dx, dy) runs along the wall. `clean`: of boards, or on a new house. */
+export function gateSurround(t, ctx, seed, clean, ax, ay, dx, dy, L, [s0, s1, , top]) {
   const a = s0 * L, b = s1 * L, w = SURROUND, d = 0.07, flat = 0.05; // flat: a place on the profile without a bend, for the narrow sides
   const point = (u, out, y, across) => t.vert(ax + dx * u + dy * out, y, -ay - dy * u + dx * out, u + out, y - top, across, w);
   // part: 0 the post left of the opening, 1 the one right of it, 2 the lintel. The shader draws the profile across them.
   const box = (part, u0, u1, y0, y1) => {
     const across = (u, y) => [a - u, u - b, y - top][part];
     const side = (...corners) => { for (const [u, out, y] of corners) point(u, out, y, flat); t.quad(); };
-    t.setFac(PLAIN, seed, DRESSED, part);
+    t.setFac(PLAIN, seed, DRESSED, part + (clean ? 4 : 0));
     t.setNormal(dy, 0, dx); for (const [u, y] of [[u0, y0], [u1, y0], [u1, y1], [u0, y1]]) point(u, d, y, across(u, y)); t.quad();
     t.setNormal(-dx, 0, dy); side([u0, 0, y0], [u0, d, y0], [u0, d, y1], [u0, 0, y1]);
     t.setNormal(dx, 0, -dy); side([u1, d, y0], [u1, 0, y0], [u1, 0, y1], [u1, d, y1]);
