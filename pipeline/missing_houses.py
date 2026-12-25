@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/missing_houses.py public/data   (after split_blocks.py and set_heights.py; twice changes nothing)
 
 missing_houses.json, all in decimetres. "houses": outline, height up to the eaves, kind and roof form of each, "rc" the colour of the roof if it is known. "for" lists the first corners of the outlines
-of the map that stood for it: the house takes the place of the first in the file, the others go. "gone": first corners of outlines with nothing there now.
+of the map that stood for it: the house takes the place of the first in the file, the others go. A house with another outline that stands in its place by now counts as done. "gone": first corners of outlines with nothing there now.
 Outlines and eaves are the roof edges of the city's base map (Baskarta, CC0), less the ground under them, see measure_heights.py. Those of 60 m2 and
 2 m up that no house of the map covers were compared one by one with the city's aerial photo of 2025: decks, walls, canopies, building sites and
 site cabins were left out. In Johanneberg, Landala and Landala Egnahem (T51)
@@ -37,8 +37,12 @@ def main(data):
             continue
         old, (x, y) = [tuple(p) for p in h.get("for", [])], middle(h["r"])
         same = [c for (u, v), c in middles if abs(u - x) + abs(v - y) < SAME and c not in old and c not in drop]
-        if same or set(old) - corners:
-            sys.exit(f"the house at {h['r'][:2]}: {same or old} is not as it was when the list was made. Start from the data without these houses, or look again")
+        left = set(old) & corners
+        if same and not left:  # drawn anew since, with another outline: nothing to do. Is it wrong all the same, name it in "for"
+            print(f"the house at {h['r'][:2]} is there already, as the one at {same[0]}")
+            continue
+        if same or left != set(old):
+            sys.exit(f"the house at {h['r'][:2]}: {same or sorted(set(old) - left)} is not as it was when the list was made. Start from the data without these houses, or look again")
         b, added = {"r": [h["r"]], **facts}, added + 1
         if old:
             take[old[0]] = b
