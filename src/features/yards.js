@@ -135,7 +135,7 @@ export default {
       } else {
         const broad = r.wide ?? 1, many = Math.max(2, Math.round(r.len / (APART * broad))), l = r.len / many;
         for (let i = 0; i < many; i++) {
-          const a = (i + 0.5) * l - r.len / 2, luck = hash(r.x + i, r.z, 22), off = (luck - 0.5) * 0.3, x = r.x + dx * a + dz * off, z = r.z + dz * a - dx * off;
+          const a = (i + 0.5) * l - r.len / 2, luck = hash(r.x + i, r.z, 22), off = (luck - 0.5) * 0.3 * (r.small ?? 1), x = r.x + dx * a + dz * off, z = r.z + dz * a - dx * off;
           // A few metres of one sort, then the next; loose planting is mixed, and never red.
           const sort = r.tint ?? (r.loose ? SORTS[Math.floor(hash(r.z - i * 3, r.x, 27) * 4.999)] : SORTS[Math.floor(hash(Math.round(r.luck * 50), Math.floor((r.x * dx + r.z * dz + a) / 4.5), 23) * 0.999 * SORTS.length)]);
           const size = broad * (r.loose ? 0.6 + 0.6 * hash(r.x, r.z + i, 24) : 0.85 + 0.4 * hash(r.x, r.z + i, 24)), high = r.h * (r.loose ? 0.55 + 0.95 * hash(r.z + i, r.x, 25) ** 2 : 0.75 + 0.45 * hash(r.z + i, r.x, 25)), turn = 6.283 * hash(i, r.x - r.z, 26), c = Math.cos(turn), s = Math.sin(turn), k = 0.85 + 0.3 * luck;
@@ -176,7 +176,7 @@ export default {
         grid = new Grid(32); talls = new Grid(32);
         job = null; // and with it 200 MB of lists of what stood where
         for (const r of [...rows, ...(ctx.hedges ?? []), ...(ctx.gardenHedges ?? [])]) (r.kind === 'bush' ? talls : grid).insert(r, r.x, r.z, r.x, r.z); // ctx.hedges: those of landmarks and parks (park-hedges.js), which bring their own colliders
-        ctx.posts.push({ kind: 'planting', items: rows.filter((r) => r.top === undefined), parts: ({ len, kind, wide }) => { if (kind === 'bush') return [[0, 0, 0, 0, wide * 0.32]]; const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38]]; } });
+        ctx.posts.push({ kind: 'planting', items: rows.filter((r) => r.top === undefined), parts: ({ len, kind, wide, small = 1 }) => { if (kind === 'bush') return [[0, 0, 0, 0, wide * 0.32]]; const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38 * small]]; } });
         ctx.yardRocks = step.value.rocks; // yard-rocks.js
         ctx.gardenThings = gardens; // gardens.js
         ctx.planters = planters; // planters.js draws their rims; the soft shade of sky-contact.js would lie across their fronts

@@ -56,11 +56,11 @@ function beside(ctx, p, kind) {
 }
 
 /**
- * Generator: pauses often. add: see placePlots(); doors: a Grid of [x, z]; post(x, z, r): does a lamp, a trunk or a parked car stand there? onTrack(x, z): is it within 2 m of the middle of a track?
+ * Generator: pauses often. add: see placePlots(); doors: a Grid of [x, z]; post(x, z, r): does a lamp, a trunk or a parked car stand there? onTrack(x, z): is it within 2 m of the middle of a track? byShop(x, z): right before a shop window?
  * `look` of a district: { tall, luck } of its rows, where they are known (traced-fences.js).
  * Leaves out what a street, a path, a house or a thing of the game stands in the way of. Returns (x, z) => true where the survey is in use.
  */
-export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
+export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, byShop }) {
   const edges = Object.values(districts).filter((d) => d.area); // the others are not surveyed yet
   const green = new Grid(4), stone = new Grid(4); // where hedges and walls stand by now
   const within = (grid, x, z, r) => grid.near(x, z, r).some((q) => Math.hypot(q[0] - x, q[1] - z) < r);
@@ -70,8 +70,8 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
     if (!outside.has(door)) {
       let dx = 0, dz = 0;
       for (const [a, b] of ROUND) if (!ctx.blockedAt(door[0] + a, door[1] + b)) { dx += a; dz += b; }
-      const d = Math.hypot(dx, dz) || 1;
-      outside.set(door, [door[0] + (dx / d) * OUT, door[1] + (dz / d) * OUT]);
+      const d = Math.hypot(dx, dz), out = d > 0.1 ? OUT / d : 0; // no wall near: a spot along a path
+      outside.set(door, [door[0] + dx * out, door[1] + dz * out]);
     }
     return outside.get(door);
   };
@@ -88,7 +88,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
   /** May a piece stand here? Asked every 0.4 m (STEP / 2), so whatever is thinner has to be found from a quarter of a metre away: the glass of a shelter. */
   const open = (x, z, kind) => {
     const half = kind === 'hedge' ? 0.4 : kind === 'wall' ? 0.18 : 0.05;
-    return !ctx.blockedAt(x, z) && !onDeck(x, z) && !onTrack(x, z) && !ways.some((nearest) => { const way = nearest(x, z, 8); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !atDoor(x, z, half) && !post(x, z, Math.max(half + 0.1, 0.25))
+    return !ctx.blockedAt(x, z) && !onDeck(x, z) && !onTrack(x, z) && !ways.some((nearest) => { const way = nearest(x, z, 8); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !atDoor(x, z, half) && !(kind !== 'wall' && byShop(x, z)) && !post(x, z, Math.max(half + 0.1, 0.25))
       && !(kind === 'hedge' && within(stone, x, z, 0.6)) && !(kind === 'fence' && within(green, x, z, 0.5));
   };
   for (const [kind, looks] of Object.entries(ORDER)) {
