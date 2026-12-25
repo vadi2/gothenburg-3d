@@ -1,7 +1,7 @@
-"""The four courtyards between Danska Vägen and Rantmästaregatan, Lunden: lawn from wall to wall, with a paved strip along the houses, a few terraces and paths: into landuse.json (T41, issue #1422).
+"""The four courtyards between Nobelgatan and Räntmästaregatan, east of Danska Vägen, Lunden: lawn from wall to wall, with a paved strip along the houses, a few terraces and paths: into landuse.json (T41, issue #1422).
 
-Usage: python3 -I pipeline/rantmastaregatan_yards.py [DATA_DIR]    (default: public/data; after inner_yards.py, whose lawns and gravel here it takes out; needs shapely; running it again changes nothing)
-Source: the city's aerial photo of 2025 (Ortofoto, CC0), read by eye to about half a metre. The southern part of every yard lies in the shade of its houses: there only the path in the south-eastern yard shows, the rest is taken for lawn.
+Usage: python3 -I pipeline/rantmastaregatan_yards.py [DATA_DIR]    (default: public/data; after inner_yards.py, whose lawns and gravel here it takes out, with the mapped lawn in the north-eastern yard; needs shapely; running it again changes nothing)
+Source: the city's aerial photo of 2025 (Ortofoto, CC0), read by eye to about half a metre. The southern part of every yard lies in the shade of its houses: there only the paths across the two eastern yards show (the northern one faintly), the rest is taken for lawn.
 Marked "yard": 8, by which this script finds its own.
 """
 import json, pathlib, sys
@@ -25,17 +25,17 @@ YARDS = [
 ]
 
 
-def ring(flat):
-    return [(flat[i] / 10, -flat[i + 1] / 10) for i in range(0, len(flat), 2)]
+def shape(flat):
+    return shapely.Polygon([(flat[i] / 10, -flat[i + 1] / 10) for i in range(0, len(flat), 2)])
 
 
 def main(out="public/data"):
     data = pathlib.Path(out)
     path = data / "landuse.json"
     land = json.loads(path.read_text(encoding="utf-8"))
-    houses = [[ring(r) for r in b["r"]] for b in json.loads((data / "buildings.json").read_text(encoding="utf-8"))["buildings"]]
-    holes = [shapely.Polygon(r) for rings in houses for r in rings[1:]]
-    outer = [shapely.Polygon(rings[0]).buffer(0) for rings in houses]
+    houses = [b["r"] for b in json.loads((data / "buildings.json").read_text(encoding="utf-8"))["buildings"]]
+    holes = [shape(r) for rings in houses for r in rings[1:]]
+    outer = [shape(rings[0]).buffer(0) for rings in houses]
     made, yards = [], []
     for point, paved in YARDS:
         yard = next(h for h in holes if h.contains(shapely.Point(point)))
@@ -45,10 +45,10 @@ def main(out="public/data"):
         for kind, area in (("garden", free - paving), ("court", free & paving)):
             made += [{"r": [[round(10 * v) for x, z in reversed(r.coords[1:]) for v in (x, -z)] for r in (p.exterior, *p.interiors)], "c": kind, "yard": MARK}
                      for p in shapely.get_parts(area) if p.area > LEAST]
-    ours = lambda a: a.get("yard") == MARK or a.get("yard") in (1, 2) and any(y.contains(shapely.Polygon(ring(a["r"][0])).representative_point()) for y in yards)
+    ours = lambda a: a.get("yard") == MARK or (a.get("yard") in (1, 2) or a["c"] == "grass") and any(y.contains(shape(a["r"][0]).representative_point()) for y in yards)
     land["landuse"] = [a for a in land["landuse"] if not ours(a)] + made
     pack.write_layer(path, land)
-    print([(a["c"], round(shapely.Polygon(ring(a["r"][0])).area), len(a["r"]) - 1) for a in made])
+    print([(a["c"], round(shape(a["r"][0]).area), len(a["r"]) - 1) for a in made])
 
 
 if __name__ == "__main__":

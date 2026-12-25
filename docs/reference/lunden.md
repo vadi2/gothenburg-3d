@@ -63,7 +63,7 @@ Dormers, terraces cut into the slope, roof windows and chimneys of the four bloc
 |---|---|
 | City of Gothenburg, aerial photo 2025 (CC0) | Where each thing on the roofs is, and the colour of the sheet: red and pale on the block to the north-west, red on the north-eastern, cream and pale on the south-western; the south-eastern has terraces and roof windows only. The yards are lawn with a paved strip along the houses, a few terraces and paths |
 
-**Guesses:** all heights; that the terraces have a wall of windows behind them; the southern part of every yard, which lies in the shade of its houses in the photo: taken for lawn.
+**Guesses:** all heights; that the terraces have a wall of windows behind them; the southern part of every yard, which lies in the shade of its houses in the photo: taken for lawn but for the paths across the two eastern yards.
 **Still different:** the colours of the walls are not checked here; trees, sheds for bicycles and furniture in the yards are not the real ones.
 
 ## On the hill round Ulfsparregatan

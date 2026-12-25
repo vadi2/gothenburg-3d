@@ -50,4 +50,4 @@ In the game: both rows have these sizes (`ROWS` in `pipeline/build_trees.py`); t
 - **Ånäsvägen's east side** (2368,-1521 and south): three floors, one long front in upright boards, each house its own dull tone: grey `#9b918d`, cream `#b4a999`, ground floors in red-brown brick `#734d3f` or pink-brown plaster `#946656`; arched gateways with black doors; orange tiles, **tall chimneys clad in red sheet**, two to three a house. Hardly any ornament.
 - The report also shows a row of old houses in pale green, ochre, yellow and white, with a ground floor of **yellow brick striped with red courses**, pointed window heads in darker green and a small gabled dormer over every second window. It names no street; it is probably the south side of Storkgatan (a).
 
-**Left, by effect:** the corner house of 1905; the yard house's openings.
+**Left, by effect:** the corner house's bays along the street and its bulging roof; the yard house's openings.
