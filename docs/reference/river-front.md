@@ -6,7 +6,7 @@ The viewpoints' coordinates were read off the report's map, about 3.1 m to a pix
 *Game* = Standard on a254ae0f from the same places, at 13:00. Skyline, Kämpebron, the quay and the view from Hisingsbron seen again on cef0597e: unchanged.
 
 **The largest finding: Stora Tullhuset, the widest house on the whole river front, is a cream plaster palace in the game. It is yellow-brown brick, in parts of three different heights.** Because the game's house is
-one box 112 m long and 14 m to the eaves, it also hides the black tower of Tyska kyrkan, which stands clear over the low south wing in the photos.
+one box 112 m long and 14 m to the eaves, it also hides all but the top of the black tower of Tyska kyrkan, which stands clear over the low south wing in the photos.
 
 ## Stora Tullhuset, customs and warehouse of 1864 to 1866 (-442,-49)
 From across the river (-790,-63 facing yaw 103), left to right:
@@ -14,15 +14,15 @@ From across the river (-790,-63 facing yaw 103), left to right:
 | Part | What it looks like |
 |---|---|
 | North end | **Low, one floor**, two small brick gables side by side, each with a round window; pale roofs |
-| North wing | **Two floors.** Four large round-arched windows above, smaller arched ones below, one brown arched door. Its own low hipped roof |
-| **Middle** | **Three floors, clearly higher and standing forward.** Tall arched windows on the first floor, eight in a row; above them **small arched windows in three groups of three**; a brown arched door in the middle. At the corners upright strips of rough stone |
-| South wing | Like the north wing, four tall windows |
+| North wing | **Two floors.** Five large round-arched windows above, smaller arched ones below, one brown arched door. Its own low hipped roof |
+| **Middle** | **Three floors, clearly higher and standing forward.** Tall arched windows on the first floor, six in a row; above them **small arched windows in three groups of three**; a brown arched door in the middle. At the corners upright strips of rough stone |
+| South wing | Like the north wing: five tall windows, two more on its short end |
 | Behind the south wing | A second block as high as the middle, with small arched windows and a glass housing with plant on its roof |
-| **South end** | **One floor only**, spread wide under a low hipped roof: arched windows in pairs and threes towards the river, towards the canal a row of about **seven large arches** with brown doors, and a **box of green glass** set into the roof |
+| **South end** | **One floor only**, spread wide under a low hipped roof: towards the river one single arched window and four pairs, each pair under a blind arch; towards the canal a row of about **eleven large arches**, three with brown doors, the rest windows; and a **box of green glass** set into the roof |
 
 - **Walls: yellow-brown brick**, `#85796a` cloud, `#8c7258` evening, under every eave a **close row of small brick arches** and teeth. No plaster, no white window frames, no pilasters in white, no pediment, no clock.
 - **Roofs: pale grey to white sheet**, `#dadcdd` cloud, low, hipped, with small chimney-like boxes. From the river they are the brightest thing on the quay.
-- *Game* (`customsHouse` in `src/features/landmarks/haga-harbour.js`): cream plaster with white trim, one height from end to end, a grey ridge roof with blue glass on it, a white pediment with a clock in the middle.
+- *Game* (`customsHouse` in `src/features/landmarks/haga-harbour.js`): cream plaster with white trim, one height from end to end, a grey ridge roof with blue glass on it, a white pediment with a round disc in the middle (on the city side a clock).
 - An older line in [houses-by-address](houses-by-address.md) called the game's house "close to the photo in kind". It is not.
 - **The four small pavilions on the quay** (about -487,-40 and -456,-89): low square houses of **pale grey upright boards or sheet**, `#606669` cloud, under a white pyramid with a **small raised box on its tip**. *Game*: right in size and place; the roofs are drawn as grey tiles, the walls blue, and the box is missing.
 
@@ -35,7 +35,7 @@ Rebuilt between 2019 and 2021 over 140 m from Stora Tullhuset towards the museum
 - **Lamps**: tall black posts with a cross arm and **two black bell lanterns** hanging from it, one about every 25 m (a), along the wall.
 - *Game*: setts from edge to car park, red-brown and very coarse; a kerb that stands up; no path of slabs, no wall, no stairs, no lamps of that kind; a red-brown bench and loose bins.
 - The last part by the canal is **older and lower** (w): worn setts with weeds, round granite posts with chains, thick black mooring posts in the water in groups of three, wooden steps, a plank rail, scores of parked bicycles.
-- **Ships**: at the quay a white passenger steamer with a black and red funnel; at the south corner two or three **white archipelago ferries of 30 m or more** (a) with blue funnels and rows of small windows. *Game*: small tugs.
+- **Ships**: at the quay a white passenger steamer with a black and red funnel; at the south corner two **white archipelago ferries of 30 m or more** (a), one with blue funnels, with rows of small windows. *Game*: small tugs.
 
 **Kajskjul 8** (about -396,-163; w: one of the few harbour sheds of wood left): **cream walls, dark red doors in a row, a long dark grey roof with big skylights**, a white gable towards the south with the name on it. Behind it a second shed of the 1990s (w) with a cream and yellow gable.
 *Game* from -292,-168 facing yaw 275: the long one has red brick with white windows, the one in front bare grey-brown boards.
@@ -51,7 +51,7 @@ Rebuilt between 2019 and 2021 over 140 m from Stora Tullhuset towards the museum
 - **The court of appeal** (-343,60): warm white `#c5bfb4` cloud, dark stone frames round every window, **a row of small windows right under the eaves**, a deep cornice, pale green copper roof with a **glass frame like a greenhouse on top**. *Game*: right in kind; the glass on the roof is missing.
 - **Skeppsbrohuset** (-495,177): **two buildings side by side**. Left a rounded one in **unbroken bands of grey-brown wall and dark window**, above it a dark brown floor set back; right one in a **grid of orange-red tile** with whole bays of blue-grey glass, six floors, white plant on the roof.
   *Game*: one block of dark red-brown brick with white-framed windows in a white grid. (The map has one outline; where the two meet is assumed.) In front stands a **green copper statue on a tall pillar**.
-- **The grey house at Lilla Torget** (-204,184; a: matched by direction and height): five floors of **grey stone** `#6d6d67` cloud, round arches along the ground floor, a steep green copper roof with a small lantern on it, a mark at the end of the canal from the river. *Game*: **bright yellow plaster** and a plain pyramid.
+- **The grey house at Lilla Torget** (-204,184; a: matched by direction and height): **grey stone** `#6d6d67` cloud, round arches along the ground floor, five rows of windows above it (the top one arched), then an attic storey in green copper; a steep green copper roof with a small lantern on it, a mark at the end of the canal from the river. *Game*: **bright yellow plaster** and a plain pyramid.
 
 ## Along Stora Hamnkanalen, seen from Kämpebron
 From -227,150 facing yaw 292, cloud. Karlatornet stands in the middle between the two rows, with two orange cranes beside it: right in the game.
@@ -59,16 +59,17 @@ From -227,150 facing yaw 292, cloud. Karlatornet stands in the middle between th
 **South bank, left to right:**
 - **Wijkska huset** (-337,167): warm white, grooved stone-like plaster on the two lowest floors, five floors. On the corner **a round tower that rises one tall floor above the eaves**, with pairs of tall round-arched windows, a **broad flat brim like a hat** and only a very low cone of green copper; an iron balcony runs round it on the second floor.
   *Game*: a fat round corner under a **large green dome** that starts at the eaves.
-- Next (-361,167): three floors of **yellow-brown brick** `#7c6f5c` over a ground floor of dark grey granite with round arches, black sheet roof with round dormers. *Game*: ochre, right in kind.
+- Next (-361,167): three floors: two of **yellow-brown brick** `#7c6f5c` over a ground floor of dark grey granite with round arches, black sheet roof with round dormers. *Game*: ochre, right in kind.
 - Then a **pale grey plaster house with its window shutters closed**, `#8f8a7f`, and the governor's residence in pale pink, `#9c9082`.
 
-**North bank, right to left** (the houses match the outlines by order and direction; the exact border between the second and the third is assumed):
+**North bank, right to left.** Which outline is which house is (a): matched by the widths of the fronts and by a camera fitted to Karlatornet and three house corners. The fronts are 28 m (cream), 23 m (1960) and 18 m (ochre) wide on the map.
 
 | House | Real | In the game |
 |---|---|---|
-| At Smedjegatan, -257,83 | About **1960: six floors as high as its neighbour**, a grid of white window fields between brown-grey plaster strips, `#9d896d`; **dark red-brown balcony boxes**, `#3f2d2a`, single, one above the other, and three in a row on the first floor; edge of green copper | White old house of three floors, 11.5 m, with a dark red shop front |
-| Next, -276,87 | **Cream stone front of about 1880** (a), `#ad9f8a`, heavy frames round every window, and under the eaves **a whole row of small windows close together** | Cream plaster, plain |
-| Next, -303,90 | **The richest front of the row: yellow-ochre plaster**, `#b79976`, a carved bay over two floors carried by a figure, pointed gables over the windows, corners topped by a small green roof | **Orange-red brick** |
+| Corner of Smedjegatan, -257,83 | Not in the photo | White, three floors, 11.5 m, dark red shop front |
+| Next, -276,87 | About **1960: six floors as high as its neighbour**, a grid of white window fields between brown-grey plaster strips, `#9d896d`; **dark red-brown balcony boxes**, `#3f2d2a`, single, one above the other, and three in a row on the second floor; edge of green copper | **Cream plaster, an old house** with round-arched shop windows |
+| Next, -303,90 | **Cream stone front of about 1880** (a), `#ad9f8a`, heavy frames round every window, and under the eaves **a whole row of small windows close together** | Cream plaster, plain |
+| Beside the court of appeal, front at about -328,90 | **The richest front of the row: yellow-ochre plaster**, `#b79976`, a carved bay over two floors carried by a figure, pointed gables over the windows, corners topped by a small green roof | **Orange-red brick** |
 | Court of appeal | White over a pink-grey stone floor | Right |
 
 - **The quay walls are nearly black**, `#373630`, old uneven blocks with white streaks where water seeps out. *Game*: pale brown.
@@ -90,7 +91,7 @@ It takes the sky's colour every time and is never green in these photos. (The sh
 
 ## How far one sees (T18)
 From Hisingsbron (24,-822 facing yaw 235), under cloud: **Masthuggskyrkan, 2.6 km away, is dark and sharp**: `#48434d` in its darkest parts, the green of its cap and the red of its roof can be told apart. Below it stand the whole wooded hill, rows of white slabs with their windows, and two white ferries as high as the houses.
-*Game*: a pale blue shadow, `#a0b0be`; **the hill, the houses and the shore below are gone**, and the river ends in mist. The haze is complete at 1.6 km in Standard and 2.2 km in Cinematic, for a reason ([sky and light](sky-and-light.md): it costs a third more triangles to see further).
+*Game*: a pale blue shadow, `#a0b0be`; **of the hill only a faint outline is left, the houses and the shore below are gone**, and the river ends in mist. The haze is complete at 1.6 km in Standard and 2.2 km in Cinematic, for a reason ([sky and light](sky-and-light.md): to see further costs 16 to 44% more triangles and 35 to 75% more draw calls, far more near Ramberget).
 But the river is where one looks along 2 to 3 km of open water, so here it shows most. Perhaps a flat picture of the far shore is enough, as for the hills (a: not tried).
 
 ## Far sides of the river
