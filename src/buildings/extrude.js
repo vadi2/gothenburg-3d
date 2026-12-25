@@ -249,7 +249,7 @@ export const extruder = {
         : look?.slab ? SLAB
         : look?.row ? CLOSED
         : style;
-      const sunny = look?.balcony ? lookSides(outer, look.balcony) : balconySides(style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72 && !look?.plain ? outer : null);
+      const sunny = look?.balcony ? lookSides(outer, [look.balcony].flat()[0]) : balconySides(style === LAMELLA && !mh && floors >= 3 && floors <= 12 && j2 < 0.72 && !look?.plain ? outer : null);
       // Town houses of a quarter that has them: the ground floor in a stone of its own, stacks of iron balconies over it. Its height is the shader's.
       const street = floors > 2 ? Math.min(4, (eaves / floors) * 1.25) : 0, ownFoot = street && style === STONE && !look && !steeple ? footAt(x0, y0n) : null, footed = ownFoot ? [street, ownFoot[Math.floor(j2 * 7919) % ownFoot.length], 0] : null;
       const iron = street && !mh && (j * 631) % 1 < (seen?.iron ?? look?.iron ?? quarter?.iron ?? 0);
@@ -584,10 +584,10 @@ export const extruder = {
       }
 
       // ---- balconies: stacks of them along the sunny long side of post-war blocks (`balconiesOf` in shops/house.js keeps shops from under them: change both)
-      if (sunny.sides.length) {
-        const r = outer, n = r.length, fh = eaves / floors, own = look?.balcony, every = own?.every ?? (j < 0.5 ? 3 : 4);
-        col.set(look?.rail ?? BALCONY[Math.floor(j3 * BALCONY.length)]);
-        for (const i of sunny.sides) {
+      for (const [nth, own] of [look?.balcony].flat().entries()) { // without a look once, with `own` undefined; the first entry is `sunny`
+        const r = outer, n = r.length, fh = eaves / floors, sides = nth ? lookSides(outer, own).sides.filter((i) => !next?.[i]) : sunny.sides, every = own?.every ?? (j < 0.5 ? 3 : 4);
+        if (sides.length) col.set(look?.rail ?? BALCONY[Math.floor(j3 * BALCONY.length)]); // else it stays the colour of the wall, which the eaves and the attic need
+        for (const i of sides) {
           const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), door = sunny.doors[i];
           const dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L, bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays, only = own?.at?.map((p) => Math.floor(p * bays)) ?? (own?.pairs ? pairBays(L, bays, own.pairs) : null);
           for (let b = own?.from ?? 1; b < (own ? Math.max(2, own.from === 0 ? bays : bays - 1) : bays - 1); b += every) {
@@ -838,16 +838,20 @@ export const extruder = {
         for (const o of look.frontons) fronton(t, o, { ring: outer, base, eaves, floors, style, flags: brick ? F_BRICK : 0, seed, wall, trim, paint: (c) => cap.set(c) });
       }
 
-      // ---- boxes of sheet on both sides of a roof: two with a window for every home of a row, or wider ones at the places `at`
+      // ---- boxes of sheet on both sides of a roof: two with a window for every home of a row, or wider ones at the places `at`, or one every `bay` metres; a list has a row for each entry
       const main = roof.planes ?? roof.wings?.[0].planes; // a roof read in words (gables.js): of its main part
-      if (look?.boxes && roof.box) for (const set of [look.boxes].flat()) {
-        const { cx, cy, ax, ay, hl, hw } = roof.box, { every, at: places, wide, to } = set, homesIn = Math.max(1, Math.round((hl * 2) / every)), step = (hl * 2) / homesIn, zinc = (set.col ? cap.set(set.col) : roofCol).clone();
-        const along = places ? places.map((p) => (p * 2 - 1) * hl) : Array.from({ length: homesIn * 2 }, (_, q) => ((q >> 1) + 0.5) * step - hl + (q % 2 ? 1.05 : -1.05));
-        for (const e of [-1, 1]) for (const u of along) {
+      if (look?.boxes && roof.box) for (const { col: sheet, lid, sill, every, at: places, bay, ends, wide = 1, to } of [look.boxes].flat()) {
+        const { cx, cy, ax, ay, hl, hw } = roof.box, homesIn = Math.max(1, Math.round((hl * 2) / (bay ?? every))), step = (hl * 2) / homesIn, zinc = (sheet ? cap.set(sheet) : roofCol).clone(), top = lid ? cap.set(lid).clone() : zinc;
+        const half = Math.ceil(wide / 2), edge = hl - 0.3 - DORMER[0] * half / 2; // where a box of half the width stands at the end of the roof
+        const row = places ? places.map((p) => [(p * 2 - 1) * hl, wide])
+          : ends ? Array.from({ length: homesIn + 1 }, (_, q) => (q % homesIn ? [q * step - hl, wide] : [q ? edge : -edge, half]))
+            : bay ? Array.from({ length: homesIn }, (_, q) => [(q + 0.5) * step - hl, wide])
+              : Array.from({ length: homesIn * 2 }, (_, q) => [((q >> 1) + 0.5) * step - hl + (q % 2 ? 1.05 : -1.05), wide]);
+        for (const e of [-1, 1]) for (const [u, windows] of row) {
           if (to && (ay * to[0] - ax * to[1]) * e < 0) continue;
           const at = (v) => [cx + ax * u + ay * v * e, cy + ay * u - ax * v * e];
-          const slope = roofAt(main, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - set.sill / slope);
-          dormer(t, x, y, yE + set.sill, ax * e, ay * e, slope, zinc, zinc, seed, 0, wide);
+          const slope = roofAt(main, ...at(hw - 0.5)) / 0.5, [x, y] = at(hw - sill / slope);
+          dormer(t, x, y, yE + sill, ax * e, ay * e, slope, zinc, top, seed, 0, windows);
         }
       }
 
