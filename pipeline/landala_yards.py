@@ -43,7 +43,7 @@ NARROW, GARDEN = 2.7, 4.8  # m: how wide a bed with one row of shrubs is at most
 BAND = 1.0  # m from the outer edge of a front garden to the middle of its shrubs
 FACE = (-0.84, 0.54)  # which way the front gardens look
 SMALL = 6.0  # m2
-ROOM, SHORT = 1.0, 1.5  # m from the middle of a row of shrubs to a tree or a bench, and the shortest row
+TREE, BENCH, SHORT = 1.0, 1.7, 1.5  # m from the middle of a row of shrubs to a tree and to the middle of a bench, and the shortest row
 CLEAR = 1.0  # m from a low wall to the ground where things to play on may stand
 FOOT = {"footway", "path", "cycleway", "pedestrian", "steps"}
 PATH, LANE = 1.0, 1.9  # m from the middle of a path and of a lane that the asphalt leaves free: the game draws those itself
@@ -91,9 +91,9 @@ def beds(walls):
     return lines, flowers, gardens
 
 
-def past(rows, things):
-    """The rows of shrubs without what is within ROOM of a tree or a bench."""
-    room = shapely.union_all([Point(p).buffer(ROOM) for p in things])
+def past(rows, trees, benches):
+    """The rows of shrubs without what is too near to a tree or a bench."""
+    room = shapely.union_all([Point(p).buffer(far) for rings, far in ((trees, TREE), (benches, BENCH)) for r in rings for p in corners(r) if Point(p).within(TOWN)])
     for a, b, wide in rows:
         for part in shapely.get_parts(LineString([a, b]).difference(room)):
             if part.length > SHORT:
@@ -141,7 +141,7 @@ def main(data):
     pack.write_layer(path, land)
     rows = [[*line, round(wide, 1)] for line, wide in lines] + [[list(a), list(b), 1.3] for h in HEDGES + SHRUBS for a, b in zip(h, h[1:])]
     trees, points = (json.loads((data / name).read_text(encoding="utf-8")) for name in ("trees.json", "furniture.json"))
-    rows = list(past(rows, [p for v in [*trees["trees"].values(), points["points"]["bench"]] for p in corners(v) if Point(p).within(TOWN)]))
+    rows = list(past(rows, trees["trees"].values(), [points["points"]["bench"]]))
     (ROOT.parent / "src/yards/landala-beds.js").write_text(
         "// Where shrubs stand in the walled beds and front gardens between the slabs of Landalabergen: from, to and how wide, in world metres.\n"
         "// Written by pipeline/landala_yards.py: change it there.\nexport const LANDALA_ROWS = [\n" + "".join(f"  {json.dumps(r)},\n" for r in rows)
