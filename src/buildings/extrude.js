@@ -1217,6 +1217,8 @@ export const extruder = {
       }
       if (look?.wings && rings.length === 1) {
         const wings = wingsOf(outer, own ?? 0.6, rs || 'gabled');
+        // As steep as the flattest wing, or the slope beside the hip would show through the side wing's.
+        if (wings && look.hipAt) wings[0].planes.push(hipEnd(wings[0], wings[0].hw * Math.min(...wings.map((w) => w.rise / w.hw)), look.hipAt));
         if (wings) return { kind: 'wings', wings, eaves: eavesFor(wings[0].rise) };
       }
       if (b.gables && rings.length === 1) {
