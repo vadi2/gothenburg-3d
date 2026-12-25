@@ -2,29 +2,31 @@
 // Every piece stands on four corners A, B, C, D and may have walls and a ridge that runs along A-B. A table of pieces: districts/torpa-roofs.js, kalltorp-roofs.js.
 import { F_RAISED, PLAIN, ROOF_FLAT, ROOF_GLASS, ROOF_METAL } from './styles.js';
 
-// Colour, and what the shader makes of it.
+// Colour, what the shader makes of it, and 2 for a planted roof.
 const SKIN = {
+  rose: ['#734a4b', ROOF_METAL],
   white: ['#e2e3df', ROOF_METAL], cream: ['#d5d1c0', ROOF_METAL], sheet: ['#a9b0b3', PLAIN], pale: ['#d9dad5', PLAIN], drab: ['#8d867d', PLAIN],
-  slate: ['#545d67', ROOF_METAL], steel: ['#868d94', ROOF_METAL], sedum: ['#75503f', ROOF_FLAT], moss: ['#5e5936', ROOF_FLAT],
+  slate: ['#545d67', ROOF_METAL], steel: ['#868d94', ROOF_METAL], sedum: ['#75503f', ROOF_FLAT, 2], moss: ['#4a4630', ROOF_FLAT, 2],
   yellow: ['#d9cf3c', PLAIN], concrete: ['#b3ada0', PLAIN], timber: ['#b39a82', PLAIN], orange: ['#a9573f', PLAIN], red: ['#c25a4e', PLAIN], dark: ['#4b545b', ROOF_FLAT], brown: ['#6d6461', ROOF_FLAT], light: ['#d6d8d4', ROOF_FLAT], tarred: ['#666a6a', ROOF_FLAT],
+  copper: ['#a9c8b9', ROOF_METAL],
   glass: ['#8fa5ac', ROOF_GLASS], green: ['#8fb8ab', ROOF_GLASS], panel: ['#2a333f', ROOF_GLASS],
 };
 
 /**
  * `works`: list of { at: [ax, az, bx, bz, cx, cz, dx, dz] in metres east and south, skin: name or [A-B's side, C-D's side], walls: height of the
- * sides, rise: of the ridge over them, ridge: where it runs, 0 at A-B to 1 at C-D, hip: the part of its length at either end that slopes too, 0.5 for a pyramid, rows: so many of the same from A-B to C-D, fill: the part of its row that each takes }. With `walls` below 0 it hangs from the edge of the roof.
+ * sides, rise: of the ridge over them, ridge: where it runs, 0 at A-B to 1 at C-D, hip: the part of its length at either end that slopes too, 0.5 for a pyramid, or [at A-D, at B-C], rows: so many of the same from A-B to C-D, fill: the part of its row that each takes }. With `walls` below 0 it hangs from the edge of the roof.
  * `y`: height of the roof; `col`: a colour to work with.
  */
 export function roofWorks(t, col, works, y, seed) {
-  const paint = (name) => { const [hex, style] = SKIN[name]; t.setColor(col.set(hex)); t.setFac(style, seed, style === PLAIN ? 1 : 0, style === PLAIN ? F_RAISED : 0); };
+  const paint = (name) => { const [hex, style, kind = style === PLAIN ? 1 : 0] = SKIN[name]; t.setColor(col.set(hex)); t.setFac(style, seed, kind, style === PLAIN ? F_RAISED : 0); };
   for (const { at, skin, walls = 0, rise = 0, ridge = 0.5, hip = 0, rows = 1, fill = 1 } of works) {
-    const [one, two] = [skin].flat(), P = (u, v, h) => { // u along A-B, v from A-B to D-C
+    const [one, two] = [skin].flat(), [start, end = start] = [hip].flat(), P = (u, v, h) => { // u along A-B, v from A-B to D-C
       const mix = (i) => (at[i] * (1 - u) + at[2 + i] * u) * (1 - v) + (at[6 + i] * (1 - u) + at[4 + i] * u) * v;
       return [mix(0), y + h, mix(1)];
     };
     for (let i = 0; i < rows; i++) {
       const v0 = i / rows, v1 = (i + fill) / rows, vr = v0 + (v1 - v0) * ridge, mid = P(0.5, (v0 + v1) / 2, walls / 2), top = walls + rise;
-      const from = P(hip, vr, top), to = P(1 - hip, vr, top); // the ends of the ridge
+      const from = P(start, vr, top), to = P(1 - end, vr, top); // the ends of the ridge
       paint(one);
       if (rise) {
         slab(t, [P(0, v0, walls), P(1, v0, walls), to, from], mid);

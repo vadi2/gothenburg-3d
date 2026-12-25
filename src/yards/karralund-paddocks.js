@@ -1,4 +1,4 @@
-import { distSqToSegment } from '../core/geo.js';
+import { distSqToSegment, pointInRing } from '../core/geo.js';
 
 // The fences round the riding school's ground, its pens and its two paddocks in Kärralund (T66), read off the city's aerial photo of 2025: [x, z] of their corners. For features/karralund-paddocks.js.
 // Three rails: their shadows; how high they are: the length of those, about 1.3 m. docs/reference/karralund.md
@@ -29,3 +29,9 @@ const GATE = [[3533.2, 906.5], [3539.2, 906.4]]; // open: nothing of the survey'
 const LINES = [GATE, ...FENCES.ground, ...FENCES.paddocks].flatMap((line) => line.slice(1).map((to, i) => [...line[i], ...to]));
 /** Does one of these fences stand here? The city's survey has some of them too, a little beside: yards/place.js leaves those out. */
 export const byRails = (x, z) => x > ROUND[0] && z > ROUND[1] && x < ROUND[2] && z < ROUND[3] && LINES.some((l) => distSqToSegment(x, z, ...l) < NEAR * NEAR);
+
+// The ground inside; the southern paddock's fence is in four pieces, so its outline is made of them.
+const [NORTH, WEST, EAST] = FENCES.paddocks;
+const INSIDE = [...FENCES.ground.filter((line) => line.length > 2), NORTH, [...WEST, ...EAST, [3641, 371], [3587.1, 391.5]]].map((line) => line.flat());
+/** Is this in one of them, or at its fence? Horses keep the ground bare: no tree of the wood round them grows there (features/trees.js). */
+export const onPaddock = (x, z) => byRails(x, z) || INSIDE.some((ring) => pointInRing(x, z, ring));

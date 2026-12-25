@@ -22,7 +22,7 @@ from cemetery_hedges import surveyed
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE, TO_CITY
 from outlines import outlines as all_outlines
 
-VILLAS, CLEARED, ALL, RAILED, INNER = "villas", "cleared", "all", "railed", "inner"  # which fences: only those near villas (the long ones stand along motorways and railways); the same, and no walls beside motorways, railways, bridges and the river, where the survey calls the edges of ramps, bridges, platforms and quays walls too; all, also those on a wall, and of steel far from villas; or there iron railings; all, but only near homes, and nothing that the game draws from another source (drawn_inner)
+VILLAS, CLEARED, ALL, RAILED, INNER = "villas", "cleared", "all", "railed", "inner"  # which fences: only those near villas (the long ones stand along motorways and railways); the same, and no walls beside motorways, railways, bridges and the river, where the survey calls the edges of ramps, bridges, platforms and quays walls too; all, also those on a wall, and of steel far from villas; or there iron railings; all, but only near homes, of steel beside works, offices and schools, and nothing that the game draws from another source (drawn_inner)
 DISTRICTS = {  # None: not from the survey yet. The names of different sessions have a line between them, so that two pull requests never change lines that touch
     # T51
     "Johanneberg": RAILED,
@@ -93,7 +93,8 @@ ON_FOOT = {"footway", "cycleway", "path", "steps", "pedestrian"}
 SMOOTH = [(-259, 1440, 300, 1840), (420, 1500, 760, 2360)]  # m east and south: Landala of the 1970s and the campus have walls of smooth blocks, but not Landala Egnahem
 OFF_RAILS = 7  # m: in the districts with railings, fences between tracks belong to the tram
 # No garden walls, though the survey calls them walls, in m east and north: the pit of the turntable at Torpa's roundhouse, under the tracks, and an underpass at Gamlestadsvägen.
-NOT_HERE = shapely.union_all([shapely.Point(3086, 2022).buffer(14), shapely.Point(2496, 1867).buffer(11), shapely.box(3772, 1221, 3796, 1224)])  # the last: the way out of the fire station
+NOT_HERE = shapely.union_all([shapely.Point(3086, 2022).buffer(14), shapely.Point(2496, 1867).buffer(11), shapely.box(3772, 1221, 3796, 1224),  # the last: the way out of the fire station
+                               shapely.LineString([(-938, -2870.5), (-942, -2899)]).buffer(1.5)])  # the front of a shed by the Botanical garden, now its gates
 # Outlines in metres east and north, corner by corner, of what draws its own fences: the atrium houses of Högsbohöjd (src/features/landmarks/hogsbohojd-atrium.js);
 # the terrace of the corset factory on Kastellgatan (src/features/landmarks/kastellgatan.js);
 # the ball court behind the school in Björkekärr, whose 3 m of wire are in park-fences.json;
@@ -129,6 +130,7 @@ LEFT_OUT = shapely.union_all([
 # Works, tracks and Gullbergsmotet between the homes of Olskroken and Gamlestaden, with the edges of Brunnsbo and Torpa: no walls there, hedges only
 WORKS = shapely.Polygon([(1500, 1700), (1500, 2520), (2262, 2520), (2262, 2225), (2420, 2232), (2800, 2225), (2800, 1885), (2680, 1860), (2480, 1820), (2300, 1800)])
 SMALL = 250  # m2: a house without a kind on the map that is smaller is taken for a villa
+LIVED_IN = {"residential", "garden", "kindergarten", "allotments", "park"}
 PLOT = 25  # m from a villa: further off a fence is one of steel along a track or a sports ground, not one of a garden
 
 
@@ -238,6 +240,13 @@ def traffic(out, land):
     return shapely.union_all([g for g in strips + [g.buffer(QUAY) for g in water] if g.intersects(land)])
 
 
+def lived_in(out, land):
+    """Ground where a fence of wood fits though the map does not call the houses there homes."""
+    use = json.loads((out / "landuse.json").read_text())["landuse"]
+    grounds = [shapely.make_valid(shapely.Polygon(np.reshape(a["r"][0], (-1, 2)) / 10)) for a in use if a["c"] in LIVED_IN]
+    return [g for g in grounds if g.intersects(land)]
+
+
 def drawn_inner(out, land):
     """(for walls, for fences): what else the game draws in the inner city: bridges, what runs along highways and quays, single landmarks, the ground round pitches."""
     read = lambda f: json.loads((out / f"{f}.json").read_text())
@@ -288,8 +297,10 @@ def district(raw, out, name, land, houses, survey):
         for kind in ("fence", "steel"):
             data[kind] = [g for g in data[kind] if not IRON.contains(g.centroid)]
     if setting == INNER:
-        data["steel"] = [g for g in data["fence"] if TERMINAL.contains(g)]
-        data["fence"] = [g for g in data["fence"] if not TERMINAL.contains(g)]
+        homes = shapely.union_all([g.buffer(PLOT) for c, g in near if c in HOME_KINDS] + lived_in(out, land))
+        works = lambda g: TERMINAL.contains(g) or g.disjoint(homes)
+        data["steel"] = [g for g in data["fence"] if works(g)]
+        data["fence"] = [g for g in data["fence"] if not works(g)]
     if setting == RAILED:
         tracks = [shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10) for s in json.loads((out / "roads.json").read_text())["segments"] if s["t"] == "rail"]
         data["railing"] = cut(cut(data["fence"], gardens, False), shapely.union_all([g for g in tracks if g.dwithin(land, OFF_RAILS)]).buffer(OFF_RAILS), False)
