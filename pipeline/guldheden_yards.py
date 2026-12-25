@@ -1,0 +1,83 @@
+"""What the yards of the schools in Guldheden, the court of Stora Änggården and the walk before the stand of Slottsskogsvallen are paved with, and the court painted on one of them -> public/data/pitches.json (T52).
+
+Usage: python3 -I pipeline/guldheden_yards.py [DATA_DIR]   (default: public/data)
+Run after pitches.py, which makes the file anew. The map has these yards as lawn. Traced on the city's aerial photo of 2025, metres of the
+game (x east, z south); see docs/reference/anggarden.md. Later ones lie on top of earlier ones. Running it twice changes nothing.
+It also makes the kitchen garden by the pitch at Doktor Fries Torg, "garden" in the map, a place of vegetable beds -> landuse.json.
+"""
+import json, math, pathlib, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import pack
+
+BEDS = (3111, -28644)  # the first corner of its outline
+
+YARDS = [
+    # The court of Stora Änggården, between its two wings and the garden.
+    ("gravel", [(-1177.7, 3346.4), (-1174.3, 3346.2), (-1174.3, 3344.8), (-1158.5, 3344.4), (-1159.5, 3353.6), (-1170.5, 3354.8), (-1177.5, 3355.5)]),
+    # Slottsskogsvallen: the walk between the terraces and the track, and the way in under the stand.
+    ("asphalt", [(-1671.6, 3324), (-1673.8, 3315), (-1675.6, 3301.5), (-1676.9, 3293), (-1677.7, 3284), (-1678.1, 3275), (-1676.9, 3260), (-1675.4, 3251.5), (-1672.8, 3242.4), (-1677.5, 3239.6), (-1680, 3248),
+                 (-1682, 3260), (-1683, 3275.8), (-1695.5, 3275.8), (-1695.5, 3285.2), (-1683, 3285.2), (-1680.5, 3305), (-1676.5, 3319)]),
+    # Guldhedsskolan, the east yard: from the path in the north round the pavilions to the long house, the cars south of the low wing.
+    ("asphalt", [(110, 2150), (115, 2150), (121.5, 2154.5), (160, 2173), (167, 2160.5), (173, 2162.5), (168.5, 2171), (167.5, 2180), (170, 2187.5), (174, 2214), (196, 2259), (169, 2270), (155, 2262.5),
+                 (130, 2252.5), (124.5, 2259), (168, 2281), (176, 2286), (180, 2293), (170, 2298), (135, 2298), (135, 2284), (116, 2280), (106, 2274), (110, 2267), (142.5, 2199), (142.5, 2192.5), (114, 2175), (110, 2175)]),
+    ("sand", [(141.7, 2227.7), (147.5, 2230.5), (143.7, 2239), (146, 2241), (147.5, 2242.5), (153.5, 2244), (157, 2247), (155.2, 2252.5), (140, 2245.5), (133.2, 2242.7), (136.5, 2236.5), (137.7, 2236.5)]),
+    ("gravel", [(156, 2239.5), (158, 2237.5), (163.5, 2236.2), (167.5, 2238), (169, 2240), (167.5, 2243), (163.5, 2243.7), (159.5, 2242.2)]),
+    ("grass", [(149, 2234.5), (153, 2240.5), (150.5, 2243), (145.7, 2240.2)]),
+    ("grass", [(162.5, 2247.5), (167, 2246.2), (170.5, 2249), (169.5, 2253.5), (165.5, 2255), (161.5, 2252.5)]),
+    ("turf", [(174.2, 2239.7), (178.2, 2239.7), (178.2, 2247.7), (174.2, 2247.7)]),
+    # The west yard, between the old long house and the pitch: asphalt, and sand under the swings.
+    ("asphalt", [(39.5, 2191), (48, 2197.5), (77, 2208.5), (69.5, 2219), (55, 2253.5), (51, 2250), (37.5, 2249.5), (27, 2254.5), (40, 2197.5)]),
+    ("sand", [(47, 2200), (68, 2210), (63, 2221), (52, 2214)]),
+    ("gravel", [(60, 2141), (65, 2147), (58, 2170), (51, 2189), (40, 2188), (47, 2168)]),
+    # Syster Estrids gata, the three new slabs: a round place of gravel south of each terrace, west of its wall.
+    ("gravel", [(161.8, 2898.8), (166.5, 2899), (173.5, 2908.2), (170.5, 2908.6), (168, 2907.2), (164.5, 2904.2), (161.6, 2901)]),
+    ("gravel", [(182.5, 2926.2), (188.5, 2926.4), (195.5, 2935.6), (191, 2934.8), (188, 2934.4), (186, 2932.6), (182.5, 2928.8)]),
+    ("gravel", [(205.2, 2953.8), (210, 2953.9), (212.8, 2954.2), (212.9, 2955.6), (208, 2957.6), (206.5, 2957.6), (205, 2955.6)]),
+    # Mossebergsskolan: paved in the colour of sand, gravel under the climbing frame, one bed of shrubs.
+    ("paved", [(317, 2783), (328, 2794.7), (330.7, 2799.3), (340.7, 2819.3), (341.7, 2822.8), (321.7, 2829.3), (310.8, 2815), (304.7, 2810.7), (298.7, 2806.7), (303.7, 2801.7), (300.3, 2797.8)]),
+    ("gravel", [(311, 2808.7), (317.7, 2804.7), (323.3, 2811.3), (317.3, 2816.7)]),
+    ("grass", [(319.7, 2798), (323.3, 2796.3), (327.3, 2802.7), (327.7, 2805.3), (324, 2807.7), (320.3, 2802.7)]),
+]
+# Middle, half length and half width (m, with the 0.4 m that pitches.js leaves outside the lines), degrees from east to north.
+COURT = [153.3, 2217, 9.45, 7.25, 56, "basketball", "asphalt"]
+# Games of four squares painted on the same yard: middle, side in metres, degrees from east to south.
+SQUARES, LINE = [(161.8, 2202.6, 3.6, -14), (167.9, 2224.4, 3.5, -4), (155.9, 2231.3, 2.6, 42)], 0.1
+
+
+def strips(x, z, side, turn):
+    """The six lines of one game, each an outline of its own."""
+    c, s, h, w = math.cos(math.radians(turn)), math.sin(math.radians(turn)), side / 2, LINE / 2
+    at = lambda a, b: (x + a * c - b * s, z + a * s + b * c)
+    for v in (-h, 0, h):
+        yield [at(-h - w, v - w), at(h + w, v - w), at(h + w, v + w), at(-h - w, v + w)]
+        yield [at(v - w, -h), at(v + w, -h), at(v + w, h), at(v - w, h)]
+
+
+def main(data):
+    path = pathlib.Path(data) / "pitches.json"
+    pitches = json.loads(path.read_text())["pitches"]
+    dm = lambda v: round(v * 10)
+    ours = []
+    for surface, ring in YARDS + [("painted", r) for game in SQUARES for r in strips(*game)]:
+        fine = (lambda v: round(v * 10, 1)) if surface == "painted" else dm
+        ring = [n for x, z in ring for n in (fine(x), fine(-z))]
+        xs, ys = ring[::2], ring[1::2]
+        w, h = max(xs) - min(xs), max(ys) - min(ys)
+        ours.append([min(xs) + w // 2, min(ys) + h // 2, w // 2, h // 2, 0, "", surface, ring])
+    x, z, length, width, *rest = COURT
+    ours.append([dm(x), dm(-z), dm(length), dm(width), *rest])
+    pitches = [p for p in pitches if p not in ours] + ours
+    path.write_text('{"pitches":[\n' + ",\n".join(json.dumps(p, separators=(",", ":")) for p in pitches) + "\n]}\n")
+    print(f"{len(ours)} pieces of ground in {path}")
+    path = path.with_name("landuse.json")
+    layer = json.loads(path.read_text())
+    garden = next((l for l in layer["landuse"] if tuple(l["r"][0][:2]) == BEDS), None)
+    if garden is None:
+        sys.exit(f"no garden begins at {BEDS}")
+    garden["c"] = "allotments"
+    pack.write_layer(path, layer)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "public/data")
