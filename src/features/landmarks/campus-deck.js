@@ -18,25 +18,32 @@ export const DECK = [NW, JOG, SW, SE, IN, END, NE];
 /** The ramp from the street, as pairs of points on its western and its eastern edge, and how high it lies there; m above the sea. */
 const RAMP = [[[714.6, 2303], [725.5, 2297.9], 52.6, 51.3], [[718, 2309], [728.2, 2304], 53.2, 51.5], [[719.2, 2311.8], [725.6, 2306.5], 53.5, 52.7], [[721.9, 2317.8], [728.9, 2316], 53.9, 53.9], [[731.6, 2349.6], [739, 2349.3], 55.35, 55.35], [[733.5, 2356.8], [740.4, 2354.1], 55.2, 55.2]];
 const EAST = [[728.4, 2304.4], [740.3, 2330.4], [743.7, 2366.2], [739.2, 2368.5]]; // the green side
+/** The line from a to b, with which way is on: to the right of it, seen from above. */
+const line = ([ax, az], [bx, bz]) => { const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l; return { ax, az, nx: -uz, nz: ux, foot: (x, z) => { const t = (x - ax) * ux + (z - az) * uz; return [ax + ux * t, az + uz * t]; } }; };
+const past = (e, x, z) => (x - e.ax) * e.nx + (z - e.az) * e.nz;
+const LINES = RAMP.map(([w, e]) => line(w, e));
 export const APRON = [...RAMP.map(([w]) => w), ...RAMP.map(([, e]) => e).reverse()];
 export const BAYS = [[714.5, 2312.7], [718.8, 2310.9], [721.9, 2317.8], [717.5, 2319.7]]; // three more bays beside the ramp
 
-/** From the street to the foot of the ramp. */
+/** From the street to the foot of the ramp: it rises to the ramp's edge, for the game's street lies lower than the real one. */
 export const MOUTH = [[725.5, 2297.9], [737, 2292.8], [739.6, 2298.9], [728.2, 2304]];
+
+const GATE = line(MOUTH[3], MOUTH[0]); // where it meets the ramp
 
 const deckAt = (z) => 56.5 - 0.0222 * (z - 2300);
 /** Height of the deck (0), the ramp (1), the bays (2) or the way from the street (3) at a point of the world, in metres over the lane at FOOT. `ground`: the height there by the same measure; nothing lies lower. */
 export function levelAt(part, x, z, ground = -Infinity) {
   if (part === 0) return deckAt(z) - LANE;
-  if (part === 3) return ground + 0.05;
   if (part === 2) return Math.max(53.9 - LANE, ground + 0.06);
-  let k = 0, u = 0, v = 0, best = Infinity;
-  for (let i = 0; i + 1 < RAMP.length; i++) for (let s = 0; s <= 1; s += 0.125) { // the nearest line across it
-    const [a, b] = across(i, s), dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))), d = Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z);
-    if (d < best) { best = d; k = i; u = s; v = t; }
-  }
-  const mix = (n) => RAMP[k][n] + (RAMP[k + 1][n] - RAMP[k][n]) * u;
-  return Math.max(mix(2) + (mix(3) - mix(2)) * v - LANE, ground + 0.06);
+  if (part === 3) { const t = Math.min(1, Math.max(0, past(GATE, x, z) / 12)); return ground + 0.05 + (1 - t) * Math.max(0, onRamp(0, ...GATE.foot(x, z)) - ground - 0.05); }
+  let k = 0; while (k + 2 < RAMP.length && past(LINES[k + 1], x, z) > 0) k++;
+  return Math.max(onRamp(k, x, z), ground + 0.06);
+}
+/** Height of the ramp's section k, over the lane. */
+function onRamp(k, x, z) {
+  const d0 = Math.max(0, past(LINES[k], x, z)), d1 = Math.max(0, -past(LINES[k + 1], x, z)), u = d0 / (d0 + d1 || 1), q = RAMP[k], r = RAMP[k + 1], mix = (a, b) => a + (b - a) * u;
+  const ax = mix(q[0][0], r[0][0]), az = mix(q[0][1], r[0][1]), dx = mix(q[1][0], r[1][0]) - ax, dz = mix(q[1][1], r[1][1]) - az, v = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+  const west = mix(q[2], r[2]); return west + (mix(q[3], r[3]) - west) * v - LANE;
 }
 const across = (i, s) => [0, 1].map((side) => [0, 1].map((k) => RAMP[i][side][k] + (RAMP[i + 1][side][k] - RAMP[i][side][k]) * s));
 
@@ -68,7 +75,7 @@ function build(p, f, drop) {
   const side = (a, b) => { const e = edges([L(a), L(b), inside])[0]; return e; };
   const part = (e, t0, t1) => ({ ...e, a: at(e, t0), b: at(e, t1), len: t1 - t0 });
   const deckY = (x, z) => Y(deckAt(z + AT[1]));
-  p.bare(...DECK.slice(0, 1).map(L), L(SW), L([743.7, 2366.2]), L([727, 2297]));
+  p.bare(L(NW), L(SW), L([743.7, 2366.2]), L([727, 2297]));
 
   // ---- floors: the deck, the ramp, the bays
   lid(f, DECK.map(L), L([715, 2345]), deckY, FLOOR);
@@ -154,10 +161,15 @@ function build(p, f, drop) {
   { const e = edges(hut)[1], y = deckY(...at(e, 2.5)); f.block(...at(e, 2.5), ...e.n, 1, y, y + 2.1, 0.05, FRAME); }
 
   // ---- concrete: the north wall, the parapet towards the ramp, kerbs, and earth in the beds
-  const plain = (a, b, y0, high, inner) => { const e = side(a, b), P = (d) => (x, z) => deckY(x, z) + d; wall(f, e, y0, P(high), CONCRETE); const back = { ...e, a: at(e, 0, -0.3), b: at(e, e.len, -0.3), n: [-e.n[0], -e.n[1]] }; wall(f, back, P(-0.1), P(high), CONCRETE); const q = (v) => [v[0], P(high)(...v), v[1]]; f.quad(CONCRETE, q(e.a), q(e.b), q(back.b), q(back.a), [0, 1, 0]); return inner; };
+  const plain = (a, b, y0, high) => { const e = side(a, b), P = (d) => (x, z) => deckY(x, z) + d; wall(f, e, y0, P(high), CONCRETE); const back = { ...e, a: at(e, 0, -0.3), b: at(e, e.len, -0.3), n: [-e.n[0], -e.n[1]] }; wall(f, back, P(-0.1), P(high), CONCRETE); const q = (v) => [v[0], P(high)(...v), v[1]]; f.quad(CONCRETE, q(e.a), q(e.b), q(back.b), q(back.a), [0, 1, 0]); };
   plain(NE, NW, foot, 1.1); plain(END, NE, foot, 1.1); plain(SE, IN, foot, 0.9);
-  const bed = BED().map(L);
-  lid(f, bed, L([736.5, 2338]), (x, z) => Math.max(up + bedAt(z + AT[1]), p.ground(x, z) + 0.05), SOIL);
+  const soil = (x, z) => Math.max(up + bedAt(z + AT[1]), p.ground(x, z) + 0.05), [last, ...top] = [[740.4, 2354.1], [739, 2349.3], [728.9, 2316], [725.6, 2306.5], [728.2, 2304.3]];
+  lid(f, [...top, EAST[1], EAST[2], last].map(L), L([739, 2340]), soil, SOIL); // in two pieces: a lid needs a middle that sees every corner
+  lid(f, [last, EAST[2], EAST[3], SE, IN].map(L), L([740.4, 2362]), soil, SOIL);
+  for (const [a, b, k] of [[RAMP[0][0], RAMP[0][1], 1], [MOUTH[0], MOUTH[1], 3], [MOUTH[3], MOUTH[2], 3]]) for (let i = 0; i < 6; i++) { // the edges of the way in, down to the ground
+    const c = [i, i + 1].map((j) => { const x = a[0] + ((b[0] - a[0]) * j) / 6, z = a[1] + ((b[1] - a[1]) * j) / 6, l = L([x, z]), y = p.ground(...l); return [l[0], y, up + levelAt(k, x, z, y - up), l[1]]; });
+    for (const s of [1, -1]) f.quad(CONCRETE, [c[0][0], c[0][1] - 0.3, c[0][3]], [c[1][0], c[1][1] - 0.3, c[1][3]], [c[1][0], c[1][2], c[1][3]], [c[0][0], c[0][2], c[0][3]], [(c[1][3] - c[0][3]) * s, 0, (c[0][0] - c[1][0]) * s]);
+  }
   for (let i = 1; i + 1 < RAMP.length; i++) { // the kerb along the ramp
     const [, a] = RAMP[i], [, b] = RAMP[i + 1], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3), P = (s) => { const x = a[0] + (b[0] - a[0]) * s, z = a[1] + (b[1] - a[1]) * s, l = L([x, z]); return [l[0], up + levelAt(1, x, z, p.ground(...l) - up) + 0.15, l[1]]; };
     for (let k = 0; k < n; k++) p.limb(P(k / n), P((k + 1) / n), 0.2, 0.2, CONCRETE, 4);

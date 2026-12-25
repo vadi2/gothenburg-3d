@@ -123,7 +123,7 @@ Tengbom, 2015 (714,2335). `src/features/landmarks/campus-deck.js`, the way up in
 **Written:** perforated sheets of weathering steel and of aluminium. **Seen:** the steel in the west and south, green sheets in the east, floors as pale bands behind them; a glazed stair house at the south-western corner; two fields
 of tilted plates in blue, teal and yellow over the lane; an open deck with about forty cars, a ramp with planted beds, a small grey stair house in the north. **Measured:** the outline; the deck falls from 56.4 m above the sea in
 the north to 55.0 m in the south, 8 m over the lane; the ramp climbs from 53.7 m. **Read off the photographs:** the screen stands 4 m over the deck in the south and gets lower along the lane.
-**Left out:** the floors inside are not open to the bike. The door of the glazed house is at the wrong end of its glass: at the right one a hill of the game's ground leans on the wall. The game's street at the foot of the ramp lies about 1.5 m lower than the real one, so the first 15 m of the ramp are steeper than they should be.
+**Left out:** the floors inside are not open to the bike. The door of the glazed house is at the wrong end of its glass: at the right one a hill of the game's ground leans on the wall. The game's street at the foot of the ramp lies about 1.5 m lower than the real one, so the way in rises 0.6 m before it reaches the ramp.
 
 # Doors
 OpenStreetMap has 226 doors on 99 houses in the outline of Johanneberg (state of 24 December 2026), nearly all exactly on the walls the game draws. `pipeline/entrances.py` takes them over; exits for
