@@ -31,6 +31,10 @@ for (const name of WHO) {
   for (const n of root.listNodes()) if (n.getName() === 'level0') n.dispose();
   for (const m of root.listMeshes()) if (m.getName() === 'level0') m.dispose();
   for (const m of root.listMaterials()) m.setNormalTexture(null);
+  for (const m of root.listMeshes()) { // to an eighth of a millimetre: a tenth less to fetch, and nobody can see it
+    const at = m.listPrimitives()[0].getAttribute('POSITION');
+    at.setArray(at.getArray().map((v) => Math.round(v * 8192) / 8192));
+  }
   await doc.transform(prune(), reorder({ encoder: MeshoptEncoder }));
   for (const t of root.listTextures()) t.setImage(new Uint8Array(await sharp(t.getImage()).resize(...ATLAS, { kernel: 'lanczos3' }).webp({ quality: 76, alphaQuality: 80, effort: 6 }).toBuffer()));
   await save(name, doc);
