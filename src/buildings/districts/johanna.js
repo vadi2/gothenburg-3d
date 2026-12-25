@@ -17,7 +17,7 @@ const grid = (to, wall, more) => ({ kind: 'grid', to, wall, brick: 1, every: 2.7
 const rails = (hex, ...ways) => ways.map((to) => ({ kind: 'rail', to, hex, min: 1.5 }));
 /** Stretches of one front one after the other: [length in metres, art without `to`]. */
 const along = (to, ...parts) => { const all = parts.reduce((n, [m]) => n + m, 0); let u = 0; return parts.map(([m, art]) => ({ ...art, to, part: [u / all, (u += m) / all] })); };
-const MARBLE = { kind: 'grid', wall: '#a08a85', every: 3.1, w: 1.35, h: 1.75, frame: '#5f4f4a', bars: 2, only: [1, 5] }, GLASS = { ...MARBLE, wall: '#50585a', every: 1.9, w: 1.6, h: 2.1, frame: '#3e4546' };
+const MARBLE = { kind: 'grid', wall: '#a08a85', every: 3.1, w: 1.35, h: 1.75, frame: '#5f4f4a', bars: 2, only: [1, 5] }, GLASS = { ...MARBLE, wall: '#50585a', sheet: 1, every: 1.9, w: 1.6, h: 2.1, frame: '#3e4546' };
 const SW = [-0.56, -0.83];
 /** `ways`: [front, its parts of marble, `hip` of the copper slope there]. */
 const hotel = (floors, eaves, rise, ways, ring) => block({ shut: 1, walls: ['#8d7772'], hall: floors, cap: '#86a596', board: 0.5, tower: { ring: ring.flat(), h: eaves + rise, wall: '#8f979a', cap: '#86a596' }, art: ways.flatMap(([to, n, hip]) => [
@@ -58,7 +58,7 @@ export const LOOKS = {
   joHotelSouth: hotel(4, 13.1, 5.6, [[S, 6, [3.1, 0]], [W, 1, [0, 2.7]], [SW, 1, [1.4, 2]]], [[326.3, -73.7], [409, -51], [405, -37.7], [322.6, -61.5]]),
   // Göta Källare: grey-beige, red-brown casements. The yellow house at the moat stands on a foot in wine red.
   joGota: { style: STONE, walls: ['#b9b1a0'], seed: 110, dormers: 0, sheet: '#a5c4b3', foot: [3.6, '#a69d8c'] },
-  joYellow: { style: STONE, walls: ['#cdb388'], seed: 85, dormers: 0, sheet: '#3f474f', foot: [1.1, '#6b3432'], art: [{ kind: 'balcony', to: N, hex: '#33302e', k: 1, w: 3.4 }] },
+  joYellow: { style: STONE, walls: ['#cdb388'], seed: 85, dormers: 0, hall: 3, sheet: '#3f474f', foot: [1.1, '#6b3432'], art: [{ kind: 'balcony', to: N, hex: '#33302e', k: 1, w: 3.4 }, { kind: 'turrets', to: E, hex: '#d5cdbd', sheet: '#3f474f', at: [-0.35, -5.05], w: 0.7, top: 15.6 }] },
   // The house of about 1803, dark shops below, pale plaster above.
   joOld: { style: STONE, walls: ['#cdc6b4'], seed: 85, dormers: 0, sheet: '#4d5254', skirt: [2.4, 1.6, '#4d5254'], foot: [3.9, '#3a3b38'] },
   // Two kinds of brick in bands, arches over two floors.
@@ -72,7 +72,7 @@ const HOUSES = [
   [...at(10, 10), 'joArches', 18.3, 2], [...at(30, 3), 'joOld', 12.6, 2], [...at(60, 11), 'joCore', 25.6, 2], [...at(60, 3), 'joDrottninggatan', 14.8, 2],
   [...at(6, 35), 'jo1887', 16.8, 2], [...at(25, 30), 'joCore', 21.8, 2], [...at(30, 50), 'joPlotWhite', 30.3, 2],
   [...at(98, 8), 'joGreen', 18.3, 2], [...at(83, 54), 'joStoneWhite', 26.2, 2], [...at(97, 55), 'joCorner', 23, 2], [...at(106, 47), 'joCornerLow', 19.4, 2], [...at(106, 28), 'joLarmgatan', 19.4, 2],
-  [340, -30, 'joHotel', 15.9, 2], [350, -65, 'joHotelSouth', 13.1, 2], [316, -3, 'joGota', 15.4, 2], [410, 3, 'joYellow', 15.1, 2],
+  [340, -30, 'joHotel', 15.9, 2], [350, -65, 'joHotelSouth', 13.1, 2], [316, -3, 'joGota', 15.4, 2], [410, 3, 'joYellow', 13, 2],
   [...at(65, 30), 'joCore', 30.3, 2], [...at(55, 54), 'joHamngatan', 22.1, 2],
 ];
 

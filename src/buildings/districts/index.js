@@ -2,6 +2,8 @@
 import { POSTWAR } from '../postwar.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
+import * as stampen from './stampen.js';
+import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bruksgatan from './bruksgatan.js';
@@ -10,6 +12,7 @@ import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
 import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
+import * as easternEdge from './eastern-edge.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
@@ -44,6 +47,7 @@ import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
+import * as majornaSlopes from './majorna-slopes.js';
 import * as kyrkbyn from './kyrkbyn.js';
 import * as landala from './landala.js';
 import * as jattesten from './jattesten.js';
@@ -55,6 +59,9 @@ import * as kiosks from './kiosks.js';
 import * as vallgraven from './vallgraven.js';
 import * as kvarteretJohanna from './johanna.js';
 import * as kvarteretVarnamo from './varnamo.js';
+import * as storaNygatan from './stora-nygatan.js';
+import * as opalen from './opalen.js';
+import * as engelbrektsgatan from './engelbrektsgatan.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -116,6 +123,8 @@ import * as works from './works.js';
 const DISTRICTS = [
   avenyn,
   bagaregarden,
+  stampen,
+  strommensberg,
   backaplan,
   bramaregarden,
   bruksgatan,
@@ -151,8 +160,10 @@ const DISTRICTS = [
   hogsbotorp,
   beyondHogsbo,
   hogsbohojd,
+  easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
   kalltorp,
   karlJohanstorget,
+  majornaSlopes,
   jattesten,
   johanneberg,
   kalleback,
@@ -166,7 +177,7 @@ const DISTRICTS = [
   kiosks,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, // with Lundby and Bjurslätt
   sannegard,
