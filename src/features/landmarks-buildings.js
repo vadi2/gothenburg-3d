@@ -110,12 +110,12 @@ export default {
 
 /** The turf round the terraces, in one mesh. */
 function addBanks(ctx, banks) {
-  const { THREE } = ctx, position = [], normals = [], index = [], turf = new THREE.Color('#6a7744');
+  const { THREE } = ctx, position = [], normals = [], index = [], turf = new THREE.Color('#6a7744').toArray();
   for (const d of banks) { const m = bankMesh(d, ctx.terrain.heightAt), first = position.length / 3; for (const v of m.position) position.push(v); for (const v of m.normals) normals.push(v); for (const v of m.index) index.push(v + first); }
   const geometry = new THREE.BufferGeometry(), n = position.length / 3;
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
   geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: 3 * n }, (_, i) => turf.toArray()[i % 3]), 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: 3 * n }, (_, i) => turf[i % 3]), 3));
   geometry.setAttribute('bare', new THREE.Float32BufferAttribute(new Float32Array(n), 1));
   geometry.setIndex(index);
   const mesh = new THREE.Mesh(geometry, turfMaterial(ctx));

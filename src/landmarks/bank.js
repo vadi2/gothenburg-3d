@@ -1,6 +1,7 @@
 // Terraces of landmarks that stand above the hill: `deck: { ring, y, bank, flight }` of an entry in features/landmarks/*.js.
-//   bank: { shelf, slope } = round the ring a level strip of `shelf` metres, then turf that falls `slope` metres a metre until it meets the hill,
-//   flight: { from: [x, z] on the edge, to: [x, z] at the foot, half: width / 2 at a distance, line: [[metres from the edge, height], ...] } = steps down through it.
+//   bank: { shelf, slope, reach } = round the ring a level strip of `shelf` metres, then turf that falls `slope` metres a metre until it meets the hill; it ends
+//     `reach` metres from the ring in any case, so choose that large enough,
+//   flight: { from: [x, z] on the edge, to: [x, z] at the foot, half: [[as far as so many metres from the edge, width / 2], ...], line: [[metres from the edge, height], ...] } = steps down through it.
 import { pointInRing } from '../core/geo.js';
 
 const GAP = 0.02; // m between the stone of the ring and the first grass
@@ -15,7 +16,7 @@ export function reach(x, z, ring) {
   return best;
 }
 
-/** Height of a flight of steps at `d` metres from its upper edge, along straight lines from landing to landing. */
+/** The second value at `d` on a line of points [distance, value]: the height of a flight of steps, say. */
 export function along(line, d) {
   let i = 1;
   while (i < line.length - 1 && line[i][0] < d) i++;
@@ -32,18 +33,22 @@ export function onFlight(flight, x, z) {
   return Math.abs((x - ax) * dz - (z - az) * dx) / len <= half ? d : -1;
 }
 
+/** Height of the turf outside the ring: level on the shelf, then falling. */
+const turfAt = ({ ring, y, bank }, x, z) => y - bank.slope * Math.max(0, reach(x, z, ring) - bank.shelf);
+
 /** Height of the ground (x, z) with the deck on it, where the hill alone has the height h. The deck is in world coordinates, flight.line in metres above deck.y. */
 export function deckHeight(deck, x, z, h) {
-  if (pointInRing(x, z, deck.ring)) return Math.max(h, deck.y);
+  if (h >= deck.y) return h;
+  if (pointInRing(x, z, deck.ring)) return deck.y;
   if (!deck.bank) return h;
   const d = onFlight(deck.flight, x, z);
   if (d >= 0) return Math.max(h, deck.y + along(deck.flight.line, d));
-  return Math.max(h, deck.y - deck.bank.slope * Math.max(0, reach(x, z, deck.ring) - deck.bank.shelf));
+  return Math.max(h, turfAt(deck, x, z));
 }
 
 /** The turf of the bank as plain lists: rows of points round the ring, further and further out. `hill(x, z)` = the ground without it. */
 export function bankMesh(deck, hill) {
-  const { ring, y, bank, flight } = deck, far = bank.reach, rows = [GAP, bank.shelf];
+  const { ring, bank, flight } = deck, far = bank.reach, rows = [GAP, bank.shelf];
   for (let d = bank.shelf + 0.8; d < far; d += 0.8) rows.push(d);
   let area = 0;
   for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) area += ring[j] * ring[i + 1] - ring[i] * ring[j + 1];
@@ -53,16 +58,17 @@ export function bankMesh(deck, hill) {
     const n = ring.length, before = normal((i + n - 2) % n), [nx, nz, len] = normal(i), turn = Math.atan2(before[0] * nz - before[1] * nx, before[0] * nx + before[1] * nz);
     const fan = turn * sign > 0 ? Math.max(1, Math.ceil(Math.abs(turn) / 0.3)) : 1, x = ring[i], z = ring[i + 1];
     for (let k = 0; k < fan; k++) { const q = Math.atan2(before[1], before[0]) + (turn * k) / fan; spots.push([x, z, Math.cos(q), Math.sin(q)]); }
+    const tx = -nz * sign, tz = nx * sign; // along the edge
     const many = Math.max(1, Math.ceil(len)), ts = Array.from({ length: many }, (_, k) => k / many);
     if (flight) for (const [, half] of flight.half) for (const s of [-1, 1]) { // the turf ends at the cheeks of the steps
       const l = Math.hypot(flight.to[0] - flight.from[0], flight.to[1] - flight.from[1]), px = flight.from[0] - ((flight.to[1] - flight.from[1]) / l) * half * s, pz = flight.from[1] + ((flight.to[0] - flight.from[0]) / l) * half * s;
-      const t = ((px - x) * -nz * sign + (pz - z) * nx * sign) / len;
-      if (t > 0 && t < 1 && Math.hypot(x - nz * sign * t * len - px, z + nx * sign * t * len - pz) < 0.05) ts.push(t);
+      const t = ((px - x) * tx + (pz - z) * tz) / len;
+      if (t > 0 && t < 1 && Math.hypot(x + tx * t * len - px, z + tz * t * len - pz) < 0.05) ts.push(t);
     }
-    for (const t of ts.sort((a, b) => a - b)) spots.push([x - nz * sign * t * len, z + nx * sign * t * len, nx, nz]);
+    for (const t of ts.sort((a, b) => a - b)) spots.push([x + tx * t * len, z + tz * t * len, nx, nz]);
   }
   const position = [], normals = [], index = [], w = rows.length, shown = [], step = 0.2;
-  const high = (px, pz) => y - bank.slope * Math.max(0, reach(px, pz, ring) - bank.shelf);
+  const high = (px, pz) => turfAt(deck, px, pz);
   for (const [x, z, nx, nz] of spots) for (const d of rows) {
     const px = x + nx * d, pz = z + nz * d, h = high(px, pz), gx = (high(px + step, pz) - high(px - step, pz)) / (2 * step), gz = (high(px, pz + step) - high(px, pz - step)) / (2 * step), l = Math.hypot(gx, gz, 1);
     position.push(px, h, pz); normals.push(-gx / l, 1 / l, -gz / l); shown.push(h > hill(px, pz) - 0.05);

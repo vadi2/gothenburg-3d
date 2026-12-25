@@ -1,5 +1,8 @@
 // The terraces that stand above the hill (src/landmarks/bank.js): one rides where one sees turf, slabs and steps. No browser.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { inflate } from '../src/core/unpack.js';
+import { terrainField } from '../src/core/terrain-mesh.js';
 import { bankMesh, deckHeight, onFlight, reach } from '../src/landmarks/bank.js';
 
 const hill = (x) => -0.2 * x, square = [0, 0, 10, 0, 10, 10, 0, 10]; // falls to the east; the terrace is level at 1 m
@@ -28,4 +31,17 @@ for (const ring of [square, [0, 0, 0, 10, 10, 10, 10, 0]]) { // both ways round
     if (m[1] > hill(m[0]) + 0.05) assert.ok(Math.abs(at(m[0], m[2]) - m[1]) < 0.12, `one stands on the turf at ${m}: ${at(m[0], m[2])}`);
   }
 }
+
+// Björngårdsvillan on the real hill: its turf meets the ground, and its steps are level from side to side.
+const [villa] = (await import('../src/features/landmarks/bjorngardsvillan.js')).default, [x0, z0] = villa.origin, world = (a, c) => [x0 + c, z0 - a]; // it looks east
+assert.equal(villa.heading, 90);
+const data = new URL('../public/data/', import.meta.url), packed = (name) => { const b = readFileSync(new URL(name, data)); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const real = terrainField(JSON.parse(readFileSync(new URL('terrain.json', data))), await packed('terrain.bin'), await packed('terrain-fine.bin')).heightAt;
+const { ring: edge, y, bank, flight: steps } = villa.deck, level = real(...world(...villa.door));
+const deck = { ring: edge.flatMap((v) => world(...v)), y: level + y, bank, flight: { ...steps, from: world(...steps.from), to: world(...steps.to) } };
+const { position, index } = bankMesh(deck, real);
+let worst = 0;
+for (const i of new Set(index)) { const [x, h, z] = position.slice(3 * i, 3 * i + 3); if (reach(x, z, deck.ring) > bank.reach - 1) worst = Math.max(worst, h - real(x, z)); }
+assert.ok(worst < 0.1, `the turf ends ${worst.toFixed(2)} m above the hill`);
+for (let d = 0.1; d < steps.to[1] - steps.from[1]; d += 0.2) { const h = steps.half.find(([to]) => d <= to)[1] - 0.05, at = (u) => deckHeight(deck, ...world(steps.from[0] + u, steps.from[1] + d), -99) - deck.y; assert.ok(Math.abs(at(h) - at(-h)) < 1e-6 && Math.abs(at(h) - at(0)) < 1e-6, `the steps are level across at ${d}`); }
 console.log('terrace-bank: ground and turf agree');
