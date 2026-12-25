@@ -55,6 +55,9 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
 - **Villas:** ridges, gables, dormers and the colour of the walls of 201 houses and parts of houses, with x below -3971 or z above 4140, are read by eye off the city's aerial photos of 2017 to 2025, as in the rest of the district
   (`src/buildings/districts/grimmered-edge.js`). The photos do not show the walls of about one in four: those are drawn by chance in the shares of the table above. Pitches of 0.4 are for roofs that look low in the photo: a guess.
   The others beyond the edge have wings by their outline and walls by chance.
+- **West of x -4180 and south of z 4480** (to x -4330 and z 4700, since 25 December): 318 houses and parts of houses more, the same way (`src/buildings/districts/grimmered-west.js`), eaves measured for 282. The ridges, dormers and wings of those that are
+  no garages or sheds are read off the photo of 2025, one by one. It shows too little of their walls: the colours are by chance, in the shares of the table above. Seven rows are cut where their outline steps (`pipeline/blocks/grimmered_west.py`),
+  each piece with eaves of its own; how many homes a piece has, and with that its dormers, is a guess by its length.
 - **Outlines that were wrong** (`pipeline/blocks/grimmered_edge.py`), now from the city's survey: two villas in one at -4049,3922; a flat part at -3709,4305 and -3898,4169; a west wing that was missing at -4157,3569 and
   -4154,4337. The villa at -4153,4254 was extended after 2023, so its new eastern part was not surveyed; its eaves are taken to be level with the old ones.
 - **Flats round a court**, -4002,4149, and the hall beside it, -3996,4170: flat roof with three plant rooms, panels on the hall (Air). The north wall has three rows of windows; the colour, off-white, is read off strips of the walls. **Guesses:** how high the plant rooms are, and the windows on the other sides.
