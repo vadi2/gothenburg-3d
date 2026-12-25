@@ -6,6 +6,7 @@ import { coversAt, wingsOf } from './wings.js';
 import { DORMER, DORMER_FRONT } from './styles.js';
 
 const STEEP = 1, MOST_STEEP = 1.2, CLEAR = 0.45, EAST = [1, 0.37]; // rise per metre of a gable, which is steeper than the roof; the most for a roof behind a raised one; m from the main ridge to where it starts, so that its eaves don't come out on the other side; the way `R` points, roughly
+const INSIDE = 0.1, SLIVER = 0.02; // m
 const SILL = 0.6, STEP = 0.05; // m: foot of a dormer above the eaves; how closely the way to the wall is looked at
 const [W, H] = DORMER; // m, width and height of a window with its frame
 const WAYS = { R: [1, 0], L: [-1, 0], U: [0, 1], D: [0, -1] };
@@ -125,9 +126,9 @@ export function wingPlans(wings, edge, ov) {
   return wings.map((w, i) => {
     let plan = i || !main.fronts ? edge : withoutEaves(edge, main.fronts); // first: a cut along the eaves can split the edge there in two
     if (!w.whole) for (const e of [-1, 1]) {
-      // An end that lies under the main roof has no eaves: they would come out through its slope or its gable.
+      // An end that lies under the main roof has no eaves: they would come out through its slope or its gable. It stops short of the wall there, or its edge would draw a line on it.
       const x = w.cx + w.ax * e * (w.hl + 0.2), y = w.cy + w.ay * e * (w.hl + 0.2), under = i && coversAt([main], x, y, 0.15) && roofAt(main.planes, x, y) > roofAt(w.planes, x, y) - 0.05;
-      plan = cutOff(cutOff(plan, w.cx, w.cy, w.ax * e, w.ay * e, w.hl + (under ? 0 : ov)), w.cx, w.cy, -w.ay * e, w.ax * e, w.hw + ov);
+      plan = cutOff(cutOff(plan, w.cx, w.cy, w.ax * e, w.ay * e, w.hl + (under ? -INSIDE : ov)), w.cx, w.cy, -w.ay * e, w.ax * e, w.hw + ov);
     }
     return i || !ov ? plan : withoutEaves(plan, others);
   });
@@ -135,6 +136,9 @@ export function wingPlans(wings, edge, ov) {
 
 /** `cuts` along a wall `L` metres long, and one more on both sides of each: the eaves of a gable end that close beside it, not at the next corner. */
 export const eaveCuts = (cuts, L) => [...new Set([...cuts, ...cuts.slice(1, -1).flatMap((s) => [s - 0.3 / L, s + 0.3 / L].filter((e) => e > 0.01 && e < 0.99))])].sort((p, q) => p - q);
+
+/** `cuts` without those less than `SLIVER` from another: ridges that nearly meet leave a strip of wall too thin to draw, seen as a dotted line. */
+export const noSlivers = (cuts, L) => cuts.filter((s, i) => i === 0 || i === cuts.length - 1 || (s - cuts[i - 1] > SLIVER / L && 1 - s > SLIVER / L));
 
 const FOOT = 0.15, PAIR = 0.75, TRIM = 0.14; // m: foot of an attic window above the eaves; from the middle of the gable to each of two; width of the front of a dormer round its window
 
