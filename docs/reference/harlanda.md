@@ -40,7 +40,7 @@ Colours in `src/buildings/districts/harlanda.js`, roofs in `harlanda-roofs.js` a
 - What the dormers of the flats look like from the front, how high they and the chimneys are.
 - The chapel's east window, and the houses' sides to the north and east; the colour of the halls' walls and which way their doors face (the yard); all heights in the works yard but the eaves of the halls, the garage, the kiosk and the store; the store's doors, and the kiosk's front of glass.
 - Which villas have boards and which render; walls that no photo shows are taken to be like the one to the south. Pitches. Dormers in deep shade on north slopes may be missing.
-- The rows by Munkebäcksgatan: their doors and windows, how high the boards between the gardens are, and where tables stand. No photo from the street was found. The gardens are up to a metre less deep than in the photo where the game's path is wider or nearer.
+- The rows by Munkebäcksgatan: their doors and windows, how high the boards between the gardens are, and where tables stand. No photo from the street was found. The gardens are up to 1.5 m less deep than in the photo where the game's path is wider or nearer.
 - How high the prison wall is (4.3 m), all ridges, towers and lanterns: off shadows and three photos. How many windows the cell building has in a row, and the backs of all houses.
 - The north sides of the staff houses, and everything on the smaller one but its outline, eaves and roof.
 - The survey and the game's map lie 1.1 m apart along the cell building. The prison stands where the map has it, so that streets and walls to ride into fit.

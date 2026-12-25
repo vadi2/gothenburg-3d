@@ -106,7 +106,7 @@ export default {
 };
 
 const KEPT = [SITE, HOGSBO_YARD, ...[...GARDEN_GROUND, ...ROW_GROUND].map(([, ring]) => ring)].map((ring) => ring.flat());
-/** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard or in a bed or on the paving of Kärralund's new gardens: for what is planted or set out by chance. */
+/** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard or in a bed or on the paving of Kärralund's new gardens or of Härlanda's long rows: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);
   for (const [x10, y10, hl10, hw10, deg, , , outline] of pitches) {

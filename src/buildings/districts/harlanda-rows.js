@@ -47,18 +47,40 @@ const round = (v) => Math.round(v * 100) / 100;
 const WALLS = { style: LAMELLA, seed: 6, blind: 1, plain: 1, walls: ['#e9e7e0'], gable: '#e9e7e0', roof: 'flat', cap: '#e2e0d9', felt: ROOF, noPlant: 1 };
 const facing = ([e, n]) => (n > 0 ? [-n, e] : [n, -e]); // west, across `way`
 
-/** The two walls of every home of a piece, for `homes` in terrace.js. In a home cut short the parts are mirrored if more of them, or its door, have room so. */
-function homesOf({ at: [x, z], grid, long, wide }) {
-  const { at: [gx, gz], way: [e, n], unit, homes } = GRIDS[grid], { path, garden } = HOMES[grid === 'north' ? 'narrow' : 'wide'];
-  const middle = (x - gx) * e - (z - gz) * n, from = middle - long / 2, to = middle + long / 2, out = [];
+/** Where a piece begins and ends, in metres along its grid. */
+function endsOf({ at: [x, z], grid, long }) {
+  const { at: [gx, gz], way: [e, n] } = GRIDS[grid], middle = (x - gx) * e - (z - gz) * n;
+  return [middle - long / 2, middle + long / 2];
+}
+
+/**
+ * Home k of a piece on one side, 1 to the left of `way` and -1 to the right: `parts`, and whether they are `turned`. In a home cut short they are mirrored if more of them, or its door, have room so.
+ * Seen from outside the left side runs against `way`, the right side along it.
+ */
+function homeOn(piece, k, side) {
+  const { way: [, n], unit } = GRIDS[piece.grid], [from, to] = endsOf(piece), { path, garden } = HOMES[piece.grid === 'north' ? 'narrow' : 'wide'];
+  const [cut, end] = side > 0 ? [(k + 1) * unit - to, (k + 1) * unit - from] : [from - k * unit, to - k * unit];
+  const parts = (side > 0) === (n > 0) ? path : garden, mirrored = parts.map((p) => ({ ...p, u: round(unit - p.u - p.w) }));
+  const room = (list) => list.reduce((sum, p) => sum + (p.u > cut && p.u + p.w < end ? (p.door ? 9 : 1) : 0), 0), turned = room(mirrored) > room(parts);
+  return { parts: turned ? mirrored : parts, turned };
+}
+
+const has = (piece, k) => { const { unit } = GRIDS[piece.grid], [from, to] = endsOf(piece); return (k + 1) * unit >= from + 1 && k * unit <= to - 1; };
+
+/** For the gardens: where home k of a grid begins and ends in metres along it, cut at the gables, and whether its door is at the other end than usual on that side. */
+export function homeAt(grid, k, side) {
+  const piece = PIECES.find((p) => p.grid === grid && has(p, k)), { unit } = GRIDS[grid], [from, to] = endsOf(piece);
+  return { from: Math.max(from, k * unit), to: Math.min(to, (k + 1) * unit), turned: homeOn(piece, k, side).turned };
+}
+
+/** The two walls of every home of a piece, for `homes` in terrace.js. */
+function homesOf(piece) {
+  const { at: [gx, gz], way: [e, n], unit, homes } = GRIDS[piece.grid], out = [];
   for (let k = 0; k < homes; k++) {
-    if ((k + 1) * unit < from + 1 || k * unit > to - 1) continue;
-    for (const side of [1, -1]) { // to the left of `way`, where the wall runs against it, and to the right
-      const [a, b] = side > 0 ? [k + 1, k] : [k, k + 1], spot = (u) => [gx + e * u - n * side * wide / 2, -gz + n * u + e * side * wide / 2].map(round);
-      const [cut, end] = side > 0 ? [(k + 1) * unit - to, (k + 1) * unit - from] : [from - k * unit, to - k * unit];
-      const parts = (side > 0) === (n > 0) ? path : garden, turned = parts.map((p) => ({ ...p, u: round(unit - p.u - p.w) }));
-      const room = (list) => list.reduce((sum, p) => sum + (p.u > cut && p.u + p.w < end ? (p.door ? 9 : 1) : 0), 0);
-      out.push({ line: [...spot(a * unit), ...spot(b * unit)], parts: room(turned) > room(parts) ? turned : parts });
+    if (!has(piece, k)) continue;
+    for (const side of [1, -1]) {
+      const [a, b] = side > 0 ? [k + 1, k] : [k, k + 1], spot = (u) => [gx + e * u - n * side * piece.wide / 2, -gz + n * u + e * side * piece.wide / 2].map(round);
+      out.push({ line: [...spot(a * unit), ...spot(b * unit)], parts: homeOn(piece, k, side).parts });
     }
   }
   return out;
