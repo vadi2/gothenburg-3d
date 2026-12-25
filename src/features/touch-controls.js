@@ -5,6 +5,8 @@
 // Appears on coarse-pointer devices, or on the first touch on hybrid laptops. It drives the bike through
 // player.autopilot, only while a finger is down, and never replaces an autopilot set by somebody else.
 
+import { t } from '../core/i18n.js';
+
 const REACH = 56;            // px from stick centre to full deflection
 const DEAD = 0.14;
 export const STICK_SIDE = 0.6; // the left part of the screen that starts the stick while riding
@@ -13,7 +15,7 @@ const CSS = `
 html.touch, html.touch body { overscroll-behavior: none; }
 html.touch #c { touch-action: none; -webkit-touch-callout: none; }
 html.touch #hud-help { display: none; }
-#touch { position: fixed; inset: 0; pointer-events: none; z-index: 5; font: 600 14px/1.2 system-ui, sans-serif; color: #fff;
+#touch { position: fixed; inset: 0; pointer-events: none; z-index: 5; font: 600 15px/1.2 var(--type); color: #fff;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 #touch[hidden], #touch [hidden] { display: none; }
 #touch .stick { position: absolute; left: 0; top: 0; width: 128px; height: 128px; margin: -64px 0 0 -64px; border-radius: 50%;
@@ -26,7 +28,7 @@ html.touch #hud-help { display: none; }
 #touch .small { right: 24px; height: 44px; width: 92px; border-radius: 22px; }
 #touch .street { bottom: 156px; }
 #touch .fly { bottom: 210px; }
-@media (max-height: 520px) { /* phone held sideways: keep clear of the minimap */
+@media (max-height: 520px) { /* phone held sideways: too low for them over the sprint button */
   #touch .small { right: 132px; }
   #touch .street { bottom: 48px; }
   #touch .fly { bottom: 100px; }
@@ -52,11 +54,11 @@ export default {
     root.hidden = true;
     root.innerHTML = `
       <div class="stick"><div class="knob"></div></div>
-      <button type="button" class="small fly">Fly</button>
-      <button type="button" class="small street">To street</button>
-      <button type="button" class="sprint">Sprint</button>
-      <div class="hint">Tap a street to land<br>Drag to move · pinch to zoom · twist to turn</div>
-      <div class="around">Drag here to look around</div>`;
+      <button type="button" class="small fly">${t('Fly')}</button>
+      <button type="button" class="small street">${t('To street')}</button>
+      <button type="button" class="sprint">${t('Sprint')}</button>
+      <div class="hint">${t('Drag to move · pinch to zoom · twist to turn')}</div>
+      <div class="around">${t('Drag here to look around')}</div>`;
     document.body.appendChild(root);
     const el = (cls) => root.querySelector(`.${cls}`);
     const stickEl = el('stick'), knob = el('knob'), sprintBtn = el('sprint'), hint = el('hint'), around = el('around');

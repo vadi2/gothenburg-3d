@@ -4,11 +4,11 @@
 import { WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-/** Roof, where the fronts look (degrees from north, clockwise), which slopes have a dormer for each home, and the homes in their order along the row: x, z, colour, and
+/** Roof, where the fronts look (degrees from north, clockwise), which slopes have a dormer for each home ('two': one to the street, two to the garden), and the homes in their order along the row: x, z, colour, and
  * for a pair that is one house on the map its length in m.
  * w white, c cream, y pale yellow: seen on the walls in aerial photos of six years. A capital: no photo shows that wall in the sun, so it is a guess. */
 export const ROWS = [
-  ['gabled', 131, 'both', [[-1091, 2915, 'w'], [-1084, 2907, 'w']]],
+  ['gabled', 131, 'two', [[-1091, 2915, 'w'], [-1084, 2907, 'w'], [-1077, 2899, 'w'], [-1069, 2891, 'w'], [-1062, 2882, 'w']]],
   ['gabled', 318, 'both', [[-1018, 2936, 'w'], [-1012, 2930, 'w']]],
   ['gabled', 125, 'both', [[-1117, 2951, 'w'], [-1113, 2944, 'w'], [-1108, 2938, 'c'], [-1103, 2931, 'w']]],
   ['hipped', 24, 'both', [[-1082, 2942, 'w'], [-1073, 2946, 'w'], [-1065, 2950, 'w'], [-1057, 2953, 'w'], [-1048, 2957, 'w']]],
@@ -58,6 +58,7 @@ export const ROWS = [
   ['gabled', 343, 'both', [[-1267, 3252, 'w'], [-1258, 3250, 'w']]],
 ];
 const TONES = { w: ['#e6e3da', '#dedcd4', '#e9e7e0'], c: ['#e5dab6', '#e2d6ad'], y: ['#dfca8c'] }, SHEET = '#a5604c';
+const PAIR = [0.32, 0.68]; // where the two dormers of one home stand, in parts of its length
 const INNER = 1.9; // m from the wall between two homes of a pair to the middle of their dormers
 
 /** The look of home `i` of a row. One ridge runs over all of them, and the outer ends of a hipped row slope too. */
@@ -66,7 +67,9 @@ function lookOf([roof, faces, dormers, homes], i) {
   const look = { style: WOOD, walls: TONES[tone.toLowerCase()], pitch: 0.75, ridge, dormers: 'gables', falls: [x + 99 * front[0], -z + 99 * front[1]] }; // falls: so that the ridge runs this way and not the other
   look.shut = 1; // no painted doors: the wall had one on every side, and none towards the street where the cellar stands high out of the slope
   const along = ([px, pz]) => (px - x) * ridge[0] - (pz - z) * ridge[1], next = homes.length === 2 ? along(homes[1 - i]) : 0; // m to the other half of a pair
-  if (dormers !== 'none') look.boxes = { col: SHEET, sill: 0.7, wide: 1, at: double ? [0.5 - INNER / double, 0.5 + INNER / double] : [next ? 0.5 + Math.sign(next) * (0.5 - INNER / Math.abs(next)) : 0.5], to: dormers === 'garden' ? front.map((v) => -v) : undefined };
+  const garden = front.map((v) => -v), box = { col: SHEET, sill: 0.7, wide: 1 };
+  if (dormers === 'two') look.boxes = [{ ...box, at: [0.5], to: front }, { ...box, at: PAIR, to: garden }];
+  else if (dormers !== 'none') look.boxes = { ...box, at: double ? [0.5 - INNER / double, 0.5 + INNER / double] : [next ? 0.5 + Math.sign(next) * (0.5 - INNER / Math.abs(next)) : 0.5], to: dormers === 'garden' ? garden : undefined };
   if (roof === 'hipped' && (i === 0 || i === homes.length - 1)) {
     const [px, pz] = homes[i ? i - 1 : 1];
     look.hipAt = [x + 9 * (x - px), -z - 9 * (z - pz)];

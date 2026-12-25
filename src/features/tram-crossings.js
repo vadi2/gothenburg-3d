@@ -33,6 +33,7 @@ export default {
         let step;
         ctx.spare(() => { step = (work ??= build(ctx)).next(); return step.done || step.value; }); // true: it waits for others
         done = step?.done ?? false;
+        if (done) work = null;
       } catch (err) {
         done = true;
         console.error('[feature tram-crossings]', err);
