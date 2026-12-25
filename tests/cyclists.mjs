@@ -187,6 +187,21 @@ function beside(r) {
     tried++;
     if (most > 180) trapped++;
   }
+  let walls = 0, late = 0, houses = 0;
+  for (const half of [1.6, 2, 2.4]) for (const wall of [0.2, 0.35, 0.5]) for (const deep of [1.5, 3, 6]) for (const first of [-1, 0, 1, 2, 4]) for (const second of [-1, 0, 1, 2]) for (const aside of [0.5, 0.8]) for (const pace of [4.2, 5.5]) { // the corner of a house stands just right of where bikes ride, two people beside it on the left: as at Skånegatan (557, 1008)
+    const usual = -half / 2, solid = (x, z) => x < usual - wall && z > 60 && z < 60 + deep, r = Object.assign(newRider({ ...path, half, base: half / 2 }, 20, () => 0.5), { v: pace, seed: 0 });
+    const feet = [[aside, first], [aside + 0.9, second]].map(([x, before]) => ({ x: usual + x, z: 60 - before, vx: 0, vz: 0, room: 0.55 }));
+    let hit = false;
+    for (let f = 0; f < 5400 && r.z < 70; f++) {
+      if (f % 6 === 0) think(r, feet, [], solid);
+      move(r, 1 / 60, pace, () => 0.5);
+      hit ||= solid(r.x + 0.1, r.z - 0.1) && solid(r.x + 0.1, r.z + 0.1); // more than touching it
+    }
+    houses++;
+    if (hit) walls++;
+    if (r.z < 70) late++;
+  }
+  check('nobody rides through the corner of a house to get past somebody', !walls && !late, `${walls} of ${houses} did, ${late} never got past`);
   check('nobody goes on riding inside somebody on foot', !trapped, `${trapped} of ${tried} for more than 3 s`);
   check('nobody rides through somebody on foot before the light', !through, `${through} of ${met}`);
   check('they queue at a red light', waited === 36 && close > 0.6, `${waited} of 36 wait, ${close.toFixed(1)} m apart at least, limit 0.6`);
