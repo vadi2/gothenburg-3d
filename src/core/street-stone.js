@@ -26,9 +26,11 @@ export const walkingOnly = (s) => s.c === 'pedestrian' || (s.no === 1 && (s.c ==
 
 const NOT_LAID = new Set(['footway', 'path', 'steps', 'service', 'track', 'cycleway']), NOT_DRIVEN = new Set(['footway', 'path', 'steps', 'pedestrian', 'bridleway', 'track', 'cycleway']);
 /** Between Kyrkogatan and Drottninggatan the setts reach from wall to wall also where the map has an ordinary street (docs/reference/kvarteret-varnamo.md). */
-const OLD_TOWN = new Set(['Drottninggatan', 'Kyrkogatan']);
+const WALL_TO_WALL = new Set(['Drottninggatan', 'Kyrkogatan']);
 /** Does the map say that the carriageway of s is made of setts? See pipeline/street_setts.py. */
 export const stoneStreet = (s) => s.t === 'road' && s.s === 2 && !NOT_DRIVEN.has(s.c);
+/** One of those where cars and people share setts from wall to wall. */
+export const sharedStreet = (s) => stoneStreet(s) && !!s.n && !HAGA.has(s.n) && !SQUARES.has(s.n) && !DARK.has(s.n) && !walkingOnly(s) && (s.c === 'living_street' || WALL_TO_WALL.has(s.n));
 
 /**
  * What street s (a segment of the roads layer) is laid with from wall to wall: 'haga' or 'dark' setts, 'slabs', or
@@ -36,7 +38,7 @@ export const stoneStreet = (s) => s.t === 'road' && s.s === 2 && !NOT_DRIVEN.has
  */
 export function settStreet(s) {
   if (!s.n || s.t !== 'road' || NOT_LAID.has(s.c)) return null;
-  if (s.s === 2 && !HAGA.has(s.n) && !SQUARES.has(s.n) && !walkingOnly(s) && (s.c === 'living_street' || OLD_TOWN.has(s.n))) return 'dark';
+  if (sharedStreet(s)) return 'dark';
   const kind = HAGA.has(s.n) || SQUARES.has(s.n) ? 'haga' : DARK.has(s.n) ? 'dark' : !walkingOnly(s) ? null : SLABS.has(s.n) ? 'slabs' : 'mixed';
   const n = s.p.length;
   return kind && (inInnerCity(s.p[0] / 10, -s.p[1] / 10) || inInnerCity(s.p[n - 2] / 10, -s.p[n - 1] / 10)) ? kind : null;

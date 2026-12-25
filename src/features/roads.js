@@ -73,9 +73,10 @@ export default {
           else if (DRIVEWAYS.has(s.c) && (onKungstorget(line[2], line[3]) || (s.sc === 'parking_aisle' && onSkanstorget(line[2], line[3])))) line.bare = true; // paved all over: traffic/skanstorget.js, kungstorget.js
           else if (DRIVEWAYS.has(s.c) && !s.br) {
             if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end) trodden(ctx, line, end, w, paths);
-            const low = DRIVE_Y - 0.005 * (roads.length % 3);
-            if (rows) paths.push({ xz: line, width: w, y: low, colors: laid(line, nowhere, plaza, STONE_RED.rows), tips: s.e });
-            else roads.push({ ...footpath(ctx, line, w, low), tips: s.e });
+            if (rows) { // at heights that asphalt drives don't have
+              const round = rounded(line);
+              paths.push({ xz: round, width: w, y: DRIVE_Y - 0.0025 - 0.005 * (paths.length % 3), colors: laid(round, nowhere, plaza, STONE_RED.rows), tips: s.e });
+            } else roads.push({ ...footpath(ctx, line, w, DRIVE_Y - 0.005 * (roads.length % 3)), tips: s.e });
           }
           else {
             roads.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top, color, tips: s.e });

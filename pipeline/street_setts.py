@@ -4,36 +4,66 @@ Usage: python3 -I pipeline/street_setts.py data-raw public/data   sets "s": 2 on
 data-raw holds osm_ways.json of extract_layout.py. build_city.py calls fix() if it is there.
 
 OpenStreetMap says surface=sett or cobblestone. Overture calls that paving_stones, like the concrete pavers of new housing, so it is of no use here.
-A street has setts if most of it lies on ways that have them. src/core/street-stone.js decides how they are laid.
+A street that changes from one to the other is cut there. src/core/street-stone.js decides how they are laid.
 """
-import collections, json, pathlib, sys
+import collections, itertools, json, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
-from cycle_paths import line_of, marks
+from cycle_paths import line_of
 
 NOT_DRIVEN = {"footway", "path", "steps", "cycleway", "pedestrian", "bridleway", "track"}  # as in street-stone.js
 SETTS = {"sett", "cobblestone", "unhewn_cobblestone"}
-NEAR = 0.6  # m
+NEAR, SHORT = 0.6, 15.0  # m
+
+
+def runs(stone, step):
+    """[[has setts, number of places]] along a street; what is shorter than SHORT goes with what comes before it."""
+    out = []
+    for a, places in ((a, len(list(g))) for a, g in itertools.groupby(stone)):
+        if out and (a == out[-1][0] or places * step < SHORT):
+            out[-1][1] += places
+        elif out and len(out) == 1 and out[0][1] * step < SHORT:
+            out[0] = [a, out[0][1] + places]
+        else:
+            out.append([a, places])
+    return out
 
 
 def fix(segs, ways):
-    """Returns the metres of setts by name of the street."""
+    """Marks the streets, and cuts those that change on the way: the other parts go to the end of the list. Returns the metres of setts by name."""
     from shapely import STRtree
-    from shapely.geometry import Point
+    from shapely.ops import substring
     ways = [w for w in ways if w["t"]["highway"] not in NOT_DRIVEN]
     shapes = [line_of(w["g"]) for w in ways]
-    tree, laid = STRtree(shapes), collections.Counter()
+    tree, laid, more = STRtree(shapes), collections.Counter(), []
     for s in segs:
         if s["t"] != "road" or s["c"] in NOT_DRIVEN or s.get("tu"):
             continue
         s.pop("s", None)
         line = line_of(s["p"], 0.1)
-        at = [Point(x, y) for x, y, *_ in marks(line)]
-        on = [any(ways[i]["t"].get("surface") in SETTS for i in tree.query(p, predicate="dwithin", distance=NEAR)) for p in at]
-        if sum(on) > len(at) / 2:
-            s["s"] = 2
-            laid[s.get("n") or f"({s['c']})"] += line.length
+        n = max(3, round(line.length))
+        near = [tree.query(line.interpolate((i + 0.5) / n, normalized=True), predicate="dwithin", distance=NEAR) for i in range(n)]
+        stone = [any(ways[k]["t"].get("surface") in SETTS for k in at) for at in near]
+        if not any(stone):
+            continue
+        if s.get("br") or s.get("e") or line.length < 2 * SHORT:  # in one piece
+            parts = [[sum(stone) > n / 2, n]]
+        else:
+            parts = runs(stone, line.length / n)
+        whole, done = dict(s), 0
+        for i, (a, places) in enumerate(parts):
+            piece = s if i == 0 else dict(whole)
+            if len(parts) > 1:
+                cut = substring(line, done / n, (done + places) / n, normalized=True)
+                piece["p"] = [round(v * 10) for xy in cut.coords for v in xy]
+            if a:
+                piece["s"] = 2
+                laid[s.get("n") or f"({s['c']})"] += line.length * places / n
+            if i:
+                more.append(piece)
+            done += places
+    segs += more
     return laid
 
 

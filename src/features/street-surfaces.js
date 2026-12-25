@@ -224,7 +224,7 @@ const COMMON = (deep) => /* glsl */`
     vec4 mixed = texture2D(noise, at * 0.45);
     colour = mix(vec3(0.2, 0.193, 0.186), vec3(0.268, 0.236, 0.21), smoothstep(0.25, 0.7, mixed.x));
     at.y += 0.05 * sin(at.x * 0.7 + 2.0 * sin(at.y * 0.1)) + 0.03 * sin(at.x * 1.3 + at.y * 0.17); // laid by hand
-    return settsOrCobbles(false, at * 0.6, dir, at * 0.6) * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
+    return settsOrCobbles(false, at * 0.75, dir, at * 0.75) * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
   }
   vec3 laid(inout vec3 colour) {
     vec2 field = vec2(dot(vStreet - vec2(805.49, 1173.34), vec2(-0.7913, 0.6114)), dot(vStreet - vec2(805.49, 1173.34), vec2(-0.6114, -0.7913)));
