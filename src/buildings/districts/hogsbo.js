@@ -33,6 +33,9 @@ export const LOOKS = {
   // Axel Dahlströms torg: pale render round the community house and the tower, which are models: src/features/landmarks/axel-dahlstrom.js.
   axelWhite: { style: LAMELLA, walls: ['#dedbd1'], roof: 'gabled', pitch: 0.16, tiles: 1, felt: '#7d6a60', balcony: { cols: ['#d8d5ca'], every: 3 } },
   axelCream: { style: LAMELLA, walls: ['#ddd5bd'], roof: 'gabled', pitch: 0.16, tiles: 1, felt: '#7d6a60', balcony: { cols: ['#cfcabb'], every: 2 } },
+  // Low, by the slabs: a shop under pale sheet at the end of one, and a small house on the square under one slope of orange tiles. Walls not seen.
+  axelShop: { style: MODERN, walls: ['#ddd5bd'], roof: 'hipped', pitch: 0.22, sheet: '#c3c8c6', plain: 1 },
+  axelKiosk: { style: MODERN, walls: ['#8d8a80'], roof: 'skillion', pitch: 0.12, falls: [-2350, -4015], tiles: 1, felt: '#d08f6e', eaves: 0.3, plain: 1 },
   // Three staggered houses beside it; their ridge runs across them, from north-west to south-east.
   axelStep: { style: LAMELLA, walls: ['#ddd5bd'], roof: 'gabled', pitch: 0.34, ridge: [0.83, -0.55], tiles: 1, felt: '#7d6a60', balcony: { cols: ['#d8d5ca'], every: 2, to: [0.83, 0.55] } },
   // Three floors, four on the pale ones (OpenStreetMap). The colours of the brick on Riksdalersgatan are those the map gives five of the houses; for the others the red is a guess.
@@ -76,7 +79,7 @@ const HOUSES = [
   [-2084, 3599, 'marklandsSolar', 205, 1], // its roof lies as high as those of the others
   [-2044, 3927, 'torpCourt'], [-2039, 4049, 'torpCourt'],
   [-2020, 3759, 'marklandsNew'], [-2001, 3847, 'marklandsNew'], [-1902, 3819, 'marklandsNew'], [-1809, 3987, 'marklandsNew'], [-1775, 4082, 'marklandsNew'],
-  [-2375, 4006, 'axelWhite'], [-2294, 4030, 'axelCream'], [-2308, 4073, 'axelStep'], [-2303, 4085, 'axelStep'], [-2297, 4097, 'axelStep'], [-2341, 4002, 'hogsboShed', 30],
+  [-2375, 4006, 'axelWhite'], [-2295, 4032, 'axelCream'], [-2271, 4000, 'axelShop'], [-2308, 4073, 'axelStep'], [-2303, 4085, 'axelStep'], [-2297, 4097, 'axelStep'], [-2341, 4002, 'axelKiosk', 30],
   [-2377, 3964, 'hogsboGarage', 29], // trams cross it on their bridge: no higher
   [-1750, 3655, 'hogsboShed', 32], [-1762, 3674, 'hogsboShed', 27], // small sheds by the tram stop, which the map does not know the height of
   [-1924, 4045, 'hogsboSchool'],
