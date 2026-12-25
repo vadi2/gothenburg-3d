@@ -1340,8 +1340,8 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
       }
       const pillared = e.edge === 'deck' && pillarQuay(e.mx, e.mz);
       if (pillared) {
-        const beyond = [!k && ends.get(key(ax, az)), k === n - 1 && starts.get(key(bx, bz))].map((o) => o && walled(o) && !pillarQuay(o.mx, o.mz));
-        drawPillarQuay(structure, pillared, [[ax, az], [bx, bz]], [[pa, qa], [pb, qb]], e.g, lowWater(e.g), edgeTop, beyond, [FRONT, OUT]);
+        const beyond = [!k && ends.get(key(ax, az)), k === n - 1 && starts.get(key(bx, bz))].map((o) => (o && !pillarQuay(o.mx, o.mz) && o.side !== 'slope' ? o : null));
+        drawPillarQuay(structure, pillared, [[ax, az], [bx, bz]], [[pa, qa], [pb, qb]], e.g, lowWater(e.g), beyond.some((o) => o?.side) ? e.g + KERB : edgeTop, beyond, [FRONT, OUT]); // beside loose stones there is no higher kerb
         run += l / n;
         if (run > 20) { run = 0; bollards.push(ax + e.nx * 0.3, e.g + KERB, az + e.nz * 0.3, 1); }
         continue;
