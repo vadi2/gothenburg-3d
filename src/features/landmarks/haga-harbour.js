@@ -1,5 +1,5 @@
-// The old Dickson library (now Allégården) and Hagabadet by Södra Allégatan, and the customs warehouse at Packhusplatsen.
-// Outlines come from the map data, and the overall height of the last two. Storeys, window rows, roofs, towers, portals
+// The old Dickson library (now Allégården) and Hagabadet by Södra Allégatan.
+// Outlines come from the map data, and the overall height of the second. Storeys, window rows, roofs, towers, portals
 // and colours are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, lid, rect } from './facade.js';
@@ -7,13 +7,12 @@ import { edges, lid, rect } from './facade.js';
 const brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre');
 const ROUGH = paint('#8f8478', 'granite'), RED = brick('#a07f72'), RED_DARK = brick('#78594f'), BUFF = stone('#c0b299'), SLATES = paint('#50565a', 'slate'), COPPER = paint('#80ad9d', 'copper');
 const BATH = brick('#c9ba9d'), BATH_DARK = brick('#ad9d80'), CREAM = plaster('#ece3cd'), TIN = paint('#5c6264', 'copper');
-const CUSTOMS = plaster('#cfbd95'), CUSTOMS_LOW = plaster('#c2b190'), CUSTOMS_TRIM = plaster('#eee6d2'), ROOF_GLASS = paint('#51646c', 'pane'), FELT = paint('#6c6f70', 0);
-const OAK = paint('#4a3322', 'wood'), OAK_BAR = paint('#6a4a32', 'wood'), GATE = paint('#3f5147', 'wood'), IRON = paint('#25292b', 0), LAMP = paint('#d2bb88', 'paneLit');
+const ROOF_GLASS = paint('#51646c', 'pane'), FELT = paint('#6c6f70', 0);
+const OAK = paint('#4a3322', 'wood'), OAK_BAR = paint('#6a4a32', 'wood'), IRON = paint('#25292b', 0), LAMP = paint('#d2bb88', 'paneLit');
 
 export default [
   { name: 'Dicksonska folkbiblioteket', at: [-571, 853], origin: [-571, 841], heading: 178.2, door: [-6.4, 1.2], build: library },
   { name: 'Hagabadet', at: [-625, 862], origin: [-617, 866], heading: 174, door: [9.5, 30.5], build: bathHouse },
-  { name: 'Tullpackhuset', at: [-441.5, -48.6], origin: [-441.5, -48.6], heading: 58.1, door: [0, 24.5], build: customsHouse },
 ];
 
 const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
@@ -85,37 +84,4 @@ function bathHouse(p, f, drop) {
     f.block(X, z, 0, 1, 4.8, 4.55, 5.05, 1.7, BUFF); f.block(X, z, 0, 1, 5.1, 5.05, 5.2, 1.85, BUFF); for (const s of [-1, 1]) { f.block(X + s * 1.95, z + 1, 0, 1, 0.62, -drop, 0.6, 0.62, C.granite); p.cyl(0.21, 0.25, 3.5, 14, BUFF, X + s * 1.95, 2.45, z + 1.3); p.box(0.62, 0.3, 0.62, BUFF, X + s * 1.95, 4.4, z + 1.3); p.box(0.6, 0.2, 0.6, BUFF, X + s * 1.95, 0.68, z + 1.3); lantern(p, X + s * 2.8, 2.9, z); }
     p.steps(X, z + 0.15, 0, 1, 3.2, 0.6, 1.5); }
   for (const [x, z] of [[-8, 5], [31, 8], [27, -16], [0, -19]]) f.chimney(x, z, 14.5, 19.4, 1.7, 1, BATH_DARK);
-}
-
-/** The customs warehouse of the 1860s: 112 metres of arches along the quay, with corner pavilions and a gabled middle. */
-function customsHouse(p, f, drop) {
-  const A = 56, B = 22.3, R = rect(-A, A, -B, B), EAVE = 14, LOW = 5.3, [river, south, city, north] = edges(R);
-  const w = { frame: CUSTOMS_TRIM, fw: 0.2, bars: [1, 3], sill: 0.18, lit: 0.4 }, T = p.grow(R, -3.2);
-  f.band(R, -drop, 1, 0.18, C.granite); f.walls(R, 1, LOW, CUSTOMS_LOW); f.band(R, LOW, LOW + 0.4, 0.24, CUSTOMS_TRIM); f.walls(R, LOW + 0.4, EAVE, CUSTOMS); f.band(R, 9.75, 9.95, 0.1, CUSTOMS_TRIM); f.band(R, EAVE - 0.45, EAVE, 0.55, CUSTOMS_TRIM);
-  for (let y = 1.6; y < LOW - 0.2; y += 0.6) f.band(R, y, y + 0.05, 0.03, CUSTOMS_TRIM);
-  p.walls(p.grow(R, 0.5), EAVE, 17.2, TIN, T); f.band(T, 17.1, 17.3, 0.12, CUSTOMS_TRIM); f.quad(FELT, ...T.map(([x, z]) => [x, 17.2, z]), [0, 1, 0]);
-  for (const x of [-34, 0, 34]) skylight(f, x - 12, x + 12, -8, 8, 17.9, 3.2, COPPER);
-  const middle = (e) => e === city || e === river;
-  for (const [e, n] of [[city, 27], [river, 27], [south, 10], [north, 10]]) {
-    const m = 0.9, step = (e.len - 2 * m) / n, skip = middle(e) ? (i) => Math.abs(i - 13) < 2 : undefined;
-    // Arches at street level: every fourth is a warehouse gate.
-    f.row(e, n, 1.45, 1.85, 3.1, { ...w, arch: true, lit: 0.6, margin: m, skip: (i) => skip?.(i) || i % 4 === 2 });
-    f.row(e, n, 0.5, 2.3, 4.2, { glass: GATE, planks: true, bars: [1, 1], arch: true, frame: BUFF, fw: 0.24, out: 0.22, margin: m, skip: (i) => skip?.(i) || i % 4 !== 2 });
-    f.row(e, n, 6.5, 1.45, 2.6, { ...w, margin: m, skip, at: (i) => ({ hood: 0.24, pediment: i < 3 || i >= n - 3 ? 0.42 : 0 }) }); f.row(e, n, 10.7, 1.35, 2.1, { ...w, margin: m, skip, bars: [1, 2] });
-    // Corner pavilions: flat piers, and a parapet over the eaves.
-    for (const t of [0.45, m + step * 3, e.len - m - step * 3, e.len - 0.45]) f.pilaster(e, t, LOW + 0.4, EAVE - 0.45, 0.85, 0.2, CUSTOMS_TRIM);
-    for (const t of [(m + step * 3) / 2, e.len - (m + step * 3) / 2]) { const [x, z] = at(e, t), W = m + step * 3; f.block(x, z, ...e.n, W, EAVE, 15.6, 0.3, CUSTOMS); f.back(x - e.n[0] * 0.3, z - e.n[1] * 0.3, ...e.n, W, EAVE, 15.6, CUSTOMS); f.block(x - e.n[0] * 0.35, z - e.n[1] * 0.35, ...e.n, W + 0.2, 15.6, 15.85, 0.85, CUSTOMS_TRIM); }
-    for (const t of [m + step * 3 + 0.8, e.len - m - step * 3 - 0.8]) f.drain(e, t, -drop, EAVE - 0.45, { out: 0.26 });
-  }
-  // Middle of both long sides: three tall bays under a gable, with a clock towards the city.
-  for (const [s, e0] of [[1, city], [-1, river]]) {
-    const z = s * (B + 0.7), H = 6.4, M = s > 0 ? rect(-H, H, B - 4, z) : rect(-H, H, z, -B + 4), e = edges(M).find((k) => k.n[1] * s > 0.9), TOP = 15.4;
-    f.band(M, -drop, 1, 0.18, C.granite); f.walls(M, 1, LOW, CUSTOMS_LOW); f.band(M, LOW, LOW + 0.4, 0.24, CUSTOMS_TRIM); f.walls(M, LOW + 0.4, TOP, CUSTOMS); f.band(M, TOP - 0.45, TOP, 0.4, CUSTOMS_TRIM);
-    f.pediment(0, z, 0, s, H * 2, TOP, 3.7, 8, CUSTOMS, CUSTOMS_TRIM, TIN, 0.5); if (s > 0) f.clock(0, z, 0, s, TOP + 1.45, 0.85); else p.disc(0.8, CUSTOMS_TRIM, 0, TOP + 1.45, z, 0, s, 0.12);
-    f.row(e, 3, 6.4, 1.8, 3.2, { ...w, arch: true, margin: 0.7, lit: 0.9 }); f.row(e, 3, 11, 1.5, 2.2, { ...w, margin: 0.7, bars: [1, 2] }); for (const t of [0.45, 4.35, e.len - 4.35, e.len - 0.45]) f.pilaster(e, t, LOW + 0.4, TOP - 0.45, 0.75, 0.22, CUSTOMS_TRIM);
-    for (const k of [-1, 1]) f.window(k * 3.95, z, 0, s, 1.45, 1.85, 3.1, { ...w, arch: true, lit: 0.8 });
-    f.window(0, z, 0, s, 0.6, 2.5, 3.9, { arch: true, glass: OAK, frame: BUFF, fw: 0.34, out: 0.22, bars: [1, 1], bar: OAK_BAR, proud: 0.05 }); f.block(0, z, 0, s, 0.45, 4.25, 5.3, 0.36, BUFF); p.steps(0, z + s * 0.15, 0, s, 4, 0.6, 1.1);
-    if (s > 0) for (const k of [-1, 1]) lantern(p, k * 1.95, 3, z);
-  }
-  for (const x of [-48, -20, 20, 48]) for (const z of [-15, 15]) f.chimney(x, z, 17, 20.6, 1.7, 1, CUSTOMS_LOW);
 }

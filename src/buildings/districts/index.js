@@ -67,8 +67,10 @@ import * as kvarteretVarnamo from './varnamo.js';
 import * as storaNygatan from './stora-nygatan.js';
 import * as opalen from './opalen.js';
 import * as engelbrektsgatan from './engelbrektsgatan.js';
+import * as hokegardsgatan from './hokegardsgatan.js';
 import * as hotelHeden from './hotel-heden.js';
 import * as skanegatan from './skanegatan.js';
+import * as lorensbergsgatan from './lorensbergsgatan.js';
 import * as langgatorna from './langgatorna.js';
 import * as pustervik from './pustervik.js';
 import * as langstromsgatan from './langstromsgatan.js';
@@ -127,6 +129,7 @@ import * as stigberget from './stigberget.js';
 import * as toltorp from './toltorp.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
+import * as vastraTorpa from './vastra-torpa.js';
 import * as wieselgren from './wieselgren.js';
 import * as works from './works.js';
 
@@ -171,6 +174,7 @@ const DISTRICTS = [
   hogsbotorp,
   beyondHogsbo,
   hogsbohojd,
+  vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
   easternEstates, // beyond the map, in a list of their own
   kalltorp,
@@ -192,7 +196,7 @@ const DISTRICTS = [
   kiosks,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan,
+  kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, // with Lundby and Bjurslätt
   sannegard,
@@ -239,6 +243,7 @@ const DISTRICTS = [
   skatberget,
   skeppsbron,
   stigberget,
+  hokegardsgatan,
   toltorp,
   valhalla,
   parks,
