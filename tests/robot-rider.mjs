@@ -75,11 +75,11 @@ function hookGame() {
 function setupRobot() {
   const { ctx } = window.__game, R = window.__robot, P = ctx.player;
   ctx.renderer.setAnimationLoop(null); // from here on we step the game ourselves, faster than real time
-  // Nobody is watching, so 2D canvases (minimap) do not draw either. shot() turns them back on.
+  // Nobody is watching, so 2D canvases (the maps on the signs) do not draw either. shot() turns them back on.
   const C2D = CanvasRenderingContext2D.prototype, drawing = {};
   for (const k of ['drawImage', 'fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'fillText', 'strokeText', 'putImageData']) { drawing[k] = C2D[k]; C2D[k] = () => {}; }
   const DT = 1 / 30, r1 = (v) => Math.round(v * 10) / 10;
-  // The bike steps at 30 Hz. Everything else (traffic, minimap, culling...) steps at 10 Hz, the slowest rate
+  // The bike steps at 30 Hz. Everything else (traffic, signs, culling...) steps at 10 Hz, the slowest rate
   // the real game allows, so that this tester stays fast as features are added.
   const bikeStep = R.updaters.find((fn) => String(fn).includes('autopilot'));
   if (!bikeStep) throw new Error('bike update not found: does src/bike/bike.js still read player.autopilot in ctx.onUpdate?');

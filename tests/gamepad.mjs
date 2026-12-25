@@ -47,7 +47,7 @@ try {
   const pad = async (buttons, axes, s = 0.3) => { await page.evaluate(([b, a]) => window.__pad(b, a), [buttons, axes]); await play(s); };
   const state = () => page.evaluate(() => {
     const { ctx, player: p } = window.__game, c = ctx.camera.position, help = document.getElementById('hud-help');
-    return { mode: ctx.mode, speed: p.speed, heading: p.heading, auto: !!p.autopilot, cam: [c.x, c.y, c.z], pad: /Left stick/.test(help.textContent), help: /Shift|Click/.test(help.textContent), shown: help.classList.contains('shown') };
+    return { mode: ctx.mode, speed: p.speed, heading: p.heading, auto: !!p.autopilot, cam: [c.x, c.y, c.z], pad: /Left stick/.test(help.textContent), help: /Shift|Scroll/.test(help.textContent), shown: help.classList.contains('shown') };
   });
   const moved = (a, b) => Math.hypot(b.cam[0] - a.cam[0], b.cam[2] - a.cam[2]);
 
