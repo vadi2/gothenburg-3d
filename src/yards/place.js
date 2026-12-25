@@ -13,6 +13,7 @@ import { OTHERS } from './estates.js';
 import { pavedGardens } from './paving.js';
 import { PAD } from './doors.js';
 import { placePlots } from './plots.js';
+import { placeRowGardens } from './anggarden.js';
 import { placeSurveyed, openGates } from './surveyed-edges.js';
 import { placeSteps } from './garden-steps.js';
 import { placeGardens } from './gardens.js';
@@ -158,6 +159,7 @@ export function* placeRows(ctx) {
     occupy: (x, z) => taken.insert([x, z], x, z, x, z),
     trunk: (x, z, r) => trees.near(x, z, r).some((t) => Math.hypot(t.x - x, t.z - z) < r),
   });
+  yield* placeRowGardens(ctx, { crowded, free }, gardens);
 
   count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments }, gardens, {
     free, crowded, hedged, add, skip: others, lawn, occupy: (x, z) => taken.insert([x, z], x, z, x, z),
