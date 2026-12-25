@@ -51,7 +51,8 @@ const isLit = (taken, x, z) => {
   for (const p of taken.near(x, z, APART)) if ((p[0] - x) ** 2 + (p[1] - z) ** 2 < APART * APART) return true;
   return false;
 };
-const take = (taken, x, z) => taken.insert([x, z], x, z, x, z);
+/** Notes a place in a grid. */
+export const take = (taken, x, z) => taken.insert([x, z], x, z, x, z);
 
 /** Lamps are added at the end: whoever reads these lists keeps the numbers of those before. */
 export function announce(ctx, lamps) {
