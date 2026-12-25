@@ -15,14 +15,12 @@ const homes = (x, z) => (z > 3650 && inside(RING, x, z)) || (x < -4000 && z > 25
 
 /** Sets the ground floors and the doors, and makes dark roofs paler as in the north. Returns 0: it finds no house that grimmered.js did not. */
 export function settle(buildings) {
-  for (const b of buildings) {
-    if (b.r[0][0] > -34000 || b.r[0][1] > -25000) continue;
-    const [x, z] = boxMiddle(b.r[0]);
-    if (!homes(x, z)) continue;
+  const own = buildings.filter((b) => b.r[0][0] < -34000 && b.r[0][1] < -25000 && homes(...boxMiddle(b.r[0])));
+  for (const b of own) {
     const floor = houseAt(FLOORS, b.r[0]);
     b.dips = 1; // the villas stand on slopes
     if (floor) b.floor = floor[2];
     if (b.rc) b.rc = paler(b.rc);
   }
-  return giveDoors(buildings, DOORS);
+  return giveDoors(own, DOORS);
 }

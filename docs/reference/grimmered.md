@@ -66,8 +66,9 @@ The game's ground has one height every 16 m, and beside a steep drop it lies up 
 
 - **Measured:** 115 houses and parts of houses begin where the survey has them (`floors-grimmered-south.js`, `floors-grimmered-west.js`, read by `grimmered-floors.js`). -3788,3980, -3762,3955 and -3572,4205 are not among them:
   they stand at the right height, and the game's ground uphill is too high.
-- **Doors:** 96 doors stood 0.35 m or more under the lawn in front of them. 110 houses have doors of their own now (`doors-grimmered.js`): 36 keep those that were free, for 73 a script chose the wall where the ground lies just
-  below the floor, with 2.5 m free in front, best towards a drive or the street, and -4119,3072 got one by hand. All of that is a **guess**: nobody has mapped the doors, and no photo from above shows them. 19 stay 0.35 to 0.7 m low, as no wall of the house is better.
+- **Doors:** 78 doors stood 0.35 m or more under the lawn in front of them. 90 houses have doors of their own now (`doors-grimmered.js`): 29 keep those that were free; ten, nine of them homes in the terraces round -4060,3710, have
+  walls high enough to keep their door in its place, on the ground; for 51 a script chose the wall where the ground lies up to 1 m below the floor, with 2.5 m free in front, best towards a drive or the street. All of that is a **guess**:
+  nobody has mapped the doors, and no photo from above shows them. 15 doors stay 0.35 to 0.7 m low, those of the two preschools among them: no wall of the house is better, or the look sets them.
 
 ## Gables that go up past the eaves, north of z 3650 (T69, 25 December)
 
