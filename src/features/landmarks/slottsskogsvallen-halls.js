@@ -54,7 +54,7 @@ function onRoof(f, top, x0, x1, z0, z1, hex, up) {
 
 const F = frame([-1886.2, 3244.9], [-1800.9, 3279.3]), F0 = 20.8; // its foot, metres above the sea: the game's ground at the door, whose 0 is 2 m up
 const ARENA = [[-1886.2, 3244.9], [-1800.9, 3279.3], [-1796.4, 3287.3], [-1797.5, 3295.1], [-1812.9, 3335.2], [-1824.8, 3340.3], [-1891.4, 3313.8], [-1902.6, 3287.2]].map(F.at);
-const FRONT = [[-1794.1, 3302.5], [-1782.1, 3307.3], [-1793.8, 3337.4], [-1806.8, 3332.3]].map(F.at);
+const FRONT = [[-1799.8, 3300.2], [-1782.1, 3307.3], [-1793.8, 3337.4], [-1812.5, 3330.1]].map(F.at); // up to the wall of the hall, as in the photo
 function frolundaborg(p, f) {
   const top = vault(p, f, ARENA, { north: 30.6 - F0, south: 31.8 - F0, rise: 3.2, wall: SILVER, roof: () => GREY_ROOF, seams: 1.2 });
   const mid = (Math.min(...ARENA.map((v) => v[1])) + Math.max(...ARENA.map((v) => v[1]))) / 2;

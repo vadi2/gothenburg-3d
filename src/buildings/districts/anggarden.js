@@ -151,7 +151,7 @@ const HOUSES = [
   [-932, 3141, 'angSheet'],
   [-1073, 3250, 'angBrown'], [-1084, 3253, 'angBrown'], [-1038, 3251, 'angGarageDark'], [-1048, 3240, 'angDark'],
   [-1031, 2842, 'angCube'], [-1016, 2856, 'angCube'], [-1045, 2826, 'angCube'],
-  [-1276, 3150, 'angGarage'], [-996, 2949, 'angGarage'], [-1005, 3028, 'angGarage'], [-1284, 3208, 'angGarage'], [-1113, 3159, 'angGarage'], [-1199, 3182, 'angGarage'], [-1089, 3149, 'angGarage'],
+  [-694, 2664, 'angGarageFlat'], [-1276, 3150, 'angGarage'], [-996, 2949, 'angGarage'], [-1005, 3028, 'angGarage'], [-1284, 3208, 'angGarage'], [-1113, 3159, 'angGarage'], [-1199, 3182, 'angGarage'], [-1089, 3149, 'angGarage'],
   [-1077, 2863, 'angStoreRed'], [-861, 2589, 'angGarage'], [-691, 2502, 'angGarage'], [-970, 3154, 'angGarage'], [-1118, 3151, 'angGarage'], [-1100, 3229, 'angGarage'], [-1168, 3056, 'angGarage'],
   [-1131, 3111, 'angGarage'], [-965, 2948, 'angGarage'], [-724, 2550, 'angGarage'], [-782, 2619, 'angGarage'],
   [-1130, 2887, 'angHsb'], [-1133, 2890, 'angHsb'], [-1135, 2894, 'angHsb'], [-1138, 2897, 'angHsb'], [-1140, 2901, 'angHsb'], [-1143, 2904, 'angHsb'], [-1145, 2908, 'angHsb'],

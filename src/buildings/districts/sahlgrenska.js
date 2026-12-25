@@ -39,6 +39,7 @@ export const LOOKS = {
       later([-406.5, -2811.8, -387.3, -2826.3, -364.8, -2796.7, -384, -2782.2]),
     ],
   })),
+  shLink: brick(flat(WHITE, '#9aa0a2')), // the passage between two blocks
   shYardRoof: brick(flat('#d3d6d5')),
   shPlanted: brick(flat('#75693a', '#6d6f66', { planted: 1 })),
   // The houses of the 1920s to 1950s: low hipped roofs of copper, or flat ones laid in it.
@@ -71,7 +72,7 @@ export const LOOKS = {
 
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
-  [-342, 2806, 'shCentral'], [-320, 2753, 'shCopperFlat'], [-390, 2786, 'shLater'], [-243, 2831, 'shCopperFlat'], [-268, 2884, 'shCopperFlat'], [-300, 2861, 'shDark'], [-282, 2872, 'shDark'], [-325, 2814, 'shYardRoof'],
+  [-386, 2701, 'shLink'], [-342, 2806, 'shCentral'], [-320, 2753, 'shCopperFlat'], [-390, 2786, 'shLater'], [-243, 2831, 'shCopperFlat'], [-268, 2884, 'shCopperFlat'], [-300, 2861, 'shDark'], [-282, 2872, 'shDark'], [-325, 2814, 'shYardRoof'],
   [-248, 2793, 'shCopperFlat'], [-267, 2851, 'shDark'], [-274, 2833, 'shDark'], [-346, 2751, 'shCopperFlat'], [-305, 2782, 'shDark'], [-304, 2738, 'shCopperFlat'], [-304, 2736, 'shCopperFlat'],
   [-328, 2890, 'shDark'], [-176, 2867, 'shCopper'], [-181, 2776, 'shCopper'], [-225, 2905, 'shCopperFlat'], [-149, 2914, 'shCopper'], [-147, 2890, 'shDark'],
   [-240, 2704, 'shCopper'], [-197, 2719, 'shCopper'], [-296, 2651, 'shCopper'], [-305, 2647, 'shDark'], [-276, 2626, 'shDark'], [-246, 2620, 'shTiled'], [-243, 2660, 'shYard'], [-185, 2636, 'shCopper'], [-167, 2674, 'shDark'], [-169, 2669, 'shDark'], [-212, 2627, 'shDark'], [-181, 2604, 'shCopperFlat'], [-210, 2611, 'shPlanted', 19, 1], [-478, 2711, 'shCopper'], [-211, 2917, 'shCopperFlat'],
