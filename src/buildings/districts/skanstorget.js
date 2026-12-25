@@ -15,7 +15,6 @@ export const LOOKS = {
   skWhite: { style: WOOD, walls: ['#dedbd0'], roof: 'gabled', felt: '#6b6d6e' },
   skIvory: { style: WOOD, walls: ['#ded6c0'], roof: 'gabled', felt: CLAY },
   skYellow: { style: WOOD, walls: ['#d8c68c'], roof: 'gabled', felt: CLAY },
-  skRender: { style: LAMELLA, plain: 1, walls: ['#deddd6'], sheet: '#a5503f' },
   skCorner: { style: LAMELLA, plain: 1, walls: ['#d6c5b8'], tiles: 1, felt: CLAY },
   // The university of 1991 and 1994: yellow brick over grey stone; its entrance between two houses is glass under red sheet.
   skCampus: { style: LAMELLA, plain: 1, walls: ['#a1917a'], brick: 1, foot: [3.4, '#a09d95'], tiles: 1, felt: '#b06a4e' },
@@ -44,7 +43,7 @@ const HOUSES = [
   // Skanstorget's north side, from the west: three of 1867 and, gable to the square, one of 1859.
   [-540, 1218, 'skPale'], [-526, 1222, 'skWhite'], [-512, 1223, 'skIvory'], [-493, 1221, 'skYellow'],
   // The corner of Skansberget; the white house at Husargatan, and no. 46 behind it, wood of 1858 with a broad gable to the south.
-  [-570, 1210, 'skRender'], [-458, 1221, 'skCorner'], [-471, 1211, 'skIvory'],
+  [-458, 1221, 'skCorner'], [-471, 1211, 'skIvory'],
   // The university behind it. Its yard wings are guesses in height, as high as the houses round them.
   [-419, 1173, 'skCampus'], [-426, 1148, 'skCampus'], [-449, 1149, 'skCampus'], [-450, 1167, 'skCampus'],
   [-439, 1170, 'skGlass', 110], [-447, 1198, 'skCampus', 97], [-435, 1199, 'skEntry'],

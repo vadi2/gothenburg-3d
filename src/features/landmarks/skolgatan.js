@@ -16,7 +16,10 @@ const O = [-555, 1205], V = ([x, z], y) => [x, y, z], place = ([x, z]) => [x - O
 // Every plan runs with the house on its left, and begins with its front on Skolgatan.
 const BOARDS = ringOf([[-543.1, 1191.9], [-546.9, 1206.8], [-536, 1208.9], [-532.6, 1193.7]]), BRICK = ringOf([[-553.7, 1204.6], [-549.6, 1187.3], [-560.6, 1184.7], [-564.7, 1202]]);
 const WHITE = ringOf([[-556.9, 1217.8], [-553.7, 1204.6], [-564.7, 1202], [-566.4, 1208.3], [-572.7, 1207], [-576.6, 1199.8], [-586.5, 1204.3], [-581.3, 1216.2], [-560.3, 1220.1]]);
-const FENCE = edge(place([-546.75, 1206.5]), place([-548, 1212.5]));
+/** The stairs of the white house, in the yard. */
+const STAIR = ringOf([[-565.6, 1209], [-567.9, 1206.3], [-570.2, 1205.8], [-572.4, 1207.6]]);
+/** The fence, and where its door is: a footpath into the yard meets it there. */
+const DOOR = 3.1, FENCE = edge(place([-546.75, 1206.5]), place([-548, 1212.5]));
 
 export default [
   { name: 'Skolgatan, boards over painted brick', at: [-540, 1200], origin: O, heading: 0, door: place([-546, 1200]), build: boards, fine: true, solids: [[FENCE.a, FENCE.b, off(FENCE.b, FENCE.n, -0.15), off(FENCE.a, FENCE.n, -0.15)]] },
@@ -38,16 +41,16 @@ function boards(p, f, drop) {
   }
   ledge(f, e, L.band - 0.05, L.band + 0.2, 0.14, L.trim); ledge(f, e, L.band - 0.3, L.band - 0.2, 0.06, L.trim); soffit(f, e, L.eave, L.trim); F.brackets(L.eave - 0.55, L.eave - 0.16, 1.7, 0.12, 0.5, L.trim); skin(p, f, F, { ...L, joint: null }); front(f, E[1]).lines(Array.from({ length: 27 }, (_, i) => L.band + 0.2 + i * 0.21), 0.025, L.shade);
   F.drain(e.len - 0.12, -drop, L.eave - 0.3, L.trim, 0.12); back(f, E, [2], [1.2, 4.5, 7.3], { frame: L.trim, bar: SASH });
-  for (const q of [[-540.6, 1195], [-541.8, 1200.5], [-542.6, 1204]]) f.chimney(...place(q), L.eave + 2.8, L.eave + 4.3, 0.9, 0.7, CHIM);
+  for (const q of [[-540.6, 1195], [-541.8, 1200.5], [-542.6, 1204]]) f.chimney(...place(q), L.eave + 1.6, L.eave + 4.3, 0.9, 0.7, CHIM);
   fence(p, f, drop);
 }
 /** Upright boards between two houses, falling in a curve from the taller to the lower one, with a door. */
 function fence(p, f, drop) {
-  const e = FENCE, wood = flat('#cfd1c8'), dark = flat('#a9aba3'), n = 26, top = (u) => 2.35 + 1.05 * (1 - Math.min(1, u * 1.6)) ** 2, N = [e.n[0], 0, e.n[1]], [x, z] = at(e, 4), g = p.ground(x, z), P = (t, y, d = 0) => V(off(at(e, t), e.n, d), y);
+  const e = FENCE, wood = flat('#cfd1c8'), dark = flat('#a9aba3'), n = 26, top = (u) => 2.35 + 1.05 * (1 - Math.min(1, u * 1.6)) ** 2, N = [e.n[0], 0, e.n[1]], [x, z] = at(e, DOOR), g = p.ground(x, z), P = (t, y, d = 0) => V(off(at(e, t), e.n, d), y);
   for (let i = 0; i < n; i++) {
     const a = (e.len * i) / n, b = (e.len * (i + 1)) / n, [ya, yb] = [top(i / n) + g, top((i + 1) / n) + g];
     f.quad(wood, P(a, -drop), P(b, -drop), P(b, yb), P(a, ya), N); f.quad(wood, P(a, -drop, -0.15), P(b, -drop, -0.15), P(b, yb, -0.15), P(a, ya, -0.15), [-N[0], 0, -N[2]]); f.quad(dark, P(a, ya, 0.03), P(b, yb, 0.03), P(b, yb, -0.18), P(a, ya, -0.18), [0, 1, 0]);
-    if (Math.abs(b - 4) > 0.6) f.fine.quad(dark, P(b - 0.025, -drop, 0.02), P(b + 0.025, -drop, 0.02), P(b + 0.025, yb, 0.02), P(b - 0.025, yb, 0.02), N);
+    if (Math.abs(b - DOOR) > 0.6) f.fine.quad(dark, P(b - 0.025, -drop, 0.02), P(b + 0.025, -drop, 0.02), P(b + 0.025, yb, 0.02), P(b - 0.025, yb, 0.02), N);
   }
   f.block(x, z, ...e.n, 1.1, g - 0.5, g + 2.1, 0.05, dark); f.block(x, z, ...e.n, 0.9, g - 0.5, g + 2, 0.08, flat('#8f938d'));
 }
@@ -70,7 +73,7 @@ function bays(p, f, drop) {
   for (const t of both(2.1)) F.window(t, 2, 0.55, 0.6, { ...o, bars: [0, 0] }); for (const t of both(6.9)) { const y = low(p, e, t, 1.35); F.window(t, y, 1.2, 2.85 - y, { ...o, bars: [1, 1] }); }
   (F.gaps ??= []).push([M, 1.5]); F.keep(M - 0.7, M + 0.7, -9, 2.6); door(p, F, M, 1.15, 2.5, { frame: RED, fw: 0.08, out: 0.02, glass: paint('#6a3a2c', 'wood'), bar: RED });
   F.lines([0.75, 1.15, 1.55, 1.95, 2.35, 2.75, 3.1], 0.05, GROOVE); ledge(f, e, 3.35, 3.5, 0.05, WALL); skin(p, f, F, { band: 0, eave: 0, joint: null }); F.drain(0.15, -drop, eave - 0.3, PIPE, 0.12);
-  back(f, E, [2], [1.1, 4.3, 7], { frame: YARD, bar: RED }); for (const q of [[-556.4, 1197.2], [-557.8, 1191]]) f.chimney(...place(q), eave + 2.7, eave + 4.1, 0.9, 0.7, CHIM);
+  back(f, E, [2], [1.1, 4.3, 7], { frame: YARD, bar: RED }); for (const q of [[-556.4, 1197.2], [-557.8, 1191]]) f.chimney(...place(q), eave + 2.2, eave + 4.1, 0.9, 0.7, CHIM);
 }
 
 /* ---------- the white corner house ---------- */
@@ -89,6 +92,7 @@ function white(p, f, drop) {
   };
   const F = street(E[0], [5.4, 9.3], [2.7, 11.9], [4, 6.9, 9.9], 12.4); F.drain(0.15, -drop, eave - 0.3, TRIM, 0.12);
   street(E[7], [1.4, 3.6, 8.4, 10.7, 13, 17.8, 20], [6, 15.4], [1.4, 3.6, 6, 8.4, 13, 15.4, 17.8, 20], 0); street(E[6], [2, 4.4, 8.8, 11.2], [6.6], [2, 4.4, 6.6, 8.8, 11.2], 0); street(E[8], [E[8].len / 2], [], [E[8].len / 2], 0);
-  soffit(f, E[6], eave, TRIM, 0, 0.36); soffit(f, E[7], eave, TRIM, 0.36, 0.28); soffit(f, E[8], eave, TRIM, 0.28, 0.35); soffit(f, E[0], eave, TRIM, 0.35); back(f, E, [2, 3, 4], [1, 3.6, 6.1], { frame: YARD, bar: GREEN });
+  soffit(f, E[6], eave, TRIM, 0, 0.36); soffit(f, E[7], eave, TRIM, 0.36, 0.28); soffit(f, E[8], eave, TRIM, 0.28, 0.35); soffit(f, E[0], eave, TRIM, 0.35); const plain = { frame: YARD, bar: GREEN };
+  back(f, E, [2], [1, 3.6, 6.1], plain); back(f, E, [4], [3.6, 6.1], plain); const B = shell(p, f, STAIR, -drop, eave - 0.3, [[0.5, 0.25]], { wall: WALL, roof: tiles('#c0774c'), over: 0.1 }); back(f, B, [1], [2.2, 4.9], plain);
   for (const q of [[-560.5, 1207], [-572, 1213], [-580, 1206.5]]) f.chimney(...place(q), eave + 2.2, eave + 3.7, 0.9, 0.7, CHIM);
 }
