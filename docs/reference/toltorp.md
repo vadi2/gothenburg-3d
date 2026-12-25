@@ -23,6 +23,17 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
 - **284 garages, sheds, conservatories and covered terraces** in the western half (x 0 to 1000) that the map lacks, traced by eye off the photo of 2021
   (`pipeline/toltorp-west.json`, added by `pipeline/krokslatt_sheds.py`). Their places are good to about a metre, their roof colours are the photo's. Vehicles, tents, dormers, open patios and beds were
   left out. Three outlines of the map had no house (a pool, a car park, a lawn), six lay 3 to 10 m beside theirs.
+- **101 more in the eastern half** (x 1000 to 2000), traced and added in the same way (`pipeline/toltorp-east.json`): mostly 2 to 5 m wide, 2.2 to 3.5 m high (a guess, from
+  their use). Where one stands against its house, only the part beside the outline of the map is built. One house, (1770,3758), lay 4.5 m west of its roof. Four roofs had a wrong colour in the
+  data: (1935,3631) is white, (1178,3252) beige, (1001,3487) and (1921,3646) dark grey.
+  Four that would have stood in a street of the map lie 1 to 2 m further from it, or are cut there. Left out: the covered ramp to the garage under the slab at (1563,3621), which lies in the street of the map, and two sheds on footpaths, (1539,3529) and (1596,3552).
+- **The parking deck on Fredrikskulle** (1584,3266), off the photo of 2021 (`src/features/landmarks/fredrikskulle-deck.js`): one open floor with 31 bays in four rows, level with the street in the west, walls and
+  railings about 1 m high (their shadows), a lower way in and a low flat roof in the notch to the north. The game's ground lies only 1.8 m under the deck there, so its door is lower than a real one.
+- **The school's yard** (1660 to 1775, 3485 to 3545), off the photos of 2015, 2017, 2019 and 2021 (`src/yards/toltorp-school-yard.js`). Two houses of the map, (1688,3500) and (1707,3510), were
+  the huts of a building site: gravel in 2015 and 2017, huts in 2019, and since 2021 a ball court of pale asphalt without lines, 38 x 20 m. High fences stand behind its short sides, low ones along the
+  long ones; 3.5 and 1.1 m are guesses from their shadows. South-east of it, before the long house, a play yard: gravel, two lawns of soft green, round them a path; swings and more play things
+  beyond it under the trees, and a paved garden with tables south of the court. Solar panels lie on 37 m of the long house's southern
+  slope. Not built: the shrubs between path and play yard, the tables, the plant at the ridge.
 - **Toltorpskyrkan (790,3797)**, 1933, is built by hand in `src/features/landmarks/toltorp-church.js`: the side to the car park, the copper lantern and the bell tower off a photo on the
   parish's own page (looked at only), the outline off the map, the ridge and the places of tower and flagpole off the photos of 2017 and 2021. Its heights are scaled from its doors.
 - **Roofs that are more than a plain ridge**: 148 villas in the western half have a gable across, dormers, a wing with a roof of its own or a hipped or turned ridge (`src/buildings/districts/toltorp-west-roofs.js`, five of them in `toltorp-west.js`), read by eye off
