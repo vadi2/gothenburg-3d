@@ -76,9 +76,9 @@ for (const o of OVALS) {
   });
   check(`The track at ${Math.round(o.x)}, ${Math.round(o.z)} lies where the map has it`, Math.min(...off) < (o.lanes ? 1 : 3.5), `${Math.min(...off).toFixed(1)} m off at most`);
 }
-// Beyond the old edge of the map (pipeline/beyond_edge_green.py): dm, y north. The edge cut through the second.
+// Beyond the old edge of the map (pipeline/beyond_edge_green.py), and a playground in Änggården (gardens.py): dm, y north. The edge cut through the second.
 const { REAL } = await import('../src/core/beyond-edge.js'), { pitches } = JSON.parse(readFileSync('public/data/pitches.json')), forest = readLayer('trees');
-for (const [x, y, c] of [[38890, 8550, 'pitch'], [38000, -15000, 'allotments'], [38700, 3900, 'sand']]) check(`There is ${c} at ${x / 10}, ${-y / 10}`, landuse.some((l) => l.c === c && on(x, y, l)), 'landuse.json');
+for (const [x, y, c] of [[38890, 8550, 'pitch'], [38000, -15000, 'allotments'], [38700, 3900, 'sand'], [-10520, -29150, 'playground']]) check(`There is ${c} at ${x / 10}, ${-y / 10}`, landuse.some((l) => l.c === c && on(x, y, l)), 'landuse.json');
 for (const [x, z] of [[2464, 1837], [3911, -898], [3889, -855]]) check(`The court at ${x}, ${z} is for football, on artificial turf`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 3 && p[5] === 'football' && p[6] === 'turf'), 'pitches.json');
 const stems = Object.values(forest.trees).flatMap((l) => l.flatMap((v, i) => (i % 2 ? [] : [[v / 10, -l[i + 1] / 10]])));
 for (const [i, [x0, z0, x1, z1]] of REAL.entries()) {
