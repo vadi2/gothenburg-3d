@@ -4,7 +4,7 @@ export default {
   name: 'change-pins',
   order: 96,
   init(ctx) {
-    if (!document.querySelector('meta[name=updates]') || hidden()) return;
+    if (!document.querySelector('meta[name=updates]')) return;
     let wait = 2, pins = null;
     ctx.onUpdate((dt) => {
       if (pins) pins.follow(dt);
@@ -14,5 +14,3 @@ export default {
     });
   },
 };
-
-function hidden() { try { return localStorage.getItem('gothenburg3d.hiddenPins'); } catch { return null; } }

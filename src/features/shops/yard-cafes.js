@@ -5,11 +5,13 @@ import { hash01 } from '../../core/geo.js';
 import { boardLook, BARE, PAINTED } from '../../core/board-look.js';
 import { guestTables, LEANING_BIKES } from '../landmarks/kville-square.js';
 import { ROSENLUND_CANAL as TERRACE_QUAY, TERRACE_TABLES } from '../../landmarks/rosenlund-canal.js';
+import { POND_TERRACES } from '../../yards/pond-terraces.js';
 import { ALONG_DECK, DECK as MUSEUM_DECK, TABLES as MUSEUM_TABLES } from '../../bridges/museum-decks.js';
 
 /**
  * at: a corner of the yard; along: direction of the wall behind it, in radians as `rot` of the things in it. u runs along that wall, v away from it.
  * size: how far the yard reaches along both; no parking in it. long: [u, v, parasol?], small: [u, v], planters: [u, v].
+ * four: [u, v], tables for four, each in one of the yard's `tones` (TERRACE).
  * deck: the tables stand on a wooden deck [along, away] behind a black rail, open at gate. bikes: [u, v, turn from the wall], leaning there.
  */
 const YARDS = [
@@ -36,6 +38,7 @@ const YARDS = [
     planters: [[1.2, 7.05], [4.9, 7.05], [8.6, 7.05], [12.1, 7.05], [15.9, 7.05], [17.8, 7.05]],
     bikes: [[3.05, 7, 0], [6.8, 6.95, 0], [6.9, 7.75, 0.12], [10.4, 7, 3.14], [0.9, 8, 0.5], [2.7, 8.5, 0.75], [9.2, 8.2, 0.35], [11.5, 8.2, 2.7], [16.4, 8.2, 0.6], [19.5, 2, 1.62], [19.55, 4.1, 1.5]],
   },
+  ...POND_TERRACES,
 ];
 /** Is this in one of the yards? */
 export const inYard = (x, z) => YARDS.some(({ at, along, size }) => {
@@ -44,11 +47,13 @@ export const inYard = (x, z) => YARDS.some(({ at, along, size }) => {
 });
 export const TOP = 0.742, SEAT = 0.46, FAR = 220; // m: table tops, seats, and how far away the furniture is still drawn
 export const LONG = [[-1, 0, 1, 0, 0.36], [-0.95, -0.62, 0.95, -0.62, 0.17], [-0.95, 0.62, 0.95, 0.62, 0.17]];
-const SMALL = [[-0.66, 0, 0.66, 0, 0.22], [0, 0, 0, 0, 0.32]], BOX = [[-0.6, 0, 0.6, 0, 0.24]];
+const SMALL = [[-0.66, 0, 0.66, 0, 0.22], [0, 0, 0, 0, 0.32]], CROSS = [[-0.75, 0, 0.75, 0, 0.25], [0, -0.75, 0, 0.75, 0.25]], BOX = [[-0.6, 0, 0.6, 0, 0.24]];
 // Two who come together face each other. [across, back, which way they look from the table's own direction]
 export const SIX = [0, 0.66, -0.66].flatMap((x) => [[x, 0.64, 0], [x, -0.64, Math.PI]]);
 const FOUR = SIX.filter(([x]) => x);
 const WOODS = ['#a9855a', '#9c7a52', '#b08f66', '#8f7350'], CHAIRS = ['#b58c5c', '#3c4a44', '#8d9a94', '#c9b48e'], CLOTHS = ['#e2dccb', '#d9cfb8', '#5f6d63'];
+/** Tables for four: colour of the top, of the chairs. */
+const TERRACE = { white: ['#e4e2db', '#3d3a37'], allWhite: ['#e4e2db', '#dcdad3'], teak: ['#8f7350', '#3d3a37'] };
 const DECK = ['#6f675c', '#645c52', '#7a7166'], RAIL = '#232527', RAIL_HIGH = 1.12, PAVING = 0.21; // paving lies up to 0.18 above ctx.heightAt
 const GRAIN = new Map([...WOODS, ...DECK, CHAIRS[0], CHAIRS[3]].map((c) => [c, BARE]).concat([CHAIRS[1], CHAIRS[2]].map((c) => [c, PAINTED])));
 const LEAVES = ['#4d6b36', '#5d7d40', '#3f5a2f', '#71894a'];
@@ -70,13 +75,13 @@ export function* furnishYards(ctx, mat) {
     const sin = Math.sin(yard.along), cos = Math.cos(yard.along), shape = builder(THREE), before = solid.length;
     const floor = yard.deck && layDeck(ctx, shape, yard);
     yield;
-    const list = [...yard.long.map((p) => ['long', ...p]), ...yard.small.map((p) => ['small', ...p]), ...yard.planters.map((p) => ['planter', ...p])];
+    const list = [...yard.long.map((p) => ['long', ...p]), ...yard.small.map((p) => ['small', ...p]), ...(yard.four ?? []).map((p) => ['four', ...p]), ...yard.planters.map((p) => ['planter', ...p])];
     for (const [i, [sort, u, v, parasol]] of list.entries()) {
       yield;
       const r = (k) => hash01(`yard${n},${i}${k}`), loose = sort === 'planter' ? 0 : yard.deck ? 0.4 : 1, raised = yard.deck && sort !== 'planter';
       const a = u + loose * 0.3 * (r('u') - 0.5), b = v + loose * 0.3 * (r('v') - 0.5);
       const it = { x: yard.at[0] - cos * a + sin * b, z: yard.at[1] + sin * a + cos * b, rot: yard.along + loose * (sort === 'long' ? 0.08 : 0.7) * (r('t') - 0.5) };
-      const parts = sort === 'long' ? LONG : sort === 'small' ? SMALL : BOX, s = Math.sin(it.rot), c = Math.cos(it.rot);
+      const parts = { long: LONG, small: SMALL, four: CROSS, planter: BOX }[sort], s = Math.sin(it.rot), c = Math.cos(it.rot);
       const world = (x, z) => [it.x + x * c + z * s, it.z - x * s + z * c], ground = raised ? () => floor : (x, z) => ctx.heightAt(...world(x, z));
       const under = parts.flatMap(([ax, az, bx, bz]) => [ground(ax, az), ground(bx, bz)]), low = Math.min(...under), high = Math.max(...under);
       if (!raised && (high - low > 0.25 || parts.some(([ax, az, bx, bz]) => [[ax, az], [bx, bz]].some((p) => ctx.blockedAt(...world(...p)))) || room?.fits(it, parts) === false)) continue;
@@ -86,7 +91,7 @@ export function* furnishYards(ctx, mat) {
       if (!raised) solid.push(it); // the deck is solid as a whole
       shape.at(it, ground);
       if (sort === 'planter') { planter(shape, r); continue; }
-      if (sort === 'long') longTable(shape, r, parasol); else smallTable(shape, r);
+      if (sort === 'long') longTable(shape, r, parasol); else if (sort === 'four') tableForFour(shape, ...TERRACE[yard.tones[Math.floor(r('w') * yard.tones.length)]]); else smallTable(shape, r);
       if (!raised || i % 5 !== 3) serve(ctx, it, sort === 'long', raised ? FOUR : SIX);
     }
     for (const [i, [u, v, turn]] of (yard.bikes ?? []).entries()) { // street-details.js draws them with all others
@@ -203,6 +208,19 @@ function smallTable(t, r) {
     for (let i = 0; i < 5; i++) t.box(Math.min(x(-0.19 + i * 0.076), x(-0.122 + i * 0.076)), Math.max(x(-0.19 + i * 0.076), x(-0.122 + i * 0.076)), SEAT - 0.018, SEAT, -0.2, 0.2, wood, 0.88 + 0.2 * r('s' + e + i));
     for (const z of [-0.2, 0.2]) { t.bar([x(-0.2), null, z], [x(0.25), 0.86, z], 0.011, steel); t.bar([x(0.2), null, z], [x(-0.17), SEAT - 0.02, z], 0.011, steel); }
     for (const [y, d] of [[0.64, 0.137], [0.77, 0.203]]) t.box(Math.min(x(d - 0.012), x(d + 0.012)), Math.max(x(d - 0.012), x(d + 0.012)), y, y + 0.075, -0.21, 0.21, wood, 1);
+  }
+}
+
+/** A square table on one leg, an armchair at each side. */
+function tableForFour(t, top, seat) {
+  t.box(-0.4, 0.4, TOP - 0.03, TOP, -0.4, 0.4, top, 1); t.box(-0.03, 0.03, null, TOP - 0.03, -0.03, 0.03, '#2f3233', 1); t.box(-0.22, 0.22, null, 0.04, -0.22, 0.22, '#2f3233', 1);
+  for (const [ax, az] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const part = (a0, a1, y0, y1, d0, d1, bright) => { // a: across the chair, d: away from the table
+      const x = [az * a0 + ax * d0, az * a1 + ax * d1], z = [ax * a0 + az * d0, ax * a1 + az * d1];
+      t.box(Math.min(...x), Math.max(...x), y0, y1, Math.min(...z), Math.max(...z), seat, bright);
+    };
+    part(-0.24, 0.24, SEAT - 0.05, SEAT, 0.46, 0.92, 1); part(-0.26, 0.26, SEAT, 0.86, 0.9, 0.95, 0.9);
+    for (const e of [-1, 1]) { part(e * 0.27 - 0.02, e * 0.27 + 0.02, 0.62, 0.66, 0.5, 0.95, 1); for (const d of [0.5, 0.89]) part(e * 0.27 - 0.02, e * 0.27 + 0.02, null, 0.62, d, d + 0.04, 0.85); }
   }
 }
 
