@@ -4,7 +4,7 @@ Set beside the game in Standard on fd76b57, 24 December 2026; not compared in Ci
 Photo names: [photos.md](photos.md).
 
 ## Hotel The Pier, house 19378, from -1130,-440, 30 m up, facing yaw 145
-Photo [pier-hotel], evening; the photo's direction is not known. Built since (T43): dark glass from edge to edge, wine-red top and west side.
+Photo [pier-hotel], evening; the photo's direction is not known. Built by hand since (T43) after photos by day, in which the panels are dark red: see [uni3.md](uni3.md).
 
 | What | Real | In the game before T43 |
 |---|---|---|

@@ -1,5 +1,5 @@
 // Which things stand on which playground, and where. The map knows only the outline of each; what is on it is invented, always the same, but for those
-// seen on photos: plikta.js, skar-play.js, heden-play.js, hogsbo-play.js, toltorp-school-yard.js, guldheden-play.js, krokslatt-play.js.
+// seen on photos: plikta.js, skar-play.js, heden-play.js, hogsbo-play.js, toltorp-school-yard.js, guldheden-play.js, toltorp-west-play.js, krokslatt-play.js.
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { doorways } from '../features/elbow-room.js';
@@ -11,6 +11,7 @@ import { slattaPlay } from './slatta-damm-play.js';
 import { kalltorpNursery, kalltorpPlay } from './kalltorp-play.js';
 import { hedenPlay, hedenYard, isHeden } from './heden-play.js';
 import { toltorpYard } from './toltorp-school-yard.js';
+import { toltorpWestPlay } from './toltorp-west-play.js';
 import { guldhedenPlay, guldhedenYard } from './guldheden-play.js';
 import { krokslattPlay } from './krokslatt-play.js';
 import { fenceRound, fenceBars } from './preschool.js';
@@ -30,6 +31,9 @@ const TRIES = 60, BESIDE = 30; // so many of them close to the first thing, wher
 
 /** Generator: pauses often. Returns [{ x, z, r, things: [{ sort, x, y, z, rot, luck, paint }], edge, soft, fence }], r being how far they reach. */
 export function* placePlay(ctx, landuse) {
+  // Seen on photos; some stand where the map has no playground. One that it has, or a kindergarten, with one of these things in it gets nothing invented, nor
+  // timbers round the map's outline, which the photo's differs from. A kindergarten's fence stays.
+  const seen = [...skarPlay(ctx), ...hogsboPlay(ctx), ...slattaPlay(ctx), ...kalltorpPlay(ctx), ...toltorpYard(ctx), ...guldhedenPlay(ctx), toltorpWestPlay(ctx), ...krokslattPlay(ctx)], known = seen.flatMap((p) => p.things);
   const places = [], taken = new Grid(8), inDoorway = yield* doorways(ctx); // of the kindergarten
   // Playgrounds first: many a kindergarten has one of them in its yard.
   const areas = landuse.filter((a) => a.c === 'playground').concat(landuse.filter((a) => a.c === 'kindergarten'));
@@ -49,7 +53,7 @@ export function* placePlay(ctx, landuse) {
     if (a.c === 'playground' && isPlikta(inside)) { places.push(plikta(ctx)); continue; }
     if (a.c === 'playground' && isHeden(inside)) { places.push(hedenPlay(ctx)); continue; }
     const seed = [Math.round(minx), Math.round(maxz)], kit = KITS.find(([most]) => (a.c === 'playground' ? m2 : m2 / 5) < most)[1];
-    const paint = Math.floor(hash(...seed, 1) * 0.999 * PAINTS.length), turn = longestSide(rings[0]), given = nurseryThings(ctx, inside) ?? kalltorpNursery(ctx, inside) ?? hedenYard(ctx, inside) ?? yardThings(ctx, inside) ?? guldhedenYard(ctx, inside), things = given ?? [];
+    const paint = Math.floor(hash(...seed, 1) * 0.999 * PAINTS.length), turn = longestSide(rings[0]), given = nurseryThings(ctx, inside) ?? kalltorpNursery(ctx, inside) ?? hedenYard(ctx, inside) ?? yardThings(ctx, inside) ?? guldhedenYard(ctx, inside) ?? (known.some((t) => inside(t.x, t.z)) ? [] : null), things = given ?? [];
     const fence = fences.get(a), posts = fence ? fenceBars(fence) : [], soft = (x, z) => !sandy(x, z);
     for (const [i, sort] of given ? [] : kit.entries()) {
       yield;
@@ -78,7 +82,7 @@ export function* placePlay(ctx, landuse) {
     const all = [...things, ...posts], x = all.reduce((s, t) => s + t.x, 0) / all.length, z = all.reduce((s, t) => s + t.z, 0) / all.length;
     places.push({ x, z, r: Math.max(...all.map((t) => Math.hypot(t.x - x, t.z - z))) + 4, things, edge, soft: bed, fence, posts });
   }
-  places.push(...skarPlay(ctx), ...hogsboPlay(ctx), ...slattaPlay(ctx), ...kalltorpPlay(ctx), ...toltorpYard(ctx), ...guldhedenPlay(ctx), ...krokslattPlay(ctx));
+  places.push(...seen);
   return places;
 }
 

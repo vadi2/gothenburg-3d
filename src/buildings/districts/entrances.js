@@ -44,11 +44,11 @@ const BY_HAND = [
   [-491.5, 2585.4], [-576.6, 2770.5], [-769.3, 2415.7], [-352.1, 2545.5], // Sahlgrenska: the first by the canopy towards the street, the others where the game had them, now on the ground
 ];
 
-// Mapped doors in walls too low for one on the ground (mapped-doors.js): those two houses in Krokslätt keep the door the game gives them.
-const TOO_LOW = [[1212.7, 2180.1], [1012.1, 2755], [1028, 2750.3]];
+// Mapped doors the game can't have: in a wall too low for one on the ground (mapped-doors.js), and on an inner corner, where it would get one on either wall.
+const TOO_LOW = [[1212.7, 2180.1]], CORNER = [[1012.1, 2755]];
 // Mapped doors on a wall that a model stands before: landmarks/linsen.js has this one, 2 m further out.
 const MODELLED = [[705.2, 2114.7]];
-const DROPPED = [...TOO_LOW, ...MODELLED];
+const DROPPED = [...TOO_LOW, ...CORNER, ...MODELLED];
 
 export const LOOKS = {};
 export function settle(buildings) {
