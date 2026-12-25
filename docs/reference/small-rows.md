@@ -23,3 +23,10 @@ Code: `src/buildings/districts/small-rows.js`; the rows are cut into homes by `p
 - Porches, glazed rooms and lean-tos of 2 to 3 m along the rows, also where the map has them in the outline: they tore the eaves. The largest is a glazed
   room of 37 m² at (-3822, 478). Solar panels too.
 - Each chimney stands anywhere along its home's ridge, not at one side as in the photo.
+
+## Köpingsgatan (-3257 to -3142, 1180 to 1208; x east, y north)
+Six double houses in a bow along the street, a garden each to the south. One chimney in the middle of each roof, tiles in grey, one roof orange and one grey-brown, one of the low parts red:
+seen in the photos of 2023 and 2025. The map drew three of the houses and the low parts beside them as one outline; `pipeline/blocks/kopingsgatan.py` cuts it. Two floors: the eaves of the base map lie at 5.9 to 6.2 m.
+Assumed: doors, windows, white plaster and the height of the low parts, as above. Missing: the low parts between the three eastern houses, which the map does not have.
+
+The clubhouse at (-2739, 1354) has a roof of dark grey sheet; its colour had been read off the half that shone in the sun.
