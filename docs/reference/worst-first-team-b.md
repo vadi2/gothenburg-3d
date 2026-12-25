@@ -21,15 +21,15 @@ Numbers such as 53-2 stay with their row.
 
 **Whose row it is.** Since 25 December the ground is split among 24 sessions, and a row belongs to the session whose ground it lies on. Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
 - **T51:** 51-16, 51-19, 51-21 · **T59:** 51-2, 51-10, 59-2 to 59-8
-- **T52:** 52-18, 52-24 to 52-29 · **T60:** 60-2, 60-4 to 60-6 · **T61:** 61-1, 61-2, 61-5, 61-7, 61-10, 61-11, 61-16
-- **T53:** 53-23 to 53-32 · **T65:** 53-11, 65-8, 65-11 · **T62:** 62-1, 62-2, 62-9 · **T63:** 63-1, 63-2, 63-4 to 63-12
+- **T52:** 52-18, 52-24 to 52-29 · **T60:** 60-2, 60-4 to 60-6 · **T61:** 61-2
+- **T53:** 53-23 to 53-32 · **T65:** 53-11, 65-1, 65-2, 65-5 to 65-8, 65-10, 65-11 · **T62:** 62-1, 62-2, 62-9 · **T63:** 63-1, 63-2, 63-4 to 63-12
 - **T54:** 54-8, 54-20, 54-23 to 54-27, 54-29 to 54-34 · **T64:** 64-2, 64-5 to 64-7, 64-9 to 64-14
 - **T55:** 55-14 to 55-20 · **T66:** 55-9, 66-1 to 66-5, 66-7, 66-8
 - **T56:** 56-23, 56-24, in 67-7 the villas from x 4500 east · **T67:** 56-7, 56-16, 56-20, 67-6, 67-11 · **T68:** 68-4, 68-12, 56-3, 56-21, 56-22; T67's is the asphalt yard in 68-6
 - **T57:** 57-5, 57-14, 57-19 to 57-22 · **T69:** 69-1 to 69-7 · **T70:** 70-2, 70-3, 70-5, 70-7, 70-9, 70-10
 - **T72:** 72-1, 72-5 to 72-8, 72-11, 72-13 to 72-17, 72-18 · **T73:** 73-3 to 73-9, 73-12 to 73-14 · **T74:** 74-2 to 74-7
 
-## The eight to start with
+## The seven to start with
 
 1. (68-1 has its dormers now; T58 fills this place)
 2. **73-4** and 73-6 to 73-8: the north of Slätta Damm, still boxes, x -2700 to -1400, z -2700 to -2545 (T73)
@@ -38,7 +38,6 @@ Numbers such as 53-2 stay with their row.
 5. **53-23** Two parking decks in Krokslätt drawn as closed houses, 2085,2415 and 2195,2660 (T53)
 6. **57-22** and 70-9: the last boxes round Grimmered, x -4000 to -3690, z 4480 to 4640 (T57), and -4180,3000 (T70)
 7. **54-26** The homes with terraces in steps, 2085,3335 to 2155,3480 (T54)
-8. **61-10** The hospital's garden under a roof, -190,2965 (T61)
 
 ## Everywhere in Team B's districts
 
@@ -184,7 +183,7 @@ Places and outlines are right here, and most colours of tiled roofs. What is mis
 | 56-7 | Student housing at Rosendal (Studiegången), 4180 to 4310, -810 to -480 | Since #1215 one connected chain in the right place, flat dark roofs, yellow-orange walls. The balconies are ordinary boxes, no posts and no glazed gables; a broad bright orange strip lies on several roofs (4250,-660; 4223,-760; 4225,-712); the courts are lawn with a few trees and hedges. | Posts standing free in front, grey access galleries on some, tall glazed gables between the houses. On the roofs only a thin reddish line of roof lights. In the courts paths, paving, sheds, more trees and a playground (4320,-500). | A seen, B3 p. 18 (photo and written) | 4320,-470, 25 m up, yaw 0 |
 | 67-6 | 3975,-1915, one spot | Since T67's yards all of it but a sliver of white wall that sticks through the roof near 4025,-1897. | Whole roofs. | A seen | from above |
 | 67-7 | The villas at 4505 to 4570, -960 to -840 (T56's) | One hipped roof in one colour over house and garage. | The house under a gabled orange or red roof; the garage and the link beside it lower and dark grey. | A seen | from above |
-| 67-11 | Single roof: 4110,-955 | Dark grey since T67, with six large gables, the southern two in red brick. | More and smaller gables, only its southern end red. | A seen | from above |
+| 67-11 | Single roof: 4110,-955 | Dark grey since T67, with six large gables, only its southern end red. | The gables a little smaller, each with a boxed dormer beside it on the street side. | A seen | from above |
 | 56-3 | The square blocks' courtyards, 3500 to 3750, -1180 to -980 | Mostly lawn with small paths. About a quarter of the yard at 3695,-1158 is still grey, with patches at 3520,-1090; the one at 3610,-1015 is a bare lawn. None to two trees in each. | Green yards with trees, shrubs, beds, sheds and small paths. | A seen, B1 p. 74 | above |
 
 ## T57: Högsbotorp, Högsbohöjd, Grimmered
@@ -204,13 +203,7 @@ Compared in `12a0ba5d`, tile by tile. Outlines and the colour of the tiles are r
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 61-1 | The long row by the motorway, -1156,2917 | Since #1493 one roof of grey sheet, but every home still has a low gable of its own, so the eaves run in waves. Lawn in front. | One smooth roof of dark grey sheet from end to end, with a low step in the middle and a few vents. On the garden side every home has a small walled terrace. | A seen | -1130,2960, 25 m up, yaw 300 |
-| 61-5 | The hospital's goods yard, -150,2980, and the car park beside it, -95,2965 | Lawn with a patch of old paving; round the car park a loop of road through lawn. (The parking house beside it, -24,3045, is right since #1493.) | Concrete from wall to wall, lorries at the ramp. The car park is all asphalt, in one with the yard and the street: three rows, about 40 cars, narrow strips of shrubs between. | A seen | from above |
-| 61-10 | The hospital's garden between two wings, -190,2965 | A house of one to two floors with one bare brown-grey sheet roof of some 1,400 m², from wing to wing. | A garden: paths, round beds with trees, small boxes that may be roof lights, a white tent or dome at -188,2967. A rim and a drop to the street in the north, so it seems to lie on a roof. Only the strip in the north, about 22 by 10 m, is a bare flat roof. | A and A21 seen; what is under the garden is not known | -200,2925, 22 m up, yaw 180 |
-| 61-11 | The low house along the goods yard, -110,3010 | Since #1493 one flat dark grey roof with a rim, at one height, over yellow brick. Lawn and shrubs in front. | Three parts, the middle one higher; plant at the eastern end. The concrete yard goes up to the wall. | A and A21 seen; walls not known | -105,2965, 20 m up, yaw 200 |
-| 61-7 | The dark-roofed houses at -1409,3965 | One long house with one wing, which is right; lawn all round. | Two thin walls or fences east of the house close two green courts. North of the wing a yard of bare gravel with timber frames, west of the house a gravel yard with cars. | A seen | -1420,4030, 30 m up, yaw 0 |
-| 61-16 | The works yard behind the sports halls, -1725,3460, between the grey house and the white tents | Lawn with one narrow lane. | Gravel from the lane to the wood, stacked goods, vans, a skip or two. | A seen | from above |
-| 61-2 | Single roofs: -1181,3415; -1569,3554 | Pale grey; violet-blue and flat. | -1181,3415: dark brown gabled tiles over white walls, a flat white part in the south, a low wing at either end. -1569,3554: dark grey, gables crossing. | A seen | from above |
+| 61-2 | Single roof: -1569,3554 | Nearly black tiles, one ridge from north to south. | Dark grey, gables crossing, pale flat parts in the south-east. | A seen | from above |
 
 ## T62: Toltorp west of x 1000, and T63: Toltorp and Mölndal east of it
 
@@ -240,7 +233,7 @@ Compared in `12a0ba5d`, tile by tile. The villas and the square blocks are right
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
 | 68-4 | The filling station, 3485,-1798 | Asphalt, empty. | About 35 white vans and a dozen cars parked along the edges. | A seen | 3480,-1740, 25 m up, yaw 350 |
-| 68-6 | The yard of the school, 3920,-930 (T67) | The yard is asphalt with one ring of stones. | Painted games and a half round of grass with steps at 3920,-945. | A seen | 3890,-830, 30 m up, yaw 0 |
+| 68-6 | The yard of the school, 3920,-930 (T67) | Asphalt with painted games and a half round of grass, since T67. | The steps along the straight side of the grass, 3920,-945. | A seen | 3890,-830, 30 m up, yaw 0 |
 | 68-12 | The new estate, x 3470 to 3580, z -1640 to -1400 | Many roofs as red planks, also the hall at 3540,-1430; about five already olive-brown. Lawn between the houses, crossed by a pale path. | Sedum without joints: brown to green in A, rust-red in A21, so perhaps by season. The yards are planted beds, terraces and gravel with little lawn. The blue-grey sheet along the edges, the dormers and the path are right. | A and A21 seen | 3440,-1540, 25 m up, yaw 70; and from above |
 
 ## T69: Grimmered north of z 3650
