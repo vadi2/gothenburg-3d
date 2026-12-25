@@ -56,8 +56,8 @@ const facing = (s, u, v, r, y0, y1, k) => s.quad([u, v + r, y0], [u, v - r, y0],
 
 /** The west block, seen from the street: its long wall clad in dark red corrugated sheet, a low copper roof with a hooded lantern, a curved gable at each end. From a photo of the street. */
 function westBlock(s) {
-  const EAVES = WEST, wall = 49.86, D = (r, y) => [square(55, 9.2, r), y];
-  s.box(wall, 50.05, 0.4, 19.4, 5.6, EAVES, CORRUGATED);
+  const EAVES = WEST, wall = 49.8, D = (r, y) => [square(55, 9.2, r), y];
+  s.box(wall, 50.05, 0.4, 19.4, 5.6, EAVES - 0.1, CORRUGATED);
   for (let v = 0.55; v < 19.4; v += 0.36) facing(s, wall - 0.03, v, 0.07, 5.7, EAVES - 0.1, CORRUGATED_DARK);
   for (const y of [7.8, 11]) for (const v of [18.2, 11.1, 5.2, 1.5]) {
     const shutter = y === 7.8 && v === 11.1; // one window is a closed shutter
@@ -65,6 +65,7 @@ function westBlock(s) {
     facing(s, wall - 0.07, v, 0.74, y + 0.04, y + 1.12, PANE); facing(s, wall - 0.09, v, 0.04, y + 0.04, y + 1.12, GREEN);
   }
   pitched(s, [-1, 19.6, 50, 59.7], 54.85, EAVES, EAVES + 1.5, { k: COPPER, seam: PATINA, wall: RED, step: 1.2, over: 0.3, turn: true });
+  s.box(50, 59.7, 19.3, 19.6, EAVES - 0.45, EAVES, RED); // under the north gable, where the wall slants back
   // Lantern in two steps under a hood that curves up to a point.
   s.box(52.3, 57.7, 6.5, 11.9, EAVES, 17.7, COPPER); s.cap(square(55, 9.2, 3.15), 17.7, PATINA, true); s.loft([D(3.15, 17.7), D(3.2, 17.95), D(2.45, 18.4), D(2.35, 19.2), D(2.6, 19.35), D(2.1, 19.9), D(1.6, 20.5), D(1.2, 21), D(0.7, 21.4), D(0.12, 22)], COPPER, COPPER);
   for (const [y, r, h, k] of [[16.2, 2.7, 0.7, PANE], [18.5, 2.42, 0.55, MAROON]]) for (const d of [-1.6, 0, 1.6]) {
