@@ -661,7 +661,7 @@ YARDS |= {
     "Annedalsskolan, yard in the west": [[(-350, 1451), (-331, 1462), (-331, 1478), (-340, 1486), (-360, 1520), (-377, 1513), (-379, 1500), (-378, 1486), (-393, 1493), (-392, 1490), (-376, 1481), (-363, 1473), (-357, 1466)]],
 }
 # Paths to the doors of blocks, and drives to garages: [width in m, points of the middle]. OpenStreetMap's paths; the last metres to a door or a gate are a guess (T62)
-WALKS = {place: json.loads(pathlib.Path(__file__).with_name(f"{file}-yards.json").read_text())["paths"] for place, file in (("Bosgården", "bosgarden"), ("Bifrost", "bifrost"))}
+WALKS = [way for name in ("bosgarden", "bifrost") for way in json.loads(pathlib.Path(__file__).with_name(f"{name}-yards.json").read_text())["paths"]]
 # The same, for yards of gravel: they go to public/data/landuse.json
 GRAVEL = {
     # The stores under the old quarry on Gruvgatan, and the yard of the house by Lille-Jons damm (T62)
@@ -767,7 +767,7 @@ def main(out):
     read = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
     asphalt, gravel = ({name: outline(rings) for name, rings in yards.items()} for yards in (YARDS, GRAVEL))
     cleared = {mark: {name: outline([frayed(ring) for ring in rings]) for name, (m, rings) in CLEARED.items() if m == mark} for mark in (4, 5)}
-    walks = {place: unary_union([LineString([(x, -z) for x, z in points]).buffer(wide / 2, cap_style="flat", join_style="mitre", mitre_limit=2) for wide, points in ways]) for place, ways in WALKS.items()}
+    walks = {"Bosgården and Bifrost": unary_union([LineString([(x, -z) for x, z in points]).buffer(wide / 2, cap_style="flat", join_style="mitre", mitre_limit=2) for wide, points in WALKS])}
     ours, loose = (unary_union(list(yards.values())).buffer(0.5) for yards in ({**asphalt, **walks}, gravel))
     plots = unary_union([g for of in cleared.values() for g in of.values()]).buffer(0.5)
     near = lambda shapes: unary_union([g for g in shapes if any(g.intersects(a) for a in (ours, loose, plots))])
