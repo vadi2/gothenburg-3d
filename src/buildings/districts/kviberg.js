@@ -34,7 +34,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kviberg', [
   // The works nearest the city: a dark hall with two rows of roof lights and a pale one along it, whose gates look onto the yard in the south
   [3893.9, -2592.6, flat('#9aa3a6', '#5f6b72', { works: [lights([3851.4, -2585.4], [3932, -2611.4], 14), lights([3853.2, -2578.8], [3934, -2605.2], 14)] })], [3903.8, -2561.7, flat('#c9cdca', '#bcc3c2', { works: [{ at: [3868.6, -2559.4, 3880.8, -2563.5, 3879.8, -2566.6, 3867.6, -2562.5], skin: 'light', walls: 0.8 }] })],
   // The heating plant: offices, the long low part with a planted roof, the boiler houses, and the newer one across the yard
-  [4021.6, -2610.2, { style: MODERN, walls: [GREY], roof: 'flat', felt: '#66727a', cap: '#dfe3e2', board: 0.7, noPlant: 1, works: [box(4009.5, -2608.5, 2, 2, 1, 'steel'), box(4016, -2604, 7, 2.2, 1.6, 'steel')] }],
+  [4021.6, -2610.2, { style: MODERN, walls: [GREY], roof: 'flat', felt: '#66727a', cap: '#dfe3e2', board: 0.7, noPlant: 1, works: [box(4009.8, -2608.6, 2, 2, 1, 'steel'), box(4016, -2604, 7, 2.2, 1.6, 'steel')] }],
   [4047.8, -2590.9, flat(GREY, '#7d7f5c')], [4039.1, -2597.2, plant(GREY, FELT)], [4065, -2614.7, flat(PALE, '#aeb8b9')], [4047.6, -2570.8, plant(DARK, '#46535c')],
   [4068.5, -2561.9, plant('#a7b0b3', '#646e75', { works: [box(4078.5, -2579, 11, 8, 2.4, 'steel'), box(4071, -2592, 2, 4, 1.2, 'white'), box(4074, -2594, 1.4, 1.8, 0.9, 'white'), box(4070, -2581, 2.6, 1.6, 1.2, 'steel')] })],
   ...all(plant('#9ba5a9', '#59636a'), [[4037.3, -2526.9], [4071, -2530.4]]), ...all(plant(PALE, '#aeb5b3'), [[4030.1, -2519.8], [4058.4, -2513.4], [4049, -2511.8], [4065.6, -2514.8]]),
@@ -73,7 +73,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kviberg', [
   ...all({ ...barracks({ pitch: 0.8 }), sheet: undefined, felt: '#b4674b' }, [[3981.2, -3140.6]]), [3989.4, -3102.1, { style: WOOD, walls: ['#9c4b3c'], roof: 'gabled', tiles: 1, felt: '#b4674b', pitch: 0.6 }], [3975.8, -3090.4, { style: WOOD, walls: ['#9c4b3c'], roof: 'gabled', tiles: 1, sheet: '#5a5f60', pitch: 0.35 }],
   [4000.7, -3273.7, flat('#8d8f88', '#6b6144')], [4054.6, -3132.8, { style: MODERN, walls: ['#b98a5a'], roof: 'flat', felt: '#69757c', noPlant: 1 }], [4214.6, -3144.7, { style: MODERN, walls: ['#d5d6d2'], roof: 'flat', felt: '#b9c2c8', noPlant: 1 }],
   [4334.6, -3184.8, { style: MODERN, walls: ['#8f5c4a'], brick: 1, roof: 'flat', felt: '#59656d', noPlant: 1 }], [4341.4, -3253.6, flat('#8f5c4a', '#515a66')],
-  ...all({ style: WOOD, walls: ['#9c4b3c'], roof: 'gabled', tiles: 1, sheet: '#5e5e58', pitch: 0.4, wings: 1 }, [[4368.4, -2880.6], [4379.4, -2894]]),
+  ...['gabled', 'hipped'].map((roof, i) => [...[[4368.4, -2880.6], [4379.4, -2894]][i], { style: WOOD, walls: ['#9c4b3c'], roof, tiles: 1, sheet: '#5e5e58', pitch: 0.4 }]),
 ]);
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
