@@ -7,6 +7,7 @@ import { streetY } from '../core/street-height.js';
 import { ROAD_Y } from './roads.js';
 
 const STREETS = new Set(['tertiary', 'unclassified']); // as in beside_ramps
+const GREEN = new Set(['Majnabbegatan', 'Taubegatan']); // on the ground these have a strip of grass (aerial photo of 2025), as the game shows without this
 const STEP = 1, SHORTEST = 8; // m
 const NARROW = 0.4, WIDE = 2.2; // m between the two halves: with less there is no room, with more it is a verge
 const UNEVEN = 0.15;     // m that the asphalt of the two halves may differ in height, or that it may step
@@ -39,7 +40,7 @@ export default {
     ctx.islandAt = (x, z, y = Infinity) => {
       const q = tops.at(x, z).find((q) => Math.abs((x - q.x) * q.nx + (z - q.z) * q.nz) < q.w / 2 && Math.abs((x - q.x) * q.nz - (z - q.z) * q.nx) <= STEP / 2);
       if (!q) return 0;
-      const top = asphalt(ctx, q.s, x, z) + TOP;
+      const [mine, its] = [q.s, q.other].map((s) => asphalt(ctx, s, x, z)), share = 0.5 + ((x - q.x) * q.nx + (z - q.z) * q.nz) / q.w, top = mine + (its - mine) * share + TOP;
       return y < Infinity && Math.abs(y - top) > 2 ? 0 : Math.max(0, top - ctx.heightAt(x, z, y));
     };
   },
@@ -94,7 +95,7 @@ export function plan(segments, fits = () => true) {
       if (d > 0 && d < apart) { apart = d; other = o; }
     }
     const gap = other ? apart - p.hw - other.hw : 0;
-    if (gap < NARROW || gap > WIDE) return null;
+    if (gap < NARROW || gap > WIDE || (GREEN.has(p.s.n) && !level(p.s))) return null;
     const m = p.hw + gap / 2, q = { s: p.s, other: other.s, x: x + nx * m, z: z + nz * m, nx, nz, w: gap };
     // Whatever crosses or joins here needs the asphalt
     for (const o of near.at(q.x, q.z)) if (o.s !== p.s && o.s !== other.s && level(o.s) === level(p.s) && Math.abs(off(o, q.x, q.z)) < o.hw + (Math.abs(o.ux * p.ux + o.uz * p.uz) > 0.9 ? -0.5 : 0.5)) return null;
@@ -153,7 +154,7 @@ function island(ctx, run) {
     const half = q.w / 2;
     const put = (side, up, nx, ny, face) => {
       const x = q.x + q.nx * half * side, z = q.z + q.nz * half * side;
-      const y = asphalt(ctx, q.s, x, z);
+      const y = asphalt(ctx, side < 0 ? q.s : q.other, x, z); // each side stands on its own half
       pos.push(x, y + (up ? TOP : -0.1), z); nor.push(q.nx * nx, ny, q.nz * nx); lay.push(face ? (up ? 0.1 : 0) : half * (1 + side), i * STEP, face, q.w);
     };
     put(-1, 0, -1, 0, 1); put(-1, 1, -1, 0, 1); put(-1, 1, 0, 1, 0); put(1, 1, 0, 1, 0); put(1, 1, 1, 0, 1); put(1, 0, 1, 0, 1);
