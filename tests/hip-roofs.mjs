@@ -1,5 +1,6 @@
 // Hipped roofs over every outline on the map (src/buildings/hip-roof.js): without a browser, in a few seconds.
 // Usage: node tests/hip-roofs.mjs
+// run-all: 5 s
 import { readFileSync } from 'node:fs';
 import { hipRoof } from '../src/buildings/hip-roof.js';
 import { inside, isConvex, orient, orientedBox, signedArea } from '../src/buildings/shapes.js';
