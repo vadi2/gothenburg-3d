@@ -38,4 +38,4 @@ Dark box dormers: two small ones for every home to the south-west, one wider one
 ## In the game
 Right since the first round: walls, roofs, balconies and ends of the blocks, slabs and point blocks, boards and dormers of the row houses.
 **Guesses:** which of the brick blocks' outer sides to the west carry balconies (seen for one of them, -128,-2385); how far balconies stand out; the colour of the brick, read off photos in sunlight.
-**Still different:** the row houses' porches, sheet on their chimneys, the wide dormer to the north-east; the hall; the church; shops under the slab at 268,-2342; the missing house in the yard and the garage that is gone; patios.
+**Still different:** the row houses' porches, sheet on their chimneys, the wide dormer to the north-east (two small ones stand there); the hall; the church; shops under the slab at 268,-2342; the missing house in the yard and the garage that is gone; patios.

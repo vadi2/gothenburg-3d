@@ -5,12 +5,12 @@ import { LAMELLA, WOOD } from '../styles.js';
 import { nameLooks, settleHouses } from './settle.js';
 
 const WHITE = '#e6e4de', SHADE = '#cfd2d1', SHEET = '#4a5157', SOUTH = [0, -1];
-const NOWHERE = 99; // `balcony` only keeps the doors off the south side: the balconies themselves are in `dress`
-const noDoors = (to) => ({ balcony: { cols: [WHITE], every: 4, from: NOWHERE, to } });
+const NOWHERE = 99; // `balcony` only keeps the doors off the side `to`: the balconies themselves are in `dress`
+const noDoors = (to) => ({ balcony: { cols: [WHITE], from: NOWHERE, to } });
 
 /** Four floors round a yard: pairs of white balconies towards the south and on the outside. [x, z]: the middle of the house. */
 const yard = (x, z) => {
-  const pair = { every: 15.2, n: 2, w: 3.7, gap: 0.1, deep: 1.25, rail: WHITE, field: SHADE, screen: WHITE };
+  const pair = { every: 15.2, n: 2, w: 3.7, gap: 0.1, deep: 1.25, field: SHADE, screen: WHITE };
   return [x, z, { style: LAMELLA, walls: ['#8b5a49'], brick: 1, roof: 'hipped', tiles: 1, pitch: 0.5, eaves: 0.7, soffit: '#dcd8ce', ...noDoors(SOUTH),
     dress: { stacks: [{ ...pair, to: SOUTH }, { ...pair, to: [-1, 0], away: [x, -z] }, { ...pair, to: [1, 0], away: [x, -z] }] } }];
 };
@@ -18,20 +18,20 @@ const yard = (x, z) => {
 const tower = { style: LAMELLA, walls: ['#7c5245'], brick: 1, roof: 'gabled', sheet: SHEET, eaves: 0.35, soffit: WHITE };
 const RED = '#5d1a24';
 /** The end wall of a slab towards the south: balconies at the corner, a white strip with windows, dark red sheet on the other half. */
-const slabEnd = { to: SOUTH, panels: [{ from: 0, upto: 0.27, col: WHITE }, { from: 0.27, upto: 0.5, col: WHITE, win: 1.3 }, { from: 0.5, upto: 1, col: RED }], u: 0.135, w: 2.6, deep: 1.1 };
+const slabEnd = { to: SOUTH, panels: [{ from: 0.29, upto: 0.5, col: WHITE, win: 1.3 }, { from: 0.5, upto: 1, col: RED }], u: 0.15, w: 2.6, deep: 1.1, field: SHADE };
 /** A slab of nine floors, its north end at z `north`: on the west balconies with three corners under roofs of their own, straight ones between them. */
 const toothed = (x, z, wall, north) => {
   const at = (list) => list.map((d) => [wall, -north - d]);
   return [x, z, { ...tower, pitch: 0.4, tip: RED, ...noDoors([-1, 0]), dress: { stacks: [
-    { to: [-1, 0], at: at([3, 9.4, 22.4, 29, 35.3, 48.5, 55.5, 61.1]), w: 3.6, deep: 2, tooth: 1, top: SHEET },
+    { to: [-1, 0], at: at([3, 9.4, 22.4, 29, 35.3, 48.5, 55.5, 61.1]), w: 3.2, deep: 2, tooth: 1, top: SHEET },
     { to: [-1, 0], at: at([16, 42, 69.5]), w: 3, deep: 1.2 }, slabEnd] } }, 0, 0, SHEET, 9];
 };
-/** A point block of nine floors, [e, n] and [w, m] its northern corners: two stacks on a white field in the south gable, one with three corners on each long side. */
+/** A point block of nine floors, `ne` and `nw` its northern corners, [x, z]: two stacks on a white field in the south gable, one with three corners on each long side. */
 const point = (x, z, ne, nw) => {
   const down = ([e, z0]) => [[e - 1.4, -(z0 + 3.8)]];
   return [x, z, { ...tower, pitch: 0.42, tip: WHITE, ...noDoors([-0.33, -0.94]), dress: { stacks: [
-    { to: [-0.33, -0.94], panels: [{ from: 0, upto: 0.22, brick: 1 }, { from: 0.22, upto: 0.78, col: WHITE }, { from: 0.78, upto: 1, brick: 1 }], u: 0.5, n: 2, w: 3.2, gap: 1.2, deep: 1.1, field: SHADE, between: '#59656c' },
-    { to: [0.94, -0.33], at: down(ne), w: 3.6, deep: 1.9, tooth: -1, top: SHEET }, { to: [-0.94, 0.33], at: down(nw), w: 3.6, deep: 1.9, tooth: 1, top: SHEET }] } }, 0, 0, SHEET, 9];
+    { to: [-0.33, -0.94], panels: [{ from: 0, upto: 0.24, brick: 1 }, { from: 0.76, upto: 1, brick: 1 }], u: 0.5, n: 2, w: 3.2, gap: 1.2, deep: 1.1, field: SHADE, between: '#59656c' },
+    { to: [0.94, -0.33], at: down(ne), w: 3.2, deep: 1.9, tooth: -1, top: SHEET }, { to: [-0.94, 0.33], at: down(nw), w: 3.2, deep: 1.9, tooth: 1, top: SHEET }] } }, 0, 0, SHEET, 9];
 };
 const hut = (walls, more) => ({ style: LAMELLA, walls: [walls], brick: 1, plain: 1, roof: 'hipped', pitch: 0.45, ...more });
 
@@ -45,7 +45,7 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
 
 export const LOOKS = {
   ...NAMED,
-  // One floor and an attic: upright dark brown boards, a steep roof that ends at the gables, two box dormers on each slope.
+  // One floor and an attic: upright dark brown boards, a steep roof that ends at the gables, two box dormers for every home on each slope.
   brunnsboRow: { style: WOOD, walls: ['#46322a'], brick: 1, roof: 'gabled', pitch: 0.85, steep: 1, eaves: 0.3, boxes: { col: '#3b3634', every: 6.5, sill: 0.9 } },
 };
 
