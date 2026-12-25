@@ -114,7 +114,7 @@ function beside(r) {
   }
   check('nobody rides into somebody who waits round a corner', near > 0.6, `${near.toFixed(2)} m apart at least, limit 0.6`);
   let tight = Infinity, rows = 0, touching = 0;
-  for (const [mid, half] of [[1, 1.3], [-1, 1.3], [0.6, 1]]) for (const behind of [0.5, 1.5, 3, 5]) for (const gap of [2, 3, 5]) for (const pace of [4.2, 5, 6]) { // a red light where a divided path runs on without a side for people on foot, so that the usual line jumps
+  for (const [mid, half] of [[1, 1.3], [-1, 1.3], [0.6, 1], [1.5, 1.3], [-1.5, 1.3], [2, 1.3], [-2, 1.3]]) for (const behind of [0.5, 1.5, 3, 5]) for (const gap of [2, 3, 5]) for (const pace of [4.2, 5, 6]) { // a red light where a divided path runs on without a side for people on foot, so that the usual line jumps
     const piece = (z0, z1, mid, half, to) => ({ xz: Float32Array.from([0, z0, 0, z1]), cum: Float32Array.from([0, z1 - z0]), len: z1 - z0, own: true, mid, half, base: mid + half / 2, to });
     const on = piece(60, 900, 0, 1.3, []), row = [0, 1, 2].map((i) => Object.assign(newRider(piece(0, 60, mid, half, [on]), 40 - i * gap, () => 0.5), { v: pace, pace: pace + i * 0.5, seed: i }));
     let least = Infinity;
