@@ -15,7 +15,7 @@ thesis of 2022 on Kallebäcks Terrasser with the authors' own photos (odr.chalme
 | | 2570–2696, 2511–2556 | Cream walls; green copper edges on the two eastern ones | Cream brick, copper edge |
 | | 2688–2745, 2630–2711 | Upright fields of orange-red and grey-white panels; the two eastern ones light grey | The same |
 | Ostkupan, students | 2544, 2716 | 14 floors; light grey-white strip of wall | Off-white |
-| Five slabs, three floors | 2771–2919, 2771–2808 | Grey felt, white gable edges | Cream; the walls themselves are hardly seen: a guess |
+| Five slabs, three floors | 2771–2919, 2771–2808 | Low ridges of dark sheet, two halves each (molndal-works.md) | Cream; the walls themselves are hardly seen: a guess |
 | Smörgatan's slabs | 2827–2979, 2930–3126 | Red brick on every gable; roofs grey, green, blue-grey and brown; red balconies on the one with the green roof | The same |
 | Smörgatan's towers, 13 to 16 floors | 2777–2793, 3196–3276 | White, dark green, charcoal, all with gold-coloured balconies, concrete at street level | The same, with balconies of one size; the real ones differ from side to side |
 | Kallebäcks Terrasser, from 2019 | 2600–2806, 2912–3131 | Render, brick, painted concrete, tiles; ground floor in another material; roofs of dark sheet; fronts that change colour along the wall: rose, sage green, ochre, terracotta, charcoal | `hues`: the colour changes about every 17 m. Which colour stands where is only roughly right |

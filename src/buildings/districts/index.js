@@ -117,6 +117,7 @@ import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
 import * as skarLate from './skar-late.js';
 import * as skarShallow from './skar-shallow.js';
+import * as worksRoofs from './works-roofs.js';
 import * as southEdge from './south-edge.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
@@ -232,6 +233,7 @@ const DISTRICTS = [
   overas,
   karralund,
   parkgatan,
+  worksRoofs,
   parkingWest,
   molndal,
   porslinsfabriken,
