@@ -151,7 +151,7 @@ export default {
 
     // The bike asks ctx.blockedAt every frame, so trams simply join the answer as moving colliders.
     const staticBlockedAt = ctx.blockedAt;
-    ctx.blockedAt = (x, z) => staticBlockedAt(x, z) || (ctx.mode === 'ride' && !ctx.placing && carAt(x, z)) || null;
+    ctx.blockedAt = (x, z) => staticBlockedAt(x, z) || (ctx.mode === 'ride' && !ctx.placing && carAt(x, z, 0, ctx.player.position.y)) || null;
 
     ctx.trams = { list: trams, at: carAt, onBell(fn) { bellFns.push(fn); }, network: net };
     ctx.stats.trams = trams.length;
@@ -351,7 +351,7 @@ export default {
 
     /** Never leave the bike inside a tram (tail swing, landing on one): slide it out sideways. */
     function pushBikeOut() {
-      const p = ctx.player.position, c = carAt(p.x, p.z, 0.5);
+      const p = ctx.player.position, c = carAt(p.x, p.z, 0.5, p.y);
       if (!c) return;
       const rx = p.x - c.x, rz = p.z - c.z;
       const side = rx * c.dz - rz * c.dx, along = rx * c.dx + rz * c.dz;
@@ -364,11 +364,12 @@ export default {
       if (best) { p.x = best[0]; p.z = best[1]; p.y = ctx.heightAt(p.x, p.z, p.y); }
     }
 
-    function carAt(x, z, pad = 0) {
+    /** y: how high the one who asks is, for the rider, who may be in the tunnel or on the hill above it. Without it a car counts until all of it is in the tunnel. */
+    function carAt(x, z, pad = 0, y = null) {
       for (const t of trams) {
         if (Math.abs(t.x - x) > LENGTH || Math.abs(t.z - z) > LENGTH) continue;
         for (const c of t.cars) {
-          if (!c.visible || c.under && Math.abs(ctx.player.position.y - c.y) > 3) continue; // in the tunnel or halfway, and the rider on the hill above
+          if (!c.visible || (y === null ? c.depth > 3 : c.under && Math.abs(y - c.y) > 3)) continue;
           const rx = x - c.x, rz = z - c.z;
           if (Math.abs(rx * c.dx + rz * c.dz) < HALF_L + pad && Math.abs(rx * c.dz - rz * c.dx) < HALF_W + pad) return c;
         }
