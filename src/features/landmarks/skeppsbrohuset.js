@@ -59,7 +59,7 @@ function skeppsbrohuset(p, f, drop, ground) {
   };
   const rail = (e, y, h, step) => { const n = Math.max(1, Math.round(e.len / step)); panel(e, 0, e.len, y + h - 0.05, y + h, RAIL, 0.02, g); panel({ ...e, n: [-e.n[0], -e.n[1]] }, 0, e.len, y + h - 0.05, y + h, RAIL, 0.02, g); for (let i = 0; i < n; i++) post(e, (e.len * i) / n, y, y + h, 0.05, 0.05, RAIL, g); };
   const slab = (e, t0, t1, d0, d1, y0, y1, hex) => p.prism([on(e, t0, d0), on(e, t1, d0), on(e, t1, d1), on(e, t0, d1)], y0, y1, hex, hex);
-  const DEEP = 0.22, foot = (e, how = Math.min) => how(ground(...on(e, 0, 0.5)), ground(...on(e, e.len, 0.5)));
+  const DEEP = 0.22, foot = (e) => Math.min(ground(...on(e, 0, 0.5)), ground(...on(e, e.len, 0.5)));
   /** The courtyard's walls: pale bands and dark windows between them. */
   const yard = (inner, ring, i, side, first, pitch, rows) => {
     const e = edges(inner)[i], hex = side === 'white' ? WHITE : GREY, n = Math.max(1, Math.round(e.len / 2.6));
@@ -79,20 +79,21 @@ function skeppsbrohuset(p, f, drop, ground) {
       const e = E[i];
       if (side === 'party') return;
       if (!outside(side)) { yard(core, ring, i, side, FIRST, H, 5); return; }
-      const base = foot(e) + 0.3, m0 = side === 'street' ? 1.1 : 0, m1 = side === 'square' || side === 'street' ? 1.1 : 0, n = Math.round((e.len - m0 - m1) / 1.33), w = (e.len - m0 - m1) / n;
+      const base = (side === 'round' && i < BEND - 1 ? Math.min(foot(e), foot(E[i % 2 ? i - 1 : i + 1])) : foot(e)) + 0.3, m0 = side === 'street' ? 1.1 : 0, m1 = side === 'square' || side === 'street' ? 1.1 : 0, n = Math.round((e.len - m0 - m1) / 1.33), w = (e.len - m0 - m1) / n;
       // Ground floor: wide panes between piers of the same stone.
       belt(core, ring, i, -drop, base, STONE); belt(core, ring, i, HEAD, FIRST, STONE);
       const bays = side === 'round' ? 1 : Math.round(e.len / 4.7), bw = e.len / bays;
       for (let k = 0; k < bays; k++) { glass(e, k * bw, (k + 1) * bw, base, HEAD, SHOP, 0.9); panel(e, k * bw, (k + 1) * bw, HEAD - 0.12, HEAD, DARK, 0.04, g); if (side !== 'round') post(e, (k + 0.5) * bw, base, HEAD, 0.06, 0.06, DARK, g); }
       for (let k = 0; k <= bays; k++) if (side !== 'round' || (i + k) % 2 === 0) post(e, Math.min(e.len - 0.45, Math.max(0.45, k * bw)), base, HEAD, 0.9, DEEP + 0.004, STONE);
-      if (side !== 'street') for (let k = 0; k < bays; k++) if (side === 'round' || k < bays - 4) post(e, (k + 0.5) * bw, HEAD - 0.05, HEAD + 0.14, side === 'round' ? bw : bw - 1, 0.62, RAIL, g); // rolled-up awnings
+      if (side === 'square') post(e, e.len, base, HEAD, 2 * DEEP, DEEP, STONE);
+      if (side !== 'street') for (let k = 0; k < bays; k++) if (side === 'round' ? i !== 5 : k < bays - 4) post(e, (k + 0.5) * bw, HEAD - 0.05, HEAD + 0.14, side === 'round' ? bw : bw - 1, 0.62, RAIL, g); // rolled-up awnings
       // Five bands of windows; between the panes plum-coloured sheet, grey-brown in the two upper ones.
       for (let k = 0; k < 5; k++) {
         const y = FIRST + k * H, top = y + WIN, pier = k < 3 ? PLUM : TAUPE, wide = k === 0 && side === 'round' && i < 6;
         if (m0) post(e, m0 / 2, y, top, m0, DEEP, STONE);
-        if (m1) post(e, e.len - m1 / 2, y, top, m1, DEEP, STONE);
+        if (m1) { const past = side === 'square' ? DEEP : 0; post(e, e.len - (m1 - past) / 2, y, top, m1 + past, DEEP, STONE); }
         if (wide) { glass(e, 0, e.len, y, top, PANE, 0.5); post(e, e.len, y, top, 0.12, 0.1, BROWN, g); } else for (let j = 0; j < n; j++) {
-          glass(e, m0 + j * w + 0.2, m0 + (j + 1) * w - 0.2, y, top, PANE, 0.4);
+          glass(e, m0 + j * w, m0 + (j + 1) * w, y, top, PANE, 0.4);
           panel(e, m0 + j * w - 0.2, m0 + j * w + 0.2, y, top, pier, 0.08);
           for (const s of [-1, 1]) panel(e, m0 + j * w + s * 0.24 - 0.04, m0 + j * w + s * 0.24 + 0.04, y, top, BROWN, 0.1, g);
         }
@@ -104,7 +105,7 @@ function skeppsbrohuset(p, f, drop, ground) {
     });
     // The top floor stands back behind a terrace, under a roof as wide as the house.
     const back = inset(ring, sides, (s) => (outside(s) ? 2.6 : 0.1)), front = edges(inset(ring, sides, (s) => (outside(s) ? 0.2 : 0))), stand = edges(inset(ring, sides, (s) => (outside(s) ? 0.6 : 0)));
-    p.prism(inset(ring, sides, () => 0.02), LINE - 0.1, LINE, STONE, SLATE);
+    p.prism(core, LINE - 0.1, LINE, STONE, SLATE);
     edges(back).forEach((e, i) => {
       if (!outside(sides[i])) { panel(e, 0, e.len, LINE, TOP - 0.9, sides[i] === 'white' ? WHITE : GREY); return; }
       panel(e, 0, e.len, LINE, TOP - 0.9, WOOD);
@@ -118,7 +119,7 @@ function skeppsbrohuset(p, f, drop, ground) {
       }
     });
     p.prism(inset(ring, sides, () => 0.02), TOP - 0.9, TOP, FASCIA, SLATE);
-    { const under = inset(ring, sides, (s) => (outside(s) ? 0.25 : 0.1)); p.prism(under, TOP - 0.98, TOP - 0.9, SOFFIT, SOFFIT); }
+    { const under = inset(ring, sides, (s) => (outside(s) ? 0.25 : 0.15)); p.prism(under, TOP - 0.98, TOP - 0.9, SOFFIT, SOFFIT); }
     // The highest storey: glass towards the river under a cream sunshade, dark sheet with small windows along Stora Badhusgatan.
     const high = inset(ring, sides, (s) => (s === 'round' || s === 'square' ? 3.2 : s === 'street' ? 6 : 0.1)), U = edges(high);
     sides.forEach((side, i) => {
@@ -141,9 +142,9 @@ function skeppsbrohuset(p, f, drop, ground) {
     const e = edges(ring)[BEND], mid = e.len - 12, y0 = HEAD + 0.25;
     post(e, mid, y0, y0 + 0.55, 15, 3.4, SEAM); panel(e, mid - 7.5, mid + 7.5, y0, y0 + 0.08, BRASS, 3.41, g);
     for (const u of [-6, -2, 2, 6]) { const [a, b] = on(e, mid + u, 0.05), [c, d] = on(e, mid + u, 3.1); p.limb([a, y0 + 2.6, b], [c, y0 + 0.5, d], 0.035, 0.035, BROWN, 5); }
-    const sill = foot(e, Math.max) + 0.02, way = (q, t, w) => { post(q, t, sill - 1, HEAD - 0.05, w + 0.5, DEEP + 0.12, STONE); panel(q, t - w / 2, t + w / 2, sill, HEAD - 0.25, BRASS, DEEP + 0.14); const n = w > 1.5 ? 4 : 1; for (let k = 0; k < n; k++) panel(q, t - w / 2 + (w * k) / n + 0.09, t - w / 2 + (w * (k + 1)) / n - 0.09, sill + 0.12, HEAD - 0.35, SHOP[1], DEEP + 0.16); };
+    const way = (q, t, w) => { const sill = ground(...on(q, t, 0.6)) + 0.04; post(q, t, sill - 1, HEAD - 0.05, w + 0.5, DEEP + 0.12, STONE); panel(q, t - w / 2, t + w / 2, sill, HEAD - 0.25, BRASS, DEEP + 0.14); const n = w > 1.5 ? 4 : 1; for (let k = 0; k < n; k++) panel(q, t - w / 2 + (w * k) / n + 0.09, t - w / 2 + (w * (k + 1)) / n - 0.09, sill + 0.12, HEAD - 0.35, SHOP[1], DEEP + 0.16); };
     way(E[BEND], mid + 0.6, 3.4);
-    way(E[5], E[5].len / 2, 1.1); post(E[5], E[5].len / 2, HEAD, HEAD + 0.45, 3, 1.3, SEAM);
+    way(E[5], E[5].len / 2, 1.1); post(E[5], E[5].len / 2, HEAD + 0.02, HEAD + 0.47, 3, 1.3, SEAM);
   }
 
   // ---- the office
@@ -159,6 +160,8 @@ function skeppsbrohuset(p, f, drop, ground) {
       belt(core, ring, i, -drop, base, GREY); belt(core, inset(ring, sides, () => -0.45), i, 3, 3.32, LEDGE); belt(core, ring, i, 3.32, FIRST, COPPER);
       const halves = e.len > 6 ? 2 : 1;
       for (let j = 0; j < n * halves; j++) { glass(e, (j * w) / halves, ((j + 1) * w) / halves, base, 3, SHOP, 0.7); post(e, (j * w) / halves, base, 3, j % 2 ? 0.08 : 0.3, 0.12, j % 2 ? DARK : COPPER); }
+      const corner = i === 0 || i === 1 || i === 3, round = (y0, y1) => { if (corner) post(e, e.len, y0, y1, 2 * DEEP, DEEP - 0.02, COPPER); }; // closes the corner past the recessed panes
+      round(base, 3);
       for (let k = 0; k < 6; k++) {
         const y = FIRST + k * H, top = y + WIN;
         for (let j = 0; j < n; j++) {
@@ -172,21 +175,23 @@ function skeppsbrohuset(p, f, drop, ground) {
         }
         for (let j = 0; j <= n; j++) post(e, Math.min(e.len - 0.13, Math.max(0.13, j * w)), y, top, 0.26, DEEP - 0.02, COPPER);
         belt(core, ring, i, top, k === 5 ? LINE : y + H, COPPER);
+        round(y, top);
         const s1 = k === 5 ? LINE : y + H;
         for (let j = 1; j < n; j++) panel(e, j * w - 0.012, j * w + 0.012, top, s1, SEAM, DEEP + 0.012, g); // joints between the sheets
       }
     });
     // Where the two houses meet, a strip of brown sheet from the ground up.
     for (const [q, i] of [[E[0], 0], [E[4], 1]]) post(q, i ? q.len : 0, -drop, LINE + 0.1, 0.5, DEEP + 0.06, SEAM);
-    p.prism(inset(ring, sides, () => 0.02), LINE - 0.1, LINE, COPPER, SLATE);
-    const back = edges(inset(ring, sides, (s) => (s === 'quay' ? 1.7 : 0.1))), front = edges(inset(ring, sides, (s) => (s === 'quay' ? 0.15 : 0)));
+    post(E[8], E[8].len, -drop, LINE, 0.5, DEEP + 0.03, WHITE); // and in the courtyard
+    p.prism(core, LINE - 0.1, LINE, COPPER, SLATE);
+    const back = edges(inset(ring, sides, (s) => (s === 'quay' ? 1.7 : s === 'party' ? 0 : 0.1))), front = edges(inset(ring, sides, (s) => (s === 'quay' ? 0.15 : 0)));
     back.forEach((e, i) => {
       if (sides[i] !== 'quay') { panel(e, 0, e.len, LINE, TOP - 0.4, sides[i] === 'white' ? WHITE : GREY); return; }
       const n = Math.max(1, Math.round(e.len / 2.45)), w = e.len / n;
       for (let j = 0; j < n; j++) { glass(e, j * w, (j + 1) * w, LINE, TOP - 0.4, PANE, 0.45); post(e, j * w, LINE, TOP - 0.4, j % 2 ? 0.1 : 0.7, 0.06, j % 2 ? DARK : TAUPE); }
       rail(front[i], LINE, 0.75, 2.45);
     });
-    const brim = inset(ring, sides, (s) => (s === 'quay' ? 0.35 : 0.02));
+    const brim = inset(ring, sides, (s) => (s === 'quay' ? 0.35 : s === 'party' ? 0 : 0.02));
     p.prism(brim, TOP - 0.4, TOP, EDGE, FELT);
     // On the roof: solar panels along the edges, ducts and a glazed hatch.
     const R = edges(brim);
