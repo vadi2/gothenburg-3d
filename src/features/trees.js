@@ -12,7 +12,7 @@
 //    shader collapses the two an instance is not; the far geometry is one 26-triangle shape that morphs into each
 //    species. Trees are stored per tile, and only tiles in view are copied into the instance buffers.
 import { distSqToSegment, rng } from '../core/geo.js';
-import { roadWidth } from '../core/road-width.js';
+import { dividedPath, roadWidth } from '../core/road-width.js';
 import { overGround } from '../core/sun-shadow.js';
 import { CLEAR } from '../core/tall-fog.js';
 import { groundSink } from '../core/terrain-mesh.js';
@@ -36,7 +36,11 @@ const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]]
 // Trees in rows that are kept alike: size, m below the ground, width, forked or not. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter.
 const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false] };
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
+const BAYS = 8;          // m from the middle of a car park's lane to the back of its bays (parked.js)
+const BUSH_REACH = 4.4;  // m from the stem of a thicket's bush of size 1 to the tips of its crown
+const CLIPPED = 'Linnégatan'; // the street with the clipped rows, as in pipeline/build_trees.py
 const KERB = 0.9;        // m from the carriageway to the trunks of a clipped row
+const RIDER = 0.6;       // m from where a bike rides to the middle of a trunk
 const kerbed = (s) => KERBED.has(s.cls);
 const CELL = 2;          // raster cell, m
 const STEP = 5;          // candidate spacing for area planting, m (so at most 400 trees/ha)
@@ -328,16 +332,25 @@ function* plant(mask, mapped, ctx, segments, tall) {
     return null;
   }
 
-  /** For a clipped row: the first place out from the kerb of its own carriageway that is on no path, so that the row stays as straight as it can. */
+  /**
+   * For a clipped row: the first place out from the kerb of its own carriageway that is on no path, so that the row stays as straight as it can.
+   * Where a wide path leaves none there: in a pit at the kerb, as in reality, before it steps back behind the path.
+   */
   function kerbside(x, z) {
-    const r = ctx.nearestRoad(x, z, 12, kerbed);
+    const r = ctx.nearestRoad(x, z, 12, (s) => kerbed(s) && s.name === CLIPPED); // not a side street at its corner
     if (!r || r.dist < 0.1) return null;
-    const ux = (x - r.x) / r.dist, uz = (z - r.z) / r.dist, from = Math.max(r.dist, r.seg.width / 2 + KERB);
-    for (let out = from; out < from + 4; out += 0.3) for (const along of [0, 1.2, -1.2]) {
-      const u = r.x + ux * out - uz * along, v = r.z + uz * out + ux * along, ways = [];
-      ctx.nearestRoad(u, v, 12, (s) => { ways.push(s); return false; }); // only collects
-      if (ways.every((s) => { const w = ctx.nearestRoad(u, v, 12, (o) => o === s); return !w || w.dist > Math.max(1.3, s.width / 2 + (kerbed(s) ? 0.6 : 0.2)); })
-        && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => wallAt(u + i, v + j))) return { x: u, z: v, dir: r.dir };
+    const ux = (x - r.x) / r.dist, uz = (z - r.z) / r.dist, kerb = r.seg.width / 2, free = Math.max(r.dist, kerb + KERB);
+    const far = (s, pit) => { // m from the middle of a street or path to a trunk
+      if (kerbed(s)) return s.width / 2 + (pit && s === r.seg ? 0 : 0.6);
+      return s.width / 2 + (pit ? Math.max(0.03, RIDER - (dividedPath(s.way)?.ride.w ?? s.width) / 4) : 0.2); // beside the path, and clear of the bikes, which keep to the middle of their half
+    };
+    for (const [from, to, sides, pit] of [[free, free + 1.2, [0, 1.2, -1.2]], [kerb + 0.5, kerb + 1.5, [0, 1.2, -1.2, 2.4, -2.4], true], [free + 1.2, free + 4, [0, 1.2, -1.2]]]) {
+      for (let out = from; out < to; out += pit ? 0.1 : 0.3) for (const along of sides) {
+        const u = r.x + ux * out - uz * along, v = r.z + uz * out + ux * along, ways = [];
+        ctx.nearestRoad(u, v, 12, (s) => { ways.push(s); return false; }); // only collects
+        if (ways.every((s) => { const w = ctx.nearestRoad(u, v, 12, (o) => o === s); return !w || w.dist > Math.max(1.3, far(s, pit)); })
+          && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => wallAt(u + i, v + j))) return { x: u, z: v, dir: r.dir };
+      }
     }
     return null;
   }
@@ -416,16 +429,21 @@ function* plant(mask, mapped, ctx, segments, tall) {
     const pick = patch(x, z, wood ? 0.6 : 0.15), birch = wood ? 0.5 : kind === 'broad' ? 0.85 : 0.66; // the "broad" ones line streets: mostly lindens and their like
     const sp = kind === 'scrub' ? (pick > 0.56 ? BIRCH : LINDEN) : kind === 'scotspine' || kind === 'old' ? LINDEN : EVERGREEN.has(kind) ? SPRUCE : kind === 'leafy' || kind === 'belt' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'birch' ? BIRCH : pick > birch ? BIRCH : LINDEN;
     // The size of those the canopy map doesn't decide.
-    const size = kind === 'old' ? 1.3 + rand() * 0.2 : kind === 'scrub' ? 0.42 + rand() * 0.38 : kind === 'pine' ? 0.5 + rand() * 0.15 : kind === 'scotspine' ? 1.05 + rand() * 0.3 : (kind === 'broad' ? 0.52 : 0.4) + rand() * 0.18; // the last: a young one, or a kind that stays low
+    let size = kind === 'old' ? 1.3 + rand() * 0.2 : kind === 'scrub' ? 0.55 + rand() * 0.4 : kind === 'pine' ? 0.5 + rand() * 0.15 : kind === 'scotspine' ? 1.05 + rand() * 0.3 : (kind === 'broad' ? 0.52 : 0.4) + rand() * 0.18; // the last: a young one, or a kind that stays low
     const stood = trees.length, low = kind === 'scrub' && (sp === LINDEN || rand() < 0.3);
-    if (kind === 'scrub') { // back from the pavement, and what is low so far that its leaves are not in people's way
-      const room = low ? size * 3 : 0.8, path = ctx.nearestRoad(x, z, 8), street = ctx.nearestRoad(x, z, 14, kerbed);
-      if ((path && path.dist < (path.seg.width || 2) / 2 + room) || (street && street.dist < street.seg.width / 2 + PAVED + room)) continue;
+    let inside = 1; // a thicket's plants away from roads and parked cars reach into one another
+    if (kind === 'scrub') { // back from the pavement, and what is low so far that its leaves are not in people's way: smaller there, so that the thicket has no gaps
+      const path = ctx.nearestRoad(x, z, 12), street = ctx.nearestRoad(x, z, 14, kerbed);
+      const room = Math.min(path ? path.dist - (path.seg.way?.sc === 'parking_aisle' ? BAYS : (path.seg.width || 2) / 2) : 9, street ? street.dist - street.seg.width / 2 - PAVED : 9);
+      if (low) size = Math.min(size, room / BUSH_REACH);
+      inside = Math.min(1.25, Math.max(1, room / (size * BUSH_REACH)));
+      if (low ? size < 0.3 : room < 0.8) continue;
     }
     add(x, z, sp, size);
     if (trees.length === stood) continue;
     const t = trees[stood];
-    if (low) { t.sunk = size * (2 + rand() * 1.6); t.wide = 1.05 + rand() * 0.25; } // willow and hazel: no trunk to speak of, leaves down to the ground
+    if (low) { t.sunk = size * (2 + rand() * 1.6); t.wide = (1.05 + rand() * 0.25) * inside; } // willow and hazel: no trunk to speak of, leaves down to the ground
+    else if (kind === 'scrub') t.wide = inside; // birches among them
     if (kind === 'pine') t.wide = 2;
     if (kind === 'scotspine') { t.pine = true; t.wide = 0.62 + rand() * 0.2; }
     if (kind === 'scrub' || kind === 'pine') continue;

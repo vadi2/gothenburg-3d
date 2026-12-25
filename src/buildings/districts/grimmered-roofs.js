@@ -1,6 +1,7 @@
 // Grimmered's roofs that are not one plain ridge along the house, or that have dormers, read by eye off the city's aerial photo of 2025, tile by tile: [x, z of the middle
 // of the house in metres, east and south, roof in the words of gables.js]. Houses that are not here keep the roof the map gives, or a plain ridge.
 export const ROOFS = [
+  [-3981, 3386, 'V'], [-3982, 3394, 'V'], [-3984, 3403, 'V'],
   [-3975, 3310, 'D@0.7:5'], [-3974, 3236, 'W'], [-3972, 3159, 'W'], [-3966, 3267, 'U@0:5.5'], [-3965, 3410, 'U@1.4:4.5'], [-3961, 4105, 'D@0:4'],
   [-3958, 3330, 'U@-0.5:4.5'], [-3958, 3435, 'UD@-0.3:6'], [-3954, 3158, 'V'], [-3949, 3233, 'W'], [-3949, 3650, 'W'], [-3948, 3108, 'V Hip'],
   [-3945, 3130, 'UD@-2.5:6'], [-3940, 3627, 'W'], [-3939, 3389, 'd@0.7:5 u@-0.7:7'], [-3938, 3159, 'W'], [-3937, 3518, 'W U@-2:7'], [-3936, 3493, 'W U@2:6.5'],
