@@ -34,7 +34,9 @@ const { LOOKS, named } = nameLooks('skarOne', [
   [2285, 1035, boards({ walls: [YELLOW], sheet: '#54443f', pitch: 0.7 })],
   [2379, 1275, boards({ sheet: '#46594c', pasted: 1, roof: 'gambrel' })],
   [2241, 1319, boards({ sheet: '#4b5e4b', pitch: 0.5 })],
-  [2263, 951, boards({ sheet: '#76735a', pitch: 0.5 })],
+  [2263, 951, boards({ sheet: '#6c6b50', pitch: 0.5 })],
+  // Hipped, all in one red with its dormers.
+  [2539, 1498, { ...ORGRYTE.orgPlasterHipped, felt: '#b06c50', clay: [0.85, 1.3] }],
   [2482, 1193, plaster({ roof: 'gabled', felt: '#6f6058', pitch: 0.6 })],
   [2638, 1552, plaster({ sheet: '#8cc0a9' })],
   // Orange tiles, with a lower wing under green sheet to the garden and a round white bay to the street.
@@ -57,7 +59,7 @@ const { LOOKS, named } = nameLooks('skarOne', [
 
 // Gables and dormers of some of them, in the words of gables.js.
 const GABLES = [
-  [2165, 913, 'Hip d@1:5 u@1:2.6'], [2241, 1319, 'UD@-4.4:5 ud@2.3:5'], [2263, 951, 'D@-2.5:6'], [2271, 1141, 'Hip ud@0:5'],
+  [2165, 913, 'Hip d@1:5 u@1:2.6'], [2241, 1319, 'UD@-4.4:5 ud@2.3:5'], [2263, 951, 'V[-6.9:0.3] R@0:9.7'], [2271, 1141, 'Hip ud@0:5'],
   [2285, 1035, 'u@-3.9:1.3 u@-1.3:1.3 u@1.3:1.3 u@3.8:1.3'],
 ];
 

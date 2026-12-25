@@ -147,7 +147,7 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
   forecourt of the house at -4465, 2860 are traced off the photo.
 - **The works and the homes beside them** (row 70-12; `pipeline/grimmered-works.json`, `districts/grimmered-works.js` and `districts/grimmered-corner.js`), x -4480 to -4000, z 4690 to 5080: 100 roofs, made in the same way. Two of the
   works are cut into their wings along the seams in the photo. How steep the low roofs of the halls are, their walls, windows and gates are a guess. The yards, the lanes between the homes and the preschool's yard are traced off the photo.
-- **The villas along the tram** (`pipeline/grimmered-villas.json`, `districts/grimmered-villas.js`), x -4700 to -4345, z 3140 to 3888: 233 villas, 5 rows of terraced houses with 19 low rooms on their garden side, a school, and their garages and sheds, 518 in all.
+- **The villas along the tram** (`pipeline/grimmered-villas.json`, `districts/grimmered-villas.js`), x -4700 to -4345, z 3140 to 3888: 233 villas, 5 rows of terraced houses with 19 low rooms on their garden side, a school, and their garages and sheds, 518 in all. The five rows are cut into homes in `hagen-west.json` (docs/reference/hagen.md).
   Outlines are the city's survey, and so are the eaves of all but 39, mostly sheds and garages for which it gives under 2.1 m. Ridges, hips, wings, dormers, tiles and 13 roofs with solar panels by eye off the photo of 2025. The garage at -4406, 3587 is not in the survey: traced off
   that photo. Walls, doors and the colours of both are a guess. West of x -4700 the plain boxes of `outskirts.js` begin.
 - **Terraces by eye** (`TERRACES` there): -3605, 4205; -3943, 4122; and the concrete yard with its shed at -3478, 3903.

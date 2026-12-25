@@ -90,7 +90,7 @@ export default {
           const taken = new Set(), key = (x, z) => Math.floor(x / 12) * 65536 + Math.floor(z / 12);
           for (const s of ctx.shops) for (const i of [-1, 0, 1]) for (const k of [-1, 0, 1]) taken.add(key(s.x + i * 6, s.z + k * 6));
           roofs.userData.drop((x, z) => taken.has(key(x, z)));
-        });
+        }, 'buildings');
       }
       for (const ring of ramps) ctx.addCollider(Float64Array.from(ring), 'ramp');
       ctx.buildings.entrances = entrances;
@@ -192,6 +192,6 @@ function addNearby(ctx, mat, name, data, dist, build, tinted = true) {
     mesh.count = n;
     mesh.instanceMatrix.clearUpdateRanges(); mesh.instanceMatrix.addUpdateRange(0, n * 16); mesh.instanceMatrix.needsUpdate = true;
     mesh.instanceColor.clearUpdateRanges(); mesh.instanceColor.addUpdateRange(0, n * 3); mesh.instanceColor.needsUpdate = true;
-  });
+  }, name);
   return holder;
 }
