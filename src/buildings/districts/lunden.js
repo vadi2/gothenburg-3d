@@ -13,7 +13,7 @@ export const LOOKS = {
   lundenSunRoof: { style: MODERN, walls: ['#c9b48c'], roof: 'gabled', sheet: '#8a4a3a', plain: 1, cells: [
     { at: [[1872, 109.3], [1881, 102.7], [1877.8, 97.7], [1868.7, 104]], rows: 4, cols: 8, fill: [0.96, 0.97] },
     { at: [[1882, 102.5], [1891.8, 96], [1888.5, 90.5], [1878.7, 97.2]], rows: 4, cols: 9, fill: [0.96, 0.97] },
-    { at: [[1892.6, 94], [1896.4, 90.7], [1893.3, 85.8], [1889.6, 88.5]], rows: 4, cols: 4, fill: [0.96, 0.97] }] },
+    { at: [[1892.6, 94], [1896.1, 90.6], [1893.3, 85.8], [1889.6, 88.5]], rows: 4, cols: 4, fill: [0.96, 0.97] }] },
   lundenGreenRoof: { style: MODERN, walls: ['#d8d4c8'], roof: 'flat', deck: ['#6b5b3a'], plain: 1 },
   lundenShed: { style: MODERN, walls: ['#7b6a55'], roof: 'gabled', sheet: '#66727d', plain: 1 },
   // De Geersgatan: dark red-brown brick, a hipped tiled roof, pale green balconies.

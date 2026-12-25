@@ -202,7 +202,8 @@ export function freeSpot(ctx, streets, x, z, gap = 0.35) { // the same gap to a 
   return null;
 }
 
-const onFoot = (s) => s.level === 0 && s.cls !== 'steps' && (s.width < 6 || s.cls === 'cycleway');
+const PATHS = new Set(['footway', 'path', 'cycleway']);
+export const onFoot = (s) => s.level === 0 && s.cls !== 'steps' && (s.width < 6 || PATHS.has(s.cls));
 /**
  * Something in the way on a footpath or cycleway: the nearest free place at its edge, on the same side if possible.
  * Where walls stand at both edges, as in front of a gateway, a few metres along the path.
@@ -311,8 +312,8 @@ function* placeBenches(ctx, flat, streets, room) {
     } else if (r && r.dist > 0.05) {
       const nx = (x - r.x) / r.dist, nz = (z - r.z) / r.dist, edge = r.seg.width / 2 + 0.35;
       rot = Math.atan2(-nx, -nz);
-      // In the middle of a narrow path: step back to its edge.
-      if (r.dist < edge && r.seg.width < 4) {
+      // In the middle of a path: step back to its edge.
+      if (r.dist < edge && (r.seg.width < 4 || PATHS.has(r.seg.cls))) {
         const ex = r.x + nx * edge, ez = r.z + nz * edge;
         if (free(ex, ez)) { x = ex; z = ez; }
       }

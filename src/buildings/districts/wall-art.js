@@ -11,8 +11,12 @@ import { BAGAREGARDEN } from './bagaregarden-art.js';
 import { HEDEN_SIDE } from './engelbrektsgatan-art.js';
 import { SKF } from './skf-art.js';
 import { SKANE } from './skanegatan-art.js';
+import { LORENS } from './lorensbergsgatan-art.js';
+import { STURE } from './stureplatsen-art.js';
+import { TORPA_SCHOOL } from './torpa-school.js';
 import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
+import { DOOR_SHIFT } from '../styles.js';
 
 /** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `gates`: openings in it, [from, to, half width, top]. */
 export function wallArt(t, list, w) {
@@ -35,12 +39,14 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
   const nx = uy, ny = -ux;
   const at = (u, y, out, tu = 1, tv = 1, tl = 2, te = 9) => t.vert(ax + ux * u + nx * out, base + y, -(ay + uy * u + ny * out), tu, tv, tl, te);
   const seed = Math.floor(hash01(ax * 7 + ay * 13) * 256); // no two walls have the same stains
-  let laid = false; // brick and plaster need their place on the wall, paint does not
+  let laid = false; // brick, plaster and marble need their place on the wall, paint does not
   const paint = (hex) => { laid = false; t.setColor(cap.set(hex)); t.setFac(PLAIN, 0, 1, F_RAISED); };
   /** Bare brick, for `flat` and `quad`. */
   const brick = (hex) => { laid = true; t.setColor(cap.set(hex)); t.setFac(LAMELLA | (15 << 4), 0, 1, F_RAISED | F_BRICK); };
   /** Plaster or rough stone, for `flat` and `quad`: with a grain, streaks and shade, but no cornice, pipe or peeling paint. */
   const plaster = (hex) => { laid = true; t.setColor(cap.set(hex)); t.setFac(LAMELLA | (15 << 4), seed, 1, F_RAISED); };
+  /** Polished slabs with veins and thin joints, for `flat`, `quad` and the front of a `box` (its sides stay one plain tone); the shader reads the bits for a door as this. */
+  const marble = (hex) => { laid = true; t.setColor(cap.set(hex)); t.setFac(LAMELLA | (15 << 4), seed, 1, F_RAISED | (1 << DOOR_SHIFT)); };
   const front = () => t.setNormal(nx, 0, -ny);
   const quad = (p, out) => { front(); for (const [u, y] of p) laid ? at(u, y, out, u, y, L, eaves) : at(u, y, out); t.quad(); };
   const flat = (a, b, y0, y1, out) => quad([[a, y0], [b, y0], [b, y1], [a, y1]], out);
@@ -54,13 +60,13 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
     t.setNormal(-ux, 0, uy); at(a, y0, from); at(a, y0, out); at(a, y1, out); at(a, y1, from); t.quad();
     t.setNormal(ux, 0, -uy); at(b, y0, out); at(b, y0, from); at(b, y1, from); at(b, y1, out); t.quad();
   };
-  return { t, at, ux, uy, paint, brick, plaster, quad, flat, pane, box, nx, ny };
+  return { t, at, ux, uy, paint, brick, plaster, marble, quad, flat, pane, box, nx, ny };
 }
 
 const BLOOMS = [['#6b4a9c', '#8d6fc0', '#3f2f6e'], ['#3f62a8', '#6f93cf', '#29417a'], ['#e9e6ee', '#cfcbe0', '#8a7fb0'], ['#9a5fae', '#c08fd0', '#5f3578']], LEAF = ['#4a6b4f', '#34563f', '#6d8a5c'];
 
 const KINDS = {
-  ...JOHANNA, ...BAGAREGARDEN, ...VARNAMO, ...MOAT, ...OPALEN, ...HEDEN_SIDE, ...SKANE, ...SKF,
+  ...JOHANNA, ...BAGAREGARDEN, ...VARNAMO, ...MOAT, ...OPALEN, ...HEDEN_SIDE, ...SKANE, ...SKF, ...LORENS, ...STURE, ...TORPA_SCHOOL,
   /** The whole wall in plaster, and from 2 m up a round field full of flowers. */
   flowers({ paint, plaster, quad, flat }, { wall, seed }, { L, eaves }) {
     const y0 = 2, y1 = eaves - 0.35, cy = (y0 + y1) / 2, ry = (y1 - y0) / 2, cx = L / 2, rx = Math.min(L / 2 - 0.4, ry * 1.25), H = (k) => hash01(seed * 97 + k);
@@ -154,10 +160,10 @@ const KINDS = {
     paint('#3b414d'); box(0, L, eaves / floors - 0.18, eaves / floors + 0.18, 0.1);
     paint(hex); for (let i = 0; i <= n; i++) { const u = Math.min(L - 0.05, Math.max(0.05, (L * i) / n)); box(u - 0.035, u + 0.035, 0.05, top, 0.32, 0.08); }
   },
-  /** Every floor above the shops anew: a wall (`wall2` from the part `split` of its length on) with windows of one size, one every `every` metres or two `pair` apart, `bars` panes wide; `band`: [height, colour] of a strip under the eaves, the floors then share what is left; `brick`: laid in brick, `sheet`: of smooth sheet, else plaster; `only`: [from, to] of the floors, the ground floor is 0; `panel`: colour of a field under each window; `awning`: of a blind before it; `bands`: colour of thin courses of brick in every floor. */
-  grid({ t, at, paint, brick, plaster, flat, pane, box, nx, ny }, a, { L, eaves, floors }) {
+  /** Every floor above the shops anew: a wall (`wall2` from the part `split` of its length on) with windows of one size, one every `every` metres or two `pair` apart, `bars` panes wide; `band`: [height, colour] of a strip under the eaves, the floors then share what is left; `brick`: laid in brick, `sheet`: of smooth sheet, `marble`: faced with slabs of it, else plaster; `only`: [from, to] of the floors, the ground floor is 0; `panel`: colour of a field under each window; `awning`: of a blind before it; `bands`: colour of thin courses of brick in every floor. */
+  grid({ t, at, paint, brick, plaster, marble, flat, pane, box, nx, ny }, a, { L, eaves, floors }) {
     const top = eaves - (a.band?.[0] ?? 0), fh = top / floors, n = Math.max(1, Math.round(L / a.every)), bw = L / n, cut = a.wall2 ? Math.round(n * a.split) * bw : L, f = 0.09;
-    const lay = a.brick ? brick : a.sheet ? paint : plaster, [k0, k1] = a.only ?? [1, floors], low = k0 * fh, high = k1 === floors ? eaves : k1 * fh;
+    const lay = a.brick ? brick : a.sheet ? paint : a.marble ? marble : plaster, [k0, k1] = a.only ?? [1, floors], low = k0 * fh, high = k1 === floors ? eaves : k1 * fh;
     lay(a.wall); flat(0, cut, low, high, 0.02);
     if (a.bands) { lay(a.bands); for (let y = low + 0.3; y < high - 0.2; y += 0.6) flat(0, L, y, y + 0.17, 0.03); }
     if (cut < L) { lay(a.wall2); flat(cut, L, low, high, 0.02); }

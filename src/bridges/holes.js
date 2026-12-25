@@ -5,7 +5,7 @@
 export const CELL = 0.25; // m
 const AROUND = 3;         // m beyond the decks that are looked at
 const LARGEST = 8;        // m²: anything larger is a piece of the canal
-const SMALLEST = 4;       // cells: less is no more than a seam
+const SMALLEST = 4;       // cells: less is a slit along a quay, but not between decks
 const FLOOR = 1;          // m: decks further apart in height leave no hole in a floor
 const UNDER = 0.03;       // m below the decks: it reaches a little under them
 
@@ -40,10 +40,10 @@ export function findHoles(decks, inWater, ground) {
         if (i === 0 || i === w - 1 || k < w || k >= w * (h - 1)) shut = false; // and on: all of the open water is one
         for (const o of around(k)) if (!seen[o] && open(o)) { seen[o] = 1; cells.push(o); }
       }
-      if (!shut || cells.length < SMALLEST || cells.length * CELL * CELL > LARGEST) continue;
+      if (!shut || cells.length * CELL * CELL > LARGEST) continue;
       const hole = new Set(cells), rim = new Set(cells.flatMap((k) => [k - 1, k + 1, k - w, k + w, k - w - 1, k - w + 1, k + w - 1, k + w + 1]).filter((k) => !hole.has(k)));
       const held = [...rim].filter((k) => !Number.isNaN(cover[k])).map((k) => ({ i: k % w + i0 + 0.5, j: Math.floor(k / w) + j0 + 0.5, y: cover[k] }));
-      if (held.length < 2 || Math.max(...held.map((c) => c.y)) - Math.min(...held.map((c) => c.y)) > FLOOR) continue;
+      if (held.length < (cells.length < SMALLEST ? rim.size * 0.75 : 2) || Math.max(...held.map((c) => c.y)) - Math.min(...held.map((c) => c.y)) > FLOOR) continue;
       for (const k of rim) if (Number.isNaN(cover[k])) { const i = k % w + i0 + 0.5, j = Math.floor(k / w) + j0 + 0.5; held.push({ i, j, y: ground(i * CELL, j * CELL) + UNDER }); } // the quay, just below its coping
       const quay = (i, j) => { const k = (j - j0) * w + i - i0; return rim.has(k) && Number.isNaN(cover[k]); }, deckY = (i, j) => cover[(j - j0) * w + i - i0] ?? NaN;
       /** Between the decks and the quay around it; on the quay itself on the ground. Holes next to each other share their corners. */
