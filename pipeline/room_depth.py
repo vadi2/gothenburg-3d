@@ -4,14 +4,13 @@ A panorama has no depth. Depth Anything V2 Small (Apache-2.0) guesses it from th
 what one sees of a room are its walls, floor and ceiling, and their distance is known: the box of the room, SPACES in
 src/features/shops/rooms.js. So each view is stretched to fit that box, and what stands out from it is furniture.
 shop_rooms.py asks for the result: for each pixel of a cell the share of the way to the box at which something is hit, NEAREST to 1.
-Downloads go to data-raw/depth/. Needs onnxruntime, numpy and pillow.
+Downloads go to data-raw/depth/. Needs onnxruntime and numpy.
 """
 import pathlib
 import re
 import urllib.request
 
 import numpy as np
-from PIL import Image, ImageFilter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / 'data-raw' / 'depth'
@@ -25,7 +24,7 @@ _net = None
 def spaces():
     """Name of a room -> half its width, depth, height of the lens, and from there to the ceiling."""
     text = (ROOT / 'src/features/shops/rooms.js').read_text()
-    block = text[text.index('const SPACES'):text.index('};', text.index('const SPACES'))]
+    block = re.search(r'const SPACES = \{(.*?)\};', text, re.S)[1]
     return {n: [float(v) for v in l.split(',')] for n, l in re.findall(r'(\w+): \[([\d., ]+)\]', block)}
 
 
@@ -43,7 +42,7 @@ def net():
 
 
 def look(pano, ways):
-    """The panorama in these directions (x right, y up, z ahead: its middle), nearest pixel of a picture of the right size."""
+    """The panorama in these directions (x right, y up, z ahead: its middle). Takes the nearest pixel, so it should be about as fine as the view."""
     H, W = pano.shape[:2]
     x, y, z = ways[..., 0], ways[..., 1], ways[..., 2]
     i = ((np.arctan2(x, z) / (2 * np.pi) + 0.5) * W).astype(int) % W
@@ -59,20 +58,21 @@ def box(ways, space):
 
 
 def turned(yaw, pitch):
+    """Matrix from the directions of a view to those of the panorama."""
     a, b = np.radians([yaw, pitch])
     turn = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
     return turn @ np.array([[1, 0, 0], [0, np.cos(b), np.sin(b)], [0, -np.sin(b), np.cos(b)]])
 
 
-def fit(near, want, weight):
-    """a, b so that a * near + b is as close as can be to `want` for most pixels; those that stand out (furniture) count for little."""
-    w = weight
+def fit(near, want):
+    """a, b so that a * near + b is as close as can be to `want` for most pixels; those that stand out (furniture) count for little. And how far off that is, as a share."""
+    w = np.ones(len(near))
     for _ in range(40):
         A = np.stack([near, np.ones_like(near)], 1) * w[:, None]
         a, b = np.linalg.lstsq(A.T @ A, A.T @ (want * w), rcond=None)[0]
         off = a * near + b - want
         scale = 1.5 * np.median(np.abs(off)) + 1e-4
-        w = weight / (1 + (off / scale) ** 2) ** 0.5
+        w = 1 / (1 + (off / scale) ** 2) ** 0.5
     return a, b, np.median(np.abs(off / want))
 
 
@@ -91,7 +91,7 @@ def ratios(pano, space, ways):
         near = net().run(None, {'pixel_values': seen.transpose(2, 0, 1)[None].astype(np.float32)})[0][0]
         want = long / box(there, space)  # one over the distance along the view, which is what the net guesses
         ahead = there[..., 2] > 0.05  # behind the camera there is no box
-        a, b, off = fit(near[ahead][::7], want[ahead][::7], np.ones(ahead.sum())[::7])
+        a, b, off = fit(near[ahead][::7], want[ahead][::7])
         print(f'   {yaw:4d} {pitch:3d}: {off:.2f} off', end='')
         far = long / np.maximum(a * near + b, 1e-3)  # metres along the ray
         local = ways @ R
