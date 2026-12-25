@@ -5,6 +5,7 @@ import { inside } from '../shapes.js';
 import { DISTRICTS } from '../../ui/map/districts.js';
 import { ROOFS } from './grimmered-roofs.js';
 import { EDGE } from './grimmered-edge.js';
+import { WEST } from './grimmered-west.js';
 import { CLOSED } from './rows.js';
 import { settleHouses } from './settle.js';
 import { LAMELLA, STONE, WOOD } from '../styles.js';
@@ -120,7 +121,7 @@ const shapeOf = (roof) => { if (roof === 'flat') return 'flat'; return roof.star
 const readAt = (at, x, z) => { for (const dx of [0, -1, 1]) for (const dz of [0, -1, 1]) { const k = at.get(`${Math.round(x) + dx},${Math.round(z) + dz}`); if (k) return k; } };
 
 const RING = DISTRICTS.find(([name]) => name === 'Grimmered')[1];
-const beyond = (x, z) => x < -3560 && z > 3029 && (x < -3971 || z > 4140); // the villas that pipeline/beyond_edge.py brings in: those that are not in grimmered-edge.js get wings by the outline
+const beyond = (x, z) => x < -3560 && z > 3029 && (x < -3971 || z > 4140); // the villas that pipeline/beyond_edge.py brings in: those that are not in grimmered-edge.js or grimmered-west.js get wings by the outline
 const HOMES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'bungalow', 'apartments', 'residential', 'office', 'school', undefined, null]);
 const GARAGES = new Set(['garage', 'garages', 'carport']);
 const ROOM = 2.5; // metres free in front of a door, where a wall of the house has them
@@ -131,7 +132,7 @@ export function settle(buildings, chance) {
   let found = settleHouses(buildings, NAMED, LOOKS);
   const colours = new Map(Object.entries(HOUSES).flatMap(([k, at]) => at.flatMap((x, i) => (i % 2 ? [] : [[`${x},${at[i + 1]}`, k]]))));
   const roofs = new Map(ROOFS.map(([x, z, text]) => [`${x},${z}`, text]));
-  const edge = new Map(EDGE.map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
+  const edge = new Map([...EDGE, ...WEST].map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
   const homes = [], garages = [];
   for (const b of buildings) {
     const r = b.r[0];

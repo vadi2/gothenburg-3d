@@ -28,6 +28,9 @@ from extract_overture import RELEASE, THEMES
 STRIPS = {
     "east": ((3700, -200, 4640, 1910), {"WEST": 151600, "EAST": 152900}),
     "southwest": ((-4180, -4480, -1600, -3034), {"WEST": 143700, "EAST": 146500, "SOUTH": 6394000, "MIDDLE": 6394900, "NORTH": 6395800}),
+    # west and south of Grimmered (T70)
+    "west": ((-4330, -4700, -4180, -3034), {"WEST": 143500, "EAST": 144000, "SOUTH": 6393800, "MIDDLE": 6394700, "NORTH": 6395800}),
+    "southcorner": ((-4180, -4700, -4000, -4480), {"WEST": 143600, "EAST": 144100, "SOUTH": 6393800, "MIDDLE": 6394300, "NORTH": 6394700}),
 }
 AROUND = 90       # m: the biggest house reaches so far out of this
 LEAST = 12        # m2: smaller ones are left out
@@ -97,6 +100,12 @@ def beyond(b, area):
     return within(area, *middle(b)) and not in_city(outline(b))
 
 
+def behind(area, middles):
+    """The place in a list behind the last house of the city in the strip, or beside it if it has none."""
+    wide = (area[0] - AROUND, area[1] - AROUND, area[2] + AROUND, area[3] + AROUND)
+    return max([i for i, at in enumerate(middles) if within(area, *at)] or [i for i, at in enumerate(middles) if within(wide, *at)]) + 1
+
+
 def outline(b):
     """The outline of a house, m."""
     return shapely.Polygon([(x / 10, y / 10) for x, y in zip(b["r"][0][::2], b["r"][0][1::2])])
@@ -134,7 +143,7 @@ def place(raw, data, name):
 
     city = [b for b in json.loads(path.read_text())["buildings"] if not strip(b)]
     # Behind the last house by the edge, not at the end of the file, where others add theirs.
-    at = max(i for i, b in enumerate(city) if within(area, *middle(b))) + 1
+    at = behind(area, [middle(b) for b in city])
     pack.write_layer(path, {"buildings": city[:at] + new + city[at:]})
     print(f"{len(new)} houses, {len(measured)} measured")
 
@@ -159,7 +168,7 @@ def roofs(raw, data, name):
         if "rs" not in b and (beyond(b, area) or "ro" not in b):
             b["ro"] = "pitched" if b["c"] == "detached" or col[0] > col[2] * TILED else "flat"
     pack.write_layer(data / "buildings.json", layer)
-    at = max(i for i, r in enumerate(city) if within(area, *r["p"])) + 1
+    at = behind(area, [r["p"] for r in city])
     pack.write_layer(data / "roofs.json", {"roofs": city[:at] + new + city[at:]})
     print(f"{len(mine)} roofs")
 
