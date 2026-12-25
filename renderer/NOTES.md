@@ -16,6 +16,7 @@
 | `tools/compile.cpp`, `facade.h`, `tree.h` | dump to `.gscn`: real windows, sills, cornices, grown trees, named materials |
 | `tools/people.mjs`, `winter.mjs`, `people.h`, `fetch-people.sh` | Rocketbox people: 4 poses and 16 steps of a walk each; `winter.mjs` sews coats, collars, scarves and hats around them for every pose |
 | `tools/garland.h` | garlands with lit hearts across a street, from a line `garland` in `shots/*-street.txt` |
+| `tools/plants.h` | skimmia in the plant boxes of the cafés, one twig where the game has a leaf |
 | `tools/wear.h` | manholes, drains, patches, cracks, tar seams and leaves, where the game draws them |
 | `tools/stroll.h`, `src/crowd.cpp`, `shaders/crowd.wgsl` | people who walk about: free ways found when the scene is made, bodies bent and their trees refitted on the graphics card each frame |
 | `tools/film-scenes.sh`, `film-join.py`, `film-sound.py` | the film: its scenes, one file out of all shots, a soundtrack made in code |
@@ -108,7 +109,9 @@
   `gbg-render --live 36 --every 12 --step 0 --size 480x200 --show 960x400 --exposure 1.6` writes the last 12 frames; compare neighbours for flicker, with `--step 0` and `.05`.
 - Fairy lights and lamps remember how much of them showed (`shows` in `sparks.wgsl`), by their number in the list: keep the order of `beacons()` the same from frame to frame.
 - In a film the same lights are remembered over some five pictures (`--remember 5`) and each is drawn as a dot of .8 pixels. A sharper one changes shape with every pixel it passes: measured at Avenyn, .55 blinked twice as much.
-- That memory is for twigs only: when the nearest thing before a light is an actor (somebody walking, a car), the light is gone at once and its memory stays as it was. Before, lights shone through whoever passed a lit tree (run 51543410571).
+- That memory is for twigs only: when the nearest thing before a light is an actor (somebody walking, a car), the light is gone at once and its memory stays as it was. Before, lights shone through whoever passed a lit tree (run 51543410571). The live picture does the same (`passing` in `sparks.wgsl`),
+  except for lamps on cars and trams, which sit on the actor itself, and with clear glass: a tram's window hides the lights behind it live, in a film it does not.
+- `gbg-compile --guests 1` to `4` seats the café's guests in another order, for when a window bar hides a head.
 - Coats: a person's instance has a tint without alpha, which dyes only materials with `F_DYE` (the coat), so one character walks past in many colours (`coats` in `compile.cpp`). Folds are made in the
   coat's own texture coordinates (`creases` in `material.wgsl`) and walk along; creases that are too narrow look like drawn lines.
 
@@ -120,4 +123,4 @@
 - What belongs to the game's people (prams, tram passengers) must be skipped with them, see `skip` in `compile.cpp`. Look there when something odd stands in a street.
 
 ## Next
-Weak: leaves of the plant boxes are too shiny and angular.
+Weak: in the live picture a tram's window hides the lights in the trees behind it; the plant boxes have no earth and are closed with a board.

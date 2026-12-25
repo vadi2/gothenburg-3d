@@ -30,14 +30,15 @@ const LIMITS = {
   'lamp on the kerb': 81, 'mast on the kerb': 28, // or up to 0.6 m into the street. 67 and 18 have nowhere else to go: a wall or another carriageway right behind them, or a track
   'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree in a house beyond the map': 0, 'tree crown in a house': 18, // 10 on 25 December, 8 of them along the parking deck at (704, 2338)
   'stop on a street': 0, 'mast on a street': 0,
-  'parked car away from the kerb': 0, 'vehicle on a street': 0, 'vehicle inside a building': 0,
+  'parked car away from the kerb': 0, 'vehicle on a street': 0, 'parked car across a path': 0, 'vehicle inside a building': 0,
   'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'rails on the hill above a tunnel': 0, 'street under the ground': 0, 'street too steep': 13, // 3 on 24 December
-  'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0, 'landing off the deck': 0, 'landing against a wall': 0,
+  'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0, 'landing off the deck': 0, 'landing against a wall': 0, 'landing across the street': 0,
   'people walk in the carriageway': 10, // lengthways, not where they cross; 237 before 24 December, then 0
   'person inside a building': 0, 'person in the water': 0, 'person off the ground': 0, 'thing above the ground': 2, // a shed and a compost bin on sloping plots, level with the higher side
   'thing inside a terrace': 0, 'terrace in the way': 0, 'terrace into a wall': 0,
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 18, // narrow streets without a pavement
+  'shop front that does not know its windows': 160, // 134 on 25 December, on halls and stations built elsewhere: see endFronts in shops.js
   'thing in front of a door': 6, // within 1.3 m of it
   'door facing a wall': 11, 'house without a free door': 2, // of houses that have doors; one inside the wall of the house next door counts too
   'house in a lane': 6, 'wall or water in a lane': 0, // more than 1.2 m in from the edge of the street, where you ride into it
@@ -178,6 +179,7 @@ try {
           }
         } else if (onStreet(x, z, 0.4, item.gate ? withCars : isStreet) && !(kind === 'mast' && betweenTracks(x, z))) list.push([`${kind} on a street`, x, z]);
         else if (kind === 'tree' && onStreet(x, z, 0, (s) => !s.bridge && !streets.has(s.cls))) list.push(['tree on a path', x, z]); // a stem is solid: nobody rides through it
+        else if (kind === 'vehicle' && !item.kerb && ctx.nearestRoad(x, z, 1, (s) => !s.bridge && !s.tunnel && s.cls !== 'service' && !streets.has(s.cls))) list.push(['parked car across a path', x, z]); // its middle within 1 m of the path's
       }
     }
     // Kerbs end where the carriageway of a side street or a track begins.
@@ -209,6 +211,7 @@ try {
         if (edge.some(([x, z]) => ctx.blockedAt(x, z)?.kind === 'building')) list.push(['terrace into a wall', s.x, s.z, s.type]);
       }
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
+      if (!s.house && !s.indoor && s.top === undefined) list.push(['shop front that does not know its windows', s.x, s.z, s.type]);
     }
     for (const t of ctx.cafeTables.items) if (!t.seats || t.shuts) for (const u of [-ctx.cafeTables.chair, 0, ctx.cafeTables.chair]) { // those that stay out at night stand in yards or on a deck
       const x = t.x + Math.cos(t.rot) * u, z = t.z - Math.sin(t.rot) * u, h = ctx.heightAt(x, z);
@@ -416,28 +419,36 @@ try {
       const [along, across] = from(c, p);
       return along < c.type.length / 2 && across < c.type.width / 2 && Math.abs(p.y - c.y) < 2.5;
     };
+    // Every car: with every so many, one car more or less in the city and you look at others.
+    const rows = new Map(), row = (x, z) => `${Math.floor(x / 20)},${Math.floor(z / 20)}`, eye = new ctx.THREE.Vector3(), aim = new ctx.THREE.Vector3();
+    for (const c of cars) { const k = row(c.x, c.z); if (!rows.has(k)) rows.set(k, []); rows.get(k).push(c); }
+    const carsBy = ({ x, z }) => [-10, 10].flatMap((i) => [-10, 10].flatMap((j) => rows.get(row(x + i, z + j)) ?? [])); // within 10 m at least
     let kerbside = 0;
-    for (const [i, car] of cars.entries()) {
-      if (i % Math.ceil(cars.length / 300) && ctx.nearestRoad(car.x, car.z, 400)) continue; // a part of them, and all those beyond the streets of the map
-      const near = cars.filter((c) => Math.abs(c.x - car.x) < 60 && Math.abs(c.z - car.z) < 60);
-      const { x, z, rot } = car, s = Math.sin(rot), k = Math.cos(rot), at = player.position;
+    for (const { x, z, rot } of cars) {
+      const s = Math.sin(rot), k = Math.cos(rot), at = player.position;
       window.__game.land(x + 3 * k, z - 3 * s); // by a link or a test, and below as from the air
       for (const facing of [null, rot, rot + Math.PI]) {
         if (facing !== null) player.spawnOnRoad(x + 3 * k, z - 3 * s, facing, true);
         if (Math.hypot(at.x - x, at.z - z) < 12) kerbside++;
-        const line = near.filter((c) => { // cars parked the way the bike faces, in one line with it
+        const near = carsBy(at), line = near.filter((c) => { // cars parked the way the bike faces, in one line with it
           const [along, across] = from(c, at);
           return along < 6 && across < c.type.width / 2 && Math.abs(at.y - c.y) < 2.5 && Math.abs(Math.cos(player.heading - c.rot)) > 0.97;
         });
         const ahead = line.filter((c) => (c.x - at.x) * Math.sin(player.heading) + (c.z - at.z) * Math.cos(player.heading) > 0).length;
         if ((ahead && ahead < line.length) || near.some((c) => inCar(c, at))) list.push(['landing between parked cars', at.x, at.z]);
+        player.chaseView(eye, aim); // where the camera comes to rest
+        // Along the street, whichever way: of those that meet here, one has to go where the bike faces. Right at a sharp bend that is the leg 3 m ahead or behind.
+        const h = player.heading, goes = (d) => {
+          const passed = new Set(), px = at.x + Math.sin(h) * d, pz = at.z + Math.cos(h) * d;
+          for (let q; passed.size < 6 && (q = ctx.nearestRoad(px, pz, d ? 3 : 12, (o) => !passed.has(o))); passed.add(q.seg)) if (Math.abs(Math.cos(h - q.dir)) > 0.5) return true; // 60 degrees
+          return false;
+        };
+        if (ctx.nearestRoad(at.x, at.z, 12) && ![0, 3, -3].some(goes)) list.push(['landing across the street', at.x, at.z]);
+        if (carsBy(eye).some((c) => inCar(c, eye))) list.push(['camera in a parked car', eye.x, eye.z]);
         if (!ctx.nearestRoad(x, z, 400)) { // no street to go by: still on the floor you asked for, and not against its wall
           if (Math.abs(at.y - ctx.heightAt(x + 3 * k, z - 3 * s)) > 1.05) list.push(['landing off the deck', at.x, at.z]);
           if ([0, 1, 2, 3, 4, 5, 6, 7].some((n) => ctx.blockedAt(at.x + Math.sin(n * Math.PI / 4) * 0.45, at.z + Math.cos(n * Math.PI / 4) * 0.45))) list.push(['landing against a wall', at.x, at.z]);
         }
-        ctx._update(0.05);
-        const eye = ctx.camera.position;
-        if (near.some((c) => inCar(c, eye))) list.push(['camera in a parked car', eye.x, eye.z]);
       }
     }
     // People only live around the bike: land in places spread over the map and look at who is there.
@@ -642,7 +653,7 @@ try {
   if (homes.size < 10_000) errors.push(`only ${homes.size} houses with doors were checked`);
   console.log(`and at ${r.people} people in ${r.places} places, and straight down on streets and tracks in ${r.looked} places, and landed on ${r.landed} ramps and streets under bridges`);
   if (r.landed < 300) errors.push(`only ${r.landed} landings on ramps and under bridges, too few to check`);
-  if (r.kerbside < 400) errors.push(`only ${r.kerbside} landings beside parked cars, too few to check`);
+  if (r.kerbside < 40000) errors.push(`only ${r.kerbside} landings beside parked cars, too few to check`);
   if (r.people < 100) errors.push(`only ${r.people} people were out, too few to check`);
 
   for (const [kind, places] of Object.entries(finds).sort((a, b) => b[1].length - a[1].length)) {

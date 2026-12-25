@@ -451,6 +451,7 @@ function buildUi() {
   style.textContent = `
 #sound-volume { display: none; }
 #sound.on #sound-volume { display: flex; }
+html.touch #sound.on #sound-volume { display: none; } /* phones have keys for that, and no room */
 #sound-volume input { width: 84px; height: 32px; margin: 0 6px 0 0; accent-color: #fff; cursor: pointer; }
 #sound-volume input:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: -2px; }`;
   root.innerHTML = `<button type="button" id="sound-toggle" title="${t('Sound on or off (V)')}">${t('Sound')}</button><div id="sound-volume"><input type="range" min="5" max="100" step="5" aria-label="${t('Volume')}" title="${t('Volume')}"></div>`;

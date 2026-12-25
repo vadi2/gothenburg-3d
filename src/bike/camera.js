@@ -113,7 +113,7 @@ export function createChaseCamera(ctx, player) {
     let room = 3.2 + Math.max(0, Math.sin(cam.pitch)) * BACK; // more than it ever needs
     for (const d of [0, cam.back / 2, cam.back - 2 * soon, cam.back - soon, cam.back]) {
       const roof = ctx.roofAt(x - s * d, z - c * d);
-      if (roof && roof.under > y && roof.under - ctx.heightAt(x - s * d, z - c * d) > TOO_LOW) room = Math.min(room, roof.under - y - ROOF);
+      if (roof && roof.under > y && roof.under - ctx.heightAt(x - s * d, z - c * d, y) > TOO_LOW) room = Math.min(room, roof.under - y - ROOF);
     }
     return room;
   }

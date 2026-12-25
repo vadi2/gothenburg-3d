@@ -1,12 +1,22 @@
 // What stands on the roofs of Härlanda's flats, house by house: dormers under sheet, chimneys, roof windows, solar panels.
 // Read by eye off the city's aerial photo of 2025: places to about half a metre. Heights are guesses: a photo from above does not show them.
 // Each row: middle of the house, then its rows for ../slope-works.js.
-const RED = '#8a4c42', TILE = '#8f6a60', PALE = '#c4c1b8', GREY = '#5c5a58';
+const RED = '#8a4c42', TILE = '#8f6a60', PALE = '#c4c1b8', GREY = '#5c5a58', SAND = '#b89c80';
 export const TOPS = [
   [3054, -862, [
     { kind: 'box', w: 2.7, d: 2.9, col: RED, at: [3053.7, -868.1, 3058.5, -858.7] },
     { kind: 'box', w: 2, d: 2.9, col: RED, at: [3048.0, -865.1, 3050.4, -860.3, 3052.9, -855.4] },
     { kind: 'stack', w: 1.1, d: 1.1, col: PALE, at: [3054.2, -862.7] },
+  ]],
+  [3022, -917, [
+    { kind: 'box', w: 2.7, d: 2.7, col: SAND, at: [3019.1, -919.6, 3019.1, -915.2, 3024.1, -919.6, 3024.1, -915.2] },
+  ]],
+  [3049, -929, [
+    { kind: 'box', w: 2.7, d: 2.7, col: SAND, at: [3045.9, -932.0, 3045.9, -927.4] },
+    { kind: 'box', w: 2.7, d: 2.7, col: RED, at: [3051.0, -932.0, 3051.0, -927.4] },
+  ]],
+  [3076, -940, [
+    { kind: 'box', w: 2.7, d: 2.7, col: RED, at: [3073.4, -942.9, 3073.4, -938.2, 3078.3, -942.9, 3078.3, -938.2] },
   ]],
   [3103, -952, [
     { kind: 'box', w: 2.9, d: 2.7, col: RED, at: [3099.9, -949.6, 3100.0, -954.3, 3105.1, -949.5, 3105.2, -954.2] },
