@@ -30,6 +30,10 @@ Where Vasagatan crosses Avenyn [avenyn-vasagatan] the tracks do lie in **pinkish
 Marklandsgatan, on the viaduct [five photos, 2020 and 2026, tramtravels.com/stop/marklandsgatan, looked at only]: rails cut into **worn grey asphalt**, with cracks
 along them, mended rectangles and puddles, weeds along the fence. At the stop the asphalt between the rails is red-brown. Grey railings on both sides. Drawn since T10 round 27.
 
+**Other tram bridges** [the city's aerial photo of 2025, CC0, all of them looked at]: ballast with sleepers, also at the stops up there (Vågmästareplatsen, (-2835, -1238)) and over Säveån and
+Gullbergsån. Asphalt only at Marklandsgatan (from x = -2002 eastwards), at Axel Dahlströms torg, by the Central Station and over the motorway at Ullevi, and on the bridges that are streets.
+Until T10 round 56 all of them had asphalt. The lists are `STREETLIKE` and `LOOSE_OVER_WATER` in `src/features/track-beds.js`.
+
 **Stops and own ground** [the city's technical handbook, tekniskhandbok.goteborg.se, read only: standard drawings 3543 Q and 3582 I]: street track is a concrete plate with
 **asphalt on top, level with the rails**, at stops too; 1435 mm between the rails, two tracks at least 3.4 m apart, one surface from track to track. Outside streets
 the track lies in ballast on sleepers. **Which stops are paved** [the city's aerial photo, 2025, CC0, 76 stops on their own ground looked at]: 27 have flat paving between the platforms, as light as the street and only a little redder (red over green 1.10 to 1.12 in linear light, the street 1.01 to 1.06), the
