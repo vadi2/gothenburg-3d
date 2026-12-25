@@ -9,7 +9,7 @@ let city, exit = 0;
 const check = (name, ok, detail) => { if (!ok) exit = 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${detail}`); };
 
 try {
-  city = await cityPage({ t: 14 });
+  city = await cityPage({ t: 14, draws: true });
   const { rows, off } = await city.page.evaluate((STEP) => {
     const { ctx, player } = window.__game, { THREE, scene, renderer, sky, lampHeads: heads } = ctx;
     const was = { time: sky.time, mode: ctx.mode, x: player.position.x, z: player.position.z, heading: player.heading };
