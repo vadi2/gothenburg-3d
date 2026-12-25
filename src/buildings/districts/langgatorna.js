@@ -39,14 +39,10 @@ export const LOOKS = {
   laYellow: brick(YELLOW),
   laPaleRoof: brick(YELLOW, { sheet: '#b08c80' }),
   laGreyBrick: brick(['#aa9d86', '#a39781']),
-  laBrick: brick(['#9a6652']),
   laPink: brick(['#9f7a68']),
-  laPinkFoot: brick(['#a88672'], { foot: [7.6, '#8f4d3b'] }),
   laPlum: brick(['#96705a'], { sheet: PLUM }),
   laStriped: brick(['#8a5548'], { seed: 143, foot: [4.4, '#cdbb91'] }),
   laNational: brick(['#7a5143'], { seed: 100, sheet: null, tiles: 1, felt: '#a9634c' }),
-  laJugend: brick(['#a88b66'], { seed: 100 }),
-  laTelegraph: brick(['#d5d3cd'], { seed: 100, sheet: null, tiles: 1, felt: '#bd7a52' }),
   laRedFoot: brick(['#a99574'], { foot: [4.2, '#6b3f35'] }),
   laAuction: brick(['#8f5344'], { seed: 104, deck: [RED] }), // its outline is too jagged for the slopes of a roof
   laRed: brick(['#8f5344'], { seed: 143 }),
@@ -82,11 +78,11 @@ const HOUSES = [
   // Its south side, Tredje Långgatan 17 to 29, 1884 to 1886: no. 17 of brick, the rest one long row of pale plaster.
   [-1067, 950, 'laGreyBrick'], [-1087, 956, 'laRow'], [-1105, 959, 'laRow'], [-1123, 963, 'laRow'], [-1140, 966, 'laRow'], [-1158, 969, 'laRow'],
   [-1181, 966, 'laRow'],
-  // Block 4, Barken, west half: brick of 1904 and 1905 at the corners, no. 30 of the 1910s, and the telegraph works of 1919 in white brick.
-  [-1170, 1005, 'laBrick'], [-1146, 999, 'laLight'], [-1129, 989, 'laNational'], [-1166, 1035, 'laJugend'], [-1138, 1034, 'laTelegraph'], [-1112, 1024, 'laRedFoot'],
+  // Block 4, Barken, west half: no. 30 of the 1910s. Both corner houses and the telegraph works are models (landmarks/barken-west.js).
+  [-1146, 999, 'laLight'], [-1129, 989, 'laNational'], [-1112, 1024, 'laRedFoot'],
   // Block 3, Briggen, and block 2, Skonaren: Fjärde Långgatan 4 to 6 of 1898, brick set in cream plaster; the corner to Plantagegatan of 1985, and
   // the south half of Linnégatan 9 to 11, red brick of 1898 (its north half is a model).
-  [-956, 964, 'laPink'], [-943, 962, 'laPink'], [-922, 960, 'laPinkFoot'], [-948, 994, 'laGreyBrick'], [-982, 1042, 'laStriped'], [-983, 1074, 'la1985'], [-957, 1069, 'laRed'],
+  [-956, 964, 'laPink'], [-943, 962, 'laPink'], [-948, 994, 'laGreyBrick'], [-982, 1042, 'laStriped'], [-983, 1074, 'la1985'], [-957, 1069, 'laRed'],
   // Block 1, Fregatten: patterned brick of 1893 to 1905, new houses of the 1990s at both corners of Fjärde Långgatan.
   [-1129, 1082, 'laNewWhite'], [-1029, 1049, 'laNewBrick'], [-1088, 1062, 'laOchre'], [-1071, 1059, 'laDarkRoof'], [-1055, 1056, 'laDarkRoof'], [-1023, 1080, 'laPlum'],
   [-1045, 1092, 'laYellow'], [-1062, 1094, 'laYellow'], [-1082, 1091, 'laOchreBrown'], [-1096, 1103, 'laYellow'], [-1111, 1103, 'laYellow'], [-1048, 1072, 'laOchreBrown'],
