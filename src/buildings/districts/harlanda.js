@@ -18,9 +18,8 @@ export const LOOKS = {
   hrlWorkshop: flats(['#e9cfae'], { villa: 1, pitch: 0.72 }), // by the south gate of the old prison, in the plaster of the prison; the painting on its gable is as steep (landmarks/wall-paintings.js)
   // Danska vägen and the cemetery
   hrlHallEast: hall([0.89, 0.45]), hrlHallNorthEast: hall([0.72, 0.69]), hrlHallNorthWest: hall([-0.82, 0.57]),
-  hrlShedRed: { style: PLAIN, plain: 1, walls: ['#c9b9a4'], roof: 'gabled', pitch: 0.3, felt: '#b5604a', gates: [0.4, -0.92] },
   hrlGarage: { style: PLAIN, plain: 1, walls: ['#dcd6c8'], roof: 'gabled', felt: '#c8694a', gates: [-0.65, -0.76] },
-  hrlKiosk: { style: PLAIN, plain: 1, walls: ['#d8d4ca'], roof: 'flat', cap: '#3c4247', deck: ['#4d555c'] },
+  hrlKiosk: { style: LAMELLA, plain: 1, hall: 1, walls: ['#d8d4ca'], roof: 'flat', cap: '#3c4247', deck: ['#4d555c'], stack: 0, shop: { to: [[-0.66, -0.75]], h: 2.3, min: 8, every: 9, canopy: '#3c4247', portal: '#4d555c' } }, // glass towards the street
   hrlParlan: flats(['#e8dfc6'], { villa: 1 }), hrlOffices: flats(['#e4e0d4'], { roof: 'flat', cap: '#d6d3c8', deck: ['#77704e', '#6f6a48'], planted: 1 }),
 };
 
@@ -91,7 +90,7 @@ const HOUSES = {
   ],
   // The works yard: halls of two roofs side by side, cut in pipeline/blocks/ostra_kyrkogarden.py
   hrlHallEast: [[2289.9, -835.4], [2286.5, -842.1], [2300.0, -811.4], [2296.1, -817.1]], hrlHallNorthEast: [[2318.2, -792.3], [2312.5, -797.4]], hrlHallNorthWest: [[2347.3, -810.0], [2342.8, -804.0]],
-  hrlShedRed: [[2277, -861]], hrlGarage: [[2336.5, -784]], hrlKiosk: [[2324.3, -772.1]], hrlParlan: [[2258.9, -898.4]], hrlOffices: [[2417.8, -779.5]],
+  hrlGarage: [[2336.5, -784]], hrlKiosk: [[2324.3, -772.1]], hrlParlan: [[2258.9, -898.4]], hrlOffices: [[2417.8, -779.5]],
 };
 // These also have a height, a colour of the roof or a number of floors: the fields of ./settle.js.
 const MORE = [

@@ -29,15 +29,15 @@ Colours in `src/buildings/districts/harlanda.js`, roofs in `harlanda-roofs.js` b
 - **Rows by Munkebäcksgatan** (3403 to 3436, -1078 to -818): long, flat dark roofs with a pale edge, two floors, white.
 
 - **Östra kapellet** (2413,-886), 1861-62, H J Strömberg: a Greek cross, 14.3 m from gable to gable, arms 8.2 m wide, plastered in a pale khaki yellow since the 1860s, blue-grey slate with pale valleys. Eaves 6 m, ridge 11.7 m, top of the stepped gables 13 m over a floor that lies five steps above the path. Ledges and caps are pinkish stone, a pair of buttresses under small gables with iron crosses at every corner. Pointed door and rose window to the west, tall pointed windows in the other arms. Low houses of 1955 and 2004 to the south and north: small arched windows, wooden doors, flat gables of brown sheet. Measured drawings of 1892, 1955 and 2019, photos and the list of colours: the city museum's report 2019:05 (looked at only).
-- **The cemetery's works yard** by Danska vägen (2265 to 2382, -875 to -750): grey asphalt and gravel, four low halls with two ridged roofs side by side, pale plaster and brown-grey sheets, a red shed, a garage under orange tiles, a car park with two rows, and the flat kiosk with its own.
+- **The cemetery's works yard** by Danska vägen (2265 to 2382, -875 to -750): grey asphalt and gravel, four low halls with two ridged roofs side by side, pale plaster and brown-grey sheets, a red shed, a garage under orange tiles, a car park with two rows, and the flat kiosk with its own. Bays of soil and gravel between low walls, heaps of sand, a dark lean-to at (2357,-857) and open containers along the north-east edge.
 - **Offices of the cemetery** (2418,-780): flat roofs in steps, overgrown brown and green.
 
 ## Still to be done
-- **The works yard**: bays of sand and soil along its north-east edge, a lean-to at (2356,-857), containers and small lorries, the wall towards the road.
+- **The works yard**: small lorries, the wall towards the road. The grass and trees between the yard and the car park, where the game still has graves.
 - **Gardens**: picket fences and hedges as in the city's survey.
 
 ## Guesses
-- The chapel's east window, and the houses' sides to the north and east; the colour of the halls' walls and which way their doors face (the yard).
+- The chapel's east window, and the houses' sides to the north and east; the colour of the halls' walls and which way their doors face (the yard); all heights in the works yard but the halls', the doors of the red shed, and the kiosk's front of glass.
 - Which villas have boards and which render; walls that no photo shows are taken to be like the one to the south. Pitches. Dormers in deep shade on north slopes may be missing.
 - How high the prison wall is (4.3 m), all ridges, towers and lanterns: off shadows and three photos. How many windows the cell building has in a row, and the backs of all houses.
 - The north sides of the staff houses, and everything on the smaller one but its outline, eaves and roof.

@@ -6,7 +6,7 @@ import { foot } from './harlanda-prison.js';
 import { at, edges, rect } from './facade.js';
 import { buttress } from './masonry.js';
 
-const PLASTER = paint('#948660', 'ochre'), STONE = paint('#a8968a', 'granite'), SLATE = paint('#59616c', 'slate'), SHEET = paint('#4b403a', 'copper');
+const PLASTER = paint('#a3987a', 'ochre'), STONE = paint('#a8968a', 'granite'), SLATE = paint('#59616c', 'slate'), SHEET = paint('#4b403a', 'copper');
 const LEAD = paint('#b4bac0', 0), IRON = paint('#26292b', 0), OAK = paint('#3d2f27', 'wood'), PINE = paint('#8f5528', 'wood'), WHITE = paint('#e4e1d6', 0), AMBER = paint('#8c6a40', 'paneLit');
 
 const FLOOR = 0.9, LONG = 7.15, HALF = 4.1, EAVE = FLOOR + 6, RIDGE = FLOOR + 11.7;
