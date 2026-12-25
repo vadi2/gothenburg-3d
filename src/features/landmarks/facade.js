@@ -48,10 +48,10 @@ export function curtain(f, e, y0, y1, storey, step, glass, strip, { lit = 0.4, s
     if (solid) wall(f, e, top, y + h, strip);
   }
 }
-/** A thin shade line every `step` metres along a wall, from y0 to y1, broken at the `holes` [distance, width, sill, height]; f.holes(e) gives those of the windows drawn so far. */
+/** A thin shade line every `step` metres along a wall, from y0 to y1 (under a gable a function of the distance), broken at the `holes` [distance, width, sill, height]; f.holes(e) gives those of the windows drawn so far. */
 export function joints(f, e, y0, y1, shade, holes = [], step = 0.3) {
   for (let t = step; t < e.len; t += step) {
-    let parts = [[y0, y1]];
+    let parts = [[y0, typeof y1 === 'function' ? y1(t) : y1]];
     for (const [m, w, y, h] of holes) if (Math.abs(t - m) < w / 2 + 0.09) parts = parts.flatMap(([a, b]) => [[a, Math.min(b, y - 0.08)], [Math.max(a, y + h + 0.08), b]]);
     for (const [a, b] of parts) if (b > a) f.block(...at(e, t), ...e.n, 0.035, a, b, 0.02, shade);
   }

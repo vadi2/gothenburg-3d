@@ -16,13 +16,13 @@ export function strips(f, e, y0, y1, holes, hex, pitch = 0.42) {
   const n = Math.round(e.len / pitch), top = typeof y1 === 'function' ? y1 : () => y1;
   for (let i = 1; i < n; i++) { const t = (i * e.len) / n; if (!holes.some(([c, h]) => Math.abs(t - c) < h)) f.block(...on(e, t), ...e.n, 0.06, y0, top(t), 0.03, hex); }
 }
-/** Saddle roof along x with boards under eaves and verges, a gutter and pipes; the gable walls are `wall`. */
-export function saddle(p, f, x0, x1, z0, z1, eave, top, tile, trim, wall, { over = 0.4, verge = 0.35 } = {}) {
+/** Saddle roof along x with boards under eaves and verges, a gutter and pipes; the gable walls are `wall`. `front` = the tiles of the slope towards +z, if others. */
+export function saddle(p, f, x0, x1, z0, z1, eave, top, tile, trim, wall, { over = 0.4, verge = 0.35, front = tile, gutter = trim === WTRIM ? trim : GUTTER } = {}) {
   const m = (z0 + z1) / 2, h = (z1 - z0) / 2, k = (top - eave) / h, low = eave - k * over, a = x0 - verge, b = x1 + verge;
   for (const s of [-1, 1]) {
     const z = m + s * (h + over), n = [0, 1, s * k];
-    f.quad(tile, [a, low + 0.16, z], [b, low + 0.16, z], [b, top + 0.16, m], [a, top + 0.16, m], n); f.quad(trim, [a, low, z], [b, low, z], [b, top, m], [a, top, m], n.map((v) => -v));
-    f.quad(trim, [a, low - 0.02, z], [b, low - 0.02, z], [b, low + 0.15, z], [a, low + 0.15, z], [0, 0, s]); p.limb([a, low + 0.06, z + s * 0.08], [b, low + 0.06, z + s * 0.08], 0.07, 0.07, trim === WTRIM ? trim : GUTTER, 6);
+    f.quad(s > 0 ? front : tile, [a, low + 0.16, z], [b, low + 0.16, z], [b, top + 0.16, m], [a, top + 0.16, m], n); f.quad(trim, [a, low, z], [b, low, z], [b, top, m], [a, top, m], n.map((v) => -v));
+    f.quad(trim, [a, low - 0.02, z], [b, low - 0.02, z], [b, low + 0.15, z], [a, low + 0.15, z], [0, 0, s]); p.limb([a, low + 0.06, z + s * 0.08], [b, low + 0.06, z + s * 0.08], 0.07, 0.07, gutter, 6);
     for (const [x, d] of [[a, -1], [b, 1]]) { f.quad(trim, [x, low - 0.1, z], [x, low + 0.2, z], [x, top + 0.2, m], [x, top - 0.12, m], [d, 0, 0]); f.quad(trim, [x - d * 0.05, low - 0.1, z], [x - d * 0.05, low + 0.2, z], [x - d * 0.05, top + 0.2, m], [x - d * 0.05, top - 0.12, m], [-d, 0, 0]); }
   }
   for (const [x, d] of [[x0, -1], [x1, 1]]) if (wall) f.tri(wall, [x, eave, z0], [x, eave, z1], [x, top, m], [d, 0, 0]);
