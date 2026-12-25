@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import sv from '../public/language/sv.js';
 import { AGENTS } from '../public/updates/agents.js';
+import { startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -69,6 +70,7 @@ async function visit(path, { languages = ['sv-SE', 'en'], before, ...options } =
   page.on('console', (m) => { if (m.text().includes('[language]')) said.push(m.text()); });
   page.on('pageerror', (e) => said.push(String(e)));
   await page.addInitScript((list) => Object.defineProperty(navigator, 'languages', { get: () => list }), languages);
+  if (path.startsWith('?')) await startUndrawn(page); // words need no city behind them, and on a slow machine a frame of it takes seconds
   await context.route(/^https?:\/\/(?!localhost)/, (route) => (route.request().url().startsWith(RAW) ? route.fulfill({ contentType: 'image/svg+xml', body: PAIR }) : route.fulfill({ status: 403, headers: { 'access-control-allow-origin': '*' }, body: '{}' })));
   await context.route('**/updates.json', (route) => route.fulfill({ json: saved }));
   await context.route((url) => url.pathname === '/', async (route) => { // the mark scripts/updates-copy.mjs leaves

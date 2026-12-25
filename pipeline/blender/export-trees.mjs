@@ -9,7 +9,7 @@ if (!out) { console.error('Usage: export-trees.mjs out-folder'); process.exit(2)
 await inGame('x=420&z=700&t=13&only=environment,terrain,roads,trees', 320, 180, async (page) => {
   await page.waitForFunction(() => window.__game.ctx.scene.getObjectByName('trees-close-linden'), null, { timeout: 90_000 });
   await settled(page); // the sculpted wood comes later
-  for (const name of ['linden', 'birch', 'spruce', 'linden-forked']) {
+  for (const name of ['linden', 'birch', 'spruce', 'linden-forked', 'linden-full', 'linden-oval']) {
     const list = await page.evaluate((n) => {
       const a = window.__game.ctx.scene.getObjectByName(`trees-close-${n}`).geometry.attributes, all = [];
       for (let i = 0; i < a.position.count; i++) all.push(a.position.getX(i), a.position.getY(i), a.position.getZ(i), a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i), a.aUv.getX(i), a.aUv.getY(i));
