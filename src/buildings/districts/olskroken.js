@@ -1,6 +1,6 @@
 // Olskroken round Redbergsparken, and the margarine works at Svangatan: docs/reference/olskroken.md. Heights are in the map, measured.
 import { LAMELLA, LANDSHOVDING, STONE, WOOD } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { houseAt, settleHouses } from './settle.js';
 
 // Upright boards on a ground floor of brick (`seed` under 153) or stone, under tiles.
 const boards = (walls, seed) => ({ style: LANDSHOVDING, walls: [walls], seed, roof: 'gabled', tiles: 1 });
@@ -18,9 +18,13 @@ const PITCH = 0.95, FRONTS = [
 ].map((f) => ({ kind: 'margarine', wall: '#96543f', pitch: PITCH, ...f }));
 
 export const LOOKS = {
-  // Kvarteret Dromedaren, 1910 to 1930: towards Svangatan yellow boards on red brick, and at the corner two houses of 1981 in yellow brick.
-  dromYellow: boards('#cdb26c', 124), dromSand: boards('#cbbd98', 76), dromGrey: boards('#b9bab2', 124), dromPale: boards('#dcd6c4', 76),
-  drom1981: { style: LAMELLA, plain: 1, walls: ['#bd9560'], brick: 1, roof: 'gabled', tiles: 1 },
+  // Kvarteret Dromedaren, 1910 to 1930: towards Svangatan yellow boards on red brick, and at the corner two houses of 1981 in pink brick over yellow.
+  dromYellow: boards('#cdb26c', 124),
+  svanGable: { ...boards('#cdb26c', 124), art: [{ kind: 'gablePilasters', near: [2251.7, 1412.2], m: 19.7, half: 3.6 }] },
+  svanBay: { ...boards('#cdb26c', 124), art: [{ kind: 'whiteBay', near: [2281, 1407], m: 13.6, w: 3.4, out: 0.6 }] },
+  dromSand: boards('#cbbd98', 76), dromGrey: boards('#b9bab2', 124), dromPale: boards('#dcd6c4', 76),
+  drom1981: { style: LAMELLA, plain: 1, walls: ['#c78a68'], brick: 1, foot: [3, '#cdaa6c', 1], roof: 'gabled', tiles: 1 },
+  svan1981: { style: LAMELLA, plain: 1, walls: ['#c78a68'], brick: 1, foot: [3, '#cdaa6c', 1], roof: 'gabled', tiles: 1, pitch: 0.55, turn: [[2199.9, 1397.8], [2203.4, 1414.3], [2216.4, 1411.9], 6.6], art: [{ kind: 'brickGable', near: [2207.8, 1420.2], m: 3.2, half: 1.9, hex: '#c78a68', roof: '#a4543f' }] },
   // Kvarteret Renen at Redbergsplatsen, 1890 to 1925: every house another.
   renenSand: boards('#cfc09a', 205), renenGreen: boards('#aeb6a0', 76), renenWhite: boards('#dedace', 205), renenOchre: boards('#bf9f66', 124),
   renen1947: { style: LAMELLA, plain: 1, walls: ['#d6d0bf'], roof: 'gabled', tiles: 1 }, // brick, plastered in the 1980s
@@ -58,7 +62,7 @@ export const LOOKS = {
 
 // The middle of the box round each house (metres east and south) and its look.
 const HOUSES = [
-  [2206, -1409, 'drom1981'], [2226, -1411, 'drom1981'], [2251, -1401, 'dromYellow'], [2280, -1392, 'dromYellow'], // along Svangatan
+  [2206, -1409, 'svan1981'], [2226, -1411, 'drom1981'], [2251, -1401, 'svanGable'], [2280, -1392, 'svanBay'], // along Svangatan
   [2281, -1360, 'dromSand'], [2275, -1325, 'dromGrey'], [2271, -1299, 'dromPale'], [2260, -1274, 'dromSand'],      // along Ånäsvägen
   [2233, -1275, 'dromGrey'], [2235, -1296, 'dromYellow'], [2234, -1324, 'dromPale'], [2219, -1347, 'dromSand'],    // along Sparvgatan
   [2217, -1362, 'dromGrey'], [2203, -1383, 'dromPale'], [2239, -1376, 'dromSand'],
@@ -76,5 +80,9 @@ const HOUSES = [
   [2231, -1543, 'ejderBlue'], [2249, -1531, 'ejderRed'], [2291, -1516, 'anasCorner'], [2297, -1545, 'anas1905'],
 ];
 
-/** Sets the look of the houses above. Returns how many were found. */
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+/** Sets the look of the houses above and the wide gable on Svangatan, placed by the city's aerial photo of 2025. Returns how many were found. */
+export function settle(buildings) {
+  const wide = buildings.find((b) => houseAt([[2251, -1401]], b.r[0]));
+  if (wide) wide.gables = 'W U@-4.8:7';
+  return settleHouses(buildings, HOUSES, LOOKS);
+}
