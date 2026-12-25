@@ -15,10 +15,11 @@ export function nearKerb(ctx, x, z, r, filter) {
   return hit;
 }
 
-/** Has the street { seg } of ctx.nearestRoad() a pavement on the side where x,z lies? pipeline/no_pavements.py knows. */
-export function pavedSide({ seg }, x, z) {
-  const np = seg.way?.np, p = seg.xz;
-  if (!np) return true;
+const USUAL = 2.1; // m: the pavement of street-details.js with its kerb, where none is measured
+/** m from the asphalt to the back of the pavement on the side of x,z of the street { seg } of ctx.nearestRoad(), 0 if there is none: from pipeline/no_pavements.py and pavement_widths.py. */
+export function pavementWidth({ seg }, x, z) {
+  const { np, pv } = seg.way ?? {}, p = seg.xz;
+  if (!np && !pv) return USUAL;
   let from = 0, best = Infinity, at = 0, side = 0;
   for (let i = 0; i + 3 < p.length; i += 2) {
     const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], len = Math.hypot(dx, dz) || 1, rx = x - p[i], rz = z - p[i + 1];
@@ -26,5 +27,5 @@ export function pavedSide({ seg }, x, z) {
     if (d < best) { best = d; at = from + t; side = rz * dx - rx * dz > 0 ? 2 : 1; }
     from += len;
   }
-  return !(noPavement(np, at) & side);
+  return noPavement(np, at) & side ? 0 : pv?.[side - 1] / 10 || USUAL;
 }
