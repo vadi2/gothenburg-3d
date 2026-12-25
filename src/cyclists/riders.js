@@ -169,7 +169,7 @@ export function think(r, movers, cars, post, light = () => null) {
   const stay = way > Math.max(r.to, r.shift) + 0.05 && r.wait < 10 && met.some((m) => m.who && hits(0)(m)) && !met.some((m) => !m.who && hits(r.shift)(m)) && lights();
   if (way !== undefined && !stay) {
     r.to = way;
-    r.wait = 0;
+    if (r.v > 0.6) r.wait = 0; // not for whoever stands and finds now this way, now that one
   } else {
     let first = null;
     for (const m of met) if (hits(r.shift)(m) && (!first || m.a < first.a)) first = m;

@@ -213,6 +213,19 @@ function beside(r) {
     if (inside > 3) walls++; // frames: more than touching it
     if (r.z < 75) late++;
   }
+  let longest = 0;
+  for (let px = -1.355; px < -1.15; px += 0.02) for (let pz = 65.59; pz < 66.6; pz += 0.1) { // a lamp post on the right and three people on the left, further on: now this side looks free, now that one
+    const r = Object.assign(newRider({ ...path, half: 2.368, base: 1.184 }, 20, () => 0.5), { v: 5.317, seed: 0 });
+    const feet = [[0.884, 68.47], [1.76, 68.32], [0.571, 68.54]].map(([x, z]) => ({ x, z, vx: 0, vz: 0, room: 0.55 }));
+    let stood = 0;
+    for (let f = 0; f < 7200 && r.z < 75; f++) {
+      if (f % 6 === 0) think(r, feet, [], (x, z) => Math.hypot(x - px, z - pz) < 0.3);
+      move(r, 1 / 60, 5.317, () => 0.5);
+      stood = r.v < 0.3 ? stood + 1 / 60 : 0;
+      longest = Math.max(longest, stood);
+    }
+  }
+  check('nobody stands for long between a post and people, now for this side, now for that', longest < 25, `${longest.toFixed(0)} s at most, limit 25`);
   check('nobody rides through the corner of a house to get past somebody', !walls && !late, `${walls} of ${houses} did, ${late} never got past`);
   check('nobody goes on riding inside somebody on foot', !trapped, `${trapped} of ${tried} for more than 3 s`);
   check('nobody rides through somebody on foot before the light', !through, `${through} of ${met}`);
