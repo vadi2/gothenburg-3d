@@ -68,7 +68,7 @@ class Survey:
         self.kerbs = Lines([line_of(g) for code, _, g in kerbs if str(code).startswith(EDGE)])
         self.paths = Lines([line_of(g) for code, _, g in kerbs if not str(code).startswith(EDGE)])
         self.walls = Lines([line_of(g[1:] if kind in ("wall", "blocks") else g, 0.1)  # these two begin with their height
-                            for d in walls.values() for kind, rows in d.items() if kind != "area" for g in rows])
+                            for d in walls.values() for kind, rows in d.items() if kind not in ("area", "look") for g in rows])
 
     def tight(self, line, side, half, places):
         """Those of these places (m along a street) where there is no pavement on this side (1 the left, -1 the right): none, unless the garden begins at the kerb

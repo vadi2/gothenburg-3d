@@ -7,7 +7,7 @@ import { PALETTE } from '../colours.js';
 import { settleHouses } from './settle.js';
 
 const RED = ['#7d3a2d', '#83402f', '#74372c'], BROWN = ['#5d4a3b', '#6b5544'], PALE = ['#d9d3c0', '#cfc8ae', '#d6d6cf'];
-const hut = (walls, more) => ({ style: WOOD, walls, roof: 'gabled', pitch: 0.38, stack: 0, ...more }); // the roof in the colour of the photo
+const hut = (walls, more) => ({ style: WOOD, walls, roof: 'gabled', pitch: 0.38, stack: 0, sober: 1, ...more }); // the roof in the colour of the photo; no moulding under eaves as low as these
 const low = (walls, more) => ({ style: LAMELLA, walls, roof: 'flat', plain: 1, noPlant: 1, stack: 0, grounded: 1, ...more });
 
 export const LOOKS = {
@@ -21,14 +21,14 @@ export const LOOKS = {
   // Skatås: long huts of boards on the slope and round the field, and the house with the changing rooms.
   delsjoHut: hut(RED),
   delsjoHutBrown: hut(BROWN, { sheet: ['#474c50', '#4d4c49'] }),
-  delsjoHutGrey: hut(RED, { sheet: '#5a6468' }),
-  delsjoHutWing: hut(RED, { wings: 1, sheet: '#5a6468' }),
+  delsjoHutGrey: hut(RED, { sheet: '#474c50' }),
+  delsjoHutWing: hut(RED, { wings: 1, sheet: '#474c50' }),
   delsjoCentre: low(['#7f5344'], { brick: 1, felt: '#5d6c73', cap: '#c9ced0', noPlant: undefined }),
 
   // The allotments: a cottage on nearly every plot, the smallest outlines are sheds.
-  delsjoCottage: { style: WOOD, walls: PALETTE[WOOD], roof: 'gabled', pitch: 0.5, stack: 0 },
-  delsjoShed: { style: WOOD, walls: [...RED, ...BROWN, '#8b8f8a'], roof: 'gabled', pitch: 0.3, stack: 0 },
-  delsjoClub: hut(['#d8c9a0'], { wings: 1, tiles: 1, pitch: 0.45 }),
+  delsjoCottage: { style: WOOD, walls: PALETTE[WOOD], roof: 'gabled', pitch: 0.5, stack: 0, sober: 1 },
+  delsjoShed: { style: WOOD, walls: [...RED, ...BROWN, '#8b8f8a'], roof: 'gabled', pitch: 0.3, stack: 0, sober: 1 },
+  delsjoClub: hut(['#d8c9a0'], { tiles: 1, pitch: 0.45, ridge: [0.08, 1] }), // two parts, side by side, each under a gable of its own
 
   // In the woods and by the water: villas, club houses, and halls of sheet.
   delsjoVilla: hut([...PALE, ...RED], { tiles: 1, pitch: 0.6, stack: undefined }),
@@ -59,7 +59,7 @@ const HOUSES = {
   delsjoHutWing: [[4228, 425.3]],
   delsjoCentre: [[4107.1, 366.1]],
 
-  delsjoClub: [[4106.9, 1036]],
+  delsjoClub: [[4104.6, 1027.7], [4109.8, 1039]],
 
   delsjoVilla: [[4099.5, 747.8], [4115.2, 1513.6], [4103.1, 1593.4], [4123.5, 1613.3], [4146.6, 1638.5], [3962.9, 1530.3]],
   delsjoVillaWing: [[3920.4, 1407]],

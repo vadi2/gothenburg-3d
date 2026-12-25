@@ -3,6 +3,7 @@
 // city's aerial picture of 2025, see docs/reference/johanneberg.md, which also says what is a guess.
 import { LAMELLA, MODERN, STONE } from '../styles.js';
 import { TOPS } from './johanneberg-tops.js';
+import { COPPER_TOP, LONG_WING, NORTH_WING, TOWER } from './chalmers-roofs.js';
 import { houseAt, settleHouses } from './settle.js';
 
 // Smooth fronts without frames round the windows. Terrassgatan and Kjellbergsgatan, 1924 to 1928, have small dormers of red sheet as well.
@@ -47,12 +48,12 @@ export const LOOKS = {
   njDormerWest: slab('#d8cdb2', '#d8d1be', { roof: 'gabled', tiles: 1, tower: { ring: [871.9, -2253.8, 877.8, -2267.5, 882.6, -2265.4, 876.7, -2251.8], h: 13.4, wall: '#d8cdb2', cap: '#b5655a', top: '#b5655a' } }),
   njDormerEast: slab('#dbd6c8', '#d8d3c5', { roof: 'gabled', tiles: 1, tower: { ring: [906.8, -2239.3, 913.5, -2253.1, 918.1, -2250.8, 911.5, -2237.0], h: 15.4, wall: '#dbd6c8', cap: '#b5655a', top: '#b5655a' } }),
   // The three by Eklandagatan have a low roof of dark felt.
-  njLow: slab('#d6d2c7', '#cfcbc0', { roof: 'gabled', pitch: 0.12, sheet: '#6a6e6d' }),
+  njLow: slab('#d6d2c7', '#cfcbc0', { roof: 'gabled', pitch: 0.12, sheet: '#45494a' }),
   njPlate: { style: LAMELLA, walls: ['#cfcfca'], roof: 'flat', cap: '#8d9192', plain: 1 },
   // The workhouse of 1888, later Vasa hospital: smooth pale render under green copper, and the yard between two of its houses under glass.
   njWard: { style: STONE, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.45, sheet: COPPER, plain: 1 }, njWardLink: { style: STONE, walls: ['#d9d3c2'], roof: 'gabled', pitch: 0.45, sheet: COPPER, plain: 1 },
   // Gibraltargatan 1 C: yellow brick, a floor of copper set back on top.
-  njCopperTop: { style: MODERN, walls: ['#a98d63'], brick: 1, seed: 140, roof: 'flat', cap: COPPER, set: [3, 1.2, COPPER], deck: [COPPER] },
+  njCopperTop: { style: MODERN, walls: ['#a98d63'], brick: 1, seed: 140, roof: 'flat', cap: COPPER, deck: [COPPER], works: COPPER_TOP },
   // Student housing of 2004 by Kemivägen: grey-green slabs with a white line under each floor.
   njSlate: { style: LAMELLA, fresh: 1, walls: ['#5f6966'], roof: 'flat', cap: '#d9dcd8', deck: ['#5c6066'], bands: { col: '#d9dcd8', from: 0, to: 0.1, smooth: 1 }, plain: 1 },
   // The guest house of the university at Gibraltargatan, black from top to bottom, and the white living lab of 2016, whose rooms can be exchanged.
@@ -67,6 +68,8 @@ export const LOOKS = {
   // Volrat Thamsgatan 2, 2019: flat roofs of grey sheet with solar panels, off the aerial photo of 2025; the pale walls after the sketch in the plan of 2015
   njPairWest: { ...pair, solar: { at: [[1136.7, 1648.1, 1140.8, 1663, 3.2], [1141.1, 1646.7, 1146.1, 1661.4, 4.4]] } }, njPairEast: { ...pair, solar: { at: [[1153.6, 1639.1, 1158.4, 1654.7, 3.9]] } }, njPairLink: { ...pair, style: MODERN, walls: ['#6d7679'] },
 };
+for (const [name, works] of [['njSlateLow', NORTH_WING], ['njSlateLong', LONG_WING], ['njSlateTower', TOWER]]) LOOKS[name] = { ...LOOKS.njSlate, works };
+delete LOOKS.njSlate;
 
 const BLOCKS = [
   [560, 1440, 672, 1590, 'njOld'], [640, 1500, 762, 1702, 'njPlain'], [700, 1690, 806, 1768, 'njPlain'], [806, 1645, 898, 1760, 'njEntitan'],
@@ -80,7 +83,7 @@ const CORNERS = [
 
 const HOUSES = [
   [437.6, 1565.7, 'njWard', 0, 0, undefined, 3], [471.1, 1549.8, 'njWard', 0, 0, undefined, 3], [504.8, 1534.4, 'njWard', 0, 0, undefined, 3], [454.6, 1558.3, 'njWardLink'],
-  [542.2, 1702.9, 'njSlate', 0, 0, undefined, 5], [576.3, 1709.2, 'njSlate', 0, 0, undefined, 8], [586.6, 1748, 'njSlate', 0, 0, undefined, 12], [626.5, 1709.3, 'njCopperTop'],
+  [542.2, 1702.9, 'njSlateLow', 0, 0, undefined, 5], [576.3, 1709.2, 'njSlateLong', 0, 0, undefined, 8], [586.6, 1748, 'njSlateTower', 0, 0, undefined, 12], [626.5, 1709.3, 'njCopperTop'],
   [760, 1956.9, 'njBlack'], [758.9, 2248.6, 'njLab'], [1032.6, 1776.1, 'njWater'],
   [1142, 1654, 'njPairWest', 0, 0, undefined, 2], [1154.9, 1647, 'njPairEast', 0, 0, undefined, 4], [1149.2, 1651.6, 'njPairLink'],
   [788.7, 1763.4, 'njParish', 0, 0, '#cf7c4a'], [791, 1783, 'njParishLink'],
@@ -90,7 +93,7 @@ const HOUSES = [
   [803, 1530, 'njCream', 0, 0, '#b97d78'], [832, 1557, 'njWhite', 0, 0, '#ba6458'], [862, 1584, 'njCream', 0, 0, '#cab3a8'], [830, 1604, 'njWhite', 0, 0, '#ac625b'],
   [770, 1551, 'njWhite', 0, 0, '#d2c0af'], [800, 1578, 'njSand', 0, 0, '#b78370'], [768, 1599, 'njCream', 0, 0, '#968980'], [796, 1625, 'njWhite', 0, 0, '#6e8488'],
   [781, 2304, 'njSaddle', 0, 0, '#ba937b'], [813, 2291, 'njSaddleWarm', 0, 0, '#ca9673'], [849, 2277, 'njSaddle', 0, 0, '#c18a68'], [801, 2367, 'njSaddleWarm', 0, 0, '#c19b85'], [838, 2358, 'njSaddle', 0, 0, '#bd8c70'],
-  [883, 2263, 'njDormerWest', 0, 0, '#99816a'], [918, 2249, 'njDormerEast', 0, 0, '#95806b'], [878, 2348, 'njLow'], [917, 2339, 'njLow'], [957, 2329, 'njLow'],
+  [883, 2263, 'njDormerWest', 0, 0, '#a6846c'], [918, 2249, 'njDormerEast', 0, 0, '#a5846e'], [878, 2348, 'njLow'], [917, 2339, 'njLow'], [957, 2329, 'njLow'],
   [1186, 1920, 'njPlate', 0, 0, '#c2c5c6'], [961, 1874, 'njStudents', 0, 0, '#b78262'], [963, 1843, 'njStudents', 0, 0, '#bd7d62'], [955, 1819, 'njStudents', 0, 0, '#b87a60'],
 ];
 
