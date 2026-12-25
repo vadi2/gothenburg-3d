@@ -3,7 +3,7 @@
 // Roofs, chimneys, solar panels and where the balconies are: the city's aerial photo of 2025. Heights: measured. The red brick, the tiles and the lantern of the
 // pensioners' house: Göteborgs stadsmuseum's conservation programme, part 1, page 352. Assumed, since no photo from the street was found: all other walls.
 import { LAMELLA } from '../styles.js';
-import { houseAt, keepDecks, settleHouses } from './settle.js';
+import { all, houseAt, keepDecks, settleHouses } from './settle.js';
 
 const PLINTH = [0.7, '#a39e92'], PALE = '#c4c5bb', RED = '#a8553f', SMOKE = '#5b5450', WHITE = '#dcdbd4';
 const SOUTH = [-0.12, -0.99], WEST = [-0.99, 0.1], EAST = [0.99, -0.1];
@@ -24,17 +24,17 @@ export const LOOKS = {
   northPyramid: house('#dfdacb', 'hipped', { tiles: 1, pitch: 0.45, felt: '#c09a8c', foot: PLINTH, balcony: sides(SOUTH, 2) }),
   northPension: house('#8f4f40', 'hipped', { brick: 1, tiles: 1, pitch: 0.55, felt: '#d9824f' }),
   estate: modern('#55626b', { balcony: sides([-0.3, -0.95], 2) }),
+  estateSide: modern('#55626b', { balcony: sides([0.99, 0.05], 2) }),
   estateRow: modern('#55626b', { balcony: sides([-0.83, 0.55], 1) }), // a balcony before every flat on the side away from the road
   estatePale: modern('#8b919e', { balcony: sides([0.95, 0.3], 3) }),
   northChain: modern('#68757d'), // two floors
   northLong: modern('#66727b'), northLink: modern('#66727b', { shut: 1 }), // the narrow parts between the houses of a row
   northSchool: house('#d9d6cc', 'flat', { hall: 1, noPlant: 1, cap: '#d2d4d2', deck: ['#c9ccca'] }),
-  northShed: house('#8b7a68', 'flat', { noPlant: 1, cap: '#5a646b', deck: ['#66727b'] }),
+  northShed: house('#8b7a68', 'flat', { cap: '#5a646b', deck: ['#66727b'] }),
   northHut: house('#8d4f42', 'gabled', { pitch: 0.4, felt: '#c98363' }), // sheds and bicycle stores under tiles
 };
 
 // The middle of each house, x east and z south in metres.
-const all = (look, places) => places.map((p) => [...p, look]);
 const HOUSES = [
   ...all('northOrange', [[-2238.5, -2588.4], [-2723.8, -2598.2], [-2681.6, -2560.9]]),
   ...all('northPink', [[-2171.6, -2575.8]]),
@@ -45,7 +45,8 @@ const HOUSES = [
   ...all('northSquare', [[-1932.5, -2649.6], [-1954.8, -2611.2], [-1977, -2572.8]]),
   ...all('northPyramid', [[-2488.7, -2706.4], [-2452.8, -2697.6]]),
   ...all('northPension', [[-1908.5, -2687.7]]),
-  ...all('estate', [[-1853.6, -2620.4], [-1836.3, -2587.2], [-1835.8, -2549.3], [-1826.2, -2676.9]]),
+  ...all('estate', [[-1853.6, -2620.4], [-1836.3, -2587.2], [-1835.8, -2549.3]]),
+  ...all('estateSide', [[-1826.2, -2676.9]]),
   ...all('estateRow', [[-1779.8, -2622.1]]),
   ...all('estatePale', [[-1788, -2685.6], [-1755.1, -2704.9]]),
   ...all('northSchool', [[-1691.7, -2607.4], [-1708, -2572.6]]),
@@ -56,7 +57,7 @@ const HOUSES = [
   ]),
   ...all('northLink', [[-1456.3, -2702.6], [-1438.9, -2689.1], [-1429.8, -2668.4]]),
   ...all('northShed', [[-1816.8, -2633.9], [-1815.7, -2622.1], [-1820.8, -2561.2], [-1769.6, -2667.5], [-1726.3, -2588.7], [-2345.8, -2556.4]]),
-  ...all('northHut', [[-1964.2, -2662.7], [-1988.2, -2624.4], [-2006, -2584.2], [-1995.6, -2554.8], [-2271.4, -2607.4]]),
+  ...all('northHut', [[-1964.2, -2662.7], [-1988.2, -2624.4], [-2006, -2584.2], [-1995.6, -2554.8], [-2271.4, -2607.4], [-1936.3, -2664.8], [-1959.3, -2627.8], [-1980.8, -2590.1]]),
 ];
 
 const stack = (col, w, d, up, at) => ({ kind: 'stack', w, d, up, col, at });

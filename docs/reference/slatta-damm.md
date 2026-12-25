@@ -67,7 +67,7 @@ Assumed on Gulmårevägen, Tomatvägen, Rödlöksvägen and Solslättsvägen: pa
 
 | Place (x, z) | Really | In the game |
 |---|---|---|
-| **-2550,-2553**, -2611,-2595, -2669,-2645, -2705,-2698 | Zigzag blocks of three wings, orange-red tiles, like the one at -2480,-2516; small bay windows or balconies to the yards | Made without the balconies |
+| **-2550,-2553**, -2611,-2595, -2669,-2645, -2705,-2698 | Zigzag blocks of three wings, orange-red tiles, like the one at -2480,-2516; small bay windows or balconies to the yards | Made; balconies only on the sides to the south-east, their number a guess |
 | **-2240,-2552**, -2201,-2545 | The two western ones of six plastered point houses (museum, page 352); the second has a roof terrace cut into its north slope | Made |
 | **-2172,-2576**, -2239,-2588, -2724,-2598, -2682,-2561, -2187,-2625 | Slabs under a ridge, orange tiles, balconies on the long side, chimneys in a row north of the ridge; eight pale roof windows on the second | Made; how many balconies is a guess |
 | **-2091,-2560**, -1990,-2679, -2012,-2641, -2035,-2603, -2228,-2658 | Slabs of two parts, one stepped back about 3 m, each under a ridge of its own (`pipeline/blocks/slatta_damm_north.py`); solar panels along both parts of -2012,-2641 | Made |
@@ -78,7 +78,7 @@ Assumed on Gulmårevägen, Tomatvägen, Rödlöksvägen and Solslättsvägen: pa
 | **-1692,-2607**, -1708,-2573 | School or preschool of one floor, white roofs | Made; walls a guess |
 | **x -1660 to -1440, z -2705 to -2540** | 50 homes of two floors like those on Gulmårevägen, a garage between every two, a shed in every garden; solar panels on 12 of them; flat blue-grey rows round them, and one stepped block 100 m long at -1406,-2591 | Made; the walls of the flat-roofed ones are a guess |
 
-Fronts, roofs, chimneys and panels are read off the photo of 2025. Not made: car parks (-2320,-2650; between the blocks of the estate), play yards, the glass roofs on the long block of the estate.
+Fronts, roofs, chimneys and panels are read off the photo of 2025. Without a look of their own: the villas at -1719,-2556 and -1751,-2553 with their garages, the church at -2829,-2692. Not made: car parks (-2320,-2650; between the blocks of the estate), play yards, the glass roofs on the long block of the estate.
 
 ## The villas (Ibsensgatan, Björnsonsgatan, Nansensgatan, Tuvevägen)
 Read off the city's aerial photo of 2025 for each house in its own frame, in `src/buildings/districts/slatta-damm-villas.js` and `pipeline/slatta-damm-sheds.json`:
