@@ -1884,12 +1884,12 @@ material.specularColor *= 1.0 - material.clearcoat; material.specularColorBlende
             clearcoatRadiance = mix(vec3(dot(clearcoatRadiance, vec3(0.2126, 0.7152, 0.0722))), clearcoatRadiance, 0.45);
             { // the map of the sky has plain walls and an empty street
               vec3 to = inverseTransformDirection(reflect(-geometryViewDir, geometryClearcoatNormal), viewMatrix);
-              vec4 seen = houseRow(to, 0.0);
+              vec4 seen = houseRow(to);
               clearcoatRadiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a);
             }
           #endif${glass ? `
-          { vec4 seen = houseRow(fromCar(inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix)), 0.0); radiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a); }` : `
-          if (chrome > 0.0) { vec4 seen = houseRow(inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix), 0.0); radiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a); }`}`)
+          { vec4 seen = houseRow(fromCar(inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix))); radiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a); }` : `
+          if (chrome > 0.0) { vec4 seen = houseRow(inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix)); radiance *= mix(0.2 + 1.5 * seen.rgb, vec3(1.0), seen.a); }`}`)
         // Glass: what it mirrors hides what is behind it.
         .replace('#include <opaque_fragment>', `if (uLit.x > 0.0) {
             vec3 eye = normalize(vViewPosition);
@@ -1919,7 +1919,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;' +
           float up = dot(away, hemisphereLights[0].direction);
           vec3 sky = hemisphereLights[0].skyColor, ground = hemisphereLights[0].groundColor;
           // A street all round, see surroundings(): edges that slide over the body as it passes.
-          vec3 to = inverseTransformDirection(away, viewMatrix);${glass ? ' vec3 shifted = fromCar(to); up = shifted.y;' : ''} vec4 seen = houseRow(${glass ? 'shifted' : 'to'}, 0.0);
+          vec3 to = inverseTransformDirection(away, viewMatrix);${glass ? ' vec3 shifted = fromCar(to); up = shifted.y;' : ''} vec4 seen = houseRow(${glass ? 'shifted' : 'to'});
           vec3 road = mix(vec3(dot(ground, vec3(0.2126, 0.7152, 0.0722))), ground, 0.35), street = road * 0.35, wall = mix(road, sky, 0.35);
           #ifdef SUN_DIRECTION
             street += SUN_COLOR * 0.09 * saturate(dot(SUN_DIRECTION, hemisphereLights[0].direction)); // partly in the shade of the houses
@@ -1934,7 +1934,7 @@ ${glass ? '' : LAMP_NORMAL + 'if (bowl > 0.0) diffuseColor.rgb *= 0.2 * bowl;' +
           vec3 shine = gloss * fresnel * RECIPROCAL_PI * mirrored;
           ${glass ? '' : 'if (sheen > 0.0) shine += (sheen + 0.35 * pow(1.0 - saturate(dot(normal, eye)), 4.0)) * RECIPROCAL_PI * mix(road, sky, smoothstep(-0.5, 0.8, up)) * 0.6;'}
           ${glass ? '' : `if (flakes > 0.0) { // flakes of metal under the lacquer mirror the street too, blurred and in the colour of the paint
-            vec4 wide = houseRow(to, 5.0);
+            vec4 wide = houseRowWide(to);
             outgoingLight *= 1.0 - 0.6 * flakes;
             shine += 0.85 * flakes * RECIPROCAL_PI * diffuseColor.rgb * MIRRORED(wide);
           }`}
