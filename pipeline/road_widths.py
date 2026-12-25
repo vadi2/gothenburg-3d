@@ -6,18 +6,24 @@ Usage: python3 -I pipeline/road_widths.py public/data/roads.json           set t
 Overture has no widths or lane counts. src/core/road-width.js knows a usual width per class; this adds "w" (dm) to
 motorways, trunk roads and all ramps. A carriageway is two lanes of 3.5 m with 1 m of asphalt outside the edge line on
 either side, a ramp one lane. Where the opposite carriageway is close, both get narrower so that a median is left.
-The E6 through town has three lanes wherever there is room for them between its carriageways for LASTS or more.
-build_city.py calls fix().
+The E6 has three lanes, narrower ones where it is 11 m wide, in the places listed in E6 below, wherever there is room for them between its carriageways for LASTS or more.
+build_city.py calls fix(), and beside_ramps() once the streets have their measured widths.
 """
 import collections, json, math, pathlib, sys
 
+from shapely.geometry import LineString
+
+STUB = 150                            # dm: a street shorter than this takes the width of the one it goes on from
+STREETS = ("tertiary", "unclassified")
+ISLAND, LANE = 10, 30                 # dm: the island between two one-way streets that lead to ramps, and the least they keep for a lane (a single one half as much again)
 WANT = {"motorway": 9.0, "trunk": 8.5}
-THREE = 12.5            # m, three lanes
 LEAST = {"motorway": 7.0, "trunk": 6.5}
 RAMP = {"motorway": 5.0, "trunk": 5.0, "primary": 4.5, "secondary": 4.5, "tertiary": 4.5}
 LASTS = 300             # m; a third lane that ends sooner is no lane
 MEDIAN = 1.6            # m between the asphalt of both directions
-E6 = (1500, -1700, 2150, 2100)  # x0, z0, x1, z1 in m, z to the south
+# Where the E6 has three lanes: x0, z0, x1, z1 in m, z to the south, and how wide a carriageway is there. Through Mölndal it is narrower:
+# 11 m between the guard rails on the city's photo of 2021. In between, south of Kallebäck, it has two.
+E6 = [((1500, -1700, 2150, 2100), 12.5), ((2380, 2880, 2800, 4150), 11.0)]
 STEP, REACH, CELL = 10.0, 30.0, 30.0
 
 
@@ -66,16 +72,18 @@ def fix(segs):
         found.sort()
         gaps.append(found[len(found) // 10] if found else None)  # the narrowest place, but for a tenth
 
-    def room(k):
+    def three(k):
+        """The width that three lanes take here, or None where there are two."""
         x, z = lines[k][len(lines[k]) // 2]
-        return big[k]["c"] == "motorway" and gaps[k] and gaps[k] >= THREE + MEDIAN and E6[0] < x < E6[2] and E6[1] < z < E6[3]
+        w = next((w for (x0, z0, x1, z1), w in E6 if x0 < x < x1 and z0 < z < z1), None)
+        return w if w and big[k]["c"] == "motorway" and gaps[k] and gaps[k] >= w + MEDIAN else None
 
-    three = lasting([k for k in range(len(big)) if room(k)], lines)
+    wide = lasting([k for k in range(len(big)) if three(k)], lines)
     widths = {}
     for k, (s, gap) in enumerate(zip(big, gaps)):
         w = WANT[s["c"]]
-        if k in three:
-            w = THREE
+        if k in wide:
+            w = three(k)
         elif gap:
             w = max(LEAST[s["c"]], min(w, gap - MEDIAN))
         widths[id(s)] = round(w * 2) * 5
@@ -87,6 +95,47 @@ def fix(segs):
         if w is not None and s.get("w") != w:  # other streets have theirs from street_room.py and cycle_paths.py
             changes += 1
             s["w"] = w
+    return changes
+
+
+def beside_ramps(segs):
+    """Two one-way streets of one name that run against each other, 4 to 18 m apart, and lead to ramps (and the next piece of each) get narrower
+    where they overlap, so that ISLAND is left between them: the survey of kerbs often took both as one. On the map, the street between the end of
+    one ramp and the start of the next is no link. Returns the changes."""
+    ends = lambda s: (tuple(s["p"][:2]), tuple(s["p"][-2:]))
+    ramps = {e for s in segs if s["t"] == "road" and s.get("sc") == "link" and s["c"] in RAMP for e in ends(s)}
+    ways = [s for s in segs if s["t"] == "road" and s["c"] in STREETS and s.get("sc") != "link" and s.get("ow") and s.get("w") and s.get("n") and not s.get("tu")]
+    names = collections.defaultdict(list)
+    for s in ways:
+        names[s["n"]].append(s)
+    changes = 0
+    for same in names.values():
+        touch = {e for s in same if any(e in ramps for e in ends(s)) for e in ends(s)}
+        lines = [LineString(list(zip(s["p"][::2], s["p"][1::2]))) for s in same]
+        for s, line in zip(same, lines):
+            if not any(e in touch for e in ends(s)):
+                continue
+            others = [l for o, l in zip(same, lines) if o is not s and o.get("lv", 0) == s.get("lv", 0)]
+            apart = []
+            for d in range(25, int(line.length), 50):
+                p, q = line.interpolate(d), line.interpolate(d + 10)
+                for other in others:
+                    away, on = other.distance(p), other.project(p)
+                    if not 40 < away < 180:
+                        continue
+                    a, b = other.interpolate(max(on - 10, 0)), other.interpolate(on + 10)
+                    if (b.x - a.x) * (q.x - p.x) + (b.y - a.y) * (q.y - p.y) < -0.9 * a.distance(b) * p.distance(q):
+                        apart.append(away)
+            if len(apart) < 2:
+                continue
+            room = max(round(sorted(apart)[len(apart) // 4] - ISLAND), round(LANE * max(s.get("ln", 1), 1.5)))
+            if s["w"] > room:
+                s["w"] = room
+                changes += 1
+                for o, l in zip(same, lines):  # a few metres that go on from it would make a square step in the kerb
+                    if o["w"] > room and l.length < STUB and set(ends(o)) & set(ends(s)):
+                        o["w"] = room
+                        changes += 1
     return changes
 
 
@@ -115,7 +164,7 @@ def lasting(some, lines):
 if __name__ == "__main__":
     path = pathlib.Path(sys.argv[1])
     data = json.loads(path.read_text(encoding="utf-8"))
-    changes = fix(data["segments"])
+    changes = fix(data["segments"]) + beside_ramps(data["segments"])
     count = collections.Counter((s["c"], s.get("sc", ""), s["w"]) for s in data["segments"] if "w" in s)
     print(f"{changes} changes", *(f"{c} {sc} {w / 10} m: {n}" for (c, sc, w), n in sorted(count.items())), sep="\n")
     if "--check" in sys.argv:

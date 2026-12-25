@@ -6,13 +6,13 @@ import { PIER_MIDDLE } from './pier-paving.js';
 import { roadWidth } from './road-width.js';
 import { Grid } from './spatial.js';
 
-const HAGA = new Set(['Haga Nygata', 'Haga Östergata', 'Kaponjärgatan', 'Frigångsgatan', 'Bergsgatan', 'Mellangatan', 'Västra Skansgatan', 'Östra Skansgatan']);
+const HAGA = new Set(['Haga Nygata', 'Haga Östergata', 'Kaponjärgatan', 'Frigångsgatan', 'Bergsgatan', 'Mellangatan', 'Västra Skansgatan', 'Östra Skansgatan', 'Skolgatan']);
 const SQUARES = new Set(['Kungstorget']); // seen in the photo that the setts in arcs are made from
 const DARK = new Set(['Magasinsgatan', 'Vallgatan']);
 const SLABS = new Set(['Kungsgatan', 'Postgatan', 'Köpmansgatan']); // large slabs in rows, where they are for walking only
 export const WIDE = new Set(['Kungsportsavenyen']); // footways of some 15 m, paved in strips from the kerb to the houses
 // Red of the vertex colour: tells street-surfaces.js which setts these are. Other paving has up to 0.49, bunkers over 0.65.
-export const STONE_RED = { dark: 0.52, haga: 0.55, quay: 0.57, torg: 0.58, arena: 0.6, slabs: 0.61, kuggen: 0.618, stigberg: 0.627, pier: 0.635, arsenal: 0.648 };
+export const STONE_RED = { rows: 0.501, pavers: 0.508, paversRed: 0.511, paversSand: 0.514, dark: 0.52, haga: 0.55, quay: 0.57, torg: 0.58, arena: 0.6, slabs: 0.61, kuggen: 0.618, stigberg: 0.627, pier: 0.635, arsenal: 0.648 };
 
 /** Kronhuset, the old arsenal: the middle of the house, the way it runs (a unit vector) and half its depth, as in landmarks/kronhuset.js. Its yard is laid by street-surfaces.js. */
 export const ARSENAL = { x: -187.6, z: -73.1, ux: 0.9583, uz: -0.2857, half: 7.55 };
@@ -24,13 +24,31 @@ export const inArsenalYard = (x, z) => { const [along, out] = fromArsenal(x, z);
  * Closed 'unclassified' roads are links across car parks and squares, not streets to stroll in. */
 export const walkingOnly = (s) => s.c === 'pedestrian' || (s.no === 1 && (s.c === 'residential' || s.c === 'living_street'));
 
-const NOT_LAID = new Set(['footway', 'path', 'steps', 'service', 'track', 'cycleway']);
+const NOT_LAID = new Set(['footway', 'path', 'steps', 'service', 'track', 'cycleway']), NOT_DRIVEN = new Set(['footway', 'path', 'steps', 'pedestrian', 'bridleway', 'track', 'cycleway']);
+/** Between Kyrkogatan and Drottninggatan the setts reach from wall to wall also where the map has an ordinary street (docs/reference/kvarteret-varnamo.md). */
+const WALL_TO_WALL = new Set(['Drottninggatan', 'Kyrkogatan']);
+/** Does the map say that the carriageway of s is made of setts? See pipeline/street_setts.py. */
+export const stoneStreet = (s) => s.t === 'road' && s.s === 2 && !NOT_DRIVEN.has(s.c);
+const PAVERS = { 4: 'pavers', 5: 'paversRed', 6: 'paversSand' };
+/** The same for concrete pavers: a name in STONE_RED for their colour, or null. */
+export const paverStreet = (s) => (s.t === 'road' && !NOT_DRIVEN.has(s.c) && PAVERS[s.s]) || null;
+/** Paved like that from wall to wall, without a kerb: where the map says that people walk in the street, and in the red-brown one, as the aerial photo shows. */
+const paverYard = (s) => !walkingOnly(s) && (s.c === 'living_street' || s.s === 5) && s.c !== 'service' ? paverStreet(s) : null;
+/** STONE_RED of a carriageway, 0 for asphalt. */
+export const carriagewayRed = (s) => (stoneStreet(s) ? STONE_RED.rows : STONE_RED[paverStreet(s)] ?? 0);
+/** One of those where cars and people share the paving from wall to wall. */
+export const sharedStreet = (s) => !!paverYard(s) || sharedSetts(s);
+const sharedSetts = (s) => stoneStreet(s) && !!s.n && !HAGA.has(s.n) && !SQUARES.has(s.n) && !DARK.has(s.n) && !walkingOnly(s) && (s.c === 'living_street' || WALL_TO_WALL.has(s.n));
+
 /**
- * What street s (a segment of the roads layer) is laid with from wall to wall: 'haga' or 'dark' setts, 'slabs', or
- * 'mixed', setts in the middle and slabs at the sides. Null for streets with a carriageway and a kerb.
+ * What street s (a segment of the roads layer) is laid with from wall to wall: 'haga' or 'dark' setts, 'slabs',
+ * 'mixed', setts in the middle and slabs at the sides, or concrete pavers in one of three colours. Null for streets with a carriageway and a kerb: it may be of setts or pavers too, see carriagewayRed.
  */
 export function settStreet(s) {
-  if (!s.n || s.t !== 'road' || NOT_LAID.has(s.c)) return null;
+  if (s.t !== 'road' || NOT_LAID.has(s.c)) return null;
+  const pavers = paverYard(s);
+  if (pavers || !s.n) return pavers;
+  if (sharedSetts(s)) return 'dark';
   const kind = HAGA.has(s.n) || SQUARES.has(s.n) ? 'haga' : DARK.has(s.n) ? 'dark' : !walkingOnly(s) ? null : SLABS.has(s.n) ? 'slabs' : 'mixed';
   const n = s.p.length;
   return kind && (inInnerCity(s.p[0] / 10, -s.p[1] / 10) || inInnerCity(s.p[n - 2] / 10, -s.p[n - 1] / 10)) ? kind : null;
@@ -58,10 +76,12 @@ export const inInnerCity = (x, z) => pointInRing(x, z, INNER);
 const TORGET = [-43, -4, 33, -25, 48, 28, -28, 50];
 export const onTorget = (x, z) => pointInRing(x, z, TORGET);
 
-/** Lindholmsplatsen round Kuggen has dark slabs with white lines, Kungstorget has setts in arcs, Gustaf Adolfs torg and Packhuskajen with the square behind it have red-brown setts, Bältespännarparken grey ones, Stenpiren slabs with dark bands, the floor in front of Scandinavium long narrow slabs, Kronhuset's yard setts and cobbles, Stigbergstorget setts with squares of cobbles, round its kiosks plain slabs. ring: the outline of a square, x, z in metres. */
+/** The middles of Bältespännarparken, Brunnsparken and the square by the fish market: grey setts in arcs. */
+export const GREY_ARCS = [[300.5, 461], [141.2, 43.1], [-651.7, 536.3]];
+/** Lindholmsplatsen round Kuggen has dark slabs with white lines, Kungstorget has setts in arcs, Gustaf Adolfs torg and Packhuskajen with the square behind it have red-brown setts, Bältespännarparken, Brunnsparken and the square by the fish market grey ones, Stenpiren slabs with dark bands, the floor in front of Scandinavium long narrow slabs, Kronhuset's yard setts and cobbles, Stigbergstorget setts with squares of cobbles, round its kiosks plain slabs. ring: the outline of a square, x, z in metres. */
 export function squareRed(ring, red) {
   let x = 0, z = 0;
   for (let i = 0; i < ring.length; i += 2) { x += ring[i]; z += ring[i + 1]; }
   const at = (cx, cz) => Math.hypot((x * 2) / ring.length - cx, (z * 2) / ring.length - cz) < 12;
-  return at(21, 14) ? STONE_RED.torg : at(120, 444.7) ? STONE_RED.haga : at(300.5, 461) ? STONE_RED.dark : at(-431, -123) || at(-351.5, -236) ? STONE_RED.quay : at(...PIER_MIDDLE) ? STONE_RED.pier : at(...KUGGEN_MIDDLE) ? STONE_RED.kuggen : at(-1944.4, 935.4) ? STONE_RED.stigberg : at(-1981.5, 940) ? STONE_RED.slabs : at(1222, 823) ? STONE_RED.arena : at(-182, -55) ? STONE_RED.arsenal : red;
+  return at(21, 14) ? STONE_RED.torg : at(120, 444.7) ? STONE_RED.haga : GREY_ARCS.some((m) => at(...m)) ? STONE_RED.dark : at(-431, -123) || at(-351.5, -236) ? STONE_RED.quay : at(...PIER_MIDDLE) ? STONE_RED.pier : at(...KUGGEN_MIDDLE) ? STONE_RED.kuggen : at(-1944.4, 935.4) ? STONE_RED.stigberg : at(-1981.5, 940) ? STONE_RED.slabs : at(1222, 823) ? STONE_RED.arena : at(-182, -55) ? STONE_RED.arsenal : red;
 }

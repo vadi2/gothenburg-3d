@@ -55,8 +55,11 @@ Photo [farjenas-cafe], summer. Three floors as in the game. **Real: a landshövd
 Photo [moat-wide], a clear autumn day with a low sun. It fits the game to within a few metres, so everything in it can be compared house by house.
 - **Haze.** In the photo Vasastan, about 1 km from the camera, is as clear as the houses in front: the darkest twentieth of it lies at 53 of 255 (39 in front). **In the game it was veiled, 114 against 64; since #1112 it is 78 against 77**, so clear, but paler than the photo all over. The photo is edited, but roofs, chimneys and shadows are plainly there.
 - **Shadow.** Whole streets and courtyards lie in deep blue shadow; that is what gives the photo its depth. The game's streets were pale all over; since #1185 and #1229 they lie in shade, though less blue than in the photo.
+  That blue is this photo's own: in three others from the air ([linne-air], [tradgard-air], [magasin-roofs]) the shade is neutral to warm, but deep. The darkest
+  tenth of those pictures ends at 7, 31 and 45 of 255 (the first strongly edited, the second measured without its sky). In the game by day it ended at 60 to 74; since the shade
+  was deepened it ends at 45 to 65 (Linnégatan from about the photo's place 60 → 48, from 50 m up 67 → 45).
 - **Trees.** Closed crowns from Nya Allén to the moat on both sides of Avenyn, with no ground to be seen; in the game (43847963) belts along Nya Allén that nearly close, but between them and the moat, west of the theatre most of all, single trees on lawn. The square with the fountain in Bältespännarparken is right.
-- **House 16169** (206,262): a **modern block with white bands and dark strips of windows**, its two top floors stepped back, flat, with large plant boxes; in the game an old house with a grey sheet roof and small roof lights.
+- **House 16169** (206,262): a **modern block with white bands and dark strips of windows**, its two top floors stepped back, flat, with large plant boxes (**built since**, `src/features/landmarks/centrumhuset.js`); in the game then an old house with a grey sheet roof and small roof lights.
 - **The low red-roofed house 16252** beside Stora Teatern (219,497) and the pale round place south-west of the theatre are not in the photo. It may be older than they are.
 - The restaurant boat is **white, long and slim**; Kungstorget is one paved car park and market place with a tight clump of trees in the middle, in the game paved and full of cars since #1105, but with small trees spread in loose arcs instead of the clump (T02).
 

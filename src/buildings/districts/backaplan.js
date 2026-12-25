@@ -58,8 +58,8 @@ const HOUSES = [
   [-1085, 2107, 'backPale'], [-1170, 2054, 'backPale'], [-1185, 2087, 'backPale'], [-1138, 2158, 'backPale'], [-1047, 2340, 'backPale'], [-1079, 2333, 'backPale'],
   [-1044, 2313, 'backPale'], [-1006, 2235, 'backPale'], [-988, 2396, 'backPale'], [-987, 2434, 'backPale'], [-943, 2415, 'backPale'], [-746, 2393, 'backPale'],
   [-726, 2146, 'backPale'], [-768, 2332, 'backPale'], [-1206, 2492, 'backPale'], [-1132, 2342, 'backPale'], [-1051, 2394, 'backPale'], [-1043, 2394, 'backPale'],
-  [-1033, 2165, 'backPale'], [-1174, 2426, 'backPale'], [-1109, 2463, 'backPale'], [-1151, 2434, 'backPale'], [-1134, 2429, 'backPale'], [-1198, 2432, 'backPale'],
-  [-1173, 2452, 'backPale'], [-1108, 2429, 'backPale'], [-1075, 2456, 'backPale'], [-1074, 2476, 'backPale', 7.7, 2],
+  [-1033, 2165, 'backPale'], [-1109, 2463, 'backPale'],
+  [-1108, 2429, 'backPale'], [-1075, 2456, 'backPale'], [-1074, 2476, 'backPale', 7.7, 2],
   [-1005, 2369, 'backRed'], [-1069, 2181, 'backRed'], [-643, 2302, 'depot'], [-698, 2223, 'depot', 7.5, 2], [-1096, 2218, 'oldFelt'],
   // The vaults and what stands round them
   [-1120, 1974, 'vaults'], [-1113, 1953, 'vaults'], [-1104, 1929, 'vaults'], [-1104, 1904, 'vaults'], [-1160, 1941, 'vaultLink'],
@@ -78,7 +78,7 @@ const HOUSES = [
   [-959, 2247, 'backDark'], [-974, 2135, 'backDark'], [-948, 2051, 'backDark'], [-947, 2071, 'backDark'], [-942, 2158, 'backDark'],
   [-1018, 2121, 'backDark'], [-1123, 2285, 'backDark'], [-1054, 2289, 'backDark'], [-1041, 2288, 'backDark'], [-851, 2275, 'backDark'],
   [-1036, 2193, 'backPale'], [-1041, 2259, 'backPale'], [-763, 2401, 'backPale'], [-1242, 2042, 'backPale'], [-1206, 2025, 'backPale'],
-  [-1225, 2005, 'backPale'], [-717, 2402, 'backWhite'], [-699, 2152, 'backWhite'], [-1226, 2030, 'backWhite'], [-1217, 2031, 'backWhite'], [-1065, 2343, 'backPale'], [-897, 2541, 'backWhite'],
+  [-1225, 2005, 'backPale'], [-717, 2402, 'backWhite'], [-699, 2152, 'backWhite'], [-1226, 2030, 'backWhite'], [-1217, 2031, 'backWhite'], [-1065, 2343, 'backPale'],
   [-760, 2214, 'arcTent'], [-780, 2234, 'arcTent'], [-1243, 2030, 'brookTall'],
 ];
 

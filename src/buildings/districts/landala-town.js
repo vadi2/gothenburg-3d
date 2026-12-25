@@ -1,0 +1,99 @@
+// Landala north of the hill, house by house: the town of 1967 to 1977 that replaced the workers' quarter, and what was left standing of the older one.
+// From photos and the city's aerial picture of 2025, see docs/reference/landala.md, which also says what is a guess.
+import { LAMELLA, LANDSHOVDING, MODERN, STONE } from '../styles.js';
+import { settleHouses } from './settle.js';
+
+// The yards of the two closed blocks north and east of Landalagatan and of the ring at Kapellgången: tiles lie only towards the street, see `sheetBy`.
+const YARDS = [[224, 1256], [232, 1265], [240, 1276], [246, 1286], [253, 1300], [262, 1318], [284, 1385], [288, 1402], [292, 1422], [297, 1445], [292, 1465], [290, 1478], [218, 1382], [225, 1397], [232, 1415]];
+const toStreet = (look) => ({ ...look, sheetBy: { col: look.skirt[2], at: YARDS } });
+
+const CONCRETE = '#aaa69c', TILES = '#c99273', VERDIGRIS = '#8fb8a5', CLAY = [0.76, 0.85]; // of the tiles as the photo has them, see `clay` in suburbs.js
+// Landalabergen: long slabs of red brick with a thin pale line of concrete at every floor and low, wide windows side by side.
+const slab = { style: MODERN, brick: 1, seed: 60, eaves: 0.5, tiles: 1, modernTiles: 1, pitch: 0.45, felt: TILES, clay: CLAY, bands: { col: CONCRETE, from: -0.035, to: 0.035, smooth: 1 } };
+// Övre Besvärsgatan: nearly black brick, balconies and panels of brown sheet, stairwells of concrete.
+const dark = { style: LAMELLA, walls: ['#5b483f'], brick: 1, fresh: 1, tiles: 1, felt: TILES, clay: CLAY, pitch: 0.36,
+  soffit: VERDIGRIS, balcony: { cols: ['#7d6257'], every: 4, from: 1, long: 1 }, wells: { col: '#8f8b82', every: 24 } };
+// Round Karl Gustavsgatan, 1971 to 1974: hard-burnt dark red brick, upright strips of white panels and windows.
+const brick = { style: LAMELLA, walls: ['#654b41'], brick: 1, fresh: 1, tiles: 1, pitch: 0.42, felt: TILES, clay: CLAY, soffit: VERDIGRIS, plain: 1,
+  fields: { col: '#d8d6ce', at: [0.06, 0.27, 0.48, 0.69, 0.9].map((s) => [s, s + 0.055]) } };
+// Landalagatan and Kapellgången: towards the street balconies along every floor from end to end, fronts of pale pink slabs
+// between dark uprights; towards the yard smooth beige slabs. `to`: the way the balconies face.
+const gallery = (to, sheet, more) => ({ style: LAMELLA, walls: ['#aca08e'], fresh: 1, sheet, pitch: 0.3, foot: [3.4, '#9d8b6c'],
+  balcony: { cols: ['#cdb9a6'], every: 1, from: 0, to, wide: 1, min: 14 }, piers: { col: '#55524e', every: 5.8, out: 1.5, from: 1 }, ...more });
+const BOXES = { col: '#45403b', at: Array.from({ length: 17 }, (_, i) => (i + 0.5) / 17), wide: 2, sill: 0.35, to: [0.85, 0.52] };
+// The slopes to the north-east are green with moss and have a row of dark dormers; those towards the points `at` are red-brown.
+// At a lower pitch the dormers run out through the ridge of the narrower house.
+const mossy = (to, ...at) => gallery(to, '#6a6446', { pitch: 0.36, boxes: BOXES, sheetBy: { col: '#805d55', at } });
+// Erik Dahlbergsgatan, 1915 to 1920: a ground floor of red brick, brown boards above it, steep tiled roofs.
+const hovding = { style: LANDSHOVDING }, tiled = { ...hovding, tiles: 1, felt: '#a9654b' };
+// Kapellplatsen and Aschebergsgatan, 1913 to 1925: brick, five floors, tiles.
+const town = { style: STONE, brick: 1, seed: 125, tiles: 1, felt: '#b06a4c' };
+
+const erik = (sheet) => toStreet({ ...tiled, walls: ['#5f4335', '#664636'], foot: [3.6, '#7a4d3e', 1], skirt: [3.2, 2.8, sheet, 1], felt: '#bd7a55' });
+const street = (sheet, felt) => toStreet({ ...town, seed: 79, walls: ['#6d4a3e', '#74503f'], skirt: [3.4, 3, sheet, 1], felt, dormers: 1 });
+const redBrick = (sheet) => ({ ...street(sheet, '#a8623f'), walls: ['#6d4a3e', '#74503f', '#7a5443'] });
+const swan = (sheet, felt) => ({ ...hovding, tiles: 1, walls: ['#62352c', '#5d3129'], seed: 205, skirt: [2.8, 2.7, sheet, 1], felt, dormers: 1 });
+
+export const LOOKS = {
+  ltSlab: { ...slab, walls: ['#7f5a49', '#795544'] },
+  ltSlabGrey: { ...slab, walls: ['#806557'], felt: '#8b8a86' },
+  ltDark: dark,
+  // Two rows of solar cells up both slopes, almost from end to end.
+  ltDarkSolar: { ...dark, felt: '#c48a6a', cells: [[[-22.4, 1505], [-19.6, 1572], [-16.5, 1571.9], [-19.3, 1505]], [[-9.9, 1571.5], [-12.7, 1504.5], [-15.8, 1504.6], [-13, 1571.6]]].map((at) => ({ at, rows: 2, cols: 24, fill: [0.96, 0.96] })) },
+  ltBrick: brick,
+  // Seven fields up the slope towards the yard, on both sides of the bend.
+  ltBrickSolar: { ...brick, cells: [
+    [[171.4, 1415.4], [176.3, 1429.2], [180.6, 1427.6], [176.9, 1417.3], 13], [[176.5, 1429.6], [180.5, 1440.8], [184.8, 1439.3], [180.8, 1428.1], 11],
+    [[180.6, 1441.3], [184.9, 1453.4], [189.3, 1451.8], [185, 1439.8], 12], [[185.1, 1453.8], [188.1, 1462.3], [192.5, 1460.8], [189.4, 1452.3], 8],
+    [[190.8, 1466.6], [197.6, 1473.4], [201, 1470], [194.2, 1463.2], 9], [[198.3, 1474.1], [206.9, 1482.7], [210.3, 1479.3], [201.7, 1470.7], 11],
+    [[207.5, 1483.3], [216.2, 1492.1], [218, 1487], [210.9, 1479.9], 11],
+  ].map((at) => ({ at: at.slice(0, 4), rows: 3, cols: at[4], fill: [0.97, 0.98] })) },
+  ltGalleryWest: mossy([-0.85, -0.52], [283, 1717], [260, 1680], [310, 1750]),
+  ltGalleryEast: mossy([0.85, 0.52], [322, 1690], [297, 1655], [350, 1732]),
+  ltGalleryRound: gallery([0.85, 0.52], '#68575a', { dormers: 1 }),
+  ltHovdingBrown: { ...tiled, walls: ['#5f4335'], foot: [3.6, '#7a4d3e', 1], roof: 'gabled', bend: 1, pitch: 0.9, felt: TILES, clay: CLAY },
+  ltHovdingRing: toStreet({ ...tiled, walls: ['#5f4335'], foot: [3.6, '#7a4d3e', 1], skirt: [2.4, 2.4, '#3d4248'], felt: TILES, clay: CLAY, dormers: 1 }), // tiles along the edge, black sheet in the middle
+  // Sångsvanen: two floors of boards over one of roughcast, under a steep edge of sheet or tiles that runs on from house to house.
+  ltSwanPale: { ...hovding, walls: ['#b9b4a4', '#b1ac9d'], seed: 219, sheet: '#a36661', skirt: [2.6, 2.7, '#ab6963', 1] },
+  ltSwanRed: swan('#a5665f', '#b9705a'),
+  ltSwanTiled: swan('#7f7062', '#bd7a58'), // moss on the flat part
+  ltHovdingPale: { ...hovding, walls: ['#cfcdc6'], seed: 219, roof: 'gabled', pitch: 0.9, sheet: '#45474b' }, // Kapellplatsen 1, of the 1880s
+  // The great block at Kapellplatsen: steep tiles towards the streets, sheet in the middle.
+  ltYellow: toStreet({ ...town, walls: ['#a08d6b'], foot: [4, '#5b5d60', 0, 0, 1], skirt: [3.4, 3, '#8e9a93', 1], dormers: 1 }), // Kapellplatsen 2, 1923
+  ltYellowStrips: toStreet({ ...town, walls: ['#a08d6b'], foot: [4, '#c9c4b8', 0, 0, 1], skirt: [3.4, 3, '#6d6769', 1], felt: '#bd7a55', fields: { col: '#d6d1c4', at: [0.2, 0.4, 0.6, 0.8].map((s) => [s - 0.02, s + 0.02]) } }),
+  // Aschebergsgatan, 1915 to 1925: dark tiles towards the street, and behind them sheet in another colour on each house.
+  ltStreetMauve: street('#71676c', '#5a4540'), ltStreetRed: street('#7a4d46', '#4d3b36'), ltStreetOrange: street('#874a38', '#664539'),
+  ltErikBlue: erik('#727c82'), ltErikMauve: erik('#6c636a'), ltErikGrey: erik('#6e645f'), ltErikPlum: erik('#79696c'),
+  // The block north of it, Aschebergsgatan 23 to 31 and Erik Dahlbergsgatan 40 to 48: the sheet behind the tiles changes colour from house to house.
+  ltSheetRed: redBrick('#70433c'), ltSheetPink: redBrick('#7a524d'), ltSheetGrey: redBrick('#77827f'), ltSheetBrown: redBrick('#5f5155'),
+  ltErikRed: toStreet({ ...tiled, walls: ['#5f4335', '#5a3d31'], foot: [3.6, '#7a4d3e', 1], skirt: [4, 3.2, '#76443c', 1], felt: '#b9693f' }),
+  ltBoiler: { style: LAMELLA, walls: ['#b7a468'], brick: 1, roof: 'hipped', sheet: '#d6d9d6', pitch: 0.4, plain: 1 }, // of the Holtermanska hospital, whose other houses are in features/landmarks/holtermanska.js
+  ltSchool: { style: STONE, walls: ['#84503f'], brick: 1, seed: 40, roof: 'hipped', sheet: '#a8563f', pitch: 0.5 }, // Landalaskolan
+  // Landala torg: two broad hipped roofs of brown sheet side by side.
+  ltCentre: { style: MODERN, walls: ['#a79d8a'], seed: 60, foot: [4, '#5f2c28'], roof: 'hipped', sheet: '#7d625b', pitch: 0.3, span: 14 },
+  ltSixties: { style: LAMELLA, walls: ['#b7ab93'], brick: 1, felt: '#a9684c', tiles: 1 },
+  ltLow: { style: LAMELLA, walls: ['#b7ab93'], brick: 1, roof: 'gabled', ridge: [0.12, 1], pitch: 0.24, felt: '#d79a68', tiles: 1, clay: CLAY }, // orange lichen
+  ltLink: { style: LAMELLA, walls: ['#b7ab93'], brick: 1, roof: 'flat', felt: '#b4b8ae' }, // the low link between them
+  ltCopper: { style: LAMELLA, walls: ['#6f4c3f'], brick: 1, sheet: '#7fc0ad' },
+  ltPump: { style: STONE, walls: ['#dfdcd2'], seed: 40, roof: 'hipped', tiles: 1, felt: '#5a5250', pitch: 0.8, foot: [1.4, '#8b857b'] }, // the pumping station of 1905
+};
+
+const HOUSES = [
+  [228, 1802, 'ltSlab', 178, 1], [257, 1783, 'ltSlab'], [85, 1599, 'ltSlab'], [118.5, 1577.5, 'ltSlab'], [123.9, 1673.8, 'ltSlab'], [173.4, 1667.5, 'ltSlab'],
+  [202.3, 1634.9, 'ltSlab'], [243.9, 1699.3, 'ltSlab'], [175.2, 1736.3, 'ltSlab'], [285.6, 1762.8, 'ltSlab'], [155.1, 1564, 'ltSlab'], [169.6, 1785.5, 'ltSlabGrey'],
+  [-35.5, 1620.8, 'ltDark'], [-63.4, 1542.8, 'ltDark'], [-16.2, 1538.2, 'ltDarkSolar'], [-40.8, 1465.3, 'ltDark'], [-21, 1465, 'ltDark'], [-63, 1466, 'ltDark'], [30.4, 1539.5, 'ltDark'],
+  [102.5, 1362.4, 'ltBrick'], [151.7, 1334.3, 'ltBrick'], [164.8, 1382.7, 'ltBrick'], [198.7, 1452.5, 'ltBrickSolar'], [180.2, 1480.8, 'ltBrick'],
+  [298.2, 1706.8, 'ltGalleryWest'], [333.9, 1683.7, 'ltGalleryEast'], [328.8, 1610.2, 'ltGalleryRound'],
+  [197.9, 1326.6, 'ltHovdingBrown'], [224.6, 1396.8, 'ltHovdingRing'],
+  [216, 1271, 'ltErikRed', 0, 0, undefined, 4], [228, 1291, 'ltErikRed', 0, 0, undefined, 4], [240.3, 1311.5, 'ltErikRed', 0, 0, undefined, 3], [250.9, 1330.5, 'ltErikRed'], [258.4, 1344.8, 'ltErikRed'],
+  [208, 1258, 'ltSheetRed'], [218, 1247, 'ltSheetRed'], [232, 1231, 'ltSheetPink'], [238, 1222, 'ltSheetPink'], [247, 1244, 'ltSheetGrey'], [256, 1262, 'ltSheetBrown'],
+  [264, 1280, 'ltSheetRed'], [272, 1298, 'ltSheetPink'], [279, 1314, 'ltSheetPink'], [278, 1333, 'ltSheetRed'],
+  [235.3, 1481, 'ltHovdingPale'],
+  [292.6, 1366.0, 'ltStreetMauve'], [308.9, 1400.7, 'ltStreetRed'], [319.8, 1441.8, 'ltStreetOrange'], [310.6, 1468.5, 'ltYellowStrips'], [287.4, 1489.0, 'ltYellow'], [275.4, 1459.5, 'ltErikPlum'], [275.4, 1440.7, 'ltErikGrey'], [273.6, 1422.2, 'ltErikBlue'], [271.0, 1404.4, 'ltErikBlue'], [266.2, 1385.5, 'ltErikMauve'], [266.4, 1368.6, 'ltErikMauve'],
+  [344.6, 1789.3, 'ltSwanPale'], [353.1, 1782.5, 'ltSwanPale'], [365.8, 1779.8, 'ltSwanPale'], [384.9, 1765.7, 'ltSwanPale'], [392.8, 1779.4, 'ltSwanPale'], [388.4, 1800.8, 'ltSwanPale'], [389.2, 1819.5, 'ltSwanPale'], [388.6, 1829.8, 'ltSwanTiled'], [351.6, 1801.8, 'ltSwanRed'], [360.6, 1812.4, 'ltSwanRed'], [366.8, 1824.2, 'ltSwanTiled'], [374.6, 1835.7, 'ltSwanTiled'], [383.1, 1852.8, 'ltSwanTiled'],
+  [293.2, 1863.9, 'ltBoiler'],
+  [254.9, 1623, 'ltSchool'], [218.5, 1557.3, 'ltCentre'], [246.7, 1566.8, 'ltCentre'], [127.1, 1507.6, 'ltSixties'], [104.5, 1518.1, 'ltSixties'], [41, 1483, 'ltLow'], [64, 1482, 'ltLow'], [52.9, 1482.8, 'ltLink'], [14.6, 1481.8, 'ltCopper'], [15.4, 1435.8, 'ltPump'],
+];
+
+/** Sets the look of the houses above, and a height only where the map's is wrong. Returns how many were found. */
+export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

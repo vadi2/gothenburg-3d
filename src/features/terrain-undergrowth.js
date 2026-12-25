@@ -3,6 +3,7 @@
 // The solid things are placed once, a little per frame, as the bike bumps into them (ctx.posts). Ferns are
 // placed around the rider only. Each kind is one instanced mesh that holds what is near the camera.
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { withStrips } from '../core/beyond-edge.js';
 import { Grid } from '../core/spatial.js';
 import { waiting } from '../core/spare-time.js';
 import { likeMesh } from '../core/warm-programs.js';
@@ -22,6 +23,8 @@ const FERN_STEP = 1.25; // m between places for a fern
 const STEP = 5;       // m the camera may move before the nearest are chosen again
 const MAX_ABOVE = 45; // m above the ground at which they are too small to matter
 const CLEAR = 2.6;    // m from the middle of a path or street that stays free
+const WIDE = [3, 5, 7, 9, 11, 13]; // m, widths of streets: from the edge of each at least a metre stays free as well
+const PATIENCE = 900; // frames to wait for the parked cars: with ?only=... they may never come
 // share: of all squares; size: smallest and largest; parts: footprint for the bike, for size 1
 const KINDS = {
   boulder: { share: 0.1, size: [0.35, 1.25], parts: ({ s }) => [[-0.25 * s, 0, 0.25 * s, 0, 0.62 * s]] },
@@ -55,10 +58,12 @@ export default {
     const ferns = make('fern', fern(THREE, level), leafy, level.ferns, false);
     ctx.sky?.onChange?.((sky) => wet.forEach((m) => m.color.setScalar(sky.rain ? 0.72 : 1)));
 
-    const free = (x, z, gap) => terrain.woodAt(x, z) > 0.9 && !terrain.rockAt(x, z) && !ctx.nearestRoad(x, z, CLEAR + gap) && !ctx.blockedAt(x, z);
+    const inStreet = (x, z, gap) => WIDE.some((w) => ctx.nearestRoad(x, z, w / 2 + 2 + gap, (s) => s.width >= w));
+    const free = (x, z, gap) => terrain.woodAt(x, z) > 0.9 && !terrain.rockAt(x, z) && !ctx.nearestRoad(x, z, CLEAR + gap) && !inStreet(x, z, gap) && !ctx.blockedAt(x, z);
     const post = (x, z) => ctx.postAt?.(x, z, 0.5); // lamps, benches, the trees beside the wood
     const garden = (x, z) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => ctx.blockedAt(x + 9 * Math.cos(k * 0.785), z + 9 * Math.sin(k * 0.785)));
-    let job = null, placed = null, due = [];
+    let job = null, placed = null, due = [], waited = 0;
+    ctx.deadwoodComing = true; // playgrounds.js waits, and yards.js for that one: no fence or hedge goes through a stump
     const blocks = new Map();
     const fernsIn = (bx, bz) => {
       const out = [], n = Math.round(BLOCK / FERN_STEP);
@@ -89,9 +94,11 @@ export default {
       if (!placed) {
         if (!job && ctx.postAt && (ctx.stats.postsMs.tree === undefined || (ctx.furniture && ctx.stats.postsMs.lamp === undefined))) return;
         if (!job && ctx.postAt && ctx.streetDetails && !(ctx.streetDetails.done && !ctx.wallsComing && ctx.postsIndexed)) return; // the bins and the fences in the parks come with these
+        if (!job && ctx.postAt && ctx.parking && ctx.stats.postsMs.vehicle === undefined && ++waited < PATIENCE) return; // the parked cars were there first, too
         job ??= place(ctx, free, garden, post);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
+        job = null;
         placed = {};
         terrain.boulders = step.value.boulder;
         ctx.materials.near('rock', (x, z) => { for (const t of placed.boulder.near(x, z, level.reach)) if (Math.hypot(t.x - x, t.z - z) < level.reach) return true; return false; });
@@ -102,6 +109,7 @@ export default {
           ctx.posts.push({ kind, items, parts: KINDS[kind].parts, ...(kind === 'boulder' && { shade: [] }) });
           ctx.stats[`${kind}s`] = items.length;
         }
+        ctx.deadwoodComing = false;
         for (const t of shoreStones()) placed.boulder.insert(t, t.x, t.z, t.x, t.z);
         // For the bike the heap is one low wall, not two hundred stones.
         const [[x, z], [bx, bz], [cx, cz]] = RODA_STEN.line.slice(1), [px, pz] = RODA_STEN.pier, l = Math.hypot(bx - x, bz - z);
@@ -139,7 +147,7 @@ export default {
 /** Chooses a place for every boulder, log and stump, not in the garden of a house; no dead wood in the pens of the animal park. Pauses after each row. */
 function* place(ctx, free, garden, post) {
   const out = Object.fromEntries(Object.keys(KINDS).map((k) => [k, []]));
-  const { extent_m: [x0, south, x1, north] } = yield* wait(ctx.load('meta')), z0 = -north, z1 = -south;
+  const [x0, south, x1, north] = withStrips((yield* wait(ctx.load('meta'))).extent_m), z0 = -north, z1 = -south;
   const trees = new Grid(8);
   const fenced = (x, z) => ctx.penAt && [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([u, v]) => ctx.penAt(x + u, z + v)); // the fences step aside for paths, this far
   let count = 0;

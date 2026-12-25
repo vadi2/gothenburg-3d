@@ -1,0 +1,83 @@
+# Krokslätt north of z 2300: the large buildings by the river
+
+Sources: the city's aerial photo of 2025 and its base map (both open data, CC0, see [open-geodata.md](open-geodata.md)), read on 25 December 2026. The base map has the edge of
+every roof with its height above the sea. In the photo tall houses lean: the office's roof lies about 1 m west and 6 m south of its walls, that of the works 2.5 m east and 4.5 m north.
+Looks: `src/buildings/districts/krokslatt-north.js`. Cuts: `pipeline/blocks/krokslatt_works.py`.
+
+| Place (x, z) | What the sources show |
+|---|---|
+| Office (1731, 2020) | eaves 24.8 m above the sea, grey roof; four white houses for ventilation across the wings; two courts under blue glass; a wooden terrace at 9.5 m between two wings, open to the street; the two parts by the round bays towards the river are one floor higher (27.6 m; the game has plain dark boxes there); solar panels |
+| Old works (1803, 2158) | orange tiles to the south and along the street, green copper to the north; eaves 16.1 to 16.4 m |
+| Hall between them (1810, 2168) | dark flat roof at 18.8 m, three rows of glazed north-lights along it |
+| Southern works (1818, 2186) | pink-brown tiles, one slope to the south with a row of roof windows; eaves 15.8 m |
+| Office at the crossing (1847, 2240) | blue-grey flat roof at 16.1 m with white pipes; behind it, by the river, a low part under a dark flat roof at 5.8 m, with a wooden terrace in its northern corner |
+| By the brewery (1954, 2231), (1998, 2242) | two floors under pale grey sheet (11.2 m), and four or five floors across the end (19.3 m) with a low dark hipped roof |
+
+**Guessed:** the walls (kept from [krokslatt.md](krokslatt.md); white for the four floors, whose long side is white in the photo), how high the glass and the boxes stand on the roofs, the height of the flat
+part behind the old works, and how steep the roofs are. The works have blue and white awnings on their windows; the game has none.
+
+## Flats and villas between Södra vägen, Eklandagatan and Mölndalsvägen
+
+From the same two sources. Looks: `src/buildings/districts/krokslatt-north-homes.js`; colours, hips and dormers of 70 or so other roofs: `krokslatt-north-roofs.js`.
+
+| Place (x, z) | What the sources show |
+|---|---|
+| Slabs (1515, 1809), (1481, 1805) | low red-brown roofs with hips, both slopes nearly all solar panels, a pale ridge (brown in the game); the western one is four lengths, each a step to the side; two white lift houses on the other |
+| Patio (1487, 1763) | no roof but a paved deck at the end of the slab |
+| Twins (1399, 1964), (1408, 1995) | a mid grey ridge roof along the street with five white dormers, a second one behind it with four (three in the game), a white terrace along its south side |
+| Low house between the brick slabs (1468, 1904) | a low deck with a square court and a dark roof along its east side |
+| Garden (1442, 1959) | a lawn with paths and shrubs, level with the ground above it. The base map has the roof of something under it, 5 m high towards the car park in the west; the game has the garden only |
+| The row on Södra vägen (1322, 1467) to (1364, 1544) | tiles towards the street, red towards the garden (the game has one colour a house), every house its own dormers |
+
+`pipeline/krokslatt-north-sheds.json` has 24 houses and sheds that the map lacks, with the roof edge from the base map less the ground of the city's height model: glass
+porches along the western slab, garages, bicycle stores, a house with a green roof at (1661, 1751), an annexe at (1796, 1883).
+
+**Guessed:** how steep these roofs are, how high dormers stand, and the roof colours of the sheds that lie in shadow in the photo.
+
+## The long houses on Mölndalsvägen, Olofshöjd and southern Eklandagatan
+
+The same two sources, and for Olofshöjd the text of the city's plan of 2016 (one slope of 14 degrees, red brick; read only, nothing copied). Looks: `krokslatt-north-homes.js`, `olofshojd.js`,
+`krokslatt-north-roofs.js`.
+
+| Place (x, z) | What the sources show |
+|---|---|
+| Long yellow houses (1597, 1978), (1635, 2044) | low roof of blue-grey sheet with hipped ends, sunk terraces in a row on the yard side, dark boxes for lifts and fans on the street side. Nothing stands in the gap between them, 1617,2022: the brown field there is the yellow end wall of the southern house, which leans into the picture; the base map has only the edge of the shops' roof, 12.5 m above the sea |
+| The shops in front of them (1630, 2011) | one long flat roof, pale grey-green where the sun reaches it |
+| Common house (1468, 2190) | brown-mauve sheet roof of three low pyramids with two strips of glass between them; an east wing in the same colour |
+| Olofshöjd, some fifty houses | one slope each, 1.9 m from eaves to high edge; which side it falls to is read off the heights of both eaves, house by house, in `olofshojd.js`. At (1470, 2107) the map does not say: guessed. The game gives the two bent ones, (1536, 2078) and (1639, 2354), a hipped roof |
+| The two new ones (1544, 2213), (1546, 2258) | 14 to 15 m to the eaves in the east, 4.8 m more in the west, paler orange. In the photo the roof is two slopes with a step of a metre or so between them; the game has one |
+| Lanes between the rows | paved, with bicycle roofs, beds and low sheds; the game had lawn. Paving read off the photo, `asphalt_yards.py` |
+| Slabs by Eklandagatan (1300, 1950) | dark sheet to the north and tiles to the south on three of them; heights of 19 houses from the base map |
+
+`pipeline/krokslatt-north-canopies.json` has 62 open roofs from the base map (its type "Skärmtak"): over doors, bicycles and terraces. Those on Mölndalsvägen's shop fronts are not in it.
+
+`pipeline/krokslatt-north-porch-roofs.json` has 50 roofs two floors up along the rows, about 2 x 4 m, from the base map (its type "Skärmtak", a roof without walls), 5.1 to 6.1 m high (two higher ones, 6.7 and 7.4 m in the map, are held to 6.1).
+Their lean in the photo agrees with that height; their shadows look shorter because the next one cuts them off. OpenStreetMap has the front doors on the wall right under 26 of them. Blue-grey sheet on top; the posts are a guess. Each was moved
+up to 1.5 m, to stand against the wall the game has.
+
+**Still missing:** in the yard at (1605, 2239) a green cloth over a frame; the game has a small shed with a green roof.
+
+## Around Eklandagatan's blocks
+
+| Place (x, z) | What the sources show |
+|---|---|
+| Point of the block (1243, 1349) | tiles rise about 6 m inwards from the three streets, with dormers in rows, to a flat top of mauve felt that goes on to the court; eaves 30.8 m above the sea, 21.5 m above the ground |
+| East side of the same block (1262, 1358) | orange to the street, mauve to the court |
+| Eastern row (1422, 1781), (1431, 1800), (1438, 1817) | on the court side a flat-topped attic of 5 m and one of 2.4 m a house, 11 m on the last, which has four dormers to the street |
+| Southern row (1406, 1857), (1424, 1848) | on the court side two and three flat-topped attics, 3.6 to 9 m wide; four narrow dormers a house to the street |
+| Northern row and the bend (1375, 1757), (1405, 1760) | dark to the street, pink to the court; two wide dormers on the first, seven to the street on the second, as in the game, which has four more to the court |
+| Western row (1200, 1440), (1201, 1460), (1202, 1481) | orange and brown to the street with three to five narrow dormers a house; red, blue-grey and red sheet to the yards |
+| Curved rows (1274, 1383), (1263, 1456), (1287, 1453) | brown, brown and near-black on the north or street side; pink, peach and grey on the other. The yard between them is asphalt for cars, wall to wall |
+| South end (1247, 1514), (1268, 1511), (1287, 1503), (1188, 1513) | a steep edge of grey sheet or slate about 2.4 m wide along the street, brown, red and slate-grey behind it. The wing (1243, 1498) has an ordinary ridge roof, brown |
+| Clinic (1261, 1728) | a low pyramid of grey sheet, eaves 7.9 m above the ground; OpenStreetMap: once a chapel, brown brick |
+| House (1318, 2262) | eaves 49.8 m above the sea, 7.7 m above the ground downhill and 2 m uphill |
+| South of the court (1261, 1418) | orange to the street, dark to the court with two wide attics under flat sheet: one of 9 m in copper green, one of 4 m in mauve |
+| Open roofs in two courts (1254, 1401), (1526, 2161) | both are in the base map. The first lies in deep shadow, a long dark grey roof when the photo is brightened. Of the second the photo shows a row of white rafters at z 2158 to 2160, so perhaps a pergola; north of it a paved terrace with a sand pit |
+| Canopy (1485, 1896) | open pale roof along the brick slab, 3.5 m high; the game had a closed box of 9 m |
+
+**Not yet:** the felt of the point falls to the court in the same slope as the tiles, and has a dormer there.
+
+**Guessed:** the sheet edge at the south end runs along the courts too in the game, and rises 2.8 m; the walls of (1268, 1511) and (1287, 1503). Those of the two corner houses are from a street photo, [Korsvägen](korsvagen-liseberg-orgryte.md). How steep the tiles are and the number of their dormers, the clinic's windows.
+
+**Doors.** 74 on 34 houses are mapped in OpenStreetMap (`pipeline/entrances.py`, read on 25 December). On the five slabs by Eklandagatan, in ten houses of its rows and at (1474, 1927) they are guessed, in
+`entrances.js`: on the long wall that has a path along it, or towards street and yard.

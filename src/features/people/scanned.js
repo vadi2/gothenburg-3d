@@ -4,7 +4,7 @@
 //  * One InstancedMesh per person and detail level, so each has its own shape and texture. perf.js culls them one by one.
 //  * Movements are recorded ones. For everybody in view the CPU blends the turns of the joints (walk, stand, sit), works out
 //    the bones, and writes them to one row of a texture; the vertex shader reads that. Further away this happens less often.
-//  * What they carry is in kit.js, lids, eyes and mouths of the people built in Blender in face.js. Everybody's head may turn to the rider.
+//  * What they carry is in kit.js, lids, eyes and mouths in face.js. Everybody's head may turn to the rider.
 //  * A step is as long as the recorded one, so feet do not slide.
 import { GRIP } from './pram.js';
 import { HAND } from './luggage.js';
@@ -18,7 +18,7 @@ const SETS = {
   // metres each is used. Beyond the last one stands the built figure in the same colours. often: m, to where everybody moves
   // in every frame, and in every second one. walks ...: how many of each movement there are for each sex.
   cinematic: { dir: 'cinematic/people/', rows: 256, room: 48, shapes: [['level0', 13], ['level1', 32], ['level2', 75]], often: [25, 45], walks: 5, idles: 4, talks: 3, listens: 2, sits: 3 },
-  standard: { dir: 'models/people/', rows: 72, room: 24, shapes: [['level1', 9], ['level2', 26]], often: [10, 40], walks: 3, idles: 2, talks: 2, listens: 1, sits: 2 },
+  standard: { dir: 'models/people/', rows: 160, room: 24, shapes: [['level1', 9], ['level2', 60]], often: [10, 26], walks: 3, idles: 2, talks: 2, listens: 1, sits: 2 },
 };
 const STRIDE = 1.42;                    // as in people.js: metres per turn of g.phase
 
@@ -55,6 +55,12 @@ const CAST = {
   woman_03: { top: 1, legs: 1, look: ['TAIL', 'HOODIE', 'JEANS'] },
   man_02: { top: 1, legs: 1, look: ['SWEPT', 'SWEATER', 'TROUSERS'] },
   man_03: { top: 1, legs: 1, look: ['CROPPED', 'SWEATER', 'JEANS'] },
+  woman_04: { top: 1, legs: 1, look: ['BOB', 'TEE', 'JEANS'] },
+  woman_05: { top: 1, legs: 1, look: ['BOB', 'SWEATER', 'TROUSERS'] },
+  woman_06: { top: 1, legs: 1, look: ['BOB', 'TEE', 'JEANS'] },
+  man_04: { top: 1, legs: 1, look: ['SHORT', 'TEE', 'JEANS'] },
+  man_05: { top: 1, legs: 1, look: ['SWEPT', 'TEE', 'TROUSERS'] },
+  man_06: { top: 1, legs: 1, look: ['CROPPED', 'OPEN', 'TROUSERS'] },
   female_child_01: { hem: 0.72, top: 1, always: 1, legs: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
   male_child_01: { hem: 0.7, top: 1, always: 1, look: ['SHORT', 'SWEATER', 'JEANS'] },
 };
@@ -79,19 +85,46 @@ mat4 scanBone(float j) {
 mat4 scanPose() { return scanBone(aJoint.x) * aWeight.x + scanBone(aJoint.y) * aWeight.y + scanBone(aJoint.z) * aWeight.z + scanBone(aJoint.w) * aWeight.w; }
 ${KIT_VERTEX}`;
 
+// Arms and trunk hide the sky from each other, and how much depends on the pose. people_shade.mjs knows the pose at rest: here comes what is hidden
+// more than then. Each limb is a stick with round ends: [bone, where its other end is, radius in m].
+const LIMBS = ['L', 'R'].flatMap((s) => [[`Bip01_${s}_UpperArm`, `Bip01_${s}_Forearm`, 0.055], [`Bip01_${s}_Forearm`, `Bip01_${s}_Hand`, 0.05], [`Bip01_${s}_Hand`, `Bip01_${s}_Finger2`, 0.045]]).concat([['Bip01_Spine1', 'Bip01_Neck', 0.13]]);
+const LIMB_VERTEX = /* glsl */`
+uniform vec4 uLimbA[${LIMBS.length}], uLimbB[${LIMBS.length}]; // at rest: one end and the number of the bone, the other end and the radius
+float limbHides(vec3 p, vec3 n, vec3 a, vec3 b, float r) {
+  vec3 ba = b - a, to = a + ba * clamp(dot(p - a, ba) / dot(ba, ba), 0.0, 1.0) - p;
+  float d = max(length(to), r);
+  return clamp(dot(n, to) / d, 0.0, 1.0) * r * r / (d * d) * 1.4; // a stick hides more than the ball at its nearest point
+}
+float limbsHide(vec3 at, vec3 n, vec3 atRest, vec3 nRest) {
+  float open = 1.0;
+  for (int i = 0; i < ${LIMBS.length}; i++) {
+    mat4 bone = scanBone(uLimbA[i].w); vec3 a = uLimbA[i].xyz, b = uLimbB[i].xyz; float r = uLimbB[i].w;
+    float now = limbHides(at, n, (bone * vec4(a, 1.0)).xyz, (bone * vec4(b, 1.0)).xyz, r);
+    open *= 1.0 - clamp(now - limbHides(atRest, nRest, a, b, r), 0.0, 0.9);
+  }
+  return 1.0 - open;
+}`;
+
 // Standard has no photo of denim: bags are plain there.
 const NO_PHOTO = { uniforms: {}, glsl: `struct Photo { vec3 tint; vec2 tilt; }; const float photoOn = 0.0;
   Photo denimLoose(vec2 p, vec2 px, vec2 py) { return Photo(vec3(1.0), vec2(0.0)); }` };
 
+/** Of the light from all around, how much gets under a chin or a crossed arm. Bright things light each other there, which keeps skin from turning grey. */
+const AROUND = /* glsl */`
+  vec3 open_ = vec3(1.0 - (eyeball ? 0.0 : vHidden)), skin_ = diffuseColor.rgb;
+  open_ = max(open_, ((open_ * (2.0404 * skin_ - 0.3324) - 4.7951 * skin_ + 0.6417) * open_ + 2.7552 * skin_ + 0.6903) * open_);
+  reflectedLight.indirectDiffuse *= open_; reflectedLight.indirectSpecular *= open_;`;
+
 // What hair, skin and cloth do with light besides, which the plain materials do not know. Not for the people built in Blender: see FINE.
 const BODY_LIGHT = (rich) => /* glsl */`
-  float hairy = !kit && vMapUv.x > 0.6667 && vMapUv.y > 0.5 ? 1.0 : 0.0;
-  ${rich ? `reflectedLight.indirectSpecular *= mix(vec3(1.0), min(vec3(1.0), 0.08 + diffuseColor.rgb), hairy); // strands do not mirror the sky as one sheet` : `
+  float hairy = kit || eyeball || vMapUv.x < 0.6667 ? 0.0 : vMapUv.y > 0.5 ? 1.0 : 1.0 - bareSkin; // the scalp under it and beards too
+  ${rich ? `vec3 strands = mix(vec3(1.0), min(vec3(1.0), 0.08 + diffuseColor.rgb), hairy); // they do not mirror the sky or the sun as one sheet
+  reflectedLight.indirectSpecular *= strands; reflectedLight.directSpecular *= strands;` : `
   #if NUM_HEMI_LIGHTS > 0
     vec3 eye = normalize(vViewPosition), skyward = hemisphereLights[0].direction;
     float along = 1.0 - saturate(dot(normal, eye)), rim = along * along * along;
     vec3 round_ = mix(hemisphereLights[0].groundColor, hemisphereLights[0].skyColor, 0.5 + 0.5 * dot(reflect(-eye, normal), skyward));
-    vec3 sheen = round_ * RECIPROCAL_PI * (bareSkin * (0.012 + 0.16 * rim * along) + hairy * (0.006 + 0.03 * rim) + (vMapUv.x < 0.6667 || kit ? 1.0 - bareSkin : 0.0) * 0.25 * rim * (0.08 + diffuseColor.rgb));
+    vec3 sheen = open_ * round_ * RECIPROCAL_PI * (vEye.x * (0.03 + 0.5 * rim) + bareSkin * (0.012 + 0.16 * rim * along) + hairy * (0.006 + 0.03 * rim) + (cloth_ + (kit ? 1.0 : 0.0)) * (0.25 * rim + 0.1 * along) * (0.08 + diffuseColor.rgb)); // fibres stand up from cloth: a pale edge
     #ifdef SUN_DIRECTION
       vec3 half_ = normalize(eye + SUN_DIRECTION);
       float sunny = directLight.color.g / max(SUN_COLOR.g, 1e-5) * saturate(dot(normal, SUN_DIRECTION) * 20.0); // the sun comes last of the lights: this is what its shadow leaves
@@ -110,25 +143,33 @@ const FINE = `const vec4 fineFace = vec4(0.6667, 0.0, 1.0, 0.5), fineShirt = vec
 const throughSkin = (chunk) => chunk.replace('reflectedLight.directDiffuse += irradiance *', `// red falls off late, blue early; all reach nothing at the edge, where the shadow map cuts
 	reflectedLight.directDiffuse += pow(vec3(dotNL), mix(vec3(1.0), vec3(0.66, 0.94, 1.08), bareSkin)) * directLight.color *`);
 
-function materials(ctx, person, texture, bones, night, wet, grips, photo, joints) {
+/** lives: the nearest level says how lids, eyes and mouth move (face.js); far: m, to where it is drawn; grips: uniforms with places on the body. */
+function materials(ctx, person, lives, far, texture, bones, night, wet, grips, photo, joints) {
+  const hand = (s) => `* step(${joints.indexOf(`Bip01_${s}_Hand`) - 0.5}, aJoint) * step(aJoint, vec4(${joints.indexOf(`Bip01_${s}_Finger41`) + 0.5}))`; // the hand and its fingers stand in one row
   const { THREE } = ctx, rich = !!photo, fine = rich && !!person.fine, own = CAST[person.name];
   const linear = (hex) => new THREE.Color(hex);
   const lum = (c) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
   const skin = linear(person.skin), k = skin.r + skin.g + skin.b;
   const uniforms = { ...grips, uBones: bones, uNight: night, uWet: wet, uHem: { value: own.hem ?? 0 }, uSkin: { value: new THREE.Vector2(skin.r / k, skin.g / k) },
     uLum: { value: new THREE.Vector3(lum(linear(person.top)), lum(linear(person.legs)), lum(skin)) } };
+  const darkHands = !fine && lum(skin) < 0.2;
   photo ||= NO_PHOTO;
   const look = { name: 'people-scanned', map: texture.map, side: THREE.DoubleSide };
   const mat = rich ? new THREE.MeshStandardMaterial({ ...look, normalMap: texture.normalMap, roughness: 0.86, alphaToCoverage: true }) : new THREE.MeshLambertMaterial(look);
   const lit = `lights_${rich ? 'physical' : 'lambert'}_pars_fragment`;
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms, photo.uniforms);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}${fine ? FACE_VERTEX(joints) : ''}
-      varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vBag; varying vec2 vKit; varying float vUmbrella;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}${lives ? FACE_VERTEX(joints.length) + LIMB_VERTEX : ''}
+      varying vec2 vEye; varying float vHidden; varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vBag; varying vec2 vKit; varying float vUmbrella; ${darkHands ? 'varying float vHand;' : ''}
       vec3 scanUnpack(float v) { return pow(vec3(floor(v / 65536.0), floor(mod(v, 65536.0) / 256.0), mod(v, 256.0)) / 255.0, vec3(2.2)); }`)
       .replace('#include <beginnormal_vertex>', `mat4 pose = scanPose();
-        vec3 objectNormal = kitNormal(pose, ${fine ? 'faceNormal()' : 'normal'}), scanAt = kitAway() ? vec3(0.0) : kitPlace(pose, ${fine ? 'facePlace()' : 'position'});
+        vec3 objectNormal = kitNormal(pose, ${lives ? 'faceNormal()' : 'normal'}), scanAt = kitAway() ? vec3(0.0) : kitPlace(pose, ${lives ? 'facePlace()' : 'position'});
         vScan = vec4(position.y, aWho.y, aDye.xy);
+        vEye = ${lives ? 'faceEyeball()' : 'vec2(0.0)'};
+        vHidden = 0.0;
+        ${darkHands ? `vHand = dot(aWeight ${hand('L')} + aWeight ${hand('R')}, vec4(1.0));` : ''}
+        ${!lives ? '' : `float close = 1.0 - smoothstep(${(far * 0.65).toFixed(1)}, ${far.toFixed(1)}, distance(cameraPosition, (modelMatrix * instanceMatrix * vec4(scanAt, 1.0)).xyz)); // nothing jumps when the next level comes
+        if (close > 0.0 && aKit.y < 0.5 && faceKind() < 100) vHidden = close * (1.0 - (1.0 - faceHidden()) * (1.0 - limbsHide(scanAt, normalize(objectNormal), position, normal)));`}
         vKit = aKit; vBag = scanUnpack(aDye.w); vUmbrella = floor(aDye.z / 64.0) / 8.0;
         vTop = aDye.x < 0.0 ? vec3(0.0) : scanUnpack(aDye.x); vLegs = aDye.y < 0.0 ? vec3(0.0) : scanUnpack(aDye.y);
         vec3 toLamp = vec3(aWho.z, 5.9 - scanAt.y, aWho.w);
@@ -136,12 +177,15 @@ function materials(ctx, person, texture, bones, night, wet, grips, photo, joints
         vLamp = vec3(1.0, 0.70, 0.38) * (0.12 + 0.88 * max(0.0, dot(normalize(mat3(instanceMatrix) * objectNormal), normalize(toLamp)))) * (1.0 - away) * (1.0 - away) * 0.9;`)
       .replace('#include <begin_vertex>', 'vec3 transformed = scanAt;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying float vHidden; // share of the sky that the body keeps from here
+      varying vec2 vEye; // is it an eye, and how high up on it
+      ${darkHands ? 'varying float vHand; // 1 on hands and fingers' : ''}
       varying vec4 vScan; varying vec3 vTop, vLegs, vLamp;
       uniform float uNight, uHem, uWet; uniform vec2 uSkin; uniform vec3 uLum;
       ${photo.glsl}
       ${KIT_FRAGMENT}`)
       .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
-      float bareSkin; ${fine ? FINE : ''}`)
+      float bareSkin, cloth_; ${fine ? FINE : ''}`)
       .replace('#include <map_fragment>', `
         float grain = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
         if (vScan.y > 0.005 && grain < vScan.y) discard;
@@ -153,7 +197,7 @@ function materials(ctx, person, texture, bones, night, wet, grips, photo, joints
         ${rich ? `float cover = kit ? 1.0 : clamp((photo.a - 0.5) / max(fwidth(photo.a), 0.05) + 0.5, 0.0, 1.0); // Cinematic draws four samples per pixel: as many as the hair covers
         if (uWet > 0.0) cover = step(0.5, cover); // post.js reads a clear pixel as wet ground then
         if (cover < 0.06 + 0.12 * grain) discard;` : 'else if (photo.a < 0.25 + 0.5 * grain) discard; // tips of hair, softly'}
-        ${fine ? 'bareSkin = !kit && (fineIn(fineFace) && !fineIn(fineShirt) || fineIn(fineHands)) ? 1.0 : 0.0;' : `bareSkin = kit ? 0.0 : vMapUv.x > 0.6667 ? step(vMapUv.y, 0.5) : 1.0 - smoothstep(0.02, 0.05, distance(photo.rg / max(photo.r + photo.g + photo.b, 0.001), uSkin));
+        ${fine ? `bareSkin = !kit && (fineIn(fineFace)${person.bare ? '' : ' && !fineIn(fineShirt)'} || fineIn(fineHands)) ? 1.0 : 0.0;` : `bareSkin = kit ? 0.0 : vMapUv.x > 0.6667 ? step(vMapUv.y, 0.5) : 1.0 - smoothstep(0.02, 0.05, distance(photo.rg / max(photo.r + photo.g + photo.b, 0.001), uSkin));
         bareSkin *= smoothstep(0.02, 0.08, photo.r); // eyebrows and beards are not skin`}
         #ifdef SCAN_DYE
         if (!kit && vMapUv.x < 0.6667${fine ? ' && vMapUv.y < 0.625' : ''}) {
@@ -167,16 +211,23 @@ function materials(ctx, person, texture, bones, night, wet, grips, photo, joints
           photo.rgb = mix(photo.rgb, dye * min(l, 1.9), cloth * 0.9);
         }
         #endif
+        // The pictures have black clothes and shoes at 1% and less. Real black cloth sends back 3 to 5%, and its folds can be seen.
+        cloth_ = !kit && vEye.x <= 0.5 && (vMapUv.x < 0.6667${fine ? ' || fineIn(fineShirt)' : ''}) ? (1.0 - bareSkin)${darkHands ? ' * (1.0 - smoothstep(0.3, 0.6, vHand) * smoothstep(1.15, 1.4, photo.r / max(photo.g, 0.001)))' : ''} : 0.0; // the back of a dark hand has the hue of brown cloth; a black cuff is less red
+        float dark = max(dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.002);
+        if (dark < 0.11) photo.rgb = mix(photo.rgb, mix(vec3(dark), photo.rgb, 0.25 + 0.75 * smoothstep(0.003, 0.05, dark)) * pow(0.11 / dark, 0.42), cloth_); // the hue of what is nearly black says little
+        bool eyeball = vEye.x > 0.5;
+        if (eyeball) { bareSkin = 0.0; ${fine ? '' : 'photo.rgb *= mix(1.0, 0.45, smoothstep(0.1, 0.55, vEye.y)); // the shadow of the upper lid and the lashes, which Blender has put into its pictures'}
+        }
         diffuseColor *= vec4(photo.rgb, ${rich ? 'cover' : '1.0'});`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness;
         if (kit) roughnessFactor = kitRough;
-        ${!fine ? '' : `else if (fineIn(fineEyes)) roughnessFactor = 0.12;
-        else if (bareSkin > 0.0) roughnessFactor = mix(0.62, 0.4, smoothstep(0.25, 0.6, photo.g));
+        else if (eyeball${fine ? ' || fineIn(fineEyes)' : ''}) roughnessFactor = 0.12; // wet
+        ${!fine ? '' : `else if (bareSkin > 0.0) roughnessFactor = mix(0.62, 0.4, smoothstep(0.25, 0.6, photo.g));
         else if (vMapUv.x < 0.6667) roughnessFactor = vMapUv.y > 0.625 ? 0.6 : 0.95; // shoes, cloth
         else roughnessFactor = vMapUv.y < 0.5 ? 0.95 : 0.72; // T-shirt, hair`}
         ${fine ? '' : 'else if (vMapUv.x > 0.6667) roughnessFactor = vMapUv.y < 0.5 ? 0.58 : 0.5; // skin, hair'}`)
       .replace(`#include <${lit}>`, throughSkin(THREE.ShaderChunk[lit]))
-      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${fine ? '' : BODY_LIGHT(rich)}`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${AROUND}${fine ? '' : BODY_LIGHT(rich)}`)
       .replace('#include <normal_fragment_maps>', !rich ? `
         if (!kit) { // no map of the folds here: the photo is darker where cloth lies deeper
           float h = dot(sqrt(photo.rgb), vec3(0.33)) * 0.012 * (1.0 - smoothstep(0.004, 0.012, length(fwidth(vViewPosition)))) * (vMapUv.x > 0.6667 ? 0.35 : 1.0);
@@ -194,7 +245,7 @@ function materials(ctx, person, texture, bones, night, wet, grips, photo, joints
   };
   const dyed = !!(own.top || own.legs);
   if (dyed) mat.defines = { ...mat.defines, SCAN_DYE: 1 };
-  mat.customProgramCacheKey = () => `scanned${dyed}${fine}`;
+  mat.customProgramCacheKey = () => `scanned${dyed}${fine}${!!person.bare}${lives}${darkHands}`;
   const depth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, grips, { uBones: bones });
@@ -248,8 +299,10 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     material.map.anisotropy = 4;
     const rest = new Map(skeleton.bones.map((b, i) => [b.name, [order.get(b.name), new THREE.Matrix4().copy(skeleton.boneInverses[i]).invert()]]));
     const grip = (side) => ({ value: new THREE.Vector3(0.085, 0.024, 0).applyMatrix4(rest.get(`Bip01_${side}_Hand`)[1]) }); // where fingers close
-    const foot = { value: null };
-    const { mat, depth } = materials(ctx, person, material, bones, night, wet, { uFoot: foot, uGripL: grip('L'), uGripR: grip('R') }, photo, J);
+    const foot = { value: null }, joint = (name) => new THREE.Vector3().setFromMatrixPosition(rest.get(name)[1]);
+    const limbs = { uLimbA: { value: LIMBS.map(([bone]) => new THREE.Vector4(...joint(bone), rest.get(bone)[0])) }, uLimbB: { value: LIMBS.map(([, end, r]) => new THREE.Vector4(...joint(end), r)) } };
+    const lives = !!parts[0].geometry.attributes._ways;
+    const { mat, depth } = materials(ctx, person, lives, shapes[0][1], material, bones, night, wet, { ...limbs, uFoot: foot, uGripL: grip('L'), uGripR: grip('R') }, photo, joints);
     if (photo) ctx.sky?.reflect?.(mat);
     clearLens(mat);
     const index = skeleton.bones.map((b) => order.get(b.name)), offset = new Float32Array(J * 3), inverse = new Float32Array(J * 16);
@@ -274,7 +327,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       group.add(mesh);
       levels.push({ mesh, who, dye, n: 0 });
     }
-    everybody.push({ ...person, top: 0, legs: 0, photo: person, ...CAST[person.name], offset, inverse, levels });
+    everybody.push({ ...person, top: 0, legs: 0, photo: person, ...CAST[person.name], offset, inverse, levels, lives });
     // To the graphics card, a few per frame.
     ctx.renderer.initTexture(material.map); if (photo) ctx.renderer.initTexture(material.normalMap);
     if (i % 3 === 2) await tools.frame();
@@ -287,6 +340,11 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   const casts = { f: [], m: [], fc: [], mc: [], fs: [], ms: [] }, next = {};
   for (const e of everybody) { casts[e.sex + (e.child ? 'c' : '')].push(e); if (e.sporty) casts[e.sex + 's'].push(e); }
   const int = (hex) => parseInt(hex.slice(1), 16);
+  /** A colour of clothes as the shader shows it, where it lifts what is nearly black (see cloth_). */
+  const worn = (hex) => {
+    const c = new THREE.Color(hex), dark = Math.max(c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722, 0.002);
+    return dark < 0.11 ? new THREE.Color(dark, dark, dark).lerp(c, 0.25 + 0.75 * THREE.MathUtils.smoothstep(dark, 0.003, 0.05)).multiplyScalar((0.11 / dark) ** 0.42).getHex() : hex;
+  };
   /** Gives p a body. Returns the size, colours and look of the built figure that stands in for it in the distance. */
   function cast(p, running) {
     const key = (p.woman ? 'f' : 'm') + (p.child ? 'c' : running ? 's' : ''), list = casts[key];
@@ -298,7 +356,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     p.scan.bag = running ? 0 : p.flags & 4 ? PACK : p.flags & 1 ? BAG : p.flags & 2 ? TOTE : 0;
     if (p.scan.bag) p.scan.bagColour = pick(BAGS[p.scan.bag], 13.7);
     const { photo } = e;
-    return { size: (p.scan.scale * e.tall) / 1.75, look: e.look, shirt: top < 0 ? int(photo.top) : top, trousers: legs < 0 ? int(photo.legs) : legs, skin: int(photo.skin), hair: int(photo.hair) };
+    return { size: (p.scan.scale * e.tall) / 1.75, look: e.look, shirt: worn(top < 0 ? int(photo.top) : top), trousers: worn(legs < 0 ? int(photo.legs) : legs), skin: int(photo.skin), hair: int(photo.hair) };
   }
 
   // ---------- Movement.
@@ -519,8 +577,8 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   }
 
   let frame = 0, dt = 0, moved = false;
-  // sky-contact.js puts a soft shadow under everybody listed here.
-  const feet = Object.assign(new THREE.Object3D(), { name: 'people-scanned', count: 0, instanceMatrix: { array: new Float32Array(ROWS * 16) } });
+  // sky-contact.js puts a soft shadow under everybody listed here, and traffic.js stops for them.
+  const feet = Object.assign(new THREE.Object3D(), { name: 'people-scanned', count: 0, instanceMatrix: { array: new Float32Array(ROWS * 16), count: ROWS } });
   return {
     everybody, cast, feet, reach: shapes.at(-1)[1],
     begin(step) { frame++; dt = step; moved = false; feet.count = 0; for (const e of everybody) for (const l of e.levels) l.n = 0; },
@@ -575,7 +633,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         s.carry = (s.bag ? 1 << (s.bag - 1) : 0) | (g.mode === 'sit' && up < 0.5 ? DOWN : 0) | (rain ? 1 << (UMBRELLA - 1) : phone ? 1 << (PHONE - 1) : 0) | (((p.seed * 3.3) % 1) * 8 << 6);
         if (d < NOTICE + 6) { heed(s, step, phone || s.sip || rain ? null : riderSeen(x, z, h)); if (Math.abs(s.turn) > 0.004) bend(A, ha, e, 1, Y, s.turn); }
         write(s.row, A, ha, e); moved = true;
-        if (e.fine && d < shapes[0][1] + 1) express(s, g, p, x, y, z, h, step, phone);
+        if (e.lives && d < shapes[0][1] + 1) express(s, g, p, x, y, z, h, step, phone);
       }
       const m = level.mesh.instanceMatrix.array, i = level.n++, o = i * 16, sin = Math.sin(h) * s.scale, cos = Math.cos(h) * s.scale;
       m[o] = cos; m[o + 1] = 0; m[o + 2] = -sin; m[o + 3] = 0; m[o + 4] = 0; m[o + 5] = s.scale; m[o + 6] = 0; m[o + 7] = 0;

@@ -18,7 +18,6 @@ export const LOOKS = {
   langangenYard: slab(['#dedacb'], { roof: undefined }), // no `roof`: its plan has too many corners for a ridge, so it would get a flat one
   twoPale: slab(['#ddd8c6', '#dccfa6', '#e0dccf']),
   twoYellow: slab(['#dfc67d']),
-  twoRow: slab(['#dcd4bd', '#d9c9a0'], { plain: 1 }),
   darkRow: slab(['#cfc8b8'], { plain: 1, pitch: 0.3, sheet: '#4a4d50', tiles: 0 }),
   hisingeHus: { style: MODERN, walls: ['#b9b09c'], seed: 62, roof: 'flat', cap: '#86a894', board: 1.6, deck: ['#4b4e50'] },
   copperL: { style: MODERN, walls: ['#b0714d'], seed: 62, roof: 'flat', cap: '#7fae97', board: 0.9 },
@@ -48,11 +47,9 @@ const HOUSES = [
   [-1457, 2136, 'twoPale'], [-1472, 2100, 'twoPale'], [-1429, 2101, 'twoPale'], [-1399, 2138, 'twoPale'], [-1372, 2098, 'twoPale'],
   [-1340, 2134, 'twoPale'], [-1343, 2164, 'twoPale'], [-1340, 2194, 'twoPale'], [-1391, 2200, 'twoPale'], [-1406, 2169, 'twoPale'],
   [-1456, 2206, 'twoPale'], [-1301, 2151, 'twoPale'], [-1346, 2058, 'twoPale'], [-1406, 2061, 'twoPale'], [-1582, 2306, 'twoPale'],
-  [-1536, 2301, 'twoPale'], [-1491, 2297, 'twoPale'], [-1399, 2288, 'twoPale'], [-1445, 2292, 'twoPale'],
+  [-1536, 2301, 'twoPale'], [-1399, 2288, 'twoPale'],
   [-1305, 2090, 'twoYellow'],
-  // Row houses with a long tiled roof, and with a dark one.
-  [-1713, 2314, 'twoRow'], [-1752, 2318, 'twoRow'], [-1809, 2323, 'twoRow'], [-1781, 2320, 'twoRow'], [-1684, 2312, 'twoRow'],
-  [-1655, 2309, 'twoRow'], [-1626, 2307, 'twoRow'],
+  // Row houses with a dark roof.
   [-1811, 1950, 'darkRow'], [-1763, 1958, 'darkRow'], [-1773, 2007, 'darkRow'], [-1722, 1994, 'darkRow'], [-1705, 1944, 'darkRow'],
   [-1678, 2000, 'darkRow'], [-1713, 2160, 'darkRow'], [-1777, 2167, 'darkRow'],
   // Gustaf Dalénsgatan.

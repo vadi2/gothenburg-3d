@@ -44,6 +44,7 @@ export function roofPlanes(shape, { cx, cy, ax, ay, hl, hw }, rise) {
     case 'round': long(s * 2.2); long(s * 0.9, rise * 0.35); long(s * 0.25, rise * 0.75); break;
     case 'dome': long(s * 2.2); ends(s * 2.2); long(s * 0.6, rise * 0.45); ends(s * 0.6, rise * 0.45); break;
     case 'skillion': side(ay, -ax, hw, Math.min(s / 2, 0.3)); break;
+    case 'lean_to': side(ay, -ax, hw, s); break; // one slope as well, as steep as its pitch
     default: long(s); // gabled, saltbox and anything unknown
   }
   return out;
@@ -97,8 +98,16 @@ export function skylight(t, cx, cy, ax, ay, hl, hw, y, rise) {
   }
 }
 
-/** A square glass roof with four slopes, `half` from the middle to each side. */
+/** A square glass roof with four slopes, `half` from the middle to each side; [half its length, half its width] for a long one with a ridge. */
 export function pyramid(t, cx, cy, ax, ay, half, y, rise) {
+  if (half.length) {
+    const [l, w] = half, sl = Math.hypot(w, rise), at = (u, v, up, tu, tv) => t.vert(cx + ax * u - ay * v, y + up, -(cy + ay * u + ax * v), tu, tv, 0, 0);
+    for (const s of [1, -1]) {
+      t.setNormal((ay * s * rise) / sl, w / sl, (ax * s * rise) / sl); at(-l * s, -w * s, 0, 0, 0); at(l * s, -w * s, 0, 2 * l, 0); at((l - w) * s, 0, rise, 2 * l - w, sl); at((w - l) * s, 0, rise, w, sl); t.quad();
+      t.setNormal((ax * s * rise) / sl, w / sl, (-ay * s * rise) / sl); at(l * s, -w * s, 0, 0, 0); at(l * s, w * s, 0, 2 * w, 0); at((l - w) * s, 0, rise, w, sl); t.tri(t.nv - 3, t.nv - 2, t.nv - 1);
+    }
+    return;
+  }
   const sl = Math.hypot(half, rise);
   for (const [ux, uy] of [[ax, ay], [-ay, ax], [-ax, -ay], [ay, -ax]]) { // outwards from each side
     const at = (e) => [cx + (ux - uy * e) * half, cy + (uy + ux * e) * half], [px, py] = at(-1), [qx, qy] = at(1);
@@ -106,6 +115,13 @@ export function pyramid(t, cx, cy, ax, ay, half, y, rise) {
     t.vert(px, y, -py, 0, 0, 0, 0); t.vert(qx, y, -qy, 2 * half, 0, 0, 0); t.vert(cx, y + rise, -cy, half, sl, 0, 0);
     t.tri(t.nv - 3, t.nv - 2, t.nv - 1);
   }
+}
+
+/** A tent of sheet on a square tower: `ring` its walls in metres, `y` their top. */
+export function tent(t, ring, y, { rise, sheet }, seed, col) {
+  const cx = (ring[0] + ring[4]) / 2, cy = (ring[1] + ring[5]) / 2, dx = ring[2] - ring[0], dy = ring[3] - ring[1], L = Math.hypot(dx, dy);
+  t.setColor(col.set(sheet)); t.setFac(ROOF_METAL, seed, 0, 0);
+  pyramid(t, cx, cy, dx / L, dy / L, L / 2 + 0.15, y, rise);
 }
 
 /** Coping on top of the walls and the inner face down to the sunken roof. */
@@ -187,7 +203,12 @@ const CAPS = {
   onion: [[0.95, 0], [1.1, 0.25], [1.05, 0.5], [0.72, 0.8], [0.34, 1.08], [0.12, 1.45], [0.02, 2.3]],
   hood: [[1, 0], [0.76, 0.55], [0.5, 1.4], [0.24, 2.5], [0.02, 3.8]],
   cone: [[1, 0], [0.78, 0.4], [0.46, 1.15], [0.02, 2.4]],
+  tent: [[1, 0], [0.02, 0.42]],
+  shell: [[1, 0], [0.95, 0.3], [0.8, 0.56], [0.52, 0.76], [0.02, 0.86]],
   swept: [[1, 0], [0.7, 0.4], [0.46, 0.95], [0.28, 1.6], [0.17, 2.3], [0.02, 2.36]], // cut off at the top, as under a railing
+  ball: [[1, 0], [0.4, 0.05], [0.4, 0.5], [0.8, 0.9], [1.05, 1.8], [0.85, 2.8], [0.4, 3.4], [0.1, 3.7], [0.02, 6]], // a ball under a spike, on a small post
+  hat: [[1, 0], [0.02, 0.6]], // low, as on a tower room
+  plate: [[1, 0], [0.02, 0.25]], // lower still, over a whole round house
 };
 
 /**
@@ -196,7 +217,8 @@ const CAPS = {
  * radius,
  * cap,
  * metres above the eaves,
- * floors left out at the foot].
+ * floors left out at the foot,
+ * colour of the cap, colour of what stands above the eaves].
  * It takes windows from the same shader as the walls, so its storeys line up with them.
  */
 export function cornerTower(t, [cx, cy, r, shape, up = 0, skip = 1], y0, yE, floors, style, flags, seed, wall, trim, sheet) {
@@ -222,8 +244,25 @@ export function cornerTower(t, [cx, cy, r, shape, up = 0, skip = 1], y0, yE, flo
   drum(t, cx, cy, 16, turn, r * 0.86, top - 0.5, r + 0.26, top - 0.12, top);
   drum(t, cx, cy, 16, turn, r + 0.26, top - 0.12, r + 0.26, top, top);
   t.setColor(sheet); t.setFac(ROOF_METAL, seed, 0, 0);
-  const c = CAPS[shape], w = r + 0.26;
-  for (let i = 0; i + 1 < c.length; i++) drum(t, cx, cy, 16, turn, c[i][0] * w, top + c[i][1] * r, c[i + 1][0] * w, top + c[i + 1][1] * r);
+  outline(t, CAPS[shape], cx, cy, 16, turn, r + 0.26, top, r);
+}
+
+/** A roof with the outline `c`, [share of `w`, height as a share of `r`] from the eaves up, on `n` sides. */
+function outline(t, c, cx, cy, n, turn, w, y, r) {
+  for (let i = 0; i + 1 < c.length; i++) drum(t, cx, cy, n, turn, c[i][0] * w, y + c[i][1] * r, c[i + 1][0] * w, y + c[i + 1][1] * r);
+}
+
+// Outlines of roofs on square towers: [share of half the tower's width, height as a share of the same]. They start at the wall, so that none shows an open underside.
+const POINTS = {
+  spire: [[1, -0.2], [1.2, -0.1], [1.2, 0.05], [0.72, 1.45], [0.66, 1.5], [0.66, 2.6], [0.92, 2.65], [0.36, 3.9], [0.3, 4.6], [0.02, 8]], // two skirts under a needle, as at Tomten in Gårda
+  stepped: [[1, -0.12], [1.12, -0.05], [1.12, 0.05], [0.84, 0.7], [0.68, 1.1], [0.66, 1.55], [0.46, 1.65], [0.4, 1.9], [0.05, 2.15], [0.02, 3]], // a curved skirt, a lantern and a cap, as on the spinning mill there
+};
+
+/** Roof of sheet on a square tower with the walls `ring`, from height `y` up. */
+export function pointedRoof(t, ring, y, shape) {
+  const n = ring.length / 2, mean = (o) => ring.reduce((a, v, i) => (i % 2 === o ? a + v / n : a), 0);
+  const cx = mean(0), cy = mean(1), half = Math.hypot(ring[2] - ring[0], ring[3] - ring[1]) / 2, turn = Math.atan2(ring[3] - ring[1], ring[2] - ring[0]);
+  outline(t, POINTS[shape], cx, cy, 4, turn, half * Math.SQRT2, y, half);
 }
 
 /** Flat square or octagonal top of a drum. */
@@ -244,6 +283,12 @@ export function slopeSpan(uv, v) {
     from = Math.min(from, u); to = Math.max(to, u);
   }
   return from < to ? [from, to] : null;
+}
+
+/** The side of the sky a slope faces: N, E, S or W. */
+export function sideOf(east, south) {
+  if (Math.abs(east) > Math.abs(south)) return east > 0 ? 'E' : 'W';
+  return south > 0 ? 'S' : 'N';
 }
 
 /** Where a row of roof windows fits on a slope: [start, length, height up the slope], or null. */

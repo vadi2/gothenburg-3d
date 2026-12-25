@@ -1,4 +1,5 @@
-// The big map: K or a click on the minimap opens it. Drag, scroll or pinch to look around, click a street to go there.
+// The big map: M or the word Map opens it. Drag, scroll or pinch to look around, click a street to go there.
+import { t } from '../../core/i18n.js';
 import { isGameKey } from '../../core/keys.js';
 import { drawLabels } from './draw-labels.js';
 import { EXTENT as EDGE } from './kinds.js';
@@ -14,20 +15,19 @@ const HTML = `
   <canvas></canvas>
   <div class="map-tip" role="status"></div>
   <div class="map-buttons">
-    <button type="button" data-do="close" title="Close (Esc)" aria-label="Close map">✕</button>
-    <button type="button" data-do="in" title="Zoom in (+)" aria-label="Zoom in">+</button>
-    <button type="button" data-do="out" title="Zoom out (−)" aria-label="Zoom out">−</button>
-    <button type="button" data-do="me" title="Back to where I am (0)" aria-label="Show where I am">➤</button>
-    <button type="button" data-do="north" title="Small map: north up (N)" aria-label="Keep north up on the small map" aria-pressed="false">N</button>
+    <button type="button" data-do="close" title="${t('Close (Esc)')}" aria-label="${t('Close map')}">✕</button>
+    <button type="button" data-do="in" title="${t('Zoom in (+)')}" aria-label="${t('Zoom in')}">+</button>
+    <button type="button" data-do="out" title="${t('Zoom out (−)')}" aria-label="${t('Zoom out')}">−</button>
+    <button type="button" data-do="me" title="${t('Back to where I am (0)')}" aria-label="${t('Show where I am')}">➤</button>
   </div>`;
 
-/** where(): { x, z, heading } to mark as "you". toggleNorth(): flips the minimap, which answers with setNorth(). */
-export function createFullMap(ctx, map, where, toggleNorth) {
+/** where(): { x, z, heading } to mark as "you". */
+export function createFullMap(ctx, map, where) {
   const root = Object.assign(document.createElement('div'), { id: 'map-view', hidden: true, innerHTML: HTML });
-  root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Map of Göteborg');
+  root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', t('Map of Göteborg'));
   document.body.append(root);
   const canvas = root.querySelector('canvas'), tip = root.querySelector('.map-tip'), g = canvas.getContext('2d');
-  const view = { x: 0, z: 0, px: START_PX, rot: 0 };
+  const view = { x: 0, z: 0, px: START_PX };
   const fingers = new Map();
   let W = 1, H = 1, density = 1, open = false, dirty = true, moved = 0, hover = null, mouse = null, speed = 0, notice = 0;
 
@@ -65,11 +65,10 @@ export function createFullMap(ctx, map, where, toggleNorth) {
     // People aim at streets with names, not at the unnamed path beside them.
     return ctx.nearestRoad(x, z, r * 0.5, (s) => !!s.name && ok(s)) ?? ctx.nearestRoad(x, z, r, ok);
   };
-  const defaultTip = () => (matchMedia('(pointer: coarse)').matches ? 'Tap a street to ride there' : 'Click a street to ride there');
 
   function go(sx, sy) {
     const r = streetAt(sx, sy);
-    if (!r) { tip.textContent = 'No street there to ride on'; notice = performance.now() + 2000; return; }
+    if (!r) { tip.textContent = t('No street there to ride on'); notice = performance.now() + 2000; return; }
     const flying = ctx.mode === 'fly';
     speed = 0; // arrive standing still
     show(false);
@@ -84,7 +83,7 @@ export function createFullMap(ctx, map, where, toggleNorth) {
       dispatchEvent(new Event('blur')); // let go of any key or finger that is driving
       view.px = Math.max(view.px, START_PX);
       resize(); centreOnMe();
-      hover = mouse = null; notice = 0; tip.textContent = defaultTip();
+      hover = mouse = null; notice = 0; tip.textContent = '';
     } else {
       fingers.clear();
       if (ctx.mode === 'ride') ctx.player.speed = speed;
@@ -94,8 +93,8 @@ export function createFullMap(ctx, map, where, toggleNorth) {
   // ---------- Input. Nothing below may reach the bike or the fly camera.
   addEventListener('keydown', (e) => {
     if (!isGameKey(e)) return;
-    const toggles = e.code === 'KeyK';
-    if (!toggles && (!open || e.code === 'KeyM' || e.code === 'Tab')) return;
+    const toggles = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() === 'm' : e.code === 'KeyM' && e.key !== ','; // by the letter: a French keyboard has its M elsewhere
+    if (!toggles && (!open || e.code === 'KeyV' || e.code === 'Tab')) return;
     e.stopPropagation();
     // core/keys.js will not see this key, so keep it from the browser here (Firefox would open its find bar).
     if (e.key.length === 1 && !(e.code === 'Space' && e.target?.closest?.('button'))) e.preventDefault();
@@ -105,7 +104,6 @@ export function createFullMap(ctx, map, where, toggleNorth) {
     else if (e.key === '+' || e.key === '=') zoom(1.4);
     else if (e.key === '-') zoom(1 / 1.4);
     else if (e.key === '0') centreOnMe();
-    else if (e.code === 'KeyN' && !e.repeat) toggleNorth();
   }, true);
   root.addEventListener('wheel', (e) => {
     e.preventDefault(); e.stopPropagation();
@@ -136,7 +134,6 @@ export function createFullMap(ctx, map, where, toggleNorth) {
     else if (what === 'in') zoom(1.6);
     else if (what === 'out') zoom(1 / 1.6);
     else if (what === 'me') centreOnMe();
-    else if (what === 'north') toggleNorth();
     e.target.closest('button')?.blur();
   });
   addEventListener('resize', () => { if (open) resize(); });
@@ -167,15 +164,15 @@ export function createFullMap(ctx, map, where, toggleNorth) {
       g.lineCap = g.lineJoin = 'round';
       g.lineWidth = Math.max(5, hover.seg.width * view.px + 2); g.strokeStyle = '#d8432e99'; g.stroke();
     }
-    drawLabels(g, view, map.labels(view.px, false), ctx.bikeShare?.stations ?? [], (x, y) => Math.abs(x) < W / 2 + 80 && Math.abs(y) < H / 2 + 20, map.theme);
+    drawLabels(g, view, map.labels(view.px), ctx.bikeShare?.stations ?? [], (x, y) => Math.abs(x) < W / 2 + 80 && Math.abs(y) < H / 2 + 20, map.theme);
     if (hover) {
       g.beginPath(); g.arc((hover.x - view.x) * view.px, (hover.z - view.z) * view.px, 6, 0, Math.PI * 2);
       g.fillStyle = '#d8432e'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
     }
     const me = where();
-    drawArrow(g, (me.x - view.x) * view.px, (me.z - view.z) * view.px, Math.PI - me.heading, 1.3);
+    drawArrow(g, (me.x - view.x) * view.px, (me.z - view.z) * view.px, Math.PI - me.heading);
     if (performance.now() > notice) {
-      const text = hover ? (hover.seg.name ? `Ride to ${hover.seg.name.normalize('NFC')}` : 'Ride here') : defaultTip();
+      const text = hover ? (hover.seg.name ? t('Ride to {street}', { street: hover.seg.name.normalize('NFC') }) : t('Ride here')) : '';
       if (tip.textContent !== text) tip.textContent = text;
     }
     canvas.style.cursor = fingers.size ? 'grabbing' : hover ? 'pointer' : 'grab';
@@ -185,7 +182,6 @@ export function createFullMap(ctx, map, where, toggleNorth) {
     toggle: () => show(!open),
     get open() { return open; },
     view,
-    setNorth(on) { root.querySelector('[data-do=north]').setAttribute('aria-pressed', String(on)); },
     /** Call every frame. */
     update() {
       if (!open) return;
@@ -196,9 +192,9 @@ export function createFullMap(ctx, map, where, toggleNorth) {
 }
 
 /** The red "you are here" arrow. */
-export function drawArrow(g, x, y, angle, size = 1) {
+function drawArrow(g, x, y, angle) {
   g.save();
-  g.translate(x, y); g.rotate(angle); g.scale(size, size);
+  g.translate(x, y); g.rotate(angle); g.scale(1.3, 1.3);
   g.beginPath();
   g.moveTo(0, -9); g.lineTo(6.5, 7); g.lineTo(0, 3.5); g.lineTo(-6.5, 7); g.closePath();
   g.fillStyle = '#d8432e'; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.lineJoin = 'round';

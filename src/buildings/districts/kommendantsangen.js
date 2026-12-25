@@ -3,35 +3,39 @@
 import { LAMELLA, STONE } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const CLAY = '#c9774f', RED = '#8a4f47', BROWN = '#6a4a44', YELLOW_BRICK = '#b99a5e';
+const CLAY = '#c9774f', RED = '#8a4f47', BROWN = '#6a4a44', YELLOW_BRICK = '#b99a5e', PALE_BRICK = '#b8aa8c';
 /** Town houses of brick. The seed decides how richly the windows are set: 91 and 100 plain, 104 with arches in two colours. */
 const town = (walls, more) => ({ style: STONE, walls, brick: 1, seed: 91, ...more });
 /** Red brick in two floors, bands of yellow brick between them. */
 const workers = (felt, band, more) => ({ style: LAMELLA, plain: 1, walls: ['#99624e', '#94604d', '#9f6a55'], brick: 1, hall: 2, roof: 'gabled', felt, ...(band && { bands: { col: YELLOW_BRICK, from: -band / 2, to: band / 2 } }), ...more });
 
 /** Sveagatan's blocks of the 1970s; `to` is the way their balconies face, [east, north]; `both` keeps the doors on that side too. */
-const seventies = (to, both) => ({ style: LAMELLA, walls: ['#a8967a'], brick: 1, sheet: '#94786c', roof: 'gabled', pitch: 0.4, balcony: { cols: ['#cfcabd'], every: 3, min: 4, to, both } });
+const seventies = (to, both) => ({ style: LAMELLA, walls: ['#a8967a'], brick: 1, sheet: '#6f605a', roof: 'gabled', pitch: 0.4, balcony: { cols: ['#cfcabd'], every: 3, min: 4, to, both } });
+
+/** Pale facing brick, a roof of `sheet`; `iron`: with stacks of iron balconies. */
+const pale = (sheet, iron) => town(['#bda67c', '#b39b70', '#c4b08a', '#b8a47f'], { sheet, ...(iron && { iron }) });
 
 export const LOOKS = {
-  koJugend: { style: STONE, walls: ['#d8cfb9'], sheet: RED },
-  koBrick72: { style: LAMELLA, plain: 1, walls: ['#90634f'], brick: 1, roof: 'gabled', sheet: RED },
+  koBrick72: { style: LAMELLA, plain: 1, walls: ['#604d45'], brick: 1, roof: 'gabled', sheet: RED },
   // 1976 to 1980: brown sheet, balconies on the yard, in the south towards the street. The map's wall colour for two of them is the one read as yellow-brown brick.
   koSeventies: seventies([-0.97, 0.22]), koSeventiesSouth: seventies([0.21, -0.98], 1),
   // Known from the air only: white sheet, plaster guessed; brown sheet over pale yellow yard walls.
-  koPaleRoof: { style: STONE, walls: ['#d8d0bd', '#d5cdba', '#cfc9bd'], sheet: '#d3d6d4' }, koBrownRoof: { style: STONE, walls: ['#d3c7a9'], sheet: '#94786c' },
-  koHedlund: town(['#7f5747'], { seed: 104, sheet: RED }),
-  koPattern: town(['#b5996a'], { seed: 104, sheet: RED }),
+  koPaleRoof: { style: STONE, walls: ['#d8d0bd', '#d5cdba', '#cfc9bd'], sheet: '#d3d6d4' }, koBrownRoof: { style: STONE, walls: ['#d3c7a9'], sheet: '#6f605a' },
+  koBrown: { style: LAMELLA, plain: 1, walls: ['#75635b'], brick: 1, foot: [3.4, '#c3a28f'], roof: 'gabled', sheet: RED }, // Sveagatan 8, seen on Commons: dark brown brick over plaster
+  // In the paler brick of its twin round the corner, Linnégatan 52, which is a model; its two bays with gables are read off the aerial photo.
+  koPattern: town(['#c9bda2'], { seed: 104, sheet: RED, bays: [[-804, -1492, 4.6, 2.6, 1, 1.2], [-793.6, -1490, 5, 2.8, 1, 1.2]] }),
+  // The corner of 1964: roofs from the aerial photo, a flat one of copper with a steep edge and a ridge of orange sheet with a dark hip in the north. Its walls are a guess.
+  koCopper64: { style: LAMELLA, plain: 1, walls: [PALE_BRICK], brick: 1, skirt: [1.5, 2.2, '#a9c6b4', 1], sheet: '#5c8073', stack: 0 },
+  koCorner64: { style: LAMELLA, plain: 1, walls: [PALE_BRICK], brick: 1, roof: 'gabled', ridge: [-0.205, 0.979], hipAt: [-791.4, -1403], pitch: 0.45, sheet: '#b57a56', sheetBy: { col: '#5a5049', at: [[-791.4, 1403]] } },
   koYellow: { style: LAMELLA, plain: 1, walls: ['#ab9166'], brick: 1, foot: [3.3, '#cfc6b0'], roof: 'gabled', sheet: RED },
   koRed13: town(['#8f5c49'], { seed: 100, sheet: RED }),
-  koPale: town(['#bda67c', '#b39b70', '#c4b08a', '#b8a47f'], { sheet: [RED, RED, '#9c5a4c'] }),
+  // Block 5, Utanverket, each roof in its colour on the aerial photo of 2025. The pale houses on Sveagatan, nos. 14 to 22, have a stack of iron balconies each (seen on a photo; which bay is a guess).
+  utRed: pale(RED), utOrange: pale('#a9674f'), utBrown: pale('#8d665a'), utMint: pale('#a9c2b8'), utSand: pale('#c4b093'),
+  utIronRed: pale(RED, 1), utIronOrange: pale('#a9674f', 1), utIronTan: pale('#a67a5c', 1), utIronSlate: pale('#56595c', 1),
   koTan: town(['#a98a5f', '#b0946a', '#9c7c58'], { sheet: [RED, '#a5603f'] }),
   koTower: town(['#a98a5f'], { sheet: '#a9cbb8' }),
   koBakery: { style: STONE, walls: ['#cdc4b0'], sheet: '#c9cccb' },
-  koPlaster: { style: STONE, walls: ['#d5cdba', '#cfc9bd'], sheet: '#8f5a4c' },
-  koPlasterDark: { style: STONE, walls: ['#cbc6bb', '#d5cdba'], sheet: BROWN },
-  koCorner: town(['#85604f'], { sheet: BROWN }),
   koRed36: { style: LAMELLA, plain: 1, walls: ['#8f5f4d'], brick: 1, foot: [3.6, '#a39c90'], roof: 'gabled', sheet: '#a5603f' },
-  koFactory: { style: LAMELLA, plain: 1, walls: ['#9d6751'], brick: 1, bands: { col: YELLOW_BRICK, from: -0.05, to: 0.05 }, sheet: '#9cc4b0' },
   anDickson: workers('#7d6358', 0.12),
   anDicksonClay: workers(CLAY, 0.12),
   anStriped: workers('#a5604e', 0.08),
@@ -42,27 +46,26 @@ export const LOOKS = {
 
 // Middle of each house on the map (x east, z south, metres), its look, and its height in decimetres where the map only guesses it.
 const HOUSES = [
-  // Block 2: Sveagatan's west side of 1976 to 1980 and round the corner in the south; the older corner house in the north and the one beside it.
-  [-791.5, 1409.5, 'koSeventies'], [-784, 1454.5, 'koSeventiesSouth'], [-803, 1465, 'koSeventiesSouth'], [-806.3, 1364, 'koBrownRoof'], [-827, 1363, 'koBrownRoof'],
+  // Block 2: Sveagatan's west side of 1976 to 1980 and round the corner in the south; the older house beside the corner in the north (the corner itself is src/features/landmarks/sveagatan-1.js).
+  [-791.5, 1409.5, 'koSeventies'], [-784, 1454.5, 'koSeventiesSouth'], [-803, 1465, 'koSeventiesSouth'], [-827, 1363, 'koBrownRoof'],
   // Majorsgatan and the corner behind it, block 3.
   [-688, 1412, 'koPaleRoof'], [-700, 1440, 'koPaleRoof'], [-720, 1440, 'koPaleRoof'],
-  // Block 3: the tip of 1903; the brick house of 1972; Hedlund's corner of 1899.
-  [-759, 1368, 'koJugend'], [-760, 1401, 'koBrick72'], [-730, 1380, 'koBrick72'], [-744, 1447, 'koHedlund'],
+  // Block 3: the brick house of 1972. The two old corners are models, src/features/landmarks/vaktposten.js.
+  [-760, 1401, 'koBrick72'], [-730, 1380, 'koBrick72'], [-752, 1425, 'koBrown'],
   // Block 4, Karl XII: a house of patterned brick, 1907, then yellow brick over a rendered ground floor, 1925 to 1931.
-  [-797, 1498, 'koPattern'], [-768, 1524, 'koYellow'], [-764, 1541, 'koYellow'], [-761, 1557, 'koYellow'], [-757, 1575, 'koYellow'], [-757, 1599, 'koYellow'],
+  [-797, 1498, 'koPattern'], [-784, 1495.5, 'koCopper64', undefined, undefined, undefined, 7], [-771, 1501, 'koCorner64', undefined, undefined, undefined, 7],
+  [-768, 1524, 'koYellow'], [-764, 1541, 'koYellow'], [-761, 1557, 'koYellow'], [-757, 1575, 'koYellow'], [-757, 1599, 'koYellow'],
   [-779, 1609, 'koYellow'],
   // Block 5, Utanverket: red brick of 1913 on the corner, the rest pale facing brick, 1899 to 1924.
-  [-738, 1492, 'koRed13'], [-719, 1481, 'koPale'], [-697, 1483, 'koPale'], [-696, 1507, 'koPale'], [-728, 1515, 'koPale'], [-694, 1522, 'koPale'],
-  [-725, 1530, 'koPale'], [-721, 1548, 'koPale'], [-689, 1540, 'koPale'], [-718, 1563, 'koPale'], [-687, 1556, 'koPale'], [-714, 1579, 'koPale'],
-  [-702, 1587, 'koPale'], [-716, 1602, 'koPale'], [-696, 1608, 'koPale'], [-675, 1598, 'koPale'],
+  [-738, 1492, 'koRed13'], [-719, 1481, 'utRed'], [-697, 1483, 'utOrange'], [-696, 1507, 'utMint'], [-694, 1522, 'utRed'], [-689, 1540, 'utRed'], [-687, 1556, 'utRed'],
+  [-694, 1575.5, 'utSand'], [-675, 1571, 'utSand'], [-702, 1587, 'utOrange'], [-696, 1608, 'utBrown'], [-675, 1598, 'utOrange'],
+  [-728, 1515, 'utIronTan'], [-725, 1530, 'utIronRed'], [-721, 1548, 'utIronSlate'], [-718, 1563, 'utIronOrange'], [-714, 1579, 'utIronRed'], [-716, 1602, 'utRed'],
   // Block 6, Kastellanen, 1905 to 1907: brick; the steam bakery of 1900 with its dressed stone.
   [-652, 1433, 'koTan'], [-630, 1445, 'koTan'], [-653, 1481, 'koTan'], [-653, 1500, 'koTan'], [-640, 1519, 'koTan'], [-622, 1509, 'koTan'],
   [-642, 1545, 'koTan'], [-609, 1495, 'koTan'], [-665, 1458, 'koTower'], [-606, 1465, 'koBakery'],
-  // Block 7, Batteriet: plaster in the west, 1898 to 1905; the corner of Skanstorget; red brick on a stone ground floor, 1936.
-  [-591, 1350, 'koPlaster'], [-611, 1379, 'koPlasterDark'], [-632, 1404, 'koPlasterDark'], [-572, 1328, 'koCorner'], [-546, 1342, 'koRed36'], [-548, 1366, 'koRed36'],
+  // Block 7, Batteriet: red brick on a stone ground floor, 1936. The west, and the corset factory across the street, are in src/features/landmarks/kastellgatan.js.
+  [-546, 1342, 'koRed36'], [-548, 1366, 'koRed36'],
   [-556, 1391, 'koRed36'],
-  // Block 8, the corset factory of 1898.
-  [-624, 1323, 'koFactory'],
   // Annedal, Dickson's ten houses of 1875 to 1878. The map guesses one twice as high as the others.
   [-331, 1617, 'anDickson'], [-349, 1637, 'anDickson'], [-357, 1662, 'anDickson'], [-369, 1682, 'anDickson'], [-383, 1696, 'anDickson', 86], [-388, 1716, 'anDickson'],
   [-400, 1735, 'anDicksonClay'], [-414, 1750, 'anDicksonClay'], [-420, 1770, 'anDicksonClay'], [-399, 1782, 'anDicksonClay'],

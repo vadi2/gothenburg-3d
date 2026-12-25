@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/extract_overture.py data-raw land land_cover land_use
        python3 -I pipeline/build_trees.py data-raw public/data
 
 Writes trees.json and its packed twin trees.bin:
-  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple" (by hand: HORNBEAMS, MAPLES) | "pollard", "low" (ROWS) | "any" (not mapped)
+  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple", "poplar" (by hand: HORNBEAMS, MAPLES, POPLARS) | "pollard", "low" (ROWS) | "old" (ANCIENT) | "alder" (at the very edge of water: alders(), RIVERSIDE) | "any" (not mapped)
   woods: [{r: rings}]               forest and wood, which are only partly mapped tree by tree. After the mapped ones come
                                     those that only satellites have seen (ESA WorldCover 2021, 10 m), see seen_from_space()
 Mapped tree rows become single trees where nobody has drawn those one by one.
@@ -49,6 +49,9 @@ BELTS = [
                      (52, -598), (66, -640), (62, -672), (30, -652), (-10, -622), (-42, -600), (-36, -572)]),  # Kungsparken, east of Raoul Wallenbergs Gata, round the open lawn
     shapely.Polygon([(-50, -625), (-20, -645), (10, -665), (35, -690), (20, -700), (-30, -716), (-70, -735), (-88, -748), (-75, -718), (-62, -690), (-48, -660)]),  # west of it
     shapely.Polygon([(-62, -622), (-52, -628), (-62, -655), (-80, -680), (-110, -697), (-150, -708), (-150, -700), (-110, -688), (-85, -670), (-70, -645)]),  # by the water there
+    shapely.Polygon([(1471.5, -950), (1479, -950), (1478, -965), (1487, -985), (1491, -1000), (1498, -1020), (1505, -1030), (1510, -1042), (1515, -1055), (1523, -1066),
+                     (1515, -1069), (1508, -1056), (1502, -1044), (1496, -1032), (1488, -1016), (1481, -1002), (1475, -986), (1472, -968)]),  # the bank before the exhibition hall, from its footbridge to Örgrytevägen
+    shapely.Polygon([(1488, -1034), (1496, -1036), (1502, -1050), (1506, -1072), (1486, -1074), (1485, -1055)]),  # the grove at its south end
 ]
 # Gibraltargatan: the strip between the large car park and the street, dense in the same photo; only every other tree of it is mapped
 STRIP = shapely.LineString([(785, -1962), (799, -1988), (814, -2021), (831, -2053), (846, -2087), (862, -2120), (872, -2145)]).buffer(3.8, cap_style="flat")
@@ -70,11 +73,35 @@ THICKETS = [
     shapely.Polygon([(-2961, -340), (-2976, -331), (-2979, -310), (-2972, -310), (-2965, -328)]),  # west of the car park
     shapely.Polygon([(-2970, -286), (-2981, -286), (-2981, -272), (-2977, -258), (-2969, -260), (-2968, -276)]),
 ]
+# The hill under Masthuggskyrkan, read off the city's aerial photo of 2025: closed growth down both flanks, and the hollows on top, where only low bushes
+# grow (HOLLOWS in src/yards/thicket.js; no trees are added). crowns.py takes the bare rock away in both
+FLANKS = [
+    shapely.Polygon([(-1838, -1088), (-1820, -1084), (-1806, -1090), (-1800, -1100), (-1796, -1115), (-1797, -1145), (-1802, -1158), (-1804, -1175), (-1800, -1190), (-1802, -1200), (-1818, -1196), (-1822, -1188), (-1826, -1172), (-1826, -1132), (-1831, -1112), (-1838, -1105)]),  # the hill under Masthuggskyrkan: down to the houses in Bangatan
+    shapely.Polygon([(-1778, -962), (-1770, -968), (-1757, -979), (-1746, -988), (-1730, -1000), (-1712, -1006), (-1706, -1012), (-1707, -1030), (-1720, -1034), (-1746, -1036), (-1753, -1020), (-1752, -1003), (-1762, -1000), (-1764, -1010), (-1776, -1010), (-1780, -1000), (-1781, -985)]),  # its slope to the north-east
+    shapely.Polygon([(-1833, -968), (-1822, -972), (-1818, -985), (-1825, -1000), (-1832, -1004)]),  # and to the north-west
+    shapely.Polygon([(-1838, -1052), (-1826, -1052), (-1822, -1066), (-1812, -1064), (-1806, -1072), (-1804, -1088), (-1820, -1084), (-1828, -1076), (-1838, -1074)]),  # above the yards
+    shapely.Polygon([(-1752, -1156), (-1744, -1157), (-1740, -1168), (-1743, -1180), (-1750, -1178), (-1753, -1168)]),  # by the bend of the street
+    shapely.Polygon([(-1672, -1095), (-1661, -1095), (-1659, -1126), (-1668, -1126), (-1671, -1110)]),  # by the allotments
+]
+HOLLOWS = [
+    shapely.Polygon([(-1779, -1047), (-1768, -1050), (-1767, -1066), (-1777, -1064)]),
+    shapely.Polygon([(-1761, -1064), (-1753, -1064), (-1751, -1079), (-1759, -1080)]),
+    shapely.Polygon([(-1801, -1016), (-1794, -1016), (-1792, -1034), (-1800, -1040)]),
+    shapely.Polygon([(-1713, -1098), (-1704, -1098), (-1705, -1116), (-1712, -1116)]),
+    shapely.Polygon([(-1711, -1142), (-1704, -1142), (-1703, -1160), (-1711, -1164)]),
+    shapely.Polygon([(-1700, -1167), (-1691, -1172), (-1686, -1182), (-1692, -1187), (-1701, -1177)]),
+    shapely.Polygon([(-1799, -1056), (-1788, -1053), (-1785, -1064), (-1796, -1072)]),
+    shapely.Polygon([(-1728, -1040), (-1712, -1040), (-1700, -1052), (-1706, -1062), (-1722, -1052)]),
+    shapely.Polygon([(-1800, -1176), (-1786, -1172), (-1770, -1176), (-1772, -1184), (-1788, -1184), (-1798, -1192)]),
+]
+THICKETS += FLANKS
 PINES = [(-2849, -347), (-2867, -338), (-2850, -371), (-2843, -363), (-2857, -347), (-2874, -337), (-2853, -357), (-2846, -379), (-2861, -352), (-2919, -372)]
 # The Botanical garden's mirror pool (docs/reference/botanic-pool-ship-hotel.md): the egg-shaped hornbeams along both sides, where trees are mapped, and
 # above the steps two Japanese maples, a tall one and a low one before it, where the city's aerial photo of 2025 shows round crowns in the line of sight
 HORNBEAMS = [(-958.0, -2713.2), (-947.2, -2721.6), (-937.2, -2729.6), (-968.8, -2727.2), (-957.2, -2734.0)]
 MAPLES = [(-909.6, -2752.0), (-918.5, -2751.0)]
+# Bjurslätts Torg: tall and as narrow as poplars, some 5 m wide, by their shadows in the city's aerial photo of 2025; mapped, but not as what they are
+POPLARS = [(-2394.4, 2484), (-2394.8, 2479.2), (-2392.8, 2473.6), (-2390.4, 2468.8), (-2378.8, 2462.4), (-2367.2, 2464.4), (-2358.8, 2485.6), (-2357.6, 2479.6)]
 # Rows of one shape (y north): Östra Hamngatan's limes, cut back to the same knots (docs/reference/stora-nygatan-ostra-hamngatan.md), and the low, broad
 # trees before the ground floors on both sides of the stops at Kungsportsplatsen
 ROWS = [("pollard", shapely.Polygon([(74, -100), (104, -98), (155, -290), (140, -320), (130, -320)])),
@@ -88,6 +115,8 @@ SLOPE_ROOM = 4.4  # m
 SKIRT = [shapely.LineString(p).buffer(4.5, cap_style="flat") for p in ([(-1287, -1925), (-1276, -1979)], [(-1274, -1994), (-1257, -2009)])]  # low growth along the edge of that wood
 SKIRT_ROOM = 2.2  # m
 ANCIENT = [(-1211, -1984), (-1209, -1950), (-1243, -1973), (-1262, -1968), (-1239, -1928), (-1204, -1927)]
+# The grove between the exhibition hall opposite Liseberg and Örgrytevägen: where their shadows begin in the city's aerial photo of 2025, some 24 m long. The canopy map has them 4 to 8 m high
+ANCIENT += [(1487.5, -1062), (1491.5, -1064), (1496.3, -1064.5), (1501.8, -1061.5), (1494, -1043.5), (1490.3, -1047.5)]
 # Plaskis: six limes behind the low rail on the long side of the pool, 8.7 m apart
 LIMES = [(-2793.1 + 6.33 * i, -2382 - 5.96 * i) for i in range(6)]
 # Seminarieparken: the Japanese cherries along the way in from the street (city's survey, photo of 2025; the last two only from the photo), and
@@ -101,8 +130,20 @@ POND, BANK = "Stora dammen", 5.6
 OPEN_BANK = [(-1280, -2608, -1262, -2594), (-1245, -2582, -1230, -2572), (-1222, -2580, -1196, -2566), (-1169, -2619, -1155, -2608),
              (-1226, -2655, -1211, -2633), (-1270, -2689, -1262, -2682), (-1293, -2800, -1262, -2777),
              (-1206, -2632, -1183, -2622)]  # inlet, lawns, terrace, jetty, beach, reeds, the lawn before the restaurant
+# Mölndalsån before the exhibition hall opposite Liseberg: large trees as close to the water, their crowns out over it, one by one from the same photo
+# (which kind they are it doesn't tell); where the river is narrower in the game, a step ashore
+RIVERSIDE = [(1473.5, -956), (1472.5, -966), (1474, -975), (1475.2, -983.3), (1477.5, -990.9), (1480.4, -998.2), (1483.7, -1004.8), (1486.9, -1011.4), (1490.2, -1018.4), (1494.5, -1025),
+             (1501, -1036), (1504, -1042), (1506.5, -1049), (1510, -1056), (1514.8, -1067.2)]
+# The moat at Trädgårdsföreningen, in the same way: old trees and willows whose crowns reach 5 to 8 m out over the water
+RIVERSIDE += [(377.2, -248.2), (375.7, -261), (372.9, -273.8), (373.8, -285.5), (375.2, -294.2), (376.1, -302.7), (377.6, -314), (379, -321), (379.5, -327.9), (380.6, -339.1),
+              (380.8, -348.9), (379.2, -359.3), (353.8, -377.9), (341.9, -382.1)]
+# Linnégatan: limes of its two rows that the map lacks, most of them at the crossings, from the same photo and the city's register of trees; west side, then east
+LIMES += [(-896.3, -930), (-908, -962.2), (-920, -1002), (-926.4, -1022), (-941.6, -1070.4), (-943.6, -1078), (-946.3, -1092), (-917.2, -1239.6), (-909.3, -1280),
+          (-905.2, -1300.8), (-903.2, -1310.8), (-892.6, -1362), (-886.4, -1392.4), (-866, -1492.5), (-854.8, -1601.2),
+          (-890.8, -1270.5), (-887, -1290.5), (-872.8, -1358), (-848.4, -1477.2), (-845.6, -1490)]
 CLIPPED = ("Linnégatan", 7.5, shapely.box(-960, -1790, -820, -860))  # limes cut to upright walls: the street, m from the middle of it, where (docs/reference/linnegatan.md)
 THICK_ROOM = 2.9  # m between the trees of a thicket
+BAY_ROOM = 6.8    # m from the middle of a row of parking bays to the bushes of a thicket
 PARK_ROOM = 5.6   # m from the next tree
 BELT_ROOM = 7.0   # m, the trees are larger there
 BANK_ROOM = 1.8   # m from the water to a tree of a belt
@@ -226,14 +267,14 @@ def main(raw, out):
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.contains(shapely.Point(p))]))
     pts += PINES + OLD + LIMES + ANCIENT + YARD + CHERRIES; kinds += ["pine"] * len(PINES) + ["broad"] * (len(OLD) + len(LIMES)) + ["old"] * len(ANCIENT) + ["birch"] * len(YARD) + ["cherry"] * len(CHERRIES)
 
-    bank = alders(out)  # in the place of what is mapped right beside them
+    bank = alders(out) + RIVERSIDE  # in the place of what is mapped right beside them
     here = shapely.MultiPoint(bank)
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.dwithin(shapely.Point(p), 3)]))
     pts += bank; kinds += ["alder"] * len(bank)
 
-    here = shapely.MultiPoint(HORNBEAMS + MAPLES)
+    here = shapely.MultiPoint(HORNBEAMS + MAPLES + POPLARS)
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.dwithin(shapely.Point(p), 3)]))
-    pts += HORNBEAMS + MAPLES; kinds += ["hornbeam"] * len(HORNBEAMS) + ["maple", "lowmaple"]
+    pts += HORNBEAMS + MAPLES + POPLARS; kinds += ["hornbeam"] * len(HORNBEAMS) + ["maple", "lowmaple"] + ["poplar"] * len(POPLARS)
 
     # On these hills the photos show no conifers.
     kinds = ["leafy" if k == "any" and any(h.contains(shapely.Point(p)) for _, h in HILLS) else k for p, k in zip(pts, kinds)]
@@ -247,7 +288,8 @@ def main(raw, out):
     # A jittered grid over the groups of the park and those woods, always the same.
     before = len(pts)
     wet = shapely.union_all([shapely.make_valid(proj_geom(shapely.from_wkb(r["geometry"]))) for r in pq.read_table(pathlib.Path(raw) / "water.parquet", columns=["geometry"]).to_pylist()]).buffer(BANK_ROOM)
-    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "belt", BELT_ROOM) for b in BELTS for g in polys(b.difference(wet))] + [(STRIP, "belt", PARK_ROOM)] + [(g, "leafy", PARK_ROOM) for g, _ in HILLS] + [(g, "scrub", THICK_ROOM) for g in THICKETS] + [(g, "leafy", SLOPE_ROOM) for g in SLOPE] + [(g, "scrub", SKIRT_ROOM) for g in SKIRT]:
+    bays = shapely.union_all([shapely.LineString([(r[0] / 10, r[1] / 10), (r[2] / 10 + 0.01, r[3] / 10)]).buffer(BAY_ROOM) for r in json.loads((pathlib.Path(out) / "bays.json").read_text())["rows"]])
+    for g, sort, room in [(g, "any", PARK_ROOM) for g in PARK] + [(g, "belt", BELT_ROOM) for b in BELTS for g in polys(b.difference(wet))] + [(STRIP, "belt", PARK_ROOM)] + [(g, "leafy", PARK_ROOM) for g, _ in HILLS] + [(g, "scrub", THICK_ROOM) for t in THICKETS for g in polys(t.difference(bays))] + [(g, "leafy", SLOPE_ROOM) for g in SLOPE] + [(g, "scrub", SKIRT_ROOM) for g in SKIRT]:
         x0, y0, x1, y1 = g.bounds
         rand = np.random.default_rng([1842, *(int(abs(v)) for v in g.bounds)])  # lots of its own, so that a change here leaves the others as they are
         for x in np.arange(x0, x1, 2.0):

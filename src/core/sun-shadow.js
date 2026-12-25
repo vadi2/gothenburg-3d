@@ -33,10 +33,13 @@ const RISE = [30, 90];
 const AIR_NEAR = 2.6, AIR_FAR = 6.5, AIR_REACH = [900, 2600]; // ends of the cascades: times that height; the far one within AIR_REACH, m
 const STEP = 1.1;            // from one size of those cascades to the next
 const ROOFS = 60;            // m, houses and hills that stand out of the level ground those cascades are measured on
-const SHADE = 0.55, SHADE_FROM = [30, 150]; // part of the sky light lost in the shade seen from the air; m, over which it comes in
+// Part of the sky light lost in the shade seen from the air, and the height, m, over which it comes in. In three photos of the city from
+// above in sunshine the darkest tenth of the picture ends at 45 of 255 or lower; here at 45 to 65, with 0.55 at 60 to 74. With 0.82 brown walls
+// in shade are nearly black.
+const SHADE = 0.7, SHADE_FROM = [20, 60];
 // Sunlight on level ground over which it comes in. Under a low sun nearly all lies in shade: with full shade there, the city would grow
 // dark at 20:00 and light again as the sun sets. The moon gives too little for more than a trace.
-const SHADE_SUN = [0.1, 1.3];
+const SHADE_SUN = [0.1, 1.6];
 const LIT = [0.02, 0.3];     // from which slope to the sun on a surface counts as lit: low sun, high sun
 const GLOW = 1.4;            // under a low sun, what it still shines on gets this many times the shade as extra light, as if eye and camera adapt
 const FAINT = [0.15, 0.35]; // light intensity over which shadows fade in; in rain (0.13) they change no pixel by more than 6 of 255
@@ -92,6 +95,8 @@ function groundIn(view, altitude, begin, end) {
 class RideShadow extends SunLightShadow {
   /** Camera height above the ground, m. Set every frame. */
   altitude = 0;
+  /** While landing: camera height above the rider, m, who may stand on a high bridge. Otherwise null. */
+  landing = null;
   /** Intensity of the light. Set every frame. */
   light = 0;
   /** Called with (index, frustum) for each cascade before it is drawn. */
@@ -112,15 +117,16 @@ class RideShadow extends SunLightShadow {
     centre.setFromMatrixColumn(view.matrix, 2).multiplyScalar(-1).normalize().multiplyScalar(this.altitude).add(view.position);
     const stale = this.altitude < AIR || now - this._drawnTime > 250
       || centre.distanceTo(this._drawnAt) > this.altitude * SLACK * 0.8;
-    this.needsUpdate = stale;
+    this.needsUpdate ||= stale; // behind the loading screen several updates pass before the next picture
     if (stale) { this._drawnTime = now; this._drawnAt.copy(centre); }
   }
 
   /** The shade of the shaders below, in the last numbers of the cascades, which three.js leaves free. */
   shadeSky(now) {
-    const wanted = SHADE * THREE.MathUtils.smoothstep(this.light * dir.y, ...SHADE_SUN) * THREE.MathUtils.smoothstep(this.altitude, ...SHADE_FROM);
-    const step = SHADE * (now - this._shadeTime) / 1000; // over a second: the height jumps where a bridge passes below
-    this._shade = this._shade === null ? wanted : THREE.MathUtils.clamp(wanted, this._shade - step, this._shade + step);
+    const wanted = SHADE * THREE.MathUtils.smoothstep(this.light * dir.y, ...SHADE_SUN) * THREE.MathUtils.smoothstep(this.landing ?? this.altitude, ...SHADE_FROM);
+    const step = SHADE * (now - this._shadeTime) / 1000; // over a second: the height jumps at take-off
+    // A landing falls smoothly by itself, but faster than that: the street would still be too dark on the ground.
+    this._shade = this._shade === null || this.landing !== null ? wanted : THREE.MathUtils.clamp(wanted, this._shade - step, this._shade + step);
     this._shadeTime = now;
     this._cascadeData[0].w = this._shade;
     // From which angle on a surface counts as lit. Level ground does even when the sun is low.
@@ -295,6 +301,7 @@ export function installSunShadow(ctx) {
     sun.shadow.light = src.intensity;
     sun.shadow.intensity = THREE.MathUtils.smoothstep(src.intensity, FAINT[0], FAINT[1]);
     sun.shadow.altitude = overGround(ctx);
+    sun.shadow.landing = ctx.mode === 'landing' ? ctx.camera.position.y - ctx.player.position.y : null;
     dir.copy(sun.position).normalize();
     ctx.camera.updateMatrix();
     sun.shadow.schedule(ctx.camera);

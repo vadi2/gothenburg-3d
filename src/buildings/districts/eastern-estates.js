@@ -1,0 +1,150 @@
+// Stabbegatan, the estate south of it, Robertshöjd, Spåntorget and the hospital, x 4640 to 5560, and Björkekärr's northern end, z -1900 to -2120, beyond the edge of the map: the houses of public/data/far-houses.json that have a look of their own (T56). src/features/eastern-estates.js builds them.
+// Shapes, roofs and their colours, balconies and the sides they are on are read off the city's aerial photo of 2025 (CC0); brick and render where a wall shows in it, else a guess. docs/reference/kalltorp.md, "Stabbegatan, Robertshöjd".
+import { signedArea } from '../shapes.js';
+import { PALETTE } from '../colours.js';
+import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
+import { nameLooks, settleHouses } from './settle.js';
+import { DECK } from '../../yards/far-yards-plan.js';
+import { box, LOOKS as ROSENDAL } from './rosendal.js';
+
+const YELLOW = ['#d9c58e', '#d6c087'], RED = ['#9c5a44'];
+/** A long house under tiles, straight or bent. `to`: [east, north], the way its balconies face. */
+const tiled = (walls, felt, rail, to, more) => ({ style: LAMELLA, walls, brick: 1, roof: 'hipped', tiles: 1, pitch: 0.42, felt, clay: [0.92, 1], balcony: { cols: [rail], every: 4, from: 1, min: 12, to }, ...more });
+const flat = (walls, felt, more) => ({ style: LAMELLA, walls, roof: 'flat', felt, plain: 1, ...more });
+/** The new houses at the top of Stabbegatan: white roofs with a box on them, then the dark ones across the street. */
+const white = (x, z) => flat(['#7b5a4b', '#84604f'], '#e6e9ea', { fresh: 1, noPlant: 1, works: [box(x, z, 4, 3, 1.4)], balcony: { cols: ['#d8dadb'], every: 3, from: 0, min: 12, to: [-0.4, -0.92] } });
+const dark = (more) => flat(['#8a8f90', '#6f7679'], '#59626a', { fresh: 1, ...more });
+/** Half a ring of brick under low sheet, rough render below, pale balconies towards the yard. */
+const ring = { style: LAMELLA, walls: ['#93503f'], brick: 1, roof: 'hipped', tiles: 1, sheet: '#4c565e', pitch: 0.2, foot: [2.8, '#b9b2a4'], balcony: { cols: ['#e4e3de'], every: 3, from: 1, min: 6, court: 1 } };
+const point = (x, z, wall, felt, h = 3) => flat([wall], felt, { brick: 1, noPlant: 1, works: [box(x, z, 7, 6, h)] });
+const BROWN = '#a47a68', ORANGE = '#c06a45';
+const estate = (felt, to, more) => tiled(YELLOW, felt, '#eceae4', to, more);
+const sheet = (walls, colour, pitch) => ({ style: LAMELLA, walls, roof: 'hipped', tiles: 1, sheet: colour, pitch });
+const black = (to) => ({ ...sheet(['#9a4f3c'], '#4a5156', 0.3), brick: 1, balcony: { cols: ['#e9e8e4'], every: 2, from: 1, min: 12, to } });
+const pale = (side) => flat(['#e9e7e0'], '#56616b', { fresh: 1, balcony: { cols: ['#f0efeb'], every: 3, from: 0, min: 12, ...side } });
+const nursery = { style: LAMELLA, walls: ['#d9cdb4'], roof: 'hipped', tiles: 1, pitch: 0.5, felt: '#cc7440', plain: 1 };
+const garages = (felt) => ({ style: INDUSTRY, walls: ['#a9a69d'], roof: 'flat', felt, noPlant: 1 });
+/** A round slab on a roof in `n` strips, and a ring of `n` pieces on it; metres. */
+const disc = (x, z, r, h, skin, n = 12) => Array.from({ length: n }, (_, i) => {
+  const [u, v] = [i, i + 1].map((k) => -Math.cos((k / n) * Math.PI) * r), [a, b] = [i, i + 1].map((k) => Math.max(0.01, Math.sin((k / n) * Math.PI) * r));
+  return { at: [x - a, z + u, x + a, z + u, x + b, z + v, x - b, z + v], skin, walls: h };
+});
+const hoop = (x, z, r, wide, h, skin, n = 24) => Array.from({ length: n }, (_, i) => {
+  const [a, b] = [i, i + 1].map((k) => (k / n) * 2 * Math.PI), at = (q, s) => [x + Math.sin(q) * s, z + Math.cos(q) * s];
+  return { at: [...at(a, r), ...at(b, r), ...at(b, r - wide), ...at(a, r - wide)], skin, walls: h };
+});
+/** A bar on the helipad, turned by `t` radians. */
+const bar = (x, z, long, wide, t, h, skin) => {
+  const s = Math.sin(t), c = Math.cos(t), at = (u, v) => [x + u * c - v * s, z + u * s + v * c];
+  return { at: [...at(-long / 2, -wide / 2), ...at(long / 2, -wide / 2), ...at(long / 2, wide / 2), ...at(-long / 2, wide / 2)], skin, walls: h };
+};
+/** The children's hospital: a glazed court, two plant rooms, a terrace, solar panels and a helipad on one flat roof. Its walls are a guess. */
+const PAD = [4984.6, -1374.3], ROOMS = 5; // m: how high the plant rooms are, by their shadow
+const children = flat(['#a9b0af'], '#66727c', {
+  style: MODERN, noPlant: 1, cap: '#dfe5e6',
+  works: [
+    { at: [4996.5, -1404.6, 4996.5, -1365, 5025.5, -1365, 5025.5, -1404.6], skin: 'glass', walls: 0.8, rise: 0.5, rows: 11 },
+    box(5007.9, -1411, 16.6, 12.9, ROOMS, 'slate'), box(5024.3, -1411, 15.5, 12, ROOMS, 'slate'), box(4991, -1388, 3.8, 34, 0.15, 'timber'), box(4994.3, -1408.5, 6, 4.5, 0.15, 'timber'), box(4994.3, -1363.6, 4.8, 3.4, 2.6, 'slate'),
+    ...disc(...PAD, 10.2, 1.6, 'concrete', 20), ...hoop(...PAD, 5.6, 0.45, 1.65, 'yellow'), bar(...PAD, 8, 2.3, Math.PI / 4, 1.64, 'pale'), bar(...PAD, 8, 2.3, -Math.PI / 4, 1.64, 'pale'),
+  ],
+  solar: { at: [
+    [4981.8, -1421.5, 4981.8, -1395, 8.8], [4980.8, -1395, 4980.8, -1390.9, 6.8], [4990.6, -1421.5, 4990.6, -1414.2, 4.8], [5042.4, -1421, 5042.4, -1414.6, 5], [5040.5, -1414.6, 5040.5, -1364.3, 8.7], [5031.2, -1403.7, 5031.2, -1364.3, 6.9],
+    [5007, -1414, 5007, -1406.8, 10.7, ROOMS], [5024, -1415.2, 5024, -1407.8, 10.5, ROOMS],
+  ] },
+});
+const deck = { style: INDUSTRY, plain: 1, blind: 1, gable: '#3b3c3c', walls: ['#3b3c3c'], roof: 'flat', cap: '#a9a79f', board: 1.1, noPlant: 1, street: 1, hall: 2, bands: { col: '#a9a79f', from: 0, to: 0.4 },
+  works: [box(5176.8, -1447.9, 5.3, 3.4, 3.6, 'concrete'), box(5175.8, -1349.9, 5.3, 3.2, 3.6, 'concrete'), box(5189, -1436, 0.3, 14, 1.7, 'concrete'), box(5188.8, -1387, 0.3, 66, 1.7, 'concrete')] };
+const school = flat(['#b9845f'], '#c9cdcc', { brick: 1 });
+
+// Middle of each house (x east, z south, metres) and its look; then height in decimetres, 1 to set it whatever was measured.
+export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
+  // Stabbegatan: the bow in the north, the rows below it, the ring round the wood
+  [4831, -1175.3, tiled(RED, '#bf6e58', '#d9d6cc', [-0.5, -0.86])], [4789.3, -1158, tiled(YELLOW, '#bf6e58', '#d9d6cc', [-0.5, -0.86])],
+  [4864.5, -1140.6, tiled(YELLOW, '#c06c4e', '#d9d6cc', [-0.38, -0.92])], [4856, -1100.5, tiled(YELLOW, '#c06c4e', '#d9d6cc', [-0.38, -0.92])], [4844.4, -1062.7, tiled(YELLOW, '#bd6d58', '#d9d6cc', [-0.38, -0.92])],
+  [4723.9, -1146.2, tiled(YELLOW, '#bb6a56', '#d9d6cc', [0.9, -0.42])], [4704, -1099, tiled(YELLOW, '#bb6a56', '#d9d6cc', [0.9, -0.42])],
+  [4756.9, -1075.8, tiled(YELLOW, '#bd6c57', '#3f4648', [-0.6, -0.8])], [4893.9, -1031.4, tiled(['#a9583f'], '#bc6450', '#46536a', [0, -1])],
+  [4755.8, -996, tiled(YELLOW, '#b06a44', '#efeeea', [-0.6, -0.8])], [4705.7, -947.7, tiled(YELLOW, '#a5685a', '#efeeea', [-0.6, -0.8])],
+  [4836.7, -911, tiled(YELLOW, '#cf7a45', '#e8d9a0', [0, -1])], [4703.6, -838.4, tiled(YELLOW, '#c08a62', '#efeeea', [0, -1])],
+  [4760.9, -950.4, { ...garages('#b57a5c'), roof: 'gabled' }],
+  // The slab, pale render, yellow and brown balconies, green sheet and a white lift house; the shops at its foot
+  [4790.3, -890.7, flat(['#e8dcb8'], '#8fbba0', { gable: '#8d7a62', noPlant: 1, works: [box(4788, -896.5, 6, 4, 2)], balcony: { cols: ['#d8b23c', '#7a5a34'], every: 3, from: 1, min: 14, to: [-0.1, -0.99] } })],
+  [4811.7, -856.9, { style: MODERN, walls: ['#96523f'], brick: 1, roof: 'flat', felt: '#4c5650', cap: '#9cc2a6' }],
+  [4846.95, -786.7, flat(['#dcdcd4'], '#c3cac4', { style: MODERN, noPlant: 1, solar: { at: [ // the walls: white where one shows
+    [4872.8, -810, 4875.8, -799, 3.6], [4876.2, -813, 4880.3, -799, 1.8], [4880.9, -822, 4891.6, -789, 3.2], [4883.2, -797.2, 4887.4, -783.6, 4.9], [4879, -787, 4881, -780.7, 4.6], [4880.7, -778.1, 4885.2, -760.7, 6.4],
+    [4890.3, -782.1, 4898.3, -756.9, 6.6], [4896.7, -784.5, 4904.7, -759.4, 5.8]] } })],
+  [4934.2, -925.1, school], [4937.6, -906.7, school], [4914.6, -897.8, school], [4928.9, -889, school],
+  // The new houses west of the street, on a deck with a garden
+  [4736.6, -1287.4, white(4737, -1288)], [4711.5, -1244.6, white(4712, -1245)], [4699, -1217.5, white(4699, -1218)], [4688.3, -1189.9, white(4688, -1190)],
+  [4656, -1242.7, { style: INDUSTRY, walls: ['#8d8c86'], roof: 'flat', felt: '#7d8268', noPlant: 1, blind: 1 }, 12, 1],
+  [4645.9, -1259, dark()], [4645.3, -1186.5, dark()], [4671.6, -1157.7, flat(['#d9d6cc'], '#dfe3e4', { fresh: 1 })],
+  [4671, -1247.6, dark({ solar: { at: [[4668.5, -1258.5, 4679.5, -1262.5, 9], [4662.5, -1239.5, 4671, -1242.5, 7]] } })],
+  // ... and the northern half of that quarter; the nursery across the main road, white felt under solar cells
+  ...[[4821.2, -1380.3], [4797, -1359.5], [4776.2, -1338.1], [4754, -1311.6]].map(([x, z]) => [x, z, white(x, z)]),
+  ...[[4770.8, -1419], [4788.9, -1404.6], [4739.3, -1393.3], [4712.9, -1360.4], [4686.4, -1329.6]].map(([x, z]) => [x, z, dark()]),
+  [4758.2, -1375, dark({ solar: { at: [[4745, -1364.5, 4755, -1374.5, 8], [4759.5, -1379.5, 4768.5, -1389.5, 8]] } })],
+  [4713.3, -1321.2, dark({ solar: { at: [[4701, -1309, 4709, -1319.5, 8], [4714, -1326.5, 4721.5, -1336.5, 8]] } })],
+  [4690.9, -1461, flat(['#d9d6cc'], '#dfe3e4', { style: MODERN, fresh: 1, solar: { at: [[4681, -1472, 4691, -1465.5, 6], [4693.5, -1463, 4702, -1473.5, 7], [4684, -1454.5, 4689, -1461.5, 4]] } })],
+  // The estate farther south, round Härlandavägen: all yellow brick, white balconies; brown tiles on some, orange ones that are new on the others
+  [5114.6, -1087.5, estate(BROWN, [0.3, -0.95])], [5133, -1049, estate(ORANGE, [0, -1], { solar: { to: [0, -1] } })], [5067, -989, estate(ORANGE, [0.6, 0.8])], [5078, -1006, estate(ORANGE, [0.93, -0.36])],
+  [5185, -993, estate('#c98a62', [-1, 0])], [5198, -993, estate(BROWN, [0, -1])], [5048, -856, estate(ORANGE, [0.7, -0.7])], [5057, -829, estate(ORANGE, [-1, 0])], [5100, -848, estate(ORANGE, [-1, 0])],
+  [5181, -874, estate(ORANGE, [-0.35, -0.94])], [5167, -819, estate(ORANGE, [0, -1])], [5172, -772, estate(ORANGE, [0.2, -0.98])], [5171, -731, estate(BROWN, [0.35, -0.94])], [5168, -684, estate(BROWN, [0.5, -0.87])],
+  [5052, -741, estate(BROWN, [-1, 0])], [5004, -724, estate(ORANGE, [1, 0])], [5022, -643, estate(ORANGE, [0.92, 0.4])], [5085, -683, estate(BROWN, [-0.7, -0.7])], [5226, -774, estate(ORANGE, [1, 0])],
+  [4736.5, -834.9, tiled(YELLOW, '#bd7f62', '#dfe6e8', [0, -1], { pitch: 0.36 })],
+  // Black sheet on red brick beside Spåntorget; pale new houses; the terraced ones with roof gardens
+  [5422, -890, black([-0.3, -0.95])],
+  [5359, -886, black([0.9, 0.4])],
+  [5303, -819, pale({ to: [0, -1] })], [5293, -868, pale({ court: 1 })],
+  // Robertshöjd north: slabs under hipped sheet, the long bent house round its yard
+  ...[[5511, -1412], [5483, -1469], [5440, -1469], [5352, -1472], [5396, -1472]].map(([x, z]) => [x, z, { ...sheet(['#dcd8cb', '#d8d2bf'], '#5b6973', 0.25), balcony: { cols: ['#c9ccc9'], every: 4, from: 1, min: 14, to: [1, 0] } }]),
+  [5413, -1531, sheet(['#d9d5c8'], '#5b6973', 0.25)], [5417, -1566, flat(['#d9d6cb'], '#4b5860', { fresh: 1, balcony: { cols: ['#e6e5e0'], every: 3, from: 1, min: 12, to: [0, -1] } })],
+  // The garages round the water tower (src/features/bjorkekarr-tower.js), red-brown boards down to the ground; 2.4 m high, here more, as the hill of the game slopes
+  ...[[5066.55, -541.15, 46], [5064.3, -565.35, 34]].map(([x, z, h]) => [x, z, { street: 1, style: WOOD, walls: ['#8c563d'], roof: 'flat', felt: '#5c686b', cap: '#b9bdb9', blind: 1, noPlant: 1 }, h, 1]),
+  // The hospital: the high house, white since its new cladding
+  [4964.7, -1543.9, flat(['#e2e4e2'], '#dfe4e5', { style: MODERN, noPlant: 1, works: [box(4966, -1543, 14, 22, 3.6, 'slate')] })],
+  // The one with the helipad, and the parking deck
+  [5010.95, -1393.25, children], [5188.95, -1398.85, deck, DECK.high * 10, 1],
+  // Six under orange tiles east of Spåntorget, two storeys by their shadows; a garage that was being built
+  ...[[5451.9, -964.5], [5466.2, -951.1], [5479.6, -918.3], [5469.8, -895.5], [5498.1, -889.6], [5484.6, -854.7]].map(([x, z]) => [x, z, { style: LAMELLA, walls: ['#d8d2c2'], roof: 'gabled', felt: '#cc7a45', plain: 1 }, 60, 1]),
+  [5435, -804.8, garages('#8f9391'), 30, 1],
+  // White houses with flat, dark roofs on the hill between Spåntorget and Robertshöjd; the walls that show in the photo are white, one end of the small ones is round
+  ...[[5533.7, -1082.2], [5514.7, -1072.2], [5498.0, -1054.9], [5543.2, -1047.2], [5513.1, -1037.5], [5534.5, -1033.6], [5485.4, -1033.8], [5526.0, -1019.2], [5475.0, -1016.6], [5500.4, -1013.1], [5551.8, -1012.2], [5517.9, -1004.8], [5509.9, -990.2], [5484.9, -988.4], [5535.2, -984.9], [5501.4, -975.2], [5501.5, -957.2]].map(([x, z]) => [x, z, flat(['#eceae4'], '#626f75', { noPlant: 1 })]),
+  // North of Björkekärr: four more of its rows, the school with its curved nursery under tiles and its hall, a hotel, the works by the motorway
+  ...[[4285.4, -1955.8], [4355.2, -1944], [4220.2, -1924.2], [4390.3, -1917.5]].map(([x, z]) => [x, z, ROSENDAL.rosRender]),
+  [4216.8, -2076.5, flat(['#ddd6c4'], '#5c666d', { works: [box(4231, -2094, 11, 12, 2.4, 'slate')] })], [4188.8, -2031.5, flat(['#ddd6c4'], '#5c666d')],
+  [4249.4, -2092.1, nursery], [4272.3, -2111.3, nursery],
+  [4284.1, -2066.6, { style: LAMELLA, walls: ['#ded9cf'], roof: 'gabled', felt: '#8a706c', plain: 1 }],
+  [4265.6, -2029.9, { style: INDUSTRY, walls: ['#c9ccca'], roof: 'gabled', sheet: '#8fa6b6', pitch: 0.12, span: 24 }],
+  [3998.9, -2004.5, flat(['#e6e4de'], '#59636a', { fresh: 1 })], [4105.4, -2056.7, { style: LAMELLA, walls: ['#d8d0c0'], roof: 'gabled', tiles: 1, felt: '#c4714f', plain: 1, span: 18 }],
+  [3910.4, -1964, { style: INDUSTRY, walls: ['#8f5b66'], roof: 'flat', felt: '#7a5a66' }],
+  // The shopping hall by the motorway: grey felt with a white edge, plant at one end, roof lights; white walls (a guess but for the edge), shops towards the street
+  [3788.8, -1921.8, flat(['#dedfda'], '#74787c', { style: INDUSTRY, cap: '#e9eae6', blind: 1, noPlant: 1, shop: { to: [[0.37, -0.93]], h: 3.2, canopy: '#e9eae6', portal: null },
+    works: [box(3829.5, -1954.7, 8, 3.5, 1.8, 'slate'), box(3832.6, -1948.5, 6, 4.5, 2.4, 'slate'), ...[[3834, -1936.4], [3830, -1929.5], [3814.3, -1920.6], [3791.9, -1911.5], [3775, -1904.8], [3752.6, -1895.8]].map(([x, z]) => box(x, z, 2, 1.6, 0.6, 'glass'))] })],
+  // Rows of garages
+  [4934.4, -1159.4, garages('#d7dbd9')], [4919.4, -1115.4, garages('#5e666a')], [4824.5, -1164.9, garages('#86716a')], [4841.3, -1157.9, garages('#86716a')], [5251.7, -1185, garages('#dfe1de')],
+  // Robertshöjd: the two half rings, point houses with a white box on the roof
+  [5391.5, -1201.2, ring], [5460.8, -1200.5, ring],
+  [5375.3, -1362, point(5374, -1361, '#8c8a85', '#7b7876')], [5343.9, -1342.3, point(5342, -1341, '#8c8a85', '#7b7876')], [5316.9, -1317.2, point(5315, -1316, '#8c8a85', '#7b7876')], [5295.3, -1286.2, point(5293, -1285, '#8c8a85', '#7b7876')],
+  [5425.4, -1356.8, point(5425, -1356, '#8c8a85', '#5f6a73')], [5469.5, -1355, point(5469, -1354, '#8c8a85', '#5f6a73')],
+  [5277.9, -1214.8, point(5278, -1215, '#93503f', '#69737a')], [5292, -1169.6, point(5292, -1169.5, '#93503f', '#747f7a', 2.6)], [5307.3, -1134.2, point(5307, -1134, '#93503f', '#747f7a', 2.6)],
+  // Spåntorget: one block under black sheet round its yard, French windows; the shops south of it
+  [5341.4, -1016.4, { style: LAMELLA, walls: ['#9a4f3c'], brick: 1, roof: 'hipped', tiles: 1, sheet: '#454c50', pitch: 0.3, balcony: { cols: ['#e3e4e1'], every: 2, from: 1, min: 12, court: 1 } }],
+  [5332.6, -927.7, flat(['#9a4f3c'], '#77797a', { style: MODERN, brick: 1 })],
+  // The point house in the park behind it, with roof terraces
+  [5379.4, -942, flat(['#9a4f3c'], '#4f5961', { brick: 1, balcony: { cols: ['#e3e4e1'], every: 2, from: 0, min: 5, to: [0.4, -0.9] } })],
+  [5316.6, -960.3, { style: MODERN, walls: ['#9a4f3c'], brick: 1, roof: 'flat', felt: '#59656d' }],
+]);
+
+/** The cottages of the allotments beside the hospital that are smaller than 28 m2: without a look classify.js takes them for sheds without windows. */
+LOOKS.eastEstateCottage = { style: WOOD, walls: PALETTE[WOOD] };
+const COLONY = [4500, -1810, 4790, -1490], SMALL = [18, 28]; // x0, z0, x1, z1, m; m2
+
+export function settle(buildings) {
+  let n = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) {
+    const r = b.r[0], x = r[0] / 10, z = -r[1] / 10;
+    if (b.c !== 'allotment_house' || b.look || !b.e || x < COLONY[0] || x > COLONY[2] || z < COLONY[1] || z > COLONY[3]) continue;
+    const area = Math.abs(signedArea(r)) / 100;
+    if (area >= SMALL[0] && area < SMALL[1]) { b.look = 'eastEstateCottage'; n++; }
+  }
+  return n;
+}

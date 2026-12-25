@@ -1,7 +1,7 @@
 # Stora Nygatan along the moat, and Östra Hamngatan
 
-The row of old houses along the moat and the trade street behind it. **In the game the row along the moat is nearly all the same pale grey plaster house with white
-window frames.** Östra Hamngatan is built after photos: its east side since #1157, its west side at Kyrkogatan since #1235, its limes since #1278. Real: each house has its own colour and roof, and brick is the most common material by the moat. Looked at in Standard on 96117bb4; not compared in Cinematic.
+The row of old houses along the moat and the trade street behind it. The row along the moat is built after photos (**see below**), and Östra Hamngatan too: its east side since #1157, its west side at Kyrkogatan
+since #1235, its limes since #1278. Real: each house has its own colour and roof, and brick is the most common material by the moat. Looked at in Standard on 96117bb4; not compared in Cinematic.
 
 Source: [sydostra-city-report] in [photos.md](photos.md), photo walks with numbered positions on a map, taken in winter about 2015 under an overcast sky; shops may have
 changed since. (w) = written there, the rest is seen in the photos, (a) = assumed, also **which outline is which house**: worked out from the order of the houses along the street.
@@ -18,7 +18,14 @@ All about three storeys (w), **light brick, ochre, white and grey** (w), in an e
 | 330,268 | Three floors, grey-green plaster, a small gable in the middle, green copper roof | Pale grey plaster |
 | **By Bastionsplatsen**, 320,300, the office workers' society (w) | **Higher than its neighbours** (w), six floors (w), **yellow-brown brick** (w), orange-ochre in the photo; a **round corner tower with a dark pointed hood**, stepped gable, black roof, big chimneys, iron balconies | White plaster over grey stone, large arched windows below; the height is there |
 
-- **Lamps by the quay**: black cast-iron posts with a **four-sided lantern**, milky glass, green-grey hood, about 4 m (a). *Game*: grey steel poles about 7 m high (a) with a flat modern head. (T16)
+*Game*: built after the photos, the "Game" column above is how it was. Looks in `src/buildings/districts/stora-nygatan.js`; the synagogue in `src/features/landmarks/synagogue.js` (#1374, right on 80e3921c). The old lanterns along the street are there since #1511.
+
+From the same photos, further along (left to right from the synagogue northwards, seen from 372,190): a **low brown-yellow brick house of two high floors**, the upper one a close row of tall narrow windows, pale
+grey roof (345,160); the corner of Lilla Drottninggatan in yellow brick with **iron balconies on two floors** on the corner and further on (366,130); a **white** house with balconies in the middle (378,120); a **brown brick** one, the
+same (394,108); a pale one under the only **red roof** (407,97); all of three floors, the others under green copper. South of Bastionsplatsen, Stora Nygatan 25–27 (290,330): **white plaster over a grey stone ground floor,
+wine-red windows, red roof with dormers, and on the corner to the moat a round tower with a red dome**; behind it on Trädgårdsgatan an ochre house. The office workers' house has two towers: a pointed dark hood towards the moat, a **green dome** towards Trädgårdsgatan (aerial photo).
+
+- **Lamps by the quay**: black cast-iron posts with a **four-sided lantern**, milky glass, green-grey hood, about 4 m (a). *Game*: the game's old four-sided lanterns (T16).
 - Already in the game: the pavement by the water in setts with one row of slabs, granite posts with chains, and cars parked along the houses, not on the water side (seen from the corner at 363,140).
 
 ## Bastionsplatsen, about 340,315
@@ -56,6 +63,7 @@ the 1920s in **red-brown smooth plaster** `#957d70` with tall white pilasters (s
 ## The bank and office block at Brunnsparken, 130,80
 From 60,68 facing yaw 125. Real, 1964 to 1974 (w): **yellow-brown ceramic tiles laid in a pattern, with a marked band at each floor** (w), pale `#c6c1ba` in the light, with **small upright windows in even rows**, five floors, a low dark red-brown sheet roof; towards Östra Hamngatan **black bays**
 stick out between the tiled parts; in the side towards the park a **slim dark clock tower**, a landmark (w). *Game*: right since #1157, but for the clock tower and the floor bands.
+  **The clock tower is built since** (T40): a dark slab before the wall, cut off at a slant below, curved at the top, a white dial at the height of the roof, lit slits under it. Its place is off the base map. Guesses: a dial on the east side too, the plain front.
 
 ## Kungsportsplatsen from the south side of the moat
 The house in the middle (190,332) from its short side: **grey-beige plaster** `#918578`, three floors of small windows, a hipped roof in black with a row of round-topped

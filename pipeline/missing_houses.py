@@ -2,11 +2,13 @@
 
 Usage: python3 -I pipeline/missing_houses.py public/data   (after split_blocks.py and set_heights.py; twice changes nothing)
 
-missing_houses.json, all in decimetres. "houses": outline, height up to the eaves, kind and roof form of each. "for" lists the first corners of the outlines
+missing_houses.json, all in decimetres. "houses": outline, height up to the eaves, kind and roof form of each, "rc" the colour of the roof if it is known. "for" lists the first corners of the outlines
 of the map that stood for it: the house takes the place of the first in the file, the others go. "gone": first corners of outlines with nothing there now.
 Outlines and eaves are the roof edges of the city's base map (Baskarta, CC0), less the ground under them, see measure_heights.py. Those of 60 m2 and
 2 m up that no house of the map covers were compared one by one with the city's aerial photo of 2025: decks, walls, canopies, building sites and
-site cabins were left out. The kind is what it looks like from the air, not a fact from a register.
+site cabins were left out. In Johanneberg, Landala and Landala Egnahem (T51)
+those of 9 m2 and up as well: sheds, pavilions and bicycle stores in the yards. The game's ground is smoother than the real one, so sheds are at most 3.4 m high.
+The kind is what it looks like from the air, not a fact from a register.
 """
 import json, pathlib, sys
 
@@ -29,7 +31,7 @@ def main(data):
     middles = [(middle(b["r"][0]), first(b)) for b in houses]
     take, drop, behind, added = {}, {tuple(p) for p in todo["gone"]}, {}, 0
     for h in todo["houses"]:
-        facts = {"h": h["h"], "c": h["c"], "g": 1, "e": 1, "ro": h["ro"]}
+        facts = {"h": h["h"], "c": h["c"], "g": 1, "e": 1, "ro": h["ro"], **({"rc": h["rc"]} if "rc" in h else {})}
         if tuple(h["r"]) in there:
             there[tuple(h["r"])].update(facts)  # set_roofs.py knows nothing of these houses and takes their roof form away
             continue
@@ -47,7 +49,8 @@ def main(data):
     out = []
     for i, b in enumerate(houses):
         if first(b) not in drop:
-            out.append(take.get(first(b), b))
+            new = take.get(first(b))
+            out.append({**new, **({"new": 1} if "new" in b else {})} if new else b)  # in the place of one from beyond_edge.py it keeps the mark, see pack.py
         out += behind.get(i, [])
     layer["buildings"] = out
     pack.write_layer(path, layer)

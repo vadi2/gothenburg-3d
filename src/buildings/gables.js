@@ -3,44 +3,64 @@
 import { inside, orientedBox } from './shapes.js';
 import { roofAt, roofPlanes } from './roofs.js';
 import { coversAt, wingsOf } from './wings.js';
-import { DORMER, DORMER_FRONT } from './styles.js';
+import { BAY, DORMER, DORMER_FRONT, WOOD } from './styles.js';
 
-const STEEP = 1, CLEAR = 0.45, EAST = [1, 0.37]; // rise per metre of a gable, which is steeper than the roof; m from the main ridge to where it starts, so that its eaves don't come out on the other side; the way `R` points, roughly
+const STEEP = 1, MOST_STEEP = 1.2, CLEAR = 0.45, EAST = [1, 0.37]; // rise per metre of a gable, which is steeper than the roof; the most for a roof behind a raised one; m from the main ridge to where it starts, so that its eaves don't come out on the other side; the way `R` points, roughly
+const INSIDE = 0.1, SLIVER = 0.02; // m
 const SILL = 0.6, STEP = 0.05; // m: foot of a dormer above the eaves; how closely the way to the wall is looked at
 const [W, H] = DORMER; // m, width and height of a window with its frame
 const WAYS = { R: [1, 0], L: [-1, 0], U: [0, 1], D: [0, -1] };
+
+/** The smallest box around a house, its long side pointing towards R: `at(u, v)` is the point `u` metres that way from the middle and `v` to the left. */
+export function houseFrame(outer) {
+  const box = orientedBox(outer);
+  if (!box) return null;
+  const s = box.ax * EAST[0] + box.ay * EAST[1] < 0 ? -1 : 1, ax = box.ax * s, ay = box.ay * s, { cx, cy, hl, hw } = box;
+  return { cx, cy, ax, ay, hl, hw, at: (u, v) => [cx + ax * u - ay * v, cy + ay * u + ax * v] };
+}
 
 /**
  * `text`: words with a space between. `V`: the main ridge runs across the long side instead of along it, `V[a:b]` only over that part of the
  * long side. `Hip`, `P`: hipped, a pyramid. `W`: the wings are found from the outline. `UD@a:w`: gables to these sides, their ridge `a` metres from the middle of the house, `w` metres wide; small
  * letters: dormers with a flat top. R is the end of the long side nearer to east-northeast (`EAST`),
  * so up to 20 degrees west of north; U is left of it, D right, L behind. `a` and `b` count from the middle of the house, positive towards R, for gables on R or L towards U.
+ * `~0.4`: a pitch of its own, rise per metre. `U@a:w/0.3`: a gable that is not as steep as others.
+ * `raised`: gables that go up past the eaves, drawn by cross-gables.js: the main roof ends at the wall behind them, and a word for the same gable is left out.
  * Returns { wings, dormers: [[x, y, along x, along y, slope, sill], …], box }, or null if the outline has no such wings.
  */
-export function gabledRoof(outer, text, pitch, shape, most) {
-  const box = orientedBox(outer), words = text.split(' ');
-  if (!box) return null;
-  const s = box.ax * EAST[0] + box.ay * EAST[1] < 0 ? -1 : 1, ax = box.ax * s, ay = box.ay * s, { cx, cy, hl, hw } = box;
-  const at = (u, v) => [cx + ax * u - ay * v, cy + ay * u + ax * v];
+export function gabledRoof(outer, text, pitch, shape, most, raised) {
+  const full = houseFrame(outer), words = text.split(' '), own = words.find((w) => w[0] === '~');
+  if (!full) return null;
+  const plan = raised ? raised.reduce((r, g) => cutOff(r, g.x, g.y, g.dx, g.dy, -g.deep), outer) : outer, frame = raised ? within(full, plan) : full;
+  if (own) pitch = +own.slice(1);
+  const { cx, cy, ax, ay, hl, hw, at } = frame;
+  const su = (full.cx - cx) * ax + (full.cy - cy) * ay, sv = (full.cy - cy) * ax - (full.cx - cx) * ay; // the text counts from the middle of the house with its bays
   let wings, dormers = [];
-  if (words.includes('W')) wings = wingsOf(outer, pitch, shape);
+  if (words.includes('W')) wings = wingsOf(plan, pitch, shape);
   else {
-    const across = words.find((w) => w[0] === 'V'), part = across?.match(/\[(.+):(.+)\]/), [u0, u1] = part ? [+part[1], +part[2]] : [-hl, hl], [x, y] = at((u0 + u1) / 2, 0), hu = (u1 - u0) / 2;
+    const across = words.find((w) => w[0] === 'V'), part = across?.match(/\[(.+):(.+)\]/), [u0, u1] = part ? [+part[1] + su, +part[2] + su] : [-hl, hl], [x, y] = at((u0 + u1) / 2, 0), hu = (u1 - u0) / 2;
     const main = across ? { cx: x, cy: y, ax: -ay, ay: ax, hl: hw, hw: hu } : { cx, cy, ax, ay, hl, hw };
     main.rise = Math.min(main.hw * pitch, most);
     main.planes = roofPlanes(words.includes('Hip') ? 'hipped' : words.includes('P') ? 'pyramidal' : shape, main, main.rise);
-    main.whole = !part;
+    main.whole = !part && !raised;
     wings = [main];
   }
   if (!wings) return null;
   const main = wings[0], mu = (main.cx - cx) * ax + (main.cy - cy) * ay, mv = (main.cy - cy) * ax - (main.cx - cx) * ay;
+  if (raised) { // their ridges run into the main one: it is as high as they are, if that does not take a steeper roof than houses have
+    const rise = Math.min(main.hw * MOST_STEEP, Math.max(...raised.map((g) => g.up + (g.w / 2) * 0.6)));
+    if (rise > main.rise) { main.rise = rise; main.planes = roofPlanes(shape, main, rise); }
+    main.fronts = raised.map((g) => ({ cx: g.x - g.dx, cy: g.y - g.dy, ax: g.dx, ay: g.dy, hl: 1, hw: g.w / 2 })); // for withoutEaves()
+  }
   for (const word of words) {
-    const found = word.match(/^([UDLR]+|[udlr]+)@(.+):(.+)$/);
+    const found = word.match(/^([UDLR]+|[udlr]+)@(.+):([^/]+)(?:\/(.+))?$/);
     if (!found) continue;
-    const [, sides, off, wide] = found;
+    const [, sides, read, wide, steep = STEEP] = found;
     for (const side of sides) {
-      const [du, dv] = WAYS[side.toUpperCase()], dx = ax * du - ay * dv, dy = ay * du + ax * dv, half = wide / 2;
-      const from = (d, e = 0) => (du ? at(mu + du * d, +off + e) : at(+off + e, mv + dv * d));
+      const [du, dv] = WAYS[side.toUpperCase()], off = +read + (du ? sv : su), dx = ax * du - ay * dv, dy = ay * du + ax * dv, half = wide / 2;
+      const [px, py] = du ? at(mu, off) : at(off, mv);
+      if (raised?.some((g) => g.dx * dx + g.dy * dy > 0.9 && Math.abs((g.y - py) * dx - (g.x - px) * dy) < g.w / 2)) continue;
+      const from = (d, e = 0) => (du ? at(mu + du * d, off + e) : at(off + e, mv + dv * d));
       let wall = 0;
       for (const e of [-half / 2, 0, half / 2]) { let d = CLEAR; while (inside(outer, ...from(d, e))) d += STEP; wall = Math.max(wall, d - STEP); }
       if (side === side.toLowerCase()) {
@@ -50,13 +70,24 @@ export function gabledRoof(outer, text, pitch, shape, most) {
         // A wide one is a row of small ones, wall to wall.
         if (sill > 0) for (let i = 0; i < n; i++) dormers.push([...from(front, (i - (n - 1) / 2) * W), -dy, dx, slope, sill]);
       } else if (wall > CLEAR + 1) {
-        const [x, y] = from((CLEAR + wall) / 2), wing = { cx: x, cy: y, ax: dx, ay: dy, hl: (wall - CLEAR) / 2, hw: half, rise: Math.min(half * STEEP, main.rise) };
+        const [x, y] = from((CLEAR + wall) / 2), wing = { cx: x, cy: y, ax: dx, ay: dy, hl: (wall - CLEAR) / 2, hw: half, rise: Math.min(half * steep, main.rise) };
         wing.planes = roofPlanes('gabled', wing, wing.rise);
         wings.push(wing);
       }
     }
   }
   return { wings, dormers, box: main };
+}
+
+/** The box around `ring` that lies the same way as `frame`. */
+function within({ cx, cy, ax, ay }, ring) {
+  let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+  for (let i = 0; i < ring.length; i += 2) {
+    const u = (ring[i] - cx) * ax + (ring[i + 1] - cy) * ay, v = (ring[i + 1] - cy) * ax - (ring[i] - cx) * ay;
+    u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v);
+  }
+  const u = (u0 + u1) / 2, v = (v0 + v1) / 2, x = cx + ax * u - ay * v, y = cy + ay * u + ax * v;
+  return { cx: x, cy: y, ax, ay, hl: (u1 - u0) / 2, hw: (v1 - v0) / 2, at: (p, q) => [x + ax * p - ay * q, y + ay * p + ax * q] };
 }
 
 /** `ring` without what lies more than `far` in the direction (ax, ay) from (cx, cy). */
@@ -92,12 +123,16 @@ function withoutEaves(ring, gables) {
 /** The plan of the roof of every wing; `edge`: the outline with its eaves, which hang out `ov` metres and past which none of them reaches. */
 export function wingPlans(wings, edge, ov) {
   const [main, ...others] = wings;
+  const hidden = (w, e) => [-0.95, -0.5, 0, 0.5, 0.95].every((s) => { // the main roof lies over the whole width of an end
+    const u = e * (w.hl - INSIDE), v = s * w.hw, x = w.cx + w.ax * u - w.ay * v, y = w.cy + w.ay * u + w.ax * v;
+    return coversAt([main], x, y, -0.25) && roofAt(main.planes, x, y) > roofAt(w.planes, x, y);
+  });
   return wings.map((w, i) => {
-    let plan = edge;
+    let plan = i || !main.fronts ? edge : withoutEaves(edge, main.fronts); // first: a cut along the eaves can split the edge there in two
     if (!w.whole) for (const e of [-1, 1]) {
-      // An end that lies under the main roof has no eaves: they would come out through its slope or its gable.
+      // An end that lies under the main roof has no eaves: they would come out through its slope or its gable. Under it all the way across, it stops short of the wall, or its edge would draw a line on it.
       const x = w.cx + w.ax * e * (w.hl + 0.2), y = w.cy + w.ay * e * (w.hl + 0.2), under = i && coversAt([main], x, y, 0.15) && roofAt(main.planes, x, y) > roofAt(w.planes, x, y) - 0.05;
-      plan = cutOff(cutOff(plan, w.cx, w.cy, w.ax * e, w.ay * e, w.hl + (under ? 0 : ov)), w.cx, w.cy, -w.ay * e, w.ax * e, w.hw + ov);
+      plan = cutOff(cutOff(plan, w.cx, w.cy, w.ax * e, w.ay * e, w.hl + (!under ? ov : hidden(w, e) ? -INSIDE : 0)), w.cx, w.cy, -w.ay * e, w.ax * e, w.hw + ov);
     }
     return i || !ov ? plan : withoutEaves(plan, others);
   });
@@ -105,6 +140,9 @@ export function wingPlans(wings, edge, ov) {
 
 /** `cuts` along a wall `L` metres long, and one more on both sides of each: the eaves of a gable end that close beside it, not at the next corner. */
 export const eaveCuts = (cuts, L) => [...new Set([...cuts, ...cuts.slice(1, -1).flatMap((s) => [s - 0.3 / L, s + 0.3 / L].filter((e) => e > 0.01 && e < 0.99))])].sort((p, q) => p - q);
+
+/** `cuts` without those less than `SLIVER` from another: ridges that nearly meet leave a strip of wall too thin to draw, seen as a dotted line. */
+export const noSlivers = (cuts, L) => cuts.filter((s, i) => i === 0 || i === cuts.length - 1 || (s - cuts[i - 1] > SLIVER / L && 1 - s > SLIVER / L));
 
 const FOOT = 0.15, PAIR = 0.75, TRIM = 0.14; // m: foot of an attic window above the eaves; from the middle of the gable to each of two; width of the front of a dormer round its window
 
@@ -120,14 +158,29 @@ export function atticWindows(outer, boxes, up) {
   return out;
 }
 
+const LIFT = 0.9; // m: foot of such a row above the lower eaves
+
+/** The same for a house under one slope: a row of them, a bay of wood apart, along every wall that is high enough for a storey more. */
+export function upperWindows(outer, up) {
+  const out = [], n = outer.length;
+  for (let i = 0; i < n; i += 2) {
+    const x = outer[i], y = outer[i + 1], dx = outer[(i + 2) % n] - x, dy = outer[(i + 3) % n] - y, len = Math.hypot(dx, dy), bays = Math.floor(len / BAY[WOOD]);
+    const at = (s, off = 0) => [x + (dx * s + dy * off) / len, y + (dy * s - dx * off) / len], turn = inside(outer, ...at(len / 2, 0.1)) ? -1 : 1;
+    for (let k = 0; k < bays; k++) {
+      const s = len * (k + 0.5) / bays;
+      if ([s - W / 2, s + W / 2].every((e) => up(...at(e)) > LIFT + H + 0.2)) out.push([...at(s, 0.05 * turn), (dy / len) * turn, (-dx / len) * turn, LIFT]);
+    }
+  }
+  return out;
+}
+
 /** Draws them, in a frame of the wall's colour. */
 export function drawAttic(t, windows, yE, wall, seed) {
-  const foot = yE + FOOT;
   t.setColor(wall); t.setFac(DORMER_FRONT, seed, 0, 0); // without the front round it
-  for (const [x, y, ox, oy] of windows) {
+  for (const [x, y, ox, oy, foot = FOOT] of windows) {
     const id = Math.abs(Math.round((x * 7 + y * 13) * 10)) % 97 + 1;
     t.setNormal(ox, 0, -oy);
-    for (const [w, v] of [[TRIM, TRIM], [W - TRIM, TRIM], [W - TRIM, H - TRIM], [TRIM, H - TRIM]]) t.vert(x - oy * (w - W / 2), foot + v, -(y + ox * (w - W / 2)), w, v, 0, id);
+    for (const [w, v] of [[TRIM, TRIM], [W - TRIM, TRIM], [W - TRIM, H - TRIM], [TRIM, H - TRIM]]) t.vert(x - oy * (w - W / 2), yE + foot + v, -(y + ox * (w - W / 2)), w, v, 0, id);
     t.quad();
   }
 }

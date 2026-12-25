@@ -124,7 +124,7 @@ export default {
     const frustum = new THREE.Frustum(), clip = new THREE.Matrix4(), ball = new THREE.Sphere(new THREE.Vector3(), TILE * 0.8);
     const dir = new THREE.Vector3();
     const seen = new THREE.Vector2(Infinity, 0); // where the camera was in the last frame
-    let due = false, prepared = false;
+    let due = false, prepared = false, laid = 0; // laid: ctx.groundLaid at the last look. Who lays ground after the start raises it (pitches.js)
     ctx.onUpdate((dt) => {
       if (!prepared) {
         prepared = true;
@@ -162,8 +162,8 @@ export default {
       // If the jump came just now, one frame more: the picture would be black, and black counts as green.
       const jumped = Math.hypot(x - seen.x, z - seen.y) > 50;
       seen.set(x, z);
-      if (due && !jumped) { gather(); if (!patience) { due = false; look(px, pz); } }
-      else due = Math.max(Math.abs(px - centre.x), Math.abs(pz - centre.y)) >= STEP;
+      if (due && !jumped) { gather(); if (!patience) { due = false; laid = ctx.groundLaid ?? 0; look(px, pz); } }
+      else due = laid !== (ctx.groundLaid ?? 0) || Math.max(Math.abs(px - centre.x), Math.abs(pz - centre.y)) >= STEP;
     });
   },
 };
@@ -228,7 +228,8 @@ function grassMaterial(THREE, uniforms, flowers) {
           ivec2 size = textureSize(gDepth, 0), c = clamp(ivec2((vec2(p.x - gCentre.x, gCentre.y - p.y) / gView + 0.5) * vec2(size)), ivec2(0), size - 1);
           float deep = texelFetch(gDepth, c, 0).r;
           vec2 q = (vec2(c) + 0.5) / vec2(size) - 0.5, middle = gCentre + vec2(q.x, -q.y) * gView;
-          return gHeight(p) - (deep < 1.0 ? clamp(gHeight(middle) - (gEyeY - 1.0 - deep * 599.0) - 0.06, 0.0, 0.6) : 0.0);
+          float low = gHeight(middle) - (gEyeY - 1.0 - deep * 599.0) - 0.06;
+          return gHeight(p) - (deep >= 1.0 ? 0.0 : low > 1.0 ? low : clamp(low, 0.0, 0.6)); // metres lower: dug away, core/tram-courts.js
         }`)
       // Lit like the ground it stands on, whichever way a blade faces.
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')
@@ -263,6 +264,10 @@ function grassMaterial(THREE, uniforms, flowers) {
         tall *= afloat ? 0.0 : 1.0 + wood * (0.5 + 0.9 * size * size);
         #endif
         if (max(abs(uv2.x - 0.5), abs(uv2.y - 0.5)) > 0.5) tall = 0.0;
+        // Beyond the height grid nothing tells how high the ground is, and the picture of it is empty. Half a metre less: colours are read beside the tuft.
+        vec2 inGrid = (at - gGrid.xy) / gGrid.z;
+        float rim = 0.5 / gGrid.z;
+        if (min(inGrid.x, inGrid.y) < rim || any(greaterThan(inGrid, vec2(textureSize(gHeights, 0) - 1) - rim))) tall = 0.0;
         float tip = step(0.1, position.y);
         vec3 transformed = vec3(at.x, -1000.0, at.y);
         #ifdef FLOWERS

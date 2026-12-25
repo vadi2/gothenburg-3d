@@ -1,5 +1,6 @@
 // Gamepad test: feeds a fake standard-layout pad to the game. Build first (npm run build).
 // Usage: node tests/gamepad.mjs [outDir]
+// run-all: 36 s
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -47,7 +48,7 @@ try {
   const pad = async (buttons, axes, s = 0.3) => { await page.evaluate(([b, a]) => window.__pad(b, a), [buttons, axes]); await play(s); };
   const state = () => page.evaluate(() => {
     const { ctx, player: p } = window.__game, c = ctx.camera.position, help = document.getElementById('hud-help');
-    return { mode: ctx.mode, speed: p.speed, heading: p.heading, auto: !!p.autopilot, cam: [c.x, c.y, c.z], pad: /Left stick/.test(help.textContent), help: /Shift|Click/.test(help.textContent), shown: help.classList.contains('shown') };
+    return { mode: ctx.mode, speed: p.speed, heading: p.heading, auto: !!p.autopilot, cam: [c.x, c.y, c.z], pad: /Left stick/.test(help.textContent), help: /Shift|Scroll/.test(help.textContent), shown: help.classList.contains('shown') };
   });
   const moved = (a, b) => Math.hypot(b.cam[0] - a.cam[0], b.cam[2] - a.cam[2]);
 

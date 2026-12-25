@@ -7,8 +7,8 @@ import { piece, slopes } from './lyckholms.js';
 import { at } from './school-jarntorget.js';
 
 const OLD = paint('#9a7a6d', 'brick'), NEW = paint('#a98071', 'brick'), RUBBLE = paint('#8d867c', 'granite'), STONE = paint('#cbbfa6', 'granite'), CREAM = paint('#ddd5c0', 0);
-const TILE = paint('#bd7552', 'tile'), GREEN = paint('#86b3a0', 'copper'), BROWN = paint('#7d665c', 'copper'), DARK = paint('#4f4b4a', 0), IRON = paint('#2f3133', 0), LOUVRE = paint('#4d5f55', 0), PANE = paint('#7f979c', 0), RHOMB = paint('#6b7a7c', 0);
-const GRAVEL = paint('#a3968b', 0), BARK = paint('#4a3a32', 0), KERB = paint('#a9a69e', 'granite'), PAVED = paint('#aeaaa1', 'step'), LEAVES = paint('#66803c', 0);
+const TILE = paint('#bd7552', 'tile'), GREEN = paint('#86b3a0', 'copper'), BROWN = paint('#5f5450', 'copper'), DARK = paint('#4f4b4a', 0), SLATE = paint('#414b53', 0), CLOTH = paint('#dcdad2', 0), TABLE = paint('#8b7a66', 0), IRON = paint('#2f3133', 0), LOUVRE = paint('#4d5f55', 0), PANE = paint('#7f979c', 0), RHOMB = paint('#6b7a7c', 0);
+const CLINKER = paint('#b98a6e', 'step'), GRAVEL = paint('#a3968b', 0), BARK = paint('#4a3a32', 0), KERB = paint('#a9a69e', 'granite'), PAVED = paint('#aeaaa1', 'step'), LEAVES = paint('#66803c', 0), HEDGE = paint('#47582f', 0);
 
 export default [
   { name: 'Carlanderska', at: [1328, 1685], origin: [1311, 1659], heading: 26.8, door: [35, 6], solids: [rect(4.4, 42.4, 56.2, 70.8), rect(42.4, 63.6, 55.4, 70)], build },
@@ -26,12 +26,13 @@ function build(p, f, drop, ground) {
   low(p, f, drop);
   bridge(p, f, ground);
   court(p, f, ground);
+  cafe(p, f, ground);
 }
 
-/** Tall boxes with louvres that stand flush with the wall and cut the eaves. */
+/** Tall boxes with louvres that stand flush with the wall and cut the eaves. Behind each a flat roof runs back until the slope reaches it. */
 function louvres(p, e, us, eave) {
   for (const u of us) {
-    piece(p, e, u - 1.15, u + 1.15, eave - 0.9, eave + 1.9, 3.6, 0.04, BROWN);
+    piece(p, e, u - 1.15, u + 1.15, eave - 0.9, eave + 1.8, 0.3, 0.04, BROWN); piece(p, e, u - 1.15, u + 1.15, eave - 0.1, eave + 1.86, 5.6, 0.06, SLATE);
     piece(p, e, u - 0.98, u + 0.98, eave - 1.05, eave + 1.72, 0, 0.09, LOUVRE);
     for (let y = eave - 0.95; y < eave + 1.7; y += 0.24) piece(p, e, u - 0.98, u + 0.98, y, y + 0.07, 0, 0.14, DARK);
   }
@@ -41,7 +42,8 @@ function louvres(p, e, us, eave) {
 function modern(p, f, drop) {
   const EAVE = 14, TOP = 17, ring = [[-3.6, -17.4], [29.4, -17.4], [29.4, 0], [18.2, 0], [18.2, 43], [-0.1, 43], [-0.1, 0], [-3.6, 0]], [nn, ee, , court, south, west, , ww] = edges(ring);
   f.walls(ring, -drop, EAVE, NEW); f.band(ring, EAVE - 0.05, EAVE + 0.12, 0.08, BROWN);
-  slopes(f, p, -3.6, 29.4, -17.4, 0, EAVE + 0.1, TOP, 'x', DARK, 0.05); slopes(f, p, -0.1, 18.2, -8.7, 43, EAVE + 0.1, TOP, 'z', DARK, 0.05);
+  slopes(f, p, -3.6, 29.4, -17.4, 0, EAVE + 0.1, TOP, 'x', SLATE, 0.05); slopes(f, p, -0.1, 18.2, -8.7, 43, EAVE + 0.1, TOP, 'z', SLATE, 0.05);
+  p.box(0.8, 0.14, 51.5, BROWN, 9.05, TOP + 0.04, 17.25); // the ridge
   for (const [x, s] of [[-3.6, -1], [29.4, 1]]) f.tri(NEW, [x, EAVE, -17.4], [x, EAVE, 0], [x, TOP, -8.7], [s, 0, 0]);
   f.tri(NEW, [-0.1, EAVE, 43], [18.2, EAVE, 43], [9.05, TOP, 43], [0, 0, 1]);
   // Windows stand in rows, but not one above the other: every floor skips some of its own.
@@ -58,7 +60,8 @@ function modern(p, f, drop) {
   f.row(ww, 4, 4.1, 2.1, 2.5, { ...dark, skip: (i) => i === 0 }); f.window(...at(ww, 8.7), ...ww.n, 7.8, 1.8, 2, dark); f.window(...at(ww, 8.7), ...ww.n, 11.4, 1.5, 1.7, dark);
   piece(p, ww, 3.4, 14, 3.7, 3.95, 0, 1.5, BROWN); piece(p, ww, 3.4, 14, 4.9, 4.97, -1.42, 1.5, IRON); for (let u = 3.4; u <= 14; u += 0.35) piece(p, ww, u - 0.015, u + 0.015, 3.95, 4.9, -1.44, 1.48, IRON);
   f.row(south, 4, 0.9, 1.6, 1.9, { ...dark, skip: (i) => i > 0 }); f.row(south, 4, 4.2, 1.7, 1.9, dark); f.row(south, 4, 7.6, 1.6, 1.8, { ...dark, skip: (i) => i === 2 });
-  louvres(p, court, [6, 13.8, 21.6, 29.4, 37.2], EAVE); louvres(p, west, [4, 11, 18, 25, 32, 39], EAVE); louvres(p, nn, [3, 7.2, 11.4, 15.6, 19.8, 24, 28.2], EAVE); louvres(p, edges(rect(18.2, 29.4, -17.4, 0))[2], [2.4, 6], EAVE);
+  const boxes = [9.3, 14.7, 20.1, 25.5, 31, 36.4, 41.8]; // off the aerial photo, as all of them are
+  louvres(p, court, boxes, EAVE); louvres(p, west, boxes.map((z) => 43 - z), EAVE); louvres(p, nn, [2.3, 6.5, 10.6, 14.5, 18.5, 22.6, 26.8], EAVE); louvres(p, edges(rect(18.2, 29.4, -17.4, 0))[2], [2.1, 6.1], EAVE);
 }
 
 /** 1927: four floors of brick under orange tiles, a row of small copper dormers on each side and copper along the ridge. */
@@ -107,7 +110,7 @@ function tower(p, f, drop) {
 /** Between the tower and the new wing: a hall with arched doors behind a row of columns, a terrace with a balustrade on top. */
 function terrace(p, f, drop) {
   const x0 = 29.4, x1 = 43.6, z0 = -14.4, z1 = -5.6, T = 4.6, hall = rect(x0, x1, z0, z1), deck = rect(x0, x1, z0 - 1.5, z1 + 1.5), E = edges(hall), D = edges(deck);
-  f.walls(hall, -drop, T, OLD); p.prism(deck, T - 0.7, T, STONE, STONE); f.band(deck, T - 0.05, T + 0.12, 0.18, STONE);
+  f.walls(hall, -drop, T, OLD); p.prism(deck, T - 0.7, T, STONE, STONE); p.prism(p.grow(deck, -0.5), T, T + 0.03, CLINKER, CLINKER); f.band(deck, T - 0.05, T + 0.12, 0.18, STONE);
   for (const [e, d] of [[E[0], D[0]], [E[2], D[2]]]) {
     f.row(e, 4, 0, 2, 3.4, { ...dark, arch: true, bars: [2, 2], door: false, lit: 0.8, skip: (i) => i === (e === E[2] ? 3 : 0) });
     for (let i = 0; i < 5; i++) { const [x, z] = at(d, 0.5 + (i * (d.len - 1)) / 4), c = [x - d.n[0] * 0.4, z - d.n[1] * 0.4]; p.cyl(0.27, 0.32, T - 0.9, 12, STONE, c[0], (T - 0.9) / 2, c[1]); p.box(0.85, 0.22, 0.85, STONE, c[0], T - 0.8, c[1]); p.box(0.85, 0.25 + drop, 0.85, STONE, c[0], 0.1 - drop / 2, c[1]); }
@@ -163,12 +166,28 @@ function bridge(p, f, ground) {
   p.limb([36.6, foot(36.6), 28.1], [36.6, Y + 0.05, 28.1], 0.14, 0.14, IRON, 4);
 }
 
+/** A thin layer over the ground, `up` metres above it. */
+function spread(f, ground, x0, x1, z0, z1, hex, up) {
+  const nx = Math.max(1, Math.round(x1 - x0)), nz = Math.max(1, Math.round(z1 - z0)), P = (i, k) => { const x = x0 + ((x1 - x0) * i) / nx, z = z0 + ((z1 - z0) * k) / nz; return [x, ground(x, z) + up, z]; };
+  for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) f.quad(hex, P(i, k), P(i + 1, k), P(i + 1, k + 1), P(i, k + 1), [0, 1, 0]);
+}
+
+/** Before the restaurant in the west: a paved terrace with rows of tables, two hedges and an awning of white cloth. What stands on it is a guess from above. */
+function cafe(p, f, ground) {
+  spread(f, ground, -15.5, -3.7, -16.8, -1.2, PAVED, 0.05); p.bare(...rect(-15.5, -3.7, -16.8, -1.2));
+  const box = (w, h, d, hex, x, y, z) => p.box(w, h, d, hex, x, ground(x, z) + y, z);
+  for (const x of [-4.8, -7.4]) for (const z of [-15.6, -13.8, -12, -6.8, -5, -3.2]) {
+    box(0.8, 0.05, 0.8, TABLE, x, 0.74, z); box(0.08, 0.7, 0.08, IRON, x, 0.38, z);
+    for (const s of [-1, 1]) { box(0.42, 0.05, 0.42, IRON, x, 0.46, z + s * 0.68); box(0.42, 0.42, 0.04, IRON, x, 0.7, z + s * 0.88); box(0.05, 0.42, 0.05, IRON, x, 0.24, z + s * 0.68); }
+  }
+  for (const x of [-9.3, -13]) for (const z of [-14.4, -4.6]) { box(0.5, 0.45, 4, KERB, x, 0.22, z); box(0.4, 0.5, 3.8, HEDGE, x, 0.68, z); }
+  const y = ground(-11, -10) + 2.7; p.box(4.6, 0.08, 2.4, CLOTH, -11, y, -10);
+  for (const x of [-13.1, -8.9]) for (const z of [-11, -9]) p.limb([x, ground(x, z), z], [x, y, z], 0.04, 0.04, IRON, 4);
+}
+
 /** The court between the wings: pale gravel, beds of bark, and two long strips of shrubs behind kerbs of granite. */
 function court(p, f, ground) {
-  const sheet = (x0, x1, z0, z1, hex, up) => {
-    const nx = Math.max(1, Math.round(x1 - x0)), nz = Math.max(1, Math.round(z1 - z0)), P = (i, k) => { const x = x0 + ((x1 - x0) * i) / nx, z = z0 + ((z1 - z0) * k) / nz; return [x, ground(x, z) + up, z]; };
-    for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) f.quad(hex, P(i, k), P(i + 1, k), P(i + 1, k + 1), P(i, k + 1), [0, 1, 0]);
-  };
+  const sheet = (...it) => spread(f, ground, ...it);
   const kerbs = (x0, x1, z0, z1, up = 0.12, w = 0.12) => { for (const [a, b, c, d] of [[x0, x1, z0, z0], [x0, x1, z1, z1], [x0, x0, z0, z1], [x1, x1, z0, z1]]) { const n = Math.ceil((b - a + d - c) / 2.5); for (let i = 0; i < n; i++) { const A = [a + ((b - a) * i) / n, c + ((d - c) * i) / n], B = [a + ((b - a) * (i + 1)) / n, c + ((d - c) * (i + 1)) / n]; p.limb([A[0], ground(...A) + up - w, A[1]], [B[0], ground(...B) + up - w, B[1]], w, w, KERB, 4); } } };
   sheet(18.4, 42.2, 0.2, 43, PAVED, 0.05); sheet(13.7, 42.2, 43, 56, PAVED, 0.05); sheet(25.6, 35.6, 3.5, 25, GRAVEL, 0.09); sheet(24, 37, 32, 54, GRAVEL, 0.09);
   sheet(39.4, 42.2, 1, 24, BARK, 0.1); // along the old wing
