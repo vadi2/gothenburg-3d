@@ -17,8 +17,9 @@ const metal = (wall, sheet, more) => low(wall, sheet, { sheet, ...more });
 const SCHOOL = metal('#8f5b48', '#565d64', { brick: 1, ridge: [1, 0], pitch: 0.4 });
 /** Pale flats of the 1960s under grey felt, balconies to the street. */
 const FLATS = { style: LAMELLA, walls: ['#dcd8cd'], roof: 'flat', felt: '#8c9091', cap: '#dadbd8', balcony: { cols: ['#dcd8cd'], every: 3, from: 1, min: 14, to: [0.6, -0.8] } };
-/** A villa under yellow-brown tiles. The colour of its walls is a guess. */
-const VILLA = { style: WOOD, walls: ['#e8e2d2'], roof: 'gabled', felt: '#c08a58' };
+/** A villa under tiles, and the garage or passage beside it. The colours of the walls are a guess. */
+const villa = (felt, pitch) => ({ style: WOOD, walls: ['#e8e2d2'], roof: 'gabled', pitch, felt }), ANNEX = { style: WOOD, walls: ['#d9d4c6'], roof: 'flat', felt: '#5f686e', plain: 1, noPlant: 1 };
+const VILLA = villa('#c08a58');
 /** One step of a house on a slope: its ground floor stands at the lower end, and it looks out over the roof of the step below. */
 const STEP = { style: LAMELLA, walls: ['#e2d3ab'], roof: 'flat', felt: '#c8643a', cap: '#b9582f', plain: 1, street: 1, noPlant: 1 };
 const flat = (wall, felt, more) => ({ style: LAMELLA, plain: 1, walls: [wall], roof: 'flat', felt, cap: '#c9cdcb', ...more });
@@ -69,6 +70,9 @@ const HOUSES = [
   [4175.9, -797.7, STEP], [4180, -803, STEP], [4186.5, -805.6, metal('#e2d3ab', '#c8643a', { street: 1, overlook: 1, art: [{ kind: 'entrance', near: [4188, 807.8], y: 3, hood: 1.4 }] })], [4169.6, -825.8, metal('#e2d3ab', '#c8643a')],
   // Two parts that are entered through the house beside them: the dark wooden one at the end of a row, and the wing of a villa in Björkekärr, with that villa.
   [4363.9, -1801, { style: WOOD, brick: 1, walls: ['#5d4637'], roof: 'flat', felt: '#7a5c48', shut: 1 }], [4442.3, -312, { ...VILLA, shut: 1 }], [4432.3, -314.3, VILLA],
+  // Six villas under steep tiles, each with a garage and a passage beside it under dark felt.
+  [4477.3, -928.9, villa('#d2824c', 0.75)], [4472.6, -906, villa('#c2a077', 0.75)], [4503.2, -879.3, villa('#d2824c', 0.75)], [4458.6, -884.3, villa('#d2824c', 0.75)], [4436.9, -878.9, villa('#cf7a48', 0.75)], [4501.2, -855, villa('#cb7c4b', 0.75)],
+  ...[[4483.8, -934.9], [4474.4, -895.9], [4499, -888.9], [4454.9, -875.6], [4438.4, -870.4], [4494.2, -861.7]].map((at) => [...at, ANNEX]),
   // Two houses of flats with grey roofs and a low link; the brick house with a row of small dormers on both long sides; the arched hall by the railway.
   [4001.6, -1800.3, FLATS], [4010.3, -1810.8, { ...FLATS, balcony: undefined }], [4020.1, -1819.7, FLATS],
   [2498.4, -1930, { style: LAMELLA, plain: 1, walls: ['#8c4f42'], brick: 1, roof: 'hipped', pitch: 0.75, sheet: '#ae5048', dormers: 1, stack: 0, lights: 0 }],
