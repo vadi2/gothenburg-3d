@@ -4,7 +4,7 @@
 import { CHURCH, INDUSTRY, LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { all, nameLooks, settleHouses } from './settle.js';
 
-const ORANGE = '#c67a4e', CLAY = '#bd7656', STACK = '#8f5546', PINK = '#a9715f', BROWN = '#7d6153', SHEET = '#6d7a84', FELT = '#5b6870';
+const ORANGE = '#c98a62', CLAY = '#bf8466', STACK = '#8f5546', PINK = '#a9715f', BROWN = '#7d6153', SHEET = '#6d7a84', FELT = '#5b6870';
 const WHITE = '#dcd9cf', CREAM = '#ddd0ae', IVORY = '#d8d1bd', YELLOW = '#cfb678', GREY = '#bfc0ba';
 const EAST = [0.95, 0.3], WEST = [-0.95, -0.3], SOUTH = [-0.3, -0.95];
 /** A house of flats under tiles; `to`: the side of its balconies, none without it. */
@@ -17,11 +17,11 @@ const quarter = (wall, tiles, more) => ({ style: LAMELLA, plain: 1, walls: [wall
 const ochre = slab('#b99148', '#6f5a4e', undefined, { plain: undefined, glazed: 1, balcony: { cols: ['#dcdcd6'], every: 1, from: 0, min: 8, max: 14, to: [-0.95, 0.28] }, ...stacks(11, '#4b4744') });
 const pale = slab('#d6d4c9', ORANGE, [0.98, -0.18], stacks(10, STACK));
 /** The cottages of Emily Dickson's foundation: yellow boards, white trim, clay tiles, a chimney in the middle. */
-const cottage = (more) => ({ style: WOOD, villa: 1, walls: ['#d8c795'], roof: 'gabled', felt: '#b8643f', pitch: 0.7, ...more });
+const cottage = (more) => ({ style: WOOD, villa: 1, walls: ['#d8c795'], roof: 'gabled', felt: '#c07a55', pitch: 0.7, ...more });
 const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, noPlant: 1, ...more });
 const modern = (wall, felt, more) => ({ style: MODERN, walls: [wall], roof: 'flat', felt, noPlant: 1, ...more });
 /** The factory for calculating machines of 1920 to 1961: wide windows between piers, the older half in the south white, the newer one grey. */
-const bright = (near, wall, pier, min = 10) => ({ kind: 'grid', near, wall, min, every: 5.4, w: 4.3, h: 2.35, frame: '#454b4e', bars: 5, ...(pier && { pier }) });
+const bright = (near, wall, pier, min = 10) => ({ kind: 'grid', near, wall, min, every: 5.4, w: 4.3, h: 2.35, frame: '#454b4e', bars: 5, only: [0, 5], ...(pier && { pier }) });
 const calculators = {
   style: LAMELLA, plain: 1, walls: ['#c9c5b8'], roof: 'flat', felt: '#8793a0', hall: 5, noPlant: 1, stack: 0,
   art: [bright([2387.9, 2762.7], '#e4e2da', '#eceae3'), bright([2384.1, 2823.4], '#bab5a7'), bright([2365.7, 2822.2], '#bab5a7'), bright([2374.2, 2852.7], '#bab5a7')],
@@ -58,7 +58,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('gamNorth', [
   // The people's house of 1959: red brick, and two houses in render
   [2709.2, -2665.9, modern(RED, '#4b5359', { brick: 1 })], [2755, -2649.7, modern('#d6cfbd', '#a9b3b0')], [2720.2, -2628.8, modern(RED, '#4b5359', { brick: 1 }), 38],
   // The school of 1919: boards over a high foot of brick, hipped tiles. North of it that of 1950 in red brick, three storeys along the street; the new wing in the yard and the gate between them
-  [2689.1, -2738.5, { style: LANDSHOVDING, plain: 1, walls: ['#d8bf80'], foot: [3, '#8b5646', 1], roof: 'hipped', tiles: 1, felt: ORANGE, ...stacks(12, '#7d5043') }],
+  [2689.1, -2738.5, { style: LANDSHOVDING, plain: 1, walls: ['#d8bf80'], foot: [3.8, '#9c7664', 1], roof: 'hipped', tiles: 1, felt: ORANGE, ...stacks(12, '#7d5043') }],
   [2710.8, -2832.2, { style: LAMELLA, plain: 1, walls: ['#8f5443'], brick: 1, roof: 'gabled', tiles: 1, felt: ORANGE, ...stacks(16, '#9cc0ad') }],
   [2712.2, -2800.3, { style: MODERN, walls: ['#a8644c'], brick: 1, roof: 'hipped', sheet: '#66737d', pitch: 0.12 }], [2674.9, -2787.8, { style: MODERN, walls: ['#d8cfb8'], roof: 'flat', felt: '#565d66', noPlant: 1, cap: '#a9c8b9' }, 45, 1],
   // The school of 1940, yellow brick under white felt, solar cells along the long house
@@ -72,7 +72,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('gamNorth', [
   ...all(cottage(), [[2400.2, -3017.1], [2404.9, -2992.6], [2413.8, -2968.9], [2413.8, -2949.3], [2421.8, -2931.1], [2444.8, -2911.2], [2424.1, -2909.6], [2475.9, -2909.3], [2472.8, -2888.9], [2427.8, -2887.6], [2449.6, -2871.4]]), [2475.8, -2864.5, cottage({ felt: '#8d5f52' })], [2394.3, -3048.9, cottage({ pitch: 0.6 })],
   // Nylöse kyrka: walls hung with grey-brown slate, tall white windows, a steep roof of dark slate and a thin spire on its ridge. Its hall behind it
   [2407.8, -3180.9, { style: CHURCH, walls: ['#8d8474'], roof: 'hipped', felt: '#474c50', pitch: 1.1, steep: 1, eaves: 0.5, stack: 0, lights: 0,
-    tower: { ring: [2405.6, -3182.6, 2407.4, -3182.3, 2407.1, -3180.5, 2405.3, -3180.8], h: 15.4, wall: '#4b5054', gable: '#4b5054', blind: 1, noPlant: 1, cap: '#43484c', steeple: 'spire' } }], [2401.6, -3196.8, works('#cfc9b8', '#7f93a1')],
+    tower: { ring: [2405.6, 3180.5, 2407.4, 3180.8, 2407.1, 3182.6, 2405.3, 3182.3], h: 15.4, wall: '#4b5054', gable: '#4b5054', blind: 1, noPlant: 1, cap: '#43484c', steeple: 'spire' } }], [2401.6, -3196.8, works('#cfc9b8', '#7f93a1')],
   // Works by the railway
   [2376.8, -2791.6, calculators], [2366.3, -2724.9, { style: LAMELLA, plain: 1, walls: ['#54585b'], roof: 'flat', felt: '#a9d2c5', cap: '#a9d2c5', stack: 0, noPlant: 1 }], [2369.8, -2715.9, { style: MODERN, walls: ['#8fb0b8'], seed: 255, roof: 'flat', felt: '#7898a4' }],
   [2360.6, -2795.9, works('#d6d0c0', '#6b7780', { works: [{ at: [2352, -2850.8, 2363.8, -2851.6, 2360.9, -2798.6, 2354.9, -2798.3], skin: ['red', 'zinc'], rise: 2, ridge: 0.08, rows: 10 }, { at: [2354.9, -2795.5, 2357.6, -2741, 2369, -2741.6, 2366, -2796], skin: 'red', rise: 2.2, hip: 0.1 }] })],
