@@ -51,6 +51,7 @@ import * as hogsbo from './hogsbo.js';
 import * as beyondHogsbo from './beyond-hogsbo.js';
 import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
+import * as harlanda from './harlanda.js';
 import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as majornaSlopes from './majorna-slopes.js';
@@ -75,6 +76,7 @@ import * as opalen from './opalen.js';
 import * as engelbrektsgatan from './engelbrektsgatan.js';
 import * as hokegardsgatan from './hokegardsgatan.js';
 import * as toltorpTerraces from './toltorp-terraces.js';
+import * as poolRing from './pool-ring.js';
 import * as hotelHeden from './hotel-heden.js';
 import * as skanegatan from './skanegatan.js';
 import * as lorensbergsgatan from './lorensbergsgatan.js';
@@ -85,6 +87,7 @@ import * as langstromsgatan from './langstromsgatan.js';
 import * as lindholmen from './lindholmen.js';
 import * as bjurslatt from './bjurslatt.js';
 import * as slattaDamm from './slatta-damm.js';
+import * as gulmarevagen from './gulmarevagen.js';
 import * as nansensgatan from './nansensgatan.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
@@ -124,6 +127,7 @@ import * as parkingWest from './parking-west.js';
 import * as parks from './parks.js';
 import * as ringon from './ringon.js';
 import * as rosendal from './rosendal.js';
+import * as sahlgrenskaSouth from './sahlgrenska-south.js';
 import * as sandarna from './sandarna.js';
 import * as sannegard from './sannegard.js';
 import * as skar from './skar.js';
@@ -198,6 +202,7 @@ const DISTRICTS = [
   vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
   easternEstates, // beyond the map, in a list of their own
+  harlanda,
   kalltorp,
   karlJohanstorget,
   majornaSlopes,
@@ -222,6 +227,7 @@ const DISTRICTS = [
   lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, tuve, // with Lundby and Bjurslätt
   slattaDamm,
   nansensgatan,
+  gulmarevagen,
   sannegard,
   landala,
   landalaTown,
@@ -258,6 +264,7 @@ const DISTRICTS = [
   porslinsfabriken,
   ringon,
   rosendal,
+  sahlgrenskaSouth,
   sandarna,
   skarPairs, // only turns ridges
   skarSouth,
@@ -270,6 +277,7 @@ const DISTRICTS = [
   stigberget,
   hokegardsgatan,
   toltorpTerraces,
+  poolRing,
   toltorp,
   toltorpWest,
   valhalla,
