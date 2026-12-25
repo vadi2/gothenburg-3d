@@ -28,8 +28,9 @@ export function raisedGables(t, list, main, { yE, eaves, seed, col, wall, tiles,
       face(e, 0, 0);
       put(h * e, a, 0, a, eaves, cheek, crown); put(h * e, b, 0, b, eaves, cheek, crown); put(h * e, b, up, b, eaves + up, cheek, crown); put(h * e, a, up, a, eaves + up, cheek, crown); t.quad();
     }
-    const windows = w > 3.2 ? [-PAIR, PAIR] : [0], free = up + (h - Math.abs(windows[0]) - W / 2) * slope - H - 0.3;
-    if (free > 0) drawAttic(t, windows.map((u) => [...at(u, -0.04), dx, dy]), yE + Math.min(free, 0.8), col, seed);
+    // Two windows side by side where they fit, else one, which may start a little below the eaves.
+    const room = (u) => up + (h - u - W / 2) * slope - H - 0.3, two = w > 3.2 && room(PAIR) > 0, free = room(two ? PAIR : 0);
+    if (free > -0.4) drawAttic(t, (two ? [-PAIR, PAIR] : [0]).map((u) => [...at(u, -0.04), dx, dy]), yE + Math.min(free, 0.8), col, seed);
     const foot = up - HANG * slope, side = (h + HANG) * long;
     for (const e of [-1, 1]) {
       const [a, b] = e > 0 ? [-HANG, ridge] : [ridge, -HANG], u = (h + HANG) * e;

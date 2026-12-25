@@ -5,7 +5,7 @@ import { roofAt, roofPlanes } from './roofs.js';
 import { coversAt, wingsOf } from './wings.js';
 import { DORMER, DORMER_FRONT } from './styles.js';
 
-const STEEP = 1, CLEAR = 0.45, EAST = [1, 0.37]; // rise per metre of a gable, which is steeper than the roof; m from the main ridge to where it starts, so that its eaves don't come out on the other side; the way `R` points, roughly
+const STEEP = 1, MOST_STEEP = 1.2, CLEAR = 0.45, EAST = [1, 0.37]; // rise per metre of a gable, which is steeper than the roof; the most for a roof behind a raised one; m from the main ridge to where it starts, so that its eaves don't come out on the other side; the way `R` points, roughly
 const SILL = 0.6, STEP = 0.05; // m: foot of a dormer above the eaves; how closely the way to the wall is looked at
 const [W, H] = DORMER; // m, width and height of a window with its frame
 const WAYS = { R: [1, 0], L: [-1, 0], U: [0, 1], D: [0, -1] };
@@ -44,6 +44,10 @@ export function gabledRoof(outer, text, pitch, shape, most, raised) {
     wings = [main];
   }
   if (!wings) return null;
+  if (raised) { // their ridges run into the main one: it is as high as they are, if that does not take a steeper roof than houses have
+    const main = wings[0], rise = Math.min(main.hw * MOST_STEEP, Math.max(...raised.map((g) => g.up + (g.w / 2) * 0.6)));
+    if (rise > main.rise) { main.rise = rise; main.planes = roofPlanes(shape, main, rise); }
+  }
   if (raised) wings[0].fronts = raised.map((g) => ({ cx: g.x - g.dx, cy: g.y - g.dy, ax: g.dx, ay: g.dy, hl: 1, hw: g.w / 2 })); // for withoutEaves()
   const main = wings[0], mu = (main.cx - cx) * ax + (main.cy - cy) * ay, mv = (main.cy - cy) * ax - (main.cx - cx) * ay;
   for (const word of words) {
