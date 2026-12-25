@@ -10,7 +10,7 @@ import { counter } from './haga-dragonen.js';
 import { edge } from './linne-row.js';
 
 const flat = (h) => paint(h, 0);
-const YELLOW = paint('#b3a27c', 'brick'), BROWN = paint('#6f5f5e', 'brick'), TAN = paint('#a59377', 'brick'), DARK = paint('#5d4a45', 'brick'), PLAIN = paint('#ad9b73', 'brick');
+const YELLOW = paint('#b3a27d', 'brick'), BROWN = paint('#6f5f5e', 'brick'), TAN = paint('#a59377', 'brick'), DARK = paint('#5d4a45', 'brick'), PLAIN = paint('#ad9b73', 'brick');
 const FRAME = flat('#4a3a35'), WHITE = flat('#dcdedb'), SOFFIT = flat('#b9bbb6'), CONCRETE = flat('#9c9a92'), POST = flat('#3d3230'), CAP = flat('#3f3a38'), BOARD = flat('#553a30'), RAIL = flat('#c9ccc9');
 const ATTIC = flat('#c3c7c6'), SHEET = flat('#a9b4b7'), CELLS = flat('#1f2c44'), DECK = flat('#8d8a84'), RED = flat('#b8382c'), PIPE = flat('#7d4238'), CREAM = flat('#c8b684'), ROOF = paint('#7d504a', 'copper'), NAVY = flat('#26376b'), BLACK = flat('#1c1a19'), PANEL = flat('#bda578'), SEAM = flat('#9a8560'), STEEL = flat('#b4babd');
 const UP = [0, 1, 0], N3 = (n) => [n[0], 0, n[1]], V = ([x, z], y) => [x, y, z], SEA = 2; // y is the game's own height: metres above the sea, less 2
@@ -49,10 +49,10 @@ function tools(p, f) {
       ring.forEach((a, i) => { const k = (i + 1) % ring.length, b = ring[k], c = inner[i], d = inner[k]; f.quad(CAP, V(a, y + h), V(b, y + h), V(d, y + h), V(c, y + h), UP); f.quad(CAP, V(c, y), V(d, y), V(d, y + h), V(c, y + h), [(a[1] - b[1]) * out, 0, (b[0] - a[0]) * out]); });
     },
     pipe: (e, t, y0, y1) => g.block(...at(e, t), ...e.n, 0.11, y0, y1, 0.15, POST),
-    /** A flat-topped storey standing back from the edge, windows wherever a side has room for them. */
-    attic(ring, y0, y1, wall, sheet) {
+    /** A flat-topped storey standing back from the edge, windows wherever a side has room for them, none on side `blank`. */
+    attic(ring, y0, y1, wall, sheet, blank) {
       p.prism(ring, y0, y1 - 0.2, wall, sheet); p.prism(p.grow(ring, 0.35), y1 - 0.2, y1, CAP, sheet);
-      for (const e of loop(ring)) { const n = Math.floor(e.len / 3.4); if (e.len > 4) for (let i = 0; i < n; i++) T.pane(e, ((i + 0.5) * e.len) / n, y0 + 1.1, i % 3 ? 2 : 2.7, 1.2, i % 3 ? 2 : 3); }
+      for (const [k, e] of loop(ring).entries()) { const n = Math.floor(e.len / 3.4); if (e.len > 4 && k !== blank) for (let i = 0; i < n; i++) T.pane(e, ((i + 0.5) * e.len) / n, y0 + 1.1, i % 3 ? 2 : 2.7, 1.2, i % 3 ? 2 : 3); }
     },
     /** Solar cells in one long field on a flat roof: along e, from t0 to t1, d0 to d1 metres inwards. */
     cells(e, t0, t1, d0, d1, y) { const n = Math.round((t1 - t0) / 1.8), m = Math.round((d1 - d0) / 1.05); for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const a = t0 + (i * (t1 - t0)) / n, b = a + (t1 - t0) / n - 0.06, c = d0 + (k * (d1 - d0)) / m, d = c + (d1 - d0) / m - 0.06; g.quad(CELLS, V(at(e, a, -c), y), V(at(e, b, -c), y), V(at(e, b, -d), y), V(at(e, a, -d), y), UP); } },
@@ -91,7 +91,7 @@ function overTracks(p, f, drop) {
   for (const t of [21.4, 36.4]) for (const [d, n] of [[2.4, 4], [5.4, 2], [7.7, 2], [11.8, 3], [13.8, 1]]) row(TRACKS, HIGH, t + d, n); for (const [t, n] of [[53, 4], [56, 2], [58.8, 2]]) row(TRACKS, HIGH, t, n);
   for (const [t, n] of [[1.9, 3], [4.6, 1], [7, 2], [10, 2]]) { upper(TRACKS, LOW, t, n); pane(TRACKS, t, second + 1, n * 0.72, 1.4, n); } upper(TRACKS, LOW, 20.2, 1);
   for (const t of [16, 31]) for (const [d, n] of [[6.5, 1], [9.7, 3]]) if (t + d > STEP + 1) upper(TRACKS, HIGH, t + d, n); for (const t of [31, 46]) upper(TRACKS, HIGH, t + 4.5, 2); upper(TRACKS, HIGH, 55.4, 3); upper(TRACKS, HIGH, 52.6, 1);
-  for (const [t, y] of [[STEP - 0.25, LOW], [36.2, HIGH], [51.4, HIGH]]) T.pipe(TRACKS, t, p.ground(...at(TRACKS, t, 0.2)), y + 7 * H);
+  for (const [t, y] of [[STEP - 0.25, LOW], [36.55, HIGH], [51.4, HIGH]]) T.pipe(TRACKS, t, p.ground(...at(TRACKS, t, 0.2)), y + 7 * H);
 
   // Along the drive.
   const L = DRIVE.len; stack(DRIVE, L - 6.8, 3.2, ups(LOW), { inset: true }); stack(DRIVE, L - 12.3, 4.6, ups(LOW)); stack(DRIVE, L - 25.7, 7.2, ups(LOW)); stack(DRIVE, L - 37.3, 3, ups(LOW));
@@ -100,8 +100,8 @@ function overTracks(p, f, drop) {
   for (const [d, n] of [[7, 3], [10.5, 2], [13.2, 2], [17, 4], [21, 2], [24, 2], [28, 3], [32, 2], [36.5, 3]]) row(DRIVE, LOW, L - d, n);
 
   // Ends and the garden, where only the upper floors stand clear of the ground.
-  for (const [e, y] of [[east[0], HIGH], [east[2], HIGH], [west[1], LOW], [west[4], LOW]]) { upper(e, y, e.len / 2, 2); row(e, y, e.len / 2, 2); }
-  for (const [e, y] of [[east[3], HIGH], [north, LOW], [edge(AY, AX), LOW]]) { const n = Math.floor(e.len / 3.6); if (n > 2) for (let i = 0; i < n; i++) upper(e, y, ((i + 0.5) * e.len) / n, i % 4 === 1 ? 1 : i % 4 === 3 ? 3 : 2); }
+  for (const [e, y] of [[east[0], HIGH], [east[2], HIGH], [west[1], LOW], [west[4], LOW]]) { if (e !== west[1]) upper(e, y, e.len / 2, 2); row(e, y, e.len / 2, 2); }
+  for (const [e, y] of [[east[3], HIGH], [north, LOW], [west[1], LOW]]) { const n = Math.floor(e.len / 3.6); if (n > 2) for (let i = 0; i < n; i++) upper(e, y, ((i + 0.5) * e.len) / n, i % 4 === 1 ? 1 : i % 4 === 3 ? 3 : 2); }
 
   // The open corner: the ground floor stands back behind square posts of plain concrete, with the red entrance in it.
   {
@@ -118,7 +118,7 @@ function overTracks(p, f, drop) {
   // Terraces, the storey behind them, solar cells.
   const y1 = LOW + 7 * H, y2 = HIGH + 7 * H; T.deck([AW, AK, CUT, CUT2, AY, AX, AX1, AX2], y1, 0.5); T.deck([CUT, AE, AE1, AE2, AN, CUT2], y2, 0.5);
   const [i0, i1, i2, i3, i4, i5] = A([-458.8, 1455.3], [-428, 1473.3], [-409.9, 1460.9], [-414.8, 1453.6], [-429.2, 1462.9], [-454.5, 1448.2]), [j1, j2] = A([-381.8, 1441.5], [-386.3, 1434.9]);
-  T.attic([i0, i1, i2, i3, i4, i5], y1, 40.9, ATTIC, SHEET); T.attic([i2, j1, j2, i3], y2, 42.4, ATTIC, SHEET);
+  T.attic([i0, i1, i2, i3, i4, i5], y1, 40.9, ATTIC, SHEET, 2); T.attic([i2, j1, j2, i3], y2, 42.4, ATTIC, SHEET, 3); // blank: where they meet
   T.cells(edge(i0, i1), 2, 17, 1, 4.2, 40.95); T.cells(edge(i0, i1), 18, 34, 1, 4.2, 40.95); T.cells(edge(i2, j1), 2, 14, 1, 4.2, 42.45); T.cells(edge(i2, j1), 15, 33, 1, 4.2, 42.45);
 }
 
@@ -181,7 +181,7 @@ function overShops(p, f, drop) {
   // Towards the church: five stacks, two windows between.
   const L = LONG.len; for (const d of [3.2, 12, 22, 32.5, 41.5]) shelf(LONG, L - d, 1, 1); for (const [d, n] of [[6.8, 2], [8.8, 1], [15.8, 2], [18.4, 1], [25.8, 2], [28.8, 1], [36, 2], [38, 1]]) { win(LONG, L - d, n); pane(LONG, L - d, 17.6, n > 1 ? 1.5 : 0.95, 1.1, n); }
   // Yard and south end.
-  for (const e of [E[2], E[3], E[4], E[5], E[6]]) { const n = Math.floor(e.len / 3.3); if (e.len > 6) for (let i = 0; i < n; i++) win(e, ((i + 0.5) * e.len) / n, 1 + (i % 2)); }
+  for (const e of [E[2], E[3], E[4], E[5]]) { const n = Math.floor(e.len / 3.3); if (e.len > 6) for (let i = 0; i < n; i++) win(e, ((i + 0.5) * e.len) / n, 1 + (i % 2)); }
   for (const [e, t] of [[E[2], E[2].len / 2], [E[3], E[3].len * 0.3], [E[3], E[3].len * 0.75]]) { const y = Math.max(p.ground(...at(e, t - 0.7, 0.3)), p.ground(...at(e, t + 0.7, 0.3))) + 0.04; if (y + 2.2 < PLATE + 0.8) f.window(...at(e, t), ...e.n, y, 1.3, 2.15, { frame: FRAME, fw: 0.1, out: 0.05, bars: [1, 0], glass: FRAME, bar: FRAME, door: true, panes: true, depth: 0.14 }); }
 
   // Roofs: a flat one with a low raised part over the shops' wing; behind terraces on the arm a pale yellow storey, mostly glass, under a low hipped roof.
@@ -194,8 +194,8 @@ function overShops(p, f, drop) {
   for (const [u, v, h, w] of [[8, 7, 1.1, 0.35], [14, 9.4, 0.9, 0.25], [20, 7.4, 1.2, 0.4], [28, 9, 1, 0.3], [35, 7.2, 1.1, 0.35]]) { const [x, z] = Q(u, v); p.cyl(w, w, h + 0.6, 10, PIPE, x, y1 - 0.3 + h / 2, z); }
 
   // The shops: yellow brick over an open front, awnings of dark blue cloth in two groups, the way into the garage between them.
-  const K = SHOPS.len, coping = PLATE + 0.55; for (const e of [edge(S3, S2), SHOPS, edge(S1, S5), edge(S4, S3)]) courses(e, [[-drop, coping, PLAIN]]);
-  T.deck([S1, S2, S3, S4, S5], PLATE, 0.55);
+  const K = SHOPS.len, coping = PLATE + 0.55; for (const e of [edge(S3, S2), SHOPS, edge(S1, S5), edge(S4, S3)]) courses(e, [[-drop - 1.5, coping, PLAIN]]); // the street is lower here than round the flats, which `drop` is measured at
+  T.deck([S1, S2, S3, S4, S5], PLATE - 0.04, 0.59);
   const HEAD = 17.9, glass = (t, w, n) => { const y = Math.max(...[-w / 2, w / 2].map((u) => p.ground(...at(SHOPS, t + u, 0.3)))) + 0.25; f.window(...at(SHOPS, t), ...SHOPS.n, y, w, HEAD - y, { frame: FRAME, fw: 0.08, out: 0.03, bars: [n, 0], bar: FRAME, thick: 0.04, lit: 1, depth: 0.2 }); };
   const awning = (t0, t1) => { for (let i = 0, n = Math.round((t1 - t0) / 2.9); i < n; i++) { const a = t0 + (i * (t1 - t0)) / n + 0.05, b = t0 + ((i + 1) * (t1 - t0)) / n - 0.05, P = (t, d, y) => V(at(SHOPS, t, d), y), o = 1.5, lo = HEAD - 0.62, hi = HEAD + 0.28;
     f.quad(NAVY, P(a, 0.02, hi), P(b, 0.02, hi), P(b, o, lo), P(a, o, lo), [SHOPS.n[0], 1.6, SHOPS.n[1]]); f.quad(NAVY, P(a, 0.02, hi - 0.03), P(b, 0.02, hi - 0.03), P(b, o, lo - 0.03), P(a, o, lo - 0.03), [-SHOPS.n[0], -1.6, -SHOPS.n[1]]); f.quad(NAVY, P(a, o, lo - 0.24), P(b, o, lo - 0.24), P(b, o, lo), P(a, o, lo), N3(SHOPS.n)); f.quad(NAVY, P(a, o - 0.01, lo - 0.24), P(b, o - 0.01, lo - 0.24), P(b, o - 0.01, lo), P(a, o - 0.01, lo), N3(SHOPS.n.map((v) => -v))); } };
