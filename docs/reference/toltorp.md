@@ -94,7 +94,8 @@ throws 1.68 m of shadow towards 51 degrees east of north, fitted to 215 measured
 surveyed 10.7; on slopes the reading can be 2 m off. The slabs on Häradsgatan came out at 9 to 11.8 m, where four counted floors had given 13.4.
 The villas keep their guess: twelve picked at random were within about 2 m of their shadow, all but one, now set. A program that read the shadows by itself was 2.4 m off and is not used.
 The school, the care home and the new block at the crossing are cut into their parts (`pipeline/blocks/toltorp.py`). The floors of the school's corner block (three) are what its north wall looks like in that photo;
-the walls of the care home are a guess, seen from above only.
+the walls of the care home are a guess, seen from above only. Its gabled bays (nine to one side, and two pairs across the ridge) and
+its roofs of clay tiles, paler on the south-eastern wing, are off the photos of 2017 and 2021 (`BAYS` in `src/buildings/districts/toltorp.js`); how high the bays reach is a guess.
 
 ## Still wrong
 - The block (747,3842) has boards on both ends, not only at the crossing.
