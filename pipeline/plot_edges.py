@@ -5,7 +5,7 @@ Source: Baskarta SHP by Göteborgs Stad, CC0, no account needed: lines of the ty
 Writes plot-edges.json: {areas: [[x, y, x, y, ...]], wall: [...], fence: [...], hedge: [...]} in decimetres, all lists of points, and high: [how high each
 wall stands over the ground, as the mean of both sides, because the game's hill runs smoothly from the one to the other; 0 = not measured]. In the areas,
 districts of src/ui/map/districts.js, the edges of villa plots are not invented any more (src/yards/plots.js). To add one, put its name in DISTRICTS and run this again.
-Put it in MEASURED instead for the real height of its walls, in OURS to leave out walls beside motorways and railways as well, and in ALL_FENCES (which are measured as well) for all its fences: also those far from villas and those that stand on a wall.
+Put it in MEASURED instead for the real height of its walls, in OURS to leave out walls beside motorways, railways, bridges and the river as well, and in ALL_FENCES (which are measured as well) for all its fences: also those far from villas and those that stand on a wall.
 In the districts of INNER only what stands near homes is kept, and nothing that the game draws from another source: see drawn_inner().
 """
 import json, pathlib, re, sys, urllib.request
@@ -48,6 +48,7 @@ PRESCHOOL = 2.5  # m from the outline of its yard: there the game puts a fence o
 LEFT_OUT = shapely.union_all([
     shapely.box(2080, -2030, 2270, -1740),  # by Kallebäcksmotet, where the city blurs its aerial photo, and the works yard beside it: nothing is added there (docs/reference/skar.md)
     shapely.box(2594, -2534, 2633, -2490),  # a parking deck whose wall stands in src/features/kalleback-decks.js
+    shapely.box(-3330, -1010, -3312, -957),  # the solid beams of the old slipway at Eriksberg
 ])
 # Works, tracks and Gullbergsmotet between the homes of Olskroken and Gamlestaden, with the edges of Brunnsbo and Torpa: no walls there, hedges only
 WORKS = shapely.Polygon([(1500, 1700), (1500, 2520), (2262, 2520), (2262, 2225), (2420, 2232), (2800, 2225), (2800, 1885), (2680, 1860), (2480, 1820), (2300, 1800)])
