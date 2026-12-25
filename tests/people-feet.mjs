@@ -233,7 +233,7 @@ try {
     ctx.mode = 'ride';
     land(x, z);
     let asked = 0, braked = 0;
-    for (let i = 0; i < 1500 && asked < 5; i++) {
+    for (let i = 0; i < 2000 && asked < 10; i++) {
       ctx._update(1 / 30);
       if (i % 20 === 0) await new Promise((r) => setTimeout(r));
       const v = i > 200 && i % 30 === 0 && ctx.traffic.vehicles.find((o) => o.amongPeople && !o.gone && o.speed > 4 && o.onFoot === Infinity && !tried.has(o));
@@ -269,7 +269,7 @@ try {
   if (benches.apart.length) failures.push(`sitting above or below their bench: [x, z, how much higher (m)] ${JSON.stringify(benches.apart.slice(0, 8))}`);
   if (heap[1] > HEAP) failures.push(`Gustaf Adolfs torg: ${heap[1]} people in one square metre at x, z = ${heap[0]}`);
   if (places.reduce((n, p) => n + p.slabs, 0) < SLABS) failures.push('hardly anyone on a pavement: has street-details changed?');
-  if (drivers.asked < 5 || drivers.braked < 3) failures.push(`${drivers.braked} of ${drivers.asked} drivers saw a photographed person ahead of them`);
+  if (drivers.asked < 10 || drivers.braked < 5) failures.push(`${drivers.braked} of ${drivers.asked} drivers saw a photographed person ahead of them`);
   failures.push(...(await faces()).map((f) => `faces: ${f}`));
   writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, benches, drivers, failures }, null, 1));
   console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured; ${p.grid.wrong.length} of ${p.grid.points} points of ground wrong`).join('\n') + `\nGustaf Adolfs torg: at most ${heap[1]} in one square metre; ${benches.sitting} benches in use, ${benches.sunk.length} of ${benches.all} sunk`);
