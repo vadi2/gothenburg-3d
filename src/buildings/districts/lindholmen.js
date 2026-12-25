@@ -21,7 +21,7 @@ export const LOOKS = {
   dockSand: home(['#d3c9b8']),
   dockGrey: home(['#c3c5c6']),
   dockRed: red(),
-  dockRedEast: red({ roof: 'lean_to', pitch: 0.17, steep: 1, falls: [-1470, 154] }), dockRedWest: red({ roof: 'lean_to', pitch: 0.115, steep: 1, falls: [-1420, 100] }), // both fall towards the yard between them
+  dockRedEast: red({ roof: 'lean_to', pitch: 0.17, falls: [-1470, 154] }), dockRedWest: red({ roof: 'lean_to', pitch: 0.115, falls: [-1420, 100] }), // both fall towards the yard between them
   dockSheet: home(['#5b6064']),
   dockGreen: metal('#8ba070', { plain: 1, tower: { ring: [-1402.3, 205.8, -1409.9, 224.1, -1420.5, 214.3, -1418, 206.8, -1414.6, 199.1], h: 28, ground: 1, wall: '#a9adae', cap: '#a9adae' } }),
   dockLow: metal('#7f9680', { plain: 1 }),
@@ -40,18 +40,18 @@ export const LOOKS = {
   santos: { style: INDUSTRY, hall: 2, walls: ['#6b4538'], brick: 1, roof: 'flat', cap: '#4b4e50', deck: ['#4a4d50'] }, // 1946
   yardBlock: { style: LAMELLA, plain: 1, walls: ['#6f4a3d'], brick: 1, roof: 'flat', cap: '#6a6d6e', deck: ['#5b5f61'] },
   engineHall: { style: INDUSTRY, hall: 2, walls: ['#5f4038'], brick: 1, roof: 'flat', cap: '#44484c', deck: ['#45494d'] },
-  engineWest: { style: INDUSTRY, hall: 2, walls: ['#5f4038'], brick: 1, roof: 'lean_to', pitch: 0.19, steep: 1, falls: [-1830, -230], sheet: '#45494d', pasted: 1 },
-  engineLow: { style: LAMELLA, plain: 1, walls: ['#5f4038'], brick: 1, roof: 'flat', cap: '#6d7275', deck: ['#6d7275'] },
+  engineWest: { style: INDUSTRY, hall: 2, walls: ['#5f4038'], brick: 1, roof: 'lean_to', pitch: 0.19, falls: [-1830, -230], sheet: '#45494d', pasted: 1 },
+  engineLow: { style: LAMELLA, plain: 1, hall: 1, walls: ['#5f4038'], brick: 1, roof: 'flat', cap: '#6d7275', deck: ['#6d7275'] },
   // By Lundbyhamnen: ochre yellow over a brown foot, a narrow row of windows up high (seen from the south only).
   quayShed: { style: INDUSTRY, hall: 1, walls: ['#c9ab66'], foot: [0.9, '#7c5a4b'], roof: 'flat', cap: '#5a6165', deck: ['#5c6469'] },
-  quayLean: { style: INDUSTRY, hall: 1, walls: ['#c9ab66'], foot: [0.9, '#7c5a4b'], roof: 'lean_to', pitch: 0.07, steep: 1, falls: [-1100, 850], sheet: '#5c6469', pasted: 1 },
+  quayLean: { style: INDUSTRY, hall: 1, walls: ['#c9ab66'], foot: [0.9, '#7c5a4b'], roof: 'lean_to', pitch: 0.07, falls: [-1100, 850], sheet: '#5c6469', pasted: 1 },
   paleShed: { style: LAMELLA, plain: 1, walls: ['#a9a49b'], roof: 'flat', cap: '#83898c' },
   greySchool: { style: MODERN, walls: ['#47464a'], seed: 80, roof: 'flat', cap: '#3b3d41', deck: ['#3e4145'] },
   brownSchool: { style: LAMELLA, plain: 1, walls: ['#7a5748'], brick: 1, roof: 'flat', cap: '#4f5356', deck: ['#4a4d50'] },
   studentSheet: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#66737d'], roof: 'gabled', pitch: 0.25, sheet: '#4a5563' },
-  parkDeck: { style: INDUSTRY, hall: 3, walls: ['#d3d4d0'], roof: 'flat', cap: '#d8d9d5', deck: ['#a7a7a2'], paved: 1, noPlant: 1, tower: [
+  parkDeck: { style: INDUSTRY, hall: 3, walls: ['#d3d4d0'], roof: 'flat', cap: '#d8d9d5', deck: ['#a7a7a2'], paved: 1, street: 1, noPlant: 1, tower: [
     [-1839.8, 4.6, -1834.1, 2.2, -1830.9, 9.2, -1836.6, 11.6], [-1858.1, -35.1, -1852.5, -37.6, -1855.1, -43.3, -1860.7, -40.8],
-  ].map((ring) => ({ ring, h: 13.9, wall: '#e2e3df', gable: '#e2e3df', blind: 1, cap: '#e2e3df', noPlant: 1 })) }, // the cars on it: CARS in parking-west.js
+  ].map((ring) => ({ ring, ground: 1, h: 13.9, wall: '#e2e3df', gable: '#e2e3df', blind: 1, cap: '#e2e3df', noPlant: 1 })) }, // the cars on it: CARS in parking-west.js
   pointBrick: { style: LAMELLA, walls: ['#5b4037'], brick: 1, roof: 'flat', cap: '#45474a', rail: '#8d989c', glazed: 1 },
   paleSlab: { style: LAMELLA, fresh: 1, walls: ['#d3cfc6'], roof: 'flat', cap: '#55595c', deck: ['#4d5154'] },
   // The pier: glass on the side of the dock, white bands elsewhere.
@@ -118,6 +118,6 @@ const HOUSES = [
 /** Sets look and height of the houses above. Returns how many were found. */
 export function settle(buildings) {
   const found = settlePostwar(buildings, HOUSES);
-  keepDecks(buildings, LOOKS, /^dockRed/);
+  keepDecks(buildings, LOOKS, /^(dockRed|parkDeck)/);
   return found;
 }
