@@ -10,3 +10,5 @@ export function thingY(ctx, x, z) {
   const y = ctx.heightAt(x, z), low = streetY(ctx, x, z);
   return low !== y && (ctx.bridges?.deckUnder(x, z)?.piece.a.wet || !ctx.nearestRoad(x, z, BESIDE, (s) => !s.bridge)) ? y : low;
 }
+/** The same for what is drawn on the bare ground wherever it is, like guard rails. For `foot` in ctx.posts. */
+export const groundY = (ctx, x, z) => ctx.groundAt?.(x, z) ?? ctx.heightAt(x, z);
