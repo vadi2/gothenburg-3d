@@ -2,7 +2,7 @@
 in the south-west Högsbotorp, Högsbohöjd and Grimmered, and south of these the old hospital and the works by the motorway (T57), north of them the rest of Hagen (T39);
 in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo (T72) and Slätta Damm (T73) and the works along the railway with the villas east of them (T65); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
 
-Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|hagen|north|slattadamm|scholandersgatan|railwayworks|brookworks|skalltorp]   (defaults: data-raw public/data east)
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|hagen|north|slattadamm|scholandersgatan|railwayworks|brookworks|skalltorp|skalltorpnorth]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 set_heights.py and set_roofs.py treat these houses like all others.
@@ -36,7 +36,9 @@ STRIPS = {
     "railwayworks": ((-860, 2712, -505, 3120), {"WEST": 146600, "EAST": 147700, "SOUTH": 6401100, "MIDDLE": 6401400, "NORTH": 6401900}),
     "brookworks": ((-1000, 2480, -860, 3120), {"WEST": 146500, "EAST": 147200, "SOUTH": 6400900, "MIDDLE": 6401300, "NORTH": 6401900}),
     # the villas between those works and the wooded hill (T65)
-    "skalltorp": ((-505, 2712, 0, 3130), {"WEST": 147000, "EAST": 148200, "SOUTH": 6401100, "MIDDLE": 6401400, "NORTH": 6401900}),
+    "skalltorp": ((-505, 2712, 0, 3120), {"WEST": 147000, "EAST": 148200, "SOUTH": 6401100, "MIDDLE": 6401400, "NORTH": 6401900}),
+    # the streets north of these, up to the next one that crosses (T65)
+    "skalltorpnorth": ((-645, 3120, 0, 3288), {"WEST": 147000, "EAST": 148200, "SOUTH": 6401400, "MIDDLE": 6401700, "NORTH": 6402100}),
     "southwest": ((-4180, -4480, -1600, -3034), {"WEST": 143700, "EAST": 146500, "SOUTH": 6394000, "MIDDLE": 6394900, "NORTH": 6395800}),
     "south": ((-4000, -4860, -1480, -4480), {"WEST": 143800, "EAST": 146700, "SOUTH": 6393700, "MIDDLE": 6394000, "NORTH": 6394400}),
     "hagen": ((-4180, -3034, -3900, -2785), {"WEST": 143700, "EAST": 144400, "SOUTH": 6395400, "MIDDLE": 6395700, "NORTH": 6396100}),
@@ -59,8 +61,8 @@ GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 49
         (-16845, -46436), (-21929, -46962), (-23050, -48560), (-33858, -46947), (-40017, -46404),
         # north: lorries and yards at a depot, a drive, a field, a football pitch, a lorry and stacks of containers among the works by the river
         (12446, 26706), (12539, 26532), (13668, 26652), (-4097, 25948), (10567, 25645), (14864, 25417), (15059, 25523), (10099, 25483),
-        # Skälltorp: woods, a greenhouse, a paved corner, a plot without its house, a garden
-        (-2630, 29985), (-4020, 29416), (-4329, 27695), (-4739, 27588), (-3138, 27330),
+        # Skälltorp: woods, a greenhouse, a paved corner, a plot without its house, gardens
+        (-2630, 29985), (-4020, 29416), (-4329, 27695), (-4739, 27588), (-3138, 27330), (-6021, 31516),
         # north-west: lawns, playgrounds, a school's pitches, car parks and yards
         (-39281, 28565), (-42856, 30982), (-40593, -81), (-40742, 16867), (-44392, 9468), (-33672, 27312), (-35190, 30688), (-42465, 16459), (-32605, 27194),
         (-30896, 27554), (-33874, 29416), (-27498, 27707), (-39065, 26463), (-41883, 16130), (-42392, 15340), (-42186, 9670), (-43781, 9273), (-43109, 5532),
