@@ -3,10 +3,12 @@
 import { inside } from '../shapes.js';
 import { settleHouses } from './settle.js';
 import { LAMELLA, WOOD } from '../styles.js';
+import { settleRoofs } from './landala-roofs.js';
 
 const BROWNS = ['#66503f', '#5e4a3d', '#6b5444', '#625045'], SHED_TILES = ['#c0714c', '#b86845', '#a9604a'];
 const TILES = '#d0a080'; // most roofs here in the aerial photo of 2025, for those that lie in the shade of trees in it
 const own = { style: WOOD, walls: BROWNS, brick: 1, pitch: 1.05, dormers: 1, clay: [0.76, 0.85] };
+const asBuilt = { roof: 'gabled', dormers: 'gables', steep: 1, lights: 0, stack: 0 };
 const inShade = (hex) => parseInt(hex.slice(1, 3), 16) < 0x70;
 
 // The blocks of flats round green yards by the pond: three floors of smooth pale render on a foot of stone, low tiled roofs.
@@ -14,9 +16,13 @@ const flats = (wall) => ({ style: LAMELLA, walls: [wall], tiles: 1, roof: 'hippe
 
 export const LOOKS = {
   pondWhite: flats('#dedbd0'), pondCream: flats('#d9d1bb'),
-  egnahem: { ...own, roof: 'gabled' },
-  // The two long rows of 1921: two floors, hipped, four small dormers to a side.
-  egnahemRow: { ...own, roof: 'hipped', pitch: 0.8, dormers: 4 },
+  // Dormers, chimneys and porches of each are in landala-roofs.js, for all but two (`egnahemWings`); `egnahemPorch`: the door is in the porch; `egnahemHigh`: Skjutbanegatan.
+  egnahem: { ...own, ...asBuilt },
+  egnahemHigh: { ...own, ...asBuilt, loft: 1, shut: 1 },
+  egnahemPorch: { ...own, ...asBuilt, shut: 1 },
+  egnahemWings: { ...own, roof: 'gabled', dormers: 0 },
+  // The two long rows of 1921: two floors, hipped.
+  egnahemRow: { ...own, roof: 'hipped', pitch: 0.8, dormers: 0, stack: 0, lights: 0 },
   // The scouts' lodge of 1979 below the hill, now a preschool.
   scoutLodge: { style: WOOD, walls: ['#66564a'], brick: 1, roof: 'gabled', pitch: 0.58 },
 };
@@ -43,7 +49,7 @@ export function settle(buildings, chance) {
     if (b.mh || b.look || !inside(HILL, b.r[0][0] / 10, b.r[0][1] / 10)) continue;
     if (SHEDS.has(b.c)) { b.fc = '#5d4336'; b.rc = SHED_TILES[Math.floor(chance(b) * SHED_TILES.length)]; continue; }
     if (!HOMES.has(b.c)) continue;
-    b.look = 'egnahem';
+    b.look = 'egnahemWings'; b.gables = 'W'; b.attic = 1;
     if (!b.rc || inShade(b.rc)) b.rc = TILES; // the others keep the colour that was read off the photo
     if (!b.e) { b.h = 48; b.g = 1; } // one floor and an attic. Up to the eaves, not to the ridge
     homes.push(b);
@@ -58,5 +64,6 @@ export function settle(buildings, chance) {
       for (const half of [a, b]) { half.h = h; if (half.e) half.e = h; } // `e` as well: it still counts as measured
     }
   }
+  settleRoofs([...homes, ...buildings.filter((b) => b.look === 'egnahemRow')]);
   return homes.length;
 }
