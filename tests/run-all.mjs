@@ -20,8 +20,8 @@ const NOT_TESTS = ['run-all', 'load-compare', 'robot-rider'];
 const LIMIT = 10 * 60_000; // per test, for one that hangs; the longest take 3 minutes on a fast machine of GitHub's and 6 on a slow one
 // The most memory each takes at any moment, in GB, measured in a full run on 25 December: a test starts only if there is room for it beside what
 // runs. The whole city takes most while it loads. Tests on a shared city take next to nothing themselves. One that is missing here counts as LITTLE.
-const MEMORY = { cinematic: 7.2, 'touch-controls': 5.9, smoke: 5.4, loading: 5, 'ride-feel': 3.4, 'live-card': 3, 'houses-drawn': 2.2, 'wet-streets': 2.1 }, LITTLE = 1.5;
-const LOADING = 6.4, LOADED = 5.2; // a shared city
+const MEMORY = { cinematic: 7.2, 'touch-controls': 5.9, smoke: 5.4, loading: 5, 'ride-feel': 3.4, 'live-card': 3, 'houses-drawn': 2.2, 'wet-streets': 2.1, 'harbour-decks': 1.6, later: 1.4, quality: 1.4 }, LITTLE = 1;
+const LOADING = 6.4, LOADED = 5.6; // a shared city
 const memory = (t) => MEMORY[t] ?? LITTLE;
 // Long tests that take --part=1/n: the parts run as tests of their own, and the test passes if every part does.
 const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, loading: 2, 'houses-drawn': 2 };
@@ -178,7 +178,7 @@ async function run({ test, part, parts }, city) {
   return result;
 }
 
-const results = [], again = [], room = freeMemory() - 0.5 || Infinity; // GB for the tests; Infinity: not known
+const results = [], again = [], room = freeMemory() - 1 || Infinity; // GB for the tests; Infinity: not known
 /** Runs these tests, `jobs` at a time, with at most `pages` shared cities open. */
 async function runAll(names, pages) {
   const queue = names.flatMap((test) => Array.from({ length: PARTS[test] ?? 1 }, (_, i) => ({ test, part: i + 1, parts: PARTS[test] ?? 1 })));
@@ -236,10 +236,7 @@ const t0 = Date.now();
 let least = freeMemory(); // the least that was free at any moment, in GB
 const watch = setInterval(() => { least = Math.min(least, freeMemory()); }, 1000);
 // One shared page is enough for the second half: only bike-share-docks uses it there.
-if (full) {
-  await runAll(tests.filter(inFirst), 2);
-  await runAll(tests.filter((t) => !inFirst(t)), 1);
-} else await runAll(tests, half === '2' ? 1 : 2);
+await runAll(tests, half === '2' ? 1 : 2);
 // If Linux killed a program for lack of memory while a test ran, its failure says nothing certain about the game: once more, with the machine to itself, and that counts.
 for (const next of again) results.push({ ...await run(next), again: true });
 clearInterval(watch);
