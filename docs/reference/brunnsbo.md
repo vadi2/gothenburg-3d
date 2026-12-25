@@ -12,7 +12,7 @@ Four floors, 1964, N E Eriksson and R Dahlberg for the city's housing company.
 - **Balconies in pairs**, white fronts between white uprights as high as the house, on a pale stretch of wall. One pair is 7.7 m wide, and the next begins 15 to 15.5 m on
   (measured on the aerial, north side of the yard at -60,-2400). They are on every long side towards the south, also in the yards, and on the outside to the west and east. Between them brick with one or two rows of windows.
 - North sides and the sides towards the yard in the east and west are brick with windows; entrances are recessed, with glazed doors of wood.
-- Chimneys of brick and one or two small vents for every flat. Patios with board fences on the outside to the east, hedges and low walls of natural stone.
+- Chimneys of brick, a row about every 10 m on both slopes, only a few by the ridge on the long block in the north-west; white vents by the ridge. Patios with board fences on the outside to the east, hedges and low walls of natural stone.
 - In the yards four small houses: tiled and hipped at 126,-2354 (white walls), 17,-2329 and -90,-2332; brick under a low grey roof at 123,-2331. A fifth, 15 by 9 m under new orange tiles, at -93,-2383 beside a playground, is not in the map: two footways of the map run through the place.
 - The garage at 88,-2228 is gone: marked parking places in the aerial of 2025. The one at 15,-2227 stands.
 
@@ -43,7 +43,7 @@ Nine floors like the slabs by the square, but **smooth pale panels**, off-white 
 
 ## The schools (x 60 to 210, z -2660 to -2480)
 - **The old school**: long low parts round a court, pale yellow brick, dark roofs that hardly slope. The slab at 162,-2557, 144 m long, and the part at 159,-2634 have one floor more. The courts are asphalt.
-- **The new school** (78,-2518): grey sheet roof with a low ridge, rows of solar panels on the south-west slope; a wing in the north-west with one white slope and one dark. The game has a flat roof there.
+- **The new school** (78,-2518): grey sheet roof with a low ridge, rows of solar panels on the south-west slope; a wing in the north-west with one white slope and one dark.
 - The pre-school (240,-2551): low, dark roof in several parts, a yard of sand in front.
 
 ## The works in the west (x -800 to -500) and by the river (x 1240 to 1560), z -2720 to -2560
@@ -51,11 +51,21 @@ Halls with flat or nearly flat grey roofs, three with a ridge (1480,-2668; 1551,
 
 ## By the river
 - At 1300,-2157 no hall but 13 stacks of site cabins, dark roofs over blue steel frames, two storeys high but for one, round three sides of a paved yard (aerial of 2025; the height is judged from the shadows).
+- The long office at 1249,-1983: white edges round flat grey roofs, 12.5 m high with a blue-grey storey set back on it in the north-west (its height is judged by the shadow), and three steps down to the river, 10.2, 7.1 and 3.6 m.
+- The works at 1161,-1906: a dark ridged hall in the middle, white wings in the north-west and south-east, lower dark parts in the south-west.
+- The recycling works: black flat roofs at 1068,-2080 and 1091,-2064, then grey ones in four heights to 1163,-2049. The depot at 1071,-1979 has a flat dark grey roof.
+- The timber yard (1202,-2527): a ridged hall 10 m high with a lower flat one along its north side, blue-grey sheet, and an open-fronted store south of it. The large shop (1042,-2464): six flat grey roofs with white walls between them, solar cells in the south.
+- **Their yards.** The recycling works stand on worn grey-brown paving with much dirt. Walls of concrete, about 4 m high, part it into bays of scrap: a curved one from 1007,-2178 to 1076,-2139, others in the west and the middle; red containers two high hold wood chips in the south-west. Open containers, mostly blue, some rusty, stand in rows of three to eight; small blue ones along the wall south of the hall. The timber yard and the large hall north of it (1245,-2588) have dark asphalt, packs of timber two deep along the western fence, and pale ones south of the open store.
+- The crane yard's three halls at 1437,-2540 have low ridges; solar cells cover the western one and the eastern slope of the third.
+  The walls of all of these are a guess, except the office's white ones, which show from above.
 - The three sheds at 1218,-2328, 1228,-2295 and 1265,-2326 are gone, a cleared site of gravel; marked parking places where the map has a hut at 1299,-1961.
 
 ## In the game
 Right since the first round: walls, roofs, balconies and ends of the blocks, slabs and point blocks, boards and dormers of the row houses.
 Since the second: the church with its belfry and the hall, `src/features/landmarks/brunnsbo.js`; the garage that is gone; the site cabins by the river; the estate, the schools and the works north of z -2545, which were plain boxes until then (`pipeline/beyond_edge.py north`, `pipeline/blocks/brunnsbo.py`); 35 houses on slopes, nearly all villas, whose wall on the uphill side stood too deep in the ground.
-**Guesses:** which of the brick blocks' outer sides to the west carry balconies (seen for one of them, -128,-2385); how far balconies stand out; the colour of the brick, read off photos in sunlight; how high the church (10.8 m), its wing and the prism on the hall (6.3 m over the roof) are, judged from photos and shadows; the backs of both; the walls of all the works, of the new school and of the pre-school; which way the garages open; the ends of the pale slabs beyond the one in the photo.
+Since the third: the new school's roof, the playgrounds and the school yard (`src/yards/brunnsbo-play.js`), the halls and offices by the river (`pipeline/blocks/brunnsbo_river.py`), and what stands in the yards by the river (`src/yards/brunnsbo-works.js`): how many containers and packs lie on each other and how high the scrap is, was guessed from shadows. Rows that met a lane, a wall or a heap of the game were moved by up to 7 m.
+Since the fourth: the square's bands, lawn and long seats (`src/yards/brunnsbo-square.js`; hedges and low walls there are the city's survey's); the three heights of 814,-2582 (`pipeline/blocks/brunnsbo.py`); the restaurant; the house by the playground at -93,-2383 and the school's shed at 37,-2489, which the map has not got (`pipeline/missing_houses.json`); two tables for table tennis; the two short rows at 540,-2484 and 532,-2462 with their wide dormers; doors that hung in the air or opened onto a shed; the yards between the pale towers (`src/yards/brunnsbo-towers.js`), two low houses there with planted roofs (one of them the map has not got); the house under green copper at 418,-2717 and the white hall at 1557,-2629, which the map has not got; the solar cells at 1400,-2643 and the asphalt round the works by the river.
+
+**Guesses:** which of the brick blocks' outer sides to the west carry balconies (seen for one of them, -128,-2385); how far balconies stand out; the colour of the brick, read off photos in sunlight; how high the church (10.8 m), its wing and the prism on the hall (6.3 m over the roof) are, judged from photos and shadows; the backs of both; the walls of all the works, of the new school and of the pre-school; which way the garages open; the ends of the pale slabs beyond the one in the photo; the walls of 814,-2582, of the hall at 1364,-2352, of the restaurant and of the two short rows; how high the restaurant, the house by the playground and the shed are.
 **Measured** in the city's height data: the eaves and the roofs of the estate, the old school's eight parts and the works (119 of 141 houses; for most of the rest, sheds and roofs on posts, the survey has nothing; three of those heights are judged by shadows).
-**Still different:** the row houses' porches, sheet on their chimneys, the wide dormer to the north-east (two small ones stand there); shops under the slab at 268,-2342; the restaurant; the house by the playground; patios.
+**Still different:** the row houses' porches, sheet on their chimneys, the wide dormer to the north-east (two small ones stand there); shops under the slab at 268,-2342; patios.

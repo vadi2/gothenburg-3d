@@ -48,4 +48,16 @@ BLOCKS = [
         (8.7, [6249,-18885,5838,-19077,5877,-19161,5887,-19175,6304,-19005]),  # the strip in the north: 607,1903 546 m2
         (10.2, [5902,-19197,6034,-19481,6448,-19289,6358,-19094,6340,-18988,6304,-19005,5887,-19175], [6034,-19259,6097,-19229,6142,-19326,6079,-19356], [6246,-19162,6290,-19254,6230,-19283,6186,-19191]),  # the low house round two courts: 617,1923 1373 m2
     ]),
+    # The hotel at Eklandagatan 51 to 53: the tower (82.8 m above the sea), a low wing (59.0 m) and a strip of 4 m along the street (48.5 m), roof edges of the base map; the strip's width is off the aerial photo of 2025. Each height counts from where extrude.js begins the walls (`base` there)
+    ((12360, -20012), 10, [
+        (32.5, [12190,-19896,12250,-19914,12232,-19973,12320,-20000,12478,-19485,12330,-19440]),  # the tower: 1232,1969 795 m2
+        (9.8, [12330,-19440,12478,-19485,12491,-19442,12443,-19427,12477,-19318,12360,-19282,12313,-19435], {"n": None}),  # the low wing to the north: 1241,1938 218 m2
+        (3.7, [12478,-19485,12320,-20000,12360,-20012,12531,-19454,12491,-19442], {"n": None}),  # the strip along Eklandagatan: 1243,1973 243 m2
+    ]),
+    # Volrat Thamsgatan 2, flats of 2019: two houses (49.7 m above the sea) with a lower link of glass and stairs between them (44.2 m), base map; each height counts from `base` in extrude.js. The map has one outline 3 m too far north
+    ((11461, -16385), 8, [
+        (6.7, [11328,-16466,11395,-16655,11508,-16615,11441,-16425]),  # the western house: 1142,1654 239 m2
+        (11.8, [11469,-16415,11526,-16578,11532,-16595,11559,-16585,11553,-16568,11640,-16537,11573,-16346,11459,-16387]),  # the eastern house: 1155,1647 236 m2
+        (2.9, [11441,-16425,11508,-16615,11532,-16595,11469,-16415]),  # the link: 1149,1652 55 m2
+    ]),
 ]
