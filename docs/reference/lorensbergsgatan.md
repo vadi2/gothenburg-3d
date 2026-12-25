@@ -49,7 +49,15 @@ T40, `src/buildings/districts/lorensbergsgatan.js`; the *Game* notes on this pag
 
 ## The blocks on both sides
 - **North, by Vasagatan and Södra Vägen (564,702):** office and flats of the 1970s in **red-orange brick in patterns** `#a57658`, 47.8 m on Södra Vägen, eaves 21 m, ridge 26.9 m (m): a high hipped
-  roof and many bays, some triangular, some square. South of it yellow brick of the 1930s. *Game*: white plaster with shops at the Vasagatan end.
+  roof and many bays, some triangular, some square. South of it yellow brick of the 1930s. *Game until December*: white plaster with shops at the Vasagatan end.
+  **Built since** (T40, `src/buildings/districts/sodra-vagen.js`), off the drawing on p. 29, the photos on p. 33, 35, 39 and 45 of the same report and the city's base map (roof edges, heights):
+  - *Red block*: seven floors under a hipped roof of brown-red sheet, wide windows towards Vasagatan, small ones and **four sharp-edged bays** (3.9 m wide, 2 m out, up past the eaves) in the southern half of Södra Vägen; a floor of narrow slots over
+    the shops. **Both corners are cut off on the two lowest floors**, with an arched window, and the floors above go out to a point over them. The yard is closed by a **part of two floors** (roof 7.7 m), which the map lacked.
+  - *Södra Vägen, yellow brick of the 1930s, 598,721*: six floors, eaves 20.9 m, 23 m wide; windows of three and of two panes, round marks under the eaves, a granite entrance with three columns. The map had its joint with the red block 2.3 m too far south-east.
+  - *The palace on the corner of Kristinelundsgatan, 616,743*: pale grey plaster, four tall floors, eaves 17.9 m, a bay of two floors on the cut corner.
+  - *Kristinelundsgatan and Lorensbergsgatan, 594,762*: red brick with pale stone round the windows over a ground floor all of stone, pale sheet roof; *574,743*: yellow plaster, dark sheet with many small dormers.
+  - **Guesses (a)**: the yard sides; how many windows the houses have on Lorensbergsgatan and Kristinelundsgatan; the front of the five-floor part at 565,727. **Left out**: the gate wall between the yellow house and the palace, which the
+    drawing has and the base map does not (it has a canopy there); the round lamp and signs.
 - **South, on Engelbrektsgatan (626,868):** seven floors. The corner of the 1960s is **curved**, pale grey, with ribbon windows; on Lorensbergsgatan a front of the 2010s with **zigzag glass bays**
   between bands of thin brown brick tiles and ribbed metal. *Game*: yellow brick with small windows.
 
