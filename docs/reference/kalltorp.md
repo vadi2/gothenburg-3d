@@ -122,6 +122,10 @@ Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of
 - **Villas with low annexes** (seven, x 3532 to 3886) and a garage with a room above its end (3508,-660): each part at its measured height.
 - **Measured**: outlines and eaves (base map); colours of the roofs of the annexes and of the station (photo of 2025). **Guesses**: walls, doors and windows of the annexes.
 
+`pipeline/blocks/kalltorp_wings.py`: what has two roofs in the photo of 2025 and one outline on the map.
+- **Four blocks by the tram line** (3769,-1585 to 3867,-1674): each with a wing across its end under newer orange tiles. Eaves are level on the base map. The wing at (3841,-1645) was being rebuilt in the photo: its tiles are a guess after the others.
+- **The shopping hall**: the northern hall is 9.4 m high, the southern 6.6 m (base map); the line between them follows the pale edge in the photo.
+
 ## Doors
 777 doors at house numbers and 7 more entrances, both from OpenStreetMap (`pipeline/entrances.py`). In Kålltorp a number at a wall is a door: of 118 entrances on the map 84 carry the number themselves, and where the photo of 2025 shows footpaths they lead there.
 - **By hand** (`BY_HAND` in `districts/entrances.js`): five villas whose door opened onto a shed, one at its steps and the gap in its fence (3463,-473), the long flats behind the school (3873,-534), where the paving meets the wall. Number 14B of Munkebäcksgatan is moved to the side of its bay, because a shed stands in front.

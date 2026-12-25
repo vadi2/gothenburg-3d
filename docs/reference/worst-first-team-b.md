@@ -25,7 +25,7 @@ Numbers such as 53-2 stay with their row.
 - **T53:** 53-23 to 53-32 · **T65:** 53-11, 65-1, 65-2, 65-5 to 65-8, 65-10, 65-11 · **T62:** 62-1 to 62-3, 62-5, 62-6, 53-20 · **T63:** 63-1 to 63-12
 - **T54:** 54-8, 54-16, 54-17, 54-20, 54-22 to 54-34 · **T64:** 64-2, 64-5 to 64-7, 64-9 to 64-14
 - **T55:** 55-14 to 55-20 · **T66:** 55-9, 66-1 to 66-5, 66-7, 66-8
-- **T56:** 56-23, 56-24, in 67-7 the villas from x 4500 east · **T67:** 56-7, 56-16, 56-20, 67-1 to 67-11 · **T68:** 68-3, 68-4, 68-11, 68-12, 68-15, 56-3, 56-21, 56-22; T67's are 68-1 and 68-6
+- **T56:** 56-23, 56-24, in 67-7 the villas from x 4500 east · **T67:** 56-7, 56-16, 56-20, 67-1 to 67-11 · **T68:** 68-4, 68-12, 56-3, 56-21, 56-22; T67's are 68-1 and 68-6
 - **T57:** 57-5, 57-14, 57-15, 57-17, 57-19 to 57-21 · **T69:** 69-1 to 69-7 · **T70:** 70-1 to 70-8; south of z 4480 and east of x -4000 the edge of 70-1 is T57's
 - **T72:** 72-1 to 72-17 · **T73:** 73-1 to 73-9, 73-12 to 73-14 · **T74:** 74-2 to 74-5
 
@@ -295,12 +295,9 @@ Compared in `12a0ba5d`, tile by tile. The villas and the square blocks are right
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
 | 68-1 | Flats with homes in the roof, T67: 3926,-1573 | Plain hipped tiles, at most a few roof windows. | Eight or nine large red dormers on the western slope, flat red ones on the eastern. (The four in Kålltorp have theirs.) | A seen | 3690,-1620, 30 m up, yaw 350 |
-| 68-3 | The ends by the tram line: 3778,-1587; 3801,-1615; 3826,-1643; 3848,-1668 | The roof runs on to the end, one hipped piece. | The eastern end of each is higher: newer orange tiles, a gable across, a roof terrace, walls that stick up between. 3826,-1643 was being rebuilt in the same way in April 2025. | A seen | 3740,-1540, 25 m up, yaw 20 |
 | 68-4 | The filling station, 3485,-1798 | Asphalt, empty. | About 35 white vans and a dozen cars parked along the edges. | A seen | 3480,-1740, 25 m up, yaw 350 |
 | 68-6 | Behind the school, 3905,-890 (T67) | Lawn. | A ball court of green artificial grass with white lines and a fence. On the asphalt yard painted games and a half round of grass with steps at 3920,-945. (The southern court, 3890,-855, is there.) | A seen | 3890,-830, 30 m up, yaw 0 |
-| 68-11 | The shopping hall, 3325,-1790 | One even dark roof over the whole hall, with one patch of plant. | Two roofs, the line between them slanting from 3292,-1799 to 3312,-1821: the northern dark grey with much plant along its south-west and east edges, the southern pale blue-grey. | A seen | from above |
 | 68-12 | The new estate, x 3470 to 3580, z -1640 to -1400 | Many roofs as red planks, also the hall at 3540,-1430; about five already olive-brown. Lawn between the houses, crossed by a pale path. | Sedum without joints: brown to green in A, rust-red in A21, so perhaps by season. The yards are planted beds, terraces and gravel with little lawn. The blue-grey sheet along the edges, the dormers and the path are right. | A and A21 seen | 3440,-1540, 25 m up, yaw 70; and from above |
-| 68-15 | The church, 3385,-1345, and its parish house, 3341,-1304 | Brown tiles, pale red on the church's lower parts, no edges of another colour. | Grey-brown roofs with a copper-green edge all round, on both houses; the church's lower parts reddish. | A and A21 seen | from above |
 
 ## T69: Grimmered north of z 3650
 
