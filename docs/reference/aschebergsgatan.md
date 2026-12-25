@@ -6,12 +6,13 @@ Sources in [photos.md](photos.md): [vasastaden-hus], the city's book on its heri
 show (o); the city's base map for eaves (m), its ground model for the feet of the walls. The rest is a guess (a). x, z in metres.
 
 The book on the whole block: about 1910, five to six floors, **smooth plaster**, soft corners, broken roofs. The eaves climb evenly with the street: towards Aschebergsgatan from 50 m above the sea in the
-north to 53 in the south, towards Molinsgatan level at 45 to 46 (m), so that the houses there get lower as the ground rises.
+north to 53 in the south (the white corner houses 49 and 55), towards Molinsgatan level at 45 to 46 (m), so that the houses there get lower as the ground rises. The game's
+zero lies about 2.2 m above the map's.
 
 ## Aschebergsgatan, from the north (o)
 | House | Wall | Roof |
 |---|---|---|
-| 270,1193 round the corner to 280,1219 and 295,1205 | **White**, curved bays | **Pale green copper**, a big round dome on the corner. The eaves of its north front are 4 m lower (m) |
+| 270,1193 round the corner to 280,1219 and 295,1205 | **White**, bays | **Pale green copper**, a big round dome on the corner. The eaves of its north front are 4 m lower (m) |
 | 286,1230 | Orange-beige | Pale blue sheet, a row of small dormers |
 | 295,1249 | Orange-beige, a dark bay | Red sheet |
 | 304,1270 | Pink-orange, a bay with a green top | Red sheet, four red dormers |
@@ -27,10 +28,10 @@ Roofs and yard walls (white and cream) from (o); the fronts do not show there, s
 | House | Roof |
 |---|---|
 | 317,1219 | Red sheet round the corner |
-| 329,1242 | Red, dark slate towards the street, two big bays |
+| 329,1242 | Red, dark slate towards the street; its two big round bays are in the outline |
 | 338,1260; 345,1277 | Orange-red; red |
 | 353,1292; 360,1308 | Grey-green; black, with a small white bay |
-| 369,1326; 378,1345 | Red towards the yard, brown tiles towards the street, the first with green pointed dormers |
+| 369,1326; 378,1345 | Red towards the yard, brown tiles towards the street, the first with green pointed dormers (flat-topped in the game) |
 | 387,1360; 377,1375 | Brown sheet; pinkish, only three floors |
 
 Number of floors, windows, shops and the exact places of the bays: (a). Yard walls towards Aschebergsgatan's houses: (a), plaster.
