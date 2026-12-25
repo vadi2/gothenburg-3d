@@ -60,8 +60,12 @@ const office = (x, z, top = '#5e635f') => [x, z, { style: MODERN, walls: ['#e4e5
 /** A row of garages: dark red boards, a flat dark roof, white doors to the south. */
 const garages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#6b2f2b'], roof: 'flat', felt: '#3f464b', cap: '#3f464b', gates: SOUTH }];
 
+/** Two short rows of four homes: one floor and an attic with a wide box dormer for each on both sides, by the aerial photo. The walls are a guess. */
+const PAIRS = { style: WOOD, walls: ['#b9b2a4'], brick: 0, roof: 'gabled', pitch: 0.7, eaves: 0.3, sheet: '#6e6d6a', footing: 1, villa: 1, boxes: { col: '#8a8984', every: 4.7, sill: 0.6 } };
+
 const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   yard(102, -2380), yard(-25, -2368), yard(-63, -2387, { stacks: undefined }), yard(-91, -2304), yard(15, -2303), yard(122, -2302), // Berättelsegatan
+  [-93.5, -2383.4, hut('#8b5a49', { tiles: 1, eaves: 0.4 })], // the house by the playground in the north-west; its height is a guess from its shadow
   [126, -2354, hut('#d8d2c4', { brick: 0 })], [17, -2329, hut('#8b5a49')], [-90, -2332, hut('#8b5a49')], [123, -2331, hut('#8b5a49', { roof: 'gabled', pitch: 0.15, sheet: '#76818a' })], // in their yards
   toothed(324, -2394, 318, -2432), toothed(268, -2342, 262, -2380),
   [364, -2483, { ...tower, pitch: 0.4, tip: RED, ...noDoors([-1, 0]), dress: { stacks: [{ to: [-1, 0], every: 8, w: 2.9, deep: 1.2 }, slabEnd] } }, 0, 0, SHEET, 9],
@@ -75,6 +79,7 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   // the new school: panels on its south-western slope, and a wing whose southern slope is white
   [78, -2518, { style: LAMELLA, walls: [BRICKS], brick: 1, plain: 1, tight: 1, stack: 0, roof: 'gabled', wings: 1, pitch: 0.14, sheet: '#7f8f9a', eaves: 0.3, soffit: WHITE, sheetBy: { col: '#e4e6e6', at: [[84.2, -2517.7], [60, -2527]] },
     cells: [{ at: [[65.9, -2533.8], [92.6, -2479.1], [98.9, -2482.2], [72, -2539.6]], rows: 8, cols: 5, fill: [0.92, 0.97] }, { at: [[52.9, -2528.1], [64.6, -2533.2], [65.9, -2540.5], [51, -2533.8]], rows: 6, cols: 2, fill: [0.6, 0.94] }] }],
+  [36.6, -2489.2, { style: PLAIN, plain: 1, walls: ['#6b5a4a'], roof: 'flat', cap: '#8d9092' }, 0, 0, '#b4b6b8'], // the shed in its yard
   [80, -2498, { style: LAMELLA, walls: [WHITE], brick: 0, plain: 1, tight: 1, roof: 'flat', felt: '#8b99a1', cap: WHITE, stack: 0, shut: 1 }],
   works(-766.5, -2633, '#c3c8c8'), works(-755, -2691, '#d6d8d5'), works(-703, -2594, '#d6d8d5'), works(-585, -2619.5, '#b9bdbc'), works(-533, -2632, '#8d9598'), works(-520, -2593, '#dcdedb'), works(-782.5, -2585, '#a7aeb0'),
   works(1245.5, -2588, '#7f8d96', { roof: 'gabled', pitch: 0.12, span: 45 }), works(1425, -2705, '#8a969d'), works(1479, -2709.5, '#a7aeb0'), works(1480, -2668, '#c3c8c8', { roof: 'gabled' }), works(1400, -2643, '#d6d8d5'), works(1459.5, -2629, '#9aa3a6'),
@@ -89,6 +94,12 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   // white wings on a dark works, and an office in white steps down to the river
   roofed(1149.2, -1925.3, PANEL, '#dcdcd6', LEVEL), roofed(1164.2, -1907.2, PANEL, '#59636a', LEVEL), roofed(1177.3, -1882.8, PANEL, '#dcdcd6'), roofed(1147.3, -1894.1, PANEL, '#59636a', { noPlant: 1 }), roofed(1179.2, -1898.2, PANEL, '#4a5258'),
   office(1273.8, -1952.3), office(1266.6, -1962.1), office(1260.4, -1970.5), office(1235, -1998), office(1238.9, -2003.8, '#7f97a5'),
+  // on Litteraturgatan's east side: four floors in the west, a low middle and a hall round a small green court. Heights are measured, walls are a guess
+  [791.9, -2587, { style: MODERN, walls: ['#8d6a58'], brick: 1, roof: 'flat', cap: DARK }, 0, 0, '#434c55', 4], [813.4, -2572.6, { style: MODERN, walls: ['#8d6a58'], brick: 1, roof: 'flat', cap: DARK, noPlant: 1 }, 0, 0, '#434c55'],
+  roofed(834.4, -2575.8, '#8d9aa1', '#434c55', { gates: [0.95, -0.3] }),
+  works(1363.5, -2352.4, '#a9b4ba', { gates: [0.92, -0.39], noPlant: 1 }),
+  [186, -2282, { style: LAMELLA, walls: ['#564a43'], brick: 0, plain: 1, roof: 'flat', cap: '#303336' }, 0, 0, '#3f4144'], // the restaurant: low and dark
+  [539.6, -2484.2, PAIRS], [532, -2461.7, PAIRS],
   garages(468, -2700), garages(463, -2649), garages(442, -2579),
 ]);
 
@@ -101,14 +112,18 @@ export const LOOKS = {
 /** The homes of the six rows on Romangatan: the narrow houses with their ridge along the row (`rx`) between these lines. */
 const rowHouse = (b) => { const [x, y] = b.r[0]; return b.rx && x > 2850 && x < 4860 && y > 21600 && y < 23700; };
 
+const FREE = 1.9; // m before the doors of a home where no shed or other house may stand
+const CRAMPED = [[734.9, -2222.2], [723.9, -2231.2]]; // a villa and its garage, a metre apart
+
 /** Solar cells on the halls of the crane yard, over whole slopes, and on the large one by the timber yard: x, z, fields in the frame of the house, see ../panels.js. */
-const PANELS = [[1415.8, -2543.5, '-21:21,-9.4:-0.4 -21:21,0.4:9.4'], [1460, -2537.4, '-20:20,-10.6:-0.4'], [1245.5, -2588, '-51:-44,-24.4:-14.6']];
+export const PANELS = [[1416, -2543, '-21:21,-9.4:-0.4 -21:21,0.4:9.4'], [1460, -2537, '-20:20,-10:-0.4'], [1245, -2588, '-51:-44,-24.4:-14.6']];
 
 export function settle(buildings) {
   let n = settleHouses(buildings, HOUSES, NAMED);
   for (const b of buildings) {
     const cells = b.look?.startsWith('brunnsbo') && houseAt(PANELS, b.r[0]);
     if (cells) b.solar = cells[2];
+    if (rowHouse(b) || houseAt(CRAMPED, b.r[0])) b.room = FREE;
     if (!b.look && rowHouse(b)) { b.look = 'brunnsboRow'; n++; }
   }
   return n;

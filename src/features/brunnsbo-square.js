@@ -1,10 +1,10 @@
-// What stands on the square in Brunnsbo: the kerb round its lawn, long seats, hedges (T72). Where: src/yards/brunnsbo-square.js; the paving is drawn by pitches.js.
+// What stands on the square in Brunnsbo: the kerb round its lawn, long seats, hedges; and two tables for table tennis at its school (T72). Where: src/yards/brunnsbo-square.js; the paving is drawn by pitches.js.
 import { BoxGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { HEDGES, LAWN, SEATS } from '../yards/brunnsbo-square.js';
+import { HEDGES, LAWN, SEATS, TABLES } from '../yards/brunnsbo-square.js';
 
 const KERB = 0.35, HIGH = 0.4, SEAT = 0.45; // m: wide and high; the height of a seat
-const STONE = new Color('#a8a39a').toArray(), PLANK = new Color('#7a6650').toArray();
+const STONE = new Color('#a8a39a').toArray(), PLANK = new Color('#7a6650').toArray(), GREEN = new Color('#2f7d5b').toArray(), WHITE = new Color('#d8dad8').toArray();
 
 export default {
   name: 'brunnsbo-square',
@@ -39,6 +39,13 @@ export default {
         for (const d of [0.4, l - 0.6]) bar(on(d), on(d + 0.2), 0.42, SEAT + 0.15, -0.2, STONE);
       });
       solid(a, b, 0.5);
+    }
+    for (const [a, b] of TABLES) {
+      const on = (d) => [a[0] + (b[0] - a[0]) * d, a[1] + (b[1] - a[1]) * d], n = [(b[1] - a[1]) / 2.7 * 0.8, (a[0] - b[0]) / 2.7 * 0.8], m = on(0.5); // n: from the middle to a side, and a little beyond
+      bar(a, b, 1.52, 0.06, 0.7, GREEN);
+      for (const d of [0.16, 0.72]) bar(on(d), on(d + 0.12), 1, 0.9, -0.2, STONE);
+      bar([m[0] - n[0], m[1] - n[1]], [m[0] + n[0], m[1] + n[1]], 0.02, 0.15, 0.76, WHITE); // the net, of sheet
+      solid(a, b, 1.52);
     }
     for (const [[ax, az], [bx, bz], wide, h] of HEDGES) {
       solid([ax, az], [bx, bz], wide * 0.8);

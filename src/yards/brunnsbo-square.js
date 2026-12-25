@@ -27,3 +27,5 @@ export const HEDGES = [
 ];
 /** Long seats of planks on concrete feet: from, to. One along the hedge, one along the lawn's northern kerb. */
 export const SEATS = [[[245, -2346.6], [245, -2332.2]], [[226.4, -2341.7], [237.8, -2341.7]]];
+/** Tables for table tennis in the yard of Brunnsboskolan: the middle of both short ends. */
+export const TABLES = [[[27.8, -2432], [30.2, -2433.2]], [[29.1, -2428.1], [31.5, -2429.3]]];
