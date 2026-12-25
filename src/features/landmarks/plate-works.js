@@ -188,7 +188,8 @@ function works(p, f, drop) {
     for (const i of range(n + 1)) post(f, P, Math.max(t0 + 0.3, Math.min(t1 - 0.3, t0 + i * k)), 0.6, 0, 12.9, belt ? TRIM : PLINTH, 0.18);
   };
   side(E, N + 0.4, SOUTH, true); side(alongZ(-85.2, -1), 36.2, SOUTH, false); side(alongZ(-78.7, -1), 12.2, 36.2, false);
-  side(alongX(SOUTH, 1), -85.2, FRONT[0], false, (x) => x > 6 && x < 14); // the footbridge from the yellow office ends there side(alongX(SOUTH, 1), FRONT[1], END, false);
+  side(alongX(SOUTH, 1), -85.2, FRONT[0], false, (x) => x > 6 && x < 14); // the footbridge from the yellow office ends there
+  side(alongX(SOUTH, 1), FRONT[1], END, false);
   for (const i of range(4)) slims(f, alongX(SOUTH, 1), FRONT[0] + 3.15 + i * 6.3);
   for (const e of edges(plan(FRONT))) if (e.n[1] !== -1) wall(f, e, foot, 9, PLASTER); p.block(FRONT[0] - 0.2, FRONT[1] + 0.2, 9, 9.2, SOUTH, FRONT[3] + 0.3, INK);
   for (const i of range(8)) for (const y of [1.2, 4.2, 7]) win(f, alongX(FRONT[3], 1), FRONT[0] + 1.6 + i * 3.15, y, 1.3, 1.3, 2, 1);
