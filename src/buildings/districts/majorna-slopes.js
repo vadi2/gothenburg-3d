@@ -6,7 +6,7 @@
 import { LAMELLA, LANDSHOVDING, STONE } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const JOINED = [8, 0.62, 4.4], RED = '#9c5f56', PINK = '#a8625a';
+const JOINED = [8, 0.62, 4.4], RED = '#9c5f56';
 const JORDKLOTET = { style: LANDSHOVDING, walls: ['#d6d5cc'], seed: 100, joined: [8, 0.7, 4.4] };
 const ESKULAPIUS = { style: LANDSHOVDING, walls: ['#ddd0b4'], seed: 205, dormers: 1, sheet: RED, cap: RED, joined: [8, 0.7, 4.4] };
 const SMUGGLAREN = { style: STONE, walls: ['#bba983', '#b4a07a', '#c0b08c'], brick: 1, seed: 91, roof: 'gabled', joined: JOINED };
@@ -23,10 +23,10 @@ export const LOOKS = {
   eskulapiusCorner: { ...ESKULAPIUS, towers: [[-2447.2, -1284, 2.1, 'swept', 0.4]] },
   hangmattanStep: HANGMATTAN,
   // Smugglaren, 1902 to 1910; its west side is younger, under dark sheet, with a low part in front.
-  smugglarenRed: { ...SMUGGLAREN, sheet: '#a8584e' },
+  smugglarenRed: { ...SMUGGLAREN, sheet: '#8a4f47' },
   smugglarenGreen: { ...SMUGGLAREN, sheet: '#a3c0b0' },
-  smugglarenOrange: { ...SMUGGLAREN, sheet: '#b8624c' },
-  smugglarenBrown: { ...SMUGGLAREN, sheet: '#94695f' },
+  smugglarenOrange: { ...SMUGGLAREN, sheet: '#97523f' },
+  smugglarenBrown: { ...SMUGGLAREN, sheet: '#86625a' },
   smugglarenWest: { style: LAMELLA, plain: 1, walls: ['#bba983'], brick: 1, roof: 'gabled', sheet: '#666d70' },
   smugglarenLow: { style: LAMELLA, plain: 1, walls: ['#bba983'], brick: 1, roof: 'flat', cap: '#d9dad6' },
   // Kabelgatan: three houses under orange tiles between four under grey sheet.
@@ -36,9 +36,9 @@ export const LOOKS = {
   // The corner of Slottsskogsgatan, on both streets.
   slottsskogRow: { style: LANDSHOVDING, walls: ['#e4d8b8', '#e0d6bf'], tiles: 1, roof: 'gabled', joined: JOINED },
   // Skogen, on Stigberget: 1881 and 1904; plaster of 1942 at the north-west; and along the south side flats of the 1980s.
-  skogen: { style: LANDSHOVDING, walls: ['#d6d0c0'], sheet: PINK, joined: JOINED },
+  skogen: { style: LANDSHOVDING, walls: ['#d6d0c0'], sheet: RED, joined: JOINED },
   skogen1942: { style: LAMELLA, plain: 1, walls: ['#d8d0bc'], tiles: 1, joined: JOINED },
-  skogen1980: { style: LAMELLA, walls: ['#dedad0'], tiles: 1, joined: JOINED },
+  skogen1980: { style: LAMELLA, walls: ['#dedad0'], tiles: 1, roof: 'gabled', joined: JOINED },
 };
 
 // Middle of each house on the map (x east, z south, metres).

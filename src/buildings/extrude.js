@@ -7,7 +7,7 @@ import {
   TIGHT, TIGHT_BAY, F_RAISED, GARAGE_DOORS, SHED_DOOR, DOOR_SHIFT, ENTRANCES, ROOF_GLASS, DORMER, DORMER_FRONT,
 } from './styles.js';
 import {
-  orient, clearOf, insetRing, insetFree, insetPlain, withoutJogs, signedArea, perimeter, inside, toSegment, NO_RINGS, NO_GATES, NO_CUTS, outsideCorner, clipToPlane,
+  orient, clearOf, insetRing, insetFree, insetPastBays, insetPlain, withoutJogs, signedArea, perimeter, inside, toSegment, NO_RINGS, NO_GATES, NO_CUTS, outsideCorner, clipToPlane,
   isConvex, orientedBox, longest,
 } from './shapes.js';
 import {
@@ -628,7 +628,10 @@ export const extruder = {
             for (let i = 0; i < n; i += 2) {
               const k = (i + 2) % n;
               const dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy) || 1;
-              t.setNormal((dy / L) * rise / sl, run / sl, (dx / L) * rise / sl);
+              if (roof.bays) { // each wall as far from the ridge as it is
+                const real = Math.max(0, ((r[i] + r[k] - s[i] - s[k]) * dy - (r[i + 1] + r[k + 1] - s[i + 1] - s[k + 1]) * dx) / L / 2), way = Math.hypot(real, rise);
+                t.setNormal((dy / L) * rise / way, real / way, (dx / L) * rise / way);
+              } else t.setNormal((dy / L) * rise / sl, run / sl, (dx / L) * rise / sl);
               if (yardSide) paintSlope((r[i] + r[k]) / 2, (r[i + 1] + r[k + 1]) / 2, dy, -dx);
               const along = (x, y) => ((x - x0) * dx + (y - y0n) * dy) / L; // from the same point as in slopeFace, so that tiles run on over the joint
               const u = [along(r[i], r[i + 1]), along(r[k], r[k + 1]), along(s[k], s[k + 1]), along(s[i], s[i + 1])];
@@ -1027,12 +1030,13 @@ export const extruder = {
 
     /** `joined`: the roof of one house in a block round a yard, as deep as [deepest, slope, least] says: slopes from the free walls up to a ridge that goes on over the next house. */
     function joinedRoof(outer, party, [deepest, slope, least = 3], h) {
-      for (let d = deepest; d > least; d -= 0.1) {
-        const top = insetFree(outer, d, party);
+      for (const bays of [0, 2.2]) for (let d = deepest; d > (bays ? Math.min(least, 3) : least); d -= 0.1) { // 2.2: past a bay or a stairwell in the wall, if it does not work with them
+        const top = bays ? insetPastBays(outer, d, party, bays) : insetFree(outer, d, party);
         if (!top || signedArea(top) <= 0) continue;
         // Two ridges that cross leave a ring that crosses itself; its triangles would lie over the yard.
         const tris = triangulate([top]), covered = tris.reduce((a, [p, q, r]) => a + Math.abs(signedArea([p, q, r].flatMap((i) => [top[i * 2], top[i * 2 + 1]]))), 0);
-        if (covered < signedArea(top) * 1.02 + 0.01) return { kind: 'inset', eaves: h, rise: d * slope, top: [top], tris, inset: d, joined: party };
+        if (bays && 2 * signedArea(top) / perimeter(top) > 2.5) continue; // a deck and no ridge
+        if (covered < signedArea(top) * 1.02 + 0.01) return { kind: 'inset', eaves: h, rise: d * slope, top: [top], tris, inset: d, joined: party, bays };
       }
       return null;
     }
