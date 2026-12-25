@@ -3,7 +3,7 @@
 // all of the brick house in the south but its outline, storeys and colour. See docs/reference/emilsborg.md. y = 0 is `sea` m above the sea.
 import { paint } from '../../core/landmark-kit.js';
 import { UNLIT } from './facade.js';
-import { CONCRETE, DARK, FELT, VENT, at, balcony, cells, edges, flat, from, pane, part, strip } from '../../landmarks/emilsborg-parts.js';
+import { CONCRETE, DARK, FELT, VENT, at, balcony, cells, edges, flat, from, pane, strip } from '../../landmarks/emilsborg-parts.js';
 
 const WHITE = paint('#dcdbd6', 'ochre'), PANEL = paint('#7d858a', 'enamel'), SLATS = paint('#575a5a', 'wood'), SHEET = paint('#98a5ac', 'enamel'), SMOKE = paint('#4c514f', 'enamel'), SOFFIT = paint('#8f7a62', 'wood');
 const RED = paint('#864641', 'enamel'), IVORY = paint('#cfcec6', 'enamel'), BRICK = paint('#7c5e53', 'brick'), STEEL = '#8b9193';
@@ -17,9 +17,9 @@ const GARDEN = [[1097.6, 2754.2], [1095, 2757.8], [1092.7, 2761.8], [1090.5, 276
 const MIDDLE = [1080, 2790], here = from(MIDDLE);
 const BENT = [...here(STREET), ...here([[1093, 2827.4], [1095.9, 2830.5]]), ...here(GARDEN).reverse()];
 const LOW = 8.4, TOP = 20.9, FLOOR = 2.85, SOFT = 7.6; // the white walls, a storey, the underside
-const CLOSED = [...here([[1071.9, 2790.5], [1072.6, 2799], [1075, 2808.9], [1078.6, 2817.6], [1083, 2825], [1087.6, 2831.2], [1093, 2826.3], [1095.9, 2829.4], [1100.5, 2824.8], [1097.5, 2821.6], [1092.2, 2813.9], [1087.7, 2802.9], [1085.5, 2790.5]])];
+const CLOSED = here([[1071.9, 2790.5], [1072.6, 2799], [1075, 2808.9], [1078.6, 2817.6], [1083, 2825], [1087.6, 2831.2], [1093, 2826.3], [1095.9, 2829.4], [1100.5, 2824.8], [1097.5, 2821.6], [1092.2, 2813.9], [1087.7, 2802.9], [1085.5, 2790.5]]);
 const PILLARS = here([[1084.6, 2748.2], [1094.9, 2756.4], [1077.7, 2759.6], [1090.4, 2764], [1073.1, 2775.4], [1086.7, 2775.2], [1072.1, 2785], [1085.3, 2784]]), PIER = here([[1078.5, 2766], [1079.3, 2764], [1084.8, 2766.2], [1084, 2768.2]]);
-const round = ([x, z], r = 0.5) => Array.from({ length: 8 }, (_, i) => [x + Math.cos((i * Math.PI) / 4) * r, z + Math.sin((i * Math.PI) / 4) * r]);
+const round = ([x, z]) => Array.from({ length: 8 }, (_, i) => [x + Math.cos((i * Math.PI) / 4) * 0.5, z + Math.sin((i * Math.PI) / 4) * 0.5]);
 
 function house78(p, f, drop) {
   const foot = -drop - 6;
@@ -27,12 +27,12 @@ function house78(p, f, drop) {
   p.prism(p.grow(BENT, -0.02), TOP - 0.3, TOP - 0.25, WHITE, FELT);
   let k = 0;
   edges(BENT).forEach((e, i) => {
-    const n = Math.max(1, Math.round(e.len / 2.35)), street = i < STREET.length - 1;
+    const n = Math.max(1, Math.round(e.len / 2.35));
     if (i === STREET.length - 1 || i === STREET.length || e.len < 2) return; // the two short walls in the south
     for (let j = 0; j < n; j++, k++) {
       const t = (e.len * (j + 0.5)) / n, w = [1.6, 1.6, 0.85, 0.85, 1.6][k % 5];
       // Bays of open balconies over the entrance
-      if (street && i === 9 && j === 1) { for (let s = 0; s < 4; s++) { f.window(...at(e, t), ...e.n, LOW + 0.45 + s * FLOOR, 2.2, 2.4, { frame: WHITE, fw: 0.05, out: 0.02, depth: 0.6, bars: [0, 0], glass: UNLIT }); balcony(p, f, e, t, LOW + 0.45 + s * FLOOR, 2.2, 0.12, CONCRETE, STEEL); } continue; }
+      if (i === 9 && j === 1) { for (let s = 0; s < 4; s++) { f.window(...at(e, t), ...e.n, LOW + 0.45 + s * FLOOR, 2.2, 2.4, { frame: WHITE, fw: 0.05, out: 0.02, depth: 0.6, bars: [0, 0], glass: UNLIT }); balcony(p, f, e, t, LOW + 0.45 + s * FLOOR, 2.2, 0.12, CONCRETE, STEEL); } continue; }
       // Two storeys at a time stand in one upright field, grey panels below each window
       for (const s of [0, 2]) {
         const y = LOW + 0.4 + s * FLOOR; f.block(...at(e, t), ...e.n, w + 0.12, y, y + 0.72, 0.02, PANEL); f.block(...at(e, t), ...e.n, w + 0.12, y + 2.5, y + FLOOR + 0.72, 0.02, PANEL);
@@ -92,8 +92,8 @@ function crescent(p, f, drop) {
   INNER.forEach((line, k) => {
     const inner = bow(line), outer = bow(OUTER[k]), ring = [...outer, ...[...inner].reverse()], y = k % 2 ? 17.6 : 16.3, W = edges(ring);
     W.forEach((e, i) => {
-      const long = i < outer.length - 1 || (i > outer.length - 1 && i < ring.length - 1), yard = i >= outer.length;
-      if (!long) { strip(f, e, 0, e.len, foot, y, RED); return; }
+      const end = i === outer.length - 1 || i === ring.length - 1, yard = i >= outer.length;
+      if (end) { strip(f, e, 0, e.len, foot, y, RED); return; }
       const n = Math.max(1, Math.round(e.len / 2.9)), bay = e.len / n;
       strip(f, e, 0, e.len, foot, 0.9, CONCRETE);
       for (let j = 0; j < n; j++) {
@@ -102,14 +102,14 @@ function crescent(p, f, drop) {
         for (let s = yard ? 0 : -3; s < 5; s++) {
           const sill = 1.7 + s * FLOOR + (s === 4 && k % 2 ? 0.35 : 0), tall = s < 3 ? 1.75 : 1.5;
           pane(p, f, e, t + bay * (narrow ? 0.36 : 0.5), sill, 1.35, tall, { frame: VENT });
-          if (narrow && yard && s >= 0) pane(p, f, e, t + bay * 0.82, sill, 0.45, tall, { frame: VENT });
+          if (narrow && yard) pane(p, f, e, t + bay * 0.82, sill, 0.45, tall, { frame: VENT });
         }
       }
     });
     flat(p, f, ring, y + 0.12);
     cells(f, inner, outer, ...CELLS_AT[k], y + 0.2);
     // The top of a stairwell on every joint towards the woods
-    if (k) { const [a, b] = [outer[0], outer[1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], q = (s, d) => [a[0] + u[0] * s - u[1] * d, a[1] + u[1] * s + u[0] * d]; p.prism([q(-2.4, 1), q(2.4, 1), q(2.4, 5), q(-2.4, 5)], 16, 18.8, DARK, FELT); }
+    if (k) { const [a, b] = outer, l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], q = (s, d) => [a[0] + u[0] * s - u[1] * d, a[1] + u[1] * s + u[0] * d]; p.prism([q(-2.4, 1), q(2.4, 1), q(2.4, 5), q(-2.4, 5)], 16, 18.8, DARK, FELT); }
   });
 }
 
@@ -132,7 +132,7 @@ function brickBow(p, f, drop) {
 }
 
 export default [
-  { name: 'Emilsborg, Gibraltargatan 78', at: [1080, 2790], origin: MIDDLE, heading: 0, sea: 50, open: true, unplanted: true, solids: [CLOSED, PIER, ...PILLARS.map((v) => round(v))], roofs: [{ ring: BENT, under: SOFT, top: 25.6 }], build: house78 },
+  { name: 'Emilsborg, Gibraltargatan 78', at: [1080, 2790], origin: MIDDLE, heading: 0, sea: 50, open: true, unplanted: true, solids: [CLOSED, PIER, ...PILLARS.map(round)], roofs: [{ ring: BENT, under: SOFT, top: 25.6 }], build: house78 },
   { name: 'Emilsborg, Gibraltargatan 84-92', at: [1140, 2858], origin: ARC, heading: 0, sea: 58.5, build: crescent },
   { name: 'Emilsborg, the brick house', at: [1100, 3026], origin: ORCHARD, heading: 0, sea: 63, build: brickBow },
 ];

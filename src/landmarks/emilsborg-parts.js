@@ -7,9 +7,6 @@ export const FELT = paint('#6c777c', 'roofing'), DARK = paint('#33383b', 'enamel
 /** Corners in the city's coordinates [x, z], seen from the site's origin. */
 export const from = ([x, z]) => (ring) => ring.map(([a, b]) => [a - x, b - z]);
 
-/** The stretch from t0 to t1 of a wall, as a wall of its own. */
-export const part = (e, t0, t1) => ({ ...e, a: at(e, t0), b: at(e, t1), len: t1 - t0 });
-
 /** Stretch of wall in one colour. */
 export function strip(f, e, t0, t1, y0, y1, hex, out = 0) {
   const [a, b] = [at(e, t0, out), at(e, t1, out)];
@@ -25,8 +22,8 @@ export function pane(p, f, e, t, y, w, h, o = {}) {
 }
 
 /** A flat roof with an edge of sheet. */
-export function flat(p, f, ring, y, { edge = DARK, over = 0.12, top = FELT, thick = 0.35 } = {}) {
-  p.prism(p.grow(ring, over), y - thick, y, edge, top);
+export function flat(p, f, ring, y, { edge = DARK, over = 0.12 } = {}) {
+  p.prism(p.grow(ring, over), y - 0.35, y, edge, FELT);
 }
 
 /** Solar cells on a flat roof, in the band between two parts of the way from one long side to the other. */
