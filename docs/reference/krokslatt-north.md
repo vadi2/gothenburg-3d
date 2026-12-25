@@ -15,3 +15,20 @@ Looks: `src/buildings/districts/krokslatt-north.js`. Cuts: `pipeline/blocks/krok
 
 **Guessed:** the walls (kept from [krokslatt.md](krokslatt.md); white for the four floors, whose long side is white in the photo), how high the glass and the boxes stand on the roofs, the height of the flat
 part behind the old works, and how steep the roofs are. The works have blue and white awnings on their windows; the game has none.
+
+## Flats and villas round Eklandagatan
+
+From the same two sources. Looks: `src/buildings/districts/krokslatt-north-homes.js`; colours, hips and dormers of 60 or so other roofs: `krokslatt-north-roofs.js`.
+
+| Place (x, z) | What the sources show |
+|---|---|
+| Slabs (1515, 1809), (1481, 1805) | low red-brown roofs with hips, both slopes nearly all solar panels, a pale ridge; the western one is four lengths, each a step to the side; two white lift houses on the other |
+| Patio (1487, 1763) | no roof but a paved deck at the end of the slab |
+| Twins (1399, 1964), (1408, 1995) | a grey ridge roof along the street with five white dormers, a second one behind it with three or four, a white terrace along its south side |
+| Low houses between the brick slabs (1468, 1904), (1442, 1959) | a low deck with a square court and a dark roof along its east side; a garden with paths on a deck |
+| The row down Eklandagatan (1322, 1467) to (1364, 1544) | tiles towards the street, red towards the garden, every house its own dormers |
+
+`pipeline/krokslatt-north-sheds.json` has 24 houses and sheds that the map lacks, with the roof edge from the base map less the ground of the city's height model: glass
+porches along the western slab, garages, bicycle stores, a house with a green roof at (1661, 1751), an annexe at (1796, 1883).
+
+**Guessed:** how steep these roofs are, how high dormers stand, and the roof colours of the sheds that lie in shadow in the photo.
