@@ -96,6 +96,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [torpa.md](torpa.md) | The ball-bearing works, the roundhouse and Sävenäs farm from above; walls of the works not known |
 | [garda.md](garda.md) | Brick from every decade, the yellow tenement on the east side, and which towers are still missing |
 | [bagaregarden.md](bagaregarden.md) | Landshövdingehus of 1914 to 1925, block by block: floors, walls and roofs, and what is still missing |
+| [strommensberg.md](strommensberg.md) | The hill north-east of Bagaregården: point houses and slabs of 1944 to 1958, colour, roof and balconies house by house |
+| [stampen.md](stampen.md) | Between Svingeln and Gullbergsån: Lilla Bält house by house, the offices of Stora Bält, Östra Realskolan, the brick homes on Norra Ågatan |
 | [gamlestaden.md](gamlestaden.md) | The tower on Gamlestads torg is there since #623; the textile mill and SKF's slab since #628 and #642 |
 | [slakthuset.md](slakthuset.md) | The old slaughterhouse: one-floor halls in mottled brick, a 23 m water tower and a 40 m chimney, house by house |
 | [shipyard-cranes.md](shipyard-cranes.md) | Four at Götaverken and the red gantry at Eriksberg; crane 24 went in May 2026 |
