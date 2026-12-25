@@ -1,4 +1,4 @@
-// Larger houses west of x -2600 that stand alone or in small groups and that the game drew in brick, or each house of a group in another material: offices by the
+// Larger houses west of about x -2600 that stand alone or in small groups and that the game drew with the wrong walls or the wrong roof: offices by the
 // docks, slabs in Lundby and Länsmansgården, rows in Bräcke, the quarter-round building in Lundby. Sources, and what is only assumed: docs/reference/west-odd-houses.md.
 import { LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
@@ -42,7 +42,7 @@ export const LOOKS = {
   clubDark: low(LIGHT, { cap: '#4f5a62', deck: ['#56636c'], fresh: 1 }),
   brickLow: house('#8a5a4a', { brick: 1, roof: 'gabled', pitch: 0.1, sheet: '#686b6b', span: 15, plain: 1, lights: 0, fresh: 1 }),
   copperVilla: house(WHITE, { roof: 'hipped', wings: 1, pitch: 0.6, sheet: '#8ec4b2', cap: '#8ec4b2', plain: 1, lights: 0, towers: [[-3033.8, 429.2, 3.4, 'hat', 2.8, 0]] }),
-  // Fields of panels and the glass roof lie where the photo of 2025 has them, 6.5 m further north: up there the photo leans that much.
+  // The photo of 2025 shows a roof this high 6.5 m too far south: the fields of panels and the glass roof have that taken off.
   quarterRound: { style: MODERN, walls: ['#a9b7bf'], seed: 140, roof: 'flat', cap: '#8f7a68', deck: ['#7f5a47'], planted: 1, noPlant: 1,
     pyramid: { at: [-2611.5, -1041.5], half: 10, rise: 1.6, way: [0.67, 0.74] },
     solar: { at: [[-2595.6, -1032.1, -2578.8, -1055.2, 9], [-2611.9, -1024.6, -2605, -1020.3, 5], [-2633, -1051.5, -2611.9, -1055.2, 6], [-2611.2, -1057.7, -2587.5, -1057.7, 7.5], [-2634.4, -1045.2, -2618, -1030, 2.5]] } },

@@ -44,7 +44,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `hues`: { cols, every }, a long front painted as several houses side by side, a new colour about every so many metres.
  * `iron`: 1 for stacks of iron balconies on a STONE house.
  * `joined`: [half the depth of the house at most, slope], a tiled roof that runs on over the houses next door, round the corners of a block.
- * `lights`: 1 for a row of roof windows on every slope, 0 for none, instead of by lot.
+ * `lights`: 1 for a row of roof windows on every slope with room for one, 0 for none, instead of by lot.
  * `loft`: metres of cellar above the ground, below the lowest windows but not at the door; two windows up in each gable, and the `pitch` holds as well.
  * `panels`: a stretch in another colour, { col, width }, at the bends of a long front to the west.
  * `penny`: the fronts of Pennygången, see districts/penny.js.
