@@ -13,6 +13,7 @@ import { MIRROR_GLSL, mirrorScene } from '../core/water-mirror.js';
 // Sheltered water, and painted pools. The rest is river, canal or stream.
 const SHALLOW = 0.8; // between that and 1 the shader mixes from pale to deep turquoise
 const STILL = new Set(['pond', 'lake', 'reservoir', 'water', 'reflecting_pool', 'swimming_pool']);
+const BLACK = 0.2; // g of a mirror pool with a black floor
 const LAMPS = 16, LAMP_REACH = 420; // street lamps mirrored at once, and how far away (m)
 
 export default {
@@ -31,7 +32,7 @@ export default {
       if (pool === 'river' || gardenPool(w)) continue; // garden-pools.js
       if (w.r) {
         triangulateRings(w.r, 0.05, pos);
-        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : 0, isLow(w) || pool ? 1 : 0);
+        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : w.c === 'reflecting_pool' ? BLACK : 0, isLow(w) || pool ? 1 : 0);
         ctx.addCollider(flatToXZArray(w.r[0]), 'water', w);
       } else if (w.l) {
         lines.push({ xz: flatToXZArray(w.l), width: 2, y: 0.05, color: flowing });
@@ -190,6 +191,7 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
           still *= smoothstep(0.0, 60.0, off);
         }
         diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(0.062, 0.072, 0.048), still), mix(vec3(0.18, 0.37, 0.36), vec3(0.07, 0.36, 0.42), smoothstep(0.85, 0.95, vColor.g)), step(0.5, vColor.g));
+        if (still > 0.9 && vColor.g > 0.1 && vColor.g < 0.3) diffuseColor.rgb *= 0.3; // BLACK
         diffuseColor.rgb *= 1.0 - 1.7 * still * (1.0 - still); // olive-black in the canals`)
       .replace('#include <normal_fragment_maps>', `
         vec2 wp = vWater.xz;
