@@ -2,13 +2,17 @@
 // Roofs, floors and the walls that face south were read by eye off the city's aerial photo of 2025; the walls of brick come from the city museum's book on the area, with an oblique photo of it;
 // the other walls are taken to be like them. docs/reference/suburbs.md
 import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
-import { FLATAS, LOOKS as BEYOND } from './beyond-hogsbo.js';
+import { LOOKS as BEYOND } from './beyond-hogsbo.js';
 import SURVEYED from './floors-south-of-the-hospital.js';
 import { houseAt, keepDecks, settleHouses } from './settle.js';
 
 const { southDark, southFlatas, southNew, southTower } = BEYOND;
 const flat = (walls, felt, more) => ({ style: LAMELLA, walls: [walls], roof: 'flat', felt, cap: '#6d767d', board: 0.3, plain: 1, ...more });
 const works = (walls, felt, more) => ({ style: INDUSTRY, walls: [walls], roof: 'flat', felt, cap: felt, ...more });
+/** The same without windows. */
+const blank = (walls, felt, more) => works(walls, felt, { plain: 1, blind: 1, gable: walls, ...more });
+/** A low house under tiles. */
+const tiled = (walls, felt, pitch) => ({ style: LAMELLA, walls: [walls], plain: 1, roof: 'gabled', pitch, felt, tiles: 1, eaves: 0.4 });
 /** An open parking deck as in parking-west.js, for the cars of ../../features/roof-cars.js. */
 const deck = (col) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: '#a9a79f', walls: ['#a9a79f'], roof: 'flat', cap: '#a9a79f', board: 1.1, deck: [col], noPlant: 1, paved: 1, street: 1 });
 const RED = '#8c4635', TILES = '#b0623e'; // the old hospital: its brick stands beside the new one in the architects' photo
@@ -19,7 +23,8 @@ const DALE = { ...southDark, walls: ['#bd7256'], balcony: { cols: ['#e0cfc2'], e
 /** A block of sheet on a roof, m: from its north-western corner to its south-eastern one. */
 const box = (x0, z0, x1, z1) => ({ at: [x0, z0, x1, z0, x1, z1, x0, z1], skin: 'orange', walls: 2 });
 
-const glassTent = (x0, z0, x1, z1) => ({ at: [x0, z0, x1, z0, x1, z1, x0, z1], skin: 'glass', walls: 0.8, rise: 2.5 });
+/** A pyramid of glass, given in the same way. */
+const glassTent = (...corners) => ({ ...box(...corners), skin: 'glass', walls: 0.8, rise: 2.5, hip: 0.5 });
 
 export const LOOKS = {
   // Three and four floors under low roofs, blue-grey or brown: Kaverös (1963 to 1966) in yellow brick by Lantmilsgatan and in red round the yards south of it, Flatås in red brick.
@@ -53,7 +58,7 @@ export const LOOKS = {
   daleShops: flat('#cfcbbf', '#5f6a71', { cap: '#b9c6bd' }),
   daleSportsHall: works('#a9694f', '#74797c', { cap: '#a35a44' }),
   // A big hall for football under a roof in low steps (the smaller one beside it is `daleWorksDark`); the walls are a guess.
-  daleArena: works('#7c868d', '#5b6873'), daleWaterTank: works('#a5a39b', '#55636a', { plain: 1, blind: 1, gable: '#a5a39b' }),
+  daleArena: works('#7c868d', '#5b6873'), daleWaterTank: blank('#a5a39b', '#55636a'),
   daleWorksDark: works('#8f9294', '#57626a'), daleWorksPale: works('#b9bab6', '#66717a'), daleWorksPlum: works('#8c3f3a', '#7a5f70'), daleWorksTiled: works('#b9a98c', '#b5714f'),
   daleWasteSouth: wasteShed([0, -1]), daleWasteWest: wasteShed([-1, 0]), daleWasteEast: wasteShed([1, 0]),
   southDeck: deck('#8f8d88'), southDeckPale: deck('#aeb0aa'),
@@ -61,17 +66,17 @@ export const LOOKS = {
   daleLongHouse: { ...southDark, walls: ['#dfc0b0'], brick: undefined, sheet: undefined, felt: '#b5623c', tiles: 1, pitch: 0.4, balcony: { cols: ['#e8e4dc'], every: 2, long: 1 } },
   // Three floors under brown-red tiles, and a home for the old in four wings; what their walls are of is a guess
   daleRust: { ...southDark, walls: ['#ddd2b8'], brick: undefined, sheet: undefined, felt: '#8a5544', tiles: 1, pitch: 0.35 },
-  daleCare: ward({ walls: ['#d8c9a8'], brick: undefined, soffit: undefined, pitch: 0.35, felt: '#8f4a3f', tiles: 1, eaves: 0.4 }),
+  daleCare: tiled('#d8c9a8', '#8f4a3f', 0.35),
   // Three houses of five floors with solar cells on blue-grey sheet
   daleNewSun: { ...southNew, walls: ['#cfcabd'], roof: 'gabled', pitch: 0.12, sheet: '#7f929d', fresh: 1, solar: { to: [-1, 0] }, balcony: { cols: ['#c9cccb'], every: 2 } },
   // Ruddalen: the hall over the skating rink of 400 m, the pale house beside it with changing rooms, and four low old houses in the wood
-  daleRinkHall: { ...works('#7d8a93', '#64727c'), roof: 'hipped', pitch: 0.2, span: 60, sheet: '#64727c', plain: 1, blind: 1, gable: '#7d8a93' },
+  daleRinkHall: blank('#7d8a93', '#64727c', { roof: 'hipped', pitch: 0.2, span: 60, sheet: '#64727c' }),
   daleRinkHouse: flat('#d9d6cb', '#cfcec4', { roof: 'hipped', pitch: 0.12, span: 40, sheet: '#cfcec4' }),
-  daleContainers: works('#c4c8c8', '#8d9294', { plain: 1, blind: 1, gable: '#c4c8c8' }),
-  daleWoodBlack: { style: LAMELLA, walls: ['#d8d2c2'], plain: 1, roof: 'gabled', pitch: 0.3, felt: '#3a4044', tiles: 1, eaves: 0.4 },
-  daleWoodBrown: { style: LAMELLA, walls: ['#d8d2c2'], plain: 1, roof: 'gabled', pitch: 0.3, felt: '#6e564a', tiles: 1, eaves: 0.4 },
-  daleWoodRed: { style: LAMELLA, walls: ['#d8d2c2'], plain: 1, roof: 'gabled', pitch: 0.3, felt: '#b06a4a', tiles: 1, eaves: 0.4 },
-  // Two offices joined by a glazed hall, under green sheet, each with a pyramid of glass
+  daleContainers: blank('#c4c8c8', '#8d9294'),
+  daleWoodBlack: tiled('#d8d2c2', '#3a4044', 0.3),
+  daleWoodBrown: tiled('#d8d2c2', '#6e564a', 0.3),
+  daleWoodRed: tiled('#d8d2c2', '#b06a4a', 0.3),
+  // Two offices joined by a glazed hall, in one outline, under flat green roofs, each with a pyramid of glass
   daleGreenOffice: flat('#b27a5e', '#7b917e', { brick: 1, cap: '#a35a44', works: [glassTent(-1628, 4884.5, -1617, 4896), glassTent(-1662, 4909.5, -1651, 4920.5)] }),
   daleOffice: flat('#cfd0cc', '#5f6c77', { seed: 255 }),
 };

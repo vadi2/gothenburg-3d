@@ -43,9 +43,6 @@ const head = ([x, z, turn, wide, deep]) => {
 const CURVE_HEADS = [[-2320.6, 4135.1, -25, 3.2, 2.4], [-2312.7, 4151.7, -25, 4, 4.4], [-2305.2, 4168, -23, 3.2, 2.4], [-2299.4, 4184.8, -17, 3.2, 2.4], [-2295.3, 4202, -9, 4, 4.4], [-2293.6, 4219.8, -3, 3.2, 2.4],
   [-2310.3, 4130.3, 155, 1.9, 1.7], [-2302.4, 4146.9, 155, 1.9, 1.7], [-2294.8, 4163.8, 157, 2.2, 1.7], [-2288.7, 4181.9, 163, 2.3, 1.7], [-2284.4, 4200.3, 171, 2.2, 1.7], [-2282.1, 4219, 177, 2.3, 1.7]].map(head);
 
-/** Flatås, 1962 to 1964: brick in shades of red with pale fields and balconies, under dark hipped roofs (the city museum's Moderna Göteborg, part 5, page 326). */
-export const FLATAS = '#9c6650';
-
 export const LOOKS = {
   southStepNorth: step(14.7, -2574, 4345), southStepMid: step(17.7, -2584, 4365), southStepSouth: step(20.5, -2593.5, 4383),
   // Grey felt, a glazed ridge along the south side, the stairs in a tower on the north side, balconies to the south.
@@ -75,11 +72,12 @@ export const LOOKS = {
   // The long curve along Axel Dahlströms gata, six floors under low sheet.
   // Along both eaves the heads of the stairs, dark boxes of sheet, larger on the west side. The stairwells below those stand a little out of the wall; that is not drawn.
   southCurve: slab('#ddd5bd', { roof: 'hipped', pitch: 0.12, tiles: undefined, sheet: '#6f625e', tower: CURVE_HEADS }),
-  // Yellow brick under low hipped roofs of dark sheet, balconies on both sides; four of them have two white floors more on top since the 2000s.
-  // The walls of these, and `southDark`'s, after an oblique photo in the city museum's book on the area: docs/reference/suburbs.md
+  // Yellow brick under low hipped roofs of dark sheet, balconies on both sides. `southRaised`: the four with two white floors more on top.
+  // The walls after an oblique photo in the city museum's book on the area: docs/reference/suburbs.md
   southDark: slab('#c0a678', { brick: 1, roof: 'hipped', pitch: 0.25, tiles: undefined, sheet: '#555c63', balcony: { cols: ['#d8d5ca'], every: 2 } }),
   southRaised: slab('#e6e4dc', { foot: [11.7, '#c0a678', 1], roof: 'hipped', pitch: 0.25, tiles: undefined, sheet: '#4d5a64', balcony: { cols: ['#e4e4e0'], every: 2 } }),
-  southFlatas: slab(FLATAS, { brick: 1, roof: 'hipped', pitch: 0.25, tiles: undefined, sheet: '#555c63', balcony: { cols: ['#dedcd4'], every: 2, long: 1 } }),
+  // Flatås, 1962 to 1964: brick in shades of red with pale fields and balconies, under dark hipped roofs (the city museum's Moderna Göteborg, part 5, page 326).
+  southFlatas: slab('#9c6650', { brick: 1, roof: 'hipped', pitch: 0.25, tiles: undefined, sheet: '#555c63', balcony: { cols: ['#dedcd4'], every: 2, long: 1 } }),
   southPoint: slab('#a8735f', { brick: 1, roof: 'hipped', pitch: 0.4, tiles: undefined, sheet: '#5b6166', hood: [2.2, 1.8, 1.6, '#5f666b'], balcony: { cols: ['#d8d5ca'], every: 2 } }),
   southTower: slab('#ddd5c2', { roof: 'flat', tiles: undefined, felt: '#3a4042', cap: '#4a5052', board: 0.3, balcony: { cols: ['#c9b9a0'], every: 2 } }),
   southNew: slab('#dfdbd0', { roof: 'flat', tiles: undefined, felt: '#59636c', cap: '#6d767d', board: 0.3 }),
