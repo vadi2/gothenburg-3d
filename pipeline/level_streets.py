@@ -65,8 +65,10 @@ COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlandersk
           (2002, -2880, 2070, -2800),  # the shops above Mölndalsvägen
           (1448, -2902, 1552, -2812),  # the hill by the parking deck on Glasmästaregatan
           (-1246, -3000, -1192, -2950),  # the crossing above Dag Hammarskjöldsleden, where Margretebergsgatan's bridge ends
-          (-3070, -4141, -2990, -4060)]  # the terraces of the atrium homes in Högsbohöjd
+          (-3070, -4141, -2990, -4060),  # the terraces of the atrium homes in Högsbohöjd
+          (480, -1912, 538, -1854)]  # the drive and the court between the houses of physics on Origovägen
 SOFT = 6.0        # m along which that ends
+FIRM = 40.0       # how much more a street there keeps to its measured height, which is ironed out elsewhere: a short drive over a crest would lose a metre
 DECKS = (2.0, 10.0)  # m from the edge of a bridge, likewise: riders pass below it, and its railings end on that ground
 BESIDE = (0.5, 5.0)  # m from the edge of a street: nearer than the first the street decides, beyond the second the rock
 YARD = 14.0       # m round a house where the ground gets its measured height too: the grid rounds off terraces and small hills
@@ -381,7 +383,7 @@ def beds(data, raw, ground, segments, places, free, ends, solid):
     tie = np.concatenate([same, touch, beside, np.stack([i, j], axis=1)[shared]])
     rows = np.arange(len(tie))
     link = sparse.csr_matrix((np.r_[np.ones(len(tie)), -np.ones(len(tie))], (np.tile(rows, 2), tie.T.ravel())), (len(tie), n))
-    hold = 1 + 1e4 * (1 - ask) ** 2  # a place that does not ask stays as it is
+    hold = 1 + 1e4 * (1 - ask) ** 2 + FIRM * courts(*P.T)  # a place that does not ask stays as it is
     even = sparse.diags(np.where(bike[triples[:, 1]], SMOOTH_PATH, SMOOTH))
     A = (sparse.diags(hold) + bend.T @ even @ bend + link.T @ sparse.diags(weight) @ link).tocsr()[fixed:]
     y, rest = y0.copy(), A[:, fixed:]
