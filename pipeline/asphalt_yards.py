@@ -1,15 +1,17 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T51, T54, T55, T56, T57).
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T39, T51, T54, T55, T56, T57);
+those of gravel go to public/data/landuse.json (T53).
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
 its own areas and the map's. Made a yard smaller? Run car_park_ground.py first.
 Without them the ground between houses and lanes there shows as lawn. Houses, lawns and wide streets are cut out, as car_park_ground.py does.
 """
 import json, pathlib, sys
-from shapely.geometry import Polygon
+from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from build_city import dm
+import pack
 from car_park_ground import GREEN, LEAST, STREETS, THIN, line, polygons, shape
 
 # x east, z south, in metres; the second ring and on are holes
@@ -40,6 +42,41 @@ YARDS = {
         (2872, 4400), (2858, 4350), (2844, 4300), (2840, 4250), (2828, 4200)], [(2912, 4243), (2950, 4232), (2953, 4250), (2955, 4300), (2935, 4303), (2915, 4290)]],
     "from that street to the hill": [[(2950, 4185), (2975, 4160), (2997, 4152), (3045, 4197), (3092, 4252), (3128, 4298), (3158, 4348), (3185, 4365), (3215, 4398), (3265, 4438), (3292, 4472), (3262, 4497), (3240, 4510),
         (3180, 4540), (3172, 4500), (3160, 4485), (3158, 4420), (3146, 4405), (3115, 4395), (3000, 4415), (2993, 4400), (2985, 4330), (2972, 4300), (2965, 4250), (2955, 4200)]],
+    # Mölndal's side of Krokslätt (T53): from the photo of 2021, the one of 2025 ends at the city limit
+    "school yard, Krokslätts Parkgata": [[(1647, 3346), (1660, 3345), (1672, 3349), (1688, 3354), (1686, 3367), (1683, 3370), (1683, 3377), (1705, 3377), (1705, 3381), (1685, 3382), (1681, 3385), (1678, 3398), (1674, 3410), (1671, 3410), (1674, 3402),
+        (1660, 3391), (1646, 3381), (1632, 3371), (1641, 3357), (1644, 3350)],
+        [(1659, 3363), (1662, 3362), (1665, 3364), (1665, 3367), (1662, 3368.5), (1659, 3367)], [(1653, 3359), (1656, 3356.5), (1658, 3359), (1655.5, 3362)], [(1660, 3355), (1665, 3355), (1667, 3357), (1665, 3359), (1661, 3358)],
+        [(1668, 3361), (1670.5, 3360), (1672.5, 3364), (1670, 3365.5)], [(1666, 3371), (1669, 3368.5), (1671, 3371), (1667.5, 3374)], [(1658, 3373), (1663, 3372.5), (1663, 3376), (1658, 3375.5)], [(1651.5, 3366), (1655, 3366), (1656, 3370), (1652, 3370.5)]],
+    "pre-school by the same school": [[(1624, 3389), (1632, 3375), (1636, 3377), (1638, 3382), (1641, 3387), (1650, 3391), (1655, 3396), (1648, 3406), (1644, 3409), (1630, 3403), (1630, 3396), (1622, 3392)],
+        [(1631, 3397), (1638, 3395), (1642, 3400), (1639, 3404), (1632, 3403)]],
+    "car park by the sports hall": [[(1703, 3473), (1714, 3476), (1721, 3479), (1714, 3501), (1695, 3493)]],
+    "bays before the slabs, west": [[(1334, 3354), (1339, 3357), (1331, 3377), (1323, 3395), (1312, 3419), (1304, 3436), (1299, 3434), (1306, 3418), (1316, 3396), (1326, 3373)]],
+    "bays before the long house": [[(1356, 3345), (1365, 3352), (1371, 3360), (1395, 3378), (1392, 3383), (1367, 3365), (1352, 3349)]],
+    "court between the slabs": [[(1418, 3422), (1421, 3426), (1412, 3452), (1400, 3448), (1404, 3436), (1411, 3424)]],
+    "bays along the slabs, middle": [[(1540, 3402), (1546, 3405), (1545, 3418), (1536, 3440), (1530, 3438), (1538, 3420)]],
+    "bays below the pre-school": [[(1616, 3420), (1651, 3435), (1649, 3439), (1614, 3425)]],
+    "bays by the school's annexe": [[(1591, 3406), (1605, 3412), (1602, 3417), (1589, 3411)]],
+    "yard behind the shop at the crossing": [[(742, 3862), (768, 3840), (777, 3851), (757, 3868), (752, 3874), (745, 3871)]],
+    # Krokslätt (T53)
+    "works yard by the motorway, Mölndalsvägen": [[(1781, 1604), (1800, 1604), (1805, 1612), (1808, 1625), (1811, 1645), (1814, 1660), (1819, 1690), (1821, 1710), (1823, 1730), (1823, 1735), (1800, 1741), (1786, 1744), (1779, 1731), (1788, 1729),
+        (1779, 1661), (1711, 1670), (1710, 1650), (1709, 1645), (1745, 1640), (1741, 1613), (1766, 1609), (1776, 1609)]],
+    "hollow of the long curved house": [[(1558, 2505), (1564, 2510), (1572, 2520), (1571, 2526), (1572, 2536), (1573, 2541), (1577, 2546), (1580, 2547), (1585, 2556), (1583, 2566), (1569, 2608), (1557, 2602), (1551, 2590), (1547, 2578),
+        (1540, 2578), (1540, 2555), (1547, 2554), (1550, 2546), (1558, 2531), (1556.5, 2519), (1558, 2514)]],
+    "behind the long curved house": [[(1596, 2531), (1600, 2537), (1607, 2538), (1606, 2549), (1609, 2560), (1602, 2572), (1602, 2581), (1597, 2597), (1590, 2606), (1586, 2611), (1580, 2613), (1580, 2607), (1590, 2578), (1598, 2567), (1599, 2553), (1594, 2541)]],
+    "car park below the wood, by the bend": [[(993, 2711), (997, 2709), (1008, 2706), (1016, 2703), (1028, 2698), (1035, 2699), (1037, 2702), (1038, 2716), (1040, 2737), (1036, 2741), (1039, 2759), (1046, 2763), (1049, 2771), (1047, 2776), (1044, 2783), (1040, 2788),
+        (1036, 2794), (1033, 2805), (1030, 2812), (1024, 2809), (1020, 2801), (1033, 2794), (1023, 2772), (1026, 2768), (1035, 2764), (1031, 2749), (1024, 2736), (1001, 2745), (1000, 2736), (995, 2722)]],
+    "triangle by the tram stop": [[(1737, 2191), (1742, 2191), (1746, 2194), (1752, 2203), (1756, 2212), (1760, 2219), (1767, 2229), (1766, 2234), (1758, 2239), (1748, 2239), (1747, 2234), (1742, 2229), (1738, 2221), (1735, 2208), (1734, 2199)]],
+    "between the orange blocks": [[(1733, 2425), (1739, 2432), (1745, 2434), (1747, 2424), (1751, 2424), (1753, 2434), (1756, 2450), (1762, 2470), (1767, 2482), (1770, 2490), (1762, 2497), (1760, 2487), (1758, 2486), (1750, 2489), (1748, 2486), (1741, 2450), (1736, 2433), (1720, 2432), (1720, 2428)]],
+    "south of the orange courtyard": [[(1766, 2482), (1784, 2478), (1786, 2475), (1789, 2470), (1796, 2479), (1797, 2481), (1815, 2477), (1814, 2474), (1829, 2470), (1831, 2474), (1845, 2470), (1846, 2473), (1825, 2482), (1800, 2489), (1780, 2493), (1770, 2492)]],
+    "lane behind the brown house": [[(1709, 2434), (1717, 2434), (1714, 2446), (1715, 2452), (1720, 2456), (1720, 2467), (1723, 2467), (1723, 2471), (1719, 2474), (1718, 2482), (1719, 2506), (1709, 2507), (1705, 2491), (1710, 2489), (1707, 2461), (1708, 2446)]],
+    "petrol station by Mölndalsvägen": [[(1898, 2532), (1912, 2530), (1915, 2546), (1918, 2560), (1939, 2553), (1937, 2540), (1941, 2533), (1944, 2541), (1947, 2560), (1950, 2575), (1945, 2583), (1938, 2588), (1920, 2594), (1920, 2583), (1916, 2576), (1913, 2564), (1908, 2550), (1902, 2542)]],
+    "car park of the row east of the allotments": [[(1874, 2558), (1891, 2555), (1890, 2563), (1889, 2574), (1893, 2586), (1898, 2600), (1901, 2608), (1890, 2612), (1886, 2606), (1883, 2598), (1880, 2583), (1878, 2572)]],
+    "beside the parking deck, Glasmästaregatan": [[(1544.3, 2882.6), (1576.6, 2890.6), (1569.4, 2919.6), (1537.2, 2911.6)]],
+    "parking courts between the slabs": [[(1470, 2752), (1488, 2752), (1498, 2749), (1503, 2745), (1509, 2742), (1520, 2743), (1520, 2748), (1511, 2748), (1512, 2752), (1519, 2759), (1521, 2764), (1532, 2767), (1529, 2770), (1518, 2777), (1532, 2778),
+        (1533, 2775), (1569, 2784), (1572, 2788), (1570, 2790), (1545, 2783), (1515, 2782), (1505, 2778), (1504, 2769), (1470, 2769)]],
+    "car park by the football pitch": [[(951, 2856), (976, 2844), (981, 2848), (990, 2856), (999, 2860), (1010, 2866), (1005, 2868), (994, 2866), (1000, 2881), (1005, 2893), (1013, 2912), (980, 2912), (972, 2900), (961, 2880)]],
+    "pre-school above the chapel": [[(1353, 2935), (1370, 2915), (1376, 2905), (1383, 2901), (1390, 2906), (1389, 2921), (1386, 2930), (1383, 2936), (1374, 2936), (1370, 2930), (1361, 2935), (1346, 2946), (1341, 2949), (1328, 2938), (1336, 2940), (1343, 2946)]],
+    "chapel forecourt": [[(1310, 2890), (1319, 2886), (1322, 2889), (1331, 2893), (1329, 2897), (1322, 2902), (1318, 2899), (1310, 2898)]],
     # T55. Round the three houses, less the planted middle
     "Böskolan": [[(2146, 397), (2154, 396), (2181, 363), (2218, 363), (2227, 361), (2253, 354), (2272, 364), (2267, 373), (2256, 380), (2246, 390), (2236, 407), (2226, 418), (2214, 438),
         (2224, 443), (2212, 460), (2205, 463), (2188, 465), (2182, 450), (2174, 429), (2172, 411)], [(2206, 392), (2218, 386), (2224, 393), (2215, 401), (2209, 404), (2217, 418), (2212, 426), (2208, 420), (2205, 404)]],
@@ -132,7 +169,26 @@ YARDS = {
     "preschool beside it": [[(-1953, 3930), (-1936, 3930), (-1936, 3958), (-1953, 3958)]],
     "drive to the parking deck on Riksdalersgatan": [[(-2544.9, 3879.5), (-2535, 3879.5), (-2538, 3890.5), (-2545.6, 3890.5)]],
     "way in to its lower level": [[(-2579, 3907.5), (-2569, 3908.2), (-2568.5, 3911), (-2558, 3912), (-2555, 3918), (-2567, 3917.5), (-2571, 3914), (-2579, 3913.5)]],
+    # Majorna (T39): the sports ground Majvallen, from the gate by the trams to its club house, and before the changing house
+    "Majvallen, entrance": [[(-1908.2, 1938), (-1900, 1943.2), (-1888, 1941), (-1887.5, 1947.9), (-1890.3, 1948.5), (-1893.5, 1953.9), (-1895.7, 1963.2), (-1896.4, 1977), (-1896.5, 1985), (-1891.9, 1996.5), (-1887.5, 2003.5), (-1892, 2006),
+        (-1902.8, 2003.4), (-1910.8, 2001.6), (-1910.2, 1994), (-1911, 1990), (-1914.3, 1980), (-1916.6, 1979), (-1916.4, 1974.7), (-1914.6, 1973.8), (-1911, 1964.3), (-1905.6, 1960.5), (-1907.4, 1948.5)]],
+    "Majvallen, before the club house": [[(-1925.5, 1989.5), (-1921.5, 1988.5), (-1914.6, 1994.8), (-1914, 1998.4), (-1910.8, 2001.6), (-1902.8, 2003.4), (-1901.5, 2008.5), (-1901.5, 2012.4), (-1924.4, 2002.1), (-1921, 1996)]],
+    "Majvallen, before the changing house": [[(-1755, 1917.7), (-1755, 1921), (-1746.6, 1928.4), (-1739.2, 1939.1), (-1734.6, 1950.2), (-1724.4, 1951), (-1727.9, 1932.7), (-1731.8, 1930.6), (-1735.5, 1924.7), (-1738.8, 1912.6), (-1741.8, 1912.2),
+        (-1739.9, 1921), (-1740.1, 1929.6)]],
 }
+# The same, for yards of gravel: they go to public/data/landuse.json
+GRAVEL = {
+    # Krokslätt (T53)
+    "school by the running track": [[(822, 2588), (828, 2593), (834, 2598), (858, 2582), (873, 2604), (862, 2612), (852, 2612), (844, 2616), (845, 2624), (838, 2634), (826, 2637), (816, 2634), (810, 2640), (808, 2647), (807, 2662), (788, 2660), (776, 2657), (774, 2647),
+        (760, 2650), (754, 2640), (757, 2634), (774, 2622), (800, 2605)],
+        [(810, 2616), (816, 2610), (826, 2609), (834, 2613), (840, 2621), (840, 2629), (833, 2634), (822, 2635), (814, 2630)], [(846, 2601), (850, 2597), (858, 2595), (863, 2599), (862, 2608), (855, 2611), (849, 2608)]],
+    "pre-school in the wood": [[(1557, 2799), (1580, 2799), (1580, 2789), (1587, 2789), (1597, 2790), (1597, 2799), (1587, 2799), (1587, 2796), (1582, 2799), (1581, 2809), (1600, 2811), (1608, 2812), (1608, 2822), (1604, 2829), (1590, 2824), (1580, 2822), (1580, 2816), (1573, 2813), (1567, 2817), (1562, 2816), (1559, 2811), (1556, 2807)]],
+    "bicycles by the climbing hall": [[(961, 2801), (971, 2820), (977, 2832), (978, 2838), (952, 2850), (950, 2848), (953, 2833)]],
+}
+
+
+# Houses whose outline the game takes away and builds a little farther on: the ground under the outline is asphalt too.
+MOVED = [(-1907.3, 1999.5)]  # Majvallen's store, src/features/landmarks/majvallen.js
 
 
 def outline(rings):
@@ -140,27 +196,39 @@ def outline(rings):
     return Polygon(outer, holes)
 
 
+def pieces(yards, cut):
+    """What is left of each yard without the houses, lawns and streets, as rings in decimetres."""
+    found = []
+    for name, yard in yards.items():
+        left = yard.difference(cut).buffer(-THIN, join_style="mitre").buffer(THIN, join_style="mitre").simplify(0.15)
+        parts = [p.normalize() for p in polygons(left) if p.area >= LEAST]
+        if not parts:
+            print(f"nothing left of: {name}", file=sys.stderr)
+        found += [[dm(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors)] for p in parts]
+    return found
+
+
 def main(out):
     out = pathlib.Path(out)
     read = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
-    yards = {name: outline(rings) for name, rings in YARDS.items()}
-    ours = unary_union(list(yards.values())).buffer(0.5)
-    near = lambda g: g.intersects(ours)
-    blocks = [shape(b["r"]) for b in read("buildings", "buildings") if b.get("c") != "roof"]
-    blocks += [shape(a["r"]) for a in read("landuse", "landuse") if a["c"] in GREEN]
-    blocks += [line(s).buffer(STREETS[s["c"]], cap_style="flat") for s in read("roads", "segments") if s["c"] in STREETS and not s.get("tu") and not s.get("br") and len(s["p"]) >= 4]
-    cut = unary_union([b for b in blocks if near(b)])
+    asphalt, gravel = ({name: outline(rings) for name, rings in yards.items()} for yards in (YARDS, GRAVEL))
+    ours, loose = (unary_union(list(yards.values())).buffer(0.5) for yards in (asphalt, gravel))
+    near = lambda shapes: unary_union([g for g in shapes if g.intersects(ours) or g.intersects(loose)])
+    houses = [shape(b["r"]) for b in read("buildings", "buildings") if b.get("c") != "roof"]
+    houses = [h for h in houses if not any(h.contains(Point(x, -z)) for x, z in MOVED)]
+    hard = near(houses + [line(s).buffer(STREETS[s["c"]], cap_style="flat") for s in read("roads", "segments") if s["c"] in STREETS and not s.get("tu") and not s.get("br") and len(s["p"]) >= 4])
+
+    layer = json.loads((out / "landuse.json").read_text(encoding="utf-8"))
+    kept = [a for a in layer["landuse"] if not (a["c"] == "gravel" and loose.contains(shape(a["r"])))]
+    beds = pieces(gravel, hard)
+    layer["landuse"] = kept + [{"r": r, "c": "gravel"} for r in beds]
+    pack.write_layer(out / "landuse.json", layer)
+
     kept = [a for a in read("car-parks", "areas") if shape(a).difference(ours).area > 2]  # not contains(): the outlines written here have small spikes
-    added = []
-    for name, yard in yards.items():
-        left = yard.difference(cut).buffer(-THIN, join_style="mitre").buffer(THIN, join_style="mitre").simplify(0.15)
-        pieces = [p.normalize() for p in polygons(left) if p.area >= LEAST]
-        if not pieces:
-            print(f"nothing left of: {name}", file=sys.stderr)
-        added += [[dm(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors)] for p in pieces]
+    added = pieces(asphalt, unary_union([hard, near([shape(a["r"]) for a in layer["landuse"] if a["c"] in GREEN])]))
     areas = sorted(kept + added)
     (out / "car-parks.json").write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in areas) + "\n]}\n", encoding="utf-8")
-    print(f"{len(added)} areas added, {len(areas)} in all")
+    print(f"{len(added)} areas of asphalt added, {len(areas)} in all; {len(beds)} of gravel")
 
 
 if __name__ == "__main__":
