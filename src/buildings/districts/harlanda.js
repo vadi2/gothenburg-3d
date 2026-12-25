@@ -18,7 +18,8 @@ export const LOOKS = {
   hrlRed: boards(['#8d4a3d']), hrlGreen: boards(['#d0d9c8']), hrlBlue: boards(['#c9d3da']),
   hrlFlatsYellow: boards(['#e0cc92', '#e3d3a0'], 0), hrlFlatsCream: flats(['#e8e0cb', '#e5dbc2', '#e9e7df'], { tiles: 1 }), hrlFlatsTin: flats(['#e8e0cb'], { tiles: 1, tin: '#8b979f' }),
   hrlSlab: flats(['#e6e3da', '#e2dfd4']),
-  hrlWorkshop: flats(['#e9cfae'], { villa: 1, pitch: 0.72 }), // by the south gate of the old prison, in the plaster of the prison; the painting on its gable is as steep (landmarks/wall-paintings.js)
+  hrlWorkshop: flats(['#e9cfae'], { villa: 1, pitch: 0.72, sheet: '#46525b', hipAt: [2989.7, 1025] }), // by the south gate of the old prison, in the plaster of the prison; its south end is hipped
+  hrlClub: flats(['#e6dfcb'], { pitch: 0.3, sheet: '#566470' }), // the long house beside the football ground
   // Danska vägen and the cemetery
   hrlHallEast: hall([0.89, 0.45]), hrlHallNorthEast: hall([0.72, 0.69]), hrlHallNorthWest: hall([-0.82, 0.57]),
   hrlGarage: { style: PLAIN, plain: 1, walls: ['#dcd6c8'], roof: 'gabled', felt: '#c8694a', gates: [-0.65, -0.76] },
@@ -82,15 +83,13 @@ const HOUSES = {
     [3049, -929], [3076, -940], [3103, -952], [3022, -917],
   ],
   hrlFlatsCream: [
-    [3252, -908], [3054, -862], [3069, -834], [3083, -808], [3099, -778], [3113, -751], [3132, -727], [3386, -737], [3167, -705],
+    [3054, -862], [3069, -834], [3083, -808], [3099, -778], [3113, -751], [3132, -727], [3386, -737], [3167, -705],
     [3218, -692], [3254, -700], [3293, -704], [3333, -705], [3372, -707], [3183, -679], [3334, -671],
   ],
   hrlSlab: [
     [3308, -616], [3347, -638], [3270, -595],
   ],
-  hrlWorkshop: [
-    [2988, -1038],
-  ],
+  hrlWorkshop: [[2988, -1038]], hrlClub: [[3032, -985]],
   // The works yard: halls of two roofs side by side, cut in pipeline/blocks/ostra_kyrkogarden.py; then the garage, the kiosk, the house Pärlan and the offices
   hrlHallEast: [[2289.9, -835.4], [2286.5, -842.1], [2300.0, -811.4], [2296.1, -817.1]], hrlHallNorthEast: [[2318.2, -792.3], [2312.5, -797.4]], hrlHallNorthWest: [[2347.3, -810.0], [2342.8, -804.0]],
   hrlGarage: [[2336.5, -784]], hrlKiosk: [[2324.3, -772.1]], hrlParlan: [[2258.9, -898.4]], hrlOffices: [[2417.8, -779.5]],
@@ -98,7 +97,7 @@ const HOUSES = {
 // These also have a height, a colour of the roof or a number of floors: the fields of ./settle.js.
 const MORE = [
   ...LONG_ROWS,
-  [3213, -900, 'hrlFlatsCream', 0, 0, '#cf9468'], // four houses in a row, brown tiles only on the first
+  [3213, -900, 'hrlFlatsCream', 0, 0, '#cf9468'], [3252, -908, 'hrlFlatsCream', 0, 0, '#ad9086'], // round a corner; some stairs have other tiles: harlanda-tops.js
   [3129, -1172, 'hrlFlatsTin', 0, 0, '#e0a878'], // the map's colour mixes its orange tiles with the grey sheet of its dormers
 ];
 

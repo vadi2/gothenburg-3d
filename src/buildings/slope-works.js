@@ -5,8 +5,9 @@
 //   'terrace'  cut into the roof: a floor, a glazed wall behind it; `over`: length of the dormer that begins at that wall, under sheet in the colour `col`
 //   'pane'     roof window, or in the colour `col` a sheet or gangway that lies on the roof
 //   'solar'    field of solar panels, each about 1 by 1.7 m
+//   'tiles'    the tiles have the colour `col` inside `at`, there the corners of one convex outline, which may reach past the roof; the colour is drawn as it is, so darker than on a sunlit photo
 //   'stack'    chimney of brick, or rendered in the colour `col`; `up`: metres above the roof, 1 without it
-import { DORMER, DORMER_FRONT, F_BRICK, F_RAISED, LAMELLA, PLAIN, ROOF_FLAT, ROOF_METAL } from './styles.js';
+import { DORMER, DORMER_FRONT, F_BRICK, F_RAISED, LAMELLA, PLAIN, ROOF_FLAT, ROOF_METAL, ROOF_TILE } from './styles.js';
 
 const GLASS = '#26323c', DECK = '#6d675f', RENDER = '#dcd8cf', BRICK = '#8d5a49', CELLS = '#27313d';
 const [PANE_W, PANE_H] = DORMER;
@@ -14,8 +15,9 @@ const SMOOTH = LAMELLA | (15 << 4); // a closed piece of rendered wall; PLAIN wo
 
 /** Draws `tops` on the roof whose triangles begin at `from` in the buffer `t`; `col`: a colour to work with. */
 export function slopeWorks(t, from, tops, col, seed) {
+  for (const o of tops) if (o.kind === 'tiles') retile(t, from, o.at, col.set(o.col));
   // All places are looked up on the whole roof, before the first terrace is cut out of it.
-  const found = tops.flatMap((o) => o.at.flatMap((x, i) => i % 2 ? [] : { ...o, x, z: o.at[i + 1], s: slopeAt(t, from, x, o.at[i + 1]) }));
+  const found = tops.filter((o) => o.kind !== 'tiles').flatMap((o) => o.at.flatMap((x, i) => i % 2 ? [] : { ...o, x, z: o.at[i + 1], s: slopeAt(t, from, x, o.at[i + 1]) }));
   for (const o of found) if (!o.s) console.warn(`no roof under the ${o.kind} at ${o.x}, ${o.z}`);
   const works = found.filter((o) => o.s);
   for (const o of works) for (let k = 0; (o.kind === 'terrace' || o.kind === 'box') && k < 6; k++) { // past the eaves, or a terrace's floor would show under them: a little up the slope
@@ -183,24 +185,45 @@ function stack(t, s, w, d, up, col, brick, seed) {
   face(t, s, c.map(([u, v]) => [u, v, top(v)]), [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], 1, 1);
 }
 
-/** Takes the rectangle w by d round the middle of `s` out of the roof's triangles: each one that it touches is replaced by what is left of it. */
+/** Takes the rectangle w by d round the middle of `s` out of the roof's triangles. */
 function cut(t, from, s, w, d) {
-  const until = t.ni;
   const inside = (i, side) => { // metres that corner i lies within one of the four sides
     const x = t.pos[i * 3] - s.x, z = t.pos[i * 3 + 2] - s.z, u = x * s.along[0] + z * s.along[1], v = x * s.up[0] + z * s.up[1];
     return [w / 2 - u, w / 2 + u, d / 2 - v, d / 2 + v][side];
   };
+  carve(t, from, 4, inside);
+}
+
+/** Gives the tiles inside the convex outline `at` the colour `paint`. */
+function retile(t, from, at, paint) {
+  const corners = at.length / 2, turn = Math.sign(at.reduce((sum, v, i) => sum + (i % 2 ? -v * at[(i + 1) % at.length] : v * at[(i + 3) % at.length]), 0));
+  const inside = (i, side) => {
+    const [ax, az, bx, bz] = [0, 1, 2, 3].map((k) => at[(side * 2 + k) % at.length]);
+    return turn * ((bx - ax) * (t.pos[i * 3 + 2] - az) - (bz - az) * (t.pos[i * 3] - ax));
+  };
+  t.setColor(paint);
+  carve(t, from, corners, inside, (i) => (t.fac[i] & 255) === ROOF_TILE, (left) => {
+    const own = left.map((i) => { const m = between(t, i, i, 0); t.col[m] = t.c; return m; });
+    for (let k = 2; k < own.length; k++) t.tri(own[0], own[k - 1], own[k]);
+  });
+}
+
+/** Cuts an area with `sides` sides out of the roof's triangles: each one that it touches is replaced by what is left of it, and `take` gets the corners of the piece inside. `inside(i, side)`: is corner i within that side, then above 0. */
+function carve(t, from, sides, inside, wanted = () => true, take = () => {}) {
+  const until = t.ni;
   for (let i = from; i < until; i += 3) {
+    if (!wanted(t.idx[i])) continue;
     let left = [t.idx[i], t.idx[i + 1], t.idx[i + 2]];
     const pieces = [];
-    for (let side = 0; side < 4 && left.length > 2; side++) {
+    for (let side = 0; side < sides && left.length > 2; side++) {
       const parts = split(t, left, (k) => inside(k, side));
       if (parts.out.length > 2) pieces.push(parts.out);
       left = parts.in;
     }
-    if (left.length < 3) continue; // it does not reach into the rectangle
+    if (left.length < 3) continue; // it does not reach into the area
     t.idx[i + 1] = t.idx[i + 2] = t.idx[i]; // nothing to see any more
     for (const p of pieces) for (let k = 2; k < p.length; k++) t.tri(p[0], p[k - 1], p[k]);
+    take(left);
   }
 }
 

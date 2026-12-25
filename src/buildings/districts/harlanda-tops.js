@@ -1,4 +1,4 @@
-// What stands on the roofs of Härlanda's flats, house by house: dormers under sheet, chimneys, roof windows, solar panels.
+// What stands on the roofs of Härlanda's flats and of two houses by the old prison, house by house: dormers under sheet, chimneys, roof windows, solar panels, tiles of another colour.
 // Read by eye off the city's aerial photo of 2025: places to about half a metre. Heights are guesses: a photo from above does not show them.
 // Each row: middle of the house, then its rows for ../slope-works.js.
 const RED = '#8a4c42', TILE = '#8f6a60', PALE = '#c4c1b8', GREY = '#5c5a58', SAND = '#b89c80';
@@ -24,17 +24,27 @@ export const TOPS = [
   [3130, -963, [
     { kind: 'box', w: 2.9, d: 2.7, col: RED, at: [3127.0, -960.8, 3127.0, -965.7, 3132.2, -960.8, 3132.2, -965.7] },
   ]],
-  [3213, -900, [
+  [3213, -900, [ // orange in the middle, brown to the north, sand-coloured in the south
+    { kind: 'tiles', col: '#6d5a54', at: [3190, -902, 3190, -930, 3219, -917.2] },
+    { kind: 'tiles', col: '#917759', at: [3209.5, -887.1, 3222.5, -894.8, 3240, -905, 3240, -870, 3205, -870] },
     { kind: 'box', w: 1.7, d: 2.2, col: RED, at: [3206.2, -912.6, 3209.5, -906.6, 3211.9, -902.4, 3215.9, -894.9, 3201.4, -908.8, 3210.5, -892.1] },
     { kind: 'stack', w: 1.2, d: 1.2, at: [3215.7, -889.6, 3222.4, -887.8] },
     { kind: 'stack', w: 1.1, d: 1.1, col: PALE, at: [3205.2, -908.0] },
     { kind: 'pane', w: 1, d: 1.3, at: [3206.5, -902.5, 3207.9, -899.8, 3214.9, -885.3, 3215.3, -884.1] },
   ]],
-  [3252, -908, [
+  [3252, -908, [ // the second stair from the north is orange
+    { kind: 'tiles', col: '#965f40', at: [3245, -923.7, 3265, -923.7, 3265, -913.6, 3245, -913.6] },
     { kind: 'box', w: 1.7, d: 2.2, col: RED, at: [3259.4, -923.1, 3259.5, -915.6, 3253.5, -923.1, 3253.4, -915.8] },
     { kind: 'box', w: 1.7, d: 2.2, col: TILE, at: [3259.5, -905.3, 3259.4, -898.8, 3253.4, -908.6, 3253.3, -901.4, 3244.1, -891.4] },
     { kind: 'stack', w: 1.2, d: 1.2, col: GREY, at: [3256.3, -921.6, 3256.4, -901.1] },
     { kind: 'pane', w: 1, d: 1.3, at: [3259.3, -913.8, 3259.0, -902.7, 3256.7, -890.6] },
+  ]],
+  [2988, -1038, [ // the house by the prison's south gate
+    { kind: 'pane', w: 1, d: 1.1, at: [2983.1, -1042.2, 2984.8, -1037.9, 2985.8, -1035.6, 2986.6, -1033.4, 2987.4, -1031.0, 2989.1, -1044.6, 2990.3, -1041.3, 2991.5, -1038.1, 2992.4, -1035.8, 2993.5, -1033.5] },
+    { kind: 'stack', w: 0.9, d: 0.9, col: PALE, at: [2984.3, -1048.4, 2990.2, -1033.3] },
+  ]],
+  [3032, -985, [ // the clubhouse
+    { kind: 'pane', w: 1.4, d: 1.4, at: [3038.2, -962.2] },
   ]],
   [3155, -1144, [
     { kind: 'stack', w: 0.9, d: 0.9, col: PALE, at: [3150.5, -1142.6, 3159.3, -1146.6, 3165.9, -1149.7] },
