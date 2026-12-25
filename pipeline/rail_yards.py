@@ -17,7 +17,7 @@ from shapely.ops import substring
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
-from building_sites import SAYS_NOTHING, kinds, patch, traced
+from building_sites import SAYS_NOTHING, SITES, districts, kinds, patch, team_b, traced
 from inner_yards import CELL, PAVEMENT, WALKS, WIDE, in_place, ring, shape
 from level_streets import heights
 
@@ -56,6 +56,7 @@ def main(raw, data):
     wrong = lambda o: o["c"] == "asphalt" and o.get("yard") == 1 and (g := shape(o)).intersection(free).area > 0.9 * g.area
     kept = [o for o in kept if not wrong(o)]  # inner_yards.py took the stone right between tracks for asphalt
     cut += [g.buffer(0.3) for o in kept if o["c"] not in SAYS and near(g := shape(o))]
+    cut += [shapely.union_all([shape(o) for o in kept if o["c"] in SITES]).intersection(team_b(districts()))]  # Team B's building sites are Team B's
     cut += [g.buffer(1) for w in load("water")["water"] if w.get("r") and near(g := shape(w))]
     cut += [g.buffer(0.3) for a in load("car-parks")["areas"] if near(g := shape({"r": a}))]
     for s in segments:

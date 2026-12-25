@@ -131,6 +131,7 @@ function plan({ segments, shore, ground }) {
   }
   levelAgain(decks, fixed);
   for (const d of decks) if (d.land && d.rail) comeDown(d.pts);
+  meetAgain(decks);
 
   const { grid, deckAt } = indexDecks(decks);
   levelPaths(decks, deckAt);
@@ -518,6 +519,15 @@ function carryOn(decks, end) {
         if (y <= p.base + lift && !p.wet) break;
       }
     }
+  }
+}
+
+/** A railway on land whose end lies on a track that carryOn() raised since goes up with it: all of the step at that end, nothing at the other. */
+function meetAgain(decks) {
+  const over = decks.filter((d) => d.raised);
+  for (const { land, rail, s, pts } of decks) if (land && rail && s.c !== 'tram') for (const end of [pts[0], pts[pts.length - 1]]) {
+    const on = over.flatMap((d) => d.pts).find((p) => Math.hypot(p.x - end.x, p.z - end.z) < 0.1), step = on ? on.y - end.y : 0, long = pts[pts.length - 1].s;
+    if (step > 0.1) for (const p of pts) { const up = step * (1 - Math.abs(p.s - end.s) / long); p.h += up; p.y += up; p.up = p.h > 0.05; }
   }
 }
 

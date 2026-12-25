@@ -45,10 +45,21 @@ function joints(others) {
   }
   return { most, n, detail: `${most.toFixed(3)} m at ${at}, ${n} places` };
 }
+/** The same where a railway on land ends in the middle or at the end of another railway's deck: a switch. */
+function switches() {
+  let most = 0, at = '', n = 0;
+  for (const d of railways) for (const p of [d.pts[0], d.pts.at(-1)]) for (const o of decks) if (o !== d && o.rail && o.s.c !== 'tram') for (const q of o.pts) {
+    if (Math.hypot(p.x - q.x, p.z - q.z) > 0.1 || (!p.up && !q.up)) continue;
+    n++;
+    if (Math.abs(p.y - q.y) > most) { most = Math.abs(p.y - q.y); at = `${Math.round(p.x)}, ${Math.round(p.z)}`; }
+  }
+  return { most, n, detail: `${most.toFixed(2)} m at ${at}, ${n} places` };
+}
 for (const [name, limit, { most, n, detail }] of [
   ['tram decks that cross or part are level', 0.2, worst(trams, 3, 1.2)],
   ['tram decks are level with the railway beside them', 0.2, worst(railways, 6, 1.2)],
   ['tram decks that go on into each other meet', 0.01, joints(trams)],
-  ['tram decks meet the bridges over water', 0.15, joints(decks.filter((d) => !d.land && d.rail))]
+  ['tram decks meet the bridges over water', 0.15, joints(decks.filter((d) => !d.land && d.rail))],
+  ['railway decks that part at a switch are level', 0.2, switches()]
 ]) check(name, n > 0 && most < limit, `at most ${limit} m: ${detail}`);
 process.exitCode = failed ? 1 : 0;

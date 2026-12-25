@@ -17,6 +17,7 @@ const RAIL_W = 3.2;              // deck width of one track
 const STAIRS = 3;                       // steps climb this much faster,
 const STEEP = 0.62;                     // and up to this steep to reach the ground at their foot
 const JOINT = 0.6;                      // m above the ground from which a path that joins a bridge gets a ramp
+const SWITCH = 150, BESIDE = 5.5;         // m along the rails from a switch on a bridge over water, and from that bridge's track, within which another track on a bridge is as high
 const UNDER = 3;                        // m under a road bridge from which a path that carries straight on passes below it
 const RIM = 0.9, GAP = 4.5;             // m a deck reaches beyond its street, and to a neighbour that it closes up with
 const ROUTE = 250;                      // m from which a "bridge" that meets streets on the way is a walking route, not a bridge
@@ -580,11 +581,24 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     accept(c);
     any = true;
   }
-  // A railway that branches off a bridge over water comes down from there.
-  if (rails && !ride) for (const [s, { at }] of paths) if (s.c !== 'tram') for (const n of [at[0], at[at.length - 1]]) {
-    if (!(n.y - ground(n.x, n.z) > JOINT) || n.tops) continue;
-    const c = { s: null, i: -1, t: 0, y: n.y, half: 0, dist: spread([[n, 0]]) };
-    if (fits(c)) { accept(c); any = true; }
+  // A railway that branches off a bridge over water comes down from there, but not where it is a bridge itself, right beside that one.
+  if (rails && !ride) {
+    const from = (n, y) => {
+      if (n.tops?.some((c) => c.y - c.slope * c.dist.get(n) > y - 0.05)) return null; // as high from another end
+      const c = { s: null, i: -1, t: 0, y, half: 0, dist: spread([[n, 0]]) };
+      if (!fits(c)) return null;
+      accept(c);
+      any = true;
+      return c;
+    };
+    for (const [s, { at }] of paths) if (s.c !== 'tram') for (const n of [at[0], at[at.length - 1]]) {
+      if (!(n.y - ground(n.x, n.z) > JOINT)) continue;
+      const c = from(n, n.y);
+      if (c) for (const [m, d] of c.dist) if (d > 0 && d < SWITCH) for (const [o, , , br] of m.links) {
+        const l = Math.hypot(o.x - m.x, o.z - m.z), y = br && l ? water.at(m.x, m.z, BESIDE, (o.x - m.x) / l, (o.z - m.z) / l) : null;
+        if (y !== null && Math.abs(y - n.y) < 0.5) from(m, y);
+      }
+    }
   }
   // Streets that would run into the side of a low deck: up to its height, over it, and down again.
   const crossers = new Set(), lowDecks = (x, z, ux, uz) => { // the upper ones of those: a lower one lies hidden below them

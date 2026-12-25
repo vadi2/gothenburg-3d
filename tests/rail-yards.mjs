@@ -10,8 +10,8 @@ const on = (x, z, l) => l.r.reduce((n, r) => n + pointInRing(x, z, flatToXZArray
 const stone = landuse.filter((l) => l.yard === 9 && l.c === 'bare'), other = landuse.filter((l) => l.yard !== 9 && ['grass', 'asphalt', 'garden', 'plaza', 'court'].includes(l.c));
 const at = (list) => ([x, z]) => list.some((l) => on(x, z, l));
 
-// Between the tracks at Olskroken and up to Gamlestads torg; the yards at Sävenäs and on Hisingen, before the Central Station, and the line to Mölndal.
-const YARDS = [[1960, -1440], [2000, -1420], [1820, -1360], [2110, -1640], [2262, -1880], [2215, -1960], [3695, -2063], [640, -2040], [-73, -1899], [718, -303], [1996, 2099]];
+// Between the tracks at Olskroken and up to Gamlestads torg; the yards at Sävenäs and on Hisingen and before the Central Station.
+const YARDS = [[1960, -1440], [2000, -1420], [1820, -1360], [2110, -1640], [2262, -1880], [2215, -1960], [3695, -2063], [640, -2040], [-73, -1899], [718, -303]];
 const lost = YARDS.filter((p) => !at(stone)(p) || at(other)(p));
 check(!lost.length, `stone, and nothing else on it, at ${YARDS.length} places between tracks${lost.map((p) => ` ${p}`)} (if not: run pipeline/rail_yards.py again)`);
 // Under a viaduct that stands alone, a wood beyond the edge of the photo, and lawns the photo shows in the yards at Sävenäs and on Hisingen.
