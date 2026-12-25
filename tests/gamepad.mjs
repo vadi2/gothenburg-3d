@@ -1,5 +1,6 @@
 // Gamepad test: feeds a fake standard-layout pad to the game. Build first (npm run build).
 // Usage: node tests/gamepad.mjs [outDir]
+// run-all: 36 s
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';

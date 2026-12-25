@@ -1,6 +1,7 @@
 // Physically based materials: a mirror shows the sky that is really there, and a rough one is as bright as the matte
 // material next to it. Both rest on small changes to three's shaders (sky-env.js), which an upgrade of three can undo.
 // Build first (npm run build). Usage: node tests/reflections.mjs
+// run-all: 47 s
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 

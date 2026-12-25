@@ -2,6 +2,7 @@
 // Colours are read by eye off the walls to the south in the city's aerial photos of 2021 and 2025. Whether a villa has boards or render is a guess: docs/reference/harlanda.md.
 import { LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { ROOFS } from './harlanda-roofs.js';
+import { LONG_ROWS, ROW_LOOKS } from './harlanda-rows.js';
 import { TOPS } from './harlanda-tops.js';
 import { houseAt, settleHouses } from './settle.js';
 
@@ -12,10 +13,11 @@ const hall = (gates) => ({ style: PLAIN, plain: 1, walls: ['#e6e2d8'], roof: 'ga
 const flats = (walls, more) => ({ style: LAMELLA, plain: 1, walls, roof: 'gabled', ...more });
 
 export const LOOKS = {
+  ...ROW_LOOKS,
   hrlWhite: render(WHITES), hrlWhiteBoards: boards(WHITES), hrlCream: render(CREAMS), hrlCreamBoards: boards(CREAMS), hrlYellow: render(YELLOWS), hrlYellowBoards: boards(YELLOWS),
   hrlRed: boards(['#8d4a3d']), hrlGreen: boards(['#d0d9c8']), hrlBlue: boards(['#c9d3da']),
   hrlFlatsYellow: boards(['#e0cc92', '#e3d3a0']), hrlFlatsCream: flats(['#e8e0cb', '#e5dbc2', '#e9e7df'], { tiles: 1 }), hrlFlatsTin: flats(['#e8e0cb'], { tiles: 1, tin: '#8b979f' }),
-  hrlSlab: flats(['#e6e3da', '#e2dfd4']), hrlRow: { style: LAMELLA, plain: 1, walls: ['#e9e7e0'], roof: 'flat', cap: '#d9d7d0' },
+  hrlSlab: flats(['#e6e3da', '#e2dfd4']),
   hrlWorkshop: flats(['#e9cfae'], { villa: 1, pitch: 0.72 }), // by the south gate of the old prison, in the plaster of the prison; the painting on its gable is as steep (landmarks/wall-paintings.js)
   // Danska vägen and the cemetery
   hrlHallEast: hall([0.89, 0.45]), hrlHallNorthEast: hall([0.72, 0.69]), hrlHallNorthWest: hall([-0.82, 0.57]),
@@ -95,7 +97,7 @@ const HOUSES = {
 };
 // These also have a height, a colour of the roof or a number of floors: the fields of ./settle.js.
 const MORE = [
-  ...[[3436, -1078], [3437, -1038], [3434, -993], [3423, -910], [3403, -818]].map(([x, z]) => [x, z, 'hrlRow', 60, 0, '#3f474e', 2]),
+  ...LONG_ROWS,
   [3213, -900, 'hrlFlatsCream', 0, 0, '#cf9468'], // four houses in a row, brown tiles only on the first
   [3129, -1172, 'hrlFlatsTin', 0, 0, '#e0a878'], // the map's colour mixes its orange tiles with the grey sheet of its dormers
 ];
