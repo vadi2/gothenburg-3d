@@ -1,17 +1,18 @@
 """Cycle paths between the edges that the city has measured (T49).
 
-Usage: python3 -I pipeline/path_edges.py data-raw public/data     moves them in place
+Usage: python3 -I pipeline/path_edges.py data-raw public/data     moves them in place, once: from the roads.json and furniture.json of before, a second run moves some 300 of them again, by up to 2 m
 Then path_room.py, for the houses beside them. data-raw holds kerbs.json of extract_layout.py.
 
 OpenStreetMap's line of a path is up to 2.5 m beside its middle. On a street that puts half of the path on the carriageway. Göteborgs Stad has the edges
 of its paths and carriageways, from aerial photos, to 0.3 m. Where there is an edge on both sides, about as far apart as the path is wide, the line goes to the middle between them; where only the kerb of
-the street is known, the path goes behind it. Everywhere else it stays. A point that it shares with a street slides along that street. build_city.py calls fix().
+the street is known, the path goes behind it. Everywhere else it stays, and it never goes nearer to a house than to touch it. A point that it shares with a street slides along that street. build_city.py calls fix().
 """
 import json, pathlib, statistics, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import pack, path_room
 from cycle_paths import CARS, Lines, line_of
+from street_room import outlines
 
 EDGE = "3066"    # the code of the edge of a carriageway
 ALIKE = 0.8      # m: the edges are as far apart as the path is wide, give or take this
@@ -24,12 +25,13 @@ ON_STREETS = "crossing", "bike_crossing", "red_crossing", "plain_crossing", "tra
 STEADY = 5       # places in a row, of which the middle value counts: an edge is broken by driveways and stairs
 
 
-def fix(segs, kerbs, slid=None):
+def fix(segs, kerbs, buildings, slid=None):
     """Returns how many paths it moved. slid gets the crossings that moved along their street with the path, old -> new: see take_along()."""
     edges = Lines([line_of(g) for code, _, g in kerbs if not str(code).startswith(EDGE)])
     lanes = Lines([line_of(g) for code, _, g in kerbs if str(code).startswith(EDGE)])
     stones = Lines([line_of(g) for code, stone, g in kerbs if str(code).startswith(EDGE) and stone])
     streets = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "road" and s["c"] in CARS and path_room.ground(s)])
+    walls = Lines([q.boundary for q in outlines(buildings) if q.area > path_room.SMALL])
     plans = {}
     for k, s in enumerate(segs):
         if s["t"] != "road" or s["c"] != "cycleway" and not (s["c"] == "path" and "w" in s) or not path_room.ground(s) or tuple(s["p"][:2] + s["p"][-2:]) in path_room.WIDTHS:
@@ -41,8 +43,14 @@ def fix(segs, kerbs, slid=None):
         want = [middle(edges, lanes, stones, streets, (p.x, p.y, *left), half) for p, left in rows]
         want = bridged([median(want[max(0, i - STEADY // 2):i + STEADY // 2 + 1]) for i in range(len(want))])
         if max(map(abs, want)) >= LEAST:
-            plans[k] = line, at, rows, path_room.steps(want, [None] * len(want))
+            plans[k] = line, at, rows, path_room.steps(want, [room(walls, (p.x, p.y, *left), half) for p, left in rows])
     return path_room.move(segs, plans, {} if slid is None else slid)
+
+
+def room(walls, mark, half):
+    """How far the path can move to its right (below 0) and to its left before it touches a house. No way towards one that it touches now."""
+    l, r = (walls.beside(mark, side, half + path_room.FAR) or half + path_room.FAR for side in (1, -1))
+    return min(0, half - r), max(0, l - half)
 
 
 def median(near):
@@ -96,9 +104,9 @@ def take_along(pts, slid):
 
 
 def main(raw, folder):
-    roads, furniture = (json.loads((folder / f"{name}.json").read_text(encoding="utf-8")) for name in ("roads", "furniture"))
+    roads, furniture, houses = (json.loads((folder / f"{name}.json").read_text(encoding="utf-8")) for name in ("roads", "furniture", "buildings"))
     slid = {}
-    moved = fix(roads["segments"], json.loads((raw / "kerbs.json").read_text(encoding="utf-8")), slid)
+    moved = fix(roads["segments"], json.loads((raw / "kerbs.json").read_text(encoding="utf-8")), houses["buildings"], slid)
     take_along(furniture["points"], slid)
     print(f"{moved} cycle paths moved to the middle between their edges, and {len(slid)} places where they cross a street")
     pack.write_layer(folder / "roads.json", roads)

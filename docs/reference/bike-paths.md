@@ -43,7 +43,7 @@ the squares for bikes and the signal there. `tests/bike-routes.mjs` holds the pa
 - Not used: two edges of carriageways as a pair (there is a lane between them), kerbs that only round a corner, and stretches under 8 m. A path drawn on the carriageway side of the kerb stays: two of three such places looked at in the photo are lanes on the street.
 - 22 km still overlap. In the places that were looked at the path is right and the street is not: its line is not in the middle between its kerbs, or it has one width for all of its length (T45).
 - For example, the path of Kungsladugårdsgatan (-2129, 3039) runs behind a strip of grass, and that of Örgrytevägen (1407, 1100) begins at the kerb.
-- A cycle path paved with slabs (13 km, among them Linnégatan's) is a "path" with a width in `roads.json`. It rises to the height of the pavement like one of asphalt.
+- A cycle path of slabs (5 km, among them Linnégatan's) or gravel (8 km) is a "path" with a width in `roads.json`. By a kerb it rises like one of asphalt (`src/core/path-rise.js`).
 
 ### Beside a house
 OpenStreetMap draws a divided path as one line, often 1 to 2 m from the wall, and the city has measured only a part of the widths. Until 24 December the edge of a path lay

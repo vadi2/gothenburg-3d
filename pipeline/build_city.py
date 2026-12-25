@@ -309,7 +309,7 @@ def main(raw, out):
         print("no osm_ways.json and kerbs.json: cycle paths stay footpaths and streets have one width per class. Run extract_layout.py first")
     new_cycle_paths.add(segs)
     if layout:
-        path_edges.fix(segs, layout[1], slid)
+        path_edges.fix(segs, layout[1], blds, slid)
     path_room.fix(segs, blds)
 
     # ---------------- water + land use (parks, grass, plazas...)

@@ -48,7 +48,8 @@ export default {
         const taper = tapers.has(s) ? tapered(s, xz, tapers.get(s)) : null; // never a deck: lines is just [xz]
         const w = roadWidth(s), setts = settStreet(s);
         const isPath = PATHS.has(s.c) || (setts && walkingOnly(s)); // ends where the asphalt of another street begins
-        const top = isPath ? PATH_Y : (s.c === 'cycleway' ? CYCLE_Y : ROAD_Y) + y; // a path on a deck must not cover the streets there
+        const climbs = !s.br && (s.c === 'cycleway' || (s.c === 'path' && !!s.w)); // a path for bikes, also one of slabs or gravel: by a kerb it lies ctx.pathRise higher
+        const top = climbs ? CYCLE_Y : isPath ? PATH_Y : (s.c === 'cycleway' ? CYCLE_Y : ROAD_Y) + y; // a path on a deck must not cover the streets there
         const color = s.c === 'cycleway' ? cycle : s.c === 'pedestrian' ? plaza : asphalt;
         for (const line of lines) {
           if ((s.c === 'footway' || s.c === 'path') && !s.br) {
@@ -56,7 +57,7 @@ export default {
             for (const run of upToYard(splitRuns(cutAtEdges(line, squares), squares), squares)) {
               if (run.on?.r === STONE_RED.pier || run.on?.r > 0.75) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
-              else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s, seg.climbs && rise); paths.push(p); seg.made = p.kind; if (p.kind === 6) paths.push(bed(p)); });
+              else later.push(() => { const p = footpath(ctx, run.xz, w, top, null, s, climbs && rise); paths.push(p); seg.made = p.kind; if (p.kind === 6) paths.push(bed(p)); });
             }
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
             for (const run of splitRuns(line, onWalk)) if (!run.on) roads.push({ xz: run.xz, ...(!s.br && rise.shape(run.xz, w)), width: w, y: top, color, tips: s.e });
@@ -82,9 +83,8 @@ export default {
         if (top === ROAD_Y && color === asphalt && !isPath && !setts && !DRIVEWAYS.has(s.c)) ends.push([xz, w]);
         if (s.c === 'cycleway' && !y && !deck) cycleEnds.push([xz, w]);
         // no: closed to cars, see pipeline/street_access.py. way: the street as loaded, by which bridges.js knows it. top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
-        // climbs: a path for bikes, also one of slabs: by a kerb it lies ctx.pathRise higher.
         // made: once known, what a footpath is made of (kind in core/ribbons.js).
-        const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0, no: s.no, way: s, top, drawn: lines.filter((l) => !l.bare), climbs: !s.br && (s.c === 'cycleway' || (s.c === 'path' && !!s.w)) };
+        const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0, no: s.no, way: s, top, drawn: lines.filter((l) => !l.bare), climbs };
         if (taper) seg.halfAt = (x, z) => halfAt(taper, x, z); // where its width changes (road-taper.js); width is the usual one
         ctx.addRoad(seg);
         if (s.br) bridges.push(seg);
