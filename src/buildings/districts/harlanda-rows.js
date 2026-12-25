@@ -40,7 +40,7 @@ const PIECES = [
   { at: [3423.1, -909.6], grid: 'middle', long: 58.8, wide: 10.1, vents: [-23.2, 6.1, 9, 0.5], walls: [-28.7] },
   { at: [3397.1, -792.3], grid: 'south', long: 55.6, wide: 9.3, vents: [-21.9, 6.08, 8, -0.3], walls: [-27.2, 27.2] },
   { at: [3403.8, -822.5], way: [0.219, 0.976], wide: 9.3 },
-  { at: [3409.7, -848.4], grid: 'end', long: 47.2, wide: 9.3, vents: [-22.2, 6.05, 8, -0.4], walls: [-23.1] },
+  { at: [3409.7, -848.4], grid: 'end', long: 47.2, wide: 9.3, vents: [-22, 6.05, 8, -0.4], walls: [-22.75] },
 ];
 
 const round = (v) => Math.round(v * 100) / 100;
