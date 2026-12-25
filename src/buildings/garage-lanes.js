@@ -1,13 +1,13 @@
-// Which way a single garage looks: towards the nearest street or drive.
+// Which way a garage looks: towards the nearest street or drive.
 const REACH = 30, CELL = 30, N = 512; // m, m, cells along each side of the map
 const NO_CARS = new Set(['steps', 'motorway', 'trunk']);
 const cell = (x, y) => Math.floor(x / CELL + N / 2) * N + Math.floor(y / CELL + N / 2);
 
-/** Gives every single garage within REACH of a street `lane`: [east, north] from its middle to the nearest point of one. */
+/** Gives every garage within REACH of a street `lane`: [east, north] from its middle to the nearest point of one. */
 export function findLanes(buildings, segments) {
   const cells = Array(N * N), garages = []; // cells: the garages in reach
   for (const b of buildings) {
-    if (b.c !== 'garage') continue;
+    if (b.c !== 'garage' && b.c !== 'garages') continue;
     const r = b.r[0], n = r.length * 5; // decimetres, two to a corner
     let x = 0, y = 0;
     for (let i = 0; i < r.length; i += 2) { x += r[i] / n; y += r[i + 1] / n; }

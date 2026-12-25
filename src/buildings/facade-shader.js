@@ -495,7 +495,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
           fNook = mix(1.0, tiles.occlusion, photoOn);
         }
         fSun *= 1.0 + round_;
-        return fRoofLights(mix(base * (1.0 + n * 0.2), vec3(0.12, 0.13, 0.06), moss * 0.33) * drawn, u, v, L, H, seed, px, nrm, viewDir);
+        return fRoofLights(mix(base * (1.0 + n * 0.2), vec3(1.0, 1.08, 0.5) * min(0.12, 1.1 * dot(base, vec3(0.3, 0.6, 0.1))), moss * 0.33) /* on dark tiles it is dark too */ * drawn, u, v, L, H, seed, px, nrm, viewDir);
       }
       // Sheet metal: strips between standing seams, which are what one sees. The flat folds across them, at another height in
       // each strip, hardly show, and all sheets have the same paint: with a shade each they look like a laid floor.

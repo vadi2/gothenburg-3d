@@ -114,19 +114,21 @@ export function facing(r, [east, north], among = null) {
 }
 
 /** Walls with doors in an outbuilding: the end of a garage, one or both long sides of a row, the long side of a shed.
- * lane: [east, north] to the street, if known: a single garage opens towards it. clear(i): is wall i free of a neighbour? */
+ * lane: [east, north] to the street, if known: garages with doors on one side open towards it. clear(i): is wall i free of a neighbour? */
 export function shedDoors(r, garage, area, rnd, lane, clear = () => true) {
   const n = r.length, len = [];
   for (let i = 0; i < n; i += 2) len.push(Math.hypot(r[(i + 2) % n] - r[i], r[(i + 3) % n] - r[i + 1]));
+  const pick = (walls) => {
+    const free = walls.filter(clear), some = free.length ? free : walls;
+    return some.length ? [garage && lane ? facing(r, lane, some) : some[Math.floor(rnd * 997) % some.length]] : [];
+  };
   const longest = Math.max(...len), row = garage && longest > 9, out = [];
   if (!garage || row) {
     len.forEach((l, i) => { if (l > longest * 0.8) out.push(2 * i); });
     if (row && area / longest > 9) return out; // back to back
-    return [out[Math.floor(rnd * 997) % out.length]];
+    return pick(out);
   }
   len.forEach((l, i) => { if (l > 2.4) out.push(2 * i); });
-  const short = Math.min(...out.map((i) => len[i / 2])), ends = out.filter((i) => len[i / 2] < short * 1.15);
-  if (!ends.length) return [];
-  const free = ends.filter(clear), some = free.length ? free : ends;
-  return [lane ? facing(r, lane, some) : some[Math.floor(rnd * 997) % some.length]];
+  const short = Math.min(...out.map((i) => len[i / 2])), ends = out.filter((i) => len[i / 2] < short * (short > 4.5 ? 1.35 : 1.15)); // for two cars: as often on the other side
+  return pick(ends);
 }
