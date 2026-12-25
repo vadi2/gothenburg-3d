@@ -116,6 +116,8 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
 - **Terraces**, x -4119 to -3999, z 3640 to 3780: 48 homes, each a rectangle of its own a step from the next (`pipeline/blocks/grimmered_terraces.py`), after the party walls in the photo of 2025, with eaves measured for 26; the survey lacks the three rows from -4117,3733, -4052,3694 and -3983,3755, whose 22 homes have the height of the others, 3.9 to 4.1 m: a guess. Each has a flue and a
   roof light, two have panels (`grimmered-terraces.js`). The low buildings before the south-eastern row are garages with a terrace on the roof: cars stand before them. Between the two long garages it is asphalt, and in the court north of them lies a playground on sand
   (`pipeline/asphalt_yards.py`, `grimmered_grounds.py`). The walls are a guess.
+  Behind the homes lie patios inside the city's surveyed walls and screens (`TERRACES` in `grimmered_grounds.py`), traced off the photo of 2025; what they are made of is a guess. Two sheds of the map, at -4018,3669 and -4029,3728,
+  are not in the photo and are gone. **Left:** some 15 parked cars, where the game has three.
 - **Atrium houses**, x -3860 to -3764, z 3826 to 3885: three groups, each of two garages by the street and three homes in the shape of a T behind each other (`pipeline/blocks/grimmered_yards.py`), eaves measured. In each yard a terrace, traced off the photo; what it is made of is a guess.
 - **Fourth brick row**, -3493,3677: eight low stores along its east side; their height, 2.4 m, is a guess.
 - **Villas made of parts** (`pipeline/blocks/grimmered_parts.py`): -4080,4432 with tiles over the middle only; -4074,4137, -3596,4202 and -4020,3813 with low flat parts that the map lacks. How high the low parts are is a guess.
