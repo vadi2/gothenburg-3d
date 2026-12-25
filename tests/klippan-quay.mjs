@@ -29,7 +29,7 @@ for (const m of [...KLIPPAN_QUAY, ...SUGAR_WORKS]) {
   const on = more.filter(([x, z]) => city.wetAt(x, z) || city.linesAt(x, z).some(({ s }) => STREETS.has(s.c)));
   if (more.length) check(`${m.name}: what the map lacks stands on no street and not in the water`, !on.length, `${on.length} of ${more.length} places`);
 }
-// The sugar works is one outline on the map and seventeen houses in the game: together they fill it, and none of them stands outside it.
+// The sugar works is one outline on the map and many houses in the game: together they fill it, and none of them stands outside it.
 const works = take([SUGAR_WORKS[0].e, SUGAR_WORKS[0].n]);
 let all = 0, bare = 0, outside = 0;
 for (let e = -3700; e < -3520; e += 0.5) for (let n = -2090; n < -1890; n += 0.5) { const map = inside(e, n, works), built = HOUSES.some((h) => inside(e, n, h.ring)); all += map; bare += map && !built; outside += built && !map; }
