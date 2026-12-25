@@ -1,6 +1,6 @@
 """Real houses just beyond the edge of the map. In the east Björcksgatan's rows, Torpa and Kålltorp's villas run on, and Rosendal (T56);
 in the south-west Högsbotorp, Högsbohöjd and Grimmered, and south of these the old hospital and the works by the motorway (T57), north of them the rest of Hagen (T39);
-in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo (T72) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
+in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48); in the north the ends of Brunnsbo and the hills behind (T72) and Slätta Damm (T73); in the south-east Skatås, the allotments and what stands by Delsjön (T54).
 
 Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southeast|southwest|south|west|southcorner|northwest|hagen|north|brunnsbohills|slattadamm|scholandersgatan]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
@@ -8,9 +8,9 @@ that one writes roofs.json anew and has no photo of the far end. Needs pyproj, p
 set_heights.py and set_roofs.py treat these houses like all others.
 
 build_city.py cuts the city off along a straight line, and beyond it outskirts.js draws every house as a plain box. One can ride on there for a
-kilometre, so the first 900 m east of the line and the first 200 to 720 m in the south-west, 500 to 700 m in the north-west and 170 m in the north get the same houses as the city: outlines from Overture Maps, eaves measured as in
+kilometre, so the first 900 m east of the line and the first 200 to 720 m in the south-west, 500 to 700 m in the north-west and 170 to 590 m in the north get the same houses as the city: outlines from Overture Maps, eaves measured as in
 measure_heights.py, roofs in the colour of the city's aerial photo of 2025. A house across the line is the city's or one of these: see in_city().
-Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, brunnsbo.js and slatta-damm-north.js. outskirts.js leaves out a box where such a house stands.
+Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js, south-of-the-hospital.js, biskopsgarden.js, brunnsbo.js, brunnsbo-hills.js and slatta-damm-north.js. outskirts.js leaves out a box where such a house stands.
 """
 import json, pathlib, sys, time
 
@@ -56,6 +56,8 @@ GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 49
         (-16845, -46436), (-21929, -46962), (-23050, -48560), (-33858, -46947), (-40017, -46404),
         # north: lorries and yards at a depot, a drive, a field, a football pitch, a lorry and stacks of containers among the works by the river
         (12446, 26706), (12539, 26532), (13668, 26652), (-4097, 25948), (10567, 25645), (14864, 25417), (15059, 25523), (10099, 25483),
+        # behind these: a car park, a building site, a van
+        (2724, 29960), (3954, 29241), (5544, 27695),
         # north-west: lawns, playgrounds, a school's pitches, car parks and yards
         (-39281, 28565), (-42856, 30982), (-40593, -81), (-40742, 16867), (-44392, 9468), (-33672, 27312), (-35190, 30688), (-42465, 16459), (-32605, 27194),
         (-30896, 27554), (-33874, 29416), (-27498, 27707), (-39065, 26463), (-41883, 16130), (-42392, 15340), (-42186, 9670), (-43781, 9273), (-43109, 5532),
@@ -72,6 +74,8 @@ LOW = {(45652, 18724): 30, (42983, 8781): 85, (45252, 7852): 28, (45123, 7471): 
        (-22725, -47127): 65, (-32611, -48473): 30,
        # north: a canopy of white sheet, two villas
        (10945, 25616): 45, (6926, 25986): 45, (6965, 25731): 45,
+       # behind these: a parking deck, four villas
+       (2106, 29855): 32, (5352, 29339): 32, (5310, 29307): 42, (6012, 27979): 45, (4554, 30416): 35,
        # north-west: three parking decks, an open steel frame, a gym, and small houses and annexes
        (-42466, 31331): 30, (-43259, 26415): 30, (-41494, 14189): 30, (-40918, 14984): 28, (-35690, 30810): 28, (-43601, 9233): 30, (-41006, 7398): 45,
        (-39620, 30695): 96, (-28513, 28603): 58, (-28573, 28584): 58, (-28639, 28570): 58, (-44060, 28799): 90}
