@@ -21,7 +21,7 @@ export default {
 
     const photo = ctx.materials.use(PHOTOS);
     ctx.materials.near('cobbles', (x, z) => { const [along, out] = fromArsenal(x, z); return (Math.abs(along) < 120 && Math.abs(out - 10) < 110) || Math.hypot(x + 1944, z - 935) < 100; }); // Kronhuset's yard, Stigbergstorget
-    ctx.materials.near('setts-arcs', (x, z) => !!ctx.nearestRoad(x, z, 100, (s) => ['haga', 'dark'].includes(settStreet({ n: s.name, t: 'road', c: s.cls, p: [s.xz[0] * 10, -s.xz[1] * 10] }))));
+    ctx.materials.near('setts-arcs', (x, z) => !!ctx.nearestRoad(x, z, 100, (s) => ['haga', 'dark'].includes(settStreet(s.way))));
 
     // Cinematic: a low sun glints on grit and stone. In Standard only what lies on the street does (street-wear.js).
     const shiny = ctx.quality === 'cinematic';
@@ -219,6 +219,13 @@ const COMMON = (deep) => /* glsl */`
   ${PIER_PAVING}
   ${KUGGEN_PAVING}
   ${STIGBERG_PAVING}
+  // A street with a kerb: large worn setts in rows from side to side.
+  vec3 carriageway(inout vec3 colour, vec2 at, vec2 dir, vec4 blotch) { // at: across the street and along it, m
+    vec4 mixed = texture2D(noise, at * 0.45);
+    colour = mix(vec3(0.2, 0.193, 0.186), vec3(0.268, 0.236, 0.21), smoothstep(0.25, 0.7, mixed.x));
+    at.y += 0.05 * sin(at.x * 0.7 + 2.0 * sin(at.y * 0.1)) + 0.03 * sin(at.x * 1.3 + at.y * 0.17); // laid by hand
+    return settsOrCobbles(false, at * 0.6, dir, at * 0.6) * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
+  }
   vec3 laid(inout vec3 colour) {
     vec2 field = vec2(dot(vStreet - vec2(805.49, 1173.34), vec2(-0.7913, 0.6114)), dot(vStreet - vec2(805.49, 1173.34), vec2(-0.6114, -0.7913)));
     if (abs(field.x) < 13.5 && abs(field.y - 67.0) < 18.5) return darkField(colour, field, vec2(-0.6114, -0.7913));
@@ -239,6 +246,7 @@ const COMMON = (deep) => /* glsl */`
       colour = vec3(0.34, 0.333, 0.325);
       return tone;
     }
+    if (colour.r > 0.4975 && colour.r < 0.505) return carriageway(colour, at * 2.4, dir, blotch);
     bool dark = false, broken = colour.r > 0.575, quay = colour.r > 0.565 && !broken; vec3 slabs = colour; // broken: Gustaf Adolfs torg; quay: Packhuskajen
     float size = quay ? 0.55 : 1.0; // its stones are nearly twice as large
     if (colour.r > 0.505) {

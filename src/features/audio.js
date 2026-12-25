@@ -16,6 +16,7 @@
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { outsideTunnel } from '../core/tram-tunnels.js';
+import { settStreet, stoneStreet } from '../core/street-stone.js';
 import { createSynth } from '../audio/synth.js';
 
 const STORE_ON = 'g3d-sound', STORE_VOLUME = 'g3d-volume';
@@ -353,7 +354,7 @@ function createCity(ctx) {
       return r && r.dist <= r.seg.width / 2 + 0.3 ? r.seg : null;
     };
     const road = on(isRoad);
-    if (road) return { surface: road.bridge ? 'deck' : 'asphalt', kerbed: road.cls !== 'cycleway' && road.cls !== 'service' };
+    if (road) return { surface: road.bridge ? 'deck' : settStreet(road.way) || stoneStreet(road.way) ? 'sett' : 'asphalt', kerbed: road.cls !== 'cycleway' && road.cls !== 'service' };
     const path = on(isPath);
     if (path?.bridge) return { surface: 'deck', kerbed: false };
     if (path?.cls === 'pedestrian' || path?.cls === 'steps') return { surface: 'sett', kerbed: false };
