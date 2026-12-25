@@ -29,6 +29,12 @@ export const LOOKS = {
   yardSchool: { ...flat, hall: 0, shut: [0.9, 0.43], walls: ['#c9c4b6'], cap: '#dcdad2', deck: ['#cfcdc4'] },
   // The university's house on Vasagatan: four floors for its 17.4 m, where the map's three left 5 m of bare wall. No source says how many: a guess.
   vasaCollege: { style: STONE, walls: ['#d9c794'], hall: 4 },
+  canalStore: { ...flat, ...PLANTED, shut: [0, 1], walls: ['#dedcd3'], cap: '#e6e4dc' },
+  courtStore: { ...flat, shut: [-0.49, 0.87], walls: ['#7d756a'], cap: '#8b8e8f', deck: ['#74777a'] },
+  parkBox: { ...flat, shut: [1, 0], walls: ['#3a4446'], cap: '#2c3436', deck: ['#33403f'] },
+  officeStore: { ...flat, shut: [1, 0], walls: ['#98a2a8'], cap: '#7f8f9c', deck: ['#5f7d97'] },
+  groveStore: { ...flat, shut: [0, 1], walls: ['#7d4a3c'], cap: '#8b5544', deck: ['#656c75'] },
+  gardenStore: { ...flat, shut: [0.28, 0.96], walls: ['#8a8272'], cap: '#5d6264', deck: ['#70777b'] },
   slopeStore: { ...flat, ...PLANTED, walls: [CONCRETE], cap: '#77756e' },
 };
 
@@ -40,6 +46,8 @@ const HOUSES = [
   [504.2, -14.9, 'lockCottage'], [156.3, 715, 'lawnHouse'],
   [646, 372.5, 'hedenShed'], [657.9, 360.8, 'hedenCottage'], [354.2, 521.8, 'plantedHut'], [340.1, 535.3, 'tentHut'],
   [-490.3, 386.3, 'plantedHut'], [-161.2, 372.2, 'plantedHut'], [181.6, 400.3, 'quayBox'], [-146.6, 83.9, 'frontPorch'], [382.7, 1407.2, 'yardGarage'], [519.8, 1369.2, 'yardSchool'], [77.4, 1000, 'vasaPavilion'], [51.1, 1008, 'vasaPavilion'],
+  [1142.4, -18.6, 'canalStore'], [797.6, 1472.2, 'courtStore'], [1053.5, 224, 'parkBox', 28, 1], [1049.6, 113.3, 'officeStore'], [1035, 281.8, 'groveStore', 33, 1],
+  [-262.5, 569.4, 'gardenStore'], [-285.3, 579.8, 'gardenStore'],
   [-316.2, 276.2, 'yardLink'], [351.4, 948.4, 'slopeStore'], [441.8, 872.7, 'vasaCollege', 174, 1, undefined, 4],
 ];
 

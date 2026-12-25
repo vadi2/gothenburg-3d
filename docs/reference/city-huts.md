@@ -21,6 +21,11 @@ outlines are read off it; the colours of walls, and which side has a door or a c
 | By the canal boats (182, 400) | grey roof with three corners, dark under it. Ours keeps the map's four corners | dark blind box |
 | Kapellgatan (383, 1409) | long, flat grey roof, beside a car park; that it is garages is a guess | brown boards |
 | Before the house west of Tyska kyrkan (-147, 84) | a part of the front, with a terrace on it | green tin box |
+| By the canal, Ullevigatan (1142, -19) | dug into the slope: planted roof, a white strip of front towards the street | white box |
+| Beside the yellow school (798, 1472) | long, flat, ribbed grey roof by the ball court | green box |
+| East of Heden (1054, 224), (1035, 282) | a low dark box under trees; flat grey roof with rust-red ends. Both were 4 to 5 m high: 2.8 and 3.3 m now, a guess | blue-grey tower; brown box |
+| Beside the office house (1050, 113) | flat blue-grey roof | red box |
+| By the church on Rosenlund (-262, 569), (-285, 580) | flat grey roof; the other lies under a tree, so its look is a guess | brown and dark boxes |
 
 **Gone**, because the photo shows none: the red container in Vasaparken (268, 1093: grass and trees), the box by the round library (-181, 619: lawn) and the barn at (104, 781: hedges and
 seats). **New**: the long house in the school's yard (520, 1369), 27 by 10 m under a pale ribbed roof. In the base map its roof lies at 45.7 m and the ground round it at 39.1 m, so two floors.
