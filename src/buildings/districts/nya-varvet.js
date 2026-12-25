@@ -18,7 +18,7 @@ const barrack = (more) => wood(YELLOW, { pitch: 0.3, sheet: FELT, stack: 0, ...m
 export const LOOKS = {
   nvLong: plaster(YELLOW, { foot: [0.7, '#9a978f'], pitch: 0.42, sheet: '#3a3f44', eaves: 0.35 }),
   nvCanteen: wood(RED, { roof: 'gambrel', pitch: 0.8, ...tiled }), nvCanteenNeck: wood(RED, { pitch: 0.7, ...tiled }), nvLink: flat('#cfccc2', '#b9bcba', { style: LAMELLA, plain: 1 }),
-  nvArrest: plaster('#ecdfb4', { foot: [0.6, '#9a978f'], pitch: 0.55, ...tiled }),
+  nvArrest: plaster('#e3cf98', { brick: 1, foot: [0.6, '#9a978f'], pitch: 0.55, ...tiled }),
   nvGym: plaster(WHITE, { pitch: 0.5, ...tiled }), nvGymEnd: plaster(WHITE, { pitch: 0.5, ...tiled }),
   nvCube: flat(WHITE, '#aab8bf', { style: LAMELLA, plain: 1 }), nvCubeLow: flat(WHITE, FELT, { style: LAMELLA, plain: 1 }),
   nvNobis: wood('#e6d594', { pitch: 0.22, sheet: '#5a4a46', stack: 0, chimneys: brickStacks([0.15, 0.55, 0.9]), dress: pilasters(7.7, 0.65, [0.013, 2 / 9, 4 / 9, 5 / 9, 7 / 9, 0.987]) }),
@@ -40,7 +40,7 @@ const NAMED = [
   [-4528.2, 2592.9, 'nvLong'], [-4574.7, 2603.9, 'nvCanteen'], [-4575.1, 2595.1, 'nvCanteenNeck'], [-4573.4, 2590.5, 'nvLink'], [-4530.1, 3050.4, 'nvLink'], [-4506.9, 2566.3, 'nvArrest'],
   [-4578.4, 2664.2, 'nvGym'], [-4559, 2657.3, 'nvGymEnd'], [-4596, 2647.5, 'nvCube'], [-4602.1, 2653.1, 'nvCubeLow'], [-4525.8, 2686.4, 'nvNobis'], [-4644.1, 2733.5, 'nvStaff'],
   [-4541.2, 2725.2, 'nvVirgin', 'W'], [-4599.6, 2803.8, 'nvNobleman'], [-4629.4, 2842.7, 'nvAlm'], [-4613.9, 2778.2, 'nvMorgue'], [-4696.6, 2878.1, 'nvBone'],
-  [-4559.8, 2907.5, 'nvBarrack'], [-4500.5, 2889.8, 'nvBarrack'], [-4518.1, 2943, 'nvBarrackMid'], [-4577.6, 2982.2, 'nvOuthouse'], [-4578.4, 2845.2, 'nvDark'],
+  [-4559.8, 2907.5, 'nvBarrack'], [-4500.5, 2889.8, 'nvBarrack'], [-4518.1, 2943, 'nvBarrackMid', 'U@0:13'], [-4577.6, 2982.2, 'nvOuthouse'], [-4578.4, 2845.2, 'nvDark'],
   [-4540.3, 2625.2, 'nvRed', 'u@-3.4:1.3 u@0.8:1.3 u@5.8:1.3 d@-3.4:1.3 d@-0.8:1.3 d@3.4:1.3'],
   [-4648.5, 2506.2, 'nvQuay'], [-4682.1, 2506.3, 'nvQuaySmall'], [-4616, 2523.4, 'nvCliff'], [-4596.7, 2545.8, 'nvCliff'],
   [-4583.9, 2507.4, 'nvHallWest'], [-4548.8, 2493.1, 'nvHallTop'], [-4571.3, 2535.5, 'nvHallSouth'], [-4547.6, 2521.2, 'nvHallLow'],

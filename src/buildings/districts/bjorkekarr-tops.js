@@ -8,6 +8,9 @@ const RED = '#b0635a', BRICK = '#8d5a49', WHITE = '#b6b3ab';
 // The long row at 4100,-1103 is measured along its street side from the northern corner: metres along it, metres in from the eaves (the ridge is at 5.9).
 const inRow = (...at) => at.flatMap(([a, d]) => [4118.7 - 0.5483 * a + 0.8363 * d, -1142.6 + 0.8363 * a + 0.5483 * d].map((v) => Math.round(v * 10) / 10));
 const TOPS = [
+  [4454.4, -1253.1, [{ kind: 'solar', w: 10, d: 3.6, at: [4452.5, -1251.7] }]],
+  [4409.4, -1198.3, [{ kind: 'solar', w: 22, d: 4.6, at: [4413.9, -1193.6] }]],
+  [4236.5, -1399.3, [{ kind: 'solar', w: 10.6, d: 2.6, at: [4235.4, -1397.1] }]],
   // its middle is under brown sheet, with three large boxes to the garden and a deck for the plant along the ridge, between two of its red fire walls
   [4100, -1103.2, [
     { kind: 'pane', w: 20.6, d: 6.2, col: '#83705f', at: inRow([53.4, 2.9]) },

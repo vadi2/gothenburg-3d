@@ -1,0 +1,16 @@
+# Nya Varvet
+
+The naval station by the harbour mouth, a shipyard from 1699, and the villas on the hill west and south of it: 177 houses, garages and sheds in place of the plain boxes of `outskirts.js` at x -5005 to -4500, z 2500 to 2950,
+and x -4766 to -4500 down to z 3130 (`pipeline/nya-varvet.json`, `src/buildings/districts/nya-varvet.js`, T69, 25 December).
+
+- **Measured in the city's base map and height model:** outlines, eaves, and floors where the ground slopes. Sheds that get less than 1.9 m from the height model are 2.3 m, a guess.
+- **Seen in the city's photo of 2025,** roof by roof: ridges, hips, dormers, the colour of each roof, solar panels on two villas.
+- **Written in the city museum's book** on buildings worth keeping (*Kulturhistoriskt värdefull bebyggelse i Göteborg*, part I, pages 322 to 329,
+  https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_1_del_2.pdf): which old house is of wood, stone or brick, its storeys, the shape of its roof, its year. So Nobis has its pilasters, the middle one of the three
+  wooden barracks pilasters and a broad gable to the north, the marketenteri, the villas of 1916 and Virginska huset their own roofs, and the prison yellow brick.
+- **Seen in photos on Wikimedia Commons,** looked at only: Långa längan in yellow plaster under a black roof; Nobis in yellow boards with white pilasters, a green door and three chimneys of brick; the red wooden house
+  at (-4540,2625) with white dormers; the prison pale yellow under red tiles; the hall by the harbour with white panels above and dark sheet below.
+- **A guess:** the colour of every other wall. Of the old wooden houses it is yellow, red or cream, of the plaster houses pale; also where most doors and windows are.
+- **Hus 59**, (-4734,2829), has a roof that is longer on one side than the other, says the book; in the game both sides are alike.
+- **Not there yet:** Långa längan goes on east of x -4500, with its middle part and clock tower, as do the houses by the square there; and what stands by the quays north of z 2500. They are still boxes. The wall round the
+  cemetery, fences, drives and the paving round the big buildings.
