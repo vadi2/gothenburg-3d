@@ -32,7 +32,7 @@ const street = (high, ...at) => {
     { at: [ax, az, ax - ux, az - uz, dx - ux, dz - uz, dx, dz], skin: 'glass', walls: -high }, { at: [bx, bz, bx + ux, bz + uz, cx + ux, cz + uz, cx, cz], skin: 'glass', walls: -high }]);
 };
 /** The wide half with its wings round a court: galleries on the outside, `rows` of posts in front of them; the red air ducts along some roofs. */
-const wings = (rows, duct) => student([STACKS, { ...GALLERY, outer: 1 }], [...rows.flatMap((r) => posts(...r)), ...(duct ? [{ at: duct, skin: 'red', walls: 0.5 }] : [])]);
+const wings = (rows, duct) => student([{ ...STACKS, court: 1 }, { ...GALLERY, outer: 1 }], [...rows.flatMap((r) => posts(...r)), ...(duct ? [{ at: duct, skin: 'red', walls: 0.5 }] : [])]);
 /** A single long house: a gallery along its eastern side. */
 const single = (rows, ...more) => student([{ ...GALLERY, to: [1, 0] }, ...more], rows.flatMap((r) => posts(...r)));
 const SMALL_ONES = { cols: [GREY], every: 3, from: 1, min: 26, to: [-1, 0] }; // single balconies on the western side
@@ -48,11 +48,11 @@ export const LOOKS = {
   rosWorksShed: { style: INDUSTRY, walls: ['#d5d6d2'], roof: 'flat', felt: '#e4e8e6', cap: '#e4e8e6', noPlant: 1 },
   rosStreet1: street(9.5, 4215.1, -793.7, 4224.5, -743.5, 4229.5, -744.5, 4220.1, -794.7), rosStreet2: street(10.5, 4240.4, -691.8, 4232.1, -735.3, 4226.3, -734.2, 4234.6, -690.7),
   rosStreet3: street(9.5, 4243.1, -682.5, 4252.3, -633.2, 4257.4, -634.2, 4248.2, -683.5), rosStreet4: street(9.5, 4268.7, -581.1, 4260.7, -624.2, 4254.9, -623.2, 4262.9, -580.1),
-  rosStreet5: street(10, 4271.4, -572, 4280.6, -521.7, 4286.3, -522.7, 4277.1, -573), rosStreet6: street(9.5, 4296.4, -470.5, 4288.2, -513.5, 4282.5, -512.4, 4290.7, -469.4),
+  rosStreet5: street(10.6, 4271.4, -572, 4280.6, -521.7, 4286.3, -522.7, 4277.1, -573), rosStreet6: street(9.5, 4296.4, -470.5, 4288.2, -513.5, 4282.5, -512.4, 4290.7, -469.4),
   rosWings1: wings([[[4220, -796], [4269, -805], 15, 10.5], [[4279, -752], [4230, -743], 15, 10.5]], [4224.9, -782, 4230.2, -754, 4230.7, -754.1, 4225.4, -782.1]),
-  rosWings2: wings([[[4191, -729], [4226, -736], 11, 13]], [4231.1, -698, 4224.7, -731, 4224.2, -730.9, 4230.6, -697.9]),
+  rosWings2: wings([[[4191, -729], [4226, -736], 11, 14]], [4231.1, -698, 4224.7, -731, 4224.2, -730.9, 4230.6, -697.9]),
   rosWings3: wings([[[4248, -685], [4298, -694], 15, 8], [[4307, -642], [4258, -632], 15, 8]], [4252.1, -678, 4259.1, -640, 4259.6, -640.1, 4252.6, -678.1]),
-  rosWings4: wings([[[4207, -616], [4254, -624], 14, 12.5], [[4263, -579], [4227, -572], 11, 12.5]]), rosWings5: wings([[[4277, -574], [4318, -582], 13, 10], [[4328, -529], [4286, -522], 13, 10]]),
+  rosWings4: wings([[[4207, -616], [4254, -624], 14, 12.5], [[4263, -579], [4227, -572], 11, 12.5]]), rosWings5: wings([[[4277, -574], [4318, -582], 13, 11], [[4328, -529], [4286, -522], 13, 11]]),
   rosWings6: wings([[[4291, -468], [4256, -462], 11, 14]]),
   rosLong1: single([[[4191, -724], [4200, -681], 13, 13]]), rosLong2: single([[[4196, -675], [4207, -610], 20, 13]]), rosLong3: single([[[4226, -576], [4238, -512], 20, 12.5]], SMALL_ONES), rosLong4: single([[[4246, -513], [4255, -466], 14, 12]], SMALL_ONES),
   rosDark: { style: MODERN, walls: ['#8b8f90'], roof: 'flat', hall: 1 }, rosNursery: { style: LAMELLA, plain: 1, walls: ['#8f5a48'], brick: 1, roof: 'flat', cap: '#4d5458' },
