@@ -99,7 +99,7 @@ Off the city's aerial photo of 2025, in `src/buildings/districts/slatta-damm-wor
 | **-1986,-2487** | Pre-school: hipped orange-red roof; asphalt with cars in the north; in the west a fenced yard with green and blue rubber, two pits of sand and a path of asphalt | Made; which play things stand there is partly a guess |
 | **-2446,-2418** | Filling station: flat white roofs, the north-eastern one higher, asphalt to the streets, grass in the east | Made; walls and glass are a guess. Pumps are missing |
 
-**The yard west of -1250,-2449** (`src/yards/slatta-damm-works-yard.js`): 23 cars on bare ground along the fence, in a block in the middle and in the angle south of the hall, three containers and two skips stand where the photo shows them. A photo is one day; what lies in the heaps by the fence is a guess. The game invents nothing more there.
+**The yard west of -1250,-2449** (`src/yards/slatta-damm-works-yard.js`): 22 cars on bare ground along the fence, in a block in the middle and in the angle south of the hall, three containers and two skips stand where the photo shows them; those by the hall's south wall about 2 m further out, and a 23rd is left out, because the game has a door there. A photo is one day; what lies in the heaps by the fence is a guess. The game invents nothing more there.
 
 **In the lawn at -2204,-2662:** a round paved place 7.6 m across, a planted ring in the south and west, a clipped hedge in the north-east, stepping stones to the house. Made. There is no house at -1706,-2731: the map's box is taken away.
 

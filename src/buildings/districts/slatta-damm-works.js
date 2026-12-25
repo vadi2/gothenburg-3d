@@ -41,7 +41,7 @@ export const LOOKS = {
     ...domes([-1113.5, -2439.1], [-1110, -2438.8], [-1106.3, -2438.4], [-1102.6, -2438.1], [-1099.3, -2437.8]),
     part('brown', [-1118.6, -2408.8, -1116.5, -2432, -1107.6, -2431.2, -1109.6, -2408], { walls: 0.25, rise: 1.3 }),
     part('dark', [-1108.6, -2415.6, -1107, -2435.2, -1098, -2434.4, -1099.7, -2414.8], { walls: 0.3, rise: 1.4, hip: 0.2 }),
-    ...domes([-1099.4, -2428], [-1099.8, -2424], [-1100.1, -2420], [-1100.4, -2416.5]).map((q) => ({ ...q, walls: 0.7 })), // on the foot of the slope
+    ...domes([-1099.4, -2428], [-1099.8, -2424], [-1100.1, -2420], [-1100.4, -2416.5]).map((q) => ({ ...q, walls: 0.9 })), // on the foot of the slope
   ]),
   // The filling station: white flat roofs, the north-eastern one a step higher; the shop looks east. Walls and windows are a guess.
   sdStation: {
