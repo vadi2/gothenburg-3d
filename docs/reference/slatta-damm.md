@@ -24,8 +24,11 @@ Assumed: windows, doors, which part of a link is garage and which entrance, the 
 
 ## Nansensgatan: row houses, valued as built in 1962
 
-Eight outlines in two rows north of Björlandavägen (-1838 to -1626, about -2315). Two floors, homes about 7.3 m wide, four to an outline. Brick and boarded panels, concrete tiles in a new colour from home to home,
-a white chimney on every second party wall. Garage and drive to the north, balcony and garden to the south, with hedges or walls between the gardens. In the game: plain cream plaster with windows only, no balconies or garages. **To do.**
+Eight outlines in two rows north of Björlandavägen (-1838 to -1626, about -2315). Two floors, homes about 7.3 m wide and 11.8 m deep, four to an outline. Brick and boarded panels, concrete tiles in a new colour
+from home to home, a white chimney on every second party wall. Garage and drive to the north; to the south a balcony with a pale front, about half as wide as the home, over the patio, with hedges or walls between the gardens.
+In the game each outline was one plain cream house until T73 cut it (`pipeline/blocks/nansensgatan.py`).
+
+Assumed: that the brick is yellow, the brown of the panels, every window, and that neighbours mirror each other. Not made: white chimneys, patios under plastic roofs.
 
 ## Bjurslätts Torg and round it
 

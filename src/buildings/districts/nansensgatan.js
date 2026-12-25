@@ -6,11 +6,11 @@ import { settleHouses } from './settle.js';
 const FRAME = '#e9e8e2', DOOR = '#5d4636', PANEL = '#6f5a48', BRICK = '#b59a6e', UNIT = 7.25;
 const STREET = [
   { box: BRICK, door: '#cfccc2', u: 0.3, w: 3.1, h: 2.4, deep: 0.05 }, { door: DOOR, u: 3.8, w: 0.95, over: 1 }, { win: 1, u: 5.4, w: 0.8, y: [1.1, 2.1] },
-  { board: PANEL, u: 0.7, w: 5.8, y: [3.35, 4.85] }, { win: 2, u: 0.9, w: 1.9, y: [3.5, 4.7] }, { win: 2, u: 4.4, w: 1.9, y: [3.5, 4.7] },
+  { board: PANEL, raised: 1, u: 0.7, w: 5.8, y: [3.35, 4.85] }, { win: 2, u: 0.9, w: 1.9, y: [3.5, 4.7] }, { win: 2, u: 4.4, w: 1.9, y: [3.5, 4.7] },
 ];
 const GARDEN = [
   { win: 3, u: 0.7, w: 2.9, y: [0.45, 2.2] }, { door: '#dcd9cf', u: 3.8, w: 0.9 }, { win: 2, u: 5.2, w: 1.4, y: [0.95, 2.2] },
-  { balcony: '#dddbd3', u: 0.3, w: 3.7, y: 2.75, deep: 1.1 }, { win: 2, u: 0.9, w: 2.2, y: [2.9, 4.75] }, { board: PANEL, u: 4.4, w: 2.3, y: [3.35, 4.85] }, { win: 2, u: 4.6, w: 1.9, y: [3.5, 4.7] },
+  { balcony: '#dddbd3', u: 0.3, w: 3.7, y: 2.75, deep: 1.1 }, { win: 2, u: 0.9, w: 2.2, y: [2.9, 4.75] }, { board: PANEL, raised: 1, u: 4.4, w: 2.3, y: [3.35, 4.85] }, { win: 2, u: 4.6, w: 1.9, y: [3.5, 4.7] },
 ];
 const turned = (parts) => parts.map((p) => ({ ...p, u: UNIT - p.u - p.w }));
 /** Every other home is the mirror image of its neighbour; two homes share a chimney. */
