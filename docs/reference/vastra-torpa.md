@@ -88,7 +88,7 @@ All from [A] of 2025, read off to about a metre, unless it says something else.
 - **The three white rows at 3978,-1135; 4013,-1133; 4046,-1131:** orange, brown and pink-brown tiles; the third has eight pale boxed dormers to the south-east, whose height is a guess.
 - **The old garden, 4058,-540.** Two glasshouses with glass gables on a low sill, reddish slabs between them, plots and beds round three sides. What grows there is invented.
 - **Yards of asphalt with counted cars:** the rows by the wood (4430,-645), Torpagatan (4342,-1021), behind the round block (4326,-985), between the white rows (4061,-1132 and 3962,-1145). The last two lie partly in
-  deep shadow: how many cars stand there is an estimate. Smaller ones without marked bays: the red house by the roundabout, three cars at 3990,-1116, the two nurseries, the villa at 4086,-583.
+  deep shadow: how many cars stand between the third and the fourth row is an estimate, and what stands against the first is left out. Smaller ones without marked bays: three cars at 3990,-1116, the two nurseries, the villa at 4086,-583.
 - **The low hall, 4246,-883.** The survey has its foot at 56.3 m in a pit, the street round it at 59 to 63 m, and a stair outside at 4251,-848. The game's ground has no pit, so the gate stands where the ground is lowest, in the south-west.
 
 ## Guessed
