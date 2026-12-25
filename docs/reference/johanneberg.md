@@ -141,6 +141,10 @@ outline and eaves (57.8 m). **Seen from above:** the posts, the flat middle, a c
 its northern end; the southern wing white panels over its windows and a green copper edge; the northern part two storeys; a round stair of brick between them; white cloth held out over some windows; a low hall of glass with a porch. **Measured:** outlines, and
 57.1 m for the top of the main part, 54.0 m for the northern one. **Seen from above:** grey felt, the boxes on the roofs. **Guessed:** the walls towards the hill.
 
+**Sven Hultins gata 8** (629,2320; `src/features/landmarks/sven-hultins-gata-8.js`). **Read off the owner's photograph:** plum-red brick with corner piers, rows of broad windows of dark metal under a thin green line, brown copper at the top, a ground floor of glass
+between close uprights, low parts of darker brick in front, the way in under a slab of concrete, a path of red brick, a bent bench, and the sculpture of two brick pillars that lean apart. **Measured:** outlines and roofs (61.5 to 63.9 m, the low ones 52.7 m). **Worked out:** the
+sculpture stands about 10 m from the wall (from the photograph's perspective) and is about 9 m high (its shadow against that of the house). **Guessed:** the northern and southern high parts, drawn like the middle one, and the walls towards the yard. Not drawn: the rings of setts round the sculpture.
+
 **Photographs of every house on the campus** are on the two owners' sites: chalmersfastigheter.se/en/my-property and akademiskahus.se (Campus Johanneberg, buildings). For looking only; none is in the repository.
 
 # Doors

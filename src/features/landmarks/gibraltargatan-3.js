@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges } from './facade.js';
 
-const RENDER = paint('#d6d5cf', 'plaster'), STONE = paint('#8d9196', 'step'), SLATE = paint('#4d5356', 'slate'), COPPER = paint('#7fa593', 0), LINE = paint('#3f5a50', 0), GRANITE = paint('#a49c90', 'granite'), SASH = paint('#3a3431', 0), FELT = paint('#5f676d', 'roofing'), OAK = paint('#5b4433', 'wood'), SAND = paint('#b3ab99', 'step');
+const RENDER = paint('#d6d5cf', 'trim'), STONE = paint('#8d9196', 'step'), SLATE = paint('#4d5356', 'slate'), COPPER = paint('#7fa593', 0), LINE = paint('#3f5a50', 0), GRANITE = paint('#a49c90', 'granite'), SASH = paint('#3a3431', 0), FELT = paint('#5f676d', 'roofing'), OAK = paint('#5b4433', 'wood'), SAND = paint('#b3ab99', 'step');
 const AT = [649.3, 1737.6], RING = [[667, 1740.5], [641, 1753.6], [631.5, 1734.7], [657.5, 1721.6]].map(([x, z]) => [x - AT[0], z - AT[1]]); // south, west, north, east
 const FLOOR = 1.2, HIGH = 12.1; // the ground floor and the top of the cornice above the lowest ground at the walls
 
