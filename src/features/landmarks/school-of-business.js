@@ -22,10 +22,10 @@ const footOf = (ring, ground) => Math.min(...edges(ring).flatMap(({ a, b, len })
 
 function newHouse(p, f, drop, ground) {
   const q = from(NEW), NW = q(-283.5, 1075.5), NE = q(-245.7, 1077.5), SE = q(-249.8, 1123.8), SW = q(-287.6, 1121.8), low = footOf([NW, NE, SE, SW], ground);
-  /** A window, or a row of doors. The street climbs along the house: the lowest windows start above it, and where less than half a metre is left there is none. */
+  /** A window, or a row of doors. The street climbs along the house: the lowest windows start above it, and where less than 1.2 m is left there is none. */
   const pane = (w, doors = []) => (t0, t1, y0, y1, c, r) => {
     const street = y1 < 3, door = street && doors.includes(c);
-    const sill = street ? Math.max(y0, ...[t0, (t0 + t1) / 2, t1].map((t) => { const [x, , z] = w.P(t, 0, 0.3); return ground(x, z) + (door ? 0.02 : 0.25); })) : y0, blank = sill > y1 - 0.5;
+    const sill = street ? Math.max(y0, ...[t0, (t0 + t1) / 2, t1].map((t) => { const [x, , z] = w.P(t, 0, 0.3); return ground(x, z) + (door ? 0.02 : 0.25); })) : y0, blank = sill > y1 - 1.2;
     w.quad(CONCRETE, t0, t1, y0, blank ? y1 : sill);
     if (!blank) w.pane(t0, t1, sill, y1, { depth: 0.42, n: door ? 4 : 1, rails: door ? [2.2] : [], frame: BRONZE, reveal: CONCRETE, shop: street, blinds: 0.06, lit: 0.3 });
   };
