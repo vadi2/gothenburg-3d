@@ -11,6 +11,7 @@ import { onSlipway } from '../bridges/slipway.js';
 import { groundNoise } from './terrain.js';
 import { indexGreen } from './terrain-tree-beds.js';
 import { layersOf } from '../core/spare-time.js';
+import { GOODS, SEEN } from '../yards/slatta-damm-works-yard.js';
 
 const LEVELS = { standard: { large: 230, small: 100 }, cinematic: { large: 420, small: 190 } }; // m to which they are drawn
 const ROOM = 220;       // at most this many of each kind
@@ -177,6 +178,8 @@ function* place(ctx) {
     return true;
   };
 
+  for (const [kind, x, z, rot, tint = [1, 1, 1]] of GOODS) out[kind].push({ x, z, rot, level: 0, tall: 1, tint });
+  const seen = (x, z) => x > SEEN[0] && x < SEEN[2] && z > SEEN[1] && z < SEEN[3]; // a photo says what stands there
   for (const yard of yards) {
     const rings = yard.r.map((r) => flatToXZArray(r)), ring = rings[0], b = ringBounds(ring), site = isPort(yard) ? 2 : yard.c === 'construction' ? 1 : 0;
     let long = 0, rot = 0;
@@ -187,7 +190,7 @@ function* place(ctx) {
     const mid = { x: (b.minx + b.maxx) / 2, z: (b.minz + b.maxz) / 2, rot }, half = Math.ceil(Math.hypot(b.maxx - b.minx, b.maxz - b.minz) / 2 / CELL);
     for (let j = -half; j <= half; j++) for (let i = -half; i <= half; i++) {
       const [cx, cz] = spot(mid, i * CELL, j * CELL), ix = Math.round(cx), iz = Math.round(cz);
-      if (!pointInRing(cx, cz, ring) || [...groups.near(cx, cz, CELL * 0.8)].some((g) => Math.hypot(g[0] - cx, g[1] - cz) < CELL * 0.8)) continue; // two areas may overlap
+      if (!pointInRing(cx, cz, ring) || seen(cx, cz) || [...groups.near(cx, cz, CELL * 0.8)].some((g) => Math.hypot(g[0] - cx, g[1] - cz) < CELL * 0.8)) continue; // two areas may overlap
       groups.insert([cx, cz], cx, cz, cx, cz);
       let luck = hash(ix, iz, 1);
       const group = GROUPS.find((g) => (luck -= g.share[site] ?? 0) < 0);

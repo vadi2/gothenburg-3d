@@ -93,10 +93,15 @@ Off the city's aerial photo of 2025, in `src/buildings/districts/slatta-damm-wor
 | **-1250,-2449** | Brown sheet with a strip of glass in the west, dark roofs along the north, two pale ridges that meet at an angle in the rest | Made; how steep is a guess |
 | **-1200,-2431**, -1174,-2426, -1172,-2455 | Mid grey, eight small roof lights on the first and four in a row on the third, a darker box a floor higher on the second | Made |
 | **-1151,-2434**, -1134,-2429 | Mid grey, a short pale roof light on the first, one of glass 24 m long on the second. In front of the second a white roof whose shadow falls 6 m across the roof behind it, so it stands about 3 m higher | Made |
+| **-1107,-2429** | Five parts: a dark strip and a row of five roof lights across the north, a brown ridge in the south-west, a hipped blue-grey one in the east with four roof lights along its foot, flat grey between | Made; how steep is a guess |
 | **-1491,-2297** | Orange tiles, seven dormers to the north, eight roof windows to the south, six balconies with red hoods to the south | Made, without the hoods |
 | **-1445,-2292** | Orange-red tiles, three dormers 10 to 12 m wide to the north, solar panels all along the south | Made |
 | **-1986,-2487** | Pre-school: hipped orange-red roof; asphalt with cars in the north; in the west a fenced yard with green and blue rubber, two pits of sand and a path of asphalt | Made; which play things stand there is partly a guess |
 | **-2446,-2418** | Filling station: flat white roofs, the north-eastern one higher, asphalt to the streets, grass in the east | Made; walls and glass are a guess. Pumps are missing |
+
+**The yard west of -1250,-2449** (`src/yards/slatta-damm-works-yard.js`): 23 cars on bare ground along the fence, in a block in the middle and in the angle south of the hall, three containers and two skips stand where the photo shows them. A photo is one day; what lies in the heaps by the fence is a guess. The game invents nothing more there.
+
+**In the lawn at -2204,-2662:** a round paved place 7.6 m across, a planted ring in the south and west, a clipped hedge in the north-east, stepping stones to the house. Made. There is no house at -1706,-2731: the map's box is taken away.
 
 The three houses at -1868,-2470, -1879,-2454 and -1861,-2486 look sunk into the slope. Their eaves are surveyed, above the sea; the photo shows level ground cut into the slope round them, which the ground of the game does not have.
 
