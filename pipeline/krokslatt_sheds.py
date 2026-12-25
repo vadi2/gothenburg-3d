@@ -3,6 +3,7 @@
 Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: public/data krokslatt-sheds.json; twice changes nothing)
        python3 -I pipeline/krokslatt_sheds.py public/data skar-sheds.json   (Skår and Kallebäck, docs/reference/skar.md)
        python3 -I pipeline/krokslatt_sheds.py public/data south-edge.json   (beyond the map's edge in Mölndal, docs/reference/south-edge.md)
+       ... kalltorp-sheds.json   (docs/reference/kalltorp.md)
 
 A list has one house a line: r: outline in dm, x east and y north; h: height in dm; c: class; k: roof colour, if it could be read; e: 1 if the height is measured; holes: outlines of its yards, the other way round.
 Or gone: the first corner of an outline of the map with no house there now.
@@ -38,12 +39,12 @@ def main(data, name="krokslatt-sheds.json"):
         if "k" in s:
             roofs[middle_m(new)] = s["k"]
     city["buildings"] = [b for i, o in enumerate(old) for b in (o, *behind.get(i, []))]
-    kept = [r for r in colours["roofs"] if roofs.get(tuple(r["p"]), r["k"]) == r["k"]]
-    there, middles = {tuple(r["p"]) for r in kept}, shapely.STRtree(shapely.points([r["p"] for r in kept]))
+    # Each colour goes behind that of the nearest roof, and no other line of the file moves: a pull request that sorts it conflicts with every other one.
+    rows = [{**r, "k": roofs.pop(tuple(r["p"]), r["k"])} for r in colours["roofs"]]
+    places, following = shapely.STRtree(shapely.points([r["p"] for r in rows])), {}
     for p, k in roofs.items():
-        if p not in there:  # behind its neighbour, so that every other line keeps its place
-            kept[int(middles.nearest(shapely.Point(p)))].setdefault("then", []).append({"p": list(p), "k": k, "new": 1})
-    colours["roofs"] = [r for o in kept for then in [o.pop("then", [])] for r in (o, *then)]
+        following.setdefault(int(places.nearest(shapely.Point(p))), []).append({"p": list(p), "k": k, "new": 1})
+    colours["roofs"] = [r for i, o in enumerate(rows) for r in (o, *following.get(i, []))]
     pack.write_layer(data / "buildings.json", city)
     pack.write_layer(data / "roofs.json", colours)
     print(f"{sum(map(len, behind.values()))} of {len(sheds)} houses added")
