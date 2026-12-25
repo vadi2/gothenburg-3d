@@ -368,8 +368,9 @@ export function wheel(m, s, outer, z, r, near, plain, steered) {
         const [q0, u, wider] = along[i], q = q0 * rim, e = v * (lerp(d.w[0], d.w[1], u) + wider) * r, t = c + (d.pair ? h * lerp(d.hub, d.pair, u) : 0);
         return [s * (outer - 0.014 - d.dish * (1 - u) ** 1.6 - x), r + Math.sin(t) * q + Math.cos(t) * e, z + Math.cos(t) * q - Math.sin(t) * e];
       };
-      // The face with its edges broken; then its sides, which reach back and grow narrower.
-      m.grid(3, 3, (i, j) => { const v = [-1, -0.86, 0.86, 1][s > 0 ? 3 - j : j]; return point(i, v, Math.abs(v) === 1 ? 0.006 : 0); }, (i, j) => [j === 1 ? d.face : d.side, part]);
+      // The face with its edges broken, flat but shaded as if crowned; then its sides, which reach back and grow narrower.
+      const over = (j) => [-1, -0.86, 0.86, 1][s > 0 ? 3 - j : j], crown = (i, j) => { const v = over(j), lean = v ** 9 + 0.18 * Math.sign(v); return [s, Math.cos(c) * lean, -Math.sin(c) * lean]; };
+      m.grid(3, 3, (i, j) => point(i, over(j), Math.abs(over(j)) === 1 ? 0.006 : 0), (i, j) => [j === 1 ? d.face : d.side, part], { normal: crown });
       for (const e of [-1, 1]) m.grid(3, 1, (i, j) => (e * s > 0 === !!j ? point(i, e, 0.006) : point(i, e * 0.8, d.cover ? 0.035 : 0.042)), [d.side, part]);
     }
     const cap = 0.014 + d.dish;
