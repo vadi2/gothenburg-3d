@@ -7,8 +7,8 @@ import { beam, edges, lid, wall } from './facade.js';
 import { DOWN, UP, board, field, ledge, range, worldOf } from './boards.js';
 import { capitals } from './stroke-letters.js';
 
-const BRICK = paint('#96583f', 'brick'), PLASTER = paint('#a2513f', 'ochre'), TRIM = paint('#aa5b47', 0), CONCRETE = paint('#948c80', 0), PLINTH = paint('#a19c94', 0), GATE = paint('#834443', 0), GROOVE = paint('#743b3b', 0), DOOR = paint('#3b6574', 0);
-const FRAME = paint('#7d4139', 0), OLD = paint('#5c5049', 0), EDGE = paint('#8c4a40', 0), FELT = paint('#5b6468', 'roofing'), SLOPE = paint('#6c7579', 'roofing'), GREEN = paint('#6d7168', 'roofing'), PINK = paint('#a08a86', 0), SKY = paint('#5a6b7c', 'pane'), DOME = paint('#dfe2e1', 0), STEEL = paint('#8f9695', 0), INK = paint('#2b2c2e', 0);
+const BRICK = paint('#a97b63', 'brick'), PLASTER = paint('#ad7265', 'ochre'), TRIM = paint('#b67d6d', 0), CONCRETE = paint('#948c80', 0), PLINTH = paint('#a19c94', 0), GATE = paint('#91625e', 0), GROOVE = paint('#80544f', 0), DOOR = paint('#5f757a', 0);
+const FRAME = paint('#7d4139', 0), OLD = paint('#5c5049', 0), EDGE = paint('#9a665b', 0), FELT = paint('#5b6468', 'roofing'), SLOPE = paint('#727b7f', 'roofing'), SHADE = paint('#444c51', 'roofing'), GREEN = paint('#6d7168', 'roofing'), PINK = paint('#a08a86', 0), SKY = paint('#5a6b7c', 'pane'), DOME = paint('#dfe2e1', 0), STEEL = paint('#8f9695', 0), INK = paint('#2b2c2e', 0);
 const PANE = [paint('#4b5a63', 'pane'), paint('#505f67', 'paneRoom')], DULL = [paint('#544f49', 'pane'), paint('#5f5a53', 'pane')], HALL = paint('#52626a', 'paneLit');
 
 // Local frame: x along the nave (towards the river, south-east), z across it (south-west), y = 0 on the yard before the gates.
@@ -89,11 +89,12 @@ function works(p, f, drop) {
   slab(f, -78.7, END, N + 0.3, SOUTH, null, southTop, FELT, [0.3, 0.4, 0, 0.4]); slab(f, -85.2, -79, 36.2, SOUTH, null, southTop, FELT, [0.3, 0, 0.3, 0.4]); slab(f, -66.9, WEST - 0.5, 8.6, N + 0.3, null, southTop, FELT, [0.3, 0, 0.3, 0]);
   f.quad(GREEN, [SIDE - 0.3, sideTop(SIDE) + 0.1, STEP - 0.3], [-0.7, 14.4, STEP - 0.3], [-0.7, 14.4, -N], [SIDE - 0.3, sideTop(SIDE) + 0.1, -N], UP);
   f.quad(EDGE, [SIDE - 0.3, 13.4, STEP - 0.3], [-0.7, 14, STEP - 0.3], [-0.7, 14.4, STEP - 0.3], [SIDE - 0.3, sideTop(SIDE) + 0.1, STEP - 0.3], [0, 0, -1]); f.quad(EDGE, [SIDE - 0.3, 13.4, STEP - 0.3], [SIDE - 0.3, 13.4, -N], [SIDE - 0.3, sideTop(SIDE) + 0.1, -N], [SIDE - 0.3, sideTop(SIDE) + 0.1, STEP - 0.3], [-1, 0, 0]);
+  f.quad(EDGE, [SIDE - 0.3, 13.4, STEP - 0.3], [-0.7, 14, STEP - 0.3], [-0.7, 14, STEP], [SIDE - 0.3, 13.4, STEP], DOWN); f.quad(EDGE, [SIDE - 0.3, 13.4, STEP - 0.3], [SIDE, 13.4, STEP - 0.3], [SIDE, 13.4, -N], [SIDE - 0.3, 13.4, -N], DOWN);
   const over = (top) => (x, z) => top(x, z) + 0.12, rows = [[-57, -44], [-40.8, -28], [-24.5, -11.5], [-8.2, 8.6], [12.2, 24.6], [28.4, 41], [44.6, 57]];
   for (const [x0, x1] of rows) for (const z of [-6.8, 7]) lantern(f, [x0, x1, z - 1.9, z + 1.9], 'x', over(naveTop), 1.5, SKY, PINK, EDGE);
   lantern(f, [-57, 56, -1.9, 1.9], 'x', over(naveTop), 1.7, SKY, PINK, EDGE);
-  for (const x of [15, 27.2, 39.4, 51.6]) for (const [a, b] of x < 20 ? [[-34, -16]] : [[-58, -37.1], [-37.1, -16]]) lantern(f, [x - 2, x + 2, a, b], 'z', over(hallTop), 1.3, FELT, SLOPE, EDGE);
-  for (const x of [-69.4, -53.6, -33.4, -21.3, -9.1, 3, 15.2, 27.2, 39.4, 51.5]) lantern(f, [x - 2.3, x + 2.3, x < -50 && x > -60 ? 23 : 15, x < -50 && x > -60 ? 52 : 55.5], 'z', over(southTop), 1.5, FELT, SLOPE, EDGE);
+  for (const x of [15, 27.2, 39.4, 51.6]) for (const [a, b] of x < 20 ? [[-34, -16]] : [[-58, -37.1], [-37.1, -16]]) lantern(f, [x - 2, x + 2, a, b], 'z', over(hallTop), 1.3, SHADE, SLOPE, EDGE);
+  for (const x of [-69.4, -53.6, -33.4, -21.3, -9.1, 3, 15.2, 27.2, 39.4, 51.5]) lantern(f, [x - 2.3, x + 2.3, x < -50 && x > -60 ? 23 : 15, x < -50 && x > -60 ? 52 : 55.5], 'z', over(southTop), 1.5, SHADE, SLOPE, EDGE);
   for (const [z0, z1] of [[15, 22.6], [52.4, 60.4]]) p.block(-56, -50.6, southTop(0, z0) - 1, southTop(0, z0) + 2, z0, z1, FELT);
   for (const [x, z] of [[-19.6, 20.6], [-7.5, 20.6], [4.6, 20.6], [-31.7, 50.4], [-19.6, 50.4], [-7.5, 50.4]]) p.block(x - 0.6, x + 0.6, southTop(0, z) - 0.2, southTop(0, z) + 0.55, z - 1.4, z + 1.4, DOME);
   p.block(6, 11.4, 14, southTop(0, 34) + 1.7, 33.2, 34.6, STEEL); p.block(-9, -7.4, 13.5, 15, -24, -22, STEEL); p.block(-5, -3.4, 13.5, 15.6, -27, -25, STEEL);
@@ -111,7 +112,7 @@ function works(p, f, drop) {
   for (const z of [-8.45, -2.85, 2.85, 8.45]) win(f, E, z, 14.3, 4.4, 2.85, 6, 3);
   for (const z of [-8.35, 0, 8.35]) { slims(f, E, z); pair(f, E, z); }
   for (const z of [-3.7, 0.12]) { field(f, E, HALL, z, z + 3.58, 0.1, 4.8, 0.04); for (const i of range(4)) field(f, E, FRAME, z + i * 1.19 - 0.05, z + i * 1.19 + 0.05, 0.1, 4.8, 0.06); field(f, E, FRAME, z, z + 3.58, 2.5, 3.1, 0.07); }
-  ledge(f, E, FRAME, -3.9, 3.9, 4.8, 5, 0.9, 0.03); capitals(f, (u, v, d) => [END + 0.1 + d, 5.35 + v, -u], 'CURLINGHALL', 0.13, 0.05, INK);
+  ledge(f, E, FRAME, -3.9, 3.9, 4.8, 5, 0.9, 0.03); capitals(f, (u, v, d) => [END + 0.1 + d, 5.35 + v, -u], 'CURLINGHALL', 0.1, 0.05, INK);
   for (const z of [-9.3, -11.6]) door(f, E, z, 1.1, 2.2, GATE);
   for (const i of range(12)) { const a = (i * Math.PI) / 6, [c, s] = [Math.cos(a), Math.sin(a)]; f.quad(INK, E(0.8 * s - 0.07 * c, 17.5 + 0.8 * c + 0.07 * s, 0.05), E(0.8 * s + 0.07 * c, 17.5 + 0.8 * c - 0.07 * s, 0.05), E(0.55 * s + 0.07 * c, 17.5 + 0.55 * c - 0.07 * s, 0.05), E(0.55 * s - 0.07 * c, 17.5 + 0.55 * c + 0.07 * s, 0.05), E.n); } // the clock without a dial
 
@@ -140,7 +141,12 @@ function works(p, f, drop) {
   // The flat house between the hall and the nave.
   const U = alongZ(SIDE, -1);
   for (const x of [-13.3, -6.6]) { slims(f, T, x, OLD, DULL, 10); pair(f, T, x, OLD, DULL, 3.8); } door(f, T, -10);
-  for (const v of [-34.3, -28.6, -16.6]) slims(f, U, v, OLD, DULL, 10); for (const v of [-34.3, -27.6]) pair(f, U, v, OLD, DULL, 3.8); gate(f, U, -23.4, -19.6, 4.6);
+  slims(f, U, -34.3, OLD, DULL, 10); for (const v of [-30.1, -26.8, -25.8, -17, -16]) win(f, U, v, 10, 0.62, 2, 1, 3, OLD, DULL); for (const v of [-34.3, -27.6]) pair(f, U, v, OLD, DULL, 3.8); gate(f, U, -23.4, -19.6, 4.6);
+
+  const sx = SIDE - 1.15, sz = -28.5; // a spiral stair up to a door under the eaves
+  beam(p, [sx, 0, sz], [sx, 11.2, sz], 0.16, OLD);
+  for (const i of range(50)) { const a = i * 0.42, b = a + 0.4, y = 0.2 + i * 0.2, r = 0.95, A = [sx + r * Math.cos(a), y, sz + r * Math.sin(a)], B = [sx + r * Math.cos(b), y, sz + r * Math.sin(b)]; for (const n of [UP, DOWN]) f.quad(OLD, [sx, y, sz], A, B, [sx, y, sz], n); if (i % 2) beam(p, A, [A[0], y + 1, A[2]], 0.04, OLD); }
+  p.block(sx - 0.7, SIDE, 10.1, 10.2, sz - 0.6, sz + 0.6, OLD); field(f, U, DOOR, sz - 0.45, sz + 0.45, 10.2, 12.3, 0.06);
 
   // The office house.
   const O = alongX(OFFICE_N, -1), o = (px) => END - (px - 88) / 17.9, w = (px) => HALL_N - (px - 1328) / 19.4, W = alongZ(20.6, -1);
