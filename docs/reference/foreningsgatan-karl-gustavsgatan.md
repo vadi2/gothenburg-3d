@@ -16,12 +16,17 @@ Compared on e3cde5295 at 13:00, in Standard only.
 | 150,1284 | 250 | Föreningsgatan from the east |
 
 ## Föreningsgatan, south side, from the west
-| House | Real | Game |
+T40, 25 December: the first version of this table was one house out. Materials and floors below are from the national register of buildings (Bebyggelseregistret, CC0), checked against the photos and the
+roofs on the city's aerial photo of 2025. *Game before* is what stood there on e3cde5295. The looks are in `src/buildings/districts/foreningsgatan.js`.
+
+| House | Real | Game before |
 |---|---|---|
-| -130,1390 | cream plaster with thin grooves, **oval window in a pointed gable**, a wide arched window in a bay under a curved gable, dark brown frames, foot of rough stone | **yellow-brown brick** with a plain gable and even windows over a foot of dark blocks |
-| -109,1382 | three floors, **brown-red brick with pale stone bands and corners**, arched windows on the ground floor, a low four-sided roof with several chimneys | **white plaster**, a gable and a green sheet roof |
-| -86,1381 | **white boards**, two floors, low roof | a low white house; from this view no more can be told |
-| -62,1381 | cream plaster, a half-timbered gable, a rounded corner, **bright green copper roof**; before it a wall of rough stone with an iron rail and a hedge, a big willow | not in my pictures |
+| no 13, -150,1398 | villa of brown wood on a cellar of grey stone, red sheet roof | not in the pictures |
+| no 15, -130,1392 | brown boards, standing and lying, two floors on a high plastered cellar, pale green sheet | yellow-brown brick |
+| no 17, -110,1385 | cream plaster with thin grooves, **oval window in a pointed gable**, a wide arched window in a bay under a curved gable, dark brown frames, foot of rough stone; rebuilt 1912; dark green sheet | white plaster |
+| no 19, -86,1383 | three floors, **brown-red brick with pale stone bands and corners**, arched windows on the ground floor, a low four-sided red roof with several chimneys | white, low |
+| no 21, -60,1376 | **white boards**, two floors, a round tower on the north-east corner, red roof; behind it an annexe of the 1990s | |
+| no 23, -27,1362 | cream plaster, 1878, a half-timbered gable, a bay with a balcony, **bright green copper roof**; before it a wall of rough stone with an iron rail and a hedge, a big willow | yellow brick |
 
 Between the villas and the pavement: granite posts with iron fences, low stone walls, rhododendrons. No house stands on the pavement.
 

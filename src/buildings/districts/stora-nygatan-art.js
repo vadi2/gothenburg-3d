@@ -23,6 +23,7 @@ export const MOAT = {
     for (const e of [-1, 1]) {
       const u = m + (e * (w / 2 + 0.25)), low = y - (0.25 * rise) / (w / 2);
       paint(sheet); t.setNormal(ux * e * s, c, -uy * e * s); const p = [[u, low + 0.18, O], [m, tip + 0.18, O], [m, tip + 0.18, -deep], [u, low + 0.18, -deep]]; for (const [x, v, o] of e > 0 ? p.reverse() : p) put(x, v, o); t.quad();
+      paint(trim); t.setNormal(-ux * e * s, -c, uy * e * s); for (const [x, v, o] of [...p].reverse()) put(x, v - 0.02, o); t.quad(); // and its underside, where it hangs over
       paint(trim); const q = [[u, low - 0.1], [m, tip - 0.1], [m, tip + 0.18], [u, low + 0.18]]; quad(e < 0 ? q : q.reverse(), O);
     }
   },
