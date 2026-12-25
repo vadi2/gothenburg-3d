@@ -188,7 +188,7 @@ function* build(ctx) {
     }
     return false;
   }
-  const lane = (s) => ROAD_WIDTH[s.cls] >= 5 && s.cls !== 'pedestrian' && !s.bridge;
+  const lane = (s) => (ROAD_WIDTH[s.cls] >= 5 || s.cls === 'layby') && s.cls !== 'pedestrian' && !s.bridge;
   const inLane = (x, z, by) => { const r = ctx.nearestRoad(x, z, 10, lane); return r && r.dist < r.seg.width / 2 - by ? r : null; };
   /** Is this in the lanes of a street that crosses the track, which runs along dx, dz? */
   const crossing = (x, z, dx, dz) => {
@@ -198,6 +198,11 @@ function* build(ctx) {
     }
     return false;
   };
+  const { stations = [], halfLen, halfDepth } = ctx.bikeShare ?? {};
+  const atDocks = (x, z) => stations.some((s) => {
+    const dx = x - s.x, dz = z - s.z, sin = Math.sin(s.heading), cos = Math.cos(s.heading);
+    return Math.abs(dx * sin + dz * cos) < halfLen + 0.4 && Math.abs(dx * cos - dz * sin) < halfDepth + 0.4;
+  });
   /** Streets are drawn wider or narrower than they are: a mast in a lane goes to the kerb. False if there is no room: the wires then
    *  hang from something else. Between two tracks along the street it may stay, as in reality. */
   function clearOfLanes(m) {
@@ -206,7 +211,7 @@ function* build(ctx) {
     const nx = Math.cos(r.dir), nz = -Math.sin(r.dir);
     const move = (dx, dz) => {
       const x = m.x + dx, z = m.z + dz;
-      if (inLane(x, z, -0.4) || nearestTrack(x, z, MAST_CLEAR) || ctx.blockedAt(x, z) || afloat(x, z)) return false;
+      if (inLane(x, z, -0.4) || nearestTrack(x, z, MAST_CLEAR) || ctx.blockedAt(x, z) || afloat(x, z) || atDocks(x, z)) return false;
       m.x = x; m.z = z; offLane++;
       return true;
     };
@@ -224,7 +229,7 @@ function* build(ctx) {
     if (inBuilding(m.x, m.z) || afloat(m.x, m.z)) continue;
     if (!clearOfTrams(m)) { dropped++; continue; }
     if (!clearOfLanes(m)) { dropped++; continue; }
-    Object.assign(m, behindKerb(ctx, m.x, m.z, (x, z) => !nearestTrack(x, z, MAST_CLEAR) && !afloat(x, z) && !onBikeWay(ctx, x, z)));
+    Object.assign(m, behindKerb(ctx, m.x, m.z, (x, z) => !nearestTrack(x, z, MAST_CLEAR) && !afloat(x, z) && !atDocks(x, z) && !onBikeWay(ctx, x, z)));
     if (mastGrid.near(m.x, m.z, 2).some((o) => Math.hypot(o.x - m.x, o.z - m.z) < 2)) { dropped++; continue; } // one of them is enough: some were moved to the same kerb
     mapped.push(m); masts.push(m);
     mastGrid.insert(m, m.x, m.z, m.x, m.z);
