@@ -1,7 +1,7 @@
 // The row on Packhusplatsen by the river, and Residenset across the canal: Hertziahuset (1901), a granite shipping office (1942),
 // the court of appeal (rebuilt 1928) and the governor's residence (1650) with the county office (1921) beside it.
 // Plans follow the map outlines. The river and canal fronts are measured off straight-on photographs, scaled from the width of each
-// house on the map; the backs, the yards and most of the short sides are guesses. Signs and names are left out.
+// house on the map; the backs, the yards and most of the short sides are guesses, unless a house's own comment says more. Signs and names are left out.
 import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { edges, joints, rect } from './facade.js';
@@ -129,14 +129,12 @@ function hertzia(p, f, drop) {
   p.lathe([[1.15, 0], [1.15, 0.18], [0.92, 0.35], [0.98, 0.8], [0.8, 1.4], [0.42, 2.05], [0.18, 2.7], [0.07, 3.5], [0.02, 4.3]], 8, COPPER, MID, 28.15, cz); p.ball(0.16, C.gold, MID, 31.75, cz);
 }
 
-/** The direction a triangle faces, on the side of `n`. */
-const facing = (a, b, c, n) => { const [u, v] = [b, c].map((q) => q.map((w, i) => w - a[i])), m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], k = (m[0] * n[0] + m[2] * n[1] < 0 ? -1 : 1) / Math.hypot(...m); return m.map((q) => q * k); };
 /** A sitting or striding figure, 1.9 m high, in flat relief on a wall: head, body, a raised arm, thighs and shins. */
 function figure(f, e, t, y, s, hex) {
   const S = [(e.b[0] - e.a[0]) / e.len, (e.b[1] - e.a[1]) / e.len], [x, z] = at(e, t), P = (u, v, d) => [x + S[0] * u * s + e.n[0] * d, y + v, z + S[1] * u * s + e.n[1] * d];
   for (const [u, v, outline, d] of [[0.02, 1.62, oval(0.13, 0.16, 8), 0.11], [0, 1.12, leaf(0.9, 0.42, 1.65), 0.13], [0.22, 1.6, leaf(0.75, 0.16, 1.05), 0.08], [-0.26, 1.16, leaf(0.6, 0.15, 0.9), 0.08],
     [0.14, 0.72, leaf(0.62, 0.24, -0.45), 0.11], [-0.1, 0.55, leaf(0.75, 0.22, 1.3), 0.1], [0.3, 0.32, leaf(0.66, 0.17, 1.35), 0.09], [-0.22, 0.12, leaf(0.5, 0.14, 0.5), 0.07]])
-    outline.forEach(([a, b], i) => { const [c, g] = outline[(i + 1) % outline.length]; f.tri(hex, P(u + a, v + b, 0.012), P(u + c, v + g, 0.012), P(u, v, d * 1.6), facing(P(u + a, v + b, 0.012), P(u + c, v + g, 0.012), P(u, v, d * 1.6), e.n)); });
+    outline.forEach(([a, b], i) => { const [c, g] = outline[(i + 1) % outline.length]; f.tri(hex, P(u + a, v + b, 0.012), P(u + c, v + g, 0.012), P(u, v, d * 1.6), [e.n[0], 0, e.n[1]]); });
 }
 
 /** Shipping office of 1942 by Sven Steen: smooth granite slabs, weathered here and there, a plain grid of windows, a French balcony with a key pattern
@@ -153,12 +151,12 @@ function granitePalace(p, f, drop) {
       if (k === 2 && y < 2 && Math.abs(i - 6) < 2) continue; // the way in
       f.window(...at(e, t), ...e.n, y, y < 2 ? 1.45 : 1.35, h, y < 2 ? low : upper);
     }
-    const holes = [...f.holes(e), ...(k === 2 ? [[e.len / 2, 6.8, 0, 5.2], [e.len / 2, 37.4, 8.2, 1.15]] : [])], ROW = 0.915, COL = e.len / Math.round(e.len / 1.27);
+    const holes = [...f.holes(e), ...(k === 2 ? [[e.len / 2, 6.8, 0, 5.2], [e.len / 2, 36.8, 8.2, 1.15]] : [])], ROW = (EAVE - 1.1) / 20, COL = e.len / Math.round(e.len / 1.27);
     rustic(f, e, 0.8, EAVE - 0.3, 20, JOINT, holes.map(([t, w, y, h]) => [t, w / 2 + 0.1, y - 0.1, y + h + 0.1])); joints(f, e, 0.8, EAVE - 0.3, JOINT, holes, COL);
     // Single slabs darker or paler than the rest, more of the dark ones under the sills.
     for (let r = 0; r < 20; r++) for (let c = 0; (c + 1) * COL < e.len + 0.01; c++) {
       const t = c * COL, y = 0.8 + r * ROW, under = holes.some(([m, w, b]) => Math.abs(t + COL / 2 - m) < w / 2 + 0.3 && b > y && b < y + 2 * ROW), v = hash01(k * 71.3 + r * 9.7 + c * 3.1);
-      if (y + ROW > EAVE - 0.3 || (v > (under ? 0.6 : 0.3) && v < 0.9) || Math.abs(y + ROW / 2 - 5.1) < 0.6 || holes.some(([m, w, b, h]) => t < m + w / 2 + 0.12 && t + COL > m - w / 2 - 0.12 && y < b + h + 0.12 && y + ROW > b - 0.16)) continue;
+      if (y + ROW > EAVE - 0.29 || (v > (under ? 0.6 : 0.3) && v < 0.9) || Math.abs(y + ROW / 2 - 5.1) < 0.6 || holes.some(([m, w, b, h]) => t < m + w / 2 + 0.12 && t + COL > m - w / 2 - 0.12 && y < b + h + 0.12 && y + ROW > b - 0.16)) continue;
       const [a, b] = [at(e, t + 0.04), at(e, t + COL - 0.04)], P = ([x, z], h) => [x + e.n[0] * 0.012, h, z + e.n[1] * 0.012];
       f.quad(v < 0.9 ? WORN : PALE, P(a, y + 0.04), P(b, y + 0.04), P(b, y + ROW - 0.04), P(a, y + ROW - 0.04), [e.n[0], 0, e.n[1]]);
     }
@@ -167,12 +165,12 @@ function granitePalace(p, f, drop) {
     if (k === 2) for (let i = 4; i < 8; i++) figure(f, e, (ts[i] + ts[i + 1]) / 2, 5.95, i % 2 ? 1 : -1, FIGURE);
   }
   // The balcony: a thin slab, and a parapet of stone cut in a key pattern.
-  f.block(0, Z, 0, 1, 37.2, 8.24, 8.38, 0.62, CARVED); f.block(0, Z + 0.46, 0, 1, 37.2, 8.38, 9.28, 0.12, GROOVE); f.block(0, Z + 0.43, 0, 1, 37.2, 9.26, 9.34, 0.2, CARVED);
-  for (const s of [-1, 1]) f.block(s * 18.54, Z, 0, 1, 0.12, 8.38, 9.28, 0.5, SLAB);
-  key(f, { a: [-18.5, Z + 0.58], b: [18.5, Z + 0.58], n: [0, 1], len: 37 }, 8.47, 9.18, 0.03, CARVED, 0.95, 0.13);
+  f.block(0, Z, 0, 1, 36.6, 8.24, 8.38, 0.62, CARVED); f.block(0, Z + 0.46, 0, 1, 36.6, 8.38, 9.28, 0.12, GROOVE); f.block(0, Z + 0.43, 0, 1, 36.6, 9.26, 9.34, 0.2, CARVED);
+  for (const s of [-1, 1]) f.block(s * 18.24, Z, 0, 1, 0.12, 8.38, 9.28, 0.46, SLAB);
+  key(f, { a: [-18.2, Z + 0.58], b: [18.2, Z + 0.58], n: [0, 1], len: 36.4 }, 8.47, 9.18, 0.03, CARVED, 0.95, 0.13);
   // Entrance: a deep frame of ribbed stone round glazed doors of oak, three windows wide.
   strip(f, 0, Z, 0, 1, 6.7, 0.1, 5.02, 0.1, CARVED);
-  f.window(0, Z + 0.1, 0, 1, 0.3, 5, 4.1, { glass: SASH, bars: [5, 1], bar: SASH, frame: CARVED, fw: 0.4, out: 0.16, depth: 0.6, panes: true }); p.steps(0, Z, 0, 1, 6, 0.3, 0.35);
+  f.window(0, Z + 0.1, 0, 1, 0.3, 5, 4.1, { glass: SASH, bars: [5, 1], bar: SASH, frame: CARVED, fw: 0.4, out: 0.16, depth: 0.6, panes: true }); p.steps(0, Z, 0, 1, 6, 0.28, 0.35);
   for (const s of [-1, 1]) for (const u of [2.72, 2.86, 3]) f.block(s * u, Z + 0.1, 0, 1, 0.06, 0.4, 4.7, 0.2, SLAB);
   p.cyl(0.05, 0.09, 6.5, 8, C.white, 0, 23.6, 4); p.ball(0.13, C.gold, 0, 26.9, 4);
   // The flagpole on the corner towards the canal: a tall foot of green bronze with sails and figures, here only its outline.

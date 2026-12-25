@@ -1,4 +1,4 @@
-// Two brick landmarks. The navigation school on Kvarnberget (1859-62, tower and gable of 1914-16): red brick on granite, a tower with
+// Two brick landmarks. The navigation school on Kvarnberget (1859-62, tower and gable of 1914-16): dark red-brown brick on granite, a tower with
 // clocks and a signal mast. The corner house on Järntorget: orange brick striped with grey stone, three corner bays under onion domes.
 // Plans follow the map outlines; bays, windows and colours are read off photographs, heights scaled from the width of each front on
 // the map. Yards and backs are guesses. Signs are left out.

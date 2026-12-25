@@ -1,30 +1,27 @@
-// The brick shaft on the factory ground at Lundby: a wide round chimney, open at the top, that rises out of a low eight-sided house.
+// The brick shaft on the factory ground at Lundby: a wide round chimney, open at the top, that stands half inside the south side of a low eight-sided house.
 // Plan and both heights off the city's base map, the flat roof behind its pale edge and the black mouth off the aerial photos of 2021 and 2025.
 // What it was for is not known here. Guesses: that the house is of the same brick as the chimney, its door and gratings, the band under the rim.
 import { paint } from '../../core/landmark-kit.js';
-import { edges } from './facade.js';
+import { edges, lid } from './facade.js';
 import { at, round } from './school-jarntorget.js';
 
 const BRICK = paint('#b57a5f', 'brick'), COURSE = paint('#8a5a47', 'brick'), RIM = paint('#bdb9b0', 'step'), FELT = paint('#6c7074', 'roofing'), FOOT = paint('#94908a', 'granite'), SOOT = paint('#191817', 0);
 const STEEL = paint('#66706f', 0), SLAT = paint('#3d4342', 0), HATCH = paint('#a9b7bd', 0);
-const UP = [0, 1, 0];
 
 // Local frame: x east, z south, the middle of the eight-sided house at 0; y = 0 is the ground at the door, TOP and MOUTH are heights over that.
 const HOUSE = round(0, 0, [Math.sin(-0.21), Math.cos(-0.21)], 4.35, 8), SHAFT = [-1, 4.05], R = 2.75, TOP = 4.8, MOUTH = 14.8;
-const circle = (r, n = 40) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return [SHAFT[0] + Math.cos(a) * r, SHAFT[1] + Math.sin(a) * r]; });
-/** A flat ring between two outlines with the same number of corners. */
-const flat = (f, outer, inner, y, hex) => outer.forEach((a, i) => { const k = (i + 1) % outer.length; f.quad(hex, [a[0], y, a[1]], [outer[k][0], y, outer[k][1]], [inner[k][0], y, inner[k][1]], [inner[i][0], y, inner[i][1]], UP); });
+const circle = (r, n = 40) => round(...SHAFT, [1, 0], r, n);
 
 function shaft(p, f, drop) {
   const inside = p.grow(HOUSE, -0.38), pipe = circle(R), bore = circle(2.2), E = edges(HOUSE);
   f.walls(HOUSE, -drop, 0.35, FOOT); f.walls(HOUSE, 0.35, TOP, BRICK); f.band(HOUSE, 0.25, 0.37, 0.05, FOOT); f.band(HOUSE, TOP - 0.62, TOP - 0.5, 0.05, COURSE);
-  f.band(HOUSE, TOP - 0.1, TOP, 0.06, RIM); flat(f, p.grow(HOUSE, 0.06), inside, TOP, RIM); f.walls(inside, TOP - 0.45, TOP, RIM, true);
-  for (let i = 1; i < 7; i++) f.tri(FELT, ...[0, i, i + 1].map((k) => [inside[k][0], TOP - 0.45, inside[k][1]]), UP);
+  f.band(HOUSE, TOP - 0.1, TOP, 0.06, RIM); f.slope(p.grow(HOUSE, 0.06), inside, TOP, TOP, RIM); f.walls(inside, TOP - 0.45, TOP, RIM, true);
+  lid(f, inside, [0, 0], TOP - 0.45, FELT);
   p.box(1, 0.35, 1.2, HATCH, 0.6, TOP - 0.28, -1.2);
 
   f.walls(pipe, -drop, MOUTH, BRICK); for (const y of [MOUTH - 1.3, MOUTH - 1.05]) f.band(pipe, y, y + 0.14, 0.05, COURSE);
-  f.band(pipe, MOUTH - 0.3, MOUTH, 0.08, RIM); flat(f, circle(R + 0.08), bore, MOUTH, RIM); f.walls(bore, MOUTH - 5, MOUTH, SOOT, true);
-  flat(f, bore, circle(0.01), MOUTH - 5, SOOT);
+  f.band(pipe, MOUTH - 0.3, MOUTH, 0.08, RIM); f.slope(circle(R + 0.08), bore, MOUTH, MOUTH, RIM); f.walls(bore, MOUTH - 5, MOUTH, SOOT, true);
+  lid(f, bore, SHAFT, MOUTH - 5, SOOT);
 
   for (const [i, e] of E.entries()) {
     const m = at(e, e.len / 2);
