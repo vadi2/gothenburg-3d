@@ -27,10 +27,11 @@ export default {
     const near = new Uint8Array(SQUARES / 8); // of all lists together, so that asking about an empty spot costs next to nothing
     const which = new Uint32Array(FIELDS); // bit n: list n, n + 32, ... has something near this cell
     let trees = false, docks = false, taken = 0, work = null, spent = 0;
+    // False while postAt does not know all of them yet. Worked out when asked: a list may have come earlier in the same frame, and who starts then would build into it.
+    Object.defineProperty(ctx, 'postsIndexed', { get: () => !work && taken === ctx.posts.length && trees === !!ctx.trees && docks === !!ctx.bikeShare });
     ctx.onUpdate(() => {
       if (!trees && ctx.trees) { trees = true; ctx.posts.push({ kind: 'tree', foot: streetY, items: ctx.trees.list, parts: (t) => t.crown ? [] : [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }); }
       if (!docks && ctx.bikeShare) { docks = true; ctx.posts.push(dockRows(ctx.bikeShare)); }
-      ctx.postsIndexed = !work && taken === ctx.posts.length; // false while postAt does not know all of them yet
       if (ctx.postsIndexed) return;
       const { kind, items, parts, onDeck, away, foot } = ctx.posts[work ? taken - 1 : taken++]; // one list at a time
       work ??= index(kind, items, parts, near, which, 1 << (lists.length & 31));
