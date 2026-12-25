@@ -1,7 +1,7 @@
 // Västra Torpa, 1946 to 1948, and Björkekärr's schools, homes for the old and shops round it (T67): every house by its own middle.
 // What was measured, read off a photo or guessed: docs/reference/vastra-torpa.md.
 import { INDUSTRY, LAMELLA, PLAIN, WOOD } from '../styles.js';
-import { nameLooks, settleHouses } from './settle.js';
+import { houseAt, nameLooks, settleHouses } from './settle.js';
 
 /** Three floors under a tiled roof without windows in it, with bay windows on the sunny side. `stack`: its only balconies, see balconies(). */
 const row = (walls, brick, stack) => ({ style: LAMELLA, walls, brick, roof: 'gabled', tiles: 1, lights: 0, dress: { torpa: { balcony: stack } }, ...(stack ? { balcony: stack } : { plain: 1 }) });
@@ -102,8 +102,12 @@ const HOUSES = [
 ];
 
 export const { LOOKS, named } = nameLooks('vastra', HOUSES);
+const RED_CANOPY = [2504.1, -1943.7]; // on posts at the yard side of the red offices, as red as their roof
 export function settle(buildings) {
   const found = settleHouses(buildings, named, LOOKS);
-  for (const b of buildings) if (LOOKS[b.look]?.gables) b.gables = LOOKS[b.look].gables;
+  for (const b of buildings) {
+    if (LOOKS[b.look]?.gables) b.gables = LOOKS[b.look].gables;
+    if (b.c === 'roof' && houseAt([RED_CANOPY], b.r[0])) b.edge = '#b0605a';
+  }
   return found;
 }

@@ -112,7 +112,7 @@ Both seen from above in the city's photo of 2025: the bent home at 4316,-1246 ha
 ## Garage, panels and a canopy
 - The villa at 4454,-1253 has a low garage at its north-eastern corner, both by the survey (eaves 3.4 and 2.4 m). The garage door towards the drive is a guess.
 - Solar panels on that villa, on 4236,-1399 and on the long house 4409,-1198: from the photo of 2025, to about half a metre.
-- The red offices at 2475,-1900 have a red roof on the yard side at 2504,-1944, 15 m long. The survey has it as a canopy, 4.6 m up; that it stands on plain posts is a guess.
+- The red offices at 2498,-1930 have a red roof on the yard side at 2504,-1944, 15 m long. The survey has it as a canopy, 4.6 m up; that it stands on plain posts is a guess.
 - The felt of the pair of flats at 4300,-985 is lighter now, by the photo.
 
 ## Not done
