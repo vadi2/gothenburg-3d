@@ -68,7 +68,7 @@ bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
   vec2 gx = dFdx(at) / SHEET, gy = dFdy(at) / SHEET; // on the walls, for at the edge of a thing the place jumps
   float solid = 1.0 - smoothstep(0.02, 0.03, fwidth(o.y)); // things come away from the wall as one gets nearer, without a jump
   if (solid > 0.0) { // go along the ray until something in the room is in the way
-    t = (0.2 * walls - p) / away; // nothing is nearer than that
+    t = (0.2 * walls - p) / away; // nothing is nearer than that (from beside this box, in windows wider than 9 m, a ray may skip a little of it)
     float from = max(0.0, min(t.x, min(t.y, t.z))), every = (far - from) / float(SHOP_STEPS);
     for (int i = 0; i < SHOP_STEPS; i++) {
       float to = from + every;
