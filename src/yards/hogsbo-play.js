@@ -31,8 +31,8 @@ export const HOGSBO_GROUND = [
   ['sand', box(-1864.5, 3979.5, -1853.5, 3990.5)], ['sand', box(-1861, 3996, -1856, 4006)],
   // Between the four white houses: a round play place of sand in the bend of the red house, and a ring of paving round both, with a way to the garages
   ['sand', [[-2931.5, 4137.5], [-2930, 4134.5], [-2927, 4133.5], [-2924, 4134.5], [-2922.2, 4137.5], [-2920.5, 4141], [-2921.5, 4146], [-2924.5, 4148.5], [-2929.5, 4148.5], [-2932.5, 4146], [-2933.5, 4141]]],
-  // The hospital's forecourt, paved from wall to wall. The round beds in it: far-yards-south.js
-  ['concrete', [[-2099.5, 4402], [-2096, 4402], [-2095.3, 4480], [-2119.5, 4480], [-2119.5, 4461], [-2116, 4444], [-2112, 4440], [-2107, 4434], [-2104, 4434], [-2100, 4440]]],
+  // The hospital's forecourt, paved from wall to wall, up to the slabs along the new building (landmarks/hogsbo-hospital.js). The round beds in it: far-yards-south.js
+  ['concrete', [[-2099.5, 4402], [-2096, 4402], [-2096, 4424], [-2098.5, 4424], [-2098.5, 4478], [-2110, 4478], [-2110, 4480], [-2119.5, 4480], [-2119.5, 4461], [-2116, 4444], [-2112, 4440], [-2107, 4434], [-2104, 4434], [-2100, 4440]]],
   ...ringOf(-2927, 4139.5, 10.4, 15).map((ring) => ['slab', ring]), ['slab', [[-2936, 4121], [-2916.5, 4122], [-2917.5, 4127.7], [-2922.4, 4125.3], [-2927, 4124.5], [-2931.6, 4125.3], [-2935.5, 4127.1]]],
 ];
 

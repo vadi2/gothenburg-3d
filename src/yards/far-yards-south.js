@@ -75,8 +75,6 @@ const TURF = '#3a5e36', RUBBER = '#3f6248', SLABS = '#77736b', SAND = '#a98a66';
 
 export const COURTS = [
   ...KAVEROS_COURTS,
-  // The terrace behind the hospital's new building
-  ['#a39f95', [[-2059.5, 4480], [-2056, 4480], [-2055.5, 4502], [-2053.5, 4502], [-2053.5, 4514], [-2059.5, 4514]]],
   // The school yard: the small pitch, two fields of green rubber, and the sand between them
   [TURF, [[-2360, 4763], [-2341, 4762], [-2343, 4788], [-2363, 4786]]],
   [RUBBER, [[-2333, 4755], [-2330, 4746], [-2326, 4743.5], [-2313, 4744], [-2306, 4748], [-2303, 4752], [-2314, 4763], [-2322, 4770], [-2328, 4773], [-2333, 4769]]],
@@ -149,4 +147,4 @@ export const BLOCKS = [
 ];
 
 /** Round beds with a wall: x, z, radius, height. In the hospital's forecourt. */
-export const BEDS = [[-2106.5, 4453.5, 1.8, 0.5], [-2108.2, 4459.5, 1.9, 0.5], [-2106, 4463.8, 2.6, 0.5], [-2107.8, 4473.3, 2, 0.5]];
+export const BEDS = [[-2106.5, 4453.5, 1.8, 0.5], [-2108.2, 4460.1, 1.6, 0.5], [-2106, 4463.8, 2.6, 0.5], [-2107.8, 4473.4, 1.8, 0.5]];
