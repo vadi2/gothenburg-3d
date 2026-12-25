@@ -3,7 +3,7 @@
 import { MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
-const BRICK = '#a08d68', FELT = '#8c968e', SLOPE = '#7f8a80', SHEET = '#d3d9d8', RIVER = [0.991, 0.1325];
+const BRICK = '#958a6c', FELT = '#8c968e', SLOPE = '#7f8a80', SHEET = '#d3d9d8', RIVER = [0.991, 0.1325];
 const HALL = 16.35, WIDE = 40.3, SWEEP = 26, BRIM = 8; // m: the flat roof, the hall across, how far from the street wall the roof begins to rise, how far it hangs over
 const rise = (u) => HALL + 3.95 * ((SWEEP - u) / (SWEEP + BRIM)) ** 1.5; // the roof `u` metres in from the street wall
 // The gallery's roof is one plane, down from the hall to the river: height over the hall's base at `out` metres from its wall.

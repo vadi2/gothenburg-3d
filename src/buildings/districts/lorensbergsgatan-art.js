@@ -42,6 +42,11 @@ export const LORENS = {
     paint(slat); for (let y = top - 0.16; y > low - 0.16; y -= every) box(0, L, y, y + 0.16, 0.2, 0.1);
     paint(post); const n = Math.max(1, Math.round(L / step)); for (let i = 0; i <= n; i++) { const u = 0.04 + ((L - 0.08) * i) / n; flat(u - 0.04, u + 0.04, low, top, 0.215); }
   },
+  /** Fields on the flat roof behind the wall, at the height `y`: [from, to (metres of the wall), from, to (metres in from it)]. */
+  rooffields({ t, at, paint }, { y, hex, fields }) {
+    paint(hex); t.setNormal(0, 1, 0);
+    for (const [a, b, v0, v1] of fields) { for (const [u, v] of [[a, v0], [b, v0], [b, v1], [a, v1]]) at(u, y, -v); t.quad(); }
+  },
   /** Plain fields and boxes, each [from, to (null: the end of the wall), low, high, colour, metres before the wall, 1 for glass]; more than 0.1 before it they have sides. */
   patch({ paint, flat, pane, box }, { at }, { L }) {
     for (const [a, to, y0, y1, hex, out = 0.05, glass] of at) { const b = to ?? L; if (glass) { pane(a, b, y0, y1, out, hex ?? GLASS); continue; } paint(hex); if (out > 0.1) box(a, b, y0, y1, out); else flat(a, b, y0, y1, out); }

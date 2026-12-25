@@ -1,6 +1,7 @@
 // The car park beside Lorensbergsteatern: a low deck behind an open grid of dark slats, level with the park behind it and one floor above Södra Vägen, with cars on top.
 // Outline off the city's base map, cars and paving off its aerial photo of 2025, the grid and the ways in off a street photo: docs/reference/lorensbergsgatan.md.
 import { INDUSTRY } from '../styles.js';
+import { PARAPET } from '../roofs.js';
 import { settlePostwar } from '../postwar.js';
 
 const DARK = '#1f2222', SLAT = '#4d5352', POST = '#3a3f3f', CAGE = '#7d8583', HIGH = 4.2, PARK = [-0.73, 0.69];
@@ -9,6 +10,8 @@ const grid = (more) => ({ kind: 'slatgrid', min: 1.5, dark: DARK, slat: SLAT, po
 export const LOOKS = {
   lorensDeck: { style: INDUSTRY, plain: 1, blind: 1, gable: DARK, walls: [DARK], roof: 'flat', cap: POST, board: 0.2, deck: ['#8d7a72'], noPlant: 1, paved: 1, street: 1, hall: 1, shut: 1, art: [
     grid({ min: 10 }), grid({ max: 10, slat: CAGE, post: CAGE, step: 0.4 }), // the notched corners stand behind a finer, paler grid
+    // Pale paving under the rows of cars, between lanes of reddish stones. Measured from the south end of the wall on Södra Vägen.
+    { kind: 'rooffields', to: [0.6827, 0.7307], min: 40, y: HIGH - PARAPET + 0.03, hex: '#a89d87', fields: [[0.6, 57.6, 1, 6.4], [7, 51.2, 12.2, 22.7], [7, 51, 28.8, 39.3], [7, 41, 44.8, 49.8]] },
     // From the forecourt: a door, the way in for cars to the lower floor and its blue board, without a name.
     { kind: 'patch', to: PARK, min: 40, at: [[2, 3.1, -0.5, 2.6, '#121414', 0.24], [19.6, 24.6, -0.5, 3, '#141616', 0.24], [19.9, 24.3, 2.35, 2.75, '#c98a3c', 0.25], [19.6, 24.6, 3, 3.75, '#2a78b4', 0.3]] },
   ] },
