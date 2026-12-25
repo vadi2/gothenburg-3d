@@ -41,18 +41,39 @@ for (const [name, x, z, least, way] of [['Ottfjällsgatan', 3034, -1256, 16, 132
   check(`${name} has its parking bays`, row?.[4] >= least && Math.abs(row[7] - way) < 10, `${row?.[4] ?? 0} at ${row?.[7]}°, at least ${least} at ${way}°`);
 }
 
-// Where to land: near every closed street that cars could be on, none of them more than 250 m away from the next.
-const all = [];
-for (const s of roads) if (STREETS.has(s.c) ? s.no : s.c === 'pedestrian' && Math.hypot(s.p[0], s.p[1]) < 9000) {
-  if (s.tu) continue;
-  const i = s.p.length >> 2 << 1, x = s.p[i] / 10, z = -s.p[i + 1] / 10;
-  if (!all.some(([a, b]) => Math.hypot(a - x, b - z) < 250)) all.push([x, z]);
-}
-const places = all.filter((_, i) => i % parts === part - 1);
 const lines = (list) => list.map((s) => ({ p: s.p.map((v, i) => (i & 1 ? -v : v) / 10), half: roadWidth(s) / 2, name: s.n ?? s.c }));
 // Highways are left to the check by lane: where a closed ramp leaves one, the two lie on top of each other for a while.
 const flat = roads.filter((s) => !s.tu && !s.br && !s.lv && (!s.no || (s.c !== 'motorway' && s.c !== 'trunk')));
 const shut = lines(flat.filter(closed)), open = lines(flat.filter((s) => STREETS.has(s.c) && !closed(s)));
+
+// Where to land: near every closed street that cars could be on, none of them more than 250 m away from the next. In the middle of
+// the street, or, if that is within 4 m of a street for cars, as far from it as the street goes: the rider stands still for a minute, and
+// drivers who creep round them in a bend get onto the closed street beside it.
+const CLEAR = 4;
+const toOpen = (x, z) => {
+  let least = Infinity;
+  for (const { p, half } of open) for (let k = 0; k + 3 < p.length; k += 2) {
+    const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], t = Math.max(0, Math.min(1, ((x - p[k]) * dx + (z - p[k + 1]) * dz) / (dx * dx + dz * dz || 1)));
+    least = Math.min(least, Math.hypot(x - p[k] - dx * t, z - p[k + 1] - dz * t) - half);
+  }
+  return least;
+};
+function clearPoint(p, x, z) {
+  let best = [x, z], most = toOpen(x, z);
+  if (most >= CLEAR) return best;
+  for (let k = 0; k + 3 < p.length; k += 2) for (let n = Math.ceil(Math.hypot(p[k + 2] - p[k], p[k + 3] - p[k + 1]) / 10), i = 0; i <= n; i++) {
+    const at = [(p[k] + (p[k + 2] - p[k]) * i / (n || 1)) / 10, -(p[k + 1] + (p[k + 3] - p[k + 1]) * i / (n || 1)) / 10], room = toOpen(...at);
+    if (room > most) { most = room; best = at; }
+  }
+  return best;
+}
+const all = [];
+for (const s of roads) if (STREETS.has(s.c) ? s.no : s.c === 'pedestrian' && Math.hypot(s.p[0], s.p[1]) < 9000) {
+  if (s.tu) continue;
+  const i = s.p.length >> 2 << 1, x = s.p[i] / 10, z = -s.p[i + 1] / 10;
+  if (!all.some(([a, b]) => Math.hypot(a - x, b - z) < 250)) all.push(clearPoint(s.p, x, z));
+}
+const places = all.filter((_, i) => i % parts === part - 1);
 
 // Where traffic may leave the city: tunnel mouths and the edge of the map.
 const mouths = roads.filter((s) => s.tu && STREETS.has(s.c)).flatMap((s) => { const p = s.p.map((v, i) => (i & 1 ? -v : v) / 10), q = []; for (let i = 0; i < p.length; i += 2) q.push([p[i], p[i + 1]]); return q; });
