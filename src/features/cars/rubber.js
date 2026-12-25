@@ -2,7 +2,7 @@
 // light and carry dust; drawn as pure black, wheel, arch and sill run together into one dark hole.
 // Paint gets the film that a wet road leaves: low on the sides, thick behind the wheels.
 // vBare: on a tyre where from the hub, in radii (y, z), and 2 + metres across the tread; on plastic z = 1; in a headlamp z = 4;
-// on the metal of a wheel 6, on its brake disc 8, both plus the metres it lies behind the face of the tyre;
+// on the metal of a wheel 6, on its brake disc 8, both plus the metres it lies behind the face of the tyre (of a car's, 21 cm wide; about right for others);
 // on paint z = -1 and x, y where the axles are.
 
 export const RUBBER_VERTEX_PARS = 'varying vec3 vBare; flat varying float vWorn;';

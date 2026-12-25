@@ -82,7 +82,9 @@ export class Mesher {
         this.vertex([s * pts[k][0], pts[k][1], pts[k][2]], [s * nrm[k][0], nrm[k][1], nrm[k][2]], l);
       }
       this.centre = was;
-      this.index.push(...(turn ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]).map((k) => first + k));
+      const same = (a, b) => pts[a][0] === pts[b][0] && pts[a][1] === pts[b][1] && pts[a][2] === pts[b][2], c = id(i + 1, j + 1);
+      if (!same(id(i + 1, j), c)) this.index.push(...(turn ? [0, 2, 1] : [0, 1, 2]).map((k) => first + k));
+      if (!same(c, id(i, j + 1))) this.index.push(...(turn ? [0, 3, 2] : [0, 2, 3]).map((k) => first + k)); // where the grid runs into a point one of the two has no area
     }
     return this;
   }
@@ -343,34 +345,36 @@ export function wheel(m, s, outer, z, r, near, plain, steered) {
     busWheel(turn, m, s, outer, z, r, steered, part);
   } else {
     const d = design(r, outer), deep = d.cover ? 0.05 : 0.17;
-    turn([[r * 0.97, w], [r, w - 0.03], [r, 0.035], [r * 0.975, 0.012], [r * 0.88, 0], [rim * 1.02, 0.008], [rim, 0.016]], [RUBBER, part]);
-    turn([[rim * 1.005, 0.012], [rim * 0.985, 0.007], [rim * 0.965, 0.012]], [d.face, part]);
-    turn([[rim * 0.965, 0.012], [rim * 0.93, 0.034], [rim * 0.9, 0.06], [rim * 0.88, deep]], [d.cover ? GAP : ALLOY, part]); // the barrel, bright between the spokes
-    turn([[rim * 0.88, deep], [0.001, deep]], [GAP, part]);
+    turn([[r, w - 0.02], [r, 0.035], [r * 0.975, 0.012], [r * 0.88, 0], [rim, 0.014]], [RUBBER, part]);
+    turn([[rim * 1.005, 0.01], [rim * 0.965, 0.009]], [d.face, part]);
+    turn([[rim * 0.965, 0.009], ...(d.cover ? [] : [[rim * 0.91, 0.05]]), [rim * 0.88, deep]], [d.cover ? GAP : ALLOY, part]); // the barrel, bright between the spokes
+    turn([[rim * 0.88, deep], [0, deep]], [GAP, part]);
     if (!d.cover) { // the brake: a disc on its hat, and the caliper over it, behind the axle in front and before it at the back
-      turn([[rim * 0.74, 0.112], [rim * 0.74, 0.1], [rim * 0.4, 0.1]], [DISC, part]);
-      turn([[rim * 0.4, 0.1], [rim * 0.37, 0.075], [0.001, 0.075]], [RUST, part], 15);
-      const from = steered ? 2.62 : -0.52, to = from + 1.04, still = [CALIPER, steered ? P.STEERED : P.FIXED];
-      const ring = [[0.8, 0.13], [0.83, 0.088], [0.79, 0.066], [0.56, 0.062], [0.5, 0.072], [0.5, 0.13]];
-      m.grid(5, ring.length - 1, (i, j) => { const t = lerp(from, to, i / 5), q = ring[s > 0 ? ring.length - 1 - j : j]; const e = i % 5 ? 0 : 0.012; return [s * (outer - q[1] - e), r + Math.sin(t) * q[0] * rim, z + Math.cos(t) * q[0] * rim]; }, still);
+      turn([[rim * 0.74, 0.1], [rim * 0.4, 0.1]], [DISC, part], 24);
+      turn([[rim * 0.4, 0.1], [rim * 0.37, 0.075], [0, 0.075]], [RUST, part], 12);
+      const from = steered ? 2.62 : -0.52, ring = [[0.8, 0.13], [0.83, 0.09], [0.79, 0.072], [0.54, 0.072], [0.5, 0.13]], hub = m.centre;
+      if (!steered) m.centre = [0, 0, 0]; // a fixed part with a hub is a number plate, see cars/plates.js
+      m.grid(3, 4, (i, j) => {
+        const t = from + 0.35 * i, [q, x] = ring[s > 0 ? 4 - j : j];
+        return [s * (outer - x), r + Math.sin(t) * q * rim, z + Math.cos(t) * q * rim];
+      }, [CALIPER, steered ? P.STEERED : P.FIXED]);
+      m.centre = hub;
     }
     // Along a spoke, from the middle out: it hangs down into the dish, and widens where it runs into the rim.
-    const along = [[0.12, 0], [0.28, 0.2], [0.55, 0.55], [0.82, 0.86], [0.965, 1]];
+    const along = [[0.12, 0, 0.012], [0.3, 0.25, 0], [0.8, 0.84, 0], [0.965, 1, 0.018]];
     for (let k = 0; k < d.n; k++) for (const h of d.pair ? [-1, 1] : [0]) {
       const c = ((k + 0.5) / d.n) * 2 * Math.PI;
       const point = (i, v, x) => {
-        const [q0, u] = along[i], q = q0 * rim, wide = lerp(d.w[0], d.w[1], u) + [0.012, 0, 0, 0.002, 0.018][i], e = v * wide * r;
-        const t = c + (d.pair ? h * lerp(d.hub, d.pair, u) : 0);
-        return [s * (outer - 0.014 - d.dish * (1 - u) ** 1.6 - x - 0.09 * v * v * wide * r), r + Math.sin(t) * q + Math.cos(t) * e, z + Math.cos(t) * q - Math.sin(t) * e];
+        const [q0, u, wider] = along[i], q = q0 * rim, e = v * (lerp(d.w[0], d.w[1], u) + wider) * r, t = c + (d.pair ? h * lerp(d.hub, d.pair, u) : 0);
+        return [s * (outer - 0.014 - d.dish * (1 - u) ** 1.6 - x), r + Math.sin(t) * q + Math.cos(t) * e, z + Math.cos(t) * q - Math.sin(t) * e];
       };
-      // The face, a little crowned, with broken edges; then its sides, which reach back and grow narrower.
-      const face = [[-1, 0.006], [-0.88, 0], [0, 0], [0.88, 0], [1, 0.006]];
-      m.grid(4, 4, (i, j) => point(i, ...face[s > 0 ? 4 - j : j]), (i, j) => [j % 3 ? d.face : d.side, part]);
-      for (const e of [-1, 1]) m.grid(4, 1, (i, j) => { const back = (e * s > 0) !== !!j; return point(i, e * (back ? 0.8 : 1), back ? (d.cover ? 0.035 : 0.05) : 0.006); }, [d.side, part]);
+      // The face with its edges broken; then its sides, which reach back and grow narrower.
+      m.grid(3, 3, (i, j) => { const v = [-1, -0.86, 0.86, 1][s > 0 ? 3 - j : j]; return point(i, v, Math.abs(v) === 1 ? 0.006 : 0); }, (i, j) => [j === 1 ? d.face : d.side, part]);
+      for (const e of [-1, 1]) m.grid(3, 1, (i, j) => (e * s > 0 === !!j ? point(i, e, 0.006) : point(i, e * 0.8, d.cover ? 0.035 : 0.042)), [d.side, part]);
     }
     const cap = 0.014 + d.dish;
-    turn([[rim * 0.29, cap + 0.03], [rim * 0.27, cap + 0.002], [rim * 0.25, cap - 0.003], [rim * 0.15, cap - 0.003], [rim * 0.14, cap + 0.004]], [d.face, part], 20);
-    turn([[rim * 0.14, cap + 0.004], [rim * 0.135, cap - 0.006], [rim * 0.1, cap - 0.009], [0.001, cap - 0.01]], [HOUSING, part], 15);
+    turn([[rim * 0.29, cap + 0.02], [rim * 0.26, cap - 0.002], [rim * 0.15, cap - 0.003]], [d.face, part], 16);
+    turn([[rim * 0.15, cap - 0.003], [rim * 0.135, cap - 0.009], [0, cap - 0.01]], [HOUSING, part], 12);
     if (!d.cover) for (let k = 0; k < 5; k++) { // each bolt sits in a dark hole
       const t = (k / 5) * 2 * Math.PI, y = r + Math.sin(t) * rim * 0.2, q = z + Math.cos(t) * rim * 0.2;
       for (const [size, out, look] of [[0.036, 0.0036, GAP], [0.021, 0.0046, BOLT]]) m.grid(6, 1, (i, j) => {
