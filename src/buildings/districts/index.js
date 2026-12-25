@@ -119,6 +119,7 @@ import * as stigberget from './stigberget.js';
 import * as toltorp from './toltorp.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
+import * as vastraTorpa from './vastra-torpa.js';
 import * as wieselgren from './wieselgren.js';
 import * as works from './works.js';
 
@@ -163,6 +164,7 @@ const DISTRICTS = [
   hogsbotorp,
   beyondHogsbo,
   hogsbohojd,
+  vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
   easternEstates, // beyond the map, in a list of their own
   kalltorp,

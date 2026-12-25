@@ -1,0 +1,66 @@
+// Västra Torpa, 1946 to 1948, and Björkekärr's schools, homes for the old and shops round it (T67): every house by its own middle.
+// What was measured, read off a photo or guessed: docs/reference/vastra-torpa.md.
+import { INDUSTRY, LAMELLA, WOOD } from '../styles.js';
+import { nameLooks, settleHouses } from './settle.js';
+
+/** Three floors under a tiled roof without windows in it, with bay windows on the sunny side. `stack`: its only stack of balconies, see balconies(). */
+const row = (walls, brick, stack) => ({ style: LAMELLA, walls, brick, roof: 'gabled', tiles: 1, lights: 0, dress: { torpa: { skip: stack?.from } }, ...(stack ? { balcony: stack } : { plain: 1 }) });
+/** One stack of balconies: in bay `from` of the walls of `min` to `max` metres that face `to`, [east, north]. */
+const balconies = (from, min, max, to = [0, -1]) => ({ cols: ['#e2e1db'], every: 99, from, min, max, to });
+const brick = (stack) => row(['#b09b72', '#a9936a'], 1, stack), render = (stack) => row(['#e8e1bf', '#e6ddb8', '#e9e4c8'], 0, stack);
+const GABLE = balconies(1, 9, 11, [-0.9, -0.44]); // on the end wall towards the west
+
+/** One or two floors: a roof of tiles, of metal or a flat one of felt, in the colour given second. */
+const low = (wall, felt, more) => ({ style: LAMELLA, plain: 1, walls: [wall], roof: 'gabled', felt, pitch: 0.35, stack: 0, lights: 0, ...more });
+const metal = (wall, sheet, more) => low(wall, sheet, { sheet, ...more });
+const flat = (wall, felt, more) => ({ style: LAMELLA, plain: 1, walls: [wall], roof: 'flat', felt, cap: '#c9cdcb', ...more });
+const garages = (felt, to) => ({ style: INDUSTRY, walls: ['#d9d3c2'], roof: 'gabled', pitch: 0.4, felt, gates: to });
+
+/** A box on a flat roof: its middle x, z, and how wide, deep and high it is, in metres. */
+const box = (x, z, w, d, h, skin = 'white') => ({ at: [x - w / 2, z - d / 2, x + w / 2, z - d / 2, x + w / 2, z + d / 2, x - w / 2, z + d / 2], skin, walls: h });
+/** Four slabs of four floors on a slope: flat roofs of blue-grey sheet with white fans in the middle at x, z, and all their balconies on the end wall towards the woods. */
+const slab = (x, z, to) => ({ style: LAMELLA, walls: ['#e6e3da', '#e2dfd4'], roof: 'flat', felt: '#66737d', cap: '#cdd2d3', balcony: balconies(1, 7, 11, to),
+  works: [box(x, z, 1.4, 1.4, 1.1), box(x - 0.5, z + 1.5, 1.4, 1.4, 1.1), box(x - 2.6, z + 0.3, 0.7, 0.7, 0.7), box(x + 2.3, z - 3, 0.7, 0.7, 0.7)] });
+/** A works hall of red brick under a flat or nearly flat roof, `works` on it. */
+const hall = (felt, works) => ({ style: INDUSTRY, walls: ['#8f5b48'], brick: 1, roof: 'flat', felt, cap: '#7a8084', works });
+
+// Middle of each house (x east, z south, metres) and its look.
+const HOUSES = [
+  // The rows of yellow brick. Most were cut where the next part steps up the hill, and only one part had a look.
+  [4146, -1905, brick(balconies(1, 11, 13))], [4117, -1865, brick(balconies(1, 16.2, 17))], [4112, -1828, brick()], [4135, -1834, brick(balconies(3, 12, 17))], [4092, -1818, brick()],
+  [4115, -1791, brick()], [4138, -1800, brick(balconies(3, 12, 17))], [4134, -1760, brick(GABLE)], [4156, -1770, brick(balconies(3, 12, 18))], [4152, -1730, brick()], [4174, -1739, brick(balconies(3, 12, 18))],
+  [4178, -1703, brick(GABLE)], [4205, -1715, brick(balconies(2, 12, 16))], [4112, -1713, brick()], [4083, -1696, brick()], [4116, -1667, brick(GABLE)],
+  // The rows in render.
+  [4387, -1891, render(balconies(0, 12, 14))], [4372, -1859, render(balconies(0, 10, 13))], [4355, -1829, render(balconies(0, 12, 14))], [4338, -1797, render(balconies(0, 12, 14))], [4309, -1764, render(balconies(1, 7, 9))],
+  [4268, -1731, render(balconies(0, 10, 12))], [4434, -1880, render()], [4449, -1906, render()], [4408, -1826, render()], [4378, -1778, render()], [4339, -1733, render()], [4272, -1697, render()], [4217, -1678, render()], [4254, -1628, render()],
+  // Low links and garages between the rows.
+  [4109, -1886, garages('#a5846f', [-0.3, 0.95])], [4080, -1846, garages('#8f8078', [-0.3, 0.95])],
+  // Torpa's square: shops in two houses round it, a row of flats, a link south.
+  [4047, -1786, { ...low('#e2d3ab', '#b0785a', { pitch: 0.42 }), hipAt: [4090, 1830] }], [4071, -1769, low('#e2d3ab', '#7b7d72', { pitch: 0.42 })], [4075, -1741, brick()], [4072, -1724, low('#c9ad74', '#6d6058', { brick: 1 })],
+  // The slabs west of the main street, and what stands between them.
+  [4016, -1740, slab(4016.5, -1743, [-0.87, -0.5])], [4028, -1721, slab(4027.6, -1724.1, [-0.87, -0.5])], [4037, -1702, slab(4037.4, -1705.2, [-0.93, -0.36])], [4046, -1682, slab(4047.1, -1685.1, [-0.96, -0.28])],
+  [4031, -1736, flat('#cfcabd', '#5c6166')], [4051, -1696, flat('#cfcabd', '#5c6166')],
+  [4186, -1869, low('#dcc27a', '#d98a5f', { style: WOOD, pitch: 0.5, lights: 1 })], [4183, -1627, low('#e4e0d4', '#8d8768', { pitch: 0.42 })], [4375, -1605, flat('#9a5f4c', '#6a7780', { brick: 1 })],
+  // Björkekärr: homes of one floor round a yard, with solar panels.
+  [3972, -1520, metal('#e2d6b4', '#8e8f8b', { pitch: 0.2 })], [4000, -1515, metal('#e2d6b4', '#6b7176', { pitch: 0.2, solar: { to: [0.87, -0.5] } })], [3993, -1535, metal('#e2d6b4', '#8b8f92', { pitch: 0.12 })],
+  // School, nurseries and homes in the woods: a ridge for every wing.
+  [4134, -1291, metal('#8f5b48', '#8b8681', { brick: 1, wings: 1 })], [4130, -1247, metal('#8f5b48', '#8b8681', { brick: 1, wings: 1 })],
+  [4251, -1276, low('#e2d3ab', '#c4683f', { pitch: 0.45 })], [4188, -1271, metal('#8f5b48', '#6f7880', { brick: 1 })], [4373, -1263, low('#8f5b48', '#7b5548', { brick: 1, wings: 1 })],
+  [4073.5, -1236, low('#e2d3ab', '#c9714a', { wings: 1 })], [4169, -1231, flat('#e2dccb', '#68747a')], [4251, -1225, metal('#e2d3ab', '#bf6a58', { wings: 1 })], [4279, -1197, low('#e2d3ab', '#c4683f')],
+  [4387, -1226, low('#8f5b48', '#6d6058', { brick: 1, solar: { to: [0.55, -0.83] } })], [4348, -1200, low('#8f5b48', '#857b75', { brick: 1, wings: 1 })], [4410, -1198, low('#8f5b48', '#857b75', { brick: 1, wings: 1 })],
+  // Flats and shops along the streets in the middle.
+  [4081, -1129, { style: LAMELLA, walls: ['#eceae3'], roof: 'gabled', tiles: 1, felt: '#cf7f52', lights: 0, plain: 1 }], [4100, -1103, { style: LAMELLA, walls: ['#e5dcc3'], roof: 'gabled', tiles: 1, felt: '#cf7f52', lights: 0, plain: 1 }],
+  [4393, -1105, { style: LAMELLA, walls: ['#eceae3'], roof: 'gabled', tiles: 1, felt: '#a8604f', lights: 0, balcony: { cols: ['#eceae3'], every: 2, from: 1, min: 12, to: [0, -1] } }],
+  [4148, -1100, flat('#a5695a', '#4d5359', { brick: 1 })], [4350, -1124, flat('#a5695a', '#4d5359', { brick: 1 })],
+  // Homes for the old and schools farther south.
+  [4178, -980, metal('#8f5b48', '#5c6268', { brick: 1 })], [4299, -986, flat('#e6dfcf', '#50575c')], [4385, -869, low('#e2d3ab', '#b0705a')], [4179.5, -807, low('#e2d3ab', '#c8643a')], [4086, -583, low('#e6d9b8', '#c4683f', { pitch: 0.6, dormers: 2 })],
+  [4488, -676, low('#eceae3', '#b0785a')],
+  // Works: three halls of red brick in Torpa, long windows in all; the second and third by the railway, with a lantern of glass along the ridge. A store by the main street.
+  [2962, -2165, hall('#59646e', [box(2956, -2168.3, 3, 6.4, 0.9, 'glass'), box(2962.7, -2168.3, 3, 6.4, 0.9, 'glass'), box(2971, -2168.7, 3, 6.4, 0.9, 'glass'), box(2976.2, -2169, 3, 6.4, 0.9, 'glass'), box(2973, -2179, 5.6, 4.6, 1.6, 'green')])],
+  [3646, -2137, hall('#525e69', [{ at: [3635.6, -2133.2, 3659.4, -2140, 3658.9, -2141.8, 3635.1, -2135], skin: 'glass', walls: 0.6 }])],
+  [3305, -2083, hall('#747b7a', [{ at: [3294.9, -2080.9, 3315.6, -2087, 3314.2, -2091, 3294, -2084.8], skin: 'slate', walls: 1.2 }])],
+  [3946, -1894, flat('#d2d3cf', '#7d807e', { style: INDUSTRY })],
+];
+
+export const { LOOKS, named } = nameLooks('vastra', HOUSES);
+export const settle = (buildings) => settleHouses(buildings, named, LOOKS);
