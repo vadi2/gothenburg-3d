@@ -51,10 +51,11 @@ The same two sources, and for Olofshöjd the text of the city's plan of 2016 (on
 
 `pipeline/krokslatt-north-canopies.json` has 62 open roofs from the base map (its type "Skärmtak"): over doors, bicycles and terraces. Those on Mölndalsvägen's shop fronts are not in it.
 
-`pipeline/krokslatt-north-porches.json` has 50 porches along the rows, about 2 x 4 m, from the base map (its type "Skärmtak"), 5.1 to 6.1 m high (two higher ones, 6.7 and 7.4 m in the map, are held to 6.1). Their lean in the photo agrees with that
-height; their shadows look shorter because the next porch cuts them off. Blue-grey sheet on top. Their sides look greenish in the photo, so they are glazed in the game: a guess, as is that they have no door of their own there. Each was moved up to 1.5 m, to stand against the wall the game has.
+`pipeline/krokslatt-north-porch-roofs.json` has 50 roofs two floors up along the rows, about 2 x 4 m, from the base map (its type "Skärmtak", a roof without walls), 5.1 to 6.1 m high (two higher ones, 6.7 and 7.4 m in the map, are held to 6.1).
+Their lean in the photo agrees with that height; their shadows look shorter because the next one cuts them off. OpenStreetMap has the front doors on the wall right under 26 of them. Blue-grey sheet on top; the posts are a guess. Each was moved
+up to 1.5 m, to stand against the wall the game has.
 
-**Still missing:** In the yard at (1605, 2239) a green cloth over a frame; the game has a small shed with a green roof.
+**Still missing:** in the yard at (1605, 2239) a green cloth over a frame; the game has a small shed with a green roof.
 
 ## Around Eklandagatan's blocks
 
