@@ -9,6 +9,7 @@
 //   mesh    - a mesh has broken (NaN or infinite) coordinates
 //   kept    - what was built around earlier rides and taken out of the scene since stays in memory (1 GB on 25 December)
 //   baked   - the bridges the build worked out were not used, as something changed the streets or water before (0.5 s slower)
+//   grassy  - grass instead of ballast between two railway tracks at one of three known places
 // Build first (npm run build). Usage: node tests/city.mjs [outDir]. Writes city-report.json.
 // run-all: 133 s
 import { mkdirSync, writeFileSync } from 'node:fs';
