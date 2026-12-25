@@ -1,12 +1,12 @@
 // The north of Slätta Damm, beyond the edge of the map (pipeline/beyond_edge.py): the slabs, the square houses and the estate north of Scholandersgatan, the school,
-// and the flat-roofed rows west of Björlandavägen. The point houses and the first zigzag block: bjurslatt.js; what stands west of x -2600: biskopsgarden.js. The terraced homes: gulmarevagen.js.
+// and the flat-roofed rows west of Björlandavägen. The point houses: bjurslatt.js. The terraced homes: gulmarevagen.js.
 // Roofs, chimneys, solar panels and where the balconies are: the city's aerial photo of 2025. Heights: measured. The red brick, the tiles and the lantern of the
 // pensioners' house: Göteborgs stadsmuseum's conservation programme, part 1, page 352. Assumed, since no photo from the street was found: all other walls.
 import { LAMELLA } from '../styles.js';
 import { all, houseAt, keepDecks, settleHouses } from './settle.js';
 
-const PLINTH = [0.7, '#a39e92'], PALE = '#c4c5bb', RED = '#a8553f', SMOKE = '#5b5450', WHITE = '#dcdbd4';
-const SOUTH = [-0.12, -0.99], WEST = [-0.99, 0.1], EAST = [0.99, -0.1];
+const PLINTH = [0.7, '#a39e92'], PALE = '#c4c5bb', RED = '#a8553f', SMOKE = '#5b5450', BRICK = '#b98f7c', SHAFT = '#8f4a3a', WHITE = '#dcdbd4';
+const SOUTH = [-0.12, -0.99], WEST = [-0.99, 0.1], EAST = [0.99, -0.1], SUNNY = [0.05, -1.1]; // SUNNY: longer than 1, so that south-west and south-east both count, but not the wall at -2540,-2553, which faces further east and has none on the photo
 const house = (wall, roof, more) => ({ style: LAMELLA, plain: 1, stack: 0, lights: 0, walls: [wall], roof, ...more });
 const slab = (wall, felt, more) => house(wall, 'gabled', { tiles: 1, pitch: 0.45, felt, foot: PLINTH, ...more });
 const sides = (to, every = 3) => ({ cols: ['#dfdfda'], every, from: 0, to });
@@ -19,6 +19,8 @@ export const LOOKS = {
   northCopper: slab('#ddd4bc', '#d2794a', { balcony: sides(WEST) }), // the two that stand across the street
   northStep: slab('#e0dbcb', '#de9065', { balcony: sides(SOUTH, 4) }), // half of a slab of two parts, one stepped back
   northStepAcross: slab('#e0dbcb', '#dd8450', { balcony: sides(EAST, 4) }),
+  northZigzag: house(BRICK, 'hipped', { brick: 1, foot: PLINTH, tiles: 1, pitch: 0.42, felt: '#e8b49e', balcony: { ...sides(SUNNY, 4), min: 14 } }), // three wings in a zigzag; none on their ends
+  northBrick: house(BRICK, 'gabled', { brick: 1, foot: PLINTH, tiles: 1, pitch: 0.42, felt: '#f2b790', balcony: sides(SOUTH, 4) }),
   northHips: house('#d8cda9', 'hipped', { tiles: 1, pitch: 0.5, felt: '#a98a78', foot: PLINTH, balcony: sides(WEST) }),
   northSquare: house('#dfdacb', 'hipped', { tiles: 1, pitch: 0.5, felt: '#dd9066', foot: PLINTH, balcony: sides(SOUTH, 2) }),
   northPyramid: house('#dfdacb', 'hipped', { tiles: 1, pitch: 0.45, felt: '#c09a8c', foot: PLINTH, balcony: sides(SOUTH, 2) }),
@@ -44,6 +46,8 @@ const HOUSES = [
   ...all('northCopper', [[-2187.3, -2625.3]]),
   ...all('northStepAcross', [[-2230.3, -2650.6], [-2225.2, -2680.6]]),
   ...all('northStep', [[-2065.1, -2555.3], [-2106.8, -2562.9], [-2005.8, -2682.9], [-1972.7, -2675.3], [-1994.3, -2636.9], [-2027.8, -2644.6], [-2013.9, -2598.8], [-2048.9, -2606.6]]),
+  ...all('northZigzag', [[-2704.9, -2697.9], [-2668.7, -2645.4], [-2610.8, -2595.4], [-2549.8, -2552.8]]),
+  ...all('northBrick', [[-2723.8, -2598.2], [-2681.6, -2560.9]]),
   ...all('northHips', [[-2275.1, -2674.8], [-2283.7, -2614]]),
   ...all('northSquare', [[-1932.5, -2649.6], [-1954.8, -2611.2], [-1977, -2572.8]]),
   ...all('northPyramid', [[-2488.7, -2706.4], [-2452.8, -2697.6]]),
@@ -66,7 +70,8 @@ const HOUSES = [
 ];
 
 const stack = (col, w, d, up, at) => ({ kind: 'stack', w, d, up, col, at });
-const tall = (...at) => stack(PALE, 0.9, 0.9, 1.7, at), red = (...at) => stack(RED, 1.3, 1.3, 1.1, at), small = (...at) => stack(SMOKE, 0.5, 0.5, 0.7, at), vents = (...at) => stack('#6b4a42', 0.6, 0.6, 0.7, at);
+const tall = (...at) => stack(PALE, 0.9, 0.9, 1.7, at), red = (...at) => stack(RED, 1.3, 1.3, 1.1, at), small = (...at) => stack(SMOKE, 0.5, 0.5, 0.7, at), shaft = (...at) => stack(SHAFT, 1, 1, 1.4, at), vents = (...at) => stack('#6b4a42', 0.6, 0.6, 0.7, at);
+const broad = (w, ...at) => stack('#a09c93', w, 0.9, 1.8, at), dormers = (w, d, ...at) => ({ kind: 'box', col: '#84949a', w, d, at }); // under blue-grey sheet
 const panes = (...at) => ({ kind: 'pane', w: 0.9, d: 1, at }), panels = (w, d, ...at) => ({ kind: 'solar', w, d, at });
 // The middle of the house, then what stands on its roof: `b.tops`, see slope-works.js. How far the chimneys rise is a guess from their shadows.
 const TOPS = [
@@ -88,6 +93,13 @@ const TOPS = [
   [-1932.5, -2649.6, [red(-1935.9, -2650.4, -1928, -2649.4)]],
   [-1954.8, -2611.2, [red(-1958, -2611.5, -1950, -2611)]],
   [-1977, -2572.8, [red(-1980, -2573, -1972, -2572.7)]],
+  // The zigzag: on each long wing one wide shaft, thin pipes along the northern eaves, on the last block also two over its south-east wall.
+  [-2704.9, -2697.9, [shaft(-2731.5, -2697.5, -2687.1, -2707.9), small(-2743.6, -2685.2, -2735.5, -2693.4, -2725.2, -2703.9, -2714.6, -2714.6, -2692.9, -2715.8, -2681.3, -2705, -2668.5, -2692.9)]],
+  [-2668.7, -2645.4, [shaft(-2709.3, -2643.1, -2669, -2649.3, -2634.7, -2654.3), small(-2718.9, -2656.7, -2713.9, -2652.1, -2702.6, -2639.3, -2696.9, -2633.6, -2677.7, -2641.2, -2662.1, -2657.9, -2656.2, -2664.2, -2640.3, -2666.8, -2631.9, -2658.9, -2622.7, -2650.3)]],
+  [-2610.8, -2595.4, [shaft(-2650.4, -2588.9, -2612.1, -2597.6, -2572.9, -2603.3), small(-2660, -2603.9, -2654.7, -2598.6, -2640, -2585, -2635, -2580.7, -2623.8, -2583.4, -2607.7, -2603.7, -2601.1, -2612.1, -2579.4, -2617.6, -2569.3, -2609.7, -2560.7, -2602.9)]],
+  [-2549.8, -2552.8, [shaft(-2587.2, -2541.7, -2546.3, -2551.3, -2517.5, -2567.1), small(-2523.3, -2577.1, -2513.1, -2570.8, -2500, -2563.3, -2598.2, -2555.4, -2585.6, -2547.5, -2573.3, -2538.8, -2565.3, -2527.7, -2554, -2534.6, -2547, -2545.3)]],
+  [-2723.8, -2598.2, [broad(1.6, -2739.5, -2604.2, -2711, -2593.4), broad(2.8, -2725.5, -2599.3), dormers(4.8, 1.8, -2735.5, -2603.6, -2715, -2596.2), stack(SHAFT, 0.6, 0.6, 1, [-2740.6, -2600.2, -2727.5, -2595.7, -2710.1, -2589.3])]],
+  [-2681.6, -2560.9, [broad(1, -2694.8, -2565.2, -2687.8, -2562.8, -2673.6, -2558, -2666.4, -2555.2), dormers(1.1, 1.2, -2695, -2568.6, -2691.8, -2567.6, -2680.8, -2563.7, -2677.8, -2562.7, -2666.8, -2558.8, -2664, -2557.8)]],
   [-1942.5, -2764.7, [vents(-1943.6, -2769.4, -1943.7, -2762.9, -1944.7, -2758.9)]],
   [-1942.8, -2740.5, [vents(-1943.5, -2748.0, -1943.9, -2741.5, -1945.2, -2737.5)]],
   [-1986.3, -2721.5, [vents(-2000.0, -2726.3, -1996.2, -2725.0, -1989.5, -2725.2, -1981.9, -2724.0, -1978.2, -2722.8, -1971.4, -2722.8)]],
