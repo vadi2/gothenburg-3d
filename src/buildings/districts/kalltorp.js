@@ -50,6 +50,8 @@ export const LOOKS = {
   kallCopper: { style: LAMELLA, walls: ['#b0725a'], brick: 1, roof: 'flat', cap: '#a9c2b4', felt: '#8fb0a1', ...sunny('#dddbd4') }, kallGym: hall('#d8cfb8'),
   kallSheet: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled' },
   kallBox: hall('#dcdcd8'),
+  // Porches, verandas and rooms built on to a house, from the city's base map (pipeline/kalltorp-sheds.json).
+  kallAnnexe: { style: LAMELLA, plain: 1, walls: WHITES, roof: 'flat' },
 };
 
 // Middle of each house on the map (x east, z south, metres) and its look.
@@ -163,6 +165,7 @@ const PANES = [
 export function settle(buildings, chance) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
+    if (b.c === 'annexe') { b.look = 'kallAnnexe'; n++; continue; }
     const inCourt = b.look?.startsWith('kallHof');
     if (inCourt || b.look === 'kallCentre') b.panes = houseAt(PANES, b.r[0])?.[2] ?? ''; // '': none, not left to chance
     if (inCourt) { delete b.rs; b.ro = 'pitched'; } // 'hipped' was said of the whole block, not of each house in it
