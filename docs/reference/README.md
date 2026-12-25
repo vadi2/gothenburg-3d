@@ -205,7 +205,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Karl Johansgatan at Kommendörsgatan (a) | -2178,1034 | Green and white corners for beige boards with turret and balconies | klippan-karl |
 | The hotel at Lindholmen's river front | -1421,-14 | Grey bands for a patchwork of squares | klippan-karl |
 | Oceanen | -1984,948 | Walls too clean; the ground is painted in summer only | klippan-karl, stigbergstorget |
-| The hotel by the moat, Grönsakstorget | -42,578 | Houses right since #1157; the square is empty with two low mounds, real a full car park | wall-paintings |
+| The hotel by the moat, Grönsakstorget | -42,578 | Houses right since #1157; the square is empty with two low mounds, real a café square (2025, no parked cars any more) | wall-paintings |
 | Stora Teatern | 290,462 | Right on 084afdcd: seven bays, flat top, lyre, canopy | landmarks-compared |
 | Stigbergstorget, Sjömanskyrkan | -1928,874 | Right since #766; a shed in front of the porch | landmarks-compared |
 | The cathedral | -182,300 | No brick, a small light green dome | landmarks-compared |
@@ -291,7 +291,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Stora Nygatan, the synagogue | 374,140 | The row is right since #1333, the synagogue since #1374; no old lanterns along the street | stora-nygatan-ostra-hamngatan |
 | Östra Hamngatan | 112,268; 116,256; 60,68 | East side right since #1157, west side at Kyrkogatan since #1235, pollarded limes since #1278; the clock tower at Brunnsparken since then too (T40) | stora-nygatan-ostra-hamngatan |
 | Södra Hamngatan, Östra Larmgatan | 402,-28; 207,50; 316,70 | Pink hotel and brick fronts right since #1250, the hotel's marble slabs and arcade since; round black corner and the blue-grey houses beside it since too (T40) | sodra-hamngatan-ostra-larmgatan |
-| Drottningtorget, Grönsakstorget | 320,-26; -42,578 | The 3 m mounds are gone (T01); Grönsakstorget still has two low ones and no parked cars | sodra-hamngatan-ostra-larmgatan |
+| Drottningtorget, Grönsakstorget | 320,-26; -42,578 | The 3 m mounds are gone (T01); Grönsakstorget still has two low ones; real it has café tables and tubs, in 2025 no parked cars | sodra-hamngatan-ostra-larmgatan |
 | Gullbergsvass, the factory | 470,-985 | Rust-red sheet for silver sheet over brown brick | sodra-hamngatan-ostra-larmgatan |
 | Frihamnen's basin | -537,-1092 | Sauna, pool and houses in place; flat boxes for the gabled sheds behind the sauna; water without reflections, a wall for a stony shore | haga-cafe-frihamnen-bjorngardsvillan |
 | Björngårdsvillan | -1296,2412; -1125,2440, 85 m up | Right since #1349, with terrace, steps and stage | haga-cafe-frihamnen-bjorngardsvillan |
