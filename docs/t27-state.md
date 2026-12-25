@@ -23,3 +23,6 @@ State 24 December, 23:40 UTC: the repair of the lights is on `main` (#1277), and
 State 25 December, 00:50 UTC: weekly limit reset (0%). The café's smeared wall was the shop photo itself (a real brand painted out); today's city has another room there. The café is rendered
 again from today's `main` with other guests (`--guests 2`, branch `t27-cafe`): run 51695647249 (branch `film/cafe`, parts a b c, last 89), which waits for 51675949379. In `cut.json` the café gets
 that run, all other shots 51675949379.
+
+State 25 December, 01:45 UTC: branch `t27-cafe` (live page: no lights through passers-by; `--guests`) is reviewed; its only failing test is `cyclists`, which fails by chance on `main` too. It goes into
+one PR with the new `cut.json`: merge `main`, run all tests, then open it. The café was checked at full size (pictures 28 to 47 of a local run): lit bar, no smear, flicker 7.0 instead of 8.1. Expected: film run done about 04:30, café about 06:00.
