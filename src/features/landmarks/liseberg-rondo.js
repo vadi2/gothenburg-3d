@@ -9,9 +9,9 @@ import { paint } from '../../core/landmark-kit.js';
 import { at, edges, joints, lid, wall } from './facade.js';
 
 const flat = (hex) => paint(hex, 0);
-const PINK = flat('#8f7270'), GROOVE = flat('#79605e'), PALE = flat('#c9c6bf'), GREEN = flat('#51695f'), SEAM = flat('#40554c'), SHEET = flat('#a3b3a4'), FOLD = flat('#8b9b8d'), ZINC = flat('#a9adb2');
-const BLACK = flat('#26282a'), GAP = flat('#17181a'), FELT = paint('#5f6366', 'roofing'), STONE = paint('#8f8c86', 'granite'), STEP = paint('#a09c94', 'step'), TIMBER = flat('#8a6238'), LAMP = paint('#f8e2ae', 42);
-const STAR = flat('#b9bcbd'), POSTER = ['#c98a4a', '#2f7f9c', '#b0574f'].map(flat), MODULE = flat('#3f4347'), RIB = flat('#33363a'), ROOF = flat('#5d6770'), STEEL = flat('#54585a'), UNIT = flat('#8d9296');
+const PINK = flat('#87726f'), GROOVE = flat('#7a6663'), PALE = flat('#c9c6bf'), GREEN = flat('#51695f'), SEAM = flat('#40554c'), SHEET = flat('#a3b3a4'), FOLD = flat('#8b9b8d'), ZINC = flat('#a9adb2');
+const BLACK = flat('#26282a'), GAP = flat('#17181a'), BOX = flat('#3a3e42'), FELT = paint('#5f6366', 'roofing'), STONE = paint('#8f8c86', 'granite'), STEP = paint('#a09c94', 'step'), TIMBER = flat('#8a6238'), LAMP = paint('#f8e2ae', 42);
+const STAR = flat('#b9bcbd'), POSTER = ['#c98a4a', '#2f7f9c', '#b0574f'].map(flat), MODULE = flat('#4b5055'), RIB = flat('#3d4146'), ROOF = flat('#5d6770'), STEEL = flat('#54585a'), UNIT = flat('#8d9296');
 
 const ORIGIN = [1540, 1130], local = (ring) => ring.map(([x, z]) => [x - ORIGIN[0], z - ORIGIN[1]]), up = (m) => m - 3.2; // from the base map's metres over the sea
 const HALL = local([[1530, 1153.6], [1560.9, 1149.3], [1563.1, 1146.7], [1564.6, 1143.3], [1565.3, 1139.8], [1565, 1135], [1563.7, 1130.3], [1562, 1127.6], [1559.6, 1125.2], [1555.7, 1122.8], [1551.6, 1121.6], [1547.8, 1121.5], [1542.9, 1122.1], [1540.3, 1122.4],
@@ -28,12 +28,13 @@ const TOWER = (() => { // flat towards the west, the other side nearly half a ci
 })();
 const EAVE = (x) => Math.min(up(11.75), up(11) + ((x + 15) / 23) * 0.75), FLOOR = up(3.8), LAND = 0.32; // the hall's eaves fall a little towards the west; the kitchen's floor; the step at the doors
 const DOORS = edges(FRONT)[0], PORCH = [at(DOORS, 3.2), at(DOORS, 13.9), at(DOORS, 13.9, 1.9), at(DOORS, 3.2, 1.9)];
-const SHAFT = [0.1, -18.6, 1.4];
+const SHAFT = [0.1, -18.6, 1.4], FAR = edges(KITCHEN)[1], EXIT = FAR.len * 0.72; // the kitchen's far wall and its door
+const STEPS = [[-0.7, 0], [0.7, 0], [0.7, 2.6], [-0.7, 2.6]].map(([t, d]) => at(FAR, EXIT + t, d));
 
 const bushes = (x, z, x1, z1, h, wide) => ({ x: x + (x1 - x) / 2 - ORIGIN[0], z: z + (z1 - z) / 2 - ORIGIN[1], rot: Math.atan2(-(z1 - z), x1 - x), len: Math.hypot(x1 - x, z1 - z), kind: 'shrubs', luck: 0.5, h, wide });
 export default [{
   name: 'Rondo', at: [1534, 1133], also: [[1565, 1114]], origin: ORIGIN, heading: 0, door: at(DOORS, 8.5, 2), fine: true, open: true, unplanted: true, tall: 11, build,
-  solids: [HALL, SIDE, FRONT, WING, ANNEXE, KITCHEN, LINK, STAIR, PORCH, Array.from({ length: 8 }, (_, i) => [SHAFT[0] + Math.cos((i * Math.PI) / 4) * SHAFT[2], SHAFT[1] + Math.sin((i * Math.PI) / 4) * SHAFT[2]])],
+  solids: [HALL, SIDE, FRONT, WING, ANNEXE, KITCHEN, LINK, STAIR, STEPS, PORCH, Array.from({ length: 8 }, (_, i) => [SHAFT[0] + Math.cos((i * Math.PI) / 4) * SHAFT[2], SHAFT[1] + Math.sin((i * Math.PI) / 4) * SHAFT[2]])],
   hedges: [bushes(1512, 1114.6, 1520, 1113.4, 1, 1.3), bushes(1565, 1126.5, 1569.8, 1131.5, 1.7, 1.8)],
 }];
 
@@ -73,6 +74,7 @@ function round(p, f, y0) {
   for (const e of es) if (!hidden(e)) wall(f, e, y0, EAVE, PINK);
   for (const t of [S.len / 2 - 0.65, S.len / 2 + 0.65]) f.window(...at(S, t), ...S.n, 1.9, 0.85, 1.35, small());
   const park = es.find((e) => e.n[0] < -0.9 && e.len > 4.5); f.window(...at(park, park.len / 2), ...park.n, 0.45, 1.8, 2.2, door());
+  const south = es[0]; for (const t of [6, 22]) f.window(...at(south, t), ...south.n, 0.1, 1.8, 2.2, door());
   es.forEach((e, i) => {
     if (hidden(e)) return;
     joints(f.fine, e, y0, EAVE, GROOVE, f.holes(e), 0.45);
@@ -84,7 +86,7 @@ function round(p, f, y0) {
     const [x, z] = at(e, t), q = 0.6, w = 0.03, y = roof(e.a[0]) + ((roof(e.b[0]) - roof(e.a[0])) * t) / e.len, c = [x + (M[0] - x) * q, y + (top - y) * q, z + (M[1] - z) * q], d = [((e.b[0] - e.a[0]) / e.len) * w, ((e.b[1] - e.a[1]) / e.len) * w];
     f.fine.quad(FOLD, [x - d[0], y + 0.03, z - d[1]], [x + d[0], y + 0.03, z + d[1]], [c[0] + d[0], c[1] + 0.03, c[2] + d[1]], [c[0] - d[0], c[1] + 0.03, c[2] - d[1]], [0, 1, 0]);
   }
-  for (const e of [es.find((q) => q.n[0] > 0.3 && q.n[1] < -0.7), S, park]) f.drain(e, 0.3, y0 + 0.4, EAVE(e.a[0]) - 0.15, { hex: PALE });
+  for (const e of [es.find((q) => q.n[0] > 0.3 && q.n[1] < -0.7), S, park, south]) f.drain(e, 0.3, y0 + 0.4, EAVE(e.a[0]) - 0.15, { hex: PALE });
 }
 
 /** The green tower over the stage and the flat block beside it, with its machinery. */
@@ -104,16 +106,16 @@ function star(f, [x, z], y, [nx, nz], r, d, hex) {
 /** Black boards towards the road, a band of posters, the box of the sign over a canopy edged with lamps, glass doors in brown timber behind a low step. */
 function entrance(p, f, y0, cap) {
   const top = up(11.5), es = edges(FRONT), e = es[0], [x, z] = at(e, 8.55), box = [3.4, 14.2];
-  for (const [i, q] of es.entries()) if (i < 2 || i === 6) wall(f, q, y0, top, i === 1 ? PINK : BLACK);
+  es.forEach((q, i) => wall(f, q, y0, top, i % 6 ? PINK : BLACK)); // all round: its back looks out over the low wing
   for (let k = 0; k < 5; k++) f.window(...at(e, 5.3 + k * 1.55), ...e.n, LAND + 0.03, 1.4, 2.25, { frame: TIMBER, fw: 0.09, out: 0.02, depth: 0.12, bars: [1, 1], lit: 1, fan: false });
   joints(f.fine, e, y0, top, GAP, f.holes(e), 0.2); joints(f.fine, es[1], y0, top, GROOVE, [], 0.45);
   cap(FRONT, top - 0.25, SHEET); f.band(FRONT, top - 0.05, top + 0.1, 0.12, PALE);
   // Posters: plain colours, a star on each.
-  for (const [k, [a, b]] of [[1.2, 3.1], [3.6, 13.4], [13.9, 16.2]].entries()) { const y = k === 1 ? up(9.7) : 3.9; f.block(...at(e, (a + b) / 2), ...e.n, b - a, y, top - 0.35, 0.08, POSTER[k]); star(f, at(e, (a + b) / 2), (y + top - 0.35) / 2, e.n, 0.62, 0.1, k === 1 ? POSTER[1] : POSTER[0]); }
+  for (const [k, [a, b]] of [[1.2, 3.1], [3.6, 13.4], [13.9, 16.2]].entries()) { const y = k === 1 ? up(9.7) : 3.9; f.block(...at(e, (a + b) / 2), ...e.n, b - a, y, top - 0.35, 0.08, POSTER[[2, 0, 1][k]]); star(f, at(e, (a + b) / 2), (y + top - 0.35) / 2, e.n, 0.62, 0.1, POSTER[k === 1 ? 1 : 0]); }
   for (const t of [5.6, 11.4]) star(f, at(e, t), (up(9.7) + top - 0.35) / 2, e.n, 0.45, 0.1, PALE);
   // The box, its canopy and the lamps under the edge.
   const deep = 1.55, ring = [at(e, box[0]), at(e, box[1]), at(e, box[1], deep), at(e, box[0], deep)], lip = p.grow(ring, 0.18), s = edges(ring).find((q) => q.n[0] * e.n[0] + q.n[1] * e.n[1] > 0.99);
-  p.prism(ring, 3.35, up(9.45), BLACK, FELT); p.prism(lip, 3.05, 3.35, GAP, GAP);
+  p.prism(ring, 3.35, up(9.45), BOX, FELT); f.band(ring, up(9.45) - 0.12, up(9.45), 0.05, STAR); p.prism(lip, 3.05, 3.35, GAP, GAP);
   for (let k = 0; k < 5; k++) star(f, at(s, (s.len * (k + 0.5)) / 5), 4.85, s.n, 0.72, 0.03, STAR);
   for (const q of edges(lip)) if (q.n[0] * e.n[0] + q.n[1] * e.n[1] > -0.5) for (let t = 0.15; t < q.len; t += 0.3) { const [a, c] = at(q, t, 0.03); f.fine.block(a, c, ...q.n, 0.07, 3.08, 3.15, 0.05, LAMP); }
   p.prism(PORCH, y0, LAND, STONE, STEP); f.block(x + e.n[0] * 1.9, z + e.n[1] * 1.9, ...e.n, 4.5, y0, LAND / 2, 0.35, STEP);
@@ -146,7 +148,8 @@ function kitchen(p, f, ground, cap) {
   f.walls(KITCHEN, FLOOR, top, MODULE);
   for (const [t, w] of [[4.5, 1.6], [7.4, 1.6], [16.5, 1.6], [28.5, 1.6]]) f.window(...at(road, t), ...road.n, FLOOR + 4.6, w, 1.1, small({ frame: RIB }));
   for (const [t, w] of [[6, 1.6], [13, 1.6], [20, 1.6]]) f.window(...at(river, t), ...river.n, FLOOR + 4.6, w, 1.1, small({ frame: RIB }));
-  f.window(...at(far, far.len * 0.72), ...far.n, FLOOR + 0.05, 1.1, 2.1, door({ frame: RIB }));
+  const way = at(far, EXIT), g0 = ground(...way); f.window(...way, ...far.n, FLOOR + 0.05, 1.1, 2.1, door({ frame: RIB }));
+  for (let y = FLOOR, d = 1.3; y > g0 + 0.05; y -= 0.18, d += 0.28) f.block(...way, ...far.n, 1.4, y - 0.18, y, d, STEEL); // steps down to the bank
   for (const e of [road, far, river]) {
     joints(f.fine, e, FLOOR, top, RIB, f.holes(e), 0.3); const n = Math.max(1, Math.round(e.len / 3)); // the seams between the modules
     for (let k = 0; k <= n; k++) f.block(...at(e, (e.len * k) / n), ...e.n, 0.14, FLOOR, top, 0.05, RIB);
