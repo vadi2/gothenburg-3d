@@ -77,6 +77,7 @@ function malthouse(p, f, drop) {
   // Roofs of red sheet: the long wing with its gables, and the short arm along the street.
   slopes(f, p, 0, 21.4, 0, 36.2, EAVE, RIDGE, 'z', BROWN);
   f.tri(RED, [0, EAVE, 0], [21.5, EAVE, 0], [10.7, RIDGE, 0], [0, 0, -1]);
+  f.tri(BROWN, [0, EAVE, 36.2], [21.4, EAVE, 36.2], [10.7, RIDGE, 36.2], [0, 0, 1]); // over the arm
   const arm = (u, d, y) => { const q = at(south, u); return [q[0] - south.n[0] * d, y, q[1] - south.n[1] * d]; }, len = south.len;
   f.quad(BROWN, arm(-0.1, -0.4, EAVE), arm(len, -0.4, EAVE), arm(len - 11.5, 6, EAVE + 3.9), arm(-0.1, 6, EAVE + 3.9), [0, 1, 0]);
   f.quad(BROWN, arm(-0.1, 12.4, EAVE), arm(len - 6, 12.4, EAVE), arm(len - 8, 6, EAVE + 3.9), arm(-0.1, 6, EAVE + 3.9), [0, 1, 0]);
@@ -105,7 +106,7 @@ function malthouse(p, f, drop) {
   // small house of the bell. The street decides where the opening is cut, so the pier keeps clear of it.
   {
     const n = south.n, [x, z] = at(south, south.len - SEEN), D = 0.5, P = (a, y, b = D) => [x - n[1] * a + n[0] * b, y, z + n[0] * a + n[1] * b]; // a: along the wall from the old row
-    const slab = (a0, a1, y0, y1, out = D) => p.prism([[a0, out], [a1, out], [a1, 0], [a0, 0]].map(([a, b]) => { const q = P(a, 0, b); return [q[0], q[2]]; }), y0, y1, GREY, GREY);
+    const slab = (a0, a1, y0, y1) => p.prism([[a0, D], [a1, D], [a1, 0], [a0, 0]].map(([a, b]) => { const q = P(a, 0, b); return [q[0], q[2]]; }), y0, y1, GREY, GREY);
     const pier = OPEN + STREET_OFF, end = pier + 1, m = end / 2, up = [0, 1, 0], out = [n[0], 0, n[1]];
     slab(pier, end, -drop, 3.8); slab(0, end, 3.8, 4.8);
     f.quad(GREY, P(0, 4.8), P(end, 4.8), P(m + 0.9, 6.1), P(m - 0.9, 6.1), out);
@@ -135,7 +136,7 @@ function row(p, f, drop) {
   // The brewhouse, four metres higher, with two round flues under folded hoods.
   pilasters(f, B[0], 6, 0.5, HIGH - 0.6, YELLOW, 0.7); pilasters(f, B[2], 6, 0.5, HIGH - 0.6, YELLOW, 0.7);
   for (const y of [9, 12]) for (const e of [B[0], B[2]]) for (let i = 0; i < 6; i++) for (const du of [-0.55, 0.55]) f.window(...at(e, ((i + 0.5) * e.len) / 6 + du), ...e.n, y, 0.8, 1.6, { ...old, arch: 0.25 });
-  for (const y of [1.2, 4.6]) f.row(B[2], 6, y, 1.1, 1.8, { ...iron, skip: (i) => i > 1 }); // the rest is behind the house of 1951
+  for (const y of [1.2, 4.6]) f.row(B[2], 6, y, 1.1, 1.8, { ...iron, skip: (i) => i < 4 }); // those are behind the house of 1951
   for (const [x, s] of [[22.6, -1], [45.7, 1]]) f.tri(YELLOW, [x, HIGH, -0.1], [x, HIGH, 12.8], [x, HIGH + 2.2, 6.35], [s, 0, 0]);
   slopes(f, p, 22.6, 45.7, 0, 12.7, HIGH + 0.05, HIGH + 2.2, 'x', DARK);
   for (const x of [32, 36.5]) { p.cyl(0.75, 0.75, 3, 12, DARK, x, HIGH + 2.6, 5); p.cyl(1.25, 0.8, 0.5, 12, DARK, x, HIGH + 4.3, 5); p.cyl(0.15, 1.35, 0.8, 12, DARK, x, HIGH + 4.95, 5); }
@@ -174,7 +175,7 @@ function store(p, f, drop) {
   for (const e of [north, east, south, west]) course(f, e, -drop, drop + (e === south ? 1.6 : 0.4), e === south ? PALE : GREY, 0.07);
   const m = (x0 + x1) / 2;
   // The long roof, and at the south end the fermenting cellar of 1895 lying across it under rusty sheet.
-  slopes(f, p, x0, x1, z0, S + 2, E1 + 0.05, TOP, 'z', SHEET); f.tri(PLASTER, [x0, E1, z0], [x1, E1, z0], [m, TOP, z0], [0, 0, -1]);
+  slopes(f, p, x0, x1, z0, S + 2, E1 + 0.05, TOP, 'z', SHEET); f.tri(SHEET, [x0, E1, S + 2], [x1, E1, S + 2], [m, TOP, S + 2], [0, 0, 1]); f.tri(PLASTER, [x0, E1, z0], [x1, E1, z0], [m, TOP, z0], [0, 0, -1]);
   slopes(f, p, x0, x1, S, z1, E1 + 0.1, TOP - 1.2, 'x', RUST, 0.35);
   for (const [z, x] of [[-55, 5], [-40, 9], [-24, 4], [-8, 8], [-48, -8], [-20, -6]]) { const y = TOP - (Math.abs(x) * (TOP - E1)) / 16.2, dy = (0.7 * (TOP - E1)) / 16.2; f.quad(ZINC, ...[[-0.9, -1.2], [0.9, -1.2], [0.9, 1.2], [-0.9, 1.2]].map(([a, b]) => [m + x + a, y - Math.sign(x) * a * (dy / 0.7) + 0.12, z + b]), [0, 1, 0]); }
   for (let z = z0 + 4; z < S - 3; z += 5.2) { p.cyl(0.3, 0.3, 1.8, 8, SHEET, x0 + 1.4, E1 + 1.2, z); p.box(0.75, 0.15, 0.75, SHEET, x0 + 1.4, E1 + 2.15, z); }
