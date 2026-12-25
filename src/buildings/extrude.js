@@ -198,7 +198,7 @@ export const extruder = {
       const bottom = mh ? base : foot - 0.5;
       const eaves = roof.eaves + under, yE = base + eaves;
       // Churches get a single row of tall windows (two in towers).
-      const floors = look?.hall ? look.hall : style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : storeys(b, roof.eaves, style, seen || look, look?.set?.[0]) + Math.round(under / FLOOR);
+      const floors = (look?.hall ? look.hall : style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : storeys(b, roof.eaves, style, seen || look, look?.set?.[0])) + Math.round(under / FLOOR);
       const seeds = look?.seeds ?? quarter?.seeds;
       const seed = seen?.seed ?? look?.seed ?? seeds?.[Math.floor(j3 * seeds.length)] ?? Math.floor(j3 * 255) + (style === LANDSHOVDING && Math.floor(j3 * 255) === ROUND ? 1 : 0);
 
@@ -221,9 +221,9 @@ export const extruder = {
         const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), m = (at + 0.5) / bays;
         return ahead(r[i] + dx * m, r[i + 1] + dy * m, dy / L, -dx / L);
       };
-      const barred = (r, i, at, bays) => { // `b.noDoor`: spots, [x, z], where a photo or a wall of the garden says there is none
-        const k = (i + 2) % r.length, m = (at + 0.5) / bays, x = r[i] + (r[k] - r[i]) * m, y = r[i + 1] + (r[k + 1] - r[i + 1]) * m;
-        return b.noDoor.some((p) => Math.hypot(p[0] - x, p[1] + y) < 3);
+      const barred = (r, i, at, bays) => { // `b.noDoor`: a spot, x, z, where a photo or a wall of the garden says there is none
+        const k = (i + 2) % r.length, m = (at + 0.5) / bays;
+        return Math.hypot(r[i] + (r[k] - r[i]) * m - b.noDoor[0], r[i + 1] + (r[k + 1] - r[i + 1]) * m + b.noDoor[1]) < 3;
       };
       const clearIn = (r) => (i, at, bays) => !wallBefore(r, i, at, bays) && !(b.noDoor && barred(r, i, at, bays));
       const small = style === WOOD && area < 400 && !ROWS.has(b.c) ? houseDoors(outer, ground[0], base, BAY[WOOD], j, clearIn(outer)) : null;
