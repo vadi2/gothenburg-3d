@@ -25,7 +25,7 @@ Numbers such as 53-2 stay with their row.
 - **T53:** 53-24, 53-25, 53-28, 53-30 to 53-33 · **T65:** 65-5, 65-8, 65-12, 65-13 · **T62:** 62-1, 62-2, 62-9 · **T63:** 63-1, 63-2, 63-5, 63-6, 63-8, 63-9
 - **T54:** none · **T64:** 64-2, 64-5 to 64-7, 64-10, 64-11, 64-13, 64-14
 - **T55:** 55-15 to 55-17, 54-20, 54-30, 55-21 · **T66:** 66-1, 66-2, 66-4, 66-5
-- **T56:** 56-25 to 56-27 · **T67:** 67-6, 67-11, 67-12 · **T68:** 68-4, 68-17; T67's is 68-6
+- **T56:** 56-25 to 56-27 · **T67:** 67-6, 67-11, 67-12 · **T68:** 68-4; T67's is 68-6
 - **T57:** 57-5, 57-21, 57-23, 57-24 · **T69:** none but one roof in 69-4 · **T70:** 69-4, 70-2, 70-3, 70-5, 70-7, 70-9 to 70-12
 - **T72:** 72-1, 72-5 to 72-9, 72-11 to 72-18 · **T73:** 73-16 · **T74:** 74-3 to 74-7
 
@@ -183,7 +183,6 @@ Compared in `12a0ba5d`, tile by tile. The villas and the square blocks are right
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
 | 68-4 | The filling station, 3485,-1798 | Asphalt, empty. | About 35 white vans and a dozen cars parked along the edges. | A seen | 3480,-1740, 25 m up, yaw 350 |
-| 68-17 | Two cross streets of the new estate, x 3512 to 3549, z -1586 to -1570, and x 3519 to 3565, z -1526 to -1510 | Lawn with a narrow path. | Paved from house to house; cars stand in the first. | A seen | from above |
 | 68-6 | The yard of the school, 3920,-930 (T67) | Asphalt with painted games and a half round of grass, since T67. | The steps along the straight side of the grass, 3920,-945. | A seen | 3890,-830, 30 m up, yaw 0 |
 
 ## T69: Grimmered north of z 3650
@@ -449,7 +448,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 65-10 | Two villas, 1432,2275 and 1407,2262 | #1555 | Pink-red and grey on the first, grey-brown on the second. |
 | 65-11 | The northern tip of the triangular block, 1240,1345, and the eastern row at 1415,1810 | #1555 | Steep roofs with dormers round a flat top; dormers to the street on the eastern row. Left: the colour of the flat top, 65-13. |
 | 61-2 | Single roof: -1569,3554 | #1594 | Dark grey, gables crossing, pale flat parts in the south-east. |
-| 68-12 | The new estate, x 3470 to 3580, z -1640 to -1400 | #1587 | Planted roofs without joints; planted beds, terraces and gravel in the yards. Left: 68-17. |
+| 68-12 | The new estate, x 3470 to 3580, z -1640 to -1400 | #1587 | Planted roofs without joints; planted beds, terraces and gravel in the yards. The two cross streets are paved since. |
 | 68-16 | The sand of the school yard, 3875,-390 and 3890,-460 | #1587 | Pale sand from edge to edge. |
 | 54-29 | Parking deck at the southern edge, 2540,4353 | #1597 | An open deck with bays, a parapet and a narrower strip along the west side. No cars on it; those in A21 were not counted. |
 | 54-8 | The yard at 2170,1800 | #1610 | The halls, sheds and two heaps stand. Left: 55-21. |
