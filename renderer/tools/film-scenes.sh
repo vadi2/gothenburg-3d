@@ -8,7 +8,7 @@ python3 tools/place.py 640,953 .61,.79 < shots/avenyn-street.txt > shots/avenyn-
 "$build/gbg-compile" scenes/harbour scenes/harbour.gscn --detail 90 --mid 400 --focus -70,-650,-220,-480
 python3 tools/place.py 640,953 .61,.79 < shots/valand-film-street.txt > shots/valand-film-extras.txt
 "$build/gbg-compile" scenes/avenyn scenes/valand-film.gscn --season winter --detail 60 --mid 150 --reach 700 --focus 598,902,622,925 \
-  --people assets/people --extras shots/valand-film-extras.txt --moving 10 --crowd 60
+  --people assets/people --extras shots/valand-film-extras.txt --moving 10 --crowd 60 --guests 2
 python3 tools/place.py -561,976 .9965,.083 < shots/haga-street.txt > shots/haga-extras.txt
 "$build/gbg-compile" scenes/haga scenes/haga-film.gscn --season winter --detail 80 --mid 200 --reach 600 --focus -687,951,-561,976,-430,987 \
   --people assets/people --extras shots/haga-extras.txt --moving 10 --crowd 0
