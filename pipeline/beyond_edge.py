@@ -1,15 +1,15 @@
 """Real houses just beyond the edge of the map. In the east Björcksgatan's rows, Torpa and Kålltorp's villas run on, and Rosendal (T56);
-in the south-west Högsbotorp, Högsbohöjd and Grimmered (T57).
+in the south-west Högsbotorp, Högsbohöjd and Grimmered (T57); in the north-west Biskopsgården, Länsmansgården and Svartedalen (T48).
 
-Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southwest]   (defaults: data-raw public/data east)
+Usage: python3 -I pipeline/beyond_edge.py houses|roofs [RAW_DIR] [DATA_DIR] [east|southwest|northwest]   (defaults: data-raw public/data east)
 "houses" goes after build_city.py, then comes split_blocks.py, which cuts the long rows, and then "roofs", after roof_colours.py:
 that one writes roofs.json anew and has no photo of the far end. Needs pyproj, pyshp, tifffile, pillow.
 set_heights.py and set_roofs.py treat these houses like all others.
 
 build_city.py cuts the city off along a straight line, and beyond it outskirts.js draws every house as a plain box. One can ride on there for a
-kilometre, so the first 900 m east of the line and the first 200 to 340 m in the south-west get the same houses as the city: outlines from Overture Maps, eaves measured as in
+kilometre, so the first 900 m east of the line and the first 200 to 340 m in the south-west and 500 to 700 m in the north-west get the same houses as the city: outlines from Overture Maps, eaves measured as in
 measure_heights.py, roofs in the colour of the city's aerial photo of 2025. A house across the line is the city's or one of these: see in_city().
-Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js and beyond-hogsbo.js. outskirts.js leaves out a box where such a house stands.
+Their looks are in src/buildings/districts/kalltorp.js, rosendal.js, eastern-edge.js, beyond-hogsbo.js and biskopsgarden.js. outskirts.js leaves out a box where such a house stands.
 """
 import json, pathlib, sys, time
 
@@ -36,11 +36,18 @@ LEAST = 12        # m2: smaller ones are left out
 GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 4911), (45087, 17813), (45134, 17656), (45122, 16946), (41859, 13706), (45962, 13115), (45556, 12561),
         (43407, 11349), (43047, 8840), (45321, 6802), (43099, 6288), (43110, 6098), (43400, 4597),
         # south-west: vehicles on the motorway and in a car park, a yard, a plot without its house, a sandpit
-        (-40023, -30853), (-40652, -31267), (-18260, -42676), (-18199, -42699), (-16347, -43083), (-20703, -43646), (-40486, -36727)}
+        (-40023, -30853), (-40652, -31267), (-18260, -42676), (-18199, -42699), (-16347, -43083), (-20703, -43646), (-40486, -36727),
+        # north-west: lawns, playgrounds, a school's pitches, car parks and yards
+        (-39281, 28565), (-42856, 30982), (-40593, -81), (-40742, 16867), (-44392, 9468), (-33672, 27312), (-35190, 30688), (-42465, 16459), (-32605, 27194),
+        (-30896, 27554), (-33874, 29416), (-27498, 27707), (-39065, 26463), (-41883, 16130), (-42392, 15340), (-42186, 9670), (-43781, 9273), (-43109, 5532),
+        (-40372, 2243), (-41377, -3873), (-41539, -5286), (-44541, -5933), (-44835, -6769), (-39871, 19929)}
 # Heights in dm, judged by the shadows in that photo, for low houses that got too much from their size: a parking deck, a sports hall, two of one storey, a garden on a deck.
 LOW = {(45652, 18724): 30, (42983, 8781): 85, (45252, 7852): 28, (45123, 7471): 35, (45046, 6941): 35,
        # south-west: three rows like the measured ones beside them
-       (-40779, -36862): 41, (-40105, -37190): 41, (-41270, -37763): 41}
+       (-40779, -36862): 41, (-40105, -37190): 41, (-41270, -37763): 41,
+       # north-west: three parking decks, an open steel frame, a gym, and small houses and annexes
+       (-42466, 31331): 30, (-43259, 26415): 30, (-41494, 14189): 30, (-40918, 14984): 28, (-35690, 30810): 28, (-43601, 9233): 30, (-41006, 7398): 45,
+       (-39620, 30695): 96, (-28513, 28603): 58, (-28573, 28584): 58, (-28639, 28570): 58, (-44060, 28799): 90}
 TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
 
 
