@@ -34,6 +34,7 @@ import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;            // m
 const SCRAP = 8;             // m, a kerb without pavement that is shorter and stands alone is left out
+const PAVED_SCRAP = 4;       // m, the same for a kerb with paving beside a tram track
 const VIEW = 320;            // m, how far details are shown
 const FINE = 45;             // m, how far furniture has its detailed model
 const MAX_ALTITUDE = 300;    // m above ground; hide everything in the high fly-over
@@ -464,7 +465,9 @@ function kerbRuns(ctx, streets, crossings, p, side) {
   }
   runs.push([start, 1, state]);
   // Between streets and tracks that cross, a scrap of ground is left here and there: no kerbstones lie about in the middle of a junction.
+  const paved = pavedScraps(ctx, streets, crossings, p, side, runs);
   return runs.map((r, k) => {
+    if (paved.has(r)) return [r[0], r[1], NONE];
     if (r[2] !== KERB_ONLY) return r;
     let len = (r[1] - r[0]) * p.len;
     for (const [next, end] of [[runs[k - 1], 0], [runs[k + 1], 1]]) {
@@ -474,8 +477,29 @@ function kerbRuns(ctx, streets, crossings, p, side) {
   });
 }
 
-/** How many metres a kerb without pavement goes on beyond the start (0) or the end (1) of piece p, if it then stops in the open street. Infinity: something else follows, or it is longer than `most`. */
-function onwards(ctx, streets, crossings, p, side, end, most) {
+/** The same for paving beside a tram track: the runs of every pavement shorter than PAVED_SCRAP with the open street at both ends. */
+function pavedScraps(ctx, streets, crossings, p, side, runs) {
+  const found = new Set(), frame = framesOf(p, side);
+  for (let i = 0, j; i < runs.length; i = j + 1) {
+    j = i;
+    if (runs[i][2] === NONE) continue;
+    while (runs[j + 1] && runs[j + 1][2] !== NONE) j++;
+    const piece = runs.slice(i, j + 1), a = runs[i][0], b = runs[j][1];
+    let len = (b - a) * p.len;
+    if (len >= PAVED_SCRAP || piece.every((r) => r[2] === KERB_ONLY)) continue;
+    // Beside one track only, a corner of grass keeps its kerb.
+    const at = (t) => { const [x, z, ex, ez] = frame(t), d = p.hw + PAVE_W / 2; return [x + ex * d, z + ez * d]; }, middle = at((a + b) / 2);
+    if (!streets.trackNear(...middle, 3)) continue;
+    if (!(streets.trackNear(...at(a), 1) && streets.trackNear(...at(b), 1)) && !(ctx.terrain?.pavedAt(...middle) > 0.5)) continue;
+    if (i === 0) len += onwards(ctx, streets, crossings, p, side, 0, PAVED_SCRAP - len, true);
+    if (j === runs.length - 1 && len < PAVED_SCRAP) len += onwards(ctx, streets, crossings, p, side, 1, PAVED_SCRAP - len, true);
+    if (len < PAVED_SCRAP) for (const r of piece) found.add(r);
+  }
+  return found;
+}
+
+/** How many metres a kerb without pavement goes on beyond the start (0) or the end (1) of piece p, if it then stops in the open street. Infinity: something else follows, or it is longer than `most`. paved: a pavement counts as well. */
+function onwards(ctx, streets, crossings, p, side, end, most, paved = false) {
   let len = 0;
   for (;;) {
     const at = p.i + (end ? 2 : -2), next = [...streets.around(...(end ? [p.bx, p.bz] : [p.ax, p.az]))].find((o) => o.id === p.id && o.i === at);
@@ -485,7 +509,7 @@ function onwards(ctx, streets, crossings, p, side, end, most) {
     for (let d = Math.min(0.02, p.len / 2); d < p.len; d += 0.5) {
       const state = sideState(ctx, streets, crossings, p, ...frame(end ? d / p.len : 1 - d / p.len));
       if (state === NONE) return len + d;
-      if (state !== KERB_ONLY || len + d > most) return Infinity;
+      if ((!paved && state !== KERB_ONLY) || len + d > most) return Infinity;
     }
     len += p.len;
   }
