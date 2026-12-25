@@ -49,9 +49,10 @@ function build(p, f, drop) {
   const oriel = (F, t, way = 0) => {
     const e = F.e, c = off(at(e, t), e.n, -0.55), A = around(p, { x: c[0], z: c[1], n: e.n }, 8), r = 2, top = EAVE + 1.3;
     A.stack([[1.6, 6.02], [1.85, 6.3], [r, 6.6]], CREAM); f.walls(A.ring(r), 6.6, top, CREAM);
-    for (const y of [6.6, 6.8, 7]) f.band(A.ring(r), y, y + 0.07, 0.05, TRIM); f.band(A.ring(r), top - 0.2, top, 0.12, TRIM);
-    A.faces(r, 0.5, (q, k, [x, z]) => {
-      const G = front(f, q), side = Math.sign((x - c[0]) * e.n[1] - (z - c[1]) * e.n[0]), out = k < 0.9 && side === way;
+    const doorway = (q, k, [x, z]) => k > 0.5 && k < 0.9 && Math.sign((x - c[0]) * e.n[1] - (z - c[1]) * e.n[0]) === way;
+    f.band(A.ring(r), 6.6, 6.67, 0.05, TRIM); A.faces(r, -0.1, (q, k, m) => { if (!doorway(q, k, m)) for (const y of [6.8, 7]) ledge(f, q, y, y + 0.07, 0.05, TRIM); }); f.band(A.ring(r), top - 0.2, top, 0.12, TRIM);
+    A.faces(r, 0.5, (q, k, m) => {
+      const G = front(f, q), out = doorway(q, k, m);
       for (const y of S.slice(1)) if (out) G.window(q.len / 2, y - 0.42, 0.8, 2.2, { ...o, bars: [0, 1] }); else G.window(q.len / 2, y, k > 0.9 ? 1.1 : 0.85, 1.8, { ...o, bars: [k > 0.9 ? 1 : 0, 1] });
     });
     A.stack([[r + 0.3, top], [0.05, top + 2.1]], ROOF);
@@ -75,7 +76,7 @@ function build(p, f, drop) {
   FV.block(PORTAL, 1.88, 5.85, 5.98, 0.06, STONE); FV.block(PORTAL, 2.08, 5.98, 6.08, 0.03, BRICK); FV.window(PORTAL, 4.15, 1.24, 1.62, { ...o, bars: [1, 0] });
   { const y = p.ground(...off(at(V, PORTAL), V.n, 0.5)) + 0.05; FV.window(PORTAL, y, 2, 3.1 - y, { ...o, frame: OAK, bar: OAK, glass: OAK, bars: [1, 2], arch: true, door: true, panes: true, depth: 0.35 }); arch(f, FV, PORTAL, 2.06, 1.1, 0.42, 0.12); }
   for (const s of [-1, 1]) { const [x, , z] = onto(...at(V, PORTAL), V.n)(s * 1.32, 0, 0.3); FV.block(PORTAL + s * 1.32, 0.09, 2.2, 2.5, 0.3, IRON); p.ball(0.15, GLOBE, x, 2.66, z); }
-  S.slice(1).forEach((y, i) => { const t = 18.88, Y = y - 0.42; balcony(f, ...at(V, t), V.n, Y, 1.31, 1.15, IRON, IRON, CREAM, false); if (i < 2) { const [x, z] = off(at(V, t - 1.21), V.n, 1.08); p.limb([x, Y + 0.95, z], [x, Y + 2.85, z], 0.022, 0.022, IRON, 5); } });
+  S.slice(1).forEach((y, i) => { const t = 18.94, Y = y - 0.45; balcony(f, ...at(V, t), V.n, Y, 1.37, 1.15, IRON, IRON, CREAM, false); if (i < 2) { const [x, z] = off(at(V, t - 1.27), V.n, 1.08); p.limb([x, Y + 0.95, z], [x, Y + 2.85, z], 0.022, 0.022, IRON, 5); } });
   // The cut corner and Djupedalsgatan, where the street falls away and the ground floor grows taller.
   column(FC, C.len / 2, 0.8); first(FC, C.len / 2, 0.8);
   for (const t of [1.5, 3.4, 10.6, 12.6, 14.6, 16.7, 18.8, 20.8]) column(FN, t); for (const t of [2.2, 7, 11.2, 14.6, 17.8, 20.6]) first(FN, t, t === 7 ? 1.35 : 1.5);
