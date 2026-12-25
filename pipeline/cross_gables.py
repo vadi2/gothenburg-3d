@@ -19,7 +19,7 @@ LEFT_OUT = [  # x, z of the house: a glazed veranda, a porch of eight sides, a f
     (-3961, 3352), (-3947, 3130), (-3578, 3076), (-3551, 3084), (-3679, 3375), (-3633, 3209), (-3959, 3291), (-3886, 3212), (-4038, 3262),
 ]
 UP, WIDE, DEEP = (0.8, 3.3), (1.8, 7.5), (0.4, 4.5)  # m, from and to
-LEAST, JOIN = 5, 0.12  # m2 on either side of the jump; m between two pieces that count as one
+LEAST, JOIN, OFF = 5, 0.12, 3  # m2 on either side of the jump; m between two pieces that count as one; m from the survey's wall to the game's
 
 
 def pieces(plan, corners):
@@ -94,6 +94,34 @@ def gables(low, high):
     return out
 
 
+def on_wall(plan, x, y, way, wide, deep):
+    """The same gable on the wall of the game's own plan that stands under it: that differs from the survey by up to 3 m.
+    Where the plan has no such part it rises from the long wall that faces that way, 0 m deep. None without such a wall."""
+    ring = np.array(shapely.geometry.polygon.orient(plan, 1).exterior.coords)[:-1]
+    edges = np.roll(ring, -1, 0) - ring
+    length = np.hypot(edges[:, 0], edges[:, 1])
+    out = np.array([np.sin(np.radians(way)), np.cos(np.radians(way))])
+    best = flush = None
+    for i, (a, e, long) in enumerate(zip(ring, edges, length)):
+        looks = np.array([e[1], -e[0]]) / long
+        if looks @ out < 0.97:
+            continue
+        front, along = a + e / 2, e / long
+        off, aside = ((x, y) - front) @ looks, ((x, y) - front) @ along
+        if abs(off) > OFF:
+            continue
+        if long > wide + 0.6 and abs(aside) < long / 2 and (flush is None or abs(off) < flush[0]):
+            room = (long - wide) / 2
+            flush = abs(off), (*(front + along * np.clip(aside, -room, room)), np.degrees(np.arctan2(*looks)) % 360, wide, 0)
+        if abs(aside) > max(1.4, wide / 3) or not 0.65 * wide < long < 1.5 * wide:
+            continue
+        before, after = edges[i - 1], edges[(i + 1) % len(ring)]
+        back = min(before @ looks, -after @ looks)  # the shorter of its two sides
+        if back > DEEP[0] and (best is None or abs(off) < best[0]):
+            best = abs(off), (*front, np.degrees(np.arctan2(*looks)) % 360, long, back)
+    return (best or flush or (0, None))[1]
+
+
 def main(raw, data):
     every = json.loads((pathlib.Path(data) / "buildings.json").read_text())["buildings"]
     outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", pathlib.Path("src/ui/map/districts.js").read_text()))
@@ -112,12 +140,16 @@ def main(raw, data):
             found = two_levels(plan, c)
             if not found or not UP[0] <= found[2] <= UP[1] or any(abs(x - a) < 2 and abs(z - b) < 2 for a, b in LEFT_OUT):
                 continue
-            sides = [[round(float(a), 1), round(-float(b), 1), round(float(way)), round(float(w), 1), round(float(d), 1)] for a, b, way, w, d in gables(*found[:2])]
+            seen = gables(*found[:2])
+            on = [g for g in (on_wall(measure_heights.outline(on[0]), *g) for g in seen) if g]
+            if len(on) < len(seen):
+                print(f"{x}, {z}: {len(seen) - len(on)} of {len(seen)} has no wall of its own in the game")
+            sides = [[round(float(a), 1), round(-float(b), 1), round(float(way)), round(float(w), 1), round(float(d), 1)] for a, b, way, w, d in on]
             if sides:
                 rows.append([x, z, round(found[2], 1), sides])
         pathlib.Path(f"src/buildings/districts/cross-gables-{name}.js").write_text(
             "// Written by pipeline/cross_gables.py: [x, z of the middle of the house, how far the gable's own eaves stand above those of the house, and for each such gable\n"
-            "// x, z of the middle of its front, where it looks in degrees east of north, its width and how far it stands out], m.\nexport default [\n"
+            "// x, z of the middle of its front, where it looks in degrees east of north, its width and how far it stands out in the game's plan], m.\nexport default [\n"
             + "".join(f"  {json.dumps(r)},\n" for r in sorted(rows)) + "];\n")
         print(f"{name}: {sum(len(r[3]) for r in rows)} gables on {len(rows)} of {len(houses)} houses")
 

@@ -44,6 +44,7 @@ export function gabledRoof(outer, text, pitch, shape, most, raised) {
     wings = [main];
   }
   if (!wings) return null;
+  if (raised) wings[0].fronts = raised.map((g) => ({ cx: g.x - g.dx, cy: g.y - g.dy, ax: g.dx, ay: g.dy, hl: 1, hw: g.w / 2 })); // for withoutEaves()
   const main = wings[0], mu = (main.cx - cx) * ax + (main.cy - cy) * ay, mv = (main.cy - cy) * ax - (main.cx - cx) * ay;
   for (const word of words) {
     const found = word.match(/^([UDLR]+|[udlr]+)@(.+):(.+)$/);
@@ -123,7 +124,7 @@ export function wingPlans(wings, edge, ov) {
       const x = w.cx + w.ax * e * (w.hl + 0.2), y = w.cy + w.ay * e * (w.hl + 0.2), under = i && coversAt([main], x, y, 0.15) && roofAt(main.planes, x, y) > roofAt(w.planes, x, y) - 0.05;
       plan = cutOff(cutOff(plan, w.cx, w.cy, w.ax * e, w.ay * e, w.hl + (under ? 0 : ov)), w.cx, w.cy, -w.ay * e, w.ax * e, w.hw + ov);
     }
-    return i || !ov ? plan : withoutEaves(plan, others);
+    return i || !ov ? plan : withoutEaves(plan, main.fronts ? [...others, ...main.fronts] : others);
   });
 }
 
