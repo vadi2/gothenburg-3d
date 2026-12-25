@@ -6,7 +6,7 @@ import { UNLIT } from './facade.js';
 import { CONCRETE, DARK, FELT, VENT, at, balcony, cells, edges, flat, from, pane, part, strip } from '../../landmarks/emilsborg-parts.js';
 
 const WHITE = paint('#dcdbd6', 'ochre'), PANEL = paint('#7d858a', 'enamel'), SLATS = paint('#575a5a', 'wood'), SHEET = paint('#98a5ac', 'enamel'), SMOKE = paint('#4c514f', 'enamel'), SOFFIT = paint('#8f7a62', 'wood');
-const RED = paint('#8e3a35', 'enamel'), IVORY = paint('#cfcec6', 'enamel'), BRICK = paint('#85503f', 'brick'), STEEL = '#8b9193';
+const RED = paint('#864641', 'enamel'), IVORY = paint('#cfcec6', 'enamel'), BRICK = paint('#7d584c', 'brick'), STEEL = '#8b9193';
 
 // ---- Gibraltargatan 78: four white storeys on pillars and one set back
 

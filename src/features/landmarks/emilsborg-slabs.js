@@ -5,8 +5,8 @@ import { paint } from '../../core/landmark-kit.js';
 import { rect } from './facade.js';
 import { DARK, FELT, VENT, at, edges, flat, from, pane, spiral, strip } from '../../landmarks/emilsborg-parts.js';
 
-const BRICK = paint('#9a4a37', 'brick'), SAND = paint('#c6b196', 'enamel'), SHEET = paint('#a3aaae', 'enamel'), STONE = paint('#5a554f', 'granite'), METAL = paint('#46443f', 'enamel'), PALE = paint('#cdbb9f', 'enamel'), STEEL = paint('#b9bcbc', 'enamel');
-const GREY = paint('#9b948a', 'brick'), MINT = paint('#a9c4b7', 'enamel'), DOOR = paint('#3d3f40', 'wood');
+const BRICK = paint('#8a5748', 'brick'), SAND = paint('#c6b196', 'enamel'), SHEET = paint('#a3aaae', 'enamel'), STONE = paint('#5a554f', 'granite'), METAL = paint('#46443f', 'enamel'), PALE = paint('#cdbb9f', 'enamel'), STEEL = paint('#b9bcbc', 'enamel');
+const GREY = paint('#98948d', 'brick'), MINT = paint('#a9c4b7', 'enamel'), DOOR = paint('#3d3f40', 'wood');
 const ORIGIN = [1077, 2898], here = from(ORIGIN), FLOOR = 2.95;
 
 const HOUSE_82B = here([[1071.5, 2844.1], [1075.2, 2843.6], [1074.7, 2840.1], [1084.1, 2838.8], [1089.8, 2882.6], [1086.6, 2883.1], [1087.1, 2887.2], [1077.4, 2888.5]]);
@@ -47,7 +47,11 @@ function pair(p, f, drop) {
   slab(p, f, HOUSE_82B, [4, 7], 24, 27.2, BRICK, foot, here([[1073.3, 2841.9], [1088.4, 2884.9]]));
   slab(p, f, HOUSE_94, [3, 7], 24.3, 27.5, BRICK, foot, here([[1066.8, 2912], [1082.1, 2954.6]]));
   rooms(p, here([[1083.5, 2866.5]]).map((v) => [...v, 8]), 27.2); rooms(p, here([[1076.5, 2936]]).map((v) => [...v, 10]), 27.5);
-  // The house over the road
+}
+
+/** The house over the road, open below but for its pillars and the room with the door. */
+function emilsbro(p, f, drop) {
+  const foot = -drop - 1;
   f.walls(BRIDGE, UNDER + 1.2, ROOF, STONE); f.walls(BRIDGE, UNDER, UNDER + 1.2, METAL);
   p.prism(p.grow(BRIDGE, -0.05), UNDER, UNDER + 0.05, PALE, PALE);
   const W = edges(BRIDGE);
@@ -74,6 +78,7 @@ function house96(p, f, drop) {
 
 const post = ([x, z]) => rect(x - 0.45, x + 0.45, z - 0.45, z + 0.45);
 export default [
-  { name: 'Emilsborg, Gibraltargatan 82 and 94', at: [1079, 2866], also: [[1073, 2935]], origin: ORIGIN, heading: 0, sea: 59, solids: [ROOM, ...POSTS.map(post)], roofs: [{ ring: BRIDGE, under: UNDER, top: ROOF }], build: pair },
+  { name: 'Emilsborg, Gibraltargatan 82 and 94', at: [1079, 2866], also: [[1073, 2935]], origin: ORIGIN, heading: 0, sea: 59, build: pair },
+  { name: 'Emilsbro, Gibraltargatan 82 A', at: [1077, 2898], origin: ORIGIN, heading: 0, sea: 59, open: true, unplanted: true, solids: [ROOM, ...POSTS.map(post)], roofs: [{ ring: BRIDGE, under: UNDER, top: ROOF }], build: emilsbro },
   { name: 'Emilsborg, Gibraltargatan 96', at: [1051, 2995], origin: SOUTH, heading: 0, sea: 65, build: house96 },
 ];
