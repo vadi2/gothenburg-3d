@@ -1086,6 +1086,17 @@ function* buildNetwork(segments, points, free, cyclePathAlong) {
       if (h.dist < 2 && !l.zebras.some((o) => Math.abs(o - h.s) < 4)) l.zebras.push(h.s);
     }
   }
+  // And wherever a cycle path crosses, though the map says nothing of a crossing there.
+  for (const c of segments) {
+    if (c.c !== 'cycleway' || c.tu || c.br || c.lv) continue;
+    const xz = flatToXZArray(c.p);
+    for (let i = 0; i < xz.length - 2; i += 2) {
+      if (++count % 100 === 0) yield;
+      const x = xz[i], z = xz[i + 1], dx = xz[i + 2] - x, dz = xz[i + 3] - z, long = Math.hypot(dx, dz), around = new Set();
+      for (let d = 0, parts = Math.ceil(long / 20) || 1; d < parts; d++) for (const l of laneGrid.near(x + (dx * (d + 0.5)) / parts, z + (dz * (d + 0.5)) / parts, 10)) around.add(l);
+      for (const l of around) if (!l.highway && !l.bridge && !l.seg.lv) for (const at of crossingsOf(l, x, z, dx, dz)) if (!l.zebras.some((o) => Math.abs(o - at) < 4)) l.zebras.push(at);
+    }
+  }
   for (const l of lanes) l.zebras.sort((p, q) => p - q);
   for (const l of lanes) l.free = l.laneGap && !l.highway ? (x, z, dx, dz) => free(x, z) && !cyclePathAlong(x, z, dx, dz) : free; // the outer lane reaches further out than the only one did
   yield;
@@ -1603,6 +1614,18 @@ function pathPoint(v, s, out) {
   const over = s < 0 ? s : Math.max(0, s - v.lane.length);
   out.x = E.x + E.dx * over; out.z = E.z + E.dz * over;
   return out;
+}
+
+/** Where the line from x, z on by dx, dz crosses a lane, in metres from its start; not where it runs nearly along it. */
+function crossingsOf(lane, x, z, dx, dz) {
+  const p = lane.xz, found = [], long = Math.hypot(dx, dz);
+  for (let i = 0; i < p.length - 2; i += 2) {
+    const ux = p[i + 2] - p[i], uz = p[i + 3] - p[i + 1], l = Math.hypot(ux, uz), across = ux * dz - uz * dx;
+    if (Math.abs(across) < 0.35 * l * long || !across) continue; // 20 degrees
+    const ex = x - p[i], ez = z - p[i + 1], t = (ex * dz - ez * dx) / across, u = (ex * uz - ez * ux) / across;
+    if (t >= 0 && t <= 1 && u >= 0 && u <= 1) found.push(lane.cum[i / 2] + t * l);
+  }
+  return found;
 }
 
 function projectOnLane(lane, x, z) {
