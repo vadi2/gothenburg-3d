@@ -1,5 +1,5 @@
-# Six villas in Björkekärr, 4430,-880 to 4500,-855 (T67): the house under its gabled roof, and the low garage and passage beside it. Every corner and eaves is the city's base map.
-HOUSE, LOW = {"e": 1, "c": "detached", "rs": "gabled"}, {"e": 1, "c": None, "rs": "flat"}
+# Six villas in Björkekärr, 4437,-929 to 4503,-855 (T67): the house under its gabled roof, and the low garage and passage beside it. Every corner and eaves is the city's base map.
+HOUSE, LOW = {"rs": "gabled"}, {"c": None, "rs": "flat"}
 
 BLOCKS = [
     ((44750, 9369), 9, [

@@ -1,4 +1,4 @@
-# The works by the river in Torpa (T67): the hall at 3779,-2393, its taller front along the car park, and the pale store north of it, which stands on its own. Outlines and heights
+# The works by the river in Torpa (T67): the hall at 3778,-2398, its taller front along the car park, and the pale store north of it, which stands on its own. Outlines and heights
 # are the city's base map; how deep the front is, 11 m, is read off the photo of 2025.
 BLOCKS = [
     ((37080, 24473), 8, [
