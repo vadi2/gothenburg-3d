@@ -350,12 +350,13 @@ export function wallNear(ring, cx, cy, w) {
  * width,
  * metres from its top floor to the tip,
  * floors left out at the foot,
- * metres it ends above the eaves].
+ * metres it ends above the eaves,
+ * metres it stands out].
  * It stands half a metre out and ends one floor above the eaves if nothing else is said, so its windows
  * line up with those beside it.
  */
-export function gabledBay(t, [cx, cy, w, tip, skip = 1, rise], ring, y0, yE, floors, style, flags, seed, wall, trim, sheet, sheetStyle) {
-  const OUT = 0.5, DEEP = 5, fh = (yE - y0) / floors, up = rise ?? fh, H = yE - y0 + up, foot = y0 + fh * skip, rows = rise ? floors : floors + 1, yS = y0 + H, yT = yS + tip;
+export function gabledBay(t, [cx, cy, w, tip, skip = 1, rise, OUT = 0.5], ring, y0, yE, floors, style, flags, seed, wall, trim, sheet, sheetStyle) {
+  const DEEP = 5, fh = (yE - y0) / floors, up = rise ?? fh, H = yE - y0 + up, foot = y0 + fh * skip, rows = rise ? floors : floors + 1, yS = y0 + H, yT = yS + tip;
   const { ux, uy, mx, my } = wallNear(ring, cx, cy, w);
   const nx = uy, ny = -ux; // out of the wall
   const v = (u, d, y, a, b, c, e) => t.vert(mx + ux * u + nx * d, y, -(my + uy * u + ny * d), a, b, c, e);
