@@ -60,11 +60,7 @@ jobs:
       - name: Take the city out of the game
         run: |
           npm run build
-          node renderer/tools/export.mjs --x -260 --z -330 --out renderer/scenes/harbour
           node renderer/tools/export.mjs --x 640 --z 950 --radius 800 --out renderer/scenes/avenyn
-          node renderer/tools/export.mjs --x -590 --z 955 --radius 700 --out renderer/scenes/haga
-          node renderer/tools/export.mjs --x -535 --z 690 --radius 700 --out renderer/scenes/canal
-          node renderer/tools/export.mjs --x 765 --z 1112 --radius 700 --out renderer/scenes/gota
       - name: Make the scenes
         run: sh renderer/tools/film-scenes.sh build
       - name: Pack
@@ -73,7 +69,7 @@ jobs:
           mv renderer/scenes/*.gscn pack/renderer/scenes/ && mv renderer/scenes/film pack/renderer/scenes/
           tar czf pack.tar.gz pack
       - uses: actions/upload-artifact@v6
-        with: { name: film-scenes, path: pack.tar.gz, retention-days: 5, compression-level: 0 }
+        with: { name: film-scenes, path: pack.tar.gz, retention-days: 12, compression-level: 0 }
 
   render:
     name: ${{ matrix.shot.name }}
@@ -103,4 +99,4 @@ jobs:
           ../gbg-render --scene "scenes/$SCENE.gscn" --flight "scenes/film/$SHOT.txt" --size "$SIZE" --spp "$SPP" --out ../../frames $PIECE
       - uses: actions/upload-artifact@v6
         if: always()
-        with: { name: "frames-${{ matrix.shot.name }}${{ matrix.shot.part }}", path: frames, retention-days: 5, compression-level: 0 }
+        with: { name: "frames-${{ matrix.shot.name }}${{ matrix.shot.part }}", path: frames, retention-days: 12, compression-level: 0 }
