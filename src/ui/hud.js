@@ -11,7 +11,7 @@ const STICKY = 4;            // metres another street must be closer before the 
 
 const HINTS = {
   ride: [['W', 'S', t('Pedal, brake')], ['A', 'D', t('Steer')], [t('Shift'), t('Sprint')], [t('Drag'), t('Look around, or with Q and E')], ['R', t('Back to the street')], ['F', t('Fly over the city')]],
-  fly: [[t('Click'), t('Ride there')], [t('Drag'), t('Move, or turn with the right button')], ['W', 'A', 'S', 'D', t('Move')], ['Q', 'E', t('Turn')], [t('Scroll'), '+', '-', t('Zoom')], ['F', t('Land in the middle')]],
+  fly: [[t('Drag'), t('Move, or turn with the right button')], ['W', 'A', 'S', 'D', t('Move')], ['Q', 'E', t('Turn')], [t('Scroll'), '+', '-', t('Zoom')], ['F', t('Land in the middle')]],
   padRide: [['RT', t('Pedal')], ['LT', t('Brake')], [t('Left stick'), t('Steer')], [t('Right stick'), t('Look around')], ['A', t('Sprint')], ['X', t('Back to the street')], ['Y', t('Fly over the city')]],
   padFly: [['A', t('Land in the middle')], [t('Left stick'), t('Move')], [t('Right stick'), t('Turn')], ['RT', 'LT', t('Zoom')]],
   padExtra: [['View', t('Show or hide this')]],
@@ -22,7 +22,7 @@ const HINTS = {
 export function createHud(ctx) {
   const el = (id) => document.getElementById(id);
   const root = el('hud'), speed = el('hud-speed'), street = el('hud-street'), district = el('hud-district'),
-    hints = el('hud-help'), button = el('help-toggle'), prompt = el('hud-prompt');
+    hints = el('hud-help'), button = el('help-toggle');
   const seen = new Set();
   let since = Infinity, mode = null, pad = false, hintsUntil = 0, pinned = false;
 
@@ -62,7 +62,6 @@ export function createHud(ctx) {
     root.dataset.mode = mode;
     document.documentElement.classList.toggle('flying', mode === 'fly');
     root.toggleAttribute('data-pad', pad);
-    set(prompt, pad ? t('Press A to land in the middle') : t('Click a street to ride there'));
     const keys = keySet();
     if (mode === 'landing') { showHints(false); return; }
     if (!seen.has(keys)) { seen.add(keys); hintsUntil = performance.now() + HINTS_MS; }

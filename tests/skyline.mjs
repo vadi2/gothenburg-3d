@@ -30,7 +30,7 @@ async function narrow(way, street = '') {
     await page.setViewportSize({ width, height: 720 });
     found.push(...await page.evaluate(([width, street]) => {
       if (street) document.getElementById('hud-street').textContent = street;
-      const all = [...document.querySelectorAll('#hud-speed, #hud-street, #hud-prompt, #hud-menu button, #credits-link, #updates-link, #sky-ui .sun')].filter((e) => e.checkVisibility({ visibilityProperty: true }))
+      const all = [...document.querySelectorAll('#hud-speed, #hud-street, #hud-menu button, #credits-link, #updates-link, #sky-ui .sun')].filter((e) => e.checkVisibility({ visibilityProperty: true }))
         .map((e) => { const text = document.createRange(); text.selectNodeContents(e); return [e.id || e.textContent, text.getBoundingClientRect()]; });
       return all.flatMap(([n, a], i) => all.slice(i + 1).filter(([, b]) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top).map(([m]) => `${width}: ${n} x ${m}`));
     }, [width, street]));
@@ -129,4 +129,5 @@ check('names over the city, none on another or on the clock', above.length > 1 &
 await drawOnce(page);
 await page.screenshot({ path: `${out}/skyline-air.png` });
 await narrow('flying');
+check('nothing says that a street can be clicked', !(await page.locator('#hud-prompt').isVisible()) && await page.locator('#hud-district').isVisible());
 await finish();

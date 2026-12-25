@@ -170,7 +170,7 @@ try {
   await press(page, 'KeyF', 'f');
   await page.waitForFunction(() => document.querySelectorAll('#live-card.open li').length === 3 && document.querySelector('#change-pins .note:not([hidden]) span')?.textContent, null, { timeout: 60_000 });
   const flying = await list();
-  check('the keys while flying', ['Klicka: Cykla där', 'Scrolla + -: Zooma', 'F: Landa mitt i bilden'].every((k) => flying.includes(k)), flying.join(', '));
+  check('the keys while flying', ['Scrolla + -: Zooma', 'F: Landa mitt i bilden'].every((k) => flying.includes(k)), flying.join(', '));
   same('titles of changes stay English and say so', await page.locator('#live-card li b').evaluateAll((all) => all.map((b) => [b.textContent, b.lang])), saved.updates.filter((u) => u.pictures.length).map((u) => [u.title, 'en']));
   check('how long ago', /^(för \d+ (min|timm(e|ar)) sedan|nyss)$/.test(await page.locator('#live-card time').first().textContent()), await page.locator('#live-card time').first().textContent());
   await noEnglish('while flying', page);
@@ -187,7 +187,7 @@ try {
     await page.screenshot({ path: `${out}/language-phone-fly.png` });
     await press(page, 'KeyM', 'm');
     await page.waitForTimeout(300);
-    same('on the map one taps', await page.locator('.map-tip').textContent(), 'Tryck på en gata för att cykla där');
+    same('the map says nothing before a street is touched', await page.locator('.map-tip').textContent(), '');
     await fits('the map on a phone', page);
     await page.screenshot({ path: `${out}/language-phone-map.png` });
     await press(page, 'Escape', 'Escape');

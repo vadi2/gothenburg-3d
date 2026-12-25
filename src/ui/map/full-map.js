@@ -65,7 +65,6 @@ export function createFullMap(ctx, map, where) {
     // People aim at streets with names, not at the unnamed path beside them.
     return ctx.nearestRoad(x, z, r * 0.5, (s) => !!s.name && ok(s)) ?? ctx.nearestRoad(x, z, r, ok);
   };
-  const defaultTip = () => (matchMedia('(pointer: coarse)').matches ? t('Tap a street to ride there') : t('Click a street to ride there'));
 
   function go(sx, sy) {
     const r = streetAt(sx, sy);
@@ -84,7 +83,7 @@ export function createFullMap(ctx, map, where) {
       dispatchEvent(new Event('blur')); // let go of any key or finger that is driving
       view.px = Math.max(view.px, START_PX);
       resize(); centreOnMe();
-      hover = mouse = null; notice = 0; tip.textContent = defaultTip();
+      hover = mouse = null; notice = 0; tip.textContent = '';
     } else {
       fingers.clear();
       if (ctx.mode === 'ride') ctx.player.speed = speed;
@@ -173,7 +172,7 @@ export function createFullMap(ctx, map, where) {
     const me = where();
     drawArrow(g, (me.x - view.x) * view.px, (me.z - view.z) * view.px, Math.PI - me.heading);
     if (performance.now() > notice) {
-      const text = hover ? (hover.seg.name ? t('Ride to {street}', { street: hover.seg.name.normalize('NFC') }) : t('Ride here')) : defaultTip();
+      const text = hover ? (hover.seg.name ? t('Ride to {street}', { street: hover.seg.name.normalize('NFC') }) : t('Ride here')) : '';
       if (tip.textContent !== text) tip.textContent = text;
     }
     canvas.style.cursor = fingers.size ? 'grabbing' : hover ? 'pointer' : 'grab';

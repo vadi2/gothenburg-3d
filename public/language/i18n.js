@@ -1,4 +1,4 @@
-// t('Click a street to ride there') gives that text in the visitor's language. English stands in the code, Swedish in sv.js under the English text.
+// t('Back to the street') gives that text in the visitor's language. English stands in the code, Swedish in sv.js under the English text.
 // With something in it: t('Ride to {street}', { street: 'Avenyn' }). Write the English out inside t('...'), so that tests/language.mjs finds it
 // and can say when its Swedish is missing. Which language it is: pick.js.
 import sv from './sv.js';

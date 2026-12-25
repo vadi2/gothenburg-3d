@@ -57,7 +57,7 @@ export default {
       <button type="button" class="small fly">${t('Fly')}</button>
       <button type="button" class="small street">${t('To street')}</button>
       <button type="button" class="sprint">${t('Sprint')}</button>
-      <div class="hint">${t('Tap a street to land')}<br>${t('Drag to move · pinch to zoom · twist to turn')}</div>
+      <div class="hint">${t('Drag to move · pinch to zoom · twist to turn')}</div>
       <div class="around">${t('Drag here to look around')}</div>`;
     document.body.appendChild(root);
     const el = (cls) => root.querySelector(`.${cls}`);
