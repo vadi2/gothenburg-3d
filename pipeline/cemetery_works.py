@@ -32,7 +32,7 @@ def main(data):
         left = max(polygons(whole.difference(works)), key=lambda p: p.area)  # the slivers outside the yard go
         print(f"{whole.area - left.area:.0f} m2 taken out of a cemetery of {whole.area:.0f} m2")
         a["r"] = [dm(list(r.coords)[:-1]) for r in (left.exterior, *left.interiors)]
-        strips = whole.difference(left).difference(built).buffer(-1).buffer(1, join_style="mitre").simplify(0.3)
+        strips = whole.difference(left).difference(built).buffer(-0.3).buffer(0.3, join_style="mitre").simplify(0.3)
         lawns += [{"r": [dm(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors)], "c": "grass"} for p in polygons(strips) if p.area > LEAST]
     layer["landuse"] += lawns
     pack.write_layer(path, layer)

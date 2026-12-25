@@ -32,7 +32,7 @@ function build(p, f, drop, ground) {
   for (const [x, z, r, h, hex] of HEAPS) p.lathe([[r * 1.1, -0.3], [r, 0], [r * 0.62, h * 0.52], [r * 0.25, h * 0.9], [0.01, h]], 14, hex, x, ground(x, z), z);
   // The lean-to: posts along the open side, a back wall of boards, one slope towards the yard.
   const y = low(SHED), [x0, x1, z0, z1] = [SHED[0][0], SHED[1][0], SHED[0][1], SHED[2][1]], T = y + 3.4, B = y + 2.7;
-  p.box(x1 - x0, T - y + 0.5, 0.15, POST, (x0 + x1) / 2, (T + y - 0.3) / 2, z0 + 0.1);
+  p.box(x1 - x0 - 0.04, T - y + 0.5, 0.15, POST, (x0 + x1) / 2, (T + y - 0.3) / 2, z0 + 0.1);
   for (let i = 0; i <= 4; i++) p.box(0.18, B - y + 0.4, 0.18, POST, x0 + 0.2 + ((x1 - x0 - 0.4) * i) / 4, (B + y - 0.4) / 2, z1 - 0.3);
   const top = [[x0, T + 0.15, z0], [x1, T + 0.15, z0], [x1, B + 0.15, z1], [x0, B + 0.15, z1]], under = top.map(([a, b, c]) => [a, b - 0.15, c]);
   f.quad(ROOF, ...top, [0, 1, 0.1]); f.quad(POST, ...under, [0, -1, -0.1]);

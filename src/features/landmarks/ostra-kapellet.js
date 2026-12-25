@@ -90,7 +90,7 @@ function west(p, f, ground) {
   const y = FLOOR + 6.2;
   p.disc(1.25, STONE, -LONG, y, 0, -1, 0, 0.06); p.disc(1.05, IRON, -LONG, y, 0, -1, 0, 0.09); p.disc(0.24, AMBER, -LONG, y, 0, -1, 0, 0.12);
   for (let i = 0; i < 8; i++) { const a = ((i + 0.5) * Math.PI) / 4; p.disc(0.25, AMBER, -LONG, y + Math.sin(a) * 0.7, Math.cos(a) * 0.7, -1, 0, 0.12); }
-  const g = ground(-HALF - 0.5, -5.4); f.block(-HALF, -5.4, -1, 0, 1.3, g - 0.3, g + 2.1, 0.08, STONE); f.block(-HALF, -5.4, -1, 0, 0.9, g, g + 1.85, 0.12, IRON);
+  const g = ground(-HALF - 0.5, -5.4); f.block(-HALF, -5.4, -1, 0, 1.3, g - 0.3, g + 2.1, 0.14, STONE); f.block(-HALF, -5.4, -1, 0, 0.9, g, g + 1.85, 0.17, IRON);
 }
 
 /** The low houses of 1955 and 2004: plaster, small arched windows and a wooden door towards the path, flat gables under brown sheet. */
