@@ -4,7 +4,7 @@ What the real houses look like, from x -2635 to -1070 and z -2545 to -2270. The 
 
 **Sources.** City of Gothenburg, all CC0: the aerial photos of 2015 to 2025 (Ortofoto) and the building survey, which gives the drip edge of every roof with heights. Text only, no pictures taken: the city's programme for
 the conservation of its cultural environment (Kulturhistoriskt värdefull bebyggelse, part 2, Tolered and Bjurslätt) for the years, architects and materials around Bjurslätts Torg.
-The aerial photos lean, so strips of the southern walls show. No street-level photo was found for the bungalows or the row houses: windows, doors and gardens are assumed there.
+The aerial photos lean: strips of the southern walls show in the one of 2021, of the northern walls in the one of 2025. No street-level photo was found for the bungalows or the row houses: windows, doors and gardens are assumed there.
 
 ## Rödklintsgatan: chained bungalows of 1956 to 1959
 
@@ -18,7 +18,7 @@ Twenty chains with 57 homes. One floor, no cellar, about 97 m² a home. In the g
 | Colours | Each home has its own: dark grey, blue-grey, grey-brown, orange. The colour changes in the middle of a double link |
 | Kinds | Thirteen pairs run north to south: main house, two links, main house. Seven rows run east to west: main house, link, main house, link. The longest (-1652,-2442) has two main houses back to back |
 | Walls | The southern gables of 2021: nearly all white, some cream; the northern home at (-1750,-2374) red brick below a white gable |
-| Additions | One at (-1824,-2365) and one at (-1809,-2364) in front of a link, on the drive; a room under its own ridge at (-1737,-2404); flat extensions at (-1764,-2377), (-1648,-2391), (-1682,-2422); a gabled one at (-1834,-2442) and solar panels at (-1804,-2427) and (-1707,-2427) (not made) |
+| Additions | One at (-1824,-2365) and one at (-1809,-2364) in front of a link, on the drive; a room under its own ridge at (-1737,-2404); flat extensions at (-1764,-2377), (-1648,-2391), (-1682,-2422); a gabled one at (-1831,-2441); solar panels at (-1804,-2427) and (-1707,-2427) (not made) |
 
 Assumed: windows, doors, which part of a link is garage and which entrance, the cream tone of a chain.
 
@@ -56,7 +56,7 @@ Widths, places along the roof and colours in this table are read off the photo o
 | Gulmårevägen and Tomatvägen, **-1440,-2516** to -1505,-2537 | Ten houses of one floor, 11 by 12 m, brown tiles, the ridge along the street, white edges; a small white gable over a corner of the garden side; solar panels at (-1501,-2537) | Made, without the small gables and the panels |
 | Gulmårevägen's southern branch, **-1562,-2537** to -1536,-2497; (-1627,-2519) and (-1611,-2517) by Rödlöksvägen; (-1459,-2510) | Houses of two floors, eaves 5.8 m, a low ridge along the street: blue-grey sheet on the four west of the branch, grey or brown tiles on the others; the last one is two homes | Made |
 | Between and behind them | Garages and sheds under flat grey roofs, eaves 2.5 to 3 m | Made |
-| Ibsensgatan, Björnsonsgatan | Villas of the 1930s and 40s and later (no. 8 Björnsonsgatan 1939, no. 11 Ibsensgatan 1969); dark or orange tiles; mostly light walls | Roofs of 43, solar panels, 22 light walls and 1 brown read off the photo of 2025; 42 annexes, garages and sheds added. See "The villas" |
+| Ibsensgatan, Björnsonsgatan | Villas of the 1930s and 40s and later (no. 8 Björnsonsgatan 1939, no. 11 Ibsensgatan 1969); dark or orange tiles; mostly light walls | Roofs of 36, solar panels on 8, 22 light walls and 1 brown read off the photo of 2025; 42 annexes, garages and sheds added. See "The villas" |
 | **-1987,-2487** kindergarten | Hipped red tiles | |
 
 Assumed on Gulmårevägen, Tomatvägen, Rödlöksvägen and Solslättsvägen: pale brick, brown panels, every window and door.

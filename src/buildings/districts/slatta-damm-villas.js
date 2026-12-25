@@ -1,11 +1,12 @@
 // Slätta Damm on Hisingen: the villas on Ibsensgatan, Björnsonsgatan, Nansensgatan and round them whose roofs are more than one plain ridge along the house, and
 // the solar panels on them. Read one by one off the city's aerial photo of 2025, docs/reference/slatta-damm.md. Villas that are not here have a plain ridge there too.
-// Also what colour their walls have, and what is built onto them (pipeline/slatta-damm-sheds.json) where grimmered-annexes.js does not know it.
+// Also what colour their walls have, and the four annexes with a tiled roof (pipeline/slatta-damm-sheds.json); grimmered-annexes.js gives the others a flat one.
 import { WOOD } from '../styles.js';
 import { PAINT, WHITE } from './grimmered.js';
 import { boxMiddle } from './settle.js';
 
-// What is built onto a house and has its roof under tiles: x, z of the middle, and the roof. A lean-to falls towards the point `falls`. White boards are an assumption, and so is how steep they are.
+// What is built onto a house and has its roof under tiles: x, z of the middle, and the roof. A lean-to falls towards the point `falls`, x east and y north.
+// White boards are an assumption, and so is how steep they are.
 const UNDER_TILES = [
   [-1421, -2443, { roof: 'skillion', pitch: 0.3, falls: [-1300, 2443] }], [-1456, -2392, { roof: 'skillion', pitch: 0.3, falls: [-1600, 2392] }],
   [-1441, -2316, { roof: 'skillion', pitch: 0.4, falls: [-1441, 2200] }], [-1831, -2441, { roof: 'gabled', pitch: 0.4 }],
@@ -46,22 +47,22 @@ const ROOFS = [
 
 const byPlace = (rows) => new Map(rows.map((r) => [`${r[0]},${r[1]}`, r]));
 
-/** Sets the roofs, their panels and the walls. Before grimmered-annexes.js, which takes the walls from here. Returns how many houses got a look: what is built on under tiles. */
+/** Sets the roofs, their panels and the walls. Runs before grimmered-annexes.js, which gives an annexe the walls of its house. Returns how many houses got a look: only the annexes under tiles do. */
 export function settle(buildings) {
   const roofs = byPlace(ROOFS), walls = byPlace(WALLS), tiled = byPlace(UNDER_TILES);
   let found = 0;
   for (const b of buildings) {
     const place = boxMiddle(b.r[0]).map(Math.round).join();
-    const [, , gables, solar] = roofs.get(place) ?? [], annexe = tiled.get(place);
+    const [, , gables, solar] = roofs.get(place) ?? [], [, , wall] = walls.get(place) ?? [], annexe = tiled.get(place);
     if (gables) {
       b.gables = gables;
       b.rs = /Hip|P/.test(gables) ? 'hipped' : 'gabled';
     }
     if (solar) b.solar = solar;
-    if (walls.has(place)) b.fc = walls.get(place)[2];
+    if (wall) b.fc = wall;
     if (annexe) {
       b.look = nameOf(annexe);
-      b.rs = annexe[2].roof;
+      b.rs = LOOKS[b.look].roof;
       found++;
     }
   }
