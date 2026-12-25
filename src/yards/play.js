@@ -1,5 +1,5 @@
 // Which things stand on which playground, and where. The map knows only the outline of each; what is on it is invented, always the same, but for those
-// seen on photos: plikta.js, skar-play.js, heden-play.js, hogsbo-play.js.
+// seen on photos: plikta.js, skar-play.js, heden-play.js, hogsbo-play.js, toltorp-school-yard.js.
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { doorways } from '../features/elbow-room.js';
@@ -8,6 +8,7 @@ import { isPlikta, plikta } from './plikta.js';
 import { hogsboPlay, yardThings } from './hogsbo-play.js';
 import { nurseryThings, skarPlay } from './skar-play.js';
 import { hedenPlay, hedenYard, isHeden } from './heden-play.js';
+import { toltorpYard } from './toltorp-school-yard.js';
 import { fenceRound, fenceBars } from './preschool.js';
 import { softGround, SOFT } from './soft-ground.js';
 import { COLORS } from '../core/landuse-mesh.js';
@@ -73,7 +74,7 @@ export function* placePlay(ctx, landuse) {
     const all = [...things, ...posts], x = all.reduce((s, t) => s + t.x, 0) / all.length, z = all.reduce((s, t) => s + t.z, 0) / all.length;
     places.push({ x, z, r: Math.max(...all.map((t) => Math.hypot(t.x - x, t.z - z))) + 4, things, edge, soft: bed, fence, posts });
   }
-  places.push(...skarPlay(ctx), ...hogsboPlay(ctx));
+  places.push(...skarPlay(ctx), ...hogsboPlay(ctx), ...toltorpYard(ctx));
   return places;
 }
 

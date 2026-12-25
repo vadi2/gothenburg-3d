@@ -1,5 +1,6 @@
 // The three courts between the terraces at 2374, 1108; 2417, 1054 and 2427, 1094 in Skår (T54): paving from door to door and beds in edges of stone.
 // Outlines of the beds: the city's survey, the same as their edges in plot-edges.json; paving: its aerial photo of 2025. See docs/reference/skar.md.
+// At the end: paving and decks behind single homes of three other rows.
 export const TERRACE_BEDS = [
   [[2366.2, 1099.3], [2370.6, 1098.2], [2371.2, 1100.6], [2364.8, 1102.3]], [[2366.2, 1080.6], [2367.4, 1085.8], [2366.4, 1086.1], [2365.2, 1080.8]], [[2368.9, 1091.3], [2370.3, 1096.5], [2369.3, 1096.7], [2367.9, 1091.6]],
   [[2369, 1118.2], [2375.2, 1116.6], [2375.9, 1119], [2368.4, 1121]], [[2369.7, 1079.8], [2370.8, 1084.9], [2369.8, 1085.1], [2368.7, 1080]], [[2371.7, 1077.5], [2368.3, 1078.3], [2367.8, 1075.9], [2374, 1074.2]],
@@ -27,8 +28,16 @@ export const TERRACE_BEDS = [
 const COURTS = [[2374.6, 1107.8], [2417, 1054], [2427.2, 1094.1]], SOUTH = [0.245, 0.97];
 const PAVED = [[-9.3, -10.6], [-5.6, -10.6], [-5.6, -29], [5.6, -29], [5.6, -10.6], [9.3, -10.6], [9.3, 12.4], [5.6, 12.4], [5.6, 22], [-5.6, 22], [-5.6, 12.4], [-9.3, 12.4]]; // side, along
 
+// Paving and decks behind single homes of three rows, by the garden door, off the same photo: middle, length along the row, depth. First the row at 2360, 1970, then those at 2545, 2180 and 2575, 2215.
+const behind = (kind, [ux, uz], list) => list.map(([x, z, long, deep]) => [kind, [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + (a * long * ux - b * deep * uz) / 2, z + (a * long * uz + b * deep * ux) / 2])]);
+const BEHIND = [
+  ...behind('concrete', [0.447, 0.894], [[2357.9, 1953, 5, 4], [2360, 1958.8, 4.5, 5], [2361.6, 1966.8, 7.5, 7]]), ...behind('slab', [0.447, 0.894], [[2367, 1974, 5.5, 4.5], [2370.2, 1982.4, 6.5, 4.5]]),
+  ...behind('slab', [0.227, 0.974], [[2531, 2165.4, 8.5, 5], [2534.3, 2175.6, 7.5, 4.5], [2537.7, 2191.7, 8, 4], [2540.2, 2200.7, 8, 4], [2572, 2207, 7.5, 6.5], [2575.3, 2216.8, 7.5, 5], [2578.1, 2227, 8.5, 5]]),
+];
+
 /** For BESIDE in features/pitches.js; the later is seen. */
 export const TERRACE_GROUND = [
+  ...BEHIND,
   ...COURTS.map(([x, z]) => ['slab', PAVED.map(([side, along]) => [x + side * SOUTH[1] + along * SOUTH[0], z - side * SOUTH[0] + along * SOUTH[1]])]),
   ...TERRACE_BEDS.map((ring) => ['mud', ring]),
 ];
