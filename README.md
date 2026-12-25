@@ -108,6 +108,7 @@ python3 -I pipeline/hotel_yards.py public/data              # lawns in and besid
 python3 -I pipeline/square_shelters.py public/data           # no grass under the shelters on squares
 python3 -I pipeline/cemetery_works.py public/data            # the works yard of Östra kyrkogården is not cemetery; before car_park_ground.py and asphalt_yards.py
 python3 -I pipeline/car_park_ground.py data-raw public/data  # the asphalt of car parks; needs the layer infrastructure, and runs after all that changes houses, lawns, roads
+python3 -I pipeline/toltorp_lawns.py public/data            # cuts a lane and yards out of a lawn of the map in Toltorp; before asphalt_yards.py
 python3 -I pipeline/asphalt_yards.py public/data            # yards of asphalt that no map outlines; always after car_park_ground.py
 python3 -I pipeline/garden_paving.py data-raw public/data    # drives and patios in the gardens of Grimmered, Högsbohöjd, Högsbotorp and Skår north of z 1700, from five aerial photos; after asphalt_yards.py
 python3 -I pipeline/toltorp_yards.py public/data            # hedges, fences, walls, drives, patios and pools in the gardens of western Toltorp, traced off one photo; after plot_edges.py too

@@ -1,4 +1,4 @@
-"""Rows of parking bays before the slabs of Krokslätts Parkgata and by the brick school in Toltorp, in Mölndal, that no map has, and how full they are: into bays.json and car-park-fill.json (T63).
+"""Rows of parking bays before the slabs of Krokslätts Parkgata, between those south of Hökegårdsgatan and by the brick school in Toltorp, in Mölndal, that no map has, and how full they are: into bays.json and car-park-fill.json (T63).
 
 Usage: python3 -I pipeline/toltorp_bays.py [DATA_DIR]    (default: public/data; after bays.py and car_park_fill.py; it only adds what is missing: after a change in ROWS take the old lines out first)
 Source: the city's aerial photos of 2017 and 2021 (Ortofoto, CC0), read by eye to about half a metre. The asphalt is in asphalt_yards.py.
@@ -15,6 +15,7 @@ ROWS = [
     (1617.2, 3422.4, 1648.4, 3436.2, 14, 6), (1582, 3421.2, 1589.3, 3424.5, 4, 2), (1632, 3443.7, 1644, 3448.9, 6, 2),  # below the pre-school
     (1652.5, 3466.5, 1652.2, 3476.8, 5, 3), (1649.8, 3453.3, 1648.9, 3456.2, 2, 2),  # beside the last slab
     (1021.5, 4086.5, 1036, 4100.5, 9, 4), (1042.5, 4106, 1059.5, 4121.5, 10, 4),  # car park of the brick school
+    (1576.2, 3595.7, 1598.3, 3604.3, 10, 6, 88), (1523.5, 3594, 1528.7, 3596.5, 3, 3),  # between the long slabs south of Hökegårdsgatan
 ]
 
 if __name__ == "__main__":
