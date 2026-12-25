@@ -36,6 +36,7 @@ import * as garda from './garda.js';
 import * as graberget from './graberget.js';
 import * as grimmered from './grimmered.js';
 import * as hagen from './hagen.js';
+import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as haga from './haga.js';
@@ -72,6 +73,7 @@ import * as storaNygatan from './stora-nygatan.js';
 import * as opalen from './opalen.js';
 import * as engelbrektsgatan from './engelbrektsgatan.js';
 import * as hokegardsgatan from './hokegardsgatan.js';
+import * as toltorpTerraces from './toltorp-terraces.js';
 import * as hotelHeden from './hotel-heden.js';
 import * as skanegatan from './skanegatan.js';
 import * as lorensbergsgatan from './lorensbergsgatan.js';
@@ -126,6 +128,8 @@ import * as jakobsdal from './jakobsdal.js';
 import * as rangeltorp from './rangeltorp.js';
 import * as skarPairs from './skar-pairs.js';
 import * as skarNorth from './skar-north.js';
+import * as skarVillas from './skar-villas.js';
+import * as skarClay from './skar-clay.js';
 import * as slakthuset from './slakthuset.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
@@ -177,6 +181,7 @@ const DISTRICTS = [
   graberget,
   grimmered,
   hagen, // after grimmered
+  grimmeredAnnexes,
   gubbero,
   guldheden,
   hogsbo,
@@ -230,6 +235,7 @@ const DISTRICTS = [
   jakobsdal,
   rangeltorp,
   skarNorth,
+  skarVillas,
   orgryte,
   olskroken,
   olskrokstorget,
@@ -247,12 +253,14 @@ const DISTRICTS = [
   skarPairs, // only turns ridges
   skarSouth,
   skar,
+  skarClay, // after the tables of Örgryte, Rangeltorp and Skår: more colour for their orange tiles
   slakthuset,
   skanstorget,
   skatberget,
   skeppsbron,
   stigberget,
   hokegardsgatan,
+  toltorpTerraces,
   toltorp,
   valhalla,
   parks,
