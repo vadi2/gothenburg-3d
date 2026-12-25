@@ -21,7 +21,13 @@ try {
     };
     land(-3322, 955);
     const down = ride(-3310, 962, 0, 14), wall = ride(-3331, 1009, -Math.PI / 2, 2.5), pier = ride(-3309, 1000, Math.PI / 2, 5);
-    const top = [[-3338, 982], [-3337.4, 992], [-3335.5, 1012]].map(([x, z]) => { player.spawn(x, z, 0); for (let i = 0; i < 20; i++) ctx._update(0.05); return player.position.y - ctx.groundAt(player.position.x, player.position.z); }); // on the wall beside the street
+    const wheels = ([x, z]) => { // m from the ground of the map to the lowest point of the drawn bike
+      player.spawn(x, z, 0);
+      for (let i = 0; i < 40; i++) ctx._update(0.05);
+      player.model.updateMatrixWorld(true);
+      return new ctx.THREE.Box3().setFromObject(player.model).min.y - ctx.heightAt(player.position.x, player.position.z);
+    };
+    const top = [[-3338, 982], [-3337.4, 992], [-3335.5, 1012]].map(wheels), bare = wheels([-3322, 985]); // on the wall beside the street, and on the slope
     const inside = (x, z) => { let c = false; for (let i = 0, j = hole.length - 2; i < hole.length; j = i, i += 2) if ((hole[i + 1] > z) !== (hole[j + 1] > z) && x < ((hole[j] - hole[i]) * (z - hole[i + 1])) / (hole[j + 1] - hole[i + 1]) + hole[i]) c = !c; return c; };
     const paved = [], v = new ctx.THREE.Vector3(); // corners of drawn kerbs and slabs over the slope
     let stones = 0;
@@ -34,7 +40,7 @@ try {
     });
     const heights = [[-3319, 1000], [-3298, 1000], [-3344, 1000]].map(([x, z]) => ctx.heightAt(x, z));
     land(-3322, 955);
-    return { down, wall, pier, top, paved, stones, heights, drawn: !!ctx.scene.getObjectByName('bridge-structure') };
+    return { down, wall, pier, top, bare, paved, stones, heights, drawn: !!ctx.scene.getObjectByName('bridge-structure') };
   }, SLOPE_HOLE);
   const [slope, deck, street] = r.heights, at = (p) => p.map((v) => v.toFixed(1)).join(', ');
   check('the slope lies below the pier and the street', slope < deck - 0.5 && slope < street - 0.5, at(r.heights));
@@ -44,7 +50,7 @@ try {
   check('the wall below the street stops it', wall > 0.55 && wall < 1 && r.wall.end[0] > -3337, `${at(r.wall.end)}: ${wall.toFixed(2)} m from it`);
   check('the edge of the pier stops it', pier > 0.55 && pier < 1 && r.pier.end[0] < -3303, `${at(r.pier.end)}: ${pier.toFixed(2)} m from it`);
   check('it does not rear up against them', r.wall.tilt < 0.3 && r.pier.tilt < 0.3, `${r.wall.tilt.toFixed(2)}, ${r.pier.tilt.toFixed(2)} rad`);
-  check('its wheels stand on the wide top of the wall', r.top.every((h) => h > 0.15 && h < 0.3), r.top.map((h) => h.toFixed(2)).join(', '));
+  check('its wheels stand on the wide top of the wall', r.top.every((h) => Math.abs(h - r.bare - 0.2) < 0.06), `${r.top.map((h) => h.toFixed(2)).join(', ')}; on the slope ${r.bare.toFixed(2)} m`);
   check('no pavement runs over the slope', !r.paved.length && r.stones > 100, `${r.stones} corners, ${r.paved.length} over it ${r.paved.slice(0, 6).map((q) => q.join(' ')).join('; ')}`);
   const errors = await city.errors();
   check('no errors', !errors.length, errors.join('\n'));
