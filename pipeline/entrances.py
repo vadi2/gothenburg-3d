@@ -39,17 +39,17 @@ def nodes(raw):
 
 def main(raw, *names):
     lines = json.loads(FILE.read_text().removeprefix(HEAD).rstrip(";\n")) if FILE.exists() else {}
-    outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT / "src/ui/map/districts.js").read_text()))
-    outlines = {n: shapely.make_valid(shapely.Polygon(np.reshape([int(v) for v in o.split(",")], (-1, 2)))) for n, o in outlines.items()}
-    if wrong := [n for n in names if n not in outlines]:
+    outlines = [(n, shapely.make_valid(shapely.Polygon(np.reshape([int(v) for v in o.split(",")], (-1, 2)))))
+                for n, o in re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT / "src/ui/map/districts.js").read_text())]  # a name can have several
+    if wrong := set(names) - {n for n, _ in outlines}:
         raise SystemExit(f"Not in districts.js: {', '.join(wrong)}")
-    by_size = sorted(outlines, key=lambda n: outlines[n].area)
-    rings = [np.reshape(b["r"][0], (-1, 2)) * [0.1, -0.1] for b in json.loads((ROOT / "public/data/buildings.json").read_text())["buildings"]]
-    houses = shapely.make_valid(np.array([shapely.Polygon(r) for r in rings]))
+    outlines.sort(key=lambda o: o[1].area)
+    rings = [[np.reshape(r, (-1, 2)) * [0.1, -0.1] for r in b["r"]] for b in json.loads((ROOT / "public/data/buildings.json").read_text())["buildings"]]
+    houses = shapely.make_valid(np.array([shapely.Polygon(r[0], r[1:]) for r in rings]))
     tree, middles = shapely.STRtree(shapely.boundary(houses)), shapely.centroid(houses)
     points = shapely.points(nodes(pathlib.Path(raw)))
     at, on = tree.query_nearest(points, max_distance=NEAR, all_matches=False)
-    of = {i: next((n for n in by_size if outlines[n].contains(middles[h])), None) for i, h in zip(at, on)}
+    of = {i: next((n for n, o in outlines if o.contains(middles[h])), None) for i, h in zip(at, on)}
     for name in names or lines:
         lines[name] = [round(10 * v) for i, p in enumerate(points) if of.get(i) == name for v in (p.x, p.y)]
         print(f"{name}: {len(lines[name]) // 2} doors on {len({h for i, h in zip(at, on) if of[i] == name})} houses")

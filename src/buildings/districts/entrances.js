@@ -1,5 +1,6 @@
 // Gives houses the doors that OpenStreetMap knows on their walls (pipeline/entrances.py); where nobody has mapped any, some are set by hand.
 import MAPPED from './entrances-mapped.js';
+import { inside } from '../shapes.js';
 
 const NEAR = 0.8; // m between a mapped door and the wall
 const SHORT = 5; // m of wall: a shorter one often has no room for a door. A house whose doors all are in such walls keeps the ones it had.
@@ -18,28 +19,36 @@ export function settle(buildings) {
   const doors = [...Object.values(MAPPED).flat().map((v) => v / 10), ...BY_HAND.flat()];
   let west = Infinity, east = -Infinity, north = Infinity, south = -Infinity;
   for (let i = 0; i < doors.length; i += 2) { west = Math.min(west, doors[i]); east = Math.max(east, doors[i]); north = Math.min(north, doors[i + 1]); south = Math.max(south, doors[i + 1]); }
-  for (const b of buildings) {
-    const [x0, y0] = b.r[0], reach = 200; // no house is longer than that
-    if (b.mh || NO_HOUSE.has(b.c) || x0 / 10 < west - reach || x0 / 10 > east + reach || -y0 / 10 < north - reach || -y0 / 10 > south + reach) continue;
-    const own = [];
-    let room = 0; // the longest wall with a door
-    for (let i = 0; i < doors.length; i += 2) {
-      const L = Math.max(...b.r.map((r) => wallAt(r, doors[i] * 10, -doors[i + 1] * 10)));
-      if (L) { own.push(doors[i], doors[i + 1]); room = Math.max(room, L); }
+  const reach = 200; // no house is longer than that
+  const near = buildings.filter((b) => { const x = b.r[0][0] / 10, z = -b.r[0][1] / 10; return !b.mh && x > west - reach && x < east + reach && z > north - reach && z < south + reach; });
+  const own = new Map(), room = new Map(); // for each house: its doors, and the longest wall that has one
+  for (let i = 0; i < doors.length; i += 2) {
+    const x = doors[i] * 10, y = -doors[i + 1] * 10;
+    let best = null, house = null;
+    for (const b of near) for (const r of b.r) {
+      const w = wallAt(r, x, y);
+      if (w && (!best || w.far < best.far)) { best = w; house = b; }
     }
-    if (room >= SHORT) b.doors = own;
+    // Houses stand on both sides of the wall: a door from one into the other, which nobody sees.
+    if (!best || [-1, 1].every((side) => near.some((b) => holds(b, best.x + best.nx * side * NEAR * 10, best.y + best.ny * side * NEAR * 10)))) continue;
+    own.set(house, [...(own.get(house) ?? []), doors[i], doors[i + 1]]);
+    room.set(house, Math.max(room.get(house) ?? 0, best.L));
   }
+  for (const [b, list] of own) if (!NO_HOUSE.has(b.c) && room.get(b) >= SHORT) b.doors = list;
   return 0; // it sets no looks
 }
 
-/** Metres of the longest wall of the ring `r` that (x, y) lies on, 0 if on none; both in decimetres. */
+const holds = (b, x, y) => b.r.every((r, q) => inside(r, x, y) === !q);
+
+/** The wall of the ring `r` that a door at (x, y) stands in, both in decimetres: { far: how far off, more at a corner and beyond it; L: its length in metres; x, y: the place on it; nx, ny: across it }. Null if there is none. */
 function wallAt(r, x, y) {
-  let best = 0;
+  let best = null;
   for (let i = 0; i < r.length; i += 2) {
-    const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], l2 = dx * dx + dy * dy;
-    if (!l2) continue;
-    const m = Math.min(1, Math.max(0, ((x - r[i]) * dx + (y - r[i + 1]) * dy) / l2));
-    if (Math.hypot(r[i] + dx * m - x, r[i + 1] + dy * m - y) < NEAR * 10) best = Math.max(best, Math.sqrt(l2) / 10);
+    const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], l = Math.hypot(dx, dy);
+    if (!l) continue;
+    const along = ((x - r[i]) * dx + (y - r[i + 1]) * dy) / (l * l), m = Math.min(1, Math.max(0, along));
+    const px = r[i] + dx * m, py = r[i + 1] + dy * m, off = Math.hypot(px - x, py - y), far = off + (Math.min(along, 1 - along) * l > 3 ? 0 : NEAR * 5);
+    if (off < NEAR * 10 && (!best || far < best.far)) best = { far, L: l / 10, x: px, y: py, nx: dy / l, ny: -dx / l };
   }
   return best;
 }

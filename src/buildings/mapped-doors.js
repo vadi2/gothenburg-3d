@@ -7,8 +7,8 @@ const LEAST = 2.6; // m of wall that a door needs above its threshold
 const SILL = 0.6; // m over the floor: where the ground is higher, the windows of that floor would stand in it
 const LAST = 61; // the last bay that the shader can give a door
 
-/** The doors of the wall from (ax, ay) along (dx, dy), `L` metres in `bays`: [{ s0, s1: the stretch as parts of L, bay, m: its middle, rise: how far its threshold lies over `base` }]. `reach`: bays that a door takes on each side of its own. */
-export function doorsOnWall(points, { ax, ay, dx, dy, L, bays, reach, base, eaves, heightAt }) {
+/** The doors of the wall from (ax, ay) along (dx, dy), `L` metres in `bays`: [{ s0, s1: the stretch as parts of L, bay, m: its middle, rise: how far its threshold lies over `base`, floors: those above it, storey: the height of one }]. Of two closer than a door is wide only the first counts. `reach`: bays that a door takes on each side of its own. */
+export function doorsOnWall(points, { ax, ay, dx, dy, L, bays, reach, base, eaves, floors, heightAt }) {
   const at = new Set();
   for (let i = 0; i < points.length; i += 2) {
     const px = points[i] - ax, py = -points[i + 1] - ay, m = (px * dx + py * dy) / (L * L);
@@ -19,7 +19,8 @@ export function doorsOnWall(points, { ax, ay, dx, dy, L, bays, reach, base, eave
   return [...at].sort((p, q) => p - q).map((bay) => {
     const m = (bay + 0.5) / bays, half = 0.6 / L;
     const rise = Math.max(...[m - half, m, m + half].map((s) => heightAt(ax + dx * s, -ay - dy * s))) - base;
-    return { s0: (bay - reach) / bays, s1: (bay + reach + 1) / bays, bay, m, rise };
+    const n = floors - Math.min(Math.round(rise / (eaves / floors)), floors - 1);
+    return { s0: (bay - reach) / bays, s1: (bay + reach + 1) / bays, bay, m, rise, floors: n, storey: (eaves - rise) / n };
   }).filter((o) => eaves - o.rise > LEAST);
 }
 
@@ -36,9 +37,9 @@ export function sunkBays({ ax, ay, dx, dy, bays, base, fh, floors, heightAt }) {
   return out;
 }
 
-/** One such stretch. `pieces`: from the ground up, [from, to (none: the roof), colour (none: as set), brick]; heights over `base`. `up0`, `up1`: the roof over the eaves at its ends. */
+/** One such stretch; it leaves colour and flags for the caller to set again. `pieces`: from the ground up, [from, to (none: the roof), colour (none: as set), brick]; heights over `base`. `up0`, `up1`: the roof over the eaves at its ends. */
 export function drawDoorway(t, o, { ax, ay, dx, dy, L, base, eaves, crown, floors, count, kind, seed, bits, pieces, up0, up1, col, cap, heightAt }) {
-  const fh = eaves / floors, fewer = Math.round(o.rise / fh), n = count - Math.min(fewer, floors - 1), H = crown - o.rise;
+  const n = count - floors + o.floors, H = crown - o.rise;
   const vert = (s, y) => {
     const x = ax + dx * s, z = -ay - dy * s;
     t.setDepth(base + o.rise - heightAt(x, z)); t.vert(x, base + y, z, L * s, y - o.rise, L, H);
@@ -48,5 +49,4 @@ export function drawDoorway(t, o, { ax, ay, dx, dy, L, base, eaves, crown, floor
     t.setFac(kind, seed, n, ((brick ?? 1) ? bits : bits & ~F_BRICK) | (brick === 1 ? F_BRICK : 0) | ((o.bay + 1) << DOOR_SHIFT));
     vert(o.s0, from); vert(o.s1, from); vert(o.s1, to ?? eaves + up1); vert(o.s0, to ?? eaves + up0); t.quad();
   }
-  t.setColor(col); t.setFac(kind, seed, count, bits);
 }
