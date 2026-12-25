@@ -24,6 +24,7 @@ import * as easternEdge from './eastern-edge.js';
 import * as bjorkekarrVillasEast from './bjorkekarr-villas-east.js';
 import * as easternEstates from './eastern-estates.js';
 import * as eklandagatan from './eklandagatan.js';
+import * as easternSheds from './eastern-sheds.js';
 import * as entrances from './entrances.js';
 import * as entrancesSouthEast from './entrances-south-east.js';
 import * as eriksberg from './eriksberg.js';
@@ -290,6 +291,7 @@ const DISTRICTS = [
   slattaDamm, // before grimmeredAnnexes, as it has looks for some of the annexes there
   slattaDammVillas, // likewise, and it gives the villas their walls
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
+  easternSheds, // before grimmeredAnnexes, which takes every annexe that has no look yet
   grimmeredAnnexes,
   grimmeredSolar,
   grimmeredEstates,
