@@ -228,11 +228,13 @@ export const extruder = {
         return ahead(r[i] + dx * m + (dy / L) * out, r[i + 1] + dy * m - (dx / L) * out, dy / L, -dx / L, room);
       };
       let room = b.room ?? 0; // metres that a house wants free in front of its doors; one that has them nowhere makes do with less. It gets a front and a garden door, whatever its walls are made of
-      const clearIn = (r) => (i, at, bays) => !wallBefore(r, i, at, bays, room);
       const soilIn = (r) => (i, bays) => (b) => { // the ground at the wall in the middle of a bay, from the ground floor
         const k = (i + 2) % r.length, m = (b + 0.5) / bays;
         return ctx.heightAt(r[i] + (r[k] - r[i]) * m, -r[i + 1] - (r[k + 1] - r[i + 1]) * m) - base;
       };
+      // `footing`: a door only where the ground right before it is near its sill
+      const footing = (r, i, at, bays) => { const soil = look?.footing ? soilIn(r)(i, bays)(at) : 0; return soil < 0.4 && soil > -1; };
+      const clearIn = (r) => (i, at, bays) => !wallBefore(r, i, at, bays, room) && footing(r, i, at, bays);
       const pick = () => houseDoors(outer, soilIn(outer), BAY[style], j, clearIn(outer));
       let small = (room || look?.villa || (style === WOOD && !ROWS.has(b.c))) && area < 400 ? pick() : null;
       if (room && small && !small.length) { room = 0; small = pick(); }
@@ -1232,7 +1234,7 @@ export const extruder = {
         if (wings) return { kind: 'wings', wings, eaves: eavesFor(wings[0].rise) };
       }
       if (b.gables && rings.length === 1) {
-        const read = gabledRoof(outer, b.gables, own ?? (style === LAMELLA ? 0.42 : 0.72), rs || 'gabled', Math.min(5, h * 0.8));
+        const read = gabledRoof(outer, b.gables, own ?? (style === LAMELLA ? 0.42 : 0.72), rs || 'gabled', LOOKS[b.look]?.steep ? LOOKS[b.look].highest ?? Infinity : Math.min(5, h * 0.8));
         if (read) return { kind: 'wings', ...read, eaves: eavesFor(read.box.rise) };
       }
       const box = rings.length === 1 && outer.length <= 48 && !look?.bend ? orientedBox(outer) : null; // `bend`: the ridge follows the walls round the corner
