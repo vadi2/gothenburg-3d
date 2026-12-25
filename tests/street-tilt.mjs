@@ -1,4 +1,4 @@
-// Streets lie level from side to side: measures the ground 4 m to the left and right of the middle of every street, as the game sees it.
+// Streets and cycle paths lie level from side to side: measures the ground 4 m to the left and right of the middle of every street, and at both edges of every cycle path, as the game sees it.
 // Needs no browser. What to do if it fails: the heights (terrain.bin) or the streets have changed, so run `python3 pipeline/level_streets.py` again.
 import { readFileSync } from 'node:fs';
 import { terrainField } from '../src/core/terrain-mesh.js';
@@ -13,11 +13,12 @@ const [west, south, east, north] = JSON.parse(readFileSync(new URL('meta.json', 
 const STREETS = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'service']);
 const STEP = 4, SIDE = 4; // m
 const LIMIT = 0.0025; // share of all streets, near bridges, tunnels and water most of all
+const PATHS = 0.009; // of all cycle paths, likewise; 0.0069 on 25 December, 0.081 before the ground was levelled for them
 
 let all = 0, tilted = 0;
 const steep = {}, high = (e, n) => land.heightAt(e, -n);
-/** Every place along a street, STEP m apart: calls fn(east, north, tilt, height). */
-function along({ p }, fn) {
+/** Every place along a street, STEP m apart: calls fn(east, north, tilt, height). side: m from the middle to where the tilt is measured. */
+function along({ p }, fn, side = SIDE) {
   for (let i = 0, from = STEP / 2; i + 3 < p.length; i += 2) {
     const [ax, ay, bx, by] = p.slice(i, i + 4).map((v) => v / 10), len = Math.hypot(bx - ax, by - ay);
     if (!len) continue;
@@ -25,7 +26,7 @@ function along({ p }, fn) {
     let t = from;
     for (; t < len; t += STEP) {
       const e = ax + ux * t, n = ay + uy * t;
-      fn(e, n, Math.abs(high(e - uy * SIDE, n + ux * SIDE) - high(e + uy * SIDE, n - ux * SIDE)) / (2 * SIDE), high(e, n));
+      fn(e, n, Math.abs(high(e - uy * side, n + ux * side) - high(e + uy * side, n - ux * side)) / (2 * side), high(e, n));
     }
     from = t - len;
   }
@@ -38,6 +39,19 @@ for (const s of streets) along(s, (e, n, tilt) => {
 });
 const worst = Object.entries(steep).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([name, m]) => `${name} ${m}`).join(', ');
 check('streets tilt no more than 12 % sideways', tilted / all < LIMIT, `${tilted} m of ${Math.round(all / 1000)} km do, at most ${Math.round(LIMIT * all)} m; ${worst}`);
+
+// A cycle path from edge to edge.
+let paths = 0, leaning = 0, steepest = 0, where = '';
+for (const s of readLayer('roads').segments) {
+  if (s.t !== 'road' || !(s.c === 'cycleway' || (s.c === 'path' && s.w)) || s.br || s.tu) continue;
+  along(s, (e, n, tilt) => {
+    if (e < west || e > east || n < south || n > north) return;
+    paths += STEP;
+    if (tilt > 0.12) leaning += STEP;
+    if (tilt > steepest) { steepest = tilt; where = `${Math.round(e)},${Math.round(-n)}`; }
+  }, (s.w ?? 30) / 20);
+}
+check('cycle paths tilt no more than 12 % sideways', leaning / paths < PATHS, `${leaning} m of ${Math.round(paths / 1000)} km do, at most ${Math.round(PATHS * paths)} m; most ${(steepest * 100).toFixed(0)} % at ${where}`);
 
 // Herkulesgatan below Ramberget, and the roundabout it ends in: the hill begins beside the pavement.
 let most = 0, bump = 0, places = 0;
