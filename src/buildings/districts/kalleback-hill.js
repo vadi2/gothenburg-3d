@@ -34,7 +34,7 @@ export const LOOKS = {
   hillLargeLow: large({ noPlant: 1 }),
   // A long hall in many lengths, workshops and shops, roofed in grey felt.
   hallTall: hall('#676c6e', { hall: 3 }),
-  hallMain: hall('#677479', { noPlant: 1, works: HALL }),
+  hallMain: hall('#505a5e', { noPlant: 1, works: HALL }),
   hallLow: hall('#6c6e6d', { hall: 1 }),
 };
 
