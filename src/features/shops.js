@@ -874,11 +874,14 @@ function spillGeometry(ctx, shops) {
   const pos = [], col = [], hours = [], stays = [], idx = [];
   for (const s of shops) {
     const rx = s.nz, rz = -s.nx, hw = s.w / 2, first = pos.length / 3, group = hoursOf(s.type), after = Math.max(0.06, 0.85 * afterHours(s));
+    // Just above the highest paving it falls on: any higher, and it would also lie over the foot of the wall, the steps and the door.
+    let lift = 0;
+    for (const u of [-hw, 0, hw]) for (const d of [0.4, 1.2, 2, 2.8, 3.6]) lift = Math.max(lift, s.level(u, d) + s.y - ctx.heightAt(s.x + rx * u + s.nx * d, s.z + rz * u + s.nz * d));
     // Columns across the shop: [offset at the wall, offset at the outer edge, brightness].
     for (const [u0, u1, b] of [[-hw, -hw - 1.6, 0], [-hw * 0.6, -hw * 0.8, 1], [hw * 0.6, hw * 0.8, 1], [hw, hw + 1.6, 0]])
       for (const [u, d, f] of [[u0, 0.25, 1], [(u0 + u1) / 2, 1.6, 0.4], [u1, 3.6, 0]]) {
         const x = s.x + rx * u + s.nx * d, z = s.z + rz * u + s.nz * d;
-        pos.push(x, ctx.heightAt(x, z) + 0.26, z); // just above kerbs and pavement slabs, following the slope
+        pos.push(x, ctx.heightAt(x, z) + lift + 0.05, z); // following the slope
         const l = b * f; hours.push(group); stays.push(after); col.push(0.3 * l, 0.17 * l, 0.07 * l);
       }
     for (let c = 0; c < 3; c++) for (let r = 0; r < 2; r++) {
