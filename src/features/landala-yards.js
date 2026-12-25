@@ -6,6 +6,7 @@ import { likeMesh } from '../core/warm-programs.js';
 import { LANDALA_ROWS, LANDALA_BRICK } from '../yards/landala-beds.js';
 
 const LONGEST = 5;               // m, of one row: the ground bends
+const WALLED = 1.2;              // m: narrower rows fill a bed between two walls
 const BRICK = [0.28, 0.21, 0.185]; // linear; after the aerial photo of 2025
 const LIFT = 0.04, SEEN = { standard: 700, cinematic: 1500 }; // m
 
@@ -22,7 +23,8 @@ export default {
       });
     });
     (ctx.gardenHedges ??= []).push(...items);
-    ctx.posts.push({ kind: 'planting', items, shade: [], parts: ({ len }) => [[0, 0.4 - len / 2, 0, len / 2 - 0.4, 0.35]] });
+    // Not in the narrow beds: their walls are solid, and surveyed-edges.js would leave out a wall that near to a plant.
+    ctx.posts.push({ kind: 'planting', items: items.filter((r) => r.wide >= WALLED), shade: [], parts: ({ len }) => [[0, 0.4 - len / 2, 0, len / 2 - 0.4, 0.35]] });
     if (!terrain) return;
 
     const material = ctx.materials.cover(new THREE.MeshLambertMaterial({ color: new THREE.Color(...BRICK), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 'brick-red');
@@ -30,7 +32,7 @@ export default {
     ctx.sky?.onChange?.((sky) => material.color.setRGB(...BRICK).multiplyScalar(sky.rain ? 0.72 : 1));
     const reach = SEEN[ctx.quality] ?? SEEN.standard;
     const lay = () => {
-      const made = drape({ position: LANDALA_BRICK.flatMap((rings) => [...triangulateRings(rings, 0)]), lift: LIFT, tol: LIFT / 2 }, terrain), geometry = new THREE.BufferGeometry();
+      const made = drape({ position: LANDALA_BRICK.flatMap((rings) => triangulateRings(rings, 0)), lift: LIFT, tol: LIFT / 2 }, terrain), geometry = new THREE.BufferGeometry();
       for (const name of ['position', 'normal']) geometry.setAttribute(name, new THREE.BufferAttribute(made[name], 3));
       geometry.computeBoundingSphere();
       const mesh = new THREE.Mesh(geometry, material);

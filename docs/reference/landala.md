@@ -50,7 +50,7 @@ A shop on the map at 236,1210 stands in the middle of the street; the base map h
 ## The yards (T59, 25 December)
 
 `pipeline/landala_yards.py`, after the aerial photo of 2025 and the low walls of the city's survey (`plot-edges.json`). Along the walk of Landalabergen (140,1560 to 290,1790)
-every slab has front gardens on its south-western side, about 4.5 m deep: a low wall, a strip of shrubs 2 m wide behind it, then small lawns and terraces up to the house, with a path to
+every slab has front gardens on its south-western side, about 4.5 m deep: a low wall, a strip of shrubs 2 m wide behind it (1.2 m in the game), then small lawns and terraces up to the house, with a path to
 each door between them. Beyond the walk: squares of reddish brick with walled beds, three lawns, and at 220,1730 a playground of pale sand inside a hedge. The long yard east of
 Gibraltargatan's slabs (43,1535), the oval between the trees (71,1532), the school (268,1628) and the preschool south of the hospital (370,1662), with things to play on, have sandy yards.
 

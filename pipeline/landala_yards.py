@@ -16,7 +16,7 @@ import pack
 
 # All in world metres, x and z as in the game.
 HERE = shapely.box(112, 1536, 292, 1796)    # Landalabergen: beds and front gardens
-TOWN = shapely.box(-80, 1430, 410, 1805)  # all that this script lays
+TOWN = shapely.box(-80, 1430, 410, 1805)  # all that this script lays; it takes away whatever is marked "new" in it
 WALK = [(117, 1541.5), (127, 1535), (133, 1538), (172, 1598), (177, 1602), (184, 1614), (214, 1661), (219, 1668), (227, 1679),
         (256.5, 1725), (264, 1739), (299, 1791), (281.5, 1799),  # up to the walls of the houses in the east (275.5, 1789), (274, 1779), (257, 1752), (247, 1741), (235, 1735),
         (232.5, 1725), (228, 1717), (221, 1711.5), (212, 1711), (206, 1704), (208.5, 1697), (206, 1686), (191, 1661), (171, 1630), (150, 1599), (141, 1580), (124, 1555), (116, 1545)]
@@ -34,10 +34,10 @@ SAND = [[(37.2, 1508), (45.5, 1511), (49, 1525), (49.5, 1545), (47, 1562.5), (40
         [(63.5, 1515), (70, 1511), (76, 1518), (80.5, 1530), (82.5, 1542), (79.5, 1550), (73, 1553), (66, 1550), (62, 1540), (60.5, 1525)],
         [(255.2, 1629), (273.6, 1617.2), (277, 1624), (278, 1631), (275, 1637), (268, 1637), (262, 1633), (259.6, 1635.6)]]  # and the yard of the school
 HEDGES = [[(218, 1712.6), (222, 1713), (227.8, 1717.3), (231.4, 1725), (231.7, 1734.3), (228.5, 1741.5), (222, 1746.3), (214, 1747.5), (209.5, 1746.5)]]  # round the playground
-SHRUBS = [  # brown masses in the photo, which was taken in March
-    [(-52, 1520), (-47, 1534)], [(-55, 1535.5), (-46, 1537)], [(-46, 1541.5), (-31.5, 1541)], [(-31, 1544), (-29.6, 1572)], [(-46, 1573), (-32, 1572.5)],  # between the two long slabs
-    [(6.5, 1509.5), (14.5, 1509.5)], [(5.8, 1513), (5.8, 1543)], [(8, 1547.5), (17, 1548)],  # round the lawn at Gibraltargatan's slab
-    [(393.5, 1650), (395.5, 1660), (390, 1673)], [(361, 1688), (377, 1678)],
+SHRUBS = [  # brown masses in the photo, which was taken in March. At least 0.7 m from walls and railings: surveyed-edges.js leaves out what a plant stands in
+    [(-52, 1520), (-47, 1534)], [(-55, 1535.5), (-46, 1537)], [(-45, 1543), (-32.5, 1542.3)], [(-46, 1573), (-32, 1572.5)],  # between the two long slabs
+    [(8, 1510.5), (14.5, 1510.5)], [(6.4, 1512), (6.8, 1521)], [(9, 1547.5), (17, 1548)],  # round the lawn at Gibraltargatan's slab
+    [(392.3, 1650.5), (394.2, 1660), (389, 1673)], [(359.6, 1686.6), (376, 1676.2)],  # round the preschool's yard
 ]
 NARROW, GARDEN = 2.7, 4.8  # m: how wide a bed with one row of shrubs is at most, and a front garden with its planted wall on the outside
 BAND = 1.0  # m from the outer edge of a front garden to the middle of its shrubs
@@ -97,26 +97,26 @@ def flat(ring):
 def main(data):
     walls = json.loads((data / "plot-edges.json").read_text(encoding="utf-8"))["Landala"]["blocks"]
     houses = [Polygon(corners(b["r"][0])) for b in json.loads((data / "buildings.json").read_text(encoding="utf-8"))["buildings"]
-              if len(b["r"][0]) > 5 and Point(corners(b["r"][0])[0]).within(HERE)]
+              if len(b["r"][0]) > 5 and Point(corners(b["r"][0])[0]).within(TOWN)]
     lines, flowers, gardens = beds(walls)
     taken, out = shapely.union_all(houses), []
 
-    def lay(shapes, **look):
-        """Each area on ground that none before it took."""
+    def cut(shapes):
+        """The rings of what no area before took of this ground."""
         nonlocal taken
-        for g in shapes:
-            for part in shapely.get_parts(shapely.make_valid(g).difference(taken)):
-                if part.geom_type == "Polygon" and part.area > SMALL:
-                    out.append({"r": [flat(r.coords[:-1]) for r in (part.exterior, *part.interiors)], **look, "new": 1})
+        parts = [p for g in shapes for p in shapely.get_parts(shapely.make_valid(g).difference(taken)) if p.geom_type == "Polygon" and p.area > SMALL]
         taken = shapely.union_all([taken, *shapes])
+        return [[flat(r.coords[:-1]) for r in (p.exterior, *p.interiors)] for p in parts]
+
+    def lay(shapes, **look):
+        out.extend({"r": rings, **look, "new": 1} for rings in cut(shapes))
 
     lay(flowers, c="flowerbed")
     lay([Polygon(p) for p in PLAY], c="playground")
     lay([Polygon(p) for p in SAND], c="gravel")
     lay(gardens, c="garden", yard=1)
     lay([Polygon(p) for p in LAWN], c="grass")
-    brick = [part for p in BRICK for part in shapely.get_parts(Polygon(p).difference(taken)) if part.area > SMALL]
-    taken = shapely.union_all([taken, *brick])
+    brick = cut([Polygon(p) for p in BRICK])
     ways = [LineString(corners(s["p"])).buffer(PATH if s["c"] in FOOT else LANE) for s in json.loads((data / "roads.json").read_text(encoding="utf-8"))["segments"]
             if s["t"] == "road" and len(s["p"]) > 3]
     walk = Polygon(WALK).buffer(0)
@@ -132,7 +132,7 @@ def main(data):
         "// Where shrubs stand in the walled beds and front gardens between the slabs of Landalabergen: from, to and how wide, in world metres.\n"
         "// Written by pipeline/landala_yards.py: change it there.\nexport const LANDALA_ROWS = [\n" + "".join(f"  {json.dumps(r)},\n" for r in rows)
         + "];\n/** Squares laid with brick, in decimetres like the layers of the map, x east and y north. */\nexport const LANDALA_BRICK = [\n"
-        + "".join(f"  {json.dumps([flat(r.coords[:-1]) for r in (g.exterior, *g.interiors)])},\n" for g in brick) + "];\n", encoding="utf-8")
+        + "".join(f"  {json.dumps(rings)},\n" for rings in brick) + "];\n", encoding="utf-8")
     print(f"{len(out)} areas, {len(rows)} rows, {len(flowers)} beds, {len(gardens)} front gardens")
 
 
