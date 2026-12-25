@@ -12,7 +12,7 @@ import { distSqToSegment } from '../src/core/geo.js';
 import { roadWidth } from '../src/core/road-width.js';
 import { LEGS, isLisebergBridge, out, world } from '../src/landmarks/liseberg-bridge-plan.js';
 import { readLayer } from './lib/sense.mjs';
-import { streetY } from '../src/core/street-height.js';
+import { streetY, thingY } from '../src/core/street-height.js';
 
 /** Square of the distance from (x, z), m, to the line p of the map, which is in dm. */
 const distSqToLine = (x, z, p) => { let d = Infinity; for (let i = 2; i < p.length; i += 2) d = Math.min(d, distSqToSegment(x, z, p[i - 2] / 10, -p[i - 1] / 10, p[i] / 10, -p[i + 1] / 10)); return d; };
@@ -95,6 +95,12 @@ for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
     const above = ctx.heightAt(x, z) - heightAt(x, z), y = streetY(ctx, x, z) - heightAt(x, z);
     check(`the street under ${what} has its kerbs on the ground`, above > 3 && y === 0, `${y.toFixed(1)} m, the bridge ${above.toFixed(1)} m`);
   }
+}
+{ // Trees, bins and signs below a bridge stand on the ground there; bins that are on a bridge over the river stay on it.
+  const ctx = { groundAt: heightAt, heightAt: (x, z) => surfaceAt(x, z)?.y ?? heightAt(x, z), bridges: { deckUnder: surfaceAt } };
+  const tree = streetY(ctx, -3804.5, 2071.5) - heightAt(-3804.5, 2071.5), [bin, sign, river] = [[-3732.1, 2196.2], [-3774.2, 2070.1], [77.5, -803.5]].map(([x, z]) => thingY(ctx, x, z) - heightAt(x, z));
+  check('a tree, a bin and a sign below Älvsborgsbron stand on the ground', !tree && !bin && !sign, `${[tree, bin, sign].map((v) => v.toFixed(1)).join(', ')} m above it`);
+  check('a bin on Hisingsbron stays on the bridge', river > 5, `${river.toFixed(1)} m`);
 }
 /** How high the paths of class c are above the ground within 8 m of (x, z). */
 const lifted = (c, x, z) => Math.max(0, ...decks.filter((d) => d.s.c === c).flatMap((d) => d.pts).filter((p) => Math.hypot(p.x - x, p.z - z) < 8).map((p) => p.h));
