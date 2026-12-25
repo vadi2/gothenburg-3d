@@ -20,7 +20,7 @@ const pieces = WALL.flatMap((line) => line.slice(1).map((b, i) => {
   const a = line[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, e = 0.12;
   return (w) => [[-e, -w], [l + e, -w], [l + e, w], [-e, w]].map(([u, v]) => [a[0] + ux * u - uz * v, a[1] + uz * u + ux * v]);
 }));
-const LEAN = rect(20.6, 34.3, 23.2, 27.4), LINK = rect(-5.6, -2.6, 7.5, 16.75), RANGE = rect(-60.7, -53.2, -26.3, 17.7), BAYS = [rect(-14.9, -13, 20.5, 25.6), rect(5, 6.9, 20.5, 25.6)];
+const MIDDLE = rect(-10.7, 3.6, -7.6, 7.6), LEAN = rect(20.6, 34.3, 23.2, 27.4), LINK = rect(-5.6, -2.6, 7.5, 16.75), RANGE = rect(-60.7, -53.2, -26.3, 17.7), BAYS = [rect(-14.9, -13, 20.5, 25.6), rect(5, 6.9, 20.5, 25.6)];
 const NORTH_WEST = rect(-61.5, -52, 17.7, 28.1), NORTH_EAST = rect(-61.5, -39.2, -35.7, -26.3), SOUTH_WEST = rect(34.3, 55.4, 17.4, 28.4), HUT = rect(54.9, 58, -17.4, -13.3);
 const LANDING = rect(-6.1, -1.9, 29.4, 31.5);
 
@@ -28,7 +28,7 @@ export default [{
   name: 'Härlanda prison', at: world([-4, 23]), ...FRAME, door: [-4.2, 31.5], gates: false,
   also: [[-57, 0], [-20, 0], [-4, -23], [0, -47], [44, 23], [54.2, -15.3]].map(world),
   // What the map leaves out, or draws too small.
-  solids: [LEAN, LINK, ...BAYS, LANDING, RANGE, NORTH_WEST, NORTH_EAST, SOUTH_WEST, HUT], fences: pieces.map((ring) => ring(HALF)), build,
+  solids: [MIDDLE, LEAN, LINK, ...BAYS, LANDING, RANGE, NORTH_WEST, NORTH_EAST, SOUTH_WEST, HUT], fences: pieces.map((ring) => ring(HALF)), build,
 }];
 
 const sash = { frame: WHITE, bar: WHITE, fw: 0.1, out: 0.03, depth: 0.16, bars: [1, 2], lit: 0.3 }, cell = { ...sash, bars: [1, 1], lit: 0.12 };
@@ -96,7 +96,7 @@ export function segment({ f, p }, x, z, nx, nz, y, w, h, back, wall, roof = SHEE
 
 /** Four floors of cells: two wings with one small window for every cell, and a wider middle under a roof of its own. */
 function cells(site) {
-  const { p, f, ground, shell } = site, T = eaves(46.2), RIDGE = T + 3.3, mid = rect(-10.7, 3.6, -7.6, 7.6), rows = [2.1, 5.4, 8.7, 12];
+  const { p, f, ground, shell } = site, T = eaves(46.2), RIDGE = T + 3.3, rows = [2.1, 5.4, 8.7, 12];
   for (const [x0, x1, n, end] of [[-47.4, -10.7, 16, -1], [3.6, 47.3, 19, 1]]) {
     const ring = rect(x0, x1, -6.35, 6.25), [back, right, front, left] = edges(ring);
     shell(ring, T, PALE, 0.5);
@@ -115,9 +115,9 @@ function cells(site) {
     }
     for (const t of [0.25, 0.75]) { const u = front.len * t; f.drain(front, u, ground(...at(front, u)), T - 0.3, { hex: DARK }); }
   }
-  shell(mid, T, PALE, 0.5); broken(site, mid, T, T + 2.9, T + 7, 1.7);
+  shell(MIDDLE, T, PALE, 0.5); broken(site, MIDDLE, T, T + 2.9, T + 7, 1.7);
   p.limb([-3.5, T + 7, 0], [-3.5, T + 8.4, 0], 0.16, 0.04, SHEET, 6);
-  const E = edges(mid);
+  const E = edges(MIDDLE);
   for (const e of [E[0], E[2]]) {
     for (const y of rows.slice(1)) f.row(e, 4, y - 0.75, 1, 1.5, { ...sash, skip: (i) => y < 9 && (i === 1 || i === 2) });
     for (const t of [0.2, 0.8]) { const [x, z] = at(e, e.len * t); roundDormer(site, x, z, ...e.n, T + 1.3); }
