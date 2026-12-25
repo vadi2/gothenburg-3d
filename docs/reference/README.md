@@ -67,6 +67,9 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [chalmers-and-guldheden.md](chalmers-and-guldheden.md) | Every home over 27 m wrongly has a glass office wall; four red slabs in the forest; a curved house with blue and green balconies. The campus is red brick and green copper |
 | [inner-yards.md](inner-yards.md) | How the courtyards of Haga, Linnéstaden, Vasastaden and Majorna are made: what the aerial photo tells, what is assumed, what is missing |
 | [norra-guldheden.md](norra-guldheden.md) | T-shaped brick towers with a small house on the roof; aerial photos of different years show different walls |
+| [sahlgrenska.md](sahlgrenska.md) | The slab is 141 m long and 12 deep: yellow brick to the north, red to the south; copper on the wings |
+| [medicinareberget.md](medicinareberget.md) | Five open car parks measured, one half under solar cells; the halls by Slottsskogsvallen are vaults; Guldhedsskolan is cream render under orange tiles |
+| [anggarden.md](anggarden.md) | Painted boards in pale colours under tiles, not barn red; every roof of three districts compared with the base map |
 | [skar.md](skar.md) | Skår is light render throughout, not one red wooden house: Skårsgatan's white villas with almost flat tent roofs, terraces, a school of red brick; what the church looks like |
 | [landala.md](landala.md) | Landala: two old blocks are two dozen houses in brick, boards and render; what each is built of |
 | [landala-egnahem.md](landala-egnahem.md) | Landala Egnahem: brown boards under orange tiles, and every garden wall, fence and hedge where the city surveyed it |
@@ -87,6 +90,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [buras.md](buras.md) | Buråsskolan, Kvarteret Rusken, the epidemic hospital and the slabs from Fridkullagatan to Fredriksdalsgatan |
 | [hokegardsgatan.md](hokegardsgatan.md) | The slabs on Krokslätts Parkgata and Hökegårdsgatan house by house, and the blocks of yellow brick south of them |
 | [toltorp-terraces.md](toltorp-terraces.md) | The five terraced rows on the hill at Toltorp, home by home |
+| [pool-ring.md](pool-ring.md) | The white ring round a pool and the flat-roofed pairs in Mölndal, home by home |
 | [toltorp.md](toltorp.md) | The Mölndal side of Krokslätt, where the aerial photo of 2025 is blank: roofs from 2017 and 2021, the slabs on Häradsgatan, the red fences of Toltorpsgatan |
 | [teknikparken.md](teknikparken.md) | The long house by the sports ground at Chalmers: pale green sheet, solar panels and fans, dark plant rooms, three round stair towers |
 | [almedal.md](almedal.md) | The textile mill at Almedal: yellow-brown brick with dark red frames, a chimney of 32 m, three saw-teeth, a dye house with a dark grey gable |
@@ -220,7 +224,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Örgryte | 2100,1000; 1825,1000 | Mostly right; gardens without fences and hedges, both church towers | korsvagen |
 | New Central Station, Park Central | 385,-530; 560,-560 | Right since #612 | building sites |
 | Masthuggskajen | -900,300 | Right since #652: a building site | building sites |
-| Sahlgrenska | -329,2800 | The 18-floor slab is there now; lower houses not compared | post-war |
+| Sahlgrenska | -329,2800 | Slab, wings and roofs measured since; walls of later houses are guesses | sahlgrenska |
 | Östra Hamngatan, Rosenlund, Kungsgatan | 34,-28; -602,698; -322,428 | Broströms and Rosenlund right since #600; Kungsgatan's shops better since #720 | post-war |
 | Feskekörka and the canal | -447,742; -583,720 | Cars since #945, brick walls since #1058, the glass house behind since #1157 | rosenlund-canal |
 | Stigbergstorget: maritime museum | -2067,932 | Right since #888 | landmarks-compared |

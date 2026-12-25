@@ -42,6 +42,7 @@ export const LOOKS = {
   // One low house in every court, for laundry and the like, in the boards of Pennygången's ground floor.
   courtHouse: { style: LAMELLA, walls: ['#86665d'], roof: 'flat', cap: '#35383b', felt: '#3b3e42', board: 0.25, plain: 1 },
 };
+for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.grounded = 1;
 
 const LOW = 31;
 // 155: eaves at 12 m as surveyed, and the roof, which counts with the height where the data calls it neither measured nor a guess.
