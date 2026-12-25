@@ -12,6 +12,8 @@ three.js + Vite, no framework. Built by many parallel agents, each doing ONE tin
   `export default { name, order, async init(ctx) {} }`. Lower `order` runs first (environment 0,
   terrain should be 5, buildings 10, water 15, roads 20, furniture 40+). Use `ctx.onUpdate(fn)` for per-frame work.
 - `src/core/loading.js` — knows what the city still waits for; `src/ui/loading-screen.js` stays up until nothing is left.
+- `src/core/i18n.js` — the game speaks Swedish to who prefers it, else English. Every text a visitor can see or hear read out: `t('English text')`, and its Swedish in
+  `public/language/sv.js`. `tests/language.mjs` finds what is missing. `?lang=sv` or `?lang=en` shows either. Street names, signs and shops are Swedish for everybody.
 - `src/bike/bike.js` — player physics + chase camera. `src/main.js` — boot, fly-over intro, HUD. Shared.
 - `tests/smoke.mjs` — boots the game headless, rides 4 s, saves screenshots, fails on any error.
 

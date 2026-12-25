@@ -11,11 +11,13 @@ import { boxMiddle } from '../src/buildings/districts/settle.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as NORTH } from '../src/buildings/districts/grimmered-solar.js';
 import { PANELS as SOUTH } from '../src/buildings/districts/grimmered-panels.js';
+import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.js';
+import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
-const PANELS = [...WEST, ...NORTH, ...SOUTH];
+const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SLATTA_DAMM, ...GULMAREVAGEN];
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
-const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { extruder } = await import('../src/buildings/extrude.js');
+const THREE = await import('three'), { settleHeights } = await import('../src/buildings/classify.js'), { LOOKS } = await import('../src/buildings/suburbs.js'), { extruder } = await import('../src/buildings/extrude.js');
 
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
@@ -59,11 +61,11 @@ check(!off.length, `every field lies within its house ${off.join(' ')}`);
 const corner = (b) => extruder.build({ THREE, heightAt: () => 0, stats: {} }, [b], new Map(), []).tiles.reduce((sum, o) => sum + o.position.length / 3, 0);
 const bare = found.filter((b) => corner(b) - corner({ ...b, solar: undefined }) < 4 * b.solar.split(' ').length);
 check(!bare.length, `every field is drawn ${bare.map(at).join(' ')}`);
-// A slope has hollows: with `dips` the steps at a door follow the ground under it, not a line between the corners of the wall.
+// A slope has hollows: the steps at a door follow the ground under it, not a line between the corners of the wall, at every house but those that build their own doors (`blind`).
 const steps = (b) => {
-  const heightAt = (x, z) => (b.r[0].some((v, i, r) => i % 2 === 0 && Math.hypot(v / 10 - x, -r[i + 1] / 10 - z) < 0.5) ? 0 : -1);
+  const heightAt = (x, z) => (b.r[0].some((v, i, r) => i % 2 === 0 && Math.hypot(v / 10 - x, -r[i + 1] / 10 - z) < 0.5) ? 0 : -0.4); // deeper down the entrance is sunk instead: tests/doors.mjs
   return extruder.build({ THREE, heightAt, stats: {} }, [b], new Map(), []).doorsteps.length;
 };
-const villas = buildings.filter((b) => b.dips && b.c === 'detached').slice(0, 50);
-check(villas.some(steps) && !villas.some((b) => steps({ ...b, dips: undefined })), 'a door over a hollow between two corners gets steps');
+const villas = found.filter((b) => b.c === 'detached' && !LOOKS[b.look]?.blind), stuck = villas.filter((b) => !steps(b));
+check(villas.length >= 50 && !stuck.length, `a door over a hollow between two corners gets steps, at ${villas.length - stuck.length} of ${villas.length} villas ${stuck.map(at).join(' ')}`);
 process.exit(bad ? 1 : 0);
