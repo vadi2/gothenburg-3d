@@ -1,8 +1,22 @@
 // Car parks and yards of asphalt round the estates east of x 4640: Stabbegatan, Robertshöjd, Spåntorget, the hospital, and the one by Härlanda tjärn in the south.
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south. Drawn by src/features/far-yards.js, as the height grid and the car parks of the city end at x 4784 (T56).
 
+/** The outline of a way `wide` metres wide along these points. */
+const way = (wide, line) => {
+  const side = (s) => line.map(([x, z], i) => {
+    const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return [x - ((b[1] - a[1]) / l) * s, z + ((b[0] - a[0]) / l) * s];
+  });
+  return [...side(wide / 2), ...side(-wide / 2).reverse()];
+};
+
 /** Outlines, the first ring; the others are holes. */
 export const YARDS = [
+  // The way between the white houses on the hill east of Spåntorget, out in the west and back in the east, with two drives
+  [way(5, [[5472.5, -998.7], [5481, -1005], [5488, -1013.7], [5496, -1030], [5506, -1045], [5514, -1056], [5525, -1062], [5540, -1064.2], [5550.5, -1062], [5555, -1056], [5552.5, -1045], [5545, -1035], [5535, -1017.5], [5527.5, -1002.5], [5520, -986], [5515.3, -975], [5514.4, -965], [5518.7, -956], [5523.7, -947.5]])],
+  [[[5515, -1067.5], [5519.5, -1068.5], [5526, -1064.8], [5519, -1062]]], [[[5536.5, -1077.5], [5541.5, -1078.5], [5543.5, -1066.6], [5538.5, -1066.8]]],
+  // South of the hospital's stop: a car park that was closed in 2025, for those who build there
+  [[[4801, -1646], [4862, -1646], [4868, -1640], [4872, -1625], [4872, -1566], [4796, -1569], [4793, -1572], [4793, -1633]]],
   // North of the children's hospital: the car park along it, and the yard behind the long low house
   [[[4944, -1451], [5048, -1452], [5048, -1458], [5070, -1458], [5070, -1425.5], [4971, -1428], [4944, -1428]]],
   [[[5002, -1497], [5048, -1498], [5048, -1459], [5002, -1458]]],
@@ -113,6 +127,12 @@ export const RINGS = [
   ['#6b7345', 5062, -1393.2, 0, 4.2, 5, 140], ['#c08428', 5062, -1393.2, 4.2, 5.4, -25, 160], ['#c08428', 5060.5, -1412.3, 7.9, 9.2, 42, 140],
 ];
 
+/** A low wall or a hedge along these points, in pieces short enough for a slope. */
+const along = (wide, high, colour, line, step = 3) => line.slice(1).flatMap(([u, v], i) => {
+  const [x, z] = line[i], long = Math.hypot(u - x, v - z), n = Math.ceil(long / step), at = (k, a, b) => a + ((b - a) * (k + 0.5)) / n;
+  return Array.from({ length: n }, (_, k) => [at(k, x, u), at(k, z, v), long / n + 0.2, wide, high, (Math.atan2(z - v, u - x) * 180) / Math.PI, colour]);
+});
+
 /** What stands on the yards, straight pieces: middle x and z, long, wide, high, turned by (degrees, 0 east, 90 north), colour, and how high its foot is above the ground. */
 export const BLOCKS = [
   // Containers and skips in the yard north of the children's hospital
@@ -122,9 +142,16 @@ export const BLOCKS = [
   ...[4957.7, 4967.7, 4977.2].flatMap((x) => [[x, -1443.5, 11, 4.4, 0.12, 90, '#263243', 2.6], ...[-1447.5, -1439.5].map((z) => [x, z, 0.2, 0.2, 2.6, 0, '#8e9498'])]),
   // The hedge round the southern end of Stabbetorget
   [4788.5, -831.6, 21.5, 1.6, 1.4, 0, '#3c5227'], [4798.7, -838.4, 12, 1.2, 1.4, 90, '#3c5227'], [4779, -837, 8, 1.8, 1.4, 86, '#3c5227'],
+  // Hedges between the white houses' gardens; their height is a guess
+  ...[[[5527, -1066], [5533, -1067.6], [5537.5, -1068]], [[5544.6, -1067.6], [5551, -1066], [5555.5, -1062.5]], [[5499.5, -1002], [5506, -1013], [5512.5, -1024]], [[5490, -1002.5], [5498, -996.5]], [[5523, -975], [5532, -969.5]], [[5495.6, -967.7], [5509, -966.6]]]
+    .flatMap((line) => along(1, 1.3, '#3c5227', line)),
+  // Huts, containers and stacks of the builders south of the hospital's stop
+  [4822, -1642.5, 2.6, 4.4, 2.6, 0, '#8d8577'], [4826, -1642.7, 2.8, 4.6, 2.6, 0, '#4d7891'], [4831.6, -1642.5, 2.5, 4.4, 2.6, 0, '#8d8577'], [4838.7, -1642, 7, 2.6, 2.7, 0, '#d8d4c4'], [4845.7, -1641.6, 4.4, 2.6, 2.6, 0, '#4d7891'],
+  [4853, -1640.6, 6.8, 2.6, 2.7, 3, '#d8d0b4'], [4855.2, -1625.8, 2.5, 6, 2.6, 0, '#b08a68'], [4854.3, -1572.3, 8.4, 3, 2.7, 2, '#dcd6bf'], [4854.3, -1567.6, 8.4, 2.6, 2.7, 0, '#dcd6bf'], [4866, -1572.3, 8, 3, 2.7, 2, '#dcd6bf'],
+  [4815.8, -1626, 1.6, 4, 0.9, 0, '#4f7ea0'], [4815, -1621.4, 1.2, 3.6, 1, 0, '#b89a4a'], [4817.4, -1621, 1.2, 3.6, 0.8, 0, '#a08a6a'], [4816.2, -1616.8, 3, 1.4, 0.7, 0, '#9a8468'], [4816.2, -1611, 4, 1.4, 0.8, 0, '#b0916c'], [4817, -1577, 3.4, 2.4, 0.9, 0, '#b8ab94'],
   // The school: stone steps to sit on, the edges of the sand and of the bed, boxes for vegetables, the roof of a hut
   ...[0, 1, 2, 3].flatMap((i) => [[4815.8, -784.6 - i * 0.85, 3.2, 0.5, 0.2 + i * 0.16, -4, '#8d867a'], [4819.9 + i * 0.35, -785.6 - i * 0.75, 3, 0.5, 0.2 + i * 0.16, 38, '#8d867a']]),
-  ...SHORE.slice(0, -1).map(([x, z], i) => { const [u, v] = SHORE[i + 1]; return [(x + u) / 2, (z + v) / 2, Math.hypot(u - x, v - z) + 0.2, 0.3, 0.35, Math.atan2(z - v, u - x) * 180 / Math.PI, '#8b7c68']; }),
+  ...along(0.3, 0.35, '#8b7c68', SHORE, 9),
   [4846, -794.3, 16.6, 0.3, 0.45, 18, '#7d694b'],
   ...[0, 1].flatMap((i) => [0, 1, 2].map((k) => [4869 + i * 3.4 + k * 0.6, -747.4 + k * 2.2, 2.2, 1.1, 0.45, 17, '#7d694b'])),
   [4860, -770.8, 5, 1.6, 0.12, 24, '#dcd8cc', 2.3], ...[-2.2, 2.2].map((u) => [4860 + u * 0.914, -770.8 - u * 0.407, 0.14, 0.14, 2.3, 24, '#7d694b']),
@@ -161,6 +188,7 @@ export const ROWS = [
   [5277, -1026, 5293.5, -989, 16, 24, 56], [5301.5, -1050.5, 5349, -1072.5, 21, 115, 45], [5332.5, -906.3, 5338, -908.8, 3, 115, 66], [5336.5, -894, 5360.5, -840, 23, 24, 60],
   [5308.5, -487, 5271, -417, 29, 152, 45], [5317.5, -480, 5268, -390, 40, 151, 27], [5322, -477, 5273, -386, 40, 151, 27], [5331, -470, 5284, -388, 35, 151, 40],
   [5023.5, -1437.7, 5043.5, -1437.7, 7, 50, 14], [5023.5, -1444.4, 5043.5, -1444.4, 7, 50, 14],
+  [4797, -1629.8, 4797, -1574.2, 24, 0, 0], [4809, -1630.1, 4809, -1620.6, 5, 0, 0], [4809, -1610.6, 4809, -1595.9, 7, 0, 0], [4809, -1590.8, 4809, -1573.7, 8, 0, 0], [4816.5, -1608.3, 4816.5, -1600.8, 4, 0, 0], [4816.5, -1590.8, 4816.5, -1581.0, 5, 0, 0], [4828.3, -1630.1, 4828.3, -1615.6, 7, 0, 0], [4828.3, -1610.6, 4828.3, -1595.9, 7, 0, 0], [4828.3, -1590.8, 4828.3, -1573.7, 8, 0, 0], [4836, -1630.1, 4836, -1615.6, 7, 0, 0], [4836, -1610.6, 4836, -1595.9, 7, 0, 0], [4836, -1590.8, 4836, -1573.7, 8, 0, 0], [4848, -1590.8, 4848, -1583.5, 4, 0, 0], // where they build; no cars, only lines
 ];
 
 /**

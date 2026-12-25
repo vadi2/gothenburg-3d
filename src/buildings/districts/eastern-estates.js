@@ -3,7 +3,7 @@
 import { signedArea } from '../shapes.js';
 import { PALETTE } from '../colours.js';
 import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
-import { nameLooks, settleHouses } from './settle.js';
+import { all, nameLooks, settleHouses } from './settle.js';
 import { DECK } from '../../yards/far-yards-plan.js';
 import { box, LOOKS as ROSENDAL } from './rosendal.js';
 
@@ -22,6 +22,9 @@ const estate = (felt, to, more) => tiled(YELLOW, felt, '#eceae4', to, more);
 const sheet = (walls, colour, pitch) => ({ style: LAMELLA, walls, roof: 'hipped', tiles: 1, sheet: colour, pitch });
 const black = (to) => ({ ...sheet(['#9a4f3c'], '#4a5156', 0.3), brick: 1, balcony: { cols: ['#e9e8e4'], every: 2, from: 1, min: 12, to } });
 const pale = (side) => flat(['#e9e7e0'], '#56616b', { fresh: 1, balcony: { cols: ['#f0efeb'], every: 3, from: 0, min: 12, ...side } });
+/** White walls down to the ground and a grey roof: flat, or one slope that falls towards `to` with its edge along `ridge`, both [east, north]. */
+const cube = (to, ridge, pitch) => flat(['#eceae4'], '#626f75', { noPlant: 1, fresh: 1, ...(to && { roof: 'skillion', sheet: '#626f75', falls: [5500 + to[0] * 9000, 1000 + to[1] * 9000], ridge, pitch, eaves: 0 }) });
+const [WEST, EAST, NORTH, SOUTH] = [[-0.86, 0.51], [0.86, -0.51], [0.51, 0.86], [-0.51, -0.86]], [ALONG, ACROSS] = [NORTH, EAST];
 const nursery = { style: LAMELLA, walls: ['#d9cdb4'], roof: 'hipped', tiles: 1, pitch: 0.5, felt: '#cc7440', plain: 1 };
 const garages = (felt) => ({ style: INDUSTRY, walls: ['#a9a69d'], roof: 'flat', felt, noPlant: 1 });
 /** A round slab on a roof in `n` strips, and a ring of `n` pieces on it; metres. */
@@ -126,8 +129,15 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   // Six under orange tiles east of Spåntorget, two storeys by their shadows; a garage that was being built
   ...[[5451.9, -964.5], [5466.2, -951.1], [5479.6, -918.3], [5469.8, -895.5], [5498.1, -889.6], [5484.6, -854.7]].map(([x, z]) => [x, z, { style: LAMELLA, walls: ['#d8d2c2'], roof: 'gabled', felt: '#cc7a45', plain: 1 }, 60, 1]),
   [5435, -804.8, garages('#8f9391'), 30, 1],
-  // White houses with flat, dark roofs on the hill between Spåntorget and Robertshöjd; the walls that show in the photo are white, one end of the small ones is round
-  ...[[5533.7, -1082.2], [5514.7, -1072.2], [5498.0, -1054.9], [5543.2, -1047.2], [5513.1, -1037.5], [5534.5, -1033.6], [5485.4, -1033.8], [5526.0, -1019.2], [5475.0, -1016.6], [5500.4, -1013.1], [5551.8, -1012.2], [5517.9, -1004.8], [5509.9, -990.2], [5484.9, -988.4], [5535.2, -984.9], [5501.4, -975.2], [5501.5, -957.2]].map(([x, z]) => [x, z, flat(['#eceae4'], '#626f75', { noPlant: 1 })]),
+  // White houses on the hill between Spåntorget and Robertshöjd, each roof one slope: single ones with a round bay in the east, two long ones for two homes, and five pairs of two storeys with a low house between them and a terrace on either end
+  ...all(cube(WEST, ALONG, 0.24), [[5474.6, -1016.9], [5514.7, -1072.2], [5533.6, -1082.2], [5542.8, -1047.5], [5534.5, -1033.6], [5526.4, -1019.3], [5518.5, -1005], [5510.7, -990.8], [5485.1, -1034.5], [5497.8, -1055.5]]),
+  [5502.8, -975.5, cube([-0.95, 0.32], [0.32, 0.95], 0.24)], [5501.2, -958.7, cube([-1, 0], [0, 1], 0.24)],
+  ...all(cube(), [[5480, -1015.8], [5520.1, -1071], [5539.1, -1081.2], [5548.3, -1046.4], [5539.9, -1032.5], [5531.9, -1018.2], [5524, -1004], [5516.1, -989.6], [5508.6, -975.6], [5507.1, -960.4], [5527.3, -1084.1]]),
+  ...all(cube(SOUTH, ACROSS, 0.2), [[5517.1, -1043.8], [5502.2, -1019.1], [5487.4, -994.2], [5553.4, -1018.5], [5537.1, -991.2]]),
+  ...all(cube(NORTH, ACROSS, 0.2), [[5511.2, -1034.2], [5496.3, -1009.4], [5481.4, -984.4], [5547.4, -1008.7], [5531.2, -981.3]]),
+  ...all(cube(EAST, ALONG, 0.22), [[5515.9, -1037.8], [5501, -1013], [5486.1, -988], [5552.2, -1012.3], [5535.9, -984.9]]),
+  ...all({ ...cube(), felt: '#b3aca2' }, [[5519.2, -1047.9], [5504.5, -1023], [5489.6, -998.1], [5555.7, -1022.4], [5539.4, -995], [5508.9, -1030.3], [5494.1, -1005.5], [5479.1, -980.5], [5545.2, -1004.8], [5528.9, -977.5]]),
+  [5513.4, -1009.1, { ...cube(), felt: '#dfe2e1' }], [5523.5, -961.6, cube(EAST, ALONG, 0.24)],
   // North of Björkekärr: four more of its rows, the school with its curved nursery under tiles and its hall, a hotel, the works by the motorway
   ...[[4285.4, -1955.8], [4355.2, -1944], [4220.2, -1924.2], [4390.3, -1917.5]].map(([x, z]) => [x, z, ROSENDAL.rosRender]),
   [4216.8, -2076.5, flat(['#ddd6c4'], '#5c666d', { works: [box(4231, -2094, 11, 12, 2.4, 'slate')] })], [4188.8, -2031.5, flat(['#ddd6c4'], '#5c666d')],

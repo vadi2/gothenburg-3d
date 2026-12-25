@@ -30,6 +30,9 @@ GONE = [(4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (
 
 ADDED = [[[50035, 14678, 50036, 14586, 50453, 14586, 50450, 14678]]]  # outlines as in the file: in the photo, but not in the map; the long low house north of the children's hospital
 
+EXACT = (5465, 952, 5562, 1092)  # m east and north, a box: white houses in steps, each with a roof of one slope. The map has one outline for each group, the base map one for every roof, with the height of each corner
+JUMP = 2  # m between two corners on the same spot: there an outline of the base map goes from one roof to the next
+
 
 def named(b, places):
     """The first of these places that is the middle of the box round the house, or None."""
@@ -68,6 +71,19 @@ def parts(b, shapes, corners, tree):
     return [{**b, "r": r} for r in rings]
 
 
+def exact(shapes, corners, tree):
+    """The houses of EXACT, one for every roof: {r, low}, low the lowest corner of the roof in metres above the sea."""
+    out = []
+    for k in tree.query(shapely.box(*EXACT), "contains"):
+        ring = corners[k][:-1] if np.allclose(corners[k][0], corners[k][-1]) else corners[k]
+        n = len(ring)
+        steps = [i for i in range(n) if abs(ring[i][2] - ring[(i + 1) % n][2]) > JUMP]
+        for a, b in zip(steps, steps[1:] + steps[:1]) if steps else [(n - 1, n - 1)]:
+            part = ring[[(a + 1 + i) % n for i in range((b - a - 1) % n + 1)]]
+            out.append({"r": [[round(v * 10) for x, y, _ in part.tolist() for v in (x, y)]], "low": float(part[:, 2].min())})
+    return out
+
+
 def read(raw, survey, name, area):
     """The houses of one area, with the colours of their roofs."""
     source, tile = raw / f"beyond-{name}.parquet", roof_colours.TILE
@@ -85,6 +101,11 @@ def read(raw, survey, name, area):
     for b in found:
         if "e" not in b and not b.get("c") and edge.outline(b).area < SHED:
             b.update(h=28, g=1)
+    if shapely.box(*area).contains(shapely.box(*EXACT)):
+        own = exact(shapes, corners, tree)
+        sea, high = heights.measure(own, survey, above_sea=True), heights.measure(own, survey)
+        found = [b for b in found if not shapely.box(*EXACT).contains(edge.outline(b).centroid)]
+        found += [{"r": own[i]["r"], "h": round((own[i]["low"] - sea[i] + high[i]) * 10), "c": "detached", "e": 1} for i in high]  # not the shed: too low to be measured
     box = (*edge.lonlat(area[0] // tile * tile, area[1]), *edge.lonlat(area[2] + edge.AROUND, area[3]))
     photo = roof_colours.Photo(roof_colours.fetch(raw / "orto", {"origin": ORIGIN, "bbox": box}))
     roof_colours.XS = np.arange(area[0], area[2] + 1, 25)  # else no house here has a say in where the strips of the photo meet
