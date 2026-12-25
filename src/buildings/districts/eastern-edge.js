@@ -7,7 +7,7 @@ import { atRoad, inYard } from './torpa-school.js';
 const PLASTER = { style: LAMELLA, fresh: 1 }, HALL = { style: INDUSTRY, roof: 'flat' };
 /** A part of the curved school, or half a house of the one with brick at its end: its gable faces the street, so the ridge runs across the row. `ridge`: [east, north]. */
 const curved = (ridge, ...art) => ({ ...PLASTER, walls: ['#dcd9d0'], roof: 'gabled', sheet: '#4d555d', ridge, plain: 1, art });
-const across = (wall, brick) => ({ ...PLASTER, walls: [wall], brick, roof: 'gabled', sheet: '#5f6c79', ridge: [0.973, -0.232], balcony: { cols: ['#4d5358'], every: 3, from: 1, min: 9, to: [0.973, -0.232] } });
+const across = (wall, brick) => ({ ...PLASTER, walls: [wall], brick, roof: 'gabled', sheet: '#46515b', ridge: [0.973, -0.232], balcony: { cols: ['#4d5358'], every: 3, from: 1, min: 9, to: [0.973, -0.232] } });
 /** Pale sheet from gable to gable, box dormers on both slopes. */
 const pale = { ...PLASTER, walls: ['#b28f7c'], brick: 1, roof: 'gabled', sheet: '#98b0c0', pitch: 0.75, boxes: { col: '#98b0c0', every: 6, sill: 0.6 }, balcony: { cols: ['#c9cdcf'], every: 3, from: 1, min: 14 } };
 const slope = (...to) => ({ ...PLASTER, walls: ['#d5d6d3', '#cfd0cd'], roof: 'gabled', sheet: '#879ba6', pitch: 0.36, solar: { to }, fields: { col: '#9aa1a4', at: [0.05, 0.21, 0.37, 0.53, 0.69, 0.85].map((u) => [u, u + 0.09]) }, balcony: { cols: ['#e2e1db'], every: 3, from: 1, min: 12 } });
