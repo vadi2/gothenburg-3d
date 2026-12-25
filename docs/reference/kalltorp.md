@@ -187,3 +187,7 @@ Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of
 - Floors: they wait for the count of floors of the whole city. The eaves of 35 houses were measured again on the base map on 25 December (`pipeline/heights.json`).
 - The front gardens with low walls along Björcksgatan.
 - The glass on the balconies of Nya Munkebäck, the two paintings (T09).
+
+## The filling station at (3485,-1798)
+
+Seen in the photo of 2025: 16 white vans in two rows and by the wall, 11 white box trailers and six open ones with their drawbars to the yard along the western edge, about 20 cars, most of them dark, and a small house at (3509,-1810) that is on no map. `src/features/filling-station.js` puts them there. **Guesses**: the sort of car, the trailers' height, the small house's height and walls. The trailers stand 1.4 m further east than in the photo, because the map's asphalt ends there.

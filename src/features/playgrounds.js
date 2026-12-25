@@ -45,7 +45,7 @@ export default {
         yield;
       }
       if (place.soft) parts.push(timbers(THREE, place.soft.edge.map(([x0, z0, x1, z1]) => [[x0 - place.x, h(x0, z0) - y, z0 - place.z], [x1 - place.x, h(x1, z1) - y, z1 - place.z]]), 0.12));
-      if (place.edge.length) parts.push(timbers(THREE, place.edge.map(([x0, z0, x1, z1]) => [[x0 - place.x, h(x0, z0) - y, z0 - place.z], [x1 - place.x, h(x1, z1) - y, z1 - place.z]])));
+      if (place.edge.length) parts.push(timbers(THREE, place.edge.map(([x0, z0, x1, z1]) => [[x0 - place.x, h(x0, z0) - y, z0 - place.z], [x1 - place.x, h(x1, z1) - y, z1 - place.z]]), place.up));
       yield;
       const geometry = new THREE.BufferGeometry();
       if (parts.length) for (const name of ['position', 'normal', 'color', 'grain']) {

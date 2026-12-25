@@ -1,4 +1,4 @@
-"""The estates east of x 4640, on the hills behind Kålltorp: Stabbegatan, Robertshöjd, Spåntorget; and what stands north of Björkekärr, up to the motorway; and from LISTS the works south-west of Grimmered. Writes public/data/far-houses.json, for src/features/eastern-estates.js.
+"""The estates east of x 4640, on the hills behind Kålltorp: Stabbegatan, Robertshöjd, Spåntorget; and what stands north of Björkekärr, up to the motorway; and from LISTS the works south-west of Grimmered and the eastern part of Kristinedal in Mölndal. Writes public/data/far-houses.json, for src/features/eastern-estates.js.
 
 Usage: python3 -I pipeline/far_houses.py [RAW_DIR] [DATA_DIR] [AREA]   (defaults: data-raw public/data, all AREAS; with one of them the lines of the others stay as they are; "lists": only the houses of LISTS; needs pyarrow, shapely, pyproj, pyshp, tifffile, pillow, numpy)
 
@@ -36,7 +36,7 @@ AREAS["savenaswest"] = (4500, 1910, 4640, 2560)
 AREAS["utby"] = (4500, 2560, 5800, 3330)
 GROUNDS["utby"] = {"WEST": 152300, "EAST": 154100, "SOUTH": 6401000, "MIDDLE": 6401600, "NORTH": 6402200}
 LIKE = {"savenas", "utby"}  # where a villa that nobody measured gets the height of a measured one of the same area, by its place: the usual guess is 7 to 8 m, theirs are 2.9 to 6.8
-LISTS = ["grimmered-far-south.json"]  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the southern edge of the height grid, z 5168
+LISTS = ["grimmered-far-south.json", "kristinedal-east.json"]  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the edges of the height grid, z 5168 and x 4784
 VILLAS, VILLA = {"savenas", "savenaswest", "utby"}, (36, 160)  # and where a measured house that the map has no word for is one of the villas round it, if it has this many m2: nearly all have a ridge in the photo
 HOUSE = 28  # dm: a villa with lower eaves is a garage or an annexe the map calls a house
 LEAST = 60  # m2: smaller ones are sheds, which small() takes off the base map in "far"
@@ -73,6 +73,7 @@ ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärr
          [[44595, 22409, 44672, 22462, 44697, 22424, 44615, 22369]], [[44589, 22084, 44689, 22139, 44739, 22039, 44649, 21974]], [[38654, 19728, 38692, 19735, 38707, 19665, 38670, 19650]], [[40830, 20690, 40875, 20720, 40915, 20630, 40867, 20600]], [[41172, 19680, 41264, 19760, 41299, 19710, 41214, 19635]],  # sheds and a house south of the railway, off the photo
          [[44077, 28330, 44235, 28375, 44259, 28274, 44104, 28231]], [[44236, 28365, 44267, 28375, 44278, 28343, 44244, 28333]],  # the manor at Kvibergsnäs without its porches, and the low part beside it
          [[41379, 26545, 41409, 26558, 41506, 26334, 41474, 26317]],  # a long white shed at the works by Säveån, where a house on the map is gone
+         [[44155, 27300, 44224, 27325, 44251, 27242, 44175, 27220]], [[44472, 27360, 44536, 27374, 44564, 27232, 44480, 27212]], [[44405, 27060, 44600, 27140, 44618, 27060, 44420, 27005]],  # a shed, a hall under solar cells and an office round the blue hall there
          [[39801, 25070, 39947, 24974, 39899, 24913, 39755, 24995]],  # a new hall by the siding west of the heating plant
          [[39819, 31152, 39940, 31164, 39969, 30891, 39850, 30878]], [[39664, 30950, 39839, 30969, 39851, 30856, 39676, 30838]],  # a house at the barracks, one part under tiles and one under felt
          [[37691, 34129, 37837, 34133, 37856, 33394, 37709, 33390]], [[37667, 34105, 37692, 34105, 37709, 33408, 37685, 33407]],
@@ -360,7 +361,7 @@ def main(raw, data, only=None):
     if only:
         old = json.loads((data / "far-houses.json").read_text())["buildings"]
     if only == "lists":
-        found = [b for b in old if edge.outline(b).centroid.x > 0] + listed  # far west of all AREAS, whose houses reach a little over their edges
+        found = [b for b in old if edge.outline(b).centroid.y > 0] + listed  # far south of all AREAS, whose houses reach a little over their edges
     elif only:
         mine = [within(b, AREAS[only]) for b in old]
         at = mine.index(True) if True in mine else len(old)
