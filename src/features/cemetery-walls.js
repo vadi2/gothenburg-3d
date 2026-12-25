@@ -1,6 +1,6 @@
 // The walls round the cemeteries and the terraces in them (T46), with the fences and railings on top, posts at the ways in, and the four
 // portals of Stampens kyrkogård. Where and how high: pipeline/cemetery_walls.py. What of: docs/reference/cemetery-walls.md.
-// Also the fences round sports pitches and in parks: pipeline/park_fences.py; two low walls at Stigbergstorget: pipeline/stigberg_square.py.
+// Also the walls in parks: pipeline/park_walls.py; the fences round sports pitches and in parks: pipeline/park_fences.py; two low walls at Stigbergstorget: pipeline/stigberg_square.py.
 import { likeMesh, onePass } from '../core/warm-programs.js';
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
@@ -39,7 +39,7 @@ export default {
   name: 'cemetery-walls',
   order: 98.7, // before cemeteries.js: the graves keep clear of the walls
   async init(ctx) {
-    const { THREE, scene, camera } = ctx, [data, parks] = await Promise.all([ctx.load('cemetery-walls'), ctx.load('park-fences')]);
+    const { THREE, scene, camera } = ctx, [data, parks, green] = await Promise.all(['cemetery-walls', 'park-fences', 'park-walls'].map((name) => ctx.load(name)));
     const photo = ctx.materials.use(PHOTOS, { pick: 'wall' }), stone = wallMaterial(THREE, photo);
     const iron = new THREE.MeshLambertMaterial({ vertexColors: true }), wire = new THREE.MeshLambertMaterial({ map: netPicture(THREE), transparent: true, depthWrite: false, side: THREE.DoubleSide });
     onePass(wire);
@@ -73,7 +73,7 @@ export default {
     });
 
     function* build() {
-      const solid = [], ends = [], all = [...data.walls, ...[...data.fences, ...parks.fences].map((f) => ({ ...f, f: 'mesh', s: null }))];
+      const solid = [], ends = [], all = [...data.walls, ...green.walls, ...[...data.fences, ...parks.fences].map((f) => ({ ...f, f: 'mesh', s: null }))];
       const doors = new Grid(8), e = ctx.buildings?.entrances ?? [];
       for (let i = 0; i < e.length; i += 2) { if (!(i % 4000)) yield; doors.insert([e[i], e[i + 1]], e[i] - DOOR, e[i + 1] - DOOR, e[i] + DOOR, e[i + 1] + DOOR); }
       const portals = PORTALS.map((p) => ({ ...p, y: Math.max(ctx.heightAt(p.x, p.z), ctx.heightAt(p.x + 1, p.z + 1)) }));
