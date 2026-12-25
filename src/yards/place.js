@@ -92,8 +92,8 @@ export function* placeRows(ctx) {
     far.x = x; far.z = z; far.dist = big ? big.street : STREET;
     return big !== null && big.dist < big.seg.width / 2 + reach + (KERBED.has(big.seg.cls) ? PAVED + byWall : 0.4);
   };
-  /** Lawn or garden, away from everything that is walked, ridden or stood on. room: m from the edge of a path. wild: in a wood instead. */
-  const free = (x, z, room = ROOM, byWall = 0, stone = false, wild = false) => {
+  /** Lawn or garden, away from everything that is walked, ridden or stood on. room: m from the edge of a path. wild: in a wood instead. cling: on rock, too. */
+  const free = (x, z, room = ROOM, byWall = 0, stone = false, wild = false, cling = false) => {
     // All of these must hold, in whatever order: what costs next to nothing is asked first.
     for (const s of SQUARES) if (x > s[0] && x < s[2] && z > s[1] && z < s[3]) return false;
     if (ctx.terraceAt?.(x, z) || byPlanks(x, z) || onSlipway(x, z)) return false; // the stone floor of a landmark, the planks at Lindholmen's dock
@@ -106,7 +106,7 @@ export function* placeRows(ctx) {
     if (!wild && terrain.woodAt?.(x, z) > 0.4) return false;
     const road = anyRoad(x, z, 3 + room);
     if (road && road.dist < (road.seg.width || 2) / 2 + room - 0.05) return false;
-    if (ctx.blockedAt(x, z) || !(stone || wild || terrain.pavedAt(x, z) < 0.45 || onGreen(x, z)) || ctx.pitchAt?.(x, z) || terrain.rockAt?.(x, z)) return false;
+    if (ctx.blockedAt(x, z) || !(stone || wild || terrain.pavedAt(x, z) < 0.45 || onGreen(x, z)) || ctx.pitchAt?.(x, z) || (!cling && terrain.rockAt?.(x, z))) return false;
     return !byStreet(x, z, room, byWall) && !post(x, z, Math.max(0.75, room - 0.6));
   };
   const taken = new Grid(6);
@@ -171,7 +171,7 @@ export function* placeRows(ctx) {
     yield;
   }
   yield* placePark(data.roads.segments, { free, crowded, add });
-  yield* placeThickets({ crowded, add, free: (x, z, room) => free(x, z, room, 0, false, true) });
+  yield* placeThickets({ crowded, add, free: (x, z, room, cling) => free(x, z, room, 0, false, true, cling) });
   yield* placeCourtPlants(data.landuse.landuse, { free, crowded, along, add, blocked: ctx.blockedAt });
 
   const drives = pavedGardens(data['garden-paving']), lawn = (x, z) => (terrain.pavedAt(x, z) < 0.45 || onGreen(x, z)) && !drives.on(x, z);
