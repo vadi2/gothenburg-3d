@@ -6,14 +6,14 @@ import { paint } from '../../core/landmark-kit.js';
 import { boarded, edges, posts, rect } from './facade.js';
 
 const BOARDS = paint('#d3d4d1', 0), JOINT = paint('#bcbdba', 0), WHITE = paint('#e9e8e3', 0), SLATE = paint('#45474b', 'slate'), FELT = paint('#5d5e55', 'roofing');
-const COPPER = paint('#6f9c88', 'copper'), DARK = paint('#33433d', 0), STONE = paint('#9a978f', 'step'), IRON = paint('#3c3734', 0), BELL = paint('#4b4a40', 0);
+const COPPER = paint('#5f8274', 'copper'), DARK = paint('#33433d', 0), STONE = paint('#9a978f', 'step'), IRON = paint('#3c3734', 0), BELL = paint('#4b4a40', 0);
 
 // x along the ridge to the north-west, z towards the car park in the north-east, y = 0 at the ground.
 const HALL = [-9.9, 8.9, -6.2, 5.1], ANNEX = [-9.05, -2.55, 5.1, 6.95], PORCH = [8.9, 11.25, -4, 1.25];
 const FLOOR = 0.35, EAVE = 5.4, RIDGE = 9.7, SILL = 1.75, MID = (HALL[2] + HALL[3]) / 2, HIP = 5.1;
 const TOWER = [12.1, 20.1], POLE = [8.25, 10.35];
 const SASH = { frame: WHITE, bar: WHITE, fw: 0.14, out: 0.06, depth: 0.12, bars: [2, 5], lit: 0.6 }, SMALL = { ...SASH, bars: [3, 1] };
-const tall = (t) => [t, 1.1, SILL + 0.1, 3.3, SASH];
+const tall = (t) => [t, 1.25, SILL + 0.1, 3.3, SASH];
 
 export default [
   { name: 'Toltorpskyrkan', at: [790.2, 3797.8], origin: [790, 3797], heading: 137.9, door: [-6, 7.5], fine: true, open: true,
@@ -41,12 +41,12 @@ function lip(f, ring, y, over) { f.band(ring, y - 0.06, y + 0.1, over, IRON); }
 
 function hall(p, f, foot) {
   const [x0, x1, z0, z1] = HALL, ring = rect(...HALL), front = (x) => x1 - x, over = 0.4;
-  const windows = [-3.4, 0.4, 4.2]; // of the hall itself; the small one is in a room over the annex
+  const windows = [-1.7, 1.8, 5.3]; // of the hall itself; the small one is in a room over the annex
   box(f, ring, foot, EAVE, [windows.map((x) => tall(x - x0)), [[2.2, 1, 3.3, 1.1, SMALL]], [...windows.map((x) => tall(front(x))), [front(-6.9), 1, 4, 1.05, SMALL]], [[3.2, 1, 2, 1.2, SMALL], [8, 1, 2, 1.2, SMALL]]]);
   f.band(ring, SILL - 0.16, SILL - 0.02, 0.07, WHITE); // the board under the tall windows, all round
   const edge = rect(x0 - over, x1 + over, z0 - over, z1 + over), top = [[x0 + HIP, MID], [x1 - HIP, MID], [x1 - HIP, MID], [x0 + HIP, MID]];
   lip(f, ring, EAVE, over); f.slope(edge, top, EAVE + 0.1, RIDGE, SLATE);
-  for (const [a, b] of [[[x0 + HIP, MID], [x1 - HIP, MID]]]) p.limb([a[0], RIDGE, a[1]], [b[0], RIDGE, b[1]], 0.09, 0.09, SLATE, 6);
+  p.limb([x0 + HIP, RIDGE, MID], [x1 - HIP, RIDGE, MID], 0.09, 0.09, SLATE, 6);
   for (const [x, z] of [[-6.7, 3], [-5.6, 1.6]]) p.limb([x, EAVE + 1, z], [x, EAVE + (z > 2 ? 2.35 : 3.3), z], 0.09, 0.09, IRON, 6); // two pipes
   for (const e of [edges(ring)[2], edges(ring)[0]]) f.drains(e, 0.2, 0, EAVE, { hex: WHITE });
   lantern(p, -0.4, RIDGE);
@@ -73,10 +73,6 @@ function annex(p, f, foot) {
   lip(f, ring, eave, over);
   f.slope(rect(x0 - over, x1 + over, ANNEX[2], z1 + over), rect(x0 + 0.9, x1 - 0.9, ANNEX[2], ANNEX[2]), eave + 0.1, eave + 0.5, FELT);
   p.steps(door, z1, 0, 1, 1.9, FLOOR + 0.05, 0.32);
-  for (const s of [-1, 1]) { // white railings beside the steps
-    const u = door + s * 0.9; for (const [z, h] of [[z1 + 0.15, FLOOR + 1], [z1 + 1.1, 0.9]]) p.limb([u, 0, z], [u, h, z], 0.025, 0.025, WHITE, 5);
-    for (const d of [0, 0.42]) p.limb([u, FLOOR + 1 - d, z1 + 0.15], [u, 0.9 - d, z1 + 1.1], 0.025, 0.025, WHITE, 5);
-  }
 }
 
 function porch(p, f, foot) {

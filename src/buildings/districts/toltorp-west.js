@@ -25,12 +25,12 @@ const HOUSES = [
   [959.3, 4094.1, 'toltorpSchoolWhite', undefined, 0, undefined, 3], [975, 4078, 'toltorpSchoolLink'], [982.2, 4092, 'toltorpSchoolGym'], [986.5, 4108.5, 'toltorpSchoolRed'],
 ];
 
-// Houses made of several parts, and three in a row: x, z, the roof in the words of gables.js, and its colour. The other roofs are in toltorp-west-roofs.js.
+// Houses made of several parts, and three in a row: x, z, the roof in the words of gables.js, its colour, and the walls (READ_WALLS in ../colours.js) where the parts would differ. The other roofs are in toltorp-west-roofs.js.
 const PARTS = [
   [756, 3489.4, 'Hip d@0.5:7', '#4d4642'], [772.5, 3494.9, 'Hip d@1:7', '#4d4642'], [789.5, 3500.4, 'Hip d@1.5:7', '#4d4642'], // three houses in a row, a wide window in each roof to the south
   [704.2, 3987.8, 'UD@0:4.6'], [618, 3334.8, 'W', '#b26a50'],
   [389.2, 3797.9, undefined, '#4a4540'], [382.6, 3802.9, undefined, '#c9d0d6'],
-  [920.5, 3315.5, 'V ~0.3', '#8a8468'], [918.5, 3323.4, 'V ~0.3', '#8a8468'], [925.6, 3323.2, undefined, '#b9685a'],
+  [920.5, 3315.5, 'V ~0.3', '#8a8468', 'white'], [918.5, 3323.4, 'V ~0.3', '#8a8468', 'white'], [925.6, 3323.2, undefined, '#b9685a', 'white'],
 ];
 
 export const settle = (buildings) => {
@@ -38,7 +38,7 @@ export const settle = (buildings) => {
   for (const b of buildings) {
     if (LOOKS[b.look]) b.gables = LOOKS[b.look].gables;
     const roof = !b.mh && (houseAt(PARTS, b.r[0]) ?? houseAt(ROOFS, b.r[0]));
-    if (roof) { b.gables = roof[2]; b.rc = roof[3] ?? b.rc; }
+    if (roof) { b.gables = roof[2]; b.rc = roof[3] ?? b.rc; b.wall = roof[4] ?? b.wall; }
   }
   return found;
 };

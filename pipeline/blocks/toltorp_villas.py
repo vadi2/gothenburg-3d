@@ -1,6 +1,10 @@
-"""Two villas in the west of Toltorp that the map draws in one piece, though their parts have roofs of their own. Cut along the edges of the roofs in the aerial photos of 2017 and 2021
+"""Three villas in the west of Toltorp that the map draws in one piece, though their parts have roofs of their own. Cut along the edges of the roofs in the aerial photos of 2017 and 2021
 (docs/reference/toltorp.md); the heights are the map's guess for the whole house, a floor for the low parts."""
 BLOCKS = [
+    ((8224, -36156), 6, [
+        (3.6, [8206, -36021, 8277, -36060, 8195, -36211, 8124, -36171], {"rs": "gabled"}),
+        (2.8, [8224, -36156, 8276, -36184, 8246, -36239, 8195, -36211], {"rs": "flat"}),  # a low room under a white roof
+    ]),
     ((3907, -37967), 10, [
         (3.9, [3907, -37967, 3949, -38010, 3910, -38048, 3835, -37970, 3896, -37910, 3930, -37945], {"rs": "gabled", "rx": None}),  # the older half in the north-east
         (3.6, [3910, -38048, 3878, -38080, 3846, -38047, 3803, -38089, 3742, -38027, 3791, -37980, 3808, -37997, 3835, -37970], {"rs": "flat", "rx": None}),
