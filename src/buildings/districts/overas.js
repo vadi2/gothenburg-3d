@@ -96,7 +96,7 @@ export const LOOKS = {
   ovHospital: sheeted('#3f454b', { walls: [EKMAN], pitch: 0.6 }),
   ovHospitalFront: sheeted('#3f454b', { walls: [EKMAN], pitch: 0.55, cap: '#3f454b', towers: [[2483.4, -741.6, 3.4, 'hat', 1.3, 0], [2513.1, -742.2, 3.3, 'hat', 1.3, 0]] }),
   ovHospitalFlat: flat(EKMAN, '#4c5358', { felt: '#4c5358' }),
-  ovHospitalRed: sheeted('#b5442f', { walls: [EKMAN], roof: 'skillion', pitch: 0.12, falls: [0, -9000], shut: 1 }),
+  ovHospitalRed: sheeted('#a5503f', { walls: [EKMAN], roof: 'skillion', pitch: 0.12, falls: [0, -9000], shut: 1 }),
   ovHospitalDeck: flat(EKMAN, '#e0ddd2', { deck: ['#d2ccbd'], shut: 1 }),
   ovNursing: sheeted('#54575b', { walls: ['#dcd3bd'], pitch: 0.35 }),
   ovNursingTent: sheeted('#75838a', { walls: ['#dcd3bd'], roof: 'pyramidal', pitch: 0.35 }), // its pavilions, under three pale tents each

@@ -35,7 +35,7 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
   glazed doors framed in stone, balconies with fronts of corrugated sheet. The size of windows, frames and brick teeth in the game is read off the book's photo, by eye. Bö affärscentrum (2880,658): one floor of shops.
 
 - **Roof terraces and roof lights**, seen in 2025: on the slabs 2686,740 and 2644,789 in the southern slope, on 2640,735 in the northern. The long block 2696,424 is brick red for 6 m in the west, then pink for 31 m, then dark grey with terraces in the south.
-- **Eaves:** 49 villas stood 1 to 6 m too low or up to 2.5 m too high; they now follow the survey (base map, less 2.3 m; `[x, z, look, decimetres, 1]` in `overas.js`). Only where most of the surveyed points of a house agree.
+- **Eaves:** 51 villas stood 1 to 6 m too low or up to 2.5 m too high; they now follow the survey (base map, less 2.3 m; `[x, z, look, decimetres, 1]` in `overas.js`). Only where most of the surveyed points of a house agree.
 
 ## Large houses
 - **Överås** (2017,619), 1861, Boulnois. Written: English neo-renaissance in smooth pale plaster, an eight-sided tower with a low roof over the entrance at the south-west corner, wide eaves, glazed verandas.
@@ -48,7 +48,7 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
   **Measured:** each part's outline and eaves. Guessed: how steep they are, and the plaster.
 - **Örgryte nya kyrka** (2298,480), 1889: red brick under a green copper roof, both seen. Skogshyddan (2337,-41): written: a timber house in the classicism of the 1920s. Parish hall (2244,548), seen: dark ridged roofs round a yard, a green one in the south-east, flat ones between them; each part 3.2 to 3.9 m high on the downhill side (measured), 2.9 to 3.2 above the uphill ground. 
 - **Ekmanska** (2495,722), 1910. Seen: wings under dark sheet, two round towers on the north side of the front, a gable across the middle wing, a flat annexe in the west, a red roof and a pale terrace low between the ends of the front. **Measured:** outlines and eaves: 34.7 m above the sea for the front and the
-  middle wing, 30 in the north-east, 33.9 for the annexe. The game had 16.5 m walls all over; the front has 9.8 now. Guessed: the walls, the slopes, and that red roof and terrace are 3 m up.
+  middle wing, 30 in the north-east, 33.9 for the annexe. The game had walls of 16.5 m all over; the front has 9.8 now. Guessed: the walls, the slopes, and that red roof and terrace are 3 m up.
 
 - **The nursing home by Ekmanska**: its two pavilions (2484,781; 2512,786) have three pale blue-grey tent roofs each (seen). The walls between them are where the photo shows the valleys.
 
