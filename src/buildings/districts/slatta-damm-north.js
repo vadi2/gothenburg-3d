@@ -26,7 +26,7 @@ export const LOOKS = {
   estate: modern('#55626b', { balcony: sides([-0.3, -0.95], 2) }),
   estateSide: modern('#55626b', { balcony: sides([0.99, 0.05], 2) }),
   estateRow: modern('#55626b', { balcony: sides([-0.83, 0.55], 1) }), // a balcony before every flat on the side away from the road
-  estatePale: modern('#8b919e', { balcony: sides([0.95, 0.3], 3) }),
+  estatePale: modern('#626c76', { balcony: sides([0.95, 0.3], 3) }),
   northChain: modern('#68757d'), // two floors
   northLong: modern('#66727b'), northLink: modern('#66727b', { shut: 1 }), // the narrow parts between the houses of a row
   northSchool: house('#d9d6cc', 'flat', { hall: 1, noPlant: 1, cap: '#d2d4d2', deck: ['#c9ccca'] }),
