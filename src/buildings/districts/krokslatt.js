@@ -18,11 +18,6 @@ export const LOOKS = {
   krokAmber: block('#ab7f55', '#b9a287', { brick: 1, felt: BROWN, pitch: 0.25 }),
   krokGrey: block('#80695a', '#4d4640', { brick: 1, roof: 'hipped' }),
   krokRed: block('#87513f', null, { brick: 1, roof: 'hipped' }),
-  // Offices: yellow brick with a dark flat roof; old works of beige brick under brown tiles with a hall of glass between them.
-  krokOffice: { style: LAMELLA, hall: 6, walls: ['#bca26e'], brick: 1, tight: 1, plain: 1, roof: 'flat', felt: '#45464a', cap: '#d9d8d2', board: 0.5 },
-  krokWorks: { style: LAMELLA, felt: BROWN, walls: ['#bda26c'], brick: 1, tight: 1, plain: 1, roof: 'gabled' },
-  krokGlass: { style: MODERN, walls: ['#3c4144'], roof: 'flat', felt: '#4a4d50', cap: '#3c4144' },
-  krokBeige: { style: LAMELLA, walls: ['#a89c80'], brick: 1, tight: 1, plain: 1, roof: 'flat', felt: '#4a4d50', cap: '#4a4d50', board: 0.4 },
   // Red-brown brick with long balconies and a pale flat roof.
   krokTerrace: { style: LAMELLA, walls: ['#7f4a3a'], brick: 1, roof: 'flat', felt: '#b9b8b4', cap: '#c9c8c3', board: 0.4, balcony: { cols: ['#7b5a4c'], every: 2, min: 9 } },
   krokWhite: { style: LAMELLA, walls: ['#e4e4e0'], roof: 'flat', felt: '#c9c9c5', cap: '#dededa', balcony: { cols: ['#5b6064'], every: 3, min: 7 } },
@@ -59,8 +54,6 @@ const HOUSES = [
   // Mölndalsvägen northwards: a row of shops with two slabs behind it, and the slabs up to Södra vägen.
   [1630, 2011, 'krokShops'], [1597, 1978, 'krokSlab'], [1635, 2044, 'krokSlab'], [1567, 1896, 'krokTiled'], [1515, 1809, 'krokAmber'], [1481, 1805, 'krokAmber'],
   [1463, 1707, 'krokGrey'], [1427, 1726, 'krokRed'],
-  // The office across the street and those by the river.
-  [1731, 2020, 'krokOffice'], [1805, 2158, 'krokWorks'], [1818, 2186, 'krokWorks'], [1810, 2172, 'krokGlass'], [1852, 2240, 'krokBeige'],
   // Between Gyllenkrooksgatan and Rudedammsgatan: slabs of red brick, white houses, and small ones down the slope.
   [1422, 1911, 'krokTerrace'], [1458, 1952, 'krokTerrace'], [1468, 1904, 'krokTerrace'], [1399, 1964, 'krokWhite'], [1408, 1995, 'krokWhite'], [1562, 2007, 'krokCream'],
   [1543, 2017, 'krokCream'], [1582, 2048, 'krokPale'], [1464, 2010, 'krokGreyWood'], [1491, 2001, 'krokBlueWood'], [1513, 1992, 'krokWhiteWood'],

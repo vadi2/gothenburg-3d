@@ -18,4 +18,4 @@ What is a guess, or not right yet:
 - Boards or render on the villas: the photo does not tell. Boards are used.
 - Villas behind trees keep what the map says, and so do houses built after 2013.
 - The photo is of 2013: a house may have been repainted since.
-- The office by the railway (x 1971, z 2235) is a five-storey slab with a lower wing. The map has one outline with one height for both.
+- The office by the railway (x 1971, z 2235) is a slab with a lower wing, one outline on the map; since cut in two by measured heights, see [krokslatt-north.md](krokslatt-north.md).
