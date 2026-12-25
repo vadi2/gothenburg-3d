@@ -1,5 +1,5 @@
-// The gardens in the two blocks by Mölndalsvägen, (1922,2683) and (1944,2764), in the bent block, (1798,2672), and sand at a preschool (T53), traced off the city's aerial photo of 2025, the gardens in the shadow of their houses there: made
-// brighter, it shows paths, round paved places and beds to about half a metre. What grows in the beds is a guess. The sheds are houses of the map (pipeline/krokslatt-sheds.json).
+// The gardens in the two blocks by Mölndalsvägen, (1922,2683) and (1944,2764), the court of the bent block, (1798,2672), and sand at a preschool (T53), traced off the city's aerial photo of 2025.
+// The gardens lie in the shadow of their houses there: made brighter, the photo shows paths, round paved places and beds, to about half a metre (a metre in the bent block). What grows in the beds is a guess. The sheds are houses of the map (pipeline/krokslatt-sheds.json).
 const ring = (x, z, r) => Array.from({ length: 16 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 8), z + r * Math.sin((i * Math.PI) / 8)]);
 
 /** Planted with shrubs, see court-rows.js. */
@@ -31,7 +31,7 @@ export const GARDEN_COURTS = [
   ['slab', [[1943.4, 2750.8], [1957.4, 2745.4], [1957.6, 2749.4], [1943.8, 2754.6]]],
   // the court of the bent block: paving round its beds, a deck along the eastern wing
   ['concrete', [[1783.6, 2661.8], [1803.2, 2655.4], [1812.4, 2684.6], [1793.6, 2690.6]]],
-  ['slab', [[1805.6, 2666.4], [1807.4, 2665.8], [1811.4, 2681.2], [1809.8, 2681.7]]],
+  ['slab', [[1804.8, 2666.6], [1806.4, 2666.1], [1811.2, 2681.3], [1809.6, 2681.8]]],
   ['mud', ring(1802.7, 2663.4, 1.6)],
   // sand and paving in the yard of the preschool, (1354,2918)
   ['sand', [[1376.4, 2905.6], [1381.8, 2901], [1390, 2906.6], [1388.6, 2918.4], [1377.6, 2917.8]], null, 0.9],

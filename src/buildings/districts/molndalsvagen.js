@@ -31,8 +31,8 @@ export const LOOKS = {
   mileWhite: { style: LAMELLA, fresh: 1, walls: ['#e0dfda'], roof: 'gabled', felt: '#4b4f55', plain: 1 },
   mileWhiteSouth: { style: LAMELLA, fresh: 1, walls: ['#e0dfda'], roof: 'gabled', felt: '#565c63', balcony: rail('#e2e2de', 2, SOUTH) },
   // Works of the 1940s: red-brown brick, windows in even rows, tiles with dormers.
-  mileBrick: { style: LAMELLA, walls: [BRICK], brick: 1, plain: 1, roof: 'hipped', tiles: 1, felt: '#a8604f', dormers: 1, foot: [4, '#6a4034', 1] },
-  mileBrickOrange: { style: LAMELLA, walls: [BRICK], brick: 1, plain: 1, roof: 'hipped', tiles: 1, felt: '#cc7a4c', dormers: 1, foot: [4, '#6a4034', 1] },
+  mileBrick: { style: LAMELLA, walls: [BRICK], brick: 1, plain: 1, roof: 'hipped', tiles: 1, felt: '#a8604f', foot: [4, '#6a4034', 1] },
+  mileBrickOrange: { style: LAMELLA, walls: [BRICK], brick: 1, plain: 1, roof: 'hipped', tiles: 1, felt: '#cc7a4c', foot: [4, '#6a4034', 1] },
   mileBrickStair: { style: LAMELLA, walls: [BRICK], brick: 1, tight: 1, plain: 1, roof: 'hipped', pitch: 0.5, sheet: '#8fb8a6' },
   mileBrickTan: { style: LAMELLA, walls: [BRICK], brick: 1, plain: 1, roof: 'hipped', tiles: 1, felt: '#d2b48e', foot: [4, '#6a4034', 1] },
   // White uprights with green panels under every window.
@@ -63,9 +63,9 @@ export const LOOKS = {
   // The broad gutters between the halls: grey sheet, by the southern ones green copper.
   mileGutter: { style: MODERN, seed: 41, hall: 1, walls: ['#96543f'], brick: 1, roof: 'flat', felt: '#8d9294', cap: '#7f8486' },
   mileGutterGreen: { style: MODERN, seed: 41, hall: 1, walls: ['#96543f'], brick: 1, roof: 'flat', felt: '#a3c2b4', cap: '#9dbcae' },
-  // The bent row under the wood: white walls, orange tiles, dormers along both sides.
-  mileBent: { style: LAMELLA, walls: ['#dedbd2'], plain: 1, roof: 'hipped', tiles: 1, felt: '#cf7a50', dormers: 1 },
-  // On the hill west of the tramway: four floors under brown tiles, and low wings of one floor under blue-grey sheet. The colour of the walls is a guess.
+  // The bent row under the wood: white walls, orange tiles; its dormers stand in krokslatt-roofs.js.
+  mileBent: { style: LAMELLA, walls: ['#dedbd2'], plain: 1, roof: 'hipped', tiles: 1, felt: '#cf7a50' },
+  // On the hill west of the tramway: four floors under brown tiles, and low wings of one floor under slate grey sheet. The colour of the walls is a guess.
   mileHillHigh: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'gabled', tiles: 1, felt: '#a5694c' },
   mileHillLow: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'gabled', pitch: 0.2, sheet: '#56636d' },
   mileHillLink: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'flat', felt: '#56636d' },

@@ -8,7 +8,7 @@ import { LAMELLA, PLAIN } from '../styles.js';
 
 const RED = '#8e443a', DUSKY = '#965854', TILE = '#b07048', WHITE = '#cfccc4', PALE = '#b4cbc3', SNOW = '#d9dbda'; // sheet on dormers; chimneys; a white roof
 const ORANGE = '#d98a5c', CLAY = '#c8916f'; // tiles, before the game darkens them
-const BLUE = '#66757f', GREY = '#737c80', PLANTED = '#94803f'; // sheet and felt in the sun
+const BLUE = '#66757f', GREY = '#737c80', PLANTED = '#94803f', BROWN = '#5e4336'; // sheet and felt in the sun
 
 export const LOOKS = {
   // The dormers of these stand in the table below, not by lot, and so does the colour of every roof here (`felt`).
@@ -37,9 +37,11 @@ const turned = (w, d, way, at) => ({ kind: 'solar', w, d, way, at });
 const vents = (...at) => stack(1.2, 1.2, 0.9, at, WHITE);
 const ASKEW = [0.151, 0.989]; // eight degrees off the frame of its house
 const chimneys = (...at) => [stack(0.9, 0.7, 1.3, at)];
+/** A light of glass over the ridge, `long` metres with its middle at u: dark to the north, pale in the sun. */
+const ridgeLight = (long, u) => [pane(long, 3.2, [u, 1.8], '#33424f'), pane(long, 3.2, [u, -1.8], '#9fb0b0')];
 
 // Middle of the box around the house (x east, z south), then: `tops`, rows for ../slope-works.js with places and `way` in the frame of the house
-// (houseFrame in ../gables.js: metres from its middle, along the long side towards east-northeast, and to the left of that); `look`, `felt`, `flat`.
+// (houseFrame in ../gables.js: metres from its middle, along the long side towards east-northeast, and to the left of that); `doors`, x east and z south; `look`, `felt`, `flat`; `bare`, no ventilation boxes by lot, which `flat` brings with it.
 const ROOFS = [
   // Kvarteret Rusken, the stepped row: no dormers, only chimneys, whose shadows look like some.
   [1768, 2850, { tops: chimneys(-9.5, 0, -4.6, 0, 2, 0, 7.2, 0) }],
@@ -133,10 +135,10 @@ const ROOFS = [
     turned(14, 4.2, ASKEW, [-12.8, -3.6]), turned(7.8, 4.8, ASKEW, [4.2, -6.4]), turned(4.4, 8, ASKEW, [-25.1, 3]), { ...pane(35, 1.5, [-9, -7.3], '#7d5a42'), way: ASKEW }, vents(-20.3, 2.6, -22.5, 1.2, -4, -5.4, -1.7, -5.8, 22.5, 2.3, 23, 0),
   ] }],
   ...[[1920, 2660], [1921, 2709], [1941, 2758], [1953, 2767]].map(([x, z]) => [x, z, { look: 'krokGardenShed', felt: PLANTED }]), // the sheds in the gardens
-  // The works by the river: blue-grey roofs, a long light of glass over the ridge of each hall, dark to the north and pale in the sun, and white machines for the air.
-  [2013.5, 2460, { bare: 1, felt: '#7f8788', tops: [pane(35, 3.2, [-0.3, 1.8], '#33424f'), pane(35, 3.2, [-0.3, -1.8], '#9fb0b0'), vents(-17.2, 5, -9.9, -5, -6, -5), stack(1.4, 2.4, 2, [-11.9, 6.3], WHITE)] }],
-  [2019.3, 2486, { bare: 1, felt: '#7a8285', tops: [pane(25, 3.2, [0.2, 1.8], '#33424f'), pane(25, 3.2, [0.2, -1.8], '#9fb0b0'), vents(-0.4, 7.6), stack(2.4, 1.6, 1.6, [-5, 11.4], WHITE), stack(1.6, 1.4, 0.8, [-9.8, -9.3], '#4c5357')] }],
-  [1988.8, 2474.7, { flat: 1, felt: '#66706f', tops: [stack(1.6, 2.6, 1.8, [-17, 2.8], WHITE), stack(4, 2.4, 2.2, [12.8, 0.6], WHITE), vents(-15.6, -1.1, -7.2, -5.7, 20.2, -1.3)] }],
+  // The works by the river: blue-grey roofs, a light of glass over the ridge of each hall, white machines for the air.
+  [2013.5, 2460, { bare: 1, felt: '#7f8788', tops: [...ridgeLight(35, -0.3), vents(-17.2, 5, -9.9, -5, -6, -5), stack(1.4, 2.4, 2, [-11.9, 6.3], WHITE)] }],
+  [2019.3, 2486, { bare: 1, felt: '#7a8285', tops: [...ridgeLight(25, 0.2), vents(-0.4, 7.6), stack(2.4, 1.6, 1.6, [-5, 11.4], WHITE), stack(1.6, 1.4, 0.8, [-9.8, -9.3], '#4c5357')] }],
+  [1988.8, 2474.7, { flat: 1, felt: '#66706f', tops: [stack(1.6, 2.6, 1.8, [-16.9, 2.5], WHITE), stack(4, 2.4, 2.2, [12.8, 0.6], WHITE), vents(-15.6, -1.1, -7.2, -5.7, 20.2, -1.3)].map((o) => ({ ...o, way: [-0.93, 0.37] })) }], // square to its walls, not to the frame of its stepped outline
   [2005.4, 2441.3, { flat: 1, felt: BLUE, tops: [vents(-27.5, 0.3, -26.6, -4)] }],
   [2019.7, 2426.7, { flat: 1, felt: GREY, tops: [stack(2.6, 1.6, 1.8, [-0.2, -3.4], WHITE)] }],
   [1989.3, 2432.9, { flat: 1, felt: '#5a5d5e' }], [2006.6, 2508.4, { flat: 1, felt: '#7d7a77' }],
@@ -147,10 +149,24 @@ const ROOFS = [
   [1811, 2664, { tops: [vents(8.8, 3.5, -6.5, 3.1), stack(0.6, 0.6, 0.8, [13.3, 0.3, -14, 0.9], GREY)] }],
   [1781, 2676, { tops: [vents(12.5, -4.1, 2, -4.3, -9.9, -2.9), stack(0.6, 0.6, 0.8, [-5, -4.8], GREY)] }],
   [1795, 2652, { flat: 1, tops: [vents(1.2, 0.8, 1.2, -0.8)] }],
+  // The angled house: ten small dormers to the street, none to the garden.
+  [1777, 3057, { felt: '#c98e70', tops: [box(1.6, 2.6, '#9a5048', [-32.5, -7.8, -29.1, -3.6, -25.1, 1.4, -21.3, 6, -17.5, 10.6, -9.4, 14.1, -3.1, 14.1, 2.9, 14.1, 9.2, 14.1, 16.3, 14.1])] }],
+  // Round the yard at (2116,3144). The northern house: brown to the streets with broad pointed dormers, orange-red to the yard, a pale strip of roof lights along the ridge.
+  [2116.8, 3070.8, { felt: '#b4705c', tops: [
+    { kind: 'tiles', col: BROWN, at: [18.5, -22.1, -24.7, -22.1, -15.7, -13.2, 9.5, -13.2] }, { kind: 'tiles', col: BROWN, at: [24.9, 21.6, 23.4, -16.7, 14.1, -9.6, 15.0, 12.4] },
+    ...[gable(2.8, 3.6, '#a8553f', [8.4, -18.5, 3.7, -18.5, -1.9, -18.5, -6.9, -18.5, -11.7, -18.5, -16.5, -18.5, 21, 13.7, 20.4, 0.6, 20, -9.3]), gable(1.8, 3.6, '#a8553f', [20.7, 6.4, 20.3, -4.1])].map((o) => ({ ...o, wall: '#7d4a3d' })),
+    pane(18.5, 1.8, [-8.7, -12.2], SNOW), pane(17, 1.8, [14.7, 12.4], SNOW),
+  ] }],
+  [2110.3, 3095.2, { felt: '#c0705a', tops: [stack(1.2, 1.2, 1.2, [-9, 0, 9, 0])] }],
+  // The eastern one: pale green dormers and a copper edge to the street, machines for cooling sunk into the slope to the yard.
+  [2146.3, 3119.6, { tops: [
+    ...[gable(1.5, 2.2, PALE, [18.8, -7.6, 14, -7.6, 9.2, -7.6, 4.4, -7.6, -0.4, -7.6, -6.2, -7.6, -11, -7.6, -15.8, -7.6, -20.6, -7.6]), gable(1.9, 3.4, PALE, [24.6, -7, -25.9, -7])].map((o) => ({ ...o, wall: '#8fb3a4' })),
+    pane(0.9, 1.3, [6.9, -7.2, 2.1, -7.2, -3.2, -7.2, -8.6, -7.2, -13.3, -7.2, -18.1, -7.2]), pane(56, 0.7, [0.1, -9.2], '#8fb3a4'), stack(2.4, 2.2, 1.3, [23.9, 4.7, 20.3, 4.7, 15.8, 4.6, 12.2, 4.6], WHITE),
+  ] }],
   // Buråsskolan: grey sheet, pale green chimneys along the ridge.
   [1582, 2566, { look: 'krokRoofSchool', felt: GREY, tops: [
     stack(1.7, 1.7, 1.6, [-40.2, 6, -28.8, 1.6, -21.4, -1, -18.6, -2.3, -7.4, -6.5, 16.2, -6.3, 27.5, -2.1, 38.8, 2.3], PALE), stack(0.7, 0.7, 1.1, [30, 0.2, 31.8, 1.1, 41.2, 4.4], PALE),
-    pane(7.8, 1.6, [4.6, -3.6], '#8fb3a4'), // copper at the bend
+    pane(6.3, 1.6, [3.8, -3.6], '#8fb3a4'), // copper at the bend
   ] }],
   [1569, 2509, { look: 'krokRoofSchoolWing', felt: GREY, tops: [stack(1.5, 1.5, 1.6, [-11.1, 0, 0.4, 0, 10.4, 0], PALE), stack(0.7, 0.7, 1, [-6.3, 0.2], PALE)] }],
   [1557, 2626, { look: 'krokRoofSchoolWing', felt: GREY, tops: [stack(1.5, 1.5, 1.6, [-5.8, 0, 8.6, 0], PALE), stack(0.7, 0.7, 1, [1.3, 1.2], PALE)] }],
@@ -188,11 +204,11 @@ export function settle(buildings) {
     found++;
     if (roof.look) b.look = roof.look;
     if (roof.felt) b.rc = roof.felt;
-    if (roof.doors) b.doors = roof.doors; // x east, z south
+    if (roof.doors) b.doors = roof.doors;
     if (roof.solar) b.solar = roof.solar;
     if (roof.attic) b.attic = 1; // the windows in the gables, which else go with the dormers by lot
     if (roof.flat) b.rs = 'flat';
-    if (roof.flat || roof.bare) b.bare = 1; // no ventilation boxes by lot
+    if (roof.flat || roof.bare) b.bare = 1;
     if (roof.tops) { b.tops = onMap(roof.tops, houseFrame(b.r[0].map((v) => v / 10))); b.panes = ''; }
   }
   return found;

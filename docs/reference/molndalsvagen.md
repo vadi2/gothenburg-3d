@@ -48,6 +48,9 @@ deck lies about a metre higher against the ground and the way in is a ramp of 7 
 Heights: the base map's roof lines above the city's height model. The white shop building is drawn by hand from the aerial photo; its 7 m are two floors, a guess.
 The garages at (1736,3091) and the open roofs at (1839,2575) and (1865,2568) had a street mapped on top of them: `pipeline/around_houses.py` leads it past them. Left out: a shed on the tram line at (1372,1639); a petrol station that was being taken down at (2203,3015).
 
+OpenStreetMap has a footpath through the northern annex of the long house, at 1821,2686, and the aerial photo shows a roof over it: in the game there is a passage under it, 2.4 m wide (a guess).
+The hall at 2159,2580, between the road bridge and Almedalsvägen: outline and height (6.3 m) from the survey, a blue-grey sheet roof in the bridge's shade on the aerial photo. Its walls and gates are a guess. In the game its eastern 3 m are left out: the lane that runs there is drawn with a pavement, on the photo it is a yard.
+
 ## Guesses
 - The gearbox factory: its north and east walls and the windows of the hall. The parking deck: its wall to the street, a closed one with ribs; railings and lamps are simple ones.
 - How high the planted strip on (2093,2638) stands above its roof: 1.2 m. Walls and height of the two small houses at (1435,2299) and (1444,2311): 3.4 and 3 m.
@@ -61,5 +64,3 @@ The garages at (1736,3091) and the open roofs at (1839,2575) and (1865,2568) had
 - No cars stand on the roof of (2031,2843), a car park in truth.
 - The gearbox factory's grey south gable has a spiral stair in truth.
 - At (2050,2840) the ground in front of the shop building rises in a bank, where in truth there is a level pavement.
-
-The hall at 2159,2580, between the road bridge and Almedalsvägen: outline and height (6.3 m) from the survey, a blue-grey sheet roof in the bridge's shade on the aerial photo. Its walls and gates are a guess. In the game its eastern 3 m are left out: the lane that runs there is drawn with a pavement, on the photo it is a yard.
