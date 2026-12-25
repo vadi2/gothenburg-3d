@@ -28,6 +28,7 @@ Three more blocks stand on the edge of the map: 3740,-1146 cream and ochre over 
 
 ## Villas and flats east of Munkebäcksgatan, z -960 to -440
 Gables under low tiled roofs in small gardens. **Nearly every wall is white**, about one in seven cream or pale yellow, five beige. Six houses stand out: dark green 3679,-815; blue 3530,-894; brown 3594,-747; red 3501,-479; grey 3698,-922; peach 3601,-502.
+Fences, hedges and garden walls stand where the city's survey has them (`pipeline/plot_edges.py`); how high the walls stand is measured on the laser-scanned ground, how tall the fences and hedges are and what they are made of is a guess.
 Flats of two floors stand round the square at Lagmansgatan and along Sanatoriegatan: white render under tiles, balconies to the south on those along z -450 and -543.
 **A guess:** which villas are boarded and which rendered (half and half); nothing shows it from above.
 
@@ -40,16 +41,41 @@ Three floors under hipped tiled roofs round a green: **yellow brick in the west,
 ## Named buildings
 | Place | What it is |
 |---|---|
-| 3383,-1350 | Härlanda kyrka, 1956 to 1958, Peter Celsing: red-brown brick, low brown roofs edged in green copper; bell tower 3307,-1308, parish hall 3342,-1304 |
+| 3383,-1350 | Härlanda kyrka, 1956 to 1958, Peter Celsing: red-brown brick. Modelled by hand from the published plan (`landmarks/harlanda-terminal.js`). Roofs in the photos of 2017 and 2025: grey-brown on the nave and the parish hall (3342,-1304), redder on the aisle and the sacristy, all edged in green copper; a low copper pyramid on the bell tower (3307,-1308) |
 | 3425,-1407 | Kålltorpshemmet, 1954, Ralph Erskine: two floors, red brick to the street, roughcast to the yard, orange tiles |
-| 3530,-1500 | Nya Munkebäck, about 2020: pale sand-coloured brick, dark windows, balconies of frosted glass, sedum roofs |
-| 3544,-1308 | Munkebäckstorget: a low centre and a slab under orange tiles |
+| 3530,-1500 | Nya Munkebäck, about 2020: pale sand-coloured brick, dark windows, balconies of frosted glass. Roofs by the photo of 2025 (`districts/kalltorp-roofs.js`): dark blue-grey sheet with beds of red-brown or green sedum, a row of low stair heads, two cross houses in the north half dark sheet and half planted, a strip of blue solar panels on three of the others; how high these stand is a guess. A pale brown gravel walk behind the three long houses by the road, planted courts and narrow paths between the others (`pipeline/munkeback_courts.py`); the northern courts lie in shadow in the photo, so what grows there is a guess |
+| 3544,-1308 | Munkebäckstorget, five parts of different height (city survey, metres to the eaves): the slab (3550,-1321) 11.9 with three floors, a cross wing (3527,-1284) 12.5 and a south end (3526,-1278) 10.4, all under orange tiles; the shops in front of them (3536,-1311) 4.9, flat and dark brown with two glass roofs; a small house (3515,-1262) 3.2 under pinkish hipped tiles. No photo of its walls was found: their colour is a guess |
+| 3305,-1798 | Supermarket: flat grey roof with white edges, seven lights in the south half, plant in the north; red front to the car park with a white band (photo of 2017), other walls grey. The city's plan says "sheets in white, grey, yellow and red" |
+| 3367,-1800 | Offices, four floors, 11.7 m (survey): white walls, dark flat roof with a long plant room; a low wing behind, 3.3 m. Only the south-east wall is seen in the photos |
+| 3516,-1424 | Shops under a garden, 9 m up: grey paving, planted beds along the edges |
 | 3711,-1220 | Terraces, pale, flat roofs; west of them (3635,-1225) a long house of flats, white edges and balconies, dark flat roof |
+
+## Beyond the edge of the map, x 3760 to 4060
+The map ends in the middle of Björcksgatan's streets, but one can ride on for a kilometre. The first 300 m have real houses now, 206 on the map and 237 once the rows are cut (`pipeline/beyond_edge.py`): outlines from Overture Maps, eaves measured on the city's base map for 200, roofs by the photo of 2025. Houses across the line stand whole: those with more than a quarter inside belong to the city, five others (3770,-1831; 3775,-1587; 3769,-1468; 3762,-772; 3777,-458) to the strip. Only the shopping hall at 3789,-1915 is still a plain box.
+Three blocks round a yard stand there as well (3750,-1146; 3751,-1080; 3749,-1010), now cut into 5, 6 and 6 houses where the roof changes colour in 2017. The walls to the south and to the yard are white in 2021 and 2025, a little warmer in the southernmost block; the walls to the streets cannot be seen and got the same. **The two new wings of flats at 3777,-458** were built after the photo of 2017: grey sheet on two gabled roofs (drawn with the pattern of tiles, like the four new houses beside them); the pale walls and the low part between them (3763,-458) are a guess. So is the height of the shed in the southernmost yard (3747,-1003).
+- **Rows of 1936 to 1938** (3800 to 4060, -1160 to -970): a rendered ground floor, two floors of boards, tiled roofs that end in gables. Cut where the roof changes colour (`pipeline/blocks/bjorcksgatan_east.py`): 3 houses in the first, 6 and 6 in the next two, 4 and 4; the others have one roof from end to end. Measured: the eaves of a row are level while the ground falls about a metre to the south, so the southern houses are up to 0.9 m taller. White, cream or, once, pale lemon by the narrow strip of wall the photo of 2025 shows on the east side; which house is cream is a guess where that strip is in shadow.
+- **The school** (3871 to 3968, -991 to -882): two long wings under tiles, a gym and a tall square block with dark flat roofs, an asphalt yard between them. Heights measured, the pale walls seen, their exact tone a guess.
+- **More of Västra Torpa** (3790 to 3910, -1870 to -1610): yellow or white walls, balconies brown-red or white, each house as the photo of 2017 shows it.
+- **South of the tram line** (3790 to 3950, -1540 to -1300): two blocks under copper, a pair in peach. The brick under the copper is a guess from its edges.
+- **Not known**: the walls of the villas and terraces, white like most of those inside the map; of the shops and offices in the north; of the hospital (4025,-715), which got pale plaster. The heights of 6 sheds. Five outlines of the map are left out, because the photo of 2025 shows no house there: a square (4059,-1739), a field (4020,-1238), a school's football pitch (3884,-848), a lane (3789,-494), a gravel court (3868,-487).
+
+## Farther east, x 4060 to 4640
+Real houses since December 2026 up to just west of Stabbegatan: 570, 544 of them with measured eaves. Looks: `src/buildings/districts/rosendal.js`. The ground of the game ends at x 4784. What the houses are comes from the city museum's programmes for modern Gothenburg (areas 47 and 50), where they stand and their roofs from the city's map and aerial photos of 2021 and 2025.
+- **Rosendal, Studiegången, 1968 to 1970** (4180 to 4330, -800 to -460; Lars Ågren and Henrik Falkenberg): homes for students round courts. Fire-yellow enamelled panels, renewed alike about 2000, flat dark roofs with pale edges, grey balconies. Six are double, a narrow row and a wide one with an indoor street between them. The survey of the roofs gives each half its own eaves: in four of the six the narrow row is a storey lower (2.7 m); in the other two both are level. (The heights in `buildings.json` do not show it: they count from the foot of the wall, which is higher where the ground slopes.) The roof of the street rises 3.3 m from the narrow row to the wide one (`pipeline/blocks/rosendal.py`). Orange air ducts on three roofs. **A guess:** the four tones of yellow, where the balconies are, how wide the street is to half a metre. **Missing:** the glass gables of the streets, the galleries, the free-standing posts, the bridges between the houses.
+- **Östra Torpa, 1958 to 1960** (4330 to 4530, -1860 to -1550): long rows of red brick under tiles, three or four floors, balconies with pale concrete fronts. The windows set back in the roofs are missing.
+- **Västra Torpa runs on** (4080 to 4440, -1910 to -1620): yellow brick in the west, render in the east, as the museum has it. The tones of the render are a guess.
+- **Terraces at Sågmästaregatan, 1954** (4368,-642 to 4453,-584): two floors, tiled gables. **Small houses round Rosendalsgatan, 1952 to 1957** (4340 to 4640, -1000 to -660): upright boards under tiles. Which house has which colour is a guess; the homes of a row share one.
+- **The slope west of the students** (4060 to 4120, -1030 to -780): built from 2021 on. Roofs of grey or dark sheet and red brick at one end are seen from the air; the other walls are a guess. Two houses (4100,-1012; 4081,-964) were not finished in April 2025: their height of 14 m, flat roof and brick are guesses.
+- **Not known:** walls of the villas north of there, white here; of the school, the hall and the shops.
 
 ## The ground
 61% of the ground is green in the photo of 2025. The game had paved most of it round the blocks and much of it between the villas, 10 ha in all, because `build_terrain.py` paves wherever houses stand close. With grass there, the game's own hedges, fences and beds came as well: they are only set where the ground is not paved. Which plot has a hedge and which a fence is a guess; OpenStreetMap knows 101 hedges and 18 fences here that are not used yet.
 
+**Roof windows** (`PANES` in `districts/kalltorp.js`): which slopes of the courtyard blocks and of Munkebäckstorget have a row of them was read off the photo of 2025; how many there are and
+where in the row is a guess. North slopes lie in shadow, so some may be missed.
+
 ## Still missing
+- The red sheet dormers and cut-out terraces of the courtyard blocks, nearly all towards the yards.
 - Heights and floors: they wait for the count of floors of the whole city.
 - The front gardens with low walls along Björcksgatan, sheds in its yards, the porches of the villas.
-- The church's low roofs in several levels, the glass on the balconies of Nya Munkebäck, the two paintings (T09).
+- The glass on the balconies of Nya Munkebäck, the two paintings (T09).

@@ -1,7 +1,7 @@
 """Cycle paths between the edges that the city has measured (T49).
 
 Usage: python3 -I pipeline/path_edges.py data-raw public/data     moves them in place, once: from the roads.json and furniture.json of before, a second run moves some 300 of them again, by up to 2 m
-Then path_room.py, for the houses beside them. data-raw holds kerbs.json of extract_layout.py.
+After street_middles.py; then path_room.py, for the houses beside them. data-raw holds kerbs.json of extract_layout.py.
 
 OpenStreetMap's line of a path is up to 2.5 m beside its middle. On a street that puts half of the path on the carriageway. Göteborgs Stad has the edges
 of its paths and carriageways, from aerial photos, to 0.3 m. Where there is an edge on both sides, about as far apart as the path is wide, the line goes to the middle between them; where only the kerb of

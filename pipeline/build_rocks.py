@@ -26,6 +26,11 @@ STEEP = 0.8   # slope over 4 m: ground that is as steep as this is a cliff itsel
 HALF = {"path": 1.6, "footway": 1.8, "steps": 1.8, "cycleway": 2.2, "track": 2.0, "service": 3.0, "residential": 5.0}  # m, half a street; others:
 WIDE, RAIL = 7.0, 2.6
 BY_HAND = [(1280, 760, 1480, 850), (-780, -1285, -625, -1190)]  # Skansen Lejonet and Skansen Kronan have theirs in terrain-crags.js
+# Bare rock that the map lacks, outlined on the city's aerial photo of 2025, m, x, y, x, y, ..., north up (T46)
+SEEN = [(-2780, -3102, -2750, -3094, -2712, -3100, -2690, -3113, -2677, -3134, -2685, -3150, -2693, -3172, -2707, -3170, -2711, -3149, -2735, -3146, -2760, -3138, -2776, -3129)]  # the hilltop in the east of Västra kyrkogården
+# Rock on the map that is long grass on the aerial photos of 2021 and 2025, same order, and what does stick out of it: x, y, radius
+GRASSED = [(1448, -2492, 1460, -2483, 1476, -2478, 1504, -2482, 1527, -2492, 1545, -2513, 1545, -2520, 1524, -2520, 1512, -2541, 1468, -2553, 1463, -2527, 1452, -2512)]
+OUTCROPS = [(1512, -2512, 7), (1495, -2500, 4.2), (1503, -2536, 5)]
 SMALL = 40    # m2; less than a pixel or so of the map in the game
 
 
@@ -122,7 +127,9 @@ def main(raw, out):
             continue
         g = proj_geom(shapely.from_wkb(r["geometry"])).intersection(CLIP)
         found += [ln.buffer(CLIFF) for ln in lines(g)] if r["class"] == "cliff" else polys(g)
-    whole = shapely.union_all([p.buffer(0) for p in found]).simplify(1.0).intersection(CLIP)
+    found += [shapely.Polygon(np.reshape(q, (-1, 2))) for q in SEEN]
+    grass = shapely.union_all([shapely.Polygon(np.reshape(q, (-1, 2))) for q in GRASSED]) - shapely.union_all([shapely.Point(x, y).buffer(r, quad_segs=2) for x, y, r in OUTCROPS])
+    whole = (shapely.union_all([p.buffer(0) for p in found]) - grass).simplify(1.0).intersection(CLIP)
     rocks = [{"r": rings(p)} for p in polys(whole) if p.area > SMALL]
     write(pathlib.Path(out) / "rocks.json", {"rocks": rocks})
     print(f"{len(rocks)} rocks, {whole.area / 1e4:.1f} ha")

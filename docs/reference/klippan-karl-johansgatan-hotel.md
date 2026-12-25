@@ -23,7 +23,7 @@ Photo [karl-johan-corners], May, early evening. The street between the houses ma
 - Farther down on the right a blue-grey house with bays, then plaster houses, each its own colour.
 
 ## The hotel at Lindholmen's river front, the house round -1540,-73, from -1421,-14, 3 m up, facing yaw 295, field of view 45
-Photo [lindholmen-hotel], summer. The *Game* notes still held on 68a64dd1 (Standard), except the row of trees: a few small ones by the hotel.
+Photo [lindholmen-hotel], summer. The *Game* notes still held on 68a64dd1 (Standard), except the row of trees: a few small ones by the hotel. The house is done since (T43): what is left is the shore. How far the point leans out and where the long sides reach the pavement are guesses.
 - **The long side is a patchwork of small squares**: silver, pale blue `#8babc4` and dark panes mixed with grey panels `#b2c0c5`, more dark ones low down. **No rows of floors to be seen.** *Game*: level grey bands of windows.
 - **The narrow end leans out** towards the water, so that the top corner is a sharp point, and the roof slopes down away from it. A clear glass railing on top. *Game*: upright, flat.
 - **Under that end the house stands on concrete legs** over an open, dark ground floor. *Game*: goes straight down to the ground.

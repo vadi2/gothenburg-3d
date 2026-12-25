@@ -1,14 +1,42 @@
-// Torpa: Sävenäs farm by the river, and the red-roofed store of the factory east of it. What is seen and what is a guess: docs/reference/torpa.md.
-import { INDUSTRY, WOOD } from '../styles.js';
+// Torpa: the ball-bearing works south of the river with what stands on its roofs, the railway's depot and roundhouse, and Sävenäs farm.
+// What is seen and what is a guess: docs/reference/torpa.md.
+import { INDUSTRY, MODERN, WOOD } from '../styles.js';
+import { LOOKS as WORKS } from './gamlestaden.js';
 import { settleHouses } from './settle.js';
+import * as roofs from './torpa-roofs.js';
+
+// Felt as the photo shows it is darkened by the game, so these are lighter.
+const GREY = '#606c74', flat = (look, felt, works) => ({ ...look, roof: 'flat', felt, ...(works && { works }) });
+const YELLOW = { style: MODERN, walls: ['#c2a567'] }, BROWN = { style: MODERN, walls: ['#8f867c'], brick: 1, sheet: '#d9dddd' };
 
 export const LOOKS = {
   torpaFarm: { style: WOOD, walls: ['#e4d3a2'], roof: 'hipped', tiles: 1 },
   torpaWing: { style: WOOD, walls: ['#e4d3a2'], roof: 'gabled' },
   torpaStore: { style: INDUSTRY, walls: ['#8f4a3c'], roof: 'gabled', sheet: '#a3563f' },
+  torpaWorks: flat(WORKS.skfD, GREY, roofs.WORKS_ROOF),
+  torpaHead: flat({ ...WORKS.skfDark, cap: '#dfe0dc' }, GREY, roofs.HEAD_ROOF),
+  torpaWhiteHall: flat({ style: MODERN, walls: ['#cfcdc4'], cap: '#c3c7c8' }, '#e0e0e0', roofs.SOLUTION_ROOF),
+  torpaOffices: flat(YELLOW, GREY), torpaRange: flat(YELLOW, GREY, roofs.RANGE_ROOF), torpaHalls: flat(YELLOW, GREY, roofs.HALLS_ROOF), torpaSouthHalls: flat(YELLOW, GREY, roofs.SOUTH_HALLS_ROOF),
+  torpaRailHalls: flat(YELLOW, GREY, roofs.RAIL_HALLS_ROOF),
+  torpaTall: { ...BROWN, roof: 'hipped' }, torpaLowWing: { ...BROWN, roof: 'gabled' },
+  torpaWhiteStore: flat({ style: INDUSTRY, walls: ['#a7adb0'], cap: '#e2e4e2' }, '#dcdcd6', roofs.WHITE_STORE_ROOF),
+  torpaEast: flat({ style: INDUSTRY, walls: ['#a98f7f'] }, '#6b7882', roofs.EAST_ROOF),
+  torpaEdge: flat({ style: INDUSTRY, walls: ['#a98f7f'] }, GREY, roofs.EDGE_ROOF),
+  torpaDepot: flat({ style: INDUSTRY, walls: ['#a48b82'], fields: { col: '#a9583c', at: [[0, 0.06], [0.13, 0.29], [0.36, 0.64], [0.72, 0.87], [0.94, 1]] } }, GREY, roofs.DEPOT_ROOF),
+  torpaRoundhouse: flat({ style: INDUSTRY, walls: ['#8b5a48'], brick: 1 }, '#8a7f7b', roofs.ROUNDHOUSE_ROOF),
+  torpaCrescent: flat({ style: MODERN, walls: ['#cbb98f'] }, GREY, roofs.CRESCENT_ROOF),
+  torpaDark: flat({ style: MODERN, walls: ['#d3d0c6'] }, GREY),
+  torpaTank: { style: INDUSTRY, walls: ['#cfcfc8'], roof: 'flat', felt: '#dedede' },
 };
 
 // Middle of each house on the map (x east, z south, metres) and its look.
-const HOUSES = [[3229, -2336, 'torpaFarm'], [3208, -2349, 'torpaWing'], [3218, -2315, 'torpaWing'], [3444, -2421, 'torpaStore']];
+const HOUSES = [
+  [3229, -2336, 'torpaFarm'], [3208, -2349, 'torpaWing'], [3218, -2315, 'torpaWing'], [3444, -2421, 'torpaStore'],
+  [2847, -2111, 'torpaWorks'], [2868, -2207, 'torpaHead'], [3173, -2163, 'torpaWhiteHall'], [3625, -2343, 'torpaEast'], [3779, -2393, 'torpaEdge'],
+  [3522, -2061, 'torpaDepot'], [3088, -2005, 'torpaRoundhouse'], [2979, -2088, 'torpaCrescent'], [3270, -2292, 'torpaDark'], [3274, -2260, 'torpaTank'],
+  // The parts of pipeline/blocks/uneven_houses.py: offices and works at the main street, three houses with white roofs, the works by the railway.
+  [2464, -2097, 'torpaRange'], [2474, -2020, 'torpaOffices'], [2527, -2123, 'torpaOffices'], [2508, -2100, 'torpaOffices'], [2532, -1998, 'torpaSouthHalls'], [2504, -2072, 'torpaHalls'],
+  [2669, -2043, 'torpaTall'], [2685, -2045, 'torpaLowWing'], [2715, -2040, 'torpaWhiteStore'], [2616, -1962, 'torpaOffices'], [2662, -1948, 'torpaOffices'], [2655, -1976, 'torpaRailHalls'], [2697, -1960, 'torpaOffices'],
+];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
