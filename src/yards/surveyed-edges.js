@@ -51,8 +51,12 @@ function beside(ctx, p, kind, paths) {
       const way = nearKerb(ctx, x, z, 8, (s) => !s.bridge && KERBED.has(s.cls)), half = way ? halfOf(way, x, z) : 0, paved = way ? pavementWidth(way, x, z) : 0;
       const along = way && ((i > 0 && runs(i, way)) || (i + 3 < p.length && (i === 0 || k === many) && runs(i + 2, way)));
       if (way && way.dist > Math.max(0.5, half - (along ? ALONG : INTO))) { const by = Math.max(1, (half + (paved ? paved + BACK : KERB[kind] ?? AT_KERB)) / way.dist); x = way.x + (x - way.x) * by; z = way.z + (z - way.z) * by; }
-      const path = paths && nearKerb(ctx, x, z, 4, (s) => !s.bridge && !KERBED.has(s.cls) && s.cls !== 'layby'), room = path ? halfOf(path, x, z) + PATH_SIDE : 0;
-      if (path && path.dist > 0.3 && path.dist < room && ((i > 0 && runs(i, path)) || (i + 3 < p.length && (i === 0 || k === many) && runs(i + 2, path)))) { x = path.x + ((x - path.x) * room) / path.dist; z = path.z + ((z - path.z) * room) / path.dist; }
+      // Not one that a street has moved already, nor onto a pavement: there the path wins.
+      const path = paths && x === bx && z === bz ? nearKerb(ctx, x, z, 4, (s) => !s.bridge && !KERBED.has(s.cls) && s.cls !== 'layby') : null, room = path ? halfOf(path, x, z) + PATH_SIDE : 0;
+      if (path && path.dist > 0.3 && path.dist < room && ((i > 0 && runs(i, path)) || (i + 3 < p.length && (i === 0 || k === many) && runs(i + 2, path)))) {
+        const px = path.x + ((x - path.x) * room) / path.dist, pz = path.z + ((z - path.z) * room) / path.dist, street = nearKerb(ctx, px, pz, 8, (s) => !s.bridge && KERBED.has(s.cls));
+        if (!street || street.dist > halfOf(street, px, pz) + pavementWidth(street, px, pz)) { x = px; z = pz; }
+      }
       // Two points moved by different streets, or round a corner, may change places: the second is one too many.
       if (out.length && (x - out.at(-2)) * (bx - ox) + (z - out.at(-1)) * (bz - oz) <= 0) continue;
       out.push(x, z); ox = bx; oz = bz;
