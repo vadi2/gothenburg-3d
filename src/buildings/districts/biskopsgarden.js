@@ -63,7 +63,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   [-4300.6, -1931.8, tiled(WHITE, '#cf7748', { roof: 'gabled', court: 1 })],
   [-4248.5, -1489.1, tiled(WHITE, '#cf7748', { roof: 'gabled', to: EAST })],
   [-4272.4, -1988.6, high(CREAM, '#5b666f', { to: SOUTH })],
-  [-3850.4, -2594.3, slab(WHITE, SAGE, { tiles: 1, to: WEST })],
+  [-3839.5, -2593.5, slab(WHITE, SAGE, { tiles: 1, to: WEST })],
+  [-3859, -2633.7, low(WHITE, '#d5dadb', 'hipped')], // its hall
   // High slabs of seven to nine floors
   ...of(slab(CREAM, '#c17f84', { to: EAST }), [[-4066, -3074.2], [-4062, -2984.8]]),
   ...of(slab(CREAM, RUST, { to: EAST }), [[-4058.5, -2896.8], [-4086.2, -2806.4]]),
@@ -93,7 +94,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   lifted(-4274.8, -1660.2, WHITE, '#727b7c', [-0.99, 0.16], 3, 19, SOUTH), [-4305.5, -1622.9, tiled(WHITE, '#cf7748', { roof: 'gabled', to: WEST })],
   // Since 2015: white houses, rows and wings under pale or dark sheet
   ...of(modern(WHITE, '#565d61', { to: SOUTH }), [[-4089.1, -3182.1], [-4036.1, -3183], [-4033.5, -3153.7]]),
-  [-2748.3, -2723.7, modern(WHITE, '#d5dadb')],
+  [-2730.6, -2738, modern(WHITE, '#d5dadb')], [-2772.9, -2706.7, modern(WHITE, '#d5dadb', { plain: 1 })], // a school and its hall
   ...of(row, [[-4019.8, -1770.7], [-4019.7, -1742.8], [-4069, -1636.4], [-4005.1, -1584.8], [-4009.6, -1667.8], [-3987.6, -1637.3]]),
   ...of(slab(WHITE, '#6d7f8d', { fresh: 1, tiles: 1, to: SOUTH }), [[-4016.4, -14.8], [-3977.8, -22.8]]),
   [-4034.1, -1619.4, low(WHITE, '#53616c', 'hipped')],
@@ -115,11 +116,12 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   ...of(low(PEACH, '#c4714f', 'hipped', { tiles: 1 }), [[-2798.8, -2769.8], [-2709.7, -2786], [-4001, -3004]]),
   ...of(low(CREAM, '#b9694c', 'gabled'), [[-4378.1, -1388.2], [-4428.8, -990.3], [-4208, 604.6]]),
   ...of(low(WHITE, '#75682f'), [[-3001.5, -2930.3], [-3964.6, -2748.8], [-4079.9, -2425.9], [-4281.9, -1965]]),
-  ...of(low(WHITE, '#5f676a'), [[-4378.2, -2509.4], [-3326.1, -2692.3], [-2830.5, -2575], [-4398.5, -2864], [-3995.7, -283.1]]),
+  ...of(low(WHITE, '#5f676a'), [[-4378.2, -2509.4], [-3326.1, -2692.3], [-2829.4, -2572.3], [-4398.5, -2864], [-3995.7, -283.1]]),
   [-4376.8, -2920.2, low(WHITE, '#d9dcda')],
   ...of(low(['#d3cbb9'], '#8d9599'), [[-4465.6, -2158.6], [-4406.4, -2096.2], [-4462.4, -2096.1], [-4081.8, -178.2], [-4150.9, -147.3], [-4487, -1545.4], [-4282.6, -2983.8], [-4266.5, -1815.6], [-4341.7, -1073.2], [-4311.2, -1081.5]]),
   [-4317.7, -706.5, low(WHITE, '#e0e2df')],
   [-4451.4, -1875.6, low(WHITE, '#7d8a80', 'hipped')],
+  [-2837.7, -2586.2, low(WHITE, '#7d8a80')],
   [-2861.7, -2782.6, low(WHITE, '#a9cdb9', 'hipped')],
   ...of(low(['#c9b594'], '#8d9599', 'flat', { cap: COPPER }), [[-4475.4, -692.1], [-4459.3, -586.3], [-4428.4, -528], [-4418.2, -597.8]]),
   [-4209.6, -2193.7, low(WHITE, '#8fb59b')],

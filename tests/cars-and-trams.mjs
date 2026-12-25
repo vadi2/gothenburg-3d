@@ -1,6 +1,7 @@
 // Cars, vans and buses give way to trams: they stop before a tram on their way, and nobody drives through one. Watches the traffic for six minutes
 // of game time where streets and tracks share the ground or cross. Until 22 December 68 vehicles in six minutes had a tram around them.
 // Draws nothing. Build first (npm run build). Usage: node tests/cars-and-trams.mjs
+// run-all: 45 s
 import { cityPage } from './lib/city-page.mjs';
 
 const PLACES = [[0, 0], [-200, 160], [600, 800], [-650, 800]], SECONDS = 90;

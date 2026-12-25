@@ -8,9 +8,10 @@ import { fillHogsboDeck } from '../traffic/hogsbo-deck.js';
 import { fillKungstorget, onKungstorget } from '../traffic/kungstorget.js';
 import { fillQuay, onQuay, quayGround } from '../traffic/quay-row.js';
 import { fillSkanstorget, onSkanstorget } from '../traffic/skanstorget.js';
+import { KERBED } from '../core/road-width.js';
+import { nearKerb } from '../core/near-kerb.js';
 
 const NO_CARS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
 const BESIDE = 2.7, NEAR = 4;    // m from the carriageway to the bays: up to this they lie right at it, along streets with a pavement and along others
 const OUT = 1.6;                 // m: as far as a row moves back where the street of the game is wider than the real one
 const NOSE = 0.2; // m that a row moved off the street stays behind its edge: a long car sticks out of its bay a little
@@ -58,7 +59,7 @@ function* arrange(ctx, data, tracks) {
     const across = Math.abs(nx * lx + nz * lz), half = lined ? wide / 2 : (long * across + wide * Math.sqrt(Math.max(0, 1 - across * across))) / 2;
     const cx = (x0 + x1) / 20, cz = -(y0 + y1) / 20;
     if (onQuay(cx, cz) || onSkanstorget(cx, cz) || onKungstorget(cx, cz)) continue; // quay-row.js, skanstorget.js and kungstorget.js have them
-    const edge = (x, z) => { const r = ctx.nearestRoad(x, z, 14, drivable); return r ? { gap: r.dist - (r.seg.width || 4) / 2, seg: r.seg } : null; };
+    const edge = (x, z) => { const r = nearKerb(ctx, x, z, 14, drivable); return r ? { gap: r.dist - (r.seg.width || 4) / 2, seg: r.seg } : null; };
     const one = edge(cx - nx * half, cz - nz * half), two = edge(cx + nx * half, cz + nz * half);
     if (two && (!one || two.gap < one.gap)) { nx = -nx; nz = -nz; }
     // Bay by bay: many rows follow a bend.
@@ -156,7 +157,7 @@ function* fill(ctx, cars, pick, found) {
       const x = b.x - (lined ? 0 : lx * back * over), z = b.z - (lined ? 0 : lz * back * over);
       const nose = lined ? (nx * -lz + nz * lx > 0 ? 1 : -1) : random() < 0.72 ? back : -back; // along the street with the traffic, which keeps to the right
       const rot = Math.atan2(lx * nose, lz * nose) + (random() - 0.5) * 0.05, s = Math.sin(rot), c = Math.cos(rot), f = type.wheelbase / 2;
-      for (const u of [-0.45, -0.22, 0, 0.22, 0.45]) for (const w of [-0.35, 0, 0.35]) if (solid(x + s * type.length * u + c * type.width * w, z + c * type.length * u - s * type.width * w)) return;
+      for (const u of [-0.45, -0.3, -0.15, 0, 0.15, 0.3, 0.45]) for (const w of [-0.35, 0, 0.35]) if (solid(x + s * type.length * u + c * type.width * w, z + c * type.length * u - s * type.width * w)) return; // so close together that no thin stem stands between them
       if (ctx.nearestRoad(x, z, 1.8, paths)) return;
       // The corners stay out of walls, goods and streets; sometimes a bay was mapped twice, a little apart.
       const w = type.width / 2, l = type.length / 2, corner = (a, b) => [x + a * w * c + b * l * s, z - a * w * s + b * l * c];
