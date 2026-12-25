@@ -3,7 +3,7 @@
 // 2. Finely modelled houses far away are drawn in a coarse version (src/core/far-models.js): far cheaper, and hardly to be told apart.
 // 3. Walls close by are drawn as bare depth first (src/core/depth-first.js). That saves work, and must never show.
 // Build first (npm run build). Usage: node tests/houses-drawn.mjs [outDir] [--part=1/2]
-// --part=1/2 does 1 and 3, --part=2/2 does 2; run-all.mjs runs both. On GitHub's AMD processors the shaders of walls and landmarks are about 17 times slower
+// --part=1/2 does 1 and one half of the places of 3, --part=2/2 does 2 and the other half; run-all.mjs runs both. On GitHub's AMD processors the shaders of walls and landmarks are about 17 times slower
 // than on the Intel ones tried: a picture of the centre takes 10 s there, and up to a minute beside other tests. So draw no picture that nobody looks at.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { LEVELS, MATERIALS } from '../src/core/material-table.js';
@@ -159,9 +159,9 @@ if (part !== 1) {
 }
 
 // ---------- 3. Bare depth first, seen from the bike.
-if (part !== 2) {
+{
   await page.setViewportSize({ width: 480, height: 270 });
-  const first = await page.evaluate(() => {
+  const first = await page.evaluate((part) => {
     const { ctx, land, player } = window.__game, { renderer, scene, camera } = ctx, gl = renderer.getContext();
     const size = gl.drawingBufferWidth * gl.drawingBufferHeight * 4;
     const picture = () => {
@@ -174,12 +174,16 @@ if (part !== 2) {
     scene.traverse((o) => { if (o.userData.depthFirst && /^landmarks-(buildings|city)/.test(o.parent.name)) marks.push(o.geometry.boundingSphere.center.clone().applyMatrix4(o.matrixWorld)); });
     const some = marks.filter((_, i) => i % Math.ceil(marks.length / 12) === 0);
     const out = { places: 0, copies: 0, most: 0, different: [] };
-    for (const { x, z } of [{ x: -900, z: 900 }, { x: 900, z: 500 }, { x: 458, z: 746 }, ...some]) {
+    const places = [{ x: -900, z: 900 }, { x: 900, z: 500 }, { x: 458, z: 746 }, ...some].filter((_, i) => !part || i % 2 === part - 1);
+    for (const { x, z } of places) {
       land(x, z);
       player.spawn(player.position.x, player.position.z, Math.atan2(x - player.position.x, z - player.position.z)); // look at it
       for (let i = 0; i < 40; i++) ctx._update(0.05);
       const copies = scene.getObjectsByProperty('name', 'depth-first');
-      picture(); // cascades and mirrors may take a frame to follow
+      renderer.setScissorTest(true); // cascades and mirrors may take a frame to follow: one of a single pixel, as nobody looks at it
+      renderer.setScissor(0, 0, 1, 1);
+      renderer.render(scene, camera);
+      renderer.setScissorTest(false);
       const now = picture();
       for (const c of copies) c.visible = false;
       const plain = picture();
@@ -190,8 +194,8 @@ if (part !== 2) {
       for (const c of copies) c.visible = true;
     }
     return out;
-  });
-  check('there are walls to draw first wherever there are houses', first.copies === first.places, `${first.copies} of ${first.places} places`);
+  }, part);
+  check('there are walls to draw first wherever there are houses', first.places > 5 && first.copies === first.places, `${first.copies} of ${first.places} places`);
   check('only what is close by is drawn twice', first.most <= 40, `at most ${first.most} meshes`);
   check('the picture is exactly the same without it', !first.different.length, JSON.stringify(first.different));
 }
