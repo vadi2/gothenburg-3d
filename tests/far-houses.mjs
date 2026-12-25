@@ -14,6 +14,7 @@ const { inflate } = await import('../src/core/unpack.js');
 const { distSqToSegment, flatToXZArray, pointInRing } = await import('../src/core/geo.js');
 const { DECK, ROWS, WAYS, YARDS } = await import('../src/yards/far-yards-plan.js');
 const { GRAVEL, KVIBERG_ROWS } = await import('../src/yards/kviberg-yards.js');
+const backa = await import('../src/yards/backa-yards.js');
 const { turnedWings, wingsAt } = await import('../src/buildings/wings.js');
 const BRICK = (await Promise.all(['brick-estate', 'stabbetorget-south'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
 const { insetRing, orient } = await import('../src/buildings/shapes.js');
@@ -117,4 +118,14 @@ const over = bays.filter(({ x, z, ax, az }) => ENDS.some((d) => !paved(x + ax * 
 check(!over.length, `none of them more than 0.3 m over the edge of its asphalt${over.map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
 const inLane = bays.filter(({ x, z, ax, az }) => ENDS.some((d) => lanes.some(([x0, z0, x1, z1, half]) => distSqToSegment(x + ax * d, z + az * d, x0, z0, x1, z1) < (half - 0.5) ** 2)));
 check(lanes.length > 1000 && !inLane.length, `none of them more than half a metre in a street${inLane.map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
+// Backa's, north of Brunnsbo
+const northern = [...read('buildings').filter((b) => b.r[0][1] > 34000), ...houses].map((b) => flatToXZArray(b.r[0])), covered = (x, z) => northern.some((ring) => pointInRing(x, z, ring));
+const backaBays = baysOf(backa.BACKA_ROWS), wild = strays(backaBays, backa.BACKA_YARDS, covered);
+check(backaBays.length > 350 && !wild.length, `${backaBays.length} bays on Backa's car parks${wild}`);
+const loose = backa.BACKA_PLAY.filter(([, x, z]) => covered(x, z) || !backa.BACKA_COURTS.some(([, ring]) => pointInRing(x, z, ring.flat())));
+check(backa.BACKA_PLAY.length > 10 && !loose.length, `its ${backa.BACKA_PLAY.length} swings and climbing frames stand on their sand${loose.map((p) => ` ${p.slice(0, 3)}`)}`);
+const under = backa.BACKA_COURTS.filter(([, ring]) => sidesOf(ring).some(([[x, z], [u, v]]) => [0, 0.25, 0.5, 0.75].some((t) => covered(x + (u - x) * t, z + (v - z) * t))));
+check(!under.length, `no path or playground of the ${backa.BACKA_COURTS.length} runs into a house${under.map(([, [p]]) => ` ${p.map(Math.round)}`)}`);
+const decks = backa.BACKA_DECKS.filter(({ ring, rows }) => baysOf(rows).every(({ x, z, ax, az }) => ENDS.every((d) => pointInRing(x + ax * d, z + az * d, ring.flat()))));
+check(decks.length === 2, 'and every car on the two decks is within their edge');
 process.exit(bad ? 1 : 0);

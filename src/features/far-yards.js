@@ -2,11 +2,12 @@
 import { flatToXZArray, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
+import { BACKA_COURTS, BACKA_DECKS, BACKA_GRAVEL, BACKA_PLAY, BACKA_ROWS, BACKA_YARDS } from '../yards/backa-yards.js';
 import { HILLS_COURTS, HILLS_PLAY } from '../yards/brunnsbo-hills.js';
 import { ROW_WALLS } from '../yards/brunnsbo-rows.js';
 import { BEDS, BLOCKS as EAST_BLOCKS, COURTS as EAST_COURTS, DECK, PLAY, RINGS, ROWS, YARDS as EAST_YARDS } from '../yards/far-yards-plan.js';
 import { BLOCKS as SOUTH_BLOCKS, COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
-import { GRAVEL, KVIBERG_ROWS } from '../yards/kviberg-yards.js';
+import { GRAVEL as KVIBERG_GRAVEL, KVIBERG_ROWS } from '../yards/kviberg-yards.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { boardLook, grain } from '../core/board-look.js';
@@ -22,7 +23,7 @@ const STEP = 0.5;                // m: what a bike does not get over
 const THIN = 0.3;                // m: a post, which does not stop the camera
 const PIECES = 3, FLAT = 0.02;   // of a line of 5 m, where the ground bends by more than FLAT m: in one piece its middle sinks into the asphalt on a crest
 const CLEAR = 2.5;               // m beside a yard without a tree
-const YARDS = [...EAST_YARDS, ...SOUTH_YARDS], COURTS = [...EAST_COURTS, ...SOUTH_COURTS, ...HILLS_COURTS];
+const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...BACKA_YARDS], COURTS = [...EAST_COURTS, ...SOUTH_COURTS, ...HILLS_COURTS, ...BACKA_COURTS], GRAVEL = [...KVIBERG_GRAVEL, ...BACKA_GRAVEL];
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
 
 export default {
@@ -46,19 +47,21 @@ export default {
       await add(draw(ctx, boards, gravel));
       ctx.stats.farYards = YARDS.length;
     }, { standard: true });
-    let deck = null; // the ring of the hospital's, once its house has come
-    ctx.farHouses?.then(() => { deck = flatToXZArray(flat(DECK.ring)); }, () => {}); // eastern-estates.js says so
+    let decks = []; // the hospital's and Backa's, once the houses have come
+    ctx.farHouses?.then(() => { decks = [DECK, ...BACKA_DECKS]; }, () => {}); // eastern-estates.js says so
     ctx.parking?.push(function* (cars, pick, found) {
       while (ctx.outskirtsBuilding) yield 'wait';
       if (!ctx.terrain?.drawnAt) return; // the job above says so
       const ground = Object.create(ctx, { groundAt: { value: ctx.terrain.drawnAt } }), stats = { bays: 0, cars: 0 };
       const jobs = ROWS.map((row) => [ground, row, on]);
-      if (deck) {
-        const level = Math.min(...DECK.ring.map(([x, z]) => ctx.heightAt(x, z))) + DECK.high - PARAPET;
+      const onDeck = ({ ring, high, top, rows }) => {
+        const edge = top ?? Math.min(...ring.map(([x, z]) => ctx.heightAt(x, z))) + high, level = edge - PARAPET, xz = flatToXZArray(flat(ring));
         const roof = Object.create(ctx, { groundAt: { value: () => level - LIFT + 0.02 }, blockedAt: { value: () => false }, postAt: { value: null }, trees: { value: null } }); // the house under it is no obstacle
-        for (const row of DECK.rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, deck)]);
-      }
-      for (const row of [...SOUTH_ROWS, ...KVIBERG_ROWS]) jobs.push([ground, row, on]); // last, new ones at the very end: so all others keep their cars
+        for (const row of rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, xz)]);
+      };
+      if (decks.length) onDeck(decks[0]);
+      for (const row of [...SOUTH_ROWS, ...KVIBERG_ROWS, ...BACKA_ROWS]) jobs.push([ground, row, on]); // last, new ones at the very end: so all others keep their cars
+      decks.slice(1).forEach(onDeck);
       const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring)));
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
         const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), floor = (loose ? COURT : LIFT) - PARKED; // no lines are painted on gravel
@@ -138,7 +141,7 @@ function standing(ctx, material) {
     else if (lift === undefined && tall > STEP) ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark');
     return [new THREE.BoxGeometry(long, top - foot, wide).rotateY(a).translate(x, y + (foot + top) / 2, z), colour];
   });
-  const things = [...PLAY, ...HILLS_PLAY].map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: high(x, z) + COURT, rot, luck, paint }));
+  const things = [...PLAY, ...HILLS_PLAY, ...BACKA_PLAY].map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: high(x, z) + COURT, rot, luck, paint }));
   ctx.posts?.push({ kind: 'post', items: posts, parts: () => [[0, 0, 0, 0, THIN / 2]] });
   ctx.posts?.push({ kind: 'play', items: things, parts: ({ sort }) => SORTS[sort].bars });
   const pieces = [grain(THREE, model(THREE, parts), parts, () => 0), ...things.map((t) => build(THREE, t.sort, t.paint, t.luck).rotateY(t.rot).translate(t.x, t.y, t.z))];

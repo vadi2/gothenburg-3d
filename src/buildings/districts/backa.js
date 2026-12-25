@@ -2,8 +2,9 @@
 // steps between the blocks of Sagogången pipeline/blocks/sagogangen.py. What the houses are made of: the city museum's Moderna Göteborg, volume 3, and the city's papers on Backa Röd. Roofs: its aerial
 // photo of 2025. docs/reference/brunnsbo.md says what is measured and what is a guess.
 import { LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
+import { BACKA_DECKS } from '../../yards/backa-yards.js';
 import { settleVillas } from './brunnsbo-hills.js';
-import { boxMiddle, nameLooks, settleHouses } from './settle.js';
+import { boxMiddle, houseAt, nameLooks, settleHouses } from './settle.js';
 
 const WHITE = '#e6e4de', SHADE = '#cfd2d1', SHEET = '#465059';
 const NORTH = [0, 1], SOUTH = [0, -1], EAST = [1, 0], WEST = [-1, 0];
@@ -64,7 +65,7 @@ const { LOOKS: LISTED, named: HOUSES } = nameLooks('backa', [
   // the long low house east of Sagogången
   [654.6, -3706, NURSERY, 0, 0, '#7d6156'],
   // parking decks
-  [510.6, -3456.1, DECK], [356.9, -3843.5, DECK], [981.8, -3619.2, DECK],
+  [510.6, -3456.1, DECK], [356.9, -3843.5, DECK],
 ]);
 
 // Bällskär, 1973: two homes in each house, boards upright and light red, the ends of grey sand-lime brick, a wooden balcony over the garden, which red fences and a row of stores close.
@@ -101,6 +102,10 @@ export const PANELS = ROOFS.filter((r) => r[3]).map(([x, z, , solar]) => [x, z, 
 
 export function settle(buildings) {
   let placed = settleHouses(buildings, HOUSES, LOOKS);
+  for (const { ring, floor } of BACKA_DECKS) { // as high as in the base map: their cars stand on them
+    const middle = boxMiddle(ring.flatMap(([x, z]) => [x * 10, -z * 10])), deck = buildings.find((b) => b.c === 'parking' && houseAt([middle], b.r[0]));
+    if (deck) Object.assign(deck, { floor, exact: 1 });
+  }
   for (const b of buildings) {
     const [x, z] = boxMiddle(b.r[0]);
     if (!b.look && b.c === 'house' && x > ROWS[0] && x < ROWS[2] && z > ROWS[1] && z < ROWS[3]) { Object.assign(b, { look: 'backaRow', gables: 'V' }); placed++; continue; }
