@@ -15,6 +15,8 @@ that the first round had left out. Nearly all are villas too. **104 of these hav
 the one in the game, 14 nearly flat ones (felt or stonecrop), 8 hipped, the others with wings or a low pitch.
 Below 45 m², and the 57 smallest up to 69 m², nobody has looked: mostly garages and sheds.
 
+**Houses in two heights** were cut later (villa-parts-west.md); their rows were moved to the parts.
+
 **Four pairs of homes by the road to Älvsborgsbron** (about (-3695,-2510)) were one outline each, under one roof. In the photo each home stands a few metres back from the next,
 with a ridge of its own: `pipeline/blocks/farjenas_pairs.py` cuts them.
 
