@@ -8,8 +8,10 @@ import { PLAIN, WOOD } from '../styles.js';
 // [x, z] on a wall, in metres. Guesses: the walls towards the turning circle before the office of three wings, where the aerial photo of 2025 has the paths end.
 const DOORS = [[3155.6, 3293.4], [3156.6, 3316.7]];
 
-// Its door hangs 1.4 m above the ground: it gets steps.
-const STEPS = [[2173, 1941]];
+// Its door hung 1.4 m above the ground: now in the middle of the south wall, where the ground is level. A guess.
+const LEVEL = [2173, 1941, [2173.4, 1969.2]];
+// By the same survey: annexes under 60 m2, which house_floors.py passes over, beside houses that it raises.
+const ANNEXES = [[2652.5, 1797.3, 31.5], [2707.4, 2210.1, 63.5], [2792.3, 2201.7, 52.8]];
 
 export const LOOKS = {
   floorGarages: { style: PLAIN, walls: ['#7d3a30'], roof: 'flat', felt: '#5f6566', cap: '#4c5052', gates: [1, -0.14], noPlant: 1 }, // doors to the yard in the east, on the level of the survey's floor
@@ -17,7 +19,7 @@ export const LOOKS = {
 };
 const HOUSES = [[2727.8, 2544.8, 'floorGarages'], [3891.3, 3025.4, 'floorStable']];
 
-export const FLOORS = [...SKAR, ...KALLEBACK];
+export const FLOORS = [...SKAR, ...KALLEBACK, ...ANNEXES];
 
 export function settle(buildings) {
   const n = settleHouses(buildings, HOUSES, LOOKS); // the tables of the district dress the others
@@ -25,8 +27,8 @@ export function settle(buildings) {
   for (const b of buildings) {
     if (b.mh) continue;
     const floor = houseAt(FLOORS, b.r[0]);
-    if (floor) b.floor = floor[2];
-    if (floor || houseAt(STEPS, b.r[0])) b.dips = 1; // steps as high as the ground at the door needs
+    if (floor) { b.floor = floor[2]; b.dips = 1; } // dips: steps by the ground at the door
+    if (houseAt([LEVEL], b.r[0])) b.doors = LEVEL[2]; // too low for giveDoors
   }
   giveDoors(buildings, DOORS.flat());
   return n;

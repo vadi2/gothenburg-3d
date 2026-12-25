@@ -23,6 +23,7 @@ Source: the City of Gothenburg's aerial photo of 2025 (CC0) and its survey of wa
   the survey's). *Guess*: the gantries' 11 m, from the length of their shadows; how many tubes, their heights (6 to 7.6 m), the brown insulators. **Not done:** the outer fence with its gate, the lines that leave to the south-west, the switches.
 - **Asphalt off the photo of 2025** (`YARDS` in `pipeline/asphalt_yards.py`, T55): all round the long works hall (2475, 2826), the car parks and bays between it and the slabs, east of the slab at 2925, 2775, by the motorway (3005, 2840), between
   and behind the brick slabs (2960, 3050), and the golf course's machine yard (3500, 2720). **Not done:** the machines there.
-- **Ground floors off the city's survey** (T55; `pipeline/house_floors.py`, `districts/skar-floors.js`): 35 houses, sheds and garages in Skår south of z 1700 and in Kallebäck stood 0.5 to 1.7 m too low in the slope, *measured*.
+- **Ground floors off the city's survey** (T55; `pipeline/house_floors.py`, `districts/skar-floors.js`): 37 houses, sheds and garages in Skår south of z 1700 and in Kallebäck stood 0.5 to 1.7 m
+  too low in the slope, *measured*. The list also has Däckshuset (3023, 3048), a model of its own that takes its height from the ground at its door: it stands as before.
 - **Garages in the wood** (2728, 2545): flat dark roof, asphalt on both sides (*seen*). *Guess*: the walls, and that the doors are on the east side. In the game the ground on the west side lies 3 m below their floor; in the photo it looks level.
 - **Riding school** (3891, 3025): black roof and a red gable, a yard of pale dust (*seen*). *Guess*: its windows and the door.
