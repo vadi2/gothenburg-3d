@@ -2,7 +2,7 @@
 import { cladding, fieldsOf, onBand, onField, stairLine } from './clad.js';
 import { wallOpenings, passageHeight } from '../features/passages.js';
 import {
-  TILE, STONE, LAMELLA, INDUSTRY, WOOD, LANDSHOVDING, ROOF_FLAT, CHURCH, MODERN, FRESH, ROOF_METAL, ROOF_TILE, PLAIN, FLOOR, BAY, F_BRICK,
+  TILE, STONE, LAMELLA, INDUSTRY, WOOD, LANDSHOVDING, ROOF_FLAT, CHURCH, MODERN, FRESH, ROOF_METAL, ROOF_TILE, PLAIN, FLOOR, BAY, baysOf, F_BRICK,
   TIGHT, TIGHT_BAY, SOBER, WALL, F_RAISED, GARAGE_DOORS, SHED_DOOR, DOOR_SHIFT, ENTRANCES, ROOF_GLASS, DORMER, DORMER_FRONT,
 } from './styles.js';
 import {
@@ -304,7 +304,7 @@ export const extruder = {
           const L = Math.hypot(dx, dy);
           if (L < 0.01) continue;
           t.setNormal(dy / L, 0, dx / L);
-          const bays = bay ? Math.floor(L / bay + 0.25) : 0;
+          const bays = bay ? baysOf(L, bay) : 0;
           // Gateways: the wall starts above the opening where a street goes through (see passages.js).
           let gates = runs?.length ? wallOpenings(runs, ax, -ay, ax + dx, -ay - dy) : NO_GATES;
           for (const o of gates) o.push(Math.max(bottom, Math.min(gateTop, Math.min(...[o[0], o[1]].map((s) => ctx.heightAt(ax + dx * s, -ay - dy * s))) + passageHeight(o[2], h) - 0.15)));
@@ -354,7 +354,7 @@ export const extruder = {
           if ((door || lowDoors.length) && !ri && !wells) sunny.doors[i] = door || lowDoors[0] + 1;
           const blind = !ri && (look?.blind || isEnd(r, i, L)); // the windowless end of a slab
           const plain = blind && b.doors; // a door in it stands in a wall of one floor, so that no window comes over it
-          const wall = { ax, ay, dx, dy, L, bays: plain ? Math.floor(L / BAY[LAMELLA] + 0.25) : bays, reach: office && !blind ? (span - 1) / 2 : 0, base, eaves, fh: eaves / floors, floors: plain ? 1 : floors, heightAt: ctx.heightAt, clear: (at) => clearIn(r)(i, at, plain ? Math.floor(L / BAY[LAMELLA] + 0.25) : bays),
+          const wall = { ax, ay, dx, dy, L, bays: plain ? baysOf(L, BAY[LAMELLA]) : bays, reach: office && !blind ? (span - 1) / 2 : 0, base, eaves, fh: eaves / floors, floors: plain ? 1 : floors, heightAt: ctx.heightAt, clear: (at) => clearIn(r)(i, at, plain ? baysOf(L, BAY[LAMELLA]) : bays),
             exact: !gates.length && style !== STONE && style !== LANDSHOVDING && style !== WOOD && !look?.row && !look?.dress && !look?.stairwell && !look?.art }; // shops (houseOf in shops/house.js) and those fronts are fitted to even bays
           const mapped = b.doors && wall.bays && !fire ? doorsOnWall(b.doors, wall).filter((o) => !gates.some((q) => o.s1 > q[0] && o.s0 < q[1])) : NO_GATES;
           const { place, bay: inBays } = mapped.length ? bayWarp(mapped) : EVEN;
@@ -651,7 +651,7 @@ export const extruder = {
         if (sides.length) col.set(look?.rail ?? BALCONY[Math.floor(j3 * BALCONY.length)]); // else it stays the colour of the wall, which the eaves and the attic need
         for (const i of sides) {
           const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), door = sunny.doors[i];
-          const dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L, bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays, only = own?.at?.map((p) => Math.floor(p * bays)) ?? (own?.pairs ? pairBays(L, bays, own.pairs) : null);
+          const dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L, bays = baysOf(L, BAY[LAMELLA]), bw = L / bays, only = own?.at?.map((p) => Math.floor(p * bays)) ?? (own?.pairs ? pairBays(L, bays, own.pairs) : null);
           const stairs = look?.wells?.bare ? wellBays(L, bays, look.wells.every) : null;
           for (let b = own?.from ?? 1; b < (own ? Math.max(2, own.from === 0 ? bays : bays - 1) : bays - 1); b += every) {
             if (door && (b - door + 1) % ENTRANCES === 0) continue; // a stairwell
@@ -1180,7 +1180,7 @@ export const extruder = {
         cap.copy(roofCol).multiplyScalar(0.8); if (look?.cheeks) col.set(look.cheeks); else col.copy(roofCol);
         for (let i = 0; i < n; i += 2) {
           const k = (i + 2) % n, L = Math.hypot(r[k] - r[i], r[k + 1] - r[i + 1]), dx = (r[k] - r[i]) / L, dy = (r[k + 1] - r[i + 1]) / L;
-          const bays = own ? Math.round(L / own) : Math.floor(L / BAY[STONE] + 0.25);
+          const bays = own ? Math.round(L / own) : baysOf(L, BAY[STONE]);
           if (bays < 3 || next?.[i]) continue; // none against the wall of the house next door
           const slope = slopeOf(i, k);
           if (!(slope > 0)) continue;

@@ -5,7 +5,7 @@ import { Grid } from '../core/spatial.js';
 import { isMeasured } from '../buildings/classify.js';
 import { LOOKS } from '../buildings/suburbs.js';
 import { canopyOver, shopWall } from '../buildings/districts/shopfront.js';
-import { WALL } from '../buildings/styles.js';
+import { WALL, baysOf } from '../buildings/styles.js';
 import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, HUNG, KNOWN } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
@@ -726,7 +726,7 @@ function evenly(from, to, gap = 0.3) {
 }
 /** The same, each in front of whole bays of windows, `gap` metres apart, so that none cuts a window in two. Null where that leaves no room for one. */
 function wholeBays(from, to, len, bay, gap) {
-  const bays = bay && Math.floor(len / bay + 0.25);
+  const bays = bay && baysOf(len, bay);
   if (!bays) return null;
   const bw = len / bays, last = Math.floor(to / bw + 0.01), most = Math.floor((WIDEST + gap) / bw), least = Math.ceil((NARROWEST + gap) / bw);
   if (least > most) return null;

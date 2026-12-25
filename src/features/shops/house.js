@@ -6,7 +6,7 @@ import { doorBay } from '../../buildings/openings.js';
 import { inside, orient, outsideCorner, signedArea, toSegment } from '../../buildings/shapes.js';
 import { LOOKS } from '../../buildings/suburbs.js';
 import { AVENYN, AVENYN_WIDTH, footAt, SEEN } from '../../buildings/colours.js';
-import { BAY, LAMELLA, LANDSHOVDING, MODERN, STONE, TIGHT_BAY, WOOD } from '../../buildings/styles.js';
+import { BAY, baysOf, LAMELLA, LANDSHOVDING, MODERN, STONE, TIGHT_BAY, WOOD } from '../../buildings/styles.js';
 import { SIGN_ASPECT, STRIPES } from './atlas.js';
 import { letterGlass } from './lettering.js';
 
@@ -75,7 +75,7 @@ function stacksOf(b) {
   for (const [own, sides] of rows) {
     const every = own?.every ?? (j < 0.5 ? 3 : 4), from = own?.from ?? 1;
     for (const i of sides) {
-      const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), bays = Math.floor(L / BAY[LAMELLA] + 0.25), bw = L / bays;
+      const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], L = Math.hypot(dx, dy), bays = baysOf(L, BAY[LAMELLA]), bw = L / bays;
       const only = own?.at?.map((p) => Math.floor(p * bays)) ?? (own?.pairs && pairBays(L, bays, own.pairs)), end = Math.max(2, from ? bays - 1 : bays);
       for (let q = from; q < end; q += every) if (!only || only.includes(q)) out.push([r[i] + dx * (q + 0.5) / bays, -r[i + 1] - dy * (q + 0.5) / bays, (own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46)) + 0.1 + spare]);
     }
@@ -102,7 +102,7 @@ export function houseOf(ctx, b) {
   return {
     base, stone: style === STONE, arched, wood: style === WOOD,
     wall(ax, az, bx, bz) {
-      const L = Math.hypot(bx - ax, bz - az), bays = Math.floor(L / BAY[style] + 0.25);
+      const L = Math.hypot(bx - ax, bz - az), bays = baysOf(L, BAY[style]);
       if (!bays) return null;
       const soil = (b) => { const m = ((ccw ? b : bays - 1 - b) + 0.5) / bays; return ctx.heightAt(ax + (bx - ax) * m, az + (bz - az) * m) - base; };
       const d = doorBay(bays, soil, (j * 131 + L * 0.37) % 1);
