@@ -3,6 +3,7 @@
 // and three northern ones up to half a metre back, clear of its street lamps; the look and the heights are off street photos: docs/reference/toltorp.md. Red
 // and grey: upright boards, every second one in front of its neighbours, between posts of rough concrete on a foot of concrete. Green, white and pale:
 // wooden posts. All follow the slope bay by bay.
+import { ROW_BOARDS } from '../yards/harlanda-rows.js';
 import { BARE, COVERED, PAINTED, boardLook } from '../core/board-look.js';
 
 // Kind, height in metres, and the line: x, z, x, z, ...
@@ -36,6 +37,7 @@ const FENCES = [
   ['pale', 1.9, [1825.8, 828, 1822.7, 832.3]],
   ['pale', 1.9, [1813.3, 846.2, 1808.9, 852.6]],
   ['pale', 1.9, [1802.3, 862.5, 1798.8, 868.2]],
+  ...ROW_BOARDS, // between the gardens of Härlanda's long rows
 ];
 
 const KINDS = { // boards: their colours; cap: the lath on top; post: its colour; wood: posts of wood, not concrete; half: m, half a post's width; foot: m, height of the concrete foot; proud: m the posts rise above the boards; bay: m between posts

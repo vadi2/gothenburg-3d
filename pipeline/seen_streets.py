@@ -57,7 +57,7 @@ SEEN = [
     {"ends": [(-449.1, 2183.6), (-458.7, 2197.0)], "drop": True},
     # the lane beside the office at Mölndalsån passes south of its wall, not through it
     {"ends": [(1732.9, 1939.2), (1735.4, 2090.2)], "split": (1781.2, 2073.1)},
-    {"ends": [(1781.2, 2073.1), (1735.4, 2090.2)], "cut": True, "line": [(1755.2, 2097.7), (1746.0, 2097.0), (1735.4, 2090.2)]},
+    {"ends": [(1781.2, 2073.1), (1735.4, 2090.2)], "cut": True, "line": [(1755.2, 2097.7), (1748.0, 2094.0), (1741.0, 2091.4), (1735.4, 2090.2)], "w": 35},
     # the building site of Sahlgrenska Life: the hospital's old roads are gone, the plot is crushed stone (sahlgrenska_life.py)
     {"ends": [(-481.5, 2740.3), (-501.5, 2625.3)], "split": (-521.5, 2700.4)},
     {"ends": [(-521.5, 2700.4), (-501.5, 2625.3)], "drop": True},
@@ -81,10 +81,15 @@ def fix(segs):
     for seen in SEEN:
         a, b = (dm(p) for p in seen["ends"])
         line = [dm(p) for p in seen.get("line", [])]
+        if seen.get("cut"):  # both its ends stay on what they meet, also if that lies a little differently after a fresh build
+            for i in (0, -1):
+                q = min((p for s in roads for p in points(s)), key=lambda p: math.dist(p, line[i]))
+                line[i] = q if math.dist(q, line[i]) <= 10 else line[i]
         if line and any(points(s) == line for s in roads):
             continue
         at = dm(seen["split"]) if "split" in seen else None
-        off = lambda s: max(math.dist(points(s)[0], a), math.dist(points(s)[-1], b)) if at is None or at in points(s) else math.inf
+        inner = lambda s: min((math.dist(p, at), k) for k, p in enumerate(points(s)[1:-1], 1)) if len(s["p"]) > 4 else (math.inf, 0)
+        off = lambda s: max(math.dist(points(s)[0], a), math.dist(points(s)[-1], b)) if at is None or inner(s)[0] <= NEAR * 10 else math.inf
         s = min(roads, key=off)
         if off(s) > NEAR * 10:
             if not seen.keys() & {"split", "drop"}:  # these two are done then
@@ -96,7 +101,7 @@ def fix(segs):
             changed += 1
             continue
         if at:
-            k = points(s).index(at)
+            k = inner(s)[1]
             rest = {**s, "p": s["p"][2 * k:]}
             s["p"] = s["p"][:2 * k + 2]
             roads.append(rest)
