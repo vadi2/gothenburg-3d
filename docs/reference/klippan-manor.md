@@ -1,6 +1,6 @@
 # Klippan: the old manor house, the empty yard and the newest houses
 
-For T23 (the manor), T42 (the yard's ground, a) and T39 (what is left of the newest houses). Source: [klippan-report] and [klippan-plan] in [photos.md](photos.md), a heritage report of November 2022 with photos in late summer and one in winter.
+For T23 (the manor), T42 (the yard's ground, a) and T39 (what is left of the newest houses). Sources in [photos.md](photos.md): [klippan-report], a heritage report of November 2022 with photos in late summer and one in winter, and [klippan-plan].
 Compared at 13:00 in Standard on 2b625d4b3; not in Cinematic. The brewery, the sugar works and Sjömagasinet are in [klippan.md](klippan.md). (a) = assumed, (w) = written. Colours are read off small pictures.
 
 | Place x,z | Real | In the game |
@@ -10,7 +10,7 @@ Compared at 13:00 in Standard on 2b625d4b3; not in Cinematic. The brewery, the s
 | **The yard to the south-west**, about -3400,1930 | Empty since the last buildings went in 2020 (w). **Gravel and worn asphalt in two colours**, grey `#8f8e8e` and pink-brown `#ab9991`, weeds in every joint, low concrete kerbs across it, tall yellow grass `#6e6241` and bushes at the edges; along the lane a **galvanised tube railing** | A smooth lawn with flowers |
 | The brick tower, -3460,1880 (a) | On the long side two deep columns of glazed balconies, on the gable open dark balconies and one deep glazed column; roof windows and a glass box on top | Shape and brick right, fewer balconies |
 
-The low brick house with an orange roof between them is right.
+The low brick house with an orange roof between the office and the lawn flats is right.
 
 **Order by effect:** the manor (it stands free by the cycle path and Oscarsleden); the yard's ground and its railing.
 

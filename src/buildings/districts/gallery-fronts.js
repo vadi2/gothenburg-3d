@@ -78,8 +78,10 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
       for (let f = 1; f < floors; f++) {
         const y = f * fh;
         if (over(a, b) > y - 0.3) continue; // it would lie in the slope
-        if (p.doors !== 0) paint('#6b4d3a');
-        for (let i = Math.ceil(a / bw + 0.3); p.doors !== 0 && i * bw < b - 0.5; i += 2) flat(i * bw - 0.45, i * bw + 0.45, y + 0.02, y + 2.1, 0.03); // between two of the shader's windows
+        if (p.doors !== 0) {
+          paint('#6b4d3a');
+          for (let i = Math.ceil(a / bw + 0.3); i * bw < b - 0.5; i += 2) flat(i * bw - 0.45, i * bw + 0.45, y + 0.02, y + 2.1, 0.03); // between two of the shader's windows
+        }
         tray(a, b, y, DEEP, p.gallery);
       }
       if (p.post) { paint(p.post, 0); for (let i = 0; i <= n; i++) { const u = Math.min(b - 0.1, Math.max(a + 0.1, a + i * step)); post(u, under(u, u), eaves, DEEP + 0.1); } }
@@ -108,10 +110,17 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
       paint(SLAB); level(a, b, eaves - 0.25, LOGGIA, -1); level(a, b, eaves - 0.05, LOGGIA, 1); flat(a, b, eaves - 0.25, eaves - 0.05, LOGGIA);
       paint(white, 0); for (let i = 0; i <= n; i++) post(a + i * w, (free(a, b, low) ? low : 1) * fh, eaves - 0.05, LOGGIA + 0.03);
     },
-    bare(p, a, b) { cover(a, b, 0, eaves, p.bare === 2 ? boards : p.smooth ? (...at) => brick(...at, LAMELLA, eaves + 3) : brick); if (p.line) lines(a, b, p.line); },
+    bare(p, a, b) {
+      let skin = brick;
+      if (p.bare === 2) skin = boards;
+      else if (p.smooth) skin = (...at) => brick(...at, LAMELLA, eaves + 3);
+      cover(a, b, 0, eaves, skin);
+      if (p.line) lines(a, b, p.line);
+    },
     panes(p, a, b) {
       for (const [m, y, w, h, out = 0] of p.panes) {
         const l = a + m * (b - a) - w / 2, r = l + w;
+        if (!free(l, r, Math.floor(y / fh)) || over(l, r) > y - 0.1) continue; // a door is there, or the slope
         if (out) { paint(p.frame); side(l - 0.08, y - 0.1, y + h + 0.1, out, -1); side(r + 0.08, y - 0.1, y + h + 0.1, out, 1); level(l - 0.08, r + 0.08, y + h + 0.1, out, 1); level(l - 0.08, r + 0.08, y - 0.1, out, -1); flat(l - 0.08, r + 0.08, y - 0.1, y + h + 0.1, out); }
         off = out; windows(l, r, y, y + h, p.frame, y); off = 0;
       }

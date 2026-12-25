@@ -4,8 +4,10 @@
 import { LAMELLA, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const all = { from: 0, upto: 1 }, GREY = '#70767a', FRAME = '#8d9496';
-const STREET = [-0.56, 0.83], YARD = [0.56, -0.83]; // the way the long sides of the brown row by the lane look, [east, north]
+const all = { from: 0, upto: 1 }, GREY = '#70767a';
+const YARD = [0.56, -0.83]; // the way the brown rows' long sides to the yard look, [east, north]
+const BIG = { style: LAMELLA, walls: ['#a26a4a'], roof: 'flat', felt: '#727a80', cap: '#3f4447', stack: 0, foot: [3.1, '#8f9294'] };
+const LONG = { bands: 1, every: 3.2, gap: 0.5, frame: '#d9dad6', gallery: '#7f8788', doors: 0 };
 
 /** The windows of a nearly closed gable of 13 m: one wide and two slits on each floor, two slits in the attic. */
 const gable = { ...all, bare: 1, smooth: 1, frame: '#77797a', panes: [...[1, 4.1, 7.1].flatMap((y) => [[0.43, y, 1.7, 1.2], [0.64, y, 0.5, 1.2], [0.78, y, 0.5, 1.2]]), [0.5, 10, 0.55, 1.1], [0.6, 12, 0.5, 1]] };
@@ -18,12 +20,12 @@ const row = (sheet, yard) => ({
 export const LOOKS = {
   klippanRow: row('#9ca5a9', YARD),
   klippanRowWest: row('#8b989f', [0.91, 0.41]),
-  klippanCube: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#e6e6e2'], roof: 'flat', felt: '#e4e4e2', cap: '#9a9e9f', noPlant: 1, stack: 0, dress: { fronts: [{ to: [-0.76, 0.65], parts: [{ ...all, boxes: '#8d9293', every: 5.5 }] }] } },
-  klippanTerrace: { style: WOOD, fresh: 1, plain: 1, walls: ['#303234'], brick: 1, roof: 'gabled', pitch: 0.3, sheet: '#76868f', cap: '#4c5357', soffit: '#4c5357', lights: 0, dress: { fronts: [{ parts: [{ ...all, bands: 2, every: 3.9, gap: 0.95, frame: '#5a5e60' }] }] } },
-  klippanShed: { style: WOOD, fresh: 1, plain: 1, walls: ['#26282a'], brick: 1, roof: 'flat', felt: '#d5dadb', cap: '#d9dcdc', noPlant: 1, stack: 0, blind: 1, gable: '#26282a' },
+  klippanCube: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#e6e6e2'], roof: 'flat', felt: '#e4e4e2', cap: '#9a9e9f', noPlant: 1, dress: { fronts: [{ to: [-0.76, 0.65], parts: [{ ...all, boxes: '#8d9293', every: 5.5 }] }] } },
+  klippanTerrace: { style: WOOD, fresh: 1, walls: ['#303234'], brick: 1, roof: 'gabled', pitch: 0.3, sheet: '#76868f', cap: '#4c5357', soffit: '#4c5357', lights: 0, dress: { fronts: [{ parts: [{ ...all, bands: 2, every: 3.9, gap: 0.95, frame: '#5a5e60' }] }] } },
+  klippanShed: { style: WOOD, fresh: 1, walls: ['#26282a'], brick: 1, roof: 'flat', felt: '#d5dadb', cap: '#d9dcdc', noPlant: 1, blind: 1, gable: '#26282a' },
   // Boards of oiled wood. To the empty yard high wide windows and one tall door, up in the gable a bay of glass, four dark boxes along the ridge.
   klippanOffice: {
-    style: WOOD, fresh: 1, plain: 1, walls: ['#6c5030'], brick: 1, roof: 'gabled', pitch: 0.42, eaves: 0.15, soffit: '#5a6468', sheet: '#7b8a92', cap: '#5a6468', lights: 0,
+    style: WOOD, fresh: 1, walls: ['#6c5030'], brick: 1, roof: 'gabled', pitch: 0.42, eaves: 0.15, soffit: '#5a6468', sheet: '#7b8a92', cap: '#5a6468', lights: 0,
     chimneys: [{ at: [0.14, 0.38, 0.62, 0.86], off: 0.18, size: [1.25, 0.8], up: 1, col: '#4a5356' }],
     dress: { fronts: [
       { to: [0.53, -0.85], parts: [{ ...all, bare: 2, frame: '#59666a', panes: [[0.62, 5, 1.5, 2.5, 0.4], [0.06, 3.9, 0.55, 1]] }] },
@@ -38,18 +40,18 @@ export const LOOKS = {
     boxes: [{ col: '#5f6a68', sill: 0.5, at: [0.2, 0.36, 0.6, 0.76], wide: 3, to: [-0.66, -0.76] }, { col: '#c3cbce', sill: 1.4, at: [0.1, 0.42, 0.58, 0.9], wide: 2, to: [0.66, 0.76] }],
     dress: { fronts: [
       { to: [-0.66, -0.76], parts: [
-        { from: 0, upto: 0.37, bands: 1, every: 3.2, gap: 0.5, frame: '#d9dad6', gallery: '#7f8788', doors: 0 }, { from: 0.37, upto: 0.43, bands: '#87938f', every: 2.1, gap: 0.2, frame: '#a9b2b0' },
-        { from: 0.43, upto: 0.93, bands: 1, every: 3.2, gap: 0.5, frame: '#d9dad6', gallery: '#7f8788', doors: 0 }, { from: 0.93, upto: 1, bands: '#87938f', every: 2.4, gap: 0.2, frame: '#a9b2b0' },
+        { from: 0, upto: 0.37, ...LONG }, { from: 0.37, upto: 0.43, bands: '#87938f', every: 2.1, gap: 0.2, frame: '#a9b2b0' },
+        { from: 0.43, upto: 0.93, ...LONG }, { from: 0.93, upto: 1, bands: '#87938f', every: 2.4, gap: 0.2, frame: '#a9b2b0' },
       ] },
       { max: 14, parts: [{ ...all, bare: 1, smooth: 1, frame: '#8b9294', panes: [[0.5, 9.6, 1, 1.2], ...[1.5, 4.3, 7.1].map((y) => [0.48, y, 0.45, 0.55])] }] },
     ] },
   },
   // Orange plaster over a grey ground floor, a white field in the front to the yard, dark balconies; between them a hall under a ridge of glass.
   klippanBig: {
-    style: LAMELLA, walls: ['#a26a4a'], roof: 'flat', felt: '#727a80', cap: '#3f4447', noPlant: 1, stack: 0, foot: [3.1, '#8f9294'], fields: { col: '#dcdedd', at: [[0.31, 0.86]], to: [0.86, 0.5] },
+    ...BIG, noPlant: 1, fields: { col: '#dcdedd', at: [[0.31, 0.86]], to: [0.86, 0.5] },
     balcony: { cols: ['#51575c'], every: 4, min: 20 }, pyramid: { at: [-3478.5, 1942.5], half: [8.5, 5.5], rise: 2.2, way: [0.506, -0.862] },
   },
-  klippanBigTop: { style: LAMELLA, walls: ['#a26a4a'], roof: 'flat', felt: '#727a80', cap: '#3f4447', stack: 0, foot: [3.1, '#8f9294'], overlook: 1, balcony: { cols: ['#51575c'], every: 4, min: 10 } },
+  klippanBigTop: { ...BIG, overlook: 1, balcony: [[-0.506, 0.862], [0.862, 0.506]].map((to) => ({ cols: ['#51575c'], every: 4, min: 10, to, both: 1 })) },
 };
 
 const HOUSES = [
