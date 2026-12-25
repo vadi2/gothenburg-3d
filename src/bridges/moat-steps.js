@@ -83,8 +83,10 @@ export function drawCorner(structure, ground, water, foot) {
   const spot = ([a, b], i) => [a[0] + (b[0] - a[0]) * i / pieces, a[1] + (b[1] - a[1]) * i / pieces];
   const on = (c) => ground(...off(c, back, beyond(c) > -0.5 ? LEDGE : 0.2)) + SLABS; // the ground is cut open up to their back edge
   const line = (i) => rows.map((row) => { const c = spot(row, i); return [c, on(c)]; });
+  const low = ([c, y], by) => [c, y - by];
+  for (const [, a, b] of [line(0), line(pieces)]) quad('granite', low(a, 0.3), low(b, 0.3), b, a); // their short ends
   for (let i = 0; i < pieces; i++) {
-    const [a, b] = [line(i), line(i + 1)], low = ([c, y], by) => [c, y - by];
+    const [a, b] = [line(i), line(i + 1)];
     quad('granite', [a[0][0], floor], [b[0][0], floor], b[0], a[0]);
     quad('granite', a[0], b[0], b[1], a[1]);
     quad('granite', a[1], b[1], b[2], a[2]);
