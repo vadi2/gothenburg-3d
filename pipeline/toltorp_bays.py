@@ -15,7 +15,7 @@ ROWS = [
     (1617.2, 3422.4, 1648.4, 3436.2, 14, 6), (1582, 3421.2, 1589.3, 3424.5, 4, 2), (1632, 3443.7, 1644, 3448.9, 6, 2),  # below the pre-school
     (1652.5, 3466.5, 1652.2, 3476.8, 5, 3), (1649.8, 3453.3, 1648.9, 3456.2, 2, 2),  # beside the last slab
     (1021.5, 4086.5, 1036, 4100.5, 9, 4), (1042.5, 4106, 1059.5, 4121.5, 10, 4),  # car park of the brick school
-    (1824.9, 3995.3, 1829, 4009.8, 7, 1), (1839.8, 3980.9, 1852, 3993.1, 8, 1),  # car park of the football ground: the rows that the map's aisles do not give
+    (1825.6, 3997.7, 1829, 4009.8, 6, 1), (1839.8, 3980.9, 1852, 3993.1, 8, 1),  # car park of the football ground: the rows that the map's aisles do not give; the painted first bay of the double row lies in the game's row north of it
 ]
 
 if __name__ == "__main__":
