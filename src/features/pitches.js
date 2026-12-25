@@ -1,6 +1,8 @@
 // Sports pitches: turf, asphalt, clay or sand with the lines of the game that is played there, and goals, baskets and nets.
 // Where, which sport and what surface comes from the map (pipeline/pitches.py); the sizes from the rules of each game.
 // Everything is laid once, a little per frame. The lines are worked out in the shader, so they stay sharp close up and thin out far off.
+import { HOGSBO_PLACES } from '../yards/hogsbo-play.js';
+import { SPORTS_GROUND } from '../yards/sports-ground.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { drape } from '../core/drape.js';
 import { flatToXZArray, pointInRing, triangulateRings } from '../core/geo.js';
@@ -49,6 +51,7 @@ const SURFACES = {
   dust: ['#8a7f70', SOIL, '#ffffff', 0], // the ponies' ring in Slottsskogen
   mist: ['#8f99a3', ASPHALT, '#ffffff', 0], mustard: ['#b3913f', ASPHALT, '#ffffff', 0], palestone: ['#b3aea2', ASPHALT, '#ffffff', 0], cream: ['#c4b596', ASPHALT, '#ffffff', 0], // the entrance park, Slottsskogen: yards/entrance-ground.js, slottsskogen-ground.js
   putting: ['#7d8f50', LAWN, '#ffffff', 0], teeing: ['#6c8043', LAWN, '#ffffff', 0], fairway: ['#647a3e', LAWN, '#ffffff', 0], // the golf course: pipeline/golf_grounds.py
+  hogsbogravel: ['#75736f', GRAVEL, '#d6d2c8', 0],
   turf: ['#5c7040', LAWN, '#e4e6de', 0.9], grass: ['#667a3c', LAWN, '#dfe2d8', 0.75], asphalt: ['#6a6a68', ASPHALT, '#d6d5cd', 0.75], concrete: ['#8f8d86', ASPHALT, '#e0dfd8', 0.7],
   mint: ['#577a56', ASPHALT, '#ffffff', 0],
   green: ['#3f7252', ASPHALT, '#ffffff', 0], white: ['#d2d1ca', ASPHALT, '#ffffff', 0], // rubber and paint: yards/brunnsbo-play.js
@@ -63,7 +66,7 @@ const SURFACES = {
 const USUAL = { football: 'grass', basketball: 'asphalt', tennis: 'clay', beach: 'sand', hockey: 'turf', multi: 'asphalt', boules: 'gravel', skate: 'concrete', athletics: 'gravel', padel: 'turf' };
 const TORPA_COURT = [[4435.3, -1750.6], [4442.8, -1746.9], [4433.4, -1732.8], [4427.4, -1736.9]]; // the ball court between the long houses of Östra Torpa (pipeline/torpa_play.py)
 // Ground that the map does not have as what it is, seen on photos. World metres. First the gravel between Valhalla IP and Ullevi (docs/reference/valhalla.md).
-const BESIDE = [...HOGSBO_GROUND, ['redgravel', [[4273.5, -309], [4302, -323], [4307, -320], [4316, -308], [4323, -287], [4329, -273], [4333.5, -261], [4327, -257], [4315, -257], [4301, -244], [4296, -251], [4293, -268], [4287, -288], [4280, -303]]], // a pitch without lines, in the woods beyond the eastern edge
+const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['redgravel', [[4273.5, -309], [4302, -323], [4307, -320], [4316, -308], [4323, -287], [4329, -273], [4333.5, -261], [4327, -257], [4315, -257], [4301, -244], [4296, -251], [4293, -268], [4287, -288], [4280, -303]]], // a pitch without lines, in the woods beyond the eastern edge
   ['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], [1360, 583], [1352, 540]]],
   ['mustard', [[725.7, 957.1], [731.9, 955.8], [735.3, 959.4], [731.7, 963.6], [726.6, 961.9]]], // a small yellow place between low walls north of Götaplatsen: photo of 2025
   ...KARRALUND_GROUND, ...ENTRANCE_GROUND, ...SLOTTSSKOGEN_GROUND,
@@ -149,7 +152,7 @@ function finder(pitches) {
     const a = (-turn * Math.PI) / 180, wide = radius + (lanes ? lanes * LANE : GRAVEL_TRACK), r = straight + wide;
     grid.insert({ x, z, hl: straight, hw: 0, wide, c: Math.cos(a), s: Math.sin(a) }, x - r, z - r, x + r, z + r);
   }
-  for (const ring of [...KEPT, ...BARE]) { const xs = ring.filter((_, i) => i % 2 === 0), zs = ring.filter((_, i) => i % 2); grid.insert({ ring }, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); }
+  for (const ring of [...KEPT, ...BARE, ...HOGSBO_PLACES.map((place) => place.flat())]) { const xs = ring.filter((_, i) => i % 2 === 0), zs = ring.filter((_, i) => i % 2); grid.insert({ ring }, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); }
   return (px, pz) => grid.at(px, pz).some(({ ring, x, z, hl, hw, wide, c, s }) => {
     if (ring) return pointInRing(px, pz, ring);
     const dx = px - x, dz = pz - z, u = Math.abs(dx * c - dz * s) - hl, v = Math.abs(dx * s + dz * c) - hw;
@@ -198,7 +201,7 @@ function* lay(ctx, pitches, material, group, bare) {
     // rot: which way the front of a thing (+z) looks.
     const put = (kind, s, t, dx, dz) => {
       const px = x + ux * s - uz * t, pz = z + uz * s + ux * t, rot = Math.atan2(ux * dx - uz * dz, uz * dx + ux * dz);
-      if (!ctx.blockedAt(px, pz)) things[kind].push({ x: px, z: pz, y: ctx.heightAt(px, pz), rot });
+      if (!ctx.blockedAt(px, pz)) things[kind].push({ x: px, z: pz, y: ctx.heightAt(px, pz) + above / 10 - LIFT, rot });
     };
     if (sport === 'golf') put('flag', 0, 0, 1, 0);
     for (const k of courts) {

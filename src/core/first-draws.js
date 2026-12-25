@@ -8,14 +8,21 @@ import * as THREE from 'three';
 const EVERY = 700; // ms of building between two of these
 const MOST = 8;    // new kinds of things in one of them
 
+/**
+ * Something to draw on that nobody sees. Not the canvas: the browser would show it, and the page would wait until all of it is drawn.
+ * A picture as post.js draws into: the same shaders as for the canvas, and smoothed edges like there.
+ */
+export function scrapPaper(width, height) {
+  const paper = new THREE.WebGLRenderTarget(width, height, { samples: 4, colorSpace: THREE.SRGBColorSpace });
+  paper.isXRRenderTarget = true;
+  paper.texture.internalFormat = 'RGBA8';
+  return paper;
+}
+
 export function firstDraws(ctx) {
   const { renderer, scene, camera } = ctx;
   const met = new Set();
-  // Not on the canvas: the browser would show it, and the page would wait until all of it is drawn. A picture as post.js draws into: the
-  // same shaders as for the canvas, and smoothed edges like there. Small, as nobody sees it.
-  const paper = new THREE.WebGLRenderTarget(320, 180, { samples: 4, colorSpace: THREE.SRGBColorSpace });
-  paper.isXRRenderTarget = true;
-  paper.texture.internalFormat = 'RGBA8';
+  const paper = scrapPaper(320, 180);
   let last = 0, failed = false;
   const kind = (m, o) => [m.id, m.side, m.alphaTest > 0, !!m.map, !!o.isInstancedMesh, !!o.instanceColor, !!o.isSkinnedMesh, o.geometry.attributes.color?.itemSize].join();
 

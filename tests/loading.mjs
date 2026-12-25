@@ -52,12 +52,19 @@ if (part !== 2) {
   await page.waitForFunction(() => window.__bar.at(-1) > 25, null, { timeout: 120_000 });
   await page.screenshot({ path: `${out}/loading.png` });
   check('the screen is up while the city is built', await shown(page) && !(await page.evaluate(() => window.__game.ready)));
+  await page.evaluate(() => { // counts the pictures drawn onto the canvas itself, but for the last two, which try out how the game looks
+    const { renderer, timings } = window.__game.ctx, { render } = renderer;
+    window.__onCanvas = 0;
+    renderer.render = function (...rest) { if (!this.getRenderTarget() && timings.tidy === undefined) window.__onCanvas++; return render.apply(this, rest); };
+  });
   await isReady(page);
   const bar = await page.evaluate(() => window.__bar);
   check('the bar never goes back and gets to the end', bar.every((v, i) => !i || v >= bar[i - 1]) && bar.at(-1) === 100, [...new Set(bar)].join(' '));
   const largest = Math.max(...bar.map((v, i) => v - (bar[i - 1] ?? 0)));
   check('and moves in small steps', largest <= 20, String(largest));
   check('it waited for everything', !said.some((t) => t.includes('started without waiting')), said.filter((t) => t.startsWith('[loading]')).join(' | '));
+  const onCanvas = await page.evaluate(() => window.__onCanvas);
+  check('nothing was drawn onto the canvas behind the screen: the browser would show each of these pictures, and loading would wait for that', !onCanvas, String(onCanvas));
   const asked = requests.length;
   const after = await page.evaluate(async (seconds) => {
     const { ctx } = window.__game, { scene, spare } = ctx, known = new Set(), late = new Map(), built = { ms: 0 }, frames = [];
