@@ -368,21 +368,22 @@ export function wallNear(ring, cx, cy, w) {
  * width,
  * metres from its top floor to the tip,
  * floors left out at the foot,
- * metres it ends above the eaves].
+ * metres it ends above the eaves,
+ * metres it stands out; with this and no floor left out it has the plinth of the walls beside it].
  * It stands half a metre out and ends one floor above the eaves if nothing else is said, so its windows
  * line up with those beside it.
  */
-export function gabledBay(t, [cx, cy, w, tip, skip = 1, rise], ring, y0, yE, floors, style, flags, seed, wall, trim, sheet, sheetStyle) {
-  const OUT = 0.5, DEEP = 5, fh = (yE - y0) / floors, up = rise ?? fh, H = yE - y0 + up, foot = y0 + fh * skip, rows = rise ? floors : floors + 1, yS = y0 + H, yT = yS + tip;
+export function gabledBay(t, [cx, cy, w, tip, skip = 1, rise, out], ring, y0, yE, floors, style, flags, seed, wall, trim, sheet, sheetStyle) {
+  const OUT = out ?? 0.5, DEEP = 5, fh = (yE - y0) / floors, up = rise ?? fh, H = yE - y0 + up, foot = y0 + fh * skip, rows = rise ? floors : floors + 1, yS = y0 + H, yT = yS + tip, raised = out && !skip ? 0 : F_RAISED;
   const { ux, uy, mx, my } = wallNear(ring, cx, cy, w);
   const nx = uy, ny = -ux; // out of the wall
   const v = (u, d, y, a, b, c, e) => t.vert(mx + ux * u + nx * d, y, -(my + uy * u + ny * d), a, b, c, e);
   const face = (a, up, c) => t.setNormal(ux * a + nx * c, up, -(uy * a + ny * c));
   const h = w / 2, sl = Math.hypot(h, tip);
-  t.setColor(wall); t.setFac(style, seed, rows, flags | F_RAISED);
+  t.setColor(wall); t.setFac(style, seed, rows, flags | raised);
   face(0, 0, 1); v(-h, OUT, foot, 0, foot - y0, w, H); v(h, OUT, foot, w, foot - y0, w, H); v(h, OUT, yS, w, H, w, H); v(-h, OUT, yS, 0, H, w, H); t.quad();
   // The cheeks and the gable itself have no windows.
-  t.setFac(style | (15 << 4), seed, rows, flags | F_RAISED);
+  t.setFac(style | (15 << 4), seed, rows, flags | raised);
   // The moulding under the eaves stays off the gable. A landshövdingehus keeps its real height: the shader reads from it where the stone floor ends.
   const G = style === LANDSHOVDING ? H : H + 20;
   face(-1, 0, 0); v(-h, -DEEP, foot, 0, foot - y0, DEEP + OUT, G); v(-h, OUT, foot, DEEP + OUT, foot - y0, DEEP + OUT, G); v(-h, OUT, yS, DEEP + OUT, H, DEEP + OUT, G); v(-h, -DEEP, yS, 0, H, DEEP + OUT, G); t.quad();
