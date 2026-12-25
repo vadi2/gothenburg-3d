@@ -20,7 +20,8 @@ export const C = {
 // lit windows, the wheel's running lights, lit water, gilding. 11 also moves: ripples. 13 is as plain as 0, and never
 // taken for a rendered wall: metal, clock faces, skin (see coated()).
 export const KIND = {
-  rubble: 34, rubbleDark: 34, yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
+  rubble: 34, rubbleDark: 34, yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, lap: 39, battens: 71, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
+  // lap and battens are for paint() too: a painted wooden wall of level boards, or of upright ones with a strip over every joint
   roofing: 18, paving: 19, enamel: 20, smooth: 13, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
   curtain: 21, curtainLit: 53, blind: 85, blindLit: 117, // cloth right behind such a pane, dark or against a lit room
 };
@@ -201,7 +202,12 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
         vec2 alongX = dFdx(vSurf), alongY = dFdy(vSurf);
         int photoKind = photoOn > 0.0 ? photoOf(diffuseColor.rgb) : -1;
         if (vKind < 0.5 && length(fwidth(vAlong)) < 0.01 * length(fwidth(vSpot))) sCoat = coated(diffuseColor.rgb, abs(alongX) + abs(alongY)); // not on round faces
-        if (photoKind >= 0) { sPhoto = photoPick(photoKind, vSurf, alongX, alongY); sPhoto.tilt *= photoOn; }
+        if (photoKind >= 0) {
+          bool lap = photoKind == 6 && abs(vPane - 1.0) < 0.5; // its boards stand in the photo
+          mat2 lay = lap ? mat2(0.0, -BOARDS, BOARDS, 0.0) : mat2(photoKind == 6 && vPane > 1.5 ? 0.5 : 1.0);
+          sPhoto = photoPick(photoKind, lay * vSurf, lay * alongX, lay * alongY); sPhoto.tilt *= photoOn;
+          if (lap) sPhoto.tilt = vec2(-sPhoto.tilt.y, sPhoto.tilt.x);
+        }
         else if (sCoat * photoOn > 0.0) {
           sPhoto = photoFixed(3, vSurf, alongX, alongY);
           sPhoto.tint = mix(vec3(1.0), sPhoto.tint, sCoat); sPhoto.occlusion = mix(1.0, sPhoto.occlusion, sCoat); sPhoto.tilt *= sCoat * photoOn;
@@ -266,6 +272,7 @@ const COATED_PANES = /* glsl */ `
 const SURFACE_PARS = /* glsl */ `
 uniform float uNight, uClock, uRain, uFlood; uniform vec3 uHorizon, uHaze;
 varying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong; flat varying float vKind, vPane, vRoom;
+const float BOARDS = 5.0 / 7.0, BOARD = 2.4 / 21.0; // m, a board in the photo; level ones are laid larger: 16 cm
 Photo sPhoto = PHOTO_NONE;
 float sCoat = 0.0; // how much a plain colour looks like painted render
 int photoOf(vec3 c) {
@@ -426,6 +433,16 @@ float coated(vec3 c, vec2 px) {
   return 0.8 * smoothstep(0.02, 0.12, dot(c, vec3(0.3, 0.6, 0.1))) * (1.0 - smoothstep(0.75, 0.9, 1.0 - min(c.r, min(c.g, c.b)) / top))
     * (1.0 - 0.8 * smoothstep(0.1, 0.4, 1.0 - c.r / top)) * (1.0 - smoothstep(0.1, 0.4, max(px.x, px.y)));
 }
+// Painted boards: each took its paint in its own way, and the edge over the next one, or the strip over the joint, throws a thin shade.
+vec3 boarded(vec3 c, vec2 p) {
+  bool lap = vPane < 1.5;
+  float x = lap ? p.y : p.x, wide = lap ? BOARD / BOARDS : 2.0 * BOARD, px = max(fwidth(x), 1e-4), near = 1.0 - smoothstep(0.15, 0.6, px / wide);
+  float nth = floor(x / wide), q = (x / wide - nth) * wide, d = min(q, wide - q);
+  c *= mix(vec3(1.0), sPhoto.tint, photoOn) * (1.0 + near * 0.1 * (sHash(vec2(nth + 300.0, floor((lap ? p.x : p.y) / 4.7 + 9.0 * sHash(vec2(nth + 300.0, 7.0))) + 60.0)) - 0.5));
+  float shade = lap ? clamp((0.012 - (wide - q)) / px + 0.5, 0.0, 1.0) + 0.35 * near * (1.0 - smoothstep(0.0, 0.045, wide - q))
+    : (clamp((d - 0.024) / px + 0.5, 0.0, 1.0)) * (clamp((0.032 - d) / px + 0.5, 0.0, 1.0) + 0.35 * near * (1.0 - smoothstep(0.03, 0.06, d)));
+  return c * (1.0 - 0.55 * min(shade, 1.0) * near - (1.0 - near) * 0.08);
+}
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
   if (sCoat > 0.0) { // clouds, and what the rain has left
@@ -447,6 +464,7 @@ vec3 surface(vec3 c) {
     float near = 1.0 - smoothstep(0.2, 0.6, fwidth(vSpot.y)), course = fract(vSpot.y / 0.62);
     c *= mix(vec3(1.0), vec3(0.5, 0.52, 0.58), mix(0.33, step(course, 0.33), near));
   }
+  if (k == 7 && vPane > 0.5) return boarded(c, p);
   if (photoOf(vec3(1.0)) < 0 || photoOn <= 0.0) return drawn(c);
   if (k == 6 || k == 8 || k == 19 || (k == 2 && abs(vPane - 1.0) > 0.5)) return drawn(c) * mix(vec3(1.0), sPhoto.tint, photoOn); // the photo has the grain, not the joints
   vec3 real = c * sPhoto.tint;
@@ -521,7 +539,7 @@ float room(vec3 v, vec3 n) {
 // After dark: floodlights at the foot of the walls, lit windows, and lights running round the wheel.
 vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   int k = int(vKind + 0.5);
-  if (k == 0 || k == 13) return vec3(0.0);
+  if (k == 0 || k == 13 || (k == 7 && vPane > 0.5)) return vec3(0.0);
   if (k == 1 && vPane > 6.5) return c * vec3(0.9, 0.6, 0.34) * (0.12 + 0.3 * exp(-max(vSpot.y - 4.0, 0.0) / 4.0)) * uFlood; // kind 225: the art museum's walls, with a little light at the foot
   if (k == 1 && vPane > 5.5) return c * vec3(2.6, 1.5, 0.35) * mix(1.1, 0.5, fract((vSpot.y - 23.3) / 1.067)); // kind 193: its attic, each step lit from its foot
   if (k == 1 && vPane > 3.5) return uFlood * c * vec3(0.9, 0.66, 0.4) * 0.3 * (0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0)) * vWall; // mixed brick: only the light of the street
