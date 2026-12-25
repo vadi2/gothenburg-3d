@@ -1,4 +1,4 @@
-// The parked cars of the whole city as seen from the air and from far away: one plain shape of 20 triangles each, in tiles that never change.
+// The parked cars of the whole city as seen from the air and from far away: one of two plain shapes of some 20 triangles each, in tiles that never change.
 // Up to HAND_OVER metres from the camera parked.js draws them properly, and these fold up in the vertex shader.
 import { PART } from './models.js';
 

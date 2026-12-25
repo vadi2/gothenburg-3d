@@ -31,16 +31,11 @@ export default {
         ...LORRIES.map((at) => (at[5] ? [stand('tractor', at, COUPLED.tractor, at[4]), stand('trailer', at, COUPLED.trailer, at[5])] : [stand('lorry', at, 0, at[4], new ctx.THREE.Color(WHITE))])),
         ...TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4])]),
       ];
-      let standing = 0;
-      const bays = groups.flat(); // no cars where they stand
-      const others = cars.filter((c) => !bays.some((b) => Math.hypot(c.x - b.x, c.z - b.z) < 12 && touching(b, c)));
-      cars.length = 0; for (const c of others) cars.push(c);
-      for (const group of groups) {
-        if (!group.every((c) => free(ctx, c) && Math.hypot(c.x - me.x, c.z - me.z) > 10)) continue; // not on top of the rider
-        cars.push(...group);
-        standing++;
-      }
-      ctx.stats.ferryLorries = standing;
+      const standing = groups.filter((group) => group.every((c) => free(ctx, c) && Math.hypot(c.x - me.x, c.z - me.z) > 10)), all = standing.flat(); // not on top of the rider
+      const others = cars.filter((c) => !all.some((b) => Math.hypot(c.x - b.x, c.z - b.z) < 12 && touching(b, c))); // no cars where they stand
+      cars.length = 0;
+      for (const c of [...others, ...all]) cars.push(c);
+      ctx.stats.ferryLorries = standing.length;
       yield;
     });
   },

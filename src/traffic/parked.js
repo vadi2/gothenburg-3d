@@ -486,8 +486,8 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
       s.size = [type.width / 1.8, (max.y - min.y) / 1.5, type.length / 4.6];
       yield;
     }
-    const { material, renderOrder } = models([...types][0]).plain[0], tiny = (name, made, room) => empty({ name, geometry: block(THREE, made), material, castShadow: false, renderOrder }, room);
-    blocks = [tiny('traffic-blocks', car(), ROOM_TINY), tiny('traffic-crates', crate(), ROOM_CRATES)]; // the second: of what is as high as a lorry
+    const { material, renderOrder } = models([...types][0]).plain[0], plainest = (name, made, room) => empty({ name, geometry: block(THREE, made), material, castShadow: false, renderOrder }, room);
+    blocks = [plainest('traffic-blocks', car(), ROOM_TINY), plainest('traffic-crates', crate(), ROOM_CRATES)]; // the second: of what is as high as a lorry
   }
 
   return {

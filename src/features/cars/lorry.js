@@ -131,7 +131,7 @@ export function* buildLorry(THREE, spec, detail) {
   if (tractor) coupling(m, near); else cargoBox(m, spec, detail);
 
   // ---------- frame, tanks, side guards, mudguards
-  for (const s of [1, -1]) m.box(s * 0.42, 0.95, (3.75 + end) / 2, 0.09, 0.28, 3.75 - end - (tractor ? 0.04 : 0.09), C.BLACK);
+  for (const s of [1, -1]) m.box(s * 0.42, 0.95, tractor ? 1.395 : -0.6, 0.09, 0.28, tractor ? 4.67 : 8.7, C.BLACK);
   m.box(0, 0.8, 4.0, 1.7, 0.75, 1.9, C.UNDER); if (!tractor) m.box(0, 1.08, (CARGO[0] + CARGO[1]) / 2, 2.3, 0.06, CARGO[0] - CARGO[1], C.BLACK);
   for (const s of [1, -1]) {
     m.box(s * 0.98, 0.74, 1.55, 0.5, 0.6, 1.5, s > 0 ? [0x8d9296, P.GLOSSY] : GREY);

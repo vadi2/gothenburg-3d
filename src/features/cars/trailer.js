@@ -1,5 +1,5 @@
 // A semitrailer with curtains for sides, as half of those by a ferry have: three axles at the back, legs in front. The tractor is in lorry.js.
-// As in body.js: +z = forward, +x = left. Its pin lies on the tractor's plate when their middles are COUPLED metres apart.
+// As in body.js: +z = forward, +x = left. Its pin lies on the tractor's plate when both stand as COUPLED says.
 import { Mesher, PART as P } from '../../traffic/models.js';
 import { BLINK, COLOR as C } from './body.js';
 import { steelWheel } from './lorry.js';

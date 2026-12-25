@@ -45,7 +45,7 @@ for (const [name, spec] of Object.entries(ALL)) {
 }
 
 // The shapes as the game gets them (traffic/car-shapes.js): the same from the worker, and also when it breaks off, falls silent or never starts.
-const JOBS = [['v60', 1], ['tourer', 0], ['lorry', 2], ['tractor', 2], ['hatch', 2], ['taxi', 2]].map(([name, detail]) => ({ name, detail }));
+const JOBS = [['v60', 1], ['tourer', 0], ['lorry', 2], ['tractor', 2], ['trailer', 2], ['hatch', 2], ['taxi', 2]].map(([name, detail]) => ({ name, detail }));
 const right = JOBS.map(({ name, detail }) => finish(buildCar(THREE, ALL[name], detail)));
 const same = (a, b) => (!a && !b) || (a.index.array.constructor === b.index.array.constructor && a.index.array.every((v, i) => v === b.index.array[i]) && a.index.count === b.index.count
   && Object.keys(b.attributes).join() === Object.keys(a.attributes).join() && Object.entries(b.attributes).every(([k, { array, itemSize }]) => a.attributes[k].itemSize === itemSize && a.attributes[k].array.length === array.length && array.every((v, i) => v === a.attributes[k].array[i])));
