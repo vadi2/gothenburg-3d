@@ -87,7 +87,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [molndal-krokslatt.md](molndal-krokslatt.md) | The old mill at the map's south edge: red brick, white bands and panels, a yellow chimney; every villa roof in its own colour from the photo of 2021 |
 | [south-edge.md](south-edge.md) | Mölndal beyond the southern edge of the map: halls, offices, the hotel tower; outlines from open data, roofs and heights off the photo of 2021 |
 | [lackareback.md](lackareback.md) | Mölndal beyond the south-eastern corner: villas, terraces, the new towers and cubes on the hills; outlines from open data, roofs off the photo of 2021, heights and walls mostly guesses |
-| [stensjon.md](stensjon.md) | Mölndal south of Lackarebäck: Stensjökyrkan from drawings and photos of the national register; 350 villas and blocks on outlines from open data, their looks guessed |
+| [stensjon.md](stensjon.md) | Mölndal south of Lackarebäck: Stensjökyrkan from drawings and photos of the national register; 257 villas and blocks on outlines from open data, their looks guessed |
 | [delsjon.md](delsjon.md) | Beyond the old eastern edge, z 200 to 1945: the camping ground, Skatås, the allotments and the houses by Delsjön; outlines and eaves from open data, roofs off the photo of 2025, walls guesses |
 | [bifrost.md](bifrost.md) | Bifrost in Mölndal, beyond the southern edge: the yellow slabs of 1968 to 1971, the school, the home for the old: what is read off and what is a guess (T62) |
 | [bosgarden.md](bosgarden.md) | Bosgården in Mölndal, beyond the southern edge: the estates of the 1950s, Safjället, the hospital: what is read off and what is a guess (T62) |
