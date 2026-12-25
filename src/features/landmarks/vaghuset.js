@@ -26,7 +26,7 @@ const DECK = local(O, [[-1051.1, 699.4], [-1028.9, 717.9], [-1026, 726.9], [-102
 const SLAB = local(G, [[-1059.3, 751.1], [-1053, 787], [-1036.4, 784.1], [-1043, 748.6]]);
 
 export default [
-  { name: 'Våghuset and Brick Studios', at: [-990, 705], origin: O, heading: 0, door: [38, 20], build: towers, open: true, solids: [FOOT, BACK, DECK] },
+  { name: 'Våghuset and Brick Studios', at: [-990, 705], origin: O, heading: 0, door: [38, 20], build: towers, open: true, unplanted: true, solids: [FOOT, BACK, DECK] },
   { name: 'Green slab on Första Långgatan', at: [-1048, 768], origin: G, heading: 0, door: [0, 20], build: slab },
 ];
 
