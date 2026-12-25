@@ -36,7 +36,7 @@ const pick = (...n) => (hash01(n.reduce((a, v, i) => a + v * [977, 131, 17][i], 
 const panes = (f, e, y0, y1, step, seed) => { const n = Math.max(1, Math.round(e.len / step)); for (let i = 0; i < n; i++) wall(f, { ...e, a: at(e, (e.len * i) / n), b: at(e, (e.len * (i + 1)) / n) }, y0, y1, pick(seed, y0, i)); };
 const joints = (f, e, y0, y1, step, hex = JOINT, out = 0.05) => { const n = Math.max(1, Math.round(e.len / step)); for (let i = 1; i < n; i++) f.block(...at(e, (e.len * i) / n), ...e.n, 0.05, y0, y1, out, hex); };
 /** A box whose walls can take windows, closed at the bottom and the top. */
-const crate = (p, f, ring, y0, y1, hex, top, low = true) => { f.walls(ring, y0, y1, hex); const cap = p.grow(ring, -0.02); p.prism(cap, y1 - 0.02, y1, hex, top); if (low) p.prism(cap, y0, y0 + 0.02, hex); };
+const crate = (p, f, ring, y0, y1, hex, top, low = true) => { f.walls(ring, y0, y1, hex); p.prism(ring, y1 - 0.02, y1, hex, top); if (low) p.prism(ring, y0, y0 + 0.02, hex); };
 /** A pair of glazed doors in a steel frame under a thin canopy, standing a hand's breadth out of the glass wall. */
 const entrance = (p, f, e, t) => {
   const y = p.ground(...at(e, t));
@@ -70,7 +70,8 @@ function terrace(p, f, drop) {
   const PALE = paint('#c4c3bb', 'enamel'), DECKING = paint('#a1897b', 'paving'), WOOD = paint('#7c6a59', 'wood'), GREEN = flat('#59683c'), top = 17;
   p.prism(DECK, -drop, top, PALE, DECKING);
   const E = round(DECK), GREY = flat('#8f8e89'), OPEN = { ...E[0], b: at(E[0], 7.2), len: 7.2 }; // the rest of the first wall stands against Brick Studios
-  [OPEN, E[2], E[3], E[4], E[7]].forEach((e, i) => { const q = { ...e, a: off(e.a, e.n, 0.02), b: off(e.b, e.n, 0.02) }; panes(f, q, 0.4, 3.6, 2.6, i); for (const y of [5.6, 9.2, 12.8]) panes(f, q, y, y + 1.6, 2.6, i + y); joints(f, e, 0.4, top, 1.3, GREY, 0.07); railing(f, { ...e, a: off(e.a, e.n, -0.4), b: off(e.b, e.n, -0.4) }, top, STEEL); });
+  [OPEN, E[2], E[3], E[4], E[7]].forEach((e, i) => { const q = { ...e, a: off(e.a, e.n, 0.02), b: off(e.b, e.n, 0.02) }; panes(f, q, 0.4, 3.6, 2.6, i); for (const y of [5.6, 9.2, 12.8]) panes(f, q, y, y + 1.6, 2.6, i + y); joints(f, e, 0.4, top, 1.3, GREY, 0.07); });
+  const RAIL = round(inner(E, E.map(() => 0.4))); for (const e of [{ ...RAIL[0], b: at(RAIL[0], 6.9), len: 6.9 }, RAIL[2], RAIL[3], RAIL[4], RAIL[7]]) railing(f, e, top, STEEL);
   { const [x, z] = at(E[4], 27.7), n = E[4].n; f.block(x, z, ...n, 4.2, p.ground(x, z), 3.5, 0.1, GREY); for (let y = 0.6; y < 3.4; y += 0.45) f.block(x, z, ...n, 4, y, y + 0.05, 0.12, STEEL); } // garage door, where the map's way goes into the house
   entrance(p, f, round(DECK)[4], round(DECK)[4].len * 0.6);
   for (const [x, z, w, d] of [[-38.6, -3.4, 4.4, 2.2], [-33, -8, 4, 2], [-30, 2, 2.2, 6], [-22, 13, 6, 2.2], [-12, -9, 6, 2.2], [-9, 4, 2.2, 5], [-14, 14, 3, 2]]) { p.box(w, 0.55, d, WOOD, x, top + 0.27, z); p.box(w - 0.3, 0.5, d - 0.3, GREEN, x, top + 0.7, z); }
