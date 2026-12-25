@@ -1,10 +1,11 @@
 // Underpasses for bikes and walkers: a short tunnel of the roads layer whose floor has been measured (`fl`: its height at the first and the last point, dm,
 // from pipeline/underpasses.py). Here it gets its roof below the road and its ways up. trenches.js takes the result as it takes the highways' tunnels.
 import { flatToXZArray } from './geo.js';
+import { roadWidth } from './road-width.js';
 import { Grid } from './spatial.js';
 
-export const HEADROOM = 2.5;  // m from the floor to the ceiling
-const ROOF = 0.35, LIP = 0.15; // m from the ceiling up to the road above; how much less will do at a mouth, where the road's edge falls off
+export const HEADROOM = 2.4;  // m from the floor to the ceiling
+const ROOF = 0.45; // m from the ceiling up to the road above: the sheet of the ground lies up to 0.37 below a street, and must not show inside
 const SLOPES = [0.06, 0.08, 0.1, 0.12, 0.15]; // of the way up: the gentlest that comes up before the next street, and within REACH
 const REACH = 60, STEP = 0.5; // m
 const NEAR = 1000; // dm round a tunnel where paths are looked at
@@ -93,11 +94,16 @@ export function digUnderpasses(segments, { ground, length, cut, sample }) {
   }
   const above = crossed(local, tunnels.map((s) => s.p)), plans = [];
   tunnels.forEach((s, n) => {
-    const len = length(s), [a, b] = s.fl, hits = above[n], at = (m) => ground(...along(s.p, m));
+    const len = length(s), [a, b] = s.fl, hits = above[n], half = roadWidth(s) / 2;
+    const at = (m) => { // the lowest ground across the path there
+      const [x, z] = along(s.p, m), [ax, az] = along(s.p, Math.max(0, m - 1)), [bx, bz] = along(s.p, Math.min(len, m + 1)), l = Math.hypot(bx - ax, bz - az) || 1;
+      const nx = (bz - az) / l * half, nz = -(bx - ax) / l * half;
+      return Math.min(ground(x, z), ground(x + nx, z + nz), ground(x - nx, z - nz));
+    };
     if (!hits.length) { skipped++; return; }
     const measured = (m) => (a + (b - a) * m / len) / 10;
     const lower = Math.max(0, ...hits.map((m) => measured(m) + HEADROOM + ROOF - at(m))); // our ground is not everywhere as high as the road is
-    const floor = (m) => measured(m) - lower, covered = (m) => at(m) >= floor(m) + HEADROOM + ROOF - LIP;
+    const floor = (m) => measured(m) - lower, covered = (m) => at(m) >= floor(m) + HEADROOM + ROOF - 0.01;
     let from = Math.min(...hits), to = Math.max(...hits);
     while (from > 0 && covered(from - STEP)) from = Math.max(0, from - STEP);
     while (to < len && covered(to + STEP)) to = Math.min(len, to + STEP);
@@ -128,7 +134,10 @@ export function digUnderpasses(segments, { ground, length, cut, sample }) {
       let m = 0;
       while (m < w.len && ground(...along(w.s.p, w.first ? m : w.len - m)) > y + slope * (w.d + m) + 0.02) m += STEP;
       if (w.d + m > REACH || met.get(w.s).some((x) => (w.first ? x : w.len - x) < m)) return null;
-      if (m >= w.len) open.add(w.there);
+      if (m >= w.len) {
+        if (!list.some((o) => o !== w && o.here === w.there && o.s !== w.s)) return null; // it ends down there
+        open.add(w.there);
+      }
       if (m > 0) out.push([w, Math.min(m, w.len)]);
     }
     return out;

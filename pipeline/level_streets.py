@@ -440,12 +440,12 @@ def main(data, raw):
     move += rock * (off[row, col] - move)
     print(f"{(rock > 0.5).sum() * fine * fine / 1e4:.1f} ha of rock faces and yards")
 
-    # In front of an underpass the paths go down to its floor. The streets beside and above it stay where they are.
+    # In front of an underpass the paths go down to its floor. The streets beside and above it stay where they are, with their pavements.
     far, i = cKDTree(D).query(Q, distance_upper_bound=down[1].max() + BANK[1])
     i = np.minimum(i, len(D) - 1)
     dig = old + move - down[2][i]
     lanes = cKDTree(P[drive > 0]).query(Q, k=8, distance_upper_bound=20)
-    clear = (lanes[0] - np.append(drive[drive > 0], 0)[np.minimum(lanes[1], (drive > 0).sum())]).min(axis=1)
+    clear = (lanes[0] - np.append(W[drive > 0], 0)[np.minimum(lanes[1], (drive > 0).sum())]).min(axis=1) - fine / 2  # that far, or the edge sags
     dig = np.where(np.isfinite(far), np.maximum(dig, 0) * down[3][i] * (1 - smooth(np.maximum(far - down[1][i] - VERGE - fine * 0.6, 0) / np.clip(np.maximum(dig, 0) * 2.2, *BANK))) * smooth(clear / fine), 0)
     move -= dig
     print(f"{(dig > 0.3).sum() * fine * fine:.0f} m2 dug out in front of underpasses, {dig.max():.1f} m at most")
