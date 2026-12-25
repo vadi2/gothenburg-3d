@@ -1,6 +1,7 @@
 // The ground as it is drawn (terrain-mesh.js), with the real heights: nowhere above the true ground, or it would hide streets and lawns, as deep below it
 // as groundSink() says, to within 5 cm, for what is stood on it, without holes, and in few triangles: with every square split it was a quarter of the whole picture.
 // Needs no browser.
+// run-all: 8 s
 import { readFileSync } from 'node:fs';
 import { groundSink, terrainField, terrainTiles } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';

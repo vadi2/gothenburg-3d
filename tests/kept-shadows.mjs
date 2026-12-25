@@ -1,5 +1,6 @@
 // While riding, the far half of the shadow map is drawn in every other frame (sun-shadow.js): never more seldom, and in every frame when the camera turns or jumps, when frames
 // take long, from the air, and while the city is being built. The half that is kept must not be cleared, and the shaders always need both.
+// run-all: 1 s
 import * as THREE from 'three';
 
 let failed = 0;
