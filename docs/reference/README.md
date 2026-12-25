@@ -138,6 +138,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [botanic-pool-ship-hotel.md](botanic-pool-ship-hotel.md) | The Botanical garden's pool with its stone rim, steps and hornbeam walls; a three-masted ship and white sheds at Eriksberg; a glass-fronted hotel at Kungstorget; two-coloured brick in Haga |
 | [kvarteret-varnamo.md](kvarteret-varnamo.md) | The department store's block on Östra Hamngatan is six houses, not one: where to cut, how high, which stone |
 | [lorensbergsgatan.md](lorensbergsgatan.md) | The blocks between Avenyn and Södra Vägen, house by house with measured heights: Avenyn's ornate palaces 18 and 20, a store one storey high, 1960s offices, the old courthouse; Lorensbergsparken and its theatre |
+| [arkivgatan.md](arkivgatan.md) | The three blocks between Engelbrektsgatan and Götaplatsen, house by house: red brick and cream plaster under tiles, yellow brick of the 1930s with stacks of balconies, the cinema house of 1936 |
 | [heden.md](heden.md) | Heden's southern end from the air: the brick front on Engelbrektsgatan, a playground with a blue ball court, groves, the low pink hotel, the pale hotel tower at Opalen |
 | [smalandsgatan.md](smalandsgatan.md) | The curved block at Stureplatsen: striped red and yellow brick on one side, white plaster on the other, built since #1435; Elyseum, a small brick castle with a tower |
 | [stigbergstorget.md](stigbergstorget.md) | The white slabs on Bangatan and the white ferry terminal from the air. Stigbergstorget: yellow brick for white plaster, the half-round old cinema with its green canopy, a yellow and a green kiosk, cobbles in a chequered pattern between rows of limes |
@@ -155,7 +156,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [klippan.md](klippan.md) | The brewery that became a hotel, its tower and the houses on the quay; the sugar works, the office of 1913 and the kiln; Sjömagasinet with its terrace |
 | [klippan-manor.md](klippan-manor.md) | Kungsladugården's manor house in cream-yellow boards, the empty gravel yard, an office in oiled wood, brick flats under blue-grey sheet, a big orange block with a glass roof |
 | [majberget.md](majberget.md) | Majorna's tall houses of the 1950s and 60s: Majviken, Chapmans torg's slabs, Majberget, Gröna gatan, Paternostergatan; what is seen and what is assumed |
-| [majorna-forties.md](majorna-forties.md) | Enhörningen on Kaptensgatan (1949) and the post office at Jaegerdorffsplatsen (1945) |
+| [majorna-forties.md](majorna-forties.md) | Enhörningen on Kaptensgatan (1949) and the houses round its yard, Amiralitetsgatan 19 (2021) among them; the post office at Jaegerdorffsplatsen (1945) |
 | [graberget.md](graberget.md) | What is left of Gråberget after its galleries, boards and wooden houses were built: details of fronts, the cemetery's path |
 | [kvillepiren.md](kvillepiren.md) | The wooden homes on the pier: six blocks and their colours, which house is which, floors and storey heights |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
@@ -280,9 +281,10 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Avenyn 18 and 20 | 496,785 | Right since T40 rebuilt them | lorensbergsgatan |
 | Lorensbergsgatan, Södra Vägen from Vasagatan to Engelbrektsgatan | 530,745 to 701,821 | Right since T40 rebuilt it house by house | lorensbergsgatan |
 | Lorensbergsteatern and its park | 752,962; 862,1040 | The theatre is right since #1350; the car park is an open grid of dark slats since T40 rebuilt it | lorensbergsgatan |
+| Arkivgatan, Geijersgatan | 586,998; 633,1164 | Right in roofs and heights since T40 rebuilt it; some walls and most window places are guessed | arkivgatan |
 | Stureplatsen, Smålandsgatan, Västgötagatan | 742,258; 826,268; 808,270; 892,420 | Right since #1435 | smalandsgatan |
 | Bangatan, the ferry quay | -1890,1010, 230 m up; -1700,560, 60 m up | Right since #1400 and #1384; no lorries on the quay | stigbergstorget |
-| Olskroken's margarine works, Ejdergatan, Svangatan | 2112,-1455; 2328,-1480; 2331,-1472 | Brick and roofs right, every front flat with one kind of window; low, separate trees | margarine-works, olskroken |
+| Olskroken's margarine works, Ejdergatan, Svangatan | 2112,-1455; 2328,-1480; 2331,-1472 | Brick and roofs right, every front flat with one kind of window | margarine-works, olskroken |
 | Kastellgatan, Skolgatan, Östra Skansgatan | -624,1360; -530,1124; -564,982 | Kastellgatan done (T47, 25 December); Skolgatan's houses by the square and by Haga Nygata done too, its setts and lamps not; Östra Skansgatan mostly right | kastellgatan-haga |
 | Annedal, Brunnsgatan and Västergatan | -460,1532; -432,1491; -326,1524 | The church red with arched windows for a closed brick block, blind shops for glass and vaults, bands on the wrong slabs | annedal-crossing |
 | Gråberget: Seglaregatan, Kabelgatan | -2855,1850; -2553,1795; -2718,1543 | Built since from these photos (T39) | graberget |
