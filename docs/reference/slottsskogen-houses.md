@@ -34,7 +34,7 @@ In the game: `src/features/landmarks/park-yard.js`, `src/features/park-yard-vans
 - **Seen from above, 2025:** asphalt between all the houses and in the turning place before them; pale, grey and blue-grey roofs; five containers, one of them blue and one rust red; a skip, a row of red machines, about nine vans. Four sheds of the map are gone.
 - **Guessed:** every wall, what the machines are, and what stands in the open store.
 
-**The farm's yard north of it, -1862,2660** (also in `park-yard.js`): two rows of goods in the middle, orange and green skips, more goods along the wood where the map has a shed, trailers by the long blue shed, all from the photo of 2025. What the goods are is a guess.
+**The farm's yard north of it, -1862,2660** (also in `park-yard.js`): two rows of goods in the middle, orange and green skips, more goods along the wood where the map has a shed, trailers by the long blue shed, all from the photo of 2025. What the goods are is a guess. The trailers stand 2 m nearer the shed than in the photo, clear of the lane of the map.
 
 ## Three more roofs
 
