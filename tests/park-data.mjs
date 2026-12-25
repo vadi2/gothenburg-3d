@@ -3,6 +3,7 @@
 // And what the graves of three cemeteries look like, against photos.
 // No browser or build needed: node tests/park-data.mjs
 import { readLayer } from './lib/sense.mjs';
+import { landuseMesh } from '../src/core/landuse-mesh.js';
 
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
@@ -24,6 +25,12 @@ for (const [name, x0, y0, x1, y1] of [['Guldheden', -800, -31900, 3200, -28400],
   check(`The hill at ${name} is a wood, and no bare rock under it`, wood * 4 > 1500 && both <= wood * 0.02, `${wood * 4} m2 of wood, ${both * 4} m2 of it rock`);
 }
 check('The top of the hill in Västra kyrkogården is bare rock', rocks.some((r) => on(-27300, -31200, r)) && !groves.some((g) => on(-27300, -31200, g)), 'rocks.json');
+
+// The yard of Öster om Heden is a garden, and beds lie on top of the park round them (landuse-mesh.js draws them last).
+const { landuse } = readLayer('landuse');
+for (const [x, y, c] of [[9654, -5625, 'flowerbed'], [9660, -5760, 'grass'], [10120, -5300, 'playground']]) check(`Öster om Heden has its ${c} at ${x / 10}, ${-y / 10}`, landuse.some((l) => l.new && l.c === c && on(x, y, l)), 'landuse.json');
+const bed = landuse.find((l) => l.c === 'flowerbed' && on(-9750, -26790, l)), { position } = landuseMesh([bed, landuse.find((l) => l.c === 'garden' && on(-9750, -26790, l))].filter(Boolean));
+check('The beds at the entrance of Botaniska are drawn on top of its lawn', !!bed && inside(...[position.length - 9, position.length - 6, position.length - 3].reduce(([x, y], i) => [x + position[i] * 10 / 3, y - position[i + 2] * 10 / 3], [0, 0]), bed.r[0]), 'landuse-mesh.js');
 
 // Seen on photos: which cemeteries have framed graves on gravel ("g"), frames in a lawn ("f") or stones in a lawn ("s").
 const { cell, yards } = readLayer('cemetery-quarters'), LETTERS = { g: 'frames on gravel', f: 'frames in a lawn', s: 'stones in a lawn' };

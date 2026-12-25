@@ -1,8 +1,10 @@
 // The flower beds of Trädgårdsföreningen: a low mound of soil with rings of summer flowers, round the fountain, before the director's villa
 // and before the Palm House. Where and which: BEDS in src/yards/park.js. The flowers of one place are one draw call, the mounds one for all.
+// Every other bed on the map (`flowerbed` in the landuse layer) gets perennials in drifts, made when the camera first comes near; what
+// really grows there is not on the map, so the kinds are invented.
 import { BEDS } from '../yards/park.js';
 import { groundNoise } from './terrain.js';
-import { rng } from '../core/geo.js';
+import { flatToXZArray, hash01, pointInRing, ringBounds, rng } from '../core/geo.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 const REACH = { standard: 140, cinematic: 280 }, FEWER = { standard: 40, cinematic: 90 }; // m to which flowers are drawn; from where on only some, larger ones
@@ -10,6 +12,9 @@ const STEP = 0.2;     // m between plants
 const HIGH = 0.2;     // m, the mound in its middle
 const MAX_ABOVE = 120; // m above the ground
 const PLACE = 40;     // m; beds this near to each other are one place
+const APART = { standard: 0.32, cinematic: 0.26 }, DRIFT = 1.1, GARDEN = 18; // m between perennials; across a drift of one kind; beds this near to each other are one place
+// Perennials: colour of the blossoms and size, 1 is 0.3 m high. Two are only leaves.
+const KINDS = [[0.3, 0.2, 0.55, 1.35], [0.62, 0.16, 0.4, 1.45], [0.75, 0.72, 0.66, 1.2], [0.72, 0.42, 0.05, 1.3], [0.12, 0.2, 0.06, 1.7], [0.2, 0.26, 0.13, 1.2]];
 
 export default {
   name: 'park-beds',
@@ -31,6 +36,13 @@ export default {
         place.plants.push({ x: bed.x + s * along + c * across, z: bed.z - c * along + s * across, up: HIGH * (1 - k ** 3), size: (0.7 + 0.35 * rand()) * (1.15 - 0.35 * k), turn: rand() * 6.283, tint: ring.map((q) => q * light) });
       }
     }
+    for (const { c, r: rings } of (await ctx.load('landuse')).landuse) {
+      if (c !== 'flowerbed') continue;
+      const ring = flatToXZArray(rings[0]), { minx: x0, minz: z0, maxx: x1, maxz: z1 } = ringBounds(ring), x = (x0 + x1) / 2, z = (z0 + z1) / 2;
+      if (BEDS.some((b) => Math.hypot(b.x - x, b.z - z) < b.a)) continue;
+      const place = places.find((p) => p.rings && Math.hypot(p.x - x, p.z - z) < GARDEN);
+      if (place) place.rings.push(ring); else places.push({ x, z, rings: [ring] });
+    }
     const ground = new THREE.Group(); // after the parks (terrain-drape.js), before the grass
     ground.renderOrder = 2.55;
     const mounds = new THREE.Mesh(moundGeometry(THREE, ctx), soil);
@@ -39,8 +51,8 @@ export default {
     ground.add(mounds);
     scene.add(ground);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), size = new THREE.Vector3(), tint = new THREE.Color();
-    for (const place of places) {
-      const { plants } = place;
+    const plantOut = (place) => {
+      const plants = place.plants ?? place.rings.flatMap((ring) => perennials(ctx, ring));
       for (let i = plants.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [plants[i], plants[j]] = [plants[j], plants[i]]; } // so that the first few are spread evenly
       const mesh = place.mesh = new THREE.InstancedMesh(plant, petals, plants.length);
       plants.forEach((p, i) => {
@@ -52,20 +64,38 @@ export default {
       mesh.computeBoundingSphere();
       scene.add(mesh);
       place.all = plants.length;
-      place.plants = null;
-    }
+      place.plants = place.rings = null;
+    };
+    for (const place of places) if (place.plants) plantOut(place);
     ctx.sky?.onChange?.((sky) => { for (const k of [petals, soil]) k.color.setScalar(sky.rain ? 0.72 : 1); });
     ctx.stats.parkFlowers = places.reduce((n, p) => n + p.all, 0);
     ctx.onUpdate(() => {
       const { x, y, z } = camera.position;
       for (const p of places) {
         const d = Math.hypot(p.x - x, p.z - z, Math.max(0, y - ctx.heightAt(p.x, p.z)));
+        if (!p.mesh) { if (d < reach + 20) plantOut(p); continue; } // seen from the next frame on
         p.mesh.visible = d < reach + 20 && y - ctx.heightAt(p.x, p.z) < MAX_ABOVE;
         p.mesh.count = d < fewer ? p.all : Math.round(p.all * 0.45);
       }
     });
   },
 };
+
+/** The plants of a bed of any shape, off its paths, posts and raised planters. */
+function perennials(ctx, ring) {
+  const { minx: x0, minz: z0, maxx: x1, maxz: z1 } = ringBounds(ring), rand = rng(Math.round(x0 * 10) ^ Math.round(z0 * 10)), out = [];
+  const apart = APART[ctx.quality] ?? APART.standard;
+  for (let u = x0; u < x1; u += apart) for (let v = z0; v < z1; v += apart) {
+    const x = u + rand() * 0.25, z = v + rand() * 0.25;
+    if (!pointInRing(x, z, ring) || ctx.blockedAt(x, z) || ctx.postAt?.(x, z, 0.15)) continue;
+    const path = ctx.nearestRoad(x, z, 6);
+    if (path && path.dist < path.seg.width / 2 + 0.2) continue;
+    const a = Math.floor((x + 0.3 * Math.sin(z * 2.3)) / DRIFT), b = Math.floor((z + 0.3 * Math.sin(x * 2.1)) / DRIFT);
+    const [red, green, blue, size] = KINDS[Math.floor(hash01(a * 12.99 + b * 78.23) * KINDS.length)], light = 0.75 + 0.5 * rand();
+    out.push({ x, z, up: 0.03, size: size * (0.75 + 0.45 * rand()), turn: rand() * 6.283, tint: [red * light, green * light, blue * light] });
+  }
+  return out;
+}
 
 /** One plant, 0.3 m high: a few leaves and a head of blossoms. aBloom: 1 where the colour of the petals goes. */
 export function flower(THREE) {
