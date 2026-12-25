@@ -25,10 +25,10 @@ const STRIDE = 1.42;                    // as in people.js: metres per turn of g
 // What can be dyed without looking odd. look: [hair style, top, legs] of the built figure,
 // by the names in people-body.js. sporty: may go for a run. coat: colour of what is worn over a shirt; only that is dyed. boots: up to where they reach, m.
 // dress: one piece; how far down it goes in the picture of the legs. sleeved: cloth of the hue of skin, which its place in the picture tells apart.
-// long: hair down the back fills the lower half of the picture of the head. hair: may be dyed too; not where it is a scarf, shaved, grey, or black curls.
+// long: hair down the back fills the lower half of the picture of the head. tail: a ponytail lies there. hair: may be dyed too; not where it is a scarf, shaved, grey, or black curls.
 const CAST = {
-  female_01: { top: 1, legs: 1, hair: 1, look: ['TAIL', 'TEE', 'JEANS'] },
-  female_04: { top: 1, legs: 1, boots: 0.34, hair: 1, look: ['BUN', 'OPEN', 'TROUSERS'] },
+  female_01: { top: 1, legs: 1, hair: 1, tail: 1, look: ['TAIL', 'TEE', 'JEANS'] },
+  female_04: { top: 1, legs: 1, boots: 0.34, sleeved: 1, hair: 1, look: ['BUN', 'OPEN', 'TROUSERS'] },
   female_05: { top: 1, legs: 1, coat: '#d9a89e', sleeved: 1, hair: 1, look: ['BOB', 'OPEN', 'JEANS'] },
   female_06: { top: 1, dress: 1, look: ['LONG', 'COAT', 'TROUSERS'] },
   female_07: { top: 1, legs: 1, coat: '#34221b', boots: 0.34, hair: 1, look: ['TAIL', 'OPEN', 'JEANS'] },
@@ -63,7 +63,7 @@ const CAST = {
   man_04: { top: 1, legs: 1, look: ['SHORT', 'TEE', 'JEANS'] },
   man_05: { top: 1, legs: 1, look: ['SWEPT', 'TEE', 'TROUSERS'] },
   man_06: { top: 1, legs: 1, look: ['CROPPED', 'OPEN', 'TROUSERS'] },
-  female_child_01: { top: 1, legs: 1, hair: 1, always: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
+  female_child_01: { top: 1, legs: 1, hair: 1, tail: 1, always: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
   male_child_01: { top: 1, legs: 1, hair: 1, always: 1, look: ['SHORT', 'SWEATER', 'JEANS'] },
 };
 // Mostly quiet colours, now and then a strong one, as in a Swedish street.
@@ -159,7 +159,7 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
   const coat = linear(own.coat ?? person.top);
   const uniforms = { ...grips, uBones: bones, uNight: night, uWet: wet, uSkin: { value: new THREE.Vector2(skin.r / k, skin.g / k) },
     uLum: { value: new THREE.Vector3(lum(coat), lum(linear(person.legs)), lum(skin)) },
-    uCoat: { value: coat }, uCoatOnly: { value: own.coat ? 1 : 0 }, uBoots: { value: own.boots ?? 0 }, uDress: { value: own.dress ?? 0 }, uSleeved: { value: own.sleeved ?? 0 }, uLong: { value: own.long ?? 0 },
+    uCoat: { value: coat }, uCoatOnly: { value: own.coat ? 1 : 0 }, uBoots: { value: own.boots ?? 0 }, uDress: { value: own.dress ?? 0 }, uSleeved: { value: own.sleeved ?? 0 }, uLong: { value: own.long ?? 0 }, uTail: { value: own.tail ?? 0 },
     // Where the trousers lie in the picture of a Rocketbox person: left of x and right of y; below z for women and girls, above it for men and boys.
     uLegs: { value: person.sex === 'f' ? new THREE.Vector4(0.215, 0.45, 0.545, 1) : new THREE.Vector4(0.2, 0.472, 0.43, -1) }, uHairLum: { value: lum(linear(person.hair)) }, uNape: { value: person.tall * 0.88 } };
   const darkHands = !fine && lum(skin) < 0.2;
@@ -191,7 +191,7 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
       varying vec2 vEye; // is it an eye, and how high up on it
       ${darkHands ? 'varying float vHand; // 1 on hands and fingers' : ''}
       varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vHair;
-      uniform float uNight, uWet, uCoatOnly, uBoots, uDress, uSleeved, uLong, uHairLum, uNape; uniform vec2 uSkin; uniform vec3 uLum, uCoat; uniform vec4 uLegs;
+      uniform float uNight, uWet, uCoatOnly, uBoots, uDress, uSleeved, uLong, uTail, uHairLum, uNape; uniform vec2 uSkin; uniform vec3 uLum, uCoat; uniform vec4 uLegs;
       ${photo.glsl}
       ${KIT_FRAGMENT}`)
       .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
@@ -230,13 +230,14 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
           vec2 at = vec2(vMapUv.x - 0.6667, vMapUv.y) * vec2(3.0, 2.0); // 0 to 1 in the picture of the head; the locks lie below it
           float light = dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), sum = max(photo.r + photo.g + photo.b, 0.001), hair = 1.0, most = 1.0;
           if (at.y < 1.0) {
-            float skin = uLum.z, dark = 1.0 - smoothstep(0.22, 0.45, light / skin), yellow = smoothstep(0.02, 0.05, 1.0 - uSkin.x - uSkin.y - photo.b / sum);
+            float skin = uLum.z, dark = 1.0 - smoothstep(0.22, 0.45, light / skin), above = 1.0 - smoothstep(0.26, 0.3, at.y); // the ears
+            float yellow = smoothstep(0.02 - 0.03 * above, 0.05 - 0.03 * above, 1.0 - uSkin.x - uSkin.y - photo.b / sum);
             float crown = 1.0 - smoothstep(0.1, 0.17, at.y), beside = smoothstep(0.95, 1.25, length((at - vec2(0.5, 0.31)) / vec2(0.2, 0.22)));
             if (at.y < 0.62) {
               hair = max(max(dark, yellow * beside * (1.0 - smoothstep(0.4, 0.46, at.y))), crown);
               most = mix(light, 1.0, max(beside, crown)); // brows and beards take the hue; lashes and lips do not light up
             } else if (at.x < 0.13 || (at.x < 0.35 && at.y > 0.83)) hair = 0.0; // mouth and eyes
-            else if (vScan.x < uNape) hair = uLong > 0.5 ? max(max(dark, yellow), step(0.82, at.y)) : at.x > 0.7 ? max(dark, yellow) : 0.0; // the throat lies between
+            else if (vScan.x < uNape) hair = uLong > 0.5 ? max(max(dark, yellow), step(0.82, at.y)) : uTail > 0.5 ? step(max(0.68, 0.86 - 0.9 * abs(at.x - 0.5)), at.y) : at.x > 0.7 ? max(dark, yellow) : 0.0; // not the throat, which ends in a point
           }
           vec3 dyed = vHair * min(pow(light / uHairLum, 0.8), 2.2);
           photo.rgb = mix(photo.rgb, dyed * min(1.0, most / max(dot(dyed, vec3(0.2126, 0.7152, 0.0722)), 0.0001)), hair * 0.92);
