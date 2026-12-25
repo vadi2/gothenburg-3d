@@ -10,7 +10,7 @@ const DOOR = 2.2;                 // m from the middle of a door to a hedge
 
 /**
  * ways: [{ line: [[x, z], ...], half }] the streets and paths that outskirts.js draws; near(x, z): is that where a rider comes close?
- * Gives { onWay(x, z, more), paved(x, z), taken(x, z, ux, uz) }: on such a street or within `more` m of it; on a drive or a car park; has a line along
+ * Gives { onWay(x, z, more), onPark(x, z), paved(x, z), taken(x, z, ux, uz) }: on such a street or within `more` m of it; on a car park; on that or a drive; has a line along
  * (ux, uz) been surveyed there, or is there a door? What can't be loaded is not kept off.
  */
 export async function outerClear(ctx, ways, near, pause) {
@@ -41,6 +41,7 @@ export async function outerClear(ctx, ways, near, pause) {
   const drives = paving && pavedGardens(paving);
   return {
     onWay: (x, z, more) => streets.at(x, z).some(([ax, az, bx, bz, half]) => distSqToSegment(x, z, ax, az, bx, bz) < (half + more) ** 2),
+    onPark: (x, z) => !!parks?.on(x, z),
     paved: (x, z) => !!(drives?.on(x, z) || parks?.on(x, z)),
     taken: (x, z, ux, uz) => edges.at(x, z).some(([ax, az, bx, bz, vx, vz]) => Math.abs(ux * vx + uz * vz) > ALONG && distSqToSegment(x, z, ax, az, bx, bz) < BESIDE ** 2)
       || entrances.at(x, z).some(([a, b]) => Math.hypot(a - x, b - z) < DOOR),

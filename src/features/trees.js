@@ -13,7 +13,7 @@
 //    species. Trees are stored per tile, and only tiles in view are copied into the instance buffers.
 import { REAL, withStrips } from '../core/beyond-edge.js';
 import { distSqToSegment, rng } from '../core/geo.js';
-import { dividedPath, roadWidth } from '../core/road-width.js';
+import { dividedPath, KERBED, roadWidth } from '../core/road-width.js';
 import { overGround } from '../core/sun-shadow.js';
 import { CLEAR } from '../core/tall-fog.js';
 import { groundSink } from '../core/terrain-mesh.js';
@@ -27,6 +27,7 @@ import { trimByWalls } from './trees/by-walls.js';
 import { TRUNK as STEM } from './posts.js';
 import { ABOVE, ABOVE_CELL, ABOVE_IN_SHADE, ABOVE_MORE, ABOVE_SHADE, ABOVE_SHADE_PARS, ABOVE_VERTEX, aboveGeometry, BOXES } from './trees/above.js';
 import { cardGeometry, CARD_CELL, CARD_VERTEX, cardFragment, CARD_SUN, OUTLINE, PICTURES, ROWS } from './trees/cards.js';
+import { nearKerb } from '../core/near-kerb.js';
 import { streetY } from '../core/street-height.js';
 
 const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
@@ -38,7 +39,7 @@ const PINE = 0.4;      // iKind.x of a Scots pine: the shape of a linden, but sl
 const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]], maple: [[0.85, 3, 1.5]], lowmaple: [[0.55, 2.1, 1.5]], poplar: [[1.9, 2, 0.36], [1.5, 1.6, 0.5], [1, 0.8, 0.6]] };
 // Trees in rows that are kept alike: size, m below the ground, width, forked or not. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter.
 const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false] };
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
+const PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const BAYS = 8;          // m from the middle of a car park's lane to the back of its bays (parked.js)
 const BUSH_REACH = 4.4;  // m from the stem of a thicket's bush of size 1 to the tips of its crown
 const CLIPPED = 'Linnégatan'; // the street with the clipped rows, as in pipeline/build_trees.py
@@ -360,7 +361,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
    * Where a wide path leaves none there: in a pit at the kerb, as in reality, before it steps back behind the path.
    */
   function kerbside(x, z) {
-    const r = ctx.nearestRoad(x, z, 12, (s) => kerbed(s) && s.name === CLIPPED); // not a side street at its corner
+    const r = nearKerb(ctx, x, z, 12, (s) => kerbed(s) && s.name === CLIPPED); // not a side street at its corner
     if (!r || r.dist < 0.1) return null;
     const ux = (x - r.x) / r.dist, uz = (z - r.z) / r.dist, kerb = r.seg.width / 2, free = Math.max(r.dist, kerb + KERB);
     const far = (s, pit) => { // m from the middle of a street or path to a trunk
@@ -456,7 +457,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     const stood = trees.length, low = kind === 'scrub' && (sp === LINDEN || rand() < 0.3);
     let inside = 1; // a thicket's plants away from roads and parked cars reach into one another
     if (kind === 'scrub') { // back from the pavement, and what is low so far that its leaves are not in people's way: smaller there, so that the thicket has no gaps
-      const path = ctx.nearestRoad(x, z, 12), street = ctx.nearestRoad(x, z, 14, kerbed);
+      const path = ctx.nearestRoad(x, z, 12), street = nearKerb(ctx, x, z, 14, kerbed);
       const room = Math.min(path ? path.dist - (path.seg.way?.sc === 'parking_aisle' ? BAYS : (path.seg.width || 2) / 2) : 9, street ? street.dist - street.seg.width / 2 - PAVED : 9);
       if (low) size = Math.min(size, room / BUSH_REACH);
       inside = Math.min(1.25, Math.max(1, room / (size * BUSH_REACH)));
