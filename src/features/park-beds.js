@@ -26,7 +26,7 @@ export default {
   async init(ctx) {
     const { THREE, scene, camera } = ctx, reach = REACH[ctx.quality] ?? REACH.standard, fewer = FEWER[ctx.quality] ?? FEWER.standard;
     if (!ctx.terrain) return;
-    const plant = flower(THREE), spikes = spiked(THREE), petals = flowerMaterial(THREE), soil = moundMaterial(THREE), rand = rng(1842), places = [];
+    const plant = flower(THREE), spikes = spiked(THREE, ctx.quality === 'cinematic'), petals = flowerMaterial(THREE), soil = moundMaterial(THREE), rand = rng(1842), places = [];
     ctx.prepare(likeMesh(petals));
     for (const bed of BEDS) {
       let place = places.find((p) => Math.hypot(p.x - bed.x, p.z - bed.z) < PLACE);
@@ -137,22 +137,23 @@ export function flower(THREE) {
   return g;
 }
 
-/** Another plant, 0.3 m high: narrow leaves and upright stems, each with a spike of small blossoms, as of sage and catmint. */
-function spiked(THREE) {
+/** Another plant, 0.3 m high: narrow leaves and upright stems, each with a spike of small blossoms, as of sage and catmint. 519 triangles if fine, otherwise 210. */
+function spiked(THREE, fine) {
+  const STEMS = fine ? 9 : 8, UP = fine ? 13 : 10, wide = fine ? 1 : 1.25; // blossoms on a stem, and their size
   const rand = rng(77), pos = [], nor = [], bloom = [], P = (list, n, b) => { for (const v of list) { pos.push(...v); nor.push(...n); bloom.push(b); } };
   for (let i = 0; i < 14; i++) { // leaves: blades that bend outwards
     const a = i * 2.4 + rand() * 0.5, c = Math.cos(a), s = Math.sin(a), l = 0.05 + 0.06 * rand(), y = 0.1 + 0.07 * rand(), w = 0.007, n = [c * 0.4, 0.9, s * 0.4];
     const foot = [[-s * w, 0, c * w], [s * w, 0, -c * w]], knee = [[c * l * 0.6 - s * w, y, s * l * 0.6 + c * w], [c * l * 0.6 + s * w, y, s * l * 0.6 - c * w]];
     P([foot[0], knee[0], foot[1], foot[1], knee[0], knee[1], knee[0], [c * l * 1.5, y * 0.95, s * l * 1.5], knee[1]], n, 0);
   }
-  for (let i = 0; i < 9; i++) { // stems
-    const a = i * 2.4, q = 0.05 * Math.sqrt(i / 9), out = 0.03 + 0.06 * Math.sqrt(i / 9), high = 0.22 + 0.08 * rand(), long = high * (0.4 + 0.15 * rand()), c = Math.cos(a), s = Math.sin(a);
+  for (let i = 0; i < STEMS; i++) { // stems
+    const a = i * 2.4, q = 0.05 * Math.sqrt(i / STEMS), out = 0.03 + 0.06 * Math.sqrt(i / STEMS), high = 0.22 + 0.08 * rand(), long = high * (0.4 + 0.15 * rand()), c = Math.cos(a), s = Math.sin(a);
     const at = (y) => { const k = q + out * (y / high) ** 1.5; return [c * k, y, s * k]; }, [tx, ty, tz] = at(high - long);
     P([[c * q - s * 0.003, 0, s * q + c * 0.003], [c * q + s * 0.003, 0, s * q - c * 0.003], [tx, ty, tz]], [c * 0.4, 0.9, s * 0.4], 0);
-    for (let k = 0; k < 13; k++) {
-      const t = k / 12, [x, y, z] = at(high - long * (1 - t)), b = k * 2.4 + rand(), r = (0.017 - 0.011 * t) * (0.8 + 0.4 * rand()), e = Math.cos(b), f = Math.sin(b), h = 0.012 - 0.004 * t;
+    for (let k = 0; k < UP; k++) {
+      const t = k / (UP - 1), [x, y, z] = at(high - long * (1 - t)), b = k * 2.4 + rand(), r = wide * (0.017 - 0.011 * t) * (0.8 + 0.4 * rand()), e = Math.cos(b), f = Math.sin(b), h = wide * (0.012 - 0.004 * t);
       const tip = [x + e * r * 1.5, y + h * 0.5, z + f * r * 1.5], low = [x + e * r * 0.3, y - h * 0.6, z + f * r * 0.3], left = [x + e * r * 0.7 - f * r * 0.7, y + h * 0.4, z + f * r * 0.7 + e * r * 0.7], right = [x + e * r * 0.7 + f * r * 0.7, y + h * 0.4, z + f * r * 0.7 - e * r * 0.7], top = [x + e * r * 0.2, y + h * 1.3, z + f * r * 0.2];
-      P([low, left, tip, low, tip, right, left, top, tip, tip, top, right], [e * 0.6, 0.8, f * 0.6], 1);
+      P([low, left, tip, low, tip, right, ...(fine ? [left, top, tip, tip, top, right] : [])], [e * 0.6, 0.8, f * 0.6], 1);
     }
   }
   const g = new THREE.BufferGeometry();
