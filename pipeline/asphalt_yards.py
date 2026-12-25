@@ -641,7 +641,7 @@ YARDS = {
     # Hugo Hammars kaj (T08). Behind the fence it is old asphalt or gravel, as grey as asphalt; along the water runs a strip of concrete. The yard by the crane was like that in 2025, and has new asphalt on a photo of May 2026
     "Hugo Hammars kaj, behind the fence": [[(-898.9, -256), (-890.8, -257.8), (-880, -283), (-805, -254.8), (-775, -241), (-777, -230), (-789, -201.5), (-797, -175), (-819.2, -179.2), (-805.9, -217.7), (-841.3, -231.6)]],
     "between the car park, the hall and crane 10": [[(-841.3, -231.6), (-805.9, -217.7), (-819.2, -179.2), (-820, -172), (-838, -172), (-911.7, -207.4), (-916.1, -219.9), (-856.9, -194.8)]],
-    # Påvelund (T69): the lanes of the estate on Relingsgatan, which the streets beyond the map do not have, and the yards before its garages
+    # Påvelund (T69): the lanes of the estate on Relingsgatan, which the streets beyond the map do not have, the yards before its garages, and that round the halls
     "Relingsgatan, lane 1": way(5, (-4887.3, 4840.5), (-4767.3, 4774.0)),
     "Relingsgatan, lane 2": way(5, (-4865.4, 4885.2), (-4733.4, 4810.5)),
     "Relingsgatan, lane 3": way(5, (-4839.5, 4930.5), (-4711.9, 4859.2)),
@@ -651,6 +651,7 @@ YARDS = {
     "Relingsgatan, before the garages 1": [[(-4901.8, 4808.8), (-4887.3, 4837.2), (-4881.5, 4845.8), (-4862.6, 4881.5), (-4860.8, 4884.3), (-4878.1, 4891.2), (-4876.9, 4873.5), (-4886.2, 4863.1), (-4895.4, 4844.6), (-4903.2, 4821.5)]],
     "Relingsgatan, before the garages 2": [[(-4871.2, 4891.9), (-4858.5, 4888.0), (-4843.9, 4907.4), (-4850.4, 4910.8), (-4858.5, 4912.7), (-4865.4, 4904.6)]],
     "Relingsgatan, before the garages 3": [[(-4842.3, 4938.1), (-4834.2, 4932.3), (-4812.8, 4968.5), (-4808.8, 4974.3), (-4786.9, 5011.7), (-4783.9, 5017.7), (-4762.2, 5055.1), (-4760.4, 5058.1), (-4773.1, 5061.5), (-4784.6, 5052.3), (-4798.5, 5026.9), (-4819.2, 4987.7), (-4839.5, 4948.5)]],
+    "Traneredsvägen, round the halls": [[(-4550.0, 5047.1), (-4537.6, 5045.3), (-4526.2, 5069.1), (-4516.3, 5093.3), (-4507.4, 5118.2), (-4509.2, 5146.6), (-4520.9, 5164.2), (-4634.7, 5164.2), (-4639.8, 5160.8), (-4639.8, 5118.2), (-4632.9, 5108.2), (-4554.7, 5062.0)]],
     # Bosgården and Bifrost in Mölndal, beyond the southern edge too: the car parks of OpenStreetMap, the asphalt of the photo of 2021, and a guess: the pavement before shops and garages (T62)
     **{f"{place}, {kind} {i}": [ring] for place, file in (("Bosgården", "bosgarden-yards.json"), ("Bifrost", "bifrost-yards.json"))
        for kind, rings in json.loads(pathlib.Path(__file__).with_name(file).read_text()).items() if kind != "playground" for i, ring in enumerate(rings, 1)},
