@@ -23,7 +23,7 @@ const cuts = (h, rings) => rings.map((ring) => ({ ring, h, wall: '#e8e7e2', cap:
 
 /** A square bay set on its corner, `r` metres from the middle to each, `h` high under a white tent. */
 const tentBay = (x, z, r, h, ground) => ({ ring: [x, -z + r, x - r, -z, x, -z - r, x + r, -z], h, ground, wall: '#ece7da', cap: '#e4e6e4', tent: { rise: r * 0.9, sheet: '#dfe3e3' }, ...(ground ? {} : { blind: 1 }) });
-const TORP = '#e0dac9', torp = (more) => ({ style: STONE, hall: 2, walls: [TORP], tiles: 1, sheet: '#33404a', cap: '#66736f', shut: 1, ...more }), hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], ...more });
+const TORP = '#e0dac9', torp = (more) => ({ style: STONE, hall: 2, walls: [TORP], tiles: 1, sheet: '#4a545b', cap: '#66736f', shut: 1, ...more }), hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], ...more });
 
 export const LOOKS = {
   // The new quarter south of Bö, after 2010: terraces like white boxes, and blocks between them under dark, blue-grey or planted roofs.
@@ -299,7 +299,7 @@ const HOUSES = {
     [3111, 896], [3113, 915],
   ],
   kaTorpNew: [
-    [3135, 904],
+    [3129, 905], [3135, 889], [3139, 903], [3138, 919],
   ],
   kaTennisHall: [
     [3527, 753],

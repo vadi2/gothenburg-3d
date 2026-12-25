@@ -18,6 +18,8 @@ const row = (wall, more) => render({ walls: [wall], ...more });
 const slab = (wall, more) => row(wall, { plain: undefined, ...more });
 const flat = (wall, cap, more) => ({ style: LAMELLA, walls: [].concat(wall), roof: 'flat', cap, plain: 1, ...more });
 
+// Wide windows with dark frames flush with a smooth wall, one to a bay in every storey: Ingrid Wallberg's rows on the book's photos of 1937 and later.
+const WIDE = { ribbon: { frame: '#4b4742', from: 0.95, to: 2.2, every: 1, rows: 1, pier: 0.45 } };
 const PLASTER = '#ddd6c2', SLATE = '#8b9095';
 
 export const LOOKS = {
@@ -81,10 +83,11 @@ export const LOOKS = {
   ovRow: row('#e4e1d7'),
   ovRowStrip: row('#e4e1d7', { felt: '#96694f' }), // tiles towards the street and the garden; the pale strip of sheet between them, seen only from above, is left out
   ovRowDormers: row('#e0dccf', { dormers: 1 }),
-  ovRowSlope: row('#e4e1d7', { overlook: 1, roof: 'skillion', pitch: 0.16, falls: [3200, -400], tiles: undefined, sheet: '#b4b0a8' }),
+  ovRowSlope: row('#e4e1d7', { overlook: 1, dress: WIDE, roof: 'skillion', pitch: 0.16, falls: [3200, -400], tiles: undefined, sheet: '#b4b0a8' }),
   // Brödragatan by Ingrid Wallberg: a low roof of one slope, a terrace along the whole top floor to the west.
-  ovRowTerrace: row('#e6e4dc', { overlook: 1, roof: 'skillion', pitch: 0.16, falls: [3200, -480], tiles: undefined, sheet: '#545b60' }),
-  ovRowDeck: flat('#e6e4dc', '#dedcd4', { deck: ['#cfcabd', '#a9a294', '#b39a76'], shut: 1 }), // the terrace of these two
+  ovRowTerrace: row('#e6e4dc', { overlook: 1, dress: WIDE, roof: 'skillion', pitch: 0.16, falls: [3200, -480], tiles: undefined, sheet: '#545b60' }),
+  ovRowDeck: flat('#e6e4dc', '#dedcd4', { deck: ['#cfcabd', '#a9a294', '#b39a76'], shut: 1, dress: WIDE }), // the terrace of these two
+  ovRowBand: row('#e4e1d7', { dress: { ribbon: { ...WIDE.ribbon, every: 2, pier: 0.5 } } }), // Bångejordsgatan, 1934: a band of windows along every storey, under tiles
   ovRowSquare: row('#e2dccb', { ridge: [0.68, -0.73], dormers: 1 }),
   ovRowBogatan: row('#e0d9c6', { ridge: [0.98, 0.21] }), // 1925 to 1938
   // East of Brödragatan, 1980s: white, brown concrete tiles.
@@ -263,9 +266,8 @@ const HOUSES = {
   ],
   ovRow: [
     [2636, 378], [2605, 383], [2637, 384], [2573, 387], [2606, 390], [2638, 391], [2574, 393], [2606, 396], [2639, 398], [2575, 400], [2607, 402], [2640, 404], [2576, 406], [2608, 409],
-    [2577, 413], [2543, 441], [2544, 449], [2547, 468], [2548, 476], [2551, 497], [2552, 505], [2628, 516], [2595, 516], [2628, 522], [2595, 522], [2595, 528], [2628, 528], [2595, 534],
-    [2628, 535], [2595, 540], [2628, 541], [2595, 547], [2628, 547], [2595, 553], [2628, 554], [2595, 559], [2628, 560], [2730, 365], [2731, 372], [2700, 372], [2669, 376], [2701, 378],
-    [2732, 378], [2669, 382], [2702, 384], [2733, 385], [2670, 388], [2702, 390], [2734, 391], [2671, 394], [2703, 395], [2672, 400],
+    [2577, 413], [2543, 441], [2544, 449], [2547, 468], [2548, 476], [2551, 497], [2552, 505], [2730, 365], [2731, 372], [2700, 372], [2669, 376], [2701, 378], [2732, 378], [2669, 382],
+    [2702, 384], [2733, 385], [2670, 388], [2702, 390], [2734, 391], [2671, 394], [2703, 395], [2672, 400],
   ],
   ovRowStrip: [
     [2759, 416], [2760, 423], [2760, 430], [2760, 449], [2760, 456], [2760, 462], [2761, 469], [2761, 475], [2761, 481], [2761, 488],
@@ -284,6 +286,10 @@ const HOUSES = {
   ovRowDeck: [
     [2538, 392], [2539, 398], [2540, 405], [2541, 411], [2542, 418], [2645, 463], [2611, 467], [2646, 470], [2577, 472], [2612, 474], [2647, 476], [2578, 479], [2613, 480], [2648, 483],
     [2578, 485], [2614, 487], [2648, 490], [2579, 492], [2615, 494], [2580, 498],
+  ],
+  ovRowBand: [
+    [2628, 516], [2595, 516], [2628, 522], [2595, 522], [2595, 528], [2628, 528], [2595, 534], [2628, 535], [2595, 540], [2628, 541], [2595, 547], [2628, 547], [2595, 553], [2628, 554],
+    [2595, 559], [2628, 560],
   ],
   ovRowSquare: [
     [2371, 494], [2376, 499], [2381, 505], [2386, 510],

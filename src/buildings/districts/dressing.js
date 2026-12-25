@@ -2,7 +2,7 @@
 // edge of the roof, upright slats before a set-back ground floor, round awnings over a restaurant (`domes`), upright
 // piers of brick (`piers`, `from` a height), slits of light in a closed wall of `boards` (`slits`),
 // a sloping ledge of sheet along the first floor (`ledge`) and upright strips where two walls meet (`joints`), both only on walls that face `to`, long bands of windows instead of single ones
-// (`ribbon`: { wall, frame, from, to: metres up, every: bays to a band }) and two columns under a small gable at the door (`columns`: their colour). A look asks for them with `dress`. All of it is a few flat
+// (`ribbon`: { wall: its colour round them, or none for the wall's own look, frame, from, to: metres up, every: bays to a band, rows: 1 for one in every storey, `from` and `to` above its floor, pier: metres of wall at each end }) and two columns under a small gable at the door (`columns`: their colour). A look asks for them with `dress`. All of it is a few flat
 // pieces in the mesh of the walls, so it costs no draw calls. Windows follow the shader's grid for offices of brick.
 import { LAMELLA, MODERN, PLAIN, WOOD, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
@@ -13,9 +13,9 @@ const HIGH_ROW = 0.95, CLOSED = LAMELLA | (15 << 4); // m, height of the thin ro
 
 /**
  * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `door` counts from 1, 0 for none; `col` is the wall's colour,
- * `cap` a colour to work with.
+ * `cap` a colour to work with, `closed()` sets the wall's own look without its windows.
  */
-export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap }) {
+export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap, closed }) {
   if (d.kiosk) { dressKiosk(t, d.kiosk, { ax, ay, ux, uy, L, base, eaves, cap }); t.setNormal(uy, 0, ux); t.setColor(col); return; }
   if (d.ribbon ? bays < 1 : L < (d.min ?? 6) || bays < 3) return;
   const bw = L / bays, cell = eaves / floors, mid = Math.min(1.75, cell * 0.56), nx = uy, nz = ux;
@@ -41,19 +41,23 @@ export function dress(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays, door
     }
   }
   if (d.ribbon) {
-    // The wall over the shader's windows, then a frame, glass in it and posts, from pier to pier. The bay of the door stays as it is.
-    const { wall, frame, from, to, every } = d.ribbon, PIER = 0.35, EDGE = 0.07, runs = door ? [[0, door - 1], [door, bays]] : [[0, bays]];
-    for (const [b0, b1] of runs) {
-      if (b1 <= b0) continue;
-      paint(wall); flat(b0 * bw, b1 * bw, 0.1, to + 0.13, 0.02);
-      const n = Math.max(1, Math.round((b1 - b0) / every)), step = ((b1 - b0) * bw) / n;
-      for (let i = 0; i < n; i++) {
-        const a = b0 * bw + i * step + PIER, b = a + step - 2 * PIER, panes = Math.max(1, Math.round((b - a) / 1.1)), w = (b - a) / panes;
-        paint(frame); flat(a, b, from, to, 0.03);
-        for (let k = 0; k < panes; k++) {
-          const l = a + k * w + EDGE, r = a + (k + 1) * w - EDGE;
-          t.setColor(cap.set('#3a4144')); t.setFac(MODERN, seed, 1, 0); t.setNormal(nx, 0, nz);
-          at(l, from + EDGE, 0.04, 0.3, 0.6, 3, 3); at(r, from + EDGE, 0.04, 2.7, 0.6, 3, 3); at(r, to - EDGE, 0.04, 2.7, 2.4, 3, 3); at(l, to - EDGE, 0.04, 0.3, 2.4, 3, 3); t.quad();
+    // The wall over the shader's windows, then a frame, glass in it and posts, from pier to pier. The bay of the door stays as it is, but not the storeys above it.
+    const { wall, frame, from, to, every, rows, pier = 0.35 } = d.ribbon, EDGE = 0.07;
+    for (let f = 0; f < (rows ? floors : 1); f++) {
+      const up = f * cell, runs = door && !f ? [[0, door - 1], [door, bays]] : [[0, bays]];
+      for (const [b0, b1] of runs) {
+        if (b1 <= b0) continue;
+        const top = rows ? up + cell - (f === floors - 1 ? 0.1 : 0) : to + 0.13, foot = f ? up : 0.1;
+        if (wall) { paint(wall); flat(b0 * bw, b1 * bw, foot, top, 0.02); } else { closed(); t.setNormal(nx, 0, nz); clad(b0 * bw, 0.02, b0 * bw, b1 * bw, 0.02, b1 * bw, foot, top); }
+        const n = Math.max(1, Math.round((b1 - b0) / every)), step = ((b1 - b0) * bw) / n;
+        for (let i = 0; i < n; i++) {
+          const a = b0 * bw + i * step + pier, b = a + step - 2 * pier, panes = Math.max(1, Math.round((b - a) / 1.1)), w = (b - a) / panes;
+          paint(frame); flat(a, b, up + from, up + to, 0.03);
+          for (let k = 0; k < panes; k++) {
+            const l = a + k * w + EDGE, r = a + (k + 1) * w - EDGE, y0 = up + from + EDGE, y1 = up + to - EDGE;
+            t.setColor(cap.set('#3a4144')); t.setFac(MODERN, seed, 1, 0); t.setNormal(nx, 0, nz);
+            at(l, y0, 0.04, 0.3, 0.6, 3, 3); at(r, y0, 0.04, 2.7, 0.6, 3, 3); at(r, y1, 0.04, 2.7, 2.4, 3, 3); at(l, y1, 0.04, 0.3, 2.4, 3, 3); t.quad();
+          }
         }
       }
     }
