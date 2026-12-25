@@ -6,9 +6,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { corners } from '../yards/kalleback-court.js';
 import { GROWING } from '../yards/court-rows.js';
-import { BEDS, CABINS, CONTAINERS, HEAPS, SITE } from '../yards/kalleback-site.js';
+import { BEDS, CABINS, CONTAINERS, GOODS, HEAPS, SITE } from '../yards/kalleback-site.js';
 import { PARASOL, SEAT, TABLE } from '../yards/overas-home.js';
-import { goods, models } from './terrain-yards.js';
+import { goods, KINDS, models } from './terrain-yards.js';
 
 const { BoxGeometry, Color, ConeGeometry, Float32BufferAttribute, InstancedMesh, Mesh, MeshLambertMaterial, Object3D } = THREE;
 
@@ -66,6 +66,10 @@ export default {
       add(g, GRAVEL[i % 2], x, y + high / 2 - 0.4, z, i);
       ctx.addCollider(Float64Array.from({ length: 16 }, (_, k) => (k % 2 ? z - 0.6 * reach * Math.sin((k >> 1) * Math.PI / 4) : x + 0.6 * reach * Math.cos((k >> 1) * Math.PI / 4))), 'landmark');
     }
+    for (const [kind, places] of Object.entries(GOODS)) put('skar-works-yard-' + kind, model[kind], places.map(([x, z, rot, colour = '#ffffff']) => {
+      const { hx, hz } = KINDS[kind], [low, high] = stand(x, z, rot, 2 * hx, 2 * hz);
+      return [x, (low + high) / 2 - 0.03, z, rot, colour];
+    }));
     const boxes = CONTAINERS.map(([x, z, rot, colour]) => { // on a slope partly dug in, partly on blocks
       const [low, high] = stand(x, z, rot, 6.06, 2.44), foot = Math.max(low + 0.35 * (high - low), high - 0.7);
       if (foot - low > 0.05) add(new BoxGeometry(5.7, foot - low + 0.3, 2.1), BLOCKS, x, (foot + low - 0.3) / 2 + 0.03, z, rot);
