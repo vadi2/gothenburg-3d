@@ -6,7 +6,8 @@ White, 1993; now used by the university and the College of Stage and Music (the 
 street, 65.9 on the lawn, 62.9 round both yards. The house between them 64.6 at the back, the low hall behind it 57.7, the porch 55.4.
 
 **Read off the city's aerial photos of 2017, 2021 and 2025** (CC0): the northern wings slope to the street, the other three to the yard, with a mitre in the southern corners. On each southern wing a room for
-machines, 16 by 6 m, under grey sheet that rises a little in the middle; its eastern one has the hatch on its western side, the western one on its eastern. Four rows of windows to the lawn, two to the street.
+machines, 16 by 6 m, under grey sheet that rises a little in the middle; its eastern one has the hatch on its western side, the western one on its eastern. Four rows of windows to the lawn, two to the street;
+in the game the lowest row leaves out nine of its 22 places at the outer ends, where the lawn rises over the sill.
 A red canopy over the doors to the lawn. The house is tied to its neighbour in the east by a lower link.
 
 **From the photo on the owner's page:** yellowish brick, dark eaves of sheet, tall windows in green frames on the ground floor and small square ones above. It is a small old picture of a part with two storeys that
