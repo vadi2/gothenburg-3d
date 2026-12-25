@@ -19,7 +19,7 @@ export const LOOKS = {
   krokRoofSchool: { ...BURAS.burasSchool, sheet: GREY },
   krokRoofSchoolWing: { ...BURAS.burasSchoolWing, sheet: GREY },
   // The preschool: mint green walls, the photo shows them because it leans; two storeys. The windows are a guess, posts of pale wood along its yard are left out.
-  krokRoofPreschool: { style: LAMELLA, walls: ['#b1c6bc'], hall: 2, roof: 'flat', felt: BLUE, fresh: 1, noPlant: 1, plain: 1 },
+  krokRoofPreschool: { style: LAMELLA, walls: ['#b1c6bc'], hall: 2, roof: 'flat', fresh: 1, noPlant: 1, plain: 1 },
 };
 
 const box = (w, d, col, at) => ({ kind: 'box', w, d, col, at });
@@ -122,7 +122,7 @@ const ROOFS = [
   [1327, 3185, { solar: '-7.6:-2.1,0.3:4 -7.6:-2.1,-4.3:-0.4' }],
   [1645, 3104, { solar: '-4.2:0,-1.7:0.4 4.8:6.8,-1.7:0.4' }],
   [1177, 2810, { solar: '-23.9:-20,-4.9:-2 -20:-13.5,-4.9:-3.5 -13:-4,-4.9:-2 -3:2.7,-4.9:-3.5 3:12.4,-4.9:-2 13:20,-4.9:-3.5 20:23.5,-4.9:-2' }],
-  [1354, 2918, { look: 'krokRoofPreschool', flat: 1, tops: cells([-19.6, -10, -9, -2.2], [-9.5, -4.5, -9, -2.2], [-2.8, 8, -9, -2.2], [9.5, 15, -10, -3.5], [16, 21, -10.5, -4.5]) }],
+  [1354, 2918, { look: 'krokRoofPreschool', flat: 1, felt: BLUE, tops: cells([-19.6, -10, -9, -2.2], [-9.5, -4.5, -9, -2.2], [-2.8, 8, -9, -2.2], [9.5, 15, -10, -3.5], [16, 21, -10.5, -4.5]) }],
   [1195, 3006, { tops: cells([-6.5, 0.8, -4.6, -0.6], [2.7, 7.3, -4.6, -0.6], [-5.7, -3.9, 0, 3], [-1.5, 1.6, 1, 4.4]) }],
   [1327, 3247, { tops: cells([-4.6, -1.5, -2.2, 3], [-1, 1.6, 2.8, 4.6], [2, 5, -1.3, 2.6], [-1, 3.5, -4.6, -3.2]) }],
   [1405, 2614, { tops: cells([-13, -1.6, -5.3, 1.2], [0, 11, -5.3, 1.2], [-12.3, -9.8, 2.6, 5.2]) }],

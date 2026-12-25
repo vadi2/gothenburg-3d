@@ -37,7 +37,7 @@ function front(p, f, e, y0, y1, top, wall) {
 function slab(p, f, ring, long, y1, top, wall, foot, stairs) {
   edges(ring).forEach((e, i) => { if (long.includes(i)) front(p, f, e, foot, y1, top, wall); else strip(f, e, 0, e.len, foot, top, wall); });
   flat(p, f, ring, top + 0.1, { edge: '#6f756f' });
-  for (const s of stairs) spiral(p, s, Math.max(-1, p.ground(...s)), y1, STEEL);
+  for (const s of stairs) spiral(p, s, Math.max(foot, p.ground(...s)), y1, STEEL);
 }
 
 /** Rooms for machines along the middle of a roof, `spots`: [x, z], each `l` long along the slab. */
@@ -57,7 +57,7 @@ function emilsbro(p, f, drop) {
   p.prism(p.grow(BRIDGE, -0.05), UNDER, UNDER + 0.05, PALE, PALE);
   const W = edges(BRIDGE);
   for (const i of [1, 3]) for (let s = 0; s < 6; s++) for (let j = 0; j < 8; j++) pane(p, f, W[i], (W[i].len * (j + 0.5)) / 8, UNDER + 1.9 + s * 2.78, 0.95, 1.55);
-  for (const [i, ts] of [[0, [2, 4.6, 7]], [2, [W[2].len - 1.6, W[2].len - 4]]]) for (let s = 0; s < 6; s++) for (const t of ts) pane(p, f, W[i], t, UNDER + 1.9 + s * 2.78, 0.6, 1.55);
+  for (const [i, ts] of [[0, [2, 4.6, 7]], [2, [1.6, 4]]]) for (let s = 0; s < 6; s++) for (const t of ts) pane(p, f, W[i], t, UNDER + 1.9 + s * 2.78, 0.6, 1.55);
   flat(p, f, BRIDGE, ROOF + 0.1, { edge: METAL });
   p.prism(ROOM, foot, UNDER + 0.02, PALE, PALE);
   const [passage, , , street] = edges(ROOM);
