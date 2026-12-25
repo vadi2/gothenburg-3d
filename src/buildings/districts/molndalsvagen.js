@@ -39,11 +39,17 @@ export const LOOKS = {
   mileRiver: modern('#e3e3dd', SLATE, { balcony: rail('#d8e0e3', 2, WEST) }),
   mileRiverSouth: modern('#e3e3dd', SLATE, { balcony: { ...rail('#3f7392', 2, SOUTH), cols: ['#dfe3e2', '#3f7392'] } }),
   // The office tower: bands of blue glass and white sheet; the one beside it glass, with white ends and small square windows.
-  mileTower: { style: MODERN, seed: 80, walls: ['#3f6785'], roof: 'flat', felt: '#5a5f5a', cap: '#dcdfe0', board: 0.8, bands: { col: '#dadddd', from: 0, to: 0.4 } },
+  mileTower: { style: MODERN, seed: 80, walls: ['#3f6785'], roof: 'flat', felt: '#5a5f5a', cap: '#dcdfe0', board: 0.8, bands: { col: '#dadddd', from: 0, to: 0.4 },
+    // Solar cells, the plant room and what stands beside it: aerial photo of 2025, moved back by the 6 m that so high a roof leans in it.
+    solar: { at: [[2145.9, 2608, 2148.9, 2615.5, 12], [2158, 2618.3, 2159.7, 2622.6, 6.6], [2161.2, 2627.3, 2166.4, 2641, 7], [2154.5, 2636.8, 2156.5, 2642, 10]] },
+    works: [{ at: [2145.2, 2623.6, 2153.6, 2620.6, 2156.8, 2629.2, 2148.4, 2632.3], skin: 'dark', walls: 3 }, { at: [2145.4, 2619.8, 2158.6, 2614.8, 2159.4, 2617, 2146.2, 2622], skin: 'white', walls: 1.2 }] },
+  // The part of 30 m round it: turf on the roof, a pale terrace in the south-west.
+  mileTowerLow: { style: MODERN, seed: 80, walls: ['#3f6785'], roof: 'flat', felt: '#6b6440', cap: '#dcdfe0', board: 0.8, bands: { col: '#dadddd', from: 0, to: 0.4 },
+    works: [{ at: [2136.6, 2631.8, 2145.4, 2628.5, 2151.9, 2647.6, 2146.7, 2657.2], skin: 'cream', walls: 0.06 }] },
+  mileTowerHall: { style: MODERN, seed: 80, walls: ['#3f6785'], roof: 'flat', felt: '#6b6440', cap: '#dcdfe0', board: 0.8, hall: 2 },
   mileGlass: { style: MODERN, seed: 60, walls: ['#56707a'], roof: 'flat', felt: '#8b8d8c', cap: '#dcdcd6', board: 0.8 },
   mileGlassTop: { style: MODERN, seed: 60, walls: ['#55595a'], blind: 1, roof: 'flat', felt: '#77704e', cap: '#55595a', board: 0.2 },
   mileYellow: { style: MODERN, seed: 80, walls: ['#b8954a'], roof: 'flat', felt: '#7e8283', cap: '#c3a458' },
-  mileDeck: { style: MODERN, hall: 5, seed: 60, walls: ['#b4b8b8'], roof: 'flat', felt: '#8b8d8b', cap: '#c4c7c6', board: 1 },
   // The works by the river: two floors of red brick with rows of windows round four light wells, and long halls behind, each under a ridge of its own.
   mileWorks: { style: MODERN, seed: 40, hall: 2, walls: ['#96543f'], brick: 1, roof: 'flat', felt: '#565c60', cap: '#6f8f82', board: 0.5 },
   mileHall: { style: MODERN, seed: 40, hall: 1, walls: ['#96543f'], brick: 1, roof: 'gabled', pitch: 0.24, sheet: '#4a5054' },
@@ -52,6 +58,10 @@ export const LOOKS = {
   mileGutterGreen: { style: MODERN, seed: 41, hall: 1, walls: ['#96543f'], brick: 1, roof: 'flat', felt: '#a3c2b4', cap: '#9dbcae' },
   // The bent row under the wood: white walls, orange tiles, dormers along both sides.
   mileBent: { style: LAMELLA, walls: ['#dedbd2'], plain: 1, roof: 'hipped', tiles: 1, felt: '#cf7a50', dormers: 1 },
+  // On the hill west of the tramway: four floors under brown tiles, and low wings of one floor under blue-grey sheet. The colour of the walls is a guess.
+  mileHillHigh: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'gabled', tiles: 1, felt: '#a5694c' },
+  mileHillLow: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'gabled', pitch: 0.2, sheet: '#6b818a' },
+  mileHillLink: { style: LAMELLA, walls: ['#ddd2bb'], plain: 1, roof: 'flat', felt: '#6b818a' },
   // The upper car park on the slope behind Krokslätts Parkgata: closed walls of concrete, the tarmac level with the hill.
   mileUpperDeck: { style: MODERN, walls: ['#a3a19a'], gable: '#a3a19a', blind: 1, roof: 'flat', felt: '#8f8c86', cap: '#b3b0a8', board: 0.9 },
   // The gearbox factory on Nellickevägen: red brick under red tiles, bare grey plaster on the gable; a low front along the river with a pale band of windows; the hall behind.
@@ -73,12 +83,12 @@ const HOUSES = [
   [2117, 3071, 'mileBrick'], [2146, 3120, 'mileBrickOrange'], [2142, 3121, 'mileBrickStair'], [2110, 3095, 'mileBrick'], [2066, 3114, 'mileBrickTan'],
   [2170, 3181, 'mileGreen'], [2162, 3193, 'mileGreenBack'],
   [2091, 2678, 'mileRiver'], [2093, 2724, 'mileRiver'], [2136, 2695, 'mileRiver'], [2132, 2726, 'mileRiverSouth'],
-  [2156, 2634, 'mileTower'], [2093, 2638, 'mileGlass'], [2095, 2639, 'mileGlassTop'], [2176, 2702, 'mileYellow'], [2197, 2660, 'mileDeck'],
+  [2155, 2626, 'mileTower'], [2151, 2634, 'mileTowerLow'], [2161, 2657, 'mileTowerHall'], [2093, 2638, 'mileGlass'], [2095, 2639, 'mileGlassTop'], [2176, 2702, 'mileYellow'],
   [2031, 2843, 'mileLow'], [1509, 2889, 'mileUpperDeck'],
   [2249, 3080, 'mileWorks'], [2331, 3155, 'mileWorks'], [2347, 2994, 'mileWorks'], [2285, 2985, 'mileWorks'], [2253, 2990, 'mileWorks'],
   [2290, 3001, 'mileHall'], [2298, 3022, 'mileHall'], [2304, 3043, 'mileHall'], [2301, 3068, 'mileHall'], [2306, 3113, 'mileHall'], [2299, 3094, 'mileHall'], [2314, 3132, 'mileHall'],
   [2287, 2990, 'mileGutter'], [2294, 3011, 'mileGutter'], [2301, 3032, 'mileGutter'], [2298, 3057, 'mileGutter'], [2292, 3083, 'mileGutterGreen'], [2303, 3103, 'mileGutterGreen'], [2310, 3124, 'mileGutterGreen'],
-  [1777, 3057, 'mileBent'],
+  [1777, 3057, 'mileBent'], [1778, 2640, 'mileHillHigh'], [1811, 2664, 'mileHillLow'], [1781, 2676, 'mileHillLow'], [1795, 2652, 'mileHillLink'],
   [1698, 1675, 'mileGearHead'], [1704, 1703, 'mileGearLong'], [1695, 1705, 'mileGearFront'], [1747, 1697, 'mileGearHall'], [1725, 1629, 'mileGearHall'], [1756, 1648, 'mileGearHall'],
   [2196, 2848, 'mileCars'], [2167, 2791, 'mileCars'], [2172, 3278, 'mileCarsDark'],
 ];

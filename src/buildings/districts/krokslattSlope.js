@@ -55,6 +55,8 @@ export const LOOKS = {
   slopeBlackOrange: villa('#3b3d42', ORANGE),
   slopeBlackOrangeGambrel: villa('#3b3d42', ORANGE, 'gambrel'),
   slopeBlackDark: villa('#3b3d42', DARK),
+  // Mäster Bengtsgatan: a flat brown roof between bushes on the aerial photo of 2025, with a paved yard to the north. Walls and windows are a guess.
+  slopeHut: { style: LAMELLA, plain: 1, roof: 'flat', walls: ['#b9b2a4'], felt: '#6b5d50' },
   // Larger houses among the villas.
   slopeLowWhite: block('#e2e2de', BROWN, { roof: 'hipped' }),
   slopeSchool: { style: LAMELLA, walls: ['#cfd2d0'], roof: 'flat', felt: DARK, cap: DARK, plain: 1 },
@@ -125,6 +127,7 @@ const HOUSES = [
   [989, 2598, 'slopeSchool'],
   [1910, 2233, 'worksYellowSheet'], [1905, 2246, 'worksYellowSheet'],
   [1894, 2106, 'worksVilla'],
+  [1627, 3227, 'slopeHut'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

@@ -1,5 +1,5 @@
 // What stands in the courtyards of the inner city: bicycles in stands and bins along the walls, a shed for the refuse, a bench, a frame for
-// beating carpets, a table. The yards are the areas marked `yard` in landuse.json, from pipeline/inner_yards.py. What stands in one is
+// beating carpets, a table. The yards are the areas marked `yard` in landuse.json, from pipeline/inner_yards.py and kalltorp_courts.py. What stands in one is
 // invented, always the same. Called by doors.js, which draws it with the things of the housing estates.
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 
@@ -28,6 +28,13 @@ export function* placeCourts(landuse, { fits, add, park, crowded, bikes, spread,
     if (l.c !== 'court') continue;
     yield;
     const ring = flatToXZArray(l.r[0]), { edges, size } = wallEdges(ring, blocked), [x0, z0] = ring, luck = (q) => hash(x0, z0, q);
+    if (l.yard === 6) { // a paved place to sit, away from the walls (pipeline/kalltorp_courts.py)
+      const x = (x0 + ring[4]) / 2, z = (z0 + ring[5]) / 2, rot = luck(6) < 0.5 ? 0 : Math.PI / 2; // a rectangle: the middle between two opposite corners
+      if (!fits(x, z, rot, 5.4, -1.4, 1.4, 0.3)) continue;
+      add('picnic', x, z, rot, 1.6, { wood: luck(7) });
+      if (luck(9) < 0.5) add('grill', x + 2.4 * Math.cos(rot), z - 2.4 * Math.sin(rot), rot, 0.5);
+      continue;
+    }
     if (size < 40 || !edges.length) continue;
     const total = edges.reduce((sum, e) => sum + e.long, 0);
     /** Tries for a place with its back `off` m from an edge along a wall. Returns [x, z, rot], front into the yard, or null. */
