@@ -1,6 +1,7 @@
 // The other cyclists behave: at busy cycle paths some are about, they stay on the path, keep right, stop for cars and trams, ride through
 // nobody and nothing, and nobody stands still for good. Watches three minutes of game time at each place. Draws nothing.
 // Build first (npm run build). Usage: node tests/cyclists.mjs [outDir] [--list]
+// run-all: 95 s
 import { readFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 import { cycleNetwork } from '../src/cyclists/network.js';
