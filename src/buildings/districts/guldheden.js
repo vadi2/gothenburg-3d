@@ -5,6 +5,14 @@ import { settleHouses } from './settle.js';
 
 const WHITE = ['#e4e3de'];
 
+// Mossen's houses in the wood: solar panels from end to end on the four tall ones, inside a pale edge, moss on the two others and the carports.
+const mossen = { style: MODERN, walls: ['#8b8c89'], seed: 80, roof: 'flat', cap: '#c3c7ca', bands: { col: '#cbc8c0', from: 0, to: 0.3 } };
+/** `x0`, `z0` to `x1`, `z1`: the middle line of the panels, in three strips. */
+function sunDeck(x0, z0, x1, z1) {
+  const long = Math.hypot(x1 - x0, z1 - z0), ox = (z0 - z1) / long, oz = (x1 - x0) / long;
+  return { ...mossen, felt: '#a4abb0', noPlant: 1, solar: { at: [-2.55, 0, 2.55].map((o) => [x0 + ox * o, z0 + oz * o, x1 + ox * o, z1 + oz * o, 2.4]) } };
+}
+
 export const LOOKS = {
   // Doktor Linds gata: four slabs in red sheet on a rock, a strip of windows up the end walls, balconies of raw concrete.
   linds: { style: LAMELLA, walls: ['#84584e'], roof: 'flat', cap: '#3c3e46', board: 0.35, felt: '#3a3c43', gable: '#84584e', strip: { from: 0.28, to: 0.72, col: '#dfddd4', seed: 40 }, balcony: { cols: ['#9c9284'], every: 2, long: 1 } },
@@ -57,9 +65,9 @@ export const LOOKS = {
   // The house by the roundabout, 1990s: white gables with stacks of balconies under tiles.
   roundabout: { style: LAMELLA, walls: ['#dedcd2'], roof: 'hipped', tiles: 1, felt: '#c58a6b', balcony: { cols: ['#e4e4de'], every: 2, min: 6 } },
   // Mossen: student slabs in grey, with a pale band under every row of windows.
-  // On the tall ones and the southern wing rows of solar panels on grey, on the two northern wings plants.
-  mossenSun: { style: MODERN, walls: ['#8b8c89'], seed: 80, roof: 'flat', cap: '#484b50', felt: '#8d969e', bands: { col: '#cbc8c0', from: 0, to: 0.3 } },
-  mossenGreen: { style: MODERN, walls: ['#8b8c89'], seed: 80, roof: 'flat', cap: '#484b50', felt: '#77703f', planted: 1, bands: { col: '#cbc8c0', from: 0, to: 0.3 } },
+  mossenSunNorth: sunDeck(692.7, 2690.3, 716.4, 2678.8), mossenSunMiddle: sunDeck(709.4, 2729.8, 734, 2720.8), mossenSunSouth: sunDeck(722.1, 2770.5, 747.7, 2765), mossenSunLow: sunDeck(754, 2772.6, 761.3, 2788.3),
+  mossenGreen: { ...mossen, felt: '#77703f', planted: 1 },
+  mossenCarport: { style: LAMELLA, walls: ['#8b8c89'], plain: 1, roof: 'flat', cap: '#8e8a78', felt: '#77703f', planted: 1 },
   // Johanneberg Science Park, 2015, two houses: dark brown bands round level glass, terraces of rusty sedum; the lower one in copper brown.
   scienceDark: { style: MODERN, walls: ['#6a5f58'], seed: 80, roof: 'flat', cap: '#41454a', board: 0.5, bands: { col: '#463c38', from: 0, to: 0.32 }, deck: ['#6c5c4e'], planted: 1, set: [10.8, 8.4, '#463c38', 3] },
   scienceBrown: { style: MODERN, walls: ['#7d6552'], seed: 80, roof: 'flat', cap: '#4a4e52', board: 0.5, bands: { col: '#7a5c45', from: 0, to: 0.36 }, deck: ['#6c5c4e'], planted: 1, set: [3.6, 6, '#7a5c45', 1] },
@@ -88,7 +96,7 @@ const HOUSES = [
   [485, 2825, 'oliveRow'],
   [583, 2520, 'careTile', 90, 1], [570, 2527, 'careSheet', 75, 1], [606, 2537, 'careTile', 90, 1], [605, 2516, 'careSheet', 75, 1], [590, 2538, 'careSheet', 75, 1], [618, 2554, 'careTile', 90, 1], [634, 2563, 'careTile'],
   [555, 2581, 'wedge'], [571, 2593, 'wedgeEnd'], [670, 2532, 'teknikpark'], [673, 2447, 'scienceDark', 192, 1], [713, 2431, 'scienceBrown', 196, 1], // measured 13 m, but the game's ground is 3 m too high at the street
-  [706, 2684, 'mossenSun'], [723, 2725, 'mossenSun'], [736, 2767, 'mossenSun'], [727, 2695, 'mossenGreen'], [742, 2739, 'mossenGreen'], [758, 2781, 'mossenSun'],
+  [706, 2684, 'mossenSunNorth'], [723, 2725, 'mossenSunMiddle'], [736, 2767, 'mossenSunSouth'], [727, 2695, 'mossenGreen'], [742, 2739, 'mossenGreen'], [758, 2781, 'mossenSunLow'], [696, 2721.3, 'mossenCarport'], [702.4, 2744.8, 'mossenCarport'], [718.2, 2784, 'mossenCarport'],
   [451, 3113, 'yellowRow'], [423, 3088, 'yellowRow'], [394, 3064, 'yellowRow'], [367, 3041, 'yellowRow'], [339, 3019, 'yellowRow'],
   [498, 3257, 'borgen'], [492, 3153, 'emma'], [422, 3245, 'emmaBrown'], [603, 3220, 'westringLong'], [575, 3125, 'emmaBrown'],
   [569, 3185, 'westringRed'], [577, 3220, 'westringRed'], [580, 3259, 'westringRed'], [541, 3158, 'westringRed', 126],
