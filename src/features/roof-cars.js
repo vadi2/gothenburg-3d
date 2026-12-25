@@ -28,7 +28,7 @@ export default {
           for (const [x, north] of row.cars) {
             let car = pick(random);
             for (let t = 0; t < 20 && (car.type.length > LONG || car.type.width > WIDE); t++) car = pick(random);
-            cars.push({ x, z: -north, y, rot: along + (random() < 0.7 ? 0 : Math.PI) + (random() - 0.5) * 0.04, pitch: 0, roll: 0, type: car.type, paint: car.paint, looks: random(), lot: true });
+            cars.push({ x, z: -north, y, rot: along + (random() < 0.7 ? 0 : Math.PI) + (random() - 0.5) * 0.04, pitch: 0, roll: 0, type: car.type, paint: car.paint, looks: random(), lot: true, onRoof: true });
           }
         }
       }
