@@ -3,9 +3,11 @@
 Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: public/data krokslatt-sheds.json; twice changes nothing)
        python3 -I pipeline/krokslatt_sheds.py public/data skar-sheds.json   (Skår and Kallebäck, docs/reference/skar.md)
        ... kalltorp-sheds.json   (docs/reference/kalltorp.md)
+       ... toltorp-west.json   (the western half of Toltorp, docs/reference/toltorp.md)
 
-A list has one house a line: r: outline in dm, x east and y north; h: height in dm; c: class; k: roof colour, if it could be read; e: 1 if the height is measured.
-Or gone: the first corner of an outline of the map with no house there now.
+A list has one house a line: r: outline in dm, x east and y north; h: height in dm; c: class; k: roof colour, if it could be read; e: 1 if the height is measured;
+g: 1 if it is a guess; rs: form of the roof, if it is not flat. Or gone: the first corner of an outline of the map with no house there now.
+Or moved: the first corner of an outline of the map that lies beside its house, and by: how far it has to go, east and north.
 """
 import json, pathlib, sys
 
@@ -21,15 +23,27 @@ def shape(b):
     return shapely.make_valid(shapely.Polygon(np.array(b["r"][0]).reshape(-1, 2)))
 
 
+def shift_houses(houses, roofs, moved):
+    """Puts each outline over its house, and the row with its roof colour with it."""
+    colours = {tuple(r["p"]): r for r in roofs}
+    for b in houses:
+        if by := moved.get(tuple(b["r"][0][:2])):
+            colour = colours.get(middle_m(b))
+            b["r"] = [[v + by[i % 2] for i, v in enumerate(ring)] for ring in b["r"]]
+            if colour:
+                colour["p"] = list(middle_m(b))
+
+
 def main(data, name="krokslatt-sheds.json"):
     rows = json.loads(pathlib.Path(__file__).with_name(name).read_text())
     sheds, gone = [s for s in rows if "r" in s], {tuple(s["gone"]) for s in rows if "gone" in s}
-    city, colours = (json.loads((data / f"{name}.json").read_text()) for name in ("buildings", "roofs"))
+    city, colours = (json.loads((data / f"{layer}.json").read_text()) for layer in ("buildings", "roofs"))
+    shift_houses(city["buildings"], colours["roofs"], {tuple(s["moved"]): s["by"] for s in rows if "moved" in s})
     old = [b for b in city["buildings"] if tuple(b["r"][0][:2]) not in gone]
     tree = shapely.STRtree([shape(b) for b in old])
     behind, roofs = {}, {}  # behind: number of the nearest house -> the new ones that follow it in the file
     for s in sheds:
-        new = {"r": [s["r"]], "h": s["h"], "c": s["c"], **({"g": 1, "e": 1} if s.get("e") else {}), "new": 1}  # g: the map did not say it, e: measured; "new": see pack.py
+        new = {"r": [s["r"]], "h": s["h"], "c": s["c"], **({"g": 1, "e": 1} if s.get("e") else {}), **{f: s[f] for f in ("g", "rs") if f in s}, "new": 1}  # g: the map did not say it, e: measured; "new": see pack.py
         over = tree.query(shape(new).representative_point(), predicate="within")
         if len(over):  # there already, perhaps moved a little off a street since
             new = old[over[0]]
