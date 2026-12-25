@@ -314,7 +314,9 @@ def main(raw, data, only=None):
         rest = [b for b, m in zip(old, mine) if not m]
         found = rest[:at] + read(raw, survey(only), only, AREAS[only]) + rest[at:]
     else:
+        old = json.loads((data / "far-houses.json").read_text())["buildings"]
         found = [b for name, area in AREAS.items() for b in read(raw, survey(name), name, area)]
+        found += [b for b in old if not any(within(b, area) for area in AREAS.values())]  # those of far_list.py
     lines = ",\n".join(json.dumps(b, separators=(",", ":"), ensure_ascii=False) for b in found)
     (data / "far-houses.json").write_text(f'{{"buildings":[\n{lines}\n]}}\n', encoding="utf-8")
     print(f"{len(found)} houses, {sum('e' in b for b in found)} measured, {sum('k' in b for b in found)} roofs")
