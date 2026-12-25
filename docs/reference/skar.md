@@ -72,3 +72,4 @@ low gables, 10 m wide, over its garden side, each in the plane of the wall and o
 **By the wood at 3660, 2470**: a pale barn of 10 by 8 m (*seen*; 3.5 m high and its walls are a *guess*), gravel round the houses, a second way to the east. The long house at 2459, 2268 has an asphalt court with a paved way on either side.
 The big shop at 2185, 1870 and the hall south of it, 2173, 1941, are blurred in
 the city's photo on purpose: they are left as they are, only the asphalt round them is new.
+Goods (`GOODS` in `src/yards/kalleback-site.js`): *seen* a yellow stack and three boxes in green, orange and green along the drive, small things between the heaps and the southern containers; *guess* what they are: planks, skips, pallets, stones, pipes and cable drums.
