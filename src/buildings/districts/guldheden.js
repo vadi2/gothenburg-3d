@@ -10,6 +10,8 @@ const PAIRS = { every: 14, rows: [1.3, -1.3], to: [0.94, -0.34], from: 6 }, WIDE
 /** Guldhedsskolan's pavilions and its houses under tiles, each also with solar panels below. */
 const SCHOOL_CELLS = { style: LAMELLA, walls: ['#dfe0da'], fresh: 1, roof: 'flat', cap: '#c3cdd0', board: 0.35, deck: ['#a4b1b6'], plain: 1 };
 const SCHOOL_TILED = { style: LAMELLA, walls: ['#e3d6c6'], roof: 'gabled', pitch: 0.42, tiles: 1, felt: '#c67c4a', trim: 1, plain: 1 };
+/** One of the three parts of its long house: fields of panels to the west, dormers of sheet to the east, at these parts of the ridge from the north. */
+const schoolSun = (panels, dormers) => ({ ...SCHOOL_TILED, solar: { parts: panels.map((part) => [-0.92, -0.39, ...part, 0.16, 0.82]) }, boxes: { col: '#8d9a96', sill: 0.5, at: dormers, wide: 1, to: [0.92, 0.39] } });
 
 const RED_ROW = { style: LAMELLA, walls: ['#875c50'], brick: 1, felt: '#b98f78', roof: 'hipped', tiles: 1, balcony: { cols: ['#4b4543'], every: 3, min: 9 } };
 const OLIVE_ROW = { style: LAMELLA, walls: ['#a59a7e', '#a0967c'], brick: 1, felt: '#cf9c84', roof: 'hipped', tiles: 1, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 } };
@@ -94,7 +96,9 @@ export const LOOKS = {
   // Two of them and the long school house under orange tiles have solar panels (photo of 2025).
   schoolSunNorth: { ...SCHOOL_CELLS, noPlant: 1, solar: { at: [[65, 2173, 82, 2170.4, 7], [84, 2170, 98, 2168, 7], [99.5, 2167.8, 107, 2166.7, 6]] } },
   schoolSunSouth: { ...SCHOOL_CELLS, solar: { at: [[57.9, 2192.5, 71.1, 2198.1, 5.6]] } },
-  schoolTiledSun: { ...SCHOOL_TILED, solar: { parts: [[0.04, 0.2, 0.2, 0.68], [0.23, 0.38, 0.2, 0.75], [0.4, 0.55, 0.2, 0.75], [0.57, 0.7, 0.2, 0.75], [0.81, 0.94, 0.06, 0.28]].map((part) => [-0.92, -0.39, ...part]) } },
+  schoolTiledSunNorth: schoolSun([[0.1, 0.45], [0.5, 0.93]], [0.3, 0.73]),
+  schoolTiledSun: schoolSun([[0.03, 0.24], [0.26, 0.5], [0.51, 0.73], [0.74, 0.97]], [0.12, 0.27, 0.42, 0.73]),
+  schoolTiledSunSouth: schoolSun([[0.12, 0.23], [0.31, 0.54], [0.56, 0.95]], [0.35, 0.58, 0.78]),
   schoolCells: SCHOOL_CELLS,
   schoolFelt: { style: LAMELLA, walls: ['#d9c6b4'], roof: 'flat', cap: '#d8d5cc', board: 0.35, deck: ['#5d666c'], plain: 1 },
   // Workshops at the southern end of Doktor Bex gata: a stair of low ridged roofs in red sheet; the walls are a guess.
@@ -135,7 +139,7 @@ const HOUSES = [
   [-3, 2814, 'linds1'], [51, 2827, 'linds2'], [-19, 2877, 'linds3'], [28, 2915, 'linds4'],
   [149, 2809, 'estridYellow'], [186, 2841, 'estridRed'], [217, 2875, 'estridYellow'], [247, 2913, 'estridRed'], [275, 2954, 'estridYellow'], [303, 2993, 'estridRed'],
   [169, 2888, 'estridNew'], [190, 2915, 'estridNew'], [211, 2941, 'estridNew'], [217, 2946, 'estridTerrace'], [203, 2923, 'estridTerrace'], [183, 2897, 'estridTerrace'], [169, 2877, 'estridTerrace'],
-  [196, 2237, 'schoolTiledSun'], [38, 2161, 'schoolTiled'], [27, 2226, 'schoolTiled'], [141, 2157, 'schoolCubes'], [148, 2267, 'schoolBrownFlat'], [188, 2274, 'schoolGym'],
+  [178, 2201, 'schoolTiledSunNorth'], [190, 2240, 'schoolTiledSun'], [214, 2269, 'schoolTiledSunSouth'], [38, 2161, 'schoolTiled'], [27, 2226, 'schoolTiled'], [141, 2157, 'schoolCubes'], [148, 2267, 'schoolBrownFlat'], [188, 2274, 'schoolGym'],
   [82, 2176, 'schoolSunNorth'], [64, 2198, 'schoolSunSouth'], [58, 2188, 'schoolCells'], [92, 2187, 'schoolCells'], [73, 2213, 'schoolCells'],
   [43, 2271, 'schoolFelt'], [67, 2283, 'schoolFelt'], [95, 2297, 'schoolFelt'], [484, 2902, 'redSheds'], [350, 2871, 'kindergarten'],
   [-1, 2206, 'schoolHall'], [12, 2171, 'schoolLink'], [17, 2184, 'schoolWing'], [131, 2175, 'schoolGrey'], [153, 2190, 'schoolPale'],
