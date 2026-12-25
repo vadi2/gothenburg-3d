@@ -26,11 +26,11 @@ Which outline is which house is worked out from the streets, not written anywher
 - **Pale grey-white plaster in one calm tone**, `#a7abb2` in shade, warm cream in sun. Five floors, corner cut off.
 - Mouldings at every floor, surrounds round each window, pediments on the middle floors, a few black iron balconies, a round-arched door in a heavy frame.
 - Dark blue-grey mansard `#263643` with a row of small dormers; on the cut corner a group of **three pointed dormers**. Further along the curve some of the roofs are green copper.
-- *Game*: dark red brick with white corner stones, a pale ground floor, a low blue-green roof without dormers and with red chimneys.
+- *Game*: the first two houses are wrong, 774,303 and 758,324; the third, 767,342, is white plaster already. 774,303 is dark red brick with white corner stones, a pale ground floor, a low blue-green roof without dormers and with red chimneys.
 
 **Towards Sten Sturegatan**: three plastered houses, and at Bohusgatan a corner house in red brick with a corner turret (w). Front gardens with clipped shrubs behind **iron fences with leaf-shaped points**, a white statue on a plinth
 beside a door, lanterns on the wall by the arched entrances, and a row of large old trees along the street.
-- *Game* from 892,420 facing yaw 296: the corner at Bohusgatan is yellow plaster like the rest.
+- *Game* from 892,420 facing yaw 296: the house at Sten Sturegatan and Bohusgatan (813,407) is pale beige plaster with a red roof and dormers, no brick and no turret.
 
 ## Elyseum, the old power station: Smålandsgatan and Västgötagatan (845,315 and 846,300)
 Built 1907 (w), Hans Hedlund (w), power station until 1960, now a school (w). It looks like a small castle, and it is the mark of this corner. From 808,270 facing yaw 128:
@@ -54,7 +54,7 @@ Built 1907 (w), Hans Hedlund (w), power station until 1960, now a school (w). It
 
 ## Round about
 - **Smålandsgatan's north side** by Gamla Ullevi: a long blank wall in pale grey-pink render `#847c78`, about 3 m (a), behind a row of street trees that turn orange-red in autumn; grass strip with brown leaves.
-- **Stureplatsen**: a petrol station under very large old trees: flat canopy with a yellow edge on thin white posts. Behind it a dark red board house of two floors, Idrottsgården, from the exhibitions of the 1920s (a).
+- **Stureplatsen**: a petrol station under very large old trees: flat canopy with a yellow edge on thin white posts. Behind it a dark red board house of two floors, Idrottsgården, from the farming exhibition of 1923 (w).
   *Game*: a dark canopy on posts and trees with round crowns, a low red house behind them; how close that is to Idrottsgården was not looked at.
 - **North of it** a glass office with level white fins, and a windowless grey tower of about twelve floors (a) in pale slabs.
 - **The Catholic church** (657,322): orange-yellow brick `#b98f63` in sun, a tall square tower with four tall openings in each side at the top, a plain gable with three narrow windows.

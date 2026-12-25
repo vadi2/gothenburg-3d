@@ -1,6 +1,6 @@
 # Linnéplatsen, the entrance to Slottsskogen, and Annedal's edge
 
-Read off the city museum's report of April 2024 [linneplatsen] one photo from the park [slottsskogspromenaden], and the city's report for the new tramway, November 2025 [linne-tram-report], with larger photos of a clear day in early spring (see [photos.md](photos.md)). **Seen** unless
+Read off the city museum's report of April 2024 [linneplatsen], one photo from the park [slottsskogspromenaden], and the city's report for the new tramway, November 2025 [linne-tram-report], with larger photos of a clear day in early spring (see [photos.md](photos.md)). **Seen** unless
 marked; (a) = assumed. Hex values are photo pixels, windows left out. Compared in Standard on b147e21 and e3dbc7c at 14:00; Cinematic still to be done.
 
 **Since #557** the 150 houses are yellow-brown brick and Malmgården has pointed caps (looked at on 09b77e8), which were a mistake on this page: see Malmgården below. The first section is kept for the facts.
@@ -28,7 +28,7 @@ else if (b.fc === '#FF9E6B') { col.set('#a8967a').offsetHSL(0, 0, (j - 0.5) * 0.
 | Natural history museum | `{ at: [-1035, -1921], style: 2, wall: '#9a6248', brick: 1, roof: '#b5633a', tiles: 1 }` | tower |
 | Psychology institute | `{ at: [-758, -1924], style: 3, wall: '#8a5340', brick: 1 }` | four to five floors, now six |
 
-**Tried together in a private copy of e3dbc7c** (build passes, seen from -845,1885 and -895,1895): every point lies inside its house, and Malmgården comes out right in colour and roof.
+**Tried together in a private copy of e3dbc7c** (build passes, seen from -845,1885 and -895,1895): every point lies inside its house. (Malmgården's colour and towers in that try were wrong, see the table and below.)
 What they do not solve: the house of 1985 keeps a flat top, so its roof colour does not show; the psychology institute stands on a bare grey foot two floors high, because the ground slopes there.
 
 ## House by house
@@ -36,7 +36,7 @@ What they do not solve: the house of 1985 keeps a flat top, so its roof colour d
 this page used to say pale brown brick and two pointed caps on corner bays, and the game was built from that.
 - *Real*: **dark red-brown brick**, `#51433d` in shade, `#78625c` where the open sky lights it, on a granite foot. Steep roof of dark red tiles `#573f3d` in shade, with small dormers.
   **One square brick tower**, a little right of the middle of the front seen from the square: it stands out from the wall, rises about two floors above the eaves and carries an eight-sided top with a ring of dark windows and a low pyramid of green copper `#7b8b8b`.
-  At the two ends of the front **slim bays** with the same window ring and a small copper pyramid, lower than the roof ridge; the south end has a bay with a dark glazed top without copper.
+  At the north end of the front **slim bays** with the same window ring and a small copper pyramid, lower than the roof ridge; at the south end a bay with a dark glazed top, without copper.
   Darker red bands of brick at the fourth and fifth floor. Ground floor with round arches in the same brick, red doors, shops. Small white windows in pairs and threes, some with round tops, no surrounds. Black iron balconies on the bays.
 - *Game* (0bc3686a, from -862,1868): pale beige brick with bands, pale stone ground floor and white corner stones, **two tall pointed hoods** like a castle's.
 
@@ -73,7 +73,7 @@ minigolf course: bright green felt, dark red-grey boulders. *Game*: a dark house
 
 **Station building of the old railway to Särö, now a kiosk** (-851,1962), 1961 (w). One floor on a high dark foot, wedge-shaped plan between bus lane and tracks (w). Walls of smooth sheet in **strong orange-yellow**, above them a **deep blue band**,
 over it all a wide flat roof of corrugated sheet that stands out 2 to 3 m all round (a) on thin black posts, its edges a little turned up. Grey roller shutters, short steel stairs to the doors. Colours read earlier off a shaded photo: `#906e47`.
-*Game* (0bc3686a, from -835,1985): a box of upright brown boards with eight tall shop windows in a row, no blue band, no roof edge at all.
+*Game* (0bc3686a, from -835,1985): a box of upright brown boards with tall shop windows all along both visible sides, no blue band, no roof edge at all.
 
 ## The square and the park
 - **What the square looks like as a whole** ([linne-tram-report], pages 33, 37 and 42): masts everywhere, a dozen tapering pale grey ones with a web of thin wires between them; hanging white bell-shaped lamps, one or two to a post; large trees only at the edges.
