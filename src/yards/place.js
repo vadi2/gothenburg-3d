@@ -24,7 +24,7 @@ import { placeThickets } from './thicket.js';
 import { placeCourtPlants } from './court-plants.js';
 import { placeAllotments } from './allotments.js';
 import { placeRocks } from './rocks.js';
-import { COURT_EDGES } from './karralund-courts.js';
+import { COURT_EDGES, COURT_ROWS } from './karralund-courts.js';
 import { GARDEN_ROWS } from './karralund-gardens.js';
 import { layersOf } from '../core/spare-time.js';
 
@@ -134,12 +134,12 @@ export function* placeRows(ctx) {
   const steps = yield* placeSteps(ctx, data['garden-steps'], { doors, onTrack, post, edges: rows, occupy: (x, z) => taken.insert([x, z], x, z, x, z) });
   count.stairs = steps.count;
 
-  // The beds in the gardens of Kärralund's new quarter: of every row the longest part that is clear of paths, doors, walls, tables and trunks.
+  // The beds in the gardens and courts of Kärralund's new quarter: of every row the longest part that is clear of paths, doors, walls, tables and trunks.
   const bare = (x, z) => {
     const road = anyRoad(x, z, 5), hit = post(x, z, 0.25);
     return !ctx.blockedAt(x, z) && !(road && road.dist < (road.seg.width || 2) / 2 + 0.4) && !hit && !doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR);
   };
-  for (const [i, [x, z, dx, dz, len]] of GARDEN_ROWS.entries()) {
+  for (const [i, [x, z, dx, dz, len]] of [...GARDEN_ROWS, ...COURT_ROWS].entries()) {
     const steps = Math.max(4, Math.ceil(len / 0.3)), at = (k) => (k / steps - 0.5) * len;
     let from = 0, best = [0, 0];
     for (let k = 0; k <= steps; k++) {

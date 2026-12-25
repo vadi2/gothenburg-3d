@@ -1,6 +1,8 @@
 // The courts of the eight terraces in Kärralund's new quarter (T66): small paved yards in front of the homes and behind them, between the sheds, and closed towards the next home by a wall of its own where no shed stands there.
 // Walls of the houses and the sheds: the city's survey; paving, lawn, beds and the walls between: its aerial photo of 2025. How high those walls are is a guess. docs/reference/karralund.md
 
+import { rowsIn } from './karralund-gardens.js';
+
 /**
  * One side of a terrace: [x, z] of the two ends of its wall, how deep the courts are (m), the sheds along the wall as [from, to] in metres from the first end, and what the ground is:
  * 'lawn' (grass in the outer half), 'bed' (a round bed in every court) or 'paved'. The courts lie to the right of the way from the first end to the second.
@@ -24,7 +26,7 @@ const SIDES = [
   [[2969.6, 789.3], [2950.2, 752.8], 4.5, [[0, 1.2], [6.1, 8], [12.8, 14.8], [19.6, 21.6], [26.4, 28.4], [33.2, 35.2], [39.7, 41.3]], 'paved'],
 ];
 const LEAST = 1.5, SHARED = 7.4, HIGH = 1.8, INSIDE = 0.3; // m: the narrowest court; from here on it is two homes' and has a wall in the middle; how high that is; how far in front of the house it begins
-const LAWN_FROM = 0.52, BED = [1.15, 0.6]; // of the depth: where the grass begins, and how far out the middle of a bed lies; m: its radius
+const LAWN_FROM = 0.52, BED = [1.1, 0.6]; // of the depth: where the grass begins; a bed's least radius (m), and how far out its middle lies (of the depth)
 
 const paving = [], beds = [], walls = [];
 for (const [[ax, az], [bx, bz], deep, sheds, kind] of SIDES) {
@@ -38,7 +40,8 @@ for (const [[ax, az], [bx, bz], deep, sheds, kind] of SIDES) {
       const homes = start - from > SHARED ? 2 : 1, wide = (start - from) / homes;
       if (homes === 2) walls.push([HIGH * 10, ...[at(from + wide, INSIDE), at(from + wide, deep)].flatMap(([x, z]) => [x * 10, -z * 10])]);
       if (kind === 'bed') for (let i = 0; i < homes; i++) {
-        beds.push(Array.from({ length: 12 }, (_, k) => at(from + (i + 0.5) * wide + BED[0] * Math.cos((k * Math.PI) / 6), deep * BED[1] + BED[0] * Math.sin((k * Math.PI) / 6))));
+        const r = BED[0] + 0.15 * (beds.length % 3);
+        beds.push(Array.from({ length: 12 }, (_, k) => at(from + (i + 0.5) * wide + r * Math.cos((k * Math.PI) / 6), deep * BED[1] + r * Math.sin((k * Math.PI) / 6))));
       }
     }
     from = end;
@@ -46,6 +49,8 @@ for (const [[ax, az], [bx, bz], deep, sheds, kind] of SIDES) {
 }
 
 /** For BESIDE in features/pitches.js; the later is seen. */
-export const COURTS = [...paving.map((ring) => ['paved', ring]), ...beds.map((ring) => ['mud', ring])];
+export const COURTS = [...paving.map((ring) => ['concrete', ring]), ...beds.map((ring) => ['mud', ring])];
 /** One more district for placeSurveyed() in surveyed-edges.js, with its walls alone: [height, x, y, x, y] in decimetres. */
 export const COURT_EDGES = { area: [], wall: walls, blocks: [], hedge: [], fence: [], steel: [], railing: [] };
+/** Shrubs in the round beds, for yards/place.js. */
+export const COURT_ROWS = rowsIn(beds);

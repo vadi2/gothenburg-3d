@@ -43,7 +43,7 @@ Sources and words as in [overas.md](overas.md): the city museum's book, "Moderna
   deeper; where two homes share a gap there is a wall in the middle. Guessed: how high it is (1.8 m). The backs of all rows are straight in the survey: "set back" (66-1) is probably how their third storeys look from an angle.
   The two lines at 3014,732 to 3080,730 lie under dark grey sheet with a low ridge, three small terraces with white edges cut into the south side of each western house; those at 3062,784 and 3111,764 under blue-grey sheet, also with white terraces.
 - **Sheds, garages and annexes** (`pipeline/karralund-sheds.json`): 78 roofs of the city's survey that the map lacks or has too long, each looked at on the aerial photo. **Measured:** outline and height. Seen: the colour of the roof, unless it lies in shade.
-  Guessed: walls, and that all but one are flat. Left out: canopies, balconies, a stack of timber at 3520,832, roofs of which the photo shows nothing.
+  The larger garages and what is built onto houses are flat (seen), the shape of the small sheds in the gardens is a guess, as are all walls. Left out: canopies, balconies, a stack of timber at 3520,832, roofs of which the photo shows nothing.
 - **The tennis halls** (3492,767). Seen: a grey hall in the west under one low gable, two with ridges side by side in the east, a white flat one in the north, solar panels, low grey houses between; in the middle a clay court for tennis and three for padel, red with green between them.
   **Measured:** their eaves lie at the same level, about 7 m over the floor of the courts; the ground rises to the east, so the game's heights are 3.5 to 5.8 m. Their walls are not known: pale sheet (a).
 

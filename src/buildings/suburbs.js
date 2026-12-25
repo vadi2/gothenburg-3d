@@ -66,6 +66,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `plain`: no balconies.
  * `pyramid`: a square glass roof standing on a flat one or inside a `skirt`, { at: [x, z], half, rise, way: [east, north] }; `half`: [along `way`, across] for a long one, `from`: metres above the ground where it starts.
  * `rail`: colour of the balconies.
+ * `rim`: how far a flat roof lies below its edge in metres, less than usual on sheds; not with what stands on roofs (`works`, `tower`).
  * `roof`: its shape where the map has none.
  * `seed`: the details the shader makes up, 255 on MODERN: dark glass from edge to edge, never a blind.
  * `set`: a top floor set back, [height, metres in from the edge, wall], or with a fourth number so many steps, edged with `cap`.

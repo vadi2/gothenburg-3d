@@ -18,6 +18,7 @@ const tennis = (at, rows) => hall('#6f7a83', { roof: 'gabled', pitch: 0.14, shee
 const tent = (oriel, more) => brick('#b9a880', { stairwell: { sides: 8, stone: '#a39e93', cross: 1, oriel }, roof: 'hipped', ...more });
 const fresh = (wall, cap, more) => ({ style: LAMELLA, walls: [].concat(wall), roof: 'flat', cap, fresh: 1, ...more });
 
+const LOW = { style: PLAIN, roof: 'flat', board: 0.18, rim: 0.06 }; // a shed or a room under a flat lid with a thin edge
 const greyRidge = (more) => fresh(['#ddd8cc', '#e2dfd6'], undefined, { roof: 'gabled', pitch: 0.18, sheet: '#444c53', ...more });
 const blueRidge = (more) => fresh(['#e0dcd1'], undefined, { roof: 'gabled', pitch: 0.25, sheet: '#8199aa', ...more });
 /** Terraces cut into a ridged roof, as low white boxes that end `h` metres up. */
@@ -64,10 +65,10 @@ export const LOOKS = {
   kaDarkDeck: darkBrick({ felt: '#c4c2bb', balcony: undefined }),
   kaShed: { style: PLAIN, walls: ['#dedbd0', '#a8a49a', '#c9c6bc'] },
   // The sheds between the gardens of the new terraces, upright grey boards on a photo, under pale or grey roofs; kaShedGrey also for two flat grey buildings elsewhere.
-  kaShedWhite: { style: PLAIN, walls: ['#959793'], cap: '#e8e7e2', deck: ['#d9d9d5'] },
-  kaShedGrey: { style: PLAIN, roof: 'flat', walls: ['#959793'], cap: '#8c9296', felt: '#55616a' },
+  kaShedWhite: { ...LOW, walls: ['#959793'], cap: '#e8e7e2', felt: '#dcdedb' },
+  kaShedGrey: { ...LOW, walls: ['#959793'], cap: '#8c9296', felt: '#55616a' },
   // Rooms and garages built onto the villas (pipeline/karralund-sheds.json); that their walls are pale is a guess.
-  kaAnnexe: { style: PLAIN, roof: 'flat', walls: ['#dedbd0', '#d3cdbd', '#e4e1d8'] },
+  kaAnnexe: { ...LOW, walls: ['#dedbd0', '#d3cdbd', '#e4e1d8'], cap: '#dcdad2' },
   // Four houses in two lines: a low ridge under grey sheet, and south of them two in blue-grey. White terraces are cut into four of these roofs.
   kaGreyRidge: greyRidge(),
   kaGreyRidgeNorth: greyRidge({ tower: cuts(15, [
@@ -327,7 +328,7 @@ const HOUSES = {
     [2808, 830], [2812, 835], [2818, 822], [2820, 829], [2856, 802], [2860, 808], [2785, 843], [2788, 849],
   ],
   kaAnnexe: [
-    [2912, -130], [3004, -52], [3064, -25], [3066, -116], [3070, -114], [3141, -89], [2922, 32], [2977, 88], [3013, 81], [3036, 13], [2839, 135], [2896, 123], [2998, 153], [3208, 134],
+    [2912, -130], [3004, -52], [3064, -25], [3066, -116], [3070, -114], [3141, -89], [2922, 32], [2977, 88], [3013, 81], [3036, 13], [2896, 123], [2998, 153], [3208, 134],
   ],
   kaGreyRidge: [
     [3080, 730],
