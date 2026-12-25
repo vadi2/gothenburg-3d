@@ -84,8 +84,8 @@ export function drawOldSlope(structure, bar, ground) {
     const [a, b, c, d] = [west(i / N), west((i + 1) / N), east(i / N), east((i + 1) / N)];
     const [p, q] = [a, b].map((e) => away(e, -(b[1] > NARROW ? TO_KERB - (e[1] - 985) * 0.0208 : IN)));
     put([on(a, -0.2), on(b, -0.2), top(b, WALL), top(a, WALL)], 'slip');
-    put([top(p, WALL), top(q, WALL), top(b, WALL), top(a, WALL)], 'slab');
-    put([top(p, -0.1), top(q, -0.1), top(q, WALL), top(p, WALL)], 'slab');
+    put([top(p, WALL), top(q, WALL), top(b, WALL), top(a, WALL)], 'worn');
+    put([top(p, -0.1), top(q, -0.1), top(q, WALL), top(p, WALL)], 'worn');
     put([top(c, -UNDER), top(d, -UNDER), top(d, UP), top(c, UP)], 'concrete');
     put([top(away(c, BACK), -UNDER), top(away(d, BACK), -UNDER), top(d, -UNDER), top(c, -UNDER)], 'shade');
     put([on(away(c, BACK), -0.3), on(away(d, BACK), -0.3), top(away(d, BACK), -UNDER), top(away(c, BACK), -UNDER)], 'shade');
@@ -93,6 +93,7 @@ export function drawOldSlope(structure, bar, ground) {
     if (i > 3) { const p = away(mix(c, d, 0.5), 0.45); structure.beam(on(p, -0.2), top(p, -UNDER), 0.22, 0.22, 'pier'); }
   }
   put([top(away(SW, -0.5), -0.1), top(away(SW, 0.12), -0.1), top(away(SW, 0.12), COPED), top(away(SW, -0.5), COPED)], 'granite'); // the end of the old quay beside it
+  { const far = [SW[0] + 0.16, SW[1] + 0.18]; put([on(SW, -0.4), on(far, -0.4), top(far, COPED), top(SW, COPED)], 'granite'); } // its front stands a little further out
   for (const [side, o, up] of [[west, -0.2, WALL], [east, 0.2, UP]]) for (let i = 0, n = 28; i <= n; i++) {
     const p = away(side(i / n), o), q = away(side(Math.min(1, (i + 1) / n)), o);
     structure.beam(top(p, up), top(p, up + RAIL), 0.025, 0.025, 'iron');

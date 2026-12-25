@@ -20,21 +20,30 @@ try {
       return { end: way.at(-1).slice(0, 3), tilt: Math.max(...way.map((w) => w[3])) };
     };
     land(-3322, 955);
-    const down = ride(-3310, 962, 0, 14), wall = ride(-3331, 1000, -Math.PI / 2, 5), pier = ride(-3309, 1000, Math.PI / 2, 5);
+    const down = ride(-3310, 962, 0, 14), wall = ride(-3331, 1009, -Math.PI / 2, 2.5), pier = ride(-3309, 1000, Math.PI / 2, 5);
     const inside = (x, z) => { let c = false; for (let i = 0, j = hole.length - 2; i < hole.length; j = i, i += 2) if ((hole[i + 1] > z) !== (hole[j + 1] > z) && x < ((hole[j] - hole[i]) * (z - hole[i + 1])) / (hole[j + 1] - hole[i + 1]) + hole[i]) c = !c; return c; };
-    let paved = 0; // pavements and kerbs over the slope
-    for (let x = -3341; x < -3300; x += 0.25) for (let z = 958; z < 1024; z += 0.25) if (inside(x, z) && ctx.streetDetails.pavedAt(x, z) > 0) paved++;
+    const paved = [], v = new ctx.THREE.Vector3(); // corners of drawn kerbs and slabs over the slope
+    let stones = 0;
+    ctx.scene.getObjectByName('street-details').traverse((o) => {
+      const p = o.isMesh && !o.isInstancedMesh && o.geometry.attributes.position;
+      for (let i = 0; p && i < p.count; i++) {
+        v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
+        if (Math.hypot(v.x + 3340, v.z - 990) < 40) { stones++; if (inside(v.x, v.z)) paved.push([v.x.toFixed(2), v.z.toFixed(2)]); }
+      }
+    });
     const heights = [[-3319, 1000], [-3298, 1000], [-3344, 1000]].map(([x, z]) => ctx.heightAt(x, z));
     land(-3322, 955);
-    return { down, wall, pier, paved, heights, drawn: !!ctx.scene.getObjectByName('bridge-structure') };
+    return { down, wall, pier, paved, stones, heights, drawn: !!ctx.scene.getObjectByName('bridge-structure') };
   }, SLOPE_HOLE);
   const [slope, deck, street] = r.heights, at = (p) => p.map((v) => v.toFixed(1)).join(', ');
   check('the slope lies below the pier and the street', slope < deck - 0.5 && slope < street - 0.5, at(r.heights));
   check('a bike rides down it', r.down.end[2] > 1005 && r.down.end[1] < -0.9, at(r.down.end));
-  check('the wall below the street stops it', r.wall.end[0] > -3335.6 && r.wall.end[0] < -3331.5, at(r.wall.end));
-  check('the edge of the pier stops it', r.pier.end[0] < -3303.9 && r.pier.end[0] > -3308.5, at(r.pier.end));
+  const [nw, ne, se, , , sw] = Array.from({ length: SLOPE_HOLE.length / 2 }, (_, i) => SLOPE_HOLE.slice(2 * i, 2 * i + 2)); // it slides along them: m from the edge
+  const off = ([x, , z], [ax, az], [bx, bz]) => Math.abs((x - ax) * (bz - az) - (z - az) * (bx - ax)) / Math.hypot(bx - ax, bz - az), wall = off(r.wall.end, nw, sw), pier = off(r.pier.end, ne, se);
+  check('the wall below the street stops it', wall > 0.55 && wall < 1 && r.wall.end[0] > -3337, `${at(r.wall.end)}: ${wall.toFixed(2)} m from it`);
+  check('the edge of the pier stops it', pier > 0.55 && pier < 1 && r.pier.end[0] < -3303, `${at(r.pier.end)}: ${pier.toFixed(2)} m from it`);
   check('it does not rear up against them', r.wall.tilt < 0.3 && r.pier.tilt < 0.3, `${r.wall.tilt.toFixed(2)}, ${r.pier.tilt.toFixed(2)} rad`);
-  check('no pavement runs over the slope', !r.paved, `${r.paved} spots`);
+  check('no pavement runs over the slope', !r.paved.length && r.stones > 100, `${r.stones} corners, ${r.paved.length} over it ${r.paved.slice(0, 6).map((q) => q.join(' ')).join('; ')}`);
   const errors = await city.errors();
   check('no errors', !errors.length, errors.join('\n'));
 } catch (e) { console.error(e); failed++; }
