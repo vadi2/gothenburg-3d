@@ -107,7 +107,7 @@ Photo kronhuset, November 2023; game -150,-15 from 45 m up facing yaw 325.
 - Arched stone portal with a carved shell; double doors.
 - The yard is **setts and cobbles** with slab paths, black lanterns, green benches; in the game pale concrete, until T16's round 30. Round it low yellow plaster houses with red tile roofs.
 
-**The yard, the lamps, the benches, the planters and the low houses are built** (T16, round 30): setts with lines of cobbles, a strip of field stones along the wall, no van or asphalt. Three of the four low houses are not in the photo and were made like the one that is. Left: the roof's green, the wide gateway of the low house in the west, its grey-blue casements.
+**The yard, the lamps, the benches, the planters and the low houses are built** (T16, round 30): setts with lines of cobbles, a strip of field stones along the wall, no van or asphalt. Three of the four low houses are not in the photo and were made like the one that is. The wide gateway and the casements of the low house in the west are built too, and the roof is a darker green since round 87 of T23.
 
 What was seen before that, from the yard itself, -170,-57 facing yaw 272 (the same photo again; game on fd76b57). **On c5f136f0 the brick, the buttresses, the shutters and the dark windows are right**; the roof, the ground, the lamp, the van and the pale pink low house are as described:
 - The brick runs from orange-brown `#9b6f5b` to nearly black, in rough courses. **Flat buttresses up to the eaves** divide the wall into bays of one window; in the game a flat even red wall.

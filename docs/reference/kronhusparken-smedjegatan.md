@@ -20,7 +20,9 @@ Still guesses: the doors behind the balconies, and the red house's front away fr
 ## Packhusplatsen 3, 1942 (-331,-17)
 Five floors in **smooth pale grey granite slabs**, `#949494`, with darker streaks of water below the sills, joints hardly visible. Two-light windows without surrounds. One long narrow balcony on the third floor; small reliefs beside some windows on the south side; low hipped copper roof.
 A flagpole with a green bronze base stands in the small triangle in front. On the yard side a spiral stair and red iron balconies.
-*Game*: right in height and kind; pinkish beige, with strong horizontal joints.
+**Read off the report's photos on its page 11 and built** (T23): slabs about 1.25 by 0.9 m with fine pale joints both ways, single slabs darker or paler; dark red-brown window frames flush with the stone, on the ground floor taller single windows in a moulded frame;
+a thin moulding above that floor; the French balcony runs along nearly the whole front, its parapet cut in a key pattern; the entrance is as wide as three windows; the ends have four windows in uneven steps, with two figures in relief between them towards the canal, four more over the entrance.
+The flagpole stands about 5.5 m from the south end (its shadow on the air photo of 2021). Guesses: the pole's height (16 m), its figures (only in outline), the yard side; the spiral stair and the iron balconies there are not built. Architect Sven Steen, 1942.
 
 ## The house of 2004 (-263,-77), homes for students (w)
 - **Dark red-brown plaster**, `#5b3026`, one shade for the whole front, four to five floors, quite smooth. Windows flush, of several widths, **not in line from floor to floor**, some tall with a grey steel rail across; below the edge of the roof a **slanting sunshade of dark slats** along the whole front.
