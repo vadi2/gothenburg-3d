@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T51, T52, T54, T55, T56, T57, T61, T63, T64, T65, T66, T67, T68, T70, T73, T74);
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T51, T52, T54, T55, T56, T57, T61, T63, T64, T65, T66, T67, T68, T69, T70, T73, T74);
 those of gravel (T53, T64, T67) and cleared plots (T42) go to public/data/landuse.json.
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,
@@ -274,6 +274,17 @@ YARDS = {
     "car park south of the hall at 2805,535 in Kärralund": [[(2790.3, 566), (2825, 565.5), (2825, 583.5), (2821.6, 584.2), (2815.5, 590), (2792, 576), (2790.3, 574)]],
     "house and sheds at Töpelsgatan": [[(3305.9, 683.8), (3312.6, 677.8), (3317.9, 678.1), (3319.4, 679.6), (3317.5, 684.9), (3333.8, 698), (3307.8, 731.1), (3312.4, 734.9), (3305, 743.1), (3301, 739.9), (3295.8, 746.4),
         (3289.8, 742.2), (3286.8, 738.1), (3277, 729.9), (3275.9, 723.5), (3272.5, 716.8)]],
+    "stepped blocks, Steen Priwins Gata": [[(2819.1, 882.1), (2821.5, 888.5), (2826, 894.3), (2829.6, 900.4), (2833.6, 902.2), (2837.4, 906.6), (2840.4, 911.2), (2842.9, 918.1), (2846.1, 922), (2850.1, 928.8), (2857.2, 944.6),
+        (2860.8, 943), (2852.4, 922), (2846.9, 914.9), (2840.7, 902.7), (2838.3, 900.8), (2835.2, 896.8), (2831.7, 893.6), (2830.4, 886.9), (2826.1, 880.2), (2824, 881.1), (2822.7, 880.2)]],
+    "stepped blocks, Nils Dahlbecks Gata": [[(2857.3, 866.3), (2860.4, 869.4), (2861.3, 871.8), (2867.1, 880.1), (2875.8, 888.3), (2879.7, 896), (2886.9, 906), (2892.1, 911.8), (2899.4, 918), (2910, 928.8), (2915.1, 933.2),
+        (2930.1, 951.5), (2932.9, 956.3), (2933.8, 956.8), (2936.5, 960.8), (2940.7, 969.3), (2944.3, 967.5), (2940.1, 959), (2934.9, 950.4), (2924.3, 938), (2922.6, 933.7), (2897.8, 911.4), (2893.4, 905.4), (2889.1, 902.3),
+        (2883.1, 893.9), (2879, 885.8), (2869.5, 876.5), (2866.5, 872.1), (2862, 859.4), (2860.5, 857.7), (2857, 859.6), (2857, 860.9), (2855.9, 861.8)]],
+    "stepped blocks, Barbro Hörbergs Gata": [[(2895.6, 840.3), (2895.2, 842.2), (2899.9, 850.9), (2907.1, 862), (2911.2, 864.6), (2919.6, 878.5), (2923.4, 883), (2924.5, 886), (2932.5, 898.3), (2936.5, 902.5), (2941.8, 906.9),
+        (2947.3, 914.4), (2950.1, 916), (2956.7, 923.4), (2961.1, 926.7), (2965, 932.9), (2965.8, 936.4), (2972.2, 947.9), (2975.8, 946.3), (2969.7, 932), (2967.2, 928.8), (2964.6, 924.1), (2961.9, 920.7), (2952.9, 912.9),
+        (2942.4, 898.5), (2940, 896), (2935.1, 893.8), (2932.7, 890.5), (2928.9, 882.8), (2923, 876.3), (2916.2, 863.5), (2909.8, 857.1), (2901.9, 839), (2899.8, 839.3), (2898.2, 836.8), (2894.8, 838.8)]],
+    "stepped blocks, Sonya Hedenbratts Gata": [[(2942.1, 836.7), (2946.2, 843.3), (2952.1, 847.8), (2953.8, 850.3), (2956.2, 856.1), (2956.5, 859.6), (2957.7, 863.6), (2960.1, 867.6), (2970, 877.5), (2970.5, 877.3),
+        (2977.7, 886.2), (2987.5, 896.9), (2990.3, 898.9), (2992, 901.5), (2992.7, 904.1), (2996.7, 909.2), (2997.1, 913.2), (2999.5, 916.7), (3002.6, 919.6), (3007.4, 925.5), (3010.5, 923.1), (3005.4, 916.3), (2999.1, 904.5),
+        (2993.5, 896.1), (2984.8, 887.2), (2976.2, 874.3), (2973.3, 872.1), (2971.2, 869.2), (2964.2, 862), (2959.3, 852.2), (2957.8, 847.7), (2955.9, 845.6), (2949.2, 840.6), (2945.7, 835.1), (2938.2, 817.9), (2934.5, 819.6)]],
     "stepped blocks, car park by the park": [[(2981.2, 804.9), (2989.2, 804.1), (3005, 826.4), (3011.9, 845.9), (3005.4, 845.9), (2997.3, 841.1), (2981.9, 811)]],
     "riding school": [[(3530.1, 862.4), (3540.7, 861.6), (3535, 867.3), (3535, 876.2), (3526.1, 881.1), (3523.6, 886.8), (3522.8, 894.9), (3526.9, 899), (3533.4, 899.8), (3533.4, 906.3), (3516.3, 905.5), (3516.3, 903.9),
         (3508.2, 904.3), (3505.8, 902.2), (3499.2, 900.6), (3502.5, 898.2), (3510.6, 895.8), (3513.9, 890.1), (3518.8, 882.8), (3520.4, 876.2), (3515.5, 867.3), (3518.8, 866.5), (3520.8, 869.3), (3530.1, 864.5)]],
@@ -657,9 +668,22 @@ YARDS = {
     # Hugo Hammars kaj (T08). Behind the fence it is old asphalt or gravel, as grey as asphalt; along the water runs a strip of concrete. The yard by the crane was like that in 2025, and has new asphalt on a photo of May 2026
     "Hugo Hammars kaj, behind the fence": [[(-898.9, -256), (-890.8, -257.8), (-880, -283), (-805, -254.8), (-775, -241), (-777, -230), (-789, -201.5), (-797, -175), (-819.2, -179.2), (-805.9, -217.7), (-841.3, -231.6)]],
     "between the car park, the hall and crane 10": [[(-841.3, -231.6), (-805.9, -217.7), (-819.2, -179.2), (-820, -172), (-838, -172), (-911.7, -207.4), (-916.1, -219.9), (-856.9, -194.8)]],
+    # Påvelund (T69): the lanes of the estate on Relingsgatan, which the streets beyond the map do not have, the yards before its garages, and that round the halls
+    "Relingsgatan, lane 1": way(5, (-4887.3, 4840.5), (-4767.3, 4774.0)),
+    "Relingsgatan, lane 2": way(5, (-4865.4, 4885.2), (-4733.4, 4810.5)),
+    "Relingsgatan, lane 3": way(5, (-4839.5, 4930.5), (-4711.9, 4859.2)),
+    "Relingsgatan, lane 4": way(5, (-4814.2, 4969.7), (-4702.0, 4909.9)),
+    "Relingsgatan, lane 5": way(5, (-4789.7, 5014.7), (-4692.8, 4964.6)),
+    "Relingsgatan, lane 6": way(5, (-4763.4, 5056.2), (-4684.9, 5017.2)),
+    "Relingsgatan, before the garages 1": [[(-4901.8, 4808.8), (-4887.3, 4837.2), (-4881.5, 4845.8), (-4862.6, 4881.5), (-4860.8, 4884.3), (-4878.1, 4891.2), (-4876.9, 4873.5), (-4886.2, 4863.1), (-4895.4, 4844.6), (-4903.2, 4821.5)]],
+    "Relingsgatan, before the garages 2": [[(-4871.2, 4891.9), (-4858.5, 4888.0), (-4843.9, 4907.4), (-4850.4, 4910.8), (-4858.5, 4912.7), (-4865.4, 4904.6)]],
+    "Relingsgatan, before the garages 3": [[(-4842.3, 4938.1), (-4834.2, 4932.3), (-4812.8, 4968.5), (-4808.8, 4974.3), (-4786.9, 5011.7), (-4783.9, 5017.7), (-4762.2, 5055.1), (-4760.4, 5058.1), (-4773.1, 5061.5), (-4784.6, 5052.3), (-4798.5, 5026.9), (-4819.2, 4987.7), (-4839.5, 4948.5)]],
+    "Traneredsvägen, round the halls": [[(-4550.0, 5047.1), (-4537.6, 5045.3), (-4526.2, 5069.1), (-4516.3, 5093.3), (-4507.4, 5118.2), (-4509.2, 5146.6), (-4520.9, 5164.2), (-4634.7, 5164.2), (-4639.8, 5160.8), (-4639.8, 5118.2), (-4632.9, 5108.2), (-4554.7, 5062.0)]],
     # Bosgården and Bifrost in Mölndal, beyond the southern edge too: the car parks of OpenStreetMap, the asphalt of the photo of 2021, and a guess: the pavement before shops and garages (T62)
     **{f"{place}, {kind} {i}": [ring] for place, file in (("Bosgården", "bosgarden-yards.json"), ("Bifrost", "bifrost-yards.json"))
-       for kind, rings in json.loads(pathlib.Path(__file__).with_name(file).read_text()).items() if kind != "playground" for i, ring in enumerate(rings, 1)},
+       for kind, rings in json.loads(pathlib.Path(__file__).with_name(file).read_text()).items() if kind not in ("playground", "paths") for i, ring in enumerate(rings, 1)},
+    # Gruvgatan in Högsbo, there too: read off the photo of 2021 (T62)
+    **{f"Gruvgatan, asphalt {i}": rings for i, rings in enumerate(json.loads(pathlib.Path(__file__).with_name("gruvgatan-yards.json").read_text())["asphalt"], 1)},
 }
 # Annedalsskolan (T42): worn asphalt on both sides of the school, round the beds before the side house; the lawn with trees in the south stays
 YARDS |= {
@@ -667,8 +691,12 @@ YARDS |= {
         [(-328, 1503), (-319, 1507), (-314, 1510), (-317, 1512), (-324, 1511), (-328, 1507)]],
     "Annedalsskolan, yard in the west": [[(-350, 1451), (-331, 1462), (-331, 1478), (-340, 1486), (-360, 1520), (-377, 1513), (-379, 1500), (-378, 1486), (-393, 1493), (-392, 1490), (-376, 1481), (-363, 1473), (-357, 1466)]],
 }
+# Paths to the doors of blocks, and drives to garages: [width in m, points of the middle]. OpenStreetMap's paths; the last metres to a door or a gate are a guess (T62)
+WALKS = [way for name in ("bosgarden", "bifrost") for way in json.loads(pathlib.Path(__file__).with_name(f"{name}-yards.json").read_text())["paths"]]
 # The same, for yards of gravel: they go to public/data/landuse.json
 GRAVEL = {
+    # The stores under the old quarry on Gruvgatan, and the yard of the house by Lille-Jons damm (T62)
+    **{f"Gruvgatan, gravel {i}": rings for i, rings in enumerate(json.loads(pathlib.Path(__file__).with_name("gruvgatan-yards.json").read_text())["gravel"], 1)},
     "beside the house at 2400,985 in Skår": [[(2392, 966), (2401, 967), (2406, 965), (2408.5, 974), (2411.5, 985), (2413, 993), (2413.5, 1000), (2408, 999), (2405, 989), (2401, 983), (2403, 975), (2398, 972)]],  # T64
     # Skår (T55): dusty ground between containers, a hall and a row of garages
     "works yard by the wood": [[(2124.5, 1774.6), (2124.1, 1768.3), (2128.1, 1762.0), (2143.0, 1765.9), (2160.3, 1758.9), (2175.2, 1767.5), (2176.8, 1776.9), (2184.6, 1780.9), (2187.8, 1790.3), (2216.1, 1783.6), (2219.2, 1790.3), (2219.2, 1808.4), (2183.5, 1818.2), (2180.7, 1804.4), (2156.0, 1810.7), (2154.0, 1802.9), (2148.5, 1786.4)]],
@@ -757,12 +785,12 @@ def frayed(ring):
     return [(p.x + off(p, 0), p.y + off(p, 1.9)) for p in at]
 
 
-def pieces(yards, cut):
+def pieces(yards, cut, thin=THIN, least=LEAST):
     """What is left of each yard without the houses, lawns and streets, as rings in decimetres."""
     found = []
     for name, yard in yards.items():
-        left = yard.difference(cut).buffer(-THIN, join_style="mitre").buffer(THIN, join_style="mitre").simplify(0.15)
-        parts = [p.normalize() for p in polygons(left) if p.area >= LEAST]
+        left = yard.difference(cut).buffer(-thin, join_style="mitre").buffer(thin, join_style="mitre").simplify(0.15)
+        parts = [p.normalize() for p in polygons(left) if p.area >= least]
         if not parts:
             print(f"nothing left of: {name}", file=sys.stderr)
         found += [[dm(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors)] for p in parts]
@@ -774,7 +802,10 @@ def main(out):
     read = lambda name, key: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))[key]
     asphalt, gravel = ({name: outline(rings) for name, rings in yards.items()} for yards in (YARDS, GRAVEL))
     cleared = {mark: {name: outline([frayed(ring) for ring in rings]) for name, (m, rings) in CLEARED.items() if m == mark} for mark in (4, 5)}
-    ours, loose = (unary_union(list(yards.values())).buffer(0.5) for yards in (asphalt, gravel))
+    mine = [name for name in asphalt if name.startswith(("Bosgården, ", "Bifrost, "))]  # car parks and pavements that overlap: laid once
+    asphalt["Bosgården and Bifrost"] = unary_union([asphalt.pop(name) for name in mine])
+    walks = {"Bosgården and Bifrost, paths": unary_union([LineString([(x, -z) for x, z in points]).buffer(wide / 2, cap_style="flat", join_style="mitre", mitre_limit=2) for wide, points in WALKS])}
+    ours, loose = (unary_union(list(yards.values())).buffer(0.5) for yards in ({**asphalt, **walks}, gravel))
     plots = unary_union([g for of in cleared.values() for g in of.values()]).buffer(0.5)
     near = lambda shapes: unary_union([g for g in shapes if any(g.intersects(a) for a in (ours, loose, plots))])
     houses = [shape(b["r"]) for b in read("buildings", "buildings") if b.get("c") != "roof"]
@@ -792,6 +823,7 @@ def main(out):
 
     kept = [a for a in read("car-parks", "areas") if shape(a).difference(ours).area > 2]  # not contains(): the outlines written here have small spikes
     added = pieces(asphalt, unary_union([hard, near([shape(a["r"]) for a in layer["landuse"] if a["c"] in GREEN])]))
+    added += pieces(walks, unary_union([hard, *asphalt.values()]), 0.5, 4)
     areas = [a for a, _ in itertools.groupby(sorted(kept + added))]  # what one of its spikes keeps comes twice
     (out / "car-parks.json").write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in areas) + "\n]}\n", encoding="utf-8")
     print(f"{len(added)} areas of asphalt added, {len(areas)} in all; {len(beds)} of gravel")
