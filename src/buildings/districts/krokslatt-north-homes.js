@@ -7,13 +7,14 @@ import { settleHouses } from './settle.js';
 function field([ax, az], [bx, bz], [cx, cz]) {
   const long = Math.hypot(bx - ax, bz - az), wide = Math.hypot(cx - bx, cz - bz);
   const p = (u, v) => [ax + ((bx - ax) * u) / long + ((cx - bx) * v) / wide, az + ((bz - az) * u) / long + ((cz - bz) * v) / wide];
-  return { long, wide, quad: (u0, v0, u1, v1) => [p(u0, v0), p(u1, v0), p(u1, v1), p(u0, v1)].flat(), p };
+  const outline = (...corners) => corners.flatMap(([u, v]) => p(u, v));
+  return { long, wide, outline, quad: (u0, v0, u1, v1) => outline([u0, v0], [u1, v0], [u1, v1], [u0, v1]) };
 }
 
 /** A ridge roof on low walls. `first`, `last`: a hip at that end. */
-function ridgeRoof({ long, wide, p }, skin, rise, [first, last]) {
+function ridgeRoof({ long, wide, outline }, skin, rise, [first, last]) {
   const half = wide / 2, u0 = first ? half : 0, u1 = long - (last ? half : 0);
-  const face = (...corners) => ({ at: corners.flatMap(([u, v]) => p(u, v)), ridge: 1, skin, rise });
+  const face = (...corners) => ({ at: outline(...corners), ridge: 1, skin, rise });
   const pieces = [0, wide].map((v) => face([0, v], [long, v], [u1, half], [u0, half]));
   if (first) pieces.push(face([0, 0], [0, wide], [half, half], [half, half]));
   if (last) pieces.push(face([long, 0], [long, wide], [long - half, half], [long - half, half]));
@@ -45,13 +46,13 @@ function longHouse(...corners) {
 
 /** One of the white twins on Utlandagatan: a grey ridge roof along the street and one behind it, both full of white dormers. `x`, `z`: the corner towards north-west. */
 function twin([x, z]) {
-  const { quad, p } = field([x, z], [x + 0.258, z + 0.966], [x + 1.224, z + 0.708]); // along the street, then away from it
+  const { quad, outline } = field([x, z], [x + 0.258, z + 0.966], [x + 1.224, z + 0.708]); // along the street, then away from it
   const box = (u0, v0, u1, v1, walls) => ({ at: quad(u0, v0, u1, v1), skin: 'cream', walls });
   return [
     { at: quad(0, 0, 23.4, 10.8), skin: 'drab', rise: 2.6 },
     ...[4.2, 8.1, 12, 15.9, 19.8].map((u) => box(u, 0.5, u + 2.3, 4, 2.1)),
     box(8, 6.6, 11.5, 10.2, 2.1), box(15.5, 6.6, 20.5, 10.2, 1.9),
-    { at: [...p(7.2, 9.5), ...p(7.2, 22.6), ...p(14.2, 22.6), ...p(14.2, 9.5)], skin: 'drab', rise: 2.2 },
+    { at: outline([7.2, 9.5], [7.2, 22.6], [14.2, 22.6], [14.2, 9.5]), skin: 'drab', rise: 2.2 },
     ...[11.8, 15.3, 18.8].map((v) => box(7.9, v, 11, v + 2.2, 1.9)),
     box(14.2, 11, 17.2, 22.4, 0.3), // a terrace along the south side
   ];
@@ -59,8 +60,8 @@ function twin([x, z]) {
 
 /** The common house of Olofshöjd: brown sheet, one slope to the north, three hipped bays to the south and glass in the two valleys between them. */
 function commonHouse() {
-  const { quad, p } = field([1446.9, 2190.1], [1487.3, 2178.4], [1489.2, 2185]), rise = 1.9, ridge = 4.2;
-  const face = (...corners) => ({ at: corners.flatMap(([u, v]) => p(u, v)), ridge: 1, skin: 'brown', rise });
+  const { quad, outline } = field([1446.9, 2190.1], [1487.3, 2178.4], [1489.2, 2185]), rise = 1.9, ridge = 4.2;
+  const face = (...corners) => ({ at: outline(...corners), ridge: 1, skin: 'brown', rise });
   const bay = (u0, u1, south) => {
     const mid = (u0 + u1) / 2, tip = south - Math.min((u1 - u0) / 2, 5);
     return [
@@ -76,9 +77,11 @@ function commonHouse() {
 }
 
 const STREET_SLAB = [[1484.9, 1772.4], [1533, 1853.6], [1545.2, 1846.4]]; // three corners of its roof
-const slab = (works) => ({ style: LAMELLA, walls: ['#ab7f55'], brick: 1, roof: 'flat', felt: '#6d6461', cap: '#6d6461', board: 0.15, balcony: { cols: ['#b9a287'], every: 3, min: 7 }, works });
-const long = (works) => ({ style: LAMELLA, walls: ['#b99d68'], brick: 1, roof: 'flat', felt: '#7d8995', cap: '#7d8995', board: 0.15, balcony: { cols: ['#4a443c'], every: 2, min: 9 }, works });
-const white = (works) => ({ style: LAMELLA, walls: ['#e4e4e0'], roof: 'flat', felt: '#8d867d', cap: '#8d867d', board: 0.15, balcony: { cols: ['#5b6064'], every: 3, min: 7 }, works });
+// The roof is in the works: below them a flat one of the same colour.
+const flats = (wall, roof, more) => ({ style: LAMELLA, walls: [wall], roof: 'flat', felt: roof, cap: roof, board: 0.15, ...more });
+const slab = (works) => flats('#ab7f55', '#6d6461', { brick: 1, balcony: { cols: ['#b9a287'], every: 3, min: 7 }, works });
+const long = (works) => flats('#b99d68', '#7d8995', { brick: 1, balcony: { cols: ['#4a443c'], every: 2, min: 9 }, works });
+const white = (works) => flats('#e4e4e0', '#8d867d', { balcony: { cols: ['#5b6064'], every: 3, min: 7 }, works });
 
 export const LOOKS = {
   northSolarStreet: slab([
@@ -95,7 +98,7 @@ export const LOOKS = {
   northTwinSouth: white(twin([1394.9, 1985])),
   northLong: long(longHouse([1575.9, 1952.7], [1608.7, 2010], [1618.9, 2004.1])),
   northLongSouth: long(longHouse([1613.9, 2018.1], [1646.5, 2075], [1656.4, 2069.3])),
-  northCommon: { style: LAMELLA, walls: ['#a96f50'], brick: 1, roof: 'flat', felt: '#6d6461', cap: '#6d6461', board: 0.15, works: commonHouse() },
+  northCommon: flats('#a96f50', '#6d6461', { brick: 1, works: commonHouse() }),
   // The low house between the brick slabs: a deck with a court in it.
   northPodium: { style: LAMELLA, walls: ['#7f4a3a'], brick: 1, roof: 'flat', felt: '#98908a', cap: '#c9c8c3', board: 0.5, works: [
     { at: field([1461.5, 1907.5], [1464, 1917], [1475.5, 1914]).quad(0, 0, 9.8, 11.9), skin: 'dark', walls: 0.2 },

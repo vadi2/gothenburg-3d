@@ -13,7 +13,7 @@ export const LOOKS = {
 };
 const TWO_TONE = [[1314, 1923], [1304, 1956], [1293, 1990], [1435, 2278]];
 
-// Heights of the eaves by the south of Eklandagatan, in dm: the city's base map less the ground beside the house. The map only guesses them.
+// Heights of the eaves by the south of Eklandagatan, in dm: the city's base map less the ground beside the house; the map's are up to a floor or two off.
 const HEIGHTS = [
   [1395, 1816, 175], [1353, 1763, 196], [1442, 1836, 170], [1384, 1794, 175], [1389, 1863, 169], [1406, 1857, 169], [1424, 1847, 170], [1379, 1843, 175], [1383, 1830, 175],
   [1316, 1779, 190], [1356, 1889, 188], [1307, 1849, 161], [1314, 1869, 190], [1292, 1810, 168], [1331, 1810, 197], [1354, 1871, 201], [1342, 1840, 200], [1348, 1855, 200], [1337, 1826, 199],
@@ -53,7 +53,7 @@ export function settle(buildings) {
     const ring = b.r[0], [x, z] = boxMiddle(ring);
     if (x < 1150 || x > 2020 || z < 1300 || z > 2310) continue;
     const height = houseAt(HEIGHTS, ring)?.[2], roof = roofs.get(`${Math.round(x)},${Math.round(z)}`);
-    if (height && b.g) b.h = height;
+    if (height && b.g) b.h = b.e = height; // both: see isMeasured()
     if (LOOKS[`${b.look}TwoTone`] && houseAt(TWO_TONE, ring)) b.look += 'TwoTone';
     if (!roof) continue;
     const [colour, gables] = roof;

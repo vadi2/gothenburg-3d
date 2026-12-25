@@ -43,10 +43,10 @@ The same two sources, and for Olofshöjd the text of the city's plan of 2016 (on
 |---|---|
 | Long yellow houses (1597, 1978), (1635, 2044) | low roof of blue-grey sheet with hipped ends, sunk terraces in a row on the yard side, dark boxes for lifts and fans on the street side |
 | Common house (1468, 2190) | brown-mauve sheet roof of three low pyramids with two strips of glass between them; an east wing in the same colour |
-| Olofshöjd, some fifty houses | one slope each, 1.9 m from eaves to high edge; which side it falls to is read off the heights of both eaves, house by house, in `olofshojd.js`. At (1470, 2107) the map does not say: guessed |
+| Olofshöjd, some fifty houses | one slope each, 1.9 m from eaves to high edge; which side it falls to is read off the heights of both eaves, house by house, in `olofshojd.js`. At (1470, 2107) the map does not say: guessed. The game gives the two bent ones, (1536, 2078) and (1639, 2354), a hipped roof |
 | The two new ones (1544, 2213), (1546, 2258) | 14 to 15 m to the eaves in the east, 4.8 m more in the west, paler orange. In the photo the roof is two slopes with a step of a metre or so between them; the game has one |
 | Lanes between the rows | paved, with bicycle roofs, beds and low sheds; the game had lawn. Paving read off the photo, `asphalt_yards.py` |
-| Slabs by Eklandagatan (1300, 1950) | dark sheet to the south and tiles to the north on four of them; heights of 19 houses from the base map |
+| Slabs by Eklandagatan (1300, 1950) | dark sheet to the north and tiles to the south on three of them; heights of 19 houses from the base map |
 
 `pipeline/krokslatt-north-canopies.json` has 62 open roofs from the base map (its type "Skärmtak"): over doors, bicycles and terraces. Those on Mölndalsvägen's shop fronts are not in it.
 

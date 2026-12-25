@@ -37,7 +37,11 @@ const HOUSES = {
 };
 
 export function settle(buildings) {
-  const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([way, list]) => list.map(([x, z, h]) => [x, z, `olofshojd${way}`, h, h && 1])), LOOKS);
-  for (const b of buildings) if (/^olofshojd[EWSN]$/.test(b.look) && b.h >= TALL) b.look += 'Tall';
+  const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([way, list]) => list.map(([x, z, h]) => [x, z, `olofshojd${way}`, h, 1])), LOOKS);
+  for (const b of buildings) {
+    if (!LOOKS[b.look]) continue;
+    b.e = b.h; // all measured at the eaves, see isMeasured()
+    if (LOOKS[`${b.look}Tall`] && b.h >= TALL) b.look += 'Tall';
+  }
   return found;
 }
