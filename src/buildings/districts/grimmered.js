@@ -133,7 +133,7 @@ const HOUSES = {
 };
 
 // Wings that have an outline of their own (pipeline/blocks/grimmered.py), and the house whose walls they have: x, z of the middle of both.
-const WINGS = [[-3869, 3608, -3880, 3608], [-3957, 3295, -3960, 3287], [-3960, 3302, -3960, 3287]];
+const WINGS = [[-3869, 3608, -3880, 3608], [-3957, 3295, -3960, 3287], [-3960, 3302, -3960, 3287], [-4274, 3036, -4270, 3033]];
 
 const shapeOf = (roof) => { if (roof === 'flat') return 'flat'; return roof.startsWith('W Hip') ? 'hipped' : 'gabled'; };
 const readAt = (at, x, z) => { for (const dx of [0, -1, 1]) for (const dz of [0, -1, 1]) { const k = at.get(`${Math.round(x) + dx},${Math.round(z) + dz}`); if (k) return k; } };

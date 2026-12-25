@@ -1,4 +1,4 @@
-// The homes by the works, x -4340 to -4000, z 4690 to 4830 (pipeline/grimmered-works.json): roofs read by eye off the city's aerial photo of 2025. The works themselves: grimmered-works.js.
+// The homes by the works, x -4340 to -4000, z 4690 to 4830, and two houses east of the works (pipeline/grimmered-works.json): roofs read by eye off the city's aerial photo of 2025. The works themselves: grimmered-works.js.
 // The same form as grimmered-edge.js. No colours: the photo does not show the walls.
 export const CORNER = [
   [-4308, 4764, 'W ~0.3'], [-4217, 4760, 'V'], [-4208, 4745, 'V'], [-4204, 4719, ''], [-4204, 4772, 'V'], [-4196, 4745, 'V'], [-4193, 4720, ''], [-4192, 4772, 'V'],

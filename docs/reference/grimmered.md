@@ -133,7 +133,7 @@ with those south of Högsbohöjd and Högsbotorp, see `suburbs.md`): outlines fr
   The northern estate's pitch, 22 degrees, is from how far the ridges lean in the photo, and its white walls from the strips of gable one sees there. The walls of the southern one are a guess. Some of its homes have a long
   southern slope and a short northern one; the game gives both the same length. Doors and windows are a guess in both. Lanes, garage yards, squares and playgrounds are traced as in the estate above; no hedges, and
   the patios behind the homes are lawn.
-- **The north-west corner** (row 70-9; `pipeline/grimmered-north-west.json`, `districts/grimmered-north-west.js`): the school, the flats beside it and the villas up the hill, x -4530 to -4176, z 2850 to 3130. 72 houses, wings and
+- **The north-west corner** (row 70-9; `pipeline/grimmered-north-west.json`, `districts/grimmered-north-west.js`): the school, the flats beside it and the villas up the hill, x -4530 to -4176, z 2850 to 3130. 71 houses, wings and
   sheds, made in the same way: outlines measured, and the eaves of all but a dozen, roofs by eye. That the walls are white, cream or red, and the doors and windows, is mostly a guess. The school's yard, sand, ball court and car park, the turning place and the
   forecourt of the house at -4465, 2860 are traced off the photo.
 - **The works and the homes beside them** (row 70-12; `pipeline/grimmered-works.json`, `districts/grimmered-works.js` and `districts/grimmered-corner.js`), x -4480 to -4000, z 4690 to 5080: 100 roofs, made in the same way. Two of the

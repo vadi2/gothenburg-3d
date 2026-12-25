@@ -172,7 +172,7 @@ TURN = -4.3  # degrees: so far the houses stand from north to south
 LEAST = 2    # m2
 HEDGE = 0.35 # m: half the width of a hedge
 THIN, EDGE = 0.4, 1.2  # m: half the width of a strip too thin to leave, and of one beside a lane
-HERE = shapely.union_all([shapely.box(-4560, -4870, -3450, -3640), shapely.box(-4480, -3140, -4360, -2850), shapely.box(-4492, -5085, -3995, -4690)])  # m east and north
+HERE = shapely.union_all([shapely.box(-4560, -4870, -3450, -3640), shapely.box(-4480, -3140, -4176, -2850), shapely.box(-4492, -5085, -3995, -4690)])  # m east and north
 
 
 def north(points):
@@ -201,6 +201,8 @@ def main(data):
     asphalt = without_strips(shapely.union_all(lanes + [north(r) for r in CAR_PARKS]) - hedges, THIN)
     ours = shapely.union_all([*slabs, asphalt]).buffer(0.1)
     cut = [shape(b["r"]) for b in read("buildings")["buildings"]]
+    added = [json.loads((pathlib.Path(__file__).parent / f"grimmered-{name}.json").read_text(encoding="utf-8")) for name in ("north-west", "works")]
+    homes = [shape([h["r"]]) for houses in added for h in houses if "r" in h]
     grounds = [north(points) for _, points in GROUNDS]
     cut = shapely.union_all([g for g in cut if g.intersects(ours)] + grounds + [north(LAWN)])
     rows = lambda kind, left: [[kind, *(dm(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors))] for p in polygons(left) if p.area >= LEAST]
@@ -210,9 +212,9 @@ def main(data):
         laid = laid.union(slab)
     streets = shapely.union_all([g for g in ribbons(data) if g.intersects(asphalt)])  # they are drawn already, a little narrower
     new += rows(0, shapely.set_precision(without_strips(asphalt.difference(laid | streets.buffer(-0.5)), THIN), 0.1))  # valid in decimetres as well
-    # What the program saw in the playground is its sand; there, here and under the asphalt of asphalt_yards.py what it saw gives way.
+    # What the program saw in the playground is its sand; there, here and under the asphalt of asphalt_yards.py what it saw gives way, and so does paving from before the houses there were added.
     parks = [shape(a) for a in read("car-parks")["areas"]]
-    clear = shapely.union_all([ours, *grounds, *(a for a in parks if a.intersects(HERE))])
+    clear = shapely.union_all([ours, *grounds, *homes, *(a for a in parks if a.intersects(HERE))])
     inner = clear.buffer(-0.15)  # what was cut along it before, to the decimetre, stays as it is
     kept = []
     for a in paving["paved"]:
