@@ -40,6 +40,8 @@ const VISIBLE = 500;       // metres; tiles further than this from the camera ar
 const REACH = 32;          // how far a place may be from its facade
 const CENTRE = [80, 420];   // the shopping streets inside the moat; Haga and Avenyn are within a kilometre
 const FRONTAGE = 20;       // how far from its centre line a shopping street gets extra shops
+// Trades that keep each other company. Of any other the map often has one shop twice, under its old name and its new one, and two pharmacies side by side look like a mistake.
+const SIDE_BY_SIDE = new Set(['restaurang', 'bar', 'kafe', 'mode', 'frisor', 'second', 'galleri', 'kontor', 'klinik', 'halsa']);
 const GLAZED = { torgRow: '#d3c8b0', torgRowAcross: '#d3c8b0' }; // looks of houses with glass from end to end on the ground floor, and the colour of the band over it: Guldhedstorget
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
@@ -651,7 +653,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       const cost = d + s.street.penalty;
       if (cost < bc) { bc = cost; best = s; }
     }
-    if (!best) continue;
+    if (!best || (!SIDE_BY_SIDE.has(p.type) && sameNextDoor(best, p.type))) continue;
     open(best, p.type, p.i, p.paint);
   }
 
@@ -1149,7 +1151,10 @@ function hangingSign(t, s, atlas, T, late, night, h, y0) {
   const box = !s.house && h('lb') < 0.6, e = box ? 0.06 : 0.03, glow = night || 0.8 * late;
   t.k = METAL; t.box(u - 0.02, u + 0.02, y1 + 0.03, y1 + 0.08, 0, d1 + 0.08, '#232323');
   if (box) t.box(u - 0.055, u + 0.055, y0 - 0.02, y1 + 0.02, d0 - 0.02, d1 + 0.02, '#2b2c2d', true);
-  else for (const a of [-1, 1]) t.box(u + a * 0.1 - 0.018, u + a * 0.1 + 0.018, y1 + 0.03, y1 + 0.07, d0 + 0.08, d1 - 0.08, '#232323');
+  else for (const a of [-1, 1]) {
+    t.box(u + a * 0.1 - 0.018, u + a * 0.1 + 0.018, y1 + 0.03, y1 + 0.07, d0 + 0.08, d1 - 0.08, '#232323');
+    const d = (d0 + d1 + a * 0.6 * (size - 0.16)) / 2; t.box(u - 0.1, u + 0.1, y1 + 0.045, y1 + 0.065, d - 0.01, d + 0.01, '#232323'); // what holds both to the arm
+  }
   for (const a of [1, -1]) {
     const first = t.kind.length, d = a > 0 ? [d1, d0] : [d0, d1];
     t.k = 0; t.quad([[u + a * e, y0, d[0]], [u + a * e, y0, d[1]], [u + a * e, y1, d[1]], [u + a * e, y1, d[0]]], '#ffffff', ic, glow);
