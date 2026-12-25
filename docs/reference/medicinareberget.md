@@ -30,7 +30,7 @@ The game gave these the roofs of factories, and walls stuck up through two of th
 **Guess:** the fronts (bands of concrete with open strips), floors every 2.9 m, the height of the solar frame. The outer ramp at 551,3097 is not built.
 
 ## Guldhedsskolan, 0 to 240, 2140 to 2310
-Photo: cream render under orange tiles (196,2237, three houses in a line, each a step aside with a ridge of its own, sheet dormers to the east, panels to the west · 38,2161 · 27,2226); two white cubes under black felt (141,2157), one plain box in the game; one brown slope with a pale green strip of windows to
+Photo: cream render under orange tiles (196,2237, three houses in a line, each a step aside with a ridge of its own, panels to the west, sheet dormers to the east, on the southernmost to the west above the panels · 38,2161 · 27,2226); two white cubes under black felt (141,2157), one plain box in the game; one brown slope with a pale green strip of windows to
 the south (148,2267), drawn flat; pale grey pavilions (82,2176 · 64,2198); three houses under dark felt with pinkish walls (43,2271 · 67,2283 · 95,2297), whose solar cells are left out.
 The hall of 2025 (-1,2206), its link and wing, the gym (188,2274) and the pavilions (131,2175 · 153,2190) are in [anggarden.md](anggarden.md) and the table in `guldheden.js`.
 

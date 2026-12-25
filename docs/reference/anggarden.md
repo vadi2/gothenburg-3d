@@ -100,4 +100,4 @@ and the main building at the southern end (-1623,3379) with the hall behind it (
   the tower's lattice windows and balcony, the colonnade on each pavilion's roof, black iron railings along the track, the paved walk before the terraces.
 - **Guess:** the backs of all of them, the height of the stand's ridge, the number of rows, the steps between them.
 
-The railings are in `pipeline/plot_edges.py` (the box `IRON`; high nets round the pitches of the three districts stay with `park_fences.py`), the walk in `pipeline/guldheden_yards.py`.
+The railings are in `pipeline/plot_edges.py` (the box `IRON`), the walk in `pipeline/guldheden_yards.py`.
