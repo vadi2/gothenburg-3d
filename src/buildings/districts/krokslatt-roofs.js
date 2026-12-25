@@ -20,6 +20,8 @@ export const LOOKS = {
   krokRoofSchoolWing: { ...BURAS.burasSchoolWing, sheet: GREY },
   // The preschool: mint green walls, the photo shows them because it leans; two storeys. The windows are a guess, posts of pale wood along its yard are left out.
   krokRoofPreschool: { style: LAMELLA, walls: ['#b1c6bc'], hall: 2, roof: 'flat', fresh: 1, noPlant: 1, plain: 1 },
+  krokSawRoof: { style: LAMELLA, walls: ['#d8d2c2'], roof: 'gabled', pitch: 0.5, grounded: 1, balcony: { cols: ['#b9c4c8'], to: [-0.95, 0.3], at: [0.5], wide: 1, every: 1, from: 0 } }, // walls and balconies: guesses
+  krokSawAnnex: { style: PLAIN, walls: ['#c9c3b4'], roof: 'flat' },
   krokGardenShed: { style: PLAIN, walls: ['#6f6052'], roof: 'flat', planted: 1 }, // the colour of the walls is a guess
 };
 
@@ -65,6 +67,12 @@ const ROOFS = [
   [1674, 2621, { look: 'krokRoofVilla', felt: ORANGE, tops: [box(0.9, 0.8, ORANGE, [-3.2, 5.4, 1.4, 5.4, 5.9, 5.4, -4.4, -5.4, 1.4, -5.4, 7.2, -5.4])] }],
   [1668, 2611, { look: 'burasHospitalTower', felt: ORANGE }],
   [1675, 2633, { look: 'burasHospitalTower', felt: ORANGE }],
+  // The long house at Mölndalsvägen: a saw of pointed dormers under its own tiles, eight to the street, six to the garden with the doors between them.
+  [1831, 2719, { look: 'krokSawRoof', felt: '#b08365', doors: [1821.5, 2711.6, 1827.6, 2731], tops: [
+    gable(3.8, 4.2, '#8a5a42', [21.1, -4.9, 14.3, -4.9, 7.6, -4.9, 0.8, -4.9, -5.5, -4.9, -12.8, -4.9, -19.1, -4.9, -26.4, -4.9, 22.7, 4.9, 15.2, 4.9, 2.1, 4.9, -4.7, 4.9, -18.4, 4.9, -25.7, 4.9]),
+    stack(1.5, 0.9, 1.3, [20.9, -0.3, 15.1, -0.6, 2.5, -0.5, -4.8, -0.3, -19.5, -0.6, -24.2, -0.4], PALE), stack(0.6, 0.6, 1.2, [9, 5, -11.3, 4.8], WHITE),
+  ] }],
+  [1841, 2750, { look: 'krokSawAnnex', felt: GREY }], [1821, 2687, { look: 'krokSawAnnex', felt: GREY }],
   // The two blocks between Framnäsgatan and Mölndalsvägen.
   [1828, 2355, { look: 'krokRoofOchre', attic: 1, felt: ORANGE, tops: [
     box(4.2, 3.6, RED, [-27, -6.2, -17.6, -6.2, -10.8, -6.2, -3.6, -6.2, 2.3, -6.2]), box(2.6, 3.6, RED, [7.8, -6.2, 11.4, -6.2, 16.4, -6.2, 22.1, -6.2]),
@@ -165,6 +173,7 @@ export function settle(buildings) {
     found++;
     if (roof.look) b.look = roof.look;
     if (roof.felt) b.rc = roof.felt;
+    if (roof.doors) b.doors = roof.doors; // x east, z south
     if (roof.solar) b.solar = roof.solar;
     if (roof.attic) b.attic = 1; // the windows in the gables, which else go with the dormers by lot
     if (roof.flat) { b.rs = 'flat'; b.bare = 1; } // bare: no ventilation boxes by lot

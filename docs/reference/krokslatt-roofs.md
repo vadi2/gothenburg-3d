@@ -11,6 +11,7 @@ What the walls look like was not checked here, but for the preschool below. The 
 | 1482,2739 | Pale orange tiles; eight dormers with bright red tops to each side, those in the south with white between them; white chimneys | The same |
 | 1310,2659 | Pointed dormers with red roofs on the northern wing: nine to the street, eight to the court. None on the eastern wing. | The same; an orange patch of newer tiles on the eastern wing is left out |
 | 1674,2621 | Bright orange-red tiles, hipped, with a steeper skirt all round and small hoods in it, a bay at each end | The same |
+| 1831,2719 | Orange-brown tiles, pointed dormers under the same tiles: eight to the street, six to the garden, where two pipes stand above the doors; six chimneys along the ridge. The survey has the roof 1 to 3 m west of the game's old outline, open roofs over two doors at 1821,2712 and 1827,2731, a roofed stack of 2 by 5 m between them at 1823,2722, and flat annexes at both ends. | The same; the stack is drawn as balconies (a guess), and so is the colour of the walls |
 | 1828,2355 | Bright orange tiles; nine red dormers to the street, five broad ones and four narrower; to the court a row that takes up nearly the whole slope, some red, some orange | The same. In the photo the broad ones have round tops, here they are flat |
 | 1862,2366 | Bright orange, two red dormers by the western end | The same |
 | 1801,2364; 1788,2347; 1756,2345 | Pink-red, flat dormers side by side to the street | The same. The south-eastern third of the first has brown tiles, that is left out |

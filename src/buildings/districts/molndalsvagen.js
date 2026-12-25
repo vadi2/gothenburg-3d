@@ -1,6 +1,6 @@
 // Mölndalsvägen from the motorway junction at Sankt Sigfridsgatan down to the city's border: works of the 1940s, offices and blocks of flats of after 2000.
 // Walls after street photos of 2022 to 2025, roofs after the city's aerial photo of 2025; see docs/reference/molndalsvagen.md, also for what is a guess.
-import { LAMELLA, MODERN } from '../styles.js';
+import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const EAST = [0.95, 0.33], WEST = [-0.95, -0.33], SOUTH = [0.35, -0.94]; // the street runs south-south-east
@@ -54,6 +54,8 @@ export const LOOKS = {
   mileLink: { style: MODERN, hall: 1, seed: 60, walls: ['#56707a'], roof: 'flat', felt: '#b3a78f', cap: '#8f9394', board: 0.3, noPlant: 1 },
   mileGlass: { style: MODERN, seed: 60, walls: ['#56707a'], roof: 'flat', felt: '#8b8d8c', cap: '#dcdcd6', board: 0.8,
     tower: { ring: [2072, -2641.5, 2115, -2626, 2118, -2635, 2075.5, -2651.5], h: 43.5, wall: '#55595a', cap: '#55595a', deck: '#77704e', blind: 1, noPlant: 1 } }, // a raised strip under plants; how much higher it is: a guess
+  // Between the road bridge and Almedalsvägen, always in the bridge's shade: a hall under blue-grey sheet. Its walls are a guess.
+  mileByBridge: { style: INDUSTRY, walls: ['#6d7a82'], roof: 'flat', felt: '#5f7180', cap: '#8b979d', board: 0.4, noPlant: 1 },
   mileYellow: { style: MODERN, seed: 80, walls: ['#b8954a'], roof: 'flat', felt: '#7e8283', cap: '#c3a458' },
   // The works by the river: two floors of red brick with rows of windows round four light wells, and long halls behind, each under a ridge of its own.
   mileWorks: { style: MODERN, seed: 40, hall: 2, walls: ['#96543f'], brick: 1, roof: 'flat', felt: '#565c60', cap: '#6f8f82', board: 0.5 },
@@ -88,7 +90,7 @@ const HOUSES = [
   [2117, 3071, 'mileBrick'], [2146, 3120, 'mileBrickOrange'], [2142, 3121, 'mileBrickStair'], [2110, 3095, 'mileBrick'], [2066, 3114, 'mileBrickTan'],
   [2170, 3181, 'mileGreen'], [2162, 3193, 'mileGreenBack'],
   [2091, 2678, 'mileRiver'], [2093, 2724, 'mileRiver'], [2136, 2695, 'mileRiver'], [2132, 2726, 'mileRiverSouth'],
-  [2155, 2626, 'mileTower'], [2151, 2634, 'mileTowerLow'], [2161, 2657, 'mileTowerHall'], [2127, 2619, 'mileLink'], [2093, 2638, 'mileGlass'], [2176, 2702, 'mileYellow'],
+  [2155, 2626, 'mileTower'], [2151, 2634, 'mileTowerLow'], [2161, 2657, 'mileTowerHall'], [2127, 2619, 'mileLink'], [2093, 2638, 'mileGlass'], [2176, 2702, 'mileYellow'], [2159, 2580, 'mileByBridge'],
   [2031, 2843, 'mileLow'], [1509, 2889, 'mileUpperDeck'],
   [2249, 3080, 'mileWorks'], [2347, 2994, 'mileWorks'], [2285, 2985, 'mileWorks'], [2253, 2990, 'mileWorks'],
   [2290, 3001, 'mileHall'], [2298, 3022, 'mileHall'], [2304, 3043, 'mileHall'], [2301, 3068, 'mileHall'], [2306, 3113, 'mileHall'], [2299, 3094, 'mileHall'], [2314, 3132, 'mileHall'],
