@@ -1,6 +1,8 @@
 // Close to a street with kerbs a cycle path lies as high as its pavement: it climbs to the dropped kerb and runs over the slabs down to the
 // street's asphalt, instead of disappearing below them. Only the distance to the street counts, so that paths which meet there are level.
+// In the same way it climbs to the bed of tracks that it crosses (track-beds.js).
 // Asphalt and the patches in its bends (roads.js), paint (street-details.js), the bike (bike/ground.js) and people (people-floor.js) ask here. No three.js.
+import { flatToXZArray } from './geo.js';
 import { noPavement, roadWidth } from './road-width.js';
 import { Grid } from './spatial.js';
 
@@ -9,6 +11,7 @@ const TOP = 0.095;                     // m above the path's own height: just ov
 const UNDER = 0.035;                   // m: further in the path lies below the street's asphalt
 const IN = -0.3, OUT = 0.05;           // m from the street's edge, between which it comes down
 const PAVED = 2.3, LEVEL = 4.5;        // m from the street's edge: as far as the paving reaches, and where the path lies on the ground again
+const BED = { tram: 1.5, standard_gauge: 2.1 }, FLAT = 0.4, FOOT = 2.8, ACROSS = 0.4; // m from the middle of a track to the edge of its bed; m from there: as far as a path lies as high as the bed, and on the ground again; sine of the angle from which it crosses
 const EVERY = 0.35, ALONG = 1.5, FINE = 0.008; // m between two looks along the path, where it crosses a street and where it follows one, and how far from the real height a straight piece may be
 
 /** m that a path lies higher, `over` m from the street's edge. level: beside a lane without a kerb, which it meets as high as the asphalt. */
@@ -20,33 +23,43 @@ function riseAt(over, level) {
   return over > IN ? UNDER + ((TOP - UNDER) * (over - IN)) / (OUT - IN) : UNDER;
 }
 
-/** segments: of roads.json. owns(s): is it drawn as a deck? Those have no kerbs here. */
-export function pathRise(segments, owns = () => false) {
+/** The same `over` m from the edge of a track's bed. */
+const bedAt = (over) => TOP * Math.max(0, Math.min(1, (FOOT - over) / (FOOT - FLAT)));
+
+/** segments: of roads.json. owns(s): is it drawn as a deck? Those have no kerbs here. onGround(s): where the tracks of a deck lie on the ground, as lines of x, z. */
+export function pathRise(segments, owns = () => false, onGround = () => []) {
   const grid = new Grid(20);
-  for (const s of segments) {
-    if (s.t !== 'road' || s.tu || s.br || !KERBED.has(s.c) || owns(s)) continue;
-    const { p } = s, hw = roadWidth(s) / 2, m = hw + LEVEL;
+  function add(s, line, hw, bed) {
+    const m = hw + LEVEL;
     let from = 0;
-    for (let i = 0; i + 3 < p.length; i += 2) {
-      const ax = p[i] / 10, az = -p[i + 1] / 10, bx = p[i + 2] / 10, bz = -p[i + 3] / 10, len = Math.hypot(bx - ax, bz - az);
-      if (len > 0.01) grid.insert({ ax, az, ux: (bx - ax) / len, uz: (bz - az) / len, len, hw, np: s.np, from }, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
+    for (let i = 0; i + 3 < line.length; i += 2) {
+      const ax = line[i], az = line[i + 1], bx = line[i + 2], bz = line[i + 3], len = Math.hypot(bx - ax, bz - az);
+      if (len > 0.01) grid.insert({ ax, az, ux: (bx - ax) / len, uz: (bz - az) / len, len, hw, bed, np: s.np, from }, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
       from += len;
     }
   }
-  function above(list, x, z) {
-    let over = LEVEL, level = false;
+  for (const s of segments) {
+    if (s.tu) continue;
+    if (s.t === 'rail' && s.c in BED) for (const line of owns(s) ? onGround(s) : s.br ? [] : [flatToXZArray(s.p)]) add(s, line, BED[s.c], true);
+    else if (s.t === 'road' && !s.br && KERBED.has(s.c) && !owns(s)) add(s, flatToXZArray(s.p), roadWidth(s) / 2, false);
+  }
+  const along = (q, ux, uz) => q.bed && Math.abs(ux * q.uz - uz * q.ux) < ACROSS; // a path beside a track stays on the ground
+  function above(list, x, z, ux, uz) { // ux, uz: where the path leads
+    let over = LEVEL, level = false, bed = FOOT;
     for (const q of list) {
-      const dx = x - q.ax, dz = z - q.az, t = Math.max(0, Math.min(q.len, dx * q.ux + dz * q.uz)), ox = dx - q.ux * t, oz = dz - q.uz * t, far = q.hw + over;
+      const dx = x - q.ax, dz = z - q.az, t = Math.max(0, Math.min(q.len, dx * q.ux + dz * q.uz)), ox = dx - q.ux * t, oz = dz - q.uz * t, far = q.hw + (q.bed ? bed : over);
       const d2 = ox * ox + oz * oz;
+      if (q.bed) { if (d2 < far * far && !along(q, ux, uz)) bed = Math.sqrt(d2) - q.hw; continue; }
       if (d2 < far * far) { over = Math.sqrt(d2) - q.hw; level = noPavement(q.np, q.from + t) > 3; }
     }
-    return riseAt(over, level);
+    const rise = riseAt(over, level);
+    return over < OUT ? rise : Math.max(rise, bedAt(bed) * (level ? Math.min(1, (over - OUT) / LEVEL) : 1)); // in a street the tracks lie in its asphalt
   }
   /** m that a cycle path lies higher at x, z: a piece of it from a to b, `half` m wide to each side. As shape() lays it, straight from edge to edge. */
   function at(x, z, ax, az, bx, bz, half) {
     if (!grid.near(x, z, 2 * half).length) return 0;
     const len = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / len, uz = (bz - az) / len, off = Math.max(-half, Math.min(half, (z - az) * ux - (x - ax) * uz));
-    const edge = (o) => { const px = x - uz * (o - off), pz = z + ux * (o - off); return above(grid.at(px, pz), px, pz); };
+    const edge = (o) => { const px = x - uz * (o - off), pz = z + ux * (o - off); return above(grid.at(px, pz), px, pz, ux, uz); };
     const l = edge(-half), r = edge(half);
     return l + ((r - l) * (off + half)) / (2 * half);
   }
@@ -56,7 +69,7 @@ export function pathRise(segments, owns = () => false) {
     const streets = new Set(), spans = [];
     let step = ALONG;
     for (let t = 0, n = Math.ceil(len / 10); t <= n; t++) for (const q of grid.near(x + (ux * len * t) / n, z + (uz * len * t) / n, 5 + reach)) {
-      if (streets.has(q)) continue;
+      if (streets.has(q) || along(q, ux, uz)) continue;
       // Beside the street's line and within its length: each holds for one stretch of the path.
       const R = q.hw + LEVEL + reach, dx = x - q.ax, dz = z - q.az, side = dx * -q.uz + dz * q.ux, turn = ux * -q.uz + uz * q.ux || 1e-9, on = dx * q.ux + dz * q.uz, go = ux * q.ux + uz * q.uz;
       let a = Math.min((-R - side) / turn, (R - side) / turn), b = Math.max((-R - side) / turn, (R - side) / turn);
@@ -77,7 +90,7 @@ export function pathRise(segments, owns = () => false) {
       const x = xz[i], z = xz[i + 1], more = i + 3 < xz.length, j = more ? i : i - 2;
       const dx = xz[j + 2] - xz[j], dz = xz[j + 3] - xz[j + 1], len = Math.hypot(dx, dz) || 1, ux = dx / len, uz = dz / len;
       const { streets, parts, step } = crossed(x, z, ux, uz, more ? len : 0.01, h);
-      const look = (t) => { const px = x + ux * t, pz = z + uz * t; return [t, above(streets, px - uz * h, pz + ux * h), above(streets, px + uz * h, pz - ux * h)]; };
+      const look = (t) => { const px = x + ux * t, pz = z + uz * t; return [t, above(streets, px - uz * h, pz + ux * h, ux, uz), above(streets, px + uz * h, pz - ux * h, ux, uz)]; };
       const put = ([t, l, r]) => { out.push(x + ux * t, z + uz * t); lifts.push(l, r); if (l || r) any = true; };
       put(parts.length ? look(0) : [0, 0, 0]);
       if (more) for (let k = 0; k < parts.length; k += 2) {

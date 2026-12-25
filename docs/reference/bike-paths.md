@@ -140,7 +140,7 @@ once paths were as wide as they are, met kerbs and decks without a step, and sto
 |---|---|---|---|
 | No path or lane within 5 m of the real one | 856 m | 234 m | north bank at -1013, -939, 212 m; the underpass at -536, -1503 |
 | Narrower than 2 m, or than 1.5 m if one-way | 27.3 km | 36 m | Skånegatan at 1051, 301, 18 m |
-| Steps of over 6 cm | 260 places | 27 places | 8 on Dag Hammarskjöldsleden, 6 on the south bank; the highest, 43 cm, at -378, -1502 |
+| Steps of over 6 cm | 260 places | 15 places | humps in the ground beside bridge ends on Dag Hammarskjöldsleden and the south bank; the highest step, 43 cm, at -378, -1502 |
 | Wall or water in the way | 2 or 3 places | 3 places | 235, -606; 1253, 1143 |
 | Something standing on it | 33 places | 5 places | rails at both ends of Älvsborgsbron, -3711, 2247; masts at 1187, 1107, -863, 2343 and 2085, 2832 |
 

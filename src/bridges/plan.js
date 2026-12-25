@@ -5,6 +5,7 @@ import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
 import { poolStreet } from './harbour-pool.js';
+import { levelPaths } from './level-paths.js';
 import { levelTracks } from './tram-decks.js';
 import { AS_IS, BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
 import { isLattice } from './lattice-place.js';
@@ -131,6 +132,7 @@ function plan({ segments, shore, ground }) {
   for (const d of decks) if (d.land && d.rail) comeDown(d.pts);
 
   const { grid, deckAt } = indexDecks(decks);
+  levelPaths(decks, deckAt);
   // Tracks in a raised street lie on top of whichever deck is the highest there.
   for (const d of decks) if (d.land && d.rail) for (const p of d.pts) {
     const o = deckAt(p.x, p.z, p.y, d);
@@ -192,6 +194,16 @@ function landed({ a, b, d, i }, start) {
   return !d.rail && !p.wet && p.h < LANDED && !d.pts[start ? i - 1 : i + 1]?.piece;
 }
 
+/** Is x, z past the end of a deck that comes down to land there? q: the piece nearest to it; past its start, or its end. */
+function pastEnd(q, start, x, z) {
+  for (; q; q = q.d.pts[start ? q.i - 1 : q.i + 1]?.piece) {
+    const { a, b } = q, p = start ? a : b;
+    if (((x - p.x) * (b.x - a.x) + (z - p.z) * (b.z - a.z)) * (start ? -1 : 1) < 0) return false; // beside this one
+    if (landed(q, start)) return true;
+  }
+  return false;
+}
+
 /** Footprint index: which deck is at (x, z)? */
 function indexDecks(decks) {
   const grid = new Grid(20);
@@ -227,7 +239,7 @@ function indexDecks(decks) {
       if (h > y + HEADROOM) continue;
       // First of all the floor you are on: at a bend, a ramp that passes below must not open a hole in it.
       const level = !top && h >= y - STEP_DOWN;
-      if (!best || (best.level !== level ? level : (best.cap && !cap) || (best.cap === cap && (cap || (level && (q.d.land || best.piece.d.land)) ? off < best.off : h > best.y)))) best = { y: h, piece: q, cap, off, level, past: cap && landed(q, along < 0) };
+      if (!best || (best.level !== level ? level : (best.cap && !cap) || (best.cap === cap && (cap || (level && (q.d.land || best.piece.d.land)) ? off < best.off : h > best.y)))) best = { y: h, piece: q, cap, off, level, past: cap && pastEnd(q, along < 0, x, z) };
     }
     return best;
   }

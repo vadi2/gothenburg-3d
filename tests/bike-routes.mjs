@@ -8,7 +8,7 @@ import { cityPage } from './lib/city-page.mjs';
 import { near } from './lib/near.mjs';
 
 // Over all routes together: metres for what goes on for a while, places for the rest. The limits are what is left today and some room; a fix lowers them.
-const LIMITS = { missing: 290, narrow: 50, step: 37, wall: 12, post: 16 };
+const LIMITS = { missing: 290, narrow: 50, step: 25, wall: 12, post: 16 };
 const IN_WALLS = 850; // m, see edges
 const IN_METRES = new Set(['missing', 'narrow']);
 const SAYS = {
@@ -64,11 +64,14 @@ const results = await city.page.evaluate(({ routes, ground }) => {
         if (w < (hit.seg.way.ow ? NARROW_ONE_WAY : NARROW)) found.narrow.push({ x: hit.x, z: hit.z, at: s, what: hit.seg.cls });
         const dx = Math.sin(hit.dir), dz = Math.cos(hit.dir), y = surface(hit.seg, hit.x, hit.z);
         me.set(hit.x, y, hit.z); // what is a wall depends on where the bike is: on a bridge or under it
-        let before = 0;
-        for (let e = 0; e < EVERY; e += CLOSE) {
-          const h = (t) => { const px = hit.x + dx * t, pz = hit.z + dz * t; return ctx.heightAt(px, pz, y) + drawn(ctx, px, y, pz); };
-          const next = h(e + CLOSE), rise = Math.abs(next - (e ? before : h(e)));
-          before = next;
+        // Along the route, on the path nearest to it: straight on, a path that ends at another one would go on over the grass.
+        const on = (e) => {
+          const f = Math.min(1, (d + e) / len), q = ctx.nearestRoad(ax + (bx - ax) * f, az + (bz - az) * f, REACH, (r) => OWN.has(r.cls));
+          return q && { x: q.x, z: q.z, h: ctx.heightAt(q.x, q.z, y) + drawn(ctx, q.x, y, q.z) };
+        };
+        for (let e = 0, last = on(0); e < EVERY; e += CLOSE) {
+          const next = on(e + CLOSE), rise = next && last && Math.hypot(next.x - last.x, next.z - last.z) < 3 * CLOSE ? Math.abs(next.h - last.h) : 0; // further: now it follows another path beside it
+          last = next;
           if (rise > STEP + CLOSE * 0.1) { found.step.push({ x: hit.x, z: hit.z, at: s, what: `${Math.round(rise * 100)} cm`.replace(/^\d{3,} cm/, 'over a metre') }); break; }
         }
         const sides = [0, Math.max(0, Math.min(0.8, w / 2 - 0.35))].flatMap((o) => (o ? [o, -o] : [0]));
