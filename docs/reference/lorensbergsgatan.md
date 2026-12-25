@@ -61,6 +61,9 @@ From [lorensbergsparken-report] (photos of winter 2020 to 2021).
   Walls **pale beige-yellow rough plaster**, brown wooden windows and doors, black sheet roofs (w). (T09)
 - **The car park on the corner of Södra Vägen and Berzeliigatan, 838,967**, is **a low deck of two floors (w) behind a very dark open grid of metal and grey-painted wooden slats** (w), with climbers, about 4 m high (a), its corner rounded, with an old poplar in front.
   *Game*, from 868,912 facing yaw 222: a grey board shed with slots for windows. (T40)
+  **Built since** (T40, `src/buildings/districts/lorensberg-deck.js`), off photos 2 and 8 of the same report and the city's base map (roof edge 4.2 m over the lowest corner): dark open slats and uprights all
+  round, a paler cage at the notched corners (seen at the north one, the other two are a guess), on the wall to the park a door, the car entrance and a blue sign without a name, 96 cars on top where the air photo shows them. Paving off the same photo: reddish stones, pale fields under the rows.
+  Not seen, so a guess (a): the wall on Berzeliigatan, and how far in the entrance goes. It stands where the map's road meets the wall, 22 m from the corner; the photo gives about 26.
 - **The park**: a few very large, irregular trees on lawn, straight gravel paths, one of them diagonal from the Heden corner to the theatre's columns. At that corner a **round entrance place in small setts** with
   dark benches; in front of the theatre a half-round place in setts; a **row of pollarded limes** (probably 1940s, w) and a tall **columnar poplar** beside the theatre. In the game the paths and the
   half-round place are there; on 43847963 there are two dense groups of large trees and smaller single ones round them (from 690,1080, 90 m up, facing yaw 30). (T46, T02)
