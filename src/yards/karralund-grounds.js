@@ -1,5 +1,6 @@
 import { COURTS } from './karralund-courts.js';
 import { PLAY_GROUND } from './karralund-play.js';
+import { SCHOOL_GROUND } from './karralund-school-yard.js';
 import { OVER_ASPHALT } from './karralund-gardens.js';
 
 // Ground between the houses of Kärralund that is neither asphalt nor gravel (T66; those are in pipeline/asphalt_yards.py). For BESIDE in features/pitches.js.
@@ -7,6 +8,7 @@ import { OVER_ASPHALT } from './karralund-gardens.js';
 export const KARRALUND_GROUND = [
   ...COURTS,
   ...PLAY_GROUND,
+  ...SCHOOL_GROUND,
   ['paddock', [[3520.8, 906.7], [3542.3, 906.3], [3544.1, 966.4], [3522.8, 966.4]]], // the riding school's ground
   ['paddock', [[3553, 421], [3573.4, 419.5], [3581, 497.5], [3568, 497.5], [3560, 488], [3556.5, 470], [3557, 448], [3553, 433]]], // the horses' yard west of the large riding hall
   ['gravel', [[3586, 371], [3641, 365.8], [3641.6, 371.3], [3586.6, 377.2]]], // the southern paddock reaches to the wall of the hall

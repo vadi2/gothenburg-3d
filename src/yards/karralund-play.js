@@ -30,12 +30,16 @@ const PLACES = [
     edge: [[3230.9, 735.4, 3231, 742], [3231, 742, 3231, 748.4], [3231, 748.4, 3226.6, 751.1], [3226.6, 751.1, 3223, 744.4], [3223, 744.4, 3220.2, 737.8]],
   },
   { // by the lane at 3354, 968
-    things: [['tower', 3353.6, 969.8, 0.1, 0.6, 3], ['swings', 3350.6, 964.8, -1.25, 0.3, 3], ['logs', 3355.2, 962.6, 0.25, 0.5, 3], ['rocker', 3359.4, 963.4, 0.4, 0.4, 2]],
+    things: [['tower', 3353.6, 969.8, 0.1, 0.6, 3], ['swings', 3350.8, 965.3, -1.25, 0.3, 3], ['logs', 3355.2, 962.6, 0.25, 0.5, 3], ['rocker', 3359.4, 963.4, 0.4, 0.4, 2]],
     edge: [[3349.1, 963.5, 3354.3, 961.5], [3354.3, 961.5, 3359.5, 959.5]],
   },
-  { // north of the slab at 3460, 500; the swings stand 2 m east of where the photo has them, clear of the bin that the map has there
+  { // between the slabs at 3476, 443 and 3447, 532; the swings stand 2 m east of where the photo has them, clear of the bin that the map has there
     things: [['tower', 3468.2, 494, 0.6, 0.4, 2], ['swings', 3478.6, 488.4, 1.5, 0.3, 2], ['rocker', 3465.9, 484, 0.3, 0.4, 0], ['rocker', 3466.6, 487, -0.6, 0.7, 1], ['rocker', 3467.8, 490.9, 0.2, 0.6, 2]],
     edge: [[3463.8, 494.4, 3467, 489.2], [3467, 489.2, 3472.4, 492.5], [3473, 483.6, 3482.1, 485.6]],
+  },
+  { // the yard of Kärralundsskolan, and the gravel west of it
+    things: [['tower', 3265.8, 429.8, 0.9, 0.4, 1], ['rocker', 3260.9, 435.3, 0.5, 0.4, 0], ['swings', 3237, 450.4, 1.45, 0.3, 3], ['logs', 3240, 455.6, 1.2, 0.5, 3], ['logs', 3244, 462, 0.9, 0.3, 3], ['logs', 3266.4, 449, 0.3, 0.6, 3]],
+    edge: [],
   },
 ];
 
