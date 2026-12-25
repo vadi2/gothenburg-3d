@@ -7,7 +7,7 @@ import { all, nameLooks, settleHouses } from './settle.js';
 const WHITE = '#e9e9e4', POST = '#8d9190', YELLOW = '#dfc27c', SCREEN = '#8f7f7d', CREAM = '#e4d9b4', CONCRETE = '#b4b0a8', SHADE = '#3b3c3c';
 
 /** The side of a house with its galleries, whose middle is `near`, [east, north], and stairs `at` these parts of its length; and the other side, with a balcony from end to end. */
-const front = (near, at) => ({ near, parts: [{ from: 0, upto: 1, gallery: WHITE, post: POST, screen: SCREEN }, { from: 0, upto: 1, spiral: WHITE, at }] });
+const front = (near, at) => ({ near, parts: [{ from: 0, upto: 1, gallery: WHITE, post: POST, screen: SCREEN, ways: at }, { from: 0, upto: 1, spiral: WHITE, at }] });
 const back = (near) => ({ near, parts: [{ from: 0, upto: 1, gallery: WHITE, doors: 0, post: POST }] });
 /** Its roof reaches over the galleries. `turn`: where the ridge of a bent one runs, metres east and north, and half its width. */
 const gallery = (fronts, turn) => ({ style: LAMELLA, walls: [YELLOW], gable: CREAM, plain: 1, sober: 1, roof: 'gabled', pitch: 0.16, eaves: 1.4, felt: '#5f696b', pasted: 1, lights: 0, stack: 0, dress: { fronts }, ...(turn && { turn }) });

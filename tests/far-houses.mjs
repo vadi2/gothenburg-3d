@@ -104,7 +104,7 @@ const tight = [...ROWS, ...farSouth.ROWS, ...FLATS_ROWS].filter(([x0, z0, x1, z1
 check(!tight.length, `room for a car in every bay${tight.map((r) => ` ${r[0]},${r[1]}`)}`);
 const decks = [DECK, ...FLATS_DECKS], roofless = decks.filter(({ ring }) => !ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))));
 const onDecks = decks.map(({ rows }) => baysOf(rows)), offDeck = decks.flatMap(({ ring }, i) => onDecks[i].filter(({ x, z, ax, az }) => ![-2.7, 2.7].every((d) => pointInRing(x + ax * d, z + az * d, ring.flat()))));
-check(decks.length > 3 && onDecks.every((bays) => bays.length > 40) && !offDeck.length && !roofless.length, `${onDecks.flat().length} bays on ${decks.length} parking decks from end to end, each with the outline of its house${offDeck.map((b) => ` ${Math.round(b.x)},${Math.round(b.z)}`)}${roofless.map(({ ring }) => ` ${ring[0]}`)}`);
+check(decks.length > 3 && onDecks[0].length > 100 && onDecks.every((bays) => bays.length > 40) && !offDeck.length && !roofless.length, `${onDecks.flat().length} bays on ${decks.length} parking decks from end to end, each with the outline of its house${offDeck.map((b) => ` ${Math.round(b.x)},${Math.round(b.z)}`)}${roofless.map(({ ring }) => ` ${ring[0]}`)}`);
 // Those at Högsbo hospital and south of it, far-yards-south.js, among the houses of buildings.json and far-houses.json and the streets of outskirts.bin
 const southern = [...read('buildings'), ...houses].map((b) => b.r[0]).filter((r) => r[1] < -44000).map(flatToXZArray), bays = baysOf([...farSouth.ROWS, ...FLATS_ROWS]), lanes = [];
 const { way, widths, unit } = outskirts;
