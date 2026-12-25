@@ -5,17 +5,19 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, rect } from './facade.js';
 
-const BRICK = paint('#9d5b45', 'brick'), FRIEZE = paint('#8d4f3c', 'brick'), NEW_BRICK = paint('#99593f', 'brick'), TILE = paint('#b0654a', 'tile'), ROCK = paint('#77706a', 'rubble'), STONE = paint('#a9a498', 'step');
-const COPPER = paint('#86a595', 'copper'), DARK = paint('#3b3a37', 0), BOARDS = paint('#5d483b', 'wood'), WHITE = paint('#e2dfd6', 0), OAK = paint('#c4933c', 'wood'), GILT = paint('#c9a03a', 'gold'), FELT = paint('#c9cbc8', 0), BLACK = paint('#2e2f2f', 0), VOID = paint('#17191b', 0), VENTS = paint('#8f9492', 0);
+const BRICK = paint('#ad7561', 'brick'), FRIEZE = paint('#9c6655', 'brick'), NEW_BRICK = paint('#ad7d63', 'brick'), TILE = paint('#b8785c', 'tile'), ROCK = paint('#77706a', 'rubble'), STONE = paint('#a9a498', 'step');
+const COPPER = paint('#86a595', 'copper'), DARK = paint('#3b3a37', 0), BOARDS = paint('#5d483b', 'wood'), WHITE = paint('#e2dfd6', 0), OAK = paint('#c4933c', 'wood'), GILT = paint('#c9a03a', 'gold'), FELT = paint('#c9cbc8', 0), BLACK = paint('#2e2f2f', 0), BOULDER = paint('#a19b90', 0), WHALE = paint('#3a444d', 0), VOID = paint('#17191b', 0), VENTS = paint('#8f9492', 0);
 
 const HALL = [[-18, -21.5], [9.7, -21.5], [8.9, 33.4], [-19, 33.4]], RAISED = [[-11, -13], [2.5, -13], [1.9, 27], [-11.9, 27]]; // the gallery, and the part of its roof that stands up
 const EAVES = 8.2, HALL_EAVES = 9.8;
 const TOWER = [-3.85, -21.85], TOWER_TOP = 19.4;
 const ROTUNDA = [[-21.8, -37.9], [-15.1, -37.8], [-10.6, -33], [-10.7, -26.4], [-15.6, -21.8], [-22.2, -21.9], [-26.7, -26.7], [-26.6, -33.3]];
+const STONE_AT = [16.4, 36.2], CANOPY = rect(9.6, 13.6, 31.8, 39.6), POSTS = [[13.2, 32.4], [13.2, 39]];
 const WING = [[-19, 33.4], [8.9, 33.4], [10.2, 33.7], [10, 39.8], [8.6, 40.8], [8.1, 70.6], [-8.1, 69.9], [-10.2, 69.6], [-19.5, 69.4]], WING_TOP = 6.2;
 
 export default [
-  { name: 'Göteborgs naturhistoriska museum', at: [-1036, 1919], origin: [-1036, 1919], heading: -8.5, door: [12.9, -6.5], fine: true, build },
+  { name: 'Göteborgs naturhistoriska museum', at: [-1036, 1919], origin: [-1036, 1919], heading: -8.5, door: [12.9, -6.5], fine: true, build,
+    solids: [rect(STONE_AT[0] - 1.9, STONE_AT[0] + 1.9, STONE_AT[1] - 1, STONE_AT[1] + 1), ...POSTS.map(([x, z]) => rect(x - 0.1, x + 0.1, z - 0.1, z + 0.1))] },
 ];
 
 const middle = ([ax, az], [bx, bz]) => [(ax + bx) / 2, (az + bz) / 2];
@@ -55,7 +57,7 @@ function build(p, f, drop, ground) {
 function gallery(p, f, drop) {
   const [north, east, south, west] = edges(HALL), long = { a: at(east, 14.5), b: east.b, n: east.n, len: east.len - 14.5 }, raised = edges(RAISED);
   shell(f, HALL, drop, HALL_EAVES);
-  floors(f, long, 8, [2.5, 6.2], 1.3, 2); floors(f, west, 10, [2.5, 6.2], 1.3, 2); floors(f, south, 5, [7], 1.3, 1.6);
+  floors(f, long, 8, [2.5, 6.2], 1.3, 2); floors(f, west, 10, [2.5, 6.2], 1.3, 2); f.window(...at(south, 3.7), ...south.n, 6.9, 5.6, 2.3, { ...sash, bars: [3, 0] }); // the wide window looks out over the new wing
   { const [x, z] = at(long, long.len - 2.5); f.block(x, z, ...long.n, 1.9, 4.65, 4.9, 0.25, STONE); f.block(x, z, ...long.n, 0.8, 4.9, 5.7, 0.2, STONE); } // carved stone over the southernmost window
   f.slope(p.grow(HALL, 0.45), RAISED, HALL_EAVES, 12.7, TILE);
   f.walls(RAISED, 12.5, 15.1, BOARDS); hipped(p, f, RAISED, 15.1, 17.4, 6.4, 0.5);
@@ -153,8 +155,8 @@ function newWing(p, f, drop, ground) {
   f.block(...at(path, 12.9), ...path.n, 25.6, sill + 2.55, sill + 3.1, 0.12, BLACK);
   // Entrance under a flat canopy on posts.
   { const porch = all[2], e = foot(porch, 3), [x, z] = at(porch, 3); f.window(x, z, ...porch.n, e + 0.05, 4.6, 2.5, { ...metal, bars: [4, 0], lit: 1 });
-    const slab = rect(9.6, 13.6, 31.8, 39.6); f.walls(slab, e + 2.85, e + 3.2, BOARDS); for (const [y, s] of [[e + 3.2, 1], [e + 2.85, -1]]) f.quad(s > 0 ? BLACK : BOARDS, ...slab.map((q) => up(q, y)), [0, s, 0]);
-    for (const q of [32.4, 39]) p.box(0.16, 3, 0.16, BLACK, 13.2, e + 1.4, q); f.window(...at(all[2], 3), ...all[2].n, e + 3.6, 4.2, 2, { ...metal, bars: [2, 0], lit: 1 }); }
+    const slab = CANOPY; f.walls(slab, e + 2.85, e + 3.2, BOARDS); for (const [y, s] of [[e + 3.2, 1], [e + 2.85, -1]]) f.quad(s > 0 ? BLACK : BOARDS, ...slab.map((q) => up(q, y)), [0, s, 0]);
+    for (const [px, pz] of POSTS) p.box(0.16, 3, 0.16, BLACK, px, e + 1.4, pz); fluke(f, 12, e + 3.2, 35.6); boulder(f, ...STONE_AT, ground(...STONE_AT)); f.window(...at(all[2], 3), ...all[2].n, e + 3.6, 4.2, 2, { ...metal, bars: [2, 0], lit: 1 }); }
   for (const e of south) { const n = Math.round(e.len / 3.6), y = Math.max(foot(e, e.len / 2) + 1, 0); f.row(e, n, y, 1.7, 1.2, { ...metal, bars: [1, 0] }); if (e === south[1]) f.row(e, n, y + 3, 1.7, 1.2, { ...metal, bars: [1, 0] }); }
   f.row(west, 7, 2.6, 1.7, 1.2, { ...metal, bars: [1, 0] });
   // The slanting fin over the south front.
@@ -164,3 +166,23 @@ function newWing(p, f, drop, ground) {
   p.box(3.4, 1.8, 3.4, VENTS, -13.5, top + 1, 36.4); p.box(2.2, 1.4, 16, FELT, -9.6, top + 0.8, 50); p.box(1.6, 1.1, 7, COPPER, -14.6, top + 0.65, 52);
 }
 
+/** A whale's tail standing on the canopy, as if it dives through it. */
+function fluke(f, x, y, z) {
+  const spine = [[0.62, 0], [0.42, 0.45], [0.26, 0.9], [0.2, 1.25]];
+  for (let k = 1; k < spine.length; k++) for (let i = 0; i < 8; i++) {
+    const P = (q, [r, h]) => [x + Math.cos((q * Math.PI) / 4) * r * 0.7, y + h, z + Math.sin((q * Math.PI) / 4) * r], m = ((i + 0.5) * Math.PI) / 4;
+    f.quad(WHALE, P(i, spine[k - 1]), P(i + 1, spine[k - 1]), P(i + 1, spine[k]), P(i, spine[k]), [Math.cos(m), 0.3, Math.sin(m)]);
+  }
+  // Two lobes, seen from the path: out and up from the stem, then drooping to a point that sweeps back.
+  const lobe = [[0, 1.15, -0.3, 0.3], [0.6, 1.5, -0.35, 0.45], [1.2, 1.6, -0.2, 0.55], [1.8, 1.45, 0.1, 0.6], [2.2, 1.2, 0.5, 0.55]]; // along z, height, front edge, back edge
+  for (const s of [-1, 1]) for (let i = 1; i < lobe.length; i++) for (const [d, n] of [[0.07, 1], [-0.07, -1]]) {
+    const P = ([t, h], edge, k) => [x - edge, y + h + k, z + s * t], [a, b] = [lobe[i - 1], lobe[i]], ma = (a[2] + a[3]) / 2, mb = (b[2] + b[3]) / 2;
+    f.quad(WHALE, P(a, a[2], 0), P(b, b[2], 0), P(b, mb, d), P(a, ma, d), [0, n, 0]); f.quad(WHALE, P(a, ma, d), P(b, mb, d), P(b, b[3], 0), P(a, a[3], 0), [0, n, 0]);
+  }
+}
+
+/** The great rounded boulder beside the entrance. */
+function boulder(f, x, z, y) {
+  const rise = [[-0.4, 0.9], [0.35, 1], [0.95, 0.93], [1.4, 0.68], [1.62, 0.3], [1.66, 0]], P = (i, [h, r]) => { const q = (i * Math.PI) / 7, bump = 1 + 0.07 * Math.sin(q * 3 + h * 2); return [x + Math.cos(q) * 2 * r * bump, y + h * (1 - 0.1 * Math.cos(q)), z + Math.sin(q) * 1.1 * r * bump]; };
+  for (let k = 1; k < rise.length; k++) for (let i = 0; i < 14; i++) { const q = ((i + 0.5) * Math.PI) / 7; f.quad(BOULDER, P(i, rise[k - 1]), P(i + 1, rise[k - 1]), P(i + 1, rise[k]), P(i, rise[k]), [Math.cos(q), k, Math.sin(q)]); }
+}
