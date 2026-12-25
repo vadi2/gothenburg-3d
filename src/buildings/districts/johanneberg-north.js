@@ -2,6 +2,7 @@
 // pale render of 1937 to 1939 east of them, and those of 1942 to 1944 between Engdahlsgatan and Eklandagatan. From the city museum's book, photos and the
 // city's aerial picture of 2025, see docs/reference/johanneberg.md, which also says what is a guess.
 import { LAMELLA, MODERN, STONE } from '../styles.js';
+import { TOPS } from './johanneberg-tops.js';
 import { houseAt, settleHouses } from './settle.js';
 
 // Smooth fronts without frames round the windows. Terrassgatan and Kjellbergsgatan, 1924 to 1928, have small dormers of red sheet as well.
@@ -14,7 +15,7 @@ const flat = { roof: 'flat', attic: 1 };
 
 const BRICKS = {
   njOld: { ...plain, dormers: 1, balcony: iron(6, 16) },
-  njPlain: { ...plain, plain: 1 },
+  njPlain: { ...plain, plain: 1 }, njTops: { ...plain, plain: 1, lights: 0 }, // njTops: what is on the roof stands in johanneberg-tops.js
   // Round Terrassgatan, 1924 to 1928: orange tiles, no balconies towards the streets, dormers in the east and south only.
   njTerrace: { ...plain, plain: 1 }, njTerraceDormers: { ...plain, dormers: 1 },
   njBays: { ...plain, balcony: iron(5, 12) },
@@ -91,7 +92,9 @@ export function settle(buildings, chance) {
     const r = b.r[0], xs = r.filter((_, i) => !(i % 2)), ys = r.filter((_, i) => i % 2);
     const x = (Math.min(...xs) + Math.max(...xs)) / 20, z = -(Math.min(...ys) + Math.max(...ys)) / 20, block = BLOCKS.find(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
     if (!block) continue;
-    b.look = block[4] === 'njPlain' && (chance(b) * 173) % 1 < 0.35 ? 'njBays' : block[4];
+    const own = houseAt(TOPS, b.r[0]);
+    if (own) { b.tops = own[3]; b.rc = own[2] ?? b.rc; }
+    b.look = own ? 'njTops' : block[4] === 'njPlain' && (chance(b) * 173) % 1 < 0.35 ? 'njBays' : block[4];
     n++;
   }
   for (const b of buildings) if (BRICKS[b.look] && houseAt(CORNERS, b.r[0])) b.look += CORNER;
