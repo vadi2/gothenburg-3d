@@ -253,8 +253,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | City library | 752,1136 | Right since #980: pale upright fins, dark glass foot | torget-library-kuggen |
 | Kuggen | -1688,15 | Right since #889; the palace behind it should be plain red-brown brick | torget-library-kuggen |
 | The yard behind Magasinsgatan | -247,479 | Right since #1157; the second flower painting and the worn asphalt are left | curiosa-artilleriet-old-library |
-| Liseberg's pool: stage, restaurant, corner towers | 1562,1206; 1478,1224 | White and pink blocks with even windows for a stage, awnings and towers | liseberg-inside |
-| Liseberg's old houses, Rondo, villa, mill | 1500,1247; 1548,1224; 1628,1142; 1402,1164; 1364,1203 | Wrong material on all; theatre right in kind | liseberg-inside |
+| Liseberg's pool: stage, restaurant, corner towers | 1562,1206; 1478,1224 | White and pink blocks with even windows for a stage, awnings and towers; all but the stage built since (T23) | liseberg-inside |
+| Liseberg's old houses, Rondo, villa, mill | 1500,1247; 1548,1224; 1628,1142; 1402,1164; 1364,1203 | Wrong material on all; theatre right in kind; the two manor houses built since (T23) | liseberg-inside |
 | Johannebergs landeri | 1161,1236; 1117,1264 | Plaster on a concrete foot for boards on a planted bank; no veranda | liseberg-inside |
 | Liseberg's harbour | 1712,1377 | Right since #1072 | parks-and-liseberg |
 | The Palm House from the air | 598,191 | Right since #1087, the yard since #1066; the belt of trees behind is there, thinner than real | tradgardsforeningen |
@@ -274,7 +274,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Stureplatsen, Smålandsgatan, Västgötagatan | 742,258; 826,268; 808,270; 892,420 | Right since #1435 | smalandsgatan |
 | Bangatan, the ferry quay | -1890,1010, 230 m up; -1700,560, 60 m up | Right since #1400 and #1384; no lorries on the quay | stigbergstorget |
 | Olskroken's margarine works, Ejdergatan, Svangatan | 2112,-1455; 2328,-1480; 2331,-1472 | Brick and roofs right, every front flat with one kind of window; low, separate trees | margarine-works, olskroken |
-| Kastellgatan, Skolgatan, Östra Skansgatan | -624,1360; -530,1124; -564,982 | Kastellgatan done (T47, 25 December); Skolgatan's houses by the square done too, its setts and lamps not; Östra Skansgatan mostly right | kastellgatan-haga |
+| Kastellgatan, Skolgatan, Östra Skansgatan | -624,1360; -530,1124; -564,982 | Kastellgatan done (T47, 25 December); Skolgatan's houses by the square and by Haga Nygata done too, its setts and lamps not; Östra Skansgatan mostly right | kastellgatan-haga |
 | Gråberget: Seglaregatan, Kabelgatan | -2855,1850; -2553,1795; -2718,1543 | Built since from these photos (T39) | graberget |
 | Klippan: the manor house and the yard | -3328,1868; -3400,1935 | A white box for cream-yellow boards, lawn for gravel, old plaster and brick houses for new ones | klippan-manor |
 | Eriksberg's slope from the south | -3043,1002, 432 m up | Place and heights right; no balconies to the south, a brown office for a beige one | eriksberg |
