@@ -209,7 +209,7 @@ try {
       }
       if (onStreet(...at(0.3), 0.4)) list.push(['shop door on a carriageway', s.x, s.z, s.type]);
     }
-    for (const t of ctx.cafeTables.items) if (!t.seats) for (const u of [-ctx.cafeTables.chair, 0, ctx.cafeTables.chair]) { // those with seats of their own stand on a deck
+    for (const t of ctx.cafeTables.items) if (!t.seats || t.shuts) for (const u of [-ctx.cafeTables.chair, 0, ctx.cafeTables.chair]) { // those that stay out at night stand in yards or on a deck
       const x = t.x + Math.cos(t.rot) * u, z = t.z - Math.sin(t.rot) * u, h = ctx.heightAt(x, z);
       const off = t.y - h - Math.max(ctx.streetDetails.pavedAt(x, z) || -Infinity, ctx.floor.above(x, z, h)); // below, some are measured against the slabs as drawn
       if (Math.abs(off) > 0.17) { list.push(['café table off the ground', t.x, t.z, `${off.toFixed(2)} m`]); break; }
@@ -551,7 +551,7 @@ try {
       ctx.scene.updateMatrixWorld(true);
       const floor = [];
       ctx.scene.traverseVisible((o) => { let names = ''; for (let p = o; p; p = p.parent) names += `${p.name}/`; if (o.isMesh && !o.isInstancedMesh && /(^|\/)(terrain|landuse|paths|roads|street-details)/.test(names)) floor.push(o); });
-      for (const t of [...ctx.cafeTables.items.filter((o) => !o.seats), ...ctx.posts.find((l) => l.kind === 'goods').items]) {
+      for (const t of [...ctx.cafeTables.items.filter((o) => !o.seats || o.shuts), ...ctx.posts.find((l) => l.kind === 'goods').items]) {
         if (Math.hypot(t.x - px, t.z - pz) > 50) continue;
         down.set(top.set(t.x, t.y + 1, t.z), south);
         const hit = down.intersectObjects(floor, false)[0];
