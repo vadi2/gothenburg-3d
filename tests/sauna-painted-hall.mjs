@@ -1,8 +1,9 @@
-// The sauna in Frihamnen and the painted hall on Lindholmen: each stands on its own outline, as high as in the photos; the sauna stands on legs
+// The sauna in Frihamnen and the painted hall on Lindholmen: each stands on its own outline, as high as in the photos or on the city's base map; the sauna stands on legs
 // with a passage below it; the hall's fields run through all colours; no way leads into either. No browser or build needed: node tests/sauna-painted-hall.mjs
 import { readFileSync } from 'node:fs';
 import { frihamnenSauna } from '../src/landmarks/frihamnen-sauna.js';
-import { PAINTED_HALL } from '../src/landmarks/painted-hall.js';
+import works from '../src/features/landmarks/boiler-works.js';
+import { worldOf } from '../src/features/landmarks/boards.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
@@ -25,7 +26,15 @@ function listen(e, n, build) {
   got.solids = build(s, ring, (x, y) => land.heightAt(x, -y) - base);
   return got;
 }
-const sauna = listen(-577.5, 1080.3, frihamnenSauna), hall = listen(PAINTED_HALL.e, PAINTED_HALL.n, PAINTED_HALL.build);
+/** The same for a house of src/features/landmarks: corners in its own metres, with the height second. */
+function model({ at: [x, z], origin, heading, solids, build }) {
+  const got = { count: buildings.filter(({ r: [r] }) => inside(x, -z, Array.from({ length: r.length / 2 }, (_, i) => [r[2 * i] / 10, r[2 * i + 1] / 10]))).length, top: 0, bad: 0, faces: [] };
+  const add = (k, ...p) => { for (const q of p) { if (q.length < 3 || !q.every(Number.isFinite)) got.bad++; got.top = Math.max(got.top, q[1]); } got.faces.push({ p, k }); };
+  build({ block: (...a) => { if (!a.slice(0, 6).every(Number.isFinite)) got.bad++; }, limb: (a, b) => { if (![...a, ...b].every(Number.isFinite)) got.bad++; } }, { quad: (k, a, b, c, d) => add(k, a, b, c, d), tri: (k, a, b, c) => add(k, a, b, c) }, 0);
+  const world = worldOf(origin, heading); got.solids = solids.map((r) => r.map(world).map(([e, s]) => [e, -s]));
+  return got;
+}
+const sauna = listen(-577.5, 1080.3, frihamnenSauna), hall = model(works[0]);
 check('Sauna: on one outline, no broken corner', sauna.count === 1 && !sauna.bad, `${sauna.count} outlines, ${sauna.bad} broken`);
 check('Sauna: about 9.5 m high', sauna.top > 9 && sauna.top < 10, `${sauna.top.toFixed(1)} m`);
 // Between the legs and the stair core you can walk through: no wall crosses the middle of the passage below the belly.
@@ -33,7 +42,7 @@ const crossing = sauna.faces.filter(({ p }) => p.length > 2 && Math.max(...p.map
 check('Sauna: a passage under the head', crossing === 0, `${crossing} faces in the way`);
 check('Sauna: the bike stops at the slab', sauna.solids.length === 1 && Math.abs(area(sauna.solids[0]) - 43.6) < 1, `${area(sauna.solids[0]).toFixed(1)} m2`);
 check('Painted hall: on one outline, no broken corner', hall.count === 1 && !hall.bad, `${hall.count} outlines, ${hall.bad} broken`);
-check('Painted hall: low, its roof at 10.5 m', hall.top > 10.3 && hall.top < 12, `${hall.top.toFixed(1)} m`);
+check('Painted hall: 13.3 m to the edge of its roof, the lights on it a little higher', hall.top > 13.3 && hall.top < 15.2, `${hall.top.toFixed(1)} m`);
 const hue = (k) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(k.slice(i, i + 2), 16)), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo; return d < 50 ? -1 : (((hi === r ? (g - b) / d + 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60) % 360); };
 const seen = new Set(hall.faces.map(({ k }) => (typeof k === 'string' ? Math.floor(hue(k) / 30) : -1)).filter((h) => h >= 0));
 check('Painted hall: the fields run through the colours', seen.size >= 8, `${seen.size} of 12 parts of the colour circle`);
