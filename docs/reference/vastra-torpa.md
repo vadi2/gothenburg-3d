@@ -61,13 +61,19 @@ All from [A] of 2025, read off to about a metre, unless it says something else.
 - **The hotel's pool, 3985,-2003:** 15.3 by 7.9 m, slabs round it and a lawn in the east.
 - **The ball court behind the school, 3910,-899:** 34.4 by 18.4 m of artificial grass. Its wire fence is where the city's survey has one; that it is 3 m high is the game's rule for ball courts.
 - **Walls, fences and hedges from x 3901 to 4499, z -1740 to -270:** the city's survey (532 walls, 185 fences, 315 hedges). It gives the walls' heights; what the fences look like is the game's.
-- **The school's yard, 3925,-940.** Beside the ball court five running lanes, three squares in four for a ball game, a court for basketball at 3926,-924 and a half round of grass, all on asphalt [A]. Left out:
-  the long steps of timber on the straight side of the grass, and the frame with a net beside them, because their height is not known.
+- **The school's yard, 3925,-940.** Beside the ball court five running lanes, three squares in four for a ball game, a court for basketball at 3926,-924 and a half round of grass, all on asphalt [A].
+- **The stand beside that grass, 3932,-943** (`src/features/bjorkekarr-school-stand.js`). The city's survey has its outline, a half round of 22.5 by 8 m, and the height of its lowest step: level, 0.44 m above the ground
+  at the western end, 0.26 m at the northern, nearly flush by the school. [A] of 2021 shows three steps by their shadows, [A] of 2025 a narrow pale roof over it, 9.3 m long, whose shadow lies apart from it.
+  Guessed: that the steps are of concrete and 0.24 m high, the four posts, the height of the roof (2.9 m, from the length of its shadow), the timber of the benches.
+- **The nursery behind 4188,-1271:** the small house at 4198,-1236 has a ridge from north to south under grey-green sheet, paving to its west, asphalt with a patch of green rubber to the north, sand to the north-east [A]. Its brick is a guess, after the
+  house in front.
 
 ## Doors, and dormers on three blocks of flats
 - **Doors under canopies.** The base map has the canopies ("Skärmtak") with their height above the ground. Those 1.8 to 4.4 m up and 1 to 6 m wide are over entrances, the higher ones over balconies. On this
   ground only the flats at 3926,-1573 (five, 11 m apart), 4213,-713 (three), the school wing at 3945,-969 (three) and the last terrace at Sågmästaregatan, 4453,-584 (eight) have such rows; Kålltorp has about thirty houses with them.
 - **Red dormers, chimneys and roof windows on 3926,-1573; 3908,-1139 and 3944,-1137.** [A] of 2025, about half a metre. Their heights are guesses.
+- **The long row at 4100,-1103** [A] of 2025: its middle, 42.9 to 63.9 m from the northern corner, has brown sheet instead of tiles, three large red boxes to the garden and a grey deck along the ridge, between red fire walls;
+  ten chimneys on the street side. Guessed: the windows of the boxes, all heights, and that the deck carries machines.
 - The doors of 4338,-1796 and 4432,-314 are guesses: they had one that opened onto a shed and one onto a garage.
 
 ## The bent slab, the terraces and two old houses by the nursing homes
