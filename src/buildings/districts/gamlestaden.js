@@ -47,6 +47,7 @@ export const LOOKS = {
   skfOffice1913: brick(['#7f5444'], { roof: 'hipped', tiles: 1 }),
   skfOffice1954: brick(['#a98f62'], { deck: SLATE }),
   skfLab: brick(['#80594a'], { roof: 'hipped', tiles: 1, hall: 2 }), // 1915: two floors under a big tiled roof
+  skfD: brick(RED, { deck: SLATE, hall: 3 }), // 1944 to 1953, south of the river: torpa.js builds on this look and on skfDark
   skfHealth: brick(RED, { roof: 'gabled', sheet: '#8aa08c' }), // 1949, green sheet
   skfDark: { style: MODERN, walls: ['#4d3c35'], roof: 'flat', deck: SLATE },
 };
