@@ -124,7 +124,7 @@ const BODY_LIGHT = (rich) => /* glsl */`
     vec3 eye = normalize(vViewPosition), skyward = hemisphereLights[0].direction;
     float along = 1.0 - saturate(dot(normal, eye)), rim = along * along * along;
     vec3 round_ = mix(hemisphereLights[0].groundColor, hemisphereLights[0].skyColor, 0.5 + 0.5 * dot(reflect(-eye, normal), skyward));
-    vec3 sheen = open_ * round_ * RECIPROCAL_PI * (vEye.x * (0.03 + 0.5 * rim) + bareSkin * (0.012 + 0.16 * rim * along) + hairy * (0.006 + 0.03 * rim) + (vMapUv.x < 0.6667 || kit ? 1.0 - bareSkin : 0.0) * 0.25 * rim * (0.08 + diffuseColor.rgb));
+    vec3 sheen = open_ * round_ * RECIPROCAL_PI * (vEye.x * (0.03 + 0.5 * rim) + bareSkin * (0.012 + 0.16 * rim * along) + hairy * (0.006 + 0.03 * rim) + (cloth_ + (kit ? 1.0 : 0.0)) * (0.25 * rim + 0.1 * along) * (0.08 + diffuseColor.rgb)); // fibres stand up from cloth: a pale edge
     #ifdef SUN_DIRECTION
       vec3 half_ = normalize(eye + SUN_DIRECTION);
       float sunny = directLight.color.g / max(SUN_COLOR.g, 1e-5) * saturate(dot(normal, SUN_DIRECTION) * 20.0); // the sun comes last of the lights: this is what its shadow leaves
@@ -181,7 +181,7 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
       ${photo.glsl}
       ${KIT_FRAGMENT}`)
       .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
-      float bareSkin; ${fine ? FINE : ''}`)
+      float bareSkin, cloth_; ${fine ? FINE : ''}`)
       .replace('#include <map_fragment>', `
         float grain = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
         if (vScan.y > 0.005 && grain < vScan.y) discard;
@@ -207,6 +207,10 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
           photo.rgb = mix(photo.rgb, dye * min(l, 1.9), cloth * 0.9);
         }
         #endif
+        // The pictures have black clothes at 1% and less. Real black cloth sends back 3 to 5%, and its folds can be seen.
+        cloth_ = !kit && vEye.x <= 0.5 && (vMapUv.x < 0.6667${fine ? ' || fineIn(fineShirt)' : ''}) ? 1.0 - bareSkin : 0.0;
+        float dark = max(dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.002);
+        if (dark < 0.11) photo.rgb = mix(photo.rgb, mix(vec3(dark), photo.rgb, 0.25 + 0.65 * smoothstep(0.003, 0.05, dark)) * pow(0.11 / dark, 0.42), cloth_); // the hue of what is nearly black says little
         bool eyeball = vEye.x > 0.5;
         if (eyeball) { bareSkin = 0.0; ${fine ? '' : 'photo.rgb *= mix(1.0, 0.45, smoothstep(0.1, 0.55, vEye.y)); // the shadow of the upper lid and the lashes, which Blender has put into its pictures'}
         }
