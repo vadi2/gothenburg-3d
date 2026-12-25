@@ -71,13 +71,13 @@ export const LOOKS = {
   hamneskar: HAMNE,
   hamneskarRow: { ...HAMNE, roof: 'gabled' },
   // The three blocks at the slope south of it: pink-brown, brown and orange tiles; the two houses either side of the opening to Såggatan have small dormers
-  // to both sides (red sheet on the aerial photo, not drawn so). Not known: when they were built, their ground floors and wall colours.
+  // of red sheet to both sides. Not known: when they were built, their ground floors and wall colours.
   // From there to the south seven more round their yards, the last at Slottsskogsgatan, by the same photo. Not known either: whether they all have three floors.
   slopeCorner: { ...STANDAR, span: 1 }, // `span`: a roof that goes round the corner, also where the house nearly fills its box
   slopeCornerBrown: { ...STANDAR, felt: '#947868', span: 1 },
   slopeWing: { ...STANDAR, joined: 0, roof: 'gabled', ridge: [0.48, 0.88] }, // the end of a wing, shorter along it than it is deep
-  slopeDormers: { ...KLAREBORG, roof: 'gabled', felt: '#b47e60', dormers: 1 },
-  slopeDormersCorner: { ...KLAREBORG, felt: '#b47e60', dormers: 1 },
+  slopeDormers: { ...KLAREBORG, roof: 'gabled', felt: '#b47e60', dormers: 1, cheeks: '#a8483c' },
+  slopeDormersCorner: { ...KLAREBORG, felt: '#b47e60', dormers: 1, cheeks: '#a8483c' },
   // The steam bakery in the corner of Eskulapius, stone houses of 1909 to 1936: pale sheet and white walls to the yard on the aerial photo, the street side a guess.
   bakery: { style: LAMELLA, walls: ['#dedace'], roof: 'gabled', sheet: '#9aa6a5', balcony: { cols: ['#e4e4de'], court: 1, every: 3, min: 12 } },
 };
