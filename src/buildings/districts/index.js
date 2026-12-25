@@ -71,6 +71,7 @@ import * as molndal from './molndal.js';
 import * as majorna from './majorna.js';
 import * as majornaParts from './majorna-parts.js';
 import * as lunden from './lunden.js';
+import * as lundenHill from './lundenHill.js';
 import * as lundenPark from './lundenPark.js';
 import * as newTown from './new-town.js';
 import * as fiskhamnen from './fiskhamnen.js';
@@ -170,6 +171,7 @@ const DISTRICTS = [
   majornaParts,
   linnegatan,
   lunden,
+  lundenHill,
   lundenPark,
   olivedal,
   fiskhamnen,

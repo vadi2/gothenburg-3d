@@ -11,6 +11,8 @@ const point = (wall) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'hippe
 const garage = (roof, gates) => ({ style: PLAIN, gates, walls: ['#7c5d53'], brick: 1, roof: 'gabled', pitch: 0.12, felt: roof, plain: 1 });
 const mint = (wall, roof, cap) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'flat', felt: roof, cap, board: 0.3, balcony: { cols: ['#5b6063'], every: 3, min: 9 } });
 
+// The fields of panels on the slab at -2084,3599 (`marklandsSolar`), measured in the aerial photo: middle of one end, middle of the other (x east, z south), width in metres.
+const SOLAR = [[-2084.8, 3570.0, -2085.6, 3580.7, 2.9], [-2085.5, 3581.3, -2085.8, 3588.2, 2], [-2085.8, 3589.6, -2085.9, 3594.8, 2], [-2086.1, 3598.2, -2086.4, 3607.0, 2], [-2087.1, 3610.4, -2087.3, 3617.1, 2.9], [-2087.1, 3618.3, -2087.1, 3621.6, 2], [-2079.6, 3572.3, -2079.6, 3577.7, 3.9], [-2080.2, 3578.9, -2080.6, 3591.3, 3], [-2080.7, 3596.3, -2080.9, 3599.3, 3.3], [-2081.3, 3600.0, -2081.7, 3610.6, 3], [-2081.2, 3612.5, -2081.4, 3616.1, 4.1], [-2082.1, 3617.7, -2082.2, 3622.7, 3]];
 const PENNY = { style: LAMELLA, walls: ['#b3b1a9'], roof: 'flat', cap: '#35383b', felt: '#3b3e42', board: 0.22, bands: { col: '#9d825f', from: 0.2, to: 0.76 }, plain: 1,
   penny: { frame: '#b0803f', white: '#e6e5e0', sheet: '#c3c3bd', hatch: '#937a5a', seam: '#7d6748', pipe: '#26292b',
     panel: '#c0c4c2', joint: '#a3a7a6', boards: '#8e6e68', green: '#3f7a5c' } };
@@ -18,6 +20,9 @@ export const LOOKS = {
   marklands: { style: LAMELLA, walls: ['#a38f69'], brick: 1, sheet: COPPER, skirt: [2.4, 0.9, '#6a6e70'], balcony: { cols: [COPPER], every: 2, long: 1 } },
   // Partly clad anew since: the same brick, plainer fronts.
   marklandsNew: { style: LAMELLA, walls: ['#ab9875', '#a08d6c'], brick: 1, sheet: '#a3aeb3', skirt: [2.4, 0.9, '#54595e'], balcony: { cols: ['#c9ccc6'], every: 2, long: 1 } },
+  // Two slabs in the north without the sloping edge, and one whose top floor stands back behind terraces, under white felt full of solar panels.
+  marklandsFlat: { style: LAMELLA, walls: ['#a38f69'], brick: 1, roof: 'flat', cap: '#8f9599', felt: '#5d6670', board: 0.3, balcony: { cols: ['#c9ccc6'], every: 2, long: 1 } },
+  marklandsSolar: { style: LAMELLA, walls: ['#ab9875'], brick: 1, roof: 'flat', cap: '#d9dcdb', felt: '#cfd4d4', board: 0.3, set: [2.9, 2.3, '#c5c8c6'], solar: { at: SOLAR.map((p) => [...p, 2.9]) }, balcony: { cols: ['#c9ccc6'], every: 2, long: 1 } },
   // Högsbotorp, the two long courts south of the slabs: hipped roofs of bright orange tiles; walls as before, not seen in a photo.
   torpCourt: { style: LAMELLA, walls: ['#b0976c'], brick: 1, roof: 'hipped', tiles: 1, felt: '#f0a070', balcony: { cols: [COPPER], every: 3, min: 8 } },
   pennygangen: PENNY,
@@ -35,9 +40,12 @@ export const LOOKS = {
   torpShop: { style: MODERN, walls: ['#7c5d53'], brick: 1, roof: 'hipped', pitch: 0.3, felt: '#4b4d50', plain: 1 },
   torpGarage: garage('#8d6257', [-0.88, -0.48]),
   torpGarageGreen: garage('#9aa695', [0.5, -0.85]),
+  torpGarageBlue: garage('#8795a0', [1, 0.06]),
   // The blocks of about 2020 between Guldmyntsgatan and Riksdalersgatan, white or dark roofs as in the aerial photo; the pale walls are a guess.
   mintWhite: mint('#c9c5bc', '#c6cac9', '#8d9192'),
   mintDark: mint('#b9b0a2', '#565e66', '#4b5054'),
+  // The hall with two gabled parts under orange tiles north of the car park; walls not seen.
+  torpHall: { style: LAMELLA, walls: ['#cbc4b4'], roof: 'gabled', wings: 1, pitch: 0.2, tiles: 1, felt: '#b57659', plain: 1 },
   // The long terrace down to the wood: low ridges of dark grey, a step at every few homes. The walls are not seen in any source: a guess.
   torpTerrace: { style: LAMELLA, walls: ['#9b8b7b'], brick: 1, roof: 'gabled', wings: 1, pitch: 0.12, felt: '#686c77', plain: 1 },
   // The brick point houses on Bankogatan (Å. Wahlberg, 1952), a hipped tiled roof over each wing (book, aerial photo). Which of them is red and which yellow is a guess.
@@ -54,9 +62,11 @@ export const LOOKS = {
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
   [-1926, 3722, 'marklands'], [-2062, 3815, 'marklands'], [-1849, 3902, 'marklands'],
+  [-2077, 3482, 'marklands'], [-2030, 3531, 'marklands'], [-1987, 3584, 'marklands'], [-2122, 3543, 'marklandsFlat'], [-2036, 3625, 'marklandsFlat'],
+  [-2084, 3599, 'marklandsSolar', 205, 1], // its roof lies as high as those of the others
   [-2044, 3927, 'torpCourt'], [-2039, 4049, 'torpCourt'],
   [-2020, 3759, 'marklandsNew'], [-2001, 3847, 'marklandsNew'], [-1902, 3819, 'marklandsNew'], [-1809, 3987, 'marklandsNew'], [-1775, 4082, 'marklandsNew'],
-  [-2373, 4006, 'axelWhite'], [-2294, 4030, 'axelCream'], [-2308, 4073, 'axelStep'], [-2303, 4085, 'axelStep'], [-2297, 4097, 'axelStep'], [-2341, 4002, 'hogsboShed', 30],
+  [-2375, 4006, 'axelWhite'], [-2294, 4030, 'axelCream'], [-2308, 4073, 'axelStep'], [-2303, 4085, 'axelStep'], [-2297, 4097, 'axelStep'], [-2341, 4002, 'hogsboShed', 30],
   [-2377, 3964, 'hogsboGarage', 29], // trams cross it on their bridge: no higher
   [-1750, 3655, 'hogsboShed', 32], [-1762, 3674, 'hogsboShed', 27], // small sheds by the tram stop, which the map does not know the height of
   [-1924, 4045, 'hogsboSchool'],
@@ -75,7 +85,7 @@ const HOUSES = [
   [-2396, 3751, 'torpShop'], [-2414, 3667, 'torpGarage'], [-2408, 3678, 'torpGarage'], [-2403, 3688, 'torpGarage'], [-2397, 3698, 'torpGarage'], [-2320, 3666, 'torpGarageGreen'],
   [-2220, 4028, 'torpTerrace'], [-2194, 4058, 'torpTerrace'], [-2192, 4084, 'torpTerrace'], [-2190, 4111, 'torpTerrace'], [-2189, 4137, 'torpTerrace'], [-2188, 4158, 'torpTerrace'],
   [-2419, 3929, 'bankRed'], [-2447, 3970, 'bankYellow'], [-2470, 4014, 'bankRed'], [-2489, 4059, 'bankYellow'], [-2506, 4105, 'bankRed'],
-  [-1843, 3810, 'marklandsLow'],
+  [-1843, 3810, 'marklandsLow'], [-2186, 3507, 'torpHall'], [-2138, 3521, 'torpGarageBlue'], [-2369, 3582, 'torpGarageGreen'],
   [-3138, 3717, 'pennygangen'], [-3058, 3732, 'pennygangen'], [-2977, 3746, 'pennygangen'], [-2897, 3760, 'pennygangen'],
   // The long bent block, in the parts that pipeline/split_blocks.py cuts it into.
   [-3196, 3715, 'pennygangenStep'], [-3189, 3673, 'pennygangenStep'], [-3181, 3632, 'pennygangenStep'], [-3174, 3592, 'pennygangenStep'],
