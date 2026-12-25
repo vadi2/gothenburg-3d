@@ -58,6 +58,8 @@ The game's ground has one height every 16 m, and beside a steep drop it lies up 
   higher than the ground on their high side. Where the game's ground is too high, a house stays on that ground.
 - Half of them stood too low for another reason: `measure_heights.py` counts from the high corner when a house is under 3 m, `extrude.js` did not.
 - **Seen in the photo of 2025:** the house at -3639,3363 has been lengthened to the north-east since the survey, and the one at -3676,3356 has a low dark wing on its west side (its height of 2.8 m is a guess).
+- **Two terraces of brick**, -3433,3567 and -3453,3596: the flat porch of each home stood under the main roof, as part of the map's one outline. It is now a part of its own, its height of 2.6 m a guess. These two and
+  -3468,3637 have one dormer about 3 m wide for each home, 4 or 5 a row, as in the photo of 2025. The small balcony in front of each dormer is not there yet.
 - **Building site:** the house at -3496,3155 was under tarpaulins in 2025. It stays as the survey has it.
 
 ## Between the houses

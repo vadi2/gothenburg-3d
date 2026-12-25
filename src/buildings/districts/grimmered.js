@@ -24,8 +24,8 @@ export const LOOKS = {
   grimmeredRowRed: row('#e6e2d6', { col: '#ad5140' }),
   grimmeredBrickRow: row('#9d5a44', { col: '#6b6f72', every: 7.3, to: [-1, 0] }, { brick: 1 }),
   // One wide box of sheet for each home, on the side of the balconies: 4 homes and 5.
-  grimmeredBrickRow4: row('#9d5a44', { col: '#6b7780', at: [0.15, 0.39, 0.63, 0.87], wide: 3, to: [-1, 0] }, { brick: 1 }),
-  grimmeredBrickRow5: row('#9d5a44', { col: '#6b7780', at: [0.1, 0.29, 0.49, 0.69, 0.89], wide: 3, to: [-1, 0] }, { brick: 1 }),
+  grimmeredBrickRow4: row('#9d5a44', { col: '#6b7780', at: [0.15, 0.39, 0.63, 0.87], wide: 2, to: [-1, 0] }, { brick: 1 }),
+  grimmeredBrickRow5: row('#9d5a44', { col: '#6b7780', at: [0.1, 0.29, 0.49, 0.69, 0.89], wide: 2, to: [-1, 0] }, { brick: 1 }),
   // Homes round small gardens, all under low roofs of grey sheet. Their walls are hardly seen from above: a guess.
   grimmeredAtrium: { style: LAMELLA, walls: ['#a8735d'], brick: 1, plain: 1, roof: 'flat', deck: ['#6f777b'], cap: '#5f666a', board: 0.35 },
   // Rows of homes that each stand a little back from the last, just west of the map's edge: flat, dark grey. The walls are a guess.
