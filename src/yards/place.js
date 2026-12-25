@@ -3,7 +3,7 @@
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
 import { KUGGEN_MIDDLE } from '../core/kuggen-paving.js';
-import { roadWidth } from '../core/road-width.js';
+import { KERBED, roadWidth } from '../core/road-width.js';
 import { classify } from '../buildings/classify.js';
 import { LAMELLA, MODERN } from '../buildings/styles.js';
 import { orient, signedArea } from '../buildings/shapes.js';
@@ -28,6 +28,7 @@ import { placeAllotments } from './allotments.js';
 import { placeRocks } from './rocks.js';
 import { GARDEN_ROWS } from './karralund-gardens.js';
 import { layersOf } from '../core/spare-time.js';
+import { DEEPEST, nearKerb } from '../core/near-kerb.js';
 
 const TOWN = 1500;        // m from Gustaf Adolfs torg: closer in, yards are paved
 const HOMES = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
@@ -39,7 +40,6 @@ const DOOR = 2;           // m to each side of an entrance that stay free
 const ROOM = 0.9;         // m from the middle of a row to a path, a lamp, a trunk
 const YARD = 38;          // m from a house: its yard
 const WALKS = new Set(['footway', 'path', 'cycleway', 'pedestrian']);
-const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']); // streets that street-details.js gives pavements,
 const PAVED = 2.1, TO_WALL = 5.4; // m wide with their kerb, and as much wider where a wall is that near
 const STREET = 18;        // m to look for a wide street
 const PLOT = 15;          // m; at most one bed on the lawn in each square of this size
@@ -86,9 +86,9 @@ export function* placeRows(ctx) {
   const byStreet = (x, z, room, byWall) => {
     const reach = Math.max(room, 0.6);
     // Spots are asked about in rows: from where the last one was one often knows that no wide street can be near enough.
-    if (far.dist - Math.hypot(x - far.x, z - far.z) > widest / 2 + reach + PAVED + byWall + 0.01) return false;
-    const big = ctx.nearestRoad(x, z, STREET, wide);
-    far.x = x; far.z = z; far.dist = big ? big.dist : STREET;
+    if (far.dist - Math.hypot(x - far.x, z - far.z) > widest / 2 + DEEPEST + reach + PAVED + byWall) return false;
+    const big = nearKerb(ctx, x, z, STREET, wide);
+    far.x = x; far.z = z; far.dist = big ? big.street : STREET;
     return big !== null && big.dist < big.seg.width / 2 + reach + (KERBED.has(big.seg.cls) ? PAVED + byWall : 0.4);
   };
   /** Lawn or garden, away from everything that is walked, ridden or stood on. room: m from the edge of a path. wild: in a wood instead. */
@@ -96,6 +96,7 @@ export function* placeRows(ctx) {
     // All of these must hold, in whatever order: what costs next to nothing is asked first.
     for (const s of SQUARES) if (x > s[0] && x < s[2] && z > s[1] && z < s[3]) return false;
     if (ctx.terraceAt?.(x, z) || byPlanks(x, z) || onSlipway(x, z)) return false; // the stone floor of a landmark, the planks at Lindholmen's dock
+    if (ctx.farLineAt?.(x, z)) return false; // the streets, hedges and beds of outskirts.js, but for those in its strips with real houses
     if (ctx.baysAt?.(x, z)) return false; // parking bays, and the asphalt round them
     for (const d of doors.at(x, z)) if (Math.hypot(d[0] - x, d[1] - z) < DOOR) return false;
     for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < ROOM) return false;
