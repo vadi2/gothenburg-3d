@@ -765,6 +765,18 @@ function closeEnds(d, structure, bars, deckAt) {
   }
 }
 
+/** Is the deck that goes on past the end p of this one, coming from o, solid down to the ground? */
+function solidPast(p, o, d, deckAt) {
+  const l = Math.hypot(p.x - o.x, p.z - o.z) || 1, n = deckAt(p.x + (p.x - o.x) / l * 0.4, p.z + (p.z - o.z) / l * 0.4, p.y, d);
+  return !!n && Math.abs(n.y - p.y) < 0.3 && n.piece.d.land && !isFootbridge(n.piece.d) && isSolid(n.piece.a, n.piece.b);
+}
+
+/** Wall across a deck at sample p, down to the ground: what is solid ends there. As wide as the deck with what fills the gaps beside it. */
+function endWall(structure, p, { l, r }, thick, body) {
+  const y = p.y - thick, foot = p.y - p.h - 0.6;
+  if (y > foot) structure.quad(p.x + p.nx * l, foot, p.z + p.nz * l, p.x - p.nx * r, foot, p.z - p.nz * r, p.x - p.nx * r, y, p.z - p.nz * r, p.x + p.nx * l, y, p.z + p.nz * l, body);
+}
+
 /** Is there really roadway? The rim of a ramp, and its round end, also touch the edges of the ramp that goes on from it. */
 const covers = (n) => Math.sqrt(n.off) < n.piece.d.hw + (n.cap ? -0.2 : 0.1);
 
@@ -1057,9 +1069,9 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       }
     }
     // Where it is solid from here on, or was so far, that part ends in a wall.
-    if (d.land && !d.sides && !slim && i && pts[i - 1].piece && hangs(a, b) !== hangs(pts[i - 1], a)) {
-      const y = a.y - thick, foot = a.y - a.h - 0.6;
-      structure.quad(a.x + a.nx * hw, foot, a.z + a.nz * hw, a.x - a.nx * hw, foot, a.z - a.nz * hw, a.x - a.nx * hw, y, a.z - a.nz * hw, a.x + a.nx * hw, y, a.z + a.nz * hw, body);
+    if (d.land && !d.sides && !slim) {
+      if (i && pts[i - 1].piece ? hangs(a, b) !== hangs(pts[i - 1], a) : hangs(a, b) && solidPast(a, b, d, deckAt)) endWall(structure, a, q, thick, body);
+      if (!pts[i + 1].piece && hangs(a, b) && solidPast(b, a, d, deckAt)) endWall(structure, b, q, thick, body);
     }
     // Seen from below. Not below the filler beside another ramp: where that one is lower, it would lie on its asphalt.
     const under = (gap, w) => (d.land && gap !== null ? hw : w);

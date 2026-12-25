@@ -138,8 +138,9 @@ const shut = await city.page.evaluate(async () => {
       for (let k = 0; k < n; k++) {
         const x = ax + dx * k / n, z = az + dz * k / n;
         me.set(x, ctx.bridges.heightOn(s, x, z, 1) ?? ctx.groundAt(x, z), z);
-        const hit = ctx.blockedAt(x, z);
-        if (!hit || hit.kind === 'tram') run = null; else if (run) run.m += EVERY; else list.push(run = { x: Math.round(x), z: Math.round(z), m: EVERY, what: hit.kind });
+        // As wide as a bike with its rider is to whatever it runs into.
+        const l = Math.hypot(dx, dz) || 1, hit = [0, -0.42, 0.42].map((o) => ctx.blockedAt(x - dz / l * o, z + dx / l * o)).find((h) => h && h.kind !== 'tram');
+        if (!hit) run = null; else if (run) run.m += EVERY; else list.push(run = { x: Math.round(x), z: Math.round(z), m: EVERY, what: hit.kind });
       }
     }
   }

@@ -2,9 +2,9 @@
 // Works out heights the way the build does (src/bridges/raised.js, plan.js). Needs no browser.
 // run-all: 3 s
 import { readFileSync } from 'node:fs';
-import { findRaised } from '../src/bridges/raised.js';
+import { findRaised, widthOf } from '../src/bridges/raised.js';
 import { isJetty, openPlan, packPlan } from '../src/bridges/plan.js';
-import { ROOM, isSolid } from '../src/bridges/passages.js';
+import { isSolid, onGround, roomFor } from '../src/bridges/passages.js';
 import { CELL, overHoles } from '../src/bridges/holes.js';
 import { isLattice } from '../src/bridges/lattice-place.js';
 import { buildShore } from '../src/bridges/shore.js';
@@ -124,15 +124,16 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
 { // Near its end a deck is solid down to the ground, but not where a street or path passes below with room enough.
   const walls = [], raised = new Set(decks.map((d) => d.s));
   let open = 0;
-  for (const s of segments) if (s.t === 'road' && !s.tu && !raised.has(s)) for (let i = 0; i + 3 < s.p.length; i += 2) {
-    const n = Math.ceil(Math.hypot(s.p[i + 2] - s.p[i], s.p[i + 3] - s.p[i + 1]) / 10) || 1;
-    for (let k = 0; k < n; k++) {
-      const x = (s.p[i] + (s.p[i + 2] - s.p[i]) * k / n) / 10, z = -(s.p[i + 1] + (s.p[i + 3] - s.p[i + 1]) * k / n) / 10, on = surfaceAt(x, z, Infinity), q = on?.piece;
-      if (!q || on.cap || q.d.major || Math.sqrt(on.off) > q.d.hw || on.y - heightAt(x, z) < ROOM + 0.05) continue;
-      if (isSolid(q.a, q.b)) walls.push(`${s.c} at (${x.toFixed(0)}, ${z.toFixed(0)})`); else if (q.open) open++;
+  for (const s of segments) if (onGround(s, raised)) for (let i = 0; i + 3 < s.p.length; i += 2) {
+    const l = Math.hypot(s.p[i + 2] - s.p[i], s.p[i + 3] - s.p[i + 1]) || 1, n = Math.ceil(l / 10), nx = (s.p[i + 3] - s.p[i + 1]) / l, nz = (s.p[i + 2] - s.p[i]) / l;
+    // Its middle, and half way to its edges.
+    for (let k = 0; k < n; k++) for (const side of [0, -1, 1]) {
+      const o = side * widthOf(s) / 4, x = (s.p[i] + (s.p[i + 2] - s.p[i]) * k / n) / 10 + nx * o, z = -(s.p[i + 1] + (s.p[i + 3] - s.p[i + 1]) * k / n) / 10 + nz * o, on = surfaceAt(x, z, Infinity), q = on?.piece;
+      if (!q || on.cap || q.d.major || Math.sqrt(on.off) > q.d.hw || on.y - heightAt(x, z) < roomFor(s) + 0.05) continue;
+      if (isSolid(q.a, q.b)) walls.push(`${s.c} at (${x.toFixed(0)}, ${z.toFixed(0)})`); else if (q.open && !side) open++;
     }
   }
-  check('no wall of a bridge stands across a street or path that has room to pass below', open > 20 && !walls.length, `${open} m opened, walls: ${walls.slice(0, 5).join(', ') || 'none'}`);
+  check('no wall of a bridge stands across a street, path or track that has room to pass below', open > 20 && !walls.length, `${open} m opened, walls: ${walls.slice(0, 5).join(', ') || 'none'}`);
 }
 {
   const steep = [];
