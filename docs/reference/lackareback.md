@@ -34,6 +34,6 @@ Houses: `pipeline/lackareback.json` (put in by `pipeline/krokslatt_sheds.py`), l
 - Doors stand where the game puts them, not where they are.
 
 ## Left as they were
-Most houses south of z 4750 and all beyond x 4640: the photo ends there. The cubes of Stensjöberg
+Most houses south of z 4750: the photo ends there. Beyond x 4640 lies Kristinedal ([kristinedal.md](kristinedal.md)). The cubes of Stensjöberg
 and a small block go on to z 4782 like their neighbours. Of the long school at (4119, 4753) it shows only the northern third; the rest of its outline is the map's, and its flat roof a guess.
 **Streets** here are still the plain ones of `outskirts.js`: they are Team A's.
