@@ -1,0 +1,53 @@
+// Street doors stand on the ground, and low houses do not sink into their slope: reads them back from the walls as the game builds them. Without a browser, in a few seconds.
+// Usage: node tests/doors.mjs
+import { readFileSync } from 'node:fs';
+import { settleHeights } from '../src/buildings/classify.js';
+import { BAY, DOOR_SHIFT, F_RAISED, LAMELLA, LANDSHOVDING, STONE, TIGHT, TIGHT_BAY, WOOD } from '../src/buildings/styles.js';
+import { terrainField } from '../src/core/terrain-mesh.js';
+import { inflate } from '../src/core/unpack.js';
+import { readLayer } from './lib/sense.mjs';
+
+const HIGH = 1.1;     // m, as far down as steps reach (stepModel in attached.js)
+const HANGING = 5;    // doors above that: 1 on 25 December, 129 before entrances were sunk to the ground
+const DEEP = 0.8, SUNK = 3; // m that a threshold may lie below the ground, and doors that lie deeper: 0 on 25 December, 306 before
+const DOORS = 42000;  // that there must be at least: a door left out does not hang either
+const LOWEST = 0.4, BURIED = 230; // share of a wall under 3 m that shows above the ground at its corners, and corners that show less: 186 on 25 December and room for new ground, 421 while the rule in extrude.js was not that of measure_heights.py
+
+globalThis.location ??= { search: '', href: 'http://localhost/' };
+const THREE = await import('three'), { extruder } = await import('../src/buildings/extrude.js');
+const packed = (name) => { const b = readFileSync(`public/data/${name}`); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const { heightAt } = terrainField(JSON.parse(readFileSync('public/data/terrain.json')), await packed('terrain.bin'), await packed('terrain-fine.bin'));
+const { buildings } = readLayer('buildings');
+settleHeights({ stats: {} }, buildings);
+const { tiles } = extruder.build({ THREE, heightAt, stats: {} }, buildings, new Map(), []);
+
+const HOUSES = new Set([LANDSHOVDING, STONE, LAMELLA, WOOD]), doors = new Map(), buried = new Map();
+for (const { position: P, aWall: W, aFac: F } of tiles) {
+  for (let i = 0; i + 3 < P.length / 3; i++) {
+    // Four corners make a piece of wall, the lower two first; the door is on it if it reaches from the threshold to over your head.
+    const u = (k) => W[(i + k) * 4] / 50, v = (k) => W[(i + k) * 4 + 1] / 50;
+    if (u(3) !== u(0) || u(2) !== u(1) || Math.max(v(0), v(1)) > 0.5 || Math.min(v(2), v(3)) < 2) continue;
+    const H = Math.abs(W[i * 4 + 3]) / 50;
+    if (H > 0.5 && H < 3) for (const k of [i, i + 1]) { const [x, y, z] = P.slice(k * 3, k * 3 + 3), shows = (y - W[k * 4 + 1] / 50 + H - heightAt(x, z)) / H; if (shows < LOWEST) buried.set(`${x.toFixed(1)},${z.toFixed(1)}`, { x, z, shows }); }
+    const style = F[i * 4] & 15, floors = F[i * 4 + 2], flags = F[i * 4 + 3], door = (flags >> DOOR_SHIFT) - 1;
+    if (door < 0 || flags & F_RAISED || !HOUSES.has(style)) continue;
+    // The shader's own sums: a wall is cut into bays, and the door fills one of them.
+    const L = Math.abs(W[i * 4 + 2]) / 50, bays = Math.floor(L / (floors & TIGHT ? TIGHT_BAY : BAY[style]) + 0.25);
+    const middle = (door + 0.5) * L / bays, at = (middle - u(0)) / (u(1) - u(0));
+    if (door >= bays || !(u(1) - u(0) > 0.3 && at > 0 && at < 1)) continue;
+    const [x, y, z] = [0, 1, 2].map((k) => P[i * 3 + k] + (P[i * 3 + 3 + k] - P[i * 3 + k]) * at);
+    doors.set(`${x.toFixed(1)},${z.toFixed(1)}`, { x, z, rise: y - v(0) - (v(1) - v(0)) * at - heightAt(x, z) });
+  }
+}
+const hanging = [...doors.values()].filter((d) => d.rise > HIGH).sort((a, b) => b.rise - a.rise);
+const deep = [...doors.values()].filter((d) => d.rise < -DEEP).sort((a, b) => a.rise - b.rise);
+const checks = [
+  [tiles.every((T) => T.position.every(Number.isFinite)), 'every corner of a building has a place'],
+  [doors.size >= DOORS, `${doors.size} street doors (at least ${DOORS})`],
+  [hanging.length <= HANGING, `${hanging.length} of them more than ${HIGH} m above the ground (at most ${HANGING})`],
+  [deep.length <= SUNK, `${deep.length} of them more than ${DEEP} m below it (at most ${SUNK})`],
+  [buried.size <= BURIED, `${buried.size} corners of low houses with less than ${LOWEST * 100} % of the wall above the ground (at most ${BURIED})`],
+];
+for (const [ok, what] of checks) console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
+for (const { x, z, rise } of [...hanging.slice(0, 12), ...deep.slice(0, 12)]) console.log(`     (${Math.round(x)},${Math.round(z)}) ${rise.toFixed(2)} m`);
+process.exit(checks.every(([ok]) => ok) ? 0 : 1);
