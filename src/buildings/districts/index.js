@@ -124,6 +124,7 @@ import * as skarPairs from './skar-pairs.js';
 import * as skarNorth from './skar-north.js';
 import * as skarVillas from './skar-villas.js';
 import * as skarClay from './skar-clay.js';
+import * as skarSlope from './skar-slope.js';
 import * as slakthuset from './slakthuset.js';
 import * as skanstorget from './skanstorget.js';
 import * as skatberget from './skatberget.js';
@@ -245,6 +246,7 @@ const DISTRICTS = [
   skarSouth,
   skar,
   skarClay, // after the tables of Örgryte, Rangeltorp and Skår: more colour for their orange tiles
+  skarSlope, // no looks, only which houses have a floor more towards the street
   slakthuset,
   skanstorget,
   skatberget,
