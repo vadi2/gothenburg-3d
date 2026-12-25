@@ -4,6 +4,7 @@
 import bpy, bmesh, sys, os, json, gzip
 from mathutils import Vector
 import numpy as np
+from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 from PIL import Image, ImageDraw, ImageFilter
 from cast import CAST
@@ -122,9 +123,17 @@ def dye(img, spot):
     if dark: g, mid = 90 + (g - mid) * 1.5, 90
     c = np.array(rgb(more[spot]), np.float32)
     return Image.fromarray(np.uint8(np.clip(c * (np.clip(g / mid, 0, 1.9) ** (1 - more.get('even', {}).get(spot, 0)))[..., None], 0, 255)))
+def mend(img, spot):
+    """Signs of a maker on trousers go under a piece of plain cloth from elsewhere in the picture: where (u0, v0 from the top, u1, v1), from where (u0, v0)."""
+    if spot != 'legs': return img
+    w, h = img.size
+    for u0, v0, u1, v1, x, y in more.get('mend', []):
+        size = int((u1 - u0) * w), int((v1 - v0) * h); on = Image.new('L', size); e = w // 300; on.paste(255, (e, e, size[0] - e, size[1] - e))
+        img.paste(img.crop((int(x * w), int(y * h), int(x * w) + size[0], int(y * h) + size[1])), (int(u0 * w), int(v0 * h)), on.filter(ImageFilter.GaussianBlur(e / 2)))
+    return img
 def cloth(o, spot):
     """The picture of a garment; what is not cloth in it (bright orange) takes the colour of the cloth, or it shines through at the hems."""
-    c, n = images(o); p = picture(c, 'RGBA'); a = np.asarray(p).astype(np.float32).copy(); off = np.abs(a[..., :3] - (240, 102, 0)).max(2) < 60
+    c, n = images(o); p = mend(picture(c, 'RGBA'), spot); a = np.asarray(p).astype(np.float32).copy(); off = np.abs(a[..., :3] - (240, 102, 0)).max(2) < 60
     if off.mean() > .05: off = np.asarray(Image.fromarray(np.uint8(off * 255)).filter(ImageFilter.MaxFilter(5))) > 0; a[off] = 0; a[~off, 3] = 255; p = spread(Image.fromarray(np.uint8(a)), True)
     return dye(p.convert('RGB'), spot), n
 def curls(img):
@@ -138,12 +147,19 @@ def paste(img, spot, window=(0, 0, 1, 1), on=None, box=Image.LANCZOS):
     x, y, w, h = SPOT[spot]; a, b = img.size; u0, v0, u1, v1 = window
     (on or colour).paste(img.crop((int(u0 * a), int((1 - v1) * b), int(u1 * a), int((1 - v0) * b))).resize((w, h), box), (x, y))
 
-drapes = [o for o in O if o.name.endswith('-drape')]
+def under(P, T):
+    """Which triangles of the trousers stay: not those covered by what hangs over them, which would shine through where it lies close."""
+    _, Q, _, K, _, _ = next(p for p in parts if p[0] == 'top'); top = BVHTree.FromPolygons(posed['top'].tolist(), K.tolist()); mid = P[:, :2].mean(0); hid = np.zeros(len(P), bool)
+    for i, p in enumerate(P):
+        way = Vector((*(p[:2] - mid), 0)).normalized(); hid[i] = all(top.ray_cast(Vector(p) - way * .035 - Vector((0, 0, low)), way, .1)[0] for low in (0, .012, .025))
+    return ~hid[T].all(1)
+drapes = sorted((o for o in O if o.name.endswith('-drape')), key=lambda o: any(k in o.name for k in ('jean', 'pants', 'trouser'))) # the top first
+tucked = any(c and c.get('hem') == 1 for c in CAST[who]['drape'].values())
 for o in drapes:
     for m in list(o.modifiers): o.modifiers.remove(m)
     trousers = any(k in o.name for k in ('jean', 'pants', 'trouser')); spot = 'legs' if trousers else 'top'
-    add(o, spot); c, n = cloth(o, spot); paste(c.convert('RGBA'), spot)
-    if n: paste(picture(n, 'RGB'), spot, on=normal)
+    add(o, spot, (lambda P, S, T, U: under(posed['legs'], T)) if trousers and not tucked else None); c, n = cloth(o, spot); paste(c.convert('RGBA'), spot)
+    if n: paste(mend(picture(n, 'RGB'), spot), spot, on=normal)
 body = O['Human']
 def vest(tint):
     """A T-shirt under an open collar: the chest of the body itself, a little larger, cut off straight round the neck."""
@@ -154,7 +170,7 @@ def vest(tint):
     groups = [g.name for g in body.vertex_groups]; far = {i for i, n in enumerate(groups) if any(k in n for k in ('Arm', 'Hand', 'Head', 'Leg'))}
     neck = rig.pose.bones['mixamorig:Neck'].head; bm = bmesh.new(); bm.from_mesh(me); own = bm.verts.layers.deform.active
     skin_ = {g.index for g in body.vertex_groups if g.name == 'body'}
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if (skin_ and not skin_ & set(v[own].keys())) or v.co.z < neck.z - .3 or sum(w for g, w in v[own].items() if g in far and groups[g].startswith('mixamorig')) > .75], context='VERTS')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if (skin_ and not skin_ & set(v[own].keys())) or v.co.z < neck.z - more.get('bib', .3) or sum(w for g, w in v[own].items() if g in far and groups[g].startswith('mixamorig')) > .75], context='VERTS')
     bm.normal_update()
     for v in bm.verts: # away from the collar it sinks into the body, or it shows through what is worn over it
         deep = max(0, min(1, ((v.co - neck).length - .08) / .05)) * max(0, min(1, (abs(v.co.x) - .04) / .03) if v.co.y < neck.y else 1); v.co += v.normal * (.004 - .016 * deep)

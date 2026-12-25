@@ -55,6 +55,12 @@ const CAST = {
   woman_03: { top: 1, legs: 1, look: ['TAIL', 'HOODIE', 'JEANS'] },
   man_02: { top: 1, legs: 1, look: ['SWEPT', 'SWEATER', 'TROUSERS'] },
   man_03: { top: 1, legs: 1, look: ['CROPPED', 'SWEATER', 'JEANS'] },
+  woman_04: { top: 1, legs: 1, look: ['BOB', 'TEE', 'JEANS'] },
+  woman_05: { top: 1, legs: 1, look: ['BOB', 'SWEATER', 'TROUSERS'] },
+  woman_06: { top: 1, legs: 1, look: ['BOB', 'TEE', 'JEANS'] },
+  man_04: { top: 1, legs: 1, look: ['SHORT', 'TEE', 'JEANS'] },
+  man_05: { top: 1, legs: 1, look: ['SWEPT', 'TEE', 'TROUSERS'] },
+  man_06: { top: 1, legs: 1, look: ['CROPPED', 'OPEN', 'TROUSERS'] },
   female_child_01: { hem: 0.72, top: 1, always: 1, legs: 1, look: ['TAIL', 'SWEATER', 'JEANS'] },
   male_child_01: { hem: 0.7, top: 1, always: 1, look: ['SHORT', 'SWEATER', 'JEANS'] },
 };

@@ -54,7 +54,7 @@ for v in col.data.vertices:
     if w>.05: flat.add([v.index],min(1,w),'REPLACE')
 m=col.modifiers.new('flat','SMOOTH');m.factor=.5;m.iterations=30;m.vertex_group='FLAT'
 # what hangs over the trousers falls on a smooth shape around them: their belt loops and pockets would catch it
-legs=[O['Human.'+n] for n in P if any(k in n for k in ('jeans','pants','trousers'))];over=any(c and c.get('hem')!=1 for c in P.values())
+legs=[O['Human.'+n] for n in P if any(k in n for k in ('jeans','pants','trousers'))];over=any((c or {}).get('hem')!=1 for n,c in P.items() if O['Human.'+n] not in legs)
 if over:
     dg=bpy.context.evaluated_depsgraph_get();e=col.evaluated_get(dg);T=[BVHTree.FromObject(t,dg) for t in legs];g=col.vertex_groups.new(name='WIDE');far=.06
     for v in e.data.vertices:
@@ -72,7 +72,11 @@ if over:
 col.modifiers.new('c','COLLISION');col.collision.thickness_outer=.004;col.collision.cloth_friction=8;col.hide_render=True
 for n,c in P.items():
     o=O['Human.'+n];active(o)
-    if not c and over and o in legs: continue
+    if not c and over: # not cloth, but it hangs over the trousers all the same
+        if o not in legs:
+            g=o.vertex_groups.new(name='OVER');waist=max(v.co.z for t in legs for v in t.data.vertices);[g.add([v.index],min(1,(waist+.04-v.co.z)/.04),'REPLACE') for v in o.data.vertices if v.co.z<waist+.04]
+            m=o.modifiers.new('over','SHRINKWRAP');m.target=col;m.offset=.004;m.wrap_method='NEAREST_SURFACEPOINT';m.wrap_mode='OUTSIDE';m.vertex_group='OVER'
+        continue
     if not c: o.modifiers.new('c','COLLISION');o.collision.thickness_outer=.005;o.collision.cloth_friction=6;continue
     for m in list(o.modifiers):
         if m.type=='SUBSURF': o.modifiers.remove(m)
@@ -100,14 +104,14 @@ for n,c in P.items():
     # stand off from the body before starting
     m=o.modifiers.new('sw','SHRINKWRAP');m.target=col;m.offset=c['off'];m.wrap_method='NEAREST_SURFACEPOINT';m.wrap_mode='OUTSIDE';bpy.ops.object.modifier_move_to_index(modifier='sw',index=0);bpy.ops.object.modifier_apply(modifier='sw')
     g=o.vertex_groups.new(name='PIN');zs=[v.co.z for v in o.data.vertices];hi=max(zs);wide=max(abs(v.co.x) for v in o.data.vertices);k=max(o.dimensions.z,.1)
-    trousers='jean' in n or 'pants' in n;band=.09 if trousers else .05
+    trousers='jean' in n or 'pants' in n;band=c.get('band',.09 if trousers else .05)
     for v in o.data.vertices:
         w=max(0,min(1,(v.co.z-(hi-band))/(band*.6)))
         if not trousers: w=max(w,.9*max(0,min(1,(abs(v.co.x)-(wide-.05))/.03))) # the cuffs stay at the wrists
         if v.co.z<min(zs)+.06: w=max(w,c.get('hem',0))
         if w>0: g.add([v.index],w,'REPLACE')
     m=o.modifiers.new('cloth','CLOTH');t=m.settings;t.quality=5;t.mass=c['mass'];t.tension_stiffness=t.compression_stiffness=c['tension'];t.shear_stiffness=c['tension']*.5;t.bending_stiffness=c['bend'];t.shrink_min=c['shrink'];t.vertex_group_mass='PIN';t.pin_stiffness=50;t.air_damping=2
-    q=m.collision_settings;q.collision_quality=2;q.distance_min=.003;q.use_self_collision='jean' not in n;q.self_distance_min=.003;q.self_friction=5
+    q=m.collision_settings;q.collision_quality=2;q.distance_min=.003;q.use_self_collision='jean' not in n and not c.get('once');q.self_distance_min=.003;q.self_friction=5
     m.point_cache.frame_start=1;m.point_cache.frame_end=90
     if 'jean' in n or 'pants' in n: o.modifiers.new('c','COLLISION');o.collision.thickness_outer=.004
     print(n,len(o.data.vertices))
