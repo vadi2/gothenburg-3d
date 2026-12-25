@@ -5,7 +5,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { rect } from './facade.js';
 import { DARK, FELT, VENT, at, edges, flat, from, pane, spiral, strip } from '../../landmarks/emilsborg-parts.js';
 
-const BRICK = paint('#8a5748', 'brick'), SAND = paint('#c6b196', 'enamel'), SHEET = paint('#a3aaae', 'enamel'), STONE = paint('#5a554f', 'granite'), METAL = paint('#46443f', 'enamel'), PALE = paint('#cdbb9f', 'enamel'), STEEL = paint('#b9bcbc', 'enamel');
+const BRICK = paint('#8a6352', 'brick'), SAND = paint('#c6b196', 'enamel'), SHEET = paint('#a3aaae', 'enamel'), STONE = paint('#6e6a66', 'granite'), METAL = paint('#46443f', 'enamel'), PALE = paint('#cdbb9f', 'enamel'), STEEL = paint('#b9bcbc', 'enamel');
 const GREY = paint('#98948d', 'brick'), MINT = paint('#a9c4b7', 'enamel'), DOOR = paint('#3d3f40', 'wood');
 const ORIGIN = [1077, 2898], here = from(ORIGIN), FLOOR = 2.95;
 
