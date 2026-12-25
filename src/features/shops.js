@@ -14,11 +14,13 @@ import { awning, CANVAS as PLAIN, claddingOf, crownOf, flushFloor, houseOf, hous
 import { onAsphalt, onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
 import { furnishYards, LONG, SIX, TOP, yardMaterial } from './shops/yard-cafes.js';
+import { lampWallMaterial, lampWalls } from './shops/door-lamps.js';
 import { foldingChair, foldingPaint, foldingTable } from './shops/folding.js';
 import { drawLongTable, longTablesOf } from './shops/long-tables.js';
 import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
 import { hangFlags } from './shops/street-flags.js';
 import { hangLights } from './shops/eaves-lights.js';
+import { LAMPLIGHT, overLamplight } from '../core/over-lamplight.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;          // metres; one mesh per tile
@@ -359,7 +361,7 @@ vHall = step(1000.0, abs(room));
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float hours;\nattribute float stays;\n' + AWAY_PARS)
         .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= mix(1.0, stays, shutNow(hours));');
     };
-    const clearMat = terraceGlass(THREE, sky);
+    const clearMat = terraceGlass(THREE, sky), dark = { value: 0 }, lampMat = lampWallMaterial(THREE, dark);
     const group = new THREE.Group();
     group.name = 'shops';
     ctx.scene.add(group);
@@ -377,12 +379,12 @@ vHall = step(1000.0, abs(room));
         if (!inside) continue;
         const m = new THREE.Mesh(yield* inside.geometry(), mat);
         m.receiveShadow = true; m.customDepthMaterial = depth; m.matrixAutoUpdate = false; m.userData.at = s;
-        t.inside.push(m);
+        t.inside.push(overLamplight(m));
       }
       const front = yield* b.geometry(), glass = yield* p.geometry(true), light = spillGeometry(ctx, t.shops), panes = clear.pos.length ? yield* clear.geometry() : null;
       yield;
       // From here on without a pause: the loop below takes a tile with a mesh for a finished one.
-      t.mesh = new THREE.Mesh(front, mat);
+      t.mesh = overLamplight(new THREE.Mesh(front, mat)); // the feet of tables and chairs stand in the light on the ground, not under it
       t.mesh.receiveShadow = true;
       t.mesh.customDepthMaterial = depth;
       t.mesh.userData.coarse = b.idx.length;
@@ -400,7 +402,10 @@ vHall = step(1000.0, abs(room));
       t.spill = new THREE.Mesh(light, spillMat);
       t.spill.matrixAutoUpdate = false;
       t.spill.visible = false;
+      t.spill.renderOrder = LAMPLIGHT;
       group.add(t.spill);
+      const walls = lampWalls(THREE, t.shops);
+      if (walls) { t.lamps = new THREE.Mesh(walls, lampMat); t.lamps.matrixAutoUpdate = false; t.lamps.visible = false; group.add(t.lamps); }
     }
     const fine = ctx.quality === 'cinematic' ? DETAIL : FINE;
     let held = false;
@@ -420,7 +425,7 @@ vHall = step(1000.0, abs(room));
       const c = ctx.camera.position, night = ctx.sky?.night ?? 0, lamps = ctx.sky?.lamps ?? 0, hour = ctx.sky?.time ?? 12;
       glow.value = 0.4 + 0.75 * lamps;
       HOURS.forEach((h, i) => shuts.value.setComponent(i, shutAt(h, hour)));
-      spillMat.color.setScalar(lamps);
+      spillMat.color.setScalar(lamps); dark.value = lamps;
       sky.value.setRGB(0.5, 0.62, 0.78).multiplyScalar(Math.max(0.02, 1 - night));
       let next = null, nd = VISIBLE;
       for (const t of tiles.values()) {
@@ -434,6 +439,7 @@ vHall = step(1000.0, abs(room));
           }
           t.mesh.castShadow = d < DETAIL;
           t.spill.visible = lamps > 0.05 && d < DETAIL;
+          if (t.lamps) t.lamps.visible = t.spill.visible;
           t.mesh.geometry.setDrawRange(0, d < fine ? Infinity : t.mesh.userData.coarse);
         } else if (d < nd) { nd = d; next = t; }
       }
