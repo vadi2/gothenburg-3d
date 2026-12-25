@@ -110,15 +110,16 @@ for (let s = 0, first = 0; s < outskirts.streets; first += way.count[s++]) {
   if (kind < 10) for (let i = 1; i < way.count[s]; i++) lanes.push([...at(i - 1), ...at(i), widths[kind] / 2]); // from 10 on: paths, hedges and beds
 }
 for (const [file, where] of [['backa-works', 'behind Brunnsbo'], ['backa-river', 'behind those']]) {
-  const { settle, HOUSES, ROOFS } = await import(`../src/buildings/districts/${file}.js`), want = HOUSES.length + (ROOFS?.size ?? 0), found = settle(read('buildings'));
+  const { settle, HOUSES, ROOFS = new Map() } = await import(`../src/buildings/districts/${file}.js`);
+  const want = HOUSES.length + ROOFS.size, found = settle(read('buildings'));
   check(found === want, `each of the ${want} looks ${where} has its house, ${found} do`);
 }
 check(lanes.length > 1000, `${lanes.length} pieces of street beyond the map`);
 const outlines = [...read('buildings'), ...houses].map((b) => b.r[0]);
-for (const [name, rows, yards, there, least] of [
-  ['in the south', farSouth.ROWS, farSouth.YARDS, (r) => r[1] < -44000, 700],
-  ['behind Brunnsbo', backa.BACKA_ROWS, backa.BACKA_YARDS, (r) => r[1] > 25000 && r[0] > 10000 && r[0] < 21000, 800],
-  ['behind those', river.RIVER_ROWS, river.RIVER_YARDS, (r) => r[1] > 31000 && r[0] > 9500 && r[0] < 21000, 200],
+for (const [name, rows, yards, blocks, there, least] of [
+  ['in the south', farSouth.ROWS, farSouth.YARDS, farSouth.BLOCKS, (r) => r[1] < -44000, 700],
+  ['behind Brunnsbo', backa.BACKA_ROWS, backa.BACKA_YARDS, backa.BACKA_BLOCKS, (r) => r[1] > 25000 && r[0] > 10000 && r[0] < 21000, 800],
+  ['behind those', river.RIVER_ROWS, river.RIVER_YARDS, river.RIVER_BLOCKS, (r) => r[1] > 31000 && r[0] > 9500 && r[0] < 21000, 200],
 ]) {
   const near = outlines.filter(there).map(flatToXZArray), bays = baysOf(rows), astray = strays(bays, yards, (x, z) => near.some((ring) => pointInRing(x, z, ring)));
   check(near.length > 100 && bays.length > least && !astray.length, `${bays.length} bays on the car parks ${name}${astray}`);
@@ -126,6 +127,11 @@ for (const [name, rows, yards, there, least] of [
   const paved = (x, z) => yards.some(([ring, ...holes]) => pointInRing(x, z, ring.flat()) && !holes.some((h) => pointInRing(x, z, h.flat()))) || edges.some((e) => distSqToSegment(x, z, ...e) < 0.3 ** 2);
   const over = bays.filter(({ x, z, ax, az }) => ENDS.some((d) => !paved(x + ax * d, z + az * d)));
   check(!over.length, `none of them more than 0.3 m over the edge of its asphalt${over.map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
+  const sides = (ring) => ring.map((p, i) => [p, ring[(i + 1) % ring.length]]), turn = ([a, b], [c, d], [e, f]) => Math.sign((c - a) * (f - b) - (d - b) * (e - a));
+  const crossing = yards.filter(([ring, ...holes]) => holes.some((h) => h.some((p) => !pointInRing(...p, ring.flat())) || sides(h).some(([a, b]) => sides(ring).some(([c, d]) => turn(a, b, c) !== turn(a, b, d) && turn(c, d, a) !== turn(c, d, b)))));
+  check(!crossing.length, `every green spot lies inside its asphalt${crossing.map(([[p]]) => ` ${p}`)}`);
+  const walled = blocks.filter(([x, z, long, wide, , turned]) => { const a = (turned * Math.PI) / 180, [u, v] = [Math.cos(a), -Math.sin(a)]; return [-0.48, 0, 0.48].some((k) => [-0.45, 0.45].some((q) => near.some((ring) => pointInRing(x + u * long * k - v * wide * q, z + v * long * k + u * wide * q, ring)))); });
+  check(!walled.length, `nothing on the ground stands in a wall${walled.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
   const inLane = bays.filter(({ x, z, ax, az }) => ENDS.some((d) => lanes.some(([x0, z0, x1, z1, half]) => distSqToSegment(x + ax * d, z + az * d, x0, z0, x1, z1) < (half - 0.5) ** 2)));
   check(!inLane.length, `none of them more than half a metre in a street${inLane.map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
 }

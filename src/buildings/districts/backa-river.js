@@ -1,15 +1,15 @@
 // The halls between the motorway and the river behind backa-works.js, the first quay north of Marieholm's halls, and west of the motorway the villas and four rows of terraces, z -3530 to -3130, x 1000 to 2000 (T57).
 // Outlines and heights: pipeline/beyond_edge.py and pipeline/blocks/backa_river.py. Roofs, solar cells and dormers are read off the city's aerial photo of 2025. No photo from the
 // street was found: the walls are the colour of their upper edge in that photo where it shows, else a guess. docs/reference/backa-works.md.
-import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
+import { LAMELLA, PLAIN } from '../styles.js';
 import { brick, hall, office, ridged } from './backa-works.js';
 import { boxMiddle, nameLooks, settleHouses } from './settle.js';
 
 const WHITE = '#dfe0dc', PALE = '#c3c8c8', GREY = '#a4acb0', BLUE = '#8a969d', DARK = '#66727a', BRICK = '#a5694f', CLOTH = '#e8ebe9', GREEN = '#b7cfc3', CREAM = '#cfcdbd';
-const ROW = [0.24, 0.97], STREET = [0.987, -0.16]; // which way the terraces run, and the steel merchant's hall, x east and y north
+const ROW = [0.24, 0.97], STREET = [0.987, -0.16]; // ridges, x east and y north: the halls of white cloth, and the steel merchant's hall
 
 /** A tent of white cloth over round hoops, blue along the foot. */
-const barrel = (x, z) => [x, z, { style: INDUSTRY, walls: ['#7fb0cc'], brick: 0, plain: 1, hall: 1, noPlant: 1, roof: 'round', pitch: 0.3, ridge: ROW, sheet: CLOTH, shut: 1 }, 0, 0, CLOTH];
+const barrel = (x, z) => hall(x, z, '#7fb0cc', { plain: 1, noPlant: 1, roof: 'round', pitch: 0.3, ridge: ROW, sheet: CLOTH, shut: 1 }, CLOTH);
 /** A wing of the workshops: orange brick under pale green sheet, its ridge along `ridge`. */
 const workshop = (x, z, ridge) => ridged(x, z, BRICK, GREEN, { brick: 1, pitch: 0.16, ridge });
 /** A row of garages, a door for every car towards `to`. */
@@ -29,7 +29,7 @@ const { LOOKS, named: HOUSES } = nameLooks('backaRiver', [
   hall(1655, -3527, GREY, { cap: PALE, noPlant: 1, solar: { at: [[1594, -3538.5, 1624, -3534, 26], [1625, -3518.4, 1714, -3505.4, 7]] } }, '#6f7b84'),
   hall(1623, -3435, GREY), hall(1613, -3470, GREY, { noPlant: 1 }), hall(1597, -3452, GREY, { noPlant: 1 }), office(1582, -3428, PALE, CREAM, 2), hall(1575, -3384, GREY, { noPlant: 1 }),
   // The great hall by the river and the garages round its yard
-  hall(1634, -3305, GREY), hall(1575, -3311, GREY), hall(1642, -3298, GREY), garages(1719, -3320, PALE, '#c4c4bb', [-0.2, -0.98]), garages(1736, -3292, DARK, '#4b5661', [-0.96, 0.26]),
+  hall(1634, -3305, GREY), hall(1575, -3311, GREY), hall(1642, -3298, GREY), hall(1719, -3320, PALE, { noPlant: 1 }, '#c4c4bb'), hall(1736, -3292, DARK, { noPlant: 1 }, '#4b5661'),
   hall(1732, -3269, DARK, { noPlant: 1 }), ridged(1762, -3276, BRICK, '#687682', { pitch: 0.35, shut: 1 }),
   barrel(1673, -3243), barrel(1692, -3238), barrel(1706, -3232),
   workshop(1568, -3223, [0.27, 0.96]), workshop(1593, -3235, [0.96, -0.27]), workshop(1615, -3222, [0.96, -0.27]), hall(1566, -3199, DARK, { noPlant: 1 }), hall(1666, -3199, GREY),
@@ -39,30 +39,34 @@ const { LOOKS, named: HOUSES } = nameLooks('backaRiver', [
   garages(1025, -3337, '#8b929a', '#8b98a2', [-0.97, 0.24]), garages(1082, -3323, '#8b929a', '#7b8892', [0.97, -0.24]),
 ]);
 
-// The homes of the four rows, north to south, with the wide flat dormers on their roofs: l to the west, r to the east. White brick is a guess, from the walls between their gardens.
+// The homes of the terraces, each row north to south: first two homes in the west, then four rows. With the wide flat dormers on their roofs: l to the west, r to the east.
 const TERRACES = [
   [1002, -3369], [1000, -3362], [1049, -3356, 'r@0:3.6'], [1047, -3349], [1045, -3341], [1042, -3334, 'r@0:3.6'], [1040, -3326, 'r@0:3.6'], [1038, -3319, 'r@0:3.6'], [1036, -3311, 'r@0:3.6'],
   [1071, -3350, 'l@0:4.8'], [1069, -3343, 'l@0:4.8'], [1067, -3335, 'l@0:4.8'], [1065, -3328, 'l@0:4.8'], [1063, -3320, 'l@0:4.8'], [1061, -3313, 'l@0:4.8'], [1059, -3305, 'l@0:4.8'],
   [1029, -3285, 'r@0:3.6'], [1027, -3278, 'r@0:3.6'], [1025, -3270, 'r@0:3.6'], [1023, -3263],
   [1056, -3294, 'l@0:4.8 r@0:3.6'], [1054, -3286, 'l@0:4.8 r@0:3.6'], [1052, -3279, 'l@0:4.8'], [1050, -3271, 'l@0:4.8'], [1048, -3264, 'l@0:4.8'], [1046, -3257, 'l@0:4.8'],
 ];
+// White brick is a guess, from the walls between their gardens.
 LOOKS.backaRiverTerrace = { style: LAMELLA, walls: ['#d8d5ca'], brick: 1, plain: 1, roof: 'gabled', pitch: 0.62, eaves: 0.35, stack: 0 };
-/** Villas whose roof is more than one ridge along the house, in the words of gables.js. */
+/** Villas whose roof is read off the photo, in the words of gables.js. */
 const VILLAS = [
   [1125, -3529, 'W'], [1095, -3526, 'W'], [1068, -3524, 'W'], [1104, -3482, 'W'], [1125, -3477, 'W'], [1099, -3453, 'W'], [1120, -3450, 'W'], [1073, -3454, 'U@0:4'], [1042, -3430, 'Hip'], [1069, -3419, 'W'], [1089, -3417, 'W'],
   [1021, -3413, 'I'], [1042, -3408, 'P'], [1027, -3224, 'W'], [1014, -3185, 'W'], [1068, -3177, 'Hip ~0.3'], [1029, -3140, 'u@0:3.4'],
 ];
-const ROOFS = new Map([...TERRACES.map(([x, z, more]) => [x, z, more ? `V ${more}` : 'V', 'backaRiverTerrace']), ...VILLAS].map((r) => [`${r[0]},${r[1]}`, r]));
+const ROOFS = new Map([
+  ...TERRACES.map(([x, z, dormers]) => [`${x},${z}`, { gables: dormers ? `V ${dormers}` : 'V', look: 'backaRiverTerrace' }]),
+  ...VILLAS.map(([x, z, gables]) => [`${x},${z}`, { gables }]),
+]);
 export { HOUSES, LOOKS, ROOFS };
 
 export function settle(buildings) {
   let found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
-    const [, , gables, look] = ROOFS.get(boxMiddle(b.r[0]).map(Math.round).join()) ?? [];
-    if (!gables) continue;
-    b.gables = gables;
-    b.rs = /Hip|P/.test(gables) ? 'hipped' : 'gabled';
-    if (look) b.look = look;
+    const roof = ROOFS.get(boxMiddle(b.r[0]).map(Math.round).join());
+    if (!roof) continue;
+    b.gables = roof.gables;
+    b.rs = /Hip|P/.test(roof.gables) ? 'hipped' : 'gabled';
+    if (roof.look) b.look = roof.look;
     found++;
   }
   return found;
