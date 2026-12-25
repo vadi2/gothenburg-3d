@@ -46,7 +46,12 @@ export const LOOKS = {
   margarineYard: { ...works, hall: 2, walls: ['#a8603c'], roof: 'gabled', sheet: '#3f4041', lights: 1 }, // workshops of 1.5 floors in brighter brick
   // Ejdergatan and Ånäsvägen north of the works.
   ejderBlue: boards('#a9bcc4', 205), ejderRed: boards('#8f3f36', 76),
-  anas1905: { ...boards('#bb9a5b', 124), sheet: '#3d3d3c' },                 // richly carved, under black sheet
+  // 1905, richly carved: level boards and dark windows over an ochre ground floor, black sheet, a bay with a blunt grey spire round the cut corner.
+  anas1905: { ...boards('#bb9a5b', 124), sheet: '#3d3d3c' },
+  anasCorner: { ...boards('#bb9a5b', 124), sheet: '#3d3d3c', foot: [3.6, '#b07c48'], art: [
+    { kind: 'carvedFront', near: [2286.8, 1501.9], corner: [2311.7, 1498.9], clear: 7.6, every: 2.3 }, { kind: 'carvedFront', near: [2316, 1512.8], corner: [2311.7, 1498.9], clear: 7.2, every: 2 },
+    { kind: 'cornerBay', near: [2311.7, 1498.9], spire: [3, 1.1, 3.6], plan: [[2305.5, 1498.3], [2305.7, 1497.4], [2309.8, 1496.6], [2314.5, 1499.8], [2315.2, 1503.9], [2314.5, 1504.4]],
+      inner: [[2305.8, 1499.8], [2306.1, 1499.7], [2309.3, 1499.1], [2312.3, 1501.2], [2312.9, 1504.3], [2313.0, 1504.7]] }] },
 };
 
 // The middle of the box round each house (metres east and south) and its look.
@@ -66,7 +71,7 @@ const HOUSES = [
   [2230, -1444, 'margarineSheet'], [2210, -1451, 'margarineFlat'], [2232, -1467, 'margarineLow'],
   [2250, -1440, 'margarine1987'], [2273, -1432, 'margarine1987'], [2296, -1438, 'margarine1987'], [2278, -1458, 'margarine1987'], [2299, -1457, 'margarineClock'],
   [2266, -1483, 'margarineYard'],
-  [2231, -1543, 'ejderBlue'], [2249, -1531, 'ejderRed'], [2291, -1516, 'anas1905'], [2297, -1545, 'anas1905'],
+  [2231, -1543, 'ejderBlue'], [2249, -1531, 'ejderRed'], [2291, -1516, 'anasCorner'], [2297, -1545, 'anas1905'],
 ];
 
 /** Sets the look of the houses above. Returns how many were found. */
