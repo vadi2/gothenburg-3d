@@ -2,11 +2,11 @@
 // docs/reference/eriksberg-docks.md says what each colour was read from, and which are assumed.
 import { LAMELLA } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
-import { chequered, headSlab, headTower } from './eriksberg-chequer.js';
+import { chequered, headSlab, headTower, N, E, S, W } from './eriksberg-chequer.js';
+import { all } from './settle.js';
 import { LOOKS as ROW_LOOKS, HOUSES as ROWS } from './eriksberg-rows.js';
 
 const BROWN = '#7c6d66', CREAM = '#c9c3b2', WHITE = '#dcdcd6', STEEL = '#8d9294', FELT = ['#6a6f73', '#63686c'], PALE_ROOF = ['#d6d8d8', '#cfd2d3'], SEDUM = ['#6d5b38', '#665636'];
-const N = [0.1, 0.995], E = [0.995, -0.1], S = [-0.1, -0.995], W = [-0.995, 0.1]; // the dock lies six degrees askew
 const home = (walls, more) => ({ style: LAMELLA, fresh: 1, walls: [walls].flat(), roof: 'flat', cap: '#85898a', deck: FELT, ...more });
 const stacks = (col, every, min = 13) => ({ cols: [col], every, min });
 
@@ -15,6 +15,7 @@ const slab = (faces, more) => home(CREAM, { clad: { col: BROWN, brick: 1, faces 
 const toYard = { ...stacks(STEEL, 4), to: S };
 const WHITE_YARD = { walls: [WHITE], set: [2.9, 1.6, WHITE] }, SLATE = '#666b6e';
 const northWest = [{ to: N }, { to: W }], northEast = [{ to: N }, { to: E }], west = [{ to: W, wrap: 11 }], east = [{ to: E, wrap: 11 }];
+const redSlab = (faces, h) => slab(faces, { ...WHITE_YARD, set: undefined, balcony: toYard, terrace: chequered(h) }); // flush up to the roof in the air photos
 const tower = (ring, h, wall, brick) => ({ ring, h, wall, brick, cap: '#5a5552' });
 
 /** The white slabs east of the dock, each pair of end walls in a colour of its own. */
@@ -30,7 +31,7 @@ export const LOOKS = {
   ...ROW_LOOKS,
   dockNorthWest: slab(northWest, WHITE_YARD), dockNorthEast: slab(northEast, WHITE_YARD), dockWest: slab(west, WHITE_YARD), dockEast: slab(east, WHITE_YARD),
   // Panels in red and grey towards the street in the north; the number is the height.
-  ...Object.fromEntries([['WestRed', 21.6, { to: W }], ['EastRed', 24.1, { to: E }], ['EastRedLow', 20.8, { to: E }], ['EastRedHigh', 24.8, { to: E }]].map(([k, h, side]) => [`dock${k}`, slab([{ to: N }, side], { ...WHITE_YARD, balcony: toYard, terrace: chequered(h) })])),
+  dockWestRed: redSlab(northWest, 21.6), dockEastRed: redSlab(northEast, 24.1), dockEastRedLow: redSlab(northEast, 20.8), dockEastRedHigh: redSlab(northEast, 24.8),
   dockLowEnd: slab(northEast, { walls: [WHITE], set: undefined }), // the end of a slab without its top floor
   dockCream: slab(west), // the one in the photo from the hill
   dockOchre: slab([{ to: E, wrap: 9 }, { to: W, wrap: 9 }], { walls: ['#bda878'] }), dockSlate: { ...slate, deck: ['#bcc0c0'] }, dockSlateTower: { ...slate, set: undefined, deck: ['#bcc0c0'] },
@@ -87,8 +88,8 @@ const HOUSES = [
   [-3292, -860, 'eastPanel'], [-3288, -896, 'eastPanel'], [-3284, -931, 'eastPanel'],
   [-3282, -664, 'eastDarkRoof'], [-3296, -654, 'eastDarkRoof'], [-3301, -662, 'eastTower'], [-3308, -667, 'eastTowerLow'], [-3272, -717, 'eastDarkRoof'], [-3267, -800, 'eastDarkRoof'], [-3236, -795, 'eastDarkRoof'], [-3170, -789, 'eastDarkRoof'],
   [-3263, -749, 'squareTower'], [-3247, -935, 'riverPoint'], [-3221, -899, 'riverPointSmall'], [-3215, -888, 'riverPointSmall'],
-  ...[[-3329, -748], [-3326, -779], [-3321, -826], [-3318, -857], [-3313, -904]].map((p) => [...p, 'yardPoint']),
-  ...[[-3255, -699], [-3249, -723], [-3198, -731], [-3224, -738]].map((p) => [...p, 'yardHouse']),
+  ...all('yardPoint', [[-3329, -748], [-3326, -779], [-3321, -826], [-3318, -857], [-3313, -904]]),
+  ...all('yardHouse', [[-3255, -699], [-3249, -723], [-3198, -731], [-3224, -738]]),
   [-3268, -645, 'yardHouseGrey'], [-3261, -672, 'yardHouseGrey'],
   ...[[-3175, -761], [-3206, -764], [-3206, -795], [-3198, -823], [-3162, -813], [-3184, -845], [-3189, -851], [-3193, -857]].map((p) => [...p, 'riverRed']),
   [-3188, -761, 'riverRedLink'], [-3208, -781, 'yardHouse', 3.7, 1], [-3203, -809, 'riverRedLink', 6.3, 1], [-3194, -842, 'riverRedLink', 7.1, 1], // lower than the red houses, by the city's roof edges
