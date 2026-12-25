@@ -33,6 +33,7 @@ const other = solarFields([10, 8, 0, 8, 0, 0, 10, 0], '-3:3,-3:-1 1:4,1:3', gabl
 check(other.every((f, i) => f.plane === both[i].plane && near(f.ring[0], both[i].ring[0])), 'the same with the outline drawn from another corner');
 const gable = gabledRoof(HOUSE, 'D@0:5', 0.6, 'gabled', 5), [across] = solarFields(HOUSE, '0.3:2,-3.5:-2', gable);
 check(gable.wings[1].planes.includes(across?.plane), 'one on a gable across lies on that, not on the main roof under it');
+check(solarFields(HOUSE, '-2:2,1:3.5', gable)[0]?.plane === gable.wings[0].planes.find(([, c]) => c < 0), 'one behind that gable lies on the main roof');
 const t = new TileBuffer(64);
 drawSolar(t, [cut], 5, 0, new THREE.Color());
 const { position: p, normal: n } = t.arrays();

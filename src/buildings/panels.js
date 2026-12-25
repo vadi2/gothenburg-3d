@@ -5,6 +5,7 @@ import { ROOF_METAL } from './styles.js';
 import { houseFrame } from './gables.js';
 import { roofAt, roofPlanes } from './roofs.js';
 import { clipToPlane } from './shapes.js';
+import { coversAt } from './wings.js';
 
 const PANEL = '#20272f', OVER = 0.1, CLEAR = 0.1; // colour; m above the roof; m below the next slope where a field ends
 const SEAM = [0.6 / 1.05, 2.2 / 1.75]; // the lines that the shader draws on sheet, 0.6 and 2.2 m apart, become the edges of panels of 1.05 by 1.75 m, each column at a height of its own
@@ -20,8 +21,8 @@ export function solarFields(outer, text, roof) {
     for (const s of slopes) s.hits = 0;
     for (const a of SAMPLES) for (const b of SAMPLES) {
       const p = frame.at(u0 + (u1 - u0) * a, v0 + (v1 - v0) * b);
-      let seen = null, top = 0; // the wing that is highest here
-      for (const w of wings) { const up = roofAt(w.planes, ...p); if (up > top) { top = up; seen = w; } }
+      let seen = null, top = 0; // the wing that is highest here; its planes run on past its ends
+      for (const w of wings) { const up = roofAt(w.planes, ...p); if (up > top && coversAt([w], ...p, 0)) { top = up; seen = w; } }
       if (seen) slopes.find((s) => s.w === seen && roofAt([s.plane], ...p) === top).hits++;
     }
     const best = slopes.reduce((q, s) => (s.hits > (q?.hits ?? 0) ? s : q), null);
