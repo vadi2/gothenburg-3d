@@ -5,7 +5,7 @@ Run after build_terrain.py and estate_lawns.mjs. Running it twice changes nothin
 
 build_terrain.py paves wherever houses stand close together. That is right for the old town and wrong for streets of villas, whose houses stand in gardens.
 Only the "how paved" half of the map in terrain.bin changes, and it only ever gets greener: see build_terrain.py for the format.
-Source: Ortofoto 2025 by Göteborgs Stad, CC0, taken before the leaves came out. Streets, houses, water and what the map knows as car parks do not count.
+Source: Ortofoto 2025 by Göteborgs Stad, CC0, taken before the leaves came out. Streets, houses, water and car parks do not count.
 Unlike estate_lawns.mjs it also greens the ground beside shops and restaurants, but only as far as the photo shows grass there: Björcksgatan has front gardens.
 Does terrain.bin conflict in a merge? Take the one from main and run this again.
 """
@@ -24,10 +24,12 @@ AREAS = {
     "Skår": [3772, -2496, 3900, -2498, 3900, -1300, 2839, -1356, 2824, -960, 2756, -816, 2539, -867, 2177, -881, 2126, -903, 2090, -947, 1923, -1014, 1926, -990, 1901, -972, 1895, -887, 1744, -961, 1760, -1037, 1717, -1042, 1719, -1067, 1830, -1589, 2060, -1760, 2290, -1800, 2290, -2000, 2093, -2200, 2235, -2529, 2397, -2292, 2440, -2135, 2698, -2437, 3231, -2221, 3219, -2083, 3049, -1952, 3000, -1788, 3301, -1924, 3514, -1766, 3606, -2169, 3673, -2279, 3783, -2365, 3759, -2391, 3822, -2442],  # without the motorway junction in the west
     "Kallebäck": [2397, -2292, 2235, -2529, 2365, -2831, 2404, -3113, 2471, -3099, 2500, -3184, 2532, -3184, 2565, -3272, 2771, -3291, 2777, -3305, 2976, -3311, 3071, -3497, 3171, -3625, 3324, -3786, 3363, -3756, 3356, -3521, 3513, -3533, 3587, -3502, 3713, -3550, 3819, -3537, 3818, -3558, 3900, -3565, 3900, -2498, 3772, -2496, 3822, -2442, 3759, -2391, 3783, -2365, 3673, -2279, 3606, -2169, 3514, -1766, 3301, -1924, 3000, -1788, 3049, -1952, 3219, -2083, 3231, -2221, 2698, -2437, 2440, -2135],
 }
+ALL = (-9999, 9999)
 # Districts with their outline in src/ui/map/districts.js, and how far west and east in them (m): the rest of Kvillebäcken and of Gamlestaden is industry and docks (T28)
 WHOLE = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (1650, 9999), **dict.fromkeys((
     "Rambergsstaden", "Brunnsbo", "Slätta Damm", "Kärrdalen", "Jättesten", "Kyrkbyn", "Sanna", "Kungsladugård",
-    "Lunden", "Härlanda", "Bagaregården", "Redbergslid", "Olskroken"), (-9999, 9999))}
+    "Lunden", "Härlanda", "Bagaregården", "Redbergslid", "Olskroken"), ALL)}
+WORKS = {"industrial", "commercial", "retail", "railway", "construction", "brownfield"}  # stay as they are, as in build_terrain.py: pale concrete looks like dry grass
 PX = 2000                    # pixels of a tile of 1 km
 WIDE = {"primary": 12, "secondary": 11, "tertiary": 9, "footway": 2, "path": 2, "cycleway": 3, "service": 4}  # m, others 7
 GREEN = 0.03                 # (green - the mean of red and blue) / brightness, from where it is grass, moss or a hedge
@@ -58,10 +60,12 @@ def main(raw, data):
     paved, start = head["paved"], head["cols"] * head["rows"] * 2
     side = head["cell"] * paved["step"]
     mapped = re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (pathlib.Path(__file__).resolve().parent.parent / "src/ui/map/districts.js").read_text())
-    areas = [(n, o, (-9999, 9999)) for n, o in AREAS.items()]
+    areas = [(n, o, ALL) for n, o in AREAS.items()]
     for name, flat in mapped:
         if name in WHOLE:
             areas.append((name, [int(v) * (-1 if n % 2 else 1) for n, v in enumerate(flat.split(","))], WHOLE[name]))  # z counts south
+    if missing := WHOLE.keys() - {name for name, _ in mapped}:
+        sys.exit(f"not in districts.js: {missing}")
     for place, outline, (first, last) in areas:
         xs, ys = outline[::2], outline[1::2]
         i0, j0, i1, j1 = min(xs) // 1000, min(ys) // 1000, max(xs) // 1000 + 1, max(ys) // 1000 + 1
@@ -70,7 +74,7 @@ def main(raw, data):
         size = ((i1 - i0) * PX, (j1 - j0) * PX)
         mask = Image.new("1", size, 1)
         d = ImageDraw.Draw(mask)
-        for r in [b["r"][0] for b in houses] + [o["r"][0] for o in land if o["c"] == "parking"] + [o["r"][0] for o in water if o.get("r")]:
+        for r in [b["r"][0] for b in houses] + [a[0] for a in load("car-parks")["areas"]] + [o["r"][0] for o in water if o.get("r")]:
             if min(r[::2]) < i1 * 10000 and max(r[::2]) > i0 * 10000 and min(r[1::2]) < j1 * 10000 and max(r[1::2]) > j0 * 10000:
                 d.polygon(at(r, 10), fill=0)
         for s in roads:
@@ -83,11 +87,15 @@ def main(raw, data):
                 a = ndimage.gaussian_filter(photo(raw, meta, i, j), (1.5, 1.5, 0))
                 r, c = (j1 - 1 - j) * PX, (i - i0) * PX
                 lawn[r:r + PX, c:c + PX] = (a[..., 1] - (a[..., 0] + a[..., 2]) / 2) / (a.mean(2) + 0.02) > GREEN
+                lawn[r:r + PX, c:c + PX] *= a[..., 1] > a[..., 2]  # asphalt in the shade is blue
         lawn *= ground
         blur = lambda m: ndimage.gaussian_filter(m, NEAR * k)
         share = blur(lawn) / np.maximum(blur(ground), SEEN)
         ring = Image.new("1", size)
         ImageDraw.Draw(ring).polygon(at(outline), fill=1)
+        for o in land:
+            if o["c"] in WORKS:
+                ImageDraw.Draw(ring).polygon(at(o["r"][0], 10), fill=0)
         ring = np.array(ring)
         cells = green = 0
         for row in range(paved["rows"]):
