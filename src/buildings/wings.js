@@ -48,18 +48,27 @@ export function wingsOf(outer, pitch, shape) {
     left -= most;
     let box = [U[i0], U[i1 + 1], V[k0], V[k1 + 1]], turned = box[3] - box[2] > box[1] - box[0];
     const main = out[0];
+    let cut = 0; // the end of a side wing that lies under the main ridge: 1 the far one along its ridge, -1 the near one
     if (main) {
       // A side wing starts under the ridge of the main one; its own runs across, unless the two lie side by side.
       const m = main.turned ? [box[0], box[1], main.box[0], main.box[1]] : [box[2], box[3], main.box[2], main.box[3]], mid = (m[2] + m[3]) / 2, o = main.turned ? 0 : 2;
       const before = m[0] < m[2] - 0.1, after = m[1] > m[3] + 0.1;
-      if (before && !after && m[1] > m[2] - 0.1) { box[o + 1] = mid; turned = !main.turned; }
-      else if (after && !before && m[0] < m[3] + 0.1) { box[o] = mid; turned = !main.turned; }
+      if (before && !after && m[1] > m[2] - 0.1) { box[o + 1] = mid; turned = !main.turned; cut = 1; }
+      else if (after && !before && m[0] < m[3] + 0.1) { box[o] = mid; turned = !main.turned; cut = -1; }
       else if (before && after) turned = !main.turned;
     }
     const [u0, u1, v0, v1] = box, u = (u0 + u1) / 2, v = (v0 + v1) / 2, hu = (u1 - u0) / 2, hv = (v1 - v0) / 2;
     const w = { cx: u * ax - v * ay, cy: u * ay + v * ax, ax: turned ? -ay : ax, ay: turned ? ax : ay, hl: turned ? hv : hu, hw: turned ? hu : hv, box, turned };
     w.rise = Math.min(w.hw * pitch, main?.rise ?? Infinity);
     w.planes = roofPlanes(shape, w, w.rise);
+    if (cut && (shape === 'hipped' || shape === 'half_hipped')) {
+      // No hip there where the main roof covers that end: the ridge runs on into it, and stops at its far slope.
+      const k = cut > 0 ? 2 : 3, open = w.planes.filter((_, i) => i !== k), at = (s) => [w.cx + w.ax * cut * w.hl - w.ay * s * w.hw, w.cy + w.ay * cut * w.hl + w.ax * s * w.hw];
+      if ([-0.9, -0.5, 0, 0.5, 0.9].every((s) => roofAt(main.planes, ...at(s)) > roofAt(open, ...at(s)) - 0.1)) {
+        const [p, q] = main.planes, far = ((p[0] - q[0]) * w.ax + (p[1] - q[1]) * w.ay) * cut < 0 ? p : q;
+        w.planes[k] = [far[0], far[1], far[2] - 0.02];
+      }
+    }
     out.push(w);
   }
   return misfit(outer, out) > MISFIT ? null : out;
