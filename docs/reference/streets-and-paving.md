@@ -10,6 +10,8 @@ From the city's policy (Stadens golv, 2012); marked places also seen in photos.
 | Magasinsgatan | **Setts in fans** (seen) | Setts with two lines of smooth slabs, no real kerb (seen) |
 | Vasastaden, Lorensberg, Linné, Långgatorna | Asphalt (seen) | "Göteborg footway", see below (seen) |
 | Lindholmen, Gårda, Gullbergsvass, Ringön, Frihamnen | Asphalt | Grey concrete slabs, small setts against the wall |
+| New housing since about 1990 (Eriksberg, Lindholmshamnen, Kvillebäcken, Lilla Bommen), Kastmyntsgatan | **Concrete pavers** (seen from the air; OpenStreetMap: paving_stones), mostly warm grey, sandy in Gamla Tuvevägen, red-brown in Kastmyntsgatan | often the same surface, no kerb |
+| Streets in villa districts, lanes, roads along the water and the railway | Asphalt that ends in grass; OpenStreetMap says for each side whether there is a pavement (`sidewalk=`), and agreed with the aerial photo at the places of a sample of 30 where one could see it | none on 214 km of street side: a kerb and then grass, on lanes up to 5.5 m wide no kerb either (`pipeline/no_pavements.py`) |
 | Parks | Stone dust or gravel-like asphalt; the policy says black asphalt should be avoided | |
 
 **Magasinsgatan** has setts in the game since #402 (seen at -251,415, both levels), in fans since #432: gutter rows and the
