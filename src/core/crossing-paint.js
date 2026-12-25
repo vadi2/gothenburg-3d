@@ -3,6 +3,7 @@
 // edges of the path. Where a zebra lies beside it, there is one line only, on the other side.
 import { hash01 } from './geo.js';
 import { roadWidth } from './road-width.js';
+import { streetY } from './street-height.js';
 
 const SQUARE = 0.5, EVERY = 1.1, ZEBRA = 3; // m
 const RIDE = 2.6;            // the width of a path that the map does not know
@@ -44,7 +45,7 @@ function junctionSide(streets, { x, z, p }) {
 export function paintCrossing(ctx, streets, c, wear, flat, y) {
   const { x, z, p } = c, rx = -p.uz, rz = p.ux, path = c.bikes || c.red ? pathOver(ctx, c) ?? { skew: 0, w: RIDE } : null, skew = path?.skew ?? 0;
   // a: across the street, b: along it.
-  const pt = (a, b) => { const l = b + a * skew, px = x + rx * a + p.ux * l, pz = z + rz * a + p.uz * l; return [px, ctx.heightAt(px, pz) + y, pz]; };
+  const pt = (a, b) => { const l = b + a * skew, px = x + rx * a + p.ux * l, pz = z + rz * a + p.uz * l; return [px, streetY(ctx, px, pz) + y, pz]; };
   const box = (a0, a1, b0, b1, len, v) => wear.paint(flat, pt(a0, b0), pt(a0, b1), pt(a1, b1), pt(a1, b0), len, v);
   let stripes = 0;
   if (path) {

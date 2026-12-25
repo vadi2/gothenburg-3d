@@ -34,6 +34,7 @@ export default {
       let step;
       ctx.spare(() => { step = work.next(); return step.done || step.value; }); // true: it waits for data
       done = step?.done ?? false;
+      if (done) work = null;
     });
   },
 };
