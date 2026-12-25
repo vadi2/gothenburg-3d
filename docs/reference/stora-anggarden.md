@@ -18,7 +18,7 @@ Asphalt from the aerial photo (`YARDS` in `pipeline/asphalt_yards.py`); before, 
 
 | House | Seen from above, 2025 |
 |---|---|
-| Long shed, -1842,2674 | Blue-grey sheet, one long field of solar panels on the western slope; carts and pallets stand along that side, so its gates are there |
+| Long shed, -1842,2674 | Blue-grey sheet, one long field of solar panels on the western slope; carts and pallets stand along that side, so its gates are there. Its roof is level, 33.2 m above the sea, over ground that falls 2.3 m (base map): in the game five lengths, each as high as the ground asks (`pipeline/blocks/vedbacken_shed.py`) |
 | -1869,2630 | Slate-grey sheet |
 | -1874,2642 | Brown tiles, solar panels on the northern slope. Its small gable in the south is not in the game |
 | Three wings round a yard, -1843,2618 | Old tiles, brown with moss. The survey knows a house of about 1880 here, and a former glasshouse with a gable of wood, partly replaced in 1990 |
