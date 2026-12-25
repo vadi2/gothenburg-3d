@@ -18,6 +18,7 @@ import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, OLD_LAMPS, OLD
 import { bodyGeometry, dress } from './people-body.js';
 import { createBoarding } from './trams/boarding.js';
 import { ADVERTS, advertTexture } from './trams/adverts.js';
+import { CAST_LIGHT, HANDED_OVER, HANDOVER, lightFromAbove } from '../core/ground-light.js';
 
 const COUNT = 36;
 const CARS = 3, PITCH = 10, LENGTH = CARS * PITCH; // three 10 m modules
@@ -120,6 +121,7 @@ export default {
     const numbers = numberMesh(THREE, trams);
     const beams = beamMesh(THREE, trams, lit);
     ctx.scene.add(signs, numbers, beams);
+    lightFromAbove(beams);
     ctx.sky?.onChange((sky) => { lit.value = Math.max(sky.night, sky.rain * 0.5); saloon.value = Math.max(lit.value, 0.5); beams.visible = lit.value > 0.02; });
 
     const mtx = new THREE.Matrix4(), seat = new THREE.Matrix4(), hidden = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -1119,10 +1121,11 @@ function beamMesh(THREE, trams, lit) {
   for (let i = 0; i < trams.length; i++) tint.set([1, 0.92, 0.72, ...TAIL_TINT], 6 * i);
   geo.setAttribute('tint', new THREE.InstancedBufferAttribute(tint, 3).setUsage(THREE.DynamicDrawUsage)); // the rear ones follow the brake lights
   const mesh = new THREE.InstancedMesh(geo, new THREE.ShaderMaterial({
-    uniforms: { lit }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    name: 'tram-beams', uniforms: { ...HANDOVER, lit }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,
     vertexShader: /* glsl */`
-      attribute float power, type, own; attribute vec3 tint; varying vec2 vP; varying vec3 vC; varying float vSpill;
+      attribute float power, type, own; attribute vec3 tint; varying vec2 vP; varying vec3 vC; varying float vSpill, vHigh;
+      ${HANDED_OVER}
       void main() {
         vSpill = step(power, 0.0);
         vP = uv * 2.0 - 1.0;
@@ -1131,14 +1134,25 @@ function beamMesh(THREE, trams, lit) {
         // The halo of a lamp is a flat sheet: gone before it is seen as a line from the side.
         if (power > 0.6) vC *= smoothstep(0.04, 0.4, abs(dot(normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * normal), normalize(mv.xyz))));
         gl_Position = projectionMatrix * mv;
+        vHigh = (instanceMatrix * vec4(position, 1.0)).y - uLitBase;
+        bool halo = power > 0.6;
+        #ifdef FROM_ABOVE
+          if (halo) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+        #endif
+        if (!halo) vC *= handedOver(instanceMatrix[3].xz);
       }`,
     fragmentShader: /* glsl */`
-      uniform float lit; varying vec2 vP; varying vec3 vC; varying float vSpill;
+      uniform float lit; varying vec2 vP; varying vec3 vC; varying float vSpill, vHigh;
+      ${CAST_LIGHT}
       void main() {
         float f = max(0.0, 1.0 - length(vP));
         // From the windows, over the edge of the side: brightest a metre out, open towards the other half of the tram.
         float out1 = 0.5 - 0.5 * vP.y, beside = smoothstep(0.02, 0.3, out1) * (1.0 - out1), along = 1.0 - smoothstep(0.75, 1.0, abs(vP.x));
-        gl_FragColor = vec4(vC, mix(f * f, beside * beside * along, vSpill) * lit);
+        float much = mix(f * f, beside * beside * along, vSpill) * lit;
+        gl_FragColor = vec4(vC, much);
+        #ifdef FROM_ABOVE
+          gl_FragColor = castLight(vC * vC * 7.0 * much, vHigh);
+        #endif
       }`,
   }), 2 * trams.length);
   mesh.frustumCulled = false; mesh.name = 'tram-beams'; mesh.visible = false;

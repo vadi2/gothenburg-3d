@@ -21,6 +21,7 @@ import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
 import { hangFlags } from './shops/street-flags.js';
 import { hangLights } from './shops/eaves-lights.js';
 import { likeMesh } from '../core/warm-programs.js';
+import { CAST_LIGHT, HANDED_OVER, HANDOVER, lightFromAbove } from '../core/ground-light.js';
 
 const TILE = 200;          // metres; one mesh per tile
 const DETAIL = 240;        // metres; beyond this only windows, signs and awnings are drawn, without shadows
@@ -353,13 +354,28 @@ vHall = step(1000.0, abs(room));
         .replace('#include <map_fragment>', '').replace('#include <color_fragment>', 'diffuseColor.rgb = shopRoom();');
     };
     // Light falling out of the windows onto the pavement: additive, drawn only after dark and close by.
-    const spillMat = new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
-      fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-    spillMat.onBeforeCompile = (sh) => { // goes out with the shop
-      sh.uniforms.shopShuts = shuts;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float hours;\nattribute float stays;\n' + AWAY_PARS)
-        .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= mix(1.0, stays, shutNow(hours));');
-    };
+    const spillLamps = { value: 0 };
+    const spillMat = new THREE.ShaderMaterial({
+      name: 'shop-light', uniforms: { ...HANDOVER, shopShuts: shuts, uLamps: spillLamps }, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false,
+      polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+      vertexShader: `attribute vec3 color; attribute float hours, stays; varying vec3 vLight; varying float vHigh;
+        ${AWAY_PARS}
+        ${HANDED_OVER}
+        void main() {
+          vLight = color * mix(1.0, stays, shutNow(hours)) * handedOver(position.xz); // goes out with the shop
+          vHigh = position.y - uLitBase;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: `uniform float uLamps; varying vec3 vLight; varying float vHigh;
+        ${CAST_LIGHT}
+        void main() {
+          #ifdef FROM_ABOVE
+            gl_FragColor = castLight(vLight * 5.0 * uLamps, vHigh);
+          #else
+            gl_FragColor = sRGBTransferOETF(vec4(vLight * uLamps, 1.0));
+          #endif
+        }`,
+    });
     const clearMat = terraceGlass(THREE, sky);
     const group = new THREE.Group();
     group.name = 'shops';
@@ -402,6 +418,7 @@ vHall = step(1000.0, abs(room));
       t.spill.matrixAutoUpdate = false;
       t.spill.visible = false;
       group.add(t.spill);
+      lightFromAbove(t.spill);
     }
     const fine = ctx.quality === 'cinematic' ? DETAIL : FINE;
     let held = false;
@@ -421,7 +438,7 @@ vHall = step(1000.0, abs(room));
       const c = ctx.camera.position, night = ctx.sky?.night ?? 0, lamps = ctx.sky?.lamps ?? 0, hour = ctx.sky?.time ?? 12;
       glow.value = 0.4 + 0.75 * lamps;
       HOURS.forEach((h, i) => shuts.value.setComponent(i, shutAt(h, hour)));
-      spillMat.color.setScalar(lamps);
+      spillLamps.value = lamps;
       sky.value.setRGB(0.5, 0.62, 0.78).multiplyScalar(Math.max(0.02, 1 - night));
       let next = null, nd = VISIBLE;
       for (const t of tiles.values()) {

@@ -7,6 +7,7 @@
 import { PANE_EDGE, PANE_NORMAL, PANE_PARS, PANE_VERTEX_PARS } from './cars/panes.js';
 import { HOUSE_ROW, surroundings, THROUGH_WINDOW } from './cars/surroundings.js';
 import { overLamplight } from '../core/over-lamplight.js';
+import { CAST_LIGHT, HANDED_OVER, HANDOVER, lightFromAbove } from '../core/ground-light.js';
 import { STREET_AT_NIGHT, streetAtNight } from './cars/street-at-night.js';
 import { flatToXZArray, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
@@ -1603,11 +1604,12 @@ function createLights(ctx, lampsOf) {
   const make = (name, geometry, vertex, fragment, blending) => {
     geometry.setAttribute('head', head); geometry.setAttribute('rear', rear); geometry.setAttribute('bend', bend);
     const m = new THREE.InstancedMesh(geometry, new THREE.ShaderMaterial({
-      name, uniforms: { uNight: night, uRain: rain }, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, ...blending,
+      name, uniforms: { ...HANDOVER, uNight: night, uRain: rain }, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, ...blending,
       vertexShader: `
         attribute vec3 kind; attribute vec4 bend; attribute vec4 head, rear; // lamp: side, height, along; and how hard it shines
-        varying vec2 vP; varying vec4 vLight; varying float vFree;
+        varying vec2 vP; varying vec4 vLight; varying float vFree, vHigh;
         uniform float uNight, uRain;
+        ${HANDED_OVER}
         float rise() { return position.y < -0.9 ? 0.0 : position.y < 0.0 ? bend.x : position.y < 0.9 ? bend.y : bend.z; }
         void main() {
           vec4 lamp = kind.z > 0.0 ? head : rear;
@@ -1615,7 +1617,7 @@ function createLights(ctx, lampsOf) {
           vP = position.xy; vFree = bend.w;
           ${vertex}
         }`,
-      fragmentShader: `varying vec2 vP; varying vec4 vLight; varying float vFree; uniform float uNight, uRain;\n${BEAM}\nvoid main() { ${fragment} }`,
+      fragmentShader: `varying vec2 vP; varying vec4 vLight; varying float vFree, vHigh; uniform float uNight, uRain;\n${BEAM}\n${CAST_LIGHT}\nvoid main() { ${fragment} }`,
     }), MAX_VEHICLES);
     m.instanceMatrix = matrices;
     m.name = name; m.count = 0; m.visible = false; m.frustumCulled = false;
@@ -1628,7 +1630,8 @@ function createLights(ctx, lampsOf) {
       vP = p;
       vLight = vec4(lamp.x, lamp.w, kind.x, 0.0);
       vec4 mv = viewMatrix * instanceMatrix * vec4(p.x, 0.07 + (kind.x < 0.5 ? rise() : 0.0), lamp.z + (kind.x < 0.5 ? p.y : -p.y), 1.0);
-      vLight.y *= 1.0 - smoothstep(180.0, 320.0, -mv.z);
+      vLight.y *= (1.0 - smoothstep(180.0, 320.0, -mv.z)) * handedOver(instanceMatrix[3].xz);
+      vHigh = (instanceMatrix * vec4(p.x, 0.07 + (kind.x < 0.5 ? rise() : 0.0), lamp.z + (kind.x < 0.5 ? p.y : -p.y), 1.0)).y - uLitBase;
       gl_Position = projectionMatrix * mv;`, `
       float z = vP.y;
       if (vLight.z < 0.5) {
@@ -1636,7 +1639,11 @@ function createLights(ctx, lampsOf) {
       } else {
         float f = exp(-0.55 * dot(vP, vP)) * smoothstep(4.5, 2.5, z) * smoothstep(2.6, 1.6, abs(vP.x)) * smoothstep(0.0, 0.5, z);
         gl_FragColor = vec4(vec3(1.0, 0.05, 0.02) * f * vLight.y * uNight, 1.0);
-      }`,
+      }
+      #ifdef FROM_ABOVE
+        gl_FragColor = castLight(gl_FragColor.rgb * 5.0, vHigh);
+      #endif
+`,
   { blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   const air = make('traffic-glow', quads([...lamps.map(([x, z]) => [0, x, z]), ...lamps.map(([x, z]) => [1, x, z]), [2, 0, 1, 3]]), `
       mat3 turn = mat3(instanceMatrix);
@@ -1657,7 +1664,7 @@ function createLights(ctx, lampsOf) {
         vP = vec2(position.x * 7.0, (position.y * 0.5 + 0.5) * 20.0);
         mv = viewMatrix * instanceMatrix * vec4(vP.x, 0.07 + rise(), at.z + vP.y, 1.0);
         far = -mv.z;
-        power = lamp.w * uNight * (1.0 - smoothstep(180.0, 320.0, far));
+        power = lamp.w * uNight * (1.0 - smoothstep(180.0, 320.0, far)) * handedOver(instanceMatrix[3].xz);
         mv.xyz *= 0.997;
         vLight = vec4(tint * power * 0.2, 2.0 + lamp.x);
       } else {                                     // where the wet road mirrors the lamp, drawn out towards the camera
@@ -1673,6 +1680,7 @@ function createLights(ctx, lampsOf) {
       float d = min(1.0, length(vP)), f = 1.0 - d;
       gl_FragColor = vec4(vLight.rgb * (vLight.a > 1.5 ? beam(vP, vLight.a - 2.0) : vLight.a > 0.5 ? max(0.0, 1.0 - vP.x * vP.x) * max(0.0, 1.0 - vP.x * vP.x) * pow(max(0.0, 1.0 - abs(vP.y)), 1.3) * 0.8 : f * f * f + 0.9 * pow(f, 12.0)), 1.0);`,
   { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation });
+  lightFromAbove(road);
   let frame = 0;
   return {
     begin() {
