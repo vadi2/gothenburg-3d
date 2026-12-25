@@ -109,7 +109,7 @@ function stretches(all, most) {
   const out = [];
   let last = -2;
   all.forEach((q, i) => {
-    if (q.low > most) return;
+    if (q.low > most + 1) return; // 1: a deck comes down beside a hole
     if (last === i - 1) out.at(-1).push(q); else out.push([q]);
     last = i;
   });

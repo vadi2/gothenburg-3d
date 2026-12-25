@@ -1,6 +1,6 @@
 // Raised tram tracks that run into or across each other are level there, and so are they with the railway and the bridges over water beside
 // them: otherwise the rails of the lower deck vanish. Plans all bridges like the build does (src/bridges/tram-decks.js). Needs no browser.
-// run-all: 5 s
+// run-all: 7 s
 import { readFileSync } from 'node:fs';
 import { buildShore } from '../src/bridges/shore.js';
 import { openPlan, packPlan } from '../src/bridges/plan.js';
