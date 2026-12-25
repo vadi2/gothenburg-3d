@@ -23,7 +23,8 @@ NEAR = 3.0            # m between the street and its way on the map: street_midd
 ON_TRACKS = 2.5, 0.7  # m from the middle of a track, and the share of the street that lies so near
 REACH = 9.0           # m from the middle to the kerb, at most
 SHARE, LEAST = 0.4, 3 # of the places along it that must have both kerbs, and how many at least
-MIDDLE = 0.5          # m that the drawn line may lie off the middle: further off, wider asphalt would cover the nearer kerb
+OVER, ALONG = 0.3, 4  # m that the asphalt may lie over the nearer kerb for so many places on end: the drawn line wanders off the middle
+ISLAND = 0.3          # m: a kerb nearer than this is that of a refuge in the middle
 WIDTH = {True: (3.2, 5.5), False: (5.5, 9.0)}  # m, one-way or not: anything else is a bus station or another street's kerb
 USUALLY = 40          # dm: a service road in road-width.js
 SAME = 4              # dm: closer to that than this is left as it is
@@ -78,9 +79,13 @@ def width(line, edges, streets, one_way):
     """dm from kerb to kerb, or None if it cannot be told."""
     at = marks(line)
     both = [(a, b) for m in at for a, b in [[kerb(edges, streets, m, side, REACH) for side in (1, -1)]] if a and b]
-    if len(both) < max(LEAST, SHARE * len(at)) or abs(sorted((a - b) / 2 for a, b in both)[len(both) // 2]) > MIDDLE:
+    if len(both) < max(LEAST, SHARE * len(at)):
         return None
+    near = [min(m) for m in both if min(m) > ISLAND]
+    room = min(max(near[i:i + ALONG]) for i in range(max(1, len(near) - ALONG + 1))) if near else 0
     w = sorted(a + b for a, b in both)[int(len(both) * 0.4)]
+    if w > USUALLY / 10:
+        w = max(USUALLY / 10, min(w, 2 * (room + OVER)))
     low, high = WIDTH[one_way]
     return round(w * 10) if low <= w <= high else None
 

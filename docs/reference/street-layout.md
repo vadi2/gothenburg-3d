@@ -17,7 +17,7 @@ Lengths are for the whole city.
 | Meeting places of the on-demand minibus were drawn as bus stops with a shelter | 27 | Done: `pipeline/flex_stops.py` |
 | Every street that OpenStreetMap says nothing about had pavements, also where garden walls and hedges stand at the kerb | 52 km of street side on 269 streets | Done: `pipeline/no_pavements.py` asks the survey. Where it finds no pavement and the map says yes or no, the map agrees over 93% of the length |
 | Pavements were 2.1 m wide everywhere outside the inner city, whatever was built | 271 km of street side measured, most of it about 1.5 m | Done: `pipeline/pavement_widths.py`, one width for each side from junction to junction. The pavement ends where a cycle path is drawn along a good part of it. The rest has no far edge in the survey, or one that jumps about, and keeps the 2.1 m |
-| Busways and bus lanes with asphalt of their own were driveways, 4 m wide, for anybody | 40 km, 23 of them on tram tracks | Done: `pipeline/busways.py` marks them, and gives the 6 km that lie between kerbs, with the line in the middle, their width. No buses drive there yet: `traffic.js` leaves out the class `service` |
+| Busways and bus lanes with asphalt of their own were driveways, 4 m wide, for anybody | 40 km, 23 of them on tram tracks | Done: `pipeline/busways.py` marks them, and gives the 6 km that lie between kerbs their width, or less where the drawn line runs nearer to one of them. No buses drive there yet: `traffic.js` leaves out the class `service` |
 | Extra lanes before junctions and signals are missing | not measured | Open |
 
 How complete OpenStreetMap is here, by length: `lanes` on 82% of secondary, 67% of tertiary, 28% of unclassified and 7% of residential
