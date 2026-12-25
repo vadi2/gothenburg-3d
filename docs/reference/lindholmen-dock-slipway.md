@@ -53,7 +53,7 @@ Seen from the south shore, -2000,1000 or so, in low sun, and once from the west 
 **The quay in front is a concrete deck on short pillars**: a pale beam, `#b2763c` in evening sun, with dark gaps below it at even distances, about every 12 m (a). The pillars are about 1 m wide, the beam has a cap with a dark line under it. On the aerial photo of 2025 **short black posts** stand every 3.8 m, nearly 2 m from the edge (m), 33 of them along the front. *Game*: built (T08, `src/bridges/pillar-quays.js`); the lamps are the map's.
 **The quay west of the dock** (-2253,493 to -2153,492) stands on pillars too, but is a smooth pale beam on **wide blocks, about 3.4 m, every 13.9 m**, with a black bollard above each (m, a). *Game*: built with it, bollards every 22 m or so.
 
-**West of the dock** (-2245 to -2150, z 410 to 480): a group of houses in **yellow-grey brick, two and three floors**, the higher ones with a gable to the river, low roofs of red tiles, small white balconies. Three white flagpoles stand at the corner by the bridge. *Game*: dark red boards and white walls.
+**West of the dock** (-2245 to -2150, z 410 to 480): a group of houses in **yellow-grey brick, two and three floors**, the higher ones with a gable to the river, low roofs of red tiles, small white balconies. Three white flagpoles stand at the corner by the bridge. From the air (2025) each high house has a lower one beside it under a bowed red roof. *Game*: built (T43, `src/buildings/districts/lindholmen-odd.js`), no flagpoles.
 
 ## The old dry dock (x -2130 to -2090, z 290 to 470), blasted out in 1875 (w)
 Seen from the west quay a little north of the bridge, about -2153,457 facing yaw 42 (a: fitted to Karlatornet, the sheds and the house), low sun.

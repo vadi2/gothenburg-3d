@@ -1,4 +1,4 @@
-"""The ground in three places of Landala and Johanneberg where neither the map nor garden_ground.py has it right (T51).
+"""The ground in four places of Landala and Johanneberg where neither the map nor garden_ground.py has it right (T51).
 
 Usage: python3 -I pipeline/johanneberg_ground.py [DATA_DIR]   (default: public/data)
 Needs: pip install numpy shapely. Run it after garden_ground.py; running it again changes nothing.
@@ -33,6 +33,8 @@ LAWNS = [
     # the court inside the block at 305, 2035, without the sand of its playground
     [(296, 2008), (320, 2009), (325.7, 2025), (331, 2036.5), (338, 2049), (331, 2052), (321, 2053), (320, 2062), (313, 2066), (309, 2059), (303.4, 2041), (296, 2016)],
 ]
+# Setts: the square before Sven Hultins gata 8, as in the owner's photo.
+SQUARES = [[(602, 2323), (610, 2316), (617, 2318), (620, 2331), (622.3, 2335.2), (612, 2339), (606, 2342), (597, 2322)]]
 MADE = "garden"
 FREE = 0.6  # m from a wall
 
@@ -48,7 +50,12 @@ def main(data):
     walls = shapely.union_all([g for g in (shape(b["r"]) for b in load("buildings")["buildings"]) if g.intersects(lawns)]).buffer(FREE, join_style="mitre")
     ours = [{"r": [dm([(x, -z) for x, z in g.exterior.coords[:-1]])], "c": MADE, "new": 1} for g in shapely.get_parts(lawns.difference(walls)) if g.area > 5]
 
+    squares = [{"r": [dm([(x, -z) for x, z in o])], "c": "plaza", "new": 1} for o in SQUARES]
+    corners = [o["r"][0][:2] for o in squares]
+
     def stays(item):
+        if item["c"] == "plaza":
+            return item["r"][0][:2] not in corners
         g = shape(item["r"])
         if item["c"] == "construction":
             return not any(g.contains(Point(p)) for p in NO_SITES)
@@ -56,7 +63,7 @@ def main(data):
 
     items = [o for o in layer["landuse"] if stays(o)]
     here = 1 + max(k for k, o in enumerate(items) if o["c"] == "grass" and "new" not in o and lawns.envelope.contains(shape(o["r"])))  # not at the end, see pack.py
-    layer["landuse"] = items[:here] + ours + items[here:]
+    layer["landuse"] = items[:here] + ours + squares + items[here:]
     pack.write_layer(data / "landuse.json", layer)
 
     head = load("terrain")
