@@ -57,10 +57,13 @@ Walls, fences and hedges stand where the city surveyed them (`pipeline/plot_edge
 pieces under 1 m, what touches a house, and what would stand on a carriageway. **Measured** too: how high the walls are, their top (base map) over the laser-scanned ground beside them: half of the 1,900 or so
 are only 0.3 m, an edge of a terrace; one in twelve is over a metre. **Guessed:** the height of fences and hedges, what a wall is built of (rough granite in the game) and the paint of a fence.
 A fence more than 25 m from any villa (along the tramway, schools, sports grounds) is one of steel mesh in the game: a guess, the survey does not say. Villas the map has without a kind get gardens like the others.
+**Stairs** in the gardens and down to the streets: 296 from the same survey (`pipeline/garden_steps.py`, drawn by `src/yards/garden-steps.js`). **Measured:** where they are, how wide and long, which way and how far they climb. **Guessed:** how many steps (one for each 16 cm or so)
+and that they are of stone. The game's hill is smoother than the real one, so many climb less than they should. 62 are left out in the game: at its doors, in its lanes, across a surveyed wall, in a surveyed hedge, where its ground falls the other way or 60 cm or more to one side. Not taken from the survey: stairs under 30 cm, five of which only parts could be read, those that end at a wall (the
+game's doors are not where the real ones are) and those the map has as a path. Not known: which have a handrail; none has one in the game.
 
 ## Garages, sheds and heights
 82 garages, sheds and parts of houses that the map lacks are in `pipeline/missing_houses.json` for the two districts: outline and roof edge measured (base map), each one looked up on the photo of 2025; those under trees that do not show were left out. Their walls hardly show: colours guessed, and that low ones are at least 2 m
-and garages at most 3.2 m high. Most of them stand in the gardens of the white quarter in Kärralund. 54 roofs over a patio, a door or cars (the map's "Skärmtak", 2 to 4.4 m over the scanned ground) stand on posts; what they are made of is a guess. The row at 3319,369, 145 m² and 2.9 m high,
+and garages at most 3.2 m high. Most of them stand in the gardens of the new quarter in Kärralund. 54 roofs over a patio, a door or cars (the map's "Skärmtak", 2 to 4.4 m over the scanned ground) stand on posts; what they are made of is a guess. The row at 3319,369, 145 m² and 2.9 m high,
 has a flat grey roof and parking places in front of its south side (seen): garages (a). Three plots that are empty in 2025 (2228,182; 2346,27; 2945,609) no longer have a house.
 **Heights** of the 1,109 houses with one clear outline in the base map: the game's eaves differ from the measured ones by 0.1 m in the middle case. Where they differ by more than 1.5 m, mostly on Prospect Hill's west slope, it is the ground of the game that lies too low (5 m at 1740,860 and 1820,620), not the house.
 

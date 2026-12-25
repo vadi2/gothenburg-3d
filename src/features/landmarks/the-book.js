@@ -164,7 +164,7 @@ function garden(p, f, ground) {
 
 export default [{
   name: 'Hotel in the printing house', at: [1720, 1758], origin: [1711.8, 1767.8], heading: 18.27, door: [-1, -6.1], fine: true,
-  gone: [[1737, 1751], [1753, 1745], [1739, 1741], [1744.8, 1748.3]], // the sheds where the tower stands
+  gone: [[1737, 1751], [1753, 1745], [1739, 1741], [1744.8, 1748.3], [1716, 1739]], // the sheds where the tower stands, and the one north of the house
   build(p, f, drop, ground) { printing(p, f, drop, ground); tower(p, f, drop, ground); garden(p, f, ground); },
   solids: [rect(X0 - 0.2, X1, Z0, Z1), RAMP, rect(T[0], T[1], T[2] - 0.6, T[3]), ...BOXES.map(([x, z, w, d]) => rect(x, x + w, z, z + d)), ...POTS.map(([x, z]) => rect(x - 0.3, x + 0.3, z - 0.3, z + 0.3))],
 }];
