@@ -42,17 +42,17 @@ export const LOOKS = {
   bjurEast: onSquare(row(0.04, [19, 0.4], 0.5, '#8d9194', [0.56]), row(-0.3, [0.8, 0.4], 0.9, '#8f8b84', [0.2, 0.8])), // a cap of sheet along the ridge
   bjurShop: { style: LAMELLA, hall: 1, plain: 1, walls: ['#a8a396'], roof: 'flat', cap: '#6d6a62' }, // one floor beside them
   bjurTower: { style: LAMELLA, plain: 1, walls: ['#b39c6a'], brick: 1, roof: 'hipped', pitch: 0.55, sheet: ['#7fae9b'] },
-  // Three floors round open yards, from west to east. A stack of balconies on each side of a stairwell, where the photo shows their rails beyond the eaves; those on the first one's west side lie in shadow and are partly guessed.
+  // Three floors round open yards, from west to east. A stack of balconies on each side of a stairwell, where the photo shows their rails beyond the eaves; those on the first one's west side lie in shadow and are partly guessed. A stack in the same bay as a door is left out, so they stand beside those of DOORS.
   bjurYard1: { ...YARD, balcony: [onWall(WEST, [0.04, 0.188, 0.281, 0.374, 0.46, 0.561, 0.646, 0.747, 0.825]), onWall([0, -1], [0.092, 0.168, 0.373, 0.447, 0.652, 0.73, 0.932])] },
   bjurYard2: { ...YARD, balcony: [
     onWall(WEST, [0.074, 0.185, 0.272, 0.459, 0.531, 0.728, 0.845, 0.914]),
     onWall([0, -1], [0.064, 0.251, 0.345, 0.595, 0.667, 0.943], 20, 57), // the north wing, to the yard
-    onWall([0, -1], [0.109, 0.211, 0.355, 0.466, 0.592, 0.691, 0.837, 0.939], 57), // the south wing, to the street
+    onWall([0, -1], [0.102, 0.211, 0.355, 0.466, 0.592, 0.691, 0.837, 0.939], 57), // the south wing, to the street
   ] },
   bjurYard3: { ...YARD, balcony: [
     onWall(WEST, [0.089, 0.199, 0.285, 0.476, 0.555, 0.748, 0.859, 0.932]),
     onWall([0, -1], [0.089, 0.277, 0.348, 0.619, 0.692, 0.959], 20, 57),
-    onWall([0, -1], [0.129, 0.232, 0.375, 0.472, 0.617, 0.707, 0.849, 0.948], 57),
+    onWall([0, -1], [0.129, 0.232, 0.375, 0.475, 0.617, 0.707, 0.84, 0.948], 57),
   ] },
   // Only two stacks, at the south end of the side to the street, and a small gable of pale sheet over each entrance.
   bjurYard4: { ...YARD, balcony: onWall(EAST, [0.052, 0.153]), frontons: ENTRANCES_4.map(([x, z]) => ({ at: [x, -z], bays: 1, gable: [[1, 0], [0, 1.4]], deep: 2.4, sheet: '#d3d2cc' })) },
