@@ -2,13 +2,14 @@
 // and a wing turned to the road with a corner tower, which has lost its spire. The first Volvo cars were made here. As it stands today: the upper half of the old
 // openings is bricked up, and long sunshades hang over the rows of windows.
 // Plan from the city's base map; cornice, mansard and tower measured off shadows on the aerial photos of 2021 and 2025 and off an old photo; the south side, the wing and
-// the tower read off that photo and one of 2016 (docs/reference/lundby-works.md). Guesses: the north and west sides, the wing's east side, the stair tower's and the lift's walls.
+// the tower read off that photo and one of 2016 (docs/reference/lundby-works.md). The north side
+// follows a drawn view of the 1930s, with today's windows in it. Guesses: what became of its goods doors, the wing's east side, the lift's walls, and the west end's floors.
 import { paint } from '../../core/landmark-kit.js';
 import { edges, lid, UNLIT } from './facade.js';
 import { onWall, rod } from './on-wall.js';
 
 const BRICK = paint('#a1563a', 'brick'), INFILL = paint('#ad4c2e', 'brick'), EDGE = paint('#85472f', 'brick'), TAN = paint('#ab8b66', 'ochre'), FOOT = paint('#8f8a81', 'step');
-const COPPER = paint('#a3c8ae', 'copper'), FELT = paint('#5d646b', 'roofing'), SHADE = paint('#b3b6b9', 0), WHITE = paint('#dddeda', 0), GLASS = paint('#31404a', 0), PIPE = paint('#6f4a3a', 0);
+const COPPER = paint('#a3c8ae', 'copper'), FELT = paint('#5d646b', 'roofing'), SHADE = paint('#b3b6b9', 0), WHITE = paint('#dddeda', 0), GLASS = paint('#31404a', 0), PIPE = paint('#6f4a3a', 0), DOOR = paint('#4d5a4e', 'wood');
 
 // Local frame: x along the south front from its west corner, z south; y = 0 is the ground at the gateway, the rest heights over that.
 const CORNICE = 17.3, SKIRT = 17.9, SHOULDER = 22, RIDGE = 23.4, INSET = 1.7, TOWER = 23.4, STRING = [5.5, 13.95], BEND = [97.4, 0], FELT_FROM = 79; // green sheet west of this, black felt east of it
@@ -21,16 +22,18 @@ const TOPS = [8.2, FELT_FROM, 96, 0, 0, 96, 91.9, 83.9, 83.9, FELT_FROM, 8.2].ma
 /** The four rows of windows today, [sill, top]; the lowest row differs from bay to bay. */
 const ROWS = [[6, 7.45], [10, 11.5], [14.15, 15.7]], LOW = [2.1, 3.6], TALL = [1.3, 4.4];
 const NARROW = [0.7, 1.5, 0.7];
+/** The fourteen bays west of the gateway on the north side: plain ones, two with a pair of narrow windows, and one with a goods door on every floor. */
+const NORTH = (i) => (i === 4 || i === 5 ? 'pair' : i === 6 ? 'doors' : 'wide');
 
 /** The wall from a to b, west to east on the south side and on round the house, so that it faces outwards. */
-const side = (a, b) => { const len = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, b, len, n: [-(b[1] - a[1]) / len, (b[0] - a[0]) / len] }; };
-const round = (ring) => ring.map((a, i) => side(a, ring[(i + 1) % ring.length]));
+export const side = (a, b) => { const len = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, b, len, n: [-(b[1] - a[1]) / len, (b[0] - a[0]) / len] }; };
+export const round = (ring) => ring.map((a, i) => side(a, ring[(i + 1) % ring.length]));
 
 function build(p, f, drop) {
   const make = (e, seed) => onWall(f, e, 0, 4100 + seed), foot = -drop - 0.5, N = round(RING), M = round(MIDDLE), T = round(CORNER);
   const south = make(side(RING[0], BEND), 1), north = make(side(RING[8], RING[10]), 2), wing = make(side(BEND, CORNER[0]), 3);
   bays(south, foot, 0, 64.3, 14, (i) => (i < 11 ? TALL : LOW)); bays(south, foot, 74.7, 97.4, 5, (i) => (i < 3 ? LOW : TALL));
-  bays(north, foot, 0, 9.2, 2, () => LOW); bays(north, foot, 19.6, 83.9, 14, () => LOW);
+  bays(north, foot, 0, 9.2, 2, () => LOW); bays(north, foot, 19.6, 83.9, 14, () => LOW, NORTH);
   for (const t of [5, 9]) for (const w of [south, north]) f.drain(w === south ? side(RING[0], BEND) : side(RING[8], RING[10]), w === south ? t * 4.593 : 83.9 - t * 4.593, foot, CORNICE - 0.4, { out: 0.2, hex: PIPE });
   shades(f, south, 0.3, 64); shades(f, south, 75, 97.1);
   middle(f, make(M[0], 4), foot, true); middle(f, make(M[2], 5), foot, false);
@@ -38,21 +41,21 @@ function build(p, f, drop) {
   wingFront(f, wing, foot); corner(p, f, T, foot, make);
   // Plain walls with a few windows: the wing's end and back, and the west end.
   quiet(make(side([113.6, -9.4], RING[4]), 6), foot, [[2.4, 1.1], [5, 1.1], [7.6, 1.1]]);
-  quiet(make(N[4], 7), foot, [[2.6, 2.9], [7.7, 2.9], [12.8, 2.9]]); for (const i of [5, 7]) plain(f, N[i], foot, CORNICE); quiet(make(N[6], 8), foot, [[4, 1.6]]);
-  quiet(make(N[10], 9), foot, [[3.2, 2.9], [8.25, 2.9], [13.3, 2.9]]);
+  quiet(make(N[4], 7), foot, [[4.4, 2.9], [11.4, 2.9]]); quiet(make(N[5], 11), foot, [[2.4, 0.8]]); plain(f, N[7], foot, CORNICE); quiet(make(N[6], 8), foot, [[1.5, 0.8], [4, 0.8], [6.5, 0.8]]);
+  quiet(make(N[10], 9), foot, [[4.6, 2.9], [11.9, 2.9]]);
   roofs(p, f, N, M);
   // The lift's tower and the stairs that rise out of the roof.
   f.walls(LIFT, foot, SHOULDER - 0.3, COPPER); f.band(LIFT, SHOULDER - 0.4, SHOULDER - 0.1, 0.15, COPPER); lid(f, LIFT, [62.6, -18.5], SHOULDER - 0.1, COPPER);
   p.box(3.3, 0.2, 3, WHITE, 62.6, 2.35, -22);
-  f.walls(STAIRS, SHOULDER - 1, 24.2, COPPER); const lip = p.grow(STAIRS, 0.35); f.band(STAIRS, 24.1, 24.3, 0.35, COPPER); lid(f, lip, [94, -12.8], (x, z) => (x === 94 && z === -12.8 ? 25.6 : 24.3), COPPER);
+  f.walls(STAIRS, SKIRT, 24.2, BRICK); const lip = p.grow(STAIRS, 0.35); f.band(STAIRS, 24.1, 24.3, 0.35, COPPER); lid(f, lip, [94, -12.8], (x, z) => (x === 94 && z === -12.8 ? 25.6 : 24.3), COPPER);
   for (const e of round(STAIRS)) make(e, 10).quad(UNLIT, 1.6, e.len - 1.6, 22.9, 23.8, 0.03);
   p.box(8, 0.16, 2, FELT, 91.8, 2.85, -16); p.box(0.14, 2.8, 0.14, PIPE, 88, 1.4, -16.9); p.box(0.14, 2.8, 0.14, PIPE, 95.6, 1.4, -16.9);
 }
 
-function plain(f, e, y0, y1, hex = BRICK) { f.quad(hex, [e.a[0], y0, e.a[1]], [e.b[0], y0, e.b[1]], [e.b[0], y1, e.b[1]], [e.a[0], y1, e.a[1]], [e.n[0], 0, e.n[1]]); }
+export function plain(f, e, y0, y1, hex = BRICK) { f.quad(hex, [e.a[0], y0, e.a[1]], [e.b[0], y0, e.b[1]], [e.b[0], y1, e.b[1]], [e.a[0], y1, e.a[1]], [e.n[0], 0, e.n[1]]); }
 
 /** Wall between t0 and t1 in `bands` of one colour each, [[y0, y1, hex]], with columns of holes: { t, w, holes: [[sill, top]] }. */
-function pierced(w, t0, t1, bands, columns, pane) {
+export function pierced(w, t0, t1, bands, columns, pane) {
   for (const [y0, y1, hex] of bands) {
     let t = t0;
     for (const c of columns) {
@@ -71,12 +74,23 @@ function pierced(w, t0, t1, bands, columns, pane) {
 function patched(w, t, wide, [, top], lintel) { w.quad(INFILL, t - wide / 2, t + wide / 2, top + 0.1, lintel, 0.012); w.quad(TAN, t - wide / 2 - 0.12, t + wide / 2 + 0.12, lintel, lintel + 0.24, 0.02); }
 
 /** `n` equal bays between t0 and t1: a wide window on each floor between brick piers, on the ground floor as `low` says. */
-function bays(w, foot, t0, t1, n, low) {
-  const s = (t1 - t0) / n, wide = 2.85, columns = Array.from({ length: n }, (_, i) => ({ t: t0 + s * (i + 0.5), w: wide, holes: [low(i), ...ROWS], pane: { widths: NARROW } }));
-  pierced(w, t0, t1, [[foot, 0.6, FOOT], [0.6, CORNICE, BRICK]], columns);
-  for (const [i, { t }] of columns.entries()) { patched(w, t, wide, low(i), 4.55); patched(w, t, wide, ROWS[0], 9); patched(w, t, wide, ROWS[1], 13.3); }
+function bays(w, foot, t0, t1, n, low, kind = () => 'wide') {
+  const s = (t1 - t0) / n, columns = Array.from({ length: n }, (_, i) => {
+    const t = t0 + s * (i + 0.5), holes = [low(i), ...ROWS];
+    if (kind(i) === 'doors') return [];
+    return kind(i) === 'pair' ? [t - 0.95, t + 0.95].map((at) => ({ t: at, w: 1.05, holes, pane: { widths: [1] } })) : [{ t, w: 2.85, holes, pane: { widths: NARROW } }];
+  });
+  pierced(w, t0, t1, [[foot, 0.6, FOOT], [0.6, CORNICE, BRICK]], columns.flat());
+  for (const { t, w: wide, holes: [first] } of columns.flat()) { patched(w, t, wide, first, 4.55); patched(w, t, wide, ROWS[0], 9); patched(w, t, wide, ROWS[1], 13.3); }
+  for (const [i, c] of columns.entries()) if (!c.length) for (const y of [0.6, STRING[0] + 0.3, 9.5, STRING[1] + 0.3]) goods(w, t0 + s * (i + 0.5), y);
   for (let i = 0; i <= n; i++) { const a = Math.max(t0, t0 + s * i - 0.55), b = Math.min(t1, t0 + s * i + 0.55); w.box(BRICK, a, b, 0.6, STRING[0], 0, 0.14); w.box(BRICK, a, b, STRING[0] + 0.3, STRING[1], 0, 0.14); }
   for (const y of STRING) { w.box(BRICK, t0, t1, y, y + 0.3, 0, 0.2); w.box(EDGE, t0, t1, y - 0.12, y, 0, 0.1); }
+}
+
+/** A pair of boarded goods doors under a pale lintel. */
+function goods(w, t, y) {
+  w.quad(EDGE, t - 1.3, t + 1.3, y, y + 2.7, 0.03); w.box(TAN, t - 1.45, t + 1.45, y + 2.7, y + 2.94, 0, 0.08);
+  for (const [a, b] of [[t - 1.2, t - 0.03], [t + 0.03, t + 1.2]]) w.box(DOOR, a, b, y, y + 2.6, 0.03, 0.09);
 }
 
 /** Long light gratings over the three upper rows of windows, held by rods from the wall. */
@@ -150,7 +164,7 @@ function roofs(p, f, N, M) {
   const row = (t0, t1, n) => Array.from({ length: n }, (_, i) => t0 + ((t1 - t0) * (i + 0.5)) / n);
   const front = side(RING[0], BEND), rear = side(RING[8], RING[10]);
   dormers(front, row(0, 64.3, 14), 2.6, true); dormers(front, row(74.7, 97.4, 5), 2.6, true); dormers(N[2], [3, 7.9], 3, true); dormers(M[0], [5.2], 2.6, true);
-  dormers(rear, row(19.6, 83.9, 14).slice(0, -1), 2.6); dormers(rear, [2.6, 6.6], 2.6); dormers(M[2], [5.2], 2.6); dormers(N[4], [2.6, 7.7, 12.8], 2.6); dormers(N[10], [4.2, 8.25, 12.3], 2.2); dormers(N[3], [9.7, 13], 1.7);
+  dormers(rear, row(19.6, 83.9, 14).slice(0, -1), 2.6); dormers(rear, [2.6, 6.6], 2.6); dormers(M[2], [5.2], 2.6); dormers(N[4], [4.4, 11.4], 2.6); dormers(N[10], [4.6, 11.9], 2.6); dormers(N[3], [9.7, 13], 1.7);
 
   for (const [ring, rise] of [[RING, 0], [MIDDLE, 0.12]]) {
     const lip = p.grow(ring, 0.35), high = p.grow(ring, -INSET), y = SHOULDER + rise;
