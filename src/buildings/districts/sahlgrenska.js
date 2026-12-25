@@ -5,7 +5,7 @@ import { LAMELLA, MODERN } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 
 export const GREEN = '#7aa694';
-const RED = '#8f5d4c', GREENS = [GREEN, '#80ab9a', '#739e8c'], WHITE = '#dadcda', DARK = '#565a5c', ORANGE = '#c58a6b';
+const RED = '#8f5d4c', GREENS = [GREEN, '#80ab9a', '#739e8c'], WHITE = '#dadcda', DARK = '#565a5c';
 const brick = (more, wall = RED) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, sober: 2, ...more });
 const flat = (deck, cap = '#c9cbc8', more) => ({ roof: 'flat', deck: [deck].flat(), cap, board: 0.4, ...more });
 const ridged = (more) => ({ roof: 'hipped', wings: 1, eaves: 0.35, ...more });
@@ -51,8 +51,6 @@ export const LOOKS = {
   shDark: brick(flat(DARK, '#4b4f51')),
   // The nurses' home of 1932, bent, under red tiles with dormers.
   shNurses: brick({ dormers: 1, roof: 'hipped', tiles: 1, pitch: 0.75, eaves: 0.35, felt: '#a96b55' }),
-  // North of the street: the northern house of the institute for the disabled, under steep tiles.
-  shTiled: brick(ridged({ pitch: 0.8, felt: ORANGE })),
   // Pale houses with low grey roofs, and those of sheet and concrete.
   shPale: { style: LAMELLA, walls: ['#d3cfc4'], ...ridged({ pitch: 0.3, sheet: '#5d696f' }), plain: 1, sober: 2 },
   shPaleTurned: { style: LAMELLA, walls: ['#d3cfc4'], roof: 'hipped', bend: 1, pitch: 0.3, sheet: '#8a9399', plain: 1, sober: 2 },
@@ -79,9 +77,9 @@ const HOUSES = [
   [-240, 2704, 'shCopper'], [-197, 2719, 'shCopper'], [-296, 2651, 'shCopper'], [-305, 2647, 'shDark'], [-276, 2626, 'shDark'], [-185, 2636, 'shCopper'], [-167, 2674, 'shDark'], [-169, 2669, 'shDark'], [-212, 2627, 'shDark'], [-181, 2604, 'shCopperFlat'], [-210, 2611, 'shPlanted', 19, 1], [-211, 2917, 'shCopperFlat'],
   [-362, 2658, 'shKiosk'], [-433, 2719, 'shNew'], [-486, 2839, 'shNew'], [-381, 2723, 'shCopperFlat'], [-405, 2739, 'shNew'], [-382, 2860, 'shNew'], [-194, 2880, 'shNew'],
   [-222, 2838, 'shDark'], [-180, 2913, 'shDark'], [-458, 2802, 'shDark'], [-365, 2908, 'shDark'], [-430, 2769, 'shNew'],
-  [-402, 2870, 'shNurses'], [-580, 2735, 'shCopperFlat'], [-554, 2712, 'shCopperFlat'], [-604, 2726, 'shYellowCopper'], [-619, 2701, 'shYellowCopper'], [-612, 2736, 'shYellow'], [-570, 2760, 'shCopper'], [-614, 2754, 'shDark'], [-579, 2699, 'shDark'],
+  [-402, 2870, 'shNurses'], [-580, 2735, 'shCopperFlat'], [-554, 2712, 'shCopperFlat'], [-604, 2726, 'shYellowCopper'], [-619, 2701, 'shYellowCopper'], [-612, 2736, 'shYellow'], [-570, 2760, 'shCopper'], [-579, 2699, 'shDark'],
   [-617, 2781, 'shPaleTurned'], [-572, 2827, 'shPale'],
-  [-531, 2564, 'shTiled'], [-494, 2579, 'shCopper'],
+  [-494, 2579, 'shCopper'],
   [-238, 2961, 'shDark'], [-163, 2977, 'shYellow'], [-123, 3010, 'shGoods'], [-141, 2955, 'shGoodsNorth'],
   [-529, 2476, 'shDental'], [-466, 2479, 'shDental'], [-433, 2519, 'shDental'], [-485, 2507, 'shDentalMiddle'], [-249, 2515, 'shYellowCopper'], [-368, 2529, 'shPaleFlat'],
   [-418, 2386, 'shPaleFlat'], [-365, 2448, 'shPaleFlat'], [-319, 2502, 'shPaleFlat'], [-337, 2430, 'shPaleFlat'], [-348, 2513, 'shPaleFlat', 59, 1], [-338, 2501, 'shPaleFlat'], [-316, 2472, 'shPaleFlat'], [-309, 2467, 'shPaleFlat'],

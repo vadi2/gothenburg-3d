@@ -21,9 +21,14 @@ city's base map (Baskarta, CC0); a **guess** is marked. Looks: `src/buildings/di
   the old pavilion on the hill, -607,2720 (28.3 m with parts of 6.1 and 9.1 m, was 6.9 m all over); clinical pathology, -187,2652 (16.7 m, low parts of 4.2 to 10.5 m); -232,2704. The planted roof at -210,2611 lies 1.9 m above the ground, it was 9.2.
 - **Cut along their roofs** in `pipeline/blocks/anggarden.py` (photo and map): the cancer clinic at -276,2640, the pavilion at -554,2725, the old institution at -625,2465.
 - **Roofs seen from the air** (photo of 2025; `src/buildings/districts/sahlgrenska-roofs.js`): between the wings of the cancer clinic, -243,2660, nine roofs at different heights in olive, copper and grey, one
-  with a red edge. Pale dormers in both slopes of -246,2620, small brown ones all along -655,2695, four to the yard at -411,2597, two decks with machines in the copper of -475,2578. The nursing home at
+  with a red edge. Pale dormers in both slopes of -246,2620, small brown ones all along -655,2695, at -411,2597 four to the yard, three on the outer side of each wing and one in its end, and a wing across in the middle, two decks with machines in the copper of -475,2578. The nursing home at
   -630,2470 has blue-grey sheet and two round turrets to the road. **Guess:** how far each of the nine stands up (0.5 to 3.3 m), the height of the turrets.
-  Left out: the triangular dormers in the ends of -411,2597, the small dormers of the nursing home.
+  The wing at -531,2564: a gable to Per Dubbsgatan, five wide dormers on that side and one in the western end, five copper vents on the ridge. **Guess:** the windows in the dormers, the height of the vents.
+- **The two angled houses at -609,2405 and -569,2446**, cut in `pipeline/blocks/guldhedens_terraces.py`: eaves of the base map, 63.7 and 60.7 m above the sea, and 57.7 and 57.6 m in their south-western parts, 26 and 21 m
+  long, where the photo shows the fold across the roof. In the photo that step is a steep strip of sheet; in the game it is a wall. Salmon walls: the strips of wall seen from above at the south-western ends. **Guess:** the height of the
+  porch at -605,2409. Left out: the bays of grey sheet at the south-western ends.
+- Left out: the dark field (solar panels?) in the street slope of -411,2597, the small dormers of the nursing home.
+- The long low house at -614,2754 has a rib across its dark roof every 2.9 m, the two south-east of a dark field white (photo of 2025, the same in 2023). **Guess:** that the dark field is glass, the height of the ribs, and the low edge round the roof.
 - **Guess:** the walls of most later houses, floors of the wings.
 - **Three covered walkways** in a line from Medicinareberget to the hospital (`src/features/landmarks/per-dubbsgatan-walkway.js`), heights in the game, roof edges from the base map: over Medicinaregatan, -350,2564, roof at 66.3 m,
   under it the road at 57; over Per Dubbsgatan, -337,2620, roof at 54.2; over Blå stråket, -332,2685, roof at 54.7 m, 18 m over the square, on two pairs of thick round columns, 9 m to each side of the middle (their shadows in the photo of 2025).

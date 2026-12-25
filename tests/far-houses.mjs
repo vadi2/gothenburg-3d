@@ -7,12 +7,17 @@ import { createServer } from 'vite';
 globalThis.location = { search: '' }; // passages.js reads the address
 const { settleHeights } = await import('../src/buildings/classify.js');
 const { extruder } = await import('../src/buildings/extrude.js');
-const { HOUSES } = await import('../src/buildings/districts/eastern-estates.js');
+const HOUSES = (await Promise.all(['eastern-estates', 'kviberg'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // terrain.js, which it imports, asks for import.meta.env
 const { read: unpack, placeHouses } = await vite.ssrLoadModule('/src/features/outskirts.js');
 const { inflate } = await import('../src/core/unpack.js');
-const { flatToXZArray, pointInRing } = await import('../src/core/geo.js');
+const { distSqToSegment, flatToXZArray, pointInRing } = await import('../src/core/geo.js');
 const { DECK, ROWS, YARDS } = await import('../src/yards/far-yards-plan.js');
+const { turnedWings, wingsAt } = await import('../src/buildings/wings.js');
+const BRICK = (await Promise.all(['brick-estate', 'stabbetorget-south'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
+const { insetRing, orient } = await import('../src/buildings/shapes.js');
+const { lookSides } = await import('../src/buildings/attached.js');
+const farSouth = await import('../src/yards/far-yards-south.js');
 const { boxMiddle } = await import('../src/buildings/districts/settle.js');
 
 let bad = 0;
@@ -28,6 +33,30 @@ const twice = middles.filter((m) => city.some((c) => near(m, c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
 const odd = houses.filter((b) => !(b.h >= 18 && b.h < 420));
 check(!odd.length, `${houses.length} houses from 1.8 to 42 m high${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`);
+
+// A ridge that turns with a house runs over its middle: from one bend to the next both long walls stand as far from it as the look says, all but a few where the wall has a small step
+const wallAt = (ring, x, y, dx, dy) => Math.min(...ring.flatMap((px, i) => {
+  if (i % 2) return [];
+  const py = ring[i + 1], ex = ring[(i + 2) % ring.length] - px, ey = ring[(i + 3) % ring.length] - py, d = dx * ey - dy * ex, far = ((px - x) * ey - (py - y) * ex) / d, along = ((px - x) * dy - (py - y) * dx) / d;
+  return far > 0 && along >= 0 && along <= 1 ? [far] : [];
+}));
+const brick = BRICK.map(([x, z, look]) => ({ x, z, look, ring: orient(houses.find((b) => near(boxMiddle(b.r[0]), [x, z])).r[0], true) }));
+const bent = brick.filter(({ look }) => look.turn), slipped = bent.filter(({ ring, look }) => {
+  const points = look.turn.slice(0, -1), half = look.turn.at(-1), wings = turnedWings(look.turn, look.pitch);
+  return points.slice(1).some((p, i) => {
+    const q = points[i], d = Math.hypot(p[0] - q[0], p[1] - q[1]), ax = (p[0] - q[0]) / d, ay = (p[1] - q[1]) / d, off = [];
+    for (let s = i ? half : 1; s < d - (i < points.length - 2 ? half : 1); s++) for (const side of [-1, 1]) off.push(Math.abs(wallAt(ring, q[0] + ax * s, q[1] + ay * s, -ay * side, ax * side) - half));
+    // at a free end the roof reaches the gable all the way across, wingsAt() allows 0.7 m, and does not run far past it
+    const short = [i === 0 && [p, q, -ax, -ay], i === points.length - 2 && [q, p, ax, ay]].filter(Boolean).some(([from, end, ux, uy]) => {
+      const past = [-0.7, -0.35, 0, 0.35, 0.7].map((v) => wallAt(ring, end[0] - ux * 2 - uy * v * half, end[1] - uy * 2 + ux * v * half, ux, uy) - 2).filter(Number.isFinite); // none where a slanting or stepped gable ends before that
+      return past.length < 3 || !past.every((v) => v < 0.7) || Math.max(...past) < -1;
+    });
+    return short || off.filter((v) => v > 0.6).length > off.length / 5 || (!off.length && d > 5) || Math.abs(wingsAt(wings, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2) - half * look.pitch) > 0.05;
+  });
+});
+check(bent.length > 15 && !slipped.length, `the ridges of ${bent.length} bent houses run over their middle${slipped.map((h) => ` ${h.x},${h.z}`)}`);
+const bare = brick.filter(({ ring, look }) => !insetRing(ring, -0.45) || [look.balcony ?? []].flat().some((row) => !lookSides(ring, row).sides.length));
+check(!bare.length, `the ${brick.length} brick houses have eaves, and balconies on each side that should have them${bare.map((h) => ` ${h.x},${h.z}`)}`);
 
 settleHeights({ stats: {} }, houses);
 const wrong = HOUSES.filter((h) => h[4] && houses.find((b) => near(boxMiddle(b.r[0]), h))?.h !== h[3]);
@@ -54,10 +83,31 @@ check(boxes.length > 1000 && !left.length, `none of the ${boxes.length} boxes ro
 const { tiles, stacks } = extruder.build({ THREE, heightAt: () => 0 }, houses, new Map());
 check(tiles.length > 5 && tiles.every((t) => t.position.every(Number.isFinite)), `${tiles.length} pieces of walls and roofs, every corner somewhere`);
 check(stacks.length > 1000, 'balconies on the long houses');
-// The car parks between them, far-yards-plan.js: bays on their asphalt, none in a house or over another one
-const baysOf = (rows) => rows.flatMap(([x0, z0, x1, z1, n], row) => Array.from({ length: n }, (_, k) => ({ row, x: x0 + ((x1 - x0) * k) / (n - 1), z: z0 + ((z1 - z0) * k) / (n - 1) })));
-const inYard = YARDS.map(([ring]) => ring.flat()), middle = baysOf(ROWS), onDeck = baysOf(DECK.rows), deck = DECK.ring.flat();
-const off = middle.filter(({ x, z }) => !inYard.some((ring) => pointInRing(x, z, ring)) || inside(x, z)), over = middle.filter((a, i) => middle.some((b, j) => j > i && Math.hypot(a.x - b.x, a.z - b.z) < 2.2));
-check(middle.length > 600 && !off.length && !over.length, `${middle.length} bays on their car parks${[...off, ...over].map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
+// The car parks between them, far-yards-plan.js: bays on their asphalt, none reaching into a house or over another one
+const baysOf = (rows) => rows.flatMap(([x0, z0, x1, z1, n, turn], row) => Array.from({ length: n }, (_, k) => ({ row, x: x0 + ((x1 - x0) * k) / (n - 1), z: z0 + ((z1 - z0) * k) / (n - 1), ax: Math.cos((turn * Math.PI) / 180), az: -Math.sin((turn * Math.PI) / 180) })));
+const ENDS = [-2.3, 2.3]; // m from the middle of a bay
+const strays = (bays, yards, inHouse) => [
+  ...bays.filter(({ x, z, ax, az }) => !yards.some(([ring]) => pointInRing(x, z, ring.flat())) || [0, ...ENDS].some((d) => inHouse(x + ax * d, z + az * d))),
+  ...bays.filter((a, i) => bays.some((b, j) => j > i && Math.hypot(a.x - b.x, a.z - b.z) < 2.2)),
+].map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`);
+const middle = baysOf(ROWS), onDeck = baysOf(DECK.rows), deck = DECK.ring.flat(), off = strays(middle, YARDS, inside);
+check(middle.length > 600 && !off.length, `${middle.length} bays on their car parks${off}`);
+const tight = [...ROWS, ...farSouth.ROWS].filter(([x0, z0, x1, z1, n, turn]) => { const a = (turn * Math.PI) / 180, px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * Math.sin(a) + pz * Math.cos(a)); return wide < 1 ? Math.hypot(px, pz) < 5.4 : wide < 2; });
+check(!tight.length, `room for a car in every bay${tight.map((r) => ` ${r[0]},${r[1]}`)}`);
 check(onDeck.length > 100 && onDeck.every(({ x, z }) => [-2.7, 2.7].every((d) => pointInRing(x + d, z, deck))) && DECK.ring.every(([x, z]) => houses.some((b) => b.c === 'parking' && b.r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, b.r[0][i + 1] / 10 + z) < 0.2))), `${onDeck.length} bays on the hospital's deck from end to end, which has the outline of its house`);
+// Those at Högsbo hospital and south of it, far-yards-south.js, among the houses of buildings.json and the streets of outskirts.bin
+const southern = read('buildings').map((b) => b.r[0]).filter((r) => r[1] < -44000).map(flatToXZArray), bays = baysOf(farSouth.ROWS), lanes = [];
+const { way, widths, unit } = outskirts;
+for (let s = 0, first = 0; s < outskirts.streets; first += way.count[s++]) {
+  const kind = way.kind[s] & 15, at = (i) => [outskirts.x0 + way.x[first + i] * unit, outskirts.z0 + way.z[first + i] * unit];
+  if (kind < 10) for (let i = 1; i < way.count[s]; i++) lanes.push([...at(i - 1), ...at(i), widths[kind] / 2]); // from 10 on: paths, hedges and beds
+}
+const astray = strays(bays, farSouth.YARDS, (x, z) => southern.some((ring) => pointInRing(x, z, ring)));
+check(southern.length > 100 && bays.length > 700 && !astray.length, `${bays.length} bays on the car parks in the south${astray}`);
+const edges = farSouth.YARDS.flatMap((rings) => rings.flatMap((ring) => ring.map((p, i) => [...p, ...ring[(i + 1) % ring.length]])));
+const paved = (x, z) => farSouth.YARDS.some(([ring, ...holes]) => pointInRing(x, z, ring.flat()) && !holes.some((h) => pointInRing(x, z, h.flat()))) || edges.some((e) => distSqToSegment(x, z, ...e) < 0.3 ** 2);
+const over = bays.filter(({ x, z, ax, az }) => ENDS.some((d) => !paved(x + ax * d, z + az * d)));
+check(!over.length, `none of them more than 0.3 m over the edge of its asphalt${over.map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
+const inLane = bays.filter(({ x, z, ax, az }) => ENDS.some((d) => lanes.some(([x0, z0, x1, z1, half]) => distSqToSegment(x + ax * d, z + az * d, x0, z0, x1, z1) < (half - 0.5) ** 2)));
+check(lanes.length > 1000 && !inLane.length, `none of them more than half a metre in a street${inLane.map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`)}`);
 process.exit(bad ? 1 : 0);

@@ -16,6 +16,6 @@ Brunnsgatan; the city's report on culture round Linnéplatsen, pages 30 and 31, 
 **Assumed.** Which of the other slabs, behind Övre Husargatan and round the playground, have the bands, the walls of the nursery school, the height of the
 low link -633,1702 (the map only guesses it) and of the school. Which floors the white balconies start on.
 **Not built.** The white band, red entrances, passages on columns, dormers and terraces in the roofs, bays and green glass of the 1980s, the arches
-and the lantern of 1904, the vaults over the shops.
-**Not known.** Saronkyrkan, -485,1575: the aerial shows a brown pyramid roof; its walls are yellow-brown brick, seen since: [Annedal round Brunnsgatan's crossing](annedal-crossing.md).
-That page also shows, from the same thesis, which slabs have the bands: the ones north of the tracks (-420,1455, and thin ones on the end of -494,1416), not the two south of the tracks (-579,1599 and -543,1600); and the shops with their vaults.
+and the lantern of 1904.
+**Built since.** Saronkyrkan and the shops with their vaults, `src/features/landmarks/annedal-crossing.js`, after [Annedal round Brunnsgatan's crossing](annedal-crossing.md).
+That page also shows, from a thesis of 2011, which slabs have the bands: the ones north of the tracks (-420,1455, and thin ones on the end of -494,1416), not the two south of the tracks (-579,1599 and -543,1600).
