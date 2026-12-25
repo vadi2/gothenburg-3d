@@ -1,7 +1,7 @@
 """Real streets and paths just beyond the edge of the map, between the houses of beyond_edge.py (T16).
 
 Usage: python3 -I pipeline/beyond_edge_streets.py [RAW_DIR] [DATA_DIR] [STRIP ...]   (defaults: data-raw public/data, and every strip)
-Run after build_city.py and beyond_edge.py. Running it again changes nothing: it replaces what it added before. With names of STRIPS in beyond_edge.py
+Run after build_city.py and beyond_edge.py. Running it again for the same strips changes nothing: it replaces what it added before (where two strips meet, the later one joins the earlier). With names of STRIPS in beyond_edge.py
 it does only those, marks their streets "new" (see pack.py), and leaves those of the others as they are. Needs what extract_layout.py needs, and
 fetches the ways of OpenStreetMap and the city's survey of kerbs for each strip into RAW_DIR/streets-<strip>.
 
@@ -27,6 +27,7 @@ from measure_heights import SITE, Remote
 LACKAREBACK = (3380, -4782, 4640, -4141)  # its houses are in lackareback.json
 STRIPS = {name: box(*area).difference(CLIP) for name, area in [*((n, a) for n, (a, _) in beyond_edge.STRIPS.items()), ("lackareback", LACKAREBACK)]}
 GONE = Polygon([(4118, -4612), (4170, -4612), (4205, -4665), (4205, -4705), (4180, -4705), (4118, -4660)])  # Larssons Berg: lanes of six demolished houses, a field on the photo of 2021
+REBUILT = box(-730, 2538, -450, 2713)   # Lillhagsvägen and its paths by the railway: a building site, which future_roads.py sees only with the city's half of it
 AROUND = 100                           # m
 NOT = {"motorway", "trunk"}
 JOIN = 60                              # dm: so far apart may two halves of a street end on the line, after both were moved
@@ -88,6 +89,8 @@ def streets(strip, raws, houses):
     highways = unary_union([g for r, g in raws if r.get("class") in NOT and g.intersects(strip)])
     for r, g0 in raws:
         if r["id"] in future or r["subtype"] != "road" or r.get("class") in NOT or not g0.intersects(strip):
+            continue
+        if g0.intersects(REBUILT) and any("is_under_construction" in values for values, _ in future_roads.flags(r)):
             continue
         for g, tunnel, flags, level, (no, ow) in stretches(r, g0, houses):
             for ln in lines(g.intersection(strip)):
@@ -175,6 +178,7 @@ def main(raw, data, only):
         street_middles.fix(new, layout[1], solid)
         street_widths.fix(new, *layout, solid)
         alone = join(new, city + added, strip, before)
+        new = [s for s in new if line_of(s).length > 0]  # join() may bring both ends of a very short piece to the same place
         mark_ends(new, city + added + over, strip)
         no_pavements.fix(new, layout[0])
         print(f"{name}: {len(new)} streets and paths, {sum(s['c'] in road_ends.CARS for s in new)} of them for cars, "

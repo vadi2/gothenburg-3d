@@ -23,4 +23,4 @@ Houses: `pipeline/lackareback.json` (put in by `pipeline/krokslatt_sheds.py`), l
 ## Left as they were
 The plant in the woods at (3615, 4324) and what belongs to it. Most houses south of z 4750 and all beyond x 4640: the photo ends there. The cubes of Stensjöberg
 and a small block go on to z 4782 like their neighbours. Of the long school at (4119, 4753) it shows only the northern third; the rest of its outline is the map's, and its flat roof a guess.
-**Streets** here are still the plain ones of `outskirts.js`: they are Team A's.
+**Streets**, car parks and bays are the map's since 25 December (`pipeline/beyond_edge_streets.py`), without the lanes to the six houses that are gone.

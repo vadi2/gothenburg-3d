@@ -263,10 +263,10 @@ function onStreet(ctx, x, z, more) {
   return near(9, 2.2, (s) => s.width >= 4.5) || near(4, more, (s) => s.width < 4.5);
 }
 
-/** Is a line none of the real streets, for most of its way through REAL? */
+/** Is a line none of the real streets, for half its way through REAL or more? */
 function noStreet(ctx, line) {
   const here = line.filter((p) => inReal(...p));
-  return here.filter(([x, z]) => ctx.nearestRoad(x, z, 2)).length < here.length / 2;
+  return here.length > 0 && here.filter(([x, z]) => ctx.nearestRoad(x, z, 2)).length <= here.length / 2; // at its end it meets a real street
 }
 
 /** Do cars stand here, on both sides of a lane of one of the car parks between those streets? */

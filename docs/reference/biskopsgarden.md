@@ -25,7 +25,7 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 
 ## Streets, car parks and the square (T16, 25 December)
 
-- 1,954 streets and paths with the widths, pavements and crossings of Overture Maps, OpenStreetMap and the city's survey of kerbs (`pipeline/beyond_edge_streets.py`), instead of the bare ribbons of `outskirts.js`.
+- 1,952 streets and paths with the widths, pavements and crossings of Overture Maps, OpenStreetMap and the city's survey of kerbs (`pipeline/beyond_edge_streets.py`), instead of the bare ribbons of `outskirts.js`.
 - 56 car parks, and 1,197 bays away from the aisles, as the map has them (`pipeline/beyond_edge_car_parks.py`); those along the aisles the game works out itself. 377 of them lie on the five parking decks and are not seen. Trees that the map has between the bays, within 8 m of the lane, are left out: cars stand there in the game.
 - Vårväderstorget (-4445,-580): reddish slabs with a pale grid from wall to wall between the shops (`pipeline/varvaderstorget.py`; the game has its usual setts and slabs there), asphalt with bays on both sides.
 - Still grass: yards and forecourts that are on no map, playgrounds and pitches. The square's benches, beds and round seats are missing.
