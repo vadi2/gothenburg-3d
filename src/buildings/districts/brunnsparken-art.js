@@ -1,4 +1,5 @@
-// Two pieces of wall that say where one is: the dark clock tower on the tiled block at Brunnsparken, and the black round corner where Drottninggatan meets Östra Larmgatan.
+// Pieces of wall that say where one is: the dark clock tower on the tiled block at Brunnsparken, the black round corner where Drottninggatan meets Östra Larmgatan,
+// and the glass house on Kvarnberget (its storeys off a photo from the river, its roof off the aerial photo: docs/reference/river-front.md).
 // Read off photos 3 (p. 35) and 3b (p. 29) of [sydostra-city-report], the places off the city's base map and aerial photo of 2025: docs/reference/stora-nygatan-ostra-hamngatan.md.
 const DARK = '#312d2b', LIT = '#c9ccca';
 const FRONT = 2.3, BACK = -1.1; // m before the wall, and over the roof behind it
@@ -38,5 +39,27 @@ export const BRUNNSPARKEN = {
       paint(wall); flat(0, L, y, y0, 0.03); if (!y1) break;
       pane(0, L, y0, y1, 0.02); paint(bar); for (const u of [0.05, L / 2]) flat(u - 0.05, u + 0.05, y0, y1, 0.03); y = y1;
     }
+  },
+  /** A wall of the glass house on Kvarnberget: a dark low storey, two of glass with pale upright bars between thin white slabs that reach `out` metres before it. */
+  slabglass({ paint, flat, pane, box }, { out = 0.3 }, { L, eaves }) {
+    const n = Math.max(2, Math.round(L / 1.45)), bands = [[2.6, 3], [5.75, 6.05], [eaves - 0.45, eaves + 0.05]];
+    paint('#26292b'); flat(0, L, -0.1, 2.6, 0.03);
+    for (const [y0, y1] of [[3, 5.75], [6.05, eaves - 0.45]]) {
+      pane(0, L, y0, y1, 0.03);
+      for (let i = 0; i <= n; i++) { const u = Math.min(L - 0.05, Math.max(0.05, (L * i) / n)), w = (i * 7 + (y0 > 4 ? 3 : 0)) % 5 ? 0.05 : 0.17; paint(w > 0.1 ? '#aeb6b6' : '#8b9597'); flat(Math.max(0, u - w), Math.min(L, u + w), y0, y1, 0.06); }
+    }
+    paint('#d5d6d2'); for (const [y0, y1] of bands) box(0, L, y0, y1, out);
+  },
+  /** A long glass roof with a ridge, on the roof behind a wall: from `a` to `b` along the wall, `o0` to `o1` metres in from it, its foot at `y`. */
+  ridgeglass({ t, at, ux, uy, nx, ny, paint }, { a, b, o0, o1, y, rise }) {
+    const mid = (o0 + o1) / 2, half = mid - o0, k = Math.hypot(half, rise), m = Math.round((b - a) / 1.3);
+    for (const s of [1, -1]) {
+      const foot = -(s > 0 ? o0 : o1), side = (u0, u1, up) => { const p = [[u0, y, foot], [u1, y, foot], [u1, y + rise, -mid], [u0, y + rise, -mid]]; for (const [u, h, o] of s > 0 ? p : p.reverse()) at(u, h + up, o); t.quad(); };
+      t.setNormal((nx * s * rise) / k, half / k, (-ny * s * rise) / k);
+      paint('#5d7f9e'); side(a, b, 0);
+      paint('#c3cbd0'); for (let i = 0; i <= m; i++) { const u = a + ((b - a - 0.1) * i) / m; side(u, u + 0.1, 0.03); }
+    }
+    paint('#7f8a90');
+    for (const [u, s] of [[a, -1], [b, 1]]) { t.setNormal(ux * s, 0, -uy * s); const p = [[-o0, y], [-o1, y], [-mid, y + rise], [-mid, y + rise]]; for (const [o, h] of s > 0 ? p : [p[1], p[0], p[2], p[3]]) at(u, h, o); t.quad(); }
   },
 };

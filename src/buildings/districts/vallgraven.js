@@ -6,6 +6,7 @@ import { settlePostwar } from '../postwar.js';
 // Windows that several walls share, see grid() in wall-art.js.
 const ARKADEN = { kind: 'grid', wall: '#b8ad92', every: 2.7, w: 1.15, h: 1.95, frame: '#3d3a37' };
 
+const LARM = (to, only) => ({ kind: 'grid', to, only, wall: '#858d99', every: 2.75, w: 1, h: 1.9, frame: '#c9ced3', bars: 2 }); // blue-grey plaster on Östra Larmgatan
 const EAST = [0.96, 0.28], SLATE = '#5d5a55', shops = (more) => ({ style: MODERN, walls: ['#4a4643'], seed: 220, ...more });
 
 // Seeds for STONE: 110 plain with red-brown casements, 85 the same with mouldings over the windows, 76 wine red.
@@ -48,6 +49,15 @@ export const LOOKS = {
   // Kompassen, early 1970s: panels of beige concrete, windows in pairs, dark shops below.
   kompassen: { style: MODERN, walls: ['#3f3a35'], seed: 220, hall: 3, roof: 'flat', cap: '#8f8577', board: 0.7, art: [{ kind: 'grid', wall: '#b5ab9c', every: 4.2, pair: 1.7, w: 1.3, h: 1.9, frame: '#4b4038', joints: '#8f8475' }] },
   // The car park in its new coat of 2014: large framed windows in two greys to the north, upright lamellas to the south.
+  // The glass house on Kvarnberget: two glazed floors over a dark one, terraces on the roof round a top floor that stands back, a long glass roof on that.
+  // Height off the base map (roof edge 8 m over the school's yard); the top floor's height and the walls to the yard are guesses.
+  kvarnGlass: { style: MODERN, walls: ['#55585a'], blind: 1, gable: '#55585a', plain: 1, shut: 1, roof: 'flat', cap: '#d5d6d2', board: 0.2, noPlant: 1,
+    tower: [[-216.4, 154.1, -239, 118.5, -222, 107.7, -199.4, 143.4], [-277.3, 125.7, -255.2, 111.3, -250.6, 118.5, -272.7, 132.9]].map((ring) => ({ ring, h: 12.4, wall: '#34383a', style: MODERN, cap: '#5b6366', deck: '#69747a', noPlant: 1 })),
+    art: [{ kind: 'slabglass', to: [0.845, -0.535], out: 1.5 }, { kind: 'slabglass', to: [-0.535, -0.845], out: 1 }, { kind: 'slabglass', to: [-0.845, 0.535] }, { kind: 'slabglass', to: [0.535, 0.845] },
+      { kind: 'ridgeglass', to: [-0.845, 0.535], min: 40, a: 16.4, b: 49.3, o0: 8.9, o1: 14.9, y: 11.75, rise: 1.5 }] },
+  // East side of Östra Larmgatan: blue-grey plaster, windows in pale frames, a grey roof with small gabled dormers; the hotel on the corner is a floor higher and round.
+  larmHotel: { style: STONE, walls: ['#8b949f'], seed: 85, hall: 4, dormers: 1, towers: [[320.9, -90, 3.4, 'shell', 0.4, 1, '#687078']], art: [LARM([-0.93, 0.36], [1, 4]), LARM([-0.28, 0.96], [1, 4])] },
+  larmLong: { style: STONE, walls: ['#828a96'], seed: 85, hall: 3, dormers: 1, art: [LARM([-0.93, 0.36], [1, 3]), LARM([-0.39, -0.92], [1, 3])] },
   carPark: { style: MODERN, walls: ['#4c5155'], seed: 220, hall: 4, roof: 'flat', cap: '#c9cccb', deck: ['#c4c6c3'], board: 0.6, art: [
     { kind: 'grid', to: [-0.27, 0.96], wall: '#55585c', wall2: '#b4b7ba', sheet: 1, split: 0.62, every: 4.6, w: 3.5, h: 2.15, frame: '#24272a', bars: 3 }, { kind: 'lamellas', to: [0.27, -0.96], hex: '#cfd1cf' },
     { kind: 'grid', to: [-0.96, -0.28], wall: '#b4b7ba', sheet: 1, every: 4.6, w: 3.5, h: 2.15, frame: '#24272a', bars: 3 }, { kind: 'lamellas', to: [0.93, -0.36], hex: '#cfd1cf' },
@@ -79,6 +89,7 @@ const HOUSES = [
   [43, -376, 'squareYellow'], [46, -361, 'squareYellowBack'],
   [215, -205, 'kompassen', 13.1, 2], [250, -190, 'kompassen', 13.1, 2], [255, -135, 'carPark', 12.5, 2],
   [80, -163, 'ochreCorner', 11.8, 2], [88, -174, 'pinkWhite', 13.2, 2], [90, -198, 'greenMansard', 11.5, 2],
+  [-225, 130, 'kvarnGlass', 9.2, 2], [322, -95, 'larmHotel', 15, 2], [313, -112, 'larmLong', 11.8, 2],
   [100, -223, 'slateCorner', 8.2, 2], [100, -237, 'scala', 12.4, 2], [105, -255, 'creamCorner', 10.4, 2], [112, -280, 'whiteAttic', 14.2, 2],
 ];
 
