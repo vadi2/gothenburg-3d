@@ -1,7 +1,8 @@
 // The car park between Navet and the hotel at Lindholmen's dock: open floors behind weathered boards, a slit all round at every floor,
 // a planted roof that falls to the east, and a lower corner under a roof of its own towards the square.
 // Outline and heights from the city's base map; the south side and the roof read off the aerial photo of 2025, which shows no other wall: the other three are drawn like it,
-// and the way in (where the lane from the west reaches the house) and the glass of the low corner are guesses.
+// and the glass of the low corner is a guess.
+// The cars drive in from the east, where the map's two lanes end at the house; its cycleway from the south runs 12 m into the house, so there is a room for bikes there.
 import { paint } from '../../core/landmark-kit.js';
 import { along, DOWN, field, ledge, range, UP } from './boards.js';
 import { edges, UNLIT } from './facade.js';
@@ -13,36 +14,42 @@ const E = -1617, N = 85, STOREY = 2.9, SLIT = 0.8, IN = 0.35;
 const at = ([e, n]) => [e - E, N - n];
 const MAIN = [[-1617.3, 40.8], [-1581.3, 56.5], [-1616.9, 138.5], [-1645.7, 107.5]].map(at), TOPS = [14.1, 12.4, 12.5, 14.1];
 const LOW = [[-1635, 82.4], [-1645.7, 107.5], [-1653, 99.6]].map(at), LOW_TOPS = [4.9, 4.9, 3.6];
+// Openings per wall: [from, to] in metres along it, `deep` for the bikes' room, `braced` for the bay of white crosses.
+const BIKES = [34.6, 37.6, 12.4], OPEN = [[[16.9, 21.2, 'braced'], [...BIKES.slice(0, 2), 'deep']], [[27.4, 33.4], [51.6, 57.6]], [], []], CEILING = 2.9;
+/** A point on the south wall, metres along it and into the house. */
+const south = (t, d) => { const [a, b] = MAIN, l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return [a[0] + u[0] * t + u[1] * d, a[1] + u[1] * t - u[0] * d]; };
+const ROOM = [south(BIKES[0], 0), south(BIKES[0], BIKES[2]), south(BIKES[1], BIKES[2]), south(BIKES[1], 0)];
 const mix = (a, b, t) => a.map((c, i) => c + (b[i] - c) * t);
 
 export default [
-  { name: "Lindholmen's car park", at: [-1620.7, -77.9], origin: [E, -N], heading: 0, door: [-14, 24], gates: false, solids: [MAIN, LOW], fine: true, build },
+  { name: "Lindholmen's car park", at: [-1620.7, -77.9], origin: [E, -N], heading: 0, door: [-14, 24], open: true, unplanted: true, roofs: [{ ring: ROOM, under: CEILING, top: 13 }], solids: [[MAIN[0], ...ROOM, ...MAIN.slice(1)], LOW], fine: true, build },
 ];
 
 function build(p, f) {
   const inner = p.grow(MAIN, -IN), walls = edges(MAIN);
   walls.forEach((e, i) => {
     const P = along(e), top = (t) => TOPS[i] + ((TOPS[(i + 1) % 4] - TOPS[i]) * t) / e.len;
-    // On the south side one bay is left open and braced in white; on the west side the lane runs in under the first floor.
-    const gaps = i === 0 ? [[e.len * 0.43, e.len * 0.54, 0, 20]] : i === 3 ? [[e.len - 19, e.len - 12.5, 0, 2.9]] : [];
+    const gaps = OPEN[i].map(([a, b, kind]) => [a, b, kind === 'braced' ? 20 : CEILING]);
     for (const [k, y0] of range(5).map((n) => [n, n ? n * STOREY - STOREY + 2 : 0.3])) {
       const y1 = (t) => (k === 4 ? top(t) - 1 : y0 + STOREY - SLIT - (k ? 0 : 1.2));
-      let runs = [[0, e.len]];
-      for (const [a, b, low, high] of gaps) if (y0 < high && y1(0) > low) runs = runs.flatMap(([s, t]) => [[s, a], [b, t]]);
-      for (const [s, t] of runs) screen(f, P, s, t, y0, y1, i + k, [s ? null : inner[i], t < e.len ? null : inner[(i + 1) % 4]]);
+      for (const [s, t] of between(e.len, gaps.filter((g) => y0 < g[2]))) screen(f, P, s, t, y0, y1, i + k, [s ? null : inner[i], t < e.len ? null : inner[(i + 1) % 4]]);
     }
-    for (const [a, b, , high] of gaps) if (high > 14) brace(f, P, a, b, top); else {
+    for (const [a, b, high] of gaps) if (high > 14) brace(f, P, a, b, top); else {
       ledge(f, P, FRAME, a - 0.25, a + 0.03, 0, 2, 0.08, -IN); ledge(f, P, FRAME, b - 0.03, b + 0.25, 0, 2, 0.08, -IN);
     }
     const n = Math.round(e.len / 7.6);
     for (let j = 1; j < n; j++) {
       const t = (e.len * j) / n, open = gaps.find(([a, b]) => t > a - 0.3 && t < b + 0.3);
-      if (!open || open[3] < 14) ledge(f, P, FLOOR, t - 0.15, t + 0.15, open ? 2 : 0, top(t) - 0.3, -0.12, -IN);
+      if (!open || open[2] < 14) ledge(f, P, FLOOR, t - 0.15, t + 0.15, open ? 4.9 : 0, top(t) - 0.3, -0.12, -IN);
     }
-    const a = inner[i], b = inner[(i + 1) % 4];
-    f.quad(DEEP, [a[0], -0.3, a[1]], [b[0], -0.3, b[1]], [b[0], top(e.len) - 0.2, b[1]], [a[0], top(0) - 0.2, a[1]], P.n);
+    // The dark behind it all, with a hole where the bikes ride in, and a plinth that stops at the ways in.
+    const a = inner[i], b = inner[(i + 1) % 4], from = (y) => [a[0], y, a[1]], to = (y) => [b[0], y, b[1]];
+    const wall = (s, t, y0, y1) => f.quad(DEEP, s(y0), t(y0), t(y1), s(y1), P.n), hole = i ? null : BIKES.slice(0, 2).map((t) => (y) => P(t, y, -IN));
+    if (hole) { wall(from, hole[0], -0.3, CEILING); wall(hole[1], to, -0.3, CEILING); }
+    f.quad(DEEP, from(hole ? CEILING : -0.3), to(hole ? CEILING : -0.3), to(top(e.len) - 0.2), from(top(0) - 0.2), P.n);
+    for (const [s, t] of between(e.len, gaps.filter((g) => g[2] < 14))) field(f, P, FOOT, s, t, -0.4, 0.3, 0.04);
   });
-  f.band(inner, -0.4, 0.3, IN + 0.04, FOOT);
+  bikes(p, f);
   roof(p, f, MAIN, TOPS, 0.45, 9);
 
   // The low corner: glass between posts under boards, planted on top. Its long side against the house stays out of sight.
@@ -61,6 +68,9 @@ function build(p, f) {
   for (const [e, n, y] of [[-1618.2, 134.6, 12.6], [-1634.2, 118.3, 13.3], [-1599.6, 87.4, 13]]) box(f, ...at([e, n]), 0.65, y - 0.4, y + 0.35, EDGE, 0.4);
 }
 
+/** What the gaps, in order, leave of a wall, as [from, to]. */
+const between = (len, gaps) => [...gaps, [len]].map(([a], i) => [i ? gaps[i - 1][1] : 0, a]);
+
 /** Boards from s to t along the wall, up to a height that may change along it, with the seams between them. `mitre`: the inner corners where it reaches the end of the wall. */
 function screen(f, P, s, t, y0, y1, seed, mitre) {
   const n = Math.max(1, Math.round((t - s) / 2.4));
@@ -74,6 +84,13 @@ function screen(f, P, s, t, y0, y1, seed, mitre) {
   for (const [q, sign, c] of [[s, -1, mitre[0]], [t, 1, mitre[1]]]) if (!c) f.quad(BOARDS[1], P(q, y0), P(q, y0, -IN), P(q, y1(q), -IN), P(q, y1(q)), P.u.map((c) => c * sign));
   const low = Math.min(y1(s), y1(t));
   for (let y = y0 + 0.24; y < low - 0.1; y += 0.24) field(f.fine, P, GAP, s, t, y - 0.014, y + 0.014, 0.004);
+}
+
+/** The room behind the opening in the south, for bikes: walls and ceiling of bare concrete, the ground of the street running in. */
+function bikes(p, f) {
+  const [a, b, c, d] = ROOM.map(([x, z], i) => (i % 3 ? [x, z] : south(BIKES[i ? 1 : 0], IN)));
+  for (const [s, t, q] of [[a, b, d], [b, c, a], [c, d, b]]) f.quad(FLOOR, [s[0], -0.4, s[1]], [t[0], -0.4, t[1]], [t[0], CEILING, t[1]], [s[0], CEILING, s[1]], [q[0] - s[0], 0, q[1] - s[1]]);
+  f.quad(FLOOR, ...[a, b, c, d].map(([x, z]) => [x, CEILING, z]), DOWN);
 }
 
 /** The open bay: a white cross at every floor between white posts. */

@@ -5,7 +5,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { along, DOWN, field, ledge, range, UP } from './boards.js';
 import { edges } from './facade.js';
 
-const SHINGLE = paint('#a2a19f', 0), GAP = paint('#8a8987', 0), SEAMED = paint('#98a6b1', 0), SEAM = paint('#c6ced3', 0), EDGE = paint('#dfe3e2', 0), DOOR = paint('#8f8d8a', 0), JOINT = paint('#54534e', 0), HATCH = paint('#22282b', 0), SCREEN = paint('#b3b7b8', 0), FOOT = paint('#8b8b87', 'step');
+const SHINGLE = paint('#a2a19f', 0), GAP = paint('#8a8987', 0), SEAMED = paint('#98a6b1', 0), SEAM = paint('#c6ced3', 0), EDGE = paint('#dfe3e2', 0), DOOR = paint('#8f8d8a', 0), JOINT = paint('#54534e', 0), HATCH = paint('#22282b', 0), SCREEN = paint('#b3b7b8', 0), FOOT = paint('#8b8b86', 'step');
 const E = -609, N = 1086, PITCH = 0.7, OVER = 0.2, LIFT = 0.1;
 // Cross sections from south to north: west wall, east wall (metres east and north of the square), height of the eaves.
 const SOUTH = [[[-616.7, 1063], [-611.5, 1063.9], 2.5], [[-619.9, 1074.1], [-612, 1074.3], 3.1], [[-618.4, 1080.8], [-611.4, 1077.1], 3.1], [[-613.8, 1085.7], [-608.7, 1082], 2.9]];
@@ -14,11 +14,13 @@ const local = ([e, n]) => [e - E, N - n];
 const mix = (a, b, t) => a.map((c, i) => c + (b[i] - c) * t);
 const away = (a, b, d) => { const l = Math.hypot(a[0] - b[0], a[1] - b[1]); return [a[0] + ((a[0] - b[0]) * d) / l, a[1] + ((a[1] - b[1]) * d) / l]; };
 const ringOf = (house) => [...house.map((s) => local(s[1])), ...house.map((s) => local(s[0])).reverse()];
-const SHOWERS = [[-602.6, 1105.9, 1.6], [-616.2, 1084.4, 1.7]].map(([e, n, r]) => [...local([e, n]), r]);
+/** Middle, radius and the way (a tenth of a turn each) to the opening of the round screens. */
+const SHOWERS = [[-602.6, 1105.9, 1.6, 0], [-616.2, 1084.4, 1.7, 6]].map(([e, n, r, gate]) => [...local([e, n]), r, gate]);
+const round = ([x, z, r], i) => [x + r * Math.cos((i * Math.PI) / 10), z + r * Math.sin((i * Math.PI) / 10)];
 
 export default [
   { name: 'Frihamnen, park houses', at: [-615.1, -1078.6], also: [[-606.1, -1101.9]], gone: [[-606.6, -1084.3]], origin: [E, -N], heading: 0, door: [0, 2], gates: false,
-    solids: [ringOf(SOUTH), ringOf(NORTH), ...SHOWERS.map(([x, z, r]) => range(10).map((i) => [x + r * Math.cos((i * Math.PI) / 5), z + r * Math.sin((i * Math.PI) / 5)]))], fine: true, build },
+    solids: [ringOf(SOUTH), ringOf(NORTH), ...SHOWERS.map((s) => range(10).map((i) => round(s, i * 2)))], fine: true, build },
 ];
 
 function build(p, f) {
@@ -26,7 +28,7 @@ function build(p, f) {
   house(f, NORTH, {});
   box(f, ...local([-607.8, 1093.3]), 0.5, 3.7, 5.1, EDGE);
   box(f, ...local([-609.2, 1095]), 0.25, 3.7, 4.9, JOINT);
-  for (const [x, z, r] of SHOWERS) shower(f, x, z, r);
+  for (const s of SHOWERS) shower(f, s);
 }
 
 function house(f, sections, { hatch }) {
@@ -59,7 +61,8 @@ function house(f, sections, { hatch }) {
     }
     f.drain(e, e.len / 2, 0, l[2][1] + 0.1, { hex: EDGE, out: 0.06 });
   }
-  for (const e of sides) if (e.len > 6.5) for (const t of e.len > 10 ? [0.3, 0.62] : [0.5]) door(f, along(e), e.len * t);
+  const screened = (e) => SHOWERS.some(([x, z]) => Math.hypot((e.a[0] + e.b[0]) / 2 - x, (e.a[1] + e.b[1]) / 2 - z) < 2.5); // no door behind a shower
+  for (const e of sides) if (e.len > 6.5 && !screened(e)) for (const t of e.len > 10 ? [0.3, 0.62] : [0.5]) door(f, along(e), e.len * t);
   roof(f, lines);
 }
 
@@ -128,9 +131,14 @@ function box(f, x, z, r, y0, y1, hex) {
   f.walls(ring, y0, y1, hex); f.quad(hex, ...ring.map(([a, b]) => [a, y1, b]), UP);
 }
 
-/** A round screen of grey sheet round the open-air showers. */
-function shower(f, x, z, r) {
-  const ring = (q) => range(20).map((i) => [x + q * Math.cos((i * Math.PI) / 10), z + q * Math.sin((i * Math.PI) / 10)]), out = ring(r), inn = ring(r - 0.08);
-  f.walls(out, 0.12, 2.1, SCREEN); f.walls(inn, 0.12, 2.1, SCREEN, true);
-  out.forEach((a, i) => { const j = (i + 1) % 20; f.quad(EDGE, [a[0], 2.1, a[1]], [out[j][0], 2.1, out[j][1]], [inn[j][0], 2.1, inn[j][1]], [inn[i][0], 2.1, inn[i][1]], UP); });
+/** A round screen of grey sheet round the open-air showers, open on one side. */
+function shower(f, [x, z, r, gate]) {
+  const at = (q, i, y) => { const [a, b] = round([x, z, q], i); return [a, y, b]; }, inn = r - 0.08, first = gate * 2 + 1, last = first + 18;
+  for (let i = first; i < last; i++) {
+    const [c, , s] = at(1, i + 0.5, 0), out = [c - x, 0, s - z];
+    f.quad(SCREEN, at(r, i, 0.12), at(r, i + 1, 0.12), at(r, i + 1, 2.1), at(r, i, 2.1), out);
+    f.quad(SCREEN, at(inn, i, 0.12), at(inn, i + 1, 0.12), at(inn, i + 1, 2.1), at(inn, i, 2.1), out.map((v) => -v));
+    f.quad(EDGE, at(r, i, 2.1), at(r, i + 1, 2.1), at(inn, i + 1, 2.1), at(inn, i, 2.1), UP);
+  }
+  for (const [i, way] of [[first, -1], [last, 1]]) { const [c, , s] = at(1, i, 0); f.quad(EDGE, at(r, i, 0.12), at(inn, i, 0.12), at(inn, i, 2.1), at(r, i, 2.1), [-(s - z) * way, 0, (c - x) * way]); }
 }

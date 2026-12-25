@@ -15,7 +15,7 @@ export default {
     const { site } = await createSites(ctx, 'lindholmen-tunnel-door');
     const cos = Math.cos(ROT), sin = Math.sin(ROT), world = (x, z) => [AT[0] + x * cos + z * sin, AT[1] - x * sin + z * cos];
     const foot = ctx.heightAt(...AT), ground = (x, z) => ctx.heightAt(...world(x, z)) - foot;
-    site('lindholmen-tunnel-door', ...AT, ROT, [...AT], (p) => { const f = facade(p); rock(f, ground); door(p, f); net(f, ground); f.done(); });
+    site('lindholmen-tunnel-door', ...AT, ROT, [...AT], (p) => { const f = facade(p); rock(f, ground); door(p, f); net(f, (x, z) => ground(x, z) - (ctx.sunkAt?.(...world(x, z)) ?? 0)); f.done(); });
     ctx.addCollider(Float64Array.from([[-LONG + 1, 0.2], [LONG - 1, 0.2], [LONG - 1, -3], [-LONG + 1, -3]].flatMap((q) => world(...q))), 'landmark');
   },
 };
@@ -63,18 +63,18 @@ function door(p, f) {
   p.limb([2.75, -0.2, 0.22], [2.75, 2.5, 0.22], 0.08, 0.08, PIPE, 8); p.limb([2.75, 2.5, 0.22], [2.75, 2.75, -0.6], 0.08, 0.08, PIPE, 8);
 }
 
-/** Netting laid over the rock from its foot up to the wall, held by the ground's own shape: strands both ways aslant. */
+/** Netting laid over the rock up to the wall, from where the ground begins to rise: strands both ways aslant. */
 function net(f, ground) {
-  const from = -21, to = -LONG - 0.5, low = 0, high = -2.6, step = 0.4, half = 0.011;
-  const at = (x, z) => [x, ground(x, z) + 0.1, z];
-  const strand = (x0, z0, x1, z1) => {
-    const a = at(x0, z0), b = at(x1, z1), level = z0 === z1, out = (q, s) => (level ? [q[0], q[1] + s * half, q[2] - s * half] : [q[0] + s * half, q[1], q[2]]);
+  const from = -21, to = -LONG - 0.5, step = 0.4, half = 0.011, rows = 12;
+  // The lower edge (v = 0) lies where the rock starts to rise, further from the street towards the south; the upper one (v = 1) on the slope.
+  const at = (x, v) => { const south = to - x, z = -0.3 - 0.11 * south - v * (2.3 - 0.06 * south); return [x, ground(x, z) + 0.1, z]; };
+  const strand = (x0, v0, x1, v1) => {
+    const a = at(x0, v0), b = at(x1, v1), level = v0 === v1, out = (q, s) => (level ? [q[0], q[1] + s * half, q[2] - s * half] : [q[0] + s * half, q[1], q[2]]);
     f.quad(WIRE, out(a, -1), out(a, 1), out(b, 1), out(b, -1), [0, 1, 1]);
   };
-  const rows = Math.round((low - high) / (step / 2)), dz = (high - low) / rows;
   for (let i = 0; from + i * step < to; i++) for (let j = 0; j < rows; j++) for (const s of [-1, 1]) {
     const x = from + (i + ((j % 2 === 0) === (s > 0) ? 0 : 0.5)) * step; // zigzags that meet: a net of diamonds
-    strand(x, low + j * dz, x + (s * step) / 2, low + (j + 1) * dz);
+    strand(x, j / rows, x + (s * step) / 2, (j + 1) / rows);
   }
-  for (const z of [low, high]) for (let x = from; x < to; x += 1) for (const o of [0, 0.03]) strand(x, z + o, Math.min(x + 1, to), z + o);
+  for (const v of [0, 1]) for (let x = from; x < to; x += 1) for (const o of [0, 0.012]) strand(x, v + o, Math.min(x + 1, to), v + o);
 }
