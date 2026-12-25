@@ -10,8 +10,9 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... hagen-west.json   (Hagen's villas west of x -4500, docs/reference/hagen.md)
        ... kalltorp-sheds.json, kalltorp-canopies.json   (docs/reference/kalltorp.md)
        ... toltorp-west.json, toltorp-east.json   (the halves of Toltorp, docs/reference/toltorp.md)
-        ... toltorp-edge.json   (Toltorp beyond the southern edge, the same document)
+       ... toltorp-edge.json, toltorp-south-edge.json   (Toltorp beyond the southern edge, west and east of x 1000, the same document)
        ... slatta-damm-sheds.json   (docs/reference/slatta-damm.md)
+       ... molndal-edge-sheds.json   (between Krokslätt and the motorway's far side, docs/reference/molndal-edge.md)
        ... lackareback.json   (beyond the map's corner in Mölndal, docs/reference/lackareback.md)
 
 A list has one house a line: r: outline in dm, x east and y north; h: height in dm; c: class; k: roof colour, if it could be read; e: 1 if the height is measured;
