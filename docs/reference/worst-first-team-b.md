@@ -21,7 +21,7 @@ Numbers such as 53-2 stay with their row.
 
 **Whose row it is.** Since 25 December the ground is split among 24 sessions, and a row belongs to the session whose ground it lies on. Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
 - **T51:** 51-11 to 51-20 · **T59:** 51-2, 51-10, 59-2 to 59-8
-- **T52:** 52-1, 52-5, 52-7, 52-8, 52-10, 52-14, 52-18 to 52-25 · **T60:** 52-3, 52-4, 52-9, 52-11, 52-12, 52-15, 52-16, 60-1 to 60-3 · **T61:** 52-13, 61-1 to 61-3, 61-5 to 61-15
+- **T52:** 52-1, 52-5, 52-7, 52-8, 52-10, 52-14, 52-18 to 52-25 · **T60:** 52-3, 52-4, 52-9, 52-11, 52-12, 52-15, 52-16, 60-1 to 60-3 · **T61:** 52-13, 61-1 to 61-3, 61-5 to 61-13
 - **T53:** 53-23 to 53-32 · **T65:** 53-11, 65-1, 65-2, 65-5 to 65-8, 65-10, 65-11 · **T62:** 62-1 to 62-3, 62-5, 62-6, 53-20 · **T63:** 63-1, 63-2, 63-4 to 63-12
 - **T54:** 54-8, 54-16, 54-17, 54-20, 54-22 to 54-34 · **T64:** 64-2, 64-5 to 64-7, 64-9 to 64-14
 - **T55:** 55-14 to 55-20 · **T66:** 55-9, 66-1 to 66-5, 66-7, 66-8
@@ -256,7 +256,6 @@ Compared in `12a0ba5d`, tile by tile. Outlines and the colour of the tiles are r
 | 61-7 | The dark-roofed houses at -1409,3965 | One long house with one wing, which is right; lawn all round. | Two thin walls or fences east of the house close two green courts. North of the wing a yard of bare gravel with timber frames, west of the house a gravel yard with cars. | A seen | -1420,4030, 30 m up, yaw 0 |
 | 61-8 | The works by the tram line, -1365,3009 | One pale blue-grey roof, patches of paving in the lawn round it. | The northern third dark grey, the rest pale green, a seam between them. Asphalt and tracks all round. | A seen | -1340,3070, 25 m up, yaw 330 |
 | 61-13 | The flats at -1325,3230 | A roof of straw-coloured tiles. | Dark brown-grey, with four broad chimneys along the ridge. Its neighbours got orange tiles after 2021 and are right in colour, but have three or four such chimneys each, not two small ones. | A and A21 seen | -1290,3240, 22 m up, yaw 270 |
-| 61-15 | The long row at -983,3118, z 3098 to 3140 | The right tones house by house, but only small roof windows. | Small red dormers on both slopes of at least three of its houses. | A seen | from above |
 | 61-2 | Single roofs: -1181,3415; -1569,3554 | Pale grey; violet-blue and flat. | -1181,3415: dark brown gabled tiles over white walls, a flat white part in the south, a low wing at either end. -1569,3554: dark grey, gables crossing. | A seen | from above |
 
 ## T62: Toltorp west of x 1000, and T63: Toltorp and Mölndal east of it
@@ -451,7 +450,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 59-1 | The nursery's yard, 370,1660 | #1466 | Sand with grass in patches, right up to the block, with swings, climbing frames, play houses and a shed (from the side; straight down from high up the game leaves small things out). Left: the flat house at 372,1688 is one roof; in A a long narrow grey one in the north and a lower dark one behind it. |
 | (no row) | The house of three copper wings, -181,2776 | #1480 | Two long wings and a broader house by the street under copper, a flat dark part between the two eastern ones, as in A; the green is paler. Left: the grey box on the roof of the northern wing, about -180,2755. |
 | (no row) | The building site of Sahlgrenska Life, -465,2685 | #1480 | In A (April 2025) the two old houses still stand; the hospital writes that they are gone and that building began in April 2026. So this cannot be compared with a photo. |
-| 61-4 | Änggården's villas, x -1000 to -900, z 2940 to 3180 | #1471 | Orange, red-brown and mossy tiles house by house as in A, red dormers on the slopes. Left: 61-15. |
+| 61-4 | Änggården's villas, x -1000 to -900, z 2940 to 3180 | #1471 | Orange, red-brown and mossy tiles house by house as in A, red dormers on the slopes. |
 | 63-3 | The estate at x 1410 to 1540, z 3250 to 3357 | #1484 | All of one kind: flat roofs, pale walls, square houses in pairs with small lower parts in the north. The felt is brown-grey, in A21 plain grey; most of the ground between house and lane is lawn, in A21 often asphalt. |
 | (no row) | The old brewery at Almedal, 1868,2158 | #1485 | Red brick on a stone foot, stepped gables, a gate with a clock; from above the angle and the rows of dormers of A. Its roof is plain orange, in A brown-orange with dark patches. |
 | 68-2 | The three rows on the bend: 3257,-1774; 3301,-1731; 3333,-1681 | #1486 | Broad red dormers on both slopes of the first two, brown tiles and chimneys on the third. Left: the walled terraces along the garden side; the first roof is dark red, in A bright orange; the second pink-red, in A brown. |
