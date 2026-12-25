@@ -1,8 +1,8 @@
-# Kärralund: Aroseniusgatan, Anders Zornsgatan, Birkagatan, Iskällareliden, Stora Torp and the new white quarter (T55)
+# Kärralund: Aroseniusgatan, Anders Zornsgatan, Birkagatan, Iskällareliden, Stora Torp and the new quarter (T55, T66)
 
-Sources and words as in [overas.md](overas.md): the city museum's book, "Moderna Göteborg", the aerial photo of 2025. No open photo from the street was found.
+Sources and words as in [overas.md](overas.md): the city museum's book, "Moderna Göteborg", the aerial photo of 2025. No open photo from the street was found; the new quarter's walls were looked at in the pictures of homes for sale there.
 
-**The one thing to remember:** the slabs differ street by street: brick on Anders Zornsgatan and Iskällareliden, light render on Birkagatan; south of Bö a new quarter of white boxes.
+**The one thing to remember:** the slabs differ street by street: brick on Anders Zornsgatan and Iskällareliden, light render on Birkagatan; south of Bö a new quarter of cream brick terraces and grey brick blocks.
 
 - **Villas on Aroseniusgatan, Albert Engströmsgatan, Edelfeltsgatan, Björkfeldtsgatan, Gösta Sandelsgatan** (2840 to 3035, 245 to 390). Seen: light walls, gabled roofs in orange, red, brown and black tiles; not one red wall.
 - **Terraces** on Daltorpsgatan, Skillnadsgatan, Graffmansgatan, Anders Zornsgatan (2789 to 3070, 294 to 480), 1945 to 1948. Written: two floors, plain render, saddle roofs, balconies.
@@ -29,11 +29,14 @@ Sources and words as in [overas.md](overas.md): the city museum's book, "Moderna
 - **The camp site** (3720 to 3758, 340 to 455). Seen: service houses with one ridge from end to end under orange tiles; the play barn (3740,444) under a red roof with solar cells to the south. White walls: (a). Missing: the white square roof lights of the service houses.
   The **hostel** (3728,316; 3749,322): two wings under hipped tiled roofs with white tents: five on square bays set on their corners along its long sides, three small ones on the ridge (seen). Place and size of the bays: measured. Tents about as high as half their width: from the length of their shadows. White walls: (a).
 - **The holiday village by the pond** (3635 to 3690, 238 to 298). Seen: nine cottages all alike, two homes in each, and two single ones in the north-west, under pale red tiles, with parking places between them. Their walls do not show: red boards are (a).
-- **The new quarter** (2779 to 3111, 702 to 948), after 2010. Seen: terraces of two and three floors like **white boxes** in steps, roof terraces, pale roofs; blocks between them with dark roofs, three with green planted ones. The two lines at 3014,732 to 3080,730 lie under dark grey sheet with a low ridge, three small terraces with white edges cut into the south side of each western house; those at 3062,784 and 3111,764 under blue-grey sheet, also with white terraces. Between the gardens of the terraces sheds, white in the east and grey in the west (outline and height measured, their walls (a)). The walls of the blocks
-  hardly show: their colours are guessed.
+- **The new quarter** (2779 to 3111, 702 to 948), after 2010. Seen in the pictures of homes for sale: terraces of pale **cream brick**, sheds of upright grey boards; seven blocks of **light grey brick** with a darker course at each floor, slate-coloured frames,
+  concrete balconies with bar rails, green doors; the two eastern ones (2976,833; 3012,891; 2017) of **dark brown-grey brick** with pale frames and thin grey eaves that stand far out.
+  Seen from above: every terrace home has a roof of its own that falls one way, some a third storey as a box with a roof terrace beside it, one home solar cells; each block is two parts set off sideways, the lower with a terrace in the corner; two blocks have green planted roofs, the rest dark blue-grey felt.
+  **Measured** in the city's survey: outlines, the height of each part, and that three rows of terraces stood 1 to 5 m off on the map. Guessed: which window sits where, how many balconies each side has, the purple doors (all are green).
+  The two lines at 3014,732 to 3080,730 lie under dark grey sheet with a low ridge, three small terraces with white edges cut into the south side of each western house; those at 3062,784 and 3111,764 under blue-grey sheet, also with white terraces.
 - **The tennis halls** (3492,767). Seen: a grey hall in the west under one low gable, two with ridges side by side in the east, a white flat one in the north, solar panels, low grey houses between; in the middle a clay court for tennis and three for padel, red with green between them.
   **Measured:** their eaves lie at the same level, about 7 m over the floor of the courts; the ground rises to the east, so the game's heights are 3.5 to 5.8 m. Their walls are not known: pale sheet (a).
 
 Gardens and the ground: see [overas.md](overas.md).
 
-**Not done:** the relief at the door of the school, the windows of the new quarter.
+**Not done:** the relief at the door of the school; in the new quarter the gardens with stone-edged beds and paved places to play, and the glass round the balconies of the two dark blocks.
