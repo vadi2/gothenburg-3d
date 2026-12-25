@@ -3,7 +3,7 @@
 The estate on Relingsgatan, the villas round it, the tennis hall and the halls on Traneredsvägen: 327 houses, garages, wings and sheds in place of the plain boxes of `outskirts.js` at x -5001 to -4500, z 4180 to 5160
 (`pipeline/pavelund.json`, `src/buildings/districts/pavelund.js`, T69, 25 December).
 
-- **Measured in the city's base map and height model:** outlines, eaves, and floors where the ground slopes. Sheds that get less than 1.9 m from the height model are 2.3 m, a guess.
+- **Measured in the city's base map and height model:** outlines, eaves, and floors where the ground slopes. Sheds that get less than 1.9 m from the height model are 2.3 m, a guess, and so are the eaves at 2.5 m of five homes of the estate, for which it gives less than 2.4 m.
 - **Seen in the city's photo of 2025,** roof by roof. The estate: 79 homes of about 20 by 7.5 m in rows like a chessboard, each with a flat roof, a pale flue cap and two vents, and its garden to the west-south-west;
   most have a wing or a shed at the end by the lane; solar panels on eleven; six rows of flat garages by the lanes. The villas: ridges, hips, dormers, colours, panels.
 - **Seen in the photo of 2021,** which leans a little: walls of the estate along lanes and gardens are white or nearly so. Whether they are brick, plaster or boards it does not show.
