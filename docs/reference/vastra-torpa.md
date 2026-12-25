@@ -62,6 +62,12 @@ All from [A] of 2025, read off to about a metre, unless it says something else.
 - **The ball court behind the school, 3910,-899:** 34.4 by 18.4 m of artificial grass. Its wire fence is where the city's survey has one; that it is 3 m high is the game's rule for ball courts.
 - **Walls, fences and hedges from x 3901 to 4499, z -1740 to -270:** the city's survey (532 walls, 185 fences, 315 hedges). It gives the walls' heights; what the fences look like is the game's.
 
+## Doors, and dormers on three blocks of flats
+- **Doors under canopies.** The base map has the canopies ("Skärmtak") with their height above the ground. Those 1.8 to 4.4 m up and 1 to 6 m wide are over entrances, the higher ones over balconies. On this
+  ground only the flats at 3926,-1573 (five, 11 m apart), 4213,-713 (three) and the school wing at 3945,-969 (three) have such rows; Kålltorp has about thirty houses with them.
+- **Red dormers, chimneys and roof windows on 3926,-1573; 3908,-1139 and 3944,-1137.** [A] of 2025, about half a metre. Their heights are guesses.
+- The doors of 4338,-1796 and 4432,-314 are guesses: they had one that opened onto a shed and one onto a garage.
+
 ## Guessed
 - Which windows of a row have bays: the drawings in [B] give one to each living room, the game puts them at two of every four windows on the southern long side (the western one of a row that runs due north and south). None on the gables yet.
 - Red brick on the schools, homes and nurseries at 4134,-1291; 4130,-1247; 4188,-1271; 4373,-1263; 4387,-1226; 4348,-1200; 4410,-1198; 4178,-980: no photo found, their walls are in shade from above.
