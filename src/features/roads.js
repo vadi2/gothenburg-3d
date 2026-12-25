@@ -28,6 +28,7 @@ export default {
     const { THREE } = ctx;
     const [{ segments }, { landuse }] = await Promise.all([ctx.load('roads'), ctx.load('landuse')]);
     const squares = indexSquares(landuse, new THREE.Color('#b9b0a0'));
+    hard = indexSquares(landuse, new THREE.Color(), ['asphalt']);
     ctx.progress('Paving the streets');
     const roads = [], paths = [], rails = [];
     const asphalt = new THREE.Color('#4b4e53'),
@@ -184,7 +185,7 @@ function footpath(ctx, line, width, y, kind = null, s = null) {
   if (s && kind === null && seminaryPath(s)) { kind = 6; line = curved(line); }
   const xz = kind === 2 ? line : rounded(line), n = xz.length / 2 - 1, m = 2 * (n >> 1), colors = [];
   if (s?.s > 1) kind ??= s.s === 2 ? 1 : 0;
-  kind ??= ctx.terrain?.pavedAt((xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, line)) ? 1 : s && (s.s === 1 || s.c === 'footway') ? 3 : 0;
+  kind ??= pavedAt(ctx, (xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, line)) ? 1 : s && (s.s === 1 || s.c === 'footway') ? 3 : 0;
   for (let i = 0; i < 2 * n; i += 2) colors.push(footpathColor(xz[i], xz[i + 1], xz[i + 2], xz[i + 3], width, kind));
   return { xz, width, y, colors, kind };
 }
@@ -207,7 +208,7 @@ function verge(ctx, line, width, halves, paths) {
     const xz = offset(line, (k) => side * ((halves?.[k] ?? width / 2) + VERGE - VERGE_W / 2)), out = side * (VERGE_W / 2 + 0.4);
     const grass = (k) => {
       const x = xz[2 * k], z = xz[2 * k + 1], dx = xz[2 * k + 2] - x, dz = xz[2 * k + 3] - z, l = Math.hypot(dx, dz) || 1;
-      return ctx.terrain.pavedAt(x + dx / 2 - (dz / l) * out, z + dz / 2 + (dx / l) * out) < 0.5;
+      return pavedAt(ctx, x + dx / 2 - (dz / l) * out, z + dz / 2 + (dx / l) * out) < 0.5;
     };
     for (let k = 0; k + 1 < n; k++) {
       if (!grass(k)) continue;
@@ -240,7 +241,7 @@ const DOOR = 8; // m
 /** Where a drive ends on grass, cars that turn have worn a rim of gravel around the end. */
 function trodden(ctx, p, end, width, paths) {
   const i = end === 1 ? 0 : p.length - 2, j = end === 1 ? 2 : i - 2, x = p[i], z = p[i + 1], l = Math.hypot(x - p[j], z - p[j + 1]);
-  if (l < 3 || ctx.blockedAt(x, z) || !(ctx.terrain?.pavedAt(x, z) < 0.5)) return;
+  if (l < 3 || ctx.blockedAt(x, z) || !(pavedAt(ctx, x, z) < 0.5)) return;
   // Never quite in line with the drive, and more to one side: turning cars are not that neat.
   const odd = (k) => { const s = Math.sin(x * 12.9898 * k + z * 78.233) * 43758.5; return s - Math.floor(s) - 0.5; };
   const a = Math.atan2(z - p[j + 1], x - p[j]) + 0.5 * odd(1), ux = Math.cos(a), uz = Math.sin(a), side = 0.9 * odd(2), back = Math.min(2.6 + 2 * odd(3), l), on = 0.5 + odd(4);
@@ -309,11 +310,15 @@ function rounded(p) {
 }
 let bent = new Float64Array(1024);
 
+/** How paved the ground is, 0 to 1. The terrain's map is coarse and knows nothing of fields of asphalt (landuse `asphalt`). */
+const pavedAt = (ctx, x, z) => (hard?.(x, z) ? 1 : ctx.terrain?.pavedAt(x, z));
+let hard = null; // fn(x, z): is this on such a field? Set in init
+
 /** Returns fn(x, z): the colour of the paved square at this point, or null. */
-function indexSquares(landuse, color) {
+function indexSquares(landuse, color, classes = ['plaza', 'pedestrian', 'gravel']) {
   const grid = new Grid(40);
   for (const l of landuse) {
-    if (l.c !== 'plaza' && l.c !== 'pedestrian' && l.c !== 'gravel') continue;
+    if (!classes.includes(l.c)) continue;
     const rings = l.r.map(flatToXZArray), b = ringBounds(rings[0]);
     const c = color.clone();
     if (l.c === 'gravel') c.set(COLORS.gravel);

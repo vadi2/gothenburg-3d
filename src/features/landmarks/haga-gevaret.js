@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { around } from './corner-turrets.js';
 import { front, spread } from './haga-corners.js';
-import { eaves, floors, gable, gateway, meet, SHOP, skin, under, walls, way } from './haga-dragonen.js';
+import { eaves, floors, counter, gable, gateway, meet, SHOP, skin, under, walls, way } from './haga-dragonen.js';
 import { slab, upright } from './haga-kanonen.js';
 import { back, low } from './linne-east.js';
 import { bay, dormer, edge, ledge, off } from './linne-row.js';
@@ -20,7 +20,8 @@ const CORNER = ringOf([[-462.3, 963.4], [-463.6, 979.8], [-432.8, 982.6], [-429.
 const RICH = ringOf([[-461.1, 948.6], [-462.3, 963.4], [-455.4, 964.1], [-455.2, 955.5], [-438.4, 956.4], [-439.2, 966.2], [-429, 966.9], [-428.3, 951.2]]);
 
 export default [
-  { name: 'Haga Nygata/Husargatan, north-west corner', at: [-446, 976], also: [[-434, 958]], origin: O, heading: 0, door: place(-441, 983), build: (p, f, drop) => { corner(p, f, drop); rich(p, f, drop); } },
+  { name: 'Haga Nygata/Husargatan, north-west corner', at: [-446, 976], also: [[-434, 958]], origin: O, heading: 0, door: place(-441, 983), build: (p, f, drop) => { corner(p, f, drop); rich(p, f, drop); },
+    shops: [1, 8].map((k) => { const e = round(CORNER)[1], ts = spread(0.4, e.len - 0.4, 12); return counter(e, [ts[k], ts[k + 2]], ts[k + 1], 2.95, 10.3); }) },
 ];
 
 /* ---------- the corner of 1881: plain, under a saddle roof ---------- */

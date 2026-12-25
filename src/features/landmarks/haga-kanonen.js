@@ -7,7 +7,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { around, awning } from './corner-turrets.js';
 import { front, spread } from './haga-corners.js';
-import { eaves, floors, gable, meet, SHOP, skin, under, walls, way } from './haga-dragonen.js';
+import { counter, eaves, floors, gable, meet, SHOP, skin, under, walls, way } from './haga-dragonen.js';
 import { back, low } from './linne-east.js';
 import { edge, ledge, off } from './linne-row.js';
 import { at } from './school-jarntorget.js';
@@ -28,11 +28,12 @@ const PLASTER = ringOf([[-544.5, 963.6], [-545.3, 973.2], [-530.9, 974.4], [-530
 const TOWER = ringOf([[-558.4, 956.7], [-559.5, 970.6], [-558.3, 972.2], [-545.3, 973.2], [-544.6, 964.7], [-550.3, 964.2], [-549.7, 957.4]]);
 
 export default [
-  { name: 'Haga Nygata, north side from Skolgatan to Östra Skansgatan', at: [-505, 969], also: [[-521, 971], [-538, 969], [-554, 969]], origin: O, heading: 0, door: place(-525, 977.5), build: (p, f, drop) => { old(p, f, drop); young(p, f, drop); plastered(p, f, drop); tower(p, f, drop); } },
+  { name: 'Haga Nygata, north side from Skolgatan to Östra Skansgatan', at: [-505, 969], also: [[-521, 971], [-538, 969], [-554, 969]], origin: O, heading: 0, door: place(-525, 977.5), build: (p, f, drop) => { old(p, f, drop); young(p, f, drop); plastered(p, f, drop); tower(p, f, drop); },
+    shops: [counter(round(OLD)[1], [4.1, 6.4], 8.9, 3.1, 10.1, true), counter(round(YOUNG)[1], [6.1, 10.8], 8.45, 2.85, 7.9), ((e) => { const ts = spread(0.5, e.len - 0.5, 6); return counter(e, [ts[1], ts[3]], ts[2], 3.05, 10.8); })(round(PLASTER)[1])] },
 ];
 
 /** Stone foot along a front, in pieces that follow the ground, open at its doors. */
-function foot(p, F, hex = STONE, high = 0.4) {
+export function foot(p, F, hex = STONE, high = 0.4) {
   let from = 0;
   for (const [t, w] of [...(F.gaps ?? [])].sort((a, b) => a[0] - b[0]).concat([[F.e.len, 0]])) {
     const to = t - w / 2, n = Math.max(1, Math.round((to - from) / 3)), l = (to - from) / n;
