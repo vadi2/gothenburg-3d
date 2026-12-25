@@ -31,6 +31,10 @@ Use 2017 and 2021. The base map ends at the border too, so nothing here is surve
 - **Toltorpsgatan** has over a kilometre of fence, for about 550 m on both sides. North side: 2 to 2.4 m of dark red upright boards with a black lath on top, between posts of rough concrete,
   on a foot of concrete. South side the same, but only 1.5 m. From z 3840 weathered grey boards, then a pale green fence and a white picket fence at the villas.
 
+## The brick school, "nya huset" (1035,4143)
+Seen on the city's aerial photo of 2021 (CC0): four wings round a small court, 28.9 by 40.5 m outside, all under one hipped roof of orange tiles whose slopes also fall inwards to the court; in the
+court a long pale roof of glass. The eaves are about 7 m up by their shadow, so two floors. The dark red-brown brick is what is written about it, no photo of its walls was found. Guessed: the glass (7.6 m), the windows.
+
 ## Guessed
 - The heights of the fences (by eye, beside cars and people), the distance between their posts, and the balconies' places on the slabs.
 - The red-brown brick of the school (1661,3366) is seen, how it is spread over its walls is not.
