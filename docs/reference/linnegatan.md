@@ -63,7 +63,7 @@ Compared in Standard on 68de595, nos. 1 to 11 and the Haga side again on 0ec170b
 | **-825,1465** no. 50 | 1902, the corner to Majorsgatan: a slim square corner tower one floor above the eaves, on it an **onion dome on a thin neck** with a spike; mansard with dormers | White plaster, round corner without anything on top. The red roof is right |
 | **-816,1508** no. 52 | 1905 to 1907, **pale brick with patterns** (w), cut corner with a **stepped gable** on top, a second gable further south, two columns of balconies | White, small square windows of the 1950s |
 | -815,1532 to -813,1581 nos. 54 to 60 | 1925 to 1927, four houses as one: six floors, **yellow brick** over a smooth plaster ground floor with arches, wide plaster band under the eaves, small even windows, no balconies. Roofs from the air (2025): red to the yard, to the street orange on nos. 54 and 56, brown on 58 and 60, brown-red on the corner, no. 62 | White, then red, then white |
-| -794,1664 nos. 64 to 66; -820,1755 | 1983 to 1985 (w); the first: orange brick and tall red gables, see [below](#three-houses-again-on-df8c4ac4) | the first a beige slab; the second not compared |
+| -794,1664 nos. 64 to 66; -820,1755 | 1983 to 1985 (w); the first: orange brick and tall red gables, see [below](#three-houses-again-on-df8c4ac4) | the first a pale brown brick slab with a flat roof; the second not compared |
 
 Which outline is no. 42, 44 and 46 is my reading: the map has five outlines from Djupedalsgatan to Majorsgatan, the museum six numbers.
 
@@ -109,7 +109,7 @@ spire** about two thirds as high as the dome is wide, then a needle as long agai
 *Game*: brown brick with dark window heads, a round turret under a **green onion**, a pointed gable further along, a pale flat roof edge.
 
 **Bäckebron (-906,1756)**: [linne-69], from -868,1824 facing yaw 324. What [Annedal's crossing](annedal-crossing.md) says is right; new from here:
-the cut corner towards the square is a **front of its own**: five flat brick piers up to the fifth floor, a dark moulding, small blind arches between the windows of the sixth, and a **stepped brick wall with four round green medallions that stands up into the roof**.
+the cut corner towards the square is a **front of its own**: four flat brick piers with three columns of windows between them, up to the fifth floor; a dark moulding; on the sixth floor a small blind arch above each pier; and a **stepped brick wall with four round green medallions, one above each arch, that stands up into the roof**. One small balcony in the middle of this front.
 **Small black iron balconies, one window wide, above each other** beside the corner, wider ones further along the street. Roof of red sheet, `#b1847f` under cloud, hipped over the corner, with many small dormers and broad chimneys boxed in red sheet.
 Towards the square a row of clipped round trees behind a low fence, half as high as the ground floor and the next together (a).
 *Game*: the plain front goes round the corner, no piers, no raised wall, no balcony; the colour is still cream with a line on every floor.

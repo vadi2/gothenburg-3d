@@ -8,20 +8,20 @@ The first photos from the street of what [jattesten.md](jattesten.md) (T48) had 
 | -3657,-1203 | 33 | the boiler house from the south-west |
 | -3676,-1291 | 103 | its northern gable and the car park, from the crossing |
 | -3650,-1204 | 325 | the older shops and the garages |
-| -3617,-1221 | 147 | the yard: a dark slab, a pale one, a dark one behind |
+| -3617,-1221 | 147 | the yard: a dark slab, a pale one, a dark one behind. By the bearings the photo was taken about 7 m further west (a, not tried) |
 | -3712,-1478 | 298 | the preschools on Almquistgatan |
 
 ## The boiler house with shops (-3631,-1243)
-Built in 1954 with boilers, shops and a hall for the young under one roof (w); the plan forbids pulling it down (w).
+Built in 1954 with boilers, shops and a hall for meetings under one roof; a draft plan of 2024 would forbid pulling it down, except the low part and the loading dock towards the yard (w, pages 21, 22 and 38).
 *Real*:
-- **A long house with a steep saddle roof, about 40° (a), and a gable at each end; no hips.** Low walls: the eaves are about 3 m up (a).
+- **A long house with a steep saddle roof, about 40° (a), and a gable at each end; no hips.** Low walls: the eaves are about 3 m above the terrace on the street side, but about 5 m above the ground at the south gable, where it falls (a).
 - Roof of single-lap clay tiles, **bright orange**, `#bf7a5d` under cloud. Verges and gutter boards in broad dark red paint; all sheet round chimneys and dormers dark red too, `#8a4234`.
 - **Dormers cut into the slope**, not standing on it: slanting red cheeks from the eaves up, the window at the back. On the street side three single ones in the northern half, then one long one, about 9 m (air), divided by eight or nine red fins.
-  Two or three on the yard side, a small cross gable there with glass from top to bottom (w), some roof windows, four or five low brick chimneys.
+  Five single ones on the yard side (air): three in the northern half, two south of a small cross gable with glass from top to bottom (w). Some roof windows, four or five low brick chimneys.
 - Wall of mottled brown-red brick, `#81523e`, no plaster, no pale frames. In each gable **three narrow windows with pointed tops** close together, high up, and a round-topped vent slot above.
-- **Square chimney** of the same brick, 15 m (w); the upper third of what shows above the roof is a **black sheet box** with a railing and aerials on it. Its place in the game is right.
+- **Square chimney** of the same brick, 15 m (w); the upper quarter of what shows above the roof is a **black sheet box**, with an open railing and aerials on top. Its place in the game is right.
 - Street side: shop windows and doors of different widths, some behind bars; a corner shop at the north end with awnings. The house stands on a terrace: **walls of rough grey granite blocks**, about 1 m, bushes above, a **wide stair of about six steps** with tube railings,
-  a ramp, and three white flagpoles. A big dark yew hides the middle. At the south end a small white concrete porch; the brick there stands on a pale plastered foot, near a man's height (a), as the ground falls.
+  a ramp, and three white flagpoles. A big dark yew hides the middle. At the south end a small flat-roofed porch: a white frame round a panel of the same brick and a glazed steel door (brick, plaster, steel and glass, w). The brick of the gable stands on a pale plastered foot, near a man's height (a), as the ground falls.
 - Yard side: a long low part under **pale red ribbed sheet**, open under the roof edge at the south, like a loading dock (air, and seen from the side).
 
 *Game*: a low hipped roof in dark red over the whole outline, yard side included; dark wine-red brick with white-framed windows all alike, on two sides doors with steps of their own; no dormer, gable, terrace, stair or flagpole. The chimney looks thinner (a), its head a low cap.
@@ -37,7 +37,7 @@ Against that gable, down the street: **a row of garages**, one floor, pale pink 
 
 ## The slabs: walls and stairwells the other way round
 *Real*: the slab **south of the boiler house (-3623,-1194)**, sign "Jättestensgatan 5A–5C" (a: the letters are small), has **dark slate-grey walls, `#40474f` to `#4a5159`, and pale grey-white stairwells that stand out from the wall** by a hand or two (a), from the foot to the eaves. The foot is rough grey plaster, `#7e7d79`, 2 m or
-more, with small windows. Windows: white, a wide one and a small square one side by side. Another slab of the same kind stands behind the yard (-3600,-1111). **The slab between them (-3561,-1168) is all pale grey, `#bfc1be`**, stairwells too, with a dark door under a small roof and one window per half floor above it.
+more, with small windows. Windows: white, a wide one and a small square one side by side. The wall is smooth, no joints of sheets to be seen; whether it is render is not known (a). Another slab of the same kind stands behind the yard, (-3547,-1082) (a: from the bearings). **The slab between them (-3561,-1168) is all pale grey, `#bfc1be`**, stairwells too, with a dark door under a small roof and one window per half floor above it.
 All have saddle roofs with a dark edge, and their gables have at most one small window per floor.
 
 *Game*: light grey walls on all of them, with light blue stairwells flush in the wall.
