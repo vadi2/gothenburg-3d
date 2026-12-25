@@ -9,6 +9,7 @@ import FLOORS_NORTH from '../src/buildings/districts/floors-grimmered.js';
 import FLOORS_SOUTH from '../src/buildings/districts/floors-grimmered-south.js';
 import FLOORS_WEST from '../src/buildings/districts/floors-grimmered-west.js';
 import { FLOORS as FLOORS_HISINGEN, HEIGHTS } from '../src/buildings/districts/hisingen-floors.js';
+import { FLOORS as FLOORS_HARASGATAN } from '../src/buildings/districts/harasgatan.js';
 import FLOORS_MOLNDAL from '../src/buildings/districts/floors-molndal.js';
 import FLOORS_GULDHEDEN from '../src/buildings/districts/floors-guldheden.js';
 import FLOORS_NORRA from '../src/buildings/districts/floors-norra-guldheden.js';
@@ -38,7 +39,7 @@ import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-vi
 
 const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
 const FLOORS = [...FLOORS_HOSPITAL,
-  ...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL];
+  ...FLOORS_NORTH, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL, ...FLOORS_HARASGATAN];
 
 PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...CORNER, ...HAGEN); // west and south of Grimmered
 

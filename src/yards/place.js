@@ -1,5 +1,6 @@
 // Where hedges and beds of shrubs stand between the houses of the suburbs: along the walls between the entrances, along
 // the paths of the estate, and in beds on its lawns. The map knows none of them; they are invented, always in the same places.
+import { isClear } from './outskirts-clear.js';
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
 import { KUGGEN_MIDDLE } from '../core/kuggen-paving.js';
@@ -64,7 +65,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
  * their length along (sin rot, cos rot), and how many there are of each sort.
  */
 export function* placeRows(ctx) {
-  const data = yield* layersOf(ctx, ['landuse', 'roads'], { bedrock: { bedrock: [] }, 'plot-edges': {}, 'garden-steps': {}, 'garden-paving': { areas: [], paved: [] }, 'garden-bushes': { bushes: [] } });
+  const data = yield* layersOf(ctx, ['landuse', 'roads'], { bedrock: { bedrock: [] }, 'plot-edges': {}, 'garden-steps': {}, 'garden-paving': { areas: [], paved: [] }, 'garden-bushes': { bushes: [] }, 'beyond-rails': { tracks: [] } });
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
   const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bay: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, court: 0, koloni: 0, seat: 0, bush: 0, survey: 0 };
@@ -84,8 +85,7 @@ export function* placeRows(ctx) {
   const byShop = (x, z) => fronts.at(x, z).some(({ s, deep }) => { const dx = x - s.x, dz = z - s.z, out = dx * s.nx + dz * s.nz; return out > -0.5 && out < deep && Math.abs(dx * s.nz - dz * s.nx) < s.w / 2 + 0.3; });
   let n = 0;
   for (const t of ctx.trees.list) { trees.insert(t, t.x - ROOM, t.z - ROOM, t.x + ROOM, t.z + ROOM); if (!(++n % 1000)) yield; }
-  for (const s of data.roads.segments) {
-    if (s.t !== 'rail') continue;
+  for (const s of [...data.roads.segments.filter((s) => s.t === 'rail'), ...data['beyond-rails'].tracks]) {
     const p = flatToXZArray(s.p), r = 4;
     for (let i = 0; i + 3 < p.length; i += 2) rails.insert([p[i], p[i + 1], p[i + 2], p[i + 3]], Math.min(p[i], p[i + 2]) - r, Math.min(p[i + 1], p[i + 3]) - r, Math.max(p[i], p[i + 2]) + r, Math.max(p[i + 1], p[i + 3]) + r);
   }
@@ -118,6 +118,7 @@ export function* placeRows(ctx) {
     if (ctx.farLineAt?.(x, z)) return false; // the streets, hedges and beds of outskirts.js, but for those in its strips with real houses
     if (ctx.baysAt?.(x, z)) return false; // parking bays, and the asphalt round them
     if (ctx.farPaved?.(x, z)) return false; // the car parks, yards and courts of far-yards.js
+    if (isClear(x, z)) return false; // the paths and yards of outskirts-clear.js
     for (const d of doors.at(x, z)) if (Math.hypot(d[0] - x, d[1] - z) < DOOR) return false;
     if (byShop(x, z)) return false;
     for (const t of trees.at(x, z)) if (Math.hypot(t.x - x, t.z - z) < ROOM) return false;
