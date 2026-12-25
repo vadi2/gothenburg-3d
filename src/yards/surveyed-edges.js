@@ -11,7 +11,8 @@ const WAYS = [(s) => !s.bridge, (s) => !s.bridge && (s.width > 6 || KERBED.has(s
 const EGNAHEM = [190, 2150, 570, 2480]; // Landala Egnahem, [x0, z0, x1, z1]: all fences tarred, walls of rough stones however high they are
 const OUT = 1.4; // m from a door to where one stands before it, at the foot of the steps if there are any
 const NORDHEM = [-1058, 1370, -960, 1502]; // round Nordhemsskolan: high walls are of blasted rock
-const ALONE = 2.4, JOINT = 0.6, BEFORE = 2.6; // m: what a cut left of a fence goes if it is shorter than this, joins nothing within so much, and is so near a door
+const ALONE = 2.4; // m: a fence of which a part is missing goes if what stands is shorter than this,
+const JOINT = 0.6, BEFORE = 2.6; // joins no other fence, hedge or wall within so many metres, and has a door within so many
 const TO_GATE = 3.5, STUB = 0.6; // m from where it was thought to be to the surveyed line; of a row beside a gate, at least
 const ROUND = Array.from({ length: 8 }, (_, k) => [0.9 * Math.cos((k * Math.PI) / 4), 0.9 * Math.sin((k * Math.PI) / 4)]); // m; further than ASIDE
 const ORDER = { wall: ['wall', 'blocks'], hedge: ['hedge'], fence: ['fence', 'steel', 'railing'] }, ASIDE = [0, 0.35, -0.35, 0.65, -0.65], ON_WALL = 0.45; // what stands there first counts; m
@@ -135,7 +136,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
 
 /**
  * Generator, for villas inside the survey: moves each gate of placePlots() onto the surveyed line that the way to the door crosses, cuts the rows open there, and drops a gate
- * that would stand in none; then takes away what the cuts left of fences before doors. doors: a Grid of [x, z]. rows: of placeRows(), cut in place. taken: its Grid of spots [x, z, kind]; those in a gate are moved out of the way, so the path fits through.
+ * that would stand in none; then takes away short leftovers of fences before doors. doors: a Grid of [x, z]. rows: of placeRows(), cut in place. taken: its Grid of spots [x, z, kind]; those in a gate are moved out of the way, so the path fits through.
  */
 export function* openGates(villas, rows, taken, doors) {
   const near = new Grid(12);
@@ -161,11 +162,12 @@ export function* openGates(villas, rows, taken, doors) {
         const dx = Math.sin(r.rot), dz = Math.cos(r.rot), u = (gx - r.x) * dx + (gz - r.z) * dz, end = r.len / 2;
         if (Math.abs((gx - r.x) * dz - (gz - r.z) * dx) > 0.7 || Math.abs(u) > end + half) continue;
         const parts = [[-end, u - half, u - half], [u + half, end, u + half]].filter(([a, b]) => b - a >= STUB), { x: x0, z: z0 } = r;
+        if (r.line) r.line.cut += r.len;
         r.len = 0; // nothing left of it, or the first of what is
         parts.forEach(([a, b, cut], i) => {
           const piece = i ? { ...r } : r;
           ends.push([x0 + dx * cut, z0 + dz * cut, r.kind]);
-          if (r.line) r.line.cut += half;
+          if (r.line) r.line.cut -= b - a;
           Object.assign(piece, { x: x0 + (dx * (a + b)) / 2, z: z0 + (dz * (a + b)) / 2, len: b - a });
           if (i) { rows.push(piece); near.insert(piece, piece.x, piece.z, piece.x, piece.z); }
         });
@@ -178,7 +180,7 @@ export function* openGates(villas, rows, taken, doors) {
     });
     yield;
   }
-  dropStubs(rows, near, doors);
+  dropStubs(rows, near, doors, taken);
   for (let i = rows.length; i--;) if (!rows[i].len) rows.splice(i, 1);
 }
 
@@ -191,13 +193,23 @@ function joined(r, q) {
   return ends(r, q) || ends(q, r);
 }
 
-/** Takes away (len 0) what a cut left of a fence if it is short, stands by a door and joins nothing: a metre of pickets alone before the steps. near: a Grid of rows. */
-function dropStubs(rows, near, doors) {
+/** Takes away (len 0) what stands of a fence that is not whole if it is short, joins nothing and has a door close by: a metre of pickets alone before the steps. near: a Grid of rows. */
+function dropStubs(rows, near, doors, taken) {
+  const byDoor = (r) => doors.near(r.x, r.z, BEFORE).some((d) => Math.hypot(d[0] - r.x, d[1] - r.z) < BEFORE);
   for (const row of rows) {
     if (!row.len || !(row.line?.cut > 0.5)) continue;
     const run = [row];
     let long = row.len;
-    for (let i = 0; i < run.length && long < ALONE; i++) for (const q of near.near(run[i].x, run[i].z, LONGEST)) if (q.len && !run.includes(q) && joined(run[i], q)) { run.push(q); long += q.len; }
-    if (long < ALONE && run.some((r) => doors.near(r.x, r.z, BEFORE).some((d) => Math.hypot(d[0] - r.x, d[1] - r.z) < BEFORE))) for (const r of run) r.len = 0;
+    for (let i = 0; i < run.length && long < ALONE; i++) for (const q of near.near(run[i].x, run[i].z, LONGEST)) {
+      if (!q.len || run.includes(q) || !joined(run[i], q)) continue;
+      run.push(q);
+      long += q.line ? q.len : Infinity; // a hedge or a wall holds it
+    }
+    if (long >= ALONE || !run.some(byDoor)) continue;
+    for (const r of run) {
+      const half = r.len / 2 + 0.1; // a gate stands only between two spots that are taken: see gardens.js
+      for (const q of taken.near(r.x, r.z, half)) if (q[2] === r.kind && Math.hypot(q[0] - r.x, q[1] - r.z) < half) q[0] = Infinity;
+      r.len = 0;
+    }
   }
 }

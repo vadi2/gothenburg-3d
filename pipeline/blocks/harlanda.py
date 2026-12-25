@@ -3,7 +3,8 @@ in the city's aerial photo of 2025. Cut along the gable of the long one, which s
 
 
 def corner(high, first, free, a, b, c, d, inner, e, f):
-    """first: of the outline. free: the end of the long house's gable that stands free; a: where the other house (a, b, c, d) begins; inner: where that one ends the long back wall, inner-e."""
+    """first: the outline's first corner, by which split_blocks.py finds it. free: the end of the long house's gable that stands free; a: where the other house (a, b, c, d) begins.
+    inner to e: the long house's back wall. The other house gets four corners: its yard side runs straight from d to a, up to 1.3 m inside the map's."""
     (x0, y0), (x1, y1), (x2, y2), (x3, y3) = free, a, inner, e
     t = ((x2 - x0) * (y3 - y2) - (y2 - y0) * (x3 - x2)) / ((x1 - x0) * (y3 - y2) - (y1 - y0) * (x3 - x2))
     end = (round(x0 + (x1 - x0) * t), round(y0 + (y1 - y0) * t))  # the gable's other end, on the line of the back wall
