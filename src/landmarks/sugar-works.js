@@ -87,6 +87,13 @@ function westBlock(s) {
   for (const v of [7.45, 7.95]) s.beam([49.55, v, 10.16], [49.55, v, 15.5], 0.03, 0.03, GALVANISED, 4); for (let y = 10.5; y < 15.4; y += 0.35) s.beam([49.55, 7.45, y], [49.55, 7.95, y], 0.015, 0.015, GALVANISED, 3);
 }
 
+/** Over the low annexe's gable to the street: brick across the rim of the flat roof under it, and a window (a guess). */
+function annexeGable(s) {
+  const at = (u0, u1, y0, y1, out, k) => s.quad([u1, 10.7 + out, y0], [u0, 10.7 + out, y0], [u0, 10.7 + out, y1], [u1, 10.7 + out, y1], k);
+  s.box(18.05, 34.25, 10.6, 10.9, SHED - 0.16, SHED + 0.32, RED);
+  at(25.45, 26.85, 5.1, 6.5, 0.05, GREEN); for (const u of [25.55, 26.2]) at(u, u + 0.55, 5.2, 6.4, 0.08, PANE);
+}
+
 /** The low brick shed before it: one long slope of brown sheet, a gable end that curves down to the eaves, a dark red gate with a lamp. */
 function lowShed(s) {
   const TOP = 6.7, side = (u) => 20.7 - ((u - 34.6) * 0.7) / 15.4, curve = [[34.2, SHED - 0.1], [34.75, SHED + 0.55], [36.2, SHED + 0.85], [39, SHED + 1.2], [44, SHED + 1.7], [50, TOP]], roof = [[34.2, SHED - 0.12], [37, SHED + 0.5], [43, SHED + 1.3], [50, TOP - 0.1]];
@@ -160,7 +167,7 @@ function sugarWorks(s, ring, ground, extra, clear, gate = () => false) {
   s.quad([10.6, 0.62, 28.2], [7.4, 0.62, 28.2], [7.4, 0.62, 29.3], [10.6, 0.62, 29.3], STONE); // the stone tablet, without its initials
   for (const [x, a, b] of [[-0.9, 29.7, 30.3], [0, 29.7, 30.9], [0.9, 29.7, 30.3]]) s.quad([9 + x + 0.2, 0.62, a], [9 + x - 0.2, 0.62, a], [9 + x - 0.2, 0.62, b], [9 + x + 0.2, 0.62, b], PLASTER);
   s.box(18, 23.4, -4.6, 0.8, 27, 30, RED); s.loft([[square(20.7, -1.9, 3), 30], [square(20.7, -1.9, 3), 30.5], [square(20.7, -1.9, 2.7), 31.6], [square(20.7, -1.9, 2), 32.6], [square(20.7, -1.9, 1.5), 32.8]], VERDIGRIS, VERDIGRIS);
-  lowShed(s); westBlock(s); pitched(s, [3.6, 10.7, 18, 34.3], 26.15, SHED + 0.2, 7.7, { k: BROWN, seam: MAROON, wall: RED, step: 0.62, over: 0.3, turn: true }); s.box(18.05, 34.25, 10.6, 10.76, SHED - 0.2, SHED + 0.3, RED);
+  lowShed(s); westBlock(s); pitched(s, [3.6, 10.7, 18, 34.3], 26.15, SHED + 0.2, 7.7, { k: BROWN, seam: MAROON, wall: RED, step: 0.62, over: 0.3, turn: true }); annexeGable(s);
 
   // Low wing with its lantern
   s.at(...WING); for (const v of [5, 11]) s.box(3, 36, v - 0.5, v + 0.5, 8.4, 9.5, STEEL); s.box(16.5, 21, 5.8, 10.2, 9, 12.4, GREY, CONCRETE); s.windows(square(18.75, 8, 2.25, 2.2), 10.3, 11.8, PANE, { step: 1.5, gap: 0.3, out: 0.05 });
