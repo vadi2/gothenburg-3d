@@ -10,7 +10,7 @@ const THINNEST = 0.26;         // of its width, a row that is clipped
 const LOW = 30;                // dm: the crown is above a shed
 const STEM = 0.5;              // m: a stem nearer to a wall than this stands in it
 
-/** Generator: pauses often. Turns and trims trees where walls are near, and takes out those that stand in one or inside a house built by hand (what lies in one of the map is gone already), but not those with a depth of their own (clipped and shaped ones); data: the buildings of the map,
+/** Generator: pauses often. Turns and trims trees where walls are near, and takes out those that stand inside a house built by hand (what lies in one of the map is gone already) or in a wall, the latter not if they have a depth of their own (clipped and shaped ones); data: the buildings of the map,
  * models: those built by hand, whose height on the map says little. Returns how many it trimmed. */
 export function* trimByWalls(trees, data, models = []) {
   const walls = new Grid(16), far = 9;
