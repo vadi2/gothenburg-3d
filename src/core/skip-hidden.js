@@ -69,7 +69,7 @@ export function skipHidden(scene) {
     parent.removeEventListener('childadded', g.added);
     parent.removeEventListener('childremoved', g.removed);
   }
-  let queue = []; // groups that renew() still has to come to
+  let queue = [], asked = false; // groups still to be sorted again after renew(); asked: once more after these, as those before them may have changed since
 
   function watch(parent) {
     if (!parent || groups.has(parent) || parent.updateMatrixWorld !== THREE.Object3D.prototype.updateMatrixWorld) return;
@@ -108,9 +108,10 @@ export function skipHidden(scene) {
     /** The same for all at once. */
     refresh() { for (const [parent, g] of groups) again(parent, g); },
     /** Call every few metres, as features change `castShadow` by distance and tell nobody. All are sorted again, a little in every step(). */
-    renew() { if (!queue.length) queue = [...groups.keys()]; },
+    renew() { asked = true; },
     /** Once per frame. */
     step() {
+      if (asked && !queue.length) { queue = [...groups.keys()]; asked = false; }
       for (let n = 0; n < STEP && queue.length;) {
         const parent = queue.pop(), g = groups.get(parent);
         if (g) { n += inside(parent).length; again(parent, g); }

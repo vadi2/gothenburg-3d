@@ -148,6 +148,18 @@ check('and it is worth it', visited < there * 0.65, `visits ${(100 * visited / t
   hidden.watch(group); group.position.x = 8; scene.updateMatrixWorld();
   check('and right again if it comes back', back && right());
 }
+{ // Asked for again while a round of sorting is still going on: what changed meanwhile in a group that had its turn is found as well
+  const scene = new THREE.Scene(), hidden = skipHidden(scene), groups = [0, 1, 2, 3].map(() => new THREE.Group());
+  for (const g of groups) { scene.add(g); for (let i = 0; i < 2000; i++) { const m = new THREE.Mesh(geometry); m.matrixAutoUpdate = false; g.add(m); } hidden.watch(g); }
+  hidden.watch(scene);
+  const frame = () => { hidden.step(); scene.updateMatrixWorld(); hidden.begin(camera); hidden.shadows(); const n = walk(scene, casts).size; hidden.end(); return n; };
+  frame(); hidden.renew(); frame();
+  for (const g of groups) g.children[7].castShadow = true;
+  hidden.renew();
+  let found = 0;
+  for (let f = 0; f < 10; f++) found = frame();
+  check('asked for twice, all are sorted again', found === 4, `${found} of 4`);
+}
 { // Lists that are given up in the middle of a frame, as enough is shown at once
   const scene = new THREE.Scene(), hidden = skipHidden(scene);
   for (let i = 0; i < 20; i++) { const m = mesh(true); m.visible = false; m.layers.mask = 1; scene.add(m); }
