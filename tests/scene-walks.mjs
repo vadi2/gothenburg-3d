@@ -1,6 +1,6 @@
 // skip-hidden.js shortens the walks of three.js through the scene. Here full walks, written as three.js does them, check it on
 // scenes that change between frames: things are shown, hidden, moved, added and removed without a word, `layers` and `castShadow`
-// with a refresh(). Nothing that shows, casts a shadow or has moved may be missed. And then how perf.js uses it.
+// with a touch() or refresh(). Nothing that shows, casts a shadow or has moved may be missed. And then how perf.js uses it.
 // run-all: 1 s
 import * as THREE from 'three';
 import { skipHidden } from '../src/core/skip-hidden.js';

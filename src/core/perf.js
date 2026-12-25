@@ -129,8 +129,9 @@ export function optimiseScene(ctx, warm) {
       for (const [i, o] of family.entries()) if (yield* markTall(versions[i] ?? o.geometry, o.matrixWorld, ctx.heightAt)) tall.add(o);
       family.forEach((o, i) => {
         const entry = culled.find((c) => c.object === o);
-        if (entry && !versions[i]) { entry.tall = tall.has(o); entry.until = 0; }
-        if (!versions[i] || !entry) return; // no entry: cut into tiles, or without fog
+        if (!entry) return; // cut into tiles, or without fog
+        entry.until = 0; // its distances change below
+        if (!versions[i]) { entry.tall = tall.has(o); return; }
         const far = new THREE.Mesh(versions[i], o.material), reach = FAR[ctx.quality];
         far.name = 'far version';
         far.raycast = () => {};
@@ -141,7 +142,6 @@ export function optimiseScene(ctx, warm) {
         culled.push({ object: far, sphere: entry.sphere, maxDist: entry.maxDist, mask: entry.mask, minDist: reach, tall: tall.has(o) });
         entry.maxDist = Math.min(entry.maxDist, reach);
         entry.early = tall.has(o);
-        entry.until = 0;
         far.layers.mask = 0;
         stats.farModels++;
       });
@@ -182,7 +182,7 @@ export function optimiseScene(ctx, warm) {
   const last = new THREE.Vector3(Infinity, 0, 0);
   let lastFog = -1; // -1: something has arrived or changed
   let reach = Infinity, travelled = 0, round = 0; // reach: fogLimit() at the last look; travelled: m the camera has moved between the looks, and how far the fog has
-  /** Shows or hides one of `culled` by its distance. Returns whether that changed it. */
+  /** Shows or hides one of `culled` by its distance. */
   function place(c, fog) {
     const { object, sphere: { center, radius }, maxDist, mask, minDist = -Infinity, tall, early } = c, soon = fog * HANDOVER;
     const m = object.matrixWorld.elements, { x, y, z } = center; // written out, as this runs for thousands of tiles
@@ -194,9 +194,9 @@ export function optimiseScene(ctx, warm) {
     const from = tall ? Math.min(minDist, soon) : minDist, to = Math.min(early ? Math.min(maxDist, soon) : maxDist, tall ? fog * SIGHT : fog);
     c.until = travelled + Math.min(Math.abs(away - from), Math.abs(away - to)); // before that it cannot change
     const now = away >= from && away < to ? mask : 0;
-    if (object.layers.mask === now) return false;
+    if (object.layers.mask === now) return;
     object.layers.mask = now;
-    return true;
+    hidden.touch(object);
   }
   const cull = () => {
     const fog = fogLimit(scene.fog), way = camera.position.distanceTo(last), moved = way >= 5;
@@ -208,13 +208,12 @@ export function optimiseScene(ctx, warm) {
     for (let i = culled.length; i-- > 0;) {
       const c = culled[i], turn = i % ROUNDS === round;
       if (!turn && c.until > travelled) continue;
-      const { object, mask } = c;
-      if (turn && !isIn(scene, object)) { // let go of it, or the memory fills up as one rides. As it was, in case it comes back
-        culled.splice(i, 1);
-        object.layers.mask = mask;
-        seen.delete(object);
-        if (object.name === 'far version') object.removeFromParent();
-      } else if (place(c, fog)) hidden.touch(object);
+      if (!turn || isIn(scene, c.object)) { place(c, fog); continue; }
+      const { object, mask } = c; // let go of it, or the memory fills up as one rides. As it was, in case it comes back
+      culled.splice(i, 1);
+      object.layers.mask = mask;
+      seen.delete(object);
+      if (object.name === 'far version') object.removeFromParent();
     }
     stats.depthFirst = walls.update(last);
     if (moved) hidden.renew(); // features hide and show by distance as well

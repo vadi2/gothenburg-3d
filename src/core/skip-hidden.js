@@ -69,7 +69,7 @@ export function skipHidden(scene) {
     parent.removeEventListener('childadded', g.added);
     parent.removeEventListener('childremoved', g.removed);
   }
-  let queue = null; // groups that renew() still has to come to
+  let queue = []; // groups that renew() still has to come to
 
   function watch(parent) {
     if (!parent || groups.has(parent) || parent.updateMatrixWorld !== THREE.Object3D.prototype.updateMatrixWorld) return;
@@ -108,15 +108,13 @@ export function skipHidden(scene) {
     /** The same for all at once. */
     refresh() { for (const [parent, g] of groups) again(parent, g); },
     /** Call every few metres, as features change `castShadow` by distance and tell nobody. All are sorted again, a little in every step(). */
-    renew() { queue ??= [...groups.keys()]; },
+    renew() { if (!queue.length) queue = [...groups.keys()]; },
     /** Once per frame. */
     step() {
-      if (!queue) return;
       for (let n = 0; n < STEP && queue.length;) {
         const parent = queue.pop(), g = groups.get(parent);
         if (g) { n += inside(parent).length; again(parent, g); }
       }
-      if (!queue.length) queue = null;
     },
     /** Just before three.js collects what to draw. A camera with layers of its own may be after a hidden mesh: sky-warm.js. */
     begin(camera) {
