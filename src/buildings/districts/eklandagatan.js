@@ -34,6 +34,7 @@ export const LOOKS = {
   // The tower, a hotel now: white rows of windows between dark bands, white ends with a column of green panels.
   volratTower: { style: LAMELLA, walls: ['#dcdcd5'], tight: 1, plain: 1, roof: 'flat', cap: '#4f463f', board: 0.9, bands: { col: '#373f48', from: 0, to: 0.36, fronts: 1 }, gable: '#ecece6', ends: 0.4, strip: { from: 0.4, to: 0.6, col: '#5d8a72' }, stairs: { from: 0, to: 0.02, under: 7, col: '#ecece6' } },
   volratLow: { style: MODERN, walls: ['#c9cbc6'], seed: 60, roof: 'flat', cap: '#d3d5d0', board: 0.4 }, // the low parts at its foot: a guess
+  volratRock: { style: MODERN, walls: ['#c9cbc6'], seed: 60, roof: 'flat', cap: '#d3d5d0', board: 0.4, shut: 1 }, // its northern end stands against the rock; the hotel's doors are on the street
   // Olof Rudbecksgatan, 1942 to 1944: pale render under saddle roofs.
   rudbeck: { style: LAMELLA, felt: RED, lights: 0, walls: ['#d9d0b8'], roof: 'gabled', balcony: { cols: ['#d8d1be'], every: 3, min: 9 } },
   // Homes for pensioners, 1949: yellow brick under hipped tiles.
@@ -63,7 +64,7 @@ const HOUSES = [
   // Eklandagatan 52 to 72.
   [1314, 1923, 'eklaSlab'], [1304, 1956, 'eklaSlabPale'], [1293, 1990, 'eklaSlab'], [1282, 2023, 'eklaSlabPale'], [1271, 2056, 'eklaSlab'], [1238, 2092, 'eklaSlabPale'], [1220, 2148, 'eklaSlab'], [1199, 2215, 'eklaSlabPale'],
   // Volrat Thamsgatan.
-  [1165, 1720, 'volratSlab'], [1172, 1739, 'volratSlab'], [1180, 1758, 'volratSlab'], [1191, 1807, 'volratSlab'], [1201, 1826, 'volratSlab'], [1203, 1849, 'volratSlabGrey'], [1209, 1870, 'volratSlab'], [1206, 1892, 'volratSlab'], [1233.4, 1972, 'volratTower'], [1241.2, 1938.4, 'volratLow'], [1242.6, 1972.7, 'volratLow'],
+  [1165, 1720, 'volratSlab'], [1172, 1739, 'volratSlab'], [1180, 1758, 'volratSlab'], [1191, 1807, 'volratSlab'], [1201, 1826, 'volratSlab'], [1203, 1849, 'volratSlabGrey'], [1209, 1870, 'volratSlab'], [1206, 1892, 'volratSlab'], [1233.4, 1972, 'volratTower'], [1241.2, 1938.4, 'volratRock'], [1242.6, 1972.7, 'volratLow'],
   // Olof Rudbecksgatan.
   [1086, 1685, 'rudbeck', 0, 0, '#b48f7a'], [1106, 1720, 'rudbeck', 0, 0, '#b8957f'], [1122, 1747, 'rudbeck', 0, 0, '#b48f7a'], [1145, 1820, 'rudbeck'],
   // Brodhéns minne, the pump station, the school, the student house round the water tower.
