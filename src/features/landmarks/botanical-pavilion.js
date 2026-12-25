@@ -6,11 +6,11 @@ import { paint } from '../../core/landmark-kit.js';
 import { at, beam, edges, lid, wall } from './facade.js';
 
 const SHEET = paint('#93a39f', 'copper'), LOW_SHEET = paint('#87939a', 'roofing'), RIM = paint('#d5d8d8', 0), CEILING = paint('#b99a72', 'wood'), WALL = paint('#c8c4b5', 'wood'), WING_WALL = paint('#a9a79c', 'wood'), POST = paint('#e4e2da', 0);
-const FOOT = paint('#8d8a82', 'step'), DOOR = paint('#5d6f64', 'wood'), CLOTH = paint('#e9e8e2', 0), GREEN = paint('#1f5a4a', 0), TOP = paint('#8fb0a6', 0), PIPE = paint('#6b7072', 0);
+const FOOT = paint('#8d8a82', 'step'), DOOR = paint('#5d6f64', 'wood'), CLOTH = paint('#e9e8e2', 0), GREEN = paint('#1f5a4a', 0), TOP = paint('#8fb0a6', 0);
 const UP = [0, 1, 0], DOWN = [0, -1, 0];
 
 // The metres of the map, x east and z south, less this point.
-export const FROM = [-660, 2935];
+const FROM = [-660, 2935];
 const local = (ring) => ring.map(([x, z]) => [x - FROM[0], z - FROM[1]]);
 /** Points between those of an arc, so that it bends evenly. */
 const bent = (line) => line.flatMap((b, i) => {
@@ -21,7 +21,7 @@ const bent = (line) => line.flatMap((b, i) => {
 });
 const SOUTH = bent(local([[-670.7, 2929.7], [-665.5, 2931.2], [-661, 2933], [-657.4, 2935.8], [-654.3, 2939], [-651, 2943.6]])), LOW = 3.7; // the roof's edge over the yard
 const NORTH = bent(local([[-669.1, 2920.8], [-662.4, 2922.5], [-656.4, 2925.3], [-651.4, 2929.1], [-647.8, 2932.6], [-642.9, 2939.2]])), HIGH = 6.2;
-const WING = { inner: local([[-660.2, 2923.5], [-656.4, 2925.3], [-651.4, 2929.1], [-647.1, 2933.4]]), outer: local([[-657.8, 2917.5], [-653.9, 2919.35], [-650, 2921.2], [-641.8, 2929.4]]), high: 4.6, low: 3.9 };
+const WING = { inner: local([[-660.7, 2924.4], [-656.8, 2926], [-651.9, 2929.7], [-647.8, 2934.1]]), outer: local([[-657.8, 2917.5], [-653.9, 2919.35], [-650, 2921.2], [-641.8, 2929.4]]), high: 4.6, low: 3.9 };
 const AWNING = local([[-675.1, 2920.4], [-669.3, 2921.4], [-670.6, 2928.9], [-676.3, 2927.8]]), CLOTH_AT = 2.6;
 const THICK = 0.22, FRONT_IN = 0.09, BACK_IN = 0.965, GLASS = 1.25; // how far across the roof the two long walls stand; m of a pane
 
@@ -29,7 +29,7 @@ const across = (i, t) => SOUTH[i].map((v, k) => v + (NORTH[i][k] - v) * t), roof
 const inset = (i) => (i === 0 ? 1 : i === SOUTH.length - 1 ? -1 : 0) * 0.35; // the end walls stand back from the roof's ends
 const spot = (i, t) => { const p = across(i, t), s = inset(i); if (!s) return p; const q = across(i + Math.sign(s), t), l = Math.hypot(q[0] - p[0], q[1] - p[1]); return p.map((v, k) => v + ((q[k] - v) * Math.abs(s)) / l); };
 const front = SOUTH.map((_, i) => spot(i, FRONT_IN)), rear = NORTH.map((_, i) => spot(i, BACK_IN));
-const HALL = [...front, ...[...rear].reverse()], KITCHEN = [...WING.inner, ...[...WING.outer].reverse()];
+const HALL = [...front, ...[...rear].reverse()], KITCHEN = [...WING.inner, ...[...WING.outer].reverse()]; // it reaches 0.4 m into the hall: no gap between them
 
 // Tables: x, z on the map and how they are turned. The survey has none; they stand about where the photos have them.
 const TABLES = [
@@ -39,19 +39,6 @@ const TABLES = [
   [-664, 2947.6, 0.3], [-664.3, 2951.2, 1.2], [-658.4, 2949, 0.9], [-658.7, 2952.9, 0.4], [-663.4, 2956.7, 0.7], [-651.2, 2947.2, 0.2], [-647.8, 2945.4, 0.9], [-646.6, 2949, 0.5], // south of it, clear of the paths
 ].map(([x, z, turn]) => [x - FROM[0], z - FROM[1], turn]);
 const square = ([x, z], r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
-
-// The ground for BESIDE in features/pitches.js, on the map, as the photo of 2025 has it (in 2015 there were dark slabs along the front): red gravel round a lawn, and the grey gravel of the working yard, which reaches the wing.
-const round = (x, z, r) => Array.from({ length: 16 }, (_, k) => [x + r * Math.cos((k * Math.PI) / 8), z + r * Math.sin((k * Math.PI) / 8)]);
-export const PAVILION_GROUND = [
-  ['redgravel', [[-682.5, 2918.8], [-675.3, 2919.7], [-669, 2920.8], [-670.7, 2929.4], [-665.5, 2930.8], [-660, 2932.6], [-656, 2935.8], [-652.5, 2939.6], [-650.6, 2943], [-643.6, 2939.6], [-642.6, 2944.2], [-643.4, 2951.6], [-650.6, 2952], [-654.6, 2951.2],
-    [-655.8, 2954], [-657.6, 2957.6], [-661.6, 2959.6], [-665.4, 2957.6], [-666.8, 2951.4], [-665.8, 2945.6], [-661.2, 2944.8], [-658.4, 2942.4], [-661.2, 2938.6], [-666.2, 2935.4], [-671, 2935.6], [-676, 2934], [-683.6, 2933.6], [-683.3, 2927]]],
-  ['redgravel', round(-678.6, 2939.4, 4.7)],
-  ['gravel', [[-660.8, 2913.2], [-657.6, 2909.6], [-648, 2908.6], [-640, 2912], [-626, 2918], [-624, 2923], [-624.5, 2930.5], [-621, 2936.5], [-621, 2966], [-627.5, 2967.5], [-637.5, 2970], [-637.5, 2985], [-636, 3000], [-638, 3012], [-642, 3010],
-    [-645, 3005], [-657, 3015.5], [-670, 3020], [-673.5, 3011], [-676, 3003.5], [-671, 2996.2], [-664.5, 2992], [-646.5, 2979.2], [-643, 2984], [-641.2, 2980], [-641, 2962.5], [-643.5, 2959.5], [-643, 2948], [-642.5, 2941], [-643.2, 2938.6],
-    [-647.4, 2932.6], [-642.2, 2929.2], [-650.3, 2921.6], [-657.9, 2917.9]]],
-];
-/** Rows of shrubs, as GARDEN_ROWS in yards/plots.js: middle, direction, length; they stand round the lawn and the tables, as in the photo. */
-export const PAVILION_ROWS = [[-674.6, 2943.6, 0.71, -0.71, 3], [-683.2, 2943.4, 0.71, 0.71, 3.4], [-668.6, 2948.6, 0.1, 1, 6], [-653.6, 2955.4, 0.35, -0.94, 5], [-672.6, 2938.2, 0.3, 0.95, 2.4], [-646.2, 2953.2, 1, 0, 6]];
 
 export default [{
   name: 'Botaniska Paviljongen', at: [-659, 2928], origin: FROM, heading: 0, sea: 33.6, door: [2, 2], open: true, tall: LOW, unplanted: true,
@@ -99,7 +86,6 @@ function hall(f, drop) {
     const from = low === e.a ? 1.5 : e.len - 1.5;
     for (const k of [0, 1, 2]) f.window(...at(e, from + (low === e.a ? 1 : -1) * k * 1.5), ...e.n, 0.12, 1.3, 2.2, { frame: POST, fw: 0.07, out: 0.05, depth: 0.08, bars: [0, 1], lit: 0.7 });
   }
-  f.drain(walls[0], 0.2, -0.1, top, { hex: PIPE }); f.drain(walls[n - 2], walls[n - 2].len - 0.2, -0.1, top, { hex: PIPE });
 }
 
 function wing(f, drop) {
@@ -124,7 +110,7 @@ function awning(p, f) {
   const mid = [0, 1].map((k) => AWNING.reduce((s, v) => s + v[k], 0) / 4);
   lid(f, AWNING, mid, (x, z) => CLOTH_AT + (x === mid[0] && z === mid[1] ? 0.25 : 0), CLOTH);
   AWNING.forEach((a, i) => { const b = AWNING[(i + 1) % 4]; f.tri(CLOTH, [a[0], CLOTH_AT - 0.02, a[1]], [b[0], CLOTH_AT - 0.02, b[1]], [mid[0], CLOTH_AT + 0.23, mid[1]], DOWN); });
-  for (const e of edges(AWNING)) { wall(f, e, CLOTH_AT - 0.22, CLOTH_AT, CLOTH); beam(p, [e.a[0], CLOTH_AT - 0.1, e.a[1]], [e.b[0], CLOTH_AT - 0.1, e.b[1]], 0.08, POST); }
+  for (const e of edges(AWNING)) { for (const n of [e.n, e.n.map((v) => -v)]) wall(f, { ...e, n }, CLOTH_AT - 0.22, CLOTH_AT, CLOTH); beam(p, [e.a[0], CLOTH_AT - 0.1, e.a[1]], [e.b[0], CLOTH_AT - 0.1, e.b[1]], 0.08, POST); }
   for (const [x, z] of AWNING) p.limb([x, p.ground(x, z) - 0.2, z], [x, CLOTH_AT - 0.05, z], 0.05, 0.05, POST, 6);
 }
 

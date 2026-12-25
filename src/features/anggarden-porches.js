@@ -9,11 +9,12 @@ const FLOOR = 0.42, SILL = 0.7, LIGHT = 0.62, POST = 0.045, PLATE = 0.14, BAY = 
 
 /** Each row: a point near its middle, `turn` of its walls, and its porches: from and to along the wall, the house's wall and the front, measured out from the
  * point, and the height of the roof over the ground at the wall and at the front, all in metres. `sheet`: a white roof, not a glass one;
- * `last`: the door is in the last bay, not the first, as a shed stands there; `back`: it reaches past the corner of the house and has a fourth wall. */
+ * `last`: the door is in the last bay, not the first, as a shed stands there; `end`: the door is in the end wall, by the house, as a path runs
+ * along the front; `back`: it reaches past the corner of the house and has a fourth wall. */
 const ROWS = [
   { x: -1042.1, z: 3064.3, turn: 0.9476, porches: [[9.2, 12.7, -0.73, 1.4, 3.4, 3.4], [1.8, 5.2, -0.73, 1.3, 3.5, 3.5], [-5.1, -1.8, -0.73, 1.3, 3.5, 3.5], [-12.7, -9.4, -0.77, 1.4, 3.5, 3.5]] },
   { x: -1084.8, z: 3123.4, turn: 0.9522, porches: [[6.1, 9.5, -1.66, 1.7, 3.4, 3.4, { sheet: 1 }], [-9.4, -5.9, -1.71, 0.9, 3.2, 3]] },
-  { x: -995.9, z: 3116.9, turn: -1.6717, porches: [[-19, -16, -1.61, 0.9, 4, 4], [-9.7, -6.2, -1.58, 1, 3.9, 3.6], [-1.7, 1.9, -1.52, 0.7, 4.1, 3.9], [6.1, 9.6, -1.52, 0.8, 3.8, 3.6], [16.3, 19.1, -1.5, 1.8, 3.7, 3.7, { last: 1 }]] },
+  { x: -995.9, z: 3116.9, turn: -1.6717, porches: [[-19, -16, -1.61, 0.9, 4, 4, { end: 1 }], [-9.7, -6.2, -1.58, 1, 3.9, 3.6], [-1.7, 1.9, -1.52, 0.7, 4.1, 3.9], [6.1, 9.6, -1.52, 0.8, 3.8, 3.6], [16.3, 19.1, -1.5, 1.8, 3.7, 3.7, { last: 1 }]] },
   { x: -999.8, z: 3172.9, turn: -0.0788, porches: [[-1.7, 1.6, -1.28, 1.1, 3.4, 3.3, { back: 1 }]] },
 ];
 
@@ -33,7 +34,7 @@ export default {
 
 const baysOf = (long) => Math.max(2, Math.round(long / BAY));
 
-function build(p, [u0, u1, wall, front, high, low, { sheet, last, back } = {}]) {
+function build(p, [u0, u1, wall, front, high, low, { sheet, last, end, back } = {}]) {
   const ground = p.ground((u0 + u1) / 2, (wall + front) / 2), top = ground + low, floor = ground + FLOOR, inner = ground + high, sill = floor + SILL;
   const foot = Math.min(...[[u0, front], [u1, front], [u0, wall], [u1, wall]].map((q) => p.ground(...q))) - 0.3;
   const roofAt = (v) => inner + ((top - inner) * (v - wall)) / (front - wall);
@@ -56,11 +57,12 @@ function build(p, [u0, u1, wall, front, high, low, { sheet, last, back } = {}]) 
     }
     for (let i = 0; i <= bays; i++) { const s = Math.min(long - POST, Math.max(POST, i * wide)); part(s - POST, s + POST, foot, roof(s), 0.1, -0.04, FRAME); }
   };
-  const wide = u1 - u0, deep = front - wall, bays = baysOf(wide), door = last ? bays - 1 : 0;
-  side([u0, front], [1, 0], [0, 1], wide, door);
-  side([u1, front], [0, -1], [1, 0], deep);
+  const wide = u1 - u0, deep = front - wall, bays = baysOf(end ? deep : wide), door = last || end ? bays - 1 : 0;
+  side([u0, front], [1, 0], [0, 1], wide, end ? -1 : door);
+  side([u1, front], [0, -1], [1, 0], deep, end ? door : -1);
   side([u0, wall], [0, 1], [-1, 0], deep);
   if (back) side([u1, wall], [-1, 0], [0, -1], wide);
+  if (back) p.box(wide, PLATE, 0.1, FRAME, (u0 + u1) / 2, inner - PLATE / 2 - 0.02, wall + 0.05);
   // The roof: a slab along the slope, with a bar over every joint of the glass
   const fall = Math.atan2(inner - top, deep), slope = Math.hypot(deep, inner - top) + EAVE, tilt = (u, w, thick, lift, hex) =>
     p.add(new THREE.BoxGeometry(w, thick, slope), hex, new THREE.Matrix4().makeRotationX(fall).setPosition(u, (inner + top) / 2 - (EAVE / 2) * Math.tan(fall) + lift, (wall + front + EAVE) / 2));
@@ -70,6 +72,7 @@ function build(p, [u0, u1, wall, front, high, low, { sheet, last, back } = {}]) 
   p.box(wide, PLATE, 0.1, FRAME, (u0 + u1) / 2, top - PLATE / 2 - 0.02, front - 0.05);
   p.box(wide + 2 * EAVE, 0.09, 0.09, FRAME, (u0 + u1) / 2, top - 0.03 - EAVE * Math.tan(fall), front + EAVE);
   for (const u of [u0 + 0.05, u1 - 0.05]) p.add(new THREE.BoxGeometry(0.1, PLATE, slope - EAVE), FRAME, new THREE.Matrix4().makeRotationX(fall).setPosition(u, (inner + top) / 2 - PLATE / 2 - 0.02, (wall + front) / 2));
-  const bay = wide / bays;
-  p.steps(u0 + (door + 0.5) * bay, front, 0, 1, bay + 0.1, floor, 0.5);
+  const bay = (end ? deep : wide) / bays;
+  if (end) p.steps(u1, front - (door + 0.5) * bay, 1, 0, bay + 0.1, floor, 0.5);
+  else p.steps(u0 + (door + 0.5) * bay, front, 0, 1, bay + 0.1, floor, 0.5);
 }
