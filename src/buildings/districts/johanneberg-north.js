@@ -23,6 +23,8 @@ const BRICKS = {
 };
 const CORNER = 'Corner';
 
+const pair = { style: LAMELLA, walls: ['#d9d2c0'], roof: 'flat', cap: '#64727a', deck: ['#64727a'], noPlant: 1 };
+
 export const LOOKS = {
   ...BRICKS, ...Object.fromEntries(Object.entries(BRICKS).map(([name, look]) => [name + CORNER, { ...look, bend: 1 }])),
   njCream: slab('#d9d0b8', '#d8d1be', flat), njWhite: slab('#dcd8cc', '#d8d3c5', flat), njSand: slab('#cdbfa0', '#d2c8ae', flat),
@@ -47,7 +49,9 @@ export const LOOKS = {
   // The parish house beside Johannebergskyrkan, brick under orange tiles, and the link to the church under copper.
   njParish: { ...plain, roof: 'gabled', plain: 1 }, njParishLink: { style: MODERN, walls: ['#785543'], brick: 1, seed: 60, roof: 'flat', cap: '#6fb0a0', deck: ['#6fb0a0'] },
   // The student home Viktor Rydberg, 1952.
-  njStudents: { style: LAMELLA, brick: 1, tiles: 1, roof: 'gabled', walls: ['#a98c63'], plain: 1 },
+  njStudents: { style: LAMELLA, brick: 1, tiles: 1, roof: 'gabled', walls: ['#a98c63'], plain: 1, lights: 0 },
+  // Volrat Thamsgatan 2, 2019: flat roofs of grey sheet with solar panels, off the aerial photo of 2025; the pale walls after the sketch in the plan of 2015
+  njPairWest: { ...pair, solar: { at: [[1136.7, 1648.1, 1140.8, 1663, 3.2], [1141.1, 1646.7, 1146.1, 1661.4, 4.4]] } }, njPairEast: { ...pair, solar: { at: [[1153.6, 1639.1, 1158.4, 1654.7, 3.9]] } }, njPairLink: { ...pair, style: MODERN, walls: ['#6d7679'] },
 };
 
 const BLOCKS = [
@@ -64,6 +68,7 @@ const HOUSES = [
   [437.6, 1565.7, 'njWard', 0, 0, undefined, 3], [471.1, 1549.8, 'njWard', 0, 0, undefined, 3], [504.8, 1534.4, 'njWard', 0, 0, undefined, 3], [454.6, 1558.3, 'njWardLink'],
   [542.2, 1702.9, 'njSlate', 0, 0, undefined, 5], [576.3, 1709.2, 'njSlate', 0, 0, undefined, 8], [586.6, 1748, 'njSlate', 0, 0, undefined, 12], [626.5, 1709.3, 'njCopperTop'],
   [760, 1956.9, 'njBlack'], [758.9, 2248.6, 'njLab'], [1032.6, 1776.1, 'njWater'],
+  [1142, 1654, 'njPairWest', 0, 0, undefined, 3], [1154.9, 1647, 'njPairEast', 0, 0, undefined, 4], [1149.2, 1651.6, 'njPairLink'],
   [788.7, 1763.4, 'njParish', 0, 0, '#cf7c4a'], [791, 1783, 'njParishLink'],
   [643.9, 1621.3, 'njPlain', 0, 0, '#c98a5f'], [653.5, 1641.3, 'njPlain', 0, 0, '#cf8d5e'], [662.6, 1656.8, 'njPlain', 0, 0, '#c98a5f'], [671.5, 1671.7, 'njPlain', 0, 0, '#b05550'],
   [690.1, 1467.4, 'njTerrace', 0, 0, '#d08c5c'], [720.4, 1475.5, 'njTerraceDormers', 0, 0, '#d08c5c'], [685, 1455.5, 'njTerrace', 0, 0, '#d08c5c'], [673.2, 1443.3, 'njTerrace', 0, 0, '#d08c5c'], [681.2, 1417.2, 'njTerrace', 0, 0, '#d08c5c'], [689.9, 1398.5, 'njTerrace', 0, 0, '#d08c5c'],
@@ -72,12 +77,16 @@ const HOUSES = [
   [770, 1551, 'njWhite', 0, 0, '#d2c0af'], [800, 1578, 'njSand', 0, 0, '#b78370'], [768, 1599, 'njCream', 0, 0, '#968980'], [796, 1625, 'njWhite', 0, 0, '#6e8488'],
   [781, 2304, 'njSaddle', 0, 0, '#ba937b'], [813, 2291, 'njSaddleWarm', 0, 0, '#ca9673'], [849, 2277, 'njSaddle', 0, 0, '#c18a68'], [801, 2367, 'njSaddleWarm', 0, 0, '#c19b85'], [838, 2358, 'njSaddle', 0, 0, '#bd8c70'],
   [883, 2263, 'njDormerWest', 0, 0, '#99816a'], [918, 2249, 'njDormerEast', 0, 0, '#95806b'], [878, 2348, 'njLow'], [917, 2339, 'njLow'], [957, 2329, 'njLow'],
-  [1186, 1920, 'njPlate', 0, 0, '#c2c5c6'], [961, 1874, 'njStudents', 0, 0, '#a06a58'], [963, 1843, 'njStudents', 0, 0, '#bd7d62'], [955, 1819, 'njStudents', 0, 0, '#b87a60'],
+  [1186, 1920, 'njPlate', 0, 0, '#c2c5c6'], [961, 1874, 'njStudents', 0, 0, '#b78262'], [963, 1843, 'njStudents', 0, 0, '#bd7d62'], [955, 1819, 'njStudents', 0, 0, '#b87a60'],
 ];
+
+/** Dormers on the southern house of the student homes in Gibraltargatan, three to a side; they are pointed in the photo. See ../slope-works.js. */
+const DORMERS = [{ kind: 'box', w: 2.2, d: 3.4, col: '#b0604f', at: [955, 1871.5, 955, 1877, 955, 1883.5, 965.6, 1871.5, 965.6, 1877, 965.6, 1883.5] }];
 
 export function settle(buildings, chance) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
+    if (b.look === 'njStudents' && houseAt([[961, 1874]], b.r[0])) b.tops = DORMERS;
     if (b.look || b.mh || b.c !== 'apartments') continue;
     const r = b.r[0], xs = r.filter((_, i) => !(i % 2)), ys = r.filter((_, i) => i % 2);
     const x = (Math.min(...xs) + Math.max(...xs)) / 20, z = -(Math.min(...ys) + Math.max(...ys)) / 20, block = BLOCKS.find(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);

@@ -1,7 +1,7 @@
 # Eklandagatan and the slope east of Övre Johanneberg
 
 From the city museum's book on the modern city (part 1, Johanneberg and Krokslätt) and photos on Wikimedia Commons ("Eklandagatan", "23-25", "33",
-"44", "45C", "46", "Göteborg, Volrat Thamsgatan-1", "Studenthus i Johanneberg"). Used as reference only. House numbers from OpenStreetMap.
+"44", "45C", "46", "Göteborg, Volrat Thamsgatan-1", "Studenthus i Johanneberg"). Used as reference only. House numbers from OpenStreetMap. The pumping station and number 2: two photos and a sketch in the city's plan description for Volrat Thamsgatan (2015), the base map, the laser scan of the ground, the aerial photo of 2025.
 
 | Houses | Seen or written |
 |---|---|
@@ -13,7 +13,8 @@ From the city museum's book on the modern city (part 1, Johanneberg and Krokslä
 | Eklandagatan 52 to 72 | 1938 to 1939. Slabs of four floors, smooth pale render, red tiles, some balconies run round the corner |
 | Volrat Thamsgatan | 1960. Slabs of three floors: black enamelled sheet, white windows, end walls of pale concrete, red doors. The tower is a hotel now: white rows of windows between dark bands (brown in one photo, blue-grey in another), with a brown floor for machines on top; a painting covers the side to the valley, not in the game |
 | Brodhéns minne, Lagerbringsgatan 2 | 1949. Two houses of 2½ floors in yellow-grey brick under hipped tiles, an arcade along the front |
-| The pumping station, Volrat Thamsgatan 4 | 1923. One floor of yellow brick under a high hipped roof |
+| The pumping station, Volrat Thamsgatan 4 | 1923. One floor of yellow brick with deep level joints, arched windows with a fan of joints, a gable front with a curved top over the door, under a high hipped roof of green copper with dormers and two chimneys. It stands about 2 m below the pavement, behind a retaining wall with a tubular railing. To the north a wing of 1985: beige render, tall green windows, pale sheet, joined by a glazed link |
+| Volrat Thamsgatan 2 | 2019, flats. Two flat-roofed houses, roof edges 49.7 m above the sea, with a lower link (44.2 m) between them; solar panels on both. The colour of the walls is from a sketch of 2015, not from a photo |
 | Johannebergsskolan | 1950. Two to three floors of yellow brick, tiles |
 | Olof Rudbecksgatan | 1942 to 1944. The same pale render as Övre Johanneberg but saddle roofs |
 

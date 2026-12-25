@@ -35,10 +35,9 @@ export const LOOKS = {
   volratTower: { style: LAMELLA, walls: ['#dcdcd5'], tight: 1, plain: 1, roof: 'flat', cap: '#4f463f', board: 0.9, bands: { col: '#373f48', from: 0, to: 0.36, fronts: 1 }, gable: '#ecece6', ends: 0.4, strip: { from: 0.4, to: 0.6, col: '#5d8a72' }, stairs: { from: 0, to: 0.02, under: 7, col: '#ecece6' } },
   volratLow: { style: MODERN, walls: ['#c9cbc6'], seed: 60, roof: 'flat', cap: '#d3d5d0', board: 0.4 }, // the low parts at its foot: a guess
   // Olof Rudbecksgatan, 1942 to 1944: pale render under saddle roofs.
-  rudbeck: { style: LAMELLA, felt: RED, walls: ['#d9d0b8'], roof: 'gabled', balcony: { cols: ['#d8d1be'], every: 3, min: 9 } },
-  // Homes for pensioners, 1949, and the pumping station of 1923: yellow brick under hipped tiles.
+  rudbeck: { style: LAMELLA, felt: RED, lights: 0, walls: ['#d9d0b8'], roof: 'gabled', balcony: { cols: ['#d8d1be'], every: 3, min: 9 } },
+  // Homes for pensioners, 1949: yellow brick under hipped tiles.
   brodhen: { style: LAMELLA, felt: '#93807a', walls: ['#ab9a76'], brick: 1, roof: 'hipped', plain: 1 },
-  pumpStation: { style: LAMELLA, felt: RED, walls: ['#ad9668'], brick: 1, roof: 'hipped', pitch: 0.7, hall: 1, plain: 1 },
   // Johannebergsskolan, 1950.
   johaGym: { style: LAMELLA, walls: ['#b59a6d'], brick: 1, roof: 'flat', cap: '#4b5054', deck: ['#7b8084'], plain: 1, noPlant: 1, works: HALL }, // the school's gym
   johaSchool: { style: LAMELLA, felt: RED, walls: ['#b59a6d'], brick: 1, roof: 'gabled', plain: 1 },
@@ -66,9 +65,9 @@ const HOUSES = [
   // Volrat Thamsgatan.
   [1165, 1720, 'volratSlab'], [1172, 1739, 'volratSlab'], [1180, 1758, 'volratSlab'], [1191, 1807, 'volratSlab'], [1201, 1826, 'volratSlab'], [1203, 1849, 'volratSlabGrey'], [1209, 1870, 'volratSlab'], [1206, 1892, 'volratSlab'], [1233.4, 1972, 'volratTower'], [1241.2, 1938.4, 'volratLow'], [1242.6, 1972.7, 'volratLow'],
   // Olof Rudbecksgatan.
-  [1086, 1685, 'rudbeck'], [1106, 1720, 'rudbeck'], [1122, 1747, 'rudbeck'], [1145, 1820, 'rudbeck'],
+  [1086, 1685, 'rudbeck', 0, 0, '#b48f7a'], [1106, 1720, 'rudbeck', 0, 0, '#b8957f'], [1122, 1747, 'rudbeck', 0, 0, '#b48f7a'], [1145, 1820, 'rudbeck'],
   // Brodhéns minne, the pump station, the school, the student house round the water tower.
-  [873, 1645, 'brodhen'], [900, 1686, 'brodhen'], [1153, 1684, 'pumpStation'], [1045, 1812, 'johaSchool'], [1012, 1830, 'johaSchool'], [998, 1842, 'johaSchoolCorner'], [1013, 1870, 'johaSchool'], [1083, 1865, 'johaSchool'], [1081, 1825, 'johaGym'], [1018, 1753, 'towerRing'],
+  [873, 1645, 'brodhen'], [900, 1686, 'brodhen'], [1045, 1812, 'johaSchool'], [1012, 1830, 'johaSchool'], [998, 1842, 'johaSchoolCorner'], [1013, 1870, 'johaSchool'], [1083, 1865, 'johaSchool'], [1081, 1825, 'johaGym'], [1018, 1753, 'towerRing'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
