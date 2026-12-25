@@ -1,6 +1,6 @@
 """Four villas of Grimmered made of parts, which the map draws as one house or without a low part (T70). The form is that of BLOCKS in split_blocks.py.
 Read off the city's aerial photo of 2025; the heights of the low parts are guesses."""
-FLAT = {"rs": "flat", "ro": None, "g": 1, "e": None}
+FLAT = {"rs": "flat", "ro": None, "g": None, "e": None}
 BLOCKS = [
     # Tiles only over the middle; the parts in the north and west have pale flat roofs.
     ((-40823, -44284), 12, [

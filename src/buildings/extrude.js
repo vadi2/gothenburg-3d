@@ -223,8 +223,8 @@ export const extruder = {
       let room = b.room ?? 0; // metres that a house wants free in front of its doors; one that has them nowhere makes do with less. It gets a front and a garden door, whatever its walls are made of
       const clearIn = (r) => (i, at, bays) => !wallBefore(r, i, at, bays, room);
       const pick = () => houseDoors(outer, ground[0], base, BAY[style], j, clearIn(outer));
-      let small = (style === WOOD || room) && area < 400 && !ROWS.has(b.c) ? pick() : null;
-      if (room && !small?.length) { room = 0; small &&= pick(); }
+      let small = (room || (style === WOOD && !ROWS.has(b.c))) && area < 400 ? pick() : null;
+      if (room && small && !small.length) { room = 0; small = pick(); }
       const doors = !low ? null : look?.gates ? [facing(outer, look.gates)] : look?.doors ? lookSides(outer, { to: look.doors }).sides : shedDoors(outer, garage, area, j2);
       const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), office = style === MODERN && !mh && (area > 150 || !!b.doors);
       // Offices: bays as the shader draws them, and an entrance as wide as `span` bays on the front and the back.

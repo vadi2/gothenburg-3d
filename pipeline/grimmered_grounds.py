@@ -1,6 +1,6 @@
 """Grounds between houses of Grimmered that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/landuse.json and garden-paving.json (T70).
 
-Usage: python3 -I pipeline/grimmered_grounds.py public/data          after garden_paving.py, and as often as you like: what is there already it leaves alone.
+Usage: python3 -I pipeline/grimmered_grounds.py public/data          after garden_paving.py and asphalt_yards.py, and as often as you like: what is there already it leaves alone.
 """
 import json, pathlib, sys
 
@@ -31,6 +31,8 @@ PATIOS = [
 ]
 TURN = -4.3  # degrees: so far the houses stand from north to south
 LEAST = 2    # m2
+THIN = 0.4   # m: half the width of a strip too thin to leave
+HERE = shapely.box(-4180, -4300, -3700, -3640)  # m east and north
 
 
 def north(points):
@@ -53,10 +55,21 @@ def main(data):
     cut = [shape(b["r"]) for b in read("buildings")["buildings"]]
     grounds = [north(points) for _, points in GROUNDS]
     cut = shapely.union_all([g for g in cut if g.intersects(ours)] + grounds + [north(LAWN)])
-    new = [[1, *(dm(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors))] for slab in slabs for p in polygons(slab.difference(cut)) if p.area >= LEAST]
-    # What the program saw in the playground is its sand; what it saw here gives way to these.
-    clear = shapely.union_all([ours, *grounds])
-    kept = [a for a in paving["paved"] if a in new or shape(a[1:]).difference(clear).area >= 0.2 * shape(a[1:]).area]
+    rows = lambda kind, left: [[kind, *(dm(list(r.coords)[:-1]) for r in (p.exterior, *p.interiors))] for p in polygons(left) if p.area >= LEAST]
+    new, laid = [], cut
+    for slab in slabs:
+        new += rows(1, slab.difference(laid))
+        laid = laid.union(slab)
+    # What the program saw in the playground is its sand; there, here and under the asphalt of asphalt_yards.py what it saw gives way.
+    asphalt = [shape(a) for a in read("car-parks")["areas"]]
+    clear = shapely.union_all([ours, *grounds, *(a for a in asphalt if a.intersects(HERE))])
+    kept = []
+    for a in paving["paved"]:
+        old = shape(a[1:])
+        if a in new or not old.intersects(HERE) or old.intersection(clear).area < 1:
+            kept.append(a)
+        else:
+            kept += rows(a[0], old.difference(clear).buffer(-THIN, join_style="mitre").buffer(THIN, join_style="mitre"))
     paving["paved"] = kept + [a for a in new if a not in kept]
     (data / "garden-paving.json").write_text(in_lines(paving))
     print(f"{len(new)} places paved")

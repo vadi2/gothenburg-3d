@@ -9,7 +9,7 @@ import { WEST } from './grimmered-west.js';
 import { LOOKS as TERRACE_LOOKS, NAMED as TERRACES, DECKS } from './grimmered-terraces.js';
 import { CLOSED } from './rows.js';
 import { settleHouses } from './settle.js';
-import { LAMELLA, STONE, WOOD } from '../styles.js';
+import { LAMELLA, STONE, WOOD, PLAIN } from '../styles.js';
 
 const row = (wall, boxes, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'gabled', pitch: 0.75, boxes: { every: 9, sill: 0.7, ...boxes }, ...more });
 
@@ -28,6 +28,8 @@ export const LOOKS = {
   grimmeredBrickRow: row('#9d5a44', { col: '#6b6f72', every: 7.3, to: [-1, 0] }, { brick: 1 }),
   // Homes in a T round small gardens under low ridges of grey sheet. Their walls are hardly seen from above: a guess.
   grimmeredAtrium: { style: LAMELLA, walls: ['#a8735d'], brick: 1, plain: 1, roof: 'gabled', wings: 1, pitch: 0.14, sheet: '#667078', stack: 0, lights: 0 },
+  // The low stores by the fourth row of brick, their doors away from it. Planks: a guess.
+  grimmeredStore: { style: PLAIN, plain: 1, walls: ['#7d6a58'], roof: 'flat', gates: [1, 0] },
   // Preschools of one floor. The walls are a guess.
   grimmeredPreschool: { style: WOOD, walls: ['#8f4a3b', '#c7a560'], roof: 'gabled', pitch: 0.4 },
   grimmeredPreschoolNew: { style: WOOD, walls: ['#8b7a66'], brick: 1, sheet: '#4e5357', roof: 'gabled', pitch: 0.3, tiles: 1 },
@@ -59,6 +61,7 @@ const NAMED = [
   ...TERRACES,
   [-4002, 4149, 'edgeCourt'], [-3996, 4170, 'edgeHall'], [-4159, 4150, 'edgeShop', 32, 1],
   ...[[-3844, 3844], [-3845, 3859], [-3846, 3874], [-3809, 3847], [-3810, 3862], [-3811, 3876], [-3776, 3850], [-3776.5, 3865], [-3778, 3879]].map(([x, z]) => [x, z, 'grimmeredAtrium']),
+  ...[[-3483, 3660], [-3483, 3666], [-3484, 3673], [-3484, 3677], [-3484, 3680], [-3485, 3687], [-3485, 3694], [-3486, 3701]].map(([x, z]) => [x, z, 'grimmeredStore']),
   [-3413, 3396, 'grimmeredPreschool'], [-3380, 3402, 'grimmeredPreschool'], [-3400, 3378, 'grimmeredPreschool'],
   [-3571, 3856, 'grimmeredPreschool'], [-3600, 3824, 'grimmeredPreschool'], [-3576, 3814, 'grimmeredPreschool'],
   [-3640, 3798, 'grimmeredPreschool'], [-3660, 3814, 'grimmeredPreschool'], [-3636, 3815, 'grimmeredPreschool'], [-3588, 3770, 'grimmeredPreschoolNew'],
@@ -125,6 +128,7 @@ const beyond = (x, z) => x < -3560 && z > 3029 && (x < -3971 || z > 4140); // th
 const HOMES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'bungalow', 'apartments', 'residential', 'office', 'school', undefined, null]);
 const GARAGES = new Set(['garage', 'garages', 'carport']);
 const ROOM = 2.5; // metres free in front of a door, where a wall of the house has them
+const ROOMY = /^grimmered(Home|Atrium|BrickRow)/; // looks whose doors want it too
 const NEAR = 25; // metres from a garage to the house whose colour it has
 
 /** Sets the looks and the colours of the walls. Heights stay as the map has them. Returns how many houses it found. */
@@ -136,6 +140,8 @@ export function settle(buildings, chance) {
   const decks = new Map(DECKS.map(([x, z, colour]) => [`${x},${z}`, colour]));
   const homes = [], garages = [];
   for (const b of buildings) {
+    if (ROOMY.test(b.look) && b.r[0][1] < -36500) b.room = ROOM;
+    if (b.look === 'grimmeredStore') b.hut = 1; // an outbuilding, though its height is not guessed by chance
     const r = b.r[0];
     if (b.mh || b.look || !inside(RING, r[0] / 10, -r[1] / 10) && !beyond(r[0] / 10, -r[1] / 10)) continue;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
