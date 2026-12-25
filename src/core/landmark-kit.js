@@ -124,10 +124,10 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
       if (at >= 0) i = Math.min(i, at); // -1: replaced before
     }
     if (i === Infinity) { console.warn(`[${featureName}] no building at ${x},${z}`); return null; }
-    if (keep) { Object.assign(buildings[i], { modelled: 1, h: keep }); return flatToXZArray(buildings[i].r[0]); }
-    const b = buildings[i], last = buildings.pop(); // houses take their colour from their place in the list, so keep the rest in order
+    const b = buildings[i], ring = flatToXZArray(b.r[0]);
+    if (keep) { Object.assign(b, { modelled: 1, h: keep }); taken.set(ring, b); return ring; }
+    const last = buildings.pop(); // houses take their colour from their place in the list, so keep the rest in order
     if (last !== b) buildings[i] = last;
-    const ring = flatToXZArray(b.r[0]);
     if (solid) { ctx.addCollider(ring, 'building', b); (ctx.modelled ??= []).push(b); } // modelled: walls that are no longer in the list, for the trees
     taken.set(ring, b);
     return ring;

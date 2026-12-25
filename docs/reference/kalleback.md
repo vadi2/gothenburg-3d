@@ -43,7 +43,8 @@ One height each on the map; the survey has several. Metres above the sea; in the
 - **Measured:** the levels. **Read off the photo:** most lines between the parts, the panels, that the three wings have ridged roofs of sheet. **Guessed:** every wall and window of both offices and the hall, the slope of the wings' roofs.
 - **Asphalt that the map does not know** (photo of 2025; `YARDS` in `pipeline/asphalt_yards.py`): the court between the four towers (2725, 2680), in front of the garages (2800, 2705), the car park by the pitch
   (2857, 2665), round the northern point house (2590, 2505), beside the street at (2545, 2450), and between the third slab and the pavilion (2550, 2680).
-- **Not done:** the third round stair (3166, 3345), the glass pyramid between the wings, cars in the yards of the office of 2002.
+- **Asphalt round both** (photo of 2025, T55): between the wings of the office of 2002, along its west side and before the hall in the east; the forecourt with the turning circle and the strip of bays before the other. *Guess*: the two doors by that circle.
+- **Not done:** the third round stair (3166, 3345), the glass pyramid between the wings.
 
 ## Däckshuset, Smörgatan 23 to 27 (3023, 3048), Erik Friberger 1960
 
