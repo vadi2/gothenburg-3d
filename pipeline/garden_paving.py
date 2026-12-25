@@ -2,7 +2,7 @@
 
 Usage: python3 -I pipeline/garden_paving.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, shapely; two minutes)
 Source: Ortofoto 2017, 2019, 2021, 2023 and 2025 by Göteborgs Stad, CC0, all taken in spring, before the leaves came out.
-Writes garden-paving.json: {areas: [[x, y, x, y, ...]], paved: [[kind, outer ring, holes...]]} in decimetres; kind 0: asphalt, 1: slabs or concrete, 2: gravel.
+Writes garden-paving.json: {areas: [[x, y, x, y, ...]], paved: [[kind, outer ring, holes...]]} in decimetres; kind 0: asphalt, 1: slabs or concrete.
 A pixel counts as paved if it is neither green nor brown over the years: a lawn that is worn in one spring is green in another, and a car stands on a
 drive only now and then. The photos are too coarse for the edges, so rectangles square to the house are fitted to these pixels, as large as pays:
 each has to begin at a house or a street, or at another one. To add a district of src/ui/map/districts.js, put its name in DISTRICTS.
@@ -24,9 +24,9 @@ YEARS = [2017, 2019, 2021, 2023, 2025]
 PHOTO = SITE + "/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_%d&styles=&crs=CRS:84&format=image/jpeg&width=1000&height=1000&bbox=%s"
 TILE, PX = 250, 4            # m; pixels per metre
 SHADE = 0.68                 # brightness, as a share of the middle one of its square, below which a pixel says nothing: in the shade all is grey
-SEEN = 2                     # in so many photos it must lie in the light
-GREEN, EVER_GREEN = 0.05, 0.1  # (green - the mean of red and blue) / brightness: in the middle photo, and in the greenest
-BLUE, BROWN = -0.1, 0.27     # (red - blue) / brightness: a pool; earth, dry leaves
+SEEN = 3                     # in so many photos it must lie in the light
+GREEN, EVER_GREEN = 0.036, 0.1  # (green - the mean of red and blue) / brightness: in the middle photo, and in the greenest
+BLUE, BROWN = -0.1, 0.17     # (red - blue) / brightness: a pool; earth, dry leaves, and gravel, which looks the same
 HOUSE = 0.35                 # m round a house where its walls and eaves are seen
 VILLAS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
 WIDTH = {"primary": 6, "secondary": 5.5, "tertiary": 5.7, "residential": 2.9, "unclassified": 2.9, "living_street": 2.4, "service": 1.6}  # m from the middle of a street, with its pavement
@@ -95,7 +95,7 @@ def main(raw="data-raw", out="public/data"):
     areas = [shapely.Polygon(np.reshape([int(v) for v in outlines[n].split(",")], (-1, 2)) * [1, -1]) for n in DISTRICTS]
     houses = [(b.get("c"), shape(b["r"])) for b in load("buildings", "buildings") if b.get("c") != "roof"]
     lanes = [line(s).buffer(WIDTH[s["c"]], cap_style="flat") for s in load("roads", "segments") if s["c"] in WIDTH and not s.get("tu") and len(s["p"]) >= 4]
-    other = [shape(a) for a in load("car-parks", "areas")] + [shape(a["r"]) for a in load("landuse", "landuse") if a["c"] in {"pitch", "playground", "cemetery", "grave_yard"}]
+    other = [shape(a) for a in load("car-parks", "areas")] + [shape(a["r"]) for a in load("landuse", "landuse") if a["c"] in {"pitch", "playground", "cemetery", "grave_yard"}] + [shape(a["r"]) for a in load("rocks", "rocks")]
     found = []
     for area in areas:
         x0, y0, x1, y1 = area.bounds
@@ -136,16 +136,16 @@ def main(raw="data-raw", out="public/data"):
                 found.append((p.difference(ways), *tone, ways.dwithin(p, TOUCH)))
                 laid.append(p)
     dm = lambda g: [int(v) for v in np.round(np.array(g.coords)[:-1] * 10).ravel()]
-    kind = lambda light, brown, street: 2 if brown > 0.17 else 0 if street and light < 1.45 and brown < 0.12 else 1  # a guess: a photo shows the tone, not the stuff
+    kind = lambda light, brown, street: 0 if street and light < 1.45 and brown < 0.12 else 1  # a guess: a photo shows the tone, not the stuff
     rows, over = [], shapely.Polygon()
-    for k in range(3):  # none lies on another
+    for k in range(2):  # none lies on another
         of = shapely.union_all([p for p, *tone in found if kind(*tone) == k])
         for p in shapely.get_parts(of.buffer(0.3, join_style="mitre").buffer(-0.8, join_style="mitre").buffer(0.5, join_style="mitre").difference(over).simplify(0.2)):
             if p.geom_type == "Polygon" and p.area > LEAST:
                 rows.append([k, dm(p.exterior), *(dm(r) for r in p.interiors if shapely.Polygon(r).area > 1)])
         over = over | of.buffer(0.1)
     rows.sort()
-    print(len(rows), "areas,", [round(sum(shapely.Polygon(np.reshape(r[1], (-1, 2)) / 10).area for r in rows if r[0] == k)) for k in range(3)], "m2")
+    print(len(rows), "areas,", [round(sum(shapely.Polygon(np.reshape(r[1], (-1, 2)) / 10).area for r in rows if r[0] == k)) for k in range(2)], "m2")
     write = lambda name, items: f'"{name}":[\n' + ",\n".join(json.dumps(i, separators=(",", ":")) for i in items) + "\n]"
     (out / "garden-paving.json").write_text("{" + write("areas", [dm(a.exterior) for a in areas]) + ",\n" + write("paved", rows) + "}\n")
 
