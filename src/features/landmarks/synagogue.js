@@ -5,8 +5,8 @@
 import { C, paint } from '../../core/landmark-kit.js';
 import { at, edges, rect } from './facade.js';
 
-const BRICK = paint('#a89878', 'brick'), BAND = paint('#8f8063', 'brick'), MOULD = paint('#b3a484', 0), STONE = paint('#b5ac99', 'step');
-const SHEET = paint('#8f9a97', 'copper'), PATINA = paint('#7d9a93', 'copper'), OAK = paint('#5b4430', 'wood'), LEAD = paint('#5d6058', 0), IRON = paint('#1d1f20', 0);
+const BRICK = paint('#a3977b', 'brick'), BAND = paint('#887c64', 'brick'), MOULD = paint('#aea189', 0), STONE = paint('#b6ad9a', 'step');
+const SHEET = paint('#8f9a97', 'copper'), PATINA = paint('#8a9b98', 'copper'), OAK = paint('#5b4430', 'wood'), LEAD = paint('#5d6058', 0), IRON = paint('#1d1f20', 0);
 
 const L = 14.6, W = 6.7, EAVE = 12.5; // half length, half width, height of the gutter
 const BAY = 3.1, SIDE_BAY = 4.4; // width of a corner bay on the front and on the long sides
@@ -61,7 +61,7 @@ function teeth(f, e, y0, y1, pitch, w, d, hex) {
   for (let i = 0; i < n; i++) f.fine.block(...at(e, (e.len * (i + 0.5)) / n), ...e.n, w, y0, y1, d, hex);
 }
 
-/** The sunk field between two pilaster strips: teeth along its upper edge. */
+/** Shallow pilaster strips from the plinth to the cornice, at each of `ts` metres along a wall. */
 function strips(f, e, ts, w) { for (const t of ts) f.block(...at(e, t), ...e.n, w, 0.8, CORNICE + 0.36, 0.13, BRICK); }
 
 /** Portal: arched opening in a square stone frame, two leaves and a leaded lunette. */
@@ -87,10 +87,10 @@ function build(p, f, drop) {
     teeth(f, e, CORNICE, CORNICE + 0.26, 0.24, 0.12, 0.13, MOULD);
     teeth(f, e, CORNICE + 0.44, CORNICE + 0.72, 0.42, 0.28, 0.2, MOULD);
     teeth(f, e, CORNICE + 0.84, CORNICE + 1.14, 0.38, 0.17, 0.36, MOULD);
-    const n = Math.round((e.len + 0.9) / 0.34), D = 0.42;
-    for (let i = 0; i <= n; i++) { // the crest: a pointed leaf, seen from both sides
-      const t = -D + ((e.len + 2 * D) * i) / n, y = EAVE + 0.06, A = at(e, t - 0.12, D), B = at(e, t + 0.12, D), T = at(e, t, D);
-      for (const s of [1, -1]) f.fine.tri(IRON, [A[0], y, A[1]], [B[0], y, B[1]], [T[0], y + 0.34, T[1]], [e.n[0] * s, 0, e.n[1] * s]);
+    const D = 0.42, n = Math.round((e.len + 2 * D) / 0.26), y = EAVE + 0.06;
+    for (let i = 0; i <= n; i++) { // the crest: small leaves on short stalks, seen from both sides
+      const t = -D + ((e.len + 2 * D) * i) / n, P = (u, v) => { const [x, z] = at(e, t + u, D); return [x, y + v, z]; };
+      for (const s of [1, -1]) f.fine.quad(IRON, P(0, -0.02), P(0.085, 0.13), P(0, 0.27), P(-0.085, 0.13), [e.n[0] * s, 0, e.n[1] * s]);
     }
   }
   f.band(ring, CORNICE + 0.26, CORNICE + 0.36, 0.14, MOULD); f.band(ring, CORNICE + 0.36, CORNICE + 0.84, 0.13, BAND); f.band(ring, EAVE - 0.21, EAVE - 0.12, 0.44, MOULD); f.band(ring, EAVE - 0.12, EAVE + 0.06, 0.5, SHEET);
@@ -124,8 +124,9 @@ function build(p, f, drop) {
     strips(f, e, [0.3, SIDE_BAY, e.len - SIDE_BAY, e.len - 0.3], 0.58); strips(f, e, [m - 4.9, m, m + 4.9], 0.5);
     for (const t of [SIDE_BAY / 2, e.len - SIDE_BAY / 2]) corner(f, e, t);
     for (const o of [-7.35, -2.45, 2.45, 7.35]) { lights(f, e, m + o, 3, 5.4, 0.95, 4.5, 0.32, { bars: [2, 6], lit: 0.9 }); lights(f, e, m + o, 2, 2, 0.6, 1.5, 0.24); }
-    f.drains(e, SIDE_BAY + 0.45, -drop, CORNICE + 0.5, { out: 0.02 }); f.band(ring, BELT, BELT + 0.14, 0.1, MOULD);
+    f.drains(e, SIDE_BAY + 0.45, -drop, CORNICE + 0.5, { out: 0.02 });
   }
+  f.band(ring, BELT, BELT + 0.14, 0.1, MOULD);
 
   // The four domes: an eight-sided drum with two small lights a side, a low dome with ribs, a ball and a star.
   for (const a of [L - 1.75, 1.75 - L]) for (const c of [1.7 - W, W - 1.7]) dome(p, f, a, c);
@@ -154,17 +155,25 @@ function dome(p, f, a, c) {
   }
 }
 
-/** Iron fence between the two neighbours: pickets with points on a stone kerb, stout posts, a gate in the middle. */
+/** Iron fence between the two neighbours: pickets with points on a stone kerb, stout posts, a gate in the middle. Each panel is level, stepping down with the street. */
 function fence(p, f) {
-  const g = f.fine, H = 2.2, x = FENCE, y = (c) => p.ground(x, c);
-  const n = 11, step = (SOUTH - NORTH) / n;
+  const g = f.fine, H = 2.75, x = FENCE, n = 11, step = (SOUTH - NORTH) / n, foot = []; // foot: top of the kerb under each panel
+  for (let i = 0; i < n; i++) foot.push(Math.max(...[0, 0.25, 0.5, 0.75, 1].map((t) => p.ground(x, NORTH + (i + t) * step))) + 0.2);
   for (let i = 0; i < n; i++) {
-    const a = NORTH + i * step, b = a + step, ya = y(a), yb = y(b), gate = Math.abs((a + b) / 2) < step / 2;
-    const Y = (c) => ya + ((yb - ya) * (c - a)) / step;
-    if (!gate) for (const [s, d] of [[1, 0.16], [-1, 0.16]]) { g.quad(STONE, [x + s * d, ya - 0.4, a], [x + s * d, yb - 0.4, b], [x + s * d, yb + 0.22, b], [x + s * d, ya + 0.22, a], [s, 0, 0]); if (s > 0) g.quad(STONE, [x - d, ya + 0.22, a], [x + d, ya + 0.22, a], [x + d, yb + 0.22, b], [x - d, yb + 0.22, b], [0, 1, 0]); }
-    for (const h of [0.42, H - 0.55, H - 0.3]) for (const [d, u, dir] of [[0.03, 0, [1, 0, 0]], [-0.03, 0, [-1, 0, 0]]]) g.quad(IRON, [x + d, ya + h + u, a], [x + d, yb + h + u, b], [x + d, yb + h + 0.05, b], [x + d, ya + h + 0.05, a], dir);
+    const a = NORTH + i * step, b = a + step, y = foot[i], gate = i === (n - 1) / 2;
+    const bar = (y0, y1, c0, c1) => { for (const s of [1, -1]) g.quad(IRON, [x + s * 0.02, y0, c0], [x + s * 0.02, y0, c1], [x + s * 0.02, y1, c1], [x + s * 0.02, y1, c0], [s, 0, 0]); };
+    if (!gate) f.band(rect(x - 0.14, x + 0.14, a, b), y - 0.7, y, 0.02, STONE);
+    for (const h of [0.12, H - 0.65, H - 0.4]) bar(y + h, y + h + 0.05, a, b);
+    if (gate) bar(y + 0.17, y + H - 0.65, (a + b) / 2 - 0.05, (a + b) / 2 + 0.05); // where its two leaves meet
     const m = Math.round(step / 0.17);
-    for (let k = 1; k < m; k++) { const c = a + (step * k) / m, r = 0.016; for (const s of [1, -1]) { g.quad(IRON, [x, Y(c) + 0.2, c - r], [x, Y(c) + 0.2, c + r], [x, Y(c) + H, c + r], [x, Y(c) + H, c - r], [s, 0, 0]); g.tri(IRON, [x, Y(c) + H - 0.02, c - 0.04], [x, Y(c) + H - 0.02, c + 0.04], [x, Y(c) + H + 0.16, c], [s, 0, 0]); } }
+    for (let k = 1; k < m; k++) {
+      const c = a + (step * k) / m;
+      bar(y - (gate ? 0.1 : 0), y + H - 0.15, c - 0.016, c + 0.016);
+      for (const s of [1, -1]) g.tri(IRON, [x, y + H - 0.17, c - 0.04], [x, y + H - 0.17, c + 0.04], [x, y + H, c], [s, 0, 0]);
+    }
   }
-  for (let i = 0; i <= n; i++) { const c = NORTH + i * step, h = y(c); f.walls(rect(x - 0.07, x + 0.07, c - 0.07, c + 0.07), h - 0.3, h + H + 0.12, IRON); p.cyl(0.02, 0.1, 0.24, 6, IRON, x, h + H + 0.24, c); }
+  for (let i = 0; i <= n; i++) {
+    const c = NORTH + i * step, y = Math.max(foot[Math.max(0, i - 1)], foot[Math.min(n - 1, i)]);
+    f.walls(rect(x - 0.07, x + 0.07, c - 0.07, c + 0.07), y - 0.9, y + H - 0.05, IRON); p.cyl(0.02, 0.1, 0.24, 6, IRON, x, y + H + 0.07, c);
+  }
 }
