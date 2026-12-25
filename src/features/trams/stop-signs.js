@@ -45,6 +45,11 @@ export function stopSigns(THREE, lines) {
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
   const material = new THREE.MeshLambertMaterial({ map, vertexColors: true });
   material.name = 'tram-stop-sign';
+  // At night the boards are lit from within; the dark post and frame hardly show it.
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= diffuseColor.rgb;');
+  };
+  material.customProgramCacheKey = () => 'tram-stop-sign';
 
   const dress = (geo, colour, [x, y, w, h] = [300, top + CASE / 2, 0, 0]) => { // the part of the picture that covers it, in pixels
     const { uv, position } = geo.attributes, c = new THREE.Color(colour);

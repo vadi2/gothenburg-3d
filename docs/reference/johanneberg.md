@@ -66,11 +66,9 @@ living lab (reference only).
 | 471,1550, the workhouse of 1888 (A C Peterson), later Vasa hospital | three long houses under green copper with hips, the yard between two of them under a glazed roof, a link to the third | pale render, the slope of the roofs |
 | 566,1722, student housing of 2004 | grey-green slabs, a white line under each floor, tall narrow windows. Five floors in the west, twelve in the tower | the middle wing: eight floors (2.8 m each in its measured height) |
 | 627,1709, Gibraltargatan 1 C | yellow-brown brick, a floor of copper set back on top | |
-| 649,1738, Gibraltargatan 3, the old electricity station | three floors of light grey render, small square windows in grey frames, a dark roof with hips | |
 | 760,1957, guest house of the university | black, windows in rows; the end towards Gibraltargatan is all glass in a net of white diagonals (without the net in the game) | |
 | 759,2249, living lab, 2016 | large white panels, windows here and there | |
 | 1033,1776, the water tower of 1924 (E Thorburn) | render over a round foot of rough grey stone; students' homes since 1995 | the tint, where the windows are |
-| 710,1973; 743,2051; 778,2127, lecture halls | yellow brick, a broad pale roof edge, dark felt | how the windows sit |
 | 476,1783, the laboratory of 2000 | roof of pale grey sheet in several slopes | grey sheet on the walls |
 | 677,2380, offices | terraces with moss, solar panels on top | the walls |
 | 624,2091 to 691,2248, the long row by Rännvägen | dark low roofs with a pale edge | brick |
@@ -92,7 +90,7 @@ mathematics' east house 16.6 m under brown felt, the low house round two courts 
 ## The small houses between the others
 
 `src/buildings/districts/johanneberg-roofs.js`: the small houses in Johanneberg, Landala and Landala Egnahem that nobody had looked at. **Seen** in the aerial photo of 2025: the shape and
-colour of each roof, the pale yellow render of Idéläran (708,2218), the octagon under red sheet in the middle of the turning place at 345,2130, moss on the low houses at 505,1650;
+colour of each roof, the octagon under red sheet in the middle of the turning place at 345,2130, moss on the low houses at 505,1650;
 1126,2157; 185,1483 and 623,2704. **Assumed:** all other walls.
 At 872,2196, east of Kopparbunken, the map has a house where the photo shows gravel with parked trailers: `pipeline/ghosts.py` takes it away.
 Two houses the map lacks, from the base map and the photo (`pipeline/missing_houses.json`): 1224,1920, narrow, 12 m high on its low side and all solar panels on top; 551,2213, low, under black felt.
@@ -130,12 +128,38 @@ photograph:** each long front has, from its eastern corner, a row of slit window
 broad dark eaves; a pale plinth. The owner's text says brick over concrete, not sheet metal as the game had it. **Measured:** eaves 68.6 m above the sea in the north, 75.0 to 75.6 m in the south, two stair houses 77.6 m. **Read off the aerial photo of 2025:** the folds of
 the roofs, solar cells, five chimneys, the light well with its coolers. **Guessed:** the south and west sides, the storeys of the two western wings below their upper three.
 
+**The lecture halls and Idéläran** (712,1972; 747,2054; 779,2125; 708,2219; `src/features/landmarks/lecture-halls.js`). **Read off the owner's photographs:** yellow brick with hardly a window under a pale edge, sunken entrances of
+glass between the blocks, blue doors under dark canopies; on the northern and the southern hall a middle block with a pale strip under broad eaves on black brackets. Idéläran: yellow brick towards the turning place, pale slabs along
+the sides, two dark roofs with sharp edges, a tall pane of dark glass over the door in its bay. **Measured:** outlines and eaves (60.9, 62.2 and 63.6 m; Idéläran 67.8 and 66.7 m). **Seen from above:** felt, ventilation. **Guessed:** the
+sides away from the lane, windows in Idéläran's long walls. The southern end of the mechanical engineers' slab (707,2036) is bare brick with one column of windows, as in the photograph; that its northern end and the inner corner are bare is a guess. Two closed sheds of the map are gone: 704,1977 is the canopy over the northern hall's door, 717,2033 is asphalt in the aerial photo of 2025.
+
+**Gibraltargatan 3** (649,1738; `src/features/landmarks/gibraltargatan-3.js`), once an electricity station. **Read off the university's photograph:** white render, frames and corner stones of grey stone, a cornice on round brackets, a slate
+roof that sweeps outwards, copper posts with a railing of eight-sided links round its flat middle; in the south tall windows over two storeys, towards the street three rows of five small ones and a round gable on the eaves. **Measured:**
+outline and eaves (57.8 m). **Seen from above:** the posts, the flat middle, a canopy in the north. **Guessed:** the north and west walls, the door under that canopy, seven bays in the south.
+
+**The administration, CA-huset** (440,1942; `src/features/landmarks/ca-huset.js`). **Read off the owner's photograph:** red-brown brick; the main part has three storeys, a pier between every two windows, a deep strip of grey sheet and bare brick at
+its northern end; the southern wing white panels over its windows and a green copper edge; the northern part two storeys; a round stair of brick between them; white cloth held out over some windows; a low hall of glass with a porch. **Measured:** outlines, and
+57.1 m for the top of the main part, 54.0 m for the northern one. **Seen from above:** grey felt, the boxes on the roofs. **Guessed:** the walls towards the hill.
+
+**Sven Hultins gata 8** (629,2320; `src/features/landmarks/sven-hultins-gata-8.js`). **Read off the owner's photograph:** plum-red brick with corner piers, rows of broad windows of dark metal under a thin green line, brown copper at the top, a ground floor of glass
+between close uprights, low parts of darker brick in front, the way in under a slab of concrete, a path of red brick, a bent bench, and the sculpture of two brick pillars that lean apart. **Measured:** outlines and roofs (61.5 to 63.9 m, the low ones 52.7 m). **Worked out:** the
+sculpture stands about 10 m from the wall (from the photograph's perspective) and is about 9 m high (its shadow against that of the house). **Guessed:** the northern and southern high parts, drawn like the middle one, and the walls towards the yard. Not drawn: the rings of setts round the sculpture.
+
+**Origo and Soliden** (540,1878; 486,1883; `src/features/landmarks/origo.js`). **Read off the owner's photograph of the court:** the old house of physics has four storeys of red-brown brick, arched panes in the lowest, above them white windows with
+eight small panes, in turn with a stone sill or a frame of brick; a hipped roof of slate with green copper along the eaves and small copper turrets on the ridge; in the inner corner a wooden door with an arch under a white curved canopy on two grey columns.
+Soliden beside it: brown brick, two rows of large square panes, a band of concrete, the top storey a strip of glass between white panels. **Measured:** outlines, eaves 83.0 and 82.0 m above the sea, the steps at both doors. **Seen from above:** where the turrets
+stand, Soliden's shallow roof. **Guessed:** the walls away from the court, the ridge (4.7 m above the eaves, by the photograph's perspective), the door over the steps in the southern wing. The map's low roof at 495,1868 is the canopy.
+
+**The power plant** (624,2000; `src/features/landmarks/campus-power-plant.js`). **Read off two photographs of the owners:** a tower of red brick between columns and beams of grey concrete, a band of panes in every storey, the northern end bare with a red box for a hoist
+at its top; a part in plates of silver-grey sheet, a stair behind glass between them; rails and chimneys on the roof; a steel silo on legs. **Measured:** the outline, the tower's eaves 82.1 m above the sea (25 m over the ground; the game had 15 m), the plated part 78.3 m.
+**Seen from above:** what stands on the roofs; the height of the north-eastern part by how far its walls lean. **Guessed:** the walls in the east and south, the silo's height. The map's outline lay up to 4 m too far west. The wing the map has at 606,1980 measures under 2 m: gone.
+
 **Photographs of every house on the campus** are on the two owners' sites: chalmersfastigheter.se/en/my-property and akademiskahus.se (Campus Johanneberg, buildings). For looking only; none is in the repository.
 
 # Doors
 OpenStreetMap has 226 doors on 99 houses in the outline of Johanneberg (state of 24 December 2026), nearly all exactly on the walls the game draws. `pipeline/entrances.py` takes them over; exits for
 emergencies and doors for goods are left out. A house with such doors has these and no others (`src/buildings/mapped-doors.js`); two that are closer together than an entrance is wide become one, and doors from one house into the next are left out. Each stands on the ground in front of it, in a stretch
 of wall whose windows sit higher or lower than their neighbours', as on a stairwell; where the slope covers windows of the lowest floors, there are none.
-**Measured** (by the mappers): where the doors are, to about half a window bay. **Guessed:** seventeen doors on thirteen houses that nobody has mapped (`BY_HAND` in `districts/entrances.js`), in the middle of the wall
+**Measured** (by the mappers): where the doors are, to about half a window bay. **Guessed:** twenty-three doors on seventeen houses that nobody has mapped (`BY_HAND` in `districts/entrances.js`), in the middle of the wall
 towards the street or path in the aerial photo; and how high the ground floor lies inside. Houses without a mapped door keep those the game invents.
 To do the same for another district: `python3 -I pipeline/entrances.py RAW_DIR "Its Name"`.

@@ -7,10 +7,11 @@ import { LOOKS } from '../buildings/suburbs.js';
 import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, KNOWN } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
-import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, STRIPES, TILED } from './shops/atlas.js';
+import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
-import { awning, balconiesOf, CANVAS as PLAIN, claddingOf, crownOf, flushFloor, houseOf, houseFront, modelFront } from './shops/house.js';
+import { frontAwning } from './shops/awnings.js';
+import { awning, balconiesOf, claddingOf, crownOf, flushFloor, houseOf, houseFront, modelFront } from './shops/house.js';
 import { onAsphalt, onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
 import { furnishYards, LONG, SIX, TOP, yardMaterial } from './shops/yard-cafes.js';
@@ -40,8 +41,8 @@ const VILLAS = new Set(['detached', 'semidetached_house', 'terrace', 'house', 'b
 // What the list of places has inside these gets no shop, here or next door: firms run from home (`house` also stands for old town houses with shops), cafés and copy rooms of a faculty.
 const WITHIN = new Set(['detached', 'semidetached_house', 'terrace', 'religious', 'university', 'college', 'library']);
 const SIGHTS = new Set(['historic_site', 'christian_place_of_worship']);
-const OWN_FRONT = new Set(['shops', 'arches', 'arcade', 'portal', 'banded', 'panelled', 'twotone']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
-const BARE = new Set(['oceanen', 'yardEnd', 'lorensLow', 'bangatanPainted', 'stureFlats', 'stureFlatsWest', 'stureFlatsMiddle', 'stureFlatsEast', ...Object.keys(TOWN_HOUSES)]); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
+const OWN_FRONT = new Set(['shops', 'arches', 'stonearches', 'arcade', 'portal', 'banded', 'panelled', 'twotone']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
+const BARE = new Set(['oceanen', 'yardEnd', 'lorensLow', 'bangatanPainted', 'stureFlats', 'stureFlatsWest', 'stureFlatsMiddle', 'stureFlatsEast', 'kronFlats', 'fairHall', ...Object.keys(TOWN_HOUSES)]); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
 // Opening hours, in groups: [closes, opens]. Closing takes an hour, each shop at its own moment, and so does opening.
 const HOURS = [[20.5, 7.5], [22, 6.5], [23, 10.5], [1.5, 10.5]];
 const HOURS_OF = { livs: 1, gym: 1, restaurang: 2, bar: 3, snabbmat: 3, hotell: 4 }; // the rest: 0; 4 never closes
@@ -882,7 +883,6 @@ function* spillGeometry(ctx, shops) {
 }
 
 const BULBS = new Set(['restaurang', 'bar', 'kafe', 'bageri', 'snabbmat']);
-const CANVAS = '#ddd6c6'; // the pale stripe of an awning
 const FRAMES = ['#3a3f3a', '#6b5336', '#4a3a2e'];
 /** Woodwork in a darker shade of the sign (its lettering colour if the sign is pale), sometimes plain wood or iron. */
 function frameFor(c, T, r) {
@@ -1023,27 +1023,10 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
       if (h('ad') < 0.4) over(door + 0.06 / s.w, 0.98);
     }
   } else if (h('a') < T.awning && !s.terrace && !s.dry) {
-    const k = Math.floor(h('s') * STRIPES.length), uv = atlas.stripes[k], out = 1.25, yb = 2.32, yt = 2.82, yv = yb - 0.22;
-    t.k = CLOTH; t.t = shuts;
-    // The cloth sags a little between the wall and the front bar, and its edge hangs down in tongues, one per stripe.
-    const root = face + 0.01, mid = [(yb + yt) / 2 - 0.05, (out + root) / 2], half = (uv[1] + uv[3]) / 2;
-    for (const [y0, d0, y1, d1, v0, v1] of [[yb, out, ...mid, uv[1], half], [...mid, yt, root, half, uv[3]]]) {
-      t.coarse = true;
-      t.quad([[-hw, y0, d0], [hw, y0, d0], [hw, y1, d1], [-hw, y1, d1]], '#ffffff', [uv[0], v0, uv[2], v1]);
-      t.coarse = false;
-      t.quad([[hw, y0 - 0.01, d0], [-hw, y0 - 0.01, d0], [-hw, y1 - 0.01, d1], [hw, y1 - 0.01, d1]], '#a8a8a8', [uv[2], v0, uv[0], v1]);
-    }
-    for (let i = 0; i < 8; i++) {
-      const a = -hw + (s.w * i) / 8, b = a + s.w / 8, e = s.w * 0.022, col = i % 2 ? CANVAS : STRIPES[k];
-      t.quad([[a + e, yv, out], [b - e, yv, out], [b, yv + 0.08, out], [a, yv + 0.08, out]], col);
-      t.quad([[a, yv + 0.08, out], [b, yv + 0.08, out], [b, yb, out], [a, yb, out]], col);
-      t.quad([[b - e, yv, out - 0.01], [a + e, yv, out - 0.01], [a, yb, out - 0.01], [b, yb, out - 0.01]], '#a8a8a8');
-    }
-    t.k = METAL;
-    for (const u of [-hw + 0.12, hw - 0.12]) t.box(u - 0.015, u + 0.015, yb - 0.04, yb - 0.01, 0.1, out, '#5a5d5e'); // arms
-    t.k = 0;
-    if (BULBS.has(s.type) ? h('bu') < 0.7 : h('bu') < 0.2) for (let i = 0, n = Math.floor(s.w / 0.45); i < n; i++) { // a string of lights along the lower edge, clear of the cloth so the street sees it
-      const u = -hw + s.w * (i + 0.5) / n, y = yv + 0.035, d = out + 0.012;
+    const edge = frontAwning(t, atlas, hw, face + 0.01, shuts, h);
+    t.t = shuts;
+    if (edge && h('bu') < (BULBS.has(s.type) ? 0.7 : 0.2)) for (let i = 0, n = Math.floor(s.w / 0.45); i < n; i++) { // a string of lights along the lower edge, clear of the cloth so the street sees it
+      const u = -hw + s.w * (i + 0.5) / n, y = edge.y + 0.035, d = edge.d + 0.012;
       t.box(u - 0.006, u + 0.006, y, y + 0.03, d, d + 0.012, '#24211e');
       const at = [[u + 0.027, d + 0.006], [u, d + 0.033], [u - 0.027, d + 0.006], [u, d - 0.021]];
       for (let j = 0; j < 4; j++) { // eight faces from four bent quads: rounder than a box, and fewer of them
@@ -1054,7 +1037,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
     t.t = 0;
   }
 
-  if (h('b') < (scheme?.canopy ? 0 : clad ? 0.4 : 0.8)) hangingSign(t, s, atlas, T, late, night, h, 3.55);
+  if (h('b') < (scheme?.canopy ? 0 : clad ? 0.4 : 0.5)) hangingSign(t, s, atlas, T, late, night, h, 3.55);
   if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: doorOf(s) });
   else pavement(stand, s, atlas, T, shuts, h);
 }
@@ -1066,6 +1049,10 @@ function hangingSign(t, s, atlas, T, late, night, h, y0) {
   const left = s.house ? s.house.door >= s.house.n / 2 : h('bs') < 0.5; // in an old house away from the door, whose sign it would cover
   const u = (left ? -1 : 1) * (s.w / 2 - 0.1), size = s.house ? 0.55 : 0.7, y1 = y0 + size, d0 = 0.25, d1 = d0 + size, ic = atlas.icons[T.icon];
   if (s.head <= y1 + 0.15) return;
+  const x = s.x + s.nz * u, z = s.z - s.nx * u;
+  if ((t.hung ??= []).some(([p, q]) => Math.hypot(p - x, q - z) < 1.6)) return; // the neighbour's hangs there already
+  t.hung.push([x, z]);
+  if (h('sh') < (s.house ? 0.6 : 0.3)) return roundSign(t, u, y0 + size / 2, d0, size, s.house, ic, night || 0.8 * late);
   // After dark: a box lit from inside, or on old houses a painted board with a lamp above it, brightest at the top.
   const box = !s.house && h('lb') < 0.6, e = box ? 0.06 : 0.03, glow = night || 0.8 * late;
   t.k = METAL; t.box(u - 0.02, u + 0.02, y1 + 0.03, y1 + 0.08, 0, d1 + 0.08, '#232323');
@@ -1076,6 +1063,24 @@ function hangingSign(t, s, atlas, T, late, night, h, y0) {
     t.k = 0; t.quad([[u + a * e, y0, d[0]], [u + a * e, y0, d[1]], [u + a * e, y1, d[1]], [u + a * e, y1, d[0]]], '#ffffff', ic, glow);
     for (let i = 0; i < 4; i++) t.kind[first + i] = box ? 130 : i < 2 ? 110 : 145; // from 100: how brightly it is lit, in the shader 0 to 0.5
   }
+}
+
+const ROUND = 20, TURN = Array.from({ length: ROUND }, (_, i) => [Math.cos((i * 2 * Math.PI) / ROUND), Math.sin((i * 2 * Math.PI) / ROUND)]);
+const TALL = new Set(['leaf', 'cup', 'cutlery', 'hammer', 'book', 'note', 'bed']); // pictures that an oval lying down would cut
+/** A round sign, on old houses often an oval, painted on a disc with a rim, on two short chains. */
+function roundSign(t, u, y, d0, size, old, ic, glow) {
+  const b = size * 0.46, a = old && t.s.seed % 2 < 1 && !TALL.has(TYPES[t.s.type].icon) ? b * 1.25 : b, d = d0 + a, top = y + size / 2 + 0.03;
+  t.k = METAL; t.box(u - 0.02, u + 0.02, top, top + 0.05, 0, d + a + 0.08, '#232323');
+  for (const o of [-1, 1]) t.box(u - 0.008, u + 0.008, y + b * 0.75, top, d + o * a * 0.6 - 0.008, d + o * a * 0.6 + 0.008, '#232323');
+  // The picture as it is, cut to the shape 53 px from its middle (rect() in atlas.js leaves 122 of 128): the frame drawn in it lies outside.
+  const [cu, cv] = [(ic[0] + ic[2]) / 2, (ic[1] + ic[3]) / 2], [su, sv] = [((ic[2] - ic[0]) * 53) / 122 / a, ((ic[3] - ic[1]) * 53) / 122 / a];
+  for (const o of [1, -1]) for (const [rim, e] of [[0.025, 0.012], [0, 0.016]]) for (let i = 1; i < ROUND - 1; i += 2) {
+    const at = [0, i, i + 1, i + 2].map((k) => TURN[(o > 0 ? ROUND - k : k) % ROUND]), first = t.kind.length;
+    t.k = rim ? METAL : 0;
+    t.quad(at.map(([c, n]) => [u + o * e, y + n * (b + rim), d + c * (a + rim)]), rim ? '#2b2a28' : '#ffffff', rim ? t.white : at.flatMap(([c, n]) => [cu - o * c * a * su, cv + n * b * sv]), rim ? 0 : glow);
+    if (!rim) for (let q = 0; q < 4; q++) t.kind[first + q] = 124 + 14 * at[q][1]; // from 100: how brightly it is lit; most at the top, from the lamp
+  }
+  t.k = 0;
 }
 
 /** Where a café has its tables: [{ u, d, third, long }], third: a chair on the street side as well as the two along the wall; long: with benches, for six. */
@@ -1131,7 +1136,7 @@ function* publishTables(ctx, shops, atlas) {
     });
   }
   yield;
-  for (const s of shops) placeBoard(s, atlas, room);
+  const boards = shops.map((s) => placeBoard(s, atlas, room, (x, z) => ctx.blockedAt(x, z) || inTree(x, z) || onAsphalt(ctx, x, z) || (streets && onTrack(streets, x, z, 0.6)))).filter(Boolean);
   yield;
   const goods = [];
   for (const s of shops) {
@@ -1154,21 +1159,23 @@ function* publishTables(ctx, shops, atlas) {
   ctx.cafeTables = { items: [...items, ...inside], closing, away, chair: CHAIR };
   const near = new Grid(8);
   for (const t of items) near.insert(t, t.x - 1.5, t.z - 1.5, t.x + 1.5, t.z + 1.5);
-  for (const g of goods) near.insert(g, g.x - 1.5, g.z - 1.5, g.x + 1.5, g.z + 1.5);
-  const cleared = (x, z) => { let best = 9, at = null; for (const t of near.at(x, z)) { const d = (t.x - x) ** 2 + (t.z - z) ** 2; if (d < best) { best = d; at = t; } } return !!at && away(at); };
-  ctx.posts.push({ kind: 'table', items, parts, away: cleared }, { kind: 'goods', items: goods, parts: FOOT, away: cleared });
+  for (const g of [...goods, ...boards]) near.insert(g, g.x - 1.5, g.z - 1.5, g.x + 1.5, g.z + 1.5);
+  // While the city is built nothing counts as away: what is placed then, a hedge or a parked car, stays where it is all day.
+  const cleared = (x, z) => { if (ctx.loading.active) return false; let best = 9, at = null; for (const t of near.at(x, z)) { const d = (t.x - x) ** 2 + (t.z - z) ** 2; if (d < best) { best = d; at = t; } } return !!at && away(at); };
+  ctx.posts.push({ kind: 'table', items, parts, away: cleared }, { kind: 'goods', items: goods, parts: FOOT, away: cleared }, { kind: 'board', items: boards, parts: STAND, away: cleared });
 }
-/** Where the A-board stands, facing riders in both directions: `s.board`, if there is a spot clear of lamps, bins and tables. */
-function placeBoard(s, atlas, room) {
+const STAND = [[-0.17, 0, 0.17, 0, 0.28]]; // the foot of an A-board
+/** Where the A-board stands, facing riders in both directions: `s.board`, if there is a spot clear of lamps, bins and tables. Returns it as a thing on the ground, for ctx.posts. */
+function placeBoard(s, atlas, room, taken) {
   const h = (k) => hash01(k + s.seed);
   if (s.terrace || s.drop > SLOPE || s.room <= 1.9 || !atlas.boards[s.type] || h('p') >= 0.55) return;
-  const u0 = s.tables.length ? -0.1 : (h('pu') - 0.5) * (s.w - 1.5), d = s.house?.rise > 0.3 ? 1.75 : 1.45, foot = [[-0.17, 0, 0.17, 0, 0.28]];
+  const u0 = s.tables.length ? -0.1 : (h('pu') - 0.5) * (s.w - 1.5), d = s.house?.rise > 0.3 ? 1.75 : 1.45;
   for (const u of [u0, u0 + 0.8, u0 - 0.8]) {
-    const it = { x: s.x + s.nz * u + s.nx * d, z: s.z - s.nx * u + s.nz * d, rot: Math.atan2(s.nx, s.nz) };
-    if (Math.abs(u) > s.w / 2 || room?.fits(it, foot) === false) continue;
-    room?.add(it, foot);
+    const it = { x: s.x + s.nz * u + s.nx * d, z: s.z - s.nx * u + s.nz * d, rot: Math.atan2(s.nx, s.nz), group: hoursOf(s.type), shuts: shutsOf(s) };
+    if (Math.abs(u) > s.w / 2 || taken(it.x, it.z) || room?.fits(it, STAND) === false) continue;
+    room?.add(it, STAND);
     s.board = { u, d, y: s.level(u, d) };
-    return;
+    return Object.assign(it, { y: s.y + s.board.y });
   }
 }
 /** How far into the closing hour this shop clears up; 0: never. */
