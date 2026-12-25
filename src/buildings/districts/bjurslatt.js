@@ -16,7 +16,11 @@ const row = (off, size, up, col, at, brick) => ({ at, off, size, up, col, brick 
 
 export const LOOKS = {
   // The square, 1950 to 1952: yellow brick over a floor of stone with arcades, and a house of nine floors with a hipped roof of green copper.
-  bjurSquare: { ...TILE, style: LAMELLA, plain: 1, walls: ['#b39c6a'], brick: 1, foot: [3.3, '#a8a396'], pitch: 0.5 },
+  ...Object.fromEntries(Object.entries({
+    bjurWest: [row(0.2, [0.7, 0.4], 0.9, '#8f8b84', [0.05, 0.28, 0.49, 0.71, 0.9])],
+    bjurSouth: [row(0.45, [0.35, 0.9], 0.9, '#8a5a4a', [0.08, 0.18, 0.32, 0.435, 0.56, 0.675, 0.8, 0.92], 1)],
+    bjurEast: [row(0.04, [19, 0.4], 0.5, '#8d9194', [0.56]), row(-0.3, [0.8, 0.4], 0.9, '#8f8b84', [0.2, 0.8])], // a cap of sheet along the ridge
+  }).map(([name, chimneys]) => [name, ridged({ plain: 1, walls: ['#b39c6a'], brick: 1, foot: [3.3, '#a8a396'], chimneys })])),
   bjurShop: { style: LAMELLA, hall: 1, plain: 1, walls: ['#a8a396'], roof: 'flat', cap: '#6d6a62' }, // one floor beside them
   bjurTower: { style: LAMELLA, plain: 1, walls: ['#b39c6a'], brick: 1, roof: 'hipped', pitch: 0.55, sheet: ['#7fae9b'] },
   bjurYard: { ...TILE, style: LAMELLA, walls: ['#d9cba2', '#dcd2b4'], pitch: 0.5 }, // three floors round open yards
@@ -57,7 +61,7 @@ export const LOOKS = {
 // A point inside each house (metres east and north), its look, its height in metres where the map's is not used.
 const HOUSES = [
   [-2401, 2512, 'bjurTower'], // Karl Staaffsgatan 12
-  [-2415, 2475, 'bjurSquare'], [-2387, 2445, 'bjurSquare'], [-2340, 2470, 'bjurSquare'], [-2330, 2477, 'bjurShop'], [-2342, 2436, 'bjurShop'], // Bjurslätts Torg, Arvid Lindmansgatan 15
+  [-2415, 2475, 'bjurWest'], [-2387, 2445, 'bjurSouth'], [-2340, 2470, 'bjurEast'], [-2330, 2477, 'bjurShop'], [-2342, 2436, 'bjurShop'], // Bjurslätts Torg, Arvid Lindmansgatan 15
   [-2304, 2446, 'bjurYard'], // Karl Staaffsgatan 8A
   [-2221, 2446, 'bjurYard'], // Arvid Lindmansgatan 7A
   [-2139, 2439, 'bjurYard'], // Arvid Lindmansgatan 5A
