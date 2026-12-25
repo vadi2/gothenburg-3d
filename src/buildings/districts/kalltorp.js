@@ -82,7 +82,7 @@ const HOUSES = [
   [3689, -543, 'kallFlatsSouth'], [3650, -543, 'kallFlatsSouth'], [3529, -448, 'kallFlatsSouth'], [3489, -450, 'kallFlatsSouth'], [3566, -448, 'kallFlatsSouth'],
   [3644, -447, 'kallFlatsSouth'],
   // Two floors west of Munkebäcksgatan, about 1950.
-  [3209, -1808, 'kallFlatsCream'], [3161, -1835, 'kallFlatsCream'], [3357, -1626, 'kallFlatsCream'], [3390, -1696, 'kallFlatsCream'], [3143, -1804, 'kallFlatsYellow'],
+  [3209, -1808, 'kallFlatsCream'], [3170, -1831, 'kallFlatsCream'], [3150, -1843, 'kallFlatsCream'], [3357, -1626, 'kallFlatsCream'], [3390, -1696, 'kallFlatsCream'], [3143, -1804, 'kallFlatsYellow'],
   [3190, -1777, 'kallFlatsYellow'], [3236, -1744, 'kallFlatsYellow'], [3301, -1731, 'kallFlatsYellow'],
   // Slabs of three floors in the south: white or cream plaster, yellow brick, and the shop between them.
   [3483, -22, 'kallSlabCream'], [3499, 91, 'kallSlabCream'], [3601, 85, 'kallSlabCream'], [3652, 84, 'kallSlabCream'], [3567, 49, 'kallSlabCream'], [3494, -197, 'kallSlabYellow'],
@@ -131,15 +131,15 @@ const HOUSES = [
   [3851, -1865, 'kallTorpaYellowBrown'],
   [3885, -1828, 'kallTorpaYellow'], [3841, -1758, 'kallTorpaYellow'], [3907, -1768, 'kallTorpaYellow'],
   [3867, -1699, 'kallTorpaYellowSouth'], [3825, -1643, 'kallTorpaYellowSouth'],
-  [3803, -1789, 'kallFlatsCream'], [3809, -1709, 'kallFlatsCream'], [3882, -1500, 'kallFlatsCream'], [3790, -1366, 'kallFlatsCream'],
+  [3803, -1789, 'kallFlatsCream'], [3809, -1709, 'kallFlatsCream'], [3882, -1500, 'kallFlatsCream'], [3778, -1350, 'kallFlatsCream'], [3791, -1366, 'kallFlatsCream'], [3804, -1382, 'kallFlatsCream'],
   [3850, -1671, 'kallFlatsSouth'], [3799, -1615, 'kallFlatsSouth'],
   [3792, -1757, 'kallFlats'], [3926, -1573, 'kallFlats'], [3929, -1529, 'kallFlats'], [3885, -1390, 'kallFlats'],
   [3927, -1479, 'kallPeachFlats'], [3946, -1438, 'kallPeachFlats'],
   // An angle of flats in white render, four floors.
-  [3761, -1484, 'kallFlats'], [3768, -1457, 'kallFlats'], [3780, -1476, 'kallFlats'],
-  [3842, -1417, 'kallTorpaCream'], [3813, -1445, 'kallTorpaCream'],
+  [3757, -1487, 'kallFlats'], [3768, -1481, 'kallFlats'], [3768, -1457, 'kallFlats'], [3780, -1476, 'kallFlats'],
+  [3842, -1417, 'kallTorpaCream'], [3796, -1421, 'kallTorpaCream'], [3808, -1437, 'kallTorpaCream'], [3819, -1452, 'kallTorpaCream'], [3830, -1468, 'kallTorpaCream'],
   // Two blocks under copper by the stream; four new houses in the south, and two wings of flats with a low part between them.
-  [3843, -1536, 'kallCopper'], [3799, -1534, 'kallCopper'],
+  [3843, -1536, 'kallCopper'], [3812, -1543, 'kallCopper'], [3788, -1519, 'kallCopper'], [3799, -1530, 'kallCopper'],
   [3818, -525, 'kallSheet'], [3793, -517, 'kallSheet'], [3833, -500, 'kallSheet'], [3808, -486, 'kallSheet'],
   [3772, -451, 'kallSheet'], [3784, -466, 'kallSheet'], [3763, -458, 'kallLong'],
 ];

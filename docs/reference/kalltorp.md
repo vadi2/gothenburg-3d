@@ -114,6 +114,13 @@ Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of
 - **Read by eye** from the photo of 2025: which there are, where (to about half a metre, after taking off how far each roof leans in the photo), how wide and long, and their colour. What would have reached past the eaves, 12 terraces and a few dormers, moved up the slope by 1.2 m at most.
 - **Guesses**: how high they stand, how many windows a dormer has (one for each 1.45 m), the glass wall at the back of a terrace. North slopes lie in shadow, so some may be missed.
 
+## Houses cut into their parts
+`pipeline/blocks/kalltorp_levels.py`: 15 houses that the map draws as one block of one height.
+- **Up the slope in steps**: four homes at (3813,-1445), three at (3790,-1366), two at (3161,-1835) and (3761,-1484). Where one ends and the next begins is where the eaves jump on the city's base map. Each now has a floor of its own above its own ground.
+- **Two houses under copper** (3800,-1534), with the low part that joins them; **the fire station** (3817,-1230): two halls under dark felt and a low wing under tiles. Its yellow brick is the guess made for the part west of the yard.
+- **Villas with low annexes** (nine, x 3522 to 3890) and a garage with a room above its end (3508,-660): each part at its measured height.
+- **Measured**: outlines and eaves (base map); colours of the roofs of the annexes and of the station (photo of 2025). **Guesses**: walls, doors and windows of the annexes.
+
 ## Still missing
 - What stands on the roofs of the villas, and of the slabs in the south.
 - Heights and floors: they wait for the count of floors of the whole city.

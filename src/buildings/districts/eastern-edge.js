@@ -25,6 +25,8 @@ const { LOOKS, named } = nameLooks('eastEdge', [
   [3755.4, -1241.1, { ...STATION, roof: 'gabled', tiles: 1, felt: '#b9805e' }], [3758.3, -1218, { ...STATION, roof: 'gabled', tiles: 1, felt: '#c08a70' }],
   [3762.4, -1244.9, { ...STATION, roof: 'flat', felt: '#6c7780', works: [{ at: [3761.6, -1256.4, 3764.8, -1256.4, 3764.8, -1222.8, 3761.6, -1222.8], skin: 'orange', rise: 1.5, ridge: 0.3, rows: 9, fill: 0.7 }] }],
   [3745.2, -1259.7, { ...STATION, roof: 'flat', felt: '#e2e5e6', noPlant: 1 }], [3781.6, -1264.8, { ...STATION, roof: 'flat', felt: '#e2e5e6', noPlant: 1 }],
+  // Its two halls east of the yard under dark felt, and the low wing by the street
+  [3824.8, -1225, { ...STATION, roof: 'flat', felt: '#5f676e', noPlant: 1 }], [3812.3, -1246.2, { ...STATION, roof: 'flat', felt: '#5f676e', noPlant: 1 }], [3803.2, -1217.6, { ...STATION, roof: 'gabled', tiles: 1, felt: '#c08a70' }],
   // Two single houses under green sheet
   [4316.6, -1246.4, flat('#d9d2c0', '#93a083', { noPlant: 1 })], [3876, -1455.3, flat('#e2ded2', '#8aa596')],
   // The works: red sheet in the west and south, dark roofs with coolers in the east
