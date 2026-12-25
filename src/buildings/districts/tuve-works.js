@@ -18,6 +18,8 @@ const folded = (x0, y0, x1, y1, rise) => [[x0 + 0.1, y0 + 0.1], [x1 - 0.1, y1 - 
 /** A thin wall that stands up out of such a roof from edge to edge, across a corner; it follows the slopes. */
 const fin = (ax, ay, bx, by, rise) => ({ at: [ax, -ay, bx, -by, bx + 0.12, 0.12 - by, ax + 0.12, 0.12 - ay], skin: 'sheet', walls: rise / 2 + 0.8, rise: rise / 2, hip: 0.5 });
 export const works = (deck, wall, list = [], more) => ({ style: INDUSTRY, hall: 1, walls: [wall], roof: 'flat', cap: '#5a6064', board: 0.35, deck: [deck], works: list, ...more });
+/** A low house of offices or for the staff: windows and a door, no gates. */
+export const office = (deck, wall, list = []) => ({ style: LAMELLA, plain: 1, stack: 0, walls: [wall], roof: 'flat', cap: '#59656d', board: 0.3, deck: [deck], works: list });
 const across = (xs, y) => xs.map((x) => [x, y]);
 
 export const PALE = '#cfccc0', WHITE = '#dcdcd6', GREY = '#a9adac', CREAM = '#d8cda6';
@@ -75,7 +77,7 @@ const HALLS = [ // x, z, look, and how far north of its walls the photo shows th
   [-1041.8, -2676.7, works('#72777a', PALE)],
   // the office: two square pavilions, folded along a diagonal, and the entrance between them
   ...[[-1057.6, -2738.6, [...folded(-1066.6, 2729.5, -1048.6, 2747.7, 3.4), fin(-1066.6, 2739, -1057.2, 2747.7, 3.4), fin(-1057.4, 2729.6, -1048.6, 2738.4, 3.4)]], [-1076.2, -2720.9, [...folded(-1085.5, 2712, -1067, 2729.8, 3.4), fin(-1085.4, 2721.4, -1076, 2729.8, 3.4), fin(-1076.4, 2712.1, -1067, 2721, 3.4)]], [-1066.8, -2729.8, folded(-1071.4, 2725, -1062, 2734.7, 1.6)]]
-    .map(([x, z, list]) => [x, z, { style: LAMELLA, plain: 1, stack: 0, walls: ['#d5cdb8'], roof: 'flat', cap: '#59656d', board: 0.3, deck: ['#5b6064'], works: list }]),
+    .map(([x, z, list]) => [x, z, office('#5b6064', '#d5cdb8', list)]),
   [-1309.3, -2996.9, { style: LAMELLA, plain: 1, stack: 0, walls: ['#d8d3c4'], roof: 'hipped', pitch: 0.35, felt: '#8f9290', foot: [0.6, '#a39e92'] }], // a house in the wood
 ];
 

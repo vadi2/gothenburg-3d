@@ -13,7 +13,8 @@ const HOUSES = Object.entries(ROOFS).flatMap(([shape, places]) => places.map(([x
 export function settle(buildings) {
   let found = 0;
   for (const b of buildings) {
-    if (b.mh || b.look || b.r[0][1] < 29900 || b.r[0][0] > -12000 || b.r[0][0] < -20500) continue;
+    const [x, y] = b.r[0];
+    if (b.mh || b.look || x < -20500 || x > -12000 || y < 29900) continue; // both sides of Tuvevägen, dm
     const house = houseAt(HOUSES, b.r[0]);
     if (!house) continue;
     b.rs = house[2];
