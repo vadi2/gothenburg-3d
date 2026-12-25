@@ -13,7 +13,7 @@ Code: `src/buildings/districts/jattesten.js`.
 ## Seen
 - Four floors: a plastered cellar floor above the ground with small windows high up, and three floors clad in grey sheets (1960).
   Low saddle roof, grey. White balcony fronts, in pairs, single ones at the corners.
-- **The eight blue-grey slabs** (blue on the map): slate walls and pale stairwells on the shady side. Seen from the street on (-3623,-1194) and (-3547,-1082), from the air (2025) on (-3536,-1214) and
+- **The eight blue-grey slabs** (blue on the map): slate walls and pale stairwells on the shady side (on (-3600,-1111) they are assumed beside the balconies, see below). Seen from the street on (-3623,-1194) and (-3547,-1082), from the air (2025) on (-3536,-1214) and
   (-3586,-1224). The north gables of (-3623,-1194), (-3507,-1167) and (-3600,-1111) are equally dark from the air. The side of the balconies is pale on (-3536,-1214) and (-3586,-1224) (2021), and so are the south gables of (-3623,-1194) (2021) and (-3517,-1035) (2025).
 - **The five the map has as grey are pale all over**, stairwells too: seen from the street on (-3561,-1168); from the air (-3657,-1377), (-3635,-904) and (-3584,-923).
 - **The lemon and green ones**: coloured stairwells in grey walls, by the register's text; no photo from the street.
@@ -27,8 +27,8 @@ Code: `src/buildings/districts/jattesten.js`.
 - That (-3502,-1114) and (-3517,-1035) are slate on the shady side as the other blue ones: from the map's colour alone. That the other blue ones have a pale south gable too. The balcony side of the slate slabs that face west shows in no photo.
 - Which of the two colours a lemon or green slab has comes from the map alone.
 - At the crossing: the slopes of the roofs (40° and 29°, by the photos from the street), the length of the cuts up the slope. Not built: the pointed windows in the gables, the terrace of granite with its stair and flagpoles, the white porch.
-- That entrances and balconies share a side on all four slabs with larger flats: seen on two; one of the four is known to be otherwise.
-- The walls of the two slabs with new white roofs are as before; whether they were clad anew is not known.
+- That entrances and balconies share a side on three of the four slabs with larger flats: seen on two; the fourth, (-3547,-1082), has them on opposite sides.
+- The walls of the three slabs with new white roofs are as before; whether they were clad anew is not known.
 - Ends without windows: some have a few small ones. Balconies hang outside the wall here; the real ones are half set into it.
 - The slab that was plastered on trial in 1999 is probably the short one with the white roof; not certain, so built like the others.
 

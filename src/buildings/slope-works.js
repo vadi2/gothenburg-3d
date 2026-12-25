@@ -3,7 +3,7 @@
 // { kind, at: [x, z, x, z ...], w, d, col }: their middles in metres (x east, z south), width along the eaves, length up the slope.
 //   'box'      dormer under sheet in the colour `col`: a front with windows towards the eaves, its roof runs back into the slope
 //   'gable'    dormer under a pointed roof in the colour `col`, its ridge runs level back into the slope; the wall under the point in the colour `wall`, or white
-//   'terrace'  cut into the roof: a floor, a glazed wall behind it; `over`: length of the dormer that begins at that wall, under sheet in the colour `col`; `cheek`: colour of its low sides, or white
+//   'terrace'  cut into the roof: a floor, a glazed wall behind it; `over`: length of the dormer that begins at that wall, under sheet in the colour `col`; `cheek`: colour of its low sides and front, without `over` also round the glass, or white
 //   'pane'     roof window, or in the colour `col` a sheet or gangway that lies on the roof
 //   'slope'    sheet in the colour `col` over the whole slope, up to its hips and valleys; without `w` and `d`
 //   'solar'    field of solar panels, each about 1 by 1.7 m
