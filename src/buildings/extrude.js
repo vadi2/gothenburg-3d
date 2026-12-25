@@ -22,6 +22,7 @@ import { nested, chance, classify, isLow, isMeasured, storeys, HAGA, ARENAS, ROW
 import { TileBuffer } from './tile-buffer.js';
 import { atticWindows, drawAttic, eaveCuts, gabledRoof, noSlivers, upperWindows, wingPlans } from './gables.js';
 import { raisedGables, risesFrom } from './cross-gables.js';
+import { closeGables } from './inner-gables.js';
 import { wingsOf, turnedWings, wingsAt, coversAt, wingCuts, wingRing } from './wings.js';
 import {
   STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight, pyramid, tent,
@@ -663,6 +664,8 @@ export const extruder = {
           }
         }
       }
+
+      if (look?.closes && roof.wings) closeGables(t, roof.wings, yE, style, seed, col);
 
       // ---- roof
       // Roof windows on the share `lights` of the slopes, dormers along the steep ones of the stone town.

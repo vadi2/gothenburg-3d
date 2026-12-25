@@ -4,9 +4,9 @@ import { LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { boxMiddle, houseAt } from './settle.js';
 
 export const LOOKS = {
-  tfVilla: { style: WOOD, walls: ['#e4e2da', '#dfdccf', '#e6e3dc', '#d8cfae', '#c9b48a', '#8c4a3a'] },
-  tfLow: { style: LAMELLA, walls: ['#d9d4c6', '#cfc8b8', '#8a5f50', '#b7a083', '#e2ded2'], plain: 1 }, // long houses of one floor
-  tfHall: { style: LAMELLA, plain: 1, walls: ['#cfc6b4'] },
+  tfVilla: { style: WOOD, closes: 1, walls: ['#e4e2da', '#dfdccf', '#e6e3dc', '#d8cfae', '#c9b48a', '#8c4a3a'] },
+  tfLow: { style: LAMELLA, closes: 1, walls: ['#d9d4c6', '#cfc8b8', '#8a5f50', '#b7a083', '#e2ded2'], plain: 1 }, // long houses of one floor
+  tfHall: { style: LAMELLA, closes: 1, plain: 1, walls: ['#cfc6b4'] },
   tfShed: { style: PLAIN, walls: ['#cfccc2', '#8c4a3a', '#6b5a4c'] },
 };
 const AREA = [1000, 4316, 1760, 4700]; // x0, z0, x1, z1, m: here every house without a look is one of these
@@ -15,7 +15,7 @@ const HALL = [[1377.55, 4619.25]];
 // Roofs that are more than a ridge along the house, off the photo of 2021: wings where the outline has them, and a ridge across the longer side.
 const WINGS = [
   [1204.5, 4346.9], [1213.2, 4373.9], [1439.5, 4405.4], [1330.4, 4414], [1232, 4416], [1470.6, 4419.6], [1372.2, 4421.4], [1245.8, 4434.7], [1256.3, 4452.4],
-  [1396.5, 4455.9], [1567, 4462.1], [1481.2, 4465.4], [1392.2, 4497.2], [1635, 4501.1], [1119.8, 4502.9], [1572.2, 4503.4], [1051.4, 4509.4], [1409.8, 4513.6],
+  [1396.5, 4455.9], [1481.2, 4465.4], [1392.2, 4497.2], [1635, 4501.1], [1119.8, 4502.9], [1572.2, 4503.4], [1051.4, 4509.4], [1409.8, 4513.6],
   [1548, 4517.1], [1020.5, 4520.1], [1477.2, 4532.6], [1062.2, 4533.1], [1668, 4533.2], [1560, 4540.2], [1127, 4541.4], [1101.2, 4541.9], [1679.5, 4549.6],
   [1573.4, 4557.1], [1690.8, 4564.5], [1587.2, 4571.6], [1160.1, 4577.1], [1635, 4582.8], [1388.8, 4584.9], [1484.8, 4587.9], [1597.9, 4588.4], [1176.7, 4594.4],
   [1647.8, 4600.1], [1613.3, 4602.4], [1716.5, 4604], [1503.5, 4603.9], [1571.3, 4614.4], [1661.9, 4616.9], [1623.5, 4619.1], [1169.2, 4619.5], [1377.5, 4619.2],
@@ -27,6 +27,9 @@ const ACROSS = [
   [1669.2, 4485.6], [1014.1, 4488.1], [1237.5, 4593.4], [1328.4, 4615.7], [1518.3, 4616.4], [1534.6, 4631],
 ];
 
+// Where the ground falls by four metres and more under a house, the guessed height left less than 2.5 m of its wall above the lawn on the upper side. In decimetres, enough for 2.5 to 3 m.
+const HIGHER = [[1470.6, 4419.6, 54], [1486.4, 4435.6, 43], [1505.4, 4444.2, 45], [1716.9, 4603.7, 50], [1735.7, 4625.7, 47], [1700, 4675.6, 41], [1716.3, 4696.6, 50]];
+
 export const settle = (buildings) => {
   let found = 0;
   for (const b of buildings) {
@@ -35,6 +38,8 @@ export const settle = (buildings) => {
     if (x < AREA[0] || x > AREA[2] || z < AREA[1] || z > AREA[3]) continue;
     b.look = houseAt(HALL, r) ? 'tfHall' : b.c !== 'detached' ? 'tfShed' : b.h < 40 ? 'tfLow' : 'tfVilla';
     b.gables = houseAt(WINGS, r) ? 'W' : houseAt(ACROSS, r) ? 'V' : b.gables;
+    const higher = houseAt(HIGHER, r);
+    if (higher) b.h = higher[2];
     found++;
   }
   return found;
