@@ -9,6 +9,7 @@ import { WEST } from './grimmered-west.js';
 import { SOUTH, SOUTH_PANELS } from './grimmered-south.js';
 import { ESTATES, ESTATE_PANELS } from './grimmered-estates.js';
 import { NORTH_WEST, NORTH_WEST_PANELS } from './grimmered-north-west.js';
+import { VILLAS, VILLA_PANELS } from './grimmered-villas.js';
 import { CORNER, CORNER_PANELS } from './grimmered-corner.js';
 import { LOOKS as TERRACE_LOOKS, NAMED as TERRACES, DECKS } from './grimmered-terraces.js';
 import { LOOKS as BRICK_LOOKS, NAMED as BRICK_ROWS, look as brickRow } from './grimmered-brick-rows.js';
@@ -151,9 +152,9 @@ export function settle(buildings, chance) {
   let found = settleHouses(buildings, NAMED, LOOKS);
   const colours = new Map(Object.entries(HOUSES).flatMap(([k, at]) => at.flatMap((x, i) => (i % 2 ? [] : [[`${x},${at[i + 1]}`, k]]))));
   const roofs = new Map(ROOFS.map(([x, z, text]) => [`${x},${z}`, text]));
-  const edge = new Map([...EDGE, ...WEST, ...SOUTH, ...ESTATES, ...NORTH_WEST, ...CORNER].map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
+  const edge = new Map([...EDGE, ...WEST, ...SOUTH, ...ESTATES, ...NORTH_WEST, ...VILLAS, ...CORNER].map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
   const decks = new Map(DECKS.map(([x, z, colour]) => [`${x},${z}`, colour]));
-  const panels = new Map([...PANELS, ...SOUTH_PANELS, ...ESTATE_PANELS, ...NORTH_WEST_PANELS, ...CORNER_PANELS].map(([x, z, fields]) => [`${x},${z}`, fields]));
+  const panels = new Map([...PANELS, ...SOUTH_PANELS, ...ESTATE_PANELS, ...NORTH_WEST_PANELS, ...VILLA_PANELS, ...CORNER_PANELS].map(([x, z, fields]) => [`${x},${z}`, fields]));
   const homes = [], garages = [];
   for (const b of buildings) {
     if (ROOMY.test(b.look) && b.r[0][1] < -36500) b.room = ROOM;
