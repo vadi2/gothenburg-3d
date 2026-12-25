@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/pitches.py data-raw public/data
 Needs what beyond_edge_green.py needs, and reads the same file, which reaches a little beyond the edge of the map. The landuse layer has the same outlines, but only says "pitch".
 
 Each is [x, y, half length, half width (dm, x east and y north), angle of the long side (degrees from east to north), sport, surface],
-and for one that is not a rectangle its outline as an eighth item.
+and for one that is not a rectangle its outline as an eighth item. A ninth is its height above the ground in dm, where it lies on a yard of asphalt.
 """
 import json, math, pathlib, sys
 from shapely import make_valid, union_all, wkb
@@ -22,7 +22,8 @@ SURFACES = {"artificial_turf": "turf", "grass": "grass", "asphalt": "asphalt", "
 # Pitches whose surface the map does not give, or gives wrong, seen on the city's aerial photos (Ortofoto 2025; 2021 for the two at 1905, 4056 and 1976, 4068).
 # x east and z south of the middle, m. The rest of those above 600 m2 are lawns, but for (3715, 1183), which lies under a cover.
 SEEN = {(-3367, 456): "turf", (1905, 4056): "turf", (3085, -1083): "turf", (3660, 2944): "turf", (101, 2225): "turf", (1976, 4068): "turf", (3745, 1252): "turf",
-        (2832, 2665): "turf", (3746, 3007): "turf", (2474, -1546): "gravel", (-3628, -1078): "gravel", (-3043, -2494): "gravel", (3684, -1069): "asphalt",
+        (2832, 2665): "turf", (1066, 1845): "turf", (3746, 3007): "turf", (2474, -1546): "gravel", (-3628, -1078): "gravel", (-3043, -2494): "gravel", (3684, -1069): "asphalt",
+        (1176, 4251): "gravel",  # beside the preschool in Toltorp, in 2017 and 2021
         (1694, 3506): "concrete",  # the school in Toltorp, in 2021: pale asphalt without lines
         (767, 749): "ballcourt",  # and a ball court on Heden
         (3872, 1342): "gravel", (3482, 800): "clay", (3478, 788): "clay", (3474, 775): "clay",
@@ -39,8 +40,12 @@ MOVED = {(-1619, 3277): (-1615.2, 3274.3, 50.3, 31),  # Slottsskogsvallen's gras
          (-941, -2576): (-940.9, -2576.4, 50.5, 30)}
 
 # Not in the map at all: x, y, half length, half width (dm), angle, sport, surface as in pitches.json, off the city's aerial photos.
-ADDED = [[38898, 8549, 207, 89, 69.7, "football", "turf"],  # behind the school in Kålltorp
+ADDED = [# South of z 4480, on the asphalt of src/features/far-yards.js: no outline, and 2 dm above the ground. The two of the sports ground in the wood, and that of the school south of Högsbo hospital
+         [-34783, -46068, 523, 322, 103, "football", "turf", None, 2], [-34223, -47480, 518, 330, 13.7, "football", "turf", None, 2],
+         [-22330, -47620, 320, 203, 86, "football", "turf", None, 2],
+         [38898, 8549, 207, 89, 69.7, "football", "turf"],  # behind the school in Kålltorp
          [38839, 4870, 100, 47, 0, "multi", "turf"],  # and by the southern one
+         [168, 24867, 146, 95, 25.1, "football", "turf"],  # by Brunnsboskolan
          [9124, -41309, 85, 47, 46, "football", "turf"]]  # the ball court of Toltorpsskolan, off the photo of 2021, so short that its goals stand inside the cage (pipeline/toltorp-yards.json, steel)
 
 

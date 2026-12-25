@@ -34,13 +34,14 @@ import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 200;            // m
 const SCRAP = 8;             // m, a kerb without pavement that is shorter and stands alone is left out
+const PAVED_SCRAP = 4;       // m, the same for a kerb with paving beside a tram track
 const VIEW = 320;            // m, how far details are shown
 const FINE = 45;             // m, how far furniture has its detailed model
 const MAX_ALTITUDE = 300;    // m above ground; hide everything in the high fly-over
 const WHOLE_ALTITUDE = 210;  // m; kerbs, pavements and markings fade in between the two
 
 const KERB_W = 0.2, KERB_Y = 0.24;
-const PAVE_W = 1.9, PAVE_Y = 0.22;
+const PAVE_W = 1.9, PAVE_MOST = 4, PAVE_Y = 0.22; // PAVE_W: where it is not measured, see paveW()
 const INSET = 0.03;         // a kerb may reach this far into another carriageway
 const DROP_Y = 0.155;        // dropped kerb at crossings and driveways
 
@@ -74,16 +75,16 @@ export default {
         return kerbRuns(ctx, streets, crossings, p, side).filter((r) => r[2] !== NONE).map(([t0, t1]) => [at(t0), at(t1)]);
       };
       state.pavementAt = pavements(streets);
-      /** How high the kerbs and pavements at x,z are above the ground, 0 where there are none. No tile has to be there for it: cafés put their tables on it. */
+      /** How high the kerbs and pavements at x,z are above the ground, 0 where there are none. No tile has to be there for it: cafés put their tables on it. It still counts the scraps that kerbRuns leaves out: no table stands there. */
       state.pavedAt = (x, z) => {
         let top = 0;
-        for (const p of streets.kerbedNear(x, z, KERB_W + PAVE_W + WIDE_STEPS * STEP_W)) {
+        for (const p of streets.kerbedNear(x, z, KERB_W + PAVE_MOST + WIDE_STEPS * STEP_W)) {
           const t = along(p, x, z) / p.len, side = (x - p.ax) * p.uz - (z - p.az) * p.ux > 0 ? -1 : 1, [cx, cz, ex, ez] = framesOf(p, side)(t);
           const d = Math.hypot(x - cx, z - cz) - p.hw;
-          if (d < 0 || d > KERB_W + PAVE_W + (t > 0 && t < 1 || goesOn(streets, p, t >= 1) ? p.wide ? WIDE_STEPS : MAX_STEPS : 0) * STEP_W) continue;
+          if (d < 0 || d > KERB_W + paveW(p, ex, ez) + (t > 0 && t < 1 || goesOn(streets, p, t >= 1) ? p.wide ? WIDE_STEPS : MAX_STEPS : 0) * STEP_W) continue;
           const st = sideState(ctx, streets, crossings, p, cx, cz, ex, ez), kind = st & 3;
           if (kind === NONE || (kind === KERB_ONLY && d >= KERB_W)) continue;
-          const { ky, width, top: paving } = profile(p, st);
+          const { ky, width, top: paving } = profile(p, st, ex, ez);
           if (d < KERB_W + width) top = Math.max(top, d < KERB_W ? ky : paving(d - KERB_W));
         }
         return top;
@@ -362,10 +363,16 @@ function hasGarden(streets, { ring, data }, p, k, x, z) {
   return GARDENS.has(data?.c) || (SIDE_STREETS.has((p.street ?? p).cls) && k > 1 && FLATS.has(data?.c) && !streets.shops.near(x, z, SHOP).some((s) => Math.hypot(s[0] - x, s[1] - z) < SHOP));
 }
 
+/** m from the kerbstones to the back of the pavement on the side of the offset ex,ez, where no wall stands further back: from pipeline/pavement_widths.py. */
+function paveW(p, ex, ez) {
+  const measured = !p.wide && p.pv?.[ez * p.ux - ex * p.uz > 0 ? 1 : 0];
+  return measured ? measured / 10 - KERB_W : PAVE_W;
+}
+
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   const qx = (d) => x + ex * d, qz = (d) => z + ez * d;
-  const near = p.hw + KERB_W / 2, mid = p.hw + PAVE_W / 2, far = p.hw + KERB_W + PAVE_W;
+  const paved = paveW(p, ex, ez), near = p.hw + KERB_W / 2, mid = p.hw + paved / 2, far = p.hw + KERB_W + paved;
   if (streets.covering(qx(near), qz(near), M_CUT, INSET) || ctx.bays?.mouth(qx(near), qz(near))) return NONE; // bays: driven into from the street
   // The way down to an underpass is open to the sky: the pavement does not run on over it.
   const pit = (d) => { const q = ctx.trenches?.at(qx(d), qz(d), false, null, 0.3); return !!q?.run.path && q.base - q.y > 0.3; };
@@ -446,8 +453,8 @@ function pavements(streets) {
   };
 }
 
-/** Stretches [t0, t1, state] of one side of p. The very ends count too: that is where the side streets are. */
-function kerbRuns(ctx, streets, crossings, p, side) {
+/** Stretches [t0, t1, state] of one side of p, as the ground beside it is. The very ends count too: that is where the side streets are. */
+function groundRuns(ctx, streets, crossings, p, side) {
   const frame = framesOf(p, side), stateAt = (t) => sideState(ctx, streets, crossings, p, ...frame(t));
   const n = Math.max(1, Math.ceil(p.len / 2.5)), runs = [];
   let start = 0, prev = Math.min(0.02 / p.len, 0.5), state = stateAt(prev);
@@ -463,8 +470,16 @@ function kerbRuns(ctx, streets, crossings, p, side) {
     prev = t;
   }
   runs.push([start, 1, state]);
+  return runs;
+}
+
+/** The same, as it is laid. */
+function kerbRuns(ctx, streets, crossings, p, side) {
+  const runs = groundRuns(ctx, streets, crossings, p, side);
   // Between streets and tracks that cross, a scrap of ground is left here and there: no kerbstones lie about in the middle of a junction.
+  const paved = pavedScraps(ctx, streets, crossings, p, side, runs);
   return runs.map((r, k) => {
+    if (paved.has(r)) return [r[0], r[1], NONE];
     if (r[2] !== KERB_ONLY) return r;
     let len = (r[1] - r[0]) * p.len;
     for (const [next, end] of [[runs[k - 1], 0], [runs[k + 1], 1]]) {
@@ -474,11 +489,56 @@ function kerbRuns(ctx, streets, crossings, p, side) {
   });
 }
 
+/** The same for paving beside a tram track: the runs that belong to a pavement shorter than PAVED_SCRAP with the open street at both ends. */
+function pavedScraps(ctx, streets, crossings, p, side, runs) {
+  const found = new Set();
+  for (let i = 0, j; i < runs.length; i = j + 1) {
+    j = i;
+    if (runs[i][2] === NONE) continue;
+    while (runs[j + 1] && runs[j + 1][2] !== NONE) j++;
+    const piece = runs.slice(i, j + 1);
+    if ((runs[j][1] - runs[i][0]) * p.len >= PAVED_SCRAP || !streets.trackNear((p.ax + p.bx) / 2, (p.az + p.bz) / 2, p.len / 2 + p.hw + PAVE_MOST + PAVED_SCRAP + 3)) continue;
+    const all = wholeStretch(ctx, streets, crossings, p, side, piece, i === 0, j === runs.length - 1);
+    if (!all?.paved) continue;
+    const [a, b] = all.ends, middle = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    // Beside one track only, a corner of grass keeps its kerb.
+    if (streets.trackNear(...middle, 3) && ((streets.trackNear(...a, 1) && streets.trackNear(...b, 1)) || ctx.terrain?.pavedAt(...middle) > 0.5)) for (const r of piece) found.add(r);
+  }
+  return found;
+}
+
+/**
+ * The kerb that `piece`, runs of p, is part of, across the bends of the street: { ends: the middle of its paving at both ends, paved: is there any }. The same from
+ * every one of its pieces. Null if it is PAVED_SCRAP or longer, or goes on to where the line on the map ends: another may carry on with it there.
+ */
+function wholeStretch(ctx, streets, crossings, p, side, piece, atStart, atEnd) {
+  const spot = (q, t) => { const [x, z, ex, ez] = framesOf(q, side)(t), d = q.hw + paveW(q, ex, ez) / 2; return [x + ex * d, z + ez * d]; };
+  const ends = [spot(p, piece[0][0]), spot(p, piece.at(-1)[1])];
+  let len = (piece.at(-1)[1] - piece[0][0]) * p.len, paved = piece.some((r) => r[2] !== KERB_ONLY);
+  for (const [end, open] of [[0, atStart], [1, atEnd]]) for (let q = p, on = open; on;) {
+    q = nextPiece(streets, q, end);
+    if (!q) return null;
+    const runs = groundRuns(ctx, streets, crossings, q, side);
+    if (end === 0) runs.reverse();
+    const stop = runs.findIndex((r) => r[2] === NONE), part = stop < 0 ? runs : runs.slice(0, stop);
+    on = stop < 0;
+    if (!part.length) break;
+    paved ||= part.some((r) => r[2] !== KERB_ONLY);
+    len += Math.abs(part.at(-1)[end ? 1 : 0] - part[0][end ? 0 : 1]) * q.len;
+    if (len >= PAVED_SCRAP) return null;
+    ends[end] = spot(q, part.at(-1)[end ? 1 : 0]);
+  }
+  return len < PAVED_SCRAP ? { ends, paved } : null;
+}
+
+/** The piece of the same street before (0) or after (1) p. */
+const nextPiece = (streets, p, end) => [...streets.around(...(end ? [p.bx, p.bz] : [p.ax, p.az]))].find((o) => o.id === p.id && o.i === p.i + (end ? 2 : -2));
+
 /** How many metres a kerb without pavement goes on beyond the start (0) or the end (1) of piece p, if it then stops in the open street. Infinity: something else follows, or it is longer than `most`. */
 function onwards(ctx, streets, crossings, p, side, end, most) {
   let len = 0;
   for (;;) {
-    const at = p.i + (end ? 2 : -2), next = [...streets.around(...(end ? [p.bx, p.bz] : [p.ax, p.az]))].find((o) => o.id === p.id && o.i === at);
+    const next = nextPiece(streets, p, end);
     if (!next) return len;
     p = next;
     const frame = framesOf(p, side);
@@ -498,10 +558,10 @@ function goesOn(streets, p, end) {
   return streets.armsAt(end ? p.bx : p.ax, end ? p.bz : p.az).some((a) => a.p !== p && a.p.kerb && (a.ux * p.ux + a.uz * p.uz) * out > 0.5);
 }
 
-/** Cross-section of kerb and pavement beside p in state st: top(d) is the height above the ground d metres behind the kerb. */
-function profile(p, st) {
+/** Cross-section of kerb and pavement beside p, on the side of the offset ex,ez, in state st: top(d) is the height above the ground d metres behind the kerb. */
+function profile(p, st, ex, ez) {
   const low = (st & 3) === DROPPED || p.setts, flush = p.kind === undefined ? PATH_Y + 0.02 : DROP_Y; // no kerb in a street of setts
-  const ky = low ? flush + (p.setts ? 0 : 0.01) : KERB_Y, py = low ? flush : PAVE_Y, width = PAVE_W + (st >> 3) * STEP_W;
+  const ky = low ? flush + (p.setts ? 0 : 0.01) : KERB_Y, py = low ? flush : PAVE_Y, width = paveW(p, ex, ez) + (st >> 3) * STEP_W;
   // The paving falls towards the back where no wall ends it, so that it does not stand there like a step.
   const from = p.wide ? 0 : 0.4, fall = p.wide ? Math.min(width, 4.2) : width - from, end = p.wide ? BACK_Y : st & OPEN && !p.setts ? OPEN_Y : py;
   return { ky, py, width, from, fall, top: (d) => py + (Math.min(py, end) - py) * Math.min(1, Math.max(0, (d - from) / fall)) };
@@ -531,7 +591,7 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
 
   function emitRun(t0, t1, st) {
     const A = frame(t0), B = frame(t1), va = (p.from + t0 * p.len) / PAVE.size, vb = (p.from + t1 * p.len) / PAVE.size;
-    const { ky, py, width, from, fall, top } = profile(p, st), hw = p.hw, back = hw + KERB_W, edge = back + width;
+    const { ky, py, width, from, fall, top } = profile(p, st, A[2], A[3]), hw = p.hw, back = hw + KERB_W, edge = back + width;
     const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, streetY(ctx, x, z) + y, z]; };
     const nx = -p.uz * side, nz = p.ux * side; // away from the road
     const strip = (d0, y0, d1, y1, nrm, c, u0, u1) =>
@@ -604,7 +664,7 @@ function bend(ctx, streets, crossings, p, x, z, out) {
   if (gap < 0.03 || gap > 1.75 || q.xz === p.xz || q.setts || !q.kerb) return;
   const side = ({ p: s, ux, uz }, ex, ez) => {
     const st = sideState(ctx, streets, crossings, s, x + ux * 0.1, z + uz * 0.1, ex, ez), kind = st & 3, low = kind === DROPPED;
-    return { kind, open: !!(st & OPEN), hw: s.hw, ky: low ? DROP_Y + 0.01 : KERB_Y, py: low ? DROP_Y : PAVE_Y, width: kind === KERB_ONLY ? 0 : PAVE_W + (st >> 3) * STEP_W };
+    return { kind, open: !!(st & OPEN), hw: s.hw, ky: low ? DROP_Y + 0.01 : KERB_Y, py: low ? DROP_Y : PAVE_Y, width: kind === KERB_ONLY ? 0 : paveW(s, ex, ez) + (st >> 3) * STEP_W };
   };
   const a = side(me, -me.uz, me.ux), b = side(next, next.uz, -next.ux);
   if (a.kind === NONE || b.kind === NONE) return;

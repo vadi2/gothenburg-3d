@@ -7,7 +7,7 @@ Looks: `src/buildings/districts/krokslatt-north.js`. Cuts: `pipeline/blocks/krok
 | Place (x, z) | What the sources show |
 |---|---|
 | Office (1731, 2020) | eaves 24.8 m above the sea, grey roof; four white houses for ventilation across the wings; two courts under blue glass; a wooden terrace at 9.5 m between two wings, open to the street; the two parts by the round bays towards the river are one floor higher (27.6 m; the game has plain dark boxes there); solar panels |
-| Old works (1803, 2158) | orange tiles to the south and along the street, green copper to the north; eaves 16.1 to 16.4 m |
+| Old works (1803, 2158) | orange tiles, with sheds of green copper on the slope to the north; eaves 16.1 to 16.4 m |
 | Hall between them (1810, 2168) | dark flat roof at 18.8 m, three rows of glazed north-lights along it |
 | Southern works (1818, 2186) | pink-brown tiles, one slope to the south with a row of roof windows; eaves 15.8 m |
 | Office at the crossing (1847, 2240) | blue-grey flat roof at 16.1 m with white pipes; behind it, by the river, a low part under a dark flat roof at 5.8 m, with a wooden terrace in its northern corner |
@@ -56,6 +56,39 @@ Their lean in the photo agrees with that height; their shadows look shorter beca
 up to 1.5 m, to stand against the wall the game has.
 
 **Still missing:** in the yard at (1605, 2239) a green cloth over a frame; the game has a small shed with a green roof.
+
+## North of Lyckholms, Vörtgatan and the car park
+
+Read on 25 December: outlines and roof heights off the city's base map, roofs and cars off its aerial photo of 2025, walls off photos in the city's study of the brewery ([Lyckholms](lyckholms.md) says which).
+
+| Place (x, z) | What the sources show |
+|---|---|
+| Offices by the river (1828, 2084), (1845, 2118) | dark brown brick with square windows; flat roofs under brown-green moss, 22.5 and 14.9 m above the ground, a pale plant house on each |
+| Northern office (1860, 2065) | the same brick, 18.5 m; moss, and two long strips of glass along the north edge |
+| Tower (1917, 2056), (1898, 2052) | two houses against each other: a white one of 51.6 m and a darker one of 43.9 m on its western side |
+| Footbridge over Vörtgatan (1823, 1895) | from the stair tower (1822, 1883) to the terrace of the round hall, 6 m wide, 16 m long, its roof 13.3 m above the sea. The game had a white house with a gateway across the street |
+| Car park (1478, 1617) | an open deck 9.5 m above the street on its low side: two stair heads, a wall along the middle, rows of bays, 23 cars. The game has 22: the last stood too tight in its corner |
+
+**Guessed:** the bridge's walls of glass and how thick its floor is; the stair tower's walls; the car park's walls; the rows of windows on the tower and how many storeys the offices have.
+
+**Not yet:** the white terrace along the northern office's top floor towards the yard, and the trellis on the tower's eastern side.
+
+## Södra vägen and the old works
+
+Read off the aerial photo of 2025 on 25 December, brought back by 1 to 4.5 m, which is how far roofs lean in it.
+
+| Place (x, z) | What the photo shows |
+|---|---|
+| Long row (1463, 1707) | brown tiles to the street and at the northern end, orange towards the hill and at the southern end. Three gabled dormers to the street and two to the hill, under pink sheet; a dormer in copper at the northern end. Towards the hill boxes in red, pink and grey on fields of copper and red sheet; chimneys along the ridge |
+| Old works (1803, 2158) | tiles on both slopes; on the northern one long sheds in copper with white plant between them. The game had the whole slope in copper |
+| South of the works' hall (1818, 2186) | a grey deck, about 14 by 6 m, where the game had tiles |
+| Sheds (1384, 1500), (1394, 1520) | two: one 14.2 m above the sea in the base map, under grey sheet, and a low one with pale strips, which only the photo has. The game had one house of 47 m |
+| Behind the flats (1452, 1573) | a flat grey shed, 12.5 to 12.8 m above the sea |
+| Four yards | asphalt: round the sheds, across the street (1372, 1573), north of Carlanderska (1308, 1567) and before its park (1257, 1556) |
+
+**Guessed:** the sheds' walls and doors, the height of the low one, how high the works' sheds stand, and the ground under the sheds, 9.2 m above the sea.
+
+**Not yet:** the shed and the open pen at (1390, 1468), and the brown slope to the north on the western half of (1818, 2186).
 
 ## Around Eklandagatan's blocks
 

@@ -1,9 +1,12 @@
 // Where people walk along a street. Many footpaths of the map lie a metre or three from where the pavement is drawn, so that whoever
 // follows them walks in the carriageway. Those points move out to the pavement of that street, on the side where they are.
+import { pavementWidth } from '../../core/near-kerb.js';
+
 const STREETS = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']); // those with a pavement
 const REACH = 9;    // m from the middle of a street to a path that may lie in it
 const EDGE = 0.6;   // m beside the kerb: still too near, people have shoulders
-const PAVED = [1.3, 0.7, 0, -0.6]; // m from the kerb to where they walk; nearer where a house or another street leaves no room
+const PAVED = [1.3, 0.7, 0, -0.6]; // m from the kerb to where they walk, at most ACROSS of the pavement's width; nearer where a house or another street leaves no room
+const ACROSS = 0.62;
 const ALONG = 0.85; // cosine of the angle between a path along the street and the street; what crosses it stays
 const STEP = 5;     // m between the points put into a long line
 const street = (s) => STREETS.has(s.cls) && s.level === 0, layBy = (s) => s.cls === 'layby';
@@ -21,7 +24,7 @@ export function createPavements(ctx, key) {
     const along = dx * ux + dz * uz;
     if (Math.abs(along) < ALONG * Math.hypot(dx, dz)) return null;
     if (along < 0) { ux = -ux; uz = -uz; }
-    const q = { x: r.x, z: r.z, ux, uz, half: r.seg.width / 2, off: (x - r.x) * uz - (z - r.z) * ux };
+    const q = { seg: r.seg, x: r.x, z: r.z, ux, uz, half: r.seg.width / 2, off: (x - r.x) * uz - (z - r.z) * ux };
     return r.dist > kerb(q, q.off < 0 ? -1 : 1) + EDGE ? null : q;
   }
   /** From the middle of the street to its kerb on that side, m: further out where there is a lay-by. */
@@ -30,8 +33,9 @@ export function createPavements(ctx, key) {
     return bay && bay.dist < bay.seg.width / 2 ? Math.max(half, (bay.x - x) * nx + (bay.z - z) * nz + bay.seg.width / 2) : half;
   }
   function room(q, side) {
-    const half = kerb(q, side);
-    for (const paved of PAVED) {
+    const half = kerb(q, side), width = pavementWidth(q, q.x + q.uz * side * half, q.z - q.ux * side * half), most = width ? width * ACROSS : PAVED[0];
+    for (const far of PAVED) {
+      const paved = Math.min(far, most);
       const at = (d) => [q.x + q.uz * side * (half + d), q.z - q.ux * side * (half + d)], to = at(paved);
       if (ctx.blockedAt(...to) || ctx.blockedAt(...at(paved + 0.4))) continue;
       const r = paved > 0 && ctx.nearestRoad(...to, REACH, street);

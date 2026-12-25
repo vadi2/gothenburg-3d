@@ -18,6 +18,7 @@ const { SyntaxKind: K } = ts;
 
 // Properties that are right though they look misspelled, because this test can't see who gives or reads them. One a line.
 const OUTSIDE = [
+  'invoker', // of a script in the browser's 'long-animation-frame' entries (Chromium)
 ];
 // The compiler's errors that count; all others are ignored. 2345, 2322, 2339 and the like are nearly always correct JavaScript.
 const UNDECLARED = new Set([2304, 2552, 2580, 2581, 2582, 2583, 2584, 2591, 2592, 2593, 2662, 2663, 2867, 2868, 18004]);
