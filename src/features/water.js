@@ -213,8 +213,9 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.14, 1.05, 0.94), smoothstep(-0.4, 0.9, gust.y));`)
       // Distant waves are averaged away by the mipmaps: a wider highlight stands in for them.
       .replace('#include <lights_phong_fragment>', `#include <lights_phong_fragment>
-        material.specularShininess = mix(260.0, mix(60.0, 400.0, smoothstep(0.1, 0.5, still)), smoothstep(20.0, 400.0, far)); // ruffled water glitters far to the sides, a sheltered canal hardly
-        material.specularStrength = 0.55 * (1.0 - uRain) * (1.0 - 0.88 * uNight); // no sun under rain clouds; the moon glints softly`)
+        material.specularShininess = mix(260.0, mix(mix(110.0, 38.0, wind), 400.0, smoothstep(0.1, 0.5, still)), smoothstep(20.0, 400.0, far)); // ruffled water glitters far to the sides, a sheltered canal hardly
+        float slant = 1.0 - max(dot(toEye / far, wn), 0.0);
+        material.specularStrength = 0.55 * (0.1 + 0.9 * slant * slant * slant) * (1.0 - uRain) * (1.0 - 0.88 * uNight); // water mirrors little of a sun that stands high: seen from the air, the river was one white sheet; no sun under rain clouds; the moon glints softly`)
       // The sky's colours are display-referred, like the fog, so they are mixed in after tone mapping.
       .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
         vec3 eye = toEye / far;
@@ -240,10 +241,12 @@ ${mirror ? `
         // Sheltered water only: on the open river waves break up what stands on the banks, and following the ray costs a lot there.
         float calm = smoothstep(0.1, 0.4, still) * uBanksOn;
         if (calm > 0.0 && vColor.g < 0.5) {
+          // Ripples too small to see draw the image out up and down, on a canal more than on a pond.
+          float loose = narrow * (0.03 + 0.04 * wind);
           vec3 low = reflect(-eye, wn);
           low.y = abs(low.y) + 0.004;
           float until;
-          vec4 span = spans(vWater, low, until), bank = banks(vWater, low, step(0.9, still), span, until);
+          vec4 span = spans(vWater, low, until), bank = banks(vWater, low, step(0.9, still), loose, span, until);
           skyCol = mix(skyCol, bank.rgb, bank.a * calm * (1.0 - 0.45 * wind * (1.0 - still)));
         }`}
         float graze = 1.0 - max(dot(eye, wn), 0.0);

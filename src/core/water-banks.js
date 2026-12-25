@@ -243,11 +243,11 @@ function inDaylight(rgb) {
   return rgb.map((c) => c + (grey - c) * 0.45);
 }
 
-/** GLSL: vec4 banks(vec3 p, vec3 dir, float pond, vec4 span, float until). rgb: quay, tree, house or bridge that water at p mirrors in direction dir, a: how much of it is not sky. `span`: the bridge on that ray, its colour and how much it covers, `until`: how far away it is, m, both from spans() (bridges/mirrored.js); it hides what lies behind it. */
+/** GLSL: vec4 banks(vec3 p, vec3 dir, float pond, float loose, vec4 span, float until). rgb: quay, tree, house or bridge that water at p mirrors in direction dir, a: how much of it is not sky. `loose`: how far ripples draw the image out up and down, as a slope. `span`: the bridge on that ray, its colour and how much it covers, `until`: how far away it is, m, both from spans() (bridges/mirrored.js); it hides what lies behind it. */
 export const BANKS_GLSL = /* glsl */`
   uniform sampler2D uBanks; uniform vec4 uBanksAt; uniform float uBanksOn;
   float tall(vec2 at) { return textureLod(uBanks, (at - uBanksAt.xy) / uBanksAt.zw, 0.0).a * ${TALL}.0 + ${LOW}.0; }
-  vec4 banks(vec3 p, vec3 dir, float pond, vec4 span, float until) {
+  vec4 banks(vec3 p, vec3 dir, float pond, float loose, vec4 span, float until) {
     float l = max(length(dir.xz), 1e-3), up = dir.y / l, t = mix(2.5, 4.0, pond), growth = mix(${GROWTH}, ${SMALL}, pond);
     int steps = pond > 0.5 ? ${FINE} : ${STEPS};
     vec2 way = dir.xz / l;
@@ -260,7 +260,7 @@ export const BANKS_GLSL = /* glsl */`
       if (t > until && span.a > 0.0) { sum += vec4(span.rgb, 1.0) * span.a * (1.0 - sum.a); span.a = 0.0; }
       vec2 at = p.xz + way * t;
       vec4 s = textureLod(uBanks, (at - uBanksAt.xy) / uBanksAt.zw, log2(max(1.0, t * 0.05)));
-      float y = p.y + t * up, k = smoothstep(-0.025 * t, 0.5 + 0.025 * t, s.a * ${TALL}.0 + ${LOW}.0 - y) * step(0.004, s.a) * (1.0 - sum.a); // 0: water
+      float y = p.y + t * up, k = smoothstep(-(0.025 + loose) * t, 0.5 + (0.025 + loose) * t, s.a * ${TALL}.0 + ${LOW}.0 - y) * step(0.004, s.a) * (1.0 - sum.a); // 0: water
       if (k > 0.0) {
         vec3 c = s.rgb * day;
         float high = s.a * ${TALL}.0 + ${LOW}.0, house = smoothstep(3.0, 6.0, high) * smoothstep(-0.05, 0.03, s.r - s.g); // trees are green
@@ -279,7 +279,7 @@ export const BANKS_GLSL = /* glsl */`
           float along = fall.x > fall.y ? w.y : w.x;
           vec2 pane = abs(fract(vec2(along / 3.1, (at - 1.2) / 3.5)) - 0.5);
           float glass = (1.0 - smoothstep(0.17, 0.27, pane.x)) * (1.0 - smoothstep(0.24, 0.36, pane.y)) * house * smoothstep(1.0, 2.0, at) * (1.0 - smoothstep(high - 3.5, high - 2.5, at));
-          c *= 1.0 - 0.58 * glass * (1.0 - smoothstep(40.0, 75.0, b)) * (1.0 - uNight);
+          c *= 1.0 - 0.58 * glass * (1.0 - smoothstep(40.0, 75.0, b)) * (1.0 - smoothstep(0.8, 2.6, loose * b)) * (1.0 - uNight);
           // At night lit ones in uneven stacks, and what the street lamps throw on the lowest floors.
           float lit = smoothstep(0.5, 1.6, sin(w.x * 0.83) + sin(w.y * 0.71 + 1.0) + 0.6 * sin((w.x + w.y) * 0.31)) * house;
           lit = mix(lit, 0.22 * house, smoothstep(40.0, 100.0, b)); // far away they run together
