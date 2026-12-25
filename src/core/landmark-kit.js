@@ -331,7 +331,7 @@ vec3 masonry(vec3 n) {
 float paneMirror(vec3 v, vec3 n) { return 0.26 + 0.05 * sin(vPane * 7.0) + 0.7 * pow(1.0 - abs(dot(v, n)), 4.0); }
 vec3 drawn(vec3 c) {
   int k = int(vKind + 0.5);
-  if (k == 0 || (k > 8 && k < 16)) return c;
+  if ((k > 8 && k < 16)) return c;
   if (k == 20 && vPane > 0.5) { // kind 52: rows of stadium seats, 0.5 m apart; blue ones mixed with pale blue and green, a few orange in threes
     vec2 q = vSurf / vec2(0.5, 0.85), pq = fwidth(q);
     float near = 1.0 - smoothstep(0.25, 0.9, max(pq.x, pq.y)), h = sHash(floor(q) + 17.0), blue = step(c.g, c.b);

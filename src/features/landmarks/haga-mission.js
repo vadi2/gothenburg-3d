@@ -15,7 +15,7 @@ import { at } from './school-jarntorget.js';
 
 const flat = (h) => paint(h, 0);
 const RED = paint('#b0665a', 'copper'), TILE = paint('#b07c62', 'tile'), RIM = paint('#8a4a42', 'copper'), CHIM = paint('#a57a68', 'brick'), POLISHED = paint('#62534d', 'granite'), STONE = paint('#a39c91', 'granite');
-const WALL = paint('#cbc4b0', 'battens'), WHITE = flat('#ebe7da'), YELLOW = paint('#dcd3b0', 'battens'), LEVEL = paint('#dbd2af', 'lap'), CREAM = flat('#e4d9b4'), RUST = flat('#7d3a30'), AWNING = flat('#8f2f2f'), SASH = flat('#4a4340'), DARK = flat('#1f1d1c'), OAK = paint('#6a3a2c', 'wood'), PIPE = flat('#c3b9ab');
+const WALL = paint('#cbc4b0', 'battens'), WHITE = flat('#ebe7da'), YELLOW = paint('#dcd3b0', 'battens'), LEVEL = paint('#dbd2af', 'lap'), PANEL = flat('#dad1ae'), CREAM = flat('#e4d9b4'), RUST = flat('#7d3a30'), AWNING = flat('#8f2f2f'), SASH = flat('#4a4340'), DARK = flat('#1f1d1c'), OAK = paint('#6a3a2c', 'wood'), PIPE = flat('#c3b9ab');
 const V = ([x, z], y) => [x, y, z], O = [-485, 994], place = (x, z) => [x - O[0], z - O[1]], ringOf = (list) => list.map(([x, z]) => place(x, z));
 const round = (ring) => ring.map((a, i) => edge(a, ring[(i + 1) % ring.length])), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 /** Where the line through `a` along `u` meets the line through `b` along `v`. */
@@ -43,7 +43,7 @@ function peak(f, e, t, y, half, rise, d = 0.16, hex = WHITE) {
 
 function chapel(p, f, drop) {
   const E = round(PLAN), [west, south, yardE, yardS, east, north] = E, F = front(f, north), G = front(f, west), y = EAVE, L = north.len, s = at(north, SPLIT); F.trim = G.trim = WHITE;
-  upright(f, LEVEL, west.n, V(west.a, -drop), V(west.b, -drop), V(west.b, 3.75), V(west.a, 3.75)); upright(f, YELLOW, west.n, V(west.a, 3.75), V(west.b, 3.75), V(west.b, y), V(west.a, y));
+  for (const [hex, y0, y1] of [[LEVEL, -drop, 2.95], [PANEL, 2.95, 3.75], [YELLOW, 3.75, y]]) upright(f, hex, west.n, V(west.a, y0), V(west.b, y0), V(west.b, y1), V(west.a, y1));
   for (const e of [south, yardE, yardS, east]) upright(f, e === south ? YELLOW : WALL, e.n, V(e.a, -drop), V(e.b, -drop), V(e.b, y), V(e.a, y));
   // Haga Nygata, from the left: four bays between pilasters, the pale bay over the gateway, the plain part.
   const PIL = [0.28, 3.8, 6.45, 9.15, 12.1, 14.55], GATE = 13.35;
@@ -80,7 +80,6 @@ function chapel(p, f, drop) {
     G.block(W(d + 1.3), 1.15, y - 0.9, y, 0.3, STONE); awning(f, at(west, W(d + 0.62)), west.n, 2.7, 2.72, 3, 0.75, AWNING);
   }
   G.window(W(15.6), 1, 1.05, 1.7, { ...shop, bars: [1, 1], depth: 0.14 });
-  G.keep(0, west.len, ...BAND);
   for (const s of BAND) ledge(f, west, s - 0.05, s + 0.07, 0.09, CREAM); for (let i = 0, n = 13; i <= n; i++) G.block(0.08 + ((west.len - 0.16) * i) / n, 0.13, ...BAND, 0.035, CREAM);
   foot(p, G); G.drain(west.len - 0.12, -drop, y - 0.2, PIPE, 0.12);
 
