@@ -20,7 +20,7 @@ const LEAN = [6.6, NOTCH, -46.6, STEP], PORCH = [-67.2, WEST, -5.1, 9.2], SHED =
 const plan = ([x0, x1, z0, z1]) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
 export default [
-  { name: 'Plåtverkstaden', at: ORIGIN, also: [[0, 40], [30, -35], [-9, -25], [40, -70], [48, -82]].map(spot), origin: ORIGIN, heading: TURN, door: [62, 0], build: works, solids: [LEAN, PORCH, FRONT].map(plan) },
+  { name: 'Plåtverkstaden', at: ORIGIN, also: [[0, 40], [30, -35], [-9, -25], [40, -70], [48, -82]].map(spot), origin: ORIGIN, heading: TURN, door: [62, 0], build: works, solids: [LEAN, PORCH, FRONT, [-19.1, SIDE, -29.5, -27.5], [6.9, 8.1, -49.4, -46.6]].map(plan) },
 ];
 
 let count = 0;
@@ -35,7 +35,7 @@ function win(f, P, t, y, w, h, cols, rows, frame = FRAME, glass = PANE) {
 /** Four slim windows, two and two; a pair of square ones, or of tall ones. */
 const slims = (f, P, t, frame, glass, y = 10.6) => { for (const d of [-1.75, -0.72, 0.72, 1.75]) win(f, P, t + d, y, 0.62, 2, 1, 3, frame, glass); };
 const pair = (f, P, t, frame, glass, y = 6.65) => { for (const d of [-1.27, 1.27]) win(f, P, t + d, y, 1.65, 2.5, 3, 3, frame, glass); };
-const tall = (f, P, t, frame, glass, y = 4.1) => { for (const d of [-1.27, 1.27]) win(f, P, t + d, y, 1.65, 5.05, 3, 6, frame, glass); };
+const tall = (f, P, t, frame, glass, shut = () => false) => { for (const d of [-1.27, 1.27]) if (!shut(t + d)) win(f, P, t + d, 4.1, 1.65, 5.05, 3, 6, frame, glass); };
 const post = (f, P, t, w, y0, y1, hex, d = 0.22) => ledge(f, P, hex, t - w / 2, t + w / 2, y0, y1, d);
 /** A gate of upright sheets. */
 function gate(f, P, t0, t1, h, hex = GATE) {
@@ -84,9 +84,9 @@ function works(p, f, drop) {
 
   // Roofs with their lanterns.
   slab(f, WEST, END, -N, N, 0, naveTop, GREEN, [0.5, 0.5, 0.5, 0.3]);
-  slab(f, 11.7, END, HALL_N, -N - 0.5, -37.1, hallTop, FELT, [0.5, 0.5, 0.5, 0]); slab(f, -0.7, 11.7, STEP, -N - 0.5, null, hallTop, FELT, [0.4, 0, 0.4, 0]);
-  slab(f, 20.6, END, OFFICE_N, HALL_N - 0.5, -69.5, officeTop, FELT, [0.4, 0.4, 0.5, 0]);
-  slab(f, -78.7, END, N + 0.3, SOUTH, null, southTop, FELT, [0.3, 0.4, 0, 0.4]); slab(f, -85.2, -79, 36.2, SOUTH, null, southTop, FELT, [0.3, 0, 0.3, 0.4]); slab(f, -66.9, WEST - 0.5, 8.6, N + 0.3, null, southTop, FELT, [0.3, 0, 0.3, 0]);
+  slab(f, NOTCH, END, HALL_N, -N, -37.1, hallTop, FELT, [0.5, 0.5, 0.5, 0]); slab(f, -0.7, NOTCH, STEP, -N, null, hallTop, FELT, [0.4, 0, 0.4, 0]);
+  slab(f, 20.6, END, OFFICE_N, HALL_N, -69.5, officeTop, FELT, [0.4, 0.4, 0.5, 0]);
+  slab(f, -78.7, END, N, SOUTH, null, southTop, FELT, [0.3, 0.4, 0, 0.4]); slab(f, -78.7, -66.9, 12.2, N, null, southTop, FELT, [0.3, 0, 0.3, 0]); slab(f, -85.2, -79, 36.2, SOUTH, null, southTop, FELT, [0.3, 0, 0.3, 0.4]); slab(f, -66.9, WEST, 8.6, N, null, southTop, FELT, [0.3, 0, 0.3, 0]);
   f.quad(GREEN, [SIDE - 0.3, sideTop(SIDE) + 0.1, STEP - 0.3], [-0.7, 14.4, STEP - 0.3], [-0.7, 14.4, -N], [SIDE - 0.3, sideTop(SIDE) + 0.1, -N], UP);
   f.quad(EDGE, [SIDE - 0.3, 13.4, STEP - 0.3], [-0.7, 14, STEP - 0.3], [-0.7, 14.4, STEP - 0.3], [SIDE - 0.3, sideTop(SIDE) + 0.1, STEP - 0.3], [0, 0, -1]); f.quad(EDGE, [SIDE - 0.3, 13.4, STEP - 0.3], [SIDE - 0.3, 13.4, -N], [SIDE - 0.3, sideTop(SIDE) + 0.1, -N], [SIDE - 0.3, sideTop(SIDE) + 0.1, STEP - 0.3], [-1, 0, 0]);
   f.quad(EDGE, [SIDE - 0.3, 13.4, STEP - 0.3], [-0.7, 14, STEP - 0.3], [-0.7, 14, STEP], [SIDE - 0.3, 13.4, STEP], DOWN); f.quad(EDGE, [SIDE - 0.3, 13.4, STEP - 0.3], [SIDE, 13.4, STEP - 0.3], [SIDE, 13.4, -N], [SIDE - 0.3, 13.4, -N], DOWN);
@@ -96,7 +96,7 @@ function works(p, f, drop) {
   for (const x of [15, 27.2, 39.4, 51.6]) for (const [a, b] of x < 20 ? [[-34, -16]] : [[-58, -37.1], [-37.1, -16]]) lantern(f, [x - 2, x + 2, a, b], 'z', over(hallTop), 1.3, SHADE, SLOPE, EDGE);
   for (const x of [-69.4, -53.6, -33.4, -21.3, -9.1, 3, 15.2, 27.2, 39.4, 51.5]) lantern(f, [x - 2.3, x + 2.3, x < -50 && x > -60 ? 23 : 15, x < -50 && x > -60 ? 52 : 55.5], 'z', over(southTop), 1.5, SHADE, SLOPE, EDGE);
   for (const [z0, z1] of [[15, 22.6], [52.4, 60.4]]) p.block(-56, -50.6, southTop(0, z0) - 1, southTop(0, z0) + 2, z0, z1, FELT);
-  for (const [x, z] of [[-19.6, 20.6], [-7.5, 20.6], [4.6, 20.6], [-31.7, 50.4], [-19.6, 50.4], [-7.5, 50.4]]) p.block(x - 0.6, x + 0.6, southTop(0, z) - 0.2, southTop(0, z) + 0.55, z - 1.4, z + 1.4, DOME);
+  for (const [x, z] of [[-18.2, 20.6], [-6.1, 20.6], [6, 20.6], [-30.3, 50.4], [-18.2, 50.4], [-6.1, 50.4]]) p.block(x - 0.6, x + 0.6, southTop(0, z) - 0.2, southTop(0, z) + 0.55, z - 1.4, z + 1.4, DOME);
   p.block(6, 11.4, 14, southTop(0, 34) + 1.7, 33.2, 34.6, STEEL); p.block(-9, -7.4, 13.5, 15, -24, -22, STEEL); p.block(-5, -3.4, 13.5, 15.6, -27, -25, STEEL);
 
   // The room on the nave's roof, and the empty frame of a sign beside it.
@@ -181,14 +181,14 @@ function works(p, f, drop) {
   for (const v of [-2.5, 1.5, 5.5]) win(f, alongZ(PORCH[0], -1), v, 1.1, 1.8, 1.5, 3, 2);
 
   // The south-west hall: red plaster, grey posts and foot, a pair of tall windows and four slim ones in each bay.
-  const side = (P, t0, t1, belt) => {
+  const side = (P, t0, t1, belt, shut = () => false) => { // `shut`: no tall window here
     const n = Math.round((t1 - t0) / BAY), k = (t1 - t0) / n;
     field(f, P, PLINTH, t0, t1, foot, 1.6, 0.05);
-    for (const i of range(n)) { slims(f, P, t0 + (i + 0.5) * k); if (belt) pair(f, P, t0 + (i + 0.5) * k); else tall(f, P, t0 + (i + 0.5) * k); }
+    for (const i of range(n)) { slims(f, P, t0 + (i + 0.5) * k); if (belt) pair(f, P, t0 + (i + 0.5) * k); else tall(f, P, t0 + (i + 0.5) * k, undefined, undefined, shut); }
     for (const i of range(n + 1)) post(f, P, Math.max(t0 + 0.3, Math.min(t1 - 0.3, t0 + i * k)), 0.6, 0, 12.9, belt ? TRIM : PLINTH, 0.18);
   };
   side(E, N + 0.4, SOUTH, true); side(alongZ(-85.2, -1), 36.2, SOUTH, false); side(alongZ(-78.7, -1), 12.2, 36.2, false);
-  side(alongX(SOUTH, 1), -85.2, FRONT[0], false); side(alongX(SOUTH, 1), FRONT[1], END, false);
+  side(alongX(SOUTH, 1), -85.2, FRONT[0], false, (x) => x > 6 && x < 14); // the footbridge from the yellow office ends there side(alongX(SOUTH, 1), FRONT[1], END, false);
   for (const i of range(4)) slims(f, alongX(SOUTH, 1), FRONT[0] + 3.15 + i * 6.3);
   for (const e of edges(plan(FRONT))) if (e.n[1] !== -1) wall(f, e, foot, 9, PLASTER); p.block(FRONT[0] - 0.2, FRONT[1] + 0.2, 9, 9.2, SOUTH, FRONT[3] + 0.3, INK);
   for (const i of range(8)) for (const y of [1.2, 4.2, 7]) win(f, alongX(FRONT[3], 1), FRONT[0] + 1.6 + i * 3.15, y, 1.3, 1.3, 2, 1);
