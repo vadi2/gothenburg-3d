@@ -5,7 +5,7 @@ T58 looks again after every merge and strikes a row only after seeing it fixed. 
 
 **Looked at:** 24 and 25 December 2026, Standard, 14:00. T54, T56 and T57 in `3f216484` or `a4d5cfcb`, what #1337 and #1340 changed there in `856bfabc` (Stabbegatan, Robertshöjd, Spåntorget and Stora Torp again in `12a0ba5d`); T53 in `9777f2c2`; T52 in `9484aecc`, parts of it closer in `149d1fac`; T51 and T55 in `149d1fac`. The new hipped roofs of #1233 were checked at sixteen places in all districts (`9777f2c2`): no roof there got worse.
 Skår north of z 1700, Grimmered and Toltorp street by street in `0bfd36cd`; Kålltorp and Änggården south of z 2900 in `12a0ba5d`.
-The open rows of Landala, Johanneberg, Överås and Kärralund again in `12a0ba5d`. T53's ground tile by tile after #1269, and Slätta Damm's terraces after #1455, in `bc5d3710`. Brunnsbo, Slätta Damm and Härlanda (T72 to T74) for the first time in `7c796217`. Marklandsgatan and Grimmered's western edge again after #1398, and T54's and T57's ground tile by tile from above, in `98042b6b`. The villas south and west of Grimmered after #1404, and T62's and T55's ground tile by tile, in `9f4d497b`. T67's ground tile by tile, T51's and T65's ground tile by tile, and Landala's roofs after #1412, in `31b306e0`, and the slabs of Krokslätts Parkgata after #1415 in `09243d42`. T66's ground tile by tile in `09243d42`, T69's and T63's in `1a8b9552`; T68's, T59's, T73's, T72's and T74's in `377393c8`, Skår's north and Änggården's rows (after #1436) in `f409d752`, with Annedalskyrkan after #1432 and Krokslätt's offices after #1431, T61's and T70's ground, Kärralund's new quarter after #1444, Toltorp's terraces after #1445 and Grimmered after #1442 in `ddc0802b`; Toltorp west after #1424 and Skår after #1423 in `5d696c05` and after #1450 in `a59eaec3`, Torpa after #1452 in `9b0d3afe`; what #1463, #1466, #1468, #1470, #1471, #1474, #1480, #1481, #1484, #1485, #1486 and #1488 changed from Johanneberg to Härlanda in `77e50f4c` and `4cce52bf`; Guldheden, Sahlgrenska, Änggården, Brunnsbo, Kallebäck, Toltorp west and Grimmered after #1472, #1493, #1494, #1496, #1497, #1500, and Johanneberg, the ponds and Kärralund after #1503, #1504, #1508, in `e67e3dbe` and `3424fcc9`, and there T52's, T60's and T61's ground tile by tile again; Slätta Damm, Toltorp west and Härlanda's western edge after #1510, #1512, #1514 in `4fbe5d25`; Änggården's rows after #1516 in `d0b2d87b`; Landala, Skår, Kallebäck, Överås, Toltorp, Grimmered, Torpa, Kålltorp, Brunnsbo and Härlanda after #1502, #1506, #1523 to #1527, #1531, #1534, #1536, #1540, #1541, #1543 and #1548 in `16e0dbf5`; Slätta Damm north of z -2545 after #1551 and Toltorp after #1553 in `2f55f34d`; Änggården after #1558 and Torpa after #1560 in `c60f7447`; Torpa, Björkekärr, Östra sjukhuset, Skår north and Grimmered's west after #1568, #1476 and #1563 in `5068d7d0`; Kärralund after #1575 and Krokslätt south after #1576 in `31dcc78e`; what #1555 to #1615 changed in sixteen sessions' ground in `3c869727`; what #1622 to #1691 changed there in `c5c2190c`; what #1627 to #1767 changed, and for the first time the ground beyond the old edge of the map, in `cf4d9fa2`; what #1770 to #1789 changed, and the ground within 400 m beyond the northern and western edge tile by tile, in `2cdd64c2`; Härlanda's prison after #1425 and the car parks of #1426 in `1a8b9552`.
+The open rows of Landala, Johanneberg, Överås and Kärralund again in `12a0ba5d`. T53's ground tile by tile after #1269, and Slätta Damm's terraces after #1455, in `bc5d3710`. Brunnsbo, Slätta Damm and Härlanda (T72 to T74) for the first time in `7c796217`. Marklandsgatan and Grimmered's western edge again after #1398, and T54's and T57's ground tile by tile from above, in `98042b6b`. The villas south and west of Grimmered after #1404, and T62's and T55's ground tile by tile, in `9f4d497b`. T67's ground tile by tile, T51's and T65's ground tile by tile, and Landala's roofs after #1412, in `31b306e0`, and the slabs of Krokslätts Parkgata after #1415 in `09243d42`. T66's ground tile by tile in `09243d42`, T69's and T63's in `1a8b9552`; T68's, T59's, T73's, T72's and T74's in `377393c8`, Skår's north and Änggården's rows (after #1436) in `f409d752`, with Annedalskyrkan after #1432 and Krokslätt's offices after #1431, T61's and T70's ground, Kärralund's new quarter after #1444, Toltorp's terraces after #1445 and Grimmered after #1442 in `ddc0802b`; Toltorp west after #1424 and Skår after #1423 in `5d696c05` and after #1450 in `a59eaec3`, Torpa after #1452 in `9b0d3afe`; what #1463, #1466, #1468, #1470, #1471, #1474, #1480, #1481, #1484, #1485, #1486 and #1488 changed from Johanneberg to Härlanda in `77e50f4c` and `4cce52bf`; Guldheden, Sahlgrenska, Änggården, Brunnsbo, Kallebäck, Toltorp west and Grimmered after #1472, #1493, #1494, #1496, #1497, #1500, and Johanneberg, the ponds and Kärralund after #1503, #1504, #1508, in `e67e3dbe` and `3424fcc9`, and there T52's, T60's and T61's ground tile by tile again; Slätta Damm, Toltorp west and Härlanda's western edge after #1510, #1512, #1514 in `4fbe5d25`; Änggården's rows after #1516 in `d0b2d87b`; Landala, Skår, Kallebäck, Överås, Toltorp, Grimmered, Torpa, Kålltorp, Brunnsbo and Härlanda after #1502, #1506, #1523 to #1527, #1531, #1534, #1536, #1540, #1541, #1543 and #1548 in `16e0dbf5`; Slätta Damm north of z -2545 after #1551 and Toltorp after #1553 in `2f55f34d`; Änggården after #1558 and Torpa after #1560 in `c60f7447`; Torpa, Björkekärr, Östra sjukhuset, Skår north and Grimmered's west after #1568, #1476 and #1563 in `5068d7d0`; Kärralund after #1575 and Krokslätt south after #1576 in `31dcc78e`; what #1555 to #1615 changed in sixteen sessions' ground in `3c869727`; what #1622 to #1691 changed there in `c5c2190c`; what #1627 to #1767 changed, and for the first time the ground beyond the old edge of the map, in `cf4d9fa2`; what #1770 to #1789 changed, and the ground within 400 m beyond the northern and western edge tile by tile, in `2cdd64c2`; what #1763 to #1816 changed, the quays of Nya Varvet, and x 3400 to 3760 north to z -3600, in `9adeacd2`; Härlanda's prison after #1425 and the car parks of #1426 in `1a8b9552`.
 **Heights** are Team B's since #1126. The eaves in the game now come from the city's base map; the rows name the ones that are plainly wrong. Floors follow from the eaves.
 Every block with more than a dozen houses has been compared with the photo from above. Walls, doors and ground floors are compared only where the museum's books describe them.
 
@@ -20,11 +20,11 @@ Numbers such as 53-2 stay with their row.
 - *Seen*: visible in the photo. *Measured*: counted or computed. *Written*: the book says so, and a house may have been rebuilt since; check the roof in A. Walls that no source describes are marked "not known".
 
 **Whose row it is.** Since 25 December the ground is split among 24 sessions, and a row belongs to the session whose ground it lies on. Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
-- **T51:** none · **T59:** 59-3 · **T52:** 52-18 · **T60:** none · **T61:** 61-17 to 61-19
+- **T51:** 61-19 · **T59:** 59-3, 59-10 · **T52:** 52-18 · **T60:** none · **T61:** 61-17, 61-18, 61-20, 61-21
 - **T53:** 53-24, 53-28, 53-33 · **T65:** 65-14 to 65-16 · **T62**, **T63:** none
-- **T64:** 64-15, 64-16 · **T55:** 55-21, 55-22 · **T54:** 54-35 to 54-37, 74-9, 74-11 · **T66:** 66-2, 66-4
-- **T56:** 56-28 · **T67:** 67-6 · **T68:** 68-4
-- **T57:** 57-5, 57-21, 57-23, 57-25, 57-26, 72-22, 72-23 · **T69:** 69-8 to 69-11 · **T70:** 69-4, 70-2, 70-13
+- **T64:** 64-15, 64-16 · **T55:** 55-22 · **T54:** 54-35 to 54-39, 74-9, 74-11 · **T66:** 66-2, 66-4
+- **T56:** 56-28 · **T67:** 67-6 · **T68:** 68-4, 68-17
+- **T57:** 57-5, 57-21, 57-23, 57-25, 57-26, 72-22, 72-23 · **T69:** 69-8 to 69-11 · **T70:** 69-4, 70-2, 70-13, 70-14
 - **T72:** 72-13, 72-21, 72-24, 72-25 · **T73:** 73-17 to 73-21 · **T74:** 74-8, 74-10, 74-12, 74-13
 
 ## The eight to start with
@@ -34,7 +34,7 @@ Numbers such as 53-2 stay with their row.
 3. **74-9** and 54-36: the two new quarters by the tram, plain boxes, 3540,-2830 and 3620,-3050 (T54)
 4. **73-17** The northern half of the terraces, boxes in all colours, -1560,-2820 (T73)
 5. **72-22** A box of 115 by 110 m where nothing stands any more, 1560,-2860 (T57)
-6. **70-13** Two thirds of Långa längan, grey boxes beside the real yellow wing, -4440,2575 (T70)
+6. **70-13**, 61-20 and 61-21: Nya Varvet's harbour, grey and red boxes up to six storeys high beside the real yellow wing, -4440,2575; -4714,2494; -4345,2370 (T70, T61)
 7. **65-16** and 72-24: the first villas beyond the old edge, plain boxes beside real ones, -380,-2830 and 600,-2880 (T65, T72)
 8. **69-8**, 69-9 and 69-11: flats and homes at the western edge, plain boxes, -5015,3070; -5000,3350; -5090,3330 (T69)
 
@@ -47,7 +47,7 @@ Numbers such as 53-2 stay with their row.
 - **Long blocks have one roof.** Where a block consists of several houses, the real roof changes colour at every house wall. Right in Övre Johanneberg since #1366 (51-1).
 - **Dormers and roof terraces are missing** on flats and terraces; the roofs are plain slopes (53-24).
 - **Car parks between houses are lawn** (54-35, 57-23).
-- **Beyond the old edge of the map** nearly every house is still a plain box from `outskirts.js`: right place, about the right outline, a colour by chance. The rows name the groups within about 400 m of the edge; further out all is still boxes.
+- **Beyond the old edge of the map** nearly every house is still a plain box from `outskirts.js`: right place, about the right outline, a colour by chance. The rows name the groups within about 400 m of the edge; further out nearly all is still boxes. Real since: Påvelund (#1816) and Kortedala south of z -5090 (#1800).
 - **Open roofs on posts are pure black**, from above and from the side: 2895,853. The same black patches show from above at 608,1965; 2224,977; -1194,-2407. Real: grey or dark sheet that still takes light (guessed).
 
 ## Houses that are missing, and houses that are not there
@@ -68,6 +68,7 @@ The three houses that stood in the game and not in A (2228,182; 2346,27; 2945,60
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
 | 59-3 | The eastern wings of the large house, 625,2555 and 640,2565, and the ball court, 652,2573 | Since #1683 orange tiles, a fenced play yard in the north and a paved forecourt. The wings are tiled from edge to edge. Grass and rock where the ball court is. | A broad band of pale blue-grey sheet along the eaves on both sides of each wing, tiles only between them. A fenced green ball court with lines. | A and A21 seen | from above |
+| 59-10 | The long ochre house, 2718,3674 | The western slope of the roof is cream, nearly white. | Pale orange-pink tiles there, red-brown to the east. | A21 seen | from above |
 
 ## T52: Norra Guldheden, Guldheden, Änggården
 
@@ -87,7 +88,6 @@ The three houses that stood in the game and not in A (2228,182; 2346,27; 2945,60
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 55-21 | The ground of the works yard, 2165,1795 | Since #1700 and #1772 grey-brown gravel north of the drive, asphalt along the drive and by the halls, a row of seven vehicles before the northern hall, seven containers, three of them blue. | Machines, goods and heaps close together along the south-western edge, 2160,1795, and before the white hall. | A seen | from above |
 | 55-22 | The ground round Ekmanska, 2478,712 and 2510,722 (T55) | Lawn up to the walls, one lane in the west and one in the east. | Asphalt between the western lane and the northern wing, and a paved yard with cars east of it. | A seen | from above |
 | 54-35 | The car park of the allotments, 4150,965 (T54) | Lawn with three lanes. | One gravel ground, about x 4100 to 4250, z 945 to 980, with two rows of cars. Look first what #1744 (T14) lays there. | A seen | from above |
 
@@ -104,7 +104,7 @@ Places and outlines are right here, and most colours of tiled roofs. What is mis
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 66-2 | The camping ground west of x 3759, x 3690 to 3759, z 340 to 450, the field in the south, z 460 to 500, and the play ground round 3745,450 | The eastern part is right since #1671: four low grey houses in pairs, dark-roofed cabins, some pitches. West of it lawn between the lanes; the southern field is lawn with lanes. Round the house with the red roof worn earth. | Pitches of asphalt side by side along every lane, with strips of grass between them. In the south rows of white caravans, about 30 in the photo. Round the house green soft ground with play things, fenced. | A seen | 3740,480, 35 m up, yaw 0; and from above |
+| 66-2 | The camping ground west of x 3759: the southern field, x 3720 to 3790, z 465 to 510, and the play ground round 3745,450 | Since #1806 the pitches lie side by side along the lanes in the north, as in A. The southern field is lawn with lanes. Round the house with the red roof worn earth with swings and play things. | In the south rows of white caravans on pitches of asphalt, about 35 in the photo. Round the house green soft ground, fenced. | A seen | 3740,520, 35 m up, yaw 0; and from above |
 | 66-4 | The yards between the stepped blocks, x 2805 to 3030, z 805 to 980 | Since #1508 round sand pits, beds and small paved terraces lie between the blocks. The lanes still curve across the lawns. The paved strip along the eastern edge has small trees and no car on it. | A straight paved way along the eastern side of each block; more and larger paved terraces, close to one another. Bays with cars in the strip, 2990,840. | A seen | 3010,900, 30 m up, yaw 0; and from above |
 
 ## T56: Kålltorp, Torpa, Björkekärr
@@ -130,7 +130,9 @@ Compared in `12a0ba5d`, tile by tile. Outlines and the colour of the tiles are r
 |---|---|---|---|---|---|
 | 61-17 | Villas by the old road under the bridge, -4060,1095 to -3990,1250 | Boxes, dark or orange, plain and gabled. | Six villas in the wood, most under bright red hipped roofs with bays and dormers. | A and A21 seen | -4000,1300, 40 m up, yaw 20; and from above |
 | 61-18 | The works by the oil harbour, x -4660 to -4400, z 1300 to 1720, and the depot at -4130,1550 | Broad flat boxes and some small ones, on worn grass where the hill is; red, orange and grey boxes at the depot. | A plant with pipes and a tall chimney, -4505,1365; one large house in many parts, dark grey roofs with rows of machines, -4530,1620; west of it, -4620,1670, a new building of about 80 by 100 m going up; wood and rock in the east, -4430,1600. At the depot grey houses and a white one along the quay, asphalt with cars. | A seen; the walls are not known | -4470,1750, 50 m up, yaw 0; and from above |
-| 61-19 | The last villas of the two streets, x -4090 to -3975, z 680 to 780, and the house at -4100,1020 | Boxes, one colour each by chance, with rows of small square windows. North of z 680 real villas stand. The house at -4100,1020 is a small box. | Villas under orange and dark roofs, as further north; at -4100,1020 a dark house with wings, about 20 m, on a paved yard. | A seen | -4050,830, 35 m up, yaw 0; and from above |
+| 61-19 | The last villas of the two streets, x -4090 to -3975, z 680 to 780, and the house at -4100,1020 (T51) | Boxes, one colour each by chance, with rows of small square windows. North of z 680 real villas stand. The house at -4100,1020 is a small box. | Villas under orange and dark roofs, as further north; at -4100,1020 a dark house with wings, about 20 m, on a paved yard. | A seen | -4050,830, 35 m up, yaw 0; and from above |
+| 61-20 | The western quay of Nya Varvet, x -4860 to -4640, z 2340 to 2500 | Boxes, one colour each by chance, with rows of small square windows. Two are six storeys high, -4714,2494 and -4655,2465, right beside real houses. Lawn down to the water. | Grey-roofed houses close together along the wood; on the quay a white one with orange roof, -4665,2465, and one with a round front, -4830,2450. All look low: their shadows are short. Paving with cars from the houses to the water. | A seen; floors and walls are not known | -4720,2560, 35 m up, yaw 0; and from above |
+| 61-21 | The eastern quay of Nya Varvet, x -4470 to -4190, z 2280 to 2480 | Boxes, one colour each by chance, with rows of small square windows. One flat grey block of six storeys, -4345,2370; one low flat one, -4425,2445. Lawn down to the water. | At -4345,2370 several houses built together, orange and white roofs, a dark one in the south. At -4425,2445 a dark house with wings to the south. Blue and dark sheds in the east, -4260,2330. Asphalt with cars. | A seen; floors and walls are not known | -4330,2280, 45 m up, yaw 200; and from above |
 
 ## T62: Toltorp west of x 1000, and T63: Toltorp and Mölndal east of it
 
@@ -145,6 +147,7 @@ Compared in `12a0ba5d`, tile by tile. The villas and the square blocks are right
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
 | 68-4 | The filling station, 3485,-1798 | Asphalt, empty. | About 35 white vans and a dozen cars parked along the edges. | A seen | 3480,-1740, 25 m up, yaw 350 |
+| 68-17 | The square in Kortedala and the ground round it, 3870,-4990 | Since #1800 one plain sheet of pale slabs; lawn west and north of the houses. | Paving in patterns of red and grey, round beds with trees, a fountain and a green patch, 3875,-4995; rows of beds between the two long houses. Asphalt with parked cars west of them, to x 3770. | A seen | 3860,-4860, 35 m up, yaw 0; and from above |
 
 ## T69: Grimmered north of z 3650
 
@@ -166,6 +169,7 @@ The villas inside the outline are as good as in T69's part. West of it real hous
 |---|---|---|---|---|---|
 | 70-2 | The terraces at -4119 to -3999, 3640 to 3780 | Since #1500 and #1670 every home has its own roof, patios lie behind the rows, the playground has its sand. In front of the homes lawn and hedges; the south-eastern row has garages with a drive each. The car park has three cars. | In front of most homes a walled terrace, on the south-eastern row too, which has no drives. Some 15 cars. | A seen | -4060,3790, 40 m up, yaw 0 |
 | 70-13 | The eastern two thirds of Långa längan, -4490,2580 to -4350,2500 | Two flat grey boxes, beside the real yellow wing. | One long house: the same yellow wing goes on to -4400,2560 under a dark ridged roof with gables, then turns north-east under orange tiles. (Of the part north of z 2500 T61 is the owner.) | A seen | -4440,2660, 35 m up, yaw 0; and from above |
+| 70-14 | Ankarhuset, -4461,2860 | A white block of flats: four rows of windows, two columns of balconies, a nearly black tiled roof. | A stone house of 1805 to 1813, built for the shipyard's commander. Pale grey roof with several chimneys in a row. | Roof: A21 seen. Age: `public/data/histories.json`, which names its source. The front is not known: find a photo first | -4461,2895, 18 m up, yaw 0 |
 
 ## T72: Brunnsbo
 
@@ -215,6 +219,8 @@ Compared in `7c796217`, tile by tile from above. The villa streets, the red bloc
 | 74-13 | The works between road and railway, x 2020 to 2200, z -2830 to -2640 | Boxes, one colour each by chance, with rows of small square windows, on worn grass. | A long grey hall along the railway, 2185,-2750; two low grey houses in several wings, 2060,-2680 and 2115,-2695; asphalt with rows of about two hundred cars and stacks of goods. | A seen; the walls are not known | from above |
 | 54-36 | The new blocks round the green yard, x 3550 to 3700, z -3170 to -2950 (T54) | Boxes, one colour each by chance, with rows of small square windows; roofs orange, black and grey. | Five long blocks and five smaller ones, all under dark grey roofs, solar cells on several, terraces and balconies to the yard; a round play place, 3620,-3070; car parks between planted strips in the south. One more dark block in the north-west, 3570,-3155. | A seen | 3600,-2900, 60 m up, yaw 0; and from above |
 | 54-37 | The brick blocks round the two roundabouts, x 3200 to 3510, z -3010 to -2700, north and west of the tram (T54) | Boxes, one colour each by chance, with rows of small square windows; some flat and grey. | Long blocks under orange or brown tiles, in angles round their yards, two of them stepped; chimneys and roof windows, cars between them. | A seen | from above |
+| 54-38 | The quarter between the road and the stables, x 3420 to 3750, z -3530 to -3240 (T54) | Boxes, one colour each by chance, with rows of small square windows, right beside the real stables. | Three long blocks under orange tiles with dormers, 3590,-3390 to 3650,-3480; two dark ones that follow the bend, 3640,-3380; a white-roofed house round three sides of a yard, 3720,-3460; a dark house in the shape of an H, 3705,-3390. West of the tram a brick-red and dark house in five wings, 3475,-3320, and rows of orange-roofed homes round a street, 3480,-3400. | A seen; the walls are not known | 3640,-3300, 50 m up, yaw 350; 3470,-3250, 45 m up, yaw 0; and from above |
+| 54-39 | Three slabs just west of the square in Kortedala, 3735,-5030; 3740,-4980; 3735,-4910 (T54) | Boxes under bright orange roofs beside T68's real houses. | White and pale roofs, one with bays along its side; a dark one that bends, 3735,-4910. | A seen | from above |
 
 ## Struck off
 
@@ -222,6 +228,13 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 
 | # | Place | Fixed by | Seen in the new build |
 |---|---|---|---|
+| 55-21 | The ground of the works yard, 2165,1795 | #1801 | Containers, skips, pipes, pallets and cable drums on the gravel. Left: fewer things than in A, where they lie close together along the wood. |
+| (no row) | Kortedala south of z -5090, x 3759 to 4500, and the stables and halls at Kviberg, 3845,-3376 | #1800 | Real houses: the square with its low long houses and white tower, linked homes under brown and orange tiles, three stables with a high middle. Roofs and outlines as in A. Left: 68-17. |
+| (no row) | Påvelund, x -5001 to -4500, z 4180 to 5160 | #1816 | The low flat-roofed homes in their pattern like a chessboard, garages, solar panels, and villas each under its own roof, as in A21. Left: gardens without walls or hedges. |
+| (no row) | Three high slabs in Kallebäck, 2602,2780; 2620,2827; 2639,2875 | #1801 | Mint-green sheet with low lift houses. |
+| (no row) | The football club's house, 3665,1085; playground, 3255,-65; school yard, 3265,440 | #1806 | Grey roofs with solar cells in an angle, a gravel yard; sand between the trees; a pale yard with green beds. |
+| (no row) | Works at Mölndal's edge: 2930,4443; 2947,4522; 2867,4106; 2922,4366; car park 2965,4612 | #1815 | White roof over the hall and solar panels; rows of vents; dark felt with roof lights; dark ridges; an open deck with cars. |
+| (no row) | The court between the long slabs, 1555,3595 | #1763 | Asphalt in the corner, a lane and bays with cars. |
 | 57-9 | Heating plant, -1757,3885, and the building at -1843,3800 | #1202, #1285 | Six saw-teeth in a fan with green edges, glass in white bars at the south end, a brick wall running out from each end, the chimney free on the lawn. Left: from above the wide green edges hardly show, they are thin lines there. At -1843,3800 the petrol station stands on asphalt since #1285, with a pale open roof in front; its house has a black roof, in A dark grey, and there are no cars round it. |
 | 57-2 | Axel Dahlströms torg, the two slabs at -2380,4000 and -2290,4020 | #1202, #1285, #1322 | Low gabled roofs in brown, and the seven folded white canopies along the western slab. Since #1322 the small house in the square has its orange roof and the eastern slab its pale head at the north end. |
 | 57-8 | Parking deck, -3315,3866 | #1202 | An open deck with bays, railings and three stairs. Empty; in A it is half full of cars. |
@@ -250,7 +263,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 54-13 | Krokslättskyrkan, 2233,3792, and the church at 2282,3597 | #1251 | Low houses with ordinary sloping roofs, no taller than the villas. |
 | 54-14 | Point houses and blocks between 2295,3903 and 2468,3852 | #1251 | Grey roofs with the raised strip and its solar panels; the blocks have hipped roofs. |
 | 54-15 | Long house by the river, 2647,4043 | #1251 | Two houses, grey and gabled red, with the pale piece at the south end. |
-| 54-18 | The yard at 2680,3680 | #1251 | Asphalt from the verge to the house. Left: no parked cars and no green island. |
+| 54-18 | The yard at 2680,3680 | #1251 | Asphalt from the verge to the house. Seven parked cars since #1815. Left: no green island, a lane lies there. |
 | 54-19 | The nursery school, 2340,3968 | #1251 | Hipped brown roofs over the joined parts. |
 | 57-6 | The long terrace, -2195,4020 to -2195,4150 | #1260 | Steps in height and in and out under a dark roof. Left: six steps in height; the sunk terraces between the parts are missing. |
 | 57-1 | Högsbo kyrka, -2164,3987 | #1285 | An open paved court between hall and south wing, closed in the west by a low dark roof on posts. The long narrow thing east of the church is no roof but the ramp of a footbridge, as #1285 found; this row had it wrong. |
@@ -522,7 +535,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | (no row) | Two white halls end to end, -1719,3491 and -1715,3506 | #1493 | Both stand. Round them lawn; in A a gravel yard, full of machines in the north. |
 | 54-22 | The four slabs of eight floors, 2508,2522 to 2560,2661 | #1497 | Pale walls all round, grey roofs with three brick lift houses each. |
 | 54-16 | The works by the river: 2616,3805; 2616,3850; 2212,3737; 2322,4035 | #1497 | The deck full of cars, four teeth with glass, ribs on 2212, one dark green-grey hipped roof on 2322. |
-| 54-17 | The school in the wood, 2133,4016 | #1497 | White chimneys, dormers to the east. Left: the edge round the court east of it. |
+| 54-17 | The school in the wood, 2133,4016 | #1497 | White chimneys, dormers to the east. Since #1815 the court is asphalt up to a wall with a fence. |
 | 54-28 | 2487,4012 | #1497 | A paved yard with benches, beds and a tree; the small house at its corner. |
 | 54-29, most | The six point blocks round 2470,4265 and the offices 2587,4155 and 2590,4230 | #1497 | White blocks with flat red-brown roofs; a pale storey set back on the first office, a planted roof with a white box and a blue strip on the second. The planted roofs are one even dark red, in A21 mottled brown. |
 | (no row) | The round house 3034,2755 | #1497 | A low cone, nearly white; in A21 grey. |
