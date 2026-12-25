@@ -5,7 +5,7 @@
 // Also: some push a pram, or pull a suitcase by the station, whose wheels stand on the ground too. And nobody sits or stands inside a heap of others, as when something without a place puts people at the origin.
 // Whoever sits at a café table has the feet on the ground and a hand by the glass, the glass at the lips for a sip, and they do not all sit alike.
 // A picnic is on grass, not on a playground or a car park in the park.
-// Drivers brake for them. And faces: eyes blink now and then and open again, find what they are to look at, and mouths move in speech only.
+// Drivers brake for them, and nobody waits for ever for a car that stands in their way. And faces: eyes blink now and then and open again, find what they are to look at, and mouths move in speech only.
 // Build first (npm run build). Usage: node tests/people-feet.mjs [outDir]. Writes people-feet-report.json.
 // run-all: 27 s
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -23,6 +23,7 @@ const CAFE = [545, 800], SEEDS = 24, REACH = 0.2; // Avenyn; so many ways to sit
 const ANKLE = [0.05, 0.16], LEAN = 0.15; // m from the ground to the lower ankle; m between the neck of who leans back most and who leans forward most
 const LIPS = [0.147, 0.165]; // m from the head joint, inside the neck, forwards to the glass at the lips
 const PICNICS = [[-1300, 1900], [-1862, 2690]], RUGS = 40; // Slottsskogen with its playgrounds; asphalt yards between lawns; so many rugs at least for the result to mean something
+const WAITING = [545, 800]; // Avenyn: many walk
 const DRIVERS = [423, -100]; // Drottningtorget: cars drive all round it
 const ENOUGH = 20, SLABS = 10; // people measured per place, and on slabs over all places, for the result to mean something
 
@@ -337,6 +338,25 @@ try {
     }
     return { asked, braked, tried: tried.size };
   }, DRIVERS);
+  // Cars that stand in somebody's way for good do not hold them for good: they turn back.
+  const held = await page.evaluate(async ([x, z]) => {
+    const { ctx, land } = window.__game, { traffic } = ctx;
+    land(x, z);
+    for (let i = 0; i < 100; i++) ctx._update(0.1);
+    const some = [];
+    for (const g of ctx.crowd.groups) {
+      if (some.length < 8 && g.mode === 'path' && !g.e.cross && g.shown > 0.9 && !(g.pause > 0) && g.v > 0.8 && !some.some((o) => Math.hypot(o.x - g.x, o.z - g.z) < 25)) some.push({ g, x: g.x, z: g.z, h: g.h, gone: null });
+    }
+    ctx.traffic = { ...traffic, vehicles: some.map((o) => ({ x: o.x + Math.sin(o.h) * 3, z: o.z + Math.cos(o.h) * 3, y: 0, heading: o.h + Math.PI / 2, speed: 0, type: traffic.types[0], gone: false })) }; // for all but the traffic itself
+    for (let t = 0; t < 60; t += 0.1) {
+      ctx._update(0.1);
+      for (const o of some) { o.g.pause = 0; if (o.gone === null && Math.hypot(o.g.x - o.x, o.g.z - o.z) > 6) o.gone = Math.round(t); }
+      if (Math.round(t * 10) % 50 === 0) await new Promise((r) => setTimeout(r));
+    }
+    ctx.traffic = traffic;
+    return some.map((o) => o.gone);
+  }, WAITING);
+  console.log(`a car in the way: gone elsewhere after ${held.map((t) => t ?? 'never')} s`);
   const errors = await city.errors();
   console.log(`${drivers.braked} of ${drivers.asked} drivers saw a photographed person ahead of them`);
   const failures = errors.map((e) => `error: ${e}`);
@@ -369,6 +389,7 @@ try {
   if (heap[1] > HEAP) failures.push(`Gustaf Adolfs torg: ${heap[1]} people in one square metre at x, z = ${heap[0]}`);
   if (places.reduce((n, p) => n + p.slabs, 0) < SLABS) failures.push('hardly anyone on a pavement: has street-details changed?');
   if (drivers.asked < 10 || drivers.braked < 5) failures.push(`${drivers.braked} of ${drivers.asked} drivers saw a photographed person ahead of them`);
+  if (held.length < 4 || held.filter((t) => t === null).length > held.length / 4) failures.push(`cars that stand in somebody's way hold them for good: gone elsewhere after ${held.map((t) => t ?? 'never')} s, within a minute`);
   failures.push(...(await faces()).map((f) => `faces: ${f}`));
   writeFileSync(`${out}/people-feet-report.json`, JSON.stringify({ places, heap, benches, cafe, drivers, failures }, null, 1));
   console.log(places.map((p) => `${p.name}: ${p.people} people, ${p.slabs} on slabs, ${p.wrong.length} off the ground; ${p.prams} prams and ${p.travellers} groups with suitcases, ${p.near} measured; ${p.grid.wrong.length} of ${p.grid.points} points of ground wrong`).join('\n') + `\ncafé on Avenyn: ${cafe.guests} guests, ${cafe.seen} poses, wrist at most ${cafe.most.toFixed(2)} m from the glass in ${cafe.hands} of them, neck ${cafe.leans} m before the hips; ${cafe.sips.length} sips, the glass ${Math.min(...cafe.sips.map((q) => q[1]))} to ${Math.max(...cafe.sips.map((q) => q[1]))} m before the head\nGustaf Adolfs torg: at most ${heap[1]} in one square metre; ${benches.sitting} benches in use, ${benches.sunk.length} of ${benches.all} sunk`);

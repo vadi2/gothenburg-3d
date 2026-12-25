@@ -55,6 +55,7 @@ const RUGS = ['#6b2f2c', '#2c3a52', '#3c4f3a', '#7a6a4c', '#4c4a4e'];
 const PRAMS = 0.04, PRAM_PLACES = [[-811, 920, 240, 0.1], [-235, 450, 240, 0.1]]; // share of the walking groups with a pram; more in Haga and around Magasinsgatan
 const STATION = [440, -170, 270, 0.3];  // x, z, m around it, share of the walking groups on their way to or from a train or coach
 const CLEAR = 3.7;                   // m in front of the camera that stay free of people (the rider is at 4.9)
+const PATIENCE = 25;                // s that they wait for a car or tram in their way: longer than one stands at a stop
 const SPORTY = ['#9c4c3b', '#a87551', '#557891', '#5b7a68', '#2b2e33', '#d6d4ce', '#874c63'];
 
 export default {
@@ -737,7 +738,11 @@ export default {
         if (zone) {
           // Caught in its way: finish crossing quickly, or (walking along it, standing) step off sideways below.
           if (zone.ahead && go && Math.abs(ux * zone.dz - uz * zone.dx) > 0.5) { go = Math.max(2.6, g.speed); zone = null; }
-        } else if (go && zoneAt(g.x + ux * (0.6 + g.v * 0.4), g.z + uz * (0.6 + g.v * 0.4))) go = 0; // let it pass
+        } else if (go && zoneAt(g.x + ux * (0.6 + g.v * 0.4), g.z + uz * (0.6 + g.v * 0.4))) { // let it pass; but a car may wait for them in turn
+          go = 0;
+          g.held = (g.held || 0) + dt;
+          if (g.held > PATIENCE) { g.held = 0; g.dir = -g.dir; g.tx = g.x; g.tz = g.z; } // back along the path, or to another place on the square
+        } else g.held = 0;
       }
       if (g.pause > 0) g.pause -= dt;
       g.v += (go - g.v) * Math.min(1, dt * 4);
