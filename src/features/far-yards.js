@@ -5,6 +5,7 @@ import { fillBays, paintLine } from '../traffic/car-park.js';
 import { BEDS, BLOCKS as EAST_BLOCKS, COURTS as EAST_COURTS, DECK, PLAY, RINGS, ROWS, YARDS as EAST_YARDS } from '../yards/far-yards-plan.js';
 import { BLOCKS as SOUTH_BLOCKS, COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
 import { COURTS as KAVEROS_COURTS, ROWS as KAVEROS_ROWS, YARDS as KAVEROS_YARDS } from '../yards/far-yards-kaveros.js';
+import { COURTS as FLATAS_COURTS, PLAY as FLATAS_PLAY } from '../yards/flatas-yards.js';
 import { GRAVEL, KVIBERG_ROWS } from '../yards/kviberg-yards.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -30,7 +31,7 @@ export default {
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
     const outlines = new Grid(40);
-    for (const rings of [...YARDS, ...GRAVEL, ...COURTS.map(([, ring]) => [ring])]) {
+    for (const rings of [...YARDS, ...GRAVEL, ...[...COURTS, ...FLATAS_COURTS].map(([, ring]) => [ring])]) {
       const [xz, ...holes] = rings.map((ring) => flatToXZArray(flat(ring))), { minx, minz, maxx, maxz } = ringBounds(xz);
       outlines.insert({ xz, holes }, minx, minz, maxx, maxz);
     }
@@ -106,7 +107,7 @@ function draw(ctx, boards, gravel) {
   lay('far-yards-asphalt', YARDS.map((rings) => [rings.map(flat), [0, 0, 0]]), LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
   lay('far-yards-courts', COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray()]), COURT, new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'color');
   const stone = new THREE.Color('#8c796d').toArray(), worn = (x, z) => stone.map((c) => c * (1 + 0.09 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) + 0.07 * Math.sin(z * 0.17 + x * 0.05))); // driven paler here and there
-  lay('far-yards-gravel', GRAVEL.map((rings) => [rings.map(flat), worn]), COURT, gravel, 'color');
+  lay('far-yards-gravel', [...GRAVEL.map((rings) => [rings.map(flat), worn]), ...FLATAS_COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray()])], COURT, gravel, 'color');
   lay('far-yards-rings', RINGS.flatMap(([colour, ...band]) => sectors(...band).map((ring) => [[flat(ring)], new THREE.Color(colour).toArray()])), COURT + 0.02, new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }), 'color');
   group.add(standing(ctx, boards));
   for (const [x, z, r, h] of BEDS) { // the wall, and the soil a hand below its edge
@@ -137,7 +138,7 @@ function standing(ctx, material) {
     else if (lift === undefined && tall > STEP) ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark');
     return [new THREE.BoxGeometry(long, top - foot, wide).rotateY(a).translate(x, y + (foot + top) / 2, z), colour];
   });
-  const things = PLAY.map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: high(x, z) + COURT, rot, luck, paint }));
+  const things = [...PLAY, ...FLATAS_PLAY].map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: high(x, z) + COURT, rot, luck, paint }));
   ctx.posts?.push({ kind: 'post', items: posts, parts: () => [[0, 0, 0, 0, THIN / 2]] });
   ctx.posts?.push({ kind: 'play', items: things, parts: ({ sort }) => SORTS[sort].bars });
   const pieces = [grain(THREE, model(THREE, parts), parts, () => 0), ...things.map((t) => build(THREE, t.sort, t.paint, t.luck).rotateY(t.rot).translate(t.x, t.y, t.z))];
