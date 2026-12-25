@@ -168,7 +168,7 @@ export function settle(buildings, chance) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
     const here = inside(QUARTER, b.r[0][0] / 10, b.r[0][1] / 10);
-    if (here && (b.tops = houseAt(TOPS, b.r[0])?.[2])) b.panes = ''; // what the photo shows, and nothing left to chance
+    if (here && (b.tops = houseAt(TOPS, b.r[0])?.[2])) b.panes = ''; // what the photo shows; roof windows then only from there and from PANES
     if (here && b.c === 'annexe') { b.look = 'kallAnnexe'; n++; continue; }
     const inCourt = b.look?.startsWith('kallHof');
     if (inCourt || b.look === 'kallCentre') b.panes = houseAt(PANES, b.r[0])?.[2] ?? ''; // '': none, not left to chance

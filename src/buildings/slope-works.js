@@ -5,11 +5,12 @@
 //   'terrace'  cut into the roof: a floor, a glazed wall behind it; `over`: length of the dormer that begins at that wall, under sheet in the colour `col`
 //   'pane'     roof window, or in the colour `col` a sheet or gangway that lies on the roof
 //   'solar'    field of solar panels, each about 1 by 1.7 m
-//   'stack'    chimney of brick, or in the colour `col`; `up`: metres above the roof, 1 without it
-import { DORMER, DORMER_FRONT, F_BRICK, F_RAISED, PLAIN, ROOF_FLAT, ROOF_METAL } from './styles.js';
+//   'stack'    chimney of brick, or rendered in the colour `col`; `up`: metres above the roof, 1 without it
+import { DORMER, DORMER_FRONT, F_BRICK, F_RAISED, LAMELLA, PLAIN, ROOF_FLAT, ROOF_METAL } from './styles.js';
 
 const GLASS = '#26323c', DECK = '#6d675f', RENDER = '#dcd8cf', BRICK = '#8d5a49', CELLS = '#27313d';
 const [PANE_W, PANE_H] = DORMER;
+const SMOOTH = LAMELLA | (15 << 4); // a closed piece of rendered wall; PLAIN would draw boards
 
 /** Draws `tops` on the roof whose triangles begin at `from` in the buffer `t`; `col`: a colour to work with. Returns how many found a slope under them. */
 export function slopeWorks(t, from, tops, col, seed) {
@@ -107,7 +108,7 @@ function terrace(t, s, w, d, over, col, paint, seed) {
   const a = w / 2, b = d / 2, sunk = 0.35, floor = s.y - s.g * b - sunk, high = s.g * d + sunk, h = (v) => floor - s.y - s.g * v; // from the roof down to its floor
   t.setColor(col.set(DECK)); t.setFac(ROOF_FLAT, seed, 0, 0);
   face(t, s, [[-a, -b, h(-b)], [a, -b, h(-b)], [a, b, h(b)], [-a, b, h(b)]], [0, 1, 0], [[0, 0], [w, 0], [w, d], [0, d]]);
-  t.setColor(col.set(RENDER)); t.setFac(PLAIN, seed, 1, F_RAISED);
+  t.setColor(col.set(RENDER)); t.setFac(SMOOTH, seed, 1, F_RAISED);
   face(t, s, [[-a, -b, h(-b)], [-a, b, h(b)], [-a, b, 0], [-a, -b, 0]], [1, 0, 0], [[0, 0], [d, 0], [d, high], [0, sunk]], d, high);
   face(t, s, [[a, b, h(b)], [a, -b, h(-b)], [a, -b, 0], [a, b, 0]], [-1, 0, 0], [[0, 0], [d, 0], [d, sunk], [0, high]], d, high);
   face(t, s, [[a, -b, h(-b)], [-a, -b, h(-b)], [-a, -b, 0], [a, -b, 0]], [0, 0, 1], [[0, 0], [w, 0], [w, sunk], [0, sunk]], w, sunk);
@@ -117,7 +118,7 @@ function terrace(t, s, w, d, over, col, paint, seed) {
 }
 
 function stack(t, s, w, d, up, col, brick, seed) {
-  t.setColor(col); t.setFac(PLAIN, seed, 1, (brick ? F_BRICK : 0) | F_RAISED);
+  t.setColor(col); t.setFac(brick ? PLAIN : SMOOTH, seed, 1, (brick ? F_BRICK : 0) | F_RAISED);
   const a = w / 2, b = d / 2, c = [[-a, -b], [a, -b], [a, b], [-a, b]], low = -s.g * b - 0.2, H = up - low, top = (v) => up - s.g * v, foot = (v) => low - s.g * v;
   c.forEach(([u, v], i) => {
     const [u1, v1] = c[(i + 1) % 4], L = i % 2 ? d : w;

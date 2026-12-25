@@ -107,8 +107,13 @@ where in the row is a guess. North slopes lie in shadow, so some may be missed.
 - **Changed**: 20 annexes stood up to 2.2 m from a wall that is not quite where the map has it, and now reach it; five garages begin where their driveway ends.
 - **Left out**: six that would stand in a street, a footway or a driveway of the game: (3493,-1656), (3605,-630), (3166,-1788), (3634,-1236), (3709,-573), (3537,-571). Also terraces and landings under 1.7 m, dormers and stairwells that the map draws as roofs, pergolas. **Taken away**, no house in the photo: a pergola in Nya Munkebäck (3512,-1542), one by the slabs (3652,-391), the steps at (3600,-867).
 
+## What stands on the roofs
+Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of 104 houses, most of them with flats, are in `src/buildings/districts/kalltorp-tops.js`; `src/buildings/slope-works.js` draws them. A house in that list gets no chimneys and no roof windows by chance any more. Rows of roof windows on the courtyard blocks still come from `PANES`, see above.
+- **Read by eye** from the photo of 2025: which there are, where (to about half a metre, after taking off how far each roof leans in the photo), how wide and long, and their colour.
+- **Guesses**: how high they stand, how many windows a dormer has (one for each 1.45 m), the glass wall at the back of a terrace. North slopes lie in shadow, so some may be missed.
+
 ## Still missing
-- The red sheet dormers and cut-out terraces of the courtyard blocks, nearly all towards the yards.
+- What stands on the roofs of the villas, and of the slabs in the south.
 - Heights and floors: they wait for the count of floors of the whole city.
 - The front gardens with low walls along Björcksgatan.
 - The glass on the balconies of Nya Munkebäck, the two paintings (T09).
