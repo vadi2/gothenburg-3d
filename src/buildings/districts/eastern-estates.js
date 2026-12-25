@@ -1,6 +1,6 @@
 // Stabbegatan, the estate south of it, Robertshöjd, Spåntorget and the hospital, x 4640 to 5560, and Björkekärr's northern end, z -1900 to -2120, beyond the edge of the map: the houses of public/data/far-houses.json that have a look of their own (T56). src/features/eastern-estates.js builds them.
 // Shapes, roofs and their colours, balconies and the sides they are on are read off the city's aerial photo of 2025 (CC0); brick and render where a wall shows in it, else a guess. docs/reference/kalltorp.md, "Stabbegatan, Robertshöjd".
-import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
+import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
 import { nameLooks, settleHouses } from './settle.js';
 import { DECK } from '../../yards/far-yards-plan.js';
 import { box, LOOKS as ROSENDAL } from './rosendal.js';
@@ -43,7 +43,7 @@ const children = flat(['#a9b0af'], '#66727c', {
   works: [
     { at: [4996.5, -1404.6, 4996.5, -1365, 5025.5, -1365, 5025.5, -1404.6], skin: 'glass', walls: 0.8, rise: 0.5, rows: 11 },
     box(5007.9, -1411, 16.6, 12.9, ROOMS, 'slate'), box(5024.3, -1411, 15.5, 12, ROOMS, 'slate'), box(4991, -1388, 3.8, 34, 0.15, 'timber'), box(4994.3, -1408.5, 6, 4.5, 0.15, 'timber'), box(4994.3, -1362.8, 4.8, 3.4, 2.6, 'slate'),
-    ...disc(...PAD, 10.2, 1.6, 'cream'), ...hoop(...PAD, 5.6, 0.45, 1.65, 'yellow'), bar(...PAD, 8, 2.3, Math.PI / 4, 1.63, 'white'), bar(...PAD, 8, 2.3, -Math.PI / 4, 1.63, 'white'),
+    ...disc(...PAD, 10.2, 1.6, 'concrete', 20), ...hoop(...PAD, 5.6, 0.45, 1.65, 'yellow'), bar(...PAD, 8, 2.3, Math.PI / 4, 1.64, 'pale'), bar(...PAD, 8, 2.3, -Math.PI / 4, 1.64, 'pale'),
   ],
   solar: { at: [
     [4981.8, -1421.5, 4981.8, -1395, 8.8], [4980.8, -1395, 4980.8, -1390.9, 6.8], [4990.6, -1421.5, 4990.6, -1414.2, 4.8], [5042.4, -1421, 5042.4, -1414.6, 5], [5040.5, -1414.6, 5040.5, -1364.3, 8.7], [5031.2, -1403.7, 5031.2, -1364.3, 6.9],
@@ -89,6 +89,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   // Robertshöjd north: slabs under hipped sheet, the long bent house round its yard
   ...[[5511, -1412], [5483, -1469], [5440, -1469], [5352, -1472], [5396, -1472]].map(([x, z]) => [x, z, { ...sheet(['#dcd8cb', '#d8d2bf'], '#5b6973', 0.25), balcony: { cols: ['#c9ccc9'], every: 4, from: 1, min: 14, to: [1, 0] } }]),
   [5413, -1531, sheet(['#d9d5c8'], '#5b6973', 0.25)], [5417, -1566, flat(['#d9d6cb'], '#4b5860', { fresh: 1, balcony: { cols: ['#e6e5e0'], every: 3, from: 1, min: 12, to: [0, -1] } })],
+  // The garages round the water tower (src/features/bjorkekarr-tower.js), red-brown boards down to the ground; 2.4 m high, here more, as the hill of the game slopes
+  ...[[5066.55, -541.15, 46], [5064.3, -565.35, 34]].map(([x, z, h]) => [x, z, { street: 1, style: WOOD, walls: ['#8c563d'], roof: 'flat', felt: '#5c686b', cap: '#b9bdb9', blind: 1, noPlant: 1 }, h, 1]),
   // The hospital: the high house, white since its new cladding
   [4964.7, -1543.9, flat(['#e2e4e2'], '#dfe4e5', { style: MODERN, noPlant: 1, works: [box(4966, -1543, 14, 22, 3.6, 'slate')] })],
   // The one with the helipad, and the parking deck
