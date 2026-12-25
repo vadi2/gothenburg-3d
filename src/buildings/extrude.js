@@ -393,7 +393,8 @@ export const extruder = {
             for (let b = (door - 1) % ENTRANCES || ENTRANCES; b < bays - 1; b += ENTRANCES) {
               const m = (b + 0.5) / bays, up = -soil(b), down = rough && farBelow(-up) ? up : 0, rise = up - down, drawn = rough ? up : fall(m);
               if (b === door - 1 || drawn < -0.13 || drawn > (rough ? DEEPEST - 0.01 : 0.66)) continue;
-              if (wallBefore(r, i, b, bays) === STEPS_OUT[0]) continue; // inside the house next door, where nobody sees it
+              const wall = wallBefore(r, i, b, bays);
+              if (wall === STEPS_OUT[0] || (wall && rough)) continue; // inside the house next door, where nobody sees it; a wall in pieces can do without a door that opens onto another
               more.push(m); entries.set(b, down);
               if (!levelDoor(m, rise) && rise > 0.12) doorsteps.push(ax + dx * m, base + 0.02, -ay - dy * m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b);
             }
