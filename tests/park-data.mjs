@@ -26,7 +26,7 @@ for (const [name, x0, y0, x1, y1] of [['Guldheden', -800, -31900, 3200, -28400],
 }
 check('The top of the hill in Västra kyrkogården is bare rock', rocks.some((r) => on(-27300, -31200, r)) && !groves.some((g) => on(-27300, -31200, g)), 'rocks.json');
 
-check('The hill at 1480, 2510 is long grass with outcrops', !rocks.some((r) => on(14800, -25100, r)) && rocks.some((r) => on(15120, -25120, r)), 'rocks.json');
+check('The hill at 1480, 2510 is long grass with outcrops', !rocks.some((r) => on(14800, -25100, r)) && [[15120, -25120], [14950, -25000], [15030, -25360]].every(([x, y]) => rocks.some((r) => on(x, y, r))), 'rocks.json');
 
 // The yard of Öster om Heden is a garden, and beds lie on top of the park round them (landuse-mesh.js draws them last).
 const { landuse } = readLayer('landuse');

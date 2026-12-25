@@ -52,7 +52,7 @@ export default {
     ground.add(mounds);
     scene.add(ground);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), size = new THREE.Vector3(), tint = new THREE.Color();
-    let settled = false;
+    let settled = 0; // frames
     ctx.stats.parkFlowers = 0;
     const plantOut = (place) => {
       const plants = place.plants ?? place.rings.flatMap((ring) => perennials(ctx, ring));
@@ -73,10 +73,10 @@ export default {
     ctx.sky?.onChange?.((sky) => { for (const k of [petals, soil]) k.color.setScalar(sky.rain ? 0.72 : 1); });
     ctx.onUpdate(() => {
       const { x, y, z } = camera.position;
-      settled ||= !ctx.postAt || (ctx.postsIndexed && !ctx.treesComing && ctx.lampHeads); // trees, lamps and benches were there first
+      if (settled < 3) settled = !ctx.postAt || (ctx.postsIndexed && !ctx.treesComing && ctx.lampHeads) ? settled + 1 : 0; // trees, lamps and benches were there first; posts.js sees them one frame later
       for (const p of places) {
         const above = y - ctx.heightAt(p.x, p.z), d = Math.hypot(p.x - x, p.z - z, Math.max(0, above)), near = d < reach + 20;
-        if (!p.mesh) { if (near && settled) plantOut(p); continue; } // seen from the next frame on
+        if (!p.mesh) { if (near && settled > 2) plantOut(p); continue; } // seen from the next frame on
         p.mesh.visible = near && above < MAX_ABOVE;
         p.mesh.count = d < fewer ? p.all : Math.round(p.all * 0.45);
       }
