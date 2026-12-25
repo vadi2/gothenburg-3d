@@ -60,6 +60,14 @@ ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärr
          [[39801, 25070, 39947, 24974, 39899, 24913, 39755, 24995]],  # a new hall by the siding west of the heating plant
          [[39819, 31152, 39940, 31164, 39969, 30891, 39850, 30878]], [[39664, 30950, 39839, 30969, 39851, 30856, 39676, 30838]]]  # a house at the barracks, one part under tiles and one under felt
 
+# ... and what is corrected there: outlines that the photo of 2025 does not have, and houses the map draws as one
+GONE += [(3271.6, -2956.8), (3200.8, -2976.6), (3626.9, -2989.8), (3733.8, -3278.6), (3281.5, -2853.4),  # half a yard, half of a house whose middle lies west of here, a stack of balconies, parking places, a lorry
+         (3276.5, -2942.4), (3268.3, -2548.6)]  # two that ADDED has: the block at Konstapelsgatan with its yard, a hall of which a quarter is left
+ADDED += [[[32305, 29812, 32758, 29734, 32775, 29833, 32322, 29911]], [[32758, 29734, 33106, 29675, 33067, 29448, 33185, 29428, 33230, 29680, 33146, 29694, 33159, 29767, 32775, 29833]],  # that block, roof by roof: pink tiles, orange tiles round the corner,
+          [[33067, 29448, 33041, 29294, 33160, 29272, 33185, 29428]], [[32998, 29301, 32938, 28953, 33030, 28937, 33090, 29285]], [[32683, 29348, 32625, 29007, 32711, 28992, 32769, 29334]], [[32350, 29355, 32300, 29062, 32386, 29047, 32436, 29341]],  # brown ones, three of them across the street
+          [[32405, 29163, 32386, 29047, 32625, 29007, 32644, 29122]], [[32729, 29104, 32711, 28992, 32938, 28953, 32958, 29065]],  # and the low shops between those
+          [[32333, 25358, 32394, 25250, 32570, 25346, 32509, 25454]]]  # the hall
+
 EXACT = (5465, 952, 5562, 1092)  # m east and north, a box: white houses in steps, each with a roof of one slope. The map has one outline for each group, the base map one for every roof, with the height of each corner
 ROWS = {7: [(5573.4, -955.4), (5599.7, -939.1), (5555.7, -899), (5585.9, -881), (5529.2, -814.6), (5577.1, -786.1), (5512.3, -758), (5626.6, -756), (5560.1, -729.5), (5609.9, -699.5), (5485.1, -672), (5542.5, -639.2), (5590.4, -610.4)],
         3: [(5619.6, -927.4), (5605.6, -869.5), (5549.1, -802.6), (5596.9, -773.9), (5531.9, -746.1), (5646.4, -744.2), (5580.2, -717.3), (5629.7, -687.9), (5505.1, -660.1), (5562.3, -627.4), (5610.2, -598.6)],
@@ -82,6 +90,8 @@ ACROSS = {  # x, z: long houses under tiles whose eaves step or whose tiles chan
     (5066.9, -988.9): [(5037.9, -998.2, 5024.8, -998.6), (5046.3, -961.8, 5049.5, -972.5)], (5198.2, -993.4): [(5211.2, -940.4, 5217.6, -931.1), (5229.4, -1003, 5238.6, -1009.5)],
     (5047.5, -856): [(5031, -891.7, 5022.4, -900)], (5056.6, -828.7): [(5059.6, -846.1, 5048.8, -846.2)], (5167.2, -818.8): [(5148.4, -809.3, 5147.5, -820.8)], (5172.4, -771.6): [(5158.4, -769, 5157.2, -780)],
     (5225.8, -774.1): [(5235.7, -749.5, 5223.2, -748.9)], (5171.2, -730.5): [(5159.7, -722.1, 5156.6, -733)], (5168.3, -684.5): [(5163, -677.5, 5158.2, -687.3)], (5084.9, -682.6): [(5092.9, -704, 5092.6, -714.7)]}
+ACROSS.update({  # west of the barracks: three houses in steps under pink, orange and pink tiles, and three under brown
+    (3243.1, -2879.3): [(3228.9, -2890.5, 3226, -2877), (3259.4, -2878, 3258, -2870.9)], (3366.9, -2932.9): [(3362.4, -2958.1, 3373.2, -2955.4), (3357.5, -2915.2, 3368.6, -2913.9)], (3267.9, -2814.7): [(3263.3, -2814.5, 3274.1, -2812.5)]})
 DOORWAY = 23  # dm: no lower are the garages of those rows, whose floors are cut into the slope
 JUMP = 2  # m between two corners on the same spot: there an outline of the base map goes from one roof to the next
 
