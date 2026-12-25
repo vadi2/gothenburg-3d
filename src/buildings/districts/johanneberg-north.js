@@ -3,6 +3,7 @@
 // city's aerial picture of 2025, see docs/reference/johanneberg.md, which also says what is a guess.
 import { LAMELLA, MODERN, STONE } from '../styles.js';
 import { TOPS } from './johanneberg-tops.js';
+import { COPPER_TOP, LONG_WING, NORTH_WING, TOWER } from './chalmers-roofs.js';
 import { houseAt, settleHouses } from './settle.js';
 
 // Smooth fronts without frames round the windows. Terrassgatan and Kjellbergsgatan, 1924 to 1928, have small dormers of red sheet as well.
@@ -52,7 +53,7 @@ export const LOOKS = {
   // The workhouse of 1888, later Vasa hospital: smooth pale render under green copper, and the yard between two of its houses under glass.
   njWard: { style: STONE, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.45, sheet: COPPER, plain: 1 }, njWardLink: { style: STONE, walls: ['#d9d3c2'], roof: 'gabled', pitch: 0.45, sheet: COPPER, plain: 1 },
   // Gibraltargatan 1 C: yellow brick, a floor of copper set back on top.
-  njCopperTop: { style: MODERN, walls: ['#a98d63'], brick: 1, seed: 140, roof: 'flat', cap: COPPER, set: [3, 1.2, COPPER], deck: [COPPER] },
+  njCopperTop: { style: MODERN, walls: ['#a98d63'], brick: 1, seed: 140, roof: 'flat', cap: COPPER, deck: [COPPER], works: COPPER_TOP },
   // Student housing of 2004 by Kemivägen: grey-green slabs with a white line under each floor.
   njSlate: { style: LAMELLA, fresh: 1, walls: ['#5f6966'], roof: 'flat', cap: '#d9dcd8', deck: ['#5c6066'], bands: { col: '#d9dcd8', from: 0, to: 0.1, smooth: 1 }, plain: 1 },
   // The guest house of the university at Gibraltargatan, black from top to bottom, and the white living lab of 2016, whose rooms can be exchanged.
@@ -67,6 +68,8 @@ export const LOOKS = {
   // Volrat Thamsgatan 2, 2019: flat roofs of grey sheet with solar panels, off the aerial photo of 2025; the pale walls after the sketch in the plan of 2015
   njPairWest: { ...pair, solar: { at: [[1136.7, 1648.1, 1140.8, 1663, 3.2], [1141.1, 1646.7, 1146.1, 1661.4, 4.4]] } }, njPairEast: { ...pair, solar: { at: [[1153.6, 1639.1, 1158.4, 1654.7, 3.9]] } }, njPairLink: { ...pair, style: MODERN, walls: ['#6d7679'] },
 };
+for (const [name, works] of [['njSlateLow', NORTH_WING], ['njSlateLong', LONG_WING], ['njSlateTower', TOWER]]) LOOKS[name] = { ...LOOKS.njSlate, works };
+delete LOOKS.njSlate;
 
 const BLOCKS = [
   [560, 1440, 672, 1590, 'njOld'], [640, 1500, 762, 1702, 'njPlain'], [700, 1690, 806, 1768, 'njPlain'], [806, 1645, 898, 1760, 'njEntitan'],
@@ -80,7 +83,7 @@ const CORNERS = [
 
 const HOUSES = [
   [437.6, 1565.7, 'njWard', 0, 0, undefined, 3], [471.1, 1549.8, 'njWard', 0, 0, undefined, 3], [504.8, 1534.4, 'njWard', 0, 0, undefined, 3], [454.6, 1558.3, 'njWardLink'],
-  [542.2, 1702.9, 'njSlate', 0, 0, undefined, 5], [576.3, 1709.2, 'njSlate', 0, 0, undefined, 8], [586.6, 1748, 'njSlate', 0, 0, undefined, 12], [626.5, 1709.3, 'njCopperTop'],
+  [542.2, 1702.9, 'njSlateLow', 0, 0, undefined, 5], [576.3, 1709.2, 'njSlateLong', 0, 0, undefined, 8], [586.6, 1748, 'njSlateTower', 0, 0, undefined, 12], [626.5, 1709.3, 'njCopperTop'],
   [760, 1956.9, 'njBlack'], [758.9, 2248.6, 'njLab'], [1032.6, 1776.1, 'njWater'],
   [1142, 1654, 'njPairWest', 0, 0, undefined, 2], [1154.9, 1647, 'njPairEast', 0, 0, undefined, 4], [1149.2, 1651.6, 'njPairLink'],
   [788.7, 1763.4, 'njParish', 0, 0, '#cf7c4a'], [791, 1783, 'njParishLink'],
