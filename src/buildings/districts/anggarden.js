@@ -42,7 +42,6 @@ export const LOOKS = {
   // PLAIN, or a garage gets the windows of a house instead of its doors.
   angGarage: { style: PLAIN, walls: [WHITE, '#8c4336', CREAM], roof: 'gabled', pitch: 0.45 },
   angStoreRed: { style: PLAIN, walls: [WHITE], roof: 'gabled', sheet: '#b0605c', pitch: 0.45 },
-  angGarageDark: { style: PLAIN, walls: ['#8b7f70'], roof: 'hipped', felt: '#5e5a55', pitch: 0.45 },
   angGarageFlat: { style: PLAIN, walls: ['#d9d5ca'], ...flat(DARK, '#454e55') },
   // The park's work yard in Slottsskogen: sheds under pale or grey sheet, the walls a guess.
   parkLong: { style: PLAIN, walls: ['#59665a'], roof: 'gabled', sheet: '#aab6b8', pitch: 0.3 },
@@ -112,11 +111,11 @@ const HOUSES = [
   [-1026, 3230, 'angSheet'], [-1017, 3222, 'angGarageFlat'], [-1010, 3212, 'angSheet'],
   [-954, 3239, 'angSheet'], [-961, 3216, 'angSheet'], [-982, 3224, 'angSheet'], [-972, 3248, 'angSheet'], [-995, 3195, 'angSheet'], [-965, 3193, 'angSheet'], [-968, 3169, 'angSheet'],
   [-932, 3141, 'angSheet'],
-  [-1073, 3250, 'angBrown'], [-1084, 3253, 'angBrown'], [-1038, 3251, 'angGarageDark'], [-1048, 3240, 'angDark'],
+  [-1073, 3250, 'angBrown'], [-1084, 3253, 'angBrown'], [-1048, 3240, 'angDark'],
   [-1031, 2842, 'angCube'], [-1016, 2856, 'angCube'], [-1045, 2826, 'angCube'],
-  [-694, 2664, 'angGarageFlat'], [-1276, 3150, 'angGarage'], [-996, 2949, 'angGarage'], [-1005, 3028, 'angGarage'], [-1284, 3208, 'angGarage'], [-1113, 3159, 'angGarage'], [-1199, 3182, 'angGarage'], [-1089, 3149, 'angGarage'],
+  [-694, 2664, 'angGarageFlat'], [-996, 2949, 'angGarage'], [-1199, 3182, 'angGarage'],
   [-1077, 2863, 'angStoreRed'], [-861, 2589, 'angGarage'], [-691, 2502, 'angGarage'], [-970, 3154, 'angGarage'], [-1118, 3151, 'angGarage'], [-1100, 3229, 'angGarage'], [-1168, 3056, 'angGarage'],
-  [-1131, 3111, 'angGarage'], [-965, 2948, 'angGarage'], [-724, 2550, 'angGarage'], [-782, 2619, 'angGarage'],
+  [-1131, 3111, 'angGarage'], [-724, 2550, 'angGarage'], [-782, 2619, 'angGarage'],
   [-1278, 3093, 'angHsb'],
   [-1107, 2860, 'angTeachers'],
   [-1402, 3255, 'angSlab'], [-1431, 3286, 'angSlab'], [-1334, 3308, 'angSlab'], [-1304, 3275, 'angSlab'], [-1356, 3266, 'angSlab'], [-1373, 3223, 'angSlab'], [-1324, 3234, 'angSlab', undefined, undefined, '#6b625c'],

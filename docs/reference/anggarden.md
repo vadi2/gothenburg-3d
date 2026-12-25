@@ -147,3 +147,11 @@ The café in the middle of the Botanical Garden (-659,2928), `src/features/landm
 - Eight bays with seven cars stand along the northern edge of the eastern wood, ten along its western edge, where three cars were parked.
 - The two long slabs by the main road each have a yard of asphalt at one end: -1180,2958 with four cars, and the triangle behind the garages at -1287,3148.
 - The house at -1183,3260 has orange tiles; from the air its solar cells, over most of the slope to the garden, make it look blue-grey. It and the two houses east of it have a paved terrace along the garden side.
+
+## Garages (photo of 2025, T61)
+
+- `src/buildings/districts/anggarden-garages.js`: eight garages with their doors towards the drive and yard that the photo shows. By lot, seven of them had a blank wall there.
+- The two at -1113,3159 and -1089,3149 are pale (their southern gables shine in the photo), under orange tiles whose ridge runs north-northwest, along the yard. At the one with red tiles, -1284,3208, the gable faces the yard.
+- Flat, with an edge round the roof: -1219,3278 and -965,2948 dark, -1005,3028 pale blue-grey. How the walls of all eight look from the ground, and how many doors they have, is a guess.
+- Asphalt before three of them (`asphalt_yards.py`): -1284,3208, -1219,3278 and -965,2948.
+- The one at -1079,3209 is left as it was: the photo doesn't show which side opens.
