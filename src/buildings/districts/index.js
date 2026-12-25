@@ -191,6 +191,7 @@ import * as vastraTorpa from './vastra-torpa.js';
 import * as torpaHospital from './torpa-hospital.js';
 import * as wieselgren from './wieselgren.js';
 import * as works from './works.js';
+import * as gropegardsgatan from './gropegardsgatan.js';
 
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
@@ -356,6 +357,7 @@ const DISTRICTS = [
   wieselgren,
   entrances, // only doors, for houses of any table
   entrancesSouthEast, // the same
+  gropegardsgatan, // before the guess for industrial land
   works,
   annedalSlabs,
   konstepidemin,

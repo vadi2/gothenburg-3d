@@ -20,12 +20,12 @@ known). The pale colour of Byalagsgatan 9 and 11, Inägogatan 10 and 23 to 33 is
 of the western row, towards the street that is also called Kyrkbytorget, has none in the game: what is there was not seen.
 
 **Heights.** The four high blocks have about 20 m in the city's base map, and their shadows are as long as those of the point houses with seven
-floors. OpenStreetMap says five floors; the game keeps the measured height. The library is 72 dm by eye, from the picture of the square.
+floors. OpenStreetMap says five floors; the game keeps the measured height. The library has three parts, measured by the city: [uneven-west.md](uneven-west.md).
 
 **Left as they were, no source found:** Eketrägatan 12, Inägogatan 1 to 6, 17 to 21, Äringsgatan 2 and its neighbour with the yellow roof.
 
 **Later houses**, from the city's aerial photos of 2015 to 2023: the bent house at (-3203,-663) was a building site in 2015 and stands in 2017, red walls and red sheet,
-its western end under grey sheet, balconies to the south (the game has it in red all over; brick is assumed, its two floors are the map's and look too low). The two
+its western end under grey sheet, balconies to the south (a model of its own since: Putsegården, `src/features/landmarks/putsegarden.js`). The two
 long slabs at (-3310,-906) and (-3264,-878) are white under flat white roofs with solar cells, which the game leaves out.
 
 **Byalagsgatan and the rock south of it**, from the city's aerial photos of 2015 to 2025, no street photo and no written source found:
