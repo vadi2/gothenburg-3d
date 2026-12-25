@@ -3,6 +3,7 @@
 // it out itself, through the same packing. No three.js or ctx here.
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
 import { poolStreet } from './harbour-pool.js';
 import { levelTracks } from './tram-decks.js';
 import { BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
@@ -43,6 +44,7 @@ function plan({ segments, shore, ground }) {
   const boxes = new Float32Array(segments.length * 4); // world bounds of every segment
   for (let si = 0; si < segments.length; si++) {
     const s = segments[si], p = s.p;
+    if (isLisebergBridge(s)) owned.add(s); // indoors: no open deck, and nothing climbs to it
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < p.length; i += 2) {
       const x = p[i], y = p[i + 1];
@@ -50,7 +52,7 @@ function plan({ segments, shore, ground }) {
       if (y < y0) y0 = y; if (y > y1) y1 = y;
     }
     boxes[si * 4] = x0 /= 10; boxes[si * 4 + 1] = -(y1 /= 10); boxes[si * 4 + 2] = x1 /= 10; boxes[si * 4 + 3] = -(y0 /= 10);
-    if (s.tu || (s.lv < 0 && !s.br) || (s.t !== 'road' && s.t !== 'rail') || (s.t === 'rail' && s.c === 'unknown') || viaducts.has(s) || poolStreet(s)) continue;
+    if (s.tu || (s.lv < 0 && !s.br) || (s.t !== 'road' && s.t !== 'rail') || (s.t === 'rail' && s.c === 'unknown') || viaducts.has(s) || poolStreet(s) || owned.has(s)) continue;
     if (shore.allDry(x0, -y1, x1, -y0)) continue;
     let wet = 0;
     for (let i = 0; i < p.length - 2; i += 2) {

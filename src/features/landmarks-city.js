@@ -17,6 +17,7 @@ import { GOTA, buildGotaplatsen, gotaLocal, gotaWorld } from './landmarks-city/g
 import { bronzes as terraceBronzes } from './landmarks-city/square-details.js';
 import { POSTS, buildTheatre } from './landmarks-city/theatre.js';
 import { addRiders } from './landmarks-city/riders.js';
+import { addLisebergBridge } from '../landmarks/liseberg-bridge.js';
 
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // windows that mirror the sky
 const CAB = paint('#4a5a66', 'paneLit'); // cabin and booth windows
@@ -135,6 +136,7 @@ export default {
     }
     for (const [x, z, r, round] of POSTS) solid(...gotaWorld(x, z), r + 0.05, round ? 8 : 4); // the theatre's porch
     buildWheel(1458, 1353, 0.6435);
+    addLisebergBridge(ctx, site);
     // They join the street lamps (halo, and real light near the rider) once sky-hung-lamps.js has made its list.
     ctx.onUpdate(() => {
       if (!lights.length || ctx.stats.hungLamps === undefined) return;

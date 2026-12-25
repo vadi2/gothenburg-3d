@@ -6,7 +6,13 @@ import { openPlan, packPlan } from '../src/bridges/plan.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
+import { distSqToSegment } from '../src/core/geo.js';
+import { roadWidth } from '../src/core/road-width.js';
+import { LEGS, LISEBERG_BRIDGE, isLisebergBridge, out } from '../src/landmarks/liseberg-bridge-plan.js';
 import { readLayer } from './lib/sense.mjs';
+
+/** To the nearest piece of the line p of the map, dm. */
+const distSqToSegments = (x, z, p) => { let d = Infinity; for (let i = 2; i < p.length; i += 2) d = Math.min(d, distSqToSegment(x, z, p[i - 2] / 10, -p[i - 1] / 10, p[i] / 10, -p[i + 1] / 10)); return d; };
 
 const STEPS = 15; // 5 now, of 21 to 59 cm
 let failed = 0;
@@ -94,5 +100,15 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   high.sort((a, b) => b[0] - a[0]);
   check('the footway meets the end of the bridge at (-1152, 1473)', !high.some(([, p]) => Math.hypot(p.x + 1152, p.z - 1473) < 3), 'by 20 cm');
   check('paths on decks meet without a step of more than 20 cm', high.length <= STEPS, `${high.length}, at most ${STEPS}: ${high.map(([h, p]) => `${h.toFixed(2)} at (${p.x.toFixed(0)}, ${p.z.toFixed(0)})`).join(', ')}`);
+}
+{ // Lisebergsbron is a closed tube of its own (landmarks/liseberg-bridge.js): no open deck there, no stair or ramp up to it, and its legs stand beside the lanes.
+  const up = [[1475, 1098], [1469, 1045], [1477, 1130], [1470, 1130]].map(([x, z]) => Math.max(...['footway', 'steps', 'pedestrian'].map((c) => lifted(c, x, z))));
+  check('no open deck or stair at the covered bridge to Liseberg', Math.max(...up) < 0.5, `${up.map((h) => h.toFixed(1)).join(', ')} m`);
+  const rot = (LISEBERG_BRIDGE.heading * Math.PI) / 180, cos = Math.cos(rot), sin = Math.sin(rot), lanes = segments.filter((s) => (s.t === 'road' && !isLisebergBridge(s)) || s.c === 'tram');
+  const room = LEGS.flatMap(([x, r]) => [-1, 1].map((side) => {
+    const w = side * out(r), px = LISEBERG_BRIDGE.x + x * cos + w * sin, pz = LISEBERG_BRIDGE.z - x * sin + w * cos;
+    return Math.min(...lanes.map((s) => Math.sqrt(distSqToSegments(px, pz, s.p)) - (s.t === 'rail' ? 1.6 : roadWidth(s) / 2) - r));
+  }));
+  check('the legs of the bridge to Liseberg stand clear of every street and track', Math.min(...room) > 0, `${room.map((v) => v.toFixed(2)).join(', ')} m`);
 }
 if (failed) process.exit(1);
