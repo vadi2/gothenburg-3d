@@ -69,6 +69,9 @@ ROUND_IT = (3.0, 6.0)  # m round such a house that get it too, and m beyond that
 FOOT = (0.6, 1.5)  # m that the ground may vary outside a wall to be level, and m that a cliff below the house rises above it, at least
 LEVEL = (10.0, 0.8)  # m around a place, and m that the scan may vary there: a square or a pitch, and a bump of the grid shows
 BUMP = (0.8, 1.4)  # m that the grid is off on such ground where a street starts to get its measured height, and where it gets it in full; the ground from the first
+CAR_PARK = (4.0, 0.6)  # m around a place in a car park, and m that the scan may vary there, or it is no level one
+AISLE = 5.0       # m from a car park or a row of bays to the middle of the street that leads there, which does as it does
+BAYS = (0.3, 0.7)  # m that the grid is off there, as for BUMP: a car does not stand on a slope that the game has beside a wall or a rock
 SQUARE = 40.0     # m2 off by that much, or it stays
 FADE = 18.0       # m beyond that along which it ends
 COARSE = 20       # cm: steps of the heights on a rock face; finer ones cost three times the space and don't show; yards that are this far off are slopes too
@@ -172,7 +175,9 @@ def below(P, K, segments, y0, ends, data, raw):
     around, seen = real.at(P[:, 0] + LEVEL[0] * np.cos(turn)[:, None], P[:, 1] + LEVEL[0] * np.sin(turn)[:, None], soft=False)
     around = np.maximum(np.vstack([around, z]) - QUAY, 0)
     level = known & seen.all(axis=0) & (np.ptp(around, axis=0) < LEVEL[1]) & (scan > 0.1)
-    some, full = np.where(level, np.reshape(BUMP, (2, 1)), np.reshape(WRONG, (2, 1)))
+    beside = real.at(P[:, 0] + CAR_PARK[0] * np.cos(turn)[:, None], P[:, 1] + CAR_PARK[0] * np.sin(turn)[:, None], soft=False)[0]
+    bays = known & (shapely.STRtree(car_parks(data)).query_nearest(shapely.points(P), return_distance=True, all_matches=False)[1] < AISLE) & (np.ptp(np.vstack([beside, z]), axis=0) < CAR_PARK[1])
+    some, full = np.where(bays, np.reshape(BAYS, (2, 1)), np.where(level, np.reshape(BUMP, (2, 1)), np.reshape(WRONG, (2, 1))))
     rail, train, low = (np.array(a)[K] for a in ([s["t"] == "rail" for s in segments], [s["c"] == "standard_gauge" for s in segments], [s.get("lv", 0) < 0 for s in segments]))
     low &= rail
     slow = np.where(train | low, TRAIN, 1)
@@ -233,6 +238,13 @@ def courts(x, y):
     return np.max([smooth(np.minimum.reduce([x - w, e - x, y - s, n - y]) / SOFT) for w, s, e, n in COURTS], axis=0)
 
 
+def car_parks(data):
+    """The car parks, and the rows of bays that lie outside of them."""
+    areas, rows = json.loads((data / "car-parks.json").read_text())["areas"], json.loads((data / "bays.json").read_text())["rows"]
+    lines = shapely.linestrings(np.array([[r[:2], r[2:4]] for r in rows]) / 10)
+    return [Polygon(np.reshape(a[0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in a[1:]]).buffer(0) for a in areas] + list(shapely.buffer(lines, 3))
+
+
 def crags(head, ground, data, raw, right):
     """How much each point of the fine grid belongs to a rock face that the big grid rounds off, or to one of COURTS, 0..1; how much to a yard that the
     big grid is far off in; how much higher the real ground is there; in what steps, cm, it is kept; and where houses stand.
@@ -277,7 +289,13 @@ def crags(head, ground, data, raw, right):
     level = large((level | beside) & (far > BUMP[0]), SQUARE)
     wrong = large(known & (ndi.distance_transform_edt(~np.array(houses)) * fine < YARD) & (far > OFF), LAWN) | level
     yard = smooth(1 - ndi.distance_transform_edt(~wrong) * fine / FADE)
-    yard = np.maximum(yard, smooth(1 - (ndi.distance_transform_edt(~np.array(plots)) * fine - ROUND_IT[0]) / ROUND_IT[1])) * inner
+    bays = Image.new("1", X.shape[::-1])
+    for shape in car_parks(data):
+        for part in shapely.get_parts(shape):
+            q = np.array(part.exterior.coords)
+            ImageDraw.Draw(bays).polygon([tuple(a) for a in np.stack([(q[:, 0] - X[0, 0]) / fine, (Y[0, 0] - q[:, 1]) / fine], axis=1)], fill=1)
+    plots = np.array(plots) | large(np.array(bays) & known & (ndi.maximum_filter(z, 3) - ndi.minimum_filter(z, 3) < CAR_PARK[1]) & (np.abs(off) > BAYS[0]), SQUARE)
+    yard = np.maximum(yard, smooth(1 - (ndi.distance_transform_edt(~plots) * fine - ROUND_IT[0]) / ROUND_IT[1])) * inner
     most = np.where(np.array(tilted), GENTLY, CLIMB)
     return c0, r0, np.where(much > 0.02, much, 0), np.where(yard > 0.02, yard, 0), np.clip(off, -most, most), np.where((court > 0) | ndi.binary_dilation(level, iterations=2), FINE, COARSE), np.array(houses)
 
@@ -422,6 +440,7 @@ def main(data, raw):
     print(f"{(rock > 0.5).sum() * fine * fine / 1e4:.1f} ha of rock faces and yards")
     steps = np.where((rock > 0.02) & (least > BESIDE[0] + fine), steps[row, col], 1)
     cm = (np.round(move * 100 / steps) * steps).astype(int)
+    cm[(steps == COARSE) & (np.abs(cm) <= COARSE)] = 0  # the last step at the rim: a tenth of all patches had nothing else
 
     # Patches: the cells of the big grid with anything in them. Outside of them all is 0, so their outer edges have to be as well.
     field = {(c, r): v for (c, r), v in zip(map(tuple, L), cm) if abs(v) > 3}
