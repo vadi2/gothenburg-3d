@@ -5,7 +5,7 @@ Source: Baskarta SHP by Göteborgs Stad, CC0, no account needed: lines of the ty
 Writes plot-edges.json: {areas: [[x, y, x, y, ...]], wall: [...], fence: [...], hedge: [...]} in decimetres, all lists of points, and high: [how high each
 wall stands over the ground, as the mean of both sides, because the game's hill runs smoothly from the one to the other; 0 = not measured]. In the areas,
 districts of src/ui/map/districts.js, the edges of villa plots are not invented any more (src/yards/plots.js). To add one, put its name in DISTRICTS and run this again.
-Put it in MEASURED too for the real height of its walls, and in ALL_FENCES (which are measured as well) for all its fences: also those far from villas and those that stand on a wall.
+Put it in MEASURED instead for the real height of its walls, in OURS to leave out walls beside motorways and railways as well, and in ALL_FENCES (which are measured as well) for all its fences: also those far from villas and those that stand on a wall.
 """
 import json, pathlib, re, sys, urllib.request
 
@@ -22,7 +22,8 @@ ALL_FENCES = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Kålltorp"]  # elsewh
 OURS = ["Kyrkbyn", "Jättesten", "Kärrdalen", "Slätta Damm", "Brunnsbo", "Sanna", "Kungsladugård", "Härlanda", "Lunden", "Bagaregården",
         "Kvillebäcken", "Rambergsstaden", "Redbergslid", "Olskroken", "Gamlestaden"]
 CLEAR = {"motorway": 14, "trunk": 14, "standard_gauge": 9}  # m from the middle of the lanes or the track
-BRIDGE = 8  # m, the same for every other street, path or track on a bridge
+BRIDGE, FOOTBRIDGE = 8, 3  # m, the same for every other street or track on a bridge, and for a path
+ON_FOOT = {"footway", "cycleway", "path", "steps", "pedestrian"}
 MEASURED = [*ALL_FENCES, "Skår", "Kallebäck", *OURS]
 # Only this far west and east of a district, in m: the rest is industry, docks and motorway junctions
 PART = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (1650, 9999), "Olskroken": (1700, 9999)}
@@ -42,8 +43,9 @@ PRESCHOOL = 2.5  # m from the outline of its yard: there the game puts a fence o
 LEFT_OUT = shapely.union_all([
     shapely.box(2080, -2030, 2270, -1740),  # by Kallebäcksmotet, where the city blurs its aerial photo, and the works yard beside it: nothing is added there (docs/reference/skar.md)
     shapely.box(2594, -2534, 2633, -2490),  # a parking deck whose wall stands in src/features/kalleback-decks.js
-    shapely.Polygon([(1500, 1700), (1500, 2520), (2262, 2520), (2262, 2225), (2420, 2232), (2800, 2225), (2800, 1885), (2680, 1860), (2480, 1820), (2300, 1800)]),  # works, tracks and Gullbergsmotet, between the homes of Olskroken and Gamlestaden
 ])
+# Works, tracks and Gullbergsmotet between the homes of Olskroken and Gamlestaden, with the edges of Brunnsbo and Torpa: no walls there, hedges only
+WORKS = shapely.Polygon([(1500, 1700), (1500, 2520), (2262, 2520), (2262, 2225), (2420, 2232), (2800, 2225), (2800, 1885), (2680, 1860), (2480, 1820), (2300, 1800)])
 PLOT = 25  # m from a villa: further off a fence is the high one of a sports ground, not one of a garden
 
 
@@ -51,19 +53,19 @@ def pieces(geoms):
     return [p for g in geoms for p in shapely.get_parts(shapely.line_merge(g)) if p.geom_type == "LineString" and p.length >= SHORTEST]
 
 
-def near(lines, ground, cut):
-    """cut(line, the parts of the ground that it touches) for each line. All of the ground at once would take most of an hour."""
-    parts = shapely.get_parts(ground)
+def cut_each(lines, area, cut):
+    """cut(line, the parts of the area that it touches) for each line. The whole area at once would take most of an hour."""
+    parts = shapely.get_parts(area)
     tree = shapely.STRtree(parts)
     return [cut(g, shapely.union_all(parts[tree.query(g, "intersects")])) for g in lines]
 
 
-def outside(lines, ground):
-    return pieces(near(lines, ground, shapely.difference))
+def outside(lines, area):
+    return pieces(cut_each(lines, area, shapely.difference))
 
 
-def inside(lines, ground):
-    return pieces(near(lines, ground, shapely.intersection))
+def inside(lines, area):
+    return pieces(cut_each(lines, area, shapely.intersection))
 
 
 def cells(g, more=0):
@@ -144,9 +146,10 @@ def main(raw="data-raw", out="public/data"):
     everywhere = shapely.union_all([outline(n) for n in ALL_FENCES])
     shapely.prepare(land)
     elsewhere = drawn_elsewhere(out, land, houses)
-    traffic = [shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10).buffer(CLEAR.get(s.get("c"), BRIDGE))
-               for s in json.loads((out / "roads.json").read_text())["segments"] if not s.get("tu") and (s.get("c") in CLEAR or s.get("br"))]  # over a tunnel there are gardens
-    elsewhere["wall"] |= shapely.union_all(traffic) & shapely.union_all([outline(n) for n in OURS])
+    segments = json.loads((out / "roads.json").read_text())["segments"]
+    segments = [s for s in segments if not s.get("tu") and (s.get("c") in CLEAR or s.get("br"))]  # over a tunnel there are gardens
+    traffic = [shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10).buffer(CLEAR.get(s.get("c"), FOOTBRIDGE if s.get("c") in ON_FOOT else BRIDGE)) for s in segments]
+    elsewhere["wall"] |= shapely.union_all(traffic) & shapely.union_all([outline(n) for n in OURS]) | WORKS
     data = {"areas": [g.exterior for g in areas]}
     for name, kind in KINDS.items():
         lines = [g for g in surveyed(raw, kind, True) if land.intersects(g)]
