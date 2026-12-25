@@ -13,14 +13,11 @@ export const LOOKS = {
   krokArcBack: { style: LAMELLA, felt: TAN, walls: ['#bfa370'], brick: 1, roof: 'hipped', pitch: 0.25, balcony: { cols: [CLAY], every: 3, min: 9 } },
   // One floor of shops along the tracks, and the two slabs behind it: yellow brick, dark balconies and roofs.
   krokShops: { style: MODERN, hall: 1, seed: 60, walls: ['#4c4d4e'], roof: 'flat', felt: '#3a3a3c', cap: '#d3d3cf', board: 0.9 },
-  krokSlab: { style: LAMELLA, walls: ['#b99d68'], brick: 1, roof: 'hipped', sheet: '#3f4145', balcony: { cols: ['#4a443c'], every: 2, min: 9 } },
   krokTiled: block('#b5a680', '#dcdbd3', { brick: 1, roof: 'hipped' }),
-  krokAmber: block('#ab7f55', '#b9a287', { brick: 1, felt: BROWN, pitch: 0.25 }),
   krokGrey: block('#80695a', '#4d4640', { brick: 1, roof: 'hipped' }),
   krokRed: block('#87513f', null, { brick: 1, roof: 'hipped' }),
   // Red-brown brick with long balconies and a pale flat roof.
   krokTerrace: { style: LAMELLA, walls: ['#7f4a3a'], brick: 1, roof: 'flat', felt: '#b9b8b4', cap: '#c9c8c3', board: 0.4, balcony: { cols: ['#7b5a4c'], every: 2, min: 9 } },
-  krokWhite: { style: LAMELLA, walls: ['#e4e4e0'], roof: 'flat', felt: '#c9c9c5', cap: '#dededa', balcony: { cols: ['#5b6064'], every: 3, min: 7 } },
   krokCream: block('#e0d8c4', null, { roof: 'hipped' }),
   krokPale: block('#dcddd8', null, { felt: BROWN }),
   krokGreyWood: { style: WOOD, felt: RED, walls: ['#a3adb3'], roof: 'gabled' },
@@ -52,10 +49,10 @@ const HOUSES = [
   // The two houses behind the curved block on Mölndalsvägen.
   [1670, 2189, 'krokArcBack'], [1647, 2131, 'krokArcBack'],
   // Mölndalsvägen northwards: a row of shops with two slabs behind it, and the slabs up to Södra vägen.
-  [1630, 2011, 'krokShops'], [1597, 1978, 'krokSlab'], [1635, 2044, 'krokSlab'], [1567, 1896, 'krokTiled'], [1515, 1809, 'krokAmber'], [1481, 1805, 'krokAmber'],
+  [1630, 2011, 'krokShops'], [1567, 1896, 'krokTiled'],
   [1463, 1707, 'krokGrey'], [1427, 1726, 'krokRed'],
-  // Between Gyllenkrooksgatan and Rudedammsgatan: slabs of red brick, white houses, and small ones down the slope.
-  [1422, 1911, 'krokTerrace'], [1458, 1952, 'krokTerrace'], [1468, 1904, 'krokTerrace'], [1399, 1964, 'krokWhite'], [1408, 1995, 'krokWhite'], [1562, 2007, 'krokCream'],
+  // Between Gyllenkrooksgatan and Rudedammsgatan: slabs of red brick, and small houses down the slope.
+  [1422, 1911, 'krokTerrace'], [1458, 1952, 'krokTerrace'], [1562, 2007, 'krokCream'],
   [1543, 2017, 'krokCream'], [1582, 2048, 'krokPale'], [1464, 2010, 'krokGreyWood'], [1491, 2001, 'krokBlueWood'], [1513, 1992, 'krokWhiteWood'],
   // The block between Thorburnsgatan and Framnäsgatan with the red corner house.
   [1733, 2314, 'krokHovding'], [1722, 2285, 'krokYellow'], [1740, 2272, 'krokChalk'], [1756, 2268, 'krokChalk'], [1773, 2264, 'krokChalk'], [1772, 2312, 'krokBalcony'],
