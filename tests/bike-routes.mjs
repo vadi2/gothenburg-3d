@@ -5,6 +5,7 @@
 // Usage: node tests/bike-routes.mjs [outDir] [--list]     Every place found goes to <outDir>/bike-routes.json.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
+import { KERBED } from '../src/core/road-width.js';
 import { near } from './lib/near.mjs';
 
 // Over all routes together: metres for what goes on for a while, places for the rest. The limits are what is left today and some room; a fix lowers them.
@@ -85,7 +86,7 @@ const results = await city.page.evaluate(({ routes, ground }) => {
   me.copy(kept);
   ctx.floor = floor;
   return all;
-}, { routes, ground: source('../src/core/geo.js') + source('../src/bike/ground.js') });
+}, { routes, ground: `${source('../src/core/geo.js')}\nconst KERBED = new Set(${JSON.stringify([...KERBED])});\n${source('../src/bike/ground.js')}` });
 
 // Bike lanes painted on streets, as the aerial photo of 2025 or OpenStreetMap shows them: [x, z, lanes of their own, bikes painted among the cars].
 const LANES = [[728, 1318, 2, 0], [-1149, 2869, 1, 0], [-2421, 2558, 1, 0], [2060, -1189, 1, 0], [1916, -817, 0, 1], [-220, 235, 0, 1], [-115, 536, 1, 0], [-130, 1500, 0, 0]];

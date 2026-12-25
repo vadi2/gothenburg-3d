@@ -57,7 +57,7 @@ export function createBike(ctx) {
     /** Snap to the nearest rideable road near x,z, on the right-hand side. facing: the way to go along it, if it
      *  matters. outside: not under a roof, nor right beside one (for landings from the air). */
     spawnOnRoad(x, z, facing = null, outside = false) {
-      const rideable = (s) => !['motorway', 'trunk', 'steps'].includes(s.cls) && s.level === 0;
+      const rideable = (s) => !['motorway', 'trunk', 'steps', 'layby'].includes(s.cls) && s.level === 0;
       let r = ctx.nearestRoad(x, z, 400, rideable);
       const fits = ({ x: px, z: pz, seg }) => clear(px, pz) && !ctx.penAt?.(px, pz) && !ctx.parkedAt?.(px, pz, surfaceOf(seg, px, pz)) && !(outside && UNROOFED.some(([i, j]) => ctx.roofAt(px + i, pz + j)));
       // Starting over while riding: a street at your own height, not the bridge above you or the road below.
@@ -101,8 +101,9 @@ export function createBike(ctx) {
         // Nor over a parked car. It leans to the open side of the street, so ask where it is.
         const overCar = (q) => { start(q); chase.view(eye, aim); return !!ctx.parkedAt?.(eye.x, eye.z, player.position.y, 0.3); };
         if (overCar(at)) {
-          let better = null; // metre by metre: cars side by side stand about 3 m apart, and steps of 3 m went from one to the next
-          for (let d = 1; d <= 15 && !better; d++) better = [d, -d].map(along).find((q) => q && !overCar(q));
+          let better = null; // metre by metre: cars side by side stand about 3 m apart, and steps of 3 m went from one to the next. Rarely further than 6 m: only where cars stand on both sides of a long row
+          for (let d = 1; d <= 45 && !better; d++) better = [d, -d].map(along).find((q) => q && !overCar(q));
+          if (!better) better = [keepRight(ctx, r, at.heading + Math.PI, free, parked)].find((q) => !overCar(q)); // a path too short for that: face the other way
           start(better ?? at);
         }
       } else {
@@ -111,7 +112,7 @@ export function createBike(ctx) {
         const taken = (px, pz) => {
           player.spawn(px, pz, 0); chase.view(eye, aim);
           const { y } = player.position;
-          return Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 0.5) || ctx.parkedAt?.(eye.x, eye.z, y, 0.3);
+          return Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 1) || ctx.parkedAt?.(eye.x, eye.z, y, 0.3);
         };
         const spots = [[x, z]];
         for (let d = 3; d <= 60; d += 3) for (let a = 0; a < 12; a++) spots.push([x + Math.sin(a * Math.PI / 6) * d, z + Math.cos(a * Math.PI / 6) * d]);

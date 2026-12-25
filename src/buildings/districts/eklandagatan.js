@@ -19,20 +19,24 @@ export const LOOKS = {
   // another colour on every house (public/data/roofs.json), balconies out over the street. Some have rows of dormers.
   eklaBlock: BLOCK,
   eklaDormers: { ...BLOCK, dormers: 1 },
+  // The block between Eklandagatan and Skånegatan: render, each house in its own colour (which one is a guess), under rows of dormers.
+  eklaRender: { ...BLOCK, walls: ['#d9d5c8', '#d8c8a2', '#dcdcd6', '#cdb79c'], brick: 0, dormers: 1, cheeks: '#a3604f' },
   // Nos. 52 to 72, 1938 to 1939: slabs of pale render under red tiles.
   eklaSlab: { style: LAMELLA, felt: RED, walls: ['#cdb79c'], roof: 'gabled', balcony: { cols: ['#d8cebd'], every: 3, min: 9 } },
   eklaSlabPale: { style: LAMELLA, felt: RED, walls: ['#ded3bd'], roof: 'gabled', balcony: { cols: ['#ddd6c8'], every: 3, min: 9 } },
-  // The student homes Volrat Tham, 1960: black enamelled sheet between white windows, end walls of pale concrete.
-  volratSlab: { style: LAMELLA, walls: ['#303437'], tight: 1, plain: 1, roof: 'gabled', pitch: 0.12, sheet: '#4b4e51', trim: 1, gable: '#b8b2a7' },
+  // The student homes Volrat Tham, 1960: black enamelled sheet between white windows, end walls of pale concrete, roofs of green copper and one of grey sheet.
+  volratSlab: { style: LAMELLA, walls: ['#303437'], tight: 1, plain: 1, roof: 'gabled', pitch: 0.12, sheet: '#7fa396', trim: 1, gable: '#b8b2a7' },
+  volratSlabGrey: { style: LAMELLA, walls: ['#303437'], tight: 1, plain: 1, roof: 'gabled', pitch: 0.12, sheet: '#8f919a', trim: 1, gable: '#b8b2a7' },
   // The tower, a hotel now: white rows of windows between dark brown bands.
   volratTower: { style: LAMELLA, walls: ['#dcdcd5'], tight: 1, plain: 1, roof: 'flat', cap: '#4f463f', board: 0.9, bands: { col: '#4f463f', from: 0, to: 0.36 } },
   // Olof Rudbecksgatan, 1942 to 1944: pale render under saddle roofs.
   rudbeck: { style: LAMELLA, felt: RED, walls: ['#d9d0b8'], roof: 'gabled', balcony: { cols: ['#d8d1be'], every: 3, min: 9 } },
   // Homes for pensioners, 1949, and the pumping station of 1923: yellow brick under hipped tiles.
-  brodhen: { style: LAMELLA, felt: RED, walls: ['#ab9a76'], brick: 1, roof: 'hipped', plain: 1 },
+  brodhen: { style: LAMELLA, felt: '#93807a', walls: ['#ab9a76'], brick: 1, roof: 'hipped', plain: 1 },
   pumpStation: { style: LAMELLA, felt: RED, walls: ['#ad9668'], brick: 1, roof: 'hipped', pitch: 0.7, hall: 1, plain: 1 },
   // Johannebergsskolan, 1950.
   johaSchool: { style: LAMELLA, felt: RED, walls: ['#b59a6d'], brick: 1, roof: 'gabled', plain: 1 },
+  johaSchoolCorner: { style: LAMELLA, felt: RED, walls: ['#b59a6d'], brick: 1, roof: 'gabled', bend: 1, plain: 1 },
   // Student homes in a ring round the water tower: brown-red brick under dark grey sheet.
   towerRing: { style: LAMELLA, walls: ['#623f35'], brick: 1, roof: 'gabled', sheet: '#5b6264', plain: 1 },
 };
@@ -43,17 +47,22 @@ const HOUSES = [
   [1183, 1622, 'eklaPlaster'], [1204, 1684, 'eklaBands'], [1223, 1746, 'eklaBrick'], [1254, 1872, 'eklaWhite'],
   // Eklandagatan 40 to 50 and Kristinehöjdsgatan: two whole blocks, house by house (pipeline/blocks/krokslatt.py).
   [1316, 1779, 'eklaDormers'], [1329, 1891, 'eklaDormers'], [1357, 1890, 'eklaDormers'], [1278, 1770, 'eklaBlock'], [1307, 1848, 'eklaBlock'], [1314, 1869, 'eklaBlock'], [1285, 1791, 'eklaBlock'], [1300, 1829, 'eklaBlock'],
-  [1292, 1810, 'eklaBlock'], [1331, 1810, 'eklaBlock'], [1354, 1871, 'eklaDormers'], [1342, 1841, 'eklaDormers'], [1348, 1856, 'eklaBlock'], [1337, 1826, 'eklaBlock'], [1290, 1763, 'eklaBlock'], [1405, 1760, 'eklaDormers'],
+  [1292, 1810, 'eklaBlock'], [1331, 1810, 'eklaDormers'], [1354, 1871, 'eklaDormers'], [1342, 1841, 'eklaDormers'], [1348, 1856, 'eklaBlock'], [1337, 1826, 'eklaDormers'], [1290, 1763, 'eklaDormers'], [1405, 1760, 'eklaDormers'],
   [1394, 1817, 'eklaBlock'], [1360, 1788, 'eklaBlock'], [1353, 1765, 'eklaBlock'], [1442, 1836, 'eklaBlock'], [1385, 1794, 'eklaBlock'], [1388, 1864, 'eklaDormers'], [1422, 1781, 'eklaBlock'], [1406, 1857, 'eklaDormers'],
   [1375, 1757, 'eklaBlock'], [1424, 1848, 'eklaDormers'], [1379, 1843, 'eklaBlock'], [1431, 1800, 'eklaBlock'], [1438, 1817, 'eklaDormers'], [1382, 1829, 'eklaBlock'],
+  // The two blocks nearest the city (pipeline/blocks/eklandagatan_north.py): brick in the west, render in the east, dormers on nearly every house.
+  [1160, 1367, 'eklaDormers'], [1197, 1379, 'eklaDormers'], [1201, 1460, 'eklaDormers'], [1199, 1419, 'eklaDormers'], [1200, 1440, 'eklaDormers'], [1159, 1388, 'eklaDormers'], [1198, 1399, 'eklaDormers'], [1161, 1406, 'eklaDormers'],
+  [1164, 1440, 'eklaDormers'], [1167, 1473, 'eklaDormers'], [1162, 1423, 'eklaDormers'], [1165, 1457, 'eklaDormers'], [1198, 1359, 'eklaDormers'], [1181, 1361, 'eklaBlock'],
+  [1285, 1406, 'eklaRender'], [1308, 1447, 'eklaRender'], [1263, 1456, 'eklaRender'], [1261, 1418, 'eklaRender'], [1262, 1358, 'eklaRender'], [1274, 1383, 'eklaRender'], [1238, 1393, 'eklaRender'], [1240, 1436, 'eklaRender'], [1241, 1457, 'eklaRender'],
+  [1239, 1414, 'eklaRender'], [1238, 1371, 'eklaRender'], [1242, 1479, 'eklaRender'], [1287, 1453, 'eklaRender'],
   // Eklandagatan 52 to 72.
   [1314, 1923, 'eklaSlab'], [1304, 1956, 'eklaSlabPale'], [1293, 1990, 'eklaSlab'], [1282, 2023, 'eklaSlabPale'], [1271, 2056, 'eklaSlab'], [1238, 2092, 'eklaSlabPale'], [1220, 2148, 'eklaSlab'], [1199, 2215, 'eklaSlabPale'],
   // Volrat Thamsgatan.
-  [1165, 1720, 'volratSlab'], [1172, 1739, 'volratSlab'], [1180, 1758, 'volratSlab'], [1191, 1807, 'volratSlab'], [1201, 1826, 'volratSlab'], [1203, 1849, 'volratSlab'], [1209, 1870, 'volratSlab'], [1206, 1892, 'volratSlab'], [1236, 1965, 'volratTower'],
+  [1165, 1720, 'volratSlab'], [1172, 1739, 'volratSlab'], [1180, 1758, 'volratSlab'], [1191, 1807, 'volratSlab'], [1201, 1826, 'volratSlab'], [1203, 1849, 'volratSlabGrey'], [1209, 1870, 'volratSlab'], [1206, 1892, 'volratSlab'], [1236, 1965, 'volratTower'],
   // Olof Rudbecksgatan.
   [1086, 1685, 'rudbeck'], [1106, 1720, 'rudbeck'], [1122, 1747, 'rudbeck'], [1145, 1820, 'rudbeck'],
   // Brodhéns minne, the pump station, the school, the student house round the water tower.
-  [873, 1645, 'brodhen'], [900, 1686, 'brodhen'], [1153, 1684, 'pumpStation'], [1045, 1812, 'johaSchool'], [1012, 1830, 'johaSchool'], [998, 1842, 'johaSchool'], [1013, 1870, 'johaSchool'], [1083, 1865, 'johaSchool'], [1081, 1825, 'johaSchool'], [1018, 1753, 'towerRing'],
+  [873, 1645, 'brodhen'], [900, 1686, 'brodhen'], [1153, 1684, 'pumpStation'], [1045, 1812, 'johaSchool'], [1012, 1830, 'johaSchool'], [998, 1842, 'johaSchoolCorner'], [1013, 1870, 'johaSchool'], [1083, 1865, 'johaSchool'], [1081, 1825, 'johaSchool'], [1018, 1753, 'towerRing'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

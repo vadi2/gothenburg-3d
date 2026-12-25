@@ -34,12 +34,12 @@ LEAST = 12        # m2: smaller ones are left out
 # First corners of outlines where the city's photo of 2025 shows no house: a square, a field, a school's football pitch, a lane, gravel courts, car parks, gardens, woods.
 GONE = {(40600, 17414), (40232, 12458), (38781, 8513), (37897, 4982), (38780, 4911), (45087, 17813), (45134, 17656), (45122, 16946), (41859, 13706), (45962, 13115), (45556, 12561),
         (43407, 11349), (43047, 8840), (45321, 6802), (43099, 6288), (43110, 6098), (43400, 4597),
-        # south-west: vehicles on the motorway and in a car park, a yard, a plot without its house
-        (-40023, -30853), (-40652, -31267), (-18260, -42676), (-18199, -42699), (-16347, -43083), (-20703, -43646)}
+        # south-west: vehicles on the motorway and in a car park, a yard, a plot without its house, a sandpit
+        (-40023, -30853), (-40652, -31267), (-18260, -42676), (-18199, -42699), (-16347, -43083), (-20703, -43646), (-40486, -36727)}
 # Heights in dm, judged by the shadows in that photo, for low houses that got too much from their size: a parking deck, a sports hall, two of one storey, a garden on a deck.
 LOW = {(45652, 18724): 30, (42983, 8781): 85, (45252, 7852): 28, (45123, 7471): 35, (45046, 6941): 35,
-       # south-west: three rows like the measured ones beside them, a shelter in a playground
-       (-40779, -36862): 41, (-40105, -37190): 41, (-41270, -37763): 41, (-40486, -36727): 28}
+       # south-west: three rows like the measured ones beside them
+       (-40779, -36862): 41, (-40105, -37190): 41, (-41270, -37763): 41}
 TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
 
 

@@ -4,16 +4,21 @@
 import { inside } from '../shapes.js';
 import { DISTRICTS } from '../../ui/map/districts.js';
 import { ROOFS } from './grimmered-roofs.js';
+import { EDGE } from './grimmered-edge.js';
+import { PANELS } from './grimmered-panels.js';
+import { CLOSED } from './rows.js';
 import { settleHouses } from './settle.js';
 import { LAMELLA, STONE, WOOD } from '../styles.js';
 
 const row = (wall, boxes, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'gabled', pitch: 0.75, boxes: { every: 9, sill: 0.7, ...boxes }, ...more });
 
+const plantRoom = (ring) => ({ ring, h: 10.8, wall: '#6f777c', cap: '#6a7176', style: CLOSED });
+
 export const LOOKS = {
   // Dalaskolan: limewashed brick under slate, 1924; its annexe of 1930; the red-roofed hall between them and the one under stonecrop.
   dalaSchool: { style: STONE, walls: ['#e6d9b0'], foot: [1.4, '#9b978d'], sheet: '#5d666c', roof: 'gambrel' },
   dalaAnnexe: { style: STONE, walls: ['#e9e5d8'], foot: [0.9, '#9b978d'], sheet: '#666d72', roof: 'gabled', pitch: 0.75, dormers: 1 },
-  dalaHall: { style: LAMELLA, walls: ['#e4e2da'], plain: 1, sheet: '#a4453e', roof: 'gabled', pitch: 0.3 },
+  dalaHall: { style: LAMELLA, walls: ['#e4e2da'], plain: 1, sheet: '#9a5f5b', roof: 'gabled', pitch: 0.3 },
   dalaGym: { style: LAMELLA, walls: ['#ddd9cd'], plain: 1, roof: 'flat', deck: ['#6c683f'], cap: '#8a4b3d' },
   // Four dormers of sheet on each slope.
   grimmeredRowGreen: row('#e6e2d6', { col: '#bccdbd' }),
@@ -29,24 +34,41 @@ export const LOOKS = {
   // Villas of brick.
   grimmeredTanBrick: { style: LAMELLA, walls: ['#a98866', '#b3946f'], brick: 1, plain: 1, roof: 'gabled' },
   grimmeredRedBrick: { style: LAMELLA, walls: ['#935443', '#a0604c'], brick: 1, plain: 1, roof: 'gabled' },
+  // Round a paved court: flats of three floors with three plant rooms on the roof, and a hall with panels on its south side.
+  edgeCourt: { style: LAMELLA, walls: ['#e3e2dc'], plain: 1, hall: 3, roof: 'flat', deck: ['#6a7176'], cap: '#7b8388', board: 0.35, noPlant: 1, tower: [
+    plantRoom([-4021.4, -4141.6, -4014.3, -4142.9, -4013.2, -4137.0, -4020.3, -4135.7]),
+    plantRoom([-4025.0, -4155.2, -4017.4, -4156.7, -4016.2, -4150.4, -4023.8, -4148.9]),
+    plantRoom([-3987.0, -4147.2, -3980.1, -4148.5, -3979.0, -4143.2, -3985.9, -4141.9]),
+  ] },
+  edgeHall: { style: LAMELLA, walls: ['#dcdcd6'], plain: 1, hall: 2, sheet: '#8d9498', roof: 'gabled', pitch: 0.15, stack: 0, lights: 0, solar: { to: [0, -1] } },
+  // A shop of one floor under a low roof of felt. Its walls are a guess, and its height is judged by its shadow: the city's survey gives 2.1 m.
+  edgeShop: { style: LAMELLA, walls: ['#ded9cc'], plain: 1, hall: 1, roof: 'gabled', pitch: 0.15, stack: 0, lights: 0, sheet: '#6d7376', shop: { to: [[0, -1]], h: 2.4, canopy: '#d9d5c9', portal: null } },
+  // On the western edge: its south slope covered in solar panels; and a small house under a barrel of red sheet with a yellow end.
+  grimmeredSolar: { style: LAMELLA, walls: ['#e6e4dc'], plain: 1, roof: 'gabled', pitch: 0.5, ridge: [0.92, -0.39], felt: '#4f5355', solar: { to: [-0.39, -0.92] } },
+  // The villa with a green curved roof between two flat wings.
+  grimmeredGreen: { style: LAMELLA, walls: ['#e3cf8f'], plain: 1, roof: 'round', pitch: 0.45, ridge: [0.05, 1], sheet: '#52604f' },
+  grimmeredBarrel: { style: LAMELLA, walls: ['#e3cf8f'], plain: 1, roof: 'round', pitch: 0.45, ridge: [0.1, 1], sheet: '#7f4f47' },
 };
 
 const NAMED = [
-  [-3893, 3167, 'dalaSchool'], [-3886, 3242, 'dalaAnnexe'], [-3886, 3212, 'dalaHall'], [-3855, 3262, 'dalaGym'],
+  [-3987.8, 3453.3, 'grimmeredSolar'], [-3984.8, 3203.8, 'grimmeredBarrel'],
+  [-3797, 3318, 'grimmeredGreen'], [-3893, 3167, 'dalaSchool'], [-3886, 3242, 'dalaAnnexe'], [-3886, 3212, 'dalaHall'], [-3855, 3262, 'dalaGym'],
   [-3398, 3185, 'grimmeredRowGreen'], [-3388, 3206, 'grimmeredRowGreen'],
   [-3378, 3228, 'grimmeredRowRed'], [-3391, 3250, 'grimmeredRowRed'], [-3369, 3262, 'grimmeredRowRed'],
   [-3432, 3567, 'grimmeredBrickRow'], [-3451, 3596, 'grimmeredBrickRow'], [-3468, 3637, 'grimmeredBrickRow'], [-3493, 3677, 'grimmeredBrickRow'],
   [-4059, 3653, 'grimmeredTerrace'], [-4101, 3684, 'grimmeredTerrace'], [-4064, 3695, 'grimmeredTerrace'], [-4030, 3695, 'grimmeredTerrace'], [-3999, 3740, 'grimmeredTerrace'], [-4119, 3757, 'grimmeredTerrace'],
+  [-4002, 4149, 'edgeCourt'], [-3996, 4170, 'edgeHall'], [-4159, 4150, 'edgeShop', 32, 1],
   [-3776, 3860, 'grimmeredAtrium'], [-3810, 3857, 'grimmeredAtrium'], [-3845, 3854, 'grimmeredAtrium'],
   [-3413, 3396, 'grimmeredPreschool'], [-3380, 3402, 'grimmeredPreschool'], [-3400, 3378, 'grimmeredPreschool'],
   [-3571, 3856, 'grimmeredPreschool'], [-3600, 3824, 'grimmeredPreschool'], [-3576, 3814, 'grimmeredPreschool'],
   [-3640, 3798, 'grimmeredPreschool'], [-3660, 3814, 'grimmeredPreschool'], [-3636, 3815, 'grimmeredPreschool'], [-3588, 3770, 'grimmeredPreschoolNew'],
 ];
 
-const WHITE = ['#eae7de', '#e6e4dc', '#ebe6d8', '#e3e2dd'];
+export const WHITE = ['#eae7de', '#e6e4dc', '#ebe6d8', '#e3e2dd'];
 // extrude.js mutes them, and turns a yellow greener than these into cream.
-const PAINT = {
+export const PAINT = {
   cream: ['#e6d9b8', '#e3d4b4'], yellow: ['#dfc182', '#e3c98f'], apricot: ['#d9a98a'], red: ['#8c4236', '#944a3c'], brown: ['#6f5442'], grey: ['#a9afb0', '#9ca3a5'],
+  blue: ['#8fa3b5'], green: ['#4f6350'],
 };
 const BRICKS = { tanBrick: 'grimmeredTanBrick', redBrick: 'grimmeredRedBrick' };
 
@@ -60,7 +82,7 @@ const HOUSES = {
     -3492, 3539, -3465, 3119, -3446, 3187, -3435, 3253, -3412, 3438, -3291, 3320, -3288, 3352, -3209, 3388,
   ],
   yellow: [
-    -3967, 3201, -3925, 3222, -3918, 4128, -3891, 3523, -3875, 3096, -3861, 3570, -3834, 3572, -3814, 3543, -3797, 3318, -3746, 3595, -3738, 3497, -3724, 3589, -3696, 4087, -3655, 3669,
+    -3967, 3201, -3925, 3222, -3918, 4128, -3891, 3523, -3875, 3096, -3861, 3570, -3834, 3572, -3814, 3543, -3746, 3595, -3738, 3497, -3724, 3589, -3696, 4087, -3655, 3669,
     -3648, 4004, -3597, 3176, -3593, 3650, -3584, 3708, -3582, 3339, -3546, 3582, -3539, 3693, -3533, 3329, -3502, 3235, -3345, 3407, -3273, 3297, -3263, 3453,
   ],
   tanBrick: [
@@ -95,10 +117,11 @@ const HOUSES = {
   // <table
 };
 
+const shapeOf = (roof) => { if (roof === 'flat') return 'flat'; return roof.startsWith('W Hip') ? 'hipped' : 'gabled'; };
 const readAt = (at, x, z) => { for (const dx of [0, -1, 1]) for (const dz of [0, -1, 1]) { const k = at.get(`${Math.round(x) + dx},${Math.round(z) + dz}`); if (k) return k; } };
 
 const RING = DISTRICTS.find(([name]) => name === 'Grimmered')[1];
-const beyond = (x, z) => x < -3560 && z > 3034 && (x < -3971 || z > 4140); // the villas that pipeline/beyond_edge.py brings in: their walls were not looked at, wings by the outline
+const beyond = (x, z) => x < -3560 && z > 3029 && (x < -3971 || z > 4140); // the villas that pipeline/beyond_edge.py brings in: those that are not in grimmered-edge.js get wings by the outline
 const HOMES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'bungalow', 'apartments', 'residential', 'office', 'school', undefined, null]);
 const GARAGES = new Set(['garage', 'garages', 'carport']);
 const NEAR = 25; // metres from a garage to the house whose colour it has
@@ -108,6 +131,8 @@ export function settle(buildings, chance) {
   let found = settleHouses(buildings, NAMED, LOOKS);
   const colours = new Map(Object.entries(HOUSES).flatMap(([k, at]) => at.flatMap((x, i) => (i % 2 ? [] : [[`${x},${at[i + 1]}`, k]]))));
   const roofs = new Map(ROOFS.map(([x, z, text]) => [`${x},${z}`, text]));
+  const edge = new Map(EDGE.map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
+  const panels = new Map(PANELS.map(([x, z, fields]) => [`${x},${z}`, fields]));
   const homes = [], garages = [];
   for (const b of buildings) {
     const r = b.r[0];
@@ -117,12 +142,15 @@ export function settle(buildings, chance) {
     const x = (x0 + x1) / 20, z = -(y0 + y1) / 20;
     if (GARAGES.has(b.c)) { garages.push({ b, x, z }); continue; }
     if (!HOMES.has(b.c) || (x1 - x0) * (y1 - y0) < 5500) continue; // sheds and cabins keep the colours of sheds
-    b.gables = readAt(roofs, x, z) ?? (beyond(x, z) && r.length > 8 && b.ro === 'pitched' ? 'W' : undefined);
+    const seen = readAt(edge, x, z);
+    if (seen) b.rs = shapeOf(seen.roof); // the photo goes before what a program made of the roof
+    b.gables = seen?.roof ?? readAt(roofs, x, z) ?? (beyond(x, z) && r.length > 8 && b.ro === 'pitched' ? 'W' : undefined);
     b.attic = 1;
-    let k = readAt(colours, x, z) ?? (beyond(x, z) ? 'unseen' : 'white');
+    b.solar = readAt(panels, x, z);
+    let k = seen?.wall ?? readAt(colours, x, z) ?? (beyond(x, z) ? 'unseen' : 'white');
     const j = chance(b);
     if (k === 'unseen') k = j < 0.72 ? 'white' : j < 0.83 ? 'cream' : j < 0.88 ? 'yellow' : j < 0.94 ? 'red' : 'grey'; // about as many of each as among the others; no brick, and grey for the rarer ones
-    if (BRICKS[k]) { b.look = BRICKS[k]; if (b.ro === 'flat') b.rs = 'flat'; } // read off the photo, goes before the look's gables
+    if (BRICKS[k]) { b.look = BRICKS[k]; if (b.ro === 'flat' && !seen) b.rs = 'flat'; } // read off the photo, goes before the look's gables
     const paint = BRICKS[k] ? LOOKS[b.look].walls : PAINT[k] ?? WHITE, wall = paint[Math.floor(((j * 977) % 1) * paint.length)];
     if (!b.look) b.fc = wall;
     homes.push({ x, z, wall });

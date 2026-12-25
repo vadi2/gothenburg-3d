@@ -1,6 +1,6 @@
 // Högsbo, 1958 to 1965: nine-floor slabs in yellow brick with green copper on Marklandsgatan, and Pennygången, a low wall of houses along
 // the hilltop in level bands of pale concrete and ochre sheet. From the city museum's book, see docs/reference/suburbs.md.
-import { INDUSTRY, LAMELLA, MODERN, PLAIN } from '../styles.js';
+import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const COPPER = '#8ba494';
@@ -46,7 +46,8 @@ export const LOOKS = {
   torpShop: { style: MODERN, walls: ['#7c5d53'], brick: 1, roof: 'hipped', pitch: 0.3, felt: '#4b4d50', plain: 1 },
   // The low part round the end of a slab on Riksdalersgatan, and the wing of two floors behind the northern slab on Marklandsgatan: roofs off the aerial photo, walls a guess.
   torpLow: { style: MODERN, walls: ['#7c5d53'], brick: 1, roof: 'flat', cap: '#c9c6bc', felt: '#d9d6cb', board: 0.3, plain: 1 },
-  marklandsWing: { style: LAMELLA, walls: ['#ab9875'], brick: 1, roof: 'gabled', wings: 1, pitch: 0.08, sheet: '#c3ccb6', plain: 1 },
+  marklandsRed: { style: LAMELLA, walls: ['#ab9875', '#a08d6c'], brick: 1, sheet: '#a0656a', skirt: [2.4, 0.9, '#72838f'], balcony: { cols: ['#c9ccc6'], every: 2, long: 1 } },
+  marklandsWing: { style: LAMELLA, walls: ['#ab9875'], brick: 1, roof: 'gabled', wings: 1, pitch: 0.08, sheet: '#a9b990', plain: 1 },
   torpGarage: garage('#8d6257', [-0.88, -0.48]),
   torpGarageGreen: garage('#9aa695', [0.5, -0.85]),
   torpGarageBlue: garage('#8795a0', [1, 0.06]),
@@ -72,8 +73,14 @@ export const LOOKS = {
   hogsboShed: { style: MODERN, walls: ['#8d8a80'], roof: 'flat', cap: '#5d6163', felt: '#5d6163', board: 0.2, plain: 1 },
   // The parking house under the tram bridge: bare concrete, outline from pipeline/blocks/. noPlant: air handlers on its roof would stand in the tracks.
   hogsboGarage: { style: INDUSTRY, walls: ['#a3a19a'], roof: 'flat', cap: '#8d8b85', felt: '#55575a', board: 0.2, plain: 1, noPlant: 1 },
-  hogsboSchool: { style: LAMELLA, walls: ['#a8946c'], brick: 1, roof: 'flat', cap: COPPER, board: 0.4, plain: 1 },
+  hogsboSchool: { style: LAMELLA, walls: ['#a8946c'], brick: 1, roof: 'flat', felt: '#7f8e98', cap: '#8b98a1', board: 0.4, plain: 1, noPlant: 1, solar: { at: [
+    ...[[4016.6, 4030.4], [4031, 4044.4], [4045, 4058.5]].flatMap(([a, b]) => [[-1962.6, a, -1962.6, b, 5], [-1956.1, a, -1956.1, b, 7.2], [-1948.8, a, -1948.8, b, 6.6]]),
+    [-1923.9, 4042.9, -1929.6, 4057.7, 7.4], [-1930.2, 4059.3, -1935.2, 4072.4, 7.4], [-1935.8, 4074, -1939.6, 4083.8, 7.4], [-1920.3, 4036.5, -1907.9, 4041.2, 5.2]] } },
+  // By the tram stop at Marklandsgatan: its roof off the aerial photo of 2025, the brown boards a guess.
+  marklandsHut: { style: WOOD, walls: ['#7d4f40'], roof: 'gabled', pitch: 0.55, sheet: '#4c5358', plain: 1 },
 };
+// Doors on the real ground in front of them, also on slopes and across hollows: every LAMELLA look, the school and the hall too. Pennygången has doors of its own.
+for (const look of Object.values(LOOKS)) if (look.style === LAMELLA && !look.penny) look.grounded = 1;
 
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
@@ -81,7 +88,7 @@ const HOUSES = [
   [-2077, 3482, 'marklands'], [-2030, 3531, 'marklands'], [-1987, 3584, 'marklands'], [-2122, 3543, 'marklandsFlat'], [-2036, 3625, 'marklandsFlat'],
   [-2084, 3599, 'marklandsSolar', 205, 1], // its roof lies as high as those of the others
   [-2044, 3927, 'torpCourt'], [-2039, 4049, 'torpCourt'],
-  [-2020, 3759, 'marklandsNew'], [-2001, 3847, 'marklandsNew'], [-1902, 3819, 'marklandsNew'], [-1912, 3722, 'marklandsNew'], [-1933, 3692, 'marklandsWing'], [-1809, 3987, 'marklandsNew'], [-1775, 4082, 'marklandsNew'],
+  [-2020, 3759, 'marklandsNew'], [-2001, 3847, 'marklandsNew'], [-1902, 3819, 'marklandsNew'], [-1912, 3722, 'marklandsNew'], [-1933, 3692, 'marklandsWing'], [-1809, 3987, 'marklandsRed'],
   [-2375, 4006, 'axelWhite'], [-2295, 4032, 'axelCream'], [-2271, 4000, 'axelShop'], [-2308, 4073, 'axelStep'], [-2303, 4085, 'axelStep'], [-2297, 4097, 'axelStep'], [-2341, 4002, 'axelKiosk', 30],
   [-2377, 3964, 'hogsboGarage', 29], // trams cross it on their bridge: no higher
   [-1750, 3655, 'hogsboShed', 32], [-1762, 3674, 'hogsboShed', 27], // small sheds by the tram stop, which the map does not know the height of
@@ -107,6 +114,7 @@ const HOUSES = [
   [-2396, 3751, 'torpShop'], [-2414, 3667, 'torpGarage'], [-2408, 3678, 'torpGarage'], [-2403, 3688, 'torpGarage'], [-2397, 3698, 'torpGarage'], [-2320, 3666, 'torpGarageGreen'],
   [-2220, 4028, 'torpTerrace'], [-2194, 4058, 'torpTerrace'], [-2192, 4084, 'torpTerrace'], [-2190, 4111, 'torpTerrace'], [-2189, 4137, 'torpTerrace'], [-2188, 4158, 'torpTerrace'],
   [-2419, 3929, 'bankRed'], [-2447, 3970, 'bankYellow'], [-2470, 4014, 'bankRed'], [-2489, 4059, 'bankYellow'], [-2506, 4105, 'bankRed'],
+  [-1792, 3722, 'marklandsHut'],
   [-1843, 3810, 'marklandsLow'], [-2186, 3507, 'torpHall'], [-2138, 3521, 'torpGarageBlue'], [-2369, 3582, 'torpGarageGreen'],
   [-3138, 3717, 'pennygangen'], [-3058, 3732, 'pennygangen'], [-2977, 3746, 'pennygangen'], [-2897, 3760, 'pennygangen'],
   // The long bent block, in the parts that pipeline/split_blocks.py cuts it into.

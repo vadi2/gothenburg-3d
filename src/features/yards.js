@@ -180,9 +180,11 @@ export default {
         ctx.gardenThings = gardens; // gardens.js
         ctx.planters = planters; // planters.js draws their rims; the soft shade of sky-contact.js would lie across their fronts
         ctx.posts.push({ kind: 'planter', items: planters, shade: [], parts: ({ len, wide }) => [-1, 1].map((o) => [(o * (wide - 0.5)) / 2, 0.25 - len / 2, (o * (wide - 0.5)) / 2, len / 2 - 0.25, 0.25]) });
-        const walls = edges.filter((r) => r.kind === 'wall'), line = (r) => ({ len }) => { const a = Math.max(0, len / 2 - 0.1); return [[0, -a, 0, a, r]]; };
-        ctx.posts.push({ kind: 'fence', items: edges.filter((r) => r.kind !== 'wall'), parts: line(0.05) }, { kind: 'fence', items: walls, shade: [], parts: line(0.18) }); // no soft shade: see the planters
+        const solid = (r) => r.kind === 'wall' || r.kind === 'blocks', walls = edges.filter(solid), line = (r) => ({ len }) => { const a = Math.max(0, len / 2 - 0.1); return [[0, -a, 0, a, r]]; };
+        ctx.posts.push({ kind: 'fence', items: edges.filter((r) => !solid(r)), parts: line(0.05) }, { kind: 'fence', items: walls, shade: [], parts: line(0.18) }); // no soft shade: see the planters
+        ctx.posts.push({ kind: 'fence', items: step.value.steps.filter((r) => r.high > 0.2), shade: [], parts: ({ len, wide }) => { const r = Math.min(len, wide) / 2, a = Math.max(0, wide / 2 - r), b = Math.max(0, len / 2 - r); return [[-a, -b, a, b, r]]; } }); // one piece of masonry with the walls beside them, which touch them
         ctx.stats.yards = { rows: rows.length, edges: edges.length, ...count };
+        edges.push(...step.value.steps); // ctx.plotEdges
       }
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const o of all()) o.visible = false; at.x = Infinity; return; }

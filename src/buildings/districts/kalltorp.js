@@ -4,8 +4,9 @@
 import { LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { inside, signedArea } from '../shapes.js';
 import { houseAt, settleHouses } from './settle.js';
+import { TOPS } from './kalltorp-tops.js';
 import * as MUNKEBACK from './kalltorp-roofs.js';
-import { CENTRE_ROOF, DECK, OFFICE_ROOF, STORE_ROOF } from './kalltorp-centre.js';
+import { CENTRE_ROOF, CORNER_ROOF, DECK, OFFICE_ROOF, SCHOOL_SHOP, STATION_LOW, STATION_ROOF, STORE_ROOF, SUNNY_ROOF, TERRACE_SUN, WHITE_TOP } from './kalltorp-centre.js';
 
 const SOUTH = [0, -1], WHITES = ['#e9e7df', '#e4e2da', '#ecebe4', '#e0ddd2'], YELLOWS = ['#dcc585', '#e0cc92'];
 const RENDER = 205, BRICK = 124; // of the shader's details: a ground floor of render or of brick
@@ -39,7 +40,7 @@ export const LOOKS = {
   kallShop: { style: LAMELLA, plain: 1, walls: ['#c3a871'], brick: 1, hall: 1 },
   kallTorpaBrick: flats(['#c9ad74', '#c4a66b'], { brick: 1, ...sunny('#e2e1db') }), kallTorpaCream: flats(['#e5dcc2', '#e3d8bd'], sunny('#e2e1db')), kallTorpaBrown: flats(['#e7e5dd'], sunny('#7d5040')),
   ...NEW_ROOFS, kallNewSand: planted(MOSS), kallNewDeck: planted('#a5a5a0', DECK), kallNewShed: { style: LAMELLA, walls: ['#6f6353'], blind: 1, gable: '#6f6353', roof: 'flat', felt: MOSS },
-  kallTerrace: { style: LAMELLA, plain: 1, walls: ['#e9e7e0'], roof: 'flat', cap: '#d9d7d0' }, kallLong: { style: LAMELLA, walls: ['#e6e4dc'], roof: 'flat', cap: '#e4e2db', ...sunny('#e2e0d9') },
+  kallTerrace: { style: LAMELLA, plain: 1, walls: ['#e9e7e0'], roof: 'flat', cap: '#d9d7d0', felt: '#8f989f' }, kallLong: { style: LAMELLA, walls: ['#e6e4dc'], roof: 'flat', cap: '#e4e2db', ...sunny('#e2e0d9') },
   kallCareBrick: flats(['#93533f'], { plain: 1, brick: 1 }), kallCarePlaster: flats(['#ddd3c0']),
   kallCentre: flats(['#d8cdb6', '#d3c5ab'], sunny('#dddbd4')), kallCentreShops: { ...hall('#d8cdb6'), cap: '#e4e2da', felt: '#66594f', works: CENTRE_ROOF },
   kallCentreHut: { style: LAMELLA, plain: 1, walls: ['#d8cdb6'], roof: 'hipped', tiles: 1, fresh: 1 },
@@ -48,8 +49,19 @@ export const LOOKS = {
   kallOffices: { style: MODERN, walls: ['#e3e1da'], roof: 'flat', cap: '#e9e8e4', felt: '#606c74', works: OFFICE_ROOF },
   kallTorpaYellow: flats(YELLOWS), kallTorpaYellowSouth: flats(YELLOWS, sunny('#e2e1db')), kallTorpaYellowBrown: flats(['#dcc585'], sunny('#7d5040')), kallPeachFlats: flats(['#d9a67c', '#d5a077'], sunny('#e2e1db')),
   kallCopper: { style: LAMELLA, walls: ['#b0725a'], brick: 1, roof: 'flat', cap: '#a9c2b4', felt: '#8fb0a1', ...sunny('#dddbd4') }, kallGym: hall('#d8cfb8'),
-  kallSheet: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled' },
+  kallPaleSheet: { ...flats(WHITES), sheet: '#bcc6cb' }, // two new houses west of the fire station
+  // Flats by Torpaskolan under sheet: dark, white and pale (photo of 2025).
+  kallSheet: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled', sheet: '#6f7c86' }, kallSheetWhite: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled', sheet: '#d3d7d8' },
+  kallSheetPale: { style: LAMELLA, plain: 1, walls: ['#ecebe6'], roof: 'gabled', sheet: '#a8b1ae' },
   kallBox: hall('#dcdcd8'),
+  // Flat roofs one by one, their colours off the photo of 2025; the walls are guesses unless the row says otherwise.
+  kallCorner: { ...hall('#dcdcd8'), cap: '#e9e8e4', felt: '#6d6968', works: CORNER_ROOF }, kallWhiteTop: { ...hall('#dcdcd8'), cap: '#eeede9', felt: '#d5d9d6', works: WHITE_TOP }, kallGreyTop: { ...hall('#c9c8c3'), cap: '#e9e8e4', felt: '#6f7078' },
+  kallStation: { ...hall('#dcdcd8'), cap: '#d9dad5', felt: '#545a61', works: STATION_ROOF }, kallStationLow: { ...hall('#dcdcd8'), cap: '#d9dad5', felt: '#545a61', works: STATION_LOW },
+  kallSunny: { style: LAMELLA, walls: ['#d7d5cd'], plain: 1, roof: 'flat', cap: '#eeede9', felt: '#e6e8e6', works: SUNNY_ROOF }, kallSedumWing: { style: LAMELLA, walls: ['#d7d5cd'], plain: 1, roof: 'flat', cap: '#dcdcd6', felt: MOSS, noPlant: 1 },
+  kallTerraceSun: { style: LAMELLA, plain: 1, walls: ['#e9e7e0'], roof: 'flat', cap: '#d9d7d0', felt: '#8f989f', works: TERRACE_SUN },
+  kallSchoolHall: { ...hall('#d8cfb8'), cap: '#c9c9c4', felt: '#545a5b', works: SCHOOL_SHOP }, kallSchoolDark: { style: LAMELLA, walls: ['#a4583f'], brick: 1, plain: 1, roof: 'flat', cap: '#d9dad5', felt: '#5f686e' },
+  // Porches, verandas and rooms built on to a house, from the city's base map (pipeline/kalltorp-sheds.json).
+  kallAnnexe: { style: LAMELLA, plain: 1, walls: WHITES, roof: 'flat' },
 };
 
 // Middle of each house on the map (x east, z south, metres) and its look.
@@ -79,7 +91,7 @@ const HOUSES = [
   [3689, -543, 'kallFlatsSouth'], [3650, -543, 'kallFlatsSouth'], [3529, -448, 'kallFlatsSouth'], [3489, -450, 'kallFlatsSouth'], [3566, -448, 'kallFlatsSouth'],
   [3644, -447, 'kallFlatsSouth'],
   // Two floors west of Munkebäcksgatan, about 1950.
-  [3209, -1808, 'kallFlatsCream'], [3161, -1835, 'kallFlatsCream'], [3357, -1626, 'kallFlatsCream'], [3390, -1696, 'kallFlatsCream'], [3143, -1804, 'kallFlatsYellow'],
+  [3209, -1808, 'kallFlatsCream'], [3170, -1831, 'kallFlatsCream'], [3150, -1843, 'kallFlatsCream'], [3357, -1626, 'kallFlatsCream'], [3390, -1696, 'kallFlatsCream'], [3143, -1804, 'kallFlatsYellow'],
   [3190, -1777, 'kallFlatsYellow'], [3236, -1744, 'kallFlatsYellow'], [3301, -1731, 'kallFlatsYellow'],
   // Slabs of three floors in the south: white or cream plaster, yellow brick, and the shop between them.
   [3483, -22, 'kallSlabCream'], [3499, 91, 'kallSlabCream'], [3601, 85, 'kallSlabCream'], [3652, 84, 'kallSlabCream'], [3567, 49, 'kallSlabCream'], [3494, -197, 'kallSlabYellow'],
@@ -88,6 +100,7 @@ const HOUSES = [
   [3415, -1584, 'kallTorpaCream'], [3390, -1543, 'kallTorpaCream'], [3431, -1530, 'kallTorpaCream'],
   [3682, -1794, 'kallTorpaBrick'], [3616, -1741, 'kallTorpaBrick'], [3490, -1684, 'kallTorpaBrick'], [3594, -1638, 'kallTorpaBrick'], [3656, -1610, 'kallTorpaBrick'],
   [3770, -1831, 'kallTorpaBrick'], [3775, -1587, 'kallTorpaBrick'], [3728, -1566, 'kallTorpaBrick'], [3631, -1546, 'kallTorpaBrick'], [3673, -1561, 'kallTorpaBrick'], [3667, -1495, 'kallTorpaBrick'],
+  [3513, -1658, 'kallSlab', 0, 0, '#b98058'], // tiles under the solar panels
   [3602, -1707, 'kallTorpaCream'], [3638, -1772, 'kallTorpaCream'], [3737, -1635, 'kallTorpaCream'], [3754, -1675, 'kallTorpaCream'], [3710, -1678, 'kallTorpaCream'],
   [3748, -1752, 'kallTorpaCream'], [3707, -1495, 'kallTorpaCream'], [3693, -1356, 'kallTorpaCream'], [3652, -1369, 'kallTorpaCream'], [3610, -1398, 'kallTorpaCream'],
   [3670, -1457, 'kallTorpaCream'], [3727, -1812, 'kallTorpaBrown'],
@@ -96,17 +109,17 @@ const HOUSES = [
   [3524, -1590, 'kall_ROW_SECOND'], [3552, -1601, 'kall_EAST_HOUSE'], [3530, -1564, 'kall_GARDEN_NORTH'], [3537, -1530, 'kall_GARDEN_MIDDLE'], [3567, -1550, 'kall_GARDEN_EAST'],
   [3543, -1504, 'kall_GARDEN_SOUTH'], [3535, -1468, 'kall_GARDEN_LAST'], [3575, -1484, 'kall_GARDEN_LONG'], [3542, -1420, 'kall_NURSERY_ROOF'],
   [3486, -1567, 'kallNewSand'], [3493, -1514, 'kallNewSand'], [3516, -1424, 'kallNewDeck'],
-  [3557, -1587, 'kallNewShed'], [3573, -1520, 'kallNewShed'], [3517, -1546, 'kallNewShed'], [3512, -1542, 'kallNewShed'], [3503, -1543, 'kallNewShed'], [3500, -1558, 'kallNewShed'],
+  [3557, -1587, 'kallNewShed'], [3573, -1520, 'kallNewShed'], [3517, -1546, 'kallNewShed'], [3503, -1543, 'kallNewShed'], [3500, -1558, 'kallNewShed'],
   [3496, -1589, 'kallNewShed'], [3513, -1465, 'kallNewShed'],
   // Terraces by the fire station and the long house of flats beside them: pale, flat roofs.
-  [3711, -1220, 'kallTerrace'], [3704, -1220, 'kallTerrace'], [3717, -1220, 'kallTerrace'], [3724, -1220, 'kallTerrace'], [3635, -1225, 'kallLong'], [3685, -1221, 'kallTerrace'],
+  [3711, -1220, 'kallTerrace'], [3704, -1220, 'kallTerrace'], [3717, -1220, 'kallTerrace'], [3724, -1220, 'kallTerraceSun'], [3635, -1225, 'kallLong'], [3685, -1221, 'kallTerrace'],
   [3698, -1220, 'kallTerrace'], [3691, -1221, 'kallTerrace'],
   // The care home of 1954. Härlanda church beside it is modelled by hand: src/features/landmarks/harlanda-terminal.js.
   [3425, -1407, 'kallCareBrick'], [3420, -1412, 'kallCarePlaster'],
   // The centre at Munkebäckstorget.
   [3518, -1358, 'kallCentre'], [3550, -1321, 'kallCentre'], [3527, -1284, 'kallCentre'], [3526, -1278, 'kallCentre'], [3515, -1262, 'kallCentreHut', 0, 0, '#b4958a'], [3536, -1311, 'kallCentreShops'],
   // Supermarket, shops in boxes of sheet, petrol station.
-  [3353, -1809, 'kallBox'], [3367, -1800, 'kallOffices'], [3305, -1798, 'kallStore'], [3570, -1249, 'kallBox'], [3616, -1846, 'kallBox'], [3482, -1804, 'kallBox'], [3484, -1796, 'kallBox'], [3725, -1904, 'kallBox'],
+  [3353, -1809, 'kallBox'], [3367, -1800, 'kallOffices'], [3305, -1798, 'kallStore'], [3570, -1249, 'kallBox'], [3616, -1846, 'kallCorner'], [3552, -1799, 'kallWhiteTop'], [3528, -1790, 'kallGreyTop'], [3482, -1804, 'kallStation'], [3484, -1796, 'kallStationLow'], [3725, -1904, 'kallBox'],
   // The rows of 1936 to 1938 beyond the edge of the map, cut by pipeline/blocks/bjorcksgatan_east.py: rendered below, boards above, white, cream or pale lemon as far as their long east walls show in 2025.
   [3815, -1048, 'kallRowWhite'], [3828, -1068, 'kallRowWhite'], [3841, -1088, 'kallRowWhite'], [3811, -988, 'kallRowWhite'], [3837, -1029, 'kallRowWhite'],
   [3877, -1090, 'kallRowWhite'], [3846, -987, 'kallRowWhite'], [3859, -1007, 'kallRowWhite'], [3885, -1047, 'kallRowWhite'], [3910, -1087, 'kallRowWhite'],
@@ -117,9 +130,9 @@ const HOUSES = [
   [3824, -1009, 'kallRowCream'], [3864, -1070, 'kallRowCream'], [3872, -1027, 'kallRowCream'], [3897, -1067, 'kallRowCream'], [3914, -1037, 'kallRowCream'],
   [3935, -1071, 'kallRowCream'], [3942, -1024, 'kallRowCream'], [3969, -1065, 'kallRowCream'], [3895, -1099, 'kallRowCream'],
   [3851, -1050, 'kallRowLemon'],
-  // The school south of them, the old hospital on its hill; the school's tall block and gym and a low shop, all with flat roofs.
+  // The school south of them, a house of the old hospital on its hill; the school's tall block and gym and a low shop, all with flat roofs.
   [3871, -882, 'kallCarePlaster'], [3884, -909, 'kallCarePlaster'], [3906, -960, 'kallCarePlaster'], [3930, -991, 'kallCarePlaster'], [3950, -934, 'kallCarePlaster'], [3968, -960, 'kallCarePlaster'],
-  [4025, -715, 'kallCarePlaster'], [3948, -615, 'kallCarePlaster'],
+  [3948, -615, 'kallCarePlaster'],
   [3907, -582, 'kallCarePlaster'],
   [3880, -927, 'kallGym'], [3945, -969, 'kallGym'], [3965, -1095, 'kallGym'],
   // More of Västra Torpa: walls and balconies by the photo of 2017.
@@ -127,17 +140,19 @@ const HOUSES = [
   [3851, -1865, 'kallTorpaYellowBrown'],
   [3885, -1828, 'kallTorpaYellow'], [3841, -1758, 'kallTorpaYellow'], [3907, -1768, 'kallTorpaYellow'],
   [3867, -1699, 'kallTorpaYellowSouth'], [3825, -1643, 'kallTorpaYellowSouth'],
-  [3803, -1789, 'kallFlatsCream'], [3809, -1709, 'kallFlatsCream'], [3882, -1500, 'kallFlatsCream'], [3790, -1366, 'kallFlatsCream'],
+  [3803, -1789, 'kallFlatsCream'], [3809, -1709, 'kallFlatsCream'], [3882, -1500, 'kallFlatsCream'], [3778, -1350, 'kallFlatsCream'], [3791, -1366, 'kallFlatsCream'], [3804, -1382, 'kallFlatsCream'],
   [3850, -1671, 'kallFlatsSouth'], [3799, -1615, 'kallFlatsSouth'],
   [3792, -1757, 'kallFlats'], [3926, -1573, 'kallFlats'], [3929, -1529, 'kallFlats'], [3885, -1390, 'kallFlats'],
   [3927, -1479, 'kallPeachFlats'], [3946, -1438, 'kallPeachFlats'],
   // An angle of flats in white render, four floors.
-  [3761, -1484, 'kallFlats'], [3768, -1457, 'kallFlats'], [3780, -1476, 'kallFlats'],
-  [3842, -1417, 'kallTorpaCream'], [3813, -1445, 'kallTorpaCream'],
+  [3757, -1487, 'kallFlats'], [3768, -1481, 'kallFlats'], [3768, -1457, 'kallFlats'], [3780, -1476, 'kallFlats'],
+  [3842, -1417, 'kallTorpaCream'], [3796, -1421, 'kallTorpaCream'], [3808, -1437, 'kallTorpaCream'], [3819, -1452, 'kallTorpaCream'], [3830, -1468, 'kallTorpaCream'],
   // Two blocks under copper by the stream; four new houses in the south, and two wings of flats with a low part between them.
-  [3843, -1536, 'kallCopper'], [3799, -1534, 'kallCopper'],
-  [3818, -525, 'kallSheet'], [3793, -517, 'kallSheet'], [3833, -500, 'kallSheet'], [3808, -486, 'kallSheet'],
-  [3772, -451, 'kallSheet'], [3784, -466, 'kallSheet'], [3763, -458, 'kallLong'],
+  [3843, -1536, 'kallCopper'], [3812, -1543, 'kallCopper'], [3788, -1519, 'kallCopper'], [3799, -1530, 'kallCopper'],
+  [3720, -1322, 'kallPaleSheet'], [3750, -1311, 'kallPaleSheet'],
+  [3818, -525, 'kallSheet'], [3793, -517, 'kallSheetWhite'], [3833, -500, 'kallSheetWhite'], [3808, -486, 'kallSheet'],
+  [3868, -549, 'kallSunny'], [3845, -531, 'kallSedumWing'], [3837, -851, 'kallSchoolHall'], [3891, -425, 'kallSchoolDark'], [3895, -436, 'kallSchoolDark'], [3887, -414, 'kallSchoolDark'],
+  [3772, -451, 'kallSheetPale'], [3784, -466, 'kallSheet'], [3763, -458, 'kallLong'],
 ];
 
 // Metres east and north: from Härlanda church to 300 m beyond the edge of the map, Torpavallsgatan and Kålltorp's last slabs.
@@ -156,19 +171,32 @@ const PANES = [
   [3589, -1140, 'WS'], [3587, -1073, 'WS'], [3604, -1066, 'S'], [3551, -1072, 'ES'], [3587, -1028, 'W'], [3586, -1004, 'S'],
   [3603, -996, 'S'], [3622, -1002, 'S'], [3661, -1138, 'WS'], [3694, -1161, 'S'], [3737, -1160, 'WS'], [3763, -1159, 'S'],
   [3768, -1135, 'E'], [3768, -1067, 'ES'], [3731, -1024, 'WN'], [3767, -997, 'ES'], [3768, -1023, 'EN'], [3748, -990, 'S'],
-  [3677, -1032, 'N'], [3658, -1001, 'W'], [3552, -1096, 'N'], [3550, -1321, 'EW'], [3518, -1358, 'WN'],
+  [3677, -1032, 'N'], [3658, -1001, 'W'], [3552, -1096, 'N'],
 ];
 
 /** The houses above, then white walls for every other home here whose colour the map does not know: that is what nearly all of them have. Returns how many were given a look. */
+// Nearly square villas whose ridge runs across the longer side: in the photo of 2025 the slope away from the sun is the darker one.
+const TURNED = [
+  [3732, -470], [3721, -509], [3725, -489], [3729, -950], [3788, -947], [3770, -828], [3742, -753], [3616, -774], [3717, -841], [3797, -844], [3664, -776], [3454, -550], [3767, -809],
+  [3765, -791], [3774, -864], [3749, -897], [3584, -773], [3504, -598], [3578, -550], [3793, -826], [3592, -549], [3610, -902], [3772, -846], [3790, -790], [3687, -625], [3542, -647], [3792, -808], [3553, -882],
+];
+// Flats round a corner: a ridge along each wing.
+const CORNERS = [[3513, -822], [3449, -669], [3519, -854], [3694, -948], [3679, -815], [3488, -859], [3551, -856]];
+
 export function settle(buildings, chance) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
+    const here = inside(QUARTER, b.r[0][0] / 10, b.r[0][1] / 10);
+    if (here && (b.tops = houseAt(TOPS, b.r[0])?.[2])) b.panes = ''; // what the photo shows; roof windows then only from there and from PANES
+    if (here && houseAt(TURNED, b.r[0])) b.rx = 1;
+    if (here && houseAt(CORNERS, b.r[0])) b.gables = 'W';
+    if (here && b.c === 'annexe') { b.look = 'kallAnnexe'; n++; continue; }
     const inCourt = b.look?.startsWith('kallHof');
     if (inCourt || b.look === 'kallCentre') b.panes = houseAt(PANES, b.r[0])?.[2] ?? ''; // '': none, not left to chance
     if (inCourt) { delete b.rs; b.ro = 'pitched'; } // 'hipped' was said of the whole block, not of each house in it
     if (b.look || b.fc || b.mh || !HOMES.has(b.c) || b.h < 38) continue;
-    const [x, y] = b.r[0], area = Math.abs(signedArea(b.r[0])) / 100;
-    if (area < 55 || !inside(QUARTER, x / 10, y / 10)) continue;
+    const area = Math.abs(signedArea(b.r[0])) / 100;
+    if (area < 55 || !here) continue;
     b.look = otherLook(b, area, chance);
     n++;
   }

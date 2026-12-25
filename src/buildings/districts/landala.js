@@ -2,13 +2,21 @@
 // and broken gable roofs with dormers, on a hill of pines. From docs/reference/chalmers-and-guldheden.md.
 import { inside } from '../shapes.js';
 import { settleHouses } from './settle.js';
-import { WOOD } from '../styles.js';
+import { LAMELLA, WOOD } from '../styles.js';
 
-const BROWNS = ['#66503f', '#5e4a3d', '#6b5444', '#625045'], TILES = ['#c0714c', '#b86845', '#a9604a'];
-const own = { style: WOOD, walls: BROWNS, brick: 1, pitch: 1.05, dormers: 1 };
+const BROWNS = ['#66503f', '#5e4a3d', '#6b5444', '#625045'], SHED_TILES = ['#c0714c', '#b86845', '#a9604a'];
+const TILES = '#d0a080'; // most roofs here in the aerial photo of 2025, for those that lie in the shade of trees in it
+const own = { style: WOOD, walls: BROWNS, brick: 1, pitch: 1.05, dormers: 1, clay: [0.76, 0.85] };
+const inShade = (hex) => parseInt(hex.slice(1, 3), 16) < 0x70;
+
+// The blocks of flats round green yards by the pond: three floors of smooth pale render on a foot of stone, low tiled roofs.
+const flats = (wall) => ({ style: LAMELLA, walls: [wall], tiles: 1, roof: 'hipped', pitch: 0.5, foot: [0.9, '#8b8782'] });
 
 export const LOOKS = {
+  pondWhite: flats('#dedbd0'), pondCream: flats('#d9d1bb'),
   egnahem: { ...own, roof: 'gabled' },
+  // The two long rows of 1921: two floors, hipped, four small dormers with round tops to a side, red boards at the corners.
+  egnahemRow: { ...own, roof: 'hipped', pitch: 0.8, dormers: 4, arch: 0.35, corners: '#8a3a2a' },
   // The scouts' lodge of 1979 below the hill, now a preschool.
   scoutLodge: { style: WOOD, walls: ['#66564a'], brick: 1, roof: 'gabled', pitch: 0.58 },
 };
@@ -25,18 +33,19 @@ function shared(p, q) {
   return n;
 }
 
+const FLATS = [[538, 2506, 'scoutLodge'], [434, 2326, 'egnahemRow', 0, 0, '#c58a6a'], [492, 2333, 'egnahemRow', 0, 0, '#8f8560'], [239, 2017, 'pondCream'], [257, 2092, 'pondWhite'], [322, 2042, 'pondCream', 0, 0, '#b88870'], [358, 2128, 'pondWhite']];
+
 /** Sets look, height and tiles of the houses on the hill, and the colours of their sheds. Returns how many houses were found. */
 export function settle(buildings, chance) {
   const homes = [];
-  settleHouses(buildings, [[538, 2506, 'scoutLodge']], LOOKS);
+  settleHouses(buildings, FLATS, LOOKS);
   for (const b of buildings) {
     if (b.mh || b.look || !inside(HILL, b.r[0][0] / 10, b.r[0][1] / 10)) continue;
-    const tile = TILES[Math.floor(chance(b) * TILES.length)];
-    if (SHEDS.has(b.c)) { b.fc = '#5d4336'; b.rc = tile; continue; }
+    if (SHEDS.has(b.c)) { b.fc = '#5d4336'; b.rc = SHED_TILES[Math.floor(chance(b) * SHED_TILES.length)]; continue; }
     if (!HOMES.has(b.c)) continue;
-    b.look = 'egnahem'; b.rc = tile;
-    b.h = b.h < 60 ? 48 : 90; // one floor and an attic; Skjutbanegatan's houses for four families stand higher on their stone
-    if (b.h < 60) b.g = 1; // up to the eaves, not to the ridge
+    b.look = 'egnahem';
+    if (!b.rc || inShade(b.rc)) b.rc = TILES; // the others keep the colour that was read off the photo
+    if (!b.e) { b.h = 48; b.g = 1; } // one floor and an attic. Up to the eaves, not to the ridge
     homes.push(b);
   }
   // The two halves of a double house lie under one ridge and the same tiles.
@@ -44,6 +53,10 @@ export function settle(buildings, chance) {
     const [ax, ay] = middle(a.r[0]), [bx, by] = middle(b.r[0]), L = Math.hypot(bx - ax, by - ay) || 1;
     a.way ??= [(bx - ax) / L, (by - ay) / L];
     b.rc = a.rc;
+    if (Math.abs(a.h - b.h) < 8) {
+      const h = Math.round((a.h + b.h) / 2);
+      for (const half of [a, b]) { half.h = h; if (half.e) half.e = h; } // `e` as well: it still counts as measured
+    }
   }
   return homes.length;
 }

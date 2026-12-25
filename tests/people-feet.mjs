@@ -118,7 +118,7 @@ try {
       ctx.scene.updateMatrixWorld(true);
       // Not the light from shop windows, which lies over the street and is hidden by day.
       // A house seen from afar (far-models.js) has its corners on the graphics card only.
-      ctx.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry.attributes.position?.array && !o.material.transparent && !/people|water|building|sky|^rider/.test(o.name)) ground.push(o); }); // nor the player, who may stand in the way
+      ctx.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry.attributes.position?.array && (!o.material.transparent || o.name === 'shops-standing') && !/people|water|building|sky|^rider/.test(o.name)) ground.push(o); }); // nor the player, who may stand in the way
       ray.far = 1.5;
       // A ray looks at every triangle of a mesh, and streets and lawns are meshes of the whole city. So those are cut up here into the
       // triangles over each 4 m square nearby. What has moved or changed since is asked as a whole.
@@ -257,6 +257,7 @@ try {
       land(v.x + Math.cos(v.heading) * 7, v.z - Math.sin(v.heading) * 7); // near enough for everybody to be photographed, once the camera is there
       for (let k = 0; k < 6; k++) ctx._update(1 / 30);
       const sin = Math.sin(v.heading), cos = Math.cos(v.heading), at = v.type.length / 2 + 4;
+      ctx.crowd.remove(ctx.crowd.groups.find((o) => !o.table && !o.bench && Math.hypot(o.x - v.x, o.z - v.z) > 60)); // the city may be full
       const g = ctx.crowd.add({ mode: 'stand', members: [{ ...like, scan: undefined, pram: undefined, luggage: undefined, side: 0, back: 0 }], x: v.x + sin * at, z: v.z + cos * at, h: 0 });
       let photographed = false, seen = false;
       for (let k = 0; k < 12; k++) { ctx._update(1 / 30); if (k > 3) { photographed ||= g.members[0].scan?.row >= 0; seen ||= v.onFoot < Infinity; } }

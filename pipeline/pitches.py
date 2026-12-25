@@ -20,10 +20,12 @@ SPORTS = {"soccer": "football", "football": "football", "basketball": "basketbal
 SURFACES = {"artificial_turf": "turf", "grass": "grass", "asphalt": "asphalt", "concrete": "concrete", "paved": "asphalt", "sand": "sand",
             "gravel": "gravel", "fine_gravel": "gravel", "pebblestone": "gravel", "clay": "clay", "tartan": "tartan", "rubber": "tartan"}
 
-# Football pitches whose surface the map does not give, seen on the city's aerial photos (Ortofoto 2025; 2021 for the two at 1905, 4056 and 1976, 4068).
+# Pitches whose surface the map does not give, or gives wrong, seen on the city's aerial photos (Ortofoto 2025; 2021 for the two at 1905, 4056 and 1976, 4068).
 # x east and z south of the middle, m. The rest of those above 600 m2 are lawns, but for (3715, 1183), which lies under a cover.
 SEEN = {(-3367, 456): "turf", (1905, 4056): "turf", (3085, -1083): "turf", (3660, 2944): "turf", (101, 2225): "turf", (1976, 4068): "turf", (3742, 1253): "turf",
-        (2832, 2665): "turf", (3746, 3007): "turf", (2474, -1546): "gravel", (-3628, -1078): "gravel", (-3043, -2494): "gravel", (3684, -1069): "asphalt"}
+        (2832, 2665): "turf", (3746, 3007): "turf", (2474, -1546): "gravel", (-3628, -1078): "gravel", (-3043, -2494): "gravel", (3684, -1069): "asphalt",
+        (767, 749): "ballcourt",  # and a ball court on Heden
+        (-1714, 1916): "clay"}  # Majvallen's tennis court is brick-red; the map says gravel
 GONE = [(2620, 107),  # a school stands there now
         (-1672, 3263)]  # not a pit but the red ground by the pole vault
 MOVED = {(-1619, 3277): (-1615.2, 3274.3, 50.3, 31)}  # Slottsskogsvallen's grass, a few metres off in the map: middle, half length and half width in m
@@ -51,7 +53,7 @@ def main(raw, out):
             if place in GONE:
                 continue
             x, z, half, side = MOVED.get(place, (box.centroid.x, -box.centroid.y, long / 2, short / 2))
-            item = [round(x * 10), round(-z * 10), round(half * 10), round(side * 10), round(angle, 2), sport, surface or SEEN.get(place, "")]
+            item = [round(x * 10), round(-z * 10), round(half * 10), round(side * 10), round(angle, 2), sport, SEEN.get(place, surface)]
             if p.area < 0.93 * box.area:
                 item.append(dm(p.exterior.coords[:-1]))
             found.append(item)

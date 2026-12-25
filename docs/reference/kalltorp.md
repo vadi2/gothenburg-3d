@@ -72,7 +72,7 @@ Real houses since December 2026 up to just west of Stabbegatan: 570, about 610 s
 - **Fire station on Torpagatan** (3764,-1243): two wings under orange tiles, eaves near 7.8 m, a low hall with nine red skylights in a row, white roofs on the low parts at both sides. The yellow brick is a guess.
 - **Works by the tram depot** (3905,-1628): sheds of red sheet at several heights, dark roofs with coolers in the east.
 - **Branching building** (4045,-1614): the southern end two floors lower, six fields of solar panels.
-- **Curved row** (4170,-1038): five homes, each under a gable of its own, eaves level. **Row with brick at its southern end** (4111,-956): three houses, each with two gables across, the southern one about 2.5 m higher.
+- **Curved school** (4170,-1038, see vastra-torpa.md): five parts, each under a gable of its own, eaves level. **Row with brick at its southern end** (4111,-956): three houses, each with two gables across, the southern one about 2.5 m higher.
 - **Houses under pale sheet** (4097,-850): two of two halves, eaves 1 to 2.5 m apart, with box dormers, and a narrow one across the street; **three slope houses** (3975,-835) with solar panels and striped fronts. The terrace between two of them is no house.
 - **School** (3867,-431), the **long house behind it** with solar panels and a planted strip, **two halls** (4256,-878).
 - **Linked villas** (4430,-773; 4449,-782): 11 gabled houses with low links and garages between them, eaves 3 to 5.4 m. **Home for the old** (4622,-798): three wings with hipped roofs, two bridges.
@@ -88,6 +88,7 @@ Mostly beyond the ground of the game, which ends at x 4784, so these 525 houses 
 - **Robertshöjd**: two half rings of red brick under low dark sheet, eaves 10.9 and 12.2 m, pale balconies towards the yard, rough render below; point houses with a white box on the roof; five slabs under hipped sheet farther north.
 - **Spåntorget**: one block round its yard, 11.1 m, black sheet, pale balconies in the yard. Two more long houses of the same kind south-east of it.
 - **Östra sjukhuset**: cut along the roof outlines of the base map into parts with eaves of their own. The high house is 38 m to its eaves. An old wing at (4945,-1502) was gone in 2025 and is left out.
+- **Car parks and yards** (`src/yards/far-yards-plan.js`, built by `src/features/far-yards.js`): the asphalt of 24 yards, a ball court, the ground of a playground and 59 rows with 716 bays, traced by hand on the photo of 2025: Robertshöjd, Stabbegatan's ring, the hospital, Härlanda tjärn. Angles and lengths of the rows are the photo's, good to about a metre; the bays in a row were counted where their lines show and else divided evenly. How full each row is was read off the photo by eye, which cars stand there is chance. Not there yet: cars on the roof of the hospital's parking deck (5189,-1399), kerbs, lamps and signs.
 - **North of Björkekärr**: a school with a curved nursery under tiles, a hotel round a yard, four more render rows.
 - **Guesses**: walls where the photo shows none, among them those of the hospital's low parts; the heights of 121 houses: 78 east of the line below, where the base map has no roofs either, the others sheds or newer than it, as at (5080,-1572), one floor high in the photo and 20 m here; the curve of the shops' roof is left out. East of a line from (5460,-1910) to (5800,-1105) the photo ends: roofs there have made-up colours.
 
@@ -97,11 +98,32 @@ Mostly beyond the ground of the game, which ends at x 4784, so these 525 houses 
 ## The ground
 61% of the ground is green in the photo of 2025. The game had paved most of it round the blocks and much of it between the villas, 10 ha in all, because `build_terrain.py` paves wherever houses stand close. With grass there, the game's own hedges, fences and beds came as well: they are only set where the ground is not paved. Which plot has a hedge and which a fence is a guess; OpenStreetMap knows 101 hedges and 18 fences here that are not used yet.
 
+**Yards of asphalt** (`pipeline/asphalt_yards.py`, "Kålltorp (T68)"): 30 yards, car parks and drives, traced by eye on the photo of 2025, to about a metre. Those too small for the grid of the ground, three garage drives, are left out.
+
 **Roof windows** (`PANES` in `districts/kalltorp.js`): which slopes of the courtyard blocks and of Munkebäckstorget have a row of them was read off the photo of 2025; how many there are and
 where in the row is a guess. North slopes lie in shadow, so some may be missed.
 
+## Sheds, garages and annexes
+147 small roofs of the city's base map stood in no house of the game: 33 garages and rows of them, 66 sheds, shelters and a carport, 48 rooms and verandas built on to a house. They are in `pipeline/kalltorp-sheds.json`; `python3 -I pipeline/krokslatt_sheds.py public/data kalltorp-sheds.json` puts them into the city.
+- **Measured**: outlines and heights (base map), the colours of 123 roofs (photo of 2025; the other 24 lie in shadow). What is garage, outbuilding or part of the house is the base map's own code. Each was looked at in the photo.
+- **Guesses**: walls, doors and windows, white on every annexe; glass verandas are drawn as walls with windows.
+- **Changed**: 20 annexes stood up to 2.2 m from a wall that is not quite where the map has it, and now reach it; five garages begin where their driveway ends.
+- **Left out**: six that would stand in a street, a footway or a driveway of the game: (3493,-1656), (3605,-630), (3166,-1788), (3634,-1236), (3709,-573), (3537,-571). Also terraces and landings under 1.7 m, dormers and stairwells that the map draws as roofs, pergolas. **Taken away**, no house in the photo: a pergola in Nya Munkebäck (3512,-1542), one by the slabs (3652,-391), the steps at (3600,-867).
+
+## What stands on the roofs
+Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of 461 houses, flats and villas, are in `src/buildings/districts/kalltorp-tops.js`; `src/buildings/slope-works.js` draws them. A house in that list gets no chimneys and no roof windows by chance any more. The flat roofs of the shops, the filling station, the school in the south (three heights) and the house on the rock beside it are in `kalltorp-centre.js`. Rows of roof windows on the courtyard blocks still come from `PANES`, see above. On 28 nearly square villas the ridge runs across the longer side (`TURNED` in `kalltorp.js`), and seven L-shaped blocks have a ridge along each wing (`CORNERS`): both measured by which slope is in the light in the photo.
+- **Read by eye** from the photo of 2025: which there are, where (to about half a metre, after taking off how far each roof leans in the photo), how wide and long, and their colour. What would have reached past the eaves, 12 terraces and a few dormers, moved up the slope by 1.2 m at most.
+- **Guesses**: how high they stand, how many windows a dormer has (one for each 1.45 m), the glass wall at the back of a terrace. North slopes lie in shadow, so some may be missed.
+
+## Houses cut into their parts
+`pipeline/blocks/kalltorp_levels.py`: 14 houses that the map draws as one block of one height, and one villa (3727,-639) drawn again where the survey has it.
+- **Up the slope in steps**: four homes at (3813,-1445), three at (3790,-1366), two at (3161,-1835) and (3761,-1484). Where one ends and the next begins is where the eaves jump on the city's base map. Each now has a floor of its own above its own ground.
+- **Two houses under copper** (3800,-1534), with the low part that joins them; **the fire station** (3817,-1230): two halls under dark felt and a low wing under tiles. Its yellow brick is the guess made for the part west of the yard.
+- **Villas with low annexes** (seven, x 3532 to 3886) and a garage with a room above its end (3508,-660): each part at its measured height.
+- **Measured**: outlines and eaves (base map); colours of the roofs of the annexes and of the station (photo of 2025). **Guesses**: walls, doors and windows of the annexes.
+
 ## Still missing
-- The red sheet dormers and cut-out terraces of the courtyard blocks, nearly all towards the yards.
+- What stands on the roofs of the new estate's neighbours by the tram line and of about 20 other houses.
 - Heights and floors: they wait for the count of floors of the whole city.
-- The front gardens with low walls along Björcksgatan, sheds in its yards, the porches of the villas.
+- The front gardens with low walls along Björcksgatan.
 - The glass on the balconies of Nya Munkebäck, the two paintings (T09).

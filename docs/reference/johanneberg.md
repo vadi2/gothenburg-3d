@@ -21,9 +21,98 @@ between. Shops at the street corners.
 | Lemansgatan 2 to 10 | 7 | no. 2 yellow-grey, the others off-white, a dark red edge to the roof |
 | Eklandagatan 59 | the map's | new: off-white over a base of dark slate, white curved balconies |
 
+**Measured.** How high the eaves are, in the base map (24 December; until then the table had seven floors as 22.2 m everywhere). The colour of every roof, off the city's aerial photo of 2025 (CC0). Tall houses lean by up to 10 m in that photo, to the south in some rows and to the north in
+others; the lean was read off each row and taken out. The roofs change from stairwell to stairwell: brick red, orange, copper green, pale and mid grey. Fribergsgatan and
+Meijerbergsgatan have tiles with a hip at each end of the row.
+
 **Assumed.** The colours of houses that no photo shows (Stuartsgatan, Palmstedtsgatan, Gibraltargatan 64 and 66, the far ends of some rows), and seven floors
 on Stuartsgatan and Palmstedtsgatan.
 
-**Still wrong in the game.** Balconies have square corners everywhere; the strips of glass at the stairs are missing. Eklandagatan 23 to 25 is pale render
-of 1934, nos. 33, 44 and 46 red-brown brick of six floors; Volrat Tham's three low slabs are dark enamelled sheet with white bands; Engdahlsgatan's
-rows are clad in sheet.
+**Still wrong in the game.** The strips of glass at the stairs are missing.
+**Assumed.** Rounded corners on Meijerbergsgatan's white houses, Gibraltargatan 54 and 68 and the three tall point houses are from the photos; the size of the corner, 0.6 m, is a guess.
+
+**From the aerial photo of 2025.** The slabs at 883,2263 and 918,2249 have a dormer 15 m wide under bright red sheet on the western slope; its height is a guess.
+
+# Nedre Johanneberg
+
+North of the church, 1924 to 1938. From the same book, photos ("Gibraltargatan 18", "22", "Göteborg, Gibraltargatan-1", "Eklandagatan 2") and the aerial photo.
+
+**Written.** Whole blocks of five to seven floors. Fronts of dark red-brown hand-made brick, foot and parts of the ground floor in granite, little ornament. Saddle roofs of red
+clay tiles, some with small dormers of red sheet. The two blocks at Terrassgatan are of 1924 to 1928, the three south of them of 1928 to 1937, and kvarteret Entitan
+(Lagerbringsgatan) of 1935 to 1938 is plainer. The slabs east of Viktor Rydbergsgatan belong to Övre Johanneberg: pale render. Those between Engdahlsgatan and
+Eklandagatan have saddle roofs; their end walls are white in the aerial photo.
+
+**Terrassgatan's block** (1924 to 1928) is one outline on the map. It is cut into eleven wings, each with a ridge of its own (`pipeline/blocks/johanneberg.py`). Roof edges in the base
+map: 59.0 m above the sea in the north-west, 62.4 m in the east, 65.3 m in the south-west. The walls reach up to them from the laser ground, evened out by up to 2 m so that the edges meet at the corners in the game.
+
+**Assumed.** Which house has iron balconies, the shade of brick and of render house by house.
+
+# Around Kårhuset and Kopparbunken
+
+From the aerial photo of 2025. **Seen.** Kårhuset (456,2042): moss on both sides of a long glazed strip, a paved terrace in the south-west, black sheet over the eastern part, a pale slab in the south with
+six rooflights in the felt before it. Kopparbunken (812,2195): the walls are green, but the roof is dark red-brown, six slopes that meet in a point, with a rib up the middle of each.
+**Measured,** roof edges of the city's survey, metres above the ground beside them: the main house and the assembly hall 12.2; the passages round the yard and the terrace 4.6 to 4.8; the house of 1952 has its eaves at 7.1 to the yard and 4.3 (north) or 6.5 (south) to the east; the southern hall falls in one slope from 10.7 at the yard to 4.0 at the terrace. The tall brick front with the glass balcony looks on the square with the white frame, from 445,1998 to 466,2032: the shadow of its glass roofs shows there. **Read off a shadow:** the ridge of 1952, about 12.5. **Assumed:** the windows on the backs, the glass of the southern hall, the brick of its walls.
+
+Behind Kårhuset the map has a house at 476,1998. It is an open white frame, 25 m by 7 m in five bays. **Read off its shadow:** 6 m high. **Assumed:** where its posts stand.
+The tall houses at 730,2740 have rows of solar panels, the two northern wings plants.
+
+# The old hospital, the water tower and the campus houses round them
+
+From the city museum's book, the aerial photo of 2025, the base map, "Gibraltargatan 3" on Wikimedia Commons, and pictures by the owners of the student housing and the architects of the
+living lab (reference only).
+
+| House | Seen or written | Assumed |
+|---|---|---|
+| 471,1550, the workhouse of 1888 (A C Peterson), later Vasa hospital | three long houses under green copper with hips, the yard between two of them under a glazed roof, a link to the third | pale render, the slope of the roofs |
+| 566,1722, student housing of 2004 | grey-green slabs, a white line under each floor, tall narrow windows. Five floors in the west, twelve in the tower | the middle wing: eight floors (2.8 m each in its measured height) |
+| 627,1709, Gibraltargatan 1 C | yellow-brown brick, a floor of copper set back on top | |
+| 649,1738, Gibraltargatan 3, the old electricity station | three floors of light grey render, small square windows in grey frames, a dark roof with hips | |
+| 760,1957, guest house of the university | black, windows in rows; the end towards Gibraltargatan is all glass in a net of white diagonals (without the net in the game) | |
+| 759,2249, living lab, 2016 | large white panels, windows here and there | |
+| 1033,1776, the water tower of 1924 (E Thorburn) | render over a round foot of rough grey stone; students' homes since 1995 | the tint, where the windows are |
+| 710,1973; 743,2051; 778,2127, lecture halls | yellow brick, a broad pale roof edge, dark felt | how the windows sit |
+| 476,1783, the laboratory of 2000 | roof of pale grey sheet in several slopes | grey sheet on the walls |
+| 677,2380, offices | terraces with moss, solar panels on top | the walls |
+| 624,2091 to 691,2248, the long row by Rännvägen | dark low roofs with a pale edge | brick |
+
+**Measured.** Roof edges: 52.1 m above the sea at the workhouse, 50.5 m on the glazed yard; 60.2, 68.4 and 79.0 m on the student housing's west wing, middle wing and tower:
+walls of 14.4, 22.8 and 32.5 m above the city's laser ground.
+
+**Corner houses.** In the aerial photo the ridge turns with the walls on every corner of the brick blocks, with a hip on the outside; so it does on the corner of Johannebergsskolan (1001,1842), the wing at 470,1856 and the
+C round a yard at 197,1327. They have `bend` in their look (the brick blocks through `CORNERS` in `johanneberg-north.js`): without it a house that fills most of its box got one saddle roof over the whole box, a gable towards the street, and at 197,1327 a bare wall over the yard.
+**Still wrong:** the wedge-shaped halves of the corners at 659,1575 and 583,1505 are flat, because their outlines are too pointed for a sloping roof.
+
+**Every height in Johanneberg, Landala and Landala Egnahem was compared again** with the roof edges of the base map and the laser ground at half a metre (428 houses). 382 were within 1.2 m.
+Put right: the student housing (2 to 5.5 m too low), Terrassgatan's block (1.7 m), Sångsvanen (1.4 to 2 m), the slab at 228,1802 (28.9 m, now 17.8 like its neighbours), the care home at 594,2527
+(12.6 m, now 9 under its tiles and 7.5 under sheet; the south-east wing at 634,2563 measures 11.3 and keeps its 12.6: the edge is 7 to 8 m over the ground at the entrance, a floor more shows downhill), and Fysik (533,1881), one outline of 9.8 m: its high wings round the yard have 16.9 m.
+**Chemistry and mathematics** (617,1803 and 621,1910) are cut the same way: chemistry's west wing 27.3 m and long house 18.2 m under red-brown felt, a white front 13.6 m high, low halls in the north and east;
+mathematics' east house 16.6 m under brown felt, the low house round two courts 10.2 m with a strip of pale sheet in the north. Physics has dark wings and a white roof in the east. **Guessed:** how many floors (seven, five, three; four, two), the walls of the white front.
+**Left as they are:** the round hotel tower, the car park at 716,2335 and the round roof at 1018,1753, whose outlines mix several levels.
+
+## The small houses between the others
+
+`src/buildings/districts/johanneberg-roofs.js`: the small houses in Johanneberg, Landala and Landala Egnahem that nobody had looked at. **Seen** in the aerial photo of 2025: the shape and
+colour of each roof, the pale yellow render of Idéläran (708,2218), the octagon under red sheet in the middle of the turning place at 345,2130, moss on the low houses at 505,1650;
+1126,2157; 185,1483 and 623,2704. **Assumed:** all other walls.
+At 872,2196, east of Kopparbunken, the map has a house where the photo shows gravel with parked trailers: `pipeline/ghosts.py` takes it away.
+Two houses the map lacks, from the base map and the photo (`pipeline/missing_houses.json`): 1224,1920, narrow, 12 m high on its low side and all solar panels on top; 551,2213, low, under black felt.
+
+**Ground and outbuildings, all three districts (24 December).** The game had paved nearly everything between the houses. In the aerial photo of 2025 more than half of the open ground is green (Landala Egnahem 67 %,
+Landala 54 %, Johanneberg 53 %), so `pipeline/garden_ground.py` makes lawn there, about 34 ha. It works in squares of 32 m: a small yard of asphalt between lawns can turn green.
+Twelve yards and squares that did are traced off the photo in `pipeline/asphalt_yards.py`: Johannebergsskolan's two yards, the plaza by Kårhuset, car parks and forecourts. Setts and gravel there show as asphalt.
+The base map has roofs of 9 m2 and up that the game lacked. 27 of them are in the photo too (`pipeline/missing_houses.json`; the one at 624,1731 takes the place of an outline 3 m off): copper and grey-blue pavilions in the yards east of Gibraltargatan,
+sheds with red tiles in Sångsvanen, stores for bicycles with planted roofs. **Measured:** outline and place. **Read off the photo:** the colour of the roof. **Worked out:** the height, the roof edge in the base map less the
+game's ground, which is smoother than the real one; sheds are held to 2.4 to 3.4 m, pavilions to 5.4 m. **Guessed:** every wall. Left out: canopies, balcony roofs, and outlines where the photo shows nothing or only shade, such as
+518,2416, 115,1399 and 300,1455. A roof the base map still has at 876,2197 is gone: gravel with trailers.
+
+**Two building sites that are none.** The map marks the wood west of Eklandagatan (1143,1573) and the ground by the old Holtermanska hospital (298,1885) as building sites, so the game paved them and set out
+containers and huts. **Seen** in the aerial photo of 2025: untouched wood; a car park with a grove and lawns. `pipeline/johanneberg_ground.py` takes both away and draws the hospital's lawns and the one in the court at 305,2035.
+**Guessed:** how far that court's lawn goes on in the shade of its southern house.
+
+# Doors
+OpenStreetMap has 226 doors on 99 houses in the outline of Johanneberg (state of 24 December 2026), nearly all exactly on the walls the game draws. `pipeline/entrances.py` takes them over; exits for
+emergencies and doors for goods are left out. A house with such doors has these and no others (`src/buildings/mapped-doors.js`); two that are closer together than an entrance is wide become one, and doors from one house into the next are left out. Each stands on the ground in front of it, in a stretch
+of wall whose windows sit higher or lower than their neighbours', as on a stairwell; where the slope covers windows of the lowest floors, there are none.
+**Measured** (by the mappers): where the doors are, to about half a window bay. **Guessed:** seventeen doors on thirteen houses that nobody has mapped (`BY_HAND` in `districts/entrances.js`), in the middle of the wall
+towards the street or path in the aerial photo; and how high the ground floor lies inside. Houses without a mapped door keep those the game invents.
+To do the same for another district: `python3 -I pipeline/entrances.py RAW_DIR "Its Name"`.

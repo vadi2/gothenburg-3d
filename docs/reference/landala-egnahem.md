@@ -1,0 +1,27 @@
+# Landala Egnahem
+
+About 130 villas of 1908 to 1922 on the hill south of Landala (x 201 to 570, z 2160 to 2480), with two long rows of 1921. From photos on Wikimedia Commons ("Landala
+egnahem Gbg", "Landala Egnahem Syréng", "Landala-Egnahem hus med sadeltak"), the city museum's *Kulturhistoriskt värdefull bebyggelse*, part 1, the city's base map
+(Baskarta, CC0) and its aerial picture of 2025. The photos and the book were used as reference only.
+
+**Seen or written.** Houses of one and a half floor in dark brown stained boards. Steep roofs, some of them broken, of orange clay tiles with a brick chimney on
+the ridge. White windows with small panes. A foot of natural stone. Round every plot a picket fence, a hedge or a dry wall of rough stone, or an iron fence between posts of granite.
+The two rows have two floors, a hipped roof and red strips at the corners.
+
+**Measured.** Every garden wall, fence and hedge stands where the city surveyed it (`pipeline/plot_edges.py`): in Landala, Landala Egnahem and Johanneberg together 18 km of
+wall, 8 km of fence and 2 km of hedge. The base map says wall, fence or hedge, not what it is made of; how high each wall is comes from the laser-scanned ground on both
+sides of it (Höjdmodell 2022).
+
+**Measured too.** The colour of every roof, off the aerial photo: most are orange, some browner, the long row at 492,2333 green-brown with moss.
+
+**Assumed.** How high each hedge is, and the colour of each fence. Walls are rough stones, but smooth blocks in Landala of the 1970s and on the campus (`SMOOTH` in
+`pipeline/plot_edges.py`); fences among the villas are of wood, elsewhere of iron.
+
+**Measured too.** How high the eaves of every house are, in the base map; until 24 December they were all 4.8 m, and 9 m at the two rows. The two halves of a double house get the same.
+**Assumed.** The red of the strips at the corners of the long rows. **Still wrong in the game.** The row at 492,2333 has new orange tiles on its southern quarter, from z 2340.
+
+# Guldhedskyrkan (371,2445)
+
+1966, Helge Zimdal. From photos on Wikimedia Commons ("Guldhedskyrkan (2)", "Göteborg, Guldhedskyrkan RO-20260915-011") and the aerial photo. **Seen.** Plain walls of rough white render, copper
+roofs that lean, a tall window near the choir and a small one near the tower, a choir of reddish granite with a strip of small panes. The bell tower stands free: four white piers, dark slats
+round the top, open below. Parish hall in copper too, grey roofs on its west end and the shed. **Read off a photo:** eaves 7 m, tower 13.4 m. **Assumed.** How steep the roofs are, every window towards the yard.
