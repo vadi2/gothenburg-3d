@@ -13,6 +13,7 @@ const STAIRWELLS = new Set(['ltDark', 'ltDarkSolar']); // slabs with a door in e
 const BY_HAND = [
   [848.7, 2007.0], [1158.4, 1967.2], [1169.6, 1986.0], [889.5, 2091.6], [898.5, 2110.4], [907.6, 2129.2], // Gibraltargatan and Meijerbergsgatan
   [1206.7, 1667.5], [1211.5, 1682.1], [1215.4, 1694.1], // Eklandagatan 23 to 27, one for each of the three stairs that the roof shows
+  [1225.8, 1729.5], [1232.7, 1750.9], // Eklandagatan 33, on a photo, and 35
   [776.0, 1739.0], [744.1, 1759.1], [659.5, 1581.6], [677.0, 1414.5], [744.0, 1447.5], [747.6, 1426.0], [684.5, 1402.0], // brick blocks in Nedre Johanneberg
   [551.6, 1800.2], [575.5, 1787.3], [627.8, 1770.2], // physics and the low wing behind it
   [621.1, 2266.7], [662.1, 2362.2], // the glazed passage through the school of architecture
@@ -22,6 +23,7 @@ const BY_HAND = [
   [-251.4, 1898.5], [-251.8, 1910.4], [-252.2, 1922.6], [-227.6, 1935.4], [-227.9, 1947.2], [-228.1, 1959.3], [-203.5, 1972.1], [-203.6, 1983.9], [-203.7, 1996.1],
   [1130.1, 2271.5], [1126.5, 2258.5], // the pavilions by the roundabout on Eklandagatan
   [1389.2, 1496.95], [1378.7, 1491.2], // the high shed at Södra vägen: to its yard and in the gable where no other shed stands (T65)
+  [1825.6, 1884.9], // the stair tower at Vörtgatan, beside the footbridge
   // Krokslätt north of z 2300 (T65). The five slabs across the slope: a path runs along one long wall of each. One of them has a mapped door, and the others keep its distance from the corner.
   [1277.3, 2015.0], [1290.7, 2019.1], [1304.7, 2023.3],
   [1252.3, 2044.1], [1266.3, 2048.3], [1279.7, 2052.4], [1293.7, 2056.6],
@@ -37,6 +39,7 @@ const BY_HAND = [
   // Krokslätt (T53)
   [1699.9, 2444.0], [1704.2, 2463.7], [1708.1, 2482.0], // the long brick house's side to the drive
   [2005.1, 3154.0], // on the yard side, under the stairs' own roof
+  [2042.9, 2807.5], // the northern one of the three black offices: its end towards Mölndalsvägen
   [1626.4, 3223.8], // the hut on Mäster Bengtsgatan, from its yard
   [1250.5, 3174.5], [1061.8, 3167.7], [1638.2, 3126.7], [1872.8, 2999.2], [1353.7, 2561.4], // villas: the free wall nearest to the street or the drive
   [3549.2, -789.8], [3742.0, -757.9], [3593.0, -570.8], [3577.6, -554.2], // villas in Kålltorp whose door opened onto a shed
@@ -54,11 +57,11 @@ const BY_HAND = [
   [3076.4, -1988.6], [3080.4, -1987.5], [3084.6, -1986.8], [3088.9, -1986.9], [3093.2, -1987.3], [3097.2, -1988.2], [3101.3, -1990.0], [3105.3, -1992.2], [3108.6, -1994.8], [3111.6, -1997.6], [3114.3, -2000.9], [3116.5, -2004.4],
 ];
 
-// Mapped doors in walls too low for one on the ground (mapped-doors.js): those two houses in Krokslätt keep the door the game gives them.
-const TOO_LOW = [[1212.7, 2180.1], [1012.1, 2755], [1028, 2750.3]];
+// Mapped doors the game can't have: in a wall too low for one on the ground (mapped-doors.js), and on an inner corner, where it would get one on either wall.
+const TOO_LOW = [[1212.7, 2180.1]], CORNER = [[1012.1, 2755]];
 // Mapped doors on a wall that a model stands before: landmarks/linsen.js has this one, 2 m further out.
 const MODELLED = [[705.2, 2114.7]];
-const DROPPED = [...TOO_LOW, ...MODELLED];
+const DROPPED = [...TOO_LOW, ...CORNER, ...MODELLED];
 
 export const LOOKS = {};
 export function settle(buildings) {

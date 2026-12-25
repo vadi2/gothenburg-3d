@@ -24,7 +24,7 @@ const HOUSES = [
   [-2683.6, 515.9, 'oldYardDark'], [-2653.6, 523.4, 'oldYardWhite'], [-2652, 511, 'oldYardFlatWhite'], [-2643.3, 494.9, 'oldYardFlatWhite'], [-2672, 485.7, 'oldYardFlatDark'],
   [-2675, 500, 'oldYardFlatDark'], [-2690, 503, 'oldYardTower'],
   [-3234.9, 519.6, 'bendHouse'], [-3222.4, 521.4, 'bendSide'], [-3363, 312.4, 'slopeFlats'], [-3350.9, 309.9, 'slopeLow'],
-  [-3868.3, -1414.9, 'jattSchool'], [-3916.1, -1408.8, 'jattSchool'], [-3925.1, -1461.4, 'jattSchool'], [-3789.2, -1411.8, 'jattSchool'], [-3791.3, -1397.9, 'jattSchool'],
+  [-3868.3, -1414.9, 'jattSchool'], [-3923.2, -1405.5, 'jattSchool'], [-3908.2, -1440, 'jattSchool'], [-3925.1, -1461.4, 'jattSchool'], [-3789.2, -1411.8, 'jattSchool'], [-3791.3, -1397.9, 'jattSchool'],
   [-3782.7, -1367.6, 'jattSchoolWhite'],
 ];
 

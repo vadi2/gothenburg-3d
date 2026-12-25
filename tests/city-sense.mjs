@@ -6,6 +6,7 @@
 // run-all: 130 s
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { isShip } from '../src/landmarks/ships.js';
+import { inReal } from '../src/core/beyond-edge.js';
 import { distSqToSegment, flatToXZArray, pointInRing } from '../src/core/geo.js';
 import { Grid } from '../src/core/spatial.js';
 import { tunnelIn } from '../src/core/tram-tunnels.js';
@@ -322,6 +323,8 @@ try {
       const named = (names) => names.includes(m.name) || names.includes(m.parent.name);
       if (named(['terrain'])) under(m, 0, (p, y) => { p.ground = Math.max(p.ground, y); });
       if (named(SURFACES)) under(m, 0.75, (p, y) => { if (p.s.t === 'road' && Math.abs(y - p.top) < 1) p.drawn = true; });
+      // A footpath ends at the floor of a playground or a square laid by hand: that floor has to be there, as high as ctx.laidAt says.
+      if (named(['pitches'])) under(m, 0, (p, y) => { if (['footway', 'path'].includes(p.s.c) && !p.s.br && Math.abs(y - p.top - ctx.laidAt(p.x, p.z)) < 0.05) p.drawn = true; });
       if (named(['Lisebergsbron'])) under(m, 0, (p, y) => { if (p.s.n === 'Lisebergsbron' && y - p.top > 5) p.drawn = true; }); // a covered footbridge, a model
       if (named(RAILS)) under(m, 0.75, (p) => { if (p.s.t === 'rail') p.drawn = true; });
     });
@@ -618,6 +621,10 @@ try {
   }
   const walls = new Grid(20), span = (ring, k) => ring.filter((_, i) => i % 2 === k);
   for (const flat of r.walls) { const ring = flatToXZArray(flat), xs = span(ring, 0), zs = span(ring, 1); walls.insert(ring, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); }
+  // Outside the map and its strips trees.js plants what outskirts.js sows, and must wait for it.
+  let beyond = 0;
+  for (let i = 0; i < r.crowns.length; i += 6) { const [x, z] = r.crowns.slice(i, i + 2); if ((x < west || x > east || -z < south || -z > north) && !inReal(x, z)) beyond++; }
+  if (beyond < 4000) errors.push(`only ${beyond} trees just outside the map: trees.js did not get those of outskirts.js`);
   if (r.walls.length < 10) errors.push(`only ${r.walls.length} walls of landmarks, too few to check crowns against`);
   if (pulled.size < 10) errors.push(`only ${pulled.size} houses found that were pulled down, too few to be all of them`);
   const huts = new Set(r.huts), tall = (b) => !pulled.has(b) && !huts.has(b.r[0].slice(0, 4).join()) && !isOpen(b); // over a shed a crown has room

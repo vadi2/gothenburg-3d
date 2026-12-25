@@ -61,7 +61,8 @@ doors in the third and the last one, a grey eave, six wedge-shaped lanterns of g
 
 Behind Kårhuset the map has a house at 476,1998. It is an open white frame, 25 m by 7 m in five bays. **Read off its shadow:** 6 m high. **Assumed:** where its posts stand.
 What looks like more of the frame to the north of it in the aerial photo is its shadow on the paving: dark lines there, white ones on the frame.
-The dark field in the copper roof of the link beside it (425,1990) is no open pit either: it is the shadow of the raised part of that roof, 5 m due north, as the 11.5 m hall beside it throws one of 19 m.
+The dark field in the copper roof of the link beside it (425,1990) is no open pit either: it is the shadow of the raised part of that roof, 5 m due north, as the 11.5 m hall beside it throws one of 19 m. That part begins 10 m behind the street and runs to the southern wall.
+The pale field south of the sand-coloured roof of the power plant (607,2011) is no low roof but the wall of plates under it, seen at a slant: its lower edge lies on the outline.
 Fribergsgatan's middle house (1164,1964) has two broad dormers under pale sheet towards the west; the corner of the EDIT block (764,2148) two fields of pale green copper. **Seen** in the aerial photo of 2025, with the lean of each roof taken out.
 The tall houses at 730,2740 have rows of solar panels, the two northern wings plants.
 
@@ -216,4 +217,5 @@ Johannebergsskolan's southern yard: a round red court with a low wall round half
 **Roofs and yards of the southern campus, from above** (the city's aerial photo of 2025). The three student houses round the lawn north of chemistry have an upper floor set back on their roofs; the
 tower has a terrace of planks with small coloured houses in its north-western corner. The copper-roofed house beside them rises in its middle, up to the southern edge. Chemistry's western wing carries a
 block in three parts under solar panels, with coolers east of it. Maskin's long slab has two blocks for plant with solar panels between them, and the workshop nine roof lights. How high all this is comes from the
-shadows. West of the school of architecture lie grey-pink setts between two rows of trees and red ones south of them. Johannebergsskolan has orange tiles, its western house duller brown ones.
+shadows. West of the school of architecture lie grey-pink setts between two rows of trees and red ones south of them. Johannebergsskolan has orange tiles, its western house duller brown ones. Mathematics has a strip of roof lights along its
+middle, physics by the lane a pale roof with a higher part that widens to the south. The yard of electronics has planks in its sunny half, and cars stand beside the southern end of the long white hall.
