@@ -66,4 +66,5 @@ Read off the city's aerial photo of 2025 for each house in its own frame, in `sr
 - **Seen:** which way the ridge runs, cross gables, dormers, solar panels; where an annexe, garage or shed stands and whether it is under tiles. The photo looks slightly from the north, so a strip of each north wall shows: 22 light, 1 brown.
 - **Measured:** the outlines of what was added (survey of the city), and the heights in rows with `e`. Rows with `g` have a guessed height of 2.4 to 2.8 m: the survey had the edge of the house's roof there.
 - **Assumed:** white walls for 16 villas with an annexe whose own walls the photo does not show; white boards on the four annexes under tiles; the pitch of all these roofs; which of four whites a house has.
+- Five of the additions stand at chained bungalows on Rödklintsgatan. Four have the walls of the chain (`slatta-damm.js`); homes whose garden door was behind the addition lead into it instead.
 - **Not added:** decks, tents, boats and the canopy of the supermarket (-1228, -2372), which the survey also lists.
