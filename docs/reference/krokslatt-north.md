@@ -98,7 +98,7 @@ Added after it, off the same photo:
 
 **Guessed:** the height of that shed and of the wall round the store (1.8 m, by the width of its shadow), and that the things on the sand are for playing.
 
-The ball court (1262, 2178) is pinkish gravel or asphalt without lines, and there is asphalt with parked cars round the small house below the southern end of Eklandagatan (1258, 1525).
+The ball court (1262, 2178) is pinkish, without lines and with high bars at both ends; it is drawn as gravel, and its two goals are a guess. And there is asphalt with parked cars round the small house below the southern end of Eklandagatan (1258, 1525).
 
 The northern slope on the western half of (1818, 2186) looks brown in the photo because it lies in shade: the tiles are the same.
 
