@@ -12,6 +12,17 @@ const BY_HAND = [
   [551.6, 1800.2], [575.5, 1787.3], [627.8, 1770.2], // physics and the low wing behind it
   [621.1, 2266.7], [662.1, 2362.2], // the glazed passage through the school of architecture
   [1130.1, 2271.5], [1126.5, 2258.5], // the pavilions by the roundabout on Eklandagatan
+  // Krokslätt north of z 2300 (T65). The five slabs across the slope: a path runs along one long wall of each. One of them has a mapped door, and the others keep its distance from the corner.
+  [1277.3, 2015.0], [1290.7, 2019.1], [1304.7, 2023.3],
+  [1252.3, 2044.1], [1266.3, 2048.3], [1279.7, 2052.4], [1293.7, 2056.6],
+  [1312.0, 2001.7], [1298.1, 1997.5], [1284.8, 1993.5], [1270.9, 1989.3],
+  [1322.6, 1968.2], [1308.6, 1964.0], [1295.1, 1959.9], [1281.1, 1955.8],
+  [1333.6, 1934.5], [1319.3, 1930.0], [1305.6, 1925.8], [1291.3, 1921.3],
+  [1474.7, 1926.5], // Utlandagatan, behind the brick slab
+  // Eklandagatan's rows, to the street and to the yard
+  [1204.6, 1378.3], [1189.1, 1379.2], [1205.5, 1398.5], [1190.2, 1399.3], [1206.5, 1418.8], [1191.2, 1419.6], [1209.3, 1480.4], [1194.3, 1481.2],
+  [1231.0, 1393.3], [1246.0, 1393.1], [1231.8, 1414.6], [1246.8, 1414.3], [1269.3, 1518.5], [1267.6, 1503.2], [1161.3, 1492.2], [1175.8, 1491.3],
+  [1344.4, 1489.3], [1325.8, 1491.2], // beside the shop
 ];
 
 export const LOOKS = {};
