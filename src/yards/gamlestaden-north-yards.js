@@ -1,5 +1,5 @@
 // Yards of Gamlestaden north of the old edge of the map: car parks, two schoolyards, the pitches and the running track below the hill. Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south: the first ring is the outline, the others are holes.
-// far-yards-plan.js takes them in, src/features/far-yards.js draws them (T74).
+// far-yards-plan.js takes in yards, courts, rings and play things; src/features/far-yards.js draws all of it, and takes gravel, lines and cars from here (T74).
 export const GAMLESTADEN = [
   // The car park behind the factory for calculating machines, and the one south of it
   [[[2310.4, -2863], [2338, -2864], [2340, -2870], [2359, -2867], [2360, -2853], [2341, -2851], [2343.6, -2828], [2347, -2809], [2353, -2809], [2355, -2792], [2357, -2740], [2369.6, -2730], [2347, -2729], [2347, -2712], [2366, -2711], [2389, -2712], [2388, -2676], [2380, -2668], [2348, -2665.6], [2341, -2662.4], [2310.4, -2663]]], [[[2311, -2662], [2340, -2662], [2348, -2665], [2376, -2662], [2388, -2657], [2387, -2634], [2366, -2628], [2357, -2612], [2350, -2612], [2306, -2618], [2310.4, -2624]]],
@@ -29,7 +29,7 @@ export const GAMLESTADEN_GRAVEL = [
 
 /** Colour and outline of courts and soft ground, as COURTS in far-yards-plan.js. */
 export const GAMLESTADEN_COURTS = [
-  // Ball courts at the schools and by the hall
+  // Ball courts at the schools, and the small pitch west of the drive
   ['#3f7440', [[2739, -2783.6], [2751, -2784], [2749, -2758.6], [2736.4, -2760.6]]], ['#3f7440', [[2730.6, -2739.6], [2750.6, -2739.6], [2750.4, -2729], [2730.4, -2729]]], ['#3f7440', [[2778, -3065.6], [2781, -3068], [2797, -3069.6], [2800.6, -3067.6], [2800.8, -3060], [2798, -3057.2], [2781, -3055.2], [2778.4, -3057.6]]], ['#33593c', [[2651, -3025], [2653, -3027.6], [2669, -3030], [2671.2, -3028.4], [2678.4, -2994], [2676.8, -2991.2], [2659.6, -2987.6], [2657.2, -2989.6]]],
   // The large pitch of artificial grass
   ['#477a45', [[2550, -3082], [2653.6, -3105], [2668, -3039], [2562.4, -3018.4]]],
@@ -63,7 +63,7 @@ export const GAMLESTADEN_ROWS = [
   [2731.4, -3033, 2739.6, -2996, 15, 12, 95], [2750, -3013.6, 2751.4, -2991.6, 9, 4, 95], [2750.4, -2967.6, 2769.6, -2938, 13, 33, 25], [2765.6, -2969, 2777.6, -2945.6, 11, 27, 25],
 ];
 
-/** White lines on a pitch with these corners (north-west and on clockwise), `wide` metres each: round it, across the middle, round both goals and the middle; each an outline and its holes. */
+/** White lines on a pitch with these corners (clockwise, the first two along its length), `wide` metres each: round it, across the middle, round both goals and the middle; each an outline and its holes. */
 const lines = ([a, b, c, d], long, broad, area, wide = 0.15) => {
   const at = (u, v) => [0, 1].map((k) => (a[k] * (1 - u) + b[k] * u) * (1 - v) + (d[k] * (1 - u) + c[k] * u) * v), m = wide / long, n = wide / broad;
   const box = (u0, v0, u1, v1) => [[0, 0], [m, n]].map(([s, t]) => [at(u0 + s, v0 + t), at(u1 - s, v0 + t), at(u1 - s, v1 - t), at(u0 + s, v1 - t)]);
@@ -72,7 +72,7 @@ const lines = ([a, b, c, d], long, broad, area, wide = 0.15) => {
 };
 export const GAMLESTADEN_LINES = [
   ...lines([[2550, -3082], [2653.6, -3105], [2668, -3039], [2562.4, -3018.4]], 105, 66, [16, 38]),
-  ...lines([[2678.4, -2991.6], [2657.6, -2988], [2651, -3027], [2671.2, -3029.6]], 38, 20, [5, 10], 0.1), // turned: its goals are in the north and the south
+  ...lines([[2657.6, -2988], [2651, -3027], [2671.2, -3029.6], [2678.4, -2991.6]], 38, 20, [5, 10], 0.1), // turned: its goals are in the north and the south
   ...lines([[2751, -2784], [2749, -2758.6], [2736.4, -2760.6], [2739, -2783.6]], 25, 12.5, [4, 7], 0.1),
   ...lines([[2730.6, -2739.6], [2750.6, -2739.6], [2750.4, -2729], [2730.4, -2729]], 20, 10.5, [3.5, 6], 0.1),
 ];

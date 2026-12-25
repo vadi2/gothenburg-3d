@@ -27,7 +27,7 @@ GROUND = {"WEST": 151600, "EAST": 154400}  # EPSG:3007
 # The valley of Säveån north of the yards of the railway: the works at Sävenäs, the estate and the barracks at Kviberg, villas in Utby (T68). It has a piece of ground of its own, as heights() keeps only one.
 AREAS["kviberg"] = (3759, 2360, 4500, 3330)
 GROUNDS = {"kviberg": {"WEST": 151600, "EAST": 153600, "SOUTH": 6400800, "MIDDLE": 6401500, "NORTH": 6402400}}
-# Gamlestaden north of the city's edge: the brick quarters round Holländareplatsen, the wooden and rendered flats below the wood, works along the railway (T74)
+# Gamlestaden north of the city's edge: the quarters round Lars Kaggsgatan, the rendered slabs below the hill, works along the railway (T74)
 AREAS["gamlestaden"] = (2290, 2500, 2990, 3260)
 GROUNDS["gamlestaden"] = {"WEST": 150000, "EAST": 151300, "SOUTH": 6401000, "MIDDLE": 6401600, "NORTH": 6402200}
 # On either side of it: the flats below the cemetery of Kviberg, and the works between the river and the railway (T74)
@@ -52,7 +52,7 @@ GONE = [(4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (
         (4714.5, -681.8), (5320.9, -1466.7), (5334.3, -1502.4), (5413.8, -1386.3), (5579.1, -1322.4), (5594.4, -1323.4), (5732.6, -966.2), (5655.6, -994.8),  # ... and pieces of balconies, bays and a ridge, and two sheds as one that the look of the homes has
         (4082.8, -2456.5), (4128.2, -2491.8), (4135.9, -2482.8), (4139.9, -2474.3), (4092.7, -2530.2), (4075.3, -2518.0), (4050.3, -2487.0),  # the heating plant: a slab and bunkers without a roof, a bridge, and what src/features/savenas-heat.js builds: tanks and the chimney
         (3838.3, -2481.2), (3978.3, -2492.8), (3884.9, -2495.8), (4136.6, -3101.3), (3960.4, -2887.6), (3981.7, -3100.1), (4210.3, -2504), (4205.7, -2502.2),  # two houses pulled down, a lorry, a playground, a row of patios, a house in two parts that ADDED has, and the foot of the conveyor
-        (2315.7, -2830.2), (2751.3, -2818.8), (2746.4, -2792.6), (2737.8, -2775.8), (2742.8, -2723.1), (2693.6, -3015.1), (2590.9, -3010.9), (2957.8, -2625.2), (2405.4, -3187.0),  # Gamlestaden: where a house stood and cars park now, play grounds at both schools, a pitch, bays, a sandpit; and the church, in two parts in ADDED
+        (2315.7, -2830.2), (2751.3, -2818.8), (2746.4, -2792.6), (2737.8, -2775.8), (2742.8, -2723.1), (2693.6, -3015.1), (2590.9, -3010.9), (2957.8, -2625.2), (2405.4, -3187.0),  # Gamlestaden: where a house stood and cars park now, play grounds at Gamlestadsskolan, a pitch, bays, a sandpit; and the church, in two parts in ADDED
         (3001.2, -2615.2),  # west of Kviberg: a playground
         (2011.8, -3243.6), (2049.6, -3222.2), (2072.3, -3216.9), (2053.4, -3203.7), (2204.5, -2876.3), (2182.8, -2857.6), (2171.8, -2608.6), (2157.8, -2583.8), (2205.9, -2965.2),  # by the river: containers, heaps of stone and goods, a slab, railway wagons
         (2135.1, -2725.8), (2138.0, -2730.8), (2140.9, -2735.8), (2147.8, -2757.6), (2017.3, -2747.8), (2102.2, -2797.3), (2106.3, -2797.8), (2069.2, -3157.4), (2036.5, -3168.5), (2142.8, -2717.2), (2172.6, -2696.8)]  # ... vans, containers, tanks and small things in the yards
