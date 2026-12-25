@@ -21,6 +21,7 @@ M_LAT = 111_320.0
 M_LON = M_LAT * math.cos(math.radians(ORIGIN[1]))
 SITE = "https://opengeodata.goteborg.se"
 WEST, EAST, SOUTH, MIDDLE, NORTH, CELL = 143900, 151900, 6394400, 6397900, 6401400, 2  # EPSG:3007
+REACH = (-4100, -4300), (3900, 2700)  # m of the game: the roofs that are read
 TO_MAP = pyproj.Transformer.from_crs(3007, 4326, always_xy=True)
 TO_CITY = pyproj.Transformer.from_crs(4326, 3007, always_xy=True)
 LEAST, HUT = 1.8, 60  # m: lower "roofs" are decks and cellars; m2: smaller ones are drawn as sheds, see extrude.js
@@ -77,7 +78,7 @@ def outline(b):
 
 def roofs(raw):
     """Every roof outline in metres of the game: polygons, and their corners [x, y, height above the sea]."""
-    edge = [TO_CITY.transform(ORIGIN[0] + x / M_LON, ORIGIN[1] + y / M_LAT) for x, y in ((-4100, -4300), (3900, 2700))]
+    edge = [TO_CITY.transform(ORIGIN[0] + x / M_LON, ORIGIN[1] + y / M_LAT) for x, y in REACH]
     shapes, corners = [], []
     for s in shapefile.Reader(str(raw / "byggnad_l.shp"), encoding="utf-8").iterShapeRecords(bbox=(*edge[0], *edge[1])):
         if s.record["typ"] != "Takkonturer" or len(s.shape.points) < 4:

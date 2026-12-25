@@ -8,7 +8,7 @@ import { inGarden } from './garden.js';
 export const COLORS = {
   grass: '#7f9a5c', park: '#76935a', garden: '#7c9860', recreation_ground: '#7c9860', village_green: '#7f9a5c',
   meadow: '#8aa264', cemetery: '#71895a', allotments: '#86995f', playground: '#a39a72', pitch: '#6e8f55',
-  golf_course: '#7fa35e', fairway: '#86ab63', green: '#8db968', tee: '#8db968', flowerbed: '#8e7f5a',
+  golf_course: '#7fa35e', fairway: '#86ab63', green: '#8db968', tee: '#8db968', flowerbed: '#54452f',
   plaza: '#b3aa98', pedestrian: '#b3aa98', bunker: '#d8cba0',
   gravel: '#e8c9ac', // yards; street-surfaces.js and roads.js know them by a red over 0.75; over 0.88 is GARDEN_RED
 };
@@ -20,7 +20,8 @@ const GARDEN_RED = 0.95;
 export function landuseMesh(landuse) {
   const pos = [], col = [];
   const c = new Color();
-  for (const l of landuse) {
+  // Beds last, or the lawn or the park round them lies on top.
+  for (const l of [...landuse].sort((a, b) => (a.c === 'flowerbed') - (b.c === 'flowerbed'))) {
     const hex = COLORS[l.c];
     if (!hex) continue;
     c.set(hex);

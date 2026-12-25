@@ -4,7 +4,7 @@
 //  * One InstancedMesh per person and detail level, so each has its own shape and texture. perf.js culls them one by one.
 //  * Movements are recorded ones. For everybody in view the CPU blends the turns of the joints (walk, stand, sit), works out
 //    the bones, and writes them to one row of a texture; the vertex shader reads that. Further away this happens less often.
-//  * What they carry is in kit.js, lids, eyes and mouths of the people built in Blender in face.js. Everybody's head may turn to the rider.
+//  * What they carry is in kit.js, lids, eyes and mouths in face.js. Everybody's head may turn to the rider.
 //  * A step is as long as the recorded one, so feet do not slide.
 import { GRIP } from './pram.js';
 import { HAND } from './luggage.js';
@@ -91,13 +91,14 @@ const NO_PHOTO = { uniforms: {}, glsl: `struct Photo { vec3 tint; vec2 tilt; }; 
 
 // What hair, skin and cloth do with light besides, which the plain materials do not know. Not for the people built in Blender: see FINE.
 const BODY_LIGHT = (rich) => /* glsl */`
-  float hairy = !kit && vMapUv.x > 0.6667 && vMapUv.y > 0.5 ? 1.0 : 0.0;
-  ${rich ? `reflectedLight.indirectSpecular *= mix(vec3(1.0), min(vec3(1.0), 0.08 + diffuseColor.rgb), hairy); // strands do not mirror the sky as one sheet` : `
+  float hairy = kit || eyeball || vMapUv.x < 0.6667 ? 0.0 : vMapUv.y > 0.5 ? 1.0 : 1.0 - bareSkin; // the scalp under it and beards too
+  ${rich ? `vec3 strands = mix(vec3(1.0), min(vec3(1.0), 0.08 + diffuseColor.rgb), hairy); // they do not mirror the sky or the sun as one sheet
+  reflectedLight.indirectSpecular *= strands; reflectedLight.directSpecular *= strands;` : `
   #if NUM_HEMI_LIGHTS > 0
     vec3 eye = normalize(vViewPosition), skyward = hemisphereLights[0].direction;
     float along = 1.0 - saturate(dot(normal, eye)), rim = along * along * along;
     vec3 round_ = mix(hemisphereLights[0].groundColor, hemisphereLights[0].skyColor, 0.5 + 0.5 * dot(reflect(-eye, normal), skyward));
-    vec3 sheen = round_ * RECIPROCAL_PI * (bareSkin * (0.012 + 0.16 * rim * along) + hairy * (0.006 + 0.03 * rim) + (vMapUv.x < 0.6667 || kit ? 1.0 - bareSkin : 0.0) * 0.25 * rim * (0.08 + diffuseColor.rgb));
+    vec3 sheen = round_ * RECIPROCAL_PI * (vEye.x * (0.03 + 0.5 * rim) + bareSkin * (0.012 + 0.16 * rim * along) + hairy * (0.006 + 0.03 * rim) + (vMapUv.x < 0.6667 || kit ? 1.0 - bareSkin : 0.0) * 0.25 * rim * (0.08 + diffuseColor.rgb));
     #ifdef SUN_DIRECTION
       vec3 half_ = normalize(eye + SUN_DIRECTION);
       float sunny = directLight.color.g / max(SUN_COLOR.g, 1e-5) * saturate(dot(normal, SUN_DIRECTION) * 20.0); // the sun comes last of the lights: this is what its shadow leaves
@@ -116,7 +117,8 @@ const FINE = `const vec4 fineFace = vec4(0.6667, 0.0, 1.0, 0.5), fineShirt = vec
 const throughSkin = (chunk) => chunk.replace('reflectedLight.directDiffuse += irradiance *', `// red falls off late, blue early; all reach nothing at the edge, where the shadow map cuts
 	reflectedLight.directDiffuse += pow(vec3(dotNL), mix(vec3(1.0), vec3(0.66, 0.94, 1.08), bareSkin)) * directLight.color *`);
 
-function materials(ctx, person, texture, bones, night, wet, grips, photo, joints) {
+/** lives: the nearest level says how lids, eyes and mouth move (face.js). */
+function materials(ctx, person, lives, texture, bones, night, wet, grips, photo, joints) {
   const { THREE } = ctx, rich = !!photo, fine = rich && !!person.fine, own = CAST[person.name];
   const linear = (hex) => new THREE.Color(hex);
   const lum = (c) => c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722;
@@ -129,12 +131,13 @@ function materials(ctx, person, texture, bones, night, wet, grips, photo, joints
   const lit = `lights_${rich ? 'physical' : 'lambert'}_pars_fragment`;
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms, photo.uniforms);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}${fine ? FACE_VERTEX(joints) : ''}
-      varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vBag; varying vec2 vKit; varying float vUmbrella;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}${lives ? FACE_VERTEX(joints) : ''}
+      varying vec2 vEye; varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vBag; varying vec2 vKit; varying float vUmbrella;
       vec3 scanUnpack(float v) { return pow(vec3(floor(v / 65536.0), floor(mod(v, 65536.0) / 256.0), mod(v, 256.0)) / 255.0, vec3(2.2)); }`)
       .replace('#include <beginnormal_vertex>', `mat4 pose = scanPose();
-        vec3 objectNormal = kitNormal(pose, ${fine ? 'faceNormal()' : 'normal'}), scanAt = kitAway() ? vec3(0.0) : kitPlace(pose, ${fine ? 'facePlace()' : 'position'});
+        vec3 objectNormal = kitNormal(pose, ${lives ? 'faceNormal()' : 'normal'}), scanAt = kitAway() ? vec3(0.0) : kitPlace(pose, ${lives ? 'facePlace()' : 'position'});
         vScan = vec4(position.y, aWho.y, aDye.xy);
+        vEye = ${lives ? 'faceEyeball()' : 'vec2(0.0)'};
         vKit = aKit; vBag = scanUnpack(aDye.w); vUmbrella = floor(aDye.z / 64.0) / 8.0;
         vTop = aDye.x < 0.0 ? vec3(0.0) : scanUnpack(aDye.x); vLegs = aDye.y < 0.0 ? vec3(0.0) : scanUnpack(aDye.y);
         vec3 toLamp = vec3(aWho.z, 5.9 - scanAt.y, aWho.w);
@@ -142,6 +145,7 @@ function materials(ctx, person, texture, bones, night, wet, grips, photo, joints
         vLamp = vec3(1.0, 0.70, 0.38) * (0.12 + 0.88 * max(0.0, dot(normalize(mat3(instanceMatrix) * objectNormal), normalize(toLamp)))) * (1.0 - away) * (1.0 - away) * 0.9;`)
       .replace('#include <begin_vertex>', 'vec3 transformed = scanAt;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vEye; // is it an eye, and how high up on it
       varying vec4 vScan; varying vec3 vTop, vLegs, vLamp;
       uniform float uNight, uHem, uWet; uniform vec2 uSkin; uniform vec3 uLum;
       ${photo.glsl}
@@ -173,11 +177,14 @@ function materials(ctx, person, texture, bones, night, wet, grips, photo, joints
           photo.rgb = mix(photo.rgb, dye * min(l, 1.9), cloth * 0.9);
         }
         #endif
+        bool eyeball = vEye.x > 0.5;
+        if (eyeball) { bareSkin = 0.0; ${fine ? '' : 'photo.rgb *= mix(1.0, 0.45, smoothstep(0.1, 0.55, vEye.y)); // the shadow of the upper lid and the lashes, which Blender has put into its pictures'}
+        }
         diffuseColor *= vec4(photo.rgb, ${rich ? 'cover' : '1.0'});`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness;
         if (kit) roughnessFactor = kitRough;
-        ${!fine ? '' : `else if (fineIn(fineEyes)) roughnessFactor = 0.12;
-        else if (bareSkin > 0.0) roughnessFactor = mix(0.62, 0.4, smoothstep(0.25, 0.6, photo.g));
+        else if (eyeball${fine ? ' || fineIn(fineEyes)' : ''}) roughnessFactor = 0.12; // wet
+        ${!fine ? '' : `else if (bareSkin > 0.0) roughnessFactor = mix(0.62, 0.4, smoothstep(0.25, 0.6, photo.g));
         else if (vMapUv.x < 0.6667) roughnessFactor = vMapUv.y > 0.625 ? 0.6 : 0.95; // shoes, cloth
         else roughnessFactor = vMapUv.y < 0.5 ? 0.95 : 0.72; // T-shirt, hair`}
         ${fine ? '' : 'else if (vMapUv.x > 0.6667) roughnessFactor = vMapUv.y < 0.5 ? 0.58 : 0.5; // skin, hair'}`)
@@ -200,7 +207,7 @@ function materials(ctx, person, texture, bones, night, wet, grips, photo, joints
   };
   const dyed = !!(own.top || own.legs);
   if (dyed) mat.defines = { ...mat.defines, SCAN_DYE: 1 };
-  mat.customProgramCacheKey = () => `scanned${dyed}${fine}`;
+  mat.customProgramCacheKey = () => `scanned${dyed}${fine}${lives}`;
   const depth = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, grips, { uBones: bones });
@@ -255,7 +262,8 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const rest = new Map(skeleton.bones.map((b, i) => [b.name, [order.get(b.name), new THREE.Matrix4().copy(skeleton.boneInverses[i]).invert()]]));
     const grip = (side) => ({ value: new THREE.Vector3(0.085, 0.024, 0).applyMatrix4(rest.get(`Bip01_${side}_Hand`)[1]) }); // where fingers close
     const foot = { value: null };
-    const { mat, depth } = materials(ctx, person, material, bones, night, wet, { uFoot: foot, uGripL: grip('L'), uGripR: grip('R') }, photo, J);
+    const lives = !!parts[0].geometry.attributes._ways;
+    const { mat, depth } = materials(ctx, person, lives, material, bones, night, wet, { uFoot: foot, uGripL: grip('L'), uGripR: grip('R') }, photo, J);
     if (photo) ctx.sky?.reflect?.(mat);
     clearLens(mat);
     const index = skeleton.bones.map((b) => order.get(b.name)), offset = new Float32Array(J * 3), inverse = new Float32Array(J * 16);
@@ -280,7 +288,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       group.add(mesh);
       levels.push({ mesh, who, dye, n: 0 });
     }
-    everybody.push({ ...person, top: 0, legs: 0, photo: person, ...CAST[person.name], offset, inverse, levels });
+    everybody.push({ ...person, top: 0, legs: 0, photo: person, ...CAST[person.name], offset, inverse, levels, lives });
     // To the graphics card, a few per frame.
     ctx.renderer.initTexture(material.map); if (photo) ctx.renderer.initTexture(material.normalMap);
     if (i % 3 === 2) await tools.frame();
@@ -581,7 +589,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         s.carry = (s.bag ? 1 << (s.bag - 1) : 0) | (g.mode === 'sit' && up < 0.5 ? DOWN : 0) | (rain ? 1 << (UMBRELLA - 1) : phone ? 1 << (PHONE - 1) : 0) | (((p.seed * 3.3) % 1) * 8 << 6);
         if (d < NOTICE + 6) { heed(s, step, phone || s.sip || rain ? null : riderSeen(x, z, h)); if (Math.abs(s.turn) > 0.004) bend(A, ha, e, 1, Y, s.turn); }
         write(s.row, A, ha, e); moved = true;
-        if (e.fine && d < shapes[0][1] + 1) express(s, g, p, x, y, z, h, step, phone);
+        if (e.lives && d < shapes[0][1] + 1) express(s, g, p, x, y, z, h, step, phone);
       }
       const m = level.mesh.instanceMatrix.array, i = level.n++, o = i * 16, sin = Math.sin(h) * s.scale, cos = Math.cos(h) * s.scale;
       m[o] = cos; m[o + 1] = 0; m[o + 2] = -sin; m[o + 3] = 0; m[o + 4] = 0; m[o + 5] = s.scale; m[o + 6] = 0; m[o + 7] = 0;
