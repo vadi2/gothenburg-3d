@@ -1,12 +1,12 @@
 // Drives, forecourts and patios in the gardens of villas, as the city's aerial photos show them: public/data/garden-paving.json, from
-// pipeline/garden_paving.py. Laid on the lawns once, a little per frame. yards.js keeps its plants and garden things off them: src/yards/paving.js.
+// pipeline/garden_paving.py. Laid on the lawns once, a little per frame. The plants and things of the villa gardens (all but letterboxes and gates) keep off them: src/yards/paving.js.
 import { triangulateRings } from '../core/geo.js';
 import { drape } from '../core/drape.js';
 import { likeMesh } from '../core/warm-programs.js';
 
 const TILE = 160, SEEN = { standard: 900, cinematic: 1800 }; // m: one mesh for each square of this size and kind; from how far it is drawn
 const LIFT = 0.045; // m above the ground: over the lawns, under the asphalt of streets and car parks
-// Colours are guesses in the tone of the photos; which kind lies where is read off them. Linear.
+// Where paving lies is read off the photos; which kind it is, and the colours, are guesses in their tone. Linear.
 const KINDS = [['asphalt-worn', [0.16, 0.158, 0.155]], ['concrete-slabs', [0.33, 0.315, 0.29]]];
 const LAID = 0.12; // from yard to yard the tone differs by as much
 
@@ -23,8 +23,7 @@ export default {
       const squares = new Map();
       for (const [kind, ...rings] of paved) {
         const key = `${kind},${Math.floor(rings[0][0] / 10 / TILE)},${Math.floor(rings[0][1] / 10 / TILE)}`;
-        if (!squares.has(key)) squares.set(key, []);
-        squares.get(key).push(rings);
+        squares.get(key)?.push(rings) ?? squares.set(key, [rings]);
       }
       for (const [key, yards] of squares) {
         const kind = +key[0], position = [], color = [];
@@ -46,11 +45,12 @@ export default {
       }
     };
     const work = lay(await ctx.load('garden-paving'));
-    let busy = true, last = null;
+    const last = new THREE.Vector3(Infinity, 0, 0); // where the camera was when the squares within sight were last chosen
+    let busy = true;
     ctx.onUpdate(() => {
       if (busy && ctx.spare(() => work.next().done)) busy = false;
-      if (!busy && last?.distanceToSquared(camera.position) < 25) return;
-      last = (last ?? new THREE.Vector3()).copy(camera.position);
+      if (!busy && last.distanceToSquared(camera.position) < 25) return;
+      last.copy(camera.position);
       for (const m of tiles) { const { center, radius } = m.geometry.boundingSphere; m.visible = center.distanceTo(last) < seen + radius; }
     });
   },

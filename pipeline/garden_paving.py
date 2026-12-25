@@ -1,6 +1,6 @@
 """Paved ground in the gardens of villas: drives, forecourts and patios, read off five of the city's aerial photos (T57). src/features/garden-paving.js lays it.
 
-Usage: python3 -I pipeline/garden_paving.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, shapely; two minutes)
+Usage: python3 -I pipeline/garden_paving.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, shapely, and for measure_heights.py pyproj, pyshp and tifffile; two minutes)
 Source: Ortofoto 2017, 2019, 2021, 2023 and 2025 by Göteborgs Stad, CC0, all taken in spring, before the leaves came out.
 Writes garden-paving.json: {areas: [[x, y, x, y, ...]], paved: [[kind, outer ring, holes...]]} in decimetres; kind 0: asphalt, 1: slabs or concrete.
 A pixel counts as paved if it is neither green nor brown over the years: a lawn that is worn in one spring is green in another, and a car stands on a
@@ -16,8 +16,9 @@ from scipy import ndimage
 
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
-from car_park_ground import line, shape
+from car_park_ground import line, polygons, shape
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE
+from pack import in_lines
 
 DISTRICTS = ["Grimmered", "Högsbohöjd", "Högsbotorp"]
 YEARS = [2017, 2019, 2021, 2023, 2025]
@@ -31,7 +32,7 @@ HOUSE = 0.35                 # m round a house where its walls and eaves are see
 VILLAS = {"detached", "house", "semidetached_house", "terrace", "bungalow"}
 WIDTH = {"primary": 6, "secondary": 5.5, "tertiary": 5.7, "residential": 2.9, "unclassified": 2.9, "living_street": 2.4, "service": 1.6}  # m from the middle of a street, with its pavement
 PLOT, STEP = 16, 0.5         # m from the walls of a house that are looked at, and how closely
-GAIN = {"paved": 1, "not": -1.7, "unknown": -0.35, "taken": -0.6, "never": -6}  # for each square of STEP
+GAIN = {"paved": 1, "not": -1.7, "unknown": -0.35, "taken": -0.6, "never": -6}  # for each m2
 WORTH, NARROW, MOST = 9, 2, 6  # m2 of gain, m, and rectangles for each house, at least or at most
 TOUCH = 1.5                  # m
 LEAST = 5                    # m2 of a piece
@@ -54,22 +55,23 @@ def read(raw, i, j):
         a = ndimage.gaussian_filter(photo(raw, year, i, j), (1.2, 1.2, 0))
         m = a.mean(2)
         lit = m > SHADE * np.median(m)
-        put = lambda v: np.where(lit, v, np.nan)
-        green.append(put((a[..., 1] - (a[..., 0] + a[..., 2]) / 2) / np.maximum(m, 0.05))); brown.append(put((a[..., 0] - a[..., 2]) / np.maximum(m, 0.05)))
-        light.append(put(m / np.median(m[lit])))
+        r, g, b = np.moveaxis(a, 2, 0)
+        for values, v in ((green, (g - (r + b) / 2) / np.maximum(m, 0.05)), (brown, (r - b) / np.maximum(m, 0.05)), (light, m / np.median(m[lit]))):
+            values.append(np.where(lit, v, np.nan))
     many = np.sum(np.isfinite(green), 0)
     pick = lambda v, n: np.take_along_axis(np.sort(np.array(v, np.float32), 0), np.maximum(n, 0)[None], 0)[0]  # nan sorts last
     half = (many - 1) // 2
     brown = pick(brown, half)
-    return np.where(many < SEEN, 2, (pick(green, half) < GREEN) & (pick(green, many - 1) < EVER_GREEN) & (brown > BLUE) & (brown < BROWN)).astype(np.int8), brown, pick(light, half)
+    paved = (pick(green, half) < GREEN) & (pick(green, many - 1) < EVER_GREEN) & (brown > BLUE) & (brown < BROWN)
+    return np.where(many < SEEN, 2, paved).astype(np.int8), brown, pick(light, half)
 
 
 def drawn(area, size, west, north):
     """An area as pixels."""
     picture = Image.new("1", size[::-1])
     pen = ImageDraw.Draw(picture)
-    for p in shapely.get_parts(area):
-        if p.geom_type == "Polygon" and not p.is_empty:
+    for p in polygons(area):
+        if not p.is_empty:
             for ring, fill in [(p.exterior, 1), *((hole, 0) for hole in p.interiors)]:
                 pen.polygon([((x - west) * PX - 0.5, (north - y) * PX - 0.5) for x, y in ring.coords], fill=fill)
     return np.asarray(picture)
@@ -113,10 +115,11 @@ def main(raw="data-raw", out="public/data"):
         for g in sorted((g for c, g in houses if c in VILLAS and area.contains(g.centroid)), key=lambda g: (g.centroid.x, g.centroid.y)):
             box = np.array(g.minimum_rotated_rectangle.exterior.coords)
             sides = np.diff(box[:3], axis=0)
-            along = sides[np.argmax(np.hypot(*sides.T))]
+            long = np.hypot(*sides.T)
+            along = sides[np.argmax(long)]
             along = along / math.hypot(*along)
             across, middle = np.array([-along[1], along[0]]), box[:4].mean(0)
-            reach = np.ceil((np.sort(np.hypot(*sides.T))[::-1] / 2 + PLOT) / STEP) * STEP
+            reach = np.ceil((np.sort(long)[::-1] / 2 + PLOT) / STEP) * STEP
             u, v = (np.arange(-r + STEP / 2, r, STEP) for r in reach)
             x, y = (middle[k] + u[:, None] * along[k] + v[None] * across[k] for k in range(2))
             px, py = np.clip(((x - west) * PX).astype(int), 0, gain.shape[1] - 1), np.clip(((north - y) * PX).astype(int), 0, gain.shape[0] - 1)
@@ -125,29 +128,28 @@ def main(raw="data-raw", out="public/data"):
                 worth, a, b, c, d = best(mine)
                 if worth < WORTH:
                     break
-                at = [(-reach[0] + s * STEP, -reach[1] + t * STEP) for s, t in ((a, c), (b, c), (b, d), (a, d))]
-                p = shapely.Polygon([middle + s * along + t * across for s, t in at])
+                p = shapely.Polygon([middle + (s * STEP - reach[0]) * along + (t * STEP - reach[1]) * across for s, t in ((a, c), (b, c), (b, d), (a, d))])
                 good = mine[a:b, c:d] > 0
                 mine[a:b, c:d] = np.minimum(mine[a:b, c:d], GAIN["taken"] * STEP * STEP)
                 if not (begin.dwithin(p, TOUCH) or any(p.dwithin(q, TOUCH) for q in laid)):
                     continue
                 tone = [float(np.median(t[py, px][a:b, c:d][good])) for t in (light, brown)]
                 gain[py[a:b, c:d], px[a:b, c:d]] = GAIN["never"]  # not for the neighbours
-                found.append((p.difference(ways), *tone, ways.dwithin(p, TOUCH)))
+                found.append((p.difference(ways).intersection(area), *tone, ways.dwithin(p, TOUCH)))
                 laid.append(p)
     dm = lambda g: [int(v) for v in np.round(np.array(g.coords)[:-1] * 10).ravel()]
     kind = lambda light, brown, street: 0 if street and light < 1.45 and brown < 0.12 else 1  # a guess: a photo shows the tone, not the stuff
-    rows, over = [], shapely.Polygon()
+    rows, over, within = [], shapely.Polygon(), shapely.union_all(areas)
     for k in range(2):  # none lies on another
         of = shapely.union_all([p for p, *tone in found if kind(*tone) == k])
-        for p in shapely.get_parts(of.buffer(0.3, join_style="mitre").buffer(-0.8, join_style="mitre").buffer(0.5, join_style="mitre").difference(over).simplify(0.2)):
-            if p.geom_type == "Polygon" and p.area > LEAST:
+        for p in polygons(of.buffer(0.3, join_style="mitre").difference(over).buffer(-0.8, join_style="mitre").buffer(0.5, join_style="mitre").intersection(within).simplify(0.2)):
+            if p.area > LEAST:
                 rows.append([k, dm(p.exterior), *(dm(r) for r in p.interiors if shapely.Polygon(r).area > 1)])
         over = over | of.buffer(0.1)
     rows.sort()
+    assert all(shape(r[1:]).is_valid for r in rows)
     print(len(rows), "areas,", [round(sum(shapely.Polygon(np.reshape(r[1], (-1, 2)) / 10).area for r in rows if r[0] == k)) for k in range(2)], "m2")
-    write = lambda name, items: f'"{name}":[\n' + ",\n".join(json.dumps(i, separators=(",", ":")) for i in items) + "\n]"
-    (out / "garden-paving.json").write_text("{" + write("areas", [dm(a.exterior) for a in areas]) + ",\n" + write("paved", rows) + "}\n")
+    (out / "garden-paving.json").write_text(in_lines({"areas": [dm(a.exterior) for a in areas], "paved": rows}))
 
 
 if __name__ == "__main__":

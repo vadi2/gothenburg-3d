@@ -46,7 +46,7 @@ Also in Högsbohöjd and Högsbotorp. The city surveyed what stands round the pl
   a house, a door, a trunk or a lamp of the game is in the way.
 - **Drives, forecourts and patios:** read by a program off the aerial photos of 2017, 2019, 2021, 2023 and 2025 (`pipeline/garden_paving.py`): 971 places, 4.6 ha. Paved is what is neither
   green nor brown over the years; rectangles square to the house are fitted to that. Of 48 picked at random, 5 are clearly wrong (bare rock, the edge of a wood, a kitchen garden). It misses patios that
-  lie free in a garden, what is always in the shade, and gravel, which looks like dry leaves from the air. **A guess:** what is asphalt (dark, beside a street) and what is slabs, and the colours.
+  lie free in a garden, what is always in the shade, and gravel, which looks like dry leaves from the air. **A guess:** what is asphalt (beside a street, and neither very pale nor brownish) and what is slabs, and the colours.
 - **Beds, shrubs, tables, trampolines:** as in the city's other villa gardens (`src/yards/gardens.js`), at random, but not on that paving. The photos show such things in most gardens; which garden has what is not read off.
 
 ## Dalaskolan, -3890,3185

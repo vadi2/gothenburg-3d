@@ -26,7 +26,7 @@ export const LOOKS = {
   vaxelCare: rebuilt('#d9d8d3', { roof: 'flat', felt: WHITE, cap: '#e2e3e1', board: 0.4, plain: 1, balcony: undefined }),
   // Garages between the rows, each under a small hipped roof.
   vaxelGarage: { style: PLAIN, walls: ['#8a6458'], pitch: 0.5, roof: 'hipped', felt: '#9a5f4c', plain: 1 },
-  vaxelGarageRow: { style: PLAIN, walls: ['#8a6458'], pitch: 0.4, roof: 'gabled', felt: '#8f6153', plain: 1 },
+  vaxelGarageRow: { style: PLAIN, walls: ['#8a6458'], pitch: 0.4, roof: 'gabled', felt: '#6f5b50', plain: 1 },
   hojdenWhite: recent('#bfbdb7'),
   hojdenRose: recent('#9c897f'),
   hojdenPoint: recent(SAGE, { brick: 0, yard: undefined }),
