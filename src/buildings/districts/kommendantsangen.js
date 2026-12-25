@@ -18,6 +18,7 @@ export const LOOKS = {
   koSeventies: seventies([-0.97, 0.22]), koSeventiesSouth: seventies([0.21, -0.98], 1),
   // Known from the air only: white sheet, plaster guessed; brown sheet over pale yellow yard walls.
   koPaleRoof: { style: STONE, walls: ['#d8d0bd', '#d5cdba', '#cfc9bd'], sheet: '#d3d6d4' }, koBrownRoof: { style: STONE, walls: ['#d3c7a9'], sheet: '#94786c' },
+  koBrown: { style: LAMELLA, plain: 1, walls: ['#75635b'], brick: 1, foot: [3.4, '#c3a28f'], roof: 'gabled', sheet: RED }, // Sveagatan 8, seen on Commons: dark brown brick over plaster
   koPattern: town(['#b5996a'], { seed: 104, sheet: RED }),
   koYellow: { style: LAMELLA, plain: 1, walls: ['#ab9166'], brick: 1, foot: [3.3, '#cfc6b0'], roof: 'gabled', sheet: RED },
   koRed13: town(['#8f5c49'], { seed: 100, sheet: RED }),
@@ -41,7 +42,7 @@ const HOUSES = [
   // Majorsgatan and the corner behind it, block 3.
   [-688, 1412, 'koPaleRoof'], [-700, 1440, 'koPaleRoof'], [-720, 1440, 'koPaleRoof'],
   // Block 3: the brick house of 1972. The two old corners are models, src/features/landmarks/vaktposten.js.
-  [-760, 1401, 'koBrick72'], [-730, 1380, 'koBrick72'],
+  [-760, 1401, 'koBrick72'], [-730, 1380, 'koBrick72'], [-752, 1425, 'koBrown'],
   // Block 4, Karl XII: a house of patterned brick, 1907, then yellow brick over a rendered ground floor, 1925 to 1931.
   [-797, 1498, 'koPattern'], [-768, 1524, 'koYellow'], [-764, 1541, 'koYellow'], [-761, 1557, 'koYellow'], [-757, 1575, 'koYellow'], [-757, 1599, 'koYellow'],
   [-779, 1609, 'koYellow'],

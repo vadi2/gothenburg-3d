@@ -1,12 +1,13 @@
 # Kommendantsängen, and Annedal's brick houses of the 1870s and 1880s
 
 From the city museum's conservation programme (volume 1, areas 16 and 17:A: text, plot map, photos in black and white) and the city's aerial
-photo of 2025 for outlines and roofs. Used as reference only. The shades of brick and plaster are ours: no colour photo of these streets was used.
+photo of 2025 for outlines and roofs. Used as reference only. The shades of brick and plaster are ours: no colour photo was used, except for block 3 at Sveagatan (Commons, "vaktposten" in photos.md).
 
 | Block, houses (x, z) | What it is |
 |---|---|
 | 3 Vaktposten: tip -759,1368 | 1903, jugend, soft bay windows, two small towers at the cut corner. Seen on Commons: yellow plaster with thin red brick stripes over a brick ground floor, two hanging turrets on stone consoles, a round stone portal, a curved gable to Sveagatan, a round bay on each street; yard in cream plaster with two round stair towers. `src/features/landmarks/vaktposten.js` |
-| same, -760,1401 and -730,1380 | A large brick house of 1972 |
+| same, -760,1401 and -730,1380 | A large brick house of 1972: dark brown brick, ochre sheet bays |
+| same, -752,1425 (Sveagatan 8) | Dark brown brick with small-paned windows over a pinkish ground floor, red sheet mansard with dormers (seen on Commons; roof built as a plain gable) |
 | same, corner -744,1447 (Sveagatan 10) | 1899, patterned brick and stone, round corner between two gables with a chequered pattern. Red brick, yellow stripes, yellow ground floor on rough grey stone, red sheet roof; yard in yellow brick. Same file |
 | 4 Karl XII | North-west corner patterned brick 1905 to 1907 (-797,1498); north-east corner 1964; the rest 1925 to 1931, six or seven floors, yellow brick over a smooth rendered ground floor, a broad rendered moulding under the eaves |
 | 5 Utanverket | Corner -738,1492: 1913, six floors, red brick. The others 1899 to 1924, plain, pale facing brick, iron balconies |
