@@ -19,8 +19,8 @@ for (const level of Object.keys(LEVELS)) {
   const missing = files(level).filter((f) => !existsSync(f));
   check(`every picture is there for ${level}`, !missing.length, missing.join(' '));
 }
-const size = [...files('standard'), ...['rider', 'backpack', 'helmet'].map((n) => `public/models/${n}.glb`), 'public/sky/street.webp', 'public/sky/houses.webp', ...readdirSync('public/models/people').map((n) => `public/models/people/${n}`)].reduce((s, f) => s + statSync(f).size, 0) / 2 ** 20;
-check('Standard fetches at most 8 MB', size <= 8, `${size.toFixed(2)} MB`);
+const megabytes = [...files('standard'), ...['rider', 'backpack', 'helmet'].map((n) => `public/models/${n}.glb`), 'public/sky/street.webp', 'public/sky/houses.webp', ...readdirSync('public/models/people').map((n) => `public/models/people/${n}`)].reduce((s, f) => s + statSync(f).size, 0) / 2 ** 20;
+check('Standard fetches at most 8 MB', megabytes <= 8, `${megabytes.toFixed(2)} MB`);
 const sources = readFileSync('public/materials/SOURCES.md', 'utf8'), credits = readFileSync('public/credits.html', 'utf8');
 const unnamed = Object.entries(MATERIALS).map(([n, m]) => (m.own ? [`| ${n} | Photo of the ground`, `<code>${n}</code> (${m.own})`] : [`polyhaven.com/a/${m.source}`, `polyhaven.com/a/${m.source}`]))
   .filter(([a, b]) => !sources.includes(a) || !credits.includes(b)).map(([a]) => a);
@@ -79,7 +79,12 @@ if (part !== 2) {
 await page.keyboard.press('KeyF');
 check('F takes off', await page.evaluate(() => { window.__game.ctx.renderer.setAnimationLoop(null); return window.__game.ctx.mode; }) === 'fly');
 await drawing(page, true); // from here on only `picture` draws
-await page.setViewportSize({ width: 960, height: 540 });
+/** The game hears of a new size a moment later. Without waiting, section 3 drew nine times as many pixels as it should. */
+const size = async (width, height) => {
+  await page.setViewportSize({ width, height });
+  await page.waitForFunction((w) => window.__game.ctx.renderer.domElement.width === w, width, { polling: 50 });
+};
+await size(960, 540);
 if (part !== 1) {
   const far = await page.evaluate(async () => {
     const { ctx, land } = window.__game, { renderer, scene, camera } = ctx, gl = renderer.getContext();
@@ -96,6 +101,7 @@ if (part !== 1) {
     ctx.fly.place();
     settle();
     const far = scene.getObjectsByProperty('name', 'far version'), shown = far.filter((o) => o.layers.mask);
+    const warm = () => { renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1); renderer.render(scene, camera); renderer.setScissorTest(false); }; // see 3.
     const corners = (g) => g.index?.count ?? g.attributes.position.count;
     const sum = (list, of) => list.reduce((s, o) => s + corners(of(o)) / 3, 0);
     const out = {
@@ -108,7 +114,7 @@ if (part !== 1) {
       gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, px);
       return px;
     };
-    picture();
+    warm();
     const now = picture();
     for (const o of shown) { o.layers.mask = 0; o.parent.layers.mask = 1; }
     const plain = picture();
@@ -160,7 +166,7 @@ if (part !== 1) {
 
 // ---------- 3. Bare depth first, seen from the bike.
 {
-  await page.setViewportSize({ width: 480, height: 270 });
+  await size(320, 180); // a wall that shows, shows all over: more pixels only take longer
   const first = await page.evaluate((part) => {
     const { ctx, land, player } = window.__game, { renderer, scene, camera } = ctx, gl = renderer.getContext();
     const size = gl.drawingBufferWidth * gl.drawingBufferHeight * 4;
