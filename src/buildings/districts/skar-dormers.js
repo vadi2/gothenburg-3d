@@ -31,8 +31,8 @@ const HOUSES = [
   [2556, 1344, [2561.4, 1338.6, 2, '#8f7a6c'], [2561, 1348, 2, PALE], [2556.6, 1326.6, 2, PALE], [2555.2, 1361.4, 2, PALE]],
 ];
 
-// Cut into the northern slope, with a red front above it.
-const TOPS = [[2558, 948, { kind: 'terrace', w: 5.4, d: 2.6, at: [2557.8, 944.8], over: 1.4, col: '#8d4a42' }]];
+// Cut into the northern slope, with a red front above it; and the chimney.
+const TOPS = [[2558, 948, { kind: 'stack', w: 0.9, d: 0.7, at: [2561.1, 947.6] }, { kind: 'terrace', w: 5.4, d: 2.6, at: [2557.8, 944.8], over: 1.4, col: '#8d4a42' }]];
 
 const PANES = [[2556, 1344, 'W'], [2151, 1060, 'EW'], [2033, 1154, '']]; // roof windows in a row: the slopes that have them, no others; '': none
 

@@ -13,7 +13,7 @@ const SLATE = '#4a5158', SHEET = '#96483f'; // five of the six roofs of the nort
 // that colour, always sheet, and a point in the court, x and z, that this slope falls to]
 const HOUSES = [
   // the northern block, open to the south
-  [1794, 1155, RED, SLATE, 0, CREAM, SHEET, 1808, 1160], [1794, 1178, RED, SLATE, 0, 0, SHEET, 1815, 1178], [1803, 1199, RED, SLATE, 0, 0, SHEET, 1807, 1190], [1821, 1146, RED, SLATE, 0, CREAM, SHEET, 1815, 1165], [1832, 1162, RED, SLATE, 0, 0, SHEET, 1815, 1165], [1832, 1179, YELLOW, '#60696f', 0],
+  [1794, 1155, RED, SLATE, 0, CREAM, SHEET, 1808, 1160], [1794, 1178, RED, SLATE, 0, 0, SHEET, 1815, 1178], [1803, 1199, RED, SLATE, 0, 0, SHEET, 1808, 1180], [1821, 1146, RED, SLATE, 0, CREAM, SHEET, 1815, 1165], [1832, 1162, RED, SLATE, 0, 0, SHEET, 1815, 1165], [1832, 1179, YELLOW, '#60696f', 0],
   // the one south of it
   [1837, 1206, YELLOW, '#775e60', 0, CREAM], [1861, 1198, RED, '#46474b', 0, CREAM, '#85665f', 1853, 1225], [1869, 1213, YELLOW, '#8d9aa0', 0, CREAM], [1876, 1238, YELLOW, '#626b71', 0, CREAM], [1880, 1265, PALE, '#b9623f', 1, 0, '#94433b', 1860, 1250],
   [1859, 1272, YELLOW, '#93544e', 0], [1840, 1278, YELLOW, '#8dac9d', 0, 0, '#524a4e', 1840, 1250], [1820, 1283, RED, '#7f5f56', 0], [1812, 1266, RED, '#b45a3b', 1], [1808, 1251, RED, '#b8603f', 1], [1808, 1236, YELLOW, '#7e5d56', 0, CREAM], [1833, 1226, CREAM, '#909ca2', 0],
