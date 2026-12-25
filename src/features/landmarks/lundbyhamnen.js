@@ -1,17 +1,17 @@
 // The two modern houses at the harbour basin of Lundbyhamnen, by Lindholmen's eastern edge.
 // Kanalhuset (2003, built for a maker of cameras, since 2007 for radio and television): a long hall of glass towards the water under a dark roof that
 // rises to a sharp point on thin columns; behind it low black studios. And the office next to it (2015): a skin of glass before walls of red wood
-// and wide windows, on a ground floor with rust-brown posts that reaches further out than the floors above and carries a terrace.
+// and wide windows, on a ground floor with rust-brown posts that reaches further out than the floors above on the side towards the water, where it carries a terrace.
 // Outlines and heights: the city's base map (CC0); roofs: the aerial photo of 2025. The look: photos, used as reference only (kanalhuset and semcon in
 // docs/reference/photos.md). The rise of the point is worked out from the photo, to about 1 m. Guesses: the walls of the studios, all doors. No signs.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { along, DOWN, field, ledge, range, UP, worldOf } from './boards.js';
-import { edges, lid } from './facade.js';
+import { edges, wall } from './facade.js';
 
 const LINE = paint('#2a2728', 0), ROOF = paint('#474a4f', 'roofing'), RIM = paint('#1d1e21', 0), SOFFIT = paint('#fbf7f0', 0), POST = paint('#5b4d47', 0), BLACK = paint('#2b2d30', 0), GREY = paint('#8b8f94', 0), PALE = paint('#dadcdc', 0);
 const DARK = paint('#38424a', 'pane'), ROOM = paint('#4b4a3f', 'paneRoom'), WARM = paint('#5e5540', 'paneLit'), HALL = paint('#7c4028', 'paneLit');
-const BLUE = paint('#8fa3ad', 'pane'), BLUE_LIT = paint('#98a7ac', 'paneLit'), RED = paint('#6b1f1a', 'pane'), RUST = paint('#5a463c', 0), SKYLIGHT = paint('#7fa3aa', 'pane'), STEEL = paint('#23262a', 0);
+const BLUE = paint('#8fa3ad', 'pane'), BLUE_LIT = paint('#98a7ac', 'paneLit'), RED = paint('#7a2f26', 0), RUST = paint('#5a463c', 0), SKYLIGHT = paint('#7fa3aa', 'pane'), STEEL = paint('#23262a', 0);
 
 /** Straight lines between the given [x, y]. */
 const between = (list) => (x) => { let i = 1; while (i < list.length - 1 && x > list[i][0]) i++; const [[a, p], [b, q]] = [list[i - 1], list[i]]; return p + ((q - p) * (x - a)) / (b - a); };
@@ -56,7 +56,7 @@ function kanalhuset(p, f, drop) {
 
   f.walls(HALLS, -drop, 0.3, STEEL);
   edges(HALLS).forEach((e, i) => { if (i !== 3) glassHall(f, e, i + 1); });
-  { const [x0, z0] = HALLS[4], [x1, z1] = HALLS[3]; f.walls([[x0, z0], [x1, z1], [x1, z1 + 0.01], [x0, z0 + 0.01]], -drop, 14.4, BLACK); }
+  wall(f, edges(HALLS)[3], 0.3, (x) => HEIGHT(x) - 0.4, BLACK); // its top hides in the roof
   const plant = [[37.5, -14], [107.6, -11.7], [108, -18.3], [54.7, -23.1]]; // the long wedge on the roof
   f.walls(plant, 14, 17.3, BLACK); top(f, plant, 17.3, ROOF); f.band(plant, 17.1, 17.42, 0.08, GREY);
 
@@ -82,19 +82,27 @@ const FLOORS = map([[-1105.2, 681.7], [-1085, 703.7], [-1064.8, 697.1], [-1038.6
 const BASE = map([[-1104.2, 682.1], [-1085, 702.8], [-1065.3, 696.4], [-1039.6, 672], [-1052.6, 634.2]]);
 const ATRIUM = map([[-1074.9, 691.8], [-1052.9, 671.5], [-1056.8, 662], [-1070.7, 666.2], [-1083.8, 681.1]]);
 
+const inward = (P) => P.n.map((v) => -v);
 function office(p, f, drop) {
+  const base = edges(BASE), skin = edges(FLOORS);
   const LOW = 5, HIGH = 19.3, STOREY = (HIGH - LOW) / 4;
   // The ground floor: large panes between rust-brown posts under a band of the same metal; the terrace on it.
   f.walls(BASE, -drop, 0.25, STEEL); f.walls(BASE, 0.25, 3.7, DARK); f.walls(BASE, 3.7, LOW, RUST); top(f, BASE, LOW - 0.02, ROOF);
-  for (const e of edges(BASE)) {
+  for (const e of base) {
     const P = along(e), n = Math.round(e.len / 2.3), w = e.len / n;
     for (const i of range(n)) { if (hash01(i * 2.9 + e.len) < 0.5) field(f.fine, P, ROOM, i * w, (i + 1) * w, 0.25, 3.7, 0.02); }
     for (const i of range(n + 1)) { const [x, , z] = P(i * w, 0); f.block(x, z, ...e.n, 0.22, 0.05, 3.9, 0.3, RUST); }
   }
-  for (const e of edges(BASE).slice(3)) { const P = along(e); field(f.fine, P, STEEL, 0, e.len, LOW + 1.05, LOW + 1.12, -0.1); for (let t = 0; t < e.len; t += 0.3) f.fine.quad(STEEL, P(t, LOW, -0.1), P(t + 0.03, LOW, -0.1), P(t + 0.03, LOW + 1.05, -0.1), P(t, LOW + 1.05, -0.1), P.n), f.fine.quad(STEEL, P(t, LOW, -0.12), P(t + 0.03, LOW, -0.12), P(t + 0.03, LOW + 1.05, -0.12), P(t, LOW + 1.05, -0.12), P.n.map((v) => -v)); }
+  const free = ([x, , z]) => skin.some(({ a, n }) => (x - a[0]) * n[0] + (z - a[1]) * n[1] > 0.1); // not inside the floors
+  for (const e of base.slice(3)) { // the railing of the terrace, where there is one
+    const P = along(e), on = range(Math.floor(e.len / 0.3) + 1).map((i) => i * 0.3).filter((t) => free(P(t, 0, -0.1)));
+    ledge(f, P, STEEL, on[0], on.at(-1) + 0.03, LOW + 1.05, LOW + 1.12, -0.08, -0.14);
+    f.fine.quad(STEEL, P(on[0], LOW + 1.05, -0.14), P(on.at(-1), LOW + 1.05, -0.14), P(on.at(-1), LOW + 1.12, -0.14), P(on[0], LOW + 1.12, -0.14), inward(P));
+    for (const t of on) for (const [d, n] of [[-0.1, P.n], [-0.12, inward(P)]]) f.fine.quad(STEEL, P(t, LOW, d), P(t + 0.03, LOW, d), P(t + 0.03, LOW + 1.05, d), P(t, LOW + 1.05, d), n);
+  }
   // Four floors behind the skin of glass: red wood with windows in groups, a thin dark line at each floor and between the panes.
   top(f, FLOORS, LOW - 0.12, STEEL, DOWN); f.walls(FLOORS, LOW - 0.12, LOW, STEEL);
-  for (const e of edges(FLOORS)) {
+  for (const e of skin) {
     const P = along(e), n = Math.round(e.len / 1.35), w = e.len / n;
     f.quad(RED, P(0, LOW), P(e.len, LOW), P(e.len, HIGH), P(0, HIGH), P.n);
     for (const k of range(4)) {
@@ -106,11 +114,11 @@ function office(p, f, drop) {
   }
   f.band(FLOORS, HIGH - 0.12, HIGH + 0.1, 0.07, STEEL); top(f, FLOORS, HIGH, ROOF);
   f.walls(ATRIUM, HIGH, HIGH + 0.6, GREY); top(f, ATRIUM, HIGH + 0.6, SKYLIGHT);
-  const north = edges(FLOORS)[1]; ledge(f, along(north), STEEL, 0.5, 17.5, 4.4, 4.6, 2.7);
+  ledge(f, along(base[1]), STEEL, 1, 18, 4.4, 4.6, 3.5);
 }
 
 const POINT = [-1095.2, -492.3], HEADING = 73.17, world = worldOf(POINT, HEADING);
 export default [
-  { name: 'Kanalhuset, Lundbyhamnen', origin: POINT, heading: HEADING, at: world([80, -40]), door: [40, -3], open: true, fine: true, tall: true, build: kanalhuset, solids: [HALLS, STUDIOS, NORTH, LINK] },
-  { name: 'The office by Lundbyhamnen', origin: OFFICE_AT, heading: 0, at: OFFICE_AT, door: [34, 0], open: true, fine: true, build: office, solids: [BASE, FLOORS] },
+  { name: 'Kanalhuset, Lundbyhamnen', origin: POINT, heading: HEADING, at: world([80, -40]), door: [40, -3], open: true, fine: true, tall: 14, build: kanalhuset, solids: [HALLS, STUDIOS, NORTH, LINK] },
+  { name: 'The office by Lundbyhamnen', origin: OFFICE_AT, heading: 0, at: OFFICE_AT, door: [34, 0], open: true, fine: true, build: office, solids: [BASE] },
 ];
