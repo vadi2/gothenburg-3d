@@ -1,4 +1,4 @@
-// What grows in the courtyards of Kallebäck, between the terraces in Skår and round the works yard (T55): rows of shrubs for place.js, [x, z, dx, dz, length].
+// What grows in the beds of Kallebäck, between the terraces in Skår and between the stepped homes in Mölndal (T55): rows of shrubs for place.js, [x, z, dx, dz, length, no hedge, in a narrow bed beside a path].
 import { bedRows } from './karralund-gardens.js';
 import { RING_BEDS, RING_BOXES, RING_PLAY } from './kalleback-ring.js';
 import { BEDS } from './kalleback-site.js';
@@ -34,4 +34,4 @@ const raised = BEDS.flatMap(([line, wide]) => line.slice(1).flatMap(([bx, bz], i
   return Array.from({ length: n }, (_, k) => { const v = ((k + 0.5) / n - 0.5) * (wide - 0.4); return [(ax + bx) / 2 - dz * v, (az + bz) / 2 + dx * v, dx, dz, len - 0.6]; });
 }));
 
-export const COURT_ROWS = [...bedRows([...RING_BEDS, ...STEP_BEDS, ...TERRACE_BEDS, ...WORKS_BEDS]).flatMap(cut), ...raised];
+export const COURT_ROWS = [...bedRows([...RING_BEDS, ...STEP_BEDS, ...WORKS_BEDS]).flatMap(cut), ...bedRows(TERRACE_BEDS, true).map((row) => [...row, undefined, true]), ...raised];

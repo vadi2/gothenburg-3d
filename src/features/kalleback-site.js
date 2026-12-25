@@ -65,7 +65,7 @@ export default {
       ctx.addCollider(Float64Array.from({ length: 16 }, (_, k) => (k % 2 ? z - 0.6 * reach * Math.sin((k >> 1) * Math.PI / 4) : x + 0.6 * reach * Math.cos((k >> 1) * Math.PI / 4))), 'landmark');
     }
     const boxes = CONTAINERS.map(([x, z, rot, colour]) => { // on a slope partly dug in, partly on blocks
-      const [low, high] = stand(x, z, rot, 6.06, 2.44), foot = low + 0.35 * (high - low);
+      const [low, high] = stand(x, z, rot, 6.06, 2.44), foot = Math.max(low + 0.35 * (high - low), high - 0.7);
       if (foot - low > 0.05) add(new BoxGeometry(5.7, foot - low + 0.3, 2.1), BLOCKS, x, (foot + low - 0.3) / 2 + 0.03, z, rot);
       return [x, foot, z, rot + Math.PI / 2, colour];
     });
@@ -77,6 +77,8 @@ export default {
       add(new BoxGeometry(22.4, foot - low + 0.3, 6.6), BLOCKS, mx, (foot + low - 0.3) / 2 + 0.03, mz, rot);
       put('kalleback-site-cabins', model.hut, Array.from({ length: 18 }, (_, k) => { const [a, b] = at((k % 9 - 4) * 2.52, -0.6); return [a, foot + (k < 9 ? 0 : 2.76), b, rot, CABIN]; }));
       stand(...at(12.8, 3.4), rot, 2.9, 1.1); // the stairs
+      stand(...at(0, 4.55), rot, 2, 1.1); // and the steps up to the lower doors
+      for (let k = 0; k < 4; k++) beam(0, -0.12 - 0.22 * k, 4.12 + 0.28 * k, 2, 0.06, 0.3);
       for (const y of [0.08, 2.76]) beam(0, y, 3.4, 22.6, 0.08, 1.15);
       for (const y of [3.3, 3.85]) beam(0, y, 3.94, 22.6, 0.05, 0.05);
       for (let k = 0; k < 10; k++) beam((k - 4.5) * 2.5, (3.65 + low - foot) / 2, 3.94, 0.06, 4.05 + foot - low, 0.06);

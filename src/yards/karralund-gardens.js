@@ -50,10 +50,10 @@ export const RINGS = [[2926.5, 869.2, 1], [2955.5, 838.6, 0.9], [2952.6, 901.2, 
 /** Tables with chairs on the inner places: x, z, turn. */
 export const TABLES = [[2962.7, 842.4, 0.95], [2989.4, 882.6, -0.7], [2934, 876.2, 0.9], [2959.1, 909.3, 0.95], [2895.6, 896.6, -0.7], [2854.5, 910.3, 1.1], [2866.2, 940.3, 0.18]];
 
-/** Rows of shrubs that fill beds, for yards/place.js: [x, z, dx, dz, length], along the longest side of each bed and 1.1 m apart. */
-export const bedRows = (beds) => beds.flatMap((ring) => {
+/** Rows of shrubs that fill beds, for yards/place.js: [x, z, dx, dz, length], 1.1 m apart, along the longest line between two corners of each bed, or along its longest edge. */
+export const bedRows = (beds, byEdge = false) => beds.flatMap((ring) => {
   let [dx, dz, longest] = [0, 0, 0];
-  for (const [i, [ax, az]] of ring.entries()) for (const [bx, bz] of ring.slice(i + 1)) {
+  for (const [i, [ax, az]] of ring.entries()) for (const [bx, bz] of byEdge ? [ring[(i + 1) % ring.length]] : ring.slice(i + 1)) {
     const d = Math.hypot(bx - ax, bz - az);
     if (d > longest) [dx, dz, longest] = [(bx - ax) / d, (bz - az) / d, d];
   }
