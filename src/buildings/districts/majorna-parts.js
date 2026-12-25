@@ -37,7 +37,7 @@ export const LOOKS = {
   bangatan18: { style: WOOD, walls: ['#d5cdb9'], roof: 'gabled', tiles: 1, felt: '#c58672' },
   bangatan6: { style: LAMELLA, plain: 1, walls: ['#d9d2c0'], roof: 'gabled', pitch: 0.42, sheet: '#a85a4e' },
   // The house behind it: cream plaster, one low slope of red sheet that falls towards the street, and a bare end wall with a painting (src/landmarks/wall-paintings.js).
-  bangatanPainted: { style: LAMELLA, plain: 1, walls: ['#d9d4c0'], gable: '#d9d4c0', across: { to: [0.18, 0.98] }, shut: 1, street: 1, sober: 1, roof: 'skillion', pitch: 0.36, falls: [-1895, -990], sheet: '#8a2f33', soffit: '#8a2f33', eaves: 0.12 },
+  bangatanPainted: { style: LAMELLA, plain: 1, walls: ['#d9d4c0'], gable: '#d9d4c0', across: { to: [-0.18, 0.98] }, shut: 1, street: 1, sober: 1, roof: 'skillion', pitch: 0.36, falls: [-1895, -990], sheet: '#8a2f33', soffit: '#8a2f33', eaves: 0.12 },
   bangatan8: { style: STONE, walls: ['#d6cdb6'], roof: 'gabled', sheet: '#b4c0c6', cap: '#b4c0c6' },
   asgatan: { style: LAMELLA, walls: ['#dcc684'], roof: 'gabled', tiles: 1, felt: '#a8705a' },
   // Mariaplan: a slab under tiles, a row of shops in front of it.

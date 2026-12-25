@@ -337,7 +337,7 @@ export const PAINTINGS = [
   // On the white wall of src/features/landmarks/valhalla-ip.js: its line EAST from the other end, 5 cm clear of its face (half its thickness is 0.12 m). Move them together.
   { name: 'Valhalla', path: [[1440.4, 686], [1441.8, 665.4], [1441.6, 652.8], [1440.7, 641.5], [1437.3, 619.9]], strip: [0.45, 2.7], out: 0.17, size: [66.5, 2.25], sharp: 60, draw: comic },
   // The gable towards Skansberget as far as the balconies of the house next door, from the eaves down to the stone foot.
-  { name: 'Skanstorget', house: [-5004, -13294], path: [[-500.4, 1329.4], [-492.8, 1336.1]], shape: [[0, 3.7], [10.13, 3.7], [10.13, 22.3], [0, 22.3]], size: [10.13, 18.6], sharp: 66, draw: octopus },
+  { name: 'Skanstorget', house: [-5004, -13294], path: [[-500.4, 1329.4], [-492.87, 1336.17]], shape: [[0, 3.7], [10.13, 3.7], [10.13, 22.3], [0, 22.3]], size: [10.13, 18.6], sharp: 66, draw: octopus },
   // The end wall towards the lane, under a roof with a single slope that falls to the right.
   { name: 'Bangatan', house: [-18803, -9867], path: [[-1870.2, 984.8], [-1880.3, 986.7]], shape: [[0.2, 0], [9.9, 0], [9.9, 8.4], [0.2, 8.4]], size: [9.7, 8.4], sharp: 80, bare: true, draw: seal },
   // A hut of the school's, the wall towards the street.
