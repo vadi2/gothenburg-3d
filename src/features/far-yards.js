@@ -1,7 +1,7 @@
 // Asphalt, bays and parked cars round the estates beyond the height grid of the city, where lawn or wood was: src/yards/far-yards-plan.js. Laid on the hills of outskirts.js once these are there.
 import { flatToXZArray, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
-import { COURTS, DECK, ROWS, YARDS } from '../yards/far-yards-plan.js';
+import { BEDS, COURTS, DECK, ROWS, YARDS } from '../yards/far-yards-plan.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { streetMaterial } from './outskirts.js';
 
@@ -82,7 +82,17 @@ function draw(ctx) {
   };
   const over = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }; // the streets have twice as much
   lay('far-yards-asphalt', YARDS.map((rings) => [rings.map(flat), [0, 0, 0]]), LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
-  lay('far-yards-courts', COURTS.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT, new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'color');
+  lay('far-yards-courts', COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray()]), COURT, new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'color');
+  for (const [x, z, r, h] of BEDS) { // the wall, and the soil a hand below its edge
+    const foot = high(x, z) - 0.3, rim = new THREE.LatheGeometry([[r, 0], [r, h + 0.3], [r - 0.3, h + 0.3], [r - 0.3, h + 0.2]].map(([a, b]) => new THREE.Vector2(a, b)), 28), soil = new THREE.CircleGeometry(r - 0.3, 28).rotateX(-Math.PI / 2);
+    for (const [g, colour, y] of [[rim, '#a8a298', foot], [soil, '#5f6b3a', foot + h + 0.2]]) {
+      const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: colour }));
+      mesh.position.set(x, y, z);
+      mesh.receiveShadow = mesh.castShadow = true;
+      group.add(mesh);
+    }
+    ctx.addCollider(Float64Array.from({ length: 24 }, (_, i) => (i % 2 ? z + r * Math.cos((i >> 1) * Math.PI / 6) : x + r * Math.sin((i >> 1) * Math.PI / 6))), 'landmark');
+  }
   return group;
 }
 

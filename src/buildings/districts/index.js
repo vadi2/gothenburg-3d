@@ -15,6 +15,7 @@ import * as chalmers from './chalmers.js';
 import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
 import * as easternEdge from './eastern-edge.js';
+import * as bjorkekarrVillasEast from './bjorkekarr-villas-east.js';
 import * as easternEstates from './eastern-estates.js';
 import * as eklandagatan from './eklandagatan.js';
 import * as entrances from './entrances.js';
@@ -200,6 +201,7 @@ const DISTRICTS = [
   torpaHospital,
   vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
+  bjorkekarrVillasEast,
   easternEstates, // beyond the map, in a list of their own
   harlanda,
   kalltorp,
