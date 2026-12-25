@@ -34,6 +34,7 @@ GONE = [(4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (
         (3774.5, -2269.6),  # a shed by the railway where cars are parked
         (4764.7, -757.2),  # Björkekärrs kyrka, one outline for five roofs: in ADDED
         (5100.5, -847.9),  # a long house at Trätorget and the shops before it, one outline: in ADDED
+        (4736.5, -834.9), (4703.6, -838.4),  # two houses south of Stabbetorget, one outline each for a block that stands out of a longer house: in ADDED
         (4641.2, -824.6), (4660, -794.6),  # buildings.json has these
         (5156, -1455.7), (4745.2, -867), (4833.2, -895.5), (4973.9, -1424.6), (4990.8, -1338.7), (5062.6, -1869),  # "roofs" of the base map that the photo does not show: a car park, a fringe, spots under trees and in a flower bed
         (4714.5, -681.8), (5320.9, -1466.7), (5334.3, -1502.4), (5413.8, -1386.3), (5579.1, -1322.4), (5594.4, -1323.4), (5732.6, -966.2), (5655.6, -994.8)]  # ... and pieces of balconies, bays and a ridge, and two sheds as one that the look of the homes has
@@ -42,6 +43,8 @@ ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärr
          [[47543, 7486, 47779, 7564, 47745, 7653, 47602, 7606, 47583, 7665, 47491, 7634]], [[47491, 7634, 47592, 7668, 47566, 7756, 47539, 7747, 47528, 7783, 47463, 7763]],
          [[47760, 7401, 47830, 7429, 47778, 7564, 47705, 7540]], [[47602, 7606, 47648, 7621, 47631, 7705, 47639, 7726, 47615, 7737, 47603, 7714, 47579, 7711, 47583, 7665]],
          [[50958, 8114, 51078, 8124, 51027, 8775, 50908, 8765]], [[51058, 8384, 51097, 8387, 51065, 8814, 51024, 8812, 51027, 8775]], [[50922, 8766, 51027, 8775, 51024, 8812, 51015, 8834, 50965, 8857, 50916, 8854]],  # Trätorget: the long house, the shops along it and round its end
+         [[47182, 8608, 47453, 8646, 47495, 8358, 47502, 8309, 47546, 8146, 47250, 8042, 47215, 8141, 47413, 8209, 47398, 8296, 47376, 8438, 47367, 8531, 47198, 8504]], [[47315, 8429, 47336, 8287, 47457, 8304, 47436, 8446]], [[47453, 8646, 47511, 8654, 47553, 8367, 47495, 8358]],  # south of Stabbetorget: a house round three sides of a yard, the block on it, the low part along the street; the house west of it, and its block. Base map, the depth of the blocks off the photo
+         [[47132, 8516, 46881, 8388, 46929, 8294, 47179, 8423]], [[47019, 8270, 47148, 8336, 47092, 8444, 46963, 8378]],
          [[50035, 14678, 50036, 14586, 50453, 14586, 50450, 14678]],  # outlines as in the file: in the photo, but not in the map; the long low house north of the children's hospital
          [[51119, 13117, 51119, 13001, 51188, 13001, 51184, 12715, 51438, 12711, 51438, 12687, 51552, 12685, 51557, 13112], [51303, 12998, 51441, 12998, 51439, 12824, 51301, 12826]],  # the one round a yard south-east of it, off the base map
          [[50923, 12995, 51045, 12995, 51045, 12905, 50923, 12905]]]  # and the dark one beside its western end, not on the base map either
