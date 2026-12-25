@@ -6,6 +6,7 @@
 // It doesn't find: wrong values and missing arguments, misspelled options ({ roughnes: 1 }), wrong names shorter than 6 letters, wrong names that exist somewhere else or
 // resemble nothing, a property set with one letter for another or with one s more (stats.horses may be right) or on a short, common name of a variable, too many arguments to three.js. Imports that three.js doesn't have stop `npm run build`.
 // Usage: node tests/types.mjs
+// run-all: 13 s, 1.3 GB
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
