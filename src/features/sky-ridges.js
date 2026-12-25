@@ -84,31 +84,27 @@ function* map(T, water, landuse, buildings) {
 }
 
 /**
- * Haze, and only from where the fog is complete. The fog has one colour, that of the middle of the picture;
- * here each direction has its own, as `low` in the dome of environment.js, or valleys would show as pale bands before the sky.
+ * Haze, and only from where the fog is complete.
  */
-function hazeOnly({ THREE, sky, terrain: T }) {
+function hazeOnly({ THREE, terrain: T }) {
   const material = new THREE.MeshBasicMaterial({ name: 'ridge haze' });
   const grey = new THREE.DataTexture(new Uint8Array([125, 125, 112, 255]), 1, 1); // until the map is drawn
   grey.needsUpdate = true;
   const own = material.userData = { land: { value: grey }, area: { value: new THREE.Vector4(T.x0, T.z0, 1 / ((T.cols - 1) * T.cell), 1 / ((T.rows - 1) * T.cell)) } };
   material.onBeforeCompile = (shader) => {
-    const { horizon, glow, glowI, sunDir } = sky.uniforms;
-    Object.assign(shader.uniforms, { horizon, glow, glowI, sunDir }, own);
+    Object.assign(shader.uniforms, own);
     shader.vertexShader = shader.vertexShader
-      .replace('void main() {', 'uniform vec4 area;\nvarying vec3 vWay;\nvarying vec2 vPlace;\nvoid main() {')
-      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvWay = mvPosition.xyz * mat3( viewMatrix );\nvPlace = ( position.xz - area.xy ) * area.zw;');
+      .replace('void main() {', 'uniform vec4 area;\nvarying vec2 vPlace;\nvoid main() {')
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvPlace = ( position.xz - area.xy ) * area.zw;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', 'uniform vec3 horizon, glow, sunDir;\nuniform float glowI;\nuniform sampler2D land;\nvarying vec3 vWay;\nvarying vec2 vPlace;\nvoid main() {')
+      .replace('void main() {', 'uniform sampler2D land;\nvarying vec2 vPlace;\nvoid main() {')
       .replace('#include <fog_fragment>', `
         #ifndef USE_FOG
           discard; // someone took the fog away: the ground is in view all the way
         #else
-        if ( length( vWay ) < fogFar ) discard; // the distance perf.js goes by
-        float toSun = max( 0.0, dot( normalize( vWay.xz ), normalize( sunDir.xz ) ) );
-        vec3 low = mix( horizon, glow, glowI * 0.85 * toSun * toSun * toSun );
-        vec3 lit = texture2D( land, vPlace ).rgb * dot( horizon, vec3( 0.4 ) ); // as light as the day is
-        gl_FragColor.rgb = mix( lit, low * airShade(), airMost() );
+        if ( length( vAirWay ) < fogFar ) discard; // the distance perf.js goes by
+        vec3 lit = texture2D( land, vPlace ).rgb * dot( fogColor, vec3( 0.4 ) ); // as light as the day is
+        gl_FragColor.rgb = mix( lit, airColor() * airShade(), airMost() );
         #endif`);
   };
   return material;
