@@ -36,6 +36,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [small-rows.md](small-rows.md) | Row houses of the 1940s in Tolered and Bräcke: homes 6 m wide, a chimney each, tiles in a colour of their own from home to home |
 | [danaplatsen.md](danaplatsen.md) | The block of 2025 at Danaplatsen: three parts in slate, pale sheet and plaster, a tall dark roof on the middle |
 | [odd-houses.md](odd-houses.md) | Four places on western Hisingen that are no ordinary flats: a brick office of seven parts, a bare brick house, flats with a low side, Jättestensskolan |
+| [uneven-west.md](uneven-west.md) | Blocks on western Hisingen whose parts differ in height: towers, low halls and links, measured by the city |
 | [schools-west.md](schools-west.md) | Twenty schools, preschools, a care home and shops on western Hisingen: their parts, roof edges measured by the city, roofs and walls |
 | [west-odd-houses.md](west-odd-houses.md) | Fifty-one single larger houses on western Hisingen: walls and roofs read off the aerial photos, with what is only assumed |
 | [villa-roofs-west.md](villa-roofs-west.md) | 1264 villas on western Hisingen and 322 houses without a type: 639 have a turned ridge, a gable across, wings or a low roof, read off the aerial photo of 2025; what that photo cannot tell |

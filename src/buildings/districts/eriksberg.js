@@ -77,7 +77,7 @@ export const LOOKS = {
   // Behind the shipyard's halls: the tower of 85 m in red-brown brick with its top floors in bluish glass, and red brick with white balconies.
   crownTower: { style: LAMELLA, plain: 1, walls: ['#6e5850'], brick: 1, roof: 'flat', cap: '#8a7a72', deck: PALE, set: [9.6, 1.6, '#8ea3b0'] },
   hallsRed: { style: LAMELLA, fresh: 1, walls: ['#7b5a50', '#6a4c46'], brick: 1, roof: 'flat', cap: '#6d625c', deck: PALE, balcony: { cols: ['#e2e4e2'], every: 1, min: 14 } },
-  // West of them, finished in 2023: a bar of twelve floors under pale sheet, its top floor set back on the long sides; a house of four floors, and a garden on a low roof. The colour of their walls is a guess.
+  // West of them: a bar of 37 m under pale sheet, its top floor set back on the long sides; a house of 14 m, and a garden on a low roof. Pale walls, as one end of the bar shows.
   hallsHigh: { style: LAMELLA, fresh: 1, walls: ['#c3b8a6'], roof: 'flat', cap: '#a9b1b6', deck: ['#c9cfd2'], set: [3, 1.8, '#a9b5bd'], balcony: { cols: ['#d5d8d6'], every: 3, min: 20, to: [-0.34, -0.94] } },
   hallsLow: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#c3b8a6'], roof: 'flat', cap: '#c9cfd2', deck: ['#c3cacd'], noPlant: 1 },
   hallsTerrace: { style: LAMELLA, fresh: 1, plain: 1, walls: ['#c3b8a6'], roof: 'flat', cap: '#b9b4a8', deck: ['#a08f77'], planted: 1, noPlant: 1 },
