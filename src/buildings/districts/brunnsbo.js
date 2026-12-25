@@ -64,7 +64,7 @@ const garages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#6b2f2b'], r
 const paleGarages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#cdbfa6'], roof: 'flat', felt: '#b3b9ad', cap: '#c3c7bd', gates: [0.76, -0.65] }];
 
 /** A low house in the yard between the pale towers, with stonecrop on its flat roof. The walls are a guess. */
-const planted = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#8a8d8b'], roof: 'flat', cap: '#c9cbc7', noPlant: 1 }, 0, 0, '#6b6034'];
+const planted = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#8a8d8b'], roof: 'flat', cap: '#c9cbc7', noPlant: 1, gates: [-1, 0] }, 0, 0, '#6b6034'];
 /** Two short rows of four homes: one floor and an attic with a wide box dormer for each on both sides, by the aerial photo. The walls are a guess. */
 const PAIRS = { style: WOOD, walls: ['#b9b2a4'], brick: 0, roof: 'gabled', pitch: 0.7, eaves: 0.3, sheet: '#6e6d6a', footing: 1, villa: 1, boxes: { col: '#8a8984', bay: 4.7, wide: 2, sill: 0.6 } };
 
@@ -123,6 +123,10 @@ export const LOOKS = {
 /** The homes of the six rows on Romangatan: the narrow houses with their ridge along the row (`rx`) between these lines. */
 const rowHouse = (b) => { const [x, y] = b.r[0]; return b.rx && x > 2850 && x < 4860 && y > 21600 && y < 23700; };
 
+/** The large shop's middle hall and its goods gates, [x, z, …], two of them under the roof on posts behind it (features/brunnsbo-loading.js). */
+const GOODS = [[1044.5, -2463.2]], GATES = [1055.7, -2457, 1053, -2448.5, 1051.3, -2443];
+const SHEDS = [[371.8, -2673.7], [387.3, -2635.8]]; // the planted houses: only a shed has its door where `gates` says
+
 const FREE = 1.9; // m before the doors of a home where no shed or other house may stand
 const CRAMPED = [[734.9, -2222.2], [723.9, -2231.2], [743.5, -2287.5]]; // a villa and its garage, a metre apart; a villa behind its shed
 
@@ -134,6 +138,8 @@ export function settle(buildings) {
   for (const b of buildings) {
     const cells = b.look?.startsWith('brunnsbo') && houseAt(PANELS, b.r[0]);
     if (cells) b.solar = cells[2];
+    if (houseAt(GOODS, b.r[0])) b.doors = GATES;
+    if (houseAt(SHEDS, b.r[0])) b.c = 'shed';
     if (rowHouse(b) || houseAt(CRAMPED, b.r[0])) b.room = FREE;
     if (!b.look && rowHouse(b)) {
       b.look = 'brunnsboRow'; n++;
