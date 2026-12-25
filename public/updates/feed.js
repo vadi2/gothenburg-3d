@@ -1,4 +1,5 @@
 // The latest updates, kept complete: the copy made with the build, joined with what GitHub says now. For updates.html and the card in the game.
+import { t } from '../language/i18n.js';
 import { closedUrl, openUrl, pictureUrl, readClosed, readOpen } from './parse.js';
 
 const EVERY = 5 * 60_000, LIVE = 30, OLDER = 50;
@@ -133,13 +134,17 @@ export function el(tag, className, text) {
   if (text) e.textContent = text;
   return e;
 }
-export const plural = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
-export function ago(at) {
+/** The title of a change: written by an agent, and always in English. */
+export const titleOf = (tag, u) => Object.assign(el(tag, '', u.title), { lang: 'en' });
+/** plural(3, 'change', 'changes'): "3 changes", or what sv.js has for that word. */
+export const plural = (n, one, more) => `${n} ${n === 1 ? t(one) : t(more)}`;
+/** "5 minutes ago"; short: "5 min ago". */
+export function ago(at, short = false) {
   const minutes = Math.max(0, Math.round((Date.now() - at) / 60_000));
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${plural(minutes, 'minute')} ago`;
-  if (minutes < 60 * 24) return `${plural(Math.round(minutes / 60), 'hour')} ago`;
-  return `${plural(Math.round(minutes / 60 / 24), 'day')} ago`;
+  if (minutes < 1) return t('just now');
+  if (minutes < 60) return t('{time} ago', { time: short ? `${minutes} min` : plural(minutes, 'minute', 'minutes') });
+  if (minutes < 60 * 24) return t('{time} ago', { time: plural(Math.round(minutes / 60), 'hour', 'hours') });
+  return t('{time} ago', { time: plural(Math.round(minutes / 60 / 24), 'day', 'days') });
 }
 /** The changes since midnight, and whether there may be more than are known. */
 export function today(feed) {

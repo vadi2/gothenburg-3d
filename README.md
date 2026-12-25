@@ -53,9 +53,11 @@ python3 -I pipeline/baltespannar_square.py public/data       # the setts round t
 python3 -I pipeline/market_square.py public/data             # Kungstorget: setts from the market hall to the quay
 python3 -I pipeline/arena_square.py public/data               # the floor in front of Scandinavium, its posts and pines
 python3 -I pipeline/arsenal_yard.py public/data              # the yard of Kronhuset: for walking only, lanterns, benches
-python3 -I pipeline/beyond_edge.py houses data-raw public/data  # real houses beyond the eastern edge of the map; all three lines before split_blocks.py
+python3 -I pipeline/beyond_edge.py houses data-raw public/data  # real houses beyond the eastern edge of the map; all lines of it before split_blocks.py
 python3 -I pipeline/beyond_edge.py houses data-raw public/data southwest  # the same in the south-west
 python3 -I pipeline/beyond_edge.py houses data-raw public/data south  # and south of the hospital
+python3 -I pipeline/beyond_edge.py houses data-raw public/data west  # and west and south of Grimmered
+python3 -I pipeline/beyond_edge.py houses data-raw public/data southcorner
 python3 -I pipeline/split_blocks.py public/data               # quarters mapped as one outline, cut into houses
 python3 -I pipeline/school_pavilions.py public/data           # three houses the map lacks, by the sports hall in Lunden
 python3 -I pipeline/ghosts.py public/data                   # takes away houses only a machine has seen (pipeline/ghosts.json)
@@ -66,9 +68,11 @@ python3 -I pipeline/missing_houses.py public/data            # houses the map la
 python3 -I pipeline/cut_levels.py public/data              # inner city: outlines whose roof jumps, cut into houses with a height each
 python3 -I pipeline/roof_colours.py data-raw public/data    # roof colours from the city's aerial photo (600 MB, fetched once); with `new` at the end only of houses without one
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data   # the roofs of the houses beyond the edge
-python3 -I pipeline/beyond_edge.py roofs data-raw public/data southwest
 python3 -I pipeline/beyond_edge.py roofs data-raw public/data south
-python3 -I pipeline/roof_colours_molndal.py data-raw public/data  # those beyond the city's border, from the photo of 2021; after all three lines of beyond_edge.py
+python3 -I pipeline/beyond_edge.py roofs data-raw public/data west
+python3 -I pipeline/beyond_edge.py roofs data-raw public/data southcornerwest
+python3 -I pipeline/beyond_edge.py roofs data-raw public/data south
+python3 -I pipeline/roof_colours_molndal.py data-raw public/data  # those beyond the city's border, from the photo of 2021; after all lines of beyond_edge.py
 python3 -I pipeline/beyond_edge_streets.py data-raw public/data  # the streets and paths between those houses, with pavements
 python3 -I pipeline/munkeback_courts.py public/data          # the gravel walk and the planted courts of Nya Munkebäck
 python3 -I pipeline/krokslatt_sheds.py public/data          # garages, sheds and halls of Krokslätt that the map misses, with their roof colours
@@ -91,6 +95,7 @@ python3 -I pipeline/square_shelters.py public/data           # no grass under th
 python3 -I pipeline/car_park_ground.py data-raw public/data  # the asphalt of car parks; needs the layer infrastructure, and runs after all that changes houses, lawns, roads
 python3 -I pipeline/asphalt_yards.py public/data            # yards of asphalt that no map outlines; always after car_park_ground.py
 python3 -I pipeline/garden_paving.py data-raw public/data    # drives and patios in the gardens of Grimmered, Högsbohöjd, Högsbotorp and Skår north of z 1700, from five aerial photos; after asphalt_yards.py
+python3 -I pipeline/toltorp_yards.py public/data            # hedges, fences, walls, drives, patios and pools in the gardens of western Toltorp, traced off one photo; after plot_edges.py too
 python3 -I pipeline/build_terrain.py data-raw public/data
 python3 -I pipeline/tram_banks.py public/data              # grass along the tramways; only for a terrain.bin from before build_terrain.py did that itself
 node pipeline/estate_lawns.mjs public/data                  # lawn between the post-war blocks of the suburbs
