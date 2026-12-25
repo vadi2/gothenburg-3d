@@ -1,5 +1,5 @@
 // The walls, fences and hedges round the plots where the city has surveyed them (pipeline/plot_edges.py): there no edges of villa plots are invented.
-// What a fence looks like, how high a fence or a hedge is, and the stone of the walls, still are.
+// What a fence looks like, how high a fence or a hedge is, the stone of the walls, and their height where it is not measured, still are.
 import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 import { byPlanks } from '../bridges/plank-shore.js';
 import { onSlipway } from '../bridges/slipway.js';
@@ -10,6 +10,7 @@ const STEP = 0.8, SHORTEST = 0.7, LONGEST = 9; // m
 const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified']), PAVED = 2.25, INTO = 0.6, ALONG = 2; // m: the pavement of street-details.js; how far into the carriageway a line may lie and still be meant to stand beside it, and how far if it runs along the street
 const WAYS = [(s) => !s.bridge, (s) => !s.bridge && (s.width > 6 || KERBED.has(s.cls) || s.cls === 'living_street')]; // a path may be nearer than the edge of a wide street
 const EGNAHEM = [190, 2150, 570, 2480]; // Landala Egnahem, [x0, z0, x1, z1]: all fences tarred, walls of rough stones however high they are
+const OUT = 1.4; // m from a door to where one stands before it, at the foot of the steps if there are any
 const NORDHEM = [-1058, 1370, -960, 1502]; // round Nordhemsskolan: high walls are of blasted rock
 const TO_GATE = 3.5, STUB = 0.6; // m from where it was thought to be to the surveyed line; of a row beside a gate, at least
 const ROUND = Array.from({ length: 8 }, (_, k) => [0.9 * Math.cos((k * Math.PI) / 4), 0.9 * Math.sin((k * Math.PI) / 4)]); // m; further than ASIDE
@@ -52,12 +53,28 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
   const edges = Object.values(districts).filter((d) => d.area); // the others are not surveyed yet
   const green = new Grid(4), stone = new Grid(4); // where hedges and walls stand by now
   const within = (grid, x, z, r) => grid.near(x, z, r).some((q) => Math.hypot(q[0] - x, q[1] - z) < r);
+  const outside = new Map();
+  /** Where one stands before a door: OUT away from the walls round it. */
+  const inFront = (door) => {
+    if (!outside.has(door)) {
+      let dx = 0, dz = 0;
+      for (const [a, b] of ROUND) if (!ctx.blockedAt(door[0] + a, door[1] + b)) { dx += a; dz += b; }
+      const d = Math.hypot(dx, dz) || 1;
+      outside.set(door, [door[0] + (dx / d) * OUT, door[1] + (dz / d) * OUT]);
+    }
+    return outside.get(door);
+  };
+  const atDoor = (x, z, half) => doors.near(x, z, 3).some((d) => {
+    if (Math.hypot(d[0] - x, d[1] - z) < 1.35 + half) return true;
+    const [fx, fz] = inFront(d);
+    return Math.hypot(fx - x, fz - z) < 1 + half;
+  });
   const onDeck = (x, z) => byPlanks(x, z, 1) || onSlipway(x, z) || (ctx.terraceAt && ROUND.some(([dx, dz]) => ctx.terraceAt(x + dx, z + dz))); // a landmark with a floor of its own draws its own railings; the planks at Lindholmen's dock are newer than the survey
   const ways = WAYS.map((which) => ctx.roadsNearby(which));
   /** May a piece stand here? Asked every 0.4 m (STEP / 2), so whatever is thinner has to be found from a quarter of a metre away: the glass of a shelter. */
   const open = (x, z, kind) => {
     const half = kind === 'hedge' ? 0.4 : kind === 'wall' ? 0.18 : 0.05;
-    return !ctx.blockedAt(x, z) && !onDeck(x, z) && !onTrack(x, z) && !ways.some((nearest) => { const way = nearest(x, z, 8); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !doors.near(x, z, 2).some((d) => Math.hypot(d[0] - x, d[1] - z) < 1.35 + half) && !post(x, z, Math.max(half + 0.1, 0.25))
+    return !ctx.blockedAt(x, z) && !onDeck(x, z) && !onTrack(x, z) && !ways.some((nearest) => { const way = nearest(x, z, 8); return way && way.dist < halfOf(way, x, z) + 0.15; }) && !atDoor(x, z, half) && !post(x, z, Math.max(half + 0.1, 0.25))
       && !(kind === 'hedge' && within(stone, x, z, 0.6)) && !(kind === 'fence' && within(green, x, z, 0.5));
   };
   for (const [kind, looks] of Object.entries(ORDER)) {
@@ -75,8 +92,9 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack }) {
         if (!(L > 0.2)) continue;
         // Where something is in the way the whole piece may stand a little to the side.
         let ok = [], most = -1, ax = 0, az = 0;
+        const gap = Array.from({ length: 2 * many + 1 }, (_, n) => atDoor(p[i] + (dx * n * step) / 2, p[i + 1] + (dz * n * step) / 2, 0)); // but not to pass a door
         for (const aside of kind === 'wall' ? [0] : ASIDE) {
-          const x = p[i] - dz * aside, z = p[i + 1] + dx * aside, spot = (n) => open(x + (dx * n * step) / 2, z + (dz * n * step) / 2, kind), now = [];
+          const x = p[i] - dz * aside, z = p[i + 1] + dx * aside, spot = (n) => !gap[n] && open(x + (dx * n * step) / 2, z + (dz * n * step) / 2, kind), now = [];
           let free = 0, before = spot(0);
           for (let n = 0; n < many && free + many - n > most; n++) { // until it cannot beat the best so far any more
             const after = spot(2 * n + 2), clear = before && after && spot(2 * n + 1);
