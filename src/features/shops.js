@@ -675,7 +675,7 @@ function* endFronts(ctx, shops) {
     if (s.house || i === undefined) continue;
     const drawn = walls.subarray(i, i + WALL), most = Math.max(FRONT, s.head - 0.15);
     if (!drawn[4]) continue;
-    s.top = s.clad ? clearTop(drawn, s.y, crownOf(s), FRONT, most) : clearTop(drawn, s.y, FRONT, s.terrace ? 3.3 : LOWEST, Math.min(HIGHEST, most)); // the roof of a terrace begins at 2.72 m
+    s.top = s.clad ? clearTop(drawn, s.y, crownOf(s), FRONT, most) : clearTop(drawn, s.y, FRONT, s.terrace ? 3.3 : LOWEST, s.dry ? FRONT : Math.min(HIGHEST, most)); // the roof of a terrace begins at 2.72 m; under a canopy a higher board would be out of sight
   }
 }
 
