@@ -37,14 +37,16 @@ export const HOGSBO_GROUND = [
 /** What stands at the preschool, as [sort, x, z, rot, luck, paint], see play-models.js. */
 const THINGS = [['tower', -2924.6, 4414.6, 0.4, 0.6, 1], ['rocker', -2919.5, 4413.6, 1, 0.3, 0], ['rocker', -2918, 4418.2, 2.2, 0.7, 2], ['logs', -2921.8, 4420, 0.2, 0.5, 3]];
 
-/** The play yard on Marklandsgatan, the court of the preschool and the round play place on Högsbohöjd: nothing is planted on them (features/pitches.js). */
-export const HOGSBO_YARDS = [box(-1871.2, 4075.4, -1824.7, 4095.8), box(-1866, 3970.5, -1850.5, 4010.5), round(-2927, 4139.5, 15)];
+/** The play yard on Marklandsgatan: nothing is planted on it (features/pitches.js), */
+export const HOGSBO_YARD = box(-1871.2, 4075.4, -1824.7, 4095.8);
+/** nor on the court of the preschool and the round play place on Högsbohöjd. */
+export const HOGSBO_PLACES = [box(-1866, 3970.5, -1850.5, 4010.5), round(-2927, 4139.5, 15)];
 // The stone ring beside the court is in the city's survey (plot-edges.json).
 const YARD_THINGS = [['tower', -1841.6, 4077, 0, 0.6, 1], ['logs', -1850.7, 4077.5, 0, 0.5, 3]];
 const PRESCHOOL_THINGS = [['tower', -1858.5, 4001.5, 0, 0.4, 1], ['nest', -1851, 3956, 0.3, 0.5, 1], ['rocker', -1863, 3999.5, 0.5, 0.3, 0], ['rocker', -1863, 4003, 2, 0.8, 2], ['logs', -1859, 3974, 0.1, 0.5, 3]];
 const ROUND_THINGS = [['sandpit', -2926.8, 4138.5, 0.2, 0.5, 1], ['rocker', -2930.5, 4143.5, 0.8, 0.3, 0], ['rocker', -2923.8, 4143.8, 2.6, 0.7, 2], ['logs', -2927, 4146.4, 0.1, 0.5, 3]];
 
-/** What stands in the first two of these yards, or null in another one (the third is in hogsboPlay). inside(x, z): is that in the yard? */
+/** What stands in the play yard and in that of the preschool, or null in another one. inside(x, z): is that in the yard? */
 export const yardThings = (ctx, inside) => (inside(-1850.3, 4086.4) ? onGround(ctx, YARD_THINGS) : inside(-1858.5, 4001.5) ? onGround(ctx, PRESCHOOL_THINGS) : null);
 
 export const hogsboPlay = (ctx) => [[-2921.5, 4416.5, THINGS], [-2927, 4142, ROUND_THINGS]].map(([x, z, things]) => ({ x, z, r: 11, edge: [], things: onGround(ctx, things) }));
