@@ -12,7 +12,7 @@ import { COURT_GROUND } from '../yards/kalleback-court.js';
 import { RING_GROUND } from '../yards/kalleback-ring.js';
 import { STEP_GROUND } from '../yards/kalleback-steps.js';
 import { SITE, SITE_GROUND } from '../yards/kalleback-site.js';
-import { HOGSBO_GROUND, HOGSBO_YARD } from '../yards/hogsbo-play.js';
+import { HOGSBO_GROUND, HOGSBO_YARDS } from '../yards/hogsbo-play.js';
 import { SKAR_GROUND } from '../yards/skar-play.js';
 import { SLATTA_GROUND } from '../yards/slatta-damm-play.js';
 import { KALLTORP_GROUND } from '../yards/kalltorp-play.js';
@@ -25,6 +25,7 @@ import { TOLTORP_GROUND } from '../yards/toltorp-school-yard.js';
 import { GARDEN_GROUND } from '../yards/karralund-gardens.js';
 import { KARRALUND_GROUND } from '../yards/karralund-grounds.js';
 import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
+import { SPORTS_GROUND } from '../yards/sports-ground.js';
 
 const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that. What lies on a yard of asphalt says its own height, in dm, after its outline: that ground is higher (car-park-ground.js)
 const ROOM = 0.6;               // m between a goal and the middle of a trunk
@@ -39,7 +40,7 @@ const SURFACES = {
   paved: ['#b5a78f', ASPHALT, '#e0dfd8', 0.7], // school yards: pipeline/guldheden_yards.py
   paddock: ['#a99e8e', SOIL, '#ffffff', 0], // a riding ground: yards/karralund-grounds.js
   painted: ['#cfcec6', ASPHALT, '#ffffff', 0], // the lines of a game, there too
-  tartan: ['#8a4a3b', ASPHALT, '#e6e2da', 0.9], clay: ['#94674f', SOIL, '#ece6dc', 0.9], sand: ['#c0aa82', SOIL, '#3f62a0', 0.95], gravel: ['#a8998d', GRAVEL, '#d6d2c8', 0.35], redgravel: ['#958177', GRAVEL, '#ffffff', 0],
+  tartan: ['#8a4a3b', ASPHALT, '#e6e2da', 0.9], clay: ['#94674f', SOIL, '#ece6dc', 0.9], sand: ['#c0aa82', SOIL, '#3f62a0', 0.95], gravel: ['#a8998d', GRAVEL, '#d6d2c8', 0.35], greygravel: ['#75736f', GRAVEL, '#d6d2c8', 0], redgravel: ['#958177', GRAVEL, '#ffffff', 0],
   ballcourt: ['#5088a6', ASPHALT, '#ffffff', 0], pink: ['#ae7b71', ASPHALT, '#ffffff', 0], teal: ['#3f9a82', ASPHALT, '#ffffff', 0], blue: ['#2b78ab', ASPHALT, '#ffffff', 0], sea: ['#4f8a80', ASPHALT, '#ffffff', 0], sky: ['#86a9b5', ASPHALT, '#ffffff', 0], lime: ['#95ad4d', ASPHALT, '#ffffff', 0], orange: ['#c98b50', ASPHALT, '#ffffff', 0], rubber: ['#50664f', ASPHALT, '#ffffff', 0], court: ['#968a79', ASPHALT, '#ffffff', 0], slab: ['#77766f', ASPHALT, '#ffffff', 0], rubble: ['#6e6b62', GRAVEL, '#ffffff', 0], mud: ['#6b6153', GRAVEL, '#ffffff', 0], grit: ['#5f6061', GRAVEL, '#ffffff', 0], straw: ['#85754c', LAWN, '#ffffff', 0],
   pale: ['#b5a98f', GRAVEL, '#ffffff', 0], stone: ['#98958a', ASPHALT, '#ffffff', 0], bark: ['#8a6a45', SOIL, '#ffffff', 0], red: ['#8e4735', ASPHALT, '#ecdfd4', 0.8], faded: ['#785652', ASPHALT, '#d9cfca', 0.6],
 };
@@ -63,7 +64,7 @@ const BESIDE = [...HOGSBO_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 5
   ['mint', TORPA_COURT],
   ...GARDEN_GROUND,
   ...ROW_GROUND,
-  ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND,
+  ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND, ...SPORTS_GROUND,
 ];
 const UNDER = ['turf', 'grass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines, but not over a running track
 
@@ -114,7 +115,7 @@ export default {
   },
 };
 
-const KEPT = [SITE, HOGSBO_YARD, TORPA_COURT, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...ROW_GROUND].map(([, ring]) => ring)].map((ring) => ring.flat());
+const KEPT = [SITE, ...HOGSBO_YARDS, TORPA_COURT, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...ROW_GROUND].map(([, ring]) => ring)].map((ring) => ring.flat());
 /** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard, on Torpa's ball court, on a patio in Kålltorp or in a bed or on the paving of Kärralund's new gardens or of Härlanda's long rows: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);
@@ -176,7 +177,7 @@ function* lay(ctx, pitches, material, group, bare) {
     // rot: which way the front of a thing (+z) looks.
     const put = (kind, s, t, dx, dz) => {
       const px = x + ux * s - uz * t, pz = z + uz * s + ux * t, rot = Math.atan2(ux * dx - uz * dz, uz * dx + ux * dz);
-      if (!ctx.blockedAt(px, pz)) things[kind].push({ x: px, z: pz, y: ctx.heightAt(px, pz), rot });
+      if (!ctx.blockedAt(px, pz)) things[kind].push({ x: px, z: pz, y: ctx.heightAt(px, pz) + above / 10 - LIFT, rot });
     };
     for (const k of courts) {
       if (k.sport === TENNIS || k.sport === PADEL) put('tennis', k.x, k.z, 1, 0);

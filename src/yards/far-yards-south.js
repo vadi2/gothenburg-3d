@@ -1,6 +1,8 @@
 // Car parks and yards of asphalt at and south of Högsbo hospital, where roads.json ends (z 4480, REAL in ../core/beyond-edge.js): the hospital, the school and its neighbours, the works by the railway and the slabs on the hill.
 // Traced on the city's aerial photo of 2025 (CC0); format and drawing as far-yards-plan.js. North of z 4480: pipeline/asphalt_yards.py (T57).
 
+import { SCHOOL_TURF, SPORTS_ROW, SPORTS_YARD } from './sports-ground.js';
+
 export const YARDS = [
   // The hospital: between the long house and the kitchen, by the kitchen, the car park with the bays south of it, and the spur to the western house
   [[[-2231, 4480], [-2218.5, 4480], [-2219.5, 4490], [-2216, 4500], [-2221, 4503], [-2231, 4500]]],
@@ -60,16 +62,14 @@ export const YARDS = [
   [[[-2591, 4781], [-2582, 4781], [-2580, 4792], [-2592, 4793]]],
   [[[-2545, 4862], [-2533, 4862], [-2532, 4884], [-2534, 4899], [-2545, 4900]]],
   [[[-2683, 4864], [-2640, 4864], [-2640, 4881], [-2683, 4880]]],
+  // Under the pitch east of the school, which is in ADDED of pipeline/pitches.py
+  [SCHOOL_TURF],
+  [SPORTS_YARD],
 ];
 
-// The pitch east of the school: its touch lines, and a part of it by shares of its width and length
-const PITCH = [[-2251, 4728], [-2210.5, 4732], [-2215, 4796], [-2255.5, 4792]], WHITE = '#b9c0b6', TURF = '#3a5e36', RUBBER = '#3f6248', SLABS = '#77736b', SAND = '#a98a66';
-const inPitch = (u, v) => [0, 1].map((i) => (PITCH[0][i] * (1 - u) + PITCH[1][i] * u) * (1 - v) + (PITCH[3][i] * (1 - u) + PITCH[2][i] * u) * v);
-const box = (u0, v0, u1, v1) => [inPitch(u0, v0), inPitch(u1, v0), inPitch(u1, v1), inPitch(u0, v1)];
+const TURF = '#3a5e36', RUBBER = '#3f6248', SLABS = '#77736b', SAND = '#a98a66';
+
 export const COURTS = [
-  [TURF, [[-2254, 4725], [-2207.5, 4729.5], [-2212, 4799], [-2258.5, 4795]], PITCH], // the pitch east of the school, in artificial grass
-  [WHITE, PITCH, box(0.004, 0.0025, 0.996, 0.9975)],
-  [TURF, box(0.004, 0.0025, 0.996, 0.499)], [WHITE, box(0.004, 0.499, 0.996, 0.501)], [TURF, box(0.004, 0.501, 0.996, 0.9975)],
   // The school yard: the small pitch, two fields of green rubber, and the sand between them
   [TURF, [[-2360, 4763], [-2341, 4762], [-2343, 4788], [-2363, 4786]]],
   [RUBBER, [[-2333, 4755], [-2330, 4746], [-2326, 4743.5], [-2313, 4744], [-2306, 4748], [-2303, 4752], [-2314, 4763], [-2322, 4770], [-2328, 4773], [-2333, 4769]]],
@@ -89,6 +89,7 @@ const COLUMNS = [[-1569, 10], [-1556.6, 25], [-1551.4, 40], [-1540, 30], [-1534.
 });
 
 export const ROWS = [
+  SPORTS_ROW,
   // The hospital
   [-2173.5, 4508, -2173.5, 4532.5, 11, 0, 75], [-2161.5, 4504.5, -2161.5, 4532, 12, 0, 80], [-2156.2, 4504.5, -2156.2, 4532, 12, 0, 95], [-2144.5, 4503.5, -2144.5, 4533, 13, 0, 80],
   [-2180.5, 4545.5, -2147, 4548.5, 14, 85, 90], [-2161, 4553.3, -2143.5, 4554.8, 8, 85, 65], [-2151, 4567.8, -2142.5, 4567.8, 4, 90, 75],
