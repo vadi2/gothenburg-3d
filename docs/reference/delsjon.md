@@ -19,6 +19,9 @@ Looks: `src/buildings/districts/delsjon.js`. The strip north of z 200 is in `kal
 - **Colours of roofs**: the same photo. For the dark huts, the stores and the hall one dark sheet, by eye.
 - **Shape of the roof**: by eye: gables nearly everywhere, flat only on the sports centre and the long houses of the camping ground.
 
+- **Asphalt and gravel**: car parks at Skatås and the camping ground, the depot at (4078, 475), the yard of the stores, round the boat house, and the allotments' southern car park: off the same photo,
+  `YARDS` and `GRAVEL` in `pipeline/asphalt_yards.py`. No tree grows on them: asphalt is known to `outskirts.js`, the gravel is in `src/yards/outskirts-clear.js`.
+
 ## Guesses
 - **All walls**: colour and material. No free photo from the street was found. The huts are red or brown boards with white corners, the cottages in the colours the game gives to wooden houses.
 - The slopes of the roofs, and where the doors are.
@@ -26,4 +29,4 @@ Looks: `src/buildings/districts/delsjon.js`. The strip north of z 200 is in `kal
 ## Left
 - Small sheds and greenhouses in the allotments that the map does not have. Caravans.
 - The ski jumps at (4425, 1225) are no houses: nothing stands there now.
-- **Streets, lanes, car parks, woods, the basins at (4150, 1530) and the ground** are still the plain ones of `outskirts.js`, and Team A's.
+- **Streets, lanes, woods, pitches, the riding ground at (4610, 870), the basins at (4150, 1530) and the ground** are still the plain ones of `outskirts.js`, and Team A's.
