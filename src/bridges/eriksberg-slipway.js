@@ -33,6 +33,8 @@ export function eriksbergShore(x, z) {
   if (x < -3302.7 && x > -3333 && z > 1016 && z < 1023.5) return 'slope';
   return x > -3294 && x < -3271.3 && z < 984 ? 'stones' : null;
 }
+/** Nobody moors by the stones of that pocket. */
+export const noBerthHere = (x, z) => x > -3300 && x < -3266 && z > 968 && z < 1000;
 /** Height of the slope at x, z. ground(x, z): that of the map. */
 function floor(ground, x, z) {
   const i = Math.max(1, FALL.findIndex(([d]) => d > z)), [a, b] = [FALL[i - 1], FALL[i]], t = Math.max(0, Math.min(1, (z - a[0]) / (b[0] - a[0])));
@@ -40,7 +42,7 @@ function floor(ground, x, z) {
   return ground(x, Math.min(z, 960)) * (1 - s * s * (3 - 2 * s)) - (a[1] + (b[1] - a[1]) * t);
 }
 /** The same for whoever stands there, or null beside the slope. */
-export const slopeAt = (ground, x, z) => (near(x, z) && pointInRing(x, z, OUTLINE) ? floor(ground, x, z) : null);
+export const slopeAt = (ground, x, z) => (near(x, z) && pointInRing(x, z, SLOPE_HOLE) ? floor(ground, x, z) : null);
 
 const line = (a, b) => ({ x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, rot: 0, half: [(b[0] - a[0]) / 2, (b[1] - a[1]) / 2] });
 const pairs = (list) => list.flatMap((p, i) => (i % 2 ? [] : [[p, list[i + 1]]]));
