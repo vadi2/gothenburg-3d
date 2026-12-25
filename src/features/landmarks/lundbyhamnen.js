@@ -11,7 +11,7 @@ import { edges, wall } from './facade.js';
 
 const LINE = paint('#2a2728', 0), ROOF = paint('#474a4f', 'roofing'), RIM = paint('#1d1e21', 0), SOFFIT = paint('#fbf7f0', 0), POST = paint('#5b4d47', 0), BLACK = paint('#2b2d30', 0), GREY = paint('#8b8f94', 0), PALE = paint('#dadcdc', 0);
 const DARK = paint('#38424a', 'pane'), ROOM = paint('#4b4a3f', 'paneRoom'), WARM = paint('#5e5540', 'paneLit'), HALL = paint('#7c4028', 'paneLit');
-const BLUE = paint('#8fa3ad', 'pane'), BLUE_LIT = paint('#98a7ac', 'paneLit'), RED = paint('#7a2f26', 0), RUST = paint('#5a463c', 0), SKYLIGHT = paint('#7fa3aa', 'pane'), STEEL = paint('#23262a', 0);
+const BLUE = paint('#8fa3ad', 'pane'), BLUE_LIT = paint('#98a7ac', 'paneLit'), RED = paint('#6b1f1a', 'pane'), RUST = paint('#5a463c', 0), SKYLIGHT = paint('#7fa3aa', 'pane'), STEEL = paint('#23262a', 0);
 
 /** Straight lines between the given [x, y]. */
 const between = (list) => (x) => { let i = 1; while (i < list.length - 1 && x > list[i][0]) i++; const [[a, p], [b, q]] = [list[i - 1], list[i]]; return p + ((q - p) * (x - a)) / (b - a); };
