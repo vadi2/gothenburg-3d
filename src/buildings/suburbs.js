@@ -69,6 +69,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `stretch`: [{ to, from, upto, col }], another colour, smooth, on the walls over 12 m that face `to`, between parts of their length seen from the street left to right; not with `foot`.
  * `strip`: windows up the `gable`, { from, to, col, seed }.
  * `terrace`: the fronts of row houses home by home, see districts/terrace.js, on a `blind` wall.
+ * `stair`: { to, wall, frame, stone, door }, a pale stairwell with its door across the inner corner open towards [east, north], see districts/stair-corner.js.
  * `tight`: narrow windows side by side.
  * `tiles`: one slope from the eaves to the ridge over a bent plan as well, as steep as `pitch`; 2: small jogs in the outline left out if it needs that.
  * `tip`: the gable above the eaves in boards of this colour.
