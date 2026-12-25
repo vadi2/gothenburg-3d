@@ -41,7 +41,7 @@ Rebuilt between 2019 and 2021 over 140 m from Stora Tullhuset towards the museum
 *Game* from -292,-168 facing yaw 275: the long one has red brick with white windows, the one in front bare grey-brown boards.
 
 ## Kvarnberget above it
-- **The navigation school**: **dark red-brown brick**, `#725146` cloud, orange tiles, a square tower with clocks, a green copper lantern and a long pole with a crossbar; a green dome on the right wing. *Game*: right in shape, but **salmon orange**, the brightest house in the picture.
+- **The navigation school**: **dark red-brown brick**, `#725146` cloud, orange tiles, a square tower with clocks, a green copper lantern and a long pole with a crossbar; a green dome on the right wing. **In the game since** (T23): the brick darker and redder; before it was salmon orange, the brightest house in the picture.
 - Right of it (about -234,-123): **a long low house of three floors in dark glass and black sheet**, flat roof. *Game*: five floors of beige plaster under a dark mansard. (Which outline it is, is assumed.)
   **Built since** (T40): outline and photo agree with the aerial photo of 2025: an L with terraces of slabs round a top floor in grey felt, a glass roof 33 m long on that. The base map puts the roof edge 8 m over the school's yard, about 13 m over the rock below;
   the game had it 8 m higher. Guesses: the top floor's height (3 m), the walls to the yard and the street, how the west end's top floor stands back.
@@ -104,6 +104,6 @@ But the river is where one looks along 2 to 3 km of open water, so here it shows
 
 ## Far sides of the river
 - **Hugo Hammars kaj** (-850,-211, facing yaw 100): **a large plain car park**, dark smooth asphalt with thin white lines, wire fence along the water with weeds in it. On the right the long end wall of a hall in dark red brick with rust running down it, and the crane right against it. Next to it (seen from Elin Svenssons gata) flat gravel with yellow-green weeds behind a grey steel fence.
-  *Game*: pale setts, containers, a heap of sand.
+  *Game*: pale setts, containers, a heap of sand. Since #1660 asphalt behind a wire fence, still without white lines and paler than the real one (29f3a788).
 - **Stapelkajen's edge** (-772,-112): a concrete beam with a rusty crane rail behind it, seedling birches in the joints, **mushroom-shaped yellow bollards** 0.5 m high (a).
 - **The end of Frihamnen's pier** (-518,-626): cracked asphalt, a row of loose grey concrete blocks along the edge, high grass and yellow bollards between them.

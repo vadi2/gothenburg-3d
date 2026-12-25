@@ -92,7 +92,7 @@ function entrance(p, f, drop) {
   }
   f.window(...middle(part(street, G + 5.5, G + 12)), ...street.n, 0.75, 6.2, 1.7, { frame: IRON, fw: 0.09, out: 0.05, bars: [5, 0], bar: IRON, lit: 1, glass: LIT });
   { // clerestory over the foyer
-    const box = [part(street, G + 3, street.len - 0.2, -5), part(street, G + 3, street.len - 0.2, -13)], [a, b] = [box[0].a, box[0].b], ring = [a, b, box[1].b, box[1].a], Y = LOW + 3.1;
+    const ring = L([[425.1, 1995.7], [438.2, 1987.7], [443.3, 1995.8], [440.9, 1997.3], [428.6, 2002.9]]), Y = LOW + 3.1; // from 10 m behind the street to the southern wall, as on the aerial photo
     for (const e of edges(ring)) {
       wall(f, e, LOW, Y, e.len > 9 ? GREEN_GLASS : BRICK);
       if (e.len > 9) { f.row(e, Math.round(e.len / 1.6), LOW + 0.75, 1.35, 1.75, { frame: SASH, fw: 0.07, out: 0.05, bars: [0, 0], lit: 0.5 }); }

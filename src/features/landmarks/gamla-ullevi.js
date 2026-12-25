@@ -7,7 +7,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { ROOM, UNLIT, LIT } from './facade.js';
 
-const WHITE = paint('#dcdcd7', 'ochre'), STEEL = paint('#e2e4e3', 0), WEB = paint('#aab0b2', 0), RAIL = paint('#8f9697', 0), DARK = paint('#26292b', 0);
+const WHITE = paint('#dcdcd7', 'ochre'), STEEL = paint('#e2e4e3', 'smooth'), WEB = paint('#aab0b2', 0), RAIL = paint('#8f9697', 0), DARK = paint('#26292b', 0);
 const RAW = paint('#b3b5b7', 'ochre'), BEAM = paint('#a19d93', 'ochre'), DECK = paint('#76736d', 'paving'), RECESS = paint('#4b4a47', 0), RISER = paint('#b3b1ab', 0);
 const FOLDS = [paint('#a39c89', 'copper'), paint('#827d74', 'copper'), paint('#6b6764', 'copper'), paint('#454248', 'copper')], SHEET = paint('#b9b8b0', 0), PURLIN = paint('#6f7070', 0);
 const SEATS = [paint('#4b7187', 52), paint('#505f88', 52), paint('#55808a', 52)], GREY = paint('#9b9c9b', 52), YELLOW = paint('#b99a3e', 0);

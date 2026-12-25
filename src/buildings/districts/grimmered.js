@@ -10,6 +10,7 @@ import { SOUTH, SOUTH_PANELS } from './grimmered-south.js';
 import { ESTATES, ESTATE_PANELS } from './grimmered-estates.js';
 import { NORTH_WEST, NORTH_WEST_PANELS } from './grimmered-north-west.js';
 import { VILLAS, VILLA_PANELS } from './grimmered-villas.js';
+import { BLACK_ROWS, BLACK_ROW_PANELS } from './grimmered-black-rows.js';
 import { CORNER, CORNER_PANELS } from './grimmered-corner.js';
 import { LOOKS as TERRACE_LOOKS, NAMED as TERRACES, DECKS } from './grimmered-terraces.js';
 import { LOOKS as BRICK_LOOKS, NAMED as BRICK_ROWS, look as brickRow } from './grimmered-brick-rows.js';
@@ -19,6 +20,12 @@ import { houseAt, settleHouses } from './settle.js';
 import { LAMELLA, STONE, WOOD, PLAIN } from '../styles.js';
 
 const row = (wall, boxes, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'gabled', pitch: 0.75, boxes: { every: 9, sill: 0.7, ...boxes }, ...more });
+
+// A row under black felt, a home every 6.6 m, wide dormers on both sides, its ridge about 7.5 m up by its shadow; `door`: the way its doors look, [east, north]. The white ends are seen; what the long sides have is a guess.
+const blackRow = (door) => ({ style: LAMELLA, walls: ['#e6e4dc'], plain: 1, blind: 1, gable: '#e6e4dc', roof: 'gabled', pitch: 0.75, steep: 1, highest: 5, felt: '#33373a', pasted: 1, tin: '#454c50', stack: 0, lights: 0, terrace: { unit: 6.6, white: '#e6e5df', fronts: [
+  { to: door, parts: [{ door: '#5f4238', u: 0.6, w: 0.95 }, { win: 1, u: 2.1, w: 0.7, y: [1.1, 2] }, { win: 2, u: 3.7, w: 2, y: [0.9, 2] }] },
+  { to: door.map((c) => -c), parts: [{ door: '#e6e5df', glass: 1, u: 0.6, w: 0.95 }, { win: 3, u: 2.1, w: 3.2, y: [0.6, 2] }] },
+] } });
 
 const plantRoom = (ring) => ({ ring, h: 10.8, wall: '#6f777c', cap: '#6a7176', style: CLOSED });
 
@@ -40,6 +47,7 @@ export const LOOKS = {
   grimmeredBrickRow: brickRow([-3497.6, 3652.4], [-3501.1, 3701.4], [0.085, 0.223, 0.368, 0.507, 0.643, 0.786, 0.926], undefined, { solar: { parts: [[1, 0, 0.31, 0.43, 0.06, 0.78]] } }),
   // Homes in a T round small gardens under low ridges of grey sheet. Their walls are hardly seen from above: a guess.
   grimmeredAtrium: { style: LAMELLA, walls: ['#a8735d'], brick: 1, plain: 1, roof: 'gabled', wings: 1, pitch: 0.14, sheet: '#667078', stack: 0, lights: 0 },
+  blackRowEast: blackRow([1, -0.04]), blackRowWest: blackRow([-1, 0.04]),
   // The low stores by the fourth row of brick, their doors away from it. Planks: a guess.
   grimmeredStore: { style: PLAIN, plain: 1, walls: ['#7d6a58'], roof: 'flat', gates: [1, 0] },
   // Preschools of one floor. The walls are a guess.
@@ -86,7 +94,7 @@ export const PAINT = {
   cream: ['#e6d9b8', '#e3d4b4'], yellow: ['#dfc182', '#e3c98f'], apricot: ['#d9a98a'], red: ['#8c4236', '#944a3c'], brown: ['#6f5442'], grey: ['#a9afb0', '#9ca3a5'],
   blue: ['#8fa3b5'], green: ['#4f6350'],
 };
-const BRICKS = { tanBrick: 'grimmeredTanBrick', redBrick: 'grimmeredRedBrick' };
+const OWN_LOOK = { tanBrick: 'grimmeredTanBrick', redBrick: 'grimmeredRedBrick', rowEast: 'blackRowEast', rowWest: 'blackRowWest' };
 
 // Middle of each house that was not seen to be white, x east and z south in metres. `unseen`: the photos do not show its walls.
 const HOUSES = {
@@ -152,9 +160,9 @@ export function settle(buildings, chance) {
   let found = settleHouses(buildings, NAMED, LOOKS);
   const colours = new Map(Object.entries(HOUSES).flatMap(([k, at]) => at.flatMap((x, i) => (i % 2 ? [] : [[`${x},${at[i + 1]}`, k]]))));
   const roofs = new Map(ROOFS.map(([x, z, text]) => [`${x},${z}`, text]));
-  const edge = new Map([...EDGE, ...WEST, ...SOUTH, ...ESTATES, ...NORTH_WEST, ...VILLAS, ...CORNER].map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
+  const edge = new Map([...EDGE, ...WEST, ...SOUTH, ...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER].map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
   const decks = new Map(DECKS.map(([x, z, colour]) => [`${x},${z}`, colour]));
-  const panels = new Map([...PANELS, ...SOUTH_PANELS, ...ESTATE_PANELS, ...NORTH_WEST_PANELS, ...VILLA_PANELS, ...CORNER_PANELS].map(([x, z, fields]) => [`${x},${z}`, fields]));
+  const panels = new Map([...PANELS, ...SOUTH_PANELS, ...ESTATE_PANELS, ...NORTH_WEST_PANELS, ...VILLA_PANELS, ...BLACK_ROW_PANELS, ...CORNER_PANELS].map(([x, z, fields]) => [`${x},${z}`, fields]));
   const homes = [], garages = [];
   for (const b of buildings) {
     if (ROOMY.test(b.look) && b.r[0][1] < -36500) b.room = ROOM;
@@ -175,8 +183,8 @@ export function settle(buildings, chance) {
     let k = seen?.wall ?? readAt(colours, x, z) ?? (beyond(x, z) ? 'unseen' : 'white');
     const j = chance(b);
     if (k === 'unseen') k = j < 0.72 ? 'white' : j < 0.83 ? 'cream' : j < 0.88 ? 'yellow' : j < 0.94 ? 'red' : 'grey'; // about as many of each as among the others; no brick, and grey for the rarer ones
-    if (BRICKS[k]) { b.look = BRICKS[k]; if (b.ro === 'flat' && !seen) b.rs = 'flat'; } // read off the photo, goes before the look's gables
-    const paint = BRICKS[k] ? LOOKS[b.look].walls : PAINT[k] ?? WHITE, wall = paint[Math.floor(((j * 977) % 1) * paint.length)];
+    if (OWN_LOOK[k]) { b.look = OWN_LOOK[k]; if (b.ro === 'flat' && !seen) b.rs = 'flat'; } // read off the photo, goes before the look's gables
+    const paint = OWN_LOOK[k] ? LOOKS[b.look].walls : PAINT[k] ?? WHITE, wall = paint[Math.floor(((j * 977) % 1) * paint.length)];
     if (!b.look) b.fc = wall;
     homes.push({ x, z, wall });
     found++;

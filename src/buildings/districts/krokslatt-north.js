@@ -9,9 +9,9 @@ const YELLOW = '#bca26e', BRICK = '#bda26c', BEIGE = '#a89c80', GREY = '#737f87'
 const box = (ax, az, bx, bz, cx, cz, skin, walls) => ({ at: [ax, az, bx, bz, cx, cz, ax + cx - bx, az + cz - bz], skin, walls });
 const northLight = (...corners) => ({ ...box(...corners, 'glass', 0.5), rise: 0.7 });
 
-/** A glass roof over a court, from its four edges up to a short ridge: corners in order, then the ridge from the side of the first corner to that of the last. */
+/** A roof of blue glass over a court, from its four edges up to a short ridge: corners in order, then the ridge from the side of the first corner to that of the last. */
 const glassRoof = ([a, b, c, d], [e, f], rise) => [[a, b, e, e], [b, c, f, e], [c, d, f, f], [d, a, e, f]]
-  .map((at) => ({ at: at.flat(), skin: 'panel', rise, ridge: 1 }));
+  .map((at) => ({ at: at.flat(), skin: 'blueglass', rise, ridge: 1 }));
 
 /** A dark flat hall with north-lights. */
 const hall = (works) => ({ style: MODERN, walls: ['#3c4144'], roof: 'flat', felt: '#69767d', cap: '#3c4144', works });
