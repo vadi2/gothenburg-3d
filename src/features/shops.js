@@ -7,7 +7,7 @@ import { LOOKS } from '../buildings/suburbs.js';
 import { canopyOver, shopWall } from '../buildings/districts/shopfront.js';
 import { WALL } from '../buildings/styles.js';
 import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
-import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, KNOWN } from './shops/catalog.js';
+import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, HUNG, KNOWN } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos } from './shops/rooms.js';
@@ -730,7 +730,7 @@ function facadeSlots(ctx, { b }, runs) {
   for (let i = 0; i < n; i++) { ring[2 * i] = f[2 * i] / 10; ring[2 * i + 1] = -f[2 * i + 1] / 10; }
   const hung = balconiesOf(b);
   for (let q = 0; q < (b.doors?.length ?? 0); q += 2) hung.push([b.doors[q], b.doors[q + 1], DOOR]);
-  const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b), bay = bayOf(b), glazed = GLAZED[b.look], hall = LOOKS[b.look]?.shop;
+  const house = houseOf(ctx, b), clad = claddingOf(ctx, b), flush = house || clad ? null : flushFloor(ctx, b), bay = bayOf(b), glazed = GLAZED[b.look], { shop: hall, front: glass } = LOOKS[b.look] ?? {};
   for (let i = 0; i < n; i++) {
     const k = (i + 1) % n;
     const ax = ring[2 * i], az = ring[2 * i + 1], dx = ring[2 * k] - ax, dz = ring[2 * k + 1] - az;
@@ -739,6 +739,7 @@ function facadeSlots(ctx, { b }, runs) {
     const tx = dx / len, tz = dz / len;
     let nx = tz, nz = -tx;
     if (pointInRing(ax + dx / 2 + nx * 0.2, az + dz / 2 + nz * 0.2, ring)) { nx = -nx; nz = -nz; }
+    if (glass && len >= 7 && nx * glass.to[0] - nz * glass.to[1] >= 0.85) continue; // a front of glass stands before this wall, see extrude.js
     // Balconies hang at sign height, streets run through gateways and people live behind the doors, so shops go in the stretches of wall between them.
     const taken = [];
     for (const [px, pz, half] of hung) {
@@ -817,7 +818,8 @@ function streetSide(ctx, s, e) {
   const mid = s.y - ctx.heightAt(s.x + s.nx * 0.6, s.z + s.nz * 0.6); // the ground may dip or rise between the two corners
   if (s.drop > 1.2 || mid > 0.95 || mid < -0.55 || s.head < 3.7) return { ok: false }; // too steep, or the sign would stick up past the eaves
   const ox = s.nz * s.w * 0.45, oz = -s.nx * s.w * 0.45;
-  for (const [k, d] of [[0, 2.2], [0, 0.7], [1, 0.7], [-1, 0.7]]) // the second: a ramp to the house door
+  if (HUNG.some(([x, z]) => Math.hypot(x - s.x, z - s.z) < 3)) return { ok: false };
+  for (const [k, d] of [[0, 2.2], [0, 0.3], [0, 0.7], [1, 0.7], [-1, 0.7]]) // the second: another house right against the wall; the third: a ramp to the house door
     if (ctx.blockedAt(s.x + s.nx * d + ox * k, s.z + s.nz * d + oz * k)) return { ok: false };
   const r = ctx.nearestRoad(s.x + s.nx * 2, s.z + s.nz * 2, 18, (g) => g.level >= 0 && g.cls !== 'motorway' && g.cls !== 'trunk');
   if (!r) return { ok: false };
