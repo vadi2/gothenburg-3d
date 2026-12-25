@@ -1,0 +1,26 @@
+# The works along the railway, beyond the northern edge (T65)
+
+Between the brook, the railway and the street east of it: x -1000 to -485, z -3120 to -2636. The map used to end at z -2538, and here stood plain boxes of `outskirts.js`. Places are x, z in metres.
+
+**Sources.** Outlines: Overture Maps and the city's base map (Baskarta, CC0). Heights and which way the roofs fall: its lines of eaves and roofs. Colours, what stands on the roofs, yards, containers and cars: the city's
+aerial photo of 2025 (Ortofoto, CC0). No photo from the street was found: **walls, windows and gates are a guess**, but for the red walls, whose edges show from above.
+
+## What is there
+- **West of the brook, north of the street:** six long stores of one or two floors, 4.5 to 7 m high, 17 to 20 m deep. Each lies under one slope of about 4 degrees, in dark grey sheet; two and two turn their low sides to each other, with a strip of
+  grass between them. Cars stand along both long sides, close together, and in a pound at -945,-2942.
+- **Inside the bend of the street** (-1000 to -900, -2950 to -2780): halls under pale and dark roofs, a slate-grey wing with a glazed front (guessed), a yard with open containers along its fence.
+- **South of that:** a club house in three parts (-952,-2717) and a yard of about 130 containers, blue, white and rust, from -960,-2706 to -926,-2637. That some stand two high is a guess from their shadows. The hall of white cloth is at -984,-2652 in the photo;
+  the base map has it 8 m further east.
+- **Between the brook and the railway street:** two dusty yards, with rows of open orange and rust-red containers (-820 to -795, -2895 to -2868), a hall in three parts (-778,-2787) and pale cabins. The ground is drawn as asphalt: the game's gravel is far more yellow than it is here.
+- **The depot in the loop** (-740 to -612, -2915 to -2795): three low houses with red-brown roofs. The two coaches in the photo are left out.
+- **The hall with an eight-sided entrance** (-638,-2763): pale roof, solar panels in the north-east, the entrance under a roof like a tent, 9 m high.
+- **Two long houses with red walls** (-710,-2984 and -709,-3028), and a hall of 45 by 55 m with an office of brick round a court (-743,-3078).
+- **Along the railway:** halls of 3 to 8 m, and a double row of blue containers 47 m long (-603,-3012).
+
+## How it is built
+`beyond_edge.py houses` for `railwayworks` and `brookworks`, then `split_blocks.py` (`pipeline/blocks/railway_works.py`), `beyond_edge.py roofs`, and `krokslatt_sheds.py` with `railway-works.json`: that adds the halls the map lacks and takes out 30 outlines that are
+vehicles, boats and containers. Looks: `src/buildings/districts/railway-works.js`. Yards: `pipeline/asphalt_yards.py`; bays: `pipeline/railway_works_bays.py`; goods and loose cars: `src/yards/railway-works.js`.
+
+## Left
+- The northern half of the football pitch (z -2742 to -2690) has the colour of a meadow: from 150 m beyond the old edge `outskirts.js` colours the ground.
+- Machines, boats, lorries and scrap in the yards. The villas east of the railway and the works north of z -3120 are still boxes.
