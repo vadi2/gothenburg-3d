@@ -139,7 +139,7 @@ vec3 shopRoom() {
   float slant = 1.0 - abs(d.z), mirror = 0.05 + 0.75 * slant * slant * slant * slant, x = fract(vMapUv.x * 4.0) * abs(vRoom), y = fract(vMapUv.y * 7.0) * 2.8;
   vec3 street = shopSky * mix(0.28, 1.0, smoothstep(-0.05, 0.3, d.y + 0.05 * sin(x * 1.7)));
   #ifdef SHOP_REFLECT
-    mirror = 0.2 + 0.8 * slant * slant * slant * sqrt(slant); // more than the two faces of a pane give (0.13): by day the street is far brighter than any room
+    mirror = 0.2 + 0.8 * slant * slant * slant * sqrt(slant); // more than glass gives (0.08; the windows of flats have 0.13): by day the street is far brighter than any room
     vec3 up = normalize(vMirror);
     up.y = max(up.y, 0.12);
     street = textureLod(shopEnv, up, 0.7).rgb;
@@ -923,9 +923,9 @@ function buildShop(t, panes, s, atlas, clear, inside) {
   const frame = metal ? (clad === '#2c2f32' ? '#7f8587' : '#26292c') : SKIN === BOARD ? clad : slim || (clad && h('fm') < 0.6) ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : WOOD, face = clad ? 0.22 : slim ? 0.13 : 0.27, pier = clad || pick(PIER, 'p'); // face: how far the sign board stands out
 
   // Window and door, mirrored half of the time. On a slope the door is at the upper end, where you can walk in.
-  const f = atlas.fronts[s.look], plain = isPlain(s);
+  const f = atlas.fronts[s.look], plain = isPlain(s), room = (plain ? 1 : -1) * (s.w + 100 * group + (s.indoor ? 1000 : 0)); // the pane's vertex shader takes it apart
   panes.door = [0.765 * s.w, s.w]; // metres along the drawing: nothing stands in the doorway
-  panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], night || 0.8 * late, (plain ? 1 : -1) * (s.w + 100 * group + (s.indoor ? 1000 : 0)));
+  panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], night || 0.8 * late, room);
   t.k = paint;
   // Joinery in front of the glass. `at` places it as fractions of the width from the window end; the door is at the other.
   const at = (a, b) => { const p = (a - 0.5) * s.w, q = (b - 0.5) * s.w; return plain ? [p, q] : [-q, -p]; };
@@ -979,7 +979,7 @@ function buildShop(t, panes, s, atlas, clear, inside) {
       const y0 = 3.55, y1 = crown - 0.35, v = f[3] - (f[3] - f[1]) * 0.16, e = hw - 0.2;
       t.box(-hw - 0.15, hw + 0.15, y1, crown, 0, 0.2, clad);
       t.box(-hw - 0.15, -e, y0, y1, 0, 0.2, clad); t.box(e, hw + 0.15, y0, y1, 0, 0.2, clad);
-      panes.quad([[-e, y0, 0.07], [e, y0, 0.07], [e, y1, 0.07], [-e, y1, 0.07]], light, plain ? [f[0], v, f[2], f[3]] : [f[2], v, f[0], f[3]], night || 0.8 * late, (plain ? 1 : -1) * (s.w + 100 * group + (s.indoor ? 1000 : 0)));
+      panes.quad([[-e, y0, 0.07], [e, y0, 0.07], [e, y1, 0.07], [-e, y1, 0.07]], light, plain ? [f[0], v, f[2], f[3]] : [f[2], v, f[0], f[3]], night || 0.8 * late, room);
       t.k = paint;
       const n = Math.round(2 * e / 1.1);
       for (let i = 0; i <= n; i++) { const u = -e + 2 * e * i / n; t.bar(u - 0.03, u + 0.03, y0, y1, 0.07, 0.14, frame); }
@@ -1087,7 +1087,7 @@ function tablesOf(s, atlas) {
 const SLOPE = 0.45; // m the ground may fall along a front that has things outside; each table looks for a level spot of its own
 const CHAIR = 0.66; // m from the middle of the table to that of a chair
 
-/** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts, long tables and those on a terrace: seats, and there roofed }], closing(item) 0..1, away(item) }, for the guests. */
+/** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts; long tables also long, top (height of the table top) and seats; those on a terrace seats and roofed }], closing(item) 0..1, away(item) }, for the guests. */
 function* publishTables(ctx, shops, atlas) {
   const parts = ({ third, long }) => long ? LONG : [[-CHAIR, 0, CHAIR, 0, 0.22], [0, 0, 0, 0, 0.33], ...(third ? [[0, 0, 0, CHAIR, 0.22]] : [])];
   const items = [], room = ctx.furniture?.room, trunks = new Grid(8), wanted = new Set(), list = ctx.trees?.list || [];
@@ -1183,9 +1183,8 @@ function pavement(t, s, atlas, T, shuts, h) {
     }
   } else if (seating) {
     const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch');
-    for (const table of tables) {
-      const { u, y, d, third } = table;
-      if (table.long) { drawLongTable(t, s, table, KINDS); continue; }
+    for (const { u, y, d, third, long } of tables) {
+      if (long) { drawLongTable(t, s, { u, y, d }, KINDS); continue; }
       cafeTable(t, u, y, d, wood);
       for (const side of [-1, 1]) cafeChair(t, u + side * CHAIR, y, d, side, seat);
       if (third) cafeChair(t, u, y, d + CHAIR, 1, seat, true);
