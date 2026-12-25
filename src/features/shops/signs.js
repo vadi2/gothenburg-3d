@@ -1,38 +1,38 @@
 // How the signs of shops look: colours, typeface and picture. Each kind of shop has a few looks, and every name keeps to one of them.
 /**
  * Looks per kind: 'ground letters typeface picture'. Pictures are in ICONS below, typefaces in FACES. A name that says what is sold (CLUES) gets a look
- * with that picture, the others go through the list in turn.
+ * with that picture, the others go through the list in turn. Pale grounds stay well below white, which burns out in the sun.
  */
 const LOOKS = {
-  bageri: ['#704b2e #ffe9c4 berkshire pretzel', '#efe4cd #6b2f22 playfair bun', '#2c3f4c #f1dcb0 lobster sheaf'],
-  kafe: ['#24473e #fff3d9 lobster cup', '#e9dfca #2e2a26 josefin bean', '#a5502f #fff0da rokkitt cup', '#26282b #f3ead8 oswald bun', '#7d9aa0 #16252b playfair cup'],
-  restaurang: ['#562529 #f7e3b5 playfair cutlery', '#1f3444 #e8e2d0 josefin fish', '#e8e0cf #1f2a2a montserrat cutlery', '#22241f #d9b469 limelight pot', '#3f4f33 #f3ead0 rokkitt pot', '#b9862f #231a10 oswald cutlery'],
-  snabbmat: ['#923f32 #fff6df lobster pizza', '#d9a62e #2a1a12 oswald sausage', '#23262a #f4c542 rokkitt burger', '#2f6a4a #fdf4dc josefin wrap', '#f1ead8 #a32c22 abril pizza'],
-  bar: ['#1f2a24 #e8b84a berkshire glass', '#17181b #e9e4d8 limelight wine', '#5a1f24 #f0d9a8 playfair glass', '#e2d8c2 #1c2d3d rokkitt glass', '#223a52 #f0cf7c lobster wine'],
-  mode: ['#22242b #ffffff montserrat shirt', '#f0ece4 #1c1c1e playfair hanger', '#7c6a62 #fbf4ea josefin button', '#c9b5a8 #2b2220 abril hanger', '#1d3a3a #e9e2cf cinzel shirt'],
-  frisor: ['#e6dfd0 #7c2f45 berkshire scissors', '#1e1f22 #f1efe9 oswald pole', '#c4a3a0 #2a1c20 josefin comb', '#2c4a4c #f0e6d2 playfair scissors'],
-  halsa: ['#dbe4d3 #33543c josefin leaf', '#5d7463 #f6f3e6 berkshire leaf'],
-  livs: ['#326838 #fff8dc rokkitt apple', '#e9b93b #23381f oswald apple', '#f1ecdc #2f5a33 abril leaf'],
-  blommor: ['#ebd7d7 #8a2f55 berkshire flower', '#3d5140 #f4e7d6 playfair flower', '#f3efe4 #4b6a45 lobster flower'],
-  bok: ['#28364e #f3dfae playfair book', '#6d2b28 #f4e6c8 cinzel book', '#ece5d3 #27302f abril book'],
+  bageri: ['#704b2e #ffe9c4 berkshire pretzel', '#d2c9b4 #6b2f22 playfair bun', '#2c3f4c #f1dcb0 lobster sheaf'],
+  kafe: ['#24473e #fff3d9 lobster cup', '#cdc4b2 #2e2a26 josefin bean', '#a5502f #fff0da rokkitt cup', '#26282b #f3ead8 oswald bun', '#7d9aa0 #16252b playfair cup'],
+  restaurang: ['#562529 #f7e3b5 playfair cutlery', '#1f3444 #e8e2d0 josefin fish', '#ccc5b6 #1f2a2a montserrat cutlery', '#22241f #d9b469 limelight pot', '#3f4f33 #f3ead0 rokkitt pot', '#b9862f #231a10 oswald cutlery'],
+  snabbmat: ['#923f32 #fff6df lobster pizza', '#d9a62e #2a1a12 oswald sausage', '#23262a #f4c542 rokkitt burger', '#2f6a4a #fdf4dc josefin wrap', '#d4cebe #a32c22 abril pizza'],
+  bar: ['#1f2a24 #e8b84a berkshire glass', '#17181b #e9e4d8 limelight wine', '#5a1f24 #f0d9a8 playfair glass', '#c7beab #1c2d3d rokkitt glass', '#223a52 #f0cf7c lobster wine'],
+  mode: ['#22242b #ffffff montserrat shirt', '#d3d0c9 #1c1c1e playfair hanger', '#7c6a62 #fbf4ea josefin button', '#c9b5a8 #2b2220 abril hanger', '#1d3a3a #e9e2cf cinzel shirt'],
+  frisor: ['#cac4b7 #7c2f45 berkshire scissors', '#1e1f22 #f1efe9 oswald pole', '#c4a3a0 #2a1c20 josefin comb', '#2c4a4c #f0e6d2 playfair scissors'],
+  halsa: ['#c1c9ba #33543c josefin leaf', '#5d7463 #f6f3e6 berkshire leaf'],
+  livs: ['#326838 #fff8dc rokkitt apple', '#e9b93b #23381f oswald apple', '#d4d0c2 #2f5a33 abril leaf'],
+  blommor: ['#cfbdbd #8a2f55 berkshire flower', '#3d5140 #f4e7d6 playfair flower', '#d6d2c9 #4b6a45 lobster flower'],
+  bok: ['#28364e #f3dfae playfair book', '#6d2b28 #f4e6c8 cinzel book', '#d0caba #27302f abril book'],
   cykel: ['#a88a42 #1d1d1f oswald bike', '#1f4e6b #f5f1e4 montserrat bike'],
-  jarn: ['#71332b #fff0d8 rokkitt hammer', '#264a63 #f6e9c8 oswald hammer', '#e6dec9 #7a2a20 abril hammer'],
+  jarn: ['#71332b #fff0d8 rokkitt hammer', '#264a63 #f6e9c8 oswald hammer', '#cac3b1 #7a2a20 abril hammer'],
   elektronik: ['#284169 #ffffff montserrat bolt', '#f0c52e #1b1d20 oswald bolt'],
-  apotek: ['#dae7dd #1f6b46 montserrat cross', '#1f5c48 #f3f6ee josefin cross'],
-  optiker: ['#23424c #ffffff josefin glasses', '#efece5 #1e2a33 montserrat glasses'],
-  bank: ['#30343c #e6cf96 cinzel coin', '#e5e2d8 #23364a montserrat coin'],
-  galleri: ['#e8e4da #26262a montserrat palette', '#2a2a2c #ece8dd cinzel palette'],
+  apotek: ['#c0cbc2 #1f6b46 montserrat cross', '#1f5c48 #f3f6ee josefin cross'],
+  optiker: ['#23424c #ffffff josefin glasses', '#d2d0ca #1e2a33 montserrat glasses'],
+  bank: ['#30343c #e6cf96 cinzel coin', '#cac7be #23364a montserrat coin'],
+  galleri: ['#ccc9c0 #26262a montserrat palette', '#2a2a2c #ece8dd cinzel palette'],
   second: ['#995b3a #fff1cf lobster shirt', '#4d6b6a #f7ecd2 rokkitt hanger', '#e8d59f #7a3322 limelight button'],
   leksaker: ['#994541 #fff4c2 rokkitt ball', '#2d6a86 #ffe08a lobster ball'],
-  hotell: ['#2b2440 #f0d58c cinzel bed', '#efe8d8 #54262a limelight bed'],
+  hotell: ['#2b2440 #f0d58c cinzel bed', '#d2ccbe #54262a limelight bed'],
   gym: ['#17191d #c8e650 oswald dumbbell', '#c23b2a #ffffff montserrat dumbbell'],
-  djur: ['#3d6d76 #fff3d9 rokkitt paw', '#ecdfc6 #54391f lobster paw'],
-  kontor: ['#3b4148 #f2f2ee montserrat key', '#e9e7e0 #2d3a44 playfair key'],
-  klinik: ['#d3e4ea #1d4f66 montserrat tooth', '#f3f4f1 #2b6f6a josefin cross'],
+  djur: ['#3d6d76 #fff3d9 rokkitt paw', '#d0c4ae #54391f lobster paw'],
+  kontor: ['#3b4148 #f2f2ee montserrat key', '#cdcbc5 #2d3a44 playfair key'],
+  klinik: ['#bac9ce #1d4f66 montserrat tooth', '#d6d7d4 #2b6f6a josefin cross'],
   resa: ['#295e73 #fff6d6 josefin compass', '#e8a33a #1f2d36 oswald compass'],
-  tvatt: ['#d2e1e8 #274b66 josefin shirt', '#2f5f7c #f5f7f4 lobster button'],
-  musik: ['#33222b #f2c46d limelight note', '#e7ddc8 #4a1f24 abril note'],
-  tryck: ['#e0e0e0 #c0282d montserrat book', '#2a2d31 #f2d34a oswald book'],
+  tvatt: ['#b9c6cc #274b66 josefin shirt', '#2f5f7c #f5f7f4 lobster button'],
+  musik: ['#33222b #f2c46d limelight note', '#cbc2b0 #4a1f24 abril note'],
+  tryck: ['#c5c5c5 #c0282d montserrat book', '#2a2d31 #f2d34a oswald book'],
 };
 const CLUES = [[/^Pizz/, 'pizza'], [/^Korv/, 'sausage'], [/^Burg/, 'burger'], [/^Falaf/, 'wrap'], [/^Vin/, 'wine'], [/^(Pub|Öl|Humle)/, 'glass'], [/Kummel|Räkan|Lax|Sill|mussla/, 'fish'],
   [/kök|Curry|Nudel|gryt|kastrull|Köttbull|soppa/i, 'pot'], [/^Barb/, 'pole'], [/^Tandv|^Tandl/, 'tooth'], [/^(Mottag|Klinik)/, 'cross'], [/Snöret|Knapp|Nål|Tråd/, 'button']];
@@ -42,7 +42,8 @@ const FACES = {
   lobster: { size: 39 }, berkshire: { size: 38 }, playfair: { size: 38 }, abril: { size: 38 }, limelight: { size: 36 }, rokkitt: { size: 42 },
   oswald: { size: 35, caps: true, space: 2 }, josefin: { size: 38, caps: true, space: 3 }, cinzel: { size: 34, space: 1 }, montserrat: { size: 33 },
 };
-const family = (face) => `"Shop Sign ${face}", Georgia, "DejaVu Serif", serif`;
+/** A canvas font: one of FACES, `px` high. */
+export const typeface = (face, px) => `${px}px "Shop Sign ${face}", Georgia, "DejaVu Serif", serif`;
 
 /** Resolves once the typefaces are there, or could not be fetched: then the signs are written in what the computer has. */
 export async function signFaces() {
@@ -67,9 +68,9 @@ export function drawName(c, w, h, name, { bg, fg, face }) {
   c.fillStyle = bg; c.fillRect(0, 0, w, h);
   c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   if ('letterSpacing' in c) c.letterSpacing = `${space}px`; // not in every browser
-  c.font = `${size}px ${family(face)}`;
+  c.font = typeface(face, size);
   const wide = c.measureText(text).width, k = Math.min(1, (w - 40) / wide);
-  if (k < 1) c.font = `${size * k}px ${family(face)}`;
+  if (k < 1) c.font = typeface(face, size * k);
   // The capitals in the middle, by what they really cover: their boxes differ from one typeface to the next. Higher if a long tail needs the room.
   const foot = Math.min(h / 2 + c.measureText('H').actualBoundingBoxAscent / 2, h - 6 - c.measureText(text).actualBoundingBoxDescent);
   c.fillText(text, w / 2 + space / 2, foot);

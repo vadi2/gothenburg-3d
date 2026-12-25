@@ -6,9 +6,9 @@ import { TYPES } from './catalog.js';
 import { drawName, ICONS } from './signs.js';
 import { shaded } from './shade.js';
 
-const W = 2048, H = 3712;
+const W = 2048, H = 3840;
 const FRONT_W = 512, FRONT_H = 256, SIGN_W = 512, SIGN_H = 57, SQ = 128;
-const SIGNS_Y = 0, SQ_Y = SIGNS_Y + SIGN_H * 47, SQUARES = 16 * 8;
+const SIGNS_Y = 0, SQ_Y = SIGNS_Y + SIGN_H * 47, SQUARES = 16 * 9;
 export const STRIPES = ['#8a3a34', '#3b5a49', '#3a4c66', '#a98340', '#3b3c40'];
 export const FRONTS = ['bread', 'cafe', 'dining', 'bottles', 'clothes', 'salon', 'grocery', 'flowers', 'books', 'bikes', 'home', 'screens', 'pharmacy', 'gallery', 'office', 'lobby',
   'booths', 'kitchen', 'counter', 'shoes', 'taps', 'barber', 'gym', 'waiting', 'toys', 'pets', 'glasses', 'music'];
