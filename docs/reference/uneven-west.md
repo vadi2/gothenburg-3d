@@ -30,3 +30,22 @@ part; the aerial photos of 2017 to 2025. The photos lean a little, each year to 
 Gone since, by the photo of 2025: three small houses inside or between the works at Gropegårdsgatan, and a box where a bridge crosses the street (`GONE` in `pipeline/ghosts.py`).
 
 Left as they were: the block at -3702,829 on the plateau, whose north half is 3 m higher (cut in two, its pale yard would turn to brick), a few blocks where photo and roof edges did not agree or the step is small, and villas with a lower part.
+
+## Ten more, 25 December
+
+Cut by `pipeline/blocks/wings_west.py`, from the same sources. Heights here are over the ground of the game, which is where the walls stand, so the roof edges come out where the city has them.
+
+| Place (x, z) | Parts, metres high | Seen | Assumed |
+|---|---|---|---|
+| **-4482,-1645**, **-4458,-1750** Biskopsgården | two long houses round a yard each, 12.4 and 10.5; the game had one of 10 | Green-grey sheet, a step where they meet | |
+| **-4078,-3149** Länsmansgården | 15.5, 13.5 and 12.4, a shop of 3.2 round the southern end; it was 6.1 all over | Orange tiles, hipped on the highest; cream walls (2017); red sheet on the shop | |
+| **-4312,-707** Biskopsgården | 12.2 round two light wells, on a wider ground floor of 3.1; it was 3.6 all over | White roofs | Walls |
+| **-2800,-2770** school | five wings: 10.6, 9.9, 7.5, 7.4, 4.7 | Tiles in five shades, mossy in the north-west | Walls |
+| **-4304,-2916** by Länsmansgården | strips under one slope each: 8 in the east, 5.9, 3.1 in the west | The slopes, from the roof edges on both sides | The height of the middle strip, read from its shadow |
+| **-2892,-1073** two halls | 3.8 and 3.4, moved about 3 m to the south; it was one | Green-grey sheet, low ridges lengthwise | Walls |
+| **-2905,-1260** | house 6.5, shop 3.4 in front | Dark sheet; a white wall in the west; a terrace with a white edge on the shop. Two small additions on the roofs are not made | |
+| **-2972,-1250** | house 6.2, shop round it and a store behind, 3.1 | Dark roof with a low ridge, white edge along the terrace towards the street | Walls |
+| **-4147,51** | two halves, 3 and 2.9, that fall away from each other | Blue-grey and green-grey roof | |
+| **-3916,-1409** Jättestensskolan | round hall 6.4, long wing 4.5 | | |
+
+The slab at **-4274,-1660** on Långströmsgatan is 22.7 m to the roof edge, measured now; it had the height of its twin (20.9).
