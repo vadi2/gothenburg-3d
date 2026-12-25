@@ -9,7 +9,7 @@ const hall = (walls, more) => ({ style: INDUSTRY, walls, roof: 'flat', ...more }
 const office = (walls, more) => ({ style: MODERN, walls, roof: 'flat', fresh: 1, plain: 1, felt: GREY, cap: '#b9bbb9', ...more });
 const tiled = (more) => ({ style: LAMELLA, walls: ['#d9d2c0'], roof: 'gabled', tiles: 1, plain: 1, pitch: 0.4, ...more });
 
-// What stands on the roofs, off the photo of 2021. K21: a long row of plant between two white boxes. The hall by the motorway: six dark ridges with glass on one side.
+// What stands on the roofs, off the photo of 2021. K21: a long row of plant between two white boxes. The hall by the motorway: six dark ridges on a paler roof.
 const K21 = [
   { at: [2588.4, 4224.8, 2597.8, 4224.4, 2598.3, 4241, 2588.9, 4241.3], skin: 'white', walls: 4 },
   { at: [2591.5, 4271.6, 2601, 4271, 2601.7, 4288.3, 2592.2, 4288.8], skin: 'white', walls: 4 },
@@ -17,7 +17,7 @@ const K21 = [
 ];
 const RIDGES = [0, 1, 2, 3, 4, 5].map((k) => {
   const x = 2891 + k * 10, z = 4355.8 - k * 1.57;
-  return { at: [x, z, x + 5, z + 29.7, x + 9, z + 29, x + 4, z - 0.7], skin: ['tarred', 'panel'], rise: 1.7, ridge: 0.3 };
+  return { at: [x, z, x + 5, z + 29.7, x + 9, z + 29, x + 4, z - 0.7], skin: 'dark', rise: 1.7, ridge: 0.3 };
 });
 const TOP = [{ at: [3006.5, 4440.6, 3032.6, 4435.7, 3037.5, 4464.5, 3009.2, 4469.4], skin: 'tarred', walls: 3.2 }];
 const TOWER_TOP = [{ at: [2594.7, 4372.9, 2614, 4371.6, 2614.7, 4388.2, 2595.6, 4389.6], skin: 'dark', walls: 0.6 }];
@@ -62,7 +62,7 @@ export const LOOKS = {
   sePale: hall(['#cdd0d0'], { felt: '#b5bcc1', cap: '#cdd0d0' }),
   seWhiteLit: hall(['#d5d8d8'], { felt: '#b5bcc1', cap: '#cdd0d0', noPlant: 1, works: SKYLIGHTS }),
   seGreyPale: hall(['#c4c8c9'], { felt: '#8f989b' }),
-  seSheds: hall(['#b4b5b2'], { felt: DARK, noPlant: 1, works: RIDGES }),
+  seSheds: hall(['#b4b5b2'], { felt: '#8a9092', noPlant: 1, works: RIDGES }),
   seGabled: hall(['#c4c3bd'], { roof: 'gabled', pitch: 0.2, sheet: '#9a9d98' }),
   seGabledDark: hall(['#c4c3bd'], { roof: 'gabled', pitch: 0.1, sheet: '#6a6e6d', span: 18 }),
   seGreen: office(['#d5d8cd'], { felt: '#a9bba6', cap: '#c6d2c2', noPlant: 1 }),

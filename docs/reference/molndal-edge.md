@@ -90,3 +90,5 @@ The five are in `pipeline/molndal-edge-south.json`; where they stand the game ha
 | (2965, 4612), a deck for cars | nine gaps along the northern edge, two walls, four huts, 22 cars where they stood that day | the bays' lines are worn: how many; open sides between bands, four decks from the lower road, the roof 5 m above the upper one. The ramp along the south is part of the roof |
 
 The school in the wood (2133, 4016): asphalt from its eastern wall to the edge of the court, which stands on a wall with a fence (`src/yards/traced-fences.js`). In truth the court is level and the wall over 2 m high; the ground of the game slopes there.
+
+Smaller things, off the same photo: the white shelter in the car park at (2666, 3651) (that it stands on posts, and its height of 4.2 m, are guesses); the sawtooth hall at (2922, 4366) is pale grey with six dark ridges; the long shed at (2801, 4636) has pale sheet to the west and grey to the east; the yellow house at (2415, 3745) has pale boxes along its ridge, no windows in its roof, and five lawns between the ways to its doors (`pipeline/front_lawns.py`).
