@@ -51,7 +51,7 @@ SHRUBS = [  # brown masses in the photo, which was taken in March. At least 0.7 
     [(8, 1510.5), (14.5, 1510.5)], [(6.4, 1512), (6.8, 1521)], [(9, 1547.5), (17, 1548)],  # round the lawn at Gibraltargatan's slab
     [(392.3, 1650.5), (394.2, 1660), (389, 1673)], [(359.6, 1686.6), (376, 1676.2)],  # round the preschool's yard
     [(296, 1643), (298, 1649)], [(314.5, 1699), (319, 1706)], [(328, 1711), (332, 1713.3), (336.3, 1719)], [(327.5, 1693), (329, 1696.5)],  # between the slabs of the 1970s
-    [(204.5, 1723), (204, 1729)], [(204, 1733), (205, 1740)],  # in the half of the ring without playthings
+    [(204.5, 1723), (204, 1729)], [(204, 1733), (204.6, 1737.5)],  # in the half of the ring without playthings
     [(221.5, 1382.5), (222, 1388)], [(223, 1392.5), (224.3, 1397)], [(226.8, 1404.3), (230.3, 1403.6)],  # in the narrow court
 ]
 NARROW, GARDEN = 2.7, 4.8  # m: how wide a bed with one row of shrubs is at most, and a front garden with its planted wall on the outside
