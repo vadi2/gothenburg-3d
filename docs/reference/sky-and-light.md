@@ -26,6 +26,7 @@ Seen [night-ljus, canal-night, bf A4, H4, M3, J5]. Game compared at 22:30 in Sta
   night photos shows a sky full of stars. Game, both levels: navy blue; since #391 the stars are fewer and
   smaller (22:30, -395,989 and -190,108), but the sky has the wrong colour. This is the first thing that gives a night picture away.
 - Dusk is a different matter: deep saturated blue (`#01234c` to `#2246c6`) for the half hour in which most publicity photos are taken.
+  In the game since T18's round 44: blue sky away from the sunset, and unlit walls darker than it (21:12 to 21:48; `tests/blue-hour.mjs`).
 - **Light comes from low down and in pools**: shop windows light the nearest 2–3 m of paving [bf M3], small lamps by the doors light the wall around
   them, and walls get darker upwards. Upstairs about one window in five is lit [bf H4].
 - Colours under lamps: setts `#6b4b38`, pale wall `#be9c7f` (Kyrkogatan); asphalt `#7e6652` under the lamp and `#3b3127` in the tram lanes (Avenyn, bf A4).

@@ -239,7 +239,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Färjenäs café | -3900,1303 | Built since (#1089), not looked at yet: grey boards and a shop front for red brick and white boards | museum-theatre-moat-from-above |
 | The moat from the air | 160,-138, 317 m up | Clear since #1112; belts of trees along Nya Allén, single trees towards the moat | museum-theatre-moat-from-above |
 | Kungsportsplatsen | 141,321 | The long house is right since #1157, the low trees since #1278; the glass-fronted hotel at Kungstorget is right since #1204 | curiosa-artilleriet-old-library, botanic-pool-ship-hotel |
-| The department store's block | 99,214; 216,150 | All six houses built since #1289; the plaster is flat and without grain (a254ae0f) | kvarteret-varnamo |
+| The department store's block | 99,214; 216,150 | All six houses built since #1289, their plaster with grain and stains since; the marble bands on Fredsgatan are plain grey | kvarteret-varnamo |
 | Avenyn 18 and 20 | 496,785 | Plain white flats for two palaces full of ornament | lorensbergsgatan |
 | Lorensbergsgatan, Södra Vägen 25 to 29 | 530,745 to 701,821 | Nearly every house in the wrong material or height | lorensbergsgatan |
 | Lorensbergsteatern and its park | 752,962; 862,1040 | The theatre is right since #1350; the car park is a grey board shed | lorensbergsgatan |
@@ -247,7 +247,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Bangatan, the ferry quay | -1890,1010, 230 m up; -1700,560, 60 m up | Yellow and red brick for white slabs, a red brick terminal for a white one | stigbergstorget |
 | Kvarteret Barken's corners on Värmlandsgatan | -1198,975; -1180,1066 | Red brick for yellow, no balconies, no corner tower | langgatorna |
 | Heden, Engelbrektsgatan, Opalen | 783,832 to 965,688; 1055,625 | Plaster for brick, a grey court and patchy gravel for the playground, the grove stands on paving; Opalen's tower and slabs are right since #1347 | heden |
-| Stigbergstorget, Allmänna vägen | -1950,920; -2068,1028 | Wrong materials on three sides, blank kiosks, no low walls, asphalt for setts | stigbergstorget |
+| Stigbergstorget, Allmänna vägen | -1950,920; -2068,1028 | Wrong materials on three sides, blank kiosks | stigbergstorget |
 | Stora Nygatan, the synagogue | 374,140 | The synagogue's onion domes; the row is right since #1333 | stora-nygatan-ostra-hamngatan |
 | Östra Hamngatan | 112,268; 116,256; 60,68 | East side right since #1157, west side at Kyrkogatan since #1235, pollarded limes since #1278; no clock tower at Brunnsparken | stora-nygatan-ostra-hamngatan |
 | Södra Hamngatan, Östra Larmgatan | 402,-28; 207,50; 316,70 | Pink hotel and brick fronts right since #1250; marble without joints, black corner still angular | sodra-hamngatan-ostra-larmgatan |
