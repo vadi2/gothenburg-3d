@@ -83,6 +83,7 @@ import * as storaNygatan from './stora-nygatan.js';
 import * as opalen from './opalen.js';
 import * as engelbrektsgatan from './engelbrektsgatan.js';
 import * as hokegardsgatan from './hokegardsgatan.js';
+import * as toltorpSouth from './toltorp-south.js';
 import * as toltorpTerraces from './toltorp-terraces.js';
 import * as poolRing from './pool-ring.js';
 import * as toltorpSlope from './toltorp-slope.js';
@@ -316,6 +317,7 @@ const DISTRICTS = [
   skeppsbron,
   stigberget,
   hokegardsgatan,
+  toltorpSouth,
   toltorpTerraces,
   poolRing,
   toltorpSlope,
