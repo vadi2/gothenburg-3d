@@ -27,6 +27,8 @@ def way(wide, *points):
 
 # x east, z south, in metres; the second ring and on are holes
 YARDS = {
+    "in front of the psychology institute, Linnéplatsen": [[(-783, 1901), (-769.5, 1902), (-764, 1918), (-765, 1927.5), (-775, 1926), (-777.5, 1939.5), (-787, 1937.5), (-785.5, 1915)]],
+    "court of the psychology institute, Linnéplatsen": [[(-784.6, 1938), (-743.3, 1948), (-745.8, 1983.3), (-757.5, 1988.3), (-760, 1998), (-787.5, 2004), (-795, 2001), (-794, 1987.5), (-788.3, 1980), (-787.5, 1970)]],  # T47, off the photo of 2025
     # Brunnsbo (T72); the northern ones lie beyond the edge of the map, among the houses that beyond_edge.py brings in
     "Brunnsboskolan, court of the old wings": [[(134, -2634), (177, -2617), (148, -2566), (145, -2572), (114, -2586)]],
     "Brunnsboskolan, between old and new, with the lane along the wood": [[(60, -2584), (72, -2602), (80, -2616), (92, -2640), (96, -2650), (101, -2648), (90, -2600), (110, -2580), (102, -2570), (101, -2558), (134, -2542), (126, -2520), (121, -2502), (118, -2494), (126, -2488), (126, -2476), (112, -2480), (87, -2542), (90, -2548), (84, -2562), (78, -2566), (57, -2572)]],
