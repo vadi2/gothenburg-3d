@@ -1,6 +1,7 @@
 // Solar panels read off the aerial photo (src/buildings/panels.js, districts/solar-west.js, grimmered-solar.js, grimmered-panels.js, grimmered-estates.js and skar-panels.js): a field lies on one slope, every line of
 // the lists still finds its house, and every house in them gets its panels in the game. And how houses and their steps stand on a slope. Without a browser, in a few seconds.
 // Usage: node tests/solar-panels.mjs
+// run-all: 2 s
 import { readFileSync } from 'node:fs';
 import FLOORS_NORTH from '../src/buildings/districts/floors-grimmered.js';
 import FLOORS_SOUTH from '../src/buildings/districts/floors-grimmered-south.js';
