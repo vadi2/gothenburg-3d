@@ -79,22 +79,25 @@ export const ROOFS = [
   [1487, 2197, '#807070'], // beside the common house of Olofshöjd, brown as that
 ];
 
-// [x, z of the middle of the house, attics as in slope-works.js]; such a house gets no chimneys by chance, and the photo shows none on this one
+const box = (col, x, z, w, d) => ({ kind: 'box', w, d, col, at: [x, z] });
+const pane = (col, x, z, w, d) => ({ kind: 'pane', w, d, col, at: [x, z] });
+
+// [x, z of the middle of the house, attics as in slope-works.js]; such a house gets no chimneys by chance: those the photo shows are listed here
 const TOPS = [
-  [1261, 1418, [{ kind: 'box', w: 9, d: 4.6, col: '#5f9a86', at: [1263, 1413] }, { kind: 'box', w: 4, d: 3.4, col: '#8a6468', at: [1252.4, 1413.7] }]],
+  [1261, 1418, [box('#5f9a86', 1263, 1413, 9, 4.6), box('#8a6468', 1252.4, 1413.7, 4, 3.4)]],
   // The row at Södra vägen: a dormer in copper to the street, sheet with boxes on it towards the hill, copper at the northern end and pink further on, chimneys along the ridge
   [1463, 1707, [
-    { kind: 'box', w: 3.6, d: 4.4, col: '#8fbfae', at: [1448.4, 1678.2] }, { kind: 'pane', w: 11, d: 4.6, col: '#8fbfae', at: [1443.5, 1685.5] }, { kind: 'pane', w: 9, d: 5, col: '#b0605c', at: [1447.8, 1691.6] },
-    { kind: 'pane', w: 8, d: 5, col: '#b0605c', at: [1476, 1734] }, { kind: 'box', w: 7.5, d: 2.8, col: '#a85854', at: [1440.4, 1684.4] }, { kind: 'box', w: 6.5, d: 2.8, col: '#b87878', at: [1447, 1695.2] },
-    { kind: 'box', w: 4, d: 2.8, col: '#9a9c9e', at: [1478, 1739] }, { kind: 'stack', w: 0.9, d: 0.9, up: 1.2, at: [1451.5, 1690.5, 1456, 1702.5, 1461.5, 1708, 1465, 1716.8, 1470.5, 1722.5, 1472, 1727, 1480, 1731.5, 1483.5, 1736.5] },
+    box('#8fbfae', 1448.4, 1678.2, 3.6, 4.4), pane('#8fbfae', 1443.5, 1685.5, 11, 4.6), pane('#b0605c', 1447.8, 1691.6, 9, 5), pane('#b0605c', 1476, 1734, 8, 5),
+    box('#a85854', 1440.4, 1684.4, 7.5, 2.8), box('#b87878', 1447, 1695.2, 6.5, 2.8), box('#9a9c9e', 1478, 1739, 4, 2.8),
+    { kind: 'stack', w: 0.9, d: 0.9, up: 1.2, at: [1451.5, 1690.5, 1456, 1702.5, 1461.5, 1708, 1465, 1716.8, 1470.5, 1722.5, 1472, 1727, 1480, 1731.5, 1483.5, 1736.5] },
   ]],
   // The old works at Mölndalsvägen: long sheds in copper and white plant on the slope to the car park
   [1803, 2158, [
-    { kind: 'box', w: 23.6, d: 4.4, col: '#8fb09c', at: [1794.3, 2155.2] }, { kind: 'box', w: 6, d: 4.4, col: '#8fb09c', at: [1814.9, 2145.3] }, { kind: 'box', w: 3.6, d: 4.4, col: '#8fb09c', at: [1820, 2142.8] },
+    box('#8fb09c', 1794.3, 2155.2, 23.6, 4.4), box('#8fb09c', 1814.9, 2145.3, 6, 4.4), box('#8fb09c', 1820, 2142.8, 3.6, 4.4),
     { kind: 'stack', w: 6, d: 2.4, up: 1.3, col: '#d5d8d6', at: [1807.8, 2149.2] },
   ]],
   // South of the hall: a grey deck where the tiles would go on
-  [1818, 2186, [{ kind: 'pane', w: 14, d: 6, col: '#87919a', at: [1822.4, 2176.3] }]],
+  [1818, 2186, [pane('#87919a', 1822.4, 2176.3, 14, 6)]],
 ];
 
 /** Sets roofs, attics and heights; it goes after the tables that give the houses their looks. Returns 0: they are counted there. */

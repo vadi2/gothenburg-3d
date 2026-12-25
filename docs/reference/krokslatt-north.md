@@ -7,7 +7,7 @@ Looks: `src/buildings/districts/krokslatt-north.js`. Cuts: `pipeline/blocks/krok
 | Place (x, z) | What the sources show |
 |---|---|
 | Office (1731, 2020) | eaves 24.8 m above the sea, grey roof; four white houses for ventilation across the wings; two courts under blue glass; a wooden terrace at 9.5 m between two wings, open to the street; the two parts by the round bays towards the river are one floor higher (27.6 m; the game has plain dark boxes there); solar panels |
-| Old works (1803, 2158) | orange tiles to the south and along the street, green copper to the north; eaves 16.1 to 16.4 m |
+| Old works (1803, 2158) | orange tiles, with sheds of green copper on the slope to the north; eaves 16.1 to 16.4 m |
 | Hall between them (1810, 2168) | dark flat roof at 18.8 m, three rows of glazed north-lights along it |
 | Southern works (1818, 2186) | pink-brown tiles, one slope to the south with a row of roof windows; eaves 15.8 m |
 | Office at the crossing (1847, 2240) | blue-grey flat roof at 16.1 m with white pipes; behind it, by the river, a low part under a dark flat roof at 5.8 m, with a wooden terrace in its northern corner |

@@ -90,6 +90,7 @@ const long = (works) => flats('#b99d68', '#6c7680', { brick: 1, balcony: { cols:
 const white = (works) => flats('#e4e4e0', '#6e6d6c', { balcony: { cols: ['#5b6064'], every: 3, min: 7 }, works });
 
 const SHED = { style: INDUSTRY, walls: ['#a4a8a6'], plain: 1 };
+const STRIPS_ROOF = field([1384.6, 1511.2], [1396.2, 1532.5], [1403, 1528.5]);
 
 export const LOOKS = {
   krokNorthSolarStreet: slab([
@@ -125,8 +126,8 @@ export const LOOKS = {
   krokNorthClinic: { style: LAMELLA, walls: ['#6f4a3a'], brick: 1, plain: 1, roof: 'hipped', pitch: 0.35, sheet: '#7d8286' },
   // Sheds at Södra vägen: a high one under grey sheet, a low one with pale strips across its dark roof, and a flat one behind the flats. Their walls are a guess.
   krokNorthShed: { ...SHED, roof: 'gabled', sheet: '#9aa3ab', pitch: 0.12 },
-  krokNorthShedStrips: { ...SHED, roof: 'flat', felt: '#6f7780', cap: '#6f7780', board: 0.15, works: [4.4, 9, 13.6, 18.2].map((u) => ({ at: field([1384.6, 1511.2], [1396.2, 1532.5], [1403, 1528.5]).quad(u, 0.2, u + 0.6, 7.6), skin: 'pale', walls: 0.05 })) },
-  krokNorthShedFlat: { ...SHED, roof: 'flat', felt: '#6b6f6e', cap: '#6b6f6e', board: 0.15 },
+  krokNorthShedStrips: flats(SHED.walls[0], '#6f7780', { ...SHED, works: [4.4, 9, 13.6, 18.2].map((u) => ({ at: STRIPS_ROOF.quad(u, 0.2, u + 0.6, 7.6), skin: 'pale', walls: 0.05 })) }),
+  krokNorthShedFlat: flats(SHED.walls[0], '#6b6f6e', SHED),
   krokNorthPatio: { style: LAMELLA, walls: ['#ab7f55'], brick: 1, shut: 1, plain: 1, roof: 'flat', felt: '#808284', cap: '#8a6a55', board: 0.9, noPlant: 1 },
 };
 
