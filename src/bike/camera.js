@@ -21,7 +21,7 @@ const SWING_SPEED = 1.8;          // rad/s
 const TURN = 3.2;                 // rad/s: the view never turns faster
 const AHEAD = 8, LOOK_UP = 2.9;   // m: where it looks, ahead of the rider and above the ground
 const SIDE = 1.2, SEE = 4.5;      // m: furthest drift to the side; how far walls beside the rider matter
-const CAR_ROOM = 0.4;              // m it keeps from parked cars, when it drifts to the side
+const CAR_ROOM = 0.4;             // m it keeps from parked cars, when it drifts to the side
 const ROOF = 0.3;                  // m below a ceiling
 const KEEP_IN = 0.5;               // how far from the middle the rider may slide, as a share of half the view
 const HEAD = 1.5, KEEP_UP = 0.72; // m: the rider's head, and how far down the picture it may be, as a share of half the view
@@ -60,9 +60,9 @@ export function createChaseCamera(ctx, player) {
   function chooseSide() {
     const right = open(1), left = open(-1), to = THREE.MathUtils.clamp((right - left) / 3, -1, 1) * SIDE;
     cam.sideTo = Math.sign(to) * Math.min(Math.abs(to), Math.max(0, (to > 0 ? right : left) - ROOM - 0.4));
-    // Nor out over a row of parked cars, which are no walls.
+    // Nor out over a row of parked cars, which are no walls. It looks a little ahead and back too: one empty place must not make it sway.
     const { x, y, z } = player.position, s = Math.sin(cam.yaw + cam.look), c = Math.cos(cam.yaw + cam.look);
-    const overCar = (side) => ctx.parkedAt?.(x - s * BACK - c * side, z - c * BACK + s * side, y, CAR_ROOM);
+    const overCar = (side) => [0, 4, -4].some((d) => ctx.parkedAt?.(x + s * (d - BACK) - c * side, z + c * (d - BACK) + s * side, y, CAR_ROOM));
     for (let i = 0; i < 3 && cam.sideTo && overCar(cam.sideTo); i++) cam.sideTo = i < 2 ? cam.sideTo / 2 : 0;
   }
 
