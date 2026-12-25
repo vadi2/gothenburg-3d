@@ -17,9 +17,9 @@ the City of Gothenburg's aerial photo of 2025 and base map (CC0). x east, z sout
 - The two blocks south of them, (1318,1830) and (1399,1813): 15 houses each, red, orange, brown and grey side by side, rows of dormers on ten of them. Lawn in the courts, paving only along the walls (`pipeline/krokslatt_courts.py`).
 
 ## The houses that were missing
-`pipeline/krokslatt-sheds.json` has 76, set by `pipeline/krokslatt_sheds.py`: garages, sheds, a hall in the yard at (2116,3144), a house at (1452,2298), the upper car park at (1509,2889). Outlines from the base map, checked one by one against the aerial photo.
+`pipeline/krokslatt-sheds.json` has 81, set by `pipeline/krokslatt_sheds.py`: garages, sheds, a hall in the yard at (2116,3144), a house at (1452,2298), the upper car park at (1509,2889). Outlines from the base map, checked one by one against the aerial photo.
 Heights: the base map's roof lines above the city's height model. The white shop building is drawn by hand from the aerial photo; its 7 m are two floors, a guess.
-Left out: rows of garages at (1736,3091), (1839,2575) and (1865,2568), where the street is mapped on top of them; a shed on the tram line at (1372,1639); a petrol station that was being taken down at (2203,3015).
+The garages at (1736,3091) and the open roofs at (1839,2575) and (1865,2568) had a street mapped on top of them: `pipeline/around_houses.py` leads it past them. Left out: a shed on the tram line at (1372,1639); a petrol station that was being taken down at (2203,3015).
 
 ## Guesses
 - (1906,2498): which bays are dark, the balconies and all of the walls to the court; the steps from the street up to the court, and that it lies on a garage.
@@ -29,7 +29,6 @@ Left out: rows of garages at (1736,3091), (1839,2575) and (1865,2568), where the
 
 ## Still wrong
 - (1357,1890), the south corner of a block, has a flat roof; the real one turns the corner under tiles.
-- The aisles of the car parks on the roofs of (2031,2843) and (1509,2889) are mapped on the ground: the game takes them for a way through the building.
 - No cars on the roofs of the white shop building and the upper car park.
 - (2164,3190) has five to six floors in front and a low back; the map has one low outline. Heights wait for the city-wide work on them.
 - At (2050,2840) the ground in front of the shop building rises in a bank, where in truth there is a level pavement.

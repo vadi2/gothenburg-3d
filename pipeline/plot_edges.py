@@ -1,6 +1,6 @@
 """Walls, fences and hedges round the plots, from the City of Gothenburg's survey (T51, T55, T57). src/yards/surveyed-edges.js sets them out.
 
-To add a district: set its line in DISTRICTS to VILLAS, ALL or RAILED, and run this with its name (a new one gets a line under your number there).
+To add a district: set its line in DISTRICTS to VILLAS, ALL or RAILED, then python3 -I pipeline/plot_edges.py data-raw public/data "Its Name".
 Two pull requests that each add one merge by themselves: every district has its own part of the file, worked out from nothing but its own ground.
 
 Usage: python3 -I pipeline/plot_edges.py [RAW_DIR] [DATA_DIR] [DISTRICT ...]    (defaults: data-raw public/data and every district below: a minute, and six more the first time for the ground; needs numpy, pyproj, pyshp, shapely, tifffile)
