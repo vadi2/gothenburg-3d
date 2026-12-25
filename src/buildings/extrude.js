@@ -462,9 +462,10 @@ export const extruder = {
               }
               t.setColor(col); continue;
             }
-            if (lift && !(door && s0 >= (door - 1) / bays - 1e-9 && s1 <= door / bays + 1e-9)) {
+            if (lift && well < 0 && !(door && s0 >= (door - 1) / bays - 1e-9 && s1 <= door / bays + 1e-9)) {
               const sunk = (s) => t.setDepth(fall(s) + lift), H = eaves - lift;
-              t.setFac(kind, seed, count, flags);
+              t.setFac(kind, seed, count, on && !parts.brick ? flags & ~F_BRICK : flags);
+              if (wells) t.setColor(col);
               sunk(s0); t.vert(px, y0, -py, L * s0, v0 - lift, L, H); sunk(s1); t.vert(qx, y0, -qy, L * s1, v0 - lift, L, H);
               t.vert(qx, yE + e1, -qy, L * s1, H + e1, L, H); sunk(s0); t.vert(px, yE + e0, -py, L * s0, H + e0, L, H); t.quad();
               t.setFac(kind, seed, count, bits);
