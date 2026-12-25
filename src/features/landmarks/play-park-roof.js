@@ -1,5 +1,5 @@
 // The play park east of Slottsskogsvallen: a white roof on posts over its asphalt, open on all sides, and south of it the small house under a pointed roof of pale verdigris copper,
-// with a lower roof along its south side and a white one over the terrace to the west. Outlines and the heights of all edges are the city's survey (Baskarta), shapes and colours its aerial
+// with a lower roof along its south side and a white one over two tables to the west. Outlines and the heights of all edges are the city's survey (Baskarta), shapes and colours its aerial
 // photos of 2023 and 2025. No photo from the ground was found: the posts, the walls, doors and windows, the height of the copper roof's ridge and the benches are guesses.
 import { paint } from '../../core/landmark-kit.js';
 import { beam, boarded, edges, rect } from './facade.js';
@@ -12,12 +12,13 @@ const ROOF = [-6, 6, -9.15, 9.15], HIGH = 5.35, LOW = 3.2, BEVEL = 1.1, RAISED =
 const POSTS = [-4.6, 4.6].flatMap((x) => [-7.4, -2.5, 2.5, 7.4].map((z) => [x, z]));
 const HOUSE = [2.6, 12.1, 13.6, 20.2], EAVE = 3.1, RIDGE = 5.5, LEAN = 23.8, FOOT = 2.45; // the copper roof; the lower one goes on to LEAN and ends at FOOT
 const SIDE = [-1.4, 2.6, 14.1, 20.1], INSET = 0.4;
+const SIDE_POSTS = [14.4, 17.1, 19.8].map((z) => [-1.1, z]), BENCHES = [-5, 0, 5], TABLE = 0.3, TABLES = [15.8, 18.4]; // the benches on x = 0
 const WALLS = rect(HOUSE[0] + INSET, HOUSE[1] - INSET, HOUSE[2] + INSET, LEAN - INSET);
 const square = (x, z, r) => rect(x - r, x + r, z - r, z + r), UP = [0, 1, 0], DOWN = [0, -1, 0];
 
 export default [{
-  name: 'Play park by Slottsskogsvallen', at: [-1570.7, 3138.5], origin: [-1568.7, 3119.25], heading: -26.8, door: [0, 11], open: true, unplanted: true, fine: true,
-  solids: [WALLS, ...POSTS.map(([x, z]) => square(x, z, 0.14))], build,
+  name: 'Play park by Slottsskogsvallen', at: [-1570.7, 3138.5], origin: [-1568.7, 3119.25], heading: -26.8, door: [0, 11], open: true, unplanted: true,
+  solids: [WALLS, ...[...POSTS, ...SIDE_POSTS].map(([x, z]) => square(x, z, 0.14)), ...BENCHES.map((z) => rect(-0.25, 0.25, z - 0.9, z + 0.9)), ...TABLES.map((z) => rect(TABLE - 0.9, TABLE + 0.9, z - 0.9, z + 0.9))], build,
 }];
 
 function build(p, f, drop) {
@@ -36,10 +37,10 @@ function whiteRoof(p, f) {
   for (const [x, z] of POSTS) p.limb([x, p.ground(x, z) - 0.3, z], [x, tall(x) - THICK, z], 0.09, 0.09, STEEL, 10);
   for (const x of [-4.6, 4.6]) beam(p, [x, tall(x) - THICK - 0.09, z0 + 0.3], [x, tall(x) - THICK - 0.09, z1 - 0.3], 0.18, STEEL);
   for (const z of [-7.4, -2.5, 2.5, 7.4]) beam(p, [x0 + 0.3, tall(x0 + 0.3) - THICK - 0.07, z], [x1 - 0.3, tall(x1 - 0.3) - THICK - 0.07, z], 0.14, STEEL);
-  for (const z of [-5, 0, 5]) bench(p, f, 0, z);
+  for (const z of BENCHES) bench(p, 0, z);
 }
 
-function bench(p, f, x, z) {
+function bench(p, x, z) {
   const y = p.ground(x, z) + 0.45;
   for (const d of [-0.16, 0, 0.16]) p.block(x + d - 0.07, x + d + 0.07, y - 0.04, y, z - 0.9, z + 0.9, TIMBER);
   for (const s of [-0.7, 0.7]) p.block(x - 0.2, x + 0.2, y - 0.6, y - 0.04, z + s - 0.04, z + s + 0.04, STEEL);
@@ -73,14 +74,14 @@ function house(p, f, foot) {
   for (const [e, holes] of [[right, [[3.2, 1.2, 1, 1.1, pane]]], [left, [[5.6, 1, 0.18, 2.05, door], [7.4, 1.3, 1, 1.1, pane]]]]) boarded(f, e, 0.18, low, JOINT, holes);
 }
 
-/** The white roof beside the house, down to the west, on four posts over a terrace of slabs, with tables. */
+/** The white roof beside the house, down to the west, held by the house and three posts, over tables on the lawn. */
 function terrace(p, f) {
-  const [x0, x1, z0, z1] = SIDE, hi = 3, lo = 2.5, y = (x) => lo + ((hi - lo) * (x - x0)) / (x1 - x0), ring = rect(...SIDE);
+  const [x0, x1] = SIDE, hi = 3, lo = 2.5, y = (x) => lo + ((hi - lo) * (x - x0)) / (x1 - x0), ring = rect(...SIDE);
   const lift = (d) => ring.map(([x, z]) => [x, y(x) + d, z]), top = lift(0), under = lift(-0.12);
   f.quad(WHITE, ...top, UP); f.quad(BELLY, ...under, DOWN);
   edges(ring).forEach(({ n: [nx, nz] }, i) => { const k = (i + 1) % 4; f.quad(WHITE, under[i], under[k], top[k], top[i], [nx, 0, nz]); });
-  for (const z of [z0 + 0.3, (z0 + z1) / 2, z1 - 0.3]) p.limb([x0 + 0.3, p.ground(x0 + 0.3, z) - 0.3, z], [x0 + 0.3, y(x0 + 0.3) - 0.12, z], 0.06, 0.06, STEEL, 8);
-  for (const z of [15.8, 18.4]) table(p, 0.3, z);
+  for (const [x, z] of SIDE_POSTS) p.limb([x, p.ground(x, z) - 0.3, z], [x, y(x) - 0.12, z], 0.06, 0.06, STEEL, 8);
+  for (const z of TABLES) table(p, TABLE, z);
 }
 
 function table(p, x, z) {

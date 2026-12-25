@@ -1,6 +1,6 @@
 # The play park east of Slottsskogsvallen (-1568, 3119)
 
-Model: `src/features/landmarks/play-park-roof.js`. Its asphalt, sand and low walls are not drawn yet.
+Model: `src/features/landmarks/play-park-roof.js`. The asphalt round it: `pipeline/asphalt_yards.py`. The sand and the low walls are not drawn yet.
 
 - **The white roof** is no house: the city's survey (Baskarta, CC0) has it as a canopy ("Skärmtak", a roof that is open below), 12 by 18.3 m. Its north-western edge is 26.1 to 26.5 m above the sea, the south-eastern one 24.0 to 24.3.
 - What stands beside it is measured at 20.8 to 21.0 m, so its edges are about 5.3 and 3.2 m over the ground.
