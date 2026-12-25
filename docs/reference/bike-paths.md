@@ -45,6 +45,11 @@ the squares for bikes and the signal there. `tests/bike-routes.mjs` holds the pa
 - For example, the path of Kungsladugårdsgatan (-2129, 3039) runs behind a strip of grass, and that of Örgrytevägen (1407, 1100) begins at the kerb.
 - A cycle path of slabs (5 km, among them Linnégatan's) or gravel (7 km) is a "path" with a width in `roads.json`. By a kerb it rises like one of asphalt (`src/core/path-rise.js`).
 
+### On a hillside
+A path is cut level into the hill. In the game it lay on the hill as it was: until 25 December 18.8 of 233 km tilted more than 12% from edge to edge, 8 km more than 20%, and at Klippan (-2656, 1163) one edge was 4 m above the other.
+`pipeline/level_streets.py`, which does this for streets, now gives cycle paths a bed too, as high as the ground down their middle, with rock or grass running up and down beside it; 1.5 km are left. On the lanes of a street the street
+decides, and a path more than 1 m beside it may lie higher or lower. `tests/street-tilt.mjs` counts it. Run the script again when paths move.
+
 ### Beside a house
 OpenStreetMap draws a divided path as one line, often 1 to 2 m from the wall, and the city has measured only a part of the widths. Until 24 December the edge of a path lay
 inside a house for 2.8 km in the whole city. `pipeline/path_room.py` moves such a path between the wall and the kerb or track. 1.0 km is left, mostly
