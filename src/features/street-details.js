@@ -636,12 +636,14 @@ function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }
   const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, ctx.heightAt(px, pz) + y + (p.kind === CYCLE ? rise(px, pz) : 0), pz]; };
   for (let k = Math.floor(p.from / step); k * step < p.from + p.len; k++) {
     const from = Math.max(0, k * step - p.from), end = Math.min(p.len, k * step + dash - p.from), tm = (from + end) / 2;
-    if (end - from < (gap ? 0.3 : 0.01)) continue;
+    if (end - from < (gap ? (p.newLanes && from === 0) || (p.lastLanes && end === p.len) ? 1 : 0.3 : 0.01)) continue; // no stub of a dash where the lanes change
     // No paint at junctions, on tram tracks or running into a zebra crossing.
     if (crossings.near(p.ax + p.ux * tm, p.az + p.uz * tm, dash / 2 + 2.5, true)) continue;
     const mid = stop(tm), cut = !gap && (stop(from) !== mid || stop(end) !== mid); // an edge line ends right where it meets another
     const climbs = p.kind === CYCLE && [from, tm, end].some((t) => rise(p.ax + p.ux * t + rx * offAt(t), p.az + p.uz * t + rz * offAt(t)) > 0); // to a kerb
-    const n = climbs ? Math.ceil((end - from) / 0.5) : cut ? Math.ceil((end - from) / SHORT) : 1;
+    // On a hump a flat dash of 3 m would sink into the asphalt.
+    const humped = () => { const [a, b, c] = [from, tm, end].map((t) => pt(t, 0)[1]); return b - (a + c) / 2 > LIFT / 2; };
+    const n = climbs ? Math.ceil((end - from) / 0.5) : cut || (gap && !mid && humped()) ? Math.ceil((end - from) / SHORT) : 1;
     for (let i = 0; i < n; i++) {
       const t0 = from + ((end - from) * i) / n, t1 = from + ((end - from) * (i + 1)) / n, no = cut ? stop((t0 + t1) / 2) : mid;
       if (no && !(no === MERGE && k % 2)) continue;
