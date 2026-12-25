@@ -97,9 +97,14 @@ function north(p, f, foot) {
   f.band(EAST, foot, p.ground(...EAST[1]) + 0.35, 0.05, WHITE);
   const E = edges(NORTH);
   p.prism(NORTH, BOX - 0.35, BOX, WHITE, ROOF);
-  // Towards the yard: glass in two storeys, with white posts in front. Glass joins it to the hall as well.
-  wall(f, E[0], foot, BOX - 0.35, WHITE);
-  for (const i of [1, 2, 3]) { wall(f, E[i], foot, 0.15, ZINC); curtain(f, E[i], 0.15, BOX - 0.35, 3.15, 1.4, [UNLIT, ROOM], WHITE, { solid: 0.12, seed: 5 + i }); posts(f, E[i], 0.15, BOX - 0.35, 2.8, 0.16, 0.14, WHITE); }
+  // Towards the yard: glass in two storeys, with white posts in front.
+  for (const i of [2, 3]) { wall(f, E[i], foot, 0.15, ZINC); curtain(f, E[i], 0.15, BOX - 0.35, 3.15, 1.4, [UNLIT, ROOM], WHITE, { solid: 0.12, seed: 5 + i }); posts(f, E[i], 0.15, BOX - 0.35, 2.8, 0.16, 0.14, WHITE); }
+  // The passage between the houses: glass at both ends, a flat roof as high as the north house's.
+  p.prism([HALL[1], HALL[2], NORTH[2], NORTH[1], NORTH[0]], BOX - 0.35, BOX, WHITE, ROOF);
+  for (const [a, b, n] of [[HALL[2], NORTH[2], [0, 1]], [NORTH[0], HALL[1], [-0.49, -0.87]]]) {
+    const e = { a, b, n, len: Math.hypot(b[0] - a[0], b[1] - a[1]) };
+    wall(f, e, foot, 0.15, ZINC); curtain(f, e, 0.15, BOX - 0.35, 3.15, 1.4, [UNLIT, ROOM], WHITE, { solid: 0.12, seed: 9 });
+  }
   const back = E[5]; // between the two walls, over the annex
   wall(f, back, foot, BOX - 0.35, WHITE);
   for (const t of range(6)) f.window(...at(back, 5.6 + t * 3.2), ...back.n, 4, 1.8, 1.3, { frame: ZINC, fw: 0.06, out: 0.03, depth: 0.15, bars: [1, 0], lit: 0.5 });
@@ -138,7 +143,7 @@ function minaret(p, f) {
   // Two beams tie it to the house, with a light roof between them.
   const [, z1] = W(0, 841);
   for (const [a] of LEGS.slice(0, 2)) p.box(0.4, 0.5, z - h - z1 + 0.2, WHITE, a, 5.6, (z - h + z1) / 2);
-  for (const way of [UP, DOWN]) f.quad(GLASS, [x - h, 5.86, z1], [x + h, 5.86, z1], [x + h, 5.86, z - h], [x - h, 5.86, z - h], way);
+  for (const way of [UP, DOWN]) f.quad(GLASS, [x - h, 5.9, z1], [x + h, 5.9, z1], [x + h, 5.9, z - h], [x - h, 5.9, z - h], way);
 }
 
 /** Grey slabs between the two houses and the road, and the steel fence along the pavement. */
