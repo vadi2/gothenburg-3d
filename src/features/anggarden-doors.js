@@ -5,6 +5,7 @@ import { COVERED, PAINTED, SLAB, boardLook } from '../core/board-look.js';
 import { signedArea } from '../buildings/shapes.js';
 import { boxMiddle } from '../buildings/districts/settle.js';
 import { HOMES, LOOKS, ROWS } from '../buildings/districts/anggarden-rows.js';
+import { STAIRS } from '../buildings/districts/anggarden-stairs.js';
 
 const BAY = 2.9, HALF = 0.5, HIGH = 2.1;       // m: a window bay of these walls (styles.js), half a door, its height
 const COVER = 0.78, HEAD = 2.46;               // m: the surround hides the window that the wall has here, to this side of the middle and up to here
@@ -12,9 +13,9 @@ const SIDES = [[-COVER, -HALF], [HALF, COVER]]; // m: the boards or pilasters le
 const LANDING = 1, WIDE = 0.8, TREAD = 0.29, RISER = 0.18, RAILED = 0.5; // m: the landing and half its width, a step, and the height from which there are railings
 const SHALLOW = 0.5;                           // m: the least deep landing
 const KERB = 0.4;                              // m that more than three steps straight out leave free before the street
-const PAIR = 14;                               // m: a longer front is a pair drawn as one house
 const PART = 130, SEEN = { standard: 260, cinematic: 500 }; // m of a mesh, m from which it is drawn
 const WHITE = '#e4e2da', STONE = '#a5a29b', IRON = '#26292b', GLASS = '#2c3840', SHEET = '#4a4f52', LAMP = '#e9dcb4';
+const JOINT = 0.5; // m from the end of a wall: a stair this near it may be the neighbour's
 const LEAVES = ['#3b2a20', '#2f4a3c', '#6b2a22', '#2d3f52', '#8a5a32', '#3b2a20', '#44543f'];
 const cross = (u, w) => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
 const luckOf = (i) => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
@@ -38,10 +39,23 @@ function floorOf(ctx, r) {
   return hi - lo < 2 ? hi : lo + Math.max(2, (hi - lo) * 0.6);
 }
 
-/** Where along the front, in m from its middle, the doors are: in the middle of a bay. `end`: -1 or 1 for the bay at that end, 0 for the middle one. */
-function doorsAlong(L, end) {
-  const bays = Math.floor(L / BAY + 0.25), bay = L / bays, last = ((bays - 1) / 2) * bay;
-  return L > PAIR ? [-last, last] : [end ? end * last : bays % 2 ? 0 : -bay / 2];
+/**
+ * Where along a wall, in m from its middle, its doors are, each in the middle of a bay: where the survey has a stair, else in the bays nearest to `usual`.
+ * Of several stairs, one at the very end of the wall is taken for the neighbour's. A pair (two in `usual`) has one door in each half.
+ * A garden door keeps clear of what is built there, such as a shed; if no bay is free there is none.
+ */
+function doorsAlong(ctx, { L, x, z, tx, tz, nx, nz }, usual, garden) {
+  const bays = Math.floor(L / BAY + 0.25), middles = Array.from({ length: bays }, (_, i) => ((i - (bays - 1) / 2) * L) / bays);
+  const free = (s) => !garden || [-HALF, HALF].every((d) => [0.5, 1, 1.5, 2].every((o) => !ctx.blockedAt(x + tx * (s + d) + nx * o, z + tz * (s + d) + nz * o)));
+  const open = middles.filter(free), nearest = (s, list = open) => list.reduce((a, b) => (Math.abs(b - s) < Math.abs(a - s) ? b : a));
+  const stairs = STAIRS.map(([a, b]) => [(a - x) * tx + (b - z) * tz, (a - x) * nx + (b - z) * nz]).filter(([s, o]) => Math.abs(s) < L / 2 && o > -1.5 && o < 4).map(([s]) => s).sort((a, b) => a - b);
+  const own = stairs.length > 1 ? stairs.filter((s) => Math.abs(s) < L / 2 - JOINT) : stairs;
+  if (!open.length) return [];
+  if (usual.length > 1) return usual.flatMap((end, i) => { // the outer bay where the stairs do not say it for both halves
+    const half = open.filter((s) => s * end > 0);
+    return half.length ? [nearest(own.length === 2 ? own[i] : end, half)] : [];
+  });
+  return [...new Set((own.length ? own : usual).map((s) => nearest(s)))];
 }
 
 export default {
@@ -171,12 +185,11 @@ export default {
       box(COVER + 0.1, COVER + 0.28, 2.1, 2.14, 0, 0.19, IRON, 0, true);
     }
 
-    function dress(front, y, end, kind) {
+    function dress(front, y, usual, kind) {
       const found = [];
-      for (const s of doorsAlong(front.L, end)) {
+      for (const s of doorsAlong(ctx, front, usual, kind === 'garden')) {
         const x = front.x + front.tx * s, z = front.z + front.tz * s, key = `${Math.floor(x / PART)},${Math.floor(z / PART)}`, luck = luckOf(Math.round(x * 7 + z * 13));
         if (ctx.heightAt(x + front.nx, z + front.nz) > y + 0.5) continue; // the ground lies higher than the floor
-        if (kind === 'garden' && [0.6, 1, 1.5].some((o) => ctx.blockedAt(x + front.nx * o, z + front.nz * o))) continue; // a shed stands there
         if (!parts.has(key)) parts.set(key, { position: [], normal: [], color: [], grain: [], index: [] });
         part = parts.get(key);
         at = { ...front, x, z, y };
@@ -197,11 +210,12 @@ export default {
         if (!Object.hasOwn(LOOKS, b.look ?? '')) continue;
         const r = b.r[0], line = lines[HOMES.findIndex((h) => h[2] === b.look)], front = wallTo(r, line.faces), back = wallTo(r, line.faces + 180), y = floorOf(ctx, r);
         homes++;
-        // The doors of a pair are at its two ends, those of a row all in the same bay.
+        // The doors of a pair are at its two ends, those of a row all in the same bay, unless the survey has their stairs.
         const [mx, mz] = boxMiddle(r), other = line.homes.length === 2 && line.homes[1 - line.i], pair = front && other ? Math.sign((mx - other[0]) * front.tx + (mz - other[1]) * front.tz) : 0;
-        const street = front ? dress(front, y, pair, line.roof) : [];
+        const size = line.homes[line.i][3], ends = [-99, 99], middle = -0.1; // of two bays the left one
+        const street = front ? dress(front, y, size > 1 ? ends : size ? [(size - 0.5) * front.L] : [pair * 99 || middle], line.roof) : []; // one in the long wall at a corner: below its dormer
         if (!street.length) shut.push(`${Math.round(mx)},${Math.round(mz)}`);
-        found.push(...street, ...(back ? dress(back, y, 0, 'garden') : []));
+        found.push(...street, ...(back ? dress(back, y, size > 1 ? ends : [middle], 'garden') : []));
       }
       // The shared code paints no doors on these homes, so one that is missed here has none. This fails the smoke test.
       if (shut.length || homes < HOMES.length) console.error(`anggarden-doors: ${homes} of ${HOMES.length} homes found, without a front door: ${shut.join(' ') || 'none'}`);

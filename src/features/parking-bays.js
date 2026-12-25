@@ -158,7 +158,7 @@ function* fill(ctx, cars, pick, found) {
       const x = b.x - (lined ? 0 : lx * back * over), z = b.z - (lined ? 0 : lz * back * over);
       const nose = lined ? (nx * -lz + nz * lx > 0 ? 1 : -1) : random() < 0.72 ? back : -back; // along the street with the traffic, which keeps to the right
       const rot = Math.atan2(lx * nose, lz * nose) + (random() - 0.5) * 0.05, s = Math.sin(rot), c = Math.cos(rot), f = type.wheelbase / 2;
-      for (const u of [-0.45, -0.22, 0, 0.22, 0.45]) for (const w of [-0.35, 0, 0.35]) if (solid(x + s * type.length * u + c * type.width * w, z + c * type.length * u - s * type.width * w)) return;
+      for (const u of [-0.45, -0.3, -0.15, 0, 0.15, 0.3, 0.45]) for (const w of [-0.35, 0, 0.35]) if (solid(x + s * type.length * u + c * type.width * w, z + c * type.length * u - s * type.width * w)) return; // so close together that no thin stem stands between them
       if (ctx.nearestRoad(x, z, 1.8, paths)) return;
       // The corners stay out of walls, goods and streets; sometimes a bay was mapped twice, a little apart.
       const w = type.width / 2, l = type.length / 2, corner = (a, b) => [x + a * w * c + b * l * s, z - a * w * s + b * l * c];
