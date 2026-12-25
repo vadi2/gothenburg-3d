@@ -2,6 +2,8 @@
 // No browser or build needed: node tests/shipyard-cranes.mjs
 import { YARD_CRANES, yardCrane } from '../src/landmarks/shipyard-cranes.js';
 import { YARD_HOUSES } from '../src/landmarks/gotaverken.js';
+import { PAINTED_CONTAINERS } from '../src/landmarks/painted-containers.js';
+import { TRACED } from '../src/yards/traced-fences.js';
 import { STREETS, openCity, readLayer } from './lib/sense.mjs';
 
 let failed = 0;
@@ -31,4 +33,15 @@ const inside = (e, n) => buildings.findIndex(({ r: [r] }) => { let c = false; fo
 const wanted = YARD_HOUSES.flatMap((h) => [[h.e, h.n], ...(h.extra ?? [])]), found = wanted.map(([e, n]) => inside(e * 10, n * 10));
 check('every house of the yard has its outline', found.every((i) => i >= 0), `${found.filter((i) => i >= 0).length} of ${found.length}`);
 check('no outline is used twice', new Set(found).size === found.length, `${new Set(found).size} different`);
+
+// Hugo Hammars kaj: the wall of painted containers, the fence round the quay, and nothing that grows where a crane stands.
+const wall = PAINTED_CONTAINERS.build(pen, null, () => 0).map((r) => r.map(([e, n]) => [e, -n]));
+const within = (ring, x, z) => ring.reduce((c, [ax, az], i) => { const [bx, bz] = ring[(i + 1) % ring.length]; return (az > z) !== (bz > z) && x < ((bx - ax) * (z - az)) / (bz - az) + ax ? !c : c; }, false);
+check('the painted containers stand on land, clear of the hall', wall.flat().every(([x, z]) => !city.wetAt(x, z) && !city.buildingsAt(x, z).length), `${wall.length} parts`);
+const HUMAN = 0.4, through = Array.from({ length: 21 }, (_, i) => [-822.95 + 0.4 * Math.sin(0.1), -183 + i * 0.5]);
+check('a bike gets through the gateway under the red one', through.every(([x, z]) => wall.every((r) => ![-HUMAN, 0, HUMAN].some((d) => within(r, x + d, z)))), `${through.length} places`);
+const mesh = TRACED['Hugo Hammars kaj'].steel, away = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) / 10;
+check('the fence has a gateway', away(mesh[0].slice(-2), mesh[1]) > 4, `${away(mesh[0].slice(-2), mesh[1]).toFixed(1)} m wide`);
+const { trees } = readLayer('trees'), grown = YARD_CRANES.filter((c) => Object.values(trees).some((v) => { for (let i = 0; i < v.length; i += 2) if (Math.hypot(v[i] / 10 - c.e, v[i + 1] / 10 - c.n) < 9) return true; return false; }));
+check('no tree under a crane', !grown.length, grown.map((c) => c.name).join() || 'none');
 process.exit(failed ? 1 : 0);

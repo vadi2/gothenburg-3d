@@ -15,6 +15,7 @@ import { PAD } from './doors.js';
 import { placePlots } from './plots.js';
 import { placeRowGardens } from './anggarden.js';
 import { placeSurveyed, openGates } from './surveyed-edges.js';
+import { TRACED } from './traced-fences.js';
 import { placeSteps } from './garden-steps.js';
 import { placeGardens } from './gardens.js';
 import { byPlanks } from '../bridges/plank-shore.js';
@@ -136,7 +137,7 @@ export function* placeRows(ctx) {
   };
 
   const onTrack = (x, z) => rails.at(x, z).some((r) => distSqToSegment(x, z, r[0], r[1], r[2], r[3]) < 4);
-  const surveyed = yield* placeSurveyed(ctx, data['plot-edges'], { add, doors, post, onTrack });
+  const surveyed = yield* placeSurveyed(ctx, { ...data['plot-edges'], ...TRACED }, { add, doors, post, onTrack });
   const occupy = (x, z) => taken.insert([x, z], x, z, x, z);
   const steps = yield* placeSteps(ctx, data['garden-steps'], { doors, onTrack, post, edges: rows, occupy });
   count.stairs = steps.count;

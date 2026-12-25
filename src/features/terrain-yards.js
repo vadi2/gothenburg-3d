@@ -135,6 +135,9 @@ const spot = ({ x, z, rot }, a, b) => [x + a * Math.cos(rot) + b * Math.sin(rot)
 /** The quay with goods, see PORT in pipeline/inner_yards.py. */
 const isPort = (e) => e.c === 'asphalt' && e.yard === 3;
 
+/** Industrial land that lies empty, seen on the aerial photo of 2025: the quay by Hugo Hammars kaj, in m, x and z. */
+const EMPTY = [[-916, -260, -878, -289, -745, -262, -790, -172, -842, -172]];
+
 const APART = 2.5; // m between the points that must be free: no car fits between two of them
 
 /** Lays out every yard; pauses often. */
@@ -158,7 +161,7 @@ function* place(ctx) {
   for (const t of ctx.trees.list) { trees.insert(t, t.x - 1.5, t.z - 1.5, t.x + 1.5, t.z + 1.5); if (!(++count % 1000)) yield; }
 
   const free = (x, z, rings) => {
-    if (!pointInRing(x, z, rings[0]) || rings.slice(1).some((r) => pointInRing(x, z, r))) return false;
+    if (EMPTY.some((r) => pointInRing(x, z, r)) || !pointInRing(x, z, rings[0]) || rings.slice(1).some((r) => pointInRing(x, z, r))) return false;
     if (ctx.blockedAt(x, z) || terrain.pavedAt(x, z) < 0.6 || onGreen(x, z) || byPlanks(x, z, 2) || onSlipway(x, z)) return false;
     const road = ctx.nearestRoad(x, z, 16);
     if (road && road.dist < Math.max(CLEAR, (road.seg.width || 0) / 2 + 3)) return false;
