@@ -45,12 +45,10 @@ const GROUND = [['#6a7744', 0], ['#5a5c36', 0.9], ['#868350', 0.75], ['#7f7c74',
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
 const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables
 const REAL_STREETS = [...REAL, [-4180, 2785, -3970, 3034]]; // x0, z0, x1, z1, m: here roads.json has the real streets, see pipeline/beyond_edge_streets.py ... The last has no real trees and lawns yet
-const SURVEYED = ['Grimmered', 'West of Grimmered']; // districts of plot-edges.json with the real hedges: here none are made up
+const SURVEYED = ['Grimmered', 'West of Grimmered', 'Toltorp west']; // districts of plot-edges.json with the real hedges: here none are made up
 const HIGHWAYS = 2, RAMP = 5, WEST = -3900; // ... but for the first two places in STREETS and their ramps, which are all west of this x
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']); // no street goes on from these
 const CLEAR = 1.2;                     // m between a trunk and a house
-// Slätta Damm: no trees on the car parks here. Elsewhere nobody has compared them with the photo yet, and on some asphalt trees do stand (Rosendal, under the pines).
-const BARE_PARKS = [-2780, -2725, -1660, -2540];
 const ROUND = [[0, 0], ...Array.from({ length: 8 }, (_, i) => [CLEAR * Math.cos(i * Math.PI / 4), CLEAR * Math.sin(i * Math.PI / 4)])]; // a trunk and round it
 const STREET_STEP = 12;                // m between two points of a street, so that it follows the ground
 const WALLS = [
@@ -95,8 +93,9 @@ async function build(ctx, { add, pause: rest }) {
   const map = await groundMap(ctx, data, pause);
   await ctx.farHouses?.catch(() => {}); // no tree in them; without them their boxes stay
   const onTrack = await ctx.farTracks?.catch(() => null); // beyond-rails.js; without its lines there are no tracks to keep clear
+  // Not on a car park or school yard: of 27 trees sown there, next to the photo of 2025, hardly one stood where a real one does.
   const parks = await carParks([]).catch((e) => { console.warn('car-parks.json, for the trees outside the city:', e.message); return null; });
-  await sowTrees(ctx, data, cellAt, out, (x, z) => onTrack?.(x, z) || (inside(BARE_PARKS, x, z) && parks?.on(x, z)), pause);
+  await sowTrees(ctx, data, cellAt, out, (x, z) => onTrack?.(x, z) || parks?.on(x, z), pause);
   for (const { broad, spruce } of cells.values()) for (const list of [broad, spruce]) list.sort((a, b) => a[5] - b[5]);
   for (const r of await placeHouses(ctx, data, cellAt, out, pause)) ctx.addCollider(r, 'outskirts');
   ctx.farLineAt = await farLines(data, out, pause);

@@ -24,10 +24,10 @@ Photos [lindholmen-painted] and [lindholmen-air]; game -985,-375 facing yaw 216.
 - **One very low roof** from side to side, no gables to be seen from the ground, dark grey felt with **three long white strips of roof light**.
 - To the left of the end wall a lower black part with two white gates, one with red rings, one with blue shapes.
 - The ground in front: **grey gravel and broken asphalt**, puddles, concrete blocks. Tall narrow poplars behind.
-- [lindholmen-mural] shows a second painting on sheet with the same grey band: orange crane, white gull, yellow and blue circles. Which wall is not clear; probably the same hall's other end (a).
+- [lindholmen-mural] shows a second painting on sheet with the same grey band: orange crane, white gull, yellow and blue circles. It is a work of 2026 on another hall, some hundred metres further west along the quay (goteborg.com); which one is not clear.
 Paint something of the same kind, not a copy: the pictures have their artists.
 
-**Built** (T08 round 41, `src/landmarks/painted-hall.js`): the fields with a pattern of our own, the grey band, one low roof 10.5 m high with three strips of light, a lower black part with two gates, a stepped gable in orange-red plaster towards the engine works. Assumed: that the fields go on along the whole long side, the size and place of the gable, the south side.
+**Built** (T43, `src/features/landmarks/boiler-works.js`, after T08's first one): 13.3 m high after the base map; only the high hall's 34 m of the river end are painted, not 45, and the lower part beside it is 40 m wide. The rest of the house: [gotaverken-halls.md](gotaverken-halls.md#pannverkstaden).
 
 ## The theatre in the shipyard, about -1843,118
 Photo [backa-teater]. An entrance squeezed in between halls: a **black box one floor high**, in the middle cut open as a **bright yellow funnel** of planks down to a glass door. Above it a black field with large letters (invent the name), above that brown brick, low roof edge in black sheet.

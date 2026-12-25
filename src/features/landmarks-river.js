@@ -12,7 +12,6 @@
 // `at(east, north, angle)` puts u along `angle` (radians, counter-clockwise from east), v to its left.
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { domeOfVisions } from '../landmarks/dome-bath.js';
-import { PAINTED_HALL } from '../landmarks/painted-hall.js';
 import { frihamnenSauna } from '../landmarks/frihamnen-sauna.js';
 import { harbourPool } from '../landmarks/harbour-pool.js';
 import { posthuset } from '../landmarks/post-office.js';
@@ -88,7 +87,6 @@ export default {
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
       ...RINGON_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: ringonCrane(c, tips) })),
       ...YARD_HOUSES,
-      PAINTED_HALL,
       { name: 'Stenpiren', e: -560, n: -112, build: stenpiren },
       heatPlantModel(tips),
       ...KLIPPAN_QUAY,
