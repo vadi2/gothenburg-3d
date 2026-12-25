@@ -594,10 +594,11 @@ const DOORS = [
 export function settle(buildings) {
   const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look, /^kaTerrace[WE]/.test(look) ? LOW_EAVES : undefined])), LOOKS);
   for (const b of buildings) {
+    const [x, y] = b.r[0], floor = x > 27000 && x < 38500 && y < 2000 && y > -12000 && houseAt(FLOORS, b.r[0]); // also houses without a look of their own
+    if (floor) b.floor = floor[2]; // or it would sink into the slope
     if (!b.look?.startsWith('ka')) continue;
     if (/^kaTorp./.test(b.look)) b.c = 'office'; // the map gives no kind, and the yard of a block of flats would come to it
-    const stacks = houseAt(STACKS, b.r[0]), doors = houseAt(DOORS, b.r[0]), floor = houseAt(FLOORS, b.r[0]);
-    if (floor) b.floor = floor[2]; // or it would sink into the slope
+    const stacks = houseAt(STACKS, b.r[0]), doors = houseAt(DOORS, b.r[0]);
     if (stacks) b.tops = topsOf(stacks[2]);
     if (doors) b.doors = doors[2];
     if (/^ka(ThreeRoofs|Round)/.test(b.look)) b.panes = ''; // no roof windows on the photo
