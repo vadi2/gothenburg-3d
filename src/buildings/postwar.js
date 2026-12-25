@@ -9,7 +9,6 @@ const COPPER = '#8ea896';
 export const POSTWAR = {
   police: { style: LAMELLA, plain: 1, tight: 1, walls: ['#4a3a36'], brick: 1, roof: 'flat', cap: COPPER, board: 0.8 },
   copperTower: { style: MODERN, walls: ['#55645b'], seed: 140, roof: 'flat', cap: '#7d9489', board: 0.6 },
-  redBands: { style: MODERN, walls: ['#54302a'], seed: 60, roof: 'flat', cap: COPPER, board: 0.7 },
   enamel: { style: MODERN, walls: ['#6d6b74'], seed: 70, roof: 'flat', cap: '#4d525e' },
   // Rosenlund's office: five rows of windows, then two floors of black glass, each set back.
   marbleAttic: { style: MODERN, hall: 5, walls: ['#e2e6e8'], seed: 150, roof: 'flat', cap: '#e0e1dc', set: [6, 4.4, '#2b3541', 2] },
@@ -27,9 +26,6 @@ export const POSTWAR = {
 const HOUSES = [
   [922, -142, 'police', 33],              // police headquarters: nine floors
   [-1186, -1855, 'copperTower', 34],      // Vegahemmet's tower: eleven
-  [-2694, -1290, 'redBands', 22],         // Majviken 1 and 2: seven
-  [-2769, -1330, 'redBands', 22],
-  [-2836, -1374, 'redBands', 28],         // Majviken 3: nine
   [451, -592, 'enamel', 29],              // Södra vägen/Storgatan: eight
   [-586, -649, 'marbleAttic', 22],        // Rosenlundsgatan: five floors of 3.2 m, and 6 m for the two set back
   [-355, -395, 'travertine', 25],         // Ekelundsgatan: one outline for houses of ten, seven and six floors
