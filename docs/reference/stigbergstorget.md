@@ -59,4 +59,4 @@ Whether the ferry line still uses it is not written; the photo is not dated.
 
 **Kunskapsgatan at Lindholmen** (T43, T01), same report, page 26; about -1990,330 (a): the street is asphalt worn through to **small setts in large irregular patches**. On its west side a cutting in dark rock `#363632`, 5 to 7 m high (a), part of it under grey **steel netting**,
 on top a wall of ribbed grey-brown concrete `#8e8378`; in the rock a **double door of blue-green steel** `#4b5d63` about 4 m wide (a) under a flat arch, with a rusty pipe beside it, one of two (w).
-*Game* (-1990,310 facing yaw 188): the cutting is there and looks good, paler and with moss; no wall on top, netting, doors or setts.
+*Game* (-1990,310 facing yaw 188): the cutting, paler and with moss; the setts; the city's surveyed wall half way up the slope, smooth, not ribbed. The door and the netting are built (T43, `src/features/lindholmen-tunnel-door.js`), at the notch the aerial photo of 2025 shows in the rock (-2000,330); the second door is left out, its place is unknown.
