@@ -30,9 +30,12 @@ GROUNDS = {"kviberg": {"WEST": 151600, "EAST": 153600, "SOUTH": 6400800, "MIDDLE
 # Between the hospital and the railway: the villas of Sävenäs, and those of Partille beyond the edge of the city, where neither the base map nor the photo reaches (T56)
 AREAS["savenas"] = (4640, 1910, 5800, 2560)
 AREAS["savenaswest"] = (4500, 1910, 4640, 2560)
-LIKE = {"savenas"}  # where a villa that nobody measured gets the height of a measured one of the same area, by its place: the usual guess is 7 to 8 m, theirs are 2.9 to 6.8
+# North of the railway: the works round the city's plant for waste, and Utby up to where the hills of outskirts.js have houses; in the south-east Partille again (T56)
+AREAS["utby"] = (4500, 2560, 5800, 3330)
+GROUNDS["utby"] = {"WEST": 152300, "EAST": 154100, "SOUTH": 6401000, "MIDDLE": 6401600, "NORTH": 6402200}
+LIKE = {"savenas", "utby"}  # where a villa that nobody measured gets the height of a measured one of the same area, by its place: the usual guess is 7 to 8 m, theirs are 2.9 to 6.8
 LISTS = ["grimmered-far-south.json"]  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py: beyond the southern edge of the height grid, z 5168
-VILLAS, VILLA = {"savenas", "savenaswest"}, (36, 160)  # and where a measured house that the map has no word for is one of the villas round it, if it has this many m2: nearly all have a ridge in the photo
+VILLAS, VILLA = {"savenas", "savenaswest", "utby"}, (36, 160)  # and where a measured house that the map has no word for is one of the villas round it, if it has this many m2: nearly all have a ridge in the photo
 HOUSE = 28  # dm: a villa with lower eaves is a garage or an annexe the map calls a house
 LEAST = 60  # m2: smaller ones are sheds, which small() takes off the base map in "far"
 COTTAGE = 18  # m2: but not the cottages of the allotments, which stand along the edge of the map; all but a few have a ridge, whatever the colour of their roofs
@@ -51,6 +54,7 @@ GONE = [(4945, -1502), (4874.5, -959.7), (4948.5, -1372.8), (5090.1, -1743.2), (
         (4082.8, -2456.5), (4128.2, -2491.8), (4135.9, -2482.8), (4139.9, -2474.3), (4092.7, -2530.2), (4075.3, -2518.0), (4050.3, -2487.0),  # the heating plant: a slab and bunkers without a roof, a bridge, and what src/features/savenas-heat.js builds: tanks and the chimney
         (4640.3, -2133.8),  # a villa on the line between two areas, which the other one has
         (4513.9, -2546.8), (4589.4, -2553.9), (4980.6, -2535), (4993.3, -2539.3),  # by the railway: a yard with heaps, a track and young trees today
+        (4562.4, -2640.9), (4533.8, -2742.7), (5131.7, -2732.6),  # works north of the railway: two pulled down, paved yards today, and the chimney of the waste plant, which src/features/savenas-waste.js builds
         (3838.3, -2481.2), (3978.3, -2492.8), (3884.9, -2495.8), (4136.6, -3101.3), (3960.4, -2887.6), (3981.7, -3100.1), (4210.3, -2504), (4205.7, -2502.2)]  # two houses pulled down, a lorry, a playground, a row of patios, a house in two parts that ADDED has, and the foot of the conveyor
 
 ADDED = [[[47529, 7778, 47568, 7791, 47578, 7760, 47539, 7747]],  # Björkekärrs kyrka, roof by roof off the base map: the bell tower, the church, its higher northern end, the parish hall, and the low part by the door

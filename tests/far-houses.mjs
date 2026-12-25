@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 globalThis.location = { search: '' }; // passages.js reads the address
 const { settleHeights } = await import('../src/buildings/classify.js');
 const { extruder } = await import('../src/buildings/extrude.js');
-const HOUSES = (await Promise.all(['eastern-estates', 'kviberg'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
+const HOUSES = (await Promise.all(['eastern-estates', 'kviberg', 'utby'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // terrain.js, which it imports, asks for import.meta.env
 const { read: unpack, placeHouses } = await vite.ssrLoadModule('/src/features/outskirts.js');
 const { inflate } = await import('../src/core/unpack.js');
@@ -33,7 +33,8 @@ check(!lost.length, `each of the ${HOUSES.length} houses with a look of its own 
 const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800);
 const twice = middles.filter((m) => city.some((c) => near(m, c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
-const odd = houses.filter((b) => !(b.h >= 18 && b.h < 420));
+const TALLEST = [5050.1, -2728.7]; // the boiler house of the waste plant, surveyed: 44 m
+const odd = houses.filter((b) => !(b.h >= 18 && b.h < (near(boxMiddle(b.r[0]), TALLEST) ? 450 : 420)));
 check(!odd.length, `${houses.length} houses from 1.8 to 42 m high${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`);
 
 // A ridge that turns with a house runs over its middle: from one bend to the next both long walls stand as far from it as the look says, all but a few where the wall has a small step
