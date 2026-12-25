@@ -105,11 +105,12 @@ export function createBike(ctx) {
           start(better ?? at);
         }
       } else {
-        // Beyond the streets of the map: where you asked, or the nearest spot round it that is clear of walls and parked cars, the camera too.
+        // Beyond the streets of the map: where you asked, or the nearest spot round it on the same level that is clear of walls and parked cars, the camera too. None: where you asked.
+        const level = ctx.heightAt(x, z), ring = Array.from({ length: 8 }, (_, i) => [Math.sin(i * Math.PI / 4) * RADIUS, Math.cos(i * Math.PI / 4) * RADIUS]); // a thin wall slips between the points of clear()
         const taken = (px, pz) => {
           player.spawn(px, pz, 0); chase.view(eye, aim);
           const { y } = player.position;
-          return !clear(px, pz) || ctx.parkedAt?.(px, pz, y, 0.5) || ctx.parkedAt?.(eye.x, eye.z, y, 0.3);
+          return Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 0.5) || ctx.parkedAt?.(eye.x, eye.z, y, 0.3);
         };
         const spots = [[x, z]];
         for (let d = 3; d <= 60; d += 3) for (let a = 0; a < 12; a++) spots.push([x + Math.sin(a * Math.PI / 6) * d, z + Math.cos(a * Math.PI / 6) * d]);
