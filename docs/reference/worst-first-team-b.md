@@ -55,7 +55,7 @@ Numbers such as 53-2 stay with their row.
 
 Stand in A and are missing in the game. Place, area and eaves from M, as listed in #1187; each one looked up again in A and in the game's data. Those with a row number in brackets are part of that row.
 - **T52, T60, T61:** none left; all ten stand since #1493 and #1504.
-- **T53:** 2160,2580, 245 m², 6.4 m, dark, beside the road bridge; left out in #1269 because a street of the game runs through it
+- **T53:** 2160,2580, 245 m², 6.4 m, dark, beside the road bridge; left out in #1269 because a street of the game ran through it; that street now passes south of it, so it can be built
 - **T54:** 2170,1814 (54-8). The other four stand since #1265.
 - **T51:** none left; both stand since #1366.
 - **T67:** none left

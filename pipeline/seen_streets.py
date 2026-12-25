@@ -7,7 +7,7 @@ A cause that many streets share belongs in street_middles.py, street_widths.py o
 import json, math, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import pack
+import pack, road_ends
 
 NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 
@@ -52,6 +52,12 @@ SEEN = [
     # Medicinareberget: the aisle ends in the yard behind the house of steel at (-441,2184), older than the house on the map
     {"ends": [(-436.4, 2157.4), (-440.5, 2192.6)], "cut": True,
      "line": [(-436.4, 2157.4), (-440.1, 2159.6), (-446.7, 2163.6), (-454.1, 2169.5), (-456.5, 2173.0), (-457.5, 2177.0)]},
+    # and the path behind that house started on the aisle, under its floor
+    {"ends": [(-449.1, 2183.6), (-527.1, 2212.6)], "split": (-458.7, 2197.0)},
+    {"ends": [(-449.1, 2183.6), (-458.7, 2197.0)], "drop": True},
+    # the lane beside the office at Mölndalsån passes south of its wall, not through it
+    {"ends": [(1732.9, 1939.2), (1735.4, 2090.2)], "split": (1781.2, 2073.1)},
+    {"ends": [(1781.2, 2073.1), (1735.4, 2090.2)], "cut": True, "line": [(1755.2, 2097.7), (1746.0, 2097.0), (1735.4, 2090.2)]},
     # the building site of Sahlgrenska Life: the hospital's old roads are gone, the plot is crushed stone (sahlgrenska_life.py)
     {"ends": [(-481.5, 2740.3), (-501.5, 2625.3)], "split": (-521.5, 2700.4)},
     {"ends": [(-521.5, 2700.4), (-501.5, 2625.3)], "drop": True},
@@ -71,6 +77,7 @@ def points(s):
 def fix(segs):
     """Puts them right in place. Returns how many it changed."""
     roads, changed = [s for s in segs if s["t"] == "road"], 0
+    was_there, ends = list(segs), road_ends.loose_ends(segs)  # the list keeps the ids of what is dropped from being used again
     for seen in SEEN:
         a, b = (dm(p) for p in seen["ends"])
         line = [dm(p) for p in seen.get("line", [])]
@@ -107,6 +114,13 @@ def fix(segs):
             t["p"] = [v for p in points(t) for v in move.get(p, p)]
         s.update({k: seen[k] for k in ("c", "w") if k in seen})
         changed += json.dumps(s) != before
+    # Only where this step opened or closed an end: the committed layer goes on past the edge that road_ends.py measures from.
+    now = road_ends.loose_ends(segs)
+    for s in roads:
+        if now.get(id(s)) != ends.get(id(s)):
+            s.pop("e", None)
+            if now.get(id(s)):
+                s["e"] = now[id(s)]
     return changed
 
 
