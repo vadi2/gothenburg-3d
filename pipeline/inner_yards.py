@@ -185,18 +185,8 @@ def main(raw, data):
         look_at(box)
         theirs = team_b()
 
-<<<<<<< HEAD
-    def stays(o):
-        if o.get("yard", 4) >= 4:  # 4 and 5: building_sites.py, 6: kalltorp_courts.py
-            return True
-        if o["c"] == "plaza":  # Linnéplatsen, laid again below
-            return False
-        (x, y), = pixel(shape(o).representative_point().coords)
-        return 0 <= y < ROWS and 0 <= x < COLS and theirs[int(y), int(x)]
-    kept = [o for o in land["landuse"] if stays(o)]
-=======
         def stays(o):
-            if o.get("yard", 4) >= 4:  # 4 and 5: building_sites.py
+            if o.get("yard", 4) >= 4:  # 4 and 5: building_sites.py, 6: kalltorp_courts.py
                 return True
             if o["c"] == "plaza":  # Linnéplatsen, laid again below
                 return False
@@ -213,7 +203,6 @@ def laid(raw, data, kept, all_of_it):
     """What is new in BOX, for landuse.json. all_of_it: also the ground outside the yards."""
     load = lambda name: json.loads((data / f"{name}.json").read_text())
     theirs = team_b()
->>>>>>> origin/main
     region = shapely.box(*BOX)
     known_houses = [(g, b.get("c")) for b in load("buildings")["buildings"] if (g := shape(b)).intersects(region)]
     houses = [g for g, _ in known_houses]
