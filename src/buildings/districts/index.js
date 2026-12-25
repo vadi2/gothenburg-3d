@@ -48,6 +48,7 @@ import * as hagen from './hagen.js';
 import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
 import * as grimmeredFloors from './grimmered-floors.js';
+import * as grimmeredEstates from './grimmered-estates.js';
 import * as gubbero from './gubbero.js';
 import * as guldheden from './guldheden.js';
 import * as guldhedenSingles from './guldheden-singles.js';
@@ -241,6 +242,7 @@ const DISTRICTS = [
   slattaDammVillas, // likewise, and it gives the villas their walls
   grimmeredAnnexes,
   grimmeredSolar,
+  grimmeredEstates,
   grimmeredFloors,
   gubbero,
   guldheden,
