@@ -2,6 +2,7 @@
 import { POSTWAR } from '../postwar.js';
 import * as avenyn from './avenyn.js';
 import * as bagaregarden from './bagaregarden.js';
+import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
 import * as bramaregarden from './bramaregarden.js';
 import * as bruksgatan from './bruksgatan.js';
@@ -109,6 +110,7 @@ import * as works from './works.js';
 const DISTRICTS = [
   avenyn,
   bagaregarden,
+  strommensberg,
   backaplan,
   bramaregarden,
   bruksgatan,
