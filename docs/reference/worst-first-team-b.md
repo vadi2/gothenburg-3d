@@ -20,7 +20,7 @@ Numbers such as 53-2 stay with their row.
 - *Seen*: visible in the photo. *Measured*: counted or computed. *Written*: the book says so, and a house may have been rebuilt since; check the roof in A. Walls that no source describes are marked "not known".
 
 **Whose row it is.** Since 25 December the ground is split among 24 sessions, and a row belongs to the session whose ground it lies on. Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
-- **T51:** 51-11 to 51-20 · **T59:** 51-2, 51-10, 59-2 to 59-8
+- **T51:** 51-16 · **T59:** 51-2, 51-10, 59-2 to 59-8
 - **T52:** 52-1, 52-5, 52-7, 52-8, 52-10, 52-14, 52-18 to 52-25 · **T60:** 52-3, 52-4, 52-9, 52-11, 52-12, 52-15, 52-16, 60-1 to 60-3 · **T61:** 52-13, 61-1 to 61-3, 61-5 to 61-15
 - **T53:** 53-23 to 53-32 · **T65:** 53-11, 65-1, 65-2, 65-5 to 65-8, 65-10, 65-11 · **T62:** 62-1 to 62-3, 62-5, 62-6, 53-20 · **T63:** 63-1, 63-2, 63-4 to 63-12
 - **T54:** 54-8, 54-16, 54-17, 54-20, 54-22 to 54-34 · **T64:** 64-2, 64-5 to 64-7, 64-9 to 64-14
@@ -29,18 +29,17 @@ Numbers such as 53-2 stay with their row.
 - **T57:** 57-5, 57-14, 57-19 to 57-21 · **T69:** 69-1 to 69-7 · **T70:** 70-1 to 70-8; south of z 4480 and east of x -4000 the edge of 70-1 is T57's
 - **T72:** 72-1 to 72-17 · **T73:** 73-2 to 73-9, 73-12 to 73-14 · **T74:** 74-2 to 74-7
 
-## The ten to start with
+## The nine to start with
 
 1. **52-1** Guldhedsskolan's new building, 7,2196 (T52)
 2. **68-1** The flats at 3926,-1573 without their dormers (T67)
-3. **51-13** Johannebergskyrkan without its tower, 795,1790 (T51)
-4. **70-1** The streets west of Grimmered, where the real houses stop, x -4180 and z 4480 (T70)
-5. **73-4** and 73-6 to 73-8: the north of Slätta Damm, still boxes, x -2700 to -1400, z -2700 to -2545 (T73)
-6. **54-22** Four slabs in Kallebäck, 2508,2522 to 2560,2661 (T54)
-7. **51-2** Landala Egnahem, 270 to 560, 2180 to 2480 (T59)
-8. **52-11** Odontologen, -484,2498 (T60)
-9. **53-23** Two parking decks in Krokslätt drawn as closed houses, 2085,2415 and 2195,2660 (T53)
-10. **62-1** The southern edge of Toltorp, boxes with salmon and black gables, x 640 to 1010, z 4140 (T62)
+3. **70-1** The streets west of Grimmered, where the real houses stop, x -4180 and z 4480 (T70)
+4. **73-4** and 73-6 to 73-8: the north of Slätta Damm, still boxes, x -2700 to -1400, z -2700 to -2545 (T73)
+5. **54-22** Four slabs in Kallebäck, 2508,2522 to 2560,2661 (T54)
+6. **51-2** Landala Egnahem, 270 to 560, 2180 to 2480 (T59)
+7. **52-11** Odontologen, -484,2498 (T60)
+8. **53-23** Two parking decks in Krokslätt drawn as closed houses, 2085,2415 and 2195,2660 (T53)
+9. **62-1** The southern edge of Toltorp, boxes with salmon and black gables, x 640 to 1010, z 4140 (T62)
 
 ## Everywhere in Team B's districts
 
@@ -442,7 +441,6 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 53-22 | Round the yard at 2116,3144: the long houses 2145,3090 and 2062,3110 | #1269 | The eastern one orange with dormers and the copper-green part, the western one pale sand without dormers. Left: the raised strip along its ridge; from 2140,3085 north the roof is dark red, in A orange-red to the yard and brown to the street. |
 | 73-10 | The terraces x -1850 to -1770, z -2440 to -2360 | #1455 | Each home has its own ridge and colour, with a lower link beside it. Left: solar cells and the white annexes; the home at -1786,-2428 is brown-pink, in A grey. |
 | 73-11 | The row from -1700,-2450 to -1607,-2440 | #1455 | Each home its own ridged roof, blue-grey in the west, brown-pink in the east. Left: all paler than in A; the black and white annexes behind have the home's own colour. |
-| 51-19, most | Solar cells: 625,1805; 575,1800; 645,2280; 660,2340 | #1463 | Long fields on the two red roofs, and on 645 and 660, where A has them over nearly the whole roof. Left: 51-19; the northern part of 660,2340; a small field at 556,1773. |
 | 59-1 | The nursery's yard, 370,1660 | #1466 | Sand with grass in patches, right up to the block, with swings, climbing frames, play houses and a shed (from the side; straight down from high up the game leaves small things out). Left: the flat house at 372,1688 is one roof; in A a long narrow grey one in the north and a lower dark one behind it. |
 | (no row) | The house of three copper wings, -181,2776 | #1480 | Two long wings and a broader house by the street under copper, a flat dark part between the two eastern ones, as in A; the green is paler. Left: the grey box on the roof of the northern wing, about -180,2755. |
 | (no row) | The building site of Sahlgrenska Life, -465,2685 | #1480 | In A (April 2025) the two old houses still stand; the hospital writes that they are gone and that building began in April 2026. So this cannot be compared with a photo. |
