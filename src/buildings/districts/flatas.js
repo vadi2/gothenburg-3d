@@ -12,13 +12,15 @@ const yard = (x0, z0, x1, z1) => {
   for (let u = z0; u <= z1; u += 4) at.push([x, -u]);
   return at;
 };
-const FRONT = [{ from: 0, upto: 1, first: 1, bands: RUST, every: 6, gap: 0.8, frame: FRAME, sill: SHEET }, { from: 0.42, upto: 0.58, first: 1, loggias: '#d3d5d1', n: 1 }];
-const STREET = [{ from: 0, upto: 1, bands: 1, every: 3.5, gap: 0.85, frame: FRAME }];
+const BOARDS = { first: 1, bands: RUST, every: 5, gap: 0.6, frame: FRAME, sill: SHEET };
+const FRONT = [{ from: 0, upto: 0.42, ...BOARDS }, { from: 0.58, upto: 1, ...BOARDS }, { from: 0.42, upto: 0.58, first: 1, loggias: '#d3d5d1', n: 1 }];
+const STREET = [{ from: 0, upto: 1, bands: 1, every: 3.5, gap: 0.85, frame: FRAME, low: 1 }];
+const REACH = 28; // m from a wall to the middle of its own yard at most; the next yard, behind another wing, is 33 m away and more
 /** A block round the yards with these `corners`, under a low roof of tiles in this colour. */
 const block = (felt, corners) => {
   const yards = corners.flatMap((c) => yard(...c));
   return { style: LAMELLA, walls: BRICK, brick: 1, plain: 1, grounded: 1, sober: 1, roof: 'hipped', tiles: 1, pitch: 0.3, felt,
-    dress: { fronts: [{ yards, min: 9, every: 23, parts: FRONT }, { yards, away: 1, min: 14, parts: STREET }] } };
+    dress: { fronts: [{ yards, reach: REACH, min: 9, every: 23, parts: FRONT }, { yards, reach: REACH, away: 1, min: 14, parts: STREET }] } };
 };
 /** The common houses in the yards, with their windows to the long sides. */
 const common = { style: LAMELLA, walls: BRICK, brick: 1, plain: 1, roof: 'gabled', pitch: 0.3, sheet: '#34383c', hearth: 0, stack: 0 };
