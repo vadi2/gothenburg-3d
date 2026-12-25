@@ -179,6 +179,7 @@ import * as worksRoofs from './works-roofs.js';
 import * as southEdge from './south-edge.js';
 import * as molndalFloors from './molndal-floors.js';
 import * as lackareback from './lackareback.js';
+import * as delsjon from './delsjon.js';
 import * as easternWoods from './eastern-woods.js';
 import * as skarSouth from './skar-south.js';
 import * as jakobsdal from './jakobsdal.js';
@@ -362,6 +363,7 @@ const DISTRICTS = [
   southEdge,
   molndalFloors, // after the looks: only floors
   lackareback,
+  delsjon,
   easternWoods,
   skarFlats,
   skarSouth,

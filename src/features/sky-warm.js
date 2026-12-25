@@ -4,6 +4,8 @@
 //    round: for the day. The browser gets them to build in the background first, and they are drawn once they are ready.
 //  - for rain as soon as the player opens the clock panel.
 // Whatever is not ready in time compiles as usual.
+import { scrapPaper } from '../core/first-draws.js';
+
 const LOOK = 4; // s between two looks at what is new
 
 export function addWarmUp(ctx, lamps, wet) {
@@ -45,9 +47,10 @@ export function addWarmUp(ctx, lamps, wet) {
 
   const lights = [];
   const LAYER = 31; // nobody else draws on it
+  const paper = scrapPaper(1, 1);
 
   /**
-   * Draws `mesh` alone into one pixel, with the lamp lights on or off; the real frame then paints over it.
+   * Draws `mesh` alone into one pixel that nobody sees, with the lamp lights on or off.
    * Drawing matters: renderer.compile() leaves part of the work to the first draw call.
    */
   const compile = (mesh, night) => {
@@ -63,10 +66,9 @@ export function addWarmUp(ctx, lamps, wet) {
     for (const d of drawn) d.layers.enable(LAYER);
     camera.layers.set(LAYER);
     renderer.shadowMap.autoUpdate = false;
-    renderer.setScissorTest(true);
-    renderer.setScissor(0, 0, 1, 1);
+    renderer.setRenderTarget(paper);
     renderer.render(scene, camera);
-    renderer.setScissorTest(false);
+    renderer.setRenderTarget(null);
     renderer.shadowMap.autoUpdate = old.shadows;
     camera.layers.mask = old.camera;
     for (const d of drawn) d.layers.disable(LAYER);
