@@ -20,7 +20,7 @@ import { LOOKS } from './suburbs.js';
 import { hipRoof } from './hip-roof.js';
 import { nested, chance, classify, isLow, isMeasured, storeys, HAGA, ARENAS, ROWS } from './classify.js';
 import { TileBuffer } from './tile-buffer.js';
-import { atticWindows, drawAttic, eaveCuts, gabledRoof, upperWindows, wingPlans } from './gables.js';
+import { atticWindows, drawAttic, eaveCuts, gabledRoof, noSlivers, upperWindows, wingPlans } from './gables.js';
 import { raisedGables, risesFrom } from './cross-gables.js';
 import { wingsOf, wingsAt, coversAt, wingCuts, wingRing } from './wings.js';
 import {
@@ -213,7 +213,7 @@ export const extruder = {
       // Height of the roof above the eaves at a point on a wall or `d` metres out from it, and where along a wall it bends.
       // A flat roof has 0 at the wall and drops a little at its edge.
       const upAt = roof.planes ? (x, y) => roofAt(roof.planes, x, y) : roof.wings ? (x, y, d) => wingsAt(roof.wings, x, y, d) : (x, y, d) => (d ? -eaveDrop : 0);
-      const bends = roof.planes ? (x, y, dx, dy) => edgeCuts(roof.planes, x, y, dx, dy) : roof.wings ? (x, y, dx, dy) => wingCuts(roof.wings, x, y, dx, dy) : () => NO_CUTS;
+      const bends = roof.planes ? (x, y, dx, dy) => edgeCuts(roof.planes, x, y, dx, dy) : roof.wings ? (x, y, dx, dy) => { const cuts = wingCuts(roof.wings, x, y, dx, dy); return b.gables ? noSlivers(cuts, Math.hypot(dx, dy)) : cuts; } : () => NO_CUTS;
       const eaveDrop = roof.kind === 'inset' ? Math.min(0.2, (ov * roof.rise) / roof.inset) : 0;
 
       const lower = bowls.find((o) => o.tiers.includes(b));
@@ -1218,6 +1218,12 @@ export const extruder = {
       }
       if (look?.wings && rings.length === 1) {
         const wings = wingsOf(outer, own ?? 0.6, rs || 'gabled');
+        if (wings && look.hipAt) {
+          // As steep as the flattest wing, or the slope beside the hip would show through the side wing's; and just under that one, or the two flicker.
+          const hip = hipEnd(wings[0], wings[0].hw * Math.min(...wings.map((w) => w.rise / w.hw)), look.hipAt);
+          hip[2] -= 0.02;
+          wings[0].planes.push(hip);
+        }
         if (wings) return { kind: 'wings', wings, eaves: eavesFor(wings[0].rise) };
       }
       if (b.gables && rings.length === 1) {

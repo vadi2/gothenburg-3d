@@ -20,8 +20,8 @@ export const RUBBER_VERTEX = `
   else if (P == P_GLOSSY && color.r > 0.48 && color.r < 0.49 && color.b > 0.528 && color.b < 0.538) vBare.z = 12.0; // CHROME in body.js
   if (P == P_PAINTED) {
     vBare = vec3(hub.x, hub.z, hub.y > 4.0 ? hub.y - 8.0 : -1.0); // where its axles are; 0, 0 = not on the sides
-    vColor.rgb *= 1.0 - 0.42 * smoothstep(0.4, 0.9, vColor.g); // white paint is no white sheet of paper
-  }`;
+  }
+  if (P == P_PAINTED || P == P_CLOTH) vColor.rgb *= 1.0 - 0.42 * smoothstep(0.4, 0.9, vColor.g); // white paint is no white sheet of paper`;
 
 /** Needs the varyings vInside and vInto. */
 export const RUBBER_PARS = `

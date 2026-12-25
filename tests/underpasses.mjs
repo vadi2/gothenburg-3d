@@ -25,9 +25,13 @@ const paths = () => segments.filter((s) => s.t === 'road' && PATHS.has(s.c)).red
 const long = segments.filter((s) => s.fl).map((s) => length(s.p)), measured = long.length, before = paths();
 const T = findTrenches(segments, { ground, owns: (s) => plan.owned.has(s) }), { runs } = T.underpasses, tubes = runs.filter((r) => r.tube);
 
-const places = { Klippan: [-2573, 1144], Oscarsleden: [-3303, 1922], Ullevigatan: [1407, -16], Lundbyleden: [-707, -1349] }, near = ([x, z]) => tubes.some((t) => t.pts.some((q) => Math.hypot(q.x - x, q.z - z) < 25));
+const places = { Klippan: [-2573, 1144], Oscarsleden: [-3303, 1922], Ullevigatan: [1407, -16], Lundbyleden: [-707, -1349], Sofierogatan: [1840, 1585], 'Munkebäcks Allé': [3448, -1628] }, near = ([x, z]) => tubes.some((t) => t.pts.some((q) => Math.hypot(q.x - x, q.z - z) < 25));
+const e6 = [ground(1857, 1611), ground(1874, 1677)];
 const missing = Object.keys(places).filter((k) => !near(places[k]));
-check('the measured underpasses are there', tubes.length >= 8 && !missing.length, `${tubes.length} of ${measured}, ${missing.length ? `without ${missing.join(', ')}` : 'the busiest among them'}`);
+check('the measured underpasses are there', tubes.length >= 10 && !missing.length, `${tubes.length} of ${measured}, ${missing.length ? `without ${missing.join(', ')}` : 'the busiest among them'}`);
+check('the E6 lies as high as it was measured above Sofierogatan, 12.7 m, and south of it, 13.9 m', Math.abs(e6[0] - 12.7) < 0.5 && Math.abs(e6[1] - 13.9) < 0.5, `${e6.map((y) => y.toFixed(1)).join(' and ')} m`);
+const bank = ground(1863, 1586), steps = ground(2243, 2450);
+check('the bank lies on the underpass at Sofierogatan, and the ground by the steps at Sankt Sigfridsgatan stays up', bank > 9.5 && steps > 10, `${bank.toFixed(1)} m, at least 9.5, and ${steps.toFixed(1)} m, at least 10`);
 check('cutting the paths loses none of them', Math.abs(paths() - before) < 5, `${(paths() - before).toFixed(1)} m of ${Math.round(before)}`);
 
 let low = Infinity, steep = 0, step = 0, open = 0, short = 0;
