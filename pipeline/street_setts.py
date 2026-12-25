@@ -45,7 +45,7 @@ def heading(line, at):
     return (b.x - a.x) / length, (b.y - a.y) / length
 
 
-def beside(line, share, shapes, tree):
+def nearest_way(line, share, shapes, tree):
     """The nearest way that goes the same way as the street at this place, or None."""
     at = line.length * share
     p, (ux, uz) = line.interpolate(at), heading(line, at)
@@ -62,7 +62,7 @@ def stone_at(s, line, share, ways, shapes, tree):
         p = line.interpolate(line.length * share)
         if box[0] < p.x < box[2] and box[1] < -p.y < box[3]:
             return kind
-    way = beside(line, share, shapes, tree)
+    way = nearest_way(line, share, shapes, tree)
     return None if way is None else STONE.get(ways[way]["t"].get("surface"), 0)
 
 

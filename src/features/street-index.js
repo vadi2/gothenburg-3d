@@ -65,6 +65,7 @@ function* indexStreets(segments, bridges) {
         const half = taper ? (taper.halves[i / 2] + taper.halves[i / 2 + 1]) / 2 : hw;
         const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw: half, kind, xz, i, cls: s.c, from, id: count, ramp, lines: taper?.lines[i / 2] ?? lines, lanes: taper?.lanes[i / 2] ?? lanes, driven, ow: s.ow ?? 0, setts, stone: !!setts || !!carriagewayRed(s), shared: sharedStreet(s), wide: kind === MAJOR && WIDE.has(s.n) };
         from += len;
+        if (s.np && (!deck || s.np.length === 2)) p.np = s.np; // the stretches of a deck on the ground are not measured from its start
         if (path) { p.path = path; path.run.len = from; }
         const bikes = kind === MAJOR ? bikeLanesOn(p) : null;
         if (bikes) { p.bikes = bikes; p.lines = withBikeLanes(p.lines, bikes, half, !!s.ow); }
@@ -155,6 +156,14 @@ function* indexStreets(segments, bridges) {
 function insideOf(o, x, z) {
   o.inside ??= [o.lines.find((l) => !l.gap), o.lines.findLast((l) => !l.gap)].map((l) => Math.abs(l?.off ?? Infinity) - 0.1);
   return o.inside[(z - o.az) * o.ux - (x - o.ax) * o.uz > 0 ? 1 : 0];
+}
+/** Has the street p no pavement beside x,z, on the side of the offset ex,ez? 0: it has, 1: only a kerb, 2: no kerb either. From pipeline/no_pavements.py. */
+export function bareSide(p, x, z, ex, ez) {
+  if (!p.np) return 0;
+  const at = (p.from + along(p, x, z)) * 10;
+  let sides = 0;
+  for (let i = 0; i < p.np.length && p.np[i] <= at; i += 2) sides = p.np[i + 1];
+  return sides & (ez * p.ux - ex * p.uz > 0 ? 2 : 1) ? (sides & 4 ? 2 : 1) : 0;
 }
 export function along(p, x, z) {
   return Math.max(0, Math.min(p.len, (x - p.ax) * p.ux + (z - p.az) * p.uz));
